@@ -211,12 +211,12 @@ Next, Day 3 covers LVM, which grows partitions flexibly, and virtual-memory swap
 
 **Question 1.** What is the maximum number of primary partitions you can create with the MBR partition scheme?
 
-A) 2
-B) 4
-C) 8
-D) 128
+A) 4
+B) 8
+C) 128
+D) 2
 
-**Answer: B**
+**Answer: A**
 
 Explanation: MBR's partition table is only 64 bytes (16 bytes × 4), so there are at most 4 primary partitions. To split further, make one primary partition an extended partition and place logical partitions inside it. GPT has 128.
 
@@ -224,12 +224,12 @@ Explanation: MBR's partition table is only 64 bytes (16 bytes × 4), so there ar
 
 **Question 2.** In the 6th field (fsck pass) of `/etc/fstab`, which value should be specified for the root filesystem (`/`)?
 
-A) 0
-B) 1
+A) 3
+B) 0
 C) 2
-D) 3
+D) 1
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The 6th field is the fsck check order at boot. Root (`/`) is 1, other filesystems to be checked are 2, and those not to be checked (swap, etc.) are 0. Those with 1 are checked first, then the 2s.
 
@@ -237,10 +237,10 @@ Explanation: The 6th field is the fsck check order at boot. Root (`/`) is 1, oth
 
 **Question 3.** Which command correctly formats the partition `/dev/sdb1` as an ext4 filesystem?
 
-A) `mount.ext4 /dev/sdb1`
-B) `fdisk.ext4 /dev/sdb1`
+A) `fdisk.ext4 /dev/sdb1`
+B) `fsck.ext4 /dev/sdb1`
 C) `mkfs.ext4 /dev/sdb1`
-D) `fsck.ext4 /dev/sdb1`
+D) `mount.ext4 /dev/sdb1`
 
 **Answer: C**
 
@@ -250,12 +250,12 @@ Explanation: `mkfs.ext4` (or `mkfs -t ext4`) formats a partition as ext4. `mount
 
 **Question 4.** What is the most common cause of a "target is busy" error when running `umount /mnt/data`?
 
-A) The filesystem is corrupted
-B) A process is using a file inside that filesystem
-C) It is not registered in fstab
-D) It was mounted read-only
+A) A process is using a file inside that filesystem
+B) It is not registered in fstab
+C) It was mounted read-only
+D) The filesystem is corrupted
 
-**Answer: B**
+**Answer: A**
 
 Explanation: If a process has a file in that filesystem open or uses that directory as its working directory, umount is refused. Find the culprit with `lsof` or `fuser -m`, or handle it with `umount -l` (lazy).
 
@@ -276,12 +276,12 @@ Explanation: The `sda`/`sdb` names the kernel assigns can change with disk addit
 
 **Question 6.** Which is the interactive tool dedicated to handling GPT partition tables?
 
-A) fdisk
-B) gdisk
-C) mkfs
-D) tune2fs
+A) mkfs
+B) fdisk
+C) tune2fs
+D) gdisk
 
-**Answer: B**
+**Answer: D**
 
 Explanation: gdisk is a GPT-only partition editing tool that offers an interface similar to fdisk. parted handles both MBR and GPT, and older versions of fdisk were MBR-centric.
 
@@ -289,10 +289,10 @@ Explanation: gdisk is a GPT-only partition editing tool that offers an interface
 
 **Question 7.** Which partition type (system ID) code do you set with fdisk on a partition to be used for LVM (logical volumes) in Linux?
 
-A) 82
-B) 83
+A) 83
+B) fd
 C) 8e
-D) fd
+D) 82
 
 **Answer: C**
 

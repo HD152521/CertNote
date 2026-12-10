@@ -24,6 +24,8 @@
 
 **검사 순서(절대 암기)**: ① `/etc/hosts.allow`를 먼저 검사 → 일치하면 **허용하고 종료**. ② 없으면 `/etc/hosts.deny`를 검사 → 일치하면 **거부**. ③ 어느 쪽에도 없으면 **기본 허용**. 즉 **allow가 deny보다 우선**하며, 둘 다 해당 없으면 통과한다.
 
+![hosts.allow 를 먼저 보고 일치하면 허용, 없으면 hosts.deny 에서 일치 시 거부, 둘 다 없으면 기본 허용이다](/diagrams/linux-master-1-w11-tcpwrap-order.svg)
+
 - 파일의 문법은 `서비스 : 호스트` 형태다.
 
 ```bash
@@ -331,12 +333,12 @@ alert tcp any any -> 192.168.1.0/24 80 (msg:"passwd access"; content:"/etc/passw
 
 **문제 1.** TCP Wrapper에서 접근 제어 파일을 검사하는 순서로 옳은 것은?
 
-A) hosts.deny를 먼저 검사하고, 없으면 hosts.allow를 검사한다
-B) hosts.allow를 먼저 검사해 일치하면 허용하고, 없으면 hosts.deny를 검사한다
-C) 두 파일을 동시에 검사해 거부가 하나라도 있으면 차단한다
-D) hosts.allow만 검사하고 hosts.deny는 무시한다
+A) hosts.allow를 먼저 검사해 일치하면 허용하고, 없으면 hosts.deny를 검사한다
+B) hosts.deny를 먼저 검사하고, 없으면 hosts.allow를 검사한다
+C) hosts.allow만 검사하고 hosts.deny는 무시한다
+D) 두 파일을 동시에 검사해 거부가 하나라도 있으면 차단한다
 
-**정답: B**
+**정답: A**
 
 해설: TCP Wrapper는 `/etc/hosts.allow`를 먼저 검사해 일치하면 허용하고 즉시 종료한다. 거기에 없으면 `/etc/hosts.deny`를 검사해 일치하면 거부하며, 양쪽 모두에 없으면 기본적으로 허용한다. 따라서 allow가 deny보다 우선한다.
 
@@ -344,12 +346,12 @@ D) hosts.allow만 검사하고 hosts.deny는 무시한다
 
 **문제 2.** SELinux의 모드 중 정책 위반을 차단하지 않고 로그만 남기는 것은?
 
-A) enforcing
-B) permissive
-C) disabled
-D) targeted
+A) disabled
+B) targeted
+C) enforcing
+D) permissive
 
-**정답: B**
+**정답: D**
 
 해설: `permissive` 모드는 정책을 강제하지 않고 위반 사항을 로그로만 기록해 디버깅에 쓰인다. `enforcing`은 위반을 실제로 차단하며, `disabled`는 SELinux를 완전히 끈다. `targeted`는 모드가 아니라 정책 유형의 하나다.
 
@@ -358,9 +360,9 @@ D) targeted
 **문제 3.** 현재 SELinux를 일시적으로 permissive 모드로 전환하는 명령으로 옳은 것은?
 
 A) setenforce 0
-B) setenforce 1
-C) getenforce 0
-D) sestatus permissive
+B) getenforce 0
+C) sestatus permissive
+D) setenforce 1
 
 **정답: A**
 
@@ -370,12 +372,12 @@ D) sestatus permissive
 
 **문제 4.** `/var/log` 아래 파일 중 로그인 실패 기록을 담으며 `lastb` 명령으로 조회해야 하는 것은?
 
-A) /var/log/wtmp
-B) /var/log/btmp
-C) /var/log/messages
-D) /var/log/secure
+A) /var/log/btmp
+B) /var/log/secure
+C) /var/log/wtmp
+D) /var/log/messages
 
-**정답: B**
+**정답: A**
 
 해설: `btmp`는 로그인 실패 기록을 담은 바이너리 파일로 `lastb`로 조회한다. `wtmp`는 로그인 성공 기록(`last`), `messages`는 일반 시스템 메시지(텍스트), `secure`는 인증 관련 로그(텍스트)다. wtmp/btmp는 바이너리라 cat으로 열면 깨진다.
 
@@ -383,12 +385,12 @@ D) /var/log/secure
 
 **문제 5.** rsyslog.conf의 `mail.err /var/log/maillog` 설정에 대한 해석으로 옳은 것은?
 
-A) mail facility의 err 수준만 정확히 기록한다
-B) mail facility의 err 수준 이상(err, crit, alert, emerg)을 기록한다
-C) 모든 facility의 err를 기록한다
-D) mail facility를 로그에서 제외한다
+A) mail facility의 err 수준 이상(err, crit, alert, emerg)을 기록한다
+B) 모든 facility의 err를 기록한다
+C) mail facility를 로그에서 제외한다
+D) mail facility의 err 수준만 정확히 기록한다
 
-**정답: B**
+**정답: A**
 
 해설: priority를 지정하면 그 수준 **이상**의 메시지가 모두 기록된다. 따라서 `mail.err`는 err, crit, alert, emerg를 잡는다. 정확히 그 수준만 잡으려면 `mail.=err`처럼 `=`를 붙여야 하고, 제외는 `mail.none`이다.
 
@@ -396,12 +398,12 @@ D) mail facility를 로그에서 제외한다
 
 **문제 6.** logrotate 설정에서 보관할 이전 로그 파일의 개수를 지정하는 지시어는?
 
-A) compress
-B) rotate
-C) missingok
-D) notifempty
+A) rotate
+B) notifempty
+C) compress
+D) missingok
 
-**정답: B**
+**정답: A**
 
 해설: `rotate N`은 보관할 이전 로그 개수를 지정하며, N개를 넘으면 가장 오래된 로그가 삭제된다. `compress`는 순환된 로그를 압축, `missingok`은 로그가 없어도 오류를 내지 않음, `notifempty`는 로그가 비어 있으면 순환하지 않는 옵션이다.
 
@@ -409,12 +411,12 @@ D) notifempty
 
 **문제 7.** SELinux에서 파일의 보안 컨텍스트를 확인하는 옵션으로 옳은 것은?
 
-A) ls -l
-B) ls -Z
-C) ls -a
-D) ls -i
+A) ls -a
+B) ls -i
+C) ls -l
+D) ls -Z
 
-**정답: B**
+**정답: D**
 
 해설: `ls -Z`는 파일의 SELinux 보안 컨텍스트(`user:role:type:level`)를 표시한다. 프로세스는 `ps -Z`로 본다. `ls -l`은 일반 권한, `ls -a`는 숨김 파일 포함, `ls -i`는 inode 번호를 보여준다.
 

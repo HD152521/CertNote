@@ -171,36 +171,36 @@ SG는 stateful · ENI · Allow만, NACL은 stateless · subnet · Allow+Deny. �
 
 **문제 1.** 인스턴스에서 80 포트로 외부 HTTP를 호출했는데 응답이 안 온다. SG는 outbound 80을 허용한다. NACL을 어떻게 설정해야 하는가?
 
-A) Outbound 80만 허용
-B) Outbound 80 + Inbound ephemeral port range 허용
-C) Inbound 80만 허용
-D) Inbound 443 허용
+A) Inbound 443 허용
+B) Inbound 80만 허용
+C) Outbound 80만 허용
+D) Outbound 80 + Inbound ephemeral port range 허용
 
-**정답: B**
+**정답: D**
 해설: NACL stateless라 응답 트래픽도 명시 허용 필요. Outbound 80 + Inbound 1024-65535(ephemeral). SG였으면 outbound 한 줄로 끝. 이 함정이 SAA에 가장 자주 나오는 NACL 함정이다.
 
 ---
 
 **문제 2.** 시험에 자주 나오는 SG와 NACL의 결정적 차이는?
 
-A) SG는 stateful, NACL은 stateless
-B) SG는 subnet에 부착, NACL은 ENI에 부착
-C) NACL은 Allow만, SG는 Allow + Deny
-D) SG는 IP만, NACL은 SG 참조 가능
+A) NACL은 Allow만, SG는 Allow + Deny
+B) SG는 IP만, NACL은 SG 참조 가능
+C) SG는 subnet에 부착, NACL은 ENI에 부착
+D) SG는 stateful, NACL은 stateless
 
-**정답: A**
+**정답: D**
 해설: SG=stateful(응답 자동 허용), NACL=stateless(응답 별도 허용). 적용 단위는 SG=ENI, NACL=서브넷. Allow/Deny는 NACL이 둘 다, SG는 Allow만. SG는 IP/SG/prefix list 모두 source 가능, NACL은 IP만.
 
 ---
 
 **문제 3.** 특정 IP 대역을 차단해야 한다. SG와 NACL 중 어디서?
 
-A) SG에서 Deny 룰 추가
-B) NACL에서 Deny 룰 추가
-C) IAM 정책
-D) IGW에서 차단
+A) IAM 정책
+B) IGW에서 차단
+C) NACL에서 Deny 룰 추가
+D) SG에서 Deny 룰 추가
 
-**정답: B**
+**정답: C**
 해설: SG는 Allow만 가능, Deny 룰이 없다. 명시적 차단은 NACL의 영역. 광역 IP 블랙리스트가 NACL의 대표 용도. 더 적극적인 차단은 AWS WAF(L7)나 AWS Network Firewall로 갈 수 있고, 글로벌 차단이면 Shield Advanced와 결합.
 
 ---
@@ -208,11 +208,11 @@ D) IGW에서 차단
 **문제 4.** Flow Logs에서 페이로드를 못 보면 대안은?
 
 A) CloudTrail
-B) VPC Traffic Mirroring
+B) CloudWatch Logs
 C) GuardDuty
-D) CloudWatch Logs
+D) VPC Traffic Mirroring
 
-**정답: B**
+**정답: D**
 해설: 페이로드 전체 복제는 Traffic Mirroring. DPI, IDS, 포렌식에 사용. CloudTrail은 API 감사라 무관. GuardDuty는 Flow Logs/CloudTrail/DNS Logs를 자동 분석하지만 페이로드는 안 본다.
 
 ---
@@ -220,11 +220,11 @@ D) CloudWatch Logs
 **문제 5.** 한 ENI에 SG 5개가 붙어 있고 각각 다른 룰을 가진다. 평가 방식은?
 
 A) 위에서 아래로 첫 매칭
-B) 모든 SG의 모든 룰을 합집합으로 평가, 어느 하나라도 허용이면 통과
-C) 가장 처음 부착된 SG가 우선
-D) 알파벳 순서
+B) 가장 처음 부착된 SG가 우선
+C) 알파벳 순서
+D) 모든 SG의 모든 룰을 합집합으로 평가, 어느 하나라도 허용이면 통과
 
-**정답: B**
+**정답: D**
 해설: SG는 합집합. 5개 SG에 총 300개 룰이면 그 합집합이 효과. 그래서 SG를 역할별로 단순화하는 게 운영 안정성의 핵심. 합집합 평가는 *Deny 우선* 모델(IAM)과 다르게 *Allow 누적* 모델이다.
 
 ---
@@ -255,10 +255,10 @@ D) 모두 잡힌다
 
 **문제 8.** 한 ENI 트래픽의 전체 페이로드를 IDS(Suricata)에 보내고 싶다. 가장 적합한 솔루션은?
 
-A) VPC Flow Logs v5
-B) VPC Traffic Mirroring을 NLB로, 그 뒤에 Suricata
+A) Network ACL Logging
+B) VPC Flow Logs v5
 C) GuardDuty
-D) Network ACL Logging
+D) VPC Traffic Mirroring을 NLB로, 그 뒤에 Suricata
 
-**정답: B**
+**정답: D**
 해설: Traffic Mirroring은 ENI 트래픽을 NLB나 다른 ENI로 복제. NLB 뒤에 Suricata/Zeek IDS 군집을 두는 게 *VPC IDS* 표준 패턴. Flow Logs는 메타데이터만, GuardDuty는 자동 위협 탐지지만 페이로드 안 본다.

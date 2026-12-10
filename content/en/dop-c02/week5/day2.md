@@ -422,35 +422,35 @@ StackSets (SERVICE_MANAGED + OrganizationsAutoDeployment) with CodePipeline can 
 **Question 1.** A CodePipeline in the Tooling account deploys a CloudFormation stack to the Prod account. What is the most likely cause of the problem "the CloudFormation API call succeeds, but creating the ECS task definition inside the stack fails"?
 
 A) The CrossAccountDeployRole lacks CloudFormation API permissions  
-B) The CloudFormationExecutionRole lacks permissions to create the ECS task definition (ecs:RegisterTaskDefinition, iam:PassRole)  
-C) KMS decryption failure  
-D) S3 bucket policy error  
+B) S3 bucket policy error  
+C) The CloudFormationExecutionRole lacks permissions to create the ECS task definition (ecs:RegisterTaskDefinition, iam:PassRole)  
+D) KMS decryption failure  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The CrossAccountDeployRole is responsible for the CloudFormation API calls, and the CloudFormationExecutionRole is responsible for actually creating the resources. The CloudFormation API call succeeding means the CrossAccountDeployRole has sufficient permissions. A failure to create a resource inside the stack is because the CloudFormationExecutionRole lacks permission to create that resource (the ECS task definition and, if needed, iam:PassRole). You must clearly understand the separation of roles between the two roles.
 
 ---
 
 **Question 2.** What is the exact function of the StackSets OrganizationsAutoDeployment option?
 
-A) It automatically starts a deployment when a new StackSet instance is created  
-B) When a new member account is added to a specified OU, it automatically creates a StackSet instance in that account  
+A) When a new member account is added to a specified OU, it automatically creates a StackSet instance in that account  
+B) It automatically applies SCPs  
 C) It automatically remediates CloudFormation stack drift  
-D) It automatically applies SCPs  
+D) It automatically starts a deployment when a new StackSet instance is created  
 
-**Answer: B**  
-Explanation: OrganizationsAutoDeployment detects OU membership changes (account additions) and automatically creates StackSet instances. It is key to landing zone automation. Conversely, there is also an option to automatically delete the StackSet instance when an account is removed from the OU. Drift remediation (C) is not a StackSets feature, and SCP application (D) is a separate Organizations feature. It is available only in SERVICE_MANAGED mode and this option does not exist in SELF_MANAGED mode.
+**Answer: A**  
+Explanation: OrganizationsAutoDeployment detects OU membership changes (account additions) and automatically creates StackSet instances. It is key to landing zone automation. Conversely, there is also an option to automatically delete the StackSet instance when an account is removed from the OU. Drift remediation (C) is not a StackSets feature, and SCP application (B) is a separate Organizations feature. It is available only in SERVICE_MANAGED mode and this option does not exist in SELF_MANAGED mode.
 
 ---
 
 **Question 3.** Why does a multi-Region CodePipeline need a separate artifact S3 bucket and KMS key in each Region?
 
 A) To distribute costs  
-B) KMS keys are Regional, so an artifact encrypted with a KMS key in another Region cannot be decrypted  
-C) S3 buckets are global so they are not needed, but KMS is needed per Region  
+B) S3 buckets are global so they are not needed, but KMS is needed per Region  
+C) KMS keys are Regional, so an artifact encrypted with a KMS key in another Region cannot be decrypted  
 D) Because of a CodePipeline service limit, a single S3 bucket cannot be used from multiple Regions  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: KMS keys are Regional. An artifact encrypted with a Seoul (ap-northeast-2) KMS key can be decrypted only with the Seoul KMS key. Even if CodeBuild in Virginia (us-east-1) fetches the artifact from the Seoul S3 bucket, the decrypt API call must go to the Seoul KMS endpoint. To avoid this latency and cost, the standard is to have an S3 bucket and a KMS key in each Region. S3 is a Regional service but cross-Region reads are possible — so technically a single S3 bucket is also possible, but a bucket per Region is recommended because of the KMS latency issue.
 
 ---
@@ -470,33 +470,33 @@ Explanation: Both methods are valid, but B is more practical. With A (separate s
 **Question 5.** You want to create an IAM role with an explicit name in a CloudFormation stack. What setting must be added to the CodePipeline action configuration?
 
 A) `Capabilities: CAPABILITY_IAM`  
-B) `Capabilities: CAPABILITY_NAMED_IAM`  
-C) `Capabilities: CAPABILITY_AUTO_EXPAND`  
-D) No additional setting is needed  
+B) No additional setting is needed  
+C) `Capabilities: CAPABILITY_NAMED_IAM`  
+D) `Capabilities: CAPABILITY_AUTO_EXPAND`  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When CloudFormation creates an IAM resource with an explicit name (for example, `RoleName: MySpecificRole`), `CAPABILITY_NAMED_IAM` is required. For IAM resources without a name (auto-generated name), `CAPABILITY_IAM` alone is sufficient. `CAPABILITY_AUTO_EXPAND` is needed when using nested stacks or the SAM transform. If this capability is missing, an `InsufficientCapabilitiesException` occurs and the stack deployment fails. In practice, both `CAPABILITY_IAM,CAPABILITY_NAMED_IAM` are usually included.
 
 ---
 
 **Question 6.** In a cross-account deployment, what condition should be added to the trust policy that lets an external third-party CI/CD system assume the spoke account role, to defend against the confused deputy problem?
 
-A) aws:PrincipalTag  
-B) sts:ExternalId  
-C) aws:SourceIp  
+A) sts:ExternalId  
+B) aws:SourceIp  
+C) aws:PrincipalTag  
 D) aws:RequestedRegion  
 
-**Answer: B**  
-Explanation: In the pattern where a third-party CI/CD (an external system) assumes the spoke account role, the standard confused deputy defense is ExternalId. ExternalId is a secret value agreed in advance with the third-party system, and assuming the role is allowed only if this value is provided. In an internal multi-team environment PrincipalTag (A) is more suitable, but when the principal is an external system, it is hard to enforce PrincipalTag. aws:SourceIp (C) is an IP address-based restriction and breaks if the CI server IP changes. For an external CI that supports OIDC (GitHub Actions), the sub claim condition is stronger than ExternalId.
+**Answer: A**  
+Explanation: In the pattern where a third-party CI/CD (an external system) assumes the spoke account role, the standard confused deputy defense is ExternalId. ExternalId is a secret value agreed in advance with the third-party system, and assuming the role is allowed only if this value is provided. In an internal multi-team environment PrincipalTag (C) is more suitable, but when the principal is an external system, it is hard to enforce PrincipalTag. aws:SourceIp (B) is an IP address-based restriction and breaks if the CI server IP changes. For an external CI that supports OIDC (GitHub Actions), the sub claim condition is stronger than ExternalId.
 
 ---
 
 **Question 7.** What is the behavior when `MaxConcurrentPercentage: 50` and `FailureTolerancePercentage: 20` of a CloudFormation StackSet are applied to 100 accounts?
 
-A) It deploys to all accounts in two rounds of 50 and immediately stops everything if failed accounts exceed 20%  
-B) It caps concurrent deployment at 50 accounts and keeps deploying to the remaining accounts even if up to 20 accounts fail  
-C) It deploys to 20 accounts first and then expands to 50  
-D) It requests manual approval when 50 are complete  
+A) It deploys to 20 accounts first and then expands to 50  
+B) It requests manual approval when 50 are complete  
+C) It deploys to all accounts in two rounds of 50 and immediately stops everything if failed accounts exceed 20%  
+D) It caps concurrent deployment at 50 accounts and keeps deploying to the remaining accounts even if up to 20 accounts fail  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: MaxConcurrentPercentage is the percentage of accounts deployed to at the same time (speed control), and FailureTolerancePercentage is the tolerance for how many accounts can fail while still continuing (stability control). With 100 accounts: the concurrency ceiling is 50, deployment continues to the remaining accounts even if 20 accounts (20%) fail, and if 21 accounts fail, the deployment stops and is marked as failed. MaxConcurrentPercentage controls "how fast," and FailureTolerancePercentage controls "how tolerant." They are not fully independent, though: in the default `STRICT_FAILURE_TOLERANCE` mode actual concurrency is limited to failure tolerance + 1 (21), and only `SOFT_FAILURE_TOLERANCE` lets all 50 run at once.

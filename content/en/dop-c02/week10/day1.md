@@ -164,53 +164,53 @@ Next we deep-dive CloudWatch Logs: how logs organize into groups and streams, ho
 
 **Question 1.** A Lambda function publishes custom metrics on a hot path that is invoked thousands of times per second. Calling PutMetricData synchronously on every invocation causes API throttling and increased response latency. Which improvement is MOST appropriate?
 
-A) Reduce the number of metric dimensions
-B) Switch to EMF — embed metrics in logs so that there are zero metric API calls
-C) Switch to a High-Resolution Metric
-D) Move the PutMetricData calls to an asynchronous thread
+A) Switch to EMF — embed metrics in logs so that there are zero metric API calls
+B) Reduce the number of metric dimensions
+C) Move the PutMetricData calls to an asynchronous thread
+D) Switch to a High-Resolution Metric
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Calling PutMetricData synchronously on a hot path accumulates API throttling (account/Region TPS limits) and call latency. EMF does not send metrics through a separate API; it embeds them in the log JSON that is already being emitted, using the `_aws` structure, and CloudWatch extracts them automatically at ingestion. Metric API calls drop to zero, so both throttling and latency disappear. Reducing dimensions (A) is only a partial mitigation and not a root-cause fix, High-Resolution (C) actually increases cost, and an asynchronous thread (D) does not eliminate throttling itself.
+Explanation: Calling PutMetricData synchronously on a hot path accumulates API throttling (account/Region TPS limits) and call latency. EMF does not send metrics through a separate API; it embeds them in the log JSON that is already being emitted, using the `_aws` structure, and CloudWatch extracts them automatically at ingestion. Metric API calls drop to zero, so both throttling and latency disappear. Reducing dimensions (B) is only a partial mitigation and not a root-cause fix, High-Resolution (D) actually increases cost, and an asynchronous thread (C) does not eliminate throttling itself.
 
 ---
 
 **Question 2.** You want to view the same data by `{Service, Environment}`, by `{Environment}` alone, and as a total aggregate. Doing this with PutMetricData is cumbersome. What is the MOST efficient approach?
 
-A) Call PutMetricData three times
+A) Enable Anomaly Detection
 B) Publish multiple dimension combinations at once with EMF `Dimensions: [["Service","Environment"], ["Environment"], []]`
 C) Aggregate after the fact with Metric Math
-D) Enable Anomaly Detection
+D) Call PutMetricData three times
 
 **Answer: B**
 
-Explanation: CloudWatch provides aggregation only for the dimension combinations specified at publish time, so if multiple aggregation views are needed, all of those combinations must be published. EMF accepts `Dimensions` as an array of arrays and publishes multiple dimension combinations (both / Environment only / total aggregate `[]`) simultaneously from a single log output. PutMetricData (A) requires a separate call per combination, which is inefficient, and Metric Math (C) only combines time series that have already been published; it cannot create aggregation dimensions after the fact that do not exist.
+Explanation: CloudWatch provides aggregation only for the dimension combinations specified at publish time, so if multiple aggregation views are needed, all of those combinations must be published. EMF accepts `Dimensions` as an array of arrays and publishes multiple dimension combinations (both / Environment only / total aggregate `[]`) simultaneously from a single log output. PutMetricData (D) requires a separate call per combination, which is inefficient, and Metric Math (C) only combines time series that have already been published; it cannot create aggregation dimensions after the fact that do not exist.
 
 ---
 
 **Question 3.** An ALB 5xx alarm fires even on one-off spikes, causing severe on-call fatigue. How can you catch only sustained anomalies while ignoring transient blips?
 
-A) Set `datapoints-to-alarm` to 1 and `evaluation-periods` to 1
-B) Use `evaluation-periods 3` and `datapoints-to-alarm 2` for "2 out of 3" evaluation
+A) Lower the threshold to 0
+B) Set `datapoints-to-alarm` to 1 and `evaluation-periods` to 1
 C) Reduce the period to 1 second
-D) Lower the threshold to 0
+D) Use `evaluation-periods 3` and `datapoints-to-alarm 2` for "2 out of 3" evaluation
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "M out of N" (here, 2 out of 3) is debouncing along the time axis. The alarm enters ALARM only when 2 of the last 3 evaluation periods are in breach, so one-off spikes are filtered out and only sustained anomalies are caught. A fires on a single blip, maximizing noise; shortening the period (C) actually makes it more sensitive; and a threshold of 0 (D) produces a permanent ALARM.
+Explanation: "M out of N" (here, 2 out of 3) is debouncing along the time axis. The alarm enters ALARM only when 2 of the last 3 evaluation periods are in breach, so one-off spikes are filtered out and only sustained anomalies are caught. B fires on a single blip, maximizing noise; shortening the period (C) actually makes it more sensitive; and a threshold of 0 (A) produces a permanent ALARM.
 
 ---
 
 **Question 4.** The payment-failure metric is normally 0, so there are no datapoints at all (sparse). To alarm only when failures exceed the threshold, which `treat-missing-data` setting should you use?
 
-A) `breaching`
-B) `notBreaching` — treat missing data as normal
-C) `missing` alone is sufficient
-D) Switch to high-resolution
+A) Switch to high-resolution
+B) `missing` alone is sufficient
+C) `notBreaching` — treat missing data as normal
+D) `breaching`
 
-**Answer: B**
+**Answer: C**
 
-Explanation: For a sparse metric, having no data is the normal state. Setting `notBreaching` treats missing data as normal, so the alarm goes to ALARM only when actual failures exceed the threshold. Setting `breaching` (A) traps the alarm in permanent ALARM even though there is no data simply because there are no failures. Conversely, for metrics like heartbeats where "no data = outage", `breaching` should be used, so the missing-data handling must be chosen in opposite ways depending on the meaning of the metric.
+Explanation: For a sparse metric, having no data is the normal state. Setting `notBreaching` treats missing data as normal, so the alarm goes to ALARM only when actual failures exceed the threshold. Setting `breaching` (D) traps the alarm in permanent ALARM even though there is no data simply because there are no failures. Conversely, for metrics like heartbeats where "no data = outage", `breaching` should be used, so the missing-data handling must be chosen in opposite ways depending on the meaning of the metric.
 
 ---
 
@@ -230,26 +230,26 @@ Explanation: A Composite Alarm combines child alarms with a Boolean expression t
 **Question 6.** Order volume is high during weekday daytime, low at dawn, and follows a different pattern on weekends. A static threshold produces false alarms every dawn. What is the MOST appropriate tool?
 
 A) High-Resolution Metric
-B) Anomaly Detection — learns normal bands by time of day and day of week and detects only deviations
-C) Composite Alarm
-D) Metric Filter
+B) Composite Alarm
+C) Metric Filter
+D) Anomaly Detection — learns normal bands by time of day and day of week and detects only deviations
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A metric with seasonality (daily/weekly cycles) cannot be handled with a single static threshold. Anomaly Detection decomposes the time series into trend, seasonality, and residual, dynamically learns "the normal range for this time and this day of the week," and alarms only when the observed value leaves that band. High-Resolution (A) is only a resolution matter and does not address seasonality, Composite (C) combines alarms, and Metric Filter (D) is a separate feature that extracts metrics from logs.
+Explanation: A metric with seasonality (daily/weekly cycles) cannot be handled with a single static threshold. Anomaly Detection decomposes the time series into trend, seasonality, and residual, dynamically learns "the normal range for this time and this day of the week," and alarms only when the observed value leaves that band. High-Resolution (A) is only a resolution matter and does not address seasonality, Composite (B) combines alarms, and Metric Filter (C) is a separate feature that extracts metrics from logs.
 
 ---
 
 **Question 7.** You cannot create an "error rate exceeds 1%" alarm using the absolute values `Errors` and `Invocations`. How can you create a traffic-independent ratio alarm?
 
-A) Set a threshold only on Errors
-B) Compute `(errors / invocations) * 100` with Metric Math and set the alarm on the result
+A) Composite Alarm
+B) Set a threshold only on Errors
 C) Anomaly Detection
-D) Composite Alarm
+D) Compute `(errors / invocations) * 100` with Metric Math and set the alarm on the result
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Metric Math combines multiple metrics with an expression to create derived metrics. The error rate = (errors / invocations) × 100 has a consistent meaning regardless of traffic volume, so an alarm on this expression keeps the ratio-based criterion even as traffic grows. A threshold on the absolute Errors value (A) grows with traffic and loses its meaning, and Anomaly Detection (C) and Composite (D) do not provide ratio calculation itself.
+Explanation: Metric Math combines multiple metrics with an expression to create derived metrics. The error rate = (errors / invocations) × 100 has a consistent meaning regardless of traffic volume, so an alarm on this expression keeps the ratio-based criterion even as traffic grows. A threshold on the absolute Errors value (B) grows with traffic and loses its meaning, and Anomaly Detection (C) and Composite (A) do not provide ratio calculation itself.
 
 ---
 

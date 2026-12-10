@@ -57,24 +57,24 @@
 
 **Question 1.** How does indirect prompt injection differ from direct injection?
 
-A) The user types it directly  
-B) Instructions sneak in inside external content fetched by a tool  
-C) It occurs only through code  
-D) No defense is needed  
+A) It occurs only through code  
+B) The user types it directly  
+C) No defense is needed  
+D) Instructions sneak in inside external content fetched by a tool  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Indirect injection is not typed directly by the user; it is a path in which instructions sneak in inside external content (web pages, documents, etc.) fetched by a tool.
 
 ---
 
 **Question 2.** What should be the premise when one layer of a layered defense is breached?
 
-A) The remaining layers are automatically breached too  
-B) The next layer must stop the damage  
-C) One layer of defense is enough  
+A) One layer of defense is enough  
+B) The remaining layers are automatically breached too  
+C) The next layer must stop the damage  
 D) With input isolation alone, the rest is unnecessary  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The core premise of defense in depth is that even if one layer is breached, the next layer stops the damage. If you trust only one layer, the moment it is breached everything is breached.
 
 ---
@@ -82,21 +82,21 @@ Explanation: The core premise of defense in depth is that even if one layer is b
 **Question 3.** What does the network boundary block in a code-executing agent?
 
 A) A drop in the model's inference speed  
-B) The agent sending data to arbitrary external addresses  
-C) An increase in token cost  
-D) Prompt caching failure  
+B) An increase in token cost  
+C) Prompt caching failure  
+D) The agent sending data to arbitrary external addresses  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The network boundary is an isolation means that uses an allowlist-based policy to prevent the agent from communicating with arbitrary external addresses.
 
 ---
 
 **Question 4.** What is the most appropriate way to confirm that a defense actually works?
 
-A) Design it once and never look at it again  
-B) Evaluate periodically with known injection patterns and add the cases that get through to the evaluation set  
-C) Just tell users that it is safe  
+A) Evaluate periodically with known injection patterns and add the cases that get through to the evaluation set  
+B) Just tell users that it is safe  
+C) Design it once and never look at it again  
 D) Checking only the network boundary is enough  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Defenses are also subject to evaluation. You can confirm actual operation only by periodically probing with known patterns and adding the cases that get through to the evaluation set to prevent regression.

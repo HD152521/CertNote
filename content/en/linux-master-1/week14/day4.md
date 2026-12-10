@@ -224,24 +224,24 @@ You need to practice spelling and options repeatedly by hand. Check yourself wit
 
 **Question 1.** Which command correctly creates the user 'kim' with a home directory and sets the login shell to bash?
 
-A) `useradd kim`
-B) `useradd -m -s /bin/bash kim`
-C) `usermod -m kim`
-D) `adduser -s kim`
+A) `usermod -m kim`
+B) `useradd kim`
+C) `adduser -s kim`
+D) `useradd -m -s /bin/bash kim`
 
-**Answer: B**
+**Answer: D**
 Explanation: `-m` creates the home directory, and `-s /bin/bash` specifies the login shell. Depending on the distribution, a bare `useradd kim` may not create a home or may apply the default shell.
 
 ---
 
 **Question 2.** Which command recursively searches for the string "error" under `/var/log` with line numbers?
 
-A) `grep error /var/log`
-B) `grep -rn "error" /var/log`
-C) `find /var/log -name error`
-D) `awk '/error/' /var/log`
+A) `awk '/error/' /var/log`
+B) `grep error /var/log`
+C) `grep -rn "error" /var/log`
+D) `find /var/log -name error`
 
-**Answer: B**
+**Answer: C**
 Explanation: `-r` searches directories recursively, and `-n` prints line numbers. `grep error /var/log` doesn't work without the recursive option because it's a directory.
 
 ---
@@ -284,60 +284,60 @@ Explanation: You must add the permanent rule with `--permanent` and then apply i
 
 **Question 6.** Which command starts the httpd service now and also sets it to run automatically at boot, all at once?
 
-A) `systemctl start httpd`
+A) `systemctl enable --now httpd`
 B) `systemctl enable httpd`
-C) `systemctl enable --now httpd`
+C) `systemctl start httpd`
 D) `systemctl reload httpd`
 
-**Answer: C**
+**Answer: A**
 Explanation: `enable --now` handles both immediate start (start) and automatic start at boot (enable) at the same time. With start alone, it goes off after reboot; with enable alone, it doesn't start right now.
 
 ---
 
 **Question 7.** Which command uses `find` to locate and delete files under `/tmp` that have not been modified for more than 7 days?
 
-A) `find /tmp -mtime 7 -delete`
-B) `find /tmp -mtime +7 -exec rm {} \;`
-C) `find /tmp -atime -7 -rm`
-D) `rm -rf /tmp/*7*`
+A) `find /tmp -mtime +7 -exec rm {} \;`
+B) `find /tmp -mtime 7 -delete`
+C) `rm -rf /tmp/*7*`
+D) `find /tmp -atime -7 -rm`
 
-**Answer: B**
+**Answer: A**
 Explanation: `-mtime +7` means files modified more than 7 days ago, and `-exec rm {} \;` runs rm on each result. `-mtime 7` (no sign) means exactly 7 days ago, so it has a different meaning.
 
 ---
 
 **Question 8.** Which sed command replaces every "old" with "new" in a text file and prints the result?
 
-A) `sed 's/old/new/' file`
-B) `sed 's/old/new/g' file`
-C) `sed 'old/new' file`
-D) `awk 's/old/new/g' file`
+A) `sed 'old/new' file`
+B) `sed 's/old/new/' file`
+C) `awk 's/old/new/g' file`
+D) `sed 's/old/new/g' file`
 
-**Answer: B**
+**Answer: D**
 Explanation: In `s/old/new/g`, the trailing `g` (global) replaces every match on a line. Without `g`, only the first match on each line is changed.
 
 ---
 
 **Question 9.** Which command terminates all running 'nginx' processes at once by name?
 
-A) `kill nginx`
-B) `kill -9 nginx`
-C) `killall nginx`
+A) `killall nginx`
+B) `kill nginx`
+C) `kill -9 nginx`
 D) `pkill -l nginx`
 
-**Answer: C**
+**Answer: A**
 Explanation: `killall process-name` sends the signal to every process with that name. `kill` takes a PID as its argument, so it doesn't work by name.
 
 ---
 
 **Question 10.** Which command correctly adds the SetUID permission to the file `report.sh`?
 
-A) `chmod u+s report.sh`
-B) `chmod o+t report.sh`
+A) `chmod o+t report.sh`
+B) `chown +s report.sh`
 C) `chmod g+s report.sh`
-D) `chown +s report.sh`
+D) `chmod u+s report.sh`
 
-**Answer: A**
+**Answer: D**
 Explanation: `u+s` grants SetUID on the owner's execute permission. `g+s` is SetGID and `o+t` is the Sticky Bit. You must tell SetUID/SetGID/Sticky apart exactly.
 
 ---

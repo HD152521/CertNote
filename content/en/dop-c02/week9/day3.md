@@ -161,7 +161,7 @@ The service most often compared with AppConfig is CloudWatch Evidently. Both do 
 | User segments | Handled in code | Built-in segments/targeting |
 | Automatic rollback | ✅ (alarm Monitor) | Experiment stop |
 
-AppConfig is an **operations** tool that says "turn this feature on safely and revert if operational metrics get worse." Evidently is an **experimentation** tool that measures "which of version A and B has a statistically significantly higher conversion rate?" However, since 2024 Evidently has been heading in a direction where new use is not recommended, so the trend is to consolidate even experimentation into AppConfig + external analysis. On the exam, you can distinguish them as "safe gradual deployment and automatic rollback = AppConfig" and "statistical A/B experiments = Evidently."
+AppConfig is an **operations** tool that says "turn this feature on safely and revert if operational metrics get worse." Evidently is an **experimentation** tool that measures "which of version A and B has a statistically significantly higher conversion rate?" However, Evidently reached end of support in October 2025, so even experimentation is consolidating into AppConfig (its experimentation feature or external analysis). This question is kept for concept distinction. On the exam, you can distinguish them as "safe gradual deployment and automatic rollback = AppConfig" and "statistical A/B experiments = Evidently."
 
 > An A/B test is statistical hypothesis testing. It judges whether the difference in metrics between two variants (A/B) is by chance or real using p-values and confidence intervals. Evidently has this statistics built in because sufficient samples and a significance judgment are the essence of an "experiment." AppConfig's gradual deployment, by contrast, is not hypothesis testing but risk management: the goal is to "find problems with little impact and revert if they occur." Even for the same "gradual exposure," one aims at statistical learning and the other at safe operations, and that is what fundamentally separates the two services.
 
@@ -177,25 +177,25 @@ In the next post we move on to secrets, another axis of configuration. We look a
 
 **Question 1.** "The marketing team must gradually activate a feature from 10% → 100% without a code deployment, and it must roll back automatically if checkout 5xx increases." What is the most appropriate service?
 
-A) Store the flag in Parameter Store
-B) AppConfig + a gradual Deployment Strategy + registering a 5xx alarm Monitor on the Environment
-C) An S3 object + Lambda polling
-D) Redeploy the pipeline every time
+A) An S3 object + Lambda polling
+B) Store the flag in Parameter Store
+C) Redeploy the pipeline every time
+D) AppConfig + a gradual Deployment Strategy + registering a 5xx alarm Monitor on the Environment
 
-**Answer: B**
+**Answer: D**
 
-Explanation: AppConfig is the orthodox answer. It uses a Deployment Strategy for gradual exposure (10% → 100%) and an Environment Monitor with a 5xx alarm to roll back automatically if the alarm fires during deployment or bake. Parameter Store (A) is a simple key-value store with no gradual application, automatic rollback, or validation. S3 + Lambda (C) is an inefficient reimplementation of what AppConfig provides, and redeployment (D) directly violates the requirement of "without a code deployment."
+Explanation: AppConfig is the orthodox answer. It uses a Deployment Strategy for gradual exposure (10% → 100%) and an Environment Monitor with a 5xx alarm to roll back automatically if the alarm fires during deployment or bake. Parameter Store (B) is a simple key-value store with no gradual application, automatic rollback, or validation. S3 + Lambda (A) is an inefficient reimplementation of what AppConfig provides, and redeployment (C) directly violates the requirement of "without a code deployment."
 
 ---
 
 **Question 2.** In AppConfig, to which component does the Monitor for CloudWatch alarm-based automatic rollback attach?
 
-A) Application
-B) Environment
-C) ConfigurationProfile
-D) DeploymentStrategy
+A) Environment
+B) DeploymentStrategy
+C) Application
+D) ConfigurationProfile
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The Monitor (alarm) attaches to the Environment. Even if you deploy the same ConfigurationProfile to dev and prod, you can set a strict alarm only on the prod environment to trigger automatic rollback. Validation (Validator) attaches to the ConfigurationProfile and blocks bad formats identically in any environment. The key is the separation of axes of variability: alarms differ per environment, while validation of configuration format is common.
 
@@ -203,25 +203,25 @@ Explanation: The Monitor (alarm) attaches to the Environment. Even if you deploy
 
 **Question 3.** What is the most efficient way to use AppConfig configuration in Lambda?
 
-A) Call the GetLatestConfiguration SDK on every function invocation
-B) The AppConfig Lambda Extension layer → http://localhost:2772 cache, tuning the polling interval with an environment variable
-C) Copy the configuration into DynamoDB
-D) Hardcode the configuration in the Lambda code
+A) The AppConfig Lambda Extension layer → http://localhost:2772 cache, tuning the polling interval with an environment variable
+B) Hardcode the configuration in the Lambda code
+C) Call the GetLatestConfiguration SDK on every function invocation
+D) Copy the configuration into DynamoDB
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Extension polls periodically and caches in the background, and the function fetches the cached value from localhost:2772. Even if the function is invoked thousands of times per second, the AppConfig API is called only once per polling interval, reducing cost, throttling, and latency alike. An SDK call on every invocation (A) causes an API call surge, copying to DynamoDB (C) adds a synchronization burden, and hardcoding (D) loses the very purpose of dynamic configuration.
+Explanation: The Extension polls periodically and caches in the background, and the function fetches the cached value from localhost:2772. Even if the function is invoked thousands of times per second, the AppConfig API is called only once per polling interval, reducing cost, throttling, and latency alike. An SDK call on every invocation (C) causes an API call surge, copying to DynamoDB (D) adds a synchronization burden, and hardcoding (B) loses the very purpose of dynamic configuration.
 
 ---
 
 **Question 4.** What does `final-bake-time-in-minutes 10` in a Deployment Strategy mean?
 
 A) Apply gradually only for the first 10 minutes
-B) Watch alarms for an additional 10 minutes after reaching 100%, and roll back automatically if one fires
-C) Forcibly end the deployment after 10 minutes
-D) Perform polling every 10 minutes
+B) Forcibly end the deployment after 10 minutes
+C) Perform polling every 10 minutes
+D) Watch alarms for an additional 10 minutes after reaching 100%, and roll back automatically if one fires
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Bake time is the soak and monitoring interval after reaching 100%. Even after all clients have received the new configuration, it watches alarms for 10 minutes and rolls back automatically if a problem signal is caught. It applies the reliability-engineering notion of bake time (a change's risk reveals itself as time passes) to configuration deployment. It is the same idea as Patch Manager's approve-after-days.
 
@@ -229,12 +229,12 @@ Explanation: Bake time is the soak and monitoring interval after reaching 100%. 
 
 **Question 5.** What are the two kinds of AppConfig Validators?
 
-A) IAM Policy + Resource Policy
-B) JSON Schema (format and range validation) + Lambda (arbitrary business logic validation)
-C) CloudWatch Alarm + EventBridge
+A) CloudWatch Alarm + EventBridge
+B) IAM Policy + Resource Policy
+C) JSON Schema (format and range validation) + Lambda (arbitrary business logic validation)
 D) Config Rule + Trusted Advisor
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The JSON Schema Validator validates format, required fields, and value ranges declaratively, and the Lambda Validator receives the configuration content, validates complex business rules in code, and returns SUCCESS/FAILURE. Both work "before" the deployment starts to block wrong values from going in. Paired with the automatic alarm-based rollback (Monitor) "during and after" deployment, they form a two-stage defense.
 
@@ -242,12 +242,12 @@ Explanation: The JSON Schema Validator validates format, required fields, and va
 
 **Question 6.** What situation must an application be able to tolerate during an AppConfig gradual deployment?
 
-A) All instances always having the same configuration value
-B) A temporary inconsistency where some clients receive the new configuration and some the old
-C) Configuration not changing at all
-D) All configuration disappearing from memory
+A) A temporary inconsistency where some clients receive the new configuration and some the old
+B) Configuration not changing at all
+C) All configuration disappearing from memory
+D) All instances always having the same configuration value
 
-**Answer: B**
+**Answer: A**
 
 Explanation: AppConfig's gradual deployment divides the set of polling clients, so while a rollout is in progress, multiple instances/Lambdas running the same code receive different configuration values. The application must be able to handle this temporary inconsistency (some new values, some old values) safely. This differs from CodeDeploy, whose mechanism adjusts traffic weights.
 
@@ -256,11 +256,11 @@ Explanation: AppConfig's gradual deployment divides the set of polling clients, 
 **Question 7.** To measure "which of version A and B has a statistically significantly higher conversion rate," what is more suitable than AppConfig?
 
 A) AppConfig Feature Flag
-B) CloudWatch Evidently (built-in A/B statistical analysis)
-C) Parameter Store
+B) Parameter Store
+C) CloudWatch Evidently (built-in A/B statistical analysis)
 D) Secrets Manager
 
-**Answer: B**
+**Answer: C**
 
 Explanation: A/B experiments with statistical significance are Evidently's domain: it has statistics such as conversion rate and confidence intervals built in and performs hypothesis testing. AppConfig is an operations tool that "turns things on safely and rolls back if metrics get worse," not a statistical experimentation tool. Even with the same gradual exposure, one aims at statistical learning and the other at safe operations. (Note, however, that the trend is toward less new-use recommendation for Evidently in 2024+.)
 

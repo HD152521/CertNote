@@ -1,6 +1,6 @@
 # Day 2 - Service Control Policy: 천장(Ceiling)이라는 사고 도구
 
-SCP를 "권한 부여 정책"으로 이해하고 시험에 들어가는 사람의 90%는 도메인 1을 놓친다. SCP의 본질을 한 문장으로 표현하면 이렇다 — **"SCP는 권한을 절대 부여하지 않는다. 오직 허용될 수 있는 권한의 최대 한계(ceiling)만 정한다."** 이 한 문장을 제대로 이해하지 못하면 Pro 시험의 "SCP 보기 4개 중 옳은 것" 시나리오에서 매번 헷갈린다.
+SCP를 "권한 부여 정책"으로 이해하고 시험에 들어가는 사람의 90%는 거버넌스 도메인(C03 도메인 2)을 놓친다. SCP의 본질을 한 문장으로 표현하면 이렇다 — **"SCP는 권한을 절대 부여하지 않는다. 오직 허용될 수 있는 권한의 최대 한계(ceiling)만 정한다."** 이 한 문장을 제대로 이해하지 못하면 Pro 시험의 "SCP 보기 4개 중 옳은 것" 시나리오에서 매번 헷갈린다.
 
 SCP가 등장하기 전, 멀티 계정 환경에서 "모든 계정의 root 사용자가 X를 못 하게" 강제할 방법이 없었다. IAM 정책은 어차피 계정 안의 IAM User/Role에만 적용되고 root는 통과시킨다. AWS Config Rule은 사후 탐지일 뿐 차단이 아니다. 그래서 보안팀은 Lambda + Config + 알람 + 자동 정리라는 복잡한 자동화를 직접 만들어야 했다. 2017년 Organizations와 함께 SCP가 등장하며 이게 단순해졌다. **OU 또는 계정에 SCP를 부착하면, 그 안의 모든 Principal(root 포함)이 SCP가 허용하지 않는 액션을 못 한다.**
 
@@ -241,6 +241,8 @@ aws iam simulate-principal-policy \
 | **AWS 서비스 주체(Service Principal)가 대신 호출하는 요청** | 요청자가 IAM Principal이 아니라 서비스 | 해당 서비스를 쓰지 못하게 서비스 단위 Deny |
 | **Org 외부 Principal의 리소스 정책 경유 접근** | SCP는 Org **안의** Principal만 제약 | **RCP** 또는 리소스 정책 조건 |
 
+![SCP 는 Management 계정, 서비스 연결 역할, 서비스 주체의 대리 호출, 리소스 정책을 타고 오는 Org 외부 Principal 에 닿지 않으므로 각각 따로 보완해야 한다.](/diagrams/sap-c02-w2-d2-scp-blind-spots.svg)
+
 네 번째 예외가 특히 자주 틀린다. "우리 OU에 S3 외부 공유 금지 SCP를 걸었으니 안전하다"는 문장은 틀렸다. SCP는 **내 계정의 IAM Principal이 무엇을 할 수 있는가**만 정한다. 외부 계정의 Principal이 우리 버킷 정책의 `Principal: "*"`를 타고 들어오는 경로는 SCP 밖이다. 이 구멍을 메우는 게 2024년의 **RCP**다. 시험에서 "외부 공유 차단"이 나오면 SCP가 아니라 RCP·버킷 정책·S3 Block Public Access를 먼저 떠올려야 한다.
 
 ## SCP 문법의 숨은 제약: Allow 문은 조건을 못 쓴다
@@ -430,24 +432,24 @@ RCP에는 SCP와 달리 `Principal` 필드가 있다. 리소스 정책 계열이
 
 **문제 1.** SCP에 대한 설명으로 옳은 것은?
 
-A) IAM 권한을 부여한다
-B) Management 계정에도 적용된다
-C) 권한 부여가 아니라 최대 한계(ceiling)를 설정한다
-D) Region마다 다른 SCP를 적용한다
+A) Region마다 다른 SCP를 적용한다
+B) IAM 권한을 부여한다
+C) Management 계정에도 적용된다
+D) 권한 부여가 아니라 최대 한계(ceiling)를 설정한다
 
-**정답: C**
+**정답: D**
 해설: SCP는 ceiling. IAM 정책과 교집합. Management 계정에는 적용 안 됨(의도). 같은 SCP가 모든 리전에 동일 적용되며 리전별 차별화는 Condition(`aws:RequestedRegion`)으로 처리.
 
 ---
 
 **문제 2.** 새 OU 생성 시 FullAWSAccess SCP를 제거하고 EC2만 Allow하는 정책을 부착하면?
 
-A) 영향 없음
-B) 그 OU 모든 계정에서 EC2만 가능, S3·DynamoDB 등 다른 액션은 묵시적 Deny
+A) Org가 삭제됨
+B) 영향 없음
 C) Management 계정만 Deny
-D) Org가 삭제됨
+D) 그 OU 모든 계정에서 EC2만 가능, S3·DynamoDB 등 다른 액션은 묵시적 Deny
 
-**정답: B**
+**정답: D**
 해설: SCP는 Allow가 명시되어야 동작. FullAWSAccess 없이는 명시된 Allow 외 모두 묵시적 Deny. IAM 정책이 S3 Allow를 줘도 SCP 차단이 우선.
 
 ---
@@ -455,69 +457,69 @@ D) Org가 삭제됨
 **문제 3.** 한국 데이터 주권 규제로 ap-northeast-2만 허용. 어떤 SCP?
 
 A) Allow `aws:RequestedRegion = ap-northeast-2`
-B) Deny `aws:RequestedRegion != ap-northeast-2` + 글로벌 서비스(IAM, Org, Route53, CloudFront, GA, WAF) NotAction 예외
+B) NACL로 처리
 C) Resource Policy로 처리
-D) NACL로 처리
+D) Deny `aws:RequestedRegion != ap-northeast-2` + 글로벌 서비스(IAM, Org, Route53, CloudFront, GA, WAF) NotAction 예외
 
-**정답: B**
+**정답: D**
 해설: Deny 패턴 + 글로벌 서비스 NotAction 예외가 정석. 글로벌 서비스는 us-east-1로 라우팅되거나 region이 글로벌이라 예외 처리 필수. 그렇지 않으면 `iam:CreateRole`도 차단되어 OU가 작동 불능.
 
 ---
 
 **문제 4.** 공격자가 CloudTrail을 비활성화하지 못하게 하려면?
 
-A) IAM 정책으로만
-B) SCP에서 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
-C) Network ACL
-D) WAF
+A) WAF
+B) IAM 정책으로만
+C) SCP에서 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
+D) Network ACL
 
-**정답: B**
+**정답: C**
 해설: SCP에 명시적 Deny — 어떤 IAM 정책도 SCP를 뚫지 못함. 같은 패턴이 PCI-DSS v4.0, NIST CSF에서 "log immutability"로 명시. 침입 후 흔적 지우기 차단.
 
 ---
 
 **문제 5.** 새로 출시되는 AWS 서비스도 자동으로 허용하려면 어떤 SCP 전략?
 
-A) Allow-list
-B) Deny-list (FullAWSAccess + 특정 액션 Deny)
-C) Resource Policy
-D) Permission Boundary
+A) Resource Policy
+B) Permission Boundary
+C) Allow-list
+D) Deny-list (FullAWSAccess + 특정 액션 Deny)
 
-**정답: B**
+**정답: D**
 해설: Deny-list가 신규 서비스 자동 허용 효과. AWS는 매년 100개 이상 새 서비스 출시. Allow-list는 매번 업데이트 필요해 운영 부담. Trade-off: 새 서비스 공격면 노출 위험 → 회사 정책으로 사전 검토 의무화 보완.
 
 ---
 
 **문제 6.** SCP가 의도대로 동작하는지 사전 검증하려면?
 
-A) 운영 OU에 바로 부착하고 모니터링
-B) PolicyStaging OU(테스트 계정 1개)에 부착 후 검증 + IAM Policy Simulator
-C) IAM User 추가
-D) Permission Boundary로 우회
+A) Permission Boundary로 우회
+B) IAM User 추가
+C) 운영 OU에 바로 부착하고 모니터링
+D) PolicyStaging OU(테스트 계정 1개)에 부착 후 검증 + IAM Policy Simulator
 
-**정답: B**
+**정답: D**
 해설: Staging OU 패턴이 표준 검증 방식. IAM Policy Simulator도 2020년부터 Org SCP 시뮬레이션 지원. AWS Access Analyzer Policy Generation으로 CloudTrail 90일 데이터 분석도 함께.
 
 ---
 
 **문제 7.** 한 SaaS가 회사 외부 Principal이 OU 안의 모든 S3 버킷에 접근하지 못하게 하려고 한다. 가장 효율적인 방법은?
 
-A) 각 버킷에 Bucket Policy 일일이 작성
-B) Lambda 모니터링
-C) Resource Control Policy(RCP)로 OU 차원에서 일괄 적용
-D) GuardDuty 알람
+A) Lambda 모니터링
+B) GuardDuty 알람
+C) 각 버킷에 Bucket Policy 일일이 작성
+D) Resource Control Policy(RCP)로 OU 차원에서 일괄 적용
 
-**정답: C**
+**정답: D**
 해설: RCP(2024년 출시)는 리소스 측 제한. 한 곳에서 정책을 정의하면 OU 안 모든 리소스에 자동 적용. 2017년 Verizon·Accenture S3 public 사고 같은 구조적 사고를 OU 차원에서 방지. SCP가 Principal 측이라면 RCP는 Resource 측, 둘이 보완 관계.
 
 ---
 
 **문제 8.** MFA 강제 SCP에서 `Bool` 대신 `BoolIfExists`를 쓰는 이유는?
 
-A) 성능
-B) MFA 키 자체가 요청에 없으면 `Bool`은 매칭 안 함 → Deny 효과 없음. `BoolIfExists`는 키 없음도 매칭
+A) Multi-region 호환성
+B) 성능
 C) 비용
-D) Multi-region 호환성
+D) MFA 키 자체가 요청에 없으면 `Bool`은 매칭 안 함 → Deny 효과 없음. `BoolIfExists`는 키 없음도 매칭
 
-**정답: B**
+**정답: D**
 해설: 미묘한 차이지만 SCP 작동 여부를 결정. SAML이나 일부 인증 경로에서 `aws:MultiFactorAuthPresent` 키 자체가 없을 수 있다. `Bool`은 키 없으면 평가 자체를 건너뜀. `BoolIfExists`로 두 경우 모두 Deny.

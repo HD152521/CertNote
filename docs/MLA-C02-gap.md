@@ -128,3 +128,11 @@
 7. **삭제 항목 축약**: Neo·BYOC·가지치기를 "참고" 수준으로.
 8. **GA 후 재확인**: GA 날짜, 시험 시간, 응시료, 언어. 확인되면 `exam-info`의 `format`·FAQ·`updating.note` 를 고치고, 모든 언어에서 C01 이 끝나면 `updating` 문구를 "마지막 응시일" 로 정리한다.
 9. **확인 필요**: 지속 사전 학습의 Bedrock 지원 모델, 맞춤화 모델의 호출 방식(온디맨드 vs 프로비저닝 처리량), Bedrock 평가 RAG 지표 이름, SageMaker JumpStart·Feature Store 의 가용성(2026-06 공지에는 A2I·Clarify·Debugger·Ground Truth·Model Monitor 등이 신규 고객 마감, JumpStart·Neo·Feature Store 는 목록에 없음).
+
+## 7. 3차 감사 후속 정정 (2026-12-10)
+
+- 자동 추론 검사: 원본 문서 규칙에서 추출한 형식 논리 정책, 탐지 전용(차단 안 함), 영어(US)만, 스트리밍 불가로 정정(week11/day5, 한·영). 근거 https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html
+- CodeGuru: Reviewer 2025-11-07 신규 리포지토리 연결 불가(https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/welcome.html), Security 2025-11-20 지원 종료(https://docs.aws.amazon.com/codeguru/latest/security-ug/end-of-support.html 안내, 검색 결과로만 확인 — 해당 URL 은 직접 열리지 않았다). 시험 가이드 4.3.1 예시로 남아 있어 정답 유지, 주석만 추가(week11/day4·day5, 한·영).
+- Comprehend PII: 영어·스페인어만, 한국 주민등록번호 유형 없음(https://docs.aws.amazon.com/comprehend/latest/dg/how-pii.html). week11/day1 서술에 단서 추가, 모의 #31 보기 B 를 일반화(한·영). 정답 글자 B·D 불변.
+- exam-info: 구조화 필드(시험 시간·응시료·언어)는 C01 값 유지, `format` 안내문에 C02 영어 베타(85문항·170분·$75·영어만)와 정식 출시 후 확정 예정을 명시(https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/).
+- 확인 필요(이번에 고치지 않음): Bedrock 가드레일 기본 PII 유형·언어 범위(Classic/Standard), AgentCore I/O 대기 과금·캐싱 서술, Policy "Cedar 호환" 표기, S3 Vectors 에서의 계층형 청킹, `UpdatingExamNotice` 의 "마지막 응시일" 영어 기준 한정, `mla-c01/meta.json` syncedAt.

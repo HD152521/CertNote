@@ -55,12 +55,12 @@
 
 **Question 1.** What is the core method for handing off progress between sessions in long-running work?
 
-A) Feed the entire conversation history to the model again from the start every time  
-B) Record progress in a file so the next session reads that file and picks up from there  
-C) Give up the work when a session ends and plan again from scratch  
-D) Ignore the context window limit and keep continuing the same session  
+A) Give up the work when a session ends and plan again from scratch  
+B) Feed the entire conversation history to the model again from the start every time  
+C) Ignore the context window limit and keep continuing the same session  
+D) Record progress in a file so the next session reads that file and picks up from there  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Work that exceeds the context window or a session's limit is handled with a pattern in which progress is left in a file so the next session reads only that file and continues the work.
 
 ---
@@ -68,33 +68,33 @@ Explanation: Work that exceeds the context window or a session's limit is handle
 **Question 2.** Which statement most accurately describes the division of labor between the initializer agent and the iterating agent?
 
 A) The initializer agent executes every step, and the iterating agent only makes the plan  
-B) The initializer agent makes the overall plan, and the iterating agent executes one step per session and updates the record  
-C) The two do exactly the same work at the same time  
-D) The iterating agent does not read the progress record  
+B) The iterating agent does not read the progress record  
+C) The initializer agent makes the overall plan, and the iterating agent executes one step per session and updates the record  
+D) The two do exactly the same work at the same time  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The initializer agent surveys the whole task and builds the plan and the framework of the progress record, and the iterating agent in every session reads that record, executes the next single step, and updates the record.
 
 ---
 
 **Question 3.** When designing each step for a situation in which a session may be cut off midway and resumed, what is the most important property?
 
-A) Speed — it should run as fast as possible  
-B) Idempotency — running the same step twice should not change the result  
+A) Idempotency — running the same step twice should not change the result  
+B) Cost — you must always use the cheapest method  
 C) Length — the longer the step, the better  
-D) Cost — you must always use the cheapest method  
+D) Speed — it should run as fast as possible  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Because the same step may be executed twice on resumption, an idempotent design that reaches the same final state no matter how many times it runs is safe.
 
 ---
 
 **Question 4.** Which best describes the problem that arises if the progress record says only "what was done" and omits "why it was done that way"?
 
-A) The file size becomes excessively large  
-B) The next session may overturn that decision or repeat the same mistake  
+A) The checkpoint disappears automatically  
+B) The file size becomes excessively large  
 C) The context window limit increases  
-D) The checkpoint disappears automatically  
+D) The next session may overturn that decision or repeat the same mistake  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Without the rationale for judgments, the next session (or the iterating agent) may overturn a decision without knowing why that approach was chosen, or retry an approach that had already failed.

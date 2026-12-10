@@ -432,34 +432,34 @@ def handler(event, context):
 
 **문제 1.** CDK `table.grantReadData(getOrder)`가 자동으로 합성하는 IAM Policy 범위로 가장 정확한 것은?
 
-A) 테이블에 대한 모든 dynamodb:* 액션
-B) 해당 테이블 ARN과 그 GSI/LSI ARN, 테이블 KMS 키 ARN, 적절한 Read 액션 (GetItem, Query, Scan 등)
-C) 모든 DynamoDB 테이블 전역 Read 권한
-D) Lambda 함수만 자동 권한 부여, 다른 자원에는 적용 안 됨
+A) 모든 DynamoDB 테이블 전역 Read 권한
+B) 테이블에 대한 모든 dynamodb:* 액션
+C) Lambda 함수만 자동 권한 부여, 다른 자원에는 적용 안 됨
+D) 해당 테이블 ARN과 그 GSI/LSI ARN, 테이블 KMS 키 ARN, 적절한 Read 액션 (GetItem, Query, Scan 등)
 
-**정답: B**
-해설: CDK grant 메서드의 핵심은 **의도 표현 + 정확한 자원 매핑**이다. 단순히 액션만 주는 게 아니라 테이블의 모든 인덱스 ARN, encryption KMS 키 ARN까지 자동 추적해 정확한 Resource 블록을 만든다. A는 너무 광범위(grantReadData가 아니라 grantFullAccess에 가까움), C는 와일드카드라 부정확, D는 CDK는 모든 자원에 grant 패턴 지원. SAM Policy Template과 비교하면 권한이 더 좁고 정확하다.
+**정답: D**
+해설: CDK grant 메서드의 핵심은 **의도 표현 + 정확한 자원 매핑**이다. 단순히 액션만 주는 게 아니라 테이블의 모든 인덱스 ARN, encryption KMS 키 ARN까지 자동 추적해 정확한 Resource 블록을 만든다. B는 너무 광범위(grantReadData가 아니라 grantFullAccess에 가까움), A는 와일드카드라 부정확, C는 CDK는 모든 자원에 grant 패턴 지원. SAM Policy Template과 비교하면 권한이 더 좁고 정확하다.
 
 ---
 
 **문제 2.** Lambda Container Image와 zip 패키지의 차이로 정확하지 않은 것은? (2024년 말 기준)
 
-A) Container는 최대 10GB, zip은 250MB
-B) Container는 Lambda Layer 사용 불가
-C) Container는 SnapStart 미지원 (Java도 zip만 가능)
+A) Container는 SnapStart 미지원 (Java도 zip만 가능)
+B) Container는 최대 10GB, zip은 250MB
+C) Container는 Lambda Layer 사용 불가
 D) Container는 Provisioned Concurrency 미지원
 
 **정답: D**
-해설: D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). A/B/C는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
+해설: D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). B/C/A는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
 
 ---
 
 **문제 3.** "팀이 TypeScript에 익숙하고 Lambda·EKS·RDS·OpenSearch·SQS를 한 스택에서 관리하면서, IAM 권한 실수를 줄이고 9000개 Stack을 운영할 표준 라이브러리를 사내에 만들고 싶다." 가장 적합한 IaC는?
 
-A) SAM
-B) Serverless Framework
+A) CloudFormation YAML 직접 작성
+B) SAM
 C) CDK with TypeScript
-D) CloudFormation YAML 직접 작성
+D) Serverless Framework
 
 **정답: C**
 해설: CDK는 (1) 모든 AWS 리소스 L2 Construct 제공(SAM은 서버리스 6종만), (2) `grant*` 자동 IAM, (3) **사내 L3 Construct 라이브러리**로 재사용 가능한 추상화 제공, (4) TypeScript 타입 안전성. Liberty Mutual의 9000 Stack 사례가 정확히 이 시나리오. SAM은 EKS/RDS 통합 약함, SLS는 Lambda 중심이고 v4 라이선스 이슈, CFN YAML은 추상화 도구 없어 2000줄 템플릿 양산.
@@ -468,49 +468,49 @@ D) CloudFormation YAML 직접 작성
 
 **문제 4.** CDK Pipelines의 `selfMutation: true`가 의미하는 것은?
 
-A) Lambda 함수가 자신의 코드를 자동 수정
-B) Pipeline이 자기 자신을 첫 Stage로 갖고, CDK 코드 변경(stage 추가, 환경 변경 등)이 다음 실행에 자동 반영됨
+A) Pipeline이 자기 자신을 첫 Stage로 갖고, CDK 코드 변경(stage 추가, 환경 변경 등)이 다음 실행에 자동 반영됨
+B) IAM Role 자동 회전
 C) DynamoDB Auto Scaling
-D) IAM Role 자동 회전
+D) Lambda 함수가 자신의 코드를 자동 수정
 
-**정답: B**
-해설: CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). A/C/D는 무관.
+**정답: A**
+해설: CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). D/C/B는 무관.
 
 ---
 
 **문제 5.** SnapStart의 핵심 메커니즘과 시험에서의 적용 범위는? (2024년 말 기준)
 
-A) 모든 런타임의 cold start 단축
-B) Java 함수 init 단계의 JVM 메모리 스냅샷을 S3에 저장 → 다음 invocation은 복원해 init 건너뜀; zip Java 11/17/21만 지원
-C) Lambda Layer 자동 캐싱
+A) Java 함수 init 단계의 JVM 메모리 스냅샷을 S3에 저장 → 다음 invocation은 복원해 init 건너뜀; zip Java 11/17/21만 지원
+B) Lambda Layer 자동 캐싱
+C) 모든 런타임의 cold start 단축
 D) Container Image의 lazy load 가속
 
-**정답: B**
-해설: SnapStart(2022 re:Invent)는 Self/Smalltalk image-based persistence와 동일한 발상. Java init 단계가 길어 cold start의 주범이라 이를 사전 스냅샷으로 해결. uniqueness assumption(random seed, DB connection) 문제로 Runtime Hook을 통한 명시적 재초기화 필요. zip Java만(2024 말 기준), Python/Node/Container 미지원. A는 너무 광범위, C는 SnapStart와 무관, D는 Container 영역. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
+**정답: A**
+해설: SnapStart(2022 re:Invent)는 Self/Smalltalk image-based persistence와 동일한 발상. Java init 단계가 길어 cold start의 주범이라 이를 사전 스냅샷으로 해결. uniqueness assumption(random seed, DB connection) 문제로 Runtime Hook을 통한 명시적 재초기화 필요. zip Java만(2024 말 기준), Python/Node/Container 미지원. C는 너무 광범위, B는 SnapStart와 무관, D는 Container 영역. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
 
 ---
 
 **문제 6.** Serverless Framework v4의 가장 큰 변화로 도입 결정에 영향을 주는 요소는?
 
 A) AWS Lambda 미지원
-B) MIT 라이선스에서 상업 라이선스로 전환 — 연 매출 200만 달러 이상 기업은 유료 등록 필요
-C) Python 지원 중단
+B) Python 지원 중단
+C) MIT 라이선스에서 상업 라이선스로 전환 — 연 매출 200만 달러 이상 기업은 유료 등록 필요
 D) Docker Image 미지원
 
-**정답: B**
-해설: 2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 "Serverless Framework License"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/C/D는 사실이 아님.
+**정답: C**
+해설: 2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 "Serverless Framework License"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/B/D는 사실이 아님.
 
 ---
 
 **문제 7.** CDK Aspects의 용도로 가장 정확한 것은?
 
-A) 모든 Lambda 함수에 자동 코드 주입
-B) Construct Tree를 visitor 패턴으로 순회하며 횡단 정책(태깅, 암호화 강제, naming 규칙) 적용
-C) IAM Policy 자동 생성 (grant 메서드 대체)
+A) IAM Policy 자동 생성 (grant 메서드 대체)
+B) 모든 Lambda 함수에 자동 코드 주입
+C) Construct Tree를 visitor 패턴으로 순회하며 횡단 정책(태깅, 암호화 강제, naming 규칙) 적용
 D) Lambda Layer 관리
 
-**정답: B**
-해설: Aspects는 AOP(Aspect-Oriented Programming, Gregor Kiczales 1997)의 IaC 버전. 코어 로직(Stack 정의)에서 횡단 관심사(태그, 보안, 명명)를 분리해 별도 visitor로 표현. `cdk.Aspects.of(app).add(new TagAspect())`로 전체 앱에 적용. A는 코드 영역이라 무관, C는 grant 메서드의 영역(Aspects는 검증·태깅), D는 무관. SAM에는 동등한 메커니즘이 없어 외부 도구(cfn-nag) 사용.
+**정답: C**
+해설: Aspects는 AOP(Aspect-Oriented Programming, Gregor Kiczales 1997)의 IaC 버전. 코어 로직(Stack 정의)에서 횡단 관심사(태그, 보안, 명명)를 분리해 별도 visitor로 표현. `cdk.Aspects.of(app).add(new TagAspect())`로 전체 앱에 적용. B는 코드 영역이라 무관, A는 grant 메서드의 영역(Aspects는 검증·태깅), D는 무관. SAM에는 동등한 메커니즘이 없어 외부 도구(cfn-nag) 사용.
 
 ---
 

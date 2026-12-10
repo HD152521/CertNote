@@ -242,13 +242,13 @@ In the next post, we look at monitoring the remaining two monitors, bias drift a
 
 **Question 1.** A team wants to monitor whether the distribution of input features arriving at a real-time endpoint differs from the training data. However, in production the actual ground truth labels for predictions cannot be obtained immediately. What is the appropriate type of Model Monitor?
 
-A) Model Quality monitor  
-B) Data Quality monitor  
-C) Bias Drift monitor  
-D) No monitor can be used  
+A) Bias Drift monitor  
+B) Model Quality monitor  
+C) No monitor can be used  
+D) Data Quality monitor  
 
-**Answer: B**  
-Explanation: The monitor that watches for changes in the distribution of input features (data drift) and does not need ground truth labels is the Data Quality monitor. A is impossible when labels cannot be obtained because it requires ground truth, C also requires per-group ground truth, and D is wrong because Data Quality makes it entirely possible.
+**Answer: D**  
+Explanation: The monitor that watches for changes in the distribution of input features (data drift) and does not need ground truth labels is the Data Quality monitor. B is impossible when labels cannot be obtained because it requires ground truth, A also requires per-group ground truth, and C is wrong because Data Quality makes it entirely possible.
 
 ---
 
@@ -266,13 +266,13 @@ Explanation: Drift detection starts with creating a baseline, the "standard of n
 
 **Question 3.** What fundamentally differs between the Model Quality monitor and the Data Quality monitor?
 
-A) It does not use a cron schedule  
-B) It does not need Data Capture  
-C) It requires actual ground truth labels to pair with predictions  
-D) It stores results in DynamoDB instead of S3  
+A) It requires actual ground truth labels to pair with predictions  
+B) It stores results in DynamoDB instead of S3  
+C) It does not use a cron schedule  
+D) It does not need Data Capture  
 
-**Answer: C**  
-Explanation: The Model Quality monitor must merge predictions with actual ground truth to compute performance metrics such as accuracy and F1, so ground truth is required. A is wrong because both use a cron schedule, B is wrong because both need Data Capture, and D is wrong because both store results in S3.
+**Answer: A**  
+Explanation: The Model Quality monitor must merge predictions with actual ground truth to compute performance metrics such as accuracy and F1, so ground truth is required. C is wrong because both use a cron schedule, D is wrong because both need Data Capture, and B is wrong because both store results in S3.
 
 ---
 
@@ -280,22 +280,22 @@ Explanation: The Model Quality monitor must merge predictions with actual ground
 
 A) Restarts the endpoint  
 B) Launches a Processing Job that compares recently captured data against the baseline and generates a violation report  
-C) Automatically retrains the model  
-D) Regenerates a new baseline every time  
+C) Regenerates a new baseline every time  
+D) Automatically retrains the model  
 
 **Answer: B**  
-Explanation: A monitoring schedule runs a Processing Job at each interval to compare captured data with the baseline and produce a violation report and CloudWatch metrics. A and C are not done automatically by monitoring, and D is wrong because it compares against the existing baseline rather than regenerating one each time.
+Explanation: A monitoring schedule runs a Processing Job at each interval to compare captured data with the baseline and produce a violation report and CloudWatch metrics. A and D are not done automatically by monitoring, and C is wrong because it compares against the existing baseline rather than regenerating one each time.
 
 ---
 
 **Question 5.** Which data quality verification tool does Model Monitor use internally to automatically compute baseline statistics and constraints?
 
-A) Deequ  
-B) Pandas Profiling  
-C) Great Expectations  
-D) TensorFlow Data Validation  
+A) Pandas Profiling  
+B) Deequ  
+C) TensorFlow Data Validation  
+D) Great Expectations  
 
-**Answer: A**  
-Explanation: SageMaker Model Monitor's data quality baseline uses Deequ, a data quality verification library developed by Amazon. B, C, and D are all data validation tools, but none is the tool that Model Monitor uses as a built-in.
+**Answer: B**  
+Explanation: SageMaker Model Monitor's data quality baseline uses Deequ, a data quality verification library developed by Amazon. A, D, and C are all data validation tools, but none is the tool that Model Monitor uses as a built-in.
 
 ---

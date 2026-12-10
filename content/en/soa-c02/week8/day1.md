@@ -191,12 +191,12 @@ Explanation: It's exactly the opposite. SG applies at the ENI (instance) level, 
 
 **Question 3.** In a new VPC, you created a Custom NACL and allowed only inbound port 80, and HTTP requests come in but responses don't go out. What is the cause?
 
-A) The Internet Gateway is not attached
-B) A NACL is Stateless, so you must also explicitly allow outbound on the ephemeral ports (1024-65535) the responses go out on
+A) A NACL is Stateless, so you must also explicitly allow outbound on the ephemeral ports (1024-65535) the responses go out on
+B) The Internet Gateway is not attached
 C) Blocked by the Security Group
 D) The route table is missing the 0.0.0.0/0 route
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The most common NACL trap. An SG is stateful, so responses pass automatically through connection tracking, but a NACL doesn't track connection state. When a client sends a request to port 80, the source port is an ephemeral port assigned by the OS (Linux 32768-60999, Windows since Vista 49152-65535), and the server response must return to that ephemeral port. The safest pattern is to allow all of 1024-65535 in the NACL outbound — narrowing it further breaks certain OSes and certain flows.
 
@@ -204,12 +204,12 @@ Explanation: The most common NACL trap. An SG is stateful, so responses pass aut
 
 **Question 4.** How do you let an EC2 instance in an IPv6 Private subnet only communicate outbound while blocking new connections coming in from outside?
 
-A) Use a NAT Gateway for IPv6
-B) Use an Egress-Only Internet Gateway (EIGW) — an IPv6-only stateful filter
-C) Route all external communication through a VPC Endpoint
-D) Add an inbound NACL Deny to a Standard Internet Gateway
+A) Add an inbound NACL Deny to a Standard Internet Gateway
+B) Route all external communication through a VPC Endpoint
+C) Use an Egress-Only Internet Gateway (EIGW) — an IPv6-only stateful filter
+D) Use a NAT Gateway for IPv6
 
-**Answer: B**
+**Answer: C**
 
 Explanation: IPv6 has enough addresses that NAT's address translation isn't needed. But the requirement "block only new connections coming in from outside" still exists — this is the EIGW's role. The EIGW performs stateful connection tracking internally, passing responses to connections started from inside and blocking new connections started from outside. It is a direct implementation of the model IETF RFC 4864 defined: "NAT is not security, a stateful firewall is security." Following this standard, AWS doesn't build NAT for IPv6 and provides only the EIGW.
 
@@ -231,11 +231,11 @@ Explanation: In every subnet, AWS reserves 5 IPs. `.0` (network address, RFC 950
 **Question 6.** A company created a new VPC and added a VPC Interface Endpoint (e.g., SSM), but the endpoint's DNS name does not resolve from EC2. What is the most likely cause?
 
 A) Insufficient IAM permissions
-B) The VPC's `enableDnsHostnames` is off (an Interface Endpoint requires both to be on)
-C) A missing subnet route table
-D) A Security Group blocking traffic from the endpoint
+B) A missing subnet route table
+C) A Security Group blocking traffic from the endpoint
+D) The VPC's `enableDnsHostnames` is off (an Interface Endpoint requires both to be on)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: When you create a VPC directly in the console, `enableDnsHostnames` is off by default (only the default VPC has it turned on automatically). An Interface Endpoint registers a Private DNS name per endpoint (e.g., `ssm.us-east-1.amazonaws.com`) so instances call the endpoint with the same domain, and for this Private DNS to work the VPC must have both toggles (`enableDnsSupport` + `enableDnsHostnames`) on. Turning on both toggles when creating a new VPC should be a reflex. It frequently appears on the exam as the scenario "the Interface Endpoint doesn't work."
 
@@ -243,12 +243,12 @@ Explanation: When you create a VPC directly in the console, `enableDnsHostnames`
 
 **Question 7.** The operations team organized the NACL and numbered the rules 100, 110, 120. Why space them by 10 instead of 1, 2, 3?
 
-A) AWS policy doesn't allow numbers below 100
-B) A convention that leaves gaps so new rules can be inserted between two rules later (originating from BASIC line numbering)
+A) Compatibility with Cisco IOS
+B) AWS policy doesn't allow numbers below 100
 C) Multiples of 100 are faster for performance
-D) Compatibility with Cisco IOS
+D) A convention that leaves gaps so new rules can be inserted between two rules later (originating from BASIC line numbering)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Since a NACL applies the first match, you'll sometimes need to insert a new rule between rules. If you spaced them as 100, 110, 120, you can later "add a new Deny rule at 105." If you had numbered them 1, 2, 3, you couldn't insert between them and would have to renumber all the existing rules. This convention comes straight from BASIC's line numbering of the 1960s (`10 PRINT / 20 GOTO`), and Cisco IOS ACLs use the same pattern. User-defined NACL numbers can range from 1 to 32766.
 

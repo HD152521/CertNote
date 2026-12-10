@@ -20,6 +20,8 @@ Lambda 콜드 스타트의 정체는 **실행 환경 부트스트랩 시간**이
 
 FSx for Lustre가 ML 학습에서 압도적인 이유는 **병렬 파일 시스템(parallel file system)** 아키텍처에 있다. Lustre는 메타데이터 서버와 다수의 객체 스토리지 타깃(OST)으로 파일을 잘게 스트라이핑해 분산 저장하므로, 수백 개의 컴퓨트 노드가 한 데이터셋을 동시에 읽어도 단일 디스크 대역폭에 막히지 않고 수백 GB/s의 집계 처리량을 낸다. 일반 NFS(EFS)는 단일 마운트 타깃을 통하는 구조라 이런 극한 병렬에는 못 미친다. 게다가 FSx Lustre는 S3를 백엔드로 직접 연결(lazy load)해, S3의 대용량 데이터셋을 학습 시점에 빠르게 끌어온다 — "S3 데이터 + 초고속 병렬 + ML/HPC"가 정확히 Lustre의 정답 신호다.
 
+![EFS 는 단일 마운트 타깃을 거치지만 FSx for Lustre 는 파일을 여러 OST 에 스트라이핑해 수백 노드가 동시에 읽고 S3 를 lazy load 한다.](/diagrams/saa-c03-w12-d3-lustre-vs-efs-parallel.svg)
+
 > ⚠️ **함정**: 공유 스토리지 선택에서 EFS와 FSx를 뭉뚱그리면 틀린다. "여러 Linux 인스턴스가 공유, 자동 확장, 관리 간단"이면 **EFS**, "HPC/ML, S3 연동, 극한 병렬 처리량"이면 **FSx for Lustre**, "Windows 공유(SMB)"면 **FSx for Windows File Server**, "NetApp ONTAP 기능"이면 **FSx for ONTAP**다. 또 EBS는 단일 인스턴스 블록 스토리지라(Multi-Attach io1/io2 예외 제외) "여러 인스턴스 동시 공유"에는 기본적으로 부적합하다.
 
 ## 데이터베이스 성능은 "읽기를 어디서 받나, 얼마나 가까운 캐시에 두나"로 갈린다

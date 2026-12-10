@@ -286,12 +286,12 @@ Explanation: Distributed training nodes have ENIs in the same security group, so
 
 **Question 5.** Which most accurately describes the difference between VPC mode and `EnableNetworkIsolation`?
 
-A) They are different names for the same setting  
+A) VPC mode costs money and network isolation is free  
 B) VPC mode sends traffic to the customer VPC so VPC controls apply, while network isolation blocks all outbound network calls from the container  
-C) VPC mode costs money and network isolation is free  
-D) Network isolation allows internet access  
+C) Network isolation allows internet access  
+D) They are different names for the same setting  
 
 **Answer: B**  
-Explanation: VPC mode attaches the container to a customer VPC subnet so VPC controls such as security groups and endpoints apply, while network isolation is a stronger block that cuts all outbound from the container; they are at different levels. A is wrong because they are different settings, C is wrong because a cost-based distinction isn't the point, and D is the opposite explanation since network isolation blocks the internet.
+Explanation: VPC mode attaches the container to a customer VPC subnet so VPC controls such as security groups and endpoints apply, while network isolation is a stronger block that cuts all outbound from the container; they are at different levels. D is wrong because they are different settings, A is wrong because a cost-based distinction isn't the point, and C is the opposite explanation since network isolation blocks the internet.
 
 ---

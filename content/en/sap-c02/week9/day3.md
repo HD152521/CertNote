@@ -131,79 +131,79 @@ Explanation: Because the data is in S3, a transient cluster that is launched onl
 
 **Question 2.** There is a Spark job that runs a few times a day at irregular times. You do not want to size clusters or manage nodes, and you want to minimize cost when it is not running. What should you use?
 
-A) A persistent EMR on EC2 cluster
-B) EMR Serverless
-C) A dedicated EMR on EKS node pool
-D) Glue Crawler
+A) Glue Crawler
+B) A dedicated EMR on EKS node pool
+C) A persistent EMR on EC2 cluster
+D) EMR Serverless
 
-**Answer: B**
+**Answer: D**
 
-Explanation: EMR Serverless has no cluster or node concept; when you submit a job it automatically launches the workers it needs and reclaims them when finished, billing only for worker run time. It eliminates capacity estimation errors and idle cost for intermittent and variable workloads. A incurs a standing cost when idle and requires sizing management. C requires managing the EKS cluster and node pool yourself, which conflicts with the condition "do not want to manage" (it is for integration in organizations already standardized on EKS). D is a tool that infers schemas and registers them in the catalog, not one that runs ETL jobs, so its purpose is different.
+Explanation: EMR Serverless has no cluster or node concept; when you submit a job it automatically launches the workers it needs and reclaims them when finished, billing only for worker run time. It eliminates capacity estimation errors and idle cost for intermittent and variable workloads. C incurs a standing cost when idle and requires sizing management. B requires managing the EKS cluster and node pool yourself, which conflicts with the condition "do not want to manage" (it is for integration in organizations already standardized on EKS). A is a tool that infers schemas and registers them in the catalog, not one that runs ETL jobs, so its purpose is different.
 
 ---
 
 **Question 3.** A daily Glue ETL job reprocesses S3 files it already processed yesterday, raising cost and duplicating results. How can you make it process only newly arrived data?
 
 A) Rerun the Crawler every time
-B) Enable Glue Job Bookmark
+B) Delete old files with an S3 lifecycle policy
 C) Filter with WHERE in Athena
-D) Delete old files with an S3 lifecycle policy
+D) Enable Glue Job Bookmark
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Job Bookmark saves the state of "how far it has processed" as a checkpoint on each job run, and the next run processes only the new data after that (a batch version of the same idea as streaming offsets). A (Crawler) is a tool that registers schemas and partitions in the catalog and has nothing to do with incremental processing. C still reads everything each time, so it does not reduce cost. D risks data loss and does not solve the incremental processing problem.
+Explanation: Job Bookmark saves the state of "how far it has processed" as a checkpoint on each job run, and the next run processes only the new data after that (a batch version of the same idea as streaming offsets). A (Crawler) is a tool that registers schemas and partitions in the catalog and has nothing to do with incremental processing. C still reads everything each time, so it does not reduce cost. B risks data loss and does not solve the incremental processing problem.
 
 ---
 
 **Question 4.** You need to orchestrate a data pipeline in which dozens of steps have dependencies. The team already uses Apache Airflow on premises and wants portability, considering a possible move to another cloud later. What is the most appropriate choice?
 
 A) Step Functions (ASL)
-B) MWAA
-C) Glue Workflow
-D) An EventBridge rule chain
+B) An EventBridge rule chain
+C) MWAA
+D) Glue Workflow
 
-**Answer: B**
+**Answer: C**
 
-Explanation: MWAA is a managed Apache Airflow service; existing Airflow DAGs (Python) can be moved almost as is, and because Airflow is OSS, portability to other clouds (such as GCP Composer) or on-premises is good. A (Step Functions) is based on ASL JSON and is tied to AWS, which conflicts with the portability condition. C (Glue Workflow) is simple orchestration centered on Glue jobs and falls short for complex multi-service DAGs and portability. D is merely simple event wiring and not a tool for orchestrating complex dependency graphs.
+Explanation: MWAA is a managed Apache Airflow service; existing Airflow DAGs (Python) can be moved almost as is, and because Airflow is OSS, portability to other clouds (such as GCP Composer) or on-premises is good. A (Step Functions) is based on ASL JSON and is tied to AWS, which conflicts with the portability condition. D (Glue Workflow) is simple orchestration centered on Glue jobs and falls short for complex multi-service DAGs and portability. B is merely simple event wiring and not a tool for orchestrating complex dependency graphs.
 
 ---
 
 **Question 5.** You are building an event-driven workflow in a pure AWS environment. It runs only intermittently, you want no standing cost when the workflow is not running, and it must integrate closely with many AWS services. What is the most appropriate choice?
 
-A) MWAA
-B) Step Functions
-C) cron + scripts on an always-on EC2
-D) Jenkins on EC2
+A) Step Functions
+B) Jenkins on EC2
+C) MWAA
+D) cron + scripts on an always-on EC2
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Step Functions is fully serverless and billed per state transition, so cost approaches zero when no workflow is running, and it integrates natively with 200+ AWS services. It is optimal for event-driven, intermittent, AWS-bound environments. A (MWAA) keeps the Airflow environment (web server, scheduler) running continuously even without jobs, so hourly costs keep accruing, which is a disadvantage under the "avoid standing costs" condition. C and D require you to operate the infrastructure yourself and carry large standing costs and management burden. Trap: "intermittent + avoiding standing cost + AWS integration" is Step Functions; "complex data DAG + existing Airflow assets + portability" is MWAA.
+Explanation: Step Functions is fully serverless and billed per state transition, so cost approaches zero when no workflow is running, and it integrates natively with 200+ AWS services. It is optimal for event-driven, intermittent, AWS-bound environments. C (MWAA) keeps the Airflow environment (web server, scheduler) running continuously even without jobs, so hourly costs keep accruing, which is a disadvantage under the "avoid standing costs" condition. D and B require you to operate the infrastructure yourself and carry large standing costs and management burden. Trap: "intermittent + avoiding standing cost + AWS integration" is Step Functions; "complex data DAG + existing Airflow assets + portability" is MWAA.
 
 ---
 
 **Question 6.** Data analysts want to cleanse and transform data visually without help from engineers. Which tool lets them build cleansing recipes without writing code?
 
-A) EMR Notebooks
-B) Glue DataBrew
+A) Glue DataBrew
+B) EMR Notebooks
 C) Glue Job (PySpark)
 D) Athena CTAS
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Glue DataBrew is a tool for creating data profiling, cleansing, and transformation recipes through a visual interface with no code (no-code), and it is optimal for data analysts to perform cleansing without engineers. A (EMR Notebooks) is Jupyter-based and requires writing code. C (Glue Job) requires writing PySpark/Scala code. D (Athena CTAS) requires writing SQL. "No-code, visual, analyst self-service" is DataBrew.
+Explanation: Glue DataBrew is a tool for creating data profiling, cleansing, and transformation recipes through a visual interface with no code (no-code), and it is optimal for data analysts to perform cleansing without engineers. B (EMR Notebooks) is Jupyter-based and requires writing code. C (Glue Job) requires writing PySpark/Scala code. D (Athena CTAS) requires writing SQL. "No-code, visual, analyst self-service" is DataBrew.
 
 ---
 
 **Question 7.** An organization has already standardized its container platform on EKS and wants to integrate application workloads and big data Spark workloads onto the same Kubernetes resource pool, IAM, and observability tools to raise resource utilization. What is the most appropriate EMR deployment model?
 
-A) EMR on EC2
-B) EMR on EKS
-C) EMR Serverless
-D) Build a separate Hadoop cluster yourself
+A) EMR on EKS
+B) Build a separate Hadoop cluster yourself
+C) EMR on EC2
+D) EMR Serverless
 
-**Answer: B**
+**Answer: A**
 
-Explanation: EMR on EKS runs Spark jobs as Pods on an existing EKS cluster, so the big data team and the app team share the same K8s resource pool, IAM, and logging/monitoring, raising resource utilization. It exactly fits the integration scenario of an organization that has already standardized on EKS. A (on EC2) launches a separate dedicated EMR cluster and has no EKS integration benefits. C (Serverless) is unrelated to sharing and integrating a K8s resource pool. D gives up the benefits of managed services.
+Explanation: EMR on EKS runs Spark jobs as Pods on an existing EKS cluster, so the big data team and the app team share the same K8s resource pool, IAM, and logging/monitoring, raising resource utilization. It exactly fits the integration scenario of an organization that has already standardized on EKS. C (on EC2) launches a separate dedicated EMR cluster and has no EKS integration benefits. D (Serverless) is unrelated to sharing and integrating a K8s resource pool. B gives up the benefits of managed services.
 
 ---
 

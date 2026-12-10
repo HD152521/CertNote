@@ -461,71 +461,71 @@ API Gateway 통합 유형을 선택하는 기준은 단순하다. 대부분의 �
 
 **문제 1.** Lambda Proxy(AWS_PROXY) 통합에서 Lambda 함수가 반환해야 하는 최소 필수 필드는?
 
-A) body만 필요  
-B) statusCode와 body가 필수  
-C) statusCode, headers, body 모두 필수  
-D) 반환 형식이 자유롭다  
+A) statusCode, headers, body 모두 필수  
+B) body만 필요  
+C) 반환 형식이 자유롭다  
+D) statusCode와 body가 필수  
 
-**정답: B**  
+**정답: D**  
 해설: Lambda Proxy 통합에서 Lambda 응답에 `statusCode`는 반드시 있어야 한다 — 없으면 API Gateway가 502 Bad Gateway를 반환한다. `body`는 null일 수 있지만 보통 포함한다. `headers`는 선택이지만 CORS가 필요하면 사실상 필수다. API Gateway가 해석하지 못하는 형식(statusCode가 없거나 정수가 아닌 경우)이면 모두 502로 처리된다.
 
 ---
 
 **문제 2.** Lambda Proxy 통합에서 API Gateway 자체가 401 오류를 반환할 때 CORS 헤더가 없어서 브라우저에서 CORS 에러로 표시된다. 가장 적절한 해결책은?
 
-A) Lambda 코드에 CORS 헤더를 추가한다  
-B) Gateway Response에 Access-Control-Allow-Origin 헤더를 설정한다  
-C) REST API를 HTTP API로 교체한다  
-D) CloudFront에 CORS 헤더를 설정한다  
+A) Gateway Response에 Access-Control-Allow-Origin 헤더를 설정한다  
+B) Lambda 코드에 CORS 헤더를 추가한다  
+C) CloudFront에 CORS 헤더를 설정한다  
+D) REST API를 HTTP API로 교체한다  
 
-**정답: B**  
-해설: Lambda Proxy에서 Lambda가 반환하는 응답에는 CORS 헤더를 포함할 수 있지만, API Gateway 자체가 생성하는 에러(401, 403, 429 등 — Lambda 호출 전 발생)에는 Lambda가 개입할 수 없다. Gateway Response를 설정하면 API Gateway 자체 에러에도 CORS 헤더를 붙일 수 있다. A는 Lambda 호출 전 에러에는 효과 없다. C는 HTTP API로 교체하면 다른 기능(캐싱, API 키 등)을 잃을 수 있다.
+**정답: A**  
+해설: Lambda Proxy에서 Lambda가 반환하는 응답에는 CORS 헤더를 포함할 수 있지만, API Gateway 자체가 생성하는 에러(401, 403, 429 등 — Lambda 호출 전 발생)에는 Lambda가 개입할 수 없다. Gateway Response를 설정하면 API Gateway 자체 에러에도 CORS 헤더를 붙일 수 있다. B는 Lambda 호출 전 에러에는 효과 없다. D는 HTTP API로 교체하면 다른 기능(캐싱, API 키 등)을 잃을 수 있다.
 
 ---
 
 **문제 3.** API Gateway에서 Lambda 없이 DynamoDB에 직접 Item을 Put하려면 어떤 통합 유형과 설정이 필요한가?
 
-A) Lambda Proxy 통합 + Lambda에서 DynamoDB SDK 호출  
-B) HTTP 통합 + DynamoDB HTTP API  
-C) AWS Service 통합 + VTL 매핑 템플릿 + IAM 역할  
-D) Mock 통합 + DynamoDB Event Notification  
+A) Mock 통합 + DynamoDB Event Notification  
+B) Lambda Proxy 통합 + Lambda에서 DynamoDB SDK 호출  
+C) HTTP 통합 + DynamoDB HTTP API  
+D) AWS Service 통합 + VTL 매핑 템플릿 + IAM 역할  
 
-**정답: C**  
-해설: AWS Service 직접 통합은 API Gateway가 지정된 IAM 역할의 권한으로 직접 AWS API를 호출한다. VTL 매핑 템플릿으로 클라이언트 요청을 DynamoDB `PutItem` 요청 형식으로 변환하고, DynamoDB 응답을 VTL로 클라이언트 응답 형식으로 변환한다. 이를 통해 Lambda 없이도 CRUD 작업이 가능하다. A는 Lambda 없는 직접 통합이 아니다. B는 DynamoDB는 HTTP API가 없다.
+**정답: D**  
+해설: AWS Service 직접 통합은 API Gateway가 지정된 IAM 역할의 권한으로 직접 AWS API를 호출한다. VTL 매핑 템플릿으로 클라이언트 요청을 DynamoDB `PutItem` 요청 형식으로 변환하고, DynamoDB 응답을 VTL로 클라이언트 응답 형식으로 변환한다. 이를 통해 Lambda 없이도 CRUD 작업이 가능하다. B는 Lambda 없는 직접 통합이 아니다. C는 DynamoDB는 HTTP API가 없다.
 
 ---
 
 **문제 4.** VTL 매핑 템플릿에서 Lambda Authorizer가 반환한 `userId` 값을 DynamoDB 요청에 포함시키려면 어떤 변수를 사용하는가?
 
-A) `$input.params('userId')`  
-B) `$event.requestContext.authorizer.userId`  
-C) `$context.authorizer.userId`  
-D) `$lambda.authorizer.userId`  
+A) `$context.authorizer.userId`  
+B) `$lambda.authorizer.userId`  
+C) `$event.requestContext.authorizer.userId`  
+D) `$input.params('userId')`  
 
-**정답: C**  
-해설: Lambda Authorizer가 반환하는 컨텍스트 값은 `$context.authorizer.*`로 접근한다. Lambda Authorizer의 `context` 딕셔너리에 `userId`를 넣었다면 VTL에서 `$context.authorizer.userId`로 참조한다. Cognito JWT의 경우 `$context.authorizer.claims.sub`, `$context.authorizer.claims.email` 등으로 접근한다. A는 경로/헤더/쿼리 파라미터 접근. B, D는 존재하지 않는 변수.
+**정답: A**  
+해설: Lambda Authorizer가 반환하는 컨텍스트 값은 `$context.authorizer.*`로 접근한다. Lambda Authorizer의 `context` 딕셔너리에 `userId`를 넣었다면 VTL에서 `$context.authorizer.userId`로 참조한다. Cognito JWT의 경우 `$context.authorizer.claims.sub`, `$context.authorizer.claims.email` 등으로 접근한다. D는 경로/헤더/쿼리 파라미터 접근. C, B는 존재하지 않는 변수.
 
 ---
 
 **문제 5.** REST API에서 요청 검증(Request Validation)을 활성화했을 때의 장점은?
 
-A) Lambda 실행 속도가 빨라진다  
-B) 잘못된 요청 형식을 Lambda 호출 전에 400으로 차단해 Lambda 비용을 절감한다  
-C) 응답 캐싱이 자동 활성화된다  
-D) CORS가 자동으로 설정된다  
+A) 잘못된 요청 형식을 Lambda 호출 전에 400으로 차단해 Lambda 비용을 절감한다  
+B) CORS가 자동으로 설정된다  
+C) Lambda 실행 속도가 빨라진다  
+D) 응답 캐싱이 자동 활성화된다  
 
-**정답: B**  
+**정답: A**  
 해설: 요청 검증은 API Gateway가 백엔드를 호출하기 전에 요청의 경로 파라미터, 쿼리스트링, 헤더, 요청 본문(JSON Schema 기반)을 검사한다. 검증 실패 시 즉시 400 Bad Request를 반환하고 Lambda는 호출되지 않는다. 이는 잘못된 데이터로 인한 Lambda 호출 비용과 시간을 절감하고, 백엔드를 잘못된 입력으로부터 보호한다.
 
 ---
 
 **문제 6.** Lambda Proxy 통합에서 `event['queryStringParameters']`를 안전하게 접근하는 방법은?
 
-A) `event['queryStringParameters']`  
-B) `event.queryStringParameters`  
-C) `event.get('queryStringParameters', {}) or {}`  
-D) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+A) `event.get('queryStringParameters', {}) or {}`  
+B) `event['queryStringParameters']`  
+C) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+D) `event.queryStringParameters`  
 
-**정답: C**  
+**정답: A**  
 해설: 쿼리 파라미터가 없는 요청에서 `event['queryStringParameters']`는 `None`이 될 수 있다. `event.get('queryStringParameters', {})`는 키가 없을 때 `{}`를 반환하지만, 키는 있고 값이 `None`인 경우에는 `None`을 반환한다. `or {}`를 추가하면 `None`인 경우에도 `{}`로 처리된다. 이 패턴은 pathParameters, headers에서도 동일하게 적용된다.
 

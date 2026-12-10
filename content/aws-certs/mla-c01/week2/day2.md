@@ -197,6 +197,8 @@ Glue는 서버리스지만 공짜가 아니다. DPU 수 × 실행 시간이 요�
 - 작은 데이터에 Spark Job을 쓰면 클러스터 기동 오버헤드가 실제 처리 시간보다 길어진다.
 - 출력이 수만 개의 작은 파일로 쪼개지면 이후 Athena·학습 단계가 느려진다. 적정 크기로 합치는 것이 좋다.
 
+![Glue 요금은 DPU 수와 실행 시간의 곱이며 worker 수, 잡 타입, 북마크, 출력 파일 크기가 비용을 좌우한다](/diagrams/mla-c01-w2-glue-job-cost-knobs.svg)
+
 ## Crawler 운영에서 자주 겪는 일
 
 | 상황 | 원인 | 대응 |
@@ -240,60 +242,60 @@ Glue는 서버리스지만 공짜가 아니다. DPU 수 × 실행 시간이 요�
 
 **문제 1.** 데이터 엔지니어가 S3의 수천 개 Parquet 파일에 대해 스키마를 일일이 정의하지 않고 자동으로 Glue Data Catalog에 테이블을 등록하려 한다. 가장 적합한 도구는?
 
-A) Glue ETL Job  
-B) Glue Crawler  
+A) Glue Crawler  
+B) Glue ETL Job  
 C) Athena CREATE TABLE  
 D) Glue DataBrew  
 
-**정답: B**  
-해설: Glue Crawler는 S3 경로를 스캔해 파일 포맷과 컬럼·타입을 자동 추론하고 파티션을 인식해 Data Catalog에 테이블을 만든다. 스키마 자동 등록의 정석이다. ETL Job(A)은 변환용이지 스키마 등록 도구가 아니다. Athena CREATE TABLE(C)은 수동 정의라 수천 파일에 비현실적이다. DataBrew(D)는 노코드 정제·프로파일링 도구다.
+**정답: A**  
+해설: Glue Crawler는 S3 경로를 스캔해 파일 포맷과 컬럼·타입을 자동 추론하고 파티션을 인식해 Data Catalog에 테이블을 만든다. 스키마 자동 등록의 정석이다. ETL Job(B)은 변환용이지 스키마 등록 도구가 아니다. Athena CREATE TABLE(C)은 수동 정의라 수천 파일에 비현실적이다. DataBrew(D)는 노코드 정제·프로파일링 도구다.
 
 ---
 
 **문제 2.** 한 데이터 분석가가 코드를 작성하지 않고 시각적 인터페이스로 데이터의 결측치·이상치를 프로파일링하고 정제하려 한다. 가장 적합한 서비스는?
 
 A) Glue ETL Job (PySpark)  
-B) EMR Spark  
+B) Kinesis Data Analytics  
 C) Glue DataBrew  
-D) Kinesis Data Analytics  
+D) EMR Spark  
 
 **정답: C**  
-해설: DataBrew는 250개 이상의 사전 정의 변환과 데이터 프로파일링을 노코드 GUI로 제공해 비기술 사용자가 빠르게 데이터를 정제·탐색할 수 있다. PySpark ETL Job(A)과 EMR Spark(B)는 모두 코드 작성이 필요하다. Kinesis Data Analytics(D)는 스트림 실시간 분석용이다.
+해설: DataBrew는 250개 이상의 사전 정의 변환과 데이터 프로파일링을 노코드 GUI로 제공해 비기술 사용자가 빠르게 데이터를 정제·탐색할 수 있다. PySpark ETL Job(A)과 EMR Spark(D)는 모두 코드 작성이 필요하다. Kinesis Data Analytics(B)는 스트림 실시간 분석용이다.
 
 ---
 
 **문제 3.** Glue Data Catalog의 핵심 역할로 가장 정확한 설명은?
 
-A) S3의 데이터 객체 자체를 복제 저장한다  
-B) 테이블 스키마·위치·파티션 등 메타데이터를 저장하고 Athena/Redshift/EMR/SageMaker가 공유한다  
-C) ETL 변환 로직을 실행한다  
-D) 실시간 스트림을 처리한다  
+A) ETL 변환 로직을 실행한다  
+B) 실시간 스트림을 처리한다  
+C) S3의 데이터 객체 자체를 복제 저장한다  
+D) 테이블 스키마·위치·파티션 등 메타데이터를 저장하고 Athena/Redshift/EMR/SageMaker가 공유한다  
 
-**정답: B**  
-해설: Data Catalog는 Hive Metastore 호환 메타데이터 저장소로, 데이터 자체가 아니라 스키마·S3 위치·파티션 정보를 저장한다. 여러 분석/ML 서비스가 이를 공유해 일관된 스키마를 본다. 데이터 복제(A)나 변환 실행(C), 스트림 처리(D)는 카탈로그의 역할이 아니다.
+**정답: D**  
+해설: Data Catalog는 Hive Metastore 호환 메타데이터 저장소로, 데이터 자체가 아니라 스키마·S3 위치·파티션 정보를 저장한다. 여러 분석/ML 서비스가 이를 공유해 일관된 스키마를 본다. 데이터 복제(C)나 변환 실행(A), 스트림 처리(B)는 카탈로그의 역할이 아니다.
 
 ---
 
 **문제 4.** 수 MB 규모의 작은 데이터에 대해 간단한 변환을 수행하려 한다. Spark 클러스터 시작 오버헤드와 비용을 피하려면 어떤 Glue Job 타입이 적합한가?
 
-A) Glue Spark Job  
+A) EMR on EC2  
 B) Glue Python Shell Job  
-C) Glue Streaming Job  
-D) EMR on EC2  
+C) Glue Spark Job  
+D) Glue Streaming Job  
 
 **정답: B**  
-해설: Glue Python Shell Job은 Spark 분산 처리 없이 단순 Python 스크립트를 실행해, 작은 데이터에 대한 변환에서 클러스터 시작 오버헤드와 비용을 피한다. Spark Job(A)은 대규모 분산 변환용이라 작은 데이터에는 과하다. Streaming Job(C)은 스트림 처리용이고, EMR on EC2(D)는 더 무거운 클러스터 운영을 요구한다.
+해설: Glue Python Shell Job은 Spark 분산 처리 없이 단순 Python 스크립트를 실행해, 작은 데이터에 대한 변환에서 클러스터 시작 오버헤드와 비용을 피한다. Spark Job(C)은 대규모 분산 변환용이라 작은 데이터에는 과하다. Streaming Job(D)은 스트림 처리용이고, EMR on EC2(A)는 더 무거운 클러스터 운영을 요구한다.
 
 ---
 
 **문제 5.** S3 Raw 존에 JSON으로 들어온 데이터를 ML 학습에 효율적인 형태로 만들려 한다. Glue ETL에서 권장되는 출력 방식은?
 
-A) JSON 그대로 Curated 존에 복사  
+A) Parquet으로 변환하고 자주 필터링하는 키로 파티셔닝해 Curated 존에 저장  
 B) CSV로 변환해 압축 없이 저장  
-C) Parquet으로 변환하고 자주 필터링하는 키로 파티셔닝해 Curated 존에 저장  
+C) JSON 그대로 Curated 존에 복사  
 D) 모든 데이터를 단일 파일로 합쳐 저장  
 
-**정답: C**  
-해설: ML 학습에는 열 기반·압축·predicate pushdown을 지원하는 Parquet이 효율적이며, 자주 쓰는 키로 파티셔닝하면 스캔량이 줄어든다. JSON 복사(A)는 비효율적이고, 압축 없는 CSV(B)도 행 기반이라 부적합하다. 단일 거대 파일(D)은 병렬 처리와 파티션 프루닝을 방해한다.
+**정답: A**  
+해설: ML 학습에는 열 기반·압축·predicate pushdown을 지원하는 Parquet이 효율적이며, 자주 쓰는 키로 파티셔닝하면 스캔량이 줄어든다. JSON 복사(C)는 비효율적이고, 압축 없는 CSV(B)도 행 기반이라 부적합하다. 단일 거대 파일(D)은 병렬 처리와 파티션 프루닝을 방해한다.
 
 ---

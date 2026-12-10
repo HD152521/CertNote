@@ -64,13 +64,13 @@ Week 9를 관통하는 사고법은 이렇다. 문제를 읽으면 먼저 **4축
 
 **문제 1.** 수백 대 EC2에 OS 보안 패치를 토요일 새벽 시간대에만 자동 적용하고, prod는 패치 출시 후 일정 기간 검증을 거친 뒤 적용하려 한다. 가장 적절한 구성은?
 
-A) Run Command를 매주 토요일 운영자가 수동 실행 — 시간대는 맞출 수 있으나 사람 의존이라 누락·휴먼에러가 생기고 검증 기간(approve-after-days)이나 컴플라이언스 리포팅이 없음
+A) Run Command를 매주 토요일 새벽에 운영자가 직접 실행
 
-B) Patch Baseline(approve-after-days) + Patch Group + Maintenance Window(cron) 조합
+B) Patch Baseline + Patch Group + Maintenance Window cron 조합
 
-C) Lambda를 매일 호출해 yum update 실행 — 매니지드 패치 워크플로 없이 시간대 제어·검증 기간·폭발 반경 통제를 전부 직접 구현해야 함
+C) EventBridge 스케줄로 Lambda를 매일 호출해 yum update 실행
 
-D) 각 인스턴스 userdata에 패치 스크립트 삽입 — 최초 부팅 시 1회만 동작하고 토요일 새벽 윈도우 제어나 prod 검증 기간을 보장하지 못함
+D) 각 인스턴스 userdata에 OS 패치 스크립트를 넣어 부팅 시 실행
 
 **정답: B**
 
@@ -80,33 +80,33 @@ D) 각 인스턴스 userdata에 패치 스크립트 삽입 — 최초 부팅 시
 
 **문제 2.** 기능 플래그를 코드 재배포 없이 10% → 50% → 100%로 점진 노출하고, 5xx 오류율이 임계치를 넘으면 자동으로 이전 구성으로 롤백되어야 한다. 무엇을 쓰는가?
 
-A) Parameter Store에 플래그를 저장하고 앱이 주기적으로 폴링 — 값 읽기는 되지만 10→50→100 점진 노출도, 5xx 임계치 감지 시 자동 롤백도 없어 핵심 요건을 못 채움
+A) Parameter Store에 플래그를 저장하고 앱이 주기적으로 폴링해 읽기
 
-B) AppConfig(점진 배포 전략 + Environment의 CloudWatch Alarm Monitor로 자동 롤백)
+B) AppConfig 점진 배포 전략 + CloudWatch Alarm Monitor 자동 롤백
 
-C) S3에 플래그 JSON을 저장하고 Lambda로 분배 — 점진 배포 전략과 알람 연동 자동 롤백을 전부 자체 구현해야 해 운영 부담이 큼
+C) S3에 플래그 JSON을 저장하고 Lambda가 사용자 그룹별로 분배
 
-D) 파이프라인으로 플래그 변경 때마다 재배포 — 코드 재배포 없이라는 요건에 정면으로 위배되고 점진 노출·자동 롤백도 제공하지 않음
+D) 플래그 값을 바꿀 때마다 파이프라인으로 애플리케이션 재배포
 
 **정답: B**
 
-해설: Parameter Store는 값 저장만 하지 점진 배포나 자동 롤백이 없다. AppConfig는 배포 전략(Linear/Canary로 10→50→100 점진)과 Monitor(CloudWatch Alarm 감지 시 자동 롤백)를 갖춘 구성 배포 파이프라인이다. "코드 재배포 없이 + 점진 + 자동 롤백"이라는 세 단서가 모두 AppConfig를 가리킨다.
+해설: Parameter Store는 값 저장만 하지 점진 배포나 자동 롤백이 없다. AppConfig는 배포 전략(Linear/Canary로 10→50→100 점진)과 Monitor(CloudWatch Alarm 감지 시 자동 롤백)를 갖춘 구성 배포 파이프라인이다. "코드 재배포 없이 + 점진 + 자동 롤백"이라는 세 단서가 모두 AppConfig를 가리킨다. 오답 분석: A) 값 읽기는 되지만 10→50→100 점진 노출도, 5xx 임계치 감지 시 자동 롤백도 없어 핵심 요건을 못 채움 / C) 점진 배포 전략과 알람 연동 자동 롤백을 전부 자체 구현해야 해 운영 부담이 큼 / D) 코드 재배포 없이라는 요건에 정면으로 위배되고 점진 노출·자동 롤백도 제공하지 않음
 
 ---
 
 **문제 3.** RDS 마스터 비밀번호를 30일마다 회전하되, 회전 순간에도 신규·진행 연결이 실패하면 안 된다. 초당 신규 연결이 많다. 가장 적절한 것은?
 
-A) Single User Rotation — 한 사용자의 비밀번호를 그 자리에서 교체하므로 setSecret과 finishSecret 사이에 AWSCURRENT와 실제 DB 값이 잠깐 불일치해 고빈도 신규 연결 일부가 실패
+A) Single User Rotation
 
 B) Multi User(Alternating Users) Rotation
 
-C) Parameter Store SecureString에 저장 후 수동 회전 — 회전 자동화·zero-downtime 전환 메커니즘이 없어 고빈도 연결 환경의 무중단 요건을 충족하지 못함
+C) Parameter Store SecureString에 저장 후 수동 회전
 
-D) 운영자가 매일 비밀번호를 수동 변경 — 사람 의존이라 30일 주기 자동화도, 연결 무중단 전환도 보장되지 않음
+D) 운영자가 매일 비밀번호를 수동 변경
 
 **정답: B**
 
-해설: Single User는 setSecret과 finishSecret 사이에 DB 실제 비밀번호와 AWSCURRENT 값이 잠깐 불일치해 고빈도 신규 연결에서 일부 실패가 날 수 있다. Multi User는 현재 사용 중인 사용자를 회전 내내 건드리지 않고 미사용 사용자를 바꿔 전환하므로 진정한 zero-downtime이다.
+해설: Single User는 setSecret과 finishSecret 사이에 DB 실제 비밀번호와 AWSCURRENT 값이 잠깐 불일치해 고빈도 신규 연결에서 일부 실패가 날 수 있다. Multi User는 현재 사용 중인 사용자를 회전 내내 건드리지 않고 미사용 사용자를 바꿔 전환하므로 진정한 zero-downtime이다. 오답 분석: A) 한 사용자의 비밀번호를 그 자리에서 교체하므로 setSecret과 finishSecret 사이에 AWSCURRENT와 실제 DB 값이 잠깐 불일치해 고빈도 신규 연결 일부가 실패 / C) 회전 자동화·zero-downtime 전환 메커니즘이 없어 고빈도 연결 환경의 무중단 요건을 충족하지 못함 / D) 사람 의존이라 30일 주기 자동화도, 연결 무중단 전환도 보장되지 않음
 
 ---
 
@@ -128,129 +128,129 @@ D) 모두 환경 변수에 평문
 
 **문제 5.** A 계정의 시크릿을 B 계정 앱이 가져오려 한다. Resource Policy와 B의 IAM 권한을 모두 설정했는데 KMS 단계에서 AccessDenied가 난다. 원인은?
 
-A) 두 계정 간 VPC Peering 부재 — Secrets Manager는 리전 엔드포인트 API 호출이라 VPC 피어링과 무관하고, 실패가 KMS 단계에서 AccessDenied로 특정된 점과도 맞지 않음
+A) 두 계정 사이에 VPC Peering이 구성되어 있지 않아 접근이 거부된다
 
-B) 시크릿이 AWS 관리형 키(alias/aws/secretsmanager)로 암호화되어 Key Policy 수정 불가 → CMK 필요
+B) 시크릿이 AWS 관리형 키로 암호화되어 Key Policy를 수정할 수 없으므로 CMK로 바꿔야 한다
 
-C) 두 계정의 리전이 동일 — 같은 리전이라는 사실은 교차 계정 복호화 거부의 원인이 될 수 없고 오히려 정상 조건임
+C) 두 계정의 리전이 서로 같아서 교차 계정 접근이 거부된다
 
-D) 시크릿 이름이 너무 길어서 발생 — 이름 길이는 ARN 참조에 영향을 주지 않으며 KMS Decrypt 권한 부재와 인과관계가 없음
+D) 시크릿 이름이 너무 길어 ARN 참조가 실패해 복호화가 거부된다
 
 **정답: B**
 
-해설: 봉투 암호화 때문에 시크릿 복호화는 그것을 암호화한 KMS 키에 대한 kms:Decrypt를 요구한다. AWS 관리형 키는 Key Policy를 사용자가 수정할 수 없어 다른 계정에 복호화 권한을 줄 수 없다. 따라서 시크릿 접근은 통과해도 복호화에서 막힌다. 고객 관리형 키(CMK)로 시크릿을 암호화해야 한다.
+해설: 봉투 암호화 때문에 시크릿 복호화는 그것을 암호화한 KMS 키에 대한 kms:Decrypt를 요구한다. AWS 관리형 키는 Key Policy를 사용자가 수정할 수 없어 다른 계정에 복호화 권한을 줄 수 없다. 따라서 시크릿 접근은 통과해도 복호화에서 막힌다. 고객 관리형 키(CMK)로 시크릿을 암호화해야 한다. 오답 분석: A) Secrets Manager는 리전 엔드포인트 API 호출이라 VPC 피어링과 무관하고, 실패가 KMS 단계에서 AccessDenied로 특정된 점과도 맞지 않음 / C) 같은 리전이라는 사실은 교차 계정 복호화 거부의 원인이 될 수 없고 오히려 정상 조건임 / D) 이름 길이는 ARN 참조에 영향을 주지 않으며 KMS Decrypt 권한 부재와 인과관계가 없음
 
 ---
 
 **문제 6.** 운영자의 SSH 키 관리 부담을 없애고, 프라이빗 인스턴스 접속을 IAM으로 통제하며, 모든 세션 입출력을 변조 불가능하게 감사하려 한다.
 
-A) Bastion EC2 + SSH 키 정기 회전 — 22번 포트를 노출한 상시 공격 표적이 남고 SSH 키 관리 부담을 없애려는 요건과 정반대이며 셸 히스토리는 사용자가 지울 수 있어 감사 증거로 부적합
+A) Bastion EC2를 두고 SSH 키를 정기적으로 회전한다
 
-B) Session Manager + 세션 로깅(CloudWatch Logs + S3 + KMS) + IAM 접근 통제
+B) Session Manager + 세션 로깅(CloudWatch Logs·S3·KMS) + IAM 접근 통제
 
-C) VPN을 도입해 프라이빗 망 접속 — 네트워크 경로는 열어주지만 SSH 키 부담 제거도, IAM 기반 접근 통제도, 변조 불가 세션 감사도 제공하지 않음
+C) VPN을 도입해 프라이빗 망으로 인스턴스에 접속한다
 
-D) IAM User에 EC2 키페어를 연결 — 여전히 SSH 키를 관리해야 하고 세션 입출력 전체를 변조 불가능하게 기록하는 감사 요건을 충족하지 못함
+D) IAM User에 EC2 키페어를 연결해 SSH 접속을 허용한다
 
 **정답: B**
 
-해설: Session Manager는 SSH 키와 22번 포트, Bastion을 모두 제거한다. 접근은 IAM(누가 StartSession 가능)으로 통제하고, 세션 입출력 전체를 AWS 측에서 기록해 운영자가 변조할 수 없다. CloudTrail(언제 세션 시작) + 세션 로그(무엇을 실행)로 완전한 감사가 된다. SSH 셸 히스토리는 사용자가 지울 수 있어 감사 증거로 부적합하다.
+해설: Session Manager는 SSH 키와 22번 포트, Bastion을 모두 제거한다. 접근은 IAM(누가 StartSession 가능)으로 통제하고, 세션 입출력 전체를 AWS 측에서 기록해 운영자가 변조할 수 없다. CloudTrail(언제 세션 시작) + 세션 로그(무엇을 실행)로 완전한 감사가 된다. SSH 셸 히스토리는 사용자가 지울 수 있어 감사 증거로 부적합하다. 오답 분석: A) 22번 포트를 노출한 상시 공격 표적이 남고 SSH 키 관리 부담을 없애려는 요건과 정반대이며 셸 히스토리는 사용자가 지울 수 있어 감사 증거로 부적합 / C) 네트워크 경로는 열어주지만 SSH 키 부담 제거도, IAM 기반 접근 통제도, 변조 불가 세션 감사도 제공하지 않음 / D) 여전히 SSH 키를 관리해야 하고 세션 입출력 전체를 변조 불가능하게 기록하는 감사 요건을 충족하지 못함
 
 ---
 
 **문제 7.** 새 EC2가 ASG로 수시로 생성·종료되는 환경에서, 모든 인스턴스에 CloudWatch Agent가 항상 설치되어 있어야 하고 표준 상태가 강제되어야 한다.
 
-A) AMI에 CloudWatch Agent를 구워 넣기만 — 부팅 시 설치는 되지만 Agent 업데이트나 누군가 제거했을 때의 드리프트 교정이 안 되고 컴플라이언스 리포팅도 없음
+A) AMI에 CloudWatch Agent를 구워 넣고 그 AMI로만 인스턴스를 시작
 
-B) State Manager Association(AWS-ConfigureAWSPackage) + 태그 타겟팅으로 정기 강제
+B) State Manager Association(AWS-ConfigureAWSPackage) + 태그 타겟 정기 강제
 
-C) ASG가 인스턴스를 띄울 때마다 Run Command를 수동 실행 — 일회성 명령이라 자동으로 새 인스턴스를 포함하지 못하고 지속적 상태 강제가 되지 않음
+C) ASG가 인스턴스를 띄울 때마다 운영자가 Run Command를 수동 실행
 
-D) 각 인스턴스 userdata에 설치 스크립트 삽입 — 최초 부팅 1회만 동작하고 이후 드리프트 교정·Agent 갱신·컴플라이언스 추적을 제공하지 못함
+D) 각 인스턴스 userdata에 CloudWatch Agent 설치 스크립트 삽입
 
 **정답: B**
 
-해설: State Manager는 "원하는 상태를 정기적으로 강제 + 컴플라이언스 리포팅 + 새 인스턴스 자동 적용"을 한다. 태그 기반 타겟이라 새로 뜬 인스턴스도 자동으로 association이 걸려 첫 부팅 후 표준 상태가 보장된다. AMI 굽기(A)만으로는 Agent 업데이트나 드리프트 교정이 안 되고, Run Command(C)는 일회성이라 새 인스턴스를 자동 포함하지 못한다.
+해설: State Manager는 "원하는 상태를 정기적으로 강제 + 컴플라이언스 리포팅 + 새 인스턴스 자동 적용"을 한다. 태그 기반 타겟이라 새로 뜬 인스턴스도 자동으로 association이 걸려 첫 부팅 후 표준 상태가 보장된다. AMI 굽기(A)만으로는 Agent 업데이트나 드리프트 교정이 안 되고, Run Command(C)는 일회성이라 새 인스턴스를 자동 포함하지 못한다. 오답 분석: D) 최초 부팅 1회만 동작하고 이후 드리프트 교정·Agent 갱신·컴플라이언스 추적을 제공하지 못함
 
 ---
 
 **문제 8.** 수십만 대 인스턴스의 소프트웨어 인벤토리를 수집해 "특정 취약 버전 패키지가 깔린 인스턴스"를 SQL로 질의하고 싶다.
 
-A) 각 인스턴스 패키지 목록을 DynamoDB에 수동 적재 — 수집·갱신 파이프라인을 직접 만들어야 하고 수십만 대 규모에서 SQL 질의도 자연스럽지 않아 운영 부담이 큼
+A) 각 인스턴스의 패키지 목록을 DynamoDB에 수동으로 적재해 조회한다
 
 B) SSM Inventory 수집 → Resource Data Sync로 S3 집계 → Athena로 SQL 질의
 
-C) CloudWatch Logs Insights로 질의 — 로그 검색 도구라 인스턴스 소프트웨어 인벤토리 메타데이터를 fleet 전역으로 수집·집계하는 용도에 맞지 않음
+C) CloudWatch Logs Insights로 인스턴스 소프트웨어 정보를 질의한다
 
-D) 각 인스턴스에 SSH로 접속해 패키지 버전 조회 — 수십만 대를 사람이 순회하는 것은 비현실적이고 중앙 집계·SQL 질의가 불가능함
+D) 각 인스턴스에 SSH로 접속해 패키지 버전을 하나씩 조회한다
 
 **정답: B**
 
-해설: SSM Inventory가 각 인스턴스의 소프트웨어·구성 메타데이터를 수집하고, Resource Data Sync가 이를 S3에 중앙 집계한다. S3에 모인 데이터를 Athena로 표준 SQL 질의하면 "특정 버전이 깔린 인스턴스"를 한 번에 찾는다. fleet 전역 분석의 표준 데이터 파이프라인이다.
+해설: SSM Inventory가 각 인스턴스의 소프트웨어·구성 메타데이터를 수집하고, Resource Data Sync가 이를 S3에 중앙 집계한다. S3에 모인 데이터를 Athena로 표준 SQL 질의하면 "특정 버전이 깔린 인스턴스"를 한 번에 찾는다. fleet 전역 분석의 표준 데이터 파이프라인이다. 오답 분석: A) 수집·갱신 파이프라인을 직접 만들어야 하고 수십만 대 규모에서 SQL 질의도 자연스럽지 않아 운영 부담이 큼 / C) 로그 검색 도구라 인스턴스 소프트웨어 인벤토리 메타데이터를 fleet 전역으로 수집·집계하는 용도에 맞지 않음 / D) 수십만 대를 사람이 순회하는 것은 비현실적이고 중앙 집계·SQL 질의가 불가능함
 
 ---
 
 **문제 9.** 초당 수천 번 호출되는 Lambda가 매번 Secrets Manager GetSecretValue를 직접 호출해 ThrottlingException이 간헐 발생한다. 시크릿은 30일에 한 번만 바뀐다.
 
-A) Secrets Manager API 한도 증설만 요청 — 거의 안 바뀌는 시크릿을 초당 수천 번 읽는 낭비 구조는 그대로라 비용도 throttle 위험도 근본적으로 줄지 않음
+A) Secrets Manager API 호출 한도 증설을 AWS Support에 요청
 
-B) AWS Parameters and Secrets Lambda Extension으로 TTL 캐시(localhost:2773)
+B) Parameters and Secrets Lambda Extension의 TTL 캐시(localhost:2773)
 
-C) 시크릿을 Lambda 환경 변수에 평문 저장 — 호출은 줄지만 시크릿이 평문으로 노출되는 보안 위반이고 30일 회전 시 자동 반영도 되지 않음
+C) 시크릿 값을 Lambda 환경 변수에 평문으로 저장해 참조
 
-D) 매 호출 전 sleep을 넣어 throttle 회피 — 호출량 자체를 줄이지 못하고 latency만 늘려 성능을 악화시키는 안티패턴
+D) 각 호출 전에 sleep을 넣어 요청 간격을 늘려 throttle 회피
 
 **정답: B**
 
-해설: 거의 안 바뀌는 시크릿을 초당 수천 번 읽는 건 낭비다. Lambda Extension은 함수 인스턴스 안에 캐시 프록시를 띄워 첫 호출만 실제 API를 치고 TTL 동안 로컬 캐시로 응답한다. 실제 API 호출이 인스턴스당 TTL마다 한 번으로 줄어 throttle이 사라지고 비용도 급감한다.
+해설: 거의 안 바뀌는 시크릿을 초당 수천 번 읽는 건 낭비다. Lambda Extension은 함수 인스턴스 안에 캐시 프록시를 띄워 첫 호출만 실제 API를 치고 TTL 동안 로컬 캐시로 응답한다. 실제 API 호출이 인스턴스당 TTL마다 한 번으로 줄어 throttle이 사라지고 비용도 급감한다. 오답 분석: A) 거의 안 바뀌는 시크릿을 초당 수천 번 읽는 낭비 구조는 그대로라 비용도 throttle 위험도 근본적으로 줄지 않음 / C) 호출은 줄지만 시크릿이 평문으로 노출되는 보안 위반이고 30일 회전 시 자동 반영도 되지 않음 / D) 호출량 자체를 줄이지 못하고 latency만 늘려 성능을 악화시키는 안티패턴
 
 ---
 
 **문제 10.** 데이터센터의 물리 서버 200대와 AWS EC2 fleet을 단일 패치 정책으로 통합 관리하고, 두 환경을 같은 콘솔에서 컴플라이언스 리포팅하려 한다.
 
-A) 물리 서버용 별도 패치 도구를 따로 운영 — 두 벌의 도구 체계를 유지해야 하고 단일 콘솔 통합 컴플라이언스 리포팅이라는 요건을 정면으로 위배함
+A) 물리 서버용 별도 패치 관리 도구를 구축해 EC2 fleet과 따로 운영
 
-B) 물리 서버에 SSM Agent 설치 + Hybrid Activation 등록(mi- ID) 후 EC2와 동일 Patch Baseline·Group·Maintenance Window 적용
+B) SSM Agent + Hybrid Activation(mi- ID) 등록 후 EC2와 동일 Patch Baseline·Group 적용
 
-C) 물리 서버 200대를 전부 EC2로 마이그레이션 — 통합은 되지만 대규모 이전 비용·기간이 과도하고 하이브리드 운영을 유지하려는 전제 자체를 부정함
+C) 물리 서버 200대를 전부 EC2 인스턴스로 마이그레이션해 이전
 
-D) 물리 서버는 운영자가 수동 패치 — 사람 의존이라 누락·시점 지연이 생기고 EC2와 같은 컴플라이언스 리포팅에 포함되지 않음
+D) 물리 서버는 운영자가 직접 로그인해 수동으로 패치 적용
 
 **정답: B**
 
-해설: Hybrid Activation으로 온프레미스 서버를 SSM 관리 대상(mi- 접두사)으로 등록하면 EC2와 똑같이 Patch Manager·Run Command·Inventory를 쓸 수 있고, 같은 태그 타겟팅과 컴플라이언스 리포팅에 포함된다. 단일 콘솔에서 하이브리드 fleet을 통합 관리하는 표준이다.
+해설: Hybrid Activation으로 온프레미스 서버를 SSM 관리 대상(mi- 접두사)으로 등록하면 EC2와 똑같이 Patch Manager·Run Command·Inventory를 쓸 수 있고, 같은 태그 타겟팅과 컴플라이언스 리포팅에 포함된다. 단일 콘솔에서 하이브리드 fleet을 통합 관리하는 표준이다. 오답 분석: A) 두 벌의 도구 체계를 유지해야 하고 단일 콘솔 통합 컴플라이언스 리포팅이라는 요건을 정면으로 위배함 / C) 통합은 되지만 대규모 이전 비용·기간이 과도하고 하이브리드 운영을 유지하려는 전제 자체를 부정함 / D) 사람 의존이라 누락·시점 지연이 생기고 EC2와 같은 컴플라이언스 리포팅에 포함되지 않음
 
 ---
 
 **문제 11.** 조직의 모든 멤버 계정에 동일한 SSM Patch Baseline과 IAM 역할을 배포하고, OU에 새 계정이 추가되면 자동으로 적용되어야 한다. 운영 부담을 최소화하려면?
 
-A) 각 멤버 계정에 운영자가 수동으로 CloudFormation 스택 배포 — 신규 계정 추가 시마다 사람이 개입해야 해 운영 부담이 크고 OU 자동 적용 요건을 충족하지 못함
+A) 각 멤버 계정에 운영자가 CloudFormation 스택을 수동으로 배포
 
-B) CloudFormation StackSets(Service-managed 권한 + Auto-deployment)로 OU 단위 배포
+B) StackSets(Service-managed + Auto-deployment)로 OU 단위 배포
 
-C) Lambda가 계정 추가 이벤트를 감지해 스택 배포 — 동작은 하지만 멱등성·교차 계정 권한·실패 재시도를 자체 구현해야 해 매니지드 대비 운영 부담이 큼
+C) Lambda가 계정 추가 이벤트를 감지해 해당 계정에 스택 배포
 
-D) 계정마다 Terraform을 수동 apply — 신규 계정마다 사람이 apply를 돌려야 하므로 OU 추가 시 자동 배포가 되지 않음
+D) 계정마다 운영자가 Terraform을 수동으로 apply 실행
 
 **정답: B**
 
-해설: StackSets의 Service-managed 권한은 AWS Organizations와 통합되어 OU 단위로 스택을 배포한다. Auto-deployment를 켜면 OU에 새 계정이 들어올 때 자동으로 스택이 배포되고, 계정이 빠지면 정리된다. Lambda로 직접 감지·배포하는 답(C)은 동작은 하지만 운영 부담이 크다 — DOP는 매니지드 기능을 우선한다.
+해설: StackSets의 Service-managed 권한은 AWS Organizations와 통합되어 OU 단위로 스택을 배포한다. Auto-deployment를 켜면 OU에 새 계정이 들어올 때 자동으로 스택이 배포되고, 계정이 빠지면 정리된다. Lambda로 직접 감지·배포하는 답(C)은 동작은 하지만 운영 부담이 크다 — DOP는 매니지드 기능을 우선한다. 오답 분석: A) 신규 계정 추가 시마다 사람이 개입해야 해 운영 부담이 크고 OU 자동 적용 요건을 충족하지 못함 / D) 신규 계정마다 사람이 apply를 돌려야 하므로 OU 추가 시 자동 배포가 되지 않음
 
 ---
 
 **문제 12.** 긴급 제로데이 취약점이 발표되어, 평소 approve-after-days(7일) 정책을 기다리지 않고 특정 패치를 prod에 즉시 적용해야 한다. Patch Baseline에서 무엇을 쓰는가?
 
-A) approve-after-days를 0으로 일괄 변경 — 긴급 패치 하나만이 아니라 모든 패치가 즉시 승인되어 검증 안 된 다른 패치까지 prod에 깔리는 위험을 부름
+A) approve-after-days를 0으로 일괄 변경해 모든 패치를 즉시 승인한다
 
-B) 해당 패치를 Patch Baseline의 명시적 승인 목록(approved patches)에 직접 추가
+B) 해당 패치를 Patch Baseline의 명시적 승인 목록(approved patches)에 추가한다
 
-C) Patch Group 태그를 삭제해 베이스라인 우회 — 타겟팅이 끊겨 어떤 패치도 적용되지 않으므로 긴급 적용과 정반대 결과를 냄
+C) Patch Group 태그를 삭제해 베이스라인을 우회한다
 
-D) Maintenance Window를 더 자주 실행 — 적용 빈도만 높일 뿐 해당 패치가 approve-after-days 대기 중이면 여전히 승인되지 않아 즉시 적용이 안 됨
+D) Maintenance Window를 더 자주 실행해 적용 빈도를 높인다
 
 **정답: B**
 
-해설: Patch Baseline에는 승인 규칙(approval rules, 평시 자동화)과 명시적 승인/거부 목록(예외 처리)이 있다. 긴급 패치는 approved patches에 직접 추가하면 approve-after-days 대기 없이 즉시 승인되어 적용된다. approve-after-days를 0으로 바꾸면(A) 해당 패치만이 아니라 모든 패치가 즉시 승인되어 검증되지 않은 다른 패치까지 깔리는 위험이 있다. 승인 규칙은 평시, 명시적 목록은 예외라는 역할 분담을 활용한다.
+해설: Patch Baseline에는 승인 규칙(approval rules, 평시 자동화)과 명시적 승인/거부 목록(예외 처리)이 있다. 긴급 패치는 approved patches에 직접 추가하면 approve-after-days 대기 없이 즉시 승인되어 적용된다. approve-after-days를 0으로 바꾸면(A) 해당 패치만이 아니라 모든 패치가 즉시 승인되어 검증되지 않은 다른 패치까지 깔리는 위험이 있다. 승인 규칙은 평시, 명시적 목록은 예외라는 역할 분담을 활용한다. 오답 분석: C) 타겟팅이 끊겨 어떤 패치도 적용되지 않으므로 긴급 적용과 정반대 결과를 냄 / D) 적용 빈도만 높일 뿐 해당 패치가 approve-after-days 대기 중이면 여전히 승인되지 않아 즉시 적용이 안 됨
 
 ---
 

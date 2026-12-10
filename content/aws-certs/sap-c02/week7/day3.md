@@ -254,37 +254,37 @@ Fargate는 단가표 위 숫자만으로 비싸 보이지만, Fargate Spot(70%) 
 
 **문제 1.** 한 SaaS가 ECS Fargate로 백오피스 API를 운영한다. 평균 트래픽은 5 Task로 충분하지만 마케팅 캠페인 때 30 Task까지 폭증한다. 1년 약정 가능, 일부 회수 허용. 비용 최적 구성은?
 
-A) FARGATE On-Demand 100%, EC2 Instance Savings Plans
+A) EC2 Launch Type + Reserved Instance
 B) FARGATE_SPOT 100%
-C) Compute Savings Plans 5 Task 약정 + Capacity Provider(base=2 FARGATE + FARGATE_SPOT 80%)
-D) EC2 Launch Type + Reserved Instance
+C) FARGATE On-Demand 100%, EC2 Instance Savings Plans
+D) Compute Savings Plans 5 Task 약정 + Capacity Provider(base=2 FARGATE + FARGATE_SPOT 80%)
 
-**정답: C**
-해설: 두 가지 트래픽 특성(안정 5 Task baseline + 가변 spike)을 두 가지 할인 레버로 매칭하는 게 핵심. SP로 baseline의 안정 부분을 묶어 약정 할인, 그 위 가변 부분은 Spot으로 처리. base=2 On-Demand로 Spot 회수 시 최소 가용성 보장. A는 EC2 SP가 Fargate에 적용 안 됨. B는 모든 Task가 Spot이라 동시 회수 위험. D는 가변 spike에 EC2 RI가 비효율. 함정: "Spot과 SP를 같이 쓰면 안 된다"는 오해. 둘은 다른 자원에 적용되므로 자연스럽게 공존한다.
+**정답: D**
+해설: 두 가지 트래픽 특성(안정 5 Task baseline + 가변 spike)을 두 가지 할인 레버로 매칭하는 게 핵심. SP로 baseline의 안정 부분을 묶어 약정 할인, 그 위 가변 부분은 Spot으로 처리. base=2 On-Demand로 Spot 회수 시 최소 가용성 보장. C는 EC2 SP가 Fargate에 적용 안 됨. B는 모든 Task가 Spot이라 동시 회수 위험. A는 가변 spike에 EC2 RI가 비효율. 함정: "Spot과 SP를 같이 쓰면 안 된다"는 오해. 둘은 다른 자원에 적용되므로 자연스럽게 공존한다.
 
 ---
 
 **문제 2.** Fargate Task Definition에 cpu=512(0.5 vCPU), memory=8192(8GB)를 설정하니 등록 실패. 원인은?
 
 A) 메모리는 8192 대신 8GB로 입력해야 함
-B) 0.5 vCPU에 허용되는 메모리는 최대 4GB
-C) Fargate는 8GB 이상 메모리 미지원
+B) Fargate는 8GB 이상 메모리 미지원
+C) 0.5 vCPU에 허용되는 메모리는 최대 4GB
 D) Task Role 미설정
 
-**정답: B**
-해설: Fargate vCPU·메모리 조합 매트릭스에서 0.5 vCPU는 1~4GB까지만 허용된다. 8GB가 필요하면 vCPU도 1로 올려야 한다(1 vCPU + 2~8GB). 이 매트릭스가 정해진 이유는 Fargate 내부적으로 EC2 family의 vCPU-메모리 비율(1:2, 1:4, 1:8)을 그대로 노출하기 때문. A는 단위 표기 차이로 등록 실패와 무관. C는 16GB까지 가능하므로 오답. D는 Task Definition 등록과 무관. 함정: 메모리만 늘리려고 vCPU를 그대로 두는 오답 패턴.
+**정답: C**
+해설: Fargate vCPU·메모리 조합 매트릭스에서 0.5 vCPU는 1~4GB까지만 허용된다. 8GB가 필요하면 vCPU도 1로 올려야 한다(1 vCPU + 2~8GB). 이 매트릭스가 정해진 이유는 Fargate 내부적으로 EC2 family의 vCPU-메모리 비율(1:2, 1:4, 1:8)을 그대로 노출하기 때문. A는 단위 표기 차이로 등록 실패와 무관. B는 16GB까지 가능하므로 오답. D는 Task Definition 등록과 무관. 함정: 메모리만 늘리려고 vCPU를 그대로 두는 오답 패턴.
 
 ---
 
 **문제 3.** Fargate 콜드 스타트가 평균 60초나 걸린다. 이미지 크기는 4GB이고, 머신러닝 추론용이다. 시작 시간을 가장 효과적으로 줄이는 방법은?
 
-A) ECS Service의 desired count를 미리 늘려두기
-B) SOCI(Seekable OCI) 인덱스 생성 후 Fargate에서 lazy 로딩 활용
-C) ECR Replication으로 다른 리전에 복제
+A) SOCI(Seekable OCI) 인덱스 생성 후 Fargate에서 lazy 로딩 활용
+B) ECR Replication으로 다른 리전에 복제
+C) ECS Service의 desired count를 미리 늘려두기
 D) Compute Savings Plans 적용
 
-**정답: B**
-해설: SOCI는 큰 이미지의 lazy loading을 표준화한 OCI 확장이다. 컨테이너가 실제 읽는 파일만 네트워크로 가져오고 나머지는 백그라운드에서 받아 시작 시간을 50~80% 줄인다. 4GB 머신러닝 이미지는 SOCI의 효과가 가장 큰 사례. A는 콜드 스타트 자체를 해결하지 못함(워밍업이지 콜드 회피가 아님). C는 같은 리전 내 Pull 속도와 무관. D는 비용 할인이지 시간 단축 아님. 함정: "이미지 크기 자체를 줄여라"는 정답이긴 하지만 머신러닝 모델·라이브러리는 줄이기 어려운 경우가 많아 SOCI가 더 현실적.
+**정답: A**
+해설: SOCI는 큰 이미지의 lazy loading을 표준화한 OCI 확장이다. 컨테이너가 실제 읽는 파일만 네트워크로 가져오고 나머지는 백그라운드에서 받아 시작 시간을 50~80% 줄인다. 4GB 머신러닝 이미지는 SOCI의 효과가 가장 큰 사례. C는 콜드 스타트 자체를 해결하지 못함(워밍업이지 콜드 회피가 아님). B는 같은 리전 내 Pull 속도와 무관. D는 비용 할인이지 시간 단축 아님. 함정: "이미지 크기 자체를 줄여라"는 정답이긴 하지만 머신러닝 모델·라이브러리는 줄이기 어려운 경우가 많아 SOCI가 더 현실적.
 
 ---
 
@@ -304,35 +304,35 @@ D) Convertible Reserved Instance
 
 A) Lambda
 B) Fargate On-Demand
-C) Fargate Spot
-D) EC2 + Reserved Instance
+C) EC2 + Reserved Instance
+D) Fargate Spot
 
 **정답: A**
-해설: 1ms 단위 청구의 Lambda가 짧고 빈번한 호출에 가장 효율적. 100ms × 5만 = 5,000초/시간 = 1.4시간 분량만 청구. Fargate(B, C)는 최소 1분 청구 + 미사용 시간도 Task가 떠 있으면 비용 발생. EC2(D)는 인스턴스 1대 24시간 = 24시간 청구로 가장 비쌈. 함정: 메모리 3GB가 Lambda 한도(10GB) 안. 한도 초과나 cold start 민감 워크로드면 Fargate가 답이 된다. 추가: Lambda는 Provisioned Concurrency로 cold start도 거의 제거 가능.
+해설: 1ms 단위 청구의 Lambda가 짧고 빈번한 호출에 가장 효율적. 100ms × 5만 = 5,000초/시간 = 1.4시간 분량만 청구. Fargate(B, D)는 최소 1분 청구 + 미사용 시간도 Task가 떠 있으면 비용 발생. EC2(C)는 인스턴스 1대 24시간 = 24시간 청구로 가장 비쌈. 함정: 메모리 3GB가 Lambda 한도(10GB) 안. 한도 초과나 cold start 민감 워크로드면 Fargate가 답이 된다. 추가: Lambda는 Provisioned Concurrency로 cold start도 거의 제거 가능.
 
 ---
 
 **문제 6.** Fargate Spot Task가 SIGTERM을 받았다. 2분 안에 graceful shutdown을 보장하기 위한 표준 패턴은?
 
-A) `stopTimeout`을 기본값 30초로 두고 SIGTERM은 무시
-B) `stopTimeout`을 120초로 늘리고 애플리케이션에 SIGTERM 핸들러 구현 (in-flight 요청 마무리, ALB deregister, 큐 visibility 해제)
-C) 애플리케이션을 그대로 두고 ALB Health Check만 짧게 설정
-D) Fargate Spot 대신 Lambda로 대체
+A) 애플리케이션을 그대로 두고 ALB Health Check만 짧게 설정
+B) Fargate Spot 대신 Lambda로 대체
+C) `stopTimeout`을 120초로 늘리고 애플리케이션에 SIGTERM 핸들러 구현 (in-flight 요청 마무리, ALB deregister, 큐 visibility 해제)
+D) `stopTimeout`을 기본값 30초로 두고 SIGTERM은 무시
 
-**정답: B**
-해설: 표준 패턴은 두 가지 동시 구성. `stopTimeout`(기본 30초, 최대 120초)을 늘려 ECS가 SIGKILL까지 충분히 대기하고, 애플리케이션 코드는 SIGTERM 핸들러로 ① 새 요청 수신 거부 ② in-flight 응답 완료 ③ ALB Target Group deregistration ④ SQS message visibility timeout 해제 ⑤ DB connection close를 순서대로 처리. A는 graceful shutdown 자체를 안 함. C는 ALB만으로 in-flight 요청을 보장 못 함. D는 워크로드 자체 교체로 과한 대응. Pinterest 사례와 동일 패턴.
+**정답: C**
+해설: 표준 패턴은 두 가지 동시 구성. `stopTimeout`(기본 30초, 최대 120초)을 늘려 ECS가 SIGKILL까지 충분히 대기하고, 애플리케이션 코드는 SIGTERM 핸들러로 ① 새 요청 수신 거부 ② in-flight 응답 완료 ③ ALB Target Group deregistration ④ SQS message visibility timeout 해제 ⑤ DB connection close를 순서대로 처리. D는 graceful shutdown 자체를 안 함. A는 ALB만으로 in-flight 요청을 보장 못 함. B는 워크로드 자체 교체로 과한 대응. Pinterest 사례와 동일 패턴.
 
 ---
 
 **문제 7.** Fargate Task가 평균 노드 사용률 60%로 24/7 운영된다. 평균 8 Task가 항상 떠 있다. 1년 약정 가능. 비용 면에서 가장 유리한 선택은?
 
-A) Fargate On-Demand + Compute SP 1년
+A) Lambda 변환
 B) Fargate Spot 100%
 C) EC2 Launch Type + Compute SP 1년 + Bin Packing
-D) Lambda 변환
+D) Fargate On-Demand + Compute SP 1년
 
 **정답: C**
-해설: 평균 사용률 60% + 24/7 + 일정 부하는 EC2의 영역이다. EC2는 Bin Packing으로 여러 Task를 한 노드에 채워 단가가 분산되고, Compute SP로 1년 약정 할인까지 받는다. A는 Fargate가 EC2보다 vCPU당 약 2배 비싸므로 같은 SP 적용이라도 EC2가 유리. B는 24/7 안정 부하에 Spot 회수 위험. D는 24/7 + 8 Task = Lambda로 변환 시 호출 빈도가 낮아 효율 떨어짐. 함정: 단가표만 보고 "Fargate + SP가 좋다" 고르지 말 것. 24/7 + 사용률 높음 = EC2 우위.
+해설: 평균 사용률 60% + 24/7 + 일정 부하는 EC2의 영역이다. EC2는 Bin Packing으로 여러 Task를 한 노드에 채워 단가가 분산되고, Compute SP로 1년 약정 할인까지 받는다. D는 Fargate가 EC2보다 vCPU당 약 2배 비싸므로 같은 SP 적용이라도 EC2가 유리. B는 24/7 안정 부하에 Spot 회수 위험. A는 24/7 + 8 Task = Lambda로 변환 시 호출 빈도가 낮아 효율 떨어짐. 함정: 단가표만 보고 "Fargate + SP가 좋다" 고르지 말 것. 24/7 + 사용률 높음 = EC2 우위.
 
 ---
 

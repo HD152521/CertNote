@@ -158,12 +158,12 @@ Check yourself with the 12 questions below.
 
 **Question 1.** Which correctly describes where a file's name is stored in a Linux filesystem?
 
-A) Inside that file's inode
-B) In the data of the parent directory the file belongs to
+A) In the data of the parent directory the file belongs to
+B) The file's first data block
 C) The filesystem superblock
-D) The file's first data block
+D) Inside that file's inode
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The name is not in the inode; the parent directory holds it as a "name→inode number" mapping. The inode holds only metadata such as permissions, owner, size, and block pointers.
 
@@ -171,12 +171,12 @@ Explanation: The name is not in the inode; the parent directory holds it as a "n
 
 **Question 2.** What does ordered, the default journaling mode of ext3/ext4, guarantee?
 
-A) Complete losslessness of user data
-B) Consistency of the filesystem metadata
-C) Recovery of deleted files
-D) Physical integrity of the disk
+A) Consistency of the filesystem metadata
+B) Recovery of deleted files
+C) Physical integrity of the disk
+D) Complete losslessness of user data
 
-**Answer: B**
+**Answer: A**
 
 Explanation: ordered journals metadata only, guaranteeing the consistency of the FS structure. To protect data as well, you must use the journal mode, which double-writes data.
 
@@ -184,10 +184,10 @@ Explanation: ordered journals metadata only, guaranteeing the consistency of the
 
 **Question 3.** Which is NOT a characteristic of the MBR partition scheme?
 
-A) The maximum disk size is limited to 2TB
+A) Logical partitions are numbered starting from 5
 B) Up to 4 primary partitions can be created
 C) It uses GUIDs to identify partitions
-D) Logical partitions are numbered starting from 5
+D) The maximum disk size is limited to 2TB
 
 **Answer: C**
 
@@ -197,12 +197,12 @@ Explanation: GUID-based identification is a characteristic of GPT. MBR is sector
 
 **Question 4.** In `/etc/fstab`, what value should be specified in the 6th field (fsck pass) for the root filesystem (`/`)?
 
-A) 0
-B) 1
-C) 2
-D) 3
+A) 1
+B) 2
+C) 3
+D) 0
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Root is 1 (checked first), other filesystems to be checked are 2, and those not to be checked (swap, etc.) are 0.
 
@@ -210,12 +210,12 @@ Explanation: Root is 1 (checked first), other filesystems to be checked are 2, a
 
 **Question 5.** Which lists the LVM components in the correct order from physical to logical?
 
-A) LV → VG → PV
-B) PV → VG → LV
-C) VG → PV → LV
-D) PV → LV → VG
+A) PV → LV → VG
+B) LV → VG → PV
+C) PV → VG → LV
+D) VG → PV → LV
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Bundle PVs (disks) into a VG (pool), and cut LVs (units of use) from the VG. The creation commands also go in the order pvcreate→vgcreate→lvcreate.
 
@@ -223,10 +223,10 @@ Explanation: Bundle PVs (disks) into a VG (pool), and cut LVs (units of use) fro
 
 **Question 6.** After extending an LV with `lvextend`, which command actually reflects the capacity in an ext4 filesystem?
 
-A) `mkfs.ext4`
+A) `mount -a`
 B) `xfs_growfs`
 C) `resize2fs`
-D) `mount -a`
+D) `mkfs.ext4`
 
 **Answer: C**
 
@@ -237,11 +237,11 @@ Explanation: lvextend grows only the LV (the container). The filesystem must be 
 **Question 7.** Which statement about the swap area is correct?
 
 A) It is mounted on a directory with the `mount` command
-B) It is initialized with `mkswap` and activated with `swapon`
-C) It is a type of ext4 filesystem
+B) It is a type of ext4 filesystem
+C) It is initialized with `mkswap` and activated with `swapon`
 D) Active swap is checked with `df -h`
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Swap is not a filesystem. Write the signature with `mkswap` and activate it with `swapon`, and check it with `swapon -s` or `free -h`.
 
@@ -249,12 +249,12 @@ Explanation: Swap is not a filesystem. Write the signature with `mkswap` and act
 
 **Question 8.** Which correctly gives RAID 5's minimum number of disks and the number of simultaneous disk failures it tolerates?
 
-A) 2 disks, 1 disk
-B) 3 disks, 1 disk
-C) 4 disks, 2 disks
-D) 4 disks, 1 disk
+A) 3 disks, 1 disk
+B) 4 disks, 1 disk
+C) 2 disks, 1 disk
+D) 4 disks, 2 disks
 
-**Answer: B**
+**Answer: A**
 
 Explanation: RAID 5 needs at least 3 disks for distributed parity and recovers from 1 disk failing. Tolerating 2 simultaneous failures is RAID 6 (minimum 4 disks).
 
@@ -262,12 +262,12 @@ Explanation: RAID 5 needs at least 3 disks for distributed parity and recovers f
 
 **Question 9.** Which statement about RAID levels is NOT correct?
 
-A) RAID 0 has no fault tolerance
+A) RAID 6 tolerates two simultaneous disk failures
 B) RAID 1 is mirroring and does not use parity
-C) RAID 6 tolerates two simultaneous disk failures
-D) RAID 10 stores parity in a distributed way, so its capacity efficiency is high
+C) RAID 10 stores parity in a distributed way, so its capacity efficiency is high
+D) RAID 0 has no fault tolerance
 
-**Answer: D**
+**Answer: C**
 
 Explanation: RAID 10 is mirror + stripe with 50% capacity efficiency and does not use parity. Distributed parity is the method of RAID 5/6.
 
@@ -275,12 +275,12 @@ Explanation: RAID 10 is mirror + stripe with 50% capacity efficiency and does no
 
 **Question 10.** Which statement about the soft limit of a disk quota is correct?
 
-A) It blocks writes immediately upon exceeding
-B) It allows exceeding during the grace period and gives a warning
+A) It allows exceeding during the grace period and gives a warning
+B) It applies only to groups
 C) It does not apply to inodes
-D) It applies only to groups
+D) It blocks writes immediately upon exceeding
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The soft limit allows writing during the grace period even after being exceeded and gives a warning. The one that blocks immediately is the hard limit.
 
@@ -289,11 +289,11 @@ Explanation: The soft limit allows writing during the grace period even after be
 **Question 11.** Which correctly describes the difference between `df` and `du`?
 
 A) df shows usage per path, du shows total FS capacity
-B) df shows total/free capacity per FS, du shows the actual usage of a specific path
+B) df looks only at inodes, du looks only at blocks
 C) The two are completely identical
-D) df looks only at inodes, du looks only at blocks
+D) df shows total/free capacity per FS, du shows the actual usage of a specific path
 
-**Answer: B**
+**Answer: D**
 
 Explanation: df shows total and free capacity per mounted filesystem, while du walks directories and shows the space a specific path occupies.
 
@@ -301,12 +301,12 @@ Explanation: df shows total and free capacity per mounted filesystem, while du w
 
 **Question 12.** Which is a correct precaution when using fsck, the filesystem integrity check tool?
 
-A) Always check while mounted
-B) Always check while unmounted (or read-only)
+A) Always check while unmounted (or read-only)
+B) It does not work on ext4
 C) Always reformat with mkfs before checking
-D) It does not work on ext4
+D) Always check while mounted
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Running fsck on a mounted FS can damage it because the contents change during the check, so check while unmounted. On xfs, fsck.xfs does nothing and repair is done with `xfs_repair`.
 

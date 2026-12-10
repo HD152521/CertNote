@@ -1,0 +1,178 @@
+{
+  "aif-c01": {
+    "total": 149,
+    "counts": {
+      "C": 37,
+      "A": 38,
+      "D": 37,
+      "B": 37
+    },
+    "topLetter": "A",
+    "topCount": 38
+  },
+  "clf-c02": {
+    "total": 153,
+    "counts": {
+      "A": 38,
+      "D": 39,
+      "C": 38,
+      "B": 38
+    },
+    "topLetter": "D",
+    "topCount": 39
+  },
+  "dea-c01": {
+    "total": 253,
+    "counts": {
+      "B": 88,
+      "A": 61,
+      "C": 61,
+      "D": 43
+    },
+    "topLetter": "B",
+    "topCount": 88
+  },
+  "dop-c02": {
+    "total": 709,
+    "counts": {
+      "D": 165,
+      "A": 167,
+      "C": 165,
+      "B": 212
+    },
+    "topLetter": "B",
+    "topCount": 212
+  },
+  "dva-c02": {
+    "total": 533,
+    "counts": {
+      "D": 131,
+      "B": 134,
+      "C": 136,
+      "A": 132
+    },
+    "topLetter": "C",
+    "topCount": 136
+  },
+  "linux-master-1": {
+    "total": 580,
+    "counts": {
+      "B": 211,
+      "C": 123,
+      "D": 123,
+      "A": 123
+    },
+    "topLetter": "B",
+    "topCount": 211
+  },
+  "linux-master-2": {
+    "total": 295,
+    "counts": {
+      "D": 74,
+      "B": 74,
+      "A": 73,
+      "C": 74
+    },
+    "topLetter": "B",
+    "topCount": 74
+  },
+  "mla-c01": {
+    "total": 288,
+    "counts": {
+      "D": 73,
+      "C": 72,
+      "A": 74,
+      "B": 69
+    },
+    "topLetter": "A",
+    "topCount": 74
+  },
+  "mls-c01": {
+    "total": 303,
+    "counts": {
+      "B": 91,
+      "A": 70,
+      "D": 57,
+      "C": 85
+    },
+    "topLetter": "B",
+    "topCount": 91
+  },
+  "saa-c03": {
+    "total": 467,
+    "counts": {
+      "D": 115,
+      "A": 115,
+      "B": 122,
+      "C": 115
+    },
+    "topLetter": "B",
+    "topCount": 122
+  },
+  "sap-c02": {
+    "total": 653,
+    "counts": {
+      "D": 165,
+      "B": 161,
+      "C": 163,
+      "A": 164
+    },
+    "topLetter": "D",
+    "topCount": 165
+  },
+  "scs-c03": {
+    "total": 318,
+    "counts": {
+      "A": 79,
+      "D": 79,
+      "C": 80,
+      "B": 80
+    },
+    "topLetter": "B",
+    "topCount": 80
+  },
+  "soa-c02": {
+    "total": 514,
+    "counts": {
+      "A": 109,
+      "B": 182,
+      "D": 109,
+      "C": 114
+    },
+    "topLetter": "B",
+    "topCount": 182
+  },
+  "sqld": {
+    "total": 200,
+    "counts": {
+      "B": 50,
+      "D": 49,
+      "A": 53,
+      "C": 48
+    },
+    "topLetter": "A",
+    "topCount": 53
+  },
+  "ccar-f": {
+    "total": 185,
+    "counts": {
+      "D": 46,
+      "A": 46,
+      "B": 49,
+      "C": 44
+    },
+    "topLetter": "B",
+    "topCount": 49
+  },
+  "ccar-p": {
+    "total": 147,
+    "counts": {
+      "C": 37,
+      "A": 37,
+      "D": 36,
+      "B": 37
+    },
+    "topLetter": "A",
+    "topCount": 37
+  }
+}

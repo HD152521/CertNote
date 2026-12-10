@@ -362,12 +362,12 @@ Just decompose calmly, translate, and avoid the traps.
 
 **Question 1.** During the exam, you have been unable to decide between two options on one question for 4 minutes. What is the most reasonable action?
 
-A) Keep holding on until the answer comes  
-B) Flag for review and move on to the next question, then look again on pass 2  
+A) Flag for review and move on to the next question, then look again on pass 2  
+B) Keep holding on until the answer comes  
 C) Leave it blank  
 D) End the exam early  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Since the average is about 2.6 minutes per question, spending too much time on one question collapses the overall pace. Flagging for review and moving on to concentrate on pass 2 is the standard strategy. Holding on costs a lot of time, a blank is a loss since there is no penalty for wrong answers, and ending early throws away the chance to review.
 
 ---
@@ -376,8 +376,8 @@ Explanation: Since the average is about 2.6 minutes per question, spending too m
 
 A) A person checks the console every day  
 B) Config/GuardDuty finding → EventBridge → automatic remediation with Lambda or SSM Automation  
-C) An IAM policy review meeting  
-D) Trusted Advisor weekly report  
+C) Trusted Advisor weekly report  
+D) An IAM policy review meeting  
 
 **Answer: B**  
 Explanation: "Automatic remediation without human intervention" almost always points to event-driven automation (Config/finding → EventBridge → Lambda/SSM Automation). Manual console checks, review meetings, and weekly reports are all manual and after the fact, so they don't match the automatic remediation requirement. The reflex of translating keywords into patterns creates speed.
@@ -411,23 +411,23 @@ Explanation: Even if both approaches work, AWS prefers managed and automated sol
 **Question 5.** Which of the following trap statements is *not true*?
 
 A) CloudTrail management events do not record S3 object-level access  
-B) SCPs do not grant permissions and only limit the ceiling  
-C) An ACM certificate for CloudFront can be issued in any Region  
-D) NACLs are stateless, so outbound ephemeral ports must be allowed separately  
+B) NACLs are stateless, so outbound ephemeral ports must be allowed separately  
+C) SCPs do not grant permissions and only limit the ceiling  
+D) An ACM certificate for CloudFront can be issued in any Region  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: An ACM certificate to attach to CloudFront must be issued in us-east-1 (N. Virginia), so "in any Region" is not true. The rest are all true frequently tested traps: data events need to be enabled separately, SCPs don't grant permissions (they limit the ceiling), and NACLs are stateless with ephemeral ports. Since this question asks for the *incorrect* statement, the answer is the ACM Region statement.
 
 ---
 
 **Question 6.** The requirement is "access S3 from a private subnet in the MOST cost-effective way." What answer does the emphasis word "MOST cost-effective" decide?
 
-A) Via a NAT Gateway (charged per hour and per data processed)  
-B) S3 Gateway VPC Endpoint (free)  
-C) Interface Endpoint (charged per hour and per data)  
-D) Assign a public IP  
+A) Assign a public IP  
+B) Interface Endpoint (charged per hour and per data)  
+C) S3 Gateway VPC Endpoint (free)  
+D) Via a NAT Gateway (charged per hour and per data processed)  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: S3 supports a Gateway Endpoint and it is free, so the emphasis word "most cost-effective" decides the answer. NAT Gateway and Interface Endpoint both carry hourly and data charges, and assigning a public IP violates the private and security requirements. The emphasis word (MOST cost-effective) has you choose the best on a cost basis among several working answers.
 
 ---
@@ -435,11 +435,11 @@ Explanation: S3 supports a Gateway Endpoint and it is free, so the emphasis word
 **Question 7.** Which is the most inappropriate exam mindset?
 
 A) First identify the last sentence of the question (what is actually being asked)  
-B) Hold on to a question you don't know until the end and be sure to solve it before moving on  
-C) If both answers work, decide by the preference hierarchy (managed/automated/least-priv/prevent)  
-D) Immediately eliminate options that clearly violate the requirements (hardcoded keys, making things public)  
+B) If both answers work, decide by the preference hierarchy (managed/automated/least-priv/prevent)  
+C) Immediately eliminate options that clearly violate the requirements (hardcoded keys, making things public)  
+D) Hold on to a question you don't know until the end and be sure to solve it before moving on  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Holding on to a question you don't know until the end is a wrong strategy that collapses the overall pace, and moving on after flagging for review is correct. The rest (last sentence first, applying the preference hierarchy, immediately eliminating clearly wrong answers) are all recommended exam skills. The pace of 65 questions, not the perfection of one question, makes the pass.
 
 ---

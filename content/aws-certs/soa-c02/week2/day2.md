@@ -123,7 +123,7 @@ Subscription은 Log Group의 신규 로그를 실시간으로 다른 서비스�
 { ($.statusCode = 5*) || ($.statusCode = 4*) }  # OR 조건
 ```
 
-Subscription Filter는 push 기반이라 latency가 수 초. 단 한 Log Group에 Subscription Filter는 **최대 2개**(2023년부터). 더 필요하면 Kinesis Data Streams로 한 번 보내고 그 위에서 여러 consumer가 읽는 fan-out 구조. 또 한 가지 함정: Subscription Filter는 **새로 도착하는 로그에만 적용**(forward-only). 과거 로그를 retroactive 처리하려면 별도 export task가 필요하다.
+Subscription Filter는 push 기반이라 latency가 수 초. 단 한 Log Group에 Subscription Filter는 **최대 5개**(조정 불가). 더 필요하면 Kinesis Data Streams로 한 번 보내고 그 위에서 여러 consumer가 읽는 fan-out 구조. 또 한 가지 함정: Subscription Filter는 **새로 도착하는 로그에만 적용**(forward-only). 과거 로그를 retroactive 처리하려면 별도 export task가 필요하다.
 
 가상의 사례로, 한 회사가 EC2의 syslog에서 "Out of Memory: Kill process" 패턴을 감지하면 Lambda가 자동으로 인스턴스를 재시작하고 운영자에게 Slack 알림을 보내는 자동화를 구축했다. 평균 다운타임이 분 단위 → 초 단위로 단축. 추가로 같은 Lambda가 알람 발생 횟수를 메트릭으로 발행해, OOM이 반복되는 인스턴스 타입을 자동 식별 → 다음 deployment에서 메모리 큰 타입으로 교체하는 closed-loop 운영 자동화를 만들었다.
 
@@ -383,11 +383,11 @@ D) EventBridge → Step Functions
 **문제 6.** Cross-Account로 50개 계정의 ERROR 로그를 중앙 보안 계정에서 실시간 분석하려고 한다. 가장 적절한 패턴은?
 
 A) 각 계정에서 S3로 export 후 중앙 Athena 쿼리
-B) 각 계정 Log Group에 Subscription Filter → 중앙 계정의 Log Destination(Kinesis Data Streams) → OpenSearch
+B) CloudTrail로 대체
 C) 50개 계정에 IAM Role 만들고 중앙에서 매분 GetLogEvents 폴링
-D) CloudTrail로 대체
+D) 각 계정 Log Group에 Subscription Filter → 중앙 계정의 Log Destination(Kinesis Data Streams) → OpenSearch
 
-**정답: B**
+**정답: D**
 해설: 실시간 요구사항 → Subscription Filter + Cross-Account Kinesis. 소스 계정에서 Logs Destination 자원을 중앙 계정에 만들고, 중앙 계정의 Destination Policy로 소스 계정의 `logs:PutSubscriptionFilter`를 허용. 중앙 OpenSearch에서 Kibana로 통합 검색. CloudWatch Cross-Account Observability(2022)도 같은 결과를 더 간단하게 달성하는 대안.
 
 ---

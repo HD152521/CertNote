@@ -118,12 +118,12 @@
 
 **문제 1.** Samba에서 NetBIOS 이름 해석과 네트워크 브라우징을 담당하는 데몬과 그 포트로 옳은 것은?
 
-A) smbd, TCP 445
-B) nmbd, UDP 137/138
-C) rpcbind, TCP 111
+A) rpcbind, TCP 111
+B) smbd, TCP 445
+C) nmbd, UDP 137/138
 D) smbd, UDP 137/138
 
-**정답: B**
+**정답: C**
 
 해설: `nmbd`가 NetBIOS 이름 해석과 브라우징을 담당하며 UDP 137/138을 쓴다. `smbd`는 파일 공유·인증으로 TCP 139/445를 사용한다. `rpcbind`는 NFS용 포트 매퍼다.
 
@@ -171,11 +171,11 @@ D) firewall-cmd --remove-service=http --reload
 **문제 5.** TCP Wrapper에서 hosts.allow와 hosts.deny 양쪽에 모두 해당하지 않는 호스트의 처리 결과는?
 
 A) 거부된다
-B) 허용된다
+B) hosts.deny가 우선해 거부된다
 C) 오류가 발생한다
-D) hosts.deny가 우선해 거부된다
+D) 허용된다
 
-**정답: B**
+**정답: D**
 
 해설: TCP Wrapper는 allow를 먼저 검사해 일치하면 허용하고, 없으면 deny를 검사해 일치하면 거부한다. 양쪽 모두에 해당하지 않으면 **기본적으로 허용**된다. 따라서 명시적으로 막으려면 deny에 규칙을 넣어야 한다.
 
@@ -196,12 +196,12 @@ D) setsebool disabled on 실행
 
 **문제 7.** rsyslog.conf의 `authpriv.* /var/log/secure` 설정에 대한 설명으로 옳은 것은?
 
-A) authpriv facility의 모든 priority 메시지를 /var/log/secure에 기록한다
+A) error 수준 이상만 기록한다
 B) 모든 facility의 authpriv 메시지를 기록한다
-C) authpriv를 로그에서 제외한다
-D) error 수준 이상만 기록한다
+C) authpriv facility의 모든 priority 메시지를 /var/log/secure에 기록한다
+D) authpriv를 로그에서 제외한다
 
-**정답: A**
+**정답: C**
 
 해설: `authpriv.*`에서 `*`는 모든 priority를 의미하므로, authpriv(보안 인증) facility의 모든 수준 메시지를 `/var/log/secure`에 기록한다. 제외는 `.none`, 정확한 수준만은 `.=수준`, 특정 수준 이상은 `.수준`으로 지정한다.
 
@@ -209,12 +209,12 @@ D) error 수준 이상만 기록한다
 
 **문제 8.** 리눅스 클라이언트에서 NFS 공유와 Samba 공유를 마운트할 때 각각 사용하는 파일시스템 타입을 옳게 짝지은 것은?
 
-A) NFS: cifs, Samba: nfs
-B) NFS: nfs, Samba: cifs
-C) NFS: smbfs, Samba: nfs
+A) NFS: nfs, Samba: cifs
+B) NFS: smbfs, Samba: nfs
+C) NFS: cifs, Samba: nfs
 D) NFS: ext4, Samba: cifs
 
-**정답: B**
+**정답: A**
 
 해설: NFS 공유는 `mount -t nfs`, 윈도/Samba 공유는 `mount -t cifs`(과거 smbfs)로 마운트한다. `ext4`는 로컬 디스크 파일시스템으로 네트워크 공유에는 쓰지 않는다.
 
@@ -236,11 +236,11 @@ D) -P (Policy)로 정책 변경
 **문제 10.** 로그인 실패 기록을 조회하는 명령과 그 대상 파일을 옳게 짝지은 것은?
 
 A) last — /var/log/btmp
-B) lastb — /var/log/btmp
-C) lastlog — /var/log/wtmp
-D) lastb — /var/log/wtmp
+B) lastlog — /var/log/wtmp
+C) lastb — /var/log/wtmp
+D) lastb — /var/log/btmp
 
-**정답: B**
+**정답: D**
 
 해설: 로그인 실패 기록은 바이너리 파일 `/var/log/btmp`에 저장되며 `lastb`로 조회한다. `last`는 성공 로그인 기록인 `wtmp`를, `lastlog`는 사용자별 마지막 로그인(`/var/log/lastlog`)을 조회한다.
 
@@ -248,12 +248,12 @@ D) lastb — /var/log/wtmp
 
 **문제 11.** NFS가 동작하지 않을 때 가장 먼저 확인해야 할 서비스와 포트는?
 
-A) smbd, 445
-B) rpcbind, 111
+A) rpcbind, 111
+B) smbd, 445
 C) named, 53
 D) httpd, 80
 
-**정답: B**
+**정답: A**
 
 해설: NFS(v3까지)는 RPC 기반이므로 포트 매퍼 `rpcbind`(포트 111)가 살아 있어야 한다. rpcbind가 죽었거나 방화벽에서 111이 막히면 NFS 마운트가 실패한다. `smbd`는 Samba, `named`는 DNS, `httpd`는 웹 서버용이다.
 
@@ -261,12 +261,12 @@ D) httpd, 80
 
 **문제 12.** logrotate 설정 `weekly` + `rotate 4` + `compress`의 동작으로 옳은 것은?
 
-A) 매일 순환하며 4개를 압축 없이 보관한다
-B) 매주 순환하며 최근 4개(약 4주치)를 압축해 보관하고 초과분은 삭제한다
-C) 4MB를 넘으면 순환한다
-D) 4주마다 한 번 순환한다
+A) 매주 순환하며 최근 4개(약 4주치)를 압축해 보관하고 초과분은 삭제한다
+B) 4MB를 넘으면 순환한다
+C) 4주마다 한 번 순환한다
+D) 매일 순환하며 4개를 압축 없이 보관한다
 
-**정답: B**
+**정답: A**
 
 해설: `weekly`는 매주 순환, `rotate 4`는 최근 4개를 보관(초과 시 가장 오래된 것 삭제), `compress`는 순환된 로그를 gzip 압축한다. 따라서 약 4주치 로그가 압축되어 보관된다. 크기 기준 순환은 `size` 지시어다.
 

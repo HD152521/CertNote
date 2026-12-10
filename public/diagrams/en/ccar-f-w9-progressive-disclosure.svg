@@ -1,26 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
-<title id="t">Progressive disclosure of a skill: what always loads and what loads only when needed</title>
-<desc id="d">A skill's name and one-line description are always loaded into the context, but its full instructions and bundled materials are loaded only when the skill is actually invoked.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
-
-<rect x="24" y="24" width="672" height="40" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="360" y="49" text-anchor="middle">Level 1: skill name + one-line description - always loaded into context</text>
-
-<line x1="360" y1="64" x2="360" y2="88" class="ln"/>
-<text class="m" x="430" y="80" text-anchor="middle">Invoked when the model judges it is needed</text>
-
-<rect x="60" y="92" width="600" height="46" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="360" y="120" text-anchor="middle">Level 2: full skill instructions (SKILL.md) - loaded only when invoked</text>
-
-<line x1="360" y1="138" x2="360" y2="158" class="ln"/>
-
-<rect x="100" y="162" width="520" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="360" y="187" text-anchor="middle">Level 3: bundled materials (scripts, reference docs) - only what is needed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Progressive disclosure of a skill: what always loads and what loads only when needed</title><desc id="d">A skill's name and one-line description are always loaded into the context, but its full instructions and bundled materials are loaded only when the skill is actually invoked.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="40" y="24" width="680" height="76" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(68 62) scale(1)"><path d="M-15 0q15 -17 30 0q-15 17 -30 0z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="4.5" fill="#57ab5a"/></g>
+<text x="405" y="58.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Level 1 · skill name + one-line description</text>
+<text x="405" y="74.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Always loaded into context</text>
+<path d="M380 104L380 131" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(380 140) rotate(90)"/>
+<text x="394" y="126" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="start">Invoked when the model judges it is needed</text>
+<rect x="100" y="144" width="560" height="76" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(128 182) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="178.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Level 2 · full instructions (SKILL.md)</text>
+<text x="405" y="194.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Loaded only when invoked</text>
+<path d="M380 224L380 251" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(380 260) rotate(90)"/>
+<rect x="160" y="264" width="440" height="76" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g transform="translate(188 302) scale(1)"><path d="M-15 -9a3 3 0 0 1 3-3h8l4 4h13a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-25a3 3 0 0 1-3-3z" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="290.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Level 3 · bundled materials</text>
+<text x="405" y="306.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Scripts, reference docs —</text>
+<text x="405" y="322.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">only what is needed</text>
 </svg>

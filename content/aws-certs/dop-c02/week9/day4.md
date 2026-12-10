@@ -212,13 +212,13 @@ curl "http://localhost:2773/secretsmanager/get?secretId=prod/db"
 
 A) Single User Rotation Lambda
 
-B) Multi User(Alternating Users) Rotation Lambda
+B) Parameter Store SecureString에 수동 회전
 
-C) Parameter Store SecureString에 수동 회전
+C) Multi User(Alternating Users) Rotation Lambda
 
 D) 비밀번호를 매일 수동으로 변경
 
-**정답: B**
+**정답: C**
 
 해설: Single User 회전은 setSecret과 finishSecret 사이에 DB 실제 비밀번호와 AWSCURRENT가 잠깐 불일치하는 구간이 있어, 고빈도 신규 연결 환경에서는 일부 연결이 옛 비밀번호로 시도하다 실패할 수 있다. Multi User는 현재 사용 중인 사용자(alpha)의 비밀번호를 회전 내내 건드리지 않고 미사용 사용자(beta)를 바꾼 뒤 그쪽으로 전환하므로 진행 중·신규 연결 모두 영향이 없다. 진정한 zero-downtime의 표준이다.
 

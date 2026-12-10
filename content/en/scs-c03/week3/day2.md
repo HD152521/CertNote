@@ -300,12 +300,12 @@ Explanation: A network ACL is stateless, so even if it allows the request, it do
 
 **Question 2.** A single malicious IP address must be explicitly blocked across the entire subnet. What is the correct approach?
 
-A) Add the IP as a Deny rule in the security group inbound  
+A) Set a blackhole route toward that IP in the route table  
 B) Allow 0.0.0.0/0 in the security group but make an exception for that IP only  
-C) Add the IP to the network ACL with a low-numbered Deny rule  
-D) Set a blackhole route toward that IP in the route table  
+C) Add the IP as a Deny rule in the security group inbound  
+D) Add the IP to the network ACL with a low-numbered Deny rule  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Security groups support only allow rules and have no deny rules, so a specific IP cannot be explicitly blocked. An explicit deny is possible only in a network ACL, and because evaluation ends at the first match in rule number order, the deny rule must have a lower number than the allow rules to be effective.
 
 ---

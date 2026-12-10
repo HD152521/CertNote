@@ -352,12 +352,12 @@ Tomorrow we dig deep into DAX in more detail — and the difference between it a
 
 **Question 1.** What is the most important criterion when choosing a DynamoDB table's partition key?
 
-A) The shorter the partition key value's length, the better
+A) The partition key value should be varied (High Cardinality) and evenly distributed
 B) The partition key must be a numeric type
-C) The partition key value should be varied (High Cardinality) and evenly distributed
+C) The shorter the partition key value's length, the better
 D) The partition key should be updated frequently
 
-**Answer: C**
+**Answer: A**
 
 Explanation: To prevent Hot Partitions, data must spread evenly across many partitions. For that, the partition key must have high cardinality (many distinct values) and requests must be evenly distributed. Keys that are varied and close to random — like userId, orderId, deviceId — are ideal. Length, type, and update frequency are not directly related to performance. Traps like "what if you use a date as the partition key?" come up often on the exam — a date has high cardinality but has the skew problem of writes concentrating on today's date.
 
@@ -378,25 +378,25 @@ Explanation: A GSI can be defined with keys completely independent of the base t
 
 **Question 3.** What operation can 1 RCU handle?
 
-A) One strongly consistent read of an 8KB item
-B) One strongly consistent read of a 4KB item
-C) One eventually consistent read of a 4KB item
-D) Two strongly consistent reads of a 2KB item
+A) One eventually consistent read of a 4KB item
+B) Two strongly consistent reads of a 2KB item
+C) One strongly consistent read of an 8KB item
+D) One strongly consistent read of a 4KB item
 
-**Answer: B**
+**Answer: D**
 
-Explanation: 1 RCU = one strongly consistent read of an item up to 4KB. Or two eventually consistent reads of a 4KB item. A is 8KB, so it needs 2 RCU. C — one eventually consistent read of 4KB is 0.5 RCU (= 1 RCU can handle 2). D — a strongly consistent read of a 2KB item is 1 RCU per read (rounded up), so 2 reads need 2 RCU.
+Explanation: 1 RCU = one strongly consistent read of an item up to 4KB. Or two eventually consistent reads of a 4KB item. C is 8KB, so it needs 2 RCU. A — one eventually consistent read of 4KB is 0.5 RCU (= 1 RCU can handle 2). B — a strongly consistent read of a 2KB item is 1 RCU per read (rounded up), so 2 reads need 2 RCU.
 
 ---
 
 **Question 4.** You connect DynamoDB Streams to Lambda to process order events. For multiple change events to the same order item (same partition key), is correct-order processing in Lambda guaranteed?
 
-A) Not guaranteed. DynamoDB Streams doesn't guarantee order
-B) Guaranteed. Events for the same partition key always enter the same shard in order
+A) Guaranteed. Lambda processes all events in order on a single thread
+B) Not guaranteed. DynamoDB Streams doesn't guarantee order
 C) Not guaranteed. Lambda processes events in parallel
-D) Guaranteed. Lambda processes all events in order on a single thread
+D) Guaranteed. Events for the same partition key always enter the same shard in order
 
-**Answer: B**
+**Answer: D**
 
 Explanation: DynamoDB Streams is sharded based on the partition key. Change events for items with the same partition key are always recorded in the same shard in order. Lambda processes a batch with one execution context per shard, so events for the same partition key are order-guaranteed. However, events for different partition keys go into different shards, so their relative order is not guaranteed.
 
@@ -404,39 +404,39 @@ Explanation: DynamoDB Streams is sharded based on the partition key. Change even
 
 **Question 5.** What is the main criterion for deciding between DynamoDB On-Demand mode and Provisioned + Auto Scaling mode?
 
-A) Data size — the larger the data, the more On-Demand favors you
-B) Traffic predictability — On-Demand if unpredictable and irregular; Provisioned + AS if predictable and stable
-C) Number of regions — only On-Demand is available for multi-region use
-D) Whether GSIs are used — using a GSI means only On-Demand can be chosen
+A) Whether GSIs are used — using a GSI means only On-Demand can be chosen
+B) Data size — the larger the data, the more On-Demand favors you
+C) Traffic predictability — On-Demand if unpredictable and irregular; Provisioned + AS if predictable and stable
+D) Number of regions — only On-Demand is available for multi-region use
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The key criterion is the predictability of the traffic pattern. On-Demand bills per request, so it automatically handles sudden traffic spikes, but it's more expensive than Provisioned + Auto Scaling for stable, predictable traffic. Provisioned + Auto Scaling bills based on the configured RCU/WCU, so it enables cost optimization for stable traffic, but has a scaling delay on sudden spikes. A, C, and D are all incorrect statements.
+Explanation: The key criterion is the predictability of the traffic pattern. On-Demand bills per request, so it automatically handles sudden traffic spikes, but it's more expensive than Provisioned + Auto Scaling for stable, predictable traffic. Provisioned + Auto Scaling bills based on the configured RCU/WCU, so it enables cost optimization for stable traffic, but has a scaling delay on sudden spikes. B, D, and A are all incorrect statements.
 
 ---
 
 **Question 6.** On an e-commerce platform, you want to implement an event-driven architecture that automatically updates inventory and sends an email notification each time a new order is INSERTed into a DynamoDB orders table. What is the most suitable approach?
 
-A) Call the inventory update and email send directly from the order Lambda function (synchronously)
-B) Enable DynamoDB Streams and separate the follow-up processing with a Lambda event source mapping
-C) Periodically run a Scan to detect and process new orders
-D) Detect DynamoDB changes with CloudWatch Events
+A) Enable DynamoDB Streams and separate the follow-up processing with a Lambda event source mapping
+B) Call the inventory update and email send directly from the order Lambda function (synchronously)
+C) Detect DynamoDB changes with CloudWatch Events
+D) Periodically run a Scan to detect and process new orders
 
-**Answer: B**
+**Answer: A**
 
-Explanation: DynamoDB Streams + Lambda event source mapping is the standard pattern for event-driven architecture. The order Lambda function handles only saving the order, and the follow-up processing (inventory update, email send) is separated into a distinct Lambda via Streams. This pattern is favorable in terms of separation of concerns, automatic retries, and scalability. A tightly couples order processing and follow-up work, so if one fails, the whole thing fails. C is a polling approach with latency and duplicate-processing risk. D doesn't exist — there's no capability to directly detect DynamoDB changes via CloudWatch Events/EventBridge.
+Explanation: DynamoDB Streams + Lambda event source mapping is the standard pattern for event-driven architecture. The order Lambda function handles only saving the order, and the follow-up processing (inventory update, email send) is separated into a distinct Lambda via Streams. This pattern is favorable in terms of separation of concerns, automatic retries, and scalability. B tightly couples order processing and follow-up work, so if one fails, the whole thing fails. D is a polling approach with latency and duplicate-processing risk. C doesn't exist — there's no capability to directly detect DynamoDB changes via CloudWatch Events/EventBridge.
 
 ---
 
 **Question 7.** In DynamoDB, the pattern "look up a user's (userId's) recent orders sorted by date (orderDate)" is frequent. The table primary key is (userId, orderId), and there's an orderDate attribute. To support this query efficiently:
 
-A) Handle it with Scan + Filter Expression
+A) Create a separate Orders-by-date table and save to both tables on every write
 B) Create a GSI with orderDate as the partition key
-C) Create an LSI: partition key = userId, sort key = orderDate
-D) Create a separate Orders-by-date table and save to both tables on every write
+C) Handle it with Scan + Filter Expression
+D) Create an LSI: partition key = userId, sort key = orderDate
 
-**Answer: C**
+**Answer: D**
 
-Explanation: An LSI can be defined with the same partition key (userId) and a different sort key (orderDate). "A specific user's (userId's) orders in date order" is a perfect use case for an LSI. Strong consistency is also possible. However, an LSI can only be added at table creation time, so you must design it in advance. B — partitioning the entire table by orderDate causes write concentration on a specific date. A — a Scan reads the entire table, so it's inefficient. D has duplicate-storage and data-consistency problems.
+Explanation: An LSI can be defined with the same partition key (userId) and a different sort key (orderDate). "A specific user's (userId's) orders in date order" is a perfect use case for an LSI. Strong consistency is also possible. However, an LSI can only be added at table creation time, so you must design it in advance. B — partitioning the entire table by orderDate causes write concentration on a specific date. C — a Scan reads the entire table, so it's inefficient. A has duplicate-storage and data-consistency problems.
 
 ---

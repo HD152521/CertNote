@@ -122,15 +122,15 @@ Explanation: MGN installs an agent on the source server and **continuously repli
 
 A) Rehost the DB server with MGN
 
-B) DMS + Schema Conversion Tool (SCT)
+B) Rehost to RDS Oracle and stop
 
-C) Rehost to RDS Oracle and stop
+C) Ship a dump with Snowball
 
-D) Ship a dump with Snowball
+D) DMS + Schema Conversion Tool (SCT)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A conversion between heterogeneous engines (Oracle -> PostgreSQL) is **Refactor/Replatform**, and the SQL dialect differences in schemas, stored procedures, and functions must be converted. **SCT (Schema Conversion Tool)** automatically converts schemas and code (reporting the parts that cannot be converted), and **DMS** continuously replicates the actual data and supports a minimal-downtime cutover. A only moves the OS and is not an engine conversion. C keeps Oracle as is (license costs remain), which defeats the goal. D is a one-time dump with no continuous synchronization or cutover. Trap: "heterogeneous engine conversion + schema conversion" is the direct answer of DMS+SCT.
+Explanation: A conversion between heterogeneous engines (Oracle -> PostgreSQL) is **Refactor/Replatform**, and the SQL dialect differences in schemas, stored procedures, and functions must be converted. **SCT (Schema Conversion Tool)** automatically converts schemas and code (reporting the parts that cannot be converted), and **DMS** continuously replicates the actual data and supports a minimal-downtime cutover. A only moves the OS and is not an engine conversion. B keeps Oracle as is (license costs remain), which defeats the goal. C is a one-time dump with no continuous synchronization or cutover. Trap: "heterogeneous engine conversion + schema conversion" is the direct answer of DMS+SCT.
 
 ---
 
@@ -168,32 +168,32 @@ Explanation: TGW supports **multiple route tables**, and which route table each 
 
 **Question 6.** You connect on-premises and AWS with Direct Connect, but on a DX circuit failure it must automatically switch over to a backup VPN within 1 second. What is the most suitable configuration?
 
-A) A single DX + manual failover
+A) 2 DX circuits + VPN backup + BFD enabled on BGP
 
-B) 2 DX circuits + VPN backup + BFD enabled on BGP
+B) A single DX + manual failover
 
-C) Two VPNs only
+C) Routing through an Internet Gateway
 
-D) Routing through an Internet Gateway
+D) Two VPNs only
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Highly available hybrid connectivity uses redundancy with **2 DX circuits at different DX locations + a VPN backup**, with dynamic routing configured via **BGP**. Normally the DX with the shorter AS-PATH is preferred, and on failure it converges onto the VPN. Enabling **BFD (RFC 5880)** instead of the default BGP hold time (tens of seconds) detects link loss within 1 second and accelerates failover. A is a SPOF and manual switchover is slow. C gives up DX's consistent low latency and high bandwidth. D is not a dedicated circuit and cannot guarantee consistent performance or security. Trap: "fast switchover within 1 second" is BGP + BFD.
+Explanation: Highly available hybrid connectivity uses redundancy with **2 DX circuits at different DX locations + a VPN backup**, with dynamic routing configured via **BGP**. Normally the DX with the shorter AS-PATH is preferred, and on failure it converges onto the VPN. Enabling **BFD (RFC 5880)** instead of the default BGP hold time (tens of seconds) detects link loss within 1 second and accelerates failover. B is a SPOF and manual switchover is slow. D gives up DX's consistent low latency and high bandwidth. C is not a dedicated circuit and cannot guarantee consistent performance or security. Trap: "fast switchover within 1 second" is BGP + BFD.
 
 ---
 
 **Question 7.** You must move 100 TB of on-premises Oracle with a 6-month deadline. You want to redesign only the core analytics DB for Aurora, move the rest quickly, and then optimize gradually on the cloud. What is the most suitable combination of strategies?
 
-A) Refactor all DBs to Aurora from the start
+A) Ship everything with Snowball and manually restore on EC2
 
 B) Rehost the rest to RDS Oracle, and Refactor only the core analytics DB with DMS+SCT
 
-C) Ship everything with Snowball and manually restore on EC2
+C) Retain everything (hold)
 
-D) Retain everything (hold)
+D) Refactor all DBs to Aurora from the start
 
 **Answer: B**
 
-Explanation: With a time constraint, the Pro textbook approach is **"move quickly first (Rehost) and then optimize gradually on the cloud (Replatform/Refactor)."** Refactoring the entire 100 TB to Aurora from the start would take months for schema conversion, application changes, and testing, missing the deadline. So the optimal mix is to Rehost most of it to RDS Oracle for a fast move and pick only the core analytics DB with high business value to Refactor with DMS+SCT. A carries a large deadline risk. C is inefficient and high-risk because of manual restoration. D means not migrating at all. Trap: "deadline + gradual optimization" is Rehost first, then selective Refactor.
+Explanation: With a time constraint, the Pro textbook approach is **"move quickly first (Rehost) and then optimize gradually on the cloud (Replatform/Refactor)."** Refactoring the entire 100 TB to Aurora from the start would take months for schema conversion, application changes, and testing, missing the deadline. So the optimal mix is to Rehost most of it to RDS Oracle for a fast move and pick only the core analytics DB with high business value to Refactor with DMS+SCT. D carries a large deadline risk. A is inefficient and high-risk because of manual restoration. C means not migrating at all. Trap: "deadline + gradual optimization" is Rehost first, then selective Refactor.
 
 ---

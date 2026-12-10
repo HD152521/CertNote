@@ -77,12 +77,12 @@ Explanation: Stateless means the server doesn't store the context of earlier req
 
 **Question 2.** When the response's `stop_reason` indicates "it stopped because a tool call is needed," what should the calling side do?
 
-A) Do nothing and wait for the next user input  
-B) Actually run the indicated tool and send a request again that includes its result  
-C) Increase max_tokens and resend  
-D) Empty the system field and resend  
+A) Actually run the indicated tool and send a request again that includes its result  
+B) Empty the system field and resend  
+C) Do nothing and wait for the next user input  
+D) Increase max_tokens and resend  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: When stop_reason indicates that a tool call is needed, the calling side must actually run that tool and include the result in the next request for the conversation to continue. Simply waiting, or adjusting max_tokens or system, does not solve it.
 
 ---
@@ -90,11 +90,11 @@ Explanation: When stop_reason indicates that a tool call is needed, the calling 
 **Question 3.** Which method is suitable when you want to show a long response on the user's screen immediately as it is generated?
 
 A) Receive all at once  
-B) Streaming  
-C) Set max_tokens to 0  
-D) Write "answer quickly" in the system field  
+B) Write "answer quickly" in the system field  
+C) Streaming  
+D) Set max_tokens to 0  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Streaming receives tokens bit by bit as they are produced, which makes it suitable for showing a long response to the user in real time. Receiving all at once gets the result only after generation has completely finished.
 
 ---
@@ -102,9 +102,9 @@ Explanation: Streaming receives tokens bit by bit as they are produced, which ma
 **Question 4.** What must be included in the `messages` array when sending the second user question?
 
 A) Only the second question  
-B) The first user turn, the first model response, and the second user turn, all together  
-C) Send with only the system field changed  
+B) Send with only the system field changed  
+C) The first user turn, the first model response, and the second user turn, all together  
 D) Only the stop_reason of the previous request  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Because the API is stateless, to continue a conversation you must add the new question to the entire history, including earlier user turns and model responses, and send it again each time.

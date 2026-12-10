@@ -145,12 +145,12 @@ D) Lifecycle Policy로 다른 리전에 이동
 
 **문제 2.** S3 Replication을 켰는데 기존에 이미 있던 객체들이 대상 버킷에 복제되지 않는다. 원인과 해결은?
 
-A) IAM 권한 부족
-B) Replication 규칙은 켠 이후의 새 객체에만 적용되므로, 기존 객체는 S3 Batch Replication으로 별도 백필해야 한다
-C) Versioning이 꺼져 있다
-D) 대상 버킷이 다른 계정이다
+A) Replication 규칙은 켠 이후의 새 객체에만 적용되므로, 기존 객체는 S3 Batch Replication으로 별도 백필해야 한다
+B) 대상 버킷이 다른 계정이다
+C) IAM 권한 부족
+D) Versioning이 꺼져 있다
 
-**정답: B**
+**정답: A**
 
 해설: S3 Replication은 이벤트 기반 비동기 복제라 PUT 이벤트가 발생할 때 트리거된다. 규칙이 없던 과거의 PUT은 트리거된 적이 없어 복제되지 않는다 — 규칙은 켠 이후 객체에만 적용된다. 기존 객체까지 옮기려면 S3 Batch Replication을 별도로 실행해 백필해야 한다. 이는 메시지 스트림에서 구독 이후 메시지만 받는 것과 같은 원리다.
 
@@ -158,12 +158,12 @@ D) 대상 버킷이 다른 계정이다
 
 **문제 3.** 온프레미스 백업 소프트웨어(Veritas/NetBackup)가 물리 테이프에 백업하던 방식을 앱 변경 없이 AWS로 옮기려 한다. 어떤 도구인가?
 
-A) S3에 직접 업로드
-B) Storage Gateway — Tape Gateway(VTL), 기존 백업 SW가 가상 테이프로 인식하고 실제론 S3→Glacier 저장
-C) DataSync
-D) AWS Backup
+A) AWS Backup
+B) DataSync
+C) S3에 직접 업로드
+D) Storage Gateway — Tape Gateway(VTL), 기존 백업 SW가 가상 테이프로 인식하고 실제론 S3→Glacier 저장
 
-**정답: B**
+**정답: D**
 
 해설: Tape Gateway는 가상 테이프 라이브러리(VTL)를 제공해, 기존 백업 소프트웨어가 물리 테이프 장치인 줄 알고 그대로 사용하지만 실제 데이터는 S3를 거쳐 Glacier로 저장된다. 백업 SW와 운영 절차를 바꾸지 않고 물리 테이프 인프라만 클라우드로 대체하는 정확한 사용 사례다. Storage Gateway의 "앱은 그대로, 뒤만 클라우드" 전략의 대표 예다.
 

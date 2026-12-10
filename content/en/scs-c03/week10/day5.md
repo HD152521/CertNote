@@ -352,60 +352,60 @@ If we add a sixth, **choices saying "AWS takes care of it"** (waiting for an aut
 
 **Question 1.** GuardDuty detected cryptocurrency mining on a production EC2 instance, and there are traces of S3 access using the instance role. What is the most appropriate integrated response order?
 
-A) Terminate the instance immediately and stop there  
-B) Preserve evidence (snapshot, memory) -> contain with an isolation SG + revoke role sessions -> trace S3 access with CloudTrail -> terminate prod only after an approval gate -> redeploy from a golden AMI  
+A) Preserve evidence (snapshot, memory) -> contain with an isolation SG + revoke role sessions -> trace S3 access with CloudTrail -> terminate prod only after an approval gate -> redeploy from a golden AMI  
+B) Terminate the instance immediately and stop there  
 C) Only add a security group and just monitor  
 D) Delete the IAM user  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: To avoid losing volatile evidence, first preserve the snapshot and memory while the instance is running, contain with an isolation SG, revoke the instance role sessions with an aws:TokenIssueTime Deny, trace the S3 access made by the role with CloudTrail, and recover from a golden AMI after an approval gate for the irreversible prod termination. Immediate termination destroys evidence, and only monitoring or deleting a user is inappropriate.
 
 ---
 
 **Question 2.** An access key was exposed in a public repository, and there are signs that the attacker created a new IAM user and additional keys. What is the most important follow-up step immediately after neutralization?
 
-A) Finish once containment is done  
-B) Exhaustively investigate the key's activity with CloudTrail/Athena to identify and eradicate backdoors the attacker created (new users, keys, widened policies), analyze relationships with Detective, and then rotate the credentials  
-C) Check the cost report  
-D) Delete all keys immediately and skip tracing  
+A) Check the cost report  
+B) Delete all keys immediately and skip tracing  
+C) Exhaustively investigate the key's activity with CloudTrail/Athena to identify and eradicate backdoors the attacker created (new users, keys, widened policies), analyze relationships with Detective, and then rotate the credentials  
+D) Finish once containment is done  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Deactivating the key only stops the bleeding, and if you do not trace and eradicate the persistence (backdoors) the attacker planted, re-compromise follows. It is essential to exhaustively investigate the key's activity with CloudTrail/Athena, analyze relationships with Detective, remove the backdoors, and then rotate. Ending at containment or deleting without tracing is risky.
 
 ---
 
 **Question 3.** Which of the following is NOT an item frequently pointed out as a "pitfall" covered this week?
 
-A) Terminating the compromised instance immediately, destroying volatile evidence  
+A) Recovering without eradication, leading to re-compromise through a backdoor  
 B) Isolating only the instance without revoking the leaked STS token, so it remains valid externally until expiry  
-C) Sharing the evidence snapshot to a separate forensic account and guaranteeing integrity with Object Lock  
-D) Recovering without eradication, leading to re-compromise through a backdoor  
+C) Terminating the compromised instance immediately, destroying volatile evidence  
+D) Sharing the evidence snapshot to a separate forensic account and guaranteeing integrity with Object Lock  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Protecting the evidence snapshot with sharing to a separate account and Object Lock is not a pitfall but the chain of custody best practice. All the others are real, frequently tested pitfalls: destroying evidence by immediate termination, leaving the STS token unrevoked so it stays valid externally, and re-compromise from recovering without eradication. Since the question asks for what is not a pitfall, the answer is guaranteeing evidence integrity.
 
 ---
 
 **Question 4.** We want to automate containment with EventBridge + SSM Automation while keeping irreversible actions on production resources under human control. What is the most appropriate design principle?
 
-A) Fully automate every action  
-B) Graduated automation — run reversible, low-impact actions (isolation, key deactivation) automatically and immediately, put an aws:approve approval gate on irreversible, high-impact actions (prod termination), and always let people see what the automation did via SNS  
-C) Have people run every action manually in the console  
-D) Do not notify people of automation results  
+A) Graduated automation — run reversible, low-impact actions (isolation, key deactivation) automatically and immediately, put an aws:approve approval gate on irreversible, high-impact actions (prod termination), and always let people see what the automation did via SNS  
+B) Fully automate every action  
+C) Do not notify people of automation results  
+D) Have people run every action manually in the console  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Graduated automation runs reversible, low-impact actions automatically and immediately to reduce MTTR, keeps human approval for irreversible, high-impact actions with aws:approve, and maintains situational awareness with SNS notifications to prevent the automation paradox (people losing the ability to intervene). Full automation carries false positive risk, fully manual response causes delay, and no notification causes loss of situational awareness.
 
 ---
 
 **Question 5.** What is most appropriate as the core of measuring and improving the IR program in the Post-Incident phase?
 
-A) Only reduce instance costs  
-B) Track MTTD, MTTR, and dwell time to find the bottleneck stages, analyze the timeline and root cause with CloudTrail/Detective, feed lessons back into the Preparation phase (runbooks and controls), and fulfill regulatory obligations such as breach notification  
+A) Forget the incident and move on to the next task  
+B) Only reduce instance costs  
 C) Delete logs to save storage costs  
-D) Forget the incident and move on to the next task  
+D) Track MTTD, MTTR, and dwell time to find the bottleneck stages, analyze the timeline and root cause with CloudTrail/Detective, feed lessons back into the Preparation phase (runbooks and controls), and fulfill regulatory obligations such as breach notification  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The post-incident phase uses MTTD/MTTR/dwell time to find which stage is the bottleneck and invest in automation and controls, analyzes the timeline and root cause with CloudTrail and Detective, feeds lessons back into the Preparation phase, and fulfills regulatory reporting obligations, completing the NIST lifecycle loop. Looking only at cost savings, deleting evidence logs, or forgetting the incident runs counter to improvement and legal requirements.
 
 ---

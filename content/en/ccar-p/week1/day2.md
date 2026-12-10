@@ -77,12 +77,12 @@ Explanation: A single call fits when the input is simple and judgment ends in on
 
 **Question 3.** When only one step of the overall pipeline needs complex judgment, what is the right design direction?
 
-A) Bundle the whole pipeline into one agent and hand the easy steps to it as well  
-B) Make only that step an agent, and assign the remaining easy steps separately as single calls or workflows  
-C) Omit the complex step entirely  
-D) Replace every step with a fixed template  
+A) Replace every step with a fixed template  
+B) Omit the complex step entirely  
+C) Bundle the whole pipeline into one agent and hand the easy steps to it as well  
+D) Make only that step an agent, and assign the remaining easy steps separately as single calls or workflows  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: You must assign the structure that fits each step separately. Bundling everything into an agent raises cost, latency, and unpredictability even for the easy steps.
 
 ---
@@ -90,9 +90,9 @@ Explanation: You must assign the structure that fits each step separately. Bundl
 **Question 4.** Which is the most appropriate situation for placing a human intervention point?
 
 A) A simple lookup that is easy to undo  
-B) A classification task with high confidence and no regulatory risk  
-C) A hard-to-undo or low-confidence judgment such as payment or an account change  
+B) A hard-to-undo or low-confidence judgment such as payment or an account change  
+C) A classification task with high confidence and no regulatory risk  
 D) Placing it identically at every step without exception  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: Actions that are hard to undo, low-confidence judgments, and responses with regulatory or legal risk are the typical conditions that need human intervention. If you route even simple lookups and high-confidence classifications through a person, the benefit of automation disappears.

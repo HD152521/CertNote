@@ -97,6 +97,8 @@ Bedrock 을 쓸 때는 기록이 두 층으로 나뉜다. 이름이 비슷해 �
 - "프롬프트와 응답 내용을 감사 목적으로 보관해야 한다"는 요구는 CloudTrail 만으로 채워지지 않는다. 모델 호출 로깅을 켜야 한다.
 - 호출 로그에는 사용자가 입력한 내용이 그대로 담긴다. 그 안에 개인정보가 있을 수 있으므로 로그 저장소에도 접근 통제와 암호화를 적용해야 한다.
 
+![CloudTrail 은 기본으로 켜져 누가 호출했는지를 남기고, 모델 호출 로깅은 직접 켜야 프롬프트와 응답 내용을 남긴다](/diagrams/aif-c01-w5-trail-vs-invocation-log.svg)
+
 ## 규정 준수를 돕는 AWS 서비스 다섯 가지
 
 시험 가이드는 거버넌스와 규정 준수를 돕는 서비스로 AWS Config, Amazon Inspector, AWS Artifact, AWS CloudTrail, AWS Trusted Advisor 를 든다.
@@ -203,12 +205,12 @@ Bedrock 을 쓸 때는 기록이 두 층으로 나뉜다. 이름이 비슷해 �
 **문제 1.** "이 모델이 어떤 데이터로 학습됐고, 데이터가 어떤 변환을 거쳤는지" 추적할 수 있어야 한다. 이것을 가리키는 데이터 거버넌스 개념은?
 
 A) 데이터 출처(Data Lineage/Provenance)  
-B) 데이터 압축  
-C) 모델 배포 속도  
-D) 네트워크 대역폭  
+B) 모델 배포 속도  
+C) 네트워크 대역폭  
+D) 데이터 압축  
 
 **정답: A**  
-해설: 데이터가 어디서 왔고 어떤 처리를 거쳤는지 추적하는 것이 데이터 출처(lineage/provenance)다. 이는 저작권·편향·규정 위반을 사후에 추적·책임지기 위한 핵심이다. B·C·D는 데이터 거버넌스의 출처 개념과 무관하다.
+해설: 데이터가 어디서 왔고 어떤 처리를 거쳤는지 추적하는 것이 데이터 출처(lineage/provenance)다. 이는 저작권·편향·규정 위반을 사후에 추적·책임지기 위한 핵심이다. D·B·C는 데이터 거버넌스의 출처 개념과 무관하다.
 
 ---
 
@@ -226,13 +228,13 @@ D) Amazon Comprehend
 
 **문제 3.** CloudTrail과 CloudWatch의 차이를 가장 잘 설명한 것은?
 
-A) CloudTrail은 누가 무엇을 했는지(감사), CloudWatch는 시스템이 어떻게 동작하는지(성능·지표)를 다룬다  
-B) 둘은 완전히 같은 서비스다  
-C) CloudTrail은 모델을 학습시키고, CloudWatch는 데이터를 암호화한다  
-D) CloudWatch는 API 호출 감사 전용이다  
+A) 둘은 완전히 같은 서비스다  
+B) CloudTrail은 누가 무엇을 했는지(감사), CloudWatch는 시스템이 어떻게 동작하는지(성능·지표)를 다룬다  
+C) CloudWatch는 API 호출 감사 전용이다  
+D) CloudTrail은 모델을 학습시키고, CloudWatch는 데이터를 암호화한다  
 
-**정답: A**  
-해설: CloudTrail은 API 호출 감사·추적, CloudWatch는 지표·로그·경보 기반 운영 모니터링이다. B는 둘을 동일시해 틀렸고, C는 둘 다 학습·암호화 서비스가 아니며, D는 감사 전용이 CloudTrail이므로 역할이 뒤바뀌어 틀렸다.
+**정답: B**  
+해설: CloudTrail은 API 호출 감사·추적, CloudWatch는 지표·로그·경보 기반 운영 모니터링이다. A는 둘을 동일시해 틀렸고, D는 둘 다 학습·암호화 서비스가 아니며, C는 감사 전용이 CloudTrail이므로 역할이 뒤바뀌어 틀렸다.
 
 ---
 

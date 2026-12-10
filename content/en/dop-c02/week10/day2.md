@@ -167,66 +167,66 @@ Explanation: CloudWatch Logs guarantees the time order of events only within a s
 
 **Question 2.** Log Groups for hundreds of Lambda functions are created automatically, and log costs keep accumulating. What are the root cause and the solution?
 
-A) Excessive Lambda memory — reduce memory
-B) Default retention is unlimited — detect new Log Group creation with EventBridge and apply retention automatically, or remediate non-compliance with an AWS Config rule
-C) The Region is expensive — change Regions
+A) Default retention is unlimited — detect new Log Group creation with EventBridge and apply retention automatically, or remediate non-compliance with an AWS Config rule
+B) The Region is expensive — change Regions
+C) Excessive Lambda memory — reduce memory
 D) Excessive IAM permissions
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The default retention of Log Groups that Lambda creates automatically is Never Expire (unlimited), so logs pile up forever. The organization-wide solution is to catch new Log Group creation events with EventBridge and have Lambda apply retention automatically, or to detect "Log Groups with no retention" as non-compliant with an AWS Config rule and remediate them automatically. Memory (A), Region (C), and IAM (D) are unrelated to log retention cost.
+Explanation: The default retention of Log Groups that Lambda creates automatically is Never Expire (unlimited), so logs pile up forever. The organization-wide solution is to catch new Log Group creation events with EventBridge and have Lambda apply retention automatically, or to detect "Log Groups with no retention" as non-compliant with an AWS Config rule and remediate them automatically. Memory (C), Region (B), and IAM (D) are unrelated to log retention cost.
 
 ---
 
 **Question 3.** You want to ingest logs into OpenSearch in real time. What is the MOST appropriate path?
 
 A) Subscription Filter → Kinesis Data Firehose → OpenSearch
-B) Export to S3 hourly with an export task, then index manually
-C) A Lambda function polls the Log Group every minute
-D) S3 sync
+B) S3 sync
+C) Export to S3 hourly with an export task, then index manually
+D) A Lambda function polls the Log Group every minute
 
 **Answer: A**
 
-Explanation: A Subscription Filter routes logs in real time as soon as they arrive, and Kinesis Firehose is a fully managed buffer and the simplest path for batch ingestion into OpenSearch. There is no shard management, and buffering and retries are handled automatically. An export task (B) is a one-time batch and not real time, polling (C) has latency, cost, and throttling problems, and S3 sync (D) does not go directly to OpenSearch.
+Explanation: A Subscription Filter routes logs in real time as soon as they arrive, and Kinesis Firehose is a fully managed buffer and the simplest path for batch ingestion into OpenSearch. There is no shard management, and buffering and retries are handled automatically. An export task (C) is a one-time batch and not real time, polling (D) has latency, cost, and throttling problems, and S3 sync (B) does not go directly to OpenSearch.
 
 ---
 
 **Question 4.** You want to turn only 5xx responses from external NGINX access logs, whose format cannot be changed, into a metric and set an alarm on it. How?
 
-A) Rewrite the NGINX logs with EMF
-B) A Metric Filter `[..., status_code=5*, ...]` + a CloudWatch Alarm on that metric
-C) Run Logs Insights manually every 5 minutes
-D) X-Ray
+A) X-Ray
+B) Run Logs Insights manually every 5 minutes
+C) A Metric Filter `[..., status_code=5*, ...]` + a CloudWatch Alarm on that metric
+D) Rewrite the NGINX logs with EMF
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EMF is applied to the application code you write, so it cannot be used for external logs (NGINX, Apache, syslog) whose format cannot be changed. A Metric Filter uses a space-delimited, position-based pattern to match lines whose status_code field starts with 5, extracts a metric, and an alarm is set on that metric. Running Insights manually (C) is not a real-time alarm, and X-Ray (D) is distributed tracing, unrelated to extracting metrics from logs.
+Explanation: EMF is applied to the application code you write, so it cannot be used for external logs (NGINX, Apache, syslog) whose format cannot be changed. A Metric Filter uses a space-delimited, position-based pattern to match lines whose status_code field starts with 5, extracts a metric, and an alarm is set on that metric. Running Insights manually (B) is not a real-time alarm, and X-Ray (A) is distributed tracing, unrelated to extracting metrics from logs.
 
 ---
 
 **Question 5.** Logs Insights query costs are high. What is the most direct way to improve cost and performance?
 
-A) Create more Log Groups
-B) Narrow the query's time range and apply `filter` early to reduce the amount of data scanned
-C) Increase retention
-D) Replace it with Live Tail
+A) Narrow the query's time range and apply `filter` early to reduce the amount of data scanned
+B) Create more Log Groups
+C) Replace it with Live Tail
+D) Increase retention
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Logs Insights is an engine that performs a full scan of the specified time range at query time without an inverted index, so billing is based on the amount of data scanned. Narrowing the time range and applying `filter` early in the pipe reduces the data to be scanned and processed, lowering both cost and latency. Increasing retention (C) actually raises cost, and Live Tail (D) is for real-time observation and cannot replace after-the-fact statistical queries.
+Explanation: Logs Insights is an engine that performs a full scan of the specified time range at query time without an inverted index, so billing is based on the amount of data scanned. Narrowing the time range and applying `filter` early in the pipe reduces the data to be scanned and processed, lowering both cost and latency. Increasing retention (D) actually raises cost, and Live Tail (C) is for real-time observation and cannot replace after-the-fact statistical queries.
 
 ---
 
 **Question 6.** All logs must be retained for 7 years for compliance, but operational queries need only the most recent 2 weeks. What is the cost-optimal design?
 
 A) Retain logs in CloudWatch unlimited for 7 years
-B) CloudWatch retention of 14 days + Subscription Filter (all logs) → Firehose → S3, transition to Glacier with S3 lifecycle, and use Athena for long-term queries
-C) Manually download all logs every day
-D) Keep logs in OpenSearch for 7 years
+B) Manually download all logs every day
+C) Keep logs in OpenSearch for 7 years
+D) CloudWatch retention of 14 days + Subscription Filter (all logs) → Firehose → S3, transition to Glacier with S3 lifecycle, and use Athena for long-term queries
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Hot/cold tiering is the answer. CloudWatch Logs handles only operational queries with a 14-day retention, while at the same time a subscription filter with an empty pattern streams everything to Firehose → S3 for 7-year retention. S3 transitions to Glacier/Deep Archive through lifecycle rules to minimize storage cost, and infrequent long-term queries run directly against the data with Athena. Retaining 7 years in CloudWatch (A) or in OpenSearch (D) has excessive storage cost, and manual downloads (C) are impractical.
+Explanation: Hot/cold tiering is the answer. CloudWatch Logs handles only operational queries with a 14-day retention, while at the same time a subscription filter with an empty pattern streams everything to Firehose → S3 for 7-year retention. S3 transitions to Glacier/Deep Archive through lifecycle rules to minimize storage cost, and infrequent long-term queries run directly against the data with Athena. Retaining 7 years in CloudWatch (A) or in OpenSearch (C) has excessive storage cost, and manual downloads (B) are impractical.
 
 ---
 
@@ -234,8 +234,8 @@ Explanation: Hot/cold tiering is the answer. CloudWatch Logs handles only operat
 
 A) Subscription Destination + Kinesis (first generation)
 B) Cross-Account Observability — a Sink in the monitoring account + links from source accounts for integrated console viewing
-C) Copy each account's logs to S3
-D) Manually operate a separate dashboard for each account
+C) Manually operate a separate dashboard for each account
+D) Copy each account's logs to S3
 
 **Answer: B**
 

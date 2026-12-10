@@ -201,24 +201,24 @@ D) 비용 최적화(Cost optimization)
 
 **문제 2.** 생성형 AI 애플리케이션에서 유해 주제 차단, PII 마스킹, 환각 억제 등을 정책으로 일괄 적용하려고 한다. 가장 적합한 AWS 기능은?
 
-A) Amazon Polly  
-B) Guardrails for Amazon Bedrock  
+A) Guardrails for Amazon Bedrock  
+B) Amazon Polly  
 C) AWS KMS  
 D) Amazon Forecast  
 
-**정답: B**  
+**정답: A**  
 해설: Guardrails for Amazon Bedrock은 유해 콘텐츠 차단, 민감정보 마스킹, 환각 억제 같은 안전 정책을 생성형 AI 출력에 적용하는 기능이다. Polly는 음성 합성, KMS는 암호화 키 관리, Forecast는 시계열 예측으로 안전 가드레일과 무관하다.
 
 ---
 
 **문제 3.** AWS 책임 공유 모델에서 "클라우드 안의(in the cloud)" 데이터 보호와 접근 권한 설정에 대한 책임은 누구에게 있는가?
 
-A) AWS에게만 있다  
-B) 고객에게 있다  
-C) 인터넷 서비스 제공자(ISP)에게 있다  
-D) 아무도 책임지지 않는다  
+A) 고객에게 있다  
+B) 인터넷 서비스 제공자(ISP)에게 있다  
+C) 아무도 책임지지 않는다  
+D) AWS에게만 있다  
 
-**정답: B**  
+**정답: A**  
 해설: 책임 공유 모델에서 AWS는 기반 인프라("of the cloud")를 책임지고, 데이터·접근 권한(IAM)·암호화 설정 등 "클라우드 안의" 영역은 고객 책임이다. 따라서 데이터 보호와 권한 설정의 책임은 고객에게 있다.
 
 ---

@@ -351,12 +351,12 @@ For encryption, "who controls the key" is the crux. If you need an audit trail a
 
 **Question 1.** A security audit team must audit all data access on an S3 bucket (who read which object and when). For compliance, automatic annual rotation of the encryption key is also required. What is the most suitable encryption method?
 
-A) SSE-S3 (default encryption)
-B) SSE-KMS (customer-managed KMS key, CloudTrail logging enabled)
-C) SSE-C (customer-provided key)
-D) CSE (client-side encryption)
+A) CSE (client-side encryption)
+B) SSE-S3 (default encryption)
+C) SSE-KMS (customer-managed KMS key, CloudTrail logging enabled)
+D) SSE-C (customer-provided key)
 
-**Answer: B**
+**Answer: C**
 Explanation: SSE-KMS records KMS API calls in CloudTrail, providing an audit log of who did what, when, and with which key. A KMS customer-managed key (CMK) can be configured for automatic annual rotation. SSE-S3 has AWS fully manage the keys, so audit logs and key-rotation control are not possible. SSE-C doesn't store the key on AWS, so the CloudTrail audit trail is weak. CSE means the S3 service itself can't see the data, so S3-level access auditing is limited.
 
 ---
@@ -375,13 +375,13 @@ Explanation: S3 Access Points give each team an independent endpoint and policy.
 
 **Question 3.** A data-analytics EC2 instance reads sensitive data from an S3 bucket. The security team wants to prevent data exfiltration over the internet and stop this instance from accessing any S3 outside the approved bucket. How do you configure it?
 
-A) Add the EC2 instance's IP to a whitelist in the S3 bucket policy
-B) VPC Gateway Endpoint for S3 + Endpoint policy (allow only specific buckets) + S3 bucket policy (allow access only from the VPC Endpoint)
-C) NAT Gateway + Security Group to restrict traffic
+A) VPC Gateway Endpoint for S3 + Endpoint policy (allow only specific buckets) + S3 bucket policy (allow access only from the VPC Endpoint)
+B) NAT Gateway + Security Group to restrict traffic
+C) Add the EC2 instance's IP to a whitelist in the S3 bucket policy
 D) Restrict S3 access with CloudFront OAC
 
-**Answer: B**
-Explanation: A VPC Gateway Endpoint provides a path to access S3 without the internet. Allowing only specific buckets in the Endpoint policy blocks access to other S3 buckets. Allowing only this VPC Endpoint via the `aws:SourceVpce` condition in the S3 bucket policy also blocks access over the internet. A fails because EC2 IPs can change and a NAT Gateway IP is shared by multiple instances. C doesn't stop traffic from reaching S3 over the internet. D is for static content distribution, not data-exfiltration prevention.
+**Answer: A**
+Explanation: A VPC Gateway Endpoint provides a path to access S3 without the internet. Allowing only specific buckets in the Endpoint policy blocks access to other S3 buckets. Allowing only this VPC Endpoint via the `aws:SourceVpce` condition in the S3 bucket policy also blocks access over the internet. C fails because EC2 IPs can change and a NAT Gateway IP is shared by multiple instances. B doesn't stop traffic from reaching S3 over the internet. D is for static content distribution, not data-exfiltration prevention.
 
 ---
 
@@ -399,25 +399,25 @@ Explanation: OAC is OAI's latest successor and supports SSE-KMS buckets too. Ful
 
 **Question 5.** A company wants to allow only HTTPS on all S3 requests and block access over HTTP. How do you configure it?
 
-A) Configure an HTTP-to-HTTPS redirect in CloudFront
-B) Add a Deny statement with the `aws:SecureTransport: "false"` condition to the bucket policy
-C) Check the "disable HTTP" option in the S3 bucket settings
-D) Block port 80 traffic with a security group
+A) Block port 80 traffic with a security group
+B) Check the "disable HTTP" option in the S3 bucket settings
+C) Add a Deny statement with the `aws:SecureTransport: "false"` condition to the bucket policy
+D) Configure an HTTP-to-HTTPS redirect in CloudFront
 
-**Answer: B**
-Explanation: A Deny with the `aws:SecureTransport: "false"` condition blocks all S3 requests that arrive without TLS (HTTPS). Add this policy to the bucket policy and SDK, CLI, and direct HTTP requests are all blocked. A only redirects traffic that goes through CloudFront and doesn't stop direct S3 API calls. S3 has no "disable HTTP" option. S3 is a public service, so there are no security groups.
+**Answer: C**
+Explanation: A Deny with the `aws:SecureTransport: "false"` condition blocks all S3 requests that arrive without TLS (HTTPS). Add this policy to the bucket policy and SDK, CLI, and direct HTTP requests are all blocked. D only redirects traffic that goes through CloudFront and doesn't stop direct S3 API calls. S3 has no "disable HTTP" option. S3 is a public service, so there are no security groups.
 
 ---
 
 **Question 6.** There is an analytics workload reading more than 10,000 objects per second from an SSE-KMS-encrypted S3 bucket. KMS API call costs are higher than expected. How do you reduce the KMS cost while keeping encryption?
 
-A) Change the encryption method to SSE-S3
-B) Enable the S3 Bucket Keys feature
+A) Enable the S3 Bucket Keys feature
+B) Delete the KMS key and create a new key every week
 C) Decrypt the data locally and store it in a cache
-D) Delete the KMS key and create a new key every week
+D) Change the encryption method to SSE-S3
 
-**Answer: B**
-Explanation: S3 Bucket Keys cache a temporary key generated by KMS at the S3 level, so instead of calling the KMS API on every object request, DEKs are generated from the Bucket Key. It can reduce the number of KMS calls by up to 99%. SSE-KMS and its audit-trail features are retained as is. A loses the KMS audit trail and fails the compliance requirement. C carries the security risk of keeping plaintext data in a local cache. D risks making existing data undecryptable.
+**Answer: A**
+Explanation: S3 Bucket Keys cache a temporary key generated by KMS at the S3 level, so instead of calling the KMS API on every object request, DEKs are generated from the Bucket Key. It can reduce the number of KMS calls by up to 99%. SSE-KMS and its audit-trail features are retained as is. D loses the KMS audit trail and fails the compliance requirement. C carries the security risk of keeping plaintext data in a local cache. B risks making existing data undecryptable.
 
 ---
 

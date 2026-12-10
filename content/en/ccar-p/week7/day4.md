@@ -49,23 +49,23 @@
 **Question 1.** What problem arises if you lock only one tier in the hierarchy running organization → workspace → user/key?
 
 A) No problem at all  
-B) If the other tiers are left open, access control can be neutralized  
+B) Latency increases  
 C) Cost increases  
-D) Latency increases  
+D) If the other tiers are left open, access control can be neutralized  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Access control is meaningful only when the entire hierarchy is locked consistently. If you lock only one tier and leave the others empty, it can be breached through that gap.
 
 ---
 
 **Question 2.** What is the recommended way to handle API keys?
 
-A) All applications share a single key  
-B) Issue each key with a narrowly divided purpose and permission scope  
-C) Once a key is issued, never change it  
-D) There is no need to care about key scope  
+A) There is no need to care about key scope  
+B) Once a key is issued, never change it  
+C) Issue each key with a narrowly divided purpose and permission scope  
+D) All applications share a single key  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Dividing each key's scope narrowly lets you limit the damage scope if it leaks. Shared keys or unlimited scope enlarge the damage in an incident.
 
 ---
@@ -73,21 +73,21 @@ Explanation: Dividing each key's scope narrowly lets you limit the damage scope 
 **Question 3.** Which best describes a characteristic of managed settings?
 
 A) Users can freely turn them off locally  
-B) They are organization-level policy that takes precedence over individual users  
-C) They exist only at the workspace level  
-D) They cannot be managed through an API  
+B) They cannot be managed through an API  
+C) They are organization-level policy that takes precedence over individual users  
+D) They exist only at the workspace level  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Managed settings are policy enforced at the organization level that takes precedence over an individual user's local settings. The key point is that users cannot revert them.
 
 ---
 
 **Question 4.** As the organization grows (hundreds of users), which access control management approach is more suitable?
 
-A) Manage manually one person at a time in the console  
-B) Automate user and permission management with the Admin API  
-C) Give every user admin privileges  
-D) Skip access control  
+A) Skip access control  
+B) Give every user admin privileges  
+C) Manage manually one person at a time in the console  
+D) Automate user and permission management with the Admin API  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: As scale grows, manual management raises the risk of omissions and errors. API-based automation is fast and leaves a record, which also helps auditing.

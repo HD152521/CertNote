@@ -171,36 +171,36 @@ The SG is stateful · ENI · Allow-only; the NACL is stateless · subnet · Allo
 
 **Question 1.** An instance called external HTTP on port 80, but no response comes back. The SG allows outbound 80. How should the NACL be configured?
 
-A) Allow outbound 80 only
-B) Allow outbound 80 + inbound ephemeral port range
-C) Allow inbound 80 only
-D) Allow inbound 443
+A) Allow inbound 443
+B) Allow inbound 80 only
+C) Allow outbound 80 only
+D) Allow outbound 80 + inbound ephemeral port range
 
-**Answer: B**
+**Answer: D**
 Explanation: Because the NACL is stateless, response traffic also needs explicit allow. Outbound 80 + inbound 1024-65535 (ephemeral). With an SG, one outbound line would have done it. This trap is the most frequent NACL pitfall on the SAA.
 
 ---
 
 **Question 2.** What is the decisive difference between SG and NACL that comes up often on the exam?
 
-A) SG is stateful, NACL is stateless
-B) SG attaches to a subnet, NACL attaches to an ENI
-C) NACL is Allow only, SG is Allow + Deny
-D) SG is IP only, NACL can reference an SG
+A) NACL is Allow only, SG is Allow + Deny
+B) SG is IP only, NACL can reference an SG
+C) SG attaches to a subnet, NACL attaches to an ENI
+D) SG is stateful, NACL is stateless
 
-**Answer: A**
+**Answer: D**
 Explanation: SG = stateful (response auto-allowed), NACL = stateless (response allowed separately). Unit of application: SG = ENI, NACL = subnet. For Allow/Deny, NACL does both, SG does Allow only. SG can use IP/SG/prefix list all as source; NACL is IP only.
 
 ---
 
 **Question 3.** You need to block a specific IP range. In SG or NACL?
 
-A) Add a Deny rule in the SG
-B) Add a Deny rule in the NACL
-C) IAM policy
-D) Block at the IGW
+A) IAM policy
+B) Block at the IGW
+C) Add a Deny rule in the NACL
+D) Add a Deny rule in the SG
 
-**Answer: B**
+**Answer: C**
 Explanation: The SG can only Allow; it has no Deny rule. Explicit blocking is the NACL's domain. A broad IP blacklist is the NACL's representative use. For more aggressive blocking you can go to AWS WAF (L7) or AWS Network Firewall, and for global blocking, combine with Shield Advanced.
 
 ---
@@ -208,11 +208,11 @@ Explanation: The SG can only Allow; it has no Deny rule. Explicit blocking is th
 **Question 4.** If you can't see the payload in Flow Logs, what's the alternative?
 
 A) CloudTrail
-B) VPC Traffic Mirroring
+B) CloudWatch Logs
 C) GuardDuty
-D) CloudWatch Logs
+D) VPC Traffic Mirroring
 
-**Answer: B**
+**Answer: D**
 Explanation: Full payload replication is Traffic Mirroring. Used for DPI, IDS, and forensics. CloudTrail is API auditing, so it's unrelated. GuardDuty automatically analyzes Flow Logs/CloudTrail/DNS Logs but doesn't look at the payload.
 
 ---
@@ -220,11 +220,11 @@ Explanation: Full payload replication is Traffic Mirroring. Used for DPI, IDS, a
 **Question 5.** One ENI has 5 SGs attached, each with different rules. How are they evaluated?
 
 A) First match from top to bottom
-B) Evaluated as the union of all rules of all SGs; if any one allows, it passes
-C) The first-attached SG takes priority
-D) Alphabetical order
+B) The first-attached SG takes priority
+C) Alphabetical order
+D) Evaluated as the union of all rules of all SGs; if any one allows, it passes
 
-**Answer: B**
+**Answer: D**
 Explanation: SGs are a union. If 5 SGs have 300 rules total, their union takes effect. That's why simplifying SGs by role is key to operational stability. Union evaluation is an *Allow-accumulating* model, unlike the *Deny-first* model (IAM).
 
 ---
@@ -243,22 +243,22 @@ Explanation: The Default NACL allows all, while a Custom NACL defaults to deny-a
 
 **Question 7.** What is NOT captured by VPC Flow Logs?
 
-A) Queries to the AWS DNS server (169.254.169.253)
+A) Queries to a DNS server that the instance runs itself
 B) L2 traffic such as ARP
-C) Communication with the DHCP server
+C) TCP traffic between subnets
 D) Everything is captured
 
 **Answer: B**
-Explanation: Flow Logs capture only L3+ (IP and above). ARP, L2 multicast, and some 169.254.169.254 metadata packets aren't captured. DNS queries are captured separately by Route 53 Resolver Query Logs. DHCP is UDP 67/68 so it does get captured, but since EC2 only generates it at boot, it's rarely seen.
+Explanation: Flow Logs capture only L3+ (IP and above), so L2 traffic such as ARP isn't captured. Traffic to the Amazon DNS server, DHCP traffic, 169.254.169.254 metadata, and 169.254.169.123 Time Sync aren't recorded either. A and C are ordinary IP traffic (traffic to your own DNS server is recorded), so they are captured. Amazon DNS queries are viewed separately through Route 53 Resolver Query Logs.
 
 ---
 
 **Question 8.** You want to send the full payload of one ENI's traffic to an IDS (Suricata). What is the most appropriate solution?
 
-A) VPC Flow Logs v5
-B) VPC Traffic Mirroring to an NLB, with Suricata behind it
+A) Network ACL Logging
+B) VPC Flow Logs v5
 C) GuardDuty
-D) Network ACL Logging
+D) VPC Traffic Mirroring to an NLB, with Suricata behind it
 
-**Answer: B**
+**Answer: D**
 Explanation: Traffic Mirroring replicates ENI traffic to an NLB or another ENI. Placing a cluster of Suricata/Zeek IDS behind an NLB is the standard *VPC IDS* pattern. Flow Logs are metadata only, and GuardDuty is automated threat detection but doesn't look at the payload.

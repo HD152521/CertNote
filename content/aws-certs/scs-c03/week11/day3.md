@@ -1,8 +1,12 @@
 # Day 3 - Audit Manager와 규정 준수: 증거 자동 수집, 프레임워크(CIS/PCI), Config와 연계
 
+> ⚠️ **신규 고객 제한**: AWS Audit Manager는 2026년 4월 30일부터 신규 고객이 사용할 수 없는 유지보수(Maintenance) 서비스로 옮겨졌다. 기존 고객은 계속 쓸 수 있다. 개념과 시험 범위 학습은 그대로 유효하지만 신규 도입 시에는 이 점을 확인한다. (출처: AWS What's New 2026-03 서비스 가용성 공지)
+
 거버넌스를 깔았다면 다음 질문은 "그래서 우리가 규정을 지키고 있다는 것을 어떻게 *증명*하느냐"다. 감사는 본질적으로 *증거 수집·매핑·보고*의 반복 노동이다. **AWS Audit Manager**는 이 과정을 자동화한다 — 미리 정의된 규제 프레임워크의 통제 항목에 AWS 활동·구성 증거를 자동으로 매핑·수집해 감사 준비 보고서를 만든다. 보안 시험에서 Audit Manager는 "지속적 규정 준수 증거를 자동으로 모으는 도구"로 등장하며, Config·CloudTrail·Security Hub와의 *연계*가 핵심이다.
 
 ## Audit Manager의 핵심 개념
+
+> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
 
 ```
 프레임워크(Framework)  ── 규제/표준의 통제 모음 (CIS, PCI-DSS, SOC2, HIPAA, GDPR ...)
@@ -285,12 +289,12 @@ Conformance Packs           │        (CIS·FSBP 검사)
 
 **문제 1.** 감사팀이 PCI-DSS 감사를 위해 분기마다 수작업으로 스크린샷과 설정을 모아 왔다. 이를 자동화하려 한다. 가장 적절한 서비스는?
 
-A) AWS Config만 사용  
-B) AWS Audit Manager로 PCI-DSS 프레임워크 평가를 만들고 Config·CloudTrail·Security Hub 증거를 자동 수집·보고  
-C) CloudTrail만 사용  
-D) GuardDuty  
+A) AWS Audit Manager로 PCI-DSS 프레임워크 평가를 만들고 Config·CloudTrail·Security Hub 증거를 자동 수집·보고  
+B) CloudTrail만 사용  
+C) GuardDuty  
+D) AWS Config만 사용  
 
-**정답: B**  
+**정답: A**  
 해설: 규제 프레임워크의 통제에 증거를 자동 매핑·수집하고 감사 보고서까지 만드는 것은 Audit Manager의 핵심 용도다. PCI-DSS 사전 구축 프레임워크로 평가를 만들면 Config·CloudTrail·Security Hub의 데이터가 통제별 증거로 누적된다. Config·CloudTrail 단독은 증거 원천일 뿐 프레임워크 매핑·보고를 하지 않고, GuardDuty는 위협 탐지로 감사 보고와 무관하다.
 
 ---
@@ -309,24 +313,24 @@ D) S3 버킷이 암호화되어서
 
 **문제 3.** 물리 데이터센터 보안과 직원 보안 교육 이수 같은 통제는 어떻게 Audit Manager 평가에 반영하는가?
 
-A) Config 규칙으로 자동 수집  
-B) 자동 수집이 불가하므로 수동 증거(manual evidence)로 문서를 업로드  
+A) 자동 수집이 불가하므로 수동 증거(manual evidence)로 문서를 업로드  
+B) 반영할 수 없다  
 C) CloudTrail 이벤트로 수집  
-D) 반영할 수 없다  
+D) Config 규칙으로 자동 수집  
 
-**정답: B**  
+**정답: A**  
 해설: AWS API로 관측 불가능한 물리 보안·인적 절차·정책 문서는 자동 증거로 모을 수 없으므로 수동 증거로 업로드한다. 실제 감사 준비는 자동 증거와 수동 증거의 합이다. Config·CloudTrail은 AWS 구성·활동만 다루므로 이 항목을 수집하지 못하고, 반영할 수 없다는 설명은 틀렸다.
 
 ---
 
 **문제 4.** 조직 전역 다계정 감사 증거를 한곳에 집계하고 평가 대상이 증거를 조작하지 못하게 하려 한다. 가장 적절한 설계는?
 
-A) 각 계정에서 개별 Audit Manager 평가를 따로 운영  
-B) Audit Manager 위임 관리자를 Audit 계정으로 등록해 조직 전역 평가를 그 계정에서 운영하고 증거를 격리·집계  
+A) Audit Manager 위임 관리자를 Audit 계정으로 등록해 조직 전역 평가를 그 계정에서 운영하고 증거를 격리·집계  
+B) 각 계정에서 개별 Audit Manager 평가를 따로 운영  
 C) 관리 계정에서 모든 평가를 운영  
 D) 워크로드 계정마다 증거를 로컬 저장  
 
-**정답: B**  
+**정답: A**  
 해설: 위임 관리자(통상 Audit 계정)에서 조직 전역 평가를 운영하면 증거를 한곳에 집계하면서 평가 대상 계정과 증거 보관·평가 계정을 분리해 증거 변조 경로를 차단한다. 이는 GuardDuty·Security Hub·Config 위임 모델과도 일관된다. 계정별 분산 운영은 집계·무결성을 잃고, 관리 계정 집중은 공격 표면을 키우며, 로컬 저장은 탈취 시 함께 조작·삭제될 위험이 있다.
 
 ---
@@ -334,11 +338,11 @@ D) 워크로드 계정마다 증거를 로컬 저장
 **문제 5.** 다음 설명 중 서비스 역할 매칭이 옳은 것은?
 
 A) "리소스 구성이 규칙을 지키는지 평가" → Audit Manager  
-B) "감사자 제출용 증거를 프레임워크별로 자동 수집·보고" → Audit Manager  
-C) "API 활동 로그를 누가·언제 남겼는지 기록" → Config  
-D) "위협 행위를 탐지" → Audit Manager  
+B) "위협 행위를 탐지" → Audit Manager  
+C) "감사자 제출용 증거를 프레임워크별로 자동 수집·보고" → Audit Manager  
+D) "API 활동 로그를 누가·언제 남겼는지 기록" → Config  
 
-**정답: B**  
+**정답: C**  
 해설: 규제 프레임워크별 증거를 자동 수집해 감사 보고서를 만드는 것은 Audit Manager의 고유 역할이다. 리소스 구성 평가는 Config, API 활동 기록은 CloudTrail, 위협 탐지는 GuardDuty의 몫이므로 나머지는 서비스 매칭이 어긋난다. 시험은 이 네 서비스의 역할 경계를 자주 묻는다.
 
 ---

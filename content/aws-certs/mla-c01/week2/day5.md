@@ -225,60 +225,60 @@ GROUP BY churned;
 
 **문제 1.** 실시간 클릭스트림을 별도 처리 코드 없이 버퍼링 후 S3에 자동 적재하기만 하면 된다. 가장 적합한 서비스는?
 
-A) Kinesis Data Streams에 컨슈머 앱 직접 구현  
-B) Kinesis Data Firehose  
+A) AWS DataSync  
+B) Kinesis Data Streams에 컨슈머 앱 직접 구현  
 C) AWS DMS  
-D) AWS DataSync  
+D) Kinesis Data Firehose  
 
-**정답: B**  
-해설: Firehose는 완전관리형으로 스트림을 버퍼링해 S3/Redshift에 코드 없이 자동 적재하므로, 처리 없이 적재만 필요한 경우에 적합하다. Data Streams(A)는 컨슈머를 직접 구현해야 하고, DMS(C)는 데이터베이스 복제용, DataSync(D)는 온프레미스 파일 동기화용이다.
+**정답: D**  
+해설: Firehose는 완전관리형으로 스트림을 버퍼링해 S3/Redshift에 코드 없이 자동 적재하므로, 처리 없이 적재만 필요한 경우에 적합하다. Data Streams(B)는 컨슈머를 직접 구현해야 하고, DMS(C)는 데이터베이스 복제용, DataSync(A)는 온프레미스 파일 동기화용이다.
 
 ---
 
 **문제 2.** Glue Crawler가 수행하는 핵심 역할은?
 
-A) S3 데이터를 스캔해 스키마를 추론하고 Data Catalog에 테이블로 등록한다  
+A) Redshift 클러스터를 프로비저닝한다  
 B) 실시간 스트림을 S3에 적재한다  
 C) SageMaker 모델을 학습한다  
-D) Redshift 클러스터를 프로비저닝한다  
+D) S3 데이터를 스캔해 스키마를 추론하고 Data Catalog에 테이블로 등록한다  
 
-**정답: A**  
-해설: Crawler는 S3 데이터를 스캔해 스키마를 추론하고 Glue Data Catalog에 테이블로 등록하여, Athena·Redshift Spectrum 등이 공유하게 한다. 스트림 적재(B)는 Firehose, 모델 학습(C)은 SageMaker, 클러스터 프로비저닝(D)은 Redshift의 역할이다.
+**정답: D**  
+해설: Crawler는 S3 데이터를 스캔해 스키마를 추론하고 Glue Data Catalog에 테이블로 등록하여, Athena·Redshift Spectrum 등이 공유하게 한다. 스트림 적재(B)는 Firehose, 모델 학습(C)은 SageMaker, 클러스터 프로비저닝(A)은 Redshift의 역할이다.
 
 ---
 
 **문제 3.** ML 데이터 레이크에서 S3가 "단일 진실 공급원" 역할을 하는 이유로 가장 옳은 것은?
 
-A) S3가 유일하게 데이터를 압축할 수 있어서  
-B) SageMaker 학습, Glue ETL, Athena 쿼리가 모두 S3를 입출력으로 사용하기 때문  
+A) SageMaker 학습, Glue ETL, Athena 쿼리가 모두 S3를 입출력으로 사용하기 때문  
+B) S3가 유일하게 데이터를 압축할 수 있어서  
 C) S3만 SQL 쿼리를 지원하기 때문  
 D) S3가 실시간 스트리밍 전용이기 때문  
 
-**정답: B**  
-해설: S3는 학습·ETL·쿼리 등 모든 단계가 공통으로 읽고 쓰는 중심 저장소이므로 데이터 레이크의 단일 진실 공급원이 된다. 압축은 S3 전용 기능이 아니고(A), SQL 쿼리는 Athena가 수행하며(C), S3는 스트리밍 전용이 아닌 범용 객체 저장소다(D).
+**정답: A**  
+해설: S3는 학습·ETL·쿼리 등 모든 단계가 공통으로 읽고 쓰는 중심 저장소이므로 데이터 레이크의 단일 진실 공급원이 된다. 압축은 S3 전용 기능이 아니고(B), SQL 쿼리는 Athena가 수행하며(C), S3는 스트리밍 전용이 아닌 범용 객체 저장소다(D).
 
 ---
 
 **문제 4.** Athena로 EDA를 하는데 비용이 예상보다 크게 나왔다. 모든 쿼리가 `SELECT *`로 전체 데이터를 읽고 있었다. 비용을 줄이는 조치로 가장 적절한 것은?
 
-A) 데이터를 CSV로 다시 저장한다  
-B) 필요한 컬럼만 선택하고 파티션 키로 필터해 스캔량을 줄인다  
-C) Athena 대신 모든 쿼리를 Redshift 클러스터로 옮긴다  
-D) 데이터를 압축 해제한다  
+A) 필요한 컬럼만 선택하고 파티션 키로 필터해 스캔량을 줄인다  
+B) Athena 대신 모든 쿼리를 Redshift 클러스터로 옮긴다  
+C) 데이터를 압축 해제한다  
+D) 데이터를 CSV로 다시 저장한다  
 
-**정답: B**  
-해설: Athena는 스캔량에 과금하므로 Parquet의 컬럼 선택과 파티션 프루닝으로 스캔 바이트를 줄이는 것이 직접적 해법이다. CSV 재저장(A)은 행 기반이라 오히려 비효율적이고, Redshift 이전(C)은 간헐적 탐색에 과한 비용이며, 압축 해제(D)는 스캔량을 늘린다.
+**정답: A**  
+해설: Athena는 스캔량에 과금하므로 Parquet의 컬럼 선택과 파티션 프루닝으로 스캔 바이트를 줄이는 것이 직접적 해법이다. CSV 재저장(D)은 행 기반이라 오히려 비효율적이고, Redshift 이전(B)은 간헐적 탐색에 과한 비용이며, 압축 해제(C)는 스캔량을 늘린다.
 
 ---
 
 **문제 5.** 같은 user_id를 가진 이벤트들의 처리 순서를 보장하며 Kinesis Data Streams에 적재하려 한다. 어떻게 하는가?
 
-A) 모든 레코드에 랜덤 PartitionKey를 부여한다  
-B) user_id를 PartitionKey로 사용해 같은 사용자 레코드가 같은 샤드로 가게 한다  
-C) 샤드를 1개로 줄인다  
-D) Firehose로 전환한다  
+A) Firehose로 전환한다  
+B) 샤드를 1개로 줄인다  
+C) user_id를 PartitionKey로 사용해 같은 사용자 레코드가 같은 샤드로 가게 한다  
+D) 모든 레코드에 랜덤 PartitionKey를 부여한다  
 
-**정답: B**  
-해설: PartitionKey가 같은 레코드는 같은 샤드로 라우팅되어 샤드 내 순서가 보장되므로, user_id를 키로 쓰면 사용자별 이벤트 순서가 유지된다. 랜덤 키(A)는 순서를 깨고, 단일 샤드(C)는 전체 처리량을 제한하며, Firehose(D)는 순서 보장 스트림 처리 용도가 아니다.
+**정답: C**  
+해설: PartitionKey가 같은 레코드는 같은 샤드로 라우팅되어 샤드 내 순서가 보장되므로, user_id를 키로 쓰면 사용자별 이벤트 순서가 유지된다. 랜덤 키(D)는 순서를 깨고, 단일 샤드(B)는 전체 처리량을 제한하며, Firehose(A)는 순서 보장 스트림 처리 용도가 아니다.
 
 ---

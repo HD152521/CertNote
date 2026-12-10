@@ -302,12 +302,12 @@ EC2 직접  →  CloudFormation  →  Beanstalk  →  Fargate  →  Lambda
 
 **문제 1.** 수백만 사용자의 세션 정보를 밀리초 단위로 빠르게 읽고 쓰며, 트래픽 급증에도 자동으로 확장되어야 한다. 가장 적합한 데이터베이스는?
 
-A) Amazon Redshift  
-B) Amazon DynamoDB  
-C) Amazon RDS for MySQL  
-D) AWS CloudFormation  
+A) AWS CloudFormation  
+B) Amazon RDS for MySQL  
+C) Amazon Redshift  
+D) Amazon DynamoDB  
 
-**정답: B**  
+**정답: D**  
 해설: DynamoDB는 밀리초 단위 응답과 자동 확장을 제공하는 관리형 NoSQL로, 대규모 고속 키-값 조회에 적합하다. Redshift는 분석용 데이터 웨어하우스라 응답 지향이 다르고, RDS는 자동 확장성이 NoSQL만큼 유연하지 않으며, CloudFormation은 데이터베이스가 아니라 IaC 서비스다.
 
 ---
@@ -315,11 +315,11 @@ D) AWS CloudFormation
 **문제 2.** 주문 한 건이 발생하면 알림 시스템, 재고 시스템, 배송 시스템에 동시에 같은 메시지를 보내고 싶다. 가장 적합한 서비스는?
 
 A) Amazon SQS  
-B) Amazon SNS  
-C) Amazon RDS  
-D) Amazon CloudWatch  
+B) Amazon RDS  
+C) Amazon CloudWatch  
+D) Amazon SNS  
 
-**정답: B**  
+**정답: D**  
 해설: SNS는 하나의 메시지를 여러 구독자에게 동시에 전달하는 발행/구독(팬아웃) 서비스라 다수 시스템 동시 통지에 적합하다. SQS는 메시지를 한 줄로 쌓아 순차 처리하는 큐, RDS는 관계형 DB, CloudWatch는 모니터링 서비스이므로 동시 팬아웃 통지 용도가 아니다.
 
 ---
@@ -338,24 +338,24 @@ D) Amazon EventBridge
 
 **문제 4.** "모든 EBS 볼륨이 암호화되어 있는지" 같은 리소스 구성 규칙 준수 여부를 지속적으로 점검하고 변경 이력을 추적하려 한다. 가장 적합한 서비스는?
 
-A) AWS Config  
-B) Amazon CloudWatch  
+A) Amazon CloudWatch  
+B) Amazon Aurora  
 C) Amazon SQS  
-D) Amazon Aurora  
+D) AWS Config  
 
-**정답: A**  
+**정답: D**  
 해설: Config는 리소스 구성 상태와 변경 이력을 추적하고 규정 준수 규칙 위반을 감지하는 서비스다. CloudWatch는 성능·로그 모니터링, SQS는 메시지 큐, Aurora는 데이터베이스이므로 구성 규정 준수 점검과는 역할이 다르다.
 
 ---
 
 **문제 5.** 개발·테스트·운영용으로 완전히 동일한 인프라 환경을 실수 없이 반복 생성하고, 필요 없을 때 한 번에 삭제하려 한다. 가장 적합한 서비스는?
 
-A) Amazon CloudWatch  
-B) AWS CloudFormation  
-C) Amazon DynamoDB  
-D) Amazon SNS  
+A) AWS CloudFormation  
+B) Amazon SNS  
+C) Amazon CloudWatch  
+D) Amazon DynamoDB  
 
-**정답: B**  
+**정답: A**  
 해설: CloudFormation은 인프라를 템플릿(코드)으로 정의해 스택 단위로 일괄 생성·삭제하는 IaC 서비스라 동일 환경 반복 구성에 적합하다. CloudWatch는 모니터링, DynamoDB는 NoSQL DB, SNS는 알림 서비스이므로 인프라 자동 프로비저닝 용도가 아니다.
 
 ---

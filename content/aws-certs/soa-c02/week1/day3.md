@@ -288,70 +288,70 @@ errorMessage가 "explicit deny in identity-based policy"라고 적혀 있으면 
 
 **문제 1.** SCP에 `Allow: s3:*`이 있고 IAM Policy에 `Deny: s3:DeleteObject`가 있으며 Bucket Policy엔 `Allow: s3:DeleteObject`가 있다. 결과는?
 
-A) Allow — Bucket Policy의 Allow가 우선
+A) Deny — IAM Policy의 명시적 Deny가 우선
 B) Allow — SCP의 Allow가 우선
-C) Deny — IAM Policy의 명시적 Deny가 우선
-D) 평가 불가 — 정책이 모순
+C) 평가 불가 — 정책이 모순
+D) Allow — Bucket Policy의 Allow가 우선
 
-**정답: C**
+**정답: A**
 해설: 어느 정책 레이어든 명시적 Deny가 한 번이라도 있으면 최종 결과는 거부. SCP는 가드레일이지 권한 부여가 아니므로 Allow가 있어도 IAM의 Deny를 무력화하지 못한다. Bucket Policy의 Allow도 마찬가지.
 
 ---
 
 **문제 2.** 운영자가 개발자 그룹에게 IAM Role 생성 권한을 위임하면서, 만든 Role은 반드시 `DevBoundary` 정책을 첨부해야 하게 만들고 싶다. 정답은?
 
-A) SCP에 `Allow: iam:CreateRole` 추가
-B) 개발자 그룹 정책에 `iam:CreateRole` Allow + Condition `iam:PermissionsBoundary` 강제
-C) Permission Boundary를 SCP로 첨부
-D) Service-Linked Role로 생성
+A) Service-Linked Role로 생성
+B) Permission Boundary를 SCP로 첨부
+C) SCP에 `Allow: iam:CreateRole` 추가
+D) 개발자 그룹 정책에 `iam:CreateRole` Allow + Condition `iam:PermissionsBoundary` 강제
 
-**정답: B**
+**정답: D**
 해설: 개발자 그룹에 `iam:CreateRole`을 주되, Condition으로 `iam:PermissionsBoundary` 값을 회사 표준 boundary로 강제. 이러면 개발자가 만든 Role에는 반드시 boundary가 붙고, 그 Role의 effective permission은 boundary 안에서만 유효.
 
 ---
 
 **문제 3.** 회사가 200명 직원에 50개 AWS 계정을 운영한다. 사용자 관리 부담을 최소화하려면?
 
-A) 각 계정에 IAM User를 200명씩 생성
+A) IAM Identity Center 도입, Okta/Azure AD 페더레이션
 B) 한 마스터 계정에 IAM User 생성하고 다른 계정은 Cross-Account Role로
-C) IAM Identity Center 도입, Okta/Azure AD 페더레이션
+C) 각 계정에 IAM User를 200명씩 생성
 D) Service Catalog로 자동화
 
-**정답: C**
+**정답: A**
 해설: Identity Center로 IdP에서 한 번 사용자 관리, Permission Set으로 계정별 권한 매핑. 직원 퇴사 시 IdP에서 한 번 비활성화로 모든 계정 접근 차단. Access Key는 거의 사라지고 모든 자격증명이 STS 임시 토큰.
 
 ---
 
 **문제 4.** 운영자가 모든 계정에서 ap-northeast-2와 us-east-1만 사용 가능하게 강제하려고 한다. 가장 적합한 도구는?
 
-A) IAM Permission Boundary
-B) Service Control Policy (SCP)
-C) AWS Config Rule
-D) CloudTrail Log
+A) CloudTrail Log
+B) AWS Config Rule
+C) IAM Permission Boundary
+D) Service Control Policy (SCP)
 
-**정답: B**
+**정답: D**
 해설: SCP는 계정·OU 단위 가드레일이라 전 계정에 일괄 적용 가능. `aws:RequestedRegion` Condition으로 허용 리전 제외 모든 액션을 Deny. IAM, Route 53, CloudFront 같은 글로벌 서비스는 NotAction으로 예외 처리. Config Rule은 탐지만 가능하고 차단은 못 한다.
 
 ---
 
 **문제 5.** ECS 클러스터를 처음 만들 때 자동 생성된 `AWSServiceRoleForECS`의 권한을 수정하려고 한다. 결과는?
 
-A) 가능. IAM 콘솔에서 정책 편집
-B) 가능. 단, SCP 통과 필요
-C) 불가능. Service-Linked Role은 AWS가 관리
+A) 불가능. Service-Linked Role은 AWS가 관리
+B) 가능. IAM 콘솔에서 정책 편집
+C) 가능. 단, SCP 통과 필요
 D) 가능. 단, 루트 계정에서만
 
-**정답: C**
+**정답: A**
 해설: Service-Linked Role은 AWS 서비스가 자기 동작을 위해 자동 생성·관리하는 Role. 운영자가 정책을 수정할 수 없다. 사용 중일 땐 삭제도 거부됨. 시험에서 SLR 관련 문제의 답은 거의 "수정 불가".
 
 ---
 
 **문제 6.** Identity Center의 Permission Set이 적용된 사용자가 AWS CLI에서 STS 토큰을 받으려면 어떤 명령을 사용하는가?
 
-A) `aws iam create-access-key`
-B) `aws sts assume-role`
-C) `aws sso login`
-D) `aws configure`
+A) `aws sso login`
+B) `aws iam create-access-key`
+C) `aws configure`
+D) `aws sts assume-role`
 
-**정답: C**
+**정답: A**
 해설: Identity Center를 쓰는 사용자는 `aws configure sso`로 프로파일을 만들고 `aws sso login`으로 브라우저 인증을 한다. 그러면 SDK가 자동으로 STS 임시 자격증명을 발급받아 캐시한다. `aws sts assume-role`은 IAM Role을 직접 assume하는 일반 명령으로, Identity Center에서는 내부적으로 사용되지만 사용자가 직접 호출할 필요는 없다.

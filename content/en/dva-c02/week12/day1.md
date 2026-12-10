@@ -265,33 +265,33 @@ Next we'll move into CloudFormation's world where we declare all this infrastruc
 
 **Question 1.** You configured an ECS task definition to inject a Secrets Manager secret as an environment variable, but the task does not even start and cannot retrieve the secret. What is the cause?
 
-A) The taskRole lacks DynamoDB permissions
+A) The executionRole lacks the `secretsmanager:GetSecretValue` permission
 
-B) The executionRole lacks the `secretsmanager:GetSecretValue` permission
+B) The container port is configured incorrectly
 
-C) The container port is configured incorrectly
+C) The network mode is bridge
 
-D) The network mode is bridge
+D) The taskRole lacks DynamoDB permissions
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **Fetching the Secrets Manager secret and injecting it as an environment variable is done by the ECS infrastructure (agent) before the container starts**, so it requires the permissions of the **executionRole**. It is not the taskRole, because the app does not call Secrets Manager directly while running; the secret is injected at startup. A) taskRole permissions are used when the app calls AWS services at runtime, and here the task could not even start, so it is irrelevant. C and D have nothing to do with the secret injection failure. Remember: "secret injection = startup time = executionRole".
+Explanation: **Fetching the Secrets Manager secret and injecting it as an environment variable is done by the ECS infrastructure (agent) before the container starts**, so it requires the permissions of the **executionRole**. It is not the taskRole, because the app does not call Secrets Manager directly while running; the secret is injected at startup. D) taskRole permissions are used when the app calls AWS services at runtime, and here the task could not even start, so it is irrelevant. B and C have nothing to do with the secret injection failure. Remember: "secret injection = startup time = executionRole".
 
 ---
 
 **Question 2.** Which is the correct network mode available to a Fargate task, and the reason?
 
-A) bridge - to avoid port conflicts
+A) host - because it has the best performance
 
-B) host - because it has the best performance
+B) none - to block the network for security
 
-C) awsvpc - because Fargate does not expose the host, so only the approach of giving each task its own ENI is consistent
+C) bridge - to avoid port conflicts
 
-D) none - to block the network for security
+D) awsvpc - because Fargate does not expose the host, so only the approach of giving each task its own ENI is consistent
 
-**Answer: C**
+**Answer: D**
 
-Explanation: Fargate does not expose the EC2 host to the user, so it cannot offer the host mode that "shares the host network" or the bridge concept that "NATs through the host's bridge". Since the host is invisible, there is no way to share its network. Therefore **only awsvpc, which gives each task an independent ENI in the VPC (its own private IP and its own security group)**, is a consistent choice and is enforced. A and B are modes that are not possible on Fargate, and D blocks external communication, which makes it impractical.
+Explanation: Fargate does not expose the EC2 host to the user, so it cannot offer the host mode that "shares the host network" or the bridge concept that "NATs through the host's bridge". Since the host is invisible, there is no way to share its network. Therefore **only awsvpc, which gives each task an independent ENI in the VPC (its own private IP and its own security group)**, is a consistent choice and is enforced. C and A are modes that are not possible on Fargate, and B blocks external communication, which makes it impractical.
 
 ---
 
@@ -315,47 +315,47 @@ Explanation: **binpack** fills the instance with the least remaining CPU or memo
 
 A) The image is too large
 
-B) The authentication token obtained with `get-login-password` expired after exceeding 12 hours
+B) An ECR lifecycle policy deleted the image
 
-C) An ECR lifecycle policy deleted the image
+C) Vulnerability scanning blocked the push
 
-D) Vulnerability scanning blocked the push
+D) The authentication token obtained with `get-login-password` expired after exceeding 12 hours
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The docker authentication token issued by ECR's `get-login-password` is valid for **12 hours**. If the pipeline runs longer than that, the token expires and push/pull produce authentication errors. The fix is to log in again (reissue the token) right before the job. A) Size is unrelated to authentication errors. C) A lifecycle policy only deletes old images and does not block authentication. D) Vulnerability scanning runs after the push and does not block the authentication step.
+Explanation: The docker authentication token issued by ECR's `get-login-password` is valid for **12 hours**. If the pipeline runs longer than that, the token expires and push/pull produce authentication errors. The fix is to log in again (reissue the token) right before the job. A) Size is unrelated to authentication errors. B) A lifecycle policy only deletes old images and does not block authentication. C) Vulnerability scanning runs after the push and does not block the authentication step.
 
 ---
 
 **Question 5.** You want to handle stable baseline capacity with regular Fargate and extra load with a cheaper option, tolerating some interruptions. What is the appropriate configuration?
 
-A) Run all tasks with the EC2 launch type
+A) Mix Fargate + Fargate Spot with a capacity provider strategy
 
-B) Mix Fargate + Fargate Spot with a capacity provider strategy
+B) Apply only the spread placement strategy
 
-C) Run all tasks on Fargate Spot
+C) Run all tasks with the EC2 launch type
 
-D) Apply only the spread placement strategy
+D) Run all tasks on Fargate Spot
 
-**Answer: B**
+**Answer: A**
 
-Explanation: By mixing regular Fargate and Fargate Spot by ratio with a **Capacity Provider Strategy**, you get stability for baseline capacity from regular Fargate, which is not reclaimed, and cut cost for additional capacity with Spot, which is up to 70% cheaper. Spot gives a 2-minute reclaim notice, so it suits workloads that can tolerate some interruptions. A) EC2 carries the burden of managing instances. C) With all Spot, the whole service is shaken when capacity is reclaimed. D) A placement strategy alone cannot blend cost and stability.
+Explanation: By mixing regular Fargate and Fargate Spot by ratio with a **Capacity Provider Strategy**, you get stability for baseline capacity from regular Fargate, which is not reclaimed, and cut cost for additional capacity with Spot, which is up to 70% cheaper. Spot gives a 2-minute reclaim notice, so it suits workloads that can tolerate some interruptions. C) EC2 carries the burden of managing instances. D) With all Spot, the whole service is shaken when capacity is reclaimed. B) A placement strategy alone cannot blend cost and stability.
 
 ---
 
 **Question 6.** You want to run an application container and a helper container for log collection together in one task. What is this pattern called, and what is the unit in ECS?
 
-A) Sidecar pattern - multiple containers in one task
+A) Monolithic - a single container
 
-B) Microservices - each as a separate service
+B) Sidecar pattern - multiple containers in one task
 
-C) Monolithic - a single container
+C) Fan-out - using SNS
 
-D) Fan-out - using SNS
+D) Microservices - each as a separate service
 
-**Answer: A**
+**Answer: B**
 
-Explanation: Defining a main container and helper (logging, proxy, monitoring) containers together in one task definition and launching them as the same task is the **sidecar pattern**. Containers in the same task share the network and volumes, so the helper container can process the main container's logs and traffic up close. B splits them into separate tasks/services, so they do not coexist within one task. C is a single container, so there is no helper container concept. D is a messaging pattern and is irrelevant.
+Explanation: Defining a main container and helper (logging, proxy, monitoring) containers together in one task definition and launching them as the same task is the **sidecar pattern**. Containers in the same task share the network and volumes, so the helper container can process the main container's logs and traffic up close. D splits them into separate tasks/services, so they do not coexist within one task. A is a single container, so there is no helper container concept. C is a messaging pattern and is irrelevant.
 
 ---
 

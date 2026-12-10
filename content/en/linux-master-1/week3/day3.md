@@ -219,12 +219,12 @@ Tomorrow we move on to shell scripting basics, which automate all of this.
 
 **Question 1.** Which key combination suspends a job running in the foreground?
 
-A) Ctrl-C
-B) Ctrl-Z
-C) Ctrl-D
+A) Ctrl-Z
+B) Ctrl-D
+C) Ctrl-C
 D) Ctrl-\
 
-**Answer: B**
+**Answer: A**
 Explanation: `Ctrl-Z` sends SIGSTOP to the running foreground job and puts it in the stopped state. Afterward you can resume it in the background with `bg` or bring it back to the foreground with `fg`. `Ctrl-C` terminates the job with SIGINT, `Ctrl-D` sends EOF (end of input), and `Ctrl-\` terminates with SIGQUIT and leaves a core dump. The key is distinguishing suspend from terminate.
 
 ---
@@ -243,60 +243,60 @@ Explanation: `nohup` (no hangup) runs a command immune to the SIGHUP signal, so 
 
 **Question 3.** With `alias rm='rm -i'` set, which of the following is NOT a way to run the original rm without confirmation?
 
-A) `\rm file`
-B) `command rm file`
-C) `/bin/rm file`
-D) `alias rm file`
+A) `/bin/rm file`
+B) `\rm file`
+C) `alias rm file`
+D) `command rm file`
 
-**Answer: D**
+**Answer: C**
 Explanation: `alias rm file` is not a command for bypassing an alias; it is a misuse of the alias registration syntax, and the intended deletion does not happen. To bypass an alias, put a backslash in front of the command (`\rm`), use the `command` builtin (`command rm`), or call it directly with the absolute path (`/bin/rm`). All three of these are standard ways to skip alias expansion and run the original command.
 
 ---
 
 **Question 4.** Which history notation reuses the **last argument** of the command just executed?
 
-A) `!!`
-B) `!$`
+A) `!$`
+B) `!*`
 C) `!^`
-D) `!*`
+D) `!!`
 
-**Answer: B**
+**Answer: A**
 Explanation: `!$` refers to the last argument of the previous command. For example, typing `cd !$` after `mkdir /opt/app` runs `cd /opt/app`. `!!` re-runs the entire previous command, `!^` refers to the first argument of the previous command, and `!*` refers to all the arguments of the previous command. `!$` is a notation used very often in practice because it saves you from retyping long paths.
 
 ---
 
 **Question 5.** Which of the following is command substitution?
 
-A) `echo $((3 + 4))`
-B) `echo $(date)`
-C) `echo ${NAME}`
-D) `echo $[3 + 4]`
+A) `echo ${NAME}`
+B) `echo $((3 + 4))`
+C) `echo $[3 + 4]`
+D) `echo $(date)`
 
-**Answer: B**
+**Answer: D**
 Explanation: `$(date)` is command substitution, which runs the date command and substitutes its output. `$(( ))` (double parentheses) is arithmetic expansion that calculates an expression, `${NAME}` is variable expansion, and `$[ ]` is the old (deprecated) notation for arithmetic expansion. Command substitution takes the command's stdout as the value and does the same job as the backticks `` `date` ``. The key is the distinction: one pair of parentheses (`$()`) is a command, two pairs (`$(())`) is arithmetic.
 
 ---
 
 **Question 6.** In the output of the `jobs` command, what does the `+` sign after the job number mean?
 
-A) A job running in the background
-B) A job that is suspended
-C) The current job (the target of fg/bg without arguments)
-D) The job that started first
+A) The job that started first
+B) A job running in the background
+C) A job that is suspended
+D) The current job (the target of fg/bg without arguments)
 
-**Answer: C**
+**Answer: D**
 Explanation: In the `jobs` output, `+` marks the **current job**, which is the job targeted when you run `fg` or `bg` without a job number. `-` indicates the previous job. The execution state (Running/Stopped) is shown in separate status text, not by `+`/`-`. It is also unrelated to the order in which jobs started. These symbols determine the default target of job control commands without arguments.
 
 ---
 
 **Question 7.** What should you do to keep using an alias registered on the command line even after logout?
 
-A) Save it with `alias -p`
-B) Add the alias definition to `~/.bashrc`
-C) Register it in `/etc/passwd`
-D) Turn the alias into an environment variable with `export`
+A) Add the alias definition to `~/.bashrc`
+B) Save it with `alias -p`
+C) Turn the alias into an environment variable with `export`
+D) Register it in `/etc/passwd`
 
-**Answer: B**
+**Answer: A**
 Explanation: An alias registered directly on the command line is valid only in the current shell and disappears at logout. To use it permanently, you have to write the alias definition in `~/.bashrc`. Since .bashrc is read every time a new shell starts, the alias is registered automatically each time. `alias -p` only prints the registered aliases and does not save them, `/etc/passwd` is the account information file and is unrelated, and an alias is not a variable, so it cannot be inherited via export.
 
 ---

@@ -22,7 +22,7 @@ CloudWatch is not one coherently designed system but **federation of tools on di
 4. **Detailed Monitoring = 1-min interval, $2.10/instance/month**. Basic free 5-min. High-Resolution (1s) separate `StorageResolution=1`.
 5. **Metrics retention 15 months**, auto down-sampling (1s→60s→5min→1hr then delete). Long-term: Metric Stream → Firehose → S3.
 6. **Log Group default Retention = Never Expire** — operator #1 checklist. Auto-apply new via EventBridge / Config Rule.
-7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 2 per Log Group.
+7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 5 per Log Group (not adjustable).
 8. **Logs Insights**: SQL-like distributed query engine. 5 core commands (fields/filter/stats/sort/limit) + `parse`/`bin()`. Billed by GB scanned.
 9. **Metric Filter forward-only** (new logs only). Past via Logs Insights separate. `DefaultValue: 0` required.
 10. **EMF**: Single JSON log line unifies metrics+logs+trace. Zero API cost. PowerTools library auto-generates.
@@ -185,12 +185,12 @@ Explanation: Basic Monitoring 5min interval → metric data points 5min apart �
 
 **Problem 2.** CloudWatch Logs cost 5x in 3 months. Operator must first check?
 
-A) Alarm count — $0.10 per alarm accumulating, clean unused
-B) Log Group Retention — identify Never Expire groups, bulk apply policy
-C) Subscription Filter count — Lambda/Firehose transmission cost rising with volume
+A) Subscription Filter count — Lambda/Firehose transmission cost rising with volume
+B) Alarm count — $0.10 per alarm accumulating, clean unused
+C) Log Group Retention — identify Never Expire groups, bulk apply policy
 D) CloudWatch Agent config — collection items inflated, custom metric cost increased
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Default Retention = Never Expire → Storage accumulates indefinitely. `describe-log-groups` find `retentionInDays` null groups, bulk change. Next check Ingestion sources (VPC Flow Logs, debug). Auto-apply EventBridge or Config Rule to new. Caveat: Retention shortening reduces Storage only; already-incurred Ingestion ($0.76/GB) unrecoverable — true cause = high-volume source, reduce incoming volume.
 
@@ -212,11 +212,11 @@ Explanation: Lambda REPORT lines auto-include `@initDuration` on cold start, abs
 **Problem 4.** Track per-user API calls. Most cost-efficient, scalable pattern?
 
 A) Use UserId as Custom Metric Dimension, PutMetricData per-user call aggregate, expose to alarm/dashboard
-B) Log user_id → Logs Insights `stats count(*) by user_id` or EMF metadata
-C) API Gateway front-end user call to DynamoDB atomic counter (`UpdateItem ADD`), TTL periods
-D) CloudWatch Anomaly Detection learn per-user patterns, auto-identify anomalous users
+B) CloudWatch Anomaly Detection learn per-user patterns, auto-identify anomalous users
+C) Log user_id → Logs Insights `stats count(*) by user_id` or EMF metadata
+D) API Gateway front-end user call to DynamoDB atomic counter (`UpdateItem ADD`), TTL periods
 
-**Answer: B**
+**Answer: C**
 
 Explanation: More users → Dimension cardinality explosion → $0.30 per metric × users = cost skyrocket. user_id log field or EMF metadata, not dimension. Analysis ad-hoc Logs Insights only. Not AWS-specific trap — Prometheus label explosion, Datadog tag billing same universal time-series principle.
 
@@ -250,12 +250,12 @@ Explanation: EMF essence: `_aws.CloudWatchMetrics` metric metadata, low-card as 
 
 **Problem 7.** Anomaly Detection alarm set; 5 days no trigger. Likely cause?
 
-A) Alarm IAM role lacks `cloudwatch:DescribeAnomalyDetectors`, band eval silently fails
-B) Needs min 2-week learn; learning interim, baseline unstable → accuracy improves post-accumulation
-C) `ANOMALY_DETECTION_BAND` threshold (std-dev multiplier) set too wide, all values inside band
-D) Source metric 5min gap, insufficient points, alarm INSUFFICIENT_DATA
+A) `ANOMALY_DETECTION_BAND` threshold (std-dev multiplier) set too wide, all values inside band
+B) Source metric 5min gap, insufficient points, alarm INSUFFICIENT_DATA
+C) Alarm IAM role lacks `cloudwatch:DescribeAnomalyDetectors`, band eval silently fails
+D) Needs min 2-week learn; learning interim, baseline unstable → accuracy improves post-accumulation
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `ANOMALY_DETECTION_BAND` needs min 2d-2w learn (cold-start). Learning-phase baseline very wide or inaccurate; alarm eval but practical trigger unlikely. Operators never immediately apply Anomaly Detection to new metrics; wait data accumulation. Exact same cold-start issue as ML recommenders.
 
@@ -289,14 +289,14 @@ Explanation: No code change → Metric Filter answer. Existing log pattern (`?ER
 
 **Problem 10.** Response time SLO defined p99 < 1sec. Best alarm statistic?
 
-A) Average — whole-request mean, consistent trend, SLO evaluation stable
-B) Sum — total response time period, shows load + SLO violation
-C) p99 (Extended Statistic)
-D) Maximum — slowest single request, conservative worst-case user experience
+A) Average (mean of all requests)
+B) Sum (total response time)
+C) p99 (extended statistic)
+D) Maximum (slowest request)
 
 **Answer: C**
 
-Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox.
+Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox. Why the others are wrong: A) whole-request mean, consistent trend, SLO evaluation stable / B) total response time period, shows load + SLO violation / D) slowest single request, conservative worst-case user experience
 
 ---
 
@@ -315,12 +315,12 @@ Explanation: Ingestion $0.76/GB → S3 $0.023/GB huge gap. Analyze Athena ($5/TB
 
 **Problem 12.** Company needs 7-year audit log retention, minimize cost. Standard pattern?
 
-A) CloudWatch Logs 7-year retention, keep Logs Storage, Insights search
-B) Subscription Filter → Firehose → S3 Standard 1yr → Glacier Deep Archive 6yr lifecycle, Athena search
-C) Migrate audit logs DynamoDB, on-demand + TTL auto-expire
-D) Lambda daily query Log Group, compress, backup separate S3, version control
+A) Subscription Filter → Firehose → S3 Standard 1yr → Glacier Deep Archive 6yr lifecycle, Athena search
+B) CloudWatch Logs 7-year retention, keep Logs Storage, Insights search
+C) Lambda daily query Log Group, compress, backup separate S3, version control
+D) Migrate audit logs DynamoDB, on-demand + TTL auto-expire
 
-**Answer: B**
+**Answer: A**
 
 Explanation: CloudWatch Logs Storage $0.033/GB·month vs Glacier Deep Archive $0.00099/GB·month = 33x. S3 lifecycle auto-transition/expire. Athena Glacier integration restore-on-need search. Biggest single operator retention cost cut. 7-year audit = SOX/financial regulation context, common requirement.
 

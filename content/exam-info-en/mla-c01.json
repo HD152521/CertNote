@@ -1,7 +1,7 @@
 {
   "difficulty": "Intermediate · 1-2 years of relevant hands-on experience recommended",
   "prerequisites": "None (recommended: 1 year of experience with ML engineering services such as Amazon SageMaker AI and Amazon Bedrock, with both traditional ML and generative AI)",
-  "format": "Multiple-choice and multiple-response, 65 questions (50 scored + 15 unscored). Time limit, fee and languages at general availability: to be confirmed (the figures shown are the MLA-C01 values)",
+  "format": "Multiple-choice and multiple-response, 65 questions (50 scored + 15 unscored). The structured fields (130 minutes, US $150, four languages) are kept at the MLA-C01 values. MLA-C02 is an English-only beta (ME1-C02, 85 questions, 170 minutes, US $75), and its values will be confirmed after general availability (to be confirmed)",
   "languages": [
     "English",
     "Korean",

@@ -12,6 +12,8 @@ Today we understand the abstraction spectrum and develop exam ability to immedia
 
 App Runner, launched 2021, is fully-managed container PaaS (Platform-as-a-Service). Developers point to Dockerfile or source code; App Runner handles building (source-based), running images, HTTPS endpoint creation, auto-scaling configuration automatically.
 
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
+
 **Two Source Types**:
 
 First, ECR image-based. Already-built container images pulled directly from ECR and executed. CI/CD pipeline builds images and pushes to ECR; App Runner detects new image and auto-deploys.
@@ -153,6 +155,8 @@ Exam selection criteria:
 ## ECS Copilot CLI: ECS's User-Friendly Abstraction
 
 ECS Copilot (2020 GA), AWS open-source CLI tool, defines entire ECS environment via Manifest file and deploys via CLI commands. Internally generates and manages CloudFormation.
+
+> **Note: end of support (2026-06-12)** - AWS Copilot CLI reached end of support on 2026-06-12. There are no further updates, security patches, or technical support (existing deployments keep running), and AWS recommends migrating to alternative solutions. The concept (declarative manifest-based deployment) is kept for exam study.
 
 ```bash
 # App initialization (Organizations/App level)
@@ -307,22 +311,22 @@ Selection: "HTTP API + minimal operations" → App Runner. "ECS + simple config"
 
 A) EC2 + ALB + Auto Scaling Group  
 B) ECS Fargate + Application Auto Scaling  
-C) AWS App Runner  
-D) Lightsail Containers  
+C) Lightsail Containers  
+D) AWS App Runner  
 
-**Answer: C**  
-Explanation: App Runner is the topmost level of abstraction and supports automatic scaling without infrastructure configuration. Lightsail Containers (D) does not support auto scaling, so it is the exam trap answer. ECS Fargate (B) requires complex configuration such as a task definition, ALB, and target groups.
+**Answer: D**  
+Explanation: App Runner is the topmost level of abstraction and supports automatic scaling without infrastructure configuration. Lightsail Containers (C) does not support auto scaling, so it is the exam trap answer. ECS Fargate (B) requires complex configuration such as a task definition, ALB, and target groups.
 
 ---
 
 **Question 2.** How do you configure an App Runner service to deploy automatically when a new image is pushed to ECR?
 
-A) Detect the ECR push event with an EventBridge rule and call apprunner:UpdateService from Lambda  
-B) Set `AutoDeploymentsEnabled: true` when creating the service  
-C) Connect an ECR source action in CodePipeline  
-D) Monitor the ECR push event with CloudWatch Events  
+A) Monitor the ECR push event with CloudWatch Events  
+B) Connect an ECR source action in CodePipeline  
+C) Detect the ECR push event with an EventBridge rule and call apprunner:UpdateService from Lambda  
+D) Set `AutoDeploymentsEnabled: true` when creating the service  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: App Runner AutoDeploymentsEnabled automatically detects ECR image changes and triggers a deployment. No additional Lambda or EventBridge configuration is needed. For GitHub source-based services, it automatically detects GitHub commits.
 
 ---
@@ -330,11 +334,11 @@ Explanation: App Runner AutoDeploymentsEnabled automatically detects ECR image c
 **Question 3.** What configuration is needed to access an RDS PostgreSQL database inside a VPC from App Runner?
 
 A) Set up VPC peering  
-B) Create a VPC connector + attach it to the service (outbound only)  
-C) Work around it through a NAT gateway  
-D) Create a Lambda proxy function  
+B) Create a Lambda proxy function  
+C) Create a VPC connector + attach it to the service (outbound only)  
+D) Work around it through a NAT gateway  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: A VPC connector provides outbound connectivity from App Runner to resources inside the VPC (RDS, ElastiCache). A VPC connector is one-way — only the App Runner → VPC direction is possible. For inbound from the VPC to App Runner, you must use private ingress (a VPC ingress connection).
 
 ---
@@ -342,23 +346,23 @@ Explanation: A VPC connector provides outbound connectivity from App Runner to r
 **Question 4.** What is the key difference between App Runner auto scaling and ECS Fargate?
 
 A) App Runner is memory-based, ECS is CPU-based  
-B) App Runner is based on MaxConcurrency (the number of concurrent requests per instance), while ECS is based on CPU/memory/ALB RPS  
-C) App Runner supports only manual scaling  
+B) App Runner supports only manual scaling  
+C) App Runner is based on MaxConcurrency (the number of concurrent requests per instance), while ECS is based on CPU/memory/ALB RPS  
 D) App Runner does not support scale in  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The default auto scaling metric of App Runner is MaxConcurrency — the number of concurrent requests a single instance handles. When current concurrent requests exceed MaxConcurrency × the number of instances, a new instance is started. ECS uses various metrics through Application Auto Scaling, such as CPU, memory, and the number of ALB requests.
 
 ---
 
 **Question 5.** What does `copilot pipeline init` of the ECS Copilot CLI create automatically?
 
-A) Terraform files  
-B) A CloudFormation stack containing the CodePipeline + CodeBuild configuration  
-C) A GitHub Actions workflow file  
-D) Kubernetes Helm Chart  
+A) A CloudFormation stack containing the CodePipeline + CodeBuild configuration  
+B) Kubernetes Helm Chart  
+C) Terraform files  
+D) A GitHub Actions workflow file  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Copilot uses CloudFormation internally. `copilot pipeline init` generates `copilot/pipelines/<name>/manifest.yml`, and `copilot pipeline deploy` deploys it as a CodePipeline + CodeBuild CloudFormation stack. This pipeline automatically runs `copilot svc deploy` on git push to update the ECS service.
 
 ---
@@ -366,21 +370,21 @@ Explanation: Copilot uses CloudFormation internally. `copilot pipeline init` gen
 **Question 6.** What is the difference between the App Runner AccessRole and InstanceRole?
 
 A) AccessRole is for log collection, InstanceRole is for ECR pull  
-B) AccessRole is the permission of the App Runner service itself to pull images from ECR, and InstanceRole is the permission for application code in the container to call AWS APIs  
+B) AccessRole is for VPC connector access, InstanceRole is for writing CloudWatch logs  
 C) AccessRole and InstanceRole are the same role  
-D) AccessRole is for VPC connector access, InstanceRole is for writing CloudWatch logs  
+D) AccessRole is the permission of the App Runner service itself to pull images from ECR, and InstanceRole is the permission for application code in the container to call AWS APIs  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The AccessRole (= the ECS task execution role) is assumed by `build.apprunner.amazonaws.com` and used to pull images from ECR. The InstanceRole (= the ECS task role) is used when application code running in the container accesses AWS services such as S3, DynamoDB, and Secrets Manager. If you confuse the two roles, a security vulnerability arises from granting excessive application permissions to the role that pulls images.
 
 ---
 
 **Question 7.** Which AWS service migrates "a Java application running on an on-premises server to ECS Fargate with minimal code changes"?
 
-A) AWS Migration Hub  
-B) App2Container  
-C) ECS Copilot  
-D) AWS Server Migration Service  
+A) App2Container  
+B) AWS Migration Hub  
+C) AWS Server Migration Service  
+D) ECS Copilot  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: App2Container is a tool that analyzes running Java (and also .NET) processes and automatically generates a Dockerfile and ECS/EKS deployment configuration. If you install App2Container on the server and run `analyze` → `containerize` → `generate app-deployment` in order, containerization, the ECR push, and even CloudFormation stack creation are automated. For the keyword "legacy app containerization migration," the answer is App2Container.

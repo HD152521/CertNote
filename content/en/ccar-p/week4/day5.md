@@ -55,23 +55,23 @@
 **Question 1.** Based on the official evidence this curriculum has confirmed, what can be treated as an integration method between systems and agents?
 
 A) A separate official specification solely for agent-to-agent communication  
-B) MCP, direct API tool calls, and subagent delegation  
-C) A blockchain-based consensus protocol  
-D) Only a method in which a person manually copies and passes messages  
+B) A blockchain-based consensus protocol  
+C) Only a method in which a person manually copies and passes messages  
+D) MCP, direct API tool calls, and subagent delegation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Today's content is limited to officially confirmed evidence (MCP, direct API tool calls, subagent delegation). We could not confirm an official specification for a separate "agent-to-agent protocol."
 
 ---
 
 **Question 2.** What is the most fundamental difference between MCP and subagent delegation?
 
-A) MCP is slow and subagents are always fast  
-B) MCP is about calling outside systems, while subagent delegation is about dividing work within a single orchestration  
+A) MCP is about calling outside systems, while subagent delegation is about dividing work within a single orchestration  
+B) MCP is slow and subagents are always fast  
 C) Subagent delegation does not need authorization  
 D) They are just two different names for the same thing  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: MCP (and direct API tool calls) is a matter of the layer where an agent calls outside systems, while subagent delegation is a matter of the layer that divides work inside one agent orchestration.
 
 ---
@@ -79,21 +79,21 @@ Explanation: MCP (and direct API tool calls) is a matter of the layer where an a
 **Question 3.** When changing a feature that was exposed as an MCP server and reused by multiple clients into a direct API call, what should be checked first?
 
 A) Font settings  
-B) The impact on the other clients that referenced that integration point  
-C) The server's disk capacity  
+B) The server's disk capacity  
+C) The impact on the other clients that referenced that integration point  
 D) The number of lines of code  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Changing the integration method can affect other components that referenced that boundary. Check the scope of impact before changing.
 
 ---
 
 **Question 4.** What should the boundary contract include in common across all three integration methods?
 
-A) Data, permissions, auditing  
-B) The fonts and colors to use  
-C) Only the physical location of the server  
-D) Marketing copy  
+A) Marketing copy  
+B) Only the physical location of the server  
+C) The fonts and colors to use  
+D) Data, permissions, auditing  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Whether you use MCP, direct API, or subagent delegation, the sensitivity of data crossing the boundary, the permission scope, and the audit record are items to check in common.

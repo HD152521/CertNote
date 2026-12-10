@@ -229,23 +229,23 @@ tail -f /var/log/httpd/access_log
 **문제 1.** Apache httpd.conf에서 웹 문서가 놓이는 최상위 디렉터리(URL 루트 `/`에 대응하는 실제 경로)를 지정하는 지시어는?
 
 A) ServerRoot
-B) DocumentRoot
-C) DirectoryIndex
-D) ServerName
+B) DirectoryIndex
+C) ServerName
+D) DocumentRoot
 
-**정답: B**
+**정답: D**
 해설: `DocumentRoot`가 URL의 루트에 대응하는 실제 파일 시스템 경로(`/var/www/html`)를 지정한다. `ServerRoot`는 Apache 설치 기준 디렉터리, `DirectoryIndex`는 기본 문서, `ServerName`은 서버 호스트명이다.
 
 ---
 
 **문제 2.** 하나의 IP 주소에서 여러 도메인을 서비스할 때, Apache가 어느 사이트로 보낼지 판단하는 기준은?
 
-A) 클라이언트의 MAC 주소
-B) HTTP 요청의 Host 헤더(도메인명)
-C) 접속한 포트 번호만
+A) HTTP 요청의 Host 헤더(도메인명)
+B) 접속한 포트 번호만
+C) 클라이언트의 MAC 주소
 D) DNS의 SOA 레코드
 
-**정답: B**
+**정답: A**
 해설: 이름 기반 가상 호스트는 클라이언트가 보낸 HTTP Host 헤더의 도메인명을 각 VirtualHost의 ServerName과 비교해 사이트를 가른다. HTTP/1.1에서 Host 헤더가 필수가 되어 가능해진 방식이다.
 
 ---
@@ -265,11 +265,11 @@ D) `httpd -v`
 **문제 4.** `<Directory>` 블록에서 `Options Indexes`를 켜 두었을 때 발생하는 동작은?
 
 A) 심볼릭 링크를 따라간다
-B) index 파일이 없으면 디렉터리의 파일 목록을 자동 표시한다
-C) .htaccess 파일을 허용한다
-D) 모든 접근을 차단한다
+B) .htaccess 파일을 허용한다
+C) 모든 접근을 차단한다
+D) index 파일이 없으면 디렉터리의 파일 목록을 자동 표시한다
 
-**정답: B**
+**정답: D**
 해설: `Options Indexes`는 DirectoryIndex 파일(index.html 등)이 없을 때 디렉터리의 파일 목록을 자동으로 노출한다. 보안상 운영 서버에서는 보통 끈다. 심볼릭 링크는 `FollowSymLinks`, .htaccess는 `AllowOverride`가 담당한다.
 
 ---
@@ -288,24 +288,24 @@ D) 두 방식 모두 HTTP/1.0에서만 동작한다
 
 **문제 6.** Apache가 root로 시작해 포트를 연 뒤, 실제 요청 처리는 권한이 낮은 계정으로 내려가 동작하도록 지정하는 지시어는?
 
-A) `ServerAdmin`
-B) `User` / `Group`
-C) `Listen`
-D) `LogLevel`
+A) `User` / `Group`
+B) `LogLevel`
+C) `ServerAdmin`
+D) `Listen`
 
-**정답: B**
+**정답: A**
 해설: `User apache` / `Group apache`로 데몬이 동작할 비특권 계정을 지정한다. 80번 포트를 여는 동안만 root 권한이 필요하고, 이후 요청 처리는 낮은 권한으로 내려가 보안 피해 범위를 줄인다. `ServerAdmin`은 관리자 메일, `Listen`은 포트, `LogLevel`은 로그 상세도다.
 
 ---
 
 **문제 7.** Apache 2.4에서 특정 디렉터리에 대한 모든 접근을 허용하는 지시어는?
 
-A) `Order allow,deny`
-B) `Allow from all`
-C) `Require all granted`
-D) `Deny from none`
+A) `Allow from all`
+B) `Order allow,deny`
+C) `Deny from none`
+D) `Require all granted`
 
-**정답: C**
+**정답: D**
 해설: Apache 2.4는 `Require all granted`(허용) / `Require all denied`(차단) 문법을 쓴다. `Order allow,deny`와 `Allow from`은 구버전(2.2) 문법으로, 2.4에서는 호환 모듈 없이는 동작하지 않는다.
 
 ---

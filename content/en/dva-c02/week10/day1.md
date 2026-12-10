@@ -161,15 +161,15 @@ Explanation: `Period` is the data point length (60 seconds), `EvaluationPeriods`
 
 **Question 4.** To send business metrics (order count, etc.) from a Lambda function to CloudWatch while minimizing execution cost and latency, the best approach is:
 
-A) Synchronously call `PutMetricData` inside the handler
+A) Output promised JSON to stdout as EMF (Embedded Metric Format)
 
-B) Output promised JSON to stdout as EMF (Embedded Metric Format)
+B) Synchronously call `PutMetricData` inside the handler
 
 C) Run CloudWatch Agent on each invocation
 
 D) Use X-Ray Annotations as substitute
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `PutMetricData` is a synchronous network call; that round-trip extends Lambda execution and increases cost (since Lambda charges by execution time). **EMF** just prints one line of JSON to stdout (logs are sent asynchronously anyway), so metric extraction happens on CloudWatch's side with no added latency in the hot path. AWS Lambda Powertools handles this automatically. C) Agent is for EC2/on-premises, not Lambda. D) Annotations are tracing data, not metrics.
 
@@ -177,46 +177,46 @@ Explanation: `PutMetricData` is a synchronous network call; that round-trip exte
 
 **Question 5.** The most common cause of a CloudWatch alarm in `INSUFFICIENT_DATA` state is:
 
-A) The threshold was exceeded
+A) SNS subscription not confirmed
 
-B) Metric data hasn't arrived, so it cannot be evaluated
+B) The alarm is normal
 
-C) The alarm is normal
+C) The threshold was exceeded
 
-D) SNS subscription not confirmed
+D) Metric data hasn't arrived, so it cannot be evaluated
 
-**Answer: B**
+**Answer: D**
 
-Explanation: In the push model, if metric data isn't transmitted, CloudWatch has no data to evaluate, so it goes to `INSUFFICIENT_DATA`. This reflects the fundamental ambiguity of the push model — "is it quiet/normal or dead/unable to send?" That's why alarms have missing data handling options (`missing`/`notBreaching`/`breaching`/`ignore`) to force operators to explicitly interpret. A) Breach is `ALARM` state, C) Normal is `OK` state.
+Explanation: In the push model, if metric data isn't transmitted, CloudWatch has no data to evaluate, so it goes to `INSUFFICIENT_DATA`. This reflects the fundamental ambiguity of the push model — "is it quiet/normal or dead/unable to send?" That's why alarms have missing data handling options (`missing`/`notBreaching`/`breaching`/`ignore`) to force operators to explicitly interpret. C) Breach is `ALARM` state, B) Normal is `OK` state.
 
 ---
 
 **Question 6.** To send an alarm when `ERROR` occurrence count in accumulated text logs exceeds a threshold, the correct pathway is:
 
-A) CloudTrail directly detects ERROR events
+A) Logs Metric Filter transforms ERROR pattern into a metric, then attach an alarm to that metric
 
-B) Logs Metric Filter transforms ERROR pattern into a metric, then attach an alarm to that metric
+B) Attach alarm directly to Logs Insights query
 
 C) X-Ray traces ERROR logs
 
-D) Attach alarm directly to Logs Insights query
+D) CloudTrail directly detects ERROR events
 
-**Answer: B**
+**Answer: A**
 
-Explanation: In CloudWatch, logs are raw material for metrics. **Metric Filter** detects the `ERROR` pattern in log text, converts occurrence count to a metric, and then an alarm is set on that metric (logs → pattern matching → metric → alarm). A) CloudTrail is for AWS API auditing, not application log pattern detection. C) X-Ray is distributed tracing. D) Logs Insights is an analytics query tool; there's no standard mechanism to attach alarms directly to its query results.
+Explanation: In CloudWatch, logs are raw material for metrics. **Metric Filter** detects the `ERROR` pattern in log text, converts occurrence count to a metric, and then an alarm is set on that metric (logs → pattern matching → metric → alarm). D) CloudTrail is for AWS API auditing, not application log pattern detection. C) X-Ray is distributed tracing. B) Logs Insights is an analytics query tool; there's no standard mechanism to attach alarms directly to its query results.
 
 ---
 
 **Question 7.** To prevent "alarm storms" where a single database failure triggers dozens of dependent service alarms simultaneously, and notify only the root cause, the appropriate feature is:
 
-A) Raise each alarm's threshold
+A) Composite Alarm — combine alarms with AND/OR logic to suppress downstream alarms when upstream root cause is ALARM
 
-B) Composite Alarm — combine alarms with AND/OR logic to suppress downstream alarms when upstream root cause is ALARM
+B) Enable Detailed Monitoring
 
 C) Disable all alarm SNS actions
 
-D) Enable Detailed Monitoring
+D) Raise each alarm's threshold
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **Composite Alarms** combine multiple alarms with logical conditions to implement correlation-based alert suppression — "if DB alarm is ALARM, suppress child service alarms" — so only the root cause reaches operators instead of 50 child notifications burying it. A) Threshold adjustment doesn't stop the storm itself. C) Disabling all will miss real failures. D) Detailed Monitoring is collection frequency, unrelated to alert suppression.
+Explanation: **Composite Alarms** combine multiple alarms with logical conditions to implement correlation-based alert suppression — "if DB alarm is ALARM, suppress child service alarms" — so only the root cause reaches operators instead of 50 child notifications burying it. D) Threshold adjustment doesn't stop the storm itself. C) Disabling all will miss real failures. B) Detailed Monitoring is collection frequency, unrelated to alert suppression.

@@ -56,7 +56,7 @@ Bedrock **Prompt Management** lets you save and reuse prompts across workflows.
 The skeleton of the pipeline is the same as ordinary CI/CD, plus **AI-specific gates**.
 
 1. **Source**: Keep agent code, prompts, and IaC (CDK, CloudFormation) in Git.
-2. **Build and security checks**: Scan code and images for vulnerabilities (CodeGuru, Inspector, 4.3.1).
+2. **Build and security checks**: Scan code and images for vulnerabilities (CodeGuru, Inspector, 4.3.1; CodeGuru is closed to new use or discontinued and remains only as an exam guide example).
 3. **Test**: Confirm quality thresholds with **prompt testing** (comparing variants) and evaluations (Bedrock evaluations, AgentCore Evaluations) (3.3.9).
 4. **Deploy**: Promote an agent as a **version plus an endpoint (or alias)** (3.3.8). Expose a new version to a small share of traffic first and roll back to the previous version if something is wrong.
 5. **Fine-tuned model versioning (3.3.10)**: Training data, then fine-tuning, then evaluation, then **version record** (SageMaker Model Registry, for example), then deployment. You must be able to trace which data and hyperparameters produced each version.

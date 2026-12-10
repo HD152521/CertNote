@@ -492,6 +492,8 @@ AppConfig의 점진 배포 전략은 Netflix가 2012년 설계한 "Simian Army"�
 
 ## Change Manager: 승인 워크플로 포함 변경 제어
 
+> **참고: 신규 고객 불가(2025-11-07)** - AWS Systems Manager Change Manager는 2025-11-07부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용). AWS는 엔터프라이즈급 변경 관리 대안으로 AWS Partner Network의 ITSM 솔루션을 권고한다. Automation의 `aws:approve` 승인 단계는 별개 기능이다.
+
 Change Manager는 Automation Runbook에 RFC(Request for Change) 승인 워크플로를 추가한다. ITIL(IT Infrastructure Library) 변경 관리 프로세스의 AWS 구현이다.
 
 ```bash
@@ -551,10 +553,10 @@ SSM 심화 자동화 통합 구조
 
 **문제 1.** Lambda 함수가 RDS 데이터베이스에 연결하기 위한 비밀번호를 안전하게 관리해야 한다. 90일마다 자동으로 비밀번호가 교체되어야 하고, Lambda 코드 재배포 없이 새 비밀번호를 사용해야 한다. 가장 적합한 도구는?
 
-A) Parameter Store Standard - 비밀번호를 SecureString으로 저장
+A) 환경변수에 암호화된 비밀번호 저장
 B) Parameter Store Advanced - NoChangeNotification Policy로 변경 알림
 C) Secrets Manager - RDS와의 자동 회전 통합으로 90일 회전 설정
-D) 환경변수에 암호화된 비밀번호 저장
+D) Parameter Store Standard - 비밀번호를 SecureString으로 저장
 
 **정답: C**
 해설: 자동 회전이 핵심 요구사항이다. Parameter Store는 자동 회전 기능이 없어 수동으로 변경해야 한다. Secrets Manager는 RDS와 통합되어 자동 회전 Lambda를 관리해주고, Lambda 함수는 SDK로 최신 값을 자동으로 가져온다. 코드 재배포 없이 새 비밀번호가 적용된다. 비용($0.40/시크릿/월)은 추가되지만 운영 안전성이 크게 향상된다.
@@ -576,11 +578,11 @@ D) AWS Direct Connect + SSH 터널
 **문제 3.** SSM Automation Runbook에 "변경 전 운영팀 리더의 승인이 필요하다"는 요구사항이 있다. Runbook 실행 중 리더가 승인하기 전까지 다음 단계로 넘어가면 안 된다. 어떻게 구현하는가?
 
 A) Automation을 일시 정지하는 별도 Lambda를 만든다
-B) Runbook의 해당 지점에 `aws:approve` action을 추가하고 승인자 IAM ARN과 SNS 알림을 설정한다
-C) Change Manager를 사용하되 자동 승인 설정을 한다
-D) EventBridge를 통해 수동으로 다음 단계를 트리거한다
+B) Change Manager를 사용하되 자동 승인 설정을 한다
+C) EventBridge를 통해 수동으로 다음 단계를 트리거한다
+D) Runbook의 해당 지점에 `aws:approve` action을 추가하고 승인자 IAM ARN과 SNS 알림을 설정한다
 
-**정답: B**
+**정답: D**
 해설: `aws:approve` action은 Automation에 내장된 인간 승인 대기 단계다. `Approvers`에 IAM 사용자 또는 역할 ARN을 지정하고, `NotificationArn`에 SNS 토픽을 설정하면 승인 요청 알림이 전송된다. 지정된 시간(`MinRequiredApprovals`, `Timeout`) 내에 승인하지 않으면 자동 거부된다. 더 정교한 ITSM 워크플로가 필요하면 Change Manager를 사용한다.
 
 ---
@@ -599,24 +601,24 @@ D) Config Rule로 파라미터 변경을 추적한다
 
 **문제 5.** Config Rule이 "암호화되지 않은 EBS 볼륨"을 발견했을 때 자동으로 스냅샷을 생성하고 암호화된 볼륨으로 교체하는 작업을 자동화하려 한다. 가장 적합한 구성은?
 
-A) CloudWatch 알람 → SNS → 이메일 알림
-B) Config Auto Remediation → SSM Automation Runbook(스냅샷 생성 + 암호화 볼륨 생성 + 교체 + 기존 삭제)
-C) GuardDuty → Lambda → 볼륨 암호화
-D) Inspector → Run Command
+A) Config Auto Remediation → SSM Automation Runbook(스냅샷 생성 + 암호화 볼륨 생성 + 교체 + 기존 삭제)
+B) GuardDuty → Lambda → 볼륨 암호화
+C) Inspector → Run Command
+D) CloudWatch 알람 → SNS → 이메일 알림
 
-**정답: B**
+**정답: A**
 해설: Config Auto Remediation은 비준수 리소스를 발견하면 자동으로 SSM Automation Document를 실행한다. 다단계 작업(스냅샷 → 새 볼륨 생성 → 교체 → 원본 삭제)이 포함되므로 Run Command보다 Automation Runbook이 적합하다. AWS는 `AWSConfigRemediation-*` 네임스페이스의 표준 Runbook을 다수 제공한다.
 
 ---
 
 **문제 6.** Session Manager를 통해 접속하려는데 사설 VPC에 인터넷 게이트웨이가 없다. 필요한 VPC Endpoint는?
 
-A) `ssm`만 필요하다
-B) `ssm`과 `ssmmessages`만 필요하다
-C) `ssm`, `ssmmessages`, `ec2messages`가 모두 필요하다
-D) `ssm`과 별도의 TLS 인증서가 필요하다
+A) `ssm`, `ssmmessages`, `ec2messages`가 모두 필요하다
+B) `ssm`만 필요하다
+C) `ssm`과 별도의 TLS 인증서가 필요하다
+D) `ssm`과 `ssmmessages`만 필요하다
 
-**정답: C**
+**정답: A**
 해설: Session Manager는 세 개의 별도 채널을 사용한다. `ssm`은 제어 채널(인스턴스 등록, heartbeat), `ssmmessages`는 세션 채널(실제 세션 트래픽), `ec2messages`는 EC2 메타데이터 채널(Run Command 포함)이다. 세 개 모두 없으면 Session Manager가 동작하지 않는다. S3 Gateway Endpoint도 세션 로그를 S3에 저장하는 경우 추가로 필요하다.
 
 ---

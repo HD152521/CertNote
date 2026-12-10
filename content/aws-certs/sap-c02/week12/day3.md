@@ -110,12 +110,12 @@ A) Cost Explorer
 
 B) CUR을 S3로 출력 후 Athena로 쿼리
 
-C) AWS Budgets
+C) Trusted Advisor
 
-D) Trusted Advisor
+D) AWS Budgets
 
 **정답: B**
-해설: CUR은 시간 단위로 약 200개 컬럼의 모든 청구 항목을 S3(보통 Parquet)에 출력하며, Athena로 임의 차원·임의 집계의 SQL 분석이 가능하다. lineItem/UsageType 컬럼으로 단가 수준 분석을 한다. A(Cost Explorer)는 일 단위 시각화로 컬럼 단위 심층 분석이 불가능하고 API 호출당 과금도 있다. C(Budgets)는 임계치 감시 도구다. D(Trusted Advisor)는 룰 기반 점검이다. 함정: "시간 단위 + 모든 항목 + SQL"은 항상 CUR이다.
+해설: CUR은 시간 단위로 약 200개 컬럼의 모든 청구 항목을 S3(보통 Parquet)에 출력하며, Athena로 임의 차원·임의 집계의 SQL 분석이 가능하다. lineItem/UsageType 컬럼으로 단가 수준 분석을 한다. A(Cost Explorer)는 일 단위 시각화로 컬럼 단위 심층 분석이 불가능하고 API 호출당 과금도 있다. D(Budgets)는 임계치 감시 도구다. C(Trusted Advisor)는 룰 기반 점검이다. 함정: "시간 단위 + 모든 항목 + SQL"은 항상 CUR이다.
 
 ---
 
@@ -123,14 +123,14 @@ D) Trusted Advisor
 
 A) CloudWatch Alarm으로 비용 감시 후 알림
 
-B) Budgets(Cost Budget) + Budgets Action으로 IAM Deny 정책 자동 적용
+B) Cost Explorer Forecast 알림
 
 C) Lambda를 매일 실행해 비용을 확인하고 차단
 
-D) Cost Explorer Forecast 알림
+D) Budgets(Cost Budget) + Budgets Action으로 IAM Deny 정책 자동 적용
 
-**정답: B**
-해설: Budgets Action은 비용 임계 초과 시 IAM Deny Policy나 SCP를 자동 적용해 신규 리소스 생성을 즉시 차단할 수 있다. A(CloudWatch Alarm)는 알림만 하고 IAM/SCP 자동 적용 메커니즘이 없다. C(Lambda 스케줄)는 사후 배치라 실시간 차단이 아니다. D(Forecast)는 예측 표시일 뿐 통제가 아니다. 함정: "비용 초과 시 자동 차단"은 Budgets Action이며 CloudWatch Alarm은 오답이다. (참고: 청구 데이터 갱신 지연 때문에 "절대 못 넘게"가 강조되면 예방형 SCP를 추가로 의심.)
+**정답: D**
+해설: Budgets Action은 비용 임계 초과 시 IAM Deny Policy나 SCP를 자동 적용해 신규 리소스 생성을 즉시 차단할 수 있다. A(CloudWatch Alarm)는 알림만 하고 IAM/SCP 자동 적용 메커니즘이 없다. C(Lambda 스케줄)는 사후 배치라 실시간 차단이 아니다. B(Forecast)는 예측 표시일 뿐 통제가 아니다. 함정: "비용 초과 시 자동 차단"은 Budgets Action이며 CloudWatch Alarm은 오답이다. (참고: 청구 데이터 갱신 지연 때문에 "절대 못 넘게"가 강조되면 예방형 SCP를 추가로 의심.)
 
 ---
 
@@ -151,16 +151,16 @@ D) Budgets가 없다
 
 **문제 4.** 특정 임계치를 미리 정하기 어려운 상황에서, 평소와 다른 비정상적인 비용 급증을 ML로 자동 탐지·알림받고 싶다. 가장 적합한 것은?
 
-A) AWS Budgets
+A) Cost Anomaly Detection
 
-B) Cost Anomaly Detection
+B) AWS Budgets
 
-C) CloudWatch Alarm
+C) Trusted Advisor
 
-D) Trusted Advisor
+D) CloudWatch Alarm
 
-**정답: B**
-해설: Cost Anomaly Detection은 ML로 과거 지출 패턴을 학습해 임계치를 미리 정하지 않아도 통계적으로 비정상인 지출을 자동 탐지·알림한다(static threshold가 아닌 dynamic baseline). A(Budgets)는 사람이 임계치를 정해야 한다. C(CloudWatch)는 비용 패턴 학습 기반 이상 탐지가 아니다. D(Trusted Advisor)는 룰 기반 점검이다. 함정: "임계 모름 + 자동 학습 탐지"는 Cost Anomaly Detection, "임계 알고 강제 차단"은 Budgets(Action)다. Anomaly Detection은 탐지만 하고 차단은 못 한다.
+**정답: A**
+해설: Cost Anomaly Detection은 ML로 과거 지출 패턴을 학습해 임계치를 미리 정하지 않아도 통계적으로 비정상인 지출을 자동 탐지·알림한다(static threshold가 아닌 dynamic baseline). B(Budgets)는 사람이 임계치를 정해야 한다. D(CloudWatch)는 비용 패턴 학습 기반 이상 탐지가 아니다. C(Trusted Advisor)는 룰 기반 점검이다. 함정: "임계 모름 + 자동 학습 탐지"는 Cost Anomaly Detection, "임계 알고 강제 차단"은 Budgets(Action)다. Anomaly Detection은 탐지만 하고 차단은 못 한다.
 
 ---
 
@@ -183,14 +183,14 @@ D) Budgets Cost Budget
 
 A) Budgets로 데이터 전송 예산 설정
 
-B) CUR을 Athena로 쿼리해 UsageType별로 분해
+B) Trusted Advisor 실행
 
-C) Trusted Advisor 실행
+C) CUR을 Athena로 쿼리해 UsageType별로 분해
 
 D) Cost Explorer 필터를 더 좁힘
 
-**정답: B**
-해설: Cost Explorer는 "데이터 전송"을 뭉뚱그려 보여줘 Cross-AZ·인터넷 egress·Cross-Region을 구분하지 못한다. CUR의 lineItem/UsageType 컬럼을 Athena로 쿼리하면 DataTransfer-Regional-Bytes(Cross-AZ), DataTransfer-Out-Bytes(egress) 등으로 분해해 정확한 원인을 특정할 수 있다. A는 통제이지 분석이 아니다. C는 룰 기반 점검이다. D는 Cost Explorer의 세밀도 한계상 컬럼 단위로 못 쪼갠다. 함정: 비용 근본 원인 분석은 CUR 레벨에서만 가능하다.
+**정답: C**
+해설: Cost Explorer는 "데이터 전송"을 뭉뚱그려 보여줘 Cross-AZ·인터넷 egress·Cross-Region을 구분하지 못한다. CUR의 lineItem/UsageType 컬럼을 Athena로 쿼리하면 DataTransfer-Regional-Bytes(Cross-AZ), DataTransfer-Out-Bytes(egress) 등으로 분해해 정확한 원인을 특정할 수 있다. A는 통제이지 분석이 아니다. B는 룰 기반 점검이다. D는 Cost Explorer의 세밀도 한계상 컬럼 단위로 못 쪼갠다. 함정: 비용 근본 원인 분석은 CUR 레벨에서만 가능하다.
 
 ---
 

@@ -122,71 +122,71 @@ Explanation: When the family and Region are fixed, EC2 Instance SP or Standard R
 
 A) Each member account buys SP individually to match its own usage
 
-B) Purchase SP centrally in the management account (or a dedicated billing account) to match the baseline of Org-wide usage, with sharing enabled
+B) Buy Standard RIs in each member account
 
-C) Buy Standard RIs in each member account
+C) Purchase SP centrally in the management account (or a dedicated billing account) to match the baseline of Org-wide usage, with sharing enabled
 
 D) Use only On-Demand and make no commitments
 
-**Answer: B**
-Explanation: In a consolidated billing environment, SP and RI discounts are shared across the whole Org when Sharing is enabled. Combining multiple workloads into one pool cancels out variability, so it is safe to commit more tightly to the usage baseline, and the leftover commitment while one account is quiet is absorbed by a busy account, raising utilization. A and C cause per-account over-commitment and idle commitments, lowering utilization. D gives up commitment discounts, contrary to the goal of minimizing cost. Trap: "buy individually per member account" is a typical wrong answer on the Pro exam.
+**Answer: C**
+Explanation: In a consolidated billing environment, SP and RI discounts are shared across the whole Org when Sharing is enabled. Combining multiple workloads into one pool cancels out variability, so it is safe to commit more tightly to the usage baseline, and the leftover commitment while one account is quiet is absorbed by a busy account, raising utilization. A and B cause per-account over-commitment and idle commitments, lowering utilization. D gives up commitment discounts, contrary to the goal of minimizing cost. Trap: "buy individually per member account" is a typical wrong answer on the Pro exam.
 
 ---
 
 **Question 4.** A mission-critical workload must secure capacity in a specific AZ (guaranteeing scale-out during an outage) and also wants a cost discount. What is the most suitable choice?
 
-A) Regional Standard RI
+A) Spot Instance
 
-B) Compute Savings Plans alone
+B) Regional Standard RI
 
 C) Zonal RI, or ODCR + Savings Plans
 
-D) Spot Instance
+D) Compute Savings Plans alone
 
 **Answer: C**
-Explanation: If you need a capacity guarantee, the correct answer is Zonal RI (capacity reservation in a specific AZ + discount) or the combination of ODCR (pure capacity reservation, no discount) + SP (discount). A (Regional RI) gives only a discount and does not guarantee capacity. B (Compute SP) also gives only a discount with no capacity guarantee. D (Spot) can be reclaimed, which is the opposite of a mission-critical capacity guarantee. Trap: "Regional RI = capacity guarantee" is a common misconception; a capacity guarantee comes from Zonal RI or ODCR.
+Explanation: If you need a capacity guarantee, the correct answer is Zonal RI (capacity reservation in a specific AZ + discount) or the combination of ODCR (pure capacity reservation, no discount) + SP (discount). B (Regional RI) gives only a discount and does not guarantee capacity. D (Compute SP) also gives only a discount with no capacity guarantee. A (Spot) can be reclaimed, which is the opposite of a mission-critical capacity guarantee. Trap: "Regional RI = capacity guarantee" is a common misconception; a capacity guarantee comes from Zonal RI or ODCR.
 
 ---
 
 **Question 5.** A team holds m5 Standard RIs on a 3-year commitment, and the company has decided to modernize the workload to m6i. To avoid wasting the RIs while responding flexibly to future family changes, what should the new commitment be?
 
-A) Buy additional m5 Standard RIs
+A) Zonal RI
 
-B) Compute Savings Plans (or Convertible RI)
+B) Switch to On-Demand
 
-C) Zonal RI
+C) Compute Savings Plans (or Convertible RI)
 
-D) Switch to On-Demand
+D) Buy additional m5 Standard RIs
 
-**Answer: B**
-Explanation: If a family change (m5→m6i) is expected, you need a commitment that isn't tied to the family. Compute SP matches automatically regardless of family, Region, and OS, so the commitment remains valid after modernization (Convertible RI is also possible through exchange, but the procedure is cumbersome, so Compute SP is operationally superior). A repeats the same trap, so the m5 RIs would sit idle again. C is for fixed-AZ capacity and has nothing to do with family flexibility. D gives up the discount. Trap: a family-coupled commitment (Standard RI) on a workload where modernization or technology change is expected is an anti-pattern.
+**Answer: C**
+Explanation: If a family change (m5→m6i) is expected, you need a commitment that isn't tied to the family. Compute SP matches automatically regardless of family, Region, and OS, so the commitment remains valid after modernization (Convertible RI is also possible through exchange, but the procedure is cumbersome, so Compute SP is operationally superior). D repeats the same trap, so the m5 RIs would sit idle again. A is for fixed-AZ capacity and has nothing to do with family flexibility. B gives up the discount. Trap: a family-coupled commitment (Standard RI) on a workload where modernization or technology change is expected is an anti-pattern.
 
 ---
 
 **Question 6.** After the cost team newly bought a large amount of RIs and SPs at the same time, it found that SP utilization falls short of 100%. What is the most likely cause?
 
-A) SP can't inherently reach 100% utilization
+A) SP isn't shared under consolidated billing
 
-B) RIs absorbed (deducted against) the usage first, leaving too little usage for SP to match
+B) Compute SP can't cover Fargate
 
-C) Compute SP can't cover Fargate
+C) RIs absorbed (deducted against) the usage first, leaving too little usage for SP to match
 
-D) SP isn't shared under consolidated billing
+D) SP can't inherently reach 100% utilization
 
-**Answer: B**
-Explanation: The Billing engine applies "specific commitments (RI) first and flexible commitments (SP) later." If you buy too many RIs, they preempt each hour's usage and reduce the remaining usage SP can match, lowering SP utilization. The right direction is to reduce RIs or standardize new commitments on SP. A is wrong (100% is possible with an appropriate commitment). C is wrong (Compute SP includes Fargate). D is wrong (SP is shared under consolidated billing). Trap: for low SP utilization, first suspect "preemption by RI over-commitment," not "insufficient usage."
+**Answer: C**
+Explanation: The Billing engine applies "specific commitments (RI) first and flexible commitments (SP) later." If you buy too many RIs, they preempt each hour's usage and reduce the remaining usage SP can match, lowering SP utilization. The right direction is to reduce RIs or standardize new commitments on SP. D is wrong (100% is possible with an appropriate commitment). B is wrong (Compute SP includes Fargate). A is wrong (SP is shared under consolidated billing). Trap: for low SP utilization, first suspect "preemption by RI over-commitment," not "insufficient usage."
 
 ---
 
 **Question 7.** A company wants to receive commitment-based discounts while minimizing upfront cash outlay. Which payment option is most suitable?
 
-A) All Upfront
+A) Partial Upfront
 
-B) Partial Upfront
+B) All Upfront
 
 C) No Upfront
 
 D) On-Demand with no commitment
 
 **Answer: C**
-Explanation: No Upfront gets the commitment discount while paying in monthly installments over the commitment term with no upfront payment. It fits the requirement to minimize the initial cash burden. A (All Upfront) has the biggest discount but the largest upfront cash outlay. B (Partial) is in between. D gets no discount at all. Trap: "minimize upfront cash + commitment discount" is No Upfront, and "cash-flow headroom + maximum discount" is All Upfront.
+Explanation: No Upfront gets the commitment discount while paying in monthly installments over the commitment term with no upfront payment. It fits the requirement to minimize the initial cash burden. B (All Upfront) has the biggest discount but the largest upfront cash outlay. A (Partial) is in between. D gets no discount at all. Trap: "minimize upfront cash + commitment discount" is No Upfront, and "cash-flow headroom + maximum discount" is All Upfront.

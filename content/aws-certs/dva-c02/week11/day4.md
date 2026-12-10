@@ -139,17 +139,17 @@ AppSync의 **실시간 구독(Subscription)** 은 `@aws_subscribe` 디렉티브�
 
 **문제 1.** 5개의 Lambda를 순서대로 실행하되, 중간 단계 실패 시 이전 작업을 보상(롤백)하고 전체 흐름을 시각적으로 추적해야 한다. 가장 적절한 방법은?
 
-A) 각 Lambda가 다음 Lambda를 직접 invoke하는 체인
+A) SQS로 단계를 연결
 
-B) Step Functions로 오케스트레이션(Retry/Catch + 보상 단계)
+B) 각 Lambda가 다음 Lambda를 직접 invoke하는 체인
 
-C) SQS로 단계를 연결
+C) EventBridge 규칙 체인
 
-D) EventBridge 규칙 체인
+D) Step Functions로 오케스트레이션(Retry/Catch + 보상 단계)
 
-**정답: B**
+**정답: D**
 
-해설: "여러 단계 + 보상(롤백) + 가시성"이 필요하면 **오케스트레이션**(Step Functions)이 답이다. 흐름이 상태 언어로 한곳에 명시되어 시각화·추적되고, Catch로 실패를 잡아 보상 단계(Saga 패턴)로 분기하며, Retry로 자동 재시도한다. A) 직접 체인(코레오그래피)은 흐름이 코드에 흩어져 롤백·추적이 어렵다. C·D는 순서·분기·보상을 명시적으로 관리하기에 부적합하며 가시성이 떨어진다.
+해설: "여러 단계 + 보상(롤백) + 가시성"이 필요하면 **오케스트레이션**(Step Functions)이 답이다. 흐름이 상태 언어로 한곳에 명시되어 시각화·추적되고, Catch로 실패를 잡아 보상 단계(Saga 패턴)로 분기하며, Retry로 자동 재시도한다. B) 직접 체인(코레오그래피)은 흐름이 코드에 흩어져 롤백·추적이 어렵다. A·C는 순서·분기·보상을 명시적으로 관리하기에 부적합하며 가시성이 떨어진다.
 
 ---
 
@@ -203,17 +203,17 @@ D) Wait
 
 **문제 5.** 모바일 앱이 한 화면에 사용자 정보(DynamoDB), 주문 내역(Lambda 경유), 추천(OpenSearch)을 한 번에 효율적으로 가져오고, 주문 상태 변경을 실시간으로 받아야 한다. 적절한 서비스는?
 
-A) API Gateway REST API
+A) AWS AppSync (GraphQL, 다중 리졸버 + 실시간 구독)
 
-B) AWS AppSync (GraphQL, 다중 리졸버 + 실시간 구독)
+B) API Gateway REST API
 
 C) 세 개의 별도 REST 엔드포인트
 
 D) Kinesis
 
-**정답: B**
+**정답: A**
 
-해설: **AppSync**는 한 GraphQL 쿼리에서 필드별로 다른 데이터 소스(DynamoDB·Lambda·OpenSearch)를 리졸버로 매핑해 한 번에 모으고(under-fetching·다중 왕복 해결), `@aws_subscribe`로 WebSocket 실시간 구독을 내장 제공한다. A·C) REST는 엔드포인트마다 고정 응답이라 여러 왕복이 필요하고 실시간 구독이 기본 제공되지 않는다. D) Kinesis는 스트리밍 데이터용이지 클라이언트 데이터 API가 아니다.
+해설: **AppSync**는 한 GraphQL 쿼리에서 필드별로 다른 데이터 소스(DynamoDB·Lambda·OpenSearch)를 리졸버로 매핑해 한 번에 모으고(under-fetching·다중 왕복 해결), `@aws_subscribe`로 WebSocket 실시간 구독을 내장 제공한다. B·C) REST는 엔드포인트마다 고정 응답이라 여러 왕복이 필요하고 실시간 구독이 기본 제공되지 않는다. D) Kinesis는 스트리밍 데이터용이지 클라이언트 데이터 API가 아니다.
 
 ---
 
@@ -235,14 +235,14 @@ D) Express가 더 긴 워크플로에 적합하다
 
 **문제 7.** GraphQL이 모바일 환경에서 REST보다 효율적인 핵심 이유는?
 
-A) GraphQL이 항상 더 빠르다
+A) GraphQL은 캐싱이 필요 없다
 
-B) 클라이언트가 필요한 데이터 모양을 한 쿼리로 선언해 over-fetching과 under-fetching(다중 왕복)을 동시에 줄인다
+B) REST는 모바일에서 동작하지 않는다
 
-C) GraphQL은 캐싱이 필요 없다
+C) 클라이언트가 필요한 데이터 모양을 한 쿼리로 선언해 over-fetching과 under-fetching(다중 왕복)을 동시에 줄인다
 
-D) REST는 모바일에서 동작하지 않는다
+D) GraphQL이 항상 더 빠르다
 
-**정답: B**
+**정답: C**
 
-해설: REST는 엔드포인트마다 고정된 응답을 주므로, 불필요한 필드까지 받는 **over-fetching**과 한 화면에 여러 호출이 필요한 **under-fetching(N+1 왕복)** 이 생긴다. 모바일은 왕복과 데이터 요금이 비싸 이게 문제였고, GraphQL은 클라이언트가 필요한 데이터 모양을 한 쿼리로 선언해 둘을 동시에 줄인다. A) 항상 빠른 건 아니며 서버 측 N+1을 유발할 수 있다. C) 캐싱은 여전히 유용하다(AppSync도 제공). D) REST도 모바일에서 잘 동작한다.
+해설: REST는 엔드포인트마다 고정된 응답을 주므로, 불필요한 필드까지 받는 **over-fetching**과 한 화면에 여러 호출이 필요한 **under-fetching(N+1 왕복)** 이 생긴다. 모바일은 왕복과 데이터 요금이 비싸 이게 문제였고, GraphQL은 클라이언트가 필요한 데이터 모양을 한 쿼리로 선언해 둘을 동시에 줄인다. D) 항상 빠른 건 아니며 서버 측 N+1을 유발할 수 있다. A) 캐싱은 여전히 유용하다(AppSync도 제공). B) REST도 모바일에서 잘 동작한다.

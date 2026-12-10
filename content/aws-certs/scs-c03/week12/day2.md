@@ -322,36 +322,36 @@ AccessDenied 발생
 
 **문제 1.** 프라이빗 서브넷의 EC2가 인터넷을 경유하지 않고 특정 S3 버킷에만 접근해야 하며, 자격증명 하드코딩은 금지다. 가장 적절한 설계는?
 
-A) NAT Gateway로 인터넷 경유 후 액세스 키를 EC2에 저장  
-B) S3 Gateway VPC Endpoint(엔드포인트 정책으로 해당 버킷만) + 버킷 정책 `aws:SourceVpce` 조건 + EC2 인스턴스 프로파일(역할)에 최소 권한  
-C) 퍼블릭 서브넷으로 옮기고 보안 그룹만 잠근다  
-D) IAM 사용자 액세스 키를 환경 변수로 주입  
+A) 퍼블릭 서브넷으로 옮기고 보안 그룹만 잠근다  
+B) NAT Gateway로 인터넷 경유 후 액세스 키를 EC2에 저장  
+C) IAM 사용자 액세스 키를 환경 변수로 주입  
+D) S3 Gateway VPC Endpoint(엔드포인트 정책으로 해당 버킷만) + 버킷 정책 `aws:SourceVpce` 조건 + EC2 인스턴스 프로파일(역할)에 최소 권한  
 
-**정답: B**  
+**정답: D**  
 해설: 인터넷 비경유 프라이빗 접근은 S3 Gateway Endpoint(라우팅 기반·무료)로 처리하고, 엔드포인트 정책으로 대상 버킷을 제한하며, 버킷 정책의 `aws:SourceVpce` 조건으로 그 엔드포인트에서만 접근하게 잠근다. 자격증명은 인스턴스 프로파일(역할)로 임시 발급해 하드코딩을 없앤다. NAT 경유·퍼블릭 이전은 인터넷을 거치고, 액세스 키 저장/주입은 하드코딩 금지 요구를 위반한다.
 
 ---
 
 **문제 2.** Organizations에서 SCP로 특정 리전 외 모든 서비스를 거부했는데, 한 계정의 관리자가 자신에게 IAM full-admin 정책을 붙여도 그 리전에서 동작하지 못한다. 이유는?
 
-A) IAM 정책이 손상됐다  
-B) SCP는 권한 상한선(guardrail)이므로, SCP가 허용하지 않으면 IAM Allow가 있어도 거부된다  
-C) Permission Boundary가 자동 적용됐다  
-D) STS 토큰이 만료됐다  
+A) STS 토큰이 만료됐다  
+B) Permission Boundary가 자동 적용됐다  
+C) SCP는 권한 상한선(guardrail)이므로, SCP가 허용하지 않으면 IAM Allow가 있어도 거부된다  
+D) IAM 정책이 손상됐다  
 
-**정답: B**  
+**정답: C**  
 해설: IAM 평가에서 SCP는 계정 내 모든 주체의 권한 상한을 정하는 guardrail이다. SCP가 해당 리전을 거부하면 IAM identity 정책이 full-admin이어도 실제 권한은 교집합으로 제한되어 거부된다. 정책 손상이나 토큰 만료가 아니며, Permission Boundary는 자동 적용되지 않는다. SCP는 권한을 부여하지 않고 제한만 한다는 원칙의 직접 사례다.
 
 ---
 
 **문제 3.** 서드파티 SaaS가 고객 계정의 리소스를 읽도록 교차 계정 접근을 부여할 때, confused deputy 공격을 방지하는 권장 메커니즘은?
 
-A) SaaS에 IAM 사용자 액세스 키를 발급  
-B) 교차 계정 역할의 trust policy에 SaaS 계정 Principal과 함께 External ID 조건을 추가  
-C) 버킷을 퍼블릭으로 공개  
-D) Security Group으로 SaaS IP를 허용  
+A) 버킷을 퍼블릭으로 공개  
+B) SaaS에 IAM 사용자 액세스 키를 발급  
+C) Security Group으로 SaaS IP를 허용  
+D) 교차 계정 역할의 trust policy에 SaaS 계정 Principal과 함께 External ID 조건을 추가  
 
-**정답: B**  
+**정답: D**  
 해설: 교차 계정 역할 위임 시 trust policy에 External ID 조건을 추가하면, 공격자가 다른 고객 컨텍스트로 역할을 가로채는 confused deputy를 방지한다. 장기 액세스 키 공유는 안티패턴이고, 버킷 공개는 보안을 무너뜨리며, Security Group은 네트워크 통제일 뿐 교차 계정 권한 위임 메커니즘이 아니다.
 
 ---
@@ -370,12 +370,12 @@ D) 라우팅 테이블에서 IP를 차단
 
 **문제 5.** 다음 워크로드 유형과 권장 자격증명 메커니즘의 연결 중 잘못된 것은?
 
-A) EC2 애플리케이션 → 인스턴스 프로파일(IAM 역할)  
+A) 모바일 앱 최종 사용자 → IAM 사용자 액세스 키를 앱에 내장  
 B) EKS 파드 → IRSA / Pod Identity(서비스 계정 ↔ IAM 역할)  
-C) 모바일 앱 최종 사용자 → IAM 사용자 액세스 키를 앱에 내장  
+C) EC2 애플리케이션 → 인스턴스 프로파일(IAM 역할)  
 D) 온프레미스 서버 → IAM Roles Anywhere(X.509 인증서)  
 
-**정답: C**  
+**정답: A**  
 해설: 모바일 앱 최종 사용자에게 IAM 사용자 액세스 키를 내장하는 것은 심각한 안티패턴으로, Cognito Identity Pool을 통해 임시·범위 제한 AWS 자격증명을 부여해야 한다. EC2=인스턴스 프로파일, EKS=IRSA/Pod Identity, 온프레미스=Roles Anywhere는 모두 장기 키를 피하는 올바른 매핑이다.
 
 ---

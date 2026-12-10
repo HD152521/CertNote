@@ -208,49 +208,49 @@ In the next post, we look at JumpStart and transfer learning, which use pre-trai
 
 **Question 1.** With a limited compute budget, you want to find a good hyperparameter combination with as few training runs as possible. Which strategy uses the results of previous trials to choose the next trials intelligently?
 
-A) Grid Search  
+A) Manual search  
 B) Random Search  
-C) Bayesian  
-D) Manual search  
+C) Grid Search  
+D) Bayesian  
 
-**Answer: C**  
-Explanation: Bayesian optimization builds a probabilistic model of promising regions from the trial results so far and picks the next trial where the information value is high, so it finds good values with few trials. A exhaustively covers every combination and is inefficient, B is independent random sampling and relies on luck, and D has no automation benefit.
+**Answer: D**  
+Explanation: Bayesian optimization builds a probabilistic model of promising regions from the trial results so far and picks the next trial where the information value is high, so it finds good values with few trials. C exhaustively covers every combination and is inefficient, B is independent random sampling and relies on luck, and A has no automation benefit.
 
 ---
 
 **Question 2.** A tuning job runs many training jobs and is costly. How can you reduce compute cost by automatically stopping training jobs whose objective metric is clearly hopeless while in progress?
 
 A) Lower max_parallel_jobs to 1  
-B) Set early_stopping_type to Auto  
-C) Change the instance type to a larger one  
+B) Change the instance type to a larger one  
+C) Set early_stopping_type to Auto  
 D) Remove the objective metric  
 
-**Answer: B**  
-Explanation: early_stopping_type='Auto' stops partway through training jobs whose in-progress metric lags behind other trials, saving compute time. A only reduces parallelism and increases total time, C actually increases cost, and D makes tuning itself impossible.
+**Answer: C**  
+Explanation: early_stopping_type='Auto' stops partway through training jobs whose in-progress metric lags behind other trials, saving compute time. A only reduces parallelism and increases total time, B actually increases cost, and D makes tuning itself impossible.
 
 ---
 
 **Question 3.** You finished one tuning job yesterday with the same data and algorithm, and today you want to widen only the hyperparameter ranges slightly and converge faster by reusing the previous results. What are the most suitable feature and type?
 
 A) Warm start, IDENTICAL_DATA_AND_ALGORITHM  
-B) Create a new tuning job from scratch  
-C) Enable only early stopping  
-D) Switch to Grid Search  
+B) Switch to Grid Search  
+C) Create a new tuning job from scratch  
+D) Enable only early stopping  
 
 **Answer: A**  
-Explanation: When the data and algorithm are identical, only the ranges are adjusted, and you want to use the previous tuning results as a starting point, the warm start IDENTICAL_DATA_AND_ALGORITHM type is appropriate. B discards prior knowledge and is inefficient, C is unrelated to reusing results, and D is exhaustive search, which is far from accelerating convergence.
+Explanation: When the data and algorithm are identical, only the ranges are adjusted, and you want to use the previous tuning results as a starting point, the warm start IDENTICAL_DATA_AND_ALGORITHM type is appropriate. C discards prior knowledge and is inefficient, D is unrelated to reusing results, and B is exhaustive search, which is far from accelerating convergence.
 
 ---
 
 **Question 4.** While tuning a deep learning model where a single training run takes several hours, you want a strategy that stops poorly performing configurations early in training and concentrates resources on promising ones. Which search strategy is most suitable?
 
-A) Grid Search  
-B) Hyperband  
-C) Manual search  
-D) Single training job  
+A) Manual search  
+B) Single training job  
+C) Grid Search  
+D) Hyperband  
 
-**Answer: B**  
-Explanation: Hyperband stops poorly performing configurations early during training and redistributes resources to promising configurations, so it is especially efficient for deep learning tuning where training takes a long time. A runs every combination to the end and is inefficient, C has no automation benefit, and D is not tuning.
+**Answer: D**  
+Explanation: Hyperband stops poorly performing configurations early during training and redistributes resources to promising configurations, so it is especially efficient for deep learning tuning where training takes a long time. C runs every combination to the end and is inefficient, A has no automation benefit, and B is not tuning.
 
 ---
 

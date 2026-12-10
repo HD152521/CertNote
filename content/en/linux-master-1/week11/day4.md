@@ -22,6 +22,8 @@
 
 **Check order (memorize absolutely)**: ① Check `/etc/hosts.allow` first → if it matches, **allow and stop**. ② If not found, check `/etc/hosts.deny` → if it matches, **deny**. ③ If it is in neither, **allow by default**. In other words, **allow takes priority over deny**, and if neither applies, the connection passes.
 
+![hosts.allow is checked first and a match allows; otherwise a hosts.deny match denies, and if neither matches access is allowed](/diagrams/en/linux-master-1-w11-tcpwrap-order.svg)
+
 - The file syntax takes the form `service : host`.
 
 ```bash
@@ -329,12 +331,12 @@ Tomorrow we do a comprehensive review of the week.
 
 **Question 1.** Which is the correct order in which TCP Wrapper checks its access control files?
 
-A) Check hosts.deny first, and if not found, check hosts.allow
-B) Check hosts.allow first and allow on a match, and if not found, check hosts.deny
-C) Check both files at the same time and block if there is any deny
-D) Check only hosts.allow and ignore hosts.deny
+A) Check hosts.allow first and allow on a match, and if not found, check hosts.deny
+B) Check hosts.deny first, and if not found, check hosts.allow
+C) Check only hosts.allow and ignore hosts.deny
+D) Check both files at the same time and block if there is any deny
 
-**Answer: B**
+**Answer: A**
 
 Explanation: TCP Wrapper checks `/etc/hosts.allow` first, and if it matches, allows and stops immediately. If it is not there, it checks `/etc/hosts.deny` and denies on a match, and if it is in neither, it allows by default. Therefore allow takes priority over deny.
 
@@ -342,12 +344,12 @@ Explanation: TCP Wrapper checks `/etc/hosts.allow` first, and if it matches, all
 
 **Question 2.** Among the SELinux modes, which one does not block policy violations and only logs them?
 
-A) enforcing
-B) permissive
-C) disabled
-D) targeted
+A) disabled
+B) targeted
+C) enforcing
+D) permissive
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `permissive` mode does not enforce the policy and only records violations in the log, and is used for debugging. `enforcing` actually blocks violations, and `disabled` turns SELinux off entirely. `targeted` is not a mode but one of the policy types.
 
@@ -356,9 +358,9 @@ Explanation: `permissive` mode does not enforce the policy and only records viol
 **Question 3.** Which is the correct command to temporarily switch SELinux to permissive mode?
 
 A) setenforce 0
-B) setenforce 1
-C) getenforce 0
-D) sestatus permissive
+B) getenforce 0
+C) sestatus permissive
+D) setenforce 1
 
 **Answer: A**
 
@@ -368,12 +370,12 @@ Explanation: `setenforce 0` switches temporarily to permissive and `setenforce 1
 
 **Question 4.** Among the files under `/var/log`, which holds the failed login records and must be viewed with the `lastb` command?
 
-A) /var/log/wtmp
-B) /var/log/btmp
-C) /var/log/messages
-D) /var/log/secure
+A) /var/log/btmp
+B) /var/log/secure
+C) /var/log/wtmp
+D) /var/log/messages
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `btmp` is a binary file holding failed login records and is viewed with `lastb`. `wtmp` holds successful login records (`last`), `messages` is the general system messages (text), and `secure` is the authentication-related log (text). wtmp/btmp are binary, so opening them with cat looks garbled.
 
@@ -381,12 +383,12 @@ Explanation: `btmp` is a binary file holding failed login records and is viewed 
 
 **Question 5.** Which is the correct interpretation of the `mail.err /var/log/maillog` setting in rsyslog.conf?
 
-A) It records exactly the err level of the mail facility only
-B) It records the err level and above (err, crit, alert, emerg) of the mail facility
-C) It records err of all facilities
-D) It excludes the mail facility from the log
+A) It records the err level and above (err, crit, alert, emerg) of the mail facility
+B) It records err of all facilities
+C) It excludes the mail facility from the log
+D) It records exactly the err level of the mail facility only
 
-**Answer: B**
+**Answer: A**
 
 Explanation: When you specify a priority, all messages at that level **and above** are recorded. So `mail.err` catches err, crit, alert, and emerg. To catch exactly that level only, you must add `=` as in `mail.=err`, and exclusion is `mail.none`.
 
@@ -394,12 +396,12 @@ Explanation: When you specify a priority, all messages at that level **and above
 
 **Question 6.** In a logrotate configuration, which directive specifies the number of old log files to keep?
 
-A) compress
-B) rotate
-C) missingok
-D) notifempty
+A) rotate
+B) notifempty
+C) compress
+D) missingok
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `rotate N` specifies the number of old logs to keep, and beyond N the oldest log is deleted. `compress` compresses rotated logs, `missingok` does not raise an error if the log is missing, and `notifempty` is an option that does not rotate if the log is empty.
 
@@ -407,12 +409,12 @@ Explanation: `rotate N` specifies the number of old logs to keep, and beyond N t
 
 **Question 7.** Which is the correct option for checking a file's security context in SELinux?
 
-A) ls -l
-B) ls -Z
-C) ls -a
-D) ls -i
+A) ls -a
+B) ls -i
+C) ls -l
+D) ls -Z
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `ls -Z` displays a file's SELinux security context (`user:role:type:level`). You view processes with `ps -Z`. `ls -l` shows ordinary permissions, `ls -a` includes hidden files, and `ls -i` shows inode numbers.
 

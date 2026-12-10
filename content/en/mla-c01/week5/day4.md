@@ -252,10 +252,10 @@ In the next lesson we review the whole of Week 5 — custom training, distribute
 
 **Question 1.** You are evaluating a model on a highly imbalanced dataset in which fraudulent transactions are 1% of the total. Which of the following is the LEAST appropriate metric for judging model performance?
 
-A) F1 score  
-B) Recall  
+A) AUC-PR  
+B) F1 score  
 C) Plain accuracy  
-D) AUC-PR  
+D) Recall  
 
 **Answer: C**  
 Explanation: With a 1% positive imbalance, simply predicting "everything is legitimate" yields 99% accuracy, so accuracy distorts model quality. F1, recall, and AUC-PR reflect how well the rare positives are caught and so suit imbalanced evaluation; therefore the least appropriate is plain accuracy.
@@ -264,48 +264,48 @@ Explanation: With a 1% positive imbalance, simply predicting "everything is legi
 
 **Question 2.** In a cancer screening model, missing actual patients (false negatives) is the most dangerous. Which metric should be raised first?
 
-A) Precision  
-B) Recall  
-C) Training speed  
-D) GPU utilization  
+A) Recall  
+B) Training speed  
+C) GPU utilization  
+D) Precision  
 
-**Answer: B**  
-Explanation: Recall is the proportion of actual positives (patients) that the model catches, and it is prioritized in situations where misses are unacceptable (minimizing false negatives). A is a metric for reducing false positives and has a different focus, and C and D are related to training efficiency and resources rather than being evaluation metrics.
+**Answer: A**  
+Explanation: Recall is the proportion of actual positives (patients) that the model catches, and it is prioritized in situations where misses are unacceptable (minimizing false negatives). D is a metric for reducing false positives and has a different focus, and B and C are related to training efficiency and resources rather than being evaluation metrics.
 
 ---
 
 **Question 3.** A model has 99% training accuracy but 70% validation accuracy, a large gap between the two. What are the diagnosis and the appropriate mitigation?
 
-A) Underfitting, so make the model simpler  
-B) Overfitting, so apply regularization, dropout, data augmentation, and early stopping  
+A) Overfitting, so apply regularization, dropout, data augmentation, and early stopping  
+B) Underfitting, so make the model simpler  
 C) It is normal, so deploy as is  
 D) Use the training data as-is for validation too  
 
-**Answer: B**  
-Explanation: High training performance, low validation performance, and a large gap is classic overfitting, and generalization is improved with regularization, dropout, augmentation, and early stopping. A is a remedy for underfitting, so its direction is the opposite, C ignores the generalization failure, and D is a flawed evaluation that causes data leakage.
+**Answer: A**  
+Explanation: High training performance, low validation performance, and a large gap is classic overfitting, and generalization is improved with regularization, dropout, augmentation, and early stopping. B is a remedy for underfitting, so its direction is the opposite, C ignores the generalization failure, and D is a flawed evaluation that causes data leakage.
 
 ---
 
 **Question 4.** In a regression model, you want to evaluate and optimize so as to avoid large errors by strongly penalizing rarely occurring large prediction errors. Which metric is appropriate?
 
-A) MAE  
-B) RMSE  
+A) Recall  
+B) MAE  
 C) Accuracy  
-D) Recall  
+D) RMSE  
 
-**Answer: B**  
-Explanation: RMSE squares the errors, so it imposes a larger penalty on large errors and suits the goal of avoiding them. A (MAE) is linear in the error and therefore relatively insensitive to large errors, and C and D are classification metrics that do not fit regression evaluation.
+**Answer: D**  
+Explanation: RMSE squares the errors, so it imposes a larger penalty on large errors and suits the goal of avoiding them. B (MAE) is linear in the error and therefore relatively insensitive to large errors, and C and A are classification metrics that do not fit regression evaluation.
 
 ---
 
 **Question 5.** With little data, the evaluation from a single train/test split fluctuates greatly depending on the luck of the split. What is a method for stable evaluation?
 
-A) Average the performance over multiple splits with k-fold cross-validation  
-B) Include the test set in training  
-C) Skip evaluation and deploy right away  
-D) Make training and testing use the same data  
+A) Make training and testing use the same data  
+B) Skip evaluation and deploy right away  
+C) Include the test set in training  
+D) Average the performance over multiple splits with k-fold cross-validation  
 
-**Answer: A**  
-Explanation: k-fold cross-validation splits the data into multiple folds, alternately validating and training, and averages the results to reduce evaluation variance and use limited data efficiently. B and D inflate performance through data leakage, and C is a wrong choice that gives up evaluation itself.
+**Answer: D**  
+Explanation: k-fold cross-validation splits the data into multiple folds, alternately validating and training, and averages the results to reduce evaluation variance and use limited data efficiently. C and A inflate performance through data leakage, and B is a wrong choice that gives up evaluation itself.
 
 ---

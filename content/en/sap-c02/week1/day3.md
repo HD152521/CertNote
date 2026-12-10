@@ -204,58 +204,58 @@ Explanation: SGs are stateful so outbound is automatically allowed, making A irr
 
 **Question 3.** A company's S3 traffic goes through a NAT Gateway and incurs cost. The most efficient solution?
 
-A) Add an Interface Endpoint
-B) Add a Gateway Endpoint
+A) Add a Gateway Endpoint
+B) Add an Interface Endpoint
 C) Set up VPC Peering
 D) Enable S3 Transfer Acceleration
 
-**Answer: B**
-Explanation: S3 and DynamoDB get Gateway Endpoints for free. Interface Endpoints (A) are for other services and have an hourly cost. C is for VPC-to-VPC communication. D is global acceleration, not a private path. Adding a Gateway Endpoint auto-registers a prefix list in the Route Table, switching S3 traffic to a private path.
+**Answer: A**
+Explanation: S3 and DynamoDB get Gateway Endpoints for free. Interface Endpoints (B) are for other services and have an hourly cost. C is for VPC-to-VPC communication. D is global acceleration, not a private path. Adding a Gateway Endpoint auto-registers a prefix list in the Route Table, switching S3 traffic to a private path.
 
 ---
 
 **Question 4.** How can a SaaS make its service usable via private IPs inside customer VPCs?
 
-A) Cross-Region VPC Peering
-B) PrivateLink + Network Load Balancer + Endpoint Service
+A) PrivateLink + Network Load Balancer + Endpoint Service
+B) Cross-Region VPC Peering
 C) Transit Gateway sharing
 D) Direct Connect Public VIF
 
-**Answer: B**
-Explanation: PrivateLink is the standard pattern: the SaaS registers its service behind an NLB as an Endpoint Service, and customers access it via Interface Endpoints. Snowflake, MongoDB Atlas, and Datadog all use this approach. A and C expose bidirectional routing, making them unsuitable for the SaaS model. D is for on-premises.
+**Answer: A**
+Explanation: PrivateLink is the standard pattern: the SaaS registers its service behind an NLB as an Endpoint Service, and customers access it via Interface Endpoints. Snowflake, MongoDB Atlas, and Datadog all use this approach. B and C expose bidirectional routing, making them unsuitable for the SaaS model. D is for on-premises.
 
 ---
 
 **Question 5.** A company wants to prevent CIDR conflicts across a 200-account environment. The most efficient method?
 
-A) Each team decides its own CIDR
-B) Manage the company-wide CIDR pool with AWS IPAM (IP Address Manager)
-C) Manage CIDR allocations in an Excel sheet
-D) Track CIDRs with Route 53
+A) Manage the company-wide CIDR pool with AWS IPAM (IP Address Manager)
+B) Manage CIDR allocations in an Excel sheet
+C) Track CIDRs with Route 53
+D) Each team decides its own CIDR
 
-**Answer: B**
-Explanation: IPAM launched in 2021. Integrated with Organizations, it automatically tracks, allocates, and prevents duplication of VPC CIDRs across all accounts. C is manual management prone to mistakes. Trade-off: IPAM has an additional cost (about $0.27 per IP per month), but that's negligible compared to the cost of a CIDR conflict incident in a multi-account environment.
+**Answer: A**
+Explanation: IPAM launched in 2021. Integrated with Organizations, it automatically tracks, allocates, and prevents duplication of VPC CIDRs across all accounts. B is manual management prone to mistakes. Trade-off: IPAM has an additional cost (about $0.27 per IP per month), but that's negligible compared to the cost of a CIDR conflict incident in a multi-account environment.
 
 ---
 
 **Question 6.** A company suspects the outbound traffic of its production VPC. To trace and analyze all packets?
 
 A) Run tcpdump on EC2
-B) Send VPC Flow Logs to S3 and analyze with Athena
+B) Trace packets with CloudTrail
 C) Enabling GuardDuty alone is enough
-D) Trace packets with CloudTrail
+D) Send VPC Flow Logs to S3 and analyze with Athena
 
-**Answer: B**
-Explanation: Flow Logs record the 5-tuple and outcome for all ENIs. Analyze with SQL via S3 + Athena. A is hard to apply to 100+ instances one by one. C is pattern matching, not raw data. D traces API calls, not packets.
+**Answer: D**
+Explanation: Flow Logs record the 5-tuple and outcome for all ENIs. Analyze with SQL via S3 + Athena. A is hard to apply to 100+ instances one by one. C is pattern matching, not raw data. B traces API calls, not packets.
 
 ---
 
 **Question 7.** What is the difference between SG ID references and CIDR references?
 
-A) SG ID references only work within the same VPC or Peered VPCs
-B) CIDR references are faster
-C) No difference
-D) SG ID references are only possible for inbound
+A) No difference
+B) SG ID references are only possible for inbound
+C) CIDR references are faster
+D) SG ID references only work within the same VPC or Peered VPCs
 
-**Answer: A**
+**Answer: D**
 Explanation: SG ID references work within the same region in the same VPC or Peered VPCs. There are some constraints when crossing a TGW. The reason they carry less operational burden than CIDRs is that even if IPs change, the rules apply automatically as long as the SG stays the same. The standard pattern for 3-tier architectures.

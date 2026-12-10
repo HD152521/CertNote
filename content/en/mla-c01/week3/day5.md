@@ -239,58 +239,58 @@ Next week (Week 4) we move into full-scale model training, tuning, and evaluatio
 
 A) Amazon Athena  
 B) SageMaker Data Wrangler  
-C) Amazon Kinesis  
-D) AWS DMS  
+C) AWS DMS  
+D) Amazon Kinesis  
 
 **Answer: B**  
-Explanation: Data Wrangler performs data import, transformation, and analysis visually without code and ensures reproducibility by exporting the flow to a Processing Job, Pipeline, or Feature Store. Athena (A) is a SQL query tool, Kinesis (C) is stream ingestion, and DMS (D) is database replication, none of which is for visual feature transformation.
+Explanation: Data Wrangler performs data import, transformation, and analysis visually without code and ensures reproducibility by exporting the flow to a Processing Job, Pipeline, or Feature Store. Athena (A) is a SQL query tool, Kinesis (D) is stream ingestion, and DMS (C) is database replication, none of which is for visual feature transformation.
 
 ---
 
 **Question 2.** The training pipeline and the inference server each compute "average purchase amount over the last 30 days," and subtle differences degraded performance. Which service fundamentally prevents this by having both share the same feature definition?
 
 A) Amazon Athena  
-B) SageMaker Feature Store  
-C) SageMaker Model Monitor  
-D) AWS Glue Crawler  
+B) SageMaker Model Monitor  
+C) AWS Glue Crawler  
+D) SageMaker Feature Store  
 
-**Answer: B**  
-Explanation: Feature Store defines and stores a feature once so that training (offline) and inference (online) share the same values, eliminating training/serving skew at the source. Athena (A) is for queries, Model Monitor (C) detects post-deployment drift, and Glue Crawler (D) infers schemas, so their purposes differ from guaranteeing feature consistency.
+**Answer: D**  
+Explanation: Feature Store defines and stores a feature once so that training (offline) and inference (online) share the same values, eliminating training/serving skew at the source. Athena (A) is for queries, Model Monitor (B) detects post-deployment drift, and Glue Crawler (C) infers schemas, so their purposes differ from guaranteeing feature consistency.
 
 ---
 
 **Question 3.** When applying StandardScaler to numeric features, what is the correct way to prevent data leakage?
 
-A) Fit on train and test together  
+A) Fit on test and transform train  
 B) Fit on train only and apply only transform to test  
-C) Fit on test and transform train  
+C) Fit on train and test together  
 D) Fit anew every time  
 
 **Answer: B**  
-Explanation: The scaler must be fit only with the statistics (mean and standard deviation) of the train data and then only transform test with them, which prevents test information from leaking into training. Fitting on everything (A) or fitting on test (C) causes leakage, and fitting anew every time (D) makes the train/test transformation basis differ.
+Explanation: The scaler must be fit only with the statistics (mean and standard deviation) of the train data and then only transform test with them, which prevents test information from leaking into training. Fitting on everything (C) or fitting on test (A) causes leakage, and fitting anew every time (D) makes the train/test transformation basis differ.
 
 ---
 
 **Question 4.** Which of the following is correct about the analysis SageMaker Clarify performs before training (pre-training)?
 
 A) Measures endpoint latency  
-B) Measures data bias between groups (CI, DPL, etc.) based on a sensitive attribute (facet)  
+B) Calculates instance costs  
 C) Deploys the model automatically  
-D) Calculates instance costs  
+D) Measures data bias between groups (CI, DPL, etc.) based on a sensitive attribute (facet)  
 
-**Answer: B**  
-Explanation: Clarify's pre-training analysis specifies a sensitive attribute (facet) such as gender or race and measures data bias metrics such as sample imbalance between groups (Class Imbalance) and the difference in positive label proportions (DPL). Measuring latency (A) or cost (D) and automatic deployment (C) are not Clarify's bias analysis features.
+**Answer: D**  
+Explanation: Clarify's pre-training analysis specifies a sensitive attribute (facet) such as gender or race and measures data bias metrics such as sample imbalance between groups (Class Imbalance) and the difference in positive label proportions (DPL). Measuring latency (A) or cost (B) and automatic deployment (C) are not Clarify's bias analysis features.
 
 ---
 
 **Question 5.** Across this week, what is the most appropriate common cause of the problem where "evaluation looks good but performance collapses at deployment"?
 
 A) The instance type is too small  
-B) Data leakage (transformation leakage, resampling before splitting, using future values, etc.)  
-C) The model has too few parameters  
+B) The model has too few parameters  
+C) Data leakage (transformation leakage, resampling before splitting, using future values, etc.)  
 D) The S3 bucket name is too long  
 
-**Answer: B**  
-Explanation: Data leakage, such as transformation leakage from fitting on test, resampling before splitting, and future leakage from using future values as features, all produce the same symptom of high performance in training and validation that collapses at deployment. Instance type (A), parameter count (C), and bucket name (D) are unrelated to the cause of this generalization failure.
+**Answer: C**  
+Explanation: Data leakage, such as transformation leakage from fitting on test, resampling before splitting, and future leakage from using future values as features, all produce the same symptom of high performance in training and validation that collapses at deployment. Instance type (A), parameter count (B), and bucket name (D) are unrelated to the cause of this generalization failure.
 
 ---

@@ -166,46 +166,46 @@ Compressing all of the week's traps into "A vs. B" form gives this. Even recalli
 
 **Question 1.** You are building a Q&A chatbot based on an internal wiki. You must minimize operational burden, the data must not traverse the internet, and customer PII must not be exposed in answers. The documents are updated frequently. What is the most suitable configuration?
 
-A) Host an open-source LLM directly on a SageMaker Endpoint and fine-tune it with the wiki
+A) Bedrock Knowledge Bases + Guardrails + VPC Interface Endpoint (PrivateLink)
 
-B) Bedrock Knowledge Bases + Guardrails + VPC Interface Endpoint (PrivateLink)
+B) Return search results with Amazon Kendra alone
 
-C) Return search results with Amazon Kendra alone
+C) Host an open-source LLM directly on a SageMaker Endpoint and fine-tune it with the wiki
 
 D) Build your own RAG with OpenSearch + Lambda
 
-**Answer: B**
-Explanation: Knowledge Bases minimizes operational burden as managed RAG and reflects document updates immediately, Guardrails masks PII, and PrivateLink guarantees calls that do not traverse the internet. The three conditions (minimal operational burden, no internet traversal, PII blocking) map precisely to Knowledge Bases, PrivateLink, and Guardrails respectively. A (fine-tuning) is almost always wrong for an internal chatbot because retraining is slow and expensive for frequently updated documents and has source and hallucination problems. C (Kendra) gives only search results, not generative conversational answers. D builds RAG yourself, so operational burden is high. Trap: "internal-document chatbot + minimal operational burden" is Knowledge Bases; fine-tuning is wrong.
+**Answer: A**
+Explanation: Knowledge Bases minimizes operational burden as managed RAG and reflects document updates immediately, Guardrails masks PII, and PrivateLink guarantees calls that do not traverse the internet. The three conditions (minimal operational burden, no internet traversal, PII blocking) map precisely to Knowledge Bases, PrivateLink, and Guardrails respectively. C (fine-tuning) is almost always wrong for an internal chatbot because retraining is slow and expensive for frequently updated documents and has source and hallucination problems. B (Kendra) gives only search results, not generative conversational answers. D builds RAG yourself, so operational burden is high. Trap: "internal-document chatbot + minimal operational burden" is Knowledge Bases; fine-tuning is wrong.
 
 ---
 
 **Question 2.** You want to cut GPU training cost as much as possible, but a multi-day training run must complete even if Spot instances are reclaimed. How do you configure it?
 
-A) Commit to a 1-year Reserved Instance training cluster to lower the hourly rate and complete without interruption
+A) Managed Spot Training + Checkpoint (checkpoint_s3_uri)
 
-B) Managed Spot Training + Checkpoint (checkpoint_s3_uri)
+B) Commit to a 1-year Reserved Instance training cluster to lower the hourly rate and complete without interruption
 
-C) Get a commitment discount with Compute Savings Plans and configure automatic fallback to On-Demand when reclaimed
+C) Train on On-Demand but cache results every epoch to shorten restart time
 
-D) Train on On-Demand but cache results every epoch to shorten restart time
+D) Get a commitment discount with Compute Savings Plans and configure automatic fallback to On-Demand when reclaimed
 
-**Answer: B**
-Explanation: Managed Spot Training uses Spot discounted by up to 90%, and Checkpoint resumes from the last saved point upon reclamation so the long training completes. Spot training without checkpoints loses everything on a single reclamation in a long job and almost never completes, so the two are always used together (the checkpoint-restart pattern of distributed systems). A and C are commitment discounts that fall short of 90% and are unrelated to interruption recovery. D yields no cost savings. Trap: "training 90% savings + interruption recovery" is Spot + Checkpoint.
+**Answer: A**
+Explanation: Managed Spot Training uses Spot discounted by up to 90%, and Checkpoint resumes from the last saved point upon reclamation so the long training completes. Spot training without checkpoints loses everything on a single reclamation in a long job and almost never completes, so the two are always used together (the checkpoint-restart pattern of distributed systems). B and D are commitment discounts that fall short of 90% and are unrelated to interruption recovery. C yields no cost savings. Trap: "training 90% savings + interruption recovery" is Spot + Checkpoint.
 
 ---
 
 **Question 3.** A model analyzes 800 MB satellite images uploaded by users, and inference takes about 5 minutes. A synchronous response times out, and traffic is irregular. What is the most suitable inference option?
 
-A) Real-Time Endpoint
+A) Serverless Inference
 
-B) Serverless Inference
+B) Real-Time Endpoint
 
-C) Async Inference
+C) Batch Transform
 
-D) Batch Transform
+D) Async Inference
 
-**Answer: C**
-Explanation: Async Inference is queue-based, supports payloads up to 1 GB and long processing times, and writes results to S3. Internally it enqueues the request, gives an immediate acceptance response, and runs inference in the background, bypassing the synchronous timeout. 800 MB (> 6 MB) and 5 minutes (> 60 seconds) exceed the payload and timeout limits of Real-Time/Serverless. D (Batch Transform) is a whole-dataset bulk processing type, not a per-user-upload request-response type. Trap: "large payload + long inference + per request" is Async; "dataset in bulk" is Batch.
+**Answer: D**
+Explanation: Async Inference is queue-based, supports payloads up to 1 GB and long processing times, and writes results to S3. Internally it enqueues the request, gives an immediate acceptance response, and runs inference in the background, bypassing the synchronous timeout. 800 MB (> 6 MB) and 5 minutes (> 60 seconds) exceed the payload and timeout limits of Real-Time/Serverless. C (Batch Transform) is a whole-dataset bulk processing type, not a per-user-upload request-response type. Trap: "large payload + long inference + per request" is Async; "dataset in bulk" is Batch.
 
 ---
 
@@ -213,134 +213,134 @@ Explanation: Async Inference is queue-based, supports payloads up to 1 GB and lo
 
 A) Canary deployment
 
-B) A/B Test (Production Variants)
+B) Shadow Endpoint (Shadow Testing)
 
-C) Shadow Endpoint (Shadow Testing)
+C) A/B Test (Production Variants)
 
 D) Multi-Model Endpoint
 
-**Answer: C**
-Explanation: A Shadow Endpoint duplicates (mirrors) production traffic to the new model but does not return the output to users, so it validates the new model with zero impact. A (Canary) and B (A/B) have some users actually receive the new model's responses, contradicting the "no impact" condition. D is multi-model serving for cost optimization, not a deployment validation strategy. Trap: "mirror and compare without impact" is Shadow; "split real traffic" is A/B.
+**Answer: B**
+Explanation: A Shadow Endpoint duplicates (mirrors) production traffic to the new model but does not return the output to users, so it validates the new model with zero impact. A (Canary) and C (A/B) have some users actually receive the new model's responses, contradicting the "no impact" condition. D is multi-model serving for cost optimization, not a deployment validation strategy. Trap: "mirror and compare without impact" is Shadow; "split real traffic" is A/B.
 
 ---
 
 **Question 5.** You want to automatically detect the gradual decline of a production model's actual prediction accuracy. The actual answers (labels) can be obtained. Which monitoring is it?
 
-A) Model Monitor Data Quality, comparing input feature distributions against a baseline to detect the accuracy decline
+A) Export prediction values only as a CloudWatch Custom Metric and set a threshold alarm
 
 B) Model Monitor Model Quality
 
-C) SageMaker Clarify's Bias Drift monitor tracking only per-group bias changes
+C) Model Monitor Data Quality, comparing input feature distributions against a baseline to detect the accuracy decline
 
-D) Export prediction values only as a CloudWatch Custom Metric and set a threshold alarm
+D) SageMaker Clarify's Bias Drift monitor tracking only per-group bias changes
 
 **Answer: B**
-Explanation: Model Quality compares actual labels with predictions to detect declines in accuracy, precision, and recall (concept drift), and is used when labels can be obtained. A (Data Quality) looks only at input distributions and does not know actual accuracy (it is for early warning without labels). C is for bias, and D is not automatic ML drift detection. Trap: "actual accuracy decline + labels available" is Model Quality; "early detection without labels" is Data Quality.
+Explanation: Model Quality compares actual labels with predictions to detect declines in accuracy, precision, and recall (concept drift), and is used when labels can be obtained. C (Data Quality) looks only at input distributions and does not know actual accuracy (it is for early warning without labels). D is for bias, and A is not automatic ML drift detection. Trap: "actual accuracy decline + labels available" is Model Quality; "early detection without labels" is Data Quality.
 
 ---
 
 **Question 6.** You are building a pipeline that automatically extracts line items, amounts, and taxes from tens of thousands of supplier PDF invoices per month, masks the contact person's PII in the extracted text, and stores it in DynamoDB. Which combination?
 
-A) Rekognition + Macie
+A) Comprehend + Kendra
 
-B) Textract AnalyzeExpense + Comprehend DetectPiiEntities
+B) Rekognition + Macie
 
-C) Comprehend + Kendra
+C) Lambda Tesseract + regular expressions
 
-D) Lambda Tesseract + regular expressions
+D) Textract AnalyzeExpense + Comprehend DetectPiiEntities
 
-**Answer: B**
-Explanation: AnalyzeExpense is dedicated to invoices and receipts and semantically extracts line items, amounts, and taxes accurately, and PII in the extracted arbitrary text is detected and masked with Comprehend. A (Rekognition) is for image objects and Macie is for scanning data stored in S3, so they are unsuitable for in-flight text PII. C (Kendra) is for search. D has a build-it-yourself burden and inferior accuracy (regexes break when forms change). Trap: invoices = AnalyzeExpense (dedicated), text PII = Comprehend (if stored in S3, Macie).
+**Answer: D**
+Explanation: AnalyzeExpense is dedicated to invoices and receipts and semantically extracts line items, amounts, and taxes accurately, and PII in the extracted arbitrary text is detected and masked with Comprehend. B (Rekognition) is for image objects and Macie is for scanning data stored in S3, so they are unsuitable for in-flight text PII. A (Kendra) is for search. C has a build-it-yourself burden and inferior accuracy (regexes break when forms change). Trap: invoices = AnalyzeExpense (dedicated), text PII = Comprehend (if stored in S3, Macie).
 
 ---
 
 **Question 7.** You must mask national ID numbers and card numbers in LLM chatbot responses and block violent and hateful expressions. What is the most suitable?
 
-A) AWS WAF
+A) Amazon Macie
 
 B) Bedrock Guardrails
 
-C) Amazon Macie
+C) AWS WAF
 
 D) Comprehend + Lambda post-processing
 
 **Answer: B**
-Explanation: Bedrock Guardrails are safety filters specialized for LLM input and output, providing PII masking, harmful content filtering, denied topics, and prompt injection defense as a managed service (a "WAF for LLMs"). A (WAF) defends against HTTP web attacks, C (Macie) is for PII in S3, and D carries a large build burden and weak harmful-content detection. Even for the same "PII," the answer splits: for LLM responses it is Guardrails, for data stored in S3 it is Macie, and for text in flight it is Comprehend. Trap: "block PII and harmful content in LLM responses" is Guardrails.
+Explanation: Bedrock Guardrails are safety filters specialized for LLM input and output, providing PII masking, harmful content filtering, denied topics, and prompt injection defense as a managed service (a "WAF for LLMs"). C (WAF) defends against HTTP web attacks, A (Macie) is for PII in S3, and D carries a large build burden and weak harmful-content detection. Even for the same "PII," the answer splits: for LLM responses it is Guardrails, for data stored in S3 it is Macie, and for text in flight it is Comprehend. Trap: "block PII and harmful content in LLM responses" is Guardrails.
 
 ---
 
 **Question 8.** Which most accurately describes the difference between SageMaker Feature Store's Online Store and Offline Store?
 
-A) Online = S3 for training, Offline = DynamoDB for inference
+A) The two are identical, only the names differ
 
 B) Online = DynamoDB-based low-latency for real-time inference, Offline = S3-based for training and analysis
 
-C) The two are identical, only the names differ
+C) Online = S3 for training, Offline = DynamoDB for inference
 
 D) Offline = real-time inference, Online = batch analysis
 
 **Answer: B**
-Explanation: The Online Store is DynamoDB-based and provides millisecond single-record lookups for real-time inference, while the Offline Store is S3 + Glue-based and holds large volumes of historical data for training, batch, and analysis. The two are automatically synchronized from a single feature definition, ensuring training/inference feature consistency (preventing train-serve skew). A has the uses swapped, and C and D are incorrect statements. Trap: Online = DDB low-latency inference, Offline = S3 training.
+Explanation: The Online Store is DynamoDB-based and provides millisecond single-record lookups for real-time inference, while the Offline Store is S3 + Glue-based and holds large volumes of historical data for training, batch, and analysis. The two are automatically synchronized from a single feature definition, ensuring training/inference feature consistency (preventing train-serve skew). C has the uses swapped, and A and D are incorrect statements. Trap: Online = DDB low-latency inference, Offline = S3 training.
 
 ---
 
 **Question 9.** When an automatically trained model passes an accuracy threshold (> 0.9), it must be registered in the registry, and when a data scientist approves it, it must be deployed to the endpoint automatically without human intervention. What is the configuration?
 
-A) Operate every step manually
+A) Model Registry approval status + EventBridge (Approved) → Lambda deployment
 
-B) Model Registry approval status + EventBridge (Approved) → Lambda deployment
+B) CodeDeploy manual approval
 
-C) CodeDeploy manual approval
+C) CloudFormation manual deployment
 
-D) CloudFormation manual deployment
+D) Operate every step manually
 
-**Answer: B**
-Explanation: Model Registry provides an approval gate (Pending/Approved/Rejected), and the Approved event is caught with EventBridge to automatically trigger a Lambda deployment. The hybrid governance of "human approval + automatic deployment after approval" is the ML deployment standard. A, C, and D either lack automation or miss model version and lineage governance. Trap: "review approval + automatic deployment" is Model Registry + EventBridge.
+**Answer: A**
+Explanation: Model Registry provides an approval gate (Pending/Approved/Rejected), and the Approved event is caught with EventBridge to automatically trigger a Lambda deployment. The hybrid governance of "human approval + automatic deployment after approval" is the ML deployment standard. D, B, and C either lack automation or miss model version and lineage governance. Trap: "review approval + automatic deployment" is Model Registry + EventBridge.
 
 ---
 
 **Question 10.** Inference throughput is high, but to reduce cost you want to use AWS's own-designed inference-dedicated chip instead of NVIDIA GPUs. Which chip?
 
-A) Trainium (Trn1)
+A) Graviton
 
-B) Inferentia (Inf1/Inf2)
+B) F1 FPGA
 
-C) Graviton
+C) Inferentia (Inf1/Inf2)
 
-D) F1 FPGA
+D) Trainium (Trn1)
 
-**Answer: B**
-Explanation: Inferentia is an inference-dedicated ASIC designed by AWS that delivers the same throughput at lower cost than GPUs. The fact that AWS deliberately designed the training chip (Trainium) and the inference chip (Inferentia) separately is the basis of the answer. A (Trainium) is training-only, C (Graviton) is a general-purpose ARM CPU (not inference-dedicated), and D (F1 FPGA) is for custom hardware acceleration, not an ML inference-dedicated chip. Trap: inference = Inferentia, training = Trainium, general-purpose CPU = Graviton.
+**Answer: C**
+Explanation: Inferentia is an inference-dedicated ASIC designed by AWS that delivers the same throughput at lower cost than GPUs. The fact that AWS deliberately designed the training chip (Trainium) and the inference chip (Inferentia) separately is the basis of the answer. D (Trainium) is training-only, A (Graviton) is a general-purpose ARM CPU (not inference-dedicated), and B (F1 FPGA) is for custom hardware acceleration, not an ML inference-dedicated chip. Trap: inference = Inferentia, training = Trainium, general-purpose CPU = Graviton.
 
 ---
 
 **Question 11.** When a production model's input distribution deviates from the training baseline beyond a threshold, you want to run the retraining pipeline automatically without human intervention. Labels arrive late. What is the full connection?
 
-A) Model Quality monitor → manual retraining
+A) Config rule → SNS notification only
 
-B) Model Monitor Data Quality (drift) → EventBridge → re-run SageMaker Pipeline
+B) A Lambda cron that unconditionally retrains every day
 
-C) A Lambda cron that unconditionally retrains every day
+C) Model Monitor Data Quality (drift) → EventBridge → re-run SageMaker Pipeline
 
-D) Config rule → SNS notification only
+D) Model Quality monitor → manual retraining
 
-**Answer: B**
-Explanation: Because labels are late, input distribution drift is detected with Data Quality, which needs no labels, and when the threshold is exceeded, EventBridge triggers a SageMaker Pipeline re-run, closing the retraining loop automatically. A (Model Quality) needs labels, so it is late and manual. C is unconditional retraining unrelated to drift and wastes cost. D has only a notification and no retraining. Trap: "labels late + automatic retraining on drift" is Data Quality + EventBridge + Pipelines.
+**Answer: C**
+Explanation: Because labels are late, input distribution drift is detected with Data Quality, which needs no labels, and when the threshold is exceeded, EventBridge triggers a SageMaker Pipeline re-run, closing the retraining loop automatically. D (Model Quality) needs labels, so it is late and manual. B is unconditional retraining unrelated to drift and wastes cost. A has only a notification and no retraining. Trap: "labels late + automatic retraining on drift" is Data Quality + EventBridge + Pipelines.
 
 ---
 
 **Question 12.** You want to express an ML workflow flowing from preprocessing, training, tuning, evaluation, registration, and deployment as a DAG, and you need per-step lineage, experiment tracking, and caching of unchanged steps. What is the most suitable orchestrator?
 
-A) AWS Step Functions
+A) SageMaker Pipelines
 
-B) SageMaker Pipelines
+B) AWS Glue Workflow
 
-C) Amazon MWAA (Airflow)
+C) AWS Step Functions
 
-D) AWS Glue Workflow
+D) Amazon MWAA (Airflow)
 
-**Answer: B**
-Explanation: SageMaker Pipelines is an ML-specific DAG that provides training/tuning/evaluation/registration steps, Model Registry integration, automatic Lineage tracking, and step caching out of the box. A (Step Functions) is a general-purpose workflow with weak ML lineage and experiment tracking, C (MWAA) is for complex scheduling and Airflow migration, and D (Glue Workflow) is for ETL and has no ML lineage or experiment tracking. Trap: "ML workflow + Lineage/experiments/caching" is SageMaker Pipelines.
+**Answer: A**
+Explanation: SageMaker Pipelines is an ML-specific DAG that provides training/tuning/evaluation/registration steps, Model Registry integration, automatic Lineage tracking, and step caching out of the box. C (Step Functions) is a general-purpose workflow with weak ML lineage and experiment tracking, D (MWAA) is for complex scheduling and Airflow migration, and B (Glue Workflow) is for ETL and has no ML lineage or experiment tracking. Trap: "ML workflow + Lineage/experiments/caching" is SageMaker Pipelines.
 
 ---
 

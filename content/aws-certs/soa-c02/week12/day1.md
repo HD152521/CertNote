@@ -134,15 +134,15 @@ D) 둘 다 VPC Flow Logs
 
 **문제 3.** Config Rule의 자동 수정(Remediation)이 이벤트 중복 전달로 같은 SSM Document를 두 번 실행했는데, 두 번째 실행이 리소스 구성을 망가뜨렸다. 근본 원인과 올바른 설계 원칙은?
 
-A) SSM Automation은 중복 실행을 지원하지 않는다
+A) Remediation Document가 멱등하지 않게 짜였다 — EventBridge·SQS는 최소 한 번(at-least-once) 전달이라 중복이 가능하므로, 수정은 "이 상태가 되게 하라"는 선언적·멱등 방식이어야 한다
 
-B) Remediation Document가 멱등하지 않게 짜였다 — EventBridge·SQS는 최소 한 번(at-least-once) 전달이라 중복이 가능하므로, 수정은 "이 상태가 되게 하라"는 선언적·멱등 방식이어야 한다
+B) Config Rule을 비활성화해야 한다
 
-C) Config Rule을 비활성화해야 한다
+C) SSM Automation은 중복 실행을 지원하지 않는다
 
 D) 리전을 바꿔야 한다
 
-**정답: B**
+**정답: A**
 
 해설: 분산 이벤트 시스템(EventBridge, SQS)은 기본적으로 최소 한 번 전달을 보장하므로 같은 이벤트가 중복 전달될 수 있다. 따라서 자동 수정은 여러 번 실행돼도 결과가 같은 멱등(idempotent) 방식으로 짜야 한다 — "정책을 추가(append)"가 아니라 "이 상태를 보장(ensure)"하는 선언적 형태다. "퍼블릭 차단을 켠다"는 이미 켜져 있어도 무해하므로 멱등하다. 이것이 SSM State Manager가 원하는 상태로 수렴하는 association 모델을 쓰는 이유이기도 하다. 중복 자체를 막으려 하기보다 중복에 안전하게 설계하는 것이 정석이다.
 

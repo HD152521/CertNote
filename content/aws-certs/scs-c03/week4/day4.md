@@ -377,24 +377,24 @@ D) NACL로 S3 트래픽 차단
 
 **문제 2.** 구독자에게 `/premium/` 하위 수백 개 객체를 1시간 동안 접근 허용하되, 객체마다 별도 링크를 만들고 싶지 않다. 가장 적절한 방법은?
 
-A) CloudFront 서명 URL을 객체마다 생성  
-B) CloudFront 서명 쿠키(경로 패턴 와일드카드 정책)  
-C) S3 버킷을 공개로 전환  
-D) OAI 적용  
+A) CloudFront 서명 쿠키(경로 패턴 와일드카드 정책)  
+B) CloudFront 서명 URL을 객체마다 생성  
+C) OAI 적용  
+D) S3 버킷을 공개로 전환  
 
-**정답: B**  
+**정답: A**  
 해설: 서명 쿠키는 경로 패턴(`/premium/*`) 하위 다수 객체에 대한 시간 제한 접근을 단일 쿠키로 부여하므로 객체마다 URL을 만들 필요가 없다. 서명 URL은 단일 객체용이라 수백 개를 따로 만들어야 한다. 공개 전환은 통제를 없애고, OAI는 오리진 잠금 메커니즘이지 사용자 접근 통제가 아니다.
 
 ---
 
 **문제 3.** CloudFront 배포에 ACM 인증서를 연결하려는데 발급한 인증서가 목록에 나타나지 않는다. 가장 가능성 높은 원인은?
 
-A) 인증서가 us-east-1이 아닌 다른 리전에 발급되어 CloudFront에 붙지 않는다  
-B) DNS 검증을 사용했기 때문  
-C) 와일드카드 도메인이라서  
-D) 인증서가 무료라서  
+A) DNS 검증을 사용했기 때문  
+B) 와일드카드 도메인이라서  
+C) 인증서가 무료라서  
+D) 인증서가 us-east-1이 아닌 다른 리전에 발급되어 CloudFront에 붙지 않는다  
 
-**정답: A**  
+**정답: D**  
 해설: CloudFront는 글로벌 엣지 서비스라서 연결할 ACM 인증서가 반드시 us-east-1(N. Virginia)에 있어야 한다. 다른 리전 인증서는 CloudFront 선택 목록에 나타나지 않는다. DNS 검증은 오히려 자동 갱신에 유리하고, 와일드카드·무료 여부는 연결 가능성과 무관하다.
 
 ---
@@ -413,12 +413,12 @@ D) HTTP에서만 사용 가능하다
 
 **문제 5.** 엣지 경계를 한 줄로 정렬해 우회를 막으려 한다. WAF를 어디에 붙이고 오리진을 어떻게 보호해야 하는가?
 
-A) WAF를 ALB에만 붙이고 ALB를 공개로 둔다  
-B) WAF를 CloudFront(CLOUDFRONT scope)에 붙이고, 오리진 ALB는 CloudFront managed prefix list로 직접 접근을 차단하며 CloudFront 비밀 헤더를 검증한다  
+A) WAF를 CloudFront(CLOUDFRONT scope)에 붙이고, 오리진 ALB는 CloudFront managed prefix list로 직접 접근을 차단하며 CloudFront 비밀 헤더를 검증한다  
+B) WAF를 ALB에만 붙이고 ALB를 공개로 둔다  
 C) WAF를 끄고 Security Group만 사용  
 D) WAF를 CloudFront와 ALB 둘 다에 붙이되 오리진은 공개  
 
-**정답: B**  
+**정답: A**  
 해설: 경계가 엣지라면 WAF를 CloudFront(CLOUDFRONT scope)에 붙여 모든 진입을 엣지에서 평가하고, 오리진 ALB는 CloudFront prefix list로 직접 접근을 차단하고 CloudFront가 주입한 비밀 헤더(X-Origin-Verify)를 검증해 엣지 우회를 막는다. ALB만 보호하거나 오리진을 공개로 두면 우회 경로가 남고, WAF를 끄면 L7 방어가 사라진다.
 
 ---

@@ -397,12 +397,12 @@ And the last piece of integration is always the **reversibility judgment**. The 
 
 **Question 1.** The security team views the findings of GuardDuty, Inspector, and Macie separately because of their different formats, making correlation analysis and automation difficult. How can they be gathered in one place in a standard format and responded to with a single automation?
 
-A) Bookmark each service's console and switch between them  
-B) Enable Security Hub to normalize and aggregate findings in ASFF and unify the response with EventBridge  
-C) Investigate all findings with Detective  
-D) Store all findings in CloudWatch Logs  
+A) Store all findings in CloudWatch Logs  
+B) Investigate all findings with Detective  
+C) Enable Security Hub to normalize and aggregate findings in ASFF and unify the response with EventBridge  
+D) Bookmark each service's console and switch between them  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Security Hub normalizes the findings of integrated services into the common schema ASFF, aggregates them in one pane, and publishes them as a single EventBridge stream so that one automation covers multiple detectors. Bookmarking consoles is not integration, Detective is an in-depth investigation tool rather than an aggregator, and simply storing logs provides no standardization, correlation, or automation.
 
 ---
@@ -410,47 +410,47 @@ Explanation: Security Hub normalizes the findings of integrated services into th
 **Question 2.** What is the recommended multi-account baseline when operating GuardDuty, Security Hub, Detective, and Inspector in a 50-account organization?
 
 A) Distribute by delegating each detection service to a different account  
-B) Align the delegated administrator of all detection services to the same Security Tooling account and turn on auto-enable  
-C) Operate all detection services directly in the management account  
-D) Turn on all services individually in each workload account and manage them separately  
+B) Operate all detection services directly in the management account  
+C) Turn on all services individually in each workload account and manage them separately  
+D) Align the delegated administrator of all detection services to the same Security Tooling account and turn on auto-enable  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The AWS SRA recommended pattern is to align the delegated administrator of all detection services, such as GuardDuty, Security Hub, Detective, and Inspector, to a dedicated Security Tooling account for consistent data, permissions, and investigation experience, and to include new accounts automatically with auto-enable. Distributing services across accounts fragments investigation, operating directly in the management account burdens an account with concentrated root privileges, and per-account individual operation creates blind spots.
 
 ---
 
 **Question 3.** An organization operating in multiple Regions looked only at the Security Hub console in one Region and missed critical findings in another Region. What is the correct configuration?
 
-A) Move all workloads to one Region  
-B) Designate a Security Hub aggregation Region to aggregate findings from multiple Regions into a single Region cross-Region  
-C) Have a separate security team in each Region  
-D) Turn on only GuardDuty in multiple Regions  
+A) Have a separate security team in each Region  
+B) Turn on only GuardDuty in multiple Regions  
+C) Move all workloads to one Region  
+D) Designate a Security Hub aggregation Region to aggregate findings from multiple Regions into a single Region cross-Region  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Security Hub findings exist per Region, so you must designate an aggregation Region to view and manage findings from multiple Regions in a single Region and eliminate multi-Region blind spots. Moving workloads is impractical, separating teams per Region does not provide unified visibility, and turning on only GuardDuty does not solve the Security Hub aggregation problem.
 
 ---
 
 **Question 4.** Which statement about the role of Security Hub is most accurate?
 
-A) It directly inspects network traffic and blocks malicious connections  
-B) It is a hub that standardizes and aggregates the findings of integrated detection services in ASFF and orchestrates correlation and automation, and it also evaluates standards compliance controls  
-C) It classifies PII in S3  
+A) It classifies PII in S3  
+B) It directly inspects network traffic and blocks malicious connections  
+C) It is a hub that standardizes and aggregates the findings of integrated detection services in ASFF and orchestrates correlation and automation, and it also evaluates standards compliance controls  
 D) It scans EBS volumes for malware  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Security Hub normalizes the findings of GuardDuty, Inspector, Macie, and others into the common ASFF schema and aggregates them, orchestrates correlation and response automation with Insights, automation rules, and EventBridge, and also evaluates standards controls such as CIS and FSBP. Traffic blocking, PII classification (Macie), and malware scanning (GuardDuty Malware Protection) are the roles of other services.
 
 ---
 
 **Question 5.** In an integrated detection architecture, which option correctly matches the role of each service when a breach occurs?
 
-A) Inspector=investigation, GuardDuty=aggregation, Detective=vulnerabilities, Security Hub=blocking  
-B) Inspector=proactive vulnerability identification, GuardDuty=threat detection, Detective=root cause investigation, Security Hub=aggregation and automation orchestration  
+A) Inspector=proactive vulnerability identification, GuardDuty=threat detection, Detective=root cause investigation, Security Hub=aggregation and automation orchestration  
+B) Security Hub=investigation, Detective=aggregation, GuardDuty=vulnerabilities, Inspector=blocking  
 C) All services detect and block threats in the same way  
-D) Security Hub=investigation, Detective=aggregation, GuardDuty=vulnerabilities, Inspector=blocking  
+D) Inspector=investigation, GuardDuty=aggregation, Detective=vulnerabilities, Security Hub=blocking  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In an integrated pipeline, Inspector proactively identifies exploitable vulnerabilities, GuardDuty detects actual threat activity, Detective investigates root cause and scope of impact, and Security Hub aggregates and standardizes all of this and orchestrates the response through EventBridge. The other options are wrong because they mix up the roles or treat all services as identical.
 
 ---

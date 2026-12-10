@@ -288,14 +288,14 @@ API Gateway의 세 가지 타입(REST, HTTP, WebSocket)은 각각 다른 요구�
 
 **문제 1.** 파트너사에 외부 API를 제공하면서 파트너마다 월별 10,000회 요청 한도와 초당 50 TPS 제한을 적용하고 싶다. 가장 적합한 API Gateway 구성은?
 
-A) HTTP API + JWT Authorizer (파트너 JWT로 인증)
-B) REST API + API Key + Usage Plan
+A) HTTP API + Lambda Authorizer (요청 수 직접 추적)
+B) HTTP API + JWT Authorizer (파트너 JWT로 인증)
 C) WebSocket API + Lambda Authorizer
-D) HTTP API + Lambda Authorizer (요청 수 직접 추적)
+D) REST API + API Key + Usage Plan
 
-**정답: B**
+**정답: D**
 
-해설: API Key + Usage Plan은 REST API에서만 지원되는 기능이다. Usage Plan에서 월별 쿼터(10,000회)와 스로틀링(50 TPS)을 설정하고, 파트너마다 API Key를 발급해서 연결한다. HTTP API에는 API Key + Usage Plan이 없으므로 A와 D는 이 요구사항을 충족할 수 없다. C는 WebSocket은 지속 연결용이고 REST API 패턴에 맞지 않는다.
+해설: API Key + Usage Plan은 REST API에서만 지원되는 기능이다. Usage Plan에서 월별 쿼터(10,000회)와 스로틀링(50 TPS)을 설정하고, 파트너마다 API Key를 발급해서 연결한다. HTTP API에는 API Key + Usage Plan이 없으므로 B와 A는 이 요구사항을 충족할 수 없다. C는 WebSocket은 지속 연결용이고 REST API 패턴에 맞지 않는다.
 
 ---
 
@@ -314,65 +314,65 @@ D) HTTP API + API Key (토큰 대신 키 발급)
 
 **문제 3.** API Gateway의 응답 캐싱을 활성화했다. `/products` 엔드포인트의 캐시 TTL은 5분이다. 재고가 변경됐는데 클라이언트가 캐시된 이전 데이터를 받고 있다. 즉각적인 캐시 무효화 방법은?
 
-A) Lambda 함수에서 ElastiCache를 직접 업데이트한다
-B) API Gateway 캐시를 콘솔/CLI에서 Flush하거나, 클라이언트가 Cache-Control: max-age=0 헤더를 포함한다
+A) API Gateway 캐시를 콘솔/CLI에서 Flush하거나, 클라이언트가 Cache-Control: max-age=0 헤더를 포함한다
+B) Lambda 함수에서 ElastiCache를 직접 업데이트한다
 C) API Gateway 스테이지를 재배포한다
 D) Lambda 함수를 재배포한다
 
-**정답: B**
+**정답: A**
 
-해설: API Gateway 응답 캐시를 무효화하는 방법은 두 가지다. ① 콘솔 또는 API에서 캐시를 전체 flush. ② 클라이언트가 `Cache-Control: max-age=0` 헤더를 포함해서 캐시 우회 요청(이 권한은 API Gateway에서 별도로 허용 설정 필요). A는 API Gateway 캐시는 ElastiCache API로 직접 접근할 수 없다. C와 D는 배포와 캐시 내용은 무관하다.
+해설: API Gateway 응답 캐시를 무효화하는 방법은 두 가지다. ① 콘솔 또는 API에서 캐시를 전체 flush. ② 클라이언트가 `Cache-Control: max-age=0` 헤더를 포함해서 캐시 우회 요청(이 권한은 API Gateway에서 별도로 허용 설정 필요). B는 API Gateway 캐시는 ElastiCache API로 직접 접근할 수 없다. C와 D는 배포와 캐시 내용은 무관하다.
 
 ---
 
 **문제 4.** 실시간 주식 시세를 서버에서 클라이언트에게 Push해야 하는 금융 앱을 구축한다. 클라이언트는 web browser이며, 클라이언트가 요청하지 않아도 서버가 먼저 데이터를 보낼 수 있어야 한다. 가장 적합한 API Gateway 타입은?
 
-A) REST API (Polling 방식으로 클라이언트가 주기적으로 요청)
-B) HTTP API (Server-Sent Events 지원)
+A) HTTP API (Server-Sent Events 지원)
+B) REST API + CloudFront (엣지에서 캐싱)
 C) WebSocket API (서버에서 클라이언트로 Push 가능)
-D) REST API + CloudFront (엣지에서 캐싱)
+D) REST API (Polling 방식으로 클라이언트가 주기적으로 요청)
 
 **정답: C**
 
-해설: WebSocket API는 서버가 클라이언트에게 먼저 메시지를 Push할 수 있는 양방향 영구 연결을 제공한다. 실시간 시세처럼 서버가 업데이트를 Push해야 하는 경우의 표준 해결책이다. 서버 측 Lambda는 콜백 URL(`@connections/{connectionId}`)을 통해 특정 클라이언트에게 메시지를 전송한다. A는 Polling 방식은 지연이 있고 서버 부하가 크다. B는 API Gateway HTTP API는 Server-Sent Events를 네이티브로 지원하지 않는다. D는 정적 콘텐츠 캐싱이고 실시간 Push와 무관하다.
+해설: WebSocket API는 서버가 클라이언트에게 먼저 메시지를 Push할 수 있는 양방향 영구 연결을 제공한다. 실시간 시세처럼 서버가 업데이트를 Push해야 하는 경우의 표준 해결책이다. 서버 측 Lambda는 콜백 URL(`@connections/{connectionId}`)을 통해 특정 클라이언트에게 메시지를 전송한다. D는 Polling 방식은 지연이 있고 서버 부하가 크다. A는 API Gateway HTTP API는 Server-Sent Events를 네이티브로 지원하지 않는다. B는 정적 콘텐츠 캐싱이고 실시간 Push와 무관하다.
 
 ---
 
 **문제 5.** API Gateway REST API에서 Lambda 없이 DynamoDB에 직접 PUT 요청을 처리하고 싶다. 클라이언트가 보낸 JSON 형식과 DynamoDB API 형식이 달라서 변환이 필요하다. 어떤 기능을 사용해야 하는가?
 
-A) HTTP API + Lambda Proxy 통합
-B) REST API + AWS Service 통합 + Mapping Template(VTL)
+A) REST API + AWS Service 통합 + Mapping Template(VTL)
+B) HTTP API + Lambda Proxy 통합
 C) REST API + HTTP Proxy 통합
 D) HTTP API + AWS Service 직접 통합
 
-**정답: B**
+**정답: A**
 
-해설: REST API의 AWS Service 통합은 Lambda 없이 DynamoDB, SQS, Kinesis 등 AWS 서비스를 직접 호출할 수 있다. 요청/응답 변환은 VTL(Velocity Template Language) Mapping Template으로 처리한다. 클라이언트의 JSON을 DynamoDB PutItem API 형식으로 변환하는 것이 이 조합의 핵심 역할이다. HTTP API의 AWS 서비스 통합은 일부 서비스(SQS·EventBridge 등)뿐이고 DynamoDB와 Mapping Template은 지원하지 않으므로 D는 불가능하다. A는 Lambda를 쓰므로 조건에 맞지 않는다.
+해설: REST API의 AWS Service 통합은 Lambda 없이 DynamoDB, SQS, Kinesis 등 AWS 서비스를 직접 호출할 수 있다. 요청/응답 변환은 VTL(Velocity Template Language) Mapping Template으로 처리한다. 클라이언트의 JSON을 DynamoDB PutItem API 형식으로 변환하는 것이 이 조합의 핵심 역할이다. HTTP API의 AWS 서비스 통합은 일부 서비스(SQS·EventBridge 등)뿐이고 DynamoDB와 Mapping Template은 지원하지 않으므로 D는 불가능하다. B는 Lambda를 쓰므로 조건에 맞지 않는다.
 
 ---
 
 **문제 6.** 개발팀이 API의 새 버전을 배포하면서 기존 트래픽의 10%만 새 버전으로 라우팅해서 안정성을 검증하고 싶다. 문제가 없으면 100%로 전환한다. 어떻게 구현하는가?
 
-A) 새 스테이지를 만들고 Route 53 Weighted Routing으로 10%를 신규 스테이지로 보낸다
-B) API Gateway Canary Release를 활성화하고 Canary 가중치를 10%로 설정한다
-C) Lambda 별칭(Alias)의 가중치를 10%로 설정한다
-D) CloudFront 동작(Behavior)에서 10%를 신규 Origin으로 라우팅한다
+A) API Gateway Canary Release를 활성화하고 Canary 가중치를 10%로 설정한다
+B) Lambda 별칭(Alias)의 가중치를 10%로 설정한다
+C) CloudFront 동작(Behavior)에서 10%를 신규 Origin으로 라우팅한다
+D) 새 스테이지를 만들고 Route 53 Weighted Routing으로 10%를 신규 스테이지로 보낸다
 
-**정답: B**
+**정답: A**
 
-해설: API Gateway 스테이지에서 Canary Release를 활성화하면 신규 배포의 트래픽 비율을 직접 설정할 수 있다. 10%로 시작해서 점진적으로 늘리고, 문제가 없으면 Promote해서 100%로 전환한다. 문제가 생기면 즉시 롤백. A는 가능하지만 Route 53을 별도로 관리해야 하는 복잡성이 있다. C는 Lambda 별칭 가중치도 유사한 기능이지만 API Gateway Canary가 더 직접적이고 API 레벨 통계도 분리해서 볼 수 있다. D는 CloudFront는 이런 방식의 가중치 라우팅을 기본으로 제공하지 않는다.
+해설: API Gateway 스테이지에서 Canary Release를 활성화하면 신규 배포의 트래픽 비율을 직접 설정할 수 있다. 10%로 시작해서 점진적으로 늘리고, 문제가 없으면 Promote해서 100%로 전환한다. 문제가 생기면 즉시 롤백. D는 가능하지만 Route 53을 별도로 관리해야 하는 복잡성이 있다. B는 Lambda 별칭 가중치도 유사한 기능이지만 API Gateway Canary가 더 직접적이고 API 레벨 통계도 분리해서 볼 수 있다. C는 CloudFront는 이런 방식의 가중치 라우팅을 기본으로 제공하지 않는다.
 
 ---
 
 **문제 7.** 마이크로서비스 아키텍처에서 내부 서비스들이 VPC 안의 NLB를 통해 ECS 컨테이너로 구현돼 있다. 외부 클라이언트가 이 서비스들에 접근하되, 인터넷 트래픽이 VPC 내부 네트워크를 직접 지나지 않아야 한다. 가장 적합한 구성은?
 
-A) ECS 서비스에 퍼블릭 IP를 할당해서 직접 접근 허용
-B) API Gateway + VPC Link를 사용해서 프라이빗 네트워크를 통해 NLB에 연결
-C) ALB를 퍼블릭 서브넷에 배치하고 ECS와 연결
-D) API Gateway에서 HTTP Proxy로 ECS 프라이빗 IP 직접 호출
+A) API Gateway에서 HTTP Proxy로 ECS 프라이빗 IP 직접 호출
+B) ECS 서비스에 퍼블릭 IP를 할당해서 직접 접근 허용
+C) API Gateway + VPC Link를 사용해서 프라이빗 네트워크를 통해 NLB에 연결
+D) ALB를 퍼블릭 서브넷에 배치하고 ECS와 연결
 
-**정답: B**
+**정답: C**
 
-해설: VPC Link는 API Gateway가 인터넷을 거치지 않고 AWS 프라이빗 네트워크를 통해 VPC 안의 NLB에 연결하는 메커니즘이다. 외부 클라이언트는 API Gateway 엔드포인트에 접근하고, 실제 트래픽은 VPC Link를 통해 NLB → ECS로 전달된다. ECS 컨테이너는 프라이빗 서브넷에 유지된다. A는 보안 위험이 크다. C는 ALB 퍼블릭 배치는 가능하지만 API Gateway의 인증/스로틀링 등의 이점을 포기한다. D는 API Gateway는 프라이빗 IP를 직접 라우팅하지 않는다.
+해설: VPC Link는 API Gateway가 인터넷을 거치지 않고 AWS 프라이빗 네트워크를 통해 VPC 안의 NLB에 연결하는 메커니즘이다. 외부 클라이언트는 API Gateway 엔드포인트에 접근하고, 실제 트래픽은 VPC Link를 통해 NLB → ECS로 전달된다. ECS 컨테이너는 프라이빗 서브넷에 유지된다. B는 보안 위험이 크다. D는 ALB 퍼블릭 배치는 가능하지만 API Gateway의 인증/스로틀링 등의 이점을 포기한다. A는 API Gateway는 프라이빗 IP를 직접 라우팅하지 않는다.
 
 ---

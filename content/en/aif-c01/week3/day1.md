@@ -104,48 +104,48 @@ Explanation: The core difference is the nature of output. Traditional ML (especi
 
 **Question 2.** What is the core economic advantage of a foundation model?
 
-A) Must train new models from scratch for each task  
+A) Training costs nothing  
 B) Expensively pre-train one model once, then reuse for many downstream tasks  
-C) Training costs nothing  
-D) Can only be used for image generation  
+C) Can only be used for image generation  
+D) Must train new models from scratch for each task  
 
 **Answer: B**  
-Explanation: Foundation Model's core is pre-training one large model on internet-scale data as a base, then reusing it for various tasks via prompts or fine-tuning, greatly reducing the cost of training from scratch per task. A is the opposite, C is wrong because pre-training is very expensive, and D is wrong because FMs work with text, images, multimodal, etc.
+Explanation: Foundation Model's core is pre-training one large model on internet-scale data as a base, then reusing it for various tasks via prompts or fine-tuning, greatly reducing the cost of training from scratch per task. D is the opposite, A is wrong because pre-training is very expensive, and C is wrong because FMs work with text, images, multimodal, etc.
 
 ---
 
 **Question 3.** What is the basic principle by which an LLM (large language model) generates sentences?
 
-A) Searches database for pre-written answers  
-B) Repeatedly predicts probabilistically what token comes next based on text so far  
-C) Always guarantees 100% same output for same input  
-D) Human programmers hard-code grammar rules  
+A) Repeatedly predicts probabilistically what token comes next based on text so far  
+B) Always guarantees 100% same output for same input  
+C) Human programmers hard-code grammar rules  
+D) Searches database for pre-written answers  
 
-**Answer: B**  
-Explanation: LLM's essence is predicting "probability of next token given previous text" and repeating to complete a sentence. A is wrong because it generates, not retrieves. C is wrong because LLMs are non-deterministic—same input can produce different outputs. D is the old rule-based approach; modern LLMs learn patterns from data.
+**Answer: A**  
+Explanation: LLM's essence is predicting "probability of next token given previous text" and repeating to complete a sentence. D is wrong because it generates, not retrieves. B is wrong because LLMs are non-deterministic—same input can produce different outputs. C is the old rule-based approach; modern LLMs learn patterns from data.
 
 ---
 
 **Question 4.** You want to call foundation models from multiple companies (Claude, Titan, Llama, and others) through a single API without managing infrastructure. Which AWS service is the best fit?
 
-A) Install models directly on Amazon EC2  
-B) Amazon Bedrock  
-C) Amazon S3  
-D) AWS Lambda alone  
+A) AWS Lambda alone  
+B) Amazon S3  
+C) Amazon Bedrock  
+D) Install models directly on Amazon EC2  
 
-**Answer: B**  
-Explanation: Amazon Bedrock is a fully managed service that calls FMs from multiple providers through a single API, letting you use massive models via API only, without buying GPUs or hosting. A requires managing infrastructure yourself, contradicting the requirement. C is object storage, D is serverless computing—neither provides FM services as their primary business.
+**Answer: C**  
+Explanation: Amazon Bedrock is a fully managed service that calls FMs from multiple providers through a single API, letting you use massive models via API only, without buying GPUs or hosting. D requires managing infrastructure yourself, contradicting the requirement. B is object storage, A is serverless computing—neither provides FM services as their primary business.
 
 ---
 
 **Question 5.** Which of the following is a task for which traditional ML is more suitable than generative AI?
 
-A) Writing natural reply sentences to customer inquiries  
-B) Generating marketing images  
+A) Generating marketing images  
+B) Summarizing long reports  
 C) Predicting next quarter's revenue with precise numbers  
-D) Summarizing long reports  
+D) Writing natural reply sentences to customer inquiries  
 
 **Answer: C**  
-Explanation: Accurate numerical prediction is an area where traditional ML like regression excels, where determinism and accuracy matter. A, B, D all involve creating new text/images, suited to generative AI. The decision criterion is "create new content needed? (generative) or just accurate judgment/prediction? (traditional ML)"
+Explanation: Accurate numerical prediction is an area where traditional ML like regression excels, where determinism and accuracy matter. D, A, B all involve creating new text/images, suited to generative AI. The decision criterion is "create new content needed? (generative) or just accurate judgment/prediction? (traditional ML)"
 
 ---

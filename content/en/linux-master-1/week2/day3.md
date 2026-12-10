@@ -251,34 +251,34 @@ rm practice.txt
 
 **Question 1.** In `vi`, which key starts typing text after (behind) the current cursor position?
 
-A) `i`
-B) `a`
+A) `a`
+B) `i`
 C) `o`
 D) `I`
 
-**Answer: B**
+**Answer: A**
 Explanation: `a` (append) starts typing after the cursor. `i` (insert) starts before the cursor, `o` opens a new line below, and `I` starts typing at the very beginning of the line.
 
 ---
 
 **Question 2.** In `vi` command mode, which command deletes the current line?
 
-A) `x`
-B) `dw`
-C) `dd`
-D) `yy`
+A) `yy`
+B) `x`
+C) `dw`
+D) `dd`
 
-**Answer: C**
+**Answer: D**
 Explanation: `dd` deletes (cuts) the entire current line. `x` deletes one character, `dw` deletes a word, and `yy` copies a line (it is not a delete).
 
 ---
 
 **Question 3.** In `vi`, which command force-quits without saving?
 
-A) `:wq`
-B) `:q`
+A) `:q`
+B) `:x`
 C) `:q!`
-D) `:x`
+D) `:wq`
 
 **Answer: C**
 Explanation: `:q!` discards changes and force-quits. `:wq` saves and quits, `:q` refuses to quit if there are changes, and `:x` saves and quits only if changed.
@@ -300,35 +300,35 @@ Explanation: `%` means all lines in the file and `g` means all matches within a 
 **Question 5.** In `vi`, which command pastes content that was copied (yanked)?
 
 A) `y`
-B) `p`
-C) `c`
+B) `c`
+C) `p`
 D) `d`
 
-**Answer: B**
+**Answer: C**
 Explanation: `p` (paste/put) pastes content that was copied or deleted. `y` is copy (yank), `c` is change, and `d` is delete.
 
 ---
 
 **Question 6.** To permanently set vim to show line numbers, which entry should you add to `.vimrc`?
 
-A) `set number`
-B) `set autoindent`
-C) `syntax on`
+A) `set autoindent`
+B) `syntax on`
+C) `set number`
 D) `set hlsearch`
 
-**Answer: A**
+**Answer: C**
 Explanation: `set number` (or `set nu`) shows line numbers. `set autoindent` is automatic indentation, `syntax on` is syntax highlighting, and `set hlsearch` highlights search results.
 
 ---
 
 **Question 7.** In the `nano` editor, which shortcut saves (writes out) the file?
 
-A) `Ctrl+X`
-B) `Ctrl+O`
+A) `Ctrl+O`
+B) `Ctrl+X`
 C) `Ctrl+W`
 D) `Ctrl+K`
 
-**Answer: B**
+**Answer: A**
 Explanation: In `nano`, `Ctrl+O` (write Out) is save. `Ctrl+X` is exit, `Ctrl+W` is search (Where is), and `Ctrl+K` is cut line.
 
 ---

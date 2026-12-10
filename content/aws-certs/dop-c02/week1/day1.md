@@ -223,36 +223,36 @@ D) Low
 
 **문제 2.** Werner Vogels의 "You Build It, You Run It" 원칙이 AWS 도구 설계에 반영된 결과로 가장 거리가 먼 것은?
 
-A) CodePipeline은 팀이 자기 파이프라인을 직접 정의하게 한다
-B) CloudWatch는 서비스별 대시보드를 팀이 직접 만들 수 있다
-C) AWS에서는 전담 운영팀이 모든 서비스 알람을 받는 중앙 NOC 모델이 권장된다
-D) X-Ray는 trace 데이터를 개발자가 직접 분석한다
+A) CloudWatch는 서비스별 대시보드를 팀이 직접 만들 수 있다
+B) X-Ray는 trace 데이터를 개발자가 직접 분석한다
+C) CodePipeline은 팀이 자기 파이프라인을 직접 정의하게 한다
+D) AWS에서는 전담 운영팀이 모든 서비스 알람을 받는 중앙 NOC 모델이 권장된다
 
-**정답: C**
+**정답: D**
 해설: AWS의 기본 가정은 "서비스를 만든 팀이 그 서비스의 운영도 한다"이지 "중앙 NOC가 모든 알람을 받는다"가 아니다. 시험에서 "전담 운영팀 신설", "중앙 모니터링 팀" 같은 보기는 거의 다 함정이다. SRE 모델에서는 별도 SRE팀이 있지만 그것도 SLO 기반으로 책임이 분담되지, 모든 운영을 떠맡지 않는다.
 
 ---
 
 **문제 3.** 한 팀이 Deployment Frequency는 일 5회로 Elite 수준인데 Change Failure Rate가 45%로 매우 높다. 가장 우선해야 할 개선 조치는?
 
-A) 배포 빈도를 일 1회로 줄인다
-B) Canary 배포 + 자동 롤백을 도입한다
-C) 모든 배포에 수동 승인을 강제한다
-D) DORA 측정을 중단한다
+A) Canary 배포 + 자동 롤백을 도입한다
+B) 배포 빈도를 일 1회로 줄인다
+C) DORA 측정을 중단한다
+D) 모든 배포에 수동 승인을 강제한다
 
-**정답: B**
+**정답: A**
 해설: 속도와 안정성은 trade-off가 아니라 양의 상관관계라는 게 DORA의 핵심 발견이다. 빈도를 줄이는 건 잘못된 처방이다. CFR 45%는 "배포 자동화는 되어 있지만 검증 자동화가 부족하다"는 신호이고, 답은 Canary 배포(Lambda alias + traffic shifting, CodeDeploy Blue/Green)와 CloudWatch Alarm 기반 자동 롤백이다. 수동 승인은 Lead Time을 늘리면서도 사고를 진짜로 막진 못한다(승인하는 사람도 결국 사람이라 같은 실수를 한다). DORA 측정 중단은 본말 전도.
 
 ---
 
 **문제 4.** 어떤 회사가 EKS 환경에서 GitOps 모델을 도입하려 한다. push-based(CodePipeline이 클러스터에 배포)와 pull-based(ArgoCD가 Git을 polling) 중 멀티 계정·멀티 클러스터 환경에서 더 유리한 모델과 그 이유는?
 
-A) push-based — 중앙 통제로 일관성 보장
-B) push-based — 빠른 배포
-C) pull-based — 클러스터마다 git read 권한만 있으면 됨, credential 노출 최소화
-D) pull-based — 무조건 더 빠름
+A) push-based — 빠른 배포
+B) pull-based — 무조건 더 빠름
+C) push-based — 중앙 통제로 일관성 보장
+D) pull-based — 클러스터마다 git read 권한만 있으면 됨, credential 노출 최소화
 
-**정답: C**
+**정답: D**
 해설: pull-based GitOps의 핵심 장점은 **보안 경계의 명확성**이다. push-based는 중앙 CI/CD 시스템이 모든 클러스터의 admin credential을 들고 있어야 하는데, 이게 노출되면 모든 클러스터가 한꺼번에 위험해진다. pull-based는 각 클러스터가 Git에 대해 read-only 권한만 가지면 되고, 클러스터 credential은 클러스터 내부에만 존재한다. 멀티 계정 환경에서는 cross-account IAM 경계도 단순해진다(중앙 → 각 계정으로의 push 권한이 필요 없음). 속도는 polling interval에 좌우되지만 보통 큰 차이가 아니다. AWS에서는 EKS + ArgoCD가 가장 흔한 조합.
 
 ---
@@ -260,11 +260,11 @@ D) pull-based — 무조건 더 빠름
 **문제 5.** CALMS의 다섯 축 중 "Measurement"가 충족되지 않으면 직접적으로 영향을 받는 다른 축은?
 
 A) Culture만
-B) Culture와 Lean
-C) Automation만
-D) Sharing만
+B) Automation만
+C) Sharing만
+D) Culture와 Lean
 
-**정답: B**
+**정답: D**
 해설: Measurement가 없으면 ① 문화(Culture)가 데이터 기반이 아니라 "느낌" 기반이 되고(사고 원인을 객관적으로 못 잡으니 blameless가 어렵고, 누가 잘했는지 측정 불가), ② Lean이 무너진다(WIP, cycle time 같은 Lean 지표가 측정 안 되니 개선 우선순위를 못 잡음). Sharing도 영향받지만 직접적이진 않고, Automation은 측정 없이도 도구로 깔 수는 있다(다만 효과 검증이 안 될 뿐). 시험에서 "데이터 없이 운영을 개선" 같은 함정 보기가 자주 등장한다.
 
 ---
@@ -283,22 +283,22 @@ D) Route 53에서 SLO 미달 시 DNS 차단
 
 **문제 7.** 한 조직이 "분기 1회 배포 → 일 1회 배포"로 가속하는 과정에서 가장 먼저 깔아야 할 AWS 도구 조합은?
 
-A) CodePipeline + CodeBuild + CodeDeploy
-B) GuardDuty + Security Hub + Config
-C) X-Ray + CloudWatch + Container Insights
-D) Route 53 + CloudFront + WAF
+A) X-Ray + CloudWatch + Container Insights
+B) Route 53 + CloudFront + WAF
+C) GuardDuty + Security Hub + Config
+D) CodePipeline + CodeBuild + CodeDeploy
 
-**정답: A**
+**정답: D**
 해설: 빈도 증가는 Automation 축의 강화이고, AWS에서 그 시작점은 Code* 3종 세트다. CodePipeline(orchestration) + CodeBuild(빌드/테스트) + CodeDeploy(배포). 이게 깔리지 않은 상태에서 X-Ray나 GuardDuty부터 시작하면 "모니터링은 멋진데 정작 배포는 여전히 분기 1회"가 된다. 시험에서 시나리오 우선순위 판단 문제가 자주 나오고, 답은 거의 항상 "CALMS의 약한 축부터" 패턴이다.
 
 ---
 
 **문제 8.** Blameless Postmortem의 본질적 효과로 가장 정확한 것은?
 
-A) 사고 책임자에 대한 처벌을 약화시킨다
-B) 사고를 숨기지 않게 해서 시스템 결함의 가시화와 재발 방지가 가능해진다
-C) 법적 책임에서 자유로워진다
-D) 사고 발생 빈도 자체를 줄인다
+A) 사고 발생 빈도 자체를 줄인다
+B) 법적 책임에서 자유로워진다
+C) 사고를 숨기지 않게 해서 시스템 결함의 가시화와 재발 방지가 가능해진다
+D) 사고 책임자에 대한 처벌을 약화시킨다
 
-**정답: B**
-해설: Blameless의 진짜 가치는 "친절함"이 아니라 "**정보 노출 인센티브 정렬**"이다. 비난 문화에서는 엔지니어가 사고를 숨기고, 그러면 시스템 결함이 안 보이고, 같은 사고가 반복된다. Blameless는 "사람이 아닌 시스템 결함을 본다"는 약속이라서 엔지니어가 자기 실수까지 솔직히 드러낼 수 있고, 그 결과 시스템 개선이 가능해진다. AWS의 Correction of Errors(COE) 프로세스가 이 모델을 정확히 따른다. A는 부차적, C는 사실 아님, D는 결과적으로 따라오지만 직접 원인은 아님.
+**정답: C**
+해설: Blameless의 진짜 가치는 "친절함"이 아니라 "**정보 노출 인센티브 정렬**"이다. 비난 문화에서는 엔지니어가 사고를 숨기고, 그러면 시스템 결함이 안 보이고, 같은 사고가 반복된다. Blameless는 "사람이 아닌 시스템 결함을 본다"는 약속이라서 엔지니어가 자기 실수까지 솔직히 드러낼 수 있고, 그 결과 시스템 개선이 가능해진다. AWS의 Correction of Errors(COE) 프로세스가 이 모델을 정확히 따른다. D는 부차적, B는 사실 아님, A는 결과적으로 따라오지만 직접 원인은 아님.

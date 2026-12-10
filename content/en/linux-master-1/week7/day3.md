@@ -227,15 +227,15 @@ Explanation: `make menuconfig` is the configuration step that decides, via menus
 
 **Question 6.** What is the correct order of steps in a kernel compile?
 
-A) make → make menuconfig → make install → make modules_install
+A) make menuconfig → make → make modules_install → make install
 
-B) make menuconfig → make → make modules_install → make install
+B) make modules_install → make menuconfig → make → make install
 
-C) make install → make → make menuconfig → make modules_install
+C) make → make menuconfig → make install → make modules_install
 
-D) make modules_install → make menuconfig → make → make install
+D) make install → make → make menuconfig → make modules_install
 
-**Answer: B**
+**Answer: A**
 
 Explanation: First configure with `make menuconfig` (.config), build the kernel image and modules with `make`, install the modules into `/lib/modules` with `make modules_install`, and finally place the kernel in `/boot` and update the bootloader with `make install`. The configure→build→install modules→install kernel order is the key, and the others have the order scrambled.
 

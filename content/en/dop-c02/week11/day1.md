@@ -176,63 +176,63 @@ In the next article, we'll examine **X-Ray's sampling and cost tuning at operati
 
 A) X-Ray retention has expired — extend the retention period
 
-B) Context propagation header mismatch (`X-Amzn-Trace-Id` vs W3C `traceparent`) — configure both propagators in ADOT so that the headers are converted in both directions
+B) The sampling rate is low — raise FixedRate to 100%
 
-C) The sampling rate is low — raise FixedRate to 100%
+C) Insufficient IAM permissions — add the X-Ray write policy
 
-D) Insufficient IAM permissions — add the X-Ray write policy
+D) Context propagation header mismatch (`X-Amzn-Trace-Id` vs W3C `traceparent`) — configure both propagators in ADOT so that the headers are converted in both directions
 
-**Answer: B**
+**Answer: D**
 
-Explanation: In a multi-SDK environment, the first point of failure when traces break is almost always a context propagation format mismatch. The X-Ray SDK expects the `X-Amzn-Trace-Id` header, while OpenTelemetry expects the W3C Trace Context `traceparent` header. If the receiving side does not understand the sender's header format, it cannot restore the parent context, starts a new trace, and the Service Map shows it split in two. If both the X-Ray propagator and the W3C propagator are configured in the ADOT Collector so that headers are converted in both directions, the trace stays connected end to end. Retention (A), sampling (C), and IAM (D) are separate problems related to retention, collection volume, and transmission failure, respectively, not to a trace break.
+Explanation: In a multi-SDK environment, the first point of failure when traces break is almost always a context propagation format mismatch. The X-Ray SDK expects the `X-Amzn-Trace-Id` header, while OpenTelemetry expects the W3C Trace Context `traceparent` header. If the receiving side does not understand the sender's header format, it cannot restore the parent context, starts a new trace, and the Service Map shows it split in two. If both the X-Ray propagator and the W3C propagator are configured in the ADOT Collector so that headers are converted in both directions, the trace stays connected end to end. Retention (A), sampling (B), and IAM (C) are separate problems related to retention, collection volume, and transmission failure, respectively, not to a trace break.
 
 ---
 
 **Question 2.** Active Tracing is enabled on a Lambda function, and the Service Map shows the function invocation segment, but the subsegments for DynamoDB and HTTP calls made inside the function are not visible at all. What is the cause?
 
-A) Active Tracing is enabled, but SDK instrumentation (`patch_all`/Powertools `capture`) was not applied, so internal calls are not instrumented
+A) Lambda does not support subsegments
 
-B) Lambda does not support subsegments
+B) Active Tracing is enabled, but SDK instrumentation (`patch_all`/Powertools `capture`) was not applied, so internal calls are not instrumented
 
-C) DynamoDB is not integrated with X-Ray
+C) The Daemon is missing
 
-D) The Daemon is missing
+D) DynamoDB is not integrated with X-Ray
 
-**Answer: A**
+**Answer: B**
 
-Explanation: Active Tracing (who starts the trace and propagates the ID downstream) and SDK instrumentation (how finely you look inside the function) are separate switches. With only Active Tracing enabled, a segment for the Lambda invocation itself is created, but to capture boto3 and HTTP calls inside the function as subsegments, you must instrument the libraries with `patch_all()` or the Powertools Tracer. Without instrumentation, only a single segment with an empty interior is shown, and you cannot see the bottleneck. Lambda supports subsegments (B is wrong), DynamoDB is also integrated with X-Ray (C is wrong), and Lambda does not need a Daemon (D is wrong).
+Explanation: Active Tracing (who starts the trace and propagates the ID downstream) and SDK instrumentation (how finely you look inside the function) are separate switches. With only Active Tracing enabled, a segment for the Lambda invocation itself is created, but to capture boto3 and HTTP calls inside the function as subsegments, you must instrument the libraries with `patch_all()` or the Powertools Tracer. Without instrumentation, only a single segment with an empty interior is shown, and you cannot see the bottleneck. Lambda supports subsegments (A is wrong), DynamoDB is also integrated with X-Ray (D is wrong), and Lambda does not need a Daemon (C is wrong).
 
 ---
 
 **Question 3.** Which additional X-Ray data is limited to 50 per trace and is indexed so that it can be searched with `annotation.OrderId = "..."`?
 
-A) Metadata
+A) Annotation
 
-B) Annotation
+B) The entire Segment Document
 
-C) Subsegment
+C) Metadata
 
-D) The entire Segment Document
+D) Subsegment
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Annotations are key-value pairs that are indexed and thus become targets of trace search and filtering; because of indexing cost they are limited to a maximum of 50 per trace, and values are limited to strings, numbers, and Booleans. Metadata (A) is not indexed and so cannot be searched, but it can hold arbitrarily large JSON for debugging purposes. Because the cost of maintaining an inverted index is proportional to cardinality, the standard practice is to keep only the low-cardinality values that are truly needed as search keys in annotations and push detailed payloads down into metadata.
+Explanation: Annotations are key-value pairs that are indexed and thus become targets of trace search and filtering; because of indexing cost they are limited to a maximum of 50 per trace, and values are limited to strings, numbers, and Booleans. Metadata (C) is not indexed and so cannot be searched, but it can hold arbitrarily large JSON for debugging purposes. Because the cost of maintaining an inverted index is proportional to cardinality, the standard practice is to keep only the low-cardinality values that are truly needed as search keys in annotations and push detailed payloads down into metadata.
 
 ---
 
 **Question 4.** What is the standard path by which an application running on EC2 sends traces to X-Ray?
 
-A) The application calls the X-Ray API directly and synchronously on every call
+A) Store segments in S3 and X-Ray polls them
 
 B) Send over UDP to the X-Ray Daemon, and the Daemon forwards to X-Ray in batches
 
-C) Store segments in S3 and X-Ray polls them
+C) The application calls the X-Ray API directly and synchronously on every call
 
 D) Deliver through CloudTrail
 
 **Answer: B**
 
-Explanation: On EC2, ECS, and EKS, the application sends segments to the local X-Ray Daemon over UDP (fire-and-forget), and the Daemon handles buffering, batching, and retries before sending them to the X-Ray service. This is a sidecar pattern that implements Dapper's "low overhead" goal — the application does not wait for a response, and thanks to the loss tolerance of tracing data, it chooses lower overhead (UDP) over reliability (TCP). A direct synchronous call (A) adds a network round trip to the request itself and slows it down. Only Lambda is integrated automatically without a Daemon.
+Explanation: On EC2, ECS, and EKS, the application sends segments to the local X-Ray Daemon over UDP (fire-and-forget), and the Daemon handles buffering, batching, and retries before sending them to the X-Ray service. This is a sidecar pattern that implements Dapper's "low overhead" goal — the application does not wait for a response, and thanks to the loss tolerance of tracing data, it chooses lower overhead (UDP) over reliability (TCP). A direct synchronous call (C) adds a network round trip to the request itself and slows it down. Only Lambda is integrated automatically without a Daemon.
 
 ---
 
@@ -240,47 +240,47 @@ Explanation: On EC2, ECS, and EKS, the application sends segments to the local X
 
 A) They differ only in color; the response is the same
 
-B) Throttle means capacity/throttling, fault means a code or dependency failure, and error means incoming bad requests, so the root-cause responses are completely different
+B) The three categories are used only for billing
 
-C) Error is the most severe, so it is always examined first
+C) Throttle means capacity/throttling, fault means a code or dependency failure, and error means incoming bad requests, so the root-cause responses are completely different
 
-D) The three categories are used only for billing
+D) Error is the most severe, so it is always examined first
 
-**Answer: B**
+**Answer: C**
 
-Explanation: X-Ray divides errors into three categories — `throttle` (429, rate limiting → increase capacity/relax throttling), `fault` (5xx, server's fault → code bug/downstream dependency failure), and `error` (4xx, client's fault → bad requests coming in). The mere fact of a "red node" does not tell you what to fix; you must look at the category to fix the right place. For example, debugging code when throttling is the cause wastes time. The explanations that the response is the same (A) or that the categories are for billing only (D) are wrong, and a severity ranking (C) depends on the situation.
+Explanation: X-Ray divides errors into three categories — `throttle` (429, rate limiting → increase capacity/relax throttling), `fault` (5xx, server's fault → code bug/downstream dependency failure), and `error` (4xx, client's fault → bad requests coming in). The mere fact of a "red node" does not tell you what to fix; you must look at the category to fix the right place. For example, debugging code when throttling is the cause wastes time. The explanations that the response is the same (A) or that the categories are for billing only (B) are wrong, and a severity ranking (D) depends on the situation.
 
 ---
 
 **Question 6.** What does the `65500000` part of the X-Ray Trace ID `1-65500000-1234abcd...` mean, and what is the design benefit?
 
-A) It is just a random seed and has no meaning
+A) The Unix epoch of the request time (in hexadecimal) — the time bucket can be known from the ID alone, so time-based partitioning and expiration are possible without an index lookup
 
-B) The Unix epoch of the request time (in hexadecimal) — the time bucket can be known from the ID alone, so time-based partitioning and expiration are possible without an index lookup
+B) A Region code
 
-C) A Region code
+C) It is just a random seed and has no meaning
 
 D) A sampling rate
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The X-Ray Trace ID has the structure `version-timestamp-random`, where the middle part is the request time's Unix epoch encoded in hexadecimal. Because the time is embedded in the ID, you can tell which time bucket it belongs to from the ID alone without an index lookup, which makes 30-day expiration and time-based partitioning efficient. This is the same idea as KSUID and ULID replacing UUIDv4 to provide time sortability. Region (C), sampling (D), and meaningless (A) are all wrong.
+Explanation: The X-Ray Trace ID has the structure `version-timestamp-random`, where the middle part is the request time's Unix epoch encoded in hexadecimal. Because the time is embedded in the ID, you can tell which time bucket it belongs to from the ID alone without an index lookup, which makes 30-day expiration and time-based partitioning efficient. This is the same idea as KSUID and ULID replacing UUIDv4 to provide time sortability. Region (B), sampling (D), and meaningless (C) are all wrong.
 
 ---
 
 **Question 7.** Which of the following is NOT one of the three design goals defined by distributed tracing (Dapper)?
 
-A) low overhead (does not slow down the service itself)
+A) application-level transparency (no need to instrument every call by hand thanks to auto-instrumentation)
 
-B) application-level transparency (no need to instrument every call by hand thanks to auto-instrumentation)
+B) exactly-once delivery (guarantees that every trace is sent exactly once)
 
-C) scalability (works at large scale)
+C) low overhead (does not slow down the service itself)
 
-D) exactly-once delivery (guarantees that every trace is sent exactly once)
+D) scalability (works at large scale)
 
-**Answer: D**
+**Answer: B**
 
-Explanation: The three goals defined in the Dapper paper are low overhead, application-level transparency, and scalability. Traces are statistical samples and tolerate some loss (which is why the Daemon uses UDP), and exactly-once delivery is not a goal of a tracing system. On the contrary, overhead is controlled by deliberately collecting only a portion through sampling. A, B, and C are all core Dapper goals, and are implemented in X-Ray by the SDK's auto-patching, sampling, and the Daemon's batched transmission, respectively.
+Explanation: The three goals defined in the Dapper paper are low overhead, application-level transparency, and scalability. Traces are statistical samples and tolerate some loss (which is why the Daemon uses UDP), and exactly-once delivery is not a goal of a tracing system. On the contrary, overhead is controlled by deliberately collecting only a portion through sampling. C, A, and D are all core Dapper goals, and are implemented in X-Ray by the SDK's auto-patching, sampling, and the Daemon's batched transmission, respectively.
 
 ---
 

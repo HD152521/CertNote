@@ -367,25 +367,25 @@ aws lambda create-function-url-config \
 
 **문제 1.** Lambda Alias의 weighted routing이 동시에 가리킬 수 있는 Version 수는?
 
-A) 1개 (primary만)
-B) 2개 (primary + additional 1개)
-C) 3개
-D) 무제한 — 가중치 합이 1.0이면 가능
+A) 2개 (primary + additional 1개)
+B) 3개
+C) 무제한 — 가중치 합이 1.0이면 가능
+D) 1개 (primary만)
 
-**정답: B**
+**정답: A**
 해설: Alias는 `function-version`(primary) + `routing-config.AdditionalVersionWeights`에 최대 1개의 추가 Version만 가능. 즉 최대 2-way split. "V5 70%, V6 20%, V7 10%" 같은 3-way는 불가. 이게 CodeDeploy Canary가 "한 단계씩"만 진행하는 구조적 이유. 3-way split이 필요하면 ALB weighted target group 또는 Route 53 weighted routing을 사용. 시험 빈출 함정으로, "여러 Version 분배 가능"으로 답하면 오답.
 
 ---
 
 **문제 2.** Java Spring Boot Lambda의 cold start가 8초로 P95 latency를 망친다. 가장 효과적인 해결책은?
 
-A) Reserved Concurrency 증가
-B) SnapStart를 활성화 + Runtime Hook으로 uniqueness 재설정
-C) Lambda Layer 사용
-D) Architecture를 ARM으로 변경 (20% 개선)
+A) Architecture를 ARM으로 변경 (20% 개선)
+B) Lambda Layer 사용
+C) SnapStart를 활성화 + Runtime Hook으로 uniqueness 재설정
+D) Reserved Concurrency 증가
 
-**정답: B**
-해설: SnapStart는 JVM init 단계의 메모리 스냅샷을 만들어 cold start의 80~90%를 차지하는 init 시간을 건너뛴다. 8초 → 300~500ms로 단축. Spring Boot의 ApplicationContext 초기화가 init 단계에 일어나므로 가장 큰 효과. 단 random seed, UUID 같은 uniqueness 보장이 필요한 부분은 `afterRestore` Hook에서 재초기화 필수(안 하면 모든 호출에서 같은 UUID 생성). A는 한도 설정이지 cold start와 무관, C는 미미한 영향, D는 일부 개선이지만 1차 해법은 아님.
+**정답: C**
+해설: SnapStart는 JVM init 단계의 메모리 스냅샷을 만들어 cold start의 80~90%를 차지하는 init 시간을 건너뛴다. 8초 → 300~500ms로 단축. Spring Boot의 ApplicationContext 초기화가 init 단계에 일어나므로 가장 큰 효과. 단 random seed, UUID 같은 uniqueness 보장이 필요한 부분은 `afterRestore` Hook에서 재초기화 필수(안 하면 모든 호출에서 같은 UUID 생성). D는 한도 설정이지 cold start와 무관, B는 미미한 영향, A는 일부 개선이지만 1차 해법은 아님.
 
 ---
 
@@ -403,24 +403,24 @@ D) VPC 설정 누락
 
 **문제 4.** `$LATEST`에 Alias weighted routing이 가능한가?
 
-A) 가능
-B) 불가능 — Version은 양의 정수만 (가변 대상은 weighted routing 의미 없음)
+A) Layer를 통해 우회 가능
+B) 가능
 C) 일부 리전만 지원
-D) Layer를 통해 우회 가능
+D) 불가능 — Version은 양의 정수만 (가변 대상은 weighted routing 의미 없음)
 
-**정답: B**
+**정답: D**
 해설: `$LATEST`는 가변 working copy. 코드가 매번 바뀌므로 weighted routing의 "두 다른 코드를 비교"라는 목적과 본질적으로 충돌. Lambda API 자체가 `function-version`에 `$LATEST` 또는 비숫자 문자열을 거부한다(`ValidationException`). PC도 마찬가지로 `$LATEST`에 설정 불가 — 코드 변경이 워밍업을 무효화하기 때문. 해결은 항상 `publish-version`으로 숫자 Version을 만들어 사용.
 
 ---
 
 **문제 5.** Provisioned Concurrency와 Reserved Concurrency의 차이로 가장 정확한 것은?
 
-A) 동일한 기능 — 이름만 다름
-B) PC는 미리 워밍업된 컨테이너 유지(유료, cold start 제거), Reserved는 동시 실행 한도 설정(무료, 다른 함수 보호)
+A) PC는 미리 워밍업된 컨테이너 유지(유료, cold start 제거), Reserved는 동시 실행 한도 설정(무료, 다른 함수 보호)
+B) 동일한 기능 — 이름만 다름
 C) PC는 무료, Reserved는 유료
 D) Reserved는 cold start 제거, PC는 동시 한도 설정
 
-**정답: B**
+**정답: A**
 해설: 두 개념의 정확한 구분이 시험에 자주 등장. PC는 "cold start 0"이 목적, Reserved는 "이 함수가 다른 함수의 동시 실행을 잡아먹지 못하게 한도"가 목적. PC 한도 초과 호출은 일반 cold start로 처리되어 거부되지 않지만, Reserved 한도 초과는 429 throttle. PC는 사용 시간당 과금, Reserved는 무료. 또 PC는 Reserved의 부분집합이 될 수 있다(PC 10이면 Reserved는 최소 10).
 
 ---
@@ -439,25 +439,25 @@ D) 비용 50% 감소
 
 **문제 7.** SnapStart 활성화 후 모든 호출에서 같은 UUID가 생성되는 버그가 발생했다. 원인과 해결은?
 
-A) Lambda 버그 — AWS Support 요청
-B) 스냅샷 복원이라 init 단계의 random seed가 모든 invocation에서 동일 → `org.crac.Resource`의 `afterRestore` Hook에서 SecureRandom 재초기화
-C) Java 버전을 17로 업그레이드
-D) Layer를 추가
+A) Layer를 추가
+B) Java 버전을 17로 업그레이드
+C) 스냅샷 복원이라 init 단계의 random seed가 모든 invocation에서 동일 → `org.crac.Resource`의 `afterRestore` Hook에서 SecureRandom 재초기화
+D) Lambda 버그 — AWS Support 요청
 
-**정답: B**
+**정답: C**
 해설: SnapStart는 image-based persistence라 init 단계의 모든 메모리 상태가 복제된다. `new SecureRandom()`이 init에서 한 번만 실행되면 같은 entropy로 시작. Runtime Hook(`org.crac.Core.getGlobalContext().register(this)`)으로 `afterRestore`에서 `SecureRandom.getInstanceStrong()` 같은 재초기화 필수. 같은 문제가 DB connection, HTTP client pool, file descriptor에도 적용되어 모두 hook으로 재수립해야 한다. uniqueness assumption violation은 SnapStart 도입 시 가장 흔한 보안 함정.
 
 ---
 
 **문제 8.** Function URL을 Alias 단위로 만들어 Blue/Green을 구현하려면?
 
-A) Function URL은 함수 전체 단위만 가능
-B) `create-function-url-config --qualifier <alias>`로 Alias별 URL 생성 → 클라이언트는 Route 53 weighted 또는 CloudFront origin failover로 분배
+A) Lambda Layer 추가
+B) Function URL은 함수 전체 단위만 가능
 C) API Gateway가 필수
-D) Lambda Layer 추가
+D) `create-function-url-config --qualifier <alias>`로 Alias별 URL 생성 → 클라이언트는 Route 53 weighted 또는 CloudFront origin failover로 분배
 
-**정답: B**
-해설: Function URL(2022 출시)은 `--qualifier`로 Version 또는 Alias 단위 URL 생성 가능. prod Alias와 canary Alias 각각에 URL을 만들면 두 다른 endpoint가 생긴다. 클라이언트 분배는 Route 53 weighted record나 CloudFront origin failover로. API Gateway 대비 latency·cost 절감, 단 API Key·throttling·request validation 같은 기능 부재. A는 사실이 아님, C는 Function URL이 API Gateway 없이 동작하는 게 핵심 기능, D는 무관.
+**정답: D**
+해설: Function URL(2022 출시)은 `--qualifier`로 Version 또는 Alias 단위 URL 생성 가능. prod Alias와 canary Alias 각각에 URL을 만들면 두 다른 endpoint가 생긴다. 클라이언트 분배는 Route 53 weighted record나 CloudFront origin failover로. API Gateway 대비 latency·cost 절감, 단 API Key·throttling·request validation 같은 기능 부재. B는 사실이 아님, C는 Function URL이 API Gateway 없이 동작하는 게 핵심 기능, A는 무관.
 
 ---
 

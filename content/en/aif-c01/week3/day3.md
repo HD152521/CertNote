@@ -191,13 +191,13 @@ Tomorrow we face head-on the risks of generative AI, such as hallucination, bias
 
 **Question 1.** Which of the following is the most accurate explanation of Few-shot prompting?
 
-A) A learning method that permanently changes model weights  
-B) A technique where a few example answers are shown in the prompt to make the model follow the pattern  
-C) A method where no examples are given, only instructions  
-D) Retraining the model from scratch  
+A) Retraining the model from scratch  
+B) A method where no examples are given, only instructions  
+C) A learning method that permanently changes model weights  
+D) A technique where a few example answers are shown in the prompt to make the model follow the pattern  
 
-**Answer: B**  
-Explanation: Few-shot is a technique where you present 2-5 examples in the prompt so the model follows that pattern—it's In-Context Learning that doesn't change weights. A and D describe fine-tuning/retraining, which is incorrect. C describes Zero-shot without examples, which is incorrect.
+**Answer: D**  
+Explanation: Few-shot is a technique where you present 2-5 examples in the prompt so the model follows that pattern—it's In-Context Learning that doesn't change weights. C and A describe fine-tuning/retraining, which is incorrect. B describes Zero-shot without examples, which is incorrect.
 
 ---
 
@@ -215,13 +215,13 @@ Explanation: The core of a good prompt is clarity and specificity. Specifying ou
 
 **Question 3.** You need to reflect the contents of the latest internal documents the model wasn't trained on in your answers. What is the most appropriate approach?
 
-A) Solve it by strongly instructing "answer accurately" in the prompt  
-B) Use RAG (Retrieval-Augmented Generation) to find relevant documents and provide them with the prompt  
-C) Lowering temperature to 0 will make unknown information accurate  
+A) Use RAG (Retrieval-Augmented Generation) to find relevant documents and provide them with the prompt  
+B) Lowering temperature to 0 will make unknown information accurate  
+C) Solve it by strongly instructing "answer accurately" in the prompt  
 D) Increasing Few-shot examples will make the model know internal documents  
 
-**Answer: B**  
-Explanation: Information the model wasn't trained on can't be obtained through prompt instructions or temperature adjustment alone—it actually causes hallucination. RAG, which searches for relevant documents and includes them in the prompt, is appropriate. A, C, and D all fail to supply "missing knowledge," so they're incorrect.
+**Answer: A**  
+Explanation: Information the model wasn't trained on can't be obtained through prompt instructions or temperature adjustment alone—it actually causes hallucination. RAG, which searches for relevant documents and includes them in the prompt, is appropriate. C, B, and D all fail to supply "missing knowledge," so they're incorrect.
 
 ---
 

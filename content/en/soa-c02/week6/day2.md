@@ -593,12 +593,12 @@ Explanation: Drift Detection compares the resource state defined in the CFn Temp
 
 **Question 3.** You want to configure it so that if the HTTP 5xx error rate surges after a Stack update, it automatically reverts to the previous state. What configuration is needed?
 
-A) Monitor the CloudWatch Alarm with a Lambda function and call the `update-stack` API in reverse
-B) Integrate CodeDeploy with CloudFormation
-C) When running `update-stack` or `execute-change-set`, set the CloudWatch Alarm ARN and `MonitoringTimeInMinutes` in `--rollback-configuration`
-D) Enable the "Auto Rollback" checkbox in the CloudFormation console
+A) Integrate CodeDeploy with CloudFormation
+B) Enable the "Auto Rollback" checkbox in the CloudFormation console
+C) Monitor the CloudWatch Alarm with a Lambda function and call the `update-stack` API in reverse
+D) When running `update-stack` or `execute-change-set`, set the CloudWatch Alarm ARN and `MonitoringTimeInMinutes` in `--rollback-configuration`
 
-**Answer: C**
+**Answer: D**
 Explanation: Rollback Configuration is the exact feature. Specify CloudWatch Alarm ARNs in the `RollbackTriggers` array and set `MonitoringTimeInMinutes` (1-180 minutes). If any of the specified alarms goes into ALARM state during the monitoring period after the update completes, `UPDATE_ROLLBACK_IN_PROGRESS` starts automatically. You can specify up to 5 alarms as triggers.
 
 ---
@@ -630,9 +630,9 @@ Explanation: The `UPDATE_ROLLBACK_FAILED` state can be recovered with the `conti
 **Question 6.** What value should the CloudWatch Alarm's `treat-missing-data` be set to in a Rollback Trigger, to prevent an unnecessary rollback when there is no metric data right after deployment?
 
 A) `breaching` - treat as ALARM when there is no data
-B) `notBreaching` - treat as OK when there is no data
+B) `missing` - treat as INSUFFICIENT_DATA when there is no data
 C) `ignore` - keep the previous state when there is no data
-D) `missing` - treat as INSUFFICIENT_DATA when there is no data
+D) `notBreaching` - treat as OK when there is no data
 
-**Answer: B**
+**Answer: D**
 Explanation: Alarms used for Rollback Triggers should be set to `treat-missing-data: notBreaching`. Right after deployment, metric data may not have been collected yet, which can put the alarm in INSUFFICIENT_DATA state. If set to `breaching`, no data = ALARM, causing an unnecessary rollback even for a normal deployment. If set to `notBreaching`, no data = OK, so rollback occurs only when there is a real anomaly.

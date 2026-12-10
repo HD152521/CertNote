@@ -72,22 +72,22 @@ Explanation: A large model gives stable quality, but simple tasks cost the same.
 
 **Question 2.** Which is the most appropriate reason not to consider price alone when setting model routing criteria?
 
-A) Price changes often anyway, so it cannot be used as a criterion  
-B) If a hard-to-reverse judgment (such as payment approval) is sent to a lighter model to save cost, the cost of failure can grow  
-C) A lower-priced model is always slower, too  
+A) If a hard-to-reverse judgment (such as payment approval) is sent to a lighter model to save cost, the cost of failure can grow  
+B) A lower-priced model is always slower, too  
+C) Price changes often anyway, so it cannot be used as a criterion  
 D) Routing has nothing to do with cost  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: For tasks with a high cost of failure (hard-to-reverse judgments), quality and reliability must take priority over price. Routing by price alone risks leaving an important judgment to a lighter model.
 
 ---
 
 **Question 3.** Which situation is best suited to batch processing?
 
-A) A real-time chatbot where users type a question and must get an answer immediately  
-B) A job that classifies thousands of inquiries accumulated overnight all at once  
+A) A job that classifies thousands of inquiries accumulated overnight all at once  
+B) A real-time chatbot where users type a question and must get an answer immediately  
 C) Work that needs immediate human confirmation, such as payment approval  
 D) Real-time translation where even a one-second delay is unacceptable  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Batch processing lowers the unit price by grouping work that does not need a real-time response. It is not suited to real-time work that needs an immediate response.

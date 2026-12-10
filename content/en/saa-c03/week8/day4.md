@@ -282,14 +282,14 @@ In the next article, we'll bring this week's security services together in a sce
 
 **Question 1.** A company's web app is being hit with SQL injection and XSS attacks. What is the most suitable blocking solution?
 
-A) Shield Standard
-B) WAF + AWS Managed Rules (CommonRuleSet, SQLi, XSS) on CloudFront/ALB
+A) WAF + AWS Managed Rules (CommonRuleSet, SQLi, XSS) on CloudFront/ALB
+B) Security Group
 C) Network Firewall
-D) Security Group
+D) Shield Standard
 
-**Answer: B**
+**Answer: A**
 
-Explanation: SQLi and XSS are L7 application-layer attacks, so WAF is the answer, and AWS Managed Rules cover the OWASP Top 10 almost verbatim. Shield (A) is for L3/L4 DDoS only and can't block SQLi. Network Firewall (C) is for inspecting L3-L7 traffic inside a VPC, not a dedicated tool for standard web-attack defense. SG (D) is a Layer-4-and-below firewall, so it can't inspect payloads.
+Explanation: SQLi and XSS are L7 application-layer attacks, so WAF is the answer, and AWS Managed Rules cover the OWASP Top 10 almost verbatim. Shield (D) is for L3/L4 DDoS only and can't block SQLi. Network Firewall (C) is for inspecting L3-L7 traffic inside a VPC, not a dedicated tool for standard web-attack defense. SG (B) is a Layer-4-and-below firewall, so it can't inspect payloads.
 
 ---
 
@@ -297,75 +297,75 @@ Explanation: SQLi and XSS are L7 application-layer attacks, so WAF is the answer
 
 A) Shield Standard
 B) Shield Advanced (includes DRT support + Cost Protection + L7 Auto-Mitigation)
-C) WAF Rate-based Rule only
-D) Route 53 Failover
+C) Route 53 Failover
+D) WAF Rate-based Rule only
 
 **Answer: B**
 
-Explanation: Shield Advanced's core value is cost protection. AWS refunds the ELB/CloudFront/Route 53/EC2 scale-out costs caused by DDoS, so you're protected from a bill bomb. 24/7 DRT support and automatic L7 mitigation are also included. Standard (A) is free but has no cost protection. A Rate-based Rule (C) handles L7 only. D is not a DDoS solution.
+Explanation: Shield Advanced's core value is cost protection. AWS refunds the ELB/CloudFront/Route 53/EC2 scale-out costs caused by DDoS, so you're protected from a bill bomb. 24/7 DRT support and automatic L7 mitigation are also included. Standard (A) is free but has no cost protection. A Rate-based Rule (D) handles L7 only. C is not a DDoS solution.
 
 ---
 
 **Question 3.** A company enabled GuardDuty and got a high-severity finding: "EC2 communicating with a known cryptomining pool." You want to automatically isolate the instance and alert SecOps within 5 minutes. What is the most suitable automation pattern?
 
-A) GuardDuty → manual daily review
+A) Turn off GuardDuty and monitor directly
 B) GuardDuty → EventBridge rule (severity >= 7) → Lambda (swap to a quarantine SG) + SNS (SecOps)
-C) Turn off GuardDuty and monitor directly
+C) GuardDuty → manual daily review
 D) Enable CloudTrail only
 
 **Answer: B**
 
-Explanation: A GuardDuty finding is published to EventBridge immediately, so the standard pattern is a severity-threshold-based rule that triggers Lambda to swap the instance into a quarantine SG (or terminate it) and alert SecOps via SNS. Manual review (A, C) can't meet the 5-minute SLA, and D doesn't even perform detection.
+Explanation: A GuardDuty finding is published to EventBridge immediately, so the standard pattern is a severity-threshold-based rule that triggers Lambda to swap the instance into a quarantine SG (or terminate it) and alert SecOps via SNS. Manual review (C, A) can't meet the 5-minute SLA, and D doesn't even perform detection.
 
 ---
 
 **Question 4.** A company wants to automatically detect and classify which objects in its S3 buckets contain PII like credit card numbers and national ID numbers. What is the most suitable service?
 
-A) GuardDuty
-B) Macie
-C) Inspector
-D) Config
+A) Inspector
+B) Config
+C) GuardDuty
+D) Macie
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Macie analyzes S3 object content with ML and automatically classifies over 100 PII patterns. It's used for GDPR, PCI DSS, HIPAA, and PIPA compliance. GuardDuty (A) is behavior-based threat detection, Inspector (C) is vulnerability scanning, and Config (D) is configuration evaluation — none of them do content classification.
+Explanation: Macie analyzes S3 object content with ML and automatically classifies over 100 PII patterns. It's used for GDPR, PCI DSS, HIPAA, and PIPA compliance. GuardDuty (C) is behavior-based threat detection, Inspector (A) is vulnerability scanning, and Config (B) is configuration evaluation — none of them do content classification.
 
 ---
 
 **Question 5.** A company wants to automatically evaluate whether a newly disclosed CVE affects the OS packages on 1,000 EC2 instances. What is the most suitable service?
 
-A) GuardDuty
-B) Inspector v2 (automatic/continuous scanning of EC2 + ECR + Lambda)
-C) Macie
-D) Security Hub
+A) Security Hub
+B) GuardDuty
+C) Inspector v2 (automatic/continuous scanning of EC2 + ECR + Lambda)
+D) Macie
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Inspector v2 collects EC2 package inventory via the SSM Agent and automatically compares it against the CVE database. When a new CVE is disclosed, it immediately re-evaluates every affected instance. It also weights internet-exposed instances via Network Reachability analysis. GuardDuty (A) is behavior-based, not a static vulnerability scanner.
+Explanation: Inspector v2 collects EC2 package inventory via the SSM Agent and automatically compares it against the CVE database. When a new CVE is disclosed, it immediately re-evaluates every affected instance. It also weights internet-exposed instances via Network Reachability analysis. GuardDuty (B) is behavior-based, not a static vulnerability scanner.
 
 ---
 
 **Question 6.** An enterprise runs 50 AWS accounts and wants to enforce the same WAF Web ACL on every account's ALB. What is the most suitable service?
 
 A) Manually configure WAF on each account
-B) Apply org-wide WAF policy uniformly with AWS Firewall Manager
-C) Check daily with Lambda
-D) Security Hub
+B) Check daily with Lambda
+C) Security Hub
+D) Apply org-wide WAF policy uniformly with AWS Firewall Manager
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Firewall Manager is a dedicated service that applies WAF Web ACL, Shield Advanced, Security Group, Network Firewall, and Route 53 Resolver DNS Firewall policies uniformly across an entire AWS Organization. It also auto-applies to new accounts/resources. A explodes operational overhead, C makes consistency hard to guarantee, and D is an integrated dashboard, not a policy-enforcement tool.
+Explanation: Firewall Manager is a dedicated service that applies WAF Web ACL, Shield Advanced, Security Group, Network Firewall, and Route 53 Resolver DNS Firewall policies uniformly across an entire AWS Organization. It also auto-applies to new accounts/resources. A explodes operational overhead, B makes consistency hard to guarantee, and C is an integrated dashboard, not a policy-enforcement tool.
 
 ---
 
 **Question 7.** After a GuardDuty finding, you want to trace the root cause by visualizing, in a graph, "when this IAM Role first appeared, which instances it was attached to, and which APIs it called." What is the most suitable service?
 
-A) CloudTrail Insights
-B) Detective
+A) Detective
+B) Config
 C) Security Hub
-D) Config
+D) CloudTrail Insights
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Detective is a dedicated service that integrates GuardDuty findings, VPC Flow Logs, and CloudTrail into a graph DB to visualize the root cause of a security incident. You can see the time axis, relationships between entities, and API call frequency on a single screen, cutting analysis time from hours to minutes. Security Hub (C) is an integrated score/dashboard, not root-cause graph analysis.
 

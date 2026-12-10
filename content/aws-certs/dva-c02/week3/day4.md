@@ -363,48 +363,48 @@ Lambda 동시성 제어는 네 개의 다른 메커니즘이 중첩된 시스템
 
 **문제 1.** Lambda 함수의 초당 요청이 2,000개이고 평균 실행 시간이 300ms일 때 필요한 동시성은?
 
-A) 100  
-B) 300  
-C) 600  
+A) 600  
+B) 100  
+C) 300  
 D) 2,000  
 
-**정답: C**  
+**정답: A**  
 해설: 동시성 = RPS × 실행 시간(초) = 2,000 × 0.3 = 600. 이 동시성을 안정적으로 확보하려면 계정 동시성 한도(기본 1,000)의 60%를 차지하는 셈이다. 이 함수에 Reserved Concurrency 700을 설정하면 충분한 여유를 확보하면서 다른 함수를 위한 300도 남길 수 있다.
 
 ---
 
 **문제 2.** Lambda 함수의 Reserved Concurrency를 0으로 설정했을 때의 결과는?
 
-A) 기본 동시성 한도(1,000)가 적용된다  
-B) 함수가 순차적으로만 실행된다  
-C) 모든 호출이 즉시 ThrottlingException(429)을 반환한다  
-D) 함수가 Lambda 서비스에서 제거된다  
+A) 함수가 Lambda 서비스에서 제거된다  
+B) 기본 동시성 한도(1,000)가 적용된다  
+C) 함수가 순차적으로만 실행된다  
+D) 모든 호출이 즉시 ThrottlingException(429)을 반환한다  
 
-**정답: C**  
+**정답: D**  
 해설: Reserved Concurrency를 0으로 설정하면 함수에 할당된 동시성이 0개이므로 모든 호출이 즉시 스로틀된다. 이는 함수를 임시로 비활성화하는 방법으로 사용된다(코드 배포 없이, 삭제하지 않고). 배포 창 밖 시간에 실수로 함수가 호출되는 것을 막거나, 긴급 차단이 필요할 때 유용하다.
 
 ---
 
 **문제 3.** Kinesis Data Streams ESM에서 하나의 레코드가 계속 실패할 때 발생하는 문제와 가장 효과적인 해결책 조합은?
 
-A) Lambda DLQ가 자동으로 실패 레코드를 격리한다  
-B) 샤드 전체가 블록된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError + OnFailure Destination으로 해결한다  
-C) Kinesis가 해당 레코드를 자동 삭제한다  
-D) Lambda가 자동으로 해당 레코드를 건너뛴다  
+A) Lambda가 자동으로 해당 레코드를 건너뛴다  
+B) Kinesis가 해당 레코드를 자동 삭제한다  
+C) 샤드 전체가 블록된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError + OnFailure Destination으로 해결한다  
+D) Lambda DLQ가 자동으로 실패 레코드를 격리한다  
 
-**정답: B**  
+**정답: C**  
 해설: Kinesis ESM은 기본적으로 실패한 레코드를 무한 재시도하며, 이로 인해 해당 샤드의 모든 새 레코드 처리가 차단된다. CloudWatch `IteratorAge` 메트릭이 계속 증가하면 이 상황임을 알 수 있다. 해결책: `MaximumRetryAttempts`로 재시도 횟수 제한, `BisectBatchOnFunctionError`로 실패 배치를 이진 탐색해 문제 레코드 격리, `OnFailure Destination`으로 최종 실패 레코드를 SQS/SNS로 전송해 나중에 분석한다.
 
 ---
 
 **문제 4.** SQS DLQ와 Lambda DLQ의 차이점으로 옳은 것은?
 
-A) SQS DLQ는 비동기 Lambda 호출에, Lambda DLQ는 ESM에 적용된다  
-B) SQS DLQ는 SQS 큐의 속성으로 ESM 실패 처리에 적용되고, Lambda DLQ는 비동기 호출 최종 실패 시 이벤트를 전송한다  
+A) Lambda DLQ만이 EventBridge를 대상으로 지원한다  
+B) SQS DLQ는 비동기 Lambda 호출에, Lambda DLQ는 ESM에 적용된다  
 C) 두 개념은 동일하며 이름만 다르다  
-D) Lambda DLQ만이 EventBridge를 대상으로 지원한다  
+D) SQS DLQ는 SQS 큐의 속성으로 ESM 실패 처리에 적용되고, Lambda DLQ는 비동기 호출 최종 실패 시 이벤트를 전송한다  
 
-**정답: B**  
+**정답: D**  
 해설: SQS DLQ는 SQS 큐 자체의 속성으로, SQS 메시지가 `maxReceiveCount`를 초과하면 해당 메시지를 DLQ로 이동시킨다. SQS-Lambda ESM에서 Lambda가 반복 실패하면 메시지가 가시성 타임아웃 후 큐로 복귀하고, maxReceiveCount 초과 시 SQS DLQ로 이동한다. Lambda DLQ는 Lambda 함수 설정의 일부로, 비동기 호출(S3, SNS 등)이 최종 실패(원본+2회 재시도 모두 실패)할 때 이벤트를 SQS 또는 SNS로 보낸다.
 
 ---
@@ -412,12 +412,12 @@ D) Lambda DLQ만이 EventBridge를 대상으로 지원한다
 **문제 5.** 다음 중 Lambda Destinations의 장점이 아닌 것은?
 
 A) 성공 이벤트와 실패 이벤트 모두에 대해 대상을 설정할 수 있다  
-B) EventBridge를 대상으로 지원한다  
+B) 원본 이벤트와 함수 응답 메타데이터를 함께 전달한다  
 C) SQS ESM의 실패한 메시지를 자동으로 처리한다  
-D) 원본 이벤트와 함수 응답 메타데이터를 함께 전달한다  
+D) EventBridge를 대상으로 지원한다  
 
 **정답: C**  
-해설: Lambda Destinations는 비동기 호출(S3, SNS, EventBridge, 직접 비동기 invoke)에만 적용된다. SQS ESM에서의 실패는 Lambda Destinations가 아닌 SQS 큐 자체의 DLQ 설정으로 처리된다. A, B, D는 모두 Destinations의 실제 장점이다.
+해설: Lambda Destinations는 비동기 호출(S3, SNS, EventBridge, 직접 비동기 invoke)에만 적용된다. SQS ESM에서의 실패는 Lambda Destinations가 아닌 SQS 큐 자체의 DLQ 설정으로 처리된다. A, D, B는 모두 Destinations의 실제 장점이다.
 
 ---
 

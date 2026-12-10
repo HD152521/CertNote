@@ -504,25 +504,25 @@ Stage conditions (beforeEntry) implement Circuit Breaker pattern for automated d
 
 **Question 1.** In a V2 pipeline, how can the IMAGE_TAG value output by a build action (CodeBuild) be used in the deploy action of the same execution?
 
-A) Store it in S3 and have the deploy action read it  
-B) Declare IMAGE_TAG in env.exported-variables of buildspec.yml and reference it in the deploy action configuration as `#{BuildVariables.IMAGE_TAG}`  
-C) Declare it in advance in the pipeline input variables  
+A) Declare IMAGE_TAG in env.exported-variables of buildspec.yml and reference it in the deploy action configuration as `#{BuildVariables.IMAGE_TAG}`  
+B) Declare it in advance in the pipeline input variables  
+C) Store it in S3 and have the deploy action read it  
 D) Store it in S3 in between with a Lambda invoke action  
 
-**Answer: B**  
-Explanation: Environment variables declared in `env.exported-variables` of CodeBuild are automatically exposed as action output variables of the V2 pipeline. The reference format is `#{ActionNamespace.VARIABLE_NAME}`. This variable can be referenced by all subsequent actions within the pipeline execution. With S3 (A, D) or input variables (C), the value cannot be known before the build, so they are not suitable for a dynamically generated IMAGE_TAG.
+**Answer: A**  
+Explanation: Environment variables declared in `env.exported-variables` of CodeBuild are automatically exposed as action output variables of the V2 pipeline. The reference format is `#{ActionNamespace.VARIABLE_NAME}`. This variable can be referenced by all subsequent actions within the pipeline execution. With S3 (C, D) or input variables (B), the value cannot be known before the build, so they are not suitable for a dynamically generated IMAGE_TAG.
 
 ---
 
 **Question 2.** In a monorepo, only changes to `services/payment/` should trigger payment-pipeline, and changes to `shared/lib/` should trigger all service pipelines. What is the most appropriate configuration?
 
-A) Add a Lambda invoke action to each service pipeline to check the changed files  
-B) Set `filePaths.includes: ["services/payment/**", "shared/lib/**"]` in the trigger of payment-pipeline, and likewise include each service path and shared/lib/** in the other service pipelines  
-C) Add conditional branching to a single pipeline  
-D) Use the GitHub Actions path filter and start CodePipeline after GitHub Actions completes  
+A) Use the GitHub Actions path filter and start CodePipeline after GitHub Actions completes  
+B) Add a Lambda invoke action to each service pipeline to check the changed files  
+C) Set `filePaths.includes: ["services/payment/**", "shared/lib/**"]` in the trigger of payment-pipeline, and likewise include each service path and shared/lib/** in the other service pipelines  
+D) Add conditional branching to a single pipeline  
 
-**Answer: B**  
-Explanation: The standard is to set the V2 filePaths filter independently on each service pipeline. If you add `shared/lib/**` to the includes of all service pipelines, all service pipelines start at the same time when shared/lib changes. Because each pipeline is independent, a failure in one does not affect the other services. A is an inefficient approach that starts unnecessary executions first and then stops them.
+**Answer: C**  
+Explanation: The standard is to set the V2 filePaths filter independently on each service pipeline. If you add `shared/lib/**` to the includes of all service pipelines, all service pipelines start at the same time when shared/lib changes. Because each pipeline is independent, a failure in one does not affect the other services. B is an inefficient approach that starts unnecessary executions first and then stops them.
 
 ---
 
@@ -541,23 +541,23 @@ Explanation: QUEUED builds every commit in order (preserving a complete history)
 **Question 4.** What is the most important thing to watch out for when using the PARALLEL execution mode?
 
 A) Execution cost doubles  
-B) Conflicts occur when multiple executions try to modify the same prod resource (ECS service, CloudFormation stack) at the same time  
-C) IAM permissions are automatically restricted  
-D) Artifact storage capacity runs out  
+B) IAM permissions are automatically restricted  
+C) Artifact storage capacity runs out  
+D) Conflicts occur when multiple executions try to modify the same prod resource (ECS service, CloudFormation stack) at the same time  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In PARALLEL mode, if two executions try to update the same CloudFormation stack at the same time, the error "UPDATE_IN_PROGRESS: Another update is in progress" occurs. PARALLEL is safe only when each execution deploys to an independent target (for example, each PR gets a separate staging environment, with the PR number in the stack name). In environments with shared resources, use QUEUED or SUPERSEDED.
 
 ---
 
 **Question 5.** What problem does the self-mutating nature of CDK Pipelines actually solve?
 
-A) It automatically optimizes pipeline cost  
-B) When the pipeline definition code (CDK code) changes, the pipeline updates itself, so there is no need to manually change the pipeline structure in the console  
+A) When the pipeline definition code (CDK code) changes, the pipeline updates itself, so there is no need to manually change the pipeline structure in the console  
+B) It automatically optimizes pipeline cost  
 C) It automatically fixes security vulnerabilities  
 D) It detects CloudFormation stack drift  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Self-mutating means the pipeline code itself (CDK code) is managed through git commits, and those changes are automatically reflected in the actual pipeline. For example, if you add a new stage to the CDK code: git push → the existing pipeline runs → synth → updates its own CloudFormation stack → the pipeline re-runs with the new stage included. The key value is that changes to the pipeline structure go through the code review process.
 
 ---
@@ -565,21 +565,21 @@ Explanation: Self-mutating means the pipeline code itself (CDK code) is managed 
 **Question 6.** In a V2 pipeline, how do you automatically check the CloudWatch alarm state before entering a stage and skip the stage if it is in the ALARM state?
 
 A) Add a Lambda invoke action before the stage  
-B) Set the CloudWatch alarm rule provider in the stage beforeEntry condition and set the result to SKIP  
-C) A person checks the alarm state with a manual approval action and approves  
-D) Monitor the alarm state with an EventBridge rule and stop the pipeline  
+B) A person checks the alarm state with a manual approval action and approves  
+C) Monitor the alarm state with an EventBridge rule and stop the pipeline  
+D) Set the CloudWatch alarm rule provider in the stage beforeEntry condition and set the result to SKIP  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The combination of the V2 stage condition (`beforeEntry`) + the CloudWatch alarm rule provider is the exact implementation of this requirement. If set to SKIP, the stage is skipped when the alarm is in the ALARM state and the pipeline proceeds to the next stage (the pipeline is not stopped). If set to FAIL, the entire pipeline fails. The CloudWatch alarm rule provider is a simple way to check the alarm state directly without Lambda.
 
 ---
 
 **Question 7.** Which of the trigger event types supported by a V2 pipeline is not supported?
 
-A) git push to specific branch with file path filter  
+A) git push with commit message containing a specific keyword  
 B) git tag push with pattern matching  
-C) pull request opened or updated  
-D) git push with commit message containing a specific keyword  
+C) git push to specific branch with file path filter  
+D) pull request opened or updated  
 
-**Answer: D**  
-Explanation: V2 triggers support (A) branch patterns + file path patterns, (B) tag patterns, and (C) PR events (OPEN, UPDATED, CLOSED). Triggering based on the content of the commit message (D) is not supported in CodePipeline V2. If a commit message-based trigger is needed, you need a custom trigger pattern in which Lambda receives the push event, parses the message, and conditionally calls `start-pipeline-execution`.
+**Answer: A**  
+Explanation: V2 triggers support (C) branch patterns + file path patterns, (B) tag patterns, and (D) PR events (OPEN, UPDATED, CLOSED). Triggering based on the content of the commit message (A) is not supported in CodePipeline V2. If a commit message-based trigger is needed, you need a custom trigger pattern in which Lambda receives the push event, parses the message, and conditionally calls `start-pipeline-execution`.

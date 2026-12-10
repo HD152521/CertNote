@@ -218,36 +218,36 @@ Martin Fowler의 Strangler Fig Application (2004). 레거시 시스템의 기능
 
 **문제 1.** 온프레미스에서 JBoss 위에 Java EE 앱이 운영 중이다. EKS로 이전하려 하며, 앱 코드를 수정하지 않고 컨테이너 이미지와 EKS 매니페스트를 자동 생성하고 싶다. 가장 적합한 도구는?
 
-A) AWS MGN (서버 통째로 EC2)
-B) AWS App2Container
-C) AWS Porting Assistant for .NET
-D) AWS Copilot CLI (ECS/EKS 배포 도구)
+A) AWS Porting Assistant for .NET
+B) AWS MGN (서버 통째로 EC2)
+C) AWS Copilot CLI (ECS/EKS 배포 도구)
+D) AWS App2Container
 
-**정답: B**
+**정답: D**
 해설: JBoss Java 앱 컨테이너화 → A2C. A2C는 JBoss를 포함한 Java 앱 서버를 지원하며, 소스 코드 없이 실행 중인 프로세스 분석으로 Dockerfile + EKS Deployment YAML을 자동 생성한다. MGN은 OS째로 EC2로 이전(컨테이너화 아님), Porting Assistant는 .NET 전용, Copilot은 이미 컨테이너화된 앱을 ECS에 배포하는 도구.
 
 ---
 
 **문제 2.** 회사가 .NET Framework 4.7 IIS 앱을 Linux ECS에서 실행하려 한다. 현재는 Windows에서만 돌아간다. 먼저 무엇을 해야 하는가?
 
-A) App2Container로 바로 컨테이너화 (Windows Container로 ECS 실행)
-B) Porting Assistant for .NET으로 .NET Core 호환성 분석 후 포팅
+A) Porting Assistant for .NET으로 .NET Core 호환성 분석 후 포팅
+B) Refactor Spaces로 마이크로서비스 분리
 C) MGN으로 Windows EC2로 이전 후 컨테이너화
-D) Refactor Spaces로 마이크로서비스 분리
+D) App2Container로 바로 컨테이너화 (Windows Container로 ECS 실행)
 
-**정답: B**
+**정답: A**
 해설: Linux ECS 실행 = .NET Core(크로스 플랫폼)가 필요. .NET Framework는 Windows 전용이므로 먼저 Porting Assistant로 .NET 8 호환성을 분석하고 포팅 작업을 한다. A2C는 .NET Framework IIS를 Windows Container로만 만들 수 있다(Linux 아님). 포팅 후 A2C나 직접 Dockerfile로 Linux Container 생성 가능.
 
 ---
 
 **문제 3.** 회사의 마이그레이션 팀이 MGN(EC2 이전), DMS(DB 이전), 파트너 도구(파일서버 이전)를 동시에 진행 중이다. 임원이 "전체 진행 상황을 한 화면에서 보고 싶다"고 요구한다. 어떤 서비스를 사용하는가?
 
-A) CloudWatch Dashboards
-B) AWS Migration Hub
-C) AWS Systems Manager OpsCenter
-D) AWS Service Catalog
+A) AWS Systems Manager OpsCenter
+B) AWS Service Catalog
+C) CloudWatch Dashboards
+D) AWS Migration Hub
 
-**정답: B**
+**정답: D**
 해설: 다수 마이그레이션 도구의 진행 상황 통합 트래킹 = Migration Hub. 홈 리전 설정 후 MGN·DMS·파트너 도구 진행 상황이 Migration Hub에 집계된다. CloudWatch는 운영 모니터링, OpsCenter는 운영 인시던트 관리.
 
 ---
@@ -255,47 +255,47 @@ D) AWS Service Catalog
 **문제 4.** 거대 모놀리식 Java 앱을 마이크로서비스로 전환하려 한다. 한 번에 재설계하는 것은 리스크가 너무 높다. 기존 모놀리식을 유지하면서 새 기능부터 마이크로서비스로 개발하고 점진적으로 교체하려 한다. 어떤 서비스가 이 라우팅 관리를 매니지드로 제공하는가?
 
 A) AWS App Mesh (서비스 메시)
-B) AWS Migration Hub Refactor Spaces
+B) AWS Cloud Map (서비스 디스커버리)
 C) AWS API Gateway (직접 구성)
-D) AWS Cloud Map (서비스 디스커버리)
+D) AWS Migration Hub Refactor Spaces
 
-**정답: B**
+**정답: D**
 해설: Strangler Fig 패턴 매니지드 구현 = Refactor Spaces. API Gateway·VPC Link·Route 53를 자동 구성하고, 새 마이크로서비스 추가 시 라우팅 규칙을 간단히 추가할 수 있다. App Mesh는 이미 마이크로서비스가 있는 환경의 서비스 간 통신 관리, Cloud Map은 서비스 등록·발견.
 
 ---
 
 **문제 5.** 1,500대 VMware vCenter 환경 서버의 CPU·메모리·네트워크 의존성을 에이전트 없이 수집하려 한다. 어떤 도구가 적합한가?
 
-A) ADS Discovery Agent (각 OS에 설치)
-B) ADS Agentless Collector (vCenter 가상 어플라이언스)
+A) ADS Agentless Collector (vCenter 가상 어플라이언스)
+B) ADS Discovery Agent (각 OS에 설치)
 C) DMS Fleet Advisor
 D) Migration Hub Strategy Recommendations
 
-**정답: B**
+**정답: A**
 해설: vCenter 환경 + 무에이전트 = ADS Agentless Collector. vCenter에 가상 어플라이언스를 배포하면 모든 VMware VM의 메트릭을 에이전트 없이 수집한다. Discovery Agent는 각 OS에 설치 필요, Fleet Advisor는 DB 특화, Strategy Recommendations는 분석 후 권장.
 
 ---
 
 **문제 6.** 임원진이 "AWS로 이전하면 5년간 얼마를 절약하는가"를 알고 싶다. 현재 온프레 인프라 비용(하드웨어, 전기, 인건비, 라이선스)과 AWS 이전 후 예상 비용을 비교한 리포트가 필요하다. 어떤 도구를 사용하는가?
 
-A) AWS Pricing Calculator
-B) AWS Cost Explorer
-C) AWS Migration Evaluator
-D) AWS Budgets
+A) AWS Cost Explorer
+B) AWS Budgets
+C) AWS Pricing Calculator
+D) AWS Migration Evaluator
 
-**정답: C**
+**정답: D**
 해설: 온프레 현황 vs AWS 이전 후 5년 TCO 비교 = Migration Evaluator(구 TSO Logic). 온프레 비용 항목을 입력하면 Right-Sizing된 AWS 구성과 비용을 비교해 비즈니스 케이스 리포트를 생성한다. Pricing Calculator는 특정 AWS 구성 견적(현황 비교 없음), Cost Explorer는 이미 사용 중인 AWS 비용 분석.
 
 ---
 
 **문제 7.** 회사가 2,000대 서버를 24개월에 이전하는 전사 프로젝트를 시작했다. AWS 파트너의 마이그레이션 전문가 지원, AWS 마이그레이션 크레딧, Mobilize 단계의 Landing Zone 구축 지원을 원한다. 어떤 것이 이 모든 것을 제공하는가?
 
-A) AWS Professional Services 계약
-B) AWS Migration Acceleration Program (MAP)
+A) AWS Migration Acceleration Program (MAP)
+B) AWS Professional Services 계약
 C) AWS Migration Hub
 D) AWS Activate (스타트업 프로그램)
 
-**정답: B**
+**정답: A**
 해설: 대규모 마이그레이션 + 파트너 전문가 + AWS 크레딧 + Landing Zone 지원 = MAP. MAP은 Assess/Mobilize/Migrate 3단계로 자금 인센티브·파트너·도구 패키지를 통합 제공한다. AWS Activate는 스타트업 전용, Professional Services는 MAP과 별도 계약, Migration Hub는 추적 도구.
 
 ---

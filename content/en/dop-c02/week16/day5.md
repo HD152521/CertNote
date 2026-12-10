@@ -92,79 +92,79 @@ These are scenarios as long as the real exam, where a single question cuts acros
 
 A) CodePipeline V1 + KMS encryption + AllAtOnce deployment
 
-B) CodePipeline V2 (filePaths trigger) + AWS Signer/Notation signing + Inspector scanning + CodeDeploy `Canary10Percent5Minutes` + CloudWatch Alarm automatic rollback
+B) CodePipeline V2 + KMS signing + Linear deployment
 
-C) Jenkins + S3 ACLs + Rolling deployment
+C) CodePipeline V2 (filePaths trigger) + AWS Signer/Notation signing + Inspector scanning + CodeDeploy `Canary10Percent5Minutes` + CloudWatch Alarm automatic rollback
 
-D) CodePipeline V2 + KMS signing + Linear deployment
+D) Jenkins + S3 ACLs + Rolling deployment
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The path filter is the V2 filePaths trigger, tamper protection is signing (Signer/Notation) plus Inspector (not KMS encryption), a 10% canary for 5 minutes is `Canary10Percent5Minutes`, and automatic rollback on an alarm is CodeDeploy + CloudWatch Alarm. V1 (A) has no path filter and AllAtOnce carries high risk, S3 ACLs/Rolling (C) do not satisfy integrity or the requirements, and "KMS signing" (D) is a wrong term in itself (KMS is encryption), and Linear is not a "10% canary in two steps."
+Explanation: The path filter is the V2 filePaths trigger, tamper protection is signing (Signer/Notation) plus Inspector (not KMS encryption), a 10% canary for 5 minutes is `Canary10Percent5Minutes`, and automatic rollback on an alarm is CodeDeploy + CloudWatch Alarm. V1 (A) has no path filter and AllAtOnce carries high risk, S3 ACLs/Rolling (D) do not satisfy integrity or the requirements, and "KMS signing" (B) is a wrong term in itself (KMS is encryption), and Linear is not a "10% canary in two steps."
 
 ---
 
 **Question 2.** In a 60-account environment, you want to satisfy all of the following: (1) GuardDuty and Config enabled in all accounts, with new accounts included automatically; (2) automatic blocking when S3 becomes public (but risky actions such as deleting production resources require human approval); (3) automatic invalidation of stolen IAM credentials. What is the most appropriate design?
 
-A) Enable each account manually + a Lambda that runs every action immediately
+A) Enable security only with StackSets + all automation with Step Functions Express
 
-B) Audit account as Delegated Admin + Org Auto-Enable / Config Rule + SSM Automation (risky actions gated with `aws:approve`) / GuardDuty Finding → EventBridge → Lambda (credential invalidation)
+B) Turn on only Security Hub and leave the rest manual
 
-C) Enable security only with StackSets + all automation with Step Functions Express
+C) Enable each account manually + a Lambda that runs every action immediately
 
-D) Turn on only Security Hub and leave the rest manual
+D) Audit account as Delegated Admin + Org Auto-Enable / Config Rule + SSM Automation (risky actions gated with `aws:approve`) / GuardDuty Finding → EventBridge → Lambda (credential invalidation)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Automatic inclusion of new accounts is Delegated Admin + Auto-Enable, automatic remediation with a human gate is Config Rule + SSM `aws:approve`, and automatic response for credential invalidation is GuardDuty → EventBridge → Lambda (defense in depth across prevention, detection, and response). Manual setup plus unconditional immediate execution (A) risks omissions and runaway, StackSets only plus Express (C) is unsuitable for automatic new-account inclusion and auditing, and Security Hub only (D) is just aggregation, missing detection and response.
+Explanation: Automatic inclusion of new accounts is Delegated Admin + Auto-Enable, automatic remediation with a human gate is Config Rule + SSM `aws:approve`, and automatic response for credential invalidation is GuardDuty → EventBridge → Lambda (defense in depth across prevention, detection, and response). Manual setup plus unconditional immediate execution (C) risks omissions and runaway, StackSets only plus Express (A) is unsuitable for automatic new-account inclusion and auditing, and Security Hub only (B) is just aggregation, missing detection and response.
 
 ---
 
 **Question 3.** The payments DB needs an RTO of 1 minute and an RPO of a few seconds, the session store (key-value) needs concurrent writes from two Regions, and a partner whitelists the destination IP in their firewall so the IP cannot change, yet wants 1-second failover. Also, the failover procedure must not depend on a failure of the primary Region. What is the most appropriate combination?
 
-A) RDS Multi-AZ + DynamoDB Multi-AZ + Route 53 Failover, with the failover Lambda in the primary Region
+A) RDS Read Replica + ElastiCache + CloudFront
 
-B) Aurora Global Database + DynamoDB Global Tables + Global Accelerator (static Anycast IP), with the failover automation (Health Check + EventBridge + Step Functions) running in the DR Region
+B) RDS Multi-AZ + DynamoDB Multi-AZ + Route 53 Failover, with the failover Lambda in the primary Region
 
-C) RDS Read Replica + ElastiCache + CloudFront
+C) Aurora Global Database + DynamoDB Global Tables + Global Accelerator (static Anycast IP), with the failover automation (Health Check + EventBridge + Step Functions) running in the DR Region
 
 D) Aurora Global + DynamoDB Global Tables + Route 53 (TTL 0)
 
-**Answer: B**
+**Answer: C**
 
-Explanation: SQL with RTO 1 minute / RPO a few seconds = Aurora Global, key-value with concurrent writes from two Regions = DynamoDB Global Tables, static IP + 1-second failover = Global Accelerator (bypasses DNS TTL), and the failover automation runs in the DR Region (the lesson of the 2021 us-east-1 outage). Multi-AZ (A) is not multi-Region, and a Lambda in the primary Region is useless if that Region dies. (C) is unsuitable for SQL DR, concurrent writes, and a static IP alike, and Route 53 TTL 0 (D) cannot guarantee 1 second or a static IP because of DNS caching.
+Explanation: SQL with RTO 1 minute / RPO a few seconds = Aurora Global, key-value with concurrent writes from two Regions = DynamoDB Global Tables, static IP + 1-second failover = Global Accelerator (bypasses DNS TTL), and the failover automation runs in the DR Region (the lesson of the 2021 us-east-1 outage). Multi-AZ (B) is not multi-Region, and a Lambda in the primary Region is useless if that Region dies. (A) is unsuitable for SQL DR, concurrent writes, and a static IP alike, and Route 53 TTL 0 (D) cannot guarantee 1 second or a static IP because of DNS caching.
 
 ---
 
 **Question 4.** You need distributed traces for 50 microservices, but traffic is large so tracing everything is costly, you must send to multiple backends without vendor lock-in, and you must unify multi-account observability into a single dashboard. What is the most appropriate combination?
 
-A) X-Ray 100% tracing + separate per-account dashboards
+A) ADOT (OpenTelemetry) + custom sampling (high for critical paths, 0% for health checks) + CloudWatch OAM (Sink/Link)
 
-B) ADOT (OpenTelemetry) + custom sampling (high for critical paths, 0% for health checks) + CloudWatch OAM (Sink/Link)
+B) X-Ray 100% tracing + separate per-account dashboards
 
-C) Reconstruct traces with CloudWatch Logs Insights + Lambda aggregation
+C) Inspector + self-hosted Grafana
 
-D) Inspector + self-hosted Grafana
+D) Reconstruct traces with CloudWatch Logs Insights + Lambda aggregation
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Vendor-neutral and multi-backend is ADOT (OpenTelemetry), cost efficiency is custom sampling, and multi-account integration is OAM. 100% tracing (A) blows up cost and separate dashboards fail to unify, reconstructing traces from Logs (C) cannot string together the request path, and Inspector (D) is vulnerability scanning and so is irrelevant.
+Explanation: Vendor-neutral and multi-backend is ADOT (OpenTelemetry), cost efficiency is custom sampling, and multi-account integration is OAM. 100% tracing (B) blows up cost and separate dashboards fail to unify, reconstructing traces from Logs (D) cannot string together the request path, and Inspector (C) is vulnerability scanning and so is irrelevant.
 
 ---
 
 **Question 5.** In a regulated industry, SOC 2 audit evidence must be collected and reported automatically every quarter. CloudTrail, Config, and Security Hub are already enabled, and CloudTrail logs must not be deletable by an attacker in a breach. What is the most appropriate design?
 
-A) Keep the default Trail in each account + manually aggregate with Athena each time
+A) Audit Manager (SOC 2 framework) to automatically collect evidence and generate Reports + centralize an Org Trail in the Log Archive account + make it immutable with S3 Object Lock (WORM)
 
-B) Audit Manager (SOC 2 framework) to automatically collect evidence and generate Reports + centralize an Org Trail in the Log Archive account + make it immutable with S3 Object Lock (WORM)
+B) Keep the default Trail in each account + manually aggregate with Athena each time
 
-C) Collect evidence with Macie + permanent retention in CloudWatch Logs
+C) Generate reports with Config Aggregator + keep logs in each account
 
-D) Generate reports with Config Aggregator + keep logs in each account
+D) Collect evidence with Macie + permanent retention in CloudWatch Logs
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Automatic evidence collection and reporting is Audit Manager (the prerequisite of the source services being enabled is met), and log integrity is centralizing in the Log Archive account plus making it immutable with S3 Object Lock (WORM) (separation of operations and evidence privileges). Manual Athena (A), Macie (C, for PII), and Config Aggregator reports (D) are not compliance evidence automation, and keeping logs in each account risks deletion in a breach.
+Explanation: Automatic evidence collection and reporting is Audit Manager (the prerequisite of the source services being enabled is met), and log integrity is centralizing in the Log Archive account plus making it immutable with S3 Object Lock (WORM) (separation of operations and evidence privileges). Manual Athena (B), Macie (D, for PII), and Config Aggregator reports (C) are not compliance evidence automation, and keeping logs in each account risks deletion in a breach.
 
 ---
 
@@ -172,79 +172,79 @@ Explanation: Automatic evidence collection and reporting is Audit Manager (the p
 
 A) Grant developers AdministratorAccess including `iam:CreateRole` and catch company-policy violations with after-the-fact CloudTrail auditing
 
-B) Define a Permission Boundary and, on the Role creation permission, use the `iam:PermissionsBoundary` condition to force attaching the Boundary to new Roles
+B) Attach only a Region-restriction SCP to the OU to control, at the account level, the ceiling of permissions individual Roles can have
 
-C) Ban Role creation outright, and have the platform team take tickets and create the needed Roles manually on their behalf
+C) Define a Permission Boundary and, on the Role creation permission, use the `iam:PermissionsBoundary` condition to force attaching the Boundary to new Roles
 
-D) Attach only a Region-restriction SCP to the OU to control, at the account level, the ceiling of permissions individual Roles can have
+D) Ban Role creation outright, and have the platform team take tickets and create the needed Roles manually on their behalf
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A Permission Boundary is a principal-level permission ceiling. If you enforce attaching the Boundary with the `iam:PermissionsBoundary` condition on the Role creation permission, every Role a developer creates cannot exceed the ceiling, which blocks privilege escalation and delegates self-service safely. Admin (A) is a privilege escalation hole, an outright ban (C) gives up self-service, and an SCP (D) is an account/OU ceiling, not enforcement at the time of Role creation.
+Explanation: A Permission Boundary is a principal-level permission ceiling. If you enforce attaching the Boundary with the `iam:PermissionsBoundary` condition on the Role creation permission, every Role a developer creates cannot exceed the ceiling, which blocks privilege escalation and delegates self-service safely. Admin (A) is a privilege escalation hole, an outright ban (D) gives up self-service, and an SCP (B) is an account/OU ceiling, not enforcement at the time of Role creation.
 
 ---
 
 **Question 7.** For incident response, you want to build a complex Runbook that needs multiple steps, retries, and an audit trail, and to receive both AWS Health events (scheduled maintenance) and GuardDuty Findings as triggers. What is the most appropriate combination?
 
-A) Lambda alone + SNS polling
+A) A one-shot SSM Run Command
 
 B) EventBridge (default bus for Health, pattern filter for GuardDuty) → Step Functions Standard (multi-step, retries, execution history for auditing) → Incident Manager
 
-C) Routing with CloudWatch Alarms only
+C) Lambda alone + SNS polling
 
-D) A one-shot SSM Run Command
+D) Routing with CloudWatch Alarms only
 
 **Answer: B**
 
-Explanation: The entry point for automated response is EventBridge (AWS Health on the default bus, GuardDuty via an event pattern filter), multi-step, retries, and auditing are Step Functions Standard, and paging and post-incident analysis are Incident Manager. Lambda alone (A) is limited for multi-step and auditing, Alarms only (C) are metric thresholds and not event routing, and a one-shot Run Command (D) is not a workflow.
+Explanation: The entry point for automated response is EventBridge (AWS Health on the default bus, GuardDuty via an event pattern filter), multi-step, retries, and auditing are Step Functions Standard, and paging and post-incident analysis are Incident Manager. Lambda alone (C) is limited for multi-step and auditing, Alarms only (D) are metric thresholds and not event routing, and a one-shot Run Command (A) is not a workflow.
 
 ---
 
 **Question 8.** A CodeBuild build environment in a private VPC must access ECR, S3, CodeArtifact, and Secrets Manager without the internet, and the build artifacts must be readable cross-account by the Spoke account at deployment. What is the most appropriate design?
 
-A) NAT Gateway + sharing IAM User keys with the Spoke
+A) Internet Gateway + a public S3 bucket
 
-B) A VPC Endpoint (PrivateLink) for each service + a Cross-Account bucket policy on the artifact S3 bucket and a KMS CMK key policy (allowing the Spoke to decrypt)
+B) NAT Gateway + sharing IAM User keys with the Spoke
 
-C) Internet Gateway + a public S3 bucket
+C) Direct Connect + root credentials for the Spoke
 
-D) Direct Connect + root credentials for the Spoke
+D) A VPC Endpoint (PrivateLink) for each service + a Cross-Account bucket policy on the artifact S3 bucket and a KMS CMK key policy (allowing the Spoke to decrypt)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Access from an internet-blocked VPC is a VPC Endpoint, and cross-account artifact reading requires both the S3 bucket policy and the KMS key policy to allow the Spoke (missing KMS is the classic trap). NAT/IGW (A, C) go through the internet and violate the requirement, IAM keys and a public bucket are security anti-patterns, and root credentials (D) are a serious violation.
+Explanation: Access from an internet-blocked VPC is a VPC Endpoint, and cross-account artifact reading requires both the S3 bucket policy and the KMS key policy to allow the Spoke (missing KMS is the classic trap). NAT/IGW (B, A) go through the internet and violate the requirement, IAM keys and a public bucket are security anti-patterns, and root credentials (C) are a serious violation.
 
 ---
 
 **Question 9.** You run feature flags with AppConfig, but a design that assumed "when the configuration changes, AWS pushes it to the application immediately" is in fact not reflecting changes immediately. What is the cause and the correct understanding?
 
-A) It is a configuration propagation bug in AppConfig, so open a case with AWS Support and wait for a hotfix
+A) Switch to Parameter Store and have the application restart on a change after receiving an SNS notification
 
-B) AppConfig is a polling model, not a push model: the application fetches periodically through the AppConfig Agent/Extension, so there is a reflection delay equal to the polling interval (controlled by adjusting the interval)
+B) Switch to Secrets Manager and trigger an immediate refresh in the application with a rotation event (EventBridge)
 
-C) Switch to Secrets Manager and trigger an immediate refresh in the application with a rotation event (EventBridge)
+C) AppConfig is a polling model, not a push model: the application fetches periodically through the AppConfig Agent/Extension, so there is a reflection delay equal to the polling interval (controlled by adjusting the interval)
 
-D) Switch to Parameter Store and have the application restart on a change after receiving an SNS notification
+D) It is a configuration propagation bug in AppConfig, so open a case with AWS Support and wait for a hotfix
 
-**Answer: B**
+**Answer: C**
 
-Explanation: AppConfig is polling-based: the client (Agent/Lambda Extension) fetches the configuration at the interval you set, so the "immediate push" assumption is wrong. You control the reflection speed with the polling interval. It is not a bug (A), and Secrets/Parameter (C, D) have no built-in validation, gradual rollout, or automatic rollback, so they are unsuitable for feature flag requirements.
+Explanation: AppConfig is polling-based: the client (Agent/Lambda Extension) fetches the configuration at the interval you set, so the "immediate push" assumption is wrong. You control the reflection speed with the polling interval. It is not a bug (D), and Secrets/Parameter (B, A) have no built-in validation, gradual rollout, or automatic rollback, so they are unsuitable for feature flag requirements.
 
 ---
 
 **Question 10.** Which service performs each of the following: "scanning EC2 for known CVEs," "detecting PII in S3," "pre-validating the external sharing possibility of an IAM policy," and "root cause and linkage analysis of a breach incident"?
 
-A) GuardDuty (CVE) / GuardDuty (PII) / GuardDuty (external exposure) / GuardDuty (causal analysis) — unified as threat detection
+A) Security Hub (CVE) / Security Hub (PII) / Security Hub (external exposure) / Security Hub (causal analysis)
 
-B) Inspector (CVE) / Macie (PII) / IAM Access Analyzer (external exposure, policy validation) / Detective (causal analysis)
+B) GuardDuty (CVE) / GuardDuty (PII) / GuardDuty (external exposure) / GuardDuty (causal analysis)
 
-C) Security Hub (CVE) / Security Hub (PII) / Security Hub (external exposure) / Security Hub (causal analysis) — aggregation in a single console
+C) Inspector (CVE) / Macie (PII) / IAM Access Analyzer (external exposure, policy validation) / Detective (causal analysis)
 
-D) Config Rule (CVE) / Config Rule (PII) / Config Rule (external exposure) / Config Rule (causal analysis) — unified as compliance
+D) Config Rule (CVE) / Config Rule (PII) / Config Rule (external exposure) / Config Rule (causal analysis)
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Detection services have different signal sources: Inspector (vulnerabilities, CVEs), Macie (sensitive data in S3), Access Analyzer (external exposure + Policy Validation), Detective (incident causality from GuardDuty/CloudTrail graphs). An option that solves all four with a single service (A, C, D) misunderstands the division of labor.
+Explanation: Detection services have different signal sources: Inspector (vulnerabilities, CVEs), Macie (sensitive data in S3), Access Analyzer (external exposure + Policy Validation), Detective (incident causality from GuardDuty/CloudTrail graphs). An option that solves all four with a single service (B, A, D) misunderstands the division of labor.
 
 ---
 
@@ -266,17 +266,17 @@ Explanation: The qualifier "LEAST operational overhead" is decisive. Service-Man
 
 **Question 12.** An organization intermittently gets "Access Denied (KMS)" in a cross-account pipeline deployment. They have already modified the S3 bucket policy to allow the Spoke. What is the most appropriate next step?
 
-A) Restart the pipeline
+A) Disable ECR
 
-B) Add `kms:Decrypt` (and `GenerateDataKey` if needed) permission for the Spoke account/deployment Role to the key policy of the KMS CMK used to encrypt the artifacts. Both the S3 policy and the KMS key policy must allow it
+B) Restart the pipeline
 
-C) Disable ECR
+C) Add `kms:Decrypt` (and `GenerateDataKey` if needed) permission for the Spoke account/deployment Role to the key policy of the KMS CMK used to encrypt the artifacts. Both the S3 policy and the KMS key policy must allow it
 
 D) Downgrade the pipeline to V1
 
-**Answer: B**
+**Answer: C**
 
-Explanation: If the artifacts are encrypted with a KMS CMK, for the Spoke to read them it needs decrypt permission not only in the S3 bucket policy but also in the **KMS key policy**. This is the classic case of fixing only S3 and forgetting KMS; adding the Spoke's `kms:Decrypt` to the key policy resolves it. Restarting (A), disabling ECR (C), and downgrading to V1 (D) do not address the root cause (KMS permission).
+Explanation: If the artifacts are encrypted with a KMS CMK, for the Spoke to read them it needs decrypt permission not only in the S3 bucket policy but also in the **KMS key policy**. This is the classic case of fixing only S3 and forgetting KMS; adding the Spoke's `kms:Decrypt` to the key policy resolves it. Restarting (B), disabling ECR (A), and downgrading to V1 (D) do not address the root cause (KMS permission).
 
 ---
 
@@ -284,45 +284,45 @@ Explanation: If the artifacts are encrypted with a KMS CMK, for the Spoke to rea
 
 A) Work 3 new mock exam sets to find weak domains up to the last moment and reinforce the wrong-answer notes
 
-B) Secure 7+ hours of sleep, lightly skim only the ⭐ key points of the main material, and avoid new material and new mocks
+B) Increase caffeine above usual to raise alertness and push your concentration up until late
 
 C) Stay up all night to organize the whole scope of the 6 domains once more and memorize weak parts intensively
 
-D) Increase caffeine above usual to raise alertness and push your concentration up until late
+D) Secure 7+ hours of sleep, lightly skim only the ⭐ key points of the main material, and avoid new material and new mocks
 
-**Answer: B**
+**Answer: D**
 
-Explanation: In the final period, lowering cognitive load and protecting self-efficacy and memory consolidation (sleep) benefits your score. A new mock (A) shakes your confidence through score fluctuations, and an all-nighter (C) or excess caffeine (D) cuts sleep and destabilizes even what you memorized yesterday.
+Explanation: In the final period, lowering cognitive load and protecting self-efficacy and memory consolidation (sleep) benefits your score. A new mock (A) shakes your confidence through score fluctuations, and an all-nighter (C) or excess caffeine (B) cuts sleep and destabilizes even what you memorized yesterday.
 
 ---
 
 **Question 14.** When both options work technically, which direction is generally preferred in a question carrying the qualifier "MOST cost-effective"?
 
-A) Over-provision always-on high-availability infrastructure to peak load to secure performance headroom
+A) The service the team is most familiar with, with low learning cost and fewer operational mistakes
 
-B) The managed, serverless, pay-per-use direction plus tiering (hot/cold), for example S3 + Athena instead of permanent retention in Logs
+B) Pick the fully managed service with the most features to cover future requirements all at once
 
-C) Pick the fully managed service with the most features to cover future requirements all at once
+C) The managed, serverless, pay-per-use direction plus tiering (hot/cold), for example S3 + Athena instead of permanent retention in Logs
 
-D) The service the team is most familiar with, with low learning cost and fewer operational mistakes
+D) Over-provision always-on high-availability infrastructure to peak load to secure performance headroom
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The cost-effective qualifier points toward pay-per-use, managed, and tiered options (always-on and over-provisioned ones drop out). Many features (C) and familiarity (D) are not cost criteria.
+Explanation: The cost-effective qualifier points toward pay-per-use, managed, and tiered options (always-on and over-provisioned ones drop out). Many features (B) and familiarity (A) are not cost criteria.
 
 ---
 
 **Question 15.** In a question requiring "tamper protection (integrity/provenance)," why is choosing KMS encryption wrong?
 
-A) KMS CMK request and key-storage costs are higher than signing, which runs against cost optimization
+A) KMS keys are Region-bound, so one key cannot prove the provenance of multi-Region artifacts
 
-B) KMS provides confidentiality (encryption), not integrity or proof of origin; tamper protection is handled by signing such as AWS Signer/Notation
+B) KMS CMK request and key-storage costs are higher than signing, which runs against cost optimization
 
-C) KMS cannot directly sign artifact formats such as OCI container images or Lambda zips
+C) KMS provides confidentiality (encryption), not integrity or proof of origin; tamper protection is handled by signing such as AWS Signer/Notation
 
-D) KMS keys are Region-bound, so one key cannot prove the provenance of multi-Region artifacts
+D) KMS cannot directly sign artifact formats such as OCI container images or Lambda zips
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Encryption (KMS) and signing guarantee different properties: encryption is "so it can't be read," while signing is "proof of whether it was forged or tampered with." As the SolarWinds supply chain lesson shows, integrity is guaranteed with signing (Signer/Notation).
 
@@ -330,49 +330,49 @@ Explanation: Encryption (KMS) and signing guarantee different properties: encryp
 
 **Question 16.** What is the most appropriate strategy for the last 20 minutes of the exam?
 
-A) Solve as many untouched new questions as possible to extend your scoring chances to the end
+A) Review flagged (agonized-over) questions first, keep your first instinct if there is no new grounds to change the answer, and bring blank answers to 0
 
-B) Review flagged (agonized-over) questions first, keep your first instinct if there is no new grounds to change the answer, and bring blank answers to 0
+B) Re-review the answers to all questions from number 1 to catch every mistake
 
-C) Re-review the answers to all questions from number 1 to catch every mistake
+C) Solve as many untouched new questions as possible to extend your scoring chances to the end
 
 D) Re-check only the questions you felt sure you got right to lock in the score safely
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Spend the limited time on flagged questions, keep your first instinct since changing an answer without grounds is statistically a loss, and never leave a blank answer. A full re-review (C) runs out of time, and re-checking confident questions (D) is inefficient.
+Explanation: Spend the limited time on flagged questions, keep your first instinct since changing an answer without grounds is statistically a loss, and never leave a blank answer. A full re-review (B) runs out of time, and re-checking confident questions (D) is inefficient.
 
 ---
 
 **Question 17.** You must apply a security baseline, including new accounts, to 60 accounts with the "LEAST operational overhead." Between Self-Managed StackSets and Service-Managed StackSets + Auto-Deployment, what is the correct choice and its rationale?
 
-A) Self-Managed — you define the execution Role in each account yourself, allowing finer-grained permission control
+A) Run a Lambda daily on an EventBridge schedule to scan for new accounts and deploy the baseline through the API
 
-B) Service-Managed + Auto-Deployment — Organizations integration means AWS manages the execution Role automatically and new accounts are included automatically, so the operational burden is minimal
+B) Both support OU-targeted deployment, so the operational burden is effectively the same
 
-C) Both support OU-targeted deployment, so the operational burden is effectively the same
+C) Self-Managed — you define the execution Role in each account yourself, allowing finer-grained permission control
 
-D) Run a Lambda daily on an EventBridge schedule to scan for new accounts and deploy the baseline through the API
+D) Service-Managed + Auto-Deployment — Organizations integration means AWS manages the execution Role automatically and new accounts are included automatically, so the operational burden is minimal
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The qualifier LEAST operational overhead decides it: Service-Managed has minimal burden with automatic Role management + Auto-Deployment (automatic for new accounts). Self-Managed (A) requires manual Role setup in each account (only for non-Org or legacy cases), and a Lambda scan (D) is the largest burden.
+Explanation: The qualifier LEAST operational overhead decides it: Service-Managed has minimal burden with automatic Role management + Auto-Deployment (automatic for new accounts). Self-Managed (C) requires manual Role setup in each account (only for non-Org or legacy cases), and a Lambda scan (A) is the largest burden.
 
 ---
 
 **Question 18.** You designed AppConfig assuming "changes are reflected immediately when the configuration changes," but delay occurs. What is the correct understanding?
 
-A) AppConfig is inherently an immediate-push model, so the behavior is a bug and you must contact AWS Support
+A) AppConfig is a polling model, so the client fetches at the interval you set; the reflection delay is normal and is controlled with the polling interval
 
-B) AppConfig is a polling model, so the client fetches at the interval you set; the reflection delay is normal and is controlled with the polling interval
+B) If immediate reflection is needed, you must switch to Secrets Manager and trigger the refresh with a rotation event
 
-C) If immediate reflection is needed, you must switch to Secrets Manager and trigger the refresh with a rotation event
+C) AppConfig is inherently an immediate-push model, so the behavior is a bug and you must contact AWS Support
 
 D) You must change the architecture so that AppConfig changes are received as EventBridge events and pushed to the application
 
-**Answer: B**
+**Answer: A**
 
-Explanation: AppConfig is a model where the Agent/Extension polls periodically: it is not an immediate push, and the delay depends on the polling interval. It is not a bug (A), and Secrets (C) cannot meet the feature flag requirements (validation, gradual rollout).
+Explanation: AppConfig is a model where the Agent/Extension polls periodically: it is not an immediate push, and the delay depends on the polling interval. It is not a bug (C), and Secrets (B) cannot meet the feature flag requirements (validation, gradual rollout).
 
 ---
 

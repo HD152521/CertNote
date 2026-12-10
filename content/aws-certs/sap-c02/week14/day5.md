@@ -169,15 +169,15 @@ DR은 **비즈니스 RTO/RPO 정의 → 4전략 중 선택 → 검증 자동화*
 
 **문제 1.** RTO 5분 · RPO 1초 · 글로벌 SQL DB가 필요하다.
 
-A) RDS Multi-AZ
+A) Read Replica
 
-B) Aurora Global Database
+B) DMS Continuous Replication
 
-C) DMS Continuous Replication
+C) RDS Multi-AZ
 
-D) Read Replica
+D) Aurora Global Database
 
-**정답: B**
+**정답: D**
 
 해설: Aurora Global은 최대 10개 Secondary 리전을 지원하며 복제 지연은 보통 1초 미만, RTO는 수 분 단위다. RDS Multi-AZ는 단일 리전 내 가용성만 제공하고, Read Replica는 일관성이 약하며 자동 failover SLA가 없다. DMS는 마이그레이션·복제 도구이지 글로벌 DB 솔루션이 아니다. "글로벌 SQL + RPO 1초"는 Aurora Global의 직답이다.
 
@@ -185,17 +185,17 @@ D) Read Replica
 
 **문제 2.** "운영 중 의도적 장애 주입 + 알람 시 자동 중단".
 
-A) Lambda로 수동 EC2 종료
+A) Resilience Hub 자동 테스트
 
-B) FIS + Stop Condition
+B) Trusted Advisor 모니터링
 
-C) Trusted Advisor 모니터링
+C) FIS + Stop Condition
 
-D) Resilience Hub 자동 테스트
+D) Lambda로 수동 EC2 종료
 
-**정답: B**
+**정답: C**
 
-해설: FIS의 Stop Condition은 CloudWatch 알람 발생 시 진행 중인 실험을 즉시 중단해 정상 상태로 복귀하는 자동 안전 정지다 — 의도적 장애가 실제 사고로 번지는 것을 막는다. A는 안전장치가 없어 통제를 벗어날 위험이 있고, C는 모니터링 도구일 뿐 장애 주입 기능이 없으며, D(Resilience Hub)는 RTO/RPO 평가·권고 도구이지 직접 장애를 주입하는 카오스 엔진이 아니다. "의도적 장애 + 자동 중단"은 FIS의 직답이다.
+해설: FIS의 Stop Condition은 CloudWatch 알람 발생 시 진행 중인 실험을 즉시 중단해 정상 상태로 복귀하는 자동 안전 정지다 — 의도적 장애가 실제 사고로 번지는 것을 막는다. D는 안전장치가 없어 통제를 벗어날 위험이 있고, B는 모니터링 도구일 뿐 장애 주입 기능이 없으며, A(Resilience Hub)는 RTO/RPO 평가·권고 도구이지 직접 장애를 주입하는 카오스 엔진이 아니다. "의도적 장애 + 자동 중단"은 FIS의 직답이다.
 
 ---
 
@@ -219,47 +219,47 @@ D) S3 Object Lock Governance Mode
 
 A) Aurora Global (Read-Only Secondary)
 
-B) DynamoDB Global Tables
+B) DocumentDB Global Cluster
 
-C) RDS Cross-Region Read Replica
+C) DynamoDB Global Tables
 
-D) DocumentDB Global Cluster
+D) RDS Cross-Region Read Replica
 
-**정답: B**
+**정답: C**
 
-해설: DDB Global Tables만 multi-master active-active로 모든 리전이 쓰기를 받는다. Aurora Global(A)은 secondary가 read-only인 single-writer이고(write forwarding은 가능하지만 본질은 single-writer), RDS Read Replica(C)는 promotion 전엔 read-only이며, DocumentDB Global Cluster(D)도 secondary가 read-only다. "양 리전 동시 쓰기"는 DDB Global Tables의 유일한 직답이다.
+해설: DDB Global Tables만 multi-master active-active로 모든 리전이 쓰기를 받는다. Aurora Global(A)은 secondary가 read-only인 single-writer이고(write forwarding은 가능하지만 본질은 single-writer), RDS Read Replica(D)는 promotion 전엔 read-only이며, DocumentDB Global Cluster(B)도 secondary가 read-only다. "양 리전 동시 쓰기"는 DDB Global Tables의 유일한 직답이다.
 
 ---
 
 **문제 5.** 문제 발생한 AZ만 즉시 트래픽에서 제외.
 
-A) NACL로 트래픽 차단
+A) Route 53 ARC Zonal Shift
 
-B) Route 53 ARC Zonal Shift
+B) NACL로 트래픽 차단
 
 C) ASG Detach Instance
 
 D) ALB Connection Draining
 
-**정답: B**
+**정답: A**
 
-해설: Zonal Shift는 단일 명령으로 ALB/NLB에서 특정 AZ를 즉시 제외해 5분 이내 트래픽을 나머지 정상 AZ로 재분배한다. NACL(A)은 너무 광범위하고 수동적이며, ASG Detach(C)·ALB Draining(D)은 개별 인스턴스·연결 단위라 AZ 전체를 깔끔하게 격리하지 못한다. "리전이 아니라 문제 AZ만 즉시 제외"는 Zonal Shift의 직답이다.
+해설: Zonal Shift는 단일 명령으로 ALB/NLB에서 특정 AZ를 즉시 제외해 5분 이내 트래픽을 나머지 정상 AZ로 재분배한다. NACL(B)은 너무 광범위하고 수동적이며, ASG Detach(C)·ALB Draining(D)은 개별 인스턴스·연결 단위라 AZ 전체를 깔끔하게 격리하지 못한다. "리전이 아니라 문제 AZ만 즉시 제외"는 Zonal Shift의 직답이다.
 
 ---
 
 **문제 6.** 온프레미스 VM 200대를 AWS에 24시간 DR 환경으로 유지.
 
-A) Application Migration Service (MGN)
+A) DataSync
 
-B) Elastic Disaster Recovery (DRS)
+B) Snowball
 
-C) DataSync
+C) Elastic Disaster Recovery (DRS)
 
-D) Snowball
+D) Application Migration Service (MGN)
 
-**정답: B**
+**정답: C**
 
-해설: DRS는 블록 레벨 연속 복제로 온프레미스를 유지하면서 AWS에 지속적 DR 환경을 유지하고 정기 drill이 가능하다. MGN(A)은 일회성 마이그레이션이 끝나면 종료되어 "지속적 DR"에 부적합하다. DataSync(C)는 파일 전송, Snowball(D)은 대용량 물리 전송 장비다. "지속적 DR"이 DRS의 시그널이다.
+해설: DRS는 블록 레벨 연속 복제로 온프레미스를 유지하면서 AWS에 지속적 DR 환경을 유지하고 정기 drill이 가능하다. MGN(D)은 일회성 마이그레이션이 끝나면 종료되어 "지속적 DR"에 부적합하다. DataSync(A)는 파일 전송, Snowball(B)은 대용량 물리 전송 장비다. "지속적 DR"이 DRS의 시그널이다.
 
 ---
 
@@ -267,79 +267,79 @@ D) Snowball
 
 A) Multi-AZ Instance (Standby)
 
-B) Multi-AZ Cluster (2 Replicas)
+B) Snapshot 복원
 
-C) Read Replica
+C) Multi-AZ Cluster (2 Replicas)
 
-D) Snapshot 복원
+D) Read Replica
 
-**정답: B**
+**정답: C**
 
-해설: Multi-AZ Cluster는 semi-synchronous 쿼럼 복제로 약 35초 failover를 달성하면서 2개 replica에 read 트래픽을 분산한다. Multi-AZ Instance(A)는 60-120초이고 standby는 트래픽을 받지 못한다. Read Replica(C)는 자동 failover가 없어 수동 promotion이 필요하다. D는 고가용성 자체가 없다. "30초대 + standby read"는 Multi-AZ Cluster의 직답이며, Read Replica는 자동 failover가 없다는 점이 함정이다.
+해설: Multi-AZ Cluster는 semi-synchronous 쿼럼 복제로 약 35초 failover를 달성하면서 2개 replica에 read 트래픽을 분산한다. Multi-AZ Instance(A)는 60-120초이고 standby는 트래픽을 받지 못한다. Read Replica(D)는 자동 failover가 없어 수동 promotion이 필요하다. B는 고가용성 자체가 없다. "30초대 + standby read"는 Multi-AZ Cluster의 직답이며, Read Replica는 자동 failover가 없다는 점이 함정이다.
 
 ---
 
 **문제 8.** DR 격차를 자동으로 식별하고 구체적 개선 권고를 받아 CI/CD에 통합.
 
-A) Trusted Advisor
+A) Config
 
-B) Resilience Hub
+B) Trusted Advisor
 
-C) WA Tool
+C) Resilience Hub
 
-D) Config
+D) WA Tool
 
-**정답: B**
+**정답: C**
 
-해설: Resilience Hub는 워크로드의 현재 RTO/RPO vs 목표 격차를 식별하고 "Aurora Multi-AZ로 변경" 같은 구체적 권고와 FIS 실험을 생성하며, resilience score를 CI/CD에 통합해 게이트화할 수 있다. Trusted Advisor(A)는 자동 스캐너이고, WA Tool(C)은 6 기둥 정성 평가로 RTO/RPO 정량 격차를 자동 측정하지 않으며, Config(D)는 일반 구성 평가다. "RTO/RPO 정량 격차 + 권고 + CI/CD"는 Resilience Hub의 직답이다.
+해설: Resilience Hub는 워크로드의 현재 RTO/RPO vs 목표 격차를 식별하고 "Aurora Multi-AZ로 변경" 같은 구체적 권고와 FIS 실험을 생성하며, resilience score를 CI/CD에 통합해 게이트화할 수 있다. Trusted Advisor(B)는 자동 스캐너이고, WA Tool(D)은 6 기둥 정성 평가로 RTO/RPO 정량 격차를 자동 측정하지 않으며, Config(A)는 일반 구성 평가다. "RTO/RPO 정량 격차 + 권고 + CI/CD"는 Resilience Hub의 직답이다.
 
 ---
 
 **문제 9.** S3 다중 리전 버킷을 단일 글로벌 엔드포인트로 노출.
 
-A) CloudFront
+A) Route 53 Latency Routing
 
-B) S3 Multi-Region Access Point (MRAP)
+B) Global Accelerator
 
-C) Global Accelerator
+C) CloudFront
 
-D) Route 53 Latency Routing
+D) S3 Multi-Region Access Point (MRAP)
 
-**정답: B**
+**정답: D**
 
-해설: MRAP는 여러 리전 버킷을 단일 글로벌 엔드포인트로 묶어 가장 가까운 리전으로 라우팅한다. CloudFront(A)는 CDN으로 S3 다중 리전 정책이 아니고, Global Accelerator(C)는 TCP/UDP 엔드포인트 가속이지 S3 버킷 통합이 아니며, Route 53 Latency(D)는 DNS 라우팅일 뿐 단일 엔드포인트를 만들지 않는다. "S3 다중 리전 단일 엔드포인트"는 MRAP의 직답이다.
+해설: MRAP는 여러 리전 버킷을 단일 글로벌 엔드포인트로 묶어 가장 가까운 리전으로 라우팅한다. CloudFront(C)는 CDN으로 S3 다중 리전 정책이 아니고, Global Accelerator(B)는 TCP/UDP 엔드포인트 가속이지 S3 버킷 통합이 아니며, Route 53 Latency(A)는 DNS 라우팅일 뿐 단일 엔드포인트를 만들지 않는다. "S3 다중 리전 단일 엔드포인트"는 MRAP의 직답이다.
 
 ---
 
 **문제 10.** 사람이 명시적으로 의사결정해 failover를 트리거 (자동 health check의 false positive 회피).
 
-A) Route 53 ARC Routing Control
+A) Health Check 자동 failover
 
-B) Health Check 자동 failover
+B) Lambda 자동 스크립트
 
-C) Lambda 자동 스크립트
+C) Route 53 ARC Routing Control
 
 D) Global Accelerator endpoint group failover
 
-**정답: A**
+**정답: C**
 
-해설: Routing Control은 자동 health check와 분리되어 운영자가 명시적으로 ON/OFF 토글한다. false positive로 인한 자동 failover 위험이 큰 미션 크리티컬 시스템에 적합하며, 데이터 평면이 5개 리전에 분산돼 단일 리전 장애에도 작동한다. B·C·D는 모두 자동 전환이라 false positive 문제를 그대로 가진다. "사람의 명시적 failover 결정"은 Routing Control의 직답이다.
+해설: Routing Control은 자동 health check와 분리되어 운영자가 명시적으로 ON/OFF 토글한다. false positive로 인한 자동 failover 위험이 큰 미션 크리티컬 시스템에 적합하며, 데이터 평면이 5개 리전에 분산돼 단일 리전 장애에도 작동한다. A·B·D는 모두 자동 전환이라 false positive 문제를 그대로 가진다. "사람의 명시적 failover 결정"은 Routing Control의 직답이다.
 
 ---
 
 **문제 11.** 한 회사가 SLA 24시간 RTO의 스테이징 환경 DR을 비용 최소로 설계하려 한다. 가장 적합한 전략은?
 
-A) Multi-Site Active-Active
+A) Backup & Restore
 
-B) Warm Standby
+B) Pilot Light
 
-C) Pilot Light
+C) Multi-Site Active-Active
 
-D) Backup & Restore
+D) Warm Standby
 
-**정답: D**
+**정답: A**
 
-해설: RTO 24시간이라는 관대한 목표와 "비용 최소"가 함께 주어지면, DR 리전에 컴퓨트를 0% 켜두는 Backup & Restore가 정답이다. 장애 시 IaC로 인프라를 재생성하면 수 시간이 걸리지만 24시간 RTO에 충분히 들어온다. A·B·C는 더 빠른 RTO를 제공하지만 그만큼 유휴 비용이 발생해, 충족할 필요 없는 RTO를 위해 돈을 낭비하는 over-engineering이다. "충족 가능한 가장 저렴한 전략"을 고르는 것이 Pro 사고다.
+해설: RTO 24시간이라는 관대한 목표와 "비용 최소"가 함께 주어지면, DR 리전에 컴퓨트를 0% 켜두는 Backup & Restore가 정답이다. 장애 시 IaC로 인프라를 재생성하면 수 시간이 걸리지만 24시간 RTO에 충분히 들어온다. C·D·B는 더 빠른 RTO를 제공하지만 그만큼 유휴 비용이 발생해, 충족할 필요 없는 RTO를 위해 돈을 낭비하는 over-engineering이다. "충족 가능한 가장 저렴한 전략"을 고르는 것이 Pro 사고다.
 
 ---
 

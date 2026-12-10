@@ -228,92 +228,92 @@ KMS는 AWS 보안의 뿌리이고, SAA 시험에서 보안 도메인(30%)의 가
 
 **문제 1.** 한 회사가 S3 SSE-KMS로 객체를 암호화하는데, KMS 호출 비용이 너무 높아 월 $50,000을 넘었다. 보안을 유지하면서 비용을 가장 크게 줄이는 방법은?
 
-A) SSE-KMS를 끄고 SSE-S3로 전환
-B) S3 Bucket Keys 활성화
+A) S3 Bucket Keys 활성화
+B) AWS Managed Key(`aws/s3`)로 전환
 C) 모든 객체를 클라이언트 측에서 직접 봉투 암호화
-D) AWS Managed Key(`aws/s3`)로 전환
+D) SSE-KMS를 끄고 SSE-S3로 전환
 
-**정답: B**
+**정답: A**
 
-해설: S3 Bucket Keys는 2020년 4월 출시된 기능으로, 객체마다 KMS GenerateDataKey를 부르는 대신 버킷 단위로 짧은 시간(약 1주) 동안 같은 중간 키를 재사용한다. KMS 호출 횟수를 최대 99% 줄여 비용을 극적으로 낮추면서 SSE-KMS의 보안 특성(키별 정책, CloudTrail 감사 등)을 그대로 유지한다. A는 보안 수준 다운그레이드(키 정책으로 권한 분리 불가). C는 운영 부담이 크고 동일한 효과를 얻지 못함. D는 보안에 영향은 적지만 비용 절감 효과도 미미하다.
+해설: S3 Bucket Keys는 2020년 4월 출시된 기능으로, 객체마다 KMS GenerateDataKey를 부르는 대신 버킷 단위로 짧은 시간(약 1주) 동안 같은 중간 키를 재사용한다. KMS 호출 횟수를 최대 99% 줄여 비용을 극적으로 낮추면서 SSE-KMS의 보안 특성(키별 정책, CloudTrail 감사 등)을 그대로 유지한다. D는 보안 수준 다운그레이드(키 정책으로 권한 분리 불가). C는 운영 부담이 크고 동일한 효과를 얻지 못함. B는 보안에 영향은 적지만 비용 절감 효과도 미미하다.
 
 ---
 
 **문제 2.** 한 IAM Role이 IAM 정책으로 `kms:Decrypt` 권한을 받았는데, KMS 키 정책에는 해당 Role이 명시되어 있지 않다. 또한 키 정책에 "Enable IAM permissions" 구문(root + kms:*)도 없다. 이 Role은 Decrypt를 호출할 수 있는가?
 
 A) 가능. IAM 정책이 권한을 부여하므로
-B) 불가능. 키 정책이 1순위이고 명시적 허용이 없으면 IAM 정책만으로는 안 됨
-C) 가능. KMS는 IAM과 union으로 평가
-D) 가능. 단 CloudTrail에 경고만 남음
+B) 가능. KMS는 IAM과 union으로 평가
+C) 가능. 단 CloudTrail에 경고만 남음
+D) 불가능. 키 정책이 1순위이고 명시적 허용이 없으면 IAM 정책만으로는 안 됨
 
-**정답: B**
+**정답: D**
 
-해설: KMS는 다른 AWS 서비스와 달리 키 정책이 1순위다. 키 정책에 명시적으로 Principal이 허용되거나, "Enable IAM permissions" 구문(`"Principal":"AWS":"arn:aws:iam::ACCT:root", "Action":"kms:*"`)이 있어야 IAM 정책으로 권한을 위임할 수 있다. 둘 다 없으면 IAM 정책의 `kms:Decrypt`도 무효다. 이게 KMS 보안 모델의 가장 큰 비대칭성이고 시험 단골 함정이다. C는 KMS 외 대부분의 서비스에 해당하는 규칙이지 KMS는 다르다.
+해설: KMS는 다른 AWS 서비스와 달리 키 정책이 1순위다. 키 정책에 명시적으로 Principal이 허용되거나, "Enable IAM permissions" 구문(`"Principal":"AWS":"arn:aws:iam::ACCT:root", "Action":"kms:*"`)이 있어야 IAM 정책으로 권한을 위임할 수 있다. 둘 다 없으면 IAM 정책의 `kms:Decrypt`도 무효다. 이게 KMS 보안 모델의 가장 큰 비대칭성이고 시험 단골 함정이다. B는 KMS 외 대부분의 서비스에 해당하는 규칙이지 KMS는 다르다.
 
 ---
 
 **문제 3.** 한 SecOps 팀이 KMS 키가 유출됐다고 의심한다. 영향을 즉시 차단하면서 추후 분석을 위해 키 자료는 보존하고 싶다. 가장 적절한 조치는?
 
-A) `schedule-key-deletion --pending-window-in-days 7`
-B) `disable-key` 후 침해 분석, 필요 시 새 키로 마이그레이션
-C) 키 정책에서 모든 Principal을 제거
-D) AWS Support에 즉시 삭제 요청
+A) 키 정책에서 모든 Principal을 제거
+B) AWS Support에 즉시 삭제 요청
+C) `disable-key` 후 침해 분석, 필요 시 새 키로 마이그레이션
+D) `schedule-key-deletion --pending-window-in-days 7`
 
-**정답: B**
+**정답: C**
 
-해설: 키 비활성화(disable-key)는 즉시 적용되고 모든 암호화/복호화를 차단한다. 키 자료는 KMS 내부에 보존되므로 나중에 enable로 복구하거나 침해 범위를 분석하는 데 쓸 수 있다. A는 7일 동안 비활성화되긴 하지만 결국 삭제로 이어져 분석 자료가 사라질 위험이 있다. C는 가능하지만 "root 권한"까지 잘못 제거하면 좀비 키가 되어 정책 수정 불가, AWS Support 개입이 필요해진다. D는 즉시 삭제 자체가 지원되지 않는다(최소 7일 pending).
+해설: 키 비활성화(disable-key)는 즉시 적용되고 모든 암호화/복호화를 차단한다. 키 자료는 KMS 내부에 보존되므로 나중에 enable로 복구하거나 침해 범위를 분석하는 데 쓸 수 있다. D는 7일 동안 비활성화되긴 하지만 결국 삭제로 이어져 분석 자료가 사라질 위험이 있다. A는 가능하지만 "root 권한"까지 잘못 제거하면 좀비 키가 되어 정책 수정 불가, AWS Support 개입이 필요해진다. B는 즉시 삭제 자체가 지원되지 않는다(최소 7일 pending).
 
 ---
 
 **문제 4.** 4TB EBS 볼륨을 KMS로 암호화한다. KMS API 호출은 몇 번 일어나는가?
 
-A) 4TB / 4KB = 약 10억 번
+A) 매 read/write마다 1번
 B) 볼륨 크기와 무관하게 매우 적은 횟수 (봉투 암호화)
 C) 4TB / 64MB(EBS 블록) = 약 65,536번
-D) 매 read/write마다 1번
+D) 4TB / 4KB = 약 10억 번
 
 **정답: B**
 
-해설: EBS는 봉투 암호화를 쓴다. 볼륨 생성 시 KMS에서 DEK를 한 번 받아오고, 그 DEK로 EBS 호스트가 직접 데이터 블록을 암호화/복호화한다. KMS 호출은 볼륨 attach 시점 등 제한적으로만 일어난다. 그래서 4TB든 40TB든 KMS 호출 비용은 거의 동일하다. A는 봉투 암호화의 정의를 이해하지 못한 계산이고, C·D도 마찬가지로 모든 블록마다 KMS를 호출하지 않는다.
+해설: EBS는 봉투 암호화를 쓴다. 볼륨 생성 시 KMS에서 DEK를 한 번 받아오고, 그 DEK로 EBS 호스트가 직접 데이터 블록을 암호화/복호화한다. KMS 호출은 볼륨 attach 시점 등 제한적으로만 일어난다. 그래서 4TB든 40TB든 KMS 호출 비용은 거의 동일하다. D는 봉투 암호화의 정의를 이해하지 못한 계산이고, C·A도 마찬가지로 모든 블록마다 KMS를 호출하지 않는다.
 
 ---
 
 **문제 5.** 한 회사가 us-east-1과 ap-northeast-2 두 region에서 active-active 운영을 한다. 한 region에서 SSE-KMS로 암호화한 S3 객체를 다른 region에 복제(CRR)했을 때 즉시 복호화 가능하게 만들고 싶다. 가장 적합한 솔루션은?
 
-A) 두 region에 각각 별개의 CMK를 만들고, 복제 시 재암호화
-B) Multi-Region Keys로 같은 keyId(mrk-)를 양쪽에 동기화
+A) Multi-Region Keys로 같은 keyId(mrk-)를 양쪽에 동기화
+B) S3 Bucket Keys 활성화
 C) us-east-1 키를 ap-northeast-2에서도 직접 호출
-D) S3 Bucket Keys 활성화
+D) 두 region에 각각 별개의 CMK를 만들고, 복제 시 재암호화
 
-**정답: B**
+**정답: A**
 
-해설: Multi-Region Keys(2021년 출시)는 정확히 이 시나리오를 위해 설계됐다. 같은 key material을 여러 region에 동기 복제하면서 같은 keyId(접두사 `mrk-`)로 노출한다. CRR로 복제된 객체는 복제본 region의 같은 keyId로 즉시 복호화 가능하다. A는 동작하지만 재암호화 비용·복잡도가 크다. C는 KMS 키는 region-bound라 직접 호출 불가. D는 비용 최적화 기능일 뿐 멀티 리전 문제와 무관.
+해설: Multi-Region Keys(2021년 출시)는 정확히 이 시나리오를 위해 설계됐다. 같은 key material을 여러 region에 동기 복제하면서 같은 keyId(접두사 `mrk-`)로 노출한다. CRR로 복제된 객체는 복제본 region의 같은 keyId로 즉시 복호화 가능하다. D는 동작하지만 재암호화 비용·복잡도가 크다. C는 KMS 키는 region-bound라 직접 호출 불가. B는 비용 최적화 기능일 뿐 멀티 리전 문제와 무관.
 
 ---
 
 **문제 6.** 한 핀테크 회사가 컴플라이언스 감사로 "키 생성·삭제·정책 변경의 모든 이벤트가 거의 실시간으로 SecOps에 알림"을 요구받았다. KMS는 모든 API를 CloudTrail에 기록한다. 가장 적합한 자동화 패턴은?
 
-A) CloudTrail → S3 → 일별 배치 분석
-B) CloudTrail → EventBridge rule (CreateKey/ScheduleKeyDeletion/PutKeyPolicy 등) → SNS → SecOps
-C) CloudWatch Logs Insights 수동 쿼리
-D) Config rule로만 검사
+A) CloudTrail → EventBridge rule (CreateKey/ScheduleKeyDeletion/PutKeyPolicy 등) → SNS → SecOps
+B) CloudWatch Logs Insights 수동 쿼리
+C) Config rule로만 검사
+D) CloudTrail → S3 → 일별 배치 분석
 
-**정답: B**
+**정답: A**
 
-해설: CloudTrail 이벤트는 EventBridge로 자동 전달되고(CloudTrail 전달 자체에는 평균 수 분의 지연이 있어 초 단위 보장은 아니다), EventBridge rule이 특정 KMS API 이벤트를 패턴 매칭해서 SNS/Lambda/Slack/PagerDuty 같은 대상으로 즉시 발송할 수 있다. "거의 실시간 알림" 요구를 만족하는 표준 패턴이다. A는 지연이 너무 크고, C는 자동화가 아니라 수동, D는 상태 점검은 가능하지만 이벤트 기반 알림은 아니다.
+해설: CloudTrail 이벤트는 EventBridge로 자동 전달되고(CloudTrail 전달 자체에는 평균 수 분의 지연이 있어 초 단위 보장은 아니다), EventBridge rule이 특정 KMS API 이벤트를 패턴 매칭해서 SNS/Lambda/Slack/PagerDuty 같은 대상으로 즉시 발송할 수 있다. "거의 실시간 알림" 요구를 만족하는 표준 패턴이다. D는 지연이 너무 크고, B는 자동화가 아니라 수동, C는 상태 점검은 가능하지만 이벤트 기반 알림은 아니다.
 
 ---
 
 **문제 7.** 한 SaaS 회사가 멀티 테넌트 시스템을 운영하면서 "각 고객의 데이터는 고객 전용 키로 암호화되어, 한 IAM Role이 다른 고객 데이터를 절대 복호화하지 못해야 한다"는 요구를 받았다. 가장 적합한 설계는?
 
-A) 모든 고객에 공통 CMK 1개 + IAM 정책으로 분리
-B) 고객마다 별도 CMK + 키 정책에 해당 고객 전용 IAM Role만 허용 + kms:EncryptionContext로 고객 ID 강제
-C) S3 SSE-S3로 충분
-D) CloudHSM 단일 키 + 애플리케이션 레벨 분리
+A) CloudHSM 단일 키 + 애플리케이션 레벨 분리
+B) S3 SSE-S3로 충분
+C) 고객마다 별도 CMK + 키 정책에 해당 고객 전용 IAM Role만 허용 + kms:EncryptionContext로 고객 ID 강제
+D) 모든 고객에 공통 CMK 1개 + IAM 정책으로 분리
 
-**정답: B**
+**정답: C**
 
-해설: 테넌트별 독립 키는 "blast radius"를 테넌트 단위로 격리하는 표준 패턴이다. 키 정책에서 해당 테넌트의 IAM Role만 허용하면 다른 테넌트 Role이 잘못 호출해도 키 정책 단계에서 거부된다. 추가로 `kms:EncryptionContext`(AAD)에 테넌트 ID를 강제로 넣게 하면 같은 키를 가진 Role끼리도 컨텍스트가 다르면 복호화가 실패해 이중 가드레일이 된다. A는 단일 키라 권한 분리에 실수 한 번이면 모든 테넌트 노출. C는 키 분리 자체가 안 되고, D는 운영 부담이 과도하다.
+해설: 테넌트별 독립 키는 "blast radius"를 테넌트 단위로 격리하는 표준 패턴이다. 키 정책에서 해당 테넌트의 IAM Role만 허용하면 다른 테넌트 Role이 잘못 호출해도 키 정책 단계에서 거부된다. 추가로 `kms:EncryptionContext`(AAD)에 테넌트 ID를 강제로 넣게 하면 같은 키를 가진 Role끼리도 컨텍스트가 다르면 복호화가 실패해 이중 가드레일이 된다. D는 단일 키라 권한 분리에 실수 한 번이면 모든 테넌트 노출. B는 키 분리 자체가 안 되고, A는 운영 부담이 과도하다.
 
 ---
 

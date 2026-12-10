@@ -259,12 +259,12 @@ Explanation: ksh (Korn Shell) was created by David Korn while maintaining compat
 
 **Question 2.** Which command correctly turns the shell variable `VAR` into an environment variable so that it is inherited by child processes?
 
-A) `set VAR`
-B) `export VAR`
-C) `env VAR`
-D) `declare VAR`
+A) `export VAR`
+B) `env VAR`
+C) `declare VAR`
+D) `set VAR`
 
-**Answer: B**
+**Answer: A**
 Explanation: The command that promotes a shell variable to an environment variable (inherited by children) is `export`. `set` is used to control shell options and print all variables, and `env` is used to print environment variables or run in a temporary environment; it does not export variables. `declare` is a builtin that sets variable attributes, but for child inheritance it needs the -x option, as in `declare -x VAR`. `declare VAR` alone does not export it.
 
 ---
@@ -283,22 +283,22 @@ Explanation: A login shell first reads the global file `/etc/profile` (and, from
 
 **Question 4.** Which command prints **only the environment variables** set in the current shell?
 
-A) `set`
-B) `env`
-C) `declare`
-D) `alias`
+A) `declare`
+B) `alias`
+C) `set`
+D) `env`
 
-**Answer: B**
+**Answer: D**
 Explanation: `env` prints only environment variables (exported variables). `set` prints shell variables, environment variables, and even functions, so its scope is wider. `declare` without arguments shows all variables and functions, and `alias` prints the list of registered aliases, not variables. The one that exactly satisfies the condition "environment variables only" is `env` (or `export -p`).
 
 ---
 
 **Question 5.** What is the correct way to apply a modified `.bashrc` to the current shell immediately, without logging out?
 
-A) `bash ~/.bashrc`
-B) `exec ~/.bashrc`
+A) `exec ~/.bashrc`
+B) `run ~/.bashrc`
 C) `source ~/.bashrc`
-D) `run ~/.bashrc`
+D) `bash ~/.bashrc`
 
 **Answer: C**
 Explanation: `source ~/.bashrc` (or `. ~/.bashrc`) re-reads the file contents **inside the current shell process** and applies the changes immediately. `bash ~/.bashrc` launches a new child shell, applies the settings only there, and exits, so nothing changes in the current shell. `exec` replaces the current process with another program, so its purpose is different, and `run` is not an existing command.
@@ -307,12 +307,12 @@ Explanation: `source ~/.bashrc` (or `. ~/.bashrc`) re-reads the file contents **
 
 **Question 6.** Which of the following statements about the `PATH` environment variable is incorrect?
 
-A) It is a list of directories separated by colons (`:`)
-B) If the same command name exists in several places, the directory later in PATH takes priority
-C) It is the path searched for executables when running external commands
+A) It is the path searched for executables when running external commands
+B) It is a list of directories separated by colons (`:`)
+C) If the same command name exists in several places, the directory later in PATH takes priority
 D) You can add to the front of the existing path with `export PATH=/opt/bin:$PATH`
 
-**Answer: B**
+**Answer: C**
 Explanation: PATH is searched **from the front (left)**, so if the same command name exists in several directories, the one in the directory that **appears first (at the front)** is executed. Therefore the statement "the later one takes priority" is wrong. The rest are all correct. PATH is a colon-separated list of directories, it is used to search for external commands, and including `$PATH` while prepending a new path is the safe way to add one.
 
 ---

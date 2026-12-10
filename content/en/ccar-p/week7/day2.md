@@ -55,24 +55,24 @@
 
 **Question 1.** What is the most appropriate first thing to do in threat modeling an agent system?
 
-A) Adopt every available security solution first  
-B) Define the assets to protect and the trust boundaries first  
-C) Design controls first and classify threats later  
-D) Threat modeling is unnecessary unless you use MCP  
+A) Design controls first and classify threats later  
+B) Adopt every available security solution first  
+C) Threat modeling is unnecessary unless you use MCP  
+D) Define the assets to protect and the trust boundaries first  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Threat modeling is derived in the order assets → trust boundaries → attack surface. If you choose controls first without defining assets and boundaries, they may not match the real threats.
 
 ---
 
 **Question 2.** "Instructions hidden inside a web page fetched by a tool change the model's next action" corresponds to which threat?
 
-A) Data leakage  
-B) Indirect prompt injection  
-C) Privilege boundary collapse  
-D) Model usage suspension  
+A) Privilege boundary collapse  
+B) Data leakage  
+C) Model usage suspension  
+D) Indirect prompt injection  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Instructions sneaking into external content fetched by a tool and manipulating the model's judgment exactly matches the definition of indirect prompt injection.
 
 ---
@@ -80,21 +80,21 @@ Explanation: Instructions sneaking into external content fetched by a tool and m
 **Question 3.** What is the correct assessment of the assumption "results returned by a tool are always safe"?
 
 A) Correct, tools are a trusted source  
-B) Wrong, tool results must also be treated as untrusted input, like user input  
-C) Only internal tools may be trusted as an exception  
+B) Only internal tools may be trusted as an exception  
+C) Wrong, tool results must also be treated as untrusted input, like user input  
 D) Whether to trust is unrelated to threat modeling  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: External content fetched by tools is a primary path for injection. Whether internal or external, it must be treated as untrusted input.
 
 ---
 
 **Question 4.** What is the most suitable primary control for the threat of a subagent or remote MCP server operating with more privileges than needed?
 
-A) Delete all logs  
-B) Separate privileges per subagent and MCP server and apply least privilege  
-C) Remove the trust boundary  
-D) Skip threat modeling  
+A) Separate privileges per subagent and MCP server and apply least privilege  
+B) Skip threat modeling  
+C) Delete all logs  
+D) Remove the trust boundary  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Privilege boundary collapse is addressed first by per-component privilege separation and least privilege. Deleting logs or removing boundaries actually enlarges the threat.

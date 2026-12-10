@@ -265,60 +265,60 @@ CodePipeline에서 packaged.yaml을 다음 Deploy Action(CloudFormation deploy)�
 
 **문제 1.** SAM Template의 첫 줄 `Transform: AWS::Serverless-2016-10-31`의 실제 동작은?
 
-A) CloudFormation Macro로 SAM 의사 리소스를 CFN 네이티브 리소스로 확장
-B) Lambda 코드를 Python으로 변환
-C) 배포 시 자동으로 IAM Role 생성
-D) sam build를 트리거
+A) sam build를 트리거
+B) 배포 시 자동으로 IAM Role 생성
+C) CloudFormation Macro로 SAM 의사 리소스를 CFN 네이티브 리소스로 확장
+D) Lambda 코드를 Python으로 변환
 
-**정답: A**
-해설: Transform은 CloudFormation 매크로 메커니즘(2016)으로, 템플릿이 CFN 엔진에 도달하기 전에 별도 Lambda 매크로가 템플릿을 다시 쓴다. `AWS::Serverless::Function`은 매크로 처리 후 `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission` 등 6~8개 진짜 리소스로 풀어진다. B는 코드 변환과 무관, C는 매크로 처리의 결과 중 하나일 뿐 매크로 자체의 역할이 아님, D는 sam CLI의 별도 단계. CFN 콘솔 "Processed template" 탭에서 풀려진 결과를 확인 가능.
+**정답: C**
+해설: Transform은 CloudFormation 매크로 메커니즘(2016)으로, 템플릿이 CFN 엔진에 도달하기 전에 별도 Lambda 매크로가 템플릿을 다시 쓴다. `AWS::Serverless::Function`은 매크로 처리 후 `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission` 등 6~8개 진짜 리소스로 풀어진다. D는 코드 변환과 무관, B는 매크로 처리의 결과 중 하나일 뿐 매크로 자체의 역할이 아님, A는 sam CLI의 별도 단계. CFN 콘솔 "Processed template" 탭에서 풀려진 결과를 확인 가능.
 
 ---
 
 **문제 2.** `sam local invoke`로 검증되지 않는 영역으로 가장 위험한 것은?
 
-A) 함수 로직의 정상 입력 처리
-B) IAM Role의 deny 정책 + 실제 VPC ENI 생성 latency
+A) 환경 변수 로딩
+B) 함수 로직의 정상 입력 처리
 C) JSON 파싱 오류
-D) 환경 변수 로딩
+D) IAM Role의 deny 정책 + 실제 VPC ENI 생성 latency
 
-**정답: B**
-해설: SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. A/C/D는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드.
+**정답: D**
+해설: SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. B/C/A는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드.
 
 ---
 
 **문제 3.** Lambda 신규 버전 배포 시 30분 동안 트래픽 10%만 가게 하고, 5xx 알람 발생 시 즉시 롤백되도록 SAM에 설정하려면?
 
-A) `DeploymentPreference: AllAtOnce` + Alarm
-B) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
-C) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm 연결
-D) sam sync --watch
+A) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm 연결
+B) `DeploymentPreference: AllAtOnce` + Alarm
+C) sam sync --watch
+D) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
 
-**정답: C**
-해설: Canary 패턴은 "처음 N% → 일정 시간 대기 → 100%"의 2단계. Canary10Percent30Minutes는 10%로 30분 운영 후 100%로 점프. Linear(B)는 10%씩 1/10분 간격으로 계속 증가하는 다단계라 시나리오의 "10% 30분 후 100%"와 의미가 다름. AllAtOnce(A)는 즉시 100%. sam sync(D)는 개발 가속, 트래픽 시프트와 무관. Alarm 연결 시 CodeDeploy가 발동 즉시 이전 Version으로 자동 롤백.
+**정답: A**
+해설: Canary 패턴은 "처음 N% → 일정 시간 대기 → 100%"의 2단계. Canary10Percent30Minutes는 10%로 30분 운영 후 100%로 점프. Linear(D)는 10%씩 1/10분 간격으로 계속 증가하는 다단계라 시나리오의 "10% 30분 후 100%"와 의미가 다름. AllAtOnce(B)는 즉시 100%. sam sync(C)는 개발 가속, 트래픽 시프트와 무관. Alarm 연결 시 CodeDeploy가 발동 즉시 이전 Version으로 자동 롤백.
 
 ---
 
 **문제 4.** `sam build --use-container --cached`의 두 플래그가 함께 주는 이점은?
 
-A) Lambda 런타임 컨테이너에서 빌드해 native 의존성 호환성 보장 + 의존성 미변경 시 재사용으로 빌드 시간 단축
+A) 자동 Canary 활성화
 B) 비용 절감
-C) 자동 IAM 권한 부여
-D) 자동 Canary 활성화
+C) Lambda 런타임 컨테이너에서 빌드해 native 의존성 호환성 보장 + 의존성 미변경 시 재사용으로 빌드 시간 단축
+D) 자동 IAM 권한 부여
 
-**정답: A**
-해설: macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/C/D는 무관.
+**정답: C**
+해설: macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/D/A는 무관.
 
 ---
 
 **문제 5.** `sam sync --watch`를 프로덕션에 사용하면 안 되는 가장 큰 이유는?
 
-A) 비용이 더 든다
-B) CloudFormation의 트래킹을 우회해 drift 발생, 다음 sam deploy가 변경을 덮어씀
+A) Java 함수 미지원
+B) 비용이 더 든다
 C) 한국 리전 미지원
-D) Java 함수 미지원
+D) CloudFormation의 트래킹을 우회해 drift 발생, 다음 sam deploy가 변경을 덮어씀
 
-**정답: B**
+**정답: D**
 해설: sam sync는 코드 변경을 `update-function-code` API로 직접 패치하므로 CFN 스택의 상태와 실제가 어긋난다(drift). 다음 정규 sam deploy가 CFN 상태 기준으로 변경을 덮어쓰면서 hotswap 변경이 사라진다. 또 ChangeSet이 안 생성되므로 변경 이력·승인 워크플로가 무력화. 개발 가속용 도구로 명시되어 있고 프로덕션에는 일반 sam deploy + CodeDeploy 조합이 표준.
 
 ---
@@ -326,24 +326,24 @@ D) Java 함수 미지원
 **문제 6.** SAM Policy Template의 한계로 가장 정확한 것은?
 
 A) 비용이 추가된다
-B) `DynamoDBReadPolicy: TableName`은 해당 테이블의 모든 GSI/LSI 권한까지 포함 — 진정한 least privilege가 아닐 수 있음
+B) Lambda Layer와 충돌
 C) IAM 정책 평가가 느려진다
-D) Lambda Layer와 충돌
+D) `DynamoDBReadPolicy: TableName`은 해당 테이블의 모든 GSI/LSI 권한까지 포함 — 진정한 least privilege가 아닐 수 있음
 
-**정답: B**
-해설: Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/D는 모두 무관.
+**정답: D**
+해설: Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/B는 모두 무관.
 
 ---
 
 **문제 7.** SAM Pipelines의 `sam pipeline bootstrap`이 환경별 계정에 생성하는 자원은?
 
 A) Lambda 함수 + DynamoDB 테이블
-B) Pipeline execution role + CFN execution role + Artifact S3 + (옵션) ECR repo
+B) Cognito User Pool
 C) VPC + Subnet + NAT Gateway
-D) Cognito User Pool
+D) Pipeline execution role + CFN execution role + Artifact S3 + (옵션) ECR repo
 
-**정답: B**
-해설: bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/D는 애플리케이션 영역이라 bootstrap과 무관.
+**정답: D**
+해설: bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/B는 애플리케이션 영역이라 bootstrap과 무관.
 
 ---
 

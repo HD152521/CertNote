@@ -50,12 +50,12 @@
 
 **Question 1.** Which path is the most basic one when you want to call Claude from inside a backend service you built, and process the response?
 
-A) The app (web/mobile)  
-B) The Messages API  
-C) The console screen of a cloud marketplace  
-D) The official blog  
+A) The console screen of a cloud marketplace  
+B) The official blog  
+C) The app (web/mobile)  
+D) The Messages API  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The basic way to send a request and process the response from within your own service's code is the Messages API. The app is a chat interface that people use directly, and a console screen or a blog is not a calling path.
 
 ---
@@ -74,10 +74,10 @@ Explanation: Claude Code and the Agent SDK have in common that they are higher-l
 
 **Question 3.** When an organization that must operate within a specific cloud platform's contract and governance framework wants to use Claude, which path is worth considering alongside the others?
 
-A) It must use only the app  
-B) Consider the path through the cloud marketplace as well  
-C) Any of the four paths is fine  
-D) The Agent SDK cannot be used in a cloud environment at all  
+A) Consider the path through the cloud marketplace as well  
+B) Any of the four paths is fine  
+C) The Agent SDK cannot be used in a cloud environment at all  
+D) It must use only the app  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If authentication, billing, and governance are already tied to a specific cloud platform, calling Claude through that platform's marketplace can help align the authentication and billing party. This choice depends on the situation and is not irrelevant.

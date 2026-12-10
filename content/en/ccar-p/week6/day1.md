@@ -55,12 +55,12 @@ The "responses are slow" feeling users report is really the sum of several segme
 
 **Question 1.** Which lever is most effective for reducing latency of a request with a very long system prompt and tool definitions and a short output of one or two sentences?
 
-A) Switch to a smaller model  
+A) Use prompt caching to shrink the repeated input processing segment  
 B) Impose a stricter output length limit  
-C) Use prompt caching to shrink the repeated input processing segment  
+C) Switch to a smaller model  
 D) Use streaming to send the first token sooner  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: This request is dominated by the input processing (prefill) segment. Swapping the model or limiting output length acts on the token generation segment, so the effect is small, and streaming only reduces perceived waiting without reducing total processing time. Caching the repeated long input is what actually reduces processing time.
 
 ---
@@ -79,10 +79,10 @@ Explanation: Latency is the response time of a single request, and throughput is
 
 **Question 3.** An agent runs three independent tool calls in sequence. What is the most appropriate approach to reduce its latency?
 
-A) Merge the tool calls into one and force the model to call it only once  
-B) Run the three calls in parallel  
-C) Cache the tool results and reuse them in the next request  
-D) Switch to a smaller model  
+A) Switch to a smaller model  
+B) Cache the tool results and reuse them in the next request  
+C) Run the three calls in parallel  
+D) Merge the tool calls into one and force the model to call it only once  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Calls that do not depend on each other produce the same results when run at the same time, so parallelizing reduces the total waiting time to that of the slowest single call. Caching helps only when the same call repeats, and changing the model does not act on the tool-waiting segment.

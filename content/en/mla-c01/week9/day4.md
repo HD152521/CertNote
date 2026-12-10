@@ -210,60 +210,60 @@ Tomorrow we tie all of Week 9 (security, governance, cost) into a single decisio
 
 **Question 1.** You want to cut the cost of a deep learning training job that takes several days as much as possible. The job can be resumed after interruption. What is the most appropriate configuration?
 
-A) Run only on On-Demand GPU with no checkpoints  
-B) Turn on Managed Spot Training and save checkpoints to S3 with `CheckpointConfig`  
+A) Turn on Managed Spot Training and save checkpoints to S3 with `CheckpointConfig`  
+B) Train deep learning on a CPU instance  
 C) Train with a real-time endpoint  
-D) Train deep learning on a CPU instance  
+D) Run only on On-Demand GPU with no checkpoints  
 
-**Answer: B**  
-Explanation: Resumable training pairs well with Spot and can save up to 90%, and the key is saving checkpoints to S3 so you don't start over when Spot is reclaimed. A has no means of savings, C is wrong because endpoints are not for training, and D runs deep learning on a CPU, making training inefficiently slow.
+**Answer: A**  
+Explanation: Resumable training pairs well with Spot and can save up to 90%, and the key is saving checkpoints to S3 so you don't start over when Spot is reclaimed. D has no means of savings, C is wrong because endpoints are not for training, and B runs deep learning on a CPU, making training inefficiently slow.
 
 ---
 
 **Question 2.** The inference endpoint of an internal ML tool is invoked only occasionally during business hours, and traffic is 0 at night and on weekends. What is the most appropriate way to reduce cost?
 
-A) A real-time endpoint that always keeps 8 instances  
-B) Switch to serverless inference that scales to 0  
+A) Switch to serverless inference that scales to 0  
+B) A real-time endpoint that always keeps 8 instances  
 C) Buy Reserved Instances on a 1-year commitment  
 D) Replace with a GPU instance  
 
-**Answer: B**  
-Explanation: For an intermittent workload whose traffic drops to 0, idle-period cost is the biggest waste, so it is appropriate to eliminate that period's cost with serverless inference that scales to 0. A keeps paying for 8 instances even when idle, C is a commitment suited to always-on workloads and is a loss for an intermittent pattern, and D actually increases cost.
+**Answer: A**  
+Explanation: For an intermittent workload whose traffic drops to 0, idle-period cost is the biggest waste, so it is appropriate to eliminate that period's cost with serverless inference that scales to 0. B keeps paying for 8 instances even when idle, C is a commitment suited to always-on workloads and is a loss for an intermittent pattern, and D actually increases cost.
 
 ---
 
 **Question 3.** ML costs exceed expectations by a large margin every month, and an investigation shows that data scientists leave notebook instances and some real-time endpoints running after use. What is the most effective action to prevent recurrence?
 
 A) Stop all training  
-B) Set up idle auto-shutdown for notebooks, clean up unused endpoints, and apply `MaxRuntimeInSeconds` to training jobs  
+B) Delete the S3 bucket  
 C) Change the instance type to a larger one  
-D) Delete the S3 bucket  
+D) Set up idle auto-shutdown for notebooks, clean up unused endpoints, and apply `MaxRuntimeInSeconds` to training jobs  
 
-**Answer: B**  
-Explanation: Neglected always-on resources are the cause of the cost spike, so it is effective to let the system block human error with automatic shutdown mechanisms such as idle notebook auto-shutdown, cleanup of unused endpoints, and a maximum runtime limit for training. A is an overreaction that halts work, C increases cost, and D loses data and is unrelated to the cause.
+**Answer: D**  
+Explanation: Neglected always-on resources are the cause of the cost spike, so it is effective to let the system block human error with automatic shutdown mechanisms such as idle notebook auto-shutdown, cleanup of unused endpoints, and a maximum runtime limit for training. A is an overreaction that halts work, C increases cost, and B loses data and is unrelated to the cause.
 
 ---
 
 **Question 4.** Several teams use SageMaker in a shared AWS account, and you want to see separately how much ML cost each team and project spends. What is the most appropriate method?
 
-A) Use a separate Region for each team  
+A) Look only at CloudWatch logs  
 B) Attach `Team` and `Project` cost allocation tags to training jobs and endpoints and aggregate by tag in Cost Explorer  
 C) Unify all resources under a single name  
-D) Look only at CloudWatch logs  
+D) Use a separate Region for each team  
 
 **Answer: B**  
-Explanation: To attribute costs by team and project, the standard approach is to attach cost allocation tags to resources and filter and aggregate by tag in Cost Explorer. A is wrong because separating Regions is not the right means for cost attribution, C actually erases the distinctions, and D is just logs and not a cost aggregation tool.
+Explanation: To attribute costs by team and project, the standard approach is to attach cost allocation tags to resources and filter and aggregate by tag in Cost Explorer. D is wrong because separating Regions is not the right means for cost attribution, C actually erases the distinctions, and A is just logs and not a cost aggregation tool.
 
 ---
 
 **Question 5.** Which of the following is an incorrect pairing of instance choice and cost efficiency?
 
-A) XGBoost training → CPU (m5/c5) instance  
-B) Large-scale deep learning training → GPU (g5/p4d) instance  
-C) Reducing deep learning inference cost → AWS Inferentia (inf1/inf2)  
-D) Reducing XGBoost inference cost → switch to a high-performance GPU (p4d)  
+A) Large-scale deep learning training → GPU (g5/p4d) instance  
+B) XGBoost training → CPU (m5/c5) instance  
+C) Reducing XGBoost inference cost → switch to a high-performance GPU (p4d)  
+D) Reducing deep learning inference cost → AWS Inferentia (inf1/inf2)  
 
-**Answer: D**  
-Explanation: XGBoost, a tree-based model, gains almost nothing from GPU parallelization, so switching to a high-performance GPU only raises cost with no effect, and CPU is appropriate. A, B, and C are each correct cost-efficiency pairings: traditional ML = CPU, deep learning training = GPU, deep learning inference acceleration = Inferentia.
+**Answer: C**  
+Explanation: XGBoost, a tree-based model, gains almost nothing from GPU parallelization, so switching to a high-performance GPU only raises cost with no effect, and CPU is appropriate. B, A, and D are each correct cost-efficiency pairings: traditional ML = CPU, deep learning training = GPU, deep learning inference acceleration = Inferentia.
 
 ---

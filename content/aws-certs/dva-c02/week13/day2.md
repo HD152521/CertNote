@@ -37,7 +37,7 @@ WCU: 1/1KB, 트랜잭션 2/1KB
 LSI: 같은 PK, 다른 SK, 생성 시만, 강력 일관성 지원
 GSI: 다른 PK/SK, 언제든, 최종적만, 별도 용량
 Streams: 24시간 보존, 4가지 뷰 유형
-TTL: 무료, 48시간 내 비동기 삭제
+TTL: 무료, 만료 후 보통 며칠 이내 비동기 삭제
 트랜잭션: 최대 100개 항목, 4MB, 비용 2배
 Optimistic Locking: 버전 번호로 동시 수정 방지
 ```
@@ -99,7 +99,7 @@ Write-Through: 쓰기 시 캐시도 업데이트
 | "DAX 용도?" | DDB **마이크로초** 캐시 (VPC 내부) |
 | "MemoryDB vs ElastiCache Redis?" | Strong consistent vs Eventually |
 | "Atomic Counter 멱등성?" | ❌ — 중복 위험 |
-| "TTL 만료 후 삭제 시간?" | 0~48시간 |
+| "TTL 만료 후 삭제 시간?" | 보통 며칠 이내(즉시 아님) |
 | "PartiQL?" | DDB의 SQL 호환 쿼리 |
 
 ### RDS·Aurora 함정
@@ -403,7 +403,7 @@ def update_product(product_id, payload):
 - DynamoDB 동시성은 조건부 쓰기로 다룬다.
 - Lambda의 연결 폭주는 RDS Proxy로 막는다.
 
-숫자(5TB·400KB·35일·15분·48시간)는 마지막에 확인하는 값이고, 먼저 잡아야 할 것은 접근 패턴이다.
+숫자(5TB·400KB·35일·15분)는 마지막에 확인하는 값이고, 먼저 잡아야 할 것은 접근 패턴이다.
 
 ---
 
@@ -411,72 +411,72 @@ def update_product(product_id, payload):
 
 **문제 1.** DynamoDB에서 5KB 항목을 강력한 일관성으로 읽을 때 RCU는?
 
-A) 1 RCU  
-B) 1.5 RCU  
-C) 2 RCU  
-D) 3 RCU  
+A) 2 RCU  
+B) 3 RCU  
+C) 1.5 RCU  
+D) 1 RCU  
 
-**정답: C**  
+**정답: A**  
 해설: ceil(5/4) × 1 = 2 RCU (강력한 일관성은 1 RCU/4KB)
 
 ---
 
 **문제 2.** S3 버킷에 HTTPS만 허용하는 버킷 정책의 조건은?
 
-A) aws:SecureTransport = true  
-B) aws:SecureTransport = false → Deny  
-C) s3:ssl = required  
-D) aws:RequestedRegion 설정  
+A) aws:SecureTransport = false → Deny  
+B) aws:SecureTransport = true  
+C) aws:RequestedRegion 설정  
+D) s3:ssl = required  
 
-**정답: B**  
+**정답: A**  
 해설: `aws:SecureTransport=false`인 요청을 Deny하면 HTTP 요청을 거부하여 HTTPS만 허용된다.
 
 ---
 
 **문제 3.** 운영 중인 RDS 테이블에 GSI를 추가할 수 있는가?
 
-A) 불가능 (DynamoDB만 가능)  
+A) DynamoDB GSI는 운영 중에도 추가 가능  
 B) 가능, RDS에서 인덱스 추가 가능  
-C) DynamoDB GSI는 운영 중에도 추가 가능  
-D) 새 테이블로 마이그레이션 필요  
+C) 새 테이블로 마이그레이션 필요  
+D) 불가능 (DynamoDB만 가능)  
 
-**정답: C**  
+**정답: A**  
 해설: DynamoDB GSI(Global Secondary Index)는 테이블 생성 후에도 언제든지 추가/삭제 가능하다.
 
 ---
 
 **문제 4.** ElastiCache에서 Write-Through 전략의 단점은?
 
-A) 캐시에 오래된 데이터 존재  
-B) 모든 쓰기 작업에 캐시 업데이트 비용 추가  
-C) Cache Miss 빈도 증가  
-D) 구현 복잡도  
+A) 모든 쓰기 작업에 캐시 업데이트 비용 추가  
+B) 캐시에 오래된 데이터 존재  
+C) 구현 복잡도  
+D) Cache Miss 빈도 증가  
 
-**정답: B**  
+**정답: A**  
 해설: Write-Through는 모든 쓰기 시 DB와 캐시 모두 업데이트하므로 쓰기 지연과 추가 비용이 발생한다.
 
 ---
 
 **문제 5.** S3 교차 리전 복제(CRR)의 전제 조건은?
 
-A) 동일 계정만 가능  
-B) 버전 관리 활성화 필수  
-C) Transfer Acceleration 필요  
-D) S3 Sync 도구 필요  
+A) Transfer Acceleration 필요  
+B) S3 Sync 도구 필요  
+C) 동일 계정만 가능  
+D) 버전 관리 활성화 필수  
 
-**정답: B**  
+**정답: D**  
 해설: CRR/SRR 모두 소스와 대상 버킷에 버전 관리가 활성화되어 있어야 한다.
 
 ---
 
 **문제 6.** Aurora Serverless의 최적 사용 케이스는?
 
-A) 항상 고부하인 서비스  
-B) 간헐적이고 예측 불가능한 트래픽  
+A) 읽기 부하가 매우 높은 서비스  
+B) 항상 고부하인 서비스  
 C) 다중 리전 서비스  
-D) 읽기 부하가 매우 높은 서비스  
+D) 간헐적이고 예측 불가능한 트래픽  
 
-**정답: B**  
+**정답: D**  
 해설: Aurora Serverless는 트래픽이 없을 때 자동으로 0으로 스케일 다운하므로 간헐적 사용에 비용 효율적이다.
 
 ---
@@ -485,22 +485,22 @@ D) 읽기 부하가 매우 높은 서비스
 
 A) 즉시  
 B) 1시간  
-C) 최대 48시간  
-D) 7일  
+C) 보통 만료 후 며칠 이내에 비동기로 삭제  
+D) 30일  
 
 **정답: C**  
-해설: TTL은 만료 후 48시간 이내에 비동기적으로 삭제된다.
+해설: TTL 삭제는 비동기라 만료 즉시 일어나지 않는다. 공식 문서는 만료된 항목이 "언제든 삭제될 수 있으며 보통 만료 후 며칠 이내"라고 설명하므로, 삭제 전까지는 조회될 수 있어 필터 식으로 제외해야 한다.
 
 ---
 
 **문제 8.** S3 수명 주기 정책에서 Glacier로 이동하기 위한 최소 보존 기간은?
 
-A) 1일  
-B) 30일  
-C) 90일  
-D) 180일  
+A) 90일  
+B) 180일  
+C) 1일  
+D) 30일  
 
-**정답: C**  
+**정답: A**  
 해설: S3 Glacier는 최소 90일 보존 요구 사항이 있다.
 
 ---
@@ -508,7 +508,7 @@ D) 180일
 ## 📌 오늘의 요약
 
 1. S3: HTTPS 강제(SecureTransport), 버전 관리, CRR(버전관리 필수), 스토리지 클래스
-2. DynamoDB: RCU/WCU 계산, LSI(생성시만)/GSI(언제든), TTL(48시간), 트랜잭션(2배)
+2. DynamoDB: RCU/WCU 계산, LSI(생성시만)/GSI(언제든), TTL(만료 후 보통 며칠 내 삭제), 트랜잭션(2배)
 3. RDS: Multi-AZ(동기/Failover) vs Read Replica(비동기/읽기확장)
 4. Aurora: 3AZ 6사본, MySQL 5배, Serverless(간헐적), 글로벌(1초 미만)
 5. ElastiCache: Redis(영속성/복잡) vs Memcached(단순/멀티스레드)

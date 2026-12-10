@@ -116,11 +116,11 @@ topic_arn = sns.create_topic(
 )['TopicArn']
 ```
 
-The SNS FIFO + SQS FIFO combination is used for "fanning out order-sensitive events to multiple consumers in order." The trade-off that throughput is lower than a standard topic (around 300 msg/s) and cost is higher is the same as SQS FIFO.
+The SNS FIFO + SQS FIFO combination is used for "fanning out order-sensitive events to multiple consumers in order." The trade-off that throughput is lower than a standard topic (3,000 msg/s and 20MB/s per topic by default, 300 msg/s per message group) and cost is higher is the same as SQS FIFO.
 
 ## Where Delivery Failures Go: Retries and SNS DLQ
 
-SNS is non-retaining, but it doesn't give up on the first failure. The **retry policy** differs per subscription protocol. HTTP/HTTPS endpoints retry by default up to 50 times over about 1 hour (including exponential backoff). AWS-internal targets such as SQS and Lambda retry more aggressively. Even so, when all retries are exhausted the message is gone, and at that point, setting a **subscription-level SNS DLQ** (redrive policy) lets you send failed-delivery messages to an SQS DLQ to preserve them.
+SNS is non-retaining, but it doesn't give up on the first failure. The **retry policy** differs per subscription protocol. The default policy for HTTP/HTTPS endpoints is short, 3 retries 20 seconds apart. A custom delivery policy can raise it to at most 100 retries, but the total retry time cannot exceed 3,600 seconds (1 hour, a hard limit). AWS-managed targets such as SQS and Lambda retry much longer (about 23 days, 100,015 attempts). Even so, when all retries are exhausted the message is gone, and at that point, setting a **subscription-level SNS DLQ** (redrive policy) lets you send failed-delivery messages to an SQS DLQ to preserve them.
 
 > ⚠️ **Pitfall**: Don't confuse SNS's "no message retention" with the "subscription DLQ." SNS itself doesn't store messages, but the subscription DLQ is the safety net that holds failed messages when delivery to a particular subscription fails. "SNS DLQ" and "Lambda DLQ" are different layers. The SNS DLQ catches cases where "SNS fails to deliver to a subscriber," and the Lambda DLQ catches cases where "Lambda fails to process an asynchronous invocation." The exam may swap the two in questions.
 
@@ -154,17 +154,17 @@ Explanation: Since the three tasks must be handled **independently** (unaffected
 
 **Question 2.** In a configuration where SNS pushes directly to Lambda, messages published while Lambda was briefly down were lost. How do you secure durability?
 
-A) Increase SNS's message retention period
+A) Increase Lambda memory
 
-B) Change to an SNS → SQS → Lambda structure, so SNS puts messages into SQS and SQS retains them
+B) Increase SNS's message retention period
 
 C) Reduce the SNS publish frequency
 
-D) Increase Lambda memory
+D) Change to an SNS → SQS → Lambda structure, so SNS puts messages into SQS and SQS retains them
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **SNS does not retain messages.** Once retries are exhausted the message is gone, so durability against consumer downtime cannot be obtained with SNS alone. When SNS **pushes to SQS**, SQS retains the message for up to 14 days, so it waits safely until Lambda comes back - this is why fanout is a durability design. A) SNS has no retention period to increase in the first place. C and D are unrelated to the cause of the loss.
+Explanation: **SNS does not retain messages.** Once retries are exhausted the message is gone, so durability against consumer downtime cannot be obtained with SNS alone. When SNS **pushes to SQS**, SQS retains the message for up to 14 days, so it waits safely until Lambda comes back - this is why fanout is a durability design. B) SNS has no retention period to increase in the first place. C and A are unrelated to the cause of the loss.
 
 ---
 
@@ -186,33 +186,33 @@ Explanation: A **filter policy** has SNS inspect message attributes **before** d
 
 **Question 4.** What is the most accurate fundamental difference between SNS and SQS?
 
-A) SNS is more expensive
+A) SNS has Region restrictions
 
-B) SNS is Push, non-retaining, 1:N (delivers to multiple subscribers simultaneously); SQS is Pull, retaining, 1:1 (one consumer takes it)
+B) SNS is more expensive
 
 C) SNS guarantees order and SQS cannot
 
-D) SNS has Region restrictions
+D) SNS is Push, non-retaining, 1:N (delivers to multiple subscribers simultaneously); SQS is Pull, retaining, 1:1 (one consumer takes it)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: SNS **pushes** to all subscribers immediately upon publishing, **does not retain** messages, and a message is received by **multiple subscribers** (1:N). SQS has consumers actively **pull**, **retains** messages, and only **one consumer** takes a message (1:1). This division of roles is the basis of fanout, which combines the two. A) Cost is not the essential difference. C) FIFO exists on both sides. D) Both are Regional services.
+Explanation: SNS **pushes** to all subscribers immediately upon publishing, **does not retain** messages, and a message is received by **multiple subscribers** (1:N). SQS has consumers actively **pull**, **retains** messages, and only **one consumer** takes a message (1:1). This division of roles is the basis of fanout, which combines the two. B) Cost is not the essential difference. C) FIFO exists on both sides. A) Both are Regional services.
 
 ---
 
 **Question 5.** You want to filter on the value of a JSON field inside the SNS message body (payload). Why doesn't it work with the default settings, and what is the fix?
 
-A) SNS does not support filtering
+A) The default filter inspects only message attributes, so you must set FilterPolicyScope to MessageBody
 
-B) The default filter inspects only message attributes, so you must set FilterPolicyScope to MessageBody
+B) The message must be sent as FIFO
 
 C) Body filtering is possible only with Lambda
 
-D) The message must be sent as FIFO
+D) SNS does not support filtering
 
-**Answer: B**
+**Answer: A**
 
-Explanation: SNS filter policies by default inspect only **message attributes (MessageAttributes)**. To filter on message body fields, you must explicitly set the subscription attribute `FilterPolicyScope` to `MessageBody` (added in 2022). The reason attributes are the default is the messaging principle "routing information in headers, payload separate" and the cost of parsing the body. A) Body filtering is supported. C and D are unrelated.
+Explanation: SNS filter policies by default inspect only **message attributes (MessageAttributes)**. To filter on message body fields, you must explicitly set the subscription attribute `FilterPolicyScope` to `MessageBody` (added in 2022). The reason attributes are the default is the messaging principle "routing information in headers, payload separate" and the cost of parsing the body. D) Body filtering is supported. C and B are unrelated.
 
 ---
 
@@ -234,14 +234,14 @@ Explanation: For the order guarantee to remain unbroken from publishing to consu
 
 **Question 7.** When SNS repeatedly fails to deliver to an HTTPS endpoint, how can you preserve the messages for later analysis?
 
-A) Turn on SNS message retention
+A) Set only a CloudWatch alarm
 
-B) Set an SNS DLQ (SQS queue) on that subscription with a redrive policy
+B) Set a Lambda DLQ
 
-C) Set a Lambda DLQ
+C) Set an SNS DLQ (SQS queue) on that subscription with a redrive policy
 
-D) Set only a CloudWatch alarm
+D) Turn on SNS message retention
 
-**Answer: B**
+**Answer: C**
 
-Explanation: SNS itself is non-retaining, but if you set a **subscription-level DLQ (redrive policy)**, messages that failed delivery after retries are exhausted can be sent to the specified SQS queue and preserved. A) SNS has no retention feature to turn on. C) The Lambda DLQ is a different layer that catches "Lambda asynchronous invocation failures," and here it is an HTTPS delivery failure, so the SNS subscription DLQ is correct. D) An alarm is only a notification and does not preserve messages.
+Explanation: SNS itself is non-retaining, but if you set a **subscription-level DLQ (redrive policy)**, messages that failed delivery after retries are exhausted can be sent to the specified SQS queue and preserved. D) SNS has no retention feature to turn on. B) The Lambda DLQ is a different layer that catches "Lambda asynchronous invocation failures," and here it is an HTTPS delivery failure, so the SNS subscription DLQ is correct. A) An alarm is only a notification and does not preserve messages.

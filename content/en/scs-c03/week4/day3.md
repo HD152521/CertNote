@@ -416,24 +416,24 @@ Explanation: Network Firewall inspects only traffic that passes through the fire
 
 **Question 3.** We want to inspect all inter-VPC traffic with Network Firewall through a Transit Gateway hub and a central inspection VPC. Which TGW setting is absolutely required so that stateful inspection does not break?
 
-A) Disable ECMP  
-B) Enable appliance mode — guarantees that packets of the same flow always go to the firewall endpoint in the same AZ  
-C) Disable DNS support  
+A) Disable DNS support  
+B) Disable ECMP  
+C) Enable appliance mode — guarantees that packets of the same flow always go to the firewall endpoint in the same AZ  
 D) Set the MTU to 9001  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: TGW appliance mode ensures symmetry by making bidirectional packets of one connection flow always route to the appliance (firewall endpoint) in the same AZ. Without it, the flow crosses AZs and becomes asymmetric, and stateful inspection that tracks connection state fails to recognize the response packets and malfunctions. ECMP, DNS, and MTU settings are not directly related to stateful symmetry.
 
 ---
 
 **Question 4.** We want to prevent malware from exfiltrating data out by encoding it in subdomains of DNS queries (DNS exfiltration). What is the most appropriate service/feature?
 
-A) Block port 53 with a Security Group  
-B) Use Route 53 Resolver DNS Firewall to BLOCK known malicious/C2 domains and ALERT on anomalous queries  
-C) CloudFront OAC  
-D) Deny inbound with a NACL  
+A) Use Route 53 Resolver DNS Firewall to BLOCK known malicious/C2 domains and ALERT on anomalous queries  
+B) Block port 53 with a Security Group  
+C) Deny inbound with a NACL  
+D) CloudFront OAC  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: DNS Firewall filters DNS queries inside the VPC by domain at the Resolver stage, and mitigates DNS tunneling/exfiltration by blocking and alerting on AWS managed malicious and botnet C2 domain lists. Blocking port 53 entirely also blocks legitimate DNS and breaks services, and OAC and NACLs are not controls based on DNS query content.
 
 ---

@@ -162,36 +162,36 @@ Explanation: tcsh is an improved version of csh (the C shell) and belongs to the
 
 **Question 2.** What is the most accurate way to check the name of the currently running shell?
 
-A) `echo $SHELL`
-B) `echo $0`
-C) `echo $HOME`
-D) `echo $PATH`
+A) `echo $HOME`
+B) `echo $PATH`
+C) `echo $0`
+D) `echo $SHELL`
 
-**Answer: B**
+**Answer: C**
 Explanation: `echo $0` shows the name of the currently running shell. `$SHELL` is only the default shell path assigned at login; even if you log in with bash and then run zsh directly, it still points to `/bin/bash`. `$HOME` is the home directory and `$PATH` is the command search path. If you choose `$SHELL` on a question asking about "the currently running shell", you fall into the trap. You can also check with `ps -p $$`.
 
 ---
 
 **Question 3.** Which correctly describes the difference between `command > out.txt 2>&1` and `command 2>&1 > out.txt`?
 
-A) The two commands behave exactly the same
-B) The former sends both to the file, while the latter sends only stdout to the file and stderr stays on the screen
-C) The former sends only stderr and the latter only stdout to the file
-D) The latter is the more standard notation
+A) The former sends both to the file, while the latter sends only stdout to the file and stderr stays on the screen
+B) The latter is the more standard notation
+C) The two commands behave exactly the same
+D) The former sends only stderr and the latter only stdout to the file
 
-**Answer: B**
+**Answer: A**
 Explanation: The shell processes redirections from left to right. In the former, `> out.txt` first redirects stdout (1) to the file and then `2>&1` merges stderr into that file, so both go to the file. In the latter, `2>&1` first merges stderr into "the current 1 (the screen)" and then `> out.txt` changes only stdout to the file, so stderr stays on the screen. Therefore the two are not the same, and the correct notation is the former.
 
 ---
 
 **Question 4.** Which is a correct statement about wildcards (globbing)?
 
-A) Each command (ls, cp, etc.) performs file name expansion itself
-B) The `*` of globbing has the same meaning as the `*` of regular expressions
-C) The shell expands `*.txt` into actual file names before the command runs
-D) `?` means zero or more arbitrary characters
+A) `?` means zero or more arbitrary characters
+B) Each command (ls, cp, etc.) performs file name expansion itself
+C) The `*` of globbing has the same meaning as the `*` of regular expressions
+D) The shell expands `*.txt` into actual file names before the command runs
 
-**Answer: C**
+**Answer: D**
 Explanation: Wildcard expansion (globbing) is performed by **the shell**, not the command, before the command runs. When you type `ls *.txt`, the shell first replaces `*.txt` with the actual file list and then passes it to ls as arguments. The `*` of globbing (zero or more arbitrary characters) has a completely different meaning from the `*` of regular expressions (zero or more repetitions of the preceding character). `?` means **exactly one** arbitrary character, not zero or more.
 
 ---
@@ -234,48 +234,48 @@ Explanation: When the terminal closes, a SIGHUP signal is delivered and kills th
 
 **Question 8.** Which operator in the test command checks whether `/etc/passwd` **is a directory**?
 
-A) `-f`
-B) `-d`
-C) `-e`
-D) `-s`
+A) `-s`
+B) `-e`
+C) `-d`
+D) `-f`
 
-**Answer: B**
+**Answer: C**
 Explanation: `-d` is true when the target is a directory. `-f` tests for a regular file, `-e` for existence (regardless of file or directory), and `-s` for whether the size is greater than 0 (not empty). `/etc/passwd` is a regular file, so a `-d` test is false. You must clearly distinguish the operators that tell file types apart (`-f` regular file, `-d` directory, `-L` symbolic link).
 
 ---
 
 **Question 9.** Which is a correct statement about the `$?` variable?
 
-A) It holds the PID of the current shell
-B) It holds the exit status of the previous command, where 0 is success
-C) It holds the PID of the last background job
-D) It holds the number of arguments passed
+A) It holds the exit status of the previous command, where 0 is success
+B) It holds the PID of the current shell
+C) It holds the number of arguments passed
+D) It holds the PID of the last background job
 
-**Answer: B**
+**Answer: A**
 Explanation: `$?` holds the exit status of the most recently executed command, where **0 means success** and a non-zero value means failure. Conditionals branch on this value. The PID of the current shell is `$$`, the PID of the last background job is `$!`, and the argument count is `$#`. You need to tell the meanings of these similar-looking special variables apart precisely so as not to confuse them.
 
 ---
 
 **Question 10.** Which pair correctly matches the command that makes a shell variable inherited by child processes and the command that applies a modified `.bashrc` to the current shell immediately?
 
-A) `set` / `bash ~/.bashrc`
-B) `export` / `source ~/.bashrc`
-C) `env` / `exec ~/.bashrc`
+A) `export` / `source ~/.bashrc`
+B) `env` / `exec ~/.bashrc`
+C) `set` / `bash ~/.bashrc`
 D) `declare` / `run ~/.bashrc`
 
-**Answer: B**
+**Answer: A**
 Explanation: The command that promotes a shell variable to an environment variable so children inherit it is `export`, and the command that immediately re-reads a modified `.bashrc` inside the current shell process is `source` (or `.`). `set` is for printing variables and controlling options, `env` is for printing environment variables and temporary execution, and `bash ~/.bashrc` applies only in a new child shell so it has no effect on the current shell. `exec` replaces the process, and `run` is not an existing command.
 
 ---
 
 **Question 11.** Which pair correctly matches the symbol that handles several patterns in a single block in a case statement and the symbol that ends each block?
 
-A) Pattern separator `,` / block terminator `;`
-B) Pattern separator `|` / block terminator `;;`
+A) Pattern separator `|` / block terminator `;;`
+B) Pattern separator `,` / block terminator `;`
 C) Pattern separator `||` / block terminator `break`
 D) Pattern separator `;` / block terminator `fi`
 
-**Answer: B**
+**Answer: A**
 Explanation: In a case statement, when grouping several patterns into one block, separate them with `|` (`restart|reload)`), and end each pattern block with `;;`. The whole case is closed with `esac`. Distinguish this from an if statement being closed with `fi`. `,` and `||` are not used to separate case patterns, and `break` is for escaping loops and has nothing to do with ending a case block. Pattern `|`, block `;;`, and the whole `esac` are the three main syntax elements of case.
 
 ---
@@ -292,11 +292,11 @@ echo $count
 ```
 
 A) 0
-B) 3
-C) a b c
+B) a b c
+C) 3
 D) Syntax error
 
-**Answer: B**
+**Answer: C**
 Explanation: The for loop iterates three times over the list `a b c`, increasing count by 1 each time with `count=$((count + 1))`. `$(( ))` is arithmetic expansion that evaluates the expression, so count goes 0→1→2→3, and finally `echo $count` prints 3. It prints count rather than the variable f, so it is not "a b c". The syntax is correct, so it is not an error. This is a question you can solve only by understanding the for iteration count together with arithmetic expansion.
 
 ---

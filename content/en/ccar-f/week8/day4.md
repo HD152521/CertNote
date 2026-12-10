@@ -45,12 +45,12 @@
 
 **Question 1.** What is the biggest difference between agent evaluation and single-call evaluation?
 
-A) Agent evaluation does not calculate cost  
-B) Agent evaluation needs to look at the process (the tool-use path) as well as the final result  
+A) Agent evaluation needs to look at the process (the tool-use path) as well as the final result  
+B) Agent evaluation does not calculate cost  
 C) Humans cannot take part in agent evaluation  
 D) Agent evaluation always uses only outcome grading  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An agent performs its work by calling tools across several turns, so unlike single-call evaluation that looks only at the final output, you often need to look at the intermediate process (the transcript) as well.
 
 ---
@@ -58,11 +58,11 @@ Explanation: An agent performs its work by calling tools across several turns, s
 **Question 2.** How do you avoid missing a case where the result was correct but a risky tool call occurred along the way?
 
 A) Outcome grading alone is enough  
-B) Use process grading together to check the tool-use path as well  
+B) Just switch to a larger model  
 C) Skip evaluation altogether  
-D) Just switch to a larger model  
+D) Use process grading together to check the tool-use path as well  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Looking only at outcome grading can miss a risky process because the final output was correct. You need to use process grading (transcript review) as well to check problems in the tool-use path.
 
 ---
@@ -70,11 +70,11 @@ Explanation: Looking only at outcome grading can miss a risky process because th
 **Question 3.** What problem arises if you run an evaluation exactly once after changing the prompt and immediately conclude "it improved" because the score went up?
 
 A) There is no problem  
-B) You may misread evaluation noise (score fluctuation caused by path differences) as a real improvement  
-C) The only problem is that it costs too much  
-D) You can no longer use outcome grading  
+B) You can no longer use outcome grading  
+C) You may misread evaluation noise (score fluctuation caused by path differences) as a real improvement  
+D) The only problem is that it costs too much  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: An agent can take a different path even for the same input, so noise is mixed into a single evaluation score. You must compare before and after the change several times with the same evaluation set to tell whether it is a real improvement or noise.
 
 ---

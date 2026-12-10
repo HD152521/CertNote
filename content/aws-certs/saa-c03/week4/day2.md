@@ -301,49 +301,49 @@ S3 스토리지 클래스는 "저장 비용 ↓ = 검색 비용·시간 ↑"라�
 
 **문제 1.** 의료 영상(MRI, CT) 데이터를 보관한다. 영상은 진료 후 3개월간 자주 조회되다가, 이후에는 1년에 1-2번 정도만 의사의 요청으로 즉시 제공해야 한다. 5년 이상 보관이 법적 의무다. 가장 비용 효율적인 수명 주기 설계는?
 
-A) 영구적으로 Standard 유지
+A) 생성 후 90일 → Glacier Deep Archive, 5년 후 삭제
 B) 생성 후 90일 → Glacier Instant Retrieval, 5년 후 삭제
 C) 생성 즉시 Glacier Flexible Retrieval
-D) 생성 후 90일 → Glacier Deep Archive, 5년 후 삭제
+D) 영구적으로 Standard 유지
 
 **정답: B**
-해설: 첫 3개월(90일) 간 자주 접근 → Standard 유지(30일에 Standard-IA로 내리면 자주 조회하는 기간에 검색 요금이 발생해 불리). 이후 연 1-2회 접근 시 즉시 필요 → Glacier Instant Retrieval(검색 ms). 5년 보관이므로 Glacier Instant의 최소 보관 기간(90일)도 충족한다. 5년 후 삭제는 법적 의무 충족 후 불필요한 비용 방지. C는 초기 3개월 자주 접근 시 Glacier Flexible의 검색 비용(시간+비용)이 과도하게 발생한다. D는 즉시 검색 불가(12시간 대기).
+해설: 첫 3개월(90일) 간 자주 접근 → Standard 유지(30일에 Standard-IA로 내리면 자주 조회하는 기간에 검색 요금이 발생해 불리). 이후 연 1-2회 접근 시 즉시 필요 → Glacier Instant Retrieval(검색 ms). 5년 보관이므로 Glacier Instant의 최소 보관 기간(90일)도 충족한다. 5년 후 삭제는 법적 의무 충족 후 불필요한 비용 방지. C는 초기 3개월 자주 접근 시 Glacier Flexible의 검색 비용(시간+비용)이 과도하게 발생한다. A는 즉시 검색 불가(12시간 대기).
 
 ---
 
 **문제 2.** 회사의 데이터 분석 파이프라인이 S3에 저장된 로그를 처리한다. 데이터 팀이 어떤 로그가 자주 분석될지 예측하기 어렵다. 로그는 평균 300KB 크기이며, 일부는 생성 후 몇 시간 만에 분석되고 일부는 몇 달이 지나도 거의 접근이 없다. 가장 적합한 스토리지 클래스는?
 
-A) Standard (모든 데이터를 항상 즉시 접근 가능하게)
-B) Standard-IA (30일 후 자동 전환)
-C) Intelligent-Tiering
-D) Glacier Instant Retrieval
+A) Intelligent-Tiering
+B) Glacier Instant Retrieval
+C) Standard-IA (30일 후 자동 전환)
+D) Standard (모든 데이터를 항상 즉시 접근 가능하게)
 
-**정답: C**
+**정답: A**
 해설: 접근 패턴이 예측 불가능하고 객체 크기가 300KB(128KB 이상, Intelligent-Tiering 효율 적용)인 경우 Intelligent-Tiering이 최적이다. 자주 접근되면 Frequent Access에, 30일 미접근 시 Infrequent Access로 자동 이동하며 검색 비용 없이 자동 최적화된다. Standard는 미접근 데이터에 비용 낭비. Standard-IA는 패턴 예측 없이 일괄 적용하면 자주 접근하는 객체의 검색 비용이 발생한다. Glacier Instant는 자주 접근하는 데이터에 저장 비용 낭비.
 
 ---
 
 **문제 3.** 개발팀이 S3에 대량의 썸네일 이미지를 저장한다. 썸네일은 원본 이미지에서 언제든 재생성 가능하며, 사용자가 요청할 때만 접근된다. 사용자 접근은 주 1-2회 정도다. 비용을 최소화하고 싶다. 어떤 클래스가 적합한가?
 
-A) S3 Standard
-B) S3 Glacier Deep Archive
-C) S3 One Zone-IA
-D) S3 Intelligent-Tiering
+A) S3 One Zone-IA
+B) S3 Standard
+C) S3 Intelligent-Tiering
+D) S3 Glacier Deep Archive
 
-**정답: C**
+**정답: A**
 해설: "재생성 가능한 데이터" + "단일 AZ 장애 허용" + "즉시 검색 필요(사용자 요청 시 바로 제공)" + "자주 접근(주 1-2회, Standard-IA 30일 최소 보관 기간 고려)"이 조건이다. One Zone-IA는 재생성 가능한 데이터에서 단일 AZ로 비용을 절감하며 즉시 검색이 가능하다. 주 1-2회 접근이면 Standard-IA의 GB당 검색비가 발생하지만, One Zone-IA가 여전히 Standard보다 저렴하다. Glacier는 즉시 검색 불가(Deep Archive 12시간). 시험에서 "재생성 가능 + 비용 최소화 + 즉시 접근"이 동시에 나오면 One Zone-IA다.
 
 ---
 
 **문제 4.** 법무팀이 금융 거래 기록을 정확히 7년간 보관해야 하며, 그 기간 동안 감사 시 12시간 이내에 데이터를 제공할 수 있어야 한다. 월 보관 비용을 최소화해야 한다. 적합한 솔루션은?
 
-A) S3 Standard → Lifecycle 7년 후 삭제
-B) S3 Glacier Flexible Retrieval → Lifecycle 7년 후 삭제
-C) S3 Glacier Deep Archive → Lifecycle 7년 후 삭제
-D) S3 Standard-IA → Lifecycle 7년 후 삭제
+A) S3 Glacier Flexible Retrieval → Lifecycle 7년 후 삭제
+B) S3 Standard → Lifecycle 7년 후 삭제
+C) S3 Standard-IA → Lifecycle 7년 후 삭제
+D) S3 Glacier Deep Archive → Lifecycle 7년 후 삭제
 
-**정답: C**
-해설: 7년 장기 보관 + 12시간 이내 검색(Standard 검색 12시간, Bulk 검색 48시간) + 비용 최소화. Glacier Deep Archive는 S3에서 가장 저렴한 클래스이며 Standard 검색 시 12시간 내 데이터를 제공한다. 최소 보관 기간 180일은 7년 보관 요건에서 문제없다. B(Glacier Flexible)는 더 비싸고 "비용 최소화" 요건에 맞지 않는다. A와 D는 7년간 불필요하게 높은 저장 비용이 발생한다.
+**정답: D**
+해설: 7년 장기 보관 + 12시간 이내 검색(Standard 검색 12시간, Bulk 검색 48시간) + 비용 최소화. Glacier Deep Archive는 S3에서 가장 저렴한 클래스이며 Standard 검색 시 12시간 내 데이터를 제공한다. 최소 보관 기간 180일은 7년 보관 요건에서 문제없다. A(Glacier Flexible)는 더 비싸고 "비용 최소화" 요건에 맞지 않는다. B와 C는 7년간 불필요하게 높은 저장 비용이 발생한다.
 
 ---
 

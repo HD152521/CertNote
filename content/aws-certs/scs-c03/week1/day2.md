@@ -462,12 +462,12 @@ IAM의 네 빌딩블록 중 **Group은 자격 증명이 없어 Principal이 될 
 
 **문제 1.** 한 IAM 사용자가 `AdministratorAccess` 관리형 정책을 가지고 있다. 동시에 그 사용자가 속한 계정의 SCP에 `s3:*`에 대한 명시적 `Deny`가 있다. 이 사용자가 S3 객체를 읽으려 하면?
 
-A) AdministratorAccess가 우선하므로 허용된다  
-B) SCP의 명시적 Deny가 모든 Allow를 이기므로 거부된다  
+A) SCP의 명시적 Deny가 모든 Allow를 이기므로 거부된다  
+B) root 사용자만 S3에 접근할 수 있다  
 C) 두 정책이 충돌하므로 평가 오류가 발생한다  
-D) root 사용자만 S3에 접근할 수 있다  
+D) AdministratorAccess가 우선하므로 허용된다  
 
-**정답: B**  
+**정답: A**  
 해설: 정책 평가의 절대 원칙은 명시적 Deny가 어떤 Allow보다 우선한다는 것이다. SCP는 가드레일로서 해당 Action의 상한을 차단하므로, 사용자 정책에 admin 권한이 있어도 SCP의 Deny에 막혀 거부된다. 평가 충돌로 오류가 나는 것이 아니라 결정론적으로 Deny가 이기며, root 접근 여부는 이 판단과 무관하다.
 
 ---
@@ -498,24 +498,24 @@ D) Group에 임시 자격 증명을 발급해 cross-account 접근에 사용한�
 
 **문제 4.** 한 개발자에게 `AmazonS3FullAccess`가 부여돼 있지만, 어떤 정책도 명시적으로 허용하지 않은 `dynamodb:GetItem`을 호출하려 한다. 결과와 그 이유로 옳은 것은?
 
-A) 허용 — 명시적 Deny가 없으므로 기본적으로 허용된다  
-B) 거부 — 어떤 정책도 해당 Action을 Allow하지 않아 암묵적 Deny가 적용된다  
-C) 허용 — S3 권한이 있으면 DynamoDB도 자동으로 허용된다  
-D) 거부 — DynamoDB는 IAM으로 통제되지 않기 때문이다  
+A) 거부 — 어떤 정책도 해당 Action을 Allow하지 않아 암묵적 Deny가 적용된다  
+B) 거부 — DynamoDB는 IAM으로 통제되지 않기 때문이다  
+C) 허용 — 명시적 Deny가 없으므로 기본적으로 허용된다  
+D) 허용 — S3 권한이 있으면 DynamoDB도 자동으로 허용된다  
 
-**정답: B**  
+**정답: A**  
 해설: IAM의 기본 상태는 암묵적 Deny이며 권한은 명시적으로 부여돼야 한다. S3 권한은 DynamoDB Action과 무관하므로, `dynamodb:GetItem`을 허용하는 명시적 Allow가 없으면 암묵적 Deny로 거부된다. 명시적 Deny가 없다고 자동 허용되는 것은 아니며, DynamoDB도 당연히 IAM으로 통제된다.
 
 ---
 
 **문제 5.** 보안팀이 모든 멤버 계정에서 누구도(admin·root 포함) CloudTrail을 비활성화하지 못하게 강제하려 한다. 가장 적절한 방법은?
 
-A) 각 계정의 모든 IAM 사용자 정책에 CloudTrail Deny를 일일이 추가한다  
-B) SCP에 `cloudtrail:StopLogging`과 `cloudtrail:DeleteTrail`에 대한 Deny를 작성해 OU에 적용한다  
-C) CloudTrail에 리소스 기반 정책으로 Deny를 설정한다  
-D) GuardDuty로 CloudTrail 비활성화를 탐지해 알림만 보낸다  
+A) CloudTrail에 리소스 기반 정책으로 Deny를 설정한다  
+B) GuardDuty로 CloudTrail 비활성화를 탐지해 알림만 보낸다  
+C) 각 계정의 모든 IAM 사용자 정책에 CloudTrail Deny를 일일이 추가한다  
+D) SCP에 `cloudtrail:StopLogging`과 `cloudtrail:DeleteTrail`에 대한 Deny를 작성해 OU에 적용한다  
 
-**정답: B**  
+**정답: D**  
 해설: SCP의 명시적 Deny는 멤버 계정의 admin과 root에까지 적용되는 조직 가드레일이므로, CloudTrail 중단·삭제 Action을 Deny로 묶으면 누구도 끌 수 없다. 사용자별 정책 추가는 누락 위험이 크고, CloudTrail은 리소스 기반 정책으로 이런 통제를 하지 않으며, GuardDuty 탐지는 사후 알림일 뿐 비활성화 자체를 막지 못한다.
 
 ---

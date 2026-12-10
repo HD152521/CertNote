@@ -202,12 +202,12 @@ In the next article, we look at where and how this cloud is actually laid out â€
 
 **Question 1.** Which of the following best describes the most essential characteristic of cloud computing?
 
-A) All servers are installed and managed directly inside the company  
-B) Computing resources are rented over the internet when needed and paid for according to usage  
-C) Once purchased, there are no costs at all  
-D) Resources can be used without limit even without an internet connection  
+A) Computing resources are rented over the internet when needed and paid for according to usage  
+B) All servers are installed and managed directly inside the company  
+C) Resources can be used without limit even without an internet connection  
+D) Once purchased, there are no costs at all  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The cloud is a model where resources are rented on demand over the internet and paid for according to usage. Installing servers directly inside the company is the on-premises approach; the cloud incurs ongoing costs based on usage, and resources are accessed via an internet connection.
 
 ---
@@ -215,11 +215,11 @@ Explanation: The cloud is a model where resources are rented on demand over the 
 **Question 2.** Among the six advantages of the cloud, which one best represents "paying only for what you use instead of investing a large sum up front"?
 
 A) Benefit from massive economies of scale  
-B) Trade capital expense for variable expense  
+B) Increase speed and agility  
 C) Go global in minutes  
-D) Increase speed and agility  
+D) Trade capital expense for variable expense  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Paying as you go (variable expense) instead of investing up front (capital expense) is exactly the trade of capital expense for variable expense. Economies of scale refers to lower unit costs thanks to many customers, going global refers to the ease of worldwide expansion, and speed and agility refers to the ability to provision resources quickly.
 
 ---
@@ -227,11 +227,11 @@ Explanation: Paying as you go (variable expense) instead of investing up front (
 **Question 3.** A startup is about to launch a new service where traffic is hard to predict. Which advantage of the cloud directly solves this concern?
 
 A) Stop spending money running and maintaining data centers  
-B) Stop guessing capacity  
-C) Benefit from massive economies of scale  
+B) Benefit from massive economies of scale  
+C) Stop guessing capacity  
 D) Trade capital expense for variable expense  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When demand is hard to predict, the most direct solution is not having to size capacity in advance â€” scaling up and down according to demand. Lower operating costs and economies of scale are cost-side benefits, and the capital-to-variable-expense trade is about the payment model, which is not the core concern of "handling unpredictable demand."
 
 ---
@@ -240,22 +240,22 @@ Explanation: When demand is hard to predict, the most direct solution is not hav
 
 A) Public cloud  
 B) Private cloud  
-C) Hybrid cloud  
-D) On-premises  
+C) On-premises  
+D) Hybrid cloud  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Connecting the two (or including on-premises) and using them together is the hybrid cloud. Public is a provider's cloud shared by many customers, private is a cloud dedicated to one organization, and on-premises is not cloud at all but the traditional model of owning and operating infrastructure yourself.
 
 ---
 
 **Question 5.** Which of the following is NOT one of the cloud characteristics defined by NIST?
 
-A) On-demand self-service  
+A) Permanent free usage  
 B) Rapid elasticity  
-C) Permanent free usage  
-D) Measured service  
+C) Measured service  
+D) On-demand self-service  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: NIST defines on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service as characteristics of the cloud. Because the cloud meters usage and bills for it, "permanent free usage" is not a characteristic of the cloud.
 
 ---

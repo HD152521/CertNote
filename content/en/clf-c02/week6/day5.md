@@ -254,24 +254,24 @@ Short rules like these are called **heuristics**. They are not perfect discrimin
 
 **Question 1.** Which of the following is correct for the passing score and score range of the CLF-C02 exam?
 
-A) Range 0–100, pass 60  
-B) Range 100–1,000, pass 700  
-C) Range 0–500, pass 350  
-D) Range 100–900, pass 750  
+A) Range 100–900, pass 750  
+B) Range 0–100, pass 60  
+C) Range 100–1,000, pass 700  
+D) Range 0–500, pass 350  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: CLF-C02 is scored on a range of 100 to 1,000, with a passing line of 700. The score ranges and passing lines in the other options do not match the actual exam.
 
 ---
 
 **Question 2.** The exam consists of 65 questions; how many of them are unscored evaluation questions?
 
-A) 5 questions  
-B) 10 questions  
-C) 15 questions  
+A) 15 questions  
+B) 5 questions  
+C) 10 questions  
 D) 25 questions  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Of the 65 questions, 15 are unscored evaluation questions and 50 count toward your actual score. Since you can't tell which are evaluation questions, you must answer every question diligently.
 
 ---
@@ -290,24 +290,24 @@ Explanation: A blank always scores 0, but a guessed answer has a chance of being
 
 **Question 4.** When solving 65 questions in 90 minutes, which is the most appropriate recommended pacing strategy?
 
-A) Stay on the first question until it's perfectly solved before moving on  
-B) Handle easy questions quickly and flag hard ones to return to later  
-C) Solve all questions at once in the final 10 minutes  
-D) Solve the questions in random order  
+A) Solve the questions in random order  
+B) Stay on the first question until it's perfectly solved before moving on  
+C) Handle easy questions quickly and flag hard ones to return to later  
+D) Solve all questions at once in the final 10 minutes  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Handling easy questions quickly to bank time and flagging hard ones to re-examine on a second pass is how you maximize your score in limited time. Lingering on one question or cramming everything at the end leads to running out of time.
 
 ---
 
 **Question 5.** Which AWS Support plan is the first to offer 24/7 (around-the-clock) technical support?
 
-A) Basic  
+A) Business Support+  
 B) Enterprise Support  
-C) Business Support+  
-D) Offered in all plans  
+C) Offered in all plans  
+D) Basic  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: 24/7 phone·chat technical support is offered starting with Business Support+. Basic is free support centered on account and billing questions, Enterprise Support offers 24/7 but is not the first tier to do so, and not all plans provide 24/7 technical support.
 
 ---

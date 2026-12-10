@@ -182,13 +182,13 @@ Next week, building on these fundamentals, we look into AWS's concrete generativ
 
 **Question 1.** When synthesizing Week 3's essence, which correctly orders methods of adjusting model behavior from lowest to highest cost/difficulty?
 
-A) Fine-tuning → RAG → Prompt engineering  
-B) Prompt engineering → RAG → Fine-tuning  
+A) Prompt engineering → RAG → Fine-tuning  
+B) The three methods have no cost difference  
 C) RAG → Prompt engineering → Fine-tuning  
-D) The three methods have no cost difference  
+D) Fine-tuning → RAG → Prompt engineering  
 
-**Answer: B**  
-Explanation: The standard is to try cheapest and fastest prompt engineering first, move to RAG if external/internal knowledge is needed, then consider fine-tuning if deep domain internalization is required. A and C have the order wrong. D is incorrect because fine-tuning is most expensive.
+**Answer: A**  
+Explanation: The standard is to try cheapest and fastest prompt engineering first, move to RAG if external/internal knowledge is needed, then consider fine-tuning if deep domain internalization is required. D and C have the order wrong. B is incorrect because fine-tuning is most expensive.
 
 ---
 
@@ -218,13 +218,13 @@ Explanation: Few-shot is In-Context Learning showing examples in the prompt—no
 
 **Question 4.** You want to build a chatbot that answers accurately based on latest internal policy documents and reduce hallucination. What's the most appropriate combination?
 
-A) Maximize temperature and increase examples  
-B) Embed internal documents, store in vector DB, provide related documents via RAG  
-C) Just increase model size and it solves itself  
-D) Write the longest prompt possible  
+A) Write the longest prompt possible  
+B) Just increase model size and it solves itself  
+C) Embed internal documents, store in vector DB, provide related documents via RAG  
+D) Maximize temperature and increase examples  
 
-**Answer: B**  
-Explanation: Unknown company info requires RAG to search related documents and include them in the prompt—this improves accuracy and reduces hallucination. A increases hallucination by raising temperature. C doesn't guarantee internal knowledge. D doesn't guarantee accuracy.
+**Answer: C**  
+Explanation: Unknown company info requires RAG to search related documents and include them in the prompt—this improves accuracy and reduces hallucination. D increases hallucination by raising temperature. B doesn't guarantee internal knowledge. A doesn't guarantee accuracy.
 
 ---
 

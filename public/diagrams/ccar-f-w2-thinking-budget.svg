@@ -1,32 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 208" width="720" height="208" role="img" aria-labelledby="t2 d2">
-<title id="t2">일반 응답과 확장 사고의 흐름 비교</title>
-<desc id="d2">일반 응답은 질문에서 바로 답변으로 가고, 확장 사고는 질문과 답변 사이에 사고 예산 안에서 추론하는 사고 블록이 끼어든다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .lbl{fill:#768390;font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="206" rx="8"/>
-<marker id="tb-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<marker id="tb-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
-<text class="lbl" x="22" y="16">일반 응답</text>
-<rect x="22" y="24" width="90" height="42" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="67" y="50" text-anchor="middle" fill="#6cb6ff">질문</text>
-<line x1="112" y1="45" x2="128" y2="45" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#tb-a1)"/>
-<rect x="129" y="24" width="130" height="42" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="194" y="50" text-anchor="middle" fill="#8ddb8c">답변</text>
-<text class="lbl" x="22" y="82">확장 사고</text>
-<rect x="22" y="90" width="90" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="67" y="122" text-anchor="middle" fill="#6cb6ff">질문</text>
-<line x1="112" y1="118" x2="128" y2="118" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#tb-a1)"/>
-<rect x="129" y="90" width="230" height="56" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="h" x="244" y="110" text-anchor="middle" fill="#dcbdfb">사고 블록</text>
-<text class="m" x="244" y="128" text-anchor="middle">사고 예산 안에서</text>
-<text class="m" x="244" y="144" text-anchor="middle">단계별로 추론</text>
-<line x1="359" y1="118" x2="375" y2="118" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#tb-a2)"/>
-<rect x="376" y="90" width="130" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="441" y="122" text-anchor="middle" fill="#8ddb8c">답변</text>
-<rect x="22" y="160" width="674" height="34" rx="5" fill="#f0a35e" fill-opacity=".08" stroke="#f0a35e" stroke-opacity=".45"/>
-<text class="m" x="359" y="182" text-anchor="middle" fill="#f0a35e">사고 예산이 클수록 깊게 따지지만 비용·지연도 늘어난다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">일반 응답과 확장 사고의 흐름 비교</title><desc id="d">일반 응답은 질문에서 바로 답변으로 가고, 확장 사고는 질문과 답변 사이에 사고 예산 안에서 추론하는 사고 블록이 끼어든다.</desc>
+<rect x="1" y="1" width="758" height="338" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="24" y="36" fill="#539bf5" font-size="13.5" font-weight="700" text-anchor="start">일반 응답</text>
+<rect x="30" y="48" width="170" height="64" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(58 80) scale(0.8)"><circle cx="0" cy="-7" r="6" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 14a12 12 0 0 1 24 0z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="140" y="84.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">질문</text>
+<path d="M206 80L545 80" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#539bf5" transform="translate(554 80) rotate(0)"/>
+<rect x="560" y="48" width="170" height="64" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(588 80) scale(0.8)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="670" y="84.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">답변</text>
+<path d="M24 138L736 138" stroke="#373e47" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<text x="24" y="168" fill="#b083f0" font-size="13.5" font-weight="700" text-anchor="start">확장 사고</text>
+<rect x="30" y="184" width="150" height="90" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(58 229) scale(0.8)"><circle cx="0" cy="-7" r="6" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 14a12 12 0 0 1 24 0z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="130" y="233.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">질문</text>
+<path d="M186 229L225 229" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#b083f0" transform="translate(234 229) rotate(0)"/>
+<rect x="240" y="178" width="270" height="102" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g transform="translate(268 229) scale(1)"><circle r="13" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v7l5 3" fill="none" stroke="#b083f0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="400" y="217.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">사고 블록</text>
+<text x="400" y="233.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">사고 예산 안에서</text>
+<text x="400" y="249.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">단계별로 추론</text>
+<path d="M516 229L545 229" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#b083f0" transform="translate(554 229) rotate(0)"/>
+<rect x="560" y="184" width="170" height="90" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(588 229) scale(0.8)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="670" y="233.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">답변</text>
+<rect x="60" y="296" width="640" height="36" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(88 314) scale(0.55)"><circle r="13" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v14M-4 -4h6a3 3 0 0 1 0 6h-5" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="318.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">사고 예산이 클수록 깊게 따지지만 비용·지연도 늘어난다</text>
 </svg>

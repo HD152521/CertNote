@@ -121,15 +121,15 @@ AWS의 입장에서 가장 비싼 건 **불확실성**이다. 누가 언제 얼�
 
 **문제 1.** 외부에서 EC2(퍼블릭 서브넷)로 HTTP 접속이 안 된다. SG 인바운드에 80을 허용했고 라우트 테이블도 정상인데 막힌다. 다음으로 의심할 검문소와 그 이유는?
 
-A) IAM 정책
+A) KMS 키
 
-B) NACL — SG보다 앞단(서브넷 경계)에서 평가되며 stateless라, 인바운드 80을 막거나 응답이 나가는 아웃바운드 ephemeral port(1024–65535)를 허용하지 않으면 통신이 안 된다
+B) IAM 정책
 
-C) KMS 키
+C) NACL — SG보다 앞단(서브넷 경계)에서 평가되며 stateless라, 인바운드 80을 막거나 응답이 나가는 아웃바운드 ephemeral port(1024–65535)를 허용하지 않으면 통신이 안 된다
 
 D) Route 53
 
-**정답: B**
+**정답: C**
 
 해설: 인바운드 패킷은 IGW→Route Table→NACL→SG 순서로 검문을 거친다. SG와 라우트가 정상이면 그 앞단인 NACL을 의심해야 한다. NACL은 stateless라 인바운드 허용뿐 아니라 응답이 나가는 아웃바운드 ephemeral port 범위(1024–65535)까지 명시 허용해야 한다. 이를 누락하면 요청은 들어오는데 응답이 못 나가는 반쪽 통신 장애가 난다. SG는 stateful이라 이 문제가 없으므로, "SG는 맞는데 막힌다"는 NACL ephemeral port 누락의 전형이다.
 
@@ -153,15 +153,15 @@ D) Interface Endpoint(PrivateLink) 추가
 
 **문제 3.** 회사가 UDP 기반 멀티플레이어 게임 서버를 전 세계에 서비스하며, 낮은 지연 + 리전 장애 시 빠른 failover + 고정 IP(클라이언트 설정용)가 필요하다. 적합한 서비스는?
 
-A) CloudFront — 엣지 캐싱으로
+A) Global Accelerator — TCP/UDP를 AWS 사설 백본으로 가속하고, 고정 Anycast IP 2개로 클라이언트 설정을 단순화하며, 리전 간 빠른 failover를 제공한다
 
-B) Global Accelerator — TCP/UDP를 AWS 사설 백본으로 가속하고, 고정 Anycast IP 2개로 클라이언트 설정을 단순화하며, 리전 간 빠른 failover를 제공한다
+B) CloudFront — 엣지 캐싱으로
 
 C) Route 53 Latency Routing
 
 D) ALB Cross-Region
 
-**정답: B**
+**정답: A**
 
 해설: CloudFront는 HTTP/HTTPS 콘텐츠 캐싱 전용이라 UDP 게임 트래픽을 처리할 수 없다. Global Accelerator는 캐싱하지 않고 네트워크 경로를 최적화하는 서비스로, TCP·UDP를 모두 지원하고 트래픽을 AWS 사설 백본으로 보내 지연을 줄인다. 고정 Anycast IP 2개를 제공해 클라이언트가 IP를 하드코딩할 수 있고, 백엔드 리전 장애 시 헬스체크 기반으로 빠르게 다른 리전으로 전환한다. 게임·실시간·non-HTTP 워크로드의 글로벌 가속은 Global Accelerator가 정답이다.
 

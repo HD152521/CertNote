@@ -36,6 +36,8 @@ Detective의 그래프 분석은 **그래프 이론(graph theory)**을 보안 �
 
 ## Audit Manager — 컴플라이언스 증거를 자동으로 모은다
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
+
 감사(audit)는 "우리가 규제를 지킨다"는 것을 **증거로 증명**하는 일이다. PCI DSS·HIPAA·SOC 2 같은 표준은 수백 개의 통제(control)를 요구하고, 각 통제마다 "정말 지키고 있다"는 증거(스크린샷·설정·로그)를 모아 감사관에게 제출해야 한다. 이걸 수동으로 하면 분기마다 보안팀이 몇 주를 쏟는다. **Audit Manager**가 이 증거 수집을 자동화한다.
 
 - **사전 빌드 프레임워크**: PCI DSS·HIPAA·SOC 2·GDPR·NIST·FedRAMP 등 표준의 통제 구조를 미리 제공
@@ -50,6 +52,8 @@ Audit Manager가 Security Hub와 다른 결정적 지점은 **시점(point-in-ti
 (가상 사례) 한 보안 스타트업이 Security Hub만 켜두고 Detective 없이 운영하다 침해를 겪었다. Security Hub는 "GuardDuty가 의심 IAM 활동을 탐지함"이라는 Finding을 보여줬지만, "그래서 그 자격 증명이 정확히 무엇을 했고 어디까지 번졌나"를 알려면 CloudTrail·VPC Flow Log를 며칠간 수동으로 조인해야 했다. 조사가 늦어지는 사이 공격자는 추가 리소스로 횡이동(lateral movement)했다. 이후 Detective를 도입하니 Finding 클릭 한 번으로 자격 증명의 시간축 활동 그래프가 떠 횡이동 경로를 즉시 파악했다. 교훈: Security Hub(탐지·집계)와 Detective(조사)는 대체재가 아니라 순차적 보완이다 — 탐지는 "무엇이"를, 조사는 "어떻게·어디까지"를 답한다.
 
 ## 데이터 근간 — Config와 CloudTrail Lake
+
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
 
 세 통합 서비스는 모두 **Config**와 **CloudTrail**이라는 두 기반 위에 선다.
 
@@ -99,35 +103,63 @@ SAP 시험 매핑: (1) "멀티 계정 CIS·PCI 자동 점검 + 통합 대시보�
 
 ---
 
+## Amazon Security Lake — 보안 로그를 OCSF로 정규화해 내 계정의 S3에 모으기 (SAP-C03 신규)
+
+**정의**: Amazon Security Lake는 AWS 환경, SaaS 공급자, 온프레미스, 클라우드, 서드파티 소스의 보안 데이터를 내 계정에 있는 목적형 데이터 레이크로 자동 중앙화하는 완전관리형 서비스다. 데이터는 Amazon S3 버킷에 저장되고 소유권은 고객에게 있다. 유입 데이터는 Apache Parquet 형식과 **OCSF**(Open Cybersecurity Schema Framework)라는 표준 오픈 소스 스키마로 변환된다. 공식 비교표에서 새로 들어온 서비스다.
+
+**지원 소스(AWS 네이티브)**: CloudTrail 관리 이벤트·데이터 이벤트(S3, Lambda), EKS 감사 로그, Route 53 Resolver 쿼리 로그, Security Hub 조사 결과, VPC 흐름 로그, WAFv2 로그. 이 밖에 커스텀 소스를 추가할 수 있다.
+
+**구독자(subscriber) 접근 방식 2가지**
+
+| 방식 | 동작 |
+|---|---|
+| 데이터 접근(data access) | 새 객체가 S3에 쓰이면 구독자에게 알림. 기본은 구독자가 제공한 HTTPS 엔드포인트, 대안은 SQS 큐 폴링 |
+| 쿼리 접근(query access) | 구독자가 Lake Formation 테이블을 Athena 같은 서비스로 직접 쿼리 |
+
+**멀티 계정·멀티 리전**: 여러 계정과 Region에 걸쳐 중앙에서 활성화할 수 있다. Region마다 데이터는 별도의 S3 버킷에 저장되며, **롤업 Region**을 지정하면 여러 Region(기여 Region)의 데이터를 한 Region으로 통합해 데이터 거주 요건을 맞추는 데 도움이 된다. 보존 기간과 스토리지 클래스 전환(티어링)도 설정한다.
+
+**시험 시나리오**: 수십 개 계정의 CloudTrail·VPC 흐름 로그·Route 53 쿼리 로그를 제각각의 형식 그대로 쌓아 두어 SIEM 연동과 분석이 어렵다. 정규화된 단일 스키마로 모으고, 외부 SIEM에는 새 데이터를 알림으로, 분석가에게는 Athena 쿼리로 제공하려면 Security Lake다.
+
+**선택 기준**
+- 여러 소스·계정·Region의 보안 로그를 **같은 스키마(OCSF)**로 모아 여러 도구가 병렬로 소비해야 한다 → Security Lake
+- 외부 도구가 도착하는 대로 받아야 한다 → 데이터 접근 구독자. 분석가가 SQL로 조회해야 한다 → 쿼리 접근 구독자
+- 여러 Region 로그를 한 Region으로 통합해야 한다 → 롤업 Region
+
+**함정**
+- 구독자는 소스 단위로 접근이 부여되며, 구독자 하나에 추가할 수 있는 소스는 최대 10개다
+- 구독자가 볼 수 있는 데이터는 구독자를 만든 Region 기준이다. 여러 Region 데이터를 보려면 롤업 Region 구성이 필요하다
+- Security Lake는 탐지 서비스가 아니다. GuardDuty·Security Hub가 만든 조사 결과를 소스로 받아 보관·분석하는 저장·정규화 계층이다
+- Security Lake는 Amazon S3 Select를 지원하지 않는다
+
 ## 📝 연습 문제
 
 **문제 1.** 30개 계정으로 구성된 Organization에서 CIS와 PCI DSS 표준 준수 현황을 자동 점검하고, GuardDuty·Inspector·Macie의 Finding을 단일 대시보드로 통합 관리하고 싶다. 가장 적합한 것은?
 
-A) Trusted Advisor
+A) Audit Manager
 
-B) Security Hub (Org 위임 관리자)
+B) Trusted Advisor
 
-C) Audit Manager
+C) Security Hub (Org 위임 관리자)
 
 D) Detective
 
-**정답: B**
-해설: Security Hub는 CIS·PCI·NIST·FSBP 표준을 자동 점검하고 모든 보안 서비스 Finding을 ASFF로 통합하며, Org 위임 관리자에서 전 계정을 일괄 관리한다. A(Trusted Advisor)는 일반 모범 사례 점검이지 보안 표준(CIS/PCI) 통합 점검·Finding 허브가 아니다. C(Audit Manager)는 감사 증거 수집이지 실시간 표준 점검·대시보드가 아니다. D(Detective)는 사건 조사 도구다. 함정: "표준 자동 점검 + Finding 통합 대시보드"는 Security Hub.
+**정답: C**
+해설: Security Hub는 CIS·PCI·NIST·FSBP 표준을 자동 점검하고 모든 보안 서비스 Finding을 ASFF로 통합하며, Org 위임 관리자에서 전 계정을 일괄 관리한다. B(Trusted Advisor)는 일반 모범 사례 점검이지 보안 표준(CIS/PCI) 통합 점검·Finding 허브가 아니다. A(Audit Manager)는 감사 증거 수집이지 실시간 표준 점검·대시보드가 아니다. D(Detective)는 사건 조사 도구다. 함정: "표준 자동 점검 + Finding 통합 대시보드"는 Security Hub.
 
 ---
 
 **문제 2.** GuardDuty가 한 EC2의 자격 증명 탈취 의심을 탐지했다. 이 인스턴스가 언제부터, 어떤 자격 증명으로, 어떤 리소스와 통신했는지 시계열 그래프로 깊이 조사해 근본 원인을 파악해야 한다. 가장 적합한 것은?
 
-A) CloudTrail 콘솔에서 수동 로그 검색
+A) X-Ray
 
-B) Detective
+B) CloudTrail 콘솔에서 수동 로그 검색
 
-C) X-Ray
+C) Detective
 
 D) Macie
 
-**정답: B**
-해설: Detective는 VPC Flow Log·CloudTrail·GuardDuty Finding을 자동 통합해 행동 그래프를 만들고, 엔티티 간 관계와 시간축 변화를 시각화해 사건의 근본 원인 조사를 돕는다. GuardDuty Finding에서 바로 점프할 수 있다. A(수동 로그 검색)는 여러 로그를 사람이 조인해야 해 느리고 누락이 쉽다. C(X-Ray)는 애플리케이션 분산 추적이지 보안 조사가 아니다. D(Macie)는 S3 데이터 분류. 함정: "사건의 시계열·관계 시각화·근본 원인 조사"는 Detective.
+**정답: C**
+해설: Detective는 VPC Flow Log·CloudTrail·GuardDuty Finding을 자동 통합해 행동 그래프를 만들고, 엔티티 간 관계와 시간축 변화를 시각화해 사건의 근본 원인 조사를 돕는다. GuardDuty Finding에서 바로 점프할 수 있다. B(수동 로그 검색)는 여러 로그를 사람이 조인해야 해 느리고 누락이 쉽다. A(X-Ray)는 애플리케이션 분산 추적이지 보안 조사가 아니다. D(Macie)는 S3 데이터 분류. 함정: "사건의 시계열·관계 시각화·근본 원인 조사"는 Detective.
 
 ---
 
@@ -135,14 +167,14 @@ D) Macie
 
 A) Security Hub
 
-B) Audit Manager
+B) Config
 
-C) Config
+C) Audit Manager
 
 D) Inspector
 
-**정답: B**
-해설: Audit Manager는 HIPAA 등 사전 빌드 프레임워크의 통제별로 CloudTrail·Config·Security Hub 증거를 자동 수집·타임스탬프와 함께 축적하고 감사 보고서를 생성한다. A(Security Hub)는 현재 시점 표준 점검이지 기간 내 지속 준수 증거 축적·보고서 자동화가 아니다. C(Config)는 평가 엔진이지 감사 보고서 패키징이 아니다(증거 소스 역할). D(Inspector)는 취약점 스캔. 함정: "감사 증거 자동 수집 + 보고서"는 Audit Manager, "실시간 점검"은 Security Hub.
+**정답: C**
+해설: Audit Manager는 HIPAA 등 사전 빌드 프레임워크의 통제별로 CloudTrail·Config·Security Hub 증거를 자동 수집·타임스탬프와 함께 축적하고 감사 보고서를 생성한다. A(Security Hub)는 현재 시점 표준 점검이지 기간 내 지속 준수 증거 축적·보고서 자동화가 아니다. B(Config)는 평가 엔진이지 감사 보고서 패키징이 아니다(증거 소스 역할). D(Inspector)는 취약점 스캔. 함정: "감사 증거 자동 수집 + 보고서"는 Audit Manager, "실시간 점검"은 Security Hub.
 
 ---
 
@@ -150,14 +182,14 @@ D) Inspector
 
 A) GuardDuty가 비활성화되어 있다
 
-B) AWS Config가 비활성화되어 표준 점검의 근간인 Config Rule이 평가되지 않는다
+B) Macie가 비활성화되어 있다
 
-C) Macie가 비활성화되어 있다
+C) AWS Config가 비활성화되어 표준 점검의 근간인 Config Rule이 평가되지 않는다
 
 D) CloudFront가 없다
 
-**정답: B**
-해설: Security Hub의 표준 점검 다수는 내부적으로 Config Rule로 구현된다. Config가 비활성이면 연관 Config Rule이 리소스를 평가하지 못해 점검 결과가 "No data"가 된다. 해결은 해당 계정·리전에서 Config를 활성화하는 것이다. A·C는 특정 탐지 서비스 Finding 통합에 영향을 줄 뿐 표준 점검의 근간이 아니다. D는 무관. 함정: "Security Hub 점검 No data"의 전형적 원인은 Config 미활성화.
+**정답: C**
+해설: Security Hub의 표준 점검 다수는 내부적으로 Config Rule로 구현된다. Config가 비활성이면 연관 Config Rule이 리소스를 평가하지 못해 점검 결과가 "No data"가 된다. 해결은 해당 계정·리전에서 Config를 활성화하는 것이다. A·B는 특정 탐지 서비스 Finding 통합에 영향을 줄 뿐 표준 점검의 근간이 아니다. D는 무관. 함정: "Security Hub 점검 No data"의 전형적 원인은 Config 미활성화.
 
 ---
 
@@ -165,26 +197,75 @@ D) CloudFront가 없다
 
 A) Athena over raw S3 CloudTrail logs (직접 ETL)
 
-B) CloudTrail Lake
+B) Detective
 
-C) CloudWatch Logs Insights
+C) CloudTrail Lake
 
-D) Detective
+D) CloudWatch Logs Insights
 
-**정답: B**
-해설: CloudTrail Lake는 CloudTrail 이벤트를 SQL로 직접 쿼리 가능한 관리형 데이터 저장소로, 임의 조건의 이벤트 조사를 가장 직접적으로 수행한다. A(Athena)는 가능하지만 S3로 로그를 모으고 테이블·파티션을 직접 구성하는 ETL 부담이 있다. C(Logs Insights)는 CloudWatch Logs용 쿼리이지 CloudTrail 이벤트 저장소에 최적화돼 있지 않다. D(Detective)는 그래프 시각화에 강하지 임의 SQL 쿼리 도구가 아니다. 함정: "CloudTrail 이벤트 SQL 쿼리"는 CloudTrail Lake.
+**정답: C**
+해설: CloudTrail Lake는 CloudTrail 이벤트를 SQL로 직접 쿼리 가능한 관리형 데이터 저장소로, 임의 조건의 이벤트 조사를 가장 직접적으로 수행한다. A(Athena)는 가능하지만 S3로 로그를 모으고 테이블·파티션을 직접 구성하는 ETL 부담이 있다. D(Logs Insights)는 CloudWatch Logs용 쿼리이지 CloudTrail 이벤트 저장소에 최적화돼 있지 않다. B(Detective)는 그래프 시각화에 강하지 임의 SQL 쿼리 도구가 아니다. 함정: "CloudTrail 이벤트 SQL 쿼리"는 CloudTrail Lake.
 
 ---
 
 **문제 6.** Security Hub의 모든 Finding을 외부 SIEM(예: Splunk)으로 실시간 전송해 SOC에서 통합 분석하려고 한다. 가장 적합한 구성은?
 
-A) S3로 Export 후 야간 배치 ETL
+A) Config Snapshot 전송
 
-B) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
+B) CloudWatch Metric 알람
 
-C) Config Snapshot 전송
+C) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
 
-D) CloudWatch Metric 알람
+D) S3로 Export 후 야간 배치 ETL
+
+**정답: C**
+해설: Security Hub Finding은 ASFF로 정규화돼 EventBridge로 흐르고, EventBridge Rule이 이를 Kinesis Data Firehose나 Lambda로 보내 SIEM에 실시간 전달한다. ASFF 단일 스키마라 SIEM 파싱이 일관된다. D(야간 배치)는 실시간이 아니고 운영 부담이 크다. A(Config Snapshot)는 설정 스냅샷이지 보안 Finding 스트림이 아니다. B(Metric 알람)는 임계값 알림이지 Finding 전체 전송이 아니다. 함정: "Finding 실시간 SIEM 전송"은 EventBridge 기반 스트리밍.
+
+---
+
+**문제 7.** 조직이 수십 개 계정의 CloudTrail, VPC 흐름 로그, Route 53 Resolver 쿼리 로그를 각기 다른 형식으로 보관한다. 이를 하나의 표준 스키마로 정규화해 자기 계정의 S3에 모으고, 외부 SIEM과 분석가가 모두 쓸 수 있게 하려 한다. 운영 부담이 가장 낮은 방법은?
+
+A) 계정마다 Lambda로 로그를 변환해 중앙 S3 버킷에 직접 적재하고 Glue 크롤러로 카탈로그를 만든다
+B) CloudTrail Lake 이벤트 데이터 스토어를 모든 계정에서 만들어 다른 로그 소스도 거기에 넣는다
+C) Amazon Security Lake를 조직 전체에 활성화하고 OCSF로 정규화된 데이터를 구독자에게 제공한다
+D) Security Hub 통합 계정에서 모든 로그를 조사 결과 형식으로 변환해 모은다
+
+**정답: C**
+해설: Security Lake는 AWS 네이티브 소스(CloudTrail, VPC 흐름 로그, Route 53 Resolver 쿼리 로그 등)를 여러 계정에서 자동 수집해 Parquet와 OCSF 스키마로 변환하고, 고객 소유의 S3에 저장하며 구독자에게 제공한다. 직접 Lambda 변환 파이프라인은 스키마 정의와 유지보수를 모두 떠안는다. CloudTrail Lake는 CloudTrail 이벤트 중심의 저장소라 이 다양한 소스를 하나의 표준 스키마로 모으는 목적에 맞지 않는다. Security Hub는 조사 결과를 모으는 서비스로 원시 로그 저장소가 아니다. 함정: "여러 로그 소스 + 표준 스키마 + 자기 계정 S3"는 Security Lake의 정의 그대로다.
+
+---
+
+**문제 8.** Security Lake를 도입한 조직에서 외부 SIEM 제품이 새 로그가 도착하는 즉시 처리하려 한다. 가장 알맞은 구독자 구성은?
+
+A) 쿼리 접근 구독자를 만들고 SIEM이 Athena로 주기적으로 조회한다
+B) 데이터 접근 구독자를 만들고 새 객체 알림을 HTTPS 엔드포인트 또는 SQS 큐로 받는다
+C) 모든 소스를 한 구독자에 연결하고 S3 버킷 정책으로 SIEM 계정에 읽기 권한을 준다
+D) 롤업 Region을 지정해 SIEM이 원본 Region 버킷을 직접 스캔한다
 
 **정답: B**
-해설: Security Hub Finding은 ASFF로 정규화돼 EventBridge로 흐르고, EventBridge Rule이 이를 Kinesis Data Firehose나 Lambda로 보내 SIEM에 실시간 전달한다. ASFF 단일 스키마라 SIEM 파싱이 일관된다. A(야간 배치)는 실시간이 아니고 운영 부담이 크다. C(Config Snapshot)는 설정 스냅샷이지 보안 Finding 스트림이 아니다. D(Metric 알람)는 임계값 알림이지 Finding 전체 전송이 아니다. 함정: "Finding 실시간 SIEM 전송"은 EventBridge 기반 스트리밍.
+해설: 데이터 접근 구독자는 새 객체가 S3에 쓰이는 대로 알림을 받고, 알림은 구독자가 제공한 HTTPS 엔드포인트가 기본이며 SQS 큐 폴링으로도 받을 수 있다. 쿼리 접근은 Lake Formation 테이블을 Athena 같은 서비스로 직접 조회하는 방식이라 즉시 처리와 거리가 있다. S3 버킷 정책을 직접 열어 주는 방식은 Security Lake가 구독자별 자격 증명을 자동으로 만들어 교환하는 관리형 모델을 우회한다. 롤업 Region은 Region 통합 기능이지 알림과 관계가 없다.
+
+---
+
+**문제 9.** 유럽 규정상 보안 로그를 하나의 Region에 통합 보관해야 한다. 로그는 여러 유럽 Region에서 생성된다. Security Lake로 이 요건을 충족하는 방법은?
+
+A) Region마다 별도의 Security Lake를 운영하고 구독자가 각 Region 데이터를 따로 조회한다
+B) 모든 Region의 버킷을 S3 교차 리전 복제로 직접 복사한다
+C) 구독자를 만들 때 여러 Region 데이터를 한 번에 선택할 수 있다
+D) 통합할 Region을 기여 Region으로 두고 한 Region을 롤업 Region으로 지정한다
+
+**정답: D**
+해설: 공식 문서는 롤업 Region이 여러 Region의 보안 로그와 이벤트를 한 곳에 통합하는 기능이며 데이터 거주 요건 충족에 도움이 된다고 설명한다. 구독자는 생성한 Region의 소스 데이터만 접근하며, 여러 Region 데이터를 보려면 롤업 Region 구성이 필요하다. Region별 운영만으로는 통합 보관이 되지 않는다. 직접 복제는 Security Lake가 관리하는 구성을 벗어난다.
+
+---
+
+**문제 10.** Amazon Security Lake에 대한 설명으로 옳은 것 두 가지를 고르시오.
+
+A) 수집한 데이터는 Apache Parquet 형식과 OCSF 스키마로 변환되어 S3에 저장된다
+B) 데이터는 AWS 소유 계정의 버킷에 저장되어 고객이 직접 접근할 수 없다
+C) 구독자 하나에 소스를 제한 없이 추가할 수 있다
+D) 위협 탐지를 직접 수행해 조사 결과를 생성하는 서비스다
+E) 구독자에게 소스 단위로 접근 권한을 줄 수 있으며 구독자당 소스는 최대 10개다
+
+**정답: A, E**
+해설: 네이티브 소스 데이터는 Parquet와 OCSF로 변환되어 고객 계정의 S3에 저장되고, 구독자 접근은 소스 단위로 부여하며 구독자당 최대 10개 소스까지 추가할 수 있다. 데이터 소유권은 고객에게 있다. 이 서비스는 수집·정규화·구독 제공 계층이고 탐지는 GuardDuty 같은 서비스의 역할이다.

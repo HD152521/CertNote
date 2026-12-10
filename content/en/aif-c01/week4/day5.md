@@ -223,59 +223,59 @@ From next week we cover the remaining domains such as responsible AI, security a
 **Question 1.** When dividing AWS AI/ML services by abstraction level, which does NOT belong to "call completed functions via API without worrying about models"?
 
 A) Amazon Rekognition  
-B) Amazon Comprehend  
+B) Amazon Translate  
 C) Amazon SageMaker  
-D) Amazon Translate  
+D) Amazon Comprehend  
 
 **Answer: C**  
-Explanation: SageMaker is an ML platform layer where you train, deploy, and control models directly—not the finished API layer. A, B, D all belong to finished AI services where you call functions without worrying about models.
+Explanation: SageMaker is an ML platform layer where you train, deploy, and control models directly—not the finished API layer. A, D, B all belong to finished AI services where you call functions without worrying about models.
 
 ---
 
 **Question 2.** You want your chatbot to answer with frequently changing internal latest info. Rather than retraining the model itself, what's the appropriate approach?
 
-A) Fine-tune and retrain the model each time  
+A) Configure Guardrails  
 B) RAG to search external knowledge and attach to prompt  
-C) Configure Guardrails  
-D) Output via Polly  
+C) Output via Polly  
+D) Fine-tune and retrain the model each time  
 
 **Answer: B**  
-Explanation: Frequently changing facts and latest info suit RAG to search and attach externally without retraining costs. A is costly and inefficient for frequent changes. C is safety filtering. D is speech synthesis—both unrelated to reflecting latest knowledge.
+Explanation: Frequently changing facts and latest info suit RAG to search and attach externally without retraining costs. D is costly and inefficient for frequent changes. A is safety filtering. C is speech synthesis—both unrelated to reflecting latest knowledge.
 
 ---
 
 **Question 3.** Which most accurately explains the difference between Rekognition and Textract?
 
-A) Rekognition processes speech, Textract translates  
-B) Rekognition analyzes images/video; Textract extracts structured data from documents  
-C) They're completely identical services  
-D) Textract does recommendations, Rekognition does forecasting  
+A) They're completely identical services  
+B) Textract does recommendations, Rekognition does forecasting  
+C) Rekognition analyzes images/video; Textract extracts structured data from documents  
+D) Rekognition processes speech, Textract translates  
 
-**Answer: B**  
-Explanation: Rekognition analyzes objects, faces, content in images and video; Textract specializes in extracting structured data like tables and key-values from documents. A describes unrelated functions. C is wrong—they're different services. D are Personalize and Forecast roles—unrelated.
+**Answer: C**  
+Explanation: Rekognition analyzes objects, faces, content in images and video; Textract specializes in extracting structured data like tables and key-values from documents. D describes unrelated functions. A is wrong—they're different services. B are Personalize and Forecast roles—unrelated.
 
 ---
 
 **Question 4.** For a pipeline analyzing call center calls to understand customer sentiment, what's the most appropriate order?
 
-A) Polly → Comprehend  
-B) Transcribe → Comprehend  
-C) Rekognition → Polly  
-D) Translate → Forecast  
+A) Translate → Forecast  
+B) Polly → Comprehend  
+C) Transcribe → Comprehend  
+D) Rekognition → Polly  
 
-**Answer: B**  
-Explanation: Converting speech to text with Transcribe, then analyzing sentiment with Comprehend is the appropriate flow. A illogically converts text to speech then analyzes. C combines images and speech synthesis. D mixes translation and forecasting—none fit call sentiment analysis.
+**Answer: C**  
+Explanation: Converting speech to text with Transcribe, then analyzing sentiment with Comprehend is the appropriate flow. B illogically converts text to speech then analyzes. D combines images and speech synthesis. A mixes translation and forecasting—none fit call sentiment analysis.
 
 ---
 
 **Question 5.** A team has data science expertise and wants to directly train, deploy, and monitor domain-specialized predictive models using their own data. Which is the most appropriate layer/service?
 
-A) Finished AI services (e.g., Comprehend)  
-B) Amazon Q Business  
+A) Amazon Q Business  
+B) Finished AI services (e.g., Comprehend)  
 C) Amazon SageMaker  
 D) Amazon Bedrock alone  
 
 **Answer: C**  
-Explanation: Training, deploying, and monitoring custom models with own data under direct control requires SageMaker, the ML platform. A is finished API without model control. B is a business assistant product. D focuses on renting FMs, not building custom models directly.
+Explanation: Training, deploying, and monitoring custom models with own data under direct control requires SageMaker, the ML platform. B is finished API without model control. A is a business assistant product. D focuses on renting FMs, not building custom models directly.
 
 ---

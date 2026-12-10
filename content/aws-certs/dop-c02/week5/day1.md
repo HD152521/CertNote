@@ -308,24 +308,24 @@ aws codepipeline enable-stage-transition \
 
 **문제 1.** CodePipeline의 한 Stage 내에서 두 Action을 병렬로 실행하려면 어떻게 해야 하는가?
 
-A) 두 Action을 서로 다른 Stage에 배치한다
-B) 두 Action의 runOrder를 동일한 값으로 설정한다
-C) Transition을 비활성화한다
+A) 두 Action의 runOrder를 동일한 값으로 설정한다
+B) Transition을 비활성화한다
+C) 두 Action을 서로 다른 Stage에 배치한다
 D) Pipeline Execution Mode를 PARALLEL로 설정한다
 
-**정답: B**
-해설: runOrder는 Stage 내 Action의 실행 순서를 결정하는 정수값이다. 같은 runOrder를 가진 Action들은 병렬로 실행되고, 다른 runOrder를 가진 Action은 낮은 runOrder가 완료된 후 높은 runOrder가 실행된다. A는 Stage 간 관계이고(Stage 사이는 항상 직렬), C의 Transition 비활성화는 Stage 간 전이를 멈추는 것이며, D의 PARALLEL Execution Mode는 동일 Pipeline의 여러 실행을 동시에 허용하는 것이지 한 실행 내 Action 병렬화가 아니다.
+**정답: A**
+해설: runOrder는 Stage 내 Action의 실행 순서를 결정하는 정수값이다. 같은 runOrder를 가진 Action들은 병렬로 실행되고, 다른 runOrder를 가진 Action은 낮은 runOrder가 완료된 후 높은 runOrder가 실행된다. C는 Stage 간 관계이고(Stage 사이는 항상 직렬), B의 Transition 비활성화는 Stage 간 전이를 멈추는 것이며, D의 PARALLEL Execution Mode는 동일 Pipeline의 여러 실행을 동시에 허용하는 것이지 한 실행 내 Action 병렬화가 아니다.
 
 ---
 
 **문제 2.** Tooling 계정의 CodePipeline이 Prod 계정 ECS에 배포한다. "S3 GetObject는 성공하지만 Artifact 압축 해제 시 AccessDenied가 발생한다"는 문제의 원인으로 가장 가능성 높은 것은?
 
 A) S3 버킷 정책에 Prod 계정 Role이 누락
-B) Prod 계정 CrossAccountDeployRole에 kms:Decrypt 권한 또는 KMS Key Policy에 해당 Role 누락
-C) CodePipeline Service Role의 sts:AssumeRole 권한 부족
+B) CodePipeline Service Role의 sts:AssumeRole 권한 부족
+C) Prod 계정 CrossAccountDeployRole에 kms:Decrypt 권한 또는 KMS Key Policy에 해당 Role 누락
 D) ECS Task Definition 형식 오류
 
-**정답: B**
+**정답: C**
 해설: S3 GetObject가 성공한다는 것은 S3 버킷 정책과 Prod 계정의 S3 접근 권한은 정상이라는 뜻이다. Artifact는 KMS로 암호화되어 있어서 다운로드 후 복호화가 필요하다. 복호화에는 kms:Decrypt 권한이 Prod 계정 Role의 IAM Policy에 있어야 하고, Tooling 계정의 KMS Key Policy에도 해당 Prod 계정 Role이 명시되어야 한다. 양쪽 중 하나라도 빠지면 "GetObject 성공, Decrypt 실패"가 된다. CloudTrail에서 `kms:Decrypt` AccessDenied 이벤트를 확인하면 즉시 진단된다.
 
 ---
@@ -344,25 +344,25 @@ D) Pipeline 실행 비용을 최소화해야 한다
 
 **문제 4.** CodePipeline에서 Artifact Store의 KMS 키를 Customer Managed Key(CMK)로 설정해야 하는 이유로 가장 적절한 것은?
 
-A) CMK가 AWS 관리 키보다 저렴하다
-B) Cross-Account 배포 시 KMS Key Policy에서 다른 계정 Role에게 권한을 부여할 수 있다
-C) CMK가 더 강한 암호화 알고리즘을 사용한다
-D) AWS 관리 키는 S3와 함께 사용할 수 없다
+A) AWS 관리 키는 S3와 함께 사용할 수 없다
+B) CMK가 더 강한 암호화 알고리즘을 사용한다
+C) CMK가 AWS 관리 키보다 저렴하다
+D) Cross-Account 배포 시 KMS Key Policy에서 다른 계정 Role에게 권한을 부여할 수 있다
 
-**정답: B**
+**정답: D**
 해설: AWS 관리 키(aws/s3 등)는 Key Policy를 사용자가 수정할 수 없다. 따라서 다른 계정의 Role에게 Decrypt 권한을 부여하는 것이 불가능하다. CMK는 Key Policy를 완전히 제어할 수 있어서 Spoke 계정의 CrossAccountDeployRole을 Principal로 추가해 Decrypt를 허용할 수 있다. Cross-Account Artifact 공유를 위해 CMK가 필수인 이유다. 암호화 알고리즘(AES-256)은 동일하다.
 
 ---
 
 **문제 5.** "주말 동안 prod 배포를 일시 중단하되, 빌드와 테스트는 계속 실행해야 한다"는 요구사항을 CodePipeline에서 구현하는 가장 적절한 방법은?
 
-A) Pipeline 자체를 비활성화한다
+A) IAM Role의 권한을 일시적으로 제거한다
 B) Deploy Stage의 Inbound Transition을 비활성화한다
 C) Deploy Stage의 Action을 삭제한다
-D) IAM Role의 권한을 일시적으로 제거한다
+D) Pipeline 자체를 비활성화한다
 
 **정답: B**
-해설: Transition 비활성화는 특정 Stage로의 진입만 막는다. Deploy Stage의 Inbound Transition을 비활성화하면 Source→Build→Test Stage는 계속 정상 실행되지만, Test Stage 완료 후 Deploy Stage로 자동 전이가 차단된다. Pipeline 비활성화(A)는 모든 Stage를 멈추고, Action 삭제(C)는 되돌리기가 어려우며, IAM Role 수정(D)은 부작용이 크다. Transition은 `disable-stage-transition`과 `enable-stage-transition` API로 간단히 제어할 수 있다.
+해설: Transition 비활성화는 특정 Stage로의 진입만 막는다. Deploy Stage의 Inbound Transition을 비활성화하면 Source→Build→Test Stage는 계속 정상 실행되지만, Test Stage 완료 후 Deploy Stage로 자동 전이가 차단된다. Pipeline 비활성화(D)는 모든 Stage를 멈추고, Action 삭제(C)는 되돌리기가 어려우며, IAM Role 수정(A)은 부작용이 크다. Transition은 `disable-stage-transition`과 `enable-stage-transition` API로 간단히 제어할 수 있다.
 
 ---
 

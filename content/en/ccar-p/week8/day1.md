@@ -54,24 +54,24 @@
 
 **Question 1.** In which case is post-hoc review more suitable than prior approval?
 
-A) Deleting a production database  
-B) Executing an external payment  
-C) Creating a reversible code commit  
-D) Sending an email to a customer  
+A) Creating a reversible code commit  
+B) Sending an email to a customer  
+C) Deleting a production database  
+D) Executing an external payment  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Post-hoc review means a human checks after execution, so it suits tasks that can be reversed if something goes wrong. Tasks that are hard or impossible to reverse, such as deletion, payment, and external sending, need prior approval.
 
 ---
 
 **Question 2.** Which statement about the "auto mode classifier" is most accurate?
 
-A) It is a feature where the model decides for itself, in the moment, whether something is safe  
-B) It is a deterministic rule set in advance from task type, target, and command pattern  
-C) It is a device that always replaces human approval  
-D) It is a filter that completely blocks risky tasks  
+A) It is a filter that completely blocks risky tasks  
+B) It is a feature where the model decides for itself, in the moment, whether something is safe  
+C) It is a deterministic rule set in advance from task type, target, and command pattern  
+D) It is a device that always replaces human approval  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The auto mode classifier works not from the model's improvised judgment but from deterministic rules the harness sets in advance based on task type and patterns. It does not fully replace human approval, and it does not block every risky task.
 
 ---
@@ -90,10 +90,10 @@ Explanation: The core axis separating the three autonomy levels is whether the t
 
 **Question 4.** What is the preferred way to handle boundary cases that the classifier judges ambiguously?
 
-A) Always send them to the lowest oversight level  
+A) Ignore boundary cases and run them  
 B) Send them to a more conservative (higher) oversight level  
-C) Pick the level at random  
-D) Ignore boundary cases and run them  
+C) Always send them to the lowest oversight level  
+D) Pick the level at random  
 
 **Answer: B**  
 Explanation: The classifier is not perfect, so sending ambiguous boundary cases to a higher oversight level, leaning toward safety, is how you reduce incidents.

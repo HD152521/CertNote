@@ -4,7 +4,7 @@
 
 ## 📌 Key Takeaways
 
-- **Bedrock Guardrails** are safeguards applied to inputs and responses. They consist of content filters, prompt attack defense, denied topics, word filters, a **sensitive information filter (block or mask)**, a **contextual grounding check (hallucination detection)**, and automated reasoning checks.
+- **Bedrock Guardrails** are safeguards applied to inputs and responses. They consist of content filters, prompt attack defense, denied topics, word filters, a **sensitive information filter (block or mask)**, a **contextual grounding check (hallucination detection)**, and automated reasoning checks (detect-only).
 - Access credentials for FMs default to **IAM credentials**. Bedrock **API keys** are either **short-term (up to 12 hours, recommended for production)** or **long-term (create an IAM user, for exploration only)**.
 - Operational monitoring splits into **invocation logging, CloudWatch, and Bedrock evaluations** for models, and **AgentCore Observability (OTEL traces)** for agents (coordination failures, tool failures, truncated streaming).
 - FM cost is driven by **tokens**. The levers are **prompt caching** (reusing a fixed prefix), **batch inference**, **smaller models and distillation**, and managing embedding and vector storage cost.
@@ -21,7 +21,7 @@ A guardrail is built from **at least one filter plus a message for blocked conte
 | Word filters | Block custom words and phrases (exact match) and a profanity list |
 | **Sensitive information filter** | Detects PII (standard formats) and **custom regex** and **blocks or masks** it. It is context-based ML, so probabilistic |
 | **Contextual grounding check** | Treats a RAG response as a hallucination and blocks or flags it if it is **not grounded** in the retrieved source or is irrelevant to the question |
-| Automated reasoning checks | Verify that a response is logically consistent with a policy (written in natural language) |
+| Automated reasoning checks | Verify that a response is consistent with a **formal-logic policy extracted from a source document of rules**. **Detect mode only** (returns findings and feedback, does not block), currently **English (US) only**, no streaming APIs |
 
 - **Where it applies**: You can attach it to model invocation and to knowledge base RetrieveAndGenerate (`guardrailConfiguration`), and there is also an **ApplyGuardrail** API that checks text independently of model invocation.
 - Blocked content appears **in plain text in the logs** if invocation logging is on. To keep sensitive content out of logs, review the logging settings.
@@ -39,7 +39,7 @@ A guardrail is built from **at least one filter plus a message for blocked conte
 
 - Pass the key through the `AWS_BEARER_TOKEN_BEDROCK` environment variable or an `Authorization: Bearer` header.
 - Controls: `bedrock:CallWithBearerToken` (permission to use, with the `bedrock:bearerTokenType` condition to separate short-term from long-term) and `iam:CreateServiceSpecificCredential` (creating long-term keys, with the validity period capped by a condition). If a key leaks, deactivate, reset, or delete a long-term key, and for a short-term key invalidate the session or attach a policy that denies `CallWithBearerToken`.
-- Pipeline security (4.3.1): In CI/CD, scan **code with CodeGuru** and **container images with Inspector** for vulnerabilities before deployment.
+- Pipeline security (4.3.1): In CI/CD, scan **code with CodeGuru** and **container images with Inspector** for vulnerabilities before deployment. (Note: CodeGuru Reviewer no longer accepts new repository associations since 2025-11-07, and CodeGuru Security reached end of support on 2025-11-20. The name remains in the exam guide example for 4.3.1, so learn it as a concept, but in practice look at replacements such as Inspector.)
 
 ## 3. Monitoring FMs and Agents (4.1.5, 4.1.6)
 
@@ -152,7 +152,7 @@ C) Macie for code and Trusted Advisor for images
 D) CodeGuru for code and Inspector for container images  
 
 **Answer: D**  
-Explanation: The exam guide gives securing CI/CD by checking code and image vulnerabilities with tools such as CodeGuru and Inspector as its example. The services in A, B, and C are for auditing, logs, sensitive data discovery, and recommendations, not code or image vulnerability scanning.
+Explanation: The exam guide gives securing CI/CD by checking code and image vulnerabilities with tools such as CodeGuru and Inspector as its example. The services in A, B, and C are for auditing, logs, sensitive data discovery, and recommendations, not code or image vulnerability scanning. Note that CodeGuru is currently closed to new use or discontinued and remains only as an exam guide example.
 
 ---
 

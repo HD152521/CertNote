@@ -274,41 +274,69 @@ Step Functions는 단순한 "Lambda 호출 체인"이 아니다. 분산 시스�
 
 ---
 
+## Lambda durable functions — 코드로 쓰는 장기 실행 워크플로우 (SAP-C03 신규)
+
+**정의**: Lambda durable functions는 최대 1년까지 실행될 수 있는 복원력 있는 다단계 애플리케이션과 AI 워크플로우를 만든다. 일반 Lambda 함수에 **체크포인트와 리플레이** 메커니즘을 얹은 것으로, 중단이 생기면 처음부터 다시 실행하되 이미 끝난 작업은 저장된 결과로 건너뛴다. 공식 비교표는 Task 1.1에 "내구성 있는 실행 패턴이 있는 다단계 워크플로우 설계(예: Step Functions, 내구성 Lambda 함수)"를 추가했다.
+
+**핵심 구성**
+- **내구성 연산(durable operation)**: 스텝(step)은 재시도와 진행 추적이 내장된 비즈니스 로직 단위다. 대기(wait)는 컴퓨팅 요금 없이 실행을 중단시켜 휴먼 인 더 루프나 외부 폴링에 적합하다
+- 내구성 실행 SDK(JavaScript·TypeScript, Python, Java, Go, Rust, C#)가 핸들러를 감싸 DurableContext를 제공한다
+- 시나리오: 결제·재고·배송 조율, AI 워크플로우(모델 호출 체이닝, 사람 피드백), 며칠~몇 주가 걸리는 승인 프로세스
+
+**Step Functions와의 선택 기준**
+
+| 상황 | 선택 |
+|---|---|
+| 표준 프로그래밍 언어로 쓰고 로직 대부분이 Lambda 안에 있으며 워크플로우와 비즈니스 로직이 강하게 결합 | durable functions |
+| 여러 AWS 서비스를 네이티브 통합으로 엮고 시각적 설계와 비기술 이해관계자의 검토가 필요, 운영 부담 0 | Step Functions |
+| 둘을 함께 | durable functions가 앱 로직, Step Functions가 여러 서비스에 걸친 상위 워크플로우 |
+
+**결정론(determinism) 규칙**: 리플레이 때 핸들러가 처음부터 다시 실행되므로, 스텝 밖의 코드는 입력과 완료된 연산 결과만으로 결정되는 순수 함수여야 한다. 현재 시각, UUID, 난수, HTTP·DB·AWS SDK 호출은 모두 스텝 안에서 실행해 결과를 체크포인트에 고정한다. 분기 조건이 비결정적이면 리플레이 때 다른 갈래로 가서 `NonDeterministicExecutionError`로 실행이 실패한다. 스텝 안에서 바깥 변수에 값을 쓰는 방식도 리플레이 때 본문이 건너뛰어져 값이 사라지므로, 스텝의 반환값으로 데이터를 전달한다.
+
+**스텝 의미론**: 기본은 **최소 한 번(at-least-once)**이라 중단되면 리플레이 때 다시 실행될 수 있어 멱등한 작업에만 안전하다. 카드 결제처럼 외부 부수 효과가 있는 호출은 **최대 한 번(at-most-once)**을 쓰고, 이 의미론은 재시도 단위로 적용되므로 엔드투엔드로 한 번만 하려면 재시도 없음 전략과 함께 쓴다. 멱등 키를 지원하는 외부 서비스에는 키를 **스텝 안에서** 한 번 생성해 모든 시도에 넘긴다.
+
+**운영**: 비동기 호출로 실행할 때는 데드 레터 큐(DLQ)를 붙인다. 내구성 실행은 실패해도 Lambda가 자동으로 재시도하지 않으며, 최종 상태(FAILED, STOPPED, TIMED_OUT)가 되면 원본 이벤트가 DLQ로 간다. 실행 중인 실행이 있는 상태에서 스텝 이름을 바꾸거나 동작을 바꾸면 재개가 실패하므로 버전·별칭으로 코드 버전을 고정한다.
+
+**함정**
+- 대기(wait) 동안은 컴퓨팅 요금이 없다. "Lambda는 장기 대기에 부적합하다"는 옛 상식은 durable functions에는 맞지 않는다
+- durable functions는 Step Functions의 대체가 아니다. 여러 AWS 서비스 오케스트레이션·시각적 설계가 핵심이면 Step Functions다
+- 스텝 밖에서 시간·난수·외부 호출을 직접 쓰면 리플레이가 깨진다
+
 ## 📝 연습 문제
 
 **문제 1.** 한 IoT 플랫폼이 자판기에서 초당 5,000건의 이벤트(판매·재고·온도)를 받는다. 각 이벤트당 워크플로우는 평균 30초이고 4단계로 끝난다. 가장 비용 효율적인 Step Functions 구성은?
 
-A) Standard
+A) Standard with Distributed Map
 B) Express
-C) Standard with Distributed Map
+C) Standard
 D) Lambda chain without Step Functions
 
 **정답: B**
-해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 약 518억 전이로, 약 130만 달러에 이른다. Express는 호출 + 실행 시간·메모리 과금이라 64MB 기준 대략 10분의 1 수준. C(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
+해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 약 518억 전이로, 약 130만 달러에 이른다. Express는 호출 + 실행 시간·메모리 과금이라 64MB 기준 대략 10분의 1 수준. A(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
 
 ---
 
 **문제 2.** 결제 → 재고 차감 → 배송 예약 워크플로우에서 배송 예약이 실패하면 결제 환불 + 재고 복원이 필요하다. 가장 적합한 패턴은?
 
-A) Lambda chain + try/catch in code
-B) Step Functions Standard + Catch + 보상 분기
-C) EventBridge Rule chain
-D) SQS DLQ로 실패 이벤트 격리
+A) SQS DLQ로 실패 이벤트 격리
+B) EventBridge Rule chain
+C) Step Functions Standard + Catch + 보상 분기
+D) Lambda chain + try/catch in code
 
-**정답: B**
-해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. A는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 실행 시간 한도(현재 30분, 시험 문항은 15분 기준일 수 있음)도 제약. C(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. D는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
+**정답: C**
+해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. D는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 실행 시간 한도(현재 30분, 시험 문항은 15분 기준일 수 있음)도 제약. B(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. A는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
 
 ---
 
 **문제 3.** 결제 워크플로우에서 외부 결제 게이트웨이가 비동기로 webhook으로 결과를 보낸다. 워크플로우는 그동안 대기해야 한다. 어떤 통합 패턴?
 
-A) Wait State (10분)
-B) .sync (서비스 통합)
+A) .sync (서비스 통합)
+B) Wait State (10분)
 C) .waitForTaskToken
 D) Lambda polling loop
 
 **정답: C**
-해설: `.waitForTaskToken`은 Task에 token을 발급하고 외부 시스템이 `SendTaskSuccess`/`SendTaskFailure`를 호출할 때까지 워크플로우가 영속 상태로 대기하는 패턴. webhook receiver(Lambda)가 token을 받아 호출하면 워크플로우가 재개. A(Wait)는 시간 기반이라 외부 응답 시점이 불확실하면 부적합. B(.sync)는 AWS 서비스 통합(ECS/EMR/Glue 등)의 Job 완료 대기. D는 polling 비용·복잡도 증가. 함정: 인간 승인도 같은 패턴(.waitForTaskToken + SNS 이메일). 추가: Standard만 지원, Express는 5분 한도라 미지원.
+해설: `.waitForTaskToken`은 Task에 token을 발급하고 외부 시스템이 `SendTaskSuccess`/`SendTaskFailure`를 호출할 때까지 워크플로우가 영속 상태로 대기하는 패턴. webhook receiver(Lambda)가 token을 받아 호출하면 워크플로우가 재개. B(Wait)는 시간 기반이라 외부 응답 시점이 불확실하면 부적합. A(.sync)는 AWS 서비스 통합(ECS/EMR/Glue 등)의 Job 완료 대기. D는 polling 비용·복잡도 증가. 함정: 인간 승인도 같은 패턴(.waitForTaskToken + SNS 이메일). 추가: Standard만 지원, Express는 5분 한도라 미지원.
 
 ---
 
@@ -350,13 +378,62 @@ D) 무료
 
 **문제 7.** ECS RunTask로 Fargate 컨테이너를 띄우고 완료를 기다린 후 다음 state로 진행. 적절한 통합 패턴은?
 
-A) Request-Response
-B) .sync
-C) .waitForTaskToken
-D) Polling Lambda
+A) .sync
+B) Request-Response
+C) Polling Lambda
+D) .waitForTaskToken
+
+**정답: A**
+해설: `arn:aws:states:::ecs:runTask.sync`는 ECS Task의 완료까지 Step Functions가 polling해주는 매니지드 패턴. 내부적으로 EventBridge가 ECS Task State Change 이벤트를 받아 Step Functions에 통지. IAM Role에 `iam:PassRole` + `events:PutTargets`/`events:PutRule` 권한 필요. B는 Task 시작만 하고 완료 안 기다림. D는 외부 콜백용. C는 비매니지드 polling으로 운영 부담. 함정: ".sync로 안 된다"는 시나리오의 99%는 IAM 권한 누락. 추가: EMR Step, Glue Job, SageMaker Training/Transform도 동일 패턴.
+
+---
+
+**문제 8.** Python으로 작성하는 Lambda 중심 애플리케이션에서 주문 승인 흐름이 외부 담당자의 승인을 최대 며칠 기다려야 한다. 팀은 시각적 워크플로우 도구 대신 일반 코드로 흐름을 작성하고, 대기 중에는 컴퓨팅 요금을 내지 않으려 한다. 가장 적합한 구성은?
+
+A) 함수 안에서 sleep으로 대기하며 호출을 길게 유지한다
+B) EC2 인스턴스에서 상시 실행되는 워커 프로세스로 승인을 기다린다
+C) SQS 가시성 타임아웃을 늘려 메시지를 반복 처리하며 폴링한다
+D) Lambda durable functions의 wait 연산으로 실행을 중단했다가 승인 후 재개한다
+
+**정답: D**
+해설: durable functions는 최대 1년까지 실행될 수 있고, wait 연산은 실행을 중단시켜 컴퓨팅 요금이 발생하지 않으며 휴먼 인 더 루프에 적합하다. 코드로 흐름을 작성하는 요구와도 맞는다. 함수 안 sleep 대기는 호출 시간만큼 요금이 계속 발생하고 실행 시간 제한에 걸린다. 상시 EC2 워커는 서버 운영 부담과 유휴 비용이 생긴다. SQS 폴링은 상태 보존과 재개 로직을 직접 구현해야 한다. 함정: "코드로 작성 + 장기 대기 + 대기 중 무과금"이면 durable functions다.
+
+---
+
+**문제 9.** 10개 이상의 AWS 서비스(Glue, ECS, SNS, DynamoDB 등)를 순서대로 호출하는 비즈니스 프로세스를 만들려 한다. 비개발 이해관계자가 흐름을 시각적으로 검토해야 하고, 런타임 패치 같은 유지보수 부담은 없어야 한다. 가장 적합한 서비스는?
+
+A) Lambda durable functions
+B) AWS Step Functions
+C) EventBridge 규칙 체인
+D) Lambda 함수 체인
 
 **정답: B**
-해설: `arn:aws:states:::ecs:runTask.sync`는 ECS Task의 완료까지 Step Functions가 polling해주는 매니지드 패턴. 내부적으로 EventBridge가 ECS Task State Change 이벤트를 받아 Step Functions에 통지. IAM Role에 `iam:PassRole` + `events:PutTargets`/`events:PutRule` 권한 필요. A는 Task 시작만 하고 완료 안 기다림. C는 외부 콜백용. D는 비매니지드 polling으로 운영 부담. 함정: ".sync로 안 된다"는 시나리오의 99%는 IAM 권한 누락. 추가: EMR Step, Glue Job, SageMaker Training/Transform도 동일 패턴.
+해설: Step Functions는 시각적 워크플로우 표현, 여러 AWS 서비스와의 네이티브 통합, 패치가 필요 없는 완전관리형이라는 점에서 이 요구에 맞는다. durable functions는 Lambda 중심 애플리케이션과 비즈니스 로직에 강하게 결합된 워크플로우에 어울리고 Lambda 환경 안에서 관리된다. 이벤트 규칙 체인과 함수 체인은 워크플로우 상태 추적과 시각화를 직접 구현해야 한다.
+
+---
+
+**문제 10.** durable function의 한 스텝에서 외부 결제 API를 호출해 카드를 청구한다. Lambda 샌드박스가 호출 도중 중단되어 리플레이 때 같은 스텝이 다시 실행될 위험이 있다. 이중 청구를 막는 가장 적절한 설계는?
+
+A) 스텝 안에서 멱등 키를 한 번 생성해 결제 호출에 전달하고, 청구 스텝에는 최대 한 번 의미론과 재시도 없음 전략을 적용한다
+B) 핸들러 최상단에서 UUID를 생성해 멱등 키로 쓰고 기본(최소 한 번) 의미론을 그대로 둔다
+C) 결제 호출을 스텝 밖의 일반 코드에서 실행해 리플레이를 피한다
+D) 스텝에 재시도 횟수를 늘려 중복 청구가 생기면 환불하는 보상 로직을 추가한다
+
+**정답: A**
+해설: 스텝 의미론은 기본이 최소 한 번이라 중단 시 리플레이로 재실행될 수 있고, 외부 부수 효과가 있는 호출은 최대 한 번을 쓰며 재시도 없음 전략과 함께 써야 엔드투엔드로 한 번에 가까워진다. 멱등 키는 스텝 안에서 생성해야 리플레이 때 값이 바뀌지 않는다. 핸들러 최상단에서 만든 UUID는 리플레이마다 달라져 중복 방지 효과가 사라진다. 스텝 밖에서 결제를 실행하면 리플레이마다 다시 호출된다. 재시도 증가는 중복 위험을 키운다.
+
+---
+
+**문제 11.** Lambda durable functions에 대한 설명으로 옳은 것 두 가지를 고르시오.
+
+A) 스텝 안의 모든 코드는 리플레이 때마다 다시 실행되어 항상 새로 계산된다
+B) Lambda는 비동기 호출에서 실패한 내구성 실행을 자동으로 재시도하므로 DLQ가 필요 없다
+C) 스텝 밖의 코드는 리플레이 때마다 다시 실행되므로 같은 값을 내는 결정적 코드여야 한다
+D) 비동기로 호출하는 내구성 함수에는 DLQ를 붙여 최종 실패한 실행의 원본 이벤트를 보존해야 한다
+E) 실행 중인 상태에서 스텝 이름을 바꿔도 저장된 상태가 자동으로 새 이름에 매핑된다
+
+**정답: C, D**
+해설: 리플레이 때 완료된 스텝은 체크포인트된 결과를 반환하고 스텝 밖 코드는 매번 다시 실행되므로 결정적이어야 한다. 내구성 실행은 실패해도 Lambda가 자동 재시도하지 않으므로 비동기 호출에는 DLQ를 붙여 FAILED·STOPPED·TIMED_OUT 실행의 원본 이벤트를 보존한다. 스텝 본문은 완료되면 리플레이 때 건너뛴다. 스텝 이름을 바꾸면 저장된 상태와 매칭되지 않아 재개가 실패할 수 있다.
 
 ---
 

@@ -177,49 +177,49 @@ Explanation: A **Change Set** shows, before the update is actually applied, whet
 
 **Question 2.** When creating a CloudFormation stack, two security groups reference each other and a "circular dependency" error occurred. What is the correct fix?
 
-A) Add DependsOn to both sides
+A) Split the inline ingress rules into separate AWS::EC2::SecurityGroupIngress resources
 
-B) Split the inline ingress rules into separate AWS::EC2::SecurityGroupIngress resources
+B) Merge the two security groups into one
 
-C) Merge the two security groups into one
+C) Add DependsOn to both sides
 
 D) Change the Region
 
-**Answer: B**
+**Answer: A**
 
-Explanation: When two resources reference each other, a cycle forms in the dependency graph, so topological sorting is impossible and creation fails. If you do not keep the security group rules inline and instead separate them into **separate `AWS::EC2::SecurityGroupIngress` resources**, the security groups themselves no longer reference each other and only the rules link the two later, which breaks the cycle. A) DependsOn only adds explicit dependencies and cannot resolve a cycle (it actually makes it worse). C) Merging breaks isolation and is not always possible. D) It has nothing to do with the Region.
+Explanation: When two resources reference each other, a cycle forms in the dependency graph, so topological sorting is impossible and creation fails. If you do not keep the security group rules inline and instead separate them into **separate `AWS::EC2::SecurityGroupIngress` resources**, the security groups themselves no longer reference each other and only the rules link the two later, which breaks the cycle. C) DependsOn only adds explicit dependencies and cannot resolve a cycle (it actually makes it worse). B) Merging breaks isolation and is not always possible. D) It has nothing to do with the Region.
 
 ---
 
 **Question 3.** You want to preserve the production RDS database inside a stack even if the stack is deleted. What is the appropriate setting?
 
-A) Enable Termination Protection
+A) Deny Update:Delete with a Stack Policy
 
 B) Set DeletionPolicy: Retain on the resource
 
-C) Deny Update:Delete with a Stack Policy
+C) Remove the delete permission with IAM
 
-D) Remove the delete permission with IAM
+D) Enable Termination Protection
 
 **Answer: B**
 
-Explanation: If you apply **`DeletionPolicy: Retain`** to the RDS resource, the resource is not deleted and remains as is even when the stack is deleted (data preserved). Use `Snapshot` if you want a snapshot. A) Termination Protection only prevents deletion of the stack itself; it is a different concept from preserving resources when the stack is deleted normally. C) A Stack Policy protects during update operations, not resource preservation at stack deletion time. D) IAM only blocks "who" deletes; it is not a resource preservation mechanism.
+Explanation: If you apply **`DeletionPolicy: Retain`** to the RDS resource, the resource is not deleted and remains as is even when the stack is deleted (data preserved). Use `Snapshot` if you want a snapshot. D) Termination Protection only prevents deletion of the stack itself; it is a different concept from preserving resources when the stack is deleted normally. A) A Stack Policy protects during update operations, not resource preservation at stack deletion time. C) IAM only blocks "who" deletes; it is not a resource preservation mechanism.
 
 ---
 
 **Question 4.** You want to reference, in an application stack, the VPC ID exported by a network stack. What are the correct function and its constraint?
 
-A) !Ref vpc-id, possible in all Regions
+A) !GetAtt vpc.Id, cross-Region possible
 
 B) Retrieved with !ImportValue, and only possible within the same Region and the same account
 
-C) !GetAtt vpc.Id, cross-Region possible
+C) !Ref vpc-id, possible in all Regions
 
 D) !FindInMap, cross-account possible
 
 **Answer: B**
 
-Explanation: A value that another stack has `Export`ed in `Outputs` is retrieved with **`!ImportValue`**. However, this mechanism works **only between stacks in the same Region and the same account**; cross-Region or cross-account is not supported. Also, while an Import exists, the original Export cannot be changed or deleted, which creates tight coupling. A) !Ref references resources/parameters within the same template. C) !GetAtt references attributes within the same template and does not provide cross-Region. D) !FindInMap looks up a mapping and is irrelevant.
+Explanation: A value that another stack has `Export`ed in `Outputs` is retrieved with **`!ImportValue`**. However, this mechanism works **only between stacks in the same Region and the same account**; cross-Region or cross-account is not supported. Also, while an Import exists, the original Export cannot be changed or deleted, which creates tight coupling. C) !Ref references resources/parameters within the same template. A) !GetAtt references attributes within the same template and does not provide cross-Region. D) !FindInMap looks up a mapping and is irrelevant.
 
 ---
 
@@ -227,15 +227,15 @@ Explanation: A value that another stack has `Export`ed in `Outputs` is retrieved
 
 A) Add DependsOn
 
-B) Use CreationPolicy + cfn-signal to send a bootstrap completion signal
+B) DeletionPolicy: Retain
 
-C) DeletionPolicy: Retain
+C) Set a Stack Policy
 
-D) Set a Stack Policy
+D) Use CreationPolicy + cfn-signal to send a bootstrap completion signal
 
-**Answer: B**
+**Answer: D**
 
-Explanation: By default, CloudFormation considers it a "success" when the EC2 creation API succeeds, and does not know whether the application **inside** the instance actually came up. If you apply a **`CreationPolicy`** and have the bootstrap send a success signal with **`cfn-signal`** at the end, CloudFormation waits for that signal (or the timeout) before marking completion. If the signal does not arrive, it is treated as a failure and rolls back. A) DependsOn is only ordering between resources and does not wait for internal bootstrap completion. C and D have nothing to do with the bootstrap signal.
+Explanation: By default, CloudFormation considers it a "success" when the EC2 creation API succeeds, and does not know whether the application **inside** the instance actually came up. If you apply a **`CreationPolicy`** and have the bootstrap send a success signal with **`cfn-signal`** at the end, CloudFormation waits for that signal (or the timeout) before marking completion. If the signal does not arrive, it is treated as a failure and rolls back. A) DependsOn is only ordering between resources and does not wait for internal bootstrap completion. B and C have nothing to do with the bootstrap signal.
 
 ---
 
@@ -243,28 +243,28 @@ Explanation: By default, CloudFormation considers it a "success" when the EC2 cr
 
 A) Create a Change Set
 
-B) Run Drift Detection
+B) Update the stack
 
-C) Update the stack
+C) Termination Protection
 
-D) Termination Protection
+D) Run Drift Detection
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **Drift detection** compares the state the template expects with the actual resource state and finds manual changes (drift) made through the console and so on. However, it is not automatic and must be run explicitly; if you need continuous, automatic detection, combine it with AWS Config. A) A Change Set shows what a "future update" would change, not the current mismatch. C) A stack update actually risks overwriting the console changes. D) Termination Protection only prevents deletion.
+Explanation: **Drift detection** compares the state the template expects with the actual resource state and finds manual changes (drift) made through the console and so on. However, it is not automatic and must be run explicitly; if you need continuous, automatic detection, combine it with AWS Config. A) A Change Set shows what a "future update" would change, not the current mismatch. B) A stack update actually risks overwriting the console changes. C) Termination Protection only prevents deletion.
 
 ---
 
 **Question 7.** Which statement about CloudFormation's automatic rollback behavior is the most accurate?
 
-A) If a resource fails during creation, it leaves everything created so far as is and stops
+A) If creation/update fails, it reverts to the last stable state, which is similar to the atomicity of a transaction
 
-B) If creation/update fails, it reverts to the last stable state, which is similar to the atomicity of a transaction
+B) Rollback can only be started manually by the user
 
-C) Rollback always succeeds 100%
+C) If a resource fails during creation, it leaves everything created so far as is and stops
 
-D) Rollback can only be started manually by the user
+D) Rollback always succeeds 100%
 
-**Answer: B**
+**Answer: A**
 
-Explanation: When creation or an update fails, CloudFormation **automatically rolls back to the last stable state**, so unlike an imperative script it does not leave things in a half-finished state. This is a guarantee similar to the **atomicity** of a DB transaction (all succeed or all are canceled). A) It does not leave things as is; it reverts them. C) It does not always succeed: if it falls into `ROLLBACK_FAILED` because of, for example, a non-empty S3 bucket, manual cleanup followed by `ContinueUpdateRollback` is required. D) Rollback starts automatically on failure.
+Explanation: When creation or an update fails, CloudFormation **automatically rolls back to the last stable state**, so unlike an imperative script it does not leave things in a half-finished state. This is a guarantee similar to the **atomicity** of a DB transaction (all succeed or all are canceled). C) It does not leave things as is; it reverts them. D) It does not always succeed: if it falls into `ROLLBACK_FAILED` because of, for example, a non-empty S3 bucket, manual cleanup followed by `ContinueUpdateRollback` is required. B) Rollback starts automatically on failure.

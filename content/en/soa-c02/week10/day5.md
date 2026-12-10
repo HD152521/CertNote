@@ -90,12 +90,12 @@ S3 Replication, DLM, AWS Backup **replicate/preserve data.** Separate work rebui
 
 **Problem 1.** Operator deregistered dozens unused golden AMIs but storage costs barely dropped. Cause and fix?
 
-A) AMI deletion is async, background cleanup takes days, snapshots auto-reclaimed later
-B) AMI deregister removes boot recipe only, EBS snapshots stay, must delete separately or use DLM
-C) AMI itself has no storage charge; snapshot costs are standard-rate, won't drop
-D) Terminating EC2 instances launched from AMI auto-cleans related snapshots
+A) AMI deregister removes boot recipe only, EBS snapshots stay, must delete separately or use DLM
+B) AMI deletion is async, background cleanup takes days, snapshots auto-reclaimed later
+C) Terminating EC2 instances launched from AMI auto-cleans related snapshots
+D) AMI itself has no storage charge; snapshot costs are standard-rate, won't drop
 
-**Answer: B**
+**Answer: A**
 
 Explanation: AMI holds no data, only EBS snapshot references + device-mapping metadata (boot recipe). Deregister removes only recipe; snapshot data remains, charged per GB. Golden AMI version-by-version creation and deletion accumulates unused snapshots—classic cost trap. Delete snapshots explicitly or use DLM cleanup.
 
@@ -103,12 +103,12 @@ Explanation: AMI holds no data, only EBS snapshot references + device-mapping me
 
 **Problem 2.** Company wants unified backup for RDS/EBS/DynamoDB/EFS, auto-verify "all prod resources backed up," generate compliance reports. Appropriate config?
 
-A) Separate DLM policy per resource type, tag-based snapshots, auto Cross-Region replication
-B) AWS Backup Backup Plan + Backup Audit Manager Framework
-C) EventBridge schedule Lambda calling each service snapshot API, results to DynamoDB
-D) Manual periodic snapshots, track in spreadsheet
+A) Manual periodic snapshots, track in spreadsheet
+B) Separate DLM policy per resource type, tag-based snapshots, auto Cross-Region replication
+C) AWS Backup Backup Plan + Backup Audit Manager Framework
+D) EventBridge schedule Lambda calling each service snapshot API, results to DynamoDB
 
-**Answer: B**
+**Answer: C**
 
 Explanation: DLM is EBS/AMI-only. AWS Backup unifies multiple services in one Backup Plan and Backup Audit Manager Controls (BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN etc.) continuously evaluate unprotected resources, retention, Cross-Region copy, auto-generating compliance reports.
 
@@ -129,12 +129,12 @@ Explanation: Operations account breach bypasses that account's IAM. Cross-Accoun
 
 **Problem 4.** Wrong DELETE at 2:30 PM, must restore RDS before then. Yesterday dawn snapshot only loses day's data. Needed feature?
 
-A) Restore yesterday snapshot, manually re-input post-snapshot changes from app logs
-B) Point-in-Time Recovery (PITR)—base snapshot + transaction log replay, new instance arbitrary second
-C) Multi-AZ failover, promote Standby to pre-DELETE state
-D) Promote Read Replica with replication lag still not reflecting DELETE, independent instance
+A) Point-in-Time Recovery (PITR)—base snapshot + transaction log replay, new instance arbitrary second
+B) Restore yesterday snapshot, manually re-input post-snapshot changes from app logs
+C) Promote Read Replica with replication lag still not reflecting DELETE, independent instance
+D) Multi-AZ failover, promote Standby to pre-DELETE state
 
-**Answer: B**
+**Answer: A**
 
 Explanation: PITR combines base snapshots + continuous transaction logs (binlog/WAL), restoring pre-moment snapshot then replaying logs to designated second, reconstructing arbitrary point. Always new resource so original preserved; wrong point time permits retry. Works within auto-backup retention (1~35 days).
 
@@ -168,12 +168,12 @@ Explanation: Read Replica async-replicates read-only copy, separate endpoint dis
 
 **Problem 7.** Global users need fast reads from nearby regions + region DR (RPO of seconds). Most fit?
 
-A) RDS Multi-AZ different-AZ Standby, HA+fast failover
-B) Aurora Global Database—up to 10 Secondary regions, storage-layer replication RPO seconds/RTO minutes
-C) Multiple Read Replicas single region, Route 53 latency routing nearest
-D) DynamoDB Multi-AZ, global read+region DR
+A) Multiple Read Replicas single region, Route 53 latency routing nearest
+B) RDS Multi-AZ different-AZ Standby, HA+fast failover
+C) DynamoDB Multi-AZ, global read+region DR
+D) Aurora Global Database—up to 10 Secondary regions, storage-layer replication RPO seconds/RTO minutes
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Aurora Global Database replicates Primary changes via dedicated infra to max 10 Secondary region storage, enabling tens-ms read to nearby regions + region DR (managed-failover RTO in minutes). Storage-layer replication beats instance-level RDS Cross-Region RR in lag/RTO.
 
@@ -194,12 +194,12 @@ Explanation: Lambda functions explosive scaling opens thousands direct DB connec
 
 **Problem 9.** Company auto-replicates S3 data to another region's DR. Required prerequisite?
 
-A) Run DataSync task periodically, sync objects to other-region bucket
-B) S3 Cross-Region Replication + both-side Versioning + IAM Role
-C) Storage Gateway File Gateway caches/uploads to other-region bucket
-D) Lifecycle Policy transitions objects to other-region Glacier tier
+A) S3 Cross-Region Replication + both-side Versioning + IAM Role
+B) Lifecycle Policy transitions objects to other-region Glacier tier
+C) Run DataSync task periodically, sync objects to other-region bucket
+D) Storage Gateway File Gateway caches/uploads to other-region bucket
 
-**Answer: B**
+**Answer: A**
 
 Explanation: S3 CRR is standard; both Versioning required. Replication system manages each version unique ID idempotently, Versioning prerequisite. Post-enable new objects auto-replicate; existing needs Batch Replication backfill.
 
@@ -233,12 +233,12 @@ Explanation: S3 Object Lock Compliance mode root-untouchable retention duration 
 
 **Problem 12.** DR failover new volume from big EBS snapshot, first IO slow, recovery delayed. Cost-aware fix?
 
-A) Re-create snapshot, fill all blocks in new fully-hydrated snapshot, rebuild volume
-B) Fast Snapshot Restore (FSR) failover-target AZ only, pre-hydrate
-C) Change volume type gp2→gp3, lift baseline IOPS/throughput
+A) Change volume type gp2→gp3, lift baseline IOPS/throughput
+B) Re-create snapshot, fill all blocks in new fully-hydrated snapshot, rebuild volume
+C) Fast Snapshot Restore (FSR) failover-target AZ only, pre-hydrate
 D) Bigger instance type, higher EBS bandwidth absorbs initial IO
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Snapshot volume lazy-loads blocks on first access from backup storage, slow first IO. FSR pre-hydrates snapshot in specific AZ, max performance from first IO. FSR billed per snapshot×AZ/hour, so selective enable on actual failover target AZ is cost-optimization answer.
 

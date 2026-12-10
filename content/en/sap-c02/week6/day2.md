@@ -390,23 +390,23 @@ Total: ~$19,500 (about 20 million KRW)
 **Question 1.** How does the MGN Replication Agent capture the disk I/O of an on-premises server?
 
 A) It calls file system APIs to query the list of changed files
-B) It captures every block write with an OS kernel-level I/O intercept driver
-C) It periodically takes a full disk snapshot and compares it with the previous snapshot
-D) It installs app-level hooks to intercept DB transactions
+B) It installs app-level hooks to intercept DB transactions
+C) It captures every block write with an OS kernel-level I/O intercept driver
+D) It periodically takes a full disk snapshot and compares it with the previous snapshot
 
-**Answer: B**
-Explanation: MGN captures every block write with an OS kernel-level I/O intercept driver (Linux: block device layer, Windows: Filter Driver). It works regardless of the file system, app, or DB engine. File-level replication (A) has the inconsistency-during-copy problem. Periodic snapshots (C) were SMS's approach, and it has already been shut down. App-level hooks (D) would need a different implementation for each app, so they are not general-purpose.
+**Answer: C**
+Explanation: MGN captures every block write with an OS kernel-level I/O intercept driver (Linux: block device layer, Windows: Filter Driver). It works regardless of the file system, app, or DB engine. File-level replication (A) has the inconsistency-during-copy problem. Periodic snapshots (D) were SMS's approach, and it has already been shut down. App-level hooks (B) would need a different implementation for each app, so they are not general-purpose.
 
 ---
 
 **Question 2.** You are migrating a server with a 500GB disk using MGN. After Initial Sync completed, it entered the "Stalled" state. What is the most likely cause?
 
-A) The MGN service is down
-B) Insufficient network bandwidth or a problem with the Replication Server (Staging EC2)
+A) Insufficient network bandwidth or a problem with the Replication Server (Staging EC2)
+B) The MGN service is down
 C) 500GB exceeds the maximum size MGN supports
 D) The Agent is updating automatically
 
-**Answer: B**
+**Answer: A**
 Explanation: The "Stalled" state occurs when replication Lag has grown severely or there is a problem with the connection to the Replication Server. The most common causes are network bandwidth saturation (the source does a lot of writes but the transfer cannot keep up) or a problem with the Staging Replication Server (t3.small). Fix: check the Replication Server logs in the MGN console and, if necessary, replace it with a larger Replication Server type. MGN has no maximum disk size limit (per the AWS documentation, even 16TB or more is supported).
 
 ---
@@ -414,35 +414,35 @@ Explanation: The "Stalled" state occurs when replication Lag has grown severely 
 **Question 3.** What is the most important difference between Test Cutover and the real Cutover?
 
 A) Test Cutover uses a smaller instance type
-B) Test Cutover boots a test EC2 while the source server keeps running, whereas Cutover shuts down the source and completes the switch to production
+B) Test Cutover can be run only once
 C) Test Cutover does not apply encryption
-D) Test Cutover can be run only once
+D) Test Cutover boots a test EC2 while the source server keeps running, whereas Cutover shuts down the source and completes the switch to production
 
-**Answer: B**
-Explanation: Test Cutover boots a test EC2 from the Staging data without stopping the source server. Because the source keeps running, the test EC2 and the source run at the same time. If a problem is found after testing, you can terminate the test EC2, fix it, and retry. The real Cutover consists of the final sync → booting the production EC2 → DNS switch → shutting down the source, and you cannot go back to the source (although rollback is possible if you preserved the source). Test Cutover can be run repeatedly (D is wrong).
+**Answer: D**
+Explanation: Test Cutover boots a test EC2 from the Staging data without stopping the source server. Because the source keeps running, the test EC2 and the source run at the same time. If a problem is found after testing, you can terminate the test EC2, fix it, and retry. The real Cutover consists of the final sync → booting the production EC2 → DNS switch → shutting down the source, and you cannot go back to the source (although rollback is possible if you preserved the source). Test Cutover can be run repeatedly (B is wrong).
 
 ---
 
 **Question 4.** Between DRS and MGN, which service fits the requirement "quickly recover on AWS when an on-premises server fails, and return the service to on-premises when the source recovers"?
 
-A) MGN (migration tool)
-B) DRS (Elastic Disaster Recovery, Failback supported)
-C) AWS Backup + Cross-Region Copy
-D) CloudEndure Migration
+A) CloudEndure Migration
+B) AWS Backup + Cross-Region Copy
+C) MGN (migration tool)
+D) DRS (Elastic Disaster Recovery, Failback supported)
 
-**Answer: B**
+**Answer: D**
 Explanation: The key keyword is "Failback" — serving from AWS after a failure and returning to on-premises when the source recovers. DRS natively supports Failback. DR failover → operate on AWS → source recovers → DRS Failback replication (AWS→on-prem) → Failback Cutover → operate on-prem again. MGN is a one-way migration, so it has no concept of Failback. CloudEndure Migration has been replaced by MGN.
 
 ---
 
 **Question 5.** In a large migration (800 servers), you want to automatically manage dependency order between Waves and automate each Wave's Test Launch → manual approval → Cutover. Which service do you use?
 
-A) AWS Step Functions
-B) AWS Migration Hub Orchestrator
+A) AWS Systems Manager State Manager
+B) AWS Step Functions
 C) AWS EventBridge Scheduler
-D) AWS Systems Manager State Manager
+D) AWS Migration Hub Orchestrator
 
-**Answer: B**
+**Answer: D**
 Explanation: Migration Hub Orchestrator is a workflow automation service specialized for migration. You can build workflows covering Wave definitions, MGN Test Launch/Cutover API calls, manual approval gates, post-migration validation, and even the DNS switch. It could also be implemented with Step Functions, but without migration plugin integration (MGN, DMS, ADS linkage), you would have to code every API call yourself. The Orchestrator includes migration-specialized plugins and a dashboard.
 
 ---

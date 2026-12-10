@@ -256,12 +256,12 @@ Bedrock 모델 호출 로깅을 켜면 프롬프트와 응답이 CloudWatch Logs
 
 **문제 1.** EC2 인스턴스 안에서 boto3가 자격증명을 어디서 찾는가?
 
-A) 항상 `~/.aws/credentials`에서만
-B) 환경변수 → ~/.aws/credentials → IMDS(EC2 인스턴스 메타데이터) 순서
+A) 코드에 박힌 access key만
+B) 항상 `~/.aws/credentials`에서만
 C) 항상 IMDS에서만
-D) 코드에 박힌 access key만
+D) 환경변수 → ~/.aws/credentials → IMDS(EC2 인스턴스 메타데이터) 순서
 
-**정답: B**
+**정답: D**
 해설: boto3의 credential provider chain은 명령줄 옵션 → 환경변수 → 설정 파일 → 컨테이너/EC2 메타데이터 순서다. 환경변수나 ~/.aws/credentials에 키가 있으면 그것을 우선 쓰고, 없으면 IMDS로 떨어진다. 이 순서가 시험에 자주 나오는데, 핵심은 "**가장 명시적인 것이 우선**"이다. 실무에서 EC2에 attach한 Role이 있는데 SDK가 다른 키를 쓰고 있다면 환경변수나 ~/.aws/credentials를 의심한다.
 
 ---
@@ -269,81 +269,81 @@ D) 코드에 박힌 access key만
 **문제 2.** `aws s3 ls --profile prod` 명령이 `prod` profile이 dev 계정의 access key로 prod 계정의 Role을 assume하도록 설정돼 있다. 이 호출의 흐름은?
 
 A) prod 계정의 IAM User로 직접 호출
-B) dev 계정의 access key로 STS AssumeRole 호출 → 임시 자격증명으로 S3 호출
-C) prod 계정의 Root account로 호출
-D) AWS CLI가 자동으로 cross-account 권한을 부여
+B) prod 계정의 Root account로 호출
+C) AWS CLI가 자동으로 cross-account 권한을 부여
+D) dev 계정의 access key로 STS AssumeRole 호출 → 임시 자격증명으로 S3 호출
 
-**정답: B**
+**정답: D**
 해설: source_profile + role_arn 패턴은 표준 cross-account 위임이다. CLI는 (1) source_profile(dev)의 자격증명을 로드, (2) `sts:AssumeRole(RoleArn=ProdRoleArn)` 호출, (3) 반환된 임시 자격증명으로 진짜 API 호출. dev User에는 `sts:AssumeRole` 권한이, prod Role의 Trust Policy에는 dev 계정의 User를 허용하는 항목이 필요하다. 양쪽이 다 맞아야 동작한다.
 
 ---
 
 **문제 3.** boto3가 `SignatureDoesNotMatch` 에러를 반환했다. 가장 가능성 높은 원인은?
 
-A) IAM 권한이 부족함
-B) 클라이언트 시계가 NTP 동기화를 잃고 AWS 서버 시간과 15분 이상 차이남
-C) 네트워크 연결 끊김
-D) SDK 버전이 너무 오래됨
+A) 네트워크 연결 끊김
+B) IAM 권한이 부족함
+C) SDK 버전이 너무 오래됨
+D) 클라이언트 시계가 NTP 동기화를 잃고 AWS 서버 시간과 15분 이상 차이남
 
-**정답: B**
-해설: SigV4 서명에는 `X-Amz-Date` 헤더가 들어가고, AWS 서버는 이 timestamp가 자기 시간과 15분(900초) 이상 차이나면 거부한다. 이는 replay attack 방지 메커니즘이다. NTP 동기화가 끊긴 컨테이너, 시계가 망가진 Docker 컨테이너, 가상머신의 clock drift가 흔한 원인. `date -u`로 UTC 시간을 확인하고 `chronyd` 또는 `ntpd`로 동기화하면 해결된다. A는 `AccessDenied`로 다른 에러.
+**정답: D**
+해설: SigV4 서명에는 `X-Amz-Date` 헤더가 들어가고, AWS 서버는 이 timestamp가 자기 시간과 15분(900초) 이상 차이나면 거부한다. 이는 replay attack 방지 메커니즘이다. NTP 동기화가 끊긴 컨테이너, 시계가 망가진 Docker 컨테이너, 가상머신의 clock drift가 흔한 원인. `date -u`로 UTC 시간을 확인하고 `chronyd` 또는 `ntpd`로 동기화하면 해결된다. B는 `AccessDenied`로 다른 에러.
 
 ---
 
 **문제 4.** AWS CLI v2의 SSO 로그인(`aws configure sso`)이 IAM User access key보다 안전한 이유는?
 
-A) 더 빠르다
-B) 장기 키가 디스크에 평문으로 저장되지 않고, 토큰이 만료되면 브라우저 재인증을 강제하며, 자격증명은 OS keyring에 암호화 저장
-C) AWS가 무료로 제공
-D) MFA가 자동 적용
+A) 장기 키가 디스크에 평문으로 저장되지 않고, 토큰이 만료되면 브라우저 재인증을 강제하며, 자격증명은 OS keyring에 암호화 저장
+B) MFA가 자동 적용
+C) 더 빠르다
+D) AWS가 무료로 제공
 
-**정답: B**
-해설: SSO 모델은 (1) 사용자가 브라우저로 IdP에서 인증, (2) CLI가 받은 OIDC 토큰을 OS keyring에 저장, (3) AssumeRoleWithWebIdentity로 임시 자격증명 발급, (4) 토큰이 8시간 후 만료되면 다시 브라우저 인증 요구. 디스크에 평문 키가 절대 남지 않고, 노트북 분실 시 OS 잠금이 풀리지 않으면 키도 노출되지 않는다. D는 SSO 자체가 MFA를 강제하는 건 아니고, IdP 정책에 따라 결정된다.
+**정답: A**
+해설: SSO 모델은 (1) 사용자가 브라우저로 IdP에서 인증, (2) CLI가 받은 OIDC 토큰을 OS keyring에 저장, (3) AssumeRoleWithWebIdentity로 임시 자격증명 발급, (4) 토큰이 8시간 후 만료되면 다시 브라우저 인증 요구. 디스크에 평문 키가 절대 남지 않고, 노트북 분실 시 OS 잠금이 풀리지 않으면 키도 노출되지 않는다. B는 SSO 자체가 MFA를 강제하는 건 아니고, IdP 정책에 따라 결정된다.
 
 ---
 
 **문제 5.** Lambda 함수에서 SDK retry 동작을 customize하려면?
 
-A) Lambda 환경변수 `AWS_RETRY_MODE=adaptive`와 `AWS_MAX_ATTEMPTS=5`로 설정
-B) SDK retry는 Lambda에서 비활성화됨
-C) Lambda runtime을 변경
-D) IAM 권한에 retry 권한 추가
+A) SDK retry는 Lambda에서 비활성화됨
+B) Lambda runtime을 변경
+C) IAM 권한에 retry 권한 추가
+D) Lambda 환경변수 `AWS_RETRY_MODE=adaptive`와 `AWS_MAX_ATTEMPTS=5`로 설정
 
-**정답: A**
+**정답: D**
 해설: AWS SDK는 모든 언어에서 `AWS_RETRY_MODE`(legacy/standard/adaptive)와 `AWS_MAX_ATTEMPTS`(총 시도 횟수) 환경변수를 인식한다. Lambda 환경변수로 설정하면 함수 안의 모든 SDK 호출에 적용된다. adaptive 모드는 client-side rate limiting을 추가하지만, 일반적으로는 standard가 권장된다. Lambda timeout에 가까운 함수에선 retry로 시간 초과될 위험이 있으니 max attempts를 줄이는 것이 안전하다.
 
 ---
 
 **문제 6.** CloudShell 안에서 `aws sts get-caller-identity`를 실행하면 ARN이 무엇으로 나오는가?
 
-A) IAM User ARN
-B) assumed-role ARN (콘솔 로그인 세션에서 derived된 임시 자격증명)
+A) CloudShell의 서비스 ARN
+B) IAM User ARN
 C) Root account ARN
-D) CloudShell의 서비스 ARN
+D) assumed-role ARN (콘솔 로그인 세션에서 derived된 임시 자격증명)
 
-**정답: B**
+**정답: D**
 해설: CloudShell의 자격증명은 콘솔 로그인 세션에서 자동 상속된다. 콘솔에 IAM User로 로그인했다면 그 User에 STS GetSessionToken을 적용한 임시 자격증명, IAM Identity Center로 로그인했다면 그 SSO Role의 임시 자격증명이다. 둘 다 `aws sts get-caller-identity`에 `assumed-role/...`로 표시된다. CloudShell은 별도 인스턴스 프로파일을 갖지 않는다.
 
 ---
 
 **문제 7.** `aws s3 cp` 명령으로 5GB 파일을 업로드하는 중 네트워크가 일시 끊겼다. CLI v2는 어떻게 처리하나?
 
-A) 처음부터 다시 업로드
-B) 멀티파트 업로드를 활용해 끊긴 part부터 자동 재시도, 진행 상황은 보존
+A) 멀티파트 업로드를 활용해 끊긴 part부터 자동 재시도, 진행 상황은 보존
+B) S3 Transfer Acceleration이 자동 활성화
 C) 즉시 실패
-D) S3 Transfer Acceleration이 자동 활성화
+D) 처음부터 다시 업로드
 
-**정답: B**
+**정답: A**
 해설: AWS CLI는 8MB(기본 multipart_threshold) 이상 파일을 자동으로 멀티파트 업로드로 처리한다. 각 part는 독립적으로 업로드되며 실패 시 그 part만 재시도된다. SDK retry chain이 동작해 transient error는 자동 복구. 만약 CLI 프로세스 자체가 종료되면 진행 중이던 multipart upload는 incomplete 상태로 S3에 남는데, 이게 청구되므로 lifecycle rule(`AbortIncompleteMultipartUpload`)로 자동 정리하는 것이 표준 패턴이다.
 
 ---
 
 **문제 8.** Presigned URL의 ExpiresIn=86400(24시간)을 설정했는데 1시간 후 만료된다. 이유는?
 
-A) S3가 24시간 presigned URL을 지원하지 않음
-B) 발급자(EC2 인스턴스 프로파일)의 임시 자격증명이 1시간 후 만료되므로, presigned URL도 그 시점에 무효화됨
-C) SDK 버그
-D) S3 lifecycle 설정
+A) S3 lifecycle 설정
+B) SDK 버그
+C) S3가 24시간 presigned URL을 지원하지 않음
+D) 발급자(EC2 인스턴스 프로파일)의 임시 자격증명이 1시간 후 만료되므로, presigned URL도 그 시점에 무효화됨
 
-**정답: B**
+**정답: D**
 해설: presigned URL은 발급자의 자격증명으로 SigV4 서명된다. 그 자격증명이 만료되면 URL의 서명도 더 이상 검증되지 않는다. EC2 인스턴스 프로파일은 1시간 임시 자격증명을 자동 갱신하지만, 갱신된 자격증명은 새로 발급한 presigned URL에만 적용된다. 24시간 유효 URL이 필요하면 (1) IAM User access key로 서명하거나(보안 위험), (2) 발급자의 자격증명을 12시간 Role로 assume하고 거기서 발급한다.

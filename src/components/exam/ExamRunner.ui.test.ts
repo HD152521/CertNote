@@ -118,7 +118,7 @@ describe('ExamRunner 풀이 화면 — 번호판 토글·진행률·제출 버�
 
     await click(toggle); // 패널 닫고 마지막 문항으로 이동
     for (let i = 0; i < total - 1; i += 1) {
-      const choices = [...host.querySelectorAll('ul li button[aria-pressed]')] as HTMLButtonElement[];
+      const choices = [...host.querySelectorAll('button[data-choice]')] as HTMLButtonElement[];
       await click(choices[0]);
       await click(btn(host, 'Next'));
     }
@@ -129,7 +129,7 @@ describe('ExamRunner 풀이 화면 — 번호판 토글·진행률·제출 버�
     await enterRunning('en');
     const bar = host.querySelector('[role="progressbar"]') as HTMLElement;
     expect(bar.getAttribute('aria-valuenow')).toBe('0');
-    const choices = [...host.querySelectorAll('ul li button[aria-pressed]')] as HTMLButtonElement[];
+    const choices = [...host.querySelectorAll('button[data-choice]')] as HTMLButtonElement[];
     await click(choices[0]);
     expect(bar.getAttribute('aria-valuenow')).toBe('1');
   });

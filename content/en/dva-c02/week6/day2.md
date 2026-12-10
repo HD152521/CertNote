@@ -339,24 +339,24 @@ The mathematics of partition key cardinality, internal differences between LSI/G
 
 **Question 1.** What is the criterion for distinguishing when to use an LSI from when to use a GSI?
 
-A) LSI if the data volume is large, GSI if it is small
-B) LSI if it uses the same partition key as the base table and the design is finalized at table creation; GSI if a different partition key is needed or it must be added later
-C) LSI for read-heavy workloads, GSI for write-heavy workloads
-D) LSI if cost matters, GSI if performance matters
+A) LSI for read-heavy workloads, GSI for write-heavy workloads
+B) LSI if cost matters, GSI if performance matters
+C) LSI if it uses the same partition key as the base table and the design is finalized at table creation; GSI if a different partition key is needed or it must be added later
+D) LSI if the data volume is large, GSI if it is small
 
-**Answer: B**
+**Answer: C**
 Explanation: An LSI is an index that uses the same partition key as the base table and changes only the sort key. It can be defined only at table creation and cannot be changed or deleted afterward. It supports strong consistency and shares the base table's capacity. A GSI can use an attribute different from the base table's as its partition key and can be added or deleted at any time. Choose a GSI when the table design is not finalized or a new query pattern arises.
 
 ---
 
 **Question 2.** Which of the following is a situation in which you should choose KEYS_ONLY instead of GSI Projection ALL?
 
-A) When all information must always be displayed from the GSI query result alone
-B) When you want to minimize GSI storage cost and can fetch additional attributes with BatchGetItem
+A) When high write throughput to the GSI is required
+B) When all information must always be displayed from the GSI query result alone
 C) When strong consistency is required
-D) When high write throughput to the GSI is required
+D) When you want to minimize GSI storage cost and can fetch additional attributes with BatchGetItem
 
-**Answer: B**
+**Answer: D**
 Explanation: The KEYS_ONLY projection stores only the primary key and index keys in the GSI, minimizing storage cost. However, if you need all attributes after getting the list of keys from a GSI query, you must make an additional lookup with BatchGetItem. This pattern reduces GSI storage cost but has the trade-off of consuming RCUs twice. If you always need all attributes and want to avoid the additional lookup cost, use ALL.
 
 ---
@@ -364,59 +364,59 @@ Explanation: The KEYS_ONLY projection stores only the primary key and index keys
 **Question 3.** What is the main reason for using Single-Table Design?
 
 A) To avoid the DynamoDB table count limit (256)
-B) To fetch multiple entity types in a single query and reduce network round trips
+B) Because automatic backup is possible for only one table at a time
 C) To simplify IAM policy management
-D) Because automatic backup is possible for only one table at a time
+D) To fetch multiple entity types in a single query and reduce network round trips
 
-**Answer: B**
+**Answer: D**
 Explanation: The key benefit of Single-Table Design is that multiple related entities can be fetched with a single Query. For example, fetching a user profile plus recent orders in one Query takes 1 network round trip, whereas separate tables would take 2. In serverless architectures where low latency matters, minimizing network round trips greatly affects performance. The DynamoDB table count limit is a separate practical constraint, but it is not the main purpose of Single-Table Design.
 
 ---
 
 **Question 4.** After setting the GSI WCU to half of the base table's WCU, ProvisionedThroughputExceededException occurs intermittently. What is the cause?
 
-A) Insufficient base table WCU
-B) Insufficient GSI WCU delays GSI replication, which throttles even writes to the base table
-C) Excessive read requests
+A) Insufficient GSI WCU delays GSI replication, which throttles even writes to the base table
+B) Excessive read requests
+C) Insufficient base table WCU
 D) An internet connectivity problem
 
-**Answer: B**
+**Answer: A**
 Explanation: A GSI is updated asynchronously each time a write occurs on the base table. If the GSI WCU cannot keep up with the base table's write rate, GSI writes are throttled, and this throttling also affects writes to the base table. Even if the base table is able to accept writes, the entire write can be rejected when there is no capacity for GSI replication. The solution is to set the GSI WCU to at least the base table's WCU or to switch to on-demand mode.
 
 ---
 
 **Question 5.** You used Query + FilterExpression on a DynamoDB table and received only 100 items, but RCU consumption is much higher than expected. What is the most likely cause?
 
-A) Because FilterExpression is an expensive operation
-B) Because the items filtered out by FilterExpression before the 100 returned items also consumed RCUs
-C) Because Query itself has a base RCU overhead
-D) Because Strongly Consistent Read mode was automatically enabled
+A) Because the items filtered out by FilterExpression before the 100 returned items also consumed RCUs
+B) Because FilterExpression is an expensive operation
+C) Because Strongly Consistent Read mode was automatically enabled
+D) Because Query itself has a base RCU overhead
 
-**Answer: B**
+**Answer: A**
 Explanation: FilterExpression is applied after DynamoDB has read all the data matching the KeyConditionExpression (the filtering happens afterward and does not reduce the read). DynamoDB reads all items that match the KeyConditionExpression and then applies the FilterExpression. If 10,000 items were read and 100 of them passed the filter, RCUs are consumed based on 10,000 items, not 100. FilterExpression reduces the returned data and thus network cost, but it does not reduce RCUs. To reduce RCUs, design a GSI so that only the needed items are read via the KeyConditionExpression.
 
 ---
 
 **Question 6.** A startup implements a social networking service with DynamoDB that has the following access patterns: 1) a list of posts per user (chronological), 2) a list of posts per hashtag, 3) the like count of a specific post. What is the most suitable design?
 
-A) Three separate tables (Posts, Tags, Likes)
-B) A table with PK=userId, SK=timestamp + a hashtag GSI + a like counter attribute
+A) A simple table with only PK=postId
+B) Three separate tables (Posts, Tags, Likes)
 C) Store all data as JSON in a single attribute
-D) A simple table with only PK=postId
+D) A table with PK=userId, SK=timestamp + a hashtag GSI + a like counter attribute
 
-**Answer: B**
-Explanation: This is Single-Table Design or the core table + index pattern. The base table with PK=userId, SK=timestamp supports the "posts per user in chronological order" lookup. For hashtag search, design a separate GSI (PK=hashtag, SK=timestamp) or split out a hashtag table. The like count is managed as an item attribute with an Atomic Counter (ADD likesCount :1). Three separate tables (A) require multiple network round trips when combining several patterns.
+**Answer: D**
+Explanation: This is Single-Table Design or the core table + index pattern. The base table with PK=userId, SK=timestamp supports the "posts per user in chronological order" lookup. For hashtag search, design a separate GSI (PK=hashtag, SK=timestamp) or split out a hashtag table. The like count is managed as an item attribute with an Atomic Counter (ADD likesCount :1). Three separate tables (B) require multiple network round trips when combining several patterns.
 
 ---
 
 **Question 7.** What is the correct way to handle it when LastEvaluatedKey is returned from a DynamoDB Query operation?
 
-A) You can process only the first page and ignore LastEvaluatedKey
-B) Set LastEvaluatedKey as ExclusiveStartKey and run the next Query, repeating until there is no LastEvaluatedKey
-C) Use LastEvaluatedKey as the Limit parameter
-D) If LastEvaluatedKey is returned, an error has occurred
+A) If LastEvaluatedKey is returned, an error has occurred
+B) Use LastEvaluatedKey as the Limit parameter
+C) Set LastEvaluatedKey as ExclusiveStartKey and run the next Query, repeating until there is no LastEvaluatedKey
+D) You can process only the first page and ignore LastEvaluatedKey
 
-**Answer: B**
+**Answer: C**
 Explanation: A DynamoDB Query returns at most 1 MB of data at a time. If the result exceeds 1 MB or reaches the Limit parameter, LastEvaluatedKey is returned. Passing this key as the ExclusiveStartKey of the next Query lets you continue from where it stopped. If there is no LastEvaluatedKey, it is the last page. Failing to handle pagination causes a bug in which only part of the full data is processed — a mistake that is especially common in Lambda functions.
 
 ---

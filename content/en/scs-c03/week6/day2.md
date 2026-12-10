@@ -373,12 +373,12 @@ S3 data protection has four axes: **encryption (what locks it), immutability (ca
 
 **Question 1.** What is the most fundamental reason to choose SSE-KMS over SSE-S3?
 
-A) SSE-KMS uses a stronger encryption algorithm  
-B) It separates data access (s3:GetObject) and key access (kms:Decrypt) into independent authorization gates, so key usage can be controlled and audited separately  
-C) SSE-KMS is cheaper  
-D) SSE-S3 does not support versioning  
+A) It separates data access (s3:GetObject) and key access (kms:Decrypt) into independent authorization gates, so key usage can be controlled and audited separately  
+B) SSE-KMS is cheaper  
+C) SSE-S3 does not support versioning  
+D) SSE-KMS uses a stronger encryption algorithm  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Both modes use AES-256, so the algorithm strength is the same. The difference is the separation of key access control. SSE-KMS controls decryption permission through the KMS key policy independently of S3 permissions, and key usage is recorded in CloudTrail for auditing. SSE-KMS incurs additional KMS call costs, so it is not cheaper, and versioning is unrelated to the encryption mode.
 
 ---
@@ -386,11 +386,11 @@ Explanation: Both modes use AES-256, so the algorithm strength is the same. The 
 **Question 2.** A high-traffic bucket that uses SSE-KMS experiences KMS ThrottlingException errors and a cost spike. What is the most appropriate solution?
 
 A) Change the encryption to SSE-S3  
-B) Enable the S3 Bucket Key to replace per-object KMS calls with bucket-level key derivation  
-C) Disable the KMS key  
-D) Switch to DSSE-KMS  
+B) Disable the KMS key  
+C) Switch to DSSE-KMS  
+D) Enable the S3 Bucket Key to replace per-object KMS calls with bucket-level key derivation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The S3 Bucket Key obtains a bucket-level short-lived key from KMS once, and S3 derives per-object data keys locally, reducing KMS API calls by up to 99% - easing both throttling and cost. Switching to SSE-S3 loses key control and auditing, and DSSE-KMS actually increases KMS calls and is not compatible with the Bucket Key. Disabling the key blocks decryption.
 
 ---
@@ -409,24 +409,24 @@ Explanation: Object Lock in Compliance mode provides true immutability, where ev
 
 **Question 4.** A bucket policy allows anonymous public read (`Principal: *`, `s3:GetObject`), yet access from outside is denied. What is the most likely cause?
 
-A) SSE-KMS encryption  
-B) Block Public Access is enabled at the account/bucket level and is nullifying the public policy  
-C) Versioning is turned off  
-D) An object lock is applied  
+A) Versioning is turned off  
+B) An object lock is applied  
+C) SSE-KMS encryption  
+D) Block Public Access is enabled at the account/bucket level and is nullifying the public policy  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Block Public Access is a higher-level guardrail that takes precedence over public settings in ACLs and bucket policies. If BPA's `BlockPublicPolicy`/`RestrictPublicBuckets` is on, the public bucket policy is ignored and anonymous access is denied. Encryption, versioning, and object lock are not causes of blocking anonymous reads. The recommended pattern is to keep BPA on and serve private S3 through CloudFront+OAC.
 
 ---
 
 **Question 5.** After deleting many objects in a bucket with versioning enabled, storage costs have not decreased. What is the most appropriate action?
 
-A) Disable versioning  
-B) Use a lifecycle policy to expire noncurrent versions and clean up expired delete markers after a set number of days  
-C) Enable BPA  
-D) Apply Object Lock Compliance  
+A) Use a lifecycle policy to expire noncurrent versions and clean up expired delete markers after a set number of days  
+B) Enable BPA  
+C) Apply Object Lock Compliance  
+D) Disable versioning  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In a versioned bucket, a delete does not erase the actual data but adds a delete marker, and the previous versions remain and continue to incur cost. You must expire noncurrent versions with a lifecycle policy and clean up expired delete markers for the storage to actually be reclaimed. Versioning cannot be disabled (it can only be suspended), BPA and Object Lock are unrelated to cost reclamation, and Object Lock in fact prevents deletion.
 
 ---

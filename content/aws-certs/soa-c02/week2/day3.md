@@ -309,24 +309,24 @@ D) `parse @message | stats sum(@duration)`
 
 **문제 2.** 운영자가 모든 HTTP 요청마다 PutMetricData를 호출해 API 비용이 폭증했다. 가장 적합한 대안은?
 
-A) PutMetricData를 batch로 묶음
-B) Embedded Metric Format (EMF) — console.log 한 줄로 메트릭 자동 추출, API 비용 zero
-C) S3에 메트릭 저장 후 매시간 일괄 발행
-D) CloudWatch Logs Subscription Filter
+A) Embedded Metric Format (EMF) — console.log 한 줄로 메트릭 자동 추출, API 비용 zero
+B) S3에 메트릭 저장 후 매시간 일괄 발행
+C) CloudWatch Logs Subscription Filter
+D) PutMetricData를 batch로 묶음
 
-**정답: B**
+**정답: A**
 해설: EMF는 로그에 JSON으로 메트릭 임베드, CloudWatch가 자동 메트릭 추출. API 비용 0. PowerTools 라이브러리(Python/Java/TS)가 자동 생성. 시험에서 "비용 효율적 메트릭" 키워드는 거의 항상 EMF.
 
 ---
 
 **문제 3.** Insights 쿼리가 1주일 범위에서 너무 느리고 비싸다. 가장 효과적인 개선 순서는?
 
-A) `fields *`로 모든 필드 선택
-B) 시간 범위를 좁히고 `filter`를 쿼리 앞쪽에 두고 필요한 `fields`만 명시
-C) `sort` 추가
-D) Log Group 자체를 줄임
+A) 시간 범위를 좁히고 `filter`를 쿼리 앞쪽에 두고 필요한 `fields`만 명시
+B) `sort` 추가
+C) Log Group 자체를 줄임
+D) `fields *`로 모든 필드 선택
 
-**정답: B**
+**정답: A**
 해설: Insights 비용은 스캔된 GB. 시간 범위 축소 + filter pushdown + 필요한 fields만이 가장 효과적. 1시간 → 6시간 → 24시간 단계적 확장이 표준.
 
 ---
@@ -346,11 +346,11 @@ D) 메트릭 보존 기간이 영구
 **문제 5.** Lambda Cold Start 비율을 5분 단위로 추적하는 쿼리는?
 
 A) `filter @message like /COLD/`
-B) `filter @type = "REPORT" | stats sum(strcontains(@message, "Init Duration")) / count(*) * 100 as coldPct by bin(5m)`
+B) Logs Insights로는 불가, X-Ray 사용
 C) `select cold_start_count from logs`
-D) Logs Insights로는 불가, X-Ray 사용
+D) `filter @type = "REPORT" | stats sum(strcontains(@message, "Init Duration")) / count(*) * 100 as coldPct by bin(5m)`
 
-**정답: B**
+**정답: D**
 해설: Lambda REPORT 라인에서 cold start는 `Init Duration:` 텍스트 포함 여부로 판별(웜 스타트엔 없음). `@initDuration` 자동 필드를 활용해 `filter @initDuration > 0 | stats count(*) by bin(5m)`도 가능. 시간 빈으로 비율 추적.
 
 ---
@@ -370,11 +370,11 @@ D) A와 C 모두 표준 방법
 **문제 7.** 여러 계정의 메트릭과 로그를 한 콘솔에서 보려면?
 
 A) 각 계정 콘솔에 일일이 로그인
-B) CloudWatch Cross-Account Observability + Monitoring Account에 Sink, 각 워크로드 계정에서 Source 연결
+B) 모든 계정의 IAM Role을 통합
 C) S3로 모든 로그 export 후 Athena
-D) 모든 계정의 IAM Role을 통합
+D) CloudWatch Cross-Account Observability + Monitoring Account에 Sink, 각 워크로드 계정에서 Source 연결
 
-**정답: B**
+**정답: D**
 해설: CloudWatch Observability Access Manager(2022)로 Monitoring Account에 sink, 각 워크로드 계정에서 source 연결. 한 콘솔에서 전 계정 메트릭/로그/X-Ray trace 통합. Organization 전체 자동 enrollment 옵션도 있다.
 
 ---
@@ -382,9 +382,9 @@ D) 모든 계정의 IAM Role을 통합
 **문제 8.** VPC Flow Logs를 Insights로 분석해 가장 많이 REJECT 당하는 IP를 찾으려면?
 
 A) `filter action = "REJECT" | stats count(*) by srcaddr`
-B) `parse @message "* * * * * * * * * * * * * *" as ... | filter action = "REJECT" | stats sum(bytes) by src | sort sum desc`
+B) X-Ray
 C) Athena 쿼리
-D) X-Ray
+D) `parse @message "* * * * * * * * * * * * * *" as ... | filter action = "REJECT" | stats sum(bytes) by src | sort sum desc`
 
-**정답: B**
-해설: VPC Flow Logs는 space-delimited 텍스트라 `parse`로 필드를 추출해야 한다. 단순 `action = "REJECT"`는 필드명이 자동 인식 안 됨(parse 전엔 @message 안의 한 문자열). 대량 분석이면 S3 + Athena가 더 효율적이지만, Insights 사용 시 정답은 B.
+**정답: D**
+해설: VPC Flow Logs는 space-delimited 텍스트라 `parse`로 필드를 추출해야 한다. 단순 `action = "REJECT"`는 필드명이 자동 인식 안 됨(parse 전엔 @message 안의 한 문자열). 대량 분석이면 S3 + Athena가 더 효율적이지만, Insights 사용 시 정답은 D.

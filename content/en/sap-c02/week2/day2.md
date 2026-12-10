@@ -1,6 +1,6 @@
 # Day 2 - Service Control Policy: The Ceiling as a Thinking Tool
 
-90% of the people who walk into the exam understanding SCP as an "authorization policy" miss Domain 1. The essence of SCP fits in one sentence — **"An SCP never grants permissions. It only sets the maximum limit (ceiling) of the permissions that can be allowed."** If you do not truly understand this one sentence, you will be confused every time the Pro exam shows a scenario that asks "which of these 4 SCP statements is correct."
+90% of the people who walk into the exam understanding SCP as an "authorization policy" miss the governance domain (SAP-C03 Domain 2). The essence of SCP fits in one sentence — **"An SCP never grants permissions. It only sets the maximum limit (ceiling) of the permissions that can be allowed."** If you do not truly understand this one sentence, you will be confused every time the Pro exam shows a scenario that asks "which of these 4 SCP statements is correct."
 
 Before SCPs appeared, there was no way to force "the root user of every account cannot do X" in a multi-account environment. IAM policies only apply to IAM Users/Roles inside an account, and they let root pass through. AWS Config Rules only detect violations after the fact; they do not block anything. So security teams had to build complex automation of their own: Lambda + Config + alarms + automatic cleanup. When SCPs arrived together with Organizations in 2017, this became simple. **Attach an SCP to an OU or an account, and every Principal in it (root included) is unable to perform any action the SCP does not allow.**
 
@@ -241,6 +241,8 @@ The sentence "an SCP blocks everything in the OU" is not accurate. There are cle
 | **Requests made on your behalf by an AWS service principal** | The requester is a service, not an IAM Principal | A service-level Deny so that the service cannot be used |
 | **Access by an Org-external Principal through a resource policy** | SCPs only constrain Principals **inside** the Org | **RCP** or resource policy conditions |
 
+![SCPs do not reach the management account, service-linked roles, requests a service principal makes for you, or outside principals using a resource policy, so each needs its own cover.](/diagrams/en/sap-c02-w2-d2-scp-blind-spots.svg)
+
 The fourth exception is the one people get wrong most often. The statement "we attached an SCP to our OU that forbids external S3 sharing, so we are safe" is wrong. An SCP only decides **what the IAM Principals of my accounts can do**. The path where a Principal from an external account comes in through `Principal: "*"` in our bucket policy is outside the SCP. What plugs this hole is the 2024 **RCP**. When "block external sharing" appears on the exam, you should first think of RCP, bucket policies, and S3 Block Public Access — not SCP.
 
 ## A Hidden Constraint of SCP Syntax: Allow Statements Cannot Use Conditions
@@ -432,24 +434,24 @@ In the next article we look at **AWS Control Tower and Landing Zone**, which att
 
 **Question 1.** Which statement about SCP is correct?
 
-A) Grants IAM permissions
-B) Applies to Management accounts
-C) Sets maximum limit (ceiling), not granting authorization
-D) Applies differently per region
+A) Applies differently per region
+B) Grants IAM permissions
+C) Applies to Management accounts
+D) Sets maximum limit (ceiling), not granting authorization
 
-**Answer: C**
+**Answer: D**
 Explanation: SCP is ceiling. Intersects with IAM policy. Doesn't apply to Management (intentional). Same SCP applies identically to all regions; region differentiation handled via Condition (`aws:RequestedRegion`).
 
 ---
 
 **Question 2.** Remove FullAWSAccess SCP on new OU, attach Allow-list with EC2 only. Result?
 
-A) No effect
-B) All OU accounts: EC2 OK, S3·DynamoDB etc. implicit Deny
+A) Org deleted
+B) No effect
 C) Management account only Deny
-D) Org deleted
+D) All OU accounts: EC2 OK, S3·DynamoDB etc. implicit Deny
 
-**Answer: B**
+**Answer: D**
 Explanation: SCP needs explicit Allow to work. Without FullAWSAccess, implicit Deny on unlisted actions. Even if IAM grants S3 Allow, SCP block takes priority.
 
 ---
@@ -457,69 +459,69 @@ Explanation: SCP needs explicit Allow to work. Without FullAWSAccess, implicit D
 **Question 3.** Korea data sovereignty: ap-northeast-2 only. Which SCP?
 
 A) Allow `aws:RequestedRegion = ap-northeast-2`
-B) Deny `aws:RequestedRegion != ap-northeast-2` + NotAction exceptions for global services (IAM, Org, Route53, CloudFront, GA, WAF)
+B) NACL
 C) Resource Policy
-D) NACL
+D) Deny `aws:RequestedRegion != ap-northeast-2` + NotAction exceptions for global services (IAM, Org, Route53, CloudFront, GA, WAF)
 
-**Answer: B**
+**Answer: D**
 Explanation: Deny pattern + global service NotAction exceptions standard. Global services routed to us-east-1 or are global, need exceptions or OU becomes non-functional. Without them, even `iam:CreateRole` blocked.
 
 ---
 
 **Question 4.** Prevent attacker disabling CloudTrail. Best?
 
-A) IAM policy only
-B) SCP with `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` explicit Deny
-C) Network ACL
-D) WAF
+A) WAF
+B) IAM policy only
+C) SCP with `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` explicit Deny
+D) Network ACL
 
-**Answer: B**
+**Answer: C**
 Explanation: SCP Deny — no IAM policy can break SCP. Standard baseline after Equifax (2017). Prevents post-breach log tampering. A leaves root and future Roles with gaps.
 
 ---
 
 **Question 5.** Auto-allow new AWS services launched? Which SCP strategy?
 
-A) Allow-list
-B) Deny-list (FullAWSAccess + specific action Deny)
-C) Resource Policy
-D) Permission Boundary
+A) Resource Policy
+B) Permission Boundary
+C) Allow-list
+D) Deny-list (FullAWSAccess + specific action Deny)
 
-**Answer: B**
+**Answer: D**
 Explanation: Deny-list auto-allows new services. AWS launches 100+ yearly. Allow-list needs updates. Trade-off: new service attack surface risk → company must mandate pre-review. AWS itself recommends Deny-list.
 
 ---
 
 **Question 6.** Pre-validate SCP works correctly? Best?
 
-A) Attach directly to operating OU, monitor
-B) PolicyStaging OU (1 test account), validate + IAM Policy Simulator
-C) IAM User add
-D) Permission Boundary workaround
+A) Permission Boundary workaround
+B) IAM User add
+C) Attach directly to operating OU, monitor
+D) PolicyStaging OU (1 test account), validate + IAM Policy Simulator
 
-**Answer: B**
+**Answer: D**
 Explanation: PolicyStaging OU standard validation. IAM Policy Simulator supports Org SCP since 2020. AWS Access Analyzer Policy Generation also analyzes CloudTrail 90-day data.
 
 ---
 
 **Question 7.** SaaS: company-external Principal cannot access ANY S3 bucket in OU. One-place policy block. Best?
 
-A) Per-bucket Bucket Policy
-B) Lambda monitor
-C) Resource Control Policy (RCP) OU-level attach (`aws:PrincipalOrgID != o-xxxx` Deny)
-D) GuardDuty alert
+A) Lambda monitor
+B) GuardDuty alert
+C) Per-bucket Bucket Policy
+D) Resource Control Policy (RCP) OU-level attach (`aws:PrincipalOrgID != o-xxxx` Deny)
 
-**Answer: C**
+**Answer: D**
 Explanation: RCP (2024) Resource-side restriction. Define once, apply to all OU resources. Prevents 2017 Verizon·Accenture S3 public accidents structurally. SCP is Principal-side, RCP is Resource-side — complementary.
 
 ---
 
 **Question 8.** MFA-force SCP uses `BoolIfExists` not `Bool`. Why?
 
-A) Performance
-B) MFA key missing from request → `Bool` doesn't match → Deny doesn't work. `BoolIfExists` matches both key-present and key-absent cases
+A) Multi-region support
+B) Performance
 C) Cost
-D) Multi-region support
+D) MFA key missing from request → `Bool` doesn't match → Deny doesn't work. `BoolIfExists` matches both key-present and key-absent cases
 
-**Answer: B**
+**Answer: D**
 Explanation: Subtle difference but decides SCP function. SAML/some auth paths may lack `aws:MultiFactorAuthPresent` key entirely. `Bool` skips evaluation when key missing. `BoolIfExists` evaluates both cases → Deny both.

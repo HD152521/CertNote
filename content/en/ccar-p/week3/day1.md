@@ -75,21 +75,21 @@ Explanation: A prompt is also a configuration value that determines model behavi
 **Question 2.** When an organization uses several model families and versions together, what should it do in prompt asset management?
 
 A) Force the exact same prompt onto every model  
-B) Document the per-model prompt differences and the list that needs re-evaluation when a model changes  
-C) Ignore per-model differences and write only for the latest model  
-D) Never edit prompts even when the model changes  
+B) Ignore per-model differences and write only for the latest model  
+C) Never edit prompts even when the model changes  
+D) Document the per-model prompt differences and the list that needs re-evaluation when a model changes  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The same prompt can behave differently by model family and version, so documenting the per-model differences and the re-evaluation list makes root-cause analysis and maintenance easier.
 
 ---
 
 **Question 3.** From the perspective of prompt leakage and injection, which rule should be followed when writing a system prompt?
 
-A) Include the full text of internal policies or unreleased business information so the model answers more accurately  
-B) Explicitly exclude categories of sensitive information, and separate sections so external input is not interpreted as instructions  
+A) Changing prompts often without review has nothing to do with leakage risk  
+B) Include the full text of internal policies or unreleased business information so the model answers more accurately  
 C) Merge user messages and the system prompt into one without distinction and pass them along  
-D) Changing prompts often without review has nothing to do with leakage risk  
+D) Explicitly exclude categories of sensitive information, and separate sections so external input is not interpreted as instructions  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Sensitive information must be excluded from the system prompt, and external input and instructions must be separated into sections to reduce leakage and injection risk. Putting sensitive information in as is, or mixing input with instructions, raises the risk.

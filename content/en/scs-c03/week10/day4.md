@@ -343,12 +343,12 @@ An axis that must be pointed out when viewing IR at the organizational level is 
 
 **Question 1.** Why is it most appropriate to perform Eradication before Recovery in the NIST IR lifecycle?
 
-A) Recovery is more expensive, so it should be postponed  
-B) Because restoring normal operations without fully removing the threat (backdoors, malware) causes immediate re-compromise  
-C) Because AWS only allows that order  
-D) Because eradication cannot be automated  
+A) Because restoring normal operations without fully removing the threat (backdoors, malware) causes immediate re-compromise  
+B) Because AWS only allows that order  
+C) Because eradication cannot be automated  
+D) Recovery is more expensive, so it should be postponed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Recovering while skipping eradication leads to immediate re-compromise through the remaining backdoors and malware. That is why the order is mandatory: contain to stop the spread, eradicate to fully remove the threat, and then recover to restore normal operations. Cost, AWS enforcement, and whether it can be automated are not grounds for the order.
 
 ---
@@ -367,22 +367,22 @@ Explanation: The automation/human boundary is decided by clarity, reversibility,
 
 **Question 3.** We want automated containment to run immediately, but require approval from the IR lead before irreversible actions such as terminating a production instance. What is the appropriate mechanism in SSM Automation?
 
-A) Invoke Lambda twice  
-B) Insert an aws:approve step in the middle of the runbook so that the termination step proceeds only after the designated approver approves  
+A) Insert an aws:approve step in the middle of the runbook so that the termination step proceeds only after the designated approver approves  
+B) Invoke Lambda twice  
 C) Add a security group rule  
 D) A CloudTrail alarm  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The aws:approve action in SSM Automation inserts a human approval gate in the middle of the runbook flow, so the next (high-impact) step proceeds only when the designated approver approves. This is the standard mechanism in graduated automation for combining automated containment with human approval of irreversible actions. The others do not provide an approval gate.
 
 ---
 
 **Question 4.** What is most appropriate to have in place in a cloud environment during the Preparation phase of the NIST IR lifecycle?
 
-A) Turn on CloudTrail after an incident occurs  
+A) Terminate all instances in advance  
 B) Build in advance, before incidents, the logging and detection foundation such as CloudTrail, VPC Flow Logs, and GuardDuty, the isolation security group, forensic account, and evidence bucket, and the runbooks and break-glass role  
 C) Do nothing in the Preparation phase  
-D) Terminate all instances in advance  
+D) Turn on CloudTrail after an incident occurs  
 
 **Answer: B**  
 Explanation: Preparation is the phase of building response capability before an incident. Without logs, post-incident analysis is impossible, so you must have CloudTrail, Flow Logs, GuardDuty, the isolation and forensic infrastructure, runbooks, and a break-glass role in advance. Enabling logging after the incident, or doing nothing or terminating indiscriminately, is inappropriate.
@@ -391,12 +391,12 @@ Explanation: Preparation is the phase of building response capability before an 
 
 **Question 5.** In the Post-Incident phase, which key metrics and activities are most appropriate to track to improve the IR program?
 
-A) Look only at the cost per instance hour  
-B) Measure MTTD, MTTR, and dwell time, analyze the timeline and root cause with CloudTrail/Detective, feed lessons back into runbooks and controls, and fulfill regulatory reporting obligations  
+A) Delete all logs immediately  
+B) Look only at the cost per instance hour  
 C) Forget the incident and move on to the next task  
-D) Delete all logs immediately  
+D) Measure MTTD, MTTR, and dwell time, analyze the timeline and root cause with CloudTrail/Detective, feed lessons back into runbooks and controls, and fulfill regulatory reporting obligations  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The post-incident phase finds bottlenecks with metrics such as MTTD/MTTR/dwell time, analyzes the timeline and root cause with CloudTrail and Detective, feeds lessons back into the Preparation phase (runbooks and controls), and fulfills regulatory obligations such as breach notification. Looking only at cost, forgetting the incident, or deleting evidence logs all run counter to improvement and legal requirements.
 
 ---

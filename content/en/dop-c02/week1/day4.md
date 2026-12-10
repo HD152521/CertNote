@@ -357,70 +357,70 @@ The next post wraps up Week 1: we'll comprehensively review the first week's mat
 
 A) Because AWS recommends it
 B) Blast radius isolation, service quota separation, overcoming the limits of IAM policies, and compliance requirements
-C) Cost savings
-D) Performance improvement
+C) Performance improvement
+D) Cost savings
 
 **Answer: B**
-Explanation: The essential value of multi-account is ① blast radius isolation (minimizing the impact scope of mistakes) ② Service Quota separation (per-account limits) ③ overcoming IAM's limits (complex permissions are hard to express) ④ compliance (PCI-DSS, HIPAA isolation requirements). C — if anything, multi-account can slightly increase cost (shared resources like NAT, Transit Gateway); D is unrelated to performance.
+Explanation: The essential value of multi-account is ① blast radius isolation (minimizing the impact scope of mistakes) ② Service Quota separation (per-account limits) ③ overcoming IAM's limits (complex permissions are hard to express) ④ compliance (PCI-DSS, HIPAA isolation requirements). D — if anything, multi-account can slightly increase cost (shared resources like NAT, Transit Gateway); C is unrelated to performance.
 
 ---
 
 **Question 2.** What is the essential characteristic that distinguishes an SCP from an IAM policy?
 
-A) SCPs have lower priority than IAM
-B) An SCP is a guardrail effective only for deny, and it grants no permissions
-C) SCPs can only be applied per-user
-D) SCPs are a means of granting cross-account permissions
+A) An SCP is a guardrail effective only for deny, and it grants no permissions
+B) SCPs have lower priority than IAM
+C) SCPs are a means of granting cross-account permissions
+D) SCPs can only be applied per-user
 
-**Answer: B**
-Explanation: An SCP is a **guardrail**, not a permission grant. Even if the SCP says `Allow`, permissions must be granted separately in IAM. The real power of an SCP is `Deny` — even if IAM allows it, an SCP Deny blocks it. A is backwards (SCPs are evaluated before IAM), C is factually wrong (they apply at the OU/account level), D is wrong (cross-account is STS AssumeRole + trust policy).
+**Answer: A**
+Explanation: An SCP is a **guardrail**, not a permission grant. Even if the SCP says `Allow`, permissions must be granted separately in IAM. The real power of an SCP is `Deny` — even if IAM allows it, an SCP Deny blocks it. B is backwards (SCPs are evaluated before IAM), D is factually wrong (they apply at the OU/account level), C is wrong (cross-account is STS AssumeRole + trust policy).
 
 ---
 
 **Question 3.** A company is building multi-account CI/CD. Where should the pipeline live?
 
-A) A separate pipeline in each environment account (dev/staging/prod)
-B) All pipelines in the prod account, deploying to the other accounts
+A) All pipelines in the prod account, deploying to the other accounts
+B) A separate pipeline in each environment account (dev/staging/prod)
 C) The pipeline in a separate Shared Services account, deploying to each environment account via a cross-account role
 D) A union of the pipelines from all environment accounts
 
 **Answer: C**
-Explanation: The Hub-Spoke model is the standard. Put the pipeline in a Shared Services account (Hub), and each environment account (Spoke) provides a cross-account deploy role that the hub assumes for deployment. Reasons: ① consistency (managed in one place) ② security (minimizing prod account permissions) ③ centralized change management. A breaks consistency, B makes the prod account's permissions too powerful, D is meaningless.
+Explanation: The Hub-Spoke model is the standard. Put the pipeline in a Shared Services account (Hub), and each environment account (Spoke) provides a cross-account deploy role that the hub assumes for deployment. Reasons: ① consistency (managed in one place) ② security (minimizing prod account permissions) ③ centralized change management. B breaks consistency, A makes the prod account's permissions too powerful, D is meaningless.
 
 ---
 
 **Question 4.** Of the three mechanisms for cross-account resource access, which scenario best fits RAM (Resource Access Manager)?
 
-A) Sharing an S3 bucket
-B) Sharing network resources such as Transit Gateways and VPC Subnets
+A) Sharing network resources such as Transit Gateways and VPC Subnets
+B) Sharing a Lambda function
 C) Sharing an IAM Role
-D) Sharing a Lambda function
+D) Sharing an S3 bucket
 
-**Answer: B**
+**Answer: A**
 Explanation: RAM's primary use is **network/shared infrastructure resources** — Transit Gateway, VPC Subnet, License Manager, Route 53 Resolver, Glue Catalog, and so on. S3 is solved with bucket policies, IAM Roles with trust policies, Lambda with resource policies. On the exam, "share a Transit Gateway across multiple accounts" scenarios almost always have RAM as the answer.
 
 ---
 
 **Question 5.** What is the essential advantage of an Organization Trail?
 
-A) Cost savings
-B) Central storage of every member account's CloudTrail events in one S3 bucket — a single source of truth plus tamper prevention
+A) Central storage of every member account's CloudTrail events in one S3 bucket — a single source of truth plus tamper prevention
+B) Cost savings
 C) Faster API calls
 D) Automatic cross-region replication
 
-**Answer: B**
+**Answer: A**
 Explanation: An Organization Trail is a single trail in the management account that captures every member account's API calls and stores them in the Log Archive account's S3 bucket. SCPs block tampering with that bucket, guaranteeing the integrity of the audit trail. No one in a member account can disable or delete their own trail (blocked by SCP). On the exam, the keyword "tamper-proof audit" almost always means this pattern.
 
 ---
 
 **Question 6.** Why does ExternalId go into a cross-account role's trust policy?
 
-A) Faster authentication
-B) To prevent the confused deputy problem — isolating so that other customers of the same SaaS cannot access our resources
-C) IAM cost savings
-D) Enforcing MFA
+A) IAM cost savings
+B) Enforcing MFA
+C) Faster authentication
+D) To prevent the confused deputy problem — isolating so that other customers of the same SaaS cannot access our resources
 
-**Answer: B**
+**Answer: D**
 Explanation: When a SaaS (Datadog, PagerDuty, etc.) accesses multiple customers' AWS accounts cross-account, the same SaaS AWS account becomes the deputy for all customers. If one customer's ExternalId were placed in another customer's role trust policy, improper access would be possible. The ExternalId is issued as a secret known only to that customer. It originates from Norm Hardy's 1988 confused deputy paper. On the exam, the keyword "third-party SaaS integration security" means ExternalId.
 
 ---
@@ -439,10 +439,10 @@ Explanation: The Landing Zone's three standard accounts — ① **Management** (
 
 **Question 8.** A company applied an SCP to "block all AWS operations outside the ap-northeast-2 region," and then IAM users could no longer create IAM policies in the console. What is the cause?
 
-A) An SCP priority problem
-B) The SCP's Deny also blocked global services (IAM, CloudFront, Route 53)
-C) A Control Tower conflict
-D) MFA required
+A) A Control Tower conflict
+B) An SCP priority problem
+C) MFA required
+D) The SCP's Deny also blocked global services (IAM, CloudFront, Route 53)
 
-**Answer: B**
+**Answer: D**
 Explanation: IAM, Route 53, and CloudFront are **global services** with no concept of region. When applying a region restriction in an SCP, if you don't exclude global services via `NotAction`, even IAM operations get blocked. The correct pattern is `NotAction: ["iam:*", "organizations:*", "cloudfront:*", "route53:*", "support:*", "s3:ListAllMyBuckets"]`. A frequent SCP trap on the exam.

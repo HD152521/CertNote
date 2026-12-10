@@ -284,12 +284,12 @@ Explanation: The private key of an ACM public certificate cannot be exported, so
 
 **Question 2.** Automatic certificate renewal silently fails, causing repeated outages from expiration. What is the most appropriate combination to prevent recurrence?
 
-A) Switch to email validation and manually check at every renewal  
-B) Use DNS validation to enable unattended automatic renewal, and alert on imminent expiration with EventBridge/CloudWatch DaysToExpiry  
+A) Use DNS validation to enable unattended automatic renewal, and alert on imminent expiration with EventBridge/CloudWatch DaysToExpiry  
+B) Switch to email validation and manually check at every renewal  
 C) Manually reissue the certificate every year  
 D) Store the certificate in Secrets Manager  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: With DNS validation, the CNAME record persists, so ACM can re-verify domain control unattended and renew automatically. In addition, alerting on imminent expiration and renewal failures with EventBridge events or the CloudWatch DaysToExpiry metric prevents silent failures. Email validation and manual reissuance run against automation, and Secrets Manager is unrelated to ACM renewal.
 
 ---
@@ -298,8 +298,8 @@ Explanation: With DNS validation, the CNAME record persists, so ACM can re-verif
 
 A) Amazon Macie sensitive data discovery job  
 B) AWS Config rule  
-C) GuardDuty  
-D) ACM  
+C) ACM  
+D) GuardDuty  
 
 **Answer: A**  
 Explanation: Macie scans the contents of S3 objects, detects and classifies sensitive data such as credit card numbers using managed identifiers, and generates findings. AWS Config only evaluates resource configuration compliance and does not look at object contents, GuardDuty specializes in threat detection (anomalous behavior), and ACM is a certificate management service.
@@ -308,21 +308,21 @@ Explanation: Macie scans the contents of S3 objects, detects and classifies sens
 
 **Question 4.** You want to detect PII stored inside an RDS database. You tried to use Macie, but it is not appropriate. Why?
 
-A) Macie is too expensive  
-B) Macie is S3-only and cannot scan data inside RDS/DynamoDB/EBS  
-C) Macie cannot detect PII  
+A) Macie cannot detect PII  
+B) Macie is too expensive  
+C) Macie is S3-only and cannot scan data inside RDS/DynamoDB/EBS  
 D) Macie works only in us-east-1  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Macie's sensitive data discovery scope is limited to S3 objects. Data inside RDS, DynamoDB, and EBS is not a scan target, so it is inappropriate for "detecting PII inside a database." Macie's main function is PII detection, it operates in multiple Regions, and cost can be controlled with targeted scans, so these are not the key reason.
 
 ---
 
 **Question 5.** When sensitive data is uploaded to a public S3 bucket, you want to detect it immediately and automatically make the bucket private. What is the correct architecture?
 
-A) Macie detects and also performs automatic remediation on its own  
+A) ACM monitors the bucket and remediates it  
 B) Macie generates a finding → an EventBridge rule catches it → Lambda applies BPA and corrects the bucket policy  
-C) ACM monitors the bucket and remediates it  
+C) Macie detects and also performs automatic remediation on its own  
 D) S3 versioning automatically prevents public exposure  
 
 **Answer: B**  

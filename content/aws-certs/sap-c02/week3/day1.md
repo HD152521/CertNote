@@ -289,11 +289,11 @@ D) Cloud Front를 중계자로 사용한다
 **문제 3.** 회사가 TGW를 생성할 때 `DefaultRouteTableAssociation=enable`로 생성했다. 이후 격리 패턴을 구현하기 위해 새 Route Table을 만들었다. 기존에 생성된 VPC Attachment들의 동작은?
 
 A) 기존 Attachment는 자동으로 새 Route Table로 마이그레이션된다
-B) 기존 Attachment는 기본 Route Table에 남아 있어 격리 패턴이 의도대로 동작하지 않을 수 있다
-C) 기존 Attachment는 라우팅이 중단된다
-D) 기존 Attachment는 삭제하고 다시 생성해야 한다
+B) 기존 Attachment는 라우팅이 중단된다
+C) 기존 Attachment는 삭제하고 다시 생성해야 한다
+D) 기존 Attachment는 기본 Route Table에 남아 있어 격리 패턴이 의도대로 동작하지 않을 수 있다
 
-**정답: B**
+**정답: D**
 해설: `DefaultRouteTableAssociation=enable`로 생성된 TGW에 Attach된 VPC는 기본 Route Table에 자동 Association된다. 이후에 새 Route Table을 만들어도 기존 Attachment는 기본 RT에 그대로 남는다. 격리 패턴을 완성하려면 기존 Attachment를 기본 RT에서 dis-associate하고 새 RT에 associate해야 하며, 이 과정에서 잠깐 라우팅이 끊어질 수 있다. 따라서 새 TGW를 설계할 때는 처음부터 `DefaultRouteTableAssociation=disable`로 생성하고 수동으로 RT를 관리하는 것이 권장된다.
 
 ---
@@ -313,24 +313,24 @@ D) Egress VPC에 NAT Gateway를 각 AZ당 하나씩 추가하고 각 스포크 V
 **문제 5.** 온프레미스에서 Cisco SD-WAN을 운영하는 기업이 AWS TGW와 동적 BGP 라우팅으로 연결하려 한다. 가장 적합한 방식은?
 
 A) Site-to-Site VPN (IKEv2) + BGP
-B) TGW Connect (GRE 터널 + BGP)
+B) VPC Peering + 정적 라우트
 C) Direct Connect (Private VIF) + BGP
-D) VPC Peering + 정적 라우트
+D) TGW Connect (GRE 터널 + BGP)
 
-**정답: B**
-해설: TGW Connect는 SD-WAN 어플라이언스를 GRE 터널로 TGW에 연결하고, 그 위에서 BGP 세션을 맺어 동적 라우팅을 교환하는 SD-WAN 통합 전용 기능이다. Site-to-Site VPN도 BGP를 지원하지만, SD-WAN 어플라이언스는 보통 GRE 기반의 TGW Connect가 더 자연스러운 통합 방식이고 ECMP로 대역폭을 높일 수 있다(A는 가능하지만 B가 더 최적). Direct Connect는 물리적 전용선으로 온프레미스↔AWS 연결이지만, SD-WAN과의 동적 통합에는 TGW Connect가 더 적합하다(C는 대역폭은 높지만 SD-WAN 동적 통합의 표준 답은 아님). VPC Peering은 VPC 간 연결이지 온프레미스 연결 기술이 아니다(D 오답).
+**정답: D**
+해설: TGW Connect는 SD-WAN 어플라이언스를 GRE 터널로 TGW에 연결하고, 그 위에서 BGP 세션을 맺어 동적 라우팅을 교환하는 SD-WAN 통합 전용 기능이다. Site-to-Site VPN도 BGP를 지원하지만, SD-WAN 어플라이언스는 보통 GRE 기반의 TGW Connect가 더 자연스러운 통합 방식이고 ECMP로 대역폭을 높일 수 있다(A는 가능하지만 D가 더 최적). Direct Connect는 물리적 전용선으로 온프레미스↔AWS 연결이지만, SD-WAN과의 동적 통합에는 TGW Connect가 더 적합하다(C는 대역폭은 높지만 SD-WAN 동적 통합의 표준 답은 아님). VPC Peering은 VPC 간 연결이지 온프레미스 연결 기술이 아니다(B 오답).
 
 ---
 
 **문제 6.** 한 기업이 TGW를 도입하면서 특정 스포크 VPC가 다른 특정 VPC와 절대 통신하지 못하게 해야 한다. TGW Route Table의 Propagation은 이미 설정되어 있다. 추가로 취할 수 있는 조치는?
 
-A) 해당 VPC의 Security Group에서 상대방 VPC CIDR를 차단
-B) TGW Route Table에 상대방 VPC CIDR에 대한 Blackhole 라우트 추가
-C) 두 VPC 사이에 VPC Peering을 역방향으로 설정
-D) NACL에서 TGW의 IP를 차단
+A) TGW Route Table에 상대방 VPC CIDR에 대한 Blackhole 라우트 추가
+B) NACL에서 TGW의 IP를 차단
+C) 해당 VPC의 Security Group에서 상대방 VPC CIDR를 차단
+D) 두 VPC 사이에 VPC Peering을 역방향으로 설정
 
-**정답: B**
-해설: Propagation으로 이미 상대방 CIDR이 Route Table에 학습된 상태에서 특정 CIDR만 차단하려면 Blackhole 라우트를 추가한다. Blackhole 라우트는 더 구체적인 경로(더 긴 프리픽스)로 설정하면 Propagation으로 학습된 더 광범위한 라우트보다 우선된다. Security Group(A)은 VPC 내 인스턴스 레벨에서 동작하고 TGW 라우팅을 제어하지 않는다. VPC Peering 역방향 설정(C)은 의미가 없다. NACL에서 TGW IP를 차단하면(D) 모든 TGW 트래픽이 차단되어 다른 정상적인 연결도 끊어진다.
+**정답: A**
+해설: Propagation으로 이미 상대방 CIDR이 Route Table에 학습된 상태에서 특정 CIDR만 차단하려면 Blackhole 라우트를 추가한다. Blackhole 라우트는 더 구체적인 경로(더 긴 프리픽스)로 설정하면 Propagation으로 학습된 더 광범위한 라우트보다 우선된다. Security Group(C)은 VPC 내 인스턴스 레벨에서 동작하고 TGW 라우팅을 제어하지 않는다. VPC Peering 역방향 설정(D)은 의미가 없다. NACL에서 TGW IP를 차단하면(B) 모든 TGW 트래픽이 차단되어 다른 정상적인 연결도 끊어진다.
 
 ---
 

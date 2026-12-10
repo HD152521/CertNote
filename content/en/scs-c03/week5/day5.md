@@ -387,10 +387,10 @@ Next week continues with the second pillar of data protection — Secrets Manage
 
 **Question 1.** A multi-tenant SaaS stores large per-tenant files in S3. Which design satisfies per-tenant decryption isolation, KMS cost management, full auditing, and regular rotation?
 
-A) SSE-S3 + a separate KMS key for each object  
+A) Clients upload in plaintext and control access with IAM only  
 B) SSE-KMS (customer managed key) + per-object encryption context `tenant=<id>` with a `kms:EncryptionContext` condition + S3 Bucket Key + automatic rotation + CloudTrail  
-C) Clients upload in plaintext and control access with IAM only  
-D) All tenants share an AWS managed key  
+C) All tenants share an AWS managed key  
+D) SSE-S3 + a separate KMS key for each object  
 
 **Answer: B**  
 Explanation: SSE-KMS based on a customer managed key provides auditing, control, and rotation; the tenant condition on the encryption context isolates decryption per tenant; the S3 Bucket Key eases KMS call cost and throttling; automatic rotation provides regular replacement without operational burden; and CloudTrail handles full auditing. SSE-S3 has no auditing or control, plaintext upload gives up encryption at rest, and sharing an AWS managed key makes policy and isolation control impossible.
@@ -399,21 +399,21 @@ Explanation: SSE-KMS based on a customer managed key provides auditing, control,
 
 **Question 2.** A security account owns and manages a KMS key and workload accounts use it, but regular accounts must be prevented from deleting the key or changing its policy. What is the most appropriate combination?
 
-A) Configure only the workload accounts' IAM policies  
-B) Security account key policy allow + workload account IAM allow (both sides) + restriction with `aws:PrincipalOrgID` + SCP that Denies deletion and policy changes  
-C) Replicate the key to all accounts  
-D) Switch to an AWS managed key  
+A) Replicate the key to all accounts  
+B) Configure only the workload accounts' IAM policies  
+C) Switch to an AWS managed key  
+D) Security account key policy allow + workload account IAM allow (both sides) + restriction with `aws:PrincipalOrgID` + SCP that Denies deletion and policy changes  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The correct answer is three-layer governance: cross-account use requires both the key policy and the using account's IAM to allow it, `aws:PrincipalOrgID` limits it to within the organization, and an SCP adds a guardrail that Denies `kms:ScheduleKeyDeletion` and `kms:PutKeyPolicy` for regular accounts. IAM alone fails because there is no delegation, and replicating the key or switching to an AWS managed key conflicts with the central control requirement.
 
 ---
 
 **Question 3.** An external partner without KMS call permission must encrypt data and send it to us, and at the same time the partner must be able to verify the integrity of documents we issue. What is the most appropriate key configuration?
 
-A) Share a single symmetric key  
+A) SSE-S3  
 B) An asymmetric key for encryption/decryption (public key distributed to the partner) + an asymmetric key for signing/verification (we sign with the private key, the partner verifies with the public key)  
-C) SSE-S3  
+C) Share a single symmetric key  
 D) Grant a grant to the partner's account  
 
 **Answer: B**  
@@ -423,12 +423,12 @@ Explanation: To let the partner only encrypt without KMS call permission, use an
 
 **Question 4.** Which of the following is NOT frequently cited as a *pitfall* in this week's data protection design?
 
-A) Trying to turn on encryption for an existing unencrypted RDS instance with an "encryption toggle"  
+A) Putting a password in the encryption context so it is exposed in plaintext in CloudTrail  
 B) Mistakenly believing that automatic rotation re-encrypts existing data with the new key  
-C) Configuring *both* the key policy and the using account's IAM in a cross-account setup  
-D) Putting a password in the encryption context so it is exposed in plaintext in CloudTrail  
+C) Trying to turn on encryption for an existing unencrypted RDS instance with an "encryption toggle"  
+D) Configuring *both* the key policy and the using account's IAM in a cross-account setup  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Cross-account KMS access requires *both* the key policy allow and the using account's IAM allow, so configuring both is not a pitfall but the correct design. The rest are all genuinely frequent pitfalls: RDS cannot be encrypted with a toggle (it must go through a snapshot), automatic rotation does not re-encrypt existing data, and the encryption context is not encrypted, so putting secrets in it exposes them in plaintext. Because the question asks you to choose what is *not* a pitfall, the answer is configuring both sides.
 
 ---
@@ -436,11 +436,11 @@ Explanation: Cross-account KMS access requires *both* the key policy allow and t
 **Question 5.** You must neutralize a customer managed key suspected of being compromised immediately, while being able to recover quickly if it turns out to be a false positive. What is the most appropriate action?
 
 A) Schedule deletion in 7 days with `ScheduleKeyDeletion`  
-B) Disable the key, revoke related grants and policies, and investigate - disable takes effect immediately and is reversible  
-C) Delete only the key alias  
-D) Create a multi-Region replica  
+B) Create a multi-Region replica  
+C) Disable the key, revoke related grants and policies, and investigate - disable takes effect immediately and is reversible  
+D) Delete only the key alias  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Disabling a key takes effect immediately and is reversible, so it suits emergency, recoverable neutralization in a suspected-compromise situation, and revoking grants and policies in parallel reduces exposure. `ScheduleKeyDeletion` is an irreversible deletion after a waiting period, so the data can never be decrypted; deleting an alias does not stop key usage; and creating a replica is unrelated to neutralization.
 
 ---

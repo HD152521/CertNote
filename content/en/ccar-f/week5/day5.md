@@ -53,11 +53,13 @@
 | Eager loading | Fill in all the information that might be needed up front | The information used every time is small and predictable |
 | Progressive disclosure (just-in-time) | Give only the essential summary first, and have the model look up more with tools if needed | The reference material is large or differs each time |
 
+![Up-front loading fills the window in advance; progressive disclosure gives a summary first and looks up more with a tool](/diagrams/en/ccar-f-w5-d5-load-modes.svg)
+
 - When searching for relevant information, **hybrid search**, which mixes keyword search and semantic search, can help reduce omissions more than using either one alone.
 
 ## 🧪 Hands-on
 
-- Open the document for the MCP specification's **initialization exchange** (the concept covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
+- Open the document for the MCP specification's **version declaration and `server/discover`** (the concepts covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
 - Optional: connect the official **Inspector** to a public sample server that needs no authentication and check it.
 - What you need: an editor. The optional step requires Node.js and downloading a package.
 - No secrets or payment information are needed. The required steps are all done by just reading and copying by hand.
@@ -76,12 +78,12 @@
 
 **Question 1.** Which of the following is NOT a component that goes into the context window?
 
-A) System prompt  
+A) The entire original dataset the model was trained on  
 B) Conversation history  
-C) Tool definitions and tool results  
-D) The entire original dataset the model was trained on  
+C) System prompt  
+D) Tool definitions and tool results  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: The context window holds the system prompt, conversation history, tool definitions and results, and output space. The original dataset the model was trained on was used during training and does not re-enter the context window on each request.
 
 ---
@@ -89,9 +91,9 @@ Explanation: The context window holds the system prompt, conversation history, t
 **Question 2.** Which grouping best describes what generally gets worse together as the context window grows?
 
 A) Quality, cost, latency  
-B) Security, availability, durability  
-C) The model's training-data cutoff  
-D) Everything stays constant regardless of the token budget  
+B) The model's training-data cutoff  
+C) Everything stays constant regardless of the token budget  
+D) Security, availability, durability  
 
 **Answer: A**  
 Explanation: As context grows longer, it becomes harder for the model to find the important parts so quality can drop, cost rises as input tokens increase, and latency rises as there are more tokens to process. It is not directly related to security, availability, durability, or the training-data cutoff.

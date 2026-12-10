@@ -39,7 +39,7 @@ The key decision criterion is simple. **If you need rotation, use Secrets Manage
 
 ## AWSCURRENT and AWSPENDING — The Secret of Atomic Swap
 
-![](/diagrams/en/dop-c02-w9-rotation-four-steps.svg)
+![Four-step rotation and staging labels](/diagrams/en/dop-c02-w9-rotation-four-steps.svg)
 
 To understand the heart of Secrets Manager rotation, you need to know three staging labels: `AWSCURRENT`, `AWSPENDING`, and `AWSPREVIOUS`. How these labels make a "no-downtime swap" possible is the real substance of rotation.
 
@@ -208,94 +208,94 @@ In the next post we review the whole of Week 9 with scenarios. We'll see how SSM
 
 ## 📝 Practice Questions
 
-**Question 1.** The MySQL root password must be rotated automatically every 30 days. Existing applications must keep their connections during rotation. What is the core of the Secrets Manager rotation mechanism?
+**Question 1.** A payment service's RDS password must be rotated every 30 days. At peak, thousands of new connections per second are opened, and not a single connection failure is allowed. Which is most appropriate?
 
-A) Immediately update all applications with the new password → momentary connection loss
-B) A phased transition based on AWSCURRENT/AWSPENDING labels — during rotation the app connects with AWSCURRENT (the old password), and after rotation completes the AWSCURRENT label moves
-C) Temporarily block all connections during rotation
-D) Set the new password and have applications reconnect periodically
+A) Single User Rotation Lambda
+B) Manual rotation in a Parameter Store SecureString
+C) Multi User (Alternating Users) Rotation Lambda
+D) Change the password manually every day
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The core of Secrets Manager rotation is the labels. During rotation, AWSCURRENT points to the old password and AWSPENDING points to the new one. Applications read only AWSCURRENT, so they keep connecting with the old password even during rotation. After rotation completes (the Lambda finish step), when the AWSCURRENT label moves to the new password version, the application reads the new password on its next restart. This is the key to zero-downtime replacement.
-
----
-
-**Question 2.** What happens if a Secrets Manager rotation Lambda does not complete within 2 hours?
-
-A) It automatically rolls back to the previous password
-B) The rotation status is shown as FAILED, the secret keeps its old state, and manual operator intervention is required
-C) The application is automatically blocked
-D) The new password is forcibly applied
-
-**Answer: B**
-
-Explanation: When the duration limit is exceeded, the rotation is in the FAILED state. The secret is kept as it was, so applications keep working, but rotation is broken. The operator must check the Lambda logs to identify the cause of failure (database unreachable, validation failure, and so on), fix it, and retry. A rollback (A) is not possible automatically because the change may already have been made on the database system side, and forced application (D) does not exist.
+Explanation: With Single User rotation, there is a brief window between setSecret and finishSecret in which the actual database password and AWSCURRENT do not match, so in an environment with frequent new connections, some connections may try the old password and fail. Multi User rotation leaves the password of the user currently in use (alpha) untouched throughout the rotation, changes the unused user (beta), and then switches to it, so neither in-flight nor new connections are affected. It is the standard for true zero-downtime.
 
 ---
 
-**Question 3.** You manage 10,000 application configuration values (database endpoints, timeouts, feature flags), and they change only once or twice a year. What is the cost optimization approach?
+**Question 2.** An application in account B wants to read a Secrets Manager secret in account A. Both the Resource Policy and B's IAM permissions are set, yet "AccessDenied" occurs at the KMS step. What is the most likely cause?
 
-A) Use Secrets Manager for everything ($4,000 per month)
-B) Use Parameter Store (about $40 per month)
-C) Bake everything into containers as environment variables
-D) Store in DynamoDB
+A) There is no VPC Peering
+B) The secret is encrypted with the AWS managed key (alias/aws/secretsmanager), so the Key Policy cannot be modified
+C) The Regions are different
+D) The IAM of account B lacks secretsmanager:GetSecretValue
 
 **Answer: B**
 
-Explanation: These are configuration values, not secrets, so Parameter Store is appropriate. The free tier includes up to 100, and even beyond that it is very cheap. Since rotation is not needed, it saves 100 times the cost of Secrets Manager. Baking in environment variables (C) requires redeploying containers on change and does not allow dynamic changes. At large scale, Parameter Store is an essential pattern.
+Explanation: Because of envelope encryption, decrypting a secret requires kms:Decrypt permission on the KMS key that encrypted it. With an AWS managed key, you cannot modify the Key Policy, so there is no way to grant decrypt permission to another account. Therefore, even if secret access (Resource Policy) passes, you are blocked at the decryption step. The only fix is to encrypt the secret with a customer managed key (CMK). VPC Peering (A) is unrelated to secret access.
 
 ---
 
-**Question 4.** A CloudFormation RDS resource uses a Secrets Manager password dynamic reference, and a rotation occurred. Is the RDS master user password updated automatically?
+**Question 3.** You want to rotate the RDS master password automatically with the least operational burden. You do not want to build or manage a rotation Lambda yourself. What do you use?
 
-A) Yes, the latest password is applied automatically thanks to the dynamic reference
-B) No. CloudFormation resolves the reference only at deployment time and does not update RDS directly after rotation. RDS still has the pre-rotation password
-C) RDS itself polls Secrets Manager and synchronizes automatically
-D) A stack update must be run every day
+A) Write the rotation Lambda yourself
+B) Enable RDS `--manage-master-user-password`
+C) Store the password in Parameter Store and rotate it with cron
+D) Switch to IAM authentication
 
 **Answer: B**
 
-Explanation: A dynamic reference is resolved only at CloudFormation **deployment time**. At stack creation, it reads the AWSCURRENT password and puts it into the RDS MasterUserPassword. Even if a rotation occurs, CloudFormation does not run again, so the password stored in RDS stays as it was. The correct pattern: the application polls Secrets Manager at runtime to read the latest password and connect. The RDS master password cannot be rotated this way — the database itself keeps its original password, and only the password used for app connections can be rotated.
+Explanation: --manage-master-user-password is a native integration in which RDS automatically creates a master password secret in Secrets Manager, rotates it automatically every 7 days by default, and configures the required IAM role and rotation logic on its own. The operator does not need to build a rotation Lambda. IAM authentication (D) is also a good direction, but it is "removing the password" rather than "rotating the password," which differs from the requirement of the question (rotation).
 
 ---
 
-**Question 5.** A Secrets Manager password rotation Lambda must access an RDS database in account B across accounts. What are the required permission settings?
+**Question 4.** You have 100 simple configuration values and 5 passwords that need rotation. Which configuration minimizes cost?
 
-A) Grant the account B RDS permissions directly to the Lambda execution role
-B) The Lambda execution role assumes a cross-account role in account B, and that role holds the RDS permissions. The trust policy of the account B role explicitly allows the account A Lambda principal
-C) Fundamentally impossible (only the same account is possible)
-D) Authenticate with an API key
+A) Everything in Secrets Manager (about $42 per month)
+B) The 100 configuration values in Parameter Store Standard (free) + the 5 passwords in Secrets Manager ($2/month)
+C) Everything in Parameter Store Advanced
+D) Store everything encrypted in S3 objects
 
 **Answer: B**
 
-Explanation: The standard pattern for cross-account access. For the Lambda role (A) to AssumeRole into a role in account B, the trust policy of B must name A explicitly. Debugging tip: when you see 403 Access Denied, it is mostly a failure during the assume role. Check whether the Lambda principal is missing from the trust policy.
+Explanation: The deciding axis is not "is it a secret" but "does it need rotation." Configuration values that need no rotation stay in Parameter Store Standard for free, and only the passwords that need rotation go in Secrets Manager ($0.40 each). Everything in Secrets Manager is 105 × $0.40 ≈ $42, while the mix ends at 5 × $0.40 = $2. Parameter Store Advanced (C) costs $0.05 per item, so 100 items is $5, an unnecessary cost.
 
 ---
 
-**Question 6.** How do you store a new TLS certificate in Secrets Manager and have an ALB use the automatically renewed certificate every month?
+**Question 5.** During Secrets Manager rotation, a new password has been created under the AWSPENDING label and applied to the database, but before the finishSecret step, what is guaranteed?
 
-A) Write a Secrets Manager rotation Lambda → the ALB uses a dynamic reference
-B) Use AWS Certificate Manager (ACM), with automatic renewal and direct ALB binding (Secrets Manager is not needed)
-C) Update the ALB manually every month
-D) Upload multiple certificates to the ALB
+A) The application already reads the new password
+B) AWSCURRENT still points to the old password, and until the label is moved atomically the app reads the old value
+C) All database connections are cut
+D) The secret is deleted
 
 **Answer: B**
 
-Explanation: ACM is the expert at TLS certificate management. ACM provides automatic renewal + expiry tracking + direct ALB binding. Secrets Manager is for managing sensitive data (passwords and API keys). Leaving certificate management to ACM keeps operations simple. Certificates from outside ACM must be renewed outside AWS and uploaded manually (the complexity of D).
+Explanation: Applications always read the version that the AWSCURRENT label points to. Even if a new password has been created under AWSPENDING and applied to the database during rotation, AWSCURRENT keeps pointing to the old version until finishSecret moves the AWSCURRENT label to the new version. Because this label move is atomic, there is no broken intermediate state, and after the move the old version becomes AWSPREVIOUS, giving cached connections a grace period.
 
 ---
 
-**Question 7.** API key rotation must be automated every 30 days. Which is more suitable, Parameter Store or Secrets Manager, and why?
+**Question 6.** RDS is in a private subnet, but the rotation Lambda was placed outside the VPC (the default). What symptom appears?
 
-A) Parameter Store, for cost savings
-B) Secrets Manager, because API keys are sensitive information + automatic rotation is built in + detailed CloudTrail audit logging
-C) They are the same
-D) Manual management
+A) It works normally
+B) Rotation fails at the setSecret (database connection) step, and AWSPENDING is left behind without being cleaned up
+C) The secret is deleted automatically
+D) Cross-Region replication stops
 
 **Answer: B**
 
-Explanation: API keys are sensitive information and fall in the Secrets Manager category. Rotation is not a one-time but a periodic requirement, so Secrets Manager, which has automatic rotation, is the standard. The cost ($0.4/month) is cheap relative to the operational value of rotation. Implementing it with Parameter Store requires writing your own Lambda, and its audit capabilities are also weaker.
+Explanation: The setSecret step of the rotation Lambda actually connects to the database to change the password. If the Lambda is outside the VPC, it cannot reach RDS in the private subnet over the network and stops at this step. A new password has been created under AWSPENDING, but the database still has the old password and the label has not moved, so the rotation fails in this half-finished state. The fix is to place the rotation Lambda in a private subnet of the same VPC and secure a path to the Secrets Manager endpoint (VPC endpoint or NAT).
+
+---
+
+**Question 7.** A Lambda invoked thousands of times per second calls GetSecretValue directly every time, and ThrottlingException occurs intermittently. The secret changes only once every 30 days. What is the most appropriate solution?
+
+A) Only request a quota increase for Secrets Manager
+B) Use the AWS Parameters and Secrets Lambda Extension for a TTL-based local cache (localhost:2773)
+C) Store the secret in plaintext in an environment variable
+D) Copy the password into DynamoDB
+
+**Answer: B**
+
+Explanation: Reading a secret that almost never changes thousands of times per second is wasteful. Attaching the Lambda Extension starts a cache proxy inside the function instance, so only the first call hits the actual API and responses come from the local cache for the TTL. The actual API calls drop to one per instance per TTL, so throttling disappears and cost falls sharply. Plaintext storage in an environment variable (C) violates security, and copying to DynamoDB (D) is an anti-pattern that creates yet another copy of the secret.
 
 ---
 

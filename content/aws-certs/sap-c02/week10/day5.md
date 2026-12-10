@@ -166,46 +166,46 @@ Zillow의 "Zillow Offers"(주택 매입 사업)는 2021년 ML 모델 실패로 �
 
 **문제 1.** 사내 위키 기반 질의응답 챗봇을 만든다. 운영 부담을 최소화하고, 데이터가 인터넷을 경유하지 않아야 하며, 답변에 고객 PII가 노출되면 안 된다. 문서는 자주 갱신된다. 가장 적합한 구성은?
 
-A) SageMaker Endpoint에 오픈소스 LLM을 직접 호스팅하고 위키로 fine-tuning
+A) Bedrock Knowledge Bases + Guardrails + VPC Interface Endpoint(PrivateLink)
 
-B) Bedrock Knowledge Bases + Guardrails + VPC Interface Endpoint(PrivateLink)
+B) Amazon Kendra만으로 검색 결과 반환
 
-C) Amazon Kendra만으로 검색 결과 반환
+C) SageMaker Endpoint에 오픈소스 LLM을 직접 호스팅하고 위키로 fine-tuning
 
 D) OpenSearch + Lambda로 자체 RAG 구축
 
-**정답: B**
-해설: Knowledge Bases가 관리형 RAG로 운영 부담을 최소화하고 문서 갱신을 즉시 반영하며, Guardrails가 PII를 마스킹하고, PrivateLink가 인터넷 미경유 호출을 보장한다. 세 가지 조건(운영 부담 최소·인터넷 미경유·PII 차단)이 각각 Knowledge Bases·PrivateLink·Guardrails로 정확히 매핑된다. A(fine-tuning)는 자주 갱신되는 문서에 재학습이 느리고 비싸며 출처·환각 문제로 사내 챗봇에 거의 오답. C(Kendra)는 검색 결과만 주고 생성형 대화 답변이 아니다. D는 RAG를 직접 구축해 운영 부담이 크다. 함정: "사내 문서 챗봇 + 운영 부담 최소"는 Knowledge Bases, fine-tuning은 오답.
+**정답: A**
+해설: Knowledge Bases가 관리형 RAG로 운영 부담을 최소화하고 문서 갱신을 즉시 반영하며, Guardrails가 PII를 마스킹하고, PrivateLink가 인터넷 미경유 호출을 보장한다. 세 가지 조건(운영 부담 최소·인터넷 미경유·PII 차단)이 각각 Knowledge Bases·PrivateLink·Guardrails로 정확히 매핑된다. C(fine-tuning)는 자주 갱신되는 문서에 재학습이 느리고 비싸며 출처·환각 문제로 사내 챗봇에 거의 오답. B(Kendra)는 검색 결과만 주고 생성형 대화 답변이 아니다. D는 RAG를 직접 구축해 운영 부담이 크다. 함정: "사내 문서 챗봇 + 운영 부담 최소"는 Knowledge Bases, fine-tuning은 오답.
 
 ---
 
 **문제 2.** GPU 학습 비용을 최대한 줄이되 Spot 인스턴스가 회수돼도 며칠짜리 학습이 완료되어야 한다. 어떻게 구성하는가?
 
-A) Reserved Instance로 학습 클러스터를 1년 약정해 시간당 단가를 낮추고 중단 없이 완주
+A) Managed Spot Training + Checkpoint(checkpoint_s3_uri)
 
-B) Managed Spot Training + Checkpoint(checkpoint_s3_uri)
+B) Reserved Instance로 학습 클러스터를 1년 약정해 시간당 단가를 낮추고 중단 없이 완주
 
-C) Compute Savings Plans로 약정 할인을 받고 회수 시 On-Demand로 자동 폴백하도록 구성
+C) On-Demand로 학습하되 에폭마다 결과를 캐싱해 재시작 시간을 단축
 
-D) On-Demand로 학습하되 에폭마다 결과를 캐싱해 재시작 시간을 단축
+D) Compute Savings Plans로 약정 할인을 받고 회수 시 On-Demand로 자동 폴백하도록 구성
 
-**정답: B**
-해설: Managed Spot Training은 최대 90% 할인된 Spot을 쓰고, Checkpoint로 회수 시 마지막 저장 지점부터 재개해 긴 학습을 완료시킨다. 체크포인트 없는 Spot 학습은 긴 작업에서 회수 한 번에 전부 날아가 거의 완료되지 못하므로 둘은 항상 함께 쓴다(분산 시스템의 checkpoint-restart 패턴). A·C는 약정 할인이지 90%에 못 미치고 중단 복구와 무관. D는 비용 절감이 없다. 함정: "학습 90% 절감 + 중단 복구"는 Spot + Checkpoint.
+**정답: A**
+해설: Managed Spot Training은 최대 90% 할인된 Spot을 쓰고, Checkpoint로 회수 시 마지막 저장 지점부터 재개해 긴 학습을 완료시킨다. 체크포인트 없는 Spot 학습은 긴 작업에서 회수 한 번에 전부 날아가 거의 완료되지 못하므로 둘은 항상 함께 쓴다(분산 시스템의 checkpoint-restart 패턴). B·D는 약정 할인이지 90%에 못 미치고 중단 복구와 무관. C는 비용 절감이 없다. 함정: "학습 90% 절감 + 중단 복구"는 Spot + Checkpoint.
 
 ---
 
 **문제 3.** 사용자가 업로드하는 800MB 위성 이미지를 모델이 분석하는데 추론에 약 5분이 걸린다. 동기 응답은 타임아웃이 나고 트래픽은 불규칙하다. 가장 적합한 추론 옵션은?
 
-A) Real-Time Endpoint
+A) Serverless Inference
 
-B) Serverless Inference
+B) Real-Time Endpoint
 
-C) Async Inference
+C) Batch Transform
 
-D) Batch Transform
+D) Async Inference
 
-**정답: C**
-해설: Async Inference는 큐 기반으로 최대 1GB 페이로드와 긴 처리 시간을 지원하고 결과를 S3에 쓴다. 내부적으로 요청을 큐에 적재하고 즉시 접수 응답을 준 뒤 백그라운드로 추론하므로 동기 타임아웃을 우회한다. 800MB(>6MB)와 5분(>60초)은 Real-Time/Serverless의 페이로드·타임아웃 한계를 초과한다. D(Batch Transform)는 데이터셋 전체 일괄 처리형이지 사용자 업로드 건별 요청-응답형이 아니다. 함정: "큰 페이로드 + 긴 추론 + 요청별"은 Async, "데이터셋 일괄"은 Batch.
+**정답: D**
+해설: Async Inference는 큐 기반으로 최대 1GB 페이로드와 긴 처리 시간을 지원하고 결과를 S3에 쓴다. 내부적으로 요청을 큐에 적재하고 즉시 접수 응답을 준 뒤 백그라운드로 추론하므로 동기 타임아웃을 우회한다. 800MB(>6MB)와 5분(>60초)은 Real-Time/Serverless의 페이로드·타임아웃 한계를 초과한다. C(Batch Transform)는 데이터셋 전체 일괄 처리형이지 사용자 업로드 건별 요청-응답형이 아니다. 함정: "큰 페이로드 + 긴 추론 + 요청별"은 Async, "데이터셋 일괄"은 Batch.
 
 ---
 
@@ -213,134 +213,134 @@ D) Batch Transform
 
 A) Canary 배포
 
-B) A/B Test(Production Variants)
+B) Shadow Endpoint(Shadow Testing)
 
-C) Shadow Endpoint(Shadow Testing)
+C) A/B Test(Production Variants)
 
 D) Multi-Model Endpoint
 
-**정답: C**
-해설: Shadow Endpoint는 운영 트래픽을 새 모델에 복제(미러링)하지만 출력을 사용자에게 반환하지 않으므로 0 영향으로 새 모델을 검증한다. A(Canary)·B(A/B)는 일부 사용자가 실제로 새 모델 응답을 받아 "영향 없이"라는 조건에 어긋난다. D는 비용 최적화용 다중 모델 서빙이지 배포 검증 전략이 아니다. 함정: "영향 없이 미러링 비교"는 Shadow, "실제 트래픽 분할"은 A/B.
+**정답: B**
+해설: Shadow Endpoint는 운영 트래픽을 새 모델에 복제(미러링)하지만 출력을 사용자에게 반환하지 않으므로 0 영향으로 새 모델을 검증한다. A(Canary)·C(A/B)는 일부 사용자가 실제로 새 모델 응답을 받아 "영향 없이"라는 조건에 어긋난다. D는 비용 최적화용 다중 모델 서빙이지 배포 검증 전략이 아니다. 함정: "영향 없이 미러링 비교"는 Shadow, "실제 트래픽 분할"은 A/B.
 
 ---
 
 **문제 5.** 운영 중 모델의 실제 예측 정확도가 서서히 떨어지는 것을 자동 감지하려 한다. 실제 정답(라벨)은 확보 가능하다. 어떤 모니터링인가?
 
-A) Model Monitor Data Quality로 입력 피처 분포를 기준선과 비교해 정확도 하락을 감지
+A) 예측값을 CloudWatch Custom Metric으로만 내보내 임계치 알람 설정
 
 B) Model Monitor Model Quality
 
-C) SageMaker Clarify의 Bias Drift 모니터로 그룹별 편향 변화만 추적
+C) Model Monitor Data Quality로 입력 피처 분포를 기준선과 비교해 정확도 하락을 감지
 
-D) 예측값을 CloudWatch Custom Metric으로만 내보내 임계치 알람 설정
+D) SageMaker Clarify의 Bias Drift 모니터로 그룹별 편향 변화만 추적
 
 **정답: B**
-해설: Model Quality는 실제 라벨과 예측을 비교해 정확도·정밀도·재현율 하락(컨셉 드리프트)을 감지하며, 라벨이 확보 가능할 때 쓴다. A(Data Quality)는 입력 분포만 보고 실제 정확도는 모른다(라벨 불필요한 조기 경보용). C는 편향용, D는 ML 드리프트 자동 감지가 아니다. 함정: "실제 정확도 하락 + 라벨 있음"은 Model Quality, "라벨 없이 조기 감지"는 Data Quality.
+해설: Model Quality는 실제 라벨과 예측을 비교해 정확도·정밀도·재현율 하락(컨셉 드리프트)을 감지하며, 라벨이 확보 가능할 때 쓴다. C(Data Quality)는 입력 분포만 보고 실제 정확도는 모른다(라벨 불필요한 조기 경보용). D는 편향용, A는 ML 드리프트 자동 감지가 아니다. 함정: "실제 정확도 하락 + 라벨 있음"은 Model Quality, "라벨 없이 조기 감지"는 Data Quality.
 
 ---
 
 **문제 6.** 월 수만 건의 공급사 PDF 청구서에서 품목·금액·세금을 자동 추출하고, 추출 텍스트의 담당자 PII를 마스킹한 뒤 DynamoDB에 저장하는 파이프라인을 만든다. 어떤 조합인가?
 
-A) Rekognition + Macie
+A) Comprehend + Kendra
 
-B) Textract AnalyzeExpense + Comprehend DetectPiiEntities
+B) Rekognition + Macie
 
-C) Comprehend + Kendra
+C) Lambda Tesseract + 정규식
 
-D) Lambda Tesseract + 정규식
+D) Textract AnalyzeExpense + Comprehend DetectPiiEntities
 
-**정답: B**
-해설: AnalyzeExpense는 청구서·영수증 전용으로 품목·금액·세금을 의미적으로 정확히 추출하고, 추출된 임의 텍스트의 PII는 Comprehend로 탐지·마스킹한다. A(Rekognition)는 이미지 객체용이고 Macie는 S3 저장 데이터 스캔용이라 흐르는 텍스트 PII에 부적합. C(Kendra)는 검색용. D는 직접 구축 부담·정확도 열위(정규식은 양식이 바뀌면 깨짐). 함정: 청구서=AnalyzeExpense(전용), 텍스트 PII=Comprehend(S3 저장이면 Macie).
+**정답: D**
+해설: AnalyzeExpense는 청구서·영수증 전용으로 품목·금액·세금을 의미적으로 정확히 추출하고, 추출된 임의 텍스트의 PII는 Comprehend로 탐지·마스킹한다. B(Rekognition)는 이미지 객체용이고 Macie는 S3 저장 데이터 스캔용이라 흐르는 텍스트 PII에 부적합. A(Kendra)는 검색용. C는 직접 구축 부담·정확도 열위(정규식은 양식이 바뀌면 깨짐). 함정: 청구서=AnalyzeExpense(전용), 텍스트 PII=Comprehend(S3 저장이면 Macie).
 
 ---
 
 **문제 7.** LLM 챗봇 응답에서 주민번호·카드번호를 마스킹하고 폭력·증오 표현을 차단해야 한다. 가장 적합한 것은?
 
-A) AWS WAF
+A) Amazon Macie
 
 B) Bedrock Guardrails
 
-C) Amazon Macie
+C) AWS WAF
 
 D) Comprehend + Lambda 후처리
 
 **정답: B**
-해설: Bedrock Guardrails는 LLM 입출력에 특화된 안전 필터로 PII 마스킹·유해 콘텐츠·금지 주제·프롬프트 인젝션 방어를 관리형으로 제공한다("LLM용 WAF"). A(WAF)는 HTTP 웹 공격 방어, C(Macie)는 S3 PII, D는 직접 구현 부담이 크고 유해 탐지가 빈약. 같은 "PII"라도 LLM 응답이면 Guardrails, S3 저장이면 Macie, 흐르는 텍스트면 Comprehend로 답이 갈린다. 함정: "LLM 응답 PII·유해 차단"은 Guardrails.
+해설: Bedrock Guardrails는 LLM 입출력에 특화된 안전 필터로 PII 마스킹·유해 콘텐츠·금지 주제·프롬프트 인젝션 방어를 관리형으로 제공한다("LLM용 WAF"). C(WAF)는 HTTP 웹 공격 방어, A(Macie)는 S3 PII, D는 직접 구현 부담이 크고 유해 탐지가 빈약. 같은 "PII"라도 LLM 응답이면 Guardrails, S3 저장이면 Macie, 흐르는 텍스트면 Comprehend로 답이 갈린다. 함정: "LLM 응답 PII·유해 차단"은 Guardrails.
 
 ---
 
 **문제 8.** SageMaker Feature Store의 Online Store와 Offline Store 차이를 가장 정확히 설명한 것은?
 
-A) Online = S3 학습용, Offline = DynamoDB 추론용
+A) 둘은 동일하며 이름만 다르다
 
 B) Online = DynamoDB 기반 저지연 실시간 추론용, Offline = S3 기반 학습·분석용
 
-C) 둘은 동일하며 이름만 다르다
+C) Online = S3 학습용, Offline = DynamoDB 추론용
 
 D) Offline = 실시간 추론, Online = 배치 분석
 
 **정답: B**
-해설: Online Store는 DynamoDB 기반으로 밀리초 단건 조회를 제공해 실시간 추론에 쓰고, Offline Store는 S3+Glue 기반으로 대량 과거 이력을 담아 학습·배치·분석에 쓴다. 둘은 단일 피처 정의에서 자동 동기화되어 학습·추론 피처 일관성(train-serve skew 방지)을 보장한다. A는 용도가 뒤바뀌었고, C·D는 틀린 설명. 함정: Online=DDB 저지연 추론, Offline=S3 학습.
+해설: Online Store는 DynamoDB 기반으로 밀리초 단건 조회를 제공해 실시간 추론에 쓰고, Offline Store는 S3+Glue 기반으로 대량 과거 이력을 담아 학습·배치·분석에 쓴다. 둘은 단일 피처 정의에서 자동 동기화되어 학습·추론 피처 일관성(train-serve skew 방지)을 보장한다. C는 용도가 뒤바뀌었고, A·D는 틀린 설명. 함정: Online=DDB 저지연 추론, Offline=S3 학습.
 
 ---
 
 **문제 9.** 자동 학습된 모델이 정확도 기준(>0.9)을 통과하면 레지스트리에 등록하고, 데이터 과학자가 승인하면 사람 개입 없이 엔드포인트에 자동 배포되어야 한다. 어떤 구성인가?
 
-A) 모든 단계를 수동 운영
+A) Model Registry 승인 상태 + EventBridge(Approved) → Lambda 배포
 
-B) Model Registry 승인 상태 + EventBridge(Approved) → Lambda 배포
+B) CodeDeploy 수동 승인
 
-C) CodeDeploy 수동 승인
+C) CloudFormation 수동 배포
 
-D) CloudFormation 수동 배포
+D) 모든 단계를 수동 운영
 
-**정답: B**
-해설: Model Registry가 승인 게이트(Pending/Approved/Rejected)를 제공하고, Approved 이벤트를 EventBridge로 잡아 Lambda 배포를 자동 트리거한다. "사람 승인 + 승인 후 자동 배포"의 하이브리드 거버넌스가 ML 배포 표준이다. A·C·D는 자동화가 없거나 모델 버전·lineage 거버넌스가 빠졌다. 함정: "검토 승인 + 자동 배포"는 Model Registry + EventBridge.
+**정답: A**
+해설: Model Registry가 승인 게이트(Pending/Approved/Rejected)를 제공하고, Approved 이벤트를 EventBridge로 잡아 Lambda 배포를 자동 트리거한다. "사람 승인 + 승인 후 자동 배포"의 하이브리드 거버넌스가 ML 배포 표준이다. D·B·C는 자동화가 없거나 모델 버전·lineage 거버넌스가 빠졌다. 함정: "검토 승인 + 자동 배포"는 Model Registry + EventBridge.
 
 ---
 
 **문제 10.** 추론 처리량은 크지만 비용을 줄이기 위해 NVIDIA GPU 대신 AWS 자체 설계 추론 전용 칩을 쓰려 한다. 어떤 칩인가?
 
-A) Trainium(Trn1)
+A) Graviton
 
-B) Inferentia(Inf1/Inf2)
+B) F1 FPGA
 
-C) Graviton
+C) Inferentia(Inf1/Inf2)
 
-D) F1 FPGA
+D) Trainium(Trn1)
 
-**정답: B**
-해설: Inferentia는 AWS가 설계한 추론 전용 ASIC으로 같은 처리량을 GPU보다 낮은 비용에 낸다. AWS가 학습 칩(Trainium)과 추론 칩(Inferentia)을 의도적으로 분리 설계한 점이 정답의 근거다. A(Trainium)는 학습 전용, C(Graviton)는 범용 ARM CPU(추론 전용 아님), D(F1 FPGA)는 커스텀 하드웨어 가속용이지 ML 추론 전용 칩이 아니다. 함정: 추론=Inferentia, 학습=Trainium, 범용 CPU=Graviton.
+**정답: C**
+해설: Inferentia는 AWS가 설계한 추론 전용 ASIC으로 같은 처리량을 GPU보다 낮은 비용에 낸다. AWS가 학습 칩(Trainium)과 추론 칩(Inferentia)을 의도적으로 분리 설계한 점이 정답의 근거다. D(Trainium)는 학습 전용, A(Graviton)는 범용 ARM CPU(추론 전용 아님), B(F1 FPGA)는 커스텀 하드웨어 가속용이지 ML 추론 전용 칩이 아니다. 함정: 추론=Inferentia, 학습=Trainium, 범용 CPU=Graviton.
 
 ---
 
 **문제 11.** 운영 중 모델의 입력 분포가 학습 기준선에서 임계치 이상 벗어나면 사람 개입 없이 재학습 파이프라인을 자동 실행하려 한다. 라벨은 늦게 온다. 전체 연결은?
 
-A) Model Quality 모니터 → 수동 재학습
+A) Config 규칙 → SNS 알림만
 
-B) Model Monitor Data Quality(드리프트) → EventBridge → SageMaker Pipeline 재실행
+B) Lambda 크론으로 매일 무조건 재학습
 
-C) Lambda 크론으로 매일 무조건 재학습
+C) Model Monitor Data Quality(드리프트) → EventBridge → SageMaker Pipeline 재실행
 
-D) Config 규칙 → SNS 알림만
+D) Model Quality 모니터 → 수동 재학습
 
-**정답: B**
-해설: 라벨이 늦으므로 라벨 불필요한 Data Quality로 입력 분포 드리프트를 감지하고, 임계치 초과 시 EventBridge가 SageMaker Pipeline 재실행을 트리거해 재학습 루프를 자동으로 닫는다. A(Model Quality)는 라벨이 필요해 늦고 수동. C는 드리프트와 무관한 무조건 재학습으로 비용 낭비. D는 알림만으로 재학습이 없다. 함정: "라벨 늦음 + 드리프트 자동 재학습"은 Data Quality + EventBridge + Pipelines.
+**정답: C**
+해설: 라벨이 늦으므로 라벨 불필요한 Data Quality로 입력 분포 드리프트를 감지하고, 임계치 초과 시 EventBridge가 SageMaker Pipeline 재실행을 트리거해 재학습 루프를 자동으로 닫는다. D(Model Quality)는 라벨이 필요해 늦고 수동. B는 드리프트와 무관한 무조건 재학습으로 비용 낭비. A는 알림만으로 재학습이 없다. 함정: "라벨 늦음 + 드리프트 자동 재학습"은 Data Quality + EventBridge + Pipelines.
 
 ---
 
 **문제 12.** 전처리·학습·튜닝·평가·등록·배포로 이어지는 ML 워크플로우를 DAG로 표현하고, 스텝별 lineage·실험 추적과 변경 없는 스텝 캐싱이 필요하다. 가장 적합한 오케스트레이터는?
 
-A) AWS Step Functions
+A) SageMaker Pipelines
 
-B) SageMaker Pipelines
+B) AWS Glue Workflow
 
-C) Amazon MWAA(Airflow)
+C) AWS Step Functions
 
-D) AWS Glue Workflow
+D) Amazon MWAA(Airflow)
 
-**정답: B**
-해설: SageMaker Pipelines는 ML 전용 DAG로 학습/튜닝/평가/등록 스텝, Model Registry 연동, Lineage 자동 추적, 스텝 캐싱을 기본 제공한다. A(Step Functions)는 범용 워크플로우라 ML lineage·실험 추적이 약하고, C(MWAA)는 복잡 스케줄링·Airflow 마이그레이션용, D(Glue Workflow)는 ETL용으로 ML lineage·실험 추적이 없다. 함정: "ML 워크플로우 + Lineage/실험/캐싱"은 SageMaker Pipelines.
+**정답: A**
+해설: SageMaker Pipelines는 ML 전용 DAG로 학습/튜닝/평가/등록 스텝, Model Registry 연동, Lineage 자동 추적, 스텝 캐싱을 기본 제공한다. C(Step Functions)는 범용 워크플로우라 ML lineage·실험 추적이 약하고, D(MWAA)는 복잡 스케줄링·Airflow 마이그레이션용, B(Glue Workflow)는 ETL용으로 ML lineage·실험 추적이 없다. 함정: "ML 워크플로우 + Lineage/실험/캐싱"은 SageMaker Pipelines.
 
 ---
 

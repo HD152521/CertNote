@@ -192,11 +192,11 @@ Evaluate performance with [test data] → check for overfitting/underfitting
 **Question 1.** What is the process of feeding new input data to a completed model to obtain prediction results called?
 
 A) Training  
-B) Inference  
-C) Labeling  
-D) Overfitting  
+B) Labeling  
+C) Overfitting  
+D) Inference  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The process of predicting answers for new data with a trained model is inference. Training is the process of building the model, labeling is the task of attaching answers, and overfitting refers to a problematic state of a model.
 
 ---
@@ -215,36 +215,36 @@ Explanation: The input information used for prediction is the feature, and the a
 
 **Question 3.** A model achieves very high accuracy on the training data but its performance drops sharply on new test data. Which term best describes this state?
 
-A) Underfitting  
-B) Overfitting  
+A) Overfitting  
+B) Underfitting  
 C) Inference  
 D) Generalization  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The state of getting the training data right but performing poorly on new data is overfitting. Underfitting is a state of poor performance even on the training data, inference is the prediction process, and generalization is the desirable property of also working well on new data.
 
 ---
 
 **Question 4.** What is the main reason for splitting data into training, validation, and test sets in machine learning?
 
-A) To make the data smaller and save storage space  
-B) To honestly evaluate whether the model also works well on new data  
-C) To use the test data one more time for training  
-D) To remove the labels  
+A) To remove the labels  
+B) To use the test data one more time for training  
+C) To honestly evaluate whether the model also works well on new data  
+D) To make the data smaller and save storage space  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The core reason for splitting data is to objectively measure the model's generalization performance using data not used for training. Reusing test data for training inflates performance, so it is never done.
 
 ---
 
 **Question 5.** What is the state in which learning was insufficient, patterns weren't properly captured even on the training data, and performance is also low on new data?
 
-A) Overfitting  
-B) Underfitting  
-C) Inference  
-D) Validation  
+A) Inference  
+B) Overfitting  
+C) Validation  
+D) Underfitting  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The state of low performance on both training data and new data, where even basic patterns weren't learned, is underfitting. Overfitting is the opposite situation of only getting the training data right, and inference and validation are processes unrelated to over/underfitting.
 
 ---

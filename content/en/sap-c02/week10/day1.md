@@ -85,48 +85,48 @@ SAP exam common mappings: (1) "large payload + long inference + per-request" →
 **Question 1.** A user uploads an 800 MB medical image, and a model analyzes it; inference takes about 5 minutes. A synchronous HTTP response times out, and traffic is irregular at a few dozen requests per day. Which inference option is the most appropriate?
 
 A) Real-Time Endpoint
-B) Serverless Inference
-C) Async Inference
-D) Multi-Model Endpoint
+B) Multi-Model Endpoint
+C) Serverless Inference
+D) Async Inference
 
-**Answer: C**
-Explanation: Async Inference accepts requests through a queue, writes results to S3, notifies through SNS, and supports payloads up to 1 GB and long processing times. 800 MB (over the 25 MB Real-Time and 4 MB Serverless limits) and 5-minute inference (over the 60-second timeout) exceed the payload/timeout limits of both Real-Time (A) and Serverless (B), so they are not possible. Async can also scale down to zero with irregular traffic. D (Multi-Model) is a cost-optimization technique that hosts multiple models on one endpoint; it is not the answer to a large-payload/long-inference problem. Trap: "large payload + long inference + per-request processing" is always Async.
+**Answer: D**
+Explanation: Async Inference accepts requests through a queue, writes results to S3, notifies through SNS, and supports payloads up to 1 GB and long processing times. 800 MB (over the 25 MB Real-Time and 4 MB Serverless limits) and 5-minute inference (over the 60-second timeout) exceed the payload/timeout limits of both Real-Time (A) and Serverless (C), so they are not possible. Async can also scale down to zero with irregular traffic. B (Multi-Model) is a cost-optimization technique that hosts multiple models on one endpoint; it is not the answer to a large-payload/long-inference problem. Trap: "large payload + long inference + per-request processing" is always Async.
 
 ---
 
 **Question 2.** You must reduce GPU training costs by up to 90% while ensuring training completes even when Spot Instances are reclaimed. How should you configure this?
 
 A) Train on Reserved Instances
-B) Managed Spot Training + Checkpoint(checkpoint_s3_uri)
-C) Apply Compute Savings Plans
-D) Train on On-Demand and cache the results
+B) Train on On-Demand and cache the results
+C) Managed Spot Training + Checkpoint(checkpoint_s3_uri)
+D) Apply Compute Savings Plans
 
-**Answer: B**
-Explanation: Managed Spot Training uses Spot Instances (up to 90% discount) for training, and Checkpoints (periodically saving weights to S3) let training resume from the last checkpoint when Spot capacity is reclaimed, so the job completes. The two are always used together — Spot training without checkpoints almost never finishes for long jobs. A (Reserved) and C (Savings Plans) are commitment discounts that fall short of 90% and have nothing to do with interruption recovery. D provides no cost savings. Trap: "training cost reduction of 90% + interruption recovery" is always Spot + Checkpoint.
+**Answer: C**
+Explanation: Managed Spot Training uses Spot Instances (up to 90% discount) for training, and Checkpoints (periodically saving weights to S3) let training resume from the last checkpoint when Spot capacity is reclaimed, so the job completes. The two are always used together — Spot training without checkpoints almost never finishes for long jobs. A (Reserved) and D (Savings Plans) are commitment discounts that fall short of 90% and have nothing to do with interruption recovery. B provides no cost savings. Trap: "training cost reduction of 90% + interruption recovery" is always Spot + Checkpoint.
 
 ---
 
 **Question 3.** You must serve custom models for 1,000 customers. Each model is invoked only occasionally, and running a separate endpoint for each model makes instance costs unaffordable. Which configuration is the most appropriate?
 
-A) A Serverless Inference endpoint for each model
+A) Combine all models and train a single model
 B) Multi-Model Endpoint(MME)
 C) A Real-Time Endpoint for each model
-D) Combine all models and train a single model
+D) A Serverless Inference endpoint for each model
 
 **Answer: B**
-Explanation: A Multi-Model Endpoint hosts multiple models on one endpoint (a small number of instances), dynamically loads the requested model from S3 into memory on demand, and evicts rarely used models using LRU. With long-tail traffic (most models invoked only occasionally), instance memory is shared like a cache, dramatically reducing cost. A (one Serverless endpoint per model) also reduces idle cost, but managing 1,000 endpoints is a heavy burden and MME is more efficient. C causes a cost explosion. D loses per-customer customization and violates the requirement. Trap: "cost reduction for many occasionally used models" is MME.
+Explanation: A Multi-Model Endpoint hosts multiple models on one endpoint (a small number of instances), dynamically loads the requested model from S3 into memory on demand, and evicts rarely used models using LRU. With long-tail traffic (most models invoked only occasionally), instance memory is shared like a cache, dramatically reducing cost. D (one Serverless endpoint per model) also reduces idle cost, but managing 1,000 endpoints is a heavy burden and MME is more efficient. C causes a cost explosion. A loses per-customer customization and violates the requirement. Trap: "cost reduction for many occasionally used models" is MME.
 
 ---
 
 **Question 4.** Before deploying a new recommendation model to production, you must validate the new model's latency, errors, and predictions on real production traffic without affecting user responses at all. Which deployment strategy should you use?
 
 A) A/B Test(Production Variants)
-B) Canary deployment
-C) Shadow Endpoint(Shadow Testing)
-D) Blue/Green deployment
+B) Blue/Green deployment
+C) Canary deployment
+D) Shadow Endpoint(Shadow Testing)
 
-**Answer: C**
-Explanation: A Shadow Endpoint replicates (mirrors) live production traffic to the new model but does not return its output to users, so the new model can be compared with the existing model with zero impact on user experience. A (A/B), B (Canary), and D (Blue/Green) all result in some users actually receiving the new model's responses, which violates the "no impact on user responses" condition. Trap: "compare by mirroring traffic without impact" is Shadow; "compare by actually splitting traffic" is A/B.
+**Answer: D**
+Explanation: A Shadow Endpoint replicates (mirrors) live production traffic to the new model but does not return its output to users, so the new model can be compared with the existing model with zero impact on user experience. A (A/B), C (Canary), and B (Blue/Green) all result in some users actually receiving the new model's responses, which violates the "no impact on user responses" condition. Trap: "compare by mirroring traffic without impact" is Shadow; "compare by actually splitting traffic" is A/B.
 
 ---
 
@@ -134,35 +134,35 @@ Explanation: A Shadow Endpoint replicates (mirrors) live production traffic to t
 
 A) Store features in S3 and have both sides read them
 B) SageMaker Feature Store(Online/Offline)
-C) Store features directly in DynamoDB
-D) Write the training and inference code as the same function
+C) Write the training and inference code as the same function
+D) Store features directly in DynamoDB
 
 **Answer: B**
-Explanation: SageMaker Feature Store automatically synchronizes the Offline Store for training (S3 + Glue) and the Online Store for inference (low-latency DynamoDB), ensuring both sides use features that are defined and computed identically. This is the standard solution for preventing train-serve skew. A (shared S3) and C (direct DynamoDB) require you to manage feature definitions, versions, and synchronization yourself, so the skew risk remains. D helps with code consistency but is not a feature storage and serving infrastructure. Trap: "consistency of training and inference features" is Feature Store.
+Explanation: SageMaker Feature Store automatically synchronizes the Offline Store for training (S3 + Glue) and the Online Store for inference (low-latency DynamoDB), ensuring both sides use features that are defined and computed identically. This is the standard solution for preventing train-serve skew. A (shared S3) and D (direct DynamoDB) require you to manage feature definitions, versions, and synchronization yourself, so the skew risk remains. C helps with code consistency but is not a feature storage and serving infrastructure. Trap: "consistency of training and inference features" is Feature Store.
 
 ---
 
 **Question 6.** Every night you must recompute churn scores for all 50 million customers in bulk and store them in S3. A persistent endpoint is not needed. What is the most appropriate and cost-effective method?
 
-A) Start a Real-Time Endpoint only at night
-B) Batch Transform
-C) Async Inference
-D) Call Serverless Inference 50 million times
+A) Batch Transform
+B) Call Serverless Inference 50 million times
+C) Start a Real-Time Endpoint only at night
+D) Async Inference
 
-**Answer: B**
-Explanation: Batch Transform is a one-time batch job, not an endpoint; it runs inference over an entire large dataset in S3, writes the results to S3, and then terminates the instances. It is the classic choice for nightly bulk scoring that does not need persistent serving. A adds the burden of managing and starting an endpoint. C (Async) is for individual request-response inference, not for bulk processing of an entire dataset. D is inefficient and expensive because it makes 50 million individual invocations. Trap: "bulk inference over an entire dataset" is Batch Transform; "asynchronous individual requests" is Async.
+**Answer: A**
+Explanation: Batch Transform is a one-time batch job, not an endpoint; it runs inference over an entire large dataset in S3, writes the results to S3, and then terminates the instances. It is the classic choice for nightly bulk scoring that does not need persistent serving. C adds the burden of managing and starting an endpoint. D (Async) is for individual request-response inference, not for bulk processing of an entire dataset. B is inefficient and expensive because it makes 50 million individual invocations. Trap: "bulk inference over an entire dataset" is Batch Transform; "asynchronous individual requests" is Async.
 
 ---
 
 **Question 7.** To optimize inference cost and performance, you want to use an AWS-designed inference-specific chip instead of NVIDIA GPUs. Which chip is it?
 
-A) Trainium(Trn1)
-B) Inferentia(Inf1/Inf2)
-C) Graviton
+A) Graviton
+B) Trainium(Trn1)
+C) Inferentia(Inf1/Inf2)
 D) F1 FPGA
 
-**Answer: B**
-Explanation: Inferentia (Inf1/Inf2) is an inference-specific ASIC designed by AWS that delivers the same throughput at a lower cost than GPUs. A (Trainium) is a training-specific chip, C (Graviton) is a general-purpose ARM CPU (not inference-specific), and D (F1 FPGA) is for custom hardware acceleration, not an ML inference-specific chip. Trap: inference = Inferentia, training = Trainium, general-purpose CPU = Graviton.
+**Answer: C**
+Explanation: Inferentia (Inf1/Inf2) is an inference-specific ASIC designed by AWS that delivers the same throughput at a lower cost than GPUs. B (Trainium) is a training-specific chip, A (Graviton) is a general-purpose ARM CPU (not inference-specific), and D (F1 FPGA) is for custom hardware acceleration, not an ML inference-specific chip. Trap: inference = Inferentia, training = Trainium, general-purpose CPU = Graviton.
 
 ---
 

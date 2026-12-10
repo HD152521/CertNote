@@ -57,24 +57,24 @@ Explanation: The agent loop repeats think → call a tool → observe the result
 
 **Question 2.** What is the most direct problem that can occur when an agent has no termination condition at all?
 
-A) Response speed always gets faster  
-B) It may keep calling the same tool and never end, or costs may keep piling up  
-C) The model automatically answers more briefly  
-D) The context window grows on its own  
+A) It may keep calling the same tool and never end, or costs may keep piling up  
+B) Response speed always gets faster  
+C) The context window grows on its own  
+D) The model automatically answers more briefly  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Without a termination condition, the loop can keep running regardless of whether the task is complete, and especially when tool calls repeat, time and cost pile up endlessly. The other options are not directly related to the absence of a termination condition.
 
 ---
 
 **Question 3.** The loop stopped because it hit the turn limit, but the reason for stopping was not recorded. Which is the most appropriate problem this causes?
 
-A) You cannot tell apart stopping because the task completed from stopping because of the limit  
-B) The cost of the next turn doubles  
-C) The model starts giving different answers to the same question  
-D) Tool definitions are deleted automatically  
+A) Tool definitions are deleted automatically  
+B) The model starts giving different answers to the same question  
+C) You cannot tell apart stopping because the task completed from stopping because of the limit  
+D) The cost of the next turn doubles  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: If the termination reason is not recorded, users or operators cannot distinguish "normal completion" from "unfinished due to exceeding the limit," which look the same on the surface. This leads to mistaking work that actually didn't finish for completed work.
 
 ---

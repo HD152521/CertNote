@@ -478,10 +478,10 @@ So the correct answer choices in this area have a consistent direction: **an int
 
 A) SQS  
 B) SNS  
-C) Kinesis Data Streams  
-D) EventBridge  
+C) EventBridge  
+D) Kinesis Data Streams  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Kinesis Data Streams supports high-volume real-time streaming with multiple simultaneous Consumers.
 
 ---
@@ -500,24 +500,24 @@ Explanation: SQS async communication loosely couples services so Lambda A doesn'
 
 **Question 3.** ECS task retrieves password from Secrets Manager during execution?
 
-A) Add permission to executionRoleArn  
-B) Add permission to taskRoleArn  
-C) Hardcode in environment variable  
-D) Inject via CloudFormation parameter  
+A) Inject via CloudFormation parameter  
+B) Hardcode in environment variable  
+C) Add permission to taskRoleArn  
+D) Add permission to executionRoleArn  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: taskRole is for container app code to access AWS services.
 
 ---
 
 **Question 4.** Process payment → send email → update inventory in sequence with retry on failure?
 
-A) SQS chain  
-B) Lambda chain (direct Lambda calls)  
-C) Step Functions  
+A) Step Functions  
+B) SQS chain  
+C) Lambda chain (direct Lambda calls)  
 D) Kinesis  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Step Functions manages sequential execution, error handling, and auto-retry visually.
 
 ---
@@ -536,24 +536,24 @@ Explanation: Export name in Outputs section, then !ImportValue in other stack.
 
 **Question 6.** Handle S3 upload for image resize, metadata analysis, admin notification simultaneously?
 
-A) Set S3 event directly to each Lambda  
+A) S3 → one SQS queue → 3 Lambda functions polling the same queue  
 B) S3 → SNS → multiple SQS → each Lambda  
-C) S3 → Kinesis → Lambda  
-D) S3 → one SQS queue → 3 Lambda functions polling the same queue  
+C) Set S3 event directly to each Lambda  
+D) S3 → Kinesis → Lambda  
 
 **Answer: B**  
-Explanation: Fan-out pattern. SNS copies the event into every queue, so all three processors receive every upload (B). Functions polling one shared queue split the messages between them, so each upload reaches only one function (D).
+Explanation: Fan-out pattern. SNS copies the event into every queue, so all three processors receive every upload (B). Functions polling one shared queue split the messages between them, so each upload reaches only one function (A).
 
 ---
 
 **Question 7.** Deploy new Beanstalk version without downtime, safest strategy?
 
-A) All at once  
-B) Rolling  
-C) Immutable  
-D) Blue/Green  
+A) Rolling  
+B) All at once  
+C) Blue/Green  
+D) Immutable  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Immutable deploys new version to new ASG, validates, then swaps — safest.
 
 ---
@@ -561,11 +561,11 @@ Explanation: Immutable deploys new version to new ASG, validates, then swaps —
 **Question 8.** What is actually created when CDK app is deployed?
 
 A) Terraform plan  
-B) CloudFormation stack  
-C) ECS task  
-D) Lambda layer  
+B) Lambda layer  
+C) CloudFormation stack  
+D) ECS task  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: CDK converts code to CloudFormation template and creates CloudFormation stack on `cdk deploy`.
 
 ---

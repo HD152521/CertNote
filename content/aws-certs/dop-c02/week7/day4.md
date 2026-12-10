@@ -547,25 +547,25 @@ API Gateway의 통합 타입을 `AWS_PROXY` 대신 **AWS service integration**�
 
 **문제 1.** Standard와 Express Workflow의 본질적 차이로 가장 정확한 것은?
 
-A) Standard는 1년·exactly-once·상태 전이당 과금, Express는 5분·at-least-once·호출+실행시간 과금
-B) 동일한 엔진, 가격만 다름
-C) Express는 사람 승인이 가능
-D) Standard는 동기 호출만 지원
+A) Express는 사람 승인이 가능
+B) Standard는 동기 호출만 지원
+C) Standard는 1년·exactly-once·상태 전이당 과금, Express는 5분·at-least-once·호출+실행시간 과금
+D) 동일한 엔진, 가격만 다름
 
-**정답: A**
-해설: 가격 모델의 차이가 결정적이다. 짧은 + 고빈도 워크로드(IoT, API 백엔드)는 Standard로는 비용 폭증, Express가 합리적. 긴 + 저빈도(배포, 사람 승인 포함)는 Express로는 5분 한도 위반, Standard가 적합. exactly-once vs at-least-once는 결제 같은 중복 금지 시나리오에서 결정적. C는 반대(Express는 TaskToken 미지원), D는 반대(Standard는 비동기만).
+**정답: C**
+해설: 가격 모델의 차이가 결정적이다. 짧은 + 고빈도 워크로드(IoT, API 백엔드)는 Standard로는 비용 폭증, Express가 합리적. 긴 + 저빈도(배포, 사람 승인 포함)는 Express로는 5분 한도 위반, Standard가 적합. exactly-once vs at-least-once는 결제 같은 중복 금지 시나리오에서 결정적. A는 반대(Express는 TaskToken 미지원), B는 반대(Standard는 비동기만).
 
 ---
 
 **문제 2.** Step Functions에서 외부 시스템(Slack 봇, 사람 승인)의 응답을 기다리는 표준 패턴은?
 
-A) Wait 상태 + polling
-B) `.waitForTaskToken` integration pattern + 외부에서 SendTaskSuccess/Failure 호출
-C) Lambda 무한 polling
+A) Lambda 무한 polling
+B) Wait 상태 + polling
+C) `.waitForTaskToken` integration pattern + 외부에서 SendTaskSuccess/Failure 호출
 D) Choice 상태 반복
 
-**정답: B**
-해설: TaskToken은 capability-based security 패턴(Henry Levy 1984)의 구현체. SF가 token을 발급하고 워크플로를 일시 정지(비용 거의 0), 외부 시스템이 token으로 SendTaskSuccess(output) 또는 SendTaskFailure(error) 호출하면 즉시 재개. 1년까지 대기 가능, TimeoutSeconds로 자동 종료 가능. A는 비효율, C는 cost 폭증, D는 의미 다름. 시험에서 "사람 승인", "외부 시스템 응답"은 거의 항상 TaskToken.
+**정답: C**
+해설: TaskToken은 capability-based security 패턴(Henry Levy 1984)의 구현체. SF가 token을 발급하고 워크플로를 일시 정지(비용 거의 0), 외부 시스템이 token으로 SendTaskSuccess(output) 또는 SendTaskFailure(error) 호출하면 즉시 재개. 1년까지 대기 가능, TimeoutSeconds로 자동 종료 가능. B는 비효율, A는 cost 폭증, D는 의미 다름. 시험에서 "사람 승인", "외부 시스템 응답"은 거의 항상 TaskToken.
 
 ---
 
@@ -607,25 +607,25 @@ D) Lambda DLQ로 자동 이동
 
 **문제 6.** "프로덕션 배포 시 보안팀 → DevOps 팀 → 자동 배포 3단계 승인, 각 단계 7일 timeout, Slack 통보." 적합한 워크플로 설계는?
 
-A) CodePipeline ManualApprovalAction 3개
-B) Standard Workflow + `.waitForTaskToken` 3회 + SNS→Slack 통보 + TimeoutSeconds: 604800
-C) Express Workflow
-D) EventBridge Schedule
+A) EventBridge Schedule
+B) Express Workflow
+C) CodePipeline ManualApprovalAction 3개
+D) Standard Workflow + `.waitForTaskToken` 3회 + SNS→Slack 통보 + TimeoutSeconds: 604800
 
-**정답: B**
-해설: Standard만 TaskToken 지원, Express는 미지원. 7일 timeout은 Standard의 강점(Express 5분 한도 위반). Slack interactive message → Lambda → SendTaskSuccess(token, output)로 승인. CodePipeline ManualApprovalAction(A)도 사람 승인 가능하지만 (1) Slack 통보·인증 흐름이 복잡, (2) 7일 대기 비용·UX 부적합, (3) 분기·롤백 표현이 SF보다 약함. SF가 더 유연한 통보·승인 워크플로 표현.
+**정답: D**
+해설: Standard만 TaskToken 지원, Express는 미지원. 7일 timeout은 Standard의 강점(Express 5분 한도 위반). Slack interactive message → Lambda → SendTaskSuccess(token, output)로 승인. CodePipeline ManualApprovalAction(C)도 사람 승인 가능하지만 (1) Slack 통보·인증 흐름이 복잡, (2) 7일 대기 비용·UX 부적합, (3) 분기·롤백 표현이 SF보다 약함. SF가 더 유연한 통보·승인 워크플로 표현.
 
 ---
 
 **문제 7.** API Gateway 백엔드로 평균 300ms 동기 응답이 필요한 다단계 비즈니스 로직. 적합한 패턴은?
 
-A) Standard Workflow + StartExecution
+A) Step Functions 부적합
 B) Express Workflow + StartSyncExecution + API Gateway AWS service integration
 C) Lambda 하나에 모든 로직 인라인
-D) Step Functions 부적합
+D) Standard Workflow + StartExecution
 
 **정답: B**
-해설: Express + StartSyncExecution(2019)이 동기 워크플로 패턴의 표준. 5분 안에 끝나는 다단계 로직(검증→인증→처리→기록)을 워크플로로 표현하면 시각화·재시도·에러 처리가 자동. Standard는 비동기 only로 API 백엔드 부적합(A). Lambda 인라인(C)은 단순한 경우 OK지만 다단계·재시도·시각화 부족. D는 sf가 적합하지 않다는 답인데 정확히 sf가 이 시나리오의 답.
+해설: Express + StartSyncExecution(2019)이 동기 워크플로 패턴의 표준. 5분 안에 끝나는 다단계 로직(검증→인증→처리→기록)을 워크플로로 표현하면 시각화·재시도·에러 처리가 자동. Standard는 비동기 only로 API 백엔드 부적합(D). Lambda 인라인(C)은 단순한 경우 OK지만 다단계·재시도·시각화 부족. A는 sf가 적합하지 않다는 답인데 정확히 sf가 이 시나리오의 답.
 
 ---
 
@@ -633,11 +633,11 @@ D) Step Functions 부적합
 
 A) Retry 블록 사용
 B) 각 리전 ResultPath로 deploymentId 누적 + Choice로 알람 체크 + 실패 시 RollbackEUW1 → RollbackUSE1 순서로 chain
-C) Parallel 사용
-D) Map 사용
+C) Map 사용
+D) Parallel 사용
 
 **정답: B**
-해설: 멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 deploymentId를 누적하고, Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(C)은 동시 실행이라 순차 보장 안 됨, Map(D)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나.
+해설: 멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 deploymentId를 누적하고, Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(D)은 동시 실행이라 순차 보장 안 됨, Map(C)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나.
 
 ---
 

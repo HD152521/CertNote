@@ -177,61 +177,61 @@ SQS는 분산 시스템의 가장 오래된 문제 — "두 컴포넌트를 시�
 
 **문제 1.** 한 결제 서비스가 "같은 고객의 결제는 정확히 한 번, 발생 순서대로 처리"되어야 한다. 처리량은 고객당 초당 수십 건 수준이다. 가장 적합한 SQS 설정은?
 
-A) Standard SQS + 클라이언트 멱등성 키
+A) Standard SQS + 가시성 타임아웃을 매우 크게 설정
 B) FIFO SQS + MessageGroupId = customerId + ContentBasedDeduplication
-C) Standard SQS + 가시성 타임아웃을 매우 크게 설정
-D) FIFO SQS + 모든 메시지에 같은 MessageGroupId
+C) FIFO SQS + 모든 메시지에 같은 MessageGroupId
+D) Standard SQS + 클라이언트 멱등성 키
 
 **정답: B**
-해설: "정확히 한 번 + 순서"는 FIFO의 정의이고, 고객 단위 순서가 필요하므로 MessageGroupId를 customerId로 잡아야 고객 간엔 병렬, 한 고객 안에선 직렬이 된다. ContentBasedDeduplication을 켜면 SHA-256으로 본문 해시를 dedup ID로 자동 사용해 5분 window 내 같은 메시지 중복 발행을 막는다. A는 "정확히 한 번"이라는 요구를 SQS가 아닌 애플리케이션에 떠넘기고 순서도 보장 안 한다. C는 가시성 타임아웃과 무관한 문제. D는 "모든 메시지가 한 그룹" = 모든 처리가 단일 파티션에 직렬화돼 처리량이 300 msg/s에 묶이고 고객 간 병렬성도 잃는다 — 흔한 실수.
+해설: "정확히 한 번 + 순서"는 FIFO의 정의이고, 고객 단위 순서가 필요하므로 MessageGroupId를 customerId로 잡아야 고객 간엔 병렬, 한 고객 안에선 직렬이 된다. ContentBasedDeduplication을 켜면 SHA-256으로 본문 해시를 dedup ID로 자동 사용해 5분 window 내 같은 메시지 중복 발행을 막는다. D는 "정확히 한 번"이라는 요구를 SQS가 아닌 애플리케이션에 떠넘기고 순서도 보장 안 한다. A는 가시성 타임아웃과 무관한 문제. C는 "모든 메시지가 한 그룹" = 모든 처리가 단일 파티션에 직렬화돼 처리량이 300 msg/s에 묶이고 고객 간 병렬성도 잃는다 — 흔한 실수.
 
 ---
 
 **문제 2.** Lambda가 SQS 메시지를 처리하는 데 평균 80초가 걸린다. 큐의 가시성 타임아웃은 기본값(30초). 운영 중 어떤 현상이 관측될까?
 
-A) 80초가 지나면 Lambda가 정상 완료되고 메시지는 자동 삭제된다
-B) 같은 메시지를 여러 Lambda 인스턴스가 받아 중복 처리되고, DB에 중복 쓰기/중복 결제가 발생할 수 있다
-C) 메시지가 영구히 손실된다
+A) 메시지가 영구히 손실된다
+B) 80초가 지나면 Lambda가 정상 완료되고 메시지는 자동 삭제된다
+C) 같은 메시지를 여러 Lambda 인스턴스가 받아 중복 처리되고, DB에 중복 쓰기/중복 결제가 발생할 수 있다
 D) maxReceiveCount와 무관하게 즉시 DLQ로 이동한다
 
-**정답: B**
-해설: 가시성 타임아웃이 처리 시간보다 짧으면 컨슈머가 DeleteMessage를 부르기 전에 메시지가 visible로 돌아와 다른 컨슈머가 받게 된다. 이게 SQS at-least-once의 직접적 귀결이고 운영에서 가장 흔한 버그다. 해결책은 ① 가시성 타임아웃을 처리 시간의 2-3배로 늘리거나 ② 처리 중 `ChangeMessageVisibility`로 heartbeat 연장 ③ 컨슈머 측 멱등성(메시지 ID를 unique key로 기록) 중 하나 이상이다. 이상적으로는 ①+③ 조합이 안전하다. A는 가시성 타임아웃의 정의를 잘못 이해한 것, C는 메시지 보존 기간(기본 4일) 안에는 손실되지 않음, D는 maxReceiveCount를 초과해야 DLQ로 이동한다.
+**정답: C**
+해설: 가시성 타임아웃이 처리 시간보다 짧으면 컨슈머가 DeleteMessage를 부르기 전에 메시지가 visible로 돌아와 다른 컨슈머가 받게 된다. 이게 SQS at-least-once의 직접적 귀결이고 운영에서 가장 흔한 버그다. 해결책은 ① 가시성 타임아웃을 처리 시간의 2-3배로 늘리거나 ② 처리 중 `ChangeMessageVisibility`로 heartbeat 연장 ③ 컨슈머 측 멱등성(메시지 ID를 unique key로 기록) 중 하나 이상이다. 이상적으로는 ①+③ 조합이 안전하다. B는 가시성 타임아웃의 정의를 잘못 이해한 것, A는 메시지 보존 기간(기본 4일) 안에는 손실되지 않음, D는 maxReceiveCount를 초과해야 DLQ로 이동한다.
 
 ---
 
 **문제 3.** 한 회사의 SQS 컨슈머가 외부 결제 API 호출 실패로 인해 일부 메시지를 5번 이상 처리 시도했고, 그 메시지들이 무한 재시도되어 큐가 정체됐다. 이 문제를 가장 효과적으로 해결하는 방법은?
 
-A) maxReceiveCount=3 + DLQ 설정 + DLQ 메시지 수에 대한 CloudWatch Alarm
+A) SQS Standard를 FIFO로 변경
 B) Visibility Timeout을 12시간으로 늘려 재시도 빈도를 줄임
-C) SQS Standard를 FIFO로 변경
-D) Lambda 동시성을 무제한으로 설정
+C) Lambda 동시성을 무제한으로 설정
+D) maxReceiveCount=3 + DLQ 설정 + DLQ 메시지 수에 대한 CloudWatch Alarm
 
-**정답: A**
-해설: Poison message 문제의 표준 해결책은 DLQ + maxReceiveCount다. 3번 실패하면 자동으로 DLQ로 격리되어 큐 정체를 막고, 운영자는 DLQ에서 원인을 분석한 뒤 Redrive API로 재처리할 수 있다. DLQ에 메시지가 쌓이는 것 자체가 비정상이므로 반드시 CloudWatch Alarm으로 알림을 받아야 하는데, 이게 빠지면 DLQ만 조용히 쌓이는 사고로 이어진다. B는 문제를 12시간 늦출 뿐 해결하지 못함. C는 메시지 모델 변경이지 실패 격리와 무관. D는 오히려 외부 API에 더 큰 부하를 주어 상황을 악화시킨다.
+**정답: D**
+해설: Poison message 문제의 표준 해결책은 DLQ + maxReceiveCount다. 3번 실패하면 자동으로 DLQ로 격리되어 큐 정체를 막고, 운영자는 DLQ에서 원인을 분석한 뒤 Redrive API로 재처리할 수 있다. DLQ에 메시지가 쌓이는 것 자체가 비정상이므로 반드시 CloudWatch Alarm으로 알림을 받아야 하는데, 이게 빠지면 DLQ만 조용히 쌓이는 사고로 이어진다. B는 문제를 12시간 늦출 뿐 해결하지 못함. A는 메시지 모델 변경이지 실패 격리와 무관. C는 오히려 외부 API에 더 큰 부하를 주어 상황을 악화시킨다.
 
 ---
 
 **문제 4.** 비용 절감을 위해 SQS의 ReceiveMessage API 호출 수를 최소화하면서 메시지 도착 시 빠르게 처리하고 싶다. 가장 적절한 설정은?
 
-A) ReceiveMessage를 100ms마다 짧게 폴링 (short polling)
-B) WaitTimeSeconds=20으로 long polling, MaxNumberOfMessages=10 배치
+A) WaitTimeSeconds=20으로 long polling, MaxNumberOfMessages=10 배치
+B) CloudWatch Events로 메시지 도착 트리거
 C) Standard 큐를 FIFO로 변경
-D) CloudWatch Events로 메시지 도착 트리거
+D) ReceiveMessage를 100ms마다 짧게 폴링 (short polling)
 
-**정답: B**
-해설: Long polling(최대 20초)은 빈 응답 비용을 거의 0으로 만들고, 메시지가 들어오는 순간 즉시 응답이 오므로 latency도 좋다. AWS 공식 권장이고 거의 모든 시나리오에서 정답이다. 배치 10개를 함께 받으면 호출당 비용이 1/10이 된다. A는 빈 폴링이 비용 폭탄. C는 메시지 모델 문제이지 폴링 비용과 무관. D는 SQS 메시지 도착을 트리거로 쓰는 직접적인 EventBridge 통합은 없다(Lambda Event Source Mapping이 내부적으로 long polling을 한다).
+**정답: A**
+해설: Long polling(최대 20초)은 빈 응답 비용을 거의 0으로 만들고, 메시지가 들어오는 순간 즉시 응답이 오므로 latency도 좋다. AWS 공식 권장이고 거의 모든 시나리오에서 정답이다. 배치 10개를 함께 받으면 호출당 비용이 1/10이 된다. D는 빈 폴링이 비용 폭탄. C는 메시지 모델 문제이지 폴링 비용과 무관. B는 SQS 메시지 도착을 트리거로 쓰는 직접적인 EventBridge 통합은 없다(Lambda Event Source Mapping이 내부적으로 long polling을 한다).
 
 ---
 
 **문제 5.** 한 시스템이 평균 2MB의 PDF 첨부 파일을 큐로 전달해야 한다. SQS의 메시지 크기 제한(1 MiB)을 어떻게 해결하는가?
 
-A) 메시지를 1 MiB 미만 청크로 분할해 여러 메시지로 전송
+A) Kinesis Data Streams로 전환
 B) S3에 파일 업로드 후 SQS 메시지에는 S3 객체 참조만 포함 (Extended Client Library)
 C) FIFO 큐로 변경하면 10MB까지 가능
-D) Kinesis Data Streams로 전환
+D) 메시지를 1 MiB 미만 청크로 분할해 여러 메시지로 전송
 
 **정답: B**
-해설: SQS Extended Client Library는 페이로드를 자동으로 S3에 업로드하고 메시지에는 S3 reference만 넣는다. 컨슈머 측 라이브러리가 자동으로 S3에서 다운로드하고 처리 후 cleanup까지 한다. Kafka 진영의 KIP-405와 같은 표준 패턴이다. A는 메시지 순서·일관성 보장이 깨지고 컨슈머 측 재조립이 복잡하다. C는 잘못된 정보로, FIFO도 메시지 크기 한도(1 MiB)는 동일. D는 SQS의 큐 모델을 스트림으로 대체하는 워크로드 미스매치다. 다만 Kinesis로 옮기는 게 옳은 시나리오(여러 컨슈머가 같은 데이터 독립 처리)도 있는데 그건 Day 4에서 다룬다.
+해설: SQS Extended Client Library는 페이로드를 자동으로 S3에 업로드하고 메시지에는 S3 reference만 넣는다. 컨슈머 측 라이브러리가 자동으로 S3에서 다운로드하고 처리 후 cleanup까지 한다. Kafka 진영의 KIP-405와 같은 표준 패턴이다. D는 메시지 순서·일관성 보장이 깨지고 컨슈머 측 재조립이 복잡하다. C는 잘못된 정보로, FIFO도 메시지 크기 한도(1 MiB)는 동일. A는 SQS의 큐 모델을 스트림으로 대체하는 워크로드 미스매치다. 다만 Kinesis로 옮기는 게 옳은 시나리오(여러 컨슈머가 같은 데이터 독립 처리)도 있는데 그건 Day 4에서 다룬다.
 
 ---
 
@@ -239,23 +239,23 @@ D) Kinesis Data Streams로 전환
 
 A) CPU 사용률 70% 이상
 B) 큐 길이가 1,000 이상이면 무조건 +1 인스턴스
-C) ApproximateNumberOfMessagesVisible ÷ InService 인스턴스 수 (Backlog per Instance) 목표값
-D) 5분 단위 고정 스케줄
+C) 5분 단위 고정 스케줄
+D) ApproximateNumberOfMessagesVisible ÷ InService 인스턴스 수 (Backlog per Instance) 목표값
 
-**정답: C**
-해설: 단순 큐 길이 기반(B)은 인스턴스가 1대든 100대든 같은 임계값에서 스케일하는 비효율이 있다. CPU 기반(A)은 SQS 워커가 I/O bound일 때 CPU가 낮아도 백로그가 쌓이는 문제가 있다. Backlog per Instance(인스턴스당 처리해야 할 메시지 수)를 목표 추적(target tracking) 정책으로 잡으면 부하에 비례해 인스턴스 수가 자동으로 조절된다. AWS 공식 백서의 권장 패턴이다. D는 트래픽 변동에 대응 못 함. Lambda 컨슈머라면 자동이지만 EC2/ECS는 직접 custom metric을 만들어야 한다.
+**정답: D**
+해설: 단순 큐 길이 기반(B)은 인스턴스가 1대든 100대든 같은 임계값에서 스케일하는 비효율이 있다. CPU 기반(A)은 SQS 워커가 I/O bound일 때 CPU가 낮아도 백로그가 쌓이는 문제가 있다. Backlog per Instance(인스턴스당 처리해야 할 메시지 수)를 목표 추적(target tracking) 정책으로 잡으면 부하에 비례해 인스턴스 수가 자동으로 조절된다. AWS 공식 백서의 권장 패턴이다. C는 트래픽 변동에 대응 못 함. Lambda 컨슈머라면 자동이지만 EC2/ECS는 직접 custom metric을 만들어야 한다.
 
 ---
 
 **문제 7.** 한 회사가 한 SNS 토픽에서 SQS 표준 큐로 메시지를 받고 있는데, 일부 메시지가 1분 내 두 번 도착하는 현상을 관측했다. 가장 가능성 높은 원인과 해결책 조합은?
 
-A) SNS 버그 / AWS 지원에 문의
-B) SQS Standard의 at-least-once 특성 / 컨슈머 측 메시지 ID 기반 멱등성 구현
+A) SQS Standard의 at-least-once 특성 / 컨슈머 측 메시지 ID 기반 멱등성 구현
+B) DLQ 잘못 설정 / DLQ 제거
 C) 네트워크 문제 / VPC Endpoint 설정
-D) DLQ 잘못 설정 / DLQ 제거
+D) SNS 버그 / AWS 지원에 문의
 
-**정답: B**
-해설: SQS Standard는 정의상 at-least-once이고, SNS → SQS 통합에서도 이 특성은 그대로 유지된다. 같은 메시지가 두 번 도착하는 것은 버그가 아니라 명세된 동작이다. 해결책은 컨슈머가 메시지 ID(또는 비즈니스 idempotency key)를 받아 DynamoDB conditional write 같은 메커니즘으로 중복 처리를 막는 것이다. 만약 두 번 처리가 절대 안 되면 SNS FIFO + SQS FIFO 조합으로 가야 한다(다만 처리량 제약). A는 정상 동작을 버그로 오인. C는 무관. D는 DLQ와 무관한 문제.
+**정답: A**
+해설: SQS Standard는 정의상 at-least-once이고, SNS → SQS 통합에서도 이 특성은 그대로 유지된다. 같은 메시지가 두 번 도착하는 것은 버그가 아니라 명세된 동작이다. 해결책은 컨슈머가 메시지 ID(또는 비즈니스 idempotency key)를 받아 DynamoDB conditional write 같은 메커니즘으로 중복 처리를 막는 것이다. 만약 두 번 처리가 절대 안 되면 SNS FIFO + SQS FIFO 조합으로 가야 한다(다만 처리량 제약). D는 정상 동작을 버그로 오인. C는 무관. B는 DLQ와 무관한 문제.
 
 ---
 

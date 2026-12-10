@@ -284,12 +284,12 @@ sshd -t                        # sshd 설정 검증
 
 **문제 1.** Apache `httpd.conf`에서 웹 문서의 최상위 디렉터리를 지정하는 지시어는?
 
-A) ServerRoot
-B) DocumentRoot
-C) DirectoryIndex
-D) RootDirectory
+A) DocumentRoot
+B) ServerRoot
+C) RootDirectory
+D) DirectoryIndex
 
-**정답: B**
+**정답: A**
 
 해설: 웹 콘텐츠가 위치하는 최상위 경로는 `DocumentRoot`로 지정한다(예: `/var/www/html`). `ServerRoot`는 아파치 설정·로그의 기준 디렉터리이고, `DirectoryIndex`는 기본으로 보여 줄 문서 이름(index.html)이다. `RootDirectory`는 존재하지 않는 지시어다.
 
@@ -297,12 +297,12 @@ D) RootDirectory
 
 **문제 2.** BIND 존(zone) 파일을 수정한 뒤 보조(slave) 서버가 변경을 감지하도록 반드시 증가시켜야 하는 SOA 필드는?
 
-A) Refresh
+A) Serial
 B) Retry
-C) Serial
-D) Expire
+C) Expire
+D) Refresh
 
-**정답: C**
+**정답: A**
 
 해설: slave 서버는 master의 SOA `Serial` 값을 비교해 자신보다 크면 존 전송을 받는다. 따라서 존을 수정하면 Serial을 반드시 증가시켜야 한다. `Refresh`/`Retry`/`Expire`는 갱신 주기·재시도·만료 시간으로, 값을 올린다고 갱신을 유발하지 않는다.
 
@@ -310,9 +310,9 @@ D) Expire
 
 **문제 3.** 도메인 이름을 IPv4 주소로 매핑하는 DNS 리소스 레코드는?
 
-A) PTR
+A) MX
 B) CNAME
-C) MX
+C) PTR
 D) A
 
 **정답: D**
@@ -324,9 +324,9 @@ D) A
 **문제 4.** `dhcpd.conf`에서 클라이언트에게 동적으로 할당할 IP 주소 범위를 지정하는 지시어는?
 
 A) range
-B) fixed-address
-C) option routers
-D) subnet-mask
+B) subnet-mask
+C) fixed-address
+D) option routers
 
 **정답: A**
 
@@ -336,12 +336,12 @@ D) subnet-mask
 
 **문제 5.** vsftpd에서 로그인한 사용자가 자신의 홈 디렉터리 상위로 이동하지 못하도록 가두는 지시어는?
 
-A) local_enable=YES
-B) chroot_local_user=YES
+A) anonymous_enable=NO
+B) local_enable=YES
 C) write_enable=YES
-D) anonymous_enable=NO
+D) chroot_local_user=YES
 
-**정답: B**
+**정답: D**
 
 해설: `chroot_local_user=YES`는 로컬 사용자를 자신의 홈에 chroot로 격리해 상위 디렉터리 접근을 차단한다. `local_enable`은 로컬 계정 로그인 허용, `write_enable`은 업로드 허용, `anonymous_enable`은 익명 접속 여부로 격리와 무관하다.
 
@@ -349,12 +349,12 @@ D) anonymous_enable=NO
 
 **문제 6.** SSH 서버에서 root 계정의 직접 원격 로그인을 차단하려면 `sshd_config`에 설정할 항목은?
 
-A) PermitRootLogin yes
-B) PermitRootLogin no
-C) PasswordAuthentication no
-D) AllowUsers root
+A) PasswordAuthentication no
+B) PermitRootLogin yes
+C) AllowUsers root
+D) PermitRootLogin no
 
-**정답: B**
+**정답: D**
 
 해설: `PermitRootLogin no`로 설정하면 root의 직접 SSH 로그인이 차단된다(일반 계정 로그인 후 su/sudo 사용 권장). `yes`는 허용이고, `PasswordAuthentication no`는 암호 인증 자체를 끄는 것(키 인증만), `AllowUsers root`는 오히려 root를 허용 목록에 넣는다.
 
@@ -363,9 +363,9 @@ D) AllowUsers root
 **문제 7.** NFS `/etc/exports`에서 `root_squash` 옵션의 의미로 옳은 것은?
 
 A) 클라이언트 root를 서버에서 익명(nobody) 권한으로 강등한다
-B) 클라이언트 root에게 서버 root 권한을 그대로 부여한다
-C) 모든 사용자를 root로 승격한다
-D) 쓰기를 금지한다
+B) 쓰기를 금지한다
+C) 클라이언트 root에게 서버 root 권한을 그대로 부여한다
+D) 모든 사용자를 root로 승격한다
 
 **정답: A**
 

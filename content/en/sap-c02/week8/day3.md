@@ -2,7 +2,7 @@
 
 Once microservices exceed five, the biggest cost in a system is no longer code but **coupling**. A service directly calling B and B calling C creates a chain that seems simple at first, but B's failure propagates to A, and every time a new service D is added, both sides' code must be modified. The pattern that solves this is **Event-Driven Architecture (EDA)**. Services publish events, and other services subscribe to them. Publishers don't know who's listening, and subscribers don't know who sent it.
 
-AWS has multiple EDA tools (SNS, SQS, Kinesis, EventBridge), but the biggest shift in the past 5 years is that **EventBridge became the de facto standard router**. Following CloudWatch Events' successor launch in 2019, Pipes (2022) and Scheduler (2022) were added, evolving it into a platform handling "everything about events." In the SAP exam, EventBridge questions scatter across domains 1, 2, and 3, with frequent "SNS vs EventBridge" and "Pipes vs Step Functions" scenario choices.
+AWS has multiple EDA tools (SNS, SQS, Kinesis, EventBridge), but the biggest shift in the past 5 years is that **EventBridge became the de facto standard router**. Following CloudWatch Events' successor launch in 2019, Pipes (2022) and Scheduler (2022) were added, evolving it into a platform handling "everything about events." In the SAP exam, EventBridge questions scatter across several domains, with frequent "SNS vs EventBridge" and "Pipes vs Step Functions" scenario choices.
 
 ## Why Is EDA Necessary — The Coupling Problem of Distributed Systems
 
@@ -236,25 +236,25 @@ Next day covers AppSync (GraphQL) and SQS/SNS messaging patterns. If EventBridge
 
 **Question 1.** A SaaS company wants to filter messages arriving in an SQS queue, send only a specific pattern to Step Functions, and ignore the rest. What is the simplest configuration without writing Lambda code?
 
-A) Lambda (filter) → Step Functions
-B) EventBridge Pipes (Source=SQS, Filter, Target=Step Functions)
-C) SQS Redrive Policy
-D) EventBridge Rule (Source=SQS)
+A) EventBridge Pipes (Source=SQS, Filter, Target=Step Functions)
+B) SQS Redrive Policy
+C) EventBridge Rule (Source=SQS)
+D) Lambda (filter) → Step Functions
 
-**Answer: B**
-Explanation: Pipes is a tool built precisely to configure this pattern (SQS/Kinesis/DDB Stream → filter → target) without code. A adds the operational burden of Lambda. C (Redrive) is for isolating failed messages, not filtering. D (EventBridge Rule) matches events that arrive on an EventBridge Bus and cannot take SQS directly as a source. Trap: if "without code" is the keyword, it is Pipes. Additional note: you can insert Lambda or Step Functions in Pipes' enrichment stage for light transformation. EventBridge pattern matching is available for both input and output.
+**Answer: A**
+Explanation: Pipes is a tool built precisely to configure this pattern (SQS/Kinesis/DDB Stream → filter → target) without code. D adds the operational burden of Lambda. B (Redrive) is for isolating failed messages, not filtering. C (EventBridge Rule) matches events that arrive on an EventBridge Bus and cannot take SQS directly as a source. Trap: if "without code" is the keyword, it is Pipes. Additional note: you can insert Lambda or Step Functions in Pipes' enrichment stage for light transformation. EventBridge pattern matching is available for both input and output.
 
 ---
 
 **Question 2.** A global SaaS company sends a daily summary email to 1 million users at each user's preferred time (time zone + time of day). Each user's schedule must be managed individually. What is the most appropriate configuration?
 
-A) 1 million EventBridge Rules
-B) 1 million EventBridge Scheduler schedules
-C) Lambda + cron Worker
+A) Lambda + cron Worker
+B) 1 million EventBridge Rules
+C) 1 million EventBridge Scheduler schedules
 D) Step Functions Wait State
 
-**Answer: B**
-Explanation: Scheduler supports 1 million+ schedules per account and provides time zones, cron, and flexible time windows. EventBridge Rules (A) hit the per-account limit (a few thousand). C (Lambda cron) requires your own schedule storage and management infrastructure. D (Step Functions Wait) is waiting within a single workflow, not managing the schedules of 1 million users. Trap: if "a different time per user," Scheduler is the answer. Additional note: a flexible time window (±15 minutes) spreads out the simultaneous load. Targets call 200+ AWS APIs directly (for example, SNS Publish without going through Lambda).
+**Answer: C**
+Explanation: Scheduler supports 1 million+ schedules per account and provides time zones, cron, and flexible time windows. EventBridge Rules (B) hit the per-account limit (a few thousand). A (Lambda cron) requires your own schedule storage and management infrastructure. D (Step Functions Wait) is waiting within a single workflow, not managing the schedules of 1 million users. Trap: if "a different time per user," Scheduler is the answer. Additional note: a flexible time window (±15 minutes) spreads out the simultaneous load. Targets call 200+ AWS APIs directly (for example, SNS Publish without going through Lambda).
 
 ---
 
@@ -272,49 +272,49 @@ Explanation: A Partner Bus is a managed channel through which AWS integrates dir
 
 **Question 4.** You want to retain one year of events from an EventBridge Bus and later replay only the events in a specific time range (for example, 2024-03-01 to 03) to initialize a new downstream consumer. What is the most appropriate feature?
 
-A) S3 + Athena queries
-B) EventBridge Archive + Replay
+A) EventBridge Archive + Replay
+B) S3 + Athena queries
 C) CloudTrail Lake
 D) Kinesis Firehose backup
 
-**Answer: B**
-Explanation: EventBridge Archive retains Bus events (up to indefinitely), and Replay re-sends them by time range + filter. A allows analysis, but re-injecting into a downstream requires separate logic. C (CloudTrail Lake) is for auditing API activity, not application events. D is data storage, not a replay mechanism. Trap: "event reprocessing or replay" is almost always Archive + Replay. Additional note: it is the standard pattern for introducing a new subscriber in Event Sourcing and for recovering missed events after a bug fix.
+**Answer: A**
+Explanation: EventBridge Archive retains Bus events (up to indefinitely), and Replay re-sends them by time range + filter. B allows analysis, but re-injecting into a downstream requires separate logic. C (CloudTrail Lake) is for auditing API activity, not application events. D is data storage, not a replay mechanism. Trap: "event reprocessing or replay" is almost always Archive + Replay. Additional note: it is the standard pattern for introducing a new subscriber in Event Sourcing and for recovering missed events after a bug fix.
 
 ---
 
 **Question 5.** An e-commerce company fans out an OrderPlaced event as the same message to 5 downstream consumers: analytics, shipping, CRM, notifications, and audit. Throughput is 5,000 per second. What is the most appropriate configuration?
 
-A) EventBridge + 5 Rules
-B) SNS Topic + 5 SQS subscriptions
-C) Kinesis Data Streams + 5 Consumers
+A) SNS Topic + 5 SQS subscriptions
+B) Kinesis Data Streams + 5 Consumers
+C) EventBridge + 5 Rules
 D) Step Functions Parallel state
 
-**Answer: B**
-Explanation: Simple fan-out + very high throughput is exactly SNS's sweet spot. It supports 100,000+ TPS per Topic, and with SQS subscriptions each downstream processes at its own polling speed. A (EventBridge) is also possible, but the 5 rules would all need to match the same pattern, EventBridge's unit price is higher, and its throughput limit is lower. C (Kinesis) is for streaming analytics that needs ordering and reprocessing and is not optimal for fan-out. D is parallelism within a single workflow, not downstream fan-out. Trap: "simple fan-out + high throughput" is SNS; "rich filtering + diverse targets" is EventBridge.
+**Answer: A**
+Explanation: Simple fan-out + very high throughput is exactly SNS's sweet spot. It supports 100,000+ TPS per Topic, and with SQS subscriptions each downstream processes at its own polling speed. C (EventBridge) is also possible, but the 5 rules would all need to match the same pattern, EventBridge's unit price is higher, and its throughput limit is lower. B (Kinesis) is for streaming analytics that needs ordering and reprocessing and is not optimal for fan-out. D is parallelism within a single workflow, not downstream fan-out. Trap: "simple fan-out + high throughput" is SNS; "rich filtering + diverse targets" is EventBridge.
 
 ---
 
 **Question 6.** The event publishing team frequently adds new fields. How can the subscribing teams process events safely with strongly-typed code (Java/Python) while tracking schema evolution?
 
-A) Glue Schema Registry
-B) EventBridge Schema Registry + Code Binding
+A) EventBridge Schema Registry + Code Binding
+B) Manage Avro directly
 C) OpenAPI Swagger
-D) Manage Avro directly
+D) Glue Schema Registry
 
-**Answer: B**
-Explanation: EventBridge Schema Registry extracts and versions the schemas of Bus events through auto-discovery and automatically generates Java/Python/TypeScript code bindings. Subscribing teams process events with strong typing using the generated SDK. A (Glue Schema Registry) is a separate service for Kinesis and Kafka. C (OpenAPI) is for REST APIs and is not an event schema standard (although EventBridge can export to OpenAPI 3). D carries a large operational burden of its own. Trap: the schema of EventBridge events goes in EventBridge Schema Registry, and Kafka/Kinesis use Glue Schema Registry. Be careful not to confuse the two.
+**Answer: A**
+Explanation: EventBridge Schema Registry extracts and versions the schemas of Bus events through auto-discovery and automatically generates Java/Python/TypeScript code bindings. Subscribing teams process events with strong typing using the generated SDK. D (Glue Schema Registry) is a separate service for Kinesis and Kafka. C (OpenAPI) is for REST APIs and is not an event schema standard (although EventBridge can export to OpenAPI 3). B carries a large operational burden of its own. Trap: the schema of EventBridge events goes in EventBridge Schema Registry, and Kafka/Kinesis use Glue Schema Registry. Be careful not to confuse the two.
 
 ---
 
 **Question 7.** Lambda is the target of an EventBridge Rule, and an exception occurs because of a business logic error during Lambda function execution. How do you isolate and analyze the failed events?
 
-A) The EventBridge Rule's DLQ
-B) The Lambda function's asynchronous Destinations (OnFailure)
-C) CloudTrail
-D) EventBridge Archive
+A) EventBridge Archive
+B) CloudTrail
+C) The EventBridge Rule's DLQ
+D) The Lambda function's asynchronous Destinations (OnFailure)
 
-**Answer: B**
-Explanation: The EventBridge → Lambda invocation is an asynchronous invoke, and execution failures inside the Lambda function are handled by **Lambda's own asynchronous retry model + Destinations**. The EventBridge Rule's DLQ (A) is triggered only when **EventBridge itself fails to Invoke Lambda** (throttling, IAM denial, and so on) and cannot catch business errors inside the function. C is API activity auditing. D (Archive) retains events and is not failure isolation. Trap: if you confuse the two layers (EventBridge's target dispatch vs. Lambda function execution), you solve the scenario wrongly.
+**Answer: D**
+Explanation: The EventBridge → Lambda invocation is an asynchronous invoke, and execution failures inside the Lambda function are handled by **Lambda's own asynchronous retry model + Destinations**. The EventBridge Rule's DLQ (C) is triggered only when **EventBridge itself fails to Invoke Lambda** (throttling, IAM denial, and so on) and cannot catch business errors inside the function. B is API activity auditing. A (Archive) retains events and is not failure isolation. Trap: if you confuse the two layers (EventBridge's target dispatch vs. Lambda function execution), you solve the scenario wrongly.
 
 ---
 

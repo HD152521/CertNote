@@ -187,13 +187,13 @@ The gist of today is not AI-specific magic but applying AWS's standard security 
 
 **Question 1.** In the AWS shared responsibility model, when calling a model with Amazon Bedrock, who is responsible for "setting IAM permissions for who can access input data"?
 
-A) AWS  
-B) Customer  
-C) Bedrock's foundation model provider  
+A) Customer  
+B) Bedrock's foundation model provider  
+C) AWS  
 D) Internet service provider  
 
-**Answer: B**  
-Explanation: IAM permission setting and data access control are "security IN the cloud," which is customer responsibility. AWS is responsible for the cloud's foundation security like data centers and hardware. C and D are not parties in the shared responsibility model.
+**Answer: A**  
+Explanation: IAM permission setting and data access control are "security IN the cloud," which is customer responsibility. AWS is responsible for the cloud's foundation security like data centers and hardware. B and D are not parties in the shared responsibility model.
 
 ---
 
@@ -211,13 +211,13 @@ Explanation: The least privilege principle means granting only necessary permiss
 
 **Question 3.** Which statement correctly describes "encryption at rest" and "encryption in transit"?
 
-A) At-rest encryption with KMS protects stored data, in-transit encryption with TLS protects network communication; both are necessary  
-B) They're the same thing, only one is needed  
-C) In-transit encryption protects S3 stored data  
+A) In-transit encryption protects S3 stored data  
+B) At-rest encryption with KMS protects stored data, in-transit encryption with TLS protects network communication; both are necessary  
+C) They're the same thing, only one is needed  
 D) At-rest encryption prevents network eavesdropping  
 
-**Answer: A**  
-Explanation: At-rest encryption (KMS) protects storage data, in-transit encryption (TLS) protects communication, and both are needed. B wrongly treats them as identical. C and D swap the roles of the two concepts.
+**Answer: B**  
+Explanation: At-rest encryption (KMS) protects storage data, in-transit encryption (TLS) protects communication, and both are needed. C wrongly treats them as identical. A and D swap the roles of the two concepts.
 
 ---
 

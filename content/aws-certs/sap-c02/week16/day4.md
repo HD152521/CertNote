@@ -1,8 +1,8 @@
-# Day 4 - 도메인 4 종합: 지속적 개선 (25%) — SRE의 역사, SLI/SLO 수학, 관측성 3기둥, 카오스 엔지니어링의 뿌리
+# Day 4 - 지속적 개선 종합 (C03 도메인 5·4·3에 걸침) — SRE의 역사, SLI/SLO 수학, 관측성 3기둥, 카오스 엔지니어링의 뿌리
 
-SAP-C02 도메인 4 "Continuous Improvement for Existing Solutions"는 시험 비중 25%로 둘째로 크다. 본질은 "이미 운영 중인 시스템을 운영하면서 점진적으로 개선하느냐"이고, 그 뿌리는 **SRE(Site Reliability Engineering)**다. Google이 2003년 Ben Treynor Sloss 팀에서 정립한 SRE는 "운영을 소프트웨어 엔지니어링 문제로 다룬다(Toil을 코드로 자동화) + 신뢰성을 측정 가능한 지표로 관리(SLI/SLO/SLA + Error Budget)"라는 패러다임이다. AWS는 이를 위해 관측성·자동화·배포·비용·복원력·보안 6영역에 도구를 제공한다. 이 글의 도메인 구분과 비중은 SAP-C02 기준이며, SAP-C03은 5개 도메인으로 재편됐다.
+이 day는 SAP-C02의 옛 도메인 "Continuous Improvement for Existing Solutions"(25%) 범위를 종합한다. SAP-C03에서는 관측성·SLO·오토스케일링·운영 대응이 **도메인 5 운영 우수성 및 자동화(20%)**의 Task 5.3·5.4로, DR 테스트·카오스 엔지니어링·랜섬웨어 대비 보호가 **도메인 4 복원력·마이그레이션·비즈니스 연속성(15%)**의 Task 4.2·4.3으로, 비용 모니터링·최적화가 **도메인 3 비용 최적화 아키텍처 설계(15%)**로 나뉘었다. 본질은 "이미 운영 중인 시스템을 운영하면서 점진적으로 개선하느냐"이고, 그 뿌리는 **SRE(Site Reliability Engineering)**다. Google이 2003년 Ben Treynor Sloss 팀에서 정립한 SRE는 "운영을 소프트웨어 엔지니어링 문제로 다룬다(Toil을 코드로 자동화) + 신뢰성을 측정 가능한 지표로 관리(SLI/SLO/SLA + Error Budget)"라는 패러다임이다. AWS는 이를 위해 관측성·자동화·배포·비용·복원력·보안 6영역에 도구를 제공한다. 도메인 대응은 AWS 공식 SAP-C02/C03 비교 페이지(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)의 재분류 목록을 따랐다.
 
-오늘은 도메인 4를 SRE 이론과 함께 한 시나리오 매핑으로 정리한다 — 단순 도구 표가 아니라 "왜 이 운영 방식이 정답인가"의 원리를 이해하면 변형 문제를 푼다.
+오늘은 이 범위를 SRE 이론과 함께 한 시나리오 매핑으로 정리한다 — 단순 도구 표가 아니라 "왜 이 운영 방식이 정답인가"의 원리를 이해하면 변형 문제를 푼다.
 
 ## 관측성 — 측정 가능해야 개선 가능하다
 
@@ -149,7 +149,7 @@ Google SRE Book의 **4 Golden Signals**(서비스 모니터링 시 우선 측정
 
 ## 정리
 
-도메인 4는 SRE의 클라우드 적용이다. 핵심 사이클: **측정(관측성 3기둥·SLI/SLO·Error Budget) → 자동화(Toil 제거, SSM·EventBridge self-healing) → 점진 배포(Blue/Green·Canary, 스키마 호환성) → 비용·복원력·보안의 지속 최적화(FinOps·카오스 엔지니어링)**. 시험은 "운영 부담 최소·사람 개입 최소·자동 복구" 키워드가 보이면 거의 항상 SSM·EventBridge·Incident Manager 같은 자동화가 답이다. 역사적 사고(2017 S3 오타 장애·Netflix Chaos Monkey)가 왜 "코드로 된 runbook·통제된 장애 주입"이 정답인지를 설명한다.
+지속적 개선(옛 C02 도메인 3, C03에서는 도메인 3·4·5)은 SRE의 클라우드 적용이다. 핵심 사이클: **측정(관측성 3기둥·SLI/SLO·Error Budget) → 자동화(Toil 제거, SSM·EventBridge self-healing) → 점진 배포(Blue/Green·Canary, 스키마 호환성) → 비용·복원력·보안의 지속 최적화(FinOps·카오스 엔지니어링)**. 시험은 "운영 부담 최소·사람 개입 최소·자동 복구" 키워드가 보이면 거의 항상 SSM·EventBridge·Incident Manager 같은 자동화가 답이다. 역사적 사고(2017 S3 오타 장애·Netflix Chaos Monkey)가 왜 "코드로 된 runbook·통제된 장애 주입"이 정답인지를 설명한다.
 
 내일(Day 80)은 16주 전체 마무리 + 실전 모의고사 + D-Day 전략이다.
 
@@ -159,33 +159,33 @@ Google SRE Book의 **4 Golden Signals**(서비스 모니터링 시 우선 측정
 
 **문제 1.** 500대 EC2에 매월 보안 패치를 적용해야 하는데, 보안 정책상 SSH와 Bastion이 금지된다. 패치는 정해진 시간대에 그룹별로 점진 적용되어야 한다. 가장 적합한 구성은?
 
-A) Run Command로 수동 패치 명령 일괄 실행
+A) CloudFormation으로 인스턴스 교체
 
-B) SSM Patch Manager + Maintenance Window + Session Manager
+B) 각 EC2에 yum-cron 설정
 
-C) 각 EC2에 yum-cron 설정
+C) Run Command로 수동 패치 명령 일괄 실행
 
-D) CloudFormation으로 인스턴스 교체
+D) SSM Patch Manager + Maintenance Window + Session Manager
 
-**정답: B**
+**정답: D**
 
-해설: "SSH 금지 + 패치 자동화 + 시간대 통제 + 그룹별 점진"은 SSM 3종 세트가 직답이다. Patch Manager가 패치 베이스라인·패치 그룹으로 점진 적용하고, Maintenance Window가 시간대를 통제하며, 디버깅 시 Session Manager로 SSH 키·Bastion 없이 접속(CloudTrail 감사)한다. A(Run Command 수동)는 자동화·시간 통제·점진이 약하다. C(yum-cron)는 중앙 통제·감사·시간 통제가 안 된다. D(인스턴스 교체)는 패치가 아니라 과한 변경이다. 함정: "SSH 금지 + 패치"는 Patch Manager + Session Manager.
+해설: "SSH 금지 + 패치 자동화 + 시간대 통제 + 그룹별 점진"은 SSM 3종 세트가 직답이다. Patch Manager가 패치 베이스라인·패치 그룹으로 점진 적용하고, Maintenance Window가 시간대를 통제하며, 디버깅 시 Session Manager로 SSH 키·Bastion 없이 접속(CloudTrail 감사)한다. C(Run Command 수동)는 자동화·시간 통제·점진이 약하다. B(yum-cron)는 중앙 통제·감사·시간 통제가 안 된다. A(인스턴스 교체)는 패치가 아니라 과한 변경이다. 함정: "SSH 금지 + 패치"는 Patch Manager + Session Manager.
 
 ---
 
 **문제 2.** Lambda 함수 v2를 트래픽 1%부터 점진 증가시키며 배포하고, CloudWatch 알람 발생 시 자동으로 v1으로 롤백하려 한다. 가장 적합한 방법은?
 
-A) Lambda Alias 가중치를 수동 조정
+A) Step Functions로 트래픽 제어
 
 B) CodeDeploy Lambda Canary
 
-C) API Gateway Stage 변수로 분기
+C) Lambda Alias 가중치를 수동 조정
 
-D) Step Functions로 트래픽 제어
+D) API Gateway Stage 변수로 분기
 
 **정답: B**
 
-해설: CodeDeploy Lambda Canary는 일부 트래픽을 먼저 보낸 뒤 나머지를 한 번에 전환하며(사전 정의는 10% 먼저, 1%부터 시작하려면 커스텀 배포 구성; 여러 단계로 늘리려면 Linear) CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. A(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. C·D는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
+해설: CodeDeploy Lambda Canary는 일부 트래픽을 먼저 보낸 뒤 나머지를 한 번에 전환하며(사전 정의는 10% 먼저, 1%부터 시작하려면 커스텀 배포 구성; 여러 단계로 늘리려면 Linear) CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. C(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. D·A는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
 
 ---
 
@@ -193,63 +193,63 @@ D) Step Functions로 트래픽 제어
 
 A) 카오스 엔지니어링 — MTBF
 
-B) Error Budget — (100% − SLO)
+B) FinOps — 단위 비용
 
-C) FinOps — 단위 비용
+C) Error Budget — (100% − SLO)
 
 D) Blue/Green — 롤백 시간
 
-**정답: B**
+**정답: C**
 
-해설: 이는 SRE의 **Error Budget** 모델이다. Error Budget = 100% − SLO이므로 SLO 99.9%면 한 달 약 43분의 허용 다운타임이 예산이다. 예산이 남으면 기능을 빠르게 배포(속도 우선)하고, 소진하면 배포를 멈추고 안정화(신뢰성 우선)한다 — 개발 속도와 운영 안정성의 갈등을 수치로 중재한다. A는 의도적 장애 주입 기법으로 다른 개념이다. C는 비용 운영 문화다. D는 배포 전략이다. 함정: "신뢰성 목표 정량화 + 속도/안정성 균형"은 Error Budget(=100%−SLO).
+해설: 이는 SRE의 **Error Budget** 모델이다. Error Budget = 100% − SLO이므로 SLO 99.9%면 한 달 약 43분의 허용 다운타임이 예산이다. 예산이 남으면 기능을 빠르게 배포(속도 우선)하고, 소진하면 배포를 멈추고 안정화(신뢰성 우선)한다 — 개발 속도와 운영 안정성의 갈등을 수치로 중재한다. A는 의도적 장애 주입 기법으로 다른 개념이다. B는 비용 운영 문화다. D는 배포 전략이다. 함정: "신뢰성 목표 정량화 + 속도/안정성 균형"은 Error Budget(=100%−SLO).
 
 ---
 
 **문제 4.** 분기마다 의도적으로 장애를 주입해 시스템 복원력을 검증하되, 실제 사용자 영향이 임계치를 넘으면 실험이 자동 중단되어야 한다. 가장 적합한 도구·구성은?
 
-A) AWS Backup으로 복구 테스트
+A) FIS + Stop Condition(CloudWatch 알람)
 
-B) FIS + Stop Condition(CloudWatch 알람)
+B) Resilience Hub 평가만
 
-C) Resilience Hub 평가만
+C) Trusted Advisor 점검
 
-D) Trusted Advisor 점검
+D) AWS Backup으로 복구 테스트
 
-**정답: B**
+**정답: A**
 
-해설: 카오스 엔지니어링은 **FIS(Fault Injection Service)**가 관리형으로 제공하며, **Stop Condition**이 CloudWatch 알람을 모니터링하다 임계 초과 시 실험을 자동 중단하는 안전망이다 — Netflix Chaos Monkey의 정신을 안전하게 구현한다. A(Backup 테스트)는 복원력 주입이 아니다. C(Resilience Hub)는 RTO/RPO 격차를 정적 평가할 뿐 실제 장애를 주입하지 않는다. D는 베스트프랙티스 점검이다. 함정: "의도적 장애 주입 + 자동 안전 중단"은 FIS + Stop Condition.
+해설: 카오스 엔지니어링은 **FIS(Fault Injection Service)**가 관리형으로 제공하며, **Stop Condition**이 CloudWatch 알람을 모니터링하다 임계 초과 시 실험을 자동 중단하는 안전망이다 — Netflix Chaos Monkey의 정신을 안전하게 구현한다. D(Backup 테스트)는 복원력 주입이 아니다. B(Resilience Hub)는 RTO/RPO 격차를 정적 평가할 뿐 실제 장애를 주입하지 않는다. C는 베스트프랙티스 점검이다. 함정: "의도적 장애 주입 + 자동 안전 중단"은 FIS + Stop Condition.
 
 ---
 
 **문제 5.** 수년치 애플리케이션 로그를 저비용으로 보관하면서, 가끔 SQL로 ad-hoc 분석하려 한다. 클러스터 운영 부담은 피하고 싶다. 가장 적합한 조합은?
 
-A) CloudWatch Logs에 영구 보관 + Logs Insights
+A) Redshift에 적재
 
-B) S3에 로그 보관 + Athena로 SQL 쿼리
+B) OpenSearch 클러스터에 색인
 
-C) OpenSearch 클러스터에 색인
+C) S3에 로그 보관 + Athena로 SQL 쿼리
 
-D) Redshift에 적재
+D) CloudWatch Logs에 영구 보관 + Logs Insights
 
-**정답: B**
+**정답: C**
 
-해설: "저비용 장기 보관 + 가끔 SQL 분석 + 운영 부담 최소"는 **S3(저렴한 스토리지·Lifecycle로 Glacier 티어링) + Athena(서버리스 SQL, 스캔량 과금)**가 정석이다. A(CloudWatch Logs 영구 보관)는 저장·Insights 스캔 비용이 누적돼 수년치엔 비싸다. C(OpenSearch)는 실시간 검색엔 좋지만 클러스터 상시 운영·비용 부담이 크다. D(Redshift)는 상시 클러스터로 가끔 쓰는 로그 분석엔 과하다. 함정: "저비용 보관 + 가끔 SQL + 서버리스"는 S3+Athena, "실시간 검색·대시보드"는 OpenSearch.
+해설: "저비용 장기 보관 + 가끔 SQL 분석 + 운영 부담 최소"는 **S3(저렴한 스토리지·Lifecycle로 Glacier 티어링) + Athena(서버리스 SQL, 스캔량 과금)**가 정석이다. D(CloudWatch Logs 영구 보관)는 저장·Insights 스캔 비용이 누적돼 수년치엔 비싸다. B(OpenSearch)는 실시간 검색엔 좋지만 클러스터 상시 운영·비용 부담이 크다. A(Redshift)는 상시 클러스터로 가끔 쓰는 로그 분석엔 과하다. 함정: "저비용 보관 + 가끔 SQL + 서버리스"는 S3+Athena, "실시간 검색·대시보드"는 OpenSearch.
 
 ---
 
 **문제 6.** 비용이 평소 패턴 대비 비정상적으로 급증할 때 자동으로 탐지·알림받고 싶다. 사전에 절대 임계치를 알 수 없는 새로운 이상 패턴도 잡아야 한다. 가장 적합한 도구는?
 
-A) Budgets로 절대 임계치 알림
+A) CUR 수동 분석
 
-B) Cost Anomaly Detection(ML 기반)
+B) Budgets로 절대 임계치 알림
 
 C) Trusted Advisor
 
-D) CUR 수동 분석
+D) Cost Anomaly Detection(ML 기반)
 
-**정답: B**
+**정답: D**
 
-해설: Cost Anomaly Detection은 ML로 평소 비용 패턴을 학습해 통계적으로 비정상인 지출을 탐지·알림한다 — 사전에 임계치를 모르는 "새로운 이상 패턴"도 잡는다. A(Budgets)는 사전에 정한 절대 임계치만 모니터링해 예측 못 한 패턴을 놓친다. C·D는 자동 ML 탐지가 아니다. 함정: "사전 임계치 불가 + 이상 패턴 자동 탐지"는 Cost Anomaly Detection.
+해설: Cost Anomaly Detection은 ML로 평소 비용 패턴을 학습해 통계적으로 비정상인 지출을 탐지·알림한다 — 사전에 임계치를 모르는 "새로운 이상 패턴"도 잡는다. B(Budgets)는 사전에 정한 절대 임계치만 모니터링해 예측 못 한 패턴을 놓친다. C·A는 자동 ML 탐지가 아니다. 함정: "사전 임계치 불가 + 이상 패턴 자동 탐지"는 Cost Anomaly Detection.
 
 ---
 
@@ -259,28 +259,28 @@ A) X-Ray SDK
 
 B) ADOT(AWS Distro for OpenTelemetry)
 
-C) CloudWatch Logs
+C) 각 환경별 독자 APM
 
-D) 각 환경별 독자 APM
+D) CloudWatch Logs
 
 **정답: B**
 
-해설: ADOT는 CNCF의 OpenTelemetry 표준 배포판으로, 같은 SDK·계측으로 AWS·GCP·Azure·온프레·서드파티(Datadog 등) 어디로든 텔레메트리를 보낼 수 있어 벤더 락인을 피한다. A(X-Ray)는 AWS 독자 SDK라 멀티클라우드 이식성이 떨어진다. C(Logs)는 추적이 아니다. D는 표준화·통합 관측을 잃는다. 함정: "멀티클라우드 + 벤더 중립 추적"은 ADOT(OpenTelemetry).
+해설: ADOT는 CNCF의 OpenTelemetry 표준 배포판으로, 같은 SDK·계측으로 AWS·GCP·Azure·온프레·서드파티(Datadog 등) 어디로든 텔레메트리를 보낼 수 있어 벤더 락인을 피한다. A(X-Ray)는 AWS 독자 SDK라 멀티클라우드 이식성이 떨어진다. D(Logs)는 추적이 아니다. C는 표준화·통합 관측을 잃는다. 함정: "멀티클라우드 + 벤더 중립 추적"은 ADOT(OpenTelemetry).
 
 ---
 
 **문제 8.** 리전 장애 시 자동 헬스체크 기반 페일오버 대신, 운영팀이 상황을 판단해 수동으로(그러나 신뢰성 높게) 트래픽을 다른 리전으로 전환하고 싶다. 가장 적합한 서비스는?
 
-A) Route 53 Health Check 자동 Failover
+A) Lambda로 라우팅 변경
 
 B) Route 53 Application Recovery Controller(ARC) Routing Control
 
 C) Global Accelerator 자동
 
-D) Lambda로 라우팅 변경
+D) Route 53 Health Check 자동 Failover
 
 **정답: B**
 
-해설: Route 53 ARC의 **Routing Control**은 사람이 의도적으로 on/off 스위치를 눌러 트래픽 라우팅을 전환하는 고신뢰 제어판이다 — 자동 헬스체크가 오탐(false positive)으로 잘못 페일오버하는 것을 막고, 운영팀의 검토된 결정으로 전환한다(여러 리전에 분산된 데이터 플레인으로 자체 가용성이 높음). A(자동 Health Check)는 사람 판단이 개입하지 않는다. C(Global Accelerator)는 자동 엔드포인트 페일오버다. D는 신뢰성·감사가 약하다. 함정: "사람이 판단하는 신뢰성 높은 수동 Failover"는 Route 53 ARC Routing Control.
+해설: Route 53 ARC의 **Routing Control**은 사람이 의도적으로 on/off 스위치를 눌러 트래픽 라우팅을 전환하는 고신뢰 제어판이다 — 자동 헬스체크가 오탐(false positive)으로 잘못 페일오버하는 것을 막고, 운영팀의 검토된 결정으로 전환한다(여러 리전에 분산된 데이터 플레인으로 자체 가용성이 높음). D(자동 Health Check)는 사람 판단이 개입하지 않는다. C(Global Accelerator)는 자동 엔드포인트 페일오버다. A는 신뢰성·감사가 약하다. 함정: "사람이 판단하는 신뢰성 높은 수동 Failover"는 Route 53 ARC Routing Control.
 
 ---

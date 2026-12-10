@@ -222,6 +222,29 @@ aws iam simulate-principal-policy \
 
 > 🔍 **Deeper dive**: The core Condition Keys of AWS ABAC are `aws:RequestTag/key` (tags of the resource the requester is about to create), `aws:ResourceTag/key` (tags of an already-existing resource), and `aws:PrincipalTag/key` (tags of the requester themselves). Combining these three, you can express "a user tagged Project=Phoenix can start/stop only EC2 instances tagged Project=Phoenix" in a single policy. Even with 100 projects, the policy stays the same. However, a missing tag means blocked permissions, so it must be enforced together with Tag Policies (an Organizations feature).
 
+## Amazon Verified Permissions — Moving Authorization Out of Application Code (New in SAP-C03)
+
+**Definition**: Amazon Verified Permissions is a scalable, fine-grained permissions management and authorization service for custom applications you build. It externalizes authorization and centralizes policy management. Permissions are expressed in the open source policy language **Cedar**, and the application calls an authorization API to get an allow or deny decision for whether a principal may perform an action on a resource. It is a service newly added by the official comparison page and should be read together with Task 2.1, "design application authentication and authorization solutions (for example, Amazon Cognito user pools, OAuth 2.0)".
+
+**Key concepts**
+- **Policy store**: a container for policies and templates. Each store has a schema used to validate policies. In a multi-tenant application you can keep a separate store per tenant to isolate policies
+- **RBAC**: Cedar supports role-based decisions through principal groups. **ABAC**: policy conditions that reference attributes of the principal or resource support attribute-based decisions. Both can be combined in one policy
+- **Evaluation result**: among the satisfied policies, if one is a deny it becomes the determining policy. If no policy matches, the decision is deny
+- **Authentication is separate**: Verified Permissions presumes the principal was already identified and authenticated, for example through OpenID Connect or Amazon Cognito. When creating a policy store you can build principals and groups from an Amazon Cognito user pool and actions and resources from an API Gateway API
+- Pricing is tiered by the number of authorization requests per month
+
+**Exam scenario**: A SaaS application has different rules per tenant ("only managers in the document owner's department can edit"), and the authorization logic is scattered through if statements across service code. To externalize authorization as policy and isolate it per tenant, use Verified Permissions.
+
+**Selection criteria**
+- Access to AWS resources: IAM. Authorization for resources and actions **inside the application you built**: Verified Permissions
+- Split the design: authentication (who is this) goes to an identity provider such as Cognito, and authorization (what can they do) goes to Verified Permissions
+- If tenants need isolated policies, consider a separate policy store per tenant
+
+**Traps**
+- Verified Permissions does not authenticate users
+- A deny policy wins over a permit policy, and with no matching policy the default is deny
+- Verified Access, whose name is similar, is network-layer application access control (a VPN alternative), while Verified Permissions is authorization inside the application
+
 ## Wrapping Up
 
 IAM was roughly "policy = JSON" on SAA, but on Pro you must handle it at the depth of a **6-layer evaluation engine**. SCP, RCP, Permission Boundary, Identity Policy, Resource Policy, and Session Policy operate simultaneously; an explicit deny is checked first across all six and beats every allow; and cross-account requires consent from both sides.
@@ -237,12 +260,12 @@ In the next article we look at the channels where traffic flows on top of the pe
 **Question 1.** A company operates 50 accounts in Organizations. In one developer account, IAM User Alice was granted a policy with `s3:GetObject` permission but cannot retrieve objects. CloudTrail records `AccessDenied`. What is the most likely cause?
 
 A) The Identity Policy is wrong
-B) The Organizations SCP does not directly grant `s3:GetObject` to Alice
-C) The S3 bucket is in another account and the bucket policy does not explicitly allow
-D) MFA is disabled on the IAM User
+B) The S3 bucket is in another account and the bucket policy does not explicitly allow
+C) MFA is disabled on the IAM User
+D) The Organizations SCP does not directly grant `s3:GetObject` to Alice
 
-**Answer: C**
-Explanation: The Identity Policy is set to Allow, so A is out. MFA (D) is irrelevant unless specified as a Condition. B misunderstands SCPs: an SCP never grants permissions, it is a filter that sets the maximum (an SCP can still cause a denial if it denies the action or leaves it outside the allowed set). **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so C is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
+**Answer: B**
+Explanation: The Identity Policy is set to Allow, so A is out. MFA (C) is irrelevant unless specified as a Condition. D misunderstands SCPs: an SCP never grants permissions, it is a filter that sets the maximum (an SCP can still cause a denial if it denies the action or leaves it outside the allowed set). **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so B is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
 
 ---
 
@@ -272,13 +295,13 @@ Explanation: B's Permission Boundary sets the permission ceiling for Roles the d
 
 **Question 4.** A company deploys to AWS Lambda from GitHub Actions. The security team demands "do not store long-lived AWS Access Keys in GitHub Secrets." What should they do?
 
-A) Create an IAM User and rotate the Access Key every 90 days
-B) Configure an AWS OIDC Identity Provider and have GitHub Actions call AssumeRoleWithWebIdentity
-C) Deploy Lambda manually from the console
-D) Upload a ZIP to an S3 bucket and have Lambda trigger
+A) Upload a ZIP to an S3 bucket and have Lambda trigger
+B) Deploy Lambda manually from the console
+C) Configure an AWS OIDC Identity Provider and have GitHub Actions call AssumeRoleWithWebIdentity
+D) Create an IAM User and rotate the Access Key every 90 days
 
-**Answer: B**
-Explanation: B is the standard pattern where GitHub Actions receives an OIDC id_token each time and obtains temporary credentials from STS. AWS only needs the OIDC Provider registered once. A still carries key-rotation burden and leakage risk. Trade-off: when configuring the OIDC trust, you must restrict the GitHub repo and branch via Conditions (another organization could masquerade with the same repo name).
+**Answer: C**
+Explanation: C is the standard pattern where GitHub Actions receives an OIDC id_token each time and obtains temporary credentials from STS. AWS only needs the OIDC Provider registered once. D still carries key-rotation burden and leakage risk. Trade-off: when configuring the OIDC trust, you must restrict the GitHub repo and branch via Conditions (another organization could masquerade with the same repo name).
 
 ---
 
@@ -296,22 +319,71 @@ Explanation: In B, Identity Center integrates with Organizations, so a single se
 
 **Question 6.** A company wants to find every external Principal that can access its S3 buckets cross-account. What is the most efficient method?
 
-A) Manually review all bucket policies
-B) Enable IAM Access Analyzer and review External Findings
-C) Grep the CloudTrail logs
+A) Enable IAM Access Analyzer and review External Findings
+B) Grep the CloudTrail logs
+C) Manually review all bucket policies
 D) Write an AWS Config Custom Rule
 
-**Answer: B**
+**Answer: A**
 Explanation: Since its 2019 launch, Access Analyzer uses a formal verification engine called Zelkova to analyze all Resource Policies and automatically identify external access possibilities. Enabled at the Organizations level, results from all accounts can be viewed in one place.
 
 ---
 
 **Question 7.** In a system, a user cannot retrieve an S3 object. Identity Policy is `s3:*`, the bucket policy Allows, and the KMS key policy is missing. CloudTrail shows an `AccessDenied` error on the KMS `Decrypt` call. What is the problem?
 
-A) The S3 bucket policy does not specify the KMS key
-B) The KMS key policy does not grant the user `kms:Decrypt` permission
-C) The S3 bucket is in the wrong region
-D) MFA is disabled on the IAM User
+A) The KMS key policy does not grant the user `kms:Decrypt` permission
+B) The S3 bucket is in the wrong region
+C) MFA is disabled on the IAM User
+D) The S3 bucket policy does not specify the KMS key
 
-**Answer: B**
+**Answer: A**
 Explanation: When an S3 object is KMS-encrypted, S3 retrieves the object and then attempts to decrypt the data key with KMS. At that point, the user's permissions must **include `kms:Decrypt`**. Cross-account KMS access requires Allow on both sides (IAM policy + KMS key policy). Without permission, KMS returns `AccessDeniedException`. `NotFoundException` is a different error, returned when the specified key or alias cannot be found (for example, a wrong ARN or Region).
+
+---
+
+**Question 8.** A multi-tenant SaaS application has different access rules per tenant, currently scattered across conditionals in service code. The team wants to move authorization out of code, manage it as policy, and isolate policies per tenant. Which design fits best?
+
+A) Use Verified Permissions with a policy store per tenant and get authorization decisions from Cedar policies
+B) Put the tenant ID in IAM policy conditions and create an IAM user for every application user
+C) Create a Verified Access group per tenant and control feature permissions with access policies
+D) Put the Cognito user pool group name in the token and compare it in service code
+
+**Answer: A**
+Explanation: Verified Permissions externalizes authorization for custom applications and manages it centrally with Cedar policies, and policy stores isolate per-tenant policies and schemas. Creating an IAM user for every application user forces a tool meant for AWS resource access into application authorization. Verified Access controls access to the application itself per request, not feature-level or data-level authorization inside it. Comparing a token group name in code leaves authorization in code. Trap: "externalize authorization logic plus tenant isolation" means Verified Permissions policy stores.
+
+---
+
+**Question 9.** A Verified Permissions policy store contains both a permit policy and a forbid policy that match the same request. What is the result?
+
+A) The policy with the more recent creation time decides
+B) The conflict causes an evaluation error and the request fails
+C) The forbid policy becomes the determining policy and the request is denied
+D) The permit policy takes priority and the request is allowed
+
+**Answer: C**
+Explanation: The official terminology explains that if there are two satisfied policies, one deny and one allow, the deny policy is the determining policy. When no policy matches, the result is also deny. Creation time does not affect evaluation, and a conflict does not produce an error.
+
+---
+
+**Question 10.** In a mobile app, users sign in and then need fine-grained rules on in-app documents, such as "only managers from the author's department can edit". Which division of services is most appropriate?
+
+A) Verified Permissions handles both authentication and authorization
+B) Cognito user pool groups alone handle both authentication and authorization
+C) IAM users handle authentication and Cognito handles authorization
+D) An identity provider such as Cognito authenticates, and Verified Permissions makes the authorization decision
+
+**Answer: D**
+Explanation: The documentation explains that Verified Permissions presumes the principal was already authenticated through OpenID Connect or Amazon Cognito. The standard split is the identity provider for authentication and Verified Permissions for fine-grained authorization decisions. Verified Permissions does not authenticate users. Groups alone cannot easily express attribute conditions such as department or owner. Using IAM users for end users of an application is an unusual design.
+
+---
+
+**Question 11.** Which TWO statements about Amazon Verified Permissions are correct?
+
+A) It authenticates users directly without needing a login such as Cognito
+B) It reuses IAM policies as-is and supports only JSON IAM syntax as its policy language
+C) It can express RBAC through principal groups and ABAC through conditions that reference principal and resource attributes
+D) When no policy matches the request, it allows the request by default
+E) Policy stores can be split per tenant to isolate multi-tenant policies
+
+**Answer: C, E**
+Explanation: Cedar supports RBAC through groups and ABAC through attribute conditions, and both can be combined in one policy. A policy store isolates a set of policies, so a multi-tenant application can have one per tenant. The service does not authenticate and uses the Cedar policy language. With no matching policy the result is deny.

@@ -233,34 +233,34 @@ In the next article, we go one step beyond security and cover **Compliance.** To
 
 **Question 1.** You want to protect a web app from web application layer attacks such as SQL injection and cross-site scripting (XSS). Which service is most appropriate?
 
-A) AWS Shield  
-B) AWS WAF  
-C) Amazon GuardDuty  
-D) Amazon Macie  
+A) AWS WAF  
+B) Amazon Macie  
+C) AWS Shield  
+D) Amazon GuardDuty  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: WAF filters web attack patterns such as SQL injection and XSS at L7 (the application layer). Shield stops DDoS (traffic floods), GuardDuty detects malicious activity, and Macie deals with S3 sensitive data — none of which are about blocking web attacks.
 
 ---
 
 **Question 2.** Which service is provided free by default to all AWS customers and automatically defends against common DDoS attacks?
 
-A) AWS Shield Standard  
-B) AWS WAF  
-C) Amazon Inspector  
+A) AWS WAF  
+B) Amazon Inspector  
+C) AWS Shield Standard  
 D) AWS Security Hub  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: Shield Standard is provided to all customers at no additional cost and automatically defends against network/transport layer DDoS. WAF is web attack filtering, Inspector is vulnerability assessment, and Security Hub is a unified dashboard — none are DDoS defense services.
 
 ---
 
 **Question 3.** You want to automatically discover and classify sensitive data such as personally identifiable information (PII) stored in an S3 bucket. Which service is most appropriate?
 
-A) Amazon GuardDuty  
-B) Amazon Inspector  
+A) AWS WAF  
+B) Amazon GuardDuty  
 C) Amazon Macie  
-D) AWS WAF  
+D) Amazon Inspector  
 
 **Answer: C**  
 Explanation: Macie specializes in using machine learning to discover and classify sensitive data (such as PII) in S3. GuardDuty detects malicious activity, Inspector checks vulnerabilities, and WAF filters web attacks — none have S3 data classification capabilities.
@@ -270,8 +270,8 @@ Explanation: Macie specializes in using machine learning to discover and classif
 **Question 4.** You want to automatically check for known software vulnerabilities present in EC2 instances and container images. Which service is most appropriate?
 
 A) Amazon Inspector  
-B) Amazon Macie  
-C) AWS Shield  
+B) AWS Shield  
+C) Amazon Macie  
 D) AWS Security Hub  
 
 **Answer: A**  
@@ -281,12 +281,12 @@ Explanation: Inspector scans EC2, containers, and Lambda to check for known vuln
 
 **Question 5.** You want to gather and monitor, in one place, the detection findings of multiple security services such as GuardDuty, Inspector, and Macie. Which service is most appropriate?
 
-A) AWS WAF  
-B) AWS Security Hub  
-C) Amazon GuardDuty  
+A) Amazon GuardDuty  
+B) AWS WAF  
+C) AWS Security Hub  
 D) AWS Shield Advanced  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Security Hub is a centralized dashboard that gathers the findings of multiple security services on one screen and shows your security posture against best practices. WAF, GuardDuty, and Shield are individual services that each handle a specific threat, not tools for unified visibility.
 
 ---

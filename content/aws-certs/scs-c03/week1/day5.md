@@ -293,11 +293,11 @@ Week 1의 모든 내용은 두 질문으로 압축된다. **"이 접근은 IAM �
 **문제 1.** 한 회사가 EC2에서 실행되는 애플리케이션이 S3에 접근하도록 구성하려 한다. 보안 모범 사례에 가장 부합하는 방법은?
 
 A) IAM User를 만들어 access key를 생성하고 EC2 인스턴스의 환경 변수에 저장한다  
-B) IAM Role을 인스턴스 프로파일로 EC2에 부착하고 IMDSv2를 강제한다  
-C) root 자격 증명을 EC2에 두고 필요 시 사용한다  
-D) S3 버킷을 public-read로 열어 인증 없이 접근하게 한다  
+B) S3 버킷을 public-read로 열어 인증 없이 접근하게 한다  
+C) IAM Role을 인스턴스 프로파일로 EC2에 부착하고 IMDSv2를 강제한다  
+D) root 자격 증명을 EC2에 두고 필요 시 사용한다  
 
-**정답: B**  
+**정답: C**  
 해설: EC2에는 인스턴스 프로파일(IAM Role)을 붙여 STS 임시 자격 증명을 자동 발급받게 하고 IMDSv2를 강제해 SSRF로 인한 자격 증명 탈취를 막는 것이 모범 사례다. 환경 변수에 장기 access key를 저장하면 노출 위험이 크고, root 사용은 절대 금지이며, 버킷 public-read는 데이터 유출의 전형적 원인이다.
 
 ---
@@ -305,11 +305,11 @@ D) S3 버킷을 public-read로 열어 인증 없이 접근하게 한다
 **문제 2.** 계정 A의 CodePipeline이 계정 B의 ECS 서비스로 배포하며, artifact는 계정 A의 KMS 키로 암호화돼 있다. 배포가 동작하려면 반드시 갖춰야 할 권한 경계 조합은?
 
 A) 계정 A의 파이프라인 역할에 모든 권한을 주면 cross-account도 자동 동작한다  
-B) 계정 B에 trust가 A로 설정된 배포 역할 + 계정 A KMS 키 정책에 B 사용 허용 + B 역할의 ECS 권한 + artifact 버킷 정책에 B read 허용  
-C) 계정 B의 root 자격 증명을 계정 A에 저장한다  
-D) IAM Identity Center SSO만 설정하면 머신 워크플로가 자동 해결된다  
+B) 계정 B의 root 자격 증명을 계정 A에 저장한다  
+C) IAM Identity Center SSO만 설정하면 머신 워크플로가 자동 해결된다  
+D) 계정 B에 trust가 A로 설정된 배포 역할 + 계정 A KMS 키 정책에 B 사용 허용 + B 역할의 ECS 권한 + artifact 버킷 정책에 B read 허용  
 
-**정답: B**  
+**정답: D**  
 해설: cross-account CI/CD는 trust 관계, KMS 키 정책의 cross-account 허용, 대상 계정 역할의 서비스 권한, artifact 버킷 정책의 read 허용이라는 네 경계를 모두 정렬해야 한다. 한쪽 계정에 권한을 몰아준다고 경계가 자동으로 열리지 않고, root 저장은 금지이며, Identity Center는 사람 SSO용이지 머신 워크플로용이 아니다.
 
 ---
@@ -329,11 +329,11 @@ D) B와 C 둘 다 가능한 원인이다
 **문제 4.** 서드파티 백업 벤더에게 회사의 특정 S3 버킷에 대한 cross-account 접근을 안전하게 위임하려 한다. 가장 적절한 구성은?
 
 A) 벤더에게 IAM User access key를 발급해 전달한다  
-B) IAM Role을 만들고 trust policy에 벤더 계정과 벤더가 발급한 ExternalId를 명시하며, permission은 해당 버킷·필요 Action으로 제한한다  
-C) 버킷을 public으로 열어 벤더가 인증 없이 접근하게 한다  
-D) 벤더에게 회사 root 자격 증명을 공유한다  
+B) 버킷을 public으로 열어 벤더가 인증 없이 접근하게 한다  
+C) 벤더에게 회사 root 자격 증명을 공유한다  
+D) IAM Role을 만들고 trust policy에 벤더 계정과 벤더가 발급한 ExternalId를 명시하며, permission은 해당 버킷·필요 Action으로 제한한다  
 
-**정답: B**  
+**정답: D**  
 해설: cross-account 서드파티 위임의 정답은 Role + trust policy에 벤더 계정과 ExternalId를 명시하고 permission을 최소 권한으로 좁히는 것이다. ExternalId는 같은 벤더를 쓰는 다른 고객이 우리 자원에 접근하는 Confused Deputy를 막는다. access key 발급·public 개방·root 공유는 모두 심각한 노출 위험을 만든다.
 
 ---
@@ -341,11 +341,11 @@ D) 벤더에게 회사 root 자격 증명을 공유한다
 **문제 5.** 보안팀이 조직의 모든 계정에서 누구도(admin·root 포함) 기존 CloudTrail을 끄지 못하게 하고 동시에 미국 외 리전 사용을 차단하려 한다. 가장 적절한 조합은?
 
 A) 각 계정 사용자 정책에 일일이 Deny를 추가한다  
-B) SCP에 `cloudtrail:StopLogging`/`DeleteTrail` Deny와 `aws:RequestedRegion` 기반 region Deny를 작성하되, 글로벌 서비스를 `NotAction`으로 제외한다  
+B) IAM Permissions Boundary로 모든 계정에 일괄 적용한다  
 C) GuardDuty로 CloudTrail 중단과 타 리전 사용을 탐지해 알림만 보낸다  
-D) IAM Permissions Boundary로 모든 계정에 일괄 적용한다  
+D) SCP에 `cloudtrail:StopLogging`/`DeleteTrail` Deny와 `aws:RequestedRegion` 기반 region Deny를 작성하되, 글로벌 서비스를 `NotAction`으로 제외한다  
 
-**정답: B**  
+**정답: D**  
 해설: 조직 차원의 강제는 SCP의 명시적 Deny로 구현하며, region 제한 시 IAM·CloudFront·Route 53 같은 글로벌 서비스를 `NotAction`으로 제외하지 않으면 계정 운영 자체가 막히는 함정이 있다. 사용자별 정책은 누락 위험이 크고, GuardDuty 탐지는 사후 알림일 뿐이며, Permissions Boundary는 주체별 상한이라 계정 전체 거버넌스에는 SCP가 적합하다.
 
 ---
@@ -365,23 +365,23 @@ D) 모든 사용자에게 MFA 디바이스를 강제 등록만 한다
 **문제 7.** 수십 개 팀이 각자 리소스를 운영하며 팀 추가 때마다 IAM 정책이 폭증하는 문제를 겪는다. 가장 확장성 있는 최소 권한 접근은?
 
 A) 모든 팀에 동일한 admin 정책을 부여한다  
-B) `aws:PrincipalTag/team`과 `aws:ResourceTag/team`의 일치를 조건으로 하는 ABAC 정책으로 통일한다  
-C) 팀마다 별도 역할과 전용 정책을 계속 추가한다  
+B) 팀마다 별도 역할과 전용 정책을 계속 추가한다  
+C) `aws:PrincipalTag/team`과 `aws:ResourceTag/team`의 일치를 조건으로 하는 ABAC 정책으로 통일한다  
 D) 팀별 권한 관리를 포기하고 수동 승인으로 운영한다  
 
-**정답: B**  
+**정답: C**  
 해설: ABAC은 주체와 리소스의 팀 태그 일치를 조건으로 표현해 정책 하나로 임의 개수의 팀을 처리하므로, 팀이 늘어도 태그만 부여하면 된다. 페더레이션 사용자는 session tag를 PrincipalTag로 매핑하면 동일하게 적용된다. admin 일괄 부여는 최소 권한 위반, 팀별 정책 양산은 폭증 문제 그대로, 수동 승인은 확장성이 없다.
 
 ---
 
 **문제 8.** 기업 직원 수천 명이 여러 AWS 계정에 접근해야 한다. 계정마다 IAM User를 만드는 안티패턴을 피하는 가장 적절한 방법은?
 
-A) 계정마다 공유 IAM User를 하나씩 만들어 팀이 함께 쓴다  
-B) IAM Identity Center에서 permission set을 정의하고 외부 IdP와 연동해 SSO로 임시 자격 증명을 발급받게 한다  
+A) 각 직원에게 장기 access key를 발급한다  
+B) 계정마다 공유 IAM User를 하나씩 만들어 팀이 함께 쓴다  
 C) 모든 직원에게 root 자격 증명을 배포한다  
-D) 각 직원에게 장기 access key를 발급한다  
+D) IAM Identity Center에서 permission set을 정의하고 외부 IdP와 연동해 SSO로 임시 자격 증명을 발급받게 한다  
 
-**정답: B**  
+**정답: D**  
 해설: IAM Identity Center는 외부 IdP와 연동해 permission set 기반으로 다계정 SSO를 제공하며, 사용자는 로그인 후 임시 자격 증명으로 접근하므로 계정마다 IAM User를 만들 필요가 없다. 공유 User는 추적성과 최소 권한을 모두 해치고, root 배포와 장기 키 발급은 심각한 보안 위험이다.
 
 ---
@@ -400,12 +400,12 @@ D) GetObject 권한만 있으면 KMS 복호화는 자동으로 허용된다
 
 **문제 10.** SNS 토픽 정책이 `"Principal": {"Service": "s3.amazonaws.com"}`으로 S3의 이벤트 발행을 허용한다. 다른 사람의 S3 버킷이 이 토픽을 트리거하도록 악용되는 것을 막으려면?
 
-A) Principal을 `*`로 바꿔 모든 호출을 허용한다  
-B) Condition에 `aws:SourceArn`(특정 버킷 ARN)과 `aws:SourceAccount`를 추가해 우리 버킷의 호출만 허용한다  
-C) 토픽을 삭제하고 SQS로 교체한다  
-D) S3 버킷을 비공개로 전환하면 자동 해결된다  
+A) 토픽을 삭제하고 SQS로 교체한다  
+B) S3 버킷을 비공개로 전환하면 자동 해결된다  
+C) Condition에 `aws:SourceArn`(특정 버킷 ARN)과 `aws:SourceAccount`를 추가해 우리 버킷의 호출만 허용한다  
+D) Principal을 `*`로 바꿔 모든 호출을 허용한다  
 
-**정답: B**  
+**정답: C**  
 해설: 서비스 주체를 신뢰할 때는 `aws:SourceArn`과 `aws:SourceAccount` 조건으로 호출 출처를 특정 리소스·계정으로 한정해야 Confused Deputy를 막는다. 그렇지 않으면 같은 S3 서비스 주체를 쓰는 타인의 버킷이 우리 토픽을 트리거할 수 있다. Principal `*`는 위험을 키우고, 서비스 교체나 버킷 비공개 전환은 이 출처 검증 문제를 해결하지 않는다.
 
 ---

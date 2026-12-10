@@ -180,29 +180,29 @@ D) Spot Fleet (capacity-optimized, 다양한 풀)
 
 A) SP는 원래 100% 활용 불가 — 그대로 둔다
 
-B) RI가 사용량을 먼저 흡수해 SP 매칭분이 부족 — RI를 줄이거나 신규 약정을 SP로 통일
+B) SP는 통합 결제에서 공유 안 됨 — 계정별로 재구매
 
-C) Compute SP가 Fargate를 못 덮어서 — EC2 Instance SP로 교체
+C) RI가 사용량을 먼저 흡수해 SP 매칭분이 부족 — RI를 줄이거나 신규 약정을 SP로 통일
 
-D) SP는 통합 결제에서 공유 안 됨 — 계정별로 재구매
+D) Compute SP가 Fargate를 못 덮어서 — EC2 Instance SP로 교체
 
-**정답: B**
-해설: Billing 엔진은 가장 구체적인 약정(Zonal RI→Regional RI)부터 차감하고 유연한 SP를 나중에 적용한다. RI를 과도하게 사면 RI가 매시간 사용량을 선점해 SP가 매칭할 잔여가 줄어 SP utilization이 떨어진다. 조치는 RI를 줄이거나 신규 약정을 SP로 통일하는 것이다. A는 틀림(적정 약정이면 100% 가능). C는 틀림(Compute SP는 Fargate 포함). D는 틀림(SP는 통합 결제에서 공유). 함정: SP 활용률 저하는 "사용량 부족"이 아니라 "RI 과약정 선점"을 먼저 의심한다.
+**정답: C**
+해설: Billing 엔진은 가장 구체적인 약정(Zonal RI→Regional RI)부터 차감하고 유연한 SP를 나중에 적용한다. RI를 과도하게 사면 RI가 매시간 사용량을 선점해 SP가 매칭할 잔여가 줄어 SP utilization이 떨어진다. 조치는 RI를 줄이거나 신규 약정을 SP로 통일하는 것이다. A는 틀림(적정 약정이면 100% 가능). D는 틀림(Compute SP는 Fargate 포함). B는 틀림(SP는 통합 결제에서 공유). 함정: SP 활용률 저하는 "사용량 부족"이 아니라 "RI 과약정 선점"을 먼저 의심한다.
 
 ---
 
 **문제 3.** 야간에만 도는 분산 데이터 처리 잡으로, 중단되어도 재시작 가능하고 비용을 최대로 줄이려 한다. 여러 인스턴스 타입을 쓸 수 있다. 가장 적합한 것은?
 
-A) On-Demand 단일 타입으로 야간에만 기동
+A) Compute Savings Plans 1년 약정으로 안정 할인 적용
 
 B) Standard RI 3년 약정으로 시간당 단가 최소화
 
-C) Spot Fleet, capacity-optimized 전략 + 다양한 인스턴스 풀
+C) On-Demand 단일 타입으로 야간에만 기동
 
-D) Compute Savings Plans 1년 약정으로 안정 할인 적용
+D) Spot Fleet, capacity-optimized 전략 + 다양한 인스턴스 풀
 
-**정답: C**
-해설: 중단 허용 + 최대 절감은 Spot의 시그널이며, 안정성의 핵심은 풀 다양화다. capacity-optimized로 회수 위험이 가장 낮은 풀을 고르고 여러 타입을 묶으면 한 풀이 회수돼도 다른 풀로 대체돼 회수율이 낮아진다(분산 투자 원리). A는 정가다. B는 야간만 도는 워크로드에 24h 약정은 낭비다. D는 할인이 Spot보다 작고 약정 부담이 있다. 함정: Spot 안정성은 "최저가(lowest-price)"가 아니라 capacity-optimized + 풀 다양화다.
+**정답: D**
+해설: 중단 허용 + 최대 절감은 Spot의 시그널이며, 안정성의 핵심은 풀 다양화다. capacity-optimized로 회수 위험이 가장 낮은 풀을 고르고 여러 타입을 묶으면 한 풀이 회수돼도 다른 풀로 대체돼 회수율이 낮아진다(분산 투자 원리). C는 정가다. B는 야간만 도는 워크로드에 24h 약정은 낭비다. A는 할인이 Spot보다 작고 약정 부담이 있다. 함정: Spot 안정성은 "최저가(lowest-price)"가 아니라 capacity-optimized + 풀 다양화다.
 
 ---
 
@@ -223,16 +223,16 @@ D) Private subnet을 Internet Gateway에 직접 라우팅
 
 **문제 5.** 데이터 전송 비용이 전체의 25%로 크지만 Cost Explorer로는 어떤 트래픽인지 분해되지 않는다. 근본 원인을 특정하려면?
 
-A) Budgets로 데이터 전송 항목에 예산·알림을 설정
+A) Trusted Advisor를 실행해 비용 카테고리 점검
 
-B) CUR을 Athena로 쿼리해 UsageType별로 분해
+B) Cost Explorer 필터를 서비스·UsageType으로 더 좁힘
 
-C) Trusted Advisor를 실행해 비용 카테고리 점검
+C) CUR을 Athena로 쿼리해 UsageType별로 분해
 
-D) Cost Explorer 필터를 서비스·UsageType으로 더 좁힘
+D) Budgets로 데이터 전송 항목에 예산·알림을 설정
 
-**정답: B**
-해설: Cost Explorer는 "데이터 전송"을 뭉뚱그려 Cross-AZ·인터넷 egress·Cross-Region을 구분 못 한다. CUR의 lineItem/UsageType 컬럼을 Athena로 쿼리하면 DataTransfer-Regional-Bytes(Cross-AZ), DataTransfer-Out-Bytes(egress), NatGateway-Bytes 등으로 분해해 원인을 특정한다. A는 통제, C는 룰 점검, D는 세밀도 한계로 컬럼 단위 분해 불가. 함정: 비용 근본 원인 분석은 CUR 레벨에서만 가능하다.
+**정답: C**
+해설: Cost Explorer는 "데이터 전송"을 뭉뚱그려 Cross-AZ·인터넷 egress·Cross-Region을 구분 못 한다. CUR의 lineItem/UsageType 컬럼을 Athena로 쿼리하면 DataTransfer-Regional-Bytes(Cross-AZ), DataTransfer-Out-Bytes(egress), NatGateway-Bytes 등으로 분해해 원인을 특정한다. D는 통제, A는 룰 점검, B는 세밀도 한계로 컬럼 단위 분해 불가. 함정: 비용 근본 원인 분석은 CUR 레벨에서만 가능하다.
 
 ---
 
@@ -242,27 +242,27 @@ A) S3 버킷을 퍼블릭으로 공개하고 Internet Gateway로 직접 egress
 
 B) CloudFront + S3 (+ Origin Shield)
 
-C) S3 Transfer Acceleration으로 엣지 경유 전송 가속
+C) Global Accelerator로 정적 IP·Anycast 경로 제공
 
-D) Global Accelerator로 정적 IP·Anycast 경로 제공
+D) S3 Transfer Acceleration으로 엣지 경유 전송 가속
 
 **정답: B**
-해설: CloudFront를 S3 앞에 두면 S3→CloudFront 전송이 무료라 egress가 줄고, 엣지 캐싱으로 오리진 부하와 글로벌 지연이 감소한다. Origin Shield는 추가 캐싱 레이어로 오리진 hit을 더 줄인다. A는 egress 비용↑·캐싱 없음. C(Transfer Acceleration)는 업로드 가속용. D(Global Accelerator)는 정적 IP·비HTTP 가속용으로 정적 콘텐츠 캐싱 배포와 목적이 다르다. 함정: "글로벌 정적 콘텐츠 + 비용·지연↓"은 CloudFront+S3다.
+해설: CloudFront를 S3 앞에 두면 S3→CloudFront 전송이 무료라 egress가 줄고, 엣지 캐싱으로 오리진 부하와 글로벌 지연이 감소한다. Origin Shield는 추가 캐싱 레이어로 오리진 hit을 더 줄인다. A는 egress 비용↑·캐싱 없음. D(Transfer Acceleration)는 업로드 가속용. C(Global Accelerator)는 정적 IP·비HTTP 가속용으로 정적 콘텐츠 캐싱 배포와 목적이 다르다. 함정: "글로벌 정적 콘텐츠 + 비용·지연↓"은 CloudFront+S3다.
 
 ---
 
 **문제 7.** 개발 계정의 월 비용이 임계를 넘으면 신규 EC2 생성을 즉시 자동 차단하고 싶다. 다만 청구 지연과 무관하게 절대로 임계를 못 넘게(하드 캡) 보장도 필요하다. 가장 적합한 조합은?
 
-A) CloudWatch Billing Alarm으로 임계 초과 시 SNS 알림만 발송
+A) Cost Anomaly Detection으로 ML 기반 이상 비용을 탐지·알림
 
 B) Budgets Action(IAM/SCP Deny)로 사후 차단 + 예방형 SCP/Service Quotas로 리소스 한도 자체를 사전 제한
 
 C) Lambda 일일 스케줄로 비용을 확인 후 초과 시 인스턴스 종료
 
-D) Cost Anomaly Detection으로 ML 기반 이상 비용을 탐지·알림
+D) CloudWatch Billing Alarm으로 임계 초과 시 SNS 알림만 발송
 
 **정답: B**
-해설: Budgets Action은 임계 초과 시 IAM/SCP Deny를 자동 적용해 신규 생성을 차단한다. 그러나 청구 데이터 갱신 지연(최종 일관성) 때문에 Budgets만으로는 하드 캡을 보장 못 하므로, 예방형 SCP(특정 인스턴스 타입·리전·서비스 금지)나 Service Quotas로 사전에 상한을 둬 보완한다. A는 알림만, C는 사후 배치라 실시간 아님, D는 탐지만. 함정: "자동 차단"은 Budgets Action이지만 "절대 초과 불가"가 강조되면 예방형 통제를 병행한다.
+해설: Budgets Action은 임계 초과 시 IAM/SCP Deny를 자동 적용해 신규 생성을 차단한다. 그러나 청구 데이터 갱신 지연(최종 일관성) 때문에 Budgets만으로는 하드 캡을 보장 못 하므로, 예방형 SCP(특정 인스턴스 타입·리전·서비스 금지)나 Service Quotas로 사전에 상한을 둬 보완한다. D는 알림만, C는 사후 배치라 실시간 아님, A는 탐지만. 함정: "자동 차단"은 Budgets Action이지만 "절대 초과 불가"가 강조되면 예방형 통제를 병행한다.
 
 ---
 
@@ -270,14 +270,14 @@ D) Cost Anomaly Detection으로 ML 기반 이상 비용을 탐지·알림
 
 A) 각 인스턴스를 stop → ModifyInstanceAttribute로 타입 변경 → start
 
-B) Launch Template 새 버전에 권장 타입을 넣고 Instance Refresh로 롤링 교체
+B) ASG를 삭제 후 권장 타입으로 새 ASG를 생성하고 트래픽 전환
 
-C) ASG를 삭제 후 권장 타입으로 새 ASG를 생성하고 트래픽 전환
+C) 인스턴스를 직접 종료하면 ASG가 새 타입으로 자동 재기동한다
 
-D) 인스턴스를 직접 종료하면 ASG가 새 타입으로 자동 재기동한다
+D) Launch Template 새 버전에 권장 타입을 넣고 Instance Refresh로 롤링 교체
 
-**정답: B**
-해설: ASG에서 인스턴스를 직접 stop/modify하면 헬스 체크 실패로 종료·재생성되며 옛 Launch Template의 기존 타입으로 다시 뜬다. 올바른 방법은 Launch Template 새 버전에 권장 타입을 넣고 Instance Refresh로 MinHealthyPercentage를 지키며 무중단에 가깝게 롤링 교체하는 것이다. A는 ASG가 간섭해 실패, C는 과도하게 파괴적, D는 옛 타입으로 재생성. 함정: ASG rightsizing은 직접 modify가 아니라 Launch Template + Instance Refresh다.
+**정답: D**
+해설: ASG에서 인스턴스를 직접 stop/modify하면 헬스 체크 실패로 종료·재생성되며 옛 Launch Template의 기존 타입으로 다시 뜬다. 올바른 방법은 Launch Template 새 버전에 권장 타입을 넣고 Instance Refresh로 MinHealthyPercentage를 지키며 무중단에 가깝게 롤링 교체하는 것이다. A는 ASG가 간섭해 실패, B는 과도하게 파괴적, C는 옛 타입으로 재생성. 함정: ASG rightsizing은 직접 modify가 아니라 Launch Template + Instance Refresh다.
 
 ---
 
@@ -330,11 +330,11 @@ D) 약정을 모두 해지하고 On-Demand로 전환
 
 A) Glacier 검색·복원 요금 누적 — 객체를 S3 Standard로 전환
 
-B) 실패한 Incomplete Multipart Upload 조각 누적 — Storage Lens로 확인 후 Lifecycle rule(예: 7일 abort)로 정리
+B) CloudFront 엣지 캐시 저장 비용 — 캐시를 비활성화
 
-C) CloudFront 엣지 캐시 저장 비용 — 캐시를 비활성화
+C) Cost Explorer 집계 버그 — 지원 티켓으로 정정 요청
 
-D) Cost Explorer 집계 버그 — 지원 티켓으로 정정 요청
+D) 실패한 Incomplete Multipart Upload 조각 누적 — Storage Lens로 확인 후 Lifecycle rule(예: 7일 abort)로 정리
 
-**정답: B**
-해설: 멀티파트 업로드가 중간에 실패하면 partial chunk가 계속 저장돼 일반 목록에는 안 보이게 과금된다. 대규모 환경에서 수십 TB까지 누적될 수 있다. S3 Storage Lens로 incomplete multipart 누적량을 확인하고 Lifecycle rule로 일정 기간 후 자동 abort·삭제하는 것이 표준 조치다(오래된 버전도 함께 점검). A·C·D는 원인이 아니다. 함정: "보이지 않는 S3 저장 비용"의 1순위는 incomplete multipart upload와 미정리 버전이다.
+**정답: D**
+해설: 멀티파트 업로드가 중간에 실패하면 partial chunk가 계속 저장돼 일반 목록에는 안 보이게 과금된다. 대규모 환경에서 수십 TB까지 누적될 수 있다. S3 Storage Lens로 incomplete multipart 누적량을 확인하고 Lifecycle rule로 일정 기간 후 자동 abort·삭제하는 것이 표준 조치다(오래된 버전도 함께 점검). A·B·C는 원인이 아니다. 함정: "보이지 않는 S3 저장 비용"의 1순위는 incomplete multipart upload와 미정리 버전이다.

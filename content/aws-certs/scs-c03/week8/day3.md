@@ -259,6 +259,8 @@ aws athena create-work-group --name sec-forensics \
 | 결과 위치의 `SSE_KMS` | **조사 결과 자체의 유출.** 쿼리 결과에는 원본만큼 민감한 내용이 들어간다 |
 | `PublishCloudWatchMetricsEnabled` | 스캔량 추세를 못 보는 것(비정상 사용 탐지) |
 
+![Athena 워크그룹의 스캔 상한, 설정 강제, 결과 암호화, 지표 게시는 각각 비용 폭탄, 설정 우회, 결과 유출, 이상 사용 누락을 막는다.](/diagrams/scs-c03-w8-d3-athena-workgroup-guardrails.svg)
+
 세 번째 항목이 자주 간과된다. **Athena 쿼리 결과 버킷은 원본 로그 버킷만큼 민감하다** — "지난달 관리자 활동 전부" 같은 결과가 CSV로 남아 있고, 그 버킷의 권한은 종종 원본보다 느슨하다. 감사 로그를 엄격히 보호하면서 그 로그의 *쿼리 결과*를 공개 가능한 버킷에 두는 구성은 실질적으로 보호를 우회한 것이다. 결과 버킷에도 동일한 암호화·접근 제어·수명주기를 적용해야 한다.
 
 ### 반복 조사가 예상되면 Parquet으로 굳혀 둔다
@@ -562,36 +564,36 @@ D) S3 객체를 모두 다운로드해 로컬에서 grep
 
 **문제 2.** Athena CloudTrail 쿼리의 비용이 예상보다 크게 나온다. 가장 효과적인 절감 방법은?
 
-A) WHERE 절을 제거한다  
-B) 파티션 키로 필터링해 파티션 프루닝을 활성화하고, 로그를 Parquet 같은 컬럼형으로 변환  
-C) 쿼리 결과를 캐시 비활성화  
-D) 리전을 us-east-1로 변경  
+A) 리전을 us-east-1로 변경  
+B) 쿼리 결과를 캐시 비활성화  
+C) WHERE 절을 제거한다  
+D) 파티션 키로 필터링해 파티션 프루닝을 활성화하고, 로그를 Parquet 같은 컬럼형으로 변환  
 
-**정답: B**  
+**정답: D**  
 해설: Athena는 스캔한 바이트에 과금하므로, 파티션 키 기반 필터로 프루닝을 유도하고 컬럼형 포맷(Parquet/ORC)으로 변환해 필요한 컬럼·파티션만 읽게 하면 비용이 크게 준다. WHERE 제거는 오히려 전체 스캔을 유발하고, 캐시·리전 변경은 스캔량과 무관하다.
 
 ---
 
 **문제 3.** 사고 대응 중 운영자가 CloudWatch Logs에 들어오는 Lambda 로그에서 AccessDenied 발생 추세를 *즉시* 보려 한다. 별도 적재 없이 가장 빠른 도구는?
 
-A) Athena  
-B) CloudWatch Logs Insights  
+A) CloudWatch Logs Insights  
+B) S3 Select  
 C) OpenSearch 도메인 신규 생성  
-D) S3 Select  
+D) Athena  
 
-**정답: B**  
+**정답: A**  
 해설: 로그가 이미 CloudWatch Logs에 있고 즉시 질의가 필요하면 Logs Insights가 적합하다. 별도 적재 없이 시간 범위 내에서 바로 질의·집계할 수 있다. Athena/S3 Select는 S3 데이터 대상이고, 사고 대응 중 OpenSearch 도메인을 새로 만들어 적재하는 것은 즉시성이 없다.
 
 ---
 
 **문제 4.** NAT Gateway 뒤에 있는 인스턴스들의 실제 출발지를 VPC Flow Logs로 식별하려 한다. 어떤 필드가 필요한가?
 
-A) 기본 필드의 srcaddr만으로 충분하다  
-B) 커스텀 포맷에 pkt-srcaddr(NAT 이전 원본 주소)를 추가  
-C) action 필드  
-D) tcp-flags 필드  
+A) 커스텀 포맷에 pkt-srcaddr(NAT 이전 원본 주소)를 추가  
+B) action 필드  
+C) tcp-flags 필드  
+D) 기본 필드의 srcaddr만으로 충분하다  
 
-**정답: B**  
+**정답: A**  
 해설: NAT/로드밸런서 뒤의 흐름은 기본 srcaddr가 중간 노드 주소로 보이므로, 커스텀 포맷에 pkt-srcaddr를 추가해야 NAT 이전 실제 출발지를 식별할 수 있다. srcaddr 단독은 원본을 가리지 못하고, action은 허용/거부, tcp-flags는 연결 상태 정보로 출발지 식별과 무관하다.
 
 ---
@@ -600,10 +602,10 @@ D) tcp-flags 필드
 
 A) Athena  
 B) CloudWatch Logs Insights  
-C) Amazon OpenSearch Service(Firehose로 적재)  
-D) Amazon Macie  
+C) Amazon Macie  
+D) Amazon OpenSearch Service(Firehose로 적재)  
 
-**정답: C**  
+**정답: D**  
 해설: 준실시간 인덱싱·대시보드·전문검색·반복 상관 분석은 OpenSearch의 영역이며, Firehose로 로그를 적재하는 파이프라인이 표준이다. Athena는 사후 일회성 SQL, Logs Insights는 단기 운영 질의, Macie는 S3 민감데이터 발견 도구로 상시 SIEM 대시보드 용도가 아니다.
 
 ---

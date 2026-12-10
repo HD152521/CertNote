@@ -57,12 +57,12 @@
 
 **Question 1.** When user settings and managed settings conflict by setting different rules, which takes precedence?
 
-A) Always the user settings  
-B) Always the managed settings  
-C) Whichever was applied first  
-D) It is decided at random  
+A) Always the managed settings  
+B) It is decided at random  
+C) Always the user settings  
+D) Whichever was applied first  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Managed settings are a policy layer deployed by the organization and take precedence over personal and project settings. Even if an individual sets it differently, the managed settings override it.
 
 ---
@@ -70,33 +70,33 @@ Explanation: Managed settings are a policy layer deployed by the organization an
 **Question 2.** What is the most important reason an organization enforces an allowed MCP server list through managed settings?
 
 A) To raise server response speed  
-B) To block the path where a team connects an arbitrary server and data leaks  
-C) To reduce cost  
+B) To reduce cost  
+C) To block the path where a team connects an arbitrary server and data leaks  
 D) To increase the number of MCP servers  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If each team is left free to connect whichever MCP server is convenient, the organization can no longer track which server accesses which data. Enforcing an allowed list controls this path.
 
 ---
 
 **Question 3.** What should you do first before adding a new MCP server to the allowed list?
 
-A) Add it right away and remove it if a problem occurs  
-B) First check the scope the server can access  
-C) Check only the team's preference  
-D) Check only whether the server name is well known  
+A) Check only the team's preference  
+B) Add it right away and remove it if a problem occurs  
+C) Check only whether the server name is well known  
+D) First check the scope the server can access  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Adding one MCP server is a change that widens the attack surface of the whole organization. Before adding it, you must first check the scope of data and permissions that server can access.
 
 ---
 
 **Question 4.** What is the best reason to put a pilot stage first in an organization-wide policy rollout?
 
-A) Because a pilot is a legal obligation  
-B) Because resistance points such as conflicts with personal settings can be gathered first and reflected in the policy  
-C) Because a pilot costs more than a full rollout  
-D) Because managed settings do not apply in the pilot stage  
+A) Because managed settings do not apply in the pilot stage  
+B) Because a pilot is a legal obligation  
+C) Because resistance points such as conflicts with personal settings can be gathered first and reflected in the policy  
+D) Because a pilot costs more than a full rollout  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Applying to one or two teams first lets you discover resistance points such as conflicts with personal settings ahead of time and reflect them in the policy. This reduces the confusion you would face in the full rollout stage.

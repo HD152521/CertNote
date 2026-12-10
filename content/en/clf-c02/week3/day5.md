@@ -302,12 +302,12 @@ Remember again that the exam asks "situation → most appropriate service." In p
 
 **Question 1.** You must read and write the session information of millions of users quickly, in milliseconds, and it must scale automatically even during traffic spikes. Which database is most appropriate?
 
-A) Amazon Redshift  
-B) Amazon DynamoDB  
-C) Amazon RDS for MySQL  
-D) AWS CloudFormation  
+A) AWS CloudFormation  
+B) Amazon RDS for MySQL  
+C) Amazon Redshift  
+D) Amazon DynamoDB  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: DynamoDB is a managed NoSQL database that provides millisecond responses and automatic scaling, making it suitable for large-scale, high-speed key-value lookups. Redshift is an analytical data warehouse with a different response orientation, RDS's auto-scaling is not as flexible as NoSQL, and CloudFormation is an IaC service, not a database.
 
 ---
@@ -315,11 +315,11 @@ Explanation: DynamoDB is a managed NoSQL database that provides millisecond resp
 **Question 2.** When a single order occurs, you want to send the same message simultaneously to the notification system, the inventory system, and the shipping system. Which service is most appropriate?
 
 A) Amazon SQS  
-B) Amazon SNS  
-C) Amazon RDS  
-D) Amazon CloudWatch  
+B) Amazon RDS  
+C) Amazon CloudWatch  
+D) Amazon SNS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: SNS is a publish/subscribe (fan-out) service that delivers a single message to multiple subscribers simultaneously, making it suitable for notifying many systems at once. SQS is a queue that piles messages in one line for sequential processing, RDS is a relational DB, and CloudWatch is a monitoring service, so none are meant for simultaneous fan-out notification.
 
 ---
@@ -338,24 +338,24 @@ Explanation: CloudTrail records "who, when, and what" for API calls within the a
 
 **Question 4.** You want to continuously check compliance with resource configuration rules — such as "whether every EBS volume is encrypted" — and track change history. Which service is most appropriate?
 
-A) AWS Config  
-B) Amazon CloudWatch  
+A) Amazon CloudWatch  
+B) Amazon Aurora  
 C) Amazon SQS  
-D) Amazon Aurora  
+D) AWS Config  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Config tracks resource configuration state and change history and detects violations of compliance rules. CloudWatch is for performance/log monitoring, SQS is a message queue, and Aurora is a database, so their roles differ from configuration-compliance checking.
 
 ---
 
 **Question 5.** You want to repeatedly create a completely identical infrastructure environment for dev, test, and prod without mistakes, and delete it all at once when it's no longer needed. Which service is most appropriate?
 
-A) Amazon CloudWatch  
-B) AWS CloudFormation  
-C) Amazon DynamoDB  
-D) Amazon SNS  
+A) AWS CloudFormation  
+B) Amazon SNS  
+C) Amazon CloudWatch  
+D) Amazon DynamoDB  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CloudFormation is an IaC service that defines infrastructure as templates (code) and creates/deletes it in bulk per stack, making it suitable for repeatedly building identical environments. CloudWatch is for monitoring, DynamoDB is a NoSQL DB, and SNS is a notification service, so none are meant for automatic infrastructure provisioning.
 
 ---

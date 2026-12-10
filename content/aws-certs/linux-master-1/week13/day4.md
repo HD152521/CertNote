@@ -334,12 +334,12 @@ D) firewall-cmd --reload 후 firewall-cmd --add-service=http
 
 **문제 4.** SELinux의 동작 모드 중 정책 위반을 차단하지 않고 로그만 남기는 모드는?
 
-A) Enforcing
-B) Permissive
-C) Disabled
-D) Targeted
+A) Permissive
+B) Targeted
+C) Enforcing
+D) Disabled
 
-**정답: B**
+**정답: A**
 
 해설: `Permissive`는 정책 위반 동작을 허용하되 로그(AVC denial)만 기록해 디버깅에 쓴다. `Enforcing`은 차단+로그, `Disabled`는 완전 비활성이다. `Targeted`는 모드가 아니라 정책 유형(policy type)이다.
 
@@ -347,12 +347,12 @@ D) Targeted
 
 **문제 5.** 파일의 SELinux 컨텍스트를 정책 기준의 기본값으로 복원하는 명령은?
 
-A) chcon
-B) restorecon
+A) restorecon
+B) chcon
 C) setenforce
 D) getsebool
 
-**정답: B**
+**정답: A**
 
 해설: `restorecon`은 시스템 정책에 정의된 기본 컨텍스트로 파일을 되돌린다. `chcon`은 컨텍스트를 직접 임시 지정하고, `setenforce`는 모드 전환, `getsebool`은 불리언 조회다. 영구적으로 바꾸려면 `semanage fcontext`로 등록 후 `restorecon`을 적용한다.
 
@@ -360,12 +360,12 @@ D) getsebool
 
 **문제 6.** rsyslog.conf에서 `mail.none`의 의미로 옳은 것은?
 
-A) mail facility의 모든 메시지를 기록한다
-B) mail facility의 메시지를 해당 대상에서 제외한다
-C) mail의 none 수준만 기록한다
-D) 모든 facility의 메시지를 mail로 보낸다
+A) mail의 none 수준만 기록한다
+B) mail facility의 모든 메시지를 기록한다
+C) 모든 facility의 메시지를 mail로 보낸다
+D) mail facility의 메시지를 해당 대상에서 제외한다
 
-**정답: B**
+**정답: D**
 
 해설: `.none`은 해당 facility를 그 대상 파일에서 **제외**한다는 의미다(예: messages에서 메일 로그 빼기). 모든 수준은 `.*`, 정확히 한 수준만은 `.=수준`으로 지정한다. none은 priority 값이 아니라 제외 키워드다.
 
@@ -373,12 +373,12 @@ D) 모든 facility의 메시지를 mail로 보낸다
 
 **문제 7.** logrotate 설정 `weekly`, `rotate 4`, `compress`의 동작으로 옳은 것은?
 
-A) 매일 순환하며 4개를 압축 없이 보관한다
-B) 매주 순환하며 최근 4개(약 4주치)를 압축해 보관하고 초과분은 삭제한다
-C) 로그가 4MB를 넘으면 순환한다
-D) 4주에 한 번만 순환한다
+A) 로그가 4MB를 넘으면 순환한다
+B) 4주에 한 번만 순환한다
+C) 매일 순환하며 4개를 압축 없이 보관한다
+D) 매주 순환하며 최근 4개(약 4주치)를 압축해 보관하고 초과분은 삭제한다
 
-**정답: B**
+**정답: D**
 
 해설: `weekly`는 매주 순환, `rotate 4`는 최근 4세대를 보관(초과 시 가장 오래된 것 삭제), `compress`는 순환된 로그를 gzip으로 압축한다. 따라서 약 4주치가 압축 보관된다. 크기 기준 순환은 `size` 지시어를 써야 한다.
 

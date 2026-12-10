@@ -142,51 +142,51 @@ Cognito가 두 개의 풀로 나뉜 건 인증과 인가가 다른 문제이기 
 
 **문제 1.** 모바일 앱이 사용자별로 S3 버킷의 자기 폴더에 직접 파일을 업로드해야 한다. 사용자는 Cognito로 로그인한다. 올바른 구성은?
 
-A) User Pool JWT를 그대로 S3 SDK에 전달
-B) User Pool로 로그인 → Identity Pool에서 IAM 임시 자격증명 교환 → S3 직접 접근
-C) User Pool JWT를 API Gateway에 보내 Lambda가 대신 업로드
+A) User Pool JWT를 API Gateway에 보내 Lambda가 대신 업로드
+B) User Pool JWT를 그대로 S3 SDK에 전달
+C) User Pool로 로그인 → Identity Pool에서 IAM 임시 자격증명 교환 → S3 직접 접근
 D) Identity Pool만 사용해 게스트 자격증명으로 업로드
 
-**정답: B**
+**정답: C**
 
-해설: AWS SDK(S3 직접 호출)는 IAM 자격증명을 요구하므로 User Pool JWT만으로는 호출이 안 된다. User Pool에서 받은 JWT를 Identity Pool에 제시해 STS 임시 자격증명으로 교환한 뒤 S3에 직접 접근한다. 역할 매핑으로 사용자별 prefix를 분리할 수 있다. A) JWT는 신분증이지 AWS 자격증명이 아님. C) Lambda 경유는 가능하지만 "직접 업로드" 요구에 비해 불필요한 우회. D) 게스트 자격증명은 로그인한 사용자별 폴더 분리에 부적합. "S3 직접 접근"이 보이면 Identity Pool이다.
+해설: AWS SDK(S3 직접 호출)는 IAM 자격증명을 요구하므로 User Pool JWT만으로는 호출이 안 된다. User Pool에서 받은 JWT를 Identity Pool에 제시해 STS 임시 자격증명으로 교환한 뒤 S3에 직접 접근한다. 역할 매핑으로 사용자별 prefix를 분리할 수 있다. B) JWT는 신분증이지 AWS 자격증명이 아님. A) Lambda 경유는 가능하지만 "직접 업로드" 요구에 비해 불필요한 우회. D) 게스트 자격증명은 로그인한 사용자별 폴더 분리에 부적합. "S3 직접 접근"이 보이면 Identity Pool이다.
 
 ---
 
 **문제 2.** API Gateway **REST API**에 Cognito Authorizer를 붙였다. 클라이언트가 기본적으로 어떤 토큰을 보내야 하는가?
 
-A) Refresh Token
-B) Access Token
-C) ID Token
-D) IAM 임시 자격증명
+A) Access Token
+B) IAM 임시 자격증명
+C) Refresh Token
+D) ID Token
 
-**정답: C**
+**정답: D**
 
-해설: REST API의 Cognito Authorizer는 기본적으로 **ID Token**을 검증한다. 반면 HTTP API의 JWT Authorizer는 보통 Access Token을 검증하며 scope 기반 인가를 내장한다. 이 토큰 종류 차이가 시험 빈출 포인트다. A) Refresh Token은 토큰 갱신용이지 API 인증에 직접 쓰지 않는다. D) IAM 자격증명은 IAM 인증(SigV4) 방식이지 Cognito Authorizer가 아니다.
+해설: REST API의 Cognito Authorizer는 기본적으로 **ID Token**을 검증한다. 반면 HTTP API의 JWT Authorizer는 보통 Access Token을 검증하며 scope 기반 인가를 내장한다. 이 토큰 종류 차이가 시험 빈출 포인트다. C) Refresh Token은 토큰 갱신용이지 API 인증에 직접 쓰지 않는다. B) IAM 자격증명은 IAM 인증(SigV4) 방식이지 Cognito Authorizer가 아니다.
 
 ---
 
 **문제 3.** 회원가입 시 회사 도메인(@mycompany.com) 이메일만 허용하고 자동 승인하려 한다. 어떤 Cognito 기능을 써야 하는가?
 
-A) `PostAuthentication` Lambda 트리거
-B) `PreSignUp` Lambda 트리거
-C) Identity Pool 역할 매핑
+A) `PreSignUp` Lambda 트리거
+B) Identity Pool 역할 매핑
+C) `PostAuthentication` Lambda 트리거
 D) API Gateway Authorizer
 
-**정답: B**
+**정답: A**
 
-해설: `PreSignUp` 트리거는 회원가입이 완료되기 **직전**에 실행돼 이메일 도메인 검증을 하고, `event['response']['autoConfirmUser']`/`autoVerifyEmail`을 설정해 자동 승인까지 처리할 수 있다. A) PostAuthentication은 로그인 성공 후라 가입 검증 시점이 아니다. C) 역할 매핑은 가입이 아닌 IAM 권한 분기. D) Authorizer는 API 요청 인증이지 가입 검증이 아니다.
+해설: `PreSignUp` 트리거는 회원가입이 완료되기 **직전**에 실행돼 이메일 도메인 검증을 하고, `event['response']['autoConfirmUser']`/`autoVerifyEmail`을 설정해 자동 승인까지 처리할 수 있다. C) PostAuthentication은 로그인 성공 후라 가입 검증 시점이 아니다. B) 역할 매핑은 가입이 아닌 IAM 권한 분기. D) Authorizer는 API 요청 인증이지 가입 검증이 아니다.
 
 ---
 
 **문제 4.** JWT ID Token에 사용자 비밀번호나 다른 민감 정보를 넣어도 되는가? 그 이유는?
 
-A) 된다, JWT는 암호화되어 안전하다
-B) 안 된다, JWT 페이로드는 Base64 인코딩일 뿐 누구나 디코딩해 읽을 수 있다
+A) 안 된다, JWT 페이로드는 Base64 인코딩일 뿐 누구나 디코딩해 읽을 수 있다
+B) 안 된다, JWT는 100바이트로 제한된다
 C) 된다, 단 Access Token에만
-D) 안 된다, JWT는 100바이트로 제한된다
+D) 된다, JWT는 암호화되어 안전하다
 
-**정답: B**
+**정답: A**
 
 해설: JWT는 `Header.Payload.Signature` 구조이며 헤더·페이로드는 **Base64URL 인코딩**일 뿐 암호화가 아니다 — 누구나 디코딩해 평문으로 읽을 수 있다. 보안은 서명(RS256)에서 오며, 서명은 "내용이 변조되지 않았음"을 보장할 뿐 "내용을 숨기는" 것이 아니다. 따라서 비밀번호 등 민감 정보를 넣으면 그대로 노출된다. 토큰에는 식별자·그룹 정도만 넣고 무거운 권한 데이터는 백엔드에서 조회해야 한다.
 
@@ -194,37 +194,37 @@ D) 안 된다, JWT는 100바이트로 제한된다
 
 **문제 5.** 기존 레거시 인증 시스템의 사용자를 다운타임 없이 점진적으로 Cognito로 옮기려 한다. 가장 적합한 방법은?
 
-A) 모든 사용자를 CSV로 한 번에 import
-B) `UserMigration` Lambda 트리거로 첫 로그인 시 자동 이전
-C) `PreTokenGeneration` 트리거 사용
-D) Identity Pool 게스트 역할 활용
+A) Identity Pool 게스트 역할 활용
+B) `PreTokenGeneration` 트리거 사용
+C) 모든 사용자를 CSV로 한 번에 import
+D) `UserMigration` Lambda 트리거로 첫 로그인 시 자동 이전
 
-**정답: B**
+**정답: D**
 
-해설: `UserMigration` 트리거는 사용자가 Cognito에 처음 로그인(또는 비번 재설정)을 시도해 "사용자 없음"이 감지될 때 호출된다. Lambda가 레거시 시스템에 그 자격증명으로 인증을 시도하고 성공하면 즉석에서 User Pool에 사용자를 생성한다. 사용자는 한 번 로그인하는 것만으로 자동 이전돼 빅뱅 마이그레이션의 다운타임·일괄 비밀번호 재설정을 피한다. A) CSV import는 비밀번호를 옮길 수 없어 전원 재설정이 필요. C) PreTokenGeneration은 클레임 커스터마이즈용. D) 게스트 역할은 무관.
+해설: `UserMigration` 트리거는 사용자가 Cognito에 처음 로그인(또는 비번 재설정)을 시도해 "사용자 없음"이 감지될 때 호출된다. Lambda가 레거시 시스템에 그 자격증명으로 인증을 시도하고 성공하면 즉석에서 User Pool에 사용자를 생성한다. 사용자는 한 번 로그인하는 것만으로 자동 이전돼 빅뱅 마이그레이션의 다운타임·일괄 비밀번호 재설정을 피한다. C) CSV import는 비밀번호를 옮길 수 없어 전원 재설정이 필요. B) PreTokenGeneration은 클레임 커스터마이즈용. A) 게스트 역할은 무관.
 
 ---
 
 **문제 6.** Identity Pool에서 Admin 그룹 사용자에게는 AdminRole을, 일반 사용자에게는 UserRole을 부여하려 한다. 어떤 기능을 사용하는가?
 
-A) User Pool MFA 설정
+A) KMS Grant
 B) Identity Pool 역할 매핑(Rules-based 또는 Token-based)
-C) PreSignUp 트리거
-D) KMS Grant
+C) User Pool MFA 설정
+D) PreSignUp 트리거
 
 **정답: B**
 
-해설: Identity Pool의 역할 매핑은 JWT의 클레임(`cognito:groups`)에 따라 다른 IAM 역할을 assume하게 한다. Rules-based 매핑은 클레임 값으로 규칙을 정의하고, Token-based는 `cognito:preferred_role` 클레임을 사용한다. 이로써 같은 앱에서 그룹별로 S3 prefix·DynamoDB 접근을 분리할 수 있다. A) MFA는 인증 강화이지 권한 분기가 아니다. C) PreSignUp은 가입 검증. D) KMS Grant는 키 권한.
+해설: Identity Pool의 역할 매핑은 JWT의 클레임(`cognito:groups`)에 따라 다른 IAM 역할을 assume하게 한다. Rules-based 매핑은 클레임 값으로 규칙을 정의하고, Token-based는 `cognito:preferred_role` 클레임을 사용한다. 이로써 같은 앱에서 그룹별로 S3 prefix·DynamoDB 접근을 분리할 수 있다. C) MFA는 인증 강화이지 권한 분기가 아니다. D) PreSignUp은 가입 검증. A) KMS Grant는 키 권한.
 
 ---
 
 **문제 7.** Cognito User Pool에 Google·Apple 소셜 로그인과 자체 로그인을 모두 지원하려 한다. 앱이 받는 토큰은 로그인 출처에 따라 어떻게 달라지는가?
 
-A) 출처마다 다른 형식의 토큰을 받아 앱에서 분기 처리해야 한다
-B) 출처와 무관하게 동일한 Cognito JWT를 받는다(페더레이션 추상화)
-C) 소셜 로그인은 IAM 자격증명을, 자체 로그인은 JWT를 받는다
-D) 소셜 로그인은 토큰을 받지 못한다
+A) 소셜 로그인은 IAM 자격증명을, 자체 로그인은 JWT를 받는다
+B) 소셜 로그인은 토큰을 받지 못한다
+C) 출처마다 다른 형식의 토큰을 받아 앱에서 분기 처리해야 한다
+D) 출처와 무관하게 동일한 Cognito JWT를 받는다(페더레이션 추상화)
 
-**정답: B**
+**정답: D**
 
 해설: User Pool에 외부 IdP를 페더레이션하면 사용자가 Google·Apple로 로그인해도 그 신원이 User Pool에 미러링(JIT 프로비저닝)되고, 앱은 출처와 무관하게 **동일한 Cognito JWT**를 받는다. 앱은 토큰 인터페이스 하나만 다루면 되므로 로그인 출처별 분기 코드가 필요 없다 — 이것이 페더레이션의 추상화 가치다. SAML(엔터프라이즈)과 OIDC(소셜)를 한 풀에 섞을 수도 있다.

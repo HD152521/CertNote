@@ -168,12 +168,12 @@ aws iam simulate-principal-policy \
 **문제 1.** 한 개발자가 EC2 인스턴스에서 S3에 접근하려고 한다. 가장 안전한 방법은?
 
 A) IAM User의 Access Key를 EC2 user-data에 넣어 환경변수로 설정
-B) IAM Role을 EC2 인스턴스 프로파일로 attach
-C) AWS root account의 키를 사용
+B) AWS root account의 키를 사용
+C) IAM Role을 EC2 인스턴스 프로파일로 attach
 D) EC2 인스턴스 안에 ~/.aws/credentials 파일에 키를 저장
 
-**정답: B**
-해설: IAM Role을 attach하면 EC2가 IMDS를 통해 자동으로 임시 자격증명을 받고 SDK가 만료 전 자동 갱신한다. 장기 키가 어디에도 저장되지 않으므로 키 유출 위험이 사라진다. A·C·D는 모두 장기 키가 EC2 안에 남아 인스턴스가 탈취되면 키도 같이 새어나간다. 특히 IMDSv2를 함께 적용하면 SSRF 공격에 대한 방어도 추가된다.
+**정답: C**
+해설: IAM Role을 attach하면 EC2가 IMDS를 통해 자동으로 임시 자격증명을 받고 SDK가 만료 전 자동 갱신한다. 장기 키가 어디에도 저장되지 않으므로 키 유출 위험이 사라진다. A·B·D는 모두 장기 키가 EC2 안에 남아 인스턴스가 탈취되면 키도 같이 새어나간다. 특히 IMDSv2를 함께 적용하면 SSRF 공격에 대한 방어도 추가된다.
 
 ---
 
@@ -181,23 +181,23 @@ D) EC2 인스턴스 안에 ~/.aws/credentials 파일에 키를 저장
 
 A) Allow (Identity-based가 더 구체적)
 B) Allow (SCP는 Allow가 없을 때만 작동)
-C) Deny (Explicit Deny가 항상 우선)
-D) 평가 불가
+C) 평가 불가
+D) Deny (Explicit Deny가 항상 우선)
 
-**정답: C**
+**정답: D**
 해설: IAM 평가의 핵심 원칙은 "**Explicit Deny가 어디에 있든 무조건 차단**"이다. SCP의 Deny는 IAM Identity의 Allow를 덮어쓴다. 이 비대칭성 때문에 SCP는 "회사 차원에서 절대 못 하게 만들기"에 적합하다. 예를 들어 "root account의 모든 액션 차단", "비승인 리전 사용 차단", "MFA 없는 액션 차단" 같은 가드레일을 SCP로 구현한다. 만약 SCP에 Deny가 없고 Allow도 없다면 implicit deny(허용 안 됨)가 된다.
 
 ---
 
 **문제 3.** 다음 중 IAM Role을 사용해야 하는 시나리오가 아닌 것은?
 
-A) Lambda 함수가 DynamoDB를 호출
-B) EC2 인스턴스가 S3에 파일 업로드
+A) EC2 인스턴스가 S3에 파일 업로드
+B) 사람이 처음으로 AWS 콘솔에 로그인
 C) 외부 SaaS가 우리 AWS 계정의 S3에 백업 데이터를 쓰기
-D) 사람이 처음으로 AWS 콘솔에 로그인
+D) Lambda 함수가 DynamoDB를 호출
 
-**정답: D**
-해설: 콘솔 로그인은 IAM User 또는 SSO(Identity Center) 사용자로 한다. A·B는 서비스가 다른 서비스에 접근하는 표준 패턴으로 Role(인스턴스 프로파일 또는 Lambda 실행 역할)을 쓴다. C는 cross-account 시나리오로 SaaS의 IAM 계정이 우리 계정의 Role을 assume하는 방식이 표준이다. AWS는 SaaS Role 설정 시 **External ID**(공유 비밀)를 함께 요구해 confused deputy 문제를 방지한다.
+**정답: B**
+해설: 콘솔 로그인은 IAM User 또는 SSO(Identity Center) 사용자로 한다. D·A는 서비스가 다른 서비스에 접근하는 표준 패턴으로 Role(인스턴스 프로파일 또는 Lambda 실행 역할)을 쓴다. C는 cross-account 시나리오로 SaaS의 IAM 계정이 우리 계정의 Role을 assume하는 방식이 표준이다. AWS는 SaaS Role 설정 시 **External ID**(공유 비밀)를 함께 요구해 confused deputy 문제를 방지한다.
 
 ---
 
@@ -227,22 +227,22 @@ D) 계정 A를 계정 B의 Organizations에 추가
 
 **문제 6.** Permission Boundary와 Identity-based policy의 관계로 옳은 것은?
 
-A) Permission Boundary는 Identity-based policy를 덮어쓴다
-B) 둘 다 Allow한 것의 교집합만 실제 허용된다
-C) 둘 중 하나만 Allow하면 허용된다
-D) Permission Boundary는 IAM Group에만 적용된다
+A) 둘 다 Allow한 것의 교집합만 실제 허용된다
+B) 둘 중 하나만 Allow하면 허용된다
+C) Permission Boundary는 IAM Group에만 적용된다
+D) Permission Boundary는 Identity-based policy를 덮어쓴다
 
-**정답: B**
+**정답: A**
 해설: Permission Boundary는 권한의 **상한선**이고, Identity-based policy는 실제 부여된 권한이다. **두 곳 모두에서 Allow돼야 실제로 허용**된다. 즉 교집합. 예를 들어 Identity-based가 `s3:*` Allow, Permission Boundary가 `s3:GetObject` Allow만 있다면 실제 가능한 액션은 GetObject 하나뿐이다. Permission Boundary는 큰 조직에서 "권한 위임"을 안전하게 하기 위한 도구다. CI/CD 시스템이 다른 개발자에게 IAM Role을 만들어주되, 만들어진 Role이 가질 수 있는 권한의 상한선을 PB로 강제한다.
 
 ---
 
 **문제 7.** 한 개발자가 "코드가 ValidationException과 함께 'Cross-account pass role is not allowed'을 반환한다"고 호소한다. 가장 가능성 높은 원인은?
 
-A) Lambda 함수의 timeout이 너무 짧다
-B) `iam:PassRole` 권한이 없거나, 다른 계정의 Role을 passRole 시도
+A) DynamoDB 테이블 throttling
+B) Lambda 함수의 timeout이 너무 짧다
 C) S3 버킷이 다른 리전에 있다
-D) DynamoDB 테이블 throttling
+D) `iam:PassRole` 권한이 없거나, 다른 계정의 Role을 passRole 시도
 
-**정답: B**
+**정답: D**
 해설: `iam:PassRole`은 "다른 서비스에게 이 Role을 부여한다"는 메타 권한이다. 예를 들어 Lambda 함수를 생성할 때 `Role: arn:...`을 지정하는데, 이 Role을 Lambda에게 "넘겨주는" 행위가 PassRole이다. PassRole은 같은 계정 내에서만 허용되며, cross-account로는 안 된다. 시험에 자주 나오는 함정: 개발자가 EC2 인스턴스에 Role을 attach하려면 EC2 권한뿐 아니라 `iam:PassRole`도 있어야 한다. 이 권한을 좁게 제한할 때는 `Resource`로 attach 가능한 Role ARN을 명시한다.
