@@ -178,9 +178,9 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
       <div key={q.questionId}
         className="question-in relative overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-elevated sm:p-6">
         <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
-        <p className="mb-4 whitespace-pre-wrap text-[17px] font-medium leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
-        <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={pick} />
-        {fb && <PracticeFeedback result={fb} lang={lang} />}
+        <p id="guest-q-prompt" className="mb-4 whitespace-pre-wrap text-[17px] font-medium leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
+        <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={pick} labelledBy="guest-q-prompt" lang={lang} />
+        <PracticeFeedback result={fb} lang={lang} />
       </div>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <div className="sticky bottom-0 z-10 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">

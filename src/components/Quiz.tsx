@@ -99,7 +99,7 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
                   !submitted && isPicked && 'choice-pop',
                   revealed && 'bg-success text-white',
                   isWrong && 'bg-danger text-white',
-                  !submitted && (isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted'),
+                  !submitted && (isPicked ? 'bg-accent text-accent-fg' : 'border border-border-strong text-fg-muted'),
                   submitted && !revealed && !isWrong && 'border border-border text-fg-faint',
                 )}>
                   {revealed ? <Check className="h-3 w-3" /> : isWrong ? <X className="h-3 w-3" /> : c.label}
@@ -112,7 +112,7 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
       </ul>
       {multi && !submitted && (
         <button type="button" onClick={submitMulti} disabled={picked.length === 0}
-          className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">
+          className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">
           {t.check}
         </button>
       )}
