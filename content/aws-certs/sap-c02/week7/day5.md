@@ -40,7 +40,7 @@ Q5. 비용 최적화
      └─ ARM 호환 → Graviton +20% 절감
 
 Q6. 서비스 간 통신
-     ├─ 풀 메시(mTLS·라우트 가중치) → App Mesh (시험 기준, 2026-09-30 지원 종료)
+     ├─ 풀 메시(mTLS·라우트 가중치) → App Mesh (시험 기준, 2026-09-30 지원 종료됨)
      ├─ ECS 가벼운 메시 → Service Connect
      └─ 디스커버리만 → Cloud Map
 ```

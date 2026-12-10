@@ -39,7 +39,7 @@ The key decision criterion is simple. **If you need rotation, use Secrets Manage
 
 ## AWSCURRENT and AWSPENDING — The Secret of Atomic Swap
 
-![](/diagrams/en/dop-c02-w9-rotation-four-steps.svg)
+![Four-step rotation and staging labels](/diagrams/en/dop-c02-w9-rotation-four-steps.svg)
 
 To understand the heart of Secrets Manager rotation, you need to know three staging labels: `AWSCURRENT`, `AWSPENDING`, and `AWSPREVIOUS`. How these labels make a "no-downtime swap" possible is the real substance of rotation.
 

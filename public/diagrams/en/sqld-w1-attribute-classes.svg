@@ -1,41 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="act acd">
-<title id="act">Three ways to classify attributes</title>
-<desc id="acd">Classification by nature (basic, designed, derived), by composition (PK, FK, regular), and by splittability and number of values.</desc>
-<defs><marker id="ac6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="acf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ac8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
-<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
-<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
-<text class="t" x="20" y="30">An attribute is classified three ways, by three criteria</text>
-<rect x="15" y="48" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="85" y="87" text-anchor="middle" style="fill:#6cb6ff">By nature</text>
-<rect x="170" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="180" y="74">Basic</text>
-<text class="m" x="180" y="98">Product name, order date</text>
-<rect x="366" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="376" y="74">Designed</text>
-<text class="m" x="376" y="98">Status code, serial no.</text>
-<rect x="562" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="572" y="74">Derived</text>
-<text class="m" x="572" y="98">Order total (computed)</text>
-<rect x="15" y="132" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="85" y="171" text-anchor="middle" style="fill:#6cb6ff">By composition</text>
-<rect x="170" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="180" y="158">PK</text>
-<text class="m" x="180" y="182">Order no.</text>
-<rect x="366" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="376" y="158">FK</text>
-<text class="m" x="376" y="182">Customer ID (from Customer)</text>
-<rect x="562" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="572" y="158">Regular</text>
-<text class="m" x="572" y="182">Address, payment amount</text>
-<rect x="15" y="216" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="85" y="255" text-anchor="middle" style="fill:#6cb6ff">Split / values</text>
-<rect x="170" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="180" y="242">Simple · Composite</text>
-<text class="m" x="180" y="266">Quantity / address parts</text>
-<rect x="366" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="376" y="242">Single-valued</text>
-<text class="m" x="376" y="266">Date of birth</text>
-<rect x="562" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="572" y="242">Multi-valued</text>
-<text class="m" x="572" y="266">Many addresses → own entity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Three ways to classify attributes</title>
+<desc id="d">An attribute is classified by three criteria: nature (basic, designed, derived), composition (PK, FK, regular), and splittability and number of values (simple or composite, single or multi-valued).</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="25" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">An attribute is classified three times, by three criteria</text>
+<rect x="20" y="42" width="96" height="76" rx="8" fill="#539bf5" fill-opacity="0.18" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<text x="68" y="82" fill="#539bf5" font-size="12" font-weight="700" text-anchor="middle">By nature</text>
+<rect x="128" y="42" width="196" height="76" rx="8" fill="#539bf5" fill-opacity="0.07" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(156 80) scale(0.85)" fill="#2d333b" stroke="#539bf5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="5.04" fill="#539bf5" stroke="none" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">Aa</text></g>
+<text x="182" y="77" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Basic</text>
+<text x="182" y="94" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Product name, order date</text>
+<rect x="336" y="42" width="196" height="76" rx="8" fill="#539bf5" fill-opacity="0.07" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(364 80) scale(0.85)" fill="#2d333b" stroke="#539bf5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="6"/><path d="M0 -17v6M0 11v6M-17 0h6M11 0h6M-12 -12l4 4M8 8l4 4M12 -12l-4 4M-8 8l-4 4"/><circle r="12" fill="none"/></g>
+<text x="390" y="70" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Designed</text>
+<text x="390" y="87" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Status code,</text>
+<text x="390" y="101" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">serial number</text>
+<rect x="544" y="42" width="196" height="76" rx="8" fill="#539bf5" fill-opacity="0.07" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(572 80) scale(0.85)" fill="#2d333b" stroke="#539bf5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="5.04" fill="#539bf5" stroke="none" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">ƒx</text></g>
+<text x="598" y="77" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Derived</text>
+<text x="598" y="94" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Order total (computed)</text>
+<rect x="20" y="126" width="96" height="76" rx="8" fill="#e0823d" fill-opacity="0.18" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<text x="68" y="166" fill="#e0823d" font-size="12" font-weight="700" text-anchor="middle">By composition</text>
+<rect x="128" y="126" width="196" height="76" rx="8" fill="#e0823d" fill-opacity="0.07" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(156 164) scale(0.85)" fill="#2d333b" stroke="#e0823d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-8" cy="0" r="9"/><circle cx="-8" cy="0" r="3" fill="#e0823d"/><path d="M1 0H20M14 0v7M20 0v6"/></g>
+<text x="182" y="161" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">PK</text>
+<text x="182" y="178" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Order no.</text>
+<rect x="336" y="126" width="196" height="76" rx="8" fill="#e0823d" fill-opacity="0.07" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(364 164) scale(0.85)" fill="#2d333b" stroke="#e0823d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-8" cy="0" r="9"/><circle cx="-8" cy="0" r="3" fill="none"/><path d="M1 0H20M14 0v7M20 0v6"/></g>
+<text x="390" y="154" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">FK</text>
+<text x="390" y="171" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Customer ID</text>
+<text x="390" y="185" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">(from Customer)</text>
+<rect x="544" y="126" width="196" height="76" rx="8" fill="#e0823d" fill-opacity="0.07" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(572 164) scale(0.85)" fill="#2d333b" stroke="#e0823d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-18" y="-16" width="36" height="32" rx="3"/><path d="M-18 -6H18M-18 4H18M-4 -16V16"/></g>
+<text x="598" y="161" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Regular</text>
+<text x="598" y="178" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Address, payment amount</text>
+<rect x="20" y="210" width="96" height="76" rx="8" fill="#57ab5a" fill-opacity="0.18" stroke="#57ab5a" stroke-opacity="0.9" stroke-width="1"/>
+<text x="68" y="242" fill="#57ab5a" font-size="12" font-weight="700" text-anchor="middle">By split /</text>
+<text x="68" y="258" fill="#57ab5a" font-size="12" font-weight="700" text-anchor="middle">value count</text>
+<rect x="128" y="210" width="196" height="76" rx="8" fill="#57ab5a" fill-opacity="0.07" stroke="#57ab5a" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(156 248) scale(0.85)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="3.96" fill="#57ab5a" stroke="none" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">A·B</text></g>
+<text x="182" y="238" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Simple · Composite</text>
+<text x="182" y="255" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Quantity /</text>
+<text x="182" y="269" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">address parts</text>
+<rect x="336" y="210" width="196" height="76" rx="8" fill="#57ab5a" fill-opacity="0.07" stroke="#57ab5a" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(364 248) scale(0.85)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="5.3999999999999995" fill="#57ab5a" stroke="none" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text></g>
+<text x="390" y="245" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Single-valued</text>
+<text x="390" y="262" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Date of birth</text>
+<rect x="544" y="210" width="196" height="76" rx="8" fill="#57ab5a" fill-opacity="0.07" stroke="#57ab5a" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="translate(572 248) scale(0.85)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="5.3999999999999995" fill="#57ab5a" stroke="none" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">N</text></g>
+<text x="598" y="238" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Multi-valued</text>
+<text x="598" y="255" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">Many addresses</text>
+<text x="598" y="269" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">→ own entity</text>
 </svg>
