@@ -1,38 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180" role="img" aria-labelledby="t d">
-<title id="t">MCP 연결 수명주기</title>
-<desc id="d">클라이언트가 초기화를 요청하고 서버가 능력을 응답한 뒤에야 도구 호출이 시작되며, 끝나면 종료를 알리는 네 단계를 보여준다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="178" rx="8"/>
-<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<rect x="24" y="40" width="150" height="92" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="99" y="66" text-anchor="middle" fill="#6cb6ff">초기화 요청</text>
-<text class="m" x="99" y="88" text-anchor="middle">클라이언트가</text>
-<text class="m" x="99" y="106" text-anchor="middle">지원 버전·기능 전달</text>
-<line x1="175" y1="86" x2="201" y2="86" class="ln" marker-end="url(#a1)"/>
-
-<rect x="202" y="40" width="150" height="92" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="h" x="277" y="66" text-anchor="middle" fill="#dcbdfb">능력 응답</text>
-<text class="m" x="277" y="88" text-anchor="middle">서버가 제공하는</text>
-<text class="m" x="277" y="106" text-anchor="middle">도구·리소스·프롬프트</text>
-<line x1="353" y1="86" x2="379" y2="86" class="ln" marker-end="url(#a1)"/>
-
-<rect x="380" y="40" width="150" height="92" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="455" y="66" text-anchor="middle" fill="#f0a35e">도구 호출 반복</text>
-<text class="m" x="455" y="88" text-anchor="middle">협상된 기능 안에서</text>
-<text class="m" x="455" y="106" text-anchor="middle">진행률·취소 가능</text>
-<line x1="531" y1="86" x2="557" y2="86" class="ln" marker-end="url(#a1)"/>
-
-<rect x="558" y="40" width="138" height="92" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="627" y="66" text-anchor="middle" fill="#8ddb8c">종료</text>
-<text class="m" x="627" y="88" text-anchor="middle">양쪽이 연결</text>
-<text class="m" x="627" y="106" text-anchor="middle">종료를 알림</text>
-
-<text class="m" x="360" y="158" text-anchor="middle">능력 협상(초기화)이 끝나기 전에는 도구를 호출할 수 없다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 306" width="760" height="306" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">MCP 연결 수명주기</title><desc id="d">클라이언트가 초기화를 요청하고 서버가 능력을 응답한 뒤에야 도구 호출이 시작되며, 끝나면 종료를 알리는 네 단계를 보여준다.</desc>
+<rect x="1" y="1" width="758" height="304" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M24 70L364 70" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M24 70L24 78" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M364 70L364 78" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<text x="194" y="58" fill="#b083f0" font-size="12.5" font-weight="700" text-anchor="middle">능력 협상(초기화)</text>
+<rect x="20" y="84" width="150" height="126" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(95 121) scale(1)"><path d="M-5 -15v8M5 -15v8" fill="none" stroke="#539bf5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10 -7h20v6a10 10 0 0 1-20 0z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 9v7" fill="none" stroke="#539bf5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="95" y="154.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">초기화 요청</text>
+<text x="95" y="170.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">클라이언트가</text>
+<text x="95" y="186.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">지원 버전·기능 전달</text>
+<path d="M175 147L196 147" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(205 147) rotate(0)"/>
+<rect x="210" y="84" width="150" height="126" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(285 121) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="285" y="154.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">능력 응답</text>
+<text x="285" y="170.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">서버가 제공하는</text>
+<text x="285" y="186.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">도구·리소스·프롬프트</text>
+<path d="M365 147L386 147" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(395 147) rotate(0)"/>
+<rect x="400" y="84" width="150" height="126" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(475 121) scale(1)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#e0823d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#e0823d"/></g>
+<text x="475" y="154.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">도구 호출 반복</text>
+<text x="475" y="170.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">협상된 기능 안에서</text>
+<text x="475" y="186.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">진행률·취소 가능</text>
+<path d="M555 147L576 147" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(585 147) rotate(0)"/>
+<rect x="590" y="84" width="150" height="126" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(665 121) scale(1)"><path d="M-9 15v-30" fill="none" stroke="#768390" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -14h20l-5 6l5 6h-20z" fill="#768390" fill-opacity=".25" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="665" y="154.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">종료</text>
+<text x="665" y="170.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">양쪽이 연결</text>
+<text x="665" y="186.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">종료를 알림</text>
+<rect x="40" y="236" width="680" height="48" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(68 260) scale(0.65)"><path d="M-7 -4v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-11" y="-4" width="22" height="17" rx="4" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="5" r="2.2" fill="#e5534b"/></g>
+<text x="405" y="264.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">능력 협상(초기화)이 끝나기 전에는 도구를 호출할 수 없다</text>
 </svg>

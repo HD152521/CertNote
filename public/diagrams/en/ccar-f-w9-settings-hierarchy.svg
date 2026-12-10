@@ -1,26 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">Settings file hierarchy and precedence</title>
-<desc id="d">Organization-enforced settings are the strongest, followed by project settings and then personal settings in decreasing precedence. A rule in a higher layer cannot be overridden by a lower layer.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-
-<rect x="24" y="24" width="672" height="40" rx="5" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
-<text class="t" x="360" y="49" text-anchor="middle">Organization (admin) enforced - highest precedence, cannot be overridden</text>
-
-<line x1="360" y1="64" x2="360" y2="80" class="ln"/>
-
-<rect x="24" y="80" width="672" height="40" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="360" y="105" text-anchor="middle">Project settings - this repository only, cannot override org rules</text>
-
-<line x1="360" y1="120" x2="360" y2="136" class="ln"/>
-
-<rect x="24" y="136" width="672" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="360" y="161" text-anchor="middle">Personal settings - narrowest scope, yields to the two layers above</text>
-
-<text class="m" x="360" y="193" text-anchor="middle">All three layers are files of the same shape: allow/deny rules + permission mode</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Settings file hierarchy and precedence</title><desc id="d">Organization-enforced settings are the strongest, followed by project settings and then personal settings in decreasing precedence. A rule in a higher layer cannot be overridden by a lower layer.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="56" y="30" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">Strong</text>
+<path d="M56 40L56 291" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(56 300) rotate(90)"/>
+<text x="56" y="322" fill="#539bf5" font-size="12.5" font-weight="700" text-anchor="middle">Weak</text>
+<rect x="100" y="22" width="640" height="82" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(128 63) scale(1)"><path d="M0 -15l13 5v9c0 8-6 13-13 16c-7-3-13-8-13-16v-9z" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 0l4 4l7-8" fill="none" stroke="#e5534b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="445" y="59.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Organization (admin) enforced</text>
+<text x="445" y="75.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Highest precedence, cannot be overridden</text>
+<rect x="100" y="114" width="640" height="82" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(128 155) scale(1)"><path d="M-15 -9a3 3 0 0 1 3-3h8l4 4h13a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-25a3 3 0 0 1-3-3z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="445" y="151.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Project settings</text>
+<text x="445" y="167.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">This repository only, cannot override org rules</text>
+<rect x="100" y="206" width="640" height="82" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(128 247) scale(1)"><circle cx="0" cy="-7" r="6" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 14a12 12 0 0 1 24 0z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="445" y="243.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Personal settings</text>
+<text x="445" y="259.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Narrowest scope, yields to the two layers above</text>
+<rect x="100" y="306" width="640" height="48" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(128 330) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="445" y="334.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">All three are files of the same shape: allow/deny rules + permission mode</text>
 </svg>
