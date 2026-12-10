@@ -164,6 +164,8 @@ Mix these with weight and base. Example: base=2, FARGATE weight=1, FARGATE_SPOT 
 
 This guarantees minimal availability with 2 stable Tasks while reducing 60-70% costs via Spot for the rest. SAP's "cost efficiency + availability both" scenarios frequently feature this answer.
 
+![Base and weight keep the first two tasks on FARGATE and split the rest 20% FARGATE to 80% FARGATE_SPOT, gaining availability and cost savings together.](/diagrams/en/sap-c02-w7-d1-capacity-provider-mix.svg)
+
 > 📚 **Case Study**: In 2023, Pinterest shifted some backend workloads to ECS Fargate + 80% Fargate Spot mix, reducing container infrastructure costs ~40%. They increased `STOPTIMEOUT` to 60 seconds and implemented SIGTERM handlers for graceful in-flight request draining. AWS re:Invent 2023 presentation.
 
 ## ECS Exec: Debug Containers Without SSH

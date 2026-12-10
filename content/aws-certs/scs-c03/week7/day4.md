@@ -41,6 +41,8 @@
 
 추가로 **Legal Hold**는 보존 기간과 무관하게 객체를 무기한 잠근다(소송 보존 등). 명시적으로 해제하기 전까지 유지된다.
 
+![Governance 모드는 우회 권한자가 보존을 풀 수 있고 Compliance 모드는 루트도 보존 기간 안에 삭제할 수 없으며 Legal Hold 는 해제 전까지 무기한 잠근다.](/diagrams/scs-c03-w7-d4-object-lock-modes.svg)
+
 ```bash
 # Compliance 모드로 7년 보존 잠금
 aws s3api put-object-retention \

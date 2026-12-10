@@ -369,6 +369,8 @@ Many questions ultimately ask "why was it blocked?" It is the same in practice, 
    Caller account IAM  /  resource account resource policy
 ```
 
+![The phrase after explicit deny in the AccessDenied message names the blocking layer, no explicit means implicit deny, and the simulator does not evaluate SCPs.](/diagrams/en/scs-c03-w2-d1-accessdenied-message-map.svg)
+
 The simulator only evaluates policies without actually executing them, so it is a diagnostic tool that can safely be run even in production.
 
 ```bash

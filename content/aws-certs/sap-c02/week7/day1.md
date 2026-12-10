@@ -164,6 +164,8 @@ ECS Service를 만들 때 "이 작업을 어디에 배치할지"를 추상화하
 
 이렇게 하면 최소 2개의 안정적 Task로 가용성을 보장하면서, 나머지는 Spot으로 비용을 60-70% 줄일 수 있다. SAP에서 "비용 효율 + 가용성 둘 다 만족" 시나리오의 가장 흔한 정답 패턴이다.
 
+![base 와 weight 로 처음 2개 Task 는 항상 FARGATE 에 두고 나머지는 FARGATE 20% 와 FARGATE_SPOT 80% 로 섞어 가용성과 비용을 함께 잡는다.](/diagrams/sap-c02-w7-d1-capacity-provider-mix.svg)
+
 2023년 Pinterest는 일부 백엔드 워크로드를 ECS Fargate + Fargate Spot 80% 혼합으로 전환해 컨테이너 인프라 비용을 약 40% 절감했다고 발표했다. Spot 중단에 대비해 `STOPTIMEOUT` 환경 변수를 60초로 늘리고 SIGTERM 핸들러로 in-flight 요청을 graceful drain하는 패턴을 사용했다. AWS re:Invent 2023 발표.
 
 ## ECS Exec: SSH 없이 컨테이너에 들어가기

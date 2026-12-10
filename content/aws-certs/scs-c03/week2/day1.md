@@ -369,6 +369,8 @@ aws sts assume-role \
    호출자 계정 IAM  /  리소스 계정 리소스 정책
 ```
 
+![AccessDenied 메시지에서 explicit deny in 뒤의 구절이 막은 층을 알려 주고 explicit 이 없으면 묵시적 거부이며 시뮬레이터는 SCP 를 평가하지 않는다.](/diagrams/scs-c03-w2-d1-accessdenied-message-map.svg)
+
 시뮬레이터는 정책을 실제로 실행하지 않고 평가만 하므로, 프로덕션에서도 안전하게 돌릴 수 있는 진단 도구다.
 
 ```bash

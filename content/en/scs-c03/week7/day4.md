@@ -41,6 +41,8 @@ Two retention modes:
 
 In addition, **Legal Hold** locks an object indefinitely regardless of the retention period (for litigation preservation and the like). It stays in place until it is explicitly released.
 
+![Governance mode lets holders of the bypass permission lift retention, Compliance mode blocks even root inside the period, and Legal Hold locks an object until it is released.](/diagrams/en/scs-c03-w7-d4-object-lock-modes.svg)
+
 ```bash
 # Lock for 7 years in Compliance mode
 aws s3api put-object-retention \
