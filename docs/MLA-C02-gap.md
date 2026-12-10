@@ -119,12 +119,20 @@
 
 ## 6. 남은 일 (우선순위 순)
 
-1. **모의고사 문항 교체**: FM·RAG·에이전트·Guardrails 신규 문항 10~12개를 넣고 그만큼 삭제 항목(Neo·BYOC·EFS/FSx) 문항을 뺀다. 현재 65문항에 FM 관련은 #25·#39 정도다.
-2. **W11 퀴즈 확장**: 일차당 6문항 → 8~10문항, 복수 응답(multiple response) 유형 추가(실제 시험 형식).
-3. **그림**: W11 일차에 SVG 그림이 없다(RAG 흐름, 청킹 비교, AgentCore 구성, 맞춤화 사다리 4개 권장).
+1. ~~모의고사 문항 교체~~ **후속 PR 에서 8문항 교체**(#11·#16·#23·#31·#37·#46·#51·#63, 한·영). 도메인 문항 수 18/16/15/16 유지. 삭제 항목(EFS/FSx·Neo·EventBridge 모니터링 등) 문항을 FM·RAG·에이전트·Guardrails·비용 문항으로 바꿨다. 남은 C01 전용 문항(#10·#27·#30·#52 등)은 그대로다.
+2. ~~W11 퀴즈 확장~~ **후속 PR 에서 일차당 8문항으로 확장**하고 복수 응답 문항 일차당 1개를 추가했다. 더 늘릴지는 미정이다.
+3. ~~그림~~ **후속 PR 에서 7개 추가**(RAG 데이터 준비 흐름, 계층형 청킹, 맞춤화 사다리, 지식 기반 질의 흐름, AgentCore 구성, Guardrails 흐름, 프롬프트 캐싱 배치). 한·영 짝.
 4. **1.3.4 멀티모달 편향**, **1.1.8 멀티모달 수집**, **1.2.6 고급 텍스트 전처리**: 별도 일차나 `week3` 보강.
 5. **3.3.8 에이전트 배포 파이프라인** 실제 절차(AgentCore Runtime 버전·엔드포인트 승격, CDK/CloudFormation 예시) — 지금은 개념 수준.
 6. **기존 일차 정합**: `week1/day1` 도메인 표(28/26/22/24)·`week10` 복습의 C01 비중, `week10/day5` 의 130분은 C01 값이다. 시험 시간 확인 후 정리.
 7. **삭제 항목 축약**: Neo·BYOC·가지치기를 "참고" 수준으로.
 8. **GA 후 재확인**: GA 날짜, 시험 시간, 응시료, 언어. 확인되면 `exam-info`의 `format`·FAQ·`updating.note` 를 고치고, 모든 언어에서 C01 이 끝나면 `updating` 문구를 "마지막 응시일" 로 정리한다.
 9. **확인 필요**: 지속 사전 학습의 Bedrock 지원 모델, 맞춤화 모델의 호출 방식(온디맨드 vs 프로비저닝 처리량), Bedrock 평가 RAG 지표 이름, SageMaker JumpStart·Feature Store 의 가용성(2026-06 공지에는 A2I·Clarify·Debugger·Ground Truth·Model Monitor 등이 신규 고객 마감, JumpStart·Neo·Feature Store 는 목록에 없음).
+
+## 7. 3차 감사 후속 정정 (2026-12-10)
+
+- 자동 추론 검사: 원본 문서 규칙에서 추출한 형식 논리 정책, 탐지 전용(차단 안 함), 영어(US)만, 스트리밍 불가로 정정(week11/day5, 한·영). 근거 https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html
+- CodeGuru: Reviewer 2025-11-07 신규 리포지토리 연결 불가(https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/welcome.html), Security 2025-11-20 지원 종료(https://docs.aws.amazon.com/codeguru/latest/security-ug/end-of-support.html 안내, 검색 결과로만 확인 — 해당 URL 은 직접 열리지 않았다). 시험 가이드 4.3.1 예시로 남아 있어 정답 유지, 주석만 추가(week11/day4·day5, 한·영).
+- Comprehend PII: 영어·스페인어만, 한국 주민등록번호 유형 없음(https://docs.aws.amazon.com/comprehend/latest/dg/how-pii.html). week11/day1 서술에 단서 추가, 모의 #31 보기 B 를 일반화(한·영). 정답 글자 B·D 불변.
+- exam-info: 구조화 필드(시험 시간·응시료·언어)는 C01 값 유지, `format` 안내문에 C02 영어 베타(85문항·170분·$75·영어만)와 정식 출시 후 확정 예정을 명시(https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/).
+- 확인 필요(이번에 고치지 않음): Bedrock 가드레일 기본 PII 유형·언어 범위(Classic/Standard), AgentCore I/O 대기 과금·캐싱 서술, Policy "Cedar 호환" 표기, S3 Vectors 에서의 계층형 청킹, `UpdatingExamNotice` 의 "마지막 응시일" 영어 기준 한정, `mla-c01/meta.json` syncedAt.

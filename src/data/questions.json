@@ -82084,6 +82084,70 @@
     "explanation": "공식 문서는 OpenSearch Serverless와 OpenSearch 관리형 클러스터만 이진 벡터 저장을 지원한다고 밝힙니다. S3 Vectors는 부동소수점만 지원하고, Aurora와 Neptune Analytics는 이진 벡터 대상으로 안내되지 않습니다."
   },
   {
+    "id": "mla-c01-w11-d1-q7",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 1,
+    "number": 7,
+    "prompt": "Bedrock 지식 기반의 시맨틱 청킹에 대한 올바른 설명 두 가지는? (2개 선택)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "문장 사이의 의미 거리로 청크 경계를 정하며 중단점 백분위 임계값을 설정한다"
+      },
+      {
+        "label": "B",
+        "text": "문서 1개를 청크 1개로 두므로 별도 설정이 필요 없다"
+      },
+      {
+        "label": "C",
+        "text": "경계를 정할 때 FM을 호출하므로 추가 비용이 든다"
+      },
+      {
+        "label": "D",
+        "text": "부모와 자식 두 단계 청크를 만들어 검색 때 자식을 부모로 교체한다"
+      },
+      {
+        "label": "E",
+        "text": "겹침 비율(%)만 지정하는 것이 유일한 설정이다"
+      }
+    ],
+    "answer": "A, C",
+    "explanation": "시맨틱 청킹은 문장 간 의미 거리로 경계를 정하고 최대 토큰·버퍼 크기·중단점 백분위 임계값을 설정하며, 경계 판단에 FM 호출이 들어가 추가 비용이 듭니다. B는 청킹 없음, D는 계층형, E는 고정 크기 청킹의 설명입니다."
+  },
+  {
+    "id": "mla-c01-w11-d1-q8",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 1,
+    "number": 8,
+    "prompt": "Bedrock 증류로 작은 모델을 만들려 합니다. 정답 응답을 사람이 작성한 데이터는 없고 사용 사례를 대표하는 프롬프트만 있습니다. 데이터 준비로 가장 적절한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "프롬프트와 정답 응답 쌍을 사람이 수만 건 직접 작성해야만 시작할 수 있다"
+      },
+      {
+        "label": "B",
+        "text": "Lambda로 보상 함수를 만들어 응답을 점수화한다"
+      },
+      {
+        "label": "C",
+        "text": "라벨 없는 도메인 텍스트 전체를 학습 데이터로 올린다"
+      },
+      {
+        "label": "D",
+        "text": "사용 사례별 프롬프트를 준비하면 교사 모델이 응답을 만들어 학생 모델을 학습한다"
+      }
+    ],
+    "answer": "D",
+    "explanation": "증류에는 사용 사례별 프롬프트가 필요하고, 응답은 교사 모델이 생성해 학생 모델 학습에 쓰입니다. 프롬프트-응답 쌍은 선택 사항입니다. A는 지도 파인튜닝의 요구이고, B는 강화 파인튜닝, C는 지속 사전 학습에 가까운 설명입니다."
+  },
+  {
     "id": "mla-c01-w11-d2-q1",
     "category": "aws-certs",
     "slug": "mla-c01",
@@ -82262,6 +82326,70 @@
     ],
     "answer": "B",
     "explanation": "감성 분석은 사전 학습된 AI 서비스가 정해진 작업으로 제공하므로 모델 관리가 없고 가장 단순합니다. A·C·D는 모두 모델 학습·운영 부담이 큰 과잉 선택입니다."
+  },
+  {
+    "id": "mla-c01-w11-d2-q7",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 2,
+    "number": 7,
+    "prompt": "Bedrock Custom Model Import에 대한 올바른 설명 두 가지는? (2개 선택)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "S3에 올린 Hugging Face 가중치 형식(.safetensors와 설정·토크나이저 파일)이어야 한다"
+      },
+      {
+        "label": "B",
+        "text": "임베딩 모델도 가져올 수 있다"
+      },
+      {
+        "label": "C",
+        "text": "가져온 모델에 배치 추론을 실행할 수 있다"
+      },
+      {
+        "label": "D",
+        "text": "가져온 모델은 온디맨드 처리량으로 InvokeModel 계열 API로 호출한다"
+      },
+      {
+        "label": "E",
+        "text": "CloudFormation 리소스로 가져오기를 자동화하는 것이 지원된다"
+      }
+    ],
+    "answer": "A, D",
+    "explanation": "소스는 S3의 Hugging Face 가중치 형식이며 호출은 온디맨드 처리량으로 InvokeModel·InvokeModelWithResponseStream을 씁니다. 임베딩 모델은 가져올 수 없고 배치 추론과 CloudFormation은 지원되지 않습니다."
+  },
+  {
+    "id": "mla-c01-w11-d2-q8",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 2,
+    "number": 8,
+    "prompt": "요약 작업에 쓸 FM 후보가 여러 개이고 지연과 비용도 중요합니다. 가장 적절한 선택 방법은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "항상 가장 큰 모델을 고른다"
+      },
+      {
+        "label": "B",
+        "text": "모델 이름의 버전 숫자가 가장 높은 것을 고른다"
+      },
+      {
+        "label": "C",
+        "text": "후보를 먼저 파인튜닝해 본 뒤 가장 오래 걸린 모델을 고른다"
+      },
+      {
+        "label": "D",
+        "text": "같은 프롬프트 데이터셋으로 Bedrock 평가를 돌려 비교하고 목표 품질을 넘는 가장 작은 모델을 고른다"
+      }
+    ],
+    "answer": "D",
+    "explanation": "성능·지연·비용은 맞바꾸는 관계라 추측하지 않고 같은 데이터셋으로 후보를 평가해 목표 품질을 넘는 가장 작은 모델을 고르는 것이 맞습니다. 큰 모델은 대체로 느리고 비쌉니다."
   },
   {
     "id": "mla-c01-w11-d3-q1",
@@ -82444,6 +82572,70 @@
     "explanation": "RAG 평가는 지식 기반의 검색과 생성 품질을, 질의와 기대 근거·기대 응답(ground truth)이 담긴 데이터셋으로 측정합니다. A는 RAG 구성요소를 평가하지 않고, B와 C는 평가가 아니라 변경 시도입니다."
   },
   {
+    "id": "mla-c01-w11-d3-q7",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 3,
+    "number": 7,
+    "prompt": "지식 기반 검색 최적화에 대한 올바른 설명 두 가지는? (2개 선택)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "하이브리드 검색은 모든 벡터 저장소에서 지원된다"
+      },
+      {
+        "label": "B",
+        "text": "numberOfResults는 항상 정확히 그 개수의 결과를 보장한다"
+      },
+      {
+        "label": "C",
+        "text": "하이브리드 검색은 OpenSearch Serverless·Aurora·MongoDB처럼 필터 가능한 텍스트 필드가 있는 저장소에서 쓸 수 있다"
+      },
+      {
+        "label": "D",
+        "text": "프롬프트 템플릿에서 $output_format_instructions$를 빼도 응답에 인용이 유지된다"
+      },
+      {
+        "label": "E",
+        "text": "메타데이터 필터는 equals·in 같은 연산자를 andAll·orAll로 조합해 쓴다"
+      }
+    ],
+    "answer": "C, E",
+    "explanation": "하이브리드 검색은 필터 가능한 텍스트 필드가 있는 저장소에서만 되고 나머지는 의미 검색으로 동작합니다. 메타데이터 필터는 연산자를 andAll·orAll로 조합합니다. numberOfResults는 최대치라 실제 결과가 더 적을 수 있고, $output_format_instructions$가 없으면 인용이 나오지 않습니다."
+  },
+  {
+    "id": "mla-c01-w11-d3-q8",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 3,
+    "number": 8,
+    "prompt": "S3에 새 문서를 추가하고 수정했는데 지식 기반 검색에 반영되지 않습니다. 가장 적절한 조치는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "데이터 소스를 다시 동기화(수집 작업)하고 EventBridge 일정 등으로 자동화한다"
+      },
+      {
+        "label": "B",
+        "text": "임베딩 모델을 더 큰 것으로 바꾼다"
+      },
+      {
+        "label": "C",
+        "text": "numberOfResults를 늘린다"
+      },
+      {
+        "label": "D",
+        "text": "가드레일을 연결한다"
+      }
+    ],
+    "answer": "A",
+    "explanation": "문서가 바뀌면 데이터 소스 동기화를 다시 돌려야 인덱스에 반영됩니다. 일정 기반(EventBridge)이나 변경 이벤트 기반으로 자동화하는 것이 일반적입니다. B·C·D는 갱신 누락과 무관합니다."
+  },
+  {
     "id": "mla-c01-w11-d4-q1",
     "category": "aws-certs",
     "slug": "mla-c01",
@@ -82624,6 +82816,70 @@
     "explanation": "대상 추적 오토스케일링은 지표(인스턴스당 호출 수 등)를 목표에 맞춰 인스턴스를 늘리고 줄여 유휴 GPU 비용을 줄입니다. A는 비용을 키우고, B는 운영 부담과 장애 위험이 있으며, D는 서비스 목적에 어긋납니다."
   },
   {
+    "id": "mla-c01-w11-d4-q7",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 4,
+    "number": 7,
+    "prompt": "Amazon Bedrock AgentCore Runtime에 대한 올바른 설명 두 가지는? (2개 선택)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "세션마다 전용 microVM으로 격리되고 세션이 끝나면 메모리가 정리된다"
+      },
+      {
+        "label": "B",
+        "text": "특정 오픈소스 프레임워크로 만든 에이전트만 호스팅한다"
+      },
+      {
+        "label": "C",
+        "text": "세션을 넘어 지속되는 장기 기억을 맡는다"
+      },
+      {
+        "label": "D",
+        "text": "MCP와 A2A 프로토콜을 지원한다"
+      },
+      {
+        "label": "E",
+        "text": "Bedrock이 제공하는 모델과만 함께 쓸 수 있다"
+      }
+    ],
+    "answer": "A, D",
+    "explanation": "Runtime은 에이전트·도구를 호스팅하는 서버리스 환경으로 세션마다 전용 microVM을 쓰고 MCP·A2A를 지원합니다. 프레임워크·모델에 얽매이지 않으며 장기 기억은 Memory의 역할입니다."
+  },
+  {
+    "id": "mla-c01-w11-d4-q8",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 4,
+    "number": 8,
+    "prompt": "에이전트의 도구 호출을 실행 전에 가로채 허용 범위를 결정론적으로 통제하려 합니다. 가장 적합한 AgentCore 서비스는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Observability"
+      },
+      {
+        "label": "B",
+        "text": "Memory"
+      },
+      {
+        "label": "C",
+        "text": "Policy"
+      },
+      {
+        "label": "D",
+        "text": "Code Interpreter"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Policy는 Gateway에서 도구 호출을 실행 전에 가로채 허용 범위를 결정론적으로 통제합니다(Cedar 호환 정책 언어). Observability는 추적, Memory는 기억, Code Interpreter는 샌드박스 코드 실행입니다."
+  },
+  {
     "id": "mla-c01-w11-d5-q1",
     "category": "aws-certs",
     "slug": "mla-c01",
@@ -82771,7 +83027,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "시험 가이드는 CI/CD 보안을 CodeGuru와 Inspector 같은 도구로 코드·이미지 취약점을 점검하는 것으로 예시합니다. A·B·C의 서비스는 감사·로그·민감 데이터 탐지·권고용으로 코드·이미지 취약점 점검 도구가 아닙니다."
+    "explanation": "시험 가이드는 CI/CD 보안을 CodeGuru와 Inspector 같은 도구로 코드·이미지 취약점을 점검하는 것으로 예시합니다. A·B·C의 서비스는 감사·로그·민감 데이터 탐지·권고용으로 코드·이미지 취약점 점검 도구가 아닙니다. 다만 CodeGuru는 현재 신규 사용이 불가하거나 종료된 서비스이며 시험 가이드 예시로만 남아 있습니다."
   },
   {
     "id": "mla-c01-w11-d5-q6",
@@ -82802,6 +83058,70 @@
     ],
     "answer": "A",
     "explanation": "AgentCore Observability는 에이전트의 각 단계, 도구 호출, 모델 상호작용을 추적해 실행 경로를 시각화하고 병목·실패를 디버깅하게 합니다. B·C·D는 도구 호출·스트리밍 실패 원인을 단계별로 보여 주지 않습니다."
+  },
+  {
+    "id": "mla-c01-w11-d5-q7",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 5,
+    "number": 7,
+    "prompt": "Bedrock API 키에 대한 올바른 설명 두 가지는? (2개 선택)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "장기 API 키는 운영 환경에 권장된다"
+      },
+      {
+        "label": "B",
+        "text": "단기 API 키는 어느 리전에서든 사용할 수 있다"
+      },
+      {
+        "label": "C",
+        "text": "단기 API 키는 최대 12시간 유효하고 생성한 IAM 주체의 권한을 상속한다"
+      },
+      {
+        "label": "D",
+        "text": "장기 API 키는 IAM 역할에 직접 붙는다"
+      },
+      {
+        "label": "E",
+        "text": "키는 환경 변수 AWS_BEARER_TOKEN_BEDROCK 또는 Authorization: Bearer 헤더로 전달한다"
+      }
+    ],
+    "answer": "C, E",
+    "explanation": "단기 키는 최대 12시간이며 만든 IAM 주체의 권한을 상속하고 생성한 리전에서만 쓸 수 있습니다. 키는 환경 변수나 Bearer 헤더로 전달합니다. 장기 키는 탐색 용도만 권장되며 IAM 사용자가 만들어집니다."
+  },
+  {
+    "id": "mla-c01-w11-d5-q8",
+    "category": "aws-certs",
+    "slug": "mla-c01",
+    "section": "aws",
+    "week": 11,
+    "day": 5,
+    "number": 8,
+    "prompt": "프롬프트 캐싱을 켰는데 cacheReadInputTokens가 계속 0입니다. 확인해 보니 시스템 프롬프트 맨 앞에 매 요청 달라지는 타임스탬프가 있습니다. 가장 적절한 조치는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "정적 내용(시스템 프롬프트·참조 문서)을 앞에, 가변 내용을 뒤에 두고 체크포인트를 정적 부분 끝에 둔다"
+      },
+      {
+        "label": "B",
+        "text": "배치 추론으로 전환해 캐싱을 쓴다"
+      },
+      {
+        "label": "C",
+        "text": "요청마다 체크포인트를 4개 넘게 지정한다"
+      },
+      {
+        "label": "D",
+        "text": "캐시 TTL을 5분보다 짧게 줄인다"
+      }
+    ],
+    "answer": "A",
+    "explanation": "앞부분이 바뀌면 캐시가 빗나가므로 정적 내용을 앞에, 가변 내용을 뒤에 두어야 합니다. 배치 추론에는 프롬프트 캐싱을 쓸 수 없고, Claude 모델은 요청당 체크포인트가 최대 4개입니다."
   },
   {
     "id": "mla-c01-w2-d1-q1",

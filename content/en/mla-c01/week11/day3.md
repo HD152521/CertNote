@@ -19,6 +19,8 @@
 - When documents are added or edited, you must run the data source **sync (ingestion job)** again (3.3.11, "knowledge base refresh cycles"). It is typically automated on a schedule (EventBridge) or on change events.
 - The retrieval options apply to unstructured data (documents). Some options do not apply to structured data sources.
 
+![Knowledge base query flow: question embedding, vector search, reranking, FM generation, and a cited answer. Retrieve returns chunks, RetrieveAndGenerate also builds the answer.](/diagrams/en/mla-c01-w11-kb-query-flow.svg)
+
 ## 2. Retrieval Optimization Tools (2.2.9, 3.1.8, 3.2.8)
 
 | Tool | Setting | Problem it solves |
@@ -151,5 +153,30 @@ D) Run a RAG evaluation job (retrieval and generation) against the knowledge bas
 
 **Answer: D**  
 Explanation: RAG evaluation measures a knowledge base's retrieval and generation quality using a dataset of queries with expected evidence and expected responses (ground truth). A does not evaluate RAG components, and B and C are attempts to change the system rather than evaluations.
+
+---
+
+**Question 7.** Which two statements about optimizing knowledge base retrieval are correct? (Select two.)
+
+A) Hybrid search is supported on every vector store  
+B) numberOfResults always guarantees exactly that many results  
+C) Hybrid search works on stores with a filterable text field, such as OpenSearch Serverless, Aurora, and MongoDB  
+D) Removing $output_format_instructions$ from the prompt template keeps citations in the response  
+E) Metadata filters combine operators such as equals and in with andAll and orAll  
+
+**Answer: C, E**  
+Explanation: Hybrid search works only on stores with a filterable text field, and other stores fall back to semantic search. Metadata filters combine operators with andAll and orAll. numberOfResults is a maximum so fewer results can return, and without $output_format_instructions$ the response has no citations.
+
+---
+
+**Question 8.** A team added and edited documents in S3, but the knowledge base search does not reflect them. What is the most appropriate action?
+
+A) Re-sync the data source (ingestion job) and automate it, for example with an EventBridge schedule  
+B) Switch to a larger embedding model  
+C) Increase numberOfResults  
+D) Attach a guardrail  
+
+**Answer: A**  
+Explanation: When documents change, the data source must be synced again for the index to reflect them, and automating it with a schedule (EventBridge) or change events is common. B, C, and D do not address missing updates.
 
 ---

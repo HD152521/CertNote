@@ -42,6 +42,8 @@ These are the axes for choosing an FM from the Bedrock model catalog.
 - Reinforcement fine-tuning scores response quality with a **reward function** instead of input-output answer pairs. You define the reward function with AWS Lambda, and training prompts can be uploaded or taken from existing Bedrock invocation logs.
 - How a customized model is invoked (on-demand or provisioned throughput) varies by model and over time, so check the documentation (to be confirmed).
 
+![Customization ladder: prompt, RAG, fine-tuning, distillation, lightest first, and use RAG when knowledge changes often.](/diagrams/en/mla-c01-w11-customization-ladder.svg)
+
 ## 3. Managed vs Custom vs Pre-Trained AI Services (2.1.4)
 
 | Choice | Fits when |
@@ -149,5 +151,30 @@ D) Import an open-source model with Custom Model Import
 
 **Answer: B**  
 Explanation: Sentiment analysis is a defined task offered by a pre-trained AI service, so there is no model management and it is the simplest option. A, C, and D are all over-engineered choices with heavy model training and operations burden.
+
+---
+
+**Question 7.** Which two statements about Bedrock Custom Model Import are correct? (Select two.)
+
+A) The model must be in Hugging Face weights format in S3 (.safetensors plus config and tokenizer files)  
+B) Embedding models can also be imported  
+C) Batch inference can run on the imported model  
+D) The imported model is invoked with on-demand throughput through the InvokeModel family of APIs  
+E) Automating the import with CloudFormation resources is supported  
+
+**Answer: A, D**  
+Explanation: The source is Hugging Face weights format in S3, and invocation uses on-demand throughput with InvokeModel and InvokeModelWithResponseStream. Embedding models cannot be imported, and batch inference and CloudFormation are not supported.
+
+---
+
+**Question 8.** A team has several candidate foundation models for a summarization task, and latency and cost also matter. What is the most appropriate way to choose?
+
+A) Always pick the largest model  
+B) Pick the model whose name has the highest version number  
+C) Fine-tune every candidate first and pick the one that took longest  
+D) Run a Bedrock evaluation on the same prompt dataset to compare them and pick the smallest model that exceeds the quality target  
+
+**Answer: D**  
+Explanation: Performance, latency, and cost trade off against each other, so evaluate candidates on the same dataset instead of guessing and choose the smallest model that exceeds the quality target. Larger models are usually slower and more expensive.
 
 ---
