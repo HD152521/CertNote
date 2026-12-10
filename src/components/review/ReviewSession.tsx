@@ -190,7 +190,7 @@ export function ReviewSession() {
                     multi ? 'rounded' : 'rounded-full',
                     revealed && 'bg-success text-white',
                     isWrong && 'bg-danger text-white',
-                    !isAnswered && (isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted'),
+                    !isAnswered && (isPicked ? 'bg-accent text-accent-fg' : 'border border-border-strong text-fg-muted'),
                     isAnswered && !revealed && !isWrong && 'border border-border text-fg-faint',
                   )}>
                     {revealed ? <Check className="h-3 w-3" /> : isWrong ? <X className="h-3 w-3" /> : c.label}
@@ -203,7 +203,7 @@ export function ReviewSession() {
         </ul>
         {multi && !isAnswered && (
           <button type="button" onClick={() => submit(picked)} disabled={picked.length === 0 || submitting}
-            className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">
+            className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">
             {s.checkAnswer}
           </button>
         )}
@@ -223,7 +223,7 @@ export function ReviewSession() {
                 <TutorPanel questionId={current!.questionId} selected={[...picked].sort().join(',')} />
               </>
             )}
-            <button type="button" onClick={next} className="mt-3 block rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90">
+            <button type="button" onClick={next} className="mt-3 block rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg hover:opacity-90">
               {idx + 1 < cards.length ? s.nextQuestion : s.finishReview}
             </button>
           </div>
