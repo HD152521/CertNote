@@ -154,6 +154,8 @@ ABAC(Attribute-Based Access Control)은 NIST SP 800-162 (2014)에서 형식화�
 | 가격 | 무료 | 사용자당 월 $0.0055 |
 | 핵심 기능 | Permission Set, 다중 AWS 계정 | User Pool, Identity Pool, Social Login |
 
+![IAM Identity Center 는 직원과 관리자가 여러 AWS 계정에 들어가는 SSO 이고 Cognito 는 고객 사용자의 앱 회원가입과 소셜 로그인이다.](/diagrams/sap-c02-w2-d4-idc-vs-cognito.svg)
+
 > ⚠️ **함정**: "B2C 앱의 고객 회원가입을 IAM Identity Center로" 같은 보기는 100% 함정. 고객 인증은 Cognito. 직원·관리자 SSO만 IDC. 이 한 줄로 시험 한 문제는 거의 무조건 푼다.
 
 ## Consolidated Billing의 효과와 한계
