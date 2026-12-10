@@ -3,6 +3,7 @@
 const RENAMED: Readonly<Record<string, string>> = {
   'dva-c02': 'DVA-C03',
   'sap-c02': 'SAP-C03',
+  'mla-c01': 'MLA-C02',
 };
 
 export function certLabel(slug: string): string {

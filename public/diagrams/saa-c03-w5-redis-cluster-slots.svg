@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" width="760" height="272" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
 <title id="t">Redis 클러스터 모드: 해시 슬롯과 샤드</title><desc id="d">키를 CRC16으로 해시해 16384로 나눈 나머지가 슬롯이 된다. 16384개 슬롯을 세 샤드(0-5460, 5461-10922, 10923-16383)로 나누고, 샤드마다 Primary와 Replica가 서로 다른 가용 영역에 있다</desc>
-<rect x="1" y="1" width="758" height="270" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="1" y="1" width="758" height="288" rx="14" fill="#1c2128" stroke="#373e47"/>
 <text x="90" y="30" font-size="13" font-weight="700">Key</text>
 <path d="M90 36C90 46 90 46 90 56" fill="none" stroke="#539bf5" stroke-width="2.5"/><path d="M90 62L85.9 51.5L94.1 51.5z" fill="#539bf5"/>
 <text x="90" y="80" fill="#539bf5" font-size="11.5">CRC16(key) mod 16384</text>
@@ -17,5 +17,5 @@
 <rect x="520" y="124" width="220" height="130" rx="12" fill="#57ab5a" fill-opacity=".07" stroke="#57ab5a" stroke-width="2"/><text x="630" y="148" font-size="13" font-weight="700" fill="#57ab5a">Shard 3</text><text x="630" y="164" fill="#909dab" font-size="11">slots 10923–16383</text>
 <rect x="536" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#57ab5a"/><text x="581" y="192" font-size="11" font-weight="700">Primary</text><text x="581" y="205" fill="#909dab" font-size="9.5">AZ-c</text>
 <rect x="634" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="679" y="192" font-size="11" font-weight="700">Replica</text><text x="679" y="205" fill="#909dab" font-size="9.5">AZ-a</text>
-<text x="380" y="245" fill="#909dab" font-size="11.5">Cluster Mode Enabled: 슬롯 단위로 데이터를 샤드에 나누고, 샤드마다 Primary + Replica</text>
+<text x="380" y="276" fill="#909dab" font-size="11.5">Cluster Mode Enabled: 슬롯 단위로 데이터를 샤드에 나누고, 샤드마다 Primary + Replica</text>
 </svg>

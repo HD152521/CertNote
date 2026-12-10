@@ -31,6 +31,6 @@
 <text x="517.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">C002</text>
 <rect x="590" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
 <text x="657.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">12,000</text>
-<rect x="560" y="182" width="165" height="26" rx="13" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/>
-<text x="642.5" y="199.5" fill="#57ab5a" font-size="12" font-weight="600" text-anchor="middle">35,000 = 속성값 (한 칸에 하나)</text>
+<rect x="490" y="182" width="235" height="26" rx="13" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/>
+<text x="607.5" y="199.5" fill="#57ab5a" font-size="12" font-weight="600" text-anchor="middle">35,000 = 속성값 (한 칸에 하나)</text>
 </svg>

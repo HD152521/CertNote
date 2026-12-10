@@ -272,12 +272,12 @@ D) RDS Proxy를 도입한다
 
 ---
 
-**문제 7.** 한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 가장 적합한 구성은?
+**문제 7.** 한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 복제 지연은 1초 미만이어야 하고 서울 리전 장애 시 관리형 페일오버가 필요하다. 가장 적합한 구성은?
 
 A) 서울 RDS Multi-AZ만 사용
 B) 서울 RDS + 도쿄·싱가포르 Cross-Region Read Replica
 C) 서울 Aurora Global Database (Secondary: 도쿄, 싱가포르)
 D) DynamoDB Global Tables
 
-**정답: C (B도 가능하나 C가 우월)**
-해설: 요구사항은 "글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전". B)는 RDS Cross-Region Read Replica로 가능하지만 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 "신선도가 중요한 읽기"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함.
+**정답: C**
+해설: 요구사항은 "글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전". B)는 RDS Cross-Region Read Replica라서 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동이므로 "1초 미만 + 관리형 페일오버" 조건을 충족하지 못한다. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 "신선도가 중요한 읽기"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함.
