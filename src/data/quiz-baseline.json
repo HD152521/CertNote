@@ -6832,7 +6832,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "8": {
@@ -13141,6 +13141,196 @@
       }
     }
   },
+  "content/aws-certs/mla-c01/week11/day1.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, C",
+        "choices": 5
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/mla-c01/week11/day2.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, D",
+        "choices": 5
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/mla-c01/week11/day3.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C, E",
+        "choices": 5
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/mla-c01/week11/day4.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, D",
+        "choices": 5
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/mla-c01/week11/day5.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C, E",
+        "choices": 5
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
   "content/aws-certs/mla-c01/week1/day1.md": {
     "count": 5,
     "rawStems": 5,
@@ -16578,7 +16768,7 @@
         "choices": 4
       },
       "2": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "3": {
@@ -17002,7 +17192,7 @@
         "choices": 4
       },
       "12": {
-        "answer": "A,",
+        "answer": "A, B",
         "choices": 5
       }
     }
@@ -17172,7 +17362,7 @@
         "choices": 4
       },
       "10": {
-        "answer": "A,",
+        "answer": "B",
         "choices": 4
       },
       "11": {
@@ -26800,7 +26990,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -26836,11 +27026,11 @@
     "rawStems": 2,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -29504,7 +29694,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -29540,11 +29730,11 @@
     "rawStems": 2,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -36920,7 +37110,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "8": {
@@ -43225,6 +43415,196 @@
       }
     }
   },
+  "content/en/mla-c01/week11/day1.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, C",
+        "choices": 5
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/mla-c01/week11/day2.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, D",
+        "choices": 5
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/mla-c01/week11/day3.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C, E",
+        "choices": 5
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/mla-c01/week11/day4.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A, D",
+        "choices": 5
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/mla-c01/week11/day5.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C, E",
+        "choices": 5
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
   "content/en/mla-c01/week1/day1.md": {
     "count": 5,
     "rawStems": 5,
@@ -46662,7 +47042,7 @@
         "choices": 4
       },
       "2": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "3": {
@@ -46930,7 +47310,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "6": {
@@ -47086,7 +47466,7 @@
         "choices": 4
       },
       "12": {
-        "answer": "A,",
+        "answer": "A, B",
         "choices": 5
       }
     }
@@ -47256,7 +47636,7 @@
         "choices": 4
       },
       "10": {
-        "answer": "A,",
+        "answer": "B",
         "choices": 4
       },
       "11": {

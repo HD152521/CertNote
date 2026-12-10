@@ -392,6 +392,8 @@ DB Cutover가 서버 Cutover보다 무서운 이유는 **되돌리기가 어렵�
    └── DMS Replication Instance 삭제 (계속 과금된다)
 ```
 
+![Cutover 는 리허설부터 정리까지 순서가 있고, 전환 직후 Aurora 에서 Oracle 로 역방향 CDC 를 걸어 두면 롤백해도 데이터 손실이 거의 없다.](/diagrams/sap-c02-w6-d3-cutover-reverse-cdc.svg)
+
 4번 **시퀀스 동기화**를 빼먹는 사고가 매우 흔하다. DMS는 테이블의 행 데이터를 옮기지만 Oracle의 SEQUENCE나 PostgreSQL의 serial/identity 현재값은 옮기지 않는다. 전환 직후 새 INSERT가 1번부터 시작하면서 기본 키 충돌이 폭발한다. Cutover 체크리스트에 "모든 시퀀스의 `last_value`를 원본 최대값 + 여유분으로 설정"을 명시적으로 넣어야 한다.
 
 이종 DB Cutover 후 롤백을 실제로 실행한 팀들이 공통으로 지목하는 실패 원인은 데이터가 아니라 **성능**이다. 기능 테스트는 모두 통과했는데, 실제 프로덕션 부하가 들어오자 특정 쿼리의 실행 계획이 Aurora PostgreSQL에서 다르게 잡혀 응답 시간이 수십 배로 늘어난 사례가 반복된다. Oracle의 힌트에 의존하던 쿼리, 상관 서브쿼리, 대용량 조인에서 특히 잘 생긴다. 그래서 Cutover 전 검증에는 반드시 **프로덕션 수준 부하 테스트**와 `EXPLAIN ANALYZE` 기반 실행 계획 비교가 들어가야 한다. 행 수 일치는 최소 조건이지 충분 조건이 아니다.

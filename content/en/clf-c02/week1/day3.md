@@ -124,6 +124,8 @@ Because of the name "shared responsibility model," it is easy to think of it as 
 
 When a customer undergoes an audit or review, there are times they must provide evidence of "which standards the AWS infrastructure meets." AWS provides a channel where customers can obtain such compliance reports themselves, and that service is **AWS Artifact**. Knowing just the name is enough.
 
+![AWS and the customer split patching, configuration, awareness training and compliance, and compliance is only inherited from the layer below](/diagrams/en/clf-c02-w1-ops-split-four-areas.svg)
+
 ## Easily Confused Pitfalls
 
 Here are the answer choices that tend to confuse you on the exam, sorted out in advance.

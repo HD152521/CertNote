@@ -46,13 +46,13 @@
   "dva-c02": {
     "total": 533,
     "counts": {
-      "D": 132,
+      "D": 131,
       "B": 134,
-      "C": 135,
+      "C": 136,
       "A": 132
     },
     "topLetter": "C",
-    "topCount": 135
+    "topCount": 136
   },
   "linux-master-1": {
     "total": 580,
@@ -77,15 +77,15 @@
     "topCount": 74
   },
   "mla-c01": {
-    "total": 253,
+    "total": 288,
     "counts": {
-      "D": 63,
-      "C": 63,
-      "A": 64,
-      "B": 63
+      "D": 73,
+      "C": 72,
+      "A": 74,
+      "B": 69
     },
     "topLetter": "A",
-    "topCount": 64
+    "topCount": 74
   },
   "mls-c01": {
     "total": 303,
@@ -99,15 +99,15 @@
     "topCount": 91
   },
   "saa-c03": {
-    "total": 466,
+    "total": 467,
     "counts": {
       "D": 115,
-      "A": 116,
-      "B": 121,
-      "C": 114
+      "A": 115,
+      "B": 122,
+      "C": 115
     },
     "topLetter": "B",
-    "topCount": 121
+    "topCount": 122
   },
   "sap-c02": {
     "total": 632,
@@ -158,11 +158,11 @@
     "counts": {
       "D": 46,
       "A": 46,
-      "B": 46,
-      "C": 47
+      "B": 49,
+      "C": 44
     },
-    "topLetter": "C",
-    "topCount": 47
+    "topLetter": "B",
+    "topCount": 49
   },
   "ccar-p": {
     "total": 147,

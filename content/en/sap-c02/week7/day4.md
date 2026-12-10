@@ -189,7 +189,7 @@ Three value points:
 
 > 💡 **Related Theory**: mTLS trust model uses **PKI (Public Key Infrastructure)** X.509 cert chain validation. CA roots trust at top; issued certs beneath carry CA signature proving authenticity. Private CAs within company: ACM Private CA (AWS), HashiCorp Vault, Google CA (GCP). Short cert lifetime concept mirrors SPIFFE/SPIRE (CNCF) same direction; auto-rotation eliminates manual key management burden.
 
-> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ending on 2026-09-30 is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
+> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ended on 2026-09-30, which is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
 
 ## Canary Deployment — Weighted Routing and CodeDeploy Blue/Green
 

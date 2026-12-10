@@ -2,6 +2,8 @@
 
 CloudTrail의 S3 + Athena 패턴은 강력하지만 마찰이 있다. Athena 테이블을 만들고, 파티션을 설정하고, 쿼리를 작성하고, 결과를 해석하는 과정이 감사가 급할 때 시간을 잡아먹는다. CloudTrail Lake는 이 마찰을 제거한다. 이벤트 데이터를 전용 레이크에 직접 저장하고, 콘솔에서 SQL을 바로 실행한다. 오늘은 SOA 운영자 시각에서 CloudTrail Lake의 Event Data Store 설계, SQL 쿼리 패턴, Insights의 ML 기반 이상 탐지 원리, 그리고 Organization 규모의 크로스 계정 활용까지 실무 중심으로 깊이 다룬다.
 
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
+
 ## CloudTrail Lake 설계 철학: 저장과 분석의 통합
 
 기존 Trail(S3 저장)은 "저장과 분석을 분리"하는 구조다. 이벤트가 S3에 JSON.gz로 쌓이면, Athena가 그것을 읽어 쿼리한다. 이 분리가 유연성을 주지만, Athena 테이블·파티션 관리라는 운영 부담이 생긴다.
@@ -236,6 +238,8 @@ CloudTrail Lake의 쿼리 엔진은 Presto/Trino 기반이지만, 쿼리 결과 
 **ApiCallRateInsight**: 특정 API의 호출 *속도(Rate)*가 비정상적으로 증가할 때 감지한다.
 - 예: `RunInstances`가 평소 시간당 5회이던 것이 갑자기 500회로 증가 → 크립토 마이닝 공격 또는 자격증명 탈취
 
+![Insights 가 7일간 기준선을 학습하고 매 분 비교해 이탈하면 이벤트를 내는 순서와 두 유형](/diagrams/soa-c02-w4-insights-baseline.svg)
+
 **ApiErrorRateInsight**: 특정 API의 오류율이 비정상적으로 증가할 때 감지한다.
 - 예: `GetObject` AccessDenied 오류가 평소 분당 1건이던 것이 분당 1,000건으로 증가 → IAM 정책 오류 또는 무차별 접근 시도
 
@@ -421,15 +425,15 @@ D) Lake가 Trail보다 저장 비용이 저렴하므로 Trail을 반드시 종�
 
 ---
 
-**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. 가장 가능성 높은 원인은?
+**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. ApiCallRateInsight와 ApiErrorRateInsight는 모두 활성화되어 있다. 가장 가능성 높은 원인은?
 
 A) RunInstances는 Insights 감지 대상이 아니다
 B) Insights 활성화 후 7일이 지나지 않아 Baseline이 구축되지 않았다
 C) ApiErrorRateInsight만 활성화하고 ApiCallRateInsight는 활성화하지 않았다
 D) Insights는 Data Events만 분석한다
 
-**정답: B 또는 C (둘 다 가능, B가 더 일반적)**
-해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - RunInstances의 양 증가는 ApiCallRateInsight가 탐지한다. ApiErrorRateInsight만 켰다면 API 호출량 급증은 감지하지 못한다. D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
+**정답: B**
+해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - 두 Insight 유형이 모두 활성화되어 있다는 조건이므로 원인이 아니다(호출량 급증은 ApiCallRateInsight가 탐지한다). D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
 
 ---
 

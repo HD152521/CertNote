@@ -1,5 +1,7 @@
 # Day 1 - The ML Lifecycle and the Role of the ML Engineer
 
+> ⚠️ These notes were written for MLA-C01 (domains 28/26/22/24). The current exam, MLA-C02, weights the domains 28/24/24/24 and adds foundation models, RAG, and agents. Week 11 (five days of new scope) fills in the changes, and the items not yet covered are listed in `docs/MLA-C02-gap.md`.
+
 ## 📌 Key Takeaways
 
 - The ML lifecycle is a cyclical loop of **data → training → evaluation → deployment → monitoring**. It is not linear.

@@ -26,6 +26,8 @@
 
 - There is one principle: **move what changes toward the back, and what doesn't change toward the front.**
 
+![Unchanging content placed first is reused; a changing value at the front or a reordered tool list changes the prefix and breaks the cache](/diagrams/en/ccar-f-w6-d1-cache-order.svg)
+
 ## What Breaks the Cache
 
 - The prefix itself is modified — the system prompt wording is changed, or tool definitions are added or removed.

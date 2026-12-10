@@ -515,6 +515,8 @@ aws cloudtrail validate-logs \
 
 ## CloudTrail Lake: 감사 로그를 쿼리 가능한 데이터 레이크로
 
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
+
 전통적 trail은 로그를 S3에 JSON으로 떨군다. 조사하려면 Athena 테이블을 만들거나 직접 파싱해야 한다. **CloudTrail Lake**는 이벤트를 *불변(immutable)* 데이터 스토어에 저장하고 **SQL로 직접 쿼리**하게 해준다. 보존 기간은 최대 10년(extendable retention).
 
 ```sql

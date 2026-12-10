@@ -197,6 +197,8 @@ Glue is serverless but not free. The charge is the number of DPUs × run time, s
 - Using a Spark Job on small data makes the cluster start-up overhead longer than the actual processing time.
 - If the output splits into tens of thousands of small files, the later Athena and training stages become slow. It is better to merge them to an appropriate size.
 
+![Glue cost is DPUs times run time, driven by worker count, job type, bookmarks and output file size](/diagrams/en/mla-c01-w2-glue-job-cost-knobs.svg)
+
 ## What You Often Run Into When Operating Crawlers
 
 | Situation | Cause | Response |

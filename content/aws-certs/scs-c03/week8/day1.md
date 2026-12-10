@@ -535,7 +535,7 @@ aws logs put-subscription-filter \
   --role-arn arn:aws:iam::111122223333:role/CWLtoFirehoseRole
 ```
 
-로그 그룹당 활성 Subscription Filter는 (기본) 최대 2개로 제한된다. 한 로그 그룹의 데이터를 동시에 Firehose(아카이브)와 Lambda(실시간 대응) 양쪽으로 보내려면 이 한도를 의식해야 한다. 또한 cross-account subscription을 쓰려면 *대상* 계정에 destination(논리 엔드포인트)을 만들고 access policy로 *소스* 계정을 허용해야 한다 — 로그 그룹의 리소스 정책이 아니라 destination의 정책이 게이트라는 점이 헷갈리는 부분이다.
+로그 그룹당 Subscription Filter는 최대 5개로 제한되며 조정할 수 없다. 한 로그 그룹의 데이터를 동시에 Firehose(아카이브)와 Lambda(실시간 대응) 양쪽으로 보내려면 이 한도를 의식해야 한다. 또한 cross-account subscription을 쓰려면 *대상* 계정에 destination(논리 엔드포인트)을 만들고 access policy로 *소스* 계정을 허용해야 한다 — 로그 그룹의 리소스 정책이 아니라 destination의 정책이 게이트라는 점이 헷갈리는 부분이다.
 
 ## SNS 알림: 사람과 기계로 갈라지는 분기점
 
@@ -625,7 +625,7 @@ C) GuardDuty를 활성화하면 자동으로 처리된다
 D) CloudTrail을 CloudWatch Logs로 전송 → Metric Filter로 루트 사용 패턴 매칭 → Alarm(임계 1) → SNS  
 
 **정답: D**  
-해설: 루트 사용 탐지의 표준 경로는 CloudTrail 로그를 CloudWatch Logs로 보내고, JSON 패턴 Metric Filter로 루트 주체 호출을 카운트한 뒤, 임계 1 이상이면 발동하는 Alarm을 SNS에 연결하는 것이다. S3+Athena는 사후 배치 분석이라 "즉시"가 아니고, GuardDuty는 루트 사용 자체를 핵심 탐지로 다루지 않으며, VPC Flow Logs에는 API 호출 정보가 없다.
+해설: 루트 사용 탐지의 표준 경로는 CloudTrail 로그를 CloudWatch Logs로 보내고, JSON 패턴 Metric Filter로 루트 주체 호출을 카운트한 뒤, 임계 1 이상이면 발동하는 Alarm을 SNS에 연결하는 것이다. S3+Athena는 사후 배치 분석이라 "즉시"가 아니고, GuardDuty에도 `Policy:IAMUser/RootCredentialUsage` finding이 있지만 심각도 Low의 탐지 결과일 뿐이고 알림 경로(EventBridge·SNS)를 직접 구성해야 하므로 "켜기만 하면 자동 처리"는 아니며, VPC Flow Logs에는 API 호출 정보가 없다.
 
 ---
 

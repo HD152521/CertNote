@@ -122,6 +122,8 @@ When solving Domain 2 scenarios, checking the 4 layers in order reveals missing 
 
 > 🔍 **Going deeper**: The 4 layers are not just a memorization frame but match **the actual order of permission evaluation**. When a request comes in, AWS combines (1) the intersection of the SCPs of all parent OUs from top to bottom, (2) the RCP (resource side), (3) the Permission Boundary, and (4) the Identity Policy + Resource Policy + Session Policy. If any one of these is an explicit Deny, it is denied immediately, and if there is no Allow anywhere, it is denied too (default-deny). Layers 1-2 determine the "OU-level ceiling," and the IDC Permission Set in Layer 4 determines "what employees are actually given within that ceiling." So the debugging order is: if "the SCP doesn't block it but the employee can't access," suspect the Permission Set (IDC), and if "the Permission Set was granted but it still doesn't work," suspect the parent SCPs.
 
+![When access fails, suspect the opposite side: a granted Permission Set that still fails points to a parent SCP, and no blocking SCP points to the Permission Set.](/diagrams/en/sap-c02-w2-d5-debug-direction.svg)
+
 ## Comparison Table: Frequently Confused Pairs
 
 | A | B | Difference |

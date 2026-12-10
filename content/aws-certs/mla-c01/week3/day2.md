@@ -159,6 +159,8 @@ Data Wrangler가 화면에서 다루는 것은 샘플이다. 이 사실이 실�
 - Athena 소스를 쓰면 `WHERE`로 기간·조건을 조절해 대표성 있는 샘플을 만들 수 있다.
 - 최종 판단은 항상 Processing Job으로 전체를 돌린 결과로 한다.
 
+![드문 범주, 소수 클래스, 기간별 이상치, 결측 패턴은 샘플에 안 보이므로 전체 분포를 따로 확인하고 최종 판단은 Processing Job 결과로 한다](/diagrams/mla-c01-w3-sample-vs-full-gap.svg)
+
 ## 전처리 파이프라인의 재현성 계보
 
 ```

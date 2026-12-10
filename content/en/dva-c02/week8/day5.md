@@ -291,7 +291,7 @@ D) Store it in DynamoDB and look it up in the next stage
 
 **Answer: B**
 
-Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. A) is a static value, so it cannot be determined dynamically. D/C) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
+Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. A) is a static value, so it cannot be determined dynamically. C/D) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
 
 ---
 

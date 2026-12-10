@@ -23,5 +23,5 @@
 <line x1="360" y1="78" x2="360" y2="90" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
 <line x1="360" y1="130" x2="360" y2="142" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
 <line x1="360" y1="182" x2="360" y2="194" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
-<text class="m" x="600" y="244" text-anchor="middle">한 층이 뚫려도 다음 층이 피해를 막는다는 전제로 설계한다</text>
+<text class="m" x="360" y="248" text-anchor="middle">한 층이 뚫려도 다음 층이 피해를 막는다는 전제로 설계한다</text>
 </svg>

@@ -40,6 +40,8 @@ In the query above, `WHERE year='2026' AND month='06'` triggers **partition prun
 
 The three levers multiply. That is why a well-designed Parquet query becomes dozens of times cheaper than a full CSV scan.
 
+![Columnar formats, partitioning and compression multiply to shrink the data scanned, and Athena bills by data scanned](/diagrams/en/mla-c01-w2-athena-scan-levers.svg)
+
 The fact that Athena cost is proportional to the "data scanned" directly affects ML data preparation. A full CSV scan is expensive and slow, but on well-partitioned Parquet the same query runs at a much lower cost. If you frequently run queries that extract ML features, this difference accumulates.
 
 Athena suits quick feature exploration in an ML workflow. Before SageMaker reads Parquet from S3 as training data, an analyst checks with SQL in Athena "what is the target distribution? is there class imbalance?" You can also use **Athena CTAS (CREATE TABLE AS SELECT)** to save query results to S3 as Parquet and build a training dataset directly.

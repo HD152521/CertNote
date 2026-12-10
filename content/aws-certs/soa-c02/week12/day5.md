@@ -349,6 +349,8 @@ A) Security Hub  B) Audit Manager  C) Config  D) Artifact
 
 해설: Audit Manager는 프레임워크별 필요한 증거를 자동 수집해 감사 보고서를 만든다. Artifact는 AWS 자신의 컴플라이언스 문서(SOC 보고서 등)를 받는 곳이고, Config는 리소스 컴플라이언스 평가다. "내 환경의 컴플라이언스 보고서 자동화"는 Audit Manager다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
+
 ---
 
 ## 📌 최종 요약

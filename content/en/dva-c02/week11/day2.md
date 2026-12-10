@@ -116,11 +116,11 @@ topic_arn = sns.create_topic(
 )['TopicArn']
 ```
 
-The SNS FIFO + SQS FIFO combination is used for "fanning out order-sensitive events to multiple consumers in order." The trade-off that throughput is lower than a standard topic (around 300 msg/s) and cost is higher is the same as SQS FIFO.
+The SNS FIFO + SQS FIFO combination is used for "fanning out order-sensitive events to multiple consumers in order." The trade-off that throughput is lower than a standard topic (3,000 msg/s and 20MB/s per topic by default, 300 msg/s per message group) and cost is higher is the same as SQS FIFO.
 
 ## Where Delivery Failures Go: Retries and SNS DLQ
 
-SNS is non-retaining, but it doesn't give up on the first failure. The **retry policy** differs per subscription protocol. HTTP/HTTPS endpoints retry by default up to 50 times over about 1 hour (including exponential backoff). AWS-internal targets such as SQS and Lambda retry more aggressively. Even so, when all retries are exhausted the message is gone, and at that point, setting a **subscription-level SNS DLQ** (redrive policy) lets you send failed-delivery messages to an SQS DLQ to preserve them.
+SNS is non-retaining, but it doesn't give up on the first failure. The **retry policy** differs per subscription protocol. The default policy for HTTP/HTTPS endpoints is short, 3 retries 20 seconds apart. A custom delivery policy can raise it to at most 100 retries, but the total retry time cannot exceed 3,600 seconds (1 hour, a hard limit). AWS-managed targets such as SQS and Lambda retry much longer (about 23 days, 100,015 attempts). Even so, when all retries are exhausted the message is gone, and at that point, setting a **subscription-level SNS DLQ** (redrive policy) lets you send failed-delivery messages to an SQS DLQ to preserve them.
 
 > ⚠️ **Pitfall**: Don't confuse SNS's "no message retention" with the "subscription DLQ." SNS itself doesn't store messages, but the subscription DLQ is the safety net that holds failed messages when delivery to a particular subscription fails. "SNS DLQ" and "Lambda DLQ" are different layers. The SNS DLQ catches cases where "SNS fails to deliver to a subscriber," and the Lambda DLQ catches cases where "Lambda fails to process an asynchronous invocation." The exam may swap the two in questions.
 

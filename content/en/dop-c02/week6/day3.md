@@ -356,7 +356,7 @@ kind: EC2NodeClass
 metadata:
   name: default
 spec:
-  amiFamily: AL2
+  amiFamily: AL2023                # EKS stopped publishing AL2 AMIs on 2025-11-26
   role: KarpenterNodeRole
   subnetSelectorTerms:
     - tags:

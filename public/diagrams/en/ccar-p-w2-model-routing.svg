@@ -1,43 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" width="700" height="190" role="img" aria-labelledby="t d">
-<title id="t">Routing work to model tiers by task difficulty</title>
-<desc id="d">Send easy tasks to a light model and hard tasks to a large model to lower overall cost.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
-  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="698" height="188" rx="8"/>
-
-<rect x="20" y="70" width="120" height="50" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="80" y="100" text-anchor="middle" fill="#6cb6ff">Request arrives</text>
-
-<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<line x1="140" y1="95" x2="200" y2="95" class="ln" stroke="#f0a35e" marker-end="url(#r1)"/>
-
-<rect x="205" y="60" width="130" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="270" y="85" text-anchor="middle" fill="#f0a35e">Router</text>
-<text class="m" x="270" y="105" text-anchor="middle">Rates difficulty</text>
-
-<marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
-<line x1="335" y1="75" x2="400" y2="35" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-<line x1="335" y1="95" x2="400" y2="95" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-<line x1="335" y1="115" x2="400" y2="155" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-
-<rect x="405" y="10" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="32" text-anchor="middle" fill="#8ddb8c">Light model</text>
-<text class="m" x="480" y="50" text-anchor="middle">Classify, extract</text>
-
-<rect x="405" y="70" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="92" text-anchor="middle" fill="#8ddb8c">Mid model</text>
-<text class="m" x="480" y="110" text-anchor="middle">General answers</text>
-
-<rect x="405" y="130" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="152" text-anchor="middle" fill="#8ddb8c">Large model</text>
-<text class="m" x="480" y="170" text-anchor="middle">Complex, high-stakes</text>
-
-<text class="m" x="625" y="50" text-anchor="middle">Low cost</text>
-<text class="m" x="625" y="95" text-anchor="middle">Mid cost</text>
-<text class="m" x="625" y="150" text-anchor="middle">High cost</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">A router sends each request to a model that fits its difficulty</title><desc id="d">A router structure that sends easy tasks to a lighter model and hard tasks to a larger model. The larger the model, the higher the cost.</desc>
+<rect x="1" y="1" width="758" height="324" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(70 170)"><rect x="-22" y="-15" width="44" height="30" rx="4" fill="#539bf5"/><path d="M-22 -13L0 5L22 -13" fill="none" stroke="#1c2128" stroke-width="2"/></g><text x="70" y="206" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Request in</text><path d="M100 170L169 170" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#768390" transform="translate(178 170) rotate(0)"/><rect x="182" y="108" width="160" height="124" rx="10" fill="#b083f0" fill-opacity="0.18" stroke="#b083f0" stroke-width="1.5"/><path d="M262 128l24 24l-24 24l-24 -24z" fill="#22272e" stroke="#b083f0" stroke-width="2.6" stroke-linejoin="round"/><text x="262" y="202" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Router</text><text x="262" y="220" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">Rates difficulty, stakes</text><path d="M342 170L412.34150065502166 82.9986702424732" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#57ab5a" transform="translate(418 76) rotate(-51.044092162241114)"/><rect x="422" y="36" width="308" height="80" rx="10" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="1.5"/><circle cx="458" cy="76" r="9" fill="#57ab5a" fill-opacity=".3" stroke="#57ab5a" stroke-width="2.5"/><text x="556" y="70" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Light model</text><text x="556" y="90" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">Classify, extract</text><circle cx="676" cy="66" r="5" fill="#57ab5a"/><circle cx="690" cy="66" r="5" fill="#444c56"/><circle cx="704" cy="66" r="5" fill="#444c56"/><text x="690" y="94" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">Low cost</text><path d="M342 170L409.0031147258244 168.2367601387941" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#539bf5" transform="translate(418 168) rotate(-1.5074357587749678)"/><rect x="422" y="128" width="308" height="80" rx="10" fill="#539bf5" fill-opacity="0.14" stroke="#539bf5" stroke-width="1.5"/><circle cx="458" cy="168" r="14" fill="#539bf5" fill-opacity=".3" stroke="#539bf5" stroke-width="2.5"/><text x="556" y="162" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Mid model</text><text x="556" y="182" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">General answers</text><circle cx="676" cy="158" r="5" fill="#539bf5"/><circle cx="690" cy="158" r="5" fill="#539bf5"/><circle cx="704" cy="158" r="5" fill="#444c56"/><text x="690" y="186" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">Mid cost</text><path d="M342 170L412.19337263956356 253.1237307573779" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#e0823d" transform="translate(418 260) rotate(49.82076607809265)"/><rect x="422" y="220" width="308" height="80" rx="10" fill="#e0823d" fill-opacity="0.14" stroke="#e0823d" stroke-width="1.5"/><circle cx="458" cy="260" r="19" fill="#e0823d" fill-opacity=".3" stroke="#e0823d" stroke-width="2.5"/><text x="556" y="254" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Large model</text><text x="556" y="274" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">Complex, high-stakes</text><circle cx="676" cy="250" r="5" fill="#e0823d"/><circle cx="690" cy="250" r="5" fill="#e0823d"/><circle cx="704" cy="250" r="5" fill="#e0823d"/><text x="690" y="278" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">High cost</text></svg>

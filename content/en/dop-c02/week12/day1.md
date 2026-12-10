@@ -24,7 +24,7 @@ Internally, EventBridge was born in 2019, separated and expanded from **CloudWat
 
 ## Three Event Bus Types and Multi-Account Routing
 
-![](/diagrams/en/dop-c02-w12-eventbus-routing.svg)
+![Three EventBridge buses and cross-account routing](/diagrams/en/dop-c02-w12-eventbus-routing.svg)
 
 EventBridge has three bus types, distinguished by "where events come from."
 

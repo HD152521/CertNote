@@ -274,6 +274,8 @@ JAMES             950
 - TURNER 는 COMM 이 0 이라 정상 계산된다. 0 은 값이다.
 - NULL 을 0 으로 바꿔 계산하려면 `NVL(COMM, 0)` 을 쓴다(Day 4).
 
+![COMM 이 NULL 인 BLAKE 와 JAMES 는 SAL+COMM 과 ANNUAL 이 NULL 이 되고 COMM 이 0 인 TURNER 는 정상 계산된다](/diagrams/sqld-w3-null-arithmetic.svg)
+
 > ⚠️ **Oracle 의 `||` 는 예외다.** 산술과 달리 NULL 을 빈 문자열처럼 건너뛴다. `'A' || NULL || 'B'` 는 NULL 이 아니라 `'AB'` 다. 표준 SQL 과 SQL Server 의 `+` 연결은 NULL 을 돌려준다.
 
 ```sql

@@ -97,6 +97,8 @@ Bedrock 을 쓸 때는 기록이 두 층으로 나뉜다. 이름이 비슷해 �
 - "프롬프트와 응답 내용을 감사 목적으로 보관해야 한다"는 요구는 CloudTrail 만으로 채워지지 않는다. 모델 호출 로깅을 켜야 한다.
 - 호출 로그에는 사용자가 입력한 내용이 그대로 담긴다. 그 안에 개인정보가 있을 수 있으므로 로그 저장소에도 접근 통제와 암호화를 적용해야 한다.
 
+![CloudTrail 은 기본으로 켜져 누가 호출했는지를 남기고, 모델 호출 로깅은 직접 켜야 프롬프트와 응답 내용을 남긴다](/diagrams/aif-c01-w5-trail-vs-invocation-log.svg)
+
 ## 규정 준수를 돕는 AWS 서비스 다섯 가지
 
 시험 가이드는 거버넌스와 규정 준수를 돕는 서비스로 AWS Config, Amazon Inspector, AWS Artifact, AWS CloudTrail, AWS Trusted Advisor 를 든다.

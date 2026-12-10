@@ -6,7 +6,7 @@ Today's review doesn't stop at memorizing security service names. We **classify 
 
 ## The Three Categories of Controls — The Basic Coordinate System of Security: Prevent, Detect, Respond
 
-![](/diagrams/en/dop-c02-w16-control-types.svg)
+![Preventive, detective and responsive controls](/diagrams/en/dop-c02-w16-control-types.svg)
 
 With dozens of security services it seems hard to memorize them all, but every control belongs to one of **three categories**. Once you lay down this coordinate system, any service finds its place.
 

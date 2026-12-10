@@ -78,6 +78,8 @@ ls -l /dev/kvm         # KVM이 노출하는 문자 장치(crw-rw----)
 
 KVM과 QEMU는 경쟁자가 아니라 **분업 관계**다. KVM은 CPU·메모리만 하드웨어 가속으로 담당하고, 디스크 컨트롤러·NIC·VGA 같은 주변 장치는 QEMU가 흉내 낸다. "KVM은 CPU, QEMU는 장치"로 외운다.
 
+![KVM 은 CPU·메모리를, QEMU 는 장치를 맡고 libvirt 와 virsh 가 그 위에서 관리한다](/diagrams/linux-master-1-w7-kvm-stack.svg)
+
 ```bash
 # RHEL/CentOS/Rocky 계열
 dnf install qemu-kvm libvirt virt-install virt-manager

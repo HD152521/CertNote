@@ -111,6 +111,8 @@ The analogy that explains Spot best is **a plane ticket for seats left right bef
 
 **Pitfall**: If you reflexively choose Spot just from the sentence "Choose the cheapest method," you will be wrong. If a question carries **"must not be interrupted," "must be always available," or "mission critical,"** Spot is immediately wrong. Conversely, if there is **"interruption allowed," "can be restarted," or "batch processing,"** it is almost certainly Spot.
 
+![Spot trades reclaimable spare capacity for a low price, so it suits only work that can stop and rerun](/diagrams/en/clf-c02-w5-spot-fit.svg)
+
 ## Dedicated Hosts and Dedicated Instances: Monopolizing a Physical Server
 
 If the distinctions so far were according to "when and how much you use," there is one more axis. It is **who you share the hardware with**.
@@ -131,6 +133,8 @@ The **AWS Free Tier** is a free allowance offered so that new users can try serv
 - **12 months free**: A certain amount free for 12 months after signing up (for example, EC2 t2.micro 750 hours per month, a certain amount of S3 capacity).
 - **Always Free**: A certain amount free with no time limit (for example, 1 million Lambda requests per month, a certain amount of DynamoDB capacity).
 - **Trials**: Using a particular service free for a short period.
+
+> ⚠️ **Revision note**: The three types above are the legacy Free Tier for **accounts created before July 15, 2025**. Accounts created on or after that date use the **Free Plan**: you get $100 in credits immediately and can earn up to $100 more by exploring key services; the account closes on its own 6 months after you open it or when your credits run out, whichever comes first, and you are not charged unless you convert to a Paid plan. Exam questions still test the concept of a free allowance for new users. (Sources: aws.amazon.com/free, aws.amazon.com/free/legacy/free-tier-faqs)
 
 When you see "new users" or "try it free up to a certain limit," it is the Free Tier. Beyond the limit, normal charges apply, so the habit of checking usage even while studying is important.
 

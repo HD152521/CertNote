@@ -12,6 +12,8 @@ App Runner는 이 질문에 "아니오"로 답하는 서비스다. "소스 코�
 
 App Runner는 2021년 출시된 완전 관리형 컨테이너 PaaS(Platform-as-a-Service)다. 개발자가 Dockerfile이나 소스 코드를 가리키면, App Runner가 빌드(소스 기반의 경우) → 이미지 실행 → HTTPS 엔드포인트 생성 → Auto Scaling 구성을 자동으로 처리한다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
+
 **Source 유형 두 가지**:
 
 첫째, ECR 이미지 기반. 이미 빌드된 컨테이너 이미지를 ECR에서 직접 가져와 실행한다. CI/CD 파이프라인에서 이미지를 빌드하고 ECR에 push하면, App Runner가 새 이미지를 감지해 자동 배포한다.
@@ -153,6 +155,8 @@ aws apprunner create-vpc-ingress-connection \
 ## ECS Copilot CLI: ECS의 사용자 친화 추상화
 
 ECS Copilot(2020년 GA)은 AWS가 제공하는 오픈소스 CLI 도구로, ECS 환경 전체를 Manifest 파일로 정의하고 CLI 명령으로 배포한다. 내부적으로 CloudFormation을 생성하고 관리한다.
+
+> **참고: 지원 종료(2026-06-12)** - AWS Copilot CLI는 2026-06-12부로 지원이 종료됐다. 이후 업데이트·보안 패치·기술 지원이 없으며(기존 배포는 계속 동작), AWS는 대체 솔루션으로의 이전을 권고한다. 개념(Manifest 기반 선언적 배포)은 시험 학습용으로 유지한다.
 
 ```bash
 # 앱 초기화 (Organizations/App 레벨)

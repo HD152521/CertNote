@@ -291,7 +291,7 @@ D) DynamoDB에 저장하고 다음 stage에서 조회
 
 **정답: B**
 
-해설: CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. A)는 정적 값이라 동적 결정 불가. D/C)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 "빌드 → 배포로 변수 전달"의 표준 답.
+해설: CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. A)는 정적 값이라 동적 결정 불가. C/D)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 "빌드 → 배포로 변수 전달"의 표준 답.
 
 ---
 

@@ -186,13 +186,13 @@ Explanation: For TCP/UDP, it's always Global Accelerator, the L4 accelerator. Cl
 
 **Question 2.** A financial company must keep some data inside its headquarters under Korean Financial Supervisory Service regulations while still operating through AWS APIs. What is the most suitable solution?
 
-A) Outposts
-B) Direct Connect only
-C) Snowball Edge
-D) Local Zones
+A) Direct Connect only
+B) Local Zones
+C) Outposts
+D) Snowball Edge
 
-**Answer: A**
-Explanation: AWS hardware inside the customer's data center + the same APIs. It's the answer for regulatory scenarios like the Electronic Financial Supervision Regulation and GDPR Schrems II. Local Zones are AWS-operated facilities, Direct Connect is a dedicated line, and Snowball Edge is for one-off data transfers. Outposts is for nearly the only scenario that needs "my building + AWS APIs" at the same time — otherwise Direct Connect is often enough. On cost, Outposts is about 1.5 to 2 times more expensive than EC2 on a 3-year commitment, so it's rarely used for reasons other than regulation. Why the others are wrong: B) Connects HQ and the AWS Region over a dedicated line with low latency, but the data itself is still stored in the AWS Region, so it doesn't satisfy the "keep inside HQ" regulatory requirement / D) AWS-operated mini facilities placed in major cities that provide low latency, but they're AWS data centers rather than the customer's building, so they're unsuitable for data sovereignty requirements / C) A one-off device for moving petabytes of data offline or for short-term edge computing, so it's unsuitable as a platform for continuously operating via AWS APIs
+**Answer: C**
+Explanation: AWS hardware inside the customer's data center + the same APIs. It's the answer for regulatory scenarios like the Electronic Financial Supervision Regulation and GDPR Schrems II. Local Zones are AWS-operated facilities, Direct Connect is a dedicated line, and Snowball Edge is for one-off data transfers (no longer offered to new customers since 2025-11-07; alternatives are DataSync, Data Transfer Terminal, and Outposts, but it is kept here as an exam keyword). Outposts is for nearly the only scenario that needs "my building + AWS APIs" at the same time — otherwise Direct Connect is often enough. On cost, Outposts is about 1.5 to 2 times more expensive than EC2 on a 3-year commitment, so it's rarely used for reasons other than regulation. Why the others are wrong: A) Connects HQ and the AWS Region over a dedicated line with low latency, but the data itself is still stored in the AWS Region, so it doesn't satisfy the "keep inside HQ" regulatory requirement / B) AWS-operated mini facilities placed in major cities that provide low latency, but they're AWS data centers rather than the customer's building, so they're unsuitable for data sovereignty requirements / D) A one-off device for moving petabytes of data offline or for short-term edge computing, so it's unsuitable as a platform for continuously operating via AWS APIs
 
 ---
 

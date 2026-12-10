@@ -1,35 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">DDL 은 열려 있던 트랜잭션을 확정한다</title>
-<desc id="d">COMMIT 없이 INSERT 한 뒤 다른 테이블의 CREATE TABLE 을 실행하면 DDL 이 암묵적 COMMIT 을 해서, 이어지는 ROLLBACK 이 되돌릴 것이 없고 COUNT(*) 는 5 가 된다.</desc>
-<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
-<defs><marker id="icitcommitn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker></defs>
-<rect x="1" y="1" width="758" height="228" rx="8" fill="#22272e" stroke="#373e47"/>
-<rect x="24" y="30" width="148" height="52" rx="6" class="k cb"/>
-<text x="98" y="52.7" font-size="12">INSERT 50번 부서</text>
-<text x="98" y="67.7" font-size="12">COMMIT 없음</text>
-<rect x="212" y="30" width="148" height="52" rx="6" class="k co"/>
-<text x="286" y="52.7" font-size="12">CREATE TABLE T_LOG</text>
-<text x="286" y="67.7" font-size="12">(DDL)</text>
-<rect x="400" y="30" width="148" height="52" rx="6" class="k cb"/>
-<text x="474" y="60.2" font-size="12">ROLLBACK</text>
-<rect x="588" y="30" width="148" height="52" rx="6" class="k cg"/>
-<text x="662" y="52.7" font-size="12">COUNT(*)</text>
-<text x="662" y="67.7" font-size="12">= 5</text>
-<line x1="172" y1="56" x2="212" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
-<line x1="360" y1="56" x2="400" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
-<line x1="548" y1="56" x2="588" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
-<rect x="24" y="112" width="148" height="30" rx="6" class="k cn" stroke-dasharray="4 3"/>
-<text x="98" y="131.375" class="m">아직 미확정</text>
-<rect x="212" y="112" width="148" height="30" rx="6" class="k co"/>
-<text x="286" y="131.375" class="fo">암묵적 COMMIT</text>
-<rect x="400" y="112" width="148" height="30" rx="6" class="k cn" stroke-dasharray="4 3"/>
-<text x="474" y="131.375" class="m">되돌릴 것 없음</text>
-<rect x="588" y="112" width="148" height="30" rx="6" class="k cg"/>
-<text x="662" y="131.375" class="fg">50번 행이 남음</text>
-<line x1="98" y1="82" x2="98" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
-<line x1="286" y1="82" x2="286" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
-<line x1="474" y1="82" x2="474" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
-<line x1="662" y1="82" x2="662" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
-<text x="380" y="178" class="" font-size="12">DDL 전후로 COMMIT 이 자동 실행된다 (TRUNCATE·ALTER·DROP·GRANT 도 같다)</text>
-<text x="380" y="204" class="m" font-size="11.5">다른 테이블의 DDL 이어도 마찬가지</text>
+<desc id="d">50번 부서를 INSERT 하고 COMMIT 하기 전에 다른 테이블의 CREATE TABLE(DDL)을 실행하면 DDL 이 암묵적 COMMIT 을 한다. 뒤이은 ROLLBACK 은 되돌릴 것이 없어서 COUNT(*) 는 5로 50번 행이 남는다.</desc>
+<defs><marker id="m545d68" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><marker id="m545d68s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#545d68"/></marker></defs>
+<rect x="1" y="1" width="758" height="260" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="28" width="165" height="124" rx="8" fill="#e0823d" fill-opacity="0.08" stroke="#e0823d" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(102.5 60) scale(0.85)" fill="#2d333b" stroke="#e0823d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-18" y="-16" width="36" height="32" rx="3"/><path d="M-18 -6H18M-18 4H18M-4 -16V16"/></g>
+<text x="102.5" y="94" fill="#cdd9e5" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">INSERT 50번 부서</text>
+<text x="102.5" y="110" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">COMMIT 없음</text>
+<rect x="32" y="122" width="141" height="24" rx="12" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="1" stroke-width="1"/>
+<text x="102.5" y="138" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle">미확정</text>
+<line x1="187" y1="90" x2="204" y2="90" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<rect x="207" y="28" width="165" height="124" rx="8" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(289.5 60) scale(0.85)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="6"/><path d="M0 -17v6M0 11v6M-17 0h6M11 0h6M-12 -12l4 4M8 8l4 4M12 -12l-4 4M-8 8l-4 4"/><circle r="12" fill="none"/></g>
+<text x="289.5" y="94" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">CREATE TABLE T_LOG</text>
+<text x="289.5" y="110" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">(DDL)</text>
+<rect x="219" y="122" width="141" height="24" rx="12" fill="#57ab5a" fill-opacity="0.16" stroke="#57ab5a" stroke-opacity="1" stroke-width="1"/>
+<text x="289.5" y="138" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle">암묵적 COMMIT</text>
+<line x1="374" y1="90" x2="391" y2="90" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<rect x="394" y="28" width="165" height="124" rx="8" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(476.5 60) scale(0.85)" fill="#2d333b" stroke="#909dab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="6.12" fill="#909dab" stroke="none" font-size="17" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">↶</text></g>
+<text x="476.5" y="94" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">ROLLBACK</text>
+<rect x="406" y="122" width="141" height="24" rx="12" fill="#909dab" fill-opacity="0.16" stroke="#909dab" stroke-opacity="1" stroke-width="1"/>
+<text x="476.5" y="138" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle">되돌릴 것 없음</text>
+<line x1="561" y1="90" x2="578" y2="90" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<rect x="581" y="28" width="165" height="124" rx="8" fill="#539bf5" fill-opacity="0.08" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(663.5 60) scale(0.85)" fill="#2d333b" stroke="#539bf5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="16"/><text y="5.76" fill="#539bf5" stroke="none" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">5</text></g>
+<text x="663.5" y="94" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">COUNT(*)</text>
+<text x="663.5" y="110" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">= 5</text>
+<rect x="593" y="122" width="141" height="24" rx="12" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="1" stroke-width="1"/>
+<text x="663.5" y="138" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle">50번 행이 남음</text>
+<line x1="20" y1="178" x2="288" y2="178" stroke="#e0823d" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6"/>
+<line x1="288" y1="178" x2="746" y2="178" stroke="#57ab5a" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"/>
+<circle cx="288" cy="178" r="8" fill="#1c2128" stroke="#57ab5a" stroke-width="2.5"/>
+<text x="154" y="200" fill="#e0823d" font-size="11" font-weight="500" text-anchor="middle">미확정 — 아직 되돌릴 수 있음</text>
+<text x="520" y="200" fill="#57ab5a" font-size="11" font-weight="500" text-anchor="middle">확정 — ROLLBACK 해도 돌아가지 않음</text>
+<text x="380" y="232" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle">DDL 전후로 COMMIT 이 자동 실행된다 (TRUNCATE·ALTER·DROP·GRANT 도 같다)</text>
+<text x="380" y="250" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle">다른 테이블의 DDL 이어도 마찬가지</text>
 </svg>

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Clock, Flag } from 'lucide-react';
+import { Check, ChevronDown, Clock, Flag } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 interface ExamProgressBarProps {
@@ -48,7 +48,7 @@ export function ExamProgressBar({
             </span>
           )}
           <button type="button" onClick={onToggle} aria-expanded={open}
-            className="flex items-center gap-1 rounded-full border border-border bg-bg-elevated px-2.5 py-1 text-sm text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:text-fg hover:shadow-md">
+            className="flex min-h-11 items-center gap-1 rounded-full border border-border bg-bg-elevated px-2.5 py-1 text-sm text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:text-fg hover:shadow-md">
             {lang === 'en' ? 'Questions' : '번호판'} <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
           </button>
         </div>
@@ -72,16 +72,17 @@ export function ExamProgressBar({
                     : `${i + 1}번 문제${done ? ', 답함' : ''}${isMarked ? ', 마킹됨' : ''}`}
                   className={cn('relative h-11 rounded-md text-xs font-mono tabular-nums shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
                     i === idx ? 'ring-2 ring-accent ring-offset-1 ring-offset-bg' : '',
-                    done ? 'bg-gradient-to-br from-accent/20 to-accent/10 text-fg' : 'bg-bg-subtle text-fg-faint hover:text-fg')}>
+                    done ? 'border border-accent/50 bg-accent/20 font-semibold text-fg' : 'border border-dashed border-border-strong bg-bg-subtle text-faint-text hover:text-fg')}>
+                  {done && <Check aria-hidden className="absolute left-0.5 top-0.5 h-2.5 w-2.5 text-accent" />}
                   {i + 1}
                   {isMarked && <Flag className="absolute -right-1 -top-1 h-2.5 w-2.5 text-warning" />}
                 </button>
               );
             })}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-fg-muted">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-accent/15" /> {lang === 'en' ? 'Answered' : '답함'}</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded border border-border bg-bg-subtle" /> {lang === 'en' ? 'Unanswered' : '미응답'}</span>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-fg-muted">
+            <span className="flex items-center gap-1.5"><span className="flex h-3.5 w-3.5 items-center justify-center rounded border border-accent/50 bg-accent/20"><Check aria-hidden className="h-2.5 w-2.5 text-accent" /></span> {lang === 'en' ? 'Answered' : '답함'}</span>
+            <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border border-dashed border-border-strong bg-bg-subtle" /> {lang === 'en' ? 'Unanswered' : '미응답'}</span>
             <span className="flex items-center gap-1.5"><Flag className="h-2.5 w-2.5 text-warning" /> {lang === 'en' ? 'Flagged' : '마킹됨'}</span>
           </div>
           {!isLast && (

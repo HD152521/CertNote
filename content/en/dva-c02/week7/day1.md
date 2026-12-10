@@ -272,12 +272,12 @@ Explanation: The key of the question is "reads on the standby." The Multi-AZ DB 
 
 ---
 
-**Question 7.** A game company wants to keep leaderboard query response latency under 100 ms for users across Asia-Pacific. The data is stored in MySQL and writes occur only in the Seoul Region. What is the most suitable configuration?
+**Question 7.** A game company wants to keep leaderboard query response latency under 100 ms for users across Asia-Pacific. The data is stored in MySQL and writes occur only in the Seoul Region. Replication lag must stay under 1 second, and managed failover is required if the Seoul Region fails. What is the most suitable configuration?
 
 A) Use only Seoul RDS Multi-AZ
 B) Seoul RDS + Cross-Region Read Replicas in Tokyo and Singapore
 C) Seoul Aurora Global Database (Secondary: Tokyo, Singapore)
 D) DynamoDB Global Tables
 
-**Answer: C (B is also possible, but C is superior)**
-Explanation: The requirements are "global read distribution + low latency + a single write Region." B) is possible with RDS Cross-Region Read Replicas, but replication lag is on the order of seconds to tens of seconds and failover is manual. C) Aurora Global Database uses dedicated replication infrastructure to typically deliver **sub-second** replication lag (RPO on the order of seconds), a managed-failover RTO on the order of minutes, and up to 10 secondary Regions. It is better suited to "freshness-critical reads" like a game leaderboard. D) requires changing the RDBMS model to NoSQL, so migration cost is high, and it does not fit workloads that need transactions and JOINs. A) cannot provide global distribution.
+**Answer: C**
+Explanation: The requirements are "global read distribution + low latency + a single write Region." B) uses RDS Cross-Region Read Replicas, so replication lag is on the order of seconds to tens of seconds and failover is manual, which fails the "under 1 second + managed failover" requirement. C) Aurora Global Database uses dedicated replication infrastructure to typically deliver **sub-second** replication lag (RPO on the order of seconds), a managed-failover RTO on the order of minutes, and up to 10 secondary Regions. It is better suited to "freshness-critical reads" like a game leaderboard. D) requires changing the RDBMS model to NoSQL, so migration cost is high, and it does not fit workloads that need transactions and JOINs. A) cannot provide global distribution.

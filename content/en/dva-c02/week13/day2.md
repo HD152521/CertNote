@@ -37,7 +37,7 @@ WCU: 1/1KB, Transactional 2/1KB
 LSI: Same PK, different SK, creation-time only, strong consistency support
 GSI: Different PK/SK, anytime, eventually consistent only, separate capacity
 Streams: 24 hour retention, 4 view types
-TTL: Free, async deletion within 48 hours
+TTL: Free, async deletion typically within a few days after expiry
 Transactional: Max 100 items, 4MB, cost 2x
 Optimistic Locking: Version number prevents concurrent modifications
 ```
@@ -99,7 +99,7 @@ Write-Through: Cache is also updated on write
 | "DAX purpose?" | DDB **microsecond** cache (inside the VPC) |
 | "MemoryDB vs ElastiCache Redis?" | Strong consistent vs Eventually |
 | "Atomic Counter idempotency?" | ❌ — duplicate risk |
-| "Deletion time after TTL expiry?" | 0~48 hours |
+| "Deletion time after TTL expiry?" | Typically within a few days (not immediate) |
 | "PartiQL?" | SQL-compatible query language for DDB |
 
 ### RDS·Aurora Traps
@@ -403,7 +403,7 @@ The detailed rules layered on top are all answers to "how do you prevent the sid
 - Handle DynamoDB concurrency with conditional writes.
 - Stop Lambda's connection storm with RDS Proxy.
 
-The numbers (5TB, 400KB, 35 days, 15 minutes, 48 hours) are values to confirm last; the thing to grasp first is the access pattern.
+The numbers (5TB, 400KB, 35 days, 15 minutes) are values to confirm last; the thing to grasp first is the access pattern.
 
 ---
 
@@ -483,13 +483,13 @@ Explanation: Aurora Serverless auto-scales down to 0 when traffic is absent, cos
 
 **Question 7.** Time until actual deletion after DynamoDB TTL expiry?
 
-A) 1 hour  
-B) Immediately  
-C) 7 days  
-D) Max 48 hours  
+A) Immediately  
+B) 1 hour  
+C) Deleted asynchronously, typically within a few days after expiry  
+D) 30 days  
 
-**Answer: D**  
-Explanation: TTL items are deleted asynchronously within 48 hours after expiry.
+**Answer: C**  
+Explanation: TTL deletion is asynchronous and does not happen the moment an item expires. The official documentation says expired items might be deleted at any time, typically within a few days after expiration, so they can still be read until then and should be excluded with a filter expression.
 
 ---
 
@@ -508,7 +508,7 @@ Explanation: S3 Glacier has 90-day minimum retention requirement.
 ## 📌 Today's Summary
 
 1. S3: Force HTTPS (SecureTransport), versioning, CRR (versioning required), storage classes
-2. DynamoDB: RCU/WCU calculation, LSI (creation-time only)/GSI (anytime), TTL (48 hours), transactional (2x cost)
+2. DynamoDB: RCU/WCU calculation, LSI (creation-time only)/GSI (anytime), TTL (deleted typically within a few days), transactional (2x cost)
 3. RDS: Multi-AZ (sync/failover) vs Read Replica (async/read scaling)
 4. Aurora: 3AZ 6 copies, 5x MySQL, Serverless (intermittent), Global (<1 second)
 5. ElastiCache: Redis (persistence/complex) vs Memcached (simple/multithreaded)
