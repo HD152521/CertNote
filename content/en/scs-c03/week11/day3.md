@@ -4,6 +4,8 @@ Once governance is in place, the next question is "so how do we *prove* that we 
 
 ## Core Concepts of Audit Manager
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 ```
 Framework          ── a collection of controls for a regulation/standard (CIS, PCI-DSS, SOC2, HIPAA, GDPR ...)
   └ Control        ── an individual requirement (e.g. "root account MFA enabled")

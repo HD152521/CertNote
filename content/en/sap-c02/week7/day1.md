@@ -121,6 +121,8 @@ GCP's GKE Autopilot is closest to "zero operational burden," and AWS caught up w
 
 Even ECS Fargate requires "building VPC, ALB, Service, Task Definition." App Runner (GA 2021) abstracts one level higher — a PaaS. Point to a GitHub repo or ECR image, and auto build/deploy/URL provisioning completes. Think of it as Heroku for AWS.
 
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
+
 - **Advantages**: No VPC/ALB/Service setup needed, 0→N auto-scaling, suspend mode (shrink to 0 when idle).
 - **Disadvantages**: Accessing internal VPC resources needs extra setup (VPC Connector), limited advanced networking/service mesh integration, higher per-vCPU/memory cost than Fargate.
 

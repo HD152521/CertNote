@@ -22,7 +22,7 @@ CloudWatch는 한 번에 설계된 일관된 시스템이 아니라 **서로 다
 4. **Detailed Monitoring = 1분 간격, 인스턴스당 월 \$2.10**. Basic은 5분 무료. High-Resolution(1초)은 별도 `StorageResolution=1`.
 5. **메트릭 보존 15개월**, 자동 다운샘플링(1초→60초→5분→1시간). 그 후 영구 삭제. 장기 보존은 Metric Stream → Firehose → S3.
 6. **Log Group 기본 Retention = Never Expire** — 운영자 1순위 점검 항목. EventBridge / Config Rule로 신규 자동 적용.
-7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 2개.
+7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 5개(조정 불가).
 8. **Logs Insights**: SQL-like 분산 쿼리 엔진. 5대 명령(fields/filter/stats/sort/limit) + `parse`/`bin()`. 스캔 GB로 청구.
 9. **Metric Filter는 forward-only** (새 로그만 적용). 과거는 Logs Insights로 별도 집계. `DefaultValue: 0` 필수.
 10. **EMF**: 한 줄 JSON 로그로 메트릭+로그+trace 통합. API 비용 zero. PowerTools 라이브러리로 자동 생성.
