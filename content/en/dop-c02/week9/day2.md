@@ -73,7 +73,7 @@ You upload it with `aws ssm put-inventory --instance-id i-... --items file://cus
 
 ## Resource Data Sync — Inventory as a Data Lake
 
-![](/diagrams/en/dop-c02-w9-inventory-data-sync.svg)
+![Inventory collected in S3 and queried with Athena](/diagrams/en/dop-c02-w9-inventory-data-sync.svg)
 
 The collected Inventory accumulates inside SSM in each region. However, the SSM console's inventory view supports only simple lookups and is weak at complex queries or multi-region unified analysis. That is where **Resource Data Sync** comes in. If you continuously sync the whole fleet's inventory to an S3 bucket, you can query the JSON accumulated in S3 with SQL through Athena.
 

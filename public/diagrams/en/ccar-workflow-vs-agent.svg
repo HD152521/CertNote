@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 252" width="720" height="252" role="img" aria-labelledby="t d">
 <title id="t">Workflow vs. agent</title>
 <desc id="d">A workflow runs predefined steps in order and ends. An agent loops: the model calls tools itself, reads the results, decides the next action, and stops on its own.</desc>
 <style>
@@ -8,7 +8,7 @@
   .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
   .ln{stroke:#545d68;stroke-width:1.5;fill:none}
 </style>
-<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<rect class="bx" x="1" y="1" width="718" height="250" rx="8"/>
 <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
 
 <text class="h" x="24" y="30" fill="#6cb6ff">Workflow: runs predefined steps as is</text>
