@@ -72,6 +72,8 @@ alice@192.168.0.10's password:
 
 ### SSH Files — Which Computer Are They On
 
+![Which SSH files live on the connecting side and which on the server](/diagrams/en/linux-master-2-w10-ssh-key-files.svg)
+
 | File | Location | What it holds |
 |------|--------|--------|
 | `~/.ssh/id_rsa` | **Connecting side** | Your **private key** — never leaves your machine |
