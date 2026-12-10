@@ -24,14 +24,15 @@
 
 - In the 2026-07-28 specification (**modern**), there is no separate `initialize` exchange to open a connection. Every request declares its protocol version in `_meta` (on HTTP, also in the `MCP-Protocol-Version` header), and the server accepts or rejects each request independently.
 - If the server does not support that version, it replies with an `UnsupportedProtocolVersionError` listing the versions it does support, and the client retries with a mutually supported one. That is the whole of "negotiation" — a per-request accept or reject, not an up-front agreement step.
+
+![The 2026-07-28 specification has no negotiation handshake: each request carries the protocol version and client capabilities in _meta, the server accepts or rejects it per request, and an unsupported version is retried from the supported list. server/discover is optional](/diagrams/en/ccar-f-w5-mcp-lifecycle.svg)
+
 - Servers MUST implement `server/discover`. Clients MAY call it to learn the supported versions up front, but are not required to — they can send any request inline and handle the error.
 - Optional features (extensions) are still negotiated through capabilities: client capabilities travel in the request `_meta`, and server capabilities are returned in the `server/discover` result.
 
 ### Legacy: the initialize handshake
 
-![Legacy (2025-11-25 and earlier) flow: the client sends an initialize request and the server replies with its capabilities, and only then can tools be called](/diagrams/en/ccar-f-w5-mcp-lifecycle.svg)
-
-- The figure above shows the **legacy** (2025-11-25 and earlier) flow. The client announces its protocol version and features with `initialize`, the server replies with its tool, resource, and prompt capabilities, and only then do tool calls begin within the opened session.
+- The **legacy** (2025-11-25 and earlier) flow works like this. The client announces its protocol version and features with `initialize`, the server replies with its tool, resource, and prompt capabilities, and only then do tool calls begin within the opened session.
 - A server that supports both eras (dual-era) chooses its behavior by how the client opens: a request carrying modern `_meta`, or an `initialize` request. A modern client cannot connect to a legacy-only server.
 
 ## Long-Running Work: Progress and Cancellation
