@@ -111,6 +111,8 @@ The analogy that explains Spot best is **a plane ticket for seats left right bef
 
 **Pitfall**: If you reflexively choose Spot just from the sentence "Choose the cheapest method," you will be wrong. If a question carries **"must not be interrupted," "must be always available," or "mission critical,"** Spot is immediately wrong. Conversely, if there is **"interruption allowed," "can be restarted," or "batch processing,"** it is almost certainly Spot.
 
+![Spot trades reclaimable spare capacity for a low price, so it suits only work that can stop and rerun](/diagrams/en/clf-c02-w5-spot-fit.svg)
+
 ## Dedicated Hosts and Dedicated Instances: Monopolizing a Physical Server
 
 If the distinctions so far were according to "when and how much you use," there is one more axis. It is **who you share the hardware with**.

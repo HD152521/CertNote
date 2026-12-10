@@ -202,6 +202,8 @@ SELECT TOP(2) WITH TIES ENAME, SAL FROM EMP ORDER BY SAL DESC;
 - `TOP … WITH TIES` 는 ORDER BY 가 없으면 SQL Server 에서 오류다.
 - Oracle 의 ROWNUM 은 정렬 전에 번호가 붙어, 정렬 후 자르려면 인라인 뷰가 필요하다(W6 Day 3). TOP 과 FETCH FIRST 에는 이 함정이 없다.
 
+![SAL 내림차순 상위 2행은 SCOTT 과 FORD 가 동점이라 3행이 남고 Oracle 은 FETCH FIRST 2 ROWS WITH TIES, SQL Server 는 TOP(2) WITH TIES 를 쓴다](/diagrams/sqld-w8-top-n-with-ties.svg)
+
 ## 조인·집합·분기
 
 외부 조인을 WHERE 절의 `(+)` 로 쓰는 것은 Oracle 만의 표기다. SQL Server 는 ANSI 조인만 받는다.

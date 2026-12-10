@@ -159,6 +159,8 @@ What Data Wrangler handles on screen is a sample. The points where this fact cau
 - With an Athena source, you can use `WHERE` to adjust the period and conditions to build a representative sample.
 - The final judgment is always made from the result of running the full data through a Processing Job.
 
+![Rare categories, minority classes, period outliers and missing patterns hide in the sample, so check full distributions and judge by the Processing Job result](/diagrams/en/mla-c01-w3-sample-vs-full-gap.svg)
+
 ## Reproducibility Lineage of the Preprocessing Pipeline
 
 ```
