@@ -95,7 +95,7 @@ async function playThrough(lang: 'ko' | 'en', mode: 'exam' | 'practice') {
   const running: string[] = [];
   const total = api.lastStart!.questionIds.length;
   for (let i = 0; i < total; i += 1) {
-    const choices = [...host.querySelectorAll('ul li button[aria-pressed]')] as HTMLButtonElement[];
+    const choices = [...host.querySelectorAll('button[data-choice]')] as HTMLButtonElement[];
     await click(choices[0]);
     if (mode === 'practice') {
       await click(btn(host, lang === 'en' ? 'Check Answer' : '정답 확인'));

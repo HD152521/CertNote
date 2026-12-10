@@ -14,7 +14,7 @@ Traditional compliance audits were **events** — auditors would arrive quarterl
 
 ## AWS Audit Manager — Auto-Mapping Evidence to Controls
 
-![](/diagrams/en/dop-c02-w14-audit-manager-evidence.svg)
+![Audit Manager files evidence under controls](/diagrams/en/dop-c02-w14-audit-manager-evidence.svg)
 
 Audit Manager provides pre-defined **Frameworks** (SOC2, HIPAA, PCI DSS, GDPR, ISO 27001, etc.). A Framework contains the regulatory controls, and for each control, **evidence is automatically collected** — pulling evidence from CloudTrail (API activity), Config (resource state), and Security Hub (security findings) and mapping it to the control. Custom Frameworks can also be created, and ultimately an **Assessment Report** is generated for auditors.
 

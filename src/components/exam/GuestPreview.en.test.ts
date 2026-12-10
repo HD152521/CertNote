@@ -45,7 +45,7 @@ describe('GuestPreview (en)', () => {
     expect(bodies[0]).toEqual({ url: '/api/exam/preview', lang: 'en' });
     for (let i = 0; i < 5; i++) {
       expect(HANGUL.test(host.innerHTML)).toBe(false);
-      act(() => { host.querySelector<HTMLButtonElement>('ul button')!.click(); });
+      act(() => { host.querySelector<HTMLButtonElement>('button[data-choice]')!.click(); });
       const checkBtn = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Check answer')!;
       act(() => checkBtn.click());
       await tick();
