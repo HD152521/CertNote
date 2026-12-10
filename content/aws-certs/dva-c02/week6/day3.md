@@ -14,6 +14,8 @@ RCU(Read Capacity Unit) 계산 공식:
 
 **ceil**은 올림 함수다. 항목이 4.1KB면 ceil(4.1/4) = ceil(1.025) = 2다.
 
+![같은 6KB 항목이 RCU 는 4KB 단위, WCU 는 1KB 단위로 올림되어 2와 6이 되는 계산](/diagrams/dva-c02-w6-rcu-wcu-units.svg)
+
 RCU 계산 예시:
 
 ```

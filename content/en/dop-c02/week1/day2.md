@@ -144,6 +144,8 @@ The significance of this lens's appearance is large — AWS has officially ackno
 
 The tool that automatically diagnoses the 6 Pillars from the console is **Trusted Advisor**. Its 250+ checks are classified into 6 categories (Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence).
 
+![Five Trusted Advisor categories mapped to the Well-Architected pillar each one checks](/diagrams/en/dop-c02-w1-trusted-advisor-map.svg)
+
 | Category | W-AF Pillar mapping | Example checks |
 |----------|------------------|-----------|
 | Cost Optimization | Cost Optimization | Unused EIPs, low-utilization EC2 |
