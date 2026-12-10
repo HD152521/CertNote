@@ -190,7 +190,7 @@ MILLER     CLARK      KING
 | `E.MGR = M.EMPNO(+)` | E (employee) | 14 | All employees + manager (NULL if none) |
 | `E.MGR(+) = M.EMPNO` | M (manager role) | 21 | Puts every employee in the manager position and attaches subordinates |
 
-![Depending on where (+) goes, the result is 13 rows for an inner join, 14 for an employee-based outer join, or 21 for a manager-based outer join](/diagrams/sqld-w6-selfouter-row-counts.svg)
+![Depending on where (+) goes, the result is 13 rows for an inner join, 14 for an employee-based outer join, or 21 for a manager-based outer join](/diagrams/en/sqld-w6-selfouter-row-counts.svg)
 
 - 21 is the 13 subordinate rows of the 6 employees who have subordinates, plus one row each for the 8 who have none.
 - To pick only the 8 with no subordinates, apply `E.EMPNO IS NULL` to this outer join. ADAMS, ALLEN, JAMES, MARTIN, MILLER, SMITH, TURNER, and WARD come out. They are the same 8 as `CONNECT_BY_ISLEAF = 1` in Day 4.

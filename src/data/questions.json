@@ -18717,7 +18717,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "Evidently Experiment는 control/treatment에 트래픽을 나눠 지표를 베이지안 통계로 비교해 \"어느 쪽이 더 나은지\"를 추측이 아닌 데이터로 판단한다. 단순 노출 측정인 RUM(C)이나 외부 프로브 Synthetics(A)와 달리, 변경의 효과를 가설 검증한다. Evidently가 deprecation 예고라 실무에서는 AppConfig Feature Flag + 별도 분석으로 대체하는 흐름이다."
+    "explanation": "Evidently Experiment는 control/treatment에 트래픽을 나눠 지표를 베이지안 통계로 비교해 \"어느 쪽이 더 나은지\"를 추측이 아닌 데이터로 판단한다. 단순 노출 측정인 RUM(C)이나 외부 프로브 Synthetics(A)와 달리, 변경의 효과를 가설 검증한다. Evidently는 2025-10-16 지원이 종료되어 실무에서는 AppConfig Feature Flag + 별도 분석으로 대체한다."
   },
   {
     "id": "dop-c02-w10-d4-q6",
@@ -50677,7 +50677,7 @@
     "week": 7,
     "day": 1,
     "number": 7,
-    "prompt": "한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 가장 적합한 구성은?",
+    "prompt": "한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 복제 지연은 1초 미만이어야 하고 서울 리전 장애 시 관리형 페일오버가 필요하다. 가장 적합한 구성은?",
     "choices": [
       {
         "label": "A",
@@ -50697,7 +50697,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "요구사항은 \"글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전\". B)는 RDS Cross-Region Read Replica로 가능하지만 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 \"신선도가 중요한 읽기\"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함."
+    "explanation": "요구사항은 \"글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전\". B)는 RDS Cross-Region Read Replica라서 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동이므로 \"1초 미만 + 관리형 페일오버\" 조건을 충족하지 못한다. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 \"신선도가 중요한 읽기\"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함."
   },
   {
     "id": "dva-c02-w7-d2-q1",
@@ -51367,7 +51367,7 @@
     "week": 7,
     "day": 5,
     "number": 3,
-    "prompt": "ElastiCache Redis Cluster Mode Enabled에서 한 핫 키(인기 상품 ID)에 트래픽이 집중되어 한 샤드의 CPU가 100%이고 다른 샤드는 5%다. 가장 효과적인 해결책은?",
+    "prompt": "ElastiCache Redis Cluster Mode Enabled에서 한 핫 키(인기 상품 ID)에 트래픽이 집중되어 한 샤드의 CPU가 100%이고 다른 샤드는 5%다. 쓰기 트래픽이 그 핫 키에 집중되어 있다. 가장 효과적인 해결책은?",
     "choices": [
       {
         "label": "A",
@@ -51487,7 +51487,7 @@
     "week": 7,
     "day": 5,
     "number": 7,
-    "prompt": "한 e-commerce가 Aurora MySQL에 ElastiCache Redis로 상품 정보 캐싱을 구현했다. Lazy Loading + 1시간 TTL을 사용. 그런데 운영팀이 \"상품 가격을 변경해도 1시간 동안 옛 가격이 보인다\"고 보고한다. 가장 적절한 해결책은?",
+    "prompt": "한 e-commerce가 Aurora MySQL에 ElastiCache Redis로 상품 정보 캐싱을 구현했다. Lazy Loading + 1시간 TTL을 사용. 그런데 운영팀이 \"상품 가격을 변경해도 1시간 동안 옛 가격이 보인다\"고 보고한다. 가격 변경은 즉시 반영되어야 한다. 가장 적절한 해결책은?",
     "choices": [
       {
         "label": "A",
@@ -51507,7 +51507,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "본질 문제는 \"DB가 갱신되어도 캐시는 모름\". Write-Through로 update API에서 DB + 캐시 동시 갱신하면 stale window 제거. A) TTL 단축은 stale window를 줄이지만 완전 해결 아님 + 캐시 hit ratio 감소. C) 캐시 효과 자체 포기. D) 같은 패턴이라 해결 안 됨. 실무 표준 패턴: Write-Through + TTL(보험)을 함께 사용. 더 robust한 방법은 CDC(Debezium 등) 또는 DynamoDB Streams 같은 이벤트 기반 무효화."
+    "explanation": "본질 문제는 \"DB가 갱신되어도 캐시는 모름\". Write-Through로 update API에서 DB + 캐시 동시 갱신하면 stale window 제거. A) TTL 단축은 stale window를 줄이지만 \"즉시 반영\" 요구를 충족하지 못함 + 캐시 hit ratio 감소. C) 캐시 효과 자체 포기. D) 같은 패턴이라 해결 안 됨. 실무 표준 패턴: Write-Through + TTL(보험)을 함께 사용. 더 robust한 방법은 CDC(Debezium 등) 또는 DynamoDB Streams 같은 이벤트 기반 무효화."
   },
   {
     "id": "dva-c02-w7-d5-q8",
@@ -104074,7 +104074,7 @@
         "text": "gp2를 gp3로 전환해 IOPS와 비용 동시 최적화"
       }
     ],
-    "answer": "A,",
+    "answer": "A, B",
     "explanation": "A - Spot은 Stateful 워크로드(DB 마스터)에 부적합. 2분 통지 후 인스턴스가 사라지면 DB 데이터와 세션이 손실된다. B - EFS는 NFSv4.1 Linux 전용이다. Windows AD 통합, SMB, NTFS ACL을 위해서는 FSx for Windows File Server가 필요하다. C, D, E, F는 모두 올바른 선택이다."
   },
   {
@@ -105109,7 +105109,7 @@
     "week": 4,
     "day": 5,
     "number": 10,
-    "prompt": "다음 중 CloudFront Distribution 설정에서 오류를 찾으시오. 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.\r\n\r\n설정 내용:\r\n- S3 버킷: BPA 비활성화\r\n- CloudFront 오리진: S3 정적 웹사이트 엔드포인트 사용 (`bucket.s3-website-ap-northeast-2.amazonaws.com`)\r\n- OAC: 설정됨\r\n- 버킷 정책: CloudFront OAC Principal 허용",
+    "prompt": "다음 CloudFront Distribution 설정에서 OAC 보호가 동작하지 않는 근본 원인은? 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.\r\n\r\n설정 내용:\r\n- S3 버킷: BPA 비활성화\r\n- CloudFront 오리진: S3 정적 웹사이트 엔드포인트 사용 (`bucket.s3-website-ap-northeast-2.amazonaws.com`)\r\n- OAC: 설정됨\r\n- 버킷 정책: CloudFront OAC Principal 허용",
     "choices": [
       {
         "label": "A",
@@ -105128,8 +105128,8 @@
         "text": "버킷 정책이 잘못됐다"
       }
     ],
-    "answer": "A,",
-    "explanation": "OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. 또한 BPA를 비활성화하면 버킷에 직접 Public 접근이 허용될 수 있다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다."
+    "answer": "B",
+    "explanation": "OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. BPA 비활성화는 별도의 보안 강화 권고 사항이지만 OAC 동작 여부와는 무관하므로 A는 근본 원인이 아니다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다."
   },
   {
     "id": "saa-c03-w4-d5-q11",
@@ -148377,7 +148377,7 @@
     "week": 4,
     "day": 2,
     "number": 2,
-    "prompt": "CloudTrail Insights가 \"RunInstances API 호출량 100배 급증\"을 감지하지 못했다. 가장 가능성 높은 원인은?",
+    "prompt": "CloudTrail Insights가 \"RunInstances API 호출량 100배 급증\"을 감지하지 못했다. ApiCallRateInsight와 ApiErrorRateInsight는 모두 활성화되어 있다. 가장 가능성 높은 원인은?",
     "choices": [
       {
         "label": "A",
@@ -148397,7 +148397,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - RunInstances의 양 증가는 ApiCallRateInsight가 탐지한다. ApiErrorRateInsight만 켰다면 API 호출량 급증은 감지하지 못한다. D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event)."
+    "explanation": "B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - 두 Insight 유형이 모두 활성화되어 있다는 조건이므로 원인이 아니다(호출량 급증은 ApiCallRateInsight가 탐지한다). D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event)."
   },
   {
     "id": "soa-c02-w4-d2-q3",

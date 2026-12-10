@@ -147,7 +147,7 @@ SELECT ROWNUM, ENAME, SAL FROM EMP WHERE ROWNUM <= 3 ORDER BY SAL DESC;
 - It first cut the 3 rows that were read first (SMITH, ALLEN, and WARD in the practice container) and then sorted only those 3 rows. These are not the top 3 by salary. Which 3 rows get read first is not guaranteed either.
 - The numbers appearing in the shuffled order 2, 3, 1 is the proof that "numbers were assigned before sorting."
 
-![WHERE ROWNUM<=3 ORDER BY SAL DESC numbers the first 3 rows read, then sorts only those, giving scrambled numbers 2,3,1; sorting first inside an inline view gives the true top 3 numbered 1,2,3](/diagrams/sqld-w8-rownum-before-sort.svg)
+![WHERE ROWNUM<=3 ORDER BY SAL DESC numbers the first 3 rows read, then sorts only those, giving scrambled numbers 2,3,1; sorting first inside an inline view gives the true top 3 numbered 1,2,3](/diagrams/en/sqld-w8-rownum-before-sort.svg)
 
 If you move the sort inside an inline view, the numbers are assigned to the sorted result.
 

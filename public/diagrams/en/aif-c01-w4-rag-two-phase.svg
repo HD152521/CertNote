@@ -3,7 +3,7 @@
 <desc id="d9">Ahead of time (ingestion), documents are chunked, embedded and stored in a vector store; at query time (retrieve and generate), the question is embedded, nearby chunks are found and attached to the prompt, and the FM generates an answer.</desc>
 <rect x="1" y="1" width="758" height="198" rx="14" fill="#1c2128" stroke="#373e47"/>
 <defs><marker id="rgb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="rgg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57ab5a"/></marker></defs>
-<text x="60" y="26" fill="#909dab" font-size="11" text-anchor="start">Ahead of time (ingest)</text>
+<text x="20" y="26" fill="#909dab" font-size="11" text-anchor="start">Ahead of time (ingest)</text>
 <rect x="20" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="75" y="60">Docs (S3)</text>
 <rect x="150" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="205" y="60">Chunking</text>
 <rect x="280" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="335" y="60">Embedding</text>
@@ -12,9 +12,9 @@
 <path d="M260 56H276" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#rgb)"/>
 <path d="M390 56H406" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#rgb)"/>
 
-<text x="60" y="112" fill="#909dab" font-size="11" text-anchor="start">At query time (retrieve &amp; generate)</text>
+<text x="20" y="112" fill="#909dab" font-size="11" text-anchor="start">At query time (retrieve &amp; generate)</text>
 <rect x="20" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="146">Embed query</text>
-<rect x="150" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="205" y="146">Retrieve nearest chunks</text>
+<rect x="150" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="205" y="146">Retrieve chunks</text>
 <rect x="280" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="335" y="146">Attach to prompt</text>
 <rect x="410" y="120" width="150" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="485" y="146">FM answer + citations</text>
 <path d="M130 142H146" stroke="#57ab5a" stroke-width="1.6" fill="none" marker-end="url(#rgg)"/>

@@ -5,7 +5,7 @@
 <defs><marker id="rhb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker></defs>
 <rect x="20" y="50" width="160" height="60" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="100" y="72">① Collect model answers</text><text x="100" y="90" fill="#909dab" font-size="10" font-weight="500">Humans write good answers</text>
 <rect x="210" y="50" width="160" height="60" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="290" y="72">② SFT</text><text x="290" y="90" fill="#909dab" font-size="10" font-weight="500">Fine-tune on those answers</text>
-<rect x="400" y="50" width="160" height="60" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="480" y="72">③ Rank responses</text><text x="480" y="90" fill="#909dab" font-size="10" font-weight="500">Human preference → reward model</text>
+<rect x="400" y="50" width="160" height="60" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="480" y="72">③ Rank responses</text><text x="480" y="90" fill="#909dab" font-size="10" font-weight="500">Preference → reward model</text>
 <rect x="590" y="50" width="150" height="60" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="665" y="72">④ Tune policy</text><text x="665" y="90" fill="#909dab" font-size="10" font-weight="500">Toward higher reward score</text>
 <path d="M180 80H206" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#rhb)"/>
 <path d="M370 80H396" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#rhb)"/>
