@@ -1,41 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 352" width="760" height="352" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">정규형 판정 질문 순서</title>
-<desc id="d">위에서부터 질문을 던져 처음 예가 나오는 곳이 위반 정규형이다. 값이 여럿이면 1NF, 복합 식별자의 일부 종속이면 2NF, 일반 속성 사이 종속이면 3NF, 후보키가 아닌 결정자가 있으면 BCNF 위반이다.</desc>
-<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
-<defs><marker id="nquestionso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="nquestionsb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker></defs>
-<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
-<rect x="30" y="14" width="400" height="38" rx="6" class="k cb"/>
-<text x="230" y="37.2" font-size="12">한 칸에 값이 여럿(다중값·반복 그룹)인가?</text>
-<line x1="430" y1="33" x2="490" y2="33" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
-<text x="460" y="27" class="m fo" font-size="11">예</text>
-<rect x="492" y="14" width="238" height="38" rx="6" class="k co"/>
-<text x="611" y="37.2" font-size="12">1NF 위반</text>
-<line x1="230" y1="52" x2="230" y2="74" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
-<text x="240" y="68" class="m a" font-size="11">아니오</text>
-<rect x="30" y="74" width="400" height="38" rx="6" class="k cb"/>
-<text x="230" y="97.2" font-size="12">일반 속성이 복합 주식별자의 일부에만 종속?</text>
-<line x1="430" y1="93" x2="490" y2="93" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
-<text x="460" y="87" class="m fo" font-size="11">예</text>
-<rect x="492" y="74" width="238" height="38" rx="6" class="k co"/>
-<text x="611" y="97.2" font-size="12">2NF 위반 (부분 함수 종속)</text>
-<line x1="230" y1="112" x2="230" y2="134" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
-<text x="240" y="128" class="m a" font-size="11">아니오</text>
-<rect x="30" y="134" width="400" height="38" rx="6" class="k cb"/>
-<text x="230" y="157.2" font-size="12">일반 속성이 다른 일반 속성에 종속?</text>
-<line x1="430" y1="153" x2="490" y2="153" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
-<text x="460" y="147" class="m fo" font-size="11">예</text>
-<rect x="492" y="134" width="238" height="38" rx="6" class="k co"/>
-<text x="611" y="157.2" font-size="12">3NF 위반 (이행 함수 종속)</text>
-<line x1="230" y1="172" x2="230" y2="194" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
-<text x="240" y="188" class="m a" font-size="11">아니오</text>
-<rect x="30" y="194" width="400" height="38" rx="6" class="k cb"/>
-<text x="230" y="217.2" font-size="12">후보키가 아닌 결정자가 있나?</text>
-<line x1="430" y1="213" x2="490" y2="213" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
-<text x="460" y="207" class="m fo" font-size="11">예</text>
-<rect x="492" y="194" width="238" height="38" rx="6" class="k co"/>
-<text x="611" y="217.2" font-size="12">BCNF 위반</text>
-<line x1="230" y1="232" x2="230" y2="254" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
-<text x="240" y="248" class="m a" font-size="11">아니오</text>
-<rect x="30" y="254" width="400" height="38" rx="6" class="k cg"/>
-<text x="230" y="277.375">모두 아니오 → BCNF 만족</text>
+<desc id="d">위에서부터 질문을 던져 처음 예가 나오는 곳이 위반 정규형이다. 한 칸에 값이 여럿이면 1NF, 복합 주식별자의 일부에만 종속이면 2NF, 일반 속성이 다른 일반 속성에 종속이면 3NF, 후보키가 아닌 결정자가 있으면 BCNF 위반이다. 모두 아니오면 BCNF 만족이다.</desc>
+<defs><marker id="me5534b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e5534b"/></marker><marker id="me5534bs" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#e5534b"/></marker><marker id="m545d68" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><marker id="m545d68s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#545d68"/></marker></defs>
+<rect x="1" y="1" width="758" height="350" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="24" width="430" height="44" rx="8" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-opacity="0.7" stroke-width="1"/>
+<rect x="40" y="33" width="54" height="26" rx="13" fill="#b083f0" fill-opacity="0.25" stroke="#b083f0" stroke-opacity="1" stroke-width="1"/>
+<text x="67" y="51" fill="#b083f0" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">1NF</text>
+<text x="106" y="51" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">한 칸에 값이 여럿(다중값·반복 그룹)인가?</text>
+<line x1="460" y1="46" x2="520" y2="46" stroke="#e5534b" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#me5534b)"/>
+<text x="490" y="38" fill="#e5534b" font-size="11" font-weight="700" text-anchor="middle">예</text>
+<rect x="526" y="28" width="214" height="36" rx="8" fill="#e5534b" fill-opacity="0.12" stroke="#e5534b" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(546 46) scale(0.38)" fill="#2d333b" stroke="#e5534b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><path d="M-7 -7l14 14M7 -7l-14 14" stroke="#e5534b" stroke-width="3" fill="none"/></g>
+<text x="562" y="51" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="start">1NF 위반</text>
+<line x1="245" y1="68" x2="245" y2="94" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<text x="257" y="85" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">아니오</text>
+<rect x="30" y="94" width="430" height="44" rx="8" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-opacity="0.7" stroke-width="1"/>
+<rect x="40" y="103" width="54" height="26" rx="13" fill="#b083f0" fill-opacity="0.25" stroke="#b083f0" stroke-opacity="1" stroke-width="1"/>
+<text x="67" y="121" fill="#b083f0" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">2NF</text>
+<text x="106" y="121" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">일반 속성이 복합 주식별자의 일부에만 종속?</text>
+<line x1="460" y1="116" x2="520" y2="116" stroke="#e5534b" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#me5534b)"/>
+<text x="490" y="108" fill="#e5534b" font-size="11" font-weight="700" text-anchor="middle">예</text>
+<rect x="526" y="98" width="214" height="36" rx="8" fill="#e5534b" fill-opacity="0.12" stroke="#e5534b" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(546 116) scale(0.38)" fill="#2d333b" stroke="#e5534b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><path d="M-7 -7l14 14M7 -7l-14 14" stroke="#e5534b" stroke-width="3" fill="none"/></g>
+<text x="562" y="121" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="start">2NF 위반 (부분 함수 종속)</text>
+<line x1="245" y1="138" x2="245" y2="164" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<text x="257" y="155" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">아니오</text>
+<rect x="30" y="164" width="430" height="44" rx="8" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-opacity="0.7" stroke-width="1"/>
+<rect x="40" y="173" width="54" height="26" rx="13" fill="#b083f0" fill-opacity="0.25" stroke="#b083f0" stroke-opacity="1" stroke-width="1"/>
+<text x="67" y="191" fill="#b083f0" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">3NF</text>
+<text x="106" y="191" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">일반 속성이 다른 일반 속성에 종속?</text>
+<line x1="460" y1="186" x2="520" y2="186" stroke="#e5534b" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#me5534b)"/>
+<text x="490" y="178" fill="#e5534b" font-size="11" font-weight="700" text-anchor="middle">예</text>
+<rect x="526" y="168" width="214" height="36" rx="8" fill="#e5534b" fill-opacity="0.12" stroke="#e5534b" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(546 186) scale(0.38)" fill="#2d333b" stroke="#e5534b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><path d="M-7 -7l14 14M7 -7l-14 14" stroke="#e5534b" stroke-width="3" fill="none"/></g>
+<text x="562" y="191" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="start">3NF 위반 (이행 함수 종속)</text>
+<line x1="245" y1="208" x2="245" y2="234" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<text x="257" y="225" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">아니오</text>
+<rect x="30" y="234" width="430" height="44" rx="8" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-opacity="0.7" stroke-width="1"/>
+<rect x="40" y="243" width="54" height="26" rx="13" fill="#b083f0" fill-opacity="0.25" stroke="#b083f0" stroke-opacity="1" stroke-width="1"/>
+<text x="67" y="261" fill="#b083f0" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">BCNF</text>
+<text x="106" y="261" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">후보키가 아닌 결정자가 있나?</text>
+<line x1="460" y1="256" x2="520" y2="256" stroke="#e5534b" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#me5534b)"/>
+<text x="490" y="248" fill="#e5534b" font-size="11" font-weight="700" text-anchor="middle">예</text>
+<rect x="526" y="238" width="214" height="36" rx="8" fill="#e5534b" fill-opacity="0.12" stroke="#e5534b" stroke-opacity="0.8" stroke-width="1"/>
+<g transform="translate(546 256) scale(0.38)" fill="#2d333b" stroke="#e5534b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><path d="M-7 -7l14 14M7 -7l-14 14" stroke="#e5534b" stroke-width="3" fill="none"/></g>
+<text x="562" y="261" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="start">BCNF 위반</text>
+<line x1="245" y1="278" x2="245" y2="304" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<text x="257" y="295" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">아니오</text>
+<rect x="30" y="304" width="430" height="38" rx="8" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-opacity="0.9" stroke-width="1"/>
+<g transform="translate(56 323) scale(0.45)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><path d="M-7 0l5 6 10-12" stroke="#57ab5a" stroke-width="3" fill="none"/></g>
+<text x="80" y="328" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="start">모두 아니오 → BCNF 만족</text>
 </svg>

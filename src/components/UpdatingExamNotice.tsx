@@ -11,7 +11,7 @@ interface UpdatingExamNoticeProps {
 
 // 트랙은 현재 버전으로 표시하되 노트가 이전 버전 기준임을 밝힌다(자격증 허브·시험 정보 상단).
 export default function UpdatingExamNotice({ code, updating, lang }: UpdatingExamNoticeProps) {
-  const { previousCode, previousLastExamDate, sources, checkedAt } = updating;
+  const { previousCode, previousLastExamDate, note, sources, checkedAt } = updating;
   const isEn = lang === 'en';
   return (
     <section aria-labelledby="exam-updating-heading" className="space-y-2 rounded-lg border border-accent/40 bg-accent/5 p-4 sm:p-5">
@@ -24,6 +24,7 @@ export default function UpdatingExamNotice({ code, updating, lang }: UpdatingExa
           ? `These notes were written for ${previousCode} and we are adding what changed. The last day to take ${previousCode} was ${formatEnDate(previousLastExamDate)}.`
           : `이 노트는 ${previousCode} 기준으로 작성했으며, 바뀐 내용을 추가하는 중입니다. ${previousCode}의 마지막 응시일은 ${formatKoDate(previousLastExamDate)}이었습니다.`}
       </p>
+      {note && <p className="text-sm leading-relaxed text-fg-muted">{isEn ? note.en : note.ko}</p>}
       <p className="text-xs leading-relaxed text-fg-faint">
         {isEn ? 'Source: ' : '출처: '}
         {sources.map((url, i) => (

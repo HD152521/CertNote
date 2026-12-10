@@ -423,15 +423,15 @@ D) Lake와 Trail은 서로 다른 이벤트를 수집해 중복이 없다
 
 ---
 
-**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. 가장 가능성 높은 원인은?
+**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. ApiCallRateInsight와 ApiErrorRateInsight는 모두 활성화되어 있다. 가장 가능성 높은 원인은?
 
 A) RunInstances는 Insights 감지 대상이 아니다
 B) Insights 활성화 후 7일이 지나지 않아 Baseline이 구축되지 않았다
 C) ApiErrorRateInsight만 활성화하고 ApiCallRateInsight는 활성화하지 않았다
 D) Insights는 Data Events만 분석한다
 
-**정답: B 또는 C (둘 다 가능, B가 더 일반적)**
-해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - RunInstances의 양 증가는 ApiCallRateInsight가 탐지한다. ApiErrorRateInsight만 켰다면 API 호출량 급증은 감지하지 못한다. D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
+**정답: B**
+해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - 두 Insight 유형이 모두 활성화되어 있다는 조건이므로 원인이 아니다(호출량 급증은 ApiCallRateInsight가 탐지한다). D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
 
 ---
 

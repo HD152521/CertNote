@@ -3,7 +3,7 @@
 <desc id="d9">미리(수집) 시점에는 문서를 쪼개 임베딩으로 벡터 저장소에 저장하고, 질문할 때(검색·생성) 시점에는 질문을 임베딩해 가까운 조각을 찾아 프롬프트에 첨부한 뒤 FM이 답을 생성한다.</desc>
 <rect x="1" y="1" width="758" height="198" rx="14" fill="#1c2128" stroke="#373e47"/>
 <defs><marker id="rgb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="rgg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57ab5a"/></marker></defs>
-<text x="60" y="26" fill="#909dab" font-size="11" text-anchor="start">미리(수집)</text>
+<text x="20" y="26" fill="#909dab" font-size="11" text-anchor="start">미리(수집)</text>
 <rect x="20" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="75" y="60">문서(S3)</text>
 <rect x="150" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="205" y="60">청킹</text>
 <rect x="280" y="34" width="110" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="335" y="60">임베딩</text>
@@ -12,7 +12,7 @@
 <path d="M260 56H276" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#rgb)"/>
 <path d="M390 56H406" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#rgb)"/>
 
-<text x="60" y="112" fill="#909dab" font-size="11" text-anchor="start">질문할 때(검색·생성)</text>
+<text x="20" y="112" fill="#909dab" font-size="11" text-anchor="start">질문할 때(검색·생성)</text>
 <rect x="20" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="146">질문 임베딩</text>
 <rect x="150" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="205" y="146">가까운 조각 검색</text>
 <rect x="280" y="120" width="110" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="335" y="146">프롬프트 첨부</text>
