@@ -216,10 +216,10 @@ Next week (Week 2) we dig deep into the first stage of the lifecycle, data colle
 
 **Question 1.** A deployed churn prediction model's accuracy is slowly declining over months. Input data distribution has shifted from training time. Which lifecycle stage does this correspond to, and the response?
 
-A) Data prep stage — delete the model  
-B) Monitoring stage detects drift, retrain by cycling through data prep with new data  
-C) Deployment stage — scale up instance types  
-D) Model dev stage — adjust learning rate only  
+A) Data prep stage, by deleting the deployed model and stopping the service  
+B) Monitoring stage detects drift; retrain on new data via data prep  
+C) Deployment stage, by scaling out the endpoint to more instances  
+D) Model dev stage, by tweaking the learning rate and redeploying  
 
 **Answer: B**  
 Explanation: Performance degradation from time-based data distribution shift (drift) is detected in monitoring, and the response is cycling data prep → retrain on new data. Deleting (A) stops service, scaling instances (C) addresses throughput not accuracy, and tweaking learning rate (D) doesn't solve distribution shift.

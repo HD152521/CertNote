@@ -160,7 +160,7 @@ Decomposed into 5 steps:
 
 SAP-C03 is not a game of knowledge but of **decomposition and priority judgment**. Over 80 days you'll memorize the features of some 100 services, but that alone will never get you a pass. The hands-on technique of splitting a scenario into 5 boxes, the elimination method that removes over-engineered, under-engineered, self-built, and invalid combinations from the 4 choices, and the reflex of matching the keyword dictionary instantly without looking — these three are the weapons that actually work in the exam room.
 
-Apply today's decomposition method as-is to the practice questions of every day. After 16 weeks, even when you encounter an unfamiliar scenario in the exam room, your hand will draw the 5 boxes first. That is the real sign you'll pass. In the next article, we revisit IAM, STS, and Federation — which SAA covered lightly — at Pro depth. IAM scenarios are scattered across Domains 1, 2, and 4 on the Pro exam, so this is the review with the highest ROI.
+Apply today's decomposition method as-is to the practice questions of every day. After 16 weeks, even when you encounter an unfamiliar scenario in the exam room, your hand will draw the 5 boxes first. That is the real sign you'll pass. In the next article, we revisit IAM, STS, and Federation — which SAA covered lightly — at Pro depth. IAM scenarios are scattered across several domains on the Pro exam, so this is the review with the highest ROI.
 
 ---
 

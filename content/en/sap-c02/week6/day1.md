@@ -2,7 +2,7 @@
 
 "Migrating to the cloud" is far less clear than it sounds. Does it mean moving servers as-is, changing the database engine, or redesigning the architecture entirely? In the early 2010s, Gartner first organized cloud migration strategies into 5 Rs, and AWS has since enhanced this with Relocate and Refactor to propose a 7R framework. Today, most enterprise migration projects use these 7Rs as their decision-making language.
 
-The SAP-C02 Domain 3 (Migration & Modernization) is not simply about memorizing tool names. It's about the ability to judge "which R is correct?" in a scenario, and then immediately map that R to the corresponding tools. The 7Rs are a continuous spectrum, each with different levels of effort, cost, ROI, and risk.
+The migration and modernization area of SAP-C03 Domain 4 (Resilience, Migration, and Business Continuity) is not simply about memorizing tool names. It's about the ability to judge "which R is correct?" in a scenario, and then immediately map that R to the corresponding tools. The 7Rs are a continuous spectrum, each with different levels of effort, cost, ROI, and risk.
 
 ## 7R Framework: Understanding as a Spectrum
 

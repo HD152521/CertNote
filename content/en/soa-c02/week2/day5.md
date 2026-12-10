@@ -289,14 +289,14 @@ Explanation: No code change → Metric Filter answer. Existing log pattern (`?ER
 
 **Problem 10.** Response time SLO defined p99 < 1sec. Best alarm statistic?
 
-A) Average — whole-request mean, consistent trend, SLO evaluation stable
-B) Sum — total response time period, shows load + SLO violation
-C) p99 (Extended Statistic)
-D) Maximum — slowest single request, conservative worst-case user experience
+A) Average (mean of all requests)
+B) Sum (total response time)
+C) p99 (extended statistic)
+D) Maximum (slowest request)
 
 **Answer: C**
 
-Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox.
+Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox. Why the others are wrong: A) whole-request mean, consistent trend, SLO evaluation stable / B) total response time period, shows load + SLO violation / D) slowest single request, conservative worst-case user experience
 
 ---
 

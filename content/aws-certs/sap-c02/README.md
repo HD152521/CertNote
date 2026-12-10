@@ -185,10 +185,10 @@
 ### Week 16: 최종 복습 + 모의고사
 | 일차 | 파일 | 주제 |
 |------|------|------|
-| 월 | [week16/day1.md](week16/day1.md) | SAP-C02 도메인 1 (복잡한 조직 설계) 종합 |
-| 화 | [week16/day2.md](week16/day2.md) | SAP-C02 도메인 2 (신규 솔루션) 종합 |
-| 수 | [week16/day3.md](week16/day3.md) | SAP-C02 도메인 3 (마이그레이션) 종합 |
-| 목 | [week16/day4.md](week16/day4.md) | SAP-C02 도메인 4 (지속 개선) 종합 |
+| 월 | [week16/day1.md](week16/day1.md) | 멀티 계정·네트워크·하이브리드 종합 (C03 도메인 1·2·5) |
+| 화 | [week16/day2.md](week16/day2.md) | 신규 솔루션 설계 종합 (C03 도메인 1·3·5) |
+| 수 | [week16/day3.md](week16/day3.md) | 마이그레이션·현대화 종합 (C03 도메인 4) |
+| 목 | [week16/day4.md](week16/day4.md) | 지속적 개선 종합 (C03 도메인 3·4·5) |
 | 금 | [week16/day5.md](week16/day5.md) | 최종 모의고사 25문항 + 시험 당일 전략 |
 
 ---
