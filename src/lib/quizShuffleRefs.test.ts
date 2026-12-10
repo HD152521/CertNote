@@ -43,6 +43,37 @@ describe('scanLetterRefs', () => {
   });
 });
 
+describe('scanLetterRefs: 슬래시·가운뎃점·쉼표 목록', () => {
+  test('슬래시 목록 A/C/D 와 괄호 목록 (C/D) 를 참조로 식별한다', () => {
+    expect(letters('A/C/D는 애플리케이션 영역이라 무관하다.')).toBe('ACD');
+    expect(letters('Container Insights(C/D)는 수단이 아니다.')).toBe('CD');
+    expect(letters('PutMetricData(B)와 (C/D)')).toBe('BCD');
+    expect(letters('A와 B/D는 오답이다.')).toBe('ABD');
+  });
+  test('가운뎃점·쉼표 목록(A·C, A, C)도 식별한다', () => {
+    expect(letters('A·C는 무관하다.')).toBe('AC');
+    expect(letters('따라서 A, C는 오답이다.')).toBe('AC');
+  });
+  test('영어 슬래시 목록', () => {
+    expect(letters('A/C/D are unrelated to the bootstrap.', 'en')).toBe('ACD');
+    expect(letters('Insights (C/D) are resource metrics.', 'en')).toBe('CD');
+  });
+  test('A/B 테스트·URL·경로 같은 슬래시는 참조로 보지 않는다', () => {
+    expect(letters('A/B 테스트로 점진 배포한다')).toBe('');
+    expect(letters('Use A/B testing to compare.', 'en')).toBe('');
+    expect(letters('경로 s3://bucket/A/B/file 과 I/O')).toBe('');
+  });
+  test('슬래시 목록 글자를 한 번에 치환한다(연쇄 치환 없음)', () => {
+    const lines = make('해설: A/C/D는 무관하다. (C/D)도 같다.');
+    const b = block(lines);
+    const order = [2, 0, 3, 1]; // 새 A=옛 C, 새 B=옛 A, 새 C=옛 D, 새 D=옛 B
+    const out = applyOrderWithRefs(lines, b, order, 'ko');
+    // 옛 A→B, 옛 C→A, 옛 D→C
+    expect(out[8]).toBe('해설: B/A/C는 무관하다. (A/C)도 같다.');
+    expect(verifyShuffledWithRefs(b, out, order, 'ko')).toBeNull();
+  });
+});
+
 describe('refModeSkipReason', () => {
   test('글자 참조만 있는 문항은 섞을 수 있다', () => {
     expect(refModeSkipReason(block(make('해설: A는 틀렸다. C는 비싸다.')), 'ko')).toBeNull();
