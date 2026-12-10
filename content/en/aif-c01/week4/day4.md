@@ -75,6 +75,8 @@ The two are confusing because they resemble each other in "producing something f
 
 As a hypothetical example, an e-commerce company used Forecast to predict demand by store and by product to optimize inventory, and used Personalize to provide per-user recommendations. Both were implemented with managed APIs without a data science team. If it is "predict a future figure," it is Forecast, and if it is "personalized recommendations for users," it is Personalize.
 
+![Personalize turns user interaction history into per-user item lists, while Forecast turns dated past numbers into future numbers](/diagrams/en/aif-c01-w4-personalize-vs-forecast.svg)
+
 ## Amazon Q: AWS's Generative AI Assistant
 
 **Amazon Q** is a generative AI-based assistant. It splits into two branches by purpose.

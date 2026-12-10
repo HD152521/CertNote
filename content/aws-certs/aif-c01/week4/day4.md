@@ -75,6 +75,8 @@ Lex   : "어디에서 출발하시나요?"          ← 빈 슬롯을 되묻는�
 
 가상의 사례로, 한 이커머스 기업은 Forecast 로 매장별·상품별 수요를 예측해 재고를 최적화하고, Personalize 로 사용자별 추천을 제공했다. 둘 다 데이터 과학팀 없이 관리형 API 로 구현했다. "미래 수치를 예측"이면 Forecast, "사용자에게 맞춤 추천"이면 Personalize 다.
 
+![Personalize 는 사용자 상호작용 기록으로 사용자별 아이템 목록을, Forecast 는 날짜가 붙은 과거 수치로 미래 숫자를 내놓는다](/diagrams/aif-c01-w4-personalize-vs-forecast.svg)
+
 ## Amazon Q: AWS의 생성형 AI 비서
 
 **Amazon Q** 는 생성형 AI 기반의 비서(어시스턴트)다. 용도에 따라 두 갈래로 나뉜다.
