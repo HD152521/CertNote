@@ -311,11 +311,11 @@ ECS Copilot은 ECS Fargate를 사용하면서 CloudFormation 복잡성을 숨기
 
 A) EC2 + ALB + Auto Scaling Group  
 B) ECS Fargate + Application Auto Scaling  
-C) AWS App Runner  
-D) Lightsail Containers  
+C) Lightsail Containers  
+D) AWS App Runner  
 
-**정답: C**  
-해설: App Runner가 추상화 최상위이며 인프라 설정 없이 자동 스케일링을 지원한다. Lightsail Containers(D)는 Auto Scaling을 지원하지 않으므로 시험 함정 답이다. ECS Fargate(B)는 Task Definition, ALB, Target Group 등 복잡한 설정이 필요하다.
+**정답: D**  
+해설: App Runner가 추상화 최상위이며 인프라 설정 없이 자동 스케일링을 지원한다. Lightsail Containers(C)는 Auto Scaling을 지원하지 않으므로 시험 함정 답이다. ECS Fargate(B)는 Task Definition, ALB, Target Group 등 복잡한 설정이 필요하다.
 
 ---
 
@@ -334,11 +334,11 @@ D) Service 생성 시 `AutoDeploymentsEnabled: true` 설정
 **문제 3.** App Runner에서 VPC 안의 RDS PostgreSQL에 접근하려면 어떤 구성이 필요한가?
 
 A) VPC Peering 설정  
-B) VPC Connector 생성 + Service에 연결 (아웃바운드 전용)  
-C) NAT Gateway를 통한 우회  
-D) Lambda 프록시 함수 생성  
+B) Lambda 프록시 함수 생성  
+C) VPC Connector 생성 + Service에 연결 (아웃바운드 전용)  
+D) NAT Gateway를 통한 우회  
 
-**정답: B**  
+**정답: C**  
 해설: VPC Connector가 App Runner에서 VPC 내부 리소스(RDS, ElastiCache)로의 아웃바운드 연결을 제공한다. VPC Connector는 단방향—App Runner → VPC 방향만 가능하다. VPC에서 App Runner로의 인바운드는 Private Ingress(VPC Ingress Connection)를 사용해야 한다.
 
 ---

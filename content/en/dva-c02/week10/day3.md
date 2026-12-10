@@ -134,17 +134,17 @@ Explanation: 2016 CloudWatch Events evolved 2019 into **EventBridge** (rebranded
 
 **Question 4.** EventBridge's decisive distinction from SNS:
 
-A) EventBridge faster
+A) SNS can't invoke Lambda
 
 B) EventBridge inspects event content, routes to matching targets (content-based routing)
 
-C) SNS can't invoke Lambda
+C) EventBridge faster
 
 D) EventBridge free
 
 **Answer: B**
 
-Explanation: SNS broadcasts same message to all topic subscribers. **EventBridge** inspects event *content* (pattern: bucket name is X, object size > 1MB) and routes only to matching targets — **content-based routing**. Bus-level filtering prevents uninterested targets from waking, saving cost. C) SNS can invoke Lambda.
+Explanation: SNS broadcasts same message to all topic subscribers. **EventBridge** inspects event *content* (pattern: bucket name is X, object size > 1MB) and routes only to matching targets — **content-based routing**. Bus-level filtering prevents uninterested targets from waking, saving cost. A) SNS can invoke Lambda.
 
 ---
 
@@ -182,14 +182,14 @@ Explanation: "Monday 8 AM" is calendar/specific-time, so **`cron(...)`**. `rate(
 
 **Question 7.** Filter/transform SQS messages and send to Step Functions without Lambda plumbing code, declaratively:
 
-A) EventBridge Pipes
+A) SNS fanout
 
-B) SNS fanout
+B) EventBridge Pipes
 
-C) CloudWatch Logs Subscription Filter
+C) Kinesis Data Analytics
 
-D) Kinesis Data Analytics
+D) CloudWatch Logs Subscription Filter
 
-**Answer: A**
+**Answer: B**
 
-Explanation: **EventBridge Pipes** connects source (SQS) to target (Step Functions) point-to-point with filter/enrichment, replacing manual Lambda glue with declarative config. C) Subscription Filter is CloudWatch Logs specific; B) SNS scope/integration different.
+Explanation: **EventBridge Pipes** connects source (SQS) to target (Step Functions) point-to-point with filter/enrichment, replacing manual Lambda glue with declarative config. D) Subscription Filter is CloudWatch Logs specific; A) SNS scope/integration different.

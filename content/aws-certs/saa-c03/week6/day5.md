@@ -208,49 +208,49 @@ EventBridge (스케줄 / 이벤트)
 
 **문제 1.** Lambda 함수가 평소에는 소량의 요청만 처리하지만, 매일 오전 9시에 수백 명이 동시에 접속해 콜드 스타트로 인한 응답 지연 SLA를 위반한다. 가장 적합한 해결책은?
 
-A) Reserved Concurrency를 높게 설정해서 다른 함수의 간섭을 차단한다
-B) Provisioned Concurrency를 설정하고 Application Auto Scaling으로 오전 8시 55분에 스케일 업한다
+A) Provisioned Concurrency를 설정하고 Application Auto Scaling으로 오전 8시 55분에 스케일 업한다
+B) Lambda 함수를 EC2 기반으로 마이그레이션한다
 C) Lambda 함수의 메모리를 최대(10GB)로 올려 초기화 시간을 단축한다
-D) Lambda 함수를 EC2 기반으로 마이그레이션한다
+D) Reserved Concurrency를 높게 설정해서 다른 함수의 간섭을 차단한다
 
-**정답: B**
-해설: Provisioned Concurrency는 워밍된 실행 환경을 미리 준비해 콜드 스타트를 0ms로 만든다. Application Auto Scaling을 사용하면 오전 8시 55분에 자동으로 Provisioned Concurrency를 늘리고, 피크 이후 줄일 수 있다. Reserved Concurrency(A)는 격리 목적이고 콜드 스타트를 해결하지 않는다. 메모리 증가(C)는 콜드 스타트를 줄이지만 근본 해결책이 아니다.
+**정답: A**
+해설: Provisioned Concurrency는 워밍된 실행 환경을 미리 준비해 콜드 스타트를 0ms로 만든다. Application Auto Scaling을 사용하면 오전 8시 55분에 자동으로 Provisioned Concurrency를 늘리고, 피크 이후 줄일 수 있다. Reserved Concurrency(D)는 격리 목적이고 콜드 스타트를 해결하지 않는다. 메모리 증가(C)는 콜드 스타트를 줄이지만 근본 해결책이 아니다.
 
 ---
 
 **문제 2.** 외부 SaaS 파트너에게 API를 제공하면서 파트너별로 월 10,000 요청으로 사용량을 제한하고, 초과 시 요청을 차단하며, 파트너별 사용량 대시보드를 제공해야 한다. 가장 적합한 API Gateway 유형과 기능은?
 
 A) HTTP API + Lambda Authorizer
-B) REST API + Usage Plan + API Key
-C) WebSocket API + $connect 핸들러
+B) WebSocket API + $connect 핸들러
+C) REST API + Usage Plan + API Key
 D) HTTP API + JWT Authorizer
 
-**정답: B**
-해설: API Key와 Usage Plan은 REST API의 고유 기능이다. Usage Plan에서 Throttle(초당 요청 제한)과 Quota(기간별 총 요청 수 제한)를 설정하고, 파트너별 API Key와 연결한다. Usage Plan은 파트너별 사용량 추적 데이터도 제공한다. HTTP API(A, D)는 API Key와 Usage Plan을 지원하지 않는다. WebSocket(C)은 실시간 양방향 통신용이다.
+**정답: C**
+해설: API Key와 Usage Plan은 REST API의 고유 기능이다. Usage Plan에서 Throttle(초당 요청 제한)과 Quota(기간별 총 요청 수 제한)를 설정하고, 파트너별 API Key와 연결한다. Usage Plan은 파트너별 사용량 추적 데이터도 제공한다. HTTP API(A, D)는 API Key와 Usage Plan을 지원하지 않는다. WebSocket(B)은 실시간 양방향 통신용이다.
 
 ---
 
 **문제 3.** 주문 처리 시스템에서 결제 청구, 재고 차감, 배송 요청 세 단계가 순서대로 실행되어야 한다. 결제 청구는 정확히 한 번만 실행되어야 하고, 어떤 단계든 실패하면 이전 단계를 취소(환불, 재고 복원)해야 한다. 가장 적합한 아키텍처는?
 
-A) SQS FIFO → Lambda 체인 → 각 Lambda가 다음 Lambda를 동기 호출
-B) Step Functions Standard + Saga 패턴 (Retry + Catch로 보상 트랜잭션)
+A) Step Functions Standard + Saga 패턴 (Retry + Catch로 보상 트랜잭션)
+B) EventBridge 이벤트 체인 (각 서비스가 이벤트를 발행하고 구독)
 C) Step Functions Express (고처리량, 비용 효율적)
-D) EventBridge 이벤트 체인 (각 서비스가 이벤트를 발행하고 구독)
+D) SQS FIFO → Lambda 체인 → 각 Lambda가 다음 Lambda를 동기 호출
 
-**정답: B**
-해설: 결제 청구의 exactly-once 보장 → Step Functions Standard(at-least-once가 아닌 exactly-once). 실패 시 보상 트랜잭션(환불, 재고 복원) → Saga 패턴(Catch + 보상 트랜잭션 상태). Express(C)는 at-least-once로 결제가 중복 실행될 수 있다. SQS Lambda 체인(A)은 정확한 실행 순서와 보상 트랜잭션 관리가 복잡하다. EventBridge 체인(D)은 실행 상태 추적과 보상이 어렵다.
+**정답: A**
+해설: 결제 청구의 exactly-once 보장 → Step Functions Standard(at-least-once가 아닌 exactly-once). 실패 시 보상 트랜잭션(환불, 재고 복원) → Saga 패턴(Catch + 보상 트랜잭션 상태). Express(C)는 at-least-once로 결제가 중복 실행될 수 있다. SQS Lambda 체인(D)은 정확한 실행 순서와 보상 트랜잭션 관리가 복잡하다. EventBridge 체인(B)은 실행 상태 추적과 보상이 어렵다.
 
 ---
 
 **문제 4.** 실시간 협업 문서 편집 서비스를 구축한다. 여러 사용자가 같은 문서를 편집할 때, 한 사용자의 변경사항이 다른 사용자들에게 즉시 전달되어야 한다. 가장 적합한 AWS 아키텍처는?
 
-A) REST API Gateway + 클라이언트 폴링(1초마다 변경사항 확인)
+A) AppSync GraphQL + Subscription
 B) API Gateway WebSocket + Lambda ($connect에서 connectionId 저장, 변경 시 모든 연결에 push)
-C) AppSync GraphQL + Subscription
-D) SNS + 클라이언트가 HTTP Long Polling
+C) SNS + 클라이언트가 HTTP Long Polling
+D) REST API Gateway + 클라이언트 폴링(1초마다 변경사항 확인)
 
-**정답: C**
-해설: AppSync GraphQL Subscription(C)은 관리형 실시간 WebSocket 연결을 제공하고, DynamoDB 변경을 자동으로 클라이언트에 push할 수 있다. 인프라 관리가 적고 GraphQL 쿼리와 실시간을 통합한다. API Gateway WebSocket(B)도 유효하지만 connectionId 관리와 push 로직을 직접 구현해야 한다. 폴링(A, D)은 실시간이 아니고 불필요한 요청이 많다.
+**정답: A**
+해설: AppSync GraphQL Subscription(A)은 관리형 실시간 WebSocket 연결을 제공하고, DynamoDB 변경을 자동으로 클라이언트에 push할 수 있다. 인프라 관리가 적고 GraphQL 쿼리와 실시간을 통합한다. API Gateway WebSocket(B)도 유효하지만 connectionId 관리와 push 로직을 직접 구현해야 한다. 폴링(D, C)은 실시간이 아니고 불필요한 요청이 많다.
 
 ---
 
@@ -258,10 +258,10 @@ D) SNS + 클라이언트가 HTTP Long Polling
 
 A) NAT Gateway만 설정하면 인터넷을 통해 ECR 접근 가능
 B) `com.amazonaws.region.ecr.dkr` VPC Endpoint 하나만 설정
-C) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endpoint
-D) ECR Public Registry를 사용해 VPC Endpoint 없이 접근
+C) ECR Public Registry를 사용해 VPC Endpoint 없이 접근
+D) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endpoint
 
-**정답: C**
+**정답: D**
 해설: ECR 프라이빗 VPC 접근에는 세 가지 Endpoint가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송, S3 Gateway Endpoint는 ECR이 이미지 레이어를 S3에 저장하기 때문에 필수다. 하나라도 없으면 이미지 pull이 실패한다. A는 인터넷 경유이므로 요구사항 불충족.
 
 ---
@@ -269,36 +269,36 @@ D) ECR Public Registry를 사용해 VPC Endpoint 없이 접근
 **문제 6.** EKS 클러스터에서 결제 서비스 Pod는 Secrets Manager에, 로그 수집 Pod는 CloudWatch에만 접근해야 한다. 두 Pod가 같은 노드에서 실행될 때 Pod 단위로 IAM 권한을 부여하는 방법은?
 
 A) EC2 노드 Instance Profile에 두 권한 모두 부여
-B) 각 Pod의 환경변수에 IAM 액세스 키를 설정
-C) IRSA로 각 Pod의 Service Account에 별도 IAM Role을 연결
+B) IRSA로 각 Pod의 Service Account에 별도 IAM Role을 연결
+C) 각 Pod의 환경변수에 IAM 액세스 키를 설정
 D) Kubernetes Secret에 IAM 자격증명을 저장
 
-**정답: C**
-해설: IRSA는 OIDC 토큰을 통해 Pod별로 독립된 IAM Role을 사용하게 한다. 같은 노드에 있어도 각 Pod는 자신의 Service Account에 연결된 Role의 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 권한을 모두 갖게 되어 최소 권한 위반. B와 D는 자격증명 노출 위험이 있고 자동 갱신이 안 된다.
+**정답: B**
+해설: IRSA는 OIDC 토큰을 통해 Pod별로 독립된 IAM Role을 사용하게 한다. 같은 노드에 있어도 각 Pod는 자신의 Service Account에 연결된 Role의 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 권한을 모두 갖게 되어 최소 권한 위반. C와 D는 자격증명 노출 위험이 있고 자동 갱신이 안 된다.
 
 ---
 
 **문제 7.** S3 버킷에 매일 밤 100만 개의 새 파일이 업로드된다. 각 파일을 독립적으로 처리해 결과를 DynamoDB에 저장해야 하며, 처리 실패율이 5%를 넘으면 전체 작업을 중단하고 알림을 보내야 한다. 가장 적합한 아키텍처는?
 
-A) EventBridge 스케줄 → Lambda (순차 처리)
-B) S3 이벤트 → SQS → Lambda (병렬 처리, 100만 개)
-C) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
-D) AWS Batch + ECS Fargate
+A) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
+B) AWS Batch + ECS Fargate
+C) S3 이벤트 → SQS → Lambda (병렬 처리, 100만 개)
+D) EventBridge 스케줄 → Lambda (순차 처리)
 
-**정답: C**
-해설: Step Functions Distributed Map은 최대 10,000개의 병렬 자식 워크플로를 실행하며, S3 파일 목록을 직접 입력으로 받을 수 있다. `ToleratedFailurePercentage=5`로 실패율 5% 초과 시 전체 실행을 실패로 처리하고, CloudWatch Events로 알림을 트리거할 수 있다. A는 순차 처리로 100만 개 처리가 너무 오래 걸린다. B는 SQS + Lambda도 가능하지만 실패율 임계치 제어가 복잡하다. D는 배치 컴퓨팅에 적합하지만 실패율 제어 로직을 직접 구현해야 한다.
+**정답: A**
+해설: Step Functions Distributed Map은 최대 10,000개의 병렬 자식 워크플로를 실행하며, S3 파일 목록을 직접 입력으로 받을 수 있다. `ToleratedFailurePercentage=5`로 실패율 5% 초과 시 전체 실행을 실패로 처리하고, CloudWatch Events로 알림을 트리거할 수 있다. D는 순차 처리로 100만 개 처리가 너무 오래 걸린다. C는 SQS + Lambda도 가능하지만 실패율 임계치 제어가 복잡하다. B는 배치 컴퓨팅에 적합하지만 실패율 제어 로직을 직접 구현해야 한다.
 
 ---
 
 **문제 8.** 보험 청구 처리 시스템에서 고객이 청구서를 제출하면, 검토자가 5 영업일 내에 승인 또는 거부를 해야 한다. 검토자가 응답하지 않으면 에스컬레이션 이메일을 보내야 한다. 이 워크플로를 구현하는 가장 적합한 방법은?
 
-A) SQS + Lambda (5일마다 DLQ 확인)
-B) Step Functions Standard + waitForTaskToken + TimeoutSeconds(5일=432,000초) + Catch(States.Timeout → 에스컬레이션)
-C) EventBridge 스케줄러로 5일 후 알림 Lambda 실행
-D) Step Functions Express + waitForTaskToken
+A) EventBridge 스케줄러로 5일 후 알림 Lambda 실행
+B) Step Functions Express + waitForTaskToken
+C) Step Functions Standard + waitForTaskToken + TimeoutSeconds(5일=432,000초) + Catch(States.Timeout → 에스컬레이션)
+D) SQS + Lambda (5일마다 DLQ 확인)
 
-**정답: B**
-해설: waitForTaskToken은 외부 시스템이나 사람의 응답을 기다리는 패턴이다. Step Functions Standard로 최대 1년까지 대기 가능(Express는 5분 한계 — D는 오답). `TimeoutSeconds`를 5일(432,000초)로 설정하면 응답 없을 때 `States.Timeout` 오류가 발생하고, `Catch`로 에스컬레이션 Lambda를 호출한다(`HeartbeatSeconds`는 작업자가 `SendTaskHeartbeat`를 주기적으로 보내는 용도이지 응답 기한 설정이 아니다. 영업일 계산이 필요하면 별도 로직이 필요하다). A는 5일 간격 폴링이 복잡하고 상태 관리가 어렵다. C는 단순하지만 워크플로 상태 추적이 불가능하다.
+**정답: C**
+해설: waitForTaskToken은 외부 시스템이나 사람의 응답을 기다리는 패턴이다. Step Functions Standard로 최대 1년까지 대기 가능(Express는 5분 한계 — B는 오답). `TimeoutSeconds`를 5일(432,000초)로 설정하면 응답 없을 때 `States.Timeout` 오류가 발생하고, `Catch`로 에스컬레이션 Lambda를 호출한다(`HeartbeatSeconds`는 작업자가 `SendTaskHeartbeat`를 주기적으로 보내는 용도이지 응답 기한 설정이 아니다. 영업일 계산이 필요하면 별도 로직이 필요하다). D는 5일 간격 폴링이 복잡하고 상태 관리가 어렵다. A는 단순하지만 워크플로 상태 추적이 불가능하다.
 
 ---
 
@@ -306,11 +306,11 @@ D) Step Functions Express + waitForTaskToken
 
 A) EKS + Managed Node Groups + Helm
 B) ECS + Fargate + ALB
-C) ECS + EC2 Launch Type + ASG
-D) EKS + Fargate Profiles
+C) EKS + Fargate Profiles
+D) ECS + EC2 Launch Type + ASG
 
 **정답: B**
-해설: ECS는 Kubernetes보다 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ALB와 ECS Service의 통합으로 트래픽 분산과 자동 스케일링을 쉽게 구성할 수 있다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드(ASG)를 직접 관리해야 해서 운영 부담이 크다.
+해설: ECS는 Kubernetes보다 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ALB와 ECS Service의 통합으로 트래픽 분산과 자동 스케일링을 쉽게 구성할 수 있다. A와 C는 Kubernetes 학습 곡선이 있다. D는 EC2 노드(ASG)를 직접 관리해야 해서 운영 부담이 크다.
 
 ---
 
@@ -328,13 +328,13 @@ D) 테넌트별 ECS Fargate 서비스 배포 + Task Role로 격리
 
 **문제 11.** Lambda 함수가 비동기로 호출되어 이미지를 처리한다. 처리에 실패한 이미지 이벤트를 캡처해서 재처리하고, 성공적으로 처리된 이미지는 별도 EventBridge 버스로 후속 파이프라인을 시작해야 한다. 가장 적합한 구성은?
 
-A) DLQ(Dead Letter Queue)를 SQS로 설정해서 실패 이벤트만 처리
-B) Lambda Destinations 설정: 성공 → EventBridge, 실패 → SQS
-C) Lambda 내부에서 try/catch로 성공 시 EventBridge put-events, 실패 시 SQS send-message
-D) CloudWatch Logs Insights로 실패 패턴을 분석하고 수동 재처리
+A) CloudWatch Logs Insights로 실패 패턴을 분석하고 수동 재처리
+B) DLQ(Dead Letter Queue)를 SQS로 설정해서 실패 이벤트만 처리
+C) Lambda Destinations 설정: 성공 → EventBridge, 실패 → SQS
+D) Lambda 내부에서 try/catch로 성공 시 EventBridge put-events, 실패 시 SQS send-message
 
-**정답: B**
-해설: Lambda Destinations는 성공과 실패 모두를 처리할 수 있다. 성공 시 EventBridge로 후속 파이프라인을 시작하고, 실패 시 SQS로 재처리 큐에 넣는다. DLQ(A)는 실패만 처리 가능하고 성공 대상을 설정할 수 없다. C는 가능하지만 애플리케이션 코드에 인프라 라우팅 로직이 포함되어 관리가 복잡하다. D는 자동화가 아니다.
+**정답: C**
+해설: Lambda Destinations는 성공과 실패 모두를 처리할 수 있다. 성공 시 EventBridge로 후속 파이프라인을 시작하고, 실패 시 SQS로 재처리 큐에 넣는다. DLQ(B)는 실패만 처리 가능하고 성공 대상을 설정할 수 없다. D는 가능하지만 애플리케이션 코드에 인프라 라우팅 로직이 포함되어 관리가 복잡하다. A는 자동화가 아니다.
 
 ---
 

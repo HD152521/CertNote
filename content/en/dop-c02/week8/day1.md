@@ -234,14 +234,14 @@ Next we'll see StackSets extending these patterns to thousands of accounts and m
 
 **Question 1.** A company runs 200 microservices of infrastructure in a single CloudFormation stack. An IAM change for one service locks the entire stack in UPDATE_IN_PROGRESS for 30 minutes. What is the most appropriate way to solve this?
 
-A) Create 50 child stacks as nested stacks
-B) Split the stack by domain and connect them with cross-stack Export/Import
-C) Migrate to Terraform
-D) Block changes with a stack policy
+A) Block changes with a stack policy
+B) Create 50 child stacks as nested stacks
+C) Split the stack by domain and connect them with cross-stack Export/Import
+D) Migrate to Terraform
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A nested stack is evaluated within a single parent stack transaction even as children grow, so the problem (lack of change impact isolation) is not solved. Cross-stack has independent lifecycles, so one service change does not block another service deployment. This applies the coupling-cohesion principle. A Terraform migration (C) is costly, does not solve the root problem, and loses CFN governance assets (StackSets, Service Catalog). A stack policy (D) is change protection, not an isolation tool.
+Explanation: A nested stack is evaluated within a single parent stack transaction even as children grow, so the problem (lack of change impact isolation) is not solved. Cross-stack has independent lifecycles, so one service change does not block another service deployment. This applies the coupling-cohesion principle. A Terraform migration (D) is costly, does not solve the root problem, and loses CFN governance assets (StackSets, Service Catalog). A stack policy (A) is change protection, not an isolation tool.
 
 ---
 
@@ -261,13 +261,13 @@ Explanation: The value of an export that is in use cannot be changed. Recreating
 **Question 3.** Which of the following is a correct statement about the dynamic reference `'{{resolve:secretsmanager:prod/db:SecretString:password}}'`?
 
 A) When Secrets Manager rotates, the RDS password is synchronized automatically
-B) Drift detection automatically detects changes to the secret value
-C) At stack deployment time, the CloudFormation service role fetches it with a GetSecretValue call and injects it, and no plaintext remains in the template/change set
-D) The decrypted plaintext is stored inside the template saved in S3
+B) The decrypted plaintext is stored inside the template saved in S3
+C) Drift detection automatically detects changes to the secret value
+D) At stack deployment time, the CloudFormation service role fetches it with a GetSecretValue call and injects it, and no plaintext remains in the template/change set
 
-**Answer: C**
+**Answer: D**
 
-Explanation: A dynamic reference is a fetch mechanism. At stack creation/update time, it is fetched from the external service and injected temporarily. Rotation synchronization (A) requires a separate `SecretTargetAttachment` + a rotation Lambda. Drift detection (B) only compares the `'{{resolve:...}}'` string in the template, so it cannot catch a change in the secret value — catching rotation events with EventBridge is the standard. The key security benefit of dynamic references is that plaintext is never stored in the template/change set/S3.
+Explanation: A dynamic reference is a fetch mechanism. At stack creation/update time, it is fetched from the external service and injected temporarily. Rotation synchronization (A) requires a separate `SecretTargetAttachment` + a rotation Lambda. Drift detection (C) only compares the `'{{resolve:...}}'` string in the template, so it cannot catch a change in the secret value — catching rotation events with EventBridge is the standard. The key security benefit of dynamic references is that plaintext is never stored in the template/change set/S3.
 
 ---
 
@@ -286,14 +286,14 @@ Explanation: Permissions (IAM) and change protection (stack policy) are differen
 
 **Question 5.** What is the most complete combination to protect a prod RDS instance?
 
-A) DeletionPolicy: Retain only
-B) Termination protection only
-C) DeletionPolicy: Snapshot + UpdateReplacePolicy: Snapshot + a stack policy that denies Replace/Delete + termination protection
-D) Deny RDS DeleteDBInstance with an IAM policy
+A) Deny RDS DeleteDBInstance with an IAM policy
+B) DeletionPolicy: Snapshot + UpdateReplacePolicy: Snapshot + a stack policy that denies Replace/Delete + termination protection
+C) Termination protection only
+D) DeletionPolicy: Retain only
 
-**Answer: C**
+**Answer: B**
 
-Explanation: All four work at different points in time. DeletionPolicy applies when the stack is deleted, UpdateReplacePolicy applies when a property change causes replacement (for example, an engine change), the stack policy applies at the entry point of the Update API, and termination protection blocks the DeleteStack API call itself. With a single policy, a bypass path always exists. This is the defense in depth principle. A is weak against replacement caused by an engine change, B has no update protection, and D is weak against changes made through the stack (CFN bypasses IAM).
+Explanation: All four work at different points in time. DeletionPolicy applies when the stack is deleted, UpdateReplacePolicy applies when a property change causes replacement (for example, an engine change), the stack policy applies at the entry point of the Update API, and termination protection blocks the DeleteStack API call itself. With a single policy, a bypass path always exists. This is the defense in depth principle. D is weak against replacement caused by an engine change, C has no update protection, and A is weak against changes made through the stack (CFN bypasses IAM).
 
 ---
 

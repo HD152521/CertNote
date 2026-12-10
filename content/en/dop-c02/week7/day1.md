@@ -265,13 +265,13 @@ In the next article we look at the alternatives to SAM: **Serverless Framework**
 
 **Question 1.** What is the actual behavior of the first line of a SAM Template, `Transform: AWS::Serverless-2016-10-31`?
 
-A) Expands SAM pseudo-resources into CFN native resources via a CloudFormation Macro
-B) Converts Lambda code to Python
-C) Automatically creates an IAM Role at deployment
-D) Triggers sam build
+A) Triggers sam build
+B) Automatically creates an IAM Role at deployment
+C) Expands SAM pseudo-resources into CFN native resources via a CloudFormation Macro
+D) Converts Lambda code to Python
 
-**Answer: A**
-Explanation: Transform is the CloudFormation macro mechanism (2016), where a separate Lambda macro rewrites the template before it reaches the CFN engine. `AWS::Serverless::Function` is expanded after macro processing into 6-8 real resources such as `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission`. B is unrelated to code conversion, C is just one result of macro processing and not the role of the macro itself, and D is a separate step of the sam CLI. You can check the expanded result in the CFN console's "Processed template" tab.
+**Answer: C**
+Explanation: Transform is the CloudFormation macro mechanism (2016), where a separate Lambda macro rewrites the template before it reaches the CFN engine. `AWS::Serverless::Function` is expanded after macro processing into 6-8 real resources such as `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission`. D is unrelated to code conversion, B is just one result of macro processing and not the role of the macro itself, and A is a separate step of the sam CLI. You can check the expanded result in the CFN console's "Processed template" tab.
 
 ---
 
@@ -289,24 +289,24 @@ Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's 
 
 **Question 3.** How would you configure SAM so that a new Lambda version receives only 10% of traffic for 30 minutes and is rolled back immediately if a 5xx alarm fires?
 
-A) `DeploymentPreference: AllAtOnce` + Alarm
-B) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
-C) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm attached
-D) sam sync --watch
+A) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm attached
+B) `DeploymentPreference: AllAtOnce` + Alarm
+C) sam sync --watch
+D) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
 
-**Answer: C**
-Explanation: The Canary pattern is two stages: "first N% → wait a set time → 100%." Canary10Percent30Minutes runs at 10% for 30 minutes and then jumps to 100%. Linear (B) is multi-stage, continuously increasing 10% at 1/10-minute intervals, so its meaning differs from the scenario's "10% for 30 minutes then 100%." AllAtOnce (A) is 100% immediately. sam sync (D) is for development speed-up and has nothing to do with traffic shifting. When an Alarm is attached, CodeDeploy automatically rolls back to the previous Version the moment it fires.
+**Answer: A**
+Explanation: The Canary pattern is two stages: "first N% → wait a set time → 100%." Canary10Percent30Minutes runs at 10% for 30 minutes and then jumps to 100%. Linear (D) is multi-stage, continuously increasing 10% at 1/10-minute intervals, so its meaning differs from the scenario's "10% for 30 minutes then 100%." AllAtOnce (B) is 100% immediately. sam sync (C) is for development speed-up and has nothing to do with traffic shifting. When an Alarm is attached, CodeDeploy automatically rolls back to the previous Version the moment it fires.
 
 ---
 
 **Question 4.** What is the benefit that the two flags of `sam build --use-container --cached` provide together?
 
-A) Building in the Lambda runtime container guarantees native dependency compatibility + reusing unchanged dependencies shortens build time
+A) Automatic Canary activation
 B) Cost savings
-C) Automatic IAM permission grants
-D) Automatic Canary activation
+C) Building in the Lambda runtime container guarantees native dependency compatibility + reusing unchanged dependencies shortens build time
+D) Automatic IAM permission grants
 
-**Answer: A**
+**Answer: C**
 Explanation: A common problem is Python `.so` files built on macOS/Windows being incompatible with Lambda's Linux glibc (the 2022 SaaS case). `--use-container` solves this by building in the same container image as the Lambda runtime. `--cached` reuses the dependency layer if requirements haven't changed. Build time is cut to 1/2-1/3. B/C/D are unrelated.
 
 ---

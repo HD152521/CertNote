@@ -55,25 +55,25 @@ Q6. 서비스 간 통신
 
 **문제 1.** 한 글로벌 핀테크가 AWS·GCP·온프레미스 3개 환경에 동일한 K8s 워크로드를 배포한다. AWS에서는 컨트롤 플레인 운영(etcd 백업, 버전 업그레이드)의 부담을 줄이고, 동일한 매니페스트를 다른 환경에도 그대로 적용할 수 있어야 한다. 가장 적합한 조합은?
 
-A) ECS Fargate + Capacity Provider
+A) App Runner + GitHub 자동 배포
 B) EKS + Managed Node Group (또는 EKS Auto Mode)
-C) App Runner + GitHub 자동 배포
-D) ECS Anywhere
+C) ECS Anywhere
+D) ECS Fargate + Capacity Provider
 
 **정답: B**
-해설: 두 가지 키워드를 분해해야 한다. "K8s 표준 + 멀티 클라우드 이식성" = EKS(K8s API). "컨트롤 플레인 운영 부담 최소" = AWS 매니지드 컨트롤 플레인 = EKS. A·D는 AWS 독자 API라 이식성이 깨짐. C는 PaaS로 K8s 매니페스트 호환 없음. 분기 판단: 같은 시나리오에서 "AWS에서만 운영, 운영 부담 최소"로 바뀌면 ECS Fargate가 답이 된다. 추가: 운영 부담을 더 줄이려면 EKS Auto Mode(2024) 검토.
+해설: 두 가지 키워드를 분해해야 한다. "K8s 표준 + 멀티 클라우드 이식성" = EKS(K8s API). "컨트롤 플레인 운영 부담 최소" = AWS 매니지드 컨트롤 플레인 = EKS. D·C는 AWS 독자 API라 이식성이 깨짐. A는 PaaS로 K8s 매니페스트 호환 없음. 분기 판단: 같은 시나리오에서 "AWS에서만 운영, 운영 부담 최소"로 바뀌면 ECS Fargate가 답이 된다. 추가: 운영 부담을 더 줄이려면 EKS Auto Mode(2024) 검토.
 
 ---
 
 **문제 2.** 한 회사가 EKS 클러스터를 30개 운영한다. 각 클러스터의 Pod이 S3·DynamoDB에 Pod별 최소 권한으로 접근해야 한다. 동일한 IAM Role을 모든 클러스터에서 재사용하기 쉬운 방법은?
 
-A) EC2 Instance Profile에 권한 부여
-B) IRSA (IAM Roles for Service Accounts)
-C) EKS Pod Identity
+A) EKS Pod Identity
+B) EC2 Instance Profile에 권한 부여
+C) IRSA (IAM Roles for Service Accounts)
 D) Pod 환경 변수로 Access Key Secret 주입
 
-**정답: C**
-해설: "Pod별 IAM"은 IRSA·Pod Identity 둘 다 만족하지만, "다중 클러스터 권한 재사용"이 결정적 분기다. IRSA는 클러스터마다 OIDC Provider를 IAM에 등록하고 Trust Policy도 클러스터별. Pod Identity는 단일 principal(`pods.eks.amazonaws.com`)을 신뢰해 같은 Role을 모든 클러스터에서 재사용 가능. A는 노드 위의 모든 Pod이 권한 공유로 최소 권한 위반. D는 키 노출 위험. 분기: "OIDC 표준 호환·멀티 클라우드 친화"가 강조되면 IRSA가 답.
+**정답: A**
+해설: "Pod별 IAM"은 IRSA·Pod Identity 둘 다 만족하지만, "다중 클러스터 권한 재사용"이 결정적 분기다. IRSA는 클러스터마다 OIDC Provider를 IAM에 등록하고 Trust Policy도 클러스터별. Pod Identity는 단일 principal(`pods.eks.amazonaws.com`)을 신뢰해 같은 Role을 모든 클러스터에서 재사용 가능. B는 노드 위의 모든 Pod이 권한 공유로 최소 권한 위반. D는 키 노출 위험. 분기: "OIDC 표준 호환·멀티 클라우드 친화"가 강조되면 IRSA가 답.
 
 ---
 
@@ -91,25 +91,25 @@ D) Cluster Autoscaler + ASG
 
 **문제 4.** ECS Fargate 백오피스 API. 평균 5 Task로 충분하지만 캠페인 때 30 Task까지 폭증. 1년 약정 가능, 일부 Task 회수 허용. 비용 최적 구성은?
 
-A) FARGATE On-Demand 100% + EC2 Instance Savings Plans
-B) FARGATE_SPOT 100%
-C) Compute Savings Plans 5 Task 약정 + Capacity Provider(base=2 FARGATE + FARGATE_SPOT 80%)
-D) EC2 Launch Type + Reserved Instance
+A) Compute Savings Plans 5 Task 약정 + Capacity Provider(base=2 FARGATE + FARGATE_SPOT 80%)
+B) EC2 Launch Type + Reserved Instance
+C) FARGATE On-Demand 100% + EC2 Instance Savings Plans
+D) FARGATE_SPOT 100%
 
-**정답: C**
-해설: 두 트래픽 특성(안정 5 Task baseline + 가변 spike)을 두 할인 레버로 매칭. SP로 baseline 약정, 그 위 가변은 Spot. base=2로 Spot 회수 시 최소 가용성. A는 EC2 Instance SP가 Fargate에 적용 안 됨. B는 전부 Spot이라 동시 회수 위험. D는 EC2 RI는 가변 spike에 비효율. 함정: Spot과 SP를 같이 못 쓴다는 오해. 둘은 다른 자원에 적용되어 공존.
+**정답: A**
+해설: 두 트래픽 특성(안정 5 Task baseline + 가변 spike)을 두 할인 레버로 매칭. SP로 baseline 약정, 그 위 가변은 Spot. base=2로 Spot 회수 시 최소 가용성. C는 EC2 Instance SP가 Fargate에 적용 안 됨. D는 전부 Spot이라 동시 회수 위험. B는 EC2 RI는 가변 spike에 비효율. 함정: Spot과 SP를 같이 못 쓴다는 오해. 둘은 다른 자원에 적용되어 공존.
 
 ---
 
 **문제 5.** 한 미디어 스타트업이 코드 한 줄 푸시로 자동 빌드·배포·HTTPS 엔드포인트까지 운영 부담 없이 받고 싶다. 사이드카·서비스 메시·고급 VPC 통합은 불필요. 어느 서비스가 가장 적합한가?
 
 A) ECS Fargate + ALB
-B) EKS + ArgoCD
+B) Elastic Beanstalk
 C) App Runner
-D) Elastic Beanstalk
+D) EKS + ArgoCD
 
 **정답: C**
-해설: App Runner는 GitHub 또는 ECR을 가리키면 빌드·배포·도메인·자동 스케일링까지 일괄 제공하는 PaaS. A는 운영 부담 더 큼(ALB·TG·Service Definition). B는 K8s + GitOps로 운영 부담 매우 큼. D는 EC2 기반의 더 무거운 옵션. 함정: "ECS Fargate가 더 싸지 않냐"는 단가 함정. App Runner는 운영 부담 감소 대가로 단가 약간 더 비싸지만, 단순 백엔드 1개라면 손익분기점에서 우위.
+해설: App Runner는 GitHub 또는 ECR을 가리키면 빌드·배포·도메인·자동 스케일링까지 일괄 제공하는 PaaS. A는 운영 부담 더 큼(ALB·TG·Service Definition). D는 K8s + GitOps로 운영 부담 매우 큼. B는 EC2 기반의 더 무거운 옵션. 함정: "ECS Fargate가 더 싸지 않냐"는 단가 함정. App Runner는 운영 부담 감소 대가로 단가 약간 더 비싸지만, 단순 백엔드 1개라면 손익분기점에서 우위.
 
 ---
 
@@ -129,11 +129,11 @@ D) Route 53 Weighted Routing
 
 A) App Mesh
 B) ECS Service Connect
-C) Cloud Map + 수동 클라이언트 LB
-D) ALB per Service
+C) ALB per Service
+D) Cloud Map + 수동 클라이언트 LB
 
 **정답: B**
-해설: Service Connect는 ECS Service 옵션 한 블록으로 Envoy 자동 주입·Cloud Map 자동 등록·재시도·메트릭 기본 제공. A는 풀 메시로 운영 부담 더 큼. C는 모든 통합 수동. D는 30개 서비스면 ALB 30개로 비용·운영 부담 큼. 분기: 라우트 가중치 직접 선언·mTLS·서킷 브레이커 정책이 필요하면 시험 기준으로는 App Mesh가 답(App Mesh는 2026-09-30 지원 종료. Service Connect도 ECS 내장 canary·linear·blue/green 배포는 지원한다).
+해설: Service Connect는 ECS Service 옵션 한 블록으로 Envoy 자동 주입·Cloud Map 자동 등록·재시도·메트릭 기본 제공. A는 풀 메시로 운영 부담 더 큼. D는 모든 통합 수동. C는 30개 서비스면 ALB 30개로 비용·운영 부담 큼. 분기: 라우트 가중치 직접 선언·mTLS·서킷 브레이커 정책이 필요하면 시험 기준으로는 App Mesh가 답(App Mesh는 2026-09-30 지원 종료. Service Connect도 ECS 내장 canary·linear·blue/green 배포는 지원한다).
 
 ---
 
@@ -163,37 +163,37 @@ D) 새 1.24 클러스터를 만들고 워크로드 마이그레이션
 
 **문제 10.** EKS Pod의 CPU·메모리는 충분한데 새 Pod이 더 이상 스케줄링 안 된다. 노드 자원 외 다른 한계에 걸린 듯하다. 가장 운영 부담 적은 해결책은?
 
-A) 더 큰 인스턴스로 노드 그룹 교체
+A) Calico CNI로 교체
 B) VPC CNI Prefix Delegation 활성화
-C) Calico CNI로 교체
-D) Custom Networking 구성
+C) Custom Networking 구성
+D) 더 큰 인스턴스로 노드 그룹 교체
 
 **정답: B**
-해설: 증상은 ENI 슬롯 고갈. AWS VPC CNI는 Pod에 VPC IP 직접 할당하는데, 인스턴스의 ENI 슬롯 한도(t3.medium ~17개)에 걸린다. Prefix Delegation은 ENI에 /28(16 IP) 할당해 슬롯 16배. 환경 변수 한 줄(`ENABLE_PREFIX_DELEGATION=true`)로 적용. A는 가능하지만 노드 교체·비용. C는 CNI 교체로 VPC SG·라우팅 통합 깨짐. D는 별도 서브넷·라우팅 설계 필요. 분기: VPC 서브넷 IP 고갈이면 Custom Networking이 답.
+해설: 증상은 ENI 슬롯 고갈. AWS VPC CNI는 Pod에 VPC IP 직접 할당하는데, 인스턴스의 ENI 슬롯 한도(t3.medium ~17개)에 걸린다. Prefix Delegation은 ENI에 /28(16 IP) 할당해 슬롯 16배. 환경 변수 한 줄(`ENABLE_PREFIX_DELEGATION=true`)로 적용. D는 가능하지만 노드 교체·비용. A는 CNI 교체로 VPC SG·라우팅 통합 깨짐. C는 별도 서브넷·라우팅 설계 필요. 분기: VPC 서브넷 IP 고갈이면 Custom Networking이 답.
 
 ---
 
 **문제 11.** 한 SaaS가 머신러닝 추론 워크로드(평균 100ms, 시간당 5만 회 호출, 메모리 3GB). 비용 최적 컴퓨트는?
 
-A) Lambda
-B) Fargate On-Demand
-C) Fargate Spot
-D) EC2 + Reserved Instance
+A) Fargate On-Demand
+B) EC2 + Reserved Instance
+C) Lambda
+D) Fargate Spot
 
-**정답: A**
-해설: 1ms 단위 청구 Lambda가 짧고 빈번한 호출에 최적. 100ms × 5만 = 5,000초/시간 = 약 1.4 시간 분량만 청구. Fargate(B·C)는 최소 1분 청구 + 미사용 시간도 Task가 떠 있으면 비용. EC2(D)는 1대 24시간 청구로 가장 비쌈. 함정: 메모리 3GB가 Lambda 한도(10GB) 안. 한도 초과·cold start 민감이면 Fargate가 답. Provisioned Concurrency로 cold start도 거의 제거 가능.
+**정답: C**
+해설: 1ms 단위 청구 Lambda가 짧고 빈번한 호출에 최적. 100ms × 5만 = 5,000초/시간 = 약 1.4 시간 분량만 청구. Fargate(A·D)는 최소 1분 청구 + 미사용 시간도 Task가 떠 있으면 비용. EC2(B)는 1대 24시간 청구로 가장 비쌈. 함정: 메모리 3GB가 Lambda 한도(10GB) 안. 한도 초과·cold start 민감이면 Fargate가 답. Provisioned Concurrency로 cold start도 거의 제거 가능.
 
 ---
 
 **문제 12.** 한 회사가 EC2와 Fargate를 동시 운영하고, 마이그레이션 중 워크로드를 EC2에서 Fargate로 이전할 예정. 1년 약정 할인을 받되 두 서비스에 모두 적용되고 마이그레이션 중에도 할인이 유지되어야 한다. 어떤 약정?
 
 A) EC2 Instance Savings Plans
-B) Compute Savings Plans
-C) Standard Reserved Instance
+B) Standard Reserved Instance
+C) Compute Savings Plans
 D) Convertible Reserved Instance
 
-**정답: B**
-해설: Compute SP만 EC2 + Fargate + Lambda에 동시 적용, 마이그레이션 중 약정 한도 안에서 자동 따라감. A는 EC2 family·region 고정으로 Fargate 적용 불가. C·D는 RI로 EC2 전용. 추가: Compute SP 할인율(~66%)은 EC2 Instance SP(~72%)보다 약간 낮지만 유연성 premium. SP는 자동 적용이라 별도 인스턴스 지정 불필요. 함정: 단순 단가 비교로 EC2 Instance SP를 고르면 Fargate에 미적용.
+**정답: C**
+해설: Compute SP만 EC2 + Fargate + Lambda에 동시 적용, 마이그레이션 중 약정 한도 안에서 자동 따라감. A는 EC2 family·region 고정으로 Fargate 적용 불가. B·D는 RI로 EC2 전용. 추가: Compute SP 할인율(~66%)은 EC2 Instance SP(~72%)보다 약간 낮지만 유연성 premium. SP는 자동 적용이라 별도 인스턴스 지정 불필요. 함정: 단순 단가 비교로 EC2 Instance SP를 고르면 Fargate에 미적용.
 
 ---
 

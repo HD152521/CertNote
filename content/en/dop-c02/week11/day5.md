@@ -83,81 +83,81 @@ Explanation: Multi-SDK trace breakage's first failure point is nearly always pro
 
 **Q2.** "Payment traces 100% collection, health checks completely exclude, rest 5% for cost" in X-Ray sampling?
 
-A) All rules FixedRate 100%, post-filter health checks for cost control via usage
+A) `/checkout/*` Priority low (first eval) Reservoir large + Rate 1.0, `/health` Reservoir 0 + Rate 0, Default (Priority 9000) Rate 0.05
 
-B) `/checkout/*` Priority low (first eval) Reservoir large + Rate 1.0, `/health` Reservoir 0 + Rate 0, Default (Priority 9000) Rate 0.05
+B) All rules FixedRate 100%, post-filter health checks for cost control via usage
 
 C) All rules Reservoir 0 + Rate 0.05 uniform regardless of path
 
 D) Separate via X-Ray Group, assign different collection ratios per Group
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Rules evaluate Priority ascending, first match applies. Specific rules come low (early), blanket Default last (Priority 9000). `/checkout/*` low Priority + large Reservoir + Rate 1.0 (full). `/health` Reservoir 0 + Rate 0 (exclude). Default at 9000 with 5%. This evaluation order (specific first, blanket last) is standard like ACL/routing. All 100% (A) costs balloons, Reservoir 0 for all (C) loses visibility, Groups (D) is Map slicing not sampling.
+Explanation: Rules evaluate Priority ascending, first match applies. Specific rules come low (early), blanket Default last (Priority 9000). `/checkout/*` low Priority + large Reservoir + Rate 1.0 (full). `/health` Reservoir 0 + Rate 0 (exclude). Default at 9000 with 5%. This evaluation order (specific first, blanket last) is standard like ACL/routing. All 100% (B) costs balloons, Reservoir 0 for all (C) loses visibility, Groups (D) is Map slicing not sampling.
 
 ---
 
 **Q3.** "Error traces and p99-slow traces 100% kept, normal 1% only"?
 
-A) X-Ray head-based FixedRate 1%, supplement with separate rule Rate 1.0 for errors
+A) Large Reservoir, bulk-collect then filter errors
 
-B) ADOT Collector tail-based sampling (gateway mode) — decide post-completion based on results
+B) Emit error·latency as high-resolution metric, substitute trace with metric
 
-C) Large Reservoir, bulk-collect then filter errors
+C) X-Ray head-based FixedRate 1%, supplement with separate rule Rate 1.0 for errors
 
-D) Emit error·latency as high-resolution metric, substitute trace with metric
+D) ADOT Collector tail-based sampling (gateway mode) — decide post-completion based on results
 
-**Answer: B**
+**Answer: D**
 
-Explanation: X-Ray native head-based (decide at entry) can't "keep errors only" without result. Tail-based samples all initially, selects at completion by result, exact fit for "100% error, 1% normal." Requires gateway Collector (all spans of one trace in one place). FixedRate 1% (A) discards 99% errors randomly.
+Explanation: X-Ray native head-based (decide at entry) can't "keep errors only" without result. Tail-based samples all initially, selects at completion by result, exact fit for "100% error, 1% normal." Requires gateway Collector (all spans of one trace in one place). FixedRate 1% (C) discards 99% errors randomly.
 
 ---
 
 **Q4.** Collect EKS Pod metrics (Prometheus format), query PromQL, managed operation?
 
-A) CloudWatch agent pushes Pod metrics as custom, query Metrics Insights
+A) X-Ray traces Pod requests, derive resource usage from segment aggregation
 
-B) ADOT Collector scrape → AMP remote_write → AMG PromQL query
+B) CloudWatch agent pushes Pod metrics as custom, query Metrics Insights
 
-C) X-Ray traces Pod requests, derive resource usage from segment aggregation
+C) ADOT Collector scrape → AMP remote_write → AMG PromQL query
 
 D) DynamoDB time-series table holds metrics, PartiQL mimics PromQL
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EKS Prometheus metrics standard is ADOT (scrape) + AMP (managed, remote_write·PromQL) + AMG (Grafana viz). ADOT Collector scrapes Pod `/metrics`, sends to AMP via remote_write, AMG queries via PromQL. CloudWatch custom metrics (A) break from Prometheus ecosystem, X-Ray (C) is tracing, DynamoDB (D) isn't time-series optimized.
+Explanation: EKS Prometheus metrics standard is ADOT (scrape) + AMP (managed, remote_write·PromQL) + AMG (Grafana viz). ADOT Collector scrapes Pod `/metrics`, sends to AMP via remote_write, AMG queries via PromQL. CloudWatch custom metrics (B) break from Prometheus ecosystem, X-Ray (A) is tracing, DynamoDB (D) isn't time-series optimized.
 
 ---
 
 **Q5.** "Billions-line application log, full-text search specific error message" — backend and standard ingestion path?
 
-A) Prometheus + PromQL — convert logs to counter metrics, error message as time-series
+A) X-Ray annotation index error message, trace search for full-text lookup
 
-B) OpenSearch (inverted-index) + CloudWatch Logs Subscription Filter → Firehose → OpenSearch
+B) CloudWatch Metric Math combines log-derived metrics for pattern formula search
 
-C) X-Ray annotation index error message, trace search for full-text lookup
+C) OpenSearch (inverted-index) + CloudWatch Logs Subscription Filter → Firehose → OpenSearch
 
-D) CloudWatch Metric Math combines log-derived metrics for pattern formula search
+D) Prometheus + PromQL — convert logs to counter metrics, error message as time-series
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Full-text search over arbitrary text is inverted-index (OpenSearch) optimal. Standard: CloudWatch Logs via Subscription Filter extracts real-time to Firehose (buffer·retry) then OpenSearch. Prometheus (A) is numeric time-series unsuited to text, X-Ray (C) is trace search different scope, Metric Math (D) is metric formulas.
+Explanation: Full-text search over arbitrary text is inverted-index (OpenSearch) optimal. Standard: CloudWatch Logs via Subscription Filter extracts real-time to Firehose (buffer·retry) then OpenSearch. Prometheus (D) is numeric time-series unsuited to text, X-Ray (A) is trace search different scope, Metric Math (B) is metric formulas.
 
 ---
 
 **Q6.** Lambda Active Tracing on, but no DynamoDB·HTTP subsegment inside function. Root?
 
-A) Lambda runtime doesn't support subsegment, only function segment recorded
+A) Lambda lacks X-Ray Daemon, subsegment transmission skipped — add Daemon Layer
 
-B) Active Tracing starts·propagates; internal instrumentation needs SDK (`patch_all`/Powertools) separately
+B) Lambda runtime doesn't support subsegment, only function segment recorded
 
-C) Lambda lacks X-Ray Daemon, subsegment transmission skipped — add Daemon Layer
+C) DynamoDB·HTTP unintegrated with X-Ray, no subsegment created
 
-D) DynamoDB·HTTP unintegrated with X-Ray, no subsegment created
+D) Active Tracing starts·propagates; internal instrumentation needs SDK (`patch_all`/Powertools) separately
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Active Tracing (start·propagate) and SDK instrumentation (interior breakdown) are separate switches. Active alone creates Lambda segment but not boto3·HTTP subsegments. Need `patch_all()` or Powertools. Lambda supports subsegments (A wrong), Daemon unnecessary (C wrong), DynamoDB integrated (D wrong).
+Explanation: Active Tracing (start·propagate) and SDK instrumentation (interior breakdown) are separate switches. Active alone creates Lambda segment but not boto3·HTTP subsegments. Need `patch_all()` or Powertools. Lambda supports subsegments (B wrong), Daemon unnecessary (A wrong), DynamoDB integrated (C wrong).
 
 ---
 
@@ -165,13 +165,13 @@ Explanation: Active Tracing (start·propagate) and SDK instrumentation (interior
 
 A) Lower alarm threshold to 1% for higher sensitivity
 
-B) X-Ray Insights — learn baseline, detect abnormal rise, EventBridge auto-alert
+B) Expand Reservoir for more collected traces to raise statistical confidence
 
-C) Expand Reservoir for more collected traces to raise statistical confidence
+C) Strengthen OpenSearch FGAC access control to improve anomaly precision
 
-D) Strengthen OpenSearch FGAC access control to improve anomaly precision
+D) X-Ray Insights — learn baseline, detect abnormal rise, EventBridge auto-alert
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Fixed thresholds miss "absolute low but relative abnormal" early degradation. X-Ray Insights learns baseline, detects baseline-relative abnormal rise, generates Insight, publishes EventBridge for auto-response. Lowering threshold (A) triggers false alarms on normal fluctuation. Baseline-learned complements fixed-threshold blind spot.
 
@@ -183,9 +183,9 @@ A) Rewrite all services to X-Ray SDK at once, remove Jaeger immediately, hard fl
 
 B) ADOT Collector trace pipeline: add both `awsxray` and `otlp/jaeger` exporters, fan-out same trace both sides, validate then remove Jaeger exporter
 
-C) Turn off both, rebuild X-Ray fresh, zero parallel burden
+C) Add X-Ray Layer only, collect X-Ray data separately from Jaeger
 
-D) Add X-Ray Layer only, collect X-Ray data separately from Jaeger
+D) Turn off both, rebuild X-Ray fresh, zero parallel burden
 
 **Answer: B**
 
@@ -227,17 +227,17 @@ Explanation: Prometheus creates per-unique label combo time-series. High-cardina
 
 **Q11.** AWS (EKS) and on-premises K8s metrics in one dashboard, company SSO?
 
-A) Connect both environments in same VPC via VPN/Direct Connect, single network
+A) Force on-premises metrics into CloudWatch, single CloudWatch dashboard
 
-B) AMG connects both AMP (AWS) and on-premises Prometheus data sources, IAM Identity Center SSO — both Prometheus-compatible, same PromQL·dashboards reused
+B) Migrate on-premises to AWS EKS, single AMP source
 
-C) Force on-premises metrics into CloudWatch, single CloudWatch dashboard
+C) Connect both environments in same VPC via VPN/Direct Connect, single network
 
-D) Migrate on-premises to AWS EKS, single AMP source
+D) AMG connects both AMP (AWS) and on-premises Prometheus data sources, IAM Identity Center SSO — both Prometheus-compatible, same PromQL·dashboards reused
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Grafana (AMG) is backend-neutral visualization. Connect both AMP and on-premises Prometheus as data sources. Both Prometheus-compatible, same PromQL queries and dashboards reused, single screen both environments. Standard (PromQL) shared integrates even heterogeneous infrastructure. VPC (A) and migration (D) overengineered.
+Explanation: Grafana (AMG) is backend-neutral visualization. Connect both AMP and on-premises Prometheus as data sources. Both Prometheus-compatible, same PromQL queries and dashboards reused, single screen both environments. Standard (PromQL) shared integrates even heterogeneous infrastructure. VPC (C) and migration (B) overengineered.
 
 ---
 
@@ -245,13 +245,13 @@ Explanation: Grafana (AMG) is backend-neutral visualization. Connect both AMP an
 
 A) Both directly call X-Ray API (`PutTraceSegments`) synchronously, segment transmission
 
-B) EC2 UDP to local X-Ray Daemon, Daemon batch-sends (sidecar, low overhead); Lambda auto-integrated, no Daemon needed
+B) Both put segments in S3, X-Ray polls S3 for collection
 
-C) Both put segments in S3, X-Ray polls S3 for collection
+C) EC2 UDP to local X-Ray Daemon, Daemon batch-sends (sidecar, low overhead); Lambda auto-integrated, no Daemon needed
 
 D) EC2 via CloudTrail API trace, Lambda calls X-Ray API directly
 
-**Answer: B**
+**Answer: C**
 
 Explanation: EC2·ECS·EKS: app UDP (fire-and-forget) to local Daemon, Daemon buffers·batches·retries to X-Ray — Dapper low overhead sidecar, loses acceptable via UDP. Lambda: runtime auto-integrated with X-Ray, Daemon unnecessary. Direct sync (A) adds round-trip to main request.
 

@@ -217,13 +217,13 @@ Explanation: "Response time of 50ms" is a Performance Efficiency requirement; "c
 
 **Question 2.** Which is the most accurate difference between Trusted Advisor and AWS Config Rules?
 
-A) Trusted Advisor is real-time, Config Rules are periodic
-B) Trusted Advisor checks best practices defined by AWS; Config Rules check arbitrary compliance rules defined by the customer
-C) Trusted Advisor is free, Config Rules are paid
-D) They are the same tool under different names
+A) They are the same tool under different names
+B) Trusted Advisor is real-time, Config Rules are periodic
+C) Trusted Advisor checks best practices defined by AWS; Config Rules check arbitrary compliance rules defined by the customer
+D) Trusted Advisor is free, Config Rules are paid
 
-**Answer: B**
-Explanation: The essential difference is "**who defines the rules**." Trusted Advisor checks AWS's own 250+ best practices (root without MFA, 0.0.0.0/0 SGs, etc.). Config Rules are defined by the customer for their own environment (e.g., "all EBS volumes must be KMS-encrypted," "all EC2 instances must carry the company prefix tag"). On the exam, "AWS-managed check" means Trusted Advisor; "custom compliance" means Config Rules. A is a wrong classification (both are periodic), and C is also not true (the full Trusted Advisor check set requires Business Support+ or higher).
+**Answer: C**
+Explanation: The essential difference is "**who defines the rules**." Trusted Advisor checks AWS's own 250+ best practices (root without MFA, 0.0.0.0/0 SGs, etc.). Config Rules are defined by the customer for their own environment (e.g., "all EBS volumes must be KMS-encrypted," "all EC2 instances must carry the company prefix tag"). On the exam, "AWS-managed check" means Trusted Advisor; "custom compliance" means Config Rules. B is a wrong classification (both are periodic), and D is also not true (the full Trusted Advisor check set requires Business Support+ or higher).
 
 ---
 
@@ -242,45 +242,45 @@ Explanation: This principle is a design principle of Operational Excellence. It'
 **Question 4.** A company ran the W-AF Tool on its environment and got 5 HIGH risks and 12 MEDIUM risks. What is the most appropriate order of prioritization?
 
 A) Handle all HIGH first, then handle MEDIUM
-B) Among the HIGHs, Security-related ones first, then Reliability, then the rest
+B) Start with MEDIUM and work gradually up to HIGH
 C) Start with the MEDIUMs that cost the least
-D) Start with MEDIUM and work gradually up to HIGH
+D) Among the HIGHs, Security-related ones first, then Reliability, then the rest
 
-**Answer: B**
-Explanation: The W-AF only gives HIGH/MEDIUM/LOW scores, but **practical priority differs by Pillar**. A Security HIGH can lead to an immediate incident (exposed IAM, no MFA), a Reliability HIGH leads directly to business interruption (Single-AZ RDS, missing ASG), while a Cost HIGH is wasted money but not an immediate incident. AWS Well-Architected best practice guidance also recommends prioritizing Security/Reliability. C and D are wrong priorities; A looks right at first glance but ignores "prioritization within the HIGHs."
+**Answer: D**
+Explanation: The W-AF only gives HIGH/MEDIUM/LOW scores, but **practical priority differs by Pillar**. A Security HIGH can lead to an immediate incident (exposed IAM, no MFA), a Reliability HIGH leads directly to business interruption (Single-AZ RDS, missing ASG), while a Cost HIGH is wasted money but not an immediate incident. AWS Well-Architected best practice guidance also recommends prioritizing Security/Reliability. C and B are wrong priorities; A looks right at first glance but ignores "prioritization within the HIGHs."
 
 ---
 
 **Question 5.** Which is the most accurate description of the significance of the DevOps Guidance lens being added to the W-AF in 2023?
 
-A) DevOps was merged into the Operational Excellence Pillar
-B) DevOps became important enough as a cross-cutting concern spanning all 6 Pillars to need its own separate lens
-C) A DevOps Pillar was newly added, making it 7 Pillars
-D) DevOps is no longer a separate concept
+A) DevOps became important enough as a cross-cutting concern spanning all 6 Pillars to need its own separate lens
+B) DevOps is no longer a separate concept
+C) DevOps was merged into the Operational Excellence Pillar
+D) A DevOps Pillar was newly added, making it 7 Pillars
 
-**Answer: B**
-Explanation: DevOps Guidance is not a separate Pillar but a **lens**. A lens is additional guidance that reinterprets the W-AF's 6 Pillars from the perspective of a specific domain (Serverless, ML, DevOps, etc.). The DevOps lens applies cross-cutting across all 6 Pillars through 4 areas (Organizational Adoption, Development Lifecycle, QA, Automated Governance). C is factually wrong (still 6 Pillars), and A is also inaccurate (Operational Excellence still exists as is).
+**Answer: A**
+Explanation: DevOps Guidance is not a separate Pillar but a **lens**. A lens is additional guidance that reinterprets the W-AF's 6 Pillars from the perspective of a specific domain (Serverless, ML, DevOps, etc.). The DevOps lens applies cross-cutting across all 6 Pillars through 4 areas (Organizational Adoption, Development Lifecycle, QA, Automated Governance). D is factually wrong (still 6 Pillars), and C is also inaccurate (Operational Excellence still exists as is).
 
 ---
 
 **Question 6.** A company operates a service for EU users where both GDPR compliance and response-time reduction matter. Which is the most suitable design?
 
-A) Single deployment in us-east-1, accelerated with CloudFront
-B) Deploy in eu-west-1 (Ireland) + CloudFront EU edge, with KMS keys also created in an EU region
-C) Deploy in ap-northeast-2, then Global Accelerator
+A) Deploy in eu-west-1 (Ireland) + CloudFront EU edge, with KMS keys also created in an EU region
+B) Deploy in ap-northeast-2, then Global Accelerator
+C) Single deployment in us-east-1, accelerated with CloudFront
 D) Deploy in sa-east-1
 
-**Answer: B**
-Explanation: GDPR requires "EU citizens' data stored in the EU or in regions with an adequacy decision" (Security Pillar). For response time, place the origin in an EU region and accelerate with CloudFront EU edges (Performance Pillar). KMS keys must also be in an EU region to satisfy data sovereignty (Security). A stores data in the US, potentially violating GDPR; C is a non-EU region, violating GDPR; D is a South American region. Also, among EU regions, Dublin (eu-west-1) or Stockholm (eu-north-1, 100% renewable energy) satisfies Sustainability as well.
+**Answer: A**
+Explanation: GDPR requires "EU citizens' data stored in the EU or in regions with an adequacy decision" (Security Pillar). For response time, place the origin in an EU region and accelerate with CloudFront EU edges (Performance Pillar). KMS keys must also be in an EU region to satisfy data sovereignty (Security). C stores data in the US, potentially violating GDPR; B is a non-EU region, violating GDPR; D is a South American region. Also, among EU regions, Dublin (eu-west-1) or Stockholm (eu-north-1, 100% renewable energy) satisfies Sustainability as well.
 
 ---
 
 **Question 7.** Which AWS tool combination best fits the Cost Optimization Pillar's "Adopt a consumption model" principle?
 
-A) Reserved Instances + Savings Plans
-B) Lambda + Fargate Spot + S3 Intelligent-Tiering + Aurora Serverless v2
+A) Outposts + Snowball
+B) Reserved Instances + Savings Plans
 C) EC2 Dedicated Hosts + Provisioned IOPS EBS
-D) Outposts + Snowball
+D) Lambda + Fargate Spot + S3 Intelligent-Tiering + Aurora Serverless v2
 
-**Answer: B**
-Explanation: "Consumption model" means **you incur cost only for what you use**. Lambda bills per execution time, Fargate Spot per container run time, S3 Intelligent-Tiering moves objects between tiers automatically, and Aurora Serverless v2 auto-scales in ACU (Aurora Capacity Unit) increments. All of them have near-zero idle cost. A is commitment-based (not consumption), C is dedicated resources, D is on-premises hardware cost. On the exam, the key phrase is "pay-only-for-what-you-use."
+**Answer: D**
+Explanation: "Consumption model" means **you incur cost only for what you use**. Lambda bills per execution time, Fargate Spot per container run time, S3 Intelligent-Tiering moves objects between tiers automatically, and Aurora Serverless v2 auto-scales in ACU (Aurora Capacity Unit) increments. All of them have near-zero idle cost. B is commitment-based (not consumption), C is dedicated resources, A is on-premises hardware cost. On the exam, the key phrase is "pay-only-for-what-you-use."

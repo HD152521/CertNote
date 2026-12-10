@@ -278,37 +278,37 @@ Next day covers EventBridge for event routing. If Step Functions is the tool for
 
 **Question 1.** An IoT platform receives 5,000 events per second from vending machines (sales·inventory·temperature). Each event's workflow takes an average of 30 seconds and ends in 4 steps. What's the most cost-efficient Step Functions configuration?
 
-A) Standard
+A) Standard with Distributed Map
 B) Express
-C) Standard with Distributed Map
+C) Standard
 D) Lambda chain without Step Functions
 
 **Answer: B**
-Explanation: High-frequency 5,000 events per second + short workflow ending within 5 minutes is Express's precise sweet spot. Standard charges per state transition ($25/M), so 5,000 events/sec × 4 steps × 3,600 × 24 × 30 = about 51.8 billion transitions/month, roughly $1.3 million. Express charges per invocation + duration and memory, roughly 1/10th of that at 64 MB. C (Distributed Map) is for parallelism within a single workflow; this scenario has many workflow instances themselves. D (Lambda chain) requires retry/compensation scattered in code, poor visibility and operational burden. Additional: Coca-Cola, Snap IoT cases all use Express + S3 archive pattern as standard.
+Explanation: High-frequency 5,000 events per second + short workflow ending within 5 minutes is Express's precise sweet spot. Standard charges per state transition ($25/M), so 5,000 events/sec × 4 steps × 3,600 × 24 × 30 = about 51.8 billion transitions/month, roughly $1.3 million. Express charges per invocation + duration and memory, roughly 1/10th of that at 64 MB. A (Distributed Map) is for parallelism within a single workflow; this scenario has many workflow instances themselves. D (Lambda chain) requires retry/compensation scattered in code, poor visibility and operational burden. Additional: Coca-Cola, Snap IoT cases all use Express + S3 archive pattern as standard.
 
 ---
 
 **Question 2.** Payment → Inventory Deduction → Shipment Booking workflow. If shipment booking fails, need refund + inventory restoration. What's the appropriate pattern?
 
-A) Lambda chain + try/catch in code
-B) Step Functions Standard + Catch + compensation branch
-C) EventBridge Rule chain
-D) SQS DLQ to isolate failed events
+A) SQS DLQ to isolate failed events
+B) EventBridge Rule chain
+C) Step Functions Standard + Catch + compensation branch
+D) Lambda chain + try/catch in code
 
-**Answer: B**
-Explanation: Distributed transaction compensation is Saga pattern, implemented in Step Functions with each Task's Catch branching to separate compensation state. A has compensation logic scattered in code, poor visibility and maintenance; the Lambda timeout limit (now 30 min; exams may still assume 15) also constrains. C (EventBridge chain) is possible but lacks workflow instance tracking and persistent state. D is failure isolation, not compensation. Standard because compensation workflows can take days, running up to 1 year. Additional: Compensation transactions must be idempotent, standard pattern includes `idempotencyKey` in input.
+**Answer: C**
+Explanation: Distributed transaction compensation is Saga pattern, implemented in Step Functions with each Task's Catch branching to separate compensation state. D has compensation logic scattered in code, poor visibility and maintenance; the Lambda timeout limit (now 30 min; exams may still assume 15) also constrains. B (EventBridge chain) is possible but lacks workflow instance tracking and persistent state. A is failure isolation, not compensation. Standard because compensation workflows can take days, running up to 1 year. Additional: Compensation transactions must be idempotent, standard pattern includes `idempotencyKey` in input.
 
 ---
 
 **Question 3.** Payment workflow. External payment gateway asynchronously sends result via webhook. Workflow must wait in the meantime. What integration pattern?
 
-A) Wait State (10 minutes)
-B) .sync (service integration)
+A) .sync (service integration)
+B) Wait State (10 minutes)
 C) .waitForTaskToken
 D) Lambda polling loop
 
 **Answer: C**
-Explanation: `.waitForTaskToken` issues token to Task and durably waits until external system calls `SendTaskSuccess`/`SendTaskFailure`. Webhook receiver (Lambda) receives token and calls, resuming workflow. A (Wait) time-based so unsuitable if external response timing uncertain. B (.sync) for AWS service integration (ECS/EMR/Glue etc) Job completion. D adds polling cost and complexity. Pitfall: Human approval uses same pattern (.waitForTaskToken + SNS email). Additional: Standard only, Express's 5min limit prevents it.
+Explanation: `.waitForTaskToken` issues token to Task and durably waits until external system calls `SendTaskSuccess`/`SendTaskFailure`. Webhook receiver (Lambda) receives token and calls, resuming workflow. B (Wait) time-based so unsuitable if external response timing uncertain. A (.sync) for AWS service integration (ECS/EMR/Glue etc) Job completion. D adds polling cost and complexity. Pitfall: Human approval uses same pattern (.waitForTaskToken + SNS email). Additional: Standard only, Express's 5min limit prevents it.
 
 ---
 
@@ -350,13 +350,13 @@ Explanation: Standard charges $25/M per state transition. One workflow with 4 st
 
 **Question 7.** Launch Fargate container via ECS RunTask, wait for completion, then proceed to next state. Appropriate integration pattern?
 
-A) Request-Response
-B) .sync
-C) .waitForTaskToken
-D) Polling Lambda
+A) .sync
+B) Request-Response
+C) Polling Lambda
+D) .waitForTaskToken
 
-**Answer: B**
-Explanation: `arn:aws:states:::ecs:runTask.sync` means Step Functions polls on behalf until ECS Task completes. Internally EventBridge receives ECS Task State Change events and notifies Step Functions. IAM Role needs `iam:PassRole` + `events:PutTargets`/`events:PutRule`. A only starts Task, doesn't wait. C for external callbacks. D unmanaged polling, operational burden. Pitfall: ".sync not working" scenarios 99% are missing IAM permissions. Additional: EMR Step, Glue Job, SageMaker Training/Transform follow same pattern.
+**Answer: A**
+Explanation: `arn:aws:states:::ecs:runTask.sync` means Step Functions polls on behalf until ECS Task completes. Internally EventBridge receives ECS Task State Change events and notifies Step Functions. IAM Role needs `iam:PassRole` + `events:PutTargets`/`events:PutRule`. B only starts Task, doesn't wait. D for external callbacks. C unmanaged polling, operational burden. Pitfall: ".sync not working" scenarios 99% are missing IAM permissions. Additional: EMR Step, Glue Job, SageMaker Training/Transform follow same pattern.
 
 ---
 

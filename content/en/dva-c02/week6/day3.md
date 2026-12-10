@@ -417,23 +417,23 @@ Explanation: Strongly consistent RCU = ceil(item size / 4KB) × 1 × requests pe
 **Question 2.** In DynamoDB, a 3.5KB item is written with transactional writes 20 times per second. What WCU is needed?
 
 A) 20 WCU
-B) 80 WCU
-C) 140 WCU
-D) 160 WCU
+B) 140 WCU
+C) 160 WCU
+D) 80 WCU
 
-**Answer: D**
-Explanation: A transactional write consumes twice the WCUs of a standard write. Required WCU = ceil(item size / 1KB) × 2 × requests per second = ceil(3.5) × 2 × 20 = 4 × 2 × 20 = 160 WCU. With standard writes it would be 4 × 1 × 20 = 80 WCU, so 80 WCU (option B) is the trap of missing the 2× transactional cost, and 140 WCU (option C) cannot be produced by any calculation.
+**Answer: C**
+Explanation: A transactional write consumes twice the WCUs of a standard write. Required WCU = ceil(item size / 1KB) × 2 × requests per second = ceil(3.5) × 2 × 20 = 4 × 2 × 20 = 160 WCU. With standard writes it would be 4 × 1 × 20 = 80 WCU, so 80 WCU (option D) is the trap of missing the 2× transactional cost, and 140 WCU (option B) cannot be produced by any calculation.
 
 ---
 
 **Question 3.** When using DAX, how is a strongly consistent read request handled?
 
 A) It is returned immediately from the DAX cache
-B) DAX queries DynamoDB directly and returns the latest data
-C) An error occurs (DAX does not support strong consistency)
-D) It is automatically converted to eventual consistency and returned from the cache
+B) An error occurs (DAX does not support strong consistency)
+C) It is automatically converted to eventual consistency and returned from the cache
+D) DAX queries DynamoDB directly and returns the latest data
 
-**Answer: B**
+**Answer: D**
 Explanation: DAX does not serve strongly consistent read requests from the cache. A read set with `ConsistentRead: true` passes through DAX and is queried directly against DynamoDB. This is because the cache can't guarantee the latest data — if you read before a recent write is reflected in the cache, it could return stale data. The downside is that when strong consistency is needed, you don't get DAX's performance benefit.
 
 ---

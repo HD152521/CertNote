@@ -93,15 +93,15 @@ Explanation: **MediaConvert** is a file-based (VOD) batch transcoding service th
 
 A) MediaConvert
 
-B) MediaConnect (SRT/Zixi/RIST)
+B) MediaLive
 
-C) MediaLive
+C) MediaConnect (SRT/Zixi/RIST)
 
 D) MediaPackage
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **MediaConnect** is a service dedicated to secure transport of live video, transmitting reliably over the public internet while recovering packet loss with protocols such as **SRT, Zixi, and RIST**. Input redundancy also prepares for transport-path failure. A is VOD transcoding, C is live encoding, and D is packaging; none has transport as its main role. Trap: "secure live transport over a public network (SRT)" is MediaConnect.
+Explanation: **MediaConnect** is a service dedicated to secure transport of live video, transmitting reliably over the public internet while recovering packet loss with protocols such as **SRT, Zixi, and RIST**. Input redundancy also prepares for transport-path failure. A is VOD transcoding, B is live encoding, and D is packaging; none has transport as its main role. Trap: "secure live transport over a public network (SRT)" is MediaConnect.
 
 ---
 
@@ -125,15 +125,15 @@ Explanation: **MediaLive** provides **pipeline redundancy**, running two indepen
 
 A) CloudFront Price Class 100
 
-B) CloudFront Origin Shield (request collapsing)
+B) A larger origin instance
 
-C) A larger origin instance
+C) CloudFront Origin Shield (request collapsing)
 
 D) Add Signed URLs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: If many edges hit the origin individually, requests for the same segment reach the origin hundreds of times. **Origin Shield** is an intermediate cache layer between the edges and the origin that funnels all edges' misses to one place and, through **request collapsing**, sends only a single request to the origin — protecting the origin from the thundering herd. A merely excludes regions (cost) and doesn't reduce origin load. C is inefficient and not a fundamental fix. D is access authorization, not load reduction. Trap: "further reduce origin load, protection from concurrent surges" is Origin Shield.
+Explanation: If many edges hit the origin individually, requests for the same segment reach the origin hundreds of times. **Origin Shield** is an intermediate cache layer between the edges and the origin that funnels all edges' misses to one place and, through **request collapsing**, sends only a single request to the origin — protecting the origin from the thundering herd. A merely excludes regions (cost) and doesn't reduce origin load. B is inefficient and not a fundamental fix. D is access authorization, not load reduction. Trap: "further reduce origin load, protection from concurrent surges" is Origin Shield.
 
 ---
 

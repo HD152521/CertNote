@@ -17,6 +17,7 @@ import { createJiti } from 'jiti';
 const jiti = createJiti(import.meta.url);
 const S = await jiti.import('../src/lib/quizShuffle.ts');
 const D = await jiti.import('../src/lib/quizAnswerDistribution.ts');
+const R = await jiti.import('../src/lib/quizShuffleRefs.ts');
 
 const ROOT = path.join(process.cwd(), 'content');
 const argv = process.argv.slice(2);
@@ -26,6 +27,9 @@ const DRY = flag('--dry-run');
 const THRESHOLD = Number(opt('--threshold', '0.35'));
 const ONLY = opt('--tracks', '') ? opt('--tracks', '').split(',') : null;
 const REPORT = opt('--report', '');
+// 2차 모드: 해설의 글자 참조를 순열에 맞춰 치환해 1차가 skip 한 문항도 섞는다. 1차에서 이미 섞은(안전) 문항은 기본적으로 고정.
+const REFS = flag('--rewrite-refs');
+const INCLUDE_LEGACY = flag('--include-legacy');
 
 const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
 const read = (f) => fs.readFile(f, 'utf8').catch(() => null);
@@ -83,7 +87,13 @@ for (const category of ['aws-certs', 'claude']) {
       koBlocks.forEach((kb, i) => {
         const id = `${slug}-w${f.week}-d${f.day}-q${i + 1}`;
         const where = `${path.relative(process.cwd(), koPath).split(path.sep).join('/')}#${i + 1}`;
+        let legacy = false;
+        let enWeak = 'ignore';
         let reason = kb.ok ? S.skipReason(kb.block) : kb.reason;
+        if (REFS && kb.ok) {
+          legacy = reason === null;
+          if (R.isLetterRefSkip(reason)) reason = R.refModeSkipReason(kb.block, 'ko');
+        }
         let eb = null;
         if (!reason && enBroken) reason = 'en-mixed-eol-file';
         if (!reason && enBlocks) {
@@ -92,7 +102,23 @@ for (const category of ['aws-certs', 'claude']) {
           else if (!eb.ok) reason = `en-${eb.reason}`;
           else if (eb.block.answerLetter !== kb.block.answerLetter) reason = 'en-answer-letter-differs';
           else if (eb.block.choices.length !== kb.block.choices.length) reason = 'en-choice-count-differs';
-          else reason = S.skipReason(eb.block) ? `en-${S.skipReason(eb.block)}` : null;
+          else {
+            let er = S.skipReason(eb.block);
+            if (REFS) {
+              if (er !== null) legacy = false;
+              if (!er || R.isLetterRefSkip(er)) {
+                const dec = R.enPairDecision(kb.block, eb.block);
+                er = dec.reason;
+                enWeak = dec.weak;
+              }
+            }
+            reason = er ? `en-${er}` : null;
+          }
+        }
+        if (REFS && !reason && legacy && !INCLUDE_LEGACY) {
+          bump(stat.skipReasons, 'legacy-already-shuffled(fixed)');
+          fixedLetters.push(kb.block.answerLetter);
+          return;
         }
         if (reason) {
           bump(stat.skipReasons, reason);
@@ -101,7 +127,7 @@ for (const category of ['aws-certs', 'claude']) {
           return;
         }
         items.push({ id, choiceCount: kb.block.choices.length });
-        file.picks.push({ id, where, ko: kb.block, en: eb?.block ?? null });
+        file.picks.push({ id, where, ko: kb.block, en: eb?.block ?? null, enWeak });
       });
       files.push(file);
     }
@@ -123,12 +149,14 @@ for (const category of ['aws-certs', 'claude']) {
         const oldIdx = p.ko.answerLetter.charCodeAt(0) - 65;
         const targetIdx = targets.get(p.id).charCodeAt(0) - 65;
         const order = S.makeOrder(p.id, p.ko.choices.length, oldIdx, targetIdx);
-        const koNew = S.applyOrder(file.koLines, p.ko, order);
-        let err = S.verifyShuffled(p.ko, koNew, order);
+        const apply = REFS ? (l, b, lang, weak) => R.applyOrderWithRefs(l, b, order, lang, weak) : (l, b) => S.applyOrder(l, b, order);
+        const verify = REFS ? (b, n, lang, weak) => R.verifyShuffledWithRefs(b, n, order, lang, weak) : (b, n) => S.verifyShuffled(b, n, order);
+        const koNew = apply(file.koLines, p.ko, 'ko');
+        let err = verify(p.ko, koNew, 'ko');
         let enNew = null;
         if (!err && p.en) {
-          enNew = S.applyOrder(file.enLines, p.en, order);
-          err = S.verifyShuffled(p.en, enNew, order);
+          enNew = apply(file.enLines, p.en, 'en', p.enWeak);
+          err = verify(p.en, enNew, 'en', p.enWeak);
           if (!err) {
             const a = S.parseBlocks(koNew)[0].block.answerLetter;
             const b = S.parseBlocks(enNew)[0].block.answerLetter;

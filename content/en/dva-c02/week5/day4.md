@@ -228,25 +228,25 @@ S3 performance optimization is not simply about being "fast" but is a design pro
 
 **Question 1.** What method must you use when uploading an S3 object exceeding 5GB? And what is the minimum size of each part in a multipart upload? (excluding the last part)
 
-A) Single PUT is possible, part minimum 1MB
-B) Multipart Upload required, part minimum 5MB
+A) Presigned URL required, part minimum 100MB
+B) Single PUT is possible, part minimum 1MB
 C) Transfer Acceleration required, part minimum 10MB
-D) Presigned URL required, part minimum 100MB
+D) Multipart Upload required, part minimum 5MB
 
-**Answer: B**
+**Answer: D**
 Explanation: The maximum size of a single PUT is 5GB. When it exceeds 5GB, you must use Multipart Upload, and the minimum size of each part (except the last part) is 5MB. A part under 5MB causes an error during CompleteMultipartUpload. The maximum number of parts is 10,000, and the maximum object size is 5TB. Transfer Acceleration and Presigned URL are separate features unrelated to part size.
 
 ---
 
 **Question 2.** You have an application where users in many countries worldwide upload large files to an S3 bucket in us-east-1. What is the most appropriate way to improve upload speed?
 
-A) Create a separate S3 bucket per country and replicate with CRR
-B) Enable S3 Transfer Acceleration
+A) Enable S3 Transfer Acceleration
+B) Connect all users via a VPN close to us-east-1
 C) Add CloudFront to the upload path
-D) Connect all users via a VPN close to us-east-1
+D) Create a separate S3 bucket per country and replicate with CRR
 
-**Answer: B**
-Explanation: Transfer Acceleration leverages the CloudFront edge network so that from anywhere in the world, traffic goes over the public internet only as far as the nearest edge, and is then delivered quickly to the bucket over the AWS backbone network. Creating a bucket per country (A) creates excessive management complexity. CloudFront is caching-based download acceleration and is not suitable for uploads. A VPN has high cost and complexity.
+**Answer: A**
+Explanation: Transfer Acceleration leverages the CloudFront edge network so that from anywhere in the world, traffic goes over the public internet only as far as the nearest edge, and is then delivered quickly to the bucket over the AWS backbone network. Creating a bucket per country (D) creates excessive management complexity. CloudFront is caching-based download acceleration and is not suitable for uploads. A VPN has high cost and complexity.
 
 ---
 

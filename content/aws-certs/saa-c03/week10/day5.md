@@ -109,143 +109,143 @@
 **문제 1.** 한 회사가 24/7로 도는 웹 서버 플릿을 운영하며, 향후 신세대 인스턴스·OS·리전으로 자유롭게 옮길 가능성이 있다. 최대 할인을 받으면서 이 유연성을 유지하려면?
 
 A) Standard Reserved Instance 3년
-B) Compute Savings Plan
-C) EC2 Instance Savings Plan
-D) Spot Instances
+B) Spot Instances
+C) Compute Savings Plan
+D) EC2 Instance Savings Plan
 
-**정답: B**
+**정답: C**
 
-해설: Compute SP는 시간당 지출을 약정하므로 패밀리·리전·OS·Tenancy를 자유롭게 바꿔도 할인이 따라오고 Fargate·Lambda까지 커버한다. Standard RI(A)는 특정 타입 고정이라 신세대 이전 시 약정이 죽고, EC2 SP(C)는 할인은 깊지만 패밀리·리전 고정이라 "자유 이전"에 안 맞으며, Spot(D)은 24/7 안정 워크로드에 부적합하다(회수 위험).
+해설: Compute SP는 시간당 지출을 약정하므로 패밀리·리전·OS·Tenancy를 자유롭게 바꿔도 할인이 따라오고 Fargate·Lambda까지 커버한다. Standard RI(A)는 특정 타입 고정이라 신세대 이전 시 약정이 죽고, EC2 SP(D)는 할인은 깊지만 패밀리·리전 고정이라 "자유 이전"에 안 맞으며, Spot(B)은 24/7 안정 워크로드에 부적합하다(회수 위험).
 
 ---
 
 **문제 2.** 한 데이터팀이 야간에 도는 ETL 배치를 운영한다. 작업은 체크포인트로 중단·재개가 가능하고 비용 최소화가 최우선이다. 인터럽션을 줄이면서 90% 절감하려면?
 
-A) On-Demand
-B) Spot Fleet + capacity-optimized 할당 + 여러 타입/AZ 다양화
+A) Spot Fleet + capacity-optimized 할당 + 여러 타입/AZ 다양화
+B) On-Demand
 C) Reserved Instance 3년
 D) Dedicated Host
 
-**정답: B**
+**정답: A**
 
-해설: 체크포인트 복구 가능한 내결함 배치는 Spot의 이상적 사용처(최대 90% 절감)다. capacity-optimized 할당은 회수 확률이 낮은 풀을 골라 인터럽션을 최소화하고, 다양화는 한 풀 회수 시 빠른 대체를 보장한다. On-Demand(A)는 비싸고, RI(C)는 24/7 약정이라 야간 배치엔 시간 대부분 낭비, Dedicated Host(D)는 라이선스 BYOL용이지 비용 절감 수단이 아니다.
+해설: 체크포인트 복구 가능한 내결함 배치는 Spot의 이상적 사용처(최대 90% 절감)다. capacity-optimized 할당은 회수 확률이 낮은 풀을 골라 인터럽션을 최소화하고, 다양화는 한 풀 회수 시 빠른 대체를 보장한다. On-Demand(B)는 비싸고, RI(C)는 24/7 약정이라 야간 배치엔 시간 대부분 낭비, Dedicated Host(D)는 라이선스 BYOL용이지 비용 절감 수단이 아니다.
 
 ---
 
 **문제 3.** 한 애플리케이션의 데이터가 얼마나 자주 접근될지 예측 불가능하고 시간에 따라 패턴이 변한다. 운영 부담 없이 S3 비용을 자동 최적화하려면?
 
 A) S3 Standard-IA
-B) S3 Intelligent-Tiering
-C) S3 Glacier Flexible Retrieval
-D) Lifecycle 규칙으로 30일 후 IA 전환
+B) Lifecycle 규칙으로 30일 후 IA 전환
+C) S3 Intelligent-Tiering
+D) S3 Glacier Flexible Retrieval
 
-**정답: B**
+**정답: C**
 
-해설: 접근 패턴이 불확실하거나 변할 때는 Intelligent-Tiering이 객체별 접근을 추적해 자동으로 계층을 올리고 내리며, 검색비·최소 보관 위약금이 없어 잘못된 선택 리스크를 제거한다. Standard-IA(A)나 명시적 Lifecycle(D)은 패턴이 명확할 때 유리하지만, 불확실한 상황에서 자주 접근하면 최소 보관·검색비에 물린다. Glacier Flexible(C)은 검색 지연이 커 활성 데이터에 부적합하다.
+해설: 접근 패턴이 불확실하거나 변할 때는 Intelligent-Tiering이 객체별 접근을 추적해 자동으로 계층을 올리고 내리며, 검색비·최소 보관 위약금이 없어 잘못된 선택 리스크를 제거한다. Standard-IA(A)나 명시적 Lifecycle(B)은 패턴이 명확할 때 유리하지만, 불확실한 상황에서 자주 접근하면 최소 보관·검색비에 물린다. Glacier Flexible(D)은 검색 지연이 커 활성 데이터에 부적합하다.
 
 ---
 
 **문제 4.** 프라이빗 서브넷의 EC2가 S3에 대량 데이터를 읽고 쓰는데 NAT Gateway 처리 비용이 폭증했다. 가장 효과적인 절감책은?
 
 A) S3 Gateway Endpoint 생성
-B) S3용 Interface Endpoint 생성
-C) NAT Instance로 교체
-D) Transit Gateway 추가
+B) NAT Instance로 교체
+C) Transit Gateway 추가
+D) S3용 Interface Endpoint 생성
 
 **정답: A**
 
-해설: S3 Gateway Endpoint는 라우팅 테이블에 경로를 추가해 트래픽을 NAT·인터넷 없이 AWS 백본으로 직접 보내고 엔드포인트 자체가 무료라 NAT 처리 비용을 0으로 만든다. Interface Endpoint(B)도 가능하지만 ENI·GB 요금이 들어 무료 Gateway보다 비싸고, NAT Instance(C)는 관리 부담만 늘며, TGW(D)는 비용 처리 요금이 붙어 절감과 무관하다.
+해설: S3 Gateway Endpoint는 라우팅 테이블에 경로를 추가해 트래픽을 NAT·인터넷 없이 AWS 백본으로 직접 보내고 엔드포인트 자체가 무료라 NAT 처리 비용을 0으로 만든다. Interface Endpoint(D)도 가능하지만 ENI·GB 요금이 들어 무료 Gateway보다 비싸고, NAT Instance(B)는 관리 부담만 늘며, TGW(C)는 비용 처리 요금이 붙어 절감과 무관하다.
 
 ---
 
 **문제 5.** 한 회사가 RDS PostgreSQL을 24/7로 운영하며 1년 약정으로 비용을 줄이려 한다. 어떤 옵션인가?
 
-A) Compute Savings Plan
-B) EC2 Instance Savings Plan
-C) RDS Reserved Instance
-D) Spot
+A) RDS Reserved Instance
+B) Compute Savings Plan
+C) Spot
+D) EC2 Instance Savings Plan
 
-**정답: C**
+**정답: A**
 
-해설: Compute/EC2 Savings Plans는 EC2·Fargate·Lambda만 커버하고 시험에서 RDS·Redshift·ElastiCache·OpenSearch는 Reserved Instance가 정답 키워드다(2025년 12월 출시된 Database Savings Plans는 별개 상품). 따라서 RDS RI가 정답이다. A·B는 Compute/EC2 SP가 RDS에 적용 안 되므로 오답이고, D는 RDS가 Spot을 지원하지 않으며 DB를 회수 가능한 인스턴스에 올리는 것 자체가 부적절하다. "RDS"가 보이면 RI다.
+해설: Compute/EC2 Savings Plans는 EC2·Fargate·Lambda만 커버하고 시험에서 RDS·Redshift·ElastiCache·OpenSearch는 Reserved Instance가 정답 키워드다(2025년 12월 출시된 Database Savings Plans는 별개 상품). 따라서 RDS RI가 정답이다. B·D는 Compute/EC2 SP가 RDS에 적용 안 되므로 오답이고, C는 RDS가 Spot을 지원하지 않으며 DB를 회수 가능한 인스턴스에 올리는 것 자체가 부적절하다. "RDS"가 보이면 RI다.
 
 ---
 
 **문제 6.** 한 의료 기관이 영상 데이터를 분기에 한 번만 꺼내지만, 꺼낼 때는 밀리초 단위 즉시 접근이 필요하다. 장기 저장비를 낮추되 즉시 검색이 가능한 클래스는?
 
 A) S3 Standard
-B) S3 Glacier Instant Retrieval
-C) S3 Glacier Deep Archive
-D) S3 One Zone-IA
+B) S3 One Zone-IA
+C) S3 Glacier Instant Retrieval
+D) S3 Glacier Deep Archive
 
-**정답: B**
+**정답: C**
 
-해설: Glacier Instant Retrieval은 Standard-IA보다 싼 저장 단가에 밀리초 즉시 접근을 제공해 "거의 안 꺼내지만 꺼낼 땐 빨라야 하는" 의료 영상에 정확히 맞는다. Standard(A)는 즉시 접근되나 저장비가 비싸고, Deep Archive(C)는 12-48시간 검색 지연으로 "즉시"에 위배되며, One Zone-IA(D)는 단일 AZ라 내구성이 중요한 의료 데이터에 부적합하고 즉시성보다 비용 구조가 다르다.
+해설: Glacier Instant Retrieval은 Standard-IA보다 싼 저장 단가에 밀리초 즉시 접근을 제공해 "거의 안 꺼내지만 꺼낼 땐 빨라야 하는" 의료 영상에 정확히 맞는다. Standard(A)는 즉시 접근되나 저장비가 비싸고, Deep Archive(D)는 12-48시간 검색 지연으로 "즉시"에 위배되며, One Zone-IA(B)는 단일 AZ라 내구성이 중요한 의료 데이터에 부적합하고 즉시성보다 비용 구조가 다르다.
 
 ---
 
 **문제 7.** 한 회사가 전 세계 사용자에게 S3의 정적 자산을 제공하는데 데이터 전송 비용이 사용자 증가에 비례해 폭증한다. 가장 적합한 절감책은?
 
 A) S3를 여러 리전에 복제해 직접 서빙
-B) CloudFront를 S3 앞에 배치
-C) S3 Transfer Acceleration
-D) NAT Gateway 추가
+B) S3 Transfer Acceleration
+C) NAT Gateway 추가
+D) CloudFront를 S3 앞에 배치
 
-**정답: B**
+**정답: D**
 
-해설: CloudFront는 엣지 캐싱으로 원본 요청을 줄이고, S3→CloudFront 전송이 무료이며, egress 단가가 S3 직접보다 저렴해 비용을 역전시킨다. 복제(A)는 전송·저장비가 오히려 늘고, Transfer Acceleration(C)은 업로드 가속 기능으로 다운로드 전송비와 무관하며, NAT(D)는 인터넷 egress 절감과 관계없다.
+해설: CloudFront는 엣지 캐싱으로 원본 요청을 줄이고, S3→CloudFront 전송이 무료이며, egress 단가가 S3 직접보다 저렴해 비용을 역전시킨다. 복제(A)는 전송·저장비가 오히려 늘고, Transfer Acceleration(B)은 업로드 가속 기능으로 다운로드 전송비와 무관하며, NAT(C)는 인터넷 egress 절감과 관계없다.
 
 ---
 
 **문제 8.** 한 회사가 EC2 인스턴스의 과대 프로비저닝 여부를 ML로 분석해 최적 타입·크기를 구체적으로 추천받으려 한다. 가장 적합한 도구는?
 
-A) Trusted Advisor
-B) Compute Optimizer
+A) Compute Optimizer
+B) CloudWatch Alarm
 C) Cost Explorer
-D) CloudWatch Alarm
+D) Trusted Advisor
 
-**정답: B**
+**정답: A**
 
-해설: Compute Optimizer는 과거 CloudWatch 메트릭을 ML로 분석해 인스턴스별 최적 타입·크기와 예상 절감액을 추천한다(메모리는 CloudWatch Agent 필요). Trusted Advisor(A)는 규칙 기반으로 저활용 EC2 같은 명백한 낭비만 잡고 정밀 right-sizing은 못 한다 — 둘은 보완 관계다. Cost Explorer(C)는 가시화, CloudWatch Alarm(D)은 임계 알림으로 right-sizing 추천 도구가 아니다.
+해설: Compute Optimizer는 과거 CloudWatch 메트릭을 ML로 분석해 인스턴스별 최적 타입·크기와 예상 절감액을 추천한다(메모리는 CloudWatch Agent 필요). Trusted Advisor(D)는 규칙 기반으로 저활용 EC2 같은 명백한 낭비만 잡고 정밀 right-sizing은 못 한다 — 둘은 보완 관계다. Cost Explorer(C)는 가시화, CloudWatch Alarm(B)은 임계 알림으로 right-sizing 추천 도구가 아니다.
 
 ---
 
 **문제 9.** 한 개발 계정에서 실험 중 비싼 리소스 폭주 위험이 있다. 비용이 예산 100%에 도달하면 사람 개입 없이 자동으로 추가 리소스 생성을 차단하려면?
 
-A) Cost Explorer 알림
-B) Budgets + Budgets Actions
+A) Trusted Advisor
+B) Cost Explorer 알림
 C) CloudWatch Alarm + SNS
-D) Trusted Advisor
+D) Budgets + Budgets Actions
 
-**정답: B**
+**정답: D**
 
-해설: Budgets Actions는 예산 임계 도달 시 제한적 IAM 정책을 자동 attach하거나 인스턴스를 중지해 지출을 강제로 멈춘다 — 빌 쇼크에 대한 자동 차단막이다. Cost Explorer(A)는 가시화만, CloudWatch Alarm+SNS(C)는 알림만 보낼 뿐 자동 차단을 못 하며, Trusted Advisor(D)는 실시간 강제 차단 기능이 없다.
+해설: Budgets Actions는 예산 임계 도달 시 제한적 IAM 정책을 자동 attach하거나 인스턴스를 중지해 지출을 강제로 멈춘다 — 빌 쇼크에 대한 자동 차단막이다. Cost Explorer(B)는 가시화만, CloudWatch Alarm+SNS(C)는 알림만 보낼 뿐 자동 차단을 못 하며, Trusted Advisor(A)는 실시간 강제 차단 기능이 없다.
 
 ---
 
 **문제 10.** 한 재무팀이 시간·리소스 단위까지 세분화된 청구 데이터를 SQL로 자유롭게 분석해 커스텀 리포트를 만들려 한다. 가장 적합한 접근은?
 
-A) Cost Explorer 그래프 캡처
+A) Trusted Advisor 리포트
 B) CUR을 S3로 내보내 Athena로 쿼리
 C) Budgets 데이터 추출
-D) Trusted Advisor 리포트
+D) Cost Explorer 그래프 캡처
 
 **정답: B**
 
-해설: CUR은 가장 세분화된 청구 데이터를 시간·리소스 단위로 S3에 내보내고 Athena·Redshift·QuickSight로 임의 SQL 분석을 가능케 한다. Cost Explorer(A)는 빠른 시각화·예측엔 강하나 리소스 단위 자유 SQL은 못 하고, Budgets(C)·Trusted Advisor(D)는 세밀 분석 도구가 아니다. "Athena/세밀 SQL"이면 CUR이다.
+해설: CUR은 가장 세분화된 청구 데이터를 시간·리소스 단위로 S3에 내보내고 Athena·Redshift·QuickSight로 임의 SQL 분석을 가능케 한다. Cost Explorer(D)는 빠른 시각화·예측엔 강하나 리소스 단위 자유 SQL은 못 하고, Budgets(C)·Trusted Advisor(A)는 세밀 분석 도구가 아니다. "Athena/세밀 SQL"이면 CUR이다.
 
 ---
 
 **문제 11.** 한 팀이 Java·Node.js 컨테이너 워크로드를 ECS에서 운영하며 코드 변경을 최소화하면서 컴퓨팅 단가를 낮추려 한다. 비용이 변동하는 비핵심 부분은 중단돼도 무방하다. 가장 효과적인 결합은?
 
 A) 전부 On-Demand x86 유지
-B) Graviton 기반 Fargate + 비핵심 부분은 Fargate Spot
-C) 전부 Lambda로 재작성
-D) Dedicated Host로 전환
+B) Dedicated Host로 전환
+C) Graviton 기반 Fargate + 비핵심 부분은 Fargate Spot
+D) 전부 Lambda로 재작성
 
-**정답: B**
+**정답: C**
 
-해설: Graviton은 ARM 효율로 40% 가성비를 주고 Java·Node.js·컨테이너는 코드 변경 없이 멀티아키텍처 이미지로 전환된다. 중단 무방한 비핵심 부분은 Fargate Spot으로 추가 절감한다 — 두 축(아키텍처 효율 + 내결함 할인)을 결합한다. A는 비용 절감이 없고, C는 대규모 재작성이라 "최소 변경"에 반하며, D는 비용 절감 수단이 아니다.
+해설: Graviton은 ARM 효율로 40% 가성비를 주고 Java·Node.js·컨테이너는 코드 변경 없이 멀티아키텍처 이미지로 전환된다. 중단 무방한 비핵심 부분은 Fargate Spot으로 추가 절감한다 — 두 축(아키텍처 효율 + 내결함 할인)을 결합한다. A는 비용 절감이 없고, D는 대규모 재작성이라 "최소 변경"에 반하며, B는 비용 절감 수단이 아니다.
 
 ---
 

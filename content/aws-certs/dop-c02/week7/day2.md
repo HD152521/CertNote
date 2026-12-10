@@ -432,21 +432,21 @@ def handler(event, context):
 
 **문제 1.** CDK `table.grantReadData(getOrder)`가 자동으로 합성하는 IAM Policy 범위로 가장 정확한 것은?
 
-A) 테이블에 대한 모든 dynamodb:* 액션
-B) 해당 테이블 ARN과 그 GSI/LSI ARN, 테이블 KMS 키 ARN, 적절한 Read 액션 (GetItem, Query, Scan 등)
-C) 모든 DynamoDB 테이블 전역 Read 권한
-D) Lambda 함수만 자동 권한 부여, 다른 자원에는 적용 안 됨
+A) 모든 DynamoDB 테이블 전역 Read 권한
+B) 테이블에 대한 모든 dynamodb:* 액션
+C) Lambda 함수만 자동 권한 부여, 다른 자원에는 적용 안 됨
+D) 해당 테이블 ARN과 그 GSI/LSI ARN, 테이블 KMS 키 ARN, 적절한 Read 액션 (GetItem, Query, Scan 등)
 
-**정답: B**
-해설: CDK grant 메서드의 핵심은 **의도 표현 + 정확한 자원 매핑**이다. 단순히 액션만 주는 게 아니라 테이블의 모든 인덱스 ARN, encryption KMS 키 ARN까지 자동 추적해 정확한 Resource 블록을 만든다. A는 너무 광범위(grantReadData가 아니라 grantFullAccess에 가까움), C는 와일드카드라 부정확, D는 CDK는 모든 자원에 grant 패턴 지원. SAM Policy Template과 비교하면 권한이 더 좁고 정확하다.
+**정답: D**
+해설: CDK grant 메서드의 핵심은 **의도 표현 + 정확한 자원 매핑**이다. 단순히 액션만 주는 게 아니라 테이블의 모든 인덱스 ARN, encryption KMS 키 ARN까지 자동 추적해 정확한 Resource 블록을 만든다. B는 너무 광범위(grantReadData가 아니라 grantFullAccess에 가까움), A는 와일드카드라 부정확, C는 CDK는 모든 자원에 grant 패턴 지원. SAM Policy Template과 비교하면 권한이 더 좁고 정확하다.
 
 ---
 
 **문제 2.** Lambda Container Image와 zip 패키지의 차이로 정확하지 않은 것은? (2024년 말 기준)
 
-A) Container는 최대 10GB, zip은 250MB
-B) Container는 Lambda Layer 사용 불가
-C) Container는 SnapStart 미지원 (Java도 zip만 가능)
+A) Container는 SnapStart 미지원 (Java도 zip만 가능)
+B) Container는 최대 10GB, zip은 250MB
+C) Container는 Lambda Layer 사용 불가
 D) Container는 Provisioned Concurrency 미지원
 
 **정답: D**
@@ -480,13 +480,13 @@ D) Lambda 함수가 자신의 코드를 자동 수정
 
 **문제 5.** SnapStart의 핵심 메커니즘과 시험에서의 적용 범위는? (2024년 말 기준)
 
-A) 모든 런타임의 cold start 단축
-B) Java 함수 init 단계의 JVM 메모리 스냅샷을 S3에 저장 → 다음 invocation은 복원해 init 건너뜀; zip Java 11/17/21만 지원
-C) Lambda Layer 자동 캐싱
+A) Java 함수 init 단계의 JVM 메모리 스냅샷을 S3에 저장 → 다음 invocation은 복원해 init 건너뜀; zip Java 11/17/21만 지원
+B) Lambda Layer 자동 캐싱
+C) 모든 런타임의 cold start 단축
 D) Container Image의 lazy load 가속
 
-**정답: B**
-해설: SnapStart(2022 re:Invent)는 Self/Smalltalk image-based persistence와 동일한 발상. Java init 단계가 길어 cold start의 주범이라 이를 사전 스냅샷으로 해결. uniqueness assumption(random seed, DB connection) 문제로 Runtime Hook을 통한 명시적 재초기화 필요. zip Java만(2024 말 기준), Python/Node/Container 미지원. A는 너무 광범위, C는 SnapStart와 무관, D는 Container 영역. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
+**정답: A**
+해설: SnapStart(2022 re:Invent)는 Self/Smalltalk image-based persistence와 동일한 발상. Java init 단계가 길어 cold start의 주범이라 이를 사전 스냅샷으로 해결. uniqueness assumption(random seed, DB connection) 문제로 Runtime Hook을 통한 명시적 재초기화 필요. zip Java만(2024 말 기준), Python/Node/Container 미지원. C는 너무 광범위, B는 SnapStart와 무관, D는 Container 영역. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
 
 ---
 
@@ -504,13 +504,13 @@ D) Docker Image 미지원
 
 **문제 7.** CDK Aspects의 용도로 가장 정확한 것은?
 
-A) 모든 Lambda 함수에 자동 코드 주입
-B) Construct Tree를 visitor 패턴으로 순회하며 횡단 정책(태깅, 암호화 강제, naming 규칙) 적용
-C) IAM Policy 자동 생성 (grant 메서드 대체)
+A) IAM Policy 자동 생성 (grant 메서드 대체)
+B) 모든 Lambda 함수에 자동 코드 주입
+C) Construct Tree를 visitor 패턴으로 순회하며 횡단 정책(태깅, 암호화 강제, naming 규칙) 적용
 D) Lambda Layer 관리
 
-**정답: B**
-해설: Aspects는 AOP(Aspect-Oriented Programming, Gregor Kiczales 1997)의 IaC 버전. 코어 로직(Stack 정의)에서 횡단 관심사(태그, 보안, 명명)를 분리해 별도 visitor로 표현. `cdk.Aspects.of(app).add(new TagAspect())`로 전체 앱에 적용. A는 코드 영역이라 무관, C는 grant 메서드의 영역(Aspects는 검증·태깅), D는 무관. SAM에는 동등한 메커니즘이 없어 외부 도구(cfn-nag) 사용.
+**정답: C**
+해설: Aspects는 AOP(Aspect-Oriented Programming, Gregor Kiczales 1997)의 IaC 버전. 코어 로직(Stack 정의)에서 횡단 관심사(태그, 보안, 명명)를 분리해 별도 visitor로 표현. `cdk.Aspects.of(app).add(new TagAspect())`로 전체 앱에 적용. B는 코드 영역이라 무관, A는 grant 메서드의 영역(Aspects는 검증·태깅), D는 무관. SAM에는 동등한 메커니즘이 없어 외부 도구(cfn-nag) 사용.
 
 ---
 

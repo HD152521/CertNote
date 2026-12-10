@@ -93,25 +93,25 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 
 **문제 1.** 한 글로벌 OTT 서비스가 사용자 시청 이벤트(초당 50,000건)를 받아 (1) 실시간 추천 모델에 즉시 전달 (2) 7일치 raw event를 S3에 보존해 ML 학습용으로 재처리 (3) 분석팀이 시간당 집계로 BI 대시보드 갱신. 세 다운스트림이 서로 latency 영향 없이 동시 처리되어야 한다. 가장 적합한 구성은?
 
-A) SNS Topic + 3개 SQS subscription, 각 큐에 14일 보존·DLQ 설정 후 consumer가 폴링
-B) Kinesis Data Streams + Enhanced Fan-Out (3 consumer) + Firehose
-C) EventBridge Bus + 3개 Rule, 각 Rule에 input transformer와 7일 Archive/Replay 연결
-D) MSK + Kafka Consumer Group 3개, EBS gp3 스토리지에 7일 retention.ms 설정
+A) MSK + Kafka Consumer Group 3개, EBS gp3 스토리지에 7일 retention.ms 설정
+B) EventBridge Bus + 3개 Rule, 각 Rule에 input transformer와 7일 Archive/Replay 연결
+C) Kinesis Data Streams + Enhanced Fan-Out (3 consumer) + Firehose
+D) SNS Topic + 3개 SQS subscription, 각 큐에 14일 보존·DLQ 설정 후 consumer가 폴링
 
-**정답: B**
-해설: 핵심 키워드는 "재처리 + 다중 소비자 + 7일 보존". SQS(A)는 1회 소비라 재처리 불가, SNS는 보존 없음. EventBridge(C)는 풍부 필터링용이지 50,000 TPS 스트리밍 + 7일 보존이 아님. MSK(D)도 가능하지만 운영 부담이 더 크고 AWS 위주 워크로드에 Kinesis가 매니지드 우위. Kinesis Data Streams + EFO는 consumer마다 shard당 2MB/s 전용 + 보존 24h~365d 지원 + Firehose로 S3 자동 저장. 추가 학습: 광고·미디어·IoT의 표준 패턴.
+**정답: C**
+해설: 핵심 키워드는 "재처리 + 다중 소비자 + 7일 보존". SQS(D)는 1회 소비라 재처리 불가, SNS는 보존 없음. EventBridge(B)는 풍부 필터링용이지 50,000 TPS 스트리밍 + 7일 보존이 아님. MSK(A)도 가능하지만 운영 부담이 더 크고 AWS 위주 워크로드에 Kinesis가 매니지드 우위. Kinesis Data Streams + EFO는 consumer마다 shard당 2MB/s 전용 + 보존 24h~365d 지원 + Firehose로 S3 자동 저장. 추가 학습: 광고·미디어·IoT의 표준 패턴.
 
 ---
 
 **문제 2.** Java Spring Boot 기반 Lambda 함수의 콜드 스타트가 평균 4초. 일평균 호출 100만 회, 콜드 비율 5%. 운영팀은 추가 비용 없이 콜드 스타트를 1초 이하로 줄여야 한다. init에서 DB connection pool과 UUID 기반 인스턴스 ID 생성 코드가 있다. 가장 적합한 조합은?
 
-A) Provisioned Concurrency = 500을 Application Auto Scaling 스케줄로 상시 워밍업 유지
+A) 메모리를 10GB로 증가시켜 CPU 비례 할당으로 JIT 컴파일·클래스 로딩을 가속
 B) SnapStart만 활성화하고 init의 UUID·DB connection 코드는 그대로 둠
-C) SnapStart + init 코드의 UUID 생성·DB connection을 `Crac.Resource`의 `afterRestore`로 이전
-D) 메모리를 10GB로 증가시켜 CPU 비례 할당으로 JIT 컴파일·클래스 로딩을 가속
+C) Provisioned Concurrency = 500을 Application Auto Scaling 스케줄로 상시 워밍업 유지
+D) SnapStart + init 코드의 UUID 생성·DB connection을 `Crac.Resource`의 `afterRestore`로 이전
 
-**정답: C**
-해설: Java 관리형 런타임의 SnapStart는 추가 비용이 없고 Java init 시간을 거의 0으로 줄임. 그러나 SnapStart는 init 시점의 메모리·디스크 상태를 그대로 복원하므로 UUID 같은 uniqueness state와 DB connection의 TCP 상태가 모든 복원본에 복사되어 충돌이 생긴다. `Crac.Resource.afterRestore`에서 재초기화해야 안전. B(SnapStart만)는 인스턴스 충돌·DB 오류 위험. A(PC)는 비용 발생(시간당 과금). D(메모리)는 콜드 스타트와 거의 무관하고 비용 증가. 함정: "SnapStart 활성화하면 다 해결"이라는 보기가 함정. uniqueness 재초기화가 필수. 추가: 2024년 SnapStart가 Python·.NET까지 확장.
+**정답: D**
+해설: Java 관리형 런타임의 SnapStart는 추가 비용이 없고 Java init 시간을 거의 0으로 줄임. 그러나 SnapStart는 init 시점의 메모리·디스크 상태를 그대로 복원하므로 UUID 같은 uniqueness state와 DB connection의 TCP 상태가 모든 복원본에 복사되어 충돌이 생긴다. `Crac.Resource.afterRestore`에서 재초기화해야 안전. B(SnapStart만)는 인스턴스 충돌·DB 오류 위험. C(PC)는 비용 발생(시간당 과금). A(메모리)는 콜드 스타트와 거의 무관하고 비용 증가. 함정: "SnapStart 활성화하면 다 해결"이라는 보기가 함정. uniqueness 재초기화가 필수. 추가: 2024년 SnapStart가 Python·.NET까지 확장.
 
 ---
 
@@ -129,13 +129,13 @@ D) EventBridge Pipes + Lambda enrichment으로 결제→재고→배송을 순�
 
 **문제 4.** 100만 사용자 SaaS가 각 사용자의 선호 시간(타임존 + 시각)에 일일 요약 이메일을 발송. 사용자 설정 변경 시 즉시 반영. 가장 적합한 구성은?
 
-A) EventBridge Rule 100만 개를 사용자별 cron 표현식으로 생성하고 SES target 연결
+A) Lambda + DynamoDB 스케줄 테이블 + 1분 주기 cron poller로 발송 대상 스캔
 B) EventBridge Scheduler 100만 스케줄 + SES target
-C) Lambda + DynamoDB 스케줄 테이블 + 1분 주기 cron poller로 발송 대상 스캔
+C) EventBridge Rule 100만 개를 사용자별 cron 표현식으로 생성하고 SES target 연결
 D) Step Functions Wait State 100만 워크플로우를 사용자별 타임존 오프셋만큼 대기
 
 **정답: B**
-해설: Scheduler는 계정당 100만+ 스케줄을 지원하고 타임존, cron, flexible time window 제공. SES를 target으로 직접 호출(200+ AWS API 지원). A는 Rule 계정 한도(수천)에 막힘. C는 자체 스케줄 인프라 운영 부담(스토리지, 일관성, 스케일링). D는 100만 워크플로우가 항상 wait 상태로 계산 자원 소모 + 비용 폭증. 함정: "사용자별 다른 시간" = Scheduler. 추가: Flexible time window(±15분)로 동시 부하 분산.
+해설: Scheduler는 계정당 100만+ 스케줄을 지원하고 타임존, cron, flexible time window 제공. SES를 target으로 직접 호출(200+ AWS API 지원). C는 Rule 계정 한도(수천)에 막힘. A는 자체 스케줄 인프라 운영 부담(스토리지, 일관성, 스케일링). D는 100만 워크플로우가 항상 wait 상태로 계산 자원 소모 + 비용 폭증. 함정: "사용자별 다른 시간" = Scheduler. 추가: Flexible time window(±15분)로 동시 부하 분산.
 
 ---
 
@@ -153,13 +153,13 @@ D) DDB Streams → EventBridge Pipes → SQS → Lambda poller → Step Function
 
 **문제 6.** 한 e-commerce가 OrderPlaced 이벤트를 분석·배송·CRM·알림·audit 5개 다운스트림에 동일 메시지로 fan-out한다. 처리량은 초당 5,000건. 각 다운스트림은 자체 속도로 처리하고 실패 시 영구 격리 분석. 가장 적합한 구성은?
 
-A) EventBridge Custom Bus + 5개 Rule(동일 패턴 매칭) + 각 target에 DLQ 연결
+A) Kinesis Data Streams + 5개 Consumer(EFO) + 각 consumer 실패 시 재처리
 B) SNS Topic + 5개 SQS subscription + 각 SQS의 DLQ
-C) Kinesis Data Streams + 5개 Consumer(EFO) + 각 consumer 실패 시 재처리
+C) EventBridge Custom Bus + 5개 Rule(동일 패턴 매칭) + 각 target에 DLQ 연결
 D) Lambda fan-out 함수가 5개 다운스트림을 동기 호출하고 실패 시 SQS로 격리
 
 **정답: B**
-해설: 단순 fan-out + 매우 높은 처리량은 SNS의 정확한 sweet spot. SQS subscription으로 다운스트림이 자체 폴 속도 + DLQ로 영구 실패 격리. A(EventBridge)도 가능하지만 5개 룰이 같은 패턴 매칭에 단가가 더 비싸고 throughput 한도가 낮음. C는 재처리·시계열 분석용이지 fan-out 최적이 아님. D는 결합도 높음. 함정: "단순 fan-out + 높은 처리량"이면 SNS, "풍부 필터링·다양 target"이면 EventBridge. 추가: 각 SQS의 visibility timeout = 처리 시간 × 1.5~2, maxReceiveCount = 5~10.
+해설: 단순 fan-out + 매우 높은 처리량은 SNS의 정확한 sweet spot. SQS subscription으로 다운스트림이 자체 폴 속도 + DLQ로 영구 실패 격리. C(EventBridge)도 가능하지만 5개 룰이 같은 패턴 매칭에 단가가 더 비싸고 throughput 한도가 낮음. A는 재처리·시계열 분석용이지 fan-out 최적이 아님. D는 결합도 높음. 함정: "단순 fan-out + 높은 처리량"이면 SNS, "풍부 필터링·다양 target"이면 EventBridge. 추가: 각 SQS의 visibility timeout = 처리 시간 × 1.5~2, maxReceiveCount = 5~10.
 
 ---
 
@@ -177,61 +177,61 @@ D) Lambda VPC 통합 제거 후 PostgreSQL을 퍼블릭 엔드포인트로 노�
 
 **문제 8.** 모바일 채팅 앱이 GraphQL로 백엔드를 구성하고 메시지 실시간 push를 받는다. Cognito 사용자 인증, DynamoDB 저장, 오프라인 동기화 필요. 가장 적합한 백엔드는?
 
-A) API Gateway REST + Lambda + WebSocket API + DynamoDB로 메시지·연결 ID 관리
-B) AppSync GraphQL + Cognito User Pool + DynamoDB direct resolver + Amplify DataStore
-C) ALB + ECS Fargate Service + Socket.io + Cognito JWT 검증 미들웨어
-D) IoT Core MQTT + 디바이스 섀도우로 오프라인 메시지 동기화
+A) ALB + ECS Fargate Service + Socket.io + Cognito JWT 검증 미들웨어
+B) IoT Core MQTT + 디바이스 섀도우로 오프라인 메시지 동기화
+C) API Gateway REST + Lambda + WebSocket API + DynamoDB로 메시지·연결 ID 관리
+D) AppSync GraphQL + Cognito User Pool + DynamoDB direct resolver + Amplify DataStore
 
-**정답: B**
-해설: AppSync는 매니지드 GraphQL + WebSocket subscription + Cognito 통합 + DynamoDB direct resolver(Lambda 없이) + Amplify DataStore 오프라인 동기화를 한 서비스로 제공. A는 REST/WebSocket 두 API를 따로 운영 + 클라이언트가 합쳐야 함. C는 인프라 운영 부담 + Cognito 통합 코드 필요. D(IoT Core)는 device pub/sub용이지 사용자 chat이 아님. 함정: "GraphQL + 실시간 + 모바일 + Cognito" 키워드 조합은 거의 AppSync. 추가: direct resolver로 DynamoDB 직접 호출하면 Lambda 콜드 스타트 제거 + 비용 절감.
+**정답: D**
+해설: AppSync는 매니지드 GraphQL + WebSocket subscription + Cognito 통합 + DynamoDB direct resolver(Lambda 없이) + Amplify DataStore 오프라인 동기화를 한 서비스로 제공. C는 REST/WebSocket 두 API를 따로 운영 + 클라이언트가 합쳐야 함. A는 인프라 운영 부담 + Cognito 통합 코드 필요. B(IoT Core)는 device pub/sub용이지 사용자 chat이 아님. 함정: "GraphQL + 실시간 + 모바일 + Cognito" 키워드 조합은 거의 AppSync. 추가: direct resolver로 DynamoDB 직접 호출하면 Lambda 콜드 스타트 제거 + 비용 절감.
 
 ---
 
 **문제 9.** S3에 저장된 100만 개의 CSV 파일을 각각 Lambda로 처리한다. 각 파일당 처리 시간 5~30초. 결과를 다른 S3 버킷에 집계 저장. 가장 적합한 패턴은?
 
-A) Map state (인라인, 동시 40개)로 S3 객체 목록을 순회하며 Lambda 호출
-B) Step Functions Distributed Map + Express child + ItemReader/ResultWriter
-C) AWS Batch에 100만 task 제출 + Fargate Spot + array job으로 병렬 처리
-D) 오케스트레이터 Lambda가 100만 파일을 청크로 나눠 자식 Lambda를 재귀 호출
+A) Step Functions Distributed Map + Express child + ItemReader/ResultWriter
+B) Map state (인라인, 동시 40개)로 S3 객체 목록을 순회하며 Lambda 호출
+C) 오케스트레이터 Lambda가 100만 파일을 청크로 나눠 자식 Lambda를 재귀 호출
+D) AWS Batch에 100만 task 제출 + Fargate Spot + array job으로 병렬 처리
 
-**정답: B**
-해설: Distributed Map은 10,000 child execution 병렬 + S3 list/CSV/JSONL을 ItemReader로 직접 source + ResultWriter로 S3 자동 집계. Express child execution으로 비용·속도 최적화. A는 동시 40개 제한이라 100만 처리 너무 느림. C(AWS Batch)는 task당 컨테이너 부팅 비용이 5~30초 짧은 작업엔 Lambda보다 훨씬 크고 큐잉·스케줄 운영 부담. D는 Lambda 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음) + 페이로드 한도 + 재귀 호출 가시성 부족. 함정: "대규모 병렬 + S3 source + 집계 결과"는 거의 Distributed Map. ECS Fargate Task를 child가 호출하는 패턴(.sync)도 자주.
+**정답: A**
+해설: Distributed Map은 10,000 child execution 병렬 + S3 list/CSV/JSONL을 ItemReader로 직접 source + ResultWriter로 S3 자동 집계. Express child execution으로 비용·속도 최적화. B는 동시 40개 제한이라 100만 처리 너무 느림. D(AWS Batch)는 task당 컨테이너 부팅 비용이 5~30초 짧은 작업엔 Lambda보다 훨씬 크고 큐잉·스케줄 운영 부담. C는 Lambda 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음) + 페이로드 한도 + 재귀 호출 가시성 부족. 함정: "대규모 병렬 + S3 source + 집계 결과"는 거의 Distributed Map. ECS Fargate Task를 child가 호출하는 패턴(.sync)도 자주.
 
 ---
 
 **문제 10.** 블랙프라이데이 세일 시작 시 Lambda 동시 실행이 0에서 5,000으로 5분 안에 폭증. us-east-1 burst 한도는 3,000. throttle 없이 처리해야 하고, 정확한 시작 시각을 알 수 있다. 가장 적합한 구성은?
 
-A) Reserved Concurrency = 5,000으로 설정해 다른 함수로부터 동시성을 격리 확보
-B) Application Auto Scaling + Provisioned Concurrency 세일 30분 전부터 5,000으로 미리 설정
-C) 함수 메모리를 10GB로 증가시켜 인스턴스당 처리량을 높여 필요 동시성 자체를 축소
-D) Function URL로 변경해 API Gateway 경유 오버헤드를 제거하고 직접 호출로 지연 단축
+A) 함수 메모리를 10GB로 증가시켜 인스턴스당 처리량을 높여 필요 동시성 자체를 축소
+B) Function URL로 변경해 API Gateway 경유 오버헤드를 제거하고 직접 호출로 지연 단축
+C) Reserved Concurrency = 5,000으로 설정해 다른 함수로부터 동시성을 격리 확보
+D) Application Auto Scaling + Provisioned Concurrency 세일 30분 전부터 5,000으로 미리 설정
 
-**정답: B**
-해설: Burst Concurrency 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. C는 콜드 스타트만 약간 감소. D는 무관. 함정: "예측 가능 트래픽 스파이크"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감.
+**정답: D**
+해설: Burst Concurrency 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. C(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. A는 콜드 스타트만 약간 감소. B는 무관. 함정: "예측 가능 트래픽 스파이크"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감.
 
 ---
 
 **문제 11.** 글로벌 SaaS가 Stripe webhook과 Shopify webhook을 동시에 받고, amount > $1,000 이벤트만 Step Functions 워크플로우로, 나머지는 Lambda로 보낸다. Webhook receiver 운영 부담을 피하고 싶다. 가장 적합한 구성은?
 
-A) API Gateway + Lambda webhook receiver가 서명 검증·재시도 후 amount로 분기 라우팅
+A) SNS HTTPS subscription으로 webhook을 받고 message filter policy로 amount 분기
 B) EventBridge Partner Bus(Stripe + Shopify) + Rule(amount > 1000) + Step Functions/Lambda target
-C) SNS HTTPS subscription으로 webhook을 받고 message filter policy로 amount 분기
-D) ECS Fargate에 webhook proxy를 띄워 서명 검증 후 SQS로 분기 라우팅
+C) ECS Fargate에 webhook proxy를 띄워 서명 검증 후 SQS로 분기 라우팅
+D) API Gateway + Lambda webhook receiver가 서명 검증·재시도 후 amount로 분기 라우팅
 
 **정답: B**
-해설: Partner Bus는 AWS가 SaaS partner와 직접 통합해 webhook 인프라 없이 이벤트를 받는 매니지드 채널. EventBridge Rule의 풍부한 JSON 필드 매칭으로 amount > 1000 같은 조건 분기. A는 webhook receiver 운영 부담(보안, 인증, 재시도, 스케일링). C는 SNS가 메시지를 발행(outbound)하는 서비스라 SaaS의 인바운드 HTTPS webhook을 직접 수신할 수 없음 + 메시지 필터는 속성 기반이라 SaaS 임의 JSON 본문 매칭에 부적합. D는 자체 인프라 운영. 함정: "SaaS partner 이벤트"는 거의 Partner Bus. 추가: Stripe, Shopify, Datadog, Auth0, MongoDB Atlas 등 메이저 SaaS가 등록되어 있고 콘솔에서 한 번에 활성화.
+해설: Partner Bus는 AWS가 SaaS partner와 직접 통합해 webhook 인프라 없이 이벤트를 받는 매니지드 채널. EventBridge Rule의 풍부한 JSON 필드 매칭으로 amount > 1000 같은 조건 분기. D는 webhook receiver 운영 부담(보안, 인증, 재시도, 스케일링). A는 SNS가 메시지를 발행(outbound)하는 서비스라 SaaS의 인바운드 HTTPS webhook을 직접 수신할 수 없음 + 메시지 필터는 속성 기반이라 SaaS 임의 JSON 본문 매칭에 부적합. C는 자체 인프라 운영. 함정: "SaaS partner 이벤트"는 거의 Partner Bus. 추가: Stripe, Shopify, Datadog, Auth0, MongoDB Atlas 등 메이저 SaaS가 등록되어 있고 콘솔에서 한 번에 활성화.
 
 ---
 
 **문제 12.** 한 핀테크가 결제 거래를 SQS에 받아 Lambda로 처리. 배치 size=10, 한 메시지가 실패하면 기본 동작은 전체 배치 재시도이지만, idempotent 안 된 다운스트림이라 중복 처리가 문제. 실패한 메시지만 재시도하려면?
 
-A) BatchSize=1로 설정
-B) Visibility Timeout 짧게
+A) Visibility Timeout 짧게
+B) DLQ에 즉시 보내기
 C) Lambda ESM에서 ReportBatchItemFailures 활성화 + 함수가 실패 message ID 반환
-D) DLQ에 즉시 보내기
+D) BatchSize=1로 설정
 
 **정답: C**
-해설: ReportBatchItemFailures는 Lambda ESM의 partial batch response 기능. 함수가 `batchItemFailures: [{itemIdentifier: "msg-id-X"}, ...]` 형태로 응답하면 Lambda가 실패한 메시지만 재시도하고 나머지는 ack(큐에서 삭제). A(BatchSize=1)는 효율 매우 낮음 + 비용 증가. B는 무관. D는 maxReceiveCount 초과 후의 격리. 함정: "배치 처리 + 부분 실패 + 중복 처리 방지"는 ReportBatchItemFailures. 추가: Kinesis/DDB Streams ESM도 동일 기능. SQS의 경우 응답 형식이 약간 다르므로 docs 확인.
+해설: ReportBatchItemFailures는 Lambda ESM의 partial batch response 기능. 함수가 `batchItemFailures: [{itemIdentifier: "msg-id-X"}, ...]` 형태로 응답하면 Lambda가 실패한 메시지만 재시도하고 나머지는 ack(큐에서 삭제). D(BatchSize=1)는 효율 매우 낮음 + 비용 증가. A는 무관. B는 maxReceiveCount 초과 후의 격리. 함정: "배치 처리 + 부분 실패 + 중복 처리 방지"는 ReportBatchItemFailures. 추가: Kinesis/DDB Streams ESM도 동일 기능. SQS의 경우 응답 형식이 약간 다르므로 docs 확인.
 
 ---
 

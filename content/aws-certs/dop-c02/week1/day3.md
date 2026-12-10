@@ -283,12 +283,12 @@ D) DynamoDB stream
 
 **문제 2.** CodeBuild가 VPC 내부의 RDS에 접근해야 한다. 가장 정확한 설정은?
 
-A) CodeBuild는 항상 VPC 안에서 실행되므로 별도 설정 불필요
-B) CodeBuild 프로젝트에 VPC 구성을 명시 + Security Group + Subnet 지정, 다만 빌드 시작 시 ENI 생성으로 30-60초 추가
+A) CodeBuild 프로젝트에 VPC 구성을 명시 + Security Group + Subnet 지정, 다만 빌드 시작 시 ENI 생성으로 30-60초 추가
+B) CodeBuild는 항상 VPC 안에서 실행되므로 별도 설정 불필요
 C) RDS를 public으로 노출
 D) Lambda를 통한 우회 접근
 
-**정답: B**
+**정답: A**
 해설: CodeBuild는 **기본적으로 AWS-managed VPC에서 실행**된다. 사내 VPC 자원(RDS, Artifactory) 접근하려면 프로젝트에 VPC 구성을 명시해야 하고, 그러면 빌드 시작 시 ENI를 생성하는 데 30-60초 소요. 시험에서 "VPC 내부 접근 + 빌드 시간 최소화" 시나리오는 ENI warm-up 패턴이나 VPC 밖에서 접근 가능한 미러 사용이 답. C는 보안상 금지, D는 우회 안티패턴.
 
 ---
@@ -319,46 +319,46 @@ D) IAM Role → CodePipeline → CodeDeploy
 
 **문제 5.** X-Ray와 ADOT 중 어떤 것을 선택해야 하는 시나리오로 가장 정확한 매칭은?
 
-A) 멀티 클라우드 환경 + OpenTelemetry 표준 유지 → X-Ray
-B) AWS 전용 + 가장 빠르게 시작 → ADOT
-C) Jaeger와 X-Ray 양쪽으로 trace 데이터 export → ADOT
+A) AWS 전용 + 가장 빠르게 시작 → ADOT
+B) Jaeger와 X-Ray 양쪽으로 trace 데이터 export → ADOT
+C) 멀티 클라우드 환경 + OpenTelemetry 표준 유지 → X-Ray
 D) Lambda 한 함수만 trace → 둘 다 똑같음
 
-**정답: C**
-해설: ADOT는 OpenTelemetry 표준 구현이라 Jaeger, Tempo, Grafana 등으로 자유롭게 export 가능. 멀티 클라우드, 다중 backend 시나리오는 ADOT. X-Ray는 AWS-native라 가장 쉬운 시작점이지만 vendor lock-in. A와 B는 매칭이 뒤바뀌어 있다. D는 사실 아니다 — 같은 Lambda여도 ADOT은 export 다양성이 X-Ray보다 풍부.
+**정답: B**
+해설: ADOT는 OpenTelemetry 표준 구현이라 Jaeger, Tempo, Grafana 등으로 자유롭게 export 가능. 멀티 클라우드, 다중 backend 시나리오는 ADOT. X-Ray는 AWS-native라 가장 쉬운 시작점이지만 vendor lock-in. C와 A는 매칭이 뒤바뀌어 있다. D는 사실 아니다 — 같은 Lambda여도 ADOT은 export 다양성이 X-Ray보다 풍부.
 
 ---
 
 **문제 6.** AWS DevOps Guru가 가장 적합한 시나리오는?
 
-A) 매뉴얼 임계값 기반 알람
-B) 머신러닝으로 anomaly를 자동 검출, 사용자가 임계값 설정 불필요
-C) 비용 최적화
+A) 비용 최적화
+B) 매뉴얼 임계값 기반 알람
+C) 머신러닝으로 anomaly를 자동 검출, 사용자가 임계값 설정 불필요
 D) 단순 로그 검색
 
-**정답: B**
-해설: DevOps Guru는 CloudWatch 메트릭에 ML을 돌려 anomaly를 자동 검출. 사용자가 "CPU > 80%" 같은 임계값을 미리 설정하지 않아도 "평소와 다른 패턴"을 검출. 비용이 높아 실무 채택률은 제한적이지만, "ML 기반 운영 이상 검출" 키워드는 항상 DevOps Guru. A는 CloudWatch Alarm, C는 Cost Explorer, D는 CloudWatch Logs Insights.
+**정답: C**
+해설: DevOps Guru는 CloudWatch 메트릭에 ML을 돌려 anomaly를 자동 검출. 사용자가 "CPU > 80%" 같은 임계값을 미리 설정하지 않아도 "평소와 다른 패턴"을 검출. 비용이 높아 실무 채택률은 제한적이지만, "ML 기반 운영 이상 검출" 키워드는 항상 DevOps Guru. B는 CloudWatch Alarm, A는 Cost Explorer, D는 CloudWatch Logs Insights.
 
 ---
 
 **문제 7.** CodePipeline의 Custom Action에 Lambda를 사용할 때 그 본질적 이유는?
 
-A) Lambda가 가장 빠르다
-B) AWS-managed action으로 표현할 수 없는 임의 로직(예: 외부 API 호출, custom 승인 흐름)을 코드로 구현하기 위해
-C) IAM 권한 분리가 더 쉽다
+A) AWS-managed action으로 표현할 수 없는 임의 로직(예: 외부 API 호출, custom 승인 흐름)을 코드로 구현하기 위해
+B) IAM 권한 분리가 더 쉽다
+C) Lambda가 가장 빠르다
 D) 비용이 가장 저렴하다
 
-**정답: B**
-해설: Custom action(Lambda invoke)의 본질은 "**AWS-managed action만으로 표현 안 되는 워크플로**" 구현. 예: 외부 ITSM 티켓 자동 생성, custom 승인 알고리즘(JIRA 상태 체크), 데이터 변환. Lambda가 PutJobSuccessResult / PutJobFailureResult API를 호출해 결과를 CodePipeline에 통보. A, C, D는 부차적 장점이지 본질 이유가 아님.
+**정답: A**
+해설: Custom action(Lambda invoke)의 본질은 "**AWS-managed action만으로 표현 안 되는 워크플로**" 구현. 예: 외부 ITSM 티켓 자동 생성, custom 승인 알고리즘(JIRA 상태 체크), 데이터 변환. Lambda가 PutJobSuccessResult / PutJobFailureResult API를 호출해 결과를 CodePipeline에 통보. C, B, D는 부차적 장점이지 본질 이유가 아님.
 
 ---
 
 **문제 8.** "Pipeline-as-Code" 원칙에 가장 부합하는 CodePipeline 운영 방식은?
 
 A) AWS Console에서 GUI로 생성
-B) CDK / CloudFormation / Terraform으로 pipeline 정의를 git에 두기
-C) AWS CLI로 매번 새로 생성
+B) AWS CLI로 매번 새로 생성
+C) CDK / CloudFormation / Terraform으로 pipeline 정의를 git에 두기
 D) Lambda로 동적 생성
 
-**정답: B**
-해설: Pipeline-as-Code의 핵심은 "**파이프라인 정의 자체가 git에 코드로 들어간다**". CDK Pipelines(`@aws-cdk/pipelines`), CloudFormation, Terraform aws_codepipeline 리소스로 정의. 변경 시 PR + 리뷰 거치고, 롤백 시 git revert. A는 코드가 아니라 GUI 상태로 남음(버전 관리 불가), C는 일시적, D는 동적 생성이지만 정의가 git에 있는 형태가 아니라면 IaC 원칙 위배.
+**정답: C**
+해설: Pipeline-as-Code의 핵심은 "**파이프라인 정의 자체가 git에 코드로 들어간다**". CDK Pipelines(`@aws-cdk/pipelines`), CloudFormation, Terraform aws_codepipeline 리소스로 정의. 변경 시 PR + 리뷰 거치고, 롤백 시 git revert. A는 코드가 아니라 GUI 상태로 남음(버전 관리 불가), B는 일시적, D는 동적 생성이지만 정의가 git에 있는 형태가 아니라면 IaC 원칙 위배.

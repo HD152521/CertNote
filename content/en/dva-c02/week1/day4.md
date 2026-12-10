@@ -288,25 +288,25 @@ Explanation: The source_profile + role_arn pattern is standard cross-account del
 
 **Question 3.** boto3 returned a `SignatureDoesNotMatch` error. What is the most likely cause?
 
-A) Insufficient IAM permissions
-B) The client clock lost NTP sync and differs from AWS server time by more than 15 minutes
-C) Network connection dropped
-D) The SDK version is too old
+A) Network connection dropped
+B) Insufficient IAM permissions
+C) The SDK version is too old
+D) The client clock lost NTP sync and differs from AWS server time by more than 15 minutes
 
-**Answer: B**
-Explanation: The SigV4 signature includes the `X-Amz-Date` header, and AWS servers reject it if this timestamp differs from their own time by more than 15 minutes (900 seconds). This is a replay attack prevention mechanism. Containers that lost NTP sync, Docker containers with broken clocks, and VM clock drift are common causes. Check UTC time with `date -u` and synchronize with `chronyd` or `ntpd` to resolve. A produces `AccessDenied`, a different error.
+**Answer: D**
+Explanation: The SigV4 signature includes the `X-Amz-Date` header, and AWS servers reject it if this timestamp differs from their own time by more than 15 minutes (900 seconds). This is a replay attack prevention mechanism. Containers that lost NTP sync, Docker containers with broken clocks, and VM clock drift are common causes. Check UTC time with `date -u` and synchronize with `chronyd` or `ntpd` to resolve. B produces `AccessDenied`, a different error.
 
 ---
 
 **Question 4.** Why is AWS CLI v2's SSO login (`aws configure sso`) safer than IAM User access keys?
 
-A) It is faster
-B) Long-term keys are never stored on disk in plain text, expired tokens force browser re-authentication, and credentials are stored encrypted in the OS keyring
-C) AWS provides it for free
-D) MFA is applied automatically
+A) Long-term keys are never stored on disk in plain text, expired tokens force browser re-authentication, and credentials are stored encrypted in the OS keyring
+B) MFA is applied automatically
+C) It is faster
+D) AWS provides it for free
 
-**Answer: B**
-Explanation: The SSO model: (1) the user authenticates with the IdP via the browser, (2) the CLI stores the received OIDC token in the OS keyring, (3) temporary credentials are issued via AssumeRoleWithWebIdentity, (4) when the token expires after 8 hours, browser authentication is required again. No plain-text key ever remains on disk, and if a laptop is lost, the keys aren't exposed unless the OS lock is broken. D: SSO itself doesn't enforce MFA; that is determined by the IdP's policy.
+**Answer: A**
+Explanation: The SSO model: (1) the user authenticates with the IdP via the browser, (2) the CLI stores the received OIDC token in the OS keyring, (3) temporary credentials are issued via AssumeRoleWithWebIdentity, (4) when the token expires after 8 hours, browser authentication is required again. No plain-text key ever remains on disk, and if a laptop is lost, the keys aren't exposed unless the OS lock is broken. B: SSO itself doesn't enforce MFA; that is determined by the IdP's policy.
 
 ---
 
@@ -348,10 +348,10 @@ Explanation: The AWS CLI automatically handles files above 8MB (the default mult
 
 **Question 8.** You set a presigned URL's ExpiresIn=86400 (24 hours), but it expires after 1 hour. Why?
 
-A) S3 does not support 24-hour presigned URLs
-B) The issuer's (EC2 instance profile's) temporary credentials expire after 1 hour, so the presigned URL is also invalidated at that point
-C) An SDK bug
-D) S3 lifecycle configuration
+A) S3 lifecycle configuration
+B) An SDK bug
+C) S3 does not support 24-hour presigned URLs
+D) The issuer's (EC2 instance profile's) temporary credentials expire after 1 hour, so the presigned URL is also invalidated at that point
 
-**Answer: B**
+**Answer: D**
 Explanation: A presigned URL is SigV4-signed with the issuer's credentials. When those credentials expire, the URL's signature no longer verifies. The EC2 instance profile automatically refreshes its 1-hour temporary credentials, but the refreshed credentials apply only to newly issued presigned URLs. If you need a 24-hour URL, either (1) sign with an IAM User access key (a security risk), or (2) assume a 12-hour Role for the issuer's credentials and issue from there.

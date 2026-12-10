@@ -422,24 +422,24 @@ StackSets (SERVICE_MANAGED + OrganizationsAutoDeployment) with CodePipeline can 
 **Question 1.** A CodePipeline in the Tooling account deploys a CloudFormation stack to the Prod account. What is the most likely cause of the problem "the CloudFormation API call succeeds, but creating the ECS task definition inside the stack fails"?
 
 A) The CrossAccountDeployRole lacks CloudFormation API permissions  
-B) The CloudFormationExecutionRole lacks permissions to create the ECS task definition (ecs:RegisterTaskDefinition, iam:PassRole)  
-C) KMS decryption failure  
-D) S3 bucket policy error  
+B) S3 bucket policy error  
+C) The CloudFormationExecutionRole lacks permissions to create the ECS task definition (ecs:RegisterTaskDefinition, iam:PassRole)  
+D) KMS decryption failure  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The CrossAccountDeployRole is responsible for the CloudFormation API calls, and the CloudFormationExecutionRole is responsible for actually creating the resources. The CloudFormation API call succeeding means the CrossAccountDeployRole has sufficient permissions. A failure to create a resource inside the stack is because the CloudFormationExecutionRole lacks permission to create that resource (the ECS task definition and, if needed, iam:PassRole). You must clearly understand the separation of roles between the two roles.
 
 ---
 
 **Question 2.** What is the exact function of the StackSets OrganizationsAutoDeployment option?
 
-A) It automatically starts a deployment when a new StackSet instance is created  
-B) When a new member account is added to a specified OU, it automatically creates a StackSet instance in that account  
+A) When a new member account is added to a specified OU, it automatically creates a StackSet instance in that account  
+B) It automatically applies SCPs  
 C) It automatically remediates CloudFormation stack drift  
-D) It automatically applies SCPs  
+D) It automatically starts a deployment when a new StackSet instance is created  
 
-**Answer: B**  
-Explanation: OrganizationsAutoDeployment detects OU membership changes (account additions) and automatically creates StackSet instances. It is key to landing zone automation. Conversely, there is also an option to automatically delete the StackSet instance when an account is removed from the OU. Drift remediation (C) is not a StackSets feature, and SCP application (D) is a separate Organizations feature. It is available only in SERVICE_MANAGED mode and this option does not exist in SELF_MANAGED mode.
+**Answer: A**  
+Explanation: OrganizationsAutoDeployment detects OU membership changes (account additions) and automatically creates StackSet instances. It is key to landing zone automation. Conversely, there is also an option to automatically delete the StackSet instance when an account is removed from the OU. Drift remediation (C) is not a StackSets feature, and SCP application (B) is a separate Organizations feature. It is available only in SERVICE_MANAGED mode and this option does not exist in SELF_MANAGED mode.
 
 ---
 
@@ -481,13 +481,13 @@ Explanation: When CloudFormation creates an IAM resource with an explicit name (
 
 **Question 6.** In a cross-account deployment, what condition should be added to the trust policy that lets an external third-party CI/CD system assume the spoke account role, to defend against the confused deputy problem?
 
-A) aws:PrincipalTag  
-B) sts:ExternalId  
-C) aws:SourceIp  
+A) sts:ExternalId  
+B) aws:SourceIp  
+C) aws:PrincipalTag  
 D) aws:RequestedRegion  
 
-**Answer: B**  
-Explanation: In the pattern where a third-party CI/CD (an external system) assumes the spoke account role, the standard confused deputy defense is ExternalId. ExternalId is a secret value agreed in advance with the third-party system, and assuming the role is allowed only if this value is provided. In an internal multi-team environment PrincipalTag (A) is more suitable, but when the principal is an external system, it is hard to enforce PrincipalTag. aws:SourceIp (C) is an IP address-based restriction and breaks if the CI server IP changes. For an external CI that supports OIDC (GitHub Actions), the sub claim condition is stronger than ExternalId.
+**Answer: A**  
+Explanation: In the pattern where a third-party CI/CD (an external system) assumes the spoke account role, the standard confused deputy defense is ExternalId. ExternalId is a secret value agreed in advance with the third-party system, and assuming the role is allowed only if this value is provided. In an internal multi-team environment PrincipalTag (C) is more suitable, but when the principal is an external system, it is hard to enforce PrincipalTag. aws:SourceIp (B) is an IP address-based restriction and breaks if the CI server IP changes. For an external CI that supports OIDC (GitHub Actions), the sub claim condition is stronger than ExternalId.
 
 ---
 

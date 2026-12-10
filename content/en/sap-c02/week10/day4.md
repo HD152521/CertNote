@@ -98,85 +98,85 @@ SAP exam common mappings: (1) "training/inference feature mismatch" → Feature 
 
 **Question 1.** You want to structurally prevent train-serve skew, where the features computed in batch during training differ subtly from those computed during real-time inference, causing the model to become silently inaccurate. Which is the most appropriate?
 
-A) Store features in S3 and have both sides read them
-B) SageMaker Feature Store(Online/Offline)
-C) Combine the training and inference code into the same Lambda
-D) Cache inference results in DynamoDB
+A) SageMaker Feature Store(Online/Offline)
+B) Combine the training and inference code into the same Lambda
+C) Cache inference results in DynamoDB
+D) Store features in S3 and have both sides read them
 
-**Answer: B**
-Explanation: Feature Store defines and computes features once and stores them centrally, so training (Offline/S3) and inference (Online/DynamoDB) read identically defined features from automatically synchronized stores, structurally preventing train-serve skew. Point-in-time lookups based on Event Time also prevent data leakage. A (shared S3), C, and D require you to manage feature definitions, versions, and synchronization yourself, so the skew risk remains. Trap: "consistency of training and inference features" is Feature Store.
+**Answer: A**
+Explanation: Feature Store defines and computes features once and stores them centrally, so training (Offline/S3) and inference (Online/DynamoDB) read identically defined features from automatically synchronized stores, structurally preventing train-serve skew. Point-in-time lookups based on Event Time also prevent data leakage. D (shared S3), B, and C require you to manage feature definitions, versions, and synchronization yourself, so the skew risk remains. Trap: "consistency of training and inference features" is Feature Store.
 
 ---
 
 **Question 2.** For a fraud detection model, the actual ground truth (chargebacks) arrives only days later. You want to detect the production model's risk early without waiting for labels. Which monitoring should you use?
 
-A) Model Monitor Model Quality
+A) Clarify Bias Drift
 B) Model Monitor Data Quality
-C) Clarify Bias Drift
-D) CloudWatch Custom Metric only
+C) CloudWatch Custom Metric only
+D) Model Monitor Model Quality
 
 **Answer: B**
-Explanation: Data Quality monitoring looks at whether the distribution and statistics of input features have deviated from the training baseline, and it needs no labels. In domains with long label delays, input distribution change (data drift) is used as an early warning. A (Model Quality) calculates actual accuracy, so it requires labels and would mean waiting days. C (Bias Drift) is for changes in bias. D lacks automation for ML baseline comparison and drift detection. Trap: "early detection without labels" is Data Quality; "actual accuracy decline" is Model Quality.
+Explanation: Data Quality monitoring looks at whether the distribution and statistics of input features have deviated from the training baseline, and it needs no labels. In domains with long label delays, input distribution change (data drift) is used as an early warning. D (Model Quality) calculates actual accuracy, so it requires labels and would mean waiting days. A (Bias Drift) is for changes in bias. C lacks automation for ML baseline comparison and drift detection. Trap: "early detection without labels" is Data Quality; "actual accuracy decline" is Model Quality.
 
 ---
 
 **Question 3.** Before an automatically trained new model is deployed to production, a data scientist must review and approve it, and once approved it must be deployed automatically to the endpoint without human intervention. Which configuration should you use?
 
-A) CodePipeline Manual Approval only
-B) Model Registry approval status + EventBridge (Approved) → Lambda deployment
+A) Model Registry approval status + EventBridge (Approved) → Lambda deployment
+B) CodePipeline Manual Approval only
 C) Implement it directly with a Lambda gate
 D) Jenkins build approval
 
-**Answer: B**
-Explanation: Model Registry assigns an approval status (Pending/Approved/Rejected) to model versions to create a human review gate, captures the Approved event through EventBridge, and automatically triggers a Lambda deployment. This hybrid governance of "human approval + automatic deployment after approval" is the standard for ML model deployment. A is a general pipeline approval, not model version and lineage governance. C and D have a heavy implementation burden. Trap: "model review approval + automatic deployment on approval" is Model Registry + EventBridge.
+**Answer: A**
+Explanation: Model Registry assigns an approval status (Pending/Approved/Rejected) to model versions to create a human review gate, captures the Approved event through EventBridge, and automatically triggers a Lambda deployment. This hybrid governance of "human approval + automatic deployment after approval" is the standard for ML model deployment. B is a general pipeline approval, not model version and lineage governance. C and D have a heavy implementation burden. Trap: "model review approval + automatic deployment on approval" is Model Registry + EventBridge.
 
 ---
 
 **Question 4.** You want to automatically detect a decline in actual prediction accuracy over time (concept drift) while the model is in production. Actual labels are obtainable. Which monitoring should you use?
 
-A) Model Monitor Data Quality
-B) Model Monitor Model Quality
-C) Feature Attribution Drift
-D) Trusted Advisor
+A) Trusted Advisor
+B) Model Monitor Data Quality
+C) Model Monitor Model Quality
+D) Feature Attribution Drift
 
-**Answer: B**
-Explanation: Model Quality monitoring compares actual ground truth (labels) with predictions to detect declines in accuracy, precision, and recall, which corresponds to detecting concept drift (a change in the input-to-ground-truth relationship). The condition that labels are obtainable is what makes Model Quality possible. A (Data Quality) looks only at the input distribution and does not know actual accuracy. C is about changes in feature attribution, and D is not an ML monitor. Trap: "actual accuracy decline + labels available" is Model Quality.
+**Answer: C**
+Explanation: Model Quality monitoring compares actual ground truth (labels) with predictions to detect declines in accuracy, precision, and recall, which corresponds to detecting concept drift (a change in the input-to-ground-truth relationship). The condition that labels are obtainable is what makes Model Quality possible. B (Data Quality) looks only at the input distribution and does not know actual accuracy. D is about changes in feature attribution, and A is not an ML monitor. Trap: "actual accuracy decline + labels available" is Model Quality.
 
 ---
 
 **Question 5.** You must detect whether bias, in which the model's predictions become unfavorable to a specific demographic group, grows over time. Which combination should you use?
 
-A) Model Monitor + Clarify Bias Drift
-B) DataBrew
-C) Comprehend
-D) GuardDuty
+A) GuardDuty
+B) Model Monitor + Clarify Bias Drift
+C) DataBrew
+D) Comprehend
 
-**Answer: A**
-Explanation: Bias Drift in Model Monitor is integrated with SageMaker Clarify and detects whether the bias metrics of model predictions change over time relative to the baseline. B (DataBrew) is a data preparation tool, C (Comprehend) is NLP, and D (GuardDuty) is threat detection; all are unrelated to model bias. Trap: "detecting bias change over time" is Model Monitor + Clarify Bias Drift.
+**Answer: B**
+Explanation: Bias Drift in Model Monitor is integrated with SageMaker Clarify and detects whether the bias metrics of model predictions change over time relative to the baseline. C (DataBrew) is a data preparation tool, D (Comprehend) is NLP, and A (GuardDuty) is threat detection; all are unrelated to model bias. Trap: "detecting bias change over time" is Model Monitor + Clarify Bias Drift.
 
 ---
 
 **Question 6.** You want to express an ML workflow running through preprocessing, training, tuning, evaluation, registration, and deployment as a DAG, automatically track the input/output lineage and experiments of each step, and cache unchanged steps. Which is the most appropriate?
 
-A) AWS Step Functions
-B) SageMaker Pipelines
-C) Amazon MWAA(Airflow)
-D) Glue Workflow
+A) Glue Workflow
+B) Amazon MWAA(Airflow)
+C) SageMaker Pipelines
+D) AWS Step Functions
 
-**Answer: B**
-Explanation: SageMaker Pipelines is an ML-specific DAG orchestrator that provides training/tuning/evaluation/registration steps, Model Registry integration, automatic Lineage tracking, and step caching out of the box. A (Step Functions) suits general-purpose workflows (mixing non-ML tasks), C (MWAA) suits complex scheduling and migrating existing Airflow, and D (Glue Workflow) suits ETL, but none of them has ML lineage or experiment tracking. Trap: "ML workflow + Lineage/experiments/caching" is SageMaker Pipelines.
+**Answer: C**
+Explanation: SageMaker Pipelines is an ML-specific DAG orchestrator that provides training/tuning/evaluation/registration steps, Model Registry integration, automatic Lineage tracking, and step caching out of the box. D (Step Functions) suits general-purpose workflows (mixing non-ML tasks), B (MWAA) suits complex scheduling and migrating existing Airflow, and A (Glue Workflow) suits ETL, but none of them has ML lineage or experiment tracking. Trap: "ML workflow + Lineage/experiments/caching" is SageMaker Pipelines.
 
 ---
 
 **Question 7.** When the input distribution of a production model changes beyond a threshold, you want to run the retraining pipeline automatically without human intervention. Which connection should you use?
 
-A) CloudWatch Alarm → manual retraining
-B) Model Monitor drift → EventBridge → re-run the SageMaker Pipeline
-C) Lambda cron that retrains unconditionally every day
-D) Config rule → SNS
+A) Lambda cron that retrains unconditionally every day
+B) Config rule → SNS
+C) CloudWatch Alarm → manual retraining
+D) Model Monitor drift → EventBridge → re-run the SageMaker Pipeline
 
-**Answer: B**
-Explanation: When Model Monitor detects drift, it emits an event through CloudWatch/EventBridge, and an EventBridge rule triggers a re-run of the SageMaker Pipeline, automatically closing the retraining loop. A is manual, so it is not automation. C (unconditional daily retraining) wastes cost and resources regardless of drift. D is for configuration compliance and is unrelated to ML retraining. Trap: "drift detection → automatic retraining" is Model Monitor + EventBridge + Pipelines.
+**Answer: D**
+Explanation: When Model Monitor detects drift, it emits an event through CloudWatch/EventBridge, and an EventBridge rule triggers a re-run of the SageMaker Pipeline, automatically closing the retraining loop. C is manual, so it is not automation. A (unconditional daily retraining) wastes cost and resources regardless of drift. B is for configuration compliance and is unrelated to ML retraining. Trap: "drift detection → automatic retraining" is Model Monitor + EventBridge + Pipelines.
 
 ---
 

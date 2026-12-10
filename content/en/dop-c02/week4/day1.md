@@ -328,12 +328,12 @@ Explanation: The termination wait time is "how long to keep the old instances (B
 
 **Question 7.** What is the most appropriate way to implement "automatically roll back if 5xx errors exceed 1% during deployment"?
 
-A) Run a loop in PreTrafficHook that checks 5xx every minute
+A) Handle the failure event with a Lambda destination
 B) Create a CloudWatch alarm (5xx > 1%) → register it in the deployment group alarm-configuration → include DEPLOYMENT_STOP_ON_ALARM in the auto-rollback events
 C) Enabling X-Ray automatically rolls back
-D) Handle the failure event with a Lambda destination
+D) Run a loop in PreTrafficHook that checks 5xx every minute
 
 **Answer: B**
-Explanation: CodeDeploy automatic rollback integrates directly with CloudWatch alarms. Create an alarm on the ALB `HTTPCode_Target_5XX_Count` metric and register this alarm in the deployment group; the moment the alarm enters the ALARM state during a deployment, CodeDeploy automatically stops the deployment and performs a rollback. PreTrafficHook (A) is a one-time validation before the deployment starts, not continuous monitoring during the deployment.
+Explanation: CodeDeploy automatic rollback integrates directly with CloudWatch alarms. Create an alarm on the ALB `HTTPCode_Target_5XX_Count` metric and register this alarm in the deployment group; the moment the alarm enters the ALARM state during a deployment, CodeDeploy automatically stops the deployment and performs a rollback. PreTrafficHook (D) is a one-time validation before the deployment starts, not continuous monitoring during the deployment.
 
 ---

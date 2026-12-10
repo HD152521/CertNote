@@ -221,24 +221,24 @@ Explanation: Human-in-the-loop is a design that intentionally weaves human judgm
 
 **Question 4.** Which statement most accurately describes the effect of data labeling quality on a model?
 
-A) Even if labels are wrong, the model will learn correctly by itself  
+A) Labeling is only needed in unsupervised learning  
 B) Incorrect labels cause the model to learn those wrong answers as is  
 C) Label quality is unrelated to model performance  
-D) Labeling is only needed in unsupervised learning  
+D) Even if labels are wrong, the model will learn correctly by itself  
 
 **Answer: B**  
-Explanation: Supervised learning models accept human-attached labels as correct answers and learn from them, so wrong labels result in learning those incorrect answers. Therefore, label quality directly affects model performance. Labeling is core for supervised learning where answers are needed, and unsupervised learning learns without answers, so D is also wrong.
+Explanation: Supervised learning models accept human-attached labels as correct answers and learn from them, so wrong labels result in learning those incorrect answers. Therefore, label quality directly affects model performance. Labeling is core for supervised learning where answers are needed, and unsupervised learning learns without answers, so A is also wrong.
 
 ---
 
 **Question 5.** What is the most appropriate rebuttal to the claim that "once a model is built well, no more human involvement is needed"?
 
-A) That's correct; well-built models remain accurate forever  
-B) Because data changes and models become outdated, continuous monitoring, feedback, and retraining are necessary  
-C) Human involvement only slows learning speed and doesn't help  
-D) Unsupervised learning needs no people at all, so that's correct  
+A) Because data changes and models become outdated, continuous monitoring, feedback, and retraining are necessary  
+B) Human involvement only slows learning speed and doesn't help  
+C) Unsupervised learning needs no people at all, so that's correct  
+D) That's correct; well-built models remain accurate forever  
 
-**Answer: B**  
-Explanation: Over time, data distribution changes (drift) and new situations emerge, making models outdated. Therefore, continuous human monitoring, feedback, and retraining are necessary for models to keep working well. There are no eternally accurate models so A is wrong, and human involvement is essential for model quality so C is wrong too.
+**Answer: A**  
+Explanation: Over time, data distribution changes (drift) and new situations emerge, making models outdated. Therefore, continuous human monitoring, feedback, and retraining are necessary for models to keep working well. There are no eternally accurate models so D is wrong, and human involvement is essential for model quality so B is wrong too.
 
 ---

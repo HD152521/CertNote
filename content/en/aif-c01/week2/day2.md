@@ -160,12 +160,12 @@ Tomorrow we look at how to measure how well a model built from this prepared dat
 
 **Question 1.** Which of the following is unstructured data?
 
-A) A customer database table organized in rows and columns  
+A) A free-form voice call recording left by a customer  
 B) A transaction-history CSV made of date, amount, and account number  
-C) A free-form voice call recording left by a customer  
-D) An Excel sheet with age and gender columns  
+C) An Excel sheet with age and gender columns  
+D) A customer database table organized in rows and columns  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: A voice call recording has no fixed row/column structure, so it is unstructured data. A database table, a transaction CSV, and an Excel sheet with defined columns are all structured data organized in rows and columns. A hallmark of unstructured data is that it needs extra processing to be converted into numbers.
 
 ---

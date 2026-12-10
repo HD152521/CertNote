@@ -107,17 +107,17 @@ CodePipeline V2 (Tooling 계정 Hub)
 
 **문제 1.** monorepo에서 `services/payment/**` 경로가 변경될 때만 payment 파이프라인을 실행하고, 동시에 들어오는 커밋은 큐잉하려 한다. 어떤 구성이 필요한가?
 
-A) CodePipeline V1의 단순 소스 트리거
+A) Lambda Custom Action으로 경로를 직접 파싱
 
-B) CodePipeline V2의 `filePaths` 트리거 필터 + 실행 모드(QUEUED) 설정
+B) EventBridge로 모든 커밋을 받아 전체 파이프라인 실행
 
-C) Lambda Custom Action으로 경로를 직접 파싱
+C) CodePipeline V1의 단순 소스 트리거
 
-D) EventBridge로 모든 커밋을 받아 전체 파이프라인 실행
+D) CodePipeline V2의 `filePaths` 트리거 필터 + 실행 모드(QUEUED) 설정
 
-**정답: B**
+**정답: D**
 
-해설: CodePipeline V2는 V1에 없던 세밀한 트리거(`filePaths`·branches·tags 필터)와 실행 모드(SUPERSEDED/QUEUED/PARALLEL)를 지원한다. 특정 경로 변경 시에만 실행하려면 V2의 `filePaths` 트리거가 필요하고, 동시 커밋 큐잉은 QUEUED 실행 모드다. V1(A)은 경로 필터·변수가 없다. Lambda 파싱(C)·EventBridge 전체 실행(D)은 V2가 네이티브로 제공하는 기능을 굳이 손으로 재구현하는 안티패턴이다.
+해설: CodePipeline V2는 V1에 없던 세밀한 트리거(`filePaths`·branches·tags 필터)와 실행 모드(SUPERSEDED/QUEUED/PARALLEL)를 지원한다. 특정 경로 변경 시에만 실행하려면 V2의 `filePaths` 트리거가 필요하고, 동시 커밋 큐잉은 QUEUED 실행 모드다. V1(C)은 경로 필터·변수가 없다. Lambda 파싱(A)·EventBridge 전체 실행(B)은 V2가 네이티브로 제공하는 기능을 굳이 손으로 재구현하는 안티패턴이다.
 
 ---
 
@@ -139,81 +139,81 @@ D) 50% = Linear, 10%씩 = Canary
 
 **문제 3.** 컨테이너 이미지가 빌드된 이후 위·변조되지 않았고 신뢰된 주체가 만들었음을 배포 시점에 검증하려 한다. 가장 적절한 메커니즘은?
 
-A) KMS로 이미지를 암호화
+A) IAM 정책으로 push 권한 제한
 
-B) AWS Signer + ECR Image Signing으로 서명하고 배포 시 Notation으로 서명 검증
+B) KMS로 이미지를 암호화
 
-C) S3 버킷 ACL로 접근 제한
+C) AWS Signer + ECR Image Signing으로 서명하고 배포 시 Notation으로 서명 검증
 
-D) IAM 정책으로 push 권한 제한
+D) S3 버킷 ACL로 접근 제한
 
-**정답: B**
+**정답: C**
 
-해설: 위·변조 방지(무결성·출처 증명)는 **서명(signing)**의 영역이다. AWS Signer로 아티팩트를 서명하고 ECR Image Signing/Notation으로 배포 시점에 서명을 검증하면, 이미지가 빌드된 그대로이고 신뢰된 서명자가 만들었음을 보장한다. KMS(A)는 기밀성(암호화)이지 무결성·출처가 아니다 — SolarWinds류 공급망 공격의 교훈이 바로 "암호화·서명된 채널이라도 빌드가 오염되면 무력"이며, 그래서 SLSA/SBOM/서명 검증이 표준이 됐다. ACL(C)·push 제한(D)은 접근 통제일 뿐 무결성 증명이 아니다.
+해설: 위·변조 방지(무결성·출처 증명)는 **서명(signing)**의 영역이다. AWS Signer로 아티팩트를 서명하고 ECR Image Signing/Notation으로 배포 시점에 서명을 검증하면, 이미지가 빌드된 그대로이고 신뢰된 서명자가 만들었음을 보장한다. KMS(B)는 기밀성(암호화)이지 무결성·출처가 아니다 — SolarWinds류 공급망 공격의 교훈이 바로 "암호화·서명된 채널이라도 빌드가 오염되면 무력"이며, 그래서 SLSA/SBOM/서명 검증이 표준이 됐다. ACL(D)·push 제한(A)은 접근 통제일 뿐 무결성 증명이 아니다.
 
 ---
 
 **문제 4.** CloudFormation으로 관리되는 리소스를 누군가 콘솔에서 수동 변경했을 가능성을 주기적으로 자동 탐지하고, 발견 시 알림을 보내려 한다. 가장 적절한 패턴은?
 
-A) Change Set을 매번 생성
+A) EventBridge Scheduled Rule로 주기적 Drift Detection 실행 + 드리프트 발견 시 SNS 알림(또는 Config 규칙 + Auto-Remediation)
 
-B) EventBridge Scheduled Rule로 주기적 Drift Detection 실행 + 드리프트 발견 시 SNS 알림(또는 Config 규칙 + Auto-Remediation)
+B) Rollback Configuration 설정
 
-C) Stack Policy로 모든 변경 차단
+C) Change Set을 매번 생성
 
-D) Rollback Configuration 설정
+D) Stack Policy로 모든 변경 차단
 
-**정답: B**
+**정답: A**
 
-해설: 드리프트는 "선언적 코드 상태와 실제 상태의 차이"이며, 자동 탐지는 EventBridge Scheduled Rule로 Drift Detection을 주기 실행하고 결과를 SNS로 알리거나, AWS Config의 stack drift 규칙 + Auto-Remediation으로 코드 상태로 되돌리는 패턴이다. Change Set(A)은 적용 전 변경 미리보기일 뿐 사후 드리프트 탐지가 아니다. Stack Policy(C)는 스택 업데이트 시 특정 리소스 보호이지 콘솔 수동 변경 탐지가 아니다. Rollback Configuration(D)은 배포 실패 시 롤백 트리거다.
+해설: 드리프트는 "선언적 코드 상태와 실제 상태의 차이"이며, 자동 탐지는 EventBridge Scheduled Rule로 Drift Detection을 주기 실행하고 결과를 SNS로 알리거나, AWS Config의 stack drift 규칙 + Auto-Remediation으로 코드 상태로 되돌리는 패턴이다. Change Set(C)은 적용 전 변경 미리보기일 뿐 사후 드리프트 탐지가 아니다. Stack Policy(D)는 스택 업데이트 시 특정 리소스 보호이지 콘솔 수동 변경 탐지가 아니다. Rollback Configuration(B)은 배포 실패 시 롤백 트리거다.
 
 ---
 
 **문제 5.** 애플리케이션의 피처 플래그를 점진적으로 롤아웃하되, 잘못된 구성 값이 들어오면 배포 전에 차단하고, 문제 발생 시 자동 롤백하려 한다. 가장 적절한 조합은?
 
-A) Parameter Store SecureString에 플래그 저장
+A) AppConfig + Validator(JSON Schema/Lambda) + Deployment Strategy(점진 롤아웃) + CloudWatch Alarm 자동 롤백
 
-B) AppConfig + Validator(JSON Schema/Lambda) + Deployment Strategy(점진 롤아웃) + CloudWatch Alarm 자동 롤백
+B) Parameter Store SecureString에 플래그 저장
 
 C) Secrets Manager에 플래그 저장 후 회전
 
 D) DynamoDB에 플래그를 두고 애플리케이션이 직접 폴링
 
-**정답: B**
+**정답: A**
 
-해설: AppConfig는 구성 변경을 "배포처럼" 다루는 유일한 서비스다 — Validator로 사전 검증(잘못된 값 차단), Deployment Strategy로 점진 롤아웃, CloudWatch Alarm 연동으로 자동 롤백을 제공한다. Parameter Store(A)·Secrets Manager(C)·자체 DynamoDB(D)는 검증·점진 배포·자동 롤백을 내장하지 않는다. 단, AppConfig는 폴링 모델임을 기억해야 한다(푸시 아님).
+해설: AppConfig는 구성 변경을 "배포처럼" 다루는 유일한 서비스다 — Validator로 사전 검증(잘못된 값 차단), Deployment Strategy로 점진 롤아웃, CloudWatch Alarm 연동으로 자동 롤백을 제공한다. Parameter Store(B)·Secrets Manager(C)·자체 DynamoDB(D)는 검증·점진 배포·자동 롤백을 내장하지 않는다. 단, AppConfig는 폴링 모델임을 기억해야 한다(푸시 아님).
 
 ---
 
 **문제 6.** Tooling(CICD) 계정의 CodePipeline이 cross-account로 Spoke 계정에 CloudFormation 스택을 배포하려는데 "Access Denied (KMS)" 오류로 실패한다. 가장 흔한 근본 원인은?
 
-A) Spoke 계정에 CloudFormation 권한이 없어서
+A) Change Set을 안 만들어서
 
-B) 아티팩트가 Tooling 계정의 KMS CMK로 암호화돼 있는데, Spoke 계정의 배포 Role이 그 키로 복호화할 권한이 KMS 키 정책에 없어서 (S3 버킷 정책과 KMS 키 정책 둘 다 Spoke를 허용해야 함)
+B) 파이프라인이 V1이라서
 
-C) 파이프라인이 V1이라서
+C) Spoke 계정에 CloudFormation 권한이 없어서
 
-D) Change Set을 안 만들어서
+D) 아티팩트가 Tooling 계정의 KMS CMK로 암호화돼 있는데, Spoke 계정의 배포 Role이 그 키로 복호화할 권한이 KMS 키 정책에 없어서 (S3 버킷 정책과 KMS 키 정책 둘 다 Spoke를 허용해야 함)
 
-**정답: B**
+**정답: D**
 
-해설: cross-account 파이프라인의 대표 함정이다. Tooling 계정 S3의 아티팩트가 KMS CMK로 암호화돼 있으면, Spoke의 배포 Role이 그걸 읽으려면 (1) S3 버킷 정책이 Spoke를 허용하고 (2) **KMS 키 정책도 Spoke의 복호화를 허용**해야 한다. 둘 중 하나라도 빠지면 KMS Access Denied가 난다. 초심자는 S3만 고치고 KMS를 잊는다. CloudFormation 권한(A)·V1 여부(C)·Change Set(D)은 KMS 오류의 원인이 아니다.
+해설: cross-account 파이프라인의 대표 함정이다. Tooling 계정 S3의 아티팩트가 KMS CMK로 암호화돼 있으면, Spoke의 배포 Role이 그걸 읽으려면 (1) S3 버킷 정책이 Spoke를 허용하고 (2) **KMS 키 정책도 Spoke의 복호화를 허용**해야 한다. 둘 중 하나라도 빠지면 KMS Access Denied가 난다. 초심자는 S3만 고치고 KMS를 잊는다. CloudFormation 권한(C)·V1 여부(B)·Change Set(A)은 KMS 오류의 원인이 아니다.
 
 ---
 
 **문제 7.** 신규 AWS 환경에서 GitHub Actions가 정적 액세스 키 없이 AWS 리소스에 배포하도록 구성하려 한다. 가장 적절한 방법은?
 
-A) IAM User를 만들고 액세스 키를 GitHub Secrets에 저장
+A) 루트 계정 자격을 사용
 
-B) IAM OIDC Identity Provider를 등록하고 GitHub Actions가 `AssumeRoleWithWebIdentity`로 단기 자격을 발급받도록 구성
+B) IAM User를 만들고 액세스 키를 GitHub Secrets에 저장
 
-C) 루트 계정 자격을 사용
+C) IAM OIDC Identity Provider를 등록하고 GitHub Actions가 `AssumeRoleWithWebIdentity`로 단기 자격을 발급받도록 구성
 
 D) CodeCommit으로 마이그레이션
 
-**정답: B**
+**정답: C**
 
-해설: 정적 키는 유출·회전 부담의 근원이다. GitHub Actions는 GitHub의 OIDC 토큰을 발급하고, AWS에 OIDC Identity Provider를 등록한 뒤 신뢰 정책에서 특정 repo/branch만 허용하면, `AssumeRoleWithWebIdentity`로 단기 STS 자격을 받아 배포할 수 있다 — 장기 키가 아예 없다. IAM User 키(A)는 정적 키 안티패턴, 루트 자격(C)은 심각한 보안 위반, CodeCommit 마이그레이션(D)은 저장소를 옮기는 큰 작업일 뿐 GitHub Actions의 정적 키 문제를 풀지 않는다. 온프레미스 머신에서 같은 목적(정적 키 제거)은 IAM Roles Anywhere를 쓴다.
+해설: 정적 키는 유출·회전 부담의 근원이다. GitHub Actions는 GitHub의 OIDC 토큰을 발급하고, AWS에 OIDC Identity Provider를 등록한 뒤 신뢰 정책에서 특정 repo/branch만 허용하면, `AssumeRoleWithWebIdentity`로 단기 STS 자격을 받아 배포할 수 있다 — 장기 키가 아예 없다. IAM User 키(B)는 정적 키 안티패턴, 루트 자격(A)은 심각한 보안 위반, CodeCommit 마이그레이션(D)은 저장소를 옮기는 큰 작업일 뿐 GitHub Actions의 정적 키 문제를 풀지 않는다. 온프레미스 머신에서 같은 목적(정적 키 제거)은 IAM Roles Anywhere를 쓴다.
 
 ---
 

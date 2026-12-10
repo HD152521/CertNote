@@ -162,14 +162,14 @@ KMS가 풀려던 문제는 "키를 절대 평문으로 밖에 내보내지 않�
 
 **문제 1.** 10MB 파일을 KMS로 암호화하려 한다. 올바른 방법은?
 
-A) `kms:Encrypt` API로 파일을 직접 암호화
-B) `GenerateDataKey`로 데이터 키를 받아 로컬에서 암호화하는 봉투 암호화
-C) 파일을 4KB 조각으로 나눠 각각 `kms:Encrypt` 호출
-D) KMS로는 불가능, 직접 AES 키를 만들어 파일에 저장
+A) KMS로는 불가능, 직접 AES 키를 만들어 파일에 저장
+B) 파일을 4KB 조각으로 나눠 각각 `kms:Encrypt` 호출
+C) `kms:Encrypt` API로 파일을 직접 암호화
+D) `GenerateDataKey`로 데이터 키를 받아 로컬에서 암호화하는 봉투 암호화
 
-**정답: B**
+**정답: D**
 
-해설: `kms:Encrypt`로 직접 암호화할 수 있는 평문은 **최대 4KB**다. 10MB는 이 한도를 크게 넘으므로 봉투 암호화를 써야 한다 — `GenerateDataKey`로 평문 DEK와 암호화된 DEK를 동시에 받아, 평문 DEK로 큰 데이터를 로컬에서 암호화하고 평문 DEK는 즉시 폐기한다. C)처럼 조각내 매번 KMS를 호출하면 API 한도와 비용 폭증을 부른다. D)는 키 관리를 사용자가 떠안는 안티패턴. 4KB 한도는 KMS가 "작은 비밀을 보호하는 도구"라는 설계 의도의 반영이다.
+해설: `kms:Encrypt`로 직접 암호화할 수 있는 평문은 **최대 4KB**다. 10MB는 이 한도를 크게 넘으므로 봉투 암호화를 써야 한다 — `GenerateDataKey`로 평문 DEK와 암호화된 DEK를 동시에 받아, 평문 DEK로 큰 데이터를 로컬에서 암호화하고 평문 DEK는 즉시 폐기한다. B)처럼 조각내 매번 KMS를 호출하면 API 한도와 비용 폭증을 부른다. A)는 키 관리를 사용자가 떠안는 안티패턴. 4KB 한도는 KMS가 "작은 비밀을 보호하는 도구"라는 설계 의도의 반영이다.
 
 ---
 
@@ -201,50 +201,50 @@ D) 3년(1095일)
 
 **문제 4.** 데이터를 **비대칭 키로 암호화**해야 하는 요구사항이 있다. 적합한 KMS Key Spec은?
 
-A) `ECC_NIST_P256`
-B) `RSA_2048`
-C) `HMAC_256`
+A) `HMAC_256`
+B) `ECC_NIST_P256`
+C) `RSA_2048`
 D) `SYMMETRIC_DEFAULT`
 
-**정답: B**
+**정답: C**
 
-해설: 비대칭 암호화가 필요하면 RSA 키여야 한다. ECC(타원곡선) 키는 **서명·검증만 가능하고 암호화는 불가능**하다 — ECDSA가 서명 알고리즘이기 때문이다. C) HMAC은 메시지 인증 코드(MAC) 생성·검증용 대칭 키. D) SYMMETRIC_DEFAULT는 대칭(AES-256)이라 "비대칭" 요구를 충족하지 못한다. 비대칭 RSA 키는 공개키를 `GetPublicKey`로 내보내 외부에서 암호화하고 KMS 안에서만 복호화하는 패턴에 쓰인다.
+해설: 비대칭 암호화가 필요하면 RSA 키여야 한다. ECC(타원곡선) 키는 **서명·검증만 가능하고 암호화는 불가능**하다 — ECDSA가 서명 알고리즘이기 때문이다. A) HMAC은 메시지 인증 코드(MAC) 생성·검증용 대칭 키. D) SYMMETRIC_DEFAULT는 대칭(AES-256)이라 "비대칭" 요구를 충족하지 못한다. 비대칭 RSA 키는 공개키를 `GetPublicKey`로 내보내 외부에서 암호화하고 KMS 안에서만 복호화하는 패턴에 쓰인다.
 
 ---
 
 **문제 5.** 실수로 삭제하면 안 되는 프로덕션 CMK가 있다. 키를 삭제 요청했을 때 KMS의 동작은?
 
-A) 즉시 영구 삭제된다
-B) 7~30일 대기 기간 후 삭제되며, 대기 중 취소할 수 있다
-C) 백업본이 자동 생성되어 언제든 복구 가능하다
+A) 백업본이 자동 생성되어 언제든 복구 가능하다
+B) 즉시 영구 삭제된다
+C) 7~30일 대기 기간 후 삭제되며, 대기 중 취소할 수 있다
 D) IAM 관리자 승인 후 즉시 삭제된다
 
-**정답: B**
+**정답: C**
 
-해설: `ScheduleKeyDeletion`은 즉시 삭제하지 않고 **7~30일의 대기 기간**을 둔다. 이 기간 동안 키는 `PendingDeletion` 상태(사용 불가)이지만 `CancelKeyDeletion`으로 취소할 수 있다. CMK가 삭제되면 그 키로 암호화된 모든 데이터가 영구 복호화 불가가 되므로(백업도 소용없음), 비가역적 작업에 유예를 두는 안전 설계다. 즉시 삭제 옵션은 존재하지 않는다. C) KMS는 키 백업을 자동 생성하지 않는다.
+해설: `ScheduleKeyDeletion`은 즉시 삭제하지 않고 **7~30일의 대기 기간**을 둔다. 이 기간 동안 키는 `PendingDeletion` 상태(사용 불가)이지만 `CancelKeyDeletion`으로 취소할 수 있다. CMK가 삭제되면 그 키로 암호화된 모든 데이터가 영구 복호화 불가가 되므로(백업도 소용없음), 비가역적 작업에 유예를 두는 안전 설계다. 즉시 삭제 옵션은 존재하지 않는다. A) KMS는 키 백업을 자동 생성하지 않는다.
 
 ---
 
 **문제 6.** S3 SSE-KMS로 매일 수백만 개의 객체를 암호화하는 워크로드가 KMS API throttling에 걸린다. 비용과 호출을 줄이는 가장 적합한 방법은?
 
-A) CMK를 비대칭 키로 변경
+A) 키 회전 주기를 늘림
 B) S3 Bucket Key 활성화
-C) 키 회전 주기를 늘림
+C) CMK를 비대칭 키로 변경
 D) 객체를 4KB 이하로 분할
 
 **정답: B**
 
-해설: S3 Bucket Key는 봉투 암호화에 버킷 수준 캐시 키를 한 겹 더 추가해 객체별 `GenerateDataKey` KMS 호출을 최대 99%까지 줄인다. 대량 객체 환경에서 KMS 비용과 throttling을 모두 해소하는 표준 패턴이다. A) 비대칭 키는 처리량이 더 낮아 역효과. C) 회전 주기는 호출 빈도와 무관. D) 4KB 분할은 호출 수를 오히려 폭증시킨다. "S3 + KMS 비용/한도 절감"이 보이면 Bucket Key가 정답이다.
+해설: S3 Bucket Key는 봉투 암호화에 버킷 수준 캐시 키를 한 겹 더 추가해 객체별 `GenerateDataKey` KMS 호출을 최대 99%까지 줄인다. 대량 객체 환경에서 KMS 비용과 throttling을 모두 해소하는 표준 패턴이다. C) 비대칭 키는 처리량이 더 낮아 역효과. A) 회전 주기는 호출 빈도와 무관. D) 4KB 분할은 호출 수를 오히려 폭증시킨다. "S3 + KMS 비용/한도 절감"이 보이면 Bucket Key가 정답이다.
 
 ---
 
 **문제 7.** 규제 요구사항상 키를 **전용 하드웨어**에 보관하고 AWS도 키 재료에 접근할 수 없어야 한다. 적합한 선택은?
 
-A) KMS Customer Managed Key
+A) CloudHSM(또는 KMS custom key store로 연결)
 B) KMS AWS Managed Key
-C) CloudHSM(또는 KMS custom key store로 연결)
-D) Secrets Manager
+C) Secrets Manager
+D) KMS Customer Managed Key
 
-**정답: C**
+**정답: A**
 
-해설: KMS는 멀티테넌트 HSM(논리적 격리) 위에서 동작한다. "전용 하드웨어 + AWS도 키 접근 불가"라는 강한 규제 요구는 싱글테넌트 전용 HW인 CloudHSM(FIPS 140-2 Level 3)으로 충족한다. KMS의 custom key store로 CloudHSM을 연결하면 친숙한 KMS API를 쓰면서 키는 전용 HW에 보관할 수 있다. A·B) KMS 키는 멀티테넌트라 "전용 HW" 요구를 못 채운다. D) Secrets Manager는 비밀 저장 서비스이지 키 격리 HW가 아니다.
+해설: KMS는 멀티테넌트 HSM(논리적 격리) 위에서 동작한다. "전용 하드웨어 + AWS도 키 접근 불가"라는 강한 규제 요구는 싱글테넌트 전용 HW인 CloudHSM(FIPS 140-2 Level 3)으로 충족한다. KMS의 custom key store로 CloudHSM을 연결하면 친숙한 KMS API를 쓰면서 키는 전용 HW에 보관할 수 있다. D·B) KMS 키는 멀티테넌트라 "전용 HW" 요구를 못 채운다. C) Secrets Manager는 비밀 저장 서비스이지 키 격리 HW가 아니다.

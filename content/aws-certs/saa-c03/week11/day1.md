@@ -100,79 +100,79 @@ aws elbv2 modify-target-group-attributes --target-group-arn arn:... \
 
 **문제 1.** 한 회사가 단일 AZ 장애 시에도 데이터베이스 쓰기가 무중단이어야 하고, 데이터 손실은 0(RPO 0)이어야 한다. 가장 적절한 구성은?
 
-A) RDS Cross-Region Read Replica
-B) RDS Multi-AZ (동기 스탠바이)
-C) S3 One Zone-IA에 DB 백업
+A) RDS Multi-AZ (동기 스탠바이)
+B) S3 One Zone-IA에 DB 백업
+C) RDS Cross-Region Read Replica
 D) DynamoDB Global Tables
 
-**정답: B**
+**정답: A**
 
-해설: RDS Multi-AZ는 프라이머리의 모든 쓰기를 다른 AZ의 스탠바이에 **동기 복제**하므로 RPO 0을 보장하고, 프라이머리 장애 시 자동 페일오버(약 60~120초)로 무중단에 가깝게 복구한다. Cross-Region Read Replica(A)는 비동기 복제라 RPO 0이 아니고 자동 페일오버도 없다. One Zone-IA(C)는 단일 AZ 저장이라 AZ 장애에 오히려 취약하다. DynamoDB Global Tables(D)는 NoSQL Active-Active로 RDS 워크로드 대체가 아니며 리전 간 복제는 최종 일관성(RPO 0 아님)이다. 핵심 신호는 "동기 복제로 RPO 0".
+해설: RDS Multi-AZ는 프라이머리의 모든 쓰기를 다른 AZ의 스탠바이에 **동기 복제**하므로 RPO 0을 보장하고, 프라이머리 장애 시 자동 페일오버(약 60~120초)로 무중단에 가깝게 복구한다. Cross-Region Read Replica(C)는 비동기 복제라 RPO 0이 아니고 자동 페일오버도 없다. One Zone-IA(B)는 단일 AZ 저장이라 AZ 장애에 오히려 취약하다. DynamoDB Global Tables(D)는 NoSQL Active-Active로 RDS 워크로드 대체가 아니며 리전 간 복제는 최종 일관성(RPO 0 아님)이다. 핵심 신호는 "동기 복제로 RPO 0".
 
 ---
 
 **문제 2.** 한 아키텍트가 us-east-1 리전 전체가 마비되는 상황에서도 서비스가 다른 리전에서 계속되도록 설계해야 한다. 다음 중 이 요구를 충족하지 못하는 것은?
 
-A) Aurora Global Database로 보조 리전 구성
+A) S3 Cross-Region Replication
 B) RDS Multi-AZ로 3개 AZ에 분산
-C) S3 Cross-Region Replication
+C) Aurora Global Database로 보조 리전 구성
 D) DynamoDB Global Tables
 
 **정답: B**
 
-해설: RDS Multi-AZ는 **같은 리전 안**의 AZ 격리이므로 리전 전체 장애에는 무력하다 — DR이 아니라 HA 도구다. 2021년 us-east-1 장애처럼 리전 단위 사고에 견디려면 반드시 리전 경계를 넘는 복제가 필요하다. Aurora Global(A)·CRR(C)·DDB Global Tables(D)는 모두 리전을 넘는 복제를 제공해 보조 리전에서 서비스를 이어갈 수 있다. "리전 전체 장애"가 보이면 Multi-AZ 선택지는 모두 오답으로 걸러야 한다.
+해설: RDS Multi-AZ는 **같은 리전 안**의 AZ 격리이므로 리전 전체 장애에는 무력하다 — DR이 아니라 HA 도구다. 2021년 us-east-1 장애처럼 리전 단위 사고에 견디려면 반드시 리전 경계를 넘는 복제가 필요하다. Aurora Global(C)·CRR(A)·DDB Global Tables(D)는 모두 리전을 넘는 복제를 제공해 보조 리전에서 서비스를 이어갈 수 있다. "리전 전체 장애"가 보이면 Multi-AZ 선택지는 모두 오답으로 걸러야 한다.
 
 ---
 
 **문제 3.** 한 글로벌 게임 회사가 5개 리전에서 플레이어 프로필을 **모든 리전에서 동시에 읽고 쓸 수 있는** 저지연 NoSQL로 운영하려 한다. 가장 적합한 것은?
 
 A) Aurora Global Database
-B) DynamoDB Global Tables
+B) ElastiCache Global Datastore
 C) RDS Cross-Region Read Replica
-D) ElastiCache Global Datastore
+D) DynamoDB Global Tables
 
-**정답: B**
+**정답: D**
 
-해설: DynamoDB Global Tables는 여러 리전이 **모두 쓰기 가능한 Active-Active** NoSQL을 제공하고, 충돌은 last-writer-wins로 자동 해소하며 복제 지연이 보통 1초 미만이다. Aurora Global(A)은 한 리전만 쓰기(단일 라이터) 가능하므로 "모든 리전에서 동시에 쓰기"에 맞지 않는다. Cross-Region Read Replica(C)는 읽기 전용 사본이다. ElastiCache Global Datastore(D)는 캐시 계층이지 영속 프로필 저장소가 아니며 쓰기도 프라이머리 리전에서만 받는다. "다중 리전 동시 쓰기 NoSQL" = Global Tables.
+해설: DynamoDB Global Tables는 여러 리전이 **모두 쓰기 가능한 Active-Active** NoSQL을 제공하고, 충돌은 last-writer-wins로 자동 해소하며 복제 지연이 보통 1초 미만이다. Aurora Global(A)은 한 리전만 쓰기(단일 라이터) 가능하므로 "모든 리전에서 동시에 쓰기"에 맞지 않는다. Cross-Region Read Replica(C)는 읽기 전용 사본이다. ElastiCache Global Datastore(B)는 캐시 계층이지 영속 프로필 저장소가 아니며 쓰기도 프라이머리 리전에서만 받는다. "다중 리전 동시 쓰기 NoSQL" = Global Tables.
 
 ---
 
 **문제 4.** RDS Multi-AZ 페일오버 후에도 애플리케이션이 한동안 죽은 인스턴스에 접속을 시도한다. 가장 가능성 높은 원인과 해결책은?
 
-A) 스탠바이가 동기화되지 않음 — 복제 재시작
-B) 클라이언트 측 DNS 캐싱이 과도하게 김 — 커넥션 풀의 DNS TTL 단축
+A) 클라이언트 측 DNS 캐싱이 과도하게 김 — 커넥션 풀의 DNS TTL 단축
+B) RDS가 Multi-AZ를 지원하지 않음 — Aurora로 전환
 C) Cross-Zone Load Balancing 비활성 — 활성화
-D) RDS가 Multi-AZ를 지원하지 않음 — Aurora로 전환
+D) 스탠바이가 동기화되지 않음 — 복제 재시작
 
-**정답: B**
+**정답: A**
 
-해설: RDS 페일오버는 엔드포인트(CNAME)가 가리키는 IP를 새 프라이머리로 바꾸는 방식이라, 애플리케이션이나 JVM이 DNS 결과를 오래 캐싱하면 바뀐 IP를 보지 못하고 죽은 인스턴스에 계속 접속한다. 해결책은 커넥션 풀·런타임의 DNS TTL을 짧게(예: 5초) 두는 것이다. A는 동기 스탠바이는 페일오버 시 이미 최신이므로 원인이 아니고, C는 DB 페일오버와 무관한 ELB 설정이며, D는 문제 원인을 잘못 짚었다(RDS는 Multi-AZ를 지원한다). 이건 분산 시스템에서 캐시 무효화 타이밍이 복구 속도를 좌우하는 전형적 사례다.
+해설: RDS 페일오버는 엔드포인트(CNAME)가 가리키는 IP를 새 프라이머리로 바꾸는 방식이라, 애플리케이션이나 JVM이 DNS 결과를 오래 캐싱하면 바뀐 IP를 보지 못하고 죽은 인스턴스에 계속 접속한다. 해결책은 커넥션 풀·런타임의 DNS TTL을 짧게(예: 5초) 두는 것이다. D는 동기 스탠바이는 페일오버 시 이미 최신이므로 원인이 아니고, C는 DB 페일오버와 무관한 ELB 설정이며, B는 문제 원인을 잘못 짚었다(RDS는 Multi-AZ를 지원한다). 이건 분산 시스템에서 캐시 무효화 타이밍이 복구 속도를 좌우하는 전형적 사례다.
 
 ---
 
 **문제 5.** 한 팀이 동기 복제로 두 **리전** 간 RPO를 0으로 만들려 한다. 이 접근의 근본 문제는?
 
-A) AWS는 리전 간 동기 복제를 기술적으로 전혀 지원하지 않으므로 불가능
+A) 비용이 전혀 들지 않으므로 문제없다
 B) 리전 간 거리에 따른 지연으로 모든 쓰기가 느려지고, 분단 시 가용성이 떨어진다(CAP 트레이드오프)
-C) 비용이 전혀 들지 않으므로 문제없다
-D) Multi-AZ로 자동 해결된다
+C) Multi-AZ로 자동 해결된다
+D) AWS는 리전 간 동기 복제를 기술적으로 전혀 지원하지 않으므로 불가능
 
 **정답: B**
 
-해설: 리전 간 거리(수천 km)는 왕복 수십~수백 ms 지연을 강제하므로, 동기 복제로 모든 쓰기가 원격 커밋을 기다리면 쓰기 지연이 치명적으로 커진다(PACELC의 평상시 일관성-지연 트레이드오프). 게다가 CAP 정리상 네트워크 분단 시 강한 일관성을 지키려면 쓰기를 막아야 해 가용성이 희생된다. 그래서 Multi-Region은 보통 비동기 복제(RPO 수초)로 가용성을 택한다. A는 과장(기술적 시도는 가능하나 비현실적)이고, C는 명백히 틀리며, D는 Multi-AZ가 리전 문제를 풀지 못한다.
+해설: 리전 간 거리(수천 km)는 왕복 수십~수백 ms 지연을 강제하므로, 동기 복제로 모든 쓰기가 원격 커밋을 기다리면 쓰기 지연이 치명적으로 커진다(PACELC의 평상시 일관성-지연 트레이드오프). 게다가 CAP 정리상 네트워크 분단 시 강한 일관성을 지키려면 쓰기를 막아야 해 가용성이 희생된다. 그래서 Multi-Region은 보통 비동기 복제(RPO 수초)로 가용성을 택한다. D는 과장(기술적 시도는 가능하나 비현실적)이고, A는 명백히 틀리며, C는 Multi-AZ가 리전 문제를 풀지 못한다.
 
 ---
 
 **문제 6.** 비용에 민감한 회사가 리전 장애에 대비하되 RPO는 1시간, RTO는 수 시간을 허용한다. 가장 비용 효율적인 DR 접근의 출발점은?
 
-A) 두 리전 Active-Active 풀스택
-B) Cross-Region 스냅샷/백업 + 장애 시 복구(Backup & Restore)
-C) RDS Multi-AZ
-D) 모든 데이터를 동기 복제
+A) RDS Multi-AZ
+B) 모든 데이터를 동기 복제
+C) Cross-Region 스냅샷/백업 + 장애 시 복구(Backup & Restore)
+D) 두 리전 Active-Active 풀스택
 
-**정답: B**
+**정답: C**
 
-해설: RPO 1시간·RTO 수 시간이라는 느슨한 목표는 가장 싼 Backup & Restore(Cross-Region 스냅샷 복사 후 장애 시 인프라 재생성)로 충분하다. Active-Active(A)는 거의 0 RTO/RPO를 위한 최고가 옵션으로 요구 대비 과잉이고, Multi-AZ(C)는 리전 장애 대비가 아니며, 동기 복제(D)는 리전 간에 비현실적이고 비싸다. 핵심은 "느슨한 RTO/RPO + 비용 민감 = 가장 저렴한 단계 선택". 요구되는 복원력 수준을 넘어서는 과잉 설계는 그 자체로 낭비다.
+해설: RPO 1시간·RTO 수 시간이라는 느슨한 목표는 가장 싼 Backup & Restore(Cross-Region 스냅샷 복사 후 장애 시 인프라 재생성)로 충분하다. Active-Active(D)는 거의 0 RTO/RPO를 위한 최고가 옵션으로 요구 대비 과잉이고, Multi-AZ(A)는 리전 장애 대비가 아니며, 동기 복제(B)는 리전 간에 비현실적이고 비싸다. 핵심은 "느슨한 RTO/RPO + 비용 민감 = 가장 저렴한 단계 선택". 요구되는 복원력 수준을 넘어서는 과잉 설계는 그 자체로 낭비다.
 
 ---
 

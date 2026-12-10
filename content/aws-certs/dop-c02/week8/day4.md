@@ -339,11 +339,11 @@ D) IAM 자동 회전
 **문제 5.** CDK Pipelines로 멀티 계정 배포 시 `crossAccountKeys: true`가 필수인 이유는?
 
 A) 비용 절감
-B) CodePipeline 아티팩트 S3 객체를 다른 계정 cfn-exec-role이 복호화하려면 운영자 정의 KMS CMK가 필요 — AWS 관리형 KMS는 다른 계정에 공유 불가. CDK가 자동으로 CMK 생성 + Key Policy에 모든 대상 계정 권한 추가
-C) Region 확장
-D) Lambda 호환
+B) Region 확장
+C) Lambda 호환
+D) CodePipeline 아티팩트 S3 객체를 다른 계정 cfn-exec-role이 복호화하려면 운영자 정의 KMS CMK가 필요 — AWS 관리형 KMS는 다른 계정에 공유 불가. CDK가 자동으로 CMK 생성 + Key Policy에 모든 대상 계정 권한 추가
 
-**정답: B**
+**정답: D**
 
 해설: AWS 관리형 KMS 키는 단일 계정 전용. 멀티 계정 아티팩트 복호화에는 CMK 필수. `crossAccountKeys: false`(기본)에서 Prod 계정 추가 시 "어제까지 잘 되던 Pipeline이 KMS 에러"라는 시나리오가 시험 단골. CMK는 $1/월/key 추가 비용이고 한 번 켜고 끄면 기존 아티팩트 복호화 불가하므로 처음부터 켜고 시작 권장.
 

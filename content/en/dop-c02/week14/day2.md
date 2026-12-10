@@ -176,49 +176,49 @@ In the next post, we take a deep look at **AWS Config**, the engine behind this 
 
 **Question 1.** What is the mechanism by which ASFF makes the severity of different sources, such as GuardDuty (1-10 scale) and Inspector (CVSS 0-10), comparable in one priority queue?
 
-A) Forcibly convert every source to the GuardDuty scale
+A) Represent Severity dually as Label (CRITICAL/HIGH/... for humans) and Normalized (an integer 0-100 for machine comparison), normalizing the different scales to 0-100
 
-B) Represent Severity dually as Label (CRITICAL/HIGH/... for humans) and Normalized (an integer 0-100 for machine comparison), normalizing the different scales to 0-100
+B) Separate each source into its own dashboard
 
-C) Ignore severity and sort only by time
+C) Forcibly convert every source to the GuardDuty scale
 
-D) Separate each source into its own dashboard
+D) Ignore severity and sort only by time
 
-**Answer: B**
+**Answer: A**
 
-Explanation: ASFF's Severity is represented dually as Label (CRITICAL/HIGH/MEDIUM/LOW, read by humans) and Normalized (an integer 0-100, compared and sorted by machines). When different scales such as GuardDuty's 1-10 and Inspector's CVSS 0-10 come in through ASFF, they are normalized to 0-100 and lined up for comparison (roughly CVSS × 10). Without normalization, a machine could not decide "which to look at first: a threat scored 8.5 or a vulnerability with CVSS 9.1." Forcing a single scale (A), time ordering (C), and separation (D) all run counter to the purpose of normalization.
+Explanation: ASFF's Severity is represented dually as Label (CRITICAL/HIGH/MEDIUM/LOW, read by humans) and Normalized (an integer 0-100, compared and sorted by machines). When different scales such as GuardDuty's 1-10 and Inspector's CVSS 0-10 come in through ASFF, they are normalized to 0-100 and lined up for comparison (roughly CVSS × 10). Without normalization, a machine could not decide "which to look at first: a threat scored 8.5 or a vulnerability with CVSS 9.1." Forcing a single scale (C), time ordering (D), and separation (B) all run counter to the purpose of normalization.
 
 ---
 
 **Question 2.** In Security Hub, you want to hide an accepted risk from the dashboard while preserving the record for later auditing. What is the correct action?
 
-A) Change the Finding's RecordState to ARCHIVED
+A) Turn off the source tool (GuardDuty)
 
 B) Change the Finding's Workflow.Status to SUPPRESSED: the data is preserved and hidden only from the dashboard
 
 C) Delete the Finding
 
-D) Turn off the source tool (GuardDuty)
+D) Change the Finding's RecordState to ARCHIVED
 
 **Answer: B**
 
-Explanation: In ASFF, RecordState (ACTIVE/ARCHIVED) indicates whether the Finding is still valid, and Workflow.Status (NEW/NOTIFIED/RESOLVED/SUPPRESSED) indicates the handling workflow stage. "Suppressing" means setting Workflow.Status to SUPPRESSED: the Finding data is preserved for after-the-fact auditing and is hidden only from the dashboard/notifications. RecordState ARCHIVED (A) has a different meaning, "validity ended," and deletion (C) or disabling the source (D) conflicts with the requirement to preserve the record.
+Explanation: In ASFF, RecordState (ACTIVE/ARCHIVED) indicates whether the Finding is still valid, and Workflow.Status (NEW/NOTIFIED/RESOLVED/SUPPRESSED) indicates the handling workflow stage. "Suppressing" means setting Workflow.Status to SUPPRESSED: the Finding data is preserved for after-the-fact auditing and is hidden only from the dashboard/notifications. RecordState ARCHIVED (D) has a different meaning, "validity ended," and deletion (C) or disabling the source (A) conflicts with the requirement to preserve the record.
 
 ---
 
 **Question 3.** You enabled Security Hub security standards (FSBP, CIS, and so on), but many controls show a no-data (NO_DATA) status. What is the most likely cause?
 
-A) Security Hub does not support the Region
+A) The account has no resources at all
 
 B) Many standard controls use AWS Config Rules internally, so Config must be enabled, but the Config Recorder is inactive
 
-C) The account has no resources at all
+C) The ASFF version is too old
 
-D) The ASFF version is too old
+D) Security Hub does not support the Region
 
 **Answer: B**
 
-Explanation: Many controls in Security Hub Standards use AWS Config Rules internally to evaluate resource changes and bring the results up as PASS/FAIL. In other words, Security Hub Standards = a curated bundle of Config Rules + an ASFF dashboard, so the Config Recorder must be on for controls to be evaluated. If Config is inactive, controls remain NO_DATA. If you don't know this dependency, you fall into the trap. Unsupported Region (A), no resources (C), and ASFF version (D) are not common causes.
+Explanation: Many controls in Security Hub Standards use AWS Config Rules internally to evaluate resource changes and bring the results up as PASS/FAIL. In other words, Security Hub Standards = a curated bundle of Config Rules + an ASFF dashboard, so the Config Recorder must be on for controls to be evaluated. If Config is inactive, controls remain NO_DATA. If you don't know this dependency, you fall into the trap. Unsupported Region (D), no resources (A), and ASFF version (C) are not common causes.
 
 ---
 
@@ -276,13 +276,13 @@ A) Simply for alphabetical sorting
 
 B) To map Findings to MITRE ATT&CK Tactics and Techniques, placing each Finding at an attack chain (kill chain) stage so you can read "how far along the attack is"
 
-C) To specify where the Finding is stored
+C) For billing classification
 
-D) For billing classification
+D) To specify where the Finding is stored
 
 **Answer: B**
 
-Explanation: ASFF's Types field maps Findings to the Tactics (Initial Access, Privilege Escalation, Lateral Movement, Exfiltration, and so on) and Techniques of the MITRE ATT&CK framework. In the lineage of Lockheed Martin's Cyber Kill Chain, it places each Finding at an attack stage and lets SIEM correlation analysis read "how far the attack has progressed." Combining individually weak signals into an attack chain is the core of SIEM correlation. It has nothing to do with sorting (A), storage location (C), or billing (D).
+Explanation: ASFF's Types field maps Findings to the Tactics (Initial Access, Privilege Escalation, Lateral Movement, Exfiltration, and so on) and Techniques of the MITRE ATT&CK framework. In the lineage of Lockheed Martin's Cyber Kill Chain, it places each Finding at an attack stage and lets SIEM correlation analysis read "how far the attack has progressed." Combining individually weak signals into an attack chain is the core of SIEM correlation. It has nothing to do with sorting (A), storage location (D), or billing (C).
 
 ---
 

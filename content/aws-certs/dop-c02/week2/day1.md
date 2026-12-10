@@ -307,25 +307,25 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 
 **문제 1.** AWS SSO/페더레이션을 쓰는 회사에서 모든 개발자가 MFA를 강제받는다. CodeCommit에 git push를 가능하게 하는 가장 표준적인 방법은?
 
-A) 개발자마다 IAM User를 만들어 HTTPS Git Credentials를 발급하고 OS keychain에 저장해 사용
-B) Personal SSH 공개키를 각 개발자 IAM User에 등록하고 `ssh://APKAxxx@` 엔드포인트로 접속
+A) SSO로 받은 임시 Access Key를 환경 변수로 export하고 git이 그대로 사용하게 설정
+B) 개발자마다 IAM User를 만들어 HTTPS Git Credentials를 발급하고 OS keychain에 저장해 사용
 C) git-remote-codecommit(GRC)를 설치하고 `codecommit::region://profile@repo` URL 사용
-D) SSO로 받은 임시 Access Key를 환경 변수로 export하고 git이 그대로 사용하게 설정
+D) Personal SSH 공개키를 각 개발자 IAM User에 등록하고 `ssh://APKAxxx@` 엔드포인트로 접속
 
 **정답: C**
-해설: 페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 A/B는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. D는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함.
+해설: 페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 A/B는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. A는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함.
 
 ---
 
 **문제 2.** EC2 인스턴스에서 CodeCommit으로 git push 하려 한다. 가장 안전하고 표준적인 인증 방식은?
 
-A) IAM User 액세스 키를 ~/.aws/credentials에 저장하고 CLI가 그 자격으로 git을 인증
-B) IAM Console에서 발급한 HTTPS Git Credential(username/password)을 인스턴스에 저장해 사용
-C) EC2 IAM Role + AWS CLI Credential Helper(HTTPS)
-D) Root 사용자의 장기 자격 증명을 환경 변수로 주입해 모든 권한으로 push
+A) IAM Console에서 발급한 HTTPS Git Credential(username/password)을 인스턴스에 저장해 사용
+B) EC2 IAM Role + AWS CLI Credential Helper(HTTPS)
+C) Root 사용자의 장기 자격 증명을 환경 변수로 주입해 모든 권한으로 push
+D) IAM User 액세스 키를 ~/.aws/credentials에 저장하고 CLI가 그 자격으로 git을 인증
 
-**정답: C**
-해설: EC2에는 Instance Profile/IAM Role이 표준. Credential Helper가 IMDS에서 임시 자격 증명을 가져와 SigV4 서명으로 git에 주입한다. 정적 키 보관 불필요. B는 IAM Role에 발급 불가하므로 EC2 환경에 어울리지 않음.
+**정답: B**
+해설: EC2에는 Instance Profile/IAM Role이 표준. Credential Helper가 IMDS에서 임시 자격 증명을 가져와 SigV4 서명으로 git에 주입한다. 정적 키 보관 불필요. A는 IAM Role에 발급 불가하므로 EC2 환경에 어울리지 않음.
 
 ---
 
@@ -344,12 +344,12 @@ D) 두 계정 VPC 간 Direct Connect 또는 VPC Peering으로 사설 네트워�
 **문제 4.** PR이 main 브랜치로 머지되면 자동으로 prod 파이프라인이 시작되어야 한다. 가장 적합한 구성은?
 
 A) EventBridge Rule이 `CodeCommit Repository State Change`의 `event=referenceUpdated`, `referenceName=main`을 캐치 → CodePipeline StartExecution
-B) CodeCommit이 머지 시 아티팩트를 S3에 올리고 그 S3 PutObject 이벤트로 파이프라인을 트리거
-C) CodeCommit Trigger를 SNS 토픽에 연결하고 파이프라인이 그 토픽을 주기적으로 polling
-D) Lambda가 매분 `git log`를 polling해 main의 새 커밋을 감지하면 StartPipelineExecution 호출
+B) CodeCommit Trigger를 SNS 토픽에 연결하고 파이프라인이 그 토픽을 주기적으로 polling
+C) Lambda가 매분 `git log`를 polling해 main의 새 커밋을 감지하면 StartPipelineExecution 호출
+D) CodeCommit이 머지 시 아티팩트를 S3에 올리고 그 S3 PutObject 이벤트로 파이프라인을 트리거
 
 **정답: A**
-해설: EventBridge가 표준. `pullRequestMergedStatusUpdated`도 사용 가능하지만 main 브랜치 ref 업데이트가 더 일반적이고 squash/rebase 머지에도 일관되게 트리거된다. D는 polling 안티패턴.
+해설: EventBridge가 표준. `pullRequestMergedStatusUpdated`도 사용 가능하지만 main 브랜치 ref 업데이트가 더 일반적이고 squash/rebase 머지에도 일관되게 트리거된다. C는 polling 안티패턴.
 
 ---
 
@@ -367,13 +367,13 @@ D) Lambda가 main push 이벤트를 받아 PR 없이 올라온 커밋을 자동�
 
 **문제 6.** CodeCommit + EventBridge로 PR 생성 시 자동 빌드 시스템을 구축했다. 같은 PR 알림이 가끔 두 번씩 발생한다. 가장 적합한 해결책은?
 
-A) EventBridge 규칙을 삭제 후 재생성해 중복 전달을 유발하던 규칙 상태를 초기화
+A) EventBridge 대신 SNS로 대체해 FIFO 토픽의 중복 제거 기능으로 단일 전달 보장
 B) Lambda에서 `pullRequestId + sourceCommit`을 키로 DynamoDB conditional put으로 dedup
-C) EventBridge 대신 SNS로 대체해 FIFO 토픽의 중복 제거 기능으로 단일 전달 보장
-D) EventBridge 타깃의 retry 정책을 0으로 설정하고 최대 이벤트 수명을 짧게 줄임
+C) EventBridge 타깃의 retry 정책을 0으로 설정하고 최대 이벤트 수명을 짧게 줄임
+D) EventBridge 규칙을 삭제 후 재생성해 중복 전달을 유발하던 규칙 상태를 초기화
 
 **정답: B**
-해설: EventBridge는 at-least-once delivery로 중복 가능. 표준 패턴은 consumer 측 idempotency 처리. DynamoDB conditional write가 가장 안전. D는 EventBridge에서 직접 설정 불가능한 옵션.
+해설: EventBridge는 at-least-once delivery로 중복 가능. 표준 패턴은 consumer 측 idempotency 처리. DynamoDB conditional write가 가장 안전. C는 EventBridge에서 직접 설정 불가능한 옵션.
 
 ---
 
@@ -391,13 +391,13 @@ D) 저장소 데이터가 담긴 S3에 Cross-Region Replication을 켜서 us-wes
 
 **문제 8.** GitHub Actions에서 AWS 리소스에 접근해야 한다. 가장 안전한 인증 방식은?
 
-A) 전용 IAM User를 만들어 장기 Access Key를 GitHub Secrets에 저장하고 90일 주기로 회전
-B) 루트 계정의 자격 증명을 GitHub Secrets에 넣어 모든 AWS 리소스에 폭넓게 접근
-C) AWS IAM Identity Provider에 GitHub OIDC 등록 + IAM Role trust policy에 `sub=repo:org/repo:ref:refs/heads/main` 조건 → `aws-actions/configure-aws-credentials@v4`로 AssumeRoleWithWebIdentity
-D) EC2 인스턴스 한 대를 self-hosted GitHub runner로 등록하고 Instance Profile 권한으로 접근
+A) EC2 인스턴스 한 대를 self-hosted GitHub runner로 등록하고 Instance Profile 권한으로 접근
+B) AWS IAM Identity Provider에 GitHub OIDC 등록 + IAM Role trust policy에 `sub=repo:org/repo:ref:refs/heads/main` 조건 → `aws-actions/configure-aws-credentials@v4`로 AssumeRoleWithWebIdentity
+C) 전용 IAM User를 만들어 장기 Access Key를 GitHub Secrets에 저장하고 90일 주기로 회전
+D) 루트 계정의 자격 증명을 GitHub Secrets에 넣어 모든 AWS 리소스에 폭넓게 접근
 
-**정답: C**
-해설: OIDC + Role assumption이 표준. 정적 키 없음 → 누출 위험 0. trust policy의 `sub` 조건으로 특정 repo/branch만 허용 가능. A는 키 노출 위험.
+**정답: B**
+해설: OIDC + Role assumption이 표준. 정적 키 없음 → 누출 위험 0. trust policy의 `sub` 조건으로 특정 repo/branch만 허용 가능. C는 키 노출 위험.
 
 ---
 

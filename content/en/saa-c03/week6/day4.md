@@ -394,12 +394,12 @@ Tomorrow we review all of Week 6 and solidify the selection criteria for Lambda,
 **Question 1.** A development team is building an application on Kubernetes and plans to deploy the same workload on-premises, on GCP GKE, and on AWS. Which container orchestration service is the best fit on AWS?
 
 A) Amazon ECS — AWS-only but simple and fast
-B) Amazon EKS — the Kubernetes standard guarantees multi-cloud/on-premises portability
+B) Install Kubernetes directly on EC2 — full control
 C) AWS Fargate alone — run containers directly without orchestration
-D) Install Kubernetes directly on EC2 — full control
+D) Amazon EKS — the Kubernetes standard guarantees multi-cloud/on-premises portability
 
-**Answer: B**
-Explanation: EKS is compatible with upstream Kubernetes, so you can use the same YAML manifests on GKE, on-premises, and EKS with minimal changes. ECS is an AWS-only concept and has no portability. D carries a heavy burden of managing the control plane. Fargate alone has no orchestration layer.
+**Answer: D**
+Explanation: EKS is compatible with upstream Kubernetes, so you can use the same YAML manifests on GKE, on-premises, and EKS with minimal changes. ECS is an AWS-only concept and has no portability. B carries a heavy burden of managing the control plane. Fargate alone has no orchestration layer.
 
 ---
 
@@ -417,37 +417,37 @@ Explanation: The Task Role is the permission the application code inside the con
 
 **Question 3.** An ECS Fargate service handles traffic through an ALB. Each task uses port 8080, and you want tasks to be registered with and deregistered from the ALB Target Group automatically. Which networking mode should you use?
 
-A) bridge mode (randomly assigns host ports through dynamic port mapping)
-B) host mode (binds the container port directly to the host port)
+A) host mode (binds the container port directly to the host port)
+B) overlay mode (Docker Swarm network)
 C) awsvpc mode (assigns an ENI and dedicated IP to each task, Target Group IP type)
-D) overlay mode (Docker Swarm network)
+D) bridge mode (randomly assigns host ports through dynamic port mapping)
 
 **Answer: C**
-Explanation: Fargate supports only awsvpc mode. In awsvpc mode each task has its own ENI and private IP, and if you set the ALB Target Group to the IP type, the ECS service automatically registers the IP when a task starts and deregisters it when the task stops. A and B can be used only with the EC2 Launch Type. D is not supported by ECS.
+Explanation: Fargate supports only awsvpc mode. In awsvpc mode each task has its own ENI and private IP, and if you set the ALB Target Group to the IP type, the ECS service automatically registers the IP when a task starts and deregisters it when the task stops. D and A can be used only with the EC2 Launch Type. B is not supported by ECS.
 
 ---
 
 **Question 4.** In an EKS cluster, a payment processing Pod and a log collection Pod run on the same node. Only the payment processing Pod should access AWS Secrets Manager, and the log collection Pod should access only CloudWatch Logs. What is the safest way to grant different IAM permissions to each Pod?
 
-A) Grant both permissions to the EC2 node Instance Profile
-B) Use IRSA (IAM Roles for Service Accounts) to attach a different IAM Role to each Pod's Service Account
-C) Set a per-Pod IAM Access Key in environment variables
-D) Separate the nodes and apply a different Instance Profile to each node
+A) Separate the nodes and apply a different Instance Profile to each node
+B) Grant both permissions to the EC2 node Instance Profile
+C) Use IRSA (IAM Roles for Service Accounts) to attach a different IAM Role to each Pod's Service Account
+D) Set a per-Pod IAM Access Key in environment variables
 
-**Answer: B**
-Explanation: IRSA is the standard way to grant IAM permissions per Pod in EKS. By attaching an independent IAM Role to each Pod's Service Account, each Pod has only its own Role's permissions even on the same node. A gives every Pod on the same node both permissions, violating the principle of least privilege. C risks credential exposure. D, separating nodes, is costly and does not scale.
+**Answer: C**
+Explanation: IRSA is the standard way to grant IAM permissions per Pod in EKS. By attaching an independent IAM Role to each Pod's Service Account, each Pod has only its own Role's permissions even on the same node. B gives every Pod on the same node both permissions, violating the principle of least privilege. D risks credential exposure. A, separating nodes, is costly and does not scale.
 
 ---
 
 **Question 5.** A company wants to containerize a legacy Java monolith while converting it into microservices. The operations team has no Kubernetes experience and wants to deploy to production quickly without managing nodes. Which combination of AWS services is the best fit?
 
 A) EKS + Managed Node Groups
-B) ECS + Fargate
+B) EKS + Fargate
 C) ECS + EC2 Launch Type
-D) EKS + Fargate
+D) ECS + Fargate
 
-**Answer: B**
-Explanation: The team has no Kubernetes experience and does not want to manage nodes. ECS has a simpler conceptual model, and Fargate removes the need for node management. The ECS + Fargate combination has the least operational burden while allowing a fast production deployment. A and D have a Kubernetes learning curve. C requires managing EC2 nodes directly.
+**Answer: D**
+Explanation: The team has no Kubernetes experience and does not want to manage nodes. ECS has a simpler conceptual model, and Fargate removes the need for node management. The ECS + Fargate combination has the least operational burden while allowing a fast production deployment. A and B have a Kubernetes learning curve. C requires managing EC2 nodes directly.
 
 ---
 
@@ -465,12 +465,12 @@ Explanation: Fargate runs each task in a Firecracker MicroVM, so it is fully iso
 
 **Question 7.** You want to run an ECS service in a private subnet and pull images from ECR without going over the internet. What combination of VPC Endpoints is required?
 
-A) Set up only com.amazonaws.region.ecr.dkr
+A) Access ECR over the internet through a NAT Gateway
 B) com.amazonaws.region.ecr.api + com.amazonaws.region.ecr.dkr + S3 Gateway Endpoint
-C) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
-D) Access ECR over the internet through a NAT Gateway
+C) Set up only com.amazonaws.region.ecr.dkr
+D) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
 
 **Answer: B**
-Explanation: ECR VPC Endpoints require all three. `ecr.api` is needed for ECR API calls (authentication, image metadata), and `ecr.dkr` for Docker image layer transfer. The S3 Gateway Endpoint is required because ECR actually stores image layers in S3. If any one of these is missing, image pulls from a private subnet fail. D can reach the internet through a NAT Gateway, but it does not meet the security requirement (no internet traversal).
+Explanation: ECR VPC Endpoints require all three. `ecr.api` is needed for ECR API calls (authentication, image metadata), and `ecr.dkr` for Docker image layer transfer. The S3 Gateway Endpoint is required because ECR actually stores image layers in S3. If any one of these is missing, image pulls from a private subnet fail. A can reach the internet through a NAT Gateway, but it does not meet the security requirement (no internet traversal).
 
 ---

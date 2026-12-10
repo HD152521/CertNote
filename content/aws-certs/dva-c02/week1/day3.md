@@ -161,12 +161,12 @@ Explicit Deny는 **맨 마지막이 아니라 가장 먼저**, 여섯 가지 정
 **문제 1.** 한 회사가 외부 SaaS 백업 서비스에게 자기 S3에 백업 데이터를 쓰게 하려고 한다. 가장 안전한 설정은?
 
 A) IAM User를 만들어 access key를 SaaS에게 전달
-B) IAM Role을 만들고 Trust Policy에 SaaS의 계정 ID와 External ID 조건을 함께 명시
-C) S3 버킷을 public으로 설정
+B) S3 버킷을 public으로 설정
+C) IAM Role을 만들고 Trust Policy에 SaaS의 계정 ID와 External ID 조건을 함께 명시
 D) S3 presigned URL을 SaaS에게 매시간 갱신해 전달
 
-**정답: B**
-해설: External ID는 confused deputy 문제를 막는다. SaaS의 계정 ID만 신뢰하면, SaaS가 다른 고객 요청을 처리하다 우리 Role을 잘못 빌릴 수 있다. External ID로 "이건 우리 고객의 요청이다"를 검증한다. A는 장기 키 유출 위험, C는 데이터 노출, D는 매시간 갱신이 운영 부담 + presigned URL은 키 노출과 본질적으로 같다. 실무에서는 External ID를 16자리 이상 무작위 문자열로 만들고 절대 GitHub이나 Jira 티켓에 평문으로 두지 않는다.
+**정답: C**
+해설: External ID는 confused deputy 문제를 막는다. SaaS의 계정 ID만 신뢰하면, SaaS가 다른 고객 요청을 처리하다 우리 Role을 잘못 빌릴 수 있다. External ID로 "이건 우리 고객의 요청이다"를 검증한다. A는 장기 키 유출 위험, B는 데이터 노출, D는 매시간 갱신이 운영 부담 + presigned URL은 키 노출과 본질적으로 같다. 실무에서는 External ID를 16자리 이상 무작위 문자열로 만들고 절대 GitHub이나 Jira 티켓에 평문으로 두지 않는다.
 
 ---
 
@@ -224,12 +224,12 @@ D) us-east-1 장애 시 글로벌 endpoint도 영향을 받아 다른 리전 워
 **문제 6.** EKS Pod에서 AWS API를 호출하려고 한다. 가장 안전한 방법은?
 
 A) Pod 안의 환경변수에 IAM User access key를 주입
-B) 워커 노드의 인스턴스 프로파일에 모든 권한을 부여 (모든 Pod이 공유)
+B) AWS Secrets Manager에 키를 저장하고 Pod이 부팅 시 다운로드
 C) IRSA(IAM Roles for Service Accounts) 또는 EKS Pod Identity로 Pod별 Role 부여
-D) AWS Secrets Manager에 키를 저장하고 Pod이 부팅 시 다운로드
+D) 워커 노드의 인스턴스 프로파일에 모든 권한을 부여 (모든 Pod이 공유)
 
 **정답: C**
-해설: IRSA는 Pod 단위로 IAM Role을 부여한다. Service Account → OIDC token → STS AssumeRoleWithWebIdentity 경로로 임시 자격증명을 받으므로 장기 키가 없다. B는 같은 노드의 모든 Pod이 같은 권한을 공유해 least privilege 위배. A·D는 결국 장기 키 노출 위험. 2023년 EKS Pod Identity가 출시되며 IRSA보다 더 단순한 구성으로 같은 효과를 낼 수 있다(OIDC 설정 불필요).
+해설: IRSA는 Pod 단위로 IAM Role을 부여한다. Service Account → OIDC token → STS AssumeRoleWithWebIdentity 경로로 임시 자격증명을 받으므로 장기 키가 없다. D는 같은 노드의 모든 Pod이 같은 권한을 공유해 least privilege 위배. A·B는 결국 장기 키 노출 위험. 2023년 EKS Pod Identity가 출시되며 IRSA보다 더 단순한 구성으로 같은 효과를 낼 수 있다(OIDC 설정 불필요).
 
 ---
 

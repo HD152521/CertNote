@@ -215,11 +215,11 @@ Explanation: 256 minus AWS's 5 reserved (`.0`, `.1`, `.2`, `.3`, `.255`) equals 
 **Question 3.** Which statement about the relationship between a VPC and a subnet is correct?
 
 A) A subnet can span multiple AZs
-B) A VPC can span multiple regions
-C) A subnet is bound to a single AZ
-D) Subnets within the same VPC cannot route to each other
+B) A subnet is bound to a single AZ
+C) Subnets within the same VPC cannot route to each other
+D) A VPC can span multiple regions
 
-**Answer: C**
+**Answer: B**
 Explanation: Subnet = AZ is the fundamental unit of isolation. A VPC is region-scoped. Subnets within the same VPC route automatically (`local`). This `local` route cannot be deleted — isolation inside a VPC is only possible via SG/NACL. So "completely isolating two subnets within the same VPC" is impossible via routing and requires SG/NACL or a separate VPC.
 
 ---

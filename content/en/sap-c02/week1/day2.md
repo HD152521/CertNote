@@ -237,12 +237,12 @@ In the next article we look at the channels where traffic flows on top of the pe
 **Question 1.** A company operates 50 accounts in Organizations. In one developer account, IAM User Alice was granted a policy with `s3:GetObject` permission but cannot retrieve objects. CloudTrail records `AccessDenied`. What is the most likely cause?
 
 A) The Identity Policy is wrong
-B) The Organizations SCP does not directly grant `s3:GetObject` to Alice
-C) The S3 bucket is in another account and the bucket policy does not explicitly allow
-D) MFA is disabled on the IAM User
+B) The S3 bucket is in another account and the bucket policy does not explicitly allow
+C) MFA is disabled on the IAM User
+D) The Organizations SCP does not directly grant `s3:GetObject` to Alice
 
-**Answer: C**
-Explanation: The Identity Policy is set to Allow, so A is out. MFA (D) is irrelevant unless specified as a Condition. B misunderstands SCPs: an SCP never grants permissions, it is a filter that sets the maximum (an SCP can still cause a denial if it denies the action or leaves it outside the allowed set). **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so C is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
+**Answer: B**
+Explanation: The Identity Policy is set to Allow, so A is out. MFA (C) is irrelevant unless specified as a Condition. D misunderstands SCPs: an SCP never grants permissions, it is a filter that sets the maximum (an SCP can still cause a denial if it denies the action or leaves it outside the allowed set). **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so B is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
 
 ---
 
@@ -272,13 +272,13 @@ Explanation: B's Permission Boundary sets the permission ceiling for Roles the d
 
 **Question 4.** A company deploys to AWS Lambda from GitHub Actions. The security team demands "do not store long-lived AWS Access Keys in GitHub Secrets." What should they do?
 
-A) Create an IAM User and rotate the Access Key every 90 days
-B) Configure an AWS OIDC Identity Provider and have GitHub Actions call AssumeRoleWithWebIdentity
-C) Deploy Lambda manually from the console
-D) Upload a ZIP to an S3 bucket and have Lambda trigger
+A) Upload a ZIP to an S3 bucket and have Lambda trigger
+B) Deploy Lambda manually from the console
+C) Configure an AWS OIDC Identity Provider and have GitHub Actions call AssumeRoleWithWebIdentity
+D) Create an IAM User and rotate the Access Key every 90 days
 
-**Answer: B**
-Explanation: B is the standard pattern where GitHub Actions receives an OIDC id_token each time and obtains temporary credentials from STS. AWS only needs the OIDC Provider registered once. A still carries key-rotation burden and leakage risk. Trade-off: when configuring the OIDC trust, you must restrict the GitHub repo and branch via Conditions (another organization could masquerade with the same repo name).
+**Answer: C**
+Explanation: C is the standard pattern where GitHub Actions receives an OIDC id_token each time and obtains temporary credentials from STS. AWS only needs the OIDC Provider registered once. D still carries key-rotation burden and leakage risk. Trade-off: when configuring the OIDC trust, you must restrict the GitHub repo and branch via Conditions (another organization could masquerade with the same repo name).
 
 ---
 

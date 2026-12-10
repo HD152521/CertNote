@@ -311,25 +311,25 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 
 **Question 1.** In a company that uses AWS SSO/federation, all developers are forced to use MFA. What is the most standard way to enable git push to CodeCommit?
 
-A) Create an IAM User for each developer, issue HTTPS Git Credentials, and store them in the OS keychain
-B) Register a personal SSH public key on each developer's IAM User and connect through the `ssh://APKAxxx@` endpoint
+A) Export the temporary Access Key received through SSO as environment variables and configure git to use it as is
+B) Create an IAM User for each developer, issue HTTPS Git Credentials, and store them in the OS keychain
 C) Install git-remote-codecommit (GRC) and use the `codecommit::region://profile@repo` URL
-D) Export the temporary Access Key received through SSO as environment variables and configure git to use it as is
+D) Register a personal SSH public key on each developer's IAM User and connect through the `ssh://APKAxxx@` endpoint
 
 **Answer: C**
-Explanation: In a federation/SSO environment there are no IAM Users or they are not used, so A/B are unsuitable. GRC signs every git request with SigV4 using the current AWS profile's credentials (including the SSO session token), so it combines naturally with MFA and SSO. D is a security anti-pattern, and because a separate SigV4 signing conversion is required, it does not work directly.
+Explanation: In a federation/SSO environment there are no IAM Users or they are not used, so A/B are unsuitable. GRC signs every git request with SigV4 using the current AWS profile's credentials (including the SSO session token), so it combines naturally with MFA and SSO. A is a security anti-pattern, and because a separate SigV4 signing conversion is required, it does not work directly.
 
 ---
 
 **Question 2.** You want to git push to CodeCommit from an EC2 instance. What is the safest and most standard authentication method?
 
-A) Store IAM User access keys in ~/.aws/credentials and have the CLI authenticate git with those credentials
-B) Store an HTTPS Git Credential (username/password) issued in the IAM Console on the instance and use it
-C) EC2 IAM Role + AWS CLI Credential Helper(HTTPS)
-D) Inject the Root user's long-term credentials as environment variables and push with all permissions
+A) Store an HTTPS Git Credential (username/password) issued in the IAM Console on the instance and use it
+B) EC2 IAM Role + AWS CLI Credential Helper(HTTPS)
+C) Inject the Root user's long-term credentials as environment variables and push with all permissions
+D) Store IAM User access keys in ~/.aws/credentials and have the CLI authenticate git with those credentials
 
-**Answer: C**
-Explanation: For EC2, an Instance Profile/IAM Role is the standard. The Credential Helper fetches temporary credentials from IMDS and injects them into git with SigV4 signing. There is no need to store static keys. B cannot be issued to an IAM Role, so it does not suit an EC2 environment.
+**Answer: B**
+Explanation: For EC2, an Instance Profile/IAM Role is the standard. The Credential Helper fetches temporary credentials from IMDS and injects them into git with SigV4 signing. There is no need to store static keys. A cannot be issued to an IAM Role, so it does not suit an EC2 environment.
 
 ---
 
@@ -348,12 +348,12 @@ Explanation: CodeCommit has no resource-based policies, so cross-account access 
 **Question 4.** When a PR is merged into the main branch, the prod pipeline must start automatically. What is the most suitable configuration?
 
 A) An EventBridge Rule catches `CodeCommit Repository State Change` with `event=referenceUpdated` and `referenceName=main` → CodePipeline StartExecution
-B) CodeCommit uploads an artifact to S3 on merge, and the pipeline is triggered by that S3 PutObject event
-C) Connect a CodeCommit Trigger to an SNS topic and have the pipeline periodically poll that topic
-D) A Lambda function polls `git log` every minute, and when it detects a new commit on main, calls StartPipelineExecution
+B) Connect a CodeCommit Trigger to an SNS topic and have the pipeline periodically poll that topic
+C) A Lambda function polls `git log` every minute, and when it detects a new commit on main, calls StartPipelineExecution
+D) CodeCommit uploads an artifact to S3 on merge, and the pipeline is triggered by that S3 PutObject event
 
 **Answer: A**
-Explanation: EventBridge is the standard. `pullRequestMergedStatusUpdated` can also be used, but a main branch ref update is more general and triggers consistently even for squash/rebase merges. D is a polling anti-pattern.
+Explanation: EventBridge is the standard. `pullRequestMergedStatusUpdated` can also be used, but a main branch ref update is more general and triggers consistently even for squash/rebase merges. C is a polling anti-pattern.
 
 ---
 
@@ -371,13 +371,13 @@ Explanation: With CodeCommit's IAM condition key `codecommit:References`, pushes
 
 **Question 6.** You built an automatic build system triggered by PR creation with CodeCommit + EventBridge. The same PR notification occasionally occurs twice. What is the most suitable solution?
 
-A) Delete the EventBridge rule and recreate it to reset the rule state that was causing duplicate delivery
+A) Replace EventBridge with SNS and guarantee single delivery with the deduplication feature of a FIFO topic
 B) In Lambda, dedup with a DynamoDB conditional put using `pullRequestId + sourceCommit` as the key
-C) Replace EventBridge with SNS and guarantee single delivery with the deduplication feature of a FIFO topic
-D) Set the EventBridge target's retry policy to 0 and shorten the maximum event age
+C) Set the EventBridge target's retry policy to 0 and shorten the maximum event age
+D) Delete the EventBridge rule and recreate it to reset the rule state that was causing duplicate delivery
 
 **Answer: B**
-Explanation: EventBridge has at-least-once delivery, so duplicates are possible. The standard pattern is idempotency handling on the consumer side. A DynamoDB conditional write is the safest. D is an option that cannot be set directly in EventBridge.
+Explanation: EventBridge has at-least-once delivery, so duplicates are possible. The standard pattern is idempotency handling on the consumer side. A DynamoDB conditional write is the safest. C is an option that cannot be set directly in EventBridge.
 
 ---
 
@@ -395,13 +395,13 @@ Explanation: CodeCommit has no native cross-region support. Lambda mirroring is 
 
 **Question 8.** You need to access AWS resources from GitHub Actions. What is the safest authentication method?
 
-A) Create a dedicated IAM User, store long-term Access Keys in GitHub Secrets, and rotate them every 90 days
-B) Put the root account's credentials in GitHub Secrets for broad access to all AWS resources
-C) Register GitHub OIDC in the AWS IAM Identity Provider + a condition `sub=repo:org/repo:ref:refs/heads/main` in the IAM Role trust policy → AssumeRoleWithWebIdentity with `aws-actions/configure-aws-credentials@v4`
-D) Register one EC2 instance as a self-hosted GitHub runner and access resources with Instance Profile permissions
+A) Register one EC2 instance as a self-hosted GitHub runner and access resources with Instance Profile permissions
+B) Register GitHub OIDC in the AWS IAM Identity Provider + a condition `sub=repo:org/repo:ref:refs/heads/main` in the IAM Role trust policy → AssumeRoleWithWebIdentity with `aws-actions/configure-aws-credentials@v4`
+C) Create a dedicated IAM User, store long-term Access Keys in GitHub Secrets, and rotate them every 90 days
+D) Put the root account's credentials in GitHub Secrets for broad access to all AWS resources
 
-**Answer: C**
-Explanation: OIDC + Role assumption is the standard. No static keys → zero leak risk. The `sub` condition in the trust policy can restrict access to a specific repo/branch. A carries a risk of key exposure.
+**Answer: B**
+Explanation: OIDC + Role assumption is the standard. No static keys → zero leak risk. The `sub` condition in the trust policy can restrict access to a specific repo/branch. C carries a risk of key exposure.
 
 ---
 

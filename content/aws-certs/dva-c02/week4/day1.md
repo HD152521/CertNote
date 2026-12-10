@@ -289,24 +289,24 @@ API Gateway REST API는 HTTP 요청을 받아 인증하고, 검증하고, 변환
 
 **문제 1.** API Gateway REST API에서 스테이지를 만들었지만 변경 사항이 클라이언트에 반영되지 않는다. 원인은?
 
-A) 캐시를 비워야 한다  
-B) Lambda 함수를 재배포해야 한다  
+A) Lambda 함수를 재배포해야 한다  
+B) 캐시를 비워야 한다  
 C) API 변경 후 새 배포(Deployment)를 생성하고 스테이지에 연결해야 한다  
 D) CloudFront 캐시를 무효화해야 한다  
 
 **정답: C**  
-해설: API Gateway에서 API 정의(리소스, 메서드, 통합, 인증 등)를 변경한 후에는 반드시 배포(Deployment)를 생성하고 스테이지에 연결해야 변경사항이 적용된다. 콘솔에서 "저장"을 눌러도 배포하지 않으면 기존 API가 서비스된다. A는 캐시 문제가 아니다. B는 Lambda 재배포가 필요한 상황이 아니다. D는 CloudFront 캐시는 별도 설정이고 이 경우의 원인이 아니다.
+해설: API Gateway에서 API 정의(리소스, 메서드, 통합, 인증 등)를 변경한 후에는 반드시 배포(Deployment)를 생성하고 스테이지에 연결해야 변경사항이 적용된다. 콘솔에서 "저장"을 눌러도 배포하지 않으면 기존 API가 서비스된다. B는 캐시 문제가 아니다. A는 Lambda 재배포가 필요한 상황이 아니다. D는 CloudFront 캐시는 별도 설정이고 이 경우의 원인이 아니다.
 
 ---
 
 **문제 2.** Edge-Optimized API Gateway에서 커스텀 도메인을 설정하려 할 때 ACM 인증서는 어디서 발급해야 하는가?
 
-A) 사용 중인 리전 (예: ap-northeast-2)  
-B) 반드시 us-east-1  
-C) Route 53과 같은 리전  
-D) 아무 리전에서나 발급 가능  
+A) 반드시 us-east-1  
+B) 아무 리전에서나 발급 가능  
+C) 사용 중인 리전 (예: ap-northeast-2)  
+D) Route 53과 같은 리전  
 
-**정답: B**  
+**정답: A**  
 해설: Edge-Optimized 엔드포인트는 CloudFront를 사용하며, CloudFront는 us-east-1의 ACM 인증서만 참조할 수 있다. 따라서 Edge-Optimized 커스텀 도메인에 필요한 ACM 인증서는 반드시 us-east-1에서 발급해야 한다. Regional 엔드포인트는 각 리전의 ACM에서 발급된 인증서를 사용한다. 이것은 DVA 시험에서 "도메인이 동작하지 않음" 시나리오의 흔한 원인이다.
 
 ---
@@ -349,23 +349,23 @@ D) AWS 서비스 통합에서 테이블 이름을 스테이지별로 다르게 �
 
 **문제 6.** 한 팀이 REST API에서 HTTP API로 마이그레이션을 검토하고 있다. 마이그레이션이 불가능한 기능 요구사항은?
 
-A) Lambda 프록시 통합  
-B) IAM 인증 (SigV4)  
-C) CloudWatch 메트릭 모니터링  
-D) 응답 캐싱과 사용량 플랜  
+A) 응답 캐싱과 사용량 플랜  
+B) CloudWatch 메트릭 모니터링  
+C) Lambda 프록시 통합  
+D) IAM 인증 (SigV4)  
 
-**정답: D**  
-해설: 응답 캐싱(Caching)과 사용량 플랜(Usage Plan)은 HTTP API에서 지원하지 않는다. HTTP API는 더 저렴하고 빠르지만, 이 두 기능이 필요하면 REST API를 유지해야 한다. A는 HTTP API도 Lambda 프록시 통합 지원. B는 HTTP API도 IAM 인증 지원. C는 HTTP API도 CloudWatch 메트릭 지원(단, 세부 메트릭 종류는 적음).
+**정답: A**  
+해설: 응답 캐싱(Caching)과 사용량 플랜(Usage Plan)은 HTTP API에서 지원하지 않는다. HTTP API는 더 저렴하고 빠르지만, 이 두 기능이 필요하면 REST API를 유지해야 한다. C는 HTTP API도 Lambda 프록시 통합 지원. D는 HTTP API도 IAM 인증 지원. B는 HTTP API도 CloudWatch 메트릭 지원(단, 세부 메트릭 종류는 적음).
 
 ---
 
 **문제 7.** API Gateway REST API의 엔드포인트 유형 중 VPC 내부에서만 접근 가능한 것은?
 
-A) Edge-Optimized  
-B) Regional  
-C) Private  
-D) Internal  
+A) Regional  
+B) Edge-Optimized  
+C) Internal  
+D) Private  
 
-**정답: C**  
-해설: Private 엔드포인트는 VPC 내부의 Interface Endpoint(PrivateLink)를 통해서만 접근 가능하며, 인터넷에서는 절대 접근할 수 없다. 이는 내부 마이크로서비스 API, 데이터 파이프라인 API, 회사 내부 도구 API에 적합하다. 리소스 정책으로 특정 VPC 또는 VPC Endpoint에서의 접근을 더 세밀하게 제어할 수 있다. D는 존재하지 않는 엔드포인트 유형이다.
+**정답: D**  
+해설: Private 엔드포인트는 VPC 내부의 Interface Endpoint(PrivateLink)를 통해서만 접근 가능하며, 인터넷에서는 절대 접근할 수 없다. 이는 내부 마이크로서비스 API, 데이터 파이프라인 API, 회사 내부 도구 API에 적합하다. 리소스 정책으로 특정 VPC 또는 VPC Endpoint에서의 접근을 더 세밀하게 제어할 수 있다. C는 존재하지 않는 엔드포인트 유형이다.
 

@@ -273,61 +273,61 @@ Internalizing this decision tree lets you correctly answer 4 out of 5 SAP-C03 hy
 
 **Question 1.** A defense contractor runs a container-based logistics system on a military network. It is an air-gapped environment in which internet access is completely blocked by military security regulations. It has its own Kubernetes operations team and must use Kubernetes compatible with AWS EKS. What is the most appropriate solution?
 
-A) AWS ECS Anywhere (AWS connectivity required)
-B) AWS EKS Anywhere (supports air-gapped environments)
-C) EKS on Outposts (Service Link connectivity required)
+A) AWS EKS Anywhere (supports air-gapped environments)
+B) EKS on Outposts (Service Link connectivity required)
+C) AWS ECS Anywhere (AWS connectivity required)
 D) AWS Fargate
 
-**Answer: B**
-Explanation: EKS Anywhere is the only AWS solution for operating Kubernetes in an air-gapped environment. It is based on EKS-D, is compatible with standard Kubernetes, and can operate without external connectivity by using Harbor as a local container registry. ECS Anywhere (A) always requires AWS connectivity. EKS on Outposts (C) requires AWS Outposts hardware and a Service Link connection. Fargate (D) runs only in AWS Regions.
+**Answer: A**
+Explanation: EKS Anywhere is the only AWS solution for operating Kubernetes in an air-gapped environment. It is based on EKS-D, is compatible with standard Kubernetes, and can operate without external connectivity by using Harbor as a local container registry. ECS Anywhere (C) always requires AWS connectivity. EKS on Outposts (B) requires AWS Outposts hardware and a Service Link connection. Fargate (D) runs only in AWS Regions.
 
 ---
 
 **Question 2.** A retailer runs microservices on AWS ECS. Some processing must handle customer data only on premises because of the personal information protection law. It has no Kubernetes expertise and wants to keep its existing ECS operating model as much as possible. What is an appropriate solution?
 
-A) EKS Anywhere (on-premises K8s)
-B) ECS Anywhere (add on-premises ECS nodes)
+A) Fargate + VPC Endpoint (process data only inside AWS)
+B) EKS Anywhere (on-premises K8s)
 C) EKS on Outposts
-D) Fargate + VPC Endpoint (process data only inside AWS)
+D) ECS Anywhere (add on-premises ECS nodes)
 
-**Answer: B**
-Explanation: ECS Anywhere adds on-premises servers to an ECS cluster as External nodes while keeping the existing ECS operating model. You can run tasks on premises while continuing to use existing ECS task definitions, the console, and the CLI. Under the condition of having no K8s expertise, EKS Anywhere (A) or EKS on Outposts (C) is not suitable. Fargate + VPC Endpoint (D) runs in an AWS Region and therefore does not meet the on-premises processing requirement.
+**Answer: D**
+Explanation: ECS Anywhere adds on-premises servers to an ECS cluster as External nodes while keeping the existing ECS operating model. You can run tasks on premises while continuing to use existing ECS task definitions, the console, and the CLI. Under the condition of having no K8s expertise, EKS Anywhere (B) or EKS on Outposts (C) is not suitable. Fargate + VPC Endpoint (A) runs in an AWS Region and therefore does not meet the on-premises processing requirement.
 
 ---
 
 **Question 3.** A pharmaceutical company runs its on-premises GMP (good manufacturing practice quality control) system as containers on AWS Outposts. The network at the manufacturing facility where Outposts is installed is occasionally unstable, so the AWS Service Link can be disconnected. Even in this situation, the Kubernetes cluster must operate autonomously. What is an appropriate configuration?
 
-A) EKS on Outposts Extended Cluster
-B) EKS on Outposts Local Cluster
+A) EKS Anywhere (vSphere mode)
+B) EKS on Outposts Extended Cluster
 C) ECS Anywhere (installed on Outposts)
-D) EKS Anywhere (vSphere mode)
+D) EKS on Outposts Local Cluster
 
-**Answer: B**
-Explanation: In an EKS on Outposts Local Cluster, the Kubernetes control plane (API server, etcd, scheduler) is placed on Outposts. Even if the Service Link is disconnected, the local control plane keeps working, so Pod scheduling, auto-healing, and scaling continue normally. In an Extended Cluster (A), the control plane is in the AWS Region, so new Pods cannot be scheduled when the Service Link is cut. In ECS Anywhere (C), the control plane is in AWS, so new tasks cannot be started when connectivity is lost. EKS Anywhere (D) is deployed on infrastructure owned directly by the customer rather than on Outposts hardware, and it is not AWS-managed.
+**Answer: D**
+Explanation: In an EKS on Outposts Local Cluster, the Kubernetes control plane (API server, etcd, scheduler) is placed on Outposts. Even if the Service Link is disconnected, the local control plane keeps working, so Pod scheduling, auto-healing, and scaling continue normally. In an Extended Cluster (B), the control plane is in the AWS Region, so new Pods cannot be scheduled when the Service Link is cut. In ECS Anywhere (C), the control plane is in AWS, so new tasks cannot be started when connectivity is lost. EKS Anywhere (A) is deployed on infrastructure owned directly by the customer rather than on Outposts hardware, and it is not AWS-managed.
 
 ---
 
 **Question 4.** A company with a multicloud strategy operates AWS EKS, GKE (GCP), and on-premises Kubernetes at the same time. The operations team wants to monitor all clusters from a single dashboard. What is the way to do this in the AWS console without adopting a separate tool?
 
-A) AWS CloudWatch Container Insights (supports AWS clusters only)
-B) EKS Connector (connect external K8s clusters to the EKS console)
-C) Centralize with Prometheus + Grafana
-D) Integrate multicloud with AWS Control Tower
+A) EKS Connector (connect external K8s clusters to the EKS console)
+B) Integrate multicloud with AWS Control Tower
+C) AWS CloudWatch Container Insights (supports AWS clusters only)
+D) Centralize with Prometheus + Grafana
 
-**Answer: B**
-Explanation: EKS Connector makes external K8s clusters such as EKS Anywhere, GKE, AKS, and on-premises Kubernetes visible in the AWS EKS console. When you install the Connector agent on each cluster, the cluster status, workloads, and namespaces are displayed in the EKS console. CloudWatch Container Insights (A) supports only container services within AWS (EKS, ECS, Fargate). Prometheus + Grafana (C) are tools outside AWS and do not meet the condition "without adopting a separate tool." Control Tower (D) is an AWS multi-account governance tool, not a multicloud Kubernetes visibility tool.
+**Answer: A**
+Explanation: EKS Connector makes external K8s clusters such as EKS Anywhere, GKE, AKS, and on-premises Kubernetes visible in the AWS EKS console. When you install the Connector agent on each cluster, the cluster status, workloads, and namespaces are displayed in the EKS console. CloudWatch Container Insights (C) supports only container services within AWS (EKS, ECS, Fargate). Prometheus + Grafana (D) are tools outside AWS and do not meet the condition "without adopting a separate tool." Control Tower (B) is an AWS multi-account governance tool, not a multicloud Kubernetes visibility tool.
 
 ---
 
 **Question 5.** A retailer wants to run an inventory management container on the server in each of its 500 stores nationwide. The store servers run a mix of Windows and Linux, and it wants to manage all store containers from a central ECS cluster. AWS connectivity is available. What is the most appropriate solution?
 
 A) Create 500 EC2 instances, one for each store
-B) ECS Anywhere (register the store servers as External Instances)
+B) AWS Outposts Servers (deploy a 1U server per store)
 C) EKS Anywhere (a K8s cluster per store)
-D) AWS Outposts Servers (deploy a 1U server per store)
+D) ECS Anywhere (register the store servers as External Instances)
 
-**Answer: B**
-Explanation: ECS Anywhere supports the SSM Agent and the ECS Agent on both Windows and Linux. If you register the 500 store servers with SSM Hybrid Activation, they are managed as External Instances of the central ECS cluster. Deploying new versions, adjusting scale, and monitoring task status can all be handled from a single ECS console. 500 EC2 instances (A) are cloud EC2, not AWS hardware installed in the stores, so they cannot use the on-premises store servers. EKS Anywhere (C) means operating a separate Kubernetes cluster at each of the 500 stores, which is a very heavy operational burden. Outposts Servers (D) is a service in which AWS ships hardware directly to the stores, and the cost is much higher than using the existing store servers.
+**Answer: D**
+Explanation: ECS Anywhere supports the SSM Agent and the ECS Agent on both Windows and Linux. If you register the 500 store servers with SSM Hybrid Activation, they are managed as External Instances of the central ECS cluster. Deploying new versions, adjusting scale, and monitoring task status can all be handled from a single ECS console. 500 EC2 instances (A) are cloud EC2, not AWS hardware installed in the stores, so they cannot use the on-premises store servers. EKS Anywhere (C) means operating a separate Kubernetes cluster at each of the 500 stores, which is a very heavy operational burden. Outposts Servers (B) is a service in which AWS ships hardware directly to the stores, and the cost is much higher than using the existing store servers.
 
 ---
 

@@ -228,25 +228,25 @@ S3의 성능 최적화는 단순히 "빠르게"가 아니라 처리량·지연 �
 
 **문제 1.** 5GB를 초과하는 S3 객체를 업로드할 때 반드시 사용해야 하는 방법은? 그리고 멀티파트 업로드에서 각 파트의 최소 크기는? (단, 마지막 파트 제외)
 
-A) 단일 PUT으로 업로드 가능, 파트 최소 1MB
-B) Multipart Upload 필수, 파트 최소 5MB
+A) Presigned URL 필수, 파트 최소 100MB
+B) 단일 PUT으로 업로드 가능, 파트 최소 1MB
 C) Transfer Acceleration 필수, 파트 최소 10MB
-D) Presigned URL 필수, 파트 최소 100MB
+D) Multipart Upload 필수, 파트 최소 5MB
 
-**정답: B**
+**정답: D**
 해설: 단일 PUT의 최대 크기는 5GB다. 5GB 초과 시 Multipart Upload를 사용해야 하며, 각 파트(마지막 파트 제외)의 최소 크기는 5MB다. 5MB 미만 파트는 CompleteMultipartUpload 시 오류가 발생한다. 최대 파트 개수는 10,000개이며 객체 최대 크기는 5TB다. Transfer Acceleration과 Presigned URL은 파트 크기와 무관한 별도 기능이다.
 
 ---
 
 **문제 2.** 전 세계 여러 국가의 사용자가 us-east-1의 S3 버킷에 대용량 파일을 업로드하는 애플리케이션이 있다. 업로드 속도를 개선하는 가장 적절한 방법은?
 
-A) 각 국가마다 별도 S3 버킷 생성 후 CRR로 복제
-B) S3 Transfer Acceleration 활성화
+A) S3 Transfer Acceleration 활성화
+B) 모든 사용자를 us-east-1에 가까운 VPN으로 연결
 C) CloudFront를 업로드 경로에 추가
-D) 모든 사용자를 us-east-1에 가까운 VPN으로 연결
+D) 각 국가마다 별도 S3 버킷 생성 후 CRR로 복제
 
-**정답: B**
-해설: Transfer Acceleration은 CloudFront 엣지 네트워크를 활용해 전 세계 어디서든 가장 가까운 엣지까지만 퍼블릭 인터넷을 거치고, 이후 AWS 백본 네트워크로 빠르게 버킷까지 전달한다. 각 국가마다 버킷 생성(A)은 과도한 관리 복잡도를 만든다. CloudFront는 캐싱 기반 다운로드 가속이지 업로드에는 적합하지 않다. VPN은 비용과 복잡도가 높다.
+**정답: A**
+해설: Transfer Acceleration은 CloudFront 엣지 네트워크를 활용해 전 세계 어디서든 가장 가까운 엣지까지만 퍼블릭 인터넷을 거치고, 이후 AWS 백본 네트워크로 빠르게 버킷까지 전달한다. 각 국가마다 버킷 생성(D)은 과도한 관리 복잡도를 만든다. CloudFront는 캐싱 기반 다운로드 가속이지 업로드에는 적합하지 않다. VPN은 비용과 복잡도가 높다.
 
 ---
 

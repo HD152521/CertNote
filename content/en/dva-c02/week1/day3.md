@@ -172,12 +172,12 @@ In the next article, we look at the practical use of the AWS CLI, SDKs, and Clou
 **Question 1.** A company wants to let an external SaaS backup service write backup data to its S3. What is the safest configuration?
 
 A) Create an IAM User and hand the access key to the SaaS
-B) Create an IAM Role and specify both the SaaS's account ID and an External ID condition in the Trust Policy
-C) Set the S3 bucket to public
+B) Set the S3 bucket to public
+C) Create an IAM Role and specify both the SaaS's account ID and an External ID condition in the Trust Policy
 D) Refresh and deliver S3 presigned URLs to the SaaS every hour
 
-**Answer: B**
-Explanation: The External ID prevents the confused deputy problem. If you trust only the SaaS's account ID, the SaaS could mistakenly borrow our Role while processing another customer's request. The External ID verifies "this request is on behalf of our account". A carries long-term key leakage risk, C exposes the data, and D imposes hourly refresh as an operational burden — plus a presigned URL is essentially the same as exposing a key. In practice, make the External ID a random string of 16+ characters and never leave it in plaintext on GitHub or in Jira tickets.
+**Answer: C**
+Explanation: The External ID prevents the confused deputy problem. If you trust only the SaaS's account ID, the SaaS could mistakenly borrow our Role while processing another customer's request. The External ID verifies "this request is on behalf of our account". A carries long-term key leakage risk, B exposes the data, and D imposes hourly refresh as an operational burden — plus a presigned URL is essentially the same as exposing a key. In practice, make the External ID a random string of 16+ characters and never leave it in plaintext on GitHub or in Jira tickets.
 
 ---
 
@@ -235,12 +235,12 @@ Explanation: The STS global endpoint is physically located in us-east-1. If an e
 **Question 6.** You want to call AWS APIs from an EKS Pod. What is the safest method?
 
 A) Inject an IAM User access key into the Pod's environment variables
-B) Grant all permissions to the worker node's instance profile (shared by all Pods)
+B) Store keys in AWS Secrets Manager and have the Pod download them at boot
 C) Grant a per-Pod Role via IRSA (IAM Roles for Service Accounts) or EKS Pod Identity
-D) Store keys in AWS Secrets Manager and have the Pod download them at boot
+D) Grant all permissions to the worker node's instance profile (shared by all Pods)
 
 **Answer: C**
-Explanation: IRSA grants IAM Roles at the Pod level. Credentials arrive via the Service Account → OIDC token → STS AssumeRoleWithWebIdentity path, so there are no long-term keys. B has every Pod on the same node sharing the same permissions, violating least privilege. A and D ultimately risk long-term key exposure. With EKS Pod Identity released in 2023, the same effect can be achieved with a simpler setup than IRSA (no OIDC configuration required).
+Explanation: IRSA grants IAM Roles at the Pod level. Credentials arrive via the Service Account → OIDC token → STS AssumeRoleWithWebIdentity path, so there are no long-term keys. D has every Pod on the same node sharing the same permissions, violating least privilege. A and B ultimately risk long-term key exposure. With EKS Pod Identity released in 2023, the same effect can be achieved with a simpler setup than IRSA (no OIDC configuration required).
 
 ---
 

@@ -240,12 +240,12 @@ Placement Groups are the tool for mapping a distributed system's network-latency
 
 **Question 1.** A company is migrating an SAP HANA database to AWS. SAP HANA requires per-physical-CPU-socket licensing and uses specific CPU microarchitecture instructions (AVX-512) directly. What is the most suitable EC2 configuration?
 
-A) m6i.8xlarge, Dedicated Instance
-B) x2idn.metal, Dedicated Host
-C) r6i.32xlarge, On-Demand
+A) r6i.32xlarge, On-Demand
+B) m6i.8xlarge, Dedicated Instance
+C) x2idn.metal, Dedicated Host
 D) m7g.16xlarge, Dedicated Host
 
-**Answer: B**
+**Answer: C**
 Explanation: SAP HANA needs multiple TB of RAM, so the X family (extreme memory optimization) is the fit. `.metal` accesses the physical CPU directly without a hypervisor, so it can use AVX-512 instructions as-is. A Dedicated Host exposes the physical socket/core count for license counting. m7g is ARM (Graviton) and is incompatible with x86-only SAP HANA. A Dedicated Instance has no physical-host visibility, so it can't be used for socket-based licensing.
 
 ---
@@ -264,10 +264,10 @@ Explanation: Checkpoint saving allows restart after interruption, so Spot interr
 
 **Question 3.** A financial transaction processing system runs on 10 EC2 instances in us-east-1. Each instance must be independent from the others' physical hardware failures, and the instance count may exceed 10. Which Placement Group is appropriate?
 
-A) Cluster Placement Group
+A) No Placement Group needed
 B) Spread Placement Group
 C) Partition Placement Group
-D) No Placement Group needed
+D) Cluster Placement Group
 
 **Answer: C**
 Explanation: A Spread Placement Group has a limit of 7 per AZ and can't accommodate exceeding 10. A Partition Placement Group allows up to 7 partitions per AZ and hundreds of instances per partition, with physical racks isolated between partitions. Since each partition is an independent failure domain, the blast radius of a single rack failure is limited. Cluster packs instances together for low latency — the opposite of fault isolation.
@@ -305,22 +305,22 @@ Explanation: The all-upfront RI costs $5,256 with no further charges. Over the s
 ③ SAP BW in-memory analytics (512GB RAM)
 ④ Microservice app server (highly variable traffic)
 
-A) ①-I family, ②-P family, ③-R family, ④-T family
+A) ①-R family, ②-P family, ③-I family, ④-T family
 B) ①-I family, ②-G family, ③-R family, ④-T family
-C) ①-R family, ②-P family, ③-I family, ④-T family
+C) ①-I family, ②-P family, ③-R family, ④-T family
 D) ①-T family, ②-P family, ③-R family, ④-I family
 
-**Answer: A**
+**Answer: C**
 Explanation: A Kafka broker is local NVMe I/O-intensive → I family (i4i). Deep-learning training is GPU-intensive → P family (p4d/p5, NVIDIA A100/H100). SAP BW with 512GB RAM → R family (r6i/r7g). Intermittent microservice traffic → T family (leveraging CPU credit burst). The G family is mainly for ML inference and graphics rendering, while P is training-only.
 
 ---
 
 **Question 7.** A company runs an HPC cluster on c5n.18xlarge instances in us-east-1. It wants to minimize inter-node MPI communication latency while enabling 100Gbps network performance. What configuration is needed?
 
-A) Spread Placement Group + Enhanced Networking (ENA)
-B) Cluster Placement Group + Elastic Fabric Adapter (EFA)
+A) Cluster Placement Group + Elastic Fabric Adapter (EFA)
+B) Multi-AZ placement + Enhanced Networking
 C) Partition Placement Group + ENA
-D) Multi-AZ placement + Enhanced Networking
+D) Spread Placement Group + Enhanced Networking (ENA)
 
-**Answer: B**
+**Answer: A**
 Explanation: A Cluster Placement Group places instances on adjacent racks, cutting latency to the μs level. EFA (Elastic Fabric Adapter) supports OS-bypass networking, letting the MPI library access the network hardware directly without going through the kernel. The c5n family supports EFA, and the Cluster PG + EFA combination is the standard pattern for 100Gbps low-latency HPC. Spread distributes instances for isolation — the opposite of minimizing latency.

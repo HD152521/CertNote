@@ -115,17 +115,17 @@ Next: system running well; when it breaks, **serverless incident auto-response**
 
 **Question 1.** In EKS, how can you respond to traffic swings in seconds rather than minutes, dynamically launch a variety of instances matching pod requirements instead of fixed types in an ASG, and use Spot flexibly?
 
-A) Cluster Autoscaler
+A) Spot Fleet alone
 
-B) Karpenter — launches nodes directly through the EC2 API based on the actual requirements of pending pods without going through an ASG, and dynamically selects instance types with bin-packing optimization and consolidation
+B) Cluster Autoscaler
 
 C) ASG Scheduled Action
 
-D) Spot Fleet alone
+D) Karpenter — launches nodes directly through the EC2 API based on the actual requirements of pending pods without going through an ASG, and dynamically selects instance types with bin-packing optimization and consolidation
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cluster Autoscaler presupposes an ASG, operates on a minute scale, and instance types are fixed in advance in the ASG. Karpenter launches EC2 directly without an ASG, selects the cheapest well-fitting instance combination in real time through bin-packing based on pending pod requirements (an NP-hard approximation), and relocates fragmented nodes with consolidation. "Fast scaling + dynamic selection of diverse instances + flexible Spot" points to Karpenter. A Scheduled Action (C) or Spot Fleet alone (D) is not dynamic scheduling.
+Explanation: Cluster Autoscaler presupposes an ASG, operates on a minute scale, and instance types are fixed in advance in the ASG. Karpenter launches EC2 directly without an ASG, selects the cheapest well-fitting instance combination in real time through bin-packing based on pending pod requirements (an NP-hard approximation), and relocates fragmented nodes with consolidation. "Fast scaling + dynamic selection of diverse instances + flexible Spot" points to Karpenter. A Scheduled Action (C) or Spot Fleet alone (A) is not dynamic scheduling.
 
 ---
 
@@ -135,45 +135,45 @@ A) It is just a script that automates kubectl apply
 
 B) The Git repository becomes the single source of truth for the cluster's desired state, and an agent runs a closed-loop control (reconciliation) that converges the difference between the current and desired state to zero, automatically correcting drift and turning rollback into git revert
 
-C) It merges build and deployment into a single pipeline
+C) It is an alias for CloudFormation
 
-D) It is an alias for CloudFormation
+D) It merges build and deployment into a single pipeline
 
 **Answer: B**
 
-Explanation: GitOps applies closed-loop control from control theory to deployment — it lifts the source of the desired state in Kubernetes' reconciliation loop up to Git. As a result, Git becomes a complete audit log, the agent reverts even manual changes made in the console (automatic drift correction), and rollback becomes git revert. It is the essence of the declarative paradigm. A simple script (A), merging build (C; in fact separating build and deployment is the key), and a CloudFormation alias (D) are wrong.
+Explanation: GitOps applies closed-loop control from control theory to deployment — it lifts the source of the desired state in Kubernetes' reconciliation loop up to Git. As a result, Git becomes a complete audit log, the agent reverts even manual changes made in the console (automatic drift correction), and rollback becomes git revert. It is the essence of the declarative paradigm. A simple script (A), merging build (D; in fact separating build and deployment is the key), and a CloudFormation alias (C) are wrong.
 
 ---
 
 **Question 3.** In a new EKS cluster, what is the currently recommended standard for granting per-pod IAM credentials without setting up an OIDC Provider?
 
-A) All pods share the node's Instance Profile
+A) Manually call STS GetSessionToken
 
-B) EKS Pod Identity — install the Pod Identity Agent add-on and directly associate namespace/ServiceAccount/Role; no OIDC setup is needed and the same Role is easy to reuse across multiple clusters
+B) Inject IAM User keys into pods
 
-C) Inject IAM User keys into pods
+C) All pods share the node's Instance Profile
 
-D) Manually call STS GetSessionToken
+D) EKS Pod Identity — install the Pod Identity Agent add-on and directly associate namespace/ServiceAccount/Role; no OIDC setup is needed and the same Role is easy to reuse across multiple clusters
 
-**Answer: B**
+**Answer: D**
 
-Explanation: IRSA requires setting up an OIDC Provider for each cluster and embedding the OIDC ARN in the IAM trust policy, which becomes a burden as clusters multiply. EKS Pod Identity grants per-pod IAM through an add-on + association without OIDC setup, and only `pods.eks.amazonaws.com` needs to be in the trust policy, making Role reuse easy — it is the successor standard for identity simplification. Sharing the node profile (A) violates least privilege, and IAM User keys (C) and manual STS (D) are anti-patterns.
+Explanation: IRSA requires setting up an OIDC Provider for each cluster and embedding the OIDC ARN in the IAM trust policy, which becomes a burden as clusters multiply. EKS Pod Identity grants per-pod IAM through an add-on + association without OIDC setup, and only `pods.eks.amazonaws.com` needs to be in the trust policy, making Role reuse easy — it is the successor standard for identity simplification. Sharing the node profile (C) violates least privilege, and IAM User keys (B) and manual STS (A) are anti-patterns.
 
 ---
 
 **Question 4.** How can you perform a Blue/Green deployment on ECS Fargate that requires Canary/Linear traffic shifting and immediate rollback?
 
-A) The default ECS Rolling Update is sufficient
+A) Set the service's deployment-controller to CODE_DEPLOY and configure CodeDeploy Blue/Green + two Target Groups/Listeners on the ALB
 
-B) Set the service's deployment-controller to CODE_DEPLOY and configure CodeDeploy Blue/Green + two Target Groups/Listeners on the ALB
+B) Use a Lambda Alias
 
 C) Use only Route 53 Weighted Routing
 
-D) Use a Lambda Alias
+D) The default ECS Rolling Update is sufficient
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The default ECS Rolling Update merely replaces existing Tasks gradually and is weak on fast rollback and fine-grained traffic shifting control. Blue/Green requires specifying the CodeDeploy controller (`deployment-controller type=CODE_DEPLOY`) and two ALB Target Groups (Blue/Green) and a Listener — this provides Canary/Linear shifting and immediate rollback. Rolling (A) lacks that control, and Route 53 Weighted (C) and a Lambda Alias (D) are not the standard traffic shifting for ECS container deployments.
+Explanation: The default ECS Rolling Update merely replaces existing Tasks gradually and is weak on fast rollback and fine-grained traffic shifting control. Blue/Green requires specifying the CodeDeploy controller (`deployment-controller type=CODE_DEPLOY`) and two ALB Target Groups (Blue/Green) and a Listener — this provides Canary/Linear shifting and immediate rollback. Rolling (D) lacks that control, and Route 53 Weighted (C) and a Lambda Alias (B) are not the standard traffic shifting for ECS container deployments.
 
 ---
 
@@ -183,29 +183,29 @@ A) CloudWatch Agent
 
 B) A FireLens (Fluent Bit) sidecar
 
-C) X-Ray
+C) Container Insights
 
-D) Container Insights
+D) X-Ray
 
 **Answer: B**
 
-Explanation: FireLens runs Fluent Bit (a lightweight log processor) as a sidecar to fan out container logs to multiple destinations at the same time — for example, Kinesis for real-time analysis, S3 for long-term retention, and OpenSearch for search. Container Insights (D) is for metrics, X-Ray (C) is for traces, and the CloudWatch Agent (A) is centered on a single destination, so FireLens is the standard for multi-destination fan-out.
+Explanation: FireLens runs Fluent Bit (a lightweight log processor) as a sidecar to fan out container logs to multiple destinations at the same time — for example, Kinesis for real-time analysis, S3 for long-term retention, and OpenSearch for search. Container Insights (C) is for metrics, X-Ray (D) is for traces, and the CloudWatch Agent (A) is centered on a single destination, so FireLens is the standard for multi-destination fan-out.
 
 ---
 
 **Question 6.** Under pressure to "cut costs 20% year over year," what is the single best action to reduce container compute costs by 30-40%, and what is its pitfall?
 
-A) Only buy Reserved Instances
+A) Move the Region
 
-B) Apply Graviton (arm64) node groups + Spot — Graviton has a lower unit price due to RISC-based power efficiency, but it is not compatible with x86 so multi-architecture images (buildx) are required, and Spot has a 2-minute interruption notice so it must be used together with PDBs and Topology Spread
+B) Switch to S3 IA
 
-C) Move the Region
+C) Apply Graviton (arm64) node groups + Spot — Graviton has a lower unit price due to RISC-based power efficiency, but it is not compatible with x86 so multi-architecture images (buildx) are required, and Spot has a 2-minute interruption notice so it must be used together with PDBs and Topology Spread
 
-D) Switch to S3 IA
+D) Only buy Reserved Instances
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Graviton is ARM (RISC)-based, with excellent performance per watt and cost, and AWS's in-house design lowers the price, yielding 30-40% savings. However, ARM64 is binary-incompatible with x86, so multi-architecture image builds are required, and some native dependencies may be unsupported. Spot offers up to 90% discount but has a 2-minute interruption notice, so it is safe only when used with PDBs, Topology Spread, and Karpenter's interruption handling. RI alone (A), moving Regions (C), and S3 IA (D) are not key levers on container compute unit price.
+Explanation: Graviton is ARM (RISC)-based, with excellent performance per watt and cost, and AWS's in-house design lowers the price, yielding 30-40% savings. However, ARM64 is binary-incompatible with x86, so multi-architecture image builds are required, and some native dependencies may be unsupported. Spot offers up to 90% discount but has a 2-minute interruption notice, so it is safe only when used with PDBs, Topology Spread, and Karpenter's interruption handling. RI alone (D), moving Regions (A), and S3 IA (B) are not key levers on container compute unit price.
 
 ---
 

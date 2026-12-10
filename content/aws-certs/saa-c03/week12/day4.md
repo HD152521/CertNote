@@ -123,17 +123,17 @@ D) Spot Instance
 
 **문제 2.** 한 팀이 야간 배치 데이터 처리 작업을 실행한다. 작업은 stateless이고 중단 후 재시작이 가능하며, 비용을 최대한 줄이고 싶다. 적절한 컴퓨팅 옵션은?
 
-A) On-Demand EC2
+A) Compute Savings Plan
 
-B) Reserved Instance
+B) On-Demand EC2
 
 C) Spot Instance
 
-D) Compute Savings Plan
+D) Reserved Instance
 
 **정답: C**
 
-해설: **Spot Instance**는 남는 EC2 용량을 최대 90% 싸게 제공하지만 AWS가 2분 경고 후 회수할 수 있다. 따라서 **stateless·fault-tolerant·중단 재개 가능**한 워크로드(야간 배치, 빅데이터 처리)에 이상적이다. A는 비용이 가장 비싸고, B/D는 꾸준히 도는 워크로드의 약정 할인이라 "중단 OK한 배치"에는 과한 약정이다. Pinterest 사례처럼 Spot은 "체크포인트 가능하게 재설계됐을 때" 그 90% 할인을 안전하게 누린다. 신호어: "stateless / 중단 OK / 배치" = Spot.
+해설: **Spot Instance**는 남는 EC2 용량을 최대 90% 싸게 제공하지만 AWS가 2분 경고 후 회수할 수 있다. 따라서 **stateless·fault-tolerant·중단 재개 가능**한 워크로드(야간 배치, 빅데이터 처리)에 이상적이다. B는 비용이 가장 비싸고, B/D는 꾸준히 도는 워크로드의 약정 할인이라 "중단 OK한 배치"에는 과한 약정이다. Pinterest 사례처럼 Spot은 "체크포인트 가능하게 재설계됐을 때" 그 90% 할인을 안전하게 누린다. 신호어: "stateless / 중단 OK / 배치" = Spot.
 
 ---
 
@@ -155,17 +155,17 @@ D) CloudFront를 앞단에 배치
 
 **문제 4.** 한 회사가 수명이 7일인 임시 로그 데이터를 S3에 저장한다. 비용을 줄이려고 즉시 Standard-IA로 저장하자는 제안이 나왔다. 이 제안의 문제는?
 
-A) IA는 즉시 접근이 불가능해 로그를 못 읽는다
+A) Standard-IA는 최소 보관(과금) 기간 30일이라 7일 데이터는 오히려 더 비싸진다
 
-B) Standard-IA는 최소 보관(과금) 기간 30일이라 7일 데이터는 오히려 더 비싸진다
+B) 문제 없다, 가장 좋은 선택이다
 
-C) IA는 내구성이 낮아 로그가 손실될 수 있다
+C) IA는 즉시 접근이 불가능해 로그를 못 읽는다
 
-D) 문제 없다, 가장 좋은 선택이다
+D) IA는 내구성이 낮아 로그가 손실될 수 있다
 
-**정답: B**
+**정답: A**
 
-해설: **Standard-IA·One Zone-IA는 최소 보관(과금) 기간이 30일**이다. 30일 이전에 삭제하면 남은 기간만큼의 요금을 물어야 하므로, **수명 7일짜리 데이터를 IA에 넣으면 30일치를 청구**받아 오히려 비싸진다. A는 틀렸다(IA도 즉시 밀리초 접근 가능), C도 틀렸다(Standard-IA는 Standard와 동일한 11 9s 내구성). 단기 데이터는 Standard에 두고 Lifecycle로 만료시키는 게 맞다. "최소 보관 기간(IA 30일·Glacier 90일·Deep Archive 180일)" 함정은 비용 도메인 단골이다.
+해설: **Standard-IA·One Zone-IA는 최소 보관(과금) 기간이 30일**이다. 30일 이전에 삭제하면 남은 기간만큼의 요금을 물어야 하므로, **수명 7일짜리 데이터를 IA에 넣으면 30일치를 청구**받아 오히려 비싸진다. C는 틀렸다(IA도 즉시 밀리초 접근 가능), D도 틀렸다(Standard-IA는 Standard와 동일한 11 9s 내구성). 단기 데이터는 Standard에 두고 Lifecycle로 만료시키는 게 맞다. "최소 보관 기간(IA 30일·Glacier 90일·Deep Archive 180일)" 함정은 비용 도메인 단골이다.
 
 ---
 
@@ -173,31 +173,31 @@ D) 문제 없다, 가장 좋은 선택이다
 
 A) Cost Explorer
 
-B) AWS Budgets + Budgets Actions
+B) Cost Allocation Tags
 
 C) CUR + Athena
 
-D) Cost Allocation Tags
+D) AWS Budgets + Budgets Actions
 
-**정답: B**
+**정답: D**
 
-해설: 단순 가시화·예측은 Cost Explorer지만, **예산 임계치 도달 시 자동 동작(인스턴스 중지·IAM 정책 적용)**까지 하려면 **AWS Budgets의 Budgets Actions**가 필요하다. A의 Cost Explorer는 분석·이상 탐지만 하고 자동 차단을 못 한다. C의 CUR+Athena는 세분화된 사후 분석용이고, D의 Cost Allocation Tags는 비용 귀속(부서 분리)용이다. "예산 도달 → 자동 차단/중지 = Budgets Actions"가 핵심 신호다.
+해설: 단순 가시화·예측은 Cost Explorer지만, **예산 임계치 도달 시 자동 동작(인스턴스 중지·IAM 정책 적용)**까지 하려면 **AWS Budgets의 Budgets Actions**가 필요하다. A의 Cost Explorer는 분석·이상 탐지만 하고 자동 차단을 못 한다. C의 CUR+Athena는 세분화된 사후 분석용이고, B의 Cost Allocation Tags는 비용 귀속(부서 분리)용이다. "예산 도달 → 자동 차단/중지 = Budgets Actions"가 핵심 신호다.
 
 ---
 
 **문제 6.** 한 회사가 수백 개의 라인 아이템으로 구성된 청구서를 태그·시간 단위로 세밀하게 SQL 분석하고 싶다. 가장 적절한 방법은?
 
-A) Cost Explorer의 그래프를 본다
+A) CloudWatch 대시보드를 만든다
 
-B) Cost and Usage Report(CUR)를 S3로 내보내 Athena로 쿼리
+B) Cost Explorer의 그래프를 본다
 
-C) Budgets에서 리포트를 받는다
+C) Cost and Usage Report(CUR)를 S3로 내보내 Athena로 쿼리
 
-D) CloudWatch 대시보드를 만든다
+D) Budgets에서 리포트를 받는다
 
-**정답: B**
+**정답: C**
 
-해설: 가장 raw하고 세분화된 비용 데이터는 **CUR(Cost and Usage Report)**이며, 이를 S3로 내보내 **Athena로 SQL 쿼리**하면 태그·시간·리소스 단위의 임의 분석이 가능하다. A의 Cost Explorer는 시각화·예측에 좋지만 임의 SQL 수준의 세분화는 부족하다. C의 Budgets는 예산 통제용, D의 CloudWatch는 운영 메트릭용이라 청구 라인 아이템 분석에 맞지 않다. "세분화·태그 단위 분석 = CUR + Athena"가 단골 정답이다.
+해설: 가장 raw하고 세분화된 비용 데이터는 **CUR(Cost and Usage Report)**이며, 이를 S3로 내보내 **Athena로 SQL 쿼리**하면 태그·시간·리소스 단위의 임의 분석이 가능하다. B의 Cost Explorer는 시각화·예측에 좋지만 임의 SQL 수준의 세분화는 부족하다. D의 Budgets는 예산 통제용, A의 CloudWatch는 운영 메트릭용이라 청구 라인 아이템 분석에 맞지 않다. "세분화·태그 단위 분석 = CUR + Athena"가 단골 정답이다.
 
 ---
 

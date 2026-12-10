@@ -283,49 +283,49 @@ Tomorrow we cover the Model Registry, which manages the models this pipeline reg
 
 **Question 1.** A data science team wants to automate, reproducibly within SageMaker, preprocessing → training → evaluation → (if accuracy meets the threshold) model registration. What is the most suitable service?
 
-A) AWS Glue workflows  
-B) SageMaker Pipelines  
-C) Amazon EMR Steps  
-D) SageMaker Ground Truth  
+A) Amazon EMR Steps  
+B) AWS Glue workflows  
+C) SageMaker Ground Truth  
+D) SageMaker Pipelines  
 
-**Answer: B**  
-Explanation: Pipelines is the native service that chains ML steps into a DAG within SageMaker and orchestrates them reproducibly. A and C are for ETL/big data processing, and D is a data labeling service unrelated to workflow orchestration.
+**Answer: D**  
+Explanation: Pipelines is the native service that chains ML steps into a DAG within SageMaker and orchestrates them reproducibly. B and A are for ETL/big data processing, and C is a data labeling service unrelated to workflow orchestration.
 
 ---
 
 **Question 2.** In a SageMaker pipeline, you want to inject different values for the number of training instances, the training data path, and the accuracy threshold at execution time without modifying code each time. What should you use?
 
-A) Hardcode environment variables in the container  
-B) Pipeline Parameter (ParameterString/Integer/Float)  
-C) Define a separate new pipeline for each step  
-D) S3 bucket policy  
+A) Define a separate new pipeline for each step  
+B) Hardcode environment variables in the container  
+C) S3 bucket policy  
+D) Pipeline Parameter (ParameterString/Integer/Float)  
 
-**Answer: B**  
-Explanation: A Pipeline Parameter is a variable whose value can be injected at execution time and is overridden with `pipeline.start(parameters=...)`. It lets the same definition be reused across multiple environments. A harms reusability, C violates the DRY principle, and D is permission control and unrelated.
+**Answer: D**  
+Explanation: A Pipeline Parameter is a variable whose value can be injected at execution time and is overridden with `pipeline.start(parameters=...)`. It lets the same definition be reused across multiple environments. B harms reusability, A violates the DRY principle, and C is permission control and unrelated.
 
 ---
 
 **Question 3.** You want to configure a pipeline so that the model is not registered if the model evaluation accuracy is below 0.85, and is registered in Model Registry if it is at or above that. Which step do you use?
 
-A) TrainingStep  
-B) ConditionStep  
-C) TransformStep  
-D) ProcessingStep  
+A) ProcessingStep  
+B) TrainingStep  
+C) ConditionStep  
+D) TransformStep  
 
-**Answer: B**  
-Explanation: ConditionStep compares the evaluation result (for example, accuracy read with JsonGet) against a threshold and branches into `if_steps`/`else_steps`, creating a quality gate. A is training, C is batch transform, and D is a preprocessing/evaluation job execution step, none of which has branching capability.
+**Answer: C**  
+Explanation: ConditionStep compares the evaluation result (for example, accuracy read with JsonGet) against a threshold and branches into `if_steps`/`else_steps`, creating a quality gate. B is training, D is batch transform, and A is a preprocessing/evaluation job execution step, none of which has branching capability.
 
 ---
 
 **Question 4.** In SageMaker Pipelines, what happens when the output S3 path of the preprocessing step is referenced as the input of the training step?
 
-A) The two steps are always run in parallel  
+A) It is ignored unless depends_on is specified manually  
 B) SageMaker infers the data dependency and automatically creates the preprocessing → training execution order (a DAG edge)  
 C) A circular reference error occurs  
-D) It is ignored unless depends_on is specified manually  
+D) The two steps are always run in parallel  
 
 **Answer: B**  
-Explanation: When the `properties` output of one step is referenced as the input of the next step, SageMaker infers the dependency and determines the execution order automatically. A is wrong because steps with a dependency run sequentially, C is wrong because a DAG only disallows cycles and a normal reference is not an error, and D is wrong because the dependency is created automatically from the output reference alone.
+Explanation: When the `properties` output of one step is referenced as the input of the next step, SageMaker infers the dependency and determines the execution order automatically. D is wrong because steps with a dependency run sequentially, C is wrong because a DAG only disallows cycles and a normal reference is not an error, and A is wrong because the dependency is created automatically from the output reference alone.
 
 ---
 
@@ -333,10 +333,10 @@ Explanation: When the `properties` output of one step is referenced as the input
 
 A) The workflow definition remains as code, ensuring reproducibility  
 B) Lineage between data, code, parameters and the resulting model is tracked automatically  
-C) You can visually view the DAG and execution status in SageMaker Studio  
-D) It directly schedules an on-premises Spark cluster  
+C) It directly schedules an on-premises Spark cluster  
+D) You can visually view the DAG and execution status in SageMaker Studio  
 
-**Answer: D**  
-Explanation: SageMaker Pipelines is a service that orchestrates AWS/SageMaker workloads and does not directly schedule on-premises Spark clusters (that kind of hybrid orchestration is the domain of MWAA/Airflow). A, B, and C are all actual core benefits of Pipelines.
+**Answer: C**  
+Explanation: SageMaker Pipelines is a service that orchestrates AWS/SageMaker workloads and does not directly schedule on-premises Spark clusters (that kind of hybrid orchestration is the domain of MWAA/Airflow). A, B, and D are all actual core benefits of Pipelines.
 
 ---

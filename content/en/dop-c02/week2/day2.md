@@ -284,10 +284,10 @@ Explanation: OIDC is the standard because there are no static keys at all. In A,
 
 **Question 2.** What is the risk of setting `sub` in the OIDC trust policy to `repo:my-org/*:ref:refs/heads/main`?
 
-A) No risk — the `ref:refs/heads/main` condition already restricts the context sufficiently to the main branch
+A) The `refs/tags/*` pattern is included, so workflows triggered by any tag push can assume the prod role
 B) Any repository in the organization can assume the role as long as it is on the main branch — a compromise of one repo reaches prod permissions
 C) PR workflows from branches other than main can also assume this role and use the credentials
-D) The `refs/tags/*` pattern is included, so workflows triggered by any tag push can assume the prod role
+D) No risk — the `ref:refs/heads/main` condition already restricts the context sufficiently to the main branch
 
 **Answer: B**
 Explanation: A wildcard repo creates a lateral compromise path. Always specify the exact repo. The safest pattern is one based on `environment:production`.
@@ -296,10 +296,10 @@ Explanation: A wildcard repo creates a lateral compromise path. Always specify t
 
 **Question 3.** An OIDC token is not issued in a GitHub Actions workflow. What should be checked first?
 
-A) A typo in the name of the IAM role ARN specified in `role-to-assume`, or an account ID mismatch
+A) A missing `aws-region` in `configure-aws-credentials`, or the STS regional endpoint setting
 B) Whether `permissions: id-token: write` is specified in the workflow YAML
-C) A missing `aws-region` in `configure-aws-credentials`, or the STS regional endpoint setting
-D) Exhaustion of the monthly free minutes of GitHub Actions, or exceeding the concurrent job usage limit
+C) Exhaustion of the monthly free minutes of GitHub Actions, or exceeding the concurrent job usage limit
+D) A typo in the name of the IAM role ARN specified in `role-to-assume`, or an account ID mismatch
 
 **Answer: B**
 Explanation: A missing `id-token: write` is by far the number one cause. The default is `none`, so if it is not specified, no token is issued at all.
@@ -309,24 +309,24 @@ Explanation: A missing `id-token: write` is by far the number one cause. The def
 **Question 4.** A build that "runs a migration script against a private RDS database" is required. What is the most appropriate configuration?
 
 A) Enable a public endpoint on RDS and allow the runner IP in the security group so that a GitHub-hosted runner can reach it
-B) Place a self-hosted runner in the VPC, or use CodeBuild VPC mode
-C) Move the migration logic into a Lambda function in the VPC and have the workflow invoke that function
-D) Have the workflow connect over SSH to a bastion EC2 instance and run the migration script remotely
+B) Have the workflow connect over SSH to a bastion EC2 instance and run the migration script remotely
+C) Place a self-hosted runner in the VPC, or use CodeBuild VPC mode
+D) Move the migration logic into a Lambda function in the VPC and have the workflow invoke that function
 
-**Answer: B**
-Explanation: Accessing private resources = an execution environment inside the VPC. A is a security anti-pattern (exposing RDS publicly). D lacks automation.
+**Answer: C**
+Explanation: Accessing private resources = an execution environment inside the VPC. A is a security anti-pattern (exposing RDS publicly). B lacks automation.
 
 ---
 
 **Question 5.** At which stage does the Required Reviewers feature of GitHub Environments provide protection?
 
-A) The pull request merge stage into main
-B) The workflow run stage, before the deploy job starts
-C) The AWS IAM role assumption stage
-D) The CloudFormation stack update stage
+A) The workflow run stage, before the deploy job starts
+B) The pull request merge stage into main
+C) The CloudFormation stack update stage
+D) The AWS IAM role assumption stage
 
-**Answer: B**
-Explanation: GitHub Environments is a gate right before the deploy job. Protection for PR merges is handled by Branch Protection, a separate layer. Why the others are wrong: A) it requires approval from designated reviewers before a PR is merged into main / C) IAM checks the approver at role assumption time and withholds credential issuance / D) it requires change set approval before stack changes are applied
+**Answer: A**
+Explanation: GitHub Environments is a gate right before the deploy job. Protection for PR merges is handled by Branch Protection, a separate layer. Why the others are wrong: B) it requires approval from designated reviewers before a PR is merged into main / D) IAM checks the approver at role assumption time and withholds credential issuance / C) it requires change set approval before stack changes are applied
 
 ---
 
@@ -368,13 +368,13 @@ Explanation: `pull_request` is safe for forks, while `pull_request_target` runs 
 
 **Question 9.** What are the default and maximum validity periods of temporary credentials issued through OIDC?
 
-A) Default 15 minutes, maximum 1 hour (STS minimum)
+A) No expiry; valid until the workflow ends
 B) Default 1 hour, maximum 12 hours (MaxSessionDuration)
-C) Default 12 hours, maximum 24 hours (long builds)
-D) No expiry; valid until the workflow ends
+C) Default 15 minutes, maximum 1 hour (STS minimum)
+D) Default 12 hours, maximum 24 hours (long builds)
 
 **Answer: B**
-Explanation: AssumeRoleWithWebIdentity defaults to 1 hour. Increasing the role `MaxSessionDuration` attribute allows up to 12 hours. If a build takes longer than 12 hours, the workflow must be split. Why the others are wrong: A) fixed short to match the minimum unit of STS temporary credentials / C) long enough to cover large overnight builds with a single token / D) the credentials remain valid until the workflow ends and do not expire
+Explanation: AssumeRoleWithWebIdentity defaults to 1 hour. Increasing the role `MaxSessionDuration` attribute allows up to 12 hours. If a build takes longer than 12 hours, the workflow must be split. Why the others are wrong: C) fixed short to match the minimum unit of STS temporary credentials / D) long enough to cover large overnight builds with a single token / A) the credentials remain valid until the workflow ends and do not expire
 
 ---
 

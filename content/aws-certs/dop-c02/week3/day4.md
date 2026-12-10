@@ -337,13 +337,13 @@ D) Service Role에 `ec2:CreateNetworkInterface` 권한 누락
 
 **문제 2.** Private 서브넷의 CodeBuild 빌드가 `npmjs.com`에서 패키지를 다운로드해야 한다. 비용 효율적이고 보안적인 방법은?
 
-A) 서브넷을 Public으로 변경
-B) NAT Gateway를 통한 인터넷 접근
+A) NAT Gateway를 통한 인터넷 접근
+B) 서브넷을 Public으로 변경
 C) CodeArtifact Upstream Repository로 npm 미러링 + VPC Endpoint for CodeArtifact
 D) Internet Gateway를 직접 Private 서브넷 라우팅 테이블에 추가
 
 **정답: C**
-해설: CodeArtifact는 npm, PyPI, Maven 등의 public registry를 upstream으로 설정할 수 있다. VPC Endpoint for CodeArtifact를 추가하면 인터넷 없이 내부망으로 패키지를 가져온다. NAT Gateway(B)는 동작하지만 비용이 발생하고, D는 기술적으로 불가능하다(Private 서브넷 정의상 IGW로 직접 라우팅이 없음).
+해설: CodeArtifact는 npm, PyPI, Maven 등의 public registry를 upstream으로 설정할 수 있다. VPC Endpoint for CodeArtifact를 추가하면 인터넷 없이 내부망으로 패키지를 가져온다. NAT Gateway(A)는 동작하지만 비용이 발생하고, D는 기술적으로 불가능하다(Private 서브넷 정의상 IGW로 직접 라우팅이 없음).
 
 ---
 
@@ -361,13 +361,13 @@ D) CodeBuild Service Role의 ECR 권한으로 이미지를 pull하기 위해 (�
 
 **문제 4.** ARM Graviton 빌드를 x86 빌드와 함께 진행하여 multi-arch Docker 이미지를 만들어야 한다. 가장 효율적인 방법은?
 
-A) x86 머신에서 QEMU emulation으로 arm64도 함께 빌드
-B) Build Batch `build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 노드를 정의하고 각각 native 빌드 후 `docker manifest`로 묶기
-C) 하나의 buildspec에서 순차적으로 두 번 빌드
-D) Lambda Function으로 arm64 빌드 위임
+A) Build Batch `build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 노드를 정의하고 각각 native 빌드 후 `docker manifest`로 묶기
+B) x86 머신에서 QEMU emulation으로 arm64도 함께 빌드
+C) Lambda Function으로 arm64 빌드 위임
+D) 하나의 buildspec에서 순차적으로 두 번 빌드
 
-**정답: B**
-해설: Build Batch로 두 아키텍처를 동시에 native 빌드하는 것이 가장 빠르고 안정적이다. QEMU emulation(A)은 성능이 낮고, C는 병렬화가 안 되어 시간이 두 배, D는 Lambda에 Docker 빌드 환경이 없다. native arm64 빌드 후 docker manifest로 multi-arch manifest를 생성하는 것이 표준이다.
+**정답: A**
+해설: Build Batch로 두 아키텍처를 동시에 native 빌드하는 것이 가장 빠르고 안정적이다. QEMU emulation(B)은 성능이 낮고, D는 병렬화가 안 되어 시간이 두 배, C는 Lambda에 Docker 빌드 환경이 없다. native arm64 빌드 후 docker manifest로 multi-arch manifest를 생성하는 것이 표준이다.
 
 ---
 
@@ -397,12 +397,12 @@ D) 빌드에 sleep을 추가해 rate limit 회복을 기다림
 
 **문제 7.** VPC 모드 빌드에서 동시 빌드가 100개이고 서브넷이 `/24`(256 IP)일 때 발생할 수 있는 문제는?
 
-A) 빌드 컨테이너가 충돌한다
-B) 각 빌드가 ENI 1개 = IP 1개를 소비하므로 서브넷 IP가 고갈될 수 있다
+A) KMS Quota가 초과된다
+B) 빌드 컨테이너가 충돌한다
 C) Security Group 규칙이 초과된다
-D) KMS Quota가 초과된다
+D) 각 빌드가 ENI 1개 = IP 1개를 소비하므로 서브넷 IP가 고갈될 수 있다
 
-**정답: B**
+**정답: D**
 해설: 각 VPC 모드 빌드는 지정된 서브넷에 ENI 1개를 생성하고, ENI는 서브넷 IP 풀에서 IP를 소비한다. `/24` 서브넷의 사용 가능한 IP는 약 251개(5개는 AWS 예약). 동시 빌드 100개는 100개의 IP를 소비한다. 추가로 다른 리소스(RDS, Lambda 등)가 같은 서브넷 IP를 쓴다면 고갈될 수 있다. 해결: 더 큰 CIDR 서브넷, 또는 `concurrentBuildLimit`으로 동시 빌드 수 제한.
 
 ---

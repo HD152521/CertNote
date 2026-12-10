@@ -172,12 +172,12 @@ In the next article, we go deep into what sits on top of this: STS (the temporar
 **Question 1.** A developer wants to access S3 from an EC2 instance. What is the safest method?
 
 A) Put an IAM User's Access Key into EC2 user-data and set it as environment variables
-B) Attach an IAM Role as an EC2 instance profile
-C) Use the AWS root account's keys
+B) Use the AWS root account's keys
+C) Attach an IAM Role as an EC2 instance profile
 D) Store the keys in a ~/.aws/credentials file inside the EC2 instance
 
-**Answer: B**
-Explanation: When an IAM Role is attached, EC2 automatically receives temporary credentials through IMDS and the SDK automatically refreshes them before expiration. Since long-term keys are stored nowhere, the risk of key leakage disappears. A, C, and D all leave long-term keys inside the EC2 instance, so if the instance is compromised, the keys leak with it. Applying IMDSv2 alongside adds defense against SSRF attacks as well.
+**Answer: C**
+Explanation: When an IAM Role is attached, EC2 automatically receives temporary credentials through IMDS and the SDK automatically refreshes them before expiration. Since long-term keys are stored nowhere, the risk of key leakage disappears. A, B, and D all leave long-term keys inside the EC2 instance, so if the instance is compromised, the keys leak with it. Applying IMDSv2 alongside adds defense against SSRF attacks as well.
 
 ---
 
@@ -185,23 +185,23 @@ Explanation: When an IAM Role is attached, EC2 automatically receives temporary 
 
 A) Allow (the identity-based policy is more specific)
 B) Allow (the SCP only takes effect when there is no Allow)
-C) Deny (Explicit Deny always wins)
-D) Cannot be evaluated
+C) Cannot be evaluated
+D) Deny (Explicit Deny always wins)
 
-**Answer: C**
+**Answer: D**
 Explanation: The core principle of IAM evaluation is "**an Explicit Deny anywhere blocks unconditionally**". A Deny in the SCP overrides an Allow in the IAM identity. Because of this asymmetry, SCPs are well suited to "making things absolutely impossible at the company level". For example, guardrails like "block all root account actions", "block use of unapproved regions", and "block actions without MFA" are implemented with SCPs. If the SCP has neither a Deny nor an Allow, the result is an implicit deny (not allowed).
 
 ---
 
 **Question 3.** Which of the following is NOT a scenario where an IAM Role should be used?
 
-A) A Lambda function calling DynamoDB
-B) An EC2 instance uploading files to S3
+A) An EC2 instance uploading files to S3
+B) A person logging in to the AWS console for the first time
 C) An external SaaS writing backup data to S3 in our AWS account
-D) A person logging in to the AWS console for the first time
+D) A Lambda function calling DynamoDB
 
-**Answer: D**
-Explanation: Console login is done with an IAM User or an SSO (Identity Center) user. A and B are the standard pattern of a service accessing another service, using a Role (instance profile or Lambda execution role). C is a cross-account scenario where the standard approach is for the SaaS's IAM account to assume a Role in our account. AWS requires an **External ID** (a shared secret) when configuring SaaS Roles to prevent the confused deputy problem.
+**Answer: B**
+Explanation: Console login is done with an IAM User or an SSO (Identity Center) user. D and A are the standard pattern of a service accessing another service, using a Role (instance profile or Lambda execution role). C is a cross-account scenario where the standard approach is for the SaaS's IAM account to assume a Role in our account. AWS requires an **External ID** (a shared secret) when configuring SaaS Roles to prevent the confused deputy problem.
 
 ---
 
@@ -231,22 +231,22 @@ Explanation: Cross-account access requires "agreement from both sides". Account 
 
 **Question 6.** Which statement about the relationship between Permission Boundaries and identity-based policies is correct?
 
-A) The Permission Boundary overrides the identity-based policy
-B) Only the intersection of what both Allow is actually permitted
-C) If either one Allows, it is permitted
-D) Permission Boundaries apply only to IAM Groups
+A) Only the intersection of what both Allow is actually permitted
+B) If either one Allows, it is permitted
+C) Permission Boundaries apply only to IAM Groups
+D) The Permission Boundary overrides the identity-based policy
 
-**Answer: B**
+**Answer: A**
 Explanation: The Permission Boundary is the **upper limit** of permissions, and the identity-based policy is the permissions actually granted. **Both must Allow for the action to actually be permitted** — i.e., the intersection. For example, if the identity-based policy Allows `s3:*` but the Permission Boundary Allows only `s3:GetObject`, the only action actually possible is GetObject. Permission Boundaries are a tool for safely "delegating permissions" in large organizations. A CI/CD system can create IAM Roles for other developers while enforcing, via PB, the upper limit of permissions those created Roles can hold.
 
 ---
 
 **Question 7.** A developer complains that "the code returns a ValidationException with 'Cross-account pass role is not allowed'". What is the most likely cause?
 
-A) The Lambda function's timeout is too short
-B) The `iam:PassRole` permission is missing, or an attempt was made to pass a Role from another account
+A) DynamoDB table throttling
+B) The Lambda function's timeout is too short
 C) The S3 bucket is in a different region
-D) DynamoDB table throttling
+D) The `iam:PassRole` permission is missing, or an attempt was made to pass a Role from another account
 
-**Answer: B**
+**Answer: D**
 Explanation: `iam:PassRole` is a meta-permission meaning "grant this Role to another service". For example, when creating a Lambda function you specify `Role: arn:...`, and the act of "handing over" this Role to Lambda is PassRole. PassRole is only allowed within the same account; it does not work cross-account. A frequent exam trap: for a developer to attach a Role to an EC2 instance, they need not only EC2 permissions but also `iam:PassRole`. To restrict this permission tightly, specify the attachable Role ARNs in `Resource`.

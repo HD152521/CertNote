@@ -91,31 +91,31 @@ SAP 시험 매핑: (1) "RDS 페일오버 30초대 + standby read" → **Multi-AZ
 
 A) Multi-AZ Instance (1 Primary + 1 Standby)
 
-B) Multi-AZ Cluster (1 Writer + 2 Readable Standby)
+B) Cross-Region Read Replica
 
-C) Cross-Region Read Replica
+C) Multi-AZ Cluster (1 Writer + 2 Readable Standby)
 
 D) Single-AZ + 잦은 스냅샷
 
-**정답: B**
+**정답: C**
 
-해설: Multi-AZ Cluster는 1 Writer + 2개의 읽기 가능한 standby 구성으로, semi-synchronous 쿼럼 복제 덕에 약 35초 failover를 달성하면서 평소 2개 replica에 read 트래픽을 분산한다. A(Multi-AZ Instance)는 failover가 60~120초이고 standby는 대기만 할 뿐 read 트래픽을 받지 못한다. C(Read Replica)는 자동 failover가 없어 수동 promote가 필요하다. D는 고가용성 자체가 없다. 함정: "30초대 failover + standby read"는 Multi-AZ Cluster의 직답이며, Read Replica는 자동 failover가 없다는 점이 핵심 구분이다.
+해설: Multi-AZ Cluster는 1 Writer + 2개의 읽기 가능한 standby 구성으로, semi-synchronous 쿼럼 복제 덕에 약 35초 failover를 달성하면서 평소 2개 replica에 read 트래픽을 분산한다. A(Multi-AZ Instance)는 failover가 60~120초이고 standby는 대기만 할 뿐 read 트래픽을 받지 못한다. B(Read Replica)는 자동 failover가 없어 수동 promote가 필요하다. D는 고가용성 자체가 없다. 함정: "30초대 failover + standby read"는 Multi-AZ Cluster의 직답이며, Read Replica는 자동 failover가 없다는 점이 핵심 구분이다.
 
 ---
 
 **문제 2.** 한 글로벌 서비스가 SQL 데이터베이스를 여러 리전에 두고 RPO 1초 미만·cross-region failover RTO 1분을 요구한다. 가장 적합한 옵션은?
 
-A) RDS Multi-AZ Cluster
+A) RDS Cross-Region Read Replica
 
-B) Aurora Global Database
+B) RDS Multi-AZ Cluster
 
-C) DynamoDB Global Tables
+C) Aurora Global Database
 
-D) RDS Cross-Region Read Replica
+D) DynamoDB Global Tables
 
-**정답: B**
+**정답: C**
 
-해설: Aurora Global Database는 storage-level 비동기 복제로 최대 10개 secondary 리전을 두고 복제 지연이 보통 1초 미만이며 RTO가 수 분 단위인 관리형 글로벌 SQL DB다. A는 단일 리전 내 고가용성만 제공하고, C(DDB)는 SQL이 아니라 NoSQL이며, D(Read Replica)는 일관성·failover 보장이 약하고 RTO/RPO SLA를 명시하지 않는다. 함정: "글로벌 SQL + RPO 1초"는 Aurora Global의 직답이며, NoSQL 요구가 아닌 한 DDB로 답이 가지 않는다.
+해설: Aurora Global Database는 storage-level 비동기 복제로 최대 10개 secondary 리전을 두고 복제 지연이 보통 1초 미만이며 RTO가 수 분 단위인 관리형 글로벌 SQL DB다. B는 단일 리전 내 고가용성만 제공하고, D(DDB)는 SQL이 아니라 NoSQL이며, A(Read Replica)는 일관성·failover 보장이 약하고 RTO/RPO SLA를 명시하지 않는다. 함정: "글로벌 SQL + RPO 1초"는 Aurora Global의 직답이며, NoSQL 요구가 아닌 한 DDB로 답이 가지 않는다.
 
 ---
 
@@ -123,15 +123,15 @@ D) RDS Cross-Region Read Replica
 
 A) Aurora Global Database (Read-Only Secondary)
 
-B) DynamoDB Global Tables
+B) RDS Cross-Region Read Replica
 
-C) RDS Cross-Region Read Replica
+C) DynamoDB Global Tables
 
 D) ElastiCache Redis Global Datastore
 
-**정답: B**
+**정답: C**
 
-해설: DynamoDB Global Tables만이 모든 리전이 쓰기를 받는 진정한 multi-master Active-Active 구성으로, 양 리전 동시 쓰기 요구를 충족한다. A(Aurora Global)는 secondary가 read-only인 single-writer이고(write forwarding을 켜도 실제 쓰기는 primary로 forward), C(Read Replica)는 promote 전 read-only이며, D(Redis Global Datastore)도 single-writer다. 함정: "양 리전 동시 쓰기·Active-Active"는 DDB Global Tables가 유일한 직답이고, Aurora Global·Redis Global Datastore는 모두 single-writer라는 점이 핵심 구분이다.
+해설: DynamoDB Global Tables만이 모든 리전이 쓰기를 받는 진정한 multi-master Active-Active 구성으로, 양 리전 동시 쓰기 요구를 충족한다. A(Aurora Global)는 secondary가 read-only인 single-writer이고(write forwarding을 켜도 실제 쓰기는 primary로 forward), B(Read Replica)는 promote 전 read-only이며, D(Redis Global Datastore)도 single-writer다. 함정: "양 리전 동시 쓰기·Active-Active"는 DDB Global Tables가 유일한 직답이고, Aurora Global·Redis Global Datastore는 모두 single-writer라는 점이 핵심 구분이다.
 
 ---
 
@@ -155,30 +155,30 @@ D) 관리자가 수동으로 해결한다
 
 A) 데이터를 단일 AZ에 집중 저장하기 때문
 
-B) 3개 AZ에 6개 사본을 두고 4/6 쓰기 쿼럼을 사용하기 때문
+B) standby 인스턴스를 즉시 승격하기 때문
 
-C) 매 쓰기마다 모든 6개 사본의 확인을 기다리기 때문
+C) 3개 AZ에 6개 사본을 두고 4/6 쓰기 쿼럼을 사용하기 때문
 
-D) standby 인스턴스를 즉시 승격하기 때문
+D) 매 쓰기마다 모든 6개 사본의 확인을 기다리기 때문
 
-**정답: B**
+**정답: C**
 
-해설: Aurora는 3개 AZ에 걸쳐 6개 사본을 유지하고 쓰기는 6개 중 4개(4/6 쿼럼), 읽기는 3개(3/6 쿼럼)가 확인하면 성공으로 처리한다. 1개 AZ 전체(사본 2개)가 죽어도 남은 4개 사본으로 4/6 쓰기 쿼럼을 채울 수 있어 가용성이 유지된다(W+R>N 정족수 원리). A는 정반대이고, C는 완전 동기로 쿼럼의 이점을 부정하며, D는 인스턴스 failover이지 스토리지 가용성의 이유가 아니다. 함정: Aurora의 내구성은 "모든 사본 동기 대기"가 아니라 "쿼럼 기반"이라는 점이 핵심이다.
+해설: Aurora는 3개 AZ에 걸쳐 6개 사본을 유지하고 쓰기는 6개 중 4개(4/6 쿼럼), 읽기는 3개(3/6 쿼럼)가 확인하면 성공으로 처리한다. 1개 AZ 전체(사본 2개)가 죽어도 남은 4개 사본으로 4/6 쓰기 쿼럼을 채울 수 있어 가용성이 유지된다(W+R>N 정족수 원리). A는 정반대이고, D는 완전 동기로 쿼럼의 이점을 부정하며, B는 인스턴스 failover이지 스토리지 가용성의 이유가 아니다. 함정: Aurora의 내구성은 "모든 사본 동기 대기"가 아니라 "쿼럼 기반"이라는 점이 핵심이다.
 
 ---
 
 **문제 6.** 한 팀이 ElastiCache Redis를 두 리전에 복제하려 한다. Redis Global Datastore의 특성으로 가장 정확한 것은?
 
-A) 모든 리전에서 쓰기가 가능한 multi-master다
+A) 1개 Primary 리전만 쓰기를 받고 Secondary 리전은 read-only로 1초 미만 복제된다
 
-B) 1개 Primary 리전만 쓰기를 받고 Secondary 리전은 read-only로 1초 미만 복제된다
+B) 모든 리전에서 쓰기가 가능한 multi-master다
 
 C) DynamoDB Streams를 사용해 복제한다
 
 D) 복제가 동기식이라 RPO가 항상 0이다
 
-**정답: B**
+**정답: A**
 
-해설: Redis Global Datastore는 single-writer 구성으로 1개 Primary 리전만 쓰기를 받고 Secondary 리전은 read-only 복제본으로 보통 1초 미만 지연으로 복제된다. A는 DynamoDB Global Tables의 특성과 혼동한 것이고(Redis Global Datastore는 multi-master 아님), C는 DDB의 메커니즘이며, D는 리전 간 비동기 복제이므로 RPO가 0이 아니다. 함정: "Redis 멀티 리전 복제"는 Global Datastore이되 single-writer이며, multi-master는 DDB Global Tables라는 점이 핵심 구분이다.
+해설: Redis Global Datastore는 single-writer 구성으로 1개 Primary 리전만 쓰기를 받고 Secondary 리전은 read-only 복제본으로 보통 1초 미만 지연으로 복제된다. B는 DynamoDB Global Tables의 특성과 혼동한 것이고(Redis Global Datastore는 multi-master 아님), C는 DDB의 메커니즘이며, D는 리전 간 비동기 복제이므로 RPO가 0이 아니다. 함정: "Redis 멀티 리전 복제"는 Global Datastore이되 single-writer이며, multi-master는 DDB Global Tables라는 점이 핵심 구분이다.
 
 ---

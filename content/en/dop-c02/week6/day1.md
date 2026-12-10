@@ -475,13 +475,13 @@ Explanation: The lower the rulePriority number, the earlier it is evaluated. If 
 
 **Question 3.** What is the most secure IAM configuration for an EKS pod to pull images from ECR private?
 
-A) Attach the AmazonEC2ContainerRegistryReadOnly policy to the EKS node EC2 role (shared by all pods)
-B) Map a separate IAM role to each service Kubernetes ServiceAccount with IRSA, allowing the role to access only the ECR repositories it needs
-C) Inject ECR credentials directly into the pod spec as environment variables
-D) Configure the ECR repository policy to allow the EKS cluster VPC
+A) Configure the ECR repository policy to allow the EKS cluster VPC
+B) Attach the AmazonEC2ContainerRegistryReadOnly policy to the EKS node EC2 role (shared by all pods)
+C) Map a separate IAM role to each service Kubernetes ServiceAccount with IRSA, allowing the role to access only the ECR repositories it needs
+D) Inject ECR credentials directly into the pod spec as environment variables
 
-**Answer: B**
-Explanation: IRSA (IAM Roles for Service Accounts) is the standard for EKS permissions. The node role (A) is an overly permissive approach in which all pods on that node have the same permissions. If any pod is compromised, all of the node permissions can be used. IRSA implements least privilege per pod — a payment service pod can access only payment-related ECR repositories, and an authentication service pod can access only the authentication repository. Injecting environment variables (C) carries the risk of exposing long-term credentials.
+**Answer: C**
+Explanation: IRSA (IAM Roles for Service Accounts) is the standard for EKS permissions. The node role (B) is an overly permissive approach in which all pods on that node have the same permissions. If any pod is compromised, all of the node permissions can be used. IRSA implements least privilege per pod — a payment service pod can access only payment-related ECR repositories, and an authentication service pod can access only the authentication repository. Injecting environment variables (D) carries the risk of exposing long-term credentials.
 
 ---
 
@@ -489,23 +489,23 @@ Explanation: IRSA (IAM Roles for Service Accounts) is the standard for EKS permi
 
 A) Remove the PutImage permission with a separate IAM policy on the ECR repository
 B) Set the repository image tag mutability to IMMUTABLE
-C) Automatically delete old images with a lifecycle policy
-D) Replicate the images with cross-Region replication
+C) Replicate the images with cross-Region replication
+D) Automatically delete old images with a lifecycle policy
 
 **Answer: B**
-Explanation: The IMMUTABLE setting makes a tag that has been pushed once impossible to overwrite. If you run `docker push myapp:prod-v1.2.3` twice, the second push fails with an error. Removing PutImage with an IAM policy (A) means no one can push images, which breaks CI/CD. A lifecycle policy (C) controls deletion and does not prevent modification.
+Explanation: The IMMUTABLE setting makes a tag that has been pushed once impossible to overwrite. If you run `docker push myapp:prod-v1.2.3` twice, the second push fails with an error. Removing PutImage with an IAM policy (A) means no one can push images, which breaks CI/CD. A lifecycle policy (D) controls deletion and does not prevent modification.
 
 ---
 
 **Question 5.** Because of the Docker Hub rate limit, pulling the official nginx image intermittently fails on an EKS cluster. What is the most fundamental solution?
 
-A) Reduce the number of EKS nodes to reduce the number of pulls
-B) Connect an ECR pull through cache to Docker Hub and change all nginx pulls in the cluster to go through ECR
-C) Upgrade the Docker Hub account to a paid plan
-D) Store the nginx image in S3 and download it when needed
+A) Connect an ECR pull through cache to Docker Hub and change all nginx pulls in the cluster to go through ECR
+B) Store the nginx image in S3 and download it when needed
+C) Reduce the number of EKS nodes to reduce the number of pulls
+D) Upgrade the Docker Hub account to a paid plan
 
-**Answer: B**
-Explanation: The ECR pull through cache is the fundamental solution. The first pull fetches from Docker Hub and stores in ECR, and subsequent pulls are served directly from ECR. ECR manages the Docker Hub credentials in Secrets Manager, so the (much higher) rate limit of an authenticated account applies. In the Kubernetes manifest you only need to change `image: nginx:1.25` to `image: <account>.dkr.ecr.<region>.amazonaws.com/dockerhub/library/nginx:1.25`. Reducing nodes (A) is a stopgap, and a paid upgrade (C) is also possible, but a solution within AWS services is recommended.
+**Answer: A**
+Explanation: The ECR pull through cache is the fundamental solution. The first pull fetches from Docker Hub and stores in ECR, and subsequent pulls are served directly from ECR. ECR manages the Docker Hub credentials in Secrets Manager, so the (much higher) rate limit of an authenticated account applies. In the Kubernetes manifest you only need to change `image: nginx:1.25` to `image: <account>.dkr.ecr.<region>.amazonaws.com/dockerhub/library/nginx:1.25`. Reducing nodes (C) is a stopgap, and a paid upgrade (D) is also possible, but a solution within AWS services is recommended.
 
 ---
 
@@ -525,10 +525,10 @@ Explanation: These are the two most common causes of replication not working. (1
 
 A) Inspector enhanced scanning + CONTINUOUS_SCAN → Inspector finding created → Security Hub → EventBridge → SNS → email/Slack
 B) Basic scanning + CloudWatch alarm
-C) Lambda calls ECR describe-images daily and compares against a vulnerability database
-D) Periodically monitor the Trusted Advisor dashboard
+C) Periodically monitor the Trusted Advisor dashboard
+D) Lambda calls ECR describe-images daily and compares against a vulnerability database
 
 **Answer: A**
-Explanation: Inspector enhanced scanning automatically re-evaluates (CONTINUOUS_SCAN) when the CVE database is updated and generates findings. Security Hub collects these findings, an EventBridge rule filters "CRITICAL Inspector findings" and routes them to SNS, and an alert goes out immediately by email and Slack (Chatbot). This whole pipeline is fully automated, and detection and alerting complete within a few hours after a new CVE is published. The other options either do not perform dependency scanning (B) or have incomplete automation (C, D).
+Explanation: Inspector enhanced scanning automatically re-evaluates (CONTINUOUS_SCAN) when the CVE database is updated and generates findings. Security Hub collects these findings, an EventBridge rule filters "CRITICAL Inspector findings" and routes them to SNS, and an alert goes out immediately by email and Slack (Chatbot). This whole pipeline is fully automated, and detection and alerting complete within a few hours after a new CVE is published. The other options either do not perform dependency scanning (B) or have incomplete automation (D, C).
 
 ---

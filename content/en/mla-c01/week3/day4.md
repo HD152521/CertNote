@@ -224,58 +224,58 @@ In the next lesson we wrap up Week 3 with a comprehensive review of this week's 
 
 A) Measure latency with Model Monitor after training  
 B) Measure pre-training bias with SageMaker Clarify  
-C) Calculate data volume with Athena  
-D) Train automatically with SageMaker Autopilot  
+C) Train automatically with SageMaker Autopilot  
+D) Calculate data volume with Athena  
 
 **Answer: B**  
-Explanation: Clarify's pre-training bias analysis is appropriate because you specify the sensitive attribute (facet) and it measures sample imbalance between groups (CI) and the difference in positive label proportions (DPL). Model Monitor (A) is post-deployment operational monitoring, and Athena volume calculation (C) and Autopilot training (D) have different purposes from bias measurement.
+Explanation: Clarify's pre-training bias analysis is appropriate because you specify the sensitive attribute (facet) and it measures sample imbalance between groups (CI) and the difference in positive label proportions (DPL). Model Monitor (A) is post-deployment operational monitoring, and Athena volume calculation (D) and Autopilot training (C) have different purposes from bias measurement.
 
 ---
 
 **Question 2.** In an imbalanced dataset where fraudulent transactions are only 0.2% of the total, you want to generate synthetic samples of the minority class by interpolation to improve generalization over simple duplication. Which technique is appropriate?
 
 A) Undersampling  
-B) SMOTE  
-C) Delete all data  
+B) Delete all data  
+C) SMOTE  
 D) Duplicate the majority class  
 
-**Answer: B**  
-Explanation: SMOTE creates new synthetic samples by interpolating between minority class samples, which smooths the decision boundary and reduces overfitting more than simple duplication that places the same points repeatedly. Undersampling (A) reduces the majority class and loses information, deleting data (C) is inappropriate, and duplicating the majority class (D) worsens the imbalance.
+**Answer: C**  
+Explanation: SMOTE creates new synthetic samples by interpolating between minority class samples, which smooths the decision boundary and reduces overfitting more than simple duplication that places the same points repeatedly. Undersampling (A) reduces the majority class and loses information, deleting data (B) is inappropriate, and duplicating the majority class (D) worsens the imbalance.
 
 ---
 
 **Question 3.** You want to apply SMOTE to imbalanced data. What is the correct order to prevent data leakage?
 
-A) Apply SMOTE to the entire dataset first, then split into train/test  
-B) Split into train/test first, then apply SMOTE to the training set only  
+A) Split into train/test first, then apply SMOTE to the training set only  
+B) Apply SMOTE to the entire dataset first, then split into train/test  
 C) Apply SMOTE to the test set only  
 D) Apply it to everything without splitting  
 
-**Answer: B**  
-Explanation: Splitting first and resampling only the training set keeps synthetic samples from leaking into the validation and test sets, so the evaluation stays honest. Applying it to everything before splitting (A, D) mixes synthetic samples into the evaluation set and causes leakage, and applying it only to test (C) distorts the evaluation distribution.
+**Answer: A**  
+Explanation: Splitting first and resampling only the training set keeps synthetic samples from leaking into the validation and test sets, so the evaluation stays honest. Applying it to everything before splitting (B, D) mixes synthetic samples into the evaluation set and causes leakage, and applying it only to test (C) distorts the evaluation distribution.
 
 ---
 
 **Question 4.** In a train/validation/test split, what is the correct principle for using the test set?
 
-A) Use it repeatedly for evaluation every time you tune hyperparameters  
-B) Use it to evaluate the generalization performance of the final model only once  
-C) Use it directly to update training parameters  
-D) Use it to compute the loss at every epoch  
+A) Use it directly to update training parameters  
+B) Use it to compute the loss at every epoch  
+C) Use it to evaluate the generalization performance of the final model only once  
+D) Use it repeatedly for evaluation every time you tune hyperparameters  
 
-**Answer: B**  
-Explanation: The test set is used only once, at the very end, to honestly evaluate final performance. If you tweak the model through repeated evaluation (A), the test set effectively becomes a validation set and the generalization estimate is distorted, and updating training parameters (C) and per-epoch loss (D) are the roles of train/validation.
+**Answer: C**  
+Explanation: The test set is used only once, at the very end, to honestly evaluate final performance. If you tweak the model through repeated evaluation (D), the test set effectively becomes a validation set and the generalization estimate is distorted, and updating training parameters (A) and per-epoch loss (B) are the roles of train/validation.
 
 ---
 
 **Question 5.** When splitting heavily imbalanced data into train/test, you want each set to preserve the class proportions of the original. Which method is appropriate?
 
-A) Fully random split  
+A) Split in chronological order  
 B) Stratified split (stratify option)  
-C) Split in chronological order  
+C) Fully random split  
 D) Ignore the classes and split alphabetically  
 
 **Answer: B**  
-Explanation: A stratified split keeps each set's class proportions identical to the original, preventing the problem in imbalanced data where the minority class almost disappears from a particular set. A random split (A) can make the proportions fluctuate, a chronological split (C) is only for time series, and an alphabetical split (D) has nothing to do with guaranteeing proportions.
+Explanation: A stratified split keeps each set's class proportions identical to the original, preventing the problem in imbalanced data where the minority class almost disappears from a particular set. A random split (C) can make the proportions fluctuate, a chronological split (A) is only for time series, and an alphabetical split (D) has nothing to do with guaranteeing proportions.
 
 ---

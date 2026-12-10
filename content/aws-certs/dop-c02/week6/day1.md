@@ -475,13 +475,13 @@ D) 가장 낮은 rulePriority 숫자(즉 규칙 1)가 먼저 평가되어 규칙
 
 **문제 3.** EKS Pod이 ECR Private 이미지를 pull할 때 가장 안전한 IAM 구성은?
 
-A) EKS 노드 EC2 Role에 AmazonEC2ContainerRegistryReadOnly 정책 첨부 (모든 Pod 공유)
-B) 각 서비스별 Kubernetes ServiceAccount에 IRSA로 별도 IAM Role 매핑, Role에 필요한 ECR 리포지토리만 접근 허용
-C) Pod Spec에 ECR 자격 증명을 환경 변수로 직접 주입
-D) ECR Repository Policy를 EKS 클러스터 VPC에서 허용으로 설정
+A) ECR Repository Policy를 EKS 클러스터 VPC에서 허용으로 설정
+B) EKS 노드 EC2 Role에 AmazonEC2ContainerRegistryReadOnly 정책 첨부 (모든 Pod 공유)
+C) 각 서비스별 Kubernetes ServiceAccount에 IRSA로 별도 IAM Role 매핑, Role에 필요한 ECR 리포지토리만 접근 허용
+D) Pod Spec에 ECR 자격 증명을 환경 변수로 직접 주입
 
-**정답: B**
-해설: IRSA(IAM Roles for Service Accounts)가 EKS 권한의 표준이다. 노드 Role(A)은 해당 노드의 모든 Pod이 같은 권한을 갖는 overly permissive 접근이다. 어떤 Pod이 침해되면 노드의 모든 권한을 사용할 수 있다. IRSA는 Pod별 최소 권한을 구현한다—결제 서비스 Pod은 결제 관련 ECR 리포지토리만, 인증 서비스 Pod은 인증 리포지토리만 접근 가능하다. 환경 변수 주입(C)은 장기 자격 증명 노출 위험이 있다.
+**정답: C**
+해설: IRSA(IAM Roles for Service Accounts)가 EKS 권한의 표준이다. 노드 Role(B)은 해당 노드의 모든 Pod이 같은 권한을 갖는 overly permissive 접근이다. 어떤 Pod이 침해되면 노드의 모든 권한을 사용할 수 있다. IRSA는 Pod별 최소 권한을 구현한다—결제 서비스 Pod은 결제 관련 ECR 리포지토리만, 인증 서비스 Pod은 인증 리포지토리만 접근 가능하다. 환경 변수 주입(D)은 장기 자격 증명 노출 위험이 있다.
 
 ---
 
@@ -489,23 +489,23 @@ D) ECR Repository Policy를 EKS 클러스터 VPC에서 허용으로 설정
 
 A) ECR 리포지토리에 별도 IAM Policy로 PutImage 권한을 제거
 B) 리포지토리의 Image Tag Mutability를 IMMUTABLE로 설정
-C) Lifecycle Policy로 오래된 이미지를 자동 삭제
-D) Cross-Region Replication으로 이미지를 복제
+C) Cross-Region Replication으로 이미지를 복제
+D) Lifecycle Policy로 오래된 이미지를 자동 삭제
 
 **정답: B**
-해설: IMMUTABLE 설정은 한 번 push된 태그를 덮어쓰기 불가능하게 만든다. `docker push myapp:prod-v1.2.3`을 두 번 실행하면 두 번째 push가 오류로 실패한다. IAM Policy로 PutImage를 제거(A)하면 아무도 이미지를 push할 수 없어서 CI/CD가 깨진다. Lifecycle Policy(C)는 삭제 제어이고 수정 방지가 아니다.
+해설: IMMUTABLE 설정은 한 번 push된 태그를 덮어쓰기 불가능하게 만든다. `docker push myapp:prod-v1.2.3`을 두 번 실행하면 두 번째 push가 오류로 실패한다. IAM Policy로 PutImage를 제거(A)하면 아무도 이미지를 push할 수 없어서 CI/CD가 깨진다. Lifecycle Policy(D)는 삭제 제어이고 수정 방지가 아니다.
 
 ---
 
 **문제 5.** Docker Hub Rate Limit으로 인해 EKS 클러스터에서 nginx 공식 이미지 pull이 간헐적으로 실패한다. 가장 근본적인 해결책은?
 
-A) EKS 노드 수를 줄여 pull 횟수 감소
-B) ECR Pull Through Cache를 Docker Hub와 연결하고, 클러스터의 모든 nginx pull을 ECR 경유로 변경
-C) Docker Hub 계정을 유료로 업그레이드
-D) nginx 이미지를 S3에 저장하고 필요 시 다운로드
+A) ECR Pull Through Cache를 Docker Hub와 연결하고, 클러스터의 모든 nginx pull을 ECR 경유로 변경
+B) nginx 이미지를 S3에 저장하고 필요 시 다운로드
+C) EKS 노드 수를 줄여 pull 횟수 감소
+D) Docker Hub 계정을 유료로 업그레이드
 
-**정답: B**
-해설: ECR Pull Through Cache가 근본적 해결책이다. 첫 번째 pull은 Docker Hub에서 가져와 ECR에 저장하고, 이후 pull은 ECR에서 직접 제공한다. ECR이 Docker Hub 인증 정보를 Secrets Manager에서 관리하므로 인증된 계정의 Rate Limit(훨씬 높음)이 적용된다. Kubernetes 매니페스트에서 `image: nginx:1.25`를 `image: <account>.dkr.ecr.<region>.amazonaws.com/dockerhub/library/nginx:1.25`로 변경만 하면 된다. 노드 감소(A)는 임시방편이고, 유료 업그레이드(C)도 가능하지만 AWS 서비스 안에서의 해결이 권장된다.
+**정답: A**
+해설: ECR Pull Through Cache가 근본적 해결책이다. 첫 번째 pull은 Docker Hub에서 가져와 ECR에 저장하고, 이후 pull은 ECR에서 직접 제공한다. ECR이 Docker Hub 인증 정보를 Secrets Manager에서 관리하므로 인증된 계정의 Rate Limit(훨씬 높음)이 적용된다. Kubernetes 매니페스트에서 `image: nginx:1.25`를 `image: <account>.dkr.ecr.<region>.amazonaws.com/dockerhub/library/nginx:1.25`로 변경만 하면 된다. 노드 감소(C)는 임시방편이고, 유료 업그레이드(D)도 가능하지만 AWS 서비스 안에서의 해결이 권장된다.
 
 ---
 
@@ -525,11 +525,11 @@ D) KMS 키 설정
 
 A) Inspector Enhanced Scanning + CONTINUOUS_SCAN → Inspector Finding 생성 → Security Hub → EventBridge → SNS → 이메일/Slack
 B) Basic Scanning + CloudWatch 알람
-C) Lambda가 매일 ECR describe-images 호출 후 취약점 데이터베이스와 비교
-D) Trusted Advisor 대시보드 주기적 모니터링
+C) Trusted Advisor 대시보드 주기적 모니터링
+D) Lambda가 매일 ECR describe-images 호출 후 취약점 데이터베이스와 비교
 
 **정답: A**
-해설: Inspector Enhanced Scanning이 CVE 데이터베이스 업데이트 시 자동 재평가(CONTINUOUS_SCAN)하고 Findings를 생성한다. Security Hub가 이 Findings를 수집하고, EventBridge Rule이 "CRITICAL Inspector Finding"을 필터링해 SNS로 라우팅, 이메일과 Slack(Chatbot)으로 즉시 알림이 간다. 이 전체 파이프라인이 완전 자동이고 새 CVE 발표 후 수 시간 이내에 감지/알림이 완료된다. 나머지 옵션은 의존성 스캔(B)을 하지 않거나(C, D) 자동화가 불완전하다.
+해설: Inspector Enhanced Scanning이 CVE 데이터베이스 업데이트 시 자동 재평가(CONTINUOUS_SCAN)하고 Findings를 생성한다. Security Hub가 이 Findings를 수집하고, EventBridge Rule이 "CRITICAL Inspector Finding"을 필터링해 SNS로 라우팅, 이메일과 Slack(Chatbot)으로 즉시 알림이 간다. 이 전체 파이프라인이 완전 자동이고 새 CVE 발표 후 수 시간 이내에 감지/알림이 완료된다. 나머지 옵션은 의존성 스캔(B)을 하지 않거나(D, C) 자동화가 불완전하다.
 
 ---
 

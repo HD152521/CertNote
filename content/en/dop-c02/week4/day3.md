@@ -524,12 +524,12 @@ Explanation: Only one additional version can be specified in the Lambda alias `r
 
 **Question 7.** 10 minutes into a canary deployment, a CloudWatch alarm enters the ALARM state. What does CodeDeploy do automatically?
 
-A) Waits another 10 minutes before deciding
-B) Immediately stops the deployment and restores the alias weights to 100% on the old version (instant rollback)
-C) Shifts 100% to the new version and waits for the alarm to clear
-D) Only sends a notification through SNS
+A) Shifts 100% to the new version and waits for the alarm to clear
+B) Only sends a notification through SNS
+C) Immediately stops the deployment and restores the alias weights to 100% on the old version (instant rollback)
+D) Waits another 10 minutes before deciding
 
-**Answer: B**
+**Answer: C**
 Explanation: If `DEPLOYMENT_STOP_ON_ALARM` is set in the deployment group `auto-rollback-configuration` and the associated CloudWatch alarm enters the ALARM state during the deployment, CodeDeploy immediately stops the deployment and restores the alias weights to the previous version (100%). This is the actual behavior of "automatic rollback." A few seconds are enough to complete the rollback — changing only the alias weights shifts traffic back to the old version instantly.
 
 ---

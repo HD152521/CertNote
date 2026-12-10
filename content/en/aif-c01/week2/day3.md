@@ -212,13 +212,13 @@ Explanation: Missing a real cancer patient is a false negative (FN), and recall 
 
 **Question 3.** A model shows 99% accuracy on the training data, but its accuracy drops sharply to 60% on unseen test data. What is the problem with this model?
 
-A) Underfitting  
-B) Overfitting  
-C) No data leakage at all  
-D) Perfect class balance  
+A) Perfect class balance  
+B) No data leakage at all  
+C) Underfitting  
+D) Overfitting  
 
-**Answer: B**  
-Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting. The model memorized the training data and failed to generalize. Underfitting would show low training scores too. C and D are unrelated statements to this symptom.
+**Answer: D**  
+Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting. The model memorized the training data and failed to generalize. Underfitting would show low training scores too. B and A are unrelated statements to this symptom.
 
 ---
 

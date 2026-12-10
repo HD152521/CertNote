@@ -115,33 +115,33 @@ Next article extends HA **beyond single region to multi-region** — Route 53 ro
 
 **Question 1.** What is the fundamental reason you cannot send read queries directly to the Standby instance in traditional RDS Multi-AZ?
 
-A) The Standby is in a different Region
+A) AWS intentionally blocks it to save cost
 
-B) Multi-AZ uses block-level physical replication, so the Standby behaves like a shadow of the same disk rather than an independent query engine
+B) The Standby uses asynchronous replication, so its data is stale
 
-C) AWS intentionally blocks it to save cost
+C) The Standby is in a different Region
 
-D) The Standby uses asynchronous replication, so its data is stale
+D) Multi-AZ uses block-level physical replication, so the Standby behaves like a shadow of the same disk rather than an independent query engine
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The synchronous replication of traditional RDS Multi-AZ is physical, block-level replication that mirrors disk blocks below the storage engine (similar to DRBD). The Standby is merely a "shadow disk" byte-for-byte identical to the Primary and does not run its own query processing engine, so it cannot accept reads. A Read Replica, by contrast, uses logical asynchronous replication based on the binlog/WAL, so it has its own query engine and can serve reads — this difference between physical and logical replication is the answer to "why can't a Multi-AZ Standby serve reads while a Read Replica can." Region (A), cost (C), and replication lag (D) are not the essence.
+Explanation: The synchronous replication of traditional RDS Multi-AZ is physical, block-level replication that mirrors disk blocks below the storage engine (similar to DRBD). The Standby is merely a "shadow disk" byte-for-byte identical to the Primary and does not run its own query processing engine, so it cannot accept reads. A Read Replica, by contrast, uses logical asynchronous replication based on the binlog/WAL, so it has its own query engine and can serve reads — this difference between physical and logical replication is the answer to "why can't a Multi-AZ Standby serve reads while a Read Replica can." Region (C), cost (A), and replication lag (B) are not the essence.
 
 ---
 
 **Question 2.** An Aurora cluster volume spreads 6 copies across 3 AZs and uses a 4/6 write quorum and a 3/6 read quorum. What fault tolerance does this design guarantee?
 
-A) Writes remain possible even if all AZs die at the same time
+A) Writes are possible with a single copy alone
 
-B) An "AZ+1" failure model: writes remain possible even if an entire AZ dies (2 copies lost), and reads remain possible even if one more copy dies on top of that (3 lost in total)
+B) A guarantee that disk failures never occur
 
-C) A guarantee that disk failures never occur
+C) An "AZ+1" failure model: writes remain possible even if an entire AZ dies (2 copies lost), and reads remain possible even if one more copy dies on top of that (3 lost in total)
 
-D) Writes are possible with a single copy alone
+D) Writes remain possible even if all AZs die at the same time
 
-**Answer: B**
+**Answer: C**
 
-Explanation: With 6 copies placed 2 per AZ across 3 AZs, if an entire AZ dies, 2 copies are lost, but the remaining 4 copies satisfy the 4/6 write quorum so writes continue. Even if one more copy dies in that state, for a total of 3 copies lost, the remaining 3 copies satisfy the 3/6 read quorum and reads are maintained. This is called the "AZ+1" failure model. Because `W(4)+R(3)=7 > N(6)`, quorum intersection is guaranteed and consistency is maintained as well. All AZs dying at once (A) or writing with a single copy (D) does not fit the quorum math, and it is not that disk failures never occur (C) but that the design tolerates them when they do.
+Explanation: With 6 copies placed 2 per AZ across 3 AZs, if an entire AZ dies, 2 copies are lost, but the remaining 4 copies satisfy the 4/6 write quorum so writes continue. Even if one more copy dies in that state, for a total of 3 copies lost, the remaining 3 copies satisfy the 3/6 read quorum and reads are maintained. This is called the "AZ+1" failure model. Because `W(4)+R(3)=7 > N(6)`, quorum intersection is guaranteed and consistency is maintained as well. All AZs dying at once (D) or writing with a single copy (A) does not fit the quorum math, and it is not that disk failures never occur (B) but that the design tolerates them when they do.
 
 ---
 
@@ -163,17 +163,17 @@ Explanation: A traditional DB writes data pages, the redo log, the binlog, and t
 
 **Question 4.** Even after an RDS Multi-AZ failover has completed, the application keeps trying to connect to the dead old node. What is the MOST likely cause?
 
-A) The new Primary has a different endpoint name
+A) The application/JVM DNS cache TTL is too long, or the connection pool is reusing dead connections
 
-B) The application/JVM DNS cache TTL is too long, or the connection pool is reusing dead connections
+B) RDS did not change the IP
 
-C) Multi-AZ did not work
+C) The new Primary has a different endpoint name
 
-D) RDS did not change the IP
+D) Multi-AZ did not work
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An RDS failover keeps the endpoint DNS name and changes the IP that the record points to the new Primary. Therefore the endpoint name stays the same (A is wrong) and the IP changes (D is wrong). However, if the application or the JVM caches DNS results for a long time (for example, Java's infinite DNS cache), it keeps connecting to the old IP, and the same symptom occurs if the connection pool reuses broken connections without validation. The fix is a short DNS TTL, shortening the client DNS cache, connection validation checks, or using RDS Proxy to hide the failover from clients.
+Explanation: An RDS failover keeps the endpoint DNS name and changes the IP that the record points to the new Primary. Therefore the endpoint name stays the same (C is wrong) and the IP changes (B is wrong). However, if the application or the JVM caches DNS results for a long time (for example, Java's infinite DNS cache), it keeps connecting to the old IP, and the same symptom occurs if the connection pool reuses broken connections without validation. The fix is a short DNS TTL, shortening the client DNS cache, connection validation checks, or using RDS Proxy to hide the failover from clients.
 
 ---
 
@@ -195,33 +195,33 @@ Explanation: Lambda opens its own DB connection in each concurrent execution env
 
 **Question 6.** A bulk DELETE was run by mistake, and you want to rewind the entire Aurora MySQL cluster to its state 5 minutes ago as fast as possible. Which is MOST suitable?
 
-A) Rewind the cluster in place to 5 minutes ago with Aurora Backtrack
+A) Promote a Read Replica
 
-B) Restore from a snapshot to a new cluster
+B) Rewind the cluster in place to 5 minutes ago with Aurora Backtrack
 
-C) Promote a Read Replica
+C) Restore from a snapshot to a new cluster
 
 D) Restore from an S3 backup
 
-**Answer: A**
+**Answer: B**
 
-Explanation: Aurora Backtrack (MySQL-compatible) rewinds the cluster itself in place to a specific point in time without creating a new cluster, and works quickly within a window of up to 72 hours. It is the fastest for "undo a mistake I just made by a few minutes." Snapshot restore (B) or PITR creates a new cluster and brings the data over, so it is slow and requires swapping endpoints. However, the pitfalls are that Backtrack can rewind only changes made after it was enabled and that it does not exist for PostgreSQL. For "only a specific table" or "30 days ago," PITR is the right choice.
+Explanation: Aurora Backtrack (MySQL-compatible) rewinds the cluster itself in place to a specific point in time without creating a new cluster, and works quickly within a window of up to 72 hours. It is the fastest for "undo a mistake I just made by a few minutes." Snapshot restore (C) or PITR creates a new cluster and brings the data over, so it is slow and requires swapping endpoints. However, the pitfalls are that Backtrack can rewind only changes made after it was enabled and that it does not exist for PostgreSQL. For "only a specific table" or "30 days ago," PITR is the right choice.
 
 ---
 
 **Question 7.** In ElastiCache for Redis, the dataset exceeds a single node's memory and writes must be distributed horizontally. What is the correct configuration and its internal mechanism?
 
-A) Cluster Mode Disabled, adding only Replicas
+A) Cluster Mode Enabled shards data across 16384 hash slots, each shard has its own Primary+Replica, and because of the slot approach the keys moved during resharding are minimized
 
-B) Cluster Mode Enabled shards data across 16384 hash slots, each shard has its own Primary+Replica, and because of the slot approach the keys moved during resharding are minimized
+B) Cluster Mode Disabled, adding only Replicas
 
-C) Only scale vertically to a larger single node
+C) Switch to RDS Multi-AZ
 
-D) Switch to RDS Multi-AZ
+D) Only scale vertically to a larger single node
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Cluster Mode Enabled divides the key space into 16384 hash slots (`CRC16(key) mod 16384`) and distributes (shards) them across multiple shards, so it handles data exceeding a single node's memory and horizontal write distribution. Each shard also has HA through its own Primary+Replica. Hash slots share the idea of consistent hashing, so when shards are added or removed only slots are reassigned and moved keys are minimized (avoiding the mass key movement of naive `hash mod N`). Cluster Mode Disabled (A) is a single shard and cannot distribute data, vertical scaling (C) runs into the single-node limit, and RDS (D) is not a cache.
+Explanation: Cluster Mode Enabled divides the key space into 16384 hash slots (`CRC16(key) mod 16384`) and distributes (shards) them across multiple shards, so it handles data exceeding a single node's memory and horizontal write distribution. Each shard also has HA through its own Primary+Replica. Hash slots share the idea of consistent hashing, so when shards are added or removed only slots are reassigned and moved keys are minimized (avoiding the mass key movement of naive `hash mod N`). Cluster Mode Disabled (B) is a single shard and cannot distribute data, vertical scaling (D) runs into the single-node limit, and RDS (C) is not a cache.
 
 ---
 

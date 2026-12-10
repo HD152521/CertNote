@@ -70,53 +70,53 @@
 
 **문제 1.** 한 글로벌 핀테크가 리전 전체 장애 시에도 RTO 30초·RPO 거의 0으로 서비스를 이어가야 한다. 비용은 부차적이다. 가장 적절한 아키텍처는?
 
-A) Backup & Restore + Cross-Region 스냅샷
-B) Pilot Light (DB 복제 + 앱 OFF)
+A) Multi-Site Active-Active (Aurora Global + DynamoDB Global Tables + Route 53)
+B) Backup & Restore + Cross-Region 스냅샷
 C) Warm Standby (축소 풀스택)
-D) Multi-Site Active-Active (Aurora Global + DynamoDB Global Tables + Route 53)
+D) Pilot Light (DB 복제 + 앱 OFF)
 
-**정답: D**
+**정답: A**
 
-해설: RTO 30초·RPO 거의 0은 DR 스펙트럼의 가장 빠른 끝인 Active-Active만 충족한다 — 두 리전이 동시에 트래픽을 받으므로 한쪽이 죽어도 전환 지연이 거의 없다. Backup-Restore(A)는 RTO 시간~일, Pilot Light(B)는 앱을 켜고 스케일하는 분~수십 분, Warm Standby(C)는 스케일 업하는 수 분이 걸려 30초를 못 맞춘다. "비용 부차적 + 극단적으로 빡빡한 RTO/RPO" = Active-Active. 요구가 비싼 쪽 끝을 가리킬 때는 망설이지 말고 최상위 단계를 고른다.
+해설: RTO 30초·RPO 거의 0은 DR 스펙트럼의 가장 빠른 끝인 Active-Active만 충족한다 — 두 리전이 동시에 트래픽을 받으므로 한쪽이 죽어도 전환 지연이 거의 없다. Backup-Restore(B)는 RTO 시간~일, Pilot Light(D)는 앱을 켜고 스케일하는 분~수십 분, Warm Standby(C)는 스케일 업하는 수 분이 걸려 30초를 못 맞춘다. "비용 부차적 + 극단적으로 빡빡한 RTO/RPO" = Active-Active. 요구가 비싼 쪽 끝을 가리킬 때는 망설이지 말고 최상위 단계를 고른다.
 
 ---
 
 **문제 2.** 한 회사가 내부 보고서 시스템의 DR을 RTO 12시간·RPO 6시간으로 설계하며 비용을 최소화한다. 적절한 전략은?
 
-A) Multi-Site Active-Active
-B) Warm Standby
-C) Pilot Light
-D) Backup & Restore
+A) Pilot Light
+B) Backup & Restore
+C) Multi-Site Active-Active
+D) Warm Standby
 
-**정답: D**
+**정답: B**
 
-해설: RTO 12시간·RPO 6시간이라는 매우 느슨한 목표는 가장 싼 Backup & Restore로 충분하다 — Cross-Region 스냅샷을 보관하다 장애 시 인프라를 새로 만든다. 문제 1과 정반대 끝의 시나리오다. Active-Active(A)·Warm Standby(B)는 분 단위 RTO용 고비용 옵션으로 과잉이고, Pilot Light(C)도 지속 복제 비용이 드는데 RPO 6시간이면 그만큼 핫한 데이터가 불필요하다. "느슨한 RTO/RPO + 비용 최소 = 최하위 단계". 요구 초과 설계는 낭비라는 Day 2 원칙이 핵심이다.
+해설: RTO 12시간·RPO 6시간이라는 매우 느슨한 목표는 가장 싼 Backup & Restore로 충분하다 — Cross-Region 스냅샷을 보관하다 장애 시 인프라를 새로 만든다. 문제 1과 정반대 끝의 시나리오다. Active-Active(C)·Warm Standby(D)는 분 단위 RTO용 고비용 옵션으로 과잉이고, Pilot Light(A)도 지속 복제 비용이 드는데 RPO 6시간이면 그만큼 핫한 데이터가 불필요하다. "느슨한 RTO/RPO + 비용 최소 = 최하위 단계". 요구 초과 설계는 낭비라는 Day 2 원칙이 핵심이다.
 
 ---
 
 **문제 3.** 한 게임사가 전 세계 5개 리전에서 플레이어 인벤토리를 **모든 리전에서 동시에 읽고 쓰는** 저지연 NoSQL로 운영하려 한다. 적절한 서비스는?
 
-A) Aurora Global Database
-B) DynamoDB Global Tables
+A) ElastiCache for Redis
+B) Aurora Global Database
 C) RDS Cross-Region Read Replica
-D) ElastiCache for Redis
+D) DynamoDB Global Tables
 
-**정답: B**
+**정답: D**
 
-해설: DynamoDB Global Tables는 여러 리전이 모두 쓰기 가능한 Active-Active NoSQL을 제공하고 충돌은 last-writer-wins로 자동 해소하며 복제 지연이 보통 1초 미만이다. Aurora Global(A)은 단일 리전만 쓰기(단일 라이터)라 "모든 리전 동시 쓰기"에 맞지 않고, Cross-Region RR(C)은 읽기 전용 사본이며, ElastiCache(D)는 영속 인벤토리 저장소가 아닌 캐시다. "다중 리전 동시 쓰기 NoSQL" = Global Tables. CAP상 일관성을 양보하고 가용성을 택한 AP 설계임을 이해하면 확실하다.
+해설: DynamoDB Global Tables는 여러 리전이 모두 쓰기 가능한 Active-Active NoSQL을 제공하고 충돌은 last-writer-wins로 자동 해소하며 복제 지연이 보통 1초 미만이다. Aurora Global(B)은 단일 리전만 쓰기(단일 라이터)라 "모든 리전 동시 쓰기"에 맞지 않고, Cross-Region RR(C)은 읽기 전용 사본이며, ElastiCache(A)는 영속 인벤토리 저장소가 아닌 캐시다. "다중 리전 동시 쓰기 NoSQL" = Global Tables. CAP상 일관성을 양보하고 가용성을 택한 AP 설계임을 이해하면 확실하다.
 
 ---
 
 **문제 4.** 한 연구 기관이 외딴 지역(저대역폭)의 200TB 데이터를 S3로 옮겨야 한다. 네트워크로는 수개월이 걸린다. 적절한 방법은?
 
-A) DataSync
-B) Snowball Edge Storage Optimized(클러스터)
-C) DMS
-D) S3 Transfer Acceleration
+A) S3 Transfer Acceleration
+B) DMS
+C) DataSync
+D) Snowball Edge Storage Optimized(클러스터)
 
-**정답: B**
+**정답: D**
 
-해설: 저대역폭에서 200TB 온라인 전송은 수개월이 걸리므로 오프라인 물리 장비가 답이다 — Snowball Edge Storage Optimized는 약 80TB/대라 200TB는 여러 대 클러스터로 처리하는 것이 시험 정답 키워드다(현재 Snowball Edge는 2025-11-07부터 기존 고객 전용이며, 신규 고객은 DataSync·Data Transfer Terminal·파트너 솔루션을 안내받는다). DataSync(A)·Transfer Acceleration(D)은 네트워크를 타므로 회선이 병목이면 무의미하고, DMS(C)는 DB 마이그레이션 도구다. 회선 속도×데이터량으로 전송 시간을 가늠해 손익분기점을 넘으면 Snow라는 Day 4 판단이 핵심이다.
+해설: 저대역폭에서 200TB 온라인 전송은 수개월이 걸리므로 오프라인 물리 장비가 답이다 — Snowball Edge Storage Optimized는 약 80TB/대라 200TB는 여러 대 클러스터로 처리하는 것이 시험 정답 키워드다(현재 Snowball Edge는 2025-11-07부터 기존 고객 전용이며, 신규 고객은 DataSync·Data Transfer Terminal·파트너 솔루션을 안내받는다). DataSync(C)·Transfer Acceleration(A)은 네트워크를 타므로 회선이 병목이면 무의미하고, DMS(B)는 DB 마이그레이션 도구다. 회선 속도×데이터량으로 전송 시간을 가늠해 손익분기점을 넘으면 Snow라는 Day 4 판단이 핵심이다.
 
 ---
 
@@ -135,92 +135,92 @@ D) Weighted 라우팅
 
 **문제 6.** 한 SaaS가 전 세계 사용자에게 **네트워크 지연이 가장 낮은 리전**으로 트래픽을 라우팅하려 한다. 적절한 Route 53 정책은?
 
-A) Geolocation
+A) Geoproximity
 B) Latency
-C) Weighted
-D) Geoproximity
+C) Geolocation
+D) Weighted
 
 **정답: B**
 
-해설: Latency 라우팅은 사용자에서 각 리전까지의 실제 네트워크 지연을 측정해 가장 빠른 리전으로 보낸다. Geolocation(A)은 지리적 위치 기반이라 국경 근처에서 네트워크상 더 빠른 리전을 놓칠 수 있고, Weighted(C)는 가중치 분배, Geoproximity(D)는 위치+bias 조절로 "최저 지연"이 목적이 아니다. "가장 빠른/지연 최저"는 Latency, "어느 나라/규제·언어"는 Geolocation의 구분이 시험의 단골이다.
+해설: Latency 라우팅은 사용자에서 각 리전까지의 실제 네트워크 지연을 측정해 가장 빠른 리전으로 보낸다. Geolocation(C)은 지리적 위치 기반이라 국경 근처에서 네트워크상 더 빠른 리전을 놓칠 수 있고, Weighted(D)는 가중치 분배, Geoproximity(A)는 위치+bias 조절로 "최저 지연"이 목적이 아니다. "가장 빠른/지연 최저"는 Latency, "어느 나라/규제·언어"는 Geolocation의 구분이 시험의 단골이다.
 
 ---
 
 **문제 7.** 한 금융사가 규제 준수를 위해 백업이 보존 기간 내 **루트 사용자조차 삭제할 수 없도록** 변조 불가여야 한다. 적절한 통제는?
 
 A) IAM 정책으로 삭제 거부
-B) AWS Backup Vault Lock (Compliance 모드)
-C) S3 버킷 정책
+B) S3 버킷 정책
+C) AWS Backup Vault Lock (Compliance 모드)
 D) MFA Delete
 
-**정답: B**
+**정답: C**
 
-해설: AWS Backup Vault Lock의 Compliance 모드는 백업을 WORM으로 잠가 보존 기간 내에는 루트조차 삭제·변경할 수 없게 만들어 규제·랜섬웨어 대비 불변 백업 요구를 충족한다. IAM 정책(A)·S3 버킷 정책(C)은 권한 있는 주체(특히 루트)가 우회·변경할 수 있고, MFA Delete(D)는 S3 객체 삭제에 MFA를 요구할 뿐 보존을 강제하는 불변성이 아니다. "변조 불가·루트도 삭제 불가" = Vault Lock. 현대 DR이 랜섬웨어·내부자 삭제까지 가정한다는 Day 2 교훈이다.
+해설: AWS Backup Vault Lock의 Compliance 모드는 백업을 WORM으로 잠가 보존 기간 내에는 루트조차 삭제·변경할 수 없게 만들어 규제·랜섬웨어 대비 불변 백업 요구를 충족한다. IAM 정책(A)·S3 버킷 정책(B)은 권한 있는 주체(특히 루트)가 우회·변경할 수 있고, MFA Delete(D)는 S3 객체 삭제에 MFA를 요구할 뿐 보존을 강제하는 불변성이 아니다. "변조 불가·루트도 삭제 불가" = Vault Lock. 현대 DR이 랜섬웨어·내부자 삭제까지 가정한다는 Day 2 교훈이다.
 
 ---
 
 **문제 8.** 한 팀이 온프레미스 데이터센터의 200대 VM을 코드 변경 없이 AWS EC2로 영구 이전하려 한다. 적절한 도구는?
 
-A) AWS DMS
+A) AWS DataSync
 B) AWS Application Migration Service (MGN)
-C) AWS DataSync
-D) AWS Elastic Disaster Recovery (DRS)
+C) AWS Elastic Disaster Recovery (DRS)
+D) AWS DMS
 
 **정답: B**
 
-해설: 서버를 OS·애플리케이션째 코드 변경 없이 EC2로 옮기는 lift-and-shift(Rehost)의 자동화 도구가 MGN으로, 블록 레벨 실시간 복제 후 EC2로 부팅한다. DMS(A)는 DB 데이터만, DataSync(C)는 파일만 옮기고, DRS(D)는 같은 블록 복제를 쓰지만 목적이 재해 복구(소스 계속 운영, 장애 시만 페일오버)라 "영구 이전"과 다르다. MGN=일회성 마이그레이션, DRS=지속 DR이 핵심 구분이다.
+해설: 서버를 OS·애플리케이션째 코드 변경 없이 EC2로 옮기는 lift-and-shift(Rehost)의 자동화 도구가 MGN으로, 블록 레벨 실시간 복제 후 EC2로 부팅한다. DMS(D)는 DB 데이터만, DataSync(A)는 파일만 옮기고, DRS(C)는 같은 블록 복제를 쓰지만 목적이 재해 복구(소스 계속 운영, 장애 시만 페일오버)라 "영구 이전"과 다르다. MGN=일회성 마이그레이션, DRS=지속 DR이 핵심 구분이다.
 
 ---
 
 **문제 9.** 한 회사가 DR 비용을 낮추되, 데이터는 다른 리전에 지속 복제하고 앱 서버는 평소 꺼두었다가 장애 시 빠르게 부팅하려 한다. 이 전략과 이를 자동화하는 서비스의 조합은?
 
-A) Backup & Restore — AWS Backup
-B) Pilot Light — AWS Elastic Disaster Recovery (DRS)
+A) Active-Active — Route 53
+B) Backup & Restore — AWS Backup
 C) Warm Standby — Auto Scaling
-D) Active-Active — Route 53
+D) Pilot Light — AWS Elastic Disaster Recovery (DRS)
 
-**정답: B**
+**정답: D**
 
-해설: "데이터는 지속 복제(핫), 앱은 평소 꺼둠(콜드), 장애 시 빠르게 부팅"은 Pilot Light의 정의이고, AWS DRS가 블록 레벨 실시간 복제로 이를 경제적으로 자동화한다(분 단위 RTO). Backup & Restore(A)는 데이터를 지속 복제하지 않고 백업만 두며, Warm Standby(C)는 앱이 꺼지지 않고 축소판이 항상 켜져 있고, Active-Active(D)는 양쪽이 풀스택으로 동시 운영된다. Pilot Light와 Warm Standby의 차이는 "앱이 켜져 있느냐"라는 Day 2 함정이다.
+해설: "데이터는 지속 복제(핫), 앱은 평소 꺼둠(콜드), 장애 시 빠르게 부팅"은 Pilot Light의 정의이고, AWS DRS가 블록 레벨 실시간 복제로 이를 경제적으로 자동화한다(분 단위 RTO). Backup & Restore(B)는 데이터를 지속 복제하지 않고 백업만 두며, Warm Standby(C)는 앱이 꺼지지 않고 축소판이 항상 켜져 있고, Active-Active(A)는 양쪽이 풀스택으로 동시 운영된다. Pilot Light와 Warm Standby의 차이는 "앱이 켜져 있느냐"라는 Day 2 함정이다.
 
 ---
 
 **문제 10.** 한 아키텍트가 멀티 리전 Active-Active에서 페일오버 시 **헬스 체크에 의존하지 않고 명시적으로** 리전 트래픽을 즉시 전환하며, 보조 리전의 준비 상태를 상시 점검하려 한다. 적절한 도구는?
 
-A) Route 53 Failover 정책 단독
-B) Route 53 Application Recovery Controller (ARC)
-C) CloudWatch Alarm
+A) CloudWatch Alarm
+B) Route 53 Failover 정책 단독
+C) Route 53 Application Recovery Controller (ARC)
 D) GuardDuty
 
-**정답: B**
+**정답: C**
 
-해설: Route 53 ARC는 헬스 체크에 의존하지 않고 운영자가 라우팅 컨트롤로 "리전 트래픽 100%/0%"를 즉시 전환하며, Readiness Check로 보조 리전의 용량·쿼터·설정 준비 상태를 상시 점검한다. 5개 리전 클러스터로 동작해 장애 중에도 제어가 살아 있다. Failover 정책 단독(A)은 헬스 체크 기반이라 명시적 제어가 아니고, CloudWatch Alarm(C)은 임계값 알림, GuardDuty(D)는 위협 탐지로 페일오버 제어와 무관하다. "명시적·헬스체크 비의존 페일오버 + 준비 점검" = ARC. (참고: Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객만 쓸 수 있고, 신규 구성은 ARC Region switch·라우팅 컨트롤을 쓴다. 시험 키워드로는 여전히 "ARC = 라우팅 컨트롤 + Readiness Check"로 나온다.)
+해설: Route 53 ARC는 헬스 체크에 의존하지 않고 운영자가 라우팅 컨트롤로 "리전 트래픽 100%/0%"를 즉시 전환하며, Readiness Check로 보조 리전의 용량·쿼터·설정 준비 상태를 상시 점검한다. 5개 리전 클러스터로 동작해 장애 중에도 제어가 살아 있다. Failover 정책 단독(B)은 헬스 체크 기반이라 명시적 제어가 아니고, CloudWatch Alarm(A)은 임계값 알림, GuardDuty(D)는 위협 탐지로 페일오버 제어와 무관하다. "명시적·헬스체크 비의존 페일오버 + 준비 점검" = ARC. (참고: Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객만 쓸 수 있고, 신규 구성은 ARC Region switch·라우팅 컨트롤을 쓴다. 시험 키워드로는 여전히 "ARC = 라우팅 컨트롤 + Readiness Check"로 나온다.)
 
 ---
 
 **문제 11.** 한 회사가 Oracle 데이터베이스를 Aurora PostgreSQL로 옮기되 다운타임을 수 분 이내로 최소화하려 한다. 그런데 마이그레이션 시작 후 CDC가 변경을 따라잡지 못한다. 올바른 접근과 문제 원인의 조합은?
 
-A) SCT+DMS(Full Load+CDC) 사용 / 원본 DB의 트랜잭션 로그가 비활성이거나 보존이 짧음
-B) Snowball 사용 / 네트워크 대역폭 부족
-C) DataSync 사용 / 스케줄 미설정
-D) MGN 사용 / 블록 복제 실패
+A) DataSync 사용 / 스케줄 미설정
+B) SCT+DMS(Full Load+CDC) 사용 / 원본 DB의 트랜잭션 로그가 비활성이거나 보존이 짧음
+C) MGN 사용 / 블록 복제 실패
+D) Snowball 사용 / 네트워크 대역폭 부족
 
-**정답: A**
+**정답: B**
 
-해설: Oracle→Aurora PostgreSQL은 엔진이 다른 Heterogeneous라 SCT로 스키마를 먼저 변환하고 DMS의 Full Load + CDC로 무중단 전환한다. CDC는 원본의 트랜잭션 로그(redo/WAL)를 읽어 변경을 재구성하므로, 그 로그가 비활성이거나 보존 기간이 짧으면 변경을 따라잡지 못한다 — 해결책은 로그 활성화와 보존 기간 연장이다. B·C·D는 DB 무중단 마이그레이션의 도구·원인이 아니다. "엔진 다름+다운타임 최소"의 정답 도구와 CDC=로그 기반 복제 원리를 함께 묻는 복합 문제다.
+해설: Oracle→Aurora PostgreSQL은 엔진이 다른 Heterogeneous라 SCT로 스키마를 먼저 변환하고 DMS의 Full Load + CDC로 무중단 전환한다. CDC는 원본의 트랜잭션 로그(redo/WAL)를 읽어 변경을 재구성하므로, 그 로그가 비활성이거나 보존 기간이 짧으면 변경을 따라잡지 못한다 — 해결책은 로그 활성화와 보존 기간 연장이다. D·A·C는 DB 무중단 마이그레이션의 도구·원인이 아니다. "엔진 다름+다운타임 최소"의 정답 도구와 CDC=로그 기반 복제 원리를 함께 묻는 복합 문제다.
 
 ---
 
 **문제 12.** 한 회사가 단일 AZ 장애에도 RDS의 쓰기가 무중단이고 RPO가 0이어야 하며, 동시에 us-east-1 리전 전체 장애에도 다른 리전에서 서비스를 이어가야 한다. 가장 적절한 조합은?
 
-A) RDS Multi-AZ만 구성해 동일 리전 내 Standby로 복제
-B) Cross-Region Read Replica만 구성해 다른 리전으로 비동기 복제
+A) Backup & Restore만 사용해 스냅샷을 다른 리전에 복사
+B) RDS Multi-AZ만 구성해 동일 리전 내 Standby로 복제
 C) RDS Multi-AZ + Aurora Global 또는 Cross-Region 복제 조합
-D) Backup & Restore만 사용해 스냅샷을 다른 리전에 복사
+D) Cross-Region Read Replica만 구성해 다른 리전으로 비동기 복제
 
 **정답: C**
 
-해설: AZ 장애 무중단·RPO 0은 동기 복제인 Multi-AZ가 충족하고(같은 리전 내 HA), 리전 전체 장애는 반드시 리전 경계를 넘는 복제(Aurora Global Database 또는 Cross-Region 복제)가 있어야 견딘다 — 두 요구는 서로 다른 격리 수준이라 둘을 결합해야 한다. Multi-AZ만(A)은 리전 장애에 무력하고, Cross-Region RR만(B)은 비동기라 RPO 0이 아니며 자동 AZ 페일오버도 없고, Backup-Restore만(D)은 RPO 0·무중단을 못 준다. "AZ HA + 리전 DR을 동시에 요구"하면 두 메커니즘을 겹쳐야 한다는 Day 1의 핵심이다.
+해설: AZ 장애 무중단·RPO 0은 동기 복제인 Multi-AZ가 충족하고(같은 리전 내 HA), 리전 전체 장애는 반드시 리전 경계를 넘는 복제(Aurora Global Database 또는 Cross-Region 복제)가 있어야 견딘다 — 두 요구는 서로 다른 격리 수준이라 둘을 결합해야 한다. Multi-AZ만(B)은 리전 장애에 무력하고, Cross-Region RR만(D)은 비동기라 RPO 0이 아니며 자동 AZ 페일오버도 없고, Backup-Restore만(A)은 RPO 0·무중단을 못 준다. "AZ HA + 리전 DR을 동시에 요구"하면 두 메커니즘을 겹쳐야 한다는 Day 1의 핵심이다.
 
 ---
 

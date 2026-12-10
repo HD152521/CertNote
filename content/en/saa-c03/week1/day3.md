@@ -240,13 +240,13 @@ Today's core points are three. First, STS is the origin of all temporary credent
 
 **Question 1.** An external SaaS monitoring tool wants to read CloudWatch logs in my AWS account. What is the most appropriate measure to prevent a Confused Deputy attack?
 
-A) Provide an Access Key to the SaaS
-B) Cross-Account Role + adding an External ID condition
-C) Share root credentials
-D) Allow S3 public access
+A) Allow S3 public access
+B) Provide an Access Key to the SaaS
+C) Cross-Account Role + adding an External ID condition
+D) Share root credentials
 
-**Answer: B**
-Explanation: The security standard for SaaS integrations. The External ID is a pre-shared secret between us and the SaaS that prevents other SaaS customers from borrowing our Role even if they know its ARN. A has key rotation problems, C heads straight into a security incident, and D is irrelevant. All AWS Marketplace-certified ISVs mandate External IDs. As an additional safety net, there's also the pattern of adding `aws:SourceAccount` or `aws:SourceArn` to the Trust Policy's Condition. In particular, when an AWS service (SNS → Lambda, etc.) is the delegated caller, External ID doesn't apply, so `aws:SourceArn` is the de facto standard there.
+**Answer: C**
+Explanation: The security standard for SaaS integrations. The External ID is a pre-shared secret between us and the SaaS that prevents other SaaS customers from borrowing our Role even if they know its ARN. B has key rotation problems, D heads straight into a security incident, and A is irrelevant. All AWS Marketplace-certified ISVs mandate External IDs. As an additional safety net, there's also the pattern of adding `aws:SourceAccount` or `aws:SourceArn` to the Trust Policy's Condition. In particular, when an AWS service (SNS → Lambda, etc.) is the delegated caller, External ID doesn't apply, so `aws:SourceArn` is the de facto standard there.
 
 ---
 
@@ -264,13 +264,13 @@ Explanation: Enforce the `iam:PermissionsBoundary` condition on `iam:CreateRole`
 
 **Question 3.** What is the most secure credential method when deploying to AWS from GitHub Actions?
 
-A) Store an IAM User Access Key as a Secret
-B) Temporarily borrow a Role via OIDC federation
-C) Use a root Access Key
-D) Spin up an EC2 instance and deploy with SSH keys
+A) Spin up an EC2 instance and deploy with SSH keys
+B) Store an IAM User Access Key as a Secret
+C) Temporarily borrow a Role via OIDC federation
+D) Use a root Access Key
 
-**Answer: B**
-Explanation: OIDC federation borrows an AWS Role using a short-lived token issued by GitHub. With no long-lived credentials, exposure risk is zero. A is the structure where a leaked Secret leaks the key too, as in the Travis CI breach. C and D violate security best practices. Restricting the `sub` claim in the Trust Policy narrows access down to repo and branch, enabling precise permission separation as well. Beyond the exam, OIDC is solidifying as a standard requirement in compliance audits like SOC 2 and ISO 27001.
+**Answer: C**
+Explanation: OIDC federation borrows an AWS Role using a short-lived token issued by GitHub. With no long-lived credentials, exposure risk is zero. B is the structure where a leaked Secret leaks the key too, as in the Travis CI breach. D and A violate security best practices. Restricting the `sub` claim in the Trust Policy narrows access down to repo and branch, enabling precise permission separation as well. Beyond the exam, OIDC is solidifying as a standard requirement in compliance audits like SOC 2 and ISO 27001.
 
 ---
 

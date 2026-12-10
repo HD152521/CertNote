@@ -212,13 +212,13 @@ Week 3부터는 이 EC2 layer 위에 IAM·Lambda·DynamoDB·API Gateway·CodePip
 
 **문제 1.** 한 e-commerce 회사의 ALB + ASG production 시스템이 매일 오후 7시 sale 시작 시 first 5분간 RPS가 평소의 20배로 spike한다. Target Tracking(CPU 60%) scaling policy를 쓰는데 사용자들이 5xx를 받고 있다. 가장 적절한 개선은?
 
-A) ASG의 min size를 spike 피크 수준으로 상시 올려 항상 충분한 인스턴스를 유지
-B) Predictive/Scheduled Scaling으로 6:55에 desired를 미리 늘리고 Step Scaling 병행
-C) Target Tracking의 CPU 목표값을 30%로 낮춰 더 일찍 scale-out을 트리거
-D) ALB를 NLB로 교체해 L4에서 connection을 더 빠르게 분산
+A) Predictive/Scheduled Scaling으로 6:55에 desired를 미리 늘리고 Step Scaling 병행
+B) Target Tracking의 CPU 목표값을 30%로 낮춰 더 일찍 scale-out을 트리거
+C) ALB를 NLB로 교체해 L4에서 connection을 더 빠르게 분산
+D) ASG의 min size를 spike 피크 수준으로 상시 올려 항상 충분한 인스턴스를 유지
 
-**정답: B**
-해설: Target Tracking은 metric을 보고 반응형으로 조정하는데, 30초 단위 CloudWatch + scale-out에 인스턴스 boot 2-3분 = 총 3-5분 지연. 5분 spike에는 이미 늦었다. **Scheduled Scaling**으로 6:55에 desired를 미리 늘려두면(predictive scaling은 학습된 pattern이 있다면 자동) 인스턴스가 warmed up 상태에서 spike를 받음. + Step Scaling으로 spike 시 +5 같은 공격적 추가. C는 평소에 인스턴스 낭비. D는 ALB의 HTTP 기능을 잃음. 오답 분석: A) spike에는 견디나 23시간 동안 유휴 인스턴스 비용이 막대
+**정답: A**
+해설: Target Tracking은 metric을 보고 반응형으로 조정하는데, 30초 단위 CloudWatch + scale-out에 인스턴스 boot 2-3분 = 총 3-5분 지연. 5분 spike에는 이미 늦었다. **Scheduled Scaling**으로 6:55에 desired를 미리 늘려두면(predictive scaling은 학습된 pattern이 있다면 자동) 인스턴스가 warmed up 상태에서 spike를 받음. + Step Scaling으로 spike 시 +5 같은 공격적 추가. B는 평소에 인스턴스 낭비. C는 ALB의 HTTP 기능을 잃음. 오답 분석: D) spike에는 견디나 23시간 동안 유휴 인스턴스 비용이 막대
 
 ---
 
@@ -254,13 +254,13 @@ A라면 404. C/D는 169.254.169.254가 link-local이라 SG/NACL 통제 불가. �
 
 **문제 4.** 한 회사가 EC2를 두 대 운영하고 같은 디렉터리에서 read·write 해야 한다. 동시 access가 필요하고, 두 EC2가 다른 AZ에 있다. 가장 적절한 솔루션은?
 
-A) io2 EBS volume을 Multi-Attach로 두 EC2에 동시 attach하고 cluster file system을 구성
+A) 각 EC2에 Instance Store를 두고 데이터를 양방향 복제
 B) EFS file system을 두 EC2에 NFS로 마운트
-C) S3 버킷을 공유 저장소로 쓰고 두 EC2가 주기적으로 file sync
-D) 각 EC2에 Instance Store를 두고 데이터를 양방향 복제
+C) io2 EBS volume을 Multi-Attach로 두 EC2에 동시 attach하고 cluster file system을 구성
+D) S3 버킷을 공유 저장소로 쓰고 두 EC2가 주기적으로 file sync
 
 **정답: B**
-해설: EFS는 NFSv4.1 기반으로 multi-AZ 자동 복제, 수천 클라이언트 동시 access 지원. 일반 EBS Multi-Attach는 ① io1/io2만, ② 같은 AZ만, ③ cluster-aware FS 필요한 까다로운 제약. 두 AZ에 EC2가 있으므로 Multi-Attach는 불가능. C는 file system semantics가 아니라 object store. D는 호스트 종속. 오답 분석: A) Multi-Attach는 같은 AZ만 지원해 다른 AZ인 본 시나리오에 불가
+해설: EFS는 NFSv4.1 기반으로 multi-AZ 자동 복제, 수천 클라이언트 동시 access 지원. 일반 EBS Multi-Attach는 ① io1/io2만, ② 같은 AZ만, ③ cluster-aware FS 필요한 까다로운 제약. 두 AZ에 EC2가 있으므로 Multi-Attach는 불가능. D는 file system semantics가 아니라 object store. A는 호스트 종속. 오답 분석: C) Multi-Attach는 같은 AZ만 지원해 다른 AZ인 본 시나리오에 불가
 
 ---
 
@@ -278,24 +278,24 @@ D) Route 53 라우팅 정책으로 `/orders/*`와 `/users/*`를 각 서비스 IP
 
 **문제 6.** 한 EC2 인스턴스가 user-data 안에서 `aws s3 cp s3://bucket/app.tar.gz /opt/`를 호출하는데 `Unable to locate credentials` 에러가 발생한다. 가장 가능성 있는 원인은?
 
-A) 지정한 S3 버킷이 존재하지 않거나 객체 키가 틀림
+A) CLI의 default region이 버킷 region과 달라 endpoint resolution이 실패
 B) 인스턴스에 IAM Instance Profile이 attach 안 됨, 또는 그 Role에 `s3:GetObject` 권한이 없음
-C) CLI의 default region이 버킷 region과 달라 endpoint resolution이 실패
+C) 지정한 S3 버킷이 존재하지 않거나 객체 키가 틀림
 D) IMDSv2 토큰이 TTL 만료되어 자격증명 조회가 끊김
 
 **정답: B**
-해설: AWS CLI/SDK는 자격증명을 ① 명시적 access key, ② 환경변수, ③ ~/.aws/credentials, ④ IMDS의 인스턴스 프로파일 순으로 탐색한다. `Unable to locate credentials`는 그 어느 것도 못 찾았다는 의미. EC2 인스턴스는 보통 인스턴스 프로파일을 통해 IAM Role의 임시 자격증명을 받는데, 프로파일이 attach 안 됐거나 권한이 없으면 이 에러. A라면 `NoSuchBucket`, C라면 `endpoint not found` 비슷한 에러, D는 IMDSv2 토큰 만료 시 SDK가 자동 재발급(botocore 1.13+).
+해설: AWS CLI/SDK는 자격증명을 ① 명시적 access key, ② 환경변수, ③ ~/.aws/credentials, ④ IMDS의 인스턴스 프로파일 순으로 탐색한다. `Unable to locate credentials`는 그 어느 것도 못 찾았다는 의미. EC2 인스턴스는 보통 인스턴스 프로파일을 통해 IAM Role의 임시 자격증명을 받는데, 프로파일이 attach 안 됐거나 권한이 없으면 이 에러. C라면 `NoSuchBucket`, A라면 `endpoint not found` 비슷한 에러, D는 IMDSv2 토큰 만료 시 SDK가 자동 재발급(botocore 1.13+).
 
 ---
 
 **문제 7.** 한 회사가 production EC2의 EBS volume(미암호화 gp2)을 암호화하려고 한다. downtime을 최소화하려면?
 
 A) `modify-volume --encrypted` 명령으로 실행 중인 볼륨을 무중단으로 in-place 암호화
-B) snapshot을 암호화 복사해 새 volume을 만든 뒤 짧은 downtime에 교체
-C) AWS Support에 볼륨 암호화 변환을 케이스로 요청해 백엔드에서 처리받음
-D) 새 암호화 인스턴스를 만들고 rsync로 전체 데이터를 옮긴 뒤 cutover
+B) 새 암호화 인스턴스를 만들고 rsync로 전체 데이터를 옮긴 뒤 cutover
+C) snapshot을 암호화 복사해 새 volume을 만든 뒤 짧은 downtime에 교체
+D) AWS Support에 볼륨 암호화 변환을 케이스로 요청해 백엔드에서 처리받음
 
-**정답: B**
+**정답: C**
 해설: 표준 5단계 절차. 실행 중인 volume 직접 암호화 불가. 정확한 명령:
 ```bash
 aws ec2 create-snapshot --volume-id vol-original
@@ -303,7 +303,7 @@ aws ec2 copy-snapshot --source-snapshot-id snap-orig --encrypted --kms-key-id al
 aws ec2 create-volume --snapshot-id snap-encrypted --availability-zone same-az --volume-type gp3
 # 짧은 downtime: detach old, attach new
 ```
-대안: RDS라면 encrypted read replica 만들고 promote (거의 무중단). D는 데이터 동기화 위험. 오답 분석: A) modify-volume은 크기·타입·IOPS만 바꾸고 암호화 토글 옵션은 없음 / C) Support는 사용자 볼륨을 대신 암호화하지 않음 / D) 가능은 하나 대용량에서 동기화 시간·정합성 위험이 커 표준 절차가 아님
+대안: RDS라면 encrypted read replica 만들고 promote (거의 무중단). B는 데이터 동기화 위험. 오답 분석: A) modify-volume은 크기·타입·IOPS만 바꾸고 암호화 토글 옵션은 없음 / D) Support는 사용자 볼륨을 대신 암호화하지 않음 / B) 가능은 하나 대용량에서 동기화 시간·정합성 위험이 커 표준 절차가 아님
 
 ---
 
@@ -334,12 +334,12 @@ D) Route 53 weighted routing으로 AZ별 가중치를 줘 트래픽을 분산
 **문제 10.** 한 ML팀이 Lambda 함수에서 2GB ML 모델을 load해야 한다. Lambda layer 한도(250MB)를 초과한다. 가장 적절한 솔루션은?
 
 A) Lambda를 포기하고 모델을 미리 적재한 EC2/ASG에서 추론을 서비스
-B) Lambda에 EFS access point를 mount하고 EFS에 모델 파일 저장
-C) S3에 모델을 두고 각 cold start마다 2GB를 `/tmp`로 download
-D) 모델을 8-bit quantize해 250MB 아래로 줄여 Layer에 패키징
+B) S3에 모델을 두고 각 cold start마다 2GB를 `/tmp`로 download
+C) 모델을 8-bit quantize해 250MB 아래로 줄여 Layer에 패키징
+D) Lambda에 EFS access point를 mount하고 EFS에 모델 파일 저장
 
-**정답: B**
-해설: Lambda는 2020년부터 EFS 마운트 지원. EFS access point를 통해 같은 VPC + subnet에서 mount하면 함수 안에서 일반 파일 IO로 모델 access. ZIP/Layer 한도 우회. Cold start latency가 EFS mount 시간만큼 추가되지만 2GB download보다는 훨씬 빠름. C는 매 cold start에 2GB 다운로드 → latency 폭발. A는 serverless 장점 포기. D는 정확도 손실. 단 EFS access point + VPC config 필요.
+**정답: D**
+해설: Lambda는 2020년부터 EFS 마운트 지원. EFS access point를 통해 같은 VPC + subnet에서 mount하면 함수 안에서 일반 파일 IO로 모델 access. ZIP/Layer 한도 우회. Cold start latency가 EFS mount 시간만큼 추가되지만 2GB download보다는 훨씬 빠름. B는 매 cold start에 2GB 다운로드 → latency 폭발. A는 serverless 장점 포기. C는 정확도 손실. 단 EFS access point + VPC config 필요.
 
 ---
 
@@ -359,8 +359,8 @@ D) Security Group에 명시적 allow 규칙을 더 추가해 connection 처리 �
 
 A) Listener rule의 weighted forward로 두 target group에 traffic 분배, CodeDeploy가 weight 조정
 B) ALB를 Blue/Green 각각 하나씩 두 개 만들고 Route 53 weighted record로 전환 비율 조정
-C) NLB로 교체하고 source IP affinity로 기존 세션은 Blue, 신규는 Green으로 유도
-D) ALB sticky session(쿠키)으로 사용자를 Blue 또는 Green 한쪽에 고정해 유지
+C) ALB sticky session(쿠키)으로 사용자를 Blue 또는 Green 한쪽에 고정해 유지
+D) NLB로 교체하고 source IP affinity로 기존 세션은 Blue, 신규는 Green으로 유도
 
 **정답: A**
 해설: CodeDeploy의 Blue/Green deployment(ALB integration)는 listener의 weighted forward를 활용한다. 새 Green target group을 만들고, CodeDeploy가 listener rule의 forward action에 두 target group의 weight를 조정. 예: 시작 Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → 검증 후 Blue terminate. 단일 ALB에서 동작. CodeDeploy는 추가로 ASG에 새 인스턴스를 띄워 Green을 채움. B는 DNS TTL 때문에 즉각 전환 불가. C/D는 무관.

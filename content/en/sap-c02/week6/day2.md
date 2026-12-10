@@ -390,12 +390,12 @@ Total: ~$19,500 (about 20 million KRW)
 **Question 1.** How does the MGN Replication Agent capture the disk I/O of an on-premises server?
 
 A) It calls file system APIs to query the list of changed files
-B) It captures every block write with an OS kernel-level I/O intercept driver
-C) It periodically takes a full disk snapshot and compares it with the previous snapshot
-D) It installs app-level hooks to intercept DB transactions
+B) It installs app-level hooks to intercept DB transactions
+C) It captures every block write with an OS kernel-level I/O intercept driver
+D) It periodically takes a full disk snapshot and compares it with the previous snapshot
 
-**Answer: B**
-Explanation: MGN captures every block write with an OS kernel-level I/O intercept driver (Linux: block device layer, Windows: Filter Driver). It works regardless of the file system, app, or DB engine. File-level replication (A) has the inconsistency-during-copy problem. Periodic snapshots (C) were SMS's approach, and it has already been shut down. App-level hooks (D) would need a different implementation for each app, so they are not general-purpose.
+**Answer: C**
+Explanation: MGN captures every block write with an OS kernel-level I/O intercept driver (Linux: block device layer, Windows: Filter Driver). It works regardless of the file system, app, or DB engine. File-level replication (A) has the inconsistency-during-copy problem. Periodic snapshots (D) were SMS's approach, and it has already been shut down. App-level hooks (B) would need a different implementation for each app, so they are not general-purpose.
 
 ---
 
@@ -414,12 +414,12 @@ Explanation: The "Stalled" state occurs when replication Lag has grown severely 
 **Question 3.** What is the most important difference between Test Cutover and the real Cutover?
 
 A) Test Cutover uses a smaller instance type
-B) Test Cutover boots a test EC2 while the source server keeps running, whereas Cutover shuts down the source and completes the switch to production
+B) Test Cutover can be run only once
 C) Test Cutover does not apply encryption
-D) Test Cutover can be run only once
+D) Test Cutover boots a test EC2 while the source server keeps running, whereas Cutover shuts down the source and completes the switch to production
 
-**Answer: B**
-Explanation: Test Cutover boots a test EC2 from the Staging data without stopping the source server. Because the source keeps running, the test EC2 and the source run at the same time. If a problem is found after testing, you can terminate the test EC2, fix it, and retry. The real Cutover consists of the final sync → booting the production EC2 → DNS switch → shutting down the source, and you cannot go back to the source (although rollback is possible if you preserved the source). Test Cutover can be run repeatedly (D is wrong).
+**Answer: D**
+Explanation: Test Cutover boots a test EC2 from the Staging data without stopping the source server. Because the source keeps running, the test EC2 and the source run at the same time. If a problem is found after testing, you can terminate the test EC2, fix it, and retry. The real Cutover consists of the final sync → booting the production EC2 → DNS switch → shutting down the source, and you cannot go back to the source (although rollback is possible if you preserved the source). Test Cutover can be run repeatedly (B is wrong).
 
 ---
 

@@ -397,12 +397,12 @@ Consolidated Billing은 Org 가입만으로 자동 적용되며 RI/SP 공유로 
 **문제 1.** 100개 AWS 계정 + Okta IdP + 콘솔/CLI SSO 통합. 가장 적합한?
 
 A) 각 계정에 SAML IdP 등록
-B) IAM Identity Center + Okta (SCIM + SAML)
-C) Cognito Hosted UI
-D) Direct Connect + AD
+B) Cognito Hosted UI
+C) Direct Connect + AD
+D) IAM Identity Center + Okta (SCIM + SAML)
 
-**정답: B**
-해설: 멀티 계정 SSO = IDC. Okta는 SCIM(사용자 동기화) + SAML(인증)로 통합. 100개 계정 일괄 관리. C는 고객용. D는 네트워크 도구.
+**정답: D**
+해설: 멀티 계정 SSO = IDC. Okta는 SCIM(사용자 동기화) + SAML(인증)로 통합. 100개 계정 일괄 관리. B는 고객용. C는 네트워크 도구.
 
 ---
 

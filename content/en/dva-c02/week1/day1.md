@@ -149,24 +149,24 @@ Explanation: If you do not specify a Region, boto3 searches environment variable
 
 **Question 2.** A company uses an IAM role through IMDSv1 on its EC2 instances. The security team has asked to enforce IMDSv2 to counter SSRF attacks. What is the most accurate action?
 
-A) Remove the IAM role
+A) Move the instance to a different Region
 B) Set the instance metadata option to `HttpTokens=required`
-C) Move the instance to a different Region
+C) Remove the IAM role
 D) Block 169.254.169.254 in the Security Group
 
 **Answer: B**
-Explanation: With `MetadataOptions.HttpTokens=required`, every request that has not received a token via PUT is rejected. An SSRF attacker can generally only do GET, so metadata access is blocked. A would make the application unable to use IAM permissions, C is unrelated to the IMDSv1 problem, and D cannot work because 169.254.169.254 is a link-local address and cannot be controlled by an SG (SGs operate only on ENIs). In addition, setting `HttpPutResponseHopLimit=1` can also block metadata access from the container network.
+Explanation: With `MetadataOptions.HttpTokens=required`, every request that has not received a token via PUT is rejected. An SSRF attacker can generally only do GET, so metadata access is blocked. C would make the application unable to use IAM permissions, A is unrelated to the IMDSv1 problem, and D cannot work because 169.254.169.254 is a link-local address and cannot be controlled by an SG (SGs operate only on ENIs). In addition, setting `HttpPutResponseHopLimit=1` can also block metadata access from the container network.
 
 ---
 
 **Question 3.** How is the AZ in which a Lambda function runs determined?
 
-A) The developer specifies the AZ when defining the function
+A) It always runs in the Region's first AZ
 B) AWS automatically selects from the available AZs and the developer cannot control it
-C) A Lambda attached to a VPC runs in the AZ of the specified subnet, and a Lambda outside a VPC is distributed internally by AWS
-D) It always runs in the Region's first AZ
+C) The developer specifies the AZ when defining the function
+D) A Lambda attached to a VPC runs in the AZ of the specified subnet, and a Lambda outside a VPC is distributed internally by AWS
 
-**Answer: C**
+**Answer: D**
 Explanation: Lambda has no option to specify the AZ directly when creating a function. A Lambda not tied to a VPC (the default) is automatically distributed across the multi-AZ Lambda environment managed by AWS. A Lambda attached to a VPC (with `VpcConfig` set) runs in the AZ of the subnet where its ENI was created, so **you must specify subnets in multiple AZs to survive a single-AZ failure**. If you specify only a single-AZ subnet, Lambda invocations fail when that AZ goes down. Before 2019, VPC Lambda cold starts took 10 seconds or more because of ENI creation, but in September 2019 the introduction of Hyperplane ENI improved this to a structure where the ENI is created only on the first invocation and reused afterward.
 
 ---
@@ -197,13 +197,13 @@ Explanation: An S3 bucket's Region is fixed at creation and cannot be moved, and
 
 **Question 6.** Which of the following is NOT a "customer responsibility" area?
 
-A) A SQL injection vulnerability in Lambda function code
-B) Security patches for the MySQL engine of an RDS instance
-C) Configuring S3 bucket policies
-D) Guest OS patching on EC2
+A) Configuring S3 bucket policies
+B) Guest OS patching on EC2
+C) Security patches for the MySQL engine of an RDS instance
+D) A SQL injection vulnerability in Lambda function code
 
-**Answer: B**
-Explanation: RDS is PaaS, so patching the DB engine is AWS's responsibility. However, the customer can choose when to apply patches through the maintenance window. A is a code vulnerability, so it is always the customer's responsibility. C is IAM and resource policy, so it is always the customer's responsibility. D, because EC2 is IaaS, OS patching is the customer's responsibility (conversely, if you move the same workload to ECS Fargate, even the container host OS patching passes to AWS). If you memorize this pattern with the principle that "the higher the abstraction level, the higher the responsibility boundary moves," every variation of this question on the exam gets solved.
+**Answer: C**
+Explanation: RDS is PaaS, so patching the DB engine is AWS's responsibility. However, the customer can choose when to apply patches through the maintenance window. D is a code vulnerability, so it is always the customer's responsibility. A is IAM and resource policy, so it is always the customer's responsibility. B, because EC2 is IaaS, OS patching is the customer's responsibility (conversely, if you move the same workload to ECS Fargate, even the container host OS patching passes to AWS). If you memorize this pattern with the principle that "the higher the abstraction level, the higher the responsibility boundary moves," every variation of this question on the exam gets solved.
 
 ---
 

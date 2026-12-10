@@ -115,92 +115,92 @@ EC2 컴퓨팅 비용 최적화는 약정·시장·소유권·크기의 네 축�
 
 **문제 1.** 한 회사가 24/7로 돌아가는 웹 애플리케이션을 운영하는데, 향후 신세대 인스턴스로 자유롭게 옮기고 OS나 리전도 바꿀 가능성이 있다. 최대한의 비용 할인을 받으면서 이 유연성을 유지하려면?
 
-A) Standard Reserved Instance 3년
-B) Compute Savings Plan
-C) EC2 Instance Savings Plan
-D) Spot Instances
+A) EC2 Instance Savings Plan
+B) Standard Reserved Instance 3년
+C) Spot Instances
+D) Compute Savings Plan
 
-**정답: B**
+**정답: D**
 
-해설: Compute Savings Plan은 "시간당 $X 지출"을 약정하므로 인스턴스 패밀리·리전·OS·Tenancy를 모두 자유롭게 바꿔도 할인이 따라오고 Fargate·Lambda까지 커버한다(~66%). Standard RI(A)는 특정 타입에 못박혀 신세대 이전 시 약정이 무용지물이 된다. EC2 Instance SP(C)는 할인은 더 깊지만(~72%) 패밀리·리전이 고정돼 "자유로운 이전"이라는 요구에 맞지 않는다. Spot(D)은 24/7 안정 워크로드에 부적합하다 — 언제든 회수될 수 있기 때문이다.
+해설: Compute Savings Plan은 "시간당 $X 지출"을 약정하므로 인스턴스 패밀리·리전·OS·Tenancy를 모두 자유롭게 바꿔도 할인이 따라오고 Fargate·Lambda까지 커버한다(~66%). Standard RI(B)는 특정 타입에 못박혀 신세대 이전 시 약정이 무용지물이 된다. EC2 Instance SP(A)는 할인은 더 깊지만(~72%) 패밀리·리전이 고정돼 "자유로운 이전"이라는 요구에 맞지 않는다. Spot(C)은 24/7 안정 워크로드에 부적합하다 — 언제든 회수될 수 있기 때문이다.
 
 ---
 
 **문제 2.** 한 팀이 야간에 도는 머신러닝 학습 배치 작업을 운영한다. 작업은 체크포인트로 중단·재개가 가능하고, 비용을 최대한 낮추는 게 최우선이다. 가장 적합한 옵션은?
 
 A) On-Demand
-B) Reserved Instance 3년
+B) Convertible RI
 C) Spot Instances + Capacity Rebalancing
-D) Convertible RI
+D) Reserved Instance 3년
 
 **정답: C**
 
-해설: 체크포인트로 중단·재개 가능한 내결함성 배치는 Spot의 이상적 사용처로, 최대 90% 할인을 받는다. Capacity Rebalancing을 켜면 회수 임박 신호가 2분 알림보다 먼저 와 작업을 미리 옮길 시간을 번다. On-Demand(A)는 가장 비싸고, RI(B)/Convertible RI(D)는 24/7 안정 워크로드용 약정이라 "야간에만 도는 배치"에는 약정 시간 대부분이 낭비된다. 핵심 신호는 "체크포인트로 중단·재개 가능"이라는 내결함성 언급이다.
+해설: 체크포인트로 중단·재개 가능한 내결함성 배치는 Spot의 이상적 사용처로, 최대 90% 할인을 받는다. Capacity Rebalancing을 켜면 회수 임박 신호가 2분 알림보다 먼저 와 작업을 미리 옮길 시간을 번다. On-Demand(A)는 가장 비싸고, RI(D)/Convertible RI(B)는 24/7 안정 워크로드용 약정이라 "야간에만 도는 배치"에는 약정 시간 대부분이 낭비된다. 핵심 신호는 "체크포인트로 중단·재개 가능"이라는 내결함성 언급이다.
 
 ---
 
 **문제 3.** 한 회사가 RDS PostgreSQL 인스턴스를 24/7로 운영하며 비용을 1년 약정으로 줄이려 한다. 어떤 옵션을 써야 하는가?
 
-A) Compute Savings Plan
+A) Reserved Instance (RDS)
 B) EC2 Instance Savings Plan
-C) Reserved Instance (RDS)
+C) Compute Savings Plan
 D) Spot Instances
 
-**정답: C**
+**정답: A**
 
-해설: Compute/EC2 Savings Plans는 EC2·Fargate·Lambda라는 컴퓨팅 실행 계층만 커버하며, 시험에서 RDS·Redshift·ElastiCache·OpenSearch의 약정 할인은 Reserved Instance가 정답 키워드다. 따라서 정답은 RDS RI다. A·B는 Compute/EC2 SP가 RDS에 적용되지 않으므로 오답이고, D는 RDS가 Spot을 지원하지 않을뿐더러 데이터베이스를 회수 가능한 인스턴스에 올리는 것 자체가 부적절하다. "RDS"라는 단어가 보이면 SP가 아니라 RI를 떠올려야 한다. (참고: 2025년 12월 Database Savings Plans가 출시되어 현재는 DB용 SP도 존재하지만 Compute/EC2 SP와는 별개 상품이다.)
+해설: Compute/EC2 Savings Plans는 EC2·Fargate·Lambda라는 컴퓨팅 실행 계층만 커버하며, 시험에서 RDS·Redshift·ElastiCache·OpenSearch의 약정 할인은 Reserved Instance가 정답 키워드다. 따라서 정답은 RDS RI다. C·B는 Compute/EC2 SP가 RDS에 적용되지 않으므로 오답이고, D는 RDS가 Spot을 지원하지 않을뿐더러 데이터베이스를 회수 가능한 인스턴스에 올리는 것 자체가 부적절하다. "RDS"라는 단어가 보이면 SP가 아니라 RI를 떠올려야 한다. (참고: 2025년 12월 Database Savings Plans가 출시되어 현재는 DB용 SP도 존재하지만 Compute/EC2 SP와는 별개 상품이다.)
 
 ---
 
 **문제 4.** 한 팀이 Java와 Node.js 기반 컨테이너 워크로드를 ECS에서 운영 중이며, 코드 변경을 최소화하면서 컴퓨팅 단가를 낮추고 싶다. 가장 적합한 접근은?
 
 A) 인스턴스를 더 큰 타입으로 교체
-B) Graviton(ARM) 기반 인스턴스/Fargate로 전환
-C) 모든 워크로드를 Lambda로 재작성
-D) Dedicated Host로 전환
+B) 모든 워크로드를 Lambda로 재작성
+C) Dedicated Host로 전환
+D) Graviton(ARM) 기반 인스턴스/Fargate로 전환
 
-**정답: B**
+**정답: D**
 
-해설: Graviton은 ARM/RISC 아키텍처의 전력 효율과 AWS 수직 통합으로 최대 40% 가성비를 제공한다. Java·Node.js 같은 런타임 기반 언어는 ARM 버전 런타임만 쓰면 코드 변경 없이 동작하고, 컨테이너는 멀티아키텍처 이미지로 매끄럽게 전환되므로 "코드 변경 최소화" 조건에 부합한다. A는 비용을 오히려 늘리고, C는 대규모 재작성이라 "최소 변경"에 반하며, D는 라이선스 BYOL 용도이지 비용 절감 수단이 아니다.
+해설: Graviton은 ARM/RISC 아키텍처의 전력 효율과 AWS 수직 통합으로 최대 40% 가성비를 제공한다. Java·Node.js 같은 런타임 기반 언어는 ARM 버전 런타임만 쓰면 코드 변경 없이 동작하고, 컨테이너는 멀티아키텍처 이미지로 매끄럽게 전환되므로 "코드 변경 최소화" 조건에 부합한다. A는 비용을 오히려 늘리고, B는 대규모 재작성이라 "최소 변경"에 반하며, C는 라이선스 BYOL 용도이지 비용 절감 수단이 아니다.
 
 ---
 
 **문제 5.** 한 회사가 EC2 인스턴스들이 과대 프로비저닝됐는지 의심한다. 과거 사용 패턴을 ML로 분석해 각 인스턴스의 최적 타입·크기를 구체적으로 추천받으려면?
 
-A) Trusted Advisor
-B) Compute Optimizer
-C) Cost Explorer
-D) CloudWatch Alarm
+A) Cost Explorer
+B) CloudWatch Alarm
+C) Compute Optimizer
+D) Trusted Advisor
 
-**정답: B**
+**정답: C**
 
-해설: Compute Optimizer는 과거 CloudWatch 메트릭을 ML로 분석해 인스턴스별 최적 타입·크기와 예상 절감액을 구체적으로 권장한다(EC2·EBS·Lambda·ASG·ECS). Trusted Advisor(A)는 규칙 기반으로 "저활용 EC2" 같은 명백한 낭비만 임계값으로 잡고 정밀 right-sizing은 못 한다 — 둘은 보완 관계다. Cost Explorer(C)는 비용 가시화·예측 도구이고, CloudWatch Alarm(D)은 임계값 알림이지 right-sizing 추천 도구가 아니다. 메모리까지 정확히 보려면 CloudWatch Agent로 메모리 메트릭을 줘야 권장 정확도가 올라간다.
+해설: Compute Optimizer는 과거 CloudWatch 메트릭을 ML로 분석해 인스턴스별 최적 타입·크기와 예상 절감액을 구체적으로 권장한다(EC2·EBS·Lambda·ASG·ECS). Trusted Advisor(D)는 규칙 기반으로 "저활용 EC2" 같은 명백한 낭비만 임계값으로 잡고 정밀 right-sizing은 못 한다 — 둘은 보완 관계다. Cost Explorer(A)는 비용 가시화·예측 도구이고, CloudWatch Alarm(B)은 임계값 알림이지 right-sizing 추천 도구가 아니다. 메모리까지 정확히 보려면 CloudWatch Agent로 메모리 메트릭을 줘야 권장 정확도가 올라간다.
 
 ---
 
 **문제 6.** Spot 인스턴스로 프로덕션 워크로드를 운영하는데 잦은 인터럽션으로 가용성이 떨어진다. 인터럽션 자체를 가장 효과적으로 줄이는 할당 전략은?
 
-A) lowest-price 할당으로 가장 싼 풀만 사용
-B) capacity-optimized 할당 + 여러 인스턴스 타입/AZ 다양화
+A) capacity-optimized 할당 + 여러 인스턴스 타입/AZ 다양화
+B) On-Demand 입찰가를 최대로 설정
 C) 단일 인스턴스 타입으로 통일
-D) On-Demand 입찰가를 최대로 설정
+D) lowest-price 할당으로 가장 싼 풀만 사용
 
-**정답: B**
+**정답: A**
 
-해설: capacity-optimized 할당은 "지금 회수될 확률이 가장 낮은 용량 풀"을 골라 인터럽션 자체를 최소화하고, 여러 타입·AZ로 다양화하면 한 풀이 회수돼도 빠르게 대체된다. lowest-price(A)는 가장 싼 풀에 수요가 몰려 오히려 회수가 잦아지는 역설을 부른다. 단일 타입(C)은 다양화의 반대로 회수 시 대체 풀이 없어 위험하다. D는 현재 Spot이 입찰가 경매가 아니므로 회수 빈도와 무관하다 — 회수는 가격이 아니라 On-Demand 수요 회복으로 일어난다.
+해설: capacity-optimized 할당은 "지금 회수될 확률이 가장 낮은 용량 풀"을 골라 인터럽션 자체를 최소화하고, 여러 타입·AZ로 다양화하면 한 풀이 회수돼도 빠르게 대체된다. lowest-price(D)는 가장 싼 풀에 수요가 몰려 오히려 회수가 잦아지는 역설을 부른다. 단일 타입(C)은 다양화의 반대로 회수 시 대체 풀이 없어 위험하다. B는 현재 Spot이 입찰가 경매가 아니므로 회수 빈도와 무관하다 — 회수는 가격이 아니라 On-Demand 수요 회복으로 일어난다.
 
 ---
 
 **문제 7.** 한 아키텍트가 안정적 베이스라인 트래픽과 예측 불가능한 스파이크가 섞인 워크로드의 비용을 최적화하려 한다. 가장 적절한 결합 전략은?
 
-A) 전부 On-Demand로 통일
-B) 전부 3년 RI로 약정
-C) 베이스라인은 Savings Plan, 변동·스파이크는 On-Demand(+내결함 부분은 Spot)를 혼합
-D) 전부 Spot으로 운영
+A) 전부 Spot으로 운영
+B) 전부 On-Demand로 통일
+C) 전부 3년 RI로 약정
+D) 베이스라인은 Savings Plan, 변동·스파이크는 On-Demand(+내결함 부분은 Spot)를 혼합
 
-**정답: C**
+**정답: D**
 
-해설: 비용 최적화는 워크로드를 안정성·예측가능성으로 분해해 각각에 맞는 가격 모델을 입히는 포트폴리오 설계다. 24/7 베이스라인은 SP로 깊게 할인받고, 예측 불가능한 스파이크는 On-Demand로 유연하게 받으며, 내결함성 있는 부분은 Spot으로 절감한다. A는 베이스라인까지 비싼 On-Demand로 둬 낭비이고, B는 변동·스파이크까지 약정해 사용하지 않는 약정이 낭비되며, D는 안정성이 필요한 베이스라인을 회수 가능한 Spot에 올려 가용성을 해친다.
+해설: 비용 최적화는 워크로드를 안정성·예측가능성으로 분해해 각각에 맞는 가격 모델을 입히는 포트폴리오 설계다. 24/7 베이스라인은 SP로 깊게 할인받고, 예측 불가능한 스파이크는 On-Demand로 유연하게 받으며, 내결함성 있는 부분은 Spot으로 절감한다. B는 베이스라인까지 비싼 On-Demand로 둬 낭비이고, C는 변동·스파이크까지 약정해 사용하지 않는 약정이 낭비되며, A는 안정성이 필요한 베이스라인을 회수 가능한 Spot에 올려 가용성을 해친다.
 
 ---
 

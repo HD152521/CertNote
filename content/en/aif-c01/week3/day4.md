@@ -131,13 +131,13 @@ Explanation: Raising temperature increases selection of less probable tokens, po
 
 **Question 4.** Which of the following is the most critical use case (risky) for applying generative AI?
 
-A) Writing draft marketing copy  
-B) Summarizing documents, then having humans review  
+A) Code autocomplete suggestions  
+B) Writing draft marketing copy  
 C) Automatically making final loan approval/rejection decisions without human review  
-D) Code autocomplete suggestions  
+D) Summarizing documents, then having humans review  
 
 **Answer: C**  
-Explanation: Auto-finalizing loan approval/rejection without human review is high-risk because hallucination, bias, and non-determinism risks directly affect people's opportunities—requiring mandatory human oversight and governance. A, B, and D are drafts/assistance where humans can review and correct, relatively safer.
+Explanation: Auto-finalizing loan approval/rejection without human review is high-risk because hallucination, bias, and non-determinism risks directly affect people's opportunities—requiring mandatory human oversight and governance. B, D, and A are drafts/assistance where humans can review and correct, relatively safer.
 
 ---
 

@@ -96,85 +96,85 @@ SAP exam common mappings: (1) "extract receipts/invoices" → Textract AnalyzeEx
 
 **Question 1.** Employees must be able to search documents scattered across an internal wiki and SharePoint by asking natural-language questions such as "What was the travel expense reimbursement policy last year?", and per-document access permissions must be respected. Which service is the most appropriate?
 
-A) Amazon OpenSearch
-B) Amazon Kendra
-C) Amazon Athena
-D) S3 Select
+A) Amazon Athena
+B) S3 Select
+C) Amazon Kendra
+D) Amazon OpenSearch
 
-**Answer: B**
-Explanation: Kendra is an enterprise search service specialized in semantic (natural-language) search; it understands natural-language queries and supports connectors such as SharePoint and S3 along with document-level permissions (ACLs). A (OpenSearch) is fundamentally keyword/full-text search, with weak natural-language query and permission connectors (it is possible if you build vectors yourself, but managed natural-language search is Kendra). C and D are for structured-data queries, not document search. Trap: "natural-language queries + internal documents + permissions" is Kendra; "keyword/log search" is OpenSearch.
+**Answer: C**
+Explanation: Kendra is an enterprise search service specialized in semantic (natural-language) search; it understands natural-language queries and supports connectors such as SharePoint and S3 along with document-level permissions (ACLs). D (OpenSearch) is fundamentally keyword/full-text search, with weak natural-language query and permission connectors (it is possible if you build vectors yourself, but managed natural-language search is Kendra). A and B are for structured-data queries, not document search. Trap: "natural-language queries + internal documents + permissions" is Kendra; "keyword/log search" is OpenSearch.
 
 ---
 
 **Question 2.** You must automatically extract line items, amounts, and taxes from tens of thousands of supplier invoice PDFs per month. Which API is the most accurate and appropriate?
 
-A) Rekognition DetectText
-B) Textract AnalyzeExpense
-C) Comprehend
-D) Lambda + open-source Tesseract OCR
+A) Textract AnalyzeExpense
+B) Lambda + open-source Tesseract OCR
+C) Rekognition DetectText
+D) Comprehend
 
-**Answer: B**
-Explanation: Textract AnalyzeExpense is an API dedicated to receipts and invoices that structurally identifies line items, amounts, taxes, and vendors automatically. It is more accurate in the invoice domain than the general-purpose AnalyzeDocument or plain OCR. A (Rekognition DetectText) detects text in images and has no understanding of invoice structure. C (Comprehend) is for text understanding, not OCR/document extraction. D has a build burden and inferior accuracy. Trap: for invoices and receipts, the dedicated AnalyzeExpense is the correct answer.
+**Answer: A**
+Explanation: Textract AnalyzeExpense is an API dedicated to receipts and invoices that structurally identifies line items, amounts, taxes, and vendors automatically. It is more accurate in the invoice domain than the general-purpose AnalyzeDocument or plain OCR. C (Rekognition DetectText) detects text in images and has no understanding of invoice structure. D (Comprehend) is for text understanding, not OCR/document extraction. B has a build burden and inferior accuracy. Trap: for invoices and receipts, the dedicated AnalyzeExpense is the correct answer.
 
 ---
 
 **Question 3.** You want to analyze call center call recordings (audio files) to extract customer sentiment (positive/negative) and frequently mentioned topics. Which combination should you use?
 
-A) Polly + Comprehend
-B) Transcribe + Comprehend
+A) Connect only
+B) Polly + Comprehend
 C) Lex only
-D) Connect only
+D) Transcribe + Comprehend
 
-**Answer: B**
-Explanation: First convert the audio to text with Transcribe (STT), then use Comprehend for sentiment analysis (DetectSentiment) and topic extraction (topic modeling). A (Polly) is text-to-speech (TTS), which is the opposite direction. C (Lex) is a chatbot builder. D (Connect) is a contact center platform, not a standalone sentiment/topic analysis engine (Contact Lens uses Transcribe + Comprehend internally). Trap: audio analysis is Transcribe (to text) followed by Comprehend (analysis).
+**Answer: D**
+Explanation: First convert the audio to text with Transcribe (STT), then use Comprehend for sentiment analysis (DetectSentiment) and topic extraction (topic modeling). B (Polly) is text-to-speech (TTS), which is the opposite direction. C (Lex) is a chatbot builder. A (Connect) is a contact center platform, not a standalone sentiment/topic analysis engine (Contact Lens uses Transcribe + Comprehend internally). Trap: audio analysis is Transcribe (to text) followed by Comprehend (analysis).
 
 ---
 
 **Question 4.** You must identify and classify whether millions of objects stored in S3 buckets contain sensitive personal information (PII) in order to check regulatory compliance. Which service should you use?
 
-A) Comprehend DetectPiiEntities
-B) Amazon Macie
-C) Amazon Inspector
+A) Amazon Macie
+B) Amazon Inspector
+C) Comprehend DetectPiiEntities
 D) Amazon GuardDuty
 
-**Answer: B**
-Explanation: Macie is a data security and governance service that scans data stored in S3 to identify and classify PII and sensitive information and raises security alerts. A (Comprehend PII) detects PII in arbitrary text passed through its API and is not for bulk scanning of S3. C (Inspector) scans EC2/containers for vulnerabilities, and D (GuardDuty) is threat detection; neither relates to PII. Trap: if the target is S3, Macie; if it is arbitrary text, Comprehend.
+**Answer: A**
+Explanation: Macie is a data security and governance service that scans data stored in S3 to identify and classify PII and sensitive information and raises security alerts. C (Comprehend PII) detects PII in arbitrary text passed through its API and is not for bulk scanning of S3. B (Inspector) scans EC2/containers for vulnerabilities, and D (GuardDuty) is threat detection; neither relates to PII. Trap: if the target is S3, Macie; if it is arbitrary text, Comprehend.
 
 ---
 
 **Question 5.** You must automatically detect and block violent or adult content in photos uploaded by users. Which service/feature should you use?
 
-A) Rekognition Content Moderation
-B) Comprehend
-C) Macie
+A) Comprehend
+B) Macie
+C) Rekognition Content Moderation
 D) Textract
 
-**Answer: A**
-Explanation: Rekognition Content Moderation detects and classifies violent, adult, and inappropriate content in images and videos using pretrained models. B (Comprehend) is text NLP, C (Macie) is S3 PII, and D (Textract) is document OCR; all are unrelated to image content moderation. Trap: "inappropriate content in images/videos" is Rekognition Content Moderation.
+**Answer: C**
+Explanation: Rekognition Content Moderation detects and classifies violent, adult, and inappropriate content in images and videos using pretrained models. A (Comprehend) is text NLP, B (Macie) is S3 PII, and D (Textract) is document OCR; all are unrelated to image content moderation. Trap: "inappropriate content in images/videos" is Rekognition Content Moderation.
 
 ---
 
 **Question 6.** In a production environment made up of EC2, RDS, and Lambda, you want to automatically detect abnormal metrics and signs of failure and receive root causes and recommendations. Which service should you use?
 
 A) CloudWatch Alarm only
-B) Amazon DevOps Guru
-C) AWS Trusted Advisor
-D) AWS Config
+B) AWS Config
+C) Amazon DevOps Guru
+D) AWS Trusted Advisor
 
-**Answer: B**
-Explanation: DevOps Guru uses ML to automatically detect anomalous patterns in operational metrics and presents signs of failure, root causes, and recommendations; it is an operational anomaly detection service. A (CloudWatch Alarm) is a simple threshold-based alarm with no ML anomaly detection or root cause analysis. C (Trusted Advisor) checks best practices, and D (Config) evaluates configuration compliance; neither is operational anomaly detection. Trap: "automatic operational anomaly detection + root cause" is DevOps Guru.
+**Answer: C**
+Explanation: DevOps Guru uses ML to automatically detect anomalous patterns in operational metrics and presents signs of failure, root causes, and recommendations; it is an operational anomaly detection service. A (CloudWatch Alarm) is a simple threshold-based alarm with no ML anomaly detection or root cause analysis. D (Trusted Advisor) checks best practices, and B (Config) evaluates configuration compliance; neither is operational anomaly detection. Trap: "automatic operational anomaly detection + root cause" is DevOps Guru.
 
 ---
 
 **Question 7.** You must extract the objects, scenes, and text that appear in a one-hour lecture video. Processing takes several minutes. What is the correct invocation pattern?
 
 A) Call the Rekognition image synchronous API for every frame
-B) Rekognition Video asynchronous API (StartLabelDetection) + SNS notification
-C) Textract asynchronous API
+B) Textract asynchronous API
+C) Rekognition Video asynchronous API (StartLabelDetection) + SNS notification
 D) Comprehend batch job
 
-**Answer: B**
-Explanation: Analyzing a long video takes several minutes to tens of minutes, so a synchronous response is not possible; the standard pattern is to use the Rekognition Video asynchronous API (such as StartLabelDetection), which takes the video in S3, starts a job, and sends an SNS notification on completion. A (synchronous calls per frame) is inefficient and cannot track scenes or motion. C (Textract) is for document OCR. D (Comprehend) is for text analysis. Trap: "long video / large-volume processing" is asynchronous + SNS notification.
+**Answer: C**
+Explanation: Analyzing a long video takes several minutes to tens of minutes, so a synchronous response is not possible; the standard pattern is to use the Rekognition Video asynchronous API (such as StartLabelDetection), which takes the video in S3, starts a job, and sends an SNS notification on completion. A (synchronous calls per frame) is inefficient and cannot track scenes or motion. B (Textract) is for document OCR. D (Comprehend) is for text analysis. Trap: "long video / large-volume processing" is asynchronous + SNS notification.
 
 ---
 

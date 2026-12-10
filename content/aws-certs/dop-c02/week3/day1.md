@@ -458,12 +458,12 @@ D) 빌드 절차가 버전 관리되어 감사 가능하고, PR 리뷰를 통해
 
 **문제 7.** CodeBuild 빌드가 "컨테이너 안에서만" 재현되는 오류를 디버깅하는 가장 직접적인 방법은?
 
-A) CloudWatch Logs에서 에러 메시지를 검색한다
-B) `--debug-session-enabled` 옵션으로 빌드를 시작하고 SSM Session Manager로 컨테이너에 접속한다
-C) 빌드 프로젝트를 삭제하고 재생성한다
+A) 빌드 프로젝트를 삭제하고 재생성한다
+B) CloudWatch Logs에서 에러 메시지를 검색한다
+C) `--debug-session-enabled` 옵션으로 빌드를 시작하고 SSM Session Manager로 컨테이너에 접속한다
 D) IAM Role을 AdministratorAccess로 바꾼다
 
-**정답: B**
+**정답: C**
 해설: Debug Session은 빌드 컨테이너가 특정 페이즈에서 멈추고 7시간 동안 SSM Session Manager로 접속할 수 있게 한다. 컨테이너 내부에서 직접 명령을 실행하고 환경 변수, 파일 시스템 상태, 네트워크 연결을 확인할 수 있다. 로컬 Local Build는 개발자 머신에서 동일 buildspec을 실행하는 방법으로, 두 가지 모두 표준 디버깅 도구다.
 
 ---

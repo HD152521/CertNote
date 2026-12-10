@@ -281,24 +281,24 @@ Explanation: Frequent access until 6 months (180 days) after a visit → keep it
 **Question 3.** Under SEC regulations, financial transaction records must be retained for 7 years, non-modifiable and non-deletable. No one, including the AWS root account, must be able to delete the data. How do you configure it?
 
 A) S3 Versioning + MFA Delete
-B) S3 Object Lock Governance Mode, Retention Period 7 years
-C) S3 Object Lock Compliance Mode, Retention Period 7 years
-D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+B) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+C) S3 Object Lock Governance Mode, Retention Period 7 years
+D) S3 Object Lock Compliance Mode, Retention Period 7 years
 
-**Answer: C**
+**Answer: D**
 Explanation: In Compliance Mode, no one — including the root account — can delete an object or modify the lock during the set period. It meets SEC Rule 17a-4's WORM (Write Once, Read Many) requirement and is certified by Cohasset Associates. In Governance Mode, a holder of the `s3:BypassGovernanceRetention` permission can delete, so it fails the "no one can" requirement. MFA Delete is for accident prevention, not legal WORM. A Bucket Policy Deny can be bypassed by modifying the policy itself.
 
 ---
 
 **Question 4.** A data-analytics team's EC2 processes sensitive customer data in an S3 data lake. The security team requires two things: (1) prevent S3 data exfiltration over the internet, and (2) prevent the analytics EC2 from accessing any S3 outside the approved data-lake bucket. How do you configure it?
 
-A) A policy on the EC2 IAM role allowing only a specific bucket + NAT Gateway
+A) Enable BPA on the S3 bucket + CloudFront OAC
 B) VPC Gateway Endpoint for S3 + Endpoint policy (approved buckets only) + S3 bucket policy (allow only from that VPC Endpoint)
-C) Enable BPA on the S3 bucket + CloudFront OAC
-D) AWS PrivateLink for S3 + Security Group restriction
+C) AWS PrivateLink for S3 + Security Group restriction
+D) A policy on the EC2 IAM role allowing only a specific bucket + NAT Gateway
 
 **Answer: B**
-Explanation: A VPC Gateway Endpoint provides a path to access S3 directly without the internet (no cost). Allowing only approved buckets in the Endpoint policy blocks access to other S3 buckets (including other accounts). Allowing only this Endpoint via the `aws:SourceVpce` condition in the S3 bucket policy also blocks access over the internet. A goes through the NAT Gateway, so it accesses S3 over the internet, leaving the possibility of data exfiltration. IAM policy alone can't block paths outside the Endpoint. C is a static-content distribution pattern.
+Explanation: A VPC Gateway Endpoint provides a path to access S3 directly without the internet (no cost). Allowing only approved buckets in the Endpoint policy blocks access to other S3 buckets (including other accounts). Allowing only this Endpoint via the `aws:SourceVpce` condition in the S3 bucket policy also blocks access over the internet. D goes through the NAT Gateway, so it accesses S3 over the internet, leaving the possibility of data exfiltration. IAM policy alone can't block paths outside the Endpoint. A is a static-content distribution pattern.
 
 ---
 
@@ -328,25 +328,25 @@ Explanation: Sorting query parameters alphabetically is simple string manipulati
 
 **Question 7.** A startup stores user files in S3. Data is small initially but is expected to grow to hundreds of TB in 3 years. It's hard to predict each file's access frequency, and the team is small with no capacity for manual lifecycle management. What is the most suitable storage strategy?
 
-A) Store all files in Standard and add Lifecycle later
-B) Store all files in the Intelligent-Tiering storage class + a Lifecycle to clean up incomplete multipart
-C) Store directly in Standard-IA
-D) Store in Glacier Instant Retrieval
+A) Store all files in the Intelligent-Tiering storage class + a Lifecycle to clean up incomplete multipart
+B) Store directly in Standard-IA
+C) Store in Glacier Instant Retrieval
+D) Store all files in Standard and add Lifecycle later
 
-**Answer: B**
-Explanation: Unpredictable access pattern + no capacity for manual management = Intelligent-Tiering. It automatically moves between Frequent/Infrequent Access to optimize cost and reverts with no retrieval cost. However, incomplete multipart uploads are billed like Standard even under Intelligent-Tiering, so an `AbortIncompleteMultipartUpload: 7 days` Lifecycle is a must-have additional setting. A risks forgetting the manual addition and wasting cost in the meantime. C incurs retrieval cost on frequently accessed files. D allows ms retrieval, but while its storage cost is cheaper than Standard, its cost is high with frequent access.
+**Answer: A**
+Explanation: Unpredictable access pattern + no capacity for manual management = Intelligent-Tiering. It automatically moves between Frequent/Infrequent Access to optimize cost and reverts with no retrieval cost. However, incomplete multipart uploads are billed like Standard even under Intelligent-Tiering, so an `AbortIncompleteMultipartUpload: 7 days` Lifecycle is a must-have additional setting. D risks forgetting the manual addition and wasting cost in the meantime. B incurs retrieval cost on frequently accessed files. C allows ms retrieval, but while its storage cost is cheaper than Standard, its cost is high with frequent access.
 
 ---
 
 **Question 8.** A company encrypts data in an S3 bucket with a KMS key (SSE-KMS). A data-analytics system reads 5,000 S3 objects per second, and KMS API call costs are 5x higher than expected. How do you reduce cost while keeping encryption?
 
-A) Change the encryption method to SSE-S3
-B) Enable S3 Bucket Keys
+A) Enable S3 Bucket Keys
+B) Create the KMS key in a different region
 C) Decrypt the data and store it in a cache
-D) Create the KMS key in a different region
+D) Change the encryption method to SSE-S3
 
-**Answer: B**
-Explanation: Bucket Keys generate a Bucket Key (temporary key) from KMS and cache it at the S3 level. Instead of calling KMS on every object request, DEKs are generated from the Bucket Key, reducing the number of KMS calls by up to 99%. SSE-KMS's audit trail (CloudTrail) and key-management features are retained as is. A loses the CloudTrail audit trail and fails the compliance requirement. C carries the security risk of keeping plaintext data in a cache. D doesn't change the number of KMS calls even in a different region.
+**Answer: A**
+Explanation: Bucket Keys generate a Bucket Key (temporary key) from KMS and cache it at the S3 level. Instead of calling KMS on every object request, DEKs are generated from the Bucket Key, reducing the number of KMS calls by up to 99%. SSE-KMS's audit trail (CloudTrail) and key-management features are retained as is. D loses the CloudTrail audit trail and fails the compliance requirement. C carries the security risk of keeping plaintext data in a cache. B doesn't change the number of KMS calls even in a different region.
 
 ---
 
@@ -388,11 +388,11 @@ Explanation: OAC works only with an S3 REST endpoint (`bucket.s3.region.amazonaw
 **Question 11.** A company wants to apply KMS encryption to all data in an S3 bucket and block uploads of unencrypted objects. How do you configure it?
 
 A) Setting the S3 bucket default encryption to SSE-KMS automatically encrypts all objects
-B) S3 bucket default encryption SSE-KMS + a bucket policy that Denies requests without the `s3:x-amz-server-side-encryption-aws:kms` header
+B) Block unencrypted S3 PutObject with an SCP
 C) Reject requests without encryption in the KMS key policy
-D) Block unencrypted S3 PutObject with an SCP
+D) S3 bucket default encryption SSE-KMS + a bucket policy that Denies requests without the `s3:x-amz-server-side-encryption-aws:kms` header
 
-**Answer: B**
+**Answer: D**
 Explanation: Setting only S3 default encryption still auto-encrypts objects uploaded without encryption as SSE-S3 (with an S3-managed key, not KMS). To enforce SSE-KMS, the bucket policy must Deny requests where the `x-amz-server-side-encryption` header is not `aws:kms`. Without this policy, the bucket accepts uploads even if the client uses SSE-S3 or no encryption. A alone does not enforce SSE-KMS.
 
 ---

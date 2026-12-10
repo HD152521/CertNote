@@ -438,13 +438,13 @@ D) ECR Enhanced Scanning (Inspector v2 통합) 활성화
 
 **문제 4.** "Shift Left" 원칙에 가장 부합하는 조치는?
 
-A) 프로덕션 배포 후 staging에서 DAST 기반 사후 침투 테스트를 정기 수행
-B) IDE/PR 단계에서 SAST·SCA·시크릿 스캔 자동화
-C) 릴리스 게이트로 보안팀이 분기에 한 번 전체 코드베이스를 수동 점검
-D) 버그 바운티를 운영해 외부 연구자에게 취약점을 보고받아 대응
+A) 릴리스 게이트로 보안팀이 분기에 한 번 전체 코드베이스를 수동 점검
+B) 버그 바운티를 운영해 외부 연구자에게 취약점을 보고받아 대응
+C) 프로덕션 배포 후 staging에서 DAST 기반 사후 침투 테스트를 정기 수행
+D) IDE/PR 단계에서 SAST·SCA·시크릿 스캔 자동화
 
-**정답: B**
-해설: Shift Left = 보안 검사를 SDLC 앞 단계로 이동. PR/IDE 단계가 가장 빠르고, 사고 비용도 그 단계에서 가장 낮다(IBM Cost of a Data Breach Report: 코드 작성 단계 수정 비용은 prod 사고의 1/100). A는 right shift, C는 시간 간격이 너무 김, D는 reactive.
+**정답: D**
+해설: Shift Left = 보안 검사를 SDLC 앞 단계로 이동. PR/IDE 단계가 가장 빠르고, 사고 비용도 그 단계에서 가장 낮다(IBM Cost of a Data Breach Report: 코드 작성 단계 수정 비용은 prod 사고의 1/100). C는 right shift, A는 시간 간격이 너무 김, B는 reactive.
 
 ---
 
@@ -480,13 +480,13 @@ D) B와 C 모두 가능
 
 **문제 7.** SBOM(Software Bill of Materials) 생성·관리에 적합한 도구는?
 
-A) Syft / CycloneDX / SPDX
-B) CloudTrail
-C) AWS Config
-D) Trusted Advisor
+A) CloudTrail
+B) Trusted Advisor
+C) Syft / CycloneDX / SPDX
+D) AWS Config
 
-**정답: A**
-해설: SBOM은 표준 형식(CycloneDX, SPDX, SWID). Syft가 OSS 생성 도구. Trivy도 SBOM 생성 지원. CodeArtifact는 패키지 저장소지 SBOM 생성기는 아님. US EO 14028(2021)로 연방 정부 납품 시 SBOM이 사실상 의무화됨. 오답 분석: B) API 호출 이력을 모아 빌드에 포함된 구성요소 목록을 재구성 / C) 리소스 구성 스냅샷으로 의존성 인벤토리를 관리 / D) 보안·비용 체크로 의존성 취약점 목록을 보고
+**정답: C**
+해설: SBOM은 표준 형식(CycloneDX, SPDX, SWID). Syft가 OSS 생성 도구. Trivy도 SBOM 생성 지원. CodeArtifact는 패키지 저장소지 SBOM 생성기는 아님. US EO 14028(2021)로 연방 정부 납품 시 SBOM이 사실상 의무화됨. 오답 분석: A) API 호출 이력을 모아 빌드에 포함된 구성요소 목록을 재구성 / D) 리소스 구성 스냅샷으로 의존성 인벤토리를 관리 / B) 보안·비용 체크로 의존성 취약점 목록을 보고
 
 ---
 
@@ -540,13 +540,13 @@ D) GitHub-hosted Actions runner만 사용해 빌드 인프라 관리 부담을 A
 
 **문제 12.** 한 보안팀이 "PR 단계에서 보안 게이트가 너무 많아 개발자들이 우회한다"는 보고를 받았다. 가장 적절한 대응은?
 
-A) PR 단계 보안 게이트를 모두 제거하고 검사를 배포 후 단계로 옮겨 개발 속도를 회복
-B) Risk-based gating — Critical/High만 PR 차단, Medium/Low는 알림만 + 주간 추적 + 자동 fix PR(Dependabot/Snyk) 도입
-C) 모든 finding을 보안팀이 사람이 직접 검토해 차단 여부를 건별로 판단
-D) PR 단계 검사를 끄고 Production 런타임(GuardDuty 등)에서만 위협을 탐지
+A) 모든 finding을 보안팀이 사람이 직접 검토해 차단 여부를 건별로 판단
+B) PR 단계 검사를 끄고 Production 런타임(GuardDuty 등)에서만 위협을 탐지
+C) PR 단계 보안 게이트를 모두 제거하고 검사를 배포 후 단계로 옮겨 개발 속도를 회복
+D) Risk-based gating — Critical/High만 PR 차단, Medium/Low는 알림만 + 주간 추적 + 자동 fix PR(Dependabot/Snyk) 도입
 
-**정답: B**
-해설: **Alert fatigue + 우회**는 보안 자동화의 가장 흔한 실패 패턴이다. 정답은 "더 많은 게이트"가 아니라 "더 똑똑한 게이트"다. Risk-based gating은 ① CVSS 점수 기반 분류(Critical 9.0+, High 7.0+만 차단) ② 자동 fix PR로 개발자 부담 최소화 ③ Medium/Low는 dashboard로 추적하되 머지는 허용. Inspector Code Security 또는 Snyk에 Dependabot을 조합하는 식으로 구현한다. A·D는 보안 후퇴, C는 자동화 본질 부정.
+**정답: D**
+해설: **Alert fatigue + 우회**는 보안 자동화의 가장 흔한 실패 패턴이다. 정답은 "더 많은 게이트"가 아니라 "더 똑똑한 게이트"다. Risk-based gating은 ① CVSS 점수 기반 분류(Critical 9.0+, High 7.0+만 차단) ② 자동 fix PR로 개발자 부담 최소화 ③ Medium/Low는 dashboard로 추적하되 머지는 허용. Inspector Code Security 또는 Snyk에 Dependabot을 조합하는 식으로 구현한다. C·B는 보안 후퇴, A는 자동화 본질 부정.
 
 > 🎯 **시나리오**: 한 핀테크가 모든 finding을 PR 차단으로 설정했더니 개발자들이 "보안 게이트 우회용" 별도 브랜치 전략을 만들었다. 사후 분석에서 발견한 것은 ① alert의 80%가 false positive ② 우선순위가 없어 critical과 low가 같은 무게 ③ 개발자가 fix 방법을 모름. 해결책은 SAST 도구의 심각도 기반 자동 분류 + Snyk의 auto-PR + Critical만 차단하는 risk-based 정책으로 전환. PR 통과율이 12%에서 89%로, 평균 finding 해결 시간이 14일에서 1.2일로 개선됐다.
 

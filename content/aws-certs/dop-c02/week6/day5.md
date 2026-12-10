@@ -336,15 +336,15 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 
 EKS 클러스터에서 ECR Private 이미지를 pull하려는데 Pod가 `ImagePullBackOff` 상태다. 원인과 해결 방법으로 가장 적절한 것은?
 
-A) EKS Node IAM Role에 `ecr:GetAuthorizationToken`, `ecr:BatchGetImage` 권한 추가 또는 IRSA로 ServiceAccount에 ECR 권한 부여. Cross-Account ECR인 경우 ECR Repository Policy에 소스 계정 허용 추가
+A) Karpenter NodePool에 GPU 인스턴스 추가
 
-B) Pod CPU/메모리 Limit 증가
+B) Helm Chart의 values.yaml 수정
 
-C) Karpenter NodePool에 GPU 인스턴스 추가
+C) Pod CPU/메모리 Limit 증가
 
-D) Helm Chart의 values.yaml 수정
+D) EKS Node IAM Role에 `ecr:GetAuthorizationToken`, `ecr:BatchGetImage` 권한 추가 또는 IRSA로 ServiceAccount에 ECR 권한 부여. Cross-Account ECR인 경우 ECR Repository Policy에 소스 계정 허용 추가
 
-**정답: A**
+**정답: D**
 
 해설: `ImagePullBackOff`는 이미지 pull 권한 부족이 1순위 원인이다. EKS에서 ECR 접근은 Node IAM Role(모든 Pod 공유) 또는 IRSA(Pod별 개별 권한) 방식을 사용한다. Cross-Account ECR의 경우 추가로 ECR Repository Policy에서 소스 계정을 명시적으로 허용해야 한다. 이미지 이름 오타나 태그 미존재도 같은 증상이 나타나므로 URI 확인도 병행한다.
 

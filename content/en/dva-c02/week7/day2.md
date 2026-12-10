@@ -248,26 +248,26 @@ In the next post, we go one step deeper into RDS cost optimization and troublesh
 **Question 1.** A financial company must convert an unencrypted RDS MySQL instance in operation to KMS encryption while minimizing downtime. What is the correct procedure?
 
 A) In the console, "Modify" → turn on the Encryption toggle and apply immediately
-B) Create a snapshot → copy the snapshot with the encryption option → restore a new instance from the copied snapshot → switch the application endpoint
-C) Run `aws rds modify-db-instance --storage-encrypted`
-D) Turning on Multi-AZ encrypts it automatically
+B) Run `aws rds modify-db-instance --storage-encrypted`
+C) Turning on Multi-AZ encrypts it automatically
+D) Create a snapshot → copy the snapshot with the encryption option → restore a new instance from the copied snapshot → switch the application endpoint
 
-**Answer: B**
+**Answer: D**
 
-Explanation: RDS can set encryption only at creation time, so converting unencrypted to encrypted must go through the snapshot path. ① Create a snapshot of the existing instance ② Create an encrypted copy with the `copy-db-snapshot --kms-key-id` option ③ Restore a new instance from the copy with `restore-db-instance-from-db-snapshot` ④ Switch the application endpoint to the new instance (or switch gradually with Route 53 weighted routing). Downtime occurs only briefly at the endpoint switch. A) and C) are operations RDS does not support. D) Multi-AZ is an availability feature and has nothing to do with encryption.
+Explanation: RDS can set encryption only at creation time, so converting unencrypted to encrypted must go through the snapshot path. ① Create a snapshot of the existing instance ② Create an encrypted copy with the `copy-db-snapshot --kms-key-id` option ③ Restore a new instance from the copy with `restore-db-instance-from-db-snapshot` ④ Switch the application endpoint to the new instance (or switch gradually with Route 53 weighted routing). Downtime occurs only briefly at the endpoint switch. A) and B) are operations RDS does not support. C) Multi-AZ is an availability feature and has nothing to do with encryption.
 
 ---
 
 **Question 2.** A Lambda function connecting to RDS MySQL should not keep the password in code or environment variables. It is a low-frequency workload with about 100 invocations per hour. What is the most appropriate authentication method?
 
-A) Store the password in a Lambda environment variable (KMS encrypted)
-B) Store it in AWS Secrets Manager + Lambda fetches it
+A) Store it in AWS Secrets Manager + Lambda fetches it
+B) Parameter Store SecureString
 C) RDS IAM Database Authentication
-D) Parameter Store SecureString
+D) Store the password in a Lambda environment variable (KMS encrypted)
 
 **Answer: C**
 
-Explanation: ① The security goal is to eliminate the password itself ② With low frequency (100 per hour = 0.03 per second), the IAM token issuance load is negligible. C is the cleanest. B) is also a possible answer, but the password still exists and a rotation policy is needed. A) and D) expose it close to plaintext in environment variables/SSM, so they fail the "don't keep the password in code/environment" requirement. On the exam, "Lambda + RDS + avoid passwords + low frequency" is IAM authentication, and "high-frequency Lambda + connection stability" is answered by RDS Proxy + Secrets Manager.
+Explanation: ① The security goal is to eliminate the password itself ② With low frequency (100 per hour = 0.03 per second), the IAM token issuance load is negligible. C is the cleanest. A) is also a possible answer, but the password still exists and a rotation policy is needed. D) and B) expose it close to plaintext in environment variables/SSM, so they fail the "don't keep the password in code/environment" requirement. On the exam, "Lambda + RDS + avoid passwords + low frequency" is IAM authentication, and "high-frequency Lambda + connection stability" is answered by RDS Proxy + Secrets Manager.
 
 ---
 
@@ -287,26 +287,26 @@ Explanation: B is correct. Manual snapshots are kept even if the DB instance is 
 **Question 4.** On a running RDS PostgreSQL instance, a particular query suddenly became slow, and you need to find out "which wait event is the cause." What is the most suitable tool?
 
 A) The CloudWatch CPUUtilization graph
-B) The process list in Enhanced Monitoring
-C) Performance Insights
-D) VPC Flow Logs
+B) Performance Insights
+C) VPC Flow Logs
+D) The process list in Enhanced Monitoring
 
-**Answer: C**
+**Answer: B**
 
-Explanation: "Which wait event is the query stuck on" is information inside the DB engine, and Performance Insights is designed to answer exactly this question. PI's DBLoad chart shows active sessions as a stacked area by wait event (CPU, IO:DataFileRead, Lock:tuple, etc.). A) CloudWatch shows only instance-level metrics (CPU, IOPS) and cannot tell which query is responsible. B) Enhanced Monitoring is at the OS process level and does not show DB-internal wait events. D) Flow Logs show only network traffic.
+Explanation: "Which wait event is the query stuck on" is information inside the DB engine, and Performance Insights is designed to answer exactly this question. PI's DBLoad chart shows active sessions as a stacked area by wait event (CPU, IO:DataFileRead, Lock:tuple, etc.). A) CloudWatch shows only instance-level metrics (CPU, IOPS) and cannot tell which query is responsible. D) Enhanced Monitoring is at the OS process level and does not show DB-internal wait events. C) Flow Logs show only network traffic.
 
 ---
 
 **Question 5.** In RDS MySQL you want to change `binlog_format` from `ROW` to `STATEMENT`. You modified the value in the parameter group, but it was not applied immediately. What are the cause and the fix?
 
-A) Insufficient IAM permissions — add `rds:ModifyDBParameterGroup`
-B) `binlog_format` is a static parameter — the DB instance must be restarted
+A) Possible only on Aurora
+B) Insufficient IAM permissions — add `rds:ModifyDBParameterGroup`
 C) Possible only on Multi-AZ instances — cannot be changed on Single-AZ
-D) Possible only on Aurora
+D) `binlog_format` is a static parameter — the DB instance must be restarted
 
-**Answer: B**
+**Answer: D**
 
-Explanation: RDS parameters are of two kinds: **dynamic** (applied immediately) and **static** (require an instance restart). `binlog_format` is static, so after changing the parameter group you must run `aws rds reboot-db-instance`. The "Pending reboot" indicator in the console tells you about this situation. A) is not a permissions problem but a characteristic of how the engine behaves. C) and D) are unrelated.
+Explanation: RDS parameters are of two kinds: **dynamic** (applied immediately) and **static** (require an instance restart). `binlog_format` is static, so after changing the parameter group you must run `aws rds reboot-db-instance`. The "Pending reboot" indicator in the console tells you about this situation. B) is not a permissions problem but a characteristic of how the engine behaves. C) and A) are unrelated.
 
 ---
 
@@ -325,13 +325,13 @@ Explanation: When a DB instance is deleted, ① automated backups are deleted al
 
 **Question 7.** A healthcare SaaS stores PII (personally identifiable information) in RDS, and HIPAA audit requirements mean it must keep "who ran which queries" for 1 year. What is the most appropriate configuration?
 
-A) Enable Performance Insights
-B) Enable the Audit log and export it to CloudWatch Logs → set 1-year retention on a KMS-encrypted log group
-C) Enable Enhanced Monitoring
+A) Enable the Audit log and export it to CloudWatch Logs → set 1-year retention on a KMS-encrypted log group
+B) Enable Enhanced Monitoring
+C) Enable Performance Insights
 D) Use RDS Proxy logs
 
-**Answer: B**
+**Answer: A**
 
-Explanation: For audit requirements, the DB engine audit log is the answer. Enable it with the `MARIADB_AUDIT_PLUGIN` option group for MySQL, or the `pgaudit` extension for PostgreSQL. When exported to CloudWatch Logs, KMS encryption, IAM-based access control, and retention policies (such as 1 year) can all be applied as standard features. A) Performance Insights is a performance analysis tool, not an audit tool. C) Enhanced Monitoring is OS metrics only. D) RDS Proxy logs contain only connection metadata, not an audit of the query text.
+Explanation: For audit requirements, the DB engine audit log is the answer. Enable it with the `MARIADB_AUDIT_PLUGIN` option group for MySQL, or the `pgaudit` extension for PostgreSQL. When exported to CloudWatch Logs, KMS encryption, IAM-based access control, and retention policies (such as 1 year) can all be applied as standard features. C) Performance Insights is a performance analysis tool, not an audit tool. B) Enhanced Monitoring is OS metrics only. D) RDS Proxy logs contain only connection metadata, not an audit of the query text.
 
 ---

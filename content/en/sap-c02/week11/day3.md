@@ -108,31 +108,31 @@ SAP exam mapping: (1) "multi-account automated CIS/PCI checks + an integrated da
 
 **Question 1.** In an Organization of 30 accounts, you want to automatically check compliance with the CIS and PCI DSS standards and manage the findings of GuardDuty, Inspector, and Macie from a single dashboard. Which is the most suitable?
 
-A) Trusted Advisor
+A) Audit Manager
 
-B) Security Hub (Org delegated administrator)
+B) Trusted Advisor
 
-C) Audit Manager
+C) Security Hub (Org delegated administrator)
 
 D) Detective
 
-**Answer: B**
-Explanation: Security Hub automatically checks the CIS, PCI, NIST, and FSBP standards, consolidates all security service findings into ASFF, and manages all accounts in bulk from the Org delegated administrator. A (Trusted Advisor) checks general best practices and is not an integrated security standards (CIS/PCI) check or finding hub. C (Audit Manager) collects audit evidence and is not a real-time standards check or dashboard. D (Detective) is an incident investigation tool. Trap: "automated standards checks + a finding consolidation dashboard" is Security Hub.
+**Answer: C**
+Explanation: Security Hub automatically checks the CIS, PCI, NIST, and FSBP standards, consolidates all security service findings into ASFF, and manages all accounts in bulk from the Org delegated administrator. B (Trusted Advisor) checks general best practices and is not an integrated security standards (CIS/PCI) check or finding hub. A (Audit Manager) collects audit evidence and is not a real-time standards check or dashboard. D (Detective) is an incident investigation tool. Trap: "automated standards checks + a finding consolidation dashboard" is Security Hub.
 
 ---
 
 **Question 2.** GuardDuty detected suspected credential theft on an EC2 instance. You must investigate in depth, with a time-series graph, since when this instance communicated, with which credentials, and with which resources, to determine the root cause. Which is the most suitable?
 
-A) Manual log search in the CloudTrail console
+A) X-Ray
 
-B) Detective
+B) Manual log search in the CloudTrail console
 
-C) X-Ray
+C) Detective
 
 D) Macie
 
-**Answer: B**
-Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and GuardDuty findings to build a behavior graph, and visualizes relationships between entities and changes along the time axis to help investigate the root cause of an incident. You can jump straight to it from a GuardDuty finding. A (manual log search) requires a person to join multiple logs, so it is slow and easy to miss things. C (X-Ray) is application distributed tracing, not a security investigation. D (Macie) is S3 data classification. Trap: "time series of an incident, relationship visualization, root cause investigation" is Detective.
+**Answer: C**
+Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and GuardDuty findings to build a behavior graph, and visualizes relationships between entities and changes along the time axis to help investigate the root cause of an incident. You can jump straight to it from a GuardDuty finding. B (manual log search) requires a person to join multiple logs, so it is slow and easy to miss things. A (X-Ray) is application distributed tracing, not a security investigation. D (Macie) is S3 data classification. Trap: "time series of an incident, relationship visualization, root cause investigation" is Detective.
 
 ---
 
@@ -140,14 +140,14 @@ Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and G
 
 A) Security Hub
 
-B) Audit Manager
+B) Config
 
-C) Config
+C) Audit Manager
 
 D) Inspector
 
-**Answer: B**
-Explanation: Audit Manager automatically collects CloudTrail, Config, and Security Hub evidence for each control of a prebuilt framework such as HIPAA, accumulates it with timestamps, and generates an audit report. A (Security Hub) is a point-in-time standards check, not accumulation of continuous-compliance evidence over a period or report automation. C (Config) is an evaluation engine, not audit report packaging (it serves as an evidence source). D (Inspector) is vulnerability scanning. Trap: "automatic audit evidence collection + report" is Audit Manager, and "real-time checks" is Security Hub.
+**Answer: C**
+Explanation: Audit Manager automatically collects CloudTrail, Config, and Security Hub evidence for each control of a prebuilt framework such as HIPAA, accumulates it with timestamps, and generates an audit report. A (Security Hub) is a point-in-time standards check, not accumulation of continuous-compliance evidence over a period or report automation. B (Config) is an evaluation engine, not audit report packaging (it serves as an evidence source). D (Inspector) is vulnerability scanning. Trap: "automatic audit evidence collection + report" is Audit Manager, and "real-time checks" is Security Hub.
 
 ---
 
@@ -155,14 +155,14 @@ Explanation: Audit Manager automatically collects CloudTrail, Config, and Securi
 
 A) GuardDuty is disabled
 
-B) AWS Config is disabled, so the Config Rules that underpin the standards checks are not evaluated
+B) Macie is disabled
 
-C) Macie is disabled
+C) AWS Config is disabled, so the Config Rules that underpin the standards checks are not evaluated
 
 D) There is no CloudFront
 
-**Answer: B**
-Explanation: Many of Security Hub's standards checks are implemented internally as Config Rules. If Config is inactive, the related Config Rules cannot evaluate resources, so the check results become "No data." The fix is to enable Config in that account and Region. A and C only affect the integration of the findings of specific detection services and are not the foundation of standards checks. D is unrelated. Trap: the typical cause of "Security Hub checks show No data" is that Config is not enabled.
+**Answer: C**
+Explanation: Many of Security Hub's standards checks are implemented internally as Config Rules. If Config is inactive, the related Config Rules cannot evaluate resources, so the check results become "No data." The fix is to enable Config in that account and Region. A and B only affect the integration of the findings of specific detection services and are not the foundation of standards checks. D is unrelated. Trap: the typical cause of "Security Hub checks show No data" is that Config is not enabled.
 
 ---
 
@@ -170,26 +170,26 @@ Explanation: Many of Security Hub's standards checks are implemented internally 
 
 A) Athena over raw S3 CloudTrail logs (your own ETL)
 
-B) CloudTrail Lake
+B) Detective
 
-C) CloudWatch Logs Insights
+C) CloudTrail Lake
 
-D) Detective
+D) CloudWatch Logs Insights
 
-**Answer: B**
-Explanation: CloudTrail Lake is a managed data store that lets you query CloudTrail events directly with SQL, and it performs event investigation with arbitrary conditions most directly. A (Athena) is possible, but you carry the ETL burden of collecting the logs in S3 and building the tables and partitions yourself. C (Logs Insights) is a query for CloudWatch Logs and is not optimized for a CloudTrail event store. D (Detective) is strong at graph visualization and is not an ad hoc SQL query tool. Trap: "SQL queries over CloudTrail events" is CloudTrail Lake.
+**Answer: C**
+Explanation: CloudTrail Lake is a managed data store that lets you query CloudTrail events directly with SQL, and it performs event investigation with arbitrary conditions most directly. A (Athena) is possible, but you carry the ETL burden of collecting the logs in S3 and building the tables and partitions yourself. D (Logs Insights) is a query for CloudWatch Logs and is not optimized for a CloudTrail event store. B (Detective) is strong at graph visualization and is not an ad hoc SQL query tool. Trap: "SQL queries over CloudTrail events" is CloudTrail Lake.
 
 ---
 
 **Question 6.** You want to send all Security Hub findings in real time to an external SIEM (for example, Splunk) for integrated analysis in the SOC. Which is the most suitable configuration?
 
-A) Export to S3, then a nightly batch ETL
+A) Send a Config snapshot
 
-B) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
+B) A CloudWatch Metric alarm
 
-C) Send a Config snapshot
+C) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
 
-D) A CloudWatch Metric alarm
+D) Export to S3, then a nightly batch ETL
 
-**Answer: B**
-Explanation: Security Hub findings are normalized to ASFF and flow to EventBridge, and an EventBridge Rule sends them to Kinesis Data Firehose or Lambda to deliver them to the SIEM in real time. Because of the single ASFF schema, SIEM parsing is consistent. A (nightly batch) is not real time and has a large operational burden. C (Config snapshot) is a configuration snapshot, not a security finding stream. D (Metric alarm) is a threshold notification, not a transfer of all findings. Trap: "real-time finding delivery to a SIEM" is EventBridge-based streaming.
+**Answer: C**
+Explanation: Security Hub findings are normalized to ASFF and flow to EventBridge, and an EventBridge Rule sends them to Kinesis Data Firehose or Lambda to deliver them to the SIEM in real time. Because of the single ASFF schema, SIEM parsing is consistent. D (nightly batch) is not real time and has a large operational burden. A (Config snapshot) is a configuration snapshot, not a security finding stream. B (Metric alarm) is a threshold notification, not a transfer of all findings. Trap: "real-time finding delivery to a SIEM" is EventBridge-based streaming.

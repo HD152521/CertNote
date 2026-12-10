@@ -142,12 +142,12 @@ Explanation: "Minimal operational burden" is the direct-answer keyword for Opera
 
 **Question 2.** "RTO of 5 minutes + Multi-Region". Which pillar?
 
-A) Performance
-B) Reliability
-C) Cost
-D) Security
+A) Reliability
+B) Security
+C) Performance
+D) Cost
 
-**Answer: B**
+**Answer: A**
 Explanation: RTO, RPO, Multi-Region, and DR are the core of Reliability. A 5-minute RTO requires Warm Standby or better (the RTO of Backup/Restore is several hours).
 
 ---
@@ -191,11 +191,11 @@ Explanation: The key to "verifying" recovery procedures is injecting real failur
 **Question 6.** "Administrators connect to production EC2 for debugging without SSH". Which tool?
 
 A) Bastion Host + SSH key
-B) SSM Session Manager
-C) Client VPN
+B) Client VPN
+C) SSM Session Manager
 D) Direct Connect
 
-**Answer: B**
+**Answer: C**
 Explanation: SSM Session Manager authenticates with IAM permissions without opening the SSH port (22) and records all sessions in CloudTrail. A Bastion exposes port 22, which increases the attack surface.
 
 ---
@@ -239,41 +239,41 @@ Explanation: Service Catalog registers CloudFormation templates approved by the 
 **Question 10.** "Minimize inter-instance communication latency in an HPC cluster". Which placement?
 
 A) Spread Placement Group (isolation)
-B) Partition Placement Group (HDFS)
-C) Cluster Placement Group + EFA
-D) Cross-AZ Auto Scaling
+B) Cross-AZ Auto Scaling
+C) Partition Placement Group (HDFS)
+D) Cluster Placement Group + EFA
 
-**Answer: C**
-Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
+**Answer: D**
+Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; C (Partition) is for large-scale distributed storage (HDFS); and B (Cross-AZ) slows communication because of inter-AZ latency.
 
 ---
 
 **Question 11.** A healthcare SaaS handles patient data and is required to satisfy HIPAA compliance, a 1-hour RTO, and cost minimization at the same time. When the three requirements conflict, which pillar should be prioritized first, and why?
 
-A) Cost — cost reduction is always the top priority
+A) Sustainability — carbon reduction is the top priority
 
-B) Security — HIPAA violations carry large fines per patient and are a non-negotiable regulation, so security and compliance come first, then Reliability (Warm Standby for a 1-hour RTO), and Cost last
+B) Performance — response speed is the top priority
 
-C) Performance — response speed is the top priority
+C) Security — HIPAA violations carry large fines per patient and are a non-negotiable regulation, so security and compliance come first, then Reliability (Warm Standby for a 1-hour RTO), and Cost last
 
-D) Sustainability — carbon reduction is the top priority
+D) Cost — cost reduction is always the top priority
 
-**Answer: B**
-Explanation: In a regulated industry, compliance (HIPAA) is a non-negotiable constraint, so the Security pillar is the top priority. On top of that comes Reliability that satisfies the 1-hour RTO (Warm Standby or better), and cost is optimized last. The Pro exam makes you judge priority from the business context (healthcare = Security first) when multiple pillars conflict in one scenario. A, C, and D are wrong answers that rank regulatory violation risk below cost, performance, or carbon. Trap: regulation always outranks cost and performance, and the question asks about "priority," not "satisfying all at once."
+**Answer: C**
+Explanation: In a regulated industry, compliance (HIPAA) is a non-negotiable constraint, so the Security pillar is the top priority. On top of that comes Reliability that satisfies the 1-hour RTO (Warm Standby or better), and cost is optimized last. The Pro exam makes you judge priority from the business context (healthcare = Security first) when multiple pillars conflict in one scenario. D, B, and A are wrong answers that rank regulatory violation risk below cost, performance, or carbon. Trap: regulation always outranks cost and performance, and the question asks about "priority," not "satisfying all at once."
 
 ---
 
 **Question 12.** A company wants to include internal security standards, such as "all external ALBs must have WAF" and "all databases are encrypted with a company KMS key," in its WA Tool assessment in addition to the AWS default best practices, and to apply the same criteria across all its accounts. What is the most appropriate method?
 
-A) Apply the Serverless Lens
+A) Record Milestones more often
 
-B) Define a Custom Lens, register the internal standards as questions, and standardize it across all accounts in the Organization
+B) Use only Trusted Advisor automated checks
 
-C) Use only Trusted Advisor automated checks
+C) Apply the Serverless Lens
 
-D) Record Milestones more often
+D) Define a Custom Lens, register the internal standards as questions, and standardize it across all accounts in the Organization
 
-**Answer: B**
-Explanation: A Custom Lens defines company standards as JSON questions and includes them in the WA Tool assessment; when standardized across multiple accounts, all teams derive HRIs from the same criteria — WA expanded into an organizational governance engine. A is only specific to the serverless domain, C (Trusted Advisor) has no custom six-pillar assessment, and D is the frequency of point-in-time records. Trap: "AWS defaults + internal rules checked together + standardized across all accounts" is Custom Lens.
+**Answer: D**
+Explanation: A Custom Lens defines company standards as JSON questions and includes them in the WA Tool assessment; when standardized across multiple accounts, all teams derive HRIs from the same criteria — WA expanded into an organizational governance engine. C is only specific to the serverless domain, B (Trusted Advisor) has no custom six-pillar assessment, and A is the frequency of point-in-time records. Trap: "AWS defaults + internal rules checked together + standardized across all accounts" is Custom Lens.
 
 ---

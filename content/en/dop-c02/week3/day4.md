@@ -337,13 +337,13 @@ Explanation: In VPC mode, CodeBuild creates an ENI in the specified subnets at b
 
 **Question 2.** A CodeBuild build in a private subnet must download packages from `npmjs.com`. What is the cost-efficient and secure approach?
 
-A) Change the subnet to public
-B) Internet access through a NAT Gateway
+A) Internet access through a NAT Gateway
+B) Change the subnet to public
 C) Mirror npm with a CodeArtifact Upstream Repository + a VPC Endpoint for CodeArtifact
 D) Add an Internet Gateway directly to the private subnet's route table
 
 **Answer: C**
-Explanation: CodeArtifact can be configured with public registries such as npm, PyPI, and Maven as upstreams. Adding a VPC Endpoint for CodeArtifact lets you fetch packages over the internal network without the internet. A NAT Gateway (B) works but incurs cost, and D is technically impossible (by definition a private subnet has no direct route to an IGW).
+Explanation: CodeArtifact can be configured with public registries such as npm, PyPI, and Maven as upstreams. Adding a VPC Endpoint for CodeArtifact lets you fetch packages over the internal network without the internet. A NAT Gateway (A) works but incurs cost, and D is technically impossible (by definition a private subnet has no direct route to an IGW).
 
 ---
 
@@ -361,13 +361,13 @@ Explanation: `SERVICE_ROLE` makes CodeBuild pull the image from ECR using the Se
 
 **Question 4.** You need to build ARM Graviton alongside x86 to produce a multi-arch Docker image. What is the most efficient approach?
 
-A) Build arm64 as well on an x86 machine with QEMU emulation
-B) Define two nodes, ARM_CONTAINER and LINUX_CONTAINER, in Build Batch `build-list`, build each natively, then combine with `docker manifest`
-C) Build twice sequentially in a single buildspec
-D) Delegate the arm64 build to a Lambda Function
+A) Define two nodes, ARM_CONTAINER and LINUX_CONTAINER, in Build Batch `build-list`, build each natively, then combine with `docker manifest`
+B) Build arm64 as well on an x86 machine with QEMU emulation
+C) Delegate the arm64 build to a Lambda Function
+D) Build twice sequentially in a single buildspec
 
-**Answer: B**
-Explanation: Building both architectures natively in parallel with Build Batch is the fastest and most stable. QEMU emulation (A) has poor performance, C cannot be parallelized so it takes twice as long, and D — Lambda has no Docker build environment. The standard is native arm64 builds followed by creating a multi-arch manifest with docker manifest.
+**Answer: A**
+Explanation: Building both architectures natively in parallel with Build Batch is the fastest and most stable. QEMU emulation (B) has poor performance, D cannot be parallelized so it takes twice as long, and C — Lambda has no Docker build environment. The standard is native arm64 builds followed by creating a multi-arch manifest with docker manifest.
 
 ---
 
@@ -397,12 +397,12 @@ Explanation: ECR Pull Through Cache fetches from Docker Hub only on the first pu
 
 **Question 7.** In VPC mode builds, what problem can occur with 100 concurrent builds and a `/24` subnet (256 IPs)?
 
-A) The build containers crash
-B) Each build consumes 1 ENI = 1 IP, so the subnet's IPs can be exhausted
+A) The KMS quota is exceeded
+B) The build containers crash
 C) The Security Group rule limit is exceeded
-D) The KMS quota is exceeded
+D) Each build consumes 1 ENI = 1 IP, so the subnet's IPs can be exhausted
 
-**Answer: B**
+**Answer: D**
 Explanation: Each VPC mode build creates one ENI in the specified subnet, and an ENI consumes an IP from the subnet's IP pool. A `/24` subnet has about 251 usable IPs (5 are reserved by AWS). 100 concurrent builds consume 100 IPs. If other resources (RDS, Lambda, etc.) also use IPs in the same subnet, exhaustion can occur. Remedies: a subnet with a larger CIDR, or limiting concurrency with `concurrentBuildLimit`.
 
 ---

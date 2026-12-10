@@ -93,15 +93,15 @@ D) MediaConnect
 
 A) MediaConvert
 
-B) MediaConnect (SRT/Zixi/RIST)
+B) MediaLive
 
-C) MediaLive
+C) MediaConnect (SRT/Zixi/RIST)
 
 D) MediaPackage
 
-**정답: B**
+**정답: C**
 
-해설: **MediaConnect**는 라이브 비디오의 안전한 전송 전용 서비스로, **SRT·Zixi·RIST** 같은 프로토콜로 공용 인터넷의 패킷 손실을 복구하며 신뢰성 있게 전송한다. 입력 이중화로 전송 경로 장애도 대비한다. A는 VOD 트랜스코딩, C는 라이브 인코딩, D는 패키징으로 모두 전송이 주 역할이 아니다. 함정: "공용망 안전 라이브 전송(SRT)"은 MediaConnect다.
+해설: **MediaConnect**는 라이브 비디오의 안전한 전송 전용 서비스로, **SRT·Zixi·RIST** 같은 프로토콜로 공용 인터넷의 패킷 손실을 복구하며 신뢰성 있게 전송한다. 입력 이중화로 전송 경로 장애도 대비한다. A는 VOD 트랜스코딩, B는 라이브 인코딩, D는 패키징으로 모두 전송이 주 역할이 아니다. 함정: "공용망 안전 라이브 전송(SRT)"은 MediaConnect다.
 
 ---
 
@@ -125,15 +125,15 @@ D) S3 Cross-Region Replication
 
 A) CloudFront Price Class 100
 
-B) CloudFront Origin Shield (request collapsing)
+B) 더 큰 origin 인스턴스
 
-C) 더 큰 origin 인스턴스
+C) CloudFront Origin Shield (request collapsing)
 
 D) Signed URL 추가
 
-**정답: B**
+**정답: C**
 
-해설: 수많은 엣지가 개별적으로 origin을 치면 같은 세그먼트 요청이 origin에 수백 번 도달한다. **Origin Shield**는 엣지와 origin 사이 중간 캐시 계층으로, 모든 엣지의 miss를 한 곳에 모아 **request collapsing**으로 origin엔 단 한 번만 요청이 가게 한다 — thundering herd로부터 origin을 보호한다. A는 권역 제외(비용)일 뿐 origin 부하를 줄이지 않는다. C는 비효율적이고 근본 해결이 아니다. D는 접근 인가이지 부하 감소가 아니다. 함정: "origin 부하 추가 감소·동시 폭증 보호"는 Origin Shield다.
+해설: 수많은 엣지가 개별적으로 origin을 치면 같은 세그먼트 요청이 origin에 수백 번 도달한다. **Origin Shield**는 엣지와 origin 사이 중간 캐시 계층으로, 모든 엣지의 miss를 한 곳에 모아 **request collapsing**으로 origin엔 단 한 번만 요청이 가게 한다 — thundering herd로부터 origin을 보호한다. A는 권역 제외(비용)일 뿐 origin 부하를 줄이지 않는다. B는 비효율적이고 근본 해결이 아니다. D는 접근 인가이지 부하 감소가 아니다. 함정: "origin 부하 추가 감소·동시 폭증 보호"는 Origin Shield다.
 
 ---
 

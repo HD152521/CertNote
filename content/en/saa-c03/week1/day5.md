@@ -174,13 +174,13 @@ Week 1 was the time to etch "the coordinate system of the AWS universe" into you
 
 **Question 1.** A global gaming company wants to provide consistent TCP-based game server response times to users around the world. What is the most suitable solution?
 
-A) CloudFront + Lambda@Edge
-B) Global Accelerator
-C) Route 53 Latency Routing
+A) Route 53 Latency Routing
+B) CloudFront + Lambda@Edge
+C) Global Accelerator
 D) ElastiCache Global Datastore
 
-**Answer: B**
-Explanation: For TCP/UDP, it's always Global Accelerator, the L4 accelerator. CloudFront handles only HTTP L7, and Route 53 only gives different DNS answers without accelerating traffic. ElastiCache is a caching service and unrelated. Global Accelerator provides 2 static BGP Anycast IPs, so routing changes regardless of DNS TTL, and because traffic goes through the backbone network, packet loss and jitter also drop. In measured results, it's common for global users' p99 latency to drop by 30-60%. Why the others are wrong: A) Caches HTTP content at about 600 edge PoPs and even runs Node.js logic, but being L7 HTTP/HTTPS only, it cannot accelerate the game's raw TCP sessions / C) Answers DNS with the lowest-latency Region endpoint for the client, but is bound by TTL caching and the actual packets still travel the public internet, so there is no backbone acceleration / D) It's just a cache layer that replicates Redis data across Regions in under 1 second, unrelated to routing game server TCP traffic
+**Answer: C**
+Explanation: For TCP/UDP, it's always Global Accelerator, the L4 accelerator. CloudFront handles only HTTP L7, and Route 53 only gives different DNS answers without accelerating traffic. ElastiCache is a caching service and unrelated. Global Accelerator provides 2 static BGP Anycast IPs, so routing changes regardless of DNS TTL, and because traffic goes through the backbone network, packet loss and jitter also drop. In measured results, it's common for global users' p99 latency to drop by 30-60%. Why the others are wrong: B) Caches HTTP content at about 600 edge PoPs and even runs Node.js logic, but being L7 HTTP/HTTPS only, it cannot accelerate the game's raw TCP sessions / A) Answers DNS with the lowest-latency Region endpoint for the client, but is bound by TTL caching and the actual packets still travel the public internet, so there is no backbone acceleration / D) It's just a cache layer that replicates Redis data across Regions in under 1 second, unrelated to routing game server TCP traffic
 
 ---
 
@@ -210,49 +210,49 @@ Explanation: The multi-account permission ceiling = SCP. A Deny on `aws:Requeste
 
 **Question 4.** What is the safest way for EC2 to access S3?
 
-A) Store an Access Key in ~/.aws/credentials
-B) Attach an IAM Role as an Instance Profile + IMDSv2
+A) Attach an IAM Role as an Instance Profile + IMDSv2
+B) Store an Access Key in ~/.aws/credentials
 C) Use the root Access Key
 D) Allow S3 Public Read
 
-**Answer: B**
-Explanation: Instance Profile + IMDSv2. The SDK automatically refreshes temporary credentials, and it also defends against SSRF. A risks key leakage, C is an absolute taboo, and D exposes data. If you recall that the direct cause of the Capital One incident was IMDSv1, it becomes clear "why IMDSv2 must be written explicitly." An even more thorough defense is the combination of enforcing `HttpTokens=required` + `HttpPutResponseHopLimit=1` in the EC2 Launch Template and blocking IMDSv1 calls with an SCP.
+**Answer: A**
+Explanation: Instance Profile + IMDSv2. The SDK automatically refreshes temporary credentials, and it also defends against SSRF. B risks key leakage, C is an absolute taboo, and D exposes data. If you recall that the direct cause of the Capital One incident was IMDSv1, it becomes clear "why IMDSv2 must be written explicitly." An even more thorough defense is the combination of enforcing `HttpTokens=required` + `HttpPutResponseHopLimit=1` in the EC2 Launch Template and blocking IMDSv1 calls with an SCP.
 
 ---
 
 **Question 5.** How do you remove the burden of key rotation when GitHub Actions deploys to AWS?
 
-A) Store an IAM User Access Key as a Secret
-B) Role short-lived credentials via OIDC federation
-C) Launch an EC2 and use an SSH key
-D) root credentials
+A) Role short-lived credentials via OIDC federation
+B) Store an IAM User Access Key as a Secret
+C) root credentials
+D) Launch an EC2 and use an SSH key
 
-**Answer: B**
-Explanation: GitHub OIDC → STS AssumeRoleWithWebIdentity → short-lived token. Limit the repo and branch with the `sub` claim in the Trust Policy. The Travis CI breach was the decisive trigger for standardizing OIDC. The same pattern is being extended to GitLab, Bitbucket, Buildkite, and others, so it's fair to say it's now the standard across CI. For stronger security, the standard practice is to lock the `token.actions.githubusercontent.com:sub` claim in the trust policy down to the branch, like `repo:org/repo:ref:refs/heads/main`. Why the others are wrong: A) Keeping a long-term key in GitHub Secrets works, but the burden of regular manual rotation remains and it carries the same risk as the Travis CI breach, where keys were stolen as-is when exposed in logs / C) You have to manage a separate EC2 and SSH key for each deployment, which complicates operations, and the key itself becomes yet another long-term secret, so it doesn't eliminate the rotation burden / D) This exposes unlimited account-wide permissions to CI, a head-on violation of the least-privilege principle and the worst choice
+**Answer: A**
+Explanation: GitHub OIDC → STS AssumeRoleWithWebIdentity → short-lived token. Limit the repo and branch with the `sub` claim in the Trust Policy. The Travis CI breach was the decisive trigger for standardizing OIDC. The same pattern is being extended to GitLab, Bitbucket, Buildkite, and others, so it's fair to say it's now the standard across CI. For stronger security, the standard practice is to lock the `token.actions.githubusercontent.com:sub` claim in the trust policy down to the branch, like `repo:org/repo:ref:refs/heads/main`. Why the others are wrong: B) Keeping a long-term key in GitHub Secrets works, but the burden of regular manual rotation remains and it carries the same risk as the Travis CI breach, where keys were stolen as-is when exposed in logs / D) You have to manage a separate EC2 and SSH key for each deployment, which complicates operations, and the key itself becomes yet another long-term secret, so it doesn't eliminate the rotation burden / C) This exposes unlimited account-wide permissions to CI, a head-on violation of the least-privilege principle and the worst choice
 
 ---
 
 **Question 6.** A SaaS collects CloudWatch logs from our AWS. What is needed for Confused Deputy defense?
 
 A) Cross-Account Role + External ID condition
-B) Give the IAM User an Access Key
-C) S3 Public Read
+B) S3 Public Read
+C) Give the IAM User an Access Key
 D) VPN connection
 
 **Answer: A**
-Explanation: The External ID is a pre-shared secret that prevents other SaaS customers from assuming our Role even if they know its ARN. It's a required condition for Marketplace ISV certification. In addition to the External ID, it's safer to also apply the `aws:SourceAccount` or `aws:SourceArn` condition. According to AWS's 2022 review of the "Confused Deputy" pattern, many ISVs applied only the External ID and omitted SourceArn, leaving them partially vulnerable. Why the others are wrong: B) Hands a long-term Access Key to the SaaS, which carries a heavy key-leak and rotation burden and does nothing at all to solve the Confused Deputy problem itself / C) Opens the log bucket publicly so anyone can read it, a data-leak configuration that is the opposite of safe delegated collection / D) Provides only a network-layer tunnel and is unrelated to the identity delegation and permission-boundary issues when the SaaS assumes a role in our account
+Explanation: The External ID is a pre-shared secret that prevents other SaaS customers from assuming our Role even if they know its ARN. It's a required condition for Marketplace ISV certification. In addition to the External ID, it's safer to also apply the `aws:SourceAccount` or `aws:SourceArn` condition. According to AWS's 2022 review of the "Confused Deputy" pattern, many ISVs applied only the External ID and omitted SourceArn, leaving them partially vulnerable. Why the others are wrong: C) Hands a long-term Access Key to the SaaS, which carries a heavy key-leak and rotation burden and does nothing at all to solve the Confused Deputy problem itself / B) Opens the log bucket publicly so anyone can read it, a data-leak configuration that is the opposite of safe delegated collection / D) Provides only a network-layer tunnel and is unrelated to the identity delegation and permission-boundary issues when the SaaS assumes a role in our account
 
 ---
 
 **Question 7.** A company issues 10 new AWS accounts every week and wants to apply the same security baseline to each. What is the most suitable method?
 
-A) An operator configures manually each time
-B) Control Tower Account Factory + StackSets auto-deployment
-C) Run CloudFormation manually in each account
-D) Run Terraform Apply each time
+A) Control Tower Account Factory + StackSets auto-deployment
+B) Run Terraform Apply each time
+C) An operator configures manually each time
+D) Run CloudFormation manually in each account
 
-**Answer: B**
-Explanation: Control Tower automatically creates a standard Landing Zone, and StackSets `SERVICE_MANAGED + auto-deployment Enabled` automatically deploys the baseline to new accounts. Consistency is maintained without operator intervention. Larger organizations tie in a GitOps flow with Account Factory for Terraform (AFT). AFT receives new account requests as PRs, and once merged, Terraform Cloud automatically handles account creation, baseline application, and even SSO permission assignment. Why the others are wrong: A) A person has to apply the baseline by hand to 10 accounts every week, so omissions and drift are unavoidable, and operations collapse as scale grows / C) The template is consistent, but a person must run the stack and set up cross-account roles for every new account, so automatic propagation is missing / D) IaC provides standardization, but unless new account creation and registration are tied into a separate pipeline, a manual trigger is needed each time, falling short of full automation
+**Answer: A**
+Explanation: Control Tower automatically creates a standard Landing Zone, and StackSets `SERVICE_MANAGED + auto-deployment Enabled` automatically deploys the baseline to new accounts. Consistency is maintained without operator intervention. Larger organizations tie in a GitOps flow with Account Factory for Terraform (AFT). AFT receives new account requests as PRs, and once merged, Terraform Cloud automatically handles account creation, baseline application, and even SSO permission assignment. Why the others are wrong: C) A person has to apply the baseline by hand to 10 accounts every week, so omissions and drift are unavoidable, and operations collapse as scale grows / D) The template is consistent, but a person must run the stack and set up cross-account roles for every new account, so automatic propagation is missing / B) IaC provides standardization, but unless new account creation and registration are tied into a separate pipeline, a manual trigger is needed each time, falling short of full automation
 
 ---
 
@@ -270,13 +270,13 @@ Explanation: Enforce the `iam:PermissionsBoundary` condition on `iam:CreateRole`
 
 **Question 9.** EC2 goes down due to a cooling failure in one AZ. If the ASG is already configured as multi-AZ?
 
-A) All services in the Region go down until the AZ recovers
-B) The ASG launches replacement instances in other AZs, keeping the service up
-C) RDS Multi-AZ also goes down together with the failed AZ
-D) An operator must manually fail over and launch instances elsewhere
+A) The ASG launches replacement instances in other AZs, keeping the service up
+B) RDS Multi-AZ also goes down together with the failed AZ
+C) An operator must manually fail over and launch instances elsewhere
+D) All services in the Region go down until the AZ recovers
 
-**Answer: B**
-Explanation: This is exactly the scenario of the 2019 Tokyo Region incident. The ASG drops instances that fail health checks and adds new instances in the surviving AZs. RDS Multi-AZ automatically fails over to the standby within 30-60 seconds. However, if EBS or EFS is tied to a single AZ, that part dies too, so it's safer to set EFS to the Multi-AZ Standard class or move storage to S3/DynamoDB. ALB also has cross-zone load balancing enabled by default, so traffic is automatically redistributed to other AZs. Why the others are wrong: A) The multi-AZ ASG replenishes instances in the surviving AZs, so the premise that a single AZ failure takes everything down itself contradicts HA design / C) RDS Multi-AZ has its standby in another AZ and fails over automatically within 30 to 60 seconds, so saying it also goes down permanently is wrong / D) ASG health checks and ELB automatically replace and redistribute unhealthy instances, so no manual operator intervention is needed
+**Answer: A**
+Explanation: This is exactly the scenario of the 2019 Tokyo Region incident. The ASG drops instances that fail health checks and adds new instances in the surviving AZs. RDS Multi-AZ automatically fails over to the standby within 30-60 seconds. However, if EBS or EFS is tied to a single AZ, that part dies too, so it's safer to set EFS to the Multi-AZ Standard class or move storage to S3/DynamoDB. ALB also has cross-zone load balancing enabled by default, so traffic is automatically redistributed to other AZs. Why the others are wrong: D) The multi-AZ ASG replenishes instances in the surviving AZs, so the premise that a single AZ failure takes everything down itself contradicts HA design / B) RDS Multi-AZ has its standby in another AZ and fails over automatically within 30 to 60 seconds, so saying it also goes down permanently is wrong / C) ASG health checks and ELB automatically replace and redistribute unhealthy instances, so no manual operator intervention is needed
 
 ---
 
@@ -294,22 +294,22 @@ Explanation: The EC2 guest OS is the customer's responsibility. Because of the I
 
 **Question 11.** A system requires an RPO under 1 ms per transaction and operates only within a single Region. For RDS?
 
-A) Single-AZ Standard
-B) Multi-AZ Synchronous Replication
-C) Cross-Region Read Replica
-D) Aurora Global Database
+A) Aurora Global Database
+B) Single-AZ Standard
+C) Multi-AZ Synchronous Replication
+D) Cross-Region Read Replica
 
-**Answer: B**
-Explanation: Same-Region synchronous replication gives RPO ≈ 0. The commit ack happens within the 1-2 ms latency between AZs. C is async so the RPO is in seconds, and D is async across Regions. It's also good to know that the RDS Multi-AZ standby doesn't receive read traffic (unlike Aurora) — if you need read distribution, you must launch a Read Replica separately. Aurora does 6-way replication within the same Region automatically at the storage layer, so there's no separate Multi-AZ toggle. Why the others are wrong: A) With only one instance in a single AZ there's no replication at all, so an AZ failure causes data loss until a backup is restored, and a 1 ms RPO can't be guaranteed
+**Answer: C**
+Explanation: Same-Region synchronous replication gives RPO ≈ 0. The commit ack happens within the 1-2 ms latency between AZs. D is async so the RPO is in seconds, and A is async across Regions. It's also good to know that the RDS Multi-AZ standby doesn't receive read traffic (unlike Aurora) — if you need read distribution, you must launch a Read Replica separately. Aurora does 6-way replication within the same Region automatically at the storage layer, so there's no separate Multi-AZ toggle. Why the others are wrong: B) With only one instance in a single AZ there's no replication at all, so an AZ failure causes data loss until a backup is restored, and a 1 ms RPO can't be guaranteed
 
 ---
 
 **Question 12.** A company wants to share the VPC subnets of a central Networking account with 30 other workload accounts within Organizations. What is the most suitable solution?
 
-A) VPC Peering 30 times
-B) Share subnets with AWS RAM
-C) Transit Gateway only
+A) Transit Gateway only
+B) VPC Peering 30 times
+C) Share subnets with AWS RAM
 D) Direct Connect
 
-**Answer: B**
-Explanation: Share the subnets with RAM → the receiving accounts can create ENIs/EC2 but can't touch routing or NACLs. A clean separation of network design from workload operations. Peering is point-to-point, and TGW is a routing hub, so they're complementary. In real operations, the most common setup is using RAM (subnet sharing) + Transit Gateway (inter-VPC routing hub) together. RAM only applies within the same Organization (enabling Resource Sharing Outside Organization allows external accounts too, but it's almost never used for security reasons). Why the others are wrong: C) It's merely a routing hub between VPCs and each account must still operate its own independent VPC, so it doesn't satisfy the requirement to "directly share the central VPC's subnets" / D) It's a dedicated-line service connecting on-premises and AWS, so it has nothing to do with the scenario of sharing VPC subnets across accounts
+**Answer: C**
+Explanation: Share the subnets with RAM → the receiving accounts can create ENIs/EC2 but can't touch routing or NACLs. B clean separation of network design from workload operations. Peering is point-to-point, and TGW is a routing hub, so they're complementary. In real operations, the most common setup is using RAM (subnet sharing) + Transit Gateway (inter-VPC routing hub) together. RAM only applies within the same Organization (enabling Resource Sharing Outside Organization allows external accounts too, but it's almost never used for security reasons). Why the others are wrong: A) It's merely a routing hub between VPCs and each account must still operate its own independent VPC, so it doesn't satisfy the requirement to "directly share the central VPC's subnets" / D) It's a dedicated-line service connecting on-premises and AWS, so it has nothing to do with the scenario of sharing VPC subnets across accounts

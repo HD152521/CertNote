@@ -333,13 +333,13 @@ In the next article, we cover the Lambda deployment lifecycle — environment va
 
 **Question 1.** Which correctly describes the SQS integration in Lambda ESM (Event Source Mapping)?
 
-A) SQS directly pushes new messages to Lambda  
-B) The Lambda service long-polls SQS and fetches messages in batches  
-C) It works via asynchronous invocation like S3  
-D) SQS FIFO queues cannot be integrated with Lambda  
+A) SQS FIFO queues cannot be integrated with Lambda  
+B) SQS directly pushes new messages to Lambda  
+C) The Lambda service long-polls SQS and fetches messages in batches  
+D) It works via asynchronous invocation like S3  
 
-**Answer: B**  
-Explanation: In SQS ESM, the Lambda service actively polls SQS (long polling up to 20 seconds) to fetch messages. It's not SQS invoking Lambda directly. A is wrong — SQS is not push-based. C is wrong — ESM is a different category from asynchronous invocation. D is wrong — FIFO queues are supported too, and ordering is guaranteed per message group ID.
+**Answer: C**  
+Explanation: In SQS ESM, the Lambda service actively polls SQS (long polling up to 20 seconds) to fetch messages. It's not SQS invoking Lambda directly. B is wrong — SQS is not push-based. D is wrong — ESM is a different category from asynchronous invocation. A is wrong — FIFO queues are supported too, and ordering is guaranteed per message group ID.
 
 ---
 
@@ -357,37 +357,37 @@ Explanation: Kinesis ESM by default keeps retrying a failed record to preserve o
 
 **Question 3.** When a file is uploaded to S3 and Lambda saves the result back to the same bucket, an infinite loop occurs. What is the most appropriate solution?
 
-A) Set the Lambda function timeout to 1 second  
+A) Use only EventBridge instead of S3 event notifications  
 B) Save the result to a different S3 bucket, or use a prefix/suffix filter  
-C) Use only EventBridge instead of S3 event notifications  
-D) Set Lambda reserved concurrency to 1  
+C) Set Lambda reserved concurrency to 1  
+D) Set the Lambda function timeout to 1 second  
 
 **Answer: B**  
-Explanation: The most reliable solution is to separate the input bucket and the output bucket. If separation is hard, set a prefix/suffix filter on the S3 event notification to trigger only files in a specific path (e.g., `input/`) and save results to a different path (`output/`). A is not a root fix. C is wrong because even with EventBridge, the same problem arises if a same-bucket write event fires. D is wrong — the loop keeps happening even with concurrency of 1.
+Explanation: The most reliable solution is to separate the input bucket and the output bucket. If separation is hard, set a prefix/suffix filter on the S3 event notification to trigger only files in a specific path (e.g., `input/`) and save results to a different path (`output/`). D is not a root fix. A is wrong because even with EventBridge, the same problem arises if a same-bucket write event fires. C is wrong — the loop keeps happening even with concurrency of 1.
 
 ---
 
 **Question 4.** Why are Destinations recommended over DLQ in Lambda asynchronous invocation?
 
-A) Destinations are faster and cheaper  
+A) DLQ supports only SQS, while Destinations support all services  
 B) Destinations handle both success and failure, support SQS, SNS, EventBridge, and Lambda as targets, and include rich metadata  
-C) DLQ supports only SQS, while Destinations support all services  
+C) Destinations are faster and cheaper  
 D) Destinations can increase the retry count  
 
 **Answer: B**  
-Explanation: Destinations respond to both the success (OnSuccess) and failure (OnFailure) of an asynchronous invocation, and support SQS, SNS, EventBridge, and Lambda as targets. Also, unlike DLQ which delivers only the event payload, they deliver rich metadata including the request context, response, and error information, making debugging easier. C is wrong — DLQ supports SNS too.
+Explanation: Destinations respond to both the success (OnSuccess) and failure (OnFailure) of an asynchronous invocation, and support SQS, SNS, EventBridge, and Lambda as targets. Also, unlike DLQ which delivers only the event payload, they deliver rich metadata including the request context, response, and error information, making debugging easier. A is wrong — DLQ supports SNS too.
 
 ---
 
 **Question 5.** In SQS ESM, how do you prevent successful messages from being reprocessed when only some messages in a batch fail?
 
 A) Don't throw exceptions in the function  
-B) Set BatchSize to 1  
-C) Enable `ReportBatchItemFailures` and return a `batchItemFailures` response  
-D) Setting a DLQ handles it automatically  
+B) Enable `ReportBatchItemFailures` and return a `batchItemFailures` response  
+C) Setting a DLQ handles it automatically  
+D) Set BatchSize to 1  
 
-**Answer: C**  
-Explanation: Set `ReportBatchItemFailures` in `FunctionResponseTypes`, and if the function returns the failed message IDs as a `batchItemFailures` list, Lambda reprocesses only those messages. The successful messages are deleted from SQS. B works but greatly reduces throughput and is inefficient. D is wrong — a DLQ is where final-failure events go; it does not handle partial failures within a batch.
+**Answer: B**  
+Explanation: Set `ReportBatchItemFailures` in `FunctionResponseTypes`, and if the function returns the failed message IDs as a `batchItemFailures` list, Lambda reprocesses only those messages. The successful messages are deleted from SQS. D works but greatly reduces throughput and is inefficient. C is wrong — a DLQ is where final-failure events go; it does not handle partial failures within a batch.
 
 ---
 

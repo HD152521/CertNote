@@ -210,13 +210,13 @@ Explanation: t3 defaults to unlimited mode, so once it exceeds baseline CPU (20%
 
 **Question 3.** A developer baked a DB password into user-data. After being flagged in a security audit, what's the most appropriate alternative?
 
-A) Encrypt the user-data
-B) Store the password in AWS Secrets Manager, grant the instance's IAM Role `secretsmanager:GetSecretValue` permission, and have user-data fetch it from Secrets Manager at boot
+A) Bake the password into the AMI
+B) Encrypt the user-data
 C) Use the user-data briefly and then delete it
-D) Bake the password into the AMI
+D) Store the password in AWS Secrets Manager, grant the instance's IAM Role `secretsmanager:GetSecretValue` permission, and have user-data fetch it from Secrets Manager at boot
 
-**Answer: B**
-Explanation: user-data can be read by anyone from IMDS, so it's unsuitable for storing passwords. The Secrets Manager + IAM Role pattern is the standard. Put only the "aws secretsmanager get-secret-value ..." command inside user-data and keep the actual password in Secrets Manager. Parameter Store's SecureString also works, but Secrets Manager's automatic rotation is more powerful. D fails for the same reason user-data does (the password leaks when the AMI is shared).
+**Answer: D**
+Explanation: user-data can be read by anyone from IMDS, so it's unsuitable for storing passwords. The Secrets Manager + IAM Role pattern is the standard. Put only the "aws secretsmanager get-secret-value ..." command inside user-data and keep the actual password in Secrets Manager. Parameter Store's SecureString also works, but Secrets Manager's automatic rotation is more powerful. A fails for the same reason user-data does (the password leaks when the AMI is shared).
 
 ---
 
@@ -224,8 +224,8 @@ Explanation: user-data can be read by anyone from IMDS, so it's unsuitable for s
 
 A) Spread placement group
 B) Cluster placement group + Enhanced Networking + Elastic Fabric Adapter
-C) Multi-AZ distributed placement
-D) Distribute across different regions
+C) Distribute across different regions
+D) Multi-AZ distributed placement
 
 **Answer: B**
 Explanation: A cluster placement group places instances on the same rack/spine, cutting inter-instance latency to < 50μs. Combining Enhanced Networking (SR-IOV connects a virtual NIC directly to the host NIC) with EFA (Elastic Fabric Adapter, OS bypass for RDMA-like communication) is optimal for MPI workloads. The catch is that a single rack failure takes everything down, so fault tolerance is weak (HPC usually handles this with checkpointing).
@@ -246,12 +246,12 @@ Explanation: Spot is reclaimable after a 2-minute notice, so it's unsuitable for
 
 **Question 6.** You want to move an AMI from us-east-1 to ap-northeast-2. What's the most accurate method?
 
-A) AMIs are global, so it's automatically available
-B) Copy it with `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`
-C) Rebuild the instance and create a new AMI in ap-northeast-2
+A) Rebuild the instance and create a new AMI in ap-northeast-2
+B) AMIs are global, so it's automatically available
+C) Copy it with `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`
 D) Use the AMI ID as-is
 
-**Answer: B**
+**Answer: C**
 Explanation: AMIs exist per region. You can copy one to another region with the `CopyImage` API, which generates a new AMI ID and copies the EBS snapshots along with it (incurring data transfer costs). An encrypted AMI is re-encrypted with a KMS key in the destination region. A common exam trap: "trying to use the same AMI ID in another region" → always wrong. The ID differs per region.
 
 ---

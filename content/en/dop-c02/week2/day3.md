@@ -271,37 +271,37 @@ CodeArtifact stores packages; determining "are these packages really safe?" is s
 
 **Question 1.** What is the most appropriate CodeArtifact configuration to defend against Dependency Confusion attacks?
 
-A) Install all packages directly from npmjs.com and check for vulnerabilities after installation with `npm audit`
-B) Publish internal packages to a private CodeArtifact repository under a scoped namespace such as `@my-org` + enforce lock files + cache external packages through an upstream
-C) Block internet outbound access from the build environment entirely to shut off access to external registries
-D) Have the security team manually review every build artifact, including the dependency tree, and approve it before deployment
+A) Block internet outbound access from the build environment entirely to shut off access to external registries
+B) Install all packages directly from npmjs.com and check for vulnerabilities after installation with `npm audit`
+C) Have the security team manually review every build artifact, including the dependency tree, and approve it before deployment
+D) Publish internal packages to a private CodeArtifact repository under a scoped namespace such as `@my-org` + enforce lock files + cache external packages through an upstream
 
-**Answer: B**
-Explanation: Scoped namespace + a single registry + lock files are the standard three-part defense. A does the opposite and exposes the attack surface. C is unrealistic, and D lacks automation.
+**Answer: D**
+Explanation: Scoped namespace + a single registry + lock files are the standard three-part defense. B does the opposite and exposes the attack surface. A is unrealistic, and C lacks automation.
 
 ---
 
 **Question 2.** What is the biggest difference between a domain and a repository?
 
-A) A domain is a separation by package format such as npm/Maven, and a repository is a separation by environment such as dev/prod
-B) A domain provides asset deduplication + a single KMS key, and a repository is the unit for permissions and upstreams
-C) A domain is a tag-like unit that only separates billing, and a repository handles the actual permissions and storage
-D) They are the same container with different names and there is no functional difference
+A) A domain provides asset deduplication + a single KMS key, and a repository is the unit for permissions and upstreams
+B) A domain is a separation by package format such as npm/Maven, and a repository is a separation by environment such as dev/prod
+C) They are the same container with different names and there is no functional difference
+D) A domain is a tag-like unit that only separates billing, and a repository handles the actual permissions and storage
 
-**Answer: B**
+**Answer: A**
 Explanation: A domain is a broad container (KMS, deduplication, billing), and a repository is the operational unit.
 
 ---
 
 **Question 3.** What is the maximum lifetime of a CodeArtifact authorization token in CodeBuild?
 
-A) 1 hour
-B) 12 hours
-C) 24 hours
-D) Unlimited
+A) 12 hours
+B) 1 hour
+C) Unlimited
+D) 24 hours
 
-**Answer: B**
-Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build. Why the others are wrong: A) a short lifetime identical to the default STS AssumeRole session / C) a token once per day covers an overnight multi-stage release / D) after `login`, the token remains valid until it is explicitly revoked
+**Answer: A**
+Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build. Why the others are wrong: B) a short lifetime identical to the default STS AssumeRole session / D) a token once per day covers an overnight multi-stage release / C) after `login`, the token remains valid until it is explicitly revoked
 
 ---
 
@@ -331,25 +331,25 @@ Explanation: Separate by action using a combination of repository policy + IAM r
 
 **Question 6.** Which package format does CodeArtifact not support?
 
-A) npm (Node.js packages)
+A) PyPI (Python packages)
 B) Maven (Java artifacts)
 C) Docker/OCI container images
-D) PyPI (Python packages)
+D) npm (Node.js packages)
 
 **Answer: C**
-Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo). Why the others are wrong: A) native support for the Node.js package registry protocol / B) a Java build dependency repository integrated through `~/.m2/settings.xml` / D) supports the Python package index protocol
+Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo). Why the others are wrong: D) native support for the Node.js package registry protocol / B) a Java build dependency repository integrated through `~/.m2/settings.xml` / A) supports the Python package index protocol
 
 ---
 
 **Question 7.** Which arguments are required when using CodeArtifact across accounts?
 
-A) Only `--region`, pointing at the repository's Region
-B) `--domain-owner` (the domain's owning account ID) + a repository policy grant + the KMS key policy
-C) Only `--profile`, selecting the other account's credentials
+A) Only `--profile`, selecting the other account's credentials
+B) Only `--region`, pointing at the repository's Region
+C) `--domain-owner` (the domain's owning account ID) + a repository policy grant + the KMS key policy
 D) The `--external` flag to explicitly enable access from an external account
 
-**Answer: B**
-Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required. Why the others are wrong: A) specifying the same Region as the consumer account makes cross-account work / C) specifying a named profile that holds the owner account credentials is enough
+**Answer: C**
+Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required. Why the others are wrong: B) specifying the same Region as the consumer account makes cross-account work / A) specifying a named profile that holds the owner account credentials is enough
 
 ---
 
@@ -367,13 +367,13 @@ Explanation: Supply chain integrity cannot be solved by a single tool. The stand
 
 **Question 9.** You allowed read access to another account through a repository policy, but cross-account access fails. What should you suspect first?
 
-A) The principal matching fails because of the difference between an IAM user and an assumed role
-B) A missing cross-account grant in the domain policy or the KMS key policy
-C) The network ACL of the consumer account subnet blocks traffic to the CodeArtifact endpoint
-D) A Route 53 DNS resolution failure prevents reaching the CodeArtifact endpoint
+A) A Route 53 DNS resolution failure prevents reaching the CodeArtifact endpoint
+B) The principal matching fails because of the difference between an IAM user and an assumed role
+C) A missing cross-account grant in the domain policy or the KMS key policy
+D) The network ACL of the consumer account subnet blocks traffic to the CodeArtifact endpoint
 
-**Answer: B**
-Explanation: The domain policy and repository policy are evaluated together, and an explicit Deny wins. Even if the repository policy allows access, it fails if the domain policy explicitly denies it. A grant of usage permission in the KMS key policy is also required.
+**Answer: C**
+Explanation: The domain policy is evaluated first, as the broader scope. Even if the repository policy allows access, it fails if the domain blocks it. A grant of usage permission in the KMS key policy is also required.
 
 ---
 

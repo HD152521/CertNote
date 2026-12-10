@@ -123,13 +123,13 @@ update-alias --function-version 7  →  live가 V7 가리킴
 
 **문제 1.** 한 SaaS 팀이 Lambda 200개를 Serverless Framework v3로 운영 중인데, v4 상업 라이선스 적용으로 연간 비용이 부담된다. 가장 합리적인 마이그레이션 경로는?
 
-A) Terraform으로 이전 — HCL로 전면 재작성하되 기존 CFN StackSets/Drift 거버넌스 자산은 모두 폐기하고 tfstate 잠금 인프라(S3+DynamoDB)를 새로 구축
-B) SAM 또는 CDK로 이전 — 둘 다 Apache 2.0 OSS, CFN 거버넌스(StackSets, Drift) 유지
-C) v3에 영구히 고정 — 업그레이드 비용은 피하지만 보안 패치·신규 런타임 지원 중단으로 장기 운영 위험 누적
-D) 자체 IaC 도구를 사내 개발 — 라이선스 비용은 없지만 합성·배포·롤백 엔진 전체를 직접 유지보수해야 함
+A) v3에 영구히 고정 — 업그레이드 비용은 피하지만 보안 패치·신규 런타임 지원 중단으로 장기 운영 위험 누적
+B) Terraform으로 이전 — HCL로 전면 재작성하되 기존 CFN StackSets/Drift 거버넌스 자산은 모두 폐기하고 tfstate 잠금 인프라(S3+DynamoDB)를 새로 구축
+C) 자체 IaC 도구를 사내 개발 — 라이선스 비용은 없지만 합성·배포·롤백 엔진 전체를 직접 유지보수해야 함
+D) SAM 또는 CDK로 이전 — 둘 다 Apache 2.0 OSS, CFN 거버넌스(StackSets, Drift) 유지
 
-**정답: B**
-해설: SLS v4(2023.2)는 연 매출 200만 달러 이상 기업에 상업 라이선스 적용. 같은 사례로 Terraform도 2023.8에 BSL로 전환했지만 OpenTofu fork로 대응. AWS-only 워크로드면 SAM(YAML 친숙) 또는 CDK(코드 추상화) 둘 다 무료. SLS yml과 SAM template은 구조가 비슷해 마이그레이션이 비교적 단순. C는 보안 위험, D는 비현실적, A는 CFN 자산 폐기로 부담 큼.
+**정답: D**
+해설: SLS v4(2023.2)는 연 매출 200만 달러 이상 기업에 상업 라이선스 적용. 같은 사례로 Terraform도 2023.8에 BSL로 전환했지만 OpenTofu fork로 대응. AWS-only 워크로드면 SAM(YAML 친숙) 또는 CDK(코드 추상화) 둘 다 무료. SLS yml과 SAM template은 구조가 비슷해 마이그레이션이 비교적 단순. A는 보안 위험, C는 비현실적, B는 CFN 자산 폐기로 부담 큼.
 
 ---
 
@@ -137,13 +137,13 @@ D) 자체 IaC 도구를 사내 개발 — 라이선스 비용은 없지만 합�
 
 **문제 2.** Java Spring Boot Lambda(메모리 1GB, 패키지 80MB, init 8초)의 P99 latency를 1초 미만으로 만들고 싶다. 비용도 최소화. 가장 효과적인 조합은?
 
-A) Provisioned Concurrency 100개 상시 유지로 실행 환경 사전 초기화
-B) SnapStart 활성화 + `afterRestore` 훅에서 SecureRandom 재초기화
-C) Java 코드를 Node.js 런타임으로 전면 재작성해 init 시간 단축
+A) Java 코드를 Node.js 런타임으로 전면 재작성해 init 시간 단축
+B) Provisioned Concurrency 100개 상시 유지로 실행 환경 사전 초기화
+C) SnapStart 활성화 + `afterRestore` 훅에서 SecureRandom 재초기화
 D) Reserved Concurrency 100 설정으로 함수 전용 동시성 확보
 
-**정답: B**
-해설: SnapStart는 JVM init 단계의 메모리 스냅샷을 만들어 init 시간을 90% 단축. Java zip 패키지는 무료. 단 uniqueness assumption violation(같은 random seed)을 Runtime Hook으로 재초기화 필수. PC(A)는 동일 효과지만 활성 시간 과금. C는 거대한 리팩토링, D는 한도 설정이지 cold start와 무관. SnapStart 도입 후 비용 변동 없이 latency 95% 감소.
+**정답: C**
+해설: SnapStart는 JVM init 단계의 메모리 스냅샷을 만들어 init 시간을 90% 단축. Java zip 패키지는 무료. 단 uniqueness assumption violation(같은 random seed)을 Runtime Hook으로 재초기화 필수. PC(B)는 동일 효과지만 활성 시간 과금. A는 거대한 리팩토링, D는 한도 설정이지 cold start와 무관. SnapStart 도입 후 비용 변동 없이 latency 95% 감소.
 
 ---
 
@@ -153,11 +153,11 @@ D) Reserved Concurrency 100 설정으로 함수 전용 동시성 확보
 
 A) Spark on EMR 클러스터를 상시 운영하면서 S3 객체를 배치로 읽어 변환·집계한다
 B) Step Functions Distributed Map(S3 ItemReader)에 ProcessorConfig: DISTRIBUTED/EXPRESS, ToleratedFailurePercentage: 1 지정
-C) Lambda를 객체마다 총 5000만 번 직접 호출하고 실패 추적·재시도는 자체 코드로 처리한다
-D) Glue Crawler로 스키마를 발견한 뒤 크롤러 결과를 이용해 변환·집계를 처리한다
+C) Glue Crawler로 스키마를 발견한 뒤 크롤러 결과를 이용해 변환·집계를 처리한다
+D) Lambda를 객체마다 총 5000만 번 직접 호출하고 실패 추적·재시도는 자체 코드로 처리한다
 
 **정답: B**
-해설: Distributed Map(2022)이 정확한 답. Spark 클러스터(A)는 운영 부담 큼. Lambda 직접 호출(C)은 throttle·동시성 한도·에러 처리 미흡. Glue Crawler(D)는 스키마 발견용, 변환 작업 부적합. Distributed Map의 강점 — (1) MaxConcurrency 10000, (2) child workflow Express라 비용 저렴, (3) ItemBatcher로 효율, (4) ToleratedFailurePercentage로 부분 실패 허용, (5) ResultWriter로 S3 자동 저장. 광고 회사 사례처럼 Spark 대비 비용 60% 절감.
+해설: Distributed Map(2022)이 정확한 답. Spark 클러스터(A)는 운영 부담 큼. Lambda 직접 호출(D)은 throttle·동시성 한도·에러 처리 미흡. Glue Crawler(C)는 스키마 발견용, 변환 작업 부적합. Distributed Map의 강점 — (1) MaxConcurrency 10000, (2) child workflow Express라 비용 저렴, (3) ItemBatcher로 효율, (4) ToleratedFailurePercentage로 부분 실패 허용, (5) ResultWriter로 S3 자동 저장. 광고 회사 사례처럼 Spark 대비 비용 60% 절감.
 
 ---
 
@@ -165,13 +165,13 @@ D) Glue Crawler로 스키마를 발견한 뒤 크롤러 결과를 이용해 변�
 
 **문제 4.** API Gateway REST API가 Lambda Alias `live`를 가리키는데, 코드 변경마다 API 재배포가 발생해 운영이 번거롭다. 가장 깔끔한 구성은?
 
-A) Stage Variable `lambdaAlias=live` + Integration URI에 `${stageVariables.lambdaAlias}` + `add-permission --qualifier live`
+A) Lambda Function URL로 변경
 B) 매 배포마다 새 API Gateway 생성
-C) Lambda Function URL로 변경
-D) CloudFront 추가
+C) CloudFront 추가
+D) Stage Variable `lambdaAlias=live` + Integration URI에 `${stageVariables.lambdaAlias}` + `add-permission --qualifier live`
 
-**정답: A**
-해설: Stage Variable 패턴(가장 흔한 시험 출제)이 정확한 답. Integration URI에 `${stageVariables.alias}`를 사용하면 API 재배포 없이 Stage Variable만 바꿔도 라우팅 변경. 또 한 API에서 dev Stage는 `lambdaAlias=staging`, prod Stage는 `lambdaAlias=live`로 환경 분리 가능. `--qualifier` 누락은 가장 흔한 403 원인. B는 비효율, C는 다른 패턴, D는 무관.
+**정답: D**
+해설: Stage Variable 패턴(가장 흔한 시험 출제)이 정확한 답. Integration URI에 `${stageVariables.alias}`를 사용하면 API 재배포 없이 Stage Variable만 바꿔도 라우팅 변경. 또 한 API에서 dev Stage는 `lambdaAlias=staging`, prod Stage는 `lambdaAlias=live`로 환경 분리 가능. `--qualifier` 누락은 가장 흔한 403 원인. B는 비효율, A는 다른 패턴, C는 무관.
 
 ---
 
@@ -193,13 +193,13 @@ D) VPC ENI 생성 지연(8~10초)이 호스트 네트워크 기반 로컬에서 
 
 **문제 6.** Lambda zip 패키지에 ML 모델(2.5GB)을 포함해야 한다. zip 한도 초과. 가장 적합한 패키징 방식은?
 
-A) Lambda Layer 4개로 분리 (Layer당 250MB 한도라 불가)
-B) Lambda Container Image (10GB 한도) + 자체 ECR 저장소 + DockerImageFunction
-C) S3에서 매번 런타임에 다운로드 (Cold start 10초+)
-D) EFS 마운트 (운영 복잡)
+A) EFS 마운트 (운영 복잡)
+B) S3에서 매번 런타임에 다운로드 (Cold start 10초+)
+C) Lambda Layer 4개로 분리 (Layer당 250MB 한도라 불가)
+D) Lambda Container Image (10GB 한도) + 자체 ECR 저장소 + DockerImageFunction
 
-**정답: B**
-해설: 2020년 12월 출시된 Lambda Container Image의 핵심 사용 사례. 10GB 한도 + 자체 OS 도구 포함 가능. ARM 빌드는 `docker buildx --platform linux/arm64`. CDK는 `lambda.DockerImageFunction.fromImageAsset()`. 단 Container는 Layer 사용 불가, cold start가 zip 대비 2~3배. A는 250MB×4=1GB라 부족, C는 cold start 폭증·다운로드 비용, D는 EFS 추가 비용·복잡도.
+**정답: D**
+해설: 2020년 12월 출시된 Lambda Container Image의 핵심 사용 사례. 10GB 한도 + 자체 OS 도구 포함 가능. ARM 빌드는 `docker buildx --platform linux/arm64`. CDK는 `lambda.DockerImageFunction.fromImageAsset()`. 단 Container는 Layer 사용 불가, cold start가 zip 대비 2~3배. C는 250MB×4=1GB라 부족, B는 cold start 폭증·다운로드 비용, A는 EFS 추가 비용·복잡도.
 
 ---
 
@@ -207,13 +207,13 @@ D) EFS 마운트 (운영 복잡)
 
 **문제 7.** CodePipeline에서 us-east-1 → eu-west-1 → ap-northeast-2 순차 배포 중 EUW1 단계에서 알람 발동 시 USE1과 EUW1을 역순 롤백해야 한다. 가장 적합한 구성은?
 
-A) 각 리전 CFN Deploy Action 3개 + Manual Approval로 알람 발동 시 운영자가 콘솔에서 USE1·EUW1을 수동 역순 롤백
+A) Lambda 하나에 3리전 배포·알람 체크·역순 롤백 로직을 모두 인라인 구현
 B) Step Functions Action + ASL로 각 리전 ResultPath에 deploymentId 누적 + Choice로 알람 체크 + Catch로 역순 RollbackEUW1 → RollbackUSE1 자동
-C) Lambda 하나에 3리전 배포·알람 체크·역순 롤백 로직을 모두 인라인 구현
+C) 각 리전 CFN Deploy Action 3개 + Manual Approval로 알람 발동 시 운영자가 콘솔에서 USE1·EUW1을 수동 역순 롤백
 D) 리전별 독립 Pipeline 3개로 분리
 
 **정답: B**
-해설: 복잡 분기·역순 롤백은 Step Functions의 전형적 강점. CodePipeline은 단순 직선 흐름에 최적, 자동 역순 롤백 같은 분기 로직은 SF에 위임이 표준. CDK + SF의 typed workflow로 표현 가능. AWS SDK Service Integration(`arn:aws:states:::aws-sdk:codedeploy:createDeployment`)으로 Lambda 없이 직접 호출. A는 사람 수동 롤백이라 RTO 위반, C는 복잡도 폭증·디버깅 불가, D는 리전 간 의존성 표현 불가.
+해설: 복잡 분기·역순 롤백은 Step Functions의 전형적 강점. CodePipeline은 단순 직선 흐름에 최적, 자동 역순 롤백 같은 분기 로직은 SF에 위임이 표준. CDK + SF의 typed workflow로 표현 가능. AWS SDK Service Integration(`arn:aws:states:::aws-sdk:codedeploy:createDeployment`)으로 Lambda 없이 직접 호출. C는 사람 수동 롤백이라 RTO 위반, A는 복잡도 폭증·디버깅 불가, D는 리전 간 의존성 표현 불가.
 
 ---
 
@@ -221,13 +221,13 @@ D) 리전별 독립 Pipeline 3개로 분리
 
 **문제 8.** 프로덕션 배포 시 보안팀 → DevOps 팀 → 자동 배포 3단계 승인, 각 단계 7일 안에 응답 없으면 자동 취소, 통보는 Slack interactive message. 가장 적합한 워크플로 엔진과 패턴은?
 
-A) CodePipeline ManualApprovalAction 3개로 보안팀·DevOps·배포 단계를 직렬 구성하고 Slack 연동은 별도로 붙인다
-B) Standard Step Functions의 `.waitForTaskToken` 3회 + SNS→Slack→Lambda(SendTaskSuccess), TimeoutSeconds: 604800
-C) Express Step Functions + StartSyncExecution으로 3단 승인을 동기 처리한다
-D) EventBridge Scheduler로 승인 단계를 cron 방식으로 트리거한다
+A) EventBridge Scheduler로 승인 단계를 cron 방식으로 트리거한다
+B) Express Step Functions + StartSyncExecution으로 3단 승인을 동기 처리한다
+C) CodePipeline ManualApprovalAction 3개로 보안팀·DevOps·배포 단계를 직렬 구성하고 Slack 연동은 별도로 붙인다
+D) Standard Step Functions의 `.waitForTaskToken` 3회 + SNS→Slack→Lambda(SendTaskSuccess), TimeoutSeconds: 604800
 
-**정답: B**
-해설: Standard만 TaskToken 지원, Express는 미지원(C 오답). 7일 timeout은 Standard의 강점(Express 5분 한도). Slack interactive message → Lambda → `SendTaskSuccess(token, output)` 패턴. Capability-based security(Henry Levy 1984)의 클라우드 구현. CodePipeline ManualApprovalAction(A)도 가능하지만 (1) Slack 통보·인증 흐름 복잡, (2) 분기·롤백 표현이 SF보다 약함. EventBridge Scheduler(D)는 정기 실행용으로 부적합.
+**정답: D**
+해설: Standard만 TaskToken 지원, Express는 미지원(B 오답). 7일 timeout은 Standard의 강점(Express 5분 한도). Slack interactive message → Lambda → `SendTaskSuccess(token, output)` 패턴. Capability-based security(Henry Levy 1984)의 클라우드 구현. CodePipeline ManualApprovalAction(C)도 가능하지만 (1) Slack 통보·인증 흐름 복잡, (2) 분기·롤백 표현이 SF보다 약함. EventBridge Scheduler(A)는 정기 실행용으로 부적합.
 
 ---
 
@@ -249,13 +249,13 @@ D) 여러 Lambda Layer 버전 간 충돌로 코드가 이전 상태로 롤백됨
 
 **문제 10.** 한 회사가 1500개 Lambda 함수를 CDK로 관리 중. 각 팀이 비슷한 함수 패턴(Lambda + DynamoDB + API Gateway + IAM grant + X-Ray + Powertools)을 반복 작성하고 있다. 운영 표준화와 재사용성을 어떻게 확보?
 
-A) 모든 팀이 SAM Policy Template만 공유해 사용 — IAM 정책 보일러플레이트는 줄지만 Lambda+Dynamo+API+X-Ray 패턴 전체를 추상화하는 재사용 단위가 없어 반복 작성이 그대로 남음
-B) 사내 L3 Construct 라이브러리 작성 — 표준 패턴(보안·태깅·로깅·tracing)을 추상화한 `StandardApiFunction` 같은 Construct 배포
+A) 1500개 함수 코드를 단일 monorepo로 통합 — 코드 위치만 모을 뿐 추상화가 없고 팀 간 결합도만 증가시킴
+B) 모든 팀이 SAM Policy Template만 공유해 사용 — IAM 정책 보일러플레이트는 줄지만 Lambda+Dynamo+API+X-Ray 패턴 전체를 추상화하는 재사용 단위가 없어 반복 작성이 그대로 남음
 C) CloudFormation YAML 템플릿을 공유 폴더에 두고 복사 사용 — 복붙 기반이라 패턴이 드리프트되고 표준 변경 시 1500곳을 일일이 수정해야 함
-D) 1500개 함수 코드를 단일 monorepo로 통합 — 코드 위치만 모을 뿐 추상화가 없고 팀 간 결합도만 증가시킴
+D) 사내 L3 Construct 라이브러리 작성 — 표준 패턴(보안·태깅·로깅·tracing)을 추상화한 `StandardApiFunction` 같은 Construct 배포
 
-**정답: B**
-해설: Liberty Mutual의 9000 Stack 사례(2022). CDK L3 Construct는 여러 L2를 묶은 검증된 패턴. 사내 `@mycorp/standard-constructs` 패키지로 배포해 모든 팀이 5분 만에 표준 패턴 배포. SAM(A)은 추상화 도구 부재라 같은 효과 불가. CFN YAML(C)은 코드 추상화 부족. Monorepo(D)는 조직 결합 증가. CDK의 본질적 가치는 단순히 "코드로 인프라"가 아니라 **재사용 가능한 인프라 추상화 라이브러리**를 만들 수 있다는 점.
+**정답: D**
+해설: Liberty Mutual의 9000 Stack 사례(2022). CDK L3 Construct는 여러 L2를 묶은 검증된 패턴. 사내 `@mycorp/standard-constructs` 패키지로 배포해 모든 팀이 5분 만에 표준 패턴 배포. SAM(B)은 추상화 도구 부재라 같은 효과 불가. CFN YAML(C)은 코드 추상화 부족. Monorepo(A)는 조직 결합 증가. CDK의 본질적 가치는 단순히 "코드로 인프라"가 아니라 **재사용 가능한 인프라 추상화 라이브러리**를 만들 수 있다는 점.
 
 ---
 
@@ -277,13 +277,13 @@ D) 사고가 날 때마다 Pipeline 스택을 삭제한 뒤 다시 생성한다
 
 **문제 12.** 한 결제 회사가 결제 처리 워크플로를 다음과 같이 설계한다 — 검증(50ms) → 인증(100ms) → 차지(150ms) → 기록(50ms). API Gateway 동기 응답 필요, 초당 500회 호출. 가장 적합한 워크플로 엔진과 호출 패턴은?
 
-A) Lambda 하나에 4단계를 인라인으로 모두 구현
+A) Step Functions 부적합 — 항상 Lambda 인라인이 빠름
 B) Express Step Functions + StartSyncExecution + API Gateway AWS service integration (target `arn:aws:apigateway:...:states:action/StartSyncExecution`)
-C) Standard Step Functions + StartExecution + 결과 폴링
-D) Step Functions 부적합 — 항상 Lambda 인라인이 빠름
+C) Lambda 하나에 4단계를 인라인으로 모두 구현
+D) Standard Step Functions + StartExecution + 결과 폴링
 
 **정답: B**
-해설: Express + StartSyncExecution(2019)이 동기 워크플로 패턴. 5분 안에 끝나는 다단계 로직을 워크플로로 표현하면 (1) 시각화·재시도·에러 처리 자동, (2) 각 단계 메트릭 자동, (3) AWS SDK Integration으로 DynamoDB Put 등 Lambda 없이 직접 호출 가능, (4) 비용은 초당 500회 기준 합리적. Lambda 인라인(A)도 가능하지만 디버깅·재시도·시각화 어려움. Standard(C)는 비동기 only로 API 백엔드 부적합. D는 잘못된 단정.
+해설: Express + StartSyncExecution(2019)이 동기 워크플로 패턴. 5분 안에 끝나는 다단계 로직을 워크플로로 표현하면 (1) 시각화·재시도·에러 처리 자동, (2) 각 단계 메트릭 자동, (3) AWS SDK Integration으로 DynamoDB Put 등 Lambda 없이 직접 호출 가능, (4) 비용은 초당 500회 기준 합리적. Lambda 인라인(C)도 가능하지만 디버깅·재시도·시각화 어려움. Standard(D)는 비동기 only로 API 백엔드 부적합. A는 잘못된 단정.
 
 ---
 

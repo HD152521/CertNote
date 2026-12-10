@@ -142,40 +142,40 @@ Next we look at the defense layer **before requests reach the app** — WAF, Shi
 
 **Question 1.** Mobile app user logs in via Cognito, then uploads photos to their S3 folder directly. Correct flow?
 
-A) Pass User Pool ID Token to S3 Authorization header without SigV4
-B) User Pool login → Identity Pool JWT exchange → IAM temporary credentials → S3 direct access
-C) All uploads route through Lambda proxy; Lambda's role calls S3 on behalf
+A) All uploads route through Lambda proxy; Lambda's role calls S3 on behalf
+B) Pass User Pool ID Token to S3 Authorization header without SigV4
+C) User Pool login → Identity Pool JWT exchange → IAM temporary credentials → S3 direct access
 D) Require API Gateway + Cognito Authorizer backend; no direct S3 access
 
-**Answer: B**
+**Answer: C**
 
-Explanation: User Pool JWT alone cannot call S3 SDK — AWS SDK requires IAM credentials. Swap JWT for Identity Pool IAM temp credentials, then call S3 directly. Role mapping splits user folders by ID. A) S3 does not recognize JWT; it expects SigV4 IAM signature. C·D) Possible but miss the "direct access" requirement. Identity Pool = "JWT → IAM credentials → direct AWS access."
+Explanation: User Pool JWT alone cannot call S3 SDK — AWS SDK requires IAM credentials. Swap JWT for Identity Pool IAM temp credentials, then call S3 directly. Role mapping splits user folders by ID. B) S3 does not recognize JWT; it expects SigV4 IAM signature. A·D) Possible but miss the "direct access" requirement. Identity Pool = "JWT → IAM credentials → direct AWS access."
 
 ---
 
 **Question 2.** API Gateway **REST API** with Cognito Authorizer requires which token type?
 
-A) Refresh Token
-B) Access Token
-C) ID Token
-D) IAM temporary credentials
+A) Access Token
+B) IAM temporary credentials
+C) Refresh Token
+D) ID Token
 
-**Answer: C**
+**Answer: D**
 
-Explanation: REST API Cognito Authorizer defaults to **ID Token** (user identity attributes). HTTP API's JWT Authorizer typically validates Access Token (scope-aware). This difference is exam gold. A) Refresh Token renews; not used for direct API auth. D) IAM credentials come from Identity Pool, not Authorizer validation.
+Explanation: REST API Cognito Authorizer defaults to **ID Token** (user identity attributes). HTTP API's JWT Authorizer typically validates Access Token (scope-aware). This difference is exam gold. C) Refresh Token renews; not used for direct API auth. B) IAM credentials come from Identity Pool, not Authorizer validation.
 
 ---
 
 **Question 3.** Signup must accept only @mycompany.com email and auto-approve. Which trigger?
 
-A) `PostAuthentication` Lambda
-B) `PreSignUp` Lambda
-C) Identity Pool role mapping
+A) `PreSignUp` Lambda
+B) Identity Pool role mapping
+C) `PostAuthentication` Lambda
 D) API Gateway Authorizer
 
-**Answer: B**
+**Answer: A**
 
-Explanation: `PreSignUp` runs **before** signup completes, can validate domain and set `autoConfirmUser`/`autoVerifyEmail`. A) PostAuthentication is post-login, not signup validation. C) Role mapping splits permissions, not signup. D) Authorizer validates API requests, not signup.
+Explanation: `PreSignUp` runs **before** signup completes, can validate domain and set `autoConfirmUser`/`autoVerifyEmail`. C) PostAuthentication is post-login, not signup validation. B) Role mapping splits permissions, not signup. D) Authorizer validates API requests, not signup.
 
 ---
 
@@ -194,27 +194,27 @@ Explanation: JWT is `Header.Payload.Signature`, where header/payload are **Base6
 
 **Question 5.** Migrate legacy auth users to Cognito without downtime. Best method?
 
-A) CSV import all users at once
-B) `UserMigration` Lambda — first login auto-migrates from legacy system
-C) `PreTokenGeneration` trigger
-D) Identity Pool guest access
+A) Identity Pool guest access
+B) `PreTokenGeneration` trigger
+C) CSV import all users at once
+D) `UserMigration` Lambda — first login auto-migrates from legacy system
 
-**Answer: B**
+**Answer: D**
 
-Explanation: `UserMigration` fires when "user not found" — Lambda tries legacy auth; on success, creates user in User Pool on the spot. Users self-migrate one login at a time — no downtime, no bulk reset. A) CSV import cannot move passwords; all users must reset. C) PreTokenGeneration customizes claims, not migration. D) Guest roles unrelated.
+Explanation: `UserMigration` fires when "user not found" — Lambda tries legacy auth; on success, creates user in User Pool on the spot. Users self-migrate one login at a time — no downtime, no bulk reset. C) CSV import cannot move passwords; all users must reset. B) PreTokenGeneration customizes claims, not migration. A) Guest roles unrelated.
 
 ---
 
 **Question 6.** Identity Pool admin role, regular users role split. Implementation?
 
-A) User Pool MFA setting
+A) KMS Grant
 B) Identity Pool role mapping (Rules-based or Token-based)
-C) PreSignUp trigger
-D) KMS Grant
+C) User Pool MFA setting
+D) PreSignUp trigger
 
 **Answer: B**
 
-Explanation: Identity Pool role mapping checks JWT claims like `cognito:groups` and assumes different IAM roles per group — Admin → AdminRole, Users → UserRole. S3 prefix access then varies by role. A) MFA strengthens auth, not permission split. C) PreSignUp is signup validation. D) KMS is for key permissions.
+Explanation: Identity Pool role mapping checks JWT claims like `cognito:groups` and assumes different IAM roles per group — Admin → AdminRole, Users → UserRole. S3 prefix access then varies by role. C) MFA strengthens auth, not permission split. D) PreSignUp is signup validation. A) KMS is for key permissions.
 
 ---
 

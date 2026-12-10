@@ -339,12 +339,12 @@ Parallel Scan에서 세그먼트 수는 보통 테이블 파티션 수 이하로
 
 **문제 1.** LSI를 사용해야 하는 상황과 GSI를 사용해야 하는 상황을 구분하는 기준은?
 
-A) 데이터 양이 많으면 LSI, 적으면 GSI
-B) 기본 테이블과 동일한 파티션 키를 사용하고 테이블 생성 시 설계가 확정됐으면 LSI, 다른 파티션 키가 필요하거나 나중에 추가 필요하면 GSI
-C) 읽기 위주는 LSI, 쓰기 위주는 GSI
-D) 비용이 중요하면 LSI, 성능이 중요하면 GSI
+A) 읽기 위주는 LSI, 쓰기 위주는 GSI
+B) 비용이 중요하면 LSI, 성능이 중요하면 GSI
+C) 기본 테이블과 동일한 파티션 키를 사용하고 테이블 생성 시 설계가 확정됐으면 LSI, 다른 파티션 키가 필요하거나 나중에 추가 필요하면 GSI
+D) 데이터 양이 많으면 LSI, 적으면 GSI
 
-**정답: B**
+**정답: C**
 해설: LSI는 기본 테이블과 동일한 파티션 키를 사용하면서 정렬 키만 변경하는 인덱스다. 테이블 생성 시에만 정의할 수 있으며 이후 변경/삭제가 불가능하다. 강력한 일관성을 지원하고 기본 테이블 용량을 공유한다. GSI는 기본 테이블과 다른 속성을 파티션 키로 사용할 수 있고 언제든 추가/삭제가 가능하다. 테이블 설계가 확정되지 않았거나 새로운 조회 패턴이 생길 때 GSI를 선택한다.
 
 ---
@@ -375,12 +375,12 @@ D) 한 번의 쿼리로 여러 엔티티 유형을 가져와 네트워크 왕복
 
 **문제 4.** GSI WCU를 기본 테이블 WCU의 절반으로 설정했더니 간헐적으로 ProvisionedThroughputExceededException이 발생한다. 원인은?
 
-A) 기본 테이블 WCU 부족
-B) GSI WCU 부족으로 GSI 복제가 지연되어 기본 테이블 쓰기까지 throttling
-C) 읽기 요청 과다
+A) GSI WCU 부족으로 GSI 복제가 지연되어 기본 테이블 쓰기까지 throttling
+B) 읽기 요청 과다
+C) 기본 테이블 WCU 부족
 D) 인터넷 연결 문제
 
-**정답: B**
+**정답: A**
 해설: GSI는 기본 테이블에 쓰기가 발생할 때마다 비동기적으로 업데이트된다. GSI WCU가 기본 테이블 쓰기 속도를 따라가지 못하면 GSI 쓰기가 throttling되고, 이 throttling이 기본 테이블 쓰기에도 영향을 미친다. 기본 테이블은 쓰기가 가능한 상태여도 GSI 복제를 위한 용량이 없으면 전체 쓰기가 거부될 수 있다. 해결책은 GSI WCU를 기본 테이블 WCU 이상으로 설정하거나 온디맨드 모드로 전환하는 것이다.
 
 ---
@@ -399,24 +399,24 @@ D) Query 자체에 기본 RCU 오버헤드가 있어서
 
 **문제 6.** 스타트업이 DynamoDB로 다음 접근 패턴이 있는 SNS 서비스를 구현한다: 1) 사용자별 게시글 목록(시간순), 2) 해시태그별 게시글 목록, 3) 특정 게시글의 좋아요 수. 가장 적합한 설계는?
 
-A) 세 개의 별도 테이블(Posts, Tags, Likes)
-B) PK=userId, SK=timestamp 테이블 + 해시태그 GSI + 좋아요 카운터 속성
+A) PK=postId만 있는 단순 테이블
+B) 세 개의 별도 테이블(Posts, Tags, Likes)
 C) 모든 데이터를 하나의 속성에 JSON으로 저장
-D) PK=postId만 있는 단순 테이블
+D) PK=userId, SK=timestamp 테이블 + 해시태그 GSI + 좋아요 카운터 속성
 
-**정답: B**
-해설: Single-Table Design 또는 핵심 테이블 + 인덱스 패턴이다. 기본 테이블은 PK=userId, SK=timestamp로 "사용자별 게시글 시간순" 조회를 지원한다. 해시태그 검색을 위한 GSI를 별도로 설계(PK=hashtag, SK=timestamp)하거나 hashtag 테이블을 분리한다. 좋아요 수는 Atomic Counter(ADD likesCount :1)로 항목의 속성으로 관리한다. 세 개 별도 테이블(A)은 여러 패턴을 조합할 때 여러 번의 네트워크 왕복이 필요하다.
+**정답: D**
+해설: Single-Table Design 또는 핵심 테이블 + 인덱스 패턴이다. 기본 테이블은 PK=userId, SK=timestamp로 "사용자별 게시글 시간순" 조회를 지원한다. 해시태그 검색을 위한 GSI를 별도로 설계(PK=hashtag, SK=timestamp)하거나 hashtag 테이블을 분리한다. 좋아요 수는 Atomic Counter(ADD likesCount :1)로 항목의 속성으로 관리한다. 세 개 별도 테이블(B)은 여러 패턴을 조합할 때 여러 번의 네트워크 왕복이 필요하다.
 
 ---
 
 **문제 7.** DynamoDB의 Query 작업에서 LastEvaluatedKey가 반환됐을 때의 올바른 처리 방법은?
 
-A) 첫 번째 페이지만 처리하고 LastEvaluatedKey는 무시해도 된다
-B) LastEvaluatedKey를 ExclusiveStartKey로 설정해 다음 Query를 실행하고, LastEvaluatedKey가 없을 때까지 반복한다
-C) LastEvaluatedKey를 Limit 파라미터로 사용한다
-D) LastEvaluatedKey가 반환되면 오류가 발생한 것이다
+A) LastEvaluatedKey가 반환되면 오류가 발생한 것이다
+B) LastEvaluatedKey를 Limit 파라미터로 사용한다
+C) LastEvaluatedKey를 ExclusiveStartKey로 설정해 다음 Query를 실행하고, LastEvaluatedKey가 없을 때까지 반복한다
+D) 첫 번째 페이지만 처리하고 LastEvaluatedKey는 무시해도 된다
 
-**정답: B**
+**정답: C**
 해설: DynamoDB Query는 한 번에 최대 1MB의 데이터를 반환한다. 결과가 1MB를 초과하거나 Limit 파라미터에 도달하면 LastEvaluatedKey가 반환된다. 이 키를 다음 Query의 ExclusiveStartKey로 전달하면 중단된 지점부터 계속 조회할 수 있다. LastEvaluatedKey가 없으면 마지막 페이지다. 페이지네이션을 처리하지 않으면 전체 데이터의 일부만 처리하는 버그가 발생한다 — 특히 Lambda 함수에서 자주 발생하는 실수다.
 
 ---

@@ -135,53 +135,53 @@ CloudTrail은 "누가 무엇을 했는가"를 변조 불가능하게 기록하�
 
 **문제 1.** 한 보안팀이 특정 민감 버킷에 누가 어떤 객체를 GetObject 했는지 추적하려 한다. CloudTrail 기본 설정으로는 이 정보가 보이지 않는다. 올바른 조치는?
 
-A) 관리 이벤트만 활성화하면 자동으로 보인다
+A) VPC Flow Logs를 켠다
 B) 해당 버킷에 대해 CloudTrail Data Events를 활성화한다
-C) VPC Flow Logs를 켠다
+C) 관리 이벤트만 활성화하면 자동으로 보인다
 D) Config Rule을 추가한다
 
 **정답: B**
 
-해설: S3 GetObject/PutObject 같은 객체 수준 접근은 데이터 평면 작업이라 기본 비활성인 Data Events를 켜야 기록된다. 비용 폭발을 막기 위해 전체가 아닌 특정 민감 버킷·prefix만 선택적으로 활성화하는 게 표준이다. A는 관리 이벤트로는 객체 접근이 안 보인다. C는 패킷 메타데이터일 뿐 객체 접근 행위가 아니고, D는 구성 상태 평가지 접근 행위 기록이 아니다.
+해설: S3 GetObject/PutObject 같은 객체 수준 접근은 데이터 평면 작업이라 기본 비활성인 Data Events를 켜야 기록된다. 비용 폭발을 막기 위해 전체가 아닌 특정 민감 버킷·prefix만 선택적으로 활성화하는 게 표준이다. C는 관리 이벤트로는 객체 접근이 안 보인다. A는 패킷 메타데이터일 뿐 객체 접근 행위가 아니고, D는 구성 상태 평가지 접근 행위 기록이 아니다.
 
 ---
 
 **문제 2.** 한 조직이 컴플라이언스 감사에서 "지난 1년간 어떤 감사 로그도 변조되지 않았음을 증명하라"는 요구를 받았다. CloudTrail의 어떤 기능이 이를 직접 충족하는가?
 
-A) KMS 암호화만으로 충분하다
+A) Data Events 활성화
 B) 로그 파일 무결성 검증(SHA-256 해시 체인 + RSA 서명)
-C) Data Events 활성화
+C) KMS 암호화만으로 충분하다
 D) CloudWatch Logs 전송
 
 **정답: B**
 
-해설: 로그 파일 무결성 검증은 각 로그 파일의 SHA-256 해시를 매시간 다이제스트로 모으고 AWS 개인키로 RSA 서명하며, 다이제스트들을 해시 체인으로 연결한다. 과거 로그를 한 글자라도 바꾸면 해시 불일치로 즉시 탐지되고, 다이제스트 위조는 서명으로 막힌다. KMS 암호화(A)는 기밀성이지 무결성 증명이 아니다. C·D는 무결성 증명과 무관하다.
+해설: 로그 파일 무결성 검증은 각 로그 파일의 SHA-256 해시를 매시간 다이제스트로 모으고 AWS 개인키로 RSA 서명하며, 다이제스트들을 해시 체인으로 연결한다. 과거 로그를 한 글자라도 바꾸면 해시 불일치로 즉시 탐지되고, 다이제스트 위조는 서명으로 막힌다. KMS 암호화(C)는 기밀성이지 무결성 증명이 아니다. A·D는 무결성 증명과 무관하다.
 
 ---
 
 **문제 3.** 수십 개 계정을 가진 조직이 "새로 추가되는 계정도 자동으로 감사되며, 어느 팀도 자기 계정의 Trail을 끌 수 없게" 하고 싶다. 가장 적합한 솔루션은?
 
 A) 각 계정마다 개별 Trail을 만들고 SCP로 보호
-B) Organizations 관리 계정에서 Organization Trail 생성
-C) Config Aggregator
+B) Config Aggregator
+C) Organizations 관리 계정에서 Organization Trail 생성
 D) 계정마다 CloudTrail Lake
 
-**정답: B**
+**정답: C**
 
-해설: Organization Trail은 관리 계정에서 한 번 만들면 모든 멤버 계정이 자동 포함되고 신규 계정도 자동 합류하며, 관리 계정 소유라 멤버 계정 권한으로는 끄거나 지울 수 없다. 이게 멀티 계정 자동 감사의 표준이다. A는 운영 부담이 크고 누락 위험이 있으며, C는 구성 통합이지 API 감사가 아니고, D는 분석 스토어이지 멀티 계정 자동 수집 메커니즘이 아니다.
+해설: Organization Trail은 관리 계정에서 한 번 만들면 모든 멤버 계정이 자동 포함되고 신규 계정도 자동 합류하며, 관리 계정 소유라 멤버 계정 권한으로는 끄거나 지울 수 없다. 이게 멀티 계정 자동 감사의 표준이다. A는 운영 부담이 크고 누락 위험이 있으며, B는 구성 통합이지 API 감사가 아니고, D는 분석 스토어이지 멀티 계정 자동 수집 메커니즘이 아니다.
 
 ---
 
 **문제 4.** 사고 분석 중 "지금 어떤 보안 그룹들이 0.0.0.0/0 인바운드를 가지고 있는지" 현재 상태와 규칙 준수 여부를 확인하려 한다. 가장 적합한 도구는?
 
-A) CloudTrail
-B) AWS Config
-C) VPC Flow Logs
-D) CloudTrail Lake
+A) CloudTrail Lake
+B) CloudTrail
+C) AWS Config
+D) VPC Flow Logs
 
-**정답: B**
+**정답: C**
 
-해설: "지금 어떤 상태이고 규칙을 준수하는가"는 Config의 영역이다. Config는 리소스의 현재 구성 스냅샷을 기록하고 Rule로 평가한다. CloudTrail(A)은 "누가 그 규칙을 추가했는가"라는 행위를 답하고, Flow Logs(C)는 트래픽 흐름이며, CloudTrail Lake(D)는 API 이벤트의 SQL 분석이다. 질문의 동사가 "이다(상태)"이므로 Config다.
+해설: "지금 어떤 상태이고 규칙을 준수하는가"는 Config의 영역이다. Config는 리소스의 현재 구성 스냅샷을 기록하고 Rule로 평가한다. CloudTrail(B)은 "누가 그 규칙을 추가했는가"라는 행위를 답하고, Flow Logs(D)는 트래픽 흐름이며, CloudTrail Lake(A)는 API 이벤트의 SQL 분석이다. 질문의 동사가 "이다(상태)"이므로 Config다.
 
 ---
 
@@ -189,25 +189,25 @@ D) CloudTrail Lake
 
 A) S3에 로그를 쌓고 매번 Athena 테이블을 수동 정의
 B) CloudTrail Lake 이벤트 데이터 스토어
-C) CloudWatch Logs Insights
-D) Glacier Vault에 보관
+C) Glacier Vault에 보관
+D) CloudWatch Logs Insights
 
 **정답: B**
 
-해설: CloudTrail Lake는 이벤트를 전용 데이터 스토어에 적재해 최대 7년+ 보존하고 바로 SQL로 쿼리할 수 있게 한다. "장기 보존 + 즉시 SQL 쿼리"라는 요구에 정확히 맞는다. A는 동작하지만 스키마 정의·파티션 관리 등 설정 부담이 크고, C는 보존·통합 측면에서 장기 포렌식에 부적합하며, D는 보관 전용으로 쿼리할 수 없다.
+해설: CloudTrail Lake는 이벤트를 전용 데이터 스토어에 적재해 최대 7년+ 보존하고 바로 SQL로 쿼리할 수 있게 한다. "장기 보존 + 즉시 SQL 쿼리"라는 요구에 정확히 맞는다. A는 동작하지만 스키마 정의·파티션 관리 등 설정 부담이 크고, D는 보존·통합 측면에서 장기 포렌식에 부적합하며, C는 보관 전용으로 쿼리할 수 없다.
 
 ---
 
 **문제 6.** 보안팀이 "공격자가 흔적을 지우려는 시도"를 탐지하고 싶다. CloudTrail 자체를 무력화하는 API 호출이 발생하면 즉시 알림이 가도록 하려면?
 
-A) Config Rule로만 점검
-B) CloudTrail → EventBridge rule(StopLogging/DeleteTrail/PutEventSelectors 등) → SNS/Lambda
+A) CloudTrail → EventBridge rule(StopLogging/DeleteTrail/PutEventSelectors 등) → SNS/Lambda
+B) Config Rule로만 점검
 C) S3 Access Logs 분석
 D) 매일 수동으로 Trail 상태 확인
 
-**정답: B**
+**정답: A**
 
-해설: StopLogging·DeleteTrail·UpdateTrail·PutEventSelectors 같은 "감사를 무력화하는 API"도 CloudTrail에 기록되고 EventBridge로 거의 실시간 전달된다. EventBridge rule로 이 이벤트 패턴을 매칭해 SNS/Lambda로 즉시 경보를 보내면, 로그를 끄려는 시도 자체가 탐지 신호가 된다. A·C는 행위 기반 즉시 알림이 아니고, D는 자동화가 아니라 수동이라 늦다.
+해설: StopLogging·DeleteTrail·UpdateTrail·PutEventSelectors 같은 "감사를 무력화하는 API"도 CloudTrail에 기록되고 EventBridge로 거의 실시간 전달된다. EventBridge rule로 이 이벤트 패턴을 매칭해 SNS/Lambda로 즉시 경보를 보내면, 로그를 끄려는 시도 자체가 탐지 신호가 된다. B·C는 행위 기반 즉시 알림이 아니고, D는 자동화가 아니라 수동이라 늦다.
 
 ---
 

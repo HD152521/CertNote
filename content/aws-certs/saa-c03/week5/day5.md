@@ -200,156 +200,156 @@ SAA-C03는 비용 최적화 Pillar(20%)도 다룬다. 데이터베이스 선택�
 
 **문제 1.** 스타트업이 신규 소셜 미디어 앱을 출시한다. 트래픽이 하루 100 RPS였다가 바이럴로 갑자기 50,000 RPS로 폭증했다. DB는 PostgreSQL을 사용 중이다. 서비스 중단 없이 이 트래픽을 처리하려면?
 
-A) RDS PostgreSQL Multi-AZ로 전환 (고가용성 확보)
-B) Aurora PostgreSQL Serverless v2 (자동 스케일링)
+A) Aurora PostgreSQL Serverless v2 (자동 스케일링)
+B) DynamoDB On-Demand로 마이그레이션 (자동 용량)
 C) RDS PostgreSQL Read Replica 5개 추가 (읽기 분산)
-D) DynamoDB On-Demand로 마이그레이션 (자동 용량)
+D) RDS PostgreSQL Multi-AZ로 전환 (고가용성 확보)
 
-**정답: B**
+**정답: A**
 
-해설: 트래픽 폭증에 자동으로 대응하려면 컴퓨팅 용량이 자동으로 스케일링되어야 한다. Aurora Serverless v2는 0.5~256 ACU 범위에서 세밀한 증분으로 자동 스케일링하며 PostgreSQL 호환이라 마이그레이션이 쉽다. A는 HA는 해결하지만 용량 부족 문제를 해결하지 못한다. C는 읽기는 분산하지만 쓰기 용량을 늘리지 못하고, 5개 Replica를 사전에 만들어야 해서 갑작스러운 폭증에 대응이 느리다. D는 마이그레이션 기간이 필요하고 즉각 적용 불가.
+해설: 트래픽 폭증에 자동으로 대응하려면 컴퓨팅 용량이 자동으로 스케일링되어야 한다. Aurora Serverless v2는 0.5~256 ACU 범위에서 세밀한 증분으로 자동 스케일링하며 PostgreSQL 호환이라 마이그레이션이 쉽다. D는 HA는 해결하지만 용량 부족 문제를 해결하지 못한다. C는 읽기는 분산하지만 쓰기 용량을 늘리지 못하고, 5개 Replica를 사전에 만들어야 해서 갑작스러운 폭증에 대응이 느리다. B는 마이그레이션 기간이 필요하고 즉각 적용 불가.
 
 ---
 
 **문제 2.** 온라인 뱅킹 시스템에서 계좌 거래 기록을 저장한다. 모든 거래는 감사(Audit) 목적으로 변경 불가능하게 기록되어야 하고, 과거 임의 시점의 잔액을 계산하는 쿼리가 필요하다. 가장 적합한 서비스는?
 
-A) DynamoDB (PITR로 과거 상태 복구)
+A) S3 + Glacier (저렴한 장기 보관)
 B) RDS Aurora (트랜잭션 보장)
 C) Amazon QLDB (Ledger DB, 불변 거래 원장 — 2025-07-31 지원 종료된 서비스, 구 시험 기준)
-D) S3 + Glacier (저렴한 장기 보관)
+D) DynamoDB (PITR로 과거 상태 복구)
 
 **정답: C**
 
-해설: QLDB는 변경 불가능한(Immutable) 원장 DB로, 모든 데이터 변경이 암호학적으로 검증 가능한 해시 체인으로 기록된다. "감사 목적 변경 불가" + "과거 잔액 계산(임의 시점 조회)"이 QLDB의 핵심 기능이다. 다만 QLDB는 2025-07-31 지원이 종료되어 현재는 신규로 쓸 수 없으며, AWS는 Aurora PostgreSQL(+ 감사 로그/이력 테이블)로의 마이그레이션을 권고한다. A는 DynamoDB PITR로 과거 상태를 볼 수는 있지만 변경 불가능성이 보장되지 않는다. B는 관계형 트랜잭션은 지원하지만 불변 원장 기능은 없다. D는 객체 스토리지로 DB 기능이 없다.
+해설: QLDB는 변경 불가능한(Immutable) 원장 DB로, 모든 데이터 변경이 암호학적으로 검증 가능한 해시 체인으로 기록된다. "감사 목적 변경 불가" + "과거 잔액 계산(임의 시점 조회)"이 QLDB의 핵심 기능이다. 다만 QLDB는 2025-07-31 지원이 종료되어 현재는 신규로 쓸 수 없으며, AWS는 Aurora PostgreSQL(+ 감사 로그/이력 테이블)로의 마이그레이션을 권고한다. D는 DynamoDB PITR로 과거 상태를 볼 수는 있지만 변경 불가능성이 보장되지 않는다. B는 관계형 트랜잭션은 지원하지만 불변 원장 기능은 없다. A는 객체 스토리지로 DB 기능이 없다.
 
 ---
 
 **문제 3.** 게임 리더보드 시스템을 구축한다. 수백만 명의 점수를 실시간으로 저장하고, "상위 100명 조회", "특정 사용자의 순위 조회"를 수십 ms 이내로 처리해야 한다. 가장 적합한 서비스는?
 
-A) DynamoDB + GSI (점수 기준 정렬)
-B) RDS MySQL (ORDER BY score 쿼리)
-C) ElastiCache Redis Sorted Set (ZSet)
-D) OpenSearch (집계 쿼리)
+A) RDS MySQL (ORDER BY score 쿼리)
+B) OpenSearch (집계 쿼리)
+C) DynamoDB + GSI (점수 기준 정렬)
+D) ElastiCache Redis Sorted Set (ZSet)
 
-**정답: C**
+**정답: D**
 
-해설: Redis Sorted Set(ZSet)은 리더보드를 위해 태어난 자료구조다. ZADD로 점수와 함께 멤버를 추가하고, ZREVRANGE로 상위 N명을, ZRANK로 특정 멤버의 순위를 O(log N)으로 조회한다. 점수 변경 시 자동으로 정렬 순서가 업데이트된다. 수백만 명의 데이터도 인메모리에서 수십 μs로 처리된다. A는 GSI로 점수 기준 쿼리는 가능하지만 ms 단위이고 실시간 순위 업데이트 시 GSI 비동기 복제 지연이 있다. B는 대규모 정렬 쿼리는 DB 부하가 크다. D는 집계는 가능하지만 실시간 순위 업데이트가 자연스럽지 않다.
+해설: Redis Sorted Set(ZSet)은 리더보드를 위해 태어난 자료구조다. ZADD로 점수와 함께 멤버를 추가하고, ZREVRANGE로 상위 N명을, ZRANK로 특정 멤버의 순위를 O(log N)으로 조회한다. 점수 변경 시 자동으로 정렬 순서가 업데이트된다. 수백만 명의 데이터도 인메모리에서 수십 μs로 처리된다. C는 GSI로 점수 기준 쿼리는 가능하지만 ms 단위이고 실시간 순위 업데이트 시 GSI 비동기 복제 지연이 있다. A는 대규모 정렬 쿼리는 DB 부하가 크다. B는 집계는 가능하지만 실시간 순위 업데이트가 자연스럽지 않다.
 
 ---
 
 **문제 4.** Aurora MySQL 클러스터에서 분석 쿼리 팀이 OLAP 쿼리를 자주 실행해서 OLTP 워크로드에 영향을 준다. 최소한의 추가 비용으로 이 문제를 해결하려면?
 
-A) 별도 분석용 Aurora 클러스터를 만든다 (비용 2배)
+A) Aurora Global Database Secondary 리전에서 분석 쿼리를 실행한다
 B) Custom Endpoint를 만들어서 분석용 Reader 인스턴스를 지정하고, 분석 팀은 Custom Endpoint를 사용한다
-C) Aurora Global Database Secondary 리전에서 분석 쿼리를 실행한다
-D) RDS Proxy를 통해 분석 쿼리와 OLTP 쿼리를 라우팅한다
+C) RDS Proxy를 통해 분석 쿼리와 OLTP 쿼리를 라우팅한다
+D) 별도 분석용 Aurora 클러스터를 만든다 (비용 2배)
 
 **정답: B**
 
-해설: Custom Endpoint는 특정 Reader 인스턴스들을 별도 엔드포인트로 묶는 기능이다. 분석 팀이 Custom Endpoint를 사용하면 OLTP Reader와 분리되어 서로 영향을 주지 않는다. 이미 있는 Reader 인스턴스를 재사용하므로 추가 비용이 가장 작다. 분석 부하가 매우 크면 분석용 Reader 인스턴스를 더 크게(r5.8xlarge 등) 만들 수 있다. A는 비용이 두 배가 된다. C는 Secondary 리전은 완전히 독립적이지 않고 복제 지연이 있다. D는 RDS Proxy가 SQL을 분석해 쿼리 종류별로 라우팅하는 기능을 제공하지 않아 분석 쿼리와 OLTP 쿼리를 분리하지 못한다.
+해설: Custom Endpoint는 특정 Reader 인스턴스들을 별도 엔드포인트로 묶는 기능이다. 분석 팀이 Custom Endpoint를 사용하면 OLTP Reader와 분리되어 서로 영향을 주지 않는다. 이미 있는 Reader 인스턴스를 재사용하므로 추가 비용이 가장 작다. 분석 부하가 매우 크면 분석용 Reader 인스턴스를 더 크게(r5.8xlarge 등) 만들 수 있다. D는 비용이 두 배가 된다. A는 Secondary 리전은 완전히 독립적이지 않고 복제 지연이 있다. C는 RDS Proxy가 SQL을 분석해 쿼리 종류별로 라우팅하는 기능을 제공하지 않아 분석 쿼리와 OLTP 쿼리를 분리하지 못한다.
 
 ---
 
 **문제 5.** 회사가 DynamoDB 테이블의 RCU를 매우 많이 소모한다. 조회 패턴을 분석해보니 전체 읽기의 80%가 동일한 100개 항목에 집중되어 있다. 가장 비용 효율적인 해결책은?
 
-A) DynamoDB On-Demand 모드로 전환
-B) DynamoDB Provisioned RCU를 2배로 늘린다
+A) GSI를 추가해서 읽기를 분산한다
+B) DynamoDB On-Demand 모드로 전환
 C) DAX 클러스터를 추가해서 Hot Item을 캐싱한다
-D) GSI를 추가해서 읽기를 분산한다
+D) DynamoDB Provisioned RCU를 2배로 늘린다
 
 **정답: C**
 
-해설: 80%의 읽기가 100개 항목에 집중되는 것은 Hot Item 패턴이다. DAX는 이 100개 항목을 인메모리에 캐싱해서 반복 읽기를 DynamoDB가 아닌 DAX에서 처리한다. 결과적으로 DynamoDB에 도달하는 RCU 소모가 크게 줄어든다. A는 On-Demand는 요청당 과금이라 오히려 더 비쌀 수 있다. B는 RCU를 늘려도 낭비가 줄지 않는다. D는 GSI는 다른 파티션 키로 접근하는 도구이지 Hot Item 문제 해결책이 아니다.
+해설: 80%의 읽기가 100개 항목에 집중되는 것은 Hot Item 패턴이다. DAX는 이 100개 항목을 인메모리에 캐싱해서 반복 읽기를 DynamoDB가 아닌 DAX에서 처리한다. 결과적으로 DynamoDB에 도달하는 RCU 소모가 크게 줄어든다. B는 On-Demand는 요청당 과금이라 오히려 더 비쌀 수 있다. D는 RCU를 늘려도 낭비가 줄지 않는다. A는 GSI는 다른 파티션 키로 접근하는 도구이지 Hot Item 문제 해결책이 아니다.
 
 ---
 
 **문제 6.** Multi-AZ RDS MySQL에서 정기 유지보수(OS/엔진 패치)가 예정되어 있다. 이 작업이 실행되는 동안 다운타임을 최소화하려면?
 
 A) 유지보수 윈도우를 최대한 긴 밤 시간으로 설정한다
-B) Multi-AZ를 활성화하면 Standby에서 먼저 패치하고 페일오버 후 구 Primary를 패치하므로 다운타임이 최소화된다 (보통 60초 이내)
+B) 스냅샷에서 새 인스턴스를 만들고 그것을 패치한다
 C) Read Replica를 만들어서 패치 중 트래픽을 이동시킨다
-D) 스냅샷에서 새 인스턴스를 만들고 그것을 패치한다
+D) Multi-AZ를 활성화하면 Standby에서 먼저 패치하고 페일오버 후 구 Primary를 패치하므로 다운타임이 최소화된다 (보통 60초 이내)
 
-**정답: B**
+**정답: D**
 
-해설: Multi-AZ RDS의 유지보수는 먼저 Standby 인스턴스를 업데이트하고, 완료되면 페일오버를 통해 Standby를 새 Primary로 전환한다. 그 다음 구 Primary(이제 Standby)를 업데이트한다. 이 과정에서 실제 서비스 중단은 페일오버 시간(보통 60초 미만)뿐이다. 이것이 Multi-AZ가 운영 유지보수 중 HA를 제공하는 방식이다. C는 Read Replica는 쓰기 트래픽을 받지 못하므로 완전한 대체가 되지 않는다. D는 추가 비용과 엔드포인트 전환 작업이 필요하다.
+해설: Multi-AZ RDS의 유지보수는 먼저 Standby 인스턴스를 업데이트하고, 완료되면 페일오버를 통해 Standby를 새 Primary로 전환한다. 그 다음 구 Primary(이제 Standby)를 업데이트한다. 이 과정에서 실제 서비스 중단은 페일오버 시간(보통 60초 미만)뿐이다. 이것이 Multi-AZ가 운영 유지보수 중 HA를 제공하는 방식이다. C는 Read Replica는 쓰기 트래픽을 받지 못하므로 완전한 대체가 되지 않는다. B는 추가 비용과 엔드포인트 전환 작업이 필요하다.
 
 ---
 
 **문제 7.** 메시지 피드 앱에서 각 사용자가 자신을 팔로우하는 사람들의 최신 메시지를 볼 수 있어야 한다. 메시지는 시간순이고, "특정 사용자의 피드에서 최근 50개 메시지"를 빠르게 가져와야 한다. DynamoDB를 사용할 경우 테이블 설계는?
 
-A) PK: messageId, SK 없음 — 단순 메시지 저장
-B) PK: feedUserId, SK: timestamp — 피드 사용자를 파티션으로, 시간을 정렬 키로 Composite Key
-C) PK: senderId — 발신자별 파티션
-D) PK: timestamp — 시간순 전체 메시지
+A) PK: senderId — 발신자별 파티션
+B) PK: timestamp — 시간순 전체 메시지
+C) PK: messageId, SK 없음 — 단순 메시지 저장
+D) PK: feedUserId, SK: timestamp — 피드 사용자를 파티션으로, 시간을 정렬 키로 Composite Key
 
-**정답: B**
+**정답: D**
 
-해설: DynamoDB의 복합 기본 키(PK + SK)를 활용하면 "특정 피드 사용자의 최신 메시지"를 단일 쿼리로 효율적으로 가져올 수 있다. feedUserId가 파티션 키이므로 해당 사용자의 피드 전체가 같은 파티션에 있고, timestamp가 정렬 키이므로 "최근 50개"를 DESC 정렬로 즉시 가져올 수 있다. A는 피드별 조회에 Scan이 필요하다. C는 발신자별 파티션이면 팔로워 피드를 만들기 위해 여러 파티션을 조합해야 한다. D는 timestamp를 PK로 하면 동시에 발생하는 모든 메시지가 같은 파티션으로 몰린다 (Hot Partition).
+해설: DynamoDB의 복합 기본 키(PK + SK)를 활용하면 "특정 피드 사용자의 최신 메시지"를 단일 쿼리로 효율적으로 가져올 수 있다. feedUserId가 파티션 키이므로 해당 사용자의 피드 전체가 같은 파티션에 있고, timestamp가 정렬 키이므로 "최근 50개"를 DESC 정렬로 즉시 가져올 수 있다. C는 피드별 조회에 Scan이 필요하다. A는 발신자별 파티션이면 팔로워 피드를 만들기 위해 여러 파티션을 조합해야 한다. B는 timestamp를 PK로 하면 동시에 발생하는 모든 메시지가 같은 파티션으로 몰린다 (Hot Partition).
 
 ---
 
 **문제 8.** 기존에 RDS PostgreSQL을 사용하는 애플리케이션에서 DBA가 없어서 앞으로 OS 패치, DB 패치, 백업, Multi-AZ 설정을 모두 자동화하고 싶다. 기존 PostgreSQL 호환성을 유지하면서 가장 많은 운영 부담을 줄이는 옵션은?
 
-A) EC2에 PostgreSQL 직접 설치 후 cron으로 백업 자동화
-B) RDS PostgreSQL (Multi-AZ 활성화, 자동 백업 설정)
-C) Aurora PostgreSQL (공유 스토리지, 15개 Reader, 빠른 페일오버, 자동 백업)
-D) ECS Fargate에 PostgreSQL 컨테이너 실행
+A) Aurora PostgreSQL (공유 스토리지, 15개 Reader, 빠른 페일오버, 자동 백업)
+B) ECS Fargate에 PostgreSQL 컨테이너 실행
+C) RDS PostgreSQL (Multi-AZ 활성화, 자동 백업 설정)
+D) EC2에 PostgreSQL 직접 설치 후 cron으로 백업 자동화
 
-**정답: C**
+**정답: A**
 
-해설: Aurora PostgreSQL은 RDS PostgreSQL보다 더 많은 운영 부담을 AWS가 담당한다. 스토리지 관리(자동 확장, 6 카피 관리), 더 빠른 페일오버(보통 60초 미만 vs 60-120초), 더 많은 Reader 지원, Fast Clone이 추가된다. RDS PostgreSQL(B)도 관리형이지만 Aurora가 더 높은 가용성과 스케일링 능력을 제공한다. A와 D는 운영 부담이 가장 크다.
+해설: Aurora PostgreSQL은 RDS PostgreSQL보다 더 많은 운영 부담을 AWS가 담당한다. 스토리지 관리(자동 확장, 6 카피 관리), 더 빠른 페일오버(보통 60초 미만 vs 60-120초), 더 많은 Reader 지원, Fast Clone이 추가된다. RDS PostgreSQL(C)도 관리형이지만 Aurora가 더 높은 가용성과 스케일링 능력을 제공한다. D와 B는 운영 부담이 가장 크다.
 
 ---
 
 **문제 9.** 배달 앱에서 각 라이더의 현재 위치를 저장하고, "반경 5km 내 가용 라이더 조회"를 실시간으로 처리해야 한다. 가장 적합한 서비스는?
 
-A) DynamoDB (지리 좌표 속성으로 저장)
-B) RDS PostgreSQL + PostGIS 확장 (공간 쿼리)
+A) OpenSearch Geo Distance Query
+B) DynamoDB (지리 좌표 속성으로 저장)
 C) ElastiCache Redis Geospatial Index
-D) OpenSearch Geo Distance Query
+D) RDS PostgreSQL + PostGIS 확장 (공간 쿼리)
 
 **정답: C**
 
-해설: ElastiCache Redis는 Geospatial Index(GEOADD/GEORADIUS/GEOSEARCH 명령어)를 지원한다. 라이더 위치를 GEOADD로 추가하고 GEORADIUS로 반경 내 라이더를 인메모리에서 마이크로초로 조회한다. 라이더 위치는 초마다 업데이트되는 휘발성 데이터이므로 영속성보다 속도가 중요하다. B는 가능하지만 RDS로는 실시간 수백만 개의 위치 업데이트와 조회를 처리하기 힘들다. D도 가능하지만 ElastiCache Redis처럼 실시간 인메모리 처리에 최적화되지 않았다.
+해설: ElastiCache Redis는 Geospatial Index(GEOADD/GEORADIUS/GEOSEARCH 명령어)를 지원한다. 라이더 위치를 GEOADD로 추가하고 GEORADIUS로 반경 내 라이더를 인메모리에서 마이크로초로 조회한다. 라이더 위치는 초마다 업데이트되는 휘발성 데이터이므로 영속성보다 속도가 중요하다. D는 가능하지만 RDS로는 실시간 수백만 개의 위치 업데이트와 조회를 처리하기 힘들다. A도 가능하지만 ElastiCache Redis처럼 실시간 인메모리 처리에 최적화되지 않았다.
 
 ---
 
 **문제 10.** Lambda 기반 마이크로서비스가 Aurora MySQL을 사용한다. 피크 트래픽에서 Lambda 동시성이 500에 달하고 Aurora가 "max_connections" 오류를 내보내기 시작했다. 가장 적합한 해결책은?
 
-A) Aurora 인스턴스를 더 큰 클래스로 업그레이드 (max_connections 증가)
-B) Lambda의 예약 동시성을 100으로 제한 (연결 수 강제 감소)
-C) RDS Proxy를 Aurora와 Lambda 사이에 추가 (연결 풀링)
-D) Aurora Serverless v2로 전환 (자동 스케일링)
+A) Lambda의 예약 동시성을 100으로 제한 (연결 수 강제 감소)
+B) Aurora 인스턴스를 더 큰 클래스로 업그레이드 (max_connections 증가)
+C) Aurora Serverless v2로 전환 (자동 스케일링)
+D) RDS Proxy를 Aurora와 Lambda 사이에 추가 (연결 풀링)
 
-**정답: C**
+**정답: D**
 
-해설: RDS Proxy는 이 상황의 정확한 해결책이다. Lambda 500개가 각각 직접 Aurora에 연결하는 대신, 모두 Proxy에 연결하고 Proxy가 Aurora에는 소수의 연결을 유지한다. 연결 재사용으로 Aurora의 max_connections 제한 안에서 500개의 Lambda 요청을 처리할 수 있다. A는 max_connections가 늘어나도 한계가 있고, 더 큰 인스턴스로 인한 비용 증가가 크다. B는 Lambda 처리량을 인위적으로 제한해서 비즈니스 요구를 만족하지 못할 수 있다. D는 Serverless v2는 컴퓨팅 용량 스케일링이지 연결 수 제한을 해결하지 않는다.
+해설: RDS Proxy는 이 상황의 정확한 해결책이다. Lambda 500개가 각각 직접 Aurora에 연결하는 대신, 모두 Proxy에 연결하고 Proxy가 Aurora에는 소수의 연결을 유지한다. 연결 재사용으로 Aurora의 max_connections 제한 안에서 500개의 Lambda 요청을 처리할 수 있다. B는 max_connections가 늘어나도 한계가 있고, 더 큰 인스턴스로 인한 비용 증가가 크다. A는 Lambda 처리량을 인위적으로 제한해서 비즈니스 요구를 만족하지 못할 수 있다. C는 Serverless v2는 컴퓨팅 용량 스케일링이지 연결 수 제한을 해결하지 않는다.
 
 ---
 
 **문제 11.** 회사가 IoT 기기 100만 대의 온도, 압력, 습도 데이터를 초당 수집한다. 각 기기는 초당 1건씩 데이터를 보낸다. 이 데이터를 효율적으로 저장하고, "특정 기기의 지난 24시간 온도 추이"를 빠르게 조회하려면?
 
 A) DynamoDB (PK: deviceId, SK: timestamp)
-B) Amazon Timestream (시계열 특화 DB)
-C) RDS PostgreSQL (timestamp 컬럼 인덱스)
+B) RDS PostgreSQL (timestamp 컬럼 인덱스)
+C) Amazon Timestream (시계열 특화 DB)
 D) S3 + Athena (파케이 형식 저장)
 
-**정답: B**
+**정답: C**
 
-해설: IoT 시계열 데이터는 Amazon Timestream의 핵심 사용 사례다. Timestream은 시계열 데이터를 위해 최적화된 스토리지와 쿼리 엔진을 가지고 있어서 일반 DB보다 훨씬 빠르게 시간 범위 쿼리를 처리한다. 초당 100만 건의 쓰기도 자동 스케일링으로 처리하고, 오래된 데이터는 자동으로 저렴한 스토리지 계층으로 이동한다. A도 가능하지만 초당 100만 건의 쓰기를 처리하려면 WCU가 매우 높아야 하고, 시계열 분석 쿼리에 최적화되지 않았다. C는 이 규모의 시계열 처리에 부적합하다. D는 실시간 조회가 느리다.
+해설: IoT 시계열 데이터는 Amazon Timestream의 핵심 사용 사례다. Timestream은 시계열 데이터를 위해 최적화된 스토리지와 쿼리 엔진을 가지고 있어서 일반 DB보다 훨씬 빠르게 시간 범위 쿼리를 처리한다. 초당 100만 건의 쓰기도 자동 스케일링으로 처리하고, 오래된 데이터는 자동으로 저렴한 스토리지 계층으로 이동한다. A도 가능하지만 초당 100만 건의 쓰기를 처리하려면 WCU가 매우 높아야 하고, 시계열 분석 쿼리에 최적화되지 않았다. B는 이 규모의 시계열 처리에 부적합하다. D는 실시간 조회가 느리다.
 
 ---
 
 **문제 12.** 전 세계 150개국 사용자가 접근하는 SaaS 플랫폼에서 사용자 설정 데이터를 저장한다. 각 리전에서 쓰기와 읽기가 동시에 발생하고, 설정 충돌 시 "마지막 쓰기 우선" 정책이 허용된다. 가장 적합한 서비스는?
 
-A) Aurora PostgreSQL Global Database (Primary에서만 쓰기)
-B) RDS PostgreSQL Cross-Region Read Replica (각 리전 읽기)
-C) DynamoDB Global Tables (멀티 리전 액티브-액티브, LWW)
-D) ElastiCache Redis + Lambda (자체 복제 구현)
+A) DynamoDB Global Tables (멀티 리전 액티브-액티브, LWW)
+B) ElastiCache Redis + Lambda (자체 복제 구현)
+C) RDS PostgreSQL Cross-Region Read Replica (각 리전 읽기)
+D) Aurora PostgreSQL Global Database (Primary에서만 쓰기)
 
-**정답: C**
+**정답: A**
 
-해설: "각 리전에서 쓰기와 읽기가 동시에"는 멀티 리전 액티브-액티브를 필요로 한다. DynamoDB Global Tables는 여러 리전에서 동시에 쓰기를 받으면서 ~1초 내에 다른 리전으로 복제한다. "마지막 쓰기 우선(LWW)" 충돌 해결도 DynamoDB Global Tables의 기본 정책과 정확히 일치한다. A는 Primary에서만 쓰기 가능해서 지리적으로 분산된 쓰기에 부적합하다. B는 읽기 전용 Replica이므로 각 리전에서 쓰기가 불가능하다. D는 직접 구현의 복잡성과 신뢰성 문제가 있다.
+해설: "각 리전에서 쓰기와 읽기가 동시에"는 멀티 리전 액티브-액티브를 필요로 한다. DynamoDB Global Tables는 여러 리전에서 동시에 쓰기를 받으면서 ~1초 내에 다른 리전으로 복제한다. "마지막 쓰기 우선(LWW)" 충돌 해결도 DynamoDB Global Tables의 기본 정책과 정확히 일치한다. D는 Primary에서만 쓰기 가능해서 지리적으로 분산된 쓰기에 부적합하다. C는 읽기 전용 Replica이므로 각 리전에서 쓰기가 불가능하다. B는 직접 구현의 복잡성과 신뢰성 문제가 있다.
 
 ---

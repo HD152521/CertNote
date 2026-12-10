@@ -155,33 +155,33 @@ Explanation: Full-text search, which finds a specific document in arbitrary text
 
 **Question 2.** What is the standard pattern for cost-efficiently deleting logs older than 30 days in OpenSearch?
 
-A) Remove old documents from one huge single index with individual delete queries
+A) Copy to S3 and then recreate the OpenSearch cluster
 
-B) Split into daily indexes (`logs-app-2026.06.02`) and drop old indexes whole with ISM — deleting an index is as cheap as deleting a file
+B) Remove old documents from one huge single index with individual delete queries
 
-C) Copy to S3 and then recreate the OpenSearch cluster
+C) Block access with FGAC
 
-D) Block access with FGAC
+D) Split into daily indexes (`logs-app-2026.06.02`) and drop old indexes whole with ISM — deleting an index is as cheap as deleting a file
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Deleting individual documents is expensive, but if logs are split into daily indexes, deleting old data is done simply by dropping that day's index whole, which is very cheap. ISM (Index State Management) automates lifecycles such as "move to UltraWarm 7 days after creation, delete after 30 days." This is time partitioning, a universal pattern for time-series data (the same as RDBMS partitions, S3 date prefixes, and X-Ray's time-based trace partitioning). Individual deletion (A) is inefficient.
+Explanation: Deleting individual documents is expensive, but if logs are split into daily indexes, deleting old data is done simply by dropping that day's index whole, which is very cheap. ISM (Index State Management) automates lifecycles such as "move to UltraWarm 7 days after creation, delete after 30 days." This is time partitioning, a universal pattern for time-series data (the same as RDBMS partitions, S3 date prefixes, and X-Ray's time-based trace partitioning). Individual deletion (B) is inefficient.
 
 ---
 
 **Question 3.** What is the standard way to solve the problem in Prometheus's pull model of missing metrics from short-lived batch jobs and Lambda functions that disappear quickly?
 
-A) FixedRate sampling
+A) BM25
 
-B) Pushgateway — short-lived jobs push their metrics there, and Prometheus scrapes from it
+B) FixedRate sampling
 
-C) UltraWarm
+C) Pushgateway — short-lived jobs push their metrics there, and Prometheus scrapes from it
 
-D) BM25
+D) UltraWarm
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Prometheus uses a pull model that periodically scrapes the target's `/metrics`, so it misses the metrics of short-lived jobs (batch, Lambda) that are already dead by the time it comes to scrape. The Pushgateway is an intermediate store where short-lived jobs push their metrics before terminating, and Prometheus scrapes the Pushgateway to retrieve them. This is the standard workaround for handling short-lived workloads in the pull model. Sampling (A), UltraWarm (C), and BM25 (D) are unrelated.
+Explanation: Prometheus uses a pull model that periodically scrapes the target's `/metrics`, so it misses the metrics of short-lived jobs (batch, Lambda) that are already dead by the time it comes to scrape. The Pushgateway is an intermediate store where short-lived jobs push their metrics before terminating, and Prometheus scrapes the Pushgateway to retrieve them. This is the standard workaround for handling short-lived workloads in the pull model. Sampling (B), UltraWarm (D), and BM25 (A) are unrelated.
 
 ---
 
@@ -203,49 +203,49 @@ Explanation: Prometheus creates a separate time series for every unique label co
 
 **Question 5.** You want to view metrics from AWS (EKS) and on-premises Kubernetes side by side on a single dashboard. What is the key that makes this possible?
 
-A) Merge the two environments into the same VPC
+A) Both sides are Prometheus-compatible (AMP on AWS, a self-managed Prometheus on-premises), so connect both as data sources in AMG and reuse the same PromQL and dashboards
 
-B) Both sides are Prometheus-compatible (AMP on AWS, a self-managed Prometheus on-premises), so connect both as data sources in AMG and reuse the same PromQL and dashboards
+B) Migrate on-premises to AWS
 
-C) Migrate on-premises to AWS
+C) Merge the two environments into the same VPC
 
 D) Consolidate with CloudWatch
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The value of Grafana (AMG) is that it is a backend-neutral visualization layer. If both AMP on the AWS side and the self-managed Prometheus on-premises are connected as Grafana data sources, both are Prometheus-compatible, so the same PromQL queries and the same dashboards can be reused on both sides and viewed side by side on a single screen. Sharing a standard (PromQL) lets even heterogeneous infrastructure be unified into a single visualization. Merging VPCs (A) and migrating (C) are unnecessarily excessive.
+Explanation: The value of Grafana (AMG) is that it is a backend-neutral visualization layer. If both AMP on the AWS side and the self-managed Prometheus on-premises are connected as Grafana data sources, both are Prometheus-compatible, so the same PromQL queries and the same dashboards can be reused on both sides and viewed side by side on a single screen. Sharing a standard (PromQL) lets even heterogeneous infrastructure be unified into a single visualization. Merging VPCs (C) and migrating (B) are unnecessarily excessive.
 
 ---
 
 **Question 6.** Why is OpenSearch's BM25 meaningful for log search?
 
-A) It compresses the data
+A) It deletes indexes automatically
 
 B) It scores relevance by combining term frequency (TF) and rarity (IDF) — lifting rare signals ("OutOfMemoryError") above common noise ("error", "the")
 
-C) It aggregates time series
+C) It compresses the data
 
-D) It deletes indexes automatically
+D) It aggregates time series
 
 **Answer: B**
 
-Explanation: BM25 is a relevance-ranking algorithm from information retrieval that scores by combining how often a term appears in a document (TF) with how rare it is across all documents (IDF). Common words have a low IDF and contribute little, while rare words have a high IDF and become the key to the search. In log search, this lifts the rare patterns that are the real signal among hundreds of millions of lines above the noise — search is not simple matching but relevance ranking. Compression (A) and time-series aggregation (C) are the domain of a TSDB.
+Explanation: BM25 is a relevance-ranking algorithm from information retrieval that scores by combining how often a term appears in a document (TF) with how rare it is across all documents (IDF). Common words have a low IDF and contribute little, while rare words have a high IDF and become the key to the search. In log search, this lifts the rare patterns that are the real signal among hundreds of millions of lines above the noise — search is not simple matching but relevance ranking. Compression (C) and time-series aggregation (D) are the domain of a TSDB.
 
 ---
 
 **Question 7.** What is the key difference between OpenSearch Serverless and Provisioned?
 
-A) Serverless cannot perform searches
+A) Provisioned cannot use a VPC
 
-B) Provisioned requires you to manage the cluster (nodes/instances) yourself and supports storage tiering (Hot/UltraWarm/Cold), whereas Serverless is billed by OCU-hours, has no cluster management, and scales indexing and search capacity separately
+B) Serverless cannot perform searches
 
 C) Serverless is always more expensive
 
-D) Provisioned cannot use a VPC
+D) Provisioned requires you to manage the cluster (nodes/instances) yourself and supports storage tiering (Hot/UltraWarm/Cold), whereas Serverless is billed by OCU-hours, has no cluster management, and scales indexing and search capacity separately
 
-**Answer: B**
+**Answer: D**
 
-Explanation: With Provisioned, you choose the number of nodes and instance types yourself and optimize cost with Hot/UltraWarm/Cold storage tiering. With Serverless, cluster management disappears, billing is per OCU (OpenSearch Compute Unit) hour, and indexing and search capacity are separated and scale independently. Serverless suits spiky traffic or small workloads, while Provisioned suits large, stable workloads and fine-grained storage control. Serverless can also perform searches (A is wrong).
+Explanation: With Provisioned, you choose the number of nodes and instance types yourself and optimize cost with Hot/UltraWarm/Cold storage tiering. With Serverless, cluster management disappears, billing is per OCU (OpenSearch Compute Unit) hour, and indexing and search capacity are separated and scale independently. Serverless suits spiky traffic or small workloads, while Provisioned suits large, stable workloads and fine-grained storage control. Serverless can also perform searches (B is wrong).
 
 ---
 

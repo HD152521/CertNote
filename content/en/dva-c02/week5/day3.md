@@ -225,13 +225,13 @@ Explanation: To enforce HTTPS, you must explicitly deny HTTP requests. If you pl
 
 **Question 2.** On an S3 bucket using SSE-KMS encryption, a KMS API limit error occurs at thousands of requests per second. What is the most effective solution?
 
-A) Change the encryption method to SSE-S3
-B) Distribute the bucket across multiple regions
-C) Enable the S3 Bucket Key
-D) Submit only a KMS service quota increase request
+A) Enable the S3 Bucket Key
+B) Submit only a KMS service quota increase request
+C) Change the encryption method to SSE-S3
+D) Distribute the bucket across multiple regions
 
-**Answer: C**
-Explanation: Enabling the S3 Bucket Key generates a bucket-level key once and reuses it for individual object encryption, dramatically reducing KMS API calls (up to 99% reduction). Changing to SSE-S3 (A) means giving up KMS audit logs and fine-grained key control. Region distribution (B) does not solve the KMS limit. A quota increase request (D) alone will hit the same problem again when traffic grows over the long term. Bucket Key resolves the root cause while keeping the encryption method.
+**Answer: A**
+Explanation: Enabling the S3 Bucket Key generates a bucket-level key once and reuses it for individual object encryption, dramatically reducing KMS API calls (up to 99% reduction). Changing to SSE-S3 (C) means giving up KMS audit logs and fine-grained key control. Region distribution (D) does not solve the KMS limit. A quota increase request (B) alone will hit the same problem again when traffic grows over the long term. Bucket Key resolves the root cause while keeping the encryption method.
 
 ---
 
@@ -249,13 +249,13 @@ Explanation: To download an SSE-KMS-encrypted object from a different account, p
 
 **Question 4.** A company has a requirement where three teams (finance, HR, dev) must access different prefixes in an S3 bucket, and the HR team must access only from within the VPC. What is the most suitable solution?
 
-A) Create a separate S3 bucket per team
+A) Create an S3 Access Point per team and set a VPC restriction on the HR Access Point
 B) Handle all conditions with a single complex bucket policy
-C) Create an S3 Access Point per team and set a VPC restriction on the HR Access Point
-D) Manage with IAM policies only
+C) Manage with IAM policies only
+D) Create a separate S3 bucket per team
 
-**Answer: C**
-Explanation: S3 Access Points are optimized for managing independent access policies per team. Attach a policy that accesses only the relevant prefix to each team's Access Point, and add a VPC restriction (vpc-restriction) to the HR Access Point. Separate buckets per team (A) scatter the data and make management complex. A single complex bucket policy (B) can become thousands of lines with a high risk of mistakes. With IAM policies alone (D), it is hard to express resource-level conditions such as VPC-based access restriction.
+**Answer: A**
+Explanation: S3 Access Points are optimized for managing independent access policies per team. Attach a policy that accesses only the relevant prefix to each team's Access Point, and add a VPC restriction (vpc-restriction) to the HR Access Point. Separate buckets per team (D) scatter the data and make management complex. A single complex bucket policy (B) can become thousands of lines with a high risk of mistakes. With IAM policies alone (C), it is hard to express resource-level conditions such as VPC-based access restriction.
 
 ---
 

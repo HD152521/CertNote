@@ -126,17 +126,17 @@ D) Annotation
 
 **문제 2.** ECS Fargate에서 애플리케이션에 X-Ray SDK를 통합했는데 콘솔에 trace가 전혀 나타나지 않는다. 에러 로그도 없다. 가장 가능성 높은 원인은?
 
-A) Annotation을 50개 초과로 넣었다
+A) ALB를 앞에 두어서
 
-B) X-Ray 데몬 사이드카가 태스크에 없어 UDP 2000의 span을 받는 곳이 없다
+B) 샘플링 rate가 5%여서
 
-C) 샘플링 rate가 5%여서
+C) X-Ray 데몬 사이드카가 태스크에 없어 UDP 2000의 span을 받는 곳이 없다
 
-D) ALB를 앞에 두어서
+D) Annotation을 50개 초과로 넣었다
 
-**정답: B**
+**정답: C**
 
-해설: X-Ray SDK는 span을 로컬 **UDP 2000**으로 fire-and-forget 방식으로 쏘고, 이를 받아 X-Ray로 전송하는 건 **데몬**이다. ECS에서는 데몬을 사이드카 컨테이너(`amazon/aws-xray-daemon`)로 직접 띄워야 하며, 없으면 span이 허공으로 사라진다 — UDP라 에러도 안 나서 "조용히" 추적이 안 된다. C) 5% 샘플링이어도 일부 trace는 보여야 하므로 "전혀 안 보임"의 원인이 아니다. D) ALB는 추적 자체를 막지 않는다.
+해설: X-Ray SDK는 span을 로컬 **UDP 2000**으로 fire-and-forget 방식으로 쏘고, 이를 받아 X-Ray로 전송하는 건 **데몬**이다. ECS에서는 데몬을 사이드카 컨테이너(`amazon/aws-xray-daemon`)로 직접 띄워야 하며, 없으면 span이 허공으로 사라진다 — UDP라 에러도 안 나서 "조용히" 추적이 안 된다. B) 5% 샘플링이어도 일부 trace는 보여야 하므로 "전혀 안 보임"의 원인이 아니다. A) ALB는 추적 자체를 막지 않는다.
 
 ---
 

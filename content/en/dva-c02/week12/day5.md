@@ -122,17 +122,17 @@ That closes out the Week 12 container and IaC unit. Next week we move on to obse
 
 **Question 1.** You tried to place 50 Fargate tasks in a single /28 subnet (about 11 usable IPs), but some tasks fail to start with IP/network-related errors. Which is the correct root cause and fix?
 
-A) The taskRole lacks permission to create EC2 ENIs, so it cannot get an IP — add `ec2:CreateNetworkInterface` to the taskRole
+A) The task definition revision is outdated and the network configuration is missing — register a new revision and redeploy
 
 B) awsvpc mode consumes an ENI/private IP per task, exhausting the subnet's IPs — add a subnet with a larger CIDR or spread tasks across multiple subnets
 
 C) Only some tasks fail to start because the executionRole lacks ECR pull permission — add ECR permissions to the executionRole
 
-D) The task definition revision is outdated and the network configuration is missing — register a new revision and redeploy
+D) The taskRole lacks permission to create EC2 ENIs, so it cannot get an IP — add `ec2:CreateNetworkInterface` to the taskRole
 
 **Answer: B**
 
-Explanation: Fargate enforces awsvpc mode, which assigns **a dedicated ENI and one private IP to each task**. 50 tasks require 50 IPs, but a /28 subnet has only about 11, so they are exhausted. The fix is to use a subnet with a larger CIDR or to spread tasks across multiple subnets/AZs. A and C are IAM permission issues unrelated to IP exhaustion, and D is an environment-variable change scenario that is irrelevant.
+Explanation: Fargate enforces awsvpc mode, which assigns **a dedicated ENI and one private IP to each task**. 50 tasks require 50 IPs, but a /28 subnet has only about 11, so they are exhausted. The fix is to use a subnet with a larger CIDR or to spread tasks across multiple subnets/AZs. D and C are IAM permission issues unrelated to IP exhaustion, and A is an environment-variable change scenario that is irrelevant.
 
 ---
 
@@ -140,31 +140,31 @@ Explanation: Fargate enforces awsvpc mode, which assigns **a dedicated ENI and o
 
 A) Grant `secretsmanager:GetSecretValue` to the taskRole so the app reads the secret
 
-B) `secretsmanager:GetSecretValue` on the executionRole
+B) It is a network reachability problem caused by a missing Secrets Manager VPC endpoint, not a permissions problem
 
-C) Add `secretsmanager:GetSecretValue` to an EC2 instance profile, which Fargate does not have
+C) `secretsmanager:GetSecretValue` on the executionRole
 
-D) It is a network reachability problem caused by a missing Secrets Manager VPC endpoint, not a permissions problem
+D) Add `secretsmanager:GetSecretValue` to an EC2 instance profile, which Fargate does not have
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **Fetching the secret and injecting it as an environment variable is done by the ECS infrastructure (agent) before the container starts**, so it requires the **executionRole** permissions. The taskRole is used when the app calls the SDK directly at runtime — here the task could not even start, so runtime permissions are irrelevant. Remember: "injection = startup time = executionRole". Even with the same Secrets Manager, the role differs depending on "injection" versus "direct runtime call". C) Fargate has no EC2 instance profile at all (serverless isolation). D) A secret injection failure is typically an IAM permission problem; a missing network path is not the first suspect.
+Explanation: **Fetching the secret and injecting it as an environment variable is done by the ECS infrastructure (agent) before the container starts**, so it requires the **executionRole** permissions. The taskRole is used when the app calls the SDK directly at runtime — here the task could not even start, so runtime permissions are irrelevant. Remember: "injection = startup time = executionRole". Even with the same Secrets Manager, the role differs depending on "injection" versus "direct runtime call". D) Fargate has no EC2 instance profile at all (serverless isolation). B) A secret injection failure is typically an IAM permission problem; a missing network path is not the first suspect.
 
 ---
 
 **Question 3.** A Fargate task in a private subnet cannot pull an image from ECR. The executionRole has sufficient ECR permissions. What should you suspect next?
 
-A) The task definition revision is immutable, so the image tag points to an old digest and the pull fails
+A) The taskRole lacks ECR read permission, so it cannot fetch the image at runtime
 
-B) The private subnet has no NAT gateway or VPC endpoints for ECR/S3, so ECR cannot be reached
+B) An ECR lifecycle policy expired and deleted the image, so there is nothing to pull
 
-C) An ECR lifecycle policy expired and deleted the image, so there is nothing to pull
+C) The task definition revision is immutable, so the image tag points to an old digest and the pull fails
 
-D) The taskRole lacks ECR read permission, so it cannot fetch the image at runtime
+D) The private subnet has no NAT gateway or VPC endpoints for ECR/S3, so ECR cannot be reached
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If the pull fails despite sufficient permissions, it is a **network reachability** problem. For a task in a private subnet to reach ECR (and the S3 where image layers are stored), it needs a NAT gateway (via the internet) or ECR and S3 VPC endpoints (a private path). With neither, an "image pull failure" occurs. A is irrelevant, C is a separate problem for when the image actually does not exist, and D is a runtime permission and has nothing to do with the pull. Branch as: "permissions OK but pull fails = network".
+Explanation: If the pull fails despite sufficient permissions, it is a **network reachability** problem. For a task in a private subnet to reach ECR (and the S3 where image layers are stored), it needs a NAT gateway (via the internet) or ECR and S3 VPC endpoints (a private path). With neither, an "image pull failure" occurs. C is irrelevant, B is a separate problem for when the image actually does not exist, and A is a runtime permission and has nothing to do with the pull. Branch as: "permissions OK but pull fails = network".
 
 ---
 
@@ -186,65 +186,65 @@ Explanation: A **Change Set** shows in advance, **before** the update is actuall
 
 **Question 5.** Even if the stack is deleted, you want only the S3 bucket inside it (holding important data) to be retained and not deleted. How do you configure this?
 
-A) Turn on Termination Protection for the stack so the bucket is preserved when the stack is deleted
+A) Turn on Drift Detection so that it detects the difference and blocks the bucket when it is about to be deleted
 
 B) Set `DeletionPolicy: Retain` on that S3 bucket resource
 
 C) Put the S3 bucket resource in a Stack Policy Deny to protect it from deletion
 
-D) Turn on Drift Detection so that it detects the difference and blocks the bucket when it is about to be deleted
+D) Turn on Termination Protection for the stack so the bucket is preserved when the stack is deleted
 
 **Answer: B**
 
-Explanation: **DeletionPolicy: Retain** specifies, **per resource**, "keep this resource even if the stack is deleted". It is commonly used for S3, RDS, and other resources with important data. A) Termination Protection prevents deletion of the **stack itself** (not per resource), so its purpose is different. C) A Stack Policy protects resources during updates, and D) Drift detects differences and is irrelevant. Distinguish: "keep only the resource = DeletionPolicy, block deletion of the stack itself = Termination Protection".
+Explanation: **DeletionPolicy: Retain** specifies, **per resource**, "keep this resource even if the stack is deleted". It is commonly used for S3, RDS, and other resources with important data. D) Termination Protection prevents deletion of the **stack itself** (not per resource), so its purpose is different. C) A Stack Policy protects resources during updates, and A) Drift detects differences and is irrelevant. Distinguish: "keep only the resource = DeletionPolicy, block deletion of the stack itself = Termination Protection".
 
 ---
 
 **Question 6.** You try to deploy a SAM template, but the `Transform` declaration is missing, so it is processed as plain CloudFormation, which rejects `AWS::Serverless::Function` as an unknown resource type. What is needed?
 
-A) Add a Parameters section to declare the Serverless resource type as a parameter
+A) Export the function ARN in the Outputs section so that the resource type is registered
 
-B) Declare `Transform: AWS::Serverless-2016-10-31` at the top level of the template
+B) Add a Globals section defining common function properties so that the type is recognized
 
-C) Add a Globals section defining common function properties so that the type is recognized
+C) Add a Parameters section to declare the Serverless resource type as a parameter
 
-D) Export the function ARN in the Outputs section so that the resource type is registered
+D) Declare `Transform: AWS::Serverless-2016-10-31` at the top level of the template
 
-**Answer: B**
+**Answer: D**
 
-Explanation: SAM is a CloudFormation **macro**, and the `Transform: AWS::Serverless-2016-10-31` declaration tells the engine to "expand this short SAM syntax into long-form CloudFormation". Without this declaration, CloudFormation does not recognize `AWS::Serverless::*` resources. A, C, and D are optional sections unrelated to this error. "SAM = Transform required" is a key point that is also tested on its own.
+Explanation: SAM is a CloudFormation **macro**, and the `Transform: AWS::Serverless-2016-10-31` declaration tells the engine to "expand this short SAM syntax into long-form CloudFormation". Without this declaration, CloudFormation does not recognize `AWS::Serverless::*` resources. C, B, and A are optional sections unrelated to this error. "SAM = Transform required" is a key point that is also tested on its own.
 
 ---
 
 **Question 7.** When a single order-completed event occurs, the inventory, email, and analytics systems must each process it **simultaneously**, and each consumer needs a buffer to withstand temporary bursts and failure isolation. What is the most suitable configuration?
 
-A) Attach the inventory, email, and analytics consumers to a single SQS queue so that all three receive the same message
+A) Fan out from an SNS topic to three SQS subscriptions (each SQS queue with a consumer and a DLQ)
 
-B) Fan out from an SNS topic to three SQS subscriptions (each SQS queue with a consumer and a DLQ)
+B) Attach the inventory, email, and analytics consumers to a single SQS queue so that all three receive the same message
 
-C) The order Lambda synchronously invokes the inventory, email, and analytics systems in sequence and retries on failure
+C) Use an EventBridge scheduled rule to periodically deliver the order event to the three systems
 
-D) Use an EventBridge scheduled rule to periodically deliver the order event to the three systems
+D) The order Lambda synchronously invokes the inventory, email, and analytics systems in sequence and retries on failure
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Having multiple systems receive one event simultaneously is SNS fan-out, and **receiving each subscription through SQS** gives each consumer its own buffer, retries, and DLQ (failure isolation). SNS -> SQS -> consumer is better at absorbing bursts and preventing loss than having SNS subscribe Lambda directly. A) SQS is 1:1, so only one consumer takes a given message and all three cannot receive it. C) Sequential synchronous invocation causes coupling and propagation problems, and D) a schedule is irrelevant to this requirement.
+Explanation: Having multiple systems receive one event simultaneously is SNS fan-out, and **receiving each subscription through SQS** gives each consumer its own buffer, retries, and DLQ (failure isolation). SNS -> SQS -> consumer is better at absorbing bursts and preventing loss than having SNS subscribe Lambda directly. B) SQS is 1:1, so only one consumer takes a given message and all three cannot receive it. D) Sequential synchronous invocation causes coupling and propagation problems, and C) a schedule is irrelevant to this requirement.
 
 ---
 
 **Question 8.** A payment-processing Lambda consuming an SQS standard queue occasionally processes the same message twice, causing double charges. What is the correct root-cause response?
 
-A) Replace SQS with SNS because SQS cannot be trusted
+A) A standard queue is at-least-once, so duplicates are normal; make the consumer idempotent with an idempotency key + DynamoDB conditional writes (`attribute_not_exists`), or use a FIFO queue
 
-B) A standard queue is at-least-once, so duplicates are normal; make the consumer idempotent with an idempotency key + DynamoDB conditional writes (`attribute_not_exists`), or use a FIFO queue
+B) Replace SQS with SNS because SQS cannot be trusted
 
 C) Limit Lambda concurrency to 1
 
 D) Reduce the message size
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SQS standard queue provides **at-least-once** delivery, so the same message may arrive twice (because of the Two Generals Problem, "exactly-once delivery" is impossible). When duplicates are fatal, as with payments, you must make the consumer **idempotent** — identify already-processed requests with an idempotency key and ignore duplicates with a DynamoDB conditional write. Alternatively, use a **FIFO queue**, which guarantees "exactly-once processing". A makes the model fit worse, C kills performance and is not a root-cause fix either, and D is irrelevant.
+Explanation: An SQS standard queue provides **at-least-once** delivery, so the same message may arrive twice (because of the Two Generals Problem, "exactly-once delivery" is impossible). When duplicates are fatal, as with payments, you must make the consumer **idempotent** — identify already-processed requests with an idempotency key and ignore duplicates with a DynamoDB conditional write. Alternatively, use a **FIFO queue**, which guarantees "exactly-once processing". B makes the model fit worse, C kills performance and is not a root-cause fix either, and D is irrelevant.
 
 ---
 
@@ -268,46 +268,46 @@ Explanation: With a synchronous invocation, A waits for B and is **billed twice*
 
 A) Re-run cdk synth to regenerate the template that includes the asset bucket definition
 
-B) Run `cdk bootstrap` once for that account and Region to set up the S3, ECR, and IAM scaffolding for deployment
+B) Manually create the asset S3 bucket stack in the CloudFormation console and then deploy
 
-C) Clean up leftover stacks with cdk destroy and then deploy again from a clean state
+C) Run `cdk bootstrap` once for that account and Region to set up the S3, ECR, and IAM scaffolding for deployment
 
-D) Manually create the asset S3 bucket stack in the CloudFormation console and then deploy
+D) Clean up leftover stacks with cdk destroy and then deploy again from a clean state
 
-**Answer: B**
+**Answer: C**
 
-Explanation: At deployment, CDK needs S3 and ECR to hold assets such as Lambda zips and Docker images, plus IAM roles for deployment, and `cdk bootstrap` lays down this scaffolding **once per account-Region combination**. For a new account/Region, bootstrap must come first. A) synth only generates the template and does not create the scaffolding, C) destroy is deletion, and D) manual creation is not part of the CDK workflow.
+Explanation: At deployment, CDK needs S3 and ECR to hold assets such as Lambda zips and Docker images, plus IAM roles for deployment, and `cdk bootstrap` lays down this scaffolding **once per account-Region combination**. For a new account/Region, bootstrap must come first. A) synth only generates the template and does not create the scaffolding, D) destroy is deletion, and B) manual creation is not part of the CDK workflow.
 
 ---
 
 **Question 11.** You tried to use `!ImportValue` in a stack in us-east-1 to import a VPC ID that a network stack in ap-northeast-2 had exported, but it does not work. Why?
 
-A) Because of a syntax error in which the Export name was written incorrectly in the `!ImportValue` syntax
+A) Because !ImportValue supports Export/Import only between stacks within the same Region and cannot make cross-region references
 
-B) Because !ImportValue supports Export/Import only between stacks within the same Region and cannot make cross-region references
+B) Because the importing stack's execution role lacks permission to access us-east-1 resources
 
 C) Because the VPC ID is a resource type excluded from Export and thus can never be imported
 
-D) Because the importing stack's execution role lacks permission to access us-east-1 resources
+D) Because of a syntax error in which the Export name was written incorrectly in the `!ImportValue` syntax
 
-**Answer: B**
+**Answer: A**
 
-Explanation: `!ImportValue` (and Export) exchange values only between stacks **within the same Region** — cross-region and cross-account references are not supported. To share values across Regions you must use another mechanism such as SSM Parameter Store. A cannot be asserted to be a syntax problem, C) a VPC ID can be exported, and D is irrelevant. "ImportValue = same Region only" is a standalone exam point.
+Explanation: `!ImportValue` (and Export) exchange values only between stacks **within the same Region** — cross-region and cross-account references are not supported. To share values across Regions you must use another mechanism such as SSM Parameter Store. D cannot be asserted to be a syntax problem, C) a VPC ID can be exported, and B is irrelevant. "ImportValue = same Region only" is a standalone exam point.
 
 ---
 
 **Question 12.** You applied the same CloudFormation template twice in a row to the same environment, and the second application caused no changes and the resources stayed as they were. What is the basis for this behavior?
 
-A) A bug where CloudFormation caches the identical template and skips the second application
+A) Because Termination Protection was on and blocked the changes of the second application
 
-B) CloudFormation is a declarative model, so if the "desired state" equals the current state there is nothing to change and it behaves idempotently
+B) Because on the second application a Change Set produced an empty change set and blocked the update
 
-C) Because on the second application a Change Set produced an empty change set and blocked the update
+C) CloudFormation is a declarative model, so if the "desired state" equals the current state there is nothing to change and it behaves idempotently
 
-D) Because Termination Protection was on and blocked the changes of the second application
+D) A bug where CloudFormation caches the identical template and skips the second application
 
-**Answer: B**
+**Answer: C**
 
-Explanation: CloudFormation is **declarative**: you declare the "target state" and it applies only the difference from the current state. If the target state has already been reached, the second application has no difference to apply and changes nothing — this is **idempotency** (applying the same input multiple times gives the same result as applying it once). An imperative script could accumulate side effects when run twice, but declarative IaC does not. A misunderstands normal behavior, and C and D are not the cause of this behavior.
+Explanation: CloudFormation is **declarative**: you declare the "target state" and it applies only the difference from the current state. If the target state has already been reached, the second application has no difference to apply and changes nothing — this is **idempotency** (applying the same input multiple times gives the same result as applying it once). An imperative script could accumulate side effects when run twice, but declarative IaC does not. D misunderstands normal behavior, and B and A are not the cause of this behavior.
 
 ---

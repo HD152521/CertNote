@@ -176,49 +176,49 @@ Trusted Advisor의 일부 결과도 Security Hub로 전송 가능하지만, 둘�
 
 **문제 1.** ASFF가 GuardDuty(1~10 척도)와 Inspector(CVSS 0~10) 같은 서로 다른 소스의 심각도를 한 우선순위 큐에서 비교 가능하게 만드는 메커니즘은?
 
-A) 모든 소스를 강제로 GuardDuty 척도로 변환
+A) Severity를 Label(사람용 CRITICAL/HIGH/...)과 Normalized(0~100 정수, 기계 비교용)로 이중 표현해 서로 다른 척도를 0~100으로 정규화
 
-B) Severity를 Label(사람용 CRITICAL/HIGH/...)과 Normalized(0~100 정수, 기계 비교용)로 이중 표현해 서로 다른 척도를 0~100으로 정규화
+B) 각 소스를 별도 대시보드로 분리
 
-C) 심각도를 무시하고 시간순으로만 정렬
+C) 모든 소스를 강제로 GuardDuty 척도로 변환
 
-D) 각 소스를 별도 대시보드로 분리
+D) 심각도를 무시하고 시간순으로만 정렬
 
-**정답: B**
+**정답: A**
 
-해설: ASFF의 Severity는 Label(CRITICAL/HIGH/MEDIUM/LOW, 사람이 읽음)과 Normalized(0~100 정수, 기계가 비교·정렬)로 이중 표현된다. GuardDuty의 1~10, Inspector의 CVSS 0~10 등 서로 다른 척도가 ASFF로 들어오면 0~100으로 정규화되어 한 줄에 세워 비교된다(대략 CVSS×10). 정규화가 없으면 "위협 8.5점과 취약점 CVSS 9.1점 중 뭘 먼저 볼지"를 기계가 판단할 수 없다. 강제 단일 척도(A)·시간순(C)·분리(D)는 정규화의 목적과 어긋난다.
+해설: ASFF의 Severity는 Label(CRITICAL/HIGH/MEDIUM/LOW, 사람이 읽음)과 Normalized(0~100 정수, 기계가 비교·정렬)로 이중 표현된다. GuardDuty의 1~10, Inspector의 CVSS 0~10 등 서로 다른 척도가 ASFF로 들어오면 0~100으로 정규화되어 한 줄에 세워 비교된다(대략 CVSS×10). 정규화가 없으면 "위협 8.5점과 취약점 CVSS 9.1점 중 뭘 먼저 볼지"를 기계가 판단할 수 없다. 강제 단일 척도(C)·시간순(D)·분리(B)는 정규화의 목적과 어긋난다.
 
 ---
 
 **문제 2.** Security Hub에서 의도된 위험(accepted risk)을 대시보드에서 숨기되 사후 감사를 위해 기록은 보존하려 한다. 올바른 동작은?
 
-A) Finding의 RecordState를 ARCHIVED로 바꾼다
+A) 소스 도구(GuardDuty)를 끈다
 
 B) Finding의 Workflow.Status를 SUPPRESSED로 바꾼다 — 데이터는 보존되고 대시보드에서만 숨겨진다
 
 C) Finding을 삭제한다
 
-D) 소스 도구(GuardDuty)를 끈다
+D) Finding의 RecordState를 ARCHIVED로 바꾼다
 
 **정답: B**
 
-해설: ASFF에서 RecordState(ACTIVE/ARCHIVED)는 Finding이 여전히 유효한지를, Workflow.Status(NEW/NOTIFIED/RESOLVED/SUPPRESSED)는 처리 워크플로 단계를 나타낸다. "억제"는 Workflow.Status를 SUPPRESSED로 두는 것으로, Finding 데이터는 보존되어 사후 감사에 쓰이고 대시보드/알림에서만 숨겨진다. RecordState ARCHIVED(A)는 "유효성 종료"라는 다른 의미이고, 삭제(C)·소스 비활성화(D)는 기록 보존 요구에 어긋난다.
+해설: ASFF에서 RecordState(ACTIVE/ARCHIVED)는 Finding이 여전히 유효한지를, Workflow.Status(NEW/NOTIFIED/RESOLVED/SUPPRESSED)는 처리 워크플로 단계를 나타낸다. "억제"는 Workflow.Status를 SUPPRESSED로 두는 것으로, Finding 데이터는 보존되어 사후 감사에 쓰이고 대시보드/알림에서만 숨겨진다. RecordState ARCHIVED(D)는 "유효성 종료"라는 다른 의미이고, 삭제(C)·소스 비활성화(A)는 기록 보존 요구에 어긋난다.
 
 ---
 
 **문제 3.** Security Hub 보안 표준(FSBP·CIS 등)을 활성화했는데 다수 컨트롤이 데이터 없음(NO_DATA) 상태다. 가장 가능성 높은 원인은?
 
-A) Security Hub가 리전을 지원하지 않아서
+A) 계정에 리소스가 하나도 없어서
 
 B) 다수 표준 컨트롤이 내부적으로 AWS Config Rule을 사용하므로 Config가 켜져 있어야 하는데, Config Recorder가 비활성이어서
 
-C) 계정에 리소스가 하나도 없어서
+C) ASFF 버전이 낮아서
 
-D) ASFF 버전이 낮아서
+D) Security Hub가 리전을 지원하지 않아서
 
 **정답: B**
 
-해설: Security Hub Standards의 다수 컨트롤은 내부적으로 AWS Config Rule을 사용해 리소스 변경을 평가하고 그 결과를 PASS/FAIL로 끌어올린다. 즉 Security Hub Standards = 큐레이션된 Config Rule 묶음 + ASFF 대시보드인 셈이라, Config Recorder가 켜져 있어야 컨트롤이 평가된다. Config가 비활성이면 컨트롤이 NO_DATA로 남는다. 이 의존성을 모르면 함정에 빠진다. 리전 미지원(A)·리소스 없음(C)·ASFF 버전(D)은 일반적 원인이 아니다.
+해설: Security Hub Standards의 다수 컨트롤은 내부적으로 AWS Config Rule을 사용해 리소스 변경을 평가하고 그 결과를 PASS/FAIL로 끌어올린다. 즉 Security Hub Standards = 큐레이션된 Config Rule 묶음 + ASFF 대시보드인 셈이라, Config Recorder가 켜져 있어야 컨트롤이 평가된다. Config가 비활성이면 컨트롤이 NO_DATA로 남는다. 이 의존성을 모르면 함정에 빠진다. 리전 미지원(D)·리소스 없음(A)·ASFF 버전(C)은 일반적 원인이 아니다.
 
 ---
 
@@ -276,13 +276,13 @@ A) 단순히 알파벳 정렬을 위해
 
 B) MITRE ATT&CK의 전술(Tactics)·기법(Techniques)에 Finding을 매핑해, 개별 Finding을 공격 사슬(kill chain) 단계에 위치시켜 "공격이 지금 어디까지 왔는가"를 읽게 하기 위해
 
-C) Finding의 저장 위치를 지정하기 위해
+C) 과금 분류를 위해
 
-D) 과금 분류를 위해
+D) Finding의 저장 위치를 지정하기 위해
 
 **정답: B**
 
-해설: ASFF의 Types 필드는 MITRE ATT&CK 프레임워크의 전술(Initial Access, Privilege Escalation, Lateral Movement, Exfiltration 등)·기법에 Finding을 매핑한다. 이는 Lockheed Martin의 Cyber Kill Chain 계보 위에서 개별 Finding을 공격 단계에 위치시켜, SIEM의 상관 분석으로 "공격이 어느 단계까지 진행됐는가"를 읽게 한다. 개별로는 약한 신호를 공격 사슬로 묶는 것이 SIEM 상관 분석의 핵심이다. 정렬(A)·저장 위치(C)·과금(D)과는 무관하다.
+해설: ASFF의 Types 필드는 MITRE ATT&CK 프레임워크의 전술(Initial Access, Privilege Escalation, Lateral Movement, Exfiltration 등)·기법에 Finding을 매핑한다. 이는 Lockheed Martin의 Cyber Kill Chain 계보 위에서 개별 Finding을 공격 단계에 위치시켜, SIEM의 상관 분석으로 "공격이 어느 단계까지 진행됐는가"를 읽게 한다. 개별로는 약한 신호를 공격 사슬로 묶는 것이 SIEM 상관 분석의 핵심이다. 정렬(A)·저장 위치(D)·과금(C)과는 무관하다.
 
 ---
 

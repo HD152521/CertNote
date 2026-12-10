@@ -201,13 +201,13 @@ D) DynamoDB Stream → Lambda 트리거 네 개
 **문제 2.** "같은 고객의 결제 이벤트는 모든 구독자가 동일한 순서로, 정확히 한 번 보아야 한다"는 요구사항. 가장 적합한 조합은?
 
 A) SNS Standard → SQS Standard 여러 개
-B) SNS FIFO + ContentBasedDeduplication=true + MessageGroupId=customerId → SQS FIFO 여러 개
-C) SQS FIFO 하나에 모든 컨슈머가 ReceiveMessage
+B) SQS FIFO 하나에 모든 컨슈머가 ReceiveMessage
+C) SNS FIFO + ContentBasedDeduplication=true + MessageGroupId=customerId → SQS FIFO 여러 개
 D) Kinesis Data Streams + Multi-shard
 
-**정답: B**
+**정답: C**
 
-해설: "모든 구독자가 같은 순서"는 SNS FIFO + SQS FIFO 조합으로만 보장된다. SNS FIFO가 토픽 레벨에서 발행 순서를 fix하고, 그 순서가 모든 구독 SQS FIFO에 동일하게 전파된다. MessageGroupId=customerId면 고객 단위 순서가 보장되고 고객 간엔 병렬 처리 가능. ContentBasedDeduplication은 본문 해시 기반 자동 dedup. A는 best-effort 순서라 구독자마다 다른 순서를 볼 수 있다. C는 한 큐에 여러 컨슈머가 ReceiveMessage하면 각자 다른 메시지를 받는 작업 분배 모델이라 fanout이 아니다. D는 shard 단위 순서만 보장하고 shard 키 설계가 까다로우며, 여기서는 SNS FIFO가 더 단순한 답.
+해설: "모든 구독자가 같은 순서"는 SNS FIFO + SQS FIFO 조합으로만 보장된다. SNS FIFO가 토픽 레벨에서 발행 순서를 fix하고, 그 순서가 모든 구독 SQS FIFO에 동일하게 전파된다. MessageGroupId=customerId면 고객 단위 순서가 보장되고 고객 간엔 병렬 처리 가능. ContentBasedDeduplication은 본문 해시 기반 자동 dedup. A는 best-effort 순서라 구독자마다 다른 순서를 볼 수 있다. B는 한 큐에 여러 컨슈머가 ReceiveMessage하면 각자 다른 메시지를 받는 작업 분배 모델이라 fanout이 아니다. D는 shard 단위 순서만 보장하고 shard 키 설계가 까다로우며, 여기서는 SNS FIFO가 더 단순한 답.
 
 ---
 
@@ -226,53 +226,53 @@ D) DynamoDB에 이벤트를 먼저 저장하고 Lambda가 polling
 
 **문제 4.** 한 회사가 SNS 토픽으로 HTTPS 엔드포인트에 알림을 보내는데, 일부 메시지가 엔드포인트의 일시 장애로 손실되는 것이 의심된다. 가장 적절한 대응은?
 
-A) SNS Standard를 FIFO로 변경
-B) HTTP 구독에 Subscription DLQ(SQS)를 설정하고 실패 메시지를 격리
-C) 토픽을 여러 region에 복제
-D) Retry는 SNS가 자동으로 하므로 추가 조치 불필요
+A) Retry는 SNS가 자동으로 하므로 추가 조치 불필요
+B) SNS Standard를 FIFO로 변경
+C) HTTP 구독에 Subscription DLQ(SQS)를 설정하고 실패 메시지를 격리
+D) 토픽을 여러 region에 복제
 
-**정답: B**
+**정답: C**
 
-해설: SNS는 HTTPS 5xx에 대해 전달 정책(기본 3회·20초 간격, 사용자 정의 시 최대 100회·총 3,600초 이내)에 따라 재시도하지만, 소진되면 메시지가 버려진다. Subscription DLQ를 설정하면 재시도 실패 메시지가 SQS DLQ로 들어가 사후 분석·재처리 가능. A는 FIFO는 HTTPS 구독 불가하므로 오답. C는 가용성을 더 높이는 방법이긴 하나 손실 자체 해결이 아니다. D는 부분적으로 맞지만 최종 실패 메시지 손실을 막지 못해 운영상 불충분.
+해설: SNS는 HTTPS 5xx에 대해 전달 정책(기본 3회·20초 간격, 사용자 정의 시 최대 100회·총 3,600초 이내)에 따라 재시도하지만, 소진되면 메시지가 버려진다. Subscription DLQ를 설정하면 재시도 실패 메시지가 SQS DLQ로 들어가 사후 분석·재처리 가능. B는 FIFO는 HTTPS 구독 불가하므로 오답. D는 가용성을 더 높이는 방법이긴 하나 손실 자체 해결이 아니다. A는 부분적으로 맞지만 최종 실패 메시지 손실을 막지 못해 운영상 불충분.
 
 ---
 
 **문제 5.** 한 SaaS 회사가 회사 내부 이벤트를 외부 파트너 50곳에 webhook으로 전달해야 한다. 새 파트너 추가가 잦고, 파트너마다 받는 이벤트 종류가 다르다. 가장 운영 효율적인 아키텍처는?
 
 A) 회사 코드에서 파트너마다 HTTP POST를 직접 호출
-B) SNS 토픽 + 파트너마다 HTTPS 구독 + 각 구독에 Filter Policy로 이벤트 종류 분기
-C) Kinesis Data Streams + 파트너마다 KCL 컨슈머
+B) Kinesis Data Streams + 파트너마다 KCL 컨슈머
+C) SNS 토픽 + 파트너마다 HTTPS 구독 + 각 구독에 Filter Policy로 이벤트 종류 분기
 D) SQS 큐 + 파트너가 ReceiveMessage
 
-**정답: B**
+**정답: C**
 
-해설: 파트너 추가/제거가 잦으면 코드 변경 없이 구독만 조작하면 되는 SNS 모델이 가장 효율적. 파트너마다 받는 종류가 다른 건 Filter Policy로 server-side 분기. 회사 publish 코드는 한 번만 publish하면 50명에게 자동 fanout. A는 파트너 추가 시 코드 변경 + 한 파트너 응답이 느리면 다른 파트너 호출까지 지연되는 결합. C는 외부 파트너가 KCL 라이브러리를 써야 해서 진입 장벽이 높고 webhook 모델 아님. D는 큐는 1:1 모델이라 50 파트너 = 50 큐 + 회사가 50번 send해야 함.
+해설: 파트너 추가/제거가 잦으면 코드 변경 없이 구독만 조작하면 되는 SNS 모델이 가장 효율적. 파트너마다 받는 종류가 다른 건 Filter Policy로 server-side 분기. 회사 publish 코드는 한 번만 publish하면 50명에게 자동 fanout. A는 파트너 추가 시 코드 변경 + 한 파트너 응답이 느리면 다른 파트너 호출까지 지연되는 결합. B는 외부 파트너가 KCL 라이브러리를 써야 해서 진입 장벽이 높고 webhook 모델 아님. D는 큐는 1:1 모델이라 50 파트너 = 50 큐 + 회사가 50번 send해야 함.
 
 ---
 
 **문제 6.** SNS FIFO 토픽으로 이벤트를 publish 중이고, 일부 구독자는 SQS FIFO, 일부는 이메일 알림으로 받고 싶다. 구현 가능한가?
 
 A) 가능. SNS FIFO는 모든 프로토콜 구독을 지원
-B) 부분 가능. SQS FIFO 구독은 되지만 이메일은 SNS FIFO에서 불가하므로 별도 SNS Standard 토픽을 만들어 dual publish
-C) 가능. 이메일 구독에 자동으로 dedup이 적용됨
+B) 가능. 이메일 구독에 자동으로 dedup이 적용됨
+C) 부분 가능. SQS FIFO 구독은 되지만 이메일은 SNS FIFO에서 불가하므로 별도 SNS Standard 토픽을 만들어 dual publish
 D) 불가능. FIFO 토픽은 SQS FIFO만 발행 가능하므로 이메일 알림은 포기해야 함
 
-**정답: B**
+**정답: C**
 
-해설: SNS FIFO는 SQS 큐(FIFO, 2023년 9월부터 Standard도)만 구독 가능하고 Lambda는 SQS를 거쳐 연결한다. 이메일·SMS·HTTP(S)·Mobile Push는 본질적으로 순서·중복 보장이 깨지는 채널이라 SNS FIFO 의미가 사라지므로 지원 안 한다. 이메일 알림이 필요하면 별도 SNS Standard 토픽을 만들어 publisher가 두 토픽에 dual publish하거나, SQS FIFO 구독에서 Lambda가 받아 SES로 이메일 전송하는 패턴. A는 잘못된 정보, C는 SNS FIFO의 dedup이 이메일에 적용되지도 않음, D는 우회 패턴이 존재하므로 과한 결론.
+해설: SNS FIFO는 SQS 큐(FIFO, 2023년 9월부터 Standard도)만 구독 가능하고 Lambda는 SQS를 거쳐 연결한다. 이메일·SMS·HTTP(S)·Mobile Push는 본질적으로 순서·중복 보장이 깨지는 채널이라 SNS FIFO 의미가 사라지므로 지원 안 한다. 이메일 알림이 필요하면 별도 SNS Standard 토픽을 만들어 publisher가 두 토픽에 dual publish하거나, SQS FIFO 구독에서 Lambda가 받아 SES로 이메일 전송하는 패턴. A는 잘못된 정보, B는 SNS FIFO의 dedup이 이메일에 적용되지도 않음, D는 우회 패턴이 존재하므로 과한 결론.
 
 ---
 
 **문제 7.** 멀티 계정 조직에서 결제 계정의 SNS 토픽을 데이터 분석 계정의 SQS 큐에서 구독하려 한다. 어떤 권한 설정이 필요한가?
 
-A) 결제 계정 SNS 토픽 정책에 분석 계정 SQS ARN을 허용 + 분석 계정 SQS 정책에 결제 계정 SNS principal 허용
+A) AWS Organizations SCP만 설정
 B) IAM 사용자에게 cross-account role 부여만 하면 됨
-C) AWS Organizations SCP만 설정
+C) 결제 계정 SNS 토픽 정책에 분석 계정 SQS ARN을 허용 + 분석 계정 SQS 정책에 결제 계정 SNS principal 허용
 D) VPC Peering 설정
 
-**정답: A**
+**정답: C**
 
-해설: SNS와 SQS 모두 resource-based policy를 가지고 cross-account 통신에는 양쪽 모두에 명시적 허용이 필요. SNS 토픽 정책에 분석 계정 SQS를 구독자로 허용하고, SQS 큐 정책에 결제 계정 SNS principal(`sns.amazonaws.com`)에 대한 SendMessage 권한을 부여한다. 둘 중 하나만 빠뜨려도 메시지가 전달 안 됨 — 실무에서 가장 흔한 cross-account SNS 사고. B는 사용자 권한과 무관(서비스 간 호출), C는 SCP는 권한 boundary일 뿐 명시적 허용이 따로 필요, D는 SNS/SQS는 public endpoint라 VPC Peering 불필요.
+해설: SNS와 SQS 모두 resource-based policy를 가지고 cross-account 통신에는 양쪽 모두에 명시적 허용이 필요. SNS 토픽 정책에 분석 계정 SQS를 구독자로 허용하고, SQS 큐 정책에 결제 계정 SNS principal(`sns.amazonaws.com`)에 대한 SendMessage 권한을 부여한다. 둘 중 하나만 빠뜨려도 메시지가 전달 안 됨 — 실무에서 가장 흔한 cross-account SNS 사고. B는 사용자 권한과 무관(서비스 간 호출), A는 SCP는 권한 boundary일 뿐 명시적 허용이 따로 필요, D는 SNS/SQS는 public endpoint라 VPC Peering 불필요.
 
 ---
 

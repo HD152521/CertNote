@@ -381,12 +381,12 @@ D) CloudFront Geo Restriction으로 일부 국가 차단
 
 **문제 2.** 스트리밍 서비스가 프리미엄 구독자에게만 콘텐츠를 제공하고, 비구독자는 접근 불가해야 한다. 구독자가 로그인하면 그의 구독이 유효한 동안 수천 개의 비디오 파일에 접근 가능해야 한다. 가장 적합한 CloudFront 기능은?
 
-A) CloudFront Signed URL (파일별)
-B) CloudFront Signed Cookie (패턴 전체)
+A) CloudFront Signed Cookie (패턴 전체)
+B) CloudFront Signed URL (파일별)
 C) CloudFront WAF IP 화이트리스트
 D) S3 Presigned URL (S3에서 직접)
 
-**정답: B**
+**정답: A**
 해설: Signed Cookie는 쿠키 하나로 패턴 매치(`/videos/*`)되는 모든 파일에 접근을 허용한다. 구독자가 로그인하면 서버가 구독 유효 기간까지의 Signed Cookie를 발급하고, 사용자는 그 쿠키로 모든 비디오에 접근한다. Signed URL은 파일 하나에만 적용되므로 수천 개 파일에 개별 URL을 만들어야 한다. WAF IP 화이트리스트는 동적 사용자 접근 제어에 부적합하다.
 
 ---

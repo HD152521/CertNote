@@ -436,12 +436,12 @@ Explanation: SigV4 automatically leverages the Lambda's IAM role credentials, an
 **Question 2.**  
 On an API using a Lambda Authorizer (TOKEN type), the Authorizer Lambda runs every time on repeated calls with the same JWT token. What is the most direct way to optimize this?
 
-A) Set Provisioned Concurrency on the Authorizer Lambda  
-B) Set the Authorizer's TTL greater than 0 to enable result caching  
-C) Replace the Lambda Authorizer with a Cognito User Pool Authorizer  
-D) Migrate to API Gateway HTTP API  
+A) Migrate to API Gateway HTTP API  
+B) Set Provisioned Concurrency on the Authorizer Lambda  
+C) Set the Authorizer's TTL greater than 0 to enable result caching  
+D) Replace the Lambda Authorizer with a Cognito User Pool Authorizer  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: A TOKEN-type Lambda Authorizer uses the token value as the cache key to cache the IAM policy response. Setting the TTL greater than 0 (default 300 seconds) returns the cached policy without invoking Lambda again for requests coming with the same token. This reduces both latency and Lambda execution cost.
 
 ---
@@ -449,13 +449,13 @@ Explanation: A TOKEN-type Lambda Authorizer uses the token value as the cache ke
 **Question 3.**  
 You want to apply WAF to an API Gateway REST API to block SQL injection attacks. This API is a Regional endpoint. What is the correct configuration?
 
-A) Apply WAF in front of CloudFront  
-B) Attach a WAF Web ACL directly to the API Gateway REST API  
+A) Attach a WAF Web ACL directly to the API Gateway REST API  
+B) Switch to an HTTP API and apply WAF  
 C) Inspect for SQL injection patterns in a Lambda Authorizer  
-D) Switch to an HTTP API and apply WAF  
+D) Apply WAF in front of CloudFront  
 
-**Answer: B**  
-Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. A is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so D is wrong.
+**Answer: A**  
+Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. D is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so B is wrong.
 
 ---
 
@@ -475,12 +475,12 @@ Explanation: When "require authorization for cache invalidation (requireAuthoriz
 **Question 5.**  
 A company wants to offer tiered API access to three kinds of partners (Premium: 1000 RPS, Standard: 100 RPS, Free: 10 RPS). What is the most appropriate configuration?
 
-A) Create a separate API Gateway REST API per partner  
-B) Create three usage plans and issue an API key to each partner, linking it to the appropriate plan  
-C) Return a different IAM policy per partner tier from a Lambda Authorizer  
+A) Return a different IAM policy per partner tier from a Lambda Authorizer  
+B) Create a separate API Gateway REST API per partner  
+C) Create three usage plans and issue an API key to each partner, linking it to the appropriate plan  
 D) Create three stages (premium, standard, free) and set different throttling on each  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Usage plans are designed for exactly this purpose. Define each tier's throttling (RPS, burst) and quota (daily/weekly/monthly limits) as a separate plan, and link each partner's API key to the appropriate plan. A single API and stage can accommodate all partners.
 
 ---
@@ -488,10 +488,10 @@ Explanation: Usage plans are designed for exactly this purpose. Define each tier
 **Question 6.**  
 In API Gateway CloudWatch metrics, `Latency` averages 3 seconds and `IntegrationLatency` averages 0.1 seconds. Which best explains this situation?
 
-A) The Lambda function is slow, so the response time is long  
-B) A DynamoDB query is the bottleneck  
+A) Network latency is high  
+B) The Lambda function is slow, so the response time is long  
 C) A bottleneck is occurring in API Gateway internal processing (auth, mapping, cache, etc.)  
-D) Network latency is high  
+D) A DynamoDB query is the bottleneck  
 
 **Answer: C**  
 Explanation: `Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed inside API Gateway. Lambda Authorizer invocation, request/response mapping (VTL), cache processing, and so on could be the cause. A short IntegrationLatency means the backend (Lambda, DynamoDB) is fast.

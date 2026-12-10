@@ -178,37 +178,37 @@ Starting tomorrow, we look at managed AI services (Rekognition, Textract, Compre
 
 **Question 1.** A team wants to directly train a custom predictive model using their company's unique data and continuously monitor model quality post-deployment. What is the most appropriate service?
 
-A) Amazon Bedrock  
+A) Amazon Polly  
 B) Amazon SageMaker  
-C) Amazon Polly  
-D) Amazon Translate  
+C) Amazon Translate  
+D) Amazon Bedrock  
 
 **Answer: B**  
-Explanation: SageMaker covers the entire ML lifecycle from data prep to training, deployment, and monitoring, ideal for controlling custom models with your own data. A focuses on renting existing FMs via API. C is speech synthesis, D is translation—both unrelated to custom model training.
+Explanation: SageMaker covers the entire ML lifecycle from data prep to training, deployment, and monitoring, ideal for controlling custom models with your own data. D focuses on renting existing FMs via API. A is speech synthesis, C is translation—both unrelated to custom model training.
 
 ---
 
 **Question 2.** Which most accurately explains the difference between Bedrock and SageMaker?
 
-A) Bedrock trains models directly, SageMaker only calls APIs  
-B) Bedrock rents FMs via API; SageMaker builds and operates your own models  
-C) They're completely the same service  
-D) SageMaker doesn't support generative AI at all  
+A) Bedrock rents FMs via API; SageMaker builds and operates your own models  
+B) They're completely the same service  
+C) SageMaker doesn't support generative AI at all  
+D) Bedrock trains models directly, SageMaker only calls APIs  
 
-**Answer: B**  
-Explanation: Bedrock is an abstracted-infrastructure FM rental service, while SageMaker is an ML platform where you control data, algorithms, and deployment. A reverses their roles. C is clearly different services. D is wrong because JumpStart handles FMs too.
+**Answer: A**  
+Explanation: Bedrock is an abstracted-infrastructure FM rental service, while SageMaker is an ML platform where you control data, algorithms, and deployment. D reverses their roles. B is clearly different services. C is wrong because JumpStart handles FMs too.
 
 ---
 
 **Question 3.** You want to quickly deploy pre-trained models and solution templates from a catalog or fine-tune them with your company's data. Which SageMaker feature is this?
 
 A) Model Monitor  
-B) JumpStart  
+B) Batch Transform  
 C) Data Wrangler  
-D) Batch Transform  
+D) JumpStart  
 
-**Answer: B**  
-Explanation: JumpStart provides pre-trained models and solution templates for fast starts and fine-tuning. A monitors quality/drift post-deployment. C cleans data. D is a batch inference method—all different from catalog-based starting.
+**Answer: D**  
+Explanation: JumpStart provides pre-trained models and solution templates for fast starts and fine-tuning. A monitors quality/drift post-deployment. C cleans data. B is a batch inference method—all different from catalog-based starting.
 
 ---
 
@@ -226,12 +226,12 @@ Explanation: Batch Transform is cost-effective for regularly processing accumula
 
 **Question 5.** Traffic is irregular and sporadic; you want costs near zero when there are no requests. What inference method suits this scenario?
 
-A) Serverless inference  
-B) Always-on real-time endpoint  
-C) Batch Transform  
-D) Asynchronous inference is the only option  
+A) Always-on real-time endpoint  
+B) Batch Transform  
+C) Asynchronous inference is the only option  
+D) Serverless inference  
 
-**Answer: A**  
-Explanation: Serverless inference incurs no cost when idle, fitting sporadic, irregular traffic. B incurs idle cost. C is for bulk batch processing. D is for large input/long processing—a separate method not precisely matching "sporadic traffic" cue.
+**Answer: D**  
+Explanation: Serverless inference incurs no cost when idle, fitting sporadic, irregular traffic. A incurs idle cost. B is for bulk batch processing. C is for large input/long processing—a separate method not precisely matching "sporadic traffic" cue.
 
 ---

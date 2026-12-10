@@ -171,49 +171,49 @@ Next: expanding this standard to on-prem datacenters, **hybrid CI/CD** at depth.
 
 **Question 1.** What is the most fundamental security and operational reason for an organization to split from a single account into dozens of accounts?
 
-A) The more accounts, the higher the AWS discount rate
+A) An AWS account is the strongest isolation boundary for IAM, billing, service limits, and security, so splitting accounts makes bulkheads and blast-radius reduction the default, keeping a compromise or limit exhaustion in one workload from spreading to others
 
-B) An AWS account is the strongest isolation boundary for IAM, billing, service limits, and security, so splitting accounts makes bulkheads and blast-radius reduction the default, keeping a compromise or limit exhaustion in one workload from spreading to others
+B) A single account cannot use CloudFormation
 
-C) To force each account to use a different Region
+C) The more accounts, the higher the AWS discount rate
 
-D) A single account cannot use CloudFormation
+D) To force each account to use a different Region
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Separation within a single account depends on people writing IAM policies correctly, but splitting accounts makes separation the default — resources in another account are not even visible without explicit cross-account trust. This is an organizational-level application of the bulkhead pattern and shared-nothing philosophy from distributed systems, confining the blast radius to one account. Discount rate (A), forcing Regions (C), and CloudFormation (D) have no basis.
+Explanation: Separation within a single account depends on people writing IAM policies correctly, but splitting accounts makes separation the default — resources in another account are not even visible without explicit cross-account trust. This is an organizational-level application of the bulkhead pattern and shared-nothing philosophy from distributed systems, confining the blast radius to one account. Discount rate (C), forcing Regions (D), and CloudFormation (B) have no basis.
 
 ---
 
 **Question 2.** Which statement about SCPs (Service Control Policies) is MOST accurate?
 
-A) An SCP grants permissions directly to an account
+A) An SCP does not grant permissions but sets only a ceiling on permissions as a Deny guardrail, effective permissions are the intersection of SCP ∩ Permission Boundary ∩ Identity policy, and it does not apply to the Management account
 
-B) An SCP does not grant permissions but sets only a ceiling on permissions as a Deny guardrail, effective permissions are the intersection of SCP ∩ Permission Boundary ∩ Identity policy, and it does not apply to the Management account
+B) An SCP replaces IAM policies
 
-C) An SCP replaces IAM policies
+C) An SCP is applied first to the Management account
 
-D) An SCP is applied first to the Management account
+D) An SCP grants permissions directly to an account
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SCP cannot grant permissions and only sets a ceiling — even if you write `Allow *`, no permissions arise unless an IAM policy separately allows them. Its real role is as a Deny guardrail, such as prohibiting Root use or prohibiting disabling CloudTrail. Effective permissions within an account are the intersection that requires all three of the SCP, Permission Boundary, and Identity policy to Allow, and since SCPs do not apply to the Management account, that account should handle only billing and the organization structure. Granting permissions directly (A), replacing IAM (C), and applying to Management first (D) are all wrong.
+Explanation: An SCP cannot grant permissions and only sets a ceiling — even if you write `Allow *`, no permissions arise unless an IAM policy separately allows them. Its real role is as a Deny guardrail, such as prohibiting Root use or prohibiting disabling CloudTrail. Effective permissions within an account are the intersection that requires all three of the SCP, Permission Boundary, and Identity policy to Allow, and since SCPs do not apply to the Management account, that account should handle only billing and the organization structure. Granting permissions directly (D), replacing IAM (B), and applying to Management first (C) are all wrong.
 
 ---
 
 **Question 3.** In an environment where 100 developers need hundreds of accounts, how can you automatically provision new accounts together with a standard baseline (VPC/Config/CloudTrail/GuardDuty)?
 
-A) The platform team manually creates each account in the console
+A) Each developer signs up for an account with their own credit card
 
 B) Receive requests with Landing Zone/Control Tower + Account Factory (AFT), and have a pipeline provision accounts declaratively and attach the standard baseline automatically
 
-C) Each developer signs up for an account with their own credit card
+C) The platform team manually creates each account in the console
 
 D) Create accounts randomly every day with Lambda
 
 **Answer: B**
 
-Explanation: Account Factory (especially AFT) receives an account-creation request, provisions the account through a pipeline, and automatically installs the standard baseline on top of it. This lifts the immutable infrastructure and declarative paradigm to the account level: the "standard state of an account" remains as code in Git, enabling auditing, reproduction, and rollback. Manual creation (A) leads to omissions and cannot scale, and individual developer sign-ups (C) and random creation (D) mean the collapse of governance.
+Explanation: Account Factory (especially AFT) receives an account-creation request, provisions the account through a pipeline, and automatically installs the standard baseline on top of it. This lifts the immutable infrastructure and declarative paradigm to the account level: the "standard state of an account" remains as code in Git, enabling auditing, reproduction, and rollback. Manual creation (C) leads to omissions and cannot scale, and individual developer sign-ups (A) and random creation (D) mean the collapse of governance.
 
 ---
 
@@ -235,49 +235,49 @@ Explanation: For the Spoke's CloudFormation to read the encrypted S3 artifacts i
 
 **Question 5.** You want to delegate IAM Role creation to developers as self-service while safely enforcing that the Roles they create cannot exceed the company policy ceiling (for example, specific Regions only). How?
 
-A) Give developers AdministratorAccess
+A) Define a Permission Boundary policy and enforce, with the `iam:PermissionsBoundary` condition on the Role-creation permission, that a new Role can be created only if that Boundary is attached to it
 
-B) Define a Permission Boundary policy and enforce, with the `iam:PermissionsBoundary` condition on the Role-creation permission, that a new Role can be created only if that Boundary is attached to it
+B) Give developers AdministratorAccess
 
 C) Prohibit all Role creation
 
 D) Control individual Roles with SCPs alone
 
-**Answer: B**
+**Answer: A**
 
-Explanation: A Permission Boundary is a permission ceiling at the principal level. If you enforce Boundary attachment on new Roles with the `iam:PermissionsBoundary` condition when granting Role-creation permission, every Role a developer creates cannot exceed the Boundary, so privilege escalation is blocked — making self-service delegation safe. Granting Admin (A) is a privilege-escalation hole, a blanket prohibition (C) gives up self-service, and SCPs (D) are an account/OU ceiling, not an enforcement mechanism at the moment of creating an individual Role.
+Explanation: A Permission Boundary is a permission ceiling at the principal level. If you enforce Boundary attachment on new Roles with the `iam:PermissionsBoundary` condition when granting Role-creation permission, every Role a developer creates cannot exceed the Boundary, so privilege escalation is blocked — making self-service delegation safe. Granting Admin (B) is a privilege-escalation hole, a blanket prohibition (C) gives up self-service, and SCPs (D) are an account/OU ceiling, not an enforcement mechanism at the moment of creating an individual Role.
 
 ---
 
 **Question 6.** In an Organizations environment, how can you deploy the GuardDuty and Config baselines to all accounts and have them applied automatically to accounts that join the OU in the future?
 
-A) Manually create Roles in each account with Self-Managed StackSets
+A) Each account administrator turns them on manually in the console
 
 B) Deploy Service-Managed StackSets + Auto-Deployment (Enabled) targeting the OU, which applies automatically to new accounts too, with GuardDuty/Security Hub/Config aggregated by a delegated administrator (the Audit account)
 
-C) Scan for new accounts daily with a Lambda script
+C) Manually create Roles in each account with Self-Managed StackSets
 
-D) Each account administrator turns them on manually in the console
+D) Scan for new accounts daily with a Lambda script
 
 **Answer: B**
 
-Explanation: Service-Managed StackSets integrate with Organizations so that AWS manages the execution Role, and they support OU targeting and Auto-Deployment — when a new account joins the OU, the baseline is deployed automatically. "Automatically applied to new accounts too" is always Service-Managed + Auto-Deployment. Self-Managed (A) requires manual Role setup, and scripts (C) and manual operation (D) are anti-patterns with the risk of omissions.
+Explanation: Service-Managed StackSets integrate with Organizations so that AWS manages the execution Role, and they support OU targeting and Auto-Deployment — when a new account joins the OU, the baseline is deployed automatically. "Automatically applied to new accounts too" is always Service-Managed + Auto-Deployment. Self-Managed (C) requires manual Role setup, and scripts (D) and manual operation (A) are anti-patterns with the risk of omissions.
 
 ---
 
 **Question 7.** Which statement MOST accurately describes the relationship between the Platform Engineering concept of the "Golden Path" and Service Catalog?
 
-A) The Golden Path is a blocking mechanism that forces standards on developers
+A) The Golden Path cannot exist without Service Catalog
 
-B) The Golden Path is the "easiest and fastest recommended route" — a nudge that makes security, observability, and deployment come for free when followed, so developers voluntarily choose the standard; Service Catalog provides that route with a single click, and Permission Boundaries and SCPs put guardrails on deviations
+B) The Golden Path is a feature solely for cost optimization
 
-C) The Golden Path is a feature solely for cost optimization
+C) The Golden Path is the "easiest and fastest recommended route" — a nudge that makes security, observability, and deployment come for free when followed, so developers voluntarily choose the standard; Service Catalog provides that route with a single click, and Permission Boundaries and SCPs put guardrails on deviations
 
-D) The Golden Path cannot exist without Service Catalog
+D) The Golden Path is a blocking mechanism that forces standards on developers
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The key insight of the Golden Path is that "incentives are stronger than enforcement" — if the standard route is the easiest and fastest, developers choose it voluntarily (a nudge from behavioral economics). Service Catalog implements the Golden Path by providing validated pipeline templates as self-service, and Permission Boundaries and SCPs put guardrails on attempts to leave the path. "Incentives + guardrails" is the essence of self-service governance. Forced blocking (A), cost-only (C), and dependence on Service Catalog (D) are narrow misunderstandings of the concept.
+Explanation: The key insight of the Golden Path is that "incentives are stronger than enforcement" — if the standard route is the easiest and fastest, developers choose it voluntarily (a nudge from behavioral economics). Service Catalog implements the Golden Path by providing validated pipeline templates as self-service, and Permission Boundaries and SCPs put guardrails on attempts to leave the path. "Incentives + guardrails" is the essence of self-service governance. Forced blocking (D), cost-only (B), and dependence on Service Catalog (A) are narrow misunderstandings of the concept.
 
 ---
 

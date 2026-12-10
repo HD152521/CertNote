@@ -261,25 +261,25 @@ Connecting what we learned over the week into a single flow:
 
 **Question 1.** `npm install` takes 4 minutes on every build. The build host may differ every time. What is the most effective improvement?
 
-A) Upgrade the Compute Type to `BUILD_GENERAL1_2XLARGE` to increase vCPU and memory, raising npm install parallel throughput
-B) Cache `node_modules/**/*` with an S3 Cache; or include npm install in a Docker layer with BuildKit + ECR Registry Cache
-C) Enable Local Source Cache and Local Custom Cache together to preserve dependencies on the host disk
-D) Switch from npm to yarn berry (PnP) and accelerate lockfile-based installs with the `--immutable` flag
+A) Cache `node_modules/**/*` with an S3 Cache; or include npm install in a Docker layer with BuildKit + ECR Registry Cache
+B) Switch from npm to yarn berry (PnP) and accelerate lockfile-based installs with the `--immutable` flag
+C) Upgrade the Compute Type to `BUILD_GENERAL1_2XLARGE` to increase vCPU and memory, raising npm install parallel throughput
+D) Enable Local Source Cache and Local Custom Cache together to preserve dependencies on the host disk
 
-**Answer: B**
-Explanation: When the host differs every time, a local cache is ineffective. The S3 cache lets the previous build's cache be reused from any host. However, if `node_modules` exceeds 500MB, S3 upload/download overhead appears, so BuildKit + ECR Registry Cache (caching only the npm install layer) can be more efficient. A is the wrong approach of adding CPU to an I/O-bound problem, and C is host-dependent, so it misses when the host changes.
+**Answer: A**
+Explanation: When the host differs every time, a local cache is ineffective. The S3 cache lets the previous build's cache be reused from any host. However, if `node_modules` exceeds 500MB, S3 upload/download overhead appears, so BuildKit + ECR Registry Cache (caching only the npm install layer) can be more efficient. C is the wrong approach of adding CPU to an I/O-bound problem, and D is host-dependent, so it misses when the host changes.
 
 ---
 
 **Question 2.** The build must run migration SQL against an Aurora PostgreSQL instance in a private subnet. What is the most appropriate configuration?
 
-A) Move Aurora to a public subnet and restrict the Security Group to the build host's public IP
-B) CodeBuild VPC mode + the same VPC as Aurora + allowing port 5432 in the Security Group + ENI creation permissions on the Service Role
-C) Move the migration logic into a Lambda function placed in the same VPC and have CodeBuild call it indirectly with Invoke
-D) Place an EC2 Bastion in the same subnet and run the migration SQL manually with SSM Run Command
+A) Place an EC2 Bastion in the same subnet and run the migration SQL manually with SSM Run Command
+B) Move Aurora to a public subnet and restrict the Security Group to the build host's public IP
+C) CodeBuild VPC mode + the same VPC as Aurora + allowing port 5432 in the Security Group + ENI creation permissions on the Service Role
+D) Move the migration logic into a Lambda function placed in the same VPC and have CodeBuild call it indirectly with Invoke
 
-**Answer: B**
-Explanation: Private resource access = VPC mode is the answer. The build container must run in the same VPC as Aurora to reach it over a private IP. The Security Group must allow port 5432 from the build container's SG to Aurora's SG. A is unacceptable for security, C raises complexity unnecessarily, and D isn't automated. The Service Role needs `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, and `ec2:DeleteNetworkInterface`.
+**Answer: C**
+Explanation: Private resource access = VPC mode is the answer. The build container must run in the same VPC as Aurora to reach it over a private IP. The Security Group must allow port 5432 from the build container's SG to Aurora's SG. B is unacceptable for security, D raises complexity unnecessarily, and A isn't automated. The Service Role needs `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, and `ec2:DeleteNetworkInterface`.
 
 ---
 
@@ -297,37 +297,37 @@ Explanation: Automatic rotation = Secrets Manager is the clear answer. buildspec
 
 **Question 4.** Builds fail every morning due to the Docker Hub rate limit. What is the most effective long-term fix?
 
-A) Configure ECR Pull Through Cache with Docker Hub as the upstream and change the Dockerfile's FROM to the ECR path
-B) Use EventBridge Scheduler to spread build times across the windows where the rate limit resets every 6 hours
-C) Purchase a paid Docker Hub Team plan to obtain a higher pull limit than anonymous access
-D) Set `concurrentBuildLimit` to 1 to reduce concurrent pulls and slow down rate limit consumption
+A) Purchase a paid Docker Hub Team plan to obtain a higher pull limit than anonymous access
+B) Set `concurrentBuildLimit` to 1 to reduce concurrent pulls and slow down rate limit consumption
+C) Configure ECR Pull Through Cache with Docker Hub as the upstream and change the Dockerfile's FROM to the ECR path
+D) Use EventBridge Scheduler to spread build times across the windows where the rate limit resets every 6 hours
 
-**Answer: A**
-Explanation: ECR Pull Through Cache fetches from Docker Hub only on the first pull and serves from ECR afterwards. You become fundamentally free of the Docker Hub rate limit, and ECR can be reached quickly from within a VPC via an Interface Endpoint. B is a stopgap that introduces build delays. C costs money and a high-traffic team can still exceed the limit. D reduces build throughput and is not a fundamental fix.
+**Answer: C**
+Explanation: ECR Pull Through Cache fetches from Docker Hub only on the first pull and serves from ECR afterwards. You become fundamentally free of the Docker Hub rate limit, and ECR can be reached quickly from within a VPC via an Interface Endpoint. D is a stopgap that introduces build delays. A costs money and a high-traffic team can still exceed the limit. B reduces build throughput and is not a fundamental fix.
 
 ---
 
 **Question 5.** You must build Java and Python services simultaneously and produce ARM/x86 images for each. Four build combinations are needed in total. What is the most efficient configuration?
 
-A) Create 4 separate CodeBuild projects and run them as sequential Actions in CodePipeline
-B) Define 4 nodes in a Build Batch `build-list` (Java-x86, Java-ARM, Python-x86, Python-ARM) and run them in parallel
+A) Define 4 nodes in a Build Batch `build-list` (Java-x86, Java-ARM, Python-x86, Python-ARM) and run them in parallel
+B) Delegate to a Jenkins matrix build and have CodeBuild handle only source synchronization
 C) Build the 4 combinations sequentially with docker buildx in the build phase of a single buildspec
-D) Delegate to a Jenkins matrix build and have CodeBuild handle only source synchronization
+D) Create 4 separate CodeBuild projects and run them as sequential Actions in CodePipeline
 
-**Answer: B**
-Explanation: Build Batch `build-list` runs the 4 builds, which have no dependencies, simultaneously. Total execution time equals the longest single build (because they're parallel). Sequential execution (A, C) takes four times as long. Specify the appropriate compute type (`ARM_CONTAINER` or `LINUX_CONTAINER`) on each node and combine the resulting images with `docker manifest` to complete the multi-arch image.
+**Answer: A**
+Explanation: Build Batch `build-list` runs the 4 builds, which have no dependencies, simultaneously. Total execution time equals the longest single build (because they're parallel). Sequential execution (D, C) takes four times as long. Specify the appropriate compute type (`ARM_CONTAINER` or `LINUX_CONTAINER`) on each node and combine the resulting images with `docker manifest` to complete the multi-arch image.
 
 ---
 
 **Question 6.** Provisioning takes 30 seconds per build and you run 300 builds per day. That's 150 hours per month wasted on provisioning. What is the most direct fix?
 
-A) Increase the Compute Type to a larger instance to shorten the build execution itself and reduce total daily build time
+A) Batch build triggers to reduce the build cadence from 300 to 50 per day, reducing the number of provisioning events
 B) Use a Reserved Capacity Fleet to maintain warmed containers, reducing provisioning time to nearly zero
-C) Batch build triggers to reduce the build cadence from 300 to 50 per day, reducing the number of provisioning events
+C) Increase the Compute Type to a larger instance to shorten the build execution itself and reduce total daily build time
 D) Disable VPC mode to remove the provisioning delay caused by ENI creation
 
 **Answer: B**
-Explanation: Provisioning time is the overhead of starting a container. A Reserved Capacity Fleet maintains a pool of pre-warmed containers and eliminates that overhead. 300 builds/day × 30 seconds = 2.5 hours saved. Compare the Fleet's fixed cost with the savings to decide on adoption. A optimizes a stage unrelated to provisioning, and C reduces build counts, hurting development speed.
+Explanation: Provisioning time is the overhead of starting a container. A Reserved Capacity Fleet maintains a pool of pre-warmed containers and eliminates that overhead. 300 builds/day × 30 seconds = 2.5 hours saved. Compare the Fleet's fixed cost with the savings to decide on adoption. C optimizes a stage unrelated to provisioning, and A reduces build counts, hurting development speed.
 
 ---
 
@@ -369,13 +369,13 @@ Explanation: A CodeBuild Debug Session pauses at the failing phase and lets you 
 
 **Question 10.** How do you visualize JUnit test results in the CodeBuild console and send an SNS notification on failure?
 
-A) Specify `JUNITXML` in the buildspec `reports` block + an EventBridge Rule (CodeBuild build state change) → SNS Topic
-B) Upload the XML file to S3 as a secondary artifact, parse it with a Lambda, and publish the result to SNS
-C) Print the XML text to CloudWatch Logs, detect failure patterns with a Metric Filter, and alarm → SNS
-D) Store only the XML as a secondary artifact and manually attach it to a CodeBuild Test Report group
+A) Print the XML text to CloudWatch Logs, detect failure patterns with a Metric Filter, and alarm → SNS
+B) Store only the XML as a secondary artifact and manually attach it to a CodeBuild Test Report group
+C) Upload the XML file to S3 as a secondary artifact, parse it with a Lambda, and publish the result to SNS
+D) Specify `JUNITXML` in the buildspec `reports` block + an EventBridge Rule (CodeBuild build state change) → SNS Topic
 
-**Answer: A**
-Explanation: The `reports` block is what makes test Pass/Fail visualized in the CodeBuild console with history tracking. Merely storing it as a secondary artifact (D) puts the file in S3 but gives no console visualization. For SNS notifications, an EventBridge Rule detects the CodeBuild build state (`FAILED`) event and routes it to SNS. The combination of these two is the standard.
+**Answer: D**
+Explanation: The `reports` block is what makes test Pass/Fail visualized in the CodeBuild console with history tracking. Merely storing it as a secondary artifact (B) puts the file in S3 but gives no console visualization. For SNS notifications, an EventBridge Rule detects the CodeBuild build state (`FAILED`) event and routes it to SNS. The combination of these two is the standard.
 
 ---
 

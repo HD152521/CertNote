@@ -83,81 +83,81 @@ D) X-Ray trace retention(30일) 만료로 결제 구간만 소실 — 보존 기
 
 **문제 2.** "결제는 trace 전수 수집, 헬스체크는 완전 제외, 나머지는 비용을 위해 5%"를 X-Ray 샘플링으로 구성하려면?
 
-A) 모든 규칙을 FixedRate 100%로 두고 헬스체크만 사후에 필터링해 비용을 사용량으로 통제
+A) `/checkout/*`을 Priority 낮게(먼저 평가) Reservoir 크게 + Rate 1.0, `/health`를 Reservoir 0 + Rate 0, Default(Priority 9000) Rate 0.05
 
-B) `/checkout/*`을 Priority 낮게(먼저 평가) Reservoir 크게 + Rate 1.0, `/health`를 Reservoir 0 + Rate 0, Default(Priority 9000) Rate 0.05
+B) 모든 규칙을 FixedRate 100%로 두고 헬스체크만 사후에 필터링해 비용을 사용량으로 통제
 
 C) 모든 규칙 Reservoir 0 + Rate 0.05로 통일해 경로 무관하게 일정 비율만 수집
 
 D) 경로별 X-Ray Group으로 분리해 Group마다 다른 수집 비율을 부여
 
-**정답: B**
+**정답: A**
 
-해설: 샘플링 규칙은 Priority 오름차순으로 평가되어 첫 매칭만 적용된다. 구체적 규칙을 낮은 Priority로 먼저 두어야 한다 — `/checkout/*`을 Reservoir 크게+Rate 1.0(전수), `/health`를 Reservoir 0+Rate 0(제외), 포괄 Default를 Priority 9000에서 5%로. 전부 100%(A)는 비용 폭증, 전부 Reservoir 0(C)은 가시성 상실, Group(D)은 샘플링이 아니라 Service Map 슬라이싱이다.
+해설: 샘플링 규칙은 Priority 오름차순으로 평가되어 첫 매칭만 적용된다. 구체적 규칙을 낮은 Priority로 먼저 두어야 한다 — `/checkout/*`을 Reservoir 크게+Rate 1.0(전수), `/health`를 Reservoir 0+Rate 0(제외), 포괄 Default를 Priority 9000에서 5%로. 전부 100%(B)는 비용 폭증, 전부 Reservoir 0(C)은 가시성 상실, Group(D)은 샘플링이 아니라 Service Map 슬라이싱이다.
 
 ---
 
 **문제 3.** "에러가 난 trace와 p99로 느린 trace는 반드시 100% 보존, 정상은 1%만"을 구현하려면?
 
-A) X-Ray head-based 샘플링을 FixedRate 1%로 두고 에러는 별도 규칙 Rate 1.0으로 보강
+A) Reservoir를 크게 확대해 입구에서 더 많은 trace를 보장 수집한 뒤 에러를 가려낸다
 
-B) ADOT Collector의 tail-based 샘플링(gateway 모드) — trace 완성 후 결과를 보고 에러·고지연만 유지
+B) 에러·지연을 High-Resolution Metric으로 게시해 이상 trace를 메트릭으로 대체 추적
 
-C) Reservoir를 크게 확대해 입구에서 더 많은 trace를 보장 수집한 뒤 에러를 가려낸다
+C) X-Ray head-based 샘플링을 FixedRate 1%로 두고 에러는 별도 규칙 Rate 1.0으로 보강
 
-D) 에러·지연을 High-Resolution Metric으로 게시해 이상 trace를 메트릭으로 대체 추적
+D) ADOT Collector의 tail-based 샘플링(gateway 모드) — trace 완성 후 결과를 보고 에러·고지연만 유지
 
-**정답: B**
+**정답: D**
 
-해설: X-Ray 네이티브는 head-based(입구에서 결정)라 결과를 모른 채 동전을 던지므로 "에러·느린 것만 유지"가 불가능하다. tail-based 샘플링은 trace 완성 시점에 결과(에러·지연)를 보고 선택하므로 이 요구를 정확히 푼다. tail 샘플링은 한 trace의 모든 span이 모여야 하므로 gateway 모드 Collector가 필요하다. FixedRate 1%(A)는 에러 trace의 99%를 무작위로 버린다.
+해설: X-Ray 네이티브는 head-based(입구에서 결정)라 결과를 모른 채 동전을 던지므로 "에러·느린 것만 유지"가 불가능하다. tail-based 샘플링은 trace 완성 시점에 결과(에러·지연)를 보고 선택하므로 이 요구를 정확히 푼다. tail 샘플링은 한 trace의 모든 span이 모여야 하므로 gateway 모드 Collector가 필요하다. FixedRate 1%(C)는 에러 trace의 99%를 무작위로 버린다.
 
 ---
 
 **문제 4.** EKS Pod 메트릭(Prometheus 형식)을 수집해 PromQL로 쿼리하고 관리형으로 운영하려면?
 
-A) CloudWatch 에이전트로 Pod 메트릭을 커스텀 메트릭으로 게시하고 Metrics Insights로 쿼리
+A) X-Ray로 Pod 요청을 추적해 segment에서 자원 사용량을 파생 집계
 
-B) ADOT Collector가 scrape → AMP에 remote_write → AMG에서 PromQL 쿼리
+B) CloudWatch 에이전트로 Pod 메트릭을 커스텀 메트릭으로 게시하고 Metrics Insights로 쿼리
 
-C) X-Ray로 Pod 요청을 추적해 segment에서 자원 사용량을 파생 집계
+C) ADOT Collector가 scrape → AMP에 remote_write → AMG에서 PromQL 쿼리
 
 D) DynamoDB 시계열 테이블에 메트릭을 적재하고 PartiQL로 PromQL을 모사 쿼리
 
-**정답: B**
+**정답: C**
 
-해설: EKS Prometheus 메트릭의 표준 스택은 ADOT(scrape) + AMP(관리형 Prometheus, remote_write·PromQL) + AMG(Grafana 시각화)다. ADOT Collector가 Pod `/metrics`를 scrape해 AMP에 remote_write하고, AMG가 AMP를 PromQL로 쿼리한다. CloudWatch 커스텀 메트릭(A)은 Prometheus 생태계·PromQL과 단절되고, X-Ray(C)는 추적, DynamoDB(D)는 시계열 집계에 부적합하다.
+해설: EKS Prometheus 메트릭의 표준 스택은 ADOT(scrape) + AMP(관리형 Prometheus, remote_write·PromQL) + AMG(Grafana 시각화)다. ADOT Collector가 Pod `/metrics`를 scrape해 AMP에 remote_write하고, AMG가 AMP를 PromQL로 쿼리한다. CloudWatch 커스텀 메트릭(B)은 Prometheus 생태계·PromQL과 단절되고, X-Ray(A)는 추적, DynamoDB(D)는 시계열 집계에 부적합하다.
 
 ---
 
 **문제 5.** "수억 줄 애플리케이션 로그에서 특정 에러 메시지를 전문 검색"하려면 어떤 백엔드와 적재 경로가 표준인가?
 
-A) Prometheus + PromQL — 로그를 카운터 메트릭으로 변환해 에러 메시지를 시계열로 질의
+A) X-Ray annotation에 에러 메시지를 인덱싱해 trace 검색으로 전문 조회
 
-B) OpenSearch(역인덱스) + CloudWatch Logs Subscription Filter → Firehose → OpenSearch
+B) CloudWatch Metric Math로 로그 파생 메트릭을 조합해 에러 패턴을 수식 검색
 
-C) X-Ray annotation에 에러 메시지를 인덱싱해 trace 검색으로 전문 조회
+C) OpenSearch(역인덱스) + CloudWatch Logs Subscription Filter → Firehose → OpenSearch
 
-D) CloudWatch Metric Math로 로그 파생 메트릭을 조합해 에러 패턴을 수식 검색
+D) Prometheus + PromQL — 로그를 카운터 메트릭으로 변환해 에러 메시지를 시계열로 질의
 
-**정답: B**
+**정답: C**
 
-해설: 임의 텍스트 전문 검색은 역인덱스 엔진인 OpenSearch에 최적이다. 적재는 CloudWatch Logs에서 Subscription Filter로 실시간으로 빼내 Firehose(버퍼링·재시도)를 거쳐 OpenSearch 인덱스에 넣는 것이 표준이다. Prometheus(A)는 수치 시계열용이라 텍스트 검색에 부적합, X-Ray annotation(C)은 trace 검색으로 범위가 다르며, Metric Math(D)는 메트릭 수식이다.
+해설: 임의 텍스트 전문 검색은 역인덱스 엔진인 OpenSearch에 최적이다. 적재는 CloudWatch Logs에서 Subscription Filter로 실시간으로 빼내 Firehose(버퍼링·재시도)를 거쳐 OpenSearch 인덱스에 넣는 것이 표준이다. Prometheus(D)는 수치 시계열용이라 텍스트 검색에 부적합, X-Ray annotation(A)은 trace 검색으로 범위가 다르며, Metric Math(B)는 메트릭 수식이다.
 
 ---
 
 **문제 6.** Lambda에 Active Tracing만 켰는데 함수 내부 DynamoDB·HTTP 호출 subsegment가 안 보인다. 원인은?
 
-A) Lambda 실행 환경은 subsegment를 지원하지 않아 함수 segment까지만 기록된다
+A) Lambda에 X-Ray Daemon이 없어 subsegment 전송이 누락된다 — Daemon Layer 추가 필요
 
-B) Active Tracing은 trace 시작·전파만 하고, 내부 호출 계측은 SDK instrumentation(`patch_all`/Powertools)을 별도로 해야 한다
+B) Lambda 실행 환경은 subsegment를 지원하지 않아 함수 segment까지만 기록된다
 
-C) Lambda에 X-Ray Daemon이 없어 subsegment 전송이 누락된다 — Daemon Layer 추가 필요
+C) DynamoDB·HTTP 클라이언트는 X-Ray와 통합되지 않아 subsegment가 생성되지 않는다
 
-D) DynamoDB·HTTP 클라이언트는 X-Ray와 통합되지 않아 subsegment가 생성되지 않는다
+D) Active Tracing은 trace 시작·전파만 하고, 내부 호출 계측은 SDK instrumentation(`patch_all`/Powertools)을 별도로 해야 한다
 
-**정답: B**
+**정답: D**
 
-해설: Active Tracing(누가 trace를 시작하고 다운스트림에 ID를 전파하나)과 SDK instrumentation(내부를 얼마나 쪼개 보나)은 별개 스위치다. Active만 켜면 Lambda 호출 segment는 생기지만 내부 boto3·HTTP 호출을 subsegment로 잡으려면 `patch_all()`이나 Powertools Tracer로 계측해야 한다. Lambda는 subsegment를 지원하고(A 틀림) Daemon 불필요(C 틀림), DynamoDB도 X-Ray 통합된다(D 틀림).
+해설: Active Tracing(누가 trace를 시작하고 다운스트림에 ID를 전파하나)과 SDK instrumentation(내부를 얼마나 쪼개 보나)은 별개 스위치다. Active만 켜면 Lambda 호출 segment는 생기지만 내부 boto3·HTTP 호출을 subsegment로 잡으려면 `patch_all()`이나 Powertools Tracer로 계측해야 한다. Lambda는 subsegment를 지원하고(B 틀림) Daemon 불필요(A 틀림), DynamoDB도 X-Ray 통합된다(C 틀림).
 
 ---
 
@@ -165,13 +165,13 @@ D) DynamoDB·HTTP 클라이언트는 X-Ray와 통합되지 않아 subsegment가 
 
 A) 알람 임계값을 1%로 하향해 더 낮은 fault rate 상승도 잡도록 민감도를 높인다
 
-B) X-Ray Insights — baseline 학습으로 비정상 상승 탐지, EventBridge로 자동 알림
+B) 샘플링 Reservoir를 확대해 더 많은 trace를 수집함으로써 미세 상승의 통계 신뢰도를 높인다
 
-C) 샘플링 Reservoir를 확대해 더 많은 trace를 수집함으로써 미세 상승의 통계 신뢰도를 높인다
+C) OpenSearch FGAC(세분화 접근 제어)로 fault 로그 접근을 강화해 이상 탐지 정확도를 개선
 
-D) OpenSearch FGAC(세분화 접근 제어)로 fault 로그 접근을 강화해 이상 탐지 정확도를 개선
+D) X-Ray Insights — baseline 학습으로 비정상 상승 탐지, EventBridge로 자동 알림
 
-**정답: B**
+**정답: D**
 
 해설: 고정 임계값은 "절대값은 낮지만 평소 대비 비정상"인 초기 열화를 놓친다. X-Ray Insights는 서비스별 정상 baseline(fault rate)을 학습해 baseline 대비 이상 상승을 탐지하고 Insight를 생성, EventBridge로 발행해 자동 알림·대응을 연결한다. 임계값 하향(A)은 정상 변동에도 거짓 알람을 폭증시킨다. baseline 탐지가 고정 임계값의 사각지대를 보완한다.
 
@@ -183,9 +183,9 @@ A) 모든 서비스를 한 번에 X-Ray SDK로 재작성하고 Jaeger를 즉시 
 
 B) ADOT Collector의 trace 파이프라인 exporter에 `awsxray`와 `otlp/jaeger`를 둘 다 두어 같은 trace를 양쪽에 fan-out, 검증 후 Jaeger 제거
 
-C) 두 도구를 모두 끈 뒤 X-Ray만으로 새로 계측해 병행 부담 없이 처음부터 재구축한다
+C) 각 서비스에 X-Ray Layer만 추가해 Jaeger와 무관하게 X-Ray 데이터를 별도 수집한다
 
-D) 각 서비스에 X-Ray Layer만 추가해 Jaeger와 무관하게 X-Ray 데이터를 별도 수집한다
+D) 두 도구를 모두 끈 뒤 X-Ray만으로 새로 계측해 병행 부담 없이 처음부터 재구축한다
 
 **정답: B**
 
@@ -227,17 +227,17 @@ D) 카디널리티 폭발(고유값 많은 레이블); 단명 작업은 Pushgate
 
 **문제 11.** AWS(EKS)와 온프레미스 K8s 메트릭을 하나의 대시보드에서 회사 SSO로 보려면?
 
-A) 두 환경을 VPN/Direct Connect로 같은 VPC에 합쳐 메트릭 수집기를 단일 네트워크에 통합
+A) 온프레미스 메트릭을 CloudWatch 에이전트로 강제 적재해 CloudWatch 대시보드로 단일화
 
-B) AMG에 AMP(AWS)와 온프레미스 Prometheus를 둘 다 데이터 소스로 연결, IAM Identity Center SSO — 둘 다 Prometheus 호환이라 같은 PromQL·대시보드 재사용
+B) 온프레미스 K8s를 AWS EKS로 이전해 메트릭 소스를 AMP 하나로 통합
 
-C) 온프레미스 메트릭을 CloudWatch 에이전트로 강제 적재해 CloudWatch 대시보드로 단일화
+C) 두 환경을 VPN/Direct Connect로 같은 VPC에 합쳐 메트릭 수집기를 단일 네트워크에 통합
 
-D) 온프레미스 K8s를 AWS EKS로 이전해 메트릭 소스를 AMP 하나로 통합
+D) AMG에 AMP(AWS)와 온프레미스 Prometheus를 둘 다 데이터 소스로 연결, IAM Identity Center SSO — 둘 다 Prometheus 호환이라 같은 PromQL·대시보드 재사용
 
-**정답: B**
+**정답: D**
 
-해설: AMG(Grafana)는 백엔드 중립 시각화 계층이다. AMP와 온프레미스 Prometheus를 둘 다 데이터 소스로 연결하면, 둘 다 Prometheus 호환이라 같은 PromQL·대시보드를 재사용해 단일 화면에서 두 환경을 본다. 인증은 IAM Identity Center/SAML로 SSO. 표준(PromQL) 공유가 이질적 인프라 통합의 열쇠다. VPC 합병(A)·마이그레이션(D)은 불필요하게 과하다.
+해설: AMG(Grafana)는 백엔드 중립 시각화 계층이다. AMP와 온프레미스 Prometheus를 둘 다 데이터 소스로 연결하면, 둘 다 Prometheus 호환이라 같은 PromQL·대시보드를 재사용해 단일 화면에서 두 환경을 본다. 인증은 IAM Identity Center/SAML로 SSO. 표준(PromQL) 공유가 이질적 인프라 통합의 열쇠다. VPC 합병(C)·마이그레이션(B)은 불필요하게 과하다.
 
 ---
 
@@ -245,13 +245,13 @@ D) 온프레미스 K8s를 AWS EKS로 이전해 메트릭 소스를 AMP 하나로
 
 A) 둘 다 애플리케이션이 X-Ray API(`PutTraceSegments`)를 직접 동기 호출해 segment를 전송
 
-B) EC2는 로컬 X-Ray Daemon에 UDP로 던지고 Daemon이 배치 전송(사이드카, low overhead); Lambda는 X-Ray와 자동 통합되어 Daemon 불필요
+B) 둘 다 segment를 S3에 적재하고 X-Ray가 S3를 폴링해 추적을 수집
 
-C) 둘 다 segment를 S3에 적재하고 X-Ray가 S3를 폴링해 추적을 수집
+C) EC2는 로컬 X-Ray Daemon에 UDP로 던지고 Daemon이 배치 전송(사이드카, low overhead); Lambda는 X-Ray와 자동 통합되어 Daemon 불필요
 
 D) EC2는 CloudTrail로 API 호출을 trace화하고 Lambda는 X-Ray API를 직접 호출
 
-**정답: B**
+**정답: C**
 
 해설: EC2·ECS·EKS는 애플리케이션이 로컬 X-Ray Daemon에 UDP(fire-and-forget)로 segment를 던지고 Daemon이 버퍼링·배치·재시도를 맡아 X-Ray에 전송한다 — Dapper의 low overhead 목표를 구현하는 사이드카 패턴이고, 추적 데이터의 손실 허용성 덕에 TCP가 아닌 UDP를 쓴다. Lambda는 실행 환경이 X-Ray와 자동 통합되어 Daemon이 필요 없다. 직접 동기 호출(A)은 본 요청에 네트워크 왕복을 더한다.
 

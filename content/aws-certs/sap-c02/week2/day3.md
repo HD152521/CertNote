@@ -406,12 +406,12 @@ D) AWS Config Rule
 
 **문제 7.** 한 핀테크가 1년에 200개 신규 마이크로서비스 계정을 만든다. GitOps + Terraform 사용. 가장 적합한 자동화는?
 
-A) Account Factory 콘솔 200번 클릭
-B) AFT + Git Repo + CodePipeline
+A) CloudFormation StackSets
+B) Account Factory 콘솔 200번 클릭
 C) Lambda + CreateAccount API
-D) CloudFormation StackSets
+D) AFT + Git Repo + CodePipeline
 
-**정답: B**
+**정답: D**
 해설: AFT의 GitOps 흐름이 적합. PR 머지 → 자동 계정 생성 + 베이스라인 적용. Capital One·HashiCorp 등 대형 조직 표준. C는 자체 구현이라 운영 부담 큼.
 
 ---

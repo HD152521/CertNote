@@ -280,24 +280,24 @@ D) 즉시 Intelligent-Tiering → 7년 후 삭제
 **문제 3.** SEC 규제에 따라 금융 거래 기록을 7년간 수정·삭제 불가로 보관해야 한다. AWS root 계정을 포함한 누구도 데이터를 삭제할 수 없어야 한다. 어떻게 구성하는가?
 
 A) S3 Versioning + MFA Delete
-B) S3 Object Lock Governance Mode, Retention Period 7년
-C) S3 Object Lock Compliance Mode, Retention Period 7년
-D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+B) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+C) S3 Object Lock Governance Mode, Retention Period 7년
+D) S3 Object Lock Compliance Mode, Retention Period 7년
 
-**정답: C**
+**정답: D**
 해설: Compliance Mode는 설정 기간 동안 root 계정을 포함한 누구도 객체를 삭제하거나 잠금을 수정할 수 없다. SEC Rule 17a-4의 WORM(Write Once, Read Many) 요건을 충족하며 Cohasset Associates 인증을 받았다. Governance Mode는 `s3:BypassGovernanceRetention` 권한 보유자가 삭제 가능해 "누구도 불가" 요건을 충족하지 못한다. MFA Delete는 실수 방지이지 법적 WORM이 아니다. Bucket Policy Deny는 Policy 자체를 수정하면 우회 가능하다.
 
 ---
 
 **문제 4.** 데이터 분석팀 EC2가 S3 데이터 레이크에서 민감한 고객 데이터를 처리한다. 보안팀은 두 가지를 요구한다: (1) 인터넷을 통한 S3 데이터 유출 방지, (2) 분석팀 EC2가 승인된 데이터 레이크 버킷 외 S3에 접근 불가. 어떻게 구성하는가?
 
-A) EC2 IAM 역할에 특정 버킷만 허용하는 정책 + NAT Gateway
+A) S3 버킷 BPA 활성화 + CloudFront OAC
 B) VPC Gateway Endpoint for S3 + Endpoint 정책(승인 버킷만) + S3 버킷 정책(해당 VPC Endpoint에서만 허용)
-C) S3 버킷 BPA 활성화 + CloudFront OAC
-D) AWS PrivateLink for S3 + Security Group 제한
+C) AWS PrivateLink for S3 + Security Group 제한
+D) EC2 IAM 역할에 특정 버킷만 허용하는 정책 + NAT Gateway
 
 **정답: B**
-해설: VPC Gateway Endpoint는 인터넷 없이 S3에 직접 접근하는 경로를 제공(비용 없음). Endpoint 정책에서 승인된 버킷만 허용하면 다른 S3 버킷(다른 계정 포함)에 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. A는 NAT Gateway를 거치므로 인터넷을 통해 S3에 접근해 데이터 유출 가능성이 남는다. IAM 정책만으로는 Endpoint 외 경로를 막지 못한다. C는 정적 콘텐츠 배포 패턴이다.
+해설: VPC Gateway Endpoint는 인터넷 없이 S3에 직접 접근하는 경로를 제공(비용 없음). Endpoint 정책에서 승인된 버킷만 허용하면 다른 S3 버킷(다른 계정 포함)에 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. D는 NAT Gateway를 거치므로 인터넷을 통해 S3에 접근해 데이터 유출 가능성이 남는다. IAM 정책만으로는 Endpoint 외 경로를 막지 못한다. A는 정적 콘텐츠 배포 패턴이다.
 
 ---
 
@@ -327,25 +327,25 @@ D) Cache Policy에서 쿼리 파라미터를 캐시 키에서 제외
 
 **문제 7.** 스타트업이 S3에 사용자 파일을 저장한다. 초기에는 데이터가 적지만 3년 후 수백 TB 규모로 성장이 예상된다. 각 파일의 접근 빈도를 예측하기 어렵고, 팀이 작아 수동 수명 주기 관리 여력이 없다. 가장 적합한 스토리지 전략은?
 
-A) 모든 파일을 Standard에 저장하고 나중에 Lifecycle 추가
-B) Intelligent-Tiering 스토리지 클래스로 모든 파일 저장 + 미완료 멀티파트 정리 Lifecycle
-C) Standard-IA로 바로 저장
-D) Glacier Instant Retrieval로 저장
+A) Intelligent-Tiering 스토리지 클래스로 모든 파일 저장 + 미완료 멀티파트 정리 Lifecycle
+B) Standard-IA로 바로 저장
+C) Glacier Instant Retrieval로 저장
+D) 모든 파일을 Standard에 저장하고 나중에 Lifecycle 추가
 
-**정답: B**
-해설: 접근 패턴 예측 불가 + 수동 관리 여력 없음 = Intelligent-Tiering. 자동으로 Frequent/Infrequent Access를 오가며 비용을 최적화하고, 검색 비용 없이 되돌아온다. 단, 미완료 멀티파트 업로드는 Intelligent-Tiering도 Standard처럼 과금되므로 `AbortIncompleteMultipartUpload: 7일` Lifecycle은 필수 추가 설정이다. A는 수동 추가를 잊을 위험이 있고 그동안 비용 낭비. C는 접근이 잦은 파일에서 검색 비용 발생. D는 ms 검색이 가능하지만 저장 비용이 Standard보다 싼 대신 잦은 접근 시 비용이 높다.
+**정답: A**
+해설: 접근 패턴 예측 불가 + 수동 관리 여력 없음 = Intelligent-Tiering. 자동으로 Frequent/Infrequent Access를 오가며 비용을 최적화하고, 검색 비용 없이 되돌아온다. 단, 미완료 멀티파트 업로드는 Intelligent-Tiering도 Standard처럼 과금되므로 `AbortIncompleteMultipartUpload: 7일` Lifecycle은 필수 추가 설정이다. D는 수동 추가를 잊을 위험이 있고 그동안 비용 낭비. B는 접근이 잦은 파일에서 검색 비용 발생. C는 ms 검색이 가능하지만 저장 비용이 Standard보다 싼 대신 잦은 접근 시 비용이 높다.
 
 ---
 
 **문제 8.** 한 회사가 S3 버킷의 데이터를 KMS 키로 암호화한다(SSE-KMS). 데이터 분석 시스템이 초당 5,000개의 S3 객체를 읽어 KMS API 호출 비용이 예상보다 5배 높다. 암호화를 유지하면서 비용을 줄이는 방법은?
 
-A) SSE-S3로 암호화 방식 변경
-B) S3 Bucket Keys 활성화
+A) S3 Bucket Keys 활성화
+B) KMS 키를 다른 리전에 생성
 C) 데이터를 복호화 후 캐시에 저장
-D) KMS 키를 다른 리전에 생성
+D) SSE-S3로 암호화 방식 변경
 
-**정답: B**
-해설: Bucket Keys는 KMS에서 Bucket Key(임시 키)를 생성해 S3 레벨에서 캐시한다. 모든 객체 요청마다 KMS를 호출하는 대신 Bucket Key로 DEK를 생성해 KMS 호출 수를 최대 99% 줄인다. SSE-KMS의 감사 추적(CloudTrail)과 키 관리 기능은 그대로 유지된다. A는 CloudTrail 감사 추적을 잃어 규정 준수 요건을 충족하지 못한다. C는 평문 데이터를 캐시에 두는 보안 위험이 있다. D는 리전이 달라도 KMS 호출 수 자체는 변하지 않는다.
+**정답: A**
+해설: Bucket Keys는 KMS에서 Bucket Key(임시 키)를 생성해 S3 레벨에서 캐시한다. 모든 객체 요청마다 KMS를 호출하는 대신 Bucket Key로 DEK를 생성해 KMS 호출 수를 최대 99% 줄인다. SSE-KMS의 감사 추적(CloudTrail)과 키 관리 기능은 그대로 유지된다. D는 CloudTrail 감사 추적을 잃어 규정 준수 요건을 충족하지 못한다. C는 평문 데이터를 캐시에 두는 보안 위험이 있다. B는 리전이 달라도 KMS 호출 수 자체는 변하지 않는다.
 
 ---
 
@@ -387,11 +387,11 @@ D) 버킷 정책이 잘못됐다
 **문제 11.** 한 회사가 S3 버킷의 모든 데이터에 KMS 암호화를 적용하고, SSE-KMS 이외의 방식(SSE-S3 등)으로 암호화를 지정한 업로드를 차단하고 싶다. 어떻게 구성하는가?
 
 A) S3 버킷 기본 암호화를 SSE-KMS로 설정하면 자동으로 모든 객체가 암호화됨
-B) S3 버킷 기본 암호화 SSE-KMS + 버킷 정책에서 `s3:x-amz-server-side-encryption` 값이 `aws:kms`가 아닌 PutObject 요청 Deny
+B) SCP로 암호화 없는 S3 PutObject 차단
 C) KMS 키 정책에서 암호화 없는 요청 거부
-D) SCP로 암호화 없는 S3 PutObject 차단
+D) S3 버킷 기본 암호화 SSE-KMS + 버킷 정책에서 `s3:x-amz-server-side-encryption` 값이 `aws:kms`가 아닌 PutObject 요청 Deny
 
-**정답: B**
+**정답: D**
 해설: 기본 암호화를 SSE-KMS로 설정하면 암호화 헤더 없이 올린 객체도 SSE-KMS로 암호화된다. 하지만 클라이언트가 요청에 SSE-S3(`AES256`) 등 다른 방식을 명시하면 그 요청 설정이 우선하므로 기본 암호화만으로는 SSE-KMS 이외 방식의 업로드를 막지 못한다. 이를 차단하려면 버킷 정책에서 조건키 `s3:x-amz-server-side-encryption`이 `aws:kms`가 아닌 요청을 Deny해야 한다. 헤더가 없는 요청까지 Deny하면 기본 암호화에 의존하는 업로드도 막히므로 주의한다. A만으로는 다른 암호화 방식 지정 업로드를 차단하지 못한다.
 
 ---

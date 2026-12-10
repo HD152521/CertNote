@@ -86,17 +86,17 @@ SAP exam frequent mappings: (1) "Auto-identify RTO/RPO gap + recommendations + C
 
 **Question 1.** A team wants to be automatically assessed on whether a workload's current RTO/RPO meets its targets, receive concrete recommendations to close the gaps, and enforce resilience as a gate in the CI/CD pipeline. What is the most appropriate tool?
 
-A) Well-Architected Tool
+A) CloudWatch Synthetics
 
 B) AWS Resilience Hub
 
 C) Trusted Advisor
 
-D) CloudWatch Synthetics
+D) Well-Architected Tool
 
 **Answer: B**
 
-Explanation: When you register a workload, Resilience Hub automatically identifies gaps against the target RTO/RPO, generates concrete recommendations such as "adding Multi-AZ gives an RTO of 30 seconds" and FIS experiments, and integrates the resilience score into CI/CD so that resilience regressions can be blocked as a gate. A (WA Tool) is a qualitative tool that assesses all six pillars from human answers and does not automatically measure quantitative RTO/RPO gaps. C is an automated check scanner, and D is only endpoint availability monitoring. Trap: "quantitative RTO/RPO gaps + recommendations + CI/CD" is the direct answer for Resilience Hub.
+Explanation: When you register a workload, Resilience Hub automatically identifies gaps against the target RTO/RPO, generates concrete recommendations such as "adding Multi-AZ gives an RTO of 30 seconds" and FIS experiments, and integrates the resilience score into CI/CD so that resilience regressions can be blocked as a gate. D (WA Tool) is a qualitative tool that assesses all six pillars from human answers and does not automatically measure quantitative RTO/RPO gaps. C is an automated check scanner, and A is only endpoint availability monitoring. Trap: "quantitative RTO/RPO gaps + recommendations + CI/CD" is the direct answer for Resilience Hub.
 
 ---
 
@@ -104,15 +104,15 @@ Explanation: When you register a workload, Resilience Hub automatically identifi
 
 A) A script that terminates random EC2 instances with Lambda
 
-B) FIS Experiment Template + Stop Condition based on a CloudWatch Alarm
+B) Manual fault injection with Systems Manager Run Command
 
-C) Manual fault injection with Systems Manager Run Command
+C) FIS Experiment Template + Stop Condition based on a CloudWatch Alarm
 
 D) Scale instances in and out with Auto Scaling
 
-**Answer: B**
+**Answer: C**
 
-Explanation: FIS defines faults (EC2 termination, network latency) in an Experiment Template and, with a Stop Condition linked to a CloudWatch Alarm, stops the experiment immediately and returns to a normal state if the error rate exceeds a threshold — an automatic safety stop (fail-safe) that prevents deliberate faults from turning into real incidents. A and C have no safeguards like a Stop Condition and risk getting out of control, and D is ordinary scaling, not fault injection. Trap: when the two conditions "deliberate fault + automatic stop on alarm" appear together, FIS, which has a built-in Stop Condition, is the only answer.
+Explanation: FIS defines faults (EC2 termination, network latency) in an Experiment Template and, with a Stop Condition linked to a CloudWatch Alarm, stops the experiment immediately and returns to a normal state if the error rate exceeds a threshold — an automatic safety stop (fail-safe) that prevents deliberate faults from turning into real incidents. A and B have no safeguards like a Stop Condition and risk getting out of control, and D is ordinary scaling, not fault injection. Trap: when the two conditions "deliberate fault + automatic stop on alarm" appear together, FIS, which has a built-in Stop Condition, is the only answer.
 
 ---
 
@@ -134,48 +134,48 @@ Explanation: DRS keeps the on-premises environment while maintaining a continuou
 
 **Question 4.** A fintech operates active-active in us-east-1 and us-west-2. It wants to prevent traffic from swinging unnecessarily when automatic health checks misjudge a transient network blip as a failure, and wants operators to decide on failover carefully themselves during a failure. What is the most appropriate choice?
 
-A) Use only Route 53 Health Check automatic failover
+A) Route 53 ARC Routing Control
 
-B) Route 53 ARC Routing Control
+B) Global Accelerator endpoint group automatic failover
 
-C) Global Accelerator endpoint group automatic failover
+C) Use only Route 53 Health Check automatic failover
 
 D) Automatic DNS switching with Lambda
 
-**Answer: B**
+**Answer: A**
 
-Explanation: ARC Routing Control is an explicit ON/OFF toggle separate from automatic health checks, through which operators deliberately decide on traffic shifts. It suits mission-critical systems where unnecessary automatic failover caused by false positives is more dangerous, and the Routing Control data plane is distributed across 5 Regions so it works even if a single Region fails. A, C, and D are all automatic switching and so retain the false positive problem. Trap: "concern about false positives from automatic failover + an explicit human decision" is the direct answer for ARC Routing Control.
+Explanation: ARC Routing Control is an explicit ON/OFF toggle separate from automatic health checks, through which operators deliberately decide on traffic shifts. It suits mission-critical systems where unnecessary automatic failover caused by false positives is more dangerous, and the Routing Control data plane is distributed across 5 Regions so it works even if a single Region fails. C, B, and D are all automatic switching and so retain the false positive problem. Trap: "concern about false positives from automatic failover + an explicit human decision" is the direct answer for ARC Routing Control.
 
 ---
 
 **Question 5.** In a chaos engineering experiment, what is the most accurate role of a Stop Condition?
 
-A) It runs the experiment faster
+A) It stores the experiment results in S3
 
-B) When the linked CloudWatch Alarm fires, it immediately stops the fault injection in progress, preventing a deliberate fault from turning into a real incident
+B) It runs the experiment faster
 
-C) It stores the experiment results in S3
+C) When the linked CloudWatch Alarm fires, it immediately stops the fault injection in progress, preventing a deliberate fault from turning into a real incident
 
 D) It automatically increases the resources targeted by the experiment
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A Stop Condition is linked to one or more CloudWatch Alarms, and if the alarm fires during the experiment (for example, the error rate or latency exceeds a threshold), FIS immediately stops all fault injection and returns to a normal state — an automatic safety stop (fail-safe) mechanism. It follows the same safety engineering principle as a nuclear reactor SCRAM or an elevator emergency brake. A, C, and D are unrelated to the function of a Stop Condition. Trap: a Stop Condition is "a safeguard that stops the experiment," not a performance, storage, or scaling feature.
+Explanation: A Stop Condition is linked to one or more CloudWatch Alarms, and if the alarm fires during the experiment (for example, the error rate or latency exceeds a threshold), FIS immediately stops all fault injection and returns to a normal state — an automatic safety stop (fail-safe) mechanism. It follows the same safety engineering principle as a nuclear reactor SCRAM or an elevator emergency brake. B, A, and D are unrelated to the function of a Stop Condition. Trap: a Stop Condition is "a safeguard that stops the experiment," not a performance, storage, or scaling feature.
 
 ---
 
 **Question 6.** A workload is experiencing a partial failure in a single AZ. Without failing over the entire Region, you want to immediately remove only that problematic AZ from traffic. What is the most appropriate method?
 
-A) Block traffic to that AZ with a NACL
+A) ALB Connection Draining
 
-B) Route 53 ARC Zonal Shift
+B) Block traffic to that AZ with a NACL
 
-C) Detach instances from the ASG
+C) Route 53 ARC Zonal Shift
 
-D) ALB Connection Draining
+D) Detach instances from the ASG
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Zonal Shift is a precise response that, with a single command, immediately removes a specific AZ from ALB/NLB and redistributes traffic to the remaining healthy AZs, without touching the entire Region. A (NACL) is too broad and manual, and C and D operate at the level of individual instances or connections, so they cannot cleanly isolate the whole AZ. Trap: "immediately remove only the problem AZ, not the Region" is the direct answer for Zonal Shift.
+Explanation: Zonal Shift is a precise response that, with a single command, immediately removes a specific AZ from ALB/NLB and redistributes traffic to the remaining healthy AZs, without touching the entire Region. B (NACL) is too broad and manual, and D and A operate at the level of individual instances or connections, so they cannot cleanly isolate the whole AZ. Trap: "immediately remove only the problem AZ, not the Region" is the direct answer for Zonal Shift.
 
 ---

@@ -154,12 +154,12 @@ Explanation: AI is the largest category, machine learning is one way to implemen
 
 **Question 2.** Which is correct about a system that works because a person has personally written all the rules, such as "if the subject contains a certain word, handle it"?
 
-A) It learns rules from data, so it is typical machine learning  
+A) Because a person created the rules directly, it is hard to call it machine learning  
 B) It uses a neural network, so it is deep learning  
-C) Because a person created the rules directly, it is hard to call it machine learning  
+C) It learns rules from data, so it is typical machine learning  
 D) It is just ordinary software with no connection to AI at all  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: The core of machine learning is that the machine learns rules from data on its own. A system where a person wrote the rules by hand has no learning process, so it is hard to call it machine learning. It does not use a neural network, so it is not deep learning either. However, a rule-based system that imitates intelligent behavior can be included in the category of AI in the broad sense.
 
 ---

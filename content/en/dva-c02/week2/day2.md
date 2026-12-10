@@ -299,13 +299,13 @@ Explanation: Specify it with `--key-type ed25519`. Receive the output in PEM for
 
 **Question 6.** An EC2 instance had its IAM role credentials stolen through IMDSv1 via an SSRF attack. What is the most appropriate EC2 setting to prevent the same incident?
 
-A) Remove the IAM role
+A) Block 169.254.169.254 in the Security Group
 B) Enforce IMDSv2 with `MetadataOptions.HttpTokens=required, HttpPutResponseHopLimit=1` + block access via containers
-C) Block 169.254.169.254 in the Security Group
+C) Remove the IAM role
 D) Use the `ec2messages.amazonaws.com` endpoint
 
 **Answer: B**
-Explanation: `HttpTokens=required` disables IMDSv1 → an SSRF attacker can't send the PUT, so they can't obtain a token and metadata access is blocked. `HttpPutResponseHopLimit=1` adds further hardening → a Docker container network traverses one more hop, so IMDS access from inside a container is blocked. A stops the application from using IAM permissions. C fails because 169.254.169.254 is a link-local address and can't be controlled by an SG (an SG only sees packets routed outside the ENI). D is an endpoint for SSM communication and is unrelated to IMDS.
+Explanation: `HttpTokens=required` disables IMDSv1 → an SSRF attacker can't send the PUT, so they can't obtain a token and metadata access is blocked. `HttpPutResponseHopLimit=1` adds further hardening → a Docker container network traverses one more hop, so IMDS access from inside a container is blocked. C stops the application from using IAM permissions. A fails because 169.254.169.254 is a link-local address and can't be controlled by an SG (an SG only sees packets routed outside the ENI). D is an endpoint for SSM communication and is unrelated to IMDS.
 
 ---
 

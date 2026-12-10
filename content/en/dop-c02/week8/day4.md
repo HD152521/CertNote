@@ -343,11 +343,11 @@ Explanation: An AWS-native implementation of the GitOps principle that "the pipe
 **Question 5.** Why is `crossAccountKeys: true` required for multi-account deployments with CDK Pipelines?
 
 A) Cost savings
-B) For the cfn-exec role of another account to decrypt the CodePipeline artifact S3 objects, an operator-defined KMS CMK is needed — AWS managed KMS keys cannot be shared with other accounts. CDK automatically creates the CMK and adds permissions for all target accounts to the key policy
-C) Region expansion
-D) Lambda compatibility
+B) Region expansion
+C) Lambda compatibility
+D) For the cfn-exec role of another account to decrypt the CodePipeline artifact S3 objects, an operator-defined KMS CMK is needed — AWS managed KMS keys cannot be shared with other accounts. CDK automatically creates the CMK and adds permissions for all target accounts to the key policy
 
-**Answer: B**
+**Answer: D**
 
 Explanation: AWS managed KMS keys are for a single account only. A CMK is required for multi-account artifact decryption. The scenario "a pipeline that worked fine until yesterday gets a KMS error" after adding a Prod account with `crossAccountKeys: false` (the default) is an exam favorite. A CMK costs an additional $1/month/key, and once you turn it on and then off, existing artifacts cannot be decrypted, so it is recommended to enable it from the start.
 

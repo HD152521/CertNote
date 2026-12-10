@@ -107,53 +107,53 @@ aws mgn describe-source-servers
 
 **문제 1.** 한 회사가 온프레미스 Oracle 데이터베이스를 Aurora PostgreSQL로 옮기되, 마이그레이션 중 다운타임을 수 분 이내로 최소화하려 한다. 가장 적절한 접근은?
 
-A) DMS Full Load + CDC, SCT로 스키마 선변환
-B) Snowball에 DB 백업을 담아 전송
-C) DataSync로 데이터 파일 복사
-D) MGN으로 서버 전체 lift-and-shift
+A) Snowball에 DB 백업을 담아 전송
+B) MGN으로 서버 전체 lift-and-shift
+C) DMS Full Load + CDC, SCT로 스키마 선변환
+D) DataSync로 데이터 파일 복사
 
-**정답: A**
+**정답: C**
 
-해설: Oracle→Aurora PostgreSQL은 엔진이 다른 Heterogeneous 마이그레이션이라 SCT로 스키마·저장 프로시저를 먼저 변환하고, DMS의 Full Load + CDC로 데이터를 옮기며 변경을 실시간 따라잡아 전환 순간 다운타임을 수 분으로 줄인다. Snowball(B)은 오프라인 대용량 전송용이고 DB 무중단 전환 메커니즘이 없으며, DataSync(C)는 파일 전송이지 DB 트랜잭션 일관성을 다루지 않고, MGN(D)은 서버 통째 lift라 엔진 변환(Oracle→PG)을 못 한다. "엔진 다름 + 다운타임 최소" = SCT + DMS(CDC).
+해설: Oracle→Aurora PostgreSQL은 엔진이 다른 Heterogeneous 마이그레이션이라 SCT로 스키마·저장 프로시저를 먼저 변환하고, DMS의 Full Load + CDC로 데이터를 옮기며 변경을 실시간 따라잡아 전환 순간 다운타임을 수 분으로 줄인다. Snowball(A)은 오프라인 대용량 전송용이고 DB 무중단 전환 메커니즘이 없으며, DataSync(D)는 파일 전송이지 DB 트랜잭션 일관성을 다루지 않고, MGN(B)은 서버 통째 lift라 엔진 변환(Oracle→PG)을 못 한다. "엔진 다름 + 다운타임 최소" = SCT + DMS(CDC).
 
 ---
 
 **문제 2.** 한 연구소가 원격지(저대역폭 위성 회선)에 있는 100TB 데이터를 S3로 옮겨야 한다. 네트워크로는 수개월이 걸린다. 가장 적절한 방법은?
 
-A) DataSync
+A) S3 Multipart Upload
 B) DMS
 C) Snowball Edge Storage Optimized
-D) S3 Multipart Upload
+D) DataSync
 
 **정답: C**
 
-해설: 저대역폭에서 100TB를 온라인 전송하면 수개월이 걸리므로, 물리 장비에 담아 보내는 오프라인 전송(Snowball Edge Storage Optimized, 약 80TB/대, 페타급은 클러스터)이 시험 정답 키워드다(현재는 Snowball Edge가 기존 고객 전용이라 신규 고객은 DataSync·Data Transfer Terminal·파트너 솔루션을 안내받는다). DataSync(A)·Multipart Upload(D)는 네트워크를 타므로 회선이 병목이면 무의미하고, DMS(B)는 DB 마이그레이션 도구로 파일 대량 전송이 아니다. "큰 데이터 + 네트워크 부족/수개월 소요" = Snow. 회선 속도×데이터량으로 전송 시간을 가늠하는 게 핵심 판단이다.
+해설: 저대역폭에서 100TB를 온라인 전송하면 수개월이 걸리므로, 물리 장비에 담아 보내는 오프라인 전송(Snowball Edge Storage Optimized, 약 80TB/대, 페타급은 클러스터)이 시험 정답 키워드다(현재는 Snowball Edge가 기존 고객 전용이라 신규 고객은 DataSync·Data Transfer Terminal·파트너 솔루션을 안내받는다). DataSync(D)·Multipart Upload(A)는 네트워크를 타므로 회선이 병목이면 무의미하고, DMS(B)는 DB 마이그레이션 도구로 파일 대량 전송이 아니다. "큰 데이터 + 네트워크 부족/수개월 소요" = Snow. 회선 속도×데이터량으로 전송 시간을 가늠하는 게 핵심 판단이다.
 
 ---
 
 **문제 3.** 한 회사가 온프레미스 NFS 파일 서버의 데이터를 S3로 **정기적으로 동기화**하려 하며, 전용선 대역폭은 충분하다. 적절한 도구는?
 
-A) DataSync
-B) Snowball
-C) Storage Gateway(영구 캐시)
-D) S3 Cross-Region Replication
+A) Snowball
+B) DataSync
+C) S3 Cross-Region Replication
+D) Storage Gateway(영구 캐시)
 
-**정답: A**
+**정답: B**
 
-해설: 대역폭이 충분한 온라인 환경에서 NFS→S3를 스케줄 기반으로 동기화하고 전송 후 무결성 검증까지 하는 도구가 DataSync다. Snowball(B)은 네트워크가 부족할 때의 오프라인 도구라 불필요하고, Storage Gateway(C)는 일회성/정기 마이그레이션이 아니라 온프레-클라우드를 영구히 잇는 하이브리드 캐시이며, S3 CRR(D)은 S3 버킷 간 복제이지 온프레 NFS 소스를 다루지 않는다. "온라인 + 정기 파일 동기화" = DataSync.
+해설: 대역폭이 충분한 온라인 환경에서 NFS→S3를 스케줄 기반으로 동기화하고 전송 후 무결성 검증까지 하는 도구가 DataSync다. Snowball(A)은 네트워크가 부족할 때의 오프라인 도구라 불필요하고, Storage Gateway(D)는 일회성/정기 마이그레이션이 아니라 온프레-클라우드를 영구히 잇는 하이브리드 캐시이며, S3 CRR(C)은 S3 버킷 간 복제이지 온프레 NFS 소스를 다루지 않는다. "온라인 + 정기 파일 동기화" = DataSync.
 
 ---
 
 **문제 4.** 한 기업이 데이터센터의 200대 가상 머신을 코드 변경 없이 AWS EC2로 영구 이전하려 한다. 가장 적절한 도구는?
 
-A) DMS
-B) AWS Application Migration Service (MGN)
-C) DataSync
-D) AWS Elastic Disaster Recovery (DRS)
+A) AWS Elastic Disaster Recovery (DRS)
+B) DataSync
+C) AWS Application Migration Service (MGN)
+D) DMS
 
-**정답: B**
+**정답: C**
 
-해설: 서버를 OS·애플리케이션째 코드 변경 없이 EC2로 옮기는 lift-and-shift(Rehost)의 자동화 도구가 MGN으로, 블록 레벨 실시간 복제 후 EC2로 부팅한다. DMS(A)는 DB 데이터만 옮기고, DataSync(C)는 파일 전송이며, DRS(D)는 같은 블록 복제를 쓰지만 목적이 재해 복구(소스를 계속 운영하며 대기)라 "영구 이전"과 다르다. MGN=일회성 마이그레이션, DRS=지속적 DR이 핵심 구분이다.
+해설: 서버를 OS·애플리케이션째 코드 변경 없이 EC2로 옮기는 lift-and-shift(Rehost)의 자동화 도구가 MGN으로, 블록 레벨 실시간 복제 후 EC2로 부팅한다. DMS(D)는 DB 데이터만 옮기고, DataSync(B)는 파일 전송이며, DRS(A)는 같은 블록 복제를 쓰지만 목적이 재해 복구(소스를 계속 운영하며 대기)라 "영구 이전"과 다르다. MGN=일회성 마이그레이션, DRS=지속적 DR이 핵심 구분이다.
 
 ---
 
@@ -185,14 +185,14 @@ D) Storage Gateway
 
 **문제 7.** 한 회사가 DMS로 Oracle→Aurora 마이그레이션을 시작했는데, Full Load는 성공하지만 CDC가 원본의 변경을 따라잡지 못한다. 가장 가능성 높은 원인은?
 
-A) Aurora가 CDC를 지원하지 않음
-B) 원본 DB의 트랜잭션 로그(redo/binlog/WAL)가 비활성이거나 보존 기간이 너무 짧음
-C) Replication Instance 용량이 큼
-D) SCT를 사용하지 않음
+A) Replication Instance 용량이 큼
+B) Aurora가 CDC를 지원하지 않음
+C) SCT를 사용하지 않음
+D) 원본 DB의 트랜잭션 로그(redo/binlog/WAL)가 비활성이거나 보존 기간이 너무 짧음
 
-**정답: B**
+**정답: D**
 
-해설: DMS의 CDC는 원본 DB의 트랜잭션 로그(Oracle redo, MySQL binlog, PostgreSQL WAL)를 읽어 변경을 재구성하므로, 그 로그가 비활성이거나 보존 기간이 짧으면 변경을 추적·재생할 수 없다. 해결책은 원본에서 로그를 활성화하고 보존 기간을 충분히 늘리는 것이다. A는 사실과 반대(대상은 CDC 적용을 받는 쪽), C는 용량이 크면 오히려 유리하며, D는 SCT는 스키마 변환 도구로 CDC 동작 자체와 무관하다. CDC = 로그 기반 복제라는 원리를 알면 풀린다.
+해설: DMS의 CDC는 원본 DB의 트랜잭션 로그(Oracle redo, MySQL binlog, PostgreSQL WAL)를 읽어 변경을 재구성하므로, 그 로그가 비활성이거나 보존 기간이 짧으면 변경을 추적·재생할 수 없다. 해결책은 원본에서 로그를 활성화하고 보존 기간을 충분히 늘리는 것이다. B는 사실과 반대(대상은 CDC 적용을 받는 쪽), A는 용량이 크면 오히려 유리하며, C는 SCT는 스키마 변환 도구로 CDC 동작 자체와 무관하다. CDC = 로그 기반 복제라는 원리를 알면 풀린다.
 
 ---
 

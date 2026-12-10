@@ -233,49 +233,49 @@ Next week is the final week. We will go back over the five domains in order and 
 
 **Question 1.** Integrating Week 5's flow, which connects "principle → AWS implementation tool" correctly?
 
-A) Transparency - SageMaker Clarify  
-B) Bias·Explainability - SageMaker Clarify  
-C) Safety·PII Protection - AWS CloudTrail  
-D) Operational Monitoring - AI Service Cards  
+A) Safety·PII Protection - AWS CloudTrail  
+B) Operational Monitoring - AI Service Cards  
+C) Bias·Explainability - SageMaker Clarify  
+D) Transparency - SageMaker Clarify  
 
-**Answer: B**  
-Explanation: SageMaker Clarify implements both bias measurement and explainability. A pairs transparency with AI Service Cards correctly, C pairs safety·PII with Bedrock Guardrails, D pairs operational monitoring with Model Monitor, so all other pairs are mismatched.
+**Answer: C**  
+Explanation: SageMaker Clarify implements both bias measurement and explainability. D pairs transparency with AI Service Cards correctly, A pairs safety·PII with Bedrock Guardrails, B pairs operational monitoring with Model Monitor, so all other pairs are mismatched.
 
 ---
 
 **Question 2.** Which is hardest to call "customer responsibility" under the shared responsibility model?
 
-A) Set data access permissions with IAM  
-B) Classify data and decide encryption policy  
-C) Operate the physical security of AWS data centers  
+A) Classify data and decide encryption policy  
+B) Operate the physical security of AWS data centers  
+C) Set data access permissions with IAM  
 D) Configure VPC network  
 
-**Answer: C**  
-Explanation: Data center physical security is "cloud's own security" and AWS responsibility. A, B, D are all "security IN the cloud" — customer responsibility areas.
+**Answer: B**  
+Explanation: Data center physical security is "cloud's own security" and AWS responsibility. C, A, D are all "security IN the cloud" — customer responsibility areas.
 
 ---
 
 **Question 3.** A team wants to detect deployed model performance drop over time and simultaneously watch if bias increases (bias drift). Most appropriate combination?
 
-A) AI Service Cards alone  
-B) SageMaker Model Monitor(+ Clarify integration)  
+A) SageMaker Model Monitor(+ Clarify integration)  
+B) AI Service Cards alone  
 C) AWS PrivateLink alone  
 D) Amazon Macie alone  
 
-**Answer: B**  
-Explanation: Model Monitor supervises post-deployment data·model quality drift and, integrated with Clarify, can watch bias drift too. A is transparency docs, C is network path protection, D is S3 PII detection — none do post-deployment model monitoring.
+**Answer: A**  
+Explanation: Model Monitor supervises post-deployment data·model quality drift and, integrated with Clarify, can watch bias drift too. B is transparency docs, C is network path protection, D is S3 PII detection — none do post-deployment model monitoring.
 
 ---
 
 **Question 4.** Which of these traps is correct (true)?
 
 A) Sufficient data automatically erases bias  
-B) Model Monitor auto-retrains and redeploys when problems are found  
-C) CloudTrail records "who did what" audit logs, CloudWatch monitors performance·metrics  
-D) Under shared responsibility, customer data access control is AWS responsibility  
+B) CloudTrail records "who did what" audit logs, CloudWatch monitors performance·metrics  
+C) Under shared responsibility, customer data access control is AWS responsibility  
+D) Model Monitor auto-retrains and redeploys when problems are found  
 
-**Answer: C**  
-Explanation: CloudTrail is API call audit, CloudWatch is performance·metrics monitoring — correct distinction. A is false (skewed data stays skewed), B is false (Monitor alerts only, humans decide), D is false (access control is customer responsibility).
+**Answer: B**  
+Explanation: CloudTrail is API call audit, CloudWatch is performance·metrics monitoring — correct distinction. A is false (skewed data stays skewed), D is false (Monitor alerts only, humans decide), C is false (access control is customer responsibility).
 
 ---
 

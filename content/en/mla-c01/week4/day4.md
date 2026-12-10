@@ -196,12 +196,12 @@ In the next post, we do a comprehensive review of this whole week (Model Develop
 **Question 1.** You want to quickly deploy a validated text summarization model as an inference endpoint with almost no coding. What is the most suitable SageMaker feature?
 
 A) Train the built-in K-Means from scratch  
-B) Select and deploy a pretrained model from JumpStart  
-C) Load the model into Feature Store  
+B) Load the model into Feature Store  
+C) Select and deploy a pretrained model from JumpStart  
 D) Transform the data with Data Wrangler  
 
-**Answer: B**  
-Explanation: JumpStart provides hundreds of pretrained models that can be deployed or fine-tuned in a few lines without additional training, so it suits getting started quickly with a validated model. A trains an unrelated clustering algorithm from the ground up, C is a feature store, and D is a data preprocessing tool, both far from model deployment.
+**Answer: C**  
+Explanation: JumpStart provides hundreds of pretrained models that can be deployed or fine-tuned in a few lines without additional training, so it suits getting started quickly with a validated model. A trains an unrelated clustering algorithm from the ground up, B is a feature store, and D is a data preprocessing tool, both far from model deployment.
 
 ---
 
@@ -231,24 +231,24 @@ Explanation: Transfer learning (JumpStart fine-tuning) reduces the amount of tra
 
 **Question 4.** When dividing training cost optimization measures into "lowering the unit price" and "reducing the amount of work itself," which of the following belongs to reducing the amount of work?
 
-A) Managed Spot Training  
-B) Choosing an appropriate instance type  
-C) Transfer learning (using a pretrained model)  
-D) Pipe input mode  
+A) Pipe input mode  
+B) Transfer learning (using a pretrained model)  
+C) Managed Spot Training  
+D) Choosing an appropriate instance type  
 
-**Answer: C**  
-Explanation: Transfer learning reuses pretrained knowledge instead of learning from scratch, reducing the amount of computation required itself. A, B, and D are means of lowering the unit price by performing the same work on cheaper resources or with efficient I/O.
+**Answer: B**  
+Explanation: Transfer learning reuses pretrained knowledge instead of learning from scratch, reducing the amount of computation required itself. C, D, and A are means of lowering the unit price by performing the same work on cheaper resources or with efficient I/O.
 
 ---
 
 **Question 5.** You want to prevent the problem of continued billing while a GPU notebook instance launched for experiments sits unused because you forgot to shut it down. What is the most suitable measure?
 
-A) Set the training job's max_run to 0  
-B) Apply an idle auto-shutdown lifecycle config to the notebook instance  
+A) Apply an idle auto-shutdown lifecycle config to the notebook instance  
+B) Set the training job's max_run to 0  
 C) Launch the notebook on Spot Instances  
 D) Disable Feature Store  
 
-**Answer: B**  
-Explanation: An idle auto-shutdown lifecycle config shuts the notebook instance down on its own after a period of inactivity, preventing billing for resources that were left on and forgotten. A is an incorrect setting that stops training immediately, C increases the risk of the notebook being interrupted, and D has nothing to do with the cost problem.
+**Answer: A**  
+Explanation: An idle auto-shutdown lifecycle config shuts the notebook instance down on its own after a period of inactivity, preventing billing for resources that were left on and forgotten. B is an incorrect setting that stops training immediately, C increases the risk of the notebook being interrupted, and D has nothing to do with the cost problem.
 
 ---

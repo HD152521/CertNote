@@ -288,24 +288,24 @@ EOF
 
 **문제 1.** 100개 설정값 중 10개는 30일마다 자동 회전이 필요한 DB 비밀번호이고, 나머지 90개는 호스트 이름, 환경 플래그 같은 일반 설정값이다. 비용 최적화 구성은?
 
-A) 100개 모두 Secrets Manager ($40/월)
+A) 100개 Parameter Store Standard + 직접 회전 스크립트 ($0/월이나 회전 안 됨)
 B) 10개 Secrets Manager + 90개 Parameter Store Standard ($4/월)
-C) 100개 Parameter Store Advanced ($5/월)
-D) 100개 Parameter Store Standard + 직접 회전 스크립트 ($0/월이나 회전 안 됨)
+C) 100개 모두 Secrets Manager ($40/월)
+D) 100개 Parameter Store Advanced ($5/월)
 
 **정답: B**
-해설: 자동 회전이 필요한 10개만 Secrets Manager($0.40/개/월 = $4/월), 나머지 90개는 Parameter Store Standard(무료)를 쓰는 것이 최적이다. D는 비용은 가장 낮지만 자동 회전이 없어 요구사항을 충족하지 못한다.
+해설: 자동 회전이 필요한 10개만 Secrets Manager($0.40/개/월 = $4/월), 나머지 90개는 Parameter Store Standard(무료)를 쓰는 것이 최적이다. A는 비용은 가장 낮지만 자동 회전이 없어 요구사항을 충족하지 못한다.
 
 ---
 
 **문제 2.** CodeBuild Service Role에 `secretsmanager:GetSecretValue`를 부여했는데 "AccessDenied" 에러가 난다. 가장 가능성 높은 원인과 해결책은?
 
-A) Secrets Manager 서비스 한도 초과 → Support에 한도 증가 요청
-B) 시크릿이 CMK로 암호화 → Service Role에 해당 CMK에 대한 `kms:Decrypt` 추가
-C) buildspec version이 0.1 → 0.2로 변경
-D) 서브넷 설정 오류 → VPC 모드 비활성화
+A) buildspec version이 0.1 → 0.2로 변경
+B) Secrets Manager 서비스 한도 초과 → Support에 한도 증가 요청
+C) 서브넷 설정 오류 → VPC 모드 비활성화
+D) 시크릿이 CMK로 암호화 → Service Role에 해당 CMK에 대한 `kms:Decrypt` 추가
 
-**정답: B**
+**정답: D**
 해설: CMK(Customer Managed Key)로 암호화된 시크릿은 GetSecretValue 호출 후 복호화 단계에서 KMS API를 별도로 호출한다. 이 KMS 호출에 대한 `kms:Decrypt` 권한이 Service Role에 없으면 AccessDenied가 발생한다. AWS 관리형 키를 사용하면 이 권한이 암묵적으로 허용된다.
 
 ---

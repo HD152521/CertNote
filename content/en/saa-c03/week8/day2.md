@@ -244,14 +244,14 @@ In the next article we'll look at the tools that manage the users themselves —
 
 **Question 1.** A company needs to automatically rotate its RDS PostgreSQL admin password every 30 days, with no application downtime during rotation. What is the most suitable solution?
 
-A) Parameter Store SecureString + a cron Lambda for rotation
+A) Store the password in CloudHSM and change it manually every 30 days
 B) Secrets Manager + the AWS-provided RDS rotation Lambda + a 30-day schedule
-C) Store the password in CloudHSM and change it manually every 30 days
-D) Bake the password into an EC2 environment variable and rotate it with cron
+C) Bake the password into an EC2 environment variable and rotate it with cron
+D) Parameter Store SecureString + a cron Lambda for rotation
 
 **Answer: B**
 
-Explanation: Secrets Manager lets you use the AWS-provided rotation Lambda template as-is for RDS / Aurora / Redshift / DocumentDB, and it guarantees zero-downtime rotation through the 4-step lifecycle of AWSPENDING → testSecret → promote to AWSCURRENT. Since AWSCURRENT is not moved when testSecret fails, operational safety is high too. A is risky because you'd have to implement the dual-credential pattern yourself. C doesn't automate rotation. D is a security anti-pattern.
+Explanation: Secrets Manager lets you use the AWS-provided rotation Lambda template as-is for RDS / Aurora / Redshift / DocumentDB, and it guarantees zero-downtime rotation through the 4-step lifecycle of AWSPENDING → testSecret → promote to AWSCURRENT. Since AWSCURRENT is not moved when testSecret fails, operational safety is high too. D is risky because you'd have to implement the dual-credential pattern yourself. A doesn't automate rotation. C is a security anti-pattern.
 
 ---
 
@@ -271,13 +271,13 @@ Explanation: The Parameter Store Standard tier is free and supports a hierarchic
 **Question 3.** A company is running in us-east-1 and is preparing DR to ap-northeast-2. It needs to keep the RDS password identical in both regions, and when it rotates in us-east-1 the change must be reflected in ap-northeast-2 immediately. What is the most suitable approach?
 
 A) Add ap-northeast-2 replication with Secrets Manager Replication
-B) Store it in Parameter Store and sync with cron
-C) Store the secret as a JSON file in S3 and replicate with CRR
-D) Query the us-east-1 secret directly every time
+B) Store the secret as a JSON file in S3 and replicate with CRR
+C) Query the us-east-1 secret directly every time
+D) Store it in Parameter Store and sync with cron
 
 **Answer: A**
 
-Explanation: Secrets Manager multi-region replication (launched 2021) was designed for exactly this scenario. When the source rotates, the replica is automatically updated, and you can call GetSecretValue directly in the replica region, so latency is low too. B requires implementing a sync script yourself. C is an anti-pattern for both security and operations. D has cross-region latency and availability problems.
+Explanation: Secrets Manager multi-region replication (launched 2021) was designed for exactly this scenario. When the source rotates, the replica is automatically updated, and you can call GetSecretValue directly in the replica region, so latency is low too. D requires implementing a sync script yourself. B is an anti-pattern for both security and operations. C has cross-region latency and availability problems.
 
 ---
 
@@ -296,40 +296,40 @@ Explanation: CloudHSM is a single-tenant HSM. The decisive difference from KMS i
 
 **Question 5.** A Lambda function fetches the DB password from Secrets Manager. The secret rotates every 30 days, but the Lambda occasionally calls with the old password and authentication fails. What is the best solution?
 
-A) Force the Lambda to cold-start every time
-B) Use the AWS Parameters and Secrets Lambda Extension (TTL caching + auto-refresh)
+A) Use the AWS Parameters and Secrets Lambda Extension (TTL caching + auto-refresh)
+B) Turn off rotation and manage manually
 C) Bake the password directly into a Lambda environment variable
-D) Turn off rotation and manage manually
+D) Force the Lambda to cold-start every time
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The AWS Parameters and Secrets Lambda Extension is the standard tool launched in 2022. It provides a local HTTP cache (localhost:2773) and automatically fetches a new value once the TTL (5 minutes by default) passes. With one line of code you get caching and rotation-handling at the same time. A blows up cost and latency. C is an anti-pattern that contradicts rotation. D gives up rotation's security benefit.
+Explanation: The AWS Parameters and Secrets Lambda Extension is the standard tool launched in 2022. It provides a local HTTP cache (localhost:2773) and automatically fetches a new value once the TTL (5 minutes by default) passes. With one line of code you get caching and rotation-handling at the same time. D blows up cost and latency. C is an anti-pattern that contradicts rotation. B gives up rotation's security benefit.
 
 ---
 
 **Question 6.** A system stored an API key in a Parameter Store SecureString. It needs automatic rotation every 90 days, but you've learned that SecureString has no rotation feature. What is the most appropriate action?
 
-A) Migrate to Secrets Manager + AWS Lambda rotation
-B) Change the SecureString to a plaintext String
-C) Have a Lambda generate a new key daily and directly modify the SecureString (no dual-credential support)
-D) Switch to KMS Multi-Region Keys
+A) Switch to KMS Multi-Region Keys
+B) Have a Lambda generate a new key daily and directly modify the SecureString (no dual-credential support)
+C) Change the SecureString to a plaintext String
+D) Migrate to Secrets Manager + AWS Lambda rotation
 
-**Answer: A**
+**Answer: D**
 
-Explanation: SecureString provides only KMS encryption and has no rotation feature. When automatic rotation is needed, moving to Secrets Manager is the standard, and you can write a custom rotation Lambda yourself or register a rotation function for an external system (e.g., a Stripe API key). C, replacing only the key directly without dual-credential support, causes active calls to fail at rotation time. B and D are unrelated to the problem.
+Explanation: SecureString provides only KMS encryption and has no rotation feature. When automatic rotation is needed, moving to Secrets Manager is the standard, and you can write a custom rotation Lambda yourself or register a rotation function for an external system (e.g., a Stripe API key). B, replacing only the key directly without dual-credential support, causes active calls to fail at rotation time. C and A are unrelated to the problem.
 
 ---
 
 **Question 7.** A company wants to fetch a Secrets Manager secret from an EKS Pod. What is the most recommended approach?
 
-A) Bake the secret in plaintext into Pod environment variables
-B) IRSA (IAM Roles for Service Accounts) + direct GetSecretValue via the AWS SDK, or mount it with the Secrets Store CSI Driver
-C) Store it in plaintext in a ConfigMap
-D) Grant permissions to all Pods via the Node IAM Role
+A) Store it in plaintext in a ConfigMap
+B) Grant permissions to all Pods via the Node IAM Role
+C) IRSA (IAM Roles for Service Accounts) + direct GetSecretValue via the AWS SDK, or mount it with the Secrets Store CSI Driver
+D) Bake the secret in plaintext into Pod environment variables
 
-**Answer: B**
+**Answer: C**
 
-Explanation: IRSA is the standard pattern for scoping IAM permissions per Pod, and the Secrets Store CSI Driver mounts Secrets Manager secrets into the file system so they can be used with no code changes. A and C are security anti-patterns, and D can't separate permissions (every Pod gets the same permissions). The standard recommendation in an EKS environment is the IRSA + CSI Driver combination.
+Explanation: IRSA is the standard pattern for scoping IAM permissions per Pod, and the Secrets Store CSI Driver mounts Secrets Manager secrets into the file system so they can be used with no code changes. D and A are security anti-patterns, and B can't separate permissions (every Pod gets the same permissions). The standard recommendation in an EKS environment is the IRSA + CSI Driver combination.
 
 ---
 

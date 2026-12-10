@@ -194,13 +194,13 @@ The next article is the Week 1 summary and review.
 
 **Question 1.** A company operates 30 AWS accounts. It wants to forbid use of the us-west-1 region across all accounts. What is the most appropriate method?
 
-A) Add an IAM policy to each account
-B) Region restriction via Organizations SCP
-C) After-the-fact detection with CloudTrail
+A) After-the-fact detection with CloudTrail
+B) Add an IAM policy to each account
+C) Region restriction via Organizations SCP
 D) Don't create VPCs in us-west-1
 
-**Answer: B**
-Explanation: For a multi-account permission ceiling, SCP is the answer. A Deny with the `aws:RequestedRegion` condition prevents every identity in every account from using that region. A carries the burden of syncing 30 times, C is after-the-fact rather than preventive, and D fails to block non-VPC services (e.g., DynamoDB, S3). Note that the Management account itself is exempt from SCPs — hence no workloads in Management. Additionally, global services (IAM, CloudFront, Route 53, etc.) evaluate `aws:RequestedRegion` as `us-east-1`, so exception handling is needed.
+**Answer: C**
+Explanation: For a multi-account permission ceiling, SCP is the answer. A Deny with the `aws:RequestedRegion` condition prevents every identity in every account from using that region. B carries the burden of syncing 30 times, A is after-the-fact rather than preventive, and D fails to block non-VPC services (e.g., DynamoDB, S3). Note that the Management account itself is exempt from SCPs — hence no workloads in Management. Additionally, global services (IAM, CloudFront, Route 53, etc.) evaluate `aws:RequestedRegion` as `us-east-1`, so exception handling is needed.
 
 ---
 

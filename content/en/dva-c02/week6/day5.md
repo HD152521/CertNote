@@ -257,13 +257,13 @@ Explanation: Eventual consistency = ceil(4/4) × 0.5 × 200 = 1 × 0.5 × 200 = 
 
 **Question 2.** Which of the following statements about DynamoDB GSIs is incorrect?
 
-A) Unlike an LSI, a GSI can be added or deleted at any time even after table creation
-B) A GSI does not share capacity with the base table and has its own separately provisioned RCU/WCU
-C) A GSI supports Strongly Consistent reads
+A) A GSI does not share capacity with the base table and has its own separately provisioned RCU/WCU
+B) A GSI supports Strongly Consistent reads
+C) Unlike an LSI, a GSI can be added or deleted at any time even after table creation
 D) A GSI's partition key can use a different attribute regardless of the base table's PK
 
-**Answer: C**
-Explanation: A GSI supports only Eventually Consistent reads. It is asynchronously replicated into a partition space completely separate from the base table, so replication lag exists and strong consistency is impossible. The only secondary index that supports Strongly Consistent reads is the LSI (because it is stored in the same partition as the base table). A, B, and D are all correct characteristics of a GSI.
+**Answer: B**
+Explanation: A GSI supports only Eventually Consistent reads. It is asynchronously replicated into a partition space completely separate from the base table, so replication lag exists and strong consistency is impossible. The only secondary index that supports Strongly Consistent reads is the LSI (because it is stored in the same partition as the base table). C, A, and D are all correct characteristics of a GSI.
 
 ---
 

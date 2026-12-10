@@ -117,17 +117,17 @@ Explanation: Only **Annotation** is indexed for console search/filtering (`annot
 
 **Question 2.** Integrated X-Ray SDK in ECS Fargate, but no traces appear in console. No error logs. Most likely cause?
 
-A) Put over 50 Annotations
+A) ALB in front blocks
 
-B) Missing X-Ray daemon sidecar; UDP 2000 spans have nowhere to land
+B) 5% sampling rate
 
-C) 5% sampling rate
+C) Missing X-Ray daemon sidecar; UDP 2000 spans have nowhere to land
 
-D) ALB in front blocks
+D) Put over 50 Annotations
 
-**Answer: B**
+**Answer: C**
 
-Explanation: X-Ray SDK fires spans to local **UDP 2000** fire-and-forget; the **daemon** receives and sends to X-Ray. On ECS, you must launch the daemon as sidecar (`amazon/aws-xray-daemon`); without it, spans vanish silently — UDP doesn't error, so debugging is hard. C) Even with 5% sampling, some traces should appear. D) ALB doesn't block tracing.
+Explanation: X-Ray SDK fires spans to local **UDP 2000** fire-and-forget; the **daemon** receives and sends to X-Ray. On ECS, you must launch the daemon as sidecar (`amazon/aws-xray-daemon`); without it, spans vanish silently — UDP doesn't error, so debugging is hard. B) Even with 5% sampling, some traces should appear. A) ALB doesn't block tracing.
 
 ---
 

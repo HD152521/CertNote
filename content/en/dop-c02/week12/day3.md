@@ -163,17 +163,17 @@ In the next article we look deeply at the point where automation meets people, *
 
 **Question 1.** You must decide where to invest to raise availability. For the same cost, which is generally more efficient, increasing MTBF (mean time between failures) or reducing MTTR (mean time to restore), and which reason is correct?
 
-A) MTBF up — eliminating failures entirely is the fundamental fix, so it is always superior
+A) MTBF up — MTTR depends on humans and cannot be automated
 
-B) MTTR down — in availability = MTBF/(MTBF+MTTR), recovery automation gives a large availability improvement at a relatively low marginal cost, and since human response time makes up most of MTTR, there is a lot of room for automation
+B) The two contribute equally to the availability formula, so there is no difference
 
-C) The two contribute equally to the availability formula, so there is no difference
+C) MTTR down — in availability = MTBF/(MTBF+MTTR), recovery automation gives a large availability improvement at a relatively low marginal cost, and since human response time makes up most of MTTR, there is a lot of room for automation
 
-D) MTBF up — MTTR depends on humans and cannot be automated
+D) MTBF up — eliminating failures entirely is the fundamental fix, so it is always superior
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Availability = MTBF/(MTBF+MTTR). Increasing MTBF (making failures rarer) has a marginal cost that climbs steeply through hardware redundancy, rigorous testing, and so on, whereas reducing MTTR gives a large improvement relatively cheaply once auto-healing cuts out the human loop (receiving the page, waking up, analyzing logs, typing commands). That is why the center of gravity in modern operations moved to auto-healing. MTTR is not impossible to automate (D); it is actually the primary target of automation, and the claim that the two contribute equally (C) is a misunderstanding that ignores the cost curve.
+Explanation: Availability = MTBF/(MTBF+MTTR). Increasing MTBF (making failures rarer) has a marginal cost that climbs steeply through hardware redundancy, rigorous testing, and so on, whereas reducing MTTR gives a large improvement relatively cheaply once auto-healing cuts out the human loop (receiving the page, waking up, analyzing logs, typing commands). That is why the center of gravity in modern operations moved to auto-healing. MTTR is not impossible to automate (A); it is actually the primary target of automation, and the claim that the two contribute equally (B) is a misunderstanding that ignores the cost curve.
 
 ---
 
@@ -181,15 +181,15 @@ Explanation: Availability = MTBF/(MTBF+MTTR). Increasing MTBF (making failures r
 
 A) Set RetryPolicy to 0 and remove the DLQ
 
-B) Idempotent (duplicate blocking based on event/state) + Cooldown (DynamoDB lastActionTime) + Bounded Action (an upper limit of N per trigger)
+B) Fix Lambda concurrency at 1
 
-C) Fix Lambda concurrency at 1
+C) Idempotent (duplicate blocking based on event/state) + Cooldown (DynamoDB lastActionTime) + Bounded Action (an upper limit of N per trigger)
 
 D) Delete the CloudWatch Alarm and switch to manual response
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The real risks of auto-healing are the positive feedback loop (the action makes the problem bigger) and blast radius runaway. The three pillars that prevent them are idempotency (with at-least-once delivery, the result is the same as one run even if the same alarm arrives twice — DynamoDB ConditionExpression / Lambda Powertools Idempotency), Cooldown (no reprocessing of the same target within T seconds — a time-axis rate limit), and Bounded Action (an upper limit on the number of resources one trigger may touch — a space-axis limit). Fixing concurrency at 1 (C) kills throughput and cannot replace idempotency or Cooldown, and RetryPolicy 0 (A) causes loss on transient failures. This design is the direct lesson of the 2017 S3 incident.
+Explanation: The real risks of auto-healing are the positive feedback loop (the action makes the problem bigger) and blast radius runaway. The three pillars that prevent them are idempotency (with at-least-once delivery, the result is the same as one run even if the same alarm arrives twice — DynamoDB ConditionExpression / Lambda Powertools Idempotency), Cooldown (no reprocessing of the same target within T seconds — a time-axis rate limit), and Bounded Action (an upper limit on the number of resources one trigger may touch — a space-axis limit). Fixing concurrency at 1 (B) kills throughput and cannot replace idempotency or Cooldown, and RetryPolicy 0 (A) causes loss on transient failures. This design is the direct lesson of the 2017 S3 incident.
 
 ---
 
@@ -197,61 +197,61 @@ Explanation: The real risks of auto-healing are the positive feedback loop (the 
 
 A) A Lambda that terminates the instance and creates a new one every time
 
-B) A `StatusCheckFailed_System` metric alarm + the `ec2:recover` alarm action
+B) A `StatusCheckFailed_Instance` alarm + the `ec2:recover` action
 
-C) A `StatusCheckFailed_Instance` alarm + the `ec2:recover` action
+C) A `StatusCheckFailed_System` metric alarm + the `ec2:recover` alarm action
 
 D) Put it in an ASG and set health-check-type to EC2
 
-**Answer: B**
+**Answer: C**
 
-Explanation: `StatusCheckFailed_System` points to a failure on the AWS side (host hardware, networking), and the `ec2:recover` action brings the instance back up on healthy hardware with the same ID, ENI, IP, and EBS (only instance store data is lost). This is a built-in platform closed loop, so it is more proven and safer than a direct Lambda implementation (A). `StatusCheckFailed_Instance` (C) is a problem inside the instance such as the OS, app, or network configuration, which recover does not fix, and reboot/replace is the answer. The distinction between system failure and instance failure is a key exam point.
+Explanation: `StatusCheckFailed_System` points to a failure on the AWS side (host hardware, networking), and the `ec2:recover` action brings the instance back up on healthy hardware with the same ID, ENI, IP, and EBS (only instance store data is lost). This is a built-in platform closed loop, so it is more proven and safer than a direct Lambda implementation (A). `StatusCheckFailed_Instance` (B) is a problem inside the instance such as the OS, app, or network configuration, which recover does not fix, and reboot/replace is the answer. The distinction between system failure and instance failure is a key exam point.
 
 ---
 
 **Question 4.** You want to build a recovery that intertwines branching, waiting, retrying, and compensation: "RDS failover → wait for completion → invalidate cache → verify health check → on failure escalate to a human, on success report to Slack + create a ticket." Which is most suitable?
 
-A) Implement all steps in a single Lambda function with if-else and sleep
+A) A Step Functions State Machine — Retry/Catch on each step, state preservation, Saga compensation
 
-B) A Step Functions State Machine — Retry/Catch on each step, state preservation, Saga compensation
+B) A Lambda that polls every minute with cron
 
-C) Chain several EventBridge Rules together
+C) Implement all steps in a single Lambda function with if-else and sleep
 
-D) A Lambda that polls every minute with cron
+D) Chain several EventBridge Rules together
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (C) is poor at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (C) has the timeout limit (now 30 minutes; exams may still assume 15), state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (D) is poor at expressing branching, waiting, and compensation.
 
 ---
 
 **Question 5.** In a microservices system, one downstream dependency slowed down, all the threads calling it got tied up, and the effect spread to the upstream services until everything stopped. What is the standard pattern for cutting this cascading failure?
 
-A) Increase every service's timeout to infinity and wait
+A) Restart all instances at the same time
 
-B) Circuit Breaker — when the failure rate exceeds a threshold, cut the calls and fail immediately (fail fast), and test recovery with Half-Open
+B) Set unlimited retries on dependency calls
 
-C) Set unlimited retries on dependency calls
+C) Circuit Breaker — when the failure rate exceeds a threshold, cut the calls and fail immediately (fail fast), and test recovery with Half-Open
 
-D) Restart all instances at the same time
+D) Increase every service's timeout to infinity and wait
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A cascading failure is the phenomenon where a slow dependency exhausts the caller's threads/resources and spreads upward. The Circuit Breaker is a pattern borrowed from the electrical breaker: when the downstream failure rate crosses a threshold, it switches the circuit to Open, rejecting calls immediately (fail fast) and giving the downstream time to recover. After a timeout it goes to Half-Open and sends one trial call, and if that succeeds it returns to Closed (popularized by Netflix Hystrix). An infinite timeout (A) and unlimited retries (C) actually accelerate thread exhaustion. Sometimes the fastest recovery is to cut off the dependency for a while and hold on with graceful degradation.
+Explanation: A cascading failure is the phenomenon where a slow dependency exhausts the caller's threads/resources and spreads upward. The Circuit Breaker is a pattern borrowed from the electrical breaker: when the downstream failure rate crosses a threshold, it switches the circuit to Open, rejecting calls immediately (fail fast) and giving the downstream time to recover. After a timeout it goes to Half-Open and sends one trial call, and if that succeeds it returns to Closed (popularized by Netflix Hystrix). An infinite timeout (D) and unlimited retries (B) actually accelerate thread exhaustion. Sometimes the fastest recovery is to cut off the dependency for a while and hold on with graceful degradation.
 
 ---
 
 **Question 6.** The operations team built auto-healing logic, but when a real outage first occurred, the logic had a bug and did not work. What is the standard approach to discovering this kind of "rusty automation" in normal times?
 
-A) Write more automation code to cover every case
+A) Regularly inject failures with AWS FIS (Fault Injection Service) and rehearse auto-healing, alerts, and runbooks in a Game Day (chaos engineering)
 
-B) Regularly inject failures with AWS FIS (Fault Injection Service) and rehearse auto-healing, alerts, and runbooks in a Game Day (chaos engineering)
+B) Disable automation in production and keep only manual response
 
-C) Disable automation in production and keep only manual response
+C) Write more automation code to cover every case
 
 D) Extend the log retention period
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The big risk of auto-healing is that it is not triggered in normal times, rusts, and shows its bugs when it works for the first time in a real outage (the restart path in the 2017 S3 incident was like that). Chaos engineering is the philosophy that "failures will happen, so cause them in advance in a controlled environment to find weaknesses" (originating with Netflix Chaos Monkey), and AWS FIS safely injects (with stop conditions) EC2 termination, resource stress, network failures, and AZ failures. A Game Day is an event where the team gathers to rehearse the whole response. The Well-Architected Reliability Pillar (REL12) also calls for regular failure testing.
 
@@ -259,17 +259,17 @@ Explanation: The big risk of auto-healing is that it is not triggered in normal 
 
 **Question 7.** GuardDuty detected a compromised EC2 instance. You want isolation (SG replacement) and a forensic snapshot to run automatically, and instance termination to run only after human approval. What is the core principle behind this design judgment?
 
-A) Automate every action to bring MTTR to 0
+A) Reversible actions (isolation, snapshot) are automatic, and irreversible actions (termination) get a human approval gate — limiting blast radius on irreversible operations
 
-B) Reversible actions (isolation, snapshot) are automatic, and irreversible actions (termination) get a human approval gate — limiting blast radius on irreversible operations
+B) Run termination automatically first and report afterward
 
-C) Require human approval for every action to maximize safety
+C) Automate every action to bring MTTR to 0
 
-D) Run termination automatically first and report afterward
+D) Require human approval for every action to maximize safety
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The core judgment in automation design is to split automatic from manual by the reversibility of the action. Isolation (SG replacement) can be undone if it turns out to be wrong, so automate it to block the threat quickly; termination is irreversible (loss of data and evidence), so put a human approval gate (SSM `aws:approve` or a Step Functions callback) in front of it. This is the principle of limiting the blast radius of automation for irreversible operations. Automating everything (A) magnifies irreversible damage on false positives, and making everything manual (C) throws away the benefit of automation. Running termination first (D) is the worst irreversible mistake.
+Explanation: The core judgment in automation design is to split automatic from manual by the reversibility of the action. Isolation (SG replacement) can be undone if it turns out to be wrong, so automate it to block the threat quickly; termination is irreversible (loss of data and evidence), so put a human approval gate (SSM `aws:approve` or a Step Functions callback) in front of it. This is the principle of limiting the blast radius of automation for irreversible operations. Automating everything (C) magnifies irreversible damage on false positives, and making everything manual (D) throws away the benefit of automation. Running termination first (B) is the worst irreversible mistake.
 
 ---
 

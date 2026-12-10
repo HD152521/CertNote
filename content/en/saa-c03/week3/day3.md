@@ -344,12 +344,12 @@ Explanation: For ALB, even distribution is generally optimal for HTTP workloads,
 
 **Question 6.** A multi-tenant SaaS platform provides a different subdomain per customer (`tenant1.saas.com`, `tenant2.saas.com`). You want to use a single ALB for all domains while applying a separate TLS certificate to each domain. How do you configure this?
 
-A) Create a separate ALB for each domain
-B) Register multiple ACM certificates on one ALB via SNI (Server Name Indication)
+A) Register multiple ACM certificates on one ALB via SNI (Server Name Indication)
+B) Create a separate ALB for each domain
 C) Put CloudFront in front and apply a separate certificate to each domain
 D) Use NLB with TLS passthrough so each EC2 handles its own certificate
 
-**Answer: B**
+**Answer: A**
 Explanation: ALB supports SNI (RFC 6066), so you can register multiple ACM certificates on a single HTTPS listener. When the client includes the domain name in the SNI header during the TLS handshake, ALB responds with the matching certificate. You can register up to 25 certificates per ALB (default), and a limit-increase request is also possible. A separate ALB per domain carries heavy cost and management overhead. C is also a valid pattern, but the question presupposes the use of a single ALB.
 
 ---

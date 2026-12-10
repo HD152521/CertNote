@@ -252,13 +252,13 @@ In the next article, we will dig into which events trigger this Lambda function,
 
 **Question 1.** What is the most accurate description of Lambda SnapStart?
 
-A) It is enabled by default on all runtimes  
-B) It creates a snapshot of the initialized JVM at the time a version is published, and it does not work on $LATEST  
-C) It incurs additional cost proportional to memory size, even on Java managed runtimes  
-D) Provisioned Concurrency must be configured alongside it  
+A) Provisioned Concurrency must be configured alongside it  
+B) It incurs additional cost proportional to memory size, even on Java managed runtimes  
+C) It is enabled by default on all runtimes  
+D) It creates a snapshot of the initialized JVM at the time a version is published, and it does not work on $LATEST  
 
-**Answer: B**  
-Explanation: SnapStart saves the JVM's initialized state as a snapshot at the time of version publishing (publish-version). It cannot be set on `$LATEST`, so you must invoke through a published version or an alias pointing to that version. A is wrong — it is not available on every runtime (only Java 11+, Python 3.12+, and .NET 8+), and it is disabled by default, so you must publish a version and enable SnapStart. C is wrong — there is no additional cost on Java managed runtimes (Python/.NET incur separate cache and restore charges). D is wrong — Provisioned Concurrency is not required; in fact SnapStart cannot be used together with Provisioned Concurrency.
+**Answer: D**  
+Explanation: SnapStart saves the JVM's initialized state as a snapshot at the time of version publishing (publish-version). It cannot be set on `$LATEST`, so you must invoke through a published version or an alias pointing to that version. C is wrong — it is not available on every runtime (only Java 11+, Python 3.12+, and .NET 8+), and it is disabled by default, so you must publish a version and enable SnapStart. B is wrong — there is no additional cost on Java managed runtimes (Python/.NET incur separate cache and restore charges). A is wrong — Provisioned Concurrency is not required; in fact SnapStart cannot be used together with Provisioned Concurrency.
 
 ---
 
@@ -300,10 +300,10 @@ Explanation: Provisioned Concurrency is a feature that keeps initialized executi
 
 **Question 5.** Which of the following correctly describes the difference between Destination and DLQ in Lambda asynchronous invocation?
 
-A) DLQ handles both success and failure, while Destination handles only failure  
+A) DLQ supports EventBridge as a target, but Destination does not  
 B) Destination can handle both success and failure, and supports SQS, SNS, EventBridge, and Lambda as targets  
-C) DLQ supports EventBridge as a target, but Destination does not  
-D) The two features are identical and differ only in cost  
+C) The two features are identical and differ only in cost  
+D) DLQ handles both success and failure, while Destination handles only failure  
 
 **Answer: B**  
 Explanation: For both success (OnSuccess) and failure (OnFailure) of an asynchronous invocation, Destination can send events to SQS, SNS, EventBridge, or Lambda, and it delivers rich context including request and response metadata. A DLQ, on the other hand, sends only the final failure event to SQS or SNS and includes only the basic payload. AWS recommends using Destination for new designs.
@@ -324,10 +324,10 @@ Explanation: When a Lambda execution environment (MicroVM) is reused in a warm s
 
 **Question 7.** Which is a correct statement about Lambda Extensions?
 
-A) Lambda Extensions run only inside the function code  
-B) An external extension runs as a separate process from the function and stays running until the SHUTDOWN phase even after the function finishes  
-C) Lambda Extensions have no additional charge but share the function timeout  
-D) An external extension runs outside the function's memory limit  
+A) An external extension runs as a separate process from the function and stays running until the SHUTDOWN phase even after the function finishes  
+B) An external extension runs outside the function's memory limit  
+C) Lambda Extensions run only inside the function code  
+D) Lambda Extensions have no additional charge but share the function timeout  
 
-**Answer: B**  
-Explanation: An external Lambda Extension is an independent process placed in `/opt/extensions/`, which the Lambda service starts side by side with the function. It runs concurrently with the function during the INVOKE phase and performs cleanup work in the SHUTDOWN phase. C is wrong — extensions also share the function's timeout (up to 30 minutes; exams may still assume 15). D is wrong — extensions run within the function's memory limit, so if an extension uses a lot of memory, the memory available to the function shrinks. Therefore you need to increase memory sufficiently when using extensions.
+**Answer: A**  
+Explanation: An external Lambda Extension is an independent process placed in `/opt/extensions/`, which the Lambda service starts side by side with the function. It runs concurrently with the function during the INVOKE phase and performs cleanup work in the SHUTDOWN phase. D is wrong — extensions also share the function's timeout (up to 30 minutes; exams may still assume 15). B is wrong — extensions run within the function's memory limit, so if an extension uses a lot of memory, the memory available to the function shrinks. Therefore you need to increase memory sufficiently when using extensions.

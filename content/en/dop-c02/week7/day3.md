@@ -367,25 +367,25 @@ In the next article, we look at patterns for orchestrating multiple Lambdas with
 
 **Question 1.** How many Versions can a Lambda Alias's weighted routing point to at the same time?
 
-A) 1 (primary only)
-B) 2 (primary + 1 additional)
-C) 3
-D) Unlimited - possible as long as the weights sum to 1.0
+A) 2 (primary + 1 additional)
+B) 3
+C) Unlimited - possible as long as the weights sum to 1.0
+D) 1 (primary only)
 
-**Answer: B**
+**Answer: A**
 Explanation: An Alias can have only `function-version` (primary) plus at most 1 additional Version in `routing-config.AdditionalVersionWeights`. That is, a maximum 2-way split. A 3-way split such as "V5 70%, V6 20%, V7 10%" is impossible. This is the structural reason CodeDeploy Canary proceeds only "one step at a time." If you need a 3-way split, use ALB weighted target groups or Route 53 weighted routing. A frequently tested trap; answering "multiple Versions can be distributed" is wrong.
 
 ---
 
 **Question 2.** A Java Spring Boot Lambda has an 8-second cold start that ruins P95 latency. What is the most effective solution?
 
-A) Increase Reserved Concurrency
-B) Enable SnapStart + reset uniqueness with a Runtime Hook
-C) Use a Lambda Layer
-D) Change the architecture to ARM (20% improvement)
+A) Change the architecture to ARM (20% improvement)
+B) Use a Lambda Layer
+C) Enable SnapStart + reset uniqueness with a Runtime Hook
+D) Increase Reserved Concurrency
 
-**Answer: B**
-Explanation: SnapStart creates a memory snapshot of the JVM init phase and skips the init time that accounts for 80-90% of the cold start, cutting 8 seconds to 300-500 ms. Because Spring Boot's ApplicationContext initialization happens in the init phase, the effect is largest. However, parts that need uniqueness guarantees, such as random seeds and UUIDs, must be reinitialized in an `afterRestore` Hook (if not, the same UUID is generated on every call). A is a limit setting unrelated to cold starts, C has a negligible effect, and D gives some improvement but is not the primary solution.
+**Answer: C**
+Explanation: SnapStart creates a memory snapshot of the JVM init phase and skips the init time that accounts for 80-90% of the cold start, cutting 8 seconds to 300-500 ms. Because Spring Boot's ApplicationContext initialization happens in the init phase, the effect is largest. However, parts that need uniqueness guarantees, such as random seeds and UUIDs, must be reinitialized in an `afterRestore` Hook (if not, the same UUID is generated on every call). D is a limit setting unrelated to cold starts, B has a negligible effect, and A gives some improvement but is not the primary solution.
 
 ---
 
@@ -439,25 +439,25 @@ Explanation: During a Canary shift, the new Version must also be warm to avoid c
 
 **Question 7.** After enabling SnapStart, a bug occurred where the same UUID is generated on every call. What are the cause and the fix?
 
-A) A Lambda bug - open an AWS Support request
-B) Because it is a snapshot restore, the init-phase random seed is the same in every invocation → reinitialize SecureRandom in the `afterRestore` Hook of `org.crac.Resource`
-C) Upgrade the Java version to 17
-D) Add a Layer
+A) Add a Layer
+B) Upgrade the Java version to 17
+C) Because it is a snapshot restore, the init-phase random seed is the same in every invocation → reinitialize SecureRandom in the `afterRestore` Hook of `org.crac.Resource`
+D) A Lambda bug - open an AWS Support request
 
-**Answer: B**
+**Answer: C**
 Explanation: SnapStart is image-based persistence, so all memory state from the init phase is duplicated. If `new SecureRandom()` runs only once during init, it starts with the same entropy. A reinitialization such as `SecureRandom.getInstanceStrong()` in `afterRestore` via a Runtime Hook (`org.crac.Core.getGlobalContext().register(this)`) is required. The same problem applies to DB connections, HTTP client pools, and file descriptors, all of which must be re-established through hooks. The uniqueness assumption violation is the most common security trap when adopting SnapStart.
 
 ---
 
 **Question 8.** How do you implement Blue/Green by creating Function URLs per Alias?
 
-A) Function URLs are possible only at the whole-function level
-B) Create per-Alias URLs with `create-function-url-config --qualifier <alias>` → clients distribute with Route 53 weighted or CloudFront origin failover
+A) Add a Lambda Layer
+B) Function URLs are possible only at the whole-function level
 C) API Gateway is mandatory
-D) Add a Lambda Layer
+D) Create per-Alias URLs with `create-function-url-config --qualifier <alias>` → clients distribute with Route 53 weighted or CloudFront origin failover
 
-**Answer: B**
-Explanation: Function URLs (launched in 2022) can create per-Version or per-Alias URLs with `--qualifier`. Creating a URL for each of the prod Alias and the canary Alias yields two different endpoints. Client distribution is done with a Route 53 weighted record or CloudFront origin failover. It saves latency and cost compared with API Gateway, but lacks features such as API Keys, throttling, and request validation. A is not true, C is wrong because the key feature of Function URLs is working without API Gateway, and D is unrelated.
+**Answer: D**
+Explanation: Function URLs (launched in 2022) can create per-Version or per-Alias URLs with `--qualifier`. Creating a URL for each of the prod Alias and the canary Alias yields two different endpoints. Client distribution is done with a Route 53 weighted record or CloudFront origin failover. It saves latency and cost compared with API Gateway, but lacks features such as API Keys, throttling, and request validation. B is not true, C is wrong because the key feature of Function URLs is working without API Gateway, and A is unrelated.
 
 ---
 

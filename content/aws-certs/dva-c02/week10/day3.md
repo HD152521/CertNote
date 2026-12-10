@@ -152,17 +152,17 @@ D) CloudWatch Events가 더 신형이다
 
 **문제 4.** EventBridge가 SNS와 구별되는 결정적 특징은?
 
-A) EventBridge가 더 빠르다
+A) SNS는 Lambda를 호출할 수 없다
 
 B) EventBridge는 이벤트 내용을 검사해 조건에 맞는 대상으로만 보내는 콘텐츠 기반 라우팅을 한다
 
-C) SNS는 Lambda를 호출할 수 없다
+C) EventBridge가 더 빠르다
 
 D) EventBridge는 무료다
 
 **정답: B**
 
-해설: SNS는 주제를 구독한 모두에게 같은 메시지를 뿌리는 단순 발행-구독이다. **EventBridge**는 이벤트 *내용*을 패턴(`source`, `detail-type`, `numeric` 비교 등)으로 검사해 조건에 맞는 대상으로만 라우팅하는 **콘텐츠 기반 라우팅** 엔진이다. 이 패턴 매칭을 버스 레벨에서 하므로 관심 없는 이벤트는 대상(예: Lambda)을 아예 깨우지 않아 비용도 절감된다. C) SNS도 Lambda 호출은 가능하다.
+해설: SNS는 주제를 구독한 모두에게 같은 메시지를 뿌리는 단순 발행-구독이다. **EventBridge**는 이벤트 *내용*을 패턴(`source`, `detail-type`, `numeric` 비교 등)으로 검사해 조건에 맞는 대상으로만 라우팅하는 **콘텐츠 기반 라우팅** 엔진이다. 이 패턴 매칭을 버스 레벨에서 하므로 관심 없는 이벤트는 대상(예: Lambda)을 아예 깨우지 않아 비용도 절감된다. A) SNS도 Lambda 호출은 가능하다.
 
 ---
 
@@ -200,14 +200,14 @@ D) `cron(...)` — 특정 시각/캘린더 기반
 
 **문제 7.** SQS 큐의 메시지를 필터링·변환해 Step Functions로 전달하는 통합을 Lambda 배관 코드 없이 선언적으로 구성하려 한다. 가장 적절한 것은?
 
-A) EventBridge Pipes
+A) SNS 팬아웃
 
-B) SNS 팬아웃
+B) EventBridge Pipes
 
-C) CloudWatch Logs Subscription Filter
+C) Kinesis Data Analytics
 
-D) Kinesis Data Analytics
+D) CloudWatch Logs Subscription Filter
 
-**정답: A**
+**정답: B**
 
-해설: **EventBridge Pipes**(2022)는 소스(SQS·Kinesis·DynamoDB Streams·MQ)에서 타깃까지 점-투-점으로 잇되 중간에 필터링과 강화(enrichment)를 끼우는 통합 파이프라인이다. 예전에 직접 짜야 했던 "받기 → 필터 → 변환 → 전달" 배관 코드를 선언적 설정으로 대체한다. C) Subscription Filter는 CloudWatch Logs 전용이고, B) SNS는 콘텐츠 기반 필터링·소스 통합 범위가 다르다.
+해설: **EventBridge Pipes**(2022)는 소스(SQS·Kinesis·DynamoDB Streams·MQ)에서 타깃까지 점-투-점으로 잇되 중간에 필터링과 강화(enrichment)를 끼우는 통합 파이프라인이다. 예전에 직접 짜야 했던 "받기 → 필터 → 변환 → 전달" 배관 코드를 선언적 설정으로 대체한다. D) Subscription Filter는 CloudWatch Logs 전용이고, A) SNS는 콘텐츠 기반 필터링·소스 통합 범위가 다르다.

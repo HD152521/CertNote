@@ -63,15 +63,15 @@ Week 15 in one line: "Global ERP = governance/networking/MGN, startup = serverle
 
 A) Restrict service use per user/role with IAM Policies
 
-B) Deny non-HIPAA-Eligible services with an SCP
+B) Detect and record use of non-Eligible services with a Config Rule
 
-C) Detect and record use of non-Eligible services with a Config Rule
+C) Deny non-HIPAA-Eligible services with an SCP
 
 D) Monitor abnormal service calls with GuardDuty
 
-**Answer: B**
+**Answer: C**
 
-Explanation: HIPAA requires PHI to be processed only in HIPAA Eligible services (within the BAA's scope), and to enforce this **preventively** across the whole organization, you Deny the APIs of non-Eligible services with an SCP — it can't be bypassed even by a member account's root user (SCPs do not apply to the management account). A doesn't apply to root and makes account-wide enforcement difficult. C and D are detection and monitoring (after the fact), not advance blocking. Trap: "block the use itself at the source" is a preventive SCP.
+Explanation: HIPAA requires PHI to be processed only in HIPAA Eligible services (within the BAA's scope), and to enforce this **preventively** across the whole organization, you Deny the APIs of non-Eligible services with an SCP — it can't be bypassed even by a member account's root user (SCPs do not apply to the management account). A doesn't apply to root and makes account-wide enforcement difficult. B and D are detection and monitoring (after the fact), not advance blocking. Trap: "block the use itself at the source" is a preventive SCP.
 
 ---
 
@@ -109,81 +109,81 @@ Explanation: **GovCloud (US)** is an isolated separate partition that meets FedR
 
 **Question 4.** You want to build a data lake that stores and analyzes PHI in the medical interoperability standard (FHIR R4) format. What is the most suitable service?
 
-A) Amazon Athena (serverless SQL queries over S3)
+A) Amazon HealthLake
 
-B) Amazon HealthLake
+B) AWS Lake Formation (data lake governance and permissions)
 
-C) Amazon Redshift (columnar data warehouse)
+C) Amazon Athena (serverless SQL queries over S3)
 
-D) AWS Lake Formation (data lake governance and permissions)
+D) Amazon Redshift (columnar data warehouse)
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **HealthLake** is a managed data lake that stores, structures, and analyzes medical data in the **FHIR R4** standard, specialized for medical interoperability. A, C, and D are general-purpose analytics, warehouse, and governance tools that are not specialized for FHIR-standard medical data. Trap: "a FHIR R4 medical data lake" is HealthLake.
+Explanation: **HealthLake** is a managed data lake that stores, structures, and analyzes medical data in the **FHIR R4** standard, specialized for medical interoperability. C, D, and B are general-purpose analytics, warehouse, and governance tools that are not specialized for FHIR-standard medical data. Trap: "a FHIR R4 medical data lake" is HealthLake.
 
 ---
 
 **Question 5.** You want to store transaction logs for 30 years at the lowest cost, and no one (including root) may modify or delete them. What is the most suitable combination?
 
-A) S3 Standard + Versioning to retain versions
+A) S3 Glacier Deep Archive alone as a low-cost archive
 
-B) S3 Glacier Deep Archive + Object Lock Compliance (or Vault Lock Compliance)
+B) S3 Standard + Versioning to retain versions
 
-C) S3 Glacier Deep Archive alone as a low-cost archive
+C) Keep EBS snapshots for 30 years and copy them periodically
 
-D) Keep EBS snapshots for 30 years and copy them periodically
+D) S3 Glacier Deep Archive + Object Lock Compliance (or Vault Lock Compliance)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: For ultra-long-term 30-year retention, use **Glacier Deep Archive** (the cheapest archive) for cost, and **Object Lock Compliance** (or Backup's Vault Lock Compliance) for WORM that even root cannot modify or delete — "where to store cheaply" and "enforce immutability" are two orthogonal controls. A is too costly and insufficient at blocking deletion, C has no guarantee of immutability, and D is unsuitable for 30-year WORM. Trap: "30 years, lowest cost, immutable" is the Glacier Deep Archive + Compliance Lock combination.
+Explanation: For ultra-long-term 30-year retention, use **Glacier Deep Archive** (the cheapest archive) for cost, and **Object Lock Compliance** (or Backup's Vault Lock Compliance) for WORM that even root cannot modify or delete — "where to store cheaply" and "enforce immutability" are two orthogonal controls. B is too costly and insufficient at blocking deletion, A has no guarantee of immutability, and C is unsuitable for 30-year WORM. Trap: "30 years, lowest cost, immutable" is the Glacier Deep Archive + Compliance Lock combination.
 
 ---
 
 **Question 6.** A global OTT streams live sports. It must have no downtime even if an encoder fails, and must securely receive camera feeds over the public internet. What is the combination for the input-to-encoding segment?
 
-A) MediaConvert + S3 (file-based VOD transcoding)
+A) MediaPackage + CloudFront (packaging and delivery segment)
 
-B) MediaConnect (input redundancy) + MediaLive (pipeline redundancy)
+B) Kinesis Video Streams + Lambda (data stream processing)
 
-C) MediaPackage + CloudFront (packaging and delivery segment)
+C) MediaConvert + S3 (file-based VOD transcoding)
 
-D) Kinesis Video Streams + Lambda (data stream processing)
+D) MediaConnect (input redundancy) + MediaLive (pipeline redundancy)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **MediaConnect** securely and reliably receives live feeds over the public network via SRT/Zixi/RIST (input redundancy), and **MediaLive** runs two pipelines simultaneously to encode without downtime even when an encoder fails. A is for VOD. C is the packaging and delivery segment, not input and encoding. D is a data stream, not video encoding. Trap: "secure live input + non-stop encoding" is MediaConnect + MediaLive.
+Explanation: **MediaConnect** securely and reliably receives live feeds over the public network via SRT/Zixi/RIST (input redundancy), and **MediaLive** runs two pipelines simultaneously to encode without downtime even when an encoder fails. C is for VOD. A is the packaging and delivery segment, not input and encoding. B is a data stream, not video encoding. Trap: "secure live input + non-stop encoding" is MediaConnect + MediaLive.
 
 ---
 
 **Question 7.** A seed-stage SaaS needs a relational DB, but traffic is often zero and sometimes spikes suddenly. It wants cost proportional to usage and seamless scaling. What is the most suitable choice?
 
-A) RDS Provisioned Multi-AZ (fixed capacity + synchronous standby)
+A) Aurora Serverless v2
 
-B) Aurora Serverless v2
+B) Redshift (analytics columnar warehouse)
 
-C) Redshift (analytics columnar warehouse)
+C) RDS Provisioned Multi-AZ (fixed capacity + synchronous standby)
 
 D) DynamoDB (key-value NoSQL, On-Demand billing)
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **Aurora Serverless v2** is a relational DB that scales seamlessly in increments as small as 0.5 ACU and bills in proportion to usage, suited to highly variable workloads. A has fixed capacity, so idle cost is large. C is an analytics warehouse. D doesn't fit the "relational needed" premise. Trap: "relational + variable + cost proportional" is Aurora Serverless v2.
+Explanation: **Aurora Serverless v2** is a relational DB that scales seamlessly in increments as small as 0.5 ACU and bills in proportion to usage, suited to highly variable workloads. C has fixed capacity, so idle cost is large. B is an analytics warehouse. D doesn't fit the "relational needed" premise. Trap: "relational + variable + cost proportional" is Aurora Serverless v2.
 
 ---
 
 **Question 8.** A global manufacturer wants to enforce that EU workload data cannot leave to Regions outside the EU. Even the account root must not be able to create resources in non-EU Regions. What is the most suitable control?
 
-A) Add a Region condition to IAM Policies to restrict per user
+A) SCP DenyRegions (`aws:RequestedRegion`)
 
-B) SCP DenyRegions (`aws:RequestedRegion`)
+B) Add a Region condition to IAM Policies to restrict per user
 
-C) Block non-EU Region network traffic with a NACL
+C) Detect non-EU Region resources with a Config Rule (detection only)
 
-D) Detect non-EU Region resources with a Config Rule (detection only)
+D) Block non-EU Region network traffic with a NACL
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SCP is a permission ceiling that blocks even root (only the management account is exempt), so blocking non-EU Region APIs with a DenyRegions using the `aws:RequestedRegion` condition means no one can create resources in those Regions. A doesn't apply to root, C is at the network layer and can't stop resource creation, and D is only after-the-fact detection. Trap: "Region enforcement that blocks even root" is an SCP.
+Explanation: An SCP is a permission ceiling that blocks even root (only the management account is exempt), so blocking non-EU Region APIs with a DenyRegions using the `aws:RequestedRegion` condition means no one can create resources in those Regions. B doesn't apply to root, D is at the network layer and can't stop resource creation, and C is only after-the-fact detection. Trap: "Region enforcement that blocks even root" is an SCP.
 
 ---
 
@@ -207,31 +207,31 @@ Explanation: **TGW + Inspection VPC + Network Firewall** is a pattern that force
 
 A) Check the fault tolerance category with Trusted Advisor
 
-B) AWS FIS + EventBridge Scheduler (+ evaluate with Resilience Hub)
+B) Manually run Backup Restore every quarter to confirm recovery
 
-C) Manually run Backup Restore every quarter to confirm recovery
+C) Monitor failure metrics with CloudWatch Alarms
 
-D) Monitor failure metrics with CloudWatch Alarms
+D) AWS FIS + EventBridge Scheduler (+ evaluate with Resilience Hub)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **AWS FIS (Fault Injection Service)** injects controlled failures (chaos engineering) to verify recovery, **EventBridge Scheduler** runs it automatically every quarter, and **Resilience Hub** evaluates resilience against the RTO/RPO policy — automating the "DR proof" that regulation requires. A and D are not DR-proof tools, and C is manual, so it's not regular automated verification. Trap: "intentional failure injection, DR proof, automation" is FIS + Scheduler.
+Explanation: **AWS FIS (Fault Injection Service)** injects controlled failures (chaos engineering) to verify recovery, **EventBridge Scheduler** runs it automatically every quarter, and **Resilience Hub** evaluates resilience against the RTO/RPO policy — automating the "DR proof" that regulation requires. A and C are not DR-proof tools, and B is manual, so it's not regular automated verification. Trap: "intentional failure injection, DR proof, automation" is FIS + Scheduler.
 
 ---
 
 **Question 11.** A startup has grown 100x and its Lambda and Fargate costs are now tens of thousands of dollars per month. It wants a commitment discount while staying serverless, and also wants flexibility to change Regions and families. What is the most suitable option?
 
-A) EC2 Instance Savings Plans (fixed to a specific Region and family)
+A) Spot Instances (instant discount with interruption risk)
 
-B) Compute Savings Plans
+B) Standard Reserved Instances (EC2 family and OS fixed)
 
-C) Standard Reserved Instances (EC2 family and OS fixed)
+C) EC2 Instance Savings Plans (fixed to a specific Region and family)
 
-D) Spot Instances (instant discount with interruption risk)
+D) Compute Savings Plans
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **Compute Savings Plans** cover EC2, **Fargate, and Lambda** and are the most flexible commitment, applying regardless of Region, family, or OS, giving a discount while staying serverless. A and C apply only to EC2 and don't cover Lambda or Fargate. D is not a commitment discount. Trap: "savings on Lambda and Fargate + flexibility" is Compute SP.
+Explanation: **Compute Savings Plans** cover EC2, **Fargate, and Lambda** and are the most flexible commitment, applying regardless of Region, family, or OS, giving a discount while staying serverless. C and B apply only to EC2 and don't cover Lambda or Fargate. A is not a commitment discount. Trap: "savings on Lambda and Fargate + flexibility" is Compute SP.
 
 ---
 
@@ -239,14 +239,14 @@ Explanation: **Compute Savings Plans** cover EC2, **Fargate, and Lambda** and ar
 
 A) Simplify to a single case and apply only GovCloud
 
-B) Break the constraints down independently — GovCloud + HIPAA Eligible + BAA (compliance), Glacier Deep Archive + Vault Lock Compliance (30-year WORM), MediaLive/Connect (live, confirm GovCloud support)
+B) Store all data in a single S3 bucket
 
-C) Use an ordinary Region for cost reasons
+C) Break the constraints down independently — GovCloud + HIPAA Eligible + BAA (compliance), Glacier Deep Archive + Vault Lock Compliance (30-year WORM), MediaLive/Connect (live, confirm GovCloud support)
 
-D) Store all data in a single S3 bucket
+D) Use an ordinary Region for cost reasons
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The key to the Pro exam is to **break mixed constraints down independently.** PHI + FedRAMP High → GovCloud + HIPAA Eligible + BAA, 30-year WORM → Glacier Deep Archive + Vault Lock Compliance, live → MediaLive/Connect (but confirm service support in that environment), mapping a different service to each constraint. A is the classic trap of simplifying to a single case (missing the other constraints), C violates FedRAMP High and PHI requirements, and D ignores isolation, WORM, and access control. Trap: "multiple constraints at once" calls for independent decomposition, not simplification.
+Explanation: The key to the Pro exam is to **break mixed constraints down independently.** PHI + FedRAMP High → GovCloud + HIPAA Eligible + BAA, 30-year WORM → Glacier Deep Archive + Vault Lock Compliance, live → MediaLive/Connect (but confirm service support in that environment), mapping a different service to each constraint. A is the classic trap of simplifying to a single case (missing the other constraints), D violates FedRAMP High and PHI requirements, and B ignores isolation, WORM, and access control. Trap: "multiple constraints at once" calls for independent decomposition, not simplification.
 
 ---

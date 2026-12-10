@@ -255,25 +255,25 @@ IAM 평가 순서는 **명시적 Deny > 명시적 Allow > 암묵적 Deny**다. �
 
 **문제 1.** SageMaker 학습 작업이 시작되자마자 S3 데이터를 읽지 못해 "Access Denied"로 실패한다. 사용자는 `sagemaker:CreateTrainingJob` 권한을 정상적으로 가지고 있다. 원인으로 가장 적절한 것은?
 
-A) 사용자 IAM 정책에 `s3:GetObject`가 없다  
-B) SageMaker 실행 역할의 권한 정책에 해당 S3 버킷에 대한 읽기 권한이 없다  
-C) S3 버킷이 다른 리전에 있다  
-D) 학습 인스턴스 타입이 잘못되었다  
+A) S3 버킷이 다른 리전에 있다  
+B) 학습 인스턴스 타입이 잘못되었다  
+C) SageMaker 실행 역할의 권한 정책에 해당 S3 버킷에 대한 읽기 권한이 없다  
+D) 사용자 IAM 정책에 `s3:GetObject`가 없다  
 
-**정답: B**  
-해설: 학습 작업 실행 중의 S3 접근은 사용자가 아니라 SageMaker가 떠맡은 실행 역할의 권한으로 수행되므로, 실행 역할에 버킷 읽기 권한이 없으면 Access Denied가 난다. A는 사용자 정책이 학습 작업 실행 중 S3 접근을 직접 결정하지 않으므로 틀리고, C·D는 권한 거부(Access Denied)가 아니라 다른 종류의 오류를 유발한다.
+**정답: C**  
+해설: 학습 작업 실행 중의 S3 접근은 사용자가 아니라 SageMaker가 떠맡은 실행 역할의 권한으로 수행되므로, 실행 역할에 버킷 읽기 권한이 없으면 Access Denied가 난다. D는 사용자 정책이 학습 작업 실행 중 S3 접근을 직접 결정하지 않으므로 틀리고, A·B는 권한 거부(Access Denied)가 아니라 다른 종류의 오류를 유발한다.
 
 ---
 
 **문제 2.** 데이터 사이언티스트가 학습 작업 생성 권한을 가졌는데도 작업 생성이 "is not authorized to perform: iam:PassRole" 오류로 실패한다. 가장 적절한 해결책은?
 
-A) 실행 역할에 `s3:*`를 추가한다  
+A) 사용자에게 `AdministratorAccess`를 부여한다  
 B) 사용자 정책에 해당 실행 역할 ARN에 대한 `iam:PassRole` 권한을 추가한다  
 C) 실행 역할의 신뢰 정책에서 SageMaker를 제거한다  
-D) 사용자에게 `AdministratorAccess`를 부여한다  
+D) 실행 역할에 `s3:*`를 추가한다  
 
 **정답: B**  
-해설: 학습 작업 생성 시 사용자는 실행 역할을 SageMaker에 넘겨야 하며 이를 위해 `iam:PassRole` 권한이 필요하므로, 오류 메시지대로 PassRole을 추가하면 된다. A는 실행 역할 권한이라 PassRole 오류와 무관하고, C는 역할 신뢰를 깨뜨려 더 악화시키며, D는 최소 권한 원칙에 반하고 근본 원인도 PassRole이라 과잉 대응이다.
+해설: 학습 작업 생성 시 사용자는 실행 역할을 SageMaker에 넘겨야 하며 이를 위해 `iam:PassRole` 권한이 필요하므로, 오류 메시지대로 PassRole을 추가하면 된다. D는 실행 역할 권한이라 PassRole 오류와 무관하고, C는 역할 신뢰를 깨뜨려 더 악화시키며, A는 최소 권한 원칙에 반하고 근본 원인도 PassRole이라 과잉 대응이다.
 
 ---
 
@@ -292,12 +292,12 @@ D) `iam:PassRole`을 제거한다
 **문제 4.** SageMaker 실행 역할의 신뢰 정책에 반드시 포함되어야 하는 것은?
 
 A) `Principal`에 사람 사용자의 ARN  
-B) `Principal`의 `Service`로 `sagemaker.amazonaws.com`과 `sts:AssumeRole` 액션  
-C) `s3:GetObject` 액션  
-D) `Condition`에 특정 IP 주소  
+B) `s3:GetObject` 액션  
+C) `Condition`에 특정 IP 주소  
+D) `Principal`의 `Service`로 `sagemaker.amazonaws.com`과 `sts:AssumeRole` 액션  
 
-**정답: B**  
-해설: 신뢰 정책은 "누가 이 역할을 맡을 수 있는가"를 정의하며, SageMaker가 역할을 떠맡으려면 서비스 주체 `sagemaker.amazonaws.com`이 `sts:AssumeRole`을 할 수 있어야 한다. A는 서비스 역할이 사람이 아닌 서비스에 의해 assume되므로 틀리고, C는 신뢰 정책이 아니라 권한 정책에 들어가며, D는 필수 요소가 아니다.
+**정답: D**  
+해설: 신뢰 정책은 "누가 이 역할을 맡을 수 있는가"를 정의하며, SageMaker가 역할을 떠맡으려면 서비스 주체 `sagemaker.amazonaws.com`이 `sts:AssumeRole`을 할 수 있어야 한다. A는 서비스 역할이 사람이 아닌 서비스에 의해 assume되므로 틀리고, B는 신뢰 정책이 아니라 권한 정책에 들어가며, C는 필수 요소가 아니다.
 
 ---
 

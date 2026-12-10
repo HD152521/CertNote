@@ -97,113 +97,113 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 **문제 1.** Lambda가 초당 수천 번 호출되며 주문 메트릭을 게시한다. PutMetricData를 매 호출 동기로 부르자 API throttling과 응답 지연이 동시에 발생했다. 가장 적절한 개선은?
 
-A) 메트릭 차원만 줄여 PutMetricData 호출당 페이로드를 작게 만들어 TPS 한도 여유를 확보한다
+A) PutMetricData를 비동기 워커 스레드로 옮겨 핫 패스의 응답 지연에서 분리한다
 
-B) EMF로 전환 — 로그에 메트릭을 임베드해 메트릭 API 호출을 0으로
+B) 메트릭 차원만 줄여 PutMetricData 호출당 페이로드를 작게 만들어 TPS 한도 여유를 확보한다
 
-C) High-Resolution Metric(1초 해상도)으로 전환해 게시 간격을 늘리고 버스트를 분산한다
+C) EMF로 전환 — 로그에 메트릭을 임베드해 메트릭 API 호출을 0으로
 
-D) PutMetricData를 비동기 워커 스레드로 옮겨 핫 패스의 응답 지연에서 분리한다
+D) High-Resolution Metric(1초 해상도)으로 전환해 게시 간격을 늘리고 버스트를 분산한다
 
-**정답: B**
+**정답: C**
 
-해설: 핫 패스의 동기 PutMetricData는 계정·리전 TPS 한도에 걸려 throttling을 일으키고 호출 지연이 Lambda 실행 시간에 더해진다. EMF는 메트릭을 별도 API가 아니라 출력 로그 JSON의 `_aws` 블록에 임베드해 CloudWatch가 적재 시 자동 추출하므로, 메트릭 API 호출이 0이 되어 throttling과 지연이 동시에 사라진다. 차원 축소(A)는 부분 완화, High-Resolution(C)은 비용 증가, 비동기 스레드(D)는 Lambda 실행 모델상 실행이 끝나면 동결되어 백그라운드 스레드가 flush를 보장하지 못하므로 throttling 자체도 못 없앤다. EMF가 구조적으로 우월한 이유는 "메트릭을 보내는 행위" 자체를 "로그를 찍는 행위"로 흡수했기 때문이다.
+해설: 핫 패스의 동기 PutMetricData는 계정·리전 TPS 한도에 걸려 throttling을 일으키고 호출 지연이 Lambda 실행 시간에 더해진다. EMF는 메트릭을 별도 API가 아니라 출력 로그 JSON의 `_aws` 블록에 임베드해 CloudWatch가 적재 시 자동 추출하므로, 메트릭 API 호출이 0이 되어 throttling과 지연이 동시에 사라진다. 차원 축소(B)는 부분 완화, High-Resolution(D)은 비용 증가, 비동기 스레드(A)는 Lambda 실행 모델상 실행이 끝나면 동결되어 백그라운드 스레드가 flush를 보장하지 못하므로 throttling 자체도 못 없앤다. EMF가 구조적으로 우월한 이유는 "메트릭을 보내는 행위" 자체를 "로그를 찍는 행위"로 흡수했기 때문이다.
 
 ---
 
 **문제 2.** "외부 API의 5xx 비율이 1%를 넘으면서(AND) 지연 p99가 500ms를 넘을 때만" 온콜을 깨우고 싶다. 개별 지표가 잠깐 튈 때마다 깨우긴 싫다. 설계는?
 
-A) 5xx 알람 하나만 두고 "5 out of 5" 조건으로 디바운스해 일시적 튐을 흡수한다
+A) Synthetics Canary로 5xx와 지연을 동시에 측정해 단일 Canary 알람으로 통보한다
 
-B) 5xx율 알람 + 지연 p99 알람을 만들고(Metric Math로 비율 계산), Composite Alarm `AND`로 결합해 통보는 Composite에만 건다
+B) Lambda로 1분마다 두 지표를 폴링해 코드에서 AND 조건을 평가하고 SNS를 발행한다
 
-C) Lambda로 1분마다 두 지표를 폴링해 코드에서 AND 조건을 평가하고 SNS를 발행한다
+C) 5xx율 알람 + 지연 p99 알람을 만들고(Metric Math로 비율 계산), Composite Alarm `AND`로 결합해 통보는 Composite에만 건다
 
-D) Synthetics Canary로 5xx와 지연을 동시에 측정해 단일 Canary 알람으로 통보한다
+D) 5xx 알람 하나만 두고 "5 out of 5" 조건으로 디바운스해 일시적 튐을 흡수한다
 
-**정답: B**
+**정답: C**
 
-해설: 5xx "비율"은 Metric Math `(5xx/요청)*100`로 만들고, 지연 p99는 확장 통계 알람으로 만든 뒤, Composite Alarm의 `AND`로 "둘 다 위반"일 때만 페이지를 보낸다. 개별 알람은 신호로만 두고 Composite만 통보하면 노이즈가 줄고 "사용자가 실제로 영향받는 증상 조합"을 정의한다. 각 알람의 "M out of N"으로 일시적 튐도 디바운스한다 — 이는 회로의 스위치 채터링 제거와 같은 시간적 필터링이다. 단일 5xx 알람(A)은 지연 조건을 못 걸고, 폴링(C)·Synthetics(D)는 부적절하다. 이 패턴의 핵심은 "개별 알람을 통보에서 분리해 경보 피로를 막는다"는 설계 철학이다.
+해설: 5xx "비율"은 Metric Math `(5xx/요청)*100`로 만들고, 지연 p99는 확장 통계 알람으로 만든 뒤, Composite Alarm의 `AND`로 "둘 다 위반"일 때만 페이지를 보낸다. 개별 알람은 신호로만 두고 Composite만 통보하면 노이즈가 줄고 "사용자가 실제로 영향받는 증상 조합"을 정의한다. 각 알람의 "M out of N"으로 일시적 튐도 디바운스한다 — 이는 회로의 스위치 채터링 제거와 같은 시간적 필터링이다. 단일 5xx 알람(D)은 지연 조건을 못 걸고, 폴링(B)·Synthetics(A)는 부적절하다. 이 패턴의 핵심은 "개별 알람을 통보에서 분리해 경보 피로를 막는다"는 설계 철학이다.
 
 ---
 
 **문제 3.** 결제 실패 메트릭은 평소 0이라 데이터포인트가 아예 없다. 실패가 임계 이상일 때만 알람이 울려야 한다. 동시에 "하트비트가 끊기면(데이터 없음) 곧 장애"인 별도 지표도 있다. 각각의 `treat-missing-data`는?
 
-A) 둘 다 breaching으로 설정(결제 실패·하트비트 모두)
+A) 결제 실패=notBreaching, 하트비트=breaching
 
-B) 결제 실패=notBreaching, 하트비트=breaching
+B) 둘 다 notBreaching으로 설정(결제 실패·하트비트 모두)
 
-C) 둘 다 notBreaching으로 설정(결제 실패·하트비트 모두)
+C) 둘 다 breaching으로 설정(결제 실패·하트비트 모두)
 
 D) 둘 다 missing으로 설정(결제 실패·하트비트 모두)
 
-**정답: B**
+**정답: A**
 
-해설: sparse 지표(결제 실패)는 데이터 없음이 정상이므로 `notBreaching`이라야 실패가 임계를 넘을 때만 ALARM이 된다(breaching이면 데이터가 없어 영구 ALARM에 갇힌다). 하트비트는 데이터 없음이 곧 장애 신호이므로 `breaching`이라야 끊김을 잡는다. 같은 "데이터 없음"이라도 지표 의미가 반대라 정반대로 설정하는 것이 핵심이다. 더 깊이 보면 이것은 "데이터의 부재(absence)를 어떻게 해석할 것인가"라는 의미론적 결정이며, 코드로 자동 추론할 수 없고 도메인 지식으로만 정할 수 있다 — sparse 카운터냐 연속 하트비트냐는 사람이 안다. 오답 분석: A) 데이터 없음을 항상 위반으로 봐 누락 구간을 놓치지 않는다 / C) 데이터 없음을 항상 정상으로 봐 거짓 알람을 막는다 / D) 데이터 없음 시 직전 ALARM 상태를 그대로 유지하게 둔다
+해설: sparse 지표(결제 실패)는 데이터 없음이 정상이므로 `notBreaching`이라야 실패가 임계를 넘을 때만 ALARM이 된다(breaching이면 데이터가 없어 영구 ALARM에 갇힌다). 하트비트는 데이터 없음이 곧 장애 신호이므로 `breaching`이라야 끊김을 잡는다. 같은 "데이터 없음"이라도 지표 의미가 반대라 정반대로 설정하는 것이 핵심이다. 더 깊이 보면 이것은 "데이터의 부재(absence)를 어떻게 해석할 것인가"라는 의미론적 결정이며, 코드로 자동 추론할 수 없고 도메인 지식으로만 정할 수 있다 — sparse 카운터냐 연속 하트비트냐는 사람이 안다. 오답 분석: C) 데이터 없음을 항상 위반으로 봐 누락 구간을 놓치지 않는다 / B) 데이터 없음을 항상 정상으로 봐 거짓 알람을 막는다 / D) 데이터 없음 시 직전 ALARM 상태를 그대로 유지하게 둔다
 
 ---
 
 **문제 4.** 형식을 바꿀 수 없는 외부 NGINX 액세스 로그에서 5xx만 추출해 메트릭·알람으로 만들고, 동시에 그 로그 전체를 실시간으로 OpenSearch에도 적재하려 한다. 조합은?
 
-A) EMF로 NGINX 로그를 `_aws` 블록 포함해 재작성한 뒤 메트릭 추출 + S3 export로 OpenSearch 적재
+A) Metric Filter `[..., status_code=5*, ...]` + Alarm (5xx 메트릭), 그리고 Subscription Filter → Kinesis Firehose → OpenSearch (전량 적재)
 
-B) Metric Filter `[..., status_code=5*, ...]` + Alarm (5xx 메트릭), 그리고 Subscription Filter → Kinesis Firehose → OpenSearch (전량 적재)
+B) Lambda가 로그 그룹을 1분마다 폴링해 5xx를 세어 메트릭을 게시하고 전문을 OpenSearch에 적재
 
 C) Logs Insights를 5분마다 수동 실행해 5xx를 집계하고 결과를 OpenSearch로 색인
 
-D) Lambda가 로그 그룹을 1분마다 폴링해 5xx를 세어 메트릭을 게시하고 전문을 OpenSearch에 적재
+D) EMF로 NGINX 로그를 `_aws` 블록 포함해 재작성한 뒤 메트릭 추출 + S3 export로 OpenSearch 적재
 
-**정답: B**
+**정답: A**
 
-해설: EMF는 내가 짜는 코드용이라 외부 NGINX 형식엔 못 쓴다(EMF는 schema-on-write로 내 출력에 `_aws` 블록을 넣는 것이라 남의 로그 형식엔 적용 불가). 두 목적을 각각의 도구로 푼다 — Metric Filter로 status_code 5* 라인에서 5xx 메트릭을 뽑아 알람을 걸고(적재 시점 추출, 즉각), Subscription Filter로 전량을 Firehose 통해 OpenSearch에 실시간 적재한다(검색용 역색인). 수동 Insights(C)는 실시간 알람이 아니고, 폴링(D)은 지연·비용·throttling 문제가 있다. 핵심 구분: Metric Filter는 "남의 형식에서 메트릭 추출", EMF는 "내 코드에서 메트릭 임베드".
+해설: EMF는 내가 짜는 코드용이라 외부 NGINX 형식엔 못 쓴다(EMF는 schema-on-write로 내 출력에 `_aws` 블록을 넣는 것이라 남의 로그 형식엔 적용 불가). 두 목적을 각각의 도구로 푼다 — Metric Filter로 status_code 5* 라인에서 5xx 메트릭을 뽑아 알람을 걸고(적재 시점 추출, 즉각), Subscription Filter로 전량을 Firehose 통해 OpenSearch에 실시간 적재한다(검색용 역색인). 수동 Insights(C)는 실시간 알람이 아니고, 폴링(B)은 지연·비용·throttling 문제가 있다. 핵심 구분: Metric Filter는 "남의 형식에서 메트릭 추출", EMF는 "내 코드에서 메트릭 임베드".
 
 ---
 
 **문제 5.** 수백 개 Lambda의 자동 생성 Log Group으로 로그 비용이 누적되고, 별도로 모든 로그를 7년 컴플라이언스 보관해야 한다. 운영 조회는 최근 2주면 충분하다. 설계는?
 
-A) 모든 Log Group을 무제한 보존하고 Logs Insights로 7년치를 그때그때 조회
+A) EventBridge로 새 Log Group 생성 감지→자동 retention 14일 적용, 동시에 Subscription Filter(전량)→Firehose→S3 보관, S3 라이프사이클로 Glacier 전환, 장기 조회는 Athena
 
-B) EventBridge로 새 Log Group 생성 감지→자동 retention 14일 적용, 동시에 Subscription Filter(전량)→Firehose→S3 보관, S3 라이프사이클로 Glacier 전환, 장기 조회는 Athena
+B) 모든 로그를 OpenSearch 도메인에 7년 색인해 검색·보관을 단일 계층으로 통합
 
-C) 매일 스크립트로 로그를 수동 다운로드해 S3에 백업하고 원본은 즉시 삭제
+C) 모든 Log Group을 무제한 보존하고 Logs Insights로 7년치를 그때그때 조회
 
-D) 모든 로그를 OpenSearch 도메인에 7년 색인해 검색·보관을 단일 계층으로 통합
+D) 매일 스크립트로 로그를 수동 다운로드해 S3에 백업하고 원본은 즉시 삭제
 
-**정답: B**
+**정답: A**
 
-해설: 두 문제를 분리해 푼다. 비용 누적은 EventBridge가 새 Log Group 생성(`CreateLogGroup` API 이벤트)을 감지해 Lambda로 자동 retention(14일)을 거는 자동화로 막는다 — 수백 개를 수동으로 설정하는 것은 비현실적이다. 7년 보관은 핫/콜드 계층화(메모리 계층 원리와 동형) — CloudWatch는 14일 운영 조회만, 전량은 Firehose로 S3에 흘려 Glacier/Deep Archive로 전환하고 드문 조회는 Athena로 직접 쿼리한다. 무제한 보존(A)·OpenSearch 7년(D)은 비용 과도(둘 다 핫 계층에 콜드 데이터를 둠), 수동(C)은 비현실적이다.
+해설: 두 문제를 분리해 푼다. 비용 누적은 EventBridge가 새 Log Group 생성(`CreateLogGroup` API 이벤트)을 감지해 Lambda로 자동 retention(14일)을 거는 자동화로 막는다 — 수백 개를 수동으로 설정하는 것은 비현실적이다. 7년 보관은 핫/콜드 계층화(메모리 계층 원리와 동형) — CloudWatch는 14일 운영 조회만, 전량은 Firehose로 S3에 흘려 Glacier/Deep Archive로 전환하고 드문 조회는 Athena로 직접 쿼리한다. 무제한 보존(C)·OpenSearch 7년(B)은 비용 과도(둘 다 핫 계층에 콜드 데이터를 둠), 수동(D)은 비현실적이다.
 
 ---
 
 **문제 6.** EKS 클러스터의 파드별 CPU·메모리를 자동 수집하되, 작은 클러스터라 관찰성 비용을 의식하고 싶다. 또 Lambda 함수의 콜드 스타트 지연도 별도로 분석해야 한다. 각각의 도구는?
 
-A) EKS와 Lambda 모두 Container Insights 하나로 수집·분석
+A) Synthetics Canary로 두 워크로드의 엔드포인트를 외부에서 찔러 자원·콜드스타트를 추정
 
-B) EKS는 Container Insights, Lambda는 Lambda Insights
+B) EKS와 Lambda 모두 Lambda Insights 하나로 수집·분석
 
-C) EKS와 Lambda 모두 Lambda Insights 하나로 수집·분석
+C) EKS는 Container Insights, Lambda는 Lambda Insights
 
-D) Synthetics Canary로 두 워크로드의 엔드포인트를 외부에서 찔러 자원·콜드스타트를 추정
+D) EKS와 Lambda 모두 Container Insights 하나로 수집·분석
 
-**정답: B**
+**정답: C**
 
-해설: EKS 파드 자원은 노드마다 DaemonSet으로 배포한 수집 에이전트가 cAdvisor/kubelet 데이터를 긁어 Container Insights로 보낸다. 작은 클러스터는 관찰성 비용이 워크로드를 넘을 수 있으니 핵심 네임스페이스만 켜는 식으로 범위를 좁힌다(관찰성 비용이 워크로드 비용에 근접하는 전형). Lambda 콜드 스타트는 Lambda Insights Extension이 함수 동결 중에도 init duration을 측정해 분석한다 — Extension은 함수와 별개 프로세스라 함수가 동결돼도 측정을 마무리한다. 두 워크로드는 각자 전용 Insights를 쓴다. 컨테이너는 DaemonSet(노드당 한 개), Lambda는 Extension(함수당 사이드카)이라는 배포 모델 차이가 핵심이다. 오답 분석: A) Lambda도 컨테이너 런타임이므로 동일 에이전트로 수집 / C) Extension Layer를 노드와 함수 양쪽에 붙여 통일
+해설: EKS 파드 자원은 노드마다 DaemonSet으로 배포한 수집 에이전트가 cAdvisor/kubelet 데이터를 긁어 Container Insights로 보낸다. 작은 클러스터는 관찰성 비용이 워크로드를 넘을 수 있으니 핵심 네임스페이스만 켜는 식으로 범위를 좁힌다(관찰성 비용이 워크로드 비용에 근접하는 전형). Lambda 콜드 스타트는 Lambda Insights Extension이 함수 동결 중에도 init duration을 측정해 분석한다 — Extension은 함수와 별개 프로세스라 함수가 동결돼도 측정을 마무리한다. 두 워크로드는 각자 전용 Insights를 쓴다. 컨테이너는 DaemonSet(노드당 한 개), Lambda는 Extension(함수당 사이드카)이라는 배포 모델 차이가 핵심이다. 오답 분석: D) Lambda도 컨테이너 런타임이므로 동일 에이전트로 수집 / B) Extension Layer를 노드와 함수 양쪽에 붙여 통일
 
 ---
 
 **문제 7.** 메트릭 차원에 URL `path`를 넣었는데 `/orders/{order_id}`처럼 주문 ID가 박혀 시계열이 폭발하고 비용이 급증했다. 근본 해법은?
 
-A) 차원을 더 추가해 시계열을 여러 메트릭으로 분산시켜 단일 메트릭 부하를 낮춘다
+A) path를 정규화 — 변수 부분을 `/orders/{id}` 플레이스홀더로 치환해 카디널리티를 유한하게, ID 자체는 로그 필드로
 
-B) path를 정규화 — 변수 부분을 `/orders/{id}` 플레이스홀더로 치환해 카디널리티를 유한하게, ID 자체는 로그 필드로
+B) High-Resolution Metric으로 전환해 집계 단위를 잘게 쪼개 시계열당 저장 비용을 낮춘다
 
-C) High-Resolution Metric으로 전환해 집계 단위를 잘게 쪼개 시계열당 저장 비용을 낮춘다
+C) 차원을 더 추가해 시계열을 여러 메트릭으로 분산시켜 단일 메트릭 부하를 낮춘다
 
 D) Composite Alarm으로 폭발한 시계열의 알람들을 하나로 묶어 비용을 통제한다
 
-**정답: B**
+**정답: A**
 
-해설: 경로에 ID가 박히면 요청마다 다른 차원값이 되어 무한 카디널리티가 된다 — 시계열 DB에서 각 고유 조합이 별도 인덱스 항목이므로 메모리이자 비용이다(Prometheus가 OOM으로 죽는 cardinality explosion과 같은 물리). 차원으로 쓰기 전 변수 부분을 `{id}` 플레이스홀더로 정규화하면 경로 패턴 수가 유한해지고, 정작 필요한 order_id별 조회는 메트릭이 아니라 로그 필드 + Logs Insights로 한다(로그는 풀스캔이라 카디널리티 무관). "저카디널리티만 차원, 고카디널리티는 로그"라는 Week 10의 핵심 원칙이자 자료구조의 강제다. 차원 추가(A)는 악화, 해상도(C)·Composite(D)는 무관하다.
+해설: 경로에 ID가 박히면 요청마다 다른 차원값이 되어 무한 카디널리티가 된다 — 시계열 DB에서 각 고유 조합이 별도 인덱스 항목이므로 메모리이자 비용이다(Prometheus가 OOM으로 죽는 cardinality explosion과 같은 물리). 차원으로 쓰기 전 변수 부분을 `{id}` 플레이스홀더로 정규화하면 경로 패턴 수가 유한해지고, 정작 필요한 order_id별 조회는 메트릭이 아니라 로그 필드 + Logs Insights로 한다(로그는 풀스캔이라 카디널리티 무관). "저카디널리티만 차원, 고카디널리티는 로그"라는 Week 10의 핵심 원칙이자 자료구조의 강제다. 차원 추가(C)는 악화, 해상도(B)·Composite(D)는 무관하다.
 
 ---
 
@@ -227,15 +227,15 @@ D) X=Synthetics, Y=RUM, Z=Evidently(또는 AppConfig+분석)
 
 A) 임계값을 새벽 최저치 기준으로 낮춰 거짓 알람을 없애고 X-Ray 추적을 전부 비활성화해 비용을 잡는다
 
-B) 주문 지표는 Anomaly Detection(계절성 학습 밴드)으로, 비용은 X-Ray 고정 비율 샘플링(5%)+에러 전수 수집 및 고카디널리티 차원의 로그 강등으로
+B) 메트릭을 High-Resolution으로 전환해 새벽 변동을 더 촘촘히 포착하고 샘플링 정밀도를 높인다
 
-C) 주문 알람과 비용 알람을 Composite Alarm으로 결합해 새벽 시간대 통보를 억제한다
+C) 주문 지표는 Anomaly Detection(계절성 학습 밴드)으로, 비용은 X-Ray 고정 비율 샘플링(5%)+에러 전수 수집 및 고카디널리티 차원의 로그 강등으로
 
-D) 메트릭을 High-Resolution으로 전환해 새벽 변동을 더 촘촘히 포착하고 샘플링 정밀도를 높인다
+D) 주문 알람과 비용 알람을 Composite Alarm으로 결합해 새벽 시간대 통보를 억제한다
 
-**정답: B**
+**정답: C**
 
-해설: 계절성 있는 지표는 정적 임계값으로 다룰 수 없으니 Anomaly Detection이 시간대·요일별 정상 밴드를 학습해 이탈만 알람한다(시계열의 계절성 분해 — trend/seasonality/residual로 분리해 residual의 이상만 잡음). 비용 폭증은 "전수→표본+예외 전수"로 — X-Ray를 5% 샘플링하되 에러·고지연은 높은 비율로 별도 수집하고, UserId·OrderId 같은 고카디널리티 차원을 로그 필드로 강등한다. 추적 전부 끄기(A)는 디버깅 능력(MTTR)을 통째로 잃는 과잉 대응이고, Composite(C)·High-Resolution(D)은 두 문제를 풀지 못한다. 핵심은 "비용 손잡이가 신호별로 다르다(추적=샘플링, 메트릭=카디널리티)"는 인식이다.
+해설: 계절성 있는 지표는 정적 임계값으로 다룰 수 없으니 Anomaly Detection이 시간대·요일별 정상 밴드를 학습해 이탈만 알람한다(시계열의 계절성 분해 — trend/seasonality/residual로 분리해 residual의 이상만 잡음). 비용 폭증은 "전수→표본+예외 전수"로 — X-Ray를 5% 샘플링하되 에러·고지연은 높은 비율로 별도 수집하고, UserId·OrderId 같은 고카디널리티 차원을 로그 필드로 강등한다. 추적 전부 끄기(A)는 디버깅 능력(MTTR)을 통째로 잃는 과잉 대응이고, Composite(D)·High-Resolution(B)은 두 문제를 풀지 못한다. 핵심은 "비용 손잡이가 신호별로 다르다(추적=샘플링, 메트릭=카디널리티)"는 인식이다.
 
 ---
 
@@ -257,33 +257,33 @@ D) 지연·에러 알람을 Composite Alarm으로 묶어 지역별 증상 조합
 
 **문제 11.** 한 요청이 API Gateway→Lambda→SQS→다른 Lambda→DynamoDB를 거친다. 장애 시 "어느 요청의 로그가 어느 단계 것인지" 연결되지 않아 근본 원인 규명(MTTR)이 길다. 가장 직접적인 개선은?
 
-A) 모든 단계의 로그 레벨을 DEBUG로 올려 단계별 상세 로그를 남겨 수동으로 시간순 대조한다
+A) Powertools 등으로 correlation ID를 모든 로그·메트릭·추적에 주입해 한 요청의 신호를 묶고, X-Ray로 단계 간 인과를 추적
 
-B) Powertools 등으로 correlation ID를 모든 로그·메트릭·추적에 주입해 한 요청의 신호를 묶고, X-Ray로 단계 간 인과를 추적
+B) 각 단계 로그 그룹의 retention을 늘려 과거 요청까지 거슬러 대조할 시간을 확보한다
 
-C) 각 단계 로그 그룹의 retention을 늘려 과거 요청까지 거슬러 대조할 시간을 확보한다
+C) 단계별 지연을 High-Resolution Metric으로 게시해 어느 단계가 느린지 시계열로 식별한다
 
-D) 단계별 지연을 High-Resolution Metric으로 게시해 어느 단계가 느린지 시계열로 식별한다
+D) 모든 단계의 로그 레벨을 DEBUG로 올려 단계별 상세 로그를 남겨 수동으로 시간순 대조한다
 
-**정답: B**
+**정답: A**
 
-해설: 분산 시스템에서 신호를 한 요청으로 묶으려면 공통 correlation ID(W3C Trace Context의 `traceparent` 헤더가 운반하는 trace ID 계보)가 모든 로그·메트릭·추적에 박혀 있어야 한다. Powertools가 이를 데코레이터로 자동 주입하고 X-Ray가 단계 간 인과를 연결하면, 장애 시 "이 요청이 어디서 무엇 때문에 실패했나"를 빠르게 추적해 MTTR을 줄인다. SQS 같은 비동기 경계를 넘을 때 컨텍스트 전파가 끊기지 않도록 메시지 속성에 trace context를 실어야 한다는 점이 분산 추적의 까다로운 지점이다. DEBUG 상향(A)은 양만 늘려 오히려 건초더미를 키워 찾기 어렵고(신호 대 잡음 악화), retention(C)·해상도(D)는 연결 문제와 무관하다.
+해설: 분산 시스템에서 신호를 한 요청으로 묶으려면 공통 correlation ID(W3C Trace Context의 `traceparent` 헤더가 운반하는 trace ID 계보)가 모든 로그·메트릭·추적에 박혀 있어야 한다. Powertools가 이를 데코레이터로 자동 주입하고 X-Ray가 단계 간 인과를 연결하면, 장애 시 "이 요청이 어디서 무엇 때문에 실패했나"를 빠르게 추적해 MTTR을 줄인다. SQS 같은 비동기 경계를 넘을 때 컨텍스트 전파가 끊기지 않도록 메시지 속성에 trace context를 실어야 한다는 점이 분산 추적의 까다로운 지점이다. DEBUG 상향(D)은 양만 늘려 오히려 건초더미를 키워 찾기 어렵고(신호 대 잡음 악화), retention(B)·해상도(C)는 연결 문제와 무관하다.
 
 ---
 
 **문제 12.** 조직이 Datadog을 표준 관측 플랫폼으로 쓴다. 수십만 AWS 메트릭을 Datadog이 GetMetricData로 폴링하는데 API throttling과 분 단위 지연이 발생한다. 개선은?
 
-A) 폴링 주기를 늘려 GetMetricData 호출 빈도를 낮춰 API 한도 압박을 줄인다
+A) Datadog에 전달할 메트릭을 핵심 지표로 추려 폴링 대상 시계열 수 자체를 줄인다
 
 B) CloudWatch Metric Streams로 메트릭을 Firehose 통해 Datadog에 푸시 — 폴링 제거로 throttling·지연 해소
 
-C) Datadog에 전달할 메트릭을 핵심 지표로 추려 폴링 대상 시계열 수 자체를 줄인다
+C) 폴링 주기를 늘려 GetMetricData 호출 빈도를 낮춰 API 한도 압박을 줄인다
 
 D) 멀티 리전 메트릭을 단일 리전으로 통합해 cross-region 폴링 호출 수를 감축한다
 
 **정답: B**
 
-해설: 폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 지연이 분 단위에서 수 초로 줄며, API throttling이 근본적으로 없어진다. "폴링→푸시 스트리밍" 전환이 핵심이다. 주기 증가(A)는 지연 악화, 메트릭 축소(C)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다.
+해설: 폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 지연이 분 단위에서 수 초로 줄며, API throttling이 근본적으로 없어진다. "폴링→푸시 스트리밍" 전환이 핵심이다. 주기 증가(C)는 지연 악화, 메트릭 축소(A)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다.
 
 ---
 

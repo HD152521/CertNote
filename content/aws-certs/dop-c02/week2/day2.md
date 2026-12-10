@@ -282,10 +282,10 @@ D) GitHub Personal Access Token으로 AWS API Gateway를 거쳐 리소스에 접
 
 **문제 2.** OIDC Trust Policy에 `sub`을 `repo:my-org/*:ref:refs/heads/main`으로 설정하면 어떤 위험이 있는가?
 
-A) 위험 없음 — `ref:refs/heads/main` 조건이 이미 main 브랜치로 컨텍스트를 충분히 제한하므로 안전
+A) `refs/tags/*` 패턴이 포함돼 임의 Tag 푸시 워크플로에서도 prod Role을 가정 가능
 B) 조직 내 어떤 리포지토리든 main 브랜치라면 권한 가정 가능 — 한 repo 침해 시 prod 권한 도달
 C) main 외 브랜치의 PR 워크플로에서도 이 Role을 assume해 자격 증명을 사용할 수 있게 됨
-D) `refs/tags/*` 패턴이 포함돼 임의 Tag 푸시 워크플로에서도 prod Role을 가정 가능
+D) 위험 없음 — `ref:refs/heads/main` 조건이 이미 main 브랜치로 컨텍스트를 충분히 제한하므로 안전
 
 **정답: B**
 해설: 와일드카드 repo는 횡적 침해 경로를 만든다. 항상 specific repo로 명시. 가장 안전한 패턴은 `environment:production` 기반.
@@ -294,10 +294,10 @@ D) `refs/tags/*` 패턴이 포함돼 임의 Tag 푸시 워크플로에서도 pro
 
 **문제 3.** GitHub Actions 워크플로에서 OIDC 토큰이 발급되지 않는다. 가장 먼저 확인할 것은?
 
-A) `role-to-assume`에 지정한 IAM Role ARN의 이름 오타 또는 계정 ID 불일치
+A) `configure-aws-credentials`의 `aws-region` 누락 또는 STS 리전 엔드포인트 설정
 B) 워크플로 YAML에 `permissions: id-token: write` 명시 여부
-C) `configure-aws-credentials`의 `aws-region` 누락 또는 STS 리전 엔드포인트 설정
-D) GitHub Actions의 월간 무료 분량 소진 또는 동시 실행 사용량 한도 초과
+C) GitHub Actions의 월간 무료 분량 소진 또는 동시 실행 사용량 한도 초과
+D) `role-to-assume`에 지정한 IAM Role ARN의 이름 오타 또는 계정 ID 불일치
 
 **정답: B**
 해설: `id-token: write` 누락이 압도적 1위 원인. 기본값이 `none`이므로 명시 안 하면 토큰 발급 자체가 안 됨.
@@ -307,24 +307,24 @@ D) GitHub Actions의 월간 무료 분량 소진 또는 동시 실행 사용량 
 **문제 4.** "프라이빗 RDS에 마이그레이션 스크립트를 실행하는 빌드"가 필요하다. 가장 적절한 구성은?
 
 A) GitHub-hosted Runner가 접근하도록 RDS에 퍼블릭 엔드포인트를 켜고 SG로 runner IP를 허용
-B) Self-hosted Runner를 VPC에 배치 또는 CodeBuild VPC 모드 사용
-C) VPC 안의 Lambda에 마이그레이션 로직을 옮겨 워크플로가 그 함수를 호출해 실행
-D) Bastion EC2에 워크플로가 SSH로 접속해 마이그레이션 스크립트를 원격 실행
+B) Bastion EC2에 워크플로가 SSH로 접속해 마이그레이션 스크립트를 원격 실행
+C) Self-hosted Runner를 VPC에 배치 또는 CodeBuild VPC 모드 사용
+D) VPC 안의 Lambda에 마이그레이션 로직을 옮겨 워크플로가 그 함수를 호출해 실행
 
-**정답: B**
-해설: 프라이빗 리소스 접근 = VPC 내부 실행 환경. A는 보안 안티패턴(RDS public 노출). D는 자동화 부재.
+**정답: C**
+해설: 프라이빗 리소스 접근 = VPC 내부 실행 환경. A는 보안 안티패턴(RDS public 노출). B는 자동화 부재.
 
 ---
 
 **문제 5.** GitHub Environments의 Required Reviewers 기능은 어떤 단계의 보호인가?
 
-A) 코드 머지 단계
-B) 워크플로 실행 단계 (deploy job 시작 전 승인)
-C) AWS IAM 단계
-D) CloudFormation Stack 생성 단계
+A) 워크플로 실행 단계 (deploy job 시작 전 승인)
+B) 코드 머지 단계
+C) CloudFormation Stack 생성 단계
+D) AWS IAM 단계
 
-**정답: B**
-해설: GitHub Environments는 deploy job 직전 게이트. PR 머지 보호는 Branch Protection이 담당하는 별도 계층. 오답 분석: A) PR을 main에 머지하기 전 지정 리뷰어의 승인을 요구 / C) Role assume 시점에 IAM이 승인자를 확인해 자격 발급을 보류 / D) 스택 변경 적용 전 Change Set 승인을 요구
+**정답: A**
+해설: GitHub Environments는 deploy job 직전 게이트. PR 머지 보호는 Branch Protection이 담당하는 별도 계층. 오답 분석: B) PR을 main에 머지하기 전 지정 리뷰어의 승인을 요구 / D) Role assume 시점에 IAM이 승인자를 확인해 자격 발급을 보류 / C) 스택 변경 적용 전 Change Set 승인을 요구
 
 ---
 
@@ -366,13 +366,13 @@ D) `pull_request` 이벤트는 fork에서 secrets가 비공개로 마스킹되�
 
 **문제 9.** OIDC로 발급받은 임시 자격 증명의 기본 유효 시간과 최대치는?
 
-A) 기본 15분, 최대 1시간(Role 세션 설정 기준)
+A) 무제한(워크플로가 끝날 때까지 자격 증명 유지)
 B) 기본 1시간, 최대 12시간(MaxSessionDuration 설정)
-C) 기본 12시간, 최대 24시간(장시간 빌드용 확장)
-D) 무제한(워크플로가 끝날 때까지 자격 증명 유지)
+C) 기본 15분, 최대 1시간(Role 세션 설정 기준)
+D) 기본 12시간, 최대 24시간(장시간 빌드용 확장)
 
 **정답: B**
-해설: AssumeRoleWithWebIdentity 기본 1시간. Role 속성 `MaxSessionDuration`을 늘리면 최대 12시간까지 가능. 빌드가 12시간 이상이면 워크플로 분할 필요. 오답 분석: A) STS 임시 자격의 최소 단위에 맞춰 짧게 고정 / C) 야간 대규모 빌드를 한 토큰으로 커버하도록 길게 / D) 워크플로가 끝날 때까지 자격 증명이 유지되며 만료되지 않음
+해설: AssumeRoleWithWebIdentity 기본 1시간. Role 속성 `MaxSessionDuration`을 늘리면 최대 12시간까지 가능. 빌드가 12시간 이상이면 워크플로 분할 필요. 오답 분석: C) STS 임시 자격의 최소 단위에 맞춰 짧게 고정 / D) 야간 대규모 빌드를 한 토큰으로 커버하도록 길게 / A) 워크플로가 끝날 때까지 자격 증명이 유지되며 만료되지 않음
 
 ---
 

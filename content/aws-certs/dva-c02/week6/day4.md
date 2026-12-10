@@ -329,12 +329,12 @@ D) 최대 25개, 2× WCU
 **문제 2.** BatchWriteItem과 TransactWriteItems의 핵심 차이는?
 
 A) BatchWriteItem은 여러 테이블을 지원하지 않는다
-B) TransactWriteItems는 원자적이고 All-or-Nothing이지만, BatchWriteItem은 원자성이 없어 일부만 성공할 수 있다
-C) BatchWriteItem은 최대 100개, TransactWriteItems는 최대 25개
-D) 성능 차이만 있을 뿐 원자성은 동일하다
+B) 성능 차이만 있을 뿐 원자성은 동일하다
+C) TransactWriteItems는 원자적이고 All-or-Nothing이지만, BatchWriteItem은 원자성이 없어 일부만 성공할 수 있다
+D) BatchWriteItem은 최대 100개, TransactWriteItems는 최대 25개
 
-**정답: B**
-해설: 가장 중요한 차이는 원자성이다. TransactWriteItems는 ACID 트랜잭션으로 모든 항목이 성공하거나 모두 실패한다. BatchWriteItem은 원자성이 없어 일부 항목만 성공하고 실패한 항목은 `UnprocessedItems`로 반환된다. BatchWriteItem이 여러 테이블을 지원하는 것은 맞다(A는 틀림). BatchWriteItem은 최대 25개, TransactWriteItems는 최대 100개다(C는 반대로 기술됨).
+**정답: C**
+해설: 가장 중요한 차이는 원자성이다. TransactWriteItems는 ACID 트랜잭션으로 모든 항목이 성공하거나 모두 실패한다. BatchWriteItem은 원자성이 없어 일부 항목만 성공하고 실패한 항목은 `UnprocessedItems`로 반환된다. BatchWriteItem이 여러 테이블을 지원하는 것은 맞다(A는 틀림). BatchWriteItem은 최대 25개, TransactWriteItems는 최대 100개다(D는 반대로 기술됨).
 
 ---
 
@@ -364,13 +364,13 @@ D) 오류를 무시하고 계속 진행한다
 
 **문제 5.** 전자상거래에서 상품 구매 시 재고 감소와 주문 생성을 동시에 처리해야 한다. 재고가 부족하면 주문도 취소되어야 한다. 가장 적합한 DynamoDB 구현은?
 
-A) 재고 Update → 주문 Put 순서로 별도 API 호출
-B) TransactWriteItems로 재고 Update(quantity >= 1 조건)와 주문 Put을 원자적으로 실행
-C) Lambda를 두 번 호출해 순차 처리
-D) SQS 큐로 비동기 처리
+A) TransactWriteItems로 재고 Update(quantity >= 1 조건)와 주문 Put을 원자적으로 실행
+B) 재고 Update → 주문 Put 순서로 별도 API 호출
+C) SQS 큐로 비동기 처리
+D) Lambda를 두 번 호출해 순차 처리
 
-**정답: B**
-해설: 재고 감소와 주문 생성이 원자적이어야 한다. 별도 API 호출(A)은 재고 감소 성공 후 주문 생성 실패 시 재고만 감소하는 불일치가 생긴다. TransactWriteItems는 ACID 트랜잭션으로 재고의 `quantity >= 1` 조건이 실패하면 주문 Put도 실행되지 않는다. Lambda 순차 처리(C)도 중간 실패 시 불일치가 생긴다. SQS 비동기(D)는 원자성을 보장하지 않는다.
+**정답: A**
+해설: 재고 감소와 주문 생성이 원자적이어야 한다. 별도 API 호출(B)은 재고 감소 성공 후 주문 생성 실패 시 재고만 감소하는 불일치가 생긴다. TransactWriteItems는 ACID 트랜잭션으로 재고의 `quantity >= 1` 조건이 실패하면 주문 Put도 실행되지 않는다. Lambda 순차 처리(D)도 중간 실패 시 불일치가 생긴다. SQS 비동기(C)는 원자성을 보장하지 않는다.
 
 ---
 

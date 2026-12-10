@@ -422,24 +422,24 @@ StackSets(SERVICE_MANAGED + OrganizationsAutoDeployment)와 CodePipeline 통합�
 **문제 1.** Tooling 계정의 CodePipeline이 Prod 계정에 CloudFormation 스택을 배포한다. "CloudFormation API 호출은 성공하지만 스택 내 ECS Task Definition 생성이 실패한다"는 문제의 원인으로 가장 가능성 높은 것은?
 
 A) CrossAccountDeployRole에 CloudFormation API 권한 부족  
-B) CloudFormationExecutionRole에 ECS Task Definition 생성 권한(ecs:RegisterTaskDefinition, iam:PassRole) 부족  
-C) KMS 복호화 실패  
-D) S3 버킷 정책 오류  
+B) S3 버킷 정책 오류  
+C) CloudFormationExecutionRole에 ECS Task Definition 생성 권한(ecs:RegisterTaskDefinition, iam:PassRole) 부족  
+D) KMS 복호화 실패  
 
-**정답: B**  
+**정답: C**  
 해설: CloudFormation API 호출은 CrossAccountDeployRole이 담당하고, 실제 리소스 생성은 CloudFormationExecutionRole이 담당한다. CloudFormation API가 성공했다는 것은 CrossAccountDeployRole의 권한은 충분하다는 뜻이다. 스택 내 리소스 생성 실패는 CloudFormationExecutionRole에 해당 리소스(ECS Task Definition, 필요한 경우 iam:PassRole)를 생성할 권한이 없기 때문이다. 두 Role의 역할 분리를 명확히 이해해야 한다.
 
 ---
 
 **문제 2.** StackSets의 OrganizationsAutoDeployment 옵션의 정확한 기능은?
 
-A) 새 StackSet 인스턴스가 생성될 때 자동으로 배포를 시작한다  
-B) 지정된 OU에 새 멤버 계정이 추가되면 자동으로 StackSet 인스턴스를 그 계정에 생성한다  
+A) 지정된 OU에 새 멤버 계정이 추가되면 자동으로 StackSet 인스턴스를 그 계정에 생성한다  
+B) SCP를 자동으로 적용한다  
 C) CloudFormation 스택 드리프트를 자동으로 복구한다  
-D) SCP를 자동으로 적용한다  
+D) 새 StackSet 인스턴스가 생성될 때 자동으로 배포를 시작한다  
 
-**정답: B**  
-해설: OrganizationsAutoDeployment는 OU 멤버십 변화(계정 추가)를 감지해 자동으로 StackSet 인스턴스를 생성하는 기능이다. Landing Zone 자동화의 핵심이다. 반대로 계정이 OU에서 제거되면 StackSet 인스턴스를 자동 삭제하는 옵션도 있다. 드리프트 복구(C)는 StackSets의 기능이 아니고, SCP 적용(D)은 Organizations의 별도 기능이다. SERVICE_MANAGED 모드에서만 사용 가능하고 SELF_MANAGED 모드에서는 이 옵션이 없다.
+**정답: A**  
+해설: OrganizationsAutoDeployment는 OU 멤버십 변화(계정 추가)를 감지해 자동으로 StackSet 인스턴스를 생성하는 기능이다. Landing Zone 자동화의 핵심이다. 반대로 계정이 OU에서 제거되면 StackSet 인스턴스를 자동 삭제하는 옵션도 있다. 드리프트 복구(C)는 StackSets의 기능이 아니고, SCP 적용(B)은 Organizations의 별도 기능이다. SERVICE_MANAGED 모드에서만 사용 가능하고 SELF_MANAGED 모드에서는 이 옵션이 없다.
 
 ---
 
@@ -481,13 +481,13 @@ D) `Capabilities: CAPABILITY_AUTO_EXPAND`
 
 **문제 6.** Cross-Account 배포에서 외부 서드파티 CI/CD 시스템이 Spoke 계정 Role을 AssumeRole하는 Trust Policy에 Confused Deputy 방어를 위해 추가해야 하는 조건은?
 
-A) aws:PrincipalTag  
-B) sts:ExternalId  
-C) aws:SourceIp  
+A) sts:ExternalId  
+B) aws:SourceIp  
+C) aws:PrincipalTag  
 D) aws:RequestedRegion  
 
-**정답: B**  
-해설: 서드파티 CI/CD(외부 시스템)가 Spoke 계정 Role을 AssumeRole하는 패턴에서 Confused Deputy 방어의 표준은 ExternalId다. ExternalId는 서드파티 시스템과 사전 합의한 비밀 값으로, Role을 AssumeRole할 때 이 값을 제공해야만 허용된다. 내부 멀티팀 환경에서는 PrincipalTag(A)가 더 적합하지만, 외부 시스템이 Principal인 경우 PrincipalTag를 강제하기 어렵다. aws:SourceIp(C)는 IP 주소 기반 제한으로 CI 서버 IP가 변하면 깨진다. OIDC를 지원하는 외부 CI(GitHub Actions)는 sub claim 조건이 ExternalId보다 더 강력하다.
+**정답: A**  
+해설: 서드파티 CI/CD(외부 시스템)가 Spoke 계정 Role을 AssumeRole하는 패턴에서 Confused Deputy 방어의 표준은 ExternalId다. ExternalId는 서드파티 시스템과 사전 합의한 비밀 값으로, Role을 AssumeRole할 때 이 값을 제공해야만 허용된다. 내부 멀티팀 환경에서는 PrincipalTag(C)가 더 적합하지만, 외부 시스템이 Principal인 경우 PrincipalTag를 강제하기 어렵다. aws:SourceIp(B)는 IP 주소 기반 제한으로 CI 서버 IP가 변하면 깨진다. OIDC를 지원하는 외부 CI(GitHub Actions)는 sub claim 조건이 ExternalId보다 더 강력하다.
 
 ---
 

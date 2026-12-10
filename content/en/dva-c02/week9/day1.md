@@ -162,14 +162,14 @@ Next we look at Secrets Manager and Parameter Store, layering on top of KMS to h
 
 **Question 1.** To encrypt a 10MB file with KMS, what is the correct method?
 
-A) Encrypt the file directly with `kms:Encrypt` API
-B) Use `GenerateDataKey` to get a data key, then perform envelope encryption locally
-C) Split the file into 4KB chunks and call `kms:Encrypt` for each
-D) KMS cannot do it; create an AES key directly and store it in the file
+A) KMS cannot do it; create an AES key directly and store it in the file
+B) Split the file into 4KB chunks and call `kms:Encrypt` for each
+C) Encrypt the file directly with `kms:Encrypt` API
+D) Use `GenerateDataKey` to get a data key, then perform envelope encryption locally
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The maximum plaintext that can be directly encrypted with `kms:Encrypt` is **4KB**. 10MB far exceeds this limit, so envelope encryption is required — call `GenerateDataKey` to receive both plaintext DEK and encrypted DEK, encrypt the large data locally with the plaintext DEK, then immediately discard it. C) Splitting into chunks and calling KMS repeatedly causes API limit exhaustion and cost explosion. D) Managing keys manually is an anti-pattern. The 4KB limit reflects KMS's design intent: "tool to protect small secrets," not "tool to directly encrypt large data."
+Explanation: The maximum plaintext that can be directly encrypted with `kms:Encrypt` is **4KB**. 10MB far exceeds this limit, so envelope encryption is required — call `GenerateDataKey` to receive both plaintext DEK and encrypted DEK, encrypt the large data locally with the plaintext DEK, then immediately discard it. B) Splitting into chunks and calling KMS repeatedly causes API limit exhaustion and cost explosion. A) Managing keys manually is an anti-pattern. The 4KB limit reflects KMS's design intent: "tool to protect small secrets," not "tool to directly encrypt large data."
 
 ---
 
@@ -201,50 +201,50 @@ Explanation: AWS Managed Key auto-rotates every **1 year (365 days)**. Before Ma
 
 **Question 4.** Data must be encrypted with an **asymmetric key**. Which KMS Key Spec fits?
 
-A) `ECC_NIST_P256`
-B) `RSA_2048`
-C) `HMAC_256`
+A) `HMAC_256`
+B) `ECC_NIST_P256`
+C) `RSA_2048`
 D) `SYMMETRIC_DEFAULT`
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Asymmetric encryption requires RSA keys. ECC (elliptic curve) keys can **only sign and verify, cannot encrypt** — ECDSA is a signing algorithm. C) HMAC is symmetric MAC for generating/verifying message auth codes. D) SYMMETRIC_DEFAULT is symmetric (AES-256), not "asymmetric." Asymmetric RSA keys allow exporting the public key via `GetPublicKey`, enabling external encryption and KMS-only decryption.
+Explanation: Asymmetric encryption requires RSA keys. ECC (elliptic curve) keys can **only sign and verify, cannot encrypt** — ECDSA is a signing algorithm. A) HMAC is symmetric MAC for generating/verifying message auth codes. D) SYMMETRIC_DEFAULT is symmetric (AES-256), not "asymmetric." Asymmetric RSA keys allow exporting the public key via `GetPublicKey`, enabling external encryption and KMS-only decryption.
 
 ---
 
 **Question 5.** A production CMK that must not be deleted is in a deletion request. How does KMS respond?
 
-A) Immediately and permanently deleted
-B) Enters a 7–30 day waiting period; can be cancelled during this time
-C) Automatic backup is created; recovery is possible anytime
+A) Automatic backup is created; recovery is possible anytime
+B) Immediately and permanently deleted
+C) Enters a 7–30 day waiting period; can be cancelled during this time
 D) Deleted immediately after IAM admin approval
 
-**Answer: B**
+**Answer: C**
 
-Explanation: `ScheduleKeyDeletion` does not delete immediately but starts a **7–30 day waiting period**. During this window, the key is `PendingDeletion` (unusable) but can be recovered via `CancelKeyDeletion`. Deleting a CMK makes all data encrypted with it permanently irrecoverable (backups are useless), so a waiting period provides a safety window against accidents or malice. No immediate-deletion option exists. C) KMS does not auto-create key backups.
+Explanation: `ScheduleKeyDeletion` does not delete immediately but starts a **7–30 day waiting period**. During this window, the key is `PendingDeletion` (unusable) but can be recovered via `CancelKeyDeletion`. Deleting a CMK makes all data encrypted with it permanently irrecoverable (backups are useless), so a waiting period provides a safety window against accidents or malice. No immediate-deletion option exists. A) KMS does not auto-create key backups.
 
 ---
 
 **Question 6.** An S3 SSE-KMS workload encrypts millions of objects daily and hits KMS API throttling. What is the best way to cut costs and calls?
 
-A) Switch the CMK to asymmetric
+A) Increase key rotation period
 B) Enable S3 Bucket Key
-C) Increase key rotation period
+C) Switch the CMK to asymmetric
 D) Split objects into ≤4KB pieces
 
 **Answer: B**
 
-Explanation: S3 Bucket Key adds a bucket-level cache layer to envelope encryption, cutting per-object `GenerateDataKey` KMS calls by up to 99%. The standard pattern for bulk-object KMS cost and throttling relief. A) Asymmetric keys have lower throughput — counterproductive. C) Rotation period is unrelated to call frequency. D) 4KB splitting explodes calls instead. "S3 + KMS cost/limit" appearing means Bucket Key is the answer.
+Explanation: S3 Bucket Key adds a bucket-level cache layer to envelope encryption, cutting per-object `GenerateDataKey` KMS calls by up to 99%. The standard pattern for bulk-object KMS cost and throttling relief. C) Asymmetric keys have lower throughput — counterproductive. A) Rotation period is unrelated to call frequency. D) 4KB splitting explodes calls instead. "S3 + KMS cost/limit" appearing means Bucket Key is the answer.
 
 ---
 
 **Question 7.** Regulations require storing keys on **dedicated hardware** that AWS cannot access. What is the right choice?
 
-A) KMS Customer Managed Key
+A) CloudHSM (or KMS custom key store)
 B) KMS AWS Managed Key
-C) CloudHSM (or KMS custom key store)
-D) Secrets Manager
+C) Secrets Manager
+D) KMS Customer Managed Key
 
-**Answer: C**
+**Answer: A**
 
-Explanation: KMS keys run on multi-tenant HSM (logical isolation). "Dedicated HW + AWS no access" satisfies only CloudHSM (single-tenant, FIPS 140-2 Level 3). Connecting CloudHSM as KMS **custom key store** keeps keys on dedicated HW while maintaining familiar KMS API — meeting both requirements. A·B) KMS keys are multi-tenant, missing the "dedicated" requirement. D) Secrets Manager stores secrets, not HSM-isolated keys.
+Explanation: KMS keys run on multi-tenant HSM (logical isolation). "Dedicated HW + AWS no access" satisfies only CloudHSM (single-tenant, FIPS 140-2 Level 3). Connecting CloudHSM as KMS **custom key store** keeps keys on dedicated HW while maintaining familiar KMS API — meeting both requirements. D·B) KMS keys are multi-tenant, missing the "dedicated" requirement. C) Secrets Manager stores secrets, not HSM-isolated keys.

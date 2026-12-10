@@ -112,14 +112,14 @@ aws elbv2 modify-load-balancer-attributes \
 
 **문제 1.** 프라이빗 서브넷의 EC2 인스턴스들이 S3에 대량의 데이터를 읽고 쓰는데, NAT Gateway의 데이터 처리 비용이 급증했다. 가장 효과적인 비용 절감책은?
 
-A) Interface Endpoint(PrivateLink)를 S3용으로 생성
+A) Direct Connect를 구축
 B) S3 Gateway Endpoint를 생성
-C) NAT Gateway를 NAT Instance로 교체
-D) Direct Connect를 구축
+C) Interface Endpoint(PrivateLink)를 S3용으로 생성
+D) NAT Gateway를 NAT Instance로 교체
 
 **정답: B**
 
-해설: S3 Gateway Endpoint는 라우팅 테이블에 S3 경로를 추가해 트래픽을 NAT·인터넷 대신 AWS 백본으로 직접 보내고, 엔드포인트 자체가 완전 무료라 NAT 처리 비용을 0으로 만든다. Interface Endpoint(A)는 S3에도 쓸 수 있지만 ENI·GB 요금이 들어 무료 Gateway Endpoint보다 비싸다. NAT Instance(C)는 관리 부담만 늘고 트래픽 비용 구조는 그대로다. Direct Connect(D)는 온프레미스 연결용으로 과한 해법이다.
+해설: S3 Gateway Endpoint는 라우팅 테이블에 S3 경로를 추가해 트래픽을 NAT·인터넷 대신 AWS 백본으로 직접 보내고, 엔드포인트 자체가 완전 무료라 NAT 처리 비용을 0으로 만든다. Interface Endpoint(C)는 S3에도 쓸 수 있지만 ENI·GB 요금이 들어 무료 Gateway Endpoint보다 비싸다. NAT Instance(D)는 관리 부담만 늘고 트래픽 비용 구조는 그대로다. Direct Connect(A)는 온프레미스 연결용으로 과한 해법이다.
 
 ---
 
@@ -138,14 +138,14 @@ D) S3 Transfer Acceleration 활성화
 
 **문제 3.** 두 EC2 인스턴스가 같은 리전 안에서 통신하는데 예상치 못한 데이터 전송료가 청구되고 있다. 가장 가능성 높은 원인은?
 
-A) 두 인스턴스가 서로 다른 AZ에 있다
-B) 인바운드 트래픽에 요금이 부과되었다
-C) 같은 AZ 통신은 항상 유료다
-D) VPC Peering이 비활성화되었다
+A) 인바운드 트래픽에 요금이 부과되었다
+B) 같은 AZ 통신은 항상 유료다
+C) VPC Peering이 비활성화되었다
+D) 두 인스턴스가 서로 다른 AZ에 있다
 
-**정답: A**
+**정답: D**
 
-해설: 같은 리전이라도 서로 다른 AZ에 있는 인스턴스 간 통신은 양방향 모두 GB당 요금이 부과된다 — AZ가 물리적으로 분리된 데이터센터라 그 사이를 잇는 인프라 비용이 전가되기 때문이다. B는 틀렸다(인바운드는 대체로 무료), C도 틀렸다(같은 AZ 내 통신은 무료), D는 단일 VPC 내 통신과 무관하다. 비용에 민감하면 같은 AZ 내에서 통신이 완결되도록 토폴로지를 설계해야 한다.
+해설: 같은 리전이라도 서로 다른 AZ에 있는 인스턴스 간 통신은 양방향 모두 GB당 요금이 부과된다 — AZ가 물리적으로 분리된 데이터센터라 그 사이를 잇는 인프라 비용이 전가되기 때문이다. A는 틀렸다(인바운드는 대체로 무료), B도 틀렸다(같은 AZ 내 통신은 무료), C는 단일 VPC 내 통신과 무관하다. 비용에 민감하면 같은 AZ 내에서 통신이 완결되도록 토폴로지를 설계해야 한다.
 
 ---
 
@@ -153,51 +153,51 @@ D) VPC Peering이 비활성화되었다
 
 A) Interface Endpoint는 시간당 ENI 요금 + GB 처리 요금이 있어 소량 트래픽에선 NAT보다 비쌀 수 있다
 B) Interface Endpoint는 S3 전용이라 잘못 적용했다
-C) Endpoint Policy가 누락되어 추가 요금이 발생했다
-D) Secrets Manager는 Endpoint를 지원하지 않는다
+C) Secrets Manager는 Endpoint를 지원하지 않는다
+D) Endpoint Policy가 누락되어 추가 요금이 발생했다
 
 **정답: A**
 
-해설: Interface Endpoint(PrivateLink)는 서브넷에 ENI를 만들어 시간당 요금과 GB 처리 요금이 든다. 트래픽이 적으면 이 고정비가 NAT 절감액을 초과해 오히려 비싸진다. "VPC Endpoint=항상 절감"은 틀린 도식이고, 무료인 것은 S3/DDB Gateway Endpoint뿐이다. B는 틀렸고(Interface는 다양한 서비스 지원), C는 비용 원인이 아니며, D도 틀렸다(Secrets Manager는 Interface Endpoint 지원).
+해설: Interface Endpoint(PrivateLink)는 서브넷에 ENI를 만들어 시간당 요금과 GB 처리 요금이 든다. 트래픽이 적으면 이 고정비가 NAT 절감액을 초과해 오히려 비싸진다. "VPC Endpoint=항상 절감"은 틀린 도식이고, 무료인 것은 S3/DDB Gateway Endpoint뿐이다. B는 틀렸고(Interface는 다양한 서비스 지원), D는 비용 원인이 아니며, C도 틀렸다(Secrets Manager는 Interface Endpoint 지원).
 
 ---
 
 **문제 5.** 한 팀이 NLB를 운영하는데 트래픽이 특정 AZ의 타겟에 쏠리는 문제가 있다. cross-zone load balancing을 켜려는데 비용 측면에서 알아야 할 점은?
 
 A) NLB cross-zone은 기본 활성이라 변화가 없다
-B) NLB cross-zone을 켜면 AZ 간 데이터 전송료가 발생한다
-C) cross-zone은 ALB에서만 가능하다
-D) cross-zone을 켜면 가용성이 떨어진다
+B) cross-zone은 ALB에서만 가능하다
+C) cross-zone을 켜면 가용성이 떨어진다
+D) NLB cross-zone을 켜면 AZ 간 데이터 전송료가 발생한다
 
-**정답: B**
+**정답: D**
 
-해설: NLB는 cross-zone load balancing이 기본 비활성이고, 켜면 트래픽이 모든 AZ 타겟에 고르게 분산되어 균형은 좋아지지만 그 과정에서 AZ 간 데이터 전송료가 부과된다(ALB는 cross-zone 기본 활성이며 AZ 간 요금이 별도 청구되지 않는다는 차이가 있다). A는 NLB에 대해 틀렸고, C도 틀렸다(NLB도 cross-zone 지원), D는 반대로 균형이 좋아져 가용성에 유리하다.
+해설: NLB는 cross-zone load balancing이 기본 비활성이고, 켜면 트래픽이 모든 AZ 타겟에 고르게 분산되어 균형은 좋아지지만 그 과정에서 AZ 간 데이터 전송료가 부과된다(ALB는 cross-zone 기본 활성이며 AZ 간 요금이 별도 청구되지 않는다는 차이가 있다). A는 NLB에 대해 틀렸고, B도 틀렸다(NLB도 cross-zone 지원), C는 반대로 균형이 좋아져 가용성에 유리하다.
 
 ---
 
 **문제 6.** 한 회사가 50개 이상의 VPC를 확장 가능하게 중앙에서 연결·라우팅하려 한다. 비용보다 관리 편의성과 확장성이 우선일 때 적합한 것은?
 
-A) 모든 VPC를 1:1 VPC Peering으로 풀메시 연결
-B) Transit Gateway로 허브-스포크 연결
-C) 각 VPC를 인터넷으로 우회 연결
-D) 모든 VPC를 하나로 병합
+A) 모든 VPC를 하나로 병합
+B) 모든 VPC를 1:1 VPC Peering으로 풀메시 연결
+C) Transit Gateway로 허브-스포크 연결
+D) 각 VPC를 인터넷으로 우회 연결
 
-**정답: B**
+**정답: C**
 
-해설: Transit Gateway는 다수 VPC를 허브-스포크로 묶는 중앙 라우터로, GB당 데이터 처리 요금이 붙는 대신 풀메시 Peering의 관리 복잡도(N개 VPC면 N(N-1)/2개 연결)를 제거해 확장성과 관리 편의를 준다. A는 50개 VPC면 연결 수가 폭발해 관리 불가능에 가깝고, C는 보안·비용 모두 나쁘며, D는 격리·블라스트 반경 관점에서 부적절하다. "소수 VPC 저비용 연결"이면 Peering, "다수 VPC 확장 연결"이면 TGW다.
+해설: Transit Gateway는 다수 VPC를 허브-스포크로 묶는 중앙 라우터로, GB당 데이터 처리 요금이 붙는 대신 풀메시 Peering의 관리 복잡도(N개 VPC면 N(N-1)/2개 연결)를 제거해 확장성과 관리 편의를 준다. B는 50개 VPC면 연결 수가 폭발해 관리 불가능에 가깝고, D는 보안·비용 모두 나쁘며, A는 격리·블라스트 반경 관점에서 부적절하다. "소수 VPC 저비용 연결"이면 Peering, "다수 VPC 확장 연결"이면 TGW다.
 
 ---
 
 **문제 7.** 한 서비스가 사용자가 북미와 유럽에만 집중되어 있는데 CloudFront 비용을 더 줄이고 싶다. 적절한 조치는?
 
 A) 가격 클래스를 PriceClass_All로 변경
-B) 가격 클래스를 PriceClass_100(북미·유럽)으로 설정
-C) CloudFront를 제거하고 S3 직접 서빙
-D) Origin Shield를 비활성화
+B) CloudFront를 제거하고 S3 직접 서빙
+C) Origin Shield를 비활성화
+D) 가격 클래스를 PriceClass_100(북미·유럽)으로 설정
 
-**정답: B**
+**정답: D**
 
-해설: CloudFront 가격 클래스 100은 북미·유럽 엣지만 사용해 비용을 줄인다 — 사용자가 그 지역에 집중돼 있으므로 먼 지역 엣지를 쓰지 않아 지연 손해도 없다. PriceClass_All(A)은 전 세계 엣지를 써 비용이 가장 높고, C는 캐싱·무료 origin 전송 이점을 잃어 오히려 비싸질 수 있으며, D는 Origin Shield를 끄면 캐시 히트율이 떨어져 원본 요청과 비용이 늘 수 있다.
+해설: CloudFront 가격 클래스 100은 북미·유럽 엣지만 사용해 비용을 줄인다 — 사용자가 그 지역에 집중돼 있으므로 먼 지역 엣지를 쓰지 않아 지연 손해도 없다. PriceClass_All(A)은 전 세계 엣지를 써 비용이 가장 높고, B는 캐싱·무료 origin 전송 이점을 잃어 오히려 비싸질 수 있으며, C는 Origin Shield를 끄면 캐시 히트율이 떨어져 원본 요청과 비용이 늘 수 있다.
 
 ---
 

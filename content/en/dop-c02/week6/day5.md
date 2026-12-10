@@ -338,15 +338,15 @@ Observe (Container Insights / Prometheus / Security Hub)
 
 You are trying to pull an ECR Private image in an EKS cluster, but the Pod is in `ImagePullBackOff` state. Which is the most appropriate cause and fix?
 
-A) Add `ecr:GetAuthorizationToken` and `ecr:BatchGetImage` permissions to the EKS Node IAM Role, or grant ECR permissions to the ServiceAccount through IRSA. For cross-account ECR, add the source account to the ECR Repository Policy
+A) Add GPU instances to the Karpenter NodePool
 
-B) Increase the Pod CPU/memory Limit
+B) Modify the Helm Chart's values.yaml
 
-C) Add GPU instances to the Karpenter NodePool
+C) Increase the Pod CPU/memory Limit
 
-D) Modify the Helm Chart's values.yaml
+D) Add `ecr:GetAuthorizationToken` and `ecr:BatchGetImage` permissions to the EKS Node IAM Role, or grant ECR permissions to the ServiceAccount through IRSA. For cross-account ECR, add the source account to the ECR Repository Policy
 
-**Answer: A**
+**Answer: D**
 
 Explanation: `ImagePullBackOff` is first and foremost caused by insufficient image pull permission. In EKS, ECR access uses either the Node IAM Role (shared by all Pods) or IRSA (individual per-Pod permissions). For cross-account ECR, you must additionally allow the source account explicitly in the ECR Repository Policy. A typo in the image name or a nonexistent tag shows the same symptom, so also verify the URI.
 

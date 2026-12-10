@@ -446,13 +446,13 @@ Explanation: When CodeDeploy is integrated with the ASG, CodeDeploy detects when
 
 **Question 2.** What is the best way to automatically install the CodeDeploy agent on all EC2 instances and keep it up to date?
 
-A) Pre-install the agent in every AMI (update periodically with an AMI pipeline)
-B) SSM State Manager association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + a 30-day schedule
-C) Install it with a user data script (cannot be updated without changing the AMI)
-D) Run SSM Run Command daily with Lambda
+A) Install it with a user data script (cannot be updated without changing the AMI)
+B) Run SSM Run Command daily with Lambda
+C) Pre-install the agent in every AMI (update periodically with an AMI pipeline)
+D) SSM State Manager association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + a 30-day schedule
 
-**Answer: B**
-Explanation: When you define a desired state, SSM State Manager continuously maintains that state. It is installed automatically on new instances and updated to the latest version every cycle (30 days). Baking AMIs (A) requires creating a new AMI for every agent update, so the maintenance burden is high. User data (C) makes updates difficult.
+**Answer: D**
+Explanation: When you define a desired state, SSM State Manager continuously maintains that state. It is installed automatically on new instances and updated to the latest version every cycle (30 days). Baking AMIs (C) requires creating a new AMI for every agent update, so the maintenance burden is high. User data (A) makes updates difficult.
 
 ---
 

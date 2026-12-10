@@ -200,13 +200,13 @@ D) t3는 기본 unlimited 모드라 baseline(20%) 초과 사용 시 추가 비�
 
 **문제 3.** 한 개발자가 user-data에 DB 비밀번호를 박았다. 보안 감사에서 지적당한 후 가장 적절한 대안은?
 
-A) user-data를 암호화
-B) AWS Secrets Manager에 비밀번호를 저장하고, 인스턴스의 IAM Role에 `secretsmanager:GetSecretValue` 권한 부여, user-data는 부팅 시 Secrets Manager에서 가져오기
+A) AMI에 비밀번호를 박기
+B) user-data를 암호화
 C) user-data를 짧게 사용 후 삭제
-D) AMI에 비밀번호를 박기
+D) AWS Secrets Manager에 비밀번호를 저장하고, 인스턴스의 IAM Role에 `secretsmanager:GetSecretValue` 권한 부여, user-data는 부팅 시 Secrets Manager에서 가져오기
 
-**정답: B**
-해설: user-data는 IMDS에서 누구나 읽을 수 있으므로 비밀번호 저장에 부적합하다. Secrets Manager + IAM Role 패턴이 표준이다. user-data 안에는 "aws secretsmanager get-secret-value ..." 명령만 두고 실제 비밀번호는 Secrets Manager에 저장. Parameter Store의 SecureString도 가능하지만 Secrets Manager의 자동 회전 기능이 더 강력. D는 AMI도 user-data와 같은 문제(AMI 공유 시 비밀번호 유출).
+**정답: D**
+해설: user-data는 IMDS에서 누구나 읽을 수 있으므로 비밀번호 저장에 부적합하다. Secrets Manager + IAM Role 패턴이 표준이다. user-data 안에는 "aws secretsmanager get-secret-value ..." 명령만 두고 실제 비밀번호는 Secrets Manager에 저장. Parameter Store의 SecureString도 가능하지만 Secrets Manager의 자동 회전 기능이 더 강력. A는 AMI도 user-data와 같은 문제(AMI 공유 시 비밀번호 유출).
 
 ---
 
@@ -214,8 +214,8 @@ D) AMI에 비밀번호를 박기
 
 A) Spread placement group
 B) Cluster placement group + Enhanced Networking + Elastic Fabric Adapter
-C) Multi-AZ 분산 배치
-D) 다른 리전으로 분산
+C) 다른 리전으로 분산
+D) Multi-AZ 분산 배치
 
 **정답: B**
 해설: Cluster placement group은 같은 랙/스파인에 인스턴스를 배치해 인스턴스 간 latency를 < 50μs로 줄인다. Enhanced Networking(SR-IOV로 가상 NIC를 호스트 NIC에 직접 연결)과 EFA(Elastic Fabric Adapter, OS bypass로 RDMA-like 통신)를 같이 쓰면 MPI 워크로드에 최적. 단 단일 랙 장애 시 모두 죽으므로 fault tolerance가 약하다(HPC는 보통 checkpoint로 대응).
@@ -236,12 +236,12 @@ D) 배치 데이터 변환 (Spark)
 
 **문제 6.** AMI를 us-east-1에서 ap-northeast-2로 옮기려고 한다. 가장 정확한 방법은?
 
-A) AMI는 글로벌이라 자동으로 사용 가능
-B) `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`로 복사
-C) 인스턴스를 다시 만들어 새 AMI를 ap-northeast-2에서 만들기
+A) 인스턴스를 다시 만들어 새 AMI를 ap-northeast-2에서 만들기
+B) AMI는 글로벌이라 자동으로 사용 가능
+C) `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`로 복사
 D) AMI ID를 그대로 사용
 
-**정답: B**
+**정답: C**
 해설: AMI는 리전 단위로 존재한다. `CopyImage` API로 다른 리전에 복사할 수 있고, 이때 새 AMI ID가 생성되며 EBS 스냅샷도 함께 복사된다(데이터 전송 비용 발생). 암호화된 AMI는 대상 리전의 KMS 키로 재암호화된다. 시험에 자주 나오는 함정: "다른 리전에서 같은 AMI ID를 사용하려 함" → 항상 오답. 리전마다 다른 ID.
 
 ---

@@ -159,49 +159,49 @@ DR Runbook (Step Functions)
 
 **문제 1.** 한 워크로드가 "RTO 5분, RPO 초~분, 비용은 중간 수준 허용"으로 요구된다. 환경이 평소에도 떠 있어 페일오버 경로가 항상 검증된 상태여야 한다. 가장 적합한 DR 전략은?
 
-A) Backup & Restore
+A) Multi-Site Active-Active
 
 B) Warm Standby — 축소된 환경을 상시 가동, 페일오버 시 트래픽 전환 + Auto Scaling 확장
 
 C) Pilot Light
 
-D) Multi-Site Active-Active
+D) Backup & Restore
 
 **정답: B**
 
-해설: Warm Standby는 DR 리전에 운영 환경의 축소판을 항상 떠 있게 둬 RTO를 분 단위로, RPO를 초~분으로 만든다(DB 실시간 복제). 환경이 평소에도 살아 트래픽(헬스 체크·일부 read)을 처리하므로 페일오버 경로가 항상 "검증된(warm)" 상태라는 게 핵심 — "사용 안 되는 경로는 부패한다"는 위험을 막는 static stability 사상이다. Backup & Restore(A)는 RTO가 시간 단위라 너무 느리고, Pilot Light(C)는 앱 tier가 꺼져 있어 경로가 미검증이며 RTO도 더 길고, Active-Active(D)는 RTO 0이지만 비용이 최고라 "중간 비용"과 안 맞는다.
+해설: Warm Standby는 DR 리전에 운영 환경의 축소판을 항상 떠 있게 둬 RTO를 분 단위로, RPO를 초~분으로 만든다(DB 실시간 복제). 환경이 평소에도 살아 트래픽(헬스 체크·일부 read)을 처리하므로 페일오버 경로가 항상 "검증된(warm)" 상태라는 게 핵심 — "사용 안 되는 경로는 부패한다"는 위험을 막는 static stability 사상이다. Backup & Restore(D)는 RTO가 시간 단위라 너무 느리고, Pilot Light(C)는 앱 tier가 꺼져 있어 경로가 미검증이며 RTO도 더 길고, Active-Active(A)는 RTO 0이지만 비용이 최고라 "중간 비용"과 안 맞는다.
 
 ---
 
 **문제 2.** Pilot Light DR 전략의 가장 흔한 운영 위험과 그 완화책은?
 
-A) 비용이 너무 높다 — 인스턴스 타입을 줄인다
+A) 앱 tier를 꺼두는 동안 그 환경이 실제로 부팅·동작 가능한지 검증되지 않아, 정작 장애 때 실패할 수 있다 — 정기 DR drill로 발동 경로를 검증
 
-B) 앱 tier를 꺼두는 동안 그 환경이 실제로 부팅·동작 가능한지 검증되지 않아, 정작 장애 때 실패할 수 있다 — 정기 DR drill로 발동 경로를 검증
+B) 비용이 너무 높다 — 인스턴스 타입을 줄인다
 
-C) 데이터가 복제되지 않는다 — Read Replica를 추가
+C) Route 53이 페일오버를 지원하지 않는다
 
-D) Route 53이 페일오버를 지원하지 않는다
+D) 데이터가 복제되지 않는다 — Read Replica를 추가
 
-**정답: B**
+**정답: A**
 
-해설: Pilot Light는 데이터 계층(Read Replica + AMI)만 상시 살리고 앱 tier(ASG desired=0)는 꺼둔다. 그래서 그 앱 환경이 실제로 뜰 수 있는지 — AMI가 부팅되는지, IAM/보안 그룹이 맞는지 — 가 평소에 검증되지 않아, 정작 장애 때 처음 띄우다 실패하는 게 가장 흔한 위험이다. 완화책은 정기 DR drill(분기/월)로 "불씨에 불이 붙는지"를 반복 검증하는 것이며, 발동 절차를 Step Functions/SSM Runbook으로 코드화하면 검증이 쉬워진다. 비용(A)은 Pilot Light의 장점이지 위험이 아니고, 데이터는 Read Replica로 복제 중(C)이며, Route 53은 페일오버를 지원한다(D).
+해설: Pilot Light는 데이터 계층(Read Replica + AMI)만 상시 살리고 앱 tier(ASG desired=0)는 꺼둔다. 그래서 그 앱 환경이 실제로 뜰 수 있는지 — AMI가 부팅되는지, IAM/보안 그룹이 맞는지 — 가 평소에 검증되지 않아, 정작 장애 때 처음 띄우다 실패하는 게 가장 흔한 위험이다. 완화책은 정기 DR drill(분기/월)로 "불씨에 불이 붙는지"를 반복 검증하는 것이며, 발동 절차를 Step Functions/SSM Runbook으로 코드화하면 검증이 쉬워진다. 비용(B)은 Pilot Light의 장점이지 위험이 아니고, 데이터는 Read Replica로 복제 중(D)이며, Route 53은 페일오버를 지원한다(C).
 
 ---
 
 **문제 3.** Multi-Site Active-Active를 설계할 때, 두 리전이 평소 트래픽을 50:50으로 처리한다. 용량 계획에서 반드시 검증해야 할 핵심은?
 
-A) 각 리전을 평소 부하인 50% 용량으로만 잡으면 된다
+A) 두 리전 합쳐 100% 용량이면 충분하다
 
 B) 한 리전이 죽으면 남은 리전이 100%를 받아야 하므로, 각 리전을 "장애 시 전체 트래픽을 감당할 용량"으로 잡아야 한다(아니면 페일오버 직후 cascading failure)
 
-C) 용량 계획은 불필요하다 — Auto Scaling이 알아서 한다
+C) 각 리전을 평소 부하인 50% 용량으로만 잡으면 된다
 
-D) 두 리전 합쳐 100% 용량이면 충분하다
+D) 용량 계획은 불필요하다 — Auto Scaling이 알아서 한다
 
 **정답: B**
 
-해설: Active-Active에서 한 리전이 죽으면 남은 리전이 트래픽의 100%를 받아야 한다. 각 리전을 평소 부하인 50%로만 잡으면(A·D), 페일오버 직후 남은 리전이 2배 부하에 과부하로 함께 무너지는 cascading failure가 난다. 따라서 각 리전을 "혼자서도 전체 트래픽을 감당할 용량"으로 설계해야 한다 — 이것이 Active-Active 비용이 단순 2배 이상으로 비싼 이유이기도 하다. Auto Scaling(C)이 보조하지만 급격한 2배 스파이크를 즉시 흡수하지 못할 수 있어, 기본 용량 자체를 충분히 잡는 게 안전하다(static stability).
+해설: Active-Active에서 한 리전이 죽으면 남은 리전이 트래픽의 100%를 받아야 한다. 각 리전을 평소 부하인 50%로만 잡으면(C·A), 페일오버 직후 남은 리전이 2배 부하에 과부하로 함께 무너지는 cascading failure가 난다. 따라서 각 리전을 "혼자서도 전체 트래픽을 감당할 용량"으로 설계해야 한다 — 이것이 Active-Active 비용이 단순 2배 이상으로 비싼 이유이기도 하다. Auto Scaling(D)이 보조하지만 급격한 2배 스파이크를 즉시 흡수하지 못할 수 있어, 기본 용량 자체를 충분히 잡는 게 안전하다(static stability).
 
 ---
 
@@ -209,15 +209,15 @@ D) 두 리전 합쳐 100% 용량이면 충분하다
 
 A) AWS Backup Vault Lock을 Governance Mode로 설정
 
-B) AWS Backup Vault Lock을 Compliance Mode로 설정 — WORM 불변, 보존 기간 내 누구도(root 포함) 삭제 불가
+B) 백업 볼트에 IAM 정책으로 삭제 거부
 
-C) 백업 볼트에 IAM 정책으로 삭제 거부
+C) AWS Backup Vault Lock을 Compliance Mode로 설정 — WORM 불변, 보존 기간 내 누구도(root 포함) 삭제 불가
 
 D) 백업을 더 자주 수행
 
-**정답: B**
+**정답: C**
 
-해설: Backup Vault Lock의 Compliance Mode는 WORM(Write Once Read Many) 원칙을 구현해, 보존 기간 내에는 root를 포함 누구도 백업을 삭제·변경할 수 없는 진짜 불변 상태를 만든다 — 랜섬웨어의 "백업부터 삭제" 전술에 대한 마지막 보루다(S3 Object Lock Compliance Mode, SEC 17a-4 규제 스토리지와 같은 사상). Governance Mode(A)는 특정 IAM 권한자가 우회·삭제 가능해 "실수 방지" 수준이라 규제·랜섬웨어 방어엔 부족하다. IAM 거부(C)는 권한 탈취 시 변경될 수 있고, 자주 백업(D)해도 삭제되면 무용지물이다.
+해설: Backup Vault Lock의 Compliance Mode는 WORM(Write Once Read Many) 원칙을 구현해, 보존 기간 내에는 root를 포함 누구도 백업을 삭제·변경할 수 없는 진짜 불변 상태를 만든다 — 랜섬웨어의 "백업부터 삭제" 전술에 대한 마지막 보루다(S3 Object Lock Compliance Mode, SEC 17a-4 규제 스토리지와 같은 사상). Governance Mode(A)는 특정 IAM 권한자가 우회·삭제 가능해 "실수 방지" 수준이라 규제·랜섬웨어 방어엔 부족하다. IAM 거부(B)는 권한 탈취 시 변경될 수 있고, 자주 백업(D)해도 삭제되면 무용지물이다.
 
 ---
 
@@ -225,47 +225,47 @@ D) 백업을 더 자주 수행
 
 A) Active-Active — 항상 빠르게
 
-B) Backup & Restore — DR 리전에 아무것도 안 켜 비용 최소, 장애 시 IaC로 스택 배포 + 백업 복원을 자동화하면 RTO를 한두 시간으로 단축 가능
+B) Pilot Light — DB만 상시
 
 C) Warm Standby — 축소 환경 상시
 
-D) Pilot Light — DB만 상시
+D) Backup & Restore — DR 리전에 아무것도 안 켜 비용 최소, 장애 시 IaC로 스택 배포 + 백업 복원을 자동화하면 RTO를 한두 시간으로 단축 가능
 
-**정답: B**
+**정답: D**
 
-해설: Tier 3 비중요 워크로드에서 비용 최소화가 우선이면 Backup & Restore가 정답이다 — DR 리전에 인프라를 전혀 켜두지 않아 가장 싸다. 과거엔 RTO가 며칠이었지만, 전체 인프라가 IaC(CloudFormation/Terraform)로 코드화돼 있으면 "스택 배포 → 백업 복원"을 자동화해 RTO를 한두 시간으로 줄일 수 있다(불변 인프라 사상 — 데이터+코드만 있으면 재현 가능). Active-Active(A)·Warm Standby(C)·Pilot Light(D)는 모두 평소 인프라를 켜둬 비용이 더 들어 "비용 최소화"와 맞지 않는다.
+해설: Tier 3 비중요 워크로드에서 비용 최소화가 우선이면 Backup & Restore가 정답이다 — DR 리전에 인프라를 전혀 켜두지 않아 가장 싸다. 과거엔 RTO가 며칠이었지만, 전체 인프라가 IaC(CloudFormation/Terraform)로 코드화돼 있으면 "스택 배포 → 백업 복원"을 자동화해 RTO를 한두 시간으로 줄일 수 있다(불변 인프라 사상 — 데이터+코드만 있으면 재현 가능). Active-Active(A)·Warm Standby(C)·Pilot Light(B)는 모두 평소 인프라를 켜둬 비용이 더 들어 "비용 최소화"와 맞지 않는다.
 
 ---
 
 **문제 6.** AWS Backup에서 새로 만든 리소스가 백업 정책에 누락되는 일을 사람이 잊지 않고 자동으로 방지하려 한다. 표준 방법은?
 
-A) 리소스를 하나씩 백업 selection에 수동 등록
+A) Backup을 비활성화
 
 B) 태그 기반 선택(예: Backup=prod 태그) — 새 리소스가 그 태그를 다는 순간 자동으로 백업 정책 대상이 됨(정책 기반 거버넌스)
 
-C) 매일 사람이 리소스 목록을 점검
+C) 리소스를 하나씩 백업 selection에 수동 등록
 
-D) Backup을 비활성화
+D) 매일 사람이 리소스 목록을 점검
 
 **정답: B**
 
-해설: AWS Backup은 태그 기반 선택을 지원해, "Backup=prod 태그가 붙은 모든 리소스를 백업"이라는 선언적 정책을 두면 새 리소스가 그 태그를 다는 순간 자동으로 백업 대상이 된다. 이는 명령형(하나씩 등록, A·C)이 아니라 정책 기반 관리로, Kubernetes 라벨 셀렉터·IAM ABAC와 같은 사상이다 — 개발자가 백업 등록을 잊어도 태그 정책이 안전망이 된다. 거버넌스를 "사람이 빠뜨리지 않는" 방향으로 자동화하는 것이 핵심이다.
+해설: AWS Backup은 태그 기반 선택을 지원해, "Backup=prod 태그가 붙은 모든 리소스를 백업"이라는 선언적 정책을 두면 새 리소스가 그 태그를 다는 순간 자동으로 백업 대상이 된다. 이는 명령형(하나씩 등록, C·D)이 아니라 정책 기반 관리로, Kubernetes 라벨 셀렉터·IAM ABAC와 같은 사상이다 — 개발자가 백업 등록을 잊어도 태그 정책이 안전망이 된다. 거버넌스를 "사람이 빠뜨리지 않는" 방향으로 자동화하는 것이 핵심이다.
 
 ---
 
 **문제 7.** DR 발동 절차(Read Replica promote → ASG 확장 → Route 53 페일오버)를 사람의 수동 콘솔 작업이 아니라 반복 검증 가능한 형태로 만들려 한다. 가장 적합한 것은?
 
-A) 운영 매뉴얼 문서(위키)에 단계를 적어 둔다
+A) 장애 시 엔지니어가 기억에 의존해 수동 실행
 
-B) Step Functions 워크플로 또는 SSM Automation Runbook으로 발동 절차를 코드화 — 정기 DR drill로 반복 검증해 경로 부패를 방지
+B) Lambda 하나에 모든 로직을 하드코딩하고 테스트하지 않는다
 
-C) 장애 시 엔지니어가 기억에 의존해 수동 실행
+C) Step Functions 워크플로 또는 SSM Automation Runbook으로 발동 절차를 코드화 — 정기 DR drill로 반복 검증해 경로 부패를 방지
 
-D) Lambda 하나에 모든 로직을 하드코딩하고 테스트하지 않는다
+D) 운영 매뉴얼 문서(위키)에 단계를 적어 둔다
 
-**정답: B**
+**정답: C**
 
-해설: DR 발동을 Step Functions 워크플로나 SSM Automation Runbook으로 코드화하면, 절차가 결정적·재현 가능해지고 정기 DR drill로 반복 검증할 수 있다 — 이것이 Pilot Light/Warm Standby의 "사용 안 되는 페일오버 경로는 부패한다"는 위험을 막는 핵심이다. 위키 문서(A)나 기억 의존(C)은 장애 시 실수·누락을 부르고, 검증 안 된 Lambda(D)는 정작 발동 때 실패할 수 있다. DR은 "문서로 있다"가 아니라 "코드로 정기 검증된다"여야 신뢰할 수 있다.
+해설: DR 발동을 Step Functions 워크플로나 SSM Automation Runbook으로 코드화하면, 절차가 결정적·재현 가능해지고 정기 DR drill로 반복 검증할 수 있다 — 이것이 Pilot Light/Warm Standby의 "사용 안 되는 페일오버 경로는 부패한다"는 위험을 막는 핵심이다. 위키 문서(D)나 기억 의존(A)은 장애 시 실수·누락을 부르고, 검증 안 된 Lambda(B)는 정작 발동 때 실패할 수 있다. DR은 "문서로 있다"가 아니라 "코드로 정기 검증된다"여야 신뢰할 수 있다.
 
 ---
 

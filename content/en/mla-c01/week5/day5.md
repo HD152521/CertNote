@@ -238,59 +238,59 @@ Next week covers model deployment and inference — putting the trained model in
 **Question 1.** You want to run PyTorch training code on SageMaker with minimal effort, and only the transformers Python package is additionally needed. There are no system packages. What is the most suitable approach?
 
 A) Build a Docker image yourself with BYOC  
-B) Script mode + add transformers to requirements.txt in source_dir  
-C) Switch to a built-in algorithm  
+B) Switch to a built-in algorithm  
+C) Script mode + add transformers to requirements.txt in source_dir  
 D) Enable model parallelism  
 
-**Answer: B**  
-Explanation: Since you only need to add Python packages to a standard framework, script mode with requirements.txt is sufficient and Docker is not needed. A is excessive work when there are no system dependencies, C cannot use your own code, and D is a distributed strategy unrelated to adding packages.
+**Answer: C**  
+Explanation: Since you only need to add Python packages to a standard framework, script mode with requirements.txt is sufficient and Docker is not needed. A is excessive work when there are no system dependencies, B cannot use your own code, and D is a distributed strategy unrelated to adding packages.
 
 ---
 
 **Question 2.** A model with billions of parameters does not fit in single-GPU memory and hits OOM. Adding nodes with data parallelism repeats the same OOM. What is the correct solution?
 
-A) Increase the number of data-parallel GPUs further  
-B) Split and shard the model across GPUs with SageMaker model parallelism (SMP)  
+A) Split and shard the model across GPUs with SageMaker model parallelism (SMP)  
+B) Enabling Profiler makes the OOM disappear  
 C) Increase the batch size  
-D) Enabling Profiler makes the OOM disappear  
+D) Increase the number of data-parallel GPUs further  
 
-**Answer: B**  
-Explanation: OOM is a problem where the model replica does not fit on one GPU, so the model must be split across GPUs with model parallelism/sharding, and data parallelism does not solve it because it places a full replica on each GPU. A repeats the same OOM, C uses even more memory, and D is only a diagnostic tool and does not increase memory.
+**Answer: A**  
+Explanation: OOM is a problem where the model replica does not fit on one GPU, so the model must be split across GPUs with model parallelism/sharding, and data parallelism does not solve it because it places a full replica on each GPU. D repeats the same OOM, C uses even more memory, and B is only a diagnostic tool and does not increase memory.
 
 ---
 
 **Question 3.** Debugger's loss_not_decreasing rule detected a loss plateau, but training ran to the end and only incurred cost. How can you prevent the cost with automatic stopping?
 
 A) Just add more rules  
-B) Attach a StopTraining action to the rule  
+B) Change instance_type to a larger one  
 C) Switch to Profiler  
-D) Change instance_type to a larger one  
+D) Attach a StopTraining action to the rule  
 
-**Answer: B**  
-Explanation: Debugger rules by default only detect and report, so to stop automatically you must explicitly attach an action such as StopTraining. A still only reports even with more rules, C is a resource analysis tool unrelated to stopping training, and D actually increases cost.
+**Answer: D**  
+Explanation: Debugger rules by default only detect and report, so to stop automatically you must explicitly attach an action such as StopTraining. A still only reports even with more rules, C is a resource analysis tool unrelated to stopping training, and B actually increases cost.
 
 ---
 
 **Question 4.** On an imbalanced dataset where only 0.5% of transactions are fraudulent, a model is reported with "99.5% accuracy." What is the correct judgment about the evaluation?
 
-A) With 99.5% accuracy, it is an excellent model  
-B) Accuracy can be distorted by the imbalance, so re-evaluate with F1, recall, and AUC-PR  
-C) Evaluate with the regression metric RMSE  
-D) Cross-validation is unnecessary  
+A) Accuracy can be distorted by the imbalance, so re-evaluate with F1, recall, and AUC-PR  
+B) With 99.5% accuracy, it is an excellent model  
+C) Cross-validation is unnecessary  
+D) Evaluate with the regression metric RMSE  
 
-**Answer: B**  
-Explanation: With a 0.5% positive imbalance, simply predicting "everything is legitimate" yields 99.5% accuracy, so accuracy cannot be trusted and you must look at rare-positive detection ability with F1, recall, and AUC-PR. A falls into the accuracy trap, C is an error of using a regression metric for classification, and D is a wrong judgment that gives up stable evaluation.
+**Answer: A**  
+Explanation: With a 0.5% positive imbalance, simply predicting "everything is legitimate" yields 99.5% accuracy, so accuracy cannot be trusted and you must look at rare-positive detection ability with F1, recall, and AUC-PR. B falls into the accuracy trap, D is an error of using a regression metric for classification, and C is a wrong judgment that gives up stable evaluation.
 
 ---
 
 **Question 5.** You are training on an ml.p4d instance, but training is slower than expected and GPU utilization is low. What is the most appropriate diagnosis of the cause and first improvement direction?
 
 A) Look at gradients with Debugger's vanishing_gradient rule  
-B) Diagnose bottlenecks with Profiler, and if it is a data loading bottleneck, improve it with more DataLoader workers, an FSx cache, and prefetching  
-C) Enable model parallelism unconditionally  
+B) Enable model parallelism unconditionally  
+C) Diagnose bottlenecks with Profiler, and if it is a data loading bottleneck, improve it with more DataLoader workers, an FSx cache, and prefetching  
 D) Raise the learning rate by 10x  
 
-**Answer: B**  
-Explanation: Low GPU utilization and slow training are resource efficiency problems, so find the bottleneck with Profiler and, if it is a data loading bottleneck, improve the data supply pipeline to raise GPU utilization. A is a tool that looks at model tensors and is unrelated to utilization, C is an excessive measure when there is no OOM, and D only changes convergence behavior and is unrelated to improving utilization.
+**Answer: C**  
+Explanation: Low GPU utilization and slow training are resource efficiency problems, so find the bottleneck with Profiler and, if it is a data loading bottleneck, improve the data supply pipeline to raise GPU utilization. A is a tool that looks at model tensors and is unrelated to utilization, B is an excessive measure when there is no OOM, and D only changes convergence behavior and is unrelated to improving utilization.
 
 ---

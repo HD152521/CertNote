@@ -434,12 +434,12 @@ D) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인�
 **문제 2.**  
 Lambda Authorizer(TOKEN 타입)를 사용하는 API에서 같은 JWT 토큰으로 반복 호출 시 매번 Authorizer Lambda가 실행된다. 이를 최적화하는 가장 직접적인 방법은?
 
-A) Provisioned Concurrency를 Authorizer Lambda에 설정한다  
-B) Authorizer의 TTL을 0보다 크게 설정해 결과 캐싱을 활성화한다  
-C) Lambda Authorizer를 Cognito User Pool Authorizer로 교체한다  
-D) API Gateway HTTP API로 마이그레이션한다
+A) API Gateway HTTP API로 마이그레이션한다  
+B) Provisioned Concurrency를 Authorizer Lambda에 설정한다  
+C) Authorizer의 TTL을 0보다 크게 설정해 결과 캐싱을 활성화한다  
+D) Lambda Authorizer를 Cognito User Pool Authorizer로 교체한다  
 
-**정답: B**  
+**정답: C**  
 해설: TOKEN 타입 Lambda Authorizer는 토큰 값을 캐시 키로 사용해 IAM 정책 응답을 캐시한다. TTL을 0보다 크게(기본 300초) 설정하면 동일 토큰으로 오는 요청에 대해 Lambda를 다시 호출하지 않고 캐시된 정책을 반환한다. 이는 지연 시간과 Lambda 실행 비용을 모두 줄인다.
 
 ---
@@ -447,13 +447,13 @@ D) API Gateway HTTP API로 마이그레이션한다
 **문제 3.**  
 API Gateway REST API에 WAF를 적용해 SQL 인젝션 공격을 차단하려 한다. 이 API는 Regional 엔드포인트다. 올바른 구성은?
 
-A) CloudFront 앞에 WAF를 적용한다  
-B) WAF Web ACL을 API Gateway REST API에 직접 연결한다  
+A) WAF Web ACL을 API Gateway REST API에 직접 연결한다  
+B) HTTP API로 전환하고 WAF를 적용한다  
 C) Lambda Authorizer에서 SQL 인젝션 패턴을 검사한다  
-D) HTTP API로 전환하고 WAF를 적용한다
+D) CloudFront 앞에 WAF를 적용한다  
 
-**정답: B**  
-해설: Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. A는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 D는 틀리다.
+**정답: A**  
+해설: Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. D는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 B는 틀리다.
 
 ---
 
@@ -473,12 +473,12 @@ D) 캐시가 비활성화되어 있어서
 **문제 5.**  
 회사가 세 종류의 파트너(Premium: 1000 RPS, Standard: 100 RPS, Free: 10 RPS)에게 차등 API 접근을 제공하려 한다. 가장 적절한 구성은?
 
-A) 파트너별로 별도의 API Gateway REST API를 생성한다  
-B) 세 개의 사용량 플랜을 만들고 각 파트너에게 API 키를 발급해 해당 플랜에 연결한다  
-C) Lambda Authorizer에서 파트너 등급에 따라 다른 IAM 정책을 반환한다  
-D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스로틀링을 설정한다
+A) Lambda Authorizer에서 파트너 등급에 따라 다른 IAM 정책을 반환한다  
+B) 파트너별로 별도의 API Gateway REST API를 생성한다  
+C) 세 개의 사용량 플랜을 만들고 각 파트너에게 API 키를 발급해 해당 플랜에 연결한다  
+D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스로틀링을 설정한다  
 
-**정답: B**  
+**정답: C**  
 해설: 사용량 플랜은 정확히 이 목적을 위해 설계됐다. 각 등급의 스로틀링(RPS, 버스트)과 할당량(일/주/월 한도)을 별도 플랜으로 정의하고, 각 파트너의 API 키를 해당 플랜에 연결하면 된다. 하나의 API와 스테이지로 모든 파트너를 수용할 수 있다.
 
 ---
@@ -486,10 +486,10 @@ D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스�
 **문제 6.**  
 API Gateway CloudWatch 메트릭에서 `Latency`는 평균 3초이고 `IntegrationLatency`는 평균 0.1초다. 이 상황을 가장 정확하게 설명하는 것은?
 
-A) Lambda 함수가 느려서 응답 시간이 길다  
-B) DynamoDB 쿼리가 병목이다  
+A) 네트워크 레이턴시가 높다  
+B) Lambda 함수가 느려서 응답 시간이 길다  
 C) API Gateway 내부 처리(인증, 매핑, 캐시 등)에서 병목이 발생하고 있다  
-D) 네트워크 레이턴시가 높다
+D) DynamoDB 쿼리가 병목이다  
 
 **정답: C**  
 해설: `Latency(3초) - IntegrationLatency(0.1초) = 2.9초`가 API Gateway 내부에서 소비된다. Lambda Authorizer 호출, 요청/응답 매핑(VTL), 캐시 처리 등이 원인일 수 있다. IntegrationLatency가 짧다는 것은 백엔드(Lambda, DynamoDB)는 빠르다는 의미다.

@@ -168,13 +168,13 @@ SAP-C03은 지식이 아니라 **분해와 우선순위 판정의 게임**이다
 
 **문제 1.** 한 회사가 글로벌 SaaS를 운영하며 200개 AWS 계정을 가지고 있다. 보안팀이 "모든 계정에서 root 사용자의 MFA를 강제하고, S3 퍼블릭 액세스를 금지"하려고 한다. **운영 부담을 최소화**하면서 적용하려면?
 
-A) 모든 계정에 별도 IAM 정책을 배포하는 Lambda 자동화 구축
-B) AWS Organizations의 SCP로 OU 레벨에 deny 정책 적용
-C) 각 계정에서 IAM Identity Center를 활성화
-D) AWS Config Rule을 계정별로 배포해 비준수 리소스 탐지
+A) 각 계정에서 IAM Identity Center를 활성화
+B) AWS Config Rule을 계정별로 배포해 비준수 리소스 탐지
+C) 모든 계정에 별도 IAM 정책을 배포하는 Lambda 자동화 구축
+D) AWS Organizations의 SCP로 OU 레벨에 deny 정책 적용
 
-**정답: B**
-해설: 키워드는 "운영 부담 최소화" + "모든 계정에 일괄 적용". SCP는 Organizations 차원에서 한 번 적용하면 모든 계정·모든 OU에 자동 전파되며, 별도 자동화나 배포가 필요 없다. A는 Lambda 운영 부담이 크고 새 계정 추가 시 누락 가능성. C는 SSO 도구일 뿐 root MFA 강제와 무관. D는 사후 탐지일 뿐 차단이 아니며 운영 부담도 더 크다. 트레이드오프: SCP는 deny만 가능하고 권한을 부여할 수는 없으니, 권한 부여는 별도 IAM 정책 또는 Permission Set과 조합한다.
+**정답: D**
+해설: 키워드는 "운영 부담 최소화" + "모든 계정에 일괄 적용". SCP는 Organizations 차원에서 한 번 적용하면 모든 계정·모든 OU에 자동 전파되며, 별도 자동화나 배포가 필요 없다. C는 Lambda 운영 부담이 크고 새 계정 추가 시 누락 가능성. A는 SSO 도구일 뿐 root MFA 강제와 무관. B는 사후 탐지일 뿐 차단이 아니며 운영 부담도 더 크다. 트레이드오프: SCP는 deny만 가능하고 권한을 부여할 수는 없으니, 권한 부여는 별도 IAM 정책 또는 Permission Set과 조합한다.
 
 ---
 
@@ -192,13 +192,13 @@ D) 모두 Spot 인스턴스로 전환
 
 **문제 3.** 한 미디어 회사가 글로벌 사용자에게 실시간 게임 매치메이킹 서비스(WebSocket 기반)를 제공한다. 사용자가 가장 가까운 리전에 자동으로 연결되어야 하고, 리전 장애 시 **수 초 내** 다른 리전으로 페일오버되어야 한다. 어느 조합이 가장 적합한가?
 
-A) Route 53 Latency-Based Routing + Health Check
-B) CloudFront + Lambda@Edge
+A) API Gateway Regional + Custom Domain
+B) Route 53 Latency-Based Routing + Health Check
 C) Global Accelerator + Application Load Balancer
-D) API Gateway Regional + Custom Domain
+D) CloudFront + Lambda@Edge
 
 **정답: C**
-해설: 키워드는 "WebSocket(L4)" + "수 초 내 페일오버" + "글로벌 라우팅". Route 53 LBR(A)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(B)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **수 초 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. D는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다.
+해설: 키워드는 "WebSocket(L4)" + "수 초 내 페일오버" + "글로벌 라우팅". Route 53 LBR(B)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(D)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **수 초 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. A는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다.
 
 ---
 
@@ -228,13 +228,13 @@ D) Aurora Global Database + Write Forwarding
 
 **문제 6.** 한 회사가 SAP를 처음 응시한다. 모의고사에서 75% 정답률이지만 시험장에서 시간이 부족했다. 가장 효과적인 개선 전략은?
 
-A) 더 많은 서비스를 외운다
-B) 시나리오 분해 5단계 + 보기 소거 4패턴을 손에 익힌다
-C) 더 어려운 문제만 풀어본다
-D) 영어가 부담스러우니 한국어로만 본다
+A) 시나리오 분해 5단계 + 보기 소거 4패턴을 손에 익힌다
+B) 영어가 부담스러우니 한국어로만 본다
+C) 더 많은 서비스를 외운다
+D) 더 어려운 문제만 풀어본다
 
-**정답: B**
-해설: 시간 부족의 본질적 원인은 문제 해석에 너무 오래 걸리는 것이다. 75% 정답률이라는 건 지식은 충분하다는 신호이고, 손기술 부족이 병목. 5단계 분해 + 4패턴 소거 + 3-2-2 규칙을 미리 반복해서 반사신경 수준으로 만들면 시간이 단축된다. A는 이미 충분한 영역. C는 난이도 적응에는 도움이 되지만 시간 단축은 미흡. D는 한국어 번역이 어색할 때 영어 토글이 더 빠르므로 오히려 비효율.
+**정답: A**
+해설: 시간 부족의 본질적 원인은 문제 해석에 너무 오래 걸리는 것이다. 75% 정답률이라는 건 지식은 충분하다는 신호이고, 손기술 부족이 병목. 5단계 분해 + 4패턴 소거 + 3-2-2 규칙을 미리 반복해서 반사신경 수준으로 만들면 시간이 단축된다. C는 이미 충분한 영역. D는 난이도 적응에는 도움이 되지만 시간 단축은 미흡. B는 한국어 번역이 어색할 때 영어 토글이 더 빠르므로 오히려 비효율.
 
 ---
 

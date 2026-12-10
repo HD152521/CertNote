@@ -225,60 +225,60 @@ In the next lesson we look at debugging and profiling, which examine whether tra
 
 **Question 1.** The model to train fits comfortably in single-GPU memory, but the dataset is so large that training on one GPU would take days. What is the most suitable distributed strategy?
 
-A) Model parallelism to split the model across multiple GPUs  
-B) Data parallelism to distribute batches across multiple GPUs/nodes and all-reduce the gradients  
-C) Reduce the batch size to 1  
+A) Reduce the batch size to 1  
+B) Model parallelism to split the model across multiple GPUs  
+C) Data parallelism to distribute batches across multiple GPUs/nodes and all-reduce the gradients  
 D) Move training to CPU  
 
-**Answer: B**  
-Explanation: When the model fits on the GPU but training is slow, it is a throughput problem, so data parallelism distributes data across multiple machines to increase speed almost linearly. A is a strategy for when the model does not fit and is therefore unnecessary, C actually slows things down, and D is a wrong choice that gives up GPU acceleration.
+**Answer: C**  
+Explanation: When the model fits on the GPU but training is slow, it is a throughput problem, so data parallelism distributes data across multiple machines to increase speed almost linearly. B is a strategy for when the model does not fit and is therefore unnecessary, A actually slows things down, and D is a wrong choice that gives up GPU acceleration.
 
 ---
 
 **Question 2.** You want to train a 7-billion-parameter model but run out of memory (OOM) on a single GPU. Adding nodes with data parallelism does not solve it. What is the fundamental solution?
 
-A) Double the number of data-parallel GPUs  
-B) Use SageMaker model parallelism (SMP) to split and shard the model parameters and optimizer state across multiple GPUs  
-C) Lower the learning rate  
-D) Reduce the number of epochs  
+A) Lower the learning rate  
+B) Reduce the number of epochs  
+C) Use SageMaker model parallelism (SMP) to split and shard the model parameters and optimizer state across multiple GPUs  
+D) Double the number of data-parallel GPUs  
 
-**Answer: B**  
-Explanation: OOM is a problem where the model replica itself does not fit on one GPU, and data parallelism does not solve it because it places a full replica on each GPU. You must split the model across GPUs with model parallelism/sharding. A repeats the same OOM, and C and D are unrelated to memory usage.
+**Answer: C**  
+Explanation: OOM is a problem where the model replica itself does not fit on one GPU, and data parallelism does not solve it because it places a full replica on each GPU. You must split the model across GPUs with model parallelism/sharding. D repeats the same OOM, and A and B are unrelated to memory usage.
 
 ---
 
 **Question 3.** In data parallelism, increasing the number of GPUs has increased the effective batch size. What commonly needs to be adjusted along with it?
 
-A) Model architecture  
-B) Learning rate (for example, scaled to match the batch increase)  
+A) Learning rate (for example, scaled to match the batch increase)  
+B) Model architecture  
 C) S3 bucket Region  
 D) IAM role  
 
-**Answer: B**  
-Explanation: When data parallelism enlarges the effective batch, leaving the learning rate unchanged can hurt convergence, so the learning rate is usually adjusted together (linear scaling, etc.). A has no reason to change regardless of the distributed strategy, and C and D are settings unrelated to training convergence.
+**Answer: A**  
+Explanation: When data parallelism enlarges the effective batch, leaving the learning rate unchanged can hurt convergence, so the learning rate is usually adjusted together (linear scaling, etc.). B has no reason to change regardless of the distributed strategy, and C and D are settings unrelated to training convergence.
 
 ---
 
 **Question 4.** All-reduce communication between many GPU nodes has become a bottleneck, reducing the scaling efficiency of distributed training. Which AWS offering provides low-latency, high-bandwidth communication between nodes?
 
 A) Elastic Fabric Adapter (EFA)  
-B) Amazon SQS  
-C) CloudFront  
+B) CloudFront  
+C) Amazon SQS  
 D) Route 53  
 
 **Answer: A**  
-Explanation: EFA is a low-latency, high-bandwidth network interface for HPC and distributed training that reduces the all-reduce communication bottleneck between nodes on p4d/p5 and similar instances. B is a message queue, C is a CDN, and D is DNS, all unrelated to GPU-to-GPU communication in distributed training.
+Explanation: EFA is a low-latency, high-bandwidth network interface for HPC and distributed training that reduces the all-reduce communication bottleneck between nodes on p4d/p5 and similar instances. C is a message queue, B is a CDN, and D is DNS, all unrelated to GPU-to-GPU communication in distributed training.
 
 ---
 
 **Question 5.** You want to supply large training datasets to multiple GPU nodes with high throughput to reduce the data loading bottleneck. Which service is appropriate?
 
 A) Single-object GET from S3 at every step  
-B) FSx for Lustre high-performance parallel file system to cache and serve S3 data  
-C) DynamoDB table scan  
-D) A single EBS volume attached to only one node  
+B) DynamoDB table scan  
+C) A single EBS volume attached to only one node  
+D) FSx for Lustre high-performance parallel file system to cache and serve S3 data  
 
-**Answer: B**  
-Explanation: FSx for Lustre is a high-throughput parallel file system integrated with S3 that quickly supplies large training datasets to multiple nodes, reducing the loading bottleneck. A has low throughput because of single-object calls, C is an analytics-unsuitable NoSQL database, and D is for a single node only, so it cannot supply data in a distributed way.
+**Answer: D**  
+Explanation: FSx for Lustre is a high-throughput parallel file system integrated with S3 that quickly supplies large training datasets to multiple nodes, reducing the loading bottleneck. A has low throughput because of single-object calls, B is an analytics-unsuitable NoSQL database, and C is for a single node only, so it cannot supply data in a distributed way.
 
 ---

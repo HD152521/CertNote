@@ -261,37 +261,37 @@ Partition Placement Group은 HDFS의 rack awareness와 정확히 매핑된다. H
 
 **문제 1.** 한 회사가 야간 ETL 배치에 c5.4xlarge 100대를 4시간 운영한다. 비용을 최대로 절감하면서 SLA(다음날 09시까지 완료)를 만족하려면? 단, 일부 인스턴스가 중간에 회수돼도 작업은 재시작 가능.
 
-A) 100대 On-Demand
+A) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
 B) 100대 3-year RI
-C) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
-D) 50대 RI + 50대 Spot
+C) 50대 RI + 50대 Spot
+D) 100대 On-Demand
 
-**정답: C**
+**정답: A**
 해설: 키워드는 "야간만 4시간" + "최대 절감" + "SLA에 여유" + "재시작 가능". RI(B)는 24시간 가동 가정이라 야간만 사용 시 손해. Spot Fleet에 다양한 패밀리를 섞으면 한 패밀리 capacity 부족 시 다른 것으로 대체되어 회수율 낮음. `price-capacity-optimized`는 가격과 capacity를 동시 최적화. 단일 패밀리만 쓰면 그 패밀리 전체가 부족해질 때 Spot 회수가 한꺼번에 발생, SLA 위협. Trade-off: Spot은 평균 70% 할인이지만 2분 경고 후 회수 가능, stateful 워크로드 부적합.
 
 ---
 
 **문제 2.** 한 핀테크 production DB가 RDS io1으로 운영되고 있다. 비용을 줄이면서 latency를 개선하려면?
 
-A) gp3로 다운그레이드
+A) Aurora로 마이그레이션
 B) io2 Block Express로 전환 (r5b 인스턴스 패밀리)
-C) Aurora로 마이그레이션
-D) gp2로 전환
+C) gp2로 전환
+D) gp3로 다운그레이드
 
 **정답: B**
-해설: io2 Block Express는 같은 IOPS에서 io1보다 약 30% 저렴 + sub-millisecond latency. NVMe over Fabrics 기반의 새 백엔드. 단 r5b/x2idn 같은 특정 인스턴스 패밀리에서만 활성화되므로 인스턴스 패밀리도 같이 변경 필요. A·D는 IOPS 한계로 production DB에 부적합. C는 큰 변경.
+해설: io2 Block Express는 같은 IOPS에서 io1보다 약 30% 저렴 + sub-millisecond latency. NVMe over Fabrics 기반의 새 백엔드. 단 r5b/x2idn 같은 특정 인스턴스 패밀리에서만 활성화되므로 인스턴스 패밀리도 같이 변경 필요. D·C는 IOPS 한계로 production DB에 부적합. A는 큰 변경.
 
 ---
 
 **문제 3.** 한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 수 초 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.
 
-A) ALB + Route 53 Failover
-B) NLB + Route 53 Health Check
+A) NLB + Route 53 Health Check
+B) ALB + Route 53 Failover
 C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge
 
 **정답: C**
-해설: 키워드는 "정적 IP" + "MQTT(L4)" + "수 초 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. A·B는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
+해설: 키워드는 "정적 IP" + "MQTT(L4)" + "수 초 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
 
 ---
 

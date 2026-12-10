@@ -288,24 +288,24 @@ EOF
 
 **Question 1.** Of 100 configuration values, 10 are DB passwords that need automatic rotation every 30 days, and the remaining 90 are ordinary settings such as host names and environment flags. What is the cost-optimal configuration?
 
-A) All 100 in Secrets Manager ($40/month)
+A) 100 in Parameter Store Standard + a custom rotation script ($0/month but no rotation)
 B) 10 in Secrets Manager + 90 in Parameter Store Standard ($4/month)
-C) 100 in Parameter Store Advanced ($5/month)
-D) 100 in Parameter Store Standard + a custom rotation script ($0/month but no rotation)
+C) All 100 in Secrets Manager ($40/month)
+D) 100 in Parameter Store Advanced ($5/month)
 
 **Answer: B**
-Explanation: The optimum is Secrets Manager for only the 10 that need automatic rotation ($0.40 each per month = $4/month) and Parameter Store Standard (free) for the remaining 90. D has the lowest cost but lacks automatic rotation and therefore fails the requirement.
+Explanation: The optimum is Secrets Manager for only the 10 that need automatic rotation ($0.40 each per month = $4/month) and Parameter Store Standard (free) for the remaining 90. A has the lowest cost but lacks automatic rotation and therefore fails the requirement.
 
 ---
 
 **Question 2.** You granted `secretsmanager:GetSecretValue` to the CodeBuild Service Role but get an "AccessDenied" error. What is the most likely cause and fix?
 
-A) Exceeding a Secrets Manager service quota → request a limit increase from Support
-B) The secret is encrypted with a CMK → add `kms:Decrypt` for that CMK to the Service Role
-C) buildspec version is 0.1 → change it to 0.2
-D) Subnet misconfiguration → disable VPC mode
+A) buildspec version is 0.1 → change it to 0.2
+B) Exceeding a Secrets Manager service quota → request a limit increase from Support
+C) Subnet misconfiguration → disable VPC mode
+D) The secret is encrypted with a CMK → add `kms:Decrypt` for that CMK to the Service Role
 
-**Answer: B**
+**Answer: D**
 Explanation: A secret encrypted with a CMK (Customer Managed Key) triggers a separate KMS API call at the decryption step after GetSecretValue. If the Service Role lacks `kms:Decrypt` for that KMS call, AccessDenied occurs. When you use an AWS managed key, this permission is implicitly allowed.
 
 ---

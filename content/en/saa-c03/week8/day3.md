@@ -274,27 +274,27 @@ Explanation: For a mobile client to call the S3 API directly, it needs IAM crede
 
 **Question 2.** A company wants its employees to log into a SaaS app via the company's Okta SAML SSO. What is the most suitable configuration?
 
-A) IAM Identity Center
-B) Register Okta as a SAML IdP in a Cognito User Pool
-C) Cognito Identity Pool alone
-D) ALB authentication + OIDC
+A) Register Okta as a SAML IdP in a Cognito User Pool
+B) ALB authentication + OIDC
+C) IAM Identity Center
+D) Cognito Identity Pool alone
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The "users SSO into a SaaS app" scenario is standardly Cognito User Pool + an external SAML IdP (Okta/Azure AD/AD FS). IAM Identity Center (A) is for employees to SSO into the AWS console/CLI, not for authenticating external app users. C can't stand alone because it has no user directory. D is partially possible as front-of-ALB authentication, but the canonical SaaS auth pattern is User Pool + SAML.
+Explanation: The "users SSO into a SaaS app" scenario is standardly Cognito User Pool + an external SAML IdP (Okta/Azure AD/AD FS). IAM Identity Center (C) is for employees to SSO into the AWS console/CLI, not for authenticating external app users. D can't stand alone because it has no user directory. B is partially possible as front-of-ALB authentication, but the canonical SaaS auth pattern is User Pool + SAML.
 
 ---
 
 **Question 3.** An API Gateway HTTP API needs to verify JWTs issued by a Cognito User Pool. What is the most suitable approach?
 
-A) Verify directly on every request with a Lambda Authorizer
-B) Configure a JWT Authorizer (specify the Cognito User Pool issuer + Audience)
-C) Use IAM Auth
-D) Use an API Key
+A) Use IAM Auth
+B) Use an API Key
+C) Verify directly on every request with a Lambda Authorizer
+D) Configure a JWT Authorizer (specify the Cognito User Pool issuer + Audience)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: HTTP APIs have a native JWT Authorizer, and if you set the Cognito User Pool's issuer URL and App Client ID (audience), it automatically handles JWKS caching + signature verification + claim checks. A Lambda Authorizer (A) is possible but burdensome because you'd have to write the JWKS caching and verification code yourself. C and D are unrelated to JWT verification.
+Explanation: HTTP APIs have a native JWT Authorizer, and if you set the Cognito User Pool's issuer URL and App Client ID (audience), it automatically handles JWKS caching + signature verification + claim checks. A Lambda Authorizer (C) is possible but burdensome because you'd have to write the JWKS caching and verification code yourself. A and B are unrelated to JWT verification.
 
 ---
 
@@ -313,14 +313,14 @@ Explanation: AdminUserGlobalSignOut immediately invalidates all of that user's r
 
 **Question 5.** A company wants to allow only company-domain emails (`@mycompany.com`) at sign-up. What is the most appropriate approach?
 
-A) Validate the email domain in a PreSignUp Lambda Trigger and throw an exception on mismatch
+A) Just show the user an informational message
 B) Block it with an IAM policy
-C) A PostAuthentication Lambda Trigger
-D) Just show the user an informational message
+C) Validate the email domain in a PreSignUp Lambda Trigger and throw an exception on mismatch
+D) A PostAuthentication Lambda Trigger
 
-**Answer: A**
+**Answer: C**
 
-Explanation: A PreSignUp Lambda Trigger is invoked right before sign-up, so it can validate the email domain and throw an exception to block sign-up when it doesn't match. B can't affect the user sign-up flow. C runs after authentication, so sign-up is already complete. D has no enforcement power. Users coming in from an external IdP also invoke PreSignUp, so you can block them the same way.
+Explanation: A PreSignUp Lambda Trigger is invoked right before sign-up, so it can validate the email domain and throw an exception to block sign-up when it doesn't match. B can't affect the user sign-up flow. D runs after authentication, so sign-up is already complete. A has no enforcement power. Users coming in from an external IdP also invoke PreSignUp, so you can block them the same way.
 
 ---
 
@@ -339,14 +339,14 @@ Explanation: The Migrate User Trigger was designed for exactly this scenario. Th
 
 **Question 7.** A company wants to automatically require MFA for login attempts from risky IPs, regions, or devices. What is the most suitable feature?
 
-A) GuardDuty
-B) Adaptive Authentication in Cognito Advanced Security Features
+A) Adaptive Authentication in Cognito Advanced Security Features
+B) An IAM MFA policy
 C) A WAF Rate-based Rule
-D) An IAM MFA policy
+D) GuardDuty
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Adaptive Authentication in Cognito Advanced Security uses ML to evaluate the risk of a login attempt, assigns a risk score, and automatically requires additional MFA at Medium or above (or blocks at High). GuardDuty (A) is AWS account/resource threat detection, not user-authentication threat detection. C is traffic rate limiting, and D is for IAM users (employees), not app users.
+Explanation: Adaptive Authentication in Cognito Advanced Security uses ML to evaluate the risk of a login attempt, assigns a risk score, and automatically requires additional MFA at Medium or above (or blocks at High). GuardDuty (D) is AWS account/resource threat detection, not user-authentication threat detection. C is traffic rate limiting, and B is for IAM users (employees), not app users.
 
 ---
 

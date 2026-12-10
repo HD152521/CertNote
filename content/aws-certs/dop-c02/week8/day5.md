@@ -68,27 +68,27 @@ D) 전체 인프라를 Terraform으로 마이그레이션해 CloudFormation Expo
 
 **문제 4.** 한 회사가 신규 출시된 AWS Bedrock 모델을 CloudFormation에 코드화하려는데 일부 deep feature가 아직 CFN 지원이 안 됨을 확인했다. 그 부분만 Custom Resource Lambda로 처리하려 한다. 운영 안정성을 위해 가장 중요한 설계 요소는?
 
-A) Lambda 메모리와 타임아웃을 넉넉히 할당해 처리 속도를 높이고 실행 안정성을 확보
-B) 모든 분기에서 ResponseURL에 PUT 응답 + PhysicalResourceId 유지 + 장시간 작업은 isComplete 패턴
-C) Lambda 호출 비용을 줄이도록 호출 빈도와 실행 시간을 최적화하고 요금 모니터링 설정
-D) Provider Lambda를 배포할 Region을 스택과 같은 Region 또는 비용이 낮은 Region으로 선택
+A) 모든 분기에서 ResponseURL에 PUT 응답 + PhysicalResourceId 유지 + 장시간 작업은 isComplete 패턴
+B) Lambda 호출 비용을 줄이도록 호출 빈도와 실행 시간을 최적화하고 요금 모니터링 설정
+C) Provider Lambda를 배포할 Region을 스택과 같은 Region 또는 비용이 낮은 Region으로 선택
+D) Lambda 메모리와 타임아웃을 넉넉히 할당해 처리 속도를 높이고 실행 안정성을 확보
 
-**정답: B**
+**정답: A**
 
-해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 최대 1시간 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음) 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표. 오답 분석: A) 처리 속도에는 영향을 주지만 ResponseURL 응답 누락 시 Stack이 최대 1시간 묶이는 핵심 위험과는 무관 / C) 부수적 비용 항목일 뿐 Custom Resource의 응답 프로토콜·PhysicalResourceId 안정성 같은 운영 안정성 요소가 아님 / D) 자원 위치 결정 요소일 뿐 CFN이 Stack을 멈추거나 자원을 교체하는 실패 모드와 직접 관련이 없음
+해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 최대 1시간 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음) 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표. 오답 분석: D) 처리 속도에는 영향을 주지만 ResponseURL 응답 누락 시 Stack이 최대 1시간 묶이는 핵심 위험과는 무관 / B) 부수적 비용 항목일 뿐 Custom Resource의 응답 프로토콜·PhysicalResourceId 안정성 같은 운영 안정성 요소가 아님 / C) 자원 위치 결정 요소일 뿐 CFN이 Stack을 멈추거나 자원을 교체하는 실패 모드와 직접 관련이 없음
 
 ---
 
 **문제 5.** 한 SaaS가 200개 마이크로서비스에 같은 패턴(Lambda + DynamoDB + API Gateway + X-Ray + CloudWatch Alarm)을 CDK로 배포한다. 보안팀이 새 정책("모든 Lambda는 reserved concurrency 100 이하, 모든 DynamoDB는 point-in-time recovery 활성")을 적용하려 한다. 200개 서비스 코드를 수정하지 않고 일관 강제하려면?
 
-A) 200개 서비스 코드를 팀별로 직접 수정해 reserved concurrency·PITR 설정을 추가한다
-B) 자체 L3 Construct(`StandardLambdaApiPattern`)로 표준화하고 CDK Aspects·cdk-nag·CFN Hooks로 합성·배포 시점에 다층 검증한다
+A) Service Catalog에 승인 제품으로 등록해 팀이 그 제품만 쓰도록 안내한다
+B) 200개 서비스 코드를 팀별로 직접 수정해 reserved concurrency·PITR 설정을 추가한다
 C) IAM 정책으로 reserved concurrency 값과 DynamoDB PITR 구성을 강제한다
-D) Service Catalog에 승인 제품으로 등록해 팀이 그 제품만 쓰도록 안내한다
+D) 자체 L3 Construct(`StandardLambdaApiPattern`)로 표준화하고 CDK Aspects·cdk-nag·CFN Hooks로 합성·배포 시점에 다층 검증한다
 
-**정답: B**
+**정답: D**
 
-해설: 거버넌스의 다층 방어 — (1) 자체 L3 Construct로 정책을 코드 한 곳에 응집, (2) Aspects/cdk-nag로 합성(synth) 시점에 위반 차단 → CI 파이프라인의 이른 시점 피드백, (3) Hooks로 배포 시점 변경 사전 차단 → 정책 우회 변경도 막힘. 한 계층만으론 우회 가능(예: L3 안 쓰고 직접 L2 사용 → Aspects가 잡음). IAM(C)은 무관, Service Catalog(D)는 자가 서비스 등록이지 정책 강제 아님. K8s OPA Gatekeeper의 admission control + Helm chart 표준화와 같은 패턴. 오답 분석: A) 일관성을 사람에 의존하고 누락·드리프트가 불가피하며 정책 변경 때마다 200곳을 반복 수정
+해설: 거버넌스의 다층 방어 — (1) 자체 L3 Construct로 정책을 코드 한 곳에 응집, (2) Aspects/cdk-nag로 합성(synth) 시점에 위반 차단 → CI 파이프라인의 이른 시점 피드백, (3) Hooks로 배포 시점 변경 사전 차단 → 정책 우회 변경도 막힘. 한 계층만으론 우회 가능(예: L3 안 쓰고 직접 L2 사용 → Aspects가 잡음). IAM(C)은 무관, Service Catalog(A)는 자가 서비스 등록이지 정책 강제 아님. K8s OPA Gatekeeper의 admission control + Helm chart 표준화와 같은 패턴. 오답 분석: B) 일관성을 사람에 의존하고 누락·드리프트가 불가피하며 정책 변경 때마다 200곳을 반복 수정
 
 ---
 
@@ -107,64 +107,64 @@ D) 배포 Lambda의 timeout 부족
 
 **문제 7.** 한 SaaS가 CDK Aspects를 도입해 모든 S3에 암호화 강제, 모든 RDS에 multi-AZ 강제, 모든 Lambda에 dead letter queue 강제, 모든 ALB에 WAF 연결 강제 등 30개 cdk-nag 룰을 prod에 한 번에 적용했더니 빌드가 1200개 위반으로 실패해 모든 배포가 멈췄다. 적절한 도입 전략은?
 
-A) 30개 룰을 모두 비활성화하고 보안 점검은 분기별 수동 리뷰 회의로 진행
-B) 30개 룰을 enforce 상태로 유지한 채 1200개 위반을 한 번에 일괄 수정하는 작업 진행
+A) 30개 룰을 prod 환경에만 enforce로 적용하고 dev/staging 환경은 대상에서 제외
+B) 30개 룰을 모두 비활성화하고 보안 점검은 분기별 수동 리뷰 회의로 진행
 C) 모든 룰을 warning으로 시작해 위반을 측정하고 우선순위 5개부터 enforce 후 분기마다 확대
-D) 30개 룰을 prod 환경에만 enforce로 적용하고 dev/staging 환경은 대상에서 제외
+D) 30개 룰을 enforce 상태로 유지한 채 1200개 위반을 한 번에 일괄 수정하는 작업 진행
 
 **정답: C**
 
-해설: 거버넌스 도구 도입의 일반 원칙 — 한 번에 모든 정책 강제는 운영 마비. 단계적 도입이 표준. (1) Warning으로 측정, (2) 우선순위 룰 점진 enforce, (3) 기존 위반 해소 시간 부여. 보안 우선순위는 데이터(암호화), 가용성(multi-AZ), 노출(public access)순. 30개 룰을 한 번에는 절대 안 됨. 2022년 SaaS의 cdk-nag NIST 800-53 Rev5 룰셋 1200개 위반 사고와 같은 패턴. Aspects/Hooks/Config Rules/OPA 모두 같은 graceful rollout 권장. 오답 분석: A) 빌드는 통과하지만 암호화·multi-AZ·WAF 같은 보안 거버넌스를 통째로 포기하는 것이라 본래 목적과 정반대 / B) 모든 배포가 멈춘 상태로 광범위한 동시 수정을 강행해 회귀·다운타임 위험이 큼 / D) 정작 위반이 가장 많은 prod에 한 번에 강제하는 셈이라 prod 배포가 그대로 마비됨
+해설: 거버넌스 도구 도입의 일반 원칙 — 한 번에 모든 정책 강제는 운영 마비. 단계적 도입이 표준. (1) Warning으로 측정, (2) 우선순위 룰 점진 enforce, (3) 기존 위반 해소 시간 부여. 보안 우선순위는 데이터(암호화), 가용성(multi-AZ), 노출(public access)순. 30개 룰을 한 번에는 절대 안 됨. 2022년 SaaS의 cdk-nag NIST 800-53 Rev5 룰셋 1200개 위반 사고와 같은 패턴. Aspects/Hooks/Config Rules/OPA 모두 같은 graceful rollout 권장. 오답 분석: B) 빌드는 통과하지만 암호화·multi-AZ·WAF 같은 보안 거버넌스를 통째로 포기하는 것이라 본래 목적과 정반대 / D) 모든 배포가 멈춘 상태로 광범위한 동시 수정을 강행해 회귀·다운타임 위험이 큼 / A) 정작 위반이 가장 많은 prod에 한 번에 강제하는 셈이라 prod 배포가 그대로 마비됨
 
 ---
 
 **문제 8.** 한 핀테크가 자회사 매각으로 5개 자식 AWS 계정을 Organizations에서 제거했더니 StackSets로 배포된 베이스라인 Stack이 자동 삭제되면서 그 안의 CloudTrail Trail이 사라졌고 매각 직전 90일치 감사 로그가 유실됐다. 재발 방지를 위한 가장 정확한 조합은?
 
-A) AWS Organizations 사용을 중단하고 각 계정을 독립 단위로 따로 관리하는 구조로 전환
-B) RetainStacksOnAccountRemoval=true + 감사 리소스 DeletionPolicy: Retain + 로그 중앙 Log Archive 전송
-C) 계정 매각 시점에 운영자가 감사 로그를 수동으로 내려받아 별도 위치에 백업
-D) 베이스라인 StackSet을 비활성화하고 각 멤버 계정에 템플릿을 개별 배포
+A) RetainStacksOnAccountRemoval=true + 감사 리소스 DeletionPolicy: Retain + 로그 중앙 Log Archive 전송
+B) 계정 매각 시점에 운영자가 감사 로그를 수동으로 내려받아 별도 위치에 백업
+C) 베이스라인 StackSet을 비활성화하고 각 멤버 계정에 템플릿을 개별 배포
+D) AWS Organizations 사용을 중단하고 각 계정을 독립 단위로 따로 관리하는 구조로 전환
 
-**정답: B**
+**정답: A**
 
-해설: 다층 방어. (1) RetainStacksOnAccountRemoval=true: OU 이탈 시 Stack 자체 보존, (2) DeletionPolicy: Retain: 어떤 경로의 Stack 삭제에도 리소스 보존, (3) 중앙 Log Archive: 멤버 계정 사라져도 로그 보존. 셋 다 같이 해야 안전. 한 가지만으론 우회 경로 있음(RetainStacksOnAccountRemoval만 켜고 Stack 안의 리소스 DeletionPolicy 기본=Delete면 Stack 삭제 시 리소스 사라짐). Control Tower의 Log Archive 계정 패턴이 이 권고의 구현. 감사 로그는 단일 계정에 의존하면 안 됨. 오답 분석: A) 자동 정리 트리거는 사라지지만 멀티 계정 거버넌스 자체를 포기하는 과도한 대응이고 감사 로그 보존 문제도 해결하지 못함 / C) 사람이 잊거나 시점을 놓치면 그대로 유실되는 일회성 절차라 재발 방지가 되지 못함 / D) 자동 삭제는 피하지만 신규 계정 베이스라인 배포가 멈춰 거버넌스 공백이 생김
+해설: 다층 방어. (1) RetainStacksOnAccountRemoval=true: OU 이탈 시 Stack 자체 보존, (2) DeletionPolicy: Retain: 어떤 경로의 Stack 삭제에도 리소스 보존, (3) 중앙 Log Archive: 멤버 계정 사라져도 로그 보존. 셋 다 같이 해야 안전. 한 가지만으론 우회 경로 있음(RetainStacksOnAccountRemoval만 켜고 Stack 안의 리소스 DeletionPolicy 기본=Delete면 Stack 삭제 시 리소스 사라짐). Control Tower의 Log Archive 계정 패턴이 이 권고의 구현. 감사 로그는 단일 계정에 의존하면 안 됨. 오답 분석: D) 자동 정리 트리거는 사라지지만 멀티 계정 거버넌스 자체를 포기하는 과도한 대응이고 감사 로그 보존 문제도 해결하지 못함 / B) 사람이 잊거나 시점을 놓치면 그대로 유실되는 일회성 절차라 재발 방지가 되지 못함 / C) 자동 삭제는 피하지만 신규 계정 베이스라인 배포가 멈춰 거버넌스 공백이 생김
 
 ---
 
 **문제 9.** 한 회사가 매주 새 환경(고객별 sandbox 5개)을 추가하는데 그때마다 운영자가 CodePipeline 정의를 손으로 수정하고 CFN으로 파이프라인을 재배포한다. 자동화하려면 가장 적절한 도구는?
 
-A) 일반 CodePipeline을 유지하면서 운영 스크립트로 파이프라인 정의를 직접 갱신
+A) Lambda 함수가 새 환경을 감지해 CodePipeline 정의를 API로 자동 갱신하는 구성
 B) CDK Pipelines selfMutation: true + 환경 목록을 설정 파일로 읽어 Stage를 동적 생성
-C) Lambda 함수가 새 환경을 감지해 CodePipeline 정의를 API로 자동 갱신하는 구성
-D) Terraform으로 파이프라인과 환경별 리소스를 선언적으로 관리하는 구성
+C) Terraform으로 파이프라인과 환경별 리소스를 선언적으로 관리하는 구성
+D) 일반 CodePipeline을 유지하면서 운영 스크립트로 파이프라인 정의를 직접 갱신
 
 **정답: B**
 
-해설: self-mutation = 파이프라인이 첫 Stage에서 자기 자신 update. CDK 코드에서 환경 목록을 동적 처리하면 새 환경 추가가 코드 commit 한 번으로 자동 반영. 일반 CodePipeline(A)은 정의와 실행이 분리되어 파이프라인 수정에 별도 도구 필요. Lambda 자가 갱신(C)은 가능하지만 멱등성/실패처리 자체 구현 부담. Terraform(D)도 가능하지만 CDK Pipelines의 self-mutation이 가장 native. GitOps "파이프라인도 코드" 원칙의 가장 깔끔한 AWS 구현.
+해설: self-mutation = 파이프라인이 첫 Stage에서 자기 자신 update. CDK 코드에서 환경 목록을 동적 처리하면 새 환경 추가가 코드 commit 한 번으로 자동 반영. 일반 CodePipeline(D)은 정의와 실행이 분리되어 파이프라인 수정에 별도 도구 필요. Lambda 자가 갱신(A)은 가능하지만 멱등성/실패처리 자체 구현 부담. Terraform(C)도 가능하지만 CDK Pipelines의 self-mutation이 가장 native. GitOps "파이프라인도 코드" 원칙의 가장 깔끔한 AWS 구현.
 
 ---
 
 **문제 10.** 500 계정 환경에서 GuardDuty가 어떤 계정에서 비활성화되어 있는지 실시간 평가하고 자동으로 재활성화하라는 보안팀 요구가 있다. 가장 적절한 다층 구성은?
 
-A) StackSets Drift Detection을 주기적으로 실행해 GuardDuty 비활성화 여부를 확인하는 구성
-B) StackSets 배포 + Org Conformance Pack으로 guardduty-enabled-centralized 평가 + SSM Automation 재활성화 + Security Hub 집계
+A) 운영자가 콘솔에서 매일 계정별로 GuardDuty 활성 상태를 점검하고 수동으로 활성화
+B) StackSets Drift Detection을 주기적으로 실행해 GuardDuty 비활성화 여부를 확인하는 구성
 C) Lambda 한 개가 500개 계정을 순회하며 GuardDuty 상태를 직접 확인하고 활성화를 호출
-D) 운영자가 콘솔에서 매일 계정별로 GuardDuty 활성 상태를 점검하고 수동으로 활성화
+D) StackSets 배포 + Org Conformance Pack으로 guardduty-enabled-centralized 평가 + SSM Automation 재활성화 + Security Hub 집계
 
-**정답: B**
+**정답: D**
 
-해설: 세 도구의 역할 분리 — StackSets(예방, 자원 배포), Config Rules(감지, 평가), SSM Automation(수정, 자동 복원), Security Hub(가시성, 집계). StackSets Drift(A)는 비주기/수동 트리거이고 자동 수정 안 됨 → 실시간 단독 솔루션 불가. 단일 Lambda(C)는 멱등성/스케일/실패처리 자체 구현. Conformance Pack은 Org 전체에 Config Rules를 일관 배포하는 묶음으로 멀티 계정 평가의 표준. 4단 구성이 NIST SP 800-204C의 "policy-as-code with continuous monitoring and remediation" 권고의 구현. 오답 분석: D) 실시간 평가가 불가능하고 사람 의존이라 비활성화와 재활성화 사이 노출 구간이 길어짐
+해설: 세 도구의 역할 분리 — StackSets(예방, 자원 배포), Config Rules(감지, 평가), SSM Automation(수정, 자동 복원), Security Hub(가시성, 집계). StackSets Drift(B)는 비주기/수동 트리거이고 자동 수정 안 됨 → 실시간 단독 솔루션 불가. 단일 Lambda(C)는 멱등성/스케일/실패처리 자체 구현. Conformance Pack은 Org 전체에 Config Rules를 일관 배포하는 묶음으로 멀티 계정 평가의 표준. 4단 구성이 NIST SP 800-204C의 "policy-as-code with continuous monitoring and remediation" 권고의 구현. 오답 분석: A) 실시간 평가가 불가능하고 사람 의존이라 비활성화와 재활성화 사이 노출 구간이 길어짐
 
 ---
 
 **문제 11.** 한 회사가 prod CloudFormation Stack에서 `'{{resolve:secretsmanager:prod/db:SecretString:password}}'`로 RDS 비밀번호를 주입했다. 보안팀이 Secrets Manager에서 비밀번호를 회전했더니 RDS에 적용되지 않고 다음 Stack 업데이트 시점에야 반영되는 것을 확인했다. 자동 동기화하려면?
 
-A) 동적 참조 문법을 다른 패턴으로 변경 — `{{resolve:...}}`는 배포 시점 fetch 메커니즘이라 어떤 변형을 써도 회전된 시크릿을 RDS에 자동 반영하지 못함
-B) 동적 참조는 fetch 메커니즘이지 동기화가 아님. `AWS::SecretsManager::SecretTargetAttachment`로 RDS와 Secrets Manager 연결 + Secrets Manager Rotation Lambda 설정(`enable-rotation`) — Lambda가 회전 시 RDS의 MasterUserPassword API로 직접 갱신하고 새 secret version으로 전환. CloudFormation은 회전 인프라만 정의
-C) 보안팀이 회전 때마다 RDS 비밀번호를 수동 동기화 — 사람이 두 시스템을 맞추는 절차라 누락·시점 지연이 불가피하고 zero-downtime도 보장되지 않음
-D) 회전 시 Lambda를 임시로 호출해 RDS를 갱신 — 방향은 맞지만 SecretTargetAttachment 연결과 관리형 회전 설정 없이 일회성 호출로는 지속적 자동 동기화가 성립하지 않음
+A) 보안팀이 회전 때마다 RDS 비밀번호를 수동 동기화 — 사람이 두 시스템을 맞추는 절차라 누락·시점 지연이 불가피하고 zero-downtime도 보장되지 않음
+B) 회전 시 Lambda를 임시로 호출해 RDS를 갱신 — 방향은 맞지만 SecretTargetAttachment 연결과 관리형 회전 설정 없이 일회성 호출로는 지속적 자동 동기화가 성립하지 않음
+C) 동적 참조는 fetch 메커니즘이지 동기화가 아님. `AWS::SecretsManager::SecretTargetAttachment`로 RDS와 Secrets Manager 연결 + Secrets Manager Rotation Lambda 설정(`enable-rotation`) — Lambda가 회전 시 RDS의 MasterUserPassword API로 직접 갱신하고 새 secret version으로 전환. CloudFormation은 회전 인프라만 정의
+D) 동적 참조 문법을 다른 패턴으로 변경 — `{{resolve:...}}`는 배포 시점 fetch 메커니즘이라 어떤 변형을 써도 회전된 시크릿을 RDS에 자동 반영하지 못함
 
-**정답: B**
+**정답: C**
 
 해설: 동적 참조의 본질을 이해하는 문제. `{{resolve:...}}`는 Stack 배포 시점에 외부 시스템에서 fetch → 임시 주입하는 메커니즘이지 시크릿 변경 자동 추적 도구가 아님. RDS 비밀번호 자동 회전은 별도 인프라 필요: (1) SecretTargetAttachment로 시크릿-DB 연결, (2) Rotation Lambda(또는 Secrets Manager 관리형 회전)로 주기적 회전, (3) Lambda가 RDS API로 새 비밀번호 적용. Drift Detection도 시크릿 변경 안 잡으므로 EventBridge로 회전 이벤트 별도 추적. 동적 참조 자체는 평문 보호 측면에서 여전히 유효.
 
@@ -172,12 +172,12 @@ D) 회전 시 Lambda를 임시로 호출해 RDS를 갱신 — 방향은 맞지�
 
 **문제 12.** 한 회사가 다음 요건을 모두 만족하는 IaC 운영 표준을 정하려 한다: (1) 모든 prod 변경에 사람 한 단계 확인, (2) 의도치 않은 RDS 교체 차단, (3) 신규 멤버 계정에 베이스라인 자동, (4) prod CFN 변경의 보안 정책 사전 차단, (5) 신규 출시 AWS 서비스 빠른 코드화, (6) 200 마이크로서비스의 공통 패턴 일관 강제. 각 요건에 가장 적절한 도구 매핑은?
 
-A) (1) IAM 정책으로 승인 흐름 대체, (2) IAM Deny로 RDS 교체 차단, (3) 계정별 IAM 베이스라인 수동 부여, (4) SCP로 사전 차단, (5) IAM 정책으로 커스텀 로직 처리, (6) IAM 정책 템플릿 공유
+A) (1)~(6) 전부 Terraform의 plan 검토, lifecycle 설정, 워크스페이스, Sentinel 정책, 외부 프로바이더, 공통 모듈로 통일
 B) (1) 승인 Lambda, (2) RDS 교체 감시 Lambda, (3) 신규 계정 설정 Lambda, (4) 검증 Lambda, (5) 커스텀 처리 Lambda, (6) 공통 패턴 생성 Lambda를 직접 구현
-C) (1) ManualApproval + ChangeSet 검토, (2) UpdateReplacePolicy=Snapshot + Stack Policy, (3) Service-managed StackSets, (4) CloudFormation Hooks, (5) Custom Resource Provider, (6) 자체 L3 Construct + cdk-nag
-D) (1)~(6) 전부 Terraform의 plan 검토, lifecycle 설정, 워크스페이스, Sentinel 정책, 외부 프로바이더, 공통 모듈로 통일
+C) (1) IAM 정책으로 승인 흐름 대체, (2) IAM Deny로 RDS 교체 차단, (3) 계정별 IAM 베이스라인 수동 부여, (4) SCP로 사전 차단, (5) IAM 정책으로 커스텀 로직 처리, (6) IAM 정책 템플릿 공유
+D) (1) ManualApproval + ChangeSet 검토, (2) UpdateReplacePolicy=Snapshot + Stack Policy, (3) Service-managed StackSets, (4) CloudFormation Hooks, (5) Custom Resource Provider, (6) 자체 L3 Construct + cdk-nag
 
-**정답: C**
+**정답: D**
 
 해설: 시험 시나리오의 종합 정답. 각 요건이 다른 도구를 가리키고, 한 가지 도구로 모두 풀려는 시도(A/B/D)는 거버넌스 미숙. Week 8 전체 학습의 도구 매핑 — (1) ChangeSet+Approval = 변경 통제, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = 다층 변경 보호, (3) StackSets Service-managed AutoDeployment = 멀티 계정 fan-out, (4) Hooks = 사전 차단(admission control), (5) Custom Resource = 라이프사이클 엔진 확장, (6) CDK L3 + Aspects = 코드 재사용 + 합성 시점 검증. 도구는 문제별로 다르고 추상화 계층 × 거버넌스 범위 × 변경 시점의 세 축에서 가장 적절한 도구 선택.
 

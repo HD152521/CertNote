@@ -193,60 +193,60 @@ Bedrock 과 Amazon Q 는 성격이 다르다. Bedrock 은 "내가 직접 생성�
 
 **문제 1.** 인텐트와 슬롯 개념을 사용해 고객 문의를 처리하는 대화형 챗봇/음성봇을 만들려 한다. 가장 적합한 서비스는?
 
-A) Amazon Kendra  
-B) Amazon Lex  
-C) Amazon Forecast  
-D) Amazon Polly  
+A) Amazon Polly  
+B) Amazon Kendra  
+C) Amazon Lex  
+D) Amazon Forecast  
 
-**정답: B**  
-해설: Lex는 인텐트(의도)와 슬롯(필요 정보) 기반으로 챗봇·음성봇을 구축하는 서비스다. A는 문서 검색, C는 시계열 예측, D는 음성 합성으로 대화형 봇 구축과는 다르다.
+**정답: C**  
+해설: Lex는 인텐트(의도)와 슬롯(필요 정보) 기반으로 챗봇·음성봇을 구축하는 서비스다. B는 문서 검색, D는 시계열 예측, A는 음성 합성으로 대화형 봇 구축과는 다르다.
 
 ---
 
 **문제 2.** 직원이 사내 위키·PDF·SharePoint에 흩어진 문서를 자연어 질문으로 검색해 정확한 답의 위치를 찾게 하려 한다. 가장 적합한 서비스는?
 
-A) Amazon Comprehend  
-B) Amazon Translate  
-C) Amazon Kendra  
-D) Amazon Personalize  
+A) Amazon Personalize  
+B) Amazon Kendra  
+C) Amazon Translate  
+D) Amazon Comprehend  
 
-**정답: C**  
-해설: Kendra는 ML 기반 기업 내부 검색으로, 여러 소스에 흩어진 문서를 색인해 자연어 질문에 정확한 답 위치를 제공한다. A는 텍스트 의미 분석, B는 번역, D는 추천으로 검색이 본업이 아니다.
+**정답: B**  
+해설: Kendra는 ML 기반 기업 내부 검색으로, 여러 소스에 흩어진 문서를 색인해 자연어 질문에 정확한 답 위치를 제공한다. D는 텍스트 의미 분석, C는 번역, A는 추천으로 검색이 본업이 아니다.
 
 ---
 
 **문제 3.** 사용자의 과거 행동을 바탕으로 "좋아할 만한 상품"을 실시간으로 추천하려 한다. 적합한 서비스는?
 
-A) Amazon Forecast  
-B) Amazon Personalize  
+A) Amazon Personalize  
+B) Amazon Forecast  
 C) Amazon Lex  
 D) Amazon Textract  
 
-**정답: B**  
-해설: Personalize는 Amazon닷컴의 추천 기술을 서비스화한 실시간 개인화 추천 시스템이다. A(Forecast)는 시계열 수치 예측이고, C는 챗봇, D는 문서 추출로 추천과 무관하다.
+**정답: A**  
+해설: Personalize는 Amazon닷컴의 추천 기술을 서비스화한 실시간 개인화 추천 시스템이다. B(Forecast)는 시계열 수치 예측이고, C는 챗봇, D는 문서 추출로 추천과 무관하다.
 
 ---
 
 **문제 4.** 개발자가 IDE 안에서 코드 생성·설명·디버깅과 AWS 관련 질문에 대한 도움을 즉시 받고 싶다. 가장 적합한 것은?
 
-A) Amazon Q Developer  
-B) Amazon Q Business  
-C) Amazon Forecast  
-D) Amazon Comprehend  
+A) Amazon Comprehend  
+B) Amazon Q Developer  
+C) Amazon Q Business  
+D) Amazon Forecast  
 
-**정답: A**  
-해설: Q Developer는 개발자용 생성형 비서로 코드 작성·설명·디버깅과 AWS 작업을 지원한다. B(Q Business)는 사내 데이터 기반 업무용 비서로 대상이 다르다. C는 예측, D는 NLP로 코딩 지원과 무관하다.
+**정답: B**  
+해설: Q Developer는 개발자용 생성형 비서로 코드 작성·설명·디버깅과 AWS 작업을 지원한다. C(Q Business)는 사내 데이터 기반 업무용 비서로 대상이 다르다. D는 예측, A는 NLP로 코딩 지원과 무관하다.
 
 ---
 
 **문제 5.** 직접 챗봇을 설계·개발하지 않고, 사내 데이터에 연결해 직원 질문에 근거와 함께 답하는 "완성형 업무용 생성형 비서"를 바로 도입하려 한다. 가장 적합한 것은?
 
-A) Amazon Bedrock  
-B) Amazon Q Business  
-C) Amazon SageMaker  
-D) Amazon Lex  
+A) Amazon Lex  
+B) Amazon Bedrock  
+C) Amazon Q Business  
+D) Amazon SageMaker  
 
-**정답: B**  
-해설: Q Business는 사내 데이터에 연결되는 완제품형 생성형 업무 비서로, 직접 개발 없이 바로 쓸 수 있다. A(Bedrock)는 직접 앱을 만드는 빌딩 블록이고, C는 모델 학습 플랫폼, D는 직접 구축하는 챗봇 서비스로 "즉시 도입"과는 거리가 있다.
+**정답: C**  
+해설: Q Business는 사내 데이터에 연결되는 완제품형 생성형 업무 비서로, 직접 개발 없이 바로 쓸 수 있다. B(Bedrock)는 직접 앱을 만드는 빌딩 블록이고, D는 모델 학습 플랫폼, A는 직접 구축하는 챗봇 서비스로 "즉시 도입"과는 거리가 있다.
 
 ---

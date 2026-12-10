@@ -205,12 +205,12 @@ Tomorrow is a comprehensive review that ties all of Week 5 (responsible AI princ
 **Question 1.** "Which data was this model trained on, and what transformations did it go through?" You must be able to track this. What data governance concept does this describe?
 
 A) Data Lineage/Provenance  
-B) Data Compression  
-C) Model Deployment Speed  
-D) Network Bandwidth  
+B) Model Deployment Speed  
+C) Network Bandwidth  
+D) Data Compression  
 
 **Answer: A**  
-Explanation: Tracking where data came from and what processing it underwent is data lineage (provenance). This is core to post-incident tracing of copyright, bias, and regulatory violations. B·C·D are unrelated to data governance's origin-tracking concept.
+Explanation: Tracking where data came from and what processing it underwent is data lineage (provenance). This is core to post-incident tracing of copyright, bias, and regulatory violations. D·B·C are unrelated to data governance's origin-tracking concept.
 
 ---
 
@@ -228,13 +228,13 @@ Explanation: CloudTrail records all API calls, enabling "who did what" audit and
 
 **Question 3.** The best explanation of the CloudTrail and CloudWatch difference is?
 
-A) CloudTrail tracks "who did what" (audit), CloudWatch tracks "how is the system functioning" (performance metrics)  
-B) They're completely identical  
-C) CloudTrail trains models, CloudWatch encrypts data  
-D) CloudWatch exclusively does API call audit  
+A) They're completely identical  
+B) CloudTrail tracks "who did what" (audit), CloudWatch tracks "how is the system functioning" (performance metrics)  
+C) CloudWatch exclusively does API call audit  
+D) CloudTrail trains models, CloudWatch encrypts data  
 
-**Answer: A**  
-Explanation: CloudTrail is API audit and tracking, CloudWatch is metrics-based operational monitoring. B wrongly treats them as identical. C means neither service does those things. D is backwards — CloudTrail does audit.
+**Answer: B**  
+Explanation: CloudTrail is API audit and tracking, CloudWatch is metrics-based operational monitoring. A wrongly treats them as identical. D means neither service does those things. C is backwards — CloudTrail does audit.
 
 ---
 

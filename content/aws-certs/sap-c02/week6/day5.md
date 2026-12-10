@@ -250,13 +250,13 @@ A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)�
 
 **문제 1.** 한 대형 유통회사가 800대 물리 서버(앱 서버 700대 + Oracle DB 서버 100대)를 6개월 안에 AWS로 이전해야 한다. Oracle을 Aurora PostgreSQL로 교체하고, 앱 서버는 빠르게 EC2로 이전한다. 가장 적합한 도구 조합은?
 
-A) MGN (모두) + RDS Oracle (DB)
-B) MGN (앱 700대) + DMS+SCT (Oracle DB 100대 → Aurora PG)
-C) App2Container (전체) + DMS (DB)
-D) Refactor Spaces (모두) + Babelfish (DB)
+A) Refactor Spaces (모두) + Babelfish (DB)
+B) App2Container (전체) + DMS (DB)
+C) MGN (앱 700대) + DMS+SCT (Oracle DB 100대 → Aurora PG)
+D) MGN (모두) + RDS Oracle (DB)
 
-**정답: B**
-해설: 앱 서버 700대 = Rehost → MGN (블록 레벨 복제, 코드 변경 없음). Oracle DB 100대 → Aurora PG = Replatform → DMS(데이터 복제) + SCT(이종 엔진 스키마·PL/SQL 변환). A는 Oracle 라이선스 비용 지속으로 TCO 개선 없음. C는 A2C가 앱 서버만 대상이고 DB 서버는 적합하지 않음. D는 Refactor Spaces는 모놀리식→마이크로서비스 도구이고, Babelfish는 SQL Server 호환(Oracle 비지원).
+**정답: C**
+해설: 앱 서버 700대 = Rehost → MGN (블록 레벨 복제, 코드 변경 없음). Oracle DB 100대 → Aurora PG = Replatform → DMS(데이터 복제) + SCT(이종 엔진 스키마·PL/SQL 변환). D는 Oracle 라이선스 비용 지속으로 TCO 개선 없음. B는 A2C가 앱 서버만 대상이고 DB 서버는 적합하지 않음. A는 Refactor Spaces는 모놀리식→마이크로서비스 도구이고, Babelfish는 SQL Server 호환(Oracle 비지원).
 
 ---
 
@@ -274,13 +274,13 @@ D) Retire (폐기)
 
 **문제 3.** 한 금융회사가 SQL Server 위의 .NET Framework 4.6 앱을 코드 변경 최소화로 AWS 이전 + SQL Server 라이선스 제거를 원한다. 개발 인력이 부족해 대규모 코드 재작성은 불가하다. 가장 현실적인 조합은?
 
-A) Porting Assistant로 .NET Core 포팅 + RDS PostgreSQL
+A) DMS+SCT (DB) + Refactor Spaces (앱)
 B) App2Container로 컨테이너화 + RDS SQL Server
 C) Aurora PostgreSQL Babelfish (DB) + MGN (앱 서버 EC2)
-D) DMS+SCT (DB) + Refactor Spaces (앱)
+D) Porting Assistant로 .NET Core 포팅 + RDS PostgreSQL
 
 **정답: C**
-해설: 코드 변경 최소 + SQL Server 라이선스 제거 = Babelfish. .NET 앱이 SQL Server 드라이버로 Babelfish에 연결하면 T-SQL이 그대로 작동한다. 앱 서버는 MGN으로 EC2 Rehost(코드 변경 없음). A는 Porting Assistant로 .NET Core 포팅 = 코드 수정 필요 (인력 부족 조건 불충족). B는 SQL Server 라이선스 지속 (목표 불충족). D는 SCT 변환 공수 + Refactor Spaces 개발 비용 발생.
+해설: 코드 변경 최소 + SQL Server 라이선스 제거 = Babelfish. .NET 앱이 SQL Server 드라이버로 Babelfish에 연결하면 T-SQL이 그대로 작동한다. 앱 서버는 MGN으로 EC2 Rehost(코드 변경 없음). D는 Porting Assistant로 .NET Core 포팅 = 코드 수정 필요 (인력 부족 조건 불충족). B는 SQL Server 라이선스 지속 (목표 불충족). A는 SCT 변환 공수 + Refactor Spaces 개발 비용 발생.
 
 ---
 
@@ -298,13 +298,13 @@ D) Cost Explorer + Trusted Advisor
 
 **문제 5.** VMware Cloud on AWS(Relocate)로 500대 VM을 이전한 후 6개월 경과. VMware 라이선스 비용이 여전히 높다. 다음 단계는?
 
-A) VMware/AWS와 VMC 구독 라이선스를 재협상해 호스트 단가를 낮춘다 (아키텍처는 그대로 유지)
-B) MGN으로 VMC VM을 EC2 네이티브로 이전 (Relocate → Rehost)
-C) 500대 VM을 모두 즉시 Lambda + DynamoDB로 Refactor해 서버리스로 재설계한다
+A) MGN으로 VMC VM을 EC2 네이티브로 이전 (Relocate → Rehost)
+B) 500대 VM을 모두 즉시 Lambda + DynamoDB로 Refactor해 서버리스로 재설계한다
+C) VMware/AWS와 VMC 구독 라이선스를 재협상해 호스트 단가를 낮춘다 (아키텍처는 그대로 유지)
 D) VMC를 그대로 유지하고 Compute Optimizer로 Right-Sizing만 수행해 비용을 재검토한다
 
-**정답: B**
-해설: Relocate → Rehost는 클라우드 여정의 자연스러운 다음 단계다. VMC는 온프레 VMware를 AWS로 빠르게 이전하는 중간 단계다. 네이티브 EC2로 이전하면 VMware 라이선스를 제거할 수 있다. MGN은 VMC 위에서 실행 중인 VM에서도 Agent를 설치해 동작한다. C는 즉각 Refactor는 대규모 개발 비용과 기간이 필요해 "다음 단계"로 적합하지 않다.
+**정답: A**
+해설: Relocate → Rehost는 클라우드 여정의 자연스러운 다음 단계다. VMC는 온프레 VMware를 AWS로 빠르게 이전하는 중간 단계다. 네이티브 EC2로 이전하면 VMware 라이선스를 제거할 수 있다. MGN은 VMC 위에서 실행 중인 VM에서도 Agent를 설치해 동작한다. B는 즉각 Refactor는 대규모 개발 비용과 기간이 필요해 "다음 단계"로 적합하지 않다.
 
 ---
 
@@ -334,12 +334,12 @@ D) ADS Agentless Collector (vCenter 가상 어플라이언스)
 
 **문제 8.** MySQL 5.7 → Aurora MySQL 2.x(MySQL 5.7 호환) 마이그레이션을 한다. 스토어드 프로시저가 100개 있다. DMS와 SCT 중 무엇이 필요한가?
 
-A) DMS + SCT 모두 (MySQL도 이종으로 간주)
-B) DMS만 (동종 엔진, 스키마 변환 불필요)
+A) DMS만 (동종 엔진, 스키마 변환 불필요)
+B) DMS + SCT 모두 (MySQL도 이종으로 간주)
 C) SCT만 (스토어드 프로시저 변환)
 D) MGN으로 MySQL 서버 통째로
 
-**정답: B**
+**정답: A**
 해설: MySQL → Aurora MySQL = 동종 엔진(MySQL 호환). SCT는 이종 엔진 간 스키마·코드 변환 도구다. Aurora MySQL은 MySQL 5.7/8.0과 호환되므로 MySQL의 스토어드 프로시저, 트리거, 뷰가 대부분 그대로 작동한다. DMS만으로 Full Load + CDC 진행하면 된다. D는 MGN이 기술적으로 가능하지만 DB 이전에 DMS 사용이 Best Practice(트랜잭션 정합성 보장).
 
 ---
@@ -382,10 +382,10 @@ D) DRS로 AWS EC2를 소스로, 온프레미스를 DR 대상으로 구성 (역�
 
 **문제 12.** 한 회사가 Well-Architected 마이그레이션 리뷰를 받았다. "마이그레이션·현대화 영역에서 DB 마이그레이션 중 다운타임을 최소화하는 설계가 누락됐다"는 지적을 받았다. Oracle DB 10TB를 Aurora PostgreSQL로 이전하면서 다운타임을 2시간 이내로 맞추는 Best Practice 설계는?
 
-A) Oracle Dump → S3 → Aurora 임포트 (Full Load만)
+A) Aurora를 Oracle과 동일 서버에 설치해 실시간 복제
 B) Oracle Data Pump로 초기 이전 + 이후 DMS CDC로 변경분 동기화 → Lag 수 초 시 짧은 다운타임으로 전환
-C) Aurora를 Oracle과 동일 서버에 설치해 실시간 복제
-D) Snowball Edge로 오프라인 이전 후 전환
+C) Snowball Edge로 오프라인 이전 후 전환
+D) Oracle Dump → S3 → Aurora 임포트 (Full Load만)
 
 **정답: B**
-해설: 최소 다운타임 DB 마이그레이션의 표준 패턴: (1) SCT로 스키마 변환, (2) DMS Full Load로 기존 10TB 데이터 이전(원본 운영 유지), (3) Full Load 완료 후 DMS CDC로 변경분 지속 적용, (4) Replication Lag이 수 초로 줄면 → 앱 짧게 중단 → 마지막 CDC 반영 → Aurora로 연결 전환. 총 다운타임: 수분~수십 분. A는 Full Load만이라 10TB 이전 중 원본의 모든 쓰기가 누락되어 다운타임이 이전 시간 전체(수십 시간)가 됨. D는 Snowball은 S3 데이터 이전이고 DB 직접 지원 안 함.
+해설: 최소 다운타임 DB 마이그레이션의 표준 패턴: (1) SCT로 스키마 변환, (2) DMS Full Load로 기존 10TB 데이터 이전(원본 운영 유지), (3) Full Load 완료 후 DMS CDC로 변경분 지속 적용, (4) Replication Lag이 수 초로 줄면 → 앱 짧게 중단 → 마지막 CDC 반영 → Aurora로 연결 전환. 총 다운타임: 수분~수십 분. D는 Full Load만이라 10TB 이전 중 원본의 모든 쓰기가 누락되어 다운타임이 이전 시간 전체(수십 시간)가 됨. C는 Snowball은 S3 데이터 이전이고 DB 직접 지원 안 함.

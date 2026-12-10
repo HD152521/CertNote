@@ -193,12 +193,12 @@ In the next post we enter the "training" stage of this lifecycle, looking at whe
 
 **Question 1.** Which fact, emphasized by Google's "Hidden Technical Debt in ML Systems" paper, is also reflected in the MLA-C01 exam composition?
 
-A) Model training code makes up more than 80% of an ML system  
-B) Model training code is less than 5% of an ML system, and data, serving, monitoring, and infrastructure are most of it  
-C) ML systems are easier to maintain than ordinary software  
-D) Once an ML model is deployed, no retraining is needed  
+A) ML systems are easier to maintain than ordinary software  
+B) Model training code makes up more than 80% of an ML system  
+C) Once an ML model is deployed, no retraining is needed  
+D) Model training code is less than 5% of an ML system, and data, serving, monitoring, and infrastructure are most of it  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The paper pointed out that in a real ML system, model training code is less than 5%, and the other 95% is data collection, validation, serving, monitoring, and infrastructure. This is why MLA-C01 assigns more than half to data preparation (28%) and monitoring (24%). A training code share of 80% is the opposite, ML is harder to maintain because of data dependencies, and models must be retrained because of drift.
 
 ---

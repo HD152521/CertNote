@@ -618,46 +618,46 @@ Why the other options are wrong: A violates the security requirement. In C, Lamb
 
 **Question 2.** What is the difference between `syncPolicy.automated.selfHeal: true` and `syncPolicy.automated.prune: true` in an ArgoCD Application?
 
-A) selfHeal deletes resources removed from Git from the cluster, and prune restores drift  
-B) selfHeal restores manually changed drift in the cluster to the Git state, and prune deletes resources removed from Git from the cluster as well  
+A) selfHeal restores manually changed drift in the cluster to the Git state, and prune deletes resources removed from Git from the cluster as well  
+B) selfHeal recovers from node failures, and prune restarts Pods  
 C) The two options have the same function  
-D) selfHeal recovers from node failures, and prune restarts Pods  
+D) selfHeal deletes resources removed from Git from the cluster, and prune restores drift  
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `selfHeal` is the feature by which ArgoCD automatically reverts to the Git state when someone modifies the cluster directly with `kubectl edit` or `kubectl patch`. `prune` is the feature that, when a particular manifest file is deleted from the Git repository, also deletes the K8s resources created from that file from the cluster. The two options are independent and must each be enabled.
 
-Why the other options are wrong: A swaps the roles of selfHeal and prune. C: they are entirely different features. D confuses them with Kubernetes' own feature (liveness probe).
+Why the other options are wrong: D swaps the roles of selfHeal and prune. C: they are entirely different features. B confuses them with Kubernetes' own feature (liveness probe).
 
 ---
 
 **Question 3.** Which of the following is NOT a required step when setting up IRSA (IAM Roles for Service Accounts)?
 
-A) Register the EKS cluster's OIDC Provider URL in IAM  
-B) Specify the OIDC Provider as the Federated Principal in the IAM Role's Trust Policy  
-C) Add the `eks.amazonaws.com/role-arn` annotation to the Kubernetes ServiceAccount  
-D) Attach the IAM Role to an EC2 Instance Profile  
+A) Attach the IAM Role to an EC2 Instance Profile  
+B) Add the `eks.amazonaws.com/role-arn` annotation to the Kubernetes ServiceAccount  
+C) Specify the OIDC Provider as the Federated Principal in the IAM Role's Trust Policy  
+D) Register the EKS cluster's OIDC Provider URL in IAM  
 
-**Answer: D**
+**Answer: A**
 
 Explanation: IRSA does not use an EC2 Instance Profile. The core of IRSA is OIDC federation: EKS issues the ServiceAccount token as a JWT, and the Pod's AWS SDK uses this token to call STS `AssumeRoleWithWebIdentity`. An Instance Profile is a legacy approach that applies to the entire node.
 
-Why the other options are wrong: A, B, and C are all required steps of IRSA. Register the OIDC Provider (A) → set the Trust Policy (B) → add the SA annotation (C) → the Pod automatically performs STS AssumeRole.
+Why the other options are wrong: D, C, and B are all required steps of IRSA. Register the OIDC Provider (D) → set the Trust Policy (C) → add the SA annotation (B) → the Pod automatically performs STS AssumeRole.
 
 ---
 
 **Question 4.** What is the most important architectural difference between Karpenter and Cluster Autoscaler (CA)?
 
-A) Karpenter supports only ECS  
-B) CA calls the EC2 API directly, and Karpenter adds nodes through an ASG  
-C) Karpenter calls the EC2 Fleet API directly to choose, in real time, an instance type that fits the Pending Pods' needs, while CA uses only the instance types of pre-configured ASGs  
+A) CA calls the EC2 API directly, and Karpenter adds nodes through an ASG  
+B) Karpenter calls the EC2 Fleet API directly to choose, in real time, an instance type that fits the Pending Pods' needs, while CA uses only the instance types of pre-configured ASGs  
+C) Karpenter supports only ECS  
 D) CA does not support Spot Instances  
 
-**Answer: C**
+**Answer: B**
 
 Explanation: Karpenter's core innovation is bypassing ASGs. CA must add nodes through an ASG, so it can use only the instance types predefined in the ASG. Karpenter calls the EC2 Fleet API directly, so it chooses in real time, from dozens of instance types, the one that best fits the Pending Pods' requirements. As a result, provisioning is also much faster with Karpenter (minutes vs seconds).
 
-Why the other options are wrong: A: Karpenter is EKS-only. B has the explanation reversed. D: CA also supports Spot ASGs, but in a different way.
+Why the other options are wrong: C: Karpenter is EKS-only. A has the explanation reversed. D: CA also supports Spot ASGs, but in a different way.
 
 ---
 
@@ -678,16 +678,16 @@ Why the other options are wrong: A is not a Helm concept. In C, Helm does not su
 
 **Question 6.** When several Pods are Pending in an EKS cluster, how does Karpenter provision nodes?
 
-A) Adds nodes of the single instance type specified in advance by the administrator  
-B) Analyzes the Pending Pods' resource requests, Node Selectors, and Affinity to choose the optimal instance type, and provisions directly through the EC2 Fleet API  
-C) Increases the node count by one at a time through an ASG  
-D) Runs serverless Pods using a Fargate profile  
+A) Runs serverless Pods using a Fargate profile  
+B) Increases the node count by one at a time through an ASG  
+C) Analyzes the Pending Pods' resource requests, Node Selectors, and Affinity to choose the optimal instance type, and provisions directly through the EC2 Fleet API  
+D) Adds nodes of the single instance type specified in advance by the administrator  
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Karpenter analyzes the Pending Pods in a batch and finds the combination of instance types that can schedule all the Pods on the fewest nodes. This scheduling-aware characteristic is the heart of Karpenter. CA reacts Pod by Pod, but Karpenter optimizes the whole set of Pending Pods together.
 
-Why the other options are wrong: A is how CA behaves. C is CA's gradual ASG-based expansion. D: Fargate is a separate serverless option unrelated to Karpenter.
+Why the other options are wrong: D is how CA behaves. B is CA's gradual ASG-based expansion. A: Fargate is a separate serverless option unrelated to Karpenter.
 
 ---
 

@@ -258,60 +258,60 @@ Tomorrow we move from security to cost — how to run ML workloads cheaply.
 
 **Question 1.** Even though the training job's execution role was granted `s3:GetObject` on the training data bucket, Access Denied occurs when reading a KMS-encrypted object. What is the most appropriate solution?
 
-A) Switch the bucket to public  
-B) Grant the execution role `kms:Decrypt` on the KMS key, and also allow that role in the key policy  
+A) Grant the execution role `kms:Decrypt` on the KMS key, and also allow that role in the key policy  
+B) Switch the bucket to public  
 C) Turn off S3 versioning  
 D) Increase the instance type  
 
-**Answer: B**  
-Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, KMS key decryption permission is required, so you grant `kms:Decrypt` to the role and make sure the key policy permits it. If the default key policy (account-root delegation) is kept, the role's IAM policy is enough; if that statement was removed or access is cross-account, the key policy must also name the role. B works in either configuration. A worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
+**Answer: A**  
+Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, KMS key decryption permission is required, so you grant `kms:Decrypt` to the role and make sure the key policy permits it. If the default key policy (account-root delegation) is kept, the role's IAM policy is enough; if that statement was removed or access is cross-account, the key policy must also name the role. A works in either configuration. B worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
 
 ---
 
 **Question 2.** Regulatory requirements say both the model artifact and the training instance volume must be encrypted with a key the customer can control and audit. What is the most appropriate setting?
 
 A) Encrypt only the artifact with an AWS managed key  
-B) Specify a customer managed key (CMK) in `OutputDataConfig.KmsKeyId` and `ResourceConfig.VolumeKmsKeyId`  
-C) Only strengthen IAM policies without encryption  
-D) Enable only encryption in transit  
+B) Only strengthen IAM policies without encryption  
+C) Enable only encryption in transit  
+D) Specify a customer managed key (CMK) in `OutputDataConfig.KmsKeyId` and `ResourceConfig.VolumeKmsKeyId`  
 
-**Answer: B**  
-Explanation: For the customer to control access with a key policy and audit usage with CloudTrail, a CMK is required, and specifying it in `OutputDataConfig.KmsKeyId` for the artifact and `ResourceConfig.VolumeKmsKeyId` for the volume encrypts both at rest. A leaves out the volume and uses a managed key with weaker control, C has no encryption at all, and D doesn't meet the encryption-at-rest requirement.
+**Answer: D**  
+Explanation: For the customer to control access with a key policy and audit usage with CloudTrail, a CMK is required, and specifying it in `OutputDataConfig.KmsKeyId` for the artifact and `ResourceConfig.VolumeKmsKeyId` for the volume encrypts both at rest. A leaves out the volume and uses a managed key with weaker control, B has no encryption at all, and C doesn't meet the encryption-at-rest requirement.
 
 ---
 
 **Question 3.** In distributed (multi-node) training, there is a requirement to encrypt even the communication data between nodes. What is the appropriate setting?
 
-A) Set `EnableInterContainerTrafficEncryption` to true  
+A) Handle it with an S3 bucket policy  
 B) Set only `OutputDataConfig.KmsKeyId`  
-C) Handle it with an S3 bucket policy  
+C) Set `EnableInterContainerTrafficEncryption` to true  
 D) Set `EnableNetworkIsolation` to true  
 
-**Answer: A**  
-Explanation: The dedicated setting that encrypts data transferred between distributed training nodes (between containers) is `EnableInterContainerTrafficEncryption`. B is output artifact (at rest) encryption, C concerns data stored in S3, and D blocks outbound traffic but is not encryption of inter-node transfers.
+**Answer: C**  
+Explanation: The dedicated setting that encrypts data transferred between distributed training nodes (between containers) is `EnableInterContainerTrafficEncryption`. B is output artifact (at rest) encryption, A concerns data stored in S3, and D blocks outbound traffic but is not encryption of inter-node transfers.
 
 ---
 
 **Question 4.** Training code needs to access an external database, so it needs credentials. The DB password must be rotated automatically on a regular basis. What is the most appropriate method?
 
-A) Hardcode the DB password in the training code  
+A) Store it as a plaintext file in S3  
 B) Store the credentials in AWS Secrets Manager, configure automatic rotation, and fetch them at runtime  
 C) Put it in an environment variable in plaintext  
-D) Store it as a plaintext file in S3  
+D) Hardcode the DB password in the training code  
 
 **Answer: B**  
-Explanation: The service that keeps credentials outside code and also supports automatic rotation is Secrets Manager, so storing them there and fetching them through the API at runtime is appropriate. A, C, and D all expose credentials in plaintext and have no rotation capability, directly contradicting security principles.
+Explanation: The service that keeps credentials outside code and also supports automatic rotation is Secrets Manager, so storing them there and fetching them through the API at runtime is appropriate. D, C, and A all expose credentials in plaintext and have no rotation capability, directly contradicting security principles.
 
 ---
 
 **Question 5.** For the training data S3 bucket, there is a requirement to "block uploads of unencrypted objects." What is the most effective measure?
 
-A) Add a condition to the bucket policy that `Deny`s `s3:PutObject` when `s3:x-amz-server-side-encryption` is not `aws:kms`  
-B) Enable versioning on the bucket  
+A) Enable versioning on the bucket  
+B) Manually encrypt the objects later  
 C) Set a CloudWatch alarm  
-D) Manually encrypt the objects later  
+D) Add a condition to the bucket policy that `Deny`s `s3:PutObject` when `s3:x-amz-server-side-encryption` is not `aws:kms`  
 
-**Answer: A**  
-Explanation: A bucket policy that checks the encryption header at upload and denies if it isn't KMS is the most effective way to block uploads of unencrypted objects at the source. B is deletion protection, not enforcing encryption; C is only after-the-fact detection, not blocking; and D is manual work after the data has already been stored in plaintext, so it doesn't prevent anything.
+**Answer: D**  
+Explanation: A bucket policy that checks the encryption header at upload and denies if it isn't KMS is the most effective way to block uploads of unencrypted objects at the source. A is deletion protection, not enforcing encryption; C is only after-the-fact detection, not blocking; and B is manual work after the data has already been stored in plaintext, so it doesn't prevent anything.
 
 ---

@@ -149,24 +149,24 @@ D) `AWS_REGION` 환경변수 → `AWS_DEFAULT_REGION` → `~/.aws/config`의 def
 
 **문제 2.** 한 회사가 EC2 인스턴스에서 IMDSv1을 통해 IAM 역할을 사용하고 있다. 보안팀이 SSRF 공격에 대응하기 위해 IMDSv2를 강제하라고 요구했다. 가장 정확한 조치는?
 
-A) IAM 역할을 제거한다
+A) 인스턴스를 다른 리전으로 옮긴다
 B) 인스턴스 메타데이터 옵션을 `HttpTokens=required`로 설정한다
-C) 인스턴스를 다른 리전으로 옮긴다
+C) IAM 역할을 제거한다
 D) Security Group에서 169.254.169.254를 차단한다
 
 **정답: B**
-해설: `MetadataOptions.HttpTokens=required`로 설정하면 PUT으로 토큰을 받지 않은 요청은 모두 거부된다. SSRF 공격자가 일반적으로 GET만 가능하므로 메타데이터 접근이 차단된다. A는 애플리케이션이 IAM 권한을 못 쓰게 됨, C는 IMDSv1 문제와 무관, D는 169.254.169.254가 link-local 주소라서 SG로 통제할 수 없다(SG는 ENI에서만 동작). 추가로 `HttpPutResponseHopLimit=1`로 설정하면 컨테이너 네트워크에서의 메타데이터 접근도 차단할 수 있다.
+해설: `MetadataOptions.HttpTokens=required`로 설정하면 PUT으로 토큰을 받지 않은 요청은 모두 거부된다. SSRF 공격자가 일반적으로 GET만 가능하므로 메타데이터 접근이 차단된다. C는 애플리케이션이 IAM 권한을 못 쓰게 됨, A는 IMDSv1 문제와 무관, D는 169.254.169.254가 link-local 주소라서 SG로 통제할 수 없다(SG는 ENI에서만 동작). 추가로 `HttpPutResponseHopLimit=1`로 설정하면 컨테이너 네트워크에서의 메타데이터 접근도 차단할 수 있다.
 
 ---
 
 **문제 3.** Lambda 함수가 실행되는 AZ는 어떻게 결정되는가?
 
-A) 개발자가 함수 정의 시 AZ를 명시한다
+A) 항상 리전의 첫 번째 AZ에서 실행된다
 B) AWS가 가용한 AZ에서 자동으로 선택하며 개발자는 통제할 수 없다
-C) VPC에 연결된 Lambda는 지정한 subnet의 AZ에서 실행되고, VPC 외부 Lambda는 AWS 내부적으로 분산된다
-D) 항상 리전의 첫 번째 AZ에서 실행된다
+C) 개발자가 함수 정의 시 AZ를 명시한다
+D) VPC에 연결된 Lambda는 지정한 subnet의 AZ에서 실행되고, VPC 외부 Lambda는 AWS 내부적으로 분산된다
 
-**정답: C**
+**정답: D**
 해설: Lambda는 함수 생성 시 AZ를 직접 지정하는 옵션이 없다. VPC와 무관한 Lambda(기본)는 AWS가 관리하는 multi-AZ Lambda 환경에서 자동 분산된다. VPC에 연결한 Lambda(`VpcConfig` 설정)는 ENI를 생성한 subnet의 AZ에서 실행되므로, **여러 AZ subnet을 지정해야 단일 AZ 장애에서 살아남는다**. 단일 AZ subnet만 지정하면 그 AZ가 죽을 때 Lambda 호출이 실패한다. 2019년 이전엔 VPC Lambda 콜드 스타트가 ENI 생성으로 10초 이상 걸렸지만, 2019년 9월 Hyperplane ENI 도입으로 첫 호출 때만 ENI를 만들고 이후 재사용하는 구조로 개선됐다.
 
 ---
@@ -197,13 +197,13 @@ D) S3 Transfer Acceleration을 켜면 자동으로 가까운 리전이 선택된
 
 **문제 6.** 다음 중 "고객 책임" 영역이 아닌 것은?
 
-A) Lambda 함수 코드의 SQL 인젝션 취약점
-B) RDS 인스턴스의 MySQL 엔진 보안 패치
-C) S3 버킷 정책 설정
-D) EC2의 게스트 OS 패치
+A) S3 버킷 정책 설정
+B) EC2의 게스트 OS 패치
+C) RDS 인스턴스의 MySQL 엔진 보안 패치
+D) Lambda 함수 코드의 SQL 인젝션 취약점
 
-**정답: B**
-해설: RDS는 PaaS이므로 DB 엔진의 패치는 AWS 책임이다. 다만 패치 적용 시점은 maintenance window로 고객이 선택할 수 있다. A는 코드 취약점이라 항상 고객 책임. C는 IAM·리소스 정책이라 항상 고객 책임. D는 EC2가 IaaS이므로 OS 패치는 고객 책임(반대로 같은 워크로드를 ECS Fargate로 옮기면 컨테이너 호스트 OS 패치까지 AWS 책임으로 넘어간다). 이 패턴은 "추상화 레벨이 올라갈수록 책임 경계선이 위로 올라간다"는 원칙으로 외우면 시험에서 변형 문제도 다 풀린다.
+**정답: C**
+해설: RDS는 PaaS이므로 DB 엔진의 패치는 AWS 책임이다. 다만 패치 적용 시점은 maintenance window로 고객이 선택할 수 있다. D는 코드 취약점이라 항상 고객 책임. A는 IAM·리소스 정책이라 항상 고객 책임. B는 EC2가 IaaS이므로 OS 패치는 고객 책임(반대로 같은 워크로드를 ECS Fargate로 옮기면 컨테이너 호스트 OS 패치까지 AWS 책임으로 넘어간다). 이 패턴은 "추상화 레벨이 올라갈수록 책임 경계선이 위로 올라간다"는 원칙으로 외우면 시험에서 변형 문제도 다 풀린다.
 
 ---
 

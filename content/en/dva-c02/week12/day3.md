@@ -155,17 +155,17 @@ Explanation: SAM shorthand resources (`AWS::Serverless::*`) are expanded by Clou
 
 **Question 2.** What is the most accurate description of the relationship between SAM and CloudFormation?
 
-A) SAM is a completely separate, independent deployment engine from CloudFormation
+A) CloudFormation is a sub-feature of SAM
 
 B) SAM is a CloudFormation macro that expands serverless resources into regular CloudFormation at deployment time and deploys them
 
 C) SAM replaces CloudFormation
 
-D) CloudFormation is a sub-feature of SAM
+D) SAM is a completely separate, independent deployment engine from CloudFormation
 
 **Answer: B**
 
-Explanation: SAM is an **extension (macro) of CloudFormation**. `Transform` expands SAM resources into full CloudFormation resources right before deployment, and since there is no separate deployment engine, it inherits CloudFormation features such as rollback, the dependency graph, and Change Sets as is. That is why you can mix regular CloudFormation resources into a SAM template. A and C are misconceptions that treat the two as separate or as a replacement. D has the relationship backwards.
+Explanation: SAM is an **extension (macro) of CloudFormation**. `Transform` expands SAM resources into full CloudFormation resources right before deployment, and since there is no separate deployment engine, it inherits CloudFormation features such as rollback, the dependency graph, and Change Sets as is. That is why you can mix regular CloudFormation resources into a SAM template. D and C are misconceptions that treat the two as separate or as a replacement. A has the relationship backwards.
 
 ---
 
@@ -173,76 +173,76 @@ Explanation: SAM is an **extension (macro) of CloudFormation**. `Transform` expa
 
 A) Attach an inline policy with dynamodb:* to the function
 
-B) Specify TableName in the DynamoDBCrudPolicy policy template
+B) Attach the AdministratorAccess managed policy
 
-C) Attach the AdministratorAccess managed policy
+C) Specify TableName in the DynamoDBCrudPolicy policy template
 
 D) Share the same role across all functions
 
-**Answer: B**
+**Answer: C**
 
-Explanation: When you give `TableName` to the **`DynamoDBCrudPolicy`** policy template, SAM expands it into a least-privilege policy with only CRUD actions scoped to that table's ARN and attaches it to the function's dedicated role. Declaring the intent in one line automatically brings least privilege, a "safe default" design. A) `dynamodb:*` is broader than necessary. C) Administrator violates least privilege. D) Sharing a role breaks permission isolation and enlarges the blast radius.
+Explanation: When you give `TableName` to the **`DynamoDBCrudPolicy`** policy template, SAM expands it into a least-privilege policy with only CRUD actions scoped to that table's ARN and attaches it to the function's dedicated role. Declaring the intent in one line automatically brings least privilege, a "safe default" design. A) `dynamodb:*` is broader than necessary. B) Administrator violates least privilege. D) Sharing a role breaks permission isolation and enlarges the blast radius.
 
 ---
 
 **Question 4.** You try to test locally with `sam local start-api` but it does not run. What is the most likely cause?
 
-A) The Outputs section is missing
+A) The Globals section is missing
 
 B) Docker is not installed or running
 
 C) The Region is set incorrectly
 
-D) The Globals section is missing
+D) The Outputs section is missing
 
 **Answer: B**
 
-Explanation: `sam local` **reproduces the Lambda execution environment with Docker containers**, so Docker must be installed and running. Without Docker, local execution is impossible. A and D are optional sections and do not block local execution. C) The Region can affect calls to real backends, but the number one cause of `start-api` failing to start is Docker.
+Explanation: `sam local` **reproduces the Lambda execution environment with Docker containers**, so Docker must be installed and running. Without Docker, local execution is impossible. D and A are optional sections and do not block local execution. C) The Region can affect calls to real backends, but the number one cause of `start-api` failing to start is Docker.
 
 ---
 
 **Question 5.** During development you want code changes reflected in Lambda as fast as possible, but you must also consider why this method should not be used in production. What are the appropriate command and caveat?
 
-A) sam deploy - fastest, so use it as is in production too
+A) sam build - automatically deploys the code
 
 B) sam sync --watch - updates only the code immediately so it is fast, but it can drift from the CloudFormation state, so it is for development only
 
-C) sam build - automatically deploys the code
+C) sam deploy - fastest, so use it as is in production too
 
 D) sam logs - updates the code
 
 **Answer: B**
 
-Explanation: **`sam sync --watch`** updates the Lambda code directly without going through CloudFormation when code changes, reflecting it in a few seconds. The price of speed is that the stack state CloudFormation sees and the actual function can drift apart, so it is **for development only**, and production must be deployed with `sam deploy`, the full CloudFormation path. A) `sam deploy` is safe but not meant for fast iteration. C) `sam build` is packaging. D) `sam logs` is for viewing logs.
+Explanation: **`sam sync --watch`** updates the Lambda code directly without going through CloudFormation when code changes, reflecting it in a few seconds. The price of speed is that the stack state CloudFormation sees and the actual function can drift apart, so it is **for development only**, and production must be deployed with `sam deploy`, the full CloudFormation path. C) `sam deploy` is safe but not meant for fast iteration. A) `sam build` is packaging. D) `sam logs` is for viewing logs.
 
 ---
 
 **Question 6.** 20 Lambda functions all use the same runtime and timeout. You want to reduce repeated settings but give a different timeout to only some functions. What is the method in SAM?
 
-A) Repeat all properties for every function
+A) Define it in Outputs
 
-B) Put the common values in Globals.Function, and override only that property in the exception functions
+B) Use Mappings
 
-C) Use Mappings
+C) Put the common values in Globals.Function, and override only that property in the exception functions
 
-D) Define it in Outputs
+D) Repeat all properties for every function
 
-**Answer: B**
+**Answer: C**
 
-Explanation: When you declare common defaults (Runtime, Timeout, and so on) in the **Globals** section, they apply to all Functions, and if an individual function writes the same property again, it **overrides** Globals. This is a hierarchical merge pattern where "a narrower scope overrides broad defaults". A) Repetition violates DRY. C) Mappings are lookup tables and not for applying common properties. D) Outputs are output values and are irrelevant.
+Explanation: When you declare common defaults (Runtime, Timeout, and so on) in the **Globals** section, they apply to all Functions, and if an individual function writes the same property again, it **overrides** Globals. This is a hierarchical merge pattern where "a narrower scope overrides broad defaults". D) Repetition violates DRY. B) Mappings are lookup tables and not for applying common properties. A) Outputs are output values and are irrelevant.
 
 ---
 
 **Question 7.** When deploying a new Lambda version, you want to send only 10% of traffic instead of 100% at once, monitor it, increase it gradually if there are no problems, and automatically roll back on an alarm. What is the mechanism in SAM?
 
-A) Switch all traffic immediately with Globals
+A) DeletionPolicy: Retain
 
 B) AutoPublishAlias + DeploymentPreference (Canary) for CodeDeploy-based gradual deployment
 
-C) sam local invoke
+C) Switch all traffic immediately with Globals
 
-D) DeletionPolicy: Retain
+D) sam local invoke
 
 **Answer: B**
 
-Explanation: SAM creates a function version alias with `AutoPublishAlias` and declares a CodeDeploy-based **gradual deployment (Canary/Linear)** with **`DeploymentPreference`** (for example `Canary10Percent5Minutes`). It sends only part of the traffic to the new version while watching CloudWatch alarms, shifts the rest if healthy, and automatically rolls back if an alarm fires. It is a gradual deployment pattern that reduces the blast radius. A) An immediate switch is not a gradual deployment. C) Local execution has nothing to do with deployment. D) DeletionPolicy is deletion protection and is irrelevant.
+Explanation: SAM creates a function version alias with `AutoPublishAlias` and declares a CodeDeploy-based **gradual deployment (Canary/Linear)** with **`DeploymentPreference`** (for example `Canary10Percent5Minutes`). It sends only part of the traffic to the new version while watching CloudWatch alarms, shifts the rest if healthy, and automatically rolls back if an alarm fires. It is a gradual deployment pattern that reduces the blast radius. C) An immediate switch is not a gradual deployment. D) Local execution has nothing to do with deployment. A) DeletionPolicy is deletion protection and is irrelevant.

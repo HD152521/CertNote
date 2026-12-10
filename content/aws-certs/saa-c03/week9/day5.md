@@ -155,14 +155,14 @@ D) Lambda로 SSH 접속해 패치
 
 **문제 6.** 멀티 계정 Organizations 환경에서 ① 모든 계정의 API 행위를 한곳에 감사하고, ② 모든 계정의 구성 준수를 통합 조회하며, ③ 보안 발견사항을 집계하려 한다. 가장 적절한 조합은?
 
-A) Organization Trail만
-B) Config Aggregator만
-C) Security Hub만
+A) Config Aggregator만
+B) Security Hub만
+C) Organization Trail만
 D) Organization Trail + Config Aggregator + Security Hub 조합
 
 **정답: D**
 
-해설: 세 요구가 각각 다른 도구에 대응한다 — ① 멀티 계정 API 행위 감사는 Organization Trail(CloudTrail), ② 멀티 계정 구성 준수 통합 조회는 Config Aggregator, ③ 보안 발견사항 집계는 Security Hub다. 하나로 다 되지 않고 조합이 정답이다. 멀티 계정 거버넌스는 "감사(CloudTrail) + 상태(Config) + 보안 집계(Security Hub)"의 삼각 구도로 기억하라. 단일 도구 보기(A·B·C)는 요구의 일부만 충족한다.
+해설: 세 요구가 각각 다른 도구에 대응한다 — ① 멀티 계정 API 행위 감사는 Organization Trail(CloudTrail), ② 멀티 계정 구성 준수 통합 조회는 Config Aggregator, ③ 보안 발견사항 집계는 Security Hub다. 하나로 다 되지 않고 조합이 정답이다. 멀티 계정 거버넌스는 "감사(CloudTrail) + 상태(Config) + 보안 집계(Security Hub)"의 삼각 구도로 기억하라. 단일 도구 보기(C·A·B)는 요구의 일부만 충족한다.
 
 ---
 
@@ -181,27 +181,27 @@ D) Trusted Advisor 점검
 
 **문제 8.** 서비스 한도(예: VPC당 보안 그룹 수)가 한계에 임박했을 때 자동으로 알림을 받고 싶다. 가장 적절한 구성은?
 
-A) Trusted Advisor(Service Limits) + EventBridge
-B) IAM 정책
-C) Macie
-D) Config Aggregator만
+A) Config Aggregator만
+B) Macie
+C) Trusted Advisor(Service Limits) + EventBridge
+D) IAM 정책
 
-**정답: A**
+**정답: C**
 
-해설: 서비스 한도 점검은 Trusted Advisor의 Service Limits 카테고리이고, 이를 EventBridge로 받아 SNS 알림이나 자동 증설 요청으로 잇는다. 무료 범위에서도 서비스 한도 점검은 제공되지만 전체 카테고리·API 자동화는 Business Support+ 이상이 전제다. B는 권한 제어, C는 민감 데이터 분류, D는 멀티 계정 구성 집계로 한도 알림과 무관하다. 참고로 Service Quotas 서비스로도 일부 한도를 CloudWatch 알람과 연동할 수 있으나, 시험에서 모범 사례·한도 권고의 대표 신호는 Trusted Advisor다.
+해설: 서비스 한도 점검은 Trusted Advisor의 Service Limits 카테고리이고, 이를 EventBridge로 받아 SNS 알림이나 자동 증설 요청으로 잇는다. 무료 범위에서도 서비스 한도 점검은 제공되지만 전체 카테고리·API 자동화는 Business Support+ 이상이 전제다. D는 권한 제어, B는 민감 데이터 분류, A는 멀티 계정 구성 집계로 한도 알림과 무관하다. 참고로 Service Quotas 서비스로도 일부 한도를 CloudWatch 알람과 연동할 수 있으나, 시험에서 모범 사례·한도 권고의 대표 신호는 Trusted Advisor다.
 
 ---
 
 **문제 9.** EC2 메모리 사용률에 알람을 걸려는데 `AWS/EC2` 네임스페이스에 메모리 메트릭이 없다. 올바른 해결은?
 
-A) 표준 메트릭에 이미 있으니 리전을 바꾼다
+A) Inspector로 점검
 B) CloudWatch Agent를 설치해 게스트 OS가 메모리를 직접 보고하게 하고 사용자 정의 메트릭으로 알람
 C) X-Ray로 메모리를 본다
-D) Inspector로 점검
+D) 표준 메트릭에 이미 있으니 리전을 바꾼다
 
 **정답: B**
 
-해설: 메모리·디스크 여유 공간은 게스트 OS 안쪽 정보라 하이퍼바이저(Nitro)가 못 보고, 표준 메트릭에 아예 없다. CloudWatch Agent를 게스트에 설치해 OS가 직접 보고하게 해야 메모리 메트릭과 알람이 가능하다. A는 표준 메트릭에 메모리가 있다는 잘못된 전제다. C·D는 무관하다. 이 함정은 Compute Optimizer의 메모리 기반 right-sizing 정확도에도 같은 이유로 Agent가 필요하다는 점과 연결된다.
+해설: 메모리·디스크 여유 공간은 게스트 OS 안쪽 정보라 하이퍼바이저(Nitro)가 못 보고, 표준 메트릭에 아예 없다. CloudWatch Agent를 게스트에 설치해 OS가 직접 보고하게 해야 메모리 메트릭과 알람이 가능하다. D는 표준 메트릭에 메모리가 있다는 잘못된 전제다. C·A는 무관하다. 이 함정은 Compute Optimizer의 메모리 기반 right-sizing 정확도에도 같은 이유로 Agent가 필요하다는 점과 연결된다.
 
 ---
 
@@ -220,14 +220,14 @@ D) Inspector
 
 **문제 11.** 한 SaaS가 ECS on Fargate 마이크로서비스를 운영하며, 벤더 종속 없이 표준 방식으로 트레이싱을 계측해 향후 X-Ray·Prometheus·Jaeger를 바꿔 끼울 여지를 남기고, 동시에 트레이스에서 SLO를 자동 추적하려 한다. 가장 적절한 조합은?
 
-A) X-Ray SDK 전용 계측만
-B) ADOT(OpenTelemetry)로 표준 계측 + CloudWatch Application Signals로 SLO 추적
+A) Lambda Active Tracing
+B) X-Ray SDK 전용 계측만
 C) CloudWatch Agent만
-D) Lambda Active Tracing
+D) ADOT(OpenTelemetry)로 표준 계측 + CloudWatch Application Signals로 SLO 추적
 
-**정답: B**
+**정답: D**
 
-해설: 벤더 중립·이식성을 원하면 OpenTelemetry 표준이 정답이고 ADOT가 그 AWS 배포판이다. 한 번 OTel로 계측하면 백엔드를 교체할 수 있어 락인이 준다. 여기에 Application Signals를 더하면 트레이스/메트릭에서 SLI를 자동 추출해 SLO("p99<300ms를 99.9% 충족")를 관리형으로 추적·경보한다. A는 AWS 종속이 강하고, C는 트레이싱 표준 계측이 아니며, D는 Fargate가 아닌 Lambda 한정이다. ECS/EKS에선 Collector를 사이드카로 띄운다는 점도 함께 기억하라.
+해설: 벤더 중립·이식성을 원하면 OpenTelemetry 표준이 정답이고 ADOT가 그 AWS 배포판이다. 한 번 OTel로 계측하면 백엔드를 교체할 수 있어 락인이 준다. 여기에 Application Signals를 더하면 트레이스/메트릭에서 SLI를 자동 추출해 SLO("p99<300ms를 99.9% 충족")를 관리형으로 추적·경보한다. B는 AWS 종속이 강하고, C는 트레이싱 표준 계측이 아니며, A는 Fargate가 아닌 Lambda 한정이다. ECS/EKS에선 Collector를 사이드카로 띄운다는 점도 함께 기억하라.
 
 ---
 

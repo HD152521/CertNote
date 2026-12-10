@@ -110,13 +110,13 @@ D) Datadog용 별도 AWS 계정을 만들어 그 안에 모든 리소스 복사
 
 **문제 4.** 한 회사가 "배포 빈도는 일 5회로 Elite 수준인데 Change Failure Rate가 40%"라는 문제를 보고했다. 다음 조치 중 가장 효과적인 것은?
 
-A) 배포 빈도를 줄여 일 1회로 묶고 배치 크기를 키워 QA 검증 시간을 확보한다
-B) 모든 배포에 수동 승인 게이트 + 변경자문위원회(CAB) 리뷰를 추가해 실패를 사전 차단한다
+A) 모든 배포에 수동 승인 게이트 + 변경자문위원회(CAB) 리뷰를 추가해 실패를 사전 차단한다
+B) DORA 측정을 중단하고 CFR 대신 배포당 평균 코드 변경량을 추적 지표로 전환한다
 C) CodeDeploy Blue/Green + CloudWatch alarm 기반 자동 롤백 + Canary 배포 도입
-D) DORA 측정을 중단하고 CFR 대신 배포당 평균 코드 변경량을 추적 지표로 전환한다
+D) 배포 빈도를 줄여 일 1회로 묶고 배치 크기를 키워 QA 검증 시간을 확보한다
 
 **정답: C**
-해설: DORA의 핵심 발견은 "**속도와 안정성은 trade-off가 아니라 양의 상관관계**". 빈도를 줄이는 건 잘못된 처방(A). 수동 승인은 lead time만 늘리고 사고를 진짜로 막진 못한다 — 승인하는 사람도 같은 실수를 하기 때문(B). 정답은 자동화 강화: CodeDeploy Blue/Green으로 점진적 트래픽 시프트(예: `Linear10PercentEvery1Minute`), CloudWatch alarm이 임계치 위반 감지하면 자동 롤백, Lambda alias의 weighted alias로 Canary. 수학적으로 보면 Canary 10%에서 5분 노출 시 사용자 영향은 전체 배포의 **1/20 미만**으로 떨어지고, 동시에 자동 롤백이 사람 개입 없이 동작한다. D는 본말 전도.
+해설: DORA의 핵심 발견은 "**속도와 안정성은 trade-off가 아니라 양의 상관관계**". 빈도를 줄이는 건 잘못된 처방(D). 수동 승인은 lead time만 늘리고 사고를 진짜로 막진 못한다 — 승인하는 사람도 같은 실수를 하기 때문(A). 정답은 자동화 강화: CodeDeploy Blue/Green으로 점진적 트래픽 시프트(예: `Linear10PercentEvery1Minute`), CloudWatch alarm이 임계치 위반 감지하면 자동 롤백, Lambda alias의 weighted alias로 Canary. 수학적으로 보면 Canary 10%에서 5분 노출 시 사용자 영향은 전체 배포의 **1/20 미만**으로 떨어지고, 동시에 자동 롤백이 사람 개입 없이 동작한다. B는 본말 전도.
 
 > 🎯 **시나리오**: 새벽 2시 47분, prod에 배포된 결제 서비스가 메모리 누수를 일으켜 12분 만에 ECS 태스크가 OOM으로 다 죽었다. 사람은 자고 있었지만 CloudWatch Composite Alarm(에러율 + 메모리 사용률)이 9분 만에 트리거됐고, CodeDeploy가 직전 task definition으로 자동 롤백. MTTR 11분. 같은 사고가 작년에는 4시간 걸렸다. 차이는 단 한 가지 — **Blue/Green + Auto-rollback**의 도입 여부였다.
 
@@ -138,25 +138,25 @@ D) CloudTrail 대신 CloudWatch Logs에 API 호출을 직접 기록하고 Logs I
 
 **문제 6.** 한 회사가 멀티 계정 환경에서 CI/CD를 구축한다. CodePipeline은 Shared Services 계정에 있고, 배포 대상은 Prod 계정. Prod 계정의 ECS 서비스로 배포해야 하며, KMS 키로 암호화된 artifact를 사용한다. 가장 정확한 권한 설정은?
 
-A) Shared Services 계정의 pipeline role이 Prod 계정의 ECS와 KMS에 직접 접근
+A) IAM Identity Center로 SSO 설정만 하면 자동으로 해결
 B) Prod 계정에 CrossAccountDeployRole 생성(trust: Shared Services) + Shared Services의 KMS 키 정책에 Prod 계정 사용 허용 + Prod 계정 role이 ECS UpdateService 권한 보유 + S3 artifact bucket policy에 Prod 계정 read 권한
 C) Prod 계정의 root credentials를 Shared Services에 저장
-D) IAM Identity Center로 SSO 설정만 하면 자동으로 해결
+D) Shared Services 계정의 pipeline role이 Prod 계정의 ECS와 KMS에 직접 접근
 
 **정답: B**
-해설: Cross-account CI/CD의 정답 패턴. 네 가지 권한 경계를 모두 정렬해야 한다. ① **trust 관계**: Prod 계정에 CrossAccountDeployRole 생성, trust policy에 Shared Services 계정 명시 ② **KMS 키 정책**: Shared Services의 KMS 키 정책에 Prod 계정의 role이 `Decrypt`/`GenerateDataKey` 가능하다고 명시(IAM 정책만으로는 KMS cross-account 접근 안 됨, 키 정책이 게이트) ③ **IAM permission**: Prod 계정의 role이 ECS UpdateService, ECR pull 등 배포 권한 ④ **S3 bucket policy**: artifact bucket이 Prod 계정 read를 허용. A는 cross-account 직접 접근 불가(AssumeRole 필요), C는 root 절대 금지, D는 IAM Identity Center는 사람 사용자 SSO지 machine workflow가 아님(CodePipeline은 자기 service role로 작동).
+해설: Cross-account CI/CD의 정답 패턴. 네 가지 권한 경계를 모두 정렬해야 한다. ① **trust 관계**: Prod 계정에 CrossAccountDeployRole 생성, trust policy에 Shared Services 계정 명시 ② **KMS 키 정책**: Shared Services의 KMS 키 정책에 Prod 계정의 role이 `Decrypt`/`GenerateDataKey` 가능하다고 명시(IAM 정책만으로는 KMS cross-account 접근 안 됨, 키 정책이 게이트) ③ **IAM permission**: Prod 계정의 role이 ECS UpdateService, ECR pull 등 배포 권한 ④ **S3 bucket policy**: artifact bucket이 Prod 계정 read를 허용. D는 cross-account 직접 접근 불가(AssumeRole 필요), C는 root 절대 금지, A는 IAM Identity Center는 사람 사용자 SSO지 machine workflow가 아님(CodePipeline은 자기 service role로 작동).
 
 ---
 
 **문제 7.** 한 회사가 모든 계정에 "ap-northeast-2와 us-east-1 외 리전에서 EC2/RDS/S3 작업 금지"를 강제하려 한다. SCP를 작성할 때 반드시 주의해야 할 점은?
 
-A) SCP는 `aws:RequestedRegion` 조건 키를 지원하지 않으므로 region 제한은 IAM 경계 정책으로만 가능
-B) `NotAction`으로 글로벌 서비스(IAM, CloudFront, Route 53, Organizations, Support 등) 제외 필수, 안 그러면 IAM 작업까지 막혀 계정 운영 불가
-C) SCP는 멤버 계정의 root 사용자에는 적용되지 않으므로 root로 우회 배포가 가능해 무력화됨
+A) `NotAction`으로 글로벌 서비스(IAM, CloudFront, Route 53, Organizations, Support 등) 제외 필수, 안 그러면 IAM 작업까지 막혀 계정 운영 불가
+B) SCP는 멤버 계정의 root 사용자에는 적용되지 않으므로 root로 우회 배포가 가능해 무력화됨
+C) SCP는 `aws:RequestedRegion` 조건 키를 지원하지 않으므로 region 제한은 IAM 경계 정책으로만 가능
 D) 대상 region에서 EC2/RDS Service Quota를 0으로 조정해야 SCP가 region 차단을 강제할 수 있음
 
-**정답: B**
-해설: 시험의 단골 함정이다. IAM, CloudFront, Route 53, Organizations 같은 **글로벌 서비스는 region 개념이 없어서** `aws:RequestedRegion` 조건이 글로벌 서비스 API에서는 의도와 다르게 평가된다(글로벌 서비스는 내부적으로 us-east-1로 라우팅된다). region restriction SCP를 만들 때 `NotAction`으로 글로벌 서비스를 제외해야 IAM 작업까지 막히지 않는다. A는 사실 아님(`aws:RequestedRegion` 조건 키 지원), C는 잘못(SCP는 root에도 적용 — 단, management 계정의 root는 예외), D는 무관.
+**정답: A**
+해설: 시험의 단골 함정이다. IAM, CloudFront, Route 53, Organizations 같은 **글로벌 서비스는 region 개념이 없어서** `aws:RequestedRegion` 조건이 글로벌 서비스 API에서는 의도와 다르게 평가된다(글로벌 서비스는 내부적으로 us-east-1로 라우팅된다). region restriction SCP를 만들 때 `NotAction`으로 글로벌 서비스를 제외해야 IAM 작업까지 막히지 않는다. C는 사실 아님(`aws:RequestedRegion` 조건 키 지원), B는 잘못(SCP는 root에도 적용 — 단, management 계정의 root는 예외), D는 무관.
 
 ```json
 {
@@ -195,12 +195,12 @@ D) ArgoCD 대신 CodePipeline + kubectl ECS deploy action으로 push-based 배�
 
 **문제 9.** 한 회사가 "DORA 메트릭을 dashboard로 시각화하라"는 요구를 받았다. AWS 환경에서 가장 적합한 데이터 파이프라인은?
 
-A) Lambda에서 hard-coded 값 출력
-B) CodePipeline/CodeDeploy 이벤트 → EventBridge → Lambda(가공) → CloudWatch Custom Metric(EMF) → CloudWatch Dashboard, 또는 EventBridge → Firehose → S3 → Athena → QuickSight
-C) Excel 파일에 수동 입력
-D) Amazon Forecast로 메트릭 예측
+A) Amazon Forecast로 메트릭 예측
+B) Excel 파일에 수동 입력
+C) Lambda에서 hard-coded 값 출력
+D) CodePipeline/CodeDeploy 이벤트 → EventBridge → Lambda(가공) → CloudWatch Custom Metric(EMF) → CloudWatch Dashboard, 또는 EventBridge → Firehose → S3 → Athena → QuickSight
 
-**정답: B**
+**정답: D**
 해설: DORA는 AWS가 직접 측정해주지 않으므로 자체 파이프라인이 필요하다. AWS는 "측정 프레임"만 정의하고 구현은 고객 몫이다. 두 표준 패턴 모두 정답이다.
 
 **경로 1 (실시간):** EventBridge → Lambda → CloudWatch Custom Metric(EMF format)
@@ -211,19 +211,19 @@ D) Amazon Forecast로 메트릭 예측
 - 장점: 무기한 보존, 복잡한 SQL 가능, 비용 효율
 - 단점: 지연 분 단위, 인프라 복잡
 
-Google의 **Four Keys** 프로젝트(`github.com/GoogleCloudPlatform/fourkeys`)가 reference implementation — 원래 GCP 기반이지만 AWS로 포팅 가능. C는 자동화 부재, D는 ML 예측 도구(DORA 측정과 무관).
+Google의 **Four Keys** 프로젝트(`github.com/GoogleCloudPlatform/fourkeys`)가 reference implementation — 원래 GCP 기반이지만 AWS로 포팅 가능. B는 자동화 부재, A는 ML 예측 도구(DORA 측정과 무관).
 
 ---
 
 **문제 10.** 한 회사가 Production 계정의 "특정 시간(주말, 새벽 0-6시)에 자동으로 read-only mode"를 강제하려 한다. 가장 적합한 메커니즘은?
 
-A) IAM Policy에 `aws:CurrentTime` datetime condition을 넣어 계정의 모든 user에 일일이 attach
-B) SCP에 `Deny` + `aws:CurrentTime` condition으로 작성, 해당 OU에 적용 → 그 시간대 모든 write API 차단. 단, 글로벌 서비스 제외 + 비상 access role은 ArnNotLike로 제외
-C) EventBridge 스케줄로 그 시간대에 Route 53 라우팅을 비활성화해 트래픽 자체를 차단
-D) Lambda 스케줄로 그 시간대에 Prod EC2/ECS 인스턴스를 자동 종료해 변경 자체를 봉쇄
+A) SCP에 `Deny` + `aws:CurrentTime` condition으로 작성, 해당 OU에 적용 → 그 시간대 모든 write API 차단. 단, 글로벌 서비스 제외 + 비상 access role은 ArnNotLike로 제외
+B) Lambda 스케줄로 그 시간대에 Prod EC2/ECS 인스턴스를 자동 종료해 변경 자체를 봉쇄
+C) IAM Policy에 `aws:CurrentTime` datetime condition을 넣어 계정의 모든 user에 일일이 attach
+D) EventBridge 스케줄로 그 시간대에 Route 53 라우팅을 비활성화해 트래픽 자체를 차단
 
-**정답: B**
-해설: SCP의 `aws:CurrentTime` condition으로 시간 기반 차단 구현. SCP는 계정 전체에 영향을 주는 거버넌스 도구라 모든 user/role에 일관 적용된다. A(IAM Policy)도 가능하지만 모든 user에 일일이 적용해야 하므로 누락 위험. 핵심 함정 — **비상 access role을 반드시 ArnNotLike로 제외**해야 한다. 새벽에 진짜 사고가 났을 때 SRE가 들어갈 수 있어야 한다.
+**정답: A**
+해설: SCP의 `aws:CurrentTime` condition으로 시간 기반 차단 구현. SCP는 계정 전체에 영향을 주는 거버넌스 도구라 모든 user/role에 일관 적용된다. C(IAM Policy)도 가능하지만 모든 user에 일일이 적용해야 하므로 누락 위험. 핵심 함정 — **비상 access role을 반드시 ArnNotLike로 제외**해야 한다. 새벽에 진짜 사고가 났을 때 SRE가 들어갈 수 있어야 한다.
 
 ```json
 {
@@ -260,13 +260,13 @@ D) 개발팀과 운영팀을 명확히 분리
 
 **문제 12.** 한 회사가 "한 팀이 sandbox 계정에서 비용을 한 달에 \$30,000 쓴 사고가 발생했다. 같은 일이 재발하지 않게 하라"는 요구를 받았다. 가장 효과적인 조치 조합은?
 
-A) AWS Budgets로 \$5,000 임계 시 SNS·이메일 알림을 보내고 팀 리드가 수동 대응
-B) ① Service Catalog로 instance type 제한 ② SCP로 `ec2:RunInstances` 시 InstanceType condition(`t3.*`, `t4g.*`만 허용) ③ AWS Budgets Action으로 \$5,000 초과 시 IAM 정책 자동 attach(추가 권한 차단) ④ Cost Anomaly Detection 활성화
-C) 사람이 매일 Cost Explorer를 열어 비용을 확인하고 이상 시 슬랙으로 에스컬레이션
-D) sandbox 계정을 폐쇄하고 실험 워크로드를 승인제 Non-Prod 계정으로 이관
+A) ① Service Catalog로 instance type 제한 ② SCP로 `ec2:RunInstances` 시 InstanceType condition(`t3.*`, `t4g.*`만 허용) ③ AWS Budgets Action으로 \$5,000 초과 시 IAM 정책 자동 attach(추가 권한 차단) ④ Cost Anomaly Detection 활성화
+B) 사람이 매일 Cost Explorer를 열어 비용을 확인하고 이상 시 슬랙으로 에스컬레이션
+C) sandbox 계정을 폐쇄하고 실험 워크로드를 승인제 Non-Prod 계정으로 이관
+D) AWS Budgets로 \$5,000 임계 시 SNS·이메일 알림을 보내고 팀 리드가 수동 대응
 
-**정답: B**
-해설: **다층 방어(defense in depth)**가 비용 거버넌스의 정답이다. ① Service Catalog는 권장 path만 제공(but 우회 가능) ② SCP는 강제 가드레일(우회 불가) ③ Budgets Action은 사후 자동 대응 ④ Anomaly Detection은 ML 기반 이상 탐지. A(알림만)는 사람이 잘 때 무용지물, C(수동)는 휴먼 에러 누적, D(폐쇄)는 sandbox의 존재 이유 자체를 부정. 핵심은 "**예방(SCP) + 탐지(Anomaly) + 자동 대응(Budgets Action)**" 3단 구조.
+**정답: A**
+해설: **다층 방어(defense in depth)**가 비용 거버넌스의 정답이다. ① Service Catalog는 권장 path만 제공(but 우회 가능) ② SCP는 강제 가드레일(우회 불가) ③ Budgets Action은 사후 자동 대응 ④ Anomaly Detection은 ML 기반 이상 탐지. D(알림만)는 사람이 잘 때 무용지물, B(수동)는 휴먼 에러 누적, C(폐쇄)는 sandbox의 존재 이유 자체를 부정. 핵심은 "**예방(SCP) + 탐지(Anomaly) + 자동 대응(Budgets Action)**" 3단 구조.
 
 > 📚 **사례**: 2020년 한 스타트업이 sandbox에서 `p4d.24xlarge` 인스턴스 8대를 실수로 켜뒀고, 주말 동안 \$58,000이 청구됐다. 사후 분석 결과 ① 알람은 있었지만 메일로만 와서 못 봄 ② Budgets Action 미설정 ③ SCP로 instance type 제한 없음. AWS Support와 협상으로 일부 환불받았지만, 그 이후 SCP에 `Deny` + `ec2:InstanceType` condition을 표준 적용했다. 시험에서 "비용 사고 재발 방지"가 나오면 거의 항상 SCP + Budgets Action 조합이 정답이다.
 

@@ -217,13 +217,13 @@ D) Sustainability와 Cost의 충돌
 
 **문제 2.** Trusted Advisor와 AWS Config Rules의 차이로 가장 정확한 것은?
 
-A) Trusted Advisor는 실시간, Config Rules는 주기적
-B) Trusted Advisor는 AWS가 정의한 best practice 체크, Config Rules는 고객이 정의한 임의 compliance rule 체크
-C) Trusted Advisor는 무료, Config Rules는 유료
-D) 둘은 같은 도구의 다른 이름
+A) 둘은 같은 도구의 다른 이름
+B) Trusted Advisor는 실시간, Config Rules는 주기적
+C) Trusted Advisor는 AWS가 정의한 best practice 체크, Config Rules는 고객이 정의한 임의 compliance rule 체크
+D) Trusted Advisor는 무료, Config Rules는 유료
 
-**정답: B**
-해설: 본질적 차이는 "**누가 룰을 정의하는가**"다. Trusted Advisor는 AWS 자체의 250+ best practice(MFA 없는 root, 0.0.0.0/0 SG 등)를 체크. Config Rules는 고객이 자기 환경에 맞춰 정의(예: "모든 EBS는 KMS 암호화", "모든 EC2는 회사 prefix 태그 보유"). 시험에서 "AWS-managed check"면 Trusted Advisor, "custom compliance"면 Config Rules. A는 잘못된 분류(둘 다 주기적), C도 사실이 아니다(Trusted Advisor 전체 체크는 Business Support+ 이상 필요).
+**정답: C**
+해설: 본질적 차이는 "**누가 룰을 정의하는가**"다. Trusted Advisor는 AWS 자체의 250+ best practice(MFA 없는 root, 0.0.0.0/0 SG 등)를 체크. Config Rules는 고객이 자기 환경에 맞춰 정의(예: "모든 EBS는 KMS 암호화", "모든 EC2는 회사 prefix 태그 보유"). 시험에서 "AWS-managed check"면 Trusted Advisor, "custom compliance"면 Config Rules. B는 잘못된 분류(둘 다 주기적), D도 사실이 아니다(Trusted Advisor 전체 체크는 Business Support+ 이상 필요).
 
 ---
 
@@ -242,45 +242,45 @@ D) Operational Excellence
 **문제 4.** 어떤 회사가 자체 환경에서 W-AF Tool을 실행한 결과 HIGH risk 5개, MEDIUM risk 12개가 나왔다. 우선순위 처리 순서로 가장 적절한 것은?
 
 A) 모든 HIGH를 먼저 처리 후 MEDIUM 처리
-B) HIGH 중에서도 Security 관련을 최우선, 그 다음 Reliability, 그 다음 나머지
+B) MEDIUM부터 시작해 점진적으로 HIGH
 C) 비용이 적게 드는 MEDIUM부터 처리
-D) MEDIUM부터 시작해 점진적으로 HIGH
+D) HIGH 중에서도 Security 관련을 최우선, 그 다음 Reliability, 그 다음 나머지
 
-**정답: B**
-해설: W-AF가 HIGH/MEDIUM/LOW 점수만 주지만 **실무 우선순위는 Pillar별로 다르다**. Security HIGH는 즉시 사고로 이어질 수 있고(IAM 노출, MFA 없음), Reliability HIGH는 곧 비즈니스 중단으로(Single-AZ RDS, ASG 미설정), Cost HIGH는 비용 낭비지만 즉각 사고는 아님. AWS Well-Architected best practice 가이드도 Security/Reliability 우선을 권장한다. C, D는 잘못된 우선순위, A는 일견 맞아 보이지만 "HIGH 내 우선순위"를 무시함.
+**정답: D**
+해설: W-AF가 HIGH/MEDIUM/LOW 점수만 주지만 **실무 우선순위는 Pillar별로 다르다**. Security HIGH는 즉시 사고로 이어질 수 있고(IAM 노출, MFA 없음), Reliability HIGH는 곧 비즈니스 중단으로(Single-AZ RDS, ASG 미설정), Cost HIGH는 비용 낭비지만 즉각 사고는 아님. AWS Well-Architected best practice 가이드도 Security/Reliability 우선을 권장한다. C, B는 잘못된 우선순위, A는 일견 맞아 보이지만 "HIGH 내 우선순위"를 무시함.
 
 ---
 
 **문제 5.** DevOps Guidance lens가 2023년 W-AF에 추가된 의미로 가장 정확한 것은?
 
-A) DevOps가 Operational Excellence Pillar로 통합되었다
-B) DevOps는 6 Pillar 전체에 걸친 cross-cutting concern으로 별도 lens가 필요할 만큼 중요해졌다
-C) DevOps Pillar가 새로 추가되어 7 Pillar가 되었다
-D) DevOps는 더 이상 별도 개념이 아니다
+A) DevOps는 6 Pillar 전체에 걸친 cross-cutting concern으로 별도 lens가 필요할 만큼 중요해졌다
+B) DevOps는 더 이상 별도 개념이 아니다
+C) DevOps가 Operational Excellence Pillar로 통합되었다
+D) DevOps Pillar가 새로 추가되어 7 Pillar가 되었다
 
-**정답: B**
-해설: DevOps Guidance는 별도 Pillar가 아니라 **lens**다. lens는 W-AF의 6 Pillar를 특정 도메인(Serverless, ML, DevOps 등) 관점에서 재해석하는 추가 가이드. DevOps lens는 4개 영역(Organizational Adoption, Development Lifecycle, QA, Automated Governance)으로 6 Pillar 전체에 cross-cutting하게 적용된다. C는 잘못된 사실(여전히 6 Pillar), A도 부정확(Operational Excellence는 그대로 존재).
+**정답: A**
+해설: DevOps Guidance는 별도 Pillar가 아니라 **lens**다. lens는 W-AF의 6 Pillar를 특정 도메인(Serverless, ML, DevOps 등) 관점에서 재해석하는 추가 가이드. DevOps lens는 4개 영역(Organizational Adoption, Development Lifecycle, QA, Automated Governance)으로 6 Pillar 전체에 cross-cutting하게 적용된다. D는 잘못된 사실(여전히 6 Pillar), C도 부정확(Operational Excellence는 그대로 존재).
 
 ---
 
 **문제 6.** 한 회사가 EU 사용자 대상 서비스를 운영하는데 GDPR 준수와 응답 시간 단축이 모두 중요하다. 다음 중 가장 적합한 설계는?
 
-A) us-east-1에 단일 배포, CloudFront로 가속
-B) eu-west-1(아일랜드)에 배포 + CloudFront EU edge, KMS 키도 EU 리전 생성
-C) ap-northeast-2에 배포 후 Global Accelerator
+A) eu-west-1(아일랜드)에 배포 + CloudFront EU edge, KMS 키도 EU 리전 생성
+B) ap-northeast-2에 배포 후 Global Accelerator
+C) us-east-1에 단일 배포, CloudFront로 가속
 D) sa-east-1에 배포
 
-**정답: B**
-해설: GDPR은 "EU 시민 데이터는 EU 또는 적정성 결정 받은 지역에 저장" 요구(Security Pillar). 응답 시간은 EU 리전에 origin 두고 CloudFront EU edge로 가속(Performance Pillar). KMS 키도 EU 리전에 두어야 데이터 주권 만족(Security). A는 데이터가 미국에 저장돼 GDPR 위반 가능, C는 비-EU 리전이라 GDPR 위반, D는 남미 리전. 또한 EU 리전 중 dublin(eu-west-1)이나 stockholm(eu-north-1, 재생에너지 100%)이 Sustainability까지 만족.
+**정답: A**
+해설: GDPR은 "EU 시민 데이터는 EU 또는 적정성 결정 받은 지역에 저장" 요구(Security Pillar). 응답 시간은 EU 리전에 origin 두고 CloudFront EU edge로 가속(Performance Pillar). KMS 키도 EU 리전에 두어야 데이터 주권 만족(Security). C는 데이터가 미국에 저장돼 GDPR 위반 가능, B는 비-EU 리전이라 GDPR 위반, D는 남미 리전. 또한 EU 리전 중 dublin(eu-west-1)이나 stockholm(eu-north-1, 재생에너지 100%)이 Sustainability까지 만족.
 
 ---
 
 **문제 7.** Cost Optimization Pillar의 "Adopt a consumption model" 원칙에 가장 부합하는 AWS 도구 조합은?
 
-A) Reserved Instance + Savings Plans
-B) Lambda + Fargate Spot + S3 Intelligent-Tiering + Aurora Serverless v2
+A) Outposts + Snowball
+B) Reserved Instance + Savings Plans
 C) EC2 Dedicated Hosts + Provisioned IOPS EBS
-D) Outposts + Snowball
+D) Lambda + Fargate Spot + S3 Intelligent-Tiering + Aurora Serverless v2
 
-**정답: B**
-해설: "Consumption model"은 **사용한 만큼만 비용 발생**이라는 뜻이다. Lambda는 실행 시간당, Fargate Spot은 컨테이너 실행 시간당, S3 Intelligent-Tiering은 객체별 자동 tier 이동, Aurora Serverless v2는 ACU(Aurora Capacity Unit) 단위 자동 스케일. 전부 idle cost가 0에 가깝다. A는 약정 기반(consumption 아님), C는 dedicated 자원, D는 온프레미스 하드웨어 비용. 시험에서 "pay-only-for-what-you-use" 키워드가 핵심.
+**정답: D**
+해설: "Consumption model"은 **사용한 만큼만 비용 발생**이라는 뜻이다. Lambda는 실행 시간당, Fargate Spot은 컨테이너 실행 시간당, S3 Intelligent-Tiering은 객체별 자동 tier 이동, Aurora Serverless v2는 ACU(Aurora Capacity Unit) 단위 자동 스케일. 전부 idle cost가 0에 가깝다. B는 약정 기반(consumption 아님), C는 dedicated 자원, A는 온프레미스 하드웨어 비용. 시험에서 "pay-only-for-what-you-use" 키워드가 핵심.

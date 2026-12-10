@@ -502,13 +502,13 @@ Explanation: CodePipeline does not directly receive the execution result (return
 
 **Question 2.** In a multi-Region deployment workflow, if one Region fails, the other Regions that have already been deployed must be rolled back. What is the most appropriate implementation?
 
-A) Implement the rollback logic directly in a Lambda invoke action  
-B) The Saga pattern with a Step Functions action — run compensating transactions (rollback tasks) on failure inside a Parallel state  
-C) A person decides on the rollback with a manual approval action  
-D) CodeDeploy automatic rollback  
+A) A person decides on the rollback with a manual approval action  
+B) Implement the rollback logic directly in a Lambda invoke action  
+C) CodeDeploy automatic rollback  
+D) The Saga pattern with a Step Functions action — run compensating transactions (rollback tasks) on failure inside a Parallel state  
 
-**Answer: B**  
-Explanation: A multi-Region deployment with rollback on partial failure is a textbook case of the Saga pattern. With a combination of the Step Functions Parallel state + Catch, you can deploy to each Region in parallel and, if a particular Region fails, run a compensating rollback on the Regions that already succeeded. It can be implemented with Lambda (A) as well, but the timeout limit (now 30 minutes; exams may still assume 15) and state management complexity are problems. CodeDeploy (D) handles rollback only within that service and cannot coordinate across Regions.
+**Answer: D**  
+Explanation: A multi-Region deployment with rollback on partial failure is a textbook case of the Saga pattern. With a combination of the Step Functions Parallel state + Catch, you can deploy to each Region in parallel and, if a particular Region fails, run a compensating rollback on the Regions that already succeeded. It can be implemented with Lambda (B) as well, but the timeout limit (now 30 minutes; exams may still assume 15) and state management complexity are problems. CodeDeploy (C) handles rollback only within that service and cannot coordinate across Regions.
 
 ---
 
@@ -526,37 +526,37 @@ Explanation: The manual approval action publishes a notification to SNS, and Cha
 
 **Question 4.** A Lambda invoke action needs 40 minutes of work time. How should this be handled?
 
-A) Set the Lambda timeout to 40 minutes  
-B) Change to a Step Functions action and split the work across Lambda calls inside the state machine  
+A) Change to a Step Functions action and split the work across Lambda calls inside the state machine  
+B) Split it into two Lambda invoke actions  
 C) Change to a CodeBuild action  
-D) Split it into two Lambda invoke actions  
+D) Set the Lambda timeout to 40 minutes  
 
-**Answer: B**  
-Explanation: The maximum Lambda execution time is now 30 minutes (exam items may still assume the old 15). A 40-minute job is not possible in a single Lambda invocation (A is not possible). Step Functions can in theory handle workflows of up to 1 year. Inside the state machine you can call Lambda multiple times, or integrate directly with ECS tasks, Batch jobs, and so on. D is not practical because there is no way to pass state between the two Lambda functions.
+**Answer: A**  
+Explanation: The maximum Lambda execution time is now 30 minutes (exam items may still assume the old 15). A 40-minute job is not possible in a single Lambda invocation (D is not possible). Step Functions can in theory handle workflows of up to 1 year. Inside the state machine you can call Lambda multiple times, or integrate directly with ECS tasks, Batch jobs, and so on. B is not practical because there is no way to pass state between the two Lambda functions.
 
 ---
 
 **Question 5.** You must automatically send notifications to PagerDuty and Jira when a pipeline fails. What is the most scalable pattern?
 
-A) Add a Lambda invoke action to the last stage of every pipeline  
+A) Subscribe PagerDuty/Jira to the SNS topic of the manual approval action  
 B) An EventBridge rule detects the CodePipeline failure event → Lambda → PagerDuty/Jira API  
-C) Subscribe PagerDuty/Jira to the SNS topic of the manual approval action  
-D) Detect pipeline failures with a CloudWatch alarm  
+C) Detect pipeline failures with a CloudWatch alarm  
+D) Add a Lambda invoke action to the last stage of every pipeline  
 
 **Answer: B**  
-Explanation: The EventBridge-based pattern is better for scalability. Each time a new pipeline is added, you only need to add the pipeline name to the EventBridge rule pattern, and one Lambda function is shared. A has the management burden of modifying the stages of every pipeline. The manual approval SNS topic (C) publishes only for approval-related events and does not cover all failures. A CloudWatch alarm (D) is metric-based and has difficulty detecting CodePipeline failures in real time.
+Explanation: The EventBridge-based pattern is better for scalability. Each time a new pipeline is added, you only need to add the pipeline name to the EventBridge rule pattern, and one Lambda function is shared. D has the management burden of modifying the stages of every pipeline. The manual approval SNS topic (A) publishes only for approval-related events and does not cover all failures. A CloudWatch alarm (C) is metric-based and has difficulty detecting CodePipeline failures in real time.
 
 ---
 
 **Question 6.** What is the most appropriate scenario for using the Step Functions WaitForTaskToken pattern?
 
-A) When a 30-second API call is needed  
-B) When the pipeline must wait until an external approval system (ServiceNow, an internal ITSM) notifies completion through a callback  
-C) When parallel execution is needed in a multi-Region deployment  
-D) When a CodeBuild job needs to be monitored  
+A) When the pipeline must wait until an external approval system (ServiceNow, an internal ITSM) notifies completion through a callback  
+B) When parallel execution is needed in a multi-Region deployment  
+C) When a CodeBuild job needs to be monitored  
+D) When a 30-second API call is needed  
 
-**Answer: B**  
-Explanation: WaitForTaskToken is optimized for the pattern where "the pipeline must wait for a callback from an external system." You pass the task token to the external system, and when the external system finishes, it calls SendTaskSuccess/Failure to resume the pipeline. It can wait for an arbitrary time such as 24 or 48 hours, which makes it suitable for waiting on human approval or slow external processes. Parallel execution (C) is implemented with a Parallel state, regardless of WaitForTaskToken.
+**Answer: A**  
+Explanation: WaitForTaskToken is optimized for the pattern where "the pipeline must wait for a callback from an external system." You pass the task token to the external system, and when the external system finishes, it calls SendTaskSuccess/Failure to resume the pipeline. It can wait for an arbitrary time such as 24 or 48 hours, which makes it suitable for waiting on human approval or slow external processes. Parallel execution (B) is implemented with a Parallel state, regardless of WaitForTaskToken.
 
 ---
 
