@@ -1,37 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">컨텍스트 창은 대화가 끝나면 비워지지만 메모리는 외부 저장소에 남는 구조</title>
-<desc id="d">세션1의 컨텍스트 창은 대화가 끝나면 비워진다. 메모리 도구가 중요한 정보를 외부 저장소(파일)에 써 두면, 다음 세션2는 그 저장소에서 필요한 부분을 읽어 다시 쓸 수 있다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<rect x="24" y="24" width="190" height="70" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="119" y="52" text-anchor="middle">세션 1</text>
-<text class="m" x="119" y="72" text-anchor="middle">컨텍스트 창(대화 중)</text>
-<text class="m" x="119" y="118" text-anchor="middle">대화가 끝나면 비워진다</text>
-
-<line x1="119" y1="94" x2="119" y2="140" class="ln" marker-end="url(#m1)"/>
-<rect x="24" y="142" width="190" height="42" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
-<text class="t" x="119" y="168" text-anchor="middle">컨텍스트 창 비워짐</text>
-
-<rect x="270" y="24" width="180" height="152" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="360" y="56" text-anchor="middle">메모리 저장소</text>
-<text class="m" x="360" y="78" text-anchor="middle">(파일)</text>
-<text class="m" x="360" y="104" text-anchor="middle">세션과 독립적으로</text>
-<text class="m" x="360" y="122" text-anchor="middle">계속 남아 있다</text>
-
-<path d="M214,42 C240,42 240,56 266,56" class="ln" marker-end="url(#m1)"/>
-<text class="m" x="240" y="34" text-anchor="middle">쓰기</text>
-
-<rect x="504" y="24" width="192" height="70" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="600" y="52" text-anchor="middle">세션 2</text>
-<text class="m" x="600" y="72" text-anchor="middle">새 컨텍스트 창</text>
-
-<path d="M450,70 C478,70 478,58 500,58" class="ln" marker-end="url(#m1)"/>
-<text class="m" x="478" y="46" text-anchor="middle">읽기</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 268" width="760" height="268" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">컨텍스트 창은 대화가 끝나면 비워지지만 메모리는 외부 저장소에 남는 구조</title><desc id="d">세션1의 컨텍스트 창은 대화가 끝나면 비워진다. 메모리 도구가 중요한 정보를 외부 저장소(파일)에 써 두면, 다음 세션2는 그 저장소에서 필요한 부분을 읽어 다시 쓸 수 있다.</desc>
+<rect x="1" y="1" width="758" height="266" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="120" y="36" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">세션 1</text>
+<text x="640" y="36" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">세션 2</text>
+<rect x="20" y="48" width="200" height="104" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(120 82.5) scale(1)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="120" y="115.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">컨텍스트 창(대화 중)</text>
+<text x="120" y="130.7" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">대화가 끝나면 비워진다</text>
+<path d="M120 156L120 177" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(120 186) rotate(90)"/>
+<rect x="20" y="190" width="200" height="56" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g transform="translate(48 218) scale(0.65)"><circle r="13" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#768390" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="145" y="222.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">컨텍스트 창 비워짐</text>
+<rect x="290" y="48" width="180" height="198" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(380 113) scale(1.2)"><path d="M-12 -9v18c0 4 5.4 6 12 6s12-2 12-6v-18" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-9" rx="12" ry="5" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 0c0 4 5.4 6 12 6s12-2 12-6" fill="none" stroke="#b083f0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="380" y="146.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">메모리 저장소</text>
+<text x="380" y="162.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">(파일)</text>
+<text x="380" y="178.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">세션과 독립적으로</text>
+<text x="380" y="194.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">계속 남아 있다</text>
+<path d="M226 100L275 100" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e0823d" transform="translate(284 100) rotate(0)"/>
+<text x="255" y="90" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="middle">쓰기</text>
+<path d="M476 100L525 100" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#57ab5a" transform="translate(534 100) rotate(0)"/>
+<text x="505" y="90" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">읽기</text>
+<rect x="540" y="48" width="200" height="104" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(640 90.5) scale(1)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="640" y="123.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">새 컨텍스트 창</text>
 </svg>

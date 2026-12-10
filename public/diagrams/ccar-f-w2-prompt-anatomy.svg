@@ -1,35 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 208" width="720" height="208" role="img" aria-labelledby="t1 d1">
-<title id="t1">맥락·작업·출력 형식 세 조각으로 이뤄진 프롬프트 구조</title>
-<desc id="d1">맥락, 작업, 출력 형식 세 조각이 모델로 흘러들어가 하나의 응답이 된다. 아래 막대는 조각이 빠지면 모호해진다는 경고다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="206" rx="8"/>
-<marker id="pa-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<marker id="pa-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
-<marker id="pa-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<rect x="22" y="20" width="155" height="122" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="99.5" y="45" text-anchor="middle" fill="#6cb6ff">맥락</text>
-<text class="m" x="99.5" y="68" text-anchor="middle">배경·참고 자료</text>
-<text class="m" x="99.5" y="87" text-anchor="middle">제약 조건</text>
-<line x1="177" y1="81" x2="193" y2="81" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#pa-a1)"/>
-<rect x="194" y="20" width="155" height="122" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="h" x="271.5" y="45" text-anchor="middle" fill="#dcbdfb">작업</text>
-<text class="m" x="271.5" y="68" text-anchor="middle">무엇을 하라는</text>
-<text class="m" x="271.5" y="87" text-anchor="middle">구체적 지시</text>
-<line x1="349" y1="81" x2="365" y2="81" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa-a2)"/>
-<rect x="366" y="20" width="155" height="122" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="443.5" y="45" text-anchor="middle" fill="#f0a35e">출력 형식</text>
-<text class="m" x="443.5" y="68" text-anchor="middle">분량·구조</text>
-<text class="m" x="443.5" y="87" text-anchor="middle">톤·언어</text>
-<line x1="521" y1="81" x2="537" y2="81" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa-a3)"/>
-<rect x="538" y="20" width="158" height="122" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="617" y="45" text-anchor="middle" fill="#8ddb8c">모델 응답</text>
-<text class="m" x="617" y="68" text-anchor="middle">세 조각을</text>
-<text class="m" x="617" y="87" text-anchor="middle">모두 반영</text>
-<rect x="22" y="166" width="674" height="34" rx="5" fill="#e5534b" fill-opacity=".08" stroke="#e5534b" stroke-opacity=".45"/>
-<text class="m" x="359" y="188" text-anchor="middle" fill="#e5534b">세 조각 중 하나라도 빠지면 모호한 프롬프트가 된다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">맥락·작업·출력 형식 세 조각으로 이뤄진 프롬프트 구조</title><desc id="d">맥락, 작업, 출력 형식 세 조각이 모델로 흘러들어가 하나의 응답이 된다. 아래 막대는 조각이 빠지면 모호해진다는 경고다.</desc>
+<rect x="1" y="1" width="758" height="344" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="24" width="250" height="74" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(48 61) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="49.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">맥락</text>
+<text x="170" y="65.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">배경·참고 자료</text>
+<text x="170" y="81.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">제약 조건</text>
+<rect x="20" y="106" width="250" height="74" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(48 143) scale(1)"><path d="M-11 13l2-8l14-14l6 6l-14 14z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-11 13l8-2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">작업</text>
+<text x="170" y="147.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">무엇을 하라는</text>
+<text x="170" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">구체적 지시</text>
+<rect x="20" y="188" width="250" height="74" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(48 225) scale(1)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="213.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">출력 형식</text>
+<text x="170" y="229.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">분량·구조</text>
+<text x="170" y="245.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">톤·언어</text>
+<path d="M274 61L302 61L302 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 225L302 225L302 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 143L302 143" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M302 183L347 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(356 183) rotate(0)"/>
+<rect x="360" y="128" width="150" height="110" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(435 173) scale(1)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="435" y="206.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">모델</text>
+<path d="M514 183L547 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(556 183) rotate(0)"/>
+<rect x="560" y="138" width="180" height="90" rx="10" fill="#39c5bb" fill-opacity="0.15" stroke="#39c5bb" stroke-width="1.5"/>
+<g transform="translate(650 157) scale(1)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#39c5bb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="650" y="190.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">모델 응답</text>
+<text x="650" y="206.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">세 조각을</text>
+<text x="650" y="222.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">모두 반영</text>
+<rect x="120" y="290" width="520" height="40" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(148 310) scale(0.6)"><circle r="13" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="314.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">세 조각 중 하나라도 빠지면 모호한 프롬프트가 된다</text>
 </svg>
