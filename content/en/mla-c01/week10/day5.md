@@ -1,5 +1,7 @@
 # Day 5 - D-Day Wrap-Up: Exam Structure, Time Management, and Scenario Decomposition Strategy
 
+> ⚠️ These notes were written for MLA-C01 (domains 28/26/22/24). The current exam, MLA-C02, weights the domains 28/24/24/24 and adds foundation models, RAG, and agents. Week 11 (five days of new scope) fills in the changes, and the items not yet covered are listed in `docs/MLA-C02-gap.md`.
+
 ## 📌 Key Takeaways
 
 - MLA-C01 is **65 questions (50 scored + 15 unscored) / 130 minutes / passing score 720 (out of 1000)**. You can't tell which questions are unscored.

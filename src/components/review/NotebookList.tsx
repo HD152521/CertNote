@@ -108,7 +108,7 @@ export function NotebookList() {
           ))}
         </div>
         {stats.due > 0 && (
-          <Link href="/review" className="rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90">
+          <Link href="/review" className="rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg hover:opacity-90">
             {formatStartReview(lang, stats.due)}
           </Link>
         )}

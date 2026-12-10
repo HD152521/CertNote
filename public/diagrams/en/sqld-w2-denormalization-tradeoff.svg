@@ -1,34 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" height="220" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 258" width="760" height="258" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">The trade-off between the normalized and denormalized states</title>
-<desc id="d">Puts the normalized state with split tables next to the denormalized state with merged, redundant data, showing the exchange between query performance and update anomalies.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .good{fill:#8ddb8c;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .bad{fill:#f47067;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="698" height="218" rx="8"/>
-
-<text class="t" x="175" y="26" text-anchor="middle" fill="#6cb6ff">Normalized</text>
-<rect x="45" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="m" x="100" y="64" text-anchor="middle">EMP</text>
-<rect x="195" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="m" x="250" y="64" text-anchor="middle">DEPT</text>
-<line x1="155" y1="60" x2="195" y2="60" stroke="#545d68" stroke-width="1.5"/>
-<text class="m" x="175" y="98" text-anchor="middle">A join on every query</text>
-<text class="good" x="175" y="118" text-anchor="middle">+ Rename a department in one place</text>
-<text class="bad" x="175" y="138" text-anchor="middle">− Pays the join cost</text>
-
-<line x1="350" y1="30" x2="350" y2="190" stroke="#373e47" stroke-width="1"/>
-
-<text class="t" x="525" y="26" text-anchor="middle" fill="#f0a35e">Denormalized</text>
-<rect x="420" y="40" width="210" height="40" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="m" x="525" y="64" text-anchor="middle">EMP (keeps a redundant DNAME)</text>
-<text class="m" x="525" y="98" text-anchor="middle">Read directly, no join</text>
-<text class="good" x="525" y="118" text-anchor="middle">+ Fast reads, simple SQL</text>
-<text class="bad" x="525" y="138" text-anchor="middle">− A rename must update all N rows;</text>
-<text class="bad" x="525" y="154" text-anchor="middle">miss one and data diverges (update anomaly)</text>
-
-<text class="m" x="350" y="205" text-anchor="middle">Query performance ↔ data integrity — denormalization chooses this trade on purpose</text>
+<desc id="d">Normalized: EMP and DEPT are split, so a department rename touches one place but every query needs a join. Denormalized: EMP keeps a redundant DNAME, reads are fast without a join, but a rename must update all N rows and a missed row leaves the data inconsistent.</desc>
+<defs><marker id="m539bf5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#539bf5"/></marker><marker id="m539bf5s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#539bf5"/></marker></defs>
+<rect x="1" y="1" width="758" height="256" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="36" width="348" height="166" rx="8" fill="#539bf5" fill-opacity="0.06" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<text x="198" y="58" fill="#539bf5" font-size="13" font-weight="700" text-anchor="middle">Normalized</text>
+<rect x="80" y="70" width="76" height="48" rx="4" fill="#2d333b" fill-opacity="1" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="81" y="71" width="74" height="15" rx="3" fill="#539bf5" fill-opacity=".3"/>
+<line x1="80" y1="86" x2="156" y2="86" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="80" y1="102" x2="156" y2="102" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="105.33333333333333" y1="70" x2="105.33333333333333" y2="118" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="130.66666666666666" y1="70" x2="130.66666666666666" y2="118" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="118" y="134" fill="#cdd9e5" font-size="11" font-weight="700" text-anchor="middle">EMP</text>
+<rect x="240" y="70" width="76" height="48" rx="4" fill="#2d333b" fill-opacity="1" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="241" y="71" width="74" height="15" rx="3" fill="#539bf5" fill-opacity=".3"/>
+<line x1="240" y1="86" x2="316" y2="86" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="240" y1="102" x2="316" y2="102" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="278" y1="70" x2="278" y2="118" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="278" y="134" fill="#cdd9e5" font-size="11" font-weight="700" text-anchor="middle">DEPT</text>
+<line x1="160" y1="94" x2="236" y2="94" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m539bf5)" marker-start="url(#m539bf5s)"/>
+<rect x="173" y="82" width="50" height="24" rx="12" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="1" stroke-width="1"/>
+<text x="198" y="98" fill="#cdd9e5" font-size="10" font-weight="500" text-anchor="middle">JOIN</text>
+<text x="44" y="164" fill="#57ab5a" font-size="11" font-weight="500" text-anchor="start">+  Rename a department in one place</text>
+<text x="44" y="184" fill="#e5534b" font-size="11" font-weight="500" text-anchor="start">−  Pays the join cost on every query</text>
+<rect x="388" y="36" width="348" height="166" rx="8" fill="#e0823d" fill-opacity="0.06" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<text x="562" y="58" fill="#e0823d" font-size="13" font-weight="700" text-anchor="middle">Denormalized</text>
+<rect x="424" y="70" width="104" height="48" rx="4" fill="#2d333b" fill-opacity="1" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="502" y="71" width="26" height="46" fill="#e0823d" fill-opacity=".28"/>
+<rect x="425" y="71" width="102" height="15" rx="3" fill="#e0823d" fill-opacity=".3"/>
+<line x1="424" y1="86" x2="528" y2="86" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="424" y1="102" x2="528" y2="102" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="450" y1="70" x2="450" y2="118" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="476" y1="70" x2="476" y2="118" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="502" y1="70" x2="502" y2="118" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="476" y="134" fill="#cdd9e5" font-size="11" font-weight="700" text-anchor="middle">EMP (+ DNAME copy)</text>
+<text x="548" y="88" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">No join,</text>
+<text x="548" y="104" fill="#909dab" font-size="11" font-weight="500" text-anchor="start">read directly</text>
+<text x="408" y="160" fill="#57ab5a" font-size="11" font-weight="500" text-anchor="start">+  Fast reads, simple SQL</text>
+<text x="408" y="177" fill="#e5534b" font-size="11" font-weight="500" text-anchor="start">−  A rename must update all N rows;</text>
+<text x="420" y="192" fill="#e5534b" font-size="11" font-weight="500" text-anchor="start">miss one and data diverges (update anomaly)</text>
+<rect x="110" y="216" width="540" height="28" rx="14" fill="#b083f0" fill-opacity="0.14" stroke="#b083f0" stroke-opacity="0.9" stroke-width="1"/>
+<text x="380" y="235" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle">Query performance  ↔  data integrity — denormalization chooses this trade on purpose</text>
 </svg>
