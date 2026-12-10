@@ -338,14 +338,14 @@ Next article covers the final safety net of automated pipeline — **CloudFormat
 
 **Question 1.** In one CodePipeline stage, two actions (build and security scan) should run in parallel. To achieve this, what's needed?
 
-A) Place two actions in separate stages
-B) Set both actions' runOrder to same value (e.g., 1)
-C) Set actions' runOrder to different values (1, 2)
-D) Separate into different pipelines
+A) Set both actions' runOrder to same value (e.g., 1)
+B) Separate into different pipelines
+C) Place two actions in separate stages
+D) Set actions' runOrder to different values (1, 2)
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Actions in same stage with identical `runOrder` run in parallel. Different runOrder means sequential (lower first). A) Separate stages always sequential. C) runOrder 1 then 2 = sequential. D) Separate pipelines are independent runs — doesn't solve parallel gate problem. When "parallel within stage" is keyword, runOrder matching is the answer.
+Explanation: Actions in same stage with identical `runOrder` run in parallel. Different runOrder means sequential (lower first). C) Separate stages always sequential. D) runOrder 1 then 2 = sequential. B) Separate pipelines are independent runs — doesn't solve parallel gate problem. When "parallel within stage" is keyword, runOrder matching is the answer.
 
 ---
 
@@ -364,27 +364,27 @@ Explanation: CodePipeline zips each action's output artifact and stores to S3 ar
 
 **Question 3.** Which statement about CodePipeline V2 **trigger filtering** is correct?
 
-A) CodeCommit source supports branch pattern filtering
+A) ECR source supports image tag filtering
 B) GitHub source (CodeStar Source Connection) supports branch/file/tag pattern filtering
-C) S3 source supports object path filtering
-D) ECR source supports image tag filtering
+C) CodeCommit source supports branch pattern filtering
+D) S3 source supports object path filtering
 
 **Answer: B**
 
-Explanation: V2 trigger filtering only for **CodeStar Source Connection sources** (GitHub, GitLab, BitBucket). Branch (includes/excludes), file path (includes/excludes), tag patterns supported. A) CodeCommit needs EventBridge rule filtering (no direct pipeline trigger filter support). C) S3 detects object changes, path pattern via EventBridge. D) ECR via EventBridge too. When "V2 trigger filtering + monorepo," GitHub source + file path is answer.
+Explanation: V2 trigger filtering only for **CodeStar Source Connection sources** (GitHub, GitLab, BitBucket). Branch (includes/excludes), file path (includes/excludes), tag patterns supported. C) CodeCommit needs EventBridge rule filtering (no direct pipeline trigger filter support). D) S3 detects object changes, path pattern via EventBridge. A) ECR via EventBridge too. When "V2 trigger filtering + monorepo," GitHub source + file path is answer.
 
 ---
 
 **Question 4.** To enforce **person approval before production CodeDeploy deploy**, what's the best configuration?
 
-A) Lambda Invoke action sending Slack, auto-proceed
-B) Manual Approval category action with SNS topic notification
-C) CloudWatch Alarm based auto-stop
-D) EventBridge rule querying external system
+A) CloudWatch Alarm based auto-stop
+B) EventBridge rule querying external system
+C) Lambda Invoke action sending Slack, auto-proceed
+D) Manual Approval category action with SNS topic notification
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Manual Approval precisely for "person decision before production." SNS notifies approver, approver responds via console/CLI with PutApprovalResult. 7-day auto-reject if no response. A) Slack message doesn't enforce person approval gate. C) Alarm is auto-stop, not person decision. D) External query possible but manual approval is standard. When "person approval gate," Manual Approval is always standard answer.
+Explanation: Manual Approval precisely for "person decision before production." SNS notifies approver, approver responds via console/CLI with PutApprovalResult. 7-day auto-reject if no response. C) Slack message doesn't enforce person approval gate. A) Alarm is auto-stop, not person decision. B) External query possible but manual approval is standard. When "person approval gate," Manual Approval is always standard answer.
 
 ---
 
@@ -403,14 +403,14 @@ Explanation: ECS doesn't need CodeDeploy Agent — ECS service handles task defi
 
 **Question 6.** To alert Slack on pipeline failure, best configuration?
 
-A) EventBridge rule FAILED detection → SNS → email → person copy-paste to Slack
-B) CodeStar Notifications + AWS Chatbot Slack integration
-C) Direct Slack URL registration in pipeline console
+A) Direct Slack URL registration in pipeline console
+B) EventBridge rule FAILED detection → SNS → email → person copy-paste to Slack
+C) CodeStar Notifications + AWS Chatbot Slack integration
 D) CloudTrail logs queried by CloudWatch Logs Insight every 5 min
 
-**Answer: B**
+**Answer: C**
 
-Explanation: CodeStar Notifications pre-connected to AWS Chatbot, Chatbot natively integrates Slack/Chime. Rich card message to channel without Lambda. A) Email then manual copy-paste to Slack. C) No such console option. D) Polling approach very inefficient. When "minimum setup + Slack," CodeStar Notifications + Chatbot is standard.
+Explanation: CodeStar Notifications pre-connected to AWS Chatbot, Chatbot natively integrates Slack/Chime. Rich card message to channel without Lambda. B) Email then manual copy-paste to Slack. A) No such console option. D) Polling approach very inefficient. When "minimum setup + Slack," CodeStar Notifications + Chatbot is standard.
 
 ---
 

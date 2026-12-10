@@ -308,13 +308,13 @@ aws codepipeline enable-stage-transition \
 
 **문제 1.** CodePipeline의 한 Stage 내에서 두 Action을 병렬로 실행하려면 어떻게 해야 하는가?
 
-A) 두 Action을 서로 다른 Stage에 배치한다
-B) 두 Action의 runOrder를 동일한 값으로 설정한다
-C) Transition을 비활성화한다
+A) 두 Action의 runOrder를 동일한 값으로 설정한다
+B) Transition을 비활성화한다
+C) 두 Action을 서로 다른 Stage에 배치한다
 D) Pipeline Execution Mode를 PARALLEL로 설정한다
 
-**정답: B**
-해설: runOrder는 Stage 내 Action의 실행 순서를 결정하는 정수값이다. 같은 runOrder를 가진 Action들은 병렬로 실행되고, 다른 runOrder를 가진 Action은 낮은 runOrder가 완료된 후 높은 runOrder가 실행된다. A는 Stage 간 관계이고(Stage 사이는 항상 직렬), C의 Transition 비활성화는 Stage 간 전이를 멈추는 것이며, D의 PARALLEL Execution Mode는 동일 Pipeline의 여러 실행을 동시에 허용하는 것이지 한 실행 내 Action 병렬화가 아니다.
+**정답: A**
+해설: runOrder는 Stage 내 Action의 실행 순서를 결정하는 정수값이다. 같은 runOrder를 가진 Action들은 병렬로 실행되고, 다른 runOrder를 가진 Action은 낮은 runOrder가 완료된 후 높은 runOrder가 실행된다. C는 Stage 간 관계이고(Stage 사이는 항상 직렬), B의 Transition 비활성화는 Stage 간 전이를 멈추는 것이며, D의 PARALLEL Execution Mode는 동일 Pipeline의 여러 실행을 동시에 허용하는 것이지 한 실행 내 Action 병렬화가 아니다.
 
 ---
 
@@ -356,13 +356,13 @@ D) Cross-Account 배포 시 KMS Key Policy에서 다른 계정 Role에게 권한
 
 **문제 5.** "주말 동안 prod 배포를 일시 중단하되, 빌드와 테스트는 계속 실행해야 한다"는 요구사항을 CodePipeline에서 구현하는 가장 적절한 방법은?
 
-A) Pipeline 자체를 비활성화한다
+A) IAM Role의 권한을 일시적으로 제거한다
 B) Deploy Stage의 Inbound Transition을 비활성화한다
 C) Deploy Stage의 Action을 삭제한다
-D) IAM Role의 권한을 일시적으로 제거한다
+D) Pipeline 자체를 비활성화한다
 
 **정답: B**
-해설: Transition 비활성화는 특정 Stage로의 진입만 막는다. Deploy Stage의 Inbound Transition을 비활성화하면 Source→Build→Test Stage는 계속 정상 실행되지만, Test Stage 완료 후 Deploy Stage로 자동 전이가 차단된다. Pipeline 비활성화(A)는 모든 Stage를 멈추고, Action 삭제(C)는 되돌리기가 어려우며, IAM Role 수정(D)은 부작용이 크다. Transition은 `disable-stage-transition`과 `enable-stage-transition` API로 간단히 제어할 수 있다.
+해설: Transition 비활성화는 특정 Stage로의 진입만 막는다. Deploy Stage의 Inbound Transition을 비활성화하면 Source→Build→Test Stage는 계속 정상 실행되지만, Test Stage 완료 후 Deploy Stage로 자동 전이가 차단된다. Pipeline 비활성화(D)는 모든 Stage를 멈추고, Action 삭제(C)는 되돌리기가 어려우며, IAM Role 수정(A)은 부작용이 크다. Transition은 `disable-stage-transition`과 `enable-stage-transition` API로 간단히 제어할 수 있다.
 
 ---
 

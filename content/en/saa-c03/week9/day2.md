@@ -133,53 +133,53 @@ In the next article, we look at the tool that answers the counterpart to CloudTr
 
 **Question 1.** A security team wants to track who did GetObject on which objects in a specific sensitive bucket. With CloudTrail's default settings this information isn't visible. What is the correct action?
 
-A) Enabling only management events makes it visible automatically
+A) Turn on VPC Flow Logs
 B) Enable CloudTrail Data Events for that bucket
-C) Turn on VPC Flow Logs
+C) Enabling only management events makes it visible automatically
 D) Add a Config Rule
 
 **Answer: B**
 
-Explanation: Object-level access like S3 GetObject/PutObject is a data-plane operation, so you must turn on Data Events, which are disabled by default. To prevent cost explosion, the standard is to selectively enable only specific sensitive buckets/prefixes rather than everything. A: management events don't reveal object access. C is only packet metadata, not the object-access action, and D is a configuration-state evaluation, not an access-action record.
+Explanation: Object-level access like S3 GetObject/PutObject is a data-plane operation, so you must turn on Data Events, which are disabled by default. To prevent cost explosion, the standard is to selectively enable only specific sensitive buckets/prefixes rather than everything. C: management events don't reveal object access. A is only packet metadata, not the object-access action, and D is a configuration-state evaluation, not an access-action record.
 
 ---
 
 **Question 2.** An organization received a compliance-audit requirement to "prove that no audit log was tampered with over the past year." Which CloudTrail feature directly satisfies this?
 
-A) KMS encryption alone is sufficient
+A) Enabling Data Events
 B) Log file integrity validation (SHA-256 hash chain + RSA signature)
-C) Enabling Data Events
+C) KMS encryption alone is sufficient
 D) Delivery to CloudWatch Logs
 
 **Answer: B**
 
-Explanation: Log file integrity validation gathers each log file's SHA-256 hash into an hourly digest, RSA-signs it with AWS's private key, and links the digests into a hash chain. Change even one character of a past log and the hash mismatch detects it instantly, and forging a digest is blocked by the signature. KMS encryption (A) is confidentiality, not proof of integrity. C and D are unrelated to proving integrity.
+Explanation: Log file integrity validation gathers each log file's SHA-256 hash into an hourly digest, RSA-signs it with AWS's private key, and links the digests into a hash chain. Change even one character of a past log and the hash mismatch detects it instantly, and forging a digest is blocked by the signature. KMS encryption (C) is confidentiality, not proof of integrity. A and D are unrelated to proving integrity.
 
 ---
 
 **Question 3.** An organization with dozens of accounts wants "new accounts to be audited automatically, and no team able to turn off their own account's Trail." Which is the most suitable solution?
 
 A) Create an individual Trail per account and protect it with an SCP
-B) Create an Organization Trail from the Organizations management account
-C) Config Aggregator
+B) Config Aggregator
+C) Create an Organization Trail from the Organizations management account
 D) CloudTrail Lake per account
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Create an Organization Trail once from the management account and every member account is automatically included, new accounts automatically join, and because it's owned by the management account, member-account permissions can't turn it off or delete it. This is the standard for multi-account automatic auditing. A carries a heavy operational burden and risk of gaps; C is configuration aggregation, not API auditing; D is an analysis store, not a multi-account automatic-collection mechanism.
+Explanation: Create an Organization Trail once from the management account and every member account is automatically included, new accounts automatically join, and because it's owned by the management account, member-account permissions can't turn it off or delete it. This is the standard for multi-account automatic auditing. A carries a heavy operational burden and risk of gaps; B is configuration aggregation, not API auditing; D is an analysis store, not a multi-account automatic-collection mechanism.
 
 ---
 
 **Question 4.** During an incident analysis you want to check the current state and rule compliance of "which security groups currently have 0.0.0.0/0 inbound." Which is the most suitable tool?
 
-A) CloudTrail
-B) AWS Config
-C) VPC Flow Logs
-D) CloudTrail Lake
+A) CloudTrail Lake
+B) CloudTrail
+C) AWS Config
+D) VPC Flow Logs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: "What state is it in now and does it comply with the rules" is Config's domain. Config records a resource's current configuration snapshot and evaluates it with Rules. CloudTrail (A) answers the action "who added that rule," Flow Logs (C) is traffic flow, and CloudTrail Lake (D) is SQL analysis of API events. The question's verb is "is (state)," so it's Config.
+Explanation: "What state is it in now and does it comply with the rules" is Config's domain. Config records a resource's current configuration snapshot and evaluates it with Rules. CloudTrail (B) answers the action "who added that rule," Flow Logs (D) is traffic flow, and CloudTrail Lake (A) is SQL analysis of API events. The question's verb is "is (state)," so it's Config.
 
 ---
 
@@ -187,25 +187,25 @@ Explanation: "What state is it in now and does it comply with the rules" is Conf
 
 A) Pile logs in S3 and manually define an Athena table each time
 B) A CloudTrail Lake event data store
-C) CloudWatch Logs Insights
-D) Store in a Glacier Vault
+C) Store in a Glacier Vault
+D) CloudWatch Logs Insights
 
 **Answer: B**
 
-Explanation: CloudTrail Lake loads events into a dedicated data store, retains them up to 7+ years, and lets you query directly in SQL. It fits the requirement "long-term retention + instant SQL query" exactly. A works but carries heavy setup burden (schema definition, partition management); C is unsuitable for long-term forensics in terms of retention and integration; D is store-only and can't be queried.
+Explanation: CloudTrail Lake loads events into a dedicated data store, retains them up to 7+ years, and lets you query directly in SQL. It fits the requirement "long-term retention + instant SQL query" exactly. A works but carries heavy setup burden (schema definition, partition management); D is unsuitable for long-term forensics in terms of retention and integration; C is store-only and can't be queried.
 
 ---
 
 **Question 6.** A security team wants to detect "an attacker attempting to erase their traces." When an API call that neutralizes CloudTrail itself occurs, they want an alert sent immediately. How?
 
-A) Check only with a Config Rule
-B) CloudTrail → EventBridge rule (StopLogging/DeleteTrail/PutEventSelectors, etc.) → SNS/Lambda
+A) CloudTrail → EventBridge rule (StopLogging/DeleteTrail/PutEventSelectors, etc.) → SNS/Lambda
+B) Check only with a Config Rule
 C) Analyze S3 Access Logs
 D) Manually check the Trail state daily
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Audit-neutralizing APIs" like StopLogging, DeleteTrail, UpdateTrail, and PutEventSelectors are also recorded in CloudTrail and delivered to EventBridge in near real time. Match this event pattern with an EventBridge rule and send an instant alert to SNS/Lambda, and the very attempt to turn off logging becomes a detection signal. A and C aren't action-based instant alerting, and D is manual rather than automated, so it's late.
+Explanation: "Audit-neutralizing APIs" like StopLogging, DeleteTrail, UpdateTrail, and PutEventSelectors are also recorded in CloudTrail and delivered to EventBridge in near real time. Match this event pattern with an EventBridge rule and send an instant alert to SNS/Lambda, and the very attempt to turn off logging becomes a detection signal. B and C aren't action-based instant alerting, and D is manual rather than automated, so it's late.
 
 ---
 

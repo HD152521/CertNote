@@ -413,12 +413,12 @@ Explanation: Detective = Config Rule, Preventive = SCP, Proactive = CFN Hook. Kn
 
 **Question 7.** Fintech: 200 new microservice accounts yearly. GitOps + Terraform. Best?
 
-A) Account Factory console 200 times
-B) AFT + Git Repo + CodePipeline
+A) CloudFormation StackSets
+B) Account Factory console 200 times
 C) Lambda + CreateAccount API
-D) CloudFormation StackSets
+D) AFT + Git Repo + CodePipeline
 
-**Answer: B**
+**Answer: D**
 Explanation: AFT GitOps flow best. PR merge → auto account creation + baseline. Capital One·HashiCorp standard. C is self-build, operational burden high.
 
 ---

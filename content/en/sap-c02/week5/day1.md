@@ -162,12 +162,12 @@ Design principle: **Externalize state as much as possible.** Store sessions in D
 **Question 1.** A global financial service operates Aurora PostgreSQL in us-east-1. It wants to set up a DR region in eu-west-1 requiring RPO < 1 second and an RTO of a few minutes. Cost is not a major constraint. Which configuration is most suitable?
 
 A) RDS Cross-Region Read Replica + manual promotion
-B) Aurora Global Database + Route 53 Failover Health Check
+B) S3 snapshot backup + restore
 C) DMS CDC for real-time synchronization + cutover
-D) S3 snapshot backup + restore
+D) Aurora Global Database + Route 53 Failover Health Check
 
-**Answer: B**
-Explanation: Aurora Global Database achieves RPO < 1 second through storage-level replication, and promoting Secondary to Primary typically takes a few minutes during failure. A has RPO of seconds to tens of seconds, not guaranteeing 1 second, with longer RTO. C is unsuitable for DR (migration tool). D fails RPO/RTO requirements.
+**Answer: D**
+Explanation: Aurora Global Database achieves RPO < 1 second through storage-level replication, and promoting Secondary to Primary typically takes a few minutes during failure. A has RPO of seconds to tens of seconds, not guaranteeing 1 second, with longer RTO. C is unsuitable for DR (migration tool). B fails RPO/RTO requirements.
 
 ---
 
@@ -197,13 +197,13 @@ Explanation: Warm Standby's continuously operated scaled-down stack achieves RTO
 
 **Question 4.** In multi-region Active-Active, an SRE team wants to "intentionally, safely" control region failover manually. They want to prevent flapping risk from automatic failover. Which service do they use?
 
-A) Route 53 Failover routing (automatic Health Check)
-B) Route 53 ARC (Application Recovery Controller)
-C) CloudWatch Alarm + Lambda automation
-D) Global Accelerator traffic dial
+A) Route 53 ARC (Application Recovery Controller)
+B) CloudWatch Alarm + Lambda automation
+C) Global Accelerator traffic dial
+D) Route 53 Failover routing (automatic Health Check)
 
-**Answer: B**
-Explanation: Route 53 ARC enforces via Safety Rule "must keep minimum N controls on before switching," preventing flapping and complete blackouts. Manual switches ideal for intentional failover. A is automatic switching with flapping risk. C incurs custom automation operational overhead.
+**Answer: A**
+Explanation: Route 53 ARC enforces via Safety Rule "must keep minimum N controls on before switching," preventing flapping and complete blackouts. Manual switches ideal for intentional failover. D is automatic switching with flapping risk. B incurs custom automation operational overhead.
 
 ---
 
@@ -221,13 +221,13 @@ Explanation: Both A and B replicate data to both regions, violating GDPR data re
 
 **Question 6.** A company configured multi-region Active-Active, but rarely the same user record gets modified simultaneously in both regions, causing inconsistency. Since it's a financial system, conflicts are unacceptable. How to resolve?
 
-A) Use DynamoDB Global Tables' LWW as-is
+A) Process all writes only from a single-AZ EC2
 B) Use Aurora Global Database to allow only single Primary writes
-C) Auto-merge conflicts via Lambda
-D) Process all writes only from a single-AZ EC2
+C) Use DynamoDB Global Tables' LWW as-is
+D) Auto-merge conflicts via Lambda
 
 **Answer: B**
-Explanation: Financial system, no conflicts = single write point required. Aurora Global Database allows writes only in Primary region, Secondary read-only, making conflicts impossible. RPO < 1 second also enables disaster recovery. A allows conflicts. C has merge logic complexity and error potential. D defeats multi-region purpose.
+Explanation: Financial system, no conflicts = single write point required. Aurora Global Database allows writes only in Primary region, Secondary read-only, making conflicts impossible. RPO < 1 second also enables disaster recovery. C allows conflicts. D has merge logic complexity and error potential. A defeats multi-region purpose.
 
 ---
 

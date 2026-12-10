@@ -270,13 +270,13 @@ Tomorrow we examine Fargate's billing structure and cost optimization. Across EC
 
 **Question 1.** EKS Pods need to access S3. The operations team operates 30 or more clusters while keeping least privilege per Pod as the standard. Which method makes it easy to reuse the same IAM Role across multiple clusters?
 
-A) Grant S3 permissions to the EC2 Instance Profile
-B) IRSA (IAM Roles for Service Accounts)
+A) IRSA (IAM Roles for Service Accounts)
+B) Grant S3 permissions to the EC2 Instance Profile
 C) EKS Pod Identity
 D) Inject access keys with Secrets Manager
 
 **Answer: C**
-Explanation: Two keywords to decompose: "Pod-per-IAM" satisfies both IRSA and Pod Identity, but "reuse Role across multiple clusters" is decisive. IRSA requires per-cluster OIDC Provider registration in IAM and per-cluster Trust Policy. Pod Identity trusts single principal (`pods.eks.amazonaws.com`) so identical Roles reuse across all clusters. A violates least privilege (all Pods share permissions). D carries key rotation and exposure risks. Advanced learning: if "standard OIDC compliance" or "multi-cloud friendly" are emphasized, IRSA becomes the answer.
+Explanation: Two keywords to decompose: "Pod-per-IAM" satisfies both IRSA and Pod Identity, but "reuse Role across multiple clusters" is decisive. IRSA requires per-cluster OIDC Provider registration in IAM and per-cluster Trust Policy. Pod Identity trusts single principal (`pods.eks.amazonaws.com`) so identical Roles reuse across all clusters. B violates least privilege (all Pods share permissions). D carries key rotation and exposure risks. Advanced learning: if "standard OIDC compliance" or "multi-cloud friendly" are emphasized, IRSA becomes the answer.
 
 ---
 
@@ -295,12 +295,12 @@ Explanation: Karpenter alone satisfies all four. CA bounds to ASG with fixed ins
 **Question 3.** EKS nodes have plenty of CPU and memory, but new Pods can no longer be scheduled. It appears to be hitting a limit other than node resources. What is the solution with the least operational burden?
 
 A) Replace the node group with larger instances
-B) Enable Prefix Delegation on the VPC CNI
-C) Replace with the Calico CNI
+B) Replace with the Calico CNI
+C) Enable Prefix Delegation on the VPC CNI
 D) Configure Custom Networking
 
-**Answer: B**
-Explanation: Symptom is clear: AWS VPC CNI assigns VPC IPs directly to Pods, limited by each instance's ENI slot count (t3.medium ~17). Prefix Delegation assigns /28 prefixes (16 IPs) per ENI, multiplying slots 16×, e.g., t3.medium 17 → 110. Environment variable single-line change (`ENABLE_PREFIX_DELEGATION=true`) applies. A is possible but requires node replacement and cost increase. C is CNI swap causing large operational change; VPC SG/routing integration may break. D demands separate subnet/routing design. Bonus: Confirm VPC subnet has available IP space before applying Prefix Delegation.
+**Answer: C**
+Explanation: Symptom is clear: AWS VPC CNI assigns VPC IPs directly to Pods, limited by each instance's ENI slot count (t3.medium ~17). Prefix Delegation assigns /28 prefixes (16 IPs) per ENI, multiplying slots 16×, e.g., t3.medium 17 → 110. Environment variable single-line change (`ENABLE_PREFIX_DELEGATION=true`) applies. A is possible but requires node replacement and cost increase. B is CNI swap causing large operational change; VPC SG/routing integration may break. D demands separate subnet/routing design. Bonus: Confirm VPC subnet has available IP space before applying Prefix Delegation.
 
 ---
 
@@ -308,47 +308,47 @@ Explanation: Symptom is clear: AWS VPC CNI assigns VPC IPs directly to Pods, lim
 
 A) DaemonSet
 B) HostPath volumes
-C) GPU workloads
-D) Per-Pod IAM Roles through IRSA
+C) Per-Pod IAM Roles through IRSA
+D) GPU workloads
 
-**Answer: D**
-Explanation: Fargate Profile lacks node concept (micro-VM based), so A (node-guaranteed DaemonSet), B (node HostPath), C (GPU instances) all unsupported. IRSA is K8s ServiceAccount → IAM Role mapping, independent of node presence, so works identically on Fargate Profiles. Bonus: Fargate Pods use Pod Identity Agent the same way. Trap: Don't pick "Fargate means no IAM" as a wrong answer.
+**Answer: C**
+Explanation: Fargate Profile lacks node concept (micro-VM based), so A (node-guaranteed DaemonSet), B (node HostPath), D (GPU instances) all unsupported. IRSA is K8s ServiceAccount → IAM Role mapping, independent of node presence, so works identically on Fargate Profiles. Bonus: Fargate Pods use Pod Identity Agent the same way. Trap: Don't pick "Fargate means no IAM" as a wrong answer.
 
 ---
 
 **Question 5.** You want to upgrade from EKS 1.22 to 1.24. What is the most accurate procedure?
 
-A) Upgrade the Control Plane from 1.22 to 1.24 in one step
+A) Create a new 1.24 cluster and migrate the workloads
 B) Upgrade the node groups to 1.24 first, then upgrade the Control Plane
 C) Upgrade the Control Plane one step at a time, 1.22 → 1.23 → 1.24, checking node group and Addon compatibility at each step
-D) Create a new 1.24 cluster and migrate the workloads
+D) Upgrade the Control Plane from 1.22 to 1.24 in one step
 
 **Answer: C**
-Explanation: EKS upgrades one minor version at a time only; node groups tolerate Control Plane ±1 minor difference. A is API-rejected. B risks node ahead of Control Plane, breaking compatibility. D is possible but incurs ops burden, downtime, and SAP exams favor less burdensome standard procedures. Bonus: Each stage requires VPC CNI, CoreDNS, kube-proxy compatible version upgrade. EBS CSI Driver is de facto required 1.23+.
+Explanation: EKS upgrades one minor version at a time only; node groups tolerate Control Plane ±1 minor difference. D is API-rejected. B risks node ahead of Control Plane, breaking compatibility. A is possible but incurs ops burden, downtime, and SAP exams favor less burdensome standard procedures. Bonus: Each stage requires VPC CNI, CoreDNS, kube-proxy compatible version upgrade. EBS CSI Driver is de facto required 1.23+.
 
 ---
 
 **Question 6.** A company operates 50 EKS clusters and finds it hard to upgrade each cluster every quarter. What is the newest option that leaves not only the control plane but also node and Addon operations to AWS?
 
-A) EKS + Karpenter + IRSA
-B) EKS Auto Mode
+A) EKS Anywhere
+B) EKS + Karpenter + IRSA
 C) Switch to ECS Fargate
-D) EKS Anywhere
+D) EKS Auto Mode
 
-**Answer: B**
-Explanation: **EKS Auto Mode** (GA 2024) manages Control Plane, node groups, Karpenter, core Addons—users manage Workload YAML only. A requires users operating Karpenter and Addons. C abandons K8s standard. D reverses direction, taking control plane on-premises. Bonus: Auto Mode costs slightly more, but 50-cluster ops payback happens fast.
+**Answer: D**
+Explanation: **EKS Auto Mode** (GA 2024) manages Control Plane, node groups, Karpenter, core Addons—users manage Workload YAML only. B requires users operating Karpenter and Addons. C abandons K8s standard. A reverses direction, taking control plane on-premises. Bonus: Auto Mode costs slightly more, but 50-cluster ops payback happens fast.
 
 ---
 
 **Question 7.** An EKS Pod pulls images from ECR fine, but when the application code calls DynamoDB it gets AccessDenied. What is the cause?
 
-A) The Node Instance Profile lacks ECR permissions
-B) The IAM Role mapped to the ServiceAccount lacks DynamoDB permissions
-C) No VPC Endpoint is configured
-D) Port 443 is blocked in the security group
+A) The IAM Role mapped to the ServiceAccount lacks DynamoDB permissions
+B) The Node Instance Profile lacks ECR permissions
+C) Port 443 is blocked in the security group
+D) No VPC Endpoint is configured
 
-**Answer: B**
-Explanation: Image pulls route through the node's kubelet calling ECR using Node Instance Profile—successful, so no issue there. Application code AWS API calls use **IRSA-mapped IAM Role**. Missing DynamoDB permission on ServiceAccount's mapped IAM Role. A is contradicted by successful image pull. C is latency/cost optimization, irrelevant to permissions. D would cause timeout, not AccessDenied. Bonus: same pattern appears in EKS as IRSA vs. Node Instance Profile as ECS Task Role vs. Execution Role.
+**Answer: A**
+Explanation: Image pulls route through the node's kubelet calling ECR using Node Instance Profile—successful, so no issue there. Application code AWS API calls use **IRSA-mapped IAM Role**. Missing DynamoDB permission on ServiceAccount's mapped IAM Role. B is contradicted by successful image pull. D is latency/cost optimization, irrelevant to permissions. C would cause timeout, not AccessDenied. Bonus: same pattern appears in EKS as IRSA vs. Node Instance Profile as ECS Task Role vs. Execution Role.
 
 ---
 

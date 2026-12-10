@@ -200,60 +200,60 @@ If this week was the stage of "building" the model, next week (Model Development
 
 **Question 1.** Which of the following is correct about SageMaker Training Jobs and built-in algorithms?
 
-A) A Training Job keeps the instance running even after training ends  
-B) A Training Job saves model.tar.gz to S3 after training and automatically terminates the instance, and your own script is trained as the entry_point of a framework Estimator  
-C) Built-in algorithms always require you to build a custom container yourself  
-D) XGBoost is an algorithm dedicated to image segmentation  
+A) A Training Job saves model.tar.gz to S3 after training and automatically terminates the instance, and your own script is trained as the entry_point of a framework Estimator  
+B) XGBoost is an algorithm dedicated to image segmentation  
+C) A Training Job keeps the instance running even after training ends  
+D) Built-in algorithms always require you to build a custom container yourself  
 
-**Answer: B**  
-Explanation: After training completes, a Training Job saves the model to S3 and automatically brings down the instance, and the user's script runs as the entry_point of a framework Estimator. A is wrong in saying the instance is kept, C is the opposite of the fact that built-ins are prebuilt containers, and D conflicts with XGBoost being for classification/regression on structured data.
+**Answer: A**  
+Explanation: After training completes, a Training Job saves the model to S3 and automatically brings down the instance, and the user's script runs as the entry_point of a framework Estimator. C is wrong in saying the instance is kept, D is the opposite of the fact that built-ins are prebuilt containers, and B conflicts with XGBoost being for classification/regression on structured data.
 
 ---
 
 **Question 2.** Across several scenarios aimed at reducing training cost, which pairing is most appropriate?
 
 A) Need to resume after interruption → enable Spot only  
-B) Classifier with little labeled data → train from scratch  
-C) Need to resume after interruption → Spot + checkpoints; classifier with little labeled data → transfer learning  
-D) Efficient hyperparameter search → Grid Search  
+B) Need to resume after interruption → Spot + checkpoints; classifier with little labeled data → transfer learning  
+C) Efficient hyperparameter search → Grid Search  
+D) Classifier with little labeled data → train from scratch  
 
-**Answer: C**  
-Explanation: Because Spot can be interrupted, it must be used with checkpoints to guarantee resumption, and transfer learning suits cases with little labeled data. A can lose progress due to missing checkpoints, B is prone to overfitting due to insufficient data, and D conflicts with the fact that the basis of efficient search is Bayesian rather than exhaustive enumeration.
+**Answer: B**  
+Explanation: Because Spot can be interrupted, it must be used with checkpoints to guarantee resumption, and transfer learning suits cases with little labeled data. A can lose progress due to missing checkpoints, D is prone to overfitting due to insufficient data, and C conflicts with the fact that the basis of efficient search is Bayesian rather than exhaustive enumeration.
 
 ---
 
 **Question 3.** In distributed training that repeatedly reads several TB of data over many epochs, I/O is the bottleneck, and you want to feed the input data efficiently as large-volume streaming. What is the most appropriate combination?
 
-A) FSx for Lustre + RecordIO-protobuf  
-B) S3 File mode + CSV  
-C) Local disk + JSON  
-D) DynamoDB + XML  
+A) S3 File mode + CSV  
+B) Local disk + JSON  
+C) DynamoDB + XML  
+D) FSx for Lustre + RecordIO-protobuf  
 
-**Answer: A**  
-Explanation: FSx for Lustre resolves the I/O bottleneck of repeatedly reading large data, and RecordIO-protobuf is the most efficient format for large-volume streaming input. B is inefficient because of downloading everything at each start and text parsing, C does not fit the scale of large distributed training, and D is unsuitable as a training data source/format.
+**Answer: D**  
+Explanation: FSx for Lustre resolves the I/O bottleneck of repeatedly reading large data, and RecordIO-protobuf is the most efficient format for large-volume streaming input. A is inefficient because of downloading everything at each start and text parsing, B does not fit the scale of large distributed training, and C is unsuitable as a training data source/format.
 
 ---
 
 **Question 4.** Which is correct about AMT (hyperparameter tuning)?
 
-A) Bayesian uses previous trial results to choose the next trial, and early stopping can halt hopeless training jobs to reduce cost  
-B) Grid Search is the strategy that finds the optimum with the fewest runs  
-C) Warm start can always be used only when the data is identical  
-D) Increasing max_parallel_jobs enlarges the sequential learning benefit of Bayesian  
+A) Grid Search is the strategy that finds the optimum with the fewest runs  
+B) Increasing max_parallel_jobs enlarges the sequential learning benefit of Bayesian  
+C) Bayesian uses previous trial results to choose the next trial, and early stopping can halt hopeless training jobs to reduce cost  
+D) Warm start can always be used only when the data is identical  
 
-**Answer: A**  
-Explanation: Bayesian uses previous results to choose the next trial intelligently, and early stopping cuts off hopeless in-progress training jobs to save cost. B is inefficient because Grid is exhaustive enumeration, C is wrong because warm start is possible with the TRANSFER_LEARNING type even when the data changes, and D is the opposite of the fact that raising parallelism actually reduces the sequential dependency benefit.
+**Answer: C**  
+Explanation: Bayesian uses previous results to choose the next trial intelligently, and early stopping cuts off hopeless in-progress training jobs to save cost. A is inefficient because Grid is exhaustive enumeration, D is wrong because warm start is possible with the TRANSFER_LEARNING type even when the data changes, and B is the opposite of the fact that raising parallelism actually reduces the sequential dependency benefit.
 
 ---
 
 **Question 5.** You want to fine-tune a validated pretrained text model on your domain data and deploy it quickly and cheaply. What is the most suitable approach?
 
-A) Train the built-in K-Means from scratch  
-B) Fine-tune a JumpStart pretrained model with fit, then deploy  
-C) Load the model into Feature Store and deploy it  
+A) Load the model into Feature Store and deploy it  
+B) Train the built-in K-Means from scratch  
+C) Fine-tune a JumpStart pretrained model with fit, then deploy  
 D) Tune only the hyperparameters with AMT  
 
-**Answer: B**  
-Explanation: JumpStart provides pretrained models that you can fine-tune (transfer learning) on your data with fit and then deploy with deploy, which is fast and cheap. A is training an unrelated clustering model from the ground up, C is a feature store and not a means of model deployment, and D only tunes without using a pretrained model, so it fails to meet the requirement.
+**Answer: C**  
+Explanation: JumpStart provides pretrained models that you can fine-tune (transfer learning) on your data with fit and then deploy with deploy, which is fast and cheap. B is training an unrelated clustering model from the ground up, A is a feature store and not a means of model deployment, and D only tunes without using a pretrained model, so it fails to meet the requirement.
 
 ---

@@ -145,14 +145,14 @@ WAF·Shield·ACM은 트래픽이 애플리케이션에 닿기 전 엣지에서 �
 
 **문제 1.** 웹 애플리케이션에 대한 SQL 인젝션 공격을 요청 단계에서 탐지·차단하려 한다. 적합한 서비스는?
 
-A) Shield Advanced
-B) AWS WAF
-C) Network ACL
-D) Security Group
+A) Security Group
+B) Shield Advanced
+C) AWS WAF
+D) Network ACL
 
-**정답: B**
+**정답: C**
 
-해설: SQL 인젝션은 L7(애플리케이션) 공격으로, HTTP 요청의 쿼리·바디 내용을 파싱해야 탐지된다. WAF의 SQLi Match 규칙(또는 Managed Rules의 SQL database rule set)이 이를 담당한다. A) Shield는 L3/L4 DDoS 방어라 요청 내용을 보지 않는다. C·D) NACL과 Security Group은 L3/L4 IP·포트 필터링이라 HTTP 페이로드를 검사하지 못한다. "내용 기반 웹 공격 차단"이 보이면 WAF다.
+해설: SQL 인젝션은 L7(애플리케이션) 공격으로, HTTP 요청의 쿼리·바디 내용을 파싱해야 탐지된다. WAF의 SQLi Match 규칙(또는 Managed Rules의 SQL database rule set)이 이를 담당한다. B) Shield는 L3/L4 DDoS 방어라 요청 내용을 보지 않는다. D·A) NACL과 Security Group은 L3/L4 IP·포트 필터링이라 HTTP 페이로드를 검사하지 못한다. "내용 기반 웹 공격 차단"이 보이면 WAF다.
 
 ---
 
@@ -212,22 +212,22 @@ D) CAPTCHA
 
 A) HTTP API를 REST API로 변경하는 것 외엔 방법이 없다
 B) HTTP API 앞에 CloudFront를 두고 CloudFront에 WAF를 연결
-C) NLB를 앞에 두고 WAF 연결
-D) Security Group으로 SQL 패턴 차단
+C) Security Group으로 SQL 패턴 차단
+D) NLB를 앞에 두고 WAF 연결
 
 **정답: B**
 
-해설: API Gateway HTTP API는 WAF를 직접 지원하지 않는다. 해결책은 HTTP API 앞에 CloudFront 배포를 두고 CloudFront에 WAF Web ACL을 붙이는 것이다(REST API는 WAF 직접 지원). C) NLB는 L4라 HTTP를 파싱하지 못해 WAF 대상이 아니다. D) Security Group은 IP/포트 필터링이라 SQL 패턴을 못 본다. A) REST API 전환 외에도 CloudFront 우회라는 유효한 방법이 있으므로 오답.
+해설: API Gateway HTTP API는 WAF를 직접 지원하지 않는다. 해결책은 HTTP API 앞에 CloudFront 배포를 두고 CloudFront에 WAF Web ACL을 붙이는 것이다(REST API는 WAF 직접 지원). D) NLB는 L4라 HTTP를 파싱하지 못해 WAF 대상이 아니다. C) Security Group은 IP/포트 필터링이라 SQL 패턴을 못 본다. A) REST API 전환 외에도 CloudFront 우회라는 유효한 방법이 있으므로 오답.
 
 ---
 
 **문제 7.** S3 버킷에 고객의 신용카드 번호·주민등록번호 같은 민감 정보가 저장됐는지 자동으로 탐지하려 한다. 적합한 서비스는?
 
-A) GuardDuty
+A) Macie
 B) Inspector
-C) Macie
+C) GuardDuty
 D) Detective
 
-**정답: C**
+**정답: A**
 
-해설: Macie는 S3에 저장된 PII(개인 식별 정보)를 머신러닝으로 자동 탐지·분류하는 서비스다. A) GuardDuty는 CloudTrail/VPC Flow/DNS 로그로 계정 활동의 이상을 탐지(데이터 내용이 아닌 행위). B) Inspector는 EC2·ECR 이미지의 취약점을 스캔(상태). D) Detective는 보안 사고의 근본 원인을 조사. 셋의 차이는 "데이터(Macie) vs 행위(GuardDuty) vs 취약점(Inspector)"이다. "S3 안의 민감 데이터 발견"이 보이면 Macie다.
+해설: Macie는 S3에 저장된 PII(개인 식별 정보)를 머신러닝으로 자동 탐지·분류하는 서비스다. C) GuardDuty는 CloudTrail/VPC Flow/DNS 로그로 계정 활동의 이상을 탐지(데이터 내용이 아닌 행위). B) Inspector는 EC2·ECR 이미지의 취약점을 스캔(상태). D) Detective는 보안 사고의 근본 원인을 조사. 셋의 차이는 "데이터(Macie) vs 행위(GuardDuty) vs 취약점(Inspector)"이다. "S3 안의 민감 데이터 발견"이 보이면 Macie다.

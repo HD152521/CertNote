@@ -618,46 +618,46 @@ D) CodeDeploy를 EKS와 통합하여 Blue/Green 배포
 
 **문제 2.** ArgoCD Application에서 `syncPolicy.automated.selfHeal: true`와 `syncPolicy.automated.prune: true`의 차이는?
 
-A) selfHeal은 Git 삭제 리소스를 클러스터에서 삭제, prune은 Drift를 복원  
-B) selfHeal은 클러스터에서 수동 변경된 Drift를 Git 상태로 복원, prune은 Git에서 삭제된 리소스를 클러스터에서도 삭제  
+A) selfHeal은 클러스터에서 수동 변경된 Drift를 Git 상태로 복원, prune은 Git에서 삭제된 리소스를 클러스터에서도 삭제  
+B) selfHeal은 노드 장애 복구, prune은 Pod 재시작  
 C) 두 옵션은 동일한 기능  
-D) selfHeal은 노드 장애 복구, prune은 Pod 재시작  
+D) selfHeal은 Git 삭제 리소스를 클러스터에서 삭제, prune은 Drift를 복원  
 
-**정답: B**
+**정답: A**
 
 해설: `selfHeal`은 누군가 `kubectl edit`이나 `kubectl patch`로 직접 클러스터를 수정했을 때 ArgoCD가 자동으로 Git 상태로 되돌리는 기능이다. `prune`은 Git 저장소에서 특정 manifest 파일을 삭제했을 때, 그 파일로 생성된 K8s 리소스도 클러스터에서 삭제하는 기능이다. 두 옵션은 독립적이며 각각 활성화해야 한다.
 
-왜 다른 옵션이 틀렸는가: A는 selfHeal과 prune의 역할이 뒤바뀜. C는 완전히 다른 기능. D는 Kubernetes 자체 기능(liveness probe)과 혼동.
+왜 다른 옵션이 틀렸는가: D는 selfHeal과 prune의 역할이 뒤바뀜. C는 완전히 다른 기능. B는 Kubernetes 자체 기능(liveness probe)과 혼동.
 
 ---
 
 **문제 3.** IRSA(IAM Roles for Service Accounts)를 설정할 때 필수 단계가 아닌 것은?
 
-A) EKS 클러스터의 OIDC Provider URL을 IAM에 등록  
-B) IAM Role의 Trust Policy에 OIDC Provider를 Federated Principal로 지정  
-C) Kubernetes ServiceAccount에 `eks.amazonaws.com/role-arn` annotation 추가  
-D) EC2 Instance Profile에 IAM Role 연결  
+A) EC2 Instance Profile에 IAM Role 연결  
+B) Kubernetes ServiceAccount에 `eks.amazonaws.com/role-arn` annotation 추가  
+C) IAM Role의 Trust Policy에 OIDC Provider를 Federated Principal로 지정  
+D) EKS 클러스터의 OIDC Provider URL을 IAM에 등록  
 
-**정답: D**
+**정답: A**
 
 해설: IRSA는 EC2 Instance Profile을 사용하지 않는다. IRSA의 핵심은 OIDC 연동 — EKS가 ServiceAccount 토큰을 JWT로 발급하고, Pod의 AWS SDK가 이 토큰으로 STS `AssumeRoleWithWebIdentity`를 호출한다. Instance Profile은 노드 전체에 적용되는 레거시 방식이다.
 
-왜 다른 옵션이 틀렸는가: A, B, C는 모두 IRSA의 필수 단계다. OIDC Provider 등록(A) → Trust Policy 설정(B) → SA annotation 추가(C) → Pod이 자동으로 STS AssumeRole 수행.
+왜 다른 옵션이 틀렸는가: D, C, B는 모두 IRSA의 필수 단계다. OIDC Provider 등록(D) → Trust Policy 설정(C) → SA annotation 추가(B) → Pod이 자동으로 STS AssumeRole 수행.
 
 ---
 
 **문제 4.** Karpenter와 Cluster Autoscaler(CA)의 가장 중요한 아키텍처 차이는?
 
-A) Karpenter는 ECS만 지원  
-B) CA는 EC2 API를 직접 호출하고, Karpenter는 ASG를 통해 노드를 추가  
-C) Karpenter는 EC2 Fleet API를 직접 호출하여 Pending Pod의 요구에 맞는 인스턴스 타입을 실시간 선택하고, CA는 사전 구성된 ASG의 인스턴스 타입만 사용  
+A) CA는 EC2 API를 직접 호출하고, Karpenter는 ASG를 통해 노드를 추가  
+B) Karpenter는 EC2 Fleet API를 직접 호출하여 Pending Pod의 요구에 맞는 인스턴스 타입을 실시간 선택하고, CA는 사전 구성된 ASG의 인스턴스 타입만 사용  
+C) Karpenter는 ECS만 지원  
 D) CA는 Spot 인스턴스를 지원하지 않음  
 
-**정답: C**
+**정답: B**
 
 해설: Karpenter의 핵심 혁신은 ASG를 우회하는 것이다. CA는 반드시 ASG를 통해 노드를 추가하므로, ASG에 사전 정의된 인스턴스 타입만 사용할 수 있다. Karpenter는 EC2 Fleet API를 직접 호출하므로 수십 가지 인스턴스 타입 중 Pending Pod의 요구사항에 가장 적합한 것을 실시간으로 선택한다. 이로 인해 프로비저닝 속도도 Karpenter가 훨씬 빠르다(분 단위 vs 초 단위).
 
-왜 다른 옵션이 틀렸는가: A는 Karpenter는 EKS 전용. B는 설명이 뒤바뀜. D는 CA도 Spot ASG를 지원하지만 방식이 다름.
+왜 다른 옵션이 틀렸는가: C는 Karpenter는 EKS 전용. A는 설명이 뒤바뀜. D는 CA도 Spot ASG를 지원하지만 방식이 다름.
 
 ---
 
@@ -678,16 +678,16 @@ D) 클러스터의 다른 Deployment를 일시 정지
 
 **문제 6.** EKS 클러스터에서 여러 Pod이 Pending 상태일 때, Karpenter는 어떤 방식으로 노드를 프로비저닝하는가?
 
-A) 관리자가 미리 지정한 단일 인스턴스 타입으로 노드 추가  
-B) Pending Pod들의 리소스 요청, Node Selector, Affinity를 분석하여 최적 인스턴스 타입을 선택하고 EC2 Fleet API로 직접 프로비저닝  
-C) ASG를 통해 노드 수를 1개씩 증가  
-D) Fargate 프로필을 사용하여 서버리스 Pod 실행  
+A) Fargate 프로필을 사용하여 서버리스 Pod 실행  
+B) ASG를 통해 노드 수를 1개씩 증가  
+C) Pending Pod들의 리소스 요청, Node Selector, Affinity를 분석하여 최적 인스턴스 타입을 선택하고 EC2 Fleet API로 직접 프로비저닝  
+D) 관리자가 미리 지정한 단일 인스턴스 타입으로 노드 추가  
 
-**정답: B**
+**정답: C**
 
 해설: Karpenter는 Pending Pod들을 일괄 분석하여 최소한의 노드로 모든 Pod을 스케줄할 수 있는 인스턴스 타입 조합을 찾는다. 이 스케줄링 인식(scheduling-aware) 특성이 Karpenter의 핵심이다. CA는 Pod별로 반응하지만 Karpenter는 Pending Pod 집합을 전체적으로 최적화한다.
 
-왜 다른 옵션이 틀렸는가: A는 CA의 동작 방식. C는 CA의 ASG 기반 점진적 확장. D는 Fargate는 별개의 서버리스 옵션으로 Karpenter와 무관.
+왜 다른 옵션이 틀렸는가: D는 CA의 동작 방식. B는 CA의 ASG 기반 점진적 확장. A는 Fargate는 별개의 서버리스 옵션으로 Karpenter와 무관.
 
 ---
 

@@ -406,12 +406,12 @@ In the next article, in the same format as Week 1, we work through **12 Week 2 i
 **Question 1.** 100 AWS accounts + Okta IdP + console/CLI SSO. Best?
 
 A) Register SAML IdP in each account
-B) IAM Identity Center + Okta (SCIM + SAML)
-C) Cognito Hosted UI
-D) Direct Connect + AD
+B) Cognito Hosted UI
+C) Direct Connect + AD
+D) IAM Identity Center + Okta (SCIM + SAML)
 
-**Answer: B**
-Explanation: Multi-account SSO = IDC. Okta integrates via SCIM (user sync) + SAML (auth). 100 accounts managed together. C is customer-facing. D is networking.
+**Answer: D**
+Explanation: Multi-account SSO = IDC. Okta integrates via SCIM (user sync) + SAML (auth). 100 accounts managed together. B is customer-facing. C is networking.
 
 ---
 

@@ -308,13 +308,13 @@ Next article explores how Tooling and Spoke accounts connect via IAM/S3/KMS comb
 
 **Question 1.** How do you run two actions in parallel within a single stage of CodePipeline?
 
-A) Place the two actions in different stages
-B) Set the runOrder of the two actions to the same value
-C) Disable the transition
+A) Set the runOrder of the two actions to the same value
+B) Disable the transition
+C) Place the two actions in different stages
 D) Set the pipeline execution mode to PARALLEL
 
-**Answer: B**
-Explanation: runOrder is an integer that determines the execution order of actions within a stage. Actions with the same runOrder run in parallel, and for actions with different runOrder values, the higher runOrder runs after the lower runOrder completes. A concerns the relationship between stages (stages are always sequential), C, disabling the transition, stops the transition between stages, and D, PARALLEL execution mode, allows multiple executions of the same pipeline at the same time; it is not parallelization of actions within a single execution.
+**Answer: A**
+Explanation: runOrder is an integer that determines the execution order of actions within a stage. Actions with the same runOrder run in parallel, and for actions with different runOrder values, the higher runOrder runs after the lower runOrder completes. C concerns the relationship between stages (stages are always sequential), B, disabling the transition, stops the transition between stages, and D, PARALLEL execution mode, allows multiple executions of the same pipeline at the same time; it is not parallelization of actions within a single execution.
 
 ---
 
@@ -356,13 +356,13 @@ Explanation: With AWS managed keys (such as aws/s3), the user cannot modify the 
 
 **Question 5.** What is the most appropriate way to implement the requirement "suspend prod deployments over the weekend, but keep running builds and tests" in CodePipeline?
 
-A) Disable the pipeline itself
+A) Temporarily remove the permissions of the IAM role
 B) Disable the inbound transition of the Deploy stage
 C) Delete the actions in the Deploy stage
-D) Temporarily remove the permissions of the IAM role
+D) Disable the pipeline itself
 
 **Answer: B**
-Explanation: Disabling a transition only blocks entry into a specific stage. If you disable the inbound transition of the Deploy stage, the Source→Build→Test stages continue to run normally, but the automatic transition to the Deploy stage after the Test stage completes is blocked. Disabling the pipeline (A) stops all stages, deleting the actions (C) is hard to undo, and modifying the IAM role (D) has large side effects. Transitions can be controlled simply with the `disable-stage-transition` and `enable-stage-transition` APIs.
+Explanation: Disabling a transition only blocks entry into a specific stage. If you disable the inbound transition of the Deploy stage, the Source→Build→Test stages continue to run normally, but the automatic transition to the Deploy stage after the Test stage completes is blocked. Disabling the pipeline (D) stops all stages, deleting the actions (C) is hard to undo, and modifying the IAM role (A) has large side effects. Transitions can be controlled simply with the `disable-stage-transition` and `enable-stage-transition` APIs.
 
 ---
 

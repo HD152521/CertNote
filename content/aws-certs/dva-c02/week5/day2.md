@@ -207,12 +207,12 @@ D) 가장 오래된 버전의 내용이 반환된다
 **문제 2.** 다음 중 S3 수명 주기 정책에서 불가능한 전환은?
 
 A) Standard → Standard-IA (30일 후)
-B) Glacier Flexible Retrieval → Glacier Deep Archive
-C) Standard-IA → Standard (30일 후)
+B) Standard-IA → Standard (30일 후)
+C) Glacier Flexible Retrieval → Glacier Deep Archive
 D) Standard-IA → Glacier Flexible Retrieval
 
-**정답: C**
-해설: S3 수명 주기 전환은 단방향이며, 더 저렴한(덜 자주 접근하는) 클래스 방향으로만 이동할 수 있다. Standard-IA에서 Standard로의 역방향 전환은 수명 주기 정책으로 불가능하다. 원래 클래스로 돌아가려면 객체를 직접 복사하면서 스토리지 클래스를 지정해야 한다. A(Standard→IA 30일 후), B(Glacier→Deep Archive), D(IA→Glacier)는 모두 유효한 전환 방향이다.
+**정답: B**
+해설: S3 수명 주기 전환은 단방향이며, 더 저렴한(덜 자주 접근하는) 클래스 방향으로만 이동할 수 있다. Standard-IA에서 Standard로의 역방향 전환은 수명 주기 정책으로 불가능하다. 원래 클래스로 돌아가려면 객체를 직접 복사하면서 스토리지 클래스를 지정해야 한다. A(Standard→IA 30일 후), C(Glacier→Deep Archive), D(IA→Glacier)는 모두 유효한 전환 방향이다.
 
 ---
 

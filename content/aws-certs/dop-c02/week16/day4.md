@@ -18,15 +18,15 @@
 
 A) Service Catalog Portfolio에 CDK Pipelines 템플릿을 게시 — 개발자는 셀프서비스, 템플릿은 검증·표준화
 
-B) 각 팀이 Jenkins를 자유롭게 구성
+B) Step Functions로 파이프라인 대체
 
 C) GitOps만으로 모든 표준을 강제
 
-D) Step Functions로 파이프라인 대체
+D) 각 팀이 Jenkins를 자유롭게 구성
 
 **정답: A**
 
-해설: Service Catalog는 검증된 템플릿(Product)을 Portfolio로 게시해 "셀프서비스 + 표준 강제"(Golden Path)를 동시에 만족한다. Jenkins 자유 구성(B)은 표준이 무너지고, GitOps만(C)으로는 파이프라인 생성 거버넌스를 강제하기 어렵고, Step Functions(D)는 오케스트레이션 도구이지 표준 파이프라인 카탈로그가 아니다.
+해설: Service Catalog는 검증된 템플릿(Product)을 Portfolio로 게시해 "셀프서비스 + 표준 강제"(Golden Path)를 동시에 만족한다. Jenkins 자유 구성(D)은 표준이 무너지고, GitOps만(C)으로는 파이프라인 생성 거버넌스를 강제하기 어렵고, Step Functions(B)는 오케스트레이션 도구이지 표준 파이프라인 카탈로그가 아니다.
 
 ---
 
@@ -34,15 +34,15 @@ D) Step Functions로 파이프라인 대체
 
 A) IAM User 액세스 키
 
-B) Spoke의 Cross-Account Deploy Role + 아티팩트 S3의 Customer Managed KMS Key(키 정책에 Spoke 복호화 허용)
+B) VPC Peering
 
-C) VPC Peering
+C) Spoke의 Cross-Account Deploy Role + 아티팩트 S3의 Customer Managed KMS Key(키 정책에 Spoke 복호화 허용)
 
 D) Route 53 레코드
 
-**정답: B**
+**정답: C**
 
-해설: cross-account 파이프라인은 (1) Spoke가 Tooling을 신뢰하는 Deploy Role과 (2) 아티팩트 암호화 KMS CMK의 **키 정책에 Spoke의 복호화 허용**이 둘 다 필요하다. KMS를 빠뜨리는 것이 1위 함정이다. IAM 키(A)는 정적 키 안티패턴, VPC Peering(C)·Route 53(D)은 배포 권한과 무관하다.
+해설: cross-account 파이프라인은 (1) Spoke가 Tooling을 신뢰하는 Deploy Role과 (2) 아티팩트 암호화 KMS CMK의 **키 정책에 Spoke의 복호화 허용**이 둘 다 필요하다. KMS를 빠뜨리는 것이 1위 함정이다. IAM 키(A)는 정적 키 안티패턴, VPC Peering(B)·Route 53(D)은 배포 권한과 무관하다.
 
 ---
 

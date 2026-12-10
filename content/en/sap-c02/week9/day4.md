@@ -124,91 +124,91 @@ SAP exam frequent mappings: (1) "Exclude PII columns / specific rows only" → L
 **Question 1.** In one table of an S3 data lake, you want to show the analyst group all columns except the PII columns (Korean resident registration number, email). S3 bucket policies and IAM alone cannot control at the column level. What is the most appropriate choice?
 
 A) Restrict object access with an S3 bucket policy
-B) Lake Formation column-level permissions (Column-Level Security)
-C) Encrypt columns with KMS
-D) Separate the PII columns into another bucket and block them with IAM
+B) Encrypt columns with KMS
+C) Separate the PII columns into another bucket and block them with IAM
+D) Lake Formation column-level permissions (Column-Level Security)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Because all columns are mixed in a single Parquet file, S3 bucket policies and IAM (object level) cannot grant column-level permissions. Lake Formation grants column-level permissions on top of the Glue Catalog, so even when the same table is queried, only the permitted columns are returned (CLS). A and D are at the object/bucket level and do not achieve column granularity, and D also separates and duplicates data, which is a heavy management burden. C (KMS) is just encryption, not column-level exposure control.
+Explanation: Because all columns are mixed in a single Parquet file, S3 bucket policies and IAM (object level) cannot grant column-level permissions. Lake Formation grants column-level permissions on top of the Glue Catalog, so even when the same table is queried, only the permitted columns are returned (CLS). A and C are at the object/bucket level and do not achieve column granularity, and C also separates and duplicates data, which is a heavy management burden. B (KMS) is just encryption, not column-level exposure control.
 
 ---
 
 **Question 2.** Dozens of new tables are added to the data lake every week. The operational burden of manually granting permissions each time a table is added is growing. How can you make the appropriate permissions apply to new tables automatically?
 
-A) Manually add an IAM policy for each table
-B) Lake Formation LF Tag (tag-based access control)
-C) S3 object tags
-D) Run a permission script with a Glue Trigger
+A) Lake Formation LF Tag (tag-based access control)
+B) S3 object tags
+C) Run a permission script with a Glue Trigger
+D) Manually add an IAM policy for each table
 
-**Answer: B**
+**Answer: A**
 
-Explanation: LF Tag is ABAC (attribute-based access control): you attach a classification tag to data (for example, classification=PII) and grant tag permissions to users/roles, and the moment a new table or column receives that tag, the permission applies automatically. It scales because policies need not be revisited as resources grow. A leaves the manual burden unchanged. C (S3 tags) is unrelated to the Lake Formation permission mechanism. D requires writing and maintaining scripts yourself and has none of the benefits of managed ABAC.
+Explanation: LF Tag is ABAC (attribute-based access control): you attach a classification tag to data (for example, classification=PII) and grant tag permissions to users/roles, and the moment a new table or column receives that tag, the permission applies automatically. It scales because policies need not be revisited as resources grow. D leaves the manual burden unchanged. B (S3 tags) is unrelated to the Lake Formation permission mechanism. C requires writing and maintaining scripts yourself and has none of the benefits of managed ABAC.
 
 ---
 
 **Question 3.** Multiple department accounts (Consumers) must share the Glue Catalog data in a central data account (Producer). At the same time, each department must see only its own region's rows and the PII columns must be excluded. What is the most appropriate configuration?
 
-A) Consumers AssumeRole into the Producer's IAM Role
-B) Share the Glue Catalog with RAM + fine-grained row and column permissions with Lake Formation
-C) Replicate the data into each Consumer account with COPY
-D) S3 cross-account bucket policy
+A) Replicate the data into each Consumer account with COPY
+B) S3 cross-account bucket policy
+C) Consumers AssumeRole into the Producer's IAM Role
+D) Share the Glue Catalog with RAM + fine-grained row and column permissions with Lake Formation
 
-**Answer: B**
+**Answer: D**
 
-Explanation: RAM (Resource Access Manager) shares the Producer's Glue Catalog resources with the Consumer accounts, and Lake Formation applies column filters (excluding PII) and row filters (per region) on top. Consumers query with their own account's Athena/Redshift but see only the rows and columns that LF permits. A is a broad role delegation that does not allow fine-grained permissions, C adds the burden of data replication and synchronization and scatters governance, and D (bucket policy) does not achieve row or column granularity. "Multi-account + central lake + fine-grained permissions" is RAM + Lake Formation.
+Explanation: RAM (Resource Access Manager) shares the Producer's Glue Catalog resources with the Consumer accounts, and Lake Formation applies column filters (excluding PII) and row filters (per region) on top. Consumers query with their own account's Athena/Redshift but see only the rows and columns that LF permits. C is a broad role delegation that does not allow fine-grained permissions, A adds the burden of data replication and synchronization and scatters governance, and B (bucket policy) does not achieve row or column granularity. "Multi-account + central lake + fine-grained permissions" is RAM + Lake Formation.
 
 ---
 
 **Question 4.** You want to move an Apache Kafka cluster that you operated yourself on premises to AWS. You want to reuse the existing producer and consumer application code and the Debezium connector almost as is, while reducing the broker operations burden. What is the most appropriate choice?
 
-A) Migrate to Kinesis Data Streams
-B) Amazon MSK
-C) SQS
-D) Amazon MQ
+A) Amazon MQ
+B) Migrate to Kinesis Data Streams
+C) Amazon MSK
+D) SQS
 
-**Answer: B**
+**Answer: C**
 
-Explanation: MSK provides Apache Kafka as a managed service, so the Kafka API stays the same, letting you reuse existing producer and consumer code and connectors (such as Debezium) with almost no changes, while AWS takes on broker provisioning, patching, replication, and monitoring, reducing the operations burden. A (Kinesis) is an AWS-proprietary technology, so the SDK, partitioning, and consumption model would all have to be rewritten. C (SQS) is a message queue with a different stream replay and consumer group model. D (MQ) is managed ActiveMQ/RabbitMQ and is not Kafka. "Reusing existing Kafka assets + lower operations burden" is MSK.
+Explanation: MSK provides Apache Kafka as a managed service, so the Kafka API stays the same, letting you reuse existing producer and consumer code and connectors (such as Debezium) with almost no changes, while AWS takes on broker provisioning, patching, replication, and monitoring, reducing the operations burden. B (Kinesis) is an AWS-proprietary technology, so the SDK, partitioning, and consumption model would all have to be rewritten. D (SQS) is a message queue with a different stream replay and consumer group model. A (MQ) is managed ActiveMQ/RabbitMQ and is not Kafka. "Reusing existing Kafka assets + lower operations burden" is MSK.
 
 ---
 
 **Question 5.** You want to use Kafka but do not want to do cluster sizing such as planning the number of brokers and partition capacity, and you want it to scale automatically with throughput. What is the most appropriate choice?
 
-A) Configure a large provisioned MSK cluster
+A) Build your own Kafka on EC2
 B) MSK Serverless
-C) Kinesis Data Streams provisioned mode
-D) Build your own Kafka on EC2
+C) Configure a large provisioned MSK cluster
+D) Kinesis Data Streams provisioned mode
 
 **Answer: B**
 
-Explanation: MSK Serverless lets you create topics and send data without planning broker counts or partition capacity, and it scales automatically with throughput. It is optimal for workloads where sizing is difficult or variable and for avoiding cluster operations. A requires you to do sizing yourself. C is not Kafka, and provisioned mode needs shard planning. D has the largest operational burden. However, also remember the limitation that provisioned MSK is more flexible when ultra-high throughput or fine-grained tuning is needed.
+Explanation: MSK Serverless lets you create topics and send data without planning broker counts or partition capacity, and it scales automatically with throughput. It is optimal for workloads where sizing is difficult or variable and for avoiding cluster operations. C requires you to do sizing yourself. D is not Kafka, and provisioned mode needs shard planning. A has the largest operational burden. However, also remember the limitation that provisioned MSK is more flexible when ultra-high throughput or fine-grained tuning is needed.
 
 ---
 
 **Question 6.** For a table in the Glue Data Catalog, you want to define quality rules such as "this column must have under 5% NULLs and be in email format," have them checked automatically on a regular schedule, and be notified of violations. What is the most appropriate choice?
 
 A) Check manually with WHERE in Athena
-B) Glue Data Quality(DQDL)
+B) Write your own validation code with Lambda
 C) Run a DataBrew profile just once
-D) Write your own validation code with Lambda
+D) Glue Data Quality(DQDL)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Glue Data Quality declares quality rules on catalog tables using DQDL (Data Quality Definition Language), checks them periodically and automatically, and notifies through EventBridge on violations (it also supports ML-based rule recommendations). A is manual and one-off. C (DataBrew profile) is statistical profiling, not a continuous rule validation and notification system. D requires writing and maintaining the code yourself and has none of the benefits of a managed quality framework.
+Explanation: Glue Data Quality declares quality rules on catalog tables using DQDL (Data Quality Definition Language), checks them periodically and automatically, and notifies through EventBridge on violations (it also supports ML-based rule recommendations). A is manual and one-off. C (DataBrew profile) is statistical profiling, not a continuous rule validation and notification system. B requires writing and maintaining the code yourself and has none of the benefits of a managed quality framework.
 
 ---
 
 **Question 7.** A large organization wants a "data marketplace" experience in which analysts search for the datasets they need within the company and request subscriptions, and access is granted after an approval workflow. It must separate the producer/consumer experiences and integrate with Lake Formation and Redshift. What is the most appropriate choice?
 
-A) Lake Formation alone
-B) AWS DataZone
-C) Glue Crawler
-D) QuickSight dashboards
+A) Glue Crawler
+B) QuickSight dashboards
+C) AWS DataZone
+D) Lake Formation alone
 
-**Answer: B**
+**Answer: C**
 
-Explanation: DataZone is a governance service that provides a business-domain-level data catalog, search, subscription, and approval workflows; it separates the data producer (publishing) and consumer (search and subscription) experiences and integrates with Lake Formation, Glue, Redshift, and S3. Subscription approval leads to actual LF permission grants. A (Lake Formation) is a permission mechanism, not a search and subscription marketplace experience. C is a schema inference tool. D is BI visualization, so its purpose is different.
+Explanation: DataZone is a governance service that provides a business-domain-level data catalog, search, subscription, and approval workflows; it separates the data producer (publishing) and consumer (search and subscription) experiences and integrates with Lake Formation, Glue, Redshift, and S3. Subscription approval leads to actual LF permission grants. D (Lake Formation) is a permission mechanism, not a search and subscription marketplace experience. A is a schema inference tool. B is BI visualization, so its purpose is different.
 
 ---
 

@@ -473,37 +473,37 @@ D) statusCode와 body가 필수
 
 **문제 2.** Lambda Proxy 통합에서 API Gateway 자체가 401 오류를 반환할 때 CORS 헤더가 없어서 브라우저에서 CORS 에러로 표시된다. 가장 적절한 해결책은?
 
-A) Lambda 코드에 CORS 헤더를 추가한다  
-B) Gateway Response에 Access-Control-Allow-Origin 헤더를 설정한다  
-C) REST API를 HTTP API로 교체한다  
-D) CloudFront에 CORS 헤더를 설정한다  
+A) Gateway Response에 Access-Control-Allow-Origin 헤더를 설정한다  
+B) Lambda 코드에 CORS 헤더를 추가한다  
+C) CloudFront에 CORS 헤더를 설정한다  
+D) REST API를 HTTP API로 교체한다  
 
-**정답: B**  
-해설: Lambda Proxy에서 Lambda가 반환하는 응답에는 CORS 헤더를 포함할 수 있지만, API Gateway 자체가 생성하는 에러(401, 403, 429 등 — Lambda 호출 전 발생)에는 Lambda가 개입할 수 없다. Gateway Response를 설정하면 API Gateway 자체 에러에도 CORS 헤더를 붙일 수 있다. A는 Lambda 호출 전 에러에는 효과 없다. C는 HTTP API로 교체하면 다른 기능(캐싱, API 키 등)을 잃을 수 있다.
+**정답: A**  
+해설: Lambda Proxy에서 Lambda가 반환하는 응답에는 CORS 헤더를 포함할 수 있지만, API Gateway 자체가 생성하는 에러(401, 403, 429 등 — Lambda 호출 전 발생)에는 Lambda가 개입할 수 없다. Gateway Response를 설정하면 API Gateway 자체 에러에도 CORS 헤더를 붙일 수 있다. B는 Lambda 호출 전 에러에는 효과 없다. D는 HTTP API로 교체하면 다른 기능(캐싱, API 키 등)을 잃을 수 있다.
 
 ---
 
 **문제 3.** API Gateway에서 Lambda 없이 DynamoDB에 직접 Item을 Put하려면 어떤 통합 유형과 설정이 필요한가?
 
-A) Lambda Proxy 통합 + Lambda에서 DynamoDB SDK 호출  
-B) HTTP 통합 + DynamoDB HTTP API  
-C) AWS Service 통합 + VTL 매핑 템플릿 + IAM 역할  
-D) Mock 통합 + DynamoDB Event Notification  
+A) Mock 통합 + DynamoDB Event Notification  
+B) Lambda Proxy 통합 + Lambda에서 DynamoDB SDK 호출  
+C) HTTP 통합 + DynamoDB HTTP API  
+D) AWS Service 통합 + VTL 매핑 템플릿 + IAM 역할  
 
-**정답: C**  
-해설: AWS Service 직접 통합은 API Gateway가 지정된 IAM 역할의 권한으로 직접 AWS API를 호출한다. VTL 매핑 템플릿으로 클라이언트 요청을 DynamoDB `PutItem` 요청 형식으로 변환하고, DynamoDB 응답을 VTL로 클라이언트 응답 형식으로 변환한다. 이를 통해 Lambda 없이도 CRUD 작업이 가능하다. A는 Lambda 없는 직접 통합이 아니다. B는 DynamoDB는 HTTP API가 없다.
+**정답: D**  
+해설: AWS Service 직접 통합은 API Gateway가 지정된 IAM 역할의 권한으로 직접 AWS API를 호출한다. VTL 매핑 템플릿으로 클라이언트 요청을 DynamoDB `PutItem` 요청 형식으로 변환하고, DynamoDB 응답을 VTL로 클라이언트 응답 형식으로 변환한다. 이를 통해 Lambda 없이도 CRUD 작업이 가능하다. B는 Lambda 없는 직접 통합이 아니다. C는 DynamoDB는 HTTP API가 없다.
 
 ---
 
 **문제 4.** VTL 매핑 템플릿에서 Lambda Authorizer가 반환한 `userId` 값을 DynamoDB 요청에 포함시키려면 어떤 변수를 사용하는가?
 
-A) `$input.params('userId')`  
-B) `$event.requestContext.authorizer.userId`  
-C) `$context.authorizer.userId`  
-D) `$lambda.authorizer.userId`  
+A) `$context.authorizer.userId`  
+B) `$lambda.authorizer.userId`  
+C) `$event.requestContext.authorizer.userId`  
+D) `$input.params('userId')`  
 
-**정답: C**  
-해설: Lambda Authorizer가 반환하는 컨텍스트 값은 `$context.authorizer.*`로 접근한다. Lambda Authorizer의 `context` 딕셔너리에 `userId`를 넣었다면 VTL에서 `$context.authorizer.userId`로 참조한다. Cognito JWT의 경우 `$context.authorizer.claims.sub`, `$context.authorizer.claims.email` 등으로 접근한다. A는 경로/헤더/쿼리 파라미터 접근. B, D는 존재하지 않는 변수.
+**정답: A**  
+해설: Lambda Authorizer가 반환하는 컨텍스트 값은 `$context.authorizer.*`로 접근한다. Lambda Authorizer의 `context` 딕셔너리에 `userId`를 넣었다면 VTL에서 `$context.authorizer.userId`로 참조한다. Cognito JWT의 경우 `$context.authorizer.claims.sub`, `$context.authorizer.claims.email` 등으로 접근한다. D는 경로/헤더/쿼리 파라미터 접근. C, B는 존재하지 않는 변수.
 
 ---
 

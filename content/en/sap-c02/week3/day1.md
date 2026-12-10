@@ -289,11 +289,11 @@ Explanation: TGW Inter-Region Peering is not transitive (A is wrong). The us-eas
 **Question 3.** A company created its TGW with DefaultRouteTableAssociation=enable. It later created a new Route Table to implement an isolation pattern. What is the behavior of the VPC Attachments that were created earlier?
 
 A) Existing Attachments are automatically migrated to the new Route Table
-B) Existing Attachments remain in the default Route Table, so the isolation pattern may not work as intended
-C) Routing for existing Attachments stops
-D) Existing Attachments must be deleted and recreated
+B) Routing for existing Attachments stops
+C) Existing Attachments must be deleted and recreated
+D) Existing Attachments remain in the default Route Table, so the isolation pattern may not work as intended
 
-**Answer: B**
+**Answer: D**
 Explanation: A VPC attached to a TGW created with DefaultRouteTableAssociation=enable is automatically associated with the default Route Table. Even if you create a new Route Table afterward, existing Attachments stay in the default RT. To complete the isolation pattern, you must disassociate the existing Attachments from the default RT and associate them with the new RT, and routing may be briefly interrupted during this process. Therefore, when designing a new TGW, it is recommended to create it with DefaultRouteTableAssociation=disable from the start and manage the RTs manually.
 
 ---
@@ -313,24 +313,24 @@ Explanation: In the centralized Egress pattern, the default route (0.0.0.0/0) of
 **Question 5.** A company running Cisco SD-WAN on premises wants to connect to an AWS TGW with dynamic BGP routing. What is the most appropriate approach?
 
 A) Site-to-Site VPN (IKEv2) + BGP
-B) TGW Connect (GRE tunnel + BGP)
+B) VPC Peering + static routes
 C) Direct Connect (Private VIF) + BGP
-D) VPC Peering + static routes
+D) TGW Connect (GRE tunnel + BGP)
 
-**Answer: B**
-Explanation: TGW Connect is a feature dedicated to SD-WAN integration that connects SD-WAN appliances to the TGW through GRE tunnels and establishes BGP sessions over them to exchange dynamic routes. Site-to-Site VPN also supports BGP, but for SD-WAN appliances the GRE-based TGW Connect is usually the more natural way to integrate, and ECMP can increase bandwidth (A is possible, but B is more optimal). Direct Connect is a physical dedicated line connecting on-premises and AWS, but TGW Connect is more suitable for dynamic integration with SD-WAN (C offers high bandwidth, but it is not the standard answer for dynamic SD-WAN integration). VPC Peering connects VPCs and is not an on-premises connectivity technology (D is wrong).
+**Answer: D**
+Explanation: TGW Connect is a feature dedicated to SD-WAN integration that connects SD-WAN appliances to the TGW through GRE tunnels and establishes BGP sessions over them to exchange dynamic routes. Site-to-Site VPN also supports BGP, but for SD-WAN appliances the GRE-based TGW Connect is usually the more natural way to integrate, and ECMP can increase bandwidth (A is possible, but D is more optimal). Direct Connect is a physical dedicated line connecting on-premises and AWS, but TGW Connect is more suitable for dynamic integration with SD-WAN (C offers high bandwidth, but it is not the standard answer for dynamic SD-WAN integration). VPC Peering connects VPCs and is not an on-premises connectivity technology (B is wrong).
 
 ---
 
 **Question 6.** A company adopting a TGW must ensure that a specific spoke VPC can never communicate with another specific VPC. Propagation in the TGW Route Table is already configured. What additional action can be taken?
 
-A) Block the other VPC's CIDR in that VPC's Security Group
-B) Add a Blackhole route for the other VPC's CIDR to the TGW Route Table
-C) Set up VPC Peering in the reverse direction between the two VPCs
-D) Block the TGW's IP in the NACL
+A) Add a Blackhole route for the other VPC's CIDR to the TGW Route Table
+B) Block the TGW's IP in the NACL
+C) Block the other VPC's CIDR in that VPC's Security Group
+D) Set up VPC Peering in the reverse direction between the two VPCs
 
-**Answer: B**
-Explanation: When the other CIDR has already been learned in the Route Table through Propagation and you want to block only a specific CIDR, add a Blackhole route. If a Blackhole route is set with a more specific path (a longer prefix), it takes precedence over broader routes learned through Propagation. A Security Group (A) operates at the instance level within the VPC and does not control TGW routing. Setting up VPC Peering in the reverse direction (C) is meaningless. Blocking the TGW's IP in the NACL (D) blocks all TGW traffic, cutting other legitimate connections as well.
+**Answer: A**
+Explanation: When the other CIDR has already been learned in the Route Table through Propagation and you want to block only a specific CIDR, add a Blackhole route. If a Blackhole route is set with a more specific path (a longer prefix), it takes precedence over broader routes learned through Propagation. A Security Group (C) operates at the instance level within the VPC and does not control TGW routing. Setting up VPC Peering in the reverse direction (D) is meaningless. Blocking the TGW's IP in the NACL (B) blocks all TGW traffic, cutting other legitimate connections as well.
 
 ---
 

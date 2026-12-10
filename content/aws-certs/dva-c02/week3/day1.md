@@ -252,13 +252,13 @@ Lambda의 실행 모델은 Firecracker MicroVM이라는 독창적인 인프라 �
 
 **문제 1.** Lambda SnapStart에 대한 가장 정확한 설명은?
 
-A) 모든 런타임에서 기본 활성화된다  
-B) 버전 발행 시점에 JVM이 초기화된 스냅샷을 생성하며, $LATEST에서는 동작하지 않는다  
-C) Java 관리형 런타임에서도 비용이 추가로 발생하며 메모리 크기에 비례한다  
-D) Provisioned Concurrency가 반드시 함께 구성되어야 한다  
+A) Provisioned Concurrency가 반드시 함께 구성되어야 한다  
+B) Java 관리형 런타임에서도 비용이 추가로 발생하며 메모리 크기에 비례한다  
+C) 모든 런타임에서 기본 활성화된다  
+D) 버전 발행 시점에 JVM이 초기화된 스냅샷을 생성하며, $LATEST에서는 동작하지 않는다  
 
-**정답: B**  
-해설: SnapStart는 버전 발행(publish-version) 시점에 JVM 초기화 상태를 스냅샷으로 저장한다. `$LATEST`에는 설정할 수 없어 반드시 발행된 버전 또는 그 버전을 가리키는 별칭을 통해 호출해야 한다. A는 틀렸다 — 모든 런타임이 아니라 Java 11+·Python 3.12+·.NET 8+만 지원하며 기본 비활성이라, 버전을 게시하고 SnapStart를 활성화해야 한다. C는 틀렸다 — Java 관리형 런타임에서는 추가 비용이 없다(Python/.NET은 캐시·복원 요금이 별도 발생). D는 틀렸다 — PC는 필요하지 않으며, 오히려 SnapStart는 Provisioned Concurrency와 함께 쓸 수 없다.
+**정답: D**  
+해설: SnapStart는 버전 발행(publish-version) 시점에 JVM 초기화 상태를 스냅샷으로 저장한다. `$LATEST`에는 설정할 수 없어 반드시 발행된 버전 또는 그 버전을 가리키는 별칭을 통해 호출해야 한다. C는 틀렸다 — 모든 런타임이 아니라 Java 11+·Python 3.12+·.NET 8+만 지원하며 기본 비활성이라, 버전을 게시하고 SnapStart를 활성화해야 한다. B는 틀렸다 — Java 관리형 런타임에서는 추가 비용이 없다(Python/.NET은 캐시·복원 요금이 별도 발생). A는 틀렸다 — PC는 필요하지 않으며, 오히려 SnapStart는 Provisioned Concurrency와 함께 쓸 수 없다.
 
 ---
 
@@ -300,10 +300,10 @@ D) 두 기능 모두 추가 비용이 발생한다
 
 **문제 5.** Lambda 비동기 호출에서 Destination과 DLQ의 차이로 옳은 것은?
 
-A) DLQ는 성공/실패 모두 처리하고, Destination은 실패만 처리한다  
+A) DLQ는 EventBridge를 대상으로 지원하지만, Destination은 지원하지 않는다  
 B) Destination은 성공/실패 모두 처리 가능하고, SQS·SNS·EventBridge·Lambda를 대상으로 지원한다  
-C) DLQ는 EventBridge를 대상으로 지원하지만, Destination은 지원하지 않는다  
-D) 두 기능의 기능은 동일하며 비용만 다르다  
+C) 두 기능의 기능은 동일하며 비용만 다르다  
+D) DLQ는 성공/실패 모두 처리하고, Destination은 실패만 처리한다  
 
 **정답: B**  
 해설: Destination은 비동기 호출의 성공(OnSuccess)과 실패(OnFailure) 모두에 대해 SQS, SNS, EventBridge, Lambda를 대상으로 이벤트를 보낼 수 있으며, 요청과 응답 메타데이터를 포함한 풍부한 컨텍스트를 전달한다. 반면 DLQ는 최종 실패 이벤트만 SQS 또는 SNS로 보내며, 기본 페이로드만 포함한다. AWS는 새 설계에서 Destination 사용을 권장한다.
@@ -324,11 +324,11 @@ D) Lambda에서 글로벌 변수는 권장되지 않는다
 
 **문제 7.** Lambda Extensions에 대한 올바른 설명은?
 
-A) Lambda Extensions는 함수 코드 내부에서만 실행된다  
-B) 외부 확장은 함수와 별도 프로세스로 실행되며 함수가 끝난 후에도 SHUTDOWN 단계까지 실행을 유지한다  
-C) Lambda Extensions는 추가 요금이 없지만 함수 타임아웃을 공유한다  
-D) 외부 확장은 함수 메모리 한도 밖에서 실행된다  
+A) 외부 확장은 함수와 별도 프로세스로 실행되며 함수가 끝난 후에도 SHUTDOWN 단계까지 실행을 유지한다  
+B) 외부 확장은 함수 메모리 한도 밖에서 실행된다  
+C) Lambda Extensions는 함수 코드 내부에서만 실행된다  
+D) Lambda Extensions는 추가 요금이 없지만 함수 타임아웃을 공유한다  
 
-**정답: B**  
-해설: 외부 Lambda Extension은 `/opt/extensions/`에 배치된 독립 프로세스로, Lambda 서비스가 함수와 나란히 시작한다. INVOKE 단계에서 함수와 동시에 실행되며, SHUTDOWN 단계에서 정리 작업을 수행한다. C는 틀렸다 — 확장도 함수의 타임아웃(최대 30분, 시험은 15분 기준일 수 있음)을 공유한다. D는 틀렸다 — 확장은 함수 메모리 한도 안에서 실행되므로, 확장이 메모리를 많이 쓰면 함수에서 쓸 수 있는 메모리가 줄어든다. 따라서 확장 사용 시 메모리를 충분히 늘려야 한다.
+**정답: A**  
+해설: 외부 Lambda Extension은 `/opt/extensions/`에 배치된 독립 프로세스로, Lambda 서비스가 함수와 나란히 시작한다. INVOKE 단계에서 함수와 동시에 실행되며, SHUTDOWN 단계에서 정리 작업을 수행한다. D는 틀렸다 — 확장도 함수의 타임아웃(최대 30분, 시험은 15분 기준일 수 있음)을 공유한다. B는 틀렸다 — 확장은 함수 메모리 한도 안에서 실행되므로, 확장이 메모리를 많이 쓰면 함수에서 쓸 수 있는 메모리가 줄어든다. 따라서 확장 사용 시 메모리를 충분히 늘려야 한다.
 

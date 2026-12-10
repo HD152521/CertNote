@@ -103,33 +103,33 @@ SAP exam frequent mappings: (1) "Unified backup policy across services, accounts
 
 **Question 1.** Under regulation (SEC Rule 17a-4), a financial firm must retain transaction backups for 7 years so that **no one — not even the AWS root user — can delete or modify them**. What is the most appropriate configuration?
 
-A) Backup Vault Governance Lock
+A) RDS automated backups for 35 days + Manual Snapshot
 
-B) Backup Vault Compliance Lock
+B) Backup Vault Governance Lock
 
 C) S3 Glacier Deep Archive
 
-D) RDS automated backups for 35 days + Manual Snapshot
+D) Backup Vault Compliance Lock
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Only Compliance mode guarantees true WORM, in which no one, including root, can delete or modify backups after the grace period ends, and this legally satisfies regulatory requirements such as SEC 17a-4 and FINRA 4511. A (Governance) can be lifted by an administrator with the appropriate IAM permissions, so it fails the "no one can" requirement. C (Glacier) is merely an inexpensive storage tier and does not itself enforce an immutability policy (Vault Lock can be applied to Glacier separately, but the intent of the choice is the storage). D is unsuitable for the 7-year irreversible requirement because of the 35-day limit and the possibility of modification. Trap: "even root cannot + regulatory compliance" is the direct answer for Compliance mode.
+Explanation: Only Compliance mode guarantees true WORM, in which no one, including root, can delete or modify backups after the grace period ends, and this legally satisfies regulatory requirements such as SEC 17a-4 and FINRA 4511. B (Governance) can be lifted by an administrator with the appropriate IAM permissions, so it fails the "no one can" requirement. C (Glacier) is merely an inexpensive storage tier and does not itself enforce an immutability policy (Vault Lock can be applied to Glacier separately, but the intent of the choice is the storage). A is unsuitable for the 7-year irreversible requirement because of the 35-day limit and the possibility of modification. Trap: "even root cannot + regulatory compliance" is the direct answer for Compliance mode.
 
 ---
 
 **Question 2.** In an Organization of 200 accounts, a company wants to enforce, across all accounts at once, that every production account follows the same backup policy (daily backups, 35-day retention, Cross-Region copy). What is the most efficient method?
 
-A) Each account administrator creates a Backup Plan manually
+A) Check for missing backups with Trusted Advisor
 
-B) Define an AWS Organizations Backup Policy and attach it to the Production OU
+B) Trigger backups with a Lambda in each account
 
-C) Trigger backups with a Lambda in each account
+C) Define an AWS Organizations Backup Policy and attach it to the Production OU
 
-D) Check for missing backups with Trusted Advisor
+D) Each account administrator creates a Backup Plan manually
 
-**Answer: B**
+**Answer: C**
 
-Explanation: An Organizations Backup Policy is a mechanism in which the management account (or a delegated administrator) defines a policy and attaches it to an OU, and all accounts under it inherit the backup policy by force, following the same policy inheritance structure as SCPs. It controls 200 accounts centrally and at once, so it is the most efficient. A means 200 manual tasks, so omissions and drift are inevitable; C is an anti-pattern that reimplements the backup infrastructure by hand; and D is a checking tool that cannot enforce policy. Trap: "enforcing a standard at once across hundreds of accounts" is the direct answer for Organizations Backup Policy.
+Explanation: An Organizations Backup Policy is a mechanism in which the management account (or a delegated administrator) defines a policy and attaches it to an OU, and all accounts under it inherit the backup policy by force, following the same policy inheritance structure as SCPs. It controls 200 accounts centrally and at once, so it is the most efficient. D means 200 manual tasks, so omissions and drift are inevitable; B is an anti-pattern that reimplements the backup infrastructure by hand; and A is a checking tool that cannot enforce policy. Trap: "enforcing a standard at once across hundreds of accounts" is the direct answer for Organizations Backup Policy.
 
 ---
 
@@ -151,48 +151,48 @@ Explanation: Even if ransomware steals administrator privileges in the workload 
 
 **Question 4.** A team set up AWS Backup Cross-Account Copy, but the copy keeps failing. What is the most likely cause and solution?
 
-A) Grant the IAM user AdministratorAccess
+A) Add the source account's permissions to the destination account Vault's KMS key policy and Vault access policy
 
-B) Add the source account's permissions to the destination account Vault's KMS key policy and Vault access policy
+B) Change the cron schedule of the Backup Plan
 
-C) Change the cron schedule of the Backup Plan
+C) Change the source Region to us-east-1
 
-D) Change the source Region to us-east-1
+D) Grant the IAM user AdministratorAccess
 
-**Answer: B**
+**Answer: A**
 
-Explanation: In Cross-Account Copy, the backup is encrypted with the destination Vault's KMS key, so you must explicitly grant the source account decrypt and copy permissions in the destination account's KMS key policy and allow the source account to copy in the destination Vault's access (resource-based) policy. If any one link in this chain of resource-based policies is missing, the copy fails silently. A is only an IAM user permission and does not solve the resource-based policy problem, and C and D are unrelated. Trap: a Cross-Account Copy failure is a problem with the "KMS key policy and Vault access policy (resource-based)," not "IAM permissions."
+Explanation: In Cross-Account Copy, the backup is encrypted with the destination Vault's KMS key, so you must explicitly grant the source account decrypt and copy permissions in the destination account's KMS key policy and allow the source account to copy in the destination Vault's access (resource-based) policy. If any one link in this chain of resource-based policies is missing, the copy fails silently. D is only an IAM user permission and does not solve the resource-based policy problem, and B and C are unrelated. Trap: a Cross-Account Copy failure is a problem with the "KMS key policy and Vault access policy (resource-based)," not "IAM permissions."
 
 ---
 
 **Question 5.** An organization wants to automatically verify that "all prod resources are backed up daily, retained for 35 days, and copied Cross-Region" and to identify noncompliant resources. What is the most appropriate tool?
 
-A) Trusted Advisor
+A) CloudTrail
 
-B) Backup Audit Manager
+B) Trusted Advisor
 
 C) AWS Config manual rules
 
-D) CloudTrail
+D) Backup Audit Manager
 
-**Answer: B**
+**Answer: D**
 
-Explanation: When you define controls such as "daily backup + 35-day retention + Cross-Region copy," Backup Audit Manager compares the actual backup state against these controls, automatically identifies noncompliant resources, generates reports, and can integrate alerts with Security Hub. A (Trusted Advisor) has no capability to assess backup policy compliance, C (Config) is a general configuration evaluation tool that does not directly provide backup-specific controls, and D (CloudTrail) is merely an API audit log. Trap: "automatic assessment of backup policy compliance and identification of noncompliance" is the direct answer for Backup Audit Manager.
+Explanation: When you define controls such as "daily backup + 35-day retention + Cross-Region copy," Backup Audit Manager compares the actual backup state against these controls, automatically identifies noncompliant resources, generates reports, and can integrate alerts with Security Hub. B (Trusted Advisor) has no capability to assess backup policy compliance, C (Config) is a general configuration evaluation tool that does not directly provide backup-specific controls, and A (CloudTrail) is merely an API audit log. Trap: "automatic assessment of backup policy compliance and identification of noncompliance" is the direct answer for Backup Audit Manager.
 
 ---
 
 **Question 6.** A company wants all newly created EBS and RDS resources to be included in the backup policy automatically, without human intervention. What is the most appropriate approach?
 
-A) An administrator manually adds each new resource to the Backup Plan
+A) Use tag-based resource selection in the Backup Plan (for example, Environment=prod)
 
-B) Use tag-based resource selection in the Backup Plan (for example, Environment=prod)
+B) Specify the backup explicitly in CloudFormation every time
 
-C) Configure each service's native backup individually
+C) An administrator manually adds each new resource to the Backup Plan
 
-D) Specify the backup explicitly in CloudFormation every time
+D) Configure each service's native backup individually
 
-**Answer: B**
+**Answer: A**
 
-Explanation: AWS Backup's tag-based resource selection is a declarative policy that automatically includes "all resources with the Environment=prod tag" in the Plan. Even when new resources are created, they automatically become backup targets as long as the tag matches, structurally preventing the chronic "omission" problem of imperative backups (the same desired-state philosophy as Kubernetes and Terraform). A relies on manual work every time and has a high risk of omission, and C and D require configuring each resource by hand, so automatic inclusion does not happen. Trap: "new resources are also automatically included in the backup policy" is the direct answer for tag-based selection.
+Explanation: AWS Backup's tag-based resource selection is a declarative policy that automatically includes "all resources with the Environment=prod tag" in the Plan. Even when new resources are created, they automatically become backup targets as long as the tag matches, structurally preventing the chronic "omission" problem of imperative backups (the same desired-state philosophy as Kubernetes and Terraform). C relies on manual work every time and has a high risk of omission, and D and B require configuring each resource by hand, so automatic inclusion does not happen. Trap: "new resources are also automatically included in the backup policy" is the direct answer for tag-based selection.
 
 ---

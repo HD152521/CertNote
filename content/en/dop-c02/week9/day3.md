@@ -177,14 +177,14 @@ In the next post we move on to secrets, another axis of configuration. We look a
 
 **Question 1.** "The marketing team must gradually activate a feature from 10% → 100% without a code deployment, and it must roll back automatically if checkout 5xx increases." What is the most appropriate service?
 
-A) Store the flag in Parameter Store
-B) AppConfig + a gradual Deployment Strategy + registering a 5xx alarm Monitor on the Environment
-C) An S3 object + Lambda polling
-D) Redeploy the pipeline every time
+A) An S3 object + Lambda polling
+B) Store the flag in Parameter Store
+C) Redeploy the pipeline every time
+D) AppConfig + a gradual Deployment Strategy + registering a 5xx alarm Monitor on the Environment
 
-**Answer: B**
+**Answer: D**
 
-Explanation: AppConfig is the orthodox answer. It uses a Deployment Strategy for gradual exposure (10% → 100%) and an Environment Monitor with a 5xx alarm to roll back automatically if the alarm fires during deployment or bake. Parameter Store (A) is a simple key-value store with no gradual application, automatic rollback, or validation. S3 + Lambda (C) is an inefficient reimplementation of what AppConfig provides, and redeployment (D) directly violates the requirement of "without a code deployment."
+Explanation: AppConfig is the orthodox answer. It uses a Deployment Strategy for gradual exposure (10% → 100%) and an Environment Monitor with a 5xx alarm to roll back automatically if the alarm fires during deployment or bake. Parameter Store (B) is a simple key-value store with no gradual application, automatic rollback, or validation. S3 + Lambda (A) is an inefficient reimplementation of what AppConfig provides, and redeployment (C) directly violates the requirement of "without a code deployment."
 
 ---
 
@@ -203,14 +203,14 @@ Explanation: The Monitor (alarm) attaches to the Environment. Even if you deploy
 
 **Question 3.** What is the most efficient way to use AppConfig configuration in Lambda?
 
-A) Call the GetLatestConfiguration SDK on every function invocation
-B) The AppConfig Lambda Extension layer → http://localhost:2772 cache, tuning the polling interval with an environment variable
-C) Copy the configuration into DynamoDB
-D) Hardcode the configuration in the Lambda code
+A) The AppConfig Lambda Extension layer → http://localhost:2772 cache, tuning the polling interval with an environment variable
+B) Hardcode the configuration in the Lambda code
+C) Call the GetLatestConfiguration SDK on every function invocation
+D) Copy the configuration into DynamoDB
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Extension polls periodically and caches in the background, and the function fetches the cached value from localhost:2772. Even if the function is invoked thousands of times per second, the AppConfig API is called only once per polling interval, reducing cost, throttling, and latency alike. An SDK call on every invocation (A) causes an API call surge, copying to DynamoDB (C) adds a synchronization burden, and hardcoding (D) loses the very purpose of dynamic configuration.
+Explanation: The Extension polls periodically and caches in the background, and the function fetches the cached value from localhost:2772. Even if the function is invoked thousands of times per second, the AppConfig API is called only once per polling interval, reducing cost, throttling, and latency alike. An SDK call on every invocation (C) causes an API call surge, copying to DynamoDB (D) adds a synchronization burden, and hardcoding (B) loses the very purpose of dynamic configuration.
 
 ---
 

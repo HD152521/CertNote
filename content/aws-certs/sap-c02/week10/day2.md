@@ -121,13 +121,13 @@ D) Lambda로 정규식 후처리
 
 **문제 3.** 챗봇이 단순 답변을 넘어 "주문 조회 API를 호출하고 결과를 보고 환불 API를 실행"하는 식으로 외부 시스템을 자율적으로 오케스트레이션해야 한다. 어떤 기능인가?
 
-A) Knowledge Bases만
-B) Bedrock Agents(Function Calling / Tool Use)
-C) Lambda + Claude 직접 호출
-D) Step Functions
+A) Step Functions
+B) Lambda + Claude 직접 호출
+C) Knowledge Bases만
+D) Bedrock Agents(Function Calling / Tool Use)
 
-**정답: B**
-해설: Bedrock Agents는 LLM에 도구 사용(Function Calling)과 다단계 추론을 더해, 외부 API를 자율적으로 호출하고 결과를 바탕으로 다음 행동을 결정하는 오케스트레이션을 한다. A(KB)는 문서 검색만. C(Lambda+Claude)는 오케스트레이션 로직을 직접 코딩해야 해 관리형 Agents보다 부담이 크다. D(Step Functions)는 워크플로우 엔진이지 LLM 기반 자율 추론이 아니다. 함정: "외부 API 호출까지 자율 수행"은 Agents.
+**정답: D**
+해설: Bedrock Agents는 LLM에 도구 사용(Function Calling)과 다단계 추론을 더해, 외부 API를 자율적으로 호출하고 결과를 바탕으로 다음 행동을 결정하는 오케스트레이션을 한다. C(KB)는 문서 검색만. B(Lambda+Claude)는 오케스트레이션 로직을 직접 코딩해야 해 관리형 Agents보다 부담이 크다. A(Step Functions)는 워크플로우 엔진이지 LLM 기반 자율 추론이 아니다. 함정: "외부 API 호출까지 자율 수행"은 Agents.
 
 ---
 
@@ -146,24 +146,24 @@ D) Savings Plans
 **문제 5.** 보안 정책상 Bedrock 호출 트래픽이 인터넷을 경유하지 않고 VPC 내부에서만 처리되어야 한다. 어떻게 구성하는가?
 
 A) NAT Gateway
-B) Internet Gateway
+B) Site-to-Site VPN
 C) VPC Interface Endpoint(PrivateLink)
-D) Site-to-Site VPN
+D) Internet Gateway
 
 **정답: C**
-해설: VPC Interface Endpoint(PrivateLink)는 Bedrock 서비스에 대한 ENI를 VPC 내에 만들어, 트래픽이 인터넷이나 AWS 퍼블릭 엔드포인트를 거치지 않고 AWS 백본 내부에서 처리되게 한다. A(NAT)·B(IGW)는 오히려 인터넷을 경유한다. D(VPN)는 온프레미스-VPC 연결용이지 VPC 내 서비스 호출의 인터넷 미경유와 무관. 함정: "AWS 서비스 인터넷 미경유 호출"은 Interface Endpoint(PrivateLink).
+해설: VPC Interface Endpoint(PrivateLink)는 Bedrock 서비스에 대한 ENI를 VPC 내에 만들어, 트래픽이 인터넷이나 AWS 퍼블릭 엔드포인트를 거치지 않고 AWS 백본 내부에서 처리되게 한다. A(NAT)·D(IGW)는 오히려 인터넷을 경유한다. B(VPN)는 온프레미스-VPC 연결용이지 VPC 내 서비스 호출의 인터넷 미경유와 무관. 함정: "AWS 서비스 인터넷 미경유 호출"은 Interface Endpoint(PrivateLink).
 
 ---
 
 **문제 6.** 모델이 특정 도메인 말투로 일관되게 답하고, 항상 정해진 JSON 형식으로 출력하도록 모델의 행동 자체를 조정해야 한다. 지식 주입이 아니라 행동·형식 학습이 목적이다. 가장 적합한 것은?
 
-A) Bedrock Knowledge Bases(RAG)
+A) Provisioned Throughput
 B) Bedrock Fine-tuning / Continued Pre-training
 C) Guardrails
-D) Provisioned Throughput
+D) Bedrock Knowledge Bases(RAG)
 
 **정답: B**
-해설: Fine-tuning은 모델의 행동·스타일·출력 형식을 조정하는 데 적합하다 — "특정 말투", "항상 JSON 형식" 같은 행동 학습이 그 용도다. A(RAG)는 지식 주입용이지 행동 조정용이 아니다. C(Guardrails)는 안전 필터. D(Provisioned Throughput)는 처리량 예약. 함정: 지식 주입=RAG, 행동·형식·말투 조정=fine-tuning. 이 문제는 명시적으로 "행동·형식 학습"이 목적이므로 예외적으로 fine-tuning이 정답.
+해설: Fine-tuning은 모델의 행동·스타일·출력 형식을 조정하는 데 적합하다 — "특정 말투", "항상 JSON 형식" 같은 행동 학습이 그 용도다. D(RAG)는 지식 주입용이지 행동 조정용이 아니다. C(Guardrails)는 안전 필터. A(Provisioned Throughput)는 처리량 예약. 함정: 지식 주입=RAG, 행동·형식·말투 조정=fine-tuning. 이 문제는 명시적으로 "행동·형식 학습"이 목적이므로 예외적으로 fine-tuning이 정답.
 
 ---
 

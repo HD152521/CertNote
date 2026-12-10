@@ -306,13 +306,13 @@ Explanation: Local Docker Layer Cache requires running a Docker daemon inside th
 
 **Question 3.** `npm install` takes 4 minutes on every build. In an environment where the build host differs every time, what is the most effective caching strategy?
 
-A) Cache `node_modules/**/*` with Local Custom Cache
-B) Cache `node_modules/**/*` and `/root/.npm/**/*` with S3 Cache
-C) Include `npm install` in a Docker layer with BuildKit + ECR Registry Cache
-D) Upgrade the Compute Type to 2XLARGE
+A) Upgrade the Compute Type to 2XLARGE
+B) Cache `node_modules/**/*` with Local Custom Cache
+C) Cache `node_modules/**/*` and `/root/.npm/**/*` with S3 Cache
+D) Include `npm install` in a Docker layer with BuildKit + ECR Registry Cache
 
-**Answer: C**
-Explanation: When the build host differs every time, a local cache is ineffective. The S3 cache (B) is possible too, but when `node_modules` is large the download overhead is significant. BuildKit + ECR Registry Cache (C) stores the cache per Docker layer and fetches it from ECR, so there is no host dependence and the `npm install` layer alone can be selectively reused. D is the wrong approach of adding CPU to an I/O-bound problem.
+**Answer: D**
+Explanation: When the build host differs every time, a local cache is ineffective. The S3 cache (C) is possible too, but when `node_modules` is large the download overhead is significant. BuildKit + ECR Registry Cache (D) stores the cache per Docker layer and fetches it from ECR, so there is no host dependence and the `npm install` layer alone can be selectively reused. A is the wrong approach of adding CPU to an I/O-bound problem.
 
 ---
 

@@ -177,14 +177,14 @@ AppConfig는 "이 기능을 안전하게 켜고 운영 지표가 나빠지면 �
 
 **문제 1.** "마케팅팀이 코드 배포 없이 기능을 10%→100%로 점진 활성하고, 결제 5xx가 늘면 자동 롤백되어야 한다." 가장 적절한 서비스는?
 
-A) Parameter Store에 플래그 저장
-B) AppConfig + 점진 Deployment Strategy + Environment에 5xx 알람 Monitor 등록
-C) S3 객체 + Lambda 폴링
-D) 매번 파이프라인 재배포
+A) S3 객체 + Lambda 폴링
+B) Parameter Store에 플래그 저장
+C) 매번 파이프라인 재배포
+D) AppConfig + 점진 Deployment Strategy + Environment에 5xx 알람 Monitor 등록
 
-**정답: B**
+**정답: D**
 
-해설: AppConfig가 정공법이다. Deployment Strategy로 점진 노출(10%→100%), Environment Monitor로 5xx 알람을 걸어 배포 중·bake 중 알람 발생 시 자동 롤백한다. Parameter Store(A)는 점진 적용·자동 롤백·검증이 없는 단순 키-값이다. S3+Lambda(C)는 AppConfig가 제공하는 것을 직접 재구현하는 비효율이고, 재배포(D)는 "코드 배포 없이"라는 요구를 정면으로 위반한다.
+해설: AppConfig가 정공법이다. Deployment Strategy로 점진 노출(10%→100%), Environment Monitor로 5xx 알람을 걸어 배포 중·bake 중 알람 발생 시 자동 롤백한다. Parameter Store(B)는 점진 적용·자동 롤백·검증이 없는 단순 키-값이다. S3+Lambda(A)는 AppConfig가 제공하는 것을 직접 재구현하는 비효율이고, 재배포(C)는 "코드 배포 없이"라는 요구를 정면으로 위반한다.
 
 ---
 
@@ -203,14 +203,14 @@ D) ConfigurationProfile
 
 **문제 3.** Lambda에서 AppConfig 구성을 가장 효율적으로 사용하려면?
 
-A) 매 함수 호출마다 GetLatestConfiguration SDK 호출
-B) AppConfig Lambda Extension 레이어 → http://localhost:2772 캐시, 폴링 간격 환경 변수로 조절
-C) DynamoDB에 구성 복사
-D) 구성을 Lambda 코드에 하드코딩
+A) AppConfig Lambda Extension 레이어 → http://localhost:2772 캐시, 폴링 간격 환경 변수로 조절
+B) 구성을 Lambda 코드에 하드코딩
+C) 매 함수 호출마다 GetLatestConfiguration SDK 호출
+D) DynamoDB에 구성 복사
 
-**정답: B**
+**정답: A**
 
-해설: Extension이 백그라운드로 주기 폴링 + 캐싱하고 함수는 localhost:2772에서 캐시 값을 가져온다. 함수가 초당 수천 번 호출돼도 AppConfig API는 폴링 간격당 한 번만 호출되어 비용·throttle·지연을 모두 줄인다. 매 호출 SDK(A)는 API 호출 폭증, DynamoDB 복사(C)는 동기화 부담, 하드코딩(D)은 동적 구성의 목적 자체를 상실한다.
+해설: Extension이 백그라운드로 주기 폴링 + 캐싱하고 함수는 localhost:2772에서 캐시 값을 가져온다. 함수가 초당 수천 번 호출돼도 AppConfig API는 폴링 간격당 한 번만 호출되어 비용·throttle·지연을 모두 줄인다. 매 호출 SDK(C)는 API 호출 폭증, DynamoDB 복사(D)는 동기화 부담, 하드코딩(B)은 동적 구성의 목적 자체를 상실한다.
 
 ---
 

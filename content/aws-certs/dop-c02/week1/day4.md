@@ -357,35 +357,35 @@ aws organizations create-account \
 
 A) AWS 추천이기 때문
 B) Blast radius 격리, service quota 분리, IAM 정책의 한계 극복, 컴플라이언스 요구
-C) 비용 절감
-D) 성능 향상
+C) 성능 향상
+D) 비용 절감
 
 **정답: B**
-해설: 멀티 계정의 본질적 가치는 ① Blast radius 격리(실수 시 영향 범위 최소화) ② Service Quota 분리(계정별 limit) ③ IAM 한계 극복(복잡한 권한 표현이 어려움) ④ 컴플라이언스(PCI-DSS, HIPAA 격리 요구). C는 오히려 멀티 계정이 약간 비용 증가 가능(NAT, Transit Gateway 등 공유 자원), D는 성능과 무관.
+해설: 멀티 계정의 본질적 가치는 ① Blast radius 격리(실수 시 영향 범위 최소화) ② Service Quota 분리(계정별 limit) ③ IAM 한계 극복(복잡한 권한 표현이 어려움) ④ 컴플라이언스(PCI-DSS, HIPAA 격리 요구). D는 오히려 멀티 계정이 약간 비용 증가 가능(NAT, Transit Gateway 등 공유 자원), C는 성능과 무관.
 
 ---
 
 **문제 2.** SCP가 IAM 정책과 다른 본질적 특성은?
 
-A) SCP는 IAM보다 우선순위가 낮다
-B) SCP는 deny에만 효력이 있는 가드레일이고, 권한을 부여하지 않는다
-C) SCP는 사용자별로만 적용 가능
-D) SCP는 cross-account 권한 부여 수단이다
+A) SCP는 deny에만 효력이 있는 가드레일이고, 권한을 부여하지 않는다
+B) SCP는 IAM보다 우선순위가 낮다
+C) SCP는 cross-account 권한 부여 수단이다
+D) SCP는 사용자별로만 적용 가능
 
-**정답: B**
-해설: SCP는 **guardrail**이지 permission grant가 아니다. SCP에 `Allow`라고 적어도 IAM에서 별도로 권한을 부여해야 한다. SCP의 진짜 힘은 `Deny` — IAM이 허용해도 SCP가 Deny면 막힌다. A는 반대(SCP는 IAM보다 먼저 평가), C는 잘못된 사실(OU/계정 단위), D는 잘못(cross-account는 STS AssumeRole + trust policy).
+**정답: A**
+해설: SCP는 **guardrail**이지 permission grant가 아니다. SCP에 `Allow`라고 적어도 IAM에서 별도로 권한을 부여해야 한다. SCP의 진짜 힘은 `Deny` — IAM이 허용해도 SCP가 Deny면 막힌다. B는 반대(SCP는 IAM보다 먼저 평가), D는 잘못된 사실(OU/계정 단위), C는 잘못(cross-account는 STS AssumeRole + trust policy).
 
 ---
 
 **문제 3.** 한 회사가 multi-account CI/CD를 구축하려 한다. Pipeline을 어디에 두어야 하는가?
 
-A) 각 환경 계정(dev/staging/prod)에 별도 pipeline
-B) prod 계정에 모든 pipeline 두고 다른 계정으로 배포
+A) prod 계정에 모든 pipeline 두고 다른 계정으로 배포
+B) 각 환경 계정(dev/staging/prod)에 별도 pipeline
 C) 별도 Shared Services 계정에 pipeline 두고 각 환경 계정에 cross-account role로 배포
 D) 모든 환경 계정의 pipeline을 union으로 통합
 
 **정답: C**
-해설: Hub-Spoke 모델이 표준이다. Shared Services 계정(Hub)에 pipeline을 두고, 각 환경 계정(Spoke)이 cross-account deploy role을 제공해 hub가 AssumeRole로 배포. 이유: ① 일관성(한 곳에서 관리) ② 보안(prod 계정 권한 최소화) ③ 변경 관리 집중. A는 일관성 깨짐, B는 prod 계정 권한이 너무 강해지는 문제, D는 의미 불명.
+해설: Hub-Spoke 모델이 표준이다. Shared Services 계정(Hub)에 pipeline을 두고, 각 환경 계정(Spoke)이 cross-account deploy role을 제공해 hub가 AssumeRole로 배포. 이유: ① 일관성(한 곳에서 관리) ② 보안(prod 계정 권한 최소화) ③ 변경 관리 집중. B는 일관성 깨짐, A는 prod 계정 권한이 너무 강해지는 문제, D는 의미 불명.
 
 ---
 
@@ -439,10 +439,10 @@ D) Management, Network, Security
 
 **문제 8.** 한 회사가 SCP로 "ap-northeast-2 외 리전에서 모든 AWS 작업 차단"을 적용했더니, IAM 사용자가 콘솔에서 IAM 정책을 만들지 못하는 문제가 발생했다. 원인은?
 
-A) SCP 우선순위 문제
-B) SCP의 Deny가 글로벌 서비스(IAM, CloudFront, Route 53)까지 차단했기 때문
-C) Control Tower 충돌
-D) MFA 필요
+A) Control Tower 충돌
+B) SCP 우선순위 문제
+C) MFA 필요
+D) SCP의 Deny가 글로벌 서비스(IAM, CloudFront, Route 53)까지 차단했기 때문
 
-**정답: B**
+**정답: D**
 해설: IAM, Route 53, CloudFront는 **글로벌 서비스**이고 region 개념이 없다. SCP에서 region restriction을 적용할 때 글로벌 서비스를 `NotAction`으로 제외하지 않으면 IAM 작업까지 막힌다. 올바른 패턴은 `NotAction: ["iam:*", "organizations:*", "cloudfront:*", "route53:*", "support:*", "s3:ListAllMyBuckets"]`. 시험에서 SCP의 함정으로 자주 나옴.

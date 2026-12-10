@@ -133,49 +133,49 @@ The next article examines these telemetry's destination **backends — OpenSearc
 
 **Question 1.** What is the most fundamental value of ADOT (OpenTelemetry)?
 
-A) It is faster than X-Ray
+A) It decouples instrumentation from the backend (dependency inversion) to eliminate vendor lock-in — instrument the code once with the OTel API and freely change the backend through exporter configuration
 
-B) It decouples instrumentation from the backend (dependency inversion) to eliminate vendor lock-in — instrument the code once with the OTel API and freely change the backend through exporter configuration
+B) It is faster than X-Ray
 
-C) It manages IAM automatically
+C) It is a Lambda-only tool
 
-D) It is a Lambda-only tool
+D) It manages IAM automatically
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The core value of OpenTelemetry is the separation of instrumentation (the OTel API) from the backend (exporters). The application depends on a standard API rather than a vendor SDK, and whether to send to X-Ray or Datadog is decided by configuration (the dependency inversion principle). Therefore, even if the tool changes, the business code stays the same, and vendor lock-in disappears. It is the same pattern as SLF4J and JDBC standardizing logging and database access while allowing implementations to be swapped. Speed (A), IAM (C), and Lambda-only (D) are not the essence.
+Explanation: The core value of OpenTelemetry is the separation of instrumentation (the OTel API) from the backend (exporters). The application depends on a standard API rather than a vendor SDK, and whether to send to X-Ray or Datadog is decided by configuration (the dependency inversion principle). Therefore, even if the tool changes, the business code stays the same, and vendor lock-in disappears. It is the same pattern as SLF4J and JDBC standardizing logging and database access while allowing implementations to be swapped. Speed (B), IAM (D), and Lambda-only (C) are not the essence.
 
 ---
 
 **Question 2.** In the ADOT Collector's receiver-processor-exporter pipeline, where do you perform processing such as masking PII and dropping health-check traces?
 
-A) receiver
+A) It is not possible with the Collector
 
-B) The processor (mask PII with attributes, remove health checks with filter)
+B) receiver
 
-C) exporter
+C) The processor (mask PII with attributes, remove health checks with filter)
 
-D) It is not possible with the Collector
+D) exporter
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Processing in the Collector pipeline is done at the processor stage — mask or delete PII attributes with the `attributes` processor, drop unnecessary (health-check) data with the `filter` processor, and perform outcome-based sampling with `tail_sampling`. A receiver (A) only receives data and an exporter (C) only sends data out to the backend. Doing this processing in one place (the Collector) independent of the backend is the composability benefit of the pipe-and-filter architecture.
+Explanation: Processing in the Collector pipeline is done at the processor stage — mask or delete PII attributes with the `attributes` processor, drop unnecessary (health-check) data with the `filter` processor, and perform outcome-based sampling with `tail_sampling`. A receiver (B) only receives data and an exporter (D) only sends data out to the backend. Doing this processing in one place (the Collector) independent of the backend is the composability benefit of the pipe-and-filter architecture.
 
 ---
 
 **Question 3.** You want to migrate tracing from on-premises Jaeger to AWS X-Ray while validating both tools in parallel during the transition. How do you do this with ADOT?
 
-A) Rewrite all services with the X-Ray SDK at once
+A) Put both `awsxray` and `otlp/jaeger` in the Collector's trace pipeline exporters to send the same traces to both simultaneously (fan-out), and remove the Jaeger exporter after validation
 
-B) Put both `awsxray` and `otlp/jaeger` in the Collector's trace pipeline exporters to send the same traces to both simultaneously (fan-out), and remove the Jaeger exporter after validation
+B) Just add a Lambda Layer
 
-C) Turn off both X-Ray and Jaeger and build anew
+C) Rewrite all services with the X-Ray SDK at once
 
-D) Just add a Lambda Layer
+D) Turn off both X-Ray and Jaeger and build anew
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Collector can fan out the same data to multiple exporters. If `awsxray` and `otlp/jaeger` are placed together in the trace pipeline, identical traces are sent to both at the same time, so you can validate X-Ray while running both tools in parallel during the migration. After validation, removing only the Jaeger exporter completes a zero-downtime cutover. Rewriting everything at once (A) is highly risky, and exporter fan-out dramatically lowers the risk of observability tool migration.
+Explanation: The Collector can fan out the same data to multiple exporters. If `awsxray` and `otlp/jaeger` are placed together in the trace pipeline, identical traces are sent to both at the same time, so you can validate X-Ray while running both tools in parallel during the migration. After validation, removing only the Jaeger exporter completes a zero-downtime cutover. Rewriting everything at once (C) is highly risky, and exporter fan-out dramatically lowers the risk of observability tool migration.
 
 ---
 

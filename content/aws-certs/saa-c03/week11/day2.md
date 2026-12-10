@@ -108,92 +108,92 @@ DR 4단계는 별개의 기술이 아니라 **복구 속도와 비용이 정비�
 
 **문제 1.** 한 회사가 내부 분석 시스템의 DR을 설계한다. RTO 8시간, RPO 4시간을 허용하며 비용을 최소화해야 한다. 가장 적절한 전략은?
 
-A) Multi-Site Active-Active
-B) Warm Standby
-C) Pilot Light
+A) Warm Standby
+B) Pilot Light
+C) Multi-Site Active-Active
 D) Backup & Restore
 
 **정답: D**
 
-해설: RTO 8시간·RPO 4시간이라는 느슨한 목표는 가장 싼 Backup & Restore로 충분하다 — 주기적 백업을 다른 리전에 복사해 두고 장애 시 인프라를 새로 만든다. Active-Active(A)와 Warm Standby(B)는 분 단위 RTO를 위한 고비용 옵션으로 8시간 허용 상황엔 과잉이고, Pilot Light(C)도 지속 복제 비용이 드는데 RPO 4시간이면 그 정도의 핫한 데이터가 불필요하다. 핵심은 "느슨한 RTO/RPO + 비용 최소 = 가장 낮은 단계". 요구를 초과하는 복원력은 낭비다.
+해설: RTO 8시간·RPO 4시간이라는 느슨한 목표는 가장 싼 Backup & Restore로 충분하다 — 주기적 백업을 다른 리전에 복사해 두고 장애 시 인프라를 새로 만든다. Active-Active(C)와 Warm Standby(A)는 분 단위 RTO를 위한 고비용 옵션으로 8시간 허용 상황엔 과잉이고, Pilot Light(B)도 지속 복제 비용이 드는데 RPO 4시간이면 그 정도의 핫한 데이터가 불필요하다. 핵심은 "느슨한 RTO/RPO + 비용 최소 = 가장 낮은 단계". 요구를 초과하는 복원력은 낭비다.
 
 ---
 
 **문제 2.** 한 금융사가 규제 준수를 위해 백업이 보존 기간 내 **루트 사용자조차 삭제할 수 없도록** 변조 불가여야 한다. 적절한 통제는?
 
-A) S3 버킷 정책으로 삭제 거부
-B) AWS Backup Vault Lock (Compliance 모드)
+A) AWS Backup Vault Lock (Compliance 모드)
+B) MFA Delete
 C) IAM 정책으로 백업 삭제 제한
-D) MFA Delete
+D) S3 버킷 정책으로 삭제 거부
 
-**정답: B**
+**정답: A**
 
-해설: AWS Backup Vault Lock의 Compliance 모드는 백업을 WORM으로 잠가 보존 기간 내에는 **루트 사용자도 삭제·변경할 수 없게** 만들어 규제와 랜섬웨어 대비 불변 백업 요구를 충족한다. S3 버킷 정책(A)이나 IAM 정책(C)은 권한 있는 주체(특히 루트)가 변경·우회할 수 있어 "루트조차 불가" 요건을 못 채운다. MFA Delete(D)는 S3 객체 삭제에 MFA를 요구할 뿐 보존을 강제하는 불변성이 아니다. "변조 불가·루트도 삭제 불가" = Vault Lock.
+해설: AWS Backup Vault Lock의 Compliance 모드는 백업을 WORM으로 잠가 보존 기간 내에는 **루트 사용자도 삭제·변경할 수 없게** 만들어 규제와 랜섬웨어 대비 불변 백업 요구를 충족한다. S3 버킷 정책(D)이나 IAM 정책(C)은 권한 있는 주체(특히 루트)가 변경·우회할 수 있어 "루트조차 불가" 요건을 못 채운다. MFA Delete(B)는 S3 객체 삭제에 MFA를 요구할 뿐 보존을 강제하는 불변성이 아니다. "변조 불가·루트도 삭제 불가" = Vault Lock.
 
 ---
 
 **문제 3.** 한 아키텍트가 DR 비용을 낮추되 RTO를 분 단위로 유지하려 한다. 데이터는 지속 복제하되 앱 서버는 평소 꺼두고 장애 시 빠르게 부팅하는 접근을 자동화하는 AWS 서비스는?
 
-A) AWS Backup
+A) AWS DataSync
 B) AWS Elastic Disaster Recovery (DRS)
-C) AWS DataSync
-D) AWS Storage Gateway
+C) AWS Storage Gateway
+D) AWS Backup
 
 **정답: B**
 
-해설: AWS DRS는 소스 서버를 블록 레벨로 실시간 복제해 저비용 스테이징에 보관하다가 장애 시 분 단위로 EC2를 부팅하는, Pilot Light를 경제적으로 자동화한 서비스다. AWS Backup(A)은 백업·복원 중앙화 도구로 실시간 블록 복제가 아니고, DataSync(C)는 온라인 파일 전송, Storage Gateway(D)는 하이브리드 스토리지 캐시로 DR 오케스트레이션이 아니다. "데이터는 핫 복제, 컴퓨팅은 콜드, 분 단위 RTO" = DRS.
+해설: AWS DRS는 소스 서버를 블록 레벨로 실시간 복제해 저비용 스테이징에 보관하다가 장애 시 분 단위로 EC2를 부팅하는, Pilot Light를 경제적으로 자동화한 서비스다. AWS Backup(D)은 백업·복원 중앙화 도구로 실시간 블록 복제가 아니고, DataSync(A)는 온라인 파일 전송, Storage Gateway(C)는 하이브리드 스토리지 캐시로 DR 오케스트레이션이 아니다. "데이터는 핫 복제, 컴퓨팅은 콜드, 분 단위 RTO" = DRS.
 
 ---
 
 **문제 4.** 한 팀이 보조 리전에 **축소된 풀스택**을 항상 켜두고, 장애 시 스케일 업과 트래픽 전환만으로 수 분 내 복구하려 한다. 이 전략은?
 
-A) Backup & Restore
-B) Pilot Light
-C) Warm Standby
-D) Multi-Site Active-Active
+A) Multi-Site Active-Active
+B) Warm Standby
+C) Pilot Light
+D) Backup & Restore
 
-**정답: C**
+**정답: B**
 
-해설: 모든 계층이 최소 용량으로 항상 떠 있고 장애 시 스케일 업만 하면 되는 것이 Warm Standby의 정의로, RTO가 수 분이다. Pilot Light(B)는 앱 서버가 꺼져 있어 켜는 시간이 더 들고, Backup & Restore(A)는 인프라를 처음부터 만들어 시간~일이 걸리며, Active-Active(D)는 보조 리전이 평소에도 트래픽을 받는 풀 용량이라 "축소판"이 아니다. "축소 풀스택 상시 가동 + 스케일 업" = Warm Standby. Pilot Light와의 차이는 앱이 켜져 있느냐다.
+해설: 모든 계층이 최소 용량으로 항상 떠 있고 장애 시 스케일 업만 하면 되는 것이 Warm Standby의 정의로, RTO가 수 분이다. Pilot Light(C)는 앱 서버가 꺼져 있어 켜는 시간이 더 들고, Backup & Restore(D)는 인프라를 처음부터 만들어 시간~일이 걸리며, Active-Active(A)는 보조 리전이 평소에도 트래픽을 받는 풀 용량이라 "축소판"이 아니다. "축소 풀스택 상시 가동 + 스케일 업" = Warm Standby. Pilot Light와의 차이는 앱이 켜져 있느냐다.
 
 ---
 
 **문제 5.** 한 회사가 멀티 리전 Active-Active를 운영하며, 페일오버 시 **헬스 체크에 의존하지 않고 운영자가 명시적으로** 리전 간 트래픽을 즉시 전환하고, 보조 리전의 준비 상태를 상시 점검하려 한다. 적절한 도구는?
 
-A) Route 53 Failover 정책 단독
-B) Route 53 Application Recovery Controller (ARC)
-C) CloudWatch Alarm
-D) Auto Scaling
+A) Route 53 Application Recovery Controller (ARC)
+B) CloudWatch Alarm
+C) Auto Scaling
+D) Route 53 Failover 정책 단독
 
-**정답: B**
+**정답: A**
 
-해설: Route 53 ARC는 헬스 체크에 의존하지 않고 운영자가 라우팅 컨트롤로 "리전 트래픽 100%/0%"를 즉시 전환하며, Readiness Check로 보조 리전의 용량·쿼터·설정 준비 상태를 상시 점검한다. 또 5개 리전 클러스터로 동작해 장애 중에도 제어가 살아 있다. Failover 정책 단독(A)은 헬스 체크 기반이라 감지·전파 지연이 있고 명시적 제어가 아니며, CloudWatch Alarm(C)·Auto Scaling(D)은 페일오버 라우팅 제어 도구가 아니다. "명시적·헬스체크 비의존 페일오버 + 준비 상태 점검" = ARC. (참고: Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객만 쓸 수 있고, 신규 구성은 ARC Region switch·라우팅 컨트롤을 쓴다. 시험 키워드로는 여전히 "ARC = 라우팅 컨트롤 + Readiness Check"로 나온다.)
+해설: Route 53 ARC는 헬스 체크에 의존하지 않고 운영자가 라우팅 컨트롤로 "리전 트래픽 100%/0%"를 즉시 전환하며, Readiness Check로 보조 리전의 용량·쿼터·설정 준비 상태를 상시 점검한다. 또 5개 리전 클러스터로 동작해 장애 중에도 제어가 살아 있다. Failover 정책 단독(D)은 헬스 체크 기반이라 감지·전파 지연이 있고 명시적 제어가 아니며, CloudWatch Alarm(B)·Auto Scaling(C)은 페일오버 라우팅 제어 도구가 아니다. "명시적·헬스체크 비의존 페일오버 + 준비 상태 점검" = ARC. (참고: Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객만 쓸 수 있고, 신규 구성은 ARC Region switch·라우팅 컨트롤을 쓴다. 시험 키워드로는 여전히 "ARC = 라우팅 컨트롤 + Readiness Check"로 나온다.)
 
 ---
 
 **문제 6.** 한 스타트업의 운영 계정이 탈취돼 공격자가 EC2·S3·스냅샷을 삭제하려 한다. 이런 악의적 삭제로부터 백업을 보호하는 가장 견고한 설계는?
 
-A) 같은 계정에 백업을 더 자주 저장
-B) Cross-Account + Cross-Region + Vault Lock(불변) 삼중 격리
-C) EBS 스냅샷을 더 많이 만들기
-D) IAM 사용자 비밀번호를 강화
+A) Cross-Account + Cross-Region + Vault Lock(불변) 삼중 격리
+B) 같은 계정에 백업을 더 자주 저장
+C) IAM 사용자 비밀번호를 강화
+D) EBS 스냅샷을 더 많이 만들기
 
-**정답: B**
+**정답: A**
 
-해설: 백업이 운영과 같은 신뢰 경계(계정·리전·통제) 안에 있으면 운영을 지운 손이 백업도 지운다(2014 Code Spaces 사례). 별도 계정(Cross-Account)에 두면 운영 계정이 탈취돼도 백업 계정 권한은 분리되고, 다른 리전(Cross-Region)에 두면 리전 장애와도 분리되며, Vault Lock(불변)으로 보존 기간 내 삭제 자체를 막는다. A·C는 같은 계정 안이라 함께 삭제될 수 있고, D는 자격 증명이 이미 탈취된 상황을 막지 못한다. DR은 악의적 삭제·내부자 위협까지 가정해야 한다.
+해설: 백업이 운영과 같은 신뢰 경계(계정·리전·통제) 안에 있으면 운영을 지운 손이 백업도 지운다(2014 Code Spaces 사례). 별도 계정(Cross-Account)에 두면 운영 계정이 탈취돼도 백업 계정 권한은 분리되고, 다른 리전(Cross-Region)에 두면 리전 장애와도 분리되며, Vault Lock(불변)으로 보존 기간 내 삭제 자체를 막는다. B·D는 같은 계정 안이라 함께 삭제될 수 있고, C는 자격 증명이 이미 탈취된 상황을 막지 못한다. DR은 악의적 삭제·내부자 위협까지 가정해야 한다.
 
 ---
 
 **문제 7.** 한 조직이 정교한 DR 문서를 갖고 있지만 실제 페일오버를 한 번도 실행해 본 적이 없다. 진짜 재해 때 보조 리전의 설정·쿼터가 부족해 복구에 실패할 위험을 줄이는 실무는?
 
-A) DR 문서를 더 자세히 작성
-B) 정기적 게임 데이(계획된 페일오버 연습) + Resilience Hub/ARC Readiness Check로 준비 상태 상시 측정
-C) 백업 주기를 늘림
-D) 단일 리전으로 단순화
+A) 백업 주기를 늘림
+B) 단일 리전으로 단순화
+C) 정기적 게임 데이(계획된 페일오버 연습) + Resilience Hub/ARC Readiness Check로 준비 상태 상시 측정
+D) DR 문서를 더 자세히 작성
 
-**정답: B**
+**정답: C**
 
-해설: DR 계획은 실제로 발동해 보기 전까지는 가설일 뿐이라, 정기적 게임 데이로 계획된 페일오버를 실행해 보조 리전의 설정·쿼터·정합성을 검증해야 한다. Resilience Hub는 복원력을 점수화하고 ARC Readiness Check는 보조 리전 준비 상태를 상시 점검해 "막상 페일오버했더니 부족했던" 사고를 예방한다(Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객 전용). A는 문서만 늘릴 뿐 검증이 아니고, C는 RPO에만 영향을 주며, D는 DR 자체를 포기하는 방향이다. "연습하지 않은 DR은 DR이 아니다".
+해설: DR 계획은 실제로 발동해 보기 전까지는 가설일 뿐이라, 정기적 게임 데이로 계획된 페일오버를 실행해 보조 리전의 설정·쿼터·정합성을 검증해야 한다. Resilience Hub는 복원력을 점수화하고 ARC Readiness Check는 보조 리전 준비 상태를 상시 점검해 "막상 페일오버했더니 부족했던" 사고를 예방한다(Readiness Check는 2026-04-30부터 신규 고객에게 닫힌 기능이라 기존 고객 전용). D는 문서만 늘릴 뿐 검증이 아니고, A는 RPO에만 영향을 주며, B는 DR 자체를 포기하는 방향이다. "연습하지 않은 DR은 DR이 아니다".
 
 ---
 

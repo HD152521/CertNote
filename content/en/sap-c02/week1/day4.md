@@ -261,37 +261,37 @@ The next article wraps up with a Week 1 review + 10 scenario questions. It's pra
 
 **Question 1.** A company runs 100 c5.4xlarge instances for a nightly ETL batch, 4 hours a day. How to maximize cost savings while meeting the SLA (completion by 09:00 the next day)? Note: the job can be restarted even if some instances are reclaimed midway.
 
-A) 100 On-Demand instances
+A) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
 B) 100 3-year RIs
-C) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
-D) 50 RIs + 50 Spot
+C) 50 RIs + 50 Spot
+D) 100 On-Demand instances
 
-**Answer: C**
+**Answer: A**
 Explanation: The keywords are "only 4 hours at night" + "maximum savings" + "SLA has slack" + "restartable." RI (B) assumes 24-hour operation, so it's a loss for night-only use. Mixing diverse families in a Spot Fleet means when one family's capacity runs short, another substitutes — lowering the reclamation rate. `price-capacity-optimized` optimizes price and capacity simultaneously. Using a single family risks mass Spot reclamation when that entire family runs short, threatening the SLA. Trade-off: Spot averages 70% off but can be reclaimed after a 2-minute warning, unsuitable for stateful workloads.
 
 ---
 
 **Question 2.** A fintech's production DB runs on RDS io1. How to reduce cost while improving latency?
 
-A) Downgrade to gp3
+A) Migrate to Aurora
 B) Switch to io2 Block Express (r5b instance family)
-C) Migrate to Aurora
-D) Switch to gp2
+C) Switch to gp2
+D) Downgrade to gp3
 
 **Answer: B**
-Explanation: io2 Block Express is about 30% cheaper than io1 at the same IOPS + sub-millisecond latency. A new backend based on NVMe over Fabrics. However, it's only enabled on specific instance families like r5b/x2idn, so the instance family must change too. A and D are unsuitable for production DBs due to IOPS limits. C is a large change.
+Explanation: io2 Block Express is about 30% cheaper than io1 at the same IOPS + sub-millisecond latency. A new backend based on NVMe over Fabrics. However, it's only enabled on specific instance families like r5b/x2idn, so the instance family must change too. D and C are unsuitable for production DBs due to IOPS limits. A is a large change.
 
 ---
 
 **Question 3.** A global IoT company receives MQTT (TCP 8883) from 1 million devices. Two static IPs hardcoded into device firmware, failover within seconds on regional failure, p99 latency within 1ms, 1 million packets per second.
 
-A) ALB + Route 53 Failover
-B) NLB + Route 53 Health Check
+A) NLB + Route 53 Health Check
+B) ALB + Route 53 Failover
 C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge
 
 **Answer: C**
-Explanation: The keywords are "static IP" + "MQTT (L4)" + "failover within seconds" + "1 million packets per second." GA provides 2 static IPs via BGP Anycast and fails over within seconds, bypassing DNS caches, on regional failure. NLB satisfies L4, millions of packets per second, static IP, and MQTT all at once. A and B have minute-scale failover due to DNS TTL caching. D is L7 HTTP only.
+Explanation: The keywords are "static IP" + "MQTT (L4)" + "failover within seconds" + "1 million packets per second." GA provides 2 static IPs via BGP Anycast and fails over within seconds, bypassing DNS caches, on regional failure. NLB satisfies L4, millions of packets per second, static IP, and MQTT all at once. B and A have minute-scale failover due to DNS TTL caching. D is L7 HTTP only.
 
 ---
 

@@ -536,13 +536,13 @@ Explanation: Export name in Outputs section, then !ImportValue in other stack.
 
 **Question 6.** Handle S3 upload for image resize, metadata analysis, admin notification simultaneously?
 
-A) Set S3 event directly to each Lambda  
+A) S3 → one SQS queue → 3 Lambda functions polling the same queue  
 B) S3 → SNS → multiple SQS → each Lambda  
-C) S3 → Kinesis → Lambda  
-D) S3 → one SQS queue → 3 Lambda functions polling the same queue  
+C) Set S3 event directly to each Lambda  
+D) S3 → Kinesis → Lambda  
 
 **Answer: B**  
-Explanation: Fan-out pattern. SNS copies the event into every queue, so all three processors receive every upload (B). Functions polling one shared queue split the messages between them, so each upload reaches only one function (D).
+Explanation: Fan-out pattern. SNS copies the event into every queue, so all three processors receive every upload (B). Functions polling one shared queue split the messages between them, so each upload reaches only one function (A).
 
 ---
 

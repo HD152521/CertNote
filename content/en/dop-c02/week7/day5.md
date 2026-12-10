@@ -123,13 +123,13 @@ update-alias --function-version 7  →  live points to V7
 
 **Question 1.** A SaaS team runs 200 Lambda functions with Serverless Framework v3, and the annual cost of the v4 commercial license is a burden. What is the most reasonable migration path?
 
-A) Move to Terraform - rewrite everything in HCL, discard all existing CFN StackSets/drift governance assets, and build new tfstate locking infrastructure (S3+DynamoDB)
-B) Move to SAM or CDK - both are Apache 2.0 OSS and keep CFN governance (StackSets, drift)
-C) Pin to v3 permanently - avoids the upgrade cost, but the end of security patches and new runtime support accumulates long-term operational risk
-D) Develop an in-house IaC tool - no license cost, but you must maintain the entire synthesis, deployment, and rollback engine yourself
+A) Pin to v3 permanently - avoids the upgrade cost, but the end of security patches and new runtime support accumulates long-term operational risk
+B) Move to Terraform - rewrite everything in HCL, discard all existing CFN StackSets/drift governance assets, and build new tfstate locking infrastructure (S3+DynamoDB)
+C) Develop an in-house IaC tool - no license cost, but you must maintain the entire synthesis, deployment, and rollback engine yourself
+D) Move to SAM or CDK - both are Apache 2.0 OSS and keep CFN governance (StackSets, drift)
 
-**Answer: B**
-Explanation: SLS v4 (February 2023) applies a commercial license to companies with annual revenue of $2 million or more. In a similar case, Terraform also switched to BSL in August 2023, but the community responded with the OpenTofu fork. For AWS-only workloads, both SAM (familiar YAML) and CDK (code abstraction) are free. SLS yml and SAM templates have similar structures, so migration is relatively simple. C is a security risk, D is unrealistic, and A is a heavy burden because it discards CFN assets.
+**Answer: D**
+Explanation: SLS v4 (February 2023) applies a commercial license to companies with annual revenue of $2 million or more. In a similar case, Terraform also switched to BSL in August 2023, but the community responded with the OpenTofu fork. For AWS-only workloads, both SAM (familiar YAML) and CDK (code abstraction) are free. SLS yml and SAM templates have similar structures, so migration is relatively simple. A is a security risk, C is unrealistic, and B is a heavy burden because it discards CFN assets.
 
 ---
 
@@ -137,13 +137,13 @@ Explanation: SLS v4 (February 2023) applies a commercial license to companies wi
 
 **Question 2.** You want to bring the P99 latency of a Java Spring Boot Lambda (1GB memory, 80MB package, 8-second init) under 1 second, while also minimizing cost. What is the most effective combination?
 
-A) Keep 100 Provisioned Concurrency always on - cold start becomes 0, but active-time billing runs 24 hours a day, which violates the cost-minimization requirement
-B) Enable SnapStart + reinitialize SecureRandom in the Runtime Hook (`afterRestore`) → reduced to 300-500ms, free of charge
-C) Rewrite Java entirely in Node.js - init gets faster, but you give up the Spring ecosystem and take on months of refactoring + regression risk
+A) Rewrite Java entirely in Node.js - init gets faster, but you give up the Spring ecosystem and take on months of refactoring + regression risk
+B) Keep 100 Provisioned Concurrency always on - cold start becomes 0, but active-time billing runs 24 hours a day, which violates the cost-minimization requirement
+C) Enable SnapStart + reinitialize SecureRandom in the Runtime Hook (`afterRestore`) → reduced to 300-500ms, free of charge
 D) Set Reserved Concurrency 100 - it only guarantees a concurrency limit; the 8-second init itself stays the same, so P99 latency does not improve
 
-**Answer: B**
-Explanation: SnapStart takes a memory snapshot of the JVM init phase and cuts init time by 90%. It is free for Java zip packages. However, uniqueness assumption violations (the same random seed) must be reinitialized with a runtime hook. PC (A) has the same effect but bills for active time. C is a huge refactoring, and D is a limit setting unrelated to cold starts. After adopting SnapStart, latency drops 95% with no change in cost.
+**Answer: C**
+Explanation: SnapStart takes a memory snapshot of the JVM init phase and cuts init time by 90%. It is free for Java zip packages. However, uniqueness assumption violations (the same random seed) must be reinitialized with a runtime hook. PC (B) has the same effect but bills for active time. A is a huge refactoring, and D is a limit setting unrelated to cold starts. After adopting SnapStart, latency drops 95% with no change in cost.
 
 ---
 
@@ -153,11 +153,11 @@ Explanation: SnapStart takes a memory snapshot of the JVM init phase and cuts in
 
 A) Run a Spark on EMR cluster permanently - throughput is sufficient, but the operational burden of cluster provisioning, tuning, and patching is large, and the fixed cost is excessive for a daily batch
 B) Step Functions Distributed Map + ItemReader: S3 listObjectsV2 + ProcessorConfig: DISTRIBUTED/EXPRESS + ToleratedFailurePercentage: 1
-C) Invoke Lambda directly 50 million times, once per object - you would have to implement concurrency limits, throttling, partial-failure tracking, and retry orchestration entirely yourself
-D) Discover the schema with a Glue Crawler, then process - a Crawler is a tool that generates catalog metadata, so it is unsuitable for transforming and aggregating 50 million objects
+C) Discover the schema with a Glue Crawler, then process - a Crawler is a tool that generates catalog metadata, so it is unsuitable for transforming and aggregating 50 million objects
+D) Invoke Lambda directly 50 million times, once per object - you would have to implement concurrency limits, throttling, partial-failure tracking, and retry orchestration entirely yourself
 
 **Answer: B**
-Explanation: Distributed Map (2022) is the exact answer. A Spark cluster (A) has a large operational burden. Direct Lambda invocation (C) is weak on throttling, concurrency limits, and error handling. A Glue crawler (D) is for schema discovery and is unsuitable for transformation. Strengths of Distributed Map: (1) MaxConcurrency of 10,000, (2) child workflows are Express and therefore cheap, (3) efficiency through ItemBatcher, (4) partial failure tolerance through ToleratedFailurePercentage, (5) automatic saving to S3 through ResultWriter. As in an advertising company case, it cuts cost by 60% compared with Spark.
+Explanation: Distributed Map (2022) is the exact answer. A Spark cluster (A) has a large operational burden. Direct Lambda invocation (D) is weak on throttling, concurrency limits, and error handling. A Glue crawler (C) is for schema discovery and is unsuitable for transformation. Strengths of Distributed Map: (1) MaxConcurrency of 10,000, (2) child workflows are Express and therefore cheap, (3) efficiency through ItemBatcher, (4) partial failure tolerance through ToleratedFailurePercentage, (5) automatic saving to S3 through ResultWriter. As in an advertising company case, it cuts cost by 60% compared with Spark.
 
 ---
 
@@ -165,13 +165,13 @@ Explanation: Distributed Map (2022) is the exact answer. A Spark cluster (A) has
 
 **Question 4.** An API Gateway REST API points to the Lambda Alias `live`, but every code change triggers an API redeployment, making operations cumbersome. What is the cleanest configuration?
 
-A) Stage Variable `lambdaAlias=live` + `${stageVariables.lambdaAlias}` in the Integration URI + `add-permission --qualifier live`
+A) Switch to a Lambda Function URL
 B) Create a new API Gateway for every deployment
-C) Switch to a Lambda Function URL
-D) Add CloudFront
+C) Add CloudFront
+D) Stage Variable `lambdaAlias=live` + `${stageVariables.lambdaAlias}` in the Integration URI + `add-permission --qualifier live`
 
-**Answer: A**
-Explanation: The Stage Variable pattern (the most commonly tested) is the exact answer. If you use `${stageVariables.alias}` in the Integration URI, you can change routing just by changing the Stage Variable without redeploying the API. Also, within one API the dev Stage can use `lambdaAlias=staging` and the prod Stage `lambdaAlias=live` to separate environments. A missing `--qualifier` is the most common cause of 403. B is inefficient, C is a different pattern, and D is unrelated.
+**Answer: D**
+Explanation: The Stage Variable pattern (the most commonly tested) is the exact answer. If you use `${stageVariables.alias}` in the Integration URI, you can change routing just by changing the Stage Variable without redeploying the API. Also, within one API the dev Stage can use `lambdaAlias=staging` and the prod Stage `lambdaAlias=live` to separate environments. A missing `--qualifier` is the most common cause of 403. B is inefficient, A is a different pattern, and C is unrelated.
 
 ---
 
@@ -193,13 +193,13 @@ Explanation: Exactly a 2020 fintech case. sam local reproduces the Lambda Runtim
 
 **Question 6.** You must include an ML model (2.5GB) in a Lambda zip package. It exceeds the zip limit. What is the most suitable packaging method?
 
-A) Split into 4 Lambda Layers (not possible, since the limit per Layer is 250MB)
-B) Lambda Container Image (10GB limit) + your own ECR repository + DockerImageFunction
-C) Download from S3 at runtime every time (10+ seconds of cold start)
-D) Mount EFS (operationally complex)
+A) Mount EFS (operationally complex)
+B) Download from S3 at runtime every time (10+ seconds of cold start)
+C) Split into 4 Lambda Layers (not possible, since the limit per Layer is 250MB)
+D) Lambda Container Image (10GB limit) + your own ECR repository + DockerImageFunction
 
-**Answer: B**
-Explanation: The core use case of Lambda Container Image, released in December 2020. 10GB limit + you can include your own OS tools. For ARM builds use `docker buildx --platform linux/arm64`. In CDK use `lambda.DockerImageFunction.fromImageAsset()`. However, Containers cannot use Layers, and cold starts are 2-3 times longer than zip. A is insufficient since 250MB x 4 = 1GB, C causes a surge in cold start and download cost, and D adds EFS cost and complexity.
+**Answer: D**
+Explanation: The core use case of Lambda Container Image, released in December 2020. 10GB limit + you can include your own OS tools. For ARM builds use `docker buildx --platform linux/arm64`. In CDK use `lambda.DockerImageFunction.fromImageAsset()`. However, Containers cannot use Layers, and cold starts are 2-3 times longer than zip. C is insufficient since 250MB x 4 = 1GB, B causes a surge in cold start and download cost, and A adds EFS cost and complexity.
 
 ---
 
@@ -207,13 +207,13 @@ Explanation: The core use case of Lambda Container Image, released in December 2
 
 **Question 7.** In a CodePipeline sequential deployment us-east-1 → eu-west-1 → ap-northeast-2, if an alarm fires at the EUW1 stage, USE1 and EUW1 must be rolled back in reverse order. What is the most suitable configuration?
 
-A) 3 CFN Deploy Actions, one per Region + Manual Approval, with an operator manually rolling back USE1 and EUW1 in reverse order from the console when an alarm fires - human intervention violates the RTO
+A) Implement 3-Region deployment, alarm checking, and reverse rollback logic all inline in a single Lambda - branching, retries, and reverse compensating transactions get tangled in code, making debugging and observability impossible
 B) Step Functions Action + ASL that accumulates deploymentId in each Region's ResultPath + Choice for the alarm check + Catch for automatic reverse RollbackEUW1 → RollbackUSE1
-C) Implement 3-Region deployment, alarm checking, and reverse rollback logic all inline in a single Lambda - branching, retries, and reverse compensating transactions get tangled in code, making debugging and observability impossible
+C) 3 CFN Deploy Actions, one per Region + Manual Approval, with an operator manually rolling back USE1 and EUW1 in reverse order from the console when an alarm fires - human intervention violates the RTO
 D) Split into 3 independent Pipelines, one per Region - each pipeline is unaware of the others, so it cannot express sequential cross-Region dependency or reverse rollback of USE1 when EUW1 fails
 
 **Answer: B**
-Explanation: Complex branching and reverse rollback are a classic strength of Step Functions. CodePipeline is best for simple linear flows; delegating branching logic such as automatic reverse rollback to SF is the standard. It can be expressed as a typed workflow with CDK + SF. Use the AWS SDK Service Integration (`arn:aws:states:::aws-sdk:codedeploy:createDeployment`) to call directly without Lambda. A violates the RTO because of manual rollback, C blows up complexity and cannot be debugged, and D cannot express cross-Region dependencies.
+Explanation: Complex branching and reverse rollback are a classic strength of Step Functions. CodePipeline is best for simple linear flows; delegating branching logic such as automatic reverse rollback to SF is the standard. It can be expressed as a typed workflow with CDK + SF. Use the AWS SDK Service Integration (`arn:aws:states:::aws-sdk:codedeploy:createDeployment`) to call directly without Lambda. C violates the RTO because of manual rollback, A blows up complexity and cannot be debugged, and D cannot express cross-Region dependencies.
 
 ---
 
@@ -221,13 +221,13 @@ Explanation: Complex branching and reverse rollback are a classic strength of St
 
 **Question 8.** For a production deployment there is a 3-stage approval: security team → DevOps team → automatic deployment. If there is no response within 7 days at each stage it is automatically canceled, and notification is through a Slack interactive message. What is the most suitable workflow engine and pattern?
 
-A) Chain 3 CodePipeline ManualApprovalActions for the security team, DevOps, and deployment stages - approval works, but the 7-day auto-cancel timer and the authenticated callback flow for Slack interactive messages must be implemented separately
-B) Standard Step Functions + `.waitForTaskToken` 3 times + SNS→Slack→Lambda (SendTaskSuccess) + TimeoutSeconds: 604800
-C) Express Step Functions + StartSyncExecution handling the 3-stage approval - Express does not support TaskToken and has a 5-minute maximum execution, so waiting 7 days is impossible
-D) EventBridge Scheduler triggering the approval stages by cron - it is a periodic execution tool, so it cannot express waiting for human approval, callbacks, or reverse branching
+A) EventBridge Scheduler triggering the approval stages by cron - it is a periodic execution tool, so it cannot express waiting for human approval, callbacks, or reverse branching
+B) Express Step Functions + StartSyncExecution handling the 3-stage approval - Express does not support TaskToken and has a 5-minute maximum execution, so waiting 7 days is impossible
+C) Chain 3 CodePipeline ManualApprovalActions for the security team, DevOps, and deployment stages - approval works, but the 7-day auto-cancel timer and the authenticated callback flow for Slack interactive messages must be implemented separately
+D) Standard Step Functions + `.waitForTaskToken` 3 times + SNS→Slack→Lambda (SendTaskSuccess) + TimeoutSeconds: 604800
 
-**Answer: B**
-Explanation: Only Standard supports TaskToken; Express does not (C is wrong). A 7-day timeout is a strength of Standard (Express has a 5-minute limit). The pattern is Slack interactive message → Lambda → `SendTaskSuccess(token, output)`. It is a cloud implementation of capability-based security (Henry Levy, 1984). CodePipeline ManualApprovalAction (A) is also possible, but (1) the Slack notification and authentication flow is complex, and (2) branching and rollback expression is weaker than SF. EventBridge Scheduler (D) is unsuitable because it is for periodic execution.
+**Answer: D**
+Explanation: Only Standard supports TaskToken; Express does not (B is wrong). A 7-day timeout is a strength of Standard (Express has a 5-minute limit). The pattern is Slack interactive message → Lambda → `SendTaskSuccess(token, output)`. It is a cloud implementation of capability-based security (Henry Levy, 1984). CodePipeline ManualApprovalAction (C) is also possible, but (1) the Slack notification and authentication flow is complex, and (2) branching and rollback expression is weaker than SF. EventBridge Scheduler (A) is unsuitable because it is for periodic execution.
 
 ---
 
@@ -249,13 +249,13 @@ Explanation: This is an intended limitation of sam sync (2021). It is explicitly
 
 **Question 10.** A company manages 1,500 Lambda functions with CDK. Each team keeps writing similar function patterns (Lambda + DynamoDB + API Gateway + IAM grant + X-Ray + Powertools) over and over. How do you ensure operational standardization and reusability?
 
-A) Have all teams share and use only SAM Policy Templates - IAM policy boilerplate shrinks, but there is no reusable unit that abstracts the whole Lambda+Dynamo+API+X-Ray pattern, so the repeated writing remains
-B) Write an in-house L3 Construct library - publish a Construct such as `StandardApiFunction` that abstracts the standard pattern (security, tagging, logging, tracing)
+A) Consolidate the 1,500 function codebases into a single monorepo - it only gathers code in one place without abstraction and just increases coupling between teams
+B) Have all teams share and use only SAM Policy Templates - IAM policy boilerplate shrinks, but there is no reusable unit that abstracts the whole Lambda+Dynamo+API+X-Ray pattern, so the repeated writing remains
 C) Put CloudFormation YAML templates in a shared folder and copy them - copy-paste based, so patterns drift, and when the standard changes you must fix 1,500 places one by one
-D) Consolidate the 1,500 function codebases into a single monorepo - it only gathers code in one place without abstraction and just increases coupling between teams
+D) Write an in-house L3 Construct library - publish a Construct such as `StandardApiFunction` that abstracts the standard pattern (security, tagging, logging, tracing)
 
-**Answer: B**
-Explanation: Liberty Mutual's 9,000-Stack case (2022). A CDK L3 Construct is a validated pattern bundling several L2s. Published as an in-house `@mycorp/standard-constructs` package, every team can deploy the standard pattern in 5 minutes. SAM (A) lacks an abstraction tool, so it cannot achieve the same effect. CFN YAML (C) lacks code abstraction. A monorepo (D) increases organizational coupling. The essential value of CDK is not simply "infrastructure as code" but that you can build a **reusable infrastructure abstraction library**.
+**Answer: D**
+Explanation: Liberty Mutual's 9,000-Stack case (2022). A CDK L3 Construct is a validated pattern bundling several L2s. Published as an in-house `@mycorp/standard-constructs` package, every team can deploy the standard pattern in 5 minutes. SAM (B) lacks an abstraction tool, so it cannot achieve the same effect. CFN YAML (C) lacks code abstraction. A monorepo (A) increases organizational coupling. The essential value of CDK is not simply "infrastructure as code" but that you can build a **reusable infrastructure abstraction library**.
 
 ---
 
@@ -277,13 +277,13 @@ Explanation: A well-known anti-pattern of self-mutating GitOps. Stripe had a sim
 
 **Question 12.** A payment company designs its payment-processing workflow as follows: validation (50ms) → authentication (100ms) → charge (150ms) → recording (50ms). A synchronous response through API Gateway is required, at 500 calls per second. What is the most suitable workflow engine and invocation pattern?
 
-A) Implement all 4 stages inline in a single Lambda
+A) Step Functions is unsuitable - inline Lambda is always faster
 B) Express Step Functions + StartSyncExecution + API Gateway AWS service integration (target `arn:aws:apigateway:...:states:action/StartSyncExecution`)
-C) Standard Step Functions + StartExecution + result polling
-D) Step Functions is unsuitable - inline Lambda is always faster
+C) Implement all 4 stages inline in a single Lambda
+D) Standard Step Functions + StartExecution + result polling
 
 **Answer: B**
-Explanation: Express + StartSyncExecution (2019) is the synchronous workflow pattern. Expressing multi-step logic that finishes within 5 minutes as a workflow gives you (1) automatic visualization, retries, and error handling, (2) automatic per-step metrics, (3) the ability to call things like DynamoDB Put directly through AWS SDK Integration without Lambda, and (4) a reasonable cost at 500 calls per second. Inline Lambda (A) is also possible but makes debugging, retries, and visualization difficult. Standard (C) is asynchronous only and unsuitable for an API backend. D is a wrong assertion.
+Explanation: Express + StartSyncExecution (2019) is the synchronous workflow pattern. Expressing multi-step logic that finishes within 5 minutes as a workflow gives you (1) automatic visualization, retries, and error handling, (2) automatic per-step metrics, (3) the ability to call things like DynamoDB Put directly through AWS SDK Integration without Lambda, and (4) a reasonable cost at 500 calls per second. Inline Lambda (C) is also possible but makes debugging, retries, and visualization difficult. Standard (D) is asynchronous only and unsuitable for an API backend. A is a wrong assertion.
 
 ---
 

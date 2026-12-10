@@ -301,13 +301,13 @@ Lifecycle policies automate this optimization. The most important settings are c
 
 **Question 1.** You store medical imaging (MRI, CT) data. Images are accessed frequently for 3 months after a visit, but after that they need to be provided immediately, only once or twice a year, on a doctor's request. Retention of 5+ years is a legal obligation. What is the most cost-effective lifecycle design?
 
-A) Keep in Standard permanently
+A) 90 days after creation → Glacier Deep Archive, delete after 5 years
 B) 30 days after creation → Standard-IA, 90 days → Glacier Instant Retrieval, delete after 5 years
 C) Glacier Flexible Retrieval immediately on creation
-D) 90 days after creation → Glacier Deep Archive, delete after 5 years
+D) Keep in Standard permanently
 
 **Answer: B**
-Explanation: Frequent access for the first 3 months (90 days) → Standard, or Standard-IA (after 30 days). After that, accessed 1-2 times a year with immediate need → Glacier Instant Retrieval (ms retrieval). Transitioning after 90 days satisfies Glacier Instant's minimum storage duration (90 days). Deleting after 5 years prevents unnecessary cost once the legal obligation is met. C incurs excessive retrieval cost (time + money) from Glacier Flexible during the first 3 months of frequent access. D can't retrieve immediately (12-hour wait).
+Explanation: Frequent access for the first 3 months (90 days) → Standard, or Standard-IA (after 30 days). After that, accessed 1-2 times a year with immediate need → Glacier Instant Retrieval (ms retrieval). Transitioning after 90 days satisfies Glacier Instant's minimum storage duration (90 days). Deleting after 5 years prevents unnecessary cost once the legal obligation is met. C incurs excessive retrieval cost (time + money) from Glacier Flexible during the first 3 months of frequent access. A can't retrieve immediately (12-hour wait).
 
 ---
 
@@ -337,13 +337,13 @@ Explanation: The conditions are "regenerable data" + "single-AZ failure tolerabl
 
 **Question 4.** A legal team must retain financial transaction records for exactly 7 years and must be able to provide the data within 12 hours during an audit over that period. Monthly storage cost must be minimized. Which solution is suitable?
 
-A) S3 Standard → Lifecycle delete after 7 years
-B) S3 Glacier Flexible Retrieval → Lifecycle delete after 7 years
-C) S3 Glacier Deep Archive → Lifecycle delete after 7 years
-D) S3 Standard-IA → Lifecycle delete after 7 years
+A) S3 Glacier Flexible Retrieval → Lifecycle delete after 7 years
+B) S3 Standard → Lifecycle delete after 7 years
+C) S3 Standard-IA → Lifecycle delete after 7 years
+D) S3 Glacier Deep Archive → Lifecycle delete after 7 years
 
-**Answer: C**
-Explanation: 7-year long-term retention + retrieval within 12 hours (Standard retrieval is 12 hours, Bulk retrieval 48 hours) + minimize cost. Glacier Deep Archive is the cheapest class in S3 and provides data within 12 hours on Standard retrieval. Its 180-day minimum storage duration is no problem for a 7-year retention requirement. B (Glacier Flexible) is more expensive and doesn't fit the "minimize cost" requirement. A and D incur unnecessarily high storage cost over 7 years.
+**Answer: D**
+Explanation: 7-year long-term retention + retrieval within 12 hours (Standard retrieval is 12 hours, Bulk retrieval 48 hours) + minimize cost. Glacier Deep Archive is the cheapest class in S3 and provides data within 12 hours on Standard retrieval. Its 180-day minimum storage duration is no problem for a 7-year retention requirement. A (Glacier Flexible) is more expensive and doesn't fit the "minimize cost" requirement. B and C incur unnecessarily high storage cost over 7 years.
 
 ---
 

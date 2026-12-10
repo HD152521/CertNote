@@ -195,12 +195,12 @@ D) SG는 stateful, NACL은 stateless
 
 **문제 3.** 특정 IP 대역을 차단해야 한다. SG와 NACL 중 어디서?
 
-A) SG에서 Deny 룰 추가
-B) NACL에서 Deny 룰 추가
-C) IAM 정책
-D) IGW에서 차단
+A) IAM 정책
+B) IGW에서 차단
+C) NACL에서 Deny 룰 추가
+D) SG에서 Deny 룰 추가
 
-**정답: B**
+**정답: C**
 해설: SG는 Allow만 가능, Deny 룰이 없다. 명시적 차단은 NACL의 영역. 광역 IP 블랙리스트가 NACL의 대표 용도. 더 적극적인 차단은 AWS WAF(L7)나 AWS Network Firewall로 갈 수 있고, 글로벌 차단이면 Shield Advanced와 결합.
 
 ---

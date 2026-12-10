@@ -368,27 +368,27 @@ D) ElastiCache Redis — 복제와 HA를 지원하며 세션 스토어로 이상
 
 **문제 2.** DynamoDB를 사용하는 읽기 집약적 애플리케이션에서 응답 시간을 마이크로초 수준으로 줄여야 한다. 데이터는 자주 변경되지 않고, 강한 일관성보다 빠른 응답이 더 중요하다. 가장 적합한 해결책은?
 
-A) ElastiCache Redis를 DynamoDB 앞에 Cache-Aside 패턴으로 추가한다
-B) DynamoDB Provisioned WCU/RCU를 10배 늘린다
+A) DynamoDB Global Tables를 활성화해서 지역 읽기를 분산한다
+B) ElastiCache Redis를 DynamoDB 앞에 Cache-Aside 패턴으로 추가한다
 C) DAX 클러스터를 DynamoDB 앞에 추가한다
-D) DynamoDB Global Tables를 활성화해서 지역 읽기를 분산한다
+D) DynamoDB Provisioned WCU/RCU를 10배 늘린다
 
 **정답: C**
 
-해설: DAX는 DynamoDB 전용 인메모리 캐시로, 마이크로초 응답을 제공한다. SDK만 변경하면 캐시 로직을 직접 구현할 필요가 없다. A도 마이크로초는 달성 가능하지만, Cache-Aside 로직을 직접 구현해야 하고 DynamoDB API와의 완전한 호환성이 없다. B는 비용 증가로 지연이 줄지 않는다 (DynamoDB 자체 지연은 밀리초 단위). D는 읽기를 지리적으로 분산하지만 마이크로초 응답을 보장하지 않는다.
+해설: DAX는 DynamoDB 전용 인메모리 캐시로, 마이크로초 응답을 제공한다. SDK만 변경하면 캐시 로직을 직접 구현할 필요가 없다. B도 마이크로초는 달성 가능하지만, Cache-Aside 로직을 직접 구현해야 하고 DynamoDB API와의 완전한 호환성이 없다. D는 비용 증가로 지연이 줄지 않는다 (DynamoDB 자체 지연은 밀리초 단위). A는 읽기를 지리적으로 분산하지만 마이크로초 응답을 보장하지 않는다.
 
 ---
 
 **문제 3.** ElastiCache Redis의 Cluster Mode Enabled와 Cluster Mode Disabled의 차이는?
 
-A) Cluster Mode Enabled는 Multi-AZ를 지원하지 않는다
-B) Cluster Mode Enabled는 데이터를 여러 샤드에 나누어 수 TB까지 확장 가능하고, Multi-Key 작업에 제약이 있다
+A) Cluster Mode Enabled는 Memcached와 동일한 기능을 제공한다
+B) Cluster Mode Enabled는 Multi-AZ를 지원하지 않는다
 C) Cluster Mode Disabled는 단일 AZ에서만 동작한다
-D) Cluster Mode Enabled는 Memcached와 동일한 기능을 제공한다
+D) Cluster Mode Enabled는 데이터를 여러 샤드에 나누어 수 TB까지 확장 가능하고, Multi-Key 작업에 제약이 있다
 
-**정답: B**
+**정답: D**
 
-해설: Cluster Mode Enabled는 16384개의 슬롯을 여러 샤드에 나누어 데이터를 분산한다. 각 샤드는 독립적인 Primary + Replica 구조이므로 총 용량이 샤드 수 × 노드 용량이 된다. 단, Multi-Key 작업(MGET, MSET, 트랜잭션)은 모든 키가 같은 슬롯에 있어야 한다. Cluster Mode Disabled는 단일 샤드로 최대 노드 크기까지만 확장 가능하지만 Multi-Key 작업에 제약이 없다. A, C, D는 모두 잘못된 설명이다.
+해설: Cluster Mode Enabled는 16384개의 슬롯을 여러 샤드에 나누어 데이터를 분산한다. 각 샤드는 독립적인 Primary + Replica 구조이므로 총 용량이 샤드 수 × 노드 용량이 된다. 단, Multi-Key 작업(MGET, MSET, 트랜잭션)은 모든 키가 같은 슬롯에 있어야 한다. Cluster Mode Disabled는 단일 샤드로 최대 노드 크기까지만 확장 가능하지만 Multi-Key 작업에 제약이 없다. B, C, A는 모두 잘못된 설명이다.
 
 ---
 
@@ -420,26 +420,26 @@ D) ElastiCache Redis (AOF 활성화 시도 — ElastiCache는 AOF를 지원하�
 
 **문제 6.** 애플리케이션 로그를 실시간으로 수집해서 "특정 에러 코드가 포함된 로그 메시지 검색", "시간대별 에러 분포 시각화", "IP 기반 이상 접속 패턴 탐지"를 가능하게 하는 아키텍처는?
 
-A) CloudWatch Logs → S3 → Athena 쿼리
+A) CloudWatch Logs → RDS MySQL (로그 테이블) → BI 도구
 B) CloudWatch Logs → Kinesis Data Firehose → Amazon OpenSearch Service → OpenSearch Dashboards
-C) CloudWatch Logs → RDS MySQL (로그 테이블) → BI 도구
+C) CloudWatch Logs → S3 → Athena 쿼리
 D) DynamoDB Streams → Lambda → S3
 
 **정답: B**
 
-해설: 전문 검색(특정 텍스트 포함), 집계 분석(시간대별 분포), 이상 탐지(패턴 검색)는 모두 OpenSearch의 강점이다. OpenSearch Dashboards(구 Kibana)로 실시간 시각화까지 제공된다. Kinesis Data Firehose는 로그를 OpenSearch로 실시간 스트리밍하는 표준 파이프라인이다. A는 로그 분석 가능하지만 실시간성이 없고 전문 검색이 제한적이다. C는 텍스트 전문 검색이 비효율적이고 실시간이 아니다. D는 이 시나리오와 관련이 없다.
+해설: 전문 검색(특정 텍스트 포함), 집계 분석(시간대별 분포), 이상 탐지(패턴 검색)는 모두 OpenSearch의 강점이다. OpenSearch Dashboards(구 Kibana)로 실시간 시각화까지 제공된다. Kinesis Data Firehose는 로그를 OpenSearch로 실시간 스트리밍하는 표준 파이프라인이다. C는 로그 분석 가능하지만 실시간성이 없고 전문 검색이 제한적이다. A는 텍스트 전문 검색이 비효율적이고 실시간이 아니다. D는 이 시나리오와 관련이 없다.
 
 ---
 
 **문제 7.** Cache-Aside 패턴에서 자주 읽히는 캐시 항목의 TTL이 만료되는 순간 수백 개의 동시 요청이 모두 DB로 몰리는 현상을 무엇이라 하며, 가장 효과적인 완화 방법은?
 
-A) Hot Partition 현상. DynamoDB Adaptive Capacity로 해결한다
-B) Thundering Herd(Cache Stampede). TTL에 랜덤 지터를 추가하거나 Mutex Lock으로 해결한다
-C) Cold Start 현상. Provisioned Concurrency로 해결한다
-D) Read After Write Inconsistency. 강한 일관성 읽기로 해결한다
+A) Cold Start 현상. Provisioned Concurrency로 해결한다
+B) Read After Write Inconsistency. 강한 일관성 읽기로 해결한다
+C) Hot Partition 현상. DynamoDB Adaptive Capacity로 해결한다
+D) Thundering Herd(Cache Stampede). TTL에 랜덤 지터를 추가하거나 Mutex Lock으로 해결한다
 
-**정답: B**
+**정답: D**
 
-해설: Thundering Herd(Cache Stampede)는 인기 캐시 항목의 TTL이 동시에 만료될 때 모든 요청이 DB로 몰리는 현상이다. 대응 방법: (1) TTL에 무작위 지터(jitter) 추가 — `TTL = base_ttl + random(0, max_jitter)`로 만료 시점을 분산, (2) Mutex Lock — Redis의 `SET NX`로 첫 번째 요청만 DB를 조회하고 나머지는 대기, (3) Probabilistic Early Expiration — TTL 만료 직전부터 확률적으로 미리 갱신. A는 DynamoDB 파티션 문제다. C는 Lambda 초기화 지연이다. D는 분산 DB 일관성 문제다.
+해설: Thundering Herd(Cache Stampede)는 인기 캐시 항목의 TTL이 동시에 만료될 때 모든 요청이 DB로 몰리는 현상이다. 대응 방법: (1) TTL에 무작위 지터(jitter) 추가 — `TTL = base_ttl + random(0, max_jitter)`로 만료 시점을 분산, (2) Mutex Lock — Redis의 `SET NX`로 첫 번째 요청만 DB를 조회하고 나머지는 대기, (3) Probabilistic Early Expiration — TTL 만료 직전부터 확률적으로 미리 갱신. C는 DynamoDB 파티션 문제다. A는 Lambda 초기화 지연이다. B는 분산 DB 일관성 문제다.
 
 ---

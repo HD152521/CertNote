@@ -195,43 +195,43 @@ Explanation: The NAT GW is AZ-scoped. Place one per AZ and have the same-AZ Priv
 
 **Question 2.** An operator needs to SSH into a Production EC2. What is the most secure method?
 
-A) Public IP + SSH key
+A) Bastion + SSH key
 
-B) Bastion + SSH key
+B) ClientVPN + SSH key
 
 C) Session Manager
 
-D) ClientVPN + SSH key
+D) Public IP + SSH key
 
 **Answer: C**
-Explanation: Port 22 itself is closed, IAM controls access, and every session is automatically saved to CloudWatch Logs/S3. The Zero Trust model (NIST SP 800-207). With 0 inbound ports, the attack surface structurally disappears. B (Bastion) is also a common answer, but port 22 and key management burden still remain, and the Bastion itself becomes a single point of failure and breach target. In a fully isolated environment, additionally place the three SSM/SSMmessages/EC2messages Interface Endpoints. Why the others are wrong: A) exposes the instance directly to the internet and opens port 22, maximizing the scanning/brute-force attack surface, so the most dangerous / D) even narrowing the network boundary with a VPN, port 22 and SSH-key-based access remain as-is, falling short of complete zero-port Zero Trust access
+Explanation: Port 22 itself is closed, IAM controls access, and every session is automatically saved to CloudWatch Logs/S3. The Zero Trust model (NIST SP 800-207). With 0 inbound ports, the attack surface structurally disappears. A (Bastion) is also a common answer, but port 22 and key management burden still remain, and the Bastion itself becomes a single point of failure and breach target. In a fully isolated environment, additionally place the three SSM/SSMmessages/EC2messages Interface Endpoints. Why the others are wrong: D) exposes the instance directly to the internet and opens port 22, maximizing the scanning/brute-force attack surface, so the most dangerous / B) even narrowing the network boundary with a VPN, port 22 and SSH-key-based access remain as-is, falling short of complete zero-port Zero Trust access
 
 ---
 
 **Question 3.** Several TB flow to S3 daily from a Private subnet, and NAT GW cost is exploding. What is the most appropriate action?
 
-A) Add a NAT GW
+A) Add an S3 Gateway Endpoint (free)
 
-B) Add an S3 Gateway Endpoint (free)
+B) Route directly to the IGW
 
 C) Direct Connect
 
-D) Route directly to the IGW
+D) Add a NAT GW
 
-**Answer: B**
+**Answer: A**
 Explanation: A Gateway Endpoint is free, and since data flows over the AWS internal network it also saves the NAT data transfer cost. Limited to S3/DynamoDB. Because NAT data processing is charged at about $0.045/GB, dozens of TB per month means thousands of dollars incurred just from S3 traffic passing through the NAT. Switching to a Gateway Endpoint ends with adding one prefix list line to the route table, so the cost-effectiveness is overwhelming. C (DX) is for on-premises connections, so it's unrelated.
 
 ---
 
 **Question 4.** A company wants to connect all VPCs across 50 AWS accounts. What is the most appropriate solution?
 
-A) Full-mesh Peering (1225)
+A) 50 Direct Connects
 
 B) AWS RAM + Transit Gateway sharing
 
 C) 50 NAT Gateways
 
-D) 50 Direct Connects
+D) Full-mesh Peering (1225)
 
 **Answer: B**
 Explanation: Create a TGW in one account (usually a Networking account) and share it to other accounts with RAM. All accounts attach to the same TGW. A full mesh of 50 VPCs becomes 50×49/2 = 1225 Peerings, which is unmanageable, and non-transitive so routing doesn't work either. TGW needs only as many connections as attachments (O(n)) in a hub-and-spoke. A larger organization (multi-region) considers Cloud WAN.
@@ -255,13 +255,13 @@ Explanation: The NACL is stateless. The request came in on 80, but the response 
 
 **Question 6.** After two companies merge, both VPCs are 10.0.0.0/16. What is the most realistic approach?
 
-A) Just peer them
+A) Resolve the IP conflict with a NAT GW
 
 B) Migrate one VPC to a new CIDR
 
 C) Just add a TGW
 
-D) Resolve the IP conflict with a NAT GW
+D) Just peer them
 
 **Answer: B**
 Explanation: Overlapping CIDRs can't be routed by either Peering or TGW — the packet's destination IP exists on both sides simultaneously, so the router can't decide where to send it. There's no fundamental solution other than migrating one side. Afterward, adopt company-wide IP governance with IPAM. As a temporary workaround there's a pattern of exposing only some services one-directionally with PrivateLink, but the essential solution is migration. In an actual 2018 M&A incident, it took 6 months.
@@ -270,15 +270,15 @@ Explanation: Overlapping CIDRs can't be routed by either Peering or TGW — the 
 
 **Question 7.** One EC2 has 5 SGs attached. SG A allows 22, and SG B has a 22-deny rule (impossible, but suppose). How is it evaluated?
 
-A) Deny wins
+A) Alphabetical order
 
 B) First match
 
-C) SGs can't have Deny rules at all; it's the union of all Allow rules
+C) Deny wins
 
-D) Alphabetical order
+D) SGs can't have Deny rules at all; it's the union of all Allow rules
 
-**Answer: C**
+**Answer: D**
 Explanation: SGs are Allow only. A Deny rule can't be created syntactically. It's evaluated as the union of the rules of all SGs attached to the ENI. Explicit denial is handled by the NACL (Deny rule). This *Allow-accumulating* model is the decisive difference from the *explicit Deny-first* model (IAM, NACL). That's why "block only a specific IP" is impossible with an SG and must be done with a NACL Deny or WAF.
 
 ---
@@ -287,28 +287,28 @@ Explanation: SGs are Allow only. A Deny rule can't be created syntactically. It'
 
 A) VPC Peering
 
-B) Use the PrivateLink Interface Endpoint that Snowflake published
+B) NAT GW
 
-C) Direct Connect
+C) Use the PrivateLink Interface Endpoint that Snowflake published
 
-D) NAT GW
+D) Direct Connect
 
-**Answer: B**
+**Answer: C**
 Explanation: PrivateLink with a SaaS means the external ISV publishes an endpoint service (NLB-based) and an Interface Endpoint (ENI + private IP) is created in the consumer VPC. Traffic goes over only the AWS backbone without touching the internet or IGW at all. Major SaaS — Snowflake, Databricks, MongoDB Atlas, Datadog — support it. A (Peering) requires knowing the peer VPC CIDR and is unsuitable because the SaaS is multi-tenant. This pattern is the industry standard for "communicating with a SaaS without going through the internet inside AWS."
 
 ---
 
 **Question 9.** You want to see even the SQL injection payload with Flow Logs. What is the most appropriate solution?
 
-A) Upgrade to Flow Logs version 5
+A) VPC Traffic Mirroring + IDS
 
-B) VPC Traffic Mirroring + IDS
+B) Upgrade to Flow Logs version 5
 
 C) CloudTrail
 
 D) GuardDuty
 
-**Answer: B**
+**Answer: A**
 Explanation: Flow Logs record only 5-tuple header metadata (src/dst/port/protocol/action/bytes) and *never carry the payload*. To see an L7 payload like SQL injection, replicate the full ENI traffic with Traffic Mirroring and do deep packet inspection with an IDS like Suricata/Zeek. This is the standard *VPC IDS* pattern. A more managed option is AWS Network Firewall (with built-in Suricata rules). C (CloudTrail) is API-call auditing so it's unrelated, and D (GuardDuty) is threat detection but doesn't capture the payload.
 
 ---
@@ -332,14 +332,14 @@ Explanation: Cross-AZ data transfer is charged per GB in both directions ($0.01/
 
 A) Add an IGW
 
-B) Add a NAT Gateway
+B) Create three Interface Endpoints: ssm, ssmmessages, ec2messages
 
-C) Create three Interface Endpoints: ssm, ssmmessages, ec2messages
+C) Add a NAT Gateway
 
 D) Add a Bastion
 
-**Answer: C**
-Explanation: Session Manager's core dependency. The SSM Agent has to reach three endpoints over outbound HTTPS (443) — `ssm` (API), `ssmmessages` (session data channel), `ec2messages` (command polling). In an environment without internet, expose these endpoints on VPC-internal private IPs with three PrivateLink Interface Endpoints. Miss even one and the session won't attach. A standard pattern that comes up often in government/finance/PCI scenarios. B (NAT) works, but it violates the "no internet transit" constraint.
+**Answer: B**
+Explanation: Session Manager's core dependency. The SSM Agent has to reach three endpoints over outbound HTTPS (443) — `ssm` (API), `ssmmessages` (session data channel), `ec2messages` (command polling). In an environment without internet, expose these endpoints on VPC-internal private IPs with three PrivateLink Interface Endpoints. Miss even one and the session won't attach. A standard pattern that comes up often in government/finance/PCI scenarios. C (NAT) works, but it violates the "no internet transit" constraint.
 
 ---
 

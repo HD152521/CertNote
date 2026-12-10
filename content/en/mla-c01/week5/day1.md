@@ -262,60 +262,60 @@ In the next lesson we look at distributed training, used when the model does not
 
 **Question 1.** A team wants to run training code written in PyTorch on SageMaker with minimal effort. A standard PyTorch environment is sufficient and there are no special system packages. What is the most suitable approach?
 
-A) A fully custom-built Docker image (BYOC)  
-B) Pass train.py to the PyTorch Estimator in script mode  
-C) Use only built-in algorithms  
-D) Manually install PyTorch on EC2 and train there  
+A) Pass train.py to the PyTorch Estimator in script mode  
+B) Use only built-in algorithms  
+C) Manually install PyTorch on EC2 and train there  
+D) A fully custom-built Docker image (BYOC)  
 
-**Answer: B**  
-Explanation: When you have a standard PyTorch environment and only a training script, script mode is the fastest and you do not need to deal with Docker. A is excessive work that builds a container unnecessarily when there are no system dependencies, C cannot use your own PyTorch code, and D is a manual approach that gives up the benefits of SageMaker managed training.
+**Answer: A**  
+Explanation: When you have a standard PyTorch environment and only a training script, script mode is the fastest and you do not need to deal with Docker. D is excessive work that builds a container unnecessarily when there are no system dependencies, B cannot use your own PyTorch code, and C is a manual approach that gives up the benefits of SageMaker managed training.
 
 ---
 
 **Question 2.** In script mode training, the model artifacts were not automatically uploaded to S3 after training ended. What is the most likely cause?
 
-A) instance_count was set to 1  
-B) The model was saved to an arbitrary path instead of SM_MODEL_DIR (/opt/ml/model)  
-C) framework_version was specified explicitly  
-D) Hyperparameters were passed  
+A) The model was saved to an arbitrary path instead of SM_MODEL_DIR (/opt/ml/model)  
+B) Hyperparameters were passed  
+C) instance_count was set to 1  
+D) framework_version was specified explicitly  
 
-**Answer: B**  
-Explanation: SageMaker compresses and uploads to S3 at the end of training only the artifacts saved in `/opt/ml/model` (SM_MODEL_DIR). A, C, and D are all normal training settings unrelated to artifact upload, and violating the save path convention is the direct cause.
+**Answer: A**  
+Explanation: SageMaker compresses and uploads to S3 at the end of training only the artifacts saved in `/opt/ml/model` (SM_MODEL_DIR). C, D, and B are all normal training settings unrelated to artifact upload, and violating the save path convention is the direct cause.
 
 ---
 
 **Question 3.** You use script mode, but the training code needs additional Python packages such as transformers and datasets. How can you solve this without building Docker yourself?
 
-A) Build the image from scratch with BYOC  
-B) Put requirements.txt in source_dir so SageMaker installs it automatically  
-C) Include the packages in the training data  
-D) Switch to a built-in algorithm  
+A) Include the packages in the training data  
+B) Switch to a built-in algorithm  
+C) Put requirements.txt in source_dir so SageMaker installs it automatically  
+D) Build the image from scratch with BYOC  
 
-**Answer: B**  
-Explanation: AWS framework containers automatically install the requirements.txt in source_dir at startup, so no Docker build is needed to add Python packages. A is excessive work when only Python packages are needed, C confuses data with dependencies, and D means giving up your own code.
+**Answer: C**  
+Explanation: AWS framework containers automatically install the requirements.txt in source_dir at startup, so no Docker build is needed to add Python packages. D is excessive work when only Python packages are needed, A confuses data with dependencies, and B means giving up your own code.
 
 ---
 
 **Question 4.** The training code requires system-level packages (apt) such as ffmpeg and libsndfile and a specific CUDA driver combination. What is the suitable approach?
 
-A) Write ffmpeg in requirements.txt  
-B) Handle it with script mode alone  
+A) Handle it with script mode alone  
+B) Pass ffmpeg as a hyperparameter  
 C) Use BYOC: upload to ECR your own Docker image with the system packages and runtime baked in  
-D) Pass ffmpeg as a hyperparameter  
+D) Write ffmpeg in requirements.txt  
 
 **Answer: C**  
-Explanation: System-level packages and special runtimes cannot be installed with pip, so they must be baked directly into a Docker image with BYOC and uploaded to ECR. A cannot install apt packages because it is pip-only, B has the same limitation, and D has nothing to do with the purpose of hyperparameters.
+Explanation: System-level packages and special runtimes cannot be installed with pip, so they must be baked directly into a Docker image with BYOC and uploaded to ECR. D cannot install apt packages because it is pip-only, A has the same limitation, and B has nothing to do with the purpose of hyperparameters.
 
 ---
 
 **Question 5.** When building a training container with BYOC, what is the standard path where SageMaker copies input data inside the container?
 
 A) /opt/ml/input/data/<channel-name>/  
-B) /home/user/data/  
+B) /var/log/training/  
 C) /tmp/sagemaker/  
-D) /var/log/training/  
+D) /home/user/data/  
 
 **Answer: A**  
-Explanation: SageMaker copies the data of the channels specified in fit() to `/opt/ml/input/data/<channel-name>/` inside the container, and follows the convention of saving the model to `/opt/ml/model`. B, C, and D are arbitrary paths that are not SageMaker conventions, so data is not automatically placed there.
+Explanation: SageMaker copies the data of the channels specified in fit() to `/opt/ml/input/data/<channel-name>/` inside the container, and follows the convention of saving the model to `/opt/ml/model`. D, C, and B are arbitrary paths that are not SageMaker conventions, so data is not automatically placed there.
 
 ---

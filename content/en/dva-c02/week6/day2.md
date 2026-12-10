@@ -339,12 +339,12 @@ The mathematics of partition key cardinality, internal differences between LSI/G
 
 **Question 1.** What is the criterion for distinguishing when to use an LSI from when to use a GSI?
 
-A) LSI if the data volume is large, GSI if it is small
-B) LSI if it uses the same partition key as the base table and the design is finalized at table creation; GSI if a different partition key is needed or it must be added later
-C) LSI for read-heavy workloads, GSI for write-heavy workloads
-D) LSI if cost matters, GSI if performance matters
+A) LSI for read-heavy workloads, GSI for write-heavy workloads
+B) LSI if cost matters, GSI if performance matters
+C) LSI if it uses the same partition key as the base table and the design is finalized at table creation; GSI if a different partition key is needed or it must be added later
+D) LSI if the data volume is large, GSI if it is small
 
-**Answer: B**
+**Answer: C**
 Explanation: An LSI is an index that uses the same partition key as the base table and changes only the sort key. It can be defined only at table creation and cannot be changed or deleted afterward. It supports strong consistency and shares the base table's capacity. A GSI can use an attribute different from the base table's as its partition key and can be added or deleted at any time. Choose a GSI when the table design is not finalized or a new query pattern arises.
 
 ---
@@ -375,12 +375,12 @@ Explanation: The key benefit of Single-Table Design is that multiple related ent
 
 **Question 4.** After setting the GSI WCU to half of the base table's WCU, ProvisionedThroughputExceededException occurs intermittently. What is the cause?
 
-A) Insufficient base table WCU
-B) Insufficient GSI WCU delays GSI replication, which throttles even writes to the base table
-C) Excessive read requests
+A) Insufficient GSI WCU delays GSI replication, which throttles even writes to the base table
+B) Excessive read requests
+C) Insufficient base table WCU
 D) An internet connectivity problem
 
-**Answer: B**
+**Answer: A**
 Explanation: A GSI is updated asynchronously each time a write occurs on the base table. If the GSI WCU cannot keep up with the base table's write rate, GSI writes are throttled, and this throttling also affects writes to the base table. Even if the base table is able to accept writes, the entire write can be rejected when there is no capacity for GSI replication. The solution is to set the GSI WCU to at least the base table's WCU or to switch to on-demand mode.
 
 ---
@@ -399,24 +399,24 @@ Explanation: FilterExpression is applied after DynamoDB has read all the data ma
 
 **Question 6.** A startup implements a social networking service with DynamoDB that has the following access patterns: 1) a list of posts per user (chronological), 2) a list of posts per hashtag, 3) the like count of a specific post. What is the most suitable design?
 
-A) Three separate tables (Posts, Tags, Likes)
-B) A table with PK=userId, SK=timestamp + a hashtag GSI + a like counter attribute
+A) A simple table with only PK=postId
+B) Three separate tables (Posts, Tags, Likes)
 C) Store all data as JSON in a single attribute
-D) A simple table with only PK=postId
+D) A table with PK=userId, SK=timestamp + a hashtag GSI + a like counter attribute
 
-**Answer: B**
-Explanation: This is Single-Table Design or the core table + index pattern. The base table with PK=userId, SK=timestamp supports the "posts per user in chronological order" lookup. For hashtag search, design a separate GSI (PK=hashtag, SK=timestamp) or split out a hashtag table. The like count is managed as an item attribute with an Atomic Counter (ADD likesCount :1). Three separate tables (A) require multiple network round trips when combining several patterns.
+**Answer: D**
+Explanation: This is Single-Table Design or the core table + index pattern. The base table with PK=userId, SK=timestamp supports the "posts per user in chronological order" lookup. For hashtag search, design a separate GSI (PK=hashtag, SK=timestamp) or split out a hashtag table. The like count is managed as an item attribute with an Atomic Counter (ADD likesCount :1). Three separate tables (B) require multiple network round trips when combining several patterns.
 
 ---
 
 **Question 7.** What is the correct way to handle it when LastEvaluatedKey is returned from a DynamoDB Query operation?
 
-A) You can process only the first page and ignore LastEvaluatedKey
-B) Set LastEvaluatedKey as ExclusiveStartKey and run the next Query, repeating until there is no LastEvaluatedKey
-C) Use LastEvaluatedKey as the Limit parameter
-D) If LastEvaluatedKey is returned, an error has occurred
+A) If LastEvaluatedKey is returned, an error has occurred
+B) Use LastEvaluatedKey as the Limit parameter
+C) Set LastEvaluatedKey as ExclusiveStartKey and run the next Query, repeating until there is no LastEvaluatedKey
+D) You can process only the first page and ignore LastEvaluatedKey
 
-**Answer: B**
+**Answer: C**
 Explanation: A DynamoDB Query returns at most 1 MB of data at a time. If the result exceeds 1 MB or reaches the Limit parameter, LastEvaluatedKey is returned. Passing this key as the ExclusiveStartKey of the next Query lets you continue from where it stopped. If there is no LastEvaluatedKey, it is the last page. Failing to handle pagination causes a bug in which only part of the full data is processed — a mistake that is especially common in Lambda functions.
 
 ---

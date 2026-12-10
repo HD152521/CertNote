@@ -96,31 +96,31 @@ SAP 시험 매핑: (1) "비용·전력·탄소 동시 절감, 동급 성능" →
 
 **문제 1.** 한 회사가 x86 EC2에서 웹·앱 워크로드를 운영 중이며, 경영진이 비용과 탄소 배출을 동시에 줄이라고 지시했다. 동급 성능을 유지하면서 가장 효과적인 단일 액션은?
 
-A) Intel x86 최신 세대로 업그레이드
+A) GPU 인스턴스(F1)로 전환
 
-B) Graviton(ARM) 기반 인스턴스로 전환
+B) 더 큰 인스턴스 타입으로 통합
 
-C) GPU 인스턴스(F1)로 전환
+C) Graviton(ARM) 기반 인스턴스로 전환
 
-D) 더 큰 인스턴스 타입으로 통합
+D) Intel x86 최신 세대로 업그레이드
 
-**정답: B**
-해설: Graviton은 ARM Neoverse 기반으로 동급 x86 대비 가격 성능비(최대 40% 개선)와 전력 효율이 모두 우위라, 한 번의 전환으로 Cost·Sustainability 두 기둥을 동시에 만족한다 — Pro 정답의 전형. A는 비용·탄소 대폭 개선이 어렵고, C(F1/GPU)는 특수 워크로드용으로 비용이 오르며, D는 right-sizing 역행이다. 함정: "비용·환경 동시 개선 + 동급 성능"은 거의 항상 Graviton이다.
+**정답: C**
+해설: Graviton은 ARM Neoverse 기반으로 동급 x86 대비 가격 성능비(최대 40% 개선)와 전력 효율이 모두 우위라, 한 번의 전환으로 Cost·Sustainability 두 기둥을 동시에 만족한다 — Pro 정답의 전형. D는 비용·탄소 대폭 개선이 어렵고, A(F1/GPU)는 특수 워크로드용으로 비용이 오르며, B는 right-sizing 역행이다. 함정: "비용·환경 동시 개선 + 동급 성능"은 거의 항상 Graviton이다.
 
 ---
 
 **문제 2.** 한 대기업이 EU CSRD에 따라 클라우드 사용으로 인한 Scope 3 탄소 배출을 ESG 보고서에 포함해야 한다. AWS 사용분의 월별 탄소 배출 데이터를 얻으려면 무엇을 사용하나?
 
-A) Trusted Advisor
+A) Customer Carbon Footprint Tool(CCFT)
 
-B) Customer Carbon Footprint Tool(CCFT)
+B) Cost Explorer
 
-C) Cost Explorer
+C) Sustainability Lens
 
-D) Sustainability Lens
+D) Trusted Advisor
 
-**정답: B**
-해설: CCFT는 AWS 사용으로 인한 Scope 1·2·3 탄소 배출을 월별로 보고하며, 이 데이터가 그대로 고객 ESG 보고(Scope 3)에 들어간다. A(Trusted Advisor)는 비용·보안 체크지 탄소 측정이 아니다. C(Cost Explorer)는 비용 데이터다. D(Sustainability Lens)는 아키텍처 가이드일 뿐 측정 도구가 아니다. 함정: "탄소 측정·ESG·Scope 3"은 CCFT, Sustainability Lens는 설계 가이드로 구분한다.
+**정답: A**
+해설: CCFT는 AWS 사용으로 인한 Scope 1·2·3 탄소 배출을 월별로 보고하며, 이 데이터가 그대로 고객 ESG 보고(Scope 3)에 들어간다. D(Trusted Advisor)는 비용·보안 체크지 탄소 측정이 아니다. B(Cost Explorer)는 비용 데이터다. C(Sustainability Lens)는 아키텍처 가이드일 뿐 측정 도구가 아니다. 함정: "탄소 측정·ESG·Scope 3"은 CCFT, Sustainability Lens는 설계 가이드로 구분한다.
 
 ---
 
@@ -143,29 +143,29 @@ D) Compute Optimizer
 
 A) NAT Gateway를 더 큰 크기로 변경
 
-B) S3용 Gateway VPC Endpoint를 추가해 NAT 없이 AWS 백본으로 직행
+B) S3 버킷을 퍼블릭으로 전환
 
-C) S3 버킷을 퍼블릭으로 전환
+C) S3용 Gateway VPC Endpoint를 추가해 NAT 없이 AWS 백본으로 직행
 
 D) CloudFront를 S3 앞에 배치
 
-**정답: B**
-해설: S3·DynamoDB용 Gateway VPC Endpoint는 무료이며, 프라이빗 서브넷에서 NAT Gateway를 거치지 않고 AWS 백본으로 직행해 NAT 데이터 처리 비용과 egress를 없앤다. A는 비용을 줄이지 못하고, C는 보안 위반이며, D(CloudFront)는 인터넷 egress·캐싱용이지 VPC 내부 S3 접근의 NAT 비용 제거가 아니다. 함정: "NAT 데이터 처리 비용 제거"는 VPC(Gateway) Endpoint다.
+**정답: C**
+해설: S3·DynamoDB용 Gateway VPC Endpoint는 무료이며, 프라이빗 서브넷에서 NAT Gateway를 거치지 않고 AWS 백본으로 직행해 NAT 데이터 처리 비용과 egress를 없앤다. A는 비용을 줄이지 못하고, B는 보안 위반이며, D(CloudFront)는 인터넷 egress·캐싱용이지 VPC 내부 S3 접근의 NAT 비용 제거가 아니다. 함정: "NAT 데이터 처리 비용 제거"는 VPC(Gateway) Endpoint다.
 
 ---
 
 **문제 5.** 한 Organization이 비용 분리를 위해 부서별로 계정을 나눴지만, 약정 할인(SP/RI)과 볼륨 할인은 전체에서 공유하고 싶다. 가장 적합한 구성은?
 
-A) 각 계정이 독립 결제로 분리
+A) 모든 워크로드를 단일 계정으로 통합
 
-B) Organizations 통합 결제를 사용해 SP/RI 공유와 볼륨 티어 할인을 전 계정에 적용
+B) On-Demand만 사용
 
-C) 모든 워크로드를 단일 계정으로 통합
+C) Organizations 통합 결제를 사용해 SP/RI 공유와 볼륨 티어 할인을 전 계정에 적용
 
-D) On-Demand만 사용
+D) 각 계정이 독립 결제로 분리
 
-**정답: B**
-해설: Organizations 통합 결제는 SP/RI를 전 계정에 공유하고, 사용량을 합산해 더 높은 볼륨 티어 할인을 적용한다. 계정을 비용 분리 목적으로 나누되 할인은 공유하는 것이 멀티 계정 비용 설계의 핵심이다. A는 할인 공유·볼륨 합산을 잃고, C는 비용 분리를 포기하며, D는 약정 할인을 포기한다. 함정: "계정 분리 + 할인 공유"는 통합 결제다.
+**정답: C**
+해설: Organizations 통합 결제는 SP/RI를 전 계정에 공유하고, 사용량을 합산해 더 높은 볼륨 티어 할인을 적용한다. 계정을 비용 분리 목적으로 나누되 할인은 공유하는 것이 멀티 계정 비용 설계의 핵심이다. D는 할인 공유·볼륨 합산을 잃고, A는 비용 분리를 포기하며, B는 약정 할인을 포기한다. 함정: "계정 분리 + 할인 공유"는 통합 결제다.
 
 ---
 

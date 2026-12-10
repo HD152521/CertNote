@@ -387,12 +387,12 @@ Explanation: Setting Reserved Concurrency to 0 means the function has 0 concurre
 
 **Question 3.** What problem occurs when a single record keeps failing in a Kinesis Data Streams ESM, and what is the most effective combination of fixes?
 
-A) The Lambda DLQ automatically isolates the failed record  
-B) The entire shard is blocked — resolve it with MaximumRetryAttempts and BisectBatchOnFunctionError + an OnFailure Destination  
-C) Kinesis automatically deletes that record  
-D) Lambda automatically skips that record  
+A) Lambda automatically skips that record  
+B) Kinesis automatically deletes that record  
+C) The entire shard is blocked — resolve it with MaximumRetryAttempts and BisectBatchOnFunctionError + an OnFailure Destination  
+D) The Lambda DLQ automatically isolates the failed record  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: A Kinesis ESM retries a failed record indefinitely by default, which blocks the processing of all new records on that shard. If the CloudWatch `IteratorAge` metric keeps rising, you know this is the situation. The fixes: limit the retry count with `MaximumRetryAttempts`, isolate the problem record by bisecting the failed batch with `BisectBatchOnFunctionError`, and send the final failed records to SQS/SNS with an `OnFailure Destination` to analyze later.
 
 ---
@@ -412,12 +412,12 @@ Explanation: The SQS DLQ is a property of the SQS queue itself; when an SQS mess
 **Question 5.** Which of the following is NOT an advantage of Lambda Destinations?
 
 A) You can set a target for both success events and failure events  
-B) It supports EventBridge as a target  
+B) It delivers the original event together with function response metadata  
 C) It automatically handles failed messages from an SQS ESM  
-D) It delivers the original event together with function response metadata  
+D) It supports EventBridge as a target  
 
 **Answer: C**  
-Explanation: Lambda Destinations apply only to asynchronous invocations (S3, SNS, EventBridge, direct asynchronous invoke). Failures in an SQS ESM are handled not by Lambda Destinations but by the DLQ setting on the SQS queue itself. A, B, and D are all real advantages of Destinations.
+Explanation: Lambda Destinations apply only to asynchronous invocations (S3, SNS, EventBridge, direct asynchronous invoke). Failures in an SQS ESM are handled not by Lambda Destinations but by the DLQ setting on the SQS queue itself. A, D, and B are all real advantages of Destinations.
 
 ---
 

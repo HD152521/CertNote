@@ -242,25 +242,25 @@ D) DynamoDB Global Tables를 사용한다
 
 **문제 2.** Aurora MySQL 클러스터에서 운영자가 실수로 DELETE 쿼리를 잘못 실행해서 중요한 데이터가 삭제됐다. 이미 몇 분이 지났다. 현재 클러스터를 가장 빠르게 삭제 이전 상태로 복구하는 방법은?
 
-A) 가장 최근 스냅샷에서 새 클러스터를 복원한다 (20분 소요 예상)
-B) Aurora Backtrack을 사용해서 현재 클러스터를 삭제 전 시점으로 되돌린다 (수 분 소요)
-C) Read Replica를 Primary로 Promote하고 삭제된 데이터를 수동으로 복구한다
-D) PITR로 삭제 시점 직전으로 새 클러스터를 생성한다 (15-20분 소요)
+A) PITR로 삭제 시점 직전으로 새 클러스터를 생성한다 (15-20분 소요)
+B) Read Replica를 Primary로 Promote하고 삭제된 데이터를 수동으로 복구한다
+C) Aurora Backtrack을 사용해서 현재 클러스터를 삭제 전 시점으로 되돌린다 (수 분 소요)
+D) 가장 최근 스냅샷에서 새 클러스터를 복원한다 (20분 소요 예상)
 
-**정답: B**
-해설: Backtrack은 현재 클러스터를 과거 시점으로 빠르게(수 분 내) 되돌리는 Aurora MySQL 전용 기능이다. 새 클러스터를 만들 필요가 없으므로 엔드포인트 변경도 필요없다. A와 D는 새 클러스터 생성이 필요해서 더 오래 걸리고 엔드포인트 전환 작업이 필요하다. C는 Read Replica는 쓰기도 복제받으므로 삭제 작업도 복제됐을 것이다 — 이미 Replica에서도 데이터가 사라졌다.
+**정답: C**
+해설: Backtrack은 현재 클러스터를 과거 시점으로 빠르게(수 분 내) 되돌리는 Aurora MySQL 전용 기능이다. 새 클러스터를 만들 필요가 없으므로 엔드포인트 변경도 필요없다. D와 A는 새 클러스터 생성이 필요해서 더 오래 걸리고 엔드포인트 전환 작업이 필요하다. B는 Read Replica는 쓰기도 복제받으므로 삭제 작업도 복제됐을 것이다 — 이미 Replica에서도 데이터가 사라졌다.
 
 ---
 
 **문제 3.** 스타트업이 새로운 SaaS 서비스를 출시하려고 한다. 트래픽 패턴을 예측하기 어렵고, 런치 후 몇 주간 트래픽이 급격히 변동할 것으로 예상한다. 비용을 최소화하면서 자동으로 용량을 조절하고 싶다. 가장 적합한 Aurora 옵션은?
 
-A) Aurora MySQL Provisioned (db.r6g.large 고정)
-B) Aurora Serverless v1 (최소 0 ACU로 완전 일시 정지 가능)
+A) Aurora MySQL + Auto Scaling Read Replica
+B) Aurora MySQL Provisioned (db.r6g.large 고정)
 C) Aurora Serverless v2 (최소 0.5 ACU, 세밀한 단위로 빠른 스케일링)
-D) Aurora MySQL + Auto Scaling Read Replica
+D) Aurora Serverless v1 (최소 0 ACU로 완전 일시 정지 가능)
 
 **정답: C**
-해설: Aurora Serverless v2는 0.5~256 ACU 범위에서 세밀한 증분으로 자동 스케일링해서 트래픽 변동에 빠르게 대응하며, 스케일링이 진행 중인 DB 작업을 중단시키지 않는다. v1은 deprecated 상태라 새 워크로드에 적합하지 않다. A는 고정 용량으로 낭비나 부족이 발생할 수 있다. D는 읽기 확장은 되지만 쓰기 용량은 자동 조절이 안 된다.
+해설: Aurora Serverless v2는 0.5~256 ACU 범위에서 세밀한 증분으로 자동 스케일링해서 트래픽 변동에 빠르게 대응하며, 스케일링이 진행 중인 DB 작업을 중단시키지 않는다. v1은 deprecated 상태라 새 워크로드에 적합하지 않다. B는 고정 용량으로 낭비나 부족이 발생할 수 있다. A는 읽기 확장은 되지만 쓰기 용량은 자동 조절이 안 된다.
 
 ---
 
@@ -278,12 +278,12 @@ D) 읽기만 가능하고 쓰기는 중단된다
 
 **문제 5.** 애플리케이션이 Aurora 클러스터에 쓰기와 읽기를 모두 수행한다. 운영팀이 특정 Reader 인스턴스 2개를 분석 쿼리 전용으로 예약하고 싶다 (OLTP 읽기와 분석 읽기를 분리). 이를 구현하는 Aurora 기능은?
 
-A) Reader Endpoint를 2개 만든다
-B) Custom Endpoint를 만들어서 분석용 Reader 인스턴스를 지정한다
-C) Instance Endpoint를 직접 사용한다
+A) Instance Endpoint를 직접 사용한다
+B) Reader Endpoint를 2개 만든다
+C) Custom Endpoint를 만들어서 분석용 Reader 인스턴스를 지정한다
 D) Aurora Serverless v2로 마이그레이션한다
 
-**정답: B**
-해설: Custom Endpoint는 클러스터 내 특정 Reader 인스턴스들을 묶어서 별도의 엔드포인트를 만드는 기능이다. 분석 팀은 Custom Endpoint를 사용하고, OLTP 앱은 Reader Endpoint를 사용하면 트래픽이 완전히 분리된다. A는 불가능 — Reader Endpoint는 클러스터당 하나다. C는 특정 인스턴스 하나만 직접 지정하는 것이므로 로드밸런싱이 없어 단일 장애점이 된다. D는 이 문제와 관련이 없다.
+**정답: C**
+해설: Custom Endpoint는 클러스터 내 특정 Reader 인스턴스들을 묶어서 별도의 엔드포인트를 만드는 기능이다. 분석 팀은 Custom Endpoint를 사용하고, OLTP 앱은 Reader Endpoint를 사용하면 트래픽이 완전히 분리된다. B는 불가능 — Reader Endpoint는 클러스터당 하나다. A는 특정 인스턴스 하나만 직접 지정하는 것이므로 로드밸런싱이 없어 단일 장애점이 된다. D는 이 문제와 관련이 없다.
 
 ---

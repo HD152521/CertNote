@@ -159,17 +159,17 @@ Regarding the last row - Organizations' SCP/policy metadata is managed in a **gl
 
 **Question 1.** 5 OUs, 100 accounts. Some OUs must prohibit use of unauthorized Regions. Best?
 
-A) Use Lambda automation to batch-deploy a Region-restricting IAM policy to all Roles in the 100 accounts and periodically reapply it to new Roles
+A) Deploy a Config Rule (`region-restriction`) to the entire OU to detect resources in unauthorized Regions and notify the security team via SNS
 
-B) An Org SCP with an `aws:RequestedRegion` Deny + a NotAction exception for global services
+B) Put a 0.0.0.0/0 Deny on the NACL outbound of subnets in unauthorized Regions to block communication of resources in those Regions
 
-C) Put a 0.0.0.0/0 Deny on the NACL outbound of subnets in unauthorized Regions to block communication of resources in those Regions
+C) Use Lambda automation to batch-deploy a Region-restricting IAM policy to all Roles in the 100 accounts and periodically reapply it to new Roles
 
-D) Deploy a Config Rule (`region-restriction`) to the entire OU to detect resources in unauthorized Regions and notify the security team via SNS
+D) An Org SCP with an `aws:RequestedRegion` Deny + a NotAction exception for global services
 
-**Answer: B**
+**Answer: D**
 
-Explanation: An SCP enforces beforehand. Config only detects. Batch deployment with Lambda carries a large operational burden. A NotAction exception for global services (IAM/Org/Route53/CloudFront/GA/WAF) is required. Trade-off: the NotAction must be updated when new global services launch. From the 4-layer view this is a Layer 2 (SCP) problem, and A is a wrong answer that wrongly pulls in Layer 4 (Identity) - IAM policies cannot cover root and Roles to be created in the future without gaps.
+Explanation: An SCP enforces beforehand. Config only detects. Batch deployment with Lambda carries a large operational burden. A NotAction exception for global services (IAM/Org/Route53/CloudFront/GA/WAF) is required. Trade-off: the NotAction must be updated when new global services launch. From the 4-layer view this is a Layer 2 (SCP) problem, and C is a wrong answer that wrongly pulls in Layer 4 (Identity) - IAM policies cannot cover root and Roles to be created in the future without gaps.
 
 ---
 
@@ -207,17 +207,17 @@ Explanation: IDC is the standard. SCIM (user sync, RFC 7644) + SAML (authenticat
 
 **Question 4.** When a new account is created, a standard baseline (CloudTrail, IAM Roles, tags) must be applied automatically. Terraform is used. Best?
 
-A) Use Account Factory directly from the console to create new accounts and apply the baseline manually afterward
+A) Use StackSets alone to automatically deploy CloudTrail, IAM Role, and tag resources to new accounts
 
 B) AFT (Account Factory for Terraform)
 
-C) Use CfCT (Customizations for Control Tower) to automatically deploy CloudFormation templates to new accounts
+C) Use Account Factory directly from the console to create new accounts and apply the baseline manually afterward
 
-D) Use StackSets alone to automatically deploy CloudTrail, IAM Role, and tag resources to new accounts
+D) Use CfCT (Customizations for Control Tower) to automatically deploy CloudFormation templates to new accounts
 
 **Answer: B**
 
-Explanation: Terraform-based GitOps = AFT. PR merge → automatic account creation + baseline. C (CfCT) is a CloudFormation extension, so it does not fit if the IaC tool is Terraform. D (StackSets) deploys resources but lacks the account vending (creation) pipeline. AFT is internally composed of Account Factory + Step Functions + 4 Terraform pipelines (global/account customizations, etc.).
+Explanation: Terraform-based GitOps = AFT. PR merge → automatic account creation + baseline. D (CfCT) is a CloudFormation extension, so it does not fit if the IaC tool is Terraform. A (StackSets) deploys resources but lacks the account vending (creation) pipeline. AFT is internally composed of Account Factory + Step Functions + 4 Terraform pipelines (global/account customizations, etc.).
 
 ---
 
@@ -255,81 +255,81 @@ Explanation: The Log Archive pattern + Object Lock is the standard. Object Lock 
 
 **Question 7.** An OU where a developer group can experiment freely. Risk of cost explosion. Best?
 
-A) Include it inside the Workloads OU
+A) Sandbox OU + SCP (Deny high-cost instances such as p4/p5/x2) + AWS Budgets Alert + automatic cleanup Lambda
 
-B) Sandbox OU + SCP (Deny high-cost instances such as p4/p5/x2) + AWS Budgets Alert + automatic cleanup Lambda
+B) An IAM User in the Management account
 
-C) An IAM User in the Management account
+C) Direct Connect + a separate VPC
 
-D) Direct Connect + a separate VPC
+D) Include it inside the Workloads OU
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Sandbox OU pattern + cost guardrails + automatic cleanup. Automatically deleting resources unused for a month is standard. A has insufficient isolation for experimentation, and C is anti-pattern 2 (workloads in the Management account). Budgets is an after-the-fact alert, so it must be paired with an SCP (blocking beforehand) to actually stop the explosion.
+Explanation: The Sandbox OU pattern + cost guardrails + automatic cleanup. Automatically deleting resources unused for a month is standard. D has insufficient isolation for experimentation, and B is anti-pattern 2 (workloads in the Management account). Budgets is an after-the-fact alert, so it must be paired with an SCP (blocking beforehand) to actually stop the explosion.
 
 ---
 
 **Question 8.** The CFO wants to bill costs separately by department. Best?
 
-A) Consolidated Billing + per-department OUs + Cost Allocation Tags + the Cost Explorer per-department view
+A) A separate Org per department
 
-B) A separate Org per department
+B) Consolidated Billing + per-department OUs + Cost Allocation Tags + the Cost Explorer per-department view
 
 C) Abolish Linked Accounts
 
 D) Trusted Advisor
 
-**Answer: A**
+**Answer: B**
 
-Explanation: The standard is Org + tag-based cost classification. Activate Cost Allocation Tags and attach `CostCenter` and `Department` tags to all resources. Enforcing the tag standard with Tag Policy prevents omissions. B (separate Orgs) loses the RI/Savings Plans sharing benefit and fragments governance - the core advantage of Consolidated Billing is sharing SP/RI across the whole organization to raise utilization.
+Explanation: The standard is Org + tag-based cost classification. Activate Cost Allocation Tags and attach `CostCenter` and `Department` tags to all resources. Enforcing the tag standard with Tag Policy prevents omissions. A (separate Orgs) loses the RI/Savings Plans sharing benefit and fragments governance - the core advantage of Consolidated Billing is sharing SP/RI across the whole organization to raise utilization.
 
 ---
 
 **Question 9.** Guarantee that no one can disable CloudTrail. Best?
 
-A) Remove the `cloudtrail:StopLogging` permission from IAM policies in all accounts and enforce the same policy on new Roles
+A) An SCP with explicit Deny on `cloudtrail:StopLogging`, `DeleteTrail`, and `UpdateTrail`
 
-B) An SCP with explicit Deny on `cloudtrail:StopLogging`, `DeleteTrail`, and `UpdateTrail`
+B) Place a NACL in front of the S3 bucket where the Trail records to block CloudTrail control API traffic
 
-C) Place a NACL in front of the S3 bucket where the Trail records to block CloudTrail control API traffic
+C) Remove the `cloudtrail:StopLogging` permission from IAM policies in all accounts and enforce the same policy on new Roles
 
 D) Inspect CloudTrail console and API requests with AWS WAF and block disabling attempts with rules
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SCP Deny cannot be broken through by any IAM Allow (explicit deny > any allow). After the Equifax (2017) incident, PCI-DSS v4.0 (2022) and NIST CSF explicitly require log immutability. It is a standard baseline SCP. A cannot cover root and Roles that will exist in the future without gaps, leaving holes.
+Explanation: An SCP Deny cannot be broken through by any IAM Allow (explicit deny > any allow). After the Equifax (2017) incident, PCI-DSS v4.0 (2022) and NIST CSF explicitly require log immutability. It is a standard baseline SCP. C cannot cover root and Roles that will exist in the future without gaps, leaving holes.
 
 ---
 
 **Question 10.** Right after joining an Org, a company wants to quickly set up a Landing Zone and automate the Audit and Log standard. Best?
 
-A) Combine CloudFormation, SCPs, and Config directly to self-build the Landing Zone and Audit/Log accounts over several months
+A) Create account and baseline products as a portfolio in Service Catalog for self-service provisioning
 
-B) Control Tower
+B) Manually apply a standard account configuration based on the results of Trusted Advisor's security and fault tolerance checks
 
-C) Create account and baseline products as a portfolio in Service Catalog for self-service provisioning
+C) Control Tower
 
-D) Manually apply a standard account configuration based on the results of Trusted Advisor's security and fault tolerance checks
+D) Combine CloudFormation, SCPs, and Config directly to self-build the Landing Zone and Audit/Log accounts over several months
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Control Tower builds the Landing Zone automatically in 1 hour. Log Archive and Audit are automatically created, guardrails automatically attached, and SRA-based best practices. C (Service Catalog) is merely a component that Control Tower's Account Factory uses internally and does not create a Landing Zone on its own. Control Tower is the AWS standard that corresponds to Azure's CAF Landing Zone and GCP's Fabric Landing Zone.
+Explanation: Control Tower builds the Landing Zone automatically in 1 hour. Log Archive and Audit are automatically created, guardrails automatically attached, and SRA-based best practices. A (Service Catalog) is merely a component that Control Tower's Account Factory uses internally and does not create a Landing Zone on its own. Control Tower is the AWS standard that corresponds to Azure's CAF Landing Zone and GCP's Fabric Landing Zone.
 
 ---
 
 **Question 11.** A SaaS company wants to prevent principals outside the company from accessing any S3 bucket in an OU. Block in bulk with a policy from one place. Best?
 
-A) Write a Bucket Policy on each bucket one by one
+A) A GuardDuty alarm
 
-B) Lambda monitoring
+B) A Resource Control Policy (RCP) attached to the OU (`aws:PrincipalOrgID != o-xxxx` Deny)
 
-C) A Resource Control Policy (RCP) attached to the OU (`aws:PrincipalOrgID != o-xxxx` Deny)
+C) Lambda monitoring
 
-D) A GuardDuty alarm
+D) Write a Bucket Policy on each bucket one by one
 
-**Answer: C**
+**Answer: B**
 
-Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. A risks omissions across the number of buckets, and B/D are only detection, not blocking.
+Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. D risks omissions across the number of buckets, and B/D are only detection, not blocking.
 
 ---
 
@@ -337,15 +337,15 @@ Explanation: RCP (November 2024) is a resource-side restriction. Defined in one 
 
 A) Create a Permission Set per project, define 100 in IDC, and assign per user
 
-B) ABAC + IDC: propagate IdP attributes as IAM Role session tags and match against resource tags
+B) Isolate each project in its own account, 100 accounts, and map users only to the corresponding account
 
-C) Create an OU per project and block access to other projects' resources with SCPs on the 100 OUs
+C) ABAC + IDC: propagate IdP attributes as IAM Role session tags and match against resource tags
 
-D) Isolate each project in its own account, 100 accounts, and map users only to the corresponding account
+D) Create an OU per project and block access to other projects' resources with SCPs on the 100 OUs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The standard ABAC pattern (NIST SP 800-162). User attribute (Project) → session tag (`aws:PrincipalTag/Project`) → resource tag (`aws:ResourceTag/Project`) matching. One policy handles 100 projects. No policy changes are needed when adding a new project (just assign the tag). A (100 Permission Sets), C (100 OUs), and D (100 accounts) are all linearly growing operational burdens - the "role explosion" problem of RBAC. ABAC turns the dimension into an attribute, making this explosion constant.
+Explanation: The standard ABAC pattern (NIST SP 800-162). User attribute (Project) → session tag (`aws:PrincipalTag/Project`) → resource tag (`aws:ResourceTag/Project`) matching. One policy handles 100 projects. No policy changes are needed when adding a new project (just assign the tag). A (100 Permission Sets), D (100 OUs), and B (100 accounts) are all linearly growing operational burdens - the "role explosion" problem of RBAC. ABAC turns the dimension into an attribute, making this explosion constant.
 
 ## Wrapping Up
 

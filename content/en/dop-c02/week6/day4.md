@@ -307,11 +307,11 @@ Selection: "HTTP API + minimal operations" → App Runner. "ECS + simple config"
 
 A) EC2 + ALB + Auto Scaling Group  
 B) ECS Fargate + Application Auto Scaling  
-C) AWS App Runner  
-D) Lightsail Containers  
+C) Lightsail Containers  
+D) AWS App Runner  
 
-**Answer: C**  
-Explanation: App Runner is the topmost level of abstraction and supports automatic scaling without infrastructure configuration. Lightsail Containers (D) does not support auto scaling, so it is the exam trap answer. ECS Fargate (B) requires complex configuration such as a task definition, ALB, and target groups.
+**Answer: D**  
+Explanation: App Runner is the topmost level of abstraction and supports automatic scaling without infrastructure configuration. Lightsail Containers (C) does not support auto scaling, so it is the exam trap answer. ECS Fargate (B) requires complex configuration such as a task definition, ALB, and target groups.
 
 ---
 
@@ -330,11 +330,11 @@ Explanation: App Runner AutoDeploymentsEnabled automatically detects ECR image c
 **Question 3.** What configuration is needed to access an RDS PostgreSQL database inside a VPC from App Runner?
 
 A) Set up VPC peering  
-B) Create a VPC connector + attach it to the service (outbound only)  
-C) Work around it through a NAT gateway  
-D) Create a Lambda proxy function  
+B) Create a Lambda proxy function  
+C) Create a VPC connector + attach it to the service (outbound only)  
+D) Work around it through a NAT gateway  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: A VPC connector provides outbound connectivity from App Runner to resources inside the VPC (RDS, ElastiCache). A VPC connector is one-way — only the App Runner → VPC direction is possible. For inbound from the VPC to App Runner, you must use private ingress (a VPC ingress connection).
 
 ---

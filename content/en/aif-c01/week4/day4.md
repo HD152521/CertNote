@@ -191,60 +191,60 @@ Tomorrow we do a comprehensive review of all of Week 4. We will organize every A
 
 **Question 1.** You want to build a conversational chatbot/voice bot handling customer inquiries using Intent and Slot concepts. Which is the most appropriate service?
 
-A) Amazon Kendra  
-B) Amazon Lex  
-C) Amazon Forecast  
-D) Amazon Polly  
+A) Amazon Polly  
+B) Amazon Kendra  
+C) Amazon Lex  
+D) Amazon Forecast  
 
-**Answer: B**  
-Explanation: Lex builds chatbots and voice bots using intent-based and slot-based concepts. A is document search, C is time series forecasting, D is speech synthesis—all different from conversation bot building.
+**Answer: C**  
+Explanation: Lex builds chatbots and voice bots using intent-based and slot-based concepts. B is document search, D is time series forecasting, A is speech synthesis—all different from conversation bot building.
 
 ---
 
 **Question 2.** You want employees to search documents scattered across internal wikis, PDFs, and SharePoint with natural language questions and find exact answer locations. Which is the most appropriate service?
 
-A) Amazon Comprehend  
-B) Amazon Translate  
-C) Amazon Kendra  
-D) Amazon Personalize  
+A) Amazon Personalize  
+B) Amazon Kendra  
+C) Amazon Translate  
+D) Amazon Comprehend  
 
-**Answer: C**  
-Explanation: Kendra is ML-based enterprise search indexing documents from multiple sources, providing exact answer locations to natural language questions. A is text meaning analysis, B is translation, D is recommendations—searching isn't their primary business.
+**Answer: B**  
+Explanation: Kendra is ML-based enterprise search indexing documents from multiple sources, providing exact answer locations to natural language questions. D is text meaning analysis, C is translation, A is recommendations—searching isn't their primary business.
 
 ---
 
 **Question 3.** You want to recommend "products users would like" in real time based on their past behavior. Which is appropriate?
 
-A) Amazon Forecast  
-B) Amazon Personalize  
+A) Amazon Personalize  
+B) Amazon Forecast  
 C) Amazon Lex  
 D) Amazon Textract  
 
-**Answer: B**  
-Explanation: Personalize is a real-time personalized recommendation system servicizing Amazon.com's recommendation technology. A (Forecast) is time series numeric prediction, C is chatbots, D is document extraction—all unrelated to recommendations.
+**Answer: A**  
+Explanation: Personalize is a real-time personalized recommendation system servicizing Amazon.com's recommendation technology. B (Forecast) is time series numeric prediction, C is chatbots, D is document extraction—all unrelated to recommendations.
 
 ---
 
 **Question 4.** Developers want immediate help with code generation, explanation, debugging, and AWS-related questions inside their IDE. Which is the most appropriate?
 
-A) Amazon Q Developer  
-B) Amazon Q Business  
-C) Amazon Forecast  
-D) Amazon Comprehend  
+A) Amazon Comprehend  
+B) Amazon Q Developer  
+C) Amazon Q Business  
+D) Amazon Forecast  
 
-**Answer: A**  
-Explanation: Q Developer is a developer generative assistant supporting code writing, explanation, debugging, and AWS tasks. B (Q Business) is a business assistant for internal data—different target. C is forecasting, D is NLP—both unrelated to coding support.
+**Answer: B**  
+Explanation: Q Developer is a developer generative assistant supporting code writing, explanation, debugging, and AWS tasks. C (Q Business) is a business assistant for internal data—different target. D is forecasting, A is NLP—both unrelated to coding support.
 
 ---
 
 **Question 5.** You want to immediately adopt a "complete, ready-made business generative assistant" without designing and developing a chatbot yourself, connecting to internal data to answer employee questions with evidence. Which is the most appropriate?
 
-A) Amazon Bedrock  
-B) Amazon Q Business  
-C) Amazon SageMaker  
-D) Amazon Lex  
+A) Amazon Lex  
+B) Amazon Bedrock  
+C) Amazon Q Business  
+D) Amazon SageMaker  
 
-**Answer: B**  
-Explanation: Q Business is a ready-made generative business assistant connecting to internal data, usable immediately without development. A (Bedrock) is building blocks for creating apps directly, C is a model training platform, D is a chatbot service you build yourself—all distant from "immediate adoption."
+**Answer: C**  
+Explanation: Q Business is a ready-made generative business assistant connecting to internal data, usable immediately without development. B (Bedrock) is building blocks for creating apps directly, D is a model training platform, A is a chatbot service you build yourself—all distant from "immediate adoption."
 
 ---

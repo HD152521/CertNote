@@ -205,37 +205,37 @@ RTO ~0, 동시 서빙?
 
 **문제 1.** 한 글로벌 핀테크 회사가 us-east-1(Primary)과 ap-northeast-2(Secondary)로 Aurora Global Database를 운영한다. 장애 시 데이터 손실을 5초 이내로 제한해야 한다. 운영팀이 DB Replication Lag을 모니터링하다가 Lag이 급증하면 자동 페일오버를 막고 싶다. 어떤 구성이 가장 적합한가?
 
-A) Route 53 Failover Health Check (자동 전환)
-B) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
-C) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
-D) DynamoDB Global Tables로 DB 교체
+A) DynamoDB Global Tables로 DB 교체
+B) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
+C) Route 53 Failover Health Check (자동 전환)
+D) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
 
-**정답: B**
-해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
+**정답: D**
+해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(C, B)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. A는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
 
 ---
 
 **문제 2.** 한 전자상거래 회사가 유럽 사용자는 eu-west-1, 아시아 사용자는 ap-northeast-2에서 서비스하고 싶다. 두 리전 모두 정상이면 각 리전의 사용자가 각자 리전으로 가고, 어느 리전이 장애나면 나머지 리전이 전체를 처리해야 한다. Route 53 구성은?
 
-A) Geolocation 단독 (EU→eu-west-1, AS→ap-northeast-2, Default 없음)
+A) Geolocation + Health Check 연동 (Primary Geolocation + Health Check 실패 시 Failover Default 레코드로)
 B) Weighted (50:50)
-C) Geolocation + Health Check 연동 (Primary Geolocation + Health Check 실패 시 Failover Default 레코드로)
+C) Geolocation 단독 (EU→eu-west-1, AS→ap-northeast-2, Default 없음)
 D) Latency-Based Routing
 
-**정답: C**
-해설: Geolocation은 국가별 고정 매핑이다. 기본적으로 EU→eu-west-1, AS→ap-northeast-2로 보내되, eu-west-1이 장애 나면 EU 레코드의 Health Check가 Unhealthy가 되고 Route 53이 Default 레코드(ap-northeast-2)로 폴백한다. A는 Default 레코드가 없어 장애 시 매핑 없는 국가 또는 장애 리전 사용자에게 NODATA가 반환된다. D는 성능 기반이라 데이터 주권 요구가 있으면 부적합.
+**정답: A**
+해설: Geolocation은 국가별 고정 매핑이다. 기본적으로 EU→eu-west-1, AS→ap-northeast-2로 보내되, eu-west-1이 장애 나면 EU 레코드의 Health Check가 Unhealthy가 되고 Route 53이 Default 레코드(ap-northeast-2)로 폴백한다. C는 Default 레코드가 없어 장애 시 매핑 없는 국가 또는 장애 리전 사용자에게 NODATA가 반환된다. D는 성능 기반이라 데이터 주권 요구가 있으면 부적합.
 
 ---
 
 **문제 3.** 한 미디어 회사가 CloudFront로 HLS 스트리밍 서비스를 운영한다. 유료 가입자만 영상을 볼 수 있어야 하고, 로그인 후 수백 개의 .ts 세그먼트에 매번 인증이 필요하다. 가장 효율적인 CloudFront 접근 제어 방법은?
 
 A) 각 .ts 파일마다 Signed URL 발급
-B) 로그인 시 Signed Cookies 발급 (이후 모든 .ts 요청에 자동 포함)
+B) S3 버킷 정책으로 IP 화이트리스트
 C) CloudFront Functions로 모든 요청에 JWT 검증
-D) S3 버킷 정책으로 IP 화이트리스트
+D) 로그인 시 Signed Cookies 발급 (이후 모든 .ts 요청에 자동 포함)
 
-**정답: B**
-해설: HLS 스트리밍에서 .ts 세그먼트가 수백~수천 개면 Signed URL을 매번 발급하는 것은 비효율적이다. Signed Cookies는 로그인 시 한 번 발급하면 이후 모든 요청에 쿠키가 자동 포함돼 전체 콘텐츠 디렉토리를 커버한다. C는 CloudFront Functions가 외부 시스템 호출(JWT 검증 API)을 할 수 없어 Lambda@Edge가 필요하며, 모든 세그먼트 요청에 Lambda 비용이 발생한다. D는 사용자 IP가 변하면 차단되는 문제가 있다.
+**정답: D**
+해설: HLS 스트리밍에서 .ts 세그먼트가 수백~수천 개면 Signed URL을 매번 발급하는 것은 비효율적이다. Signed Cookies는 로그인 시 한 번 발급하면 이후 모든 요청에 쿠키가 자동 포함돼 전체 콘텐츠 디렉토리를 커버한다. C는 CloudFront Functions가 외부 시스템 호출(JWT 검증 API)을 할 수 없어 Lambda@Edge가 필요하며, 모든 세그먼트 요청에 Lambda 비용이 발생한다. B는 사용자 IP가 변하면 차단되는 문제가 있다.
 
 ---
 
@@ -289,13 +289,13 @@ D) 두 서비스 모두 Health Check 실패를 감지한 뒤 DNS 레코드를 �
 
 **문제 8.** 한 회사가 ap-northeast-2에서 운영 중인 서비스를 eu-west-1로도 확장하려 한다. 유럽 사용자에게 서울보다 유럽 리전을 우선하되, eu-west-1이 장애나면 ap-northeast-2로 폴백해야 한다. 동시에 유럽 사용자의 DNS 캐시 때문에 장애 전환이 수분 지연되면 안 된다. 어떤 구성이 최적인가?
 
-A) Route 53 Geolocation + Failover (EU → eu-west-1 Primary, ap-northeast-2 Secondary)
-B) Global Accelerator (eu-west-1 Endpoint Group 100%, ap-northeast-2 그룹 대기) + AGA Health Check
-C) Route 53 LBR + CloudFront Multi-Origin
-D) CloudFront Lambda@Edge로 리전 라우팅
+A) Global Accelerator (eu-west-1 Endpoint Group 100%, ap-northeast-2 그룹 대기) + AGA Health Check
+B) Route 53 LBR + CloudFront Multi-Origin
+C) CloudFront Lambda@Edge로 리전 라우팅
+D) Route 53 Geolocation + Failover (EU → eu-west-1 Primary, ap-northeast-2 Secondary)
 
-**정답: B**
-해설: "DNS 캐시 지연 없이 수초 내 전환" = AGA. AGA는 패킷 레벨에서 리전 전환하므로 DNS TTL 영향이 없다. eu-west-1 Endpoint Group에 높은 우선순위(또는 Traffic Dial 100%), ap-northeast-2 그룹은 Health Check 기반 자동 페일오버 대상. A의 Route 53 Failover는 DNS TTL 지연이 있어 "수분 지연"이 발생한다. 요구사항의 "DNS 캐시 지연 불가"가 AGA를 선택하는 결정적 키워드다.
+**정답: A**
+해설: "DNS 캐시 지연 없이 수초 내 전환" = AGA. AGA는 패킷 레벨에서 리전 전환하므로 DNS TTL 영향이 없다. eu-west-1 Endpoint Group에 높은 우선순위(또는 Traffic Dial 100%), ap-northeast-2 그룹은 Health Check 기반 자동 페일오버 대상. D의 Route 53 Failover는 DNS TTL 지연이 있어 "수분 지연"이 발생한다. 요구사항의 "DNS 캐시 지연 불가"가 AGA를 선택하는 결정적 키워드다.
 
 ---
 

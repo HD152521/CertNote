@@ -128,12 +128,12 @@ Explanation: Real-world raw data is messy, with missing values, duplicates, and 
 **Question 2.** What is the main reason the ML lifecycle is seen as a cycle rather than a straight line that ends in one direction?
 
 A) Once a model is deployed, it stays accurate forever  
-B) Over time the data distribution changes (drift) and the model goes stale, so retraining is needed  
+B) Because the deployment stage takes the longest  
 C) Because algorithms are reinvented every time  
-D) Because the deployment stage takes the longest  
+D) Over time the data distribution changes (drift) and the model goes stale, so retraining is needed  
 
-**Answer: B**  
-Explanation: The distribution of real-world data changes over time (data drift), and a model built from the data available at training time gradually drifts away from reality. That is why, when monitoring detects performance degradation, a cycle of collecting data again and retraining is needed. A is wrong because a model does not stay accurate forever, and C and D have nothing to do with the fundamental reason for the cycle.
+**Answer: D**  
+Explanation: The distribution of real-world data changes over time (data drift), and a model built from the data available at training time gradually drifts away from reality. That is why, when monitoring detects performance degradation, a cycle of collecting data again and retraining is needed. A is wrong because a model does not stay accurate forever, and C and B have nothing to do with the fundamental reason for the cycle.
 
 ---
 
@@ -163,12 +163,12 @@ Explanation: The maxim means that if the quality of the input data is poor, the 
 
 **Question 5.** The accuracy of a model deployed 6 months ago keeps dropping in production. From the ML lifecycle perspective, what is the most appropriate response?
 
-A) Immediately discard the model and stop using ML  
-B) Do nothing; the model will recover on its own over time  
-C) This is performance degradation detected by monitoring, so collect the latest data and retrain  
-D) Only re-check the accuracy on the training data  
+A) Do nothing; the model will recover on its own over time  
+B) Immediately discard the model and stop using ML  
+C) Only re-check the accuracy on the training data  
+D) This is performance degradation detected by monitoring, so collect the latest data and retrain  
 
-**Answer: C**  
-Explanation: Performance degradation in production is the signal that the monitoring stage is meant to catch, and data drift is the likely cause. The standard approach is therefore to go around the lifecycle once more: collect the latest data and retrain. B is wrong because a model does not recover on its own, and D is also inappropriate because accuracy on the training data has nothing to do with the current production problem.
+**Answer: D**  
+Explanation: Performance degradation in production is the signal that the monitoring stage is meant to catch, and data drift is the likely cause. The standard approach is therefore to go around the lifecycle once more: collect the latest data and retrain. A is wrong because a model does not recover on its own, and C is also inappropriate because accuracy on the training data has nothing to do with the current production problem.
 
 ---

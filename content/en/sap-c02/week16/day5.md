@@ -80,17 +80,17 @@ Now we solve 12 scenario questions of real-exam length to wrap up the 80 days. E
 
 **Question 1.** A multinational company operates more than 200 AWS accounts. The security team wants to block use of non-EU Regions in all accounts (including root), have new accounts automatically inherit standard logging and guardrails, and view security findings from all accounts in one place. Which of the following combinations meets all of these requirements?
 
-A) Region restriction with IAM Policy in each account + manual account creation + GuardDuty operated individually per account
+A) Control Tower (Account Factory, Guardrails) + SCP DenyRegions + Security Hub delegated administrator
 
-B) Control Tower (Account Factory, Guardrails) + SCP DenyRegions + Security Hub delegated administrator
+B) SCP DenyRegions + logging deployed with StackSets + viewing findings in each account's console
 
-C) SCP DenyRegions + logging deployed with StackSets + viewing findings in each account's console
+C) OU separation with Organizations alone + NACL Region blocking + CloudTrail per account
 
-D) OU separation with Organizations alone + NACL Region blocking + CloudTrail per account
+D) Region restriction with IAM Policy in each account + manual account creation + GuardDuty operated individually per account
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Mapping the three requirements one by one — (1) "block non-EU Regions, including root": only an SCP DenyRegions (`aws:RequestedRegion`) can block even root; (2) "new accounts automatically get the standard and guardrails": Control Tower's Account Factory + Guardrails; (3) "findings from all accounts in one place": Security Hub delegated administrator + auto-enable. B meets all three. A fails because an IAM Policy can't block root, and manual creation and individual operation provide no automation or consolidation. C has the right SCP but StackSets doesn't provide automatic guardrail inheritance, and checking console by console falls short of the "one place" requirement. D fails because a NACL can't block Region resource creation and per-account CloudTrail isn't consolidated. Trap: for compound requirements, break down each clause and pick the combination that satisfies all of them.
+Explanation: Mapping the three requirements one by one — (1) "block non-EU Regions, including root": only an SCP DenyRegions (`aws:RequestedRegion`) can block even root; (2) "new accounts automatically get the standard and guardrails": Control Tower's Account Factory + Guardrails; (3) "findings from all accounts in one place": Security Hub delegated administrator + auto-enable. A meets all three. D fails because an IAM Policy can't block root, and manual creation and individual operation provide no automation or consolidation. B has the right SCP but StackSets doesn't provide automatic guardrail inheritance, and checking console by console falls short of the "one place" requirement. C fails because a NACL can't block Region resource creation and per-account CloudTrail isn't consolidated. Trap: for compound requirements, break down each clause and pick the combination that satisfies all of them.
 
 ---
 
@@ -112,33 +112,33 @@ Explanation: "Local writes in each Region (active-active) + single-digit ms + ev
 
 **Question 3.** You must migrate 100TB of on-premises Oracle within a 6-month deadline. You want to convert only the core analytics DB to Aurora PostgreSQL to eliminate licensing, and move the rest quickly and then optimize gradually in the cloud. What is the most suitable strategy?
 
-A) Refactor all DBs to Aurora from the start
+A) Rehost the rest to RDS Oracle, and Refactor only the core analytics DB with DMS+SCT
 
-B) Rehost the rest to RDS Oracle, and Refactor only the core analytics DB with DMS+SCT
+B) Retain everything (defer migration)
 
 C) Ship everything by Snowball and restore manually on EC2
 
-D) Retain everything (defer migration)
+D) Refactor all DBs to Aurora from the start
 
-**Answer: B**
+**Answer: A**
 
-Explanation: When there's a time constraint, the Pro-exam standard is "**Rehost quickly, then Refactor gradually in the cloud**." Refactoring the entire 100TB to Aurora from the start would take months for schema conversion, application changes, and testing, missing the deadline. So most of it is Rehosted to RDS Oracle to move quickly, and only the high-business-value core analytics DB is Refactored with DMS+SCT. A carries large deadline risk. C is manual restoration, which is high-risk and inefficient. D means not migrating. Trap: "deadline + gradual optimization" is Rehost first, selective Refactor.
+Explanation: When there's a time constraint, the Pro-exam standard is "**Rehost quickly, then Refactor gradually in the cloud**." Refactoring the entire 100TB to Aurora from the start would take months for schema conversion, application changes, and testing, missing the deadline. So most of it is Rehosted to RDS Oracle to move quickly, and only the high-business-value core analytics DB is Refactored with DMS+SCT. D carries large deadline risk. C is manual restoration, which is high-risk and inefficient. B means not migrating. Trap: "deadline + gradual optimization" is Rehost first, selective Refactor.
 
 ---
 
 **Question 4.** An order system triggers 4 microservices for each order: payment, inventory, shipping, and notification. If one service fails, the others must remain healthy, and the failed service must process the backlog of messages without loss after recovery. What is the most suitable pattern?
 
-A) The order service calls all 4 with synchronous HTTP
+A) SNS order topic → fan-out to 4 SQS queues (a DLQ on each queue), each service consuming its own queue
 
-B) SNS order topic → fan-out to 4 SQS queues (a DLQ on each queue), each service consuming its own queue
+B) An EventBridge rule directly invokes 4 Lambdas
 
 C) All 4 services share and consume a single SQS queue
 
-D) An EventBridge rule directly invokes 4 Lambdas
+D) The order service calls all 4 with synchronous HTTP
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "One service's failure doesn't affect the others + lossless processing after recovery" is the textbook case for SNS fan-out + a dedicated SQS queue per service. SNS replicates to the 4 queues simultaneously and each queue becomes an independent buffer, so even if one service dies, messages pile up only in that queue and are consumed after recovery. The DLQ isolates repeated failures. A (synchronous calls) is temporal coupling in which one service's failure blocks everything. C (shared single queue) means only one consumer takes each message, so there is no fan-out. D (direct Lambda) has no buffer, so there is a high risk of loss when a downstream fails. Trap: "fan-out + per-service isolation buffer" is SNS → multiple SQS.
+Explanation: "One service's failure doesn't affect the others + lossless processing after recovery" is the textbook case for SNS fan-out + a dedicated SQS queue per service. SNS replicates to the 4 queues simultaneously and each queue becomes an independent buffer, so even if one service dies, messages pile up only in that queue and are consumed after recovery. The DLQ isolates repeated failures. D (synchronous calls) is temporal coupling in which one service's failure blocks everything. C (shared single queue) means only one consumer takes each message, so there is no fan-out. B (direct Lambda) has no buffer, so there is a high risk of loss when a downstream fails. Trap: "fan-out + per-service isolation buffer" is SNS → multiple SQS.
 
 ---
 
@@ -160,33 +160,33 @@ Explanation: Three requirements — (1) "logs from all member accounts" is a Clo
 
 **Question 6.** You have 200 VPCs across 3 Regions connected to 2 on-premises data centers, but direct communication between EU VPCs and US VPCs must be blocked. If a DX circuit fails, traffic must automatically switch to the backup VPN within 1 second. What is the most suitable combination?
 
-A) VPC Peering mesh + a single DX
+A) A single TGW route table + 2 VPNs only
 
-B) Per-Region TGW + multiple route tables + DX Gateway + 2 DX circuits and VPN + BGP/BFD
+B) VPC Peering mesh + a single DX
 
-C) A single TGW route table + 2 VPNs only
+C) PrivateLink mesh + a single DX
 
-D) PrivateLink mesh + a single DX
+D) Per-Region TGW + multiple route tables + DX Gateway + 2 DX circuits and VPN + BGP/BFD
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Two requirements — (1) "large-scale VPC connectivity + partial isolation" is per-Region TGW + **multiple route tables** (separating routes per attachment to block EU↔US); (2) "automatic VPN failover within 1 second" is 2 DX circuits + VPN backup + **BGP + BFD (RFC 5880)**. A is impossible because a 200-VPC mesh needs 19,900 connections, and a single DX is a SPOF. C (a single route table) provides no isolation, and VPN alone loses DX's low latency. D (PrivateLink mesh) is unsuitable for unified routing across all VPCs. Trap: compound requirements must satisfy both isolation (multiple route tables) and failover (BGP/BFD).
+Explanation: Two requirements — (1) "large-scale VPC connectivity + partial isolation" is per-Region TGW + **multiple route tables** (separating routes per attachment to block EU↔US); (2) "automatic VPN failover within 1 second" is 2 DX circuits + VPN backup + **BGP + BFD (RFC 5880)**. B is impossible because a 200-VPC mesh needs 19,900 connections, and a single DX is a SPOF. A (a single route table) provides no isolation, and VPN alone loses DX's low latency. C (PrivateLink mesh) is unsuitable for unified routing across all VPCs. Trap: compound requirements must satisfy both isolation (multiple route tables) and failover (BGP/BFD).
 
 ---
 
 **Question 7.** You must apply security patches monthly to 500 EC2 instances. Security policy prohibits SSH and bastions, patches are applied incrementally by group within set time windows, and all access must leave an audit record. What is the most suitable configuration?
 
-A) Manual patching with Run Command + SSH with EC2 key pairs
+A) Replace instances with patched AMIs using CloudFormation
 
-B) SSM Patch Manager + Maintenance Window + Session Manager
+B) Manual patching with Run Command + SSH with EC2 key pairs
 
-C) yum-cron on each EC2 + CloudWatch logs
+C) SSM Patch Manager + Maintenance Window + Session Manager
 
-D) Replace instances with patched AMIs using CloudFormation
+D) yum-cron on each EC2 + CloudWatch logs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Three requirements — (1) "patch automation, incremental by group" is Patch Manager (patch groups and baselines); (2) "time-window control" is Maintenance Window; (3) "SSH prohibited + audit" is Session Manager (access without SSH keys or bastions, with every session recorded to CloudTrail and S3). A violates the SSH prohibition policy. C is weak on central control, time control, and audit. D is excessive instance replacement rather than patching. Trap: "SSH prohibited + patching + time control + audit" is the SSM trio.
+Explanation: Three requirements — (1) "patch automation, incremental by group" is Patch Manager (patch groups and baselines); (2) "time-window control" is Maintenance Window; (3) "SSH prohibited + audit" is Session Manager (access without SSH keys or bastions, with every session recorded to CloudTrail and S3). B violates the SSH prohibition policy. D is weak on central control, time control, and audit. A is excessive instance replacement rather than patching. Trap: "SSH prohibited + patching + time control + audit" is the SSM trio.
 
 ---
 
@@ -208,33 +208,33 @@ Explanation: "Global SQL + RPO<1s + RTO in minutes + secondary Region sharing re
 
 **Question 9.** You want to verify resilience by injecting deliberate failures every quarter, with the experiment automatically stopping if real user impact exceeds a threshold, and the experiment must run on an automatic schedule. What is the most suitable configuration?
 
-A) AWS Backup recovery testing + manual execution
+A) Trusted Advisor periodic checks
 
-B) FIS (Fault Injection Service) + Stop Condition + EventBridge Scheduler
+B) AWS Backup recovery testing + manual execution
 
-C) Resilience Hub static assessment only
+C) FIS (Fault Injection Service) + Stop Condition + EventBridge Scheduler
 
-D) Trusted Advisor periodic checks
+D) Resilience Hub static assessment only
 
-**Answer: B**
+**Answer: C**
 
-Explanation: "Deliberate failure injection + automatic safety stop + automatic scheduled execution" is FIS + Stop Condition + EventBridge Scheduler. FIS injects the chaos experiment (a managed implementation of Netflix's Chaos Monkey), the Stop Condition automatically halts it when a CloudWatch alarm threshold is exceeded, and EventBridge Scheduler triggers the quarterly automatic run. A (Backup) isn't failure injection. C (Resilience Hub) only statically assesses RTO/RPO and doesn't inject failures. D is a best-practice check. Trap: "failure injection + automatic stop + automatic schedule" is FIS + Stop Condition + Scheduler.
+Explanation: "Deliberate failure injection + automatic safety stop + automatic scheduled execution" is FIS + Stop Condition + EventBridge Scheduler. FIS injects the chaos experiment (a managed implementation of Netflix's Chaos Monkey), the Stop Condition automatically halts it when a CloudWatch alarm threshold is exceeded, and EventBridge Scheduler triggers the quarterly automatic run. B (Backup) isn't failure injection. D (Resilience Hub) only statically assesses RTO/RPO and doesn't inject failures. A is a best-practice check. Trap: "failure injection + automatic stop + automatic schedule" is FIS + Stop Condition + Scheduler.
 
 ---
 
 **Question 10.** A company wants to convert a 20-year-old Java EE monolith (sharing a single Oracle DB) into microservices. Rewriting everything at once carries a large risk of business disruption. What is the safest incremental strategy?
 
-A) Big-bang rewrite of everything in Lambda
+A) Strangler Fig pattern + API Gateway routing + microservices starting with new features + gradual DB separation with DMS
 
-B) Strangler Fig pattern + API Gateway routing + microservices starting with new features + gradual DB separation with DMS
+B) Put the monolith as is into a single container with App2Container
 
-C) Put the monolith as is into a single container with App2Container
+C) Big-bang rewrite of everything in Lambda
 
 D) Rehost the monolith on EC2 and stop there
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The safe standard for decomposing a monolith is the Strangler Fig pattern. API Gateway routes requests to the old monolith or the new services, new features are carved off first, and the shared DB is gradually migrated by domain to new DBs with DMS (database-per-service) — each step is reversible, so risk is spread out. A (big bang) is a high-risk wrong-answer signal. C (wrapping the whole thing in a container with A2C) is a simple Replatform and falls short of the "microservices conversion" goal. D (Rehost) is not modernization. Trap: "incremental decomposition + avoid big bang" is Strangler Fig.
+Explanation: The safe standard for decomposing a monolith is the Strangler Fig pattern. API Gateway routes requests to the old monolith or the new services, new features are carved off first, and the shared DB is gradually migrated by domain to new DBs with DMS (database-per-service) — each step is reversible, so risk is spread out. C (big bang) is a high-risk wrong-answer signal. B (wrapping the whole thing in a container with A2C) is a simple Replatform and falls short of the "microservices conversion" goal. D (Rehost) is not modernization. Trap: "incremental decomposition + avoid big bang" is Strangler Fig.
 
 ---
 
@@ -258,15 +258,15 @@ Explanation: "Minimal operational overhead + RAG + avoiding running model and ve
 
 A) Route 53 Health Check automatic failover + Multi-Site Active-Active
 
-B) Route 53 ARC Routing Control + Warm Standby
+B) Lambda routing script + Pilot Light
 
 C) Global Accelerator automatic + Backup & Restore
 
-D) Lambda routing script + Pilot Light
+D) Route 53 ARC Routing Control + Warm Standby
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Two requirements — (1) "human judgment + avoiding false positives + reliable manual switchover" is Route 53 ARC Routing Control (a manual on/off switch with high availability of its own thanks to a distributed data plane); (2) "cost compromise + RTO in minutes" is Warm Standby (a scaled-down version always running, scaled up on failover). A (automatic Health Check) carries false-positive risk, and Active-Active goes against the cost compromise. C (Backup & Restore) has an RTO in hours, so it can't meet minutes. D (Lambda script) is weak on reliability and auditing, and Pilot Light has a longer RTO. Trap: "human-judged failover + cost compromise + RTO in minutes" is ARC Routing Control + Warm Standby.
+Explanation: Two requirements — (1) "human judgment + avoiding false positives + reliable manual switchover" is Route 53 ARC Routing Control (a manual on/off switch with high availability of its own thanks to a distributed data plane); (2) "cost compromise + RTO in minutes" is Warm Standby (a scaled-down version always running, scaled up on failover). A (automatic Health Check) carries false-positive risk, and Active-Active goes against the cost compromise. C (Backup & Restore) has an RTO in hours, so it can't meet minutes. B (Lambda script) is weak on reliability and auditing, and Pilot Light has a longer RTO. Trap: "human-judged failover + cost compromise + RTO in minutes" is ARC Routing Control + Warm Standby.
 
 ---
 

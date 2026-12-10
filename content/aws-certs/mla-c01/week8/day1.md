@@ -242,13 +242,13 @@ mq_monitor.suggest_baseline(
 
 **문제 1.** 한 팀이 실시간 엔드포인트로 들어오는 입력 피처의 분포가 학습 데이터와 달라지는지 감시하고 싶다. 단, 운영 환경에서는 예측에 대한 실제 정답 레이블을 즉시 얻을 수 없다. 적절한 Model Monitor 종류는?
 
-A) 모델 품질(Model Quality) 모니터  
-B) 데이터 품질(Data Quality) 모니터  
-C) 편향 드리프트(Bias Drift) 모니터  
-D) 어떤 모니터도 사용할 수 없다  
+A) 편향 드리프트(Bias Drift) 모니터  
+B) 모델 품질(Model Quality) 모니터  
+C) 어떤 모니터도 사용할 수 없다  
+D) 데이터 품질(Data Quality) 모니터  
 
-**정답: B**  
-해설: 입력 피처의 분포 변화(데이터 드리프트)를 감시하며 정답 레이블이 필요 없는 것은 데이터 품질 모니터다. A는 ground truth가 반드시 필요해 레이블을 얻을 수 없는 상황에서 불가능하고, C도 그룹별 정답이 필요하며, D는 데이터 품질로 충분히 가능하므로 틀리다.
+**정답: D**  
+해설: 입력 피처의 분포 변화(데이터 드리프트)를 감시하며 정답 레이블이 필요 없는 것은 데이터 품질 모니터다. B는 ground truth가 반드시 필요해 레이블을 얻을 수 없는 상황에서 불가능하고, A도 그룹별 정답이 필요하며, C는 데이터 품질로 충분히 가능하므로 틀리다.
 
 ---
 
@@ -266,13 +266,13 @@ D) A/B 테스트 배포
 
 **문제 3.** 모델 품질(Model Quality) 모니터가 데이터 품질 모니터와 근본적으로 다른 점은?
 
-A) cron 스케줄을 사용하지 않는다  
-B) Data Capture가 필요 없다  
-C) 예측과 짝지을 실제 정답(ground truth) 레이블이 필요하다  
-D) S3 대신 DynamoDB에 결과를 저장한다  
+A) 예측과 짝지을 실제 정답(ground truth) 레이블이 필요하다  
+B) S3 대신 DynamoDB에 결과를 저장한다  
+C) cron 스케줄을 사용하지 않는다  
+D) Data Capture가 필요 없다  
 
-**정답: C**  
-해설: 모델 품질 모니터는 정확도·F1 같은 성능 지표를 계산하려고 예측값과 실제 정답을 병합해야 하므로 ground truth가 필수다. A는 둘 다 cron 스케줄을 쓰고, B는 둘 다 Data Capture가 필요하며, D는 둘 다 결과를 S3에 저장하므로 틀리다.
+**정답: A**  
+해설: 모델 품질 모니터는 정확도·F1 같은 성능 지표를 계산하려고 예측값과 실제 정답을 병합해야 하므로 ground truth가 필수다. C는 둘 다 cron 스케줄을 쓰고, D는 둘 다 Data Capture가 필요하며, B는 둘 다 결과를 S3에 저장하므로 틀리다.
 
 ---
 
@@ -280,22 +280,22 @@ D) S3 대신 DynamoDB에 결과를 저장한다
 
 A) 엔드포인트를 재시작한다  
 B) Processing Job을 띄워 최근 캡처된 데이터를 베이스라인과 비교하고 위반 보고서를 생성한다  
-C) 모델을 자동으로 재학습한다  
-D) 새 베이스라인을 매번 다시 생성한다  
+C) 새 베이스라인을 매번 다시 생성한다  
+D) 모델을 자동으로 재학습한다  
 
 **정답: B**  
-해설: 모니터링 스케줄은 주기마다 Processing Job을 실행해 캡처 데이터와 베이스라인을 비교하고 violation report와 CloudWatch 지표를 산출한다. A·C는 모니터링이 자동으로 하지 않으며, D는 베이스라인을 매번 다시 만들지 않고 기존 기준과 비교한다.
+해설: 모니터링 스케줄은 주기마다 Processing Job을 실행해 캡처 데이터와 베이스라인을 비교하고 violation report와 CloudWatch 지표를 산출한다. A·D는 모니터링이 자동으로 하지 않으며, C는 베이스라인을 매번 다시 만들지 않고 기존 기준과 비교한다.
 
 ---
 
 **문제 5.** Model Monitor가 베이스라인 통계와 제약을 자동 계산하는 데 내부적으로 사용하는 데이터 품질 검증 도구는?
 
-A) Deequ  
-B) Pandas Profiling  
-C) Great Expectations  
-D) TensorFlow Data Validation  
+A) Pandas Profiling  
+B) Deequ  
+C) TensorFlow Data Validation  
+D) Great Expectations  
 
-**정답: A**  
-해설: SageMaker Model Monitor의 데이터 품질 베이스라인은 아마존이 개발한 데이터 품질 검증 라이브러리 Deequ를 사용한다. B·C·D는 모두 데이터 검증 도구이긴 하지만 Model Monitor가 내장으로 사용하는 도구는 아니다.
+**정답: B**  
+해설: SageMaker Model Monitor의 데이터 품질 베이스라인은 아마존이 개발한 데이터 품질 검증 라이브러리 Deequ를 사용한다. A·D·C는 모두 데이터 검증 도구이긴 하지만 Model Monitor가 내장으로 사용하는 도구는 아니다.
 
 ---

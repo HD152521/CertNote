@@ -108,17 +108,17 @@ Explanation: Host average metrics hide specific container spikes. **Container In
 
 **Question 2.** Payment API endpoint down at 3 AM (no traffic) — nobody aware until morning user gets error. Proactively confirm availability without real users:
 
-A) CloudWatch basic metric alarm
+A) CloudWatch Synthetics canary periodic synthetic requests
 
-B) CloudWatch Synthetics canary periodic synthetic requests
+B) CloudTrail Data Events
 
-C) CloudTrail Data Events
+C) CloudWatch basic metric alarm
 
 D) Container Insights
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Traditional monitoring is passive (traffic triggers data). **Synthetics** canary (synthetic user) periodically probes, confirming availability proactively (coal miner's canary — senses danger before human). Lambda-based, scripts multi-step flows, screenshots for layout breaks. A) Basic metrics rely on traffic existing.
+Explanation: Traditional monitoring is passive (traffic triggers data). **Synthetics** canary (synthetic user) periodically probes, confirming availability proactively (coal miner's canary — senses danger before human). Lambda-based, scripts multi-step flows, screenshots for layout breaks. C) Basic metrics rely on traffic existing.
 
 ---
 
@@ -172,17 +172,17 @@ Explanation: CloudWatch supports **cross-account, cross-region dashboards**, mer
 
 **Question 6.** Stream CloudWatch metrics to company standard tool (Datadog) near-real-time:
 
-A) Periodic `GetMetricData` polling
+A) Logs Subscription Filter
 
-B) Metric Stream via Kinesis Data Firehose push
+B) CloudTrail
 
-C) Logs Subscription Filter
+C) Metric Stream via Kinesis Data Firehose push
 
-D) CloudTrail
+D) Periodic `GetMetricData` polling
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **Metric Stream** push-feeds metrics via Firehose to external tools (real-time). Old `GetMetricData` polling (A) has latency/cost/rate-limit issues. C) Subscription Filter for *logs*, not metrics — separate pipelines.
+Explanation: **Metric Stream** push-feeds metrics via Firehose to external tools (real-time). Old `GetMetricData` polling (D) has latency/cost/rate-limit issues. A) Subscription Filter for *logs*, not metrics — separate pipelines.
 
 ---
 

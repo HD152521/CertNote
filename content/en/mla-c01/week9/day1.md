@@ -255,25 +255,25 @@ Tomorrow we cover network isolation - how to detach SageMaker from the internet 
 
 **Question 1.** A SageMaker training job fails with "Access Denied" as soon as it starts because it cannot read the S3 data. The user does have the `sagemaker:CreateTrainingJob` permission. What is the most appropriate cause?
 
-A) The user IAM policy lacks `s3:GetObject`  
-B) The SageMaker execution role's permission policy lacks read permission on that S3 bucket  
-C) The S3 bucket is in a different Region  
-D) The training instance type is wrong  
+A) The S3 bucket is in a different Region  
+B) The training instance type is wrong  
+C) The SageMaker execution role's permission policy lacks read permission on that S3 bucket  
+D) The user IAM policy lacks `s3:GetObject`  
 
-**Answer: B**  
-Explanation: S3 access while a training job runs is performed not by the user but with the permissions of the execution role that SageMaker took on, so if the execution role lacks bucket read permission, Access Denied occurs. A is wrong because the user policy does not directly determine S3 access while a training job runs, and C and D cause different kinds of errors rather than a permission denial (Access Denied).
+**Answer: C**  
+Explanation: S3 access while a training job runs is performed not by the user but with the permissions of the execution role that SageMaker took on, so if the execution role lacks bucket read permission, Access Denied occurs. D is wrong because the user policy does not directly determine S3 access while a training job runs, and A and B cause different kinds of errors rather than a permission denial (Access Denied).
 
 ---
 
 **Question 2.** A data scientist has permission to create training jobs, but job creation fails with the error "is not authorized to perform: iam:PassRole." What is the most appropriate fix?
 
-A) Add `s3:*` to the execution role  
+A) Grant the user `AdministratorAccess`  
 B) Add the `iam:PassRole` permission for that execution role ARN to the user policy  
 C) Remove SageMaker from the execution role's trust policy  
-D) Grant the user `AdministratorAccess`  
+D) Add `s3:*` to the execution role  
 
 **Answer: B**  
-Explanation: When creating a training job, the user must pass the execution role to SageMaker, which requires the `iam:PassRole` permission, so adding PassRole as the error message says is the fix. A is an execution role permission and unrelated to the PassRole error, C breaks the role's trust and makes things worse, and D goes against the least privilege principle and, since the root cause is PassRole, is an overreaction.
+Explanation: When creating a training job, the user must pass the execution role to SageMaker, which requires the `iam:PassRole` permission, so adding PassRole as the error message says is the fix. D is an execution role permission and unrelated to the PassRole error, C breaks the role's trust and makes things worse, and A goes against the least privilege principle and, since the root cause is PassRole, is an overreaction.
 
 ---
 
@@ -292,12 +292,12 @@ Explanation: A policy that checks the encryption header condition and applies an
 **Question 4.** What must be included in the trust policy of a SageMaker execution role?
 
 A) A human user's ARN in the `Principal`  
-B) `sagemaker.amazonaws.com` as the `Service` of the `Principal`, and the `sts:AssumeRole` action  
-C) The `s3:GetObject` action  
-D) A specific IP address in the `Condition`  
+B) The `s3:GetObject` action  
+C) A specific IP address in the `Condition`  
+D) `sagemaker.amazonaws.com` as the `Service` of the `Principal`, and the `sts:AssumeRole` action  
 
-**Answer: B**  
-Explanation: The trust policy defines "who can assume this role," and for SageMaker to take on the role, the service principal `sagemaker.amazonaws.com` must be able to perform `sts:AssumeRole`. A is wrong because a service role is assumed by a service, not a person, C goes in the permission policy rather than the trust policy, and D is not a required element.
+**Answer: D**  
+Explanation: The trust policy defines "who can assume this role," and for SageMaker to take on the role, the service principal `sagemaker.amazonaws.com` must be able to perform `sts:AssumeRole`. A is wrong because a service role is assumed by a service, not a person, B goes in the permission policy rather than the trust policy, and C is not a required element.
 
 ---
 

@@ -254,27 +254,27 @@ Next week we move on to NoSQL: DynamoDB. DynamoDB is a service with an almost op
 
 **Question 1.** A SaaS company runs production RDS MySQL. 500 Lambda functions are invoked concurrently during burst traffic, producing "Too many connections" errors, and the security team also demands all three: "no passwords in code + automatic rotation + connection stability." What is the most appropriate configuration?
 
-A) Store the password in Lambda environment variables with KMS encryption + limit concurrency with reserved concurrency of 50 + mitigate cold starts with provisioned concurrency
-B) Use RDS IAM Authentication alone, with Lambda generating a SigV4 token on every invocation and connecting directly
-C) RDS Proxy + Secrets Manager automatic rotation + Lambda connecting to the Proxy with IAM authentication
-D) Fully migrate to DynamoDB and add a DAX cache tier to eliminate the very concept of connections
+A) Use RDS IAM Authentication alone, with Lambda generating a SigV4 token on every invocation and connecting directly
+B) Fully migrate to DynamoDB and add a DAX cache tier to eliminate the very concept of connections
+C) Store the password in Lambda environment variables with KMS encryption + limit concurrency with reserved concurrency of 50 + mitigate cold starts with provisioned concurrency
+D) RDS Proxy + Secrets Manager automatic rotation + Lambda connecting to the Proxy with IAM authentication
 
-**Answer: C**
+**Answer: D**
 
-Explanation: To satisfy all three requirements, (1) RDS Proxy for connection pool stability, (2) Secrets Manager for automatic rotation, and (3) IAM (or the Secrets ARN) for Lambda → RDS Proxy authentication must all work together. RDS Proxy automatically recognizes secret updates from Secrets Manager and refreshes backend connections, so zero-downtime rotation is possible. A) Limiting concurrency costs throughput. B) IAM alone doesn't solve the connection storm (15-minute token + 200/second limit). D) Changing the data model is excessive.
+Explanation: To satisfy all three requirements, (1) RDS Proxy for connection pool stability, (2) Secrets Manager for automatic rotation, and (3) IAM (or the Secrets ARN) for Lambda → RDS Proxy authentication must all work together. RDS Proxy automatically recognizes secret updates from Secrets Manager and refreshes backend connections, so zero-downtime rotation is possible. C) Limiting concurrency costs throughput. A) IAM alone doesn't solve the connection storm (15-minute token + 200/second limit). B) Changing the data model is excessive.
 
 ---
 
 **Question 2.** A fintech company wants a non-Aurora RDS configuration that satisfies all of the following: (1) RPO ≈ 0, (2) analytics queries can run on the standby, (3) failover time < 60 seconds. Which option fits best?
 
-A) RDS Multi-AZ DB Instance Deployment (1 synchronous standby) + 2 separate Read Replicas for analytics queries
-B) RDS Multi-AZ DB Cluster Deployment (new in 2022)
+A) RDS Multi-AZ DB Cluster Deployment (new in 2022)
+B) RDS Multi-AZ DB Instance Deployment (1 synchronous standby) + 2 separate Read Replicas for analytics queries
 C) Aurora MySQL Multi-AZ
 D) RDS Single-AZ + 7-day automatic backup retention + restoring daily snapshots for analytics
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Multi-AZ DB Cluster Deployment (MySQL/PostgreSQL only, new in 2022) has a 1 writer + 2 readable standby structure + synchronous quorum replication, simultaneously satisfying (1) RPO≈0, (2) reads from the standby, and (3) failover within 35 seconds. A) The standby in a regular Multi-AZ Instance can't be read from; Read Replicas are separate. C) Aurora Multi-AZ meets the requirements themselves but violates the stated condition (non-Aurora RDS), so Cluster Deployment is the answer. D) Single-AZ fails both (1) and (3).
+Explanation: Multi-AZ DB Cluster Deployment (MySQL/PostgreSQL only, new in 2022) has a 1 writer + 2 readable standby structure + synchronous quorum replication, simultaneously satisfying (1) RPO≈0, (2) reads from the standby, and (3) failover within 35 seconds. B) The standby in a regular Multi-AZ Instance can't be read from; Read Replicas are separate. C) Aurora Multi-AZ meets the requirements themselves but violates the stated condition (non-Aurora RDS), so Cluster Deployment is the answer. D) Single-AZ fails both (1) and (3).
 
 ---
 
@@ -294,26 +294,26 @@ Explanation: The essence of B is the pattern of "spreading one key across severa
 **Question 4.** A company uses Aurora MySQL, and a developer accidentally ran `DELETE FROM orders WHERE created_at > '2024-01-01'` on the production DB. What is the fastest recovery method? (within 30 minutes of the incident)
 
 A) Create a new cluster at a point 5 minutes earlier with PITR, then export/import only the deleted rows with mysqldump
-B) Recover in place to just before the incident with Backtrack
-C) Manually trigger a Multi-AZ failover to switch to the instance in another AZ and restart
-D) Restore from the latest automatic snapshot to a separate cluster and swap the endpoint
+B) Manually trigger a Multi-AZ failover to switch to the instance in another AZ and restart
+C) Restore from the latest automatic snapshot to a separate cluster and swap the endpoint
+D) Recover in place to just before the incident with Backtrack
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Backtrack is Aurora MySQL's in-place time-rewind feature: up to 72 hours back, it restores the cluster itself to a past point without creating a new instance. It completes in seconds to minutes. A) PITR needs new instance creation (30 minutes) + an endpoint switch procedure, so it is much slower. C) Failover has nothing to do with data recovery. D) Snapshot restore is slow, in minutes to hours, and needs a new instance endpoint switch. On the exam, "Aurora MySQL + fast recovery from a mistake" is an immediate Backtrack.
+Explanation: Backtrack is Aurora MySQL's in-place time-rewind feature: up to 72 hours back, it restores the cluster itself to a past point without creating a new instance. It completes in seconds to minutes. A) PITR needs new instance creation (30 minutes) + an endpoint switch procedure, so it is much slower. B) Failover has nothing to do with data recovery. C) Snapshot restore is slow, in minutes to hours, and needs a new instance endpoint switch. On the exam, "Aurora MySQL + fast recovery from a mistake" is an immediate Backtrack.
 
 ---
 
 **Question 5.** A game company runs a real-time leaderboard for global users. It must satisfy all of: (1) sorting 100 million users' scores, (2) a specific user's rank lookup < 10ms, (3) 100,000 score updates per second. What configuration fits best?
 
-A) In DynamoDB, put the score as a GSI partition key and sort with Query + ScanIndexForward, accelerating reads with DAX
-B) A B-tree index on a score column in RDS MySQL + ORDER BY score DESC LIMIT + spreading with Read Replicas
-C) ElastiCache Redis Sorted Set
-D) Load score events into S3 and use Athena ORDER BY queries + a QuickSight dashboard
+A) A B-tree index on a score column in RDS MySQL + ORDER BY score DESC LIMIT + spreading with Read Replicas
+B) In DynamoDB, put the score as a GSI partition key and sort with Query + ScanIndexForward, accelerating reads with DAX
+C) Load score events into S3 and use Athena ORDER BY queries + a QuickSight dashboard
+D) ElastiCache Redis Sorted Set
 
-**Answer: C**
+**Answer: D**
 
-Explanation: The Redis Sorted Set is a data structure that exists for exactly this use case. ZADD O(log N), ZREVRANK O(log N), ZRANGE O(log N + M): even with 100 million entries it needs about 27 comparisons. Single-node throughput is 100K+ commands per second. A) DynamoDB GSIs have difficulty computing exact ranks and a high throughput cost. B) Aurora ORDER BY on 100 million rows takes minutes. D) S3+Athena is for batch analytics. On the exam, the keywords "leaderboard/ranking/real-time score" are almost always Redis Sorted Set.
+Explanation: The Redis Sorted Set is a data structure that exists for exactly this use case. ZADD O(log N), ZREVRANK O(log N), ZRANGE O(log N + M): even with 100 million entries it needs about 27 comparisons. Single-node throughput is 100K+ commands per second. B) DynamoDB GSIs have difficulty computing exact ranks and a high throughput cost. A) Aurora ORDER BY on 100 million rows takes minutes. C) S3+Athena is for batch analytics. On the exam, the keywords "leaderboard/ranking/real-time score" are almost always Redis Sorted Set.
 
 ---
 
@@ -350,14 +350,14 @@ Explanation: The essential problem is "the cache doesn't know when the DB is upd
 
 **Question 8.** A company runs Aurora MySQL in Tokyo. As global users grow, read latency must be 50ms or less in the US and Europe too, and it must be possible to promote to another region automatically if the Tokyo region goes down. What is the appropriate configuration?
 
-A) Place one Aurora Cross-Region Read Replica each in the US and Europe and synchronize with binlog asynchronous replication
-B) Aurora Global Database (Primary: Tokyo, Secondary: Virginia, Ireland)
-C) Configure multi-region multi-master with DynamoDB Global Tables and rewrite the application to a key-value model
-D) Extend Aurora Multi-AZ to 3 AZs and connect global users to Tokyo with Route 53 latency routing
+A) Aurora Global Database (Primary: Tokyo, Secondary: Virginia, Ireland)
+B) Configure multi-region multi-master with DynamoDB Global Tables and rewrite the application to a key-value model
+C) Extend Aurora Multi-AZ to 3 AZs and connect global users to Tokyo with Route 53 latency routing
+D) Place one Aurora Cross-Region Read Replica each in the US and Europe and synchronize with binlog asynchronous replication
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Aurora Global Database provides (1) cross-region lag typically < 1 second on dedicated infrastructure, (2) managed failover RTO on the order of minutes, and (3) its own read replicas in each secondary region, minimizing in-region latency. A) A Cross-Region Read Replica is also possible but is weaker on lag and failover automation. C) Loses RDBMS compatibility (migrating MySQL → NoSQL is excessive). D) Multi-AZ gives availability only within the same region and can't go cross-region. Note that the word "automatic" failover is a trap: Aurora Global is also managed failover, not automatic (the operator triggers it).
+Explanation: Aurora Global Database provides (1) cross-region lag typically < 1 second on dedicated infrastructure, (2) managed failover RTO on the order of minutes, and (3) its own read replicas in each secondary region, minimizing in-region latency. D) A Cross-Region Read Replica is also possible but is weaker on lag and failover automation. B) Loses RDBMS compatibility (migrating MySQL → NoSQL is excessive). C) Multi-AZ gives availability only within the same region and can't go cross-region. Note that the word "automatic" failover is a trap: Aurora Global is also managed failover, not automatic (the operator triggers it).
 
 ---
 
@@ -389,24 +389,24 @@ Explanation: RDS Proxy provides connection pooling but doesn't solve the downtim
 
 **Question 11.** A company uses ElastiCache Redis, and when one node suddenly went down the whole cache emptied, traffic to RDS surged at that moment, and it suffered a cascading failure that took down RDS too. What is the most appropriate configuration to prevent the same incident in the future?
 
-A) Change Redis to a Memcached multi-node setup and remove the single point of failure by distributing nodes
+A) Send all read requests only to ElastiCache and change it to return an empty response on a cache miss
 B) Multi-AZ Redis replication + application-side single-flight + RDS Proxy + the circuit breaker pattern
 C) Raise the RDS instance class two steps and increase max_connections to absorb the surge traffic
-D) Send all read requests only to ElastiCache and change it to return an empty response on a cache miss
+D) Change Redis to a Memcached multi-node setup and remove the single point of failure by distributing nodes
 
 **Answer: B**
 
-Explanation: Defending against a thundering herd / cascading failure takes (1) availability of the cache itself (Multi-AZ replication), (2) limiting concurrent DB calls for the same key (single-flight), (3) DB connection stability (RDS Proxy), and (4) blocking failure propagation (circuit breaker): layered defense is the standard. A) Memcached has no persistence/Multi-AZ, so it makes things worse. C) Only increases cost and doesn't fix the root. D) A cache miss needs the DB, so it is impossible.
+Explanation: Defending against a thundering herd / cascading failure takes (1) availability of the cache itself (Multi-AZ replication), (2) limiting concurrent DB calls for the same key (single-flight), (3) DB connection stability (RDS Proxy), and (4) blocking failure propagation (circuit breaker): layered defense is the standard. D) Memcached has no persistence/Multi-AZ, so it makes things worse. C) Only increases cost and doesn't fix the root. A) A cache miss needs the DB, so it is impossible.
 
 ---
 
 **Question 12.** In which of the following scenarios is **DAX (DynamoDB Accelerator) NOT the answer**?
 
-A) Cutting DynamoDB read latency from single-digit ms to microseconds (in-memory write-through cache)
-B) Reducing DynamoDB read cost (fewer RCUs consumed through cache hits + absorbing repeated lookup load)
-C) Using it as a general-purpose cache like ElastiCache Redis
-D) Improving the repeated response time of DynamoDB Eventually Consistent Reads by returning immediately from the cache
+A) Improving the repeated response time of DynamoDB Eventually Consistent Reads by returning immediately from the cache
+B) Cutting DynamoDB read latency from single-digit ms to microseconds (in-memory write-through cache)
+C) Reducing DynamoDB read cost (fewer RCUs consumed through cache hits + absorbing repeated lookup load)
+D) Using it as a general-purpose cache like ElastiCache Redis
 
-**Answer: C**
+**Answer: D**
 
-Explanation: DAX is a DynamoDB-only cache (in-memory write-through). It can't be used as a general data cache like ElastiCache; it only provides DynamoDB API compatibility. A), B), and D) are all exact DAX use cases. A) Microsecond responses. B) On a cache hit, DynamoDB RCUs aren't consumed. D) For Eventually Consistent reads too, DAX responds immediately from the cache. On the exam, "DynamoDB cache" is DAX and "general cache" is ElastiCache, clearly distinguished.
+Explanation: DAX is a DynamoDB-only cache (in-memory write-through). It can't be used as a general data cache like ElastiCache; it only provides DynamoDB API compatibility. B), C), and A) are all exact DAX use cases. B) Microsecond responses. C) On a cache hit, DynamoDB RCUs aren't consumed. A) For Eventually Consistent reads too, DAX responds immediately from the cache. On the exam, "DynamoDB cache" is DAX and "general cache" is ElastiCache, clearly distinguished.

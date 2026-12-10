@@ -207,12 +207,12 @@ Explanation: In a versioning-enabled bucket, running a DELETE without a version 
 **Question 2.** Which of the following is an impossible transition in an S3 lifecycle policy?
 
 A) Standard → Standard-IA (after 30 days)
-B) Glacier Flexible Retrieval → Glacier Deep Archive
-C) Standard-IA → Standard (after 30 days)
+B) Standard-IA → Standard (after 30 days)
+C) Glacier Flexible Retrieval → Glacier Deep Archive
 D) Standard-IA → Glacier Flexible Retrieval
 
-**Answer: C**
-Explanation: S3 lifecycle transitions are one-directional and can only move toward a cheaper (less frequently accessed) class. A reverse transition from Standard-IA to Standard is not possible via a lifecycle policy. To go back to the original class, you must copy the object directly while specifying the storage class. A (Standard→IA after 30 days), B (Glacier→Deep Archive), and D (IA→Glacier) are all valid transition directions.
+**Answer: B**
+Explanation: S3 lifecycle transitions are one-directional and can only move toward a cheaper (less frequently accessed) class. A reverse transition from Standard-IA to Standard is not possible via a lifecycle policy. To go back to the original class, you must copy the object directly while specifying the storage class. A (Standard→IA after 30 days), C (Glacier→Deep Archive), and D (IA→Glacier) are all valid transition directions.
 
 ---
 

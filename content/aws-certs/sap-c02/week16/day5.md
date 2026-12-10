@@ -80,17 +80,17 @@ SAP-C03은 **'최적해' 판단 시험**이다. 80일의 모든 깊이는 결국
 
 **문제 1.** 한 다국적 기업이 200개 이상의 AWS 계정을 운영한다. 보안팀은 모든 계정에서 EU 외 리전 사용을 차단하고(root 포함), 신규 계정은 자동으로 표준 로깅·가드레일을 상속하며, 전 계정의 보안 Finding을 한 곳에서 보려 한다. 다음 중 이 요구를 모두 충족하는 조합은?
 
-A) 각 계정에 IAM Policy로 리전 제한 + 수동 계정 생성 + GuardDuty 계정별 개별 운영
+A) Control Tower(Account Factory·Guardrail) + SCP DenyRegions + Security Hub 위임 관리자
 
-B) Control Tower(Account Factory·Guardrail) + SCP DenyRegions + Security Hub 위임 관리자
+B) SCP DenyRegions + StackSets로 로깅 배포 + 각 계정 콘솔에서 Finding 확인
 
-C) SCP DenyRegions + StackSets로 로깅 배포 + 각 계정 콘솔에서 Finding 확인
+C) Organizations만으로 OU 분리 + NACL 리전 차단 + CloudTrail 계정별
 
-D) Organizations만으로 OU 분리 + NACL 리전 차단 + CloudTrail 계정별
+D) 각 계정에 IAM Policy로 리전 제한 + 수동 계정 생성 + GuardDuty 계정별 개별 운영
 
-**정답: B**
+**정답: A**
 
-해설: 세 요구를 각각 매핑하면 — (1) "EU 외 리전 차단·root 포함"은 SCP DenyRegions(`aws:RequestedRegion`)가 유일하게 root까지 막는다, (2) "신규 계정 자동 표준·가드레일"은 Control Tower의 Account Factory + Guardrail, (3) "전 계정 Finding 한 곳"은 Security Hub 위임 관리자 + 자동 가입이다. B가 셋을 모두 충족한다. A는 IAM Policy가 root를 못 막고, 수동 생성·개별 운영으로 자동화·통합이 없다. C는 SCP는 맞지만 StackSets가 가드레일 자동 상속을 주지 않고, 콘솔 개별 확인은 "한 곳" 요구에 미달한다. D는 NACL이 리전 생성을 못 막고 계정별 CloudTrail이 통합되지 않는다. 함정: 복합 요구는 각 절을 분해해 모두 만족하는 조합을 골라야 한다.
+해설: 세 요구를 각각 매핑하면 — (1) "EU 외 리전 차단·root 포함"은 SCP DenyRegions(`aws:RequestedRegion`)가 유일하게 root까지 막는다, (2) "신규 계정 자동 표준·가드레일"은 Control Tower의 Account Factory + Guardrail, (3) "전 계정 Finding 한 곳"은 Security Hub 위임 관리자 + 자동 가입이다. A가 셋을 모두 충족한다. D는 IAM Policy가 root를 못 막고, 수동 생성·개별 운영으로 자동화·통합이 없다. B는 SCP는 맞지만 StackSets가 가드레일 자동 상속을 주지 않고, 콘솔 개별 확인은 "한 곳" 요구에 미달한다. C는 NACL이 리전 생성을 못 막고 계정별 CloudTrail이 통합되지 않는다. 함정: 복합 요구는 각 절을 분해해 모두 만족하는 조합을 골라야 한다.
 
 ---
 
@@ -112,33 +112,33 @@ D) 리전별 RDS + DMS 양방향 복제
 
 **문제 3.** 온프레 Oracle 100TB를 6개월 데드라인으로 옮겨야 한다. 핵심 분석 DB만 라이선스 제거를 위해 Aurora PostgreSQL로 전환하고, 나머지는 빠르게 옮긴 뒤 클라우드에서 점진 최적화하려 한다. 가장 적합한 전략은?
 
-A) 모든 DB를 처음부터 Aurora로 Refactor
+A) 나머지는 RDS Oracle로 Rehost, 핵심 분석 DB만 DMS+SCT로 Refactor
 
-B) 나머지는 RDS Oracle로 Rehost, 핵심 분석 DB만 DMS+SCT로 Refactor
+B) 전부 Retain(이전 보류)
 
 C) 전부 Snowball로 운송 후 EC2에 수동 복원
 
-D) 전부 Retain(이전 보류)
+D) 모든 DB를 처음부터 Aurora로 Refactor
 
-**정답: B**
+**정답: A**
 
-해설: 시간 제약이 있으면 Pro 정석은 "**빠르게 Rehost 후 클라우드에서 점진 Refactor**"다. 100TB 전체를 처음부터 Aurora로 Refactor하면 스키마 변환·앱 수정·테스트에 수개월이 걸려 데드라인을 못 맞춘다. 따라서 대부분은 RDS Oracle로 Rehost해 빠르게 옮기고, 비즈니스 가치 높은 핵심 분석 DB만 DMS+SCT로 Refactor한다. A는 데드라인 리스크가 크다. C는 수동 복원이라 고위험·비효율이다. D는 이전을 안 하는 것이다. 함정: "데드라인 + 점진 최적화"는 Rehost 먼저, 선택적 Refactor.
+해설: 시간 제약이 있으면 Pro 정석은 "**빠르게 Rehost 후 클라우드에서 점진 Refactor**"다. 100TB 전체를 처음부터 Aurora로 Refactor하면 스키마 변환·앱 수정·테스트에 수개월이 걸려 데드라인을 못 맞춘다. 따라서 대부분은 RDS Oracle로 Rehost해 빠르게 옮기고, 비즈니스 가치 높은 핵심 분석 DB만 DMS+SCT로 Refactor한다. D는 데드라인 리스크가 크다. C는 수동 복원이라 고위험·비효율이다. B는 이전을 안 하는 것이다. 함정: "데드라인 + 점진 최적화"는 Rehost 먼저, 선택적 Refactor.
 
 ---
 
 **문제 4.** 주문 시스템이 한 주문당 결제·재고·배송·알림 4개 마이크로서비스를 트리거한다. 한 서비스가 장애여도 나머지는 정상이어야 하고, 장애 서비스는 복구 후 누락 없이 밀린 메시지를 처리해야 한다. 가장 적합한 패턴은?
 
-A) 주문 서비스가 4개를 동기 HTTP 호출
+A) SNS 주문 토픽 → 4개 SQS 큐 fan-out(각 큐에 DLQ), 서비스별 자기 큐 소비
 
-B) SNS 주문 토픽 → 4개 SQS 큐 fan-out(각 큐에 DLQ), 서비스별 자기 큐 소비
+B) EventBridge 룰로 4개 Lambda 직접 호출
 
 C) 단일 SQS 큐를 4개 서비스가 공유 소비
 
-D) EventBridge 룰로 4개 Lambda 직접 호출
+D) 주문 서비스가 4개를 동기 HTTP 호출
 
-**정답: B**
+**정답: A**
 
-해설: "한 서비스 장애가 타 서비스 무영향 + 복구 후 누락 없는 처리"는 SNS fan-out + 서비스별 전용 SQS 큐가 정석이다. SNS가 4개 큐에 동시 복제하고 각 큐가 독립 버퍼가 되어, 한 서비스가 죽어도 그 큐에만 쌓였다 복구 후 소비된다. DLQ가 반복 실패를 격리한다. A(동기 호출)는 한 서비스 장애가 전체를 막는 시간 결합이다. C(단일 큐 공유)는 한 메시지를 한 컨슈머만 가져가 fan-out이 안 된다. D(직접 Lambda)는 버퍼가 없어 다운스트림 장애 시 누락 위험이 크다. 함정: "fan-out + 서비스별 격리 버퍼"는 SNS→다중 SQS.
+해설: "한 서비스 장애가 타 서비스 무영향 + 복구 후 누락 없는 처리"는 SNS fan-out + 서비스별 전용 SQS 큐가 정석이다. SNS가 4개 큐에 동시 복제하고 각 큐가 독립 버퍼가 되어, 한 서비스가 죽어도 그 큐에만 쌓였다 복구 후 소비된다. DLQ가 반복 실패를 격리한다. D(동기 호출)는 한 서비스 장애가 전체를 막는 시간 결합이다. C(단일 큐 공유)는 한 메시지를 한 컨슈머만 가져가 fan-out이 안 된다. B(직접 Lambda)는 버퍼가 없어 다운스트림 장애 시 누락 위험이 크다. 함정: "fan-out + 서비스별 격리 버퍼"는 SNS→다중 SQS.
 
 ---
 
@@ -160,33 +160,33 @@ D) 각 계정 CloudTrail → Glacier Deep Archive 7년
 
 **문제 6.** 200개 VPC를 3개 리전에 두고 온프레 DC 2곳과 연결하되, EU VPC와 미주 VPC 간 직접 통신은 차단해야 한다. DX 회선 장애 시 1초 이내에 백업 VPN으로 자동 전환되어야 한다. 가장 적합한 조합은?
 
-A) VPC Peering 메시 + 단일 DX
+A) 단일 TGW 라우트 테이블 + VPN만 2개
 
-B) 리전별 TGW + 다중 라우트 테이블 + DX Gateway + DX 2회선·VPN + BGP/BFD
+B) VPC Peering 메시 + 단일 DX
 
-C) 단일 TGW 라우트 테이블 + VPN만 2개
+C) PrivateLink 메시 + 단일 DX
 
-D) PrivateLink 메시 + 단일 DX
+D) 리전별 TGW + 다중 라우트 테이블 + DX Gateway + DX 2회선·VPN + BGP/BFD
 
-**정답: B**
+**정답: D**
 
-해설: 두 요구 — (1) "대규모 VPC 연결 + 일부 격리"는 리전별 TGW + **다중 라우트 테이블**(어태치먼트별 경로 분리로 EU↔미주 차단), (2) "1초 내 VPN 자동 전환"은 DX 2회선 + VPN 백업 + **BGP + BFD(RFC 5880)**다. A는 200 VPC 메시가 19,900 연결로 불가능하고 단일 DX는 SPOF다. C(단일 라우트 테이블)는 격리가 안 되고 VPN만으론 DX의 저지연을 잃는다. D(PrivateLink 메시)는 전체 VPC 라우팅 통합에 부적합하다. 함정: 복합 요구는 격리(다중 라우트 테이블) + 페일오버(BGP/BFD)를 모두 만족해야 한다.
+해설: 두 요구 — (1) "대규모 VPC 연결 + 일부 격리"는 리전별 TGW + **다중 라우트 테이블**(어태치먼트별 경로 분리로 EU↔미주 차단), (2) "1초 내 VPN 자동 전환"은 DX 2회선 + VPN 백업 + **BGP + BFD(RFC 5880)**다. B는 200 VPC 메시가 19,900 연결로 불가능하고 단일 DX는 SPOF다. A(단일 라우트 테이블)는 격리가 안 되고 VPN만으론 DX의 저지연을 잃는다. C(PrivateLink 메시)는 전체 VPC 라우팅 통합에 부적합하다. 함정: 복합 요구는 격리(다중 라우트 테이블) + 페일오버(BGP/BFD)를 모두 만족해야 한다.
 
 ---
 
 **문제 7.** 500대 EC2에 매월 보안 패치를 적용해야 한다. 보안 정책상 SSH·Bastion이 금지되고, 패치는 정해진 시간대에 그룹별로 점진 적용되며, 모든 접속은 감사 기록이 남아야 한다. 가장 적합한 구성은?
 
-A) Run Command로 수동 패치 + EC2 키 페어 SSH
+A) CloudFormation으로 패치된 AMI 인스턴스 교체
 
-B) SSM Patch Manager + Maintenance Window + Session Manager
+B) Run Command로 수동 패치 + EC2 키 페어 SSH
 
-C) 각 EC2에 yum-cron + CloudWatch 로그
+C) SSM Patch Manager + Maintenance Window + Session Manager
 
-D) CloudFormation으로 패치된 AMI 인스턴스 교체
+D) 각 EC2에 yum-cron + CloudWatch 로그
 
-**정답: B**
+**정답: C**
 
-해설: 세 요구 — (1) "패치 자동화·그룹 점진"은 Patch Manager(패치 그룹·베이스라인), (2) "시간대 통제"는 Maintenance Window, (3) "SSH 금지 + 감사"는 Session Manager(SSH 키·Bastion 없이 접속, 모든 세션 CloudTrail·S3 기록)다. A는 SSH 금지 정책에 위반된다. C는 중앙 통제·시간 통제·감사가 약하다. D는 패치가 아니라 과한 인스턴스 교체다. 함정: "SSH 금지 + 패치 + 시간 통제 + 감사"는 SSM 3종 세트.
+해설: 세 요구 — (1) "패치 자동화·그룹 점진"은 Patch Manager(패치 그룹·베이스라인), (2) "시간대 통제"는 Maintenance Window, (3) "SSH 금지 + 감사"는 Session Manager(SSH 키·Bastion 없이 접속, 모든 세션 CloudTrail·S3 기록)다. B는 SSH 금지 정책에 위반된다. D는 중앙 통제·시간 통제·감사가 약하다. A는 패치가 아니라 과한 인스턴스 교체다. 함정: "SSH 금지 + 패치 + 시간 통제 + 감사"는 SSM 3종 세트.
 
 ---
 
@@ -208,33 +208,33 @@ D) Cross-Region Read Replica 수동 승격
 
 **문제 9.** 분기마다 의도적 장애를 주입해 복원력을 검증하되, 실제 사용자 영향이 임계치를 넘으면 실험이 자동 중단되고, 이 실험은 자동 스케줄로 실행되어야 한다. 가장 적합한 구성은?
 
-A) AWS Backup 복구 테스트 + 수동 실행
+A) Trusted Advisor 정기 점검
 
-B) FIS(Fault Injection Service) + Stop Condition + EventBridge Scheduler
+B) AWS Backup 복구 테스트 + 수동 실행
 
-C) Resilience Hub 정적 평가만
+C) FIS(Fault Injection Service) + Stop Condition + EventBridge Scheduler
 
-D) Trusted Advisor 정기 점검
+D) Resilience Hub 정적 평가만
 
-**정답: B**
+**정답: C**
 
-해설: "의도적 장애 주입 + 자동 안전 중단 + 스케줄 자동 실행"은 FIS + Stop Condition + EventBridge Scheduler다. FIS가 카오스 실험을 주입하고(Netflix Chaos Monkey의 관리형 구현), Stop Condition이 CloudWatch 알람 임계 초과 시 자동 중단하며, EventBridge Scheduler가 분기 자동 실행을 트리거한다. A(Backup)는 장애 주입이 아니다. C(Resilience Hub)는 RTO/RPO를 정적 평가만 하고 장애를 주입하지 않는다. D는 베스트프랙티스 점검이다. 함정: "장애 주입 + 자동 중단 + 자동 스케줄"은 FIS + Stop Condition + Scheduler.
+해설: "의도적 장애 주입 + 자동 안전 중단 + 스케줄 자동 실행"은 FIS + Stop Condition + EventBridge Scheduler다. FIS가 카오스 실험을 주입하고(Netflix Chaos Monkey의 관리형 구현), Stop Condition이 CloudWatch 알람 임계 초과 시 자동 중단하며, EventBridge Scheduler가 분기 자동 실행을 트리거한다. B(Backup)는 장애 주입이 아니다. D(Resilience Hub)는 RTO/RPO를 정적 평가만 하고 장애를 주입하지 않는다. A는 베스트프랙티스 점검이다. 함정: "장애 주입 + 자동 중단 + 자동 스케줄"은 FIS + Stop Condition + Scheduler.
 
 ---
 
 **문제 10.** 한 기업이 20년 된 Java EE 모놀리스(단일 Oracle DB 공유)를 마이크로서비스로 전환하려 한다. 한 번에 재작성하면 비즈니스 중단 위험이 크다. 가장 안전한 점진 전략은?
 
-A) 빅뱅으로 전체를 Lambda로 재작성
+A) Strangler Fig 패턴 + API Gateway 라우팅 + 새 기능부터 마이크로서비스 + DMS로 DB 점진 분리
 
-B) Strangler Fig 패턴 + API Gateway 라우팅 + 새 기능부터 마이크로서비스 + DMS로 DB 점진 분리
+B) App2Container로 모놀리스를 한 컨테이너에 그대로 담기
 
-C) App2Container로 모놀리스를 한 컨테이너에 그대로 담기
+C) 빅뱅으로 전체를 Lambda로 재작성
 
 D) 모놀리스를 EC2로 Rehost하고 종료
 
-**정답: B**
+**정답: A**
 
-해설: 모놀리스 분해의 안전한 정석은 Strangler Fig 패턴이다. API Gateway가 요청을 옛 모놀리스/새 서비스로 분기하고, 새 기능부터 떼어내며, 공유 DB는 DMS로 도메인별 데이터를 새 DB로 점진 이관(database-per-service)한다 — 각 단계가 롤백 가능해 위험이 분산된다. A(빅뱅)는 고위험 오답 신호다. C(A2C 통째 컨테이너화)는 단순 Replatform이라 "마이크로서비스 전환" 목표에 미달한다. D(Rehost)는 현대화가 아니다. 함정: "점진 분해 + 빅뱅 회피"는 Strangler Fig.
+해설: 모놀리스 분해의 안전한 정석은 Strangler Fig 패턴이다. API Gateway가 요청을 옛 모놀리스/새 서비스로 분기하고, 새 기능부터 떼어내며, 공유 DB는 DMS로 도메인별 데이터를 새 DB로 점진 이관(database-per-service)한다 — 각 단계가 롤백 가능해 위험이 분산된다. C(빅뱅)는 고위험 오답 신호다. B(A2C 통째 컨테이너화)는 단순 Replatform이라 "마이크로서비스 전환" 목표에 미달한다. D(Rehost)는 현대화가 아니다. 함정: "점진 분해 + 빅뱅 회피"는 Strangler Fig.
 
 ---
 
@@ -258,15 +258,15 @@ D) Amazon Kendra만 사용
 
 A) Route 53 Health Check 자동 Failover + Multi-Site Active-Active
 
-B) Route 53 ARC Routing Control + Warm Standby
+B) Lambda 라우팅 스크립트 + Pilot Light
 
 C) Global Accelerator 자동 + Backup&Restore
 
-D) Lambda 라우팅 스크립트 + Pilot Light
+D) Route 53 ARC Routing Control + Warm Standby
 
-**정답: B**
+**정답: D**
 
-해설: 두 요구 — (1) "사람 판단 + 오탐 회피 + 신뢰성 높은 수동 전환"은 Route 53 ARC Routing Control(분산 데이터 플레인으로 자체 가용성 높은 수동 on/off 스위치), (2) "비용 절충 + RTO 분 단위"는 Warm Standby(축소판 상시 가동, 페일오버 시 스케일업)다. A(자동 Health Check)는 오탐 위험이 있고 Active-Active는 비용 절충에 반한다. C(Backup&Restore)는 RTO가 시간 단위라 분 단위를 못 맞춘다. D(Lambda 스크립트)는 신뢰성·감사가 약하고 Pilot Light는 RTO가 더 길다. 함정: "사람 판단 Failover + 비용 절충 + RTO 분 단위"는 ARC Routing Control + Warm Standby.
+해설: 두 요구 — (1) "사람 판단 + 오탐 회피 + 신뢰성 높은 수동 전환"은 Route 53 ARC Routing Control(분산 데이터 플레인으로 자체 가용성 높은 수동 on/off 스위치), (2) "비용 절충 + RTO 분 단위"는 Warm Standby(축소판 상시 가동, 페일오버 시 스케일업)다. A(자동 Health Check)는 오탐 위험이 있고 Active-Active는 비용 절충에 반한다. C(Backup&Restore)는 RTO가 시간 단위라 분 단위를 못 맞춘다. B(Lambda 스크립트)는 신뢰성·감사가 약하고 Pilot Light는 RTO가 더 길다. 함정: "사람 판단 Failover + 비용 절충 + RTO 분 단위"는 ARC Routing Control + Warm Standby.
 
 ---
 

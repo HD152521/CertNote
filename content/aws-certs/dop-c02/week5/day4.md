@@ -504,25 +504,25 @@ Stage 조건(beforeEntry)은 Circuit Breaker 패턴을 파이프라인에 구현
 
 **문제 1.** V2 Pipeline에서 Build Action(CodeBuild)이 출력한 IMAGE_TAG 값을 같은 실행의 Deploy Action에서 사용하려면?
 
-A) S3에 저장하고 Deploy Action이 읽는다  
-B) buildspec.yml의 env.exported-variables에 IMAGE_TAG를 선언하고 Deploy Action 설정에서 `#{BuildVariables.IMAGE_TAG}`로 참조한다  
-C) Pipeline 입력 변수에 미리 선언한다  
+A) buildspec.yml의 env.exported-variables에 IMAGE_TAG를 선언하고 Deploy Action 설정에서 `#{BuildVariables.IMAGE_TAG}`로 참조한다  
+B) Pipeline 입력 변수에 미리 선언한다  
+C) S3에 저장하고 Deploy Action이 읽는다  
 D) Lambda Invoke Action으로 중간에 S3에 저장한다  
 
-**정답: B**  
-해설: CodeBuild의 `env.exported-variables`에 선언된 환경 변수는 V2 Pipeline의 Action 출력 변수로 자동 노출된다. 참조 형식은 `#{ActionNamespace.VARIABLE_NAME}`이다. 이 변수는 파이프라인 실행 내에서 이후 모든 Action에서 참조 가능하다. S3(A, D)나 입력 변수(C)를 사용하면 빌드 전에 값을 알 수 없으므로 동적으로 생성되는 IMAGE_TAG에는 적합하지 않다.
+**정답: A**  
+해설: CodeBuild의 `env.exported-variables`에 선언된 환경 변수는 V2 Pipeline의 Action 출력 변수로 자동 노출된다. 참조 형식은 `#{ActionNamespace.VARIABLE_NAME}`이다. 이 변수는 파이프라인 실행 내에서 이후 모든 Action에서 참조 가능하다. S3(C, D)나 입력 변수(B)를 사용하면 빌드 전에 값을 알 수 없으므로 동적으로 생성되는 IMAGE_TAG에는 적합하지 않다.
 
 ---
 
 **문제 2.** 모노레포에서 `services/payment/` 변경만 payment-pipeline을 트리거하고, `shared/lib/` 변경은 모든 서비스 파이프라인을 트리거해야 한다. 가장 적절한 구성은?
 
-A) 각 서비스 파이프라인에 Lambda Invoke Action을 추가해 변경 파일을 확인한다  
-B) payment-pipeline의 트리거에 `filePaths.includes: ["services/payment/**", "shared/lib/**"]`를 설정하고, 다른 서비스 파이프라인도 동일하게 각각 서비스 경로와 shared/lib/**를 포함한다  
-C) 단일 파이프라인에 조건 분기를 추가한다  
-D) GitHub Actions의 path filter를 사용하고 CodePipeline은 GitHub Actions 완료 후 시작한다  
+A) GitHub Actions의 path filter를 사용하고 CodePipeline은 GitHub Actions 완료 후 시작한다  
+B) 각 서비스 파이프라인에 Lambda Invoke Action을 추가해 변경 파일을 확인한다  
+C) payment-pipeline의 트리거에 `filePaths.includes: ["services/payment/**", "shared/lib/**"]`를 설정하고, 다른 서비스 파이프라인도 동일하게 각각 서비스 경로와 shared/lib/**를 포함한다  
+D) 단일 파이프라인에 조건 분기를 추가한다  
 
-**정답: B**  
-해설: V2 filePaths 필터를 각 서비스 파이프라인에 독립적으로 설정하는 것이 표준이다. `shared/lib/**`를 모든 서비스 파이프라인의 includes에 추가하면, shared/lib 변경 시 모든 서비스 파이프라인이 동시에 시작된다. 각 파이프라인이 독립적이므로 하나가 실패해도 다른 서비스에 영향 없다. A는 불필요한 실행을 먼저 시작한 후 중단하는 비효율적 방식이다.
+**정답: C**  
+해설: V2 filePaths 필터를 각 서비스 파이프라인에 독립적으로 설정하는 것이 표준이다. `shared/lib/**`를 모든 서비스 파이프라인의 includes에 추가하면, shared/lib 변경 시 모든 서비스 파이프라인이 동시에 시작된다. 각 파이프라인이 독립적이므로 하나가 실패해도 다른 서비스에 영향 없다. B는 불필요한 실행을 먼저 시작한 후 중단하는 비효율적 방식이다.
 
 ---
 
@@ -576,10 +576,10 @@ D) Stage의 beforeEntry 조건에 CloudWatch Alarm Rule Provider를 설정하고
 
 **문제 7.** V2 Pipeline에서 지원하는 트리거 이벤트 유형 중 지원하지 않는 것은?
 
-A) git push to specific branch with file path filter  
+A) git push with commit message containing a specific keyword  
 B) git tag push with pattern matching  
-C) pull request opened or updated  
-D) git push with commit message containing a specific keyword  
+C) git push to specific branch with file path filter  
+D) pull request opened or updated  
 
-**정답: D**  
-해설: V2 트리거는 (A) 브랜치 패턴 + 파일 경로 패턴, (B) 태그 패턴, (C) PR 이벤트(OPEN, UPDATED, CLOSED)를 지원한다. 커밋 메시지 내용(D)을 기반으로 트리거하는 기능은 CodePipeline V2에서 지원하지 않는다. 커밋 메시지 기반 트리거가 필요하면 Lambda가 push 이벤트를 받아 메시지를 파싱한 후 조건부로 `start-pipeline-execution`을 호출하는 커스텀 트리거 패턴이 필요하다.
+**정답: A**  
+해설: V2 트리거는 (C) 브랜치 패턴 + 파일 경로 패턴, (B) 태그 패턴, (D) PR 이벤트(OPEN, UPDATED, CLOSED)를 지원한다. 커밋 메시지 내용(A)을 기반으로 트리거하는 기능은 CodePipeline V2에서 지원하지 않는다. 커밋 메시지 기반 트리거가 필요하면 Lambda가 push 이벤트를 받아 메시지를 파싱한 후 조건부로 `start-pipeline-execution`을 호출하는 커스텀 트리거 패턴이 필요하다.

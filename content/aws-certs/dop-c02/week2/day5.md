@@ -117,13 +117,13 @@ A는 권한 분리 안 됨(if 분기는 workflow 코드 수정으로 우회 가�
 **문제 3.**
 "CodeArtifact의 인증 토큰이 빌드 중간에 만료되어 빌드가 실패한다." 가장 적절한 해결은?
 
-A) 토큰 수명을 1년으로 변경
-B) `aws codeartifact login`을 빌드의 pre_build 단계에 두고 토큰 수명(최대 12h) 내에 빌드 완료. 장시간 빌드라면 단계마다 재발급, 또는 빌드 자체를 분할·병렬화
+A) `aws codeartifact login`을 빌드의 pre_build 단계에 두고 토큰 수명(최대 12h) 내에 빌드 완료. 장시간 빌드라면 단계마다 재발급, 또는 빌드 자체를 분할·병렬화
+B) 토큰 수명을 1년으로 변경
 C) 빌드를 수동으로 분할
 D) 외부 npmjs.com 직접 사용
 
-**정답: B**
-해설: CodeArtifact 인증 토큰의 최대 수명은 **12시간**(기본 12시간, 단축 가능하지만 연장 불가). 빌드 시작 시점에 갱신하고, 장시간 빌드면 단계별 갱신. A는 12시간 한계를 무시한 잘못된 보기, C는 자동화 부재, D는 CodeArtifact를 도입한 의도(보안·재현성) 자체를 부정.
+**정답: A**
+해설: CodeArtifact 인증 토큰의 최대 수명은 **12시간**(기본 12시간, 단축 가능하지만 연장 불가). 빌드 시작 시점에 갱신하고, 장시간 빌드면 단계별 갱신. B는 12시간 한계를 무시한 잘못된 보기, C는 자동화 부재, D는 CodeArtifact를 도입한 의도(보안·재현성) 자체를 부정.
 
 > CodeArtifact 토큰이 짧은 이유는 **노출 시 피해 최소화** 원칙이다. 빌드 로그에 토큰이 실수로 찍히거나, 빌드 컨테이너 메모리가 dump 되어도 12시간 후엔 무력화된다. 같은 사상으로 STS AssumeRole 토큰도 기본 1시간이고, AWS Signer 서명 만료도 12개월 기본값. 시험에서 "토큰 수명 늘리기"는 거의 항상 함정.
 
@@ -147,13 +147,13 @@ D) S3에 수동으로 백업
 **문제 5.**
 Lambda 함수의 코드 변조 위협이 우려된다. 가장 적절한 방어는?
 
-A) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + KMS 키 정책으로 Profile 사용 권한 분리
-B) Layer만 사용
-C) S3 버전 관리만 활성화
-D) Reserved Concurrency 설정
+A) Reserved Concurrency 설정
+B) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + KMS 키 정책으로 Profile 사용 권한 분리
+C) Layer만 사용
+D) S3 버전 관리만 활성화
 
-**정답: A**
-해설: 서명 + Enforce가 변조 방어의 정공법. 추가로 ① **Signer Profile 자체의 권한**을 KMS 키 정책으로 분리(빌드 봇만 서명 가능, 개발자는 못 함) ② **Profile version**을 명시적으로 `allowed-publishers`에 등록 ③ 만료 갱신 시 신규 version ARN 추가. C(S3 버전 관리)는 변경 추적이지 변조 검증이 아님(공격자가 S3 write 권한을 얻으면 새 버전도 변조 가능). D는 동시성 제어로 보안과 무관.
+**정답: B**
+해설: 서명 + Enforce가 변조 방어의 정공법. 추가로 ① **Signer Profile 자체의 권한**을 KMS 키 정책으로 분리(빌드 봇만 서명 가능, 개발자는 못 함) ② **Profile version**을 명시적으로 `allowed-publishers`에 등록 ③ 만료 갱신 시 신규 version ARN 추가. D(S3 버전 관리)는 변경 추적이지 변조 검증이 아님(공격자가 S3 write 권한을 얻으면 새 버전도 변조 가능). A는 동시성 제어로 보안과 무관.
 
 > Lambda 서명 검증은 **배포 시점**에 일어난다. 한 번 검증된 코드는 함수가 실행될 때마다 다시 검증하지 않는다. 따라서 ① 배포 후 함수 환경의 메모리에 직접 코드를 주입하는 공격(RCE 후 monkey patch)은 서명으로 막을 수 없다. 그건 GuardDuty Lambda Protection + Lambda execution environment의 read-only `/var/task`로 막는다. 서명은 "**누가 배포했는가**"를 검증하는 게이트지 "**런타임에 무엇이 실행되는가**"를 검증하는 게이트가 아니다.
 
@@ -163,11 +163,11 @@ D) Reserved Concurrency 설정
 "우리는 GitHub Enterprise 사용자다. AWS와 통합하는 가장 보안성 높은 인증 방식은?"
 
 A) PAT(Personal Access Token)를 AWS Secrets Manager에 저장
-B) AWS CodeStar Connections + OAuth (사람 인증)
-C) AWS IAM OIDC Provider 등록 + GitHub Actions의 OIDC 페더레이션
+B) AWS IAM OIDC Provider 등록 + GitHub Actions의 OIDC 페더레이션
+C) AWS CodeStar Connections + OAuth (사람 인증)
 D) IAM User 키 발급
 
-**정답: C**
+**정답: B**
 해설: OIDC가 **장기 자격 증명 제거의 표준**이다. ① PAT는 사람이 들고 있는 키 → 노출 위험 ② CodeStar Connections는 CodePipeline의 source 인증에는 적합하지만 workflow 자체의 자격 증명은 OIDC ③ IAM User access key는 정적 자격증명. OIDC는 ① 단명 토큰(1시간) ② sub 조건으로 세분화 ③ 키 관리 없음.
 
 > OIDC(OpenID Connect)는 OAuth 2.0 위에 만들어진 ID 토큰 표준이다. GitHub Actions는 매 workflow run마다 `actions/runner` 안에서 OIDC ID 토큰을 발급받고, AWS STS의 `AssumeRoleWithWebIdentity` API에 전달한다. STS는 토큰의 서명을 GitHub의 JWKS(`https://token.actions.githubusercontent.com/.well-known/jwks`)로 검증하고, claim 조건이 trust policy와 일치하면 임시 자격증명 발급. GitLab, Bitbucket Pipelines, CircleCI, Jenkins도 OIDC 토큰 발급을 지원하면 같은 패턴으로 통합 가능하다.
@@ -177,13 +177,13 @@ D) IAM User 키 발급
 **문제 7.**
 "PR 단계에서 시크릿 누출을 사전 차단하려면?"
 
-A) GitHub Secret Scanning + Push Protection + git-secrets pre-commit hook + Secrets Manager로 시크릿 일원화
-B) 매주 사람이 수동 검토
-C) Public 저장소만 검사
-D) 누출 후 Secrets Manager로 회전
+A) 매주 사람이 수동 검토
+B) 누출 후 Secrets Manager로 회전
+C) GitHub Secret Scanning + Push Protection + git-secrets pre-commit hook + Secrets Manager로 시크릿 일원화
+D) Public 저장소만 검사
 
-**정답: A**
-해설: 다층 방어가 답. ① **IDE/Local**: git-secrets가 AWS 키 패턴(`AKIA[A-Z0-9]{16}`)을 commit 전에 차단 ② **Push**: GitHub Push Protection이 30+ provider 키를 push 시점에 거부 ③ **저장소**: Secret Scanning이 기존 commit도 스캔 ④ **빌드/런타임**: Secrets Manager에 저장, buildspec에서 `env.secrets-manager`로 참조 → 코드에 시크릿 자체가 없어지는 구조. D는 reactive — 누출 후 회전은 필수지만 사전 차단이 먼저.
+**정답: C**
+해설: 다층 방어가 답. ① **IDE/Local**: git-secrets가 AWS 키 패턴(`AKIA[A-Z0-9]{16}`)을 commit 전에 차단 ② **Push**: GitHub Push Protection이 30+ provider 키를 push 시점에 거부 ③ **저장소**: Secret Scanning이 기존 commit도 스캔 ④ **빌드/런타임**: Secrets Manager에 저장, buildspec에서 `env.secrets-manager`로 참조 → 코드에 시크릿 자체가 없어지는 구조. B는 reactive — 누출 후 회전은 필수지만 사전 차단이 먼저.
 
 > 🎯 **시나리오**: 한 회사가 PR 단계 시크릿 스캔을 켜고 1개월 동안 모은 데이터를 보니, push protection이 차단한 키 중 47%가 **테스트용 더미 키였지만 형식상 AWS 키 패턴과 일치**해서 차단됐다. 이때 해결책은 두 가지 — ① regex 패턴을 조정해 더미 prefix 제외 ② 더미 키도 실수로 진짜 키와 섞일 수 있으니 차라리 모든 키를 Secrets Manager로 통일. **현실 운영에서는 정답이 후자**다. 시험에서도 "shift left + 일원화"가 동시에 필요한 경우 답이 갈린다.
 
@@ -268,10 +268,10 @@ notation sign 123.dkr.ecr.ap-northeast-2.amazonaws.com/myapp:v1.0 \
 **문제 12.**
 한 회사가 "OIDC 페더레이션이 너무 복잡하다"는 이유로 GitHub Actions에 IAM User access key를 다시 박으려 한다. 보안 컨설턴트로서 가장 적절한 대응은?
 
-A) IAM User로 돌아간다
+A) 아무것도 안 함
 B) OIDC trust policy 와일드카드 함정과 sub 클레임 표준 패턴을 문서화 + `aws-actions/configure-aws-credentials` v4 예제 + Required Reviewers + role-session-name 명시로 CloudTrail 추적성 강화. IAM User로 회귀는 절대 불가
 C) 외부 컨설팅
-D) 아무것도 안 함
+D) IAM User로 돌아간다
 
 **정답: B**
 해설: IAM User access key 회귀는 **명확한 보안 후퇴**다. 보안 사고의 가장 흔한 원인이 GitHub 저장소에 실수로 push 된 access key. OIDC가 복잡해 보이는 이유는 보통 ① trust policy의 sub 조건 작성법 ② Role chaining ③ AssumeRole vs AssumeRoleWithWebIdentity 구분 — 모두 문서화로 해결 가능. 표준 예제:

@@ -466,24 +466,24 @@ ECS 배포 자동화에서는 두 배포 모드의 파일 형식 차이가 갈�
 
 **문제 1.** ECS Blue/Green 배포에서 CodeBuild가 출력해야 하는 파일 조합은?
 
-A) imagedefinitions.json만
-B) taskdef.json + appspec.yaml + imageDetail.json (이미지 URI는 taskdef.json에 `<IMAGE1_NAME>` 플레이스홀더)
+A) taskdef.json + appspec.yaml + imageDetail.json (이미지 URI는 taskdef.json에 `<IMAGE1_NAME>` 플레이스홀더)
+B) template.yaml + parameters.json
 C) buildspec.yml + Dockerfile
-D) template.yaml + parameters.json
+D) imagedefinitions.json만
 
-**정답: B**
+**정답: A**
 해설: Blue/Green 배포(CodeDeploy ECS Provider)는 세 파일이 필요하다. `taskdef.json`에서 컨테이너 이미지 URI 자리에 `<IMAGE1_NAME>` 플레이스홀더를 사용하고, `imageDetail.json`에 실제 이미지 URI를 담는다. `appspec.yaml`은 CodeDeploy 배포 훅(BeforeInstall, AfterInstall 등)과 ALB 설정을 정의한다. Rolling 배포는 `imagedefinitions.json` 하나만 필요하다.
 
 ---
 
 **문제 2.** ECS Service Auto Scaling에서 "평일 오전 9시에 최소 Task 수를 10개로, 오후 6시에 다시 2개로 줄이는" 요구사항을 구현하는 방법은?
 
-A) CloudWatch Alarm으로 시간별 알람 생성
-B) Application Auto Scaling의 Scheduled Action으로 cron 스케줄 설정
-C) Lambda를 매시간 실행해 update-service 호출
-D) ECS Service의 desiredCount를 매일 수동 변경
+A) ECS Service의 desiredCount를 매일 수동 변경
+B) Lambda를 매시간 실행해 update-service 호출
+C) Application Auto Scaling의 Scheduled Action으로 cron 스케줄 설정
+D) CloudWatch Alarm으로 시간별 알람 생성
 
-**정답: B**
+**정답: C**
 해설: Scheduled Action이 이 요구사항의 정확한 도구다. `cron(0 0 * * MON-FRI *)` (UTC 00:00 = KST 09:00)에 MinCapacity=10, `cron(0 9 * * MON-FRI *)` (UTC 09:00 = KST 18:00)에 MinCapacity=2. Target Tracking과 Scheduled Action을 함께 사용하면 Scheduled Action이 MinCapacity를 높여서 최소 Task 수를 보장하고, Target Tracking이 그 위에서 실제 부하에 맞게 추가 스케일링을 담당한다.
 
 ---
@@ -538,13 +538,13 @@ D) aws ecs run-task
 
 **문제 7.** ECS Fargate Spot Task가 갑자기 회수될 때 결제 트랜잭션 손실을 방지하는 설계는?
 
-A) Fargate Spot 대신 On-Demand만 사용
-B) SIGTERM 수신 시 새 요청 거부 + 진행 중인 트랜잭션 완료 후 종료하는 graceful shutdown 로직 구현 + DB 트랜잭션은 ACID 보장으로 자동 롤백
-C) Task 종료 전 데이터를 로컬 디스크에 저장
-D) CloudWatch Events로 Spot 회수 감지 후 수동 복구
+A) CloudWatch Events로 Spot 회수 감지 후 수동 복구
+B) Fargate Spot 대신 On-Demand만 사용
+C) SIGTERM 수신 시 새 요청 거부 + 진행 중인 트랜잭션 완료 후 종료하는 graceful shutdown 로직 구현 + DB 트랜잭션은 ACID 보장으로 자동 롤백
+D) Task 종료 전 데이터를 로컬 디스크에 저장
 
-**정답: B**
-해설: Fargate Spot 회수 2분 전 SIGTERM이 ECS Agent를 통해 컨테이너에 전달된다. 애플리케이션이 SIGTERM을 처리해서 (1) 새 HTTP 요청에 503 응답 → 로드 밸런서가 다른 Task로 라우팅, (2) 진행 중인 트랜잭션 최대 25초(stopTimeout 30초 - 5초 마진) 동안 완료 대기, (3) DB 트랜잭션은 RDBMS의 ACID 보장으로 완료되거나 자동 롤백된다. 로컬 디스크(C)는 Task 종료 시 사라지므로 영속성이 없다.
+**정답: C**
+해설: Fargate Spot 회수 2분 전 SIGTERM이 ECS Agent를 통해 컨테이너에 전달된다. 애플리케이션이 SIGTERM을 처리해서 (1) 새 HTTP 요청에 503 응답 → 로드 밸런서가 다른 Task로 라우팅, (2) 진행 중인 트랜잭션 최대 25초(stopTimeout 30초 - 5초 마진) 동안 완료 대기, (3) DB 트랜잭션은 RDBMS의 ACID 보장으로 완료되거나 자동 롤백된다. 로컬 디스크(D)는 Task 종료 시 사라지므로 영속성이 없다.
 
 ---
 

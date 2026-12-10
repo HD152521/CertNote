@@ -234,14 +234,14 @@ WebInstance:
 
 **문제 1.** 한 회사가 200개 마이크로서비스 인프라를 단일 CloudFormation Stack에 담아 운영 중이다. 한 서비스의 IAM 변경 때문에 전체 Stack이 UPDATE_IN_PROGRESS로 30분간 묶이는 문제를 가장 적절히 해결하려면?
 
-A) Nested Stack으로 자식 50개를 만든다
-B) 도메인별로 Stack을 쪼개고 Cross-Stack Export/Import로 연결한다
-C) Terraform으로 마이그레이션
-D) Stack Policy로 변경 차단
+A) Stack Policy로 변경 차단
+B) Nested Stack으로 자식 50개를 만든다
+C) 도메인별로 Stack을 쪼개고 Cross-Stack Export/Import로 연결한다
+D) Terraform으로 마이그레이션
 
-**정답: B**
+**정답: C**
 
-해설: Nested Stack은 자식이 늘어도 부모 Stack 한 트랜잭션 안에서 평가되므로 문제(변경 영향 격리 부재)가 해결되지 않는다. Cross-Stack은 독립 라이프사이클을 가져 한 서비스 변경이 다른 서비스 배포를 막지 않는다. 결합도-응집도 원칙의 적용. Terraform 마이그레이션(C)은 비용이 크고 본질을 해결하지 않으며 CFN의 거버넌스 자산(StackSets, Service Catalog)을 잃는다. Stack Policy(D)는 변경 보호이지 격리 도구가 아니다.
+해설: Nested Stack은 자식이 늘어도 부모 Stack 한 트랜잭션 안에서 평가되므로 문제(변경 영향 격리 부재)가 해결되지 않는다. Cross-Stack은 독립 라이프사이클을 가져 한 서비스 변경이 다른 서비스 배포를 막지 않는다. 결합도-응집도 원칙의 적용. Terraform 마이그레이션(D)은 비용이 크고 본질을 해결하지 않으며 CFN의 거버넌스 자산(StackSets, Service Catalog)을 잃는다. Stack Policy(A)는 변경 보호이지 격리 도구가 아니다.
 
 ---
 
@@ -261,13 +261,13 @@ D) Export가 자동 잠금 해제됨
 **문제 3.** 다음 중 `'{{resolve:secretsmanager:prod/db:SecretString:password}}'` 동적 참조에 대해 옳은 설명은?
 
 A) Secrets Manager 회전 시 RDS 비밀번호가 자동으로 동기화된다
-B) Drift Detection이 시크릿 값 변경을 자동 감지한다
-C) Stack 배포 시점에 CloudFormation Service Role이 GetSecretValue 호출로 fetch해 주입하고, 템플릿/ChangeSet에는 평문이 남지 않는다
-D) S3에 저장된 템플릿 안에 복호화된 평문이 저장된다
+B) S3에 저장된 템플릿 안에 복호화된 평문이 저장된다
+C) Drift Detection이 시크릿 값 변경을 자동 감지한다
+D) Stack 배포 시점에 CloudFormation Service Role이 GetSecretValue 호출로 fetch해 주입하고, 템플릿/ChangeSet에는 평문이 남지 않는다
 
-**정답: C**
+**정답: D**
 
-해설: 동적 참조는 fetch 메커니즘. Stack 생성/업데이트 시점에 외부 서비스에서 가져와 임시 주입한다. 회전 동기화(A)는 별도 `SecretTargetAttachment` + 회전 Lambda가 필요. Drift Detection(B)은 템플릿의 `'{{resolve:...}}'` 문자열만 비교하므로 시크릿 값 변경 못 잡음 — EventBridge로 회전 이벤트 잡는 게 표준. 평문이 절대 템플릿/ChangeSet/S3에 저장되지 않는다는 게 동적 참조의 핵심 보안 이점.
+해설: 동적 참조는 fetch 메커니즘. Stack 생성/업데이트 시점에 외부 서비스에서 가져와 임시 주입한다. 회전 동기화(A)는 별도 `SecretTargetAttachment` + 회전 Lambda가 필요. Drift Detection(C)은 템플릿의 `'{{resolve:...}}'` 문자열만 비교하므로 시크릿 값 변경 못 잡음 — EventBridge로 회전 이벤트 잡는 게 표준. 평문이 절대 템플릿/ChangeSet/S3에 저장되지 않는다는 게 동적 참조의 핵심 보안 이점.
 
 ---
 
@@ -286,14 +286,14 @@ D) 둘 다 동일한 시점에 평가됨
 
 **문제 5.** RDS prod 인스턴스를 보호하기 위해 다음 중 가장 완전한 조합은?
 
-A) DeletionPolicy: Retain만
-B) Termination Protection만
-C) DeletionPolicy: Snapshot + UpdateReplacePolicy: Snapshot + Stack Policy로 Replace/Delete Deny + Termination Protection
-D) IAM 정책으로 RDS DeleteDBInstance 거부
+A) IAM 정책으로 RDS DeleteDBInstance 거부
+B) DeletionPolicy: Snapshot + UpdateReplacePolicy: Snapshot + Stack Policy로 Replace/Delete Deny + Termination Protection
+C) Termination Protection만
+D) DeletionPolicy: Retain만
 
-**정답: C**
+**정답: B**
 
-해설: 네 가지가 모두 다른 시점에 작동. DeletionPolicy는 Stack 삭제 시, UpdateReplacePolicy는 속성 변경에 의한 교체 시(예: Engine 변경), Stack Policy는 Update API 진입 시점, Termination Protection은 DeleteStack API 호출 자체를 차단. 단일 정책으로는 우회 경로가 항상 존재. defense in depth 원칙. A는 Engine 변경 교체에 약함, B는 update 보호 없음, D는 Stack을 통한 변경에 약함(CFN이 IAM 우회).
+해설: 네 가지가 모두 다른 시점에 작동. DeletionPolicy는 Stack 삭제 시, UpdateReplacePolicy는 속성 변경에 의한 교체 시(예: Engine 변경), Stack Policy는 Update API 진입 시점, Termination Protection은 DeleteStack API 호출 자체를 차단. 단일 정책으로는 우회 경로가 항상 존재. defense in depth 원칙. D는 Engine 변경 교체에 약함, C는 update 보호 없음, A는 Stack을 통한 변경에 약함(CFN이 IAM 우회).
 
 ---
 

@@ -258,27 +258,27 @@ ElastiCache는 단순해 보이지만 **엔진 선택(Redis vs Memcached) → �
 
 **문제 1.** 한 게임 회사가 실시간 글로벌 리더보드를 구현하려 한다. 1억 명의 점수를 실시간 정렬하고 특정 유저의 순위를 ms 단위에 조회해야 한다. 가장 적합한 도구는?
 
-A) ElastiCache Memcached + 클라이언트 측 정렬
-B) ElastiCache Redis Sorted Set (ZADD/ZREVRANK)
+A) ElastiCache Redis Sorted Set (ZADD/ZREVRANK)
+B) ElastiCache Memcached + 클라이언트 측 정렬
 C) DynamoDB GSI
 D) Aurora MySQL + ORDER BY
 
-**정답: B**
+**정답: A**
 
-해설: Redis Sorted Set은 정확히 이 유스케이스를 위해 설계된 자료구조다. ZADD는 O(log N), ZREVRANK/ZRANGE도 O(log N) — 1억 데이터에서도 약 27회의 비교로 처리. 내부적으로 skip list + hash table을 동시 유지해 정렬과 키 조회 양쪽이 빠르다. A) Memcached는 자료구조 없음, 클라이언트로 전체 가져와 정렬하면 비현실적. C) DynamoDB GSI는 N+1 쿼리와 throughput 비용이 큼. D) Aurora ORDER BY는 1억 row 정렬이 분 단위.
+해설: Redis Sorted Set은 정확히 이 유스케이스를 위해 설계된 자료구조다. ZADD는 O(log N), ZREVRANK/ZRANGE도 O(log N) — 1억 데이터에서도 약 27회의 비교로 처리. 내부적으로 skip list + hash table을 동시 유지해 정렬과 키 조회 양쪽이 빠르다. B) Memcached는 자료구조 없음, 클라이언트로 전체 가져와 정렬하면 비현실적. C) DynamoDB GSI는 N+1 쿼리와 throughput 비용이 큼. D) Aurora ORDER BY는 1억 row 정렬이 분 단위.
 
 ---
 
 **문제 2.** Lazy Loading 캐싱 전략의 가장 큰 단점은?
 
-A) 모든 데이터가 캐시에 저장되어 메모리 부족
-B) Cache miss 시 첫 요청 latency가 길고, DB 갱신 시 stale data 위험
-C) 구현이 복잡함
+A) 구현이 복잡함
+B) 모든 데이터가 캐시에 저장되어 메모리 부족
+C) Cache miss 시 첫 요청 latency가 길고, DB 갱신 시 stale data 위험
 D) Multi-AZ에서 동작하지 않음
 
-**정답: B**
+**정답: C**
 
-해설: Lazy Loading은 ① cold miss로 첫 요청이 느림 ② 캐시 외부에서 DB가 갱신되면 캐시는 모르므로 stale data 반환. A는 반대 — Lazy Loading은 조회된 데이터만 저장하므로 메모리 효율은 오히려 좋다. C도 반대 — 구현은 가장 단순. D는 무관. 해결책: TTL 짧게 + 이벤트 기반 무효화 + write-through 결합.
+해설: Lazy Loading은 ① cold miss로 첫 요청이 느림 ② 캐시 외부에서 DB가 갱신되면 캐시는 모르므로 stale data 반환. B는 반대 — Lazy Loading은 조회된 데이터만 저장하므로 메모리 효율은 오히려 좋다. A도 반대 — 구현은 가장 단순. D는 무관. 해결책: TTL 짧게 + 이벤트 기반 무효화 + write-through 결합.
 
 ---
 
@@ -299,35 +299,35 @@ D) S3에 세션 JSON 파일 저장
 
 A) Cluster Mode를 Disabled로 변경
 B) hash tag 사용 — 키를 `{user}:1`, `{user}:2` 식으로 변경해 같은 그룹은 동일 tag(`{user}`) 사용
-C) MGET 대신 GET을 N번 호출
-D) Memcached로 전환
+C) Memcached로 전환
+D) MGET 대신 GET을 N번 호출
 
 **정답: B**
 
-해설: Cluster Mode에서 multi-key 명령은 모든 키가 같은 슬롯에 있어야 한다. `{...}` 안의 부분만 해싱되는 hash tag로 같은 슬롯에 강제 배치 가능. 예: `cart:{user123}:item1`, `cart:{user123}:item2`는 둘 다 `user123` 해시로 같은 슬롯. A) Cluster Mode 해제는 메모리 확장성을 포기하는 큰 변경. C)는 작동하지만 round-trip 증가로 성능 저하 — pipelining으로 완화 가능하지만 hash tag 설계보다 덜 근본적인 해결이다. D)는 과도한 변경.
+해설: Cluster Mode에서 multi-key 명령은 모든 키가 같은 슬롯에 있어야 한다. `{...}` 안의 부분만 해싱되는 hash tag로 같은 슬롯에 강제 배치 가능. 예: `cart:{user123}:item1`, `cart:{user123}:item2`는 둘 다 `user123` 해시로 같은 슬롯. A) Cluster Mode 해제는 메모리 확장성을 포기하는 큰 변경. D)는 작동하지만 round-trip 증가로 성능 저하 — pipelining으로 완화 가능하지만 hash tag 설계보다 덜 근본적인 해결이다. C)는 과도한 변경.
 
 ---
 
 **문제 5.** 한 회사가 ElastiCache Redis 노드가 재시작될 때마다 캐시가 비어 DB로 트래픽 폭증이 일어나는 thundering herd를 겪는다. 다음 중 도움이 되지 않는 것은?
 
-A) Multi-AZ 활성화 (replica로 페일오버, 캐시 유지)
-B) AOF 영속성 활성화 (재시작 후 복원)
-C) Application 측 single-flight 패턴 (한 키당 동시 DB 조회 1개로 제한)
-D) Memcached로 전환
+A) AOF 영속성 활성화 (재시작 후 복원)
+B) Application 측 single-flight 패턴 (한 키당 동시 DB 조회 1개로 제한)
+C) Memcached로 전환
+D) Multi-AZ 활성화 (replica로 페일오버, 캐시 유지)
 
-**정답: D**
+**정답: C**
 
-해설: D는 오히려 악화 — Memcached는 영속성 없음, Multi-AZ 없음. 재시작 시 캐시 전부 손실되어 thundering herd가 더 심해진다. A) Multi-AZ는 primary 다운 시 replica로 즉시 페일오버해 캐시 유지(가장 직접적 해결책). B) AOF는 재시작 후 복원 가능(단 ElastiCache는 AOF 제한적 — Multi-AZ replica 권장). C) single-flight은 어떤 캐시든 효과적인 application-level 방어.
+해설: C는 오히려 악화 — Memcached는 영속성 없음, Multi-AZ 없음. 재시작 시 캐시 전부 손실되어 thundering herd가 더 심해진다. D) Multi-AZ는 primary 다운 시 replica로 즉시 페일오버해 캐시 유지(가장 직접적 해결책). A) AOF는 재시작 후 복원 가능(단 ElastiCache는 AOF 제한적 — Multi-AZ replica 권장). B) single-flight은 어떤 캐시든 효과적인 application-level 방어.
 
 ---
 
 **문제 6.** Redis와 Memcached의 차이로 옳지 않은 것은?
 
-A) Redis는 데이터 영속성을 지원하지만 Memcached는 미지원
-B) Redis는 다양한 데이터 구조(List, Hash, Set, Sorted Set 등)를 지원
-C) Memcached는 멀티스레드, Redis는 단일 스레드 이벤트 루프
-D) Memcached는 Multi-AZ 자동 페일오버를 지원
+A) Memcached는 Multi-AZ 자동 페일오버를 지원
+B) Memcached는 멀티스레드, Redis는 단일 스레드 이벤트 루프
+C) Redis는 다양한 데이터 구조(List, Hash, Set, Sorted Set 등)를 지원
+D) Redis는 데이터 영속성을 지원하지만 Memcached는 미지원
 
-**정답: D**
+**정답: A**
 
-해설: Memcached는 Multi-AZ를 지원하지 않는다. 클러스터링은 가능하지만 자동 페일오버 없음 — 노드 다운 시 클라이언트가 재해싱(consistent hashing). A)B)C)는 모두 옳다. ElastiCache 시험 문제는 거의 항상 "Multi-AZ/영속성/복잡한 자료구조 → Redis" 매핑을 묻는다.
+해설: Memcached는 Multi-AZ를 지원하지 않는다. 클러스터링은 가능하지만 자동 페일오버 없음 — 노드 다운 시 클라이언트가 재해싱(consistent hashing). D)C)B)는 모두 옳다. ElastiCache 시험 문제는 거의 항상 "Multi-AZ/영속성/복잡한 자료구조 → Redis" 매핑을 묻는다.

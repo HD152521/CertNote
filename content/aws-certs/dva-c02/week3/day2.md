@@ -325,13 +325,13 @@ Lambda의 세 가지 호출 방식 — 동기, 비동기, ESM — 은 각각 다
 
 **문제 1.** Lambda ESM(Event Source Mapping)에서 SQS와의 통합을 올바르게 설명한 것은?
 
-A) SQS가 새 메시지를 Lambda에 직접 푸시한다  
-B) Lambda 서비스가 SQS를 롱 폴링하여 메시지를 배치로 가져온다  
-C) S3처럼 비동기 호출 방식으로 동작한다  
-D) SQS FIFO 큐는 Lambda와 통합할 수 없다  
+A) SQS FIFO 큐는 Lambda와 통합할 수 없다  
+B) SQS가 새 메시지를 Lambda에 직접 푸시한다  
+C) Lambda 서비스가 SQS를 롱 폴링하여 메시지를 배치로 가져온다  
+D) S3처럼 비동기 호출 방식으로 동작한다  
 
-**정답: B**  
-해설: SQS ESM에서 Lambda 서비스가 능동적으로 SQS를 폴링(최대 20초 롱 폴링)해 메시지를 가져온다. SQS가 Lambda를 직접 호출하는 게 아니다. A는 틀렸다 — SQS는 push 방식이 아니다. C는 틀렸다 — ESM은 비동기 호출과 다른 범주다. D는 틀렸다 — FIFO 큐도 지원하며, 메시지 그룹 ID 단위로 순서를 보장한다.
+**정답: C**  
+해설: SQS ESM에서 Lambda 서비스가 능동적으로 SQS를 폴링(최대 20초 롱 폴링)해 메시지를 가져온다. SQS가 Lambda를 직접 호출하는 게 아니다. B는 틀렸다 — SQS는 push 방식이 아니다. D는 틀렸다 — ESM은 비동기 호출과 다른 범주다. A는 틀렸다 — FIFO 큐도 지원하며, 메시지 그룹 ID 단위로 순서를 보장한다.
 
 ---
 
@@ -349,37 +349,37 @@ D) Kinesis가 해당 샤드를 자동으로 분할한다
 
 **문제 3.** S3에 파일이 업로드될 때 Lambda가 처리 후 같은 버킷에 결과를 저장하면 무한 루프가 발생한다. 가장 적절한 해결책은?
 
-A) Lambda 함수의 타임아웃을 1초로 설정한다  
+A) S3 이벤트 알림 대신 EventBridge만 사용한다  
 B) 처리 결과를 다른 S3 버킷에 저장하거나 prefix/suffix 필터를 사용한다  
-C) S3 이벤트 알림 대신 EventBridge만 사용한다  
-D) Lambda 예약 동시성을 1로 설정한다  
+C) Lambda 예약 동시성을 1로 설정한다  
+D) Lambda 함수의 타임아웃을 1초로 설정한다  
 
 **정답: B**  
-해설: 가장 확실한 해결책은 입력 버킷과 출력 버킷을 분리하는 것이다. 분리가 어렵다면 S3 이벤트 알림에서 prefix/suffix 필터를 설정해 특정 경로(예: `input/`)의 파일만 트리거하고 결과는 다른 경로(`output/`)에 저장한다. A는 근본 해결이 아니다. C는 EventBridge를 써도 같은 버킷 쓰기 이벤트가 발생하면 동일한 문제가 생긴다. D는 동시성이 1이어도 루프는 계속 발생한다.
+해설: 가장 확실한 해결책은 입력 버킷과 출력 버킷을 분리하는 것이다. 분리가 어렵다면 S3 이벤트 알림에서 prefix/suffix 필터를 설정해 특정 경로(예: `input/`)의 파일만 트리거하고 결과는 다른 경로(`output/`)에 저장한다. D는 근본 해결이 아니다. A는 EventBridge를 써도 같은 버킷 쓰기 이벤트가 발생하면 동일한 문제가 생긴다. C는 동시성이 1이어도 루프는 계속 발생한다.
 
 ---
 
 **문제 4.** Lambda 비동기 호출에서 Destinations(대상)이 DLQ보다 권장되는 이유는?
 
-A) Destinations가 더 빠르고 비용이 낮다  
+A) DLQ는 SQS만 지원하고 Destinations는 모든 서비스를 지원한다  
 B) Destinations는 성공/실패 모두 처리하며 SQS·SNS·EventBridge·Lambda를 대상으로 지원하고, 풍부한 메타데이터를 포함한다  
-C) DLQ는 SQS만 지원하고 Destinations는 모든 서비스를 지원한다  
+C) Destinations가 더 빠르고 비용이 낮다  
 D) Destinations는 재시도 횟수를 늘릴 수 있다  
 
 **정답: B**  
-해설: Destinations는 비동기 호출의 성공(OnSuccess)과 실패(OnFailure) 모두에 대응하며, 대상으로 SQS, SNS, EventBridge, Lambda를 지원한다. 또한 이벤트 페이로드만 전달하는 DLQ와 달리, 요청 컨텍스트, 응답, 에러 정보를 포함한 풍부한 메타데이터를 함께 전달해 디버깅이 쉽다. C는 틀렸다 — DLQ도 SNS를 지원한다.
+해설: Destinations는 비동기 호출의 성공(OnSuccess)과 실패(OnFailure) 모두에 대응하며, 대상으로 SQS, SNS, EventBridge, Lambda를 지원한다. 또한 이벤트 페이로드만 전달하는 DLQ와 달리, 요청 컨텍스트, 응답, 에러 정보를 포함한 풍부한 메타데이터를 함께 전달해 디버깅이 쉽다. A는 틀렸다 — DLQ도 SNS를 지원한다.
 
 ---
 
 **문제 5.** SQS ESM에서 배치 중 일부 메시지만 실패했을 때 성공한 메시지의 중복 처리를 방지하는 방법은?
 
 A) 함수에서 예외를 던지지 않는다  
-B) BatchSize를 1로 설정한다  
-C) `ReportBatchItemFailures`를 활성화하고 `batchItemFailures` 응답을 반환한다  
-D) DLQ를 설정하면 자동으로 처리된다  
+B) `ReportBatchItemFailures`를 활성화하고 `batchItemFailures` 응답을 반환한다  
+C) DLQ를 설정하면 자동으로 처리된다  
+D) BatchSize를 1로 설정한다  
 
-**정답: C**  
-해설: `FunctionResponseTypes`에 `ReportBatchItemFailures`를 설정하고, 함수가 실패한 메시지 ID를 `batchItemFailures` 목록으로 반환하면 Lambda가 그 메시지들만 재처리한다. 성공한 메시지들은 SQS에서 삭제된다. B는 동작하지만 처리량이 크게 줄어 비효율적이다. D는 틀렸다 — DLQ는 최종 실패 이벤트를 받는 곳이지, 배치 내 부분 실패를 처리하지 않는다.
+**정답: B**  
+해설: `FunctionResponseTypes`에 `ReportBatchItemFailures`를 설정하고, 함수가 실패한 메시지 ID를 `batchItemFailures` 목록으로 반환하면 Lambda가 그 메시지들만 재처리한다. 성공한 메시지들은 SQS에서 삭제된다. D는 동작하지만 처리량이 크게 줄어 비효율적이다. C는 틀렸다 — DLQ는 최종 실패 이벤트를 받는 곳이지, 배치 내 부분 실패를 처리하지 않는다.
 
 ---
 

@@ -2,13 +2,13 @@
   "aif-c01": {
     "total": 149,
     "counts": {
-      "C": 29,
-      "A": 29,
-      "D": 29,
-      "B": 62
+      "C": 37,
+      "A": 38,
+      "D": 37,
+      "B": 37
     },
-    "topLetter": "B",
-    "topCount": 62
+    "topLetter": "A",
+    "topCount": 38
   },
   "clf-c02": {
     "total": 153,
@@ -35,24 +35,24 @@
   "dop-c02": {
     "total": 709,
     "counts": {
-      "D": 75,
-      "B": 481,
-      "A": 77,
-      "C": 76
+      "D": 165,
+      "A": 167,
+      "C": 165,
+      "B": 212
     },
     "topLetter": "B",
-    "topCount": 481
+    "topCount": 212
   },
   "dva-c02": {
     "total": 533,
     "counts": {
-      "D": 86,
-      "B": 272,
-      "C": 88,
-      "A": 87
+      "D": 132,
+      "B": 134,
+      "C": 135,
+      "A": 132
     },
-    "topLetter": "B",
-    "topCount": 272
+    "topLetter": "C",
+    "topCount": 135
   },
   "linux-master-1": {
     "total": 580,
@@ -79,13 +79,13 @@
   "mla-c01": {
     "total": 253,
     "counts": {
-      "B": 178,
-      "D": 23,
-      "C": 23,
-      "A": 29
+      "D": 63,
+      "C": 63,
+      "A": 64,
+      "B": 63
     },
-    "topLetter": "B",
-    "topCount": 178
+    "topLetter": "A",
+    "topCount": 64
   },
   "mls-c01": {
     "total": 303,
@@ -101,24 +101,24 @@
   "saa-c03": {
     "total": 466,
     "counts": {
-      "D": 56,
-      "A": 56,
-      "B": 287,
-      "C": 67
+      "D": 115,
+      "A": 116,
+      "B": 121,
+      "C": 114
     },
     "topLetter": "B",
-    "topCount": 287
+    "topCount": 121
   },
   "sap-c02": {
     "total": 632,
     "counts": {
-      "B": 433,
-      "C": 69,
-      "A": 65,
-      "D": 65
+      "D": 158,
+      "B": 158,
+      "C": 158,
+      "A": 158
     },
-    "topLetter": "B",
-    "topCount": 433
+    "topLetter": "A",
+    "topCount": 158
   },
   "scs-c03": {
     "total": 318,

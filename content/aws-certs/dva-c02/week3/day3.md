@@ -328,37 +328,37 @@ SAM의 `AutoPublishAlias`는 배포할 때마다 자동으로 버전을 발행�
 
 **문제 1.** Lambda 별칭(Alias)으로 카나리 배포를 할 때, 동시에 최대 몇 개의 버전으로 트래픽을 분산할 수 있는가?
 
-A) 1개  
-B) 2개  
-C) 5개  
-D) 제한 없음  
+A) 제한 없음  
+B) 5개  
+C) 2개  
+D) 1개  
 
-**정답: B**  
+**정답: C**  
 해설: Lambda 별칭의 가중치 기반 트래픽 분산은 정확히 2개 버전을 지원한다. 주 버전(AdditionalVersionWeights에 없는)과 보조 버전(AdditionalVersionWeights에 지정된) 하나다. 3개 이상으로 삼분할은 단일 별칭으로 불가능하며, 이 경우 Application Load Balancer의 가중치 라우팅이나 별도 구현이 필요하다.
 
 ---
 
 **문제 2.** Lambda 레이어에 대한 설명 중 틀린 것은?
 
-A) 하나의 함수에 최대 5개의 레이어를 연결할 수 있다  
-B) 레이어는 /opt 디렉토리에 마운트된다  
-C) 컨테이너 이미지로 배포된 함수에도 레이어를 사용할 수 있다  
-D) 다른 AWS 계정과 레이어를 공유할 수 있다  
+A) 레이어는 /opt 디렉토리에 마운트된다  
+B) 컨테이너 이미지로 배포된 함수에도 레이어를 사용할 수 있다  
+C) 다른 AWS 계정과 레이어를 공유할 수 있다  
+D) 하나의 함수에 최대 5개의 레이어를 연결할 수 있다  
 
-**정답: C**  
-해설: 컨테이너 이미지로 배포된 Lambda 함수는 레이어를 사용할 수 없다. 레이어는 ZIP 파일로 배포된 함수에서만 동작한다. 컨테이너 이미지를 사용할 때는 Dockerfile에 의존성을 직접 포함시켜야 한다. A는 맞다. B는 맞다 — Python은 `/opt/python`, Node.js는 `/opt/nodejs/node_modules`. D는 맞다 — `lambda:GetLayerVersion` 권한을 다른 계정에 부여하면 된다.
+**정답: B**  
+해설: 컨테이너 이미지로 배포된 Lambda 함수는 레이어를 사용할 수 없다. 레이어는 ZIP 파일로 배포된 함수에서만 동작한다. 컨테이너 이미지를 사용할 때는 Dockerfile에 의존성을 직접 포함시켜야 한다. D는 맞다. A는 맞다 — Python은 `/opt/python`, Node.js는 `/opt/nodejs/node_modules`. C는 맞다 — `lambda:GetLayerVersion` 권한을 다른 계정에 부여하면 된다.
 
 ---
 
 **문제 3.** 다음 시나리오에서 가장 적합한 구성 관리 방법은? "여러 Lambda 함수가 같은 RDS 데이터베이스 비밀번호를 사용하며, 비밀번호는 90일마다 자동으로 교체되어야 한다."
 
-A) 각 함수의 환경 변수에 비밀번호를 직접 저장한다  
-B) AWS Secrets Manager에 저장하고 자동 로테이션을 활성화한다  
+A) AWS Secrets Manager에 저장하고 자동 로테이션을 활성화한다  
+B) 각 함수의 환경 변수에 비밀번호를 직접 저장한다  
 C) SSM Parameter Store Standard에 저장한다  
 D) S3 버킷에 암호화된 파일로 저장한다  
 
-**정답: B**  
-해설: 자동 로테이션은 Secrets Manager의 핵심 기능이다. Secrets Manager는 RDS, Redshift 등 주요 DB용 내장 로테이션 Lambda를 제공하며, 교차 계정 공유도 지원한다. A는 자동 로테이션 불가, 환경 변수 변경 시 함수 재배포 필요. C는 SSM Parameter Store는 자동 로테이션을 기본 지원하지 않는다(Secrets Manager와 통합하면 가능하지만 복잡). D는 직접 구현이 필요하고 감사 추적이 어렵다.
+**정답: A**  
+해설: 자동 로테이션은 Secrets Manager의 핵심 기능이다. Secrets Manager는 RDS, Redshift 등 주요 DB용 내장 로테이션 Lambda를 제공하며, 교차 계정 공유도 지원한다. B는 자동 로테이션 불가, 환경 변수 변경 시 함수 재배포 필요. C는 SSM Parameter Store는 자동 로테이션을 기본 지원하지 않는다(Secrets Manager와 통합하면 가능하지만 복잡). D는 직접 구현이 필요하고 감사 추적이 어렵다.
 
 ---
 
@@ -376,23 +376,23 @@ D) 64KB
 
 **문제 5.** CodeDeploy Lambda 배포 전략 중 "10분 간격으로 트래픽을 10%씩 늘려 100%에 도달"하는 것은?
 
-A) Canary10Percent5Minutes  
-B) Linear10PercentEvery1Minute  
-C) Linear10PercentEvery10Minutes  
-D) AllAtOnce  
+A) Linear10PercentEvery10Minutes  
+B) AllAtOnce  
+C) Linear10PercentEvery1Minute  
+D) Canary10Percent5Minutes  
 
-**정답: C**  
+**정답: A**  
 해설: `Linear10PercentEvery10Minutes`는 10분마다 10%씩 트래픽을 새 버전으로 이전하여 100분 후 100% 전환을 완료한다. `Canary` 전략은 처음 일부를 보내고 관찰 기간 후 나머지를 한 번에 전환한다. `Linear` 전략은 선형으로 점진적 증가한다. `AllAtOnce`는 즉시 100% 전환이다. 중요한 결제 서비스처럼 안전이 최우선인 경우 Linear 전략이 적합하다.
 
 ---
 
 **문제 6.** Lambda 함수에서 $LATEST 버전과 발행된 버전(예: 버전 3)의 차이는?
 
-A) $LATEST는 더 빠르게 실행된다  
-B) 버전 3은 코드, 메모리, 타임아웃, 환경 변수가 발행 시점에 고정되어 변경할 수 없다  
-C) $LATEST에는 Provisioned Concurrency를 설정할 수 있다  
-D) 버전 3은 시간이 지나면 자동으로 삭제된다  
+A) $LATEST에는 Provisioned Concurrency를 설정할 수 있다  
+B) 버전 3은 시간이 지나면 자동으로 삭제된다  
+C) $LATEST는 더 빠르게 실행된다  
+D) 버전 3은 코드, 메모리, 타임아웃, 환경 변수가 발행 시점에 고정되어 변경할 수 없다  
 
-**정답: B**  
-해설: 발행된 버전은 코드, 런타임, 메모리, 타임아웃, 환경 변수, 레이어 등 모든 구성이 발행 시점에 고정(불변)된다. $LATEST는 언제든 변경 가능하다. C는 반대 — Provisioned Concurrency는 $LATEST에 설정할 수 없고, 발행된 버전이나 별칭에만 설정 가능하다. D는 틀렸다 — 버전은 명시적으로 삭제하지 않는 한 영구 보존된다(단, 버전당 최대 동시성에는 계정 한도가 있음).
+**정답: D**  
+해설: 발행된 버전은 코드, 런타임, 메모리, 타임아웃, 환경 변수, 레이어 등 모든 구성이 발행 시점에 고정(불변)된다. $LATEST는 언제든 변경 가능하다. A는 반대 — Provisioned Concurrency는 $LATEST에 설정할 수 없고, 발행된 버전이나 별칭에만 설정 가능하다. B는 틀렸다 — 버전은 명시적으로 삭제하지 않는 한 영구 보존된다(단, 버전당 최대 동시성에는 계정 한도가 있음).
 

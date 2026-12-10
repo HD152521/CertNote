@@ -400,24 +400,24 @@ D) `ECS`
 
 **문제 2.** ECS Rolling Update에서 자동 롤백을 구현하는 방법은?
 
-A) CodeDeploy Application을 추가로 생성
-B) `deploymentCircuitBreaker={enable=true,rollback=true}` 설정
-C) Lambda 함수로 상태를 주기적으로 체크
-D) CloudFormation Rollback 사용
+A) `deploymentCircuitBreaker={enable=true,rollback=true}` 설정
+B) Lambda 함수로 상태를 주기적으로 체크
+C) CloudFormation Rollback 사용
+D) CodeDeploy Application을 추가로 생성
 
-**정답: B**
-해설: ECS 자체의 Deployment Circuit Breaker가 Rolling Update의 자동 롤백 메커니즘이다. 새 Task가 연속적으로 Health Check를 실패하면 Circuit Breaker가 이를 감지하고 이전 Task Definition으로 자동 롤백한다. CodeDeploy(A)를 추가하면 Blue/Green으로 전환되어 컨트롤러가 달라진다. CloudFormation Rollback(D)는 인프라 프로비저닝 롤백이지 배포 롤백이 아니다.
+**정답: A**
+해설: ECS 자체의 Deployment Circuit Breaker가 Rolling Update의 자동 롤백 메커니즘이다. 새 Task가 연속적으로 Health Check를 실패하면 Circuit Breaker가 이를 감지하고 이전 Task Definition으로 자동 롤백한다. CodeDeploy(D)를 추가하면 Blue/Green으로 전환되어 컨트롤러가 달라진다. CloudFormation Rollback(C)는 인프라 프로비저닝 롤백이지 배포 롤백이 아니다.
 
 ---
 
 **문제 3.** ECS Blue/Green 배포에서 Test Listener의 역할은?
 
 A) 로드밸런서 비용 절감
-B) 프로덕션 트래픽 노출 전 새 Task Set에 별도 포트로 테스트 트래픽을 노출해 사전 검증
-C) Blue Task Set의 Health Check 수행
-D) CodeDeploy에 배포 완료 보고
+B) CodeDeploy에 배포 완료 보고
+C) 프로덕션 트래픽 노출 전 새 Task Set에 별도 포트로 테스트 트래픽을 노출해 사전 검증
+D) Blue Task Set의 Health Check 수행
 
-**정답: B**
+**정답: C**
 해설: Test Listener는 선택 사항이지만, 있으면 `AfterAllowTestTraffic` Hook을 통해 프로덕션 트래픽을 받기 전에 새 Task Set을 별도로 검증할 수 있다. 예를 들어 내부 팀만 접근하는 8443 포트로 새 버전을 테스트한 후, 검증이 완료되면 프로덕션 트래픽 시프트를 진행한다. Test Listener 없이도 Blue/Green 배포는 정상 동작한다.
 
 ---
@@ -437,12 +437,12 @@ D) Target Group 이름을 지정
 **문제 5.** ECS Blue/Green 배포에서 Termination Wait Time 60분 중 45분이 지났다. 새 버전에서 심각한 버그가 발견됐다. 가장 빠른 복원 방법은?
 
 A) 이전 Task Definition으로 새 배포 시작 (15~20분 소요)
-B) CodeDeploy 콘솔 또는 CLI에서 해당 배포를 Stop Deployment + Rollback → Blue Task Set으로 즉시 복원
-C) ECS Service의 desired count를 0으로 줄인 후 복원
-D) ALB Listener Rule을 수동으로 Blue Target Group으로 변경
+B) ALB Listener Rule을 수동으로 Blue Target Group으로 변경
+C) CodeDeploy 콘솔 또는 CLI에서 해당 배포를 Stop Deployment + Rollback → Blue Task Set으로 즉시 복원
+D) ECS Service의 desired count를 0으로 줄인 후 복원
 
-**정답: B**
-해설: Termination Wait Time 60분이 아직 끝나지 않았으므로 Blue Task Set이 살아있다. CodeDeploy의 Stop Deployment + Rollback은 ALB 트래픽을 Blue Target Group으로 즉시 전환하고 Green Task Set을 종료한다. 수십 초 내 복원이 가능하다. Wait Time이 지나 Blue Task Set이 이미 종료됐다면 B가 불가능하고 A(이전 Task Definition으로 재배포)가 필요하다.
+**정답: C**
+해설: Termination Wait Time 60분이 아직 끝나지 않았으므로 Blue Task Set이 살아있다. CodeDeploy의 Stop Deployment + Rollback은 ALB 트래픽을 Blue Target Group으로 즉시 전환하고 Green Task Set을 종료한다. 수십 초 내 복원이 가능하다. Wait Time이 지나 Blue Task Set이 이미 종료됐다면 C가 불가능하고 A(이전 Task Definition으로 재배포)가 필요하다.
 
 ---
 

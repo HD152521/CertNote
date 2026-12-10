@@ -201,49 +201,49 @@ The essence of Storage Gateway is "same protocol on-premises, cloud backend only
 
 **Question 1.** A global consulting firm operates Windows file servers at 15 branch offices. Employees edit the same files at headquarters and at branches, and file access is controlled by Windows AD group policy. The firm wants to reduce file access latency for branch employees and manage central backups in AWS. What is an appropriate AWS solution?
 
-A) S3 File Gateway (deployed at each branch)
-B) FSx File Gateway (deployed at each branch) + central FSx for Windows File Server
-C) Storage Gateway Volume (Cached Mode) + AD policy
+A) Storage Gateway Volume (Cached Mode) + AD policy
+B) S3 File Gateway (deployed at each branch)
+C) FSx File Gateway (deployed at each branch) + central FSx for Windows File Server
 D) Synchronize once a day with DataSync
 
-**Answer: B**
-Explanation: In an environment that requires Windows AD ACLs and file locking (to prevent concurrent-edit conflicts), FSx File Gateway is needed. Deploying FSx File Gateway at each branch keeps frequently used files in the local cache for low latency, while the actual data is stored in the central FSx for Windows File Server. With AD integration, the existing group policy applies as is. S3 File Gateway (A) does not fully support Windows ACLs and file locking. Volume Gateway (C) is block storage (iSCSI), not a file sharing protocol (SMB). DataSync (D) is batch synchronization and is unsuitable for real-time file sharing.
+**Answer: C**
+Explanation: In an environment that requires Windows AD ACLs and file locking (to prevent concurrent-edit conflicts), FSx File Gateway is needed. Deploying FSx File Gateway at each branch keeps frequently used files in the local cache for low latency, while the actual data is stored in the central FSx for Windows File Server. With AD integration, the existing group policy applies as is. S3 File Gateway (B) does not fully support Windows ACLs and file locking. Volume Gateway (A) is block storage (iSCSI), not a file sharing protocol (SMB). DataSync (D) is batch synchronization and is unsuitable for real-time file sharing.
 
 ---
 
 **Question 2.** A broadcaster keeps 30 years of broadcast archives on 40,000 physical LTO tapes. Tape transport, restore time (3 days on average), and administrative staffing costs are problems. It wants to migrate to the cloud while keeping its existing NetBackup software as is. What is the most appropriate solution?
 
 A) S3 File Gateway + S3 Glacier Deep Archive
-B) Tape Gateway (VTL) + S3 Glacier Deep Archive
-C) DataSync + Glacier
+B) DataSync + Glacier
+C) Tape Gateway (VTL) + S3 Glacier Deep Archive
 D) Snowball + S3
 
-**Answer: B**
-Explanation: "Keep the existing NetBackup software as is" is the key. Tape Gateway provides an iSCSI VTL interface so NetBackup recognizes it like physical tapes. Backup jobs run as they are with no software changes. Data is stored in the S3 VTL and moves to Glacier Deep Archive on an Archive command. S3 File Gateway (A) is an NFS/SMB file share without a VTL interface, so NetBackup does not recognize it. DataSync (C) is batch transfer with no backup software integration. Snowball (D) is a one-time physical data move and is unsuitable for ongoing backups.
+**Answer: C**
+Explanation: "Keep the existing NetBackup software as is" is the key. Tape Gateway provides an iSCSI VTL interface so NetBackup recognizes it like physical tapes. Backup jobs run as they are with no software changes. Data is stored in the S3 VTL and moves to Glacier Deep Archive on an Archive command. S3 File Gateway (A) is an NFS/SMB file share without a VTL interface, so NetBackup does not recognize it. DataSync (B) is batch transfer with no backup software integration. Snowball (D) is a one-time physical data move and is unsuitable for ongoing backups.
 
 ---
 
 **Question 3.** A regional clinic stores a total of 80 TB of medical images (DICOM). Local storage is only 10 TB. Images from the last 6 months are accessed frequently, and older images are accessed only occasionally. The on-premises PACS system accesses storage over iSCSI. How can you overcome the local storage limit while optimizing cost?
 
-A) Volume Gateway Stored Mode
-B) Volume Gateway Cached Mode
-C) S3 File Gateway
-D) FSx File Gateway
+A) FSx File Gateway
+B) Volume Gateway Stored Mode
+C) Volume Gateway Cached Mode
+D) S3 File Gateway
 
-**Answer: B**
-Explanation: Because access is through iSCSI, Volume Gateway is required (C and D are file protocols). Cached Mode keeps the primary storage in S3 and keeps only frequently used data locally as a cache. 10 TB of local storage can handle the whole 80 TB. If the last 6 months of images are 10 TB or less, the cache hit rate is high and latency is low. Stored Mode (A) must store the entire data set (80 TB) locally, which is impossible with 10 TB of local storage.
+**Answer: C**
+Explanation: Because access is through iSCSI, Volume Gateway is required (D and A are file protocols). Cached Mode keeps the primary storage in S3 and keeps only frequently used data locally as a cache. 10 TB of local storage can handle the whole 80 TB. If the last 6 months of images are 10 TB or less, the cache hit rate is high and latency is low. Stored Mode (B) must store the entire data set (80 TB) locally, which is impossible with 10 TB of local storage.
 
 ---
 
 **Question 4.** You are moving 3 months of log files (2 TB) from on premises to S3. After the move, the on-premises systems must keep storing new logs in S3. What is the most appropriate combination?
 
-A) DataSync for the initial 3 TB transfer + Storage Gateway (S3 File Gateway) for ongoing storage afterward
-B) Snowball for the initial transfer + Storage Gateway
-C) Do everything with Storage Gateway only
-D) Use DataSync only (scheduled to run daily)
+A) Snowball for the initial transfer + Storage Gateway
+B) Use DataSync only (scheduled to run daily)
+C) DataSync for the initial 3 TB transfer + Storage Gateway (S3 File Gateway) for ongoing storage afterward
+D) Do everything with Storage Gateway only
 
-**Answer: A**
-Explanation: There are two stages of requirements: (1) a fast transfer of the existing 2 TB, and (2) continuous log storage afterward. DataSync is a batch tool that transfers NFS/SMB sources to S3 quickly and efficiently (initial migration). S3 File Gateway is an always-on solution that on-premises systems can mount over NFS and write files to continuously (ongoing operation). Combining the two is the standard pattern for migration plus ongoing operation. Transferring the initial 2 TB with Storage Gateway alone (C) is slow and inefficient. DataSync alone (D) cannot do continuous real-time writes.
+**Answer: C**
+Explanation: There are two stages of requirements: (1) a fast transfer of the existing 2 TB, and (2) continuous log storage afterward. DataSync is a batch tool that transfers NFS/SMB sources to S3 quickly and efficiently (initial migration). S3 File Gateway is an always-on solution that on-premises systems can mount over NFS and write files to continuously (ongoing operation). Combining the two is the standard pattern for migration plus ongoing operation. Transferring the initial 2 TB with Storage Gateway alone (D) is slow and inefficient. DataSync alone (B) cannot do continuous real-time writes.
 
 ---
 

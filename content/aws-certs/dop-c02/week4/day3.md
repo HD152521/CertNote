@@ -524,12 +524,12 @@ D) 2개 (Primary + Secondary 1개)
 
 **문제 7.** Canary 배포 10분 경과 후 CloudWatch Alarm이 ALARM 상태가 됐다. CodeDeploy의 자동 동작은?
 
-A) 10분을 더 기다린 후 판단
-B) 배포를 즉시 중단하고 Alias 가중치를 구 Version 100%로 복원 (즉시 롤백)
-C) 새 버전으로 100% 전환 후 알람 해제를 기다림
-D) SNS로 알림만 발송
+A) 새 버전으로 100% 전환 후 알람 해제를 기다림
+B) SNS로 알림만 발송
+C) 배포를 즉시 중단하고 Alias 가중치를 구 Version 100%로 복원 (즉시 롤백)
+D) 10분을 더 기다린 후 판단
 
-**정답: B**
+**정답: C**
 해설: Deployment Group의 `auto-rollback-configuration`에 `DEPLOYMENT_STOP_ON_ALARM`이 설정되어 있고, 배포 중 연결된 CloudWatch Alarm이 ALARM 상태가 되면 CodeDeploy는 즉시 배포를 중단하고 Alias 가중치를 이전 Version(100%)으로 복원한다. 이것이 "자동 롤백"의 실제 동작이다. 롤백 완료까지 수초면 충분하다 — Alias 가중치 변경만으로 트래픽이 즉시 구 버전으로 전환된다.
 
 ---

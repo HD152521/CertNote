@@ -142,12 +142,12 @@ D) Sustainability
 
 **문제 2.** "RTO 5분 + Multi-Region". 어느 기둥?
 
-A) Performance
-B) Reliability
-C) Cost
-D) Security
+A) Reliability
+B) Security
+C) Performance
+D) Cost
 
-**정답: B**
+**정답: A**
 해설: RTO·RPO·Multi-Region·DR은 Reliability의 핵심. 5분 RTO는 Warm Standby 이상 필요(Backup/Restore의 RTO는 수 시간).
 
 ---
@@ -191,11 +191,11 @@ D) AWS Backup의 정기 백업
 **문제 6.** "관리자가 production EC2에 SSH 없이 접속해 디버깅". 어느 도구?
 
 A) Bastion Host + SSH key
-B) SSM Session Manager
-C) Client VPN
+B) Client VPN
+C) SSM Session Manager
 D) Direct Connect
 
-**정답: B**
+**정답: C**
 해설: SSM Session Manager는 SSH 포트(22) 개방 없이 IAM 권한으로 인증, 모든 세션을 CloudTrail에 기록. Bastion은 22 포트를 노출하므로 공격 표면 증가.
 
 ---
@@ -239,41 +239,41 @@ D) Service Catalog로 승인된 Product만 노출
 **문제 10.** "HPC 클러스터에서 인스턴스 간 통신 latency를 최소화". 어느 배치?
 
 A) Spread Placement Group (격리)
-B) Partition Placement Group (HDFS)
-C) Cluster Placement Group + EFA
-D) Cross-AZ Auto Scaling
+B) Cross-AZ Auto Scaling
+C) Partition Placement Group (HDFS)
+D) Cluster Placement Group + EFA
 
-**정답: C**
-해설: Cluster PG는 같은 AZ의 같은 고대역폭 네트워크 구간에 모아 latency 최소화. EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준 통신. 단 가용성은 떨어짐(HPC는 재실행 가능). A(Spread)는 격리가 목적이라 지연이 늘고, B(Partition)는 대규모 분산 저장(HDFS)용이며, D(Cross-AZ)는 AZ 간 지연으로 통신이 느리다.
+**정답: D**
+해설: Cluster PG는 같은 AZ의 같은 고대역폭 네트워크 구간에 모아 latency 최소화. EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준 통신. 단 가용성은 떨어짐(HPC는 재실행 가능). A(Spread)는 격리가 목적이라 지연이 늘고, C(Partition)는 대규모 분산 저장(HDFS)용이며, B(Cross-AZ)는 AZ 간 지연으로 통신이 느리다.
 
 ---
 
 **문제 11.** 한 헬스케어 SaaS가 환자 데이터를 다루며 HIPAA 준수, RTO 1시간, 비용 최소화를 동시에 요구받았다. 세 요구가 충돌할 때 가장 먼저 우선시해야 할 기둥과 그 이유는?
 
-A) Cost — 비용 절감이 항상 최우선이다
+A) Sustainability — 탄소 절감이 최우선이다
 
-B) Security — HIPAA 위반은 환자당 거액 벌금이고 비협상 규제이므로 보안·컴플라이언스가 최우선, 그 위에 Reliability(Warm Standby로 RTO 1h), Cost는 마지막
+B) Performance — 응답 속도가 최우선이다
 
-C) Performance — 응답 속도가 최우선이다
+C) Security — HIPAA 위반은 환자당 거액 벌금이고 비협상 규제이므로 보안·컴플라이언스가 최우선, 그 위에 Reliability(Warm Standby로 RTO 1h), Cost는 마지막
 
-D) Sustainability — 탄소 절감이 최우선이다
+D) Cost — 비용 절감이 항상 최우선이다
 
-**정답: B**
-해설: 규제 산업에서 컴플라이언스(HIPAA)는 비협상 제약이라 Security 기둥이 최우선이다. 그 위에 RTO 1시간을 만족하는 Reliability(Warm Standby 이상), 비용은 마지막에 최적화한다. Pro 시험은 한 시나리오에 여러 기둥이 충돌할 때 비즈니스 컨텍스트(헬스케어=Security 우선)로 우선순위를 판단하게 한다. A·C·D는 규제 위반 리스크를 비용·성능·탄소보다 낮게 둔 오답이다. 함정: 규제는 비용·성능보다 항상 우선이며, "동시 만족"이 아니라 "우선순위"를 묻는 문제다.
+**정답: C**
+해설: 규제 산업에서 컴플라이언스(HIPAA)는 비협상 제약이라 Security 기둥이 최우선이다. 그 위에 RTO 1시간을 만족하는 Reliability(Warm Standby 이상), 비용은 마지막에 최적화한다. Pro 시험은 한 시나리오에 여러 기둥이 충돌할 때 비즈니스 컨텍스트(헬스케어=Security 우선)로 우선순위를 판단하게 한다. D·B·A는 규제 위반 리스크를 비용·성능·탄소보다 낮게 둔 오답이다. 함정: 규제는 비용·성능보다 항상 우선이며, "동시 만족"이 아니라 "우선순위"를 묻는 문제다.
 
 ---
 
 **문제 12.** 한 회사가 AWS 기본 베스트 프랙티스 외에 "모든 외부 ALB는 WAF 필수", "모든 DB는 사내 KMS 키 암호화" 같은 사내 보안 표준도 WA Tool 평가에 포함하고, 멀티 계정 전체에 동일 기준을 적용하려 한다. 가장 적합한 방법은?
 
-A) Serverless Lens 적용
+A) Milestone을 더 자주 기록
 
-B) Custom Lens를 정의해 사내 표준을 질문으로 등록하고 Organization 전 계정에 표준화
+B) Trusted Advisor 자동 체크만 사용
 
-C) Trusted Advisor 자동 체크만 사용
+C) Serverless Lens 적용
 
-D) Milestone을 더 자주 기록
+D) Custom Lens를 정의해 사내 표준을 질문으로 등록하고 Organization 전 계정에 표준화
 
-**정답: B**
-해설: Custom Lens는 기업 표준을 JSON 질문으로 정의해 WA Tool 평가에 포함시키며, 멀티 계정에 표준화하면 모든 팀이 동일 기준으로 HRI를 도출받는다 — WA가 조직 거버넌스 엔진으로 확장된 형태다. A는 서버리스 도메인 특화일 뿐이고, C(Trusted Advisor)는 사용자 정의 6 기둥 평가가 없으며, D는 시점 기록 빈도다. 함정: "AWS 기본 + 사내 규정 동시 점검 + 전 계정 표준화"는 Custom Lens다.
+**정답: D**
+해설: Custom Lens는 기업 표준을 JSON 질문으로 정의해 WA Tool 평가에 포함시키며, 멀티 계정에 표준화하면 모든 팀이 동일 기준으로 HRI를 도출받는다 — WA가 조직 거버넌스 엔진으로 확장된 형태다. C는 서버리스 도메인 특화일 뿐이고, B(Trusted Advisor)는 사용자 정의 6 기둥 평가가 없으며, A는 시점 기록 빈도다. 함정: "AWS 기본 + 사내 규정 동시 점검 + 전 계정 표준화"는 Custom Lens다.
 
 ---

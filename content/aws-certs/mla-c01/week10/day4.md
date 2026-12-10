@@ -227,13 +227,13 @@ D) 서버리스 추론으로 전환
 
 **문제 3.** 다음 중 요구사항과 기능 매핑이 잘못된 것은?
 
-A) 입력 데이터 분포 변화 감지 → Model Monitor(Data Quality)  
-B) 누가 엔드포인트를 삭제했는지 감사 → CloudTrail  
+A) 누가 엔드포인트를 삭제했는지 감사 → CloudTrail  
+B) 입력 데이터 분포 변화 감지 → Model Monitor(Data Quality)  
 C) 인터넷 없이 S3 접근 → KMS 암호화  
 D) 동종 모델 수백 개 비용 절감 → 멀티모델 엔드포인트(MME)  
 
 **정답: C**  
-해설: 인터넷 없이 S3·ECR에 접근하는 것은 VPC 엔드포인트(PrivateLink)의 역할이며, KMS는 저장 데이터 암호화로 네트워크 경로와 무관하므로 C가 잘못된 매핑이다. A·B·D는 각각 Data Quality 드리프트 감지, CloudTrail API 감사, MME 다수 모델 비용 절감으로 모두 올바른 매핑이다.
+해설: 인터넷 없이 S3·ECR에 접근하는 것은 VPC 엔드포인트(PrivateLink)의 역할이며, KMS는 저장 데이터 암호화로 네트워크 경로와 무관하므로 C가 잘못된 매핑이다. B·A·D는 각각 Data Quality 드리프트 감지, CloudTrail API 감사, MME 다수 모델 비용 절감으로 모두 올바른 매핑이다.
 
 ---
 

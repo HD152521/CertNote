@@ -129,33 +129,33 @@ fault = true
 
 **문제 1.** 초당 2건만 들어오는 결제 API에 FixedRate 5%만 걸었더니, 장애가 난 시점의 trace가 통째로 안 잡혔다. 저트래픽 엔드포인트의 추적 가시성을 보장하는 메커니즘은?
 
-A) FixedRate를 100%로 올린다
+A) X-Ray Group을 만든다
 
 B) ReservoirSize를 설정해 비율과 무관하게 초당 최소 N건을 무조건 수집하도록 보장한다
 
-C) X-Ray Group을 만든다
+C) Priority를 9000으로 올린다
 
-D) Priority를 9000으로 올린다
+D) FixedRate를 100%로 올린다
 
 **정답: B**
 
-해설: 순수 비율 샘플링(FixedRate)만 쓰면 트래픽이 적은 엔드포인트는 표본이 거의 안 잡혀 장애 순간을 놓칠 수 있다. ReservoirSize는 "매 초 최소 N건은 비율과 무관하게 무조건 수집"을 보장해 저트래픽 구간의 가시성을 확보한다. FixedRate 100%(A)는 가능하지만 트래픽이 높아지면 비용이 폭증하므로 reservoir로 보장량만 확보하는 것이 경제적이다. Group(C)은 Service Map 슬라이싱, Priority(D)는 규칙 평가 순서로 무관하다.
+해설: 순수 비율 샘플링(FixedRate)만 쓰면 트래픽이 적은 엔드포인트는 표본이 거의 안 잡혀 장애 순간을 놓칠 수 있다. ReservoirSize는 "매 초 최소 N건은 비율과 무관하게 무조건 수집"을 보장해 저트래픽 구간의 가시성을 확보한다. FixedRate 100%(D)는 가능하지만 트래픽이 높아지면 비용이 폭증하므로 reservoir로 보장량만 확보하는 것이 경제적이다. Group(A)은 Service Map 슬라이싱, Priority(C)는 규칙 평가 순서로 무관하다.
 
 ---
 
 **문제 2.** "정상 trace는 1%만, 그러나 에러가 난 trace와 p99로 느린 trace는 100% 유지"하고 싶다. X-Ray 네이티브 head-based 샘플링만으로 이게 어려운 이유와 해결은?
 
-A) 가능하다 — FixedRate를 1%로 하면 된다
+A) Priority를 조정하면 된다
 
-B) head-based는 요청 입구에서 결과를 모른 채 결정하므로 "에러/느린 것만 골라 유지"가 불가능하다 — ADOT Collector의 tail-based 샘플링으로 trace 완성 후 결과 기반 선택을 얹는다
+B) 가능하다 — FixedRate를 1%로 하면 된다
 
 C) Reservoir를 0으로 한다
 
-D) Priority를 조정하면 된다
+D) head-based는 요청 입구에서 결과를 모른 채 결정하므로 "에러/느린 것만 골라 유지"가 불가능하다 — ADOT Collector의 tail-based 샘플링으로 trace 완성 후 결과 기반 선택을 얹는다
 
-**정답: B**
+**정답: D**
 
-해설: X-Ray 네이티브 샘플링은 head-based로, 요청이 들어오는 순간 수집 여부를 정하고 전파한다. 이 시점엔 그 요청이 에러를 낼지 느릴지 모르므로 "결과가 흥미로운 trace만 유지"가 구조적으로 불가능하다. tail-based 샘플링은 모든 trace를 일단 수집한 뒤 trace가 완성되는 시점에 선택하므로 "에러·고지연 100% 유지, 정상 1%"가 가능하다. ADOT Collector의 tail_sampling processor가 이를 제공한다. FixedRate 1%(A)는 에러 trace의 99%를 무작위로 버린다.
+해설: X-Ray 네이티브 샘플링은 head-based로, 요청이 들어오는 순간 수집 여부를 정하고 전파한다. 이 시점엔 그 요청이 에러를 낼지 느릴지 모르므로 "결과가 흥미로운 trace만 유지"가 구조적으로 불가능하다. tail-based 샘플링은 모든 trace를 일단 수집한 뒤 trace가 완성되는 시점에 선택하므로 "에러·고지연 100% 유지, 정상 1%"가 가능하다. ADOT Collector의 tail_sampling processor가 이를 제공한다. FixedRate 1%(B)는 에러 trace의 99%를 무작위로 버린다.
 
 ---
 
@@ -201,13 +201,13 @@ D) 약 10건 — reservoir는 계정·리전 전체에서 분산 조율되어 �
 
 A) 평균 메트릭에 알람을 더 건다
 
-B) 검색 표현식 `duration > 2`로 느린 trace를 골라 개별 trace의 subsegment 타임라인을 분석한다
+B) Reservoir를 늘린다
 
-C) Reservoir를 늘린다
+C) Group을 만든다
 
-D) Group을 만든다
+D) 검색 표현식 `duration > 2`로 느린 trace를 골라 개별 trace의 subsegment 타임라인을 분석한다
 
-**정답: B**
+**정답: D**
 
 해설: 평균은 tail latency를 숨긴다 — p50이 좋아도 p99가 나쁘면 일부 사용자는 끔찍한 경험을 한다("The Tail at Scale", Jeff Dean 2013). 메트릭(집계)은 "느리다"를 알려주지만 "왜 느린지"는 개별 trace를 봐야 안다. `duration > 2` 같은 검색으로 느린 trace를 골라내고, 그 trace의 subsegment 타임라인에서 어느 다운스트림 호출이 시간을 잡아먹었는지 본다. 평균 알람 추가(A)는 꼬리를 못 보고, Reservoir·Group은 무관하다.
 
@@ -215,33 +215,33 @@ D) Group을 만든다
 
 **문제 6.** 한 다운스트림 서비스의 fault rate가 평소 0.1%에서 서서히 올랐지만 고정 임계값(5%) 아래라 CloudWatch 알람이 안 울렸다. 이 "절대값은 낮지만 평소 대비 비정상"인 초기 열화를 잡는 도구는?
 
-A) 고정 임계값을 1%로 낮춘다
+A) X-Ray Insights — baseline(평소 fault rate)을 학습해 비정상 상승을 탐지하고 EventBridge로 알림
 
-B) X-Ray Insights — baseline(평소 fault rate)을 학습해 비정상 상승을 탐지하고 EventBridge로 알림
+B) Service Map을 더 자주 새로고침
 
-C) Reservoir 증설
+C) 고정 임계값을 1%로 낮춘다
 
-D) Service Map을 더 자주 새로고침
+D) Reservoir 증설
 
-**정답: B**
+**정답: A**
 
-해설: 고정 임계값 알람은 "절대값은 낮지만 평소 대비 비정상"인 초기 열화를 놓친다. X-Ray Insights는 서비스별 정상 baseline(fault rate)을 학습해 baseline 대비 이상 상승을 탐지하고 Insight를 생성, EventBridge로 발행해 자동 알림·대응을 연결한다. 임계값을 무작정 낮추면(A) 정상 변동에도 거짓 알람이 폭증한다. baseline 학습 탐지가 고정 임계값의 사각지대를 보완하며, 둘은 보완 관계다.
+해설: 고정 임계값 알람은 "절대값은 낮지만 평소 대비 비정상"인 초기 열화를 놓친다. X-Ray Insights는 서비스별 정상 baseline(fault rate)을 학습해 baseline 대비 이상 상승을 탐지하고 Insight를 생성, EventBridge로 발행해 자동 알림·대응을 연결한다. 임계값을 무작정 낮추면(C) 정상 변동에도 거짓 알람이 폭증한다. baseline 학습 탐지가 고정 임계값의 사각지대를 보완하며, 둘은 보완 관계다.
 
 ---
 
 **문제 7.** Powertools Tracer에서 `POWERTOOLS_TRACER_CAPTURE_RESPONSE=false`로 설정하는 주된 이유는?
 
-A) 추적을 완전히 끈다
+A) 샘플링 비율을 높인다
 
-B) 큰 응답 페이로드를 metadata로 캡처하지 않아 trace 크기와 비용을 줄인다
+B) annotation 검색을 빠르게 한다
 
-C) annotation 검색을 빠르게 한다
+C) 추적을 완전히 끈다
 
-D) 샘플링 비율을 높인다
+D) 큰 응답 페이로드를 metadata로 캡처하지 않아 trace 크기와 비용을 줄인다
 
-**정답: B**
+**정답: D**
 
-해설: 기본적으로 Powertools Tracer는 함수 응답을 metadata로 캡처하는데, 응답 페이로드가 크면 trace 크기가 부풀어 저장·전송 비용이 는다. `CAPTURE_RESPONSE=false`는 이 캡처를 꺼서 비용을 줄인다. "검색하지 않을 큰 데이터는 굳이 trace에 싣지 마라"는 원리의 비용 측면이다. 추적을 끄는 것(A)이 아니라 응답 캡처만 끄며, annotation 검색(C)·샘플링(D)과는 무관하다.
+해설: 기본적으로 Powertools Tracer는 함수 응답을 metadata로 캡처하는데, 응답 페이로드가 크면 trace 크기가 부풀어 저장·전송 비용이 는다. `CAPTURE_RESPONSE=false`는 이 캡처를 꺼서 비용을 줄인다. "검색하지 않을 큰 데이터는 굳이 trace에 싣지 마라"는 원리의 비용 측면이다. 추적을 끄는 것(C)이 아니라 응답 캡처만 끄며, annotation 검색(B)·샘플링(A)과는 무관하다.
 
 ---
 

@@ -123,17 +123,17 @@ Explanation: **Savings Plans do not apply to RDS, Redshift, ElastiCache, or Open
 
 **Question 2.** A team runs a nightly batch data-processing job. The job is stateless and restartable after interruption, and they want to cut cost as much as possible. What is the appropriate compute option?
 
-A) On-Demand EC2
+A) Compute Savings Plan
 
-B) Reserved Instance
+B) On-Demand EC2
 
 C) Spot Instance
 
-D) Compute Savings Plan
+D) Reserved Instance
 
 **Answer: C**
 
-Explanation: **Spot Instances** provide spare EC2 capacity up to 90% cheaper but AWS can reclaim it after a 2-minute warning. So they're ideal for **stateless, fault-tolerant, interruption-resumable** workloads (nightly batch, big-data processing). A is the most expensive, and B/D are commitment discounts for steadily-running workloads, over-committed for "interruption-OK batch." As in the Pinterest case, Spot safely enjoys its 90% discount "when redesigned to be checkpointable." Signal words: "stateless / interruption OK / batch" = Spot.
+Explanation: **Spot Instances** provide spare EC2 capacity up to 90% cheaper but AWS can reclaim it after a 2-minute warning. So they're ideal for **stateless, fault-tolerant, interruption-resumable** workloads (nightly batch, big-data processing). B is the most expensive, and B/D are commitment discounts for steadily-running workloads, over-committed for "interruption-OK batch." As in the Pinterest case, Spot safely enjoys its 90% discount "when redesigned to be checkpointable." Signal words: "stateless / interruption OK / batch" = Spot.
 
 ---
 
@@ -155,17 +155,17 @@ Explanation: A **Gateway Endpoint for S3/DynamoDB is itself free** and lets priv
 
 **Question 4.** A company stores temporary log data with a 7-day lifetime in S3. A proposal suggests storing it in Standard-IA immediately to save cost. What is the problem with this proposal?
 
-A) IA doesn't allow immediate access, so logs can't be read
+A) Standard-IA has a 30-day minimum storage duration, so 7-day data actually costs more
 
-B) Standard-IA has a 30-day minimum storage duration, so 7-day data actually costs more
+B) No problem, it's the best choice
 
-C) IA has low durability, so logs may be lost
+C) IA doesn't allow immediate access, so logs can't be read
 
-D) No problem, it's the best choice
+D) IA has low durability, so logs may be lost
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **Standard-IA and One Zone-IA have a 30-day minimum storage duration.** Delete before 30 days and you pay for the remaining period, so **putting 7-day-lifetime data in IA gets billed for 30 days** and actually costs more. A is wrong (IA also allows immediate millisecond access), and C is wrong (Standard-IA has the same 11 9s durability as Standard). Short-lived data should sit in Standard and expire via Lifecycle. The "minimum storage duration (IA 30 days, Glacier 90 days, Deep Archive 180 days)" trap is a cost-domain regular.
+Explanation: **Standard-IA and One Zone-IA have a 30-day minimum storage duration.** Delete before 30 days and you pay for the remaining period, so **putting 7-day-lifetime data in IA gets billed for 30 days** and actually costs more. C is wrong (IA also allows immediate millisecond access), and D is wrong (Standard-IA has the same 11 9s durability as Standard). Short-lived data should sit in Standard and expire via Lifecycle. The "minimum storage duration (IA 30 days, Glacier 90 days, Deep Archive 180 days)" trap is a cost-domain regular.
 
 ---
 
@@ -173,31 +173,31 @@ Explanation: **Standard-IA and One Zone-IA have a 30-day minimum storage duratio
 
 A) Cost Explorer
 
-B) AWS Budgets + Budgets Actions
+B) Cost Allocation Tags
 
 C) CUR + Athena
 
-D) Cost Allocation Tags
+D) AWS Budgets + Budgets Actions
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Simple visibility/forecasting is Cost Explorer, but to also perform an **automatic action on reaching a budget threshold (stop instances, apply IAM policy)** you need **AWS Budgets' Budgets Actions**. Cost Explorer (A) only analyzes and detects anomalies and can't auto-block. CUR + Athena (C) is for granular post-hoc analysis, and Cost Allocation Tags (D) is for cost attribution (department separation). "Budget reached → auto-block/stop = Budgets Actions" is the key signal.
+Explanation: Simple visibility/forecasting is Cost Explorer, but to also perform an **automatic action on reaching a budget threshold (stop instances, apply IAM policy)** you need **AWS Budgets' Budgets Actions**. Cost Explorer (A) only analyzes and detects anomalies and can't auto-block. CUR + Athena (C) is for granular post-hoc analysis, and Cost Allocation Tags (B) is for cost attribution (department separation). "Budget reached → auto-block/stop = Budgets Actions" is the key signal.
 
 ---
 
 **Question 6.** A company wants to analyze, granularly by tag and time unit with SQL, a bill composed of hundreds of line items. What is the most appropriate method?
 
-A) Look at Cost Explorer's graphs
+A) Build a CloudWatch dashboard
 
-B) Export the Cost and Usage Report (CUR) to S3 and query with Athena
+B) Look at Cost Explorer's graphs
 
-C) Get a report from Budgets
+C) Export the Cost and Usage Report (CUR) to S3 and query with Athena
 
-D) Build a CloudWatch dashboard
+D) Get a report from Budgets
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The rawest, most granular cost data is the **CUR (Cost and Usage Report)**, and exporting it to S3 and querying with **Athena via SQL** enables arbitrary analysis by tag, time, and resource. Cost Explorer (A) is good for visualization/forecasting but falls short of arbitrary-SQL-level granularity. Budgets (C) is for budget control, and CloudWatch (D) is for operational metrics, unsuited to billing line-item analysis. "Granular / tag-unit analysis = CUR + Athena" is a regular answer.
+Explanation: The rawest, most granular cost data is the **CUR (Cost and Usage Report)**, and exporting it to S3 and querying with **Athena via SQL** enables arbitrary analysis by tag, time, and resource. Cost Explorer (B) is good for visualization/forecasting but falls short of arbitrary-SQL-level granularity. Budgets (D) is for budget control, and CloudWatch (A) is for operational metrics, unsuited to billing line-item analysis. "Granular / tag-unit analysis = CUR + Athena" is a regular answer.
 
 ---
 

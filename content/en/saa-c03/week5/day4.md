@@ -366,27 +366,27 @@ Explanation: For a session store, ElastiCache Redis is the standard answer. Fast
 
 **Question 2.** A read-intensive application using DynamoDB must cut response time to the microsecond level. The data doesn't change often, and fast response matters more than strong consistency. What is the most suitable solution?
 
-A) Add ElastiCache Redis in front of DynamoDB with the Cache-Aside pattern
-B) Increase DynamoDB Provisioned WCU/RCU by 10×
+A) Enable DynamoDB Global Tables to distribute reads regionally
+B) Add ElastiCache Redis in front of DynamoDB with the Cache-Aside pattern
 C) Add a DAX cluster in front of DynamoDB
-D) Enable DynamoDB Global Tables to distribute reads regionally
+D) Increase DynamoDB Provisioned WCU/RCU by 10×
 
 **Answer: C**
 
-Explanation: DAX is a DynamoDB-only in-memory cache that provides microsecond responses. Just changing the SDK means you don't have to implement cache logic yourself. A can achieve microseconds too, but you must implement the Cache-Aside logic yourself and it lacks full compatibility with the DynamoDB API. B doesn't reduce latency by raising cost (DynamoDB's own latency is in milliseconds). D distributes reads geographically but doesn't guarantee microsecond responses.
+Explanation: DAX is a DynamoDB-only in-memory cache that provides microsecond responses. Just changing the SDK means you don't have to implement cache logic yourself. B can achieve microseconds too, but you must implement the Cache-Aside logic yourself and it lacks full compatibility with the DynamoDB API. D doesn't reduce latency by raising cost (DynamoDB's own latency is in milliseconds). A distributes reads geographically but doesn't guarantee microsecond responses.
 
 ---
 
 **Question 3.** What is the difference between ElastiCache Redis Cluster Mode Enabled and Cluster Mode Disabled?
 
-A) Cluster Mode Enabled doesn't support Multi-AZ
-B) Cluster Mode Enabled divides data across multiple shards to scale to multiple TB, with restrictions on Multi-Key operations
+A) Cluster Mode Enabled provides the same functionality as Memcached
+B) Cluster Mode Enabled doesn't support Multi-AZ
 C) Cluster Mode Disabled works only in a single AZ
-D) Cluster Mode Enabled provides the same functionality as Memcached
+D) Cluster Mode Enabled divides data across multiple shards to scale to multiple TB, with restrictions on Multi-Key operations
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cluster Mode Enabled distributes data by dividing 16,384 slots across multiple shards. Each shard has an independent Primary + Replica structure, so total capacity becomes shards × node capacity. However, Multi-Key operations (MGET, MSET, transactions) require all keys to be in the same slot. Cluster Mode Disabled is a single shard scalable only up to the maximum node size, but it has no restrictions on Multi-Key operations. A, C, and D are all incorrect statements.
+Explanation: Cluster Mode Enabled distributes data by dividing 16,384 slots across multiple shards. Each shard has an independent Primary + Replica structure, so total capacity becomes shards × node capacity. However, Multi-Key operations (MGET, MSET, transactions) require all keys to be in the same slot. Cluster Mode Disabled is a single shard scalable only up to the maximum node size, but it has no restrictions on Multi-Key operations. B, C, and A are all incorrect statements.
 
 ---
 
@@ -418,26 +418,26 @@ Explanation: ElastiCache Redis's Multi-AZ replication is asynchronous, so recent
 
 **Question 6.** Which architecture enables real-time collection of application logs to allow "searching log messages containing a specific error code," "visualizing error distribution by time period," and "detecting anomalous access patterns based on IP"?
 
-A) CloudWatch Logs → S3 → Athena queries
+A) CloudWatch Logs → RDS MySQL (logs table) → BI tool
 B) CloudWatch Logs → Kinesis Data Firehose → Amazon OpenSearch Service → OpenSearch Dashboards
-C) CloudWatch Logs → RDS MySQL (logs table) → BI tool
+C) CloudWatch Logs → S3 → Athena queries
 D) DynamoDB Streams → Lambda → S3
 
 **Answer: B**
 
-Explanation: Full-text search (containing specific text), aggregation analytics (distribution by time period), and anomaly detection (pattern search) are all OpenSearch's strengths. OpenSearch Dashboards (formerly Kibana) even provides real-time visualization. Kinesis Data Firehose is the standard pipeline that streams logs to OpenSearch in real time. A can do log analytics but isn't real-time and has limited full-text search. C is inefficient for full-text text search and isn't real-time. D is unrelated to this scenario.
+Explanation: Full-text search (containing specific text), aggregation analytics (distribution by time period), and anomaly detection (pattern search) are all OpenSearch's strengths. OpenSearch Dashboards (formerly Kibana) even provides real-time visualization. Kinesis Data Firehose is the standard pipeline that streams logs to OpenSearch in real time. C can do log analytics but isn't real-time and has limited full-text search. A is inefficient for full-text text search and isn't real-time. D is unrelated to this scenario.
 
 ---
 
 **Question 7.** In the Cache-Aside pattern, what is it called when hundreds of concurrent requests all rush to the DB the moment a frequently read cache item's TTL expires, and what is the most effective mitigation?
 
-A) The Hot Partition phenomenon. Solve it with DynamoDB Adaptive Capacity
-B) Thundering Herd (Cache Stampede). Solve it by adding random jitter to the TTL or with a Mutex Lock
-C) The Cold Start phenomenon. Solve it with Provisioned Concurrency
-D) Read-After-Write Inconsistency. Solve it with strongly consistent reads
+A) The Cold Start phenomenon. Solve it with Provisioned Concurrency
+B) Read-After-Write Inconsistency. Solve it with strongly consistent reads
+C) The Hot Partition phenomenon. Solve it with DynamoDB Adaptive Capacity
+D) Thundering Herd (Cache Stampede). Solve it by adding random jitter to the TTL or with a Mutex Lock
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Thundering Herd (Cache Stampede) is the phenomenon where all requests rush to the DB when a popular cache item's TTL expires simultaneously. Countermeasures: (1) add random jitter to the TTL — `TTL = base_ttl + random(0, max_jitter)` to spread out expiration times, (2) Mutex Lock — use Redis's `SET NX` so only the first request queries the DB while the rest wait, (3) Probabilistic Early Expiration — probabilistically refresh in advance just before TTL expiry. A is a DynamoDB partition problem. C is a Lambda initialization delay. D is a distributed-DB consistency problem.
+Explanation: Thundering Herd (Cache Stampede) is the phenomenon where all requests rush to the DB when a popular cache item's TTL expires simultaneously. Countermeasures: (1) add random jitter to the TTL — `TTL = base_ttl + random(0, max_jitter)` to spread out expiration times, (2) Mutex Lock — use Redis's `SET NX` so only the first request queries the DB while the rest wait, (3) Probabilistic Early Expiration — probabilistically refresh in advance just before TTL expiry. C is a DynamoDB partition problem. A is a Lambda initialization delay. B is a distributed-DB consistency problem.
 
 ---

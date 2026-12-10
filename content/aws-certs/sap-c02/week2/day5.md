@@ -159,17 +159,17 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 
 **문제 1.** 5개 OU·100개 계정. 일부 OU에 비인가 리전 사용 금지. Best?
 
-A) Lambda 자동화로 100개 계정의 모든 Role에 리전 제한 IAM 정책을 일괄 배포하고 신규 Role에도 주기적으로 재적용
+A) Config Rule(`region-restriction`)을 OU 전체에 배포해 비인가 리전 리소스를 탐지하고 SNS로 보안팀에 알림
 
-B) Org SCP에 `aws:RequestedRegion` Deny + 글로벌 서비스 NotAction 예외
+B) 비인가 리전 서브넷의 NACL 아웃바운드에 0.0.0.0/0 Deny를 걸어 해당 리전 리소스의 통신을 차단
 
-C) 비인가 리전 서브넷의 NACL 아웃바운드에 0.0.0.0/0 Deny를 걸어 해당 리전 리소스의 통신을 차단
+C) Lambda 자동화로 100개 계정의 모든 Role에 리전 제한 IAM 정책을 일괄 배포하고 신규 Role에도 주기적으로 재적용
 
-D) Config Rule(`region-restriction`)을 OU 전체에 배포해 비인가 리전 리소스를 탐지하고 SNS로 보안팀에 알림
+D) Org SCP에 `aws:RequestedRegion` Deny + 글로벌 서비스 NotAction 예외
 
-**정답: B**
+**정답: D**
 
-해설: SCP가 사전 강제. Config는 탐지만. Lambda 일괄 배포는 운영 부담 큼. 글로벌 서비스(IAM/Org/Route53/CloudFront/GA/WAF) NotAction 예외 필수. Trade-off: 새 글로벌 서비스 출시 시 NotAction 업데이트 필요. 4-layer 관점에서 이건 Layer 2(SCP) 문제이며, A는 Layer 4(Identity)를 잘못 끌어온 오답이다 — IAM 정책은 root와 향후 생성될 Role을 빠짐없이 덮지 못한다.
+해설: SCP가 사전 강제. Config는 탐지만. Lambda 일괄 배포는 운영 부담 큼. 글로벌 서비스(IAM/Org/Route53/CloudFront/GA/WAF) NotAction 예외 필수. Trade-off: 새 글로벌 서비스 출시 시 NotAction 업데이트 필요. 4-layer 관점에서 이건 Layer 2(SCP) 문제이며, C는 Layer 4(Identity)를 잘못 끌어온 오답이다 — IAM 정책은 root와 향후 생성될 Role을 빠짐없이 덮지 못한다.
 
 ---
 
@@ -207,17 +207,17 @@ D) AD Connector로 Okta를 연동하고 각 계정에 직원별 IAM User를 만�
 
 **문제 4.** 신규 계정 생성 시 표준 베이스라인(CloudTrail, IAM Role, 태그) 자동 적용. Terraform 사용. Best?
 
-A) Account Factory를 콘솔에서 직접 사용해 신규 계정을 생성하고 베이스라인은 사후에 수동 적용
+A) StackSets만으로 신규 계정에 CloudTrail·IAM Role·태그 리소스를 자동 배포
 
 B) AFT (Account Factory for Terraform)
 
-C) CfCT(Customizations for Control Tower)로 CloudFormation 템플릿을 신규 계정에 자동 배포
+C) Account Factory를 콘솔에서 직접 사용해 신규 계정을 생성하고 베이스라인은 사후에 수동 적용
 
-D) StackSets만으로 신규 계정에 CloudTrail·IAM Role·태그 리소스를 자동 배포
+D) CfCT(Customizations for Control Tower)로 CloudFormation 템플릿을 신규 계정에 자동 배포
 
 **정답: B**
 
-해설: Terraform 기반 GitOps = AFT. PR 머지 → 자동 계정 생성 + 베이스라인. C(CfCT)는 CloudFormation 확장이라 IaC 도구가 Terraform이면 부합하지 않는다. D(StackSets)는 리소스 배포는 되지만 계정 vending(생성) 파이프라인이 빠진다. AFT는 내부적으로 Account Factory + Step Functions + 4개 Terraform 파이프라인(global/account customizations 등)으로 구성된다.
+해설: Terraform 기반 GitOps = AFT. PR 머지 → 자동 계정 생성 + 베이스라인. D(CfCT)는 CloudFormation 확장이라 IaC 도구가 Terraform이면 부합하지 않는다. A(StackSets)는 리소스 배포는 되지만 계정 vending(생성) 파이프라인이 빠진다. AFT는 내부적으로 Account Factory + Step Functions + 4개 Terraform 파이프라인(global/account customizations 등)으로 구성된다.
 
 ---
 
@@ -255,81 +255,81 @@ D) 각 계정 로그를 S3에 모은 뒤 Athena로 직접 쿼리해 변경 여�
 
 **문제 7.** 개발자 그룹이 자유롭게 실험할 OU. 비용 폭주 위험. Best?
 
-A) Workloads OU 안에 포함
+A) Sandbox OU + SCP(p4/p5/x2 등 고비용 인스턴스 Deny) + AWS Budgets Alert + 자동 정리 Lambda
 
-B) Sandbox OU + SCP(p4/p5/x2 등 고비용 인스턴스 Deny) + AWS Budgets Alert + 자동 정리 Lambda
+B) Management 계정에 IAM User
 
-C) Management 계정에 IAM User
+C) Direct Connect + 별도 VPC
 
-D) Direct Connect + 별도 VPC
+D) Workloads OU 안에 포함
 
-**정답: B**
+**정답: A**
 
-해설: Sandbox OU 패턴 + 비용 가드레일 + 자동 정리. 한 달 미사용 리소스 자동 삭제 표준. A는 실험용 격리가 부족, C는 안티패턴 2번(Management 계정 워크로드). Budgets는 사후 알림이므로 SCP(사전 차단)와 병행해야 폭주를 실제로 막는다.
+해설: Sandbox OU 패턴 + 비용 가드레일 + 자동 정리. 한 달 미사용 리소스 자동 삭제 표준. D는 실험용 격리가 부족, B는 안티패턴 2번(Management 계정 워크로드). Budgets는 사후 알림이므로 SCP(사전 차단)와 병행해야 폭주를 실제로 막는다.
 
 ---
 
 **문제 8.** CFO가 부서별 비용을 분리 청구하려고 함. Best?
 
-A) Consolidated Billing + 부서별 OU + Cost Allocation Tag + Cost Explorer 부서별 보기
+A) 각 부서 별도 Org
 
-B) 각 부서 별도 Org
+B) Consolidated Billing + 부서별 OU + Cost Allocation Tag + Cost Explorer 부서별 보기
 
 C) Linked Account 폐지
 
 D) Trusted Advisor
 
-**정답: A**
+**정답: B**
 
-해설: Org + 태그 기반 비용 분류 표준. Cost Allocation Tag를 활성화하고 모든 리소스에 `CostCenter`, `Department` 태그 부착. Tag Policy로 태그 표준을 강제하면 누락을 막을 수 있다. B(별도 Org)는 RI/Savings Plans 공유 혜택을 잃고 거버넌스가 파편화된다 — Consolidated Billing의 핵심 이점이 SP/RI를 조직 전체에서 공유해 활용률을 높이는 것이다.
+해설: Org + 태그 기반 비용 분류 표준. Cost Allocation Tag를 활성화하고 모든 리소스에 `CostCenter`, `Department` 태그 부착. Tag Policy로 태그 표준을 강제하면 누락을 막을 수 있다. A(별도 Org)는 RI/Savings Plans 공유 혜택을 잃고 거버넌스가 파편화된다 — Consolidated Billing의 핵심 이점이 SP/RI를 조직 전체에서 공유해 활용률을 높이는 것이다.
 
 ---
 
 **문제 9.** CloudTrail을 누군가 비활성화하지 못하게 보장. Best?
 
-A) 모든 계정의 IAM 정책에서 `cloudtrail:StopLogging` 권한을 제거하고 신규 Role에도 동일 정책을 강제
+A) SCP에 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
 
-B) SCP에 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
+B) Trail이 기록되는 S3 버킷 앞단에 NACL을 두어 CloudTrail 제어 API 트래픽을 차단
 
-C) Trail이 기록되는 S3 버킷 앞단에 NACL을 두어 CloudTrail 제어 API 트래픽을 차단
+C) 모든 계정의 IAM 정책에서 `cloudtrail:StopLogging` 권한을 제거하고 신규 Role에도 동일 정책을 강제
 
 D) AWS WAF로 CloudTrail 콘솔·API 요청을 검사해 비활성화 시도를 룰로 차단
 
-**정답: B**
+**정답: A**
 
-해설: SCP Deny는 어떤 IAM Allow도 뚫지 못함(explicit deny > any allow). Equifax(2017) 사고 후 PCI-DSS v4.0(2022), NIST CSF에서 log immutability를 명시. 표준 baseline SCP다. A는 root와 미래에 생길 Role을 빠짐없이 덮지 못해 구멍이 남는다.
+해설: SCP Deny는 어떤 IAM Allow도 뚫지 못함(explicit deny > any allow). Equifax(2017) 사고 후 PCI-DSS v4.0(2022), NIST CSF에서 log immutability를 명시. 표준 baseline SCP다. C는 root와 미래에 생길 Role을 빠짐없이 덮지 못해 구멍이 남는다.
 
 ---
 
 **문제 10.** 회사가 Org 가입 직후 Landing Zone 빠르게 갖추고 Audit·Log 표준 자동화. Best?
 
-A) CloudFormation·SCP·Config를 직접 조합해 Landing Zone과 Audit·Log 계정을 수개월에 걸쳐 자체 구축
+A) Service Catalog로 계정·베이스라인 제품을 포트폴리오로 만들어 셀프서비스 프로비저닝
 
-B) Control Tower
+B) Trusted Advisor의 보안·내결함성 점검 결과를 기준으로 표준 계정 구성을 수동 적용
 
-C) Service Catalog로 계정·베이스라인 제품을 포트폴리오로 만들어 셀프서비스 프로비저닝
+C) Control Tower
 
-D) Trusted Advisor의 보안·내결함성 점검 결과를 기준으로 표준 계정 구성을 수동 적용
+D) CloudFormation·SCP·Config를 직접 조합해 Landing Zone과 Audit·Log 계정을 수개월에 걸쳐 자체 구축
 
-**정답: B**
+**정답: C**
 
-해설: Control Tower가 Landing Zone 1시간 자동 구축. Log Archive·Audit 자동 생성, 가드레일 자동 부착, SRA 기반 모범 사례. C(Service Catalog)는 Control Tower의 Account Factory가 내부적으로 쓰는 구성요소일 뿐 단독으로 Landing Zone을 만들지 않는다. Azure의 CAF Landing Zone, GCP의 Fabric Landing Zone에 대응하는 AWS 표준이 Control Tower다.
+해설: Control Tower가 Landing Zone 1시간 자동 구축. Log Archive·Audit 자동 생성, 가드레일 자동 부착, SRA 기반 모범 사례. A(Service Catalog)는 Control Tower의 Account Factory가 내부적으로 쓰는 구성요소일 뿐 단독으로 Landing Zone을 만들지 않는다. Azure의 CAF Landing Zone, GCP의 Fabric Landing Zone에 대응하는 AWS 표준이 Control Tower다.
 
 ---
 
 **문제 11.** 한 SaaS가 회사 외부 Principal이 OU 안의 모든 S3 버킷에 접근하지 못하게 하려고 한다. 한 곳에서 정책으로 일괄 차단. Best?
 
-A) 각 버킷에 Bucket Policy 일일이 작성
+A) GuardDuty 알람
 
-B) Lambda 모니터링
+B) Resource Control Policy(RCP)로 OU에 부착 (`aws:PrincipalOrgID != o-xxxx` Deny)
 
-C) Resource Control Policy(RCP)로 OU에 부착 (`aws:PrincipalOrgID != o-xxxx` Deny)
+C) Lambda 모니터링
 
-D) GuardDuty 알람
+D) 각 버킷에 Bucket Policy 일일이 작성
 
-**정답: C**
+**정답: B**
 
-해설: RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: "*"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. A는 버킷 수만큼 누락 위험, B/D는 탐지일 뿐 차단이 아니다.
+해설: RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: "*"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. D는 버킷 수만큼 누락 위험, B/D는 탐지일 뿐 차단이 아니다.
 
 ---
 
@@ -337,15 +337,15 @@ D) GuardDuty 알람
 
 A) 프로젝트마다 Permission Set을 만들어 100개를 IDC에 정의하고 사용자별로 할당
 
-B) ABAC + IDC: IdP 속성을 IAM Role 세션 태그로 전파, 리소스 태그와 매칭
+B) 프로젝트마다 계정을 분리해 100개 계정으로 격리하고 사용자를 해당 계정에만 매핑
 
-C) 프로젝트마다 OU를 만들어 100개 OU에 SCP로 다른 프로젝트 리소스 접근을 차단
+C) ABAC + IDC: IdP 속성을 IAM Role 세션 태그로 전파, 리소스 태그와 매칭
 
-D) 프로젝트마다 계정을 분리해 100개 계정으로 격리하고 사용자를 해당 계정에만 매핑
+D) 프로젝트마다 OU를 만들어 100개 OU에 SCP로 다른 프로젝트 리소스 접근을 차단
 
-**정답: B**
+**정답: C**
 
-해설: ABAC 표준 패턴(NIST SP 800-162). 사용자 속성(Project) → 세션 태그(`aws:PrincipalTag/Project`) → 리소스 태그(`aws:ResourceTag/Project`) 매칭. 한 개 정책으로 100개 프로젝트 처리. 신규 프로젝트 추가 시 정책 수정 불필요(태그만 부여). A(100 Permission Set)·C(100 OU)·D(100 계정)는 모두 선형으로 증가하는 운영 부담 — RBAC의 "role explosion" 문제다. ABAC은 차원을 속성으로 바꿔 이 폭발을 상수로 만든다.
+해설: ABAC 표준 패턴(NIST SP 800-162). 사용자 속성(Project) → 세션 태그(`aws:PrincipalTag/Project`) → 리소스 태그(`aws:ResourceTag/Project`) 매칭. 한 개 정책으로 100개 프로젝트 처리. 신규 프로젝트 추가 시 정책 수정 불필요(태그만 부여). A(100 Permission Set)·D(100 OU)·B(100 계정)는 모두 선형으로 증가하는 운영 부담 — RBAC의 "role explosion" 문제다. ABAC은 차원을 속성으로 바꿔 이 폭발을 상수로 만든다.
 
 ## 정리하며
 

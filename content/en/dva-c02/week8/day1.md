@@ -322,14 +322,14 @@ Explanation: The key is that ApplicationStop runs **the script from the previous
 
 **Question 3.** A Lambda function triggering CodeBuild during burst traffic encounters burdensome 10-30 second container boot times per build, both cost and time. What is the most suitable solution?
 
-A) Switch to larger BUILD_GENERAL1_2XLARGE
+A) Set privileged: true in build container
 B) Switch to BUILD_LAMBDA compute type
 C) Enable Local cache
-D) Set privileged: true in build container
+D) Switch to larger BUILD_GENERAL1_2XLARGE
 
 **Answer: B**
 
-Explanation: The BUILD_LAMBDA compute type introduced in late 2023, based on Firecracker microVM, reduces build startup to under 1 second. Ideal for short, frequently occurring build workloads (e.g., PR validation, lint checks). A) Larger instances might actually slow startup and definitely increase costs. C) Local cache only helps with dependency caching when the host is reused, doesn't reduce startup itself. D) privileged mode is for Docker-in-Docker and unrelated to this problem. Note that Lambda compute has memory/disk limits unsuitable for large monorepo builds.
+Explanation: The BUILD_LAMBDA compute type introduced in late 2023, based on Firecracker microVM, reduces build startup to under 1 second. Ideal for short, frequently occurring build workloads (e.g., PR validation, lint checks). D) Larger instances might actually slow startup and definitely increase costs. C) Local cache only helps with dependency caching when the host is reused, doesn't reduce startup itself. A) privileged mode is for Docker-in-Docker and unrelated to this problem. Note that Lambda compute has memory/disk limits unsuitable for large monorepo builds.
 
 ---
 
@@ -348,37 +348,37 @@ Explanation: Secrets Manager provides ① automatic KMS encryption ② automatic
 
 **Question 5.** A CodeBuild project needs to run a migration script on a private subnet RDS instance. What additional configuration is required?
 
-A) No additional config needed (CodeBuild can access all VPCs by default)
-B) Switch CodeBuild project to VPC mode and specify appropriate subnet + security group
-C) Change RDS to public
-D) Access RDS through Lambda
+A) Change RDS to public
+B) Access RDS through Lambda
+C) Switch CodeBuild project to VPC mode and specify appropriate subnet + security group
+D) No additional config needed (CodeBuild can access all VPCs by default)
 
-**Answer: B**
+**Answer: C**
 
-Explanation: By default CodeBuild runs in AWS managed VPC and cannot access private resources in your VPC. Switching to VPC mode creates ENI in specified subnet, enabling private resource access. Trade-off: ① ENI provisioning adds +30s to 1m startup ② internet outbound disappears → ECR/S3/CloudWatch Logs/Secrets Manager each need VPC endpoints ③ without NAT Gateway, can't download external packages. C) Exposing RDS publicly is security anti-pattern. D) Lambda bypass is unnecessary complexity. When "CodeBuild accesses private resources" appears on exam, VPC mode is the answer.
+Explanation: By default CodeBuild runs in AWS managed VPC and cannot access private resources in your VPC. Switching to VPC mode creates ENI in specified subnet, enabling private resource access. Trade-off: ① ENI provisioning adds +30s to 1m startup ② internet outbound disappears → ECR/S3/CloudWatch Logs/Secrets Manager each need VPC endpoints ③ without NAT Gateway, can't download external packages. A) Exposing RDS publicly is security anti-pattern. B) Lambda bypass is unnecessary complexity. When "CodeBuild accesses private resources" appears on exam, VPC mode is the answer.
 
 ---
 
 **Question 6.** To send Slack channel notification whenever Pull Request is created in CodeCommit, what is the most suitable configuration?
 
-A) CodeCommit Triggers → Slack Incoming Webhook
-B) CodeCommit Notifications → AWS Chatbot → Slack
-C) CodeCommit Triggers → SNS → Slack email subscription
+A) CodeCommit Triggers → SNS → Slack email subscription
+B) CodeCommit Triggers → Slack Incoming Webhook
+C) CodeCommit Notifications → AWS Chatbot → Slack
 D) CloudWatch Events → Direct Slack call
 
-**Answer: B**
+**Answer: C**
 
-Explanation: CodeCommit Notifications based on EventBridge provides rich event filtering (PR creation, comments, merge, push, etc.) and AWS Chatbot **natively integrates** Slack/Chime. Messages go to channel without additional Lambda. A) Triggers support only SNS/Lambda, so reaching Slack requires additional Lambda + webhook code — inefficient. C) SNS email subscription goes to personal email, not Slack channel. D) CloudWatch Events cannot directly call Slack. When "Slack notification + minimum code" appears on exam, Notifications + Chatbot is the answer.
+Explanation: CodeCommit Notifications based on EventBridge provides rich event filtering (PR creation, comments, merge, push, etc.) and AWS Chatbot **natively integrates** Slack/Chime. Messages go to channel without additional Lambda. B) Triggers support only SNS/Lambda, so reaching Slack requires additional Lambda + webhook code — inefficient. A) SNS email subscription goes to personal email, not Slack channel. D) CloudWatch Events cannot directly call Slack. When "Slack notification + minimum code" appears on exam, Notifications + Chatbot is the answer.
 
 ---
 
 **Question 7.** In buildspec.yml v0.2, to pass a variable to subsequent CodePipeline stages, which item should be used?
 
-A) `env.variables`
-B) `env.exported-variables`
-C) `artifacts.files`
+A) `artifacts.files`
+B) `env.variables`
+C) `env.exported-variables`
 D) Save to SSM in `phases.post_build.commands`
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Variables listed in `exported-variables` become accessible to the next CodePipeline stage using the `#{BuildVariables.VAR_NAME}` syntax at build end. When a dynamically-determined value (e.g., `IMAGE_TAG=$(git rev-parse --short HEAD)`) needs to flow to the deploy stage, this is the standard pattern. A) variables is simple static variable definition. C) artifacts is for file artifact passing, not variable passing. D) Saving to SSM is possible but requires separate permissions and fetch logic in the downstream stage — inefficient. When "CodeBuild → CodeDeploy/CodePipeline variable passing" appears on exam, exported-variables is the answer.
+Explanation: Variables listed in `exported-variables` become accessible to the next CodePipeline stage using the `#{BuildVariables.VAR_NAME}` syntax at build end. When a dynamically-determined value (e.g., `IMAGE_TAG=$(git rev-parse --short HEAD)`) needs to flow to the deploy stage, this is the standard pattern. B) variables is simple static variable definition. A) artifacts is for file artifact passing, not variable passing. D) Saving to SSM is possible but requires separate permissions and fetch logic in the downstream stage — inefficient. When "CodeBuild → CodeDeploy/CodePipeline variable passing" appears on exam, exported-variables is the answer.

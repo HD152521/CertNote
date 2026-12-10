@@ -96,33 +96,33 @@ Next: Week 15 recap all four domains (multi-account, hybrid, containers, serverl
 
 **Question 1.** What is the key metric that automated incident response aims to shorten, and which stage must a well-designed automated response always close?
 
-A) MTBF — only the detection stage is needed
+A) RTO — only diagnosis needs to be automated
 
 B) MTTR (mean time to recovery) — it removes human cognitive delay from the detect → diagnose → recover → verify chain, and the closed loop must be closed with a verify stage that re-measures whether recovery actually happened
 
 C) RPO — only the recovery stage is needed
 
-D) RTO — only diagnosis needs to be automated
+D) MTBF — only the detection stage is needed
 
 **Answer: B**
 
-Explanation: Availability = MTBF/(MTBF+MTTR), so reducing MTTR raises availability. Automated response is SRE toil elimination that removes human cognitive delay (handoffs) from the detect → diagnose → recover → verify chain. The key is the verify stage — without it, there is the risk of "believing we recovered when we actually did not," so the closed loop must be closed with verification. MTBF only (A), RPO (C), and RTO (D) do not match the definition of this chain.
+Explanation: Availability = MTBF/(MTBF+MTTR), so reducing MTTR raises availability. Automated response is SRE toil elimination that removes human cognitive delay (handoffs) from the detect → diagnose → recover → verify chain. The key is the verify stage — without it, there is the risk of "believing we recovered when we actually did not," so the closed loop must be closed with verification. MTBF only (D), RPO (C), and RTO (A) do not match the definition of this chain.
 
 ---
 
 **Question 2.** What is the entry point of an automated response that gathers heterogeneous signal sources (CloudWatch Alarm, GuardDuty, Security Hub, Config, schedules) into one flow, filters by content, and even supports replay after an incident?
 
-A) SNS
+A) Kinesis Data Streams
 
-B) EventBridge — provides content-based pattern matching, archive/replay, and Pipes (Source-Filter-Enrich-Target) to loosely couple signal sources and response logic (EDA)
+B) SNS
 
 C) SQS
 
-D) Kinesis Data Streams
+D) EventBridge — provides content-based pattern matching, archive/replay, and Pipes (Source-Filter-Enrich-Target) to loosely couple signal sources and response logic (EDA)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: EventBridge filters precisely by looking at event content ("severity≥7 AND type prefix X"), archives events so that replay can reproduce and debug automation, and builds Source→Filter→Enrich→Target pipelines without code using Pipes. As an EDA message broker, it decouples producers and consumers so that adding signal sources does not touch the response logic. SNS (A) is weak in content-based filtering and replay, and SQS (C) and Kinesis (D) are not entry points for multi-source routing.
+Explanation: EventBridge filters precisely by looking at event content ("severity≥7 AND type prefix X"), archives events so that replay can reproduce and debug automation, and builds Source→Filter→Enrich→Target pipelines without code using Pipes. As an EDA message broker, it decouples producers and consumers so that adding signal sources does not touch the response logic. SNS (B) is weak in content-based filtering and replay, and SQS (C) and Kinesis (A) are not entry points for multi-source routing.
 
 ---
 
@@ -130,79 +130,79 @@ Explanation: EventBridge filters precisely by looking at event content ("severit
 
 A) Because it is unconditionally cheaper than Lambda
 
-B) Because you get declarative definition of per-state retries and timeouts, an auditable execution history, human approval gates, and explicit error handling and Escalation branches, making it possible to trace partial execution on a mid-run failure
+B) Because Step Functions is faster
 
 C) Because Lambda cannot be used for incident response
 
-D) Because Step Functions is faster
+D) Because you get declarative definition of per-state retries and timeouts, an auditable execution history, human approval gates, and explicit error handling and Escalation branches, making it possible to trace partial execution on a mid-run failure
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Step Functions declaratively defines per-state retries and timeouts, provides an audit history that retains each step's input and output, a human approval gate before high-impact actions, and an Escalation branch on failure. With Lambda alone, all of this would have to be coded procedurally in a single function, making it hard to trace how far execution got on a mid-run failure and creating a high risk of partial execution. Cost (A), Lambda being unusable (C), and speed (D) are not the reasons.
+Explanation: Step Functions declaratively defines per-state retries and timeouts, provides an audit history that retains each step's input and output, a human approval gate before high-impact actions, and an Escalation branch on failure. With Lambda alone, all of this would have to be coded procedurally in a single function, making it hard to trace how far execution got on a mid-run failure and creating a high risk of partial execution. Cost (A), Lambda being unusable (C), and speed (B) are not the reasons.
 
 ---
 
 **Question 4.** For a Runbook that requires auditing, takes more than 5 minutes, and includes a human approval gate, which is right: Step Functions Standard or Express?
 
-A) Express — the 5-minute limit is enough
+A) Standard — up to 1 year of execution, exactly-once workflows, and a complete execution history suit auditing, approvals, and long waits
 
-B) Standard — up to 1 year of execution, exactly-once workflows, and a complete execution history suit auditing, approvals, and long waits
+B) SSM Document only
 
 C) Lambda alone
 
-D) SSM Document only
+D) Express — the 5-minute limit is enough
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Standard provides up to 1 year of execution, exactly-once workflows, and a complete execution history, suiting Runbooks that need auditing, approvals, and long waits. Express has a maximum of 5 minutes, high frequency, and limited history, so it is for short, fast event processing, and a Runbook longer than 5 minutes built with Express is cut off. "More than 5 minutes + auditing" is always Standard. Lambda alone (C) and SSM Document only (D) lack guarantees for approval, retries, and auditing.
+Explanation: Standard provides up to 1 year of execution, exactly-once workflows, and a complete execution history, suiting Runbooks that need auditing, approvals, and long waits. Express has a maximum of 5 minutes, high frequency, and limited history, so it is for short, fast event processing, and a Runbook longer than 5 minutes built with Express is cut off. "More than 5 minutes + auditing" is always Standard. Lambda alone (C) and SSM Document only (B) lack guarantees for approval, retries, and auditing.
 
 ---
 
 **Question 5.** How do you perform automatic Re-drive when the SQS DLQ accumulates while preventing an infinite loop (poison message)? What is the underlying theory?
 
-A) Increase the Lambda timeout
+A) Record a retry count in the message attributes, and stop automatic reprocessing and hand off to a human when a threshold is exceeded — a dedup guard for at-least-once delivery + idempotent processing = effectively-once
 
-B) Record a retry count in the message attributes, and stop automatic reprocessing and hand off to a human when a threshold is exceeded — a dedup guard for at-least-once delivery + idempotent processing = effectively-once
+B) Enable SQS Long Polling
 
 C) Set a TTL on the DLQ
 
-D) Enable SQS Long Polling
+D) Increase the Lambda timeout
 
-**Answer: B**
+**Answer: A**
 
-Explanation: EventBridge and SQS have at-least-once delivery, so the same message can repeat, and exactly-once delivery is theoretically impossible (the Two Generals problem). So it is solved with "at-least-once delivery + idempotent processing = effectively-once." Recording a retry count in the message attributes and stopping when a threshold is exceeded prevents an infinite poison message loop as a dedup guard. A timeout (A), a TTL (C), and Long Polling (D) do not prevent the infinite loop itself.
+Explanation: EventBridge and SQS have at-least-once delivery, so the same message can repeat, and exactly-once delivery is theoretically impossible (the Two Generals problem). So it is solved with "at-least-once delivery + idempotent processing = effectively-once." Recording a retry count in the message attributes and stopping when a threshold is exceeded prevents an infinite poison message loop as a dedup guard. A timeout (D), a TTL (C), and Long Polling (B) do not prevent the infinite loop itself.
 
 ---
 
 **Question 6.** When automated recovery performs an action that "increases concurrency," what idempotent design prevents incident amplification from duplicate events (at-least-once)?
 
-A) Set it incrementally (add 50 at a time)
+A) Set it to a random value each time
 
-B) Set it to an absolute value (set concurrency to 200) — the result is the same no matter how many times it runs (f(f(x))=f(x)), so it is safe even with duplicate executions
+B) Set it incrementally (add 50 at a time)
 
-C) Set it to a random value each time
+C) Set it to an absolute value (set concurrency to 200) — the result is the same no matter how many times it runs (f(f(x))=f(x)), so it is safe even with duplicate executions
 
 D) Double the concurrency
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Idempotency means "applying the same operation any number of times is the same as applying it once" (f(f(x))=f(x)). An increment (add 50) accumulates to +100 on duplicate execution and is dangerous, but setting an absolute value (set to 200) yields the same result of 200 however many times it runs, so it is safe against at-least-once duplicates. Random (C) and doubling (D) are not idempotent and can magnify the incident.
+Explanation: Idempotency means "applying the same operation any number of times is the same as applying it once" (f(f(x))=f(x)). An increment (add 50) accumulates to +100 on duplicate execution and is dangerous, but setting an absolute value (set to 200) yields the same result of 200 however many times it runs, so it is safe against at-least-once duplicates. Random (A) and doubling (D) are not idempotent and can magnify the incident.
 
 ---
 
 **Question 7.** Which is correct about the relationship between the automation Role and the Break-glass (emergency) Role, and why?
 
-A) They share the same Role
+A) Use the Root account for automation
 
 B) Separate them — the automation Role is least-privilege and performs only defined recovery actions, while the Break-glass Role (powerful emergency permissions) is for humans only and is never used by automation. This is to prevent powerful permissions from becoming a weapon if the automation is hijacked or runs away
 
 C) Using the Break-glass Role in automation is faster
 
-D) Use the Root account for automation
+D) They share the same Role
 
 **Answer: B**
 
-Explanation: The automation Role is limited to least privilege so that it can perform only predefined recovery actions, and the Break-glass Role is kept separate for human emergencies and is never used by automation. If automation could use Break-glass, those powerful permissions would become a weapon in an automation runaway or hijack. Every automated fix is logged in CloudTrail, and SCPs seal the automation Role's scope one more time. Sharing (A), using Break-glass (C), and Root (D) are all dangerous anti-patterns.
+Explanation: The automation Role is limited to least privilege so that it can perform only predefined recovery actions, and the Break-glass Role is kept separate for human emergencies and is never used by automation. If automation could use Break-glass, those powerful permissions would become a weapon in an automation runaway or hijack. Every automated fix is logged in CloudTrail, and SCPs seal the automation Role's scope one more time. Sharing (D), using Break-glass (C), and Root (A) are all dangerous anti-patterns.
 
 ---
 

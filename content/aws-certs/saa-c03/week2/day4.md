@@ -196,10 +196,10 @@ ClientVPN은 *VPN-based remote access*의 클라우드 버전이지만, Zero Tru
 
 **문제 1.** 한 회사가 8개 VPC와 2개 온프레미스 DC를 모두 연결해야 한다. 가장 적합한 솔루션은?
 
-A) 전체 풀 메시 VPC Peering
+A) VPC Endpoint
 B) Transit Gateway hub-and-spoke
-C) VPC Endpoint
-D) NAT Gateway
+C) NAT Gateway
+D) 전체 풀 메시 VPC Peering
 
 **정답: B**
 해설: 8개 VPC 풀 메시면 28개 peering, 온프레미스 추가까지 하면 운영 불가능. TGW가 hub-and-spoke로 attachment 10개로 정리. 라우팅 테이블 분리로 prod/dev 격리도 가능. 더 큰 조직(수십 리전)은 Cloud WAN을 검토할 수 있다.
@@ -268,12 +268,12 @@ D) Endpoint Policy로 특정 버킷만 허용
 
 **문제 7.** TGW의 attachment로 가능한 것이 아닌 것은?
 
-A) VPC
+A) S3 Bucket
 B) Site-to-Site VPN
 C) Direct Connect Gateway
-D) S3 Bucket
+D) VPC
 
-**정답: D**
+**정답: A**
 해설: S3는 attachment가 아니라 VPC Endpoint로 접근. TGW attachment는 네트워크 단위(VPC, VPN, DX, Peering, Connect)만. Connect attachment는 SD-WAN 어플라이언스 통합용이고, GRE 터널을 TGW에 종단시킬 수 있다.
 
 ---

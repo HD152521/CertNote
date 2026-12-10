@@ -281,11 +281,11 @@ Next we explore **CDK** itself. SAM applied Transform Macro abstraction over YAM
 **Question 1.** What happens if a custom resource Lambda fails to send a response to the ResponseURL in any branch?
 
 A) It is treated as an automatic success
-B) CFN waits for up to 1 hour (the `ServiceTimeout` default) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
-C) Automatic retry 3 times
-D) Automatically bypassed through a layer
+B) Automatically bypassed through a layer
+C) CFN waits for up to 1 hour (the `ServiceTimeout` default) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
+D) Automatic retry 3 times
 
-**Answer: B**
+**Answer: C**
 
 Explanation: This is the core of the asynchronous response protocol between CFN and Lambda. Whichever path it is — Lambda timeout, exception, or a missing return — if no response arrives, CFN keeps polling the ResponseURL. A response must be guaranteed in every try/finally branch, and AWS recommends using the `cfn-response` module or the CDK Provider framework. If the stack gets stuck, other changes are blocked too, leading to an operational incident.
 
@@ -306,12 +306,12 @@ Explanation: PhysicalResourceId is the identity key of the external resource. If
 
 **Question 3.** What problem does the isComplete handler of the CDK Provider framework solve?
 
-A) Automatic IAM creation
-B) The Lambda timeout limit — it gracefully handles long-running work (cross-Region RDS snapshot copy, ECR replication, and so on) with Step Functions polling
-C) Cost savings
-D) Automatic drift detection
+A) Cost savings
+B) Automatic IAM creation
+C) Automatic drift detection
+D) The Lambda timeout limit — it gracefully handles long-running work (cross-Region RDS snapshot copy, ECR replication, and so on) with Step Functions polling
 
-**Answer: B**
+**Answer: D**
 
 Explanation: A Lambda invocation is at most 30 minutes (exam items may still assume the old 15), but operations on external resources can take longer. onEventHandler starts the work, and isCompleteHandler periodically checks whether it has completed. CDK automatically creates Step Functions to encapsulate the polling infrastructure. Use queryInterval/totalTimeout to adjust the polling interval and the maximum wait time. This shows the value of an abstraction that spares you from writing Step Functions manually.
 

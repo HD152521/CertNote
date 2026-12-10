@@ -87,41 +87,41 @@ Week 9's seven services are not cards to memorize separately but checkpoints pla
 
 **Question 1.** A mobile app signs users in with Cognito, and then that user must upload photos directly to their own S3 folder. What is the correct flow?
 
-A) Put the ID Token issued by the User Pool in the Authorization header and call PutObject directly to S3 without SigV4
+A) Receive all uploads through a Lambda proxy and PutObject to S3 on the user's behalf with the Lambda execution role's IAM permissions
 
-B) Sign in with the User Pool → submit the JWT to the Identity Pool → IAM temporary credentials → direct S3 access
+B) Upload only through a backend behind API Gateway + a Cognito Authorizer and block direct S3 access
 
-C) Receive all uploads through a Lambda proxy and PutObject to S3 on the user's behalf with the Lambda execution role's IAM permissions
+C) Sign in with the User Pool → submit the JWT to the Identity Pool → IAM temporary credentials → direct S3 access
 
-D) Upload only through a backend behind API Gateway + a Cognito Authorizer and block direct S3 access
+D) Put the ID Token issued by the User Pool in the Authorization header and call PutObject directly to S3 without SigV4
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The User Pool handles authentication (who are you) and only issues a JWT; it does not grant access to AWS resources. To access S3 directly, you must submit that JWT to the Identity Pool and exchange it for IAM temporary credentials. A) is impossible because S3 does not understand a JWT; S3 requires SigV4-signed IAM credentials. C) and D) work but do not satisfy the "direct access" requirement and add an unnecessary intermediate layer. Remember that the Identity Pool's role is "an authorization broker that turns a JWT into IAM credentials."
+Explanation: The User Pool handles authentication (who are you) and only issues a JWT; it does not grant access to AWS resources. To access S3 directly, you must submit that JWT to the Identity Pool and exchange it for IAM temporary credentials. D) is impossible because S3 does not understand a JWT; S3 requires SigV4-signed IAM credentials. A) and B) work but do not satisfy the "direct access" requirement and add an unnecessary intermediate layer. Remember that the Identity Pool's role is "an authorization broker that turns a JWT into IAM credentials."
 
 ---
 
 **Question 2.** You must rotate RDS production credentials every 30 days with **no downtime**. What is the most suitable configuration?
 
-A) Parameter Store SecureString + EventBridge schedule
+A) Implement the password change logic directly with Lambda
 
-B) Secrets Manager + Single-User rotation strategy
+B) Parameter Store SecureString + EventBridge schedule
 
 C) Secrets Manager + Alternating-Users rotation strategy
 
-D) Implement the password change logic directly with Lambda
+D) Secrets Manager + Single-User rotation strategy
 
 **Answer: C**
 
-Explanation: Parameter Store has no automatic rotation feature at all, so A) is out. Secrets Manager has built-in rotation, and with **Single-User** a brief gap can arise at the moment of switching because one user's password is changed, while **Alternating-Users** updates two DB users in turn so there is effectively no downtime. Since "no downtime" is the key requirement, C) is the answer. D) is an anti-pattern that reimplements the four rotation steps (createSecret/setSecret/testSecret/finishSecret) and the rollback safety net yourself.
+Explanation: Parameter Store has no automatic rotation feature at all, so B) is out. Secrets Manager has built-in rotation, and with **Single-User** a brief gap can arise at the moment of switching because one user's password is changed, while **Alternating-Users** updates two DB users in turn so there is effectively no downtime. Since "no downtime" is the key requirement, C) is the answer. A) is an anti-pattern that reimplements the four rotation steps (createSecret/setSecret/testSecret/finishSecret) and the rollback safety net yourself.
 
 ---
 
 **Question 3.** A web application is under SQL injection and XSS attacks. What is the most suitable service to detect and block them?
 
-A) Security Group
+A) Network ACL
 
-B) Network ACL
+B) Security Group
 
 C) AWS WAF
 
@@ -151,17 +151,17 @@ Explanation: The direct encryption limit of `kms:Encrypt` is 4KB, so it cannot b
 
 **Question 5.** When you attach a Cognito Authorizer to a REST API (API Gateway v1), which token does it verify by default?
 
-A) Access Token
+A) IAM temporary credentials
 
-B) ID Token
+B) Access Token
 
-C) Refresh Token
+C) ID Token
 
-D) IAM temporary credentials
+D) Refresh Token
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The REST API's Cognito Authorizer verifies the **ID Token** by default (centered on user identity attributes). The HTTP API (v2)'s JWT Authorizer, on the other hand, usually verifies the Access Token (centered on scopes and groups). The difference in defaults between the two is an exam favorite. C) The Refresh Token is for reissuing expired tokens and is not used directly for API authorization. D) IAM temporary credentials are issued by the Identity Pool and are not something an Authorizer verifies.
+Explanation: The REST API's Cognito Authorizer verifies the **ID Token** by default (centered on user identity attributes). The HTTP API (v2)'s JWT Authorizer, on the other hand, usually verifies the Access Token (centered on scopes and groups). The difference in defaults between the two is an exam favorite. D) The Refresh Token is for reissuing expired tokens and is not used directly for API authorization. A) IAM temporary credentials are issued by the Identity Pool and are not something an Authorizer verifies.
 
 ---
 
@@ -183,65 +183,65 @@ Explanation: CloudFront is a global service and reads certificates only from **u
 
 **Question 7.** A DDoS attack caused Auto Scaling to expand massively and the bill spiked. How do you get that extra cost protected with credits?
 
-A) Shield Standard
+A) Stronger CloudFront caching
 
-B) Shield Advanced
+B) Shield Standard
 
-C) WAF rate-based rule
+C) Shield Advanced
 
-D) Stronger CloudFront caching
+D) WAF rate-based rule
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **Only Shield Advanced provides credits** for scaling cost spikes caused by DDoS ($3,000/month). Standard is free but has no cost protection or SRT support. C) A WAF rate-based rule helps mitigate the attack itself by reducing L7 request frequency but has nothing to do with cost reimbursement. D) Caching only reduces origin load and is not a bill-protection feature. If you see the keyword "DDoS cost protection," Shield Advanced is the answer.
+Explanation: **Only Shield Advanced provides credits** for scaling cost spikes caused by DDoS ($3,000/month). Standard is free but has no cost protection or SRT support. D) A WAF rate-based rule helps mitigate the attack itself by reducing L7 request frequency but has nothing to do with cost reimbursement. A) Caching only reduces origin load and is not a bill-protection feature. If you see the keyword "DDoS cost protection," Shield Advanced is the answer.
 
 ---
 
 **Question 8.** You want to put WAF in front of an HTTP API (API Gateway v2) to block SQL injection. However, WAF cannot be connected directly. What is the correct solution?
 
-A) Block with a NACL instead of the HTTP API
+A) Add a Security Group rule
 
-B) Put CloudFront in front of the HTTP API and connect WAF to CloudFront
+B) Block with a NACL instead of the HTTP API
 
-C) Replace it with Shield Advanced
+C) Put CloudFront in front of the HTTP API and connect WAF to CloudFront
 
-D) Add a Security Group rule
+D) Replace it with Shield Advanced
 
-**Answer: B**
+**Answer: C**
 
-Explanation: WAF attaches to REST API (v1), ALB, CloudFront, and AppSync but is **not directly connectable to an HTTP API (v2)**. So to protect an HTTP API with WAF, you use the workaround pattern of putting a CloudFront distribution in front and connecting WAF to CloudFront. A, D) NACLs/SGs see only up to L4, so they cannot stop L7 SQL injection. C) Shield is for DDoS and is not a tool for blocking injection attacks. The incompatibility of "HTTP API + WAF" is a frequently appearing trap.
+Explanation: WAF attaches to REST API (v1), ALB, CloudFront, and AppSync but is **not directly connectable to an HTTP API (v2)**. So to protect an HTTP API with WAF, you use the workaround pattern of putting a CloudFront distribution in front and connecting WAF to CloudFront. B, A) NACLs/SGs see only up to L4, so they cannot stop L7 SQL injection. D) Shield is for DDoS and is not a tool for blocking injection attacks. The incompatibility of "HTTP API + WAF" is a frequently appearing trap.
 
 ---
 
 **Question 9.** What is the most secure Cognito authentication flow, in which the password is not transmitted over the network?
 
-A) `USER_PASSWORD_AUTH`
+A) `CUSTOM_AUTH`
 
 B) `ADMIN_USER_PASSWORD_AUTH`
 
 C) `USER_SRP_AUTH`
 
-D) `CUSTOM_AUTH`
+D) `USER_PASSWORD_AUTH`
 
 **Answer: C**
 
-Explanation: `USER_SRP_AUTH` uses the SRP (Secure Remote Password) protocol to authenticate without sending the password over the network. The client and server exchange only proofs, not the password itself, so it is the most secure. A, B) The `*_PASSWORD_AUTH` family transmits the password (over TLS), so it is used only in limited legacy and administrator scenarios. D) `CUSTOM_AUTH` is a flow that implements a custom challenge with Lambda triggers and is not a standard flow that guarantees "no password transmission."
+Explanation: `USER_SRP_AUTH` uses the SRP (Secure Remote Password) protocol to authenticate without sending the password over the network. The client and server exchange only proofs, not the password itself, so it is the most secure. D, B) The `*_PASSWORD_AUTH` family transmits the password (over TLS), so it is used only in limited legacy and administrator scenarios. A) `CUSTOM_AUTH` is a flow that implements a custom challenge with Lambda triggers and is not a standard flow that guarantees "no password transmission."
 
 ---
 
 **Question 10.** You want to automatically discover whether customer personal information (PII) has been accidentally stored in an S3 bucket. What is the suitable service?
 
-A) GuardDuty
+A) Inspector
 
-B) Macie
+B) GuardDuty
 
-C) Inspector
+C) Config
 
-D) Config
+D) Macie
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **Macie** scans S3 objects with machine learning and automatically identifies PII and sensitive data such as credit card numbers and national ID numbers (data-centric detection). A) GuardDuty detects account behavior-based threats such as abnormal API calls and communication with malicious IPs and does not classify data content. C) Inspector scans EC2/containers for vulnerabilities and CVEs. D) Config tracks resource configuration compliance. For "discovering PII in S3," Macie is the answer.
+Explanation: **Macie** scans S3 objects with machine learning and automatically identifies PII and sensitive data such as credit card numbers and national ID numbers (data-centric detection). B) GuardDuty detects account behavior-based threats such as abnormal API calls and communication with malicious IPs and does not classify data content. A) Inspector scans EC2/containers for vulnerabilities and CVEs. C) Config tracks resource configuration compliance. For "discovering PII in S3," Macie is the answer.
 
 ---
 
@@ -263,14 +263,14 @@ Explanation: KMS default keys run on multi-tenant HSMs (logical isolation), so t
 
 **Question 12.** You want to safely measure whether a newly created WAF rule wrongly blocks legitimate traffic (false positives) before applying it in production. What is the most suitable method?
 
-A) Set the rule action to Block and watch the logs
+A) Verify with Shield Advanced instead
 
 B) Set the rule action to Count and watch the match count
 
-C) Leave the rule disabled and set a CloudWatch alarm
+C) Set the rule action to Block and watch the logs
 
-D) Verify with Shield Advanced instead
+D) Leave the rule disabled and set a CloudWatch alarm
 
 **Answer: B**
 
-Explanation: The **Count** mode of a WAF rule action does not block traffic and only records the number of requests that matched the rule. The standard operating pattern is to run the new rule in Count first to measure how many legitimate requests it catches (the false positive rate), and then promote it to Block once it is confirmed safe. A) is risky because it would block real users during the validation stage. C) A disabled rule produces no match statistics. D) Shield is for DDoS and has nothing to do with validating WAF rules. For "safely validating a WAF rule," Count mode is the answer.
+Explanation: The **Count** mode of a WAF rule action does not block traffic and only records the number of requests that matched the rule. The standard operating pattern is to run the new rule in Count first to measure how many legitimate requests it catches (the false positive rate), and then promote it to Block once it is confirmed safe. C) is risky because it would block real users during the validation stage. D) A disabled rule produces no match statistics. A) Shield is for DDoS and has nothing to do with validating WAF rules. For "safely validating a WAF rule," Count mode is the answer.

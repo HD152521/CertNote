@@ -178,13 +178,13 @@ Next week we move into generative AI basics. We'll cover what a foundation model
 
 **Question 1.** Which statement about the ML lifecycle is most accurate?
 
-A) Collection → Training → Deployment in one linear direction, then done  
-B) Collection → Preparation → Training → Evaluation → Deployment → Monitoring, with circulation when performance degrades  
+A) Collection → Preparation → Training → Evaluation → Deployment → Monitoring, with circulation when performance degrades  
+B) Data preparation stage can be skipped  
 C) Deployment is the final step with no work after  
-D) Data preparation stage can be skipped  
+D) Collection → Training → Deployment in one linear direction, then done  
 
-**Answer: B**  
-Explanation: The ML lifecycle goes through six stages: collection, preparation, training, evaluation, deployment, monitoring, and is circular—when performance degrades from drift, we return to the beginning. It's not one-way (A), deployment isn't the end (C), and data preparation is one of the most important stages and cannot be skipped (D).
+**Answer: A**  
+Explanation: The ML lifecycle goes through six stages: collection, preparation, training, evaluation, deployment, monitoring, and is circular—when performance degrades from drift, we return to the beginning. It's not one-way (D), deployment isn't the end (C), and data preparation is one of the most important stages and cannot be skipped (B).
 
 ---
 
@@ -202,13 +202,13 @@ Explanation: Wrongly flagging a normal email as spam is a false positive (FP), a
 
 **Question 3.** Training data accuracy is very high at 98%, but test data accuracy is much lower at 64%. Which option correctly states this phenomenon and its diagnosis?
 
-A) Underfitting — model is too simple  
+A) Means perfect class balance  
 B) Overfitting — model memorized training data and failed to generalize  
-C) Evidence of no data leakage  
-D) Means perfect class balance  
+C) Underfitting — model is too simple  
+D) Evidence of no data leakage  
 
 **Answer: B**  
-Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting—the model memorized training data and failed to generalize to unseen data. Underfitting would show low training scores too (A wrong), and C·D are statements unrelated to this symptom.
+Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting—the model memorized training data and failed to generalize to unseen data. Underfitting would show low training scores too (C wrong), and D·A are statements unrelated to this symptom.
 
 ---
 

@@ -204,49 +204,49 @@ D) Internet Gateway 부착 여부
 
 **문제 3.** 한 회사가 S3 트래픽이 NAT Gateway를 거쳐 비용이 발생한다. 가장 효율적인 해결책은?
 
-A) Interface Endpoint 추가
-B) Gateway Endpoint 추가
+A) Gateway Endpoint 추가
+B) Interface Endpoint 추가
 C) VPC Peering 설정
 D) S3 Transfer Acceleration 활성화
 
-**정답: B**
-해설: S3·DynamoDB는 Gateway Endpoint를 무료로 제공. Interface Endpoint(A)는 다른 서비스용이고 시간당 비용 있음. C는 VPC 간 통신용. D는 글로벌 가속이지 사설 경로가 아님. Gateway Endpoint 추가 시 Route Table에 prefix list가 자동 등록되어 S3 트래픽이 사설 경로로 전환.
+**정답: A**
+해설: S3·DynamoDB는 Gateway Endpoint를 무료로 제공. Interface Endpoint(B)는 다른 서비스용이고 시간당 비용 있음. C는 VPC 간 통신용. D는 글로벌 가속이지 사설 경로가 아님. Gateway Endpoint 추가 시 Route Table에 prefix list가 자동 등록되어 S3 트래픽이 사설 경로로 전환.
 
 ---
 
 **문제 4.** 한 SaaS가 자기 서비스를 고객 VPC 안에서 사설 IP로 사용 가능하게 하려면?
 
-A) Cross-Region VPC Peering
-B) PrivateLink + Network Load Balancer + Endpoint Service
+A) PrivateLink + Network Load Balancer + Endpoint Service
+B) Cross-Region VPC Peering
 C) Transit Gateway 공유
 D) Direct Connect Public VIF
 
-**정답: B**
-해설: PrivateLink는 SaaS가 자기 NLB 뒤 서비스를 Endpoint Service로 등록하면, 고객이 Interface Endpoint로 접근하는 표준 패턴. Snowflake, MongoDB Atlas, Datadog 모두 이 방식. A·C는 양방향 라우팅이 노출되어 SaaS 모델에 부적합. D는 온프레미스용.
+**정답: A**
+해설: PrivateLink는 SaaS가 자기 NLB 뒤 서비스를 Endpoint Service로 등록하면, 고객이 Interface Endpoint로 접근하는 표준 패턴. Snowflake, MongoDB Atlas, Datadog 모두 이 방식. B·C는 양방향 라우팅이 노출되어 SaaS 모델에 부적합. D는 온프레미스용.
 
 ---
 
 **문제 5.** 한 회사가 200개 계정 환경에서 CIDR 충돌을 방지하려고 한다. 가장 효율적인 방법은?
 
-A) 각 팀이 자기 CIDR을 결정
-B) AWS IPAM(IP Address Manager)로 전사 CIDR 풀 관리
-C) Excel 시트로 CIDR 할당 관리
-D) Route 53으로 CIDR 추적
+A) AWS IPAM(IP Address Manager)로 전사 CIDR 풀 관리
+B) Excel 시트로 CIDR 할당 관리
+C) Route 53으로 CIDR 추적
+D) 각 팀이 자기 CIDR을 결정
 
-**정답: B**
-해설: IPAM은 2021년 출시. Organizations와 통합되어 모든 계정의 VPC CIDR을 자동 추적·할당·중복 방지. C는 수동 관리로 실수 가능. 트레이드오프: IPAM은 추가 비용(IP당 약 $0.27/달)이 있지만, 멀티 계정 환경의 CIDR 충돌 사고 비용에 비하면 무시할 수준.
+**정답: A**
+해설: IPAM은 2021년 출시. Organizations와 통합되어 모든 계정의 VPC CIDR을 자동 추적·할당·중복 방지. B는 수동 관리로 실수 가능. 트레이드오프: IPAM은 추가 비용(IP당 약 $0.27/달)이 있지만, 멀티 계정 환경의 CIDR 충돌 사고 비용에 비하면 무시할 수준.
 
 ---
 
 **문제 6.** 한 회사가 production VPC의 outbound 트래픽이 의심된다. 모든 패킷을 추적·분석하려면?
 
 A) tcpdump를 EC2에서 실행
-B) VPC Flow Logs를 S3로 보내고 Athena 분석
+B) CloudTrail로 패킷 추적
 C) GuardDuty 활성화만으로 충분
-D) CloudTrail로 패킷 추적
+D) VPC Flow Logs를 S3로 보내고 Athena 분석
 
-**정답: B**
-해설: Flow Logs는 모든 ENI의 5-tuple과 결과를 기록. S3 + Athena로 SQL 분석. A는 100+ 인스턴스에 일일이 적용 어려움. C는 패턴 매칭이지 raw 데이터 아님. D는 API 호출 추적이지 패킷 추적 아님.
+**정답: D**
+해설: Flow Logs는 모든 ENI의 5-tuple과 결과를 기록. S3 + Athena로 SQL 분석. A는 100+ 인스턴스에 일일이 적용 어려움. C는 패턴 매칭이지 raw 데이터 아님. B는 API 호출 추적이지 패킷 추적 아님.
 
 ---
 

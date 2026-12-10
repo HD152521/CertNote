@@ -270,37 +270,37 @@ CodeArtifact는 패키지 저장만 해주고, "이 패키지가 정말 안전�
 
 **문제 1.** Dependency Confusion 공격을 방어하기 위한 가장 적절한 CodeArtifact 구성은?
 
-A) 모든 패키지를 npmjs.com에서 직접 설치하되 설치 후 `npm audit`로 취약점을 사후 점검
-B) 내부 패키지를 `@my-org` 같은 scoped namespace로 사설 CodeArtifact에 게시 + lock 파일 강제 + Upstream 경유로 외부 패키지 캐시
-C) 빌드 환경의 인터넷 아웃바운드를 전면 차단해 외부 레지스트리 접근 자체를 봉쇄
-D) 모든 빌드 산출물을 배포 전 보안팀이 의존성 트리까지 수동 검토해 승인
+A) 빌드 환경의 인터넷 아웃바운드를 전면 차단해 외부 레지스트리 접근 자체를 봉쇄
+B) 모든 패키지를 npmjs.com에서 직접 설치하되 설치 후 `npm audit`로 취약점을 사후 점검
+C) 모든 빌드 산출물을 배포 전 보안팀이 의존성 트리까지 수동 검토해 승인
+D) 내부 패키지를 `@my-org` 같은 scoped namespace로 사설 CodeArtifact에 게시 + lock 파일 강제 + Upstream 경유로 외부 패키지 캐시
 
-**정답: B**
-해설: scoped namespace + 단일 registry + lock 파일이 표준 3종 방어. A는 정반대로 공격 표면 노출. C는 비현실적, D는 자동화 부재.
+**정답: D**
+해설: scoped namespace + 단일 registry + lock 파일이 표준 3종 방어. B는 정반대로 공격 표면 노출. A는 비현실적, C는 자동화 부재.
 
 ---
 
 **문제 2.** Domain과 Repository의 가장 큰 차이는?
 
-A) Domain은 npm/Maven 같은 패키지 형식별 분리, Repository는 dev/prod 환경별 분리 단위
-B) Domain은 자산 중복 제거 + KMS 키 단일화, Repository는 권한·Upstream의 단위
-C) Domain은 비용 청구만 분리하는 태그성 단위이고 실제 권한·저장은 Repository가 전담
-D) 둘 다 동일한 컨테이너이며 이름만 다를 뿐 기능적 차이는 없음
+A) Domain은 자산 중복 제거 + KMS 키 단일화, Repository는 권한·Upstream의 단위
+B) Domain은 npm/Maven 같은 패키지 형식별 분리, Repository는 dev/prod 환경별 분리 단위
+C) 둘 다 동일한 컨테이너이며 이름만 다를 뿐 기능적 차이는 없음
+D) Domain은 비용 청구만 분리하는 태그성 단위이고 실제 권한·저장은 Repository가 전담
 
-**정답: B**
+**정답: A**
 해설: Domain은 광역 컨테이너(KMS·중복 제거·청구), Repository는 운영 단위.
 
 ---
 
 **문제 3.** CodeBuild에서 CodeArtifact 인증 토큰의 최대 수명은?
 
-A) 1시간
-B) 12시간
-C) 24시간
-D) 무제한
+A) 12시간
+B) 1시간
+C) 무제한
+D) 24시간
 
-**정답: B**
-해설: `get-authorization-token`의 기본·최대값 모두 12시간. 빌드 직전 갱신이 패턴. 오답 분석: A) STS AssumeRole 기본 세션과 동일한 짧은 수명 / C) 야간 멀티스테이지 릴리스를 하루 한 번 토큰으로 커버 / D) `login` 후 명시적 폐기 전까지 토큰이 유효
+**정답: A**
+해설: `get-authorization-token`의 기본·최대값 모두 12시간. 빌드 직전 갱신이 패턴. 오답 분석: B) STS AssumeRole 기본 세션과 동일한 짧은 수명 / D) 야간 멀티스테이지 릴리스를 하루 한 번 토큰으로 커버 / C) `login` 후 명시적 폐기 전까지 토큰이 유효
 
 ---
 
@@ -330,25 +330,25 @@ D) GitHub Branch Protection으로 게시 브랜치 머지를 CI만 가능하게 
 
 **문제 6.** CodeArtifact가 지원하지 않는 패키지 형식은?
 
-A) npm(Node.js 패키지)
+A) PyPI(Python 패키지)
 B) Maven(Java 패키지)
 C) Docker/OCI 이미지
-D) PyPI(Python 패키지)
+D) npm(Node.js 패키지)
 
 **정답: C**
-해설: Docker/OCI 이미지는 ECR. CodeArtifact는 라이브러리 패키지(npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo) 저장소. 오답 분석: A) Node.js 패키지 레지스트리 프로토콜 네이티브 지원 / B) Java 빌드 의존성 저장소로 `~/.m2/settings.xml` 연동 / D) Python 패키지 인덱스 프로토콜 지원
+해설: Docker/OCI 이미지는 ECR. CodeArtifact는 라이브러리 패키지(npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo) 저장소. 오답 분석: D) Node.js 패키지 레지스트리 프로토콜 네이티브 지원 / B) Java 빌드 의존성 저장소로 `~/.m2/settings.xml` 연동 / A) Python 패키지 인덱스 프로토콜 지원
 
 ---
 
 **문제 7.** 크로스 계정 CodeArtifact 사용 시 필수 인자는?
 
-A) `--region` 지정만으로 소비자 계정과 같은 리전 접근
-B) `--domain-owner` 지정 + Repository Policy grant + KMS 키 정책
-C) `--profile` 지정만으로 named profile 자격 증명 사용
+A) `--profile` 지정만으로 named profile 자격 증명 사용
+B) `--region` 지정만으로 소비자 계정과 같은 리전 접근
+C) `--domain-owner` 지정 + Repository Policy grant + KMS 키 정책
 D) `--external` 플래그로 외부 계정 접근을 명시적으로 활성화
 
-**정답: B**
-해설: cross-account 시 Domain Policy + Repository Policy + KMS 키 정책이 모두 grant되어야 함. `--domain-owner`로 소유자 명시 필수. 오답 분석: A) 소비자 계정과 같은 리전을 지정하면 cross-account가 동작 / C) 소유자 계정 자격을 가진 named profile만 지정하면 충분
+**정답: C**
+해설: cross-account 시 Domain Policy + Repository Policy + KMS 키 정책이 모두 grant되어야 함. `--domain-owner`로 소유자 명시 필수. 오답 분석: B) 소비자 계정과 같은 리전을 지정하면 cross-account가 동작 / A) 소유자 계정 자격을 가진 named profile만 지정하면 충분
 
 ---
 
@@ -366,12 +366,12 @@ D) CodeArtifact + SBOM 자동 생성 + Sigstore/cosign 서명 + 배포 전 서�
 
 **문제 9.** Repository Policy로 다른 계정에 read 허용했는데 cross-account 접근이 실패한다. 가장 먼저 의심할 것은?
 
-A) 접근 주체가 IAM User인지 assumed-role인지 차이로 Principal 매칭이 안 됨
-B) Domain Policy 또는 KMS 키 정책의 cross-account grant 누락
-C) 소비자 계정 서브넷의 Network ACL이 CodeArtifact 엔드포인트 트래픽을 막음
-D) Route 53 DNS 해석 실패로 CodeArtifact 엔드포인트에 도달하지 못함
+A) Route 53 DNS 해석 실패로 CodeArtifact 엔드포인트에 도달하지 못함
+B) 접근 주체가 IAM User인지 assumed-role인지 차이로 Principal 매칭이 안 됨
+C) Domain Policy 또는 KMS 키 정책의 cross-account grant 누락
+D) 소비자 계정 서브넷의 Network ACL이 CodeArtifact 엔드포인트 트래픽을 막음
 
-**정답: B**
+**정답: C**
 해설: Domain Policy가 광역 우선 평가. Repository Policy 허용해도 Domain에서 차단되면 실패. KMS 키 정책에 사용 권한 grant도 필수.
 
 ---

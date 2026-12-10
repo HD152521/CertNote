@@ -458,12 +458,12 @@ Explanation: One of the core requirements of SLSA Level 2 is that "the build def
 
 **Question 7.** What is the most direct way to debug an error that reproduces "only inside the CodeBuild container"?
 
-A) Search for the error message in CloudWatch Logs
-B) Start the build with the `--debug-session-enabled` option and connect to the container with SSM Session Manager
-C) Delete and recreate the build project
+A) Delete and recreate the build project
+B) Search for the error message in CloudWatch Logs
+C) Start the build with the `--debug-session-enabled` option and connect to the container with SSM Session Manager
 D) Change the IAM Role to AdministratorAccess
 
-**Answer: B**
+**Answer: C**
 Explanation: A Debug Session pauses the build container at a specific phase and lets you connect via SSM Session Manager for up to 7 hours. You can run commands directly inside the container and inspect environment variables, filesystem state, and network connectivity. Local Build is the approach of running the same buildspec on a developer machine; both are standard debugging tools.
 
 ---

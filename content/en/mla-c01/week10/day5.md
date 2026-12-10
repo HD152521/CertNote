@@ -192,60 +192,60 @@ MLA-C01 is ultimately **an exam about translating requirements into SageMaker fe
 
 **Question 1.** Which statement about the MLA-C01 exam structure is most accurate?
 
-A) All 65 questions are scored, and you need to get 80 out of 100 right  
-B) A total of 65 questions (50 scored + 15 unscored), 130 minutes, passing scaled score of 720, and unscored questions are not reflected in the score  
-C) 50 questions in 60 minutes, passing score of 600  
-D) The number of questions and time differ randomly for each test taker  
+A) A total of 65 questions (50 scored + 15 unscored), 130 minutes, passing scaled score of 720, and unscored questions are not reflected in the score  
+B) 50 questions in 60 minutes, passing score of 600  
+C) The number of questions and time differ randomly for each test taker  
+D) All 65 questions are scored, and you need to get 80 out of 100 right  
 
-**Answer: B**  
-Explanation: MLA-C01 has 65 questions (50 scored + 15 unscored) solved over 130 minutes, the passing mark is 720 out of 1000, and the 15 unscored questions are not reflected in the score. A is wrong on the scored/unscored distinction and the scoring basis, C is wrong on the question count, time, and passing mark, and D is not true because the structure is standardized.
+**Answer: A**  
+Explanation: MLA-C01 has 65 questions (50 scored + 15 unscored) solved over 130 minutes, the passing mark is 720 out of 1000, and the 15 unscored questions are not reflected in the score. D is wrong on the scored/unscored distinction and the scoring basis, B is wrong on the question count, time, and passing mark, and C is not true because the structure is standardized.
 
 ---
 
 **Question 2.** During the first pass, you can't be sure of the answer to a scenario question after 2 minutes. What is the most recommended action?
 
-A) Keep staying on that question until you are confident  
-B) Tentatively pick the most plausible answer, flag it, move on to the next question, and look at it again in the review stage  
-C) Leave that question blank and move on  
-D) End the exam early  
+A) End the exam early  
+B) Keep staying on that question until you are confident  
+C) Tentatively pick the most plausible answer, flag it, move on to the next question, and look at it again in the review stage  
+D) Leave that question blank and move on  
 
-**Answer: B**  
-Explanation: Since every question is worth the same, the strategy that protects your score is not to spend too much time on one question, but to put in a tentative answer + flag, move on, and look at it again in the review stage. A makes you miss the easy questions later, C is a pure loss since there is no penalty for wrong answers, and D means giving up the remaining questions.
+**Answer: C**  
+Explanation: Since every question is worth the same, the strategy that protects your score is not to spend too much time on one question, but to put in a tentative answer + flag, move on, and look at it again in the review stage. B makes you miss the easy questions later, D is a pure loss since there is no penalty for wrong answers, and A means giving up the remaining questions.
 
 ---
 
 **Question 3.** Which is the most appropriate recommended order for solving a long case-based question efficiently?
 
 A) Read the body closely from start to finish, then read the question at the end  
-B) Read the last question (what is being asked) first, find the decision keywords in the body, recall the answer before looking at the options, then eliminate the trap options  
+B) Ignore the keywords and choose by intuition alone  
 C) Memorize the 4 options first and then read the body  
-D) Ignore the keywords and choose by intuition alone  
+D) Read the last question (what is being asked) first, find the decision keywords in the body, recall the answer before looking at the options, then eliminate the trap options  
 
-**Answer: B**  
-Explanation: Reading the question first makes it clear what to look for in the body, and the most efficient order is to settle the answer first through keyword → feature translation and then eliminate options that violate the requirements. A wastes time by reading closely without knowing what to look for, C is inefficient, and D makes it easy to fall into traps.
+**Answer: D**  
+Explanation: Reading the question first makes it clear what to look for in the body, and the most efficient order is to settle the answer first through keyword → feature translation and then eliminate options that violate the requirements. A wastes time by reading closely without knowing what to look for, C is inefficient, and B makes it easy to fall into traps.
 
 ---
 
 **Question 4.** What is the key point of caution when solving a question that includes a superlative qualifier such as "Which of the following is the MOST cost-effective option?"
 
-A) Pick any option that technically works  
+A) The most expensive option is always the answer  
 B) Even if several options work, only the single best one by the qualifier's criterion (cost) is the answer, so compare and choose based on the qualifier  
 C) The qualifier can be ignored  
-D) The most expensive option is always the answer  
+D) Pick any option that technically works  
 
 **Answer: B**  
-Explanation: In superlative-qualifier questions, even if several options are technically possible, only the single best one by that criterion (cost, operational burden, security) is the answer, so you must use the qualifier as the explicit comparison criterion. A and C ignore the qualifier and lead you to pick a trap that "works but isn't the best," and D is the exact opposite of cost-effectiveness.
+Explanation: In superlative-qualifier questions, even if several options are technically possible, only the single best one by that criterion (cost, operational burden, security) is the answer, so you must use the qualifier as the explicit comparison criterion. D and C ignore the qualifier and lead you to pick a trap that "works but isn't the best," and A is the exact opposite of cost-effectiveness.
 
 ---
 
 **Question 5.** What is the most effective final review method right before the exam?
 
-A) Read at length the documentation of a new service you've never seen to add knowledge  
-B) Solidify recall paths by doing retrieval practice (mapping out loud) on keyword → feature mappings you already know  
+A) Solidify recall paths by doing retrieval practice (mapping out loud) on keyword → feature mappings you already know  
+B) Read at length the documentation of a new service you've never seen to add knowledge  
 C) Stay up all night rewatching all the lectures  
 D) Rely only on intuition with no preparation  
 
-**Answer: B**  
-Explanation: Right before the exam, practicing retrieval (active recall) of what you've already learned is more effective for recall in the exam room than adding new information. A is hard to absorb in a short time, C hurts your condition through lack of sleep, and D is a way of not making use of your preparation.
+**Answer: A**  
+Explanation: Right before the exam, practicing retrieval (active recall) of what you've already learned is more effective for recall in the exam room than adding new information. B is hard to absorb in a short time, C hurts your condition through lack of sleep, and D is a way of not making use of your preparation.
 
 ---

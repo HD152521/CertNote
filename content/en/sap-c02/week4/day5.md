@@ -228,131 +228,131 @@ With ECS Anywhere and EKS on Outposts Extended Cluster, the control plane is in 
 
 **Question 1.** Under Korean medical law, patient imaging data (CT, MRI) must not leave the hospital building. An AWS AI diagnosis model must be applied to the images in real time, and it must communicate with the medical equipment (PACS server) at sub-millisecond latency. What is the best service?
 
-A) Local Zones (Seoul extension) + PACS server DX connection  
-B) AWS Outposts (hospital server room) + PACS connection via Local Gateway  
-C) AWS Wavelength (SK Telecom 5G MEC)  
-D) AWS Lambda (Seoul Region) + DX Private VIF  
+A) AWS Outposts (hospital server room) + PACS connection via Local Gateway  
+B) Local Zones (Seoul extension) + PACS server DX connection  
+C) AWS Lambda (Seoul Region) + DX Private VIF  
+D) AWS Wavelength (SK Telecom 5G MEC)  
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Two conditions decide the answer. (1) "Must not leave the building" = only Outposts places AWS hardware inside the customer's building so the data physically stays inside the building. (2) "Sub-millisecond communication with the PACS server" = through the Local Gateway (LGW), Outposts connects directly to the on-premises LAN and achieves sub-millisecond latency. Local Zones (A) are separate AWS-operated facilities, so they are "outside the building." Wavelength (C) is a carrier facility. Lambda (D) runs in the Seoul Region data center. All three are outside the hospital building and fail to meet the medical law.
+Explanation: Two conditions decide the answer. (1) "Must not leave the building" = only Outposts places AWS hardware inside the customer's building so the data physically stays inside the building. (2) "Sub-millisecond communication with the PACS server" = through the Local Gateway (LGW), Outposts connects directly to the on-premises LAN and achieves sub-millisecond latency. Local Zones (B) are separate AWS-operated facilities, so they are "outside the building." Wavelength (D) is a carrier facility. Lambda (C) runs in the Seoul Region data center. All three are outside the hospital building and fail to meet the medical law.
 
 ---
 
 **Question 2.** A New York financial trading firm must provide algorithmic traders with a real-time quote dashboard at under 1ms latency. The traders use the office wired Ethernet network. 5G is not used. There is no data sovereignty regulation. What is the best service?
 
-A) AWS Outposts (office server room)  
-B) AWS Local Zones (us-east-1-nyc-1a)  
-C) AWS Wavelength (Verizon New York)  
-D) Global Accelerator + us-east-1 EC2  
+A) AWS Wavelength (Verizon New York)  
+B) AWS Outposts (office server room)  
+C) Global Accelerator + us-east-1 EC2  
+D) AWS Local Zones (us-east-1-nyc-1a)  
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Wired internet environment + under 1ms latency + no data sovereignty regulation = Local Zones is the answer. The New York Local Zone (us-east-1-nyc-1a) places AWS infrastructure in downtown New York and provides under 1ms round-trip latency. Outposts (A) is excessive in hardware purchase/operating cost and complexity when there is no data sovereignty requirement. Wavelength (C) is optimal when 5G mobile devices are the clients and has no advantage in a wired office environment (since it doesn't go through the 5G RAN, the latency reduction of Wavelength placement has no effect). Global Accelerator + us-east-1 (D) has an unavoidable minimum of 3-5ms latency because of the physical distance between New York and Virginia (about 350km), so it can't meet the 1ms requirement.
+Explanation: Wired internet environment + under 1ms latency + no data sovereignty regulation = Local Zones is the answer. The New York Local Zone (us-east-1-nyc-1a) places AWS infrastructure in downtown New York and provides under 1ms round-trip latency. Outposts (B) is excessive in hardware purchase/operating cost and complexity when there is no data sovereignty requirement. Wavelength (A) is optimal when 5G mobile devices are the clients and has no advantage in a wired office environment (since it doesn't go through the 5G RAN, the latency reduction of Wavelength placement has no effect). Global Accelerator + us-east-1 (C) has an unavoidable minimum of 3-5ms latency because of the physical distance between New York and Virginia (about 350km), so it can't meet the 1ms requirement.
 
 ---
 
 **Question 3.** An autonomous delivery robot sends route recalculation requests over 5G in the city center. If response latency exceeds 15ms, the obstacle avoidance algorithm fails. The city has SK Telecom 5G infrastructure. What is the best service?
 
-A) AWS Outposts (robot maintenance center)  
-B) Local Zones (Seoul)  
+A) Local Zones (Seoul)  
+B) Seoul Region EC2 + Global Accelerator  
 C) AWS Wavelength (SK Telecom partnership)  
-D) Seoul Region EC2 + Global Accelerator  
+D) AWS Outposts (robot maintenance center)  
 
 **Answer: C**
 
-Explanation: "5G-connected device + response within 15ms" is the exact use case of Wavelength. A 5G packet is processed by the adjacent Wavelength Zone EC2 directly from the base station without passing through the 5G core network. Since the distance between base station and compute is within a few km, a total round-trip latency within 10ms is achieved. Local Zones (B) provide city-level latency to users on general internet connections, but when a 5G device exits through the 5G core to the internet and reaches the Local Zone, extra hops arise and reaching 15ms is unstable. Seoul Region + GA (D) is expected to take 20-30ms along the 5G core → internet → Seoul Region path.
+Explanation: "5G-connected device + response within 15ms" is the exact use case of Wavelength. A 5G packet is processed by the adjacent Wavelength Zone EC2 directly from the base station without passing through the 5G core network. Since the distance between base station and compute is within a few km, a total round-trip latency within 10ms is achieved. Local Zones (A) provide city-level latency to users on general internet connections, but when a 5G device exits through the 5G core to the internet and reaches the Local Zone, extra hops arise and reaching 15ms is unstable. Seoul Region + GA (B) is expected to take 20-30ms along the 5G core → internet → Seoul Region path.
 
 ---
 
 **Question 4.** A petrochemical company must collect 250TB of data from an offshore platform with no internet connection into AWS S3. It must also run an ML inference workload on the platform that preprocesses the data. What is the best solution?
 
-A) Install satellite internet (Starlink) + DataSync  
-B) Snowball Edge Compute Optimized (GPU option) + periodic shipment and pickup  
+A) Snowball Edge Compute Optimized (GPU option) + periodic shipment and pickup  
+B) Storage Gateway S3 File + satellite connection  
 C) Snowcone + subsea cable connection  
-D) Storage Gateway S3 File + satellite connection  
+D) Install satellite internet (Starlink) + DataSync  
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Two requirements are needed at the same time: (1) large-scale data collection in an environment without a network, and (2) on-site ML inference. Snowball Edge Compute Optimized has 28TB of storage + 52 vCPU + 208GB RAM + an NVIDIA V100 GPU built in, so it runs ML inference on site, collects the data, and then is shipped to AWS on the platform's supply vessel. The S3-compatible API runs on-device, minimizing changes to existing applications. Snowcone (C) is small at 14TB or less and unsuitable for collecting 250TB. Satellite internet (A, D) has hopelessly insufficient bandwidth for transferring 250TB from an offshore platform (250TB at Starlink 100Mbps × 60% takes about 386 days, more than a year).
+Explanation: Two requirements are needed at the same time: (1) large-scale data collection in an environment without a network, and (2) on-site ML inference. Snowball Edge Compute Optimized has 28TB of storage + 52 vCPU + 208GB RAM + an NVIDIA V100 GPU built in, so it runs ML inference on site, collects the data, and then is shipped to AWS on the platform's supply vessel. The S3-compatible API runs on-device, minimizing changes to existing applications. Snowcone (C) is small at 14TB or less and unsuitable for collecting 250TB. Satellite internet (D, B) has hopelessly insufficient bandwidth for transferring 250TB from an offshore platform (250TB at Starlink 100Mbps × 60% takes about 386 days, more than a year).
 
 ---
 
 **Question 5.** A consulting firm's 20 branch offices run Windows file servers. HQ and branches edit the same files concurrently and control access with Active Directory group policy. They want to switch to central management while keeping response speed with a local branch cache. What is the right solution?
 
-A) S3 File Gateway (deployed at each branch) + S3 + RefreshCache via S3 event notification  
+A) Volume Gateway Cached Mode + EFS Multi-AZ  
 B) FSx File Gateway (each branch) + central FSx for Windows File Server  
-C) Volume Gateway Cached Mode + EFS Multi-AZ  
-D) Daily sync with DataSync + keep local file servers  
+C) Daily sync with DataSync + keep local file servers  
+D) S3 File Gateway (deployed at each branch) + S3 + RefreshCache via S3 event notification  
 
 **Answer: B**
 
-Explanation: Windows AD ACLs + prevention of concurrent edit conflicts (NTFS OpLock/file locking) + a local cache are all needed. FSx File Gateway meets all three. Each branch's FSx File Gateway keeps frequently used files in the local cache, and the actual storage is in the central FSx for Windows File Server. With domain join, the existing AD policies apply as is. S3 File Gateway (A) doesn't fully support NTFS OpLock, so file locking doesn't work properly during concurrent editing and data conflicts can occur. Automating RefreshCache can improve consistency but doesn't solve file locking. Volume Gateway (C) is iSCSI block storage, not an SMB file share. DataSync (D) is batch synchronization and unsuitable for real-time file sharing.
+Explanation: Windows AD ACLs + prevention of concurrent edit conflicts (NTFS OpLock/file locking) + a local cache are all needed. FSx File Gateway meets all three. Each branch's FSx File Gateway keeps frequently used files in the local cache, and the actual storage is in the central FSx for Windows File Server. With domain join, the existing AD policies apply as is. S3 File Gateway (D) doesn't fully support NTFS OpLock, so file locking doesn't work properly during concurrent editing and data conflicts can occur. Automating RefreshCache can improve consistency but doesn't solve file locking. Volume Gateway (A) is iSCSI block storage, not an SMB file share. DataSync (C) is batch synchronization and unsuitable for real-time file sharing.
 
 ---
 
 **Question 6.** A broadcaster keeps 30 years of archives on 40,000 physical LTO tapes. It wants to move to the cloud while keeping Veritas NetBackup software unmodified, and shorten restore time without transporting physical tapes. What is the right solution?
 
 A) S3 File Gateway + S3 Glacier Deep Archive  
-B) Tape Gateway (iSCSI VTL) + S3 Glacier Deep Archive  
-C) DataSync + S3 Glacier  
-D) Bulk migration of physical tape data with Snowball Edge + S3  
+B) DataSync + S3 Glacier  
+C) Bulk migration of physical tape data with Snowball Edge + S3  
+D) Tape Gateway (iSCSI VTL) + S3 Glacier Deep Archive  
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "Without modifying existing NetBackup software" is the key. Tape Gateway emulates an iSCSI VTL (Virtual Tape Library) interface so NetBackup recognizes it like physical tape equipment. Backup jobs run as is and data is stored in the S3 VTL. When the "Archive" command is run, it moves to Glacier Deep Archive. On restore, it is handled with just a Glacier restore request, without transporting physical tapes (standard restore 3-5 hours, Bulk restore 12 hours). S3 File Gateway (A) is an NFS/SMB interface with no VTL, so NetBackup doesn't recognize it as tape equipment. DataSync (C) is a file copy tool without backup software VTL integration. Snowball (D) is a one-time physical migration and unsuitable for ongoing backup.
+Explanation: "Without modifying existing NetBackup software" is the key. Tape Gateway emulates an iSCSI VTL (Virtual Tape Library) interface so NetBackup recognizes it like physical tape equipment. Backup jobs run as is and data is stored in the S3 VTL. When the "Archive" command is run, it moves to Glacier Deep Archive. On restore, it is handled with just a Glacier restore request, without transporting physical tapes (standard restore 3-5 hours, Bulk restore 12 hours). S3 File Gateway (A) is an NFS/SMB interface with no VTL, so NetBackup doesn't recognize it as tape equipment. DataSync (B) is a file copy tool without backup software VTL integration. Snowball (C) is a one-time physical migration and unsuitable for ongoing backup.
 
 ---
 
 **Question 7.** A defense contractor must run a Kubernetes-based logistics system on a fully isolated military network (air gap). It has its own K8s operations team and needs EKS-compatible Kubernetes. AWS connectivity is completely cut off. What is the right service?
 
-A) AWS ECS Anywhere  
+A) AWS Fargate  
 B) AWS EKS Anywhere  
-C) EKS on Outposts Extended Cluster  
-D) AWS Fargate  
+C) AWS ECS Anywhere  
+D) EKS on Outposts Extended Cluster  
 
 **Answer: B**
 
-Explanation: Air gap + self-operated K8s CP + EKS-compatible = EKS Anywhere. EKS Anywhere is based on EKS-D (EKS Distro) and is deployed on customer hardware (vSphere, bare metal, etc.), and in air-gapped mode it uses a local Harbor registry and an on-premises mirror repository to operate fully self-sufficiently without an AWS connection. The Kubernetes API server, etcd, and Controller Manager are all on customer hardware, so Pod scheduling, automatic recovery, and ConfigMap management work in an air gap. ECS Anywhere (A) has its control plane in the AWS Region and always requires an AWS connection. EKS on Outposts Extended Cluster (C) also has its control plane in the AWS Region, so it needs connectivity and Outposts hardware. Fargate (D) is Region-only.
+Explanation: Air gap + self-operated K8s CP + EKS-compatible = EKS Anywhere. EKS Anywhere is based on EKS-D (EKS Distro) and is deployed on customer hardware (vSphere, bare metal, etc.), and in air-gapped mode it uses a local Harbor registry and an on-premises mirror repository to operate fully self-sufficiently without an AWS connection. The Kubernetes API server, etcd, and Controller Manager are all on customer hardware, so Pod scheduling, automatic recovery, and ConfigMap management work in an air gap. ECS Anywhere (C) has its control plane in the AWS Region and always requires an AWS connection. EKS on Outposts Extended Cluster (D) also has its control plane in the AWS Region, so it needs connectivity and Outposts hardware. Fargate (A) is Region-only.
 
 ---
 
 **Question 8.** A retailer runs microservices on AWS ECS. Under a personal information protection law, some data processing must run only on-premises. It has no Kubernetes experts and wants to keep its existing ECS Task Definition, CLI, and console operating model as is. What is the right solution?
 
-A) EKS Anywhere (build an on-premises K8s cluster)  
-B) ECS Anywhere (register on-premises servers as External Instances)  
-C) EKS on Outposts Local Cluster  
-D) AWS Fargate + VPC Endpoint (processing only in private subnets)  
+A) EKS on Outposts Local Cluster  
+B) AWS Fargate + VPC Endpoint (processing only in private subnets)  
+C) EKS Anywhere (build an on-premises K8s cluster)  
+D) ECS Anywhere (register on-premises servers as External Instances)  
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "Keep the existing ECS approach + no K8s staff + run on-premises" must all be satisfied. With ECS Anywhere the control plane is the fully managed AWS ECS, and on-premises servers are registered to the ECS cluster as External Instances through the SSM Agent and ECS Agent. Existing ECS Task Definitions, the `aws ecs run-task` CLI, and the ECS console work as is. Tasks running on on-premises External Instances keep data on-premises. No K8s knowledge is needed. EKS Anywhere (A) requires operating the K8s control plane yourself, so K8s experts are essential. EKS on Outposts (C) requires purchasing Outposts hardware. Fargate (D) runs in the AWS Region and so doesn't meet the on-premises processing requirement.
+Explanation: "Keep the existing ECS approach + no K8s staff + run on-premises" must all be satisfied. With ECS Anywhere the control plane is the fully managed AWS ECS, and on-premises servers are registered to the ECS cluster as External Instances through the SSM Agent and ECS Agent. Existing ECS Task Definitions, the `aws ecs run-task` CLI, and the ECS console work as is. Tasks running on on-premises External Instances keep data on-premises. No K8s knowledge is needed. EKS Anywhere (C) requires operating the K8s control plane yourself, so K8s experts are essential. EKS on Outposts (A) requires purchasing Outposts hardware. Fargate (B) runs in the AWS Region and so doesn't meet the on-premises processing requirement.
 
 ---
 
 **Question 9.** A film production company transfers 5TB of raw footage daily from an on-premises NAS to S3. It has a 10Gbps Dedicated DX line. It needs automatic checksum verification that the S3 and NAS file contents match exactly, and it must run automatically at a specific time every night. What is the best solution?
 
-A) Ship a Snowball Edge every day  
-B) AWS DataSync (nightly schedule + checksum verification enabled)  
-C) S3 File Gateway + S3 Lifecycle  
-D) A direct S3 REST API upload script (multipart + manual MD5 comparison)  
+A) A direct S3 REST API upload script (multipart + manual MD5 comparison)  
+B) S3 File Gateway + S3 Lifecycle  
+C) AWS DataSync (nightly schedule + checksum verification enabled)  
+D) Ship a Snowball Edge every day  
 
-**Answer: B**
+**Answer: C**
 
-Explanation: 10Gbps DX + 5TB/day is easily handled by DataSync (about 1.9 hours based on 6Gbps effective of 10Gbps). DataSync automatically computes checksums (SHA-256) before and after transfer to verify data integrity between source and destination, and automatically retransmits when a mismatch is found. The scheduling feature also supports nightly cron automation. Shipping a Snowball every day (A) is completely uneconomical and operationally burdensome in a 10Gbps DX environment. S3 File Gateway (C) is an always-on mount tool, and its scheduled transfer and checksum comparison are not as strong as DataSync's. A direct script (D) requires implementing parallel processing optimization, automatic retries, and integrity verification yourself and has a heavy operational burden.
+Explanation: 10Gbps DX + 5TB/day is easily handled by DataSync (about 1.9 hours based on 6Gbps effective of 10Gbps). DataSync automatically computes checksums (SHA-256) before and after transfer to verify data integrity between source and destination, and automatically retransmits when a mismatch is found. The scheduling feature also supports nightly cron automation. Shipping a Snowball every day (D) is completely uneconomical and operationally burdensome in a 10Gbps DX environment. S3 File Gateway (B) is an always-on mount tool, and its scheduled transfer and checksum comparison are not as strong as DataSync's. A direct script (A) requires implementing parallel processing optimization, automatic retries, and integrity verification yourself and has a heavy operational burden.
 
 ---
 
 **Question 10.** At a factory with an AWS Outposts Rack installed, the Service Link connection was completely cut for 45 minutes. During this period, what is the state of the factory control system (running on Outposts EC2) and of the EC2 instances that must be newly deployed?
 
-A) All existing instances are automatically terminated after 5 minutes  
-B) Existing running instances keep operating, but launching new instances, IAM authentication, and creating EBS snapshots are impossible  
-C) Outposts automatically switches to Disconnected Mode and all functions work normally  
-D) Instances keep running but EBS volume I/O stops immediately  
+A) Instances keep running but EBS volume I/O stops immediately  
+B) All existing instances are automatically terminated after 5 minutes  
+C) Existing running instances keep operating, but launching new instances, IAM authentication, and creating EBS snapshots are impossible  
+D) Outposts automatically switches to Disconnected Mode and all functions work normally  
 
-**Answer: B**
+**Answer: C**
 
-Explanation: AWS Outposts doesn't support an official Disconnected Mode. When the Service Link is cut, things split into two categories. What keeps working: EC2 instances the hypervisor has already started, local EBS volume I/O, the Outposts internal VPC network (subnet-to-subnet communication), and LGW communication with the on-premises LAN. What stops: launching new EC2 instances (can't reach AWS STS for IAM authentication), creating EBS snapshots (can't connect to the parent Region's S3), sending CloudWatch metrics/logs (some buffered data is sent on reconnection after the disconnection), SSM Run Command, and most management operations through the AWS console/CLI. For this reason, when running important workloads like factory automation on Outposts, you must protect the Service Link with DX redundancy (Maximum Resiliency). C is a nonexistent feature (Azure Stack Hub has a Disconnected Mode but Outposts does not).
+Explanation: AWS Outposts doesn't support an official Disconnected Mode. When the Service Link is cut, things split into two categories. What keeps working: EC2 instances the hypervisor has already started, local EBS volume I/O, the Outposts internal VPC network (subnet-to-subnet communication), and LGW communication with the on-premises LAN. What stops: launching new EC2 instances (can't reach AWS STS for IAM authentication), creating EBS snapshots (can't connect to the parent Region's S3), sending CloudWatch metrics/logs (some buffered data is sent on reconnection after the disconnection), SSM Run Command, and most management operations through the AWS console/CLI. For this reason, when running important workloads like factory automation on Outposts, you must protect the Service Link with DX redundancy (Maximum Resiliency). D is a nonexistent feature (Azure Stack Hub has a Disconnected Mode but Outposts does not).
 
 ---
 
@@ -372,13 +372,13 @@ Explanation: DataSync and Storage Gateway have different purposes. DataSync is a
 **Question 12.** A company wants to provide an AR (augmented reality) remote medical consultation service from the MEC facilities of 5G partner carriers on 6 continents. A surgeon assists a patient thousands of km away in real time over a 5G connection using a smartphone. The latency requirement is within 20ms one-way. What is the best approach to deploy this service using AWS global infrastructure?
 
 A) Deploy EC2 in AWS Regions on each continent + Global Accelerator  
-B) Deploy AWS Wavelength Zones in the carrier partner 5G MEC on 6 continents  
-C) Deploy Local Zones in major cities on 6 continents  
-D) AWS edge cache (CloudFront) + Lambda@Edge  
+B) AWS edge cache (CloudFront) + Lambda@Edge  
+C) Deploy AWS Wavelength Zones in the carrier partner 5G MEC on 6 continents  
+D) Deploy Local Zones in major cities on 6 continents  
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A 5G device (smartphone) + 20ms one-way = Wavelength is the exact use case. Wavelength places EC2 inside the carrier's 5G MEC facility to minimize the distance a 5G packet travels from the base station to the Wavelength Zone. It achieves within 5-10ms one-way, so it meets the 20ms requirement with margin. Global Accelerator + a Region (A) goes through the 5G core → internet → AWS PoP → Region path, so 30-100ms one-way is expected. Local Zones (C) are optimal for city-level general internet access and have no way to bypass the 5G core, so they can't reduce latency for 5G devices as much as Wavelength. CloudFront + Lambda@Edge (D) is an HTTP request-response pattern and has difficulty meeting the latency requirement for real-time two-way AR streaming.
+Explanation: A 5G device (smartphone) + 20ms one-way = Wavelength is the exact use case. Wavelength places EC2 inside the carrier's 5G MEC facility to minimize the distance a 5G packet travels from the base station to the Wavelength Zone. It achieves within 5-10ms one-way, so it meets the 20ms requirement with margin. Global Accelerator + a Region (A) goes through the 5G core → internet → AWS PoP → Region path, so 30-100ms one-way is expected. Local Zones (D) are optimal for city-level general internet access and have no way to bypass the 5G core, so they can't reduce latency for 5G devices as much as Wavelength. CloudFront + Lambda@Edge (B) is an HTTP request-response pattern and has difficulty meeting the latency requirement for real-time two-way AR streaming.
 
 ---
 

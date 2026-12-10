@@ -377,12 +377,12 @@ Explanation: Origin Shield consolidates the cache-miss requests of all the world
 
 **Question 2.** A streaming service must serve content only to premium subscribers, and non-subscribers must not access it. When a subscriber logs in, they must be able to access thousands of video files while their subscription is valid. Which CloudFront feature is most suitable?
 
-A) CloudFront Signed URL (per file)
-B) CloudFront Signed Cookie (whole pattern)
+A) CloudFront Signed Cookie (whole pattern)
+B) CloudFront Signed URL (per file)
 C) CloudFront WAF IP whitelist
 D) S3 Presigned URL (directly from S3)
 
-**Answer: B**
+**Answer: A**
 Explanation: A Signed Cookie grants access with a single cookie to all files matching a pattern (`/videos/*`). When a subscriber logs in, the server issues a Signed Cookie valid until the subscription's expiry, and the user accesses all videos with that cookie. A Signed URL applies to only one file, so you'd have to create an individual URL for thousands of files. A WAF IP whitelist is unsuitable for dynamic per-user access control.
 
 ---

@@ -258,13 +258,13 @@ Explanation: Standard for the first month, Standard-IA after 30 days to reduce s
 
 **Question 2.** A mobile app user needs to upload a profile photo. You want to avoid the server bearing the load of processing large file data. What is the most suitable architecture?
 
-A) A sequential proxy upload where the client sends the file to the server, which receives it and re-uploads it to S3
-B) The server generates a PUT Presigned URL → the client uploads directly to S3 with that URL
-C) The client uploads directly to the S3 Transfer Acceleration endpoint to accelerate transfer
-D) Put a CloudFront distribution on the upload path to deliver from the edge to S3
+A) The server generates a PUT Presigned URL → the client uploads directly to S3 with that URL
+B) The client uploads directly to the S3 Transfer Acceleration endpoint to accelerate transfer
+C) Put a CloudFront distribution on the upload path to deliver from the edge to S3
+D) A sequential proxy upload where the client sends the file to the server, which receives it and re-uploads it to S3
 
-**Answer: B**
-Explanation: In the PUT Presigned URL pattern, the server generates the URL and the client uploads directly to S3 with that URL. The server does not process the file bytes, so there is no bandwidth load. The URL includes the bucket, key, expiration time, allowed ContentType, etc. as a signature, preventing unauthorized uploads. After the upload completes, you can trigger Lambda via an S3 event notification to do post-processing such as image resizing. This pattern is the standard upload architecture for social media, file-sharing services, and the like. Why the others are wrong: A) every byte goes through the server, so the bandwidth and load you were trying to avoid land squarely on the server / C) long-distance transfer gets faster, but it is not a means of authentication/authorization control and adds acceleration fees / D) CloudFront is mainly for download caching/distribution, so it is unsuitable as a pattern for removing user-upload load
+**Answer: A**
+Explanation: In the PUT Presigned URL pattern, the server generates the URL and the client uploads directly to S3 with that URL. The server does not process the file bytes, so there is no bandwidth load. The URL includes the bucket, key, expiration time, allowed ContentType, etc. as a signature, preventing unauthorized uploads. After the upload completes, you can trigger Lambda via an S3 event notification to do post-processing such as image resizing. This pattern is the standard upload architecture for social media, file-sharing services, and the like. Why the others are wrong: D) every byte goes through the server, so the bandwidth and load you were trying to avoid land squarely on the server / B) long-distance transfer gets faster, but it is not a means of authentication/authorization control and adds acceleration fees / C) CloudFront is mainly for download caching/distribution, so it is unsuitable as a pattern for removing user-upload load
 
 ---
 
@@ -319,24 +319,24 @@ Explanation: Standard has no minimum retention duration, so only 30 days is bill
 **Question 7.** A dev team needs a Lambda in a different AWS account to access a Lambda deployment package stored in S3. What is the most secure way to grant access without opening the S3 bucket to public?
 
 A) Generate a GET Presigned URL for each deployment package and pass it to the other account's Lambda
-B) Specify the other account's ARN as a Principal in the bucket policy and Allow
-C) Open the bucket to public and whitelist only the other account's NAT IP
-D) Replicate the package with CRR to a bucket/region owned by the other account so it can be read locally
+B) Replicate the package with CRR to a bucket/region owned by the other account so it can be read locally
+C) Specify the other account's ARN as a Principal in the bucket policy and Allow
+D) Open the bucket to public and whitelist only the other account's NAT IP
 
-**Answer: B**
-Explanation: Specifying the other account's Lambda execution-role ARN as a Principal in the bucket policy enables cross-account access without opening it to public. A resource-based policy (bucket policy) can grant permissions even to another account that has no IAM user — a strength of S3. A Presigned URL is temporary and expires. Public + IP whitelist has an IP-spoofing risk. CRR is data replication, not access control. Why the others are wrong: C) public exposure + IP-spoofing risk, violating the "private, not public" requirement / D) this only replicates/duplicates the data and is not an access-granting mechanism, and needs extra setup like versioning
+**Answer: C**
+Explanation: Specifying the other account's Lambda execution-role ARN as a Principal in the bucket policy enables cross-account access without opening it to public. A resource-based policy (bucket policy) can grant permissions even to another account that has no IAM user — a strength of S3. A Presigned URL is temporary and expires. Public + IP whitelist has an IP-spoofing risk. CRR is data replication, not access control. Why the others are wrong: D) public exposure + IP-spoofing risk, violating the "private, not public" requirement / B) this only replicates/duplicates the data and is not an access-granting mechanism, and needs extra setup like versioning
 
 ---
 
 **Question 8.** Which is correct as the default setting of every new S3 bucket as of 2024?
 
-A) Public access allowed + encryption disabled + ACL enabled
-B) All 4 Block Public Access disabled + SSE-S3 default encryption + ACL enabled
+A) All 4 Block Public Access disabled + SSE-S3 default encryption + ACL enabled
+B) Public access allowed + encryption disabled + ACL enabled
 C) All 4 Block Public Access enabled, SSE-S3 default encryption, Bucket Owner Enforced (ACL disabled)
 D) Only 1 of the 4 Block Public Access enabled + encryption optional + Object Writer ownership
 
 **Answer: C**
-Explanation: Since 2023, the default of every new S3 bucket is ① all 4 Block Public Access options enabled, ② SSE-S3 (AES-256) default encryption, ③ Object Ownership = Bucket Owner Enforced (ACL disabled). These three defaults are the implementation of the "Secure by Default" principle. If public access is needed for static website hosting, you must explicitly turn off Block Public Access and write a bucket policy. Why the others are wrong: A) assumes it ships open for convenience, but this is the exact opposite of the current secure-by-default principle / B) encryption is right, but the part about BPA shipping off is wrong / D) partial enablement, optional encryption, and an outdated ownership model are inconsistent with the current default
+Explanation: Since 2023, the default of every new S3 bucket is ① all 4 Block Public Access options enabled, ② SSE-S3 (AES-256) default encryption, ③ Object Ownership = Bucket Owner Enforced (ACL disabled). These three defaults are the implementation of the "Secure by Default" principle. If public access is needed for static website hosting, you must explicitly turn off Block Public Access and write a bucket policy. Why the others are wrong: B) assumes it ships open for convenience, but this is the exact opposite of the current secure-by-default principle / A) encryption is right, but the part about BPA shipping off is wrong / D) partial enablement, optional encryption, and an outdated ownership model are inconsistent with the current default
 
 ---
 
@@ -354,13 +354,13 @@ Explanation: For a large-scale operation on billions of objects, the combination
 
 **Question 10.** Choose the correct solution for the following scenario. "A company's partner needs to upload files to a specific S3 bucket. The partner does not have an AWS account."
 
-A) Create a partner-only IAM user and pass an Access Key that allows only PutObject
+A) Establish VPC Peering with the partner's network so they upload over a private path
 B) Set the bucket to public-writable so anyone can upload
-C) Periodically generate a PUT Presigned URL for the partner and pass it to them
-D) Establish VPC Peering with the partner's network so they upload over a private path
+C) Create a partner-only IAM user and pass an Access Key that allows only PutObject
+D) Periodically generate a PUT Presigned URL for the partner and pass it to them
 
-**Answer: C**
-Explanation: When granting S3 access to an external partner without an AWS account, a PUT Presigned URL is the most secure and simple. You can set an expiration time to limit the validity period, and you can even restrict to a specific key (file name) and ContentType. Creating an IAM user (A) means providing long-term credentials to the partner, creating a credential-management burden. A public bucket (B) is very bad for security. VPC Peering (D) requires the partner to have an AWS account and VPC.
+**Answer: D**
+Explanation: When granting S3 access to an external partner without an AWS account, a PUT Presigned URL is the most secure and simple. You can set an expiration time to limit the validity period, and you can even restrict to a specific key (file name) and ContentType. Creating an IAM user (C) means providing long-term credentials to the partner, creating a credential-management burden. A public bucket (B) is very bad for security. VPC Peering (A) requires the partner to have an AWS account and VPC.
 
 ---
 

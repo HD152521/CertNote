@@ -207,37 +207,37 @@ Failover within region?
 
 **Question 1.** Global fintech company operates Aurora Global Database us-east-1 (Primary) and ap-northeast-2 (Secondary). Must limit data loss to 5 seconds on failure. Operations team monitoring DB Replication Lag wants block auto-failover if Lag spikes. Most suitable configuration?
 
-A) Route 53 Failover Health Check (auto switch)
-B) CloudWatch Alarm (AuroraGlobalDBReplicationLag > 5 sec) → Lambda turns off a gate Routing Control → R53 ARC Gating Rule blocks failover + manual Routing Control
-C) CloudWatch Alarm → Lambda → Route 53 record auto-change
-D) Replace DB with DynamoDB Global Tables
+A) Replace DB with DynamoDB Global Tables
+B) CloudWatch Alarm → Lambda → Route 53 record auto-change
+C) Route 53 Failover Health Check (auto switch)
+D) CloudWatch Alarm (AuroraGlobalDBReplicationLag > 5 sec) → Lambda turns off a gate Routing Control → R53 ARC Gating Rule blocks failover + manual Routing Control
 
-**Answer: B**
-Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. ARC SafetyRules cannot evaluate CloudWatch metrics directly, so an alarm → Lambda turns off a gate Routing Control that a Gating Rule references; actual switch human-operated via Routing Control. Auto Failover (A, C) can't recognize Lag state, causing data loss > 5 sec. D requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
+**Answer: D**
+Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. ARC SafetyRules cannot evaluate CloudWatch metrics directly, so an alarm → Lambda turns off a gate Routing Control that a Gating Rule references; actual switch human-operated via Routing Control. Auto Failover (C, B) can't recognize Lag state, causing data loss > 5 sec. A requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
 
 ---
 
 **Question 2.** E-commerce wants European users in eu-west-1, Asian users in ap-northeast-2. When both healthy, each region serves its users; if one fails, other handles all. Route 53 configuration?
 
-A) Geolocation alone (EU→eu-west-1, AS→ap-northeast-2, no Default)
+A) Geolocation + Health Check integration (Primary Geolocation + Failover Default record on Health Check failure)
 B) Weighted (50:50)
-C) Geolocation + Health Check integration (Primary Geolocation + Failover Default record on Health Check failure)
+C) Geolocation alone (EU→eu-west-1, AS→ap-northeast-2, no Default)
 D) Latency-Based Routing
 
-**Answer: C**
-Explanation: Geolocation fixed per-country mapping. Normally EU→eu-west-1, AS→ap-northeast-2; if eu-west-1 fails, EU record's Health Check Unhealthy, Route 53 fallbacks to Default (ap-northeast-2). A without Default record returns NODATA on failure or unmapped users. D performance-based unsuitable for data sovereignty.
+**Answer: A**
+Explanation: Geolocation fixed per-country mapping. Normally EU→eu-west-1, AS→ap-northeast-2; if eu-west-1 fails, EU record's Health Check Unhealthy, Route 53 fallbacks to Default (ap-northeast-2). C without Default record returns NODATA on failure or unmapped users. D performance-based unsuitable for data sovereignty.
 
 ---
 
 **Question 3.** Media company operates HLS streaming via CloudFront. Paid subscribers only, needing authentication for hundreds of .ts segments after login. Most efficient CloudFront access control?
 
 A) Issue Signed URL per .ts file
-B) Issue Signed Cookies at login (auto-include all subsequent .ts requests)
+B) S3 bucket policy IP whitelist
 C) CloudFront Functions validate JWT all requests
-D) S3 bucket policy IP whitelist
+D) Issue Signed Cookies at login (auto-include all subsequent .ts requests)
 
-**Answer: B**
-Explanation: HLS hundreds-thousands .ts segments need per-file Signed URL as inefficient. Signed Cookies issued once at login auto-include all requests, covering entire content directory. C CloudFront Functions can't call external systems (no network calls), needing Lambda@Edge, costing per segment. D IP whitelist fails on user IP change.
+**Answer: D**
+Explanation: HLS hundreds-thousands .ts segments need per-file Signed URL as inefficient. Signed Cookies issued once at login auto-include all requests, covering entire content directory. C CloudFront Functions can't call external systems (no network calls), needing Lambda@Edge, costing per segment. B IP whitelist fails on user IP change.
 
 ---
 
@@ -291,13 +291,13 @@ Explanation: CloudFront Origin Failover immediately retries request to Secondary
 
 **Question 8.** Company expands ap-northeast-2 service to eu-west-1. European users prefer Europe over Seoul; eu-west-1 failure fallbacks to ap-northeast-2. DNS cache delay unacceptable. Optimal configuration?
 
-A) Route 53 Geolocation + Failover (EU→eu-west-1 Primary, ap-northeast-2 Secondary)
-B) Global Accelerator (eu-west-1 100%, ap-northeast-2 standby) + AGA Health Check
-C) Route 53 LBR + CloudFront Multi-Origin
-D) CloudFront Lambda@Edge region routing
+A) Global Accelerator (eu-west-1 100%, ap-northeast-2 standby) + AGA Health Check
+B) Route 53 LBR + CloudFront Multi-Origin
+C) CloudFront Lambda@Edge region routing
+D) Route 53 Geolocation + Failover (EU→eu-west-1 Primary, ap-northeast-2 Secondary)
 
-**Answer: B**
-Explanation: "No DNS cache delay, switch within seconds" = AGA. Packet-level region switching unfazed by DNS TTL. eu-west-1 high priority (Traffic Dial 100%), ap-northeast-2 Health Check auto-failover target. Route 53 Failover (A) has DNS TTL delay causing "minutes delay." Keyword "DNS cache delay unacceptable" signals AGA choice.
+**Answer: A**
+Explanation: "No DNS cache delay, switch within seconds" = AGA. Packet-level region switching unfazed by DNS TTL. eu-west-1 high priority (Traffic Dial 100%), ap-northeast-2 Health Check auto-failover target. Route 53 Failover (D) has DNS TTL delay causing "minutes delay." Keyword "DNS cache delay unacceptable" signals AGA choice.
 
 ---
 

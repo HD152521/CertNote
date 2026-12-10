@@ -291,13 +291,13 @@ D) EC2 콘솔에서만 가능
 
 **문제 6.** 한 EC2 인스턴스가 SSRF 공격으로 IMDSv1을 통해 IAM 역할 자격증명을 탈취당했다. 동일한 사고를 방지하는 가장 적절한 EC2 설정은?
 
-A) IAM 역할을 제거한다
+A) Security Group에서 169.254.169.254를 차단한다
 B) `MetadataOptions.HttpTokens=required, HttpPutResponseHopLimit=1`로 IMDSv2 강제 + 컨테이너 경유 접근 차단
-C) Security Group에서 169.254.169.254를 차단한다
+C) IAM 역할을 제거한다
 D) `ec2messages.amazonaws.com` endpoint를 사용한다
 
 **정답: B**
-해설: `HttpTokens=required`로 IMDSv1 비활성화 → SSRF 공격자는 PUT을 못 보내므로 토큰을 받지 못해 메타데이터 접근 차단. `HttpPutResponseHopLimit=1`로 추가 강화 → Docker 컨테이너 네트워크는 hop을 한 번 더 거치므로 컨테이너 안에서 IMDS 접근 차단. A는 애플리케이션이 IAM 권한을 못 쓰게 됨. C는 169.254.169.254가 link-local 주소라 SG로 통제 불가(SG는 ENI 외부 라우팅된 패킷만 봄). D는 SSM 통신용 endpoint로 IMDS와 무관.
+해설: `HttpTokens=required`로 IMDSv1 비활성화 → SSRF 공격자는 PUT을 못 보내므로 토큰을 받지 못해 메타데이터 접근 차단. `HttpPutResponseHopLimit=1`로 추가 강화 → Docker 컨테이너 네트워크는 hop을 한 번 더 거치므로 컨테이너 안에서 IMDS 접근 차단. C는 애플리케이션이 IAM 권한을 못 쓰게 됨. A는 169.254.169.254가 link-local 주소라 SG로 통제 불가(SG는 ENI 외부 라우팅된 패킷만 봄). D는 SSM 통신용 endpoint로 IMDS와 무관.
 
 ---
 

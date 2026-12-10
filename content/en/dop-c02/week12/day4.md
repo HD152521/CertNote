@@ -181,65 +181,65 @@ In the next article, we tie together all of Week 12 - EventBridge, SSM Automatio
 
 **Question 1.** You want to notify a Slack channel of CodePipeline execution failures in the simplest, most standard way. What is the most suitable option?
 
-A) Trigger a Lambda on every pipeline failure that calls the Slack Webhook directly
+A) A CodeStar Notifications rule → AWS Chatbot (Slack channel) target
 
-B) A CodeStar Notifications rule → AWS Chatbot (Slack channel) target
+B) Add a manual approval stage to the pipeline so a human checks failures
 
-C) A cron Lambda that polls CloudWatch Logs to detect failures and sends them to Slack
+C) Trigger a Lambda on every pipeline failure that calls the Slack Webhook directly
 
-D) Add a manual approval stage to the pipeline so a human checks failures
+D) A cron Lambda that polls CloudWatch Logs to detect failures and sends them to Slack
 
-**Answer: B**
+**Answer: A**
 
-Explanation: CodeStar Notifications is the standard path for notifying state changes in CodePipeline/CodeBuild/CodeDeploy/CodeCommit; you only declare "which event types go to which channel," and internally it flows through EventBridge → SNS → Chatbot. Calling a Webhook directly from Lambda (A) or polling logs (C) is unnecessary glue code and adds burdens of retries, authentication, and maintenance. Manual approval (D) is a gate, not a notification, so the purpose differs. On the exam, the phrase "simplest/standard" points to CodeStar Notifications + Chatbot.
+Explanation: CodeStar Notifications is the standard path for notifying state changes in CodePipeline/CodeBuild/CodeDeploy/CodeCommit; you only declare "which event types go to which channel," and internally it flows through EventBridge → SNS → Chatbot. Calling a Webhook directly from Lambda (C) or polling logs (D) is unnecessary glue code and adds burdens of retries, authentication, and maintenance. Manual approval (B) is a gate, not a notification, so the purpose differs. On the exam, the phrase "simplest/standard" points to CodeStar Notifications + Chatbot.
 
 ---
 
 **Question 2.** You want operators to be able to run AWS commands from Slack through Chatbot, but to absolutely block dangerous commands such as terminating prod EC2 or deleting RDS, even by accident. You want to keep the IAM Role broad for operational convenience. What is the correct configuration?
 
-A) Narrow the IAM Role itself to read-only to block all changes
+A) Add a Guardrail Policy to the Chatbot channel (explicit Deny: ec2:TerminateInstances, rds:Delete*, etc.) - sealing off dangerous commands regardless of the IAM Role
 
-B) Add a Guardrail Policy to the Chatbot channel (explicit Deny: ec2:TerminateInstances, rds:Delete*, etc.) - sealing off dangerous commands regardless of the IAM Role
+B) Switch the Slack channel to private
 
-C) Switch the Slack channel to private
+C) Narrow the IAM Role itself to read-only to block all changes
 
 D) Disable command execution and only receive notifications
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The actual permissions of a Chatbot command are the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound, and an explicit Deny inside it always wins, so however broad the Role is, it cannot do what the guardrail blocks. So "keep the Role broad for operational convenience and Deny only dangerous actions with the Guardrail" is the standard, and it is the same permission ceiling mechanism as Organizations SCPs. Narrowing the Role to read-only (A) loses even the permissions operations need, and disabling commands (D) throws away the ChatOps benefits. Making the channel private (C) is unrelated to permissions.
+Explanation: The actual permissions of a Chatbot command are the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound, and an explicit Deny inside it always wins, so however broad the Role is, it cannot do what the guardrail blocks. So "keep the Role broad for operational convenience and Deny only dangerous actions with the Guardrail" is the standard, and it is the same permission ceiling mechanism as Organizations SCPs. Narrowing the Role to read-only (C) loses even the permissions operations need, and disabling commands (D) throws away the ChatOps benefits. Making the channel private (B) is unrelated to permissions.
 
 ---
 
 **Question 3.** For a critical incident, you want to set up staged emergency call-up so that if the primary on-call does not respond within 30 minutes, the secondary group is automatically paged, and if still none, the manager. What is the AWS-native solution?
 
-A) A Lambda that polls every 30 minutes and sends SMS to the next person
+A) Subscribe everyone to an SNS topic to notify all at once
 
-B) AWS Incident Manager's Escalation Plan (Contacts + per-stage wait of N minutes for a response before moving to the next stage)
+B) A Lambda that polls every 30 minutes and sends SMS to the next person
 
-C) Subscribe everyone to an SNS topic to notify all at once
+C) AWS Incident Manager's Escalation Plan (Contacts + per-stage wait of N minutes for a response before moving to the next stage)
 
 D) Create multiple CloudWatch Alarms with staggered timing
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Incident Manager's Escalation Plan declaratively implements "if there is no acknowledgment within N minutes, page the next-tier group." This implements the ICS (Incident Command System) principle "an unresponsive resource is automatically succeeded by the next resource," and integrates with Contacts (contact methods), Engagement (paging), and Timeline (recording). Lambda polling (A) or staggered Alarms (D) carry the burden of building it yourself and state management problems, and notifying everyone at once (C) is not staged escalation but a diffusion of responsibility (the bystander effect where nobody picks up).
+Explanation: Incident Manager's Escalation Plan declaratively implements "if there is no acknowledgment within N minutes, page the next-tier group." This implements the ICS (Incident Command System) principle "an unresponsive resource is automatically succeeded by the next resource," and integrates with Contacts (contact methods), Engagement (paging), and Timeline (recording). Lambda polling (B) or staggered Alarms (D) carry the burden of building it yourself and state management problems, and notifying everyone at once (A) is not staged escalation but a diffusion of responsibility (the bystander effect where nobody picks up).
 
 ---
 
 **Question 4.** You want to safely send incidents from EventBridge to the external SaaS PagerDuty Events API, including authentication, without hand-coding credential renewal, rate limiting, retries, and secret management. What is the most suitable option?
 
-A) A Lambda calls the PagerDuty API directly and stores the API Key in an environment variable
+A) An SNS Email subscription sending to the PagerDuty email integration address
 
-B) EventBridge API Destination + Connection (authentication managed with Secrets Manager, rate limiting, using EventBridge retries and DLQ)
+B) Write events to S3 and have PagerDuty poll
 
-C) An SNS Email subscription sending to the PagerDuty email integration address
+C) EventBridge API Destination + Connection (authentication managed with Secrets Manager, rate limiting, using EventBridge retries and DLQ)
 
-D) Write events to S3 and have PagerDuty poll
+D) A Lambda calls the PagerDuty API directly and stores the API Key in an environment variable
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge API Destination provides managed calls to external HTTPS endpoints - it stores authentication (API Key/OAuth/Basic) in the Connection, manages secrets with Secrets Manager, applies rate limiting to protect the external API, and receives EventBridge's retry and DLQ safety net on failure. Calling directly from Lambda (A) means managing credential renewal, rate limiting, retries, and secret rotation by hand, and keeping the API Key in an environment variable risks exposure. Email (C) and S3 polling (D) are unsuitable in terms of reliability and latency. This is an extension of EventBridge's philosophy of "absorbing glue code into managed services."
+Explanation: EventBridge API Destination provides managed calls to external HTTPS endpoints - it stores authentication (API Key/OAuth/Basic) in the Connection, manages secrets with Secrets Manager, applies rate limiting to protect the external API, and receives EventBridge's retry and DLQ safety net on failure. Calling directly from Lambda (D) means managing credential renewal, rate limiting, retries, and secret rotation by hand, and keeping the API Key in an environment variable risks exposure. Email (A) and S3 polling (B) are unsuitable in terms of reliability and latency. This is an extension of EventBridge's philosophy of "absorbing glue code into managed services."
 
 ---
 
@@ -263,31 +263,31 @@ Explanation: The core of ChatOps is not speed or visibility but the serializatio
 
 A) Clearly discipline the responsible person to deter recurrence
 
-B) A blameless postmortem - ask "why was that action reasonable given that information at that moment?" and fix the system flaw. Reinforce the defensive layers (Swiss Cheese Model), not the person
+B) Increase automation to eliminate human involvement itself
 
-C) Make the postmortem private to prevent external exposure
+C) A blameless postmortem - ask "why was that action reasonable given that information at that moment?" and fix the system flaw. Reinforce the defensive layers (Swiss Cheese Model), not the person
 
-D) Increase automation to eliminate human involvement itself
+D) Make the postmortem private to prevent external exposure
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The blameless postmortem comes from safety culture research in high-risk industries (Sidney Dekker's New View, James Reason's Swiss Cheese Model). An accident is not caused by a "bad person"; it is the result of a normal person taking an action that seemed reasonable in that moment, exposing a latent flaw in the system. If you blame, people hide incidents, information is blocked, and the same flaws repeat. Instead, fix the system (the defensive layers). Etsy's "Just Culture," Google SRE, and the 2017 S3 incident postmortem ("the tool had no safety limit") are models. Discipline (A) blocks information, and expanding automation (D) discards this learning opportunity. The DOP Operational Excellence principle of "learning from failure" is this.
+Explanation: The blameless postmortem comes from safety culture research in high-risk industries (Sidney Dekker's New View, James Reason's Swiss Cheese Model). An accident is not caused by a "bad person"; it is the result of a normal person taking an action that seemed reasonable in that moment, exposing a latent flaw in the system. If you blame, people hide incidents, information is blocked, and the same flaws repeat. Instead, fix the system (the defensive layers). Etsy's "Just Culture," Google SRE, and the 2017 S3 incident postmortem ("the tool had no safety limit") are models. Discipline (A) blocks information, and expanding automation (B) discards this learning opportunity. The DOP Operational Excellence principle of "learning from failure" is this.
 
 ---
 
 **Question 7.** Which option correctly maps the AWS Incident Manager components to the incident response flow?
 
-A) Response Plan is the people's contacts, Contacts is the automatic procedure
+A) Escalation Plan defines the notification card format
 
-B) Response Plan (automatic procedure: bundle of runbook, channel, contacts) → Engagement (pages a Contact via SMS/Voice/Email) → Escalation Plan (next stage on no response) → Timeline (automatic recording of the whole process) → PIR (draft post-incident analysis)
+B) Response Plan is the people's contacts, Contacts is the automatic procedure
 
-C) Timeline is the advance plan, PIR is the real-time paging
+C) Response Plan (automatic procedure: bundle of runbook, channel, contacts) → Engagement (pages a Contact via SMS/Voice/Email) → Escalation Plan (next stage on no response) → Timeline (automatic recording of the whole process) → PIR (draft post-incident analysis)
 
-D) Escalation Plan defines the notification card format
+D) Timeline is the advance plan, PIR is the real-time paging
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Incident Manager's composition codifies ICS (the Incident Command System) - the Response Plan is the procedure that proceeds automatically when an incident occurs (bundling impact, title, SSM Automation runbook, chat channel, and engagement), Contacts are people and contact methods, Engagement is the actual act of paging, the Escalation Plan is succession to the next group after N minutes of no response (ICS's resource succession), the Timeline is automatic timestamped recording of every event (ICS's activity log), and PIR is the automatic generation of a draft post-incident analysis based on the Timeline. A, C, and D are wrong answers that mix up the roles.
+Explanation: Incident Manager's composition codifies ICS (the Incident Command System) - the Response Plan is the procedure that proceeds automatically when an incident occurs (bundling impact, title, SSM Automation runbook, chat channel, and engagement), Contacts are people and contact methods, Engagement is the actual act of paging, the Escalation Plan is succession to the next group after N minutes of no response (ICS's resource succession), the Timeline is automatic timestamped recording of every event (ICS's activity log), and PIR is the automatic generation of a draft post-incident analysis based on the Timeline. B, D, and A are wrong answers that mix up the roles.
 
 ---
 

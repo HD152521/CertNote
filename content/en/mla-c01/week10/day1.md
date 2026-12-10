@@ -235,13 +235,13 @@ Tomorrow we'll group Domains 3 and 4 — deployment and orchestration, and monit
 
 **Question 1.** A team uses the same customer features (recent purchase amount, membership duration, etc.) in both a real-time recommendation model and a nightly batch churn prediction model. They want to prevent feature mismatch (skew) between training and inference and reuse the features. What is most appropriate?
 
-A) Each model maintains its own separate preprocessing code  
-B) SageMaker Feature Store (online + offline stores)  
-C) Save a fresh CSV to S3 every time  
-D) Recompute the features with an Athena query on every call  
+A) SageMaker Feature Store (online + offline stores)  
+B) Save a fresh CSV to S3 every time  
+C) Recompute the features with an Athena query on every call  
+D) Each model maintains its own separate preprocessing code  
 
-**Answer: B**  
-Explanation: Feature Store lets you define a feature once so the online store (low-latency real-time inference) and the offline store (bulk training and batch) share the same definition, which eliminates training-serving skew and enables feature reuse. A increases mismatch through duplicated code, C has no version or consistency management, and D recomputes on every call so it can't meet the real-time low-latency requirement.
+**Answer: A**  
+Explanation: Feature Store lets you define a feature once so the online store (low-latency real-time inference) and the offline store (bulk training and batch) share the same definition, which eliminates training-serving skew and enables feature reuse. D increases mismatch through duplicated code, B has no version or consistency management, and C recomputes on every call so it can't meet the real-time low-latency requirement.
 
 ---
 
@@ -259,36 +259,36 @@ Explanation: Clarify measures fairness across groups with pre-training and post-
 
 **Question 3.** You built a classification model with data where 99.5% are normal transactions and only 0.5% are fraud. Which combination of metrics most appropriately evaluates the model's performance?
 
-A) Accuracy alone  
-B) F1 score and AUC-ROC, plus Recall for fraud detection  
+A) F1 score and AUC-ROC, plus Recall for fraud detection  
+B) Accuracy alone  
 C) RMSE  
 D) R² coefficient of determination  
 
-**Answer: B**  
-Explanation: On extremely imbalanced data, Accuracy reaches 99.5% just by predicting "all normal," so it doesn't reflect fraud detection ability at all; evaluate with F1 and AUC, which are robust to imbalance, and with Recall, which catches the missed fraud. A is misleading under imbalance, and C and D are regression metrics and thus unsuitable for evaluating classification performance.
+**Answer: A**  
+Explanation: On extremely imbalanced data, Accuracy reaches 99.5% just by predicting "all normal," so it doesn't reflect fraud detection ability at all; evaluate with F1 and AUC, which are robust to imbalance, and with Recall, which catches the missed fraud. B is misleading under imbalance, and C and D are regression metrics and thus unsuitable for evaluating classification performance.
 
 ---
 
 **Question 4.** The training dataset is much larger than a single instance's local disk capacity, and copying all of it at training start causes a large delay. What is the most appropriate improvement?
 
-A) Copy all the data to the instance in File mode  
-B) Stream input from S3 in Pipe mode (or Fast File mode)  
-C) Use only a random 1% of the data for training  
-D) Replace it with a smaller instance  
+A) Replace it with a smaller instance  
+B) Use only a random 1% of the data for training  
+C) Copy all the data to the instance in File mode  
+D) Stream input from S3 in Pipe mode (or Fast File mode)  
 
-**Answer: B**  
-Explanation: Pipe mode (and Fast File mode) streams data from S3 without copying it all, so it solves both the large data exceeding disk capacity and the startup delay at once. A causes exactly that copy delay, C throws away data and degrades performance, and D worsens the capacity problem.
+**Answer: D**  
+Explanation: Pipe mode (and Fast File mode) streams data from S3 without copying it all, so it solves both the large data exceeding disk capacity and the startup delay at once. C causes exactly that copy delay, B throws away data and degrades performance, and A worsens the capacity problem.
 
 ---
 
 **Question 5.** Within a limited training budget, you want to find a good hyperparameter combination with as few training trials as possible. What is the most appropriate strategy in SageMaker AMT?
 
-A) Grid Search  
-B) Bayesian optimization  
-C) Try one by one manually  
-D) Search all combinations randomly without limit  
+A) Try one by one manually  
+B) Search all combinations randomly without limit  
+C) Bayesian optimization  
+D) Grid Search  
 
-**Answer: B**  
-Explanation: Bayesian optimization uses the results of previous trials to explore promising candidates first, so it is the most efficient at finding a good combination with few training runs. A is an exhaustive search of a discrete space and so takes many trials, C is inefficient and non-reproducible, and D is inefficient, the opposite of the budget constraint.
+**Answer: C**  
+Explanation: Bayesian optimization uses the results of previous trials to explore promising candidates first, so it is the most efficient at finding a good combination with few training runs. D is an exhaustive search of a discrete space and so takes many trials, A is inefficient and non-reproducible, and B is inefficient, the opposite of the budget constraint.
 
 ---

@@ -252,48 +252,48 @@ D) NLB(EIP) + EC2 Cluster Placement Group(EFA) + Nitro 인스턴스
 
 **문제 4.** 스타트업이 새 SaaS 제품을 출시한다. 초기에는 트래픽이 매우 적지만, 성공 시 수십 배로 급증할 수 있다. 서비스 중단 없이 1년 내 아무때나 발생할 수 있는 급증을 처리하고, 비용은 최소화해야 한다. 장기적으로는 3년 이상 운영 예정이다.
 
-A) Reserved Instance 3년 + Multi-AZ ASG
-B) On-Demand만 + Manual Scaling
+A) Spot 100% + Target Tracking ASG + Multi-AZ
+B) Reserved Instance 3년 + Multi-AZ ASG
 C) Compute Savings Plans 3년(기반) + Spot(피크 대응) + Target Tracking ASG
-D) Spot 100% + Target Tracking ASG + Multi-AZ
+D) On-Demand만 + Manual Scaling
 
 **정답: C**
-해설: 3년 운영 예정이지만 초기 트래픽 패턴이 불확실하므로 Compute SP(패밀리·리전 변경 자유)가 RI보다 적합하다. 기반 부하는 Compute SP로 절감하고, 급증 구간은 Spot으로 처리한다. Target Tracking ASG가 자동으로 스케일을 조절한다. Spot 100%는 Stateless 워크로드에만 적합한데, SaaS 서비스는 세션 상태가 있을 수 있다. B는 비용과 탄력성 모두 비효율적이다.
+해설: 3년 운영 예정이지만 초기 트래픽 패턴이 불확실하므로 Compute SP(패밀리·리전 변경 자유)가 RI보다 적합하다. 기반 부하는 Compute SP로 절감하고, 급증 구간은 Spot으로 처리한다. Target Tracking ASG가 자동으로 스케일을 조절한다. Spot 100%는 Stateless 워크로드에만 적합한데, SaaS 서비스는 세션 상태가 있을 수 있다. D는 비용과 탄력성 모두 비효율적이다.
 
 ---
 
 **문제 5.** 한 회사가 EC2에서 EBS gp2 볼륨(200GB)을 사용하는 PostgreSQL 데이터베이스를 운영한다. DBA가 분석하니 평균 IOPS 사용량이 800, 피크가 2,000이며, 버스트 크레딧이 소진된 뒤에는 gp2의 기준(baseline) IOPS인 600(200GB × 3)으로 제한되어 성능 저하가 발생한다. 가장 비용 효율적인 해결책은?
 
-A) gp2 볼륨을 1,000GB로 확장
-B) gp2를 io2로 전환 (2,000 IOPS 프로비저닝)
-C) gp3로 전환하고 IOPS를 3,000으로 설정
-D) 인스턴스에 두 번째 gp2 볼륨을 추가해 RAID 0 구성
+A) gp2를 io2로 전환 (2,000 IOPS 프로비저닝)
+B) gp3로 전환하고 IOPS를 3,000으로 설정
+C) 인스턴스에 두 번째 gp2 볼륨을 추가해 RAID 0 구성
+D) gp2 볼륨을 1,000GB로 확장
 
-**정답: C**
-해설: gp3는 크기와 무관하게 최대 80,000 IOPS를 독립적으로 설정할 수 있으며, gp2보다 20% 저렴하다. 피크 2,000 IOPS가 필요하므로 3,000 IOPS로 설정하면 충분하다. A(gp2 확장)는 1,000GB × 3 = 3,000 IOPS를 위해 불필요하게 큰 볼륨을 사야 한다. io2는 수만 IOPS 이상이 필요한 미션 크리티컬 환경용으로 gp3보다 훨씬 비싸다. RAID 0은 복잡도와 관리 오버헤드가 높다.
+**정답: B**
+해설: gp3는 크기와 무관하게 최대 80,000 IOPS를 독립적으로 설정할 수 있으며, gp2보다 20% 저렴하다. 피크 2,000 IOPS가 필요하므로 3,000 IOPS로 설정하면 충분하다. D(gp2 확장)는 1,000GB × 3 = 3,000 IOPS를 위해 불필요하게 큰 볼륨을 사야 한다. io2는 수만 IOPS 이상이 필요한 미션 크리티컬 환경용으로 gp3보다 훨씬 비싸다. RAID 0은 복잡도와 관리 오버헤드가 높다.
 
 ---
 
 **문제 6.** Auto Scaling Group으로 운영되는 웹 서버가 새 인스턴스를 시작할 때마다 다음 작업이 필요하다: Parameter Store에서 DB 연결 정보를 가져오고, 설정 파일 생성 후 앱을 시작하고, 레디스 캐시를 워밍업한다. 이 전체 과정이 4분 걸린다. 4분이 완료되기 전에 ALB 트래픽이 들어오면 오류가 발생한다. 가장 적절한 설정은?
 
 A) Health Check Grace Period = 0, Slow Start = 240초
-B) Health Check Grace Period = 240초, ALB Target Group Slow Start = 120초
-C) Lifecycle Hook (Pending:Wait) + complete-lifecycle-action 호출 + Slow Start = 120초
-D) User Data 스크립트에 4분 sleep 추가
+B) User Data 스크립트에 4분 sleep 추가
+C) Health Check Grace Period = 240초, ALB Target Group Slow Start = 120초
+D) Lifecycle Hook (Pending:Wait) + complete-lifecycle-action 호출 + Slow Start = 120초
 
-**정답: C**
+**정답: D**
 해설: Lifecycle Hook Pending:Wait으로 4분간의 초기화를 완료한 후 `complete-lifecycle-action SUCCESS`를 호출해 InService로 전환한다. 이 단계까지 ALB 헬스 체크 실패가 발생해도 Grace Period로 보호된다. InService 전환 후 Slow Start(120초)로 점진적 트래픽을 받아 안정화한다. Health Check Grace Period만 240초로 설정하면 이 시간이 지난 후 ALB 헬스 체크가 갑자기 많은 트래픽을 보낼 수 있다. User Data sleep은 안티패턴으로 리소스를 낭비한다.
 
 ---
 
 **문제 7.** 회사가 온프레미스 물리 서버를 AWS로 이전한다. 이전 대상 중에는 SQL Server Enterprise 라이선스(소켓 단위 과금)와 Oracle DB(CPU 코어 단위 과금)가 있다. BYOL로 라이선스를 AWS에서 사용하려면?
 
-A) EC2 Dedicated Instance
-B) EC2 Dedicated Host
-C) EC2 Spot 인스턴스 (저렴한 옵션)
-D) EC2 On-Demand (일반 공유 호스트)
+A) EC2 Dedicated Host
+B) EC2 On-Demand (일반 공유 호스트)
+C) EC2 Dedicated Instance
+D) EC2 Spot 인스턴스 (저렴한 옵션)
 
-**정답: B**
+**정답: A**
 해설: SQL Server 소켓 과금과 Oracle Core 과금은 모두 물리 CPU 소켓/코어 수를 기준으로 라이선스가 계산된다. Dedicated Host는 특정 물리 서버를 점유하고 그 서버의 소켓 수, 코어 수를 AWS가 공개한다. Dedicated Instance는 다른 계정과는 하드웨어가 격리되지만(같은 계정 인스턴스와는 공유 가능) 어느 물리 서버인지 보이지 않아 라이선스 카운팅에 쓸 수 없다. 공유 호스트(On-Demand 일반)에서는 물리 코어 수를 알 수 없으므로 BYOL 라이선스 적용이 불가하다.
 
 ---
@@ -312,22 +312,22 @@ D) Fargate Spot(vCPU = 8) + SQS
 
 **문제 9.** 다음 중 ASG에서 Spot 인스턴스 인터럽션 시 가용성을 최대화하는 설정 조합은?
 
-A) `lowest-price` Spot 전략 + 단일 인스턴스 타입
-B) `capacity-optimized` Spot 전략 + 여러 인스턴스 타입 + Capacity Rebalancing 활성화
-C) `diversified` Spot 전략 + 단일 AZ
-D) `lowest-price` Spot 전략 + On-Demand 100% 기반
+A) `lowest-price` Spot 전략 + On-Demand 100% 기반
+B) `diversified` Spot 전략 + 단일 AZ
+C) `capacity-optimized` Spot 전략 + 여러 인스턴스 타입 + Capacity Rebalancing 활성화
+D) `lowest-price` Spot 전략 + 단일 인스턴스 타입
 
-**정답: B**
+**정답: C**
 해설: `capacity-optimized`는 AWS에서 현재 여유 용량이 가장 많은 Spot 풀을 선택해 인터럽션 확률을 최소화한다. 여러 인스턴스 타입을 허용하면 어느 타입에 Spot 압박이 와도 나머지 타입이 커버한다. Capacity Rebalancing은 인터럽션 경고 시 미리 대체 인스턴스를 시작해 수량을 유지한다. `lowest-price`는 가장 싼 풀에 몰려 인터럽션이 집중될 수 있다. 단일 AZ는 AZ 장애 또는 해당 AZ Spot 부족 시 전체 다운 위험이 있다.
 
 ---
 
 **문제 10.** 한 회사가 10TB 규모의 데이터 분석을 매주 일요일 새벽 2시에 실행한다. 분석에는 대용량 RAM(256GB)이 필요하고, 분석 결과는 S3에 저장한다. 분석 잡은 중단 불가이며, 완료 후 인스턴스는 종료해도 된다. 가장 비용 효율적인 방법은?
 
-A) r6i.8xlarge(256GB RAM) On-Demand, 매주 수동 시작/종료
+A) r6i.8xlarge Reserved Instance 1년 + Scheduled Scaling
 B) r6i.8xlarge Spot + 체크포인트, Scheduled Scaling
 C) r7g.8xlarge On-Demand, Scheduled Scaling으로 자동 시작/종료
-D) r6i.8xlarge Reserved Instance 1년 + Scheduled Scaling
+D) r6i.8xlarge(256GB RAM) On-Demand, 매주 수동 시작/종료
 
 **정답: C**
 해설: 분석 잡이 중단 불가이므로 Spot은 부적합하다. r7g는 Graviton3 ARM으로 r6i(Intel x86)보다 가격 대비 성능이 좋다(AWS는 Graviton이 동급 x86보다 최대 20% 저렴하다고 안내). Scheduled Scaling으로 매주 일요일 새벽 2시에 Desired를 1로 올리고, 완료 후 0으로 줄이면(Min=0으로 설정하거나 EventBridge + Lambda로 종료) 사용 시간만큼만 비용을 낸다. RI 1년은 주당 몇 시간만 사용하는 패턴에서 나머지 시간을 낭비한다(주당 4시간 사용 시 사용률 2.4%). Graviton 호환 여부는 Python/Java 기반 분석 도구라면 대부분 문제없다.

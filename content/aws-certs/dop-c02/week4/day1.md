@@ -328,12 +328,12 @@ D) 배포 시작까지 1시간 기다린다
 
 **문제 7.** "배포 중 5xx가 1% 초과하면 자동 롤백"을 구현하는 가장 적절한 방법은?
 
-A) PreTrafficHook에서 매 분마다 5xx를 체크하는 루프를 실행
+A) Lambda Destination으로 실패 이벤트를 처리
 B) CloudWatch Alarm(5xx > 1%) 생성 → Deployment Group의 alarm-configuration에 등록 → auto-rollback events에 DEPLOYMENT_STOP_ON_ALARM 포함
 C) X-Ray를 활성화하면 자동으로 롤백된다
-D) Lambda Destination으로 실패 이벤트를 처리
+D) PreTrafficHook에서 매 분마다 5xx를 체크하는 루프를 실행
 
 **정답: B**
-해설: CodeDeploy의 자동 롤백은 CloudWatch Alarm과 직접 통합된다. ALB의 `HTTPCode_Target_5XX_Count` 메트릭으로 Alarm을 만들고, Deployment Group에 이 Alarm을 등록하면, 배포 중 Alarm이 ALARM 상태가 되는 순간 CodeDeploy가 자동으로 배포를 중단하고 롤백을 실행한다. PreTrafficHook(A)은 배포 시작 전 1회 검증이라 배포 중 지속 모니터링이 아니다.
+해설: CodeDeploy의 자동 롤백은 CloudWatch Alarm과 직접 통합된다. ALB의 `HTTPCode_Target_5XX_Count` 메트릭으로 Alarm을 만들고, Deployment Group에 이 Alarm을 등록하면, 배포 중 Alarm이 ALARM 상태가 되는 순간 CodeDeploy가 자동으로 배포를 중단하고 롤백을 실행한다. PreTrafficHook(D)은 배포 시작 전 1회 검증이라 배포 중 지속 모니터링이 아니다.
 
 ---

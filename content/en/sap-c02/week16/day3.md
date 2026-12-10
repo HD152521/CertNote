@@ -131,17 +131,17 @@ Explanation: "Whole-server (OS + app + data) Lift & Shift + minimal downtime + c
 
 **Question 2.** You are migrating an on-prem Oracle 11g database to Aurora PostgreSQL to eliminate licensing costs. Stored procedure (PL/SQL) and schema conversion is needed, and the cutover must be close to zero downtime. What is the most suitable combination?
 
-A) Rehost the DB server with MGN
+A) DMS + Schema Conversion Tool (SCT) + CDC
 
-B) DMS + Schema Conversion Tool (SCT) + CDC
+B) Ship a dump with Snowball
 
-C) Rehost to RDS Oracle and finish
+C) Rehost the DB server with MGN
 
-D) Ship a dump with Snowball
+D) Rehost to RDS Oracle and finish
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Oracle → PostgreSQL is a heterogeneous conversion, so SQL dialect and PL/SQL differences must be converted. **SCT** automatically converts the schema and stored procedures to PL/pgSQL (reporting the items it can't), and **DMS CDC** synchronizes both sides with Full Load + ongoing change capture based on the transaction log, supporting a zero-downtime cutover. A (MGN) only moves the OS and is not an engine conversion. C keeps Oracle, so the license cost remains and contradicts the goal. D is a one-time dump with no ongoing sync or cutover. Trap: "heterogeneous + schema conversion + zero downtime" is SCT+DMS+CDC.
+Explanation: Oracle → PostgreSQL is a heterogeneous conversion, so SQL dialect and PL/SQL differences must be converted. **SCT** automatically converts the schema and stored procedures to PL/pgSQL (reporting the items it can't), and **DMS CDC** synchronizes both sides with Full Load + ongoing change capture based on the transaction log, supporting a zero-downtime cutover. C (MGN) only moves the OS and is not an engine conversion. D keeps Oracle, so the license cost remains and contradicts the goal. B is a one-time dump with no ongoing sync or cutover. Trap: "heterogeneous + schema conversion + zero downtime" is SCT+DMS+CDC.
 
 ---
 
@@ -149,31 +149,31 @@ Explanation: Oracle → PostgreSQL is a heterogeneous conversion, so SQL dialect
 
 A) Multiple Snowball Edge devices or a Snowmobile
 
-B) Online transfer with DataSync
+B) Parallelize S3 Multipart Upload
 
 C) Apply for Direct Connect and do a one-time transfer
 
-D) Parallelize S3 Multipart Upload
+D) Online transfer with DataSync
 
 **Answer: A**
 
-Explanation: By bandwidth math, 1PB ÷ 100Mbps ≈ 1000 days, so transfer over the line is impossible. You must ship physically with **multiple Snowball Edge (80TB) devices or a Snowmobile (petabyte scale)** (1PB is about 13 to 14 Snowball Edge devices or 1 Snowmobile, decided by the cost and shipping time trade-off, and usually Snowball under 10PB). B (DataSync) and D (Multipart) both depend on the line, so they are impossible at 100Mbps. C (Direct Connect) is also just a line upgrade and can't move 1PB in 1 month, and DX provisioning takes weeks. Trap: "petabyte scale + limited bandwidth" is Snow physical shipping, not the line.
+Explanation: By bandwidth math, 1PB ÷ 100Mbps ≈ 1000 days, so transfer over the line is impossible. You must ship physically with **multiple Snowball Edge (80TB) devices or a Snowmobile (petabyte scale)** (1PB is about 13 to 14 Snowball Edge devices or 1 Snowmobile, decided by the cost and shipping time trade-off, and usually Snowball under 10PB). D (DataSync) and B (Multipart) both depend on the line, so they are impossible at 100Mbps. C (Direct Connect) is also just a line upgrade and can't move 1PB in 1 month, and DX provisioning takes weeks. Trap: "petabyte scale + limited bandwidth" is Snow physical shipping, not the line.
 
 ---
 
 **Question 4.** A company wants to convert a 20-year-old Java EE monolith into microservices. It shares a single Oracle DB, and rewriting all at once carries a large risk of business interruption. What is the safest gradual strategy?
 
-A) Rewrite everything in Lambda in a big-bang
+A) Put the monolith as is into a single container with App2Container
 
-B) Strangler Fig pattern + API Gateway routing + microservices starting with new features + gradually separate the DB with DMS
+B) Rehost the monolith as is to EC2 and finish
 
-C) Put the monolith as is into a single container with App2Container
+C) Strangler Fig pattern + API Gateway routing + microservices starting with new features + gradually separate the DB with DMS
 
-D) Rehost the monolith as is to EC2 and finish
+D) Rewrite everything in Lambda in a big-bang
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The safe standard for decomposing a monolith is the **Strangler Fig pattern**. The API Gateway branches requests to the old monolith or the new services, new features are peeled off first, and the shared DB gradually migrates the relevant domain's data to a new DB with DMS (database-per-service). Each step is reversible, so risk is spread out. A (big-bang rewrite) is high-risk and always a wrong-answer signal. C (wholesale containerization with A2C) is simple containerization (Replatform), not microservice decomposition, so it falls short of the "microservice conversion" goal. D (Rehost) is not modernization. Trap: "gradual decomposition + avoiding big-bang risk" is Strangler Fig.
+Explanation: The safe standard for decomposing a monolith is the **Strangler Fig pattern**. The API Gateway branches requests to the old monolith or the new services, new features are peeled off first, and the shared DB gradually migrates the relevant domain's data to a new DB with DMS (database-per-service). Each step is reversible, so risk is spread out. D (big-bang rewrite) is high-risk and always a wrong-answer signal. A (wholesale containerization with A2C) is simple containerization (Replatform), not microservice decomposition, so it falls short of the "microservice conversion" goal. B (Rehost) is not modernization. Trap: "gradual decomposition + avoiding big-bang risk" is Strangler Fig.
 
 ---
 
@@ -195,48 +195,48 @@ Explanation: AppFlow is a codeless SaaS ↔ AWS data integration tool that provi
 
 **Question 6.** In a multi-wave migration, you want to automatically collect and map the on-prem asset inventory and the dependencies between applications. What is the most suitable tool?
 
-A) Migration Hub
+A) Systems Manager Inventory
 
-B) Application Discovery Service
+B) CloudFormation
 
-C) CloudFormation
+C) Application Discovery Service
 
-D) Systems Manager Inventory
+D) Migration Hub
 
-**Answer: B**
+**Answer: C**
 
-Explanation: ADS automatically collects on-prem assets with an agent (detailed performance and processes) or agentless (VMware vCenter integration), and **maps the network communication between applications to automatically generate a dependency graph**, and this graph becomes the input to wave planning. A (Migration Hub) is a higher-level console that receives ADS data and tracks stages, waves, and progress, and is not the inventory and dependency collector itself. C and D are not primarily for automatically collecting migration assets and mapping dependencies. Trap: "automatic on-prem asset inventory + dependency graph" is ADS, and "integrated tracking of stages" is Migration Hub.
+Explanation: ADS automatically collects on-prem assets with an agent (detailed performance and processes) or agentless (VMware vCenter integration), and **maps the network communication between applications to automatically generate a dependency graph**, and this graph becomes the input to wave planning. D (Migration Hub) is a higher-level console that receives ADS data and tracks stages, waves, and progress, and is not the inventory and dependency collector itself. B and A are not primarily for automatically collecting migration assets and mapping dependencies. Trap: "automatic on-prem asset inventory + dependency graph" is ADS, and "integrated tracking of stages" is Migration Hub.
 
 ---
 
 **Question 7.** You want to migrate an on-prem MySQL 5.7 DB to RDS MySQL 8.0 (homogeneous) with near-zero downtime. What is the most suitable approach?
 
-A) Use DMS CDC only
+A) Ship a dump with Snowball
 
 B) SCT + DMS
 
-C) Ship a dump with Snowball
+C) Use DMS CDC only
 
 D) Manual restore with mysqldump
 
-**Answer: A**
+**Answer: C**
 
-Explanation: A homogeneous migration (MySQL → MySQL) needs no schema or dialect conversion, so **DMS alone without SCT** is enough. DMS copies the existing data with Full Load and captures ongoing changes with CDC (binlog-based) to synchronize both sides up to cutover, compressing downtime to the moment of the traffic switch. B (adding SCT) is a trap wrong answer that adds an unnecessary tool to a homogeneous migration. C (Snowball) and D (mysqldump) are one-time copies with no ongoing sync or zero-downtime cutover. Trap: "Is SCT needed for a homogeneous migration?" → No, DMS only.
+Explanation: A homogeneous migration (MySQL → MySQL) needs no schema or dialect conversion, so **DMS alone without SCT** is enough. DMS copies the existing data with Full Load and captures ongoing changes with CDC (binlog-based) to synchronize both sides up to cutover, compressing downtime to the moment of the traffic switch. B (adding SCT) is a trap wrong answer that adds an unnecessary tool to a homogeneous migration. A (Snowball) and D (mysqldump) are one-time copies with no ongoing sync or zero-downtime cutover. Trap: "Is SCT needed for a homogeneous migration?" → No, DMS only.
 
 ---
 
 **Question 8.** You want to move an on-premises VMware virtualization environment to AWS with minimal changes while keeping the existing VMware operational tools and vSphere workflows as they are. Which R and service is this?
 
-A) Rehost: MGN
+A) Relocate: VMware Cloud on AWS
 
-B) Relocate: VMware Cloud on AWS
+B) Refactor: ECS
 
-C) Refactor: ECS
+C) Replatform: Elastic Beanstalk
 
-D) Replatform: Elastic Beanstalk
+D) Rehost: MGN
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Keep the VMware hypervisor and vSphere tools as they are + move wholesale" is the **Relocate** strategy, and **VMware Cloud on AWS** is the answer: it runs the VMware SDDC (vSphere, vSAN, NSX) as is on AWS bare metal, moving without changing existing operating methods (migrating with HCX). A (MGN Rehost) converts to EC2 and loses the VMware operational tools. C and D require app changes, which contradicts "minimal changes + keep VMware." Trap: "keep VMware as is" is Relocate (VMware Cloud on AWS).
+Explanation: "Keep the VMware hypervisor and vSphere tools as they are + move wholesale" is the **Relocate** strategy, and **VMware Cloud on AWS** is the answer: it runs the VMware SDDC (vSphere, vSAN, NSX) as is on AWS bare metal, moving without changing existing operating methods (migrating with HCX). D (MGN Rehost) converts to EC2 and loses the VMware operational tools. B and C require app changes, which contradicts "minimal changes + keep VMware." Trap: "keep VMware as is" is Relocate (VMware Cloud on AWS).
 
 ---

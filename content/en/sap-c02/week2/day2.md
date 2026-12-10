@@ -468,12 +468,12 @@ Explanation: Deny pattern + global service NotAction exceptions standard. Global
 
 **Question 4.** Prevent attacker disabling CloudTrail. Best?
 
-A) IAM policy only
-B) SCP with `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` explicit Deny
-C) Network ACL
-D) WAF
+A) WAF
+B) IAM policy only
+C) SCP with `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` explicit Deny
+D) Network ACL
 
-**Answer: B**
+**Answer: C**
 Explanation: SCP Deny — no IAM policy can break SCP. Standard baseline after Equifax (2017). Prevents post-breach log tampering. A leaves root and future Roles with gaps.
 
 ---

@@ -430,25 +430,25 @@ DB Cutover가 서버 Cutover보다 무서운 이유는 **되돌리기가 어렵�
 
 **문제 1.** Oracle 50TB DB를 Aurora PostgreSQL로 마이그레이션하려 한다. 다운타임 없이 진행해야 하고 스토어드 프로시저도 변환해야 한다. 어떤 단계가 필요한가?
 
-A) Oracle Export → Aurora로 Import (다운타임 있음)
-B) SCT로 스키마·PL/SQL 변환 → DMS Full Load + CDC → 검증·Cutover
-C) MGN으로 Oracle 서버 통째로 EC2로 이전
-D) Snowball로 데이터 전송 후 Aurora 로드
+A) MGN으로 Oracle 서버 통째로 EC2로 이전
+B) Snowball로 데이터 전송 후 Aurora 로드
+C) Oracle Export → Aurora로 Import (다운타임 있음)
+D) SCT로 스키마·PL/SQL 변환 → DMS Full Load + CDC → 검증·Cutover
 
-**정답: B**
-해설: 이종 엔진 + 스토어드 프로시저 변환 + 무중단 = SCT + DMS Full Load + CDC 표준 패턴. A는 다운타임 필요, C는 Oracle 라이선스 지속, D는 실시간 CDC 불가.
+**정답: D**
+해설: 이종 엔진 + 스토어드 프로시저 변환 + 무중단 = SCT + DMS Full Load + CDC 표준 패턴. C는 다운타임 필요, A는 Oracle 라이선스 지속, B는 실시간 CDC 불가.
 
 ---
 
 **문제 2.** SQL Server 앱이 있다. 코드 변경 없이 Aurora로 전환하고 Oracle·SQL Server 라이선스 비용을 줄이고 싶다. 어떤 옵션이 가장 적합한가?
 
-A) RDS for SQL Server (BYOL) → 코드 변경 없음
+A) DynamoDB (NoSQL 전환)
 B) Aurora PostgreSQL with Babelfish
 C) Aurora MySQL (T-SQL 호환)
-D) DynamoDB (NoSQL 전환)
+D) RDS for SQL Server (BYOL) → 코드 변경 없음
 
 **정답: B**
-해설: SQL Server TDS 프로토콜 + T-SQL 호환 + Aurora PG = Babelfish. 앱 코드가 SQL Server에 연결하듯 Aurora에 연결 가능. 라이선스 비용도 절감. A는 라이선스 절감 불완전(SQL Server 라이선스 지속). C는 Aurora MySQL은 T-SQL 호환 아님. D는 앱 코드 대규모 변경 필요.
+해설: SQL Server TDS 프로토콜 + T-SQL 호환 + Aurora PG = Babelfish. 앱 코드가 SQL Server에 연결하듯 Aurora에 연결 가능. 라이선스 비용도 절감. D는 라이선스 절감 불완전(SQL Server 라이선스 지속). C는 Aurora MySQL은 T-SQL 호환 아님. A는 앱 코드 대규모 변경 필요.
 
 ---
 
@@ -478,10 +478,10 @@ D) 필요. RDS가 다른 SQL 방언을 쓴다
 
 **문제 5.** 온프레미스 MySQL DB를 데이터 레이크 구축 목적으로 S3에 Parquet 형식으로 지속 수집하려 한다. 가장 적합한 구성은?
 
-A) mysqldump → S3 배치 업로드 (일 1회)
+A) Kinesis Data Streams + Lambda
 B) DMS (MySQL → S3 Target, CDC 활성화)
-C) AWS DataSync로 MySQL 데이터 파일 복사
-D) Kinesis Data Streams + Lambda
+C) mysqldump → S3 배치 업로드 (일 1회)
+D) AWS DataSync로 MySQL 데이터 파일 복사
 
 **정답: B**
 해설: DMS는 MySQL을 Source, S3를 Target으로 설정하고 CDC로 실시간 변경을 수집해 Parquet 또는 CSV로 S3에 저장한다. 변경 레코드에 op 컬럼(I/U/D)이 포함되어 변경 이력을 보존한다. mysqldump는 일 1회 배치라 실시간 아님. DataSync는 파일 시스템 복제, MySQL DB 파일 직접 복사는 정합성 문제.

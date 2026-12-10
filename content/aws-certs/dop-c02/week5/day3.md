@@ -502,13 +502,13 @@ D) Lambda 함수가 codepipeline.put_job_success_result()를 호출하지 않았
 
 **문제 2.** 멀티 리전 배포 워크플로에서 한 리전이 실패하면 이미 배포된 다른 리전을 롤백해야 한다. 가장 적절한 구현은?
 
-A) Lambda Invoke Action에서 직접 롤백 로직 구현  
-B) Step Functions Action의 Saga 패턴 — Parallel State 안에서 실패 시 보상 트랜잭션(rollback task) 실행  
-C) Manual Approval Action으로 사람이 롤백 결정  
-D) CodeDeploy의 자동 롤백  
+A) Manual Approval Action으로 사람이 롤백 결정  
+B) Lambda Invoke Action에서 직접 롤백 로직 구현  
+C) CodeDeploy의 자동 롤백  
+D) Step Functions Action의 Saga 패턴 — Parallel State 안에서 실패 시 보상 트랜잭션(rollback task) 실행  
 
-**정답: B**  
-해설: 멀티 리전 배포 + 부분 실패 시 롤백은 Saga 패턴의 교과서적 사례다. Step Functions의 Parallel State + Catch 조합으로 각 리전 배포를 병렬로 진행하면서, 특정 리전이 실패하면 이미 성공한 리전에 보상 롤백을 실행할 수 있다. Lambda(A)로도 구현할 수 있지만 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음)와 상태 관리 복잡성이 문제다. CodeDeploy(D)는 해당 서비스 내 롤백만 담당하고 멀티 리전 조율이 불가하다.
+**정답: D**  
+해설: 멀티 리전 배포 + 부분 실패 시 롤백은 Saga 패턴의 교과서적 사례다. Step Functions의 Parallel State + Catch 조합으로 각 리전 배포를 병렬로 진행하면서, 특정 리전이 실패하면 이미 성공한 리전에 보상 롤백을 실행할 수 있다. Lambda(B)로도 구현할 수 있지만 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음)와 상태 관리 복잡성이 문제다. CodeDeploy(C)는 해당 서비스 내 롤백만 담당하고 멀티 리전 조율이 불가하다.
 
 ---
 
@@ -526,37 +526,37 @@ D) Step Functions waitForTaskToken으로 Slack 봇 연결
 
 **문제 4.** Lambda Invoke Action에서 작업 시간이 40분 필요하다. 어떻게 처리해야 하는가?
 
-A) Lambda timeout을 40분으로 설정한다  
-B) Step Functions Action으로 변경하고 State Machine 안에서 작업을 나눠 Lambda 호출  
+A) Step Functions Action으로 변경하고 State Machine 안에서 작업을 나눠 Lambda 호출  
+B) 두 개의 Lambda Invoke Action으로 분리  
 C) CodeBuild Action으로 변경  
-D) 두 개의 Lambda Invoke Action으로 분리  
+D) Lambda timeout을 40분으로 설정한다  
 
-**정답: B**  
-해설: Lambda의 최대 실행 시간은 현재 30분이다(시험 문항은 옛 값 15분 기준일 수 있다). 40분 작업은 단일 Lambda 호출로 불가능하다(A는 불가). Step Functions는 이론상 최대 1년의 워크플로를 처리할 수 있다. State Machine 안에서 Lambda를 여러 번 호출하거나, ECS Task, Batch Job 등을 직접 통합할 수 있다. D는 두 Lambda 사이에 상태를 전달하는 방법이 없어서 실용적이지 않다.
+**정답: A**  
+해설: Lambda의 최대 실행 시간은 현재 30분이다(시험 문항은 옛 값 15분 기준일 수 있다). 40분 작업은 단일 Lambda 호출로 불가능하다(D는 불가). Step Functions는 이론상 최대 1년의 워크플로를 처리할 수 있다. State Machine 안에서 Lambda를 여러 번 호출하거나, ECS Task, Batch Job 등을 직접 통합할 수 있다. B는 두 Lambda 사이에 상태를 전달하는 방법이 없어서 실용적이지 않다.
 
 ---
 
 **문제 5.** 파이프라인 실패 시 PagerDuty와 Jira에 자동으로 알림을 보내야 한다. 가장 확장 가능한 패턴은?
 
-A) 각 파이프라인마다 Lambda Invoke Action을 마지막 Stage에 추가  
+A) Manual Approval Action의 SNS Topic으로 PagerDuty/Jira 구독  
 B) EventBridge Rule이 CodePipeline 실패 이벤트를 감지 → Lambda → PagerDuty/Jira API  
-C) Manual Approval Action의 SNS Topic으로 PagerDuty/Jira 구독  
-D) CloudWatch Alarm으로 Pipeline 실패 감지  
+C) CloudWatch Alarm으로 Pipeline 실패 감지  
+D) 각 파이프라인마다 Lambda Invoke Action을 마지막 Stage에 추가  
 
 **정답: B**  
-해설: EventBridge 기반 패턴이 확장성에서 유리하다. 새 파이프라인이 추가될 때마다 EventBridge Rule의 패턴에 파이프라인 이름만 추가하면 되고, Lambda 함수는 하나를 공유한다. A는 파이프라인마다 Stage를 수정해야 하는 관리 부담이 있다. Manual Approval SNS(C)는 승인 관련 이벤트에만 발행되고 모든 실패를 커버하지 못한다. CloudWatch Alarm(D)은 메트릭 기반이고 CodePipeline 실패를 실시간으로 감지하기 어렵다.
+해설: EventBridge 기반 패턴이 확장성에서 유리하다. 새 파이프라인이 추가될 때마다 EventBridge Rule의 패턴에 파이프라인 이름만 추가하면 되고, Lambda 함수는 하나를 공유한다. D는 파이프라인마다 Stage를 수정해야 하는 관리 부담이 있다. Manual Approval SNS(A)는 승인 관련 이벤트에만 발행되고 모든 실패를 커버하지 못한다. CloudWatch Alarm(C)은 메트릭 기반이고 CodePipeline 실패를 실시간으로 감지하기 어렵다.
 
 ---
 
 **문제 6.** Step Functions WaitForTaskToken 패턴을 사용하는 가장 적절한 시나리오는?
 
-A) 30초짜리 API 호출이 필요할 때  
-B) 외부 승인 시스템(ServiceNow, 사내 ITSM)이 완료를 콜백으로 알려줄 때까지 파이프라인을 대기시켜야 할 때  
-C) 멀티 리전 배포에서 병렬 실행이 필요할 때  
-D) CodeBuild 작업을 모니터링해야 할 때  
+A) 외부 승인 시스템(ServiceNow, 사내 ITSM)이 완료를 콜백으로 알려줄 때까지 파이프라인을 대기시켜야 할 때  
+B) 멀티 리전 배포에서 병렬 실행이 필요할 때  
+C) CodeBuild 작업을 모니터링해야 할 때  
+D) 30초짜리 API 호출이 필요할 때  
 
-**정답: B**  
-해설: WaitForTaskToken은 "파이프라인이 외부 시스템의 콜백을 기다려야 하는" 패턴에 최적화되어 있다. 작업 토큰을 외부 시스템에 전달하고, 외부 시스템이 완료되면 SendTaskSuccess/Failure를 호출해 파이프라인을 재개한다. 24시간, 48시간 등 임의의 시간 동안 대기할 수 있어서 사람의 승인이나 느린 외부 프로세스를 기다리는 데 적합하다. 병렬 실행(C)은 WaitForTaskToken과 관계없이 Parallel State로 구현한다.
+**정답: A**  
+해설: WaitForTaskToken은 "파이프라인이 외부 시스템의 콜백을 기다려야 하는" 패턴에 최적화되어 있다. 작업 토큰을 외부 시스템에 전달하고, 외부 시스템이 완료되면 SendTaskSuccess/Failure를 호출해 파이프라인을 재개한다. 24시간, 48시간 등 임의의 시간 동안 대기할 수 있어서 사람의 승인이나 느린 외부 프로세스를 기다리는 데 적합하다. 병렬 실행(B)은 WaitForTaskToken과 관계없이 Parallel State로 구현한다.
 
 ---
 

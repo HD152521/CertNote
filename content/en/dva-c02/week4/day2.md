@@ -473,37 +473,37 @@ Explanation: In a Lambda Proxy integration, the Lambda response must include `st
 
 **Question 2.** In a Lambda Proxy integration, when API Gateway itself returns a 401 error, there are no CORS headers, so the browser displays it as a CORS error. What is the most appropriate solution?
 
-A) Add CORS headers to the Lambda code  
-B) Set the Access-Control-Allow-Origin header on the Gateway Response  
-C) Replace the REST API with an HTTP API  
-D) Set CORS headers on CloudFront  
+A) Set the Access-Control-Allow-Origin header on the Gateway Response  
+B) Add CORS headers to the Lambda code  
+C) Set CORS headers on CloudFront  
+D) Replace the REST API with an HTTP API  
 
-**Answer: B**  
-Explanation: In Lambda Proxy, the response Lambda returns can include CORS headers, but errors API Gateway generates on its own (401, 403, 429, etc. — occurring before Lambda is called) are ones Lambda cannot intervene in. Configuring a Gateway Response lets you attach CORS headers even to API Gateway's own errors. A has no effect on errors that occur before Lambda is called. C — replacing with an HTTP API may cost you other features (caching, API keys, etc.).
+**Answer: A**  
+Explanation: In Lambda Proxy, the response Lambda returns can include CORS headers, but errors API Gateway generates on its own (401, 403, 429, etc. — occurring before Lambda is called) are ones Lambda cannot intervene in. Configuring a Gateway Response lets you attach CORS headers even to API Gateway's own errors. B has no effect on errors that occur before Lambda is called. D — replacing with an HTTP API may cost you other features (caching, API keys, etc.).
 
 ---
 
 **Question 3.** To Put an Item directly into DynamoDB from API Gateway without Lambda, what integration type and configuration are needed?
 
-A) Lambda Proxy integration + calling the DynamoDB SDK from Lambda  
-B) HTTP integration + DynamoDB HTTP API  
-C) AWS Service integration + VTL mapping template + IAM role  
-D) Mock integration + DynamoDB Event Notification  
+A) Mock integration + DynamoDB Event Notification  
+B) Lambda Proxy integration + calling the DynamoDB SDK from Lambda  
+C) HTTP integration + DynamoDB HTTP API  
+D) AWS Service integration + VTL mapping template + IAM role  
 
-**Answer: C**  
-Explanation: A direct AWS Service integration has API Gateway call the AWS API directly with the permissions of a specified IAM role. A VTL mapping template transforms the client request into the DynamoDB `PutItem` request format, and transforms the DynamoDB response into the client response format via VTL. This makes CRUD operations possible without Lambda. A is not a direct integration without Lambda. B is wrong because DynamoDB has no HTTP API.
+**Answer: D**  
+Explanation: A direct AWS Service integration has API Gateway call the AWS API directly with the permissions of a specified IAM role. A VTL mapping template transforms the client request into the DynamoDB `PutItem` request format, and transforms the DynamoDB response into the client response format via VTL. This makes CRUD operations possible without Lambda. B is not a direct integration without Lambda. C is wrong because DynamoDB has no HTTP API.
 
 ---
 
 **Question 4.** In a VTL mapping template, which variable do you use to include the `userId` value returned by a Lambda Authorizer in a DynamoDB request?
 
-A) `$input.params('userId')`  
-B) `$event.requestContext.authorizer.userId`  
-C) `$context.authorizer.userId`  
-D) `$lambda.authorizer.userId`  
+A) `$context.authorizer.userId`  
+B) `$lambda.authorizer.userId`  
+C) `$event.requestContext.authorizer.userId`  
+D) `$input.params('userId')`  
 
-**Answer: C**  
-Explanation: The context values returned by a Lambda Authorizer are accessed via `$context.authorizer.*`. If you put `userId` in the Lambda Authorizer's `context` dictionary, reference it as `$context.authorizer.userId` in VTL. For a Cognito JWT, access it as `$context.authorizer.claims.sub`, `$context.authorizer.claims.email`, etc. A is for accessing path/header/query parameters. B and D are non-existent variables.
+**Answer: A**  
+Explanation: The context values returned by a Lambda Authorizer are accessed via `$context.authorizer.*`. If you put `userId` in the Lambda Authorizer's `context` dictionary, reference it as `$context.authorizer.userId` in VTL. For a Cognito JWT, access it as `$context.authorizer.claims.sub`, `$context.authorizer.claims.email`, etc. D is for accessing path/header/query parameters. C and B are non-existent variables.
 
 ---
 

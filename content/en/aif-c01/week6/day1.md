@@ -262,12 +262,12 @@ Explanation: Continuous numeric output (price) is regression. Classification is 
 **Question 3.** Most accurate about "token (token)" in generative AI?
 
 A) File unit storing model weights  
-B) Text processing unit (word fragment), basis for cost and context limit  
-C) User authentication security credential  
+B) User authentication security credential  
+C) Text processing unit (word fragment), basis for cost and context limit  
 D) Single image pixel  
 
-**Answer: B**  
-Explanation: Token is the basic LLM text-processing unit (word fragment), determining input/output token count → cost and context window limits. A is model file, C is auth token, D is pixel — all different concepts.
+**Answer: C**  
+Explanation: Token is the basic LLM text-processing unit (word fragment), determining input/output token count → cost and context window limits. A is model file, B is auth token, D is pixel — all different concepts.
 
 ---
 

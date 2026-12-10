@@ -322,14 +322,14 @@ D) install
 
 **문제 3.** Lambda 함수가 burst 트래픽 시 CodeBuild를 트리거하는 워크로드가 있다. 빌드마다 컨테이너 부팅 10~30초가 누적돼 비용·시간 모두 부담된다. 가장 적합한 해결책은?
 
-A) 더 큰 BUILD_GENERAL1_2XLARGE로 변경
+A) 빌드 컨테이너에 privileged: true 설정
 B) BUILD_LAMBDA compute type으로 변경
 C) Local cache를 활성화
-D) 빌드 컨테이너에 privileged: true 설정
+D) 더 큰 BUILD_GENERAL1_2XLARGE로 변경
 
 **정답: B**
 
-해설: 2023년 말 도입된 BUILD_LAMBDA compute type은 Firecracker microVM 기반으로 빌드 startup을 1초 미만으로 단축한다. 짧고 자주 발생하는 빌드 워크로드(예: PR 검증, lint 체크)에 ideal. A) 큰 인스턴스는 startup이 더 느려질 수 있고 비용도 폭증. C) Local cache는 호스트 재사용 시 의존성 캐시만 도움이 되지 startup 자체를 줄이진 못함. D) privileged 모드는 Docker-in-Docker 위한 옵션으로 본 문제와 무관. 단 Lambda compute는 디스크·메모리 상한이 있어 대형 모노레포 빌드에는 부적합.
+해설: 2023년 말 도입된 BUILD_LAMBDA compute type은 Firecracker microVM 기반으로 빌드 startup을 1초 미만으로 단축한다. 짧고 자주 발생하는 빌드 워크로드(예: PR 검증, lint 체크)에 ideal. D) 큰 인스턴스는 startup이 더 느려질 수 있고 비용도 폭증. C) Local cache는 호스트 재사용 시 의존성 캐시만 도움이 되지 startup 자체를 줄이진 못함. A) privileged 모드는 Docker-in-Docker 위한 옵션으로 본 문제와 무관. 단 Lambda compute는 디스크·메모리 상한이 있어 대형 모노레포 빌드에는 부적합.
 
 ---
 
@@ -348,37 +348,37 @@ D) S3에 텍스트 파일로 두고 빌드 중 다운로드
 
 **문제 5.** CodeBuild 프로젝트가 사설 서브넷의 RDS 인스턴스에 접속해 마이그레이션 스크립트를 실행해야 한다. 추가로 필요한 구성은?
 
-A) 추가 구성 불필요 (CodeBuild는 기본적으로 모든 VPC 접근 가능)
-B) CodeBuild 프로젝트를 VPC 모드로 전환하고 적절한 subnet + security group 지정
-C) RDS를 public으로 변경
-D) Lambda를 거쳐 RDS에 접근
+A) RDS를 public으로 변경
+B) Lambda를 거쳐 RDS에 접근
+C) CodeBuild 프로젝트를 VPC 모드로 전환하고 적절한 subnet + security group 지정
+D) 추가 구성 불필요 (CodeBuild는 기본적으로 모든 VPC 접근 가능)
 
-**정답: B**
+**정답: C**
 
-해설: 기본 CodeBuild는 AWS managed VPC에서 실행돼 사용자 VPC 사설 리소스에 접근 불가. VPC 모드로 전환하면 지정 subnet에 ENI가 만들어져 사설 리소스 접근 가능. 단 trade-off: ① ENI 프로비저닝으로 startup +30s~1m ② 인터넷 outbound 사라짐 → ECR/S3/CloudWatch Logs/Secrets Manager 각각 VPC endpoint 필요 ③ NAT Gateway 없으면 외부 패키지 다운로드 불가. C) RDS public 노출은 보안 안티패턴. D) Lambda 우회는 불필요한 복잡성. 시험에 "CodeBuild가 사설 리소스 접근"이 나오면 VPC 모드가 정답.
+해설: 기본 CodeBuild는 AWS managed VPC에서 실행돼 사용자 VPC 사설 리소스에 접근 불가. VPC 모드로 전환하면 지정 subnet에 ENI가 만들어져 사설 리소스 접근 가능. 단 trade-off: ① ENI 프로비저닝으로 startup +30s~1m ② 인터넷 outbound 사라짐 → ECR/S3/CloudWatch Logs/Secrets Manager 각각 VPC endpoint 필요 ③ NAT Gateway 없으면 외부 패키지 다운로드 불가. A) RDS public 노출은 보안 안티패턴. B) Lambda 우회는 불필요한 복잡성. 시험에 "CodeBuild가 사설 리소스 접근"이 나오면 VPC 모드가 정답.
 
 ---
 
 **문제 6.** CodeCommit에서 Pull Request가 생성될 때마다 Slack 채널에 알림을 보내려 한다. 가장 적합한 구성은?
 
-A) CodeCommit Triggers → Slack Incoming Webhook
-B) CodeCommit Notifications → AWS Chatbot → Slack
-C) CodeCommit Triggers → SNS → Slack 이메일 구독
+A) CodeCommit Triggers → SNS → Slack 이메일 구독
+B) CodeCommit Triggers → Slack Incoming Webhook
+C) CodeCommit Notifications → AWS Chatbot → Slack
 D) CloudWatch Events → Slack 직접 호출
 
-**정답: B**
+**정답: C**
 
-해설: CodeCommit Notifications는 EventBridge 기반으로 풍부한 이벤트 필터링(PR 생성, 코멘트, 머지, push 등)을 제공하고 AWS Chatbot이 Slack/Chime을 **네이티브 통합**한다. 별도 Lambda 없이 채널에 메시지가 보내진다. A) Triggers는 SNS/Lambda만 지원하므로 Slack에 가려면 추가 Lambda + webhook 코드가 필요해 비효율. C) SNS 이메일 구독은 Slack 채널이 아닌 개인 이메일로 가는 방식. D) CloudWatch Events에서 Slack 직접 호출은 불가능. 시험에서 "Slack 알림 + 최소 코드"가 보이면 Notifications + Chatbot이 정답.
+해설: CodeCommit Notifications는 EventBridge 기반으로 풍부한 이벤트 필터링(PR 생성, 코멘트, 머지, push 등)을 제공하고 AWS Chatbot이 Slack/Chime을 **네이티브 통합**한다. 별도 Lambda 없이 채널에 메시지가 보내진다. B) Triggers는 SNS/Lambda만 지원하므로 Slack에 가려면 추가 Lambda + webhook 코드가 필요해 비효율. A) SNS 이메일 구독은 Slack 채널이 아닌 개인 이메일로 가는 방식. D) CloudWatch Events에서 Slack 직접 호출은 불가능. 시험에서 "Slack 알림 + 최소 코드"가 보이면 Notifications + Chatbot이 정답.
 
 ---
 
 **문제 7.** buildspec.yml v0.2에서 후속 CodePipeline 스테이지로 변수를 전달하려 한다. 어떤 항목을 사용해야 하는가?
 
-A) `env.variables`
-B) `env.exported-variables`
-C) `artifacts.files`
+A) `artifacts.files`
+B) `env.variables`
+C) `env.exported-variables`
 D) `phases.post_build.commands`에서 SSM에 저장
 
-**정답: B**
+**정답: C**
 
-해설: `exported-variables`에 나열된 변수는 빌드 종료 시 CodePipeline의 다음 스테이지에서 `#{BuildVariables.VAR_NAME}` 문법으로 참조 가능하다. 빌드 중 동적으로 결정된 값(예: `IMAGE_TAG=$(git rev-parse --short HEAD)`)을 deploy 스테이지로 전달할 때 표준 패턴. A) variables는 단순 정적 변수 정의. C) artifacts는 파일 산출물 전달용이지 변수 전달용 아님. D) SSM 저장도 가능하지만 후속 스테이지에서 별도 권한과 fetch 로직이 필요해 비효율. 시험에서 "CodeBuild → CodeDeploy/CodePipeline 변수 전달"이 보이면 exported-variables.
+해설: `exported-variables`에 나열된 변수는 빌드 종료 시 CodePipeline의 다음 스테이지에서 `#{BuildVariables.VAR_NAME}` 문법으로 참조 가능하다. 빌드 중 동적으로 결정된 값(예: `IMAGE_TAG=$(git rev-parse --short HEAD)`)을 deploy 스테이지로 전달할 때 표준 패턴. B) variables는 단순 정적 변수 정의. A) artifacts는 파일 산출물 전달용이지 변수 전달용 아님. D) SSM 저장도 가능하지만 후속 스테이지에서 별도 권한과 fetch 로직이 필요해 비효율. 시험에서 "CodeBuild → CodeDeploy/CodePipeline 변수 전달"이 보이면 exported-variables.

@@ -250,13 +250,13 @@ Organize enterprise migration end-to-end pipeline:
 
 **Question 1.** Large retailer must migrate 800 physical servers (700 app + 100 Oracle DB) to AWS within 6 months. Replace Oracle with Aurora PostgreSQL; quickly migrate app servers to EC2. Best tool combination?
 
-A) MGN (all) + RDS Oracle (DB)
-B) MGN (700 apps) + DMS+SCT (100 Oracle DB → Aurora PG)
-C) App2Container (all) + DMS (DB)
-D) Refactor Spaces (all) + Babelfish (DB)
+A) Refactor Spaces (all) + Babelfish (DB)
+B) App2Container (all) + DMS (DB)
+C) MGN (700 apps) + DMS+SCT (100 Oracle DB → Aurora PG)
+D) MGN (all) + RDS Oracle (DB)
 
-**Answer: B**
-Explanation: 700 app servers = Rehost → MGN (block-level replication, no code change). 100 Oracle DB → Aurora PG = Replatform → DMS (data replication) + SCT (heterogeneous schema and PL/SQL conversion). A: Oracle license cost continues, no TCO improvement. C: A2C targets apps only, DB servers unsuitable. D: Refactor Spaces is monolith→microservices tool; Babelfish is SQL Server compatible (Oracle unsupported).
+**Answer: C**
+Explanation: 700 app servers = Rehost → MGN (block-level replication, no code change). 100 Oracle DB → Aurora PG = Replatform → DMS (data replication) + SCT (heterogeneous schema and PL/SQL conversion). D: Oracle license cost continues, no TCO improvement. B: A2C targets apps only, DB servers unsuitable. A: Refactor Spaces is monolith→microservices tool; Babelfish is SQL Server compatible (Oracle unsupported).
 
 ---
 
@@ -274,13 +274,13 @@ Explanation: "Unused systems" = Retire. ADS found CPU < 3% + no traffic + 2-year
 
 **Question 3.** Financial company with SQL Server hosting .NET Framework 4.6 app wants AWS transfer + SQL Server license removal with minimal code change. Limited dev resources, no large rewrites possible. Most realistic combination?
 
-A) Porting Assistant for .NET Core porting + RDS PostgreSQL
+A) DMS+SCT (DB) + Refactor Spaces (app)
 B) App2Container containerization + RDS SQL Server
 C) Aurora PostgreSQL Babelfish (DB) + MGN (app EC2)
-D) DMS+SCT (DB) + Refactor Spaces (app)
+D) Porting Assistant for .NET Core porting + RDS PostgreSQL
 
 **Answer: C**
-Explanation: Minimal code change + SQL Server license removal = Babelfish. .NET app connecting via SQL Server driver to Babelfish runs T-SQL as-is. App servers → MGN for EC2 Rehost (no code change). A: Porting Assistant → .NET Core porting requires code modification (low dev resource condition unmet). B: SQL Server license continues (goal unmet). D: SCT conversion effort + Refactor Spaces development cost incurred.
+Explanation: Minimal code change + SQL Server license removal = Babelfish. .NET app connecting via SQL Server driver to Babelfish runs T-SQL as-is. App servers → MGN for EC2 Rehost (no code change). D: Porting Assistant → .NET Core porting requires code modification (low dev resource condition unmet). B: SQL Server license continues (goal unmet). A: SCT conversion effort + Refactor Spaces development cost incurred.
 
 ---
 
@@ -298,13 +298,13 @@ Explanation: 5-year TCO comparison = Migration Evaluator. Analyzes current on-pr
 
 **Question 5.** 500 VMs migrated to VMware Cloud on AWS (Relocate). After 6 months, VMware licensing costs remain high. Next step?
 
-A) Renegotiate VMware/AWS VMC subscription license unit price (architecture unchanged)
-B) MGN transfer VMC VMs to EC2 native (Relocate → Rehost)
-C) Immediately Refactor all 500 VMs to Lambda + DynamoDB serverless redesign
+A) MGN transfer VMC VMs to EC2 native (Relocate → Rehost)
+B) Immediately Refactor all 500 VMs to Lambda + DynamoDB serverless redesign
+C) Renegotiate VMware/AWS VMC subscription license unit price (architecture unchanged)
 D) Keep VMC, only Compute Optimizer Right-Sizing to review cost
 
-**Answer: B**
-Explanation: Relocate → Rehost is natural cloud journey next step. VMC is intermediate stage for rapid on-premises VMware transfer to AWS. EC2 native transfer removes VMware license. MGN installs agents on VMs running atop VMC and operates. C: Immediate Refactor requires massive development cost/time, unsuitable as "next step."
+**Answer: A**
+Explanation: Relocate → Rehost is natural cloud journey next step. VMC is intermediate stage for rapid on-premises VMware transfer to AWS. EC2 native transfer removes VMware license. MGN installs agents on VMs running atop VMC and operates. B: Immediate Refactor requires massive development cost/time, unsuitable as "next step."
 
 ---
 
@@ -334,12 +334,12 @@ Explanation: VMware vCenter + agentless + CPU/memory/network dependency = ADS Ag
 
 **Question 8.** MySQL 5.7 → Aurora MySQL 2.x (MySQL 5.7 compatible) migration with 100 stored procedures. Which between DMS and SCT needed?
 
-A) DMS + SCT both (MySQL also heterogeneous)
-B) DMS only (homogeneous engine, no schema conversion)
+A) DMS only (homogeneous engine, no schema conversion)
+B) DMS + SCT both (MySQL also heterogeneous)
 C) SCT only (stored procedure conversion)
 D) MGN server-as-is
 
-**Answer: B**
+**Answer: A**
 Explanation: MySQL → Aurora MySQL = homogeneous engine (MySQL compatible). SCT is heterogeneous engine schema and code conversion tool. Aurora MySQL compatible with MySQL 5.7/8.0, so MySQL stored procedures, triggers, views run mostly as-is. DMS Full Load + CDC only needed. D: MGN technically possible but DMS is DB migration Best Practice (transaction consistency guaranteed).
 
 ---
@@ -382,12 +382,12 @@ Explanation: DRS supports not only on-premises source case but also AWS EC2 sour
 
 **Question 12.** Company received Well-Architected migration review. "In the migration and modernization area, missing minimal-downtime DB migration design." 10TB Oracle DB → Aurora PostgreSQL within 2-hour downtime. Best Practice design?
 
-A) Oracle Dump → S3 → Aurora import (Full Load only)
+A) Install Aurora on same server as Oracle for real-time replication
 B) Oracle Data Pump initial transfer + DMS CDC change sync → cutover at seconds lag, brief downtime
-C) Install Aurora on same server as Oracle for real-time replication
-D) Snowball Edge offline transfer, then switch
+C) Snowball Edge offline transfer, then switch
+D) Oracle Dump → S3 → Aurora import (Full Load only)
 
 **Answer: B**
-Explanation: Minimal-downtime DB migration standard pattern: (1) SCT schema conversion, (2) DMS Full Load transfers 10TB (source continues), (3) Post-Full Load, DMS CDC continuously applies changes, (4) When lag shrinks to seconds → brief app stop → final CDC reflection → Aurora connection switch. Total downtime: minutes to tens of minutes. A: Full Load only, all source writes during 10TB transfer lost → downtime entire transfer duration (tens of hours). D: Snowball for S3 data transfer; DB unsupported.
+Explanation: Minimal-downtime DB migration standard pattern: (1) SCT schema conversion, (2) DMS Full Load transfers 10TB (source continues), (3) Post-Full Load, DMS CDC continuously applies changes, (4) When lag shrinks to seconds → brief app stop → final CDC reflection → Aurora connection switch. Total downtime: minutes to tens of minutes. D: Full Load only, all source writes during 10TB transfer lost → downtime entire transfer duration (tens of hours). C: Snowball for S3 data transfer; DB unsupported.
 
 ---

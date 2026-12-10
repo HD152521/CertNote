@@ -227,13 +227,13 @@ Explanation: Managed Spot Training uses interruptible Spot instances to greatly 
 
 **Question 3.** Which of the following requirement-to-feature mappings is wrong?
 
-A) Detect input data distribution changes → Model Monitor (Data Quality)  
-B) Audit who deleted the endpoint → CloudTrail  
+A) Audit who deleted the endpoint → CloudTrail  
+B) Detect input data distribution changes → Model Monitor (Data Quality)  
 C) Access S3 without the internet → KMS encryption  
 D) Cost savings for hundreds of similar models → multi-model endpoint (MME)  
 
 **Answer: C**  
-Explanation: Accessing S3 and ECR without the internet is the role of VPC endpoints (PrivateLink); KMS is encryption of data at rest and unrelated to the network path, so C is the wrong mapping. A, B, and D are each correct mappings: Data Quality drift detection, CloudTrail API audit, and MME cost savings for many models.
+Explanation: Accessing S3 and ECR without the internet is the role of VPC endpoints (PrivateLink); KMS is encryption of data at rest and unrelated to the network path, so C is the wrong mapping. B, A, and D are each correct mappings: Data Quality drift detection, CloudTrail API audit, and MME cost savings for many models.
 
 ---
 

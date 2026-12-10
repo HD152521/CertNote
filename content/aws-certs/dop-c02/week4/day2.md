@@ -446,13 +446,13 @@ D) 새 인스턴스는 Deployment Group에서 제외됨
 
 **문제 2.** CodeDeploy Agent를 모든 EC2에 자동 설치하고 최신 버전으로 유지하는 가장 좋은 방법은?
 
-A) 모든 AMI에 Agent를 미리 설치 (AMI Pipeline으로 주기 업데이트)
-B) SSM State Manager Association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + 30일 주기 schedule
-C) User Data 스크립트로 설치 (AMI 변경 없이 업데이트 불가)
-D) Lambda로 매일 SSM Run Command 실행
+A) User Data 스크립트로 설치 (AMI 변경 없이 업데이트 불가)
+B) Lambda로 매일 SSM Run Command 실행
+C) 모든 AMI에 Agent를 미리 설치 (AMI Pipeline으로 주기 업데이트)
+D) SSM State Manager Association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + 30일 주기 schedule
 
-**정답: B**
-해설: SSM State Manager는 "desired state"를 정의하면 지속적으로 그 상태를 유지한다. 새 인스턴스에 자동 설치되고, 주기(30일)마다 최신 버전으로 업데이트된다. AMI 굽기(A)는 Agent 업데이트마다 새 AMI를 만들어야 해서 유지보수 부담이 크다. User Data(C)는 업데이트가 어렵다.
+**정답: D**
+해설: SSM State Manager는 "desired state"를 정의하면 지속적으로 그 상태를 유지한다. 새 인스턴스에 자동 설치되고, 주기(30일)마다 최신 버전으로 업데이트된다. AMI 굽기(C)는 Agent 업데이트마다 새 AMI를 만들어야 해서 유지보수 부담이 크다. User Data(A)는 업데이트가 어렵다.
 
 ---
 

@@ -125,31 +125,31 @@ In the next article, we move on to Step Functions, which weaves these individual
 
 A) Connect two consumers to a single SQS queue
 
-B) Connect both a Lambda consumer and a Firehose consumer to a single Kinesis Data Stream
+B) SNS → two SQS fan-out
 
-C) SNS → two SQS fan-out
+C) Connect both a Lambda consumer and a Firehose consumer to a single Kinesis Data Stream
 
 D) Send the same data twice to two separate streams
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Kinesis Data Streams supports **multiple independent consumers** — Lambda (real-time anomaly detection) and Firehose (S3 archive) read one stream at the same time, each at its own position, without interfering with each other. This is thanks to the log model, in which data is retained even after consumption. A) In SQS only one consumer takes a given message, so two consumers cannot read the same data. C) SNS has no retention, making it unsuitable for reprocessing and streaming. D) Double-sending is unnecessary waste and creates consistency problems.
+Explanation: Kinesis Data Streams supports **multiple independent consumers** — Lambda (real-time anomaly detection) and Firehose (S3 archive) read one stream at the same time, each at its own position, without interfering with each other. This is thanks to the log model, in which data is retained even after consumption. A) In SQS only one consumer takes a given message, so two consumers cannot read the same data. B) SNS has no retention, making it unsuitable for reprocessing and streaming. D) Double-sending is unnecessary waste and creates consistency problems.
 
 ---
 
 **Question 2.** On a Kinesis stream, only one specific shard raises `ProvisionedThroughputExceededException`. The other shards are idle. What is the most likely cause?
 
-A) The retention period is too short
+A) Enhanced Fan-Out is not being used
 
-B) A hot shard, where a skewed partition key funnels records into one shard
+B) Firehose buffering is too long
 
-C) Enhanced Fan-Out is not being used
+C) A hot shard, where a skewed partition key funnels records into one shard
 
-D) Firehose buffering is too long
+D) The retention period is too short
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Throttling on only one specific shard is the classic symptom of a **hot shard**. If partition key cardinality is low or skewed (for example, the same key on every record), those keys pile onto one shard and get blocked at the 1 MB/s and 1,000 RPS limits. The fix is to design partition keys so they are spread evenly — the same principle as a DynamoDB hot partition. A) Retention has nothing to do with write throughput. C) EFO is on the read side. D) Firehose buffering has nothing to do with stream write throttling.
+Explanation: Throttling on only one specific shard is the classic symptom of a **hot shard**. If partition key cardinality is low or skewed (for example, the same key on every record), those keys pile onto one shard and get blocked at the 1 MB/s and 1,000 RPS limits. The fix is to design partition keys so they are spread evenly — the same principle as a DynamoDB hot partition. D) Retention has nothing to do with write throughput. A) EFO is on the read side. B) Firehose buffering has nothing to do with stream write throttling.
 
 ---
 
@@ -157,15 +157,15 @@ Explanation: Throttling on only one specific shard is the classic symptom of a *
 
 A) Classic shared throughput is sufficient
 
-B) Enhanced Fan-Out, providing a dedicated 2 MB/s per consumer via HTTP/2 push
+B) Switch to Firehose
 
-C) Triple the number of shards
+C) Enhanced Fan-Out, providing a dedicated 2 MB/s per consumer via HTTP/2 push
 
-D) Switch to Firehose
+D) Triple the number of shards
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. C) Adding shards doesn't fundamentally fix it, since classic reads are still shared. D) Firehose buffers and delivers in batches, so it is unsuitable for consumers that need latency in the tens of milliseconds.
+Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. D) Adding shards doesn't fundamentally fix it, since classic reads are still shared. B) Firehose buffers and delivers in batches, so it is unsuitable for consumers that need latency in the tens of milliseconds.
 
 ---
 
@@ -173,47 +173,47 @@ Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and be
 
 A) Kinesis Data Streams + a Lambda consumer you write yourself
 
-B) Kinesis Data Firehose (Parquet conversion + S3 delivery)
+B) SNS → S3
 
-C) SQS → Lambda → S3
+C) Kinesis Data Firehose (Parquet conversion + S3 delivery)
 
-D) SNS → S3
+D) SQS → Lambda → S3
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **Firehose** is a serverless ETL service that buffers data and automatically delivers it to S3 without any consumer code, with built-in JSON-to-Parquet format conversion. It is the textbook answer for an "automatic S3 loading" scenario where a 1-minute delay is acceptable. A) Data Streams requires you to write the consumer code yourself. C) SQS + Lambda requires custom implementation, and format conversion is also manual. D) SNS has neither retention nor conversion, and S3 is not a direct delivery target for it.
+Explanation: **Firehose** is a serverless ETL service that buffers data and automatically delivers it to S3 without any consumer code, with built-in JSON-to-Parquet format conversion. It is the textbook answer for an "automatic S3 loading" scenario where a 1-minute delay is acceptable. A) Data Streams requires you to write the consumer code yourself. D) SQS + Lambda requires custom implementation, and format conversion is also manual. B) SNS has neither retention nor conversion, and S3 is not a direct delivery target for it.
 
 ---
 
 **Question 5.** What is the most fundamental difference between Kinesis Data Streams and SQS?
 
-A) Price
+A) SQS is faster
 
-B) Kinesis retains data in a log so multiple consumers can read repeatedly and reprocess from their own positions, whereas in SQS a message is deleted once consumed
+B) Price
 
-C) Kinesis does not support encryption
+C) Kinesis retains data in a log so multiple consumers can read repeatedly and reprocess from their own positions, whereas in SQS a message is deleted once consumed
 
-D) SQS is faster
+D) Kinesis does not support encryption
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Kinesis is an **append-only log**, so data does not disappear when read and remains for the retention period, enabling multiple independent consumers and reprocessing (replay). Consumers track their own position with checkpoints. SQS uses a **destructive read**: when a message is consumed (deleted) it disappears from the queue, so only one consumer processes it and reprocessing is impossible. This model difference is the source of every behavioral difference between the two services. A, C, and D are not fundamental distinctions.
+Explanation: Kinesis is an **append-only log**, so data does not disappear when read and remains for the retention period, enabling multiple independent consumers and reprocessing (replay). Consumers track their own position with checkpoints. SQS uses a **destructive read**: when a message is consumed (deleted) it disappears from the queue, so only one consumer processes it and reprocessing is impossible. This model difference is the source of every behavioral difference between the two services. B, D, and A are not fundamental distinctions.
 
 ---
 
 **Question 6.** Which statement about Firehose's latency characteristics is correct?
 
-A) It delivers immediately (milliseconds)
+A) It has no delay and also allows reprocessing
 
-B) It buffers and delivers in batches, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
+B) It delivers immediately (milliseconds)
 
-C) It is always delayed by 1 hour
+C) It buffers and delivers in batches, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
 
-D) It has no delay and also allows reprocessing
+D) It is always delayed by 1 hour
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Firehose buffers data by size (1 to 128 MB) or time (0 to 900 seconds, default 300) and then delivers it in batches, making it a **Near Real-Time** service; even with a 0-second interval, delivery takes a few seconds (exam items may still assume the old 60-second minimum). If you need "immediate processing within 1 second," you must consume Data Streams directly. A is closer to Data Streams (EFO ~70 ms). C) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). D) Firehose is pass-through, so it has no retention or reprocessing.
+Explanation: Firehose buffers data by size (1 to 128 MB) or time (0 to 900 seconds, default 300) and then delivers it in batches, making it a **Near Real-Time** service; even with a 0-second interval, delivery takes a few seconds (exam items may still assume the old 60-second minimum). If you need "immediate processing within 1 second," you must consume Data Streams directly. B is closer to Data Streams (EFO ~70 ms). D) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). A) Firehose is pass-through, so it has no retention or reprocessing.
 
 ---
 
@@ -221,12 +221,12 @@ Explanation: Firehose buffers data by size (1 to 128 MB) or time (0 to 900 secon
 
 A) Just like SQS, only that record is automatically moved to a DLQ
 
-B) Head-of-line blocking occurs because of in-shard order preservation, and it is mitigated with BisectBatchOnFunctionError, MaximumRetryAttempts, and a failure destination (SQS/SNS) configuration
+B) You have to delete the stream and recreate it
 
-C) You have to delete the stream and recreate it
+C) Head-of-line blocking occurs because of in-shard order preservation, and it is mitigated with BisectBatchOnFunctionError, MaximumRetryAttempts, and a failure destination (SQS/SNS) configuration
 
 D) Changing the partition key solves it
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Kinesis **preserves order** within a shard, so a failed record cannot be skipped and everything behind it gets blocked — **head-of-line blocking** (the price of order preservation). To mitigate this, Lambda event source mapping provides options to split a batch in half to narrow down the problem record (`BisectBatchOnFunctionError`), to cap the maximum number of retries (`MaximumRetryAttempts`), and to send exhausted failed records to SQS/SNS (`DestinationConfig`). A) Unlike SQS, Kinesis cannot automatically pull out just one record. C and D are irrelevant.
+Explanation: Kinesis **preserves order** within a shard, so a failed record cannot be skipped and everything behind it gets blocked — **head-of-line blocking** (the price of order preservation). To mitigate this, Lambda event source mapping provides options to split a batch in half to narrow down the problem record (`BisectBatchOnFunctionError`), to cap the maximum number of retries (`MaximumRetryAttempts`), and to send exhausted failed records to SQS/SNS (`DestinationConfig`). A) Unlike SQS, Kinesis cannot automatically pull out just one record. B and D are irrelevant.

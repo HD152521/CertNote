@@ -215,12 +215,12 @@ Explanation: For problems with simple, clear rules that demand 100% accuracy, tr
 
 **Question 4.** A trained model is nearly perfect on the training data but its performance drops sharply on new data. You are also asked for the definitions of feature and label. Which statement is correct?
 
-A) This state is underfitting, and a feature means the answer  
-B) This state is overfitting; a feature is input information and a label is the answer to get right  
-C) This state is inference, and a label means input information  
+A) This state is inference, and a label means input information  
+B) This state is underfitting, and a feature means the answer  
+C) This state is overfitting; a feature is input information and a label is the answer to get right  
 D) This state is an ideal, well-generalized model  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The state of getting only the training data right while performance drops on new data is overfitting. A feature is the input information used for prediction, and a label is the answer the model must get right. Underfitting is a state of low performance even on the training data, and since performance on new data is low, it is not well generalized either.
 
 ---

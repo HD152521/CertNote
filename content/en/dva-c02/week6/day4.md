@@ -331,12 +331,12 @@ Explanation: TransactWriteItems can process up to 100 items (or 4 MB) in one tra
 **Question 2.** What is the key difference between BatchWriteItem and TransactWriteItems?
 
 A) BatchWriteItem does not support multiple tables
-B) TransactWriteItems is atomic and all-or-nothing, but BatchWriteItem has no atomicity, so only some items may succeed
-C) BatchWriteItem is up to 100 items, TransactWriteItems is up to 25
-D) There is only a performance difference; atomicity is the same
+B) There is only a performance difference; atomicity is the same
+C) TransactWriteItems is atomic and all-or-nothing, but BatchWriteItem has no atomicity, so only some items may succeed
+D) BatchWriteItem is up to 100 items, TransactWriteItems is up to 25
 
-**Answer: B**
-Explanation: The most important difference is atomicity. TransactWriteItems is an ACID transaction in which all items succeed or all fail. BatchWriteItem has no atomicity, so only some items may succeed and the failed items are returned as `UnprocessedItems`. It is true that BatchWriteItem supports multiple tables (A is wrong). BatchWriteItem is up to 25 items and TransactWriteItems is up to 100 (C states them in reverse).
+**Answer: C**
+Explanation: The most important difference is atomicity. TransactWriteItems is an ACID transaction in which all items succeed or all fail. BatchWriteItem has no atomicity, so only some items may succeed and the failed items are returned as `UnprocessedItems`. It is true that BatchWriteItem supports multiple tables (A is wrong). BatchWriteItem is up to 25 items and TransactWriteItems is up to 100 (D states them in reverse).
 
 ---
 
@@ -366,13 +366,13 @@ Explanation: ConditionalCheckFailedException means the version numbers did not m
 
 **Question 5.** In an e-commerce application, when a product is purchased, inventory reduction and order creation must be processed together. If inventory is insufficient, the order must also be canceled. What is the most suitable DynamoDB implementation?
 
-A) Separate API calls in the order inventory Update -> order Put
-B) Atomically execute the inventory Update (with a quantity >= 1 condition) and the order Put with TransactWriteItems
-C) Invoke Lambda twice for sequential processing
-D) Asynchronous processing with an SQS queue
+A) Atomically execute the inventory Update (with a quantity >= 1 condition) and the order Put with TransactWriteItems
+B) Separate API calls in the order inventory Update -> order Put
+C) Asynchronous processing with an SQS queue
+D) Invoke Lambda twice for sequential processing
 
-**Answer: B**
-Explanation: Inventory reduction and order creation must be atomic. Separate API calls (A) create an inconsistency where, if order creation fails after inventory reduction succeeds, only the inventory is reduced. TransactWriteItems is an ACID transaction, so if the inventory's `quantity >= 1` condition fails, the order Put is not executed either. Sequential Lambda processing (C) also creates an inconsistency on a mid-way failure. Asynchronous SQS (D) does not guarantee atomicity.
+**Answer: A**
+Explanation: Inventory reduction and order creation must be atomic. Separate API calls (B) create an inconsistency where, if order creation fails after inventory reduction succeeds, only the inventory is reduced. TransactWriteItems is an ACID transaction, so if the inventory's `quantity >= 1` condition fails, the order Put is not executed either. Sequential Lambda processing (D) also creates an inconsistency on a mid-way failure. Asynchronous SQS (C) does not guarantee atomicity.
 
 ---
 

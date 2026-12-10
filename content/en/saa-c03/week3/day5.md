@@ -253,48 +253,48 @@ Explanation: FIX protocol (TCP custom) + partner static IP → NLB + EIP. Low-la
 
 **Question 4.** A startup is launching a new SaaS product. Traffic is very low at first, but if it succeeds it could surge by dozens of times. It must handle a surge that could occur at any time within 1 year without service interruption, while minimizing cost. It's planned to operate for 3 years or more in the long term.
 
-A) Reserved Instance 3 years + Multi-AZ ASG
-B) On-Demand only + Manual Scaling
+A) Spot 100% + Target Tracking ASG + Multi-AZ
+B) Reserved Instance 3 years + Multi-AZ ASG
 C) Compute Savings Plans 3 years (baseline) + Spot (peak handling) + Target Tracking ASG
-D) Spot 100% + Target Tracking ASG + Multi-AZ
+D) On-Demand only + Manual Scaling
 
 **Answer: C**
-Explanation: It's planned to run for 3 years, but the initial traffic pattern is uncertain, so Compute SP (free to change family and Region) is more suitable than RI. Baseline load is saved with Compute SP, and surge periods are handled with Spot. A Target Tracking ASG adjusts scale automatically. Spot 100% suits only Stateless workloads, and a SaaS service may have session state. B is inefficient in both cost and elasticity.
+Explanation: It's planned to run for 3 years, but the initial traffic pattern is uncertain, so Compute SP (free to change family and Region) is more suitable than RI. Baseline load is saved with Compute SP, and surge periods are handled with Spot. A Target Tracking ASG adjusts scale automatically. Spot 100% suits only Stateless workloads, and a SaaS service may have session state. D is inefficient in both cost and elasticity.
 
 ---
 
 **Question 5.** A company runs a PostgreSQL database on EC2 using an EBS gp2 volume (200GB). The DBA's analysis shows average IOPS usage of 800 and a peak of 2,000, exceeding gp2's maximum IOPS of 600 (200GB × 3), causing performance degradation. What is the most cost-effective solution?
 
-A) Expand the gp2 volume to 1,000GB
-B) Convert gp2 to io2 (provision 2,000 IOPS)
-C) Convert to gp3 and set IOPS to 3,000
-D) Add a second gp2 volume to the instance and configure RAID 0
+A) Convert gp2 to io2 (provision 2,000 IOPS)
+B) Convert to gp3 and set IOPS to 3,000
+C) Add a second gp2 volume to the instance and configure RAID 0
+D) Expand the gp2 volume to 1,000GB
 
-**Answer: C**
-Explanation: gp3 lets you independently set up to 16,000 IOPS regardless of size, and it's 20% cheaper than gp2. Since you need 2,000 IOPS at peak, setting 3,000 IOPS is sufficient. A (expanding gp2) requires buying an unnecessarily large volume to get 1,000GB × 3 = 3,000 IOPS. io2 is for mission-critical environments needing 64K IOPS and is far more expensive than gp3. RAID 0 has high complexity and management overhead.
+**Answer: B**
+Explanation: gp3 lets you independently set up to 16,000 IOPS regardless of size, and it's 20% cheaper than gp2. Since you need 2,000 IOPS at peak, setting 3,000 IOPS is sufficient. D (expanding gp2) requires buying an unnecessarily large volume to get 1,000GB × 3 = 3,000 IOPS. io2 is for mission-critical environments needing 64K IOPS and is far more expensive than gp3. RAID 0 has high complexity and management overhead.
 
 ---
 
 **Question 6.** For a web server run by an Auto Scaling Group, every time a new instance starts the following tasks are needed: fetch DB connection info from Parameter Store, create the config file and start the app, and warm up the Redis cache. This whole process takes 4 minutes. If ALB traffic arrives before the 4 minutes are complete, errors occur. What is the most appropriate setting?
 
 A) Health Check Grace Period = 0, Slow Start = 240 seconds
-B) Health Check Grace Period = 240 seconds, ALB Target Group Slow Start = 120 seconds
-C) Lifecycle Hook (Pending:Wait) + call complete-lifecycle-action + Slow Start = 120 seconds
-D) Add a 4-minute sleep to the User Data script
+B) Add a 4-minute sleep to the User Data script
+C) Health Check Grace Period = 240 seconds, ALB Target Group Slow Start = 120 seconds
+D) Lifecycle Hook (Pending:Wait) + call complete-lifecycle-action + Slow Start = 120 seconds
 
-**Answer: C**
+**Answer: D**
 Explanation: Use a Lifecycle Hook Pending:Wait to complete the 4 minutes of initialization, then call `complete-lifecycle-action SUCCESS` to transition to InService. Even if ALB health check failures occur up to this stage, the Grace Period protects it. After transitioning to InService, it receives traffic gradually through Slow Start (120 seconds) and stabilizes. If you only set the Health Check Grace Period to 240 seconds, the ALB health check may suddenly send a lot of traffic after that time passes. A User Data sleep is an anti-pattern that wastes resources.
 
 ---
 
 **Question 7.** A company is moving on-premises physical servers to AWS. Among the migration targets are a SQL Server Enterprise license (billed per socket) and Oracle DB (billed per CPU core). To use the licenses on AWS as BYOL?
 
-A) EC2 Dedicated Instance
-B) EC2 Dedicated Host
-C) EC2 Spot instance (the cheap option)
-D) EC2 On-Demand (regular shared host)
+A) EC2 Dedicated Host
+B) EC2 On-Demand (regular shared host)
+C) EC2 Dedicated Instance
+D) EC2 Spot instance (the cheap option)
 
-**Answer: B**
+**Answer: A**
 Explanation: SQL Server socket billing and Oracle core billing both calculate licenses based on the number of physical CPU sockets/cores. A Dedicated Host occupies a specific physical server, and AWS exposes that server's socket and core counts. A Dedicated Instance isolates the physical host within the same account but doesn't show which physical server it is, so it can't be used for license counting. On a shared host (regular On-Demand), you can't know the number of physical cores, so applying a BYOL license is not possible.
 
 ---
@@ -313,22 +313,22 @@ Explanation: Video encoding is CPU-intensive (C family). c7g is Graviton3 ARM an
 
 **Question 9.** Which of the following is the combination of settings that maximizes availability on a Spot instance interruption in an ASG?
 
-A) `lowest-price` Spot strategy + a single instance type
-B) `capacity-optimized` Spot strategy + multiple instance types + Capacity Rebalancing enabled
-C) `diversified` Spot strategy + a single AZ
-D) `lowest-price` Spot strategy + 100% On-Demand base
+A) `lowest-price` Spot strategy + 100% On-Demand base
+B) `diversified` Spot strategy + a single AZ
+C) `capacity-optimized` Spot strategy + multiple instance types + Capacity Rebalancing enabled
+D) `lowest-price` Spot strategy + a single instance type
 
-**Answer: B**
+**Answer: C**
 Explanation: `capacity-optimized` picks the Spot pool with the most spare capacity currently in AWS to minimize the interruption probability. Allowing multiple instance types means that if Spot pressure hits any one type, the other types cover it. Capacity Rebalancing starts replacement instances in advance on an interruption warning to maintain the count. `lowest-price` can concentrate on the cheapest pool, concentrating interruptions. A single AZ risks total downtime on an AZ failure or a Spot shortage in that AZ.
 
 ---
 
 **Question 10.** A company runs a 10TB-scale data analysis every Sunday at 2 a.m. The analysis needs a large amount of RAM (256GB), and the results are stored in S3. The analysis job can't be interrupted, and the instance can be terminated after completion. What is the most cost-effective method?
 
-A) r6i.16xlarge (256GB RAM) On-Demand, manual start/stop every week
+A) r6i.16xlarge Reserved Instance 1 year + Scheduled Scaling
 B) r6i.16xlarge Spot + checkpoints, Scheduled Scaling
 C) r7g.16xlarge On-Demand, automatic start/stop with Scheduled Scaling
-D) r6i.16xlarge Reserved Instance 1 year + Scheduled Scaling
+D) r6i.16xlarge (256GB RAM) On-Demand, manual start/stop every week
 
 **Answer: C**
 Explanation: Since the analysis job can't be interrupted, Spot is unsuitable. r7g is Graviton3 ARM and about 25% cheaper than r6i (Intel x86). If you raise Desired to 1 every Sunday at 2 a.m. with Scheduled Scaling and reduce it to 0 after completion (set Min=0 for the ASG, or terminate via EventBridge + Lambda), you pay only for the hours used. A 1-year RI wastes the remaining time in a pattern that uses only a few hours per week (utilization of 2.4% at 4 hours per week). Graviton compatibility is mostly not a problem if the analysis tools are Python/Java-based.

@@ -330,14 +330,14 @@ CodePipeline은 빌드도 배포도 직접 하지 않는다. 그저 다른 도�
 
 **문제 1.** CodePipeline의 한 stage 안에 빌드 액션과 보안 스캔 액션을 두 개 만들었다. **두 액션이 병렬로 실행되게** 하려면?
 
-A) 두 액션을 서로 다른 stage에 배치
-B) 두 액션의 runOrder를 동일한 값(예: 1)으로 설정
-C) 두 액션의 runOrder를 다른 값(1, 2)으로 설정
-D) 두 액션을 다른 파이프라인으로 분리
+A) 두 액션의 runOrder를 동일한 값(예: 1)으로 설정
+B) 두 액션을 다른 파이프라인으로 분리
+C) 두 액션을 서로 다른 stage에 배치
+D) 두 액션의 runOrder를 다른 값(1, 2)으로 설정
 
-**정답: B**
+**정답: A**
 
-해설: 한 stage 안에서 같은 `runOrder`를 가진 액션들은 병렬 실행된다. 다른 runOrder를 지정하면 순차(작은 번호 먼저). A) 다른 stage는 항상 순차이므로 병렬 불가. C) runOrder 1과 2이면 1이 먼저 끝나야 2 시작 = 순차. D) 다른 파이프라인은 별개 실행으로 본 문제 해결 안 됨. 시험에서 "stage 내 병렬 실행"이 나오면 runOrder가 답.
+해설: 한 stage 안에서 같은 `runOrder`를 가진 액션들은 병렬 실행된다. 다른 runOrder를 지정하면 순차(작은 번호 먼저). C) 다른 stage는 항상 순차이므로 병렬 불가. D) runOrder 1과 2이면 1이 먼저 끝나야 2 시작 = 순차. B) 다른 파이프라인은 별개 실행으로 본 문제 해결 안 됨. 시험에서 "stage 내 병렬 실행"이 나오면 runOrder가 답.
 
 ---
 
@@ -356,27 +356,27 @@ D) AWS Step Functions의 state object로 전달
 
 **문제 3.** CodePipeline V2에서 추가된 **트리거 필터링** 기능에 대한 설명으로 옳은 것은?
 
-A) CodeCommit source에서 브랜치 패턴 필터링이 가능하다
+A) ECR source에서 이미지 태그 필터링이 가능하다
 B) GitHub source(CodeStar Source Connection)에서 브랜치·파일 경로·태그 패턴 필터링이 가능하다
-C) S3 source에서 객체 경로 필터링이 가능하다
-D) ECR source에서 이미지 태그 필터링이 가능하다
+C) CodeCommit source에서 브랜치 패턴 필터링이 가능하다
+D) S3 source에서 객체 경로 필터링이 가능하다
 
 **정답: B**
 
-해설: V2의 트리거 필터링은 **CodeStar Source Connection 기반 source**(GitHub, GitLab, BitBucket)에서만 동작. 브랜치(includes/excludes), 파일 경로(includes/excludes), 태그 패턴까지 지원. A) CodeCommit은 EventBridge rule로 필터링해야 함(파이프라인 트리거 필터 직접 지원 X). C) S3는 객체 변경 감지만 가능하고 경로 패턴은 EventBridge에서. D) ECR도 EventBridge 필터링. 시험에서 "V2 트리거 필터링 + monorepo" 시나리오면 GitHub source + 파일 경로 패턴이 정답.
+해설: V2의 트리거 필터링은 **CodeStar Source Connection 기반 source**(GitHub, GitLab, BitBucket)에서만 동작. 브랜치(includes/excludes), 파일 경로(includes/excludes), 태그 패턴까지 지원. C) CodeCommit은 EventBridge rule로 필터링해야 함(파이프라인 트리거 필터 직접 지원 X). D) S3는 객체 변경 감지만 가능하고 경로 패턴은 EventBridge에서. A) ECR도 EventBridge 필터링. 시험에서 "V2 트리거 필터링 + monorepo" 시나리오면 GitHub source + 파일 경로 패턴이 정답.
 
 ---
 
 **문제 4.** Production CodeDeploy 단계 직전에 **사람의 승인을 반드시 받게** 하려면?
 
-A) Lambda Invoke 액션으로 Slack 메시지 전송 후 자동 진행
-B) Manual Approval 카테고리 액션을 추가하고 SNS topic으로 알림 발송
-C) CloudWatch Alarm 기반 자동 정지
-D) EventBridge rule로 외부 시스템에서 승인 받기
+A) CloudWatch Alarm 기반 자동 정지
+B) EventBridge rule로 외부 시스템에서 승인 받기
+C) Lambda Invoke 액션으로 Slack 메시지 전송 후 자동 진행
+D) Manual Approval 카테고리 액션을 추가하고 SNS topic으로 알림 발송
 
-**정답: B**
+**정답: D**
 
-해설: Manual Approval은 정확히 "프로덕션 배포 전 사람의 검토"를 위한 카테고리다. SNS topic을 지정하면 알림이 발송되고 승인자가 콘솔/CLI에서 PutApprovalResult로 응답. 7일 안에 응답 없으면 자동 거부. A) Slack 메시지만 보내고 진행은 사람의 승인을 강제하지 않음. C) Alarm은 자동 정지이지 사람 승인이 아님. D) 외부 시스템 통합도 가능하지만 "최소 구성"이면 Manual Approval이 표준. 시험에서 "사람의 승인 게이트"는 항상 Manual Approval.
+해설: Manual Approval은 정확히 "프로덕션 배포 전 사람의 검토"를 위한 카테고리다. SNS topic을 지정하면 알림이 발송되고 승인자가 콘솔/CLI에서 PutApprovalResult로 응답. 7일 안에 응답 없으면 자동 거부. C) Slack 메시지만 보내고 진행은 사람의 승인을 강제하지 않음. A) Alarm은 자동 정지이지 사람 승인이 아님. B) 외부 시스템 통합도 가능하지만 "최소 구성"이면 Manual Approval이 표준. 시험에서 "사람의 승인 게이트"는 항상 Manual Approval.
 
 ---
 
@@ -395,14 +395,14 @@ D) Target 계정에 CodeDeploy Agent 설치
 
 **문제 6.** CodePipeline 파이프라인 실패 시 슬랙 채널에 알림을 보내려 한다. 가장 권장되는 구성은?
 
-A) EventBridge rule로 FAILED 상태 감지 → SNS → 이메일 → 사람이 slack에 복붙
-B) CodeStar Notifications + AWS Chatbot Slack 연동
-C) CodePipeline 콘솔에서 직접 Slack URL 등록
+A) CodePipeline 콘솔에서 직접 Slack URL 등록
+B) EventBridge rule로 FAILED 상태 감지 → SNS → 이메일 → 사람이 slack에 복붙
+C) CodeStar Notifications + AWS Chatbot Slack 연동
 D) CloudTrail 로그를 CloudWatch Logs Insight로 5분마다 조회
 
-**정답: B**
+**정답: C**
 
-해설: CodeStar Notifications는 CodePipeline/CodeBuild/CodeCommit 이벤트를 사전 정의된 형태로 AWS Chatbot에 연결, Chatbot이 Slack/Chime을 네이티브 통합한다. 별도 Lambda나 webhook 없이 채널에 풍부한 카드 메시지로 발송. A)는 가능하지만 사람의 수동 작업 필요. C)는 그런 옵션 자체가 없음(콘솔에서 직접 Slack 등록 불가). D)는 매우 비효율적. 시험에서 "최소 구성 + Slack"이 보이면 CodeStar Notifications + Chatbot.
+해설: CodeStar Notifications는 CodePipeline/CodeBuild/CodeCommit 이벤트를 사전 정의된 형태로 AWS Chatbot에 연결, Chatbot이 Slack/Chime을 네이티브 통합한다. 별도 Lambda나 webhook 없이 채널에 풍부한 카드 메시지로 발송. B)는 가능하지만 사람의 수동 작업 필요. A)는 그런 옵션 자체가 없음(콘솔에서 직접 Slack 등록 불가). D)는 매우 비효율적. 시험에서 "최소 구성 + Slack"이 보이면 CodeStar Notifications + Chatbot.
 
 ---
 

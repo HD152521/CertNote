@@ -191,36 +191,36 @@ In the next post, we look at monitoring from the **system operations perspective
 **Question 1.** For a production credit scoring model, it takes several weeks for ground truth labels to be finalized. You want to detect performance degradation as early as possible. What is the most appropriate method?
 
 A) Compute accuracy every hour with the Model Quality monitor  
-B) Monitor changes in SHAP importance with the Feature Attribution Drift monitor  
-C) Endpoint CPU utilization alarm  
-D) Turn off data capture  
+B) Endpoint CPU utilization alarm  
+C) Turn off data capture  
+D) Monitor changes in SHAP importance with the Feature Attribution Drift monitor  
 
-**Answer: B**  
-Explanation: Feature attribution drift is computed immediately with SHAP without ground truth labels, so it provides a leading signal of changes in model behavior before performance degradation is confirmed. A cannot detect early because ground truth only accumulates weeks later, C is only a system resource metric unrelated to model behavior, and D makes monitoring itself impossible.
+**Answer: D**  
+Explanation: Feature attribution drift is computed immediately with SHAP without ground truth labels, so it provides a leading signal of changes in model behavior before performance degradation is confirmed. A cannot detect early because ground truth only accumulates weeks later, B is only a system resource metric unrelated to model behavior, and C makes monitoring itself impossible.
 
 ---
 
 **Question 2.** Which technique does SageMaker Clarify use to compute each feature's prediction contribution?
 
-A) Linear regression coefficients  
-B) SHAP (Shapley) values  
-C) Normalization  
-D) k-means clustering  
+A) k-means clustering  
+B) Normalization  
+C) SHAP (Shapley) values  
+D) Linear regression coefficients  
 
-**Answer: B**  
-Explanation: Clarify's explainability and feature attribution drift use game-theory-based SHAP values to compute how much each feature contributed to the prediction. A is limited to linear models, C is a preprocessing technique, and D is an unsupervised clustering algorithm, both unrelated to explainability.
+**Answer: C**  
+Explanation: Clarify's explainability and feature attribution drift use game-theory-based SHAP values to compute how much each feature contributed to the prediction. D is limited to linear models, B is a preprocessing technique, and A is an unsupervised clustering algorithm, both unrelated to explainability.
 
 ---
 
 **Question 3.** Which monitor fits the requirement "monitor whether the production model increasingly makes unfavorable predictions for a specific gender group"?
 
-A) Data Quality monitor  
-B) Feature Attribution Drift monitor  
+A) Feature Attribution Drift monitor  
+B) Endpoint latency alarm  
 C) Bias Drift monitor  
-D) Endpoint latency alarm  
+D) Data Quality monitor  
 
 **Answer: C**  
-Explanation: Continuously monitoring changes in prediction bias (fairness) between groups is the job of the Clarify-based Bias Drift monitor. A looks only at feature distribution statistics and does not directly measure fairness, and B looks at feature importance and D at system performance, neither related to bias.
+Explanation: Continuously monitoring changes in prediction bias (fairness) between groups is the job of the Clarify-based Bias Drift monitor. D looks only at feature distribution statistics and does not directly measure fairness, and A looks at feature importance and B at system performance, neither related to bias.
 
 ---
 

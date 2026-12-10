@@ -278,37 +278,37 @@ Step Functions는 단순한 "Lambda 호출 체인"이 아니다. 분산 시스�
 
 **문제 1.** 한 IoT 플랫폼이 자판기에서 초당 5,000건의 이벤트(판매·재고·온도)를 받는다. 각 이벤트당 워크플로우는 평균 30초이고 4단계로 끝난다. 가장 비용 효율적인 Step Functions 구성은?
 
-A) Standard
+A) Standard with Distributed Map
 B) Express
-C) Standard with Distributed Map
+C) Standard
 D) Lambda chain without Step Functions
 
 **정답: B**
-해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 약 518억 전이로, 약 130만 달러에 이른다. Express는 호출 + 실행 시간·메모리 과금이라 64MB 기준 대략 10분의 1 수준. C(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
+해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 약 518억 전이로, 약 130만 달러에 이른다. Express는 호출 + 실행 시간·메모리 과금이라 64MB 기준 대략 10분의 1 수준. A(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
 
 ---
 
 **문제 2.** 결제 → 재고 차감 → 배송 예약 워크플로우에서 배송 예약이 실패하면 결제 환불 + 재고 복원이 필요하다. 가장 적합한 패턴은?
 
-A) Lambda chain + try/catch in code
-B) Step Functions Standard + Catch + 보상 분기
-C) EventBridge Rule chain
-D) SQS DLQ로 실패 이벤트 격리
+A) SQS DLQ로 실패 이벤트 격리
+B) EventBridge Rule chain
+C) Step Functions Standard + Catch + 보상 분기
+D) Lambda chain + try/catch in code
 
-**정답: B**
-해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. A는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 실행 시간 한도(현재 30분, 시험 문항은 15분 기준일 수 있음)도 제약. C(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. D는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
+**정답: C**
+해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. D는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 실행 시간 한도(현재 30분, 시험 문항은 15분 기준일 수 있음)도 제약. B(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. A는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
 
 ---
 
 **문제 3.** 결제 워크플로우에서 외부 결제 게이트웨이가 비동기로 webhook으로 결과를 보낸다. 워크플로우는 그동안 대기해야 한다. 어떤 통합 패턴?
 
-A) Wait State (10분)
-B) .sync (서비스 통합)
+A) .sync (서비스 통합)
+B) Wait State (10분)
 C) .waitForTaskToken
 D) Lambda polling loop
 
 **정답: C**
-해설: `.waitForTaskToken`은 Task에 token을 발급하고 외부 시스템이 `SendTaskSuccess`/`SendTaskFailure`를 호출할 때까지 워크플로우가 영속 상태로 대기하는 패턴. webhook receiver(Lambda)가 token을 받아 호출하면 워크플로우가 재개. A(Wait)는 시간 기반이라 외부 응답 시점이 불확실하면 부적합. B(.sync)는 AWS 서비스 통합(ECS/EMR/Glue 등)의 Job 완료 대기. D는 polling 비용·복잡도 증가. 함정: 인간 승인도 같은 패턴(.waitForTaskToken + SNS 이메일). 추가: Standard만 지원, Express는 5분 한도라 미지원.
+해설: `.waitForTaskToken`은 Task에 token을 발급하고 외부 시스템이 `SendTaskSuccess`/`SendTaskFailure`를 호출할 때까지 워크플로우가 영속 상태로 대기하는 패턴. webhook receiver(Lambda)가 token을 받아 호출하면 워크플로우가 재개. B(Wait)는 시간 기반이라 외부 응답 시점이 불확실하면 부적합. A(.sync)는 AWS 서비스 통합(ECS/EMR/Glue 등)의 Job 완료 대기. D는 polling 비용·복잡도 증가. 함정: 인간 승인도 같은 패턴(.waitForTaskToken + SNS 이메일). 추가: Standard만 지원, Express는 5분 한도라 미지원.
 
 ---
 
@@ -350,13 +350,13 @@ D) 무료
 
 **문제 7.** ECS RunTask로 Fargate 컨테이너를 띄우고 완료를 기다린 후 다음 state로 진행. 적절한 통합 패턴은?
 
-A) Request-Response
-B) .sync
-C) .waitForTaskToken
-D) Polling Lambda
+A) .sync
+B) Request-Response
+C) Polling Lambda
+D) .waitForTaskToken
 
-**정답: B**
-해설: `arn:aws:states:::ecs:runTask.sync`는 ECS Task의 완료까지 Step Functions가 polling해주는 매니지드 패턴. 내부적으로 EventBridge가 ECS Task State Change 이벤트를 받아 Step Functions에 통지. IAM Role에 `iam:PassRole` + `events:PutTargets`/`events:PutRule` 권한 필요. A는 Task 시작만 하고 완료 안 기다림. C는 외부 콜백용. D는 비매니지드 polling으로 운영 부담. 함정: ".sync로 안 된다"는 시나리오의 99%는 IAM 권한 누락. 추가: EMR Step, Glue Job, SageMaker Training/Transform도 동일 패턴.
+**정답: A**
+해설: `arn:aws:states:::ecs:runTask.sync`는 ECS Task의 완료까지 Step Functions가 polling해주는 매니지드 패턴. 내부적으로 EventBridge가 ECS Task State Change 이벤트를 받아 Step Functions에 통지. IAM Role에 `iam:PassRole` + `events:PutTargets`/`events:PutRule` 권한 필요. B는 Task 시작만 하고 완료 안 기다림. D는 외부 콜백용. C는 비매니지드 polling으로 운영 부담. 함정: ".sync로 안 된다"는 시나리오의 99%는 IAM 권한 누락. 추가: EMR Step, Glue Job, SageMaker Training/Transform도 동일 패턴.
 
 ---
 

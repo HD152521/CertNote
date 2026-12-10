@@ -202,61 +202,61 @@ In the next article, we will look at another core area of RDS - encryption, IAM 
 
 **Question 1.** A fintech company must design an RDS architecture that satisfies all of the following requirements. (1) RPO ≈ 0 and RTO < 2 minutes during a single-AZ failure. (2) Heavy read queries from the analytics team must be isolated so they do not affect OLTP performance. (3) DR between Seoul and Tokyo must be possible. Which configuration satisfies them at the lowest cost?
 
-A) Enable Multi-AZ only
-B) Multi-AZ + 2 same-Region Read Replicas
-C) Multi-AZ + 1 same-Region Read Replica + a Cross-Region Read Replica (Tokyo)
+A) Multi-AZ + 2 same-Region Read Replicas
+B) Multi-AZ + 1 same-Region Read Replica + a Cross-Region Read Replica (Tokyo)
+C) Enable Multi-AZ only
 D) Aurora Global Database
 
-**Answer: C**
-Explanation: Requirement 1 is met by Multi-AZ (synchronous replication) with RPO≈0 and automatic failover in 60-120 seconds, giving RTO < 2 minutes. For requirement 2, dedicating a same-Region Read Replica to the analytics workload isolates it from the OLTP primary (or you can designate a group of analytics replicas with a custom endpoint). For requirement 3, a Cross-Region Read Replica replicates asynchronously to Tokyo, making DR possible. D) also satisfies everything, but Aurora carries about a 50% premium, so it is eliminated by the "lowest cost" condition. B) lacks cross-Region, so it fails 3. A) fails both 2 and 3.
+**Answer: B**
+Explanation: Requirement 1 is met by Multi-AZ (synchronous replication) with RPO≈0 and automatic failover in 60-120 seconds, giving RTO < 2 minutes. For requirement 2, dedicating a same-Region Read Replica to the analytics workload isolates it from the OLTP primary (or you can designate a group of analytics replicas with a custom endpoint). For requirement 3, a Cross-Region Read Replica replicates asynchronously to Tokyo, making DR possible. D) also satisfies everything, but Aurora carries about a 50% premium, so it is eliminated by the "lowest cost" condition. A) lacks cross-Region, so it fails 3. C) fails both 2 and 3.
 
 ---
 
 **Question 2.** A Lambda function causes "Too many connections" errors on RDS MySQL during burst traffic. What is the most direct and cost-effective solution?
 
-A) Raise the RDS instance class one step to increase max_connections
-B) Lower the Lambda reserved concurrency to limit the number of connections
+A) Lower the Lambda reserved concurrency to limit the number of connections
+B) Migrate to DynamoDB
 C) Introduce RDS Proxy for connection pooling
-D) Migrate to DynamoDB
+D) Raise the RDS instance class one step to increase max_connections
 
 **Answer: C**
-Explanation: RDS Proxy is a service built precisely to solve this problem (Lambda surge -> connection exhaustion). Connection reuse sharply reduces the number of actual RDS connections and lets you keep the instance size. A) raises cost significantly and does not fix the root problem (it will blow up again if traffic grows). B) artificially limits throughput, which is a business loss. D) is an excessive solution that requires changing the data model itself. In the exam, "Lambda + RDS + connection problem" is almost always RDS Proxy.
+Explanation: RDS Proxy is a service built precisely to solve this problem (Lambda surge -> connection exhaustion). Connection reuse sharply reduces the number of actual RDS connections and lets you keep the instance size. D) raises cost significantly and does not fix the root problem (it will blow up again if traffic grows). A) artificially limits throughput, which is a business loss. B) is an excessive solution that requires changing the data model itself. In the exam, "Lambda + RDS + connection problem" is almost always RDS Proxy.
 
 ---
 
 **Question 3.** Which of the following statements about RDS Multi-AZ is correct?
 
 A) You can run read queries on the standby to distribute the primary's load (default Multi-AZ DB Instance)
-B) You must switch to a new DNS endpoint upon failover
+B) It uses synchronous block-level replication, so RPO is nearly 0
 C) The standby is placed on a different server within the same AZ
-D) It uses synchronous block-level replication, so RPO is nearly 0
+D) You must switch to a new DNS endpoint upon failover
 
-**Answer: D**
-Explanation: D) is correct. With block-level synchronous replication, the ack is returned to the client after the commit reaches the standby, so RPO≈0. A) is a trap - in the default Multi-AZ DB Instance Deployment, standby reads are not possible. The Multi-AZ DB Cluster Deployment (MySQL/PostgreSQL only), introduced in 2022, allows it. B) is wrong - on failover, the same DNS endpoint resolves to the new primary IP (no application change needed). C) is wrong - the standby is always placed in a different AZ (that is the essence of Multi-"AZ").
+**Answer: B**
+Explanation: B) is correct. With block-level synchronous replication, the ack is returned to the client after the commit reaches the standby, so RPO≈0. A) is a trap - in the default Multi-AZ DB Instance Deployment, standby reads are not possible. The Multi-AZ DB Cluster Deployment (MySQL/PostgreSQL only), introduced in 2022, allows it. D) is wrong - on failover, the same DNS endpoint resolves to the new primary IP (no application change needed). C) is wrong - the standby is always placed in a different AZ (that is the essence of Multi-"AZ").
 
 ---
 
 **Question 4.** Which of the following is NOT a characteristic of an RDS Read Replica?
 
-A) It can be created Cross-Region and used for DR
-B) After promotion, replication from the source is severed and it becomes an independent DB
+A) After promotion, replication from the source is severed and it becomes an independent DB
+B) It can be created Cross-Region and used for DR
 C) Because replication is asynchronous, you can read the same data immediately after a write
 D) It cannot be created if automated backups on the source DB are disabled
 
 **Answer: C**
-Explanation: C) is wrong. Because replication is asynchronous, there is replication lag (usually a few ms to a few seconds, and minutes under heavy load), so querying the replica right after a write can return stale data (the Read-Your-Writes problem). The solutions are the "read from the primary for N seconds right after a same-session write" pattern or switching to Aurora Replicas (ms-level via shared storage). A) is correct (Cross-Region Read Replica is the standard DR pattern). B) is correct (after promotion, reverse replication is impossible and it is an independent DB). D) is correct (setting automated backups to 0 days causing Read Replica creation to fail is a classic trap).
+Explanation: C) is wrong. Because replication is asynchronous, there is replication lag (usually a few ms to a few seconds, and minutes under heavy load), so querying the replica right after a write can return stale data (the Read-Your-Writes problem). The solutions are the "read from the primary for N seconds right after a same-session write" pattern or switching to Aurora Replicas (ms-level via shared storage). B) is correct (Cross-Region Read Replica is the standard DR pattern). A) is correct (after promotion, reverse replication is impossible and it is an independent DB). D) is correct (setting automated backups to 0 days causing Read Replica creation to fail is a classic trap).
 
 ---
 
 **Question 5.** When migrating from a MySQL installed directly on EC2 to RDS, which of the following is NOT a privilege or capability you lose?
 
 A) OS SSH access
-B) DB superuser privileges (e.g., `root` for MySQL)
-C) Automated backups
+B) Automated backups
+C) DB superuser privileges (e.g., `root` for MySQL)
 D) Installing a custom OS-level monitoring agent
 
-**Answer: C**
-Explanation: Automated backups are a feature you **gain** when moving to RDS (on EC2 you manually set up cron + mysqldump). A), B), and D) are all lost on RDS. RDS does not allow OS SSH access (Enhanced Monitoring lets you view OS metrics at 1-second intervals, but you cannot enter a shell). MySQL `root` is blocked, and only the `rdsadmin` user has superuser privileges, so some commands (`SUPER`, `FILE`, etc.) are restricted. Installing custom agents (such as the Datadog agent) is not possible; only Enhanced Monitoring, Performance Insights, and CloudWatch are available. This is the concrete form of the trade-off "a managed service gives up freedom and delegates responsibility."
+**Answer: B**
+Explanation: Automated backups are a feature you **gain** when moving to RDS (on EC2 you manually set up cron + mysqldump). A), C), and D) are all lost on RDS. RDS does not allow OS SSH access (Enhanced Monitoring lets you view OS metrics at 1-second intervals, but you cannot enter a shell). MySQL `root` is blocked, and only the `rdsadmin` user has superuser privileges, so some commands (`SUPER`, `FILE`, etc.) are restricted. Installing custom agents (such as the Datadog agent) is not possible; only Enhanced Monitoring, Performance Insights, and CloudWatch are available. This is the concrete form of the trade-off "a managed service gives up freedom and delegates responsibility."
 
 ---
 

@@ -232,13 +232,13 @@ Access Analyzer는 두 가지를 한다. 첫째, **외부 접근 발견**(Extern
 
 **문제 1.** 외부 SaaS 모니터링 도구가 내 AWS 계정의 CloudWatch 로그를 읽으려 한다. Confused Deputy 공격을 막기 위한 가장 적절한 조치는?
 
-A) Access Key를 SaaS에 제공
-B) Cross-Account Role + External ID 조건 추가
-C) root 자격 증명을 공유
-D) S3 Public 액세스 허용
+A) S3 Public 액세스 허용
+B) Access Key를 SaaS에 제공
+C) Cross-Account Role + External ID 조건 추가
+D) root 자격 증명을 공유
 
-**정답: B**
-해설: SaaS 통합의 보안 표준. External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 막는다. A는 키 회전 문제, C는 보안 사고로 직행, D는 무관한 답이다. 반면 AWS 서비스 principal(SNS → Lambda 등)이 위임 호출자인 경우에는 External ID가 아니라 `aws:SourceArn`/`aws:SourceAccount` 조건이 표준이다.
+**정답: C**
+해설: SaaS 통합의 보안 표준. External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 막는다. B는 키 회전 문제, D는 보안 사고로 직행, A는 무관한 답이다. 반면 AWS 서비스 principal(SNS → Lambda 등)이 위임 호출자인 경우에는 External ID가 아니라 `aws:SourceArn`/`aws:SourceAccount` 조건이 표준이다.
 
 ---
 
@@ -256,13 +256,13 @@ D) Organizations SCP만 사용
 
 **문제 3.** GitHub Actions에서 AWS에 배포할 때 가장 안전한 자격 증명 방식은?
 
-A) IAM User Access Key를 Secret으로 저장
-B) OIDC 페더레이션으로 Role을 임시로 빌림
-C) root Access Key 사용
-D) EC2를 띄워 SSH 키로 배포
+A) EC2를 띄워 SSH 키로 배포
+B) IAM User Access Key를 Secret으로 저장
+C) OIDC 페더레이션으로 Role을 임시로 빌림
+D) root Access Key 사용
 
-**정답: B**
-해설: OIDC 페더레이션은 GitHub에서 발급한 단명 토큰으로 AWS Role을 빌리는 방식. 장기 자격 증명이 없으므로 노출 위험이 0이다. A는 Travis CI 침해 사례처럼 Secret이 유출되면 키도 같이 새는 구조. C와 D는 보안 베스트 프랙티스 위반. Trust Policy의 `sub` claim 제한으로 repo·branch 단위까지 좁힐 수 있어 권한 분리도 정밀하게 된다. 시험뿐만 아니라 SOC 2·ISO 27001 같은 컴플라이언스 감사에서도 OIDC가 표준 요구사항으로 굳어지는 중이다.
+**정답: C**
+해설: OIDC 페더레이션은 GitHub에서 발급한 단명 토큰으로 AWS Role을 빌리는 방식. 장기 자격 증명이 없으므로 노출 위험이 0이다. B는 Travis CI 침해 사례처럼 Secret이 유출되면 키도 같이 새는 구조. D와 A는 보안 베스트 프랙티스 위반. Trust Policy의 `sub` claim 제한으로 repo·branch 단위까지 좁힐 수 있어 권한 분리도 정밀하게 된다. 시험뿐만 아니라 SOC 2·ISO 27001 같은 컴플라이언스 감사에서도 OIDC가 표준 요구사항으로 굳어지는 중이다.
 
 ---
 

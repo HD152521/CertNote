@@ -430,25 +430,25 @@ Fourth, **the qualifier decides the choice.** Downtime points to CDC, long-term 
 
 **Question 1.** You need to migrate a 50TB Oracle DB to Aurora PostgreSQL. Zero downtime required, and stored procedures must be converted. Which stages are required?
 
-A) Oracle Export → Aurora Import (downtime required)
-B) SCT converts schema and PL/SQL → DMS Full Load + CDC → validation and Cutover
-C) MGN transfers entire Oracle server to EC2
-D) Snowball transfers data, then Aurora loads
+A) MGN transfers entire Oracle server to EC2
+B) Snowball transfers data, then Aurora loads
+C) Oracle Export → Aurora Import (downtime required)
+D) SCT converts schema and PL/SQL → DMS Full Load + CDC → validation and Cutover
 
-**Answer: B**
-Explanation: Heterogeneous engine + stored procedure conversion + zero downtime = standard SCT + DMS Full Load + CDC pattern. A requires downtime; C maintains Oracle licensing; D cannot stream real-time CDC.
+**Answer: D**
+Explanation: Heterogeneous engine + stored procedure conversion + zero downtime = standard SCT + DMS Full Load + CDC pattern. C requires downtime; A maintains Oracle licensing; B cannot stream real-time CDC.
 
 ---
 
 **Question 2.** You have a SQL Server app. You want to migrate to Aurora without code changes, cutting Oracle and SQL Server licensing. Best option?
 
-A) RDS for SQL Server (BYOL) → no code changes
+A) DynamoDB (NoSQL conversion)
 B) Aurora PostgreSQL with Babelfish
 C) Aurora MySQL (T-SQL compatibility)
-D) DynamoDB (NoSQL conversion)
+D) RDS for SQL Server (BYOL) → no code changes
 
 **Answer: B**
-Explanation: SQL Server TDS protocol + T-SQL compatibility + Aurora PG = Babelfish. App connects to Aurora as if it were SQL Server. Cuts licensing costs too. A doesn't fully reduce licensing (SQL Server license remains). C: Aurora MySQL lacks T-SQL compatibility. D: requires massive app code changes.
+Explanation: SQL Server TDS protocol + T-SQL compatibility + Aurora PG = Babelfish. App connects to Aurora as if it were SQL Server. Cuts licensing costs too. D doesn't fully reduce licensing (SQL Server license remains). C: Aurora MySQL lacks T-SQL compatibility. A: requires massive app code changes.
 
 ---
 
@@ -478,10 +478,10 @@ Explanation: Homogeneous engine migration (MySQL → RDS MySQL) needs no schema 
 
 **Question 5.** You want to continuously collect on-premises MySQL DB to S3 in Parquet format for data lake construction. Best approach?
 
-A) mysqldump → S3 batch upload (once daily)
+A) Kinesis Data Streams + Lambda
 B) DMS (MySQL source, S3 target, CDC enabled)
-C) AWS DataSync copy MySQL data files
-D) Kinesis Data Streams + Lambda
+C) mysqldump → S3 batch upload (once daily)
+D) AWS DataSync copy MySQL data files
 
 **Answer: B**
 Explanation: DMS with MySQL source, S3 target, CDC enabled collects real-time changes to S3 as Parquet or CSV. Change records include op column (I/U/D) preserving change history. mysqldump is batch once daily (not real-time). DataSync copies file systems; direct MySQL data file copying has consistency issues.

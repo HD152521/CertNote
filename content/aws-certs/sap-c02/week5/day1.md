@@ -162,12 +162,12 @@ Aurora Global Database의 Managed Planned Failover vs Unplanned Failover. Planne
 **문제 1.** 한 글로벌 금융 서비스가 Aurora PostgreSQL을 us-east-1에서 운영 중이다. eu-west-1에 DR 리전을 구성하려 하며 RPO < 1초, RTO 수 분 이내를 요구한다. 비용이 주요 제약은 아니다. 어떤 구성이 가장 적합한가?
 
 A) RDS Cross-Region Read Replica + 수동 Promote
-B) Aurora Global Database + R53 Failover Health Check
+B) S3 스냅샷 백업 + 복원
 C) DMS CDC로 실시간 동기 + 컷오버
-D) S3 스냅샷 백업 + 복원
+D) Aurora Global Database + R53 Failover Health Check
 
-**정답: B**
-해설: Aurora Global Database는 스토리지 레벨 복제로 RPO < 1초를 달성하고, 장애 시 Secondary를 Primary로 Promote하는 데 보통 몇 분이 걸린다. A는 RPO가 수초~수십 초로 1초를 보장하지 못하고 RTO가 길다. C는 DMS가 DR 솔루션으로 부적합하다(마이그레이션 도구). D는 RPO/RTO 요건 불충족.
+**정답: D**
+해설: Aurora Global Database는 스토리지 레벨 복제로 RPO < 1초를 달성하고, 장애 시 Secondary를 Primary로 Promote하는 데 보통 몇 분이 걸린다. A는 RPO가 수초~수십 초로 1초를 보장하지 못하고 RTO가 길다. C는 DMS가 DR 솔루션으로 부적합하다(마이그레이션 도구). B는 RPO/RTO 요건 불충족.
 
 ---
 
@@ -197,13 +197,13 @@ D) Warm Standby
 
 **문제 4.** 멀티 리전 Active-Active에서 SRE 팀이 리전 페일오버를 "의도적으로, 안전하게" 수동 제어하고 싶다. 자동 페일오버의 flapping 위험을 막으려 한다. 어떤 서비스를 쓰는가?
 
-A) Route 53 Failover 라우팅 (자동 Health Check)
-B) Route 53 ARC (Application Recovery Controller)
-C) CloudWatch Alarm + Lambda 자동화
-D) Global Accelerator 트래픽 다이얼
+A) Route 53 ARC (Application Recovery Controller)
+B) CloudWatch Alarm + Lambda 자동화
+C) Global Accelerator 트래픽 다이얼
+D) Route 53 Failover 라우팅 (자동 Health Check)
 
-**정답: B**
-해설: Route 53 ARC는 Safety Rule로 "최소 N개 컨트롤을 켜야만 전환 가능"을 강제해 flapping과 완전 차단을 막는다. 수동 스위치로 의도적 페일오버에 최적. A는 자동 전환이라 flapping 위험. C는 커스텀 자동화라 운영 부담 증가.
+**정답: A**
+해설: Route 53 ARC는 Safety Rule로 "최소 N개 컨트롤을 켜야만 전환 가능"을 강제해 flapping과 완전 차단을 막는다. 수동 스위치로 의도적 페일오버에 최적. D는 자동 전환이라 flapping 위험. B는 커스텀 자동화라 운영 부담 증가.
 
 ---
 
@@ -221,13 +221,13 @@ D) S3 Cross-Region Replication + Presigned URL
 
 **문제 6.** 한 회사가 멀티 리전 Active-Active를 구성했는데, 아주 드물게 같은 사용자 레코드가 두 리전에서 동시에 수정되어 불일치가 발생한다. 이 회사는 금융 시스템이라 충돌이 허용되지 않는다. 어떻게 해결하는가?
 
-A) DynamoDB Global Tables의 LWW를 그대로 쓴다
+A) 모든 쓰기를 Single AZ EC2에서만 처리한다
 B) Aurora Global Database로 단일 Primary 쓰기만 허용한다
-C) 충돌 시 Lambda로 자동 merge한다
-D) 모든 쓰기를 Single AZ EC2에서만 처리한다
+C) DynamoDB Global Tables의 LWW를 그대로 쓴다
+D) 충돌 시 Lambda로 자동 merge한다
 
 **정답: B**
-해설: 금융 시스템에서 충돌 불허 = 단일 쓰기 지점이 필요. Aurora Global Database는 Primary 리전에서만 쓰기를 처리하고 Secondary는 읽기만 가능해 충돌 자체가 발생하지 않는다. RPO < 1초로 재해 복구도 가능. A는 충돌 허용, C는 merge 로직 복잡도와 오류 가능성, D는 멀티 리전의 의미가 없다.
+해설: 금융 시스템에서 충돌 불허 = 단일 쓰기 지점이 필요. Aurora Global Database는 Primary 리전에서만 쓰기를 처리하고 Secondary는 읽기만 가능해 충돌 자체가 발생하지 않는다. RPO < 1초로 재해 복구도 가능. C는 충돌 허용, D는 merge 로직 복잡도와 오류 가능성, A는 멀티 리전의 의미가 없다.
 
 ---
 

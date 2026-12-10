@@ -438,13 +438,13 @@ Explanation: Inspector Enhanced Scanning scans automatically on every ECR push p
 
 **Question 4.** Which action best matches the "Shift Left" principle?
 
-A) Periodically run DAST-based post-hoc penetration testing in staging after production deployment
-B) Automate SAST, SCA, and secret scanning at the IDE/PR stage
-C) Have the security team manually review the entire codebase once a quarter as a release gate
-D) Run a bug bounty so external researchers report vulnerabilities for you to fix
+A) Have the security team manually review the entire codebase once a quarter as a release gate
+B) Run a bug bounty so external researchers report vulnerabilities for you to fix
+C) Periodically run DAST-based post-hoc penetration testing in staging after production deployment
+D) Automate SAST, SCA, and secret scanning at the IDE/PR stage
 
-**Answer: B**
-Explanation: Shift Left = moving security checks to earlier stages of the SDLC. The PR/IDE stage is the earliest, and the cost of an incident is lowest there (IBM Cost of a Data Breach Report: fixing at the code-writing stage costs 1/100 of a prod incident). A is a right shift, C has too long an interval, and D is reactive.
+**Answer: D**
+Explanation: Shift Left = moving security checks to earlier stages of the SDLC. The PR/IDE stage is the earliest, and the cost of an incident is lowest there (IBM Cost of a Data Breach Report: fixing at the code-writing stage costs 1/100 of a prod incident). C is a right shift, A has too long an interval, and B is reactive.
 
 ---
 
@@ -480,13 +480,13 @@ Explanation: CodeGuru itself only leaves comments; it does not block. An externa
 
 **Question 7.** Which tooling is appropriate for generating and managing an SBOM (Software Bill of Materials)?
 
-A) Syft / CycloneDX / SPDX
-B) CloudTrail
-C) AWS Config
-D) Trusted Advisor
+A) CloudTrail
+B) Trusted Advisor
+C) Syft / CycloneDX / SPDX
+D) AWS Config
 
-**Answer: A**
-Explanation: SBOMs use standard formats (CycloneDX, SPDX, SWID). Syft is the OSS generation tool. Trivy also supports SBOM generation. CodeArtifact is a package repository, not an SBOM generator. EO 14028 (2021) effectively made SBOMs mandatory for US federal procurement. Why the others are wrong: B) collect API call history to reconstruct the component list included in a build / C) manage a dependency inventory from resource configuration snapshots / D) report a list of dependency vulnerabilities from its security/cost checks
+**Answer: C**
+Explanation: SBOMs use standard formats (CycloneDX, SPDX, SWID). Syft is the OSS generation tool. Trivy also supports SBOM generation. CodeArtifact is a package repository, not an SBOM generator. EO 14028 (2021) effectively made SBOMs mandatory for US federal procurement. Why the others are wrong: A) collect API call history to reconstruct the component list included in a build / D) manage a dependency inventory from resource configuration snapshots / B) report a list of dependency vulnerabilities from its security/cost checks
 
 ---
 
@@ -540,13 +540,13 @@ Explanation: This combination satisfies all three of SLSA L3's core requirements
 
 **Question 12.** A security team receives a report that "there are so many security gates at the PR stage that developers are routing around them." What is the most appropriate response?
 
-A) Remove all PR-stage security gates and move the checks to post-deployment stages to restore development speed
-B) Risk-based gating — block PRs only on Critical/High, notify only on Medium/Low + weekly tracking + introduce automatic fix PRs (Dependabot/Snyk)
-C) Have the security team review every finding by hand and decide case by case whether to block
-D) Turn off PR-stage checks and detect threats only at production runtime (GuardDuty, etc.)
+A) Have the security team review every finding by hand and decide case by case whether to block
+B) Turn off PR-stage checks and detect threats only at production runtime (GuardDuty, etc.)
+C) Remove all PR-stage security gates and move the checks to post-deployment stages to restore development speed
+D) Risk-based gating — block PRs only on Critical/High, notify only on Medium/Low + weekly tracking + introduce automatic fix PRs (Dependabot/Snyk)
 
-**Answer: B**
-Explanation: **Alert fatigue plus workarounds** is the most common failure pattern of security automation. The answer is not "more gates" but "smarter gates." Risk-based gating means ① classification by CVSS score (block only Critical 9.0+ and High 7.0+) ② minimizing developer burden with automatic fix PRs ③ tracking Medium/Low on a dashboard while allowing the merge. You can build this with Inspector Code Security or Snyk, combined with Dependabot. A and D are security regressions, and C denies the very point of automation.
+**Answer: D**
+Explanation: **Alert fatigue plus workarounds** is the most common failure pattern of security automation. The answer is not "more gates" but "smarter gates." Risk-based gating means ① classification by CVSS score (block only Critical 9.0+ and High 7.0+) ② minimizing developer burden with automatic fix PRs ③ tracking Medium/Low on a dashboard while allowing the merge. You can build this with Inspector Code Security or Snyk, combined with Dependabot. C and B are security regressions, and A denies the very point of automation.
 
 > 🎯 **Scenario**: A fintech configured every finding to block PRs, and developers responded by creating a separate branch strategy "for bypassing the security gates." The post-mortem found ① 80% of alerts were false positives ② there was no prioritization, so critical and low carried the same weight ③ developers did not know how to fix the issues. The fix was to switch to severity-based automatic classification in the SAST tool + Snyk's auto-PRs + a risk-based policy that blocks only Critical. The PR pass rate improved from 12% to 89%, and the average time to resolve a finding from 14 days to 1.2 days.
 

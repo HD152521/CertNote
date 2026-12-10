@@ -143,31 +143,31 @@ Next week (Week 12) is **advanced cost optimization** - the math of Savings Plan
 
 **Question 1.** You must build a DR environment that decrypts multi-Region RDS snapshots in both Regions. You want to restore immediately without extra KMS calls or re-encryption, and to control key access permissions separately per Region.
 
-A) Cross-Region Copy + re-encrypt every time
+A) AWS Managed Key
 
 B) Multi-Region Key (Primary + Replica)
 
-C) AWS Managed Key
+C) Import BYOK separately into each of the two Regions
 
-D) Import BYOK separately into each of the two Regions
+D) Cross-Region Copy + re-encrypt every time
 
 **Answer: B**
-Explanation: An MRK replicates the same key material to several Regions and has the same key ID, so ciphertext from one Region can be decrypted directly by the Replica in another Region. Access control is also separated through per-Region Key Policies. A is Region-bound and inefficient. C offers no policy or rotation control and is Region-bound. D makes the two imported keys different keys, so the same ciphertext cannot be decrypted on both sides, and automatic rotation is also impossible. Pitfall: "Cross-Region decryption with the same key + DR" is MRK.
+Explanation: An MRK replicates the same key material to several Regions and has the same key ID, so ciphertext from one Region can be decrypted directly by the Replica in another Region. Access control is also separated through per-Region Key Policies. D is Region-bound and inefficient. A offers no policy or rotation control and is Region-bound. C makes the two imported keys different keys, so the same ciphertext cannot be decrypted on both sides, and automatic rotation is also impossible. Pitfall: "Cross-Region decryption with the same key + DR" is MRK.
 
 ---
 
 **Question 2.** You must automatically detect and classify whether card numbers or SSNs have ever been stored in S3 buckets, and prioritize sensitivity per bucket.
 
-A) Inspector v2
+A) GuardDuty S3 Protection
 
-B) Macie
+B) Inspector v2
 
-C) GuardDuty S3 Protection
+C) Config Rule
 
-D) Config Rule
+D) Macie
 
-**Answer: B**
-Explanation: Macie scans S3 object content with ML to classify PII/PCI and assign sensitivity scores. A (Inspector) handles CVE vulnerabilities for EC2, ECR, and Lambda. C (GuardDuty S3 Protection) detects "anomalies in access behavior," not content inspection. D (Config) evaluates configuration, not object content classification. Pitfall: "sensitive data in S3 content" = Macie, "S3 access behavior anomalies" = GuardDuty.
+**Answer: D**
+Explanation: Macie scans S3 object content with ML to classify PII/PCI and assign sensitivity scores. B (Inspector) handles CVE vulnerabilities for EC2, ECR, and Lambda. A (GuardDuty S3 Protection) detects "anomalies in access behavior," not content inspection. C (Config) evaluates configuration, not object content classification. Pitfall: "sensitive data in S3 content" = Macie, "S3 access behavior anomalies" = GuardDuty.
 
 ---
 
@@ -190,59 +190,59 @@ Explanation: Inspector v2 continuously matches EC2, ECR, and Lambda inventory ag
 
 A) Inspector v2
 
-B) GuardDuty
+B) Macie
 
-C) Macie
+C) GuardDuty
 
 D) WAF
 
-**Answer: B**
-Explanation: GuardDuty analyzes VPC FL, CloudTrail, and DNS and detects anomalies with threat intelligence (malicious IPs) + ML behavior baselining, and requires no agent. A is CVE evaluation, C is S3 data, and D is an L7 web filter. Pitfall: "communication with malicious IPs, abnormal behavior, no agent" = GuardDuty.
+**Answer: C**
+Explanation: GuardDuty analyzes VPC FL, CloudTrail, and DNS and detects anomalies with threat intelligence (malicious IPs) + ML behavior baselining, and requires no agent. A is CVE evaluation, B is S3 data, and D is an L7 web filter. Pitfall: "communication with malicious IPs, abnormal behavior, no agent" = GuardDuty.
 
 ---
 
 **Question 5.** Across 30 accounts, you want to automatically check compliance with the CIS and PCI standards and consolidate GuardDuty, Inspector, and Macie Findings into a single dashboard.
 
-A) Trusted Advisor
+A) Security Hub (Org delegated administrator)
 
-B) Security Hub (Org delegated administrator)
+B) Audit Manager
 
-C) Audit Manager
+C) Trusted Advisor
 
 D) Detective
 
-**Answer: B**
-Explanation: Security Hub automatically checks the CIS, PCI, and NIST standards, consolidates all security Findings into ASFF, and manages all accounts through an Org delegated administrator. A is a general best-practice check, not a security standards consolidation hub. C collects audit evidence, not real-time checks or a dashboard. D is incident investigation. Pitfall: "automatic standards checks + Finding consolidation dashboard" = Security Hub.
+**Answer: A**
+Explanation: Security Hub automatically checks the CIS, PCI, and NIST standards, consolidates all security Findings into ASFF, and manages all accounts through an Org delegated administrator. C is a general best-practice check, not a security standards consolidation hub. B collects audit evidence, not real-time checks or a dashboard. D is incident investigation. Pitfall: "automatic standards checks + Finding consolidation dashboard" = Security Hub.
 
 ---
 
 **Question 6.** GuardDuty detected suspected EC2 credential theft. You must investigate deeply with a timeline graph to determine since when this instance communicated with which resources using which credentials, and identify the root cause.
 
-A) Manual search in the CloudTrail console
+A) Detective
 
-B) Detective
+B) Manual search in the CloudTrail console
 
 C) X-Ray
 
 D) Macie
 
-**Answer: B**
-Explanation: Detective consolidates VPC FL, CloudTrail, and GuardDuty Findings to build a behavior graph and visualizes entity relationships and the time axis to help with root cause investigation (you can jump straight from a Finding). A is a manual join, so it is slow and easy to miss things. C is application distributed tracing. D is for S3 data. Pitfall: "incident timeline, relationship visualization, root cause" = Detective.
+**Answer: A**
+Explanation: Detective consolidates VPC FL, CloudTrail, and GuardDuty Findings to build a behavior graph and visualizes entity relationships and the time axis to help with root cause investigation (you can jump straight from a Finding). B is a manual join, so it is slow and easy to miss things. C is application distributed tracing. D is for S3 data. Pitfall: "incident timeline, relationship visualization, root cause" = Detective.
 
 ---
 
 **Question 7.** You were hit by an L7 HTTP flood DDoS, you want a waiver of the surging auto scale-out charges it caused, and you need 24/7 expert support during the attack.
 
-A) Shield Standard
+A) Shield Advanced
 
-B) Shield Advanced
+B) Shield Standard
 
-C) WAF Rate-Based only
+C) CloudFront only
 
-D) CloudFront only
+D) WAF Rate-Based only
 
-**Answer: B**
-Explanation: Shield Advanced provides all of L7 DDoS protection + Cost Protection (charge waiver) + SRT 24/7. A is free but covers only L3/4, with no L7, Cost Protection, or SRT. C helps somewhat with L7 mitigation but has no cost protection or expert support. D is caching and distribution, not DDoS cost protection. Pitfall: the three keywords "L7 DDoS + Cost Protection + SRT" are exclusive to Shield Advanced.
+**Answer: A**
+Explanation: Shield Advanced provides all of L7 DDoS protection + Cost Protection (charge waiver) + SRT 24/7. B is free but covers only L3/4, with no L7, Cost Protection, or SRT. D helps somewhat with L7 mitigation but has no cost protection or expert support. C is caching and distribution, not DDoS cost protection. Pitfall: the three keywords "L7 DDoS + Cost Protection + SRT" are exclusive to Shield Advanced.
 
 ---
 
@@ -278,31 +278,31 @@ Explanation: DNS Firewall blocks DNS queries originating from the VPC using a ma
 
 **Question 10.** In a 500-account Organization, you want to apply the same WAF Managed Rule to every internet-facing ALB, apply it automatically to new accounts and resources, and automatically detect and remediate if someone turns WAF off.
 
-A) AWS Config Rule
+A) Control Tower
 
-B) Firewall Manager
+B) SCP
 
-C) SCP
+C) AWS Config Rule
 
-D) Control Tower
+D) Firewall Manager
 
-**Answer: B**
-Explanation: Firewall Manager deploys WAF, Shield, SG, and Network Firewall policies in bulk at the Org level, applies them automatically to new accounts and resources, and automatically remediates drift. A (Config) is mainly about evaluating non-compliance, not actively deploying. C (SCP) prohibits actions (deny), not deploying policies. D (Control Tower) is landing zone governance. Pitfall: "multi-account security policy deployment + automatic for new + drift remediation" = Firewall Manager.
+**Answer: D**
+Explanation: Firewall Manager deploys WAF, Shield, SG, and Network Firewall policies in bulk at the Org level, applies them automatically to new accounts and resources, and automatically remediates drift. C (Config) is mainly about evaluating non-compliance, not actively deploying. B (SCP) prohibits actions (deny), not deploying policies. A (Control Tower) is landing zone governance. Pitfall: "multi-account security policy deployment + automatic for new + drift remediation" = Firewall Manager.
 
 ---
 
 **Question 11.** You need FIPS 140-2 Level 3 key management in a single-tenant dedicated HSM, while the development team wants to keep using the existing KMS API (`Encrypt`/`Decrypt`) as is.
 
-A) Plain KMS CMK (multi-tenant)
+A) KMS Custom Key Store + CloudHSM
 
-B) KMS Custom Key Store + CloudHSM
+B) Plain KMS CMK (multi-tenant)
 
 C) Secrets Manager
 
 D) Imported Key Material
 
-**Answer: B**
-Explanation: A Custom Key Store keeps the KMS API while storing the actual keys only in the customer's dedicated CloudHSM (single tenant, FIPS L3). A is multi-tenant, so it falls short of the single-tenant L3 requirement. C is a secrets store, not HSM key management. D stores imported keys in KMS's multi-tenant HSM too, so it falls short of the single-tenant requirement. Pitfall: "single tenant + FIPS L3 + keep the KMS API" = Custom Key Store + CloudHSM.
+**Answer: A**
+Explanation: A Custom Key Store keeps the KMS API while storing the actual keys only in the customer's dedicated CloudHSM (single tenant, FIPS L3). B is multi-tenant, so it falls short of the single-tenant L3 requirement. C is a secrets store, not HSM key management. D stores imported keys in KMS's multi-tenant HSM too, so it falls short of the single-tenant requirement. Pitfall: "single tenant + FIPS L3 + keep the KMS API" = Custom Key Store + CloudHSM.
 
 ---
 
@@ -310,11 +310,11 @@ Explanation: A Custom Key Store keeps the KMS API while storing the actual keys 
 
 A) Security Hub
 
-B) Audit Manager
+B) Config
 
-C) Detective
+C) Audit Manager
 
-D) Config
+D) Detective
 
-**Answer: B**
-Explanation: Audit Manager automatically collects and accumulates CloudTrail, Config, and Security Hub evidence per control of frameworks such as HIPAA and generates audit reports. A (Security Hub) is a point-in-time standards check, not period evidence accumulation or report automation. C (Detective) is incident investigation. D (Config) is an evaluation engine (it serves as an evidence source), not report packaging. Pitfall: "automatic audit evidence collection + report" = Audit Manager, "real-time check" = Security Hub.
+**Answer: C**
+Explanation: Audit Manager automatically collects and accumulates CloudTrail, Config, and Security Hub evidence per control of frameworks such as HIPAA and generates audit reports. A (Security Hub) is a point-in-time standards check, not period evidence accumulation or report automation. D (Detective) is incident investigation. B (Config) is an evaluation engine (it serves as an evidence source), not report packaging. Pitfall: "automatic audit evidence collection + report" = Audit Manager, "real-time check" = Security Hub.

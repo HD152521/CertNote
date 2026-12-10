@@ -145,14 +145,14 @@ Next: Week 9 recap — KMS, Secrets Manager, Cognito, WAF/Shield/ACM stitched to
 
 **Question 1.** Block SQL injection attacks at the request stage. Right service?
 
-A) Shield Advanced
-B) AWS WAF
-C) Network ACL
-D) Security Group
+A) Security Group
+B) Shield Advanced
+C) AWS WAF
+D) Network ACL
 
-**Answer: B**
+**Answer: C**
 
-Explanation: SQL injection is L7 (app layer), requiring HTTP payload parsing. WAF's SQLi Match rules detect it. A) Shield is L3/L4 DDoS, doesn't inspect payload. C·D) NACL/SG are L3/L4 (IP/port only), can't see L7 content. "Content-based web attack" → WAF.
+Explanation: SQL injection is L7 (app layer), requiring HTTP payload parsing. WAF's SQLi Match rules detect it. B) Shield is L3/L4 DDoS, doesn't inspect payload. D·A) NACL/SG are L3/L4 (IP/port only), can't see L7 content. "Content-based web attack" → WAF.
 
 ---
 
@@ -212,22 +212,22 @@ Explanation: Count logs matching requests without blocking. Deploy first, observ
 
 A) Change to REST API only
 B) Put CloudFront in front; attach WAF to CloudFront
-C) Use NLB in front
-D) Security Group SQL rules
+C) Security Group SQL rules
+D) Use NLB in front
 
 **Answer: B**
 
-Explanation: HTTP API doesn't support WAF directly. Workaround: CloudFront + WAF on CloudFront. A) Rebuild as REST (possible but not only option). C) NLB is L4, no HTTP parsing. D) SG is L4.
+Explanation: HTTP API doesn't support WAF directly. Workaround: CloudFront + WAF on CloudFront. A) Rebuild as REST (possible but not only option). D) NLB is L4, no HTTP parsing. C) SG is L4.
 
 ---
 
 **Question 7.** Detect customer credit cards/SSNs auto-stored in S3. Right service?
 
-A) GuardDuty
+A) Macie
 B) Inspector
-C) Macie
+C) GuardDuty
 D) Detective
 
-**Answer: C**
+**Answer: A**
 
-Explanation: **Macie** ML-detects PII in S3 data. A) GuardDuty finds anomalous API calls/behavior. B) Inspector scans code/packages for CVEs. D) Detective investigates incident cause. "S3 data PII" = Macie.
+Explanation: **Macie** ML-detects PII in S3 data. C) GuardDuty finds anomalous API calls/behavior. B) Inspector scans code/packages for CVEs. D) Detective investigates incident cause. "S3 data PII" = Macie.

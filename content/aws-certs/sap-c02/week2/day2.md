@@ -466,12 +466,12 @@ D) Deny `aws:RequestedRegion != ap-northeast-2` + 글로벌 서비스(IAM, Org, 
 
 **문제 4.** 공격자가 CloudTrail을 비활성화하지 못하게 하려면?
 
-A) IAM 정책으로만
-B) SCP에서 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
-C) Network ACL
-D) WAF
+A) WAF
+B) IAM 정책으로만
+C) SCP에서 `cloudtrail:StopLogging`, `DeleteTrail`, `UpdateTrail` 명시적 Deny
+D) Network ACL
 
-**정답: B**
+**정답: C**
 해설: SCP에 명시적 Deny — 어떤 IAM 정책도 SCP를 뚫지 못함. 같은 패턴이 PCI-DSS v4.0, NIST CSF에서 "log immutability"로 명시. 침입 후 흔적 지우기 차단.
 
 ---

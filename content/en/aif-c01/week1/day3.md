@@ -209,10 +209,10 @@ Explanation: Traditional programming produces results from human-made rules and 
 
 **Question 3.** In a certain business task, there are only a handful of historical records available for training, and the results must be legally 100% accurate and fully explainable. Which judgment is most appropriate for this situation?
 
-A) Adopt machine learning immediately, since it is always more accurate even with little data  
+A) There is no problem since machine learning always guarantees explainability  
 B) Machine learning may be unsuitable due to the lack of data and the requirement for complete accuracy and explainability  
 C) Using reinforcement learning solves it perfectly even without data  
-D) There is no problem since machine learning always guarantees explainability  
+D) Adopt machine learning immediately, since it is always more accurate even with little data  
 
 **Answer: B**  
 Explanation: A situation with very little training data, no tolerance for error, and a requirement to fully explain every decision can be unsuitable for machine learning, which is probabilistic and sometimes a black box. Claims that machine learning is always more accurate or always explainable are incorrect.

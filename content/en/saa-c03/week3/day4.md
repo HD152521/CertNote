@@ -418,34 +418,34 @@ Explanation: Slow Start is an ALB Target Group-level feature that gradually ramp
 
 **Question 4.** You use large-scale GPU instances in an ASG for an ML training batch job. To optimize cost, you want to run at an 80% Spot / 20% On-Demand ratio. How do you maximize availability during Spot interruptions?
 
-A) Mixed Instances Policy + `lowest-price` Spot strategy + Capacity Rebalancing
-B) Mixed Instances Policy + `capacity-optimized` Spot strategy + Capacity Rebalancing
-C) Two separate ASGs (Spot-only + On-Demand-only)
-D) Use EC2 Fleet for Spot only and manage On-Demand separately
+A) Use EC2 Fleet for Spot only and manage On-Demand separately
+B) Two separate ASGs (Spot-only + On-Demand-only)
+C) Mixed Instances Policy + `lowest-price` Spot strategy + Capacity Rebalancing
+D) Mixed Instances Policy + `capacity-optimized` Spot strategy + Capacity Rebalancing
 
-**Answer: B**
+**Answer: D**
 Explanation: A Mixed Instances Policy manages the On-Demand baseline (20%) and Spot (80%) in a single ASG. The `capacity-optimized` strategy picks the Spot pool with the most spare capacity in AWS right now, minimizing interruption frequency (not the lowest cost, but availability first). `lowest-price` concentrates on the cheapest pool, raising interruption risk. Capacity Rebalancing preserves continuity by launching a replacement Spot instance ahead of time when an interruption warning is received.
 
 ---
 
 **Question 5.** When an ASG instance terminates, you want to put the in-memory in-progress order data back onto SQS to prevent loss. How do you implement this?
 
-A) Write a shutdown script in User Data
-B) Set the ASG Termination Policy to OldestInstance
-C) ASG Lifecycle Hook (Terminating:Wait) + EventBridge + Lambda
+A) ASG Lifecycle Hook (Terminating:Wait) + EventBridge + Lambda
+B) Write a shutdown script in User Data
+C) Set the ASG Termination Policy to OldestInstance
 D) Detect instance termination with CloudWatch Events, then invoke Lambda
 
-**Answer: C**
+**Answer: A**
 Explanation: The Lifecycle Hook's `EC2_INSTANCE_TERMINATING` event pauses the instance in the `Terminating:Wait` state before it terminates. You receive this event through EventBridge to trigger a Lambda, or send a notification to an SQS queue for an in-instance Agent to handle. The in-instance Agent puts the in-progress orders onto SQS and calls `complete-lifecycle-action SUCCESS`. The instance then terminates. A shutdown script in User Data runs at OS shutdown, but it can run later than ASG scale-in and has a time limit.
 
 ---
 
 **Question 6.** During scale-out, it takes 7 minutes for a new instance to become fully Ready. What is the most effective AWS feature for reducing this 7-minute gap during a traffic surge?
 
-A) Reduce the Health Check Grace Period to 0
-B) Upgrade to a faster instance type
+A) Upgrade to a faster instance type
+B) Disable ALB Slow Start
 C) Configure an ASG Warm Pool to keep pre-initialized instances waiting
-D) Disable ALB Slow Start
+D) Reduce the Health Check Grace Period to 0
 
 **Answer: C**
 Explanation: A Warm Pool keeps fully initialized instances waiting in advance in the Stopped (or Running) state. On a scale-out signal, you only need to Start them, so the 7 minutes shrinks to 30-60 seconds. Reducing the Health Check Grace Period to 0 sends traffic straight to an instance that's still initializing, causing errors instead. Upgrading the instance helps somewhat but doesn't address the root cause of the 7 minutes (application initialization).

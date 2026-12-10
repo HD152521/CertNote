@@ -242,14 +242,14 @@ aws cloudhsmv2 create-hsm \
 
 **문제 1.** 한 회사가 RDS PostgreSQL의 admin 비밀번호를 30일마다 자동 회전하고, 회전 도중 애플리케이션 다운타임이 없어야 한다. 가장 적합한 솔루션은?
 
-A) Parameter Store SecureString + cron Lambda로 회전
+A) CloudHSM에 비밀번호 저장 후 매 30일 수동 변경
 B) Secrets Manager + AWS 제공 RDS rotation Lambda + 30일 일정
-C) CloudHSM에 비밀번호 저장 후 매 30일 수동 변경
-D) EC2 환경 변수에 비밀번호 박고 cron으로 회전
+C) EC2 환경 변수에 비밀번호 박고 cron으로 회전
+D) Parameter Store SecureString + cron Lambda로 회전
 
 **정답: B**
 
-해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있고, AWSPENDING → testSecret → AWSCURRENT 승격의 4단계 라이프사이클로 다운타임 없는 회전을 보장한다. testSecret이 실패하면 AWSCURRENT가 옮겨지지 않으므로 운영 안전성도 높다. A는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨. D는 보안 안티패턴.
+해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있고, AWSPENDING → testSecret → AWSCURRENT 승격의 4단계 라이프사이클로 다운타임 없는 회전을 보장한다. testSecret이 실패하면 AWSCURRENT가 옮겨지지 않으므로 운영 안전성도 높다. D는 직접 dual-credential 패턴을 구현해야 해서 위험. A는 회전 자동화 안 됨. C는 보안 안티패턴.
 
 ---
 
@@ -269,13 +269,13 @@ D) DynamoDB에 자체 테이블 만들기
 **문제 3.** 한 회사가 us-east-1에서 운영 중인데 ap-northeast-2로 DR을 준비한다. RDS 비밀번호를 두 region에서 동일하게 유지하고, us-east-1에서 회전되면 ap-northeast-2에도 즉시 반영되어야 한다. 가장 적합한 방법은?
 
 A) Secrets Manager Replication으로 ap-northeast-2 복제 추가
-B) Parameter Store에 저장하고 cron으로 동기화
-C) S3에 JSON 파일로 비밀 저장 후 CRR로 복제
-D) us-east-1 비밀을 매번 직접 조회
+B) S3에 JSON 파일로 비밀 저장 후 CRR로 복제
+C) us-east-1 비밀을 매번 직접 조회
+D) Parameter Store에 저장하고 cron으로 동기화
 
 **정답: A**
 
-해설: Secrets Manager의 멀티 리전 복제(2021년 출시)는 정확히 이 시나리오를 위해 설계됐다. 원본이 회전되면 복제본도 자동 업데이트되고, 복제본 region에서 직접 GetSecretValue 가능해 latency도 낮다. B는 동기화 스크립트 직접 구현 필요. C는 보안·운영 모두 안티패턴. D는 region 간 latency·가용성 문제.
+해설: Secrets Manager의 멀티 리전 복제(2021년 출시)는 정확히 이 시나리오를 위해 설계됐다. 원본이 회전되면 복제본도 자동 업데이트되고, 복제본 region에서 직접 GetSecretValue 가능해 latency도 낮다. D는 동기화 스크립트 직접 구현 필요. B는 보안·운영 모두 안티패턴. C는 region 간 latency·가용성 문제.
 
 ---
 
@@ -294,40 +294,40 @@ D) CloudHSM
 
 **문제 5.** 한 Lambda 함수가 Secrets Manager에서 DB 비밀번호를 가져온다. 30일마다 비밀이 회전되는데, Lambda가 가끔 옛 비밀번호로 호출해 인증 실패가 발생한다. 가장 좋은 해결책은?
 
-A) Lambda를 매번 cold start 시키기
-B) AWS Parameters and Secrets Lambda Extension 사용 (TTL 캐싱 + 자동 갱신)
+A) AWS Parameters and Secrets Lambda Extension 사용 (TTL 캐싱 + 자동 갱신)
+B) 회전을 끄고 수동 관리
 C) Lambda 환경 변수에 비밀번호 직접 박기
-D) 회전을 끄고 수동 관리
+D) Lambda를 매번 cold start 시키기
 
-**정답: B**
+**정답: A**
 
-해설: AWS Parameters and Secrets Lambda Extension은 2022년 출시된 표준 도구다. 로컬 HTTP 캐시(localhost:2773)를 제공하고 TTL(기본 5분)이 지나면 자동으로 새 값을 가져온다. 코드 한 줄로 캐싱과 회전 대응이 동시에 된다. A는 비용·latency 폭증. C는 회전과 모순되는 안티패턴. D는 회전의 보안 이점 포기.
+해설: AWS Parameters and Secrets Lambda Extension은 2022년 출시된 표준 도구다. 로컬 HTTP 캐시(localhost:2773)를 제공하고 TTL(기본 5분)이 지나면 자동으로 새 값을 가져온다. 코드 한 줄로 캐싱과 회전 대응이 동시에 된다. D는 비용·latency 폭증. C는 회전과 모순되는 안티패턴. B는 회전의 보안 이점 포기.
 
 ---
 
 **문제 6.** 한 시스템이 Parameter Store SecureString에 API 키를 저장했다. 90일마다 자동 회전이 필요하지만 SecureString은 회전 기능이 없다는 걸 알았다. 가장 적절한 조치는?
 
-A) Secrets Manager로 마이그레이션 + AWS Lambda rotation
-B) SecureString을 평문 String으로 바꾸기
-C) Lambda에서 매일 새 키 생성해 SecureString을 직접 수정 (dual-credential 미지원)
-D) KMS Multi-Region Keys로 전환
+A) KMS Multi-Region Keys로 전환
+B) Lambda에서 매일 새 키 생성해 SecureString을 직접 수정 (dual-credential 미지원)
+C) SecureString을 평문 String으로 바꾸기
+D) Secrets Manager로 마이그레이션 + AWS Lambda rotation
 
-**정답: A**
+**정답: D**
 
-해설: SecureString은 KMS 암호화만 제공하고 회전 기능은 없다. 자동 회전이 필요하면 Secrets Manager로 옮기는 게 표준이고, 사용자 정의 회전 Lambda를 직접 작성하거나 외부 시스템(예: Stripe API key) rotation 함수를 등록할 수 있다. C는 dual-credential 없이 직접 키만 교체하면 회전 시점에 활성 호출이 실패한다. B·D는 문제와 무관.
+해설: SecureString은 KMS 암호화만 제공하고 회전 기능은 없다. 자동 회전이 필요하면 Secrets Manager로 옮기는 게 표준이고, 사용자 정의 회전 Lambda를 직접 작성하거나 외부 시스템(예: Stripe API key) rotation 함수를 등록할 수 있다. B는 dual-credential 없이 직접 키만 교체하면 회전 시점에 활성 호출이 실패한다. C·A는 문제와 무관.
 
 ---
 
 **문제 7.** 한 회사가 EKS Pod에서 Secrets Manager의 비밀을 가져오려 한다. 가장 권장되는 방식은?
 
-A) Pod 환경 변수에 비밀 평문 박기
-B) IRSA(IAM Roles for Service Accounts) + AWS SDK로 직접 GetSecretValue 또는 Secrets Store CSI Driver로 마운트
-C) ConfigMap에 평문 저장
-D) Node IAM Role로 모든 Pod에 권한 부여
+A) ConfigMap에 평문 저장
+B) Node IAM Role로 모든 Pod에 권한 부여
+C) IRSA(IAM Roles for Service Accounts) + AWS SDK로 직접 GetSecretValue 또는 Secrets Store CSI Driver로 마운트
+D) Pod 환경 변수에 비밀 평문 박기
 
-**정답: B**
+**정답: C**
 
-해설: IRSA는 Pod별로 IAM 권한을 세분화하는 표준 패턴이고, Secrets Store CSI Driver는 Secrets Manager의 비밀을 파일 시스템으로 마운트해서 코드 변경 없이 사용 가능하게 한다. A·C는 보안 안티패턴, D는 권한 분리 불가(모든 Pod가 같은 권한). EKS 환경의 표준 권장은 IRSA + CSI Driver 조합이다.
+해설: IRSA는 Pod별로 IAM 권한을 세분화하는 표준 패턴이고, Secrets Store CSI Driver는 Secrets Manager의 비밀을 파일 시스템으로 마운트해서 코드 변경 없이 사용 가능하게 한다. D·A는 보안 안티패턴, B는 권한 분리 불가(모든 Pod가 같은 권한). EKS 환경의 표준 권장은 IRSA + CSI Driver 조합이다.
 
 ---
 

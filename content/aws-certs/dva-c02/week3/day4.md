@@ -387,12 +387,12 @@ D) 모든 호출이 즉시 ThrottlingException(429)을 반환한다
 
 **문제 3.** Kinesis Data Streams ESM에서 하나의 레코드가 계속 실패할 때 발생하는 문제와 가장 효과적인 해결책 조합은?
 
-A) Lambda DLQ가 자동으로 실패 레코드를 격리한다  
-B) 샤드 전체가 블록된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError + OnFailure Destination으로 해결한다  
-C) Kinesis가 해당 레코드를 자동 삭제한다  
-D) Lambda가 자동으로 해당 레코드를 건너뛴다  
+A) Lambda가 자동으로 해당 레코드를 건너뛴다  
+B) Kinesis가 해당 레코드를 자동 삭제한다  
+C) 샤드 전체가 블록된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError + OnFailure Destination으로 해결한다  
+D) Lambda DLQ가 자동으로 실패 레코드를 격리한다  
 
-**정답: B**  
+**정답: C**  
 해설: Kinesis ESM은 기본적으로 실패한 레코드를 무한 재시도하며, 이로 인해 해당 샤드의 모든 새 레코드 처리가 차단된다. CloudWatch `IteratorAge` 메트릭이 계속 증가하면 이 상황임을 알 수 있다. 해결책: `MaximumRetryAttempts`로 재시도 횟수 제한, `BisectBatchOnFunctionError`로 실패 배치를 이진 탐색해 문제 레코드 격리, `OnFailure Destination`으로 최종 실패 레코드를 SQS/SNS로 전송해 나중에 분석한다.
 
 ---
@@ -412,12 +412,12 @@ D) SQS DLQ는 SQS 큐의 속성으로 ESM 실패 처리에 적용되고, Lambda 
 **문제 5.** 다음 중 Lambda Destinations의 장점이 아닌 것은?
 
 A) 성공 이벤트와 실패 이벤트 모두에 대해 대상을 설정할 수 있다  
-B) EventBridge를 대상으로 지원한다  
+B) 원본 이벤트와 함수 응답 메타데이터를 함께 전달한다  
 C) SQS ESM의 실패한 메시지를 자동으로 처리한다  
-D) 원본 이벤트와 함수 응답 메타데이터를 함께 전달한다  
+D) EventBridge를 대상으로 지원한다  
 
 **정답: C**  
-해설: Lambda Destinations는 비동기 호출(S3, SNS, EventBridge, 직접 비동기 invoke)에만 적용된다. SQS ESM에서의 실패는 Lambda Destinations가 아닌 SQS 큐 자체의 DLQ 설정으로 처리된다. A, B, D는 모두 Destinations의 실제 장점이다.
+해설: Lambda Destinations는 비동기 호출(S3, SNS, EventBridge, 직접 비동기 invoke)에만 적용된다. SQS ESM에서의 실패는 Lambda Destinations가 아닌 SQS 큐 자체의 DLQ 설정으로 처리된다. A, D, B는 모두 Destinations의 실제 장점이다.
 
 ---
 

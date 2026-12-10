@@ -287,12 +287,12 @@ On the exam, most S3 questions are trade-off choices. Temporary file sharing →
 
 **Question 1.** You need to share sensitive data stored in an S3 bucket with an external partner. Without granting the partner permanent access to the bucket, you want to let them download a specific file for only 24 hours. What should you do?
 
-A) Set the bucket to Public and send them the link
-B) Issue a Presigned URL with an 86400-second (24-hour) expiration
-C) Create an IAM user for the partner and grant S3 GetObject permission
+A) Issue a Presigned URL with an 86400-second (24-hour) expiration
+B) Create an IAM user for the partner and grant S3 GetObject permission
+C) Set the bucket to Public and send them the link
 D) Enable S3 Transfer Acceleration
 
-**Answer: B**
+**Answer: A**
 Explanation: A Presigned URL is a time-limited URL signed with IAM credentials. It lets the partner access only a specific file without granting permanent access. Setting the bucket to Public grants access to everyone permanently. Creating an IAM user grants permanent credentials, which becomes a security problem if you later forget to revoke them. Transfer Acceleration is for accelerating uploads.
 
 ---
@@ -323,10 +323,10 @@ Explanation: To branch a single S3 event to several processing systems, you need
 
 **Question 4.** A regulator requires financial transaction records to be retained for 7 years in a non-modifiable, non-deletable state. In AWS S3, no one — including the root account — must be able to delete the data. How do you configure this?
 
-A) S3 Object Lock Governance Mode, Retention Period 7 years
+A) S3 Bucket Policy: Deny s3:DeleteObject for all principals
 B) S3 Object Lock Compliance Mode, Retention Period 7 years
 C) Enable S3 Versioning + MFA Delete
-D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+D) S3 Object Lock Governance Mode, Retention Period 7 years
 
 **Answer: B**
 Explanation: In Compliance Mode, no one — including the root account — can delete an object or remove the lock within the retention period. It meets legal retention requirements in regulated environments. Governance Mode allows a user with the `s3:BypassGovernanceRetention` permission to remove the lock, so it fails the "no one can delete" requirement. Versioning + MFA Delete prevents accidental deletion, which differs from a legal WORM requirement. A Bucket Policy can be bypassed by modifying the policy itself.

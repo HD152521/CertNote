@@ -301,13 +301,13 @@ S3 스토리지 클래스는 "저장 비용 ↓ = 검색 비용·시간 ↑"라�
 
 **문제 1.** 의료 영상(MRI, CT) 데이터를 보관한다. 영상은 진료 후 3개월간 자주 조회되다가, 이후에는 1년에 1-2번 정도만 의사의 요청으로 즉시 제공해야 한다. 5년 이상 보관이 법적 의무다. 가장 비용 효율적인 수명 주기 설계는?
 
-A) 영구적으로 Standard 유지
+A) 생성 후 90일 → Glacier Deep Archive, 5년 후 삭제
 B) 생성 후 90일 → Glacier Instant Retrieval, 5년 후 삭제
 C) 생성 즉시 Glacier Flexible Retrieval
-D) 생성 후 90일 → Glacier Deep Archive, 5년 후 삭제
+D) 영구적으로 Standard 유지
 
 **정답: B**
-해설: 첫 3개월(90일) 간 자주 접근 → Standard 유지(30일에 Standard-IA로 내리면 자주 조회하는 기간에 검색 요금이 발생해 불리). 이후 연 1-2회 접근 시 즉시 필요 → Glacier Instant Retrieval(검색 ms). 5년 보관이므로 Glacier Instant의 최소 보관 기간(90일)도 충족한다. 5년 후 삭제는 법적 의무 충족 후 불필요한 비용 방지. C는 초기 3개월 자주 접근 시 Glacier Flexible의 검색 비용(시간+비용)이 과도하게 발생한다. D는 즉시 검색 불가(12시간 대기).
+해설: 첫 3개월(90일) 간 자주 접근 → Standard 유지(30일에 Standard-IA로 내리면 자주 조회하는 기간에 검색 요금이 발생해 불리). 이후 연 1-2회 접근 시 즉시 필요 → Glacier Instant Retrieval(검색 ms). 5년 보관이므로 Glacier Instant의 최소 보관 기간(90일)도 충족한다. 5년 후 삭제는 법적 의무 충족 후 불필요한 비용 방지. C는 초기 3개월 자주 접근 시 Glacier Flexible의 검색 비용(시간+비용)이 과도하게 발생한다. A는 즉시 검색 불가(12시간 대기).
 
 ---
 
@@ -337,13 +337,13 @@ D) S3 Glacier Deep Archive
 
 **문제 4.** 법무팀이 금융 거래 기록을 정확히 7년간 보관해야 하며, 그 기간 동안 감사 시 12시간 이내에 데이터를 제공할 수 있어야 한다. 월 보관 비용을 최소화해야 한다. 적합한 솔루션은?
 
-A) S3 Standard → Lifecycle 7년 후 삭제
-B) S3 Glacier Flexible Retrieval → Lifecycle 7년 후 삭제
-C) S3 Glacier Deep Archive → Lifecycle 7년 후 삭제
-D) S3 Standard-IA → Lifecycle 7년 후 삭제
+A) S3 Glacier Flexible Retrieval → Lifecycle 7년 후 삭제
+B) S3 Standard → Lifecycle 7년 후 삭제
+C) S3 Standard-IA → Lifecycle 7년 후 삭제
+D) S3 Glacier Deep Archive → Lifecycle 7년 후 삭제
 
-**정답: C**
-해설: 7년 장기 보관 + 12시간 이내 검색(Standard 검색 12시간, Bulk 검색 48시간) + 비용 최소화. Glacier Deep Archive는 S3에서 가장 저렴한 클래스이며 Standard 검색 시 12시간 내 데이터를 제공한다. 최소 보관 기간 180일은 7년 보관 요건에서 문제없다. B(Glacier Flexible)는 더 비싸고 "비용 최소화" 요건에 맞지 않는다. A와 D는 7년간 불필요하게 높은 저장 비용이 발생한다.
+**정답: D**
+해설: 7년 장기 보관 + 12시간 이내 검색(Standard 검색 12시간, Bulk 검색 48시간) + 비용 최소화. Glacier Deep Archive는 S3에서 가장 저렴한 클래스이며 Standard 검색 시 12시간 내 데이터를 제공한다. 최소 보관 기간 180일은 7년 보관 요건에서 문제없다. A(Glacier Flexible)는 더 비싸고 "비용 최소화" 요건에 맞지 않는다. B와 C는 7년간 불필요하게 높은 저장 비용이 발생한다.
 
 ---
 

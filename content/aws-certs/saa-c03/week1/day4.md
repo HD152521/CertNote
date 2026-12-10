@@ -194,13 +194,13 @@ Organizations + SCP + Control Tower는 다계정 거버넌스의 3축이다. SCP
 
 **문제 1.** 한 회사가 30개 AWS 계정을 운영한다. 모든 계정에서 us-west-1 리전 사용을 금지하려 한다. 가장 적절한 방법은?
 
-A) 각 계정마다 IAM 정책 추가
-B) Organizations SCP로 region 제한
-C) CloudTrail로 사후 감지
+A) CloudTrail로 사후 감지
+B) 각 계정마다 IAM 정책 추가
+C) Organizations SCP로 region 제한
 D) VPC를 us-west-1에 만들지 않음
 
-**정답: B**
-해설: 다계정 권한 상한은 SCP가 답. `aws:RequestedRegion` 조건으로 Deny하면 모든 계정의 모든 신원이 해당 리전을 못 쓴다. A는 30번 동기화 부담, C는 예방이 아닌 사후, D는 VPC 외 서비스(예: DynamoDB, S3)는 막지 못한다. 단 Management 계정 자체는 SCP 적용 안 됨 — 그래서 Management에 워크로드 두면 안 된다. 추가로 글로벌 서비스(IAM, CloudFront, Route 53 등)는 `aws:RequestedRegion`이 `us-east-1`로 평가되므로 예외 처리가 필요하다.
+**정답: C**
+해설: 다계정 권한 상한은 SCP가 답. `aws:RequestedRegion` 조건으로 Deny하면 모든 계정의 모든 신원이 해당 리전을 못 쓴다. B는 30번 동기화 부담, A는 예방이 아닌 사후, D는 VPC 외 서비스(예: DynamoDB, S3)는 막지 못한다. 단 Management 계정 자체는 SCP 적용 안 됨 — 그래서 Management에 워크로드 두면 안 된다. 추가로 글로벌 서비스(IAM, CloudFront, Route 53 등)는 `aws:RequestedRegion`이 `us-east-1`로 평가되므로 예외 처리가 필요하다.
 
 ---
 

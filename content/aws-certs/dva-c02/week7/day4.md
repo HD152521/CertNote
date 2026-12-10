@@ -264,27 +264,27 @@ D) 둘 다 동일하다
 
 **문제 3.** 한 SaaS 회사가 글로벌 사용자를 대상으로 Aurora MySQL을 사용 중이다. 도쿄·런던에서도 read latency가 100ms 이하여야 하고, 서울 region이 다운되면 1분 내 다른 region으로 failover해야 한다. 가장 적합한 구성은?
 
-A) 서울 Aurora Multi-AZ만 사용
-B) 서울 Aurora + 도쿄·런던 Aurora Cross-Region Read Replica (각각)
+A) 서울 Aurora + 도쿄·런던 Aurora Cross-Region Read Replica (각각)
+B) 서울 Aurora Multi-AZ만 사용
 C) Aurora Global Database (Primary: 서울, Secondary: 도쿄·런던)
 D) DynamoDB Global Tables
 
 **정답: C**
 
-해설: Aurora Global Database는 ① 전용 인프라로 cross-region lag 일반적으로 < 1초 ② managed failover RTO는 수 분 단위 ③ Primary region 완전 다운 시 secondary를 primary로 promote 가능 ④ 각 secondary region이 자체 read replica를 둘 수 있어 region 내 latency 최소화. B는 Aurora의 Cross-Region Read Replica로 가능하지만 lag와 failover 자동화가 약함. A는 cross-region 분산 안 됨. D는 RDBMS 호환성 잃음(요구사항이 Aurora MySQL이므로 부적합).
+해설: Aurora Global Database는 ① 전용 인프라로 cross-region lag 일반적으로 < 1초 ② managed failover RTO는 수 분 단위 ③ Primary region 완전 다운 시 secondary를 primary로 promote 가능 ④ 각 secondary region이 자체 read replica를 둘 수 있어 region 내 latency 최소화. A는 Aurora의 Cross-Region Read Replica로 가능하지만 lag와 failover 자동화가 약함. B는 cross-region 분산 안 됨. D는 RDBMS 호환성 잃음(요구사항이 Aurora MySQL이므로 부적합).
 
 ---
 
 **문제 4.** Aurora Serverless v2의 특징으로 옳지 않은 것은?
 
-A) ACU 단위로 자동 확장 (0.5 ACU 단위 미세 조정)
-B) 스케일링이 진행 중인 DB 작업을 방해하지 않는다
-C) 엔진·플랫폼 버전에 따라 최대 256 ACU(Aurora PostgreSQL은 최대 384 ACU)까지 확장 가능
-D) Min Capacity는 항상 1 ACU 이상이어야 한다
+A) Min Capacity는 항상 1 ACU 이상이어야 한다
+B) ACU 단위로 자동 확장 (0.5 ACU 단위 미세 조정)
+C) 스케일링이 진행 중인 DB 작업을 방해하지 않는다
+D) 엔진·플랫폼 버전에 따라 최대 256 ACU(Aurora PostgreSQL은 최대 384 ACU)까지 확장 가능
 
-**정답: D**
+**정답: A**
 
-해설: D는 틀렸다. Aurora Serverless v2의 Min Capacity는 0.5 ACU(최신 엔진 버전에서는 auto-pause를 통해 0 ACU도 가능). v1보다 더 작은 단위로 시작할 수 있다. A) 0.5 ACU 단위로 점진적 확장. B) 스케일링은 진행 중인 DB 작업을 방해하지 않는다(auto-pause 재개 시에는 약 15초가 걸린다). C) 엔진·플랫폼 버전에 따라 최대 256 ACU(Aurora PostgreSQL은 최대 384 ACU). 시험에서 v1 vs v2 비교는 "v2는 미세 조정 + 빠름 + 작업 중단 없는 스케일링"이 핵심.
+해설: A는 틀렸다. Aurora Serverless v2의 Min Capacity는 0.5 ACU(최신 엔진 버전에서는 auto-pause를 통해 0 ACU도 가능). v1보다 더 작은 단위로 시작할 수 있다. B) 0.5 ACU 단위로 점진적 확장. C) 스케일링은 진행 중인 DB 작업을 방해하지 않는다(auto-pause 재개 시에는 약 15초가 걸린다). D) 엔진·플랫폼 버전에 따라 최대 256 ACU(Aurora PostgreSQL은 최대 384 ACU). 시험에서 v1 vs v2 비교는 "v2는 미세 조정 + 빠름 + 작업 중단 없는 스케일링"이 핵심.
 
 ---
 
@@ -303,24 +303,24 @@ D) PITR과 동일한 메커니즘이다
 
 **문제 6.** Aurora Reader Endpoint의 부하 분산 메커니즘은?
 
-A) 애플리케이션 레이어에서 round-robin
-B) DNS 레벨에서 매 resolve 시 다른 replica IP 반환
-C) Network Load Balancer 사용
-D) Application Load Balancer 사용
+A) Application Load Balancer 사용
+B) 애플리케이션 레이어에서 round-robin
+C) DNS 레벨에서 매 resolve 시 다른 replica IP 반환
+D) Network Load Balancer 사용
 
-**정답: B**
+**정답: C**
 
-해설: Aurora Reader Endpoint는 DNS round-robin 방식으로 동작한다 — 같은 endpoint를 resolve할 때마다 다른 replica IP가 반환된다(TTL 5초). 그 결과 **connection을 길게 유지하면 한 replica에 묶임** — connection pool이 작으면 부하 불균등. 해결: 짧은 connection lifetime, Aurora cluster-aware 클라이언트(MariaDB Connector/J 등), 또는 RDS Proxy 사용. C)D) ALB/NLB는 Aurora 자체 endpoint와 무관.
+해설: Aurora Reader Endpoint는 DNS round-robin 방식으로 동작한다 — 같은 endpoint를 resolve할 때마다 다른 replica IP가 반환된다(TTL 5초). 그 결과 **connection을 길게 유지하면 한 replica에 묶임** — connection pool이 작으면 부하 불균등. 해결: 짧은 connection lifetime, Aurora cluster-aware 클라이언트(MariaDB Connector/J 등), 또는 RDS Proxy 사용. D)A) ALB/NLB는 Aurora 자체 endpoint와 무관.
 
 ---
 
 **문제 7.** 한 핀테크 회사가 Aurora MySQL production DB의 데이터로 매일 밤 분석 환경을 만들고 싶다. 기존엔 mysqldump + import로 6시간 걸렸는데, 5분 안에 끝내고 싶다. 가장 적합한 방법은?
 
-A) Aurora Cross-Region Read Replica 생성
-B) Aurora Database Cloning (COW 기반 즉시 클론)
+A) Aurora Database Cloning (COW 기반 즉시 클론)
+B) DMS로 매일 마이그레이션
 C) RDS Snapshot 매일 복사
-D) DMS로 매일 마이그레이션
+D) Aurora Cross-Region Read Replica 생성
 
-**정답: B**
+**정답: A**
 
-해설: Aurora Database Cloning은 copy-on-write 방식으로 같은 스토리지를 공유하며 즉시 클론을 만든다 — TB 단위 데이터도 수 초 만에 클론 생성. 클론에서 수정한 페이지만 추가 스토리지 비용 발생. CI/CD나 매일 ETL 워크로드에 표준 패턴. A) Cross-Region은 region 간 복제용이지 즉시 클론용이 아님. C) Snapshot은 생성/복원에 시간 소요. D) DMS는 cross-engine 마이그레이션 도구로 동일 엔진 복제엔 과도.
+해설: Aurora Database Cloning은 copy-on-write 방식으로 같은 스토리지를 공유하며 즉시 클론을 만든다 — TB 단위 데이터도 수 초 만에 클론 생성. 클론에서 수정한 페이지만 추가 스토리지 비용 발생. CI/CD나 매일 ETL 워크로드에 표준 패턴. D) Cross-Region은 region 간 복제용이지 즉시 클론용이 아님. C) Snapshot은 생성/복원에 시간 소요. B) DMS는 cross-engine 마이그레이션 도구로 동일 엔진 복제엔 과도.

@@ -117,13 +117,13 @@ A does not separate permissions (the if branch can be bypassed by modifying the 
 **Question 3.**
 "The CodeArtifact authentication token expires in the middle of a build, causing the build to fail." What is the most appropriate fix?
 
-A) Change the token lifetime to 1 year
-B) Put `aws codeartifact login` in the build's pre_build phase and finish the build within the token lifetime (max 12h). For long builds, reissue at each stage, or split and parallelize the build itself
+A) Put `aws codeartifact login` in the build's pre_build phase and finish the build within the token lifetime (max 12h). For long builds, reissue at each stage, or split and parallelize the build itself
+B) Change the token lifetime to 1 year
 C) Split the build manually
 D) Use the external npmjs.com directly
 
-**Answer: B**
-Explanation: The maximum lifetime of a CodeArtifact authentication token is **12 hours** (the default is 12 hours; it can be shortened but not extended). Refresh it at the start of the build, and for a long build, refresh it per stage. A is a wrong option that ignores the 12-hour limit, C lacks automation, and D negates the very intent (security and reproducibility) of adopting CodeArtifact.
+**Answer: A**
+Explanation: The maximum lifetime of a CodeArtifact authentication token is **12 hours** (the default is 12 hours; it can be shortened but not extended). Refresh it at the start of the build, and for a long build, refresh it per stage. B is a wrong option that ignores the 12-hour limit, C lacks automation, and D negates the very intent (security and reproducibility) of adopting CodeArtifact.
 
 > CodeArtifact tokens are short-lived because of the principle of **minimizing damage on exposure**. Even if a token is accidentally printed in a build log or the build container's memory is dumped, it is neutralized after 12 hours. In the same spirit, an STS AssumeRole token is 1 hour by default, and an AWS Signer signature expiry defaults to 12 months. In the exam, "extending the token lifetime" is almost always a trap.
 
@@ -147,13 +147,13 @@ Explanation: The three axes of build reproducibility are (1) a **lock file** (pi
 **Question 5.**
 You are concerned about the threat of Lambda function code tampering. What is the most appropriate defense?
 
-A) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + separating the permission to use the Profile with a KMS key policy
-B) Use Layers only
-C) Enable S3 versioning only
-D) Set Reserved Concurrency
+A) Set Reserved Concurrency
+B) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + separating the permission to use the Profile with a KMS key policy
+C) Use Layers only
+D) Enable S3 versioning only
 
-**Answer: A**
-Explanation: Signing + Enforce is the standard defense against tampering. In addition, (1) separate the **permissions on the Signer Profile itself** with a KMS key policy (only the build bot can sign, developers cannot), (2) explicitly register the **Profile version** in `allowed-publishers`, and (3) add the new version ARN when renewing on expiry. C (S3 versioning) tracks changes but does not verify tampering (if an attacker gets S3 write permission, a new version can be tampered with too). D is concurrency control and is unrelated to security.
+**Answer: B**
+Explanation: Signing + Enforce is the standard defense against tampering. In addition, (1) separate the **permissions on the Signer Profile itself** with a KMS key policy (only the build bot can sign, developers cannot), (2) explicitly register the **Profile version** in `allowed-publishers`, and (3) add the new version ARN when renewing on expiry. D (S3 versioning) tracks changes but does not verify tampering (if an attacker gets S3 write permission, a new version can be tampered with too). A is concurrency control and is unrelated to security.
 
 > Lambda signature verification happens at **deployment time**. Once verified, the code is not re-verified every time the function runs. Therefore (1) an attack that injects code directly into the memory of the function environment after deployment (a monkey patch after RCE) cannot be stopped by signing. That is stopped by GuardDuty Lambda Protection and the read-only `/var/task` of the Lambda execution environment. Signing is a gate that verifies "**who deployed it**," not a gate that verifies "**what is running at runtime**."
 
@@ -163,11 +163,11 @@ Explanation: Signing + Enforce is the standard defense against tampering. In add
 "We are a GitHub Enterprise user. What is the most secure authentication method for integrating with AWS?"
 
 A) Store a PAT (Personal Access Token) in AWS Secrets Manager
-B) AWS CodeStar Connections + OAuth (human authentication)
-C) Register an AWS IAM OIDC Provider + OIDC federation from GitHub Actions
+B) Register an AWS IAM OIDC Provider + OIDC federation from GitHub Actions
+C) AWS CodeStar Connections + OAuth (human authentication)
 D) Issue IAM User keys
 
-**Answer: C**
+**Answer: B**
 Explanation: OIDC is **the standard for eliminating long-lived credentials**. (1) A PAT is a key held by a person, so there is exposure risk. (2) CodeStar Connections suits CodePipeline's source authentication, but the credentials for the workflow itself come from OIDC. (3) An IAM User access key is a static credential. OIDC offers (1) short-lived tokens (1 hour), (2) fine-grained control by the sub condition, and (3) no key management.
 
 > OIDC (OpenID Connect) is an ID token standard built on top of OAuth 2.0. GitHub Actions obtains an OIDC ID token inside `actions/runner` on every workflow run and passes it to AWS STS's `AssumeRoleWithWebIdentity` API. STS verifies the token's signature against GitHub's JWKS (`https://token.actions.githubusercontent.com/.well-known/jwks`) and, if the claim conditions match the trust policy, issues temporary credentials. GitLab, Bitbucket Pipelines, CircleCI, and Jenkins can integrate the same way if they support issuing OIDC tokens.
@@ -177,13 +177,13 @@ Explanation: OIDC is **the standard for eliminating long-lived credentials**. (1
 **Question 7.**
 "How can you block secret leaks in advance at the PR stage?"
 
-A) GitHub Secret Scanning + Push Protection + a git-secrets pre-commit hook + consolidating secrets in Secrets Manager
-B) A person reviews manually every week
-C) Scan only public repositories
-D) Rotate through Secrets Manager after a leak
+A) A person reviews manually every week
+B) Rotate through Secrets Manager after a leak
+C) GitHub Secret Scanning + Push Protection + a git-secrets pre-commit hook + consolidating secrets in Secrets Manager
+D) Scan only public repositories
 
-**Answer: A**
-Explanation: Layered defense is the answer. (1) **IDE/Local**: git-secrets blocks the AWS key pattern (`AKIA[A-Z0-9]{16}`) before the commit. (2) **Push**: GitHub Push Protection rejects keys from 30+ providers at push time. (3) **Repository**: Secret Scanning also scans existing commits. (4) **Build/runtime**: store in Secrets Manager and reference it in buildspec with `env.secrets-manager` → a structure where the secret itself no longer exists in the code. D is reactive: rotating after a leak is mandatory, but prevention comes first.
+**Answer: C**
+Explanation: Layered defense is the answer. (1) **IDE/Local**: git-secrets blocks the AWS key pattern (`AKIA[A-Z0-9]{16}`) before the commit. (2) **Push**: GitHub Push Protection rejects keys from 30+ providers at push time. (3) **Repository**: Secret Scanning also scans existing commits. (4) **Build/runtime**: store in Secrets Manager and reference it in buildspec with `env.secrets-manager` → a structure where the secret itself no longer exists in the code. B is reactive: rotating after a leak is mandatory, but prevention comes first.
 
 > 🎯 **Scenario**: A company turned on PR-stage secret scanning, and looking at a month of data, 47% of the keys that push protection blocked **were dummy test keys that matched the AWS key pattern in format**. There are two solutions: (1) adjust the regex pattern to exclude the dummy prefix, or (2) since dummy keys can accidentally get mixed up with real keys, simply consolidate all keys into Secrets Manager. **In real operations the answer is the latter.** In the exam too, the answer splits when "shift left + consolidation" are both required.
 
@@ -268,10 +268,10 @@ notation sign 123.dkr.ecr.ap-northeast-2.amazonaws.com/myapp:v1.0 \
 **Question 12.**
 A company wants to put IAM User access keys back into GitHub Actions because "OIDC federation is too complicated." As a security consultant, what is the most appropriate response?
 
-A) Go back to IAM Users
+A) Do nothing
 B) Document the OIDC trust policy wildcard trap and the standard sub claim patterns + provide a `aws-actions/configure-aws-credentials` v4 example + Required Reviewers + strengthen CloudTrail traceability by specifying role-session-name. Going back to IAM Users is absolutely not acceptable
 C) External consulting
-D) Do nothing
+D) Go back to IAM Users
 
 **Answer: B**
 Explanation: Going back to IAM User access keys is **a clear security regression**. The most common cause of security incidents is an access key accidentally pushed to a GitHub repository. The reasons OIDC looks complicated are usually (1) how to write the sub condition in the trust policy, (2) role chaining, and (3) distinguishing AssumeRole from AssumeRoleWithWebIdentity, all of which can be solved with documentation. A standard example:

@@ -133,17 +133,17 @@ D) X-Ray Annotation 추가
 
 **문제 2.** 새벽에 트래픽이 없을 때 결제 API 엔드포인트가 죽어도 아무도 모른다. 실제 사용자가 없어도 가용성을 능동적으로 확인하려면?
 
-A) CloudWatch 기본 지표 알람
+A) CloudWatch Synthetics 카나리로 주기적 합성 요청
 
-B) CloudWatch Synthetics 카나리로 주기적 합성 요청
+B) CloudTrail Data Events
 
-C) CloudTrail Data Events
+C) CloudWatch 기본 지표 알람
 
 D) Container Insights
 
-**정답: B**
+**정답: A**
 
-해설: 전통적 지표 모니터링은 수동적이라 실제 트래픽이 있어야 문제를 안다. **Synthetics**는 합성 카나리(가짜 사용자)가 주기적으로 엔드포인트를 두드려, 실제 사용자가 없어도 가용성을 능동적으로 확인한다(탄광의 카나리아처럼 사람보다 먼저 감지). Lambda 기반으로 다단계 사용자 흐름·스크린샷·끊어진 링크까지 검증할 수 있다. A) 기본 지표는 트래픽이 없으면 데이터 자체가 없다.
+해설: 전통적 지표 모니터링은 수동적이라 실제 트래픽이 있어야 문제를 안다. **Synthetics**는 합성 카나리(가짜 사용자)가 주기적으로 엔드포인트를 두드려, 실제 사용자가 없어도 가용성을 능동적으로 확인한다(탄광의 카나리아처럼 사람보다 먼저 감지). Lambda 기반으로 다단계 사용자 흐름·스크린샷·끊어진 링크까지 검증할 수 있다. C) 기본 지표는 트래픽이 없으면 데이터 자체가 없다.
 
 ---
 
@@ -197,17 +197,17 @@ D) 모든 지표를 S3로 내보내 직접 합친다
 
 **문제 6.** CloudWatch 지표를 회사 표준 모니터링 도구(Datadog)로 거의 실시간 통합하려 한다. 가장 적절한 것은?
 
-A) GetMetricData API를 주기적으로 폴링
+A) Logs Subscription Filter
 
-B) Metric Stream으로 Kinesis Data Firehose를 거쳐 외부로 푸시
+B) CloudTrail
 
-C) Logs Subscription Filter
+C) Metric Stream으로 Kinesis Data Firehose를 거쳐 외부로 푸시
 
-D) CloudTrail
+D) GetMetricData API를 주기적으로 폴링
 
-**정답: B**
+**정답: C**
 
-해설: **Metric Stream**은 지표가 생기는 대로 푸시 방식으로 Firehose를 거쳐 외부(S3/Datadog/Splunk)로 거의 실시간 스트리밍한다. 예전의 `GetMetricData` 폴링(A)은 지연·비용·API 한도 문제가 있어 실시간 통합에 부적합하다. C) Subscription Filter는 *로그*를 외부로 보내는 것이고 Metric Stream은 *지표*를 보낸다 — 둘의 역할이 구분된다.
+해설: **Metric Stream**은 지표가 생기는 대로 푸시 방식으로 Firehose를 거쳐 외부(S3/Datadog/Splunk)로 거의 실시간 스트리밍한다. 예전의 `GetMetricData` 폴링(D)은 지연·비용·API 한도 문제가 있어 실시간 통합에 부적합하다. A) Subscription Filter는 *로그*를 외부로 보내는 것이고 Metric Stream은 *지표*를 보낸다 — 둘의 역할이 구분된다.
 
 ---
 

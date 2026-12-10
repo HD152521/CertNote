@@ -280,25 +280,25 @@ D) dev 계정의 access key로 STS AssumeRole 호출 → 임시 자격증명으�
 
 **문제 3.** boto3가 `SignatureDoesNotMatch` 에러를 반환했다. 가장 가능성 높은 원인은?
 
-A) IAM 권한이 부족함
-B) 클라이언트 시계가 NTP 동기화를 잃고 AWS 서버 시간과 15분 이상 차이남
-C) 네트워크 연결 끊김
-D) SDK 버전이 너무 오래됨
+A) 네트워크 연결 끊김
+B) IAM 권한이 부족함
+C) SDK 버전이 너무 오래됨
+D) 클라이언트 시계가 NTP 동기화를 잃고 AWS 서버 시간과 15분 이상 차이남
 
-**정답: B**
-해설: SigV4 서명에는 `X-Amz-Date` 헤더가 들어가고, AWS 서버는 이 timestamp가 자기 시간과 15분(900초) 이상 차이나면 거부한다. 이는 replay attack 방지 메커니즘이다. NTP 동기화가 끊긴 컨테이너, 시계가 망가진 Docker 컨테이너, 가상머신의 clock drift가 흔한 원인. `date -u`로 UTC 시간을 확인하고 `chronyd` 또는 `ntpd`로 동기화하면 해결된다. A는 `AccessDenied`로 다른 에러.
+**정답: D**
+해설: SigV4 서명에는 `X-Amz-Date` 헤더가 들어가고, AWS 서버는 이 timestamp가 자기 시간과 15분(900초) 이상 차이나면 거부한다. 이는 replay attack 방지 메커니즘이다. NTP 동기화가 끊긴 컨테이너, 시계가 망가진 Docker 컨테이너, 가상머신의 clock drift가 흔한 원인. `date -u`로 UTC 시간을 확인하고 `chronyd` 또는 `ntpd`로 동기화하면 해결된다. B는 `AccessDenied`로 다른 에러.
 
 ---
 
 **문제 4.** AWS CLI v2의 SSO 로그인(`aws configure sso`)이 IAM User access key보다 안전한 이유는?
 
-A) 더 빠르다
-B) 장기 키가 디스크에 평문으로 저장되지 않고, 토큰이 만료되면 브라우저 재인증을 강제하며, 자격증명은 OS keyring에 암호화 저장
-C) AWS가 무료로 제공
-D) MFA가 자동 적용
+A) 장기 키가 디스크에 평문으로 저장되지 않고, 토큰이 만료되면 브라우저 재인증을 강제하며, 자격증명은 OS keyring에 암호화 저장
+B) MFA가 자동 적용
+C) 더 빠르다
+D) AWS가 무료로 제공
 
-**정답: B**
-해설: SSO 모델은 (1) 사용자가 브라우저로 IdP에서 인증, (2) CLI가 받은 OIDC 토큰을 OS keyring에 저장, (3) AssumeRoleWithWebIdentity로 임시 자격증명 발급, (4) 토큰이 8시간 후 만료되면 다시 브라우저 인증 요구. 디스크에 평문 키가 절대 남지 않고, 노트북 분실 시 OS 잠금이 풀리지 않으면 키도 노출되지 않는다. D는 SSO 자체가 MFA를 강제하는 건 아니고, IdP 정책에 따라 결정된다.
+**정답: A**
+해설: SSO 모델은 (1) 사용자가 브라우저로 IdP에서 인증, (2) CLI가 받은 OIDC 토큰을 OS keyring에 저장, (3) AssumeRoleWithWebIdentity로 임시 자격증명 발급, (4) 토큰이 8시간 후 만료되면 다시 브라우저 인증 요구. 디스크에 평문 키가 절대 남지 않고, 노트북 분실 시 OS 잠금이 풀리지 않으면 키도 노출되지 않는다. B는 SSO 자체가 MFA를 강제하는 건 아니고, IdP 정책에 따라 결정된다.
 
 ---
 
@@ -340,10 +340,10 @@ D) 처음부터 다시 업로드
 
 **문제 8.** Presigned URL의 ExpiresIn=86400(24시간)을 설정했는데 1시간 후 만료된다. 이유는?
 
-A) S3가 24시간 presigned URL을 지원하지 않음
-B) 발급자(EC2 인스턴스 프로파일)의 임시 자격증명이 1시간 후 만료되므로, presigned URL도 그 시점에 무효화됨
-C) SDK 버그
-D) S3 lifecycle 설정
+A) S3 lifecycle 설정
+B) SDK 버그
+C) S3가 24시간 presigned URL을 지원하지 않음
+D) 발급자(EC2 인스턴스 프로파일)의 임시 자격증명이 1시간 후 만료되므로, presigned URL도 그 시점에 무효화됨
 
-**정답: B**
+**정답: D**
 해설: presigned URL은 발급자의 자격증명으로 SigV4 서명된다. 그 자격증명이 만료되면 URL의 서명도 더 이상 검증되지 않는다. EC2 인스턴스 프로파일은 1시간 임시 자격증명을 자동 갱신하지만, 갱신된 자격증명은 새로 발급한 presigned URL에만 적용된다. 24시간 유효 URL이 필요하면 (1) IAM User access key로 서명하거나(보안 위험), (2) 발급자의 자격증명을 12시간 Role로 assume하고 거기서 발급한다.

@@ -202,13 +202,13 @@ Explanation: Run Command working means that IAM (A), the agent (C), and the basi
 **Question 2.** You deploy a configuration change command to a 3000-instance prod fleet with Run Command. How do you prevent a total outage even if a bad configuration is applied?
 
 A) `--max-concurrency 100% --max-errors 100%`
-B) Roll out gradually with `--max-concurrency 10% --max-errors 5` + automatically stop when the failure threshold is reached
-C) Run on all instances at the same time and then monitor
+B) Run on all instances at the same time and then monitor
+C) Roll out gradually with `--max-concurrency 10% --max-errors 5` + automatically stop when the failure threshold is reached
 D) Connect to each one over SSH and run manually
 
-**Answer: B**
+**Answer: C**
 
-Explanation: `max-concurrency` spreads the change to only 10% (300 instances) at a time, and `max-errors 5` immediately halts the entire rollout when cumulative failures reach 5. If a bad configuration is applied, failures accumulate in the first batch and the rollout stops, protecting most instances. This is a fail-fast + circuit break pattern. A is a way to take everything down at once, C has no control mechanism, and D is unrealistic at the scale of 3000 instances and also hard to audit.
+Explanation: `max-concurrency` spreads the change to only 10% (300 instances) at a time, and `max-errors 5` immediately halts the entire rollout when cumulative failures reach 5. If a bad configuration is applied, failures accumulate in the first batch and the rollout stops, protecting most instances. This is a fail-fast + circuit break pattern. A is a way to take everything down at once, B has no control mechanism, and D is unrealistic at the scale of 3000 instances and also hard to audit.
 
 ---
 
@@ -227,14 +227,14 @@ Explanation: Shell history in an SSH environment can be erased by the user, so i
 
 **Question 4.** What is the most accurate meaning of `ApproveAfterDays: 7` in a patch baseline in a prod environment?
 
-A) Do not install patches for 7 days and install them all at once later
-B) Security and critical patches are automatically approved 7 days after release — securing a bake time for other users to validate them first
-C) Scan for patches every 7 days
-D) Reboot instances after 7 days
+A) Security and critical patches are automatically approved 7 days after release — securing a bake time for other users to validate them first
+B) Scan for patches every 7 days
+C) Reboot instances after 7 days
+D) Do not install patches for 7 days and install them all at once later
 
-**Answer: B**
+**Answer: A**
 
-Explanation: approve-after-days is a buffer period from patch release until automatic approval. During these 7 days you get the crowd-validation effect of other users around the world applying the patch first and surfacing problems. It is the bake time of reliability engineering turned into policy. The standard is to differentiate by environment: dev 0 days (immediate), staging 3 days, prod 7 days. It is unrelated to the scan cycle (C) or rebooting (D).
+Explanation: approve-after-days is a buffer period from patch release until automatic approval. During these 7 days you get the crowd-validation effect of other users around the world applying the patch first and surfacing problems. It is the bake time of reliability engineering turned into policy. The standard is to differentiate by environment: dev 0 days (immediate), staging 3 days, prod 7 days. It is unrelated to the scan cycle (B) or rebooting (C).
 
 ---
 
@@ -266,14 +266,14 @@ Explanation: If you register on-premises servers as SSM managed nodes (`mi-` pre
 
 **Question 7.** What is the fundamental reason the SSM agent works without any inbound ports?
 
-A) Because AWS pushes commands to the instance
-B) Because the agent uses a pull model that long-polls the SSM endpoint outbound, so no inbound connection is needed
-C) Because security groups automatically allow SSM traffic
-D) Because SSM uses UDP
+A) Because the agent uses a pull model that long-polls the SSM endpoint outbound, so no inbound connection is needed
+B) Because SSM uses UDP
+C) Because AWS pushes commands to the instance
+D) Because security groups automatically allow SSM traffic
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The SSM agent is a pull model in which the instance reaches out to the SSM service (outbound HTTPS) to fetch work. The instance does not need to open a single inbound port, which minimizes the attack surface. This pull model is the fundamental principle that lets Session Manager open a shell without port 22. The push model (A) is the way of traditional SSH and requires inbound exposure.
+Explanation: The SSM agent is a pull model in which the instance reaches out to the SSM service (outbound HTTPS) to fetch work. The instance does not need to open a single inbound port, which minimizes the attack surface. This pull model is the fundamental principle that lets Session Manager open a shell without port 22. The push model (C) is the way of traditional SSH and requires inbound exposure.
 
 ---
 

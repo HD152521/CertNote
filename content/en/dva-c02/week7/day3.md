@@ -258,27 +258,27 @@ In the next post we look at the internal structure of Aurora — a separate engi
 
 **Question 1.** A game company wants to implement a real-time global leaderboard. It must sort the scores of 100 million players in real time and look up a specific user's rank within milliseconds. What is the most suitable tool?
 
-A) ElastiCache Memcached + client-side sorting
-B) ElastiCache Redis Sorted Set (ZADD/ZREVRANK)
+A) ElastiCache Redis Sorted Set (ZADD/ZREVRANK)
+B) ElastiCache Memcached + client-side sorting
 C) DynamoDB GSI
 D) Aurora MySQL + ORDER BY
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Redis Sorted Set is a data structure designed for exactly this use case. ZADD is O(log N), and ZREVRANK/ZRANGE are also O(log N) — even with 100 million entries, it takes about 27 comparisons. Internally it maintains a skip list + hash table at the same time, so both sorting and key lookups are fast. A) Memcached has no data structures, and fetching everything to the client and sorting is unrealistic. C) DynamoDB GSI has N+1 queries and high throughput cost. D) Aurora ORDER BY takes minutes to sort 100 million rows.
+Explanation: The Redis Sorted Set is a data structure designed for exactly this use case. ZADD is O(log N), and ZREVRANK/ZRANGE are also O(log N) — even with 100 million entries, it takes about 27 comparisons. Internally it maintains a skip list + hash table at the same time, so both sorting and key lookups are fast. B) Memcached has no data structures, and fetching everything to the client and sorting is unrealistic. C) DynamoDB GSI has N+1 queries and high throughput cost. D) Aurora ORDER BY takes minutes to sort 100 million rows.
 
 ---
 
 **Question 2.** What is the biggest drawback of the Lazy Loading caching strategy?
 
-A) All data is stored in the cache, causing memory shortage
-B) On a cache miss the first request has long latency, and there is a risk of stale data when the DB is updated
-C) The implementation is complex
+A) The implementation is complex
+B) All data is stored in the cache, causing memory shortage
+C) On a cache miss the first request has long latency, and there is a risk of stale data when the DB is updated
 D) It doesn't work with Multi-AZ
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Lazy Loading has ① a slow first request due to a cold miss ② stale data returned because the cache doesn't know when the DB is updated outside the cache. A is the opposite — Lazy Loading stores only queried data, so memory efficiency is actually good. C is also the opposite — it is the simplest to implement. D is irrelevant. Solution: a short TTL + event-based invalidation + combine with write-through.
+Explanation: Lazy Loading has ① a slow first request due to a cold miss ② stale data returned because the cache doesn't know when the DB is updated outside the cache. B is the opposite — Lazy Loading stores only queried data, so memory efficiency is actually good. A is also the opposite — it is the simplest to implement. D is irrelevant. Solution: a short TTL + event-based invalidation + combine with write-through.
 
 ---
 
@@ -299,35 +299,35 @@ Explanation: B solves all the problems of sticky sessions (session loss when an 
 
 A) Change Cluster Mode to Disabled
 B) Use hash tags — change the keys to `{user}:1`, `{user}:2`, etc., so the same group shares the same tag (`{user}`)
-C) Call GET N times instead of MGET
-D) Switch to Memcached
+C) Switch to Memcached
+D) Call GET N times instead of MGET
 
 **Answer: B**
 
-Explanation: In Cluster Mode, a multi-key command requires all keys to be in the same slot. A hash tag, where only the part inside `{...}` is hashed, can force them into the same slot. Example: `cart:{user123}:item1` and `cart:{user123}:item2` both hash on `user123` and so share a slot. A) Turning off Cluster Mode is a big change that gives up memory scalability. C) works, but performance degrades from more round trips — which can be mitigated with pipelining, though that is a less fundamental fix than designing hash tags. D) is an excessive change.
+Explanation: In Cluster Mode, a multi-key command requires all keys to be in the same slot. A hash tag, where only the part inside `{...}` is hashed, can force them into the same slot. Example: `cart:{user123}:item1` and `cart:{user123}:item2` both hash on `user123` and so share a slot. A) Turning off Cluster Mode is a big change that gives up memory scalability. D) works, but performance degrades from more round trips — which can be mitigated with pipelining, though that is a less fundamental fix than designing hash tags. C) is an excessive change.
 
 ---
 
 **Question 5.** A company suffers a thundering herd where the cache is empty and traffic spikes to the DB every time an ElastiCache Redis node restarts. Which of the following would NOT help?
 
-A) Enable Multi-AZ (fail over to a replica, keep the cache)
-B) Enable AOF persistence (restore after restart)
-C) An application-side single-flight pattern (limit concurrent DB lookups to 1 per key)
-D) Switch to Memcached
+A) Enable AOF persistence (restore after restart)
+B) An application-side single-flight pattern (limit concurrent DB lookups to 1 per key)
+C) Switch to Memcached
+D) Enable Multi-AZ (fail over to a replica, keep the cache)
 
-**Answer: D**
+**Answer: C**
 
-Explanation: D actually makes it worse — Memcached has no persistence and no Multi-AZ. On restart the entire cache is lost, so the thundering herd gets even worse. A) Multi-AZ fails over to a replica immediately when the primary goes down, keeping the cache (the most direct solution). B) AOF allows restore after restart (though ElastiCache's AOF is limited — Multi-AZ replicas are recommended). C) single-flight is an application-level defense that works with any cache.
+Explanation: C actually makes it worse — Memcached has no persistence and no Multi-AZ. On restart the entire cache is lost, so the thundering herd gets even worse. D) Multi-AZ fails over to a replica immediately when the primary goes down, keeping the cache (the most direct solution). A) AOF allows restore after restart (though ElastiCache's AOF is limited — Multi-AZ replicas are recommended). B) single-flight is an application-level defense that works with any cache.
 
 ---
 
 **Question 6.** Which of the following is NOT a correct difference between Redis and Memcached?
 
-A) Redis supports data persistence but Memcached does not
-B) Redis supports various data structures (List, Hash, Set, Sorted Set, etc.)
-C) Memcached is multithreaded, Redis is a single-threaded event loop
-D) Memcached supports Multi-AZ automatic failover
+A) Memcached supports Multi-AZ automatic failover
+B) Memcached is multithreaded, Redis is a single-threaded event loop
+C) Redis supports various data structures (List, Hash, Set, Sorted Set, etc.)
+D) Redis supports data persistence but Memcached does not
 
-**Answer: D**
+**Answer: A**
 
-Explanation: Memcached does not support Multi-AZ. Clustering is possible but there is no automatic failover — when a node goes down, the client rehashes (consistent hashing). A), B), and C) are all correct. ElastiCache exam questions almost always ask for the "Multi-AZ/persistence/complex data structures → Redis" mapping.
+Explanation: Memcached does not support Multi-AZ. Clustering is possible but there is no automatic failover — when a node goes down, the client rehashes (consistent hashing). D), C), and B) are all correct. ElastiCache exam questions almost always ask for the "Multi-AZ/persistence/complex data structures → Redis" mapping.

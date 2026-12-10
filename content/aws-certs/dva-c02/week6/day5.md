@@ -257,13 +257,13 @@ D) 200 RCU
 
 **문제 2.** DynamoDB GSI에 대한 설명 중 옳지 않은 것은?
 
-A) GSI는 LSI와 달리 테이블 생성 후에도 언제든 추가하거나 삭제할 수 있다
-B) GSI는 기본 테이블과 용량을 공유하지 않고 별도의 RCU/WCU를 프로비저닝한다
-C) GSI는 Strongly Consistent 읽기를 지원한다
+A) GSI는 기본 테이블과 용량을 공유하지 않고 별도의 RCU/WCU를 프로비저닝한다
+B) GSI는 Strongly Consistent 읽기를 지원한다
+C) GSI는 LSI와 달리 테이블 생성 후에도 언제든 추가하거나 삭제할 수 있다
 D) GSI의 파티션 키는 기본 테이블 PK와 무관하게 다른 속성을 사용할 수 있다
 
-**정답: C**
-해설: GSI는 Eventually Consistent 읽기만 지원한다. 기본 테이블과 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재해 강력한 일관성이 불가능하다. Strongly Consistent를 지원하는 보조 인덱스는 LSI뿐이다(기본 테이블과 같은 파티션 내 저장이기 때문). A, B, D는 모두 GSI의 올바른 특성이다.
+**정답: B**
+해설: GSI는 Eventually Consistent 읽기만 지원한다. 기본 테이블과 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재해 강력한 일관성이 불가능하다. Strongly Consistent를 지원하는 보조 인덱스는 LSI뿐이다(기본 테이블과 같은 파티션 내 저장이기 때문). C, A, D는 모두 GSI의 올바른 특성이다.
 
 ---
 

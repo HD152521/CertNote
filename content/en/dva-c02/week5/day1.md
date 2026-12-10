@@ -171,12 +171,12 @@ Explanation: S3 Standard-IA has a minimum storage duration of 30 days. Even if y
 **Question 4.** Which is the correct description of S3 durability and availability?
 
 A) S3 Standard's durability is 99.99% and its availability is 99.999999999%
-B) One Zone-IA's durability is low because it stores data in a single AZ
-C) S3 Standard's durability is 99.999999999% and One Zone-IA has the same durability
-D) Glacier's durability is lower than S3 Standard's
+B) S3 Standard's durability is 99.999999999% and One Zone-IA has the same durability
+C) Glacier's durability is lower than S3 Standard's
+D) One Zone-IA's durability is low because it stores data in a single AZ
 
-**Answer: C**
-Explanation: The durability of all S3 storage classes is 99.999999999% (11 nines), the same. Durability means the probability of data loss; One Zone-IA achieves 11 nines through erasure coding within a single AZ. However, in the extreme case of an entire AZ being physically destroyed, there is a risk of data loss. What is low for One Zone-IA is not durability but **availability** (99.5%). B is half-right, but the phrasing "durability is low" is not accurate.
+**Answer: B**
+Explanation: The durability of all S3 storage classes is 99.999999999% (11 nines), the same. Durability means the probability of data loss; One Zone-IA achieves 11 nines through erasure coding within a single AZ. However, in the extreme case of an entire AZ being physically destroyed, there is a risk of data loss. What is low for One Zone-IA is not durability but **availability** (99.5%). D is half-right, but the phrasing "durability is low" is not accurate.
 
 ---
 

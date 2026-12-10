@@ -306,13 +306,13 @@ D) VPC 모드 활성화
 
 **문제 3.** `npm install`이 매 빌드 4분을 차지한다. 빌드 호스트가 매번 달라지는 환경에서 가장 효과적인 캐시 전략은?
 
-A) Local Custom Cache로 `node_modules/**/*` 캐시
-B) S3 Cache로 `node_modules/**/*`와 `/root/.npm/**/*` 캐시
-C) BuildKit + ECR Registry Cache로 Docker 레이어에 `npm install` 포함
-D) Compute Type을 2XLARGE로 업그레이드
+A) Compute Type을 2XLARGE로 업그레이드
+B) Local Custom Cache로 `node_modules/**/*` 캐시
+C) S3 Cache로 `node_modules/**/*`와 `/root/.npm/**/*` 캐시
+D) BuildKit + ECR Registry Cache로 Docker 레이어에 `npm install` 포함
 
-**정답: C**
-해설: 빌드 호스트가 매번 달라지면 Local 캐시는 효과가 없다. S3 캐시(B)도 가능하지만, `node_modules`가 크면 다운로드 오버헤드가 크다. BuildKit + ECR Registry Cache(C)는 Docker 레이어 단위로 캐시가 저장되어 ECR에서 가져오기 때문에 호스트 의존이 없고, `npm install` 레이어만 선택적으로 재사용할 수 있다. D는 I/O 바운드 문제에 CPU를 늘리는 잘못된 접근이다.
+**정답: D**
+해설: 빌드 호스트가 매번 달라지면 Local 캐시는 효과가 없다. S3 캐시(C)도 가능하지만, `node_modules`가 크면 다운로드 오버헤드가 크다. BuildKit + ECR Registry Cache(D)는 Docker 레이어 단위로 캐시가 저장되어 ECR에서 가져오기 때문에 호스트 의존이 없고, `npm install` 레이어만 선택적으로 재사용할 수 있다. A는 I/O 바운드 문제에 CPU를 늘리는 잘못된 접근이다.
 
 ---
 

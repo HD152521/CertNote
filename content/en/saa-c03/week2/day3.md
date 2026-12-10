@@ -195,12 +195,12 @@ Explanation: SG = stateful (response auto-allowed), NACL = stateless (response a
 
 **Question 3.** You need to block a specific IP range. In SG or NACL?
 
-A) Add a Deny rule in the SG
-B) Add a Deny rule in the NACL
-C) IAM policy
-D) Block at the IGW
+A) IAM policy
+B) Block at the IGW
+C) Add a Deny rule in the NACL
+D) Add a Deny rule in the SG
 
-**Answer: B**
+**Answer: C**
 Explanation: The SG can only Allow; it has no Deny rule. Explicit blocking is the NACL's domain. A broad IP blacklist is the NACL's representative use. For more aggressive blocking you can go to AWS WAF (L7) or AWS Network Firewall, and for global blocking, combine with Shield Advanced.
 
 ---

@@ -196,10 +196,10 @@ Lodge this table in your head and just seeing the first line of a scenario narro
 
 **Question 1.** A company has to connect all of 8 VPCs and 2 on-premises DCs. What is the most appropriate solution?
 
-A) Full-mesh VPC Peering across all
+A) VPC Endpoint
 B) Transit Gateway hub-and-spoke
-C) VPC Endpoint
-D) NAT Gateway
+C) NAT Gateway
+D) Full-mesh VPC Peering across all
 
 **Answer: B**
 Explanation: A full mesh of 8 VPCs is 28 peerings, and adding on-premises makes it unmanageable. TGW consolidates it into 10 attachments in a hub-and-spoke. Route table separation also enables prod/dev isolation. A larger organization (dozens of regions) can consider Cloud WAN.
@@ -268,12 +268,12 @@ Explanation: The Endpoint Policy is the last line of defense for access through 
 
 **Question 7.** Which of the following is NOT possible as a TGW attachment?
 
-A) VPC
+A) S3 Bucket
 B) Site-to-Site VPN
 C) Direct Connect Gateway
-D) S3 Bucket
+D) VPC
 
-**Answer: D**
+**Answer: A**
 Explanation: S3 is accessed via a VPC Endpoint, not an attachment. TGW attachments are only network units (VPC, VPN, DX, Peering, Connect). A Connect attachment is for SD-WAN appliance integration and lets you terminate a GRE tunnel on the TGW.
 
 ---

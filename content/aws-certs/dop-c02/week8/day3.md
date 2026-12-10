@@ -280,11 +280,11 @@ Pipeline이 Change Set만 만들고 멈춘다 → 운영자가 CFN 콘솔에서 
 **문제 1.** Custom Resource Lambda가 어떤 분기에서도 ResponseURL에 응답을 보내지 못하면 발생하는 일은?
 
 A) 자동 성공으로 처리
-B) CFN이 최대 1시간(`ServiceTimeout` 기본값) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
-C) 자동 재시도 3회
-D) Layer로 자동 우회
+B) Layer로 자동 우회
+C) CFN이 최대 1시간(`ServiceTimeout` 기본값) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
+D) 자동 재시도 3회
 
-**정답: B**
+**정답: C**
 
 해설: CFN과 Lambda 간 비동기 응답 프로토콜의 핵심. Lambda timeout, 예외, return 누락 어떤 경로든 응답이 안 오면 CFN은 ResponseURL polling을 계속한다. 모든 try/finally 분기에 응답 보장이 필수이고, AWS는 `cfn-response` 모듈 또는 CDK Provider framework 사용을 권장한다. Stack이 묶이면 다른 변경도 막혀 운영 사고로 이어짐.
 
@@ -305,12 +305,12 @@ D) CFN이 이전 PhysicalResourceId로 Delete 호출 + 새 ID로 Create — 자�
 
 **문제 3.** CDK Provider framework의 isComplete 핸들러가 풀어주는 문제는?
 
-A) IAM 자동 생성
-B) Lambda 실행 시간 한계 — 장시간 작업(RDS 스냅샷 크로스 리전 복사, ECR 복제 등)을 Step Functions polling으로 우아하게 처리
-C) 비용 절감
-D) 자동 Drift Detection
+A) 비용 절감
+B) IAM 자동 생성
+C) 자동 Drift Detection
+D) Lambda 실행 시간 한계 — 장시간 작업(RDS 스냅샷 크로스 리전 복사, ECR 복제 등)을 Step Functions polling으로 우아하게 처리
 
-**정답: B**
+**정답: D**
 
 해설: Lambda invocation은 최대 30분(시험 문항은 옛 값 15분 기준일 수 있음)이지만 외부 자원 작업은 더 길 수 있음. onEventHandler는 작업 시작, isCompleteHandler는 주기적으로 완료 여부 확인. CDK가 Step Functions를 자동 생성해 polling 인프라를 캡슐화. queryInterval/totalTimeout으로 polling 주기와 최대 대기 시간 조절. 수동으로 Step Functions를 작성하지 않아도 되는 추상화의 가치.
 

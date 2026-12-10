@@ -195,13 +195,13 @@ S3 원본 데이터셋 · Git 커밋 해시
 
 **문제 1.** MLOps의 3대 원칙(자동화·재현성·거버넌스)과 이를 구현하는 도구의 연결로 가장 적절하지 않은 것은?
 
-A) 재현성 → CloudFormation/CDK(IaC)  
-B) 거버넌스 → Model Registry 승인 워크플로  
+A) 거버넌스 → Model Registry 승인 워크플로  
+B) 거버넌스 → CloudFront 캐싱  
 C) 자동화 → EventBridge 트리거 + CodePipeline  
-D) 거버넌스 → CloudFront 캐싱  
+D) 재현성 → CloudFormation/CDK(IaC)  
 
-**정답: D**  
-해설: CloudFront는 콘텐츠 전송 CDN으로 모델 거버넌스와 무관하다. A는 인프라 재현성, B는 승인·감사 거버넌스, C는 트리거·파이프라인 자동화로 모두 올바른 연결이다.
+**정답: B**  
+해설: CloudFront는 콘텐츠 전송 CDN으로 모델 거버넌스와 무관하다. D는 인프라 재현성, A는 승인·감사 거버넌스, C는 트리거·파이프라인 자동화로 모두 올바른 연결이다.
 
 ---
 
@@ -219,13 +219,13 @@ D) 둘 다 MWAA
 
 **문제 3.** 모델 평가 정확도가 기준 미만이면 등록을 막고, 승인된 후에는 자동으로 프로덕션까지 배포하려 한다. 올바른 구성 요소 연결은?
 
-A) ConditionStep(품질 게이트) → Registry 승인 → EventBridge → CodePipeline 배포  
+A) Data Wrangler → Ground Truth → Feature Store  
 B) Batch Transform → QuickSight → Athena  
-C) Data Wrangler → Ground Truth → Feature Store  
-D) CloudFront → S3 → SNS  
+C) CloudFront → S3 → SNS  
+D) ConditionStep(품질 게이트) → Registry 승인 → EventBridge → CodePipeline 배포  
 
-**정답: A**  
-해설: 정확도 게이트는 Pipelines의 ConditionStep, 승인은 Registry, 승인 이벤트 감지는 EventBridge, 배포는 CodePipeline이 담당하는 표준 MLOps 사슬이다. B는 분석, C는 데이터 준비/레이블링, D는 콘텐츠 전송으로 배포 자동화 흐름과 무관하다.
+**정답: D**  
+해설: 정확도 게이트는 Pipelines의 ConditionStep, 승인은 Registry, 승인 이벤트 감지는 EventBridge, 배포는 CodePipeline이 담당하는 표준 MLOps 사슬이다. B는 분석, A는 데이터 준비/레이블링, C는 콘텐츠 전송으로 배포 자동화 흐름과 무관하다.
 
 ---
 

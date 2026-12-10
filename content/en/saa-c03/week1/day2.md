@@ -201,48 +201,48 @@ Today's two pictures are IAM's 4 entities (User/Group/Role/Policy) and the polic
 
 **Question 1.** A company operates multiple AWS accounts and wants single sign-on through its corporate Okta. What is the most suitable solution?
 
-A) Create an IAM User in each account and use the same password
-B) SAML federation with Okta via IAM Identity Center (formerly AWS SSO)
-C) Share root credentials
-D) Create IAM Roles directly and distribute them to Okta users
+A) SAML federation with Okta via IAM Identity Center (formerly AWS SSO)
+B) Create IAM Roles directly and distribute them to Okta users
+C) Create an IAM User in each account and use the same password
+D) Share root credentials
 
-**Answer: B**
-Explanation: Multi-account + external IdP scenarios almost always point to IAM Identity Center. It integrates with Okta via SAML 2.0 or SCIM, and manages multi-account permissions centrally through Permission Sets. A causes credential sprawl, C heads straight into a security incident, and D is possible but Trust Policy management explodes as users grow. Identity Center simplifies multi-account operations by bundling permissions into an abstraction called Permission Sets.
+**Answer: A**
+Explanation: Multi-account + external IdP scenarios almost always point to IAM Identity Center. It integrates with Okta via SAML 2.0 or SCIM, and manages multi-account permissions centrally through Permission Sets. C causes credential sprawl, D heads straight into a security incident, and B is possible but Trust Policy management explodes as users grow. Identity Center simplifies multi-account operations by bundling permissions into an abstraction called Permission Sets.
 
 ---
 
 **Question 2.** An EC2 instance needs to access S3. What is the most secure method?
 
-A) Set the Access Key as an environment variable
+A) Use root credentials
 B) Hardcode the Access Key in the code
-C) Attach an IAM Role to the EC2 instance
-D) Use root credentials
+C) Set the Access Key as an environment variable
+D) Attach an IAM Role to the EC2 instance
 
-**Answer: C**
-Explanation: An Instance Profile (the mechanism for attaching an IAM Role to EC2) is the answer. The SDK automatically refreshes temporary credentials via IMDSv2, eliminating key rotation burden. A risks leakage, B is the fastest path to an incident (GitHub scanning bots catch it within minutes), and D is absolutely forbidden. Additionally, enforce IMDSv2 and settings like hop limit 1 to defend against SSRF as well.
+**Answer: D**
+Explanation: An Instance Profile (the mechanism for attaching an IAM Role to EC2) is the answer. The SDK automatically refreshes temporary credentials via IMDSv2, eliminating key rotation burden. C risks leakage, B is the fastest path to an incident (GitHub scanning bots catch it within minutes), and A is absolutely forbidden. Additionally, enforce IMDSv2 and settings like hop limit 1 to defend against SSRF as well.
 
 ---
 
 **Question 3.** Which of the following is correct regarding IAM policy evaluation?
 
-A) If there is even one Allow, access is unconditionally granted
-B) An explicit Deny nullifies all Allows
-C) The default is Allow
-D) Resource-based policies take precedence over Identity policies
+A) The default is Allow
+B) Resource-based policies take precedence over Identity policies
+C) If there is even one Allow, access is unconditionally granted
+D) An explicit Deny nullifies all Allows
 
-**Answer: B**
-Explanation: The core principle of IAM. Deny > Allow > Implicit Deny. A is wrong because an SCP or Permissions Boundary can block it. C is the exact opposite (fail-safe defaults). D is not a simple precedence — within the same account it's a union, and cross-account both must Allow. In the XACML standard too, deny-overrides is the most conservative combining algorithm.
+**Answer: D**
+Explanation: The core principle of IAM. Deny > Allow > Implicit Deny. C is wrong because an SCP or Permissions Boundary can block it. A is the exact opposite (fail-safe defaults). B is not a simple precedence — within the same account it's a union, and cross-account both must Allow. In the XACML standard too, deny-overrides is the most conservative combining algorithm.
 
 ---
 
 **Question 4.** Which statement about Groups is correct?
 
-A) A Group can log in
-B) A Group can be a member of another Group
-C) A Group has no credentials of its own
+A) A Group can be a member of another Group
+B) A Group has no credentials of its own
+C) A Group can log in
 D) You can issue Access Keys directly to a Group
 
-**Answer: C**
+**Answer: B**
 Explanation: A Group is a simple container with no credentials and no ability to log in. No nesting either. It's merely a grouping unit for attaching policies efficiently. Because of this, the permission model is generally a one-way "User → Group → Policy" structure; if you need a more complex hierarchy, solve it with SCPs (Organizations) or Permissions Boundaries.
 
 ---
@@ -261,13 +261,13 @@ Explanation: Cross-account requires **explicit Allows in both accounts**: the ow
 
 **Question 6.** What is the most appropriate way to enforce MFA?
 
-A) Ask users to please turn on MFA
-B) Add `aws:MultiFactorAuthPresent: true` to a policy Condition
+A) Shorten the Access Key rotation period
+B) Ask users to please turn on MFA
 C) Use MFA only for root credentials
-D) Shorten the Access Key rotation period
+D) Add `aws:MultiFactorAuthPresent: true` to a policy Condition
 
-**Answer: B**
-Explanation: A policy Condition is the answer. Use `BoolIfExists` alongside it to correctly handle sessions where the MFA key doesn't exist (service calls, etc.). A has no enforcement power, C doesn't protect regular users, and D is a key rotation policy, not MFA. Security policy must always be implemented through "technical enforcement," not "human goodwill."
+**Answer: D**
+Explanation: A policy Condition is the answer. Use `BoolIfExists` alongside it to correctly handle sessions where the MFA key doesn't exist (service calls, etc.). B has no enforcement power, C doesn't protect regular users, and A is a key rotation policy, not MFA. Security policy must always be implemented through "technical enforcement," not "human goodwill."
 
 ---
 

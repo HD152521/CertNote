@@ -104,26 +104,26 @@ aws guardduty create-detector --enable
 **문제 1.** 한 IAM 사용자가 S3 버킷 읽기 권한을 부여하는 Identity 정책을 가지고 있다. 그런데 그 사용자가 속한 조직의 SCP가 해당 S3 작업을 명시적으로 거부(Deny)하고 있다. 결과는?
 
 A) Identity 정책의 Allow가 우선해 접근 허용된다
-B) SCP의 명시적 Deny가 우선해 접근이 차단된다
-C) 둘이 충돌하므로 관리자 승인 후 결정된다
-D) 버킷 정책이 있으면 그것이 최종 결정한다
+B) 둘이 충돌하므로 관리자 승인 후 결정된다
+C) 버킷 정책이 있으면 그것이 최종 결정한다
+D) SCP의 명시적 Deny가 우선해 접근이 차단된다
 
-**정답: B**
+**정답: D**
 
-해설: IAM 정책 평가에서 **명시적 Deny는 그 어떤 Allow보다 우선**하며, SCP는 조직 전체에 씌우는 가드레일(천장)이라 계정 내 Identity 정책이 Allow를 줘도 SCP가 Deny하면 무조건 차단된다. 평가 순서는 명시적 Deny → SCP 허용 여부 → Resource/Identity 정책의 Allow(같은 계정이면 합집합) → Boundary/Session 범위 확인이다. A는 평가 순서를 거꾸로 본 오답, C는 IAM에 그런 충돌 승인 메커니즘이 없으며, D는 버킷 정책도 명시적 Deny나 SCP를 이기지 못한다. 핵심 신호: "SCP가 Deny" = 그 위 모든 Allow 무효.
+해설: IAM 정책 평가에서 **명시적 Deny는 그 어떤 Allow보다 우선**하며, SCP는 조직 전체에 씌우는 가드레일(천장)이라 계정 내 Identity 정책이 Allow를 줘도 SCP가 Deny하면 무조건 차단된다. 평가 순서는 명시적 Deny → SCP 허용 여부 → Resource/Identity 정책의 Allow(같은 계정이면 합집합) → Boundary/Session 범위 확인이다. A는 평가 순서를 거꾸로 본 오답, B는 IAM에 그런 충돌 승인 메커니즘이 없으며, C는 버킷 정책도 명시적 Deny나 SCP를 이기지 못한다. 핵심 신호: "SCP가 Deny" = 그 위 모든 Allow 무효.
 
 ---
 
 **문제 2.** 한 EC2 애플리케이션이 S3에 접근해야 한다. 보안상 가장 권장되는 방식과, 함께 적용해야 할 방어는?
 
-A) 액세스 키를 코드에 하드코딩하고 환경변수로 관리
-B) IAM Role을 인스턴스에 부여하고 IMDSv2를 강제한다
-C) 버킷을 public-read로 열어 키 없이 접근
-D) NAT Gateway를 통해 접근 권한을 우회
+A) NAT Gateway를 통해 접근 권한을 우회
+B) 액세스 키를 코드에 하드코딩하고 환경변수로 관리
+C) IAM Role을 인스턴스에 부여하고 IMDSv2를 강제한다
+D) 버킷을 public-read로 열어 키 없이 접근
 
-**정답: B**
+**정답: C**
 
-해설: EC2가 AWS API를 호출할 때는 액세스 키 하드코딩 대신 **IAM Role(인스턴스 프로파일)**을 붙여 IMDS가 임시 자격증명을 자동 제공하게 한다. 여기에 **IMDSv2를 강제**해야 SSRF 공격으로 메타데이터의 자격증명을 탈취당하는 것을 막을 수 있다 — 2019년 Capital One 사고가 정확히 IMDSv1+SSRF로 약 1억 600만 명의 데이터가 유출된 사례다. A는 키 노출 위험, C는 데이터 전체 노출, D는 권한과 무관한 네트워크 경로(NAT는 인증을 제공하지 않음)다. "EC2 → API = Role + IMDSv2"는 보안 도메인 단골 정답.
+해설: EC2가 AWS API를 호출할 때는 액세스 키 하드코딩 대신 **IAM Role(인스턴스 프로파일)**을 붙여 IMDS가 임시 자격증명을 자동 제공하게 한다. 여기에 **IMDSv2를 강제**해야 SSRF 공격으로 메타데이터의 자격증명을 탈취당하는 것을 막을 수 있다 — 2019년 Capital One 사고가 정확히 IMDSv1+SSRF로 약 1억 600만 명의 데이터가 유출된 사례다. B는 키 노출 위험, D는 데이터 전체 노출, A는 권한과 무관한 네트워크 경로(NAT는 인증을 제공하지 않음)다. "EC2 → API = Role + IMDSv2"는 보안 도메인 단골 정답.
 
 ---
 
@@ -178,14 +178,14 @@ A) KMS CMK B) CloudHSM C) Secrets Manager D) Parameter Store
 
 **문제 7.** 한 팀이 특정 악성 IP 대역(CIDR)에서 들어오는 트래픽을 서브넷 전체에서 차단하려 한다. 적절한 도구는?
 
-A) Security Group에 Deny 규칙 추가
-B) NACL에 해당 CIDR Deny 규칙 추가
+A) KMS 키 정책 수정
+B) Security Group에 Deny 규칙 추가
 C) IAM 정책으로 IP 거부
-D) KMS 키 정책 수정
+D) NACL에 해당 CIDR Deny 규칙 추가
 
-**정답: B**
+**정답: D**
 
-해설: 특정 IP를 **차단(Deny)**하려면 **NACL**을 써야 한다 — NACL은 서브넷 레벨의 stateless 필터로 Allow와 **Deny 규칙을 모두** 지원한다. **Security Group은 Allow 규칙만 가능하고 Deny가 없으므로**(A) IP 차단을 할 수 없다. IAM 정책(C)은 AWS API 권한을 다루지 네트워크 패킷을 거르지 않고, KMS 키 정책(D)은 암호화 권한과 무관하다. "IP 차단 / 광역 서브넷 차단" = NACL Deny가 정답. SG와 NACL의 Allow-only vs Deny-가능 차이는 도메인 1 핵심 구분점이다.
+해설: 특정 IP를 **차단(Deny)**하려면 **NACL**을 써야 한다 — NACL은 서브넷 레벨의 stateless 필터로 Allow와 **Deny 규칙을 모두** 지원한다. **Security Group은 Allow 규칙만 가능하고 Deny가 없으므로**(B) IP 차단을 할 수 없다. IAM 정책(C)은 AWS API 권한을 다루지 네트워크 패킷을 거르지 않고, KMS 키 정책(A)은 암호화 권한과 무관하다. "IP 차단 / 광역 서브넷 차단" = NACL Deny가 정답. SG와 NACL의 Allow-only vs Deny-가능 차이는 도메인 1 핵심 구분점이다.
 
 ---
 

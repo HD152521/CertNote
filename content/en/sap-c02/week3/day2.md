@@ -269,13 +269,13 @@ Direct Connect is the most powerful and stable method for connecting AWS and on-
 
 **Question 1.** A global bank connected its on-premises core banking system to AWS with a single DX circuit. It operates a total of 150 VPCs spanning 3 regions (us-east-1, eu-west-1, ap-northeast-1). To access all these VPCs from on-premises using private IPs:
 
-A) Create 150 Private VIFs
-B) Create 3 Private VIFs (1 per region) + Connect to VGW
-C) 1 Transit VIF + DX Gateway + Regional TGWs
-D) 1 Public VIF + 150 VPN Tunnels
+A) 1 Public VIF + 150 VPN Tunnels
+B) 1 Transit VIF + DX Gateway + Regional TGWs
+C) Create 3 Private VIFs (1 per region) + Connect to VGW
+D) Create 150 Private VIFs
 
-**Answer: C**
-Explanation: Private VIF can connect to only a single VGW (single VPC), so 150 is impossible (A, B incorrect). Public VIF is for AWS public service access, not VPC private IP access (D incorrect). Transit VIF + DXGW + TGW structure is the standard architecture for single DX circuit multi-region and multi-VPC access. DXGW is a global service that can simultaneously connect TGWs in multiple regions.
+**Answer: B**
+Explanation: Private VIF can connect to only a single VGW (single VPC), so 150 is impossible (D, C incorrect). Public VIF is for AWS public service access, not VPC private IP access (A incorrect). Transit VIF + DXGW + TGW structure is the standard architecture for single DX circuit multi-region and multi-VPC access. DXGW is a global service that can simultaneously connect TGWs in multiple regions.
 
 ---
 
@@ -293,60 +293,60 @@ Explanation: Maximum Resiliency (99.99% SLA) is AWS's highest resilience configu
 
 **Question 3.** Operating DX and Site-to-Site VPN simultaneously, DX should be preferred during normal operation. On DX failure, automatic VPN switchover should occur. How to control path priority for on-premises → AWS traffic (outbound)?
 
-A) Set DX as "Primary" in AWS console
-B) In on-premises BGP, set high Local Preference for DX path and low Local Preference for VPN path
+A) Automatically prioritized when BFD is enabled on DX
+B) Set DX as "Primary" in AWS console
 C) Add more specific CIDR to VPN route table
-D) Automatically prioritized when BFD is enabled on DX
+D) In on-premises BGP, set high Local Preference for DX path and low Local Preference for VPN path
 
-**Answer: B**
-Explanation: On-premises → AWS traffic path selection is controlled by on-premises BGP policy. Local Preference is an iBGP attribute; higher = preferred. Setting DX path to Local Pref 200 and VPN path to Local Pref 100 makes DX selected normally. On DX failure, the DX path disappears from BGP table and VPN automatically becomes active. There's no "Primary" setting option in AWS console (A incorrect). More specific CIDR is for reverse direction or subnet-specific control (C incorrect). BFD speeds up failure detection but doesn't set priority (D incorrect).
+**Answer: D**
+Explanation: On-premises → AWS traffic path selection is controlled by on-premises BGP policy. Local Preference is an iBGP attribute; higher = preferred. Setting DX path to Local Pref 200 and VPN path to Local Pref 100 makes DX selected normally. On DX failure, the DX path disappears from BGP table and VPN automatically becomes active. There's no "Primary" setting option in AWS console (B incorrect). More specific CIDR is for reverse direction or subnet-specific control (C incorrect). BFD speeds up failure detection but doesn't set priority (A incorrect).
 
 ---
 
 **Question 4.** Financial regulators require "L2-layer encryption" on DX circuits. The appropriate AWS solution is:
 
-A) IPsec VPN over DX (TLS-based)
-B) DX MACsec (IEEE 802.1AE)
+A) DX MACsec (IEEE 802.1AE)
+B) Switch to AWS PrivateLink
 C) L7 encryption via TLS 1.3 at application layer
-D) Switch to AWS PrivateLink
+D) IPsec VPN over DX (TLS-based)
 
-**Answer: B**
-Explanation: MACsec (IEEE 802.1AE) provides L2 (ethernet frame) level encryption. Supported on 10Gbps and 100Gbps Dedicated Connections. IPsec VPN over DX (A) is L3 encryption and places tunnel on top of DX, not L2. TLS is L4-L7 encryption (C incorrect). PrivateLink is a service endpoint exposure method unrelated to DX encryption (D incorrect). MACsec is not supported on 1Gbps circuits or Hosted Connections; those would use IPsec VPN over DX.
+**Answer: A**
+Explanation: MACsec (IEEE 802.1AE) provides L2 (ethernet frame) level encryption. Supported on 10Gbps and 100Gbps Dedicated Connections. IPsec VPN over DX (D) is L3 encryption and places tunnel on top of DX, not L2. TLS is L4-L7 encryption (C incorrect). PrivateLink is a service endpoint exposure method unrelated to DX encryption (B incorrect). MACsec is not supported on 1Gbps circuits or Hosted Connections; those would use IPsec VPN over DX.
 
 ---
 
 **Question 5.** To shorten BGP failover time from 180 seconds to under 1 second on a DX connection after failure:
 
-A) Adjust BGP keepalive timer to 1 second
-B) Enable BFD (Bidirectional Forwarding Detection)
-C) Bundle 2 ports with LAG
-D) Enable TGW ECMP
+A) Enable TGW ECMP
+B) Adjust BGP keepalive timer to 1 second
+C) Enable BFD (Bidirectional Forwarding Detection)
+D) Bundle 2 ports with LAG
 
-**Answer: B**
-Explanation: BFD (RFC 5880) independently exchanges hellos every 100~300ms and declares link down within 300ms on 3 consecutive failures, notifying BGP. BGP immediately switches to alternative paths. Lowering BGP keepalive to 1 second (A) speeds failover but still takes 3~5 seconds, and excessive BGP messages can increase router load. LAG (C) is port redundancy, not directly related to failover speed. TGW ECMP (D) is load balancing, unrelated to failover speed.
+**Answer: C**
+Explanation: BFD (RFC 5880) independently exchanges hellos every 100~300ms and declares link down within 300ms on 3 consecutive failures, notifying BGP. BGP immediately switches to alternative paths. Lowering BGP keepalive to 1 second (B) speeds failover but still takes 3~5 seconds, and excessive BGP messages can increase router load. LAG (D) is port redundancy, not directly related to failover speed. TGW ECMP (A) is load balancing, unrelated to failover speed.
 
 ---
 
 **Question 6.** Two on-premises data centers (Tokyo, Seoul) each have AWS DX connections. To use AWS DX backbone for direct inter-datacenter communication:
 
-A) TGW Inter-Region Peering
-B) DX SiteLink
-C) VPN Mesh between DCs
-D) AWS Cloud WAN
+A) AWS Cloud WAN
+B) TGW Inter-Region Peering
+C) DX SiteLink
+D) VPN Mesh between DCs
 
-**Answer: B**
-Explanation: SiteLink provides direct on-premises ↔ on-premises communication via AWS DX backbone between two DX Locations. Traffic is routed directly at DX infrastructure level without passing through AWS VPCs. TGW Inter-Region Peering (A) is for AWS VPC connectivity, not on-premises-to-on-premises. VPN Mesh (C) uses internet with less stable latency and bandwidth than DX backbone. Cloud WAN (D) is unified network management service for VPCs and on-premises, but SiteLink handles direct DX backbone connectivity between two on-premises sites.
+**Answer: C**
+Explanation: SiteLink provides direct on-premises ↔ on-premises communication via AWS DX backbone between two DX Locations. Traffic is routed directly at DX infrastructure level without passing through AWS VPCs. TGW Inter-Region Peering (B) is for AWS VPC connectivity, not on-premises-to-on-premises. VPN Mesh (D) uses internet with less stable latency and bandwidth than DX backbone. Cloud WAN (A) is unified network management service for VPCs and on-premises, but SiteLink handles direct DX backbone connectivity between two on-premises sites.
 
 ---
 
 **Question 7.** An enterprise transfers 100TB of large-scale ML training data from on-premises to S3 over a single 10Gbps DX circuit. To maximize transfer efficiency:
 
-A) Set up a Public VIF + upload in parallel with S3 Multipart Upload
-B) Use Snowball Edge for physical transfer
+A) Use Snowball Edge for physical transfer
+B) Access S3 via TGW
 C) Public VIF alone is sufficient, optimization unnecessary
-D) Access S3 via TGW
+D) Set up a Public VIF + upload in parallel with S3 Multipart Upload
 
-**Answer: A**
-Explanation: S3 is accessible via Public VIF through DX (jumbo frames are not supported on public VIFs). S3 Multipart Upload splits large files into parallel chunks for transfer, maximizing throughput. Snowball Edge (B) is for scenarios where no internet connectivity exists or DX bandwidth is insufficient, comparing whether physical shipment is faster. 100TB over 10Gbps takes approximately 22 hours (theoretical), requiring comparison with Snowball shipping time. TGW transit (D) limits MTU to 8500 and adds unnecessary hops.
+**Answer: D**
+Explanation: S3 is accessible via Public VIF through DX (jumbo frames are not supported on public VIFs). S3 Multipart Upload splits large files into parallel chunks for transfer, maximizing throughput. Snowball Edge (A) is for scenarios where no internet connectivity exists or DX bandwidth is insufficient, comparing whether physical shipment is faster. 100TB over 10Gbps takes approximately 22 hours (theoretical), requiring comparison with Snowball shipping time. TGW transit (B) limits MTU to 8500 and adds unnecessary hops.
 
 ---

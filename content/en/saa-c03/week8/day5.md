@@ -92,78 +92,78 @@ Before working the scenario questions, let's flag the five security anti-pattern
 **Question 1.** A mobile game went global and then got hit by a DDoS attack. CloudFront traffic spiked to 200x normal, and the AWS bill came in $80,000 higher than expected. The company wants a refund for the extra cost in future incidents like this. What is the most suitable solution?
 
 A) Leave the already-free Shield Standard as is and just watch for cost spikes with a CloudWatch billing alarm
-B) Subscribe to Shield Advanced ($3,000/month + Cost Protection)
+B) Use Route 53 health checks + failover to divert traffic to a standby region and spread the load
 C) Disable the CloudFront distribution during the attack to block traffic and reduce origin costs
-D) Use Route 53 health checks + failover to divert traffic to a standby region and spread the load
+D) Subscribe to Shield Advanced ($3,000/month + Cost Protection)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: One of Shield Advanced's biggest values is **Cost Protection**. AWS refunds the ELB/CloudFront/Route 53/EC2 scale-out costs caused by a DDoS attack, so it prevents bill shock. Standard (A) has no cost protection, and C and D aren't protection solutions at all. Shield Advanced is subscribed at the account level (not per workload) and comes with a 24/7 DDoS Response Team and automatic L7 mitigation.
+Explanation: One of Shield Advanced's biggest values is **Cost Protection**. AWS refunds the ELB/CloudFront/Route 53/EC2 scale-out costs caused by a DDoS attack, so it prevents bill shock. Standard (A) has no cost protection, and C and B aren't protection solutions at all. Shield Advanced is subscribed at the account level (not per workload) and comes with a 24/7 DDoS Response Team and automatic L7 mitigation.
 
 ---
 
 **Question 2.** A fintech company, pursuing PCI DSS compliance, was required to have "key material that not even AWS employees can access, with FIPS 140-2 Level 3 certification under the company's own name." What is the most suitable key store?
 
-A) KMS Customer Managed Key — uses a FIPS 140-2 Level 3 module on top of a multi-tenant HSM, but AWS-attested, with access control via key policy
-B) Store the key material in Secrets Manager and protect it with auto rotation + KMS envelope encryption
+A) Store the key material in Secrets Manager and protect it with auto rotation + KMS envelope encryption
+B) Encrypt with Parameter Store SecureString + a KMS CMK to block AWS employee access
 C) CloudHSM (single-tenant FIPS 140-2 Level 3, customer-attested)
-D) Encrypt with Parameter Store SecureString + a KMS CMK to block AWS employee access
+D) KMS Customer Managed Key — uses a FIPS 140-2 Level 3 module on top of a multi-tenant HSM, but AWS-attested, with access control via key policy
 
 **Answer: C**
 
-Explanation: CloudHSM is single-tenant, key material is inaccessible even to AWS employees, and its FIPS 140-2 Level 3 certification is issued under the customer's own name. KMS CMK (A) also runs on a FIPS L3 HSM, but it's multi-tenant and AWS-attested, so it doesn't meet this requirement. When the compliance requirement explicitly says "no AWS employee access + under the customer's name," CloudHSM is the only answer. In general a KMS CMK is enough, but in some heavily regulated environments CloudHSM is mandatory.
+Explanation: CloudHSM is single-tenant, key material is inaccessible even to AWS employees, and its FIPS 140-2 Level 3 certification is issued under the customer's own name. KMS CMK (D) also runs on a FIPS L3 HSM, but it's multi-tenant and AWS-attested, so it doesn't meet this requirement. When the compliance requirement explicitly says "no AWS employee access + under the customer's name," CloudHSM is the only answer. In general a KMS CMK is enough, but in some heavily regulated environments CloudHSM is mandatory.
 
 ---
 
 **Question 3.** A company wants to auto-rotate the admin password of an RDS Aurora PostgreSQL database every 90 days, with zero downtime during rotation. What is the most suitable solution?
 
 A) Store the password in Parameter Store SecureString + a Lambda triggered by a 90-day cron that changes the RDS password directly
-B) Secrets Manager + the AWS-provided RDS rotation Lambda + a 90-day schedule
-C) Store the password as an object in CloudHSM + KMS envelope encryption + a documented manual rotation procedure every 90 days
-D) Inject the password into an EC2 instance's env vars + run an Ansible playbook via cron to refresh it every 90 days
+B) Inject the password into an EC2 instance's env vars + run an Ansible playbook via cron to refresh it every 90 days
+C) Secrets Manager + the AWS-provided RDS rotation Lambda + a 90-day schedule
+D) Store the password as an object in CloudHSM + KMS envelope encryption + a documented manual rotation procedure every 90 days
 
-**Answer: B**
+**Answer: C**
 
-Explanation: For RDS / Aurora / Redshift / DocumentDB, Secrets Manager lets you use the AWS-provided rotation Lambda template as-is. Across the 4-step lifecycle (createSecret → setSecret → testSecret → finishSecret), AWSCURRENT is only promoted after testSecret succeeds, guaranteeing zero-downtime rotation. DB connections that are already open are not dropped by the rotation. A and D require you to implement the dual-credential pattern yourself, which is risky. C isn't rotation-automated.
+Explanation: For RDS / Aurora / Redshift / DocumentDB, Secrets Manager lets you use the AWS-provided rotation Lambda template as-is. Across the 4-step lifecycle (createSecret → setSecret → testSecret → finishSecret), AWSCURRENT is only promoted after testSecret succeeds, guaranteeing zero-downtime rotation. DB connections that are already open are not dropped by the rotation. A and B require you to implement the dual-credential pattern yourself, which is risky. D isn't rotation-automated.
 
 ---
 
 **Question 4.** A company's SPA web app needs to temporarily grant authenticated users permission to upload images directly to S3. What is the most suitable authentication/authorization flow?
 
-A) User Pool alone + call S3 with the JWT
-B) Log in via Cognito User Pool → JWT → Identity Pool → STS AssumeRoleWithWebIdentity → S3 PUT with temporary credentials
+A) Log in via Cognito User Pool → JWT → Identity Pool → STS AssumeRoleWithWebIdentity → S3 PUT with temporary credentials
+B) User Pool alone + call S3 with the JWT
 C) Bake an IAM user key into the SPA
 D) Public Write via an S3 bucket policy
 
-**Answer: B**
+**Answer: A**
 
-Explanation: For a mobile app or SPA to call the S3 API directly, it needs IAM credentials capable of SigV4 signing, and Cognito Identity Pool issues these via STS AssumeRoleWithWebIdentity. Handling user authentication with the User Pool and passing the JWT to the Identity Pool is the standard flow. A can't call AWS APIs with a JWT alone. C is the worst for security. D leads straight to a data breach.
+Explanation: For a mobile app or SPA to call the S3 API directly, it needs IAM credentials capable of SigV4 signing, and Cognito Identity Pool issues these via STS AssumeRoleWithWebIdentity. Handling user authentication with the User Pool and passing the JWT to the Identity Pool is the standard flow. B can't call AWS APIs with a JWT alone. C is the worst for security. D leads straight to a data breach.
 
 ---
 
 **Question 5.** A company wants to allow sign-up only with a corporate-domain email (`@mycompany.com`), and after sign-up, automatically sync user info to its own DynamoDB. What is the most suitable solution?
 
-A) PreSignUp Lambda Trigger (domain validation) + PostConfirmation Lambda Trigger (DDB replication)
-B) Validate the email domain with a regex in the API backend's sign-up handler, and write to DynamoDB directly after a successful sign-up
-C) Attach an IAM policy to a User Pool group to allow only the `@mycompany.com` domain and grant DDB access
-D) Check the domain in the Identity Pool's authentication rules and invoke a DDB-sync Lambda via an STS Role
+A) Validate the email domain with a regex in the API backend's sign-up handler, and write to DynamoDB directly after a successful sign-up
+B) Check the domain in the Identity Pool's authentication rules and invoke a DDB-sync Lambda via an STS Role
+C) PreSignUp Lambda Trigger (domain validation) + PostConfirmation Lambda Trigger (DDB replication)
+D) Attach an IAM policy to a User Pool group to allow only the `@mycompany.com` domain and grant DDB access
 
-**Answer: A**
+**Answer: C**
 
-Explanation: Cognito User Pool Lambda Triggers are the standard mechanism for inserting custom code at each stage of the login flow. PreSignUp is called right before sign-up, so it can validate the domain and block it by throwing an exception; PostConfirmation is called after email/SMS verification completes, used for DDB replication or sending a welcome email. B is possible but hard to integrate into the sign-up flow. C and D are unrelated to the scenario.
+Explanation: Cognito User Pool Lambda Triggers are the standard mechanism for inserting custom code at each stage of the login flow. PreSignUp is called right before sign-up, so it can validate the domain and block it by throwing an exception; PostConfirmation is called after email/SMS verification completes, used for DDB replication or sending a welcome email. A is possible but hard to integrate into the sign-up flow. D and B are unrelated to the scenario.
 
 ---
 
 **Question 6.** A company wants to automatically detect which objects in an S3 bucket contain PII such as credit card numbers or national ID numbers, and when found, immediately quarantine them and alert SecOps. What is the most suitable solution?
 
-A) Turn on GuardDuty's S3 Protection, receive findings via EventBridge, quarantine the object with Lambda, and alert via SNS
-B) Macie + EventBridge → Lambda (move the object to a quarantine bucket) + SNS (SecOps)
+A) Macie + EventBridge → Lambda (move the object to a quarantine bucket) + SNS (SecOps)
+B) Evaluate whether objects contain PII with a Config Rule, and alert SecOps via SNS on non-compliance
 C) Scan bucket objects with Inspector v2 to find PII, receive findings via Lambda, and quarantine
-D) Evaluate whether objects contain PII with a Config Rule, and alert SecOps via SNS on non-compliance
+D) Turn on GuardDuty's S3 Protection, receive findings via EventBridge, quarantine the object with Lambda, and alert via SNS
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Macie is the only service that analyzes S3 object content with ML and automatically classifies over 100 PII patterns. Findings are published to EventBridge, so automated quarantine via Lambda + SNS alerting is possible. GuardDuty (A) is behavior-based threat detection, not content classification. Inspector (C) is vulnerability scanning, and Config (D) is configuration evaluation.
+Explanation: Macie is the only service that analyzes S3 object content with ML and automatically classifies over 100 PII patterns. Findings are published to EventBridge, so automated quarantine via Lambda + SNS alerting is possible. GuardDuty (D) is behavior-based threat detection, not content classification. Inspector (C) is vulnerability scanning, and Config (B) is configuration evaluation.
 
 ---
 
@@ -182,14 +182,14 @@ Explanation: Inspector v2 collects a package inventory via the SSM Agent and aut
 
 **Question 8.** A SaaS company wants employees to log into its SaaS with the company's internal Okta SSO. It wants to keep the user directory in Cognito itself, but password management should be handled by Okta. What is the most suitable configuration?
 
-A) Integrate with IAM Identity Center
-B) Cognito User Pool + register Okta as an external SAML IdP + attribute mapping
-C) Cognito Identity Pool alone
-D) AD Connector
+A) AD Connector
+B) Cognito Identity Pool alone
+C) Integrate with IAM Identity Center
+D) Cognito User Pool + register Okta as an external SAML IdP + attribute mapping
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The enterprise SSO scenario for B2B SaaS almost always answers to "User Pool + external SAML IdP." You delegate authentication with an Okta SAML AuthnRequest, and map the attributes in the SAML Assertion that Okta returns to Cognito user attributes. IAM Identity Center (A) is for employees SSO-ing into the AWS console/CLI, not for authenticating external app users. C can't stand alone because it has no user directory.
+Explanation: The enterprise SSO scenario for B2B SaaS almost always answers to "User Pool + external SAML IdP." You delegate authentication with an Okta SAML AuthnRequest, and map the attributes in the SAML Assertion that Okta returns to Cognito user attributes. IAM Identity Center (C) is for employees SSO-ing into the AWS console/CLI, not for authenticating external app users. B can't stand alone because it has no user directory.
 
 ---
 
@@ -197,25 +197,25 @@ Explanation: The enterprise SSO scenario for B2B SaaS almost always answers to "
 
 A) A separate CMK + separate secret in each region + manual sync
 B) KMS Multi-Region Keys + Secrets Manager Replication
-C) CloudHSM multi-region
-D) Parameter Store + Lambda sync
+C) Parameter Store + Lambda sync
+D) CloudHSM multi-region
 
 **Answer: B**
 
-Explanation: KMS Multi-Region Keys (launched June 2021) synchronously replicate the same key material across multiple regions while exposing it under the same keyId (prefix `mrk-`). A CRR replica is immediately decryptable. Secrets Manager Replication also automatically propagates source rotations to replicas, so the secret stays in sync across both regions at all times. A and D carry the burden and failure risk of manual sync, and C — multi-region CloudHSM — is very complex and expensive.
+Explanation: KMS Multi-Region Keys (launched June 2021) synchronously replicate the same key material across multiple regions while exposing it under the same keyId (prefix `mrk-`). A CRR replica is immediately decryptable. Secrets Manager Replication also automatically propagates source rotations to replicas, so the secret stays in sync across both regions at all times. A and C carry the burden and failure risk of manual sync, and D — multi-region CloudHSM — is very complex and expensive.
 
 ---
 
 **Question 10.** A company wants to, in front of a global web service, automatically block OWASP Top 10 attacks, classify bot traffic, block anything over 2,000 requests per IP in 5 minutes, and block all countries except South Korea, the US, and Japan. What is the most suitable configuration?
 
-A) Shield Standard only
-B) CloudFront + WAF Web ACL (AWS Managed Rules CommonRuleSet + Bot Control + Rate-based Rule + Geo Match Rule)
+A) Security Group + NACL
+B) Shield Standard only
 C) Network Firewall
-D) Security Group + NACL
+D) CloudFront + WAF Web ACL (AWS Managed Rules CommonRuleSet + Bot Control + Rate-based Rule + Geo Match Rule)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A WAFv2 Web ACL evaluates multiple rules in priority order — you can bundle AWS Managed Rules (OWASP), Bot Control (bot classification), a Rate-based Rule (per-IP rate limiting), and a Geo Match Statement (country blocking) all into one Web ACL. Attach it to CloudFront and inspection happens at the edge, greatly reducing origin load. Shield (A) is L3/L4 DDoS, and Network Firewall (C) and SG/NACL (D) aren't tools for blocking L7 application attacks.
+Explanation: A WAFv2 Web ACL evaluates multiple rules in priority order — you can bundle AWS Managed Rules (OWASP), Bot Control (bot classification), a Rate-based Rule (per-IP rate limiting), and a Geo Match Statement (country blocking) all into one Web ACL. Attach it to CloudFront and inspection happens at the edge, greatly reducing origin load. Shield (B) is L3/L4 DDoS, and Network Firewall (C) and SG/NACL (A) aren't tools for blocking L7 application attacks.
 
 ---
 

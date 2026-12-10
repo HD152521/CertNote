@@ -122,15 +122,15 @@ D) AWS Snowball만 사용
 
 A) MGN으로 DB 서버 리호스트
 
-B) DMS + Schema Conversion Tool(SCT)
+B) RDS Oracle로 Rehost 후 종료
 
-C) RDS Oracle로 Rehost 후 종료
+C) Snowball로 덤프 운송
 
-D) Snowball로 덤프 운송
+D) DMS + Schema Conversion Tool(SCT)
 
-**정답: B**
+**정답: D**
 
-해설: 이종 엔진 간 전환(Oracle→PostgreSQL)은 **Refactor/Replatform**이며, 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. C는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. D는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이종 엔진 전환 + 스키마 변환"은 DMS+SCT의 직답이다.
+해설: 이종 엔진 간 전환(Oracle→PostgreSQL)은 **Refactor/Replatform**이며, 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. B는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. C는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이종 엔진 전환 + 스키마 변환"은 DMS+SCT의 직답이다.
 
 ---
 
@@ -168,33 +168,33 @@ D) 각 VPC에 NACL로 상대 CIDR 차단
 
 **문제 6.** 온프레와 AWS를 Direct Connect로 연결하되, DX 회선 장애 시 1초 이내에 백업 VPN으로 자동 전환되어야 한다. 가장 적합한 구성은?
 
-A) 단일 DX + 수동 페일오버
+A) DX 2회선 + VPN 백업 + BGP에 BFD 활성화
 
-B) DX 2회선 + VPN 백업 + BGP에 BFD 활성화
+B) 단일 DX + 수동 페일오버
 
-C) VPN만 2개 구성
+C) Internet Gateway 경유 라우팅
 
-D) Internet Gateway 경유 라우팅
+D) VPN만 2개 구성
 
-**정답: B**
+**정답: A**
 
-해설: 고가용 하이브리드는 서로 다른 DX 로케이션의 **DX 2회선 + VPN 백업**으로 이중화하고, **BGP**로 동적 라우팅을 구성한다. 평소엔 AS-PATH가 짧은 DX가 우선되고 장애 시 VPN으로 수렴한다. 기본 BGP 홀드타임(수십 초) 대신 **BFD(RFC 5880)**를 켜면 1초 이내에 링크 단절을 감지해 페일오버를 가속한다. A는 SPOF이고 수동 전환은 느리다. C는 DX의 일관된 저지연·고대역폭을 포기한다. D는 전용 회선이 아니라 일관된 성능·보안을 보장하지 못한다. 함정: "1초 이내 빠른 전환"은 BGP + BFD다.
+해설: 고가용 하이브리드는 서로 다른 DX 로케이션의 **DX 2회선 + VPN 백업**으로 이중화하고, **BGP**로 동적 라우팅을 구성한다. 평소엔 AS-PATH가 짧은 DX가 우선되고 장애 시 VPN으로 수렴한다. 기본 BGP 홀드타임(수십 초) 대신 **BFD(RFC 5880)**를 켜면 1초 이내에 링크 단절을 감지해 페일오버를 가속한다. B는 SPOF이고 수동 전환은 느리다. D는 DX의 일관된 저지연·고대역폭을 포기한다. C는 전용 회선이 아니라 일관된 성능·보안을 보장하지 못한다. 함정: "1초 이내 빠른 전환"은 BGP + BFD다.
 
 ---
 
 **문제 7.** 6개월 데드라인으로 온프레 Oracle 100TB를 옮겨야 한다. 핵심 분석 DB만 Aurora로 재설계하고 나머지는 빠르게 옮긴 뒤 클라우드에서 점진 최적화하려 한다. 가장 적합한 전략 조합은?
 
-A) 모든 DB를 처음부터 Aurora로 Refactor
+A) 전부 Snowball로 운송 후 EC2에 수동 복원
 
 B) 나머지는 RDS Oracle로 Rehost, 핵심 분석 DB만 DMS+SCT로 Refactor
 
-C) 전부 Snowball로 운송 후 EC2에 수동 복원
+C) 전부 Retain (보류)
 
-D) 전부 Retain (보류)
+D) 모든 DB를 처음부터 Aurora로 Refactor
 
 **정답: B**
 
-해설: 시간 제약이 있으면 Pro의 정석은 **"우선 빠르게 옮기고(Rehost) 클라우드 위에서 점진 최적화(Replatform/Refactor)"**다. 100TB 전체를 처음부터 Aurora로 Refactor하면 스키마 변환·앱 수정·테스트에 수개월이 걸려 데드라인을 못 맞춘다. 따라서 대부분은 RDS Oracle로 Rehost해 빠르게 이전하고, 비즈니스 가치가 높은 핵심 분석 DB만 골라 DMS+SCT로 Refactor하는 혼합이 최적이다. A는 데드라인 리스크가 크다. C는 수동 복원이라 비효율·고위험이다. D는 마이그레이션을 안 하는 것이다. 함정: "데드라인 + 점진 최적화"는 Rehost 먼저, 선택적 Refactor다.
+해설: 시간 제약이 있으면 Pro의 정석은 **"우선 빠르게 옮기고(Rehost) 클라우드 위에서 점진 최적화(Replatform/Refactor)"**다. 100TB 전체를 처음부터 Aurora로 Refactor하면 스키마 변환·앱 수정·테스트에 수개월이 걸려 데드라인을 못 맞춘다. 따라서 대부분은 RDS Oracle로 Rehost해 빠르게 이전하고, 비즈니스 가치가 높은 핵심 분석 DB만 골라 DMS+SCT로 Refactor하는 혼합이 최적이다. D는 데드라인 리스크가 크다. A는 수동 복원이라 비효율·고위험이다. C는 마이그레이션을 안 하는 것이다. 함정: "데드라인 + 점진 최적화"는 Rehost 먼저, 선택적 Refactor다.
 
 ---
 
