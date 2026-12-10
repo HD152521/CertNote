@@ -32,8 +32,8 @@
   --warning: #d97706;
   --danger: #dc2626;
   /* 텍스트 전용 토큰: 작은 글씨(10~14px)에 쓰는 색. 라이트에서는 흰색·#fafafa·옅은 틴트 위에서 4.5:1 이상(globals.contrast.test.ts 가 검증).
-     --fg-faint/--success/--warning 은 테두리·배경·아이콘용으로 그대로 둔다. 다크는 기존 값이 이미 충분해 같은 값을 쓴다. */
-  --faint-text: #737373;
+     --fg-faint/--success/--warning 은 테두리·배경·아이콘용으로 그대로 둔다. 다크는 --fg-faint 와 같은 값(전 면 4.5:1 이상)을 쓴다. */
+  --faint-text: #6e6e6e;
   --success-text: #166534;
   --warning-text: #b45309;
   --code-bg: #f5f5f5;
@@ -48,7 +48,7 @@
   --bg-elevated: #161616;
   --fg: #f5f5f5;
   --fg-muted: #a3a3a3;
-  --fg-faint: #7a7a7a; /* 배경(#0a0a0a~#161616) 대비 약 4:1 이상. 예전 #525252 는 약 2.4:1 이라 라벨이 안 보였다 */
+  --fg-faint: #8c8c8c; /* 모든 다크 면(#0a0a0a~#262626) 위에서 4.5:1 이상(globals.contrast.test.ts). muted(#a3a3a3)보다는 어둡게 유지해 위계를 지킨다. 예전 #525252 는 2.4:1, #7a7a7a 는 #161616 위 4.22:1 이었다 */
   --border: #262626;
   --border-strong: #404040;
   --accent: #2dd4bf;
@@ -56,7 +56,7 @@
   --success: #22c55e;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --faint-text: #7a7a7a;
+  --faint-text: #8c8c8c;
   --success-text: #22c55e;
   --warning-text: #f59e0b;
   --code-bg: #161616;

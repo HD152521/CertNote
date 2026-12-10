@@ -66,7 +66,7 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
             className={cn('flex w-full min-w-0 items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99]',
               graded ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md',
               toneFor(graded, isAnswer, isPicked))}>
-            <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-[11px] font-semibold transition-shadow',
+            <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-xs font-semibold transition-shadow',
               multi ? 'rounded-md' : 'rounded-full',
               isPicked && 'choice-pop',
               isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>

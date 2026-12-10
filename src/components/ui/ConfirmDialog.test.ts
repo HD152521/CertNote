@@ -92,4 +92,25 @@ describe('ConfirmDialog', () => {
     act(() => { ok.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
+
+  test('열려 있는 동안 body 스크롤을 잠그고 닫히면 원래 값으로 되돌린다', () => {
+    document.body.style.overflow = 'scroll';
+    render(true);
+    expect(document.body.style.overflow).toBe('hidden');
+    render(false);
+    expect(document.body.style.overflow).toBe('scroll');
+    document.body.style.overflow = '';
+  });
+
+  test('언마운트돼도 스크롤 잠금이 남지 않는다', () => {
+    render(true);
+    act(() => root.unmount());
+    expect(document.body.style.overflow).toBe('');
+    root = createRoot(host);
+  });
+
+  test('바깥 막은 하단 safe-area 패딩을 갖는다', () => {
+    render(true);
+    expect(dialog()!.parentElement!.className).toContain('env(safe-area-inset-bottom)');
+  });
 });

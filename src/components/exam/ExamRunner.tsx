@@ -422,7 +422,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           className="question-in relative scroll-mt-32 overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-[0_1px_0_rgb(255_255_255_/_0.04)_inset,0_24px_48px_-16px_rgb(0_0_0_/_0.55)] sm:p-6">
           <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
           <div className="mb-4 flex items-start justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-wider text-accent">
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
               {certLabel(q.slug)} · {q.domainLabel ?? q.domain}
             </span>
@@ -561,7 +561,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           return (
             <li key={`${it.questionId}-${i}`} className="rounded-lg border border-border bg-bg-elevated p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <Link href={lang === 'en' ? `/en/${it.slug}` : `/${DEFAULT_CATEGORY}/${it.slug}`} className="font-mono text-[11px] uppercase tracking-wider text-faint-text hover:text-fg">{certLabel(it.slug)} · {it.domainLabel ?? it.domain}</Link>
+                <Link href={lang === 'en' ? `/en/${it.slug}` : `/${DEFAULT_CATEGORY}/${it.slug}`} className="font-mono text-xs uppercase tracking-wider text-faint-text hover:text-fg">{certLabel(it.slug)} · {it.domainLabel ?? it.domain}</Link>
                 <span className={cn('flex h-5 w-5 items-center justify-center rounded-full text-xs', it.correct ? 'bg-success/15 text-success-text' : 'bg-danger/15 text-danger')}>{it.correct ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}</span>
               </div>
               <p className="mb-3 font-medium leading-relaxed text-fg whitespace-pre-wrap"><InlineMd text={it.prompt} /></p>
@@ -572,10 +572,10 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                   return (
                     <li key={c.label} className={cn('flex items-start gap-2 rounded-md border px-2.5 py-1.5 text-sm',
                       isAnswer ? 'border-success/40 bg-success/5 text-fg' : isPicked ? 'border-danger/40 bg-danger/5 text-fg' : 'border-border text-fg-muted')}>
-                      <span className="mt-0.5 font-mono text-[10px] text-faint-text">{c.label}</span>
+                      <span className="mt-0.5 font-mono text-xs text-faint-text">{c.label}</span>
                       <span className="flex-1 leading-relaxed"><InlineMd text={c.text} /></span>
-                      {isAnswer && <span className="text-[10px] text-success-text">{lang === 'en' ? 'Correct' : '정답'}</span>}
-                      {isPicked && !isAnswer && <span className="text-[10px] text-danger">{lang === 'en' ? 'Your Answer' : '내 선택'}</span>}
+                      {isAnswer && <span className="text-xs text-success-text">{lang === 'en' ? 'Correct' : '정답'}</span>}
+                      {isPicked && !isAnswer && <span className="text-xs text-danger">{lang === 'en' ? 'Your Answer' : '내 선택'}</span>}
                     </li>
                   );
                 })}

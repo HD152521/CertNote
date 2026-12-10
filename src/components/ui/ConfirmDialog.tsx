@@ -28,6 +28,9 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel,
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     cancelRef.current?.focus();
+    // 열려 있는 동안 뒤 페이지가 스크롤되지 않게 잠근다. 닫힐 때 원래 값으로 되돌린다.
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -55,13 +58,14 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel,
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
+      document.body.style.overflow = prevOverflow;
       opener?.focus?.();
     };
   }, [open]);
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 [padding-bottom:max(1rem,env(safe-area-inset-bottom))] sm:items-center"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div ref={boxRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId}
         className="w-full max-w-sm rounded-xl border border-border bg-bg-elevated p-5 shadow-elevated">
