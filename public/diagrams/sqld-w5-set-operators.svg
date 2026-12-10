@@ -15,7 +15,8 @@
 <circle cx="128" cy="128" r="30" fill="#8ddb8c" fill-opacity=".3" stroke="#f0a35e" stroke-opacity=".7"/>
 <text class="lbl" x="62" y="132">A</text>
 <text class="lbl" x="143" y="132">B</text>
-<text class="m" x="102.5" y="188">A∪B — 둘 중 하나라도 있으면 포함(중복 제거)</text>
+<text class="m" x="102.5" y="182">A∪B — 둘 중 하나라도</text>
+<text class="m" x="102.5" y="196">있으면 포함(중복 제거)</text>
 
 <!-- Panel 2: UNION ALL -->
 <text class="h" x="273.5" y="38">UNION ALL</text>
@@ -24,7 +25,9 @@
 <text class="lbl" x="239" y="132">A</text>
 <text class="lbl" x="308" y="132">B</text>
 <text class="h" x="273.5" y="136" style="font-size:16px">+</text>
-<text class="m" x="273.5" y="188">두 결과를 그대로 이어 붙임(중복·겹침 그대로 유지)</text>
+<text class="m" x="273.5" y="182">두 결과를 그대로</text>
+<text class="m" x="273.5" y="196">이어 붙임</text>
+<text class="m" x="273.5" y="210">(중복·겹침 그대로 유지)</text>
 
 <!-- Panel 3: INTERSECT (lens via clipPath) -->
 <defs>
@@ -36,7 +39,8 @@
 <circle cx="419" cy="128" r="30" fill="#8ddb8c" fill-opacity=".55" clip-path="url(#clipB3)"/>
 <text class="lbl" x="404" y="132">A</text>
 <text class="lbl" x="485" y="132">B</text>
-<text class="m" x="444.5" y="188">A∩B — 양쪽 모두에 있는 겹치는 부분만</text>
+<text class="m" x="444.5" y="182">A∩B — 양쪽 모두에 있는</text>
+<text class="m" x="444.5" y="196">겹치는 부분만</text>
 
 <!-- Panel 4: MINUS (A - B via mask) -->
 <defs>
@@ -51,5 +55,7 @@
 <circle cx="600" cy="128" r="30" fill="#8ddb8c" fill-opacity=".55" mask="url(#maskNotB4)"/>
 <text class="lbl" x="585" y="132">A</text>
 <text class="lbl" x="666" y="132">B</text>
-<text class="m" x="615.5" y="188">A에서 B와 겹치는 부분을 뺀 나머지(순서 바꾸면 결과도 바뀐다)</text>
+<text class="m" x="615.5" y="182">A에서 B와 겹치는</text>
+<text class="m" x="615.5" y="196">부분을 뺀 나머지</text>
+<text class="m" x="615.5" y="210">(순서를 바꾸면 결과도 바뀜)</text>
 </svg>
