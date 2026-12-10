@@ -104,15 +104,15 @@ CloudTrail은 "AWS에서 모든 것은 API 호출"이라는 근본 구조 덕에
 
 **문제 1.** S3 버킷에서 특정 객체를 *누가, 언제* 다운로드(GetObject)했는지 추적하려 한다. CloudTrail 기본 설정으로 가능한가?
 
-A) 가능하다 — Management Events로 자동 기록된다
+A) X-Ray로 추적한다
 
-B) 불가능 — Data Events를 명시적으로 활성화해야 하며 추가 비용이 든다
+B) CloudWatch Logs를 켜면 된다
 
-C) CloudWatch Logs를 켜면 된다
+C) 가능하다 — Management Events로 자동 기록된다
 
-D) X-Ray로 추적한다
+D) 불가능 — Data Events를 명시적으로 활성화해야 하며 추가 비용이 든다
 
-**정답: B**
+**정답: D**
 
 해설: S3 GetObject는 **데이터 플레인** 작업(Data Event)이라 기본 비활성이다. 초당 수만 건씩 일어나는 데이터 접근을 전부 기록하면 로그가 폭발하므로 AWS가 기본 끔으로 둔다. 객체 접근 추적이 필요하면 **Data Events를 명시적으로 활성화**해야 하고 추가 비용이 발생한다. 반면 "버킷 정책을 누가 바꿨나"(`PutBucketPolicy`)는 컨트롤 플레인(Management Event)이라 기본 기록된다. 이 컨트롤/데이터 플레인 구분이 기본값 차이의 핵심이다.
 
@@ -120,15 +120,15 @@ D) X-Ray로 추적한다
 
 **문제 2.** CloudTrail의 "기본 90일 보존"에 대한 가장 정확한 설명은?
 
-A) 모든 CloudTrail 로그는 90일 후 영구 삭제된다
+A) Data Events만 90일 보존된다
 
-B) Event History(콘솔 조회 캐시)가 90일이며, 영구 보존은 Trail로 S3에 적재해야 한다
+B) 90일 후 자동으로 CloudTrail Lake로 이동한다
 
-C) Data Events만 90일 보존된다
+C) 모든 CloudTrail 로그는 90일 후 영구 삭제된다
 
-D) 90일 후 자동으로 CloudTrail Lake로 이동한다
+D) Event History(콘솔 조회 캐시)가 90일이며, 영구 보존은 Trail로 S3에 적재해야 한다
 
-**정답: B**
+**정답: D**
 
 해설: 90일은 별도 설정 없이 켜져 있는 **Event History**(최근 Management Events 조회 캐시)의 보존 기간이지 "로그가 사라진다"는 뜻이 아니다. 영구 보존·컴플라이언스가 필요하면 **Trail**을 만들어 S3로 무제한 적재하거나, CloudTrail Lake(7일~10년)를 쓴다. "90일 너머의 감사"가 보이면 Trail → S3 또는 Lake가 정답이다.
 
@@ -138,13 +138,13 @@ D) 90일 후 자동으로 CloudTrail Lake로 이동한다
 
 A) 완전히 다른 별개 서비스다
 
-B) EventBridge는 CloudWatch Events의 상위 호환 진화형(리브랜딩+확장)이다
+B) EventBridge는 X-Ray의 일부다
 
-C) CloudWatch Events가 더 신형이다
+C) EventBridge는 CloudWatch Events의 상위 호환 진화형(리브랜딩+확장)이다
 
-D) EventBridge는 X-Ray의 일부다
+D) CloudWatch Events가 더 신형이다
 
-**정답: B**
+**정답: C**
 
 해설: 2016년 CloudWatch Events로 시작한 기능이 2019년 **EventBridge**로 리브랜딩되며 SaaS 파트너 이벤트·커스텀 버스 등이 추가돼 독립 서비스로 격상됐다. 옛 CloudWatch Events API는 여전히 작동하지만 EventBridge가 그 상위 집합이다. 따라서 "같은 서비스, EventBridge가 업그레이드 버전"이 정답이다.
 
@@ -152,17 +152,17 @@ D) EventBridge는 X-Ray의 일부다
 
 **문제 4.** EventBridge가 SNS와 구별되는 결정적 특징은?
 
-A) EventBridge가 더 빠르다
+A) SNS는 Lambda를 호출할 수 없다
 
 B) EventBridge는 이벤트 내용을 검사해 조건에 맞는 대상으로만 보내는 콘텐츠 기반 라우팅을 한다
 
-C) SNS는 Lambda를 호출할 수 없다
+C) EventBridge가 더 빠르다
 
 D) EventBridge는 무료다
 
 **정답: B**
 
-해설: SNS는 주제를 구독한 모두에게 같은 메시지를 뿌리는 단순 발행-구독이다. **EventBridge**는 이벤트 *내용*을 패턴(`source`, `detail-type`, `numeric` 비교 등)으로 검사해 조건에 맞는 대상으로만 라우팅하는 **콘텐츠 기반 라우팅** 엔진이다. 이 패턴 매칭을 버스 레벨에서 하므로 관심 없는 이벤트는 대상(예: Lambda)을 아예 깨우지 않아 비용도 절감된다. C) SNS도 Lambda 호출은 가능하다.
+해설: SNS는 주제를 구독한 모두에게 같은 메시지를 뿌리는 단순 발행-구독이다. **EventBridge**는 이벤트 *내용*을 패턴(`source`, `detail-type`, `numeric` 비교 등)으로 검사해 조건에 맞는 대상으로만 라우팅하는 **콘텐츠 기반 라우팅** 엔진이다. 이 패턴 매칭을 버스 레벨에서 하므로 관심 없는 이벤트는 대상(예: Lambda)을 아예 깨우지 않아 비용도 절감된다. A) SNS도 Lambda 호출은 가능하다.
 
 ---
 
@@ -184,15 +184,15 @@ D) GuardDuty 단독으로 충분
 
 **문제 6.** "매주 월요일 오전 8시에만" Lambda를 실행하려 한다. 적절한 스케줄 표현식 종류는?
 
-A) `rate(...)` — 주기 방식
+A) CloudWatch 알람
 
-B) `cron(...)` — 특정 시각/캘린더 기반
+B) `rate(...)` — 주기 방식
 
-C) CloudWatch 알람
+C) SQS 지연 큐
 
-D) SQS 지연 큐
+D) `cron(...)` — 특정 시각/캘린더 기반
 
-**정답: B**
+**정답: D**
 
 해설: `rate(...)`는 "마지막 실행으로부터 N 간격마다"라는 주기이고, `cron(...)`은 "매주 월요일 8시"처럼 특정 시각·캘린더 기반 일정을 표현한다. 요구가 캘린더 기반(특정 요일·시각)이므로 cron이 맞다. 대규모(백만 개)·일회성·세밀한 재시도가 필요하면 EventBridge Scheduler를, 단순 정기 규칙이면 Rule(schedule)을 쓴다.
 
@@ -200,14 +200,14 @@ D) SQS 지연 큐
 
 **문제 7.** SQS 큐의 메시지를 필터링·변환해 Step Functions로 전달하는 통합을 Lambda 배관 코드 없이 선언적으로 구성하려 한다. 가장 적절한 것은?
 
-A) EventBridge Pipes
+A) SNS 팬아웃
 
-B) SNS 팬아웃
+B) EventBridge Pipes
 
-C) CloudWatch Logs Subscription Filter
+C) Kinesis Data Analytics
 
-D) Kinesis Data Analytics
+D) CloudWatch Logs Subscription Filter
 
-**정답: A**
+**정답: B**
 
-해설: **EventBridge Pipes**(2022)는 소스(SQS·Kinesis·DynamoDB Streams·MQ)에서 타깃까지 점-투-점으로 잇되 중간에 필터링과 강화(enrichment)를 끼우는 통합 파이프라인이다. 예전에 직접 짜야 했던 "받기 → 필터 → 변환 → 전달" 배관 코드를 선언적 설정으로 대체한다. C) Subscription Filter는 CloudWatch Logs 전용이고, B) SNS는 콘텐츠 기반 필터링·소스 통합 범위가 다르다.
+해설: **EventBridge Pipes**(2022)는 소스(SQS·Kinesis·DynamoDB Streams·MQ)에서 타깃까지 점-투-점으로 잇되 중간에 필터링과 강화(enrichment)를 끼우는 통합 파이프라인이다. 예전에 직접 짜야 했던 "받기 → 필터 → 변환 → 전달" 배관 코드를 선언적 설정으로 대체한다. D) Subscription Filter는 CloudWatch Logs 전용이고, A) SNS는 콘텐츠 기반 필터링·소스 통합 범위가 다르다.

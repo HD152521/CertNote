@@ -246,10 +246,10 @@ A wrong-answer notebook is not "rewriting the missed question" but **writing dow
 
 **Question 1.** What is the cloud characteristic called that automatically adds EC2 instances when traffic spikes and removes them when it drops?
 
-A) Durability  
+A) Failover  
 B) Elasticity  
-C) Failover  
-D) Multi-tenancy  
+C) Multi-tenancy  
+D) Durability  
 
 **Answer: B**  
 Explanation: Elasticity is the ability to automatically scale resources up and down in response to changing demand, with Auto Scaling as the prime example. Durability is the degree of protection against data loss, failover is switching to a standby during a failure, and multi-tenancy is the concept of multiple customers sharing infrastructure.
@@ -258,24 +258,24 @@ Explanation: Elasticity is the ability to automatically scale resources up and d
 
 **Question 2.** Which service should you use to protect a web application from SQL injection and cross-site scripting (XSS) attacks?
 
-A) AWS Shield  
-B) Amazon GuardDuty  
-C) AWS WAF  
+A) Amazon GuardDuty  
+B) AWS WAF  
+C) AWS Shield  
 D) AWS KMS  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: AWS WAF is a web application firewall that filters Layer 7 attacks such as SQL injection and XSS. Shield is for DDoS protection, GuardDuty is for threat detection, and KMS is an encryption key management service.
 
 ---
 
 **Question 3.** Which is most appropriate as a serverless NoSQL database that needs fast, single-digit-millisecond responses?
 
-A) Amazon RDS  
-B) Amazon DynamoDB  
-C) Amazon Redshift  
-D) Amazon Aurora  
+A) Amazon Redshift  
+B) Amazon RDS  
+C) Amazon Aurora  
+D) Amazon DynamoDB  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: DynamoDB is a fully managed serverless NoSQL database that delivers consistent single-digit-millisecond performance. RDS and Aurora are relational databases, and Redshift is an analytics data warehouse — all serving different purposes.
 
 ---
@@ -294,24 +294,24 @@ Explanation: CloudFront is a content delivery network (CDN) that caches content 
 
 **Question 5.** What should you use to combine the billing of multiple AWS accounts into one and share volume discount benefits?
 
-A) Consolidated Billing in AWS Organizations  
-B) AWS Budgets  
-C) Savings Plans  
-D) AWS Cost Explorer  
+A) AWS Budgets  
+B) Savings Plans  
+C) AWS Cost Explorer  
+D) Consolidated Billing in AWS Organizations  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Consolidated Billing in AWS Organizations aggregates usage across multiple accounts into a single bill and shares volume-based discounts. Budgets is for budget alerts, Savings Plans is a usage-commitment discount, and Cost Explorer is a cost analysis tool.
 
 ---
 
 **Question 6.** Which PaaS-style service automatically handles capacity provisioning, load balancing, and scaling when you upload your code?
 
-A) Amazon EC2  
+A) AWS Elastic Beanstalk  
 B) AWS Lambda  
-C) AWS Elastic Beanstalk  
-D) Amazon ECS  
+C) Amazon ECS  
+D) Amazon EC2  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Elastic Beanstalk is a PaaS service that automatically handles infrastructure configuration and scaling when you upload your code. EC2 is IaaS that you manage yourself, Lambda is function-level serverless, and ECS is container orchestration.
 
 ---
@@ -320,8 +320,8 @@ Explanation: Elastic Beanstalk is a PaaS service that automatically handles infr
 
 A) AWS Config  
 B) AWS Artifact  
-C) AWS Trusted Advisor  
-D) AWS CloudTrail  
+C) AWS CloudTrail  
+D) AWS Trusted Advisor  
 
 **Answer: B**  
 Explanation: AWS Artifact is a portal that provides AWS compliance reports such as SOC and PCI DSS on demand. Config tracks resource configuration, Trusted Advisor checks best practices, and CloudTrail is an API audit log service.
@@ -330,12 +330,12 @@ Explanation: AWS Artifact is a portal that provides AWS compliance reports such 
 
 **Question 8.** For a stable, continuously running workload, which EC2 pricing model is most appropriate if you want the maximum discount in exchange for a 1–3 year commitment?
 
-A) On-Demand Instances  
-B) Spot Instances  
-C) Reserved Instances  
+A) Reserved Instances  
+B) On-Demand Instances  
+C) Spot Instances  
 D) Dedicated Instances  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Reserved Instances (or Savings Plans) provide a large discount in exchange for committing to 1–3 years of usage, making them suitable for continuous, predictable workloads. On-Demand has no commitment or discount, Spot is for interruptible work, and Dedicated Instances are for isolation requirements.
 
 ---

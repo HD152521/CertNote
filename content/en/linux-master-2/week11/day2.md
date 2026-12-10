@@ -94,6 +94,8 @@ Operating systems are built on the belief that they **have the hardware all to t
    handle it
 ```
 
+![In full virtualization the hypervisor traps and emulates commands; in paravirtualization a modified guest asks directly through hypercalls](/diagrams/en/linux-master-2-w11-full-vs-para.svg)
+
 | Question | Full virtualization | Paravirtualization |
 |------|--------|--------|
 | Does the guest know it is a virtual machine? | **No** | **Yes** |

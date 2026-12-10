@@ -93,6 +93,8 @@ Session Manager의 보안 모델은 **제로 트러스트(Zero Trust)** 철학�
 
 도메인 4의 비밀 관리에서 Secrets Manager와 Parameter Store SecureString의 선택은 거의 항상 **자동 회전(rotation)**이라는 한 단어로 갈린다. 둘 다 비밀을 KMS로 암호화해 저장하지만, 설계 목적이 다르다.
 
+![자동 회전이 필요하면 Secrets Manager, 아니면 Parameter Store 를 고르는 기준](/diagrams/soa-c02-w12-secrets-vs-parameter.svg)
+
 Parameter Store는 본래 **설정값 저장소**다 — 애플리케이션 설정, 환경 변수, 기능 플래그 같은 값을 계층적 경로(`/app/prod/db-host`)로 관리한다. SecureString 타입으로 비밀도 암호화해 담을 수 있지만, **자동 회전 기능은 없다**. 표준 티어는 무료이고, 단순하다.
 
 Secrets Manager는 처음부터 **비밀 전용**으로 설계됐고, 핵심 차별점이 자동 회전이다. RDS·Redshift·DocumentDB는 내장 회전을 지원하고, 그 외 비밀은 Lambda 회전 함수로 주기적으로 새 비밀을 생성·교체한다. 회전에서 중요한 것은 **무중단**이다 — 새 비밀을 만들고(create), 대상 시스템에 적용하고(set), 검증하고(test), 활성 버전을 전환(finish)하는 4단계로, 애플리케이션이 끊김 없이 새 비밀로 넘어가게 한다. 또 Cross-Region Replication으로 비밀을 여러 리전에 복제할 수 있다(DR·멀티리전 앱).
@@ -137,15 +139,15 @@ GuardDuty의 효용은 EC2 자격증명 탈취 탐지에서 두드러진다. 앞
 
 **문제 1.** CloudFormation 스택 생성 도중 한 리소스가 실패했다. 명령형 셸 스크립트라면 어중간한 상태로 남았을 텐데, CloudFormation은 깔끔하게 정리됐다. 그 근본 이유는?
 
-A) CloudFormation이 더 빠르기 때문
+A) CloudFormation은 실패하지 않는다
 
-B) 선언형 모델이라 "이전 선언 상태"라는 명확한 목표가 있어 그 상태로 수렴(롤백)할 수 있다 — 명령형은 어디까지 만들었는지 추적해 역순으로 지워야 한다
+B) CloudFormation이 더 빠르기 때문
 
-C) CloudFormation은 실패하지 않는다
+C) 모든 리소스를 동시에 만들기 때문
 
-D) 모든 리소스를 동시에 만들기 때문
+D) 선언형 모델이라 "이전 선언 상태"라는 명확한 목표가 있어 그 상태로 수렴(롤백)할 수 있다 — 명령형은 어디까지 만들었는지 추적해 역순으로 지워야 한다
 
-**정답: B**
+**정답: D**
 
 해설: 선언형 IaC는 "원하는 최종 상태"를 선언하므로, 실패 시 "이전 선언 상태"라는 분명한 목표로 수렴(롤백)할 수 있다. 명령형 스크립트는 절차를 적기 때문에 실패하면 "어디까지 진행됐는지"를 일일이 추적해 역순으로 정리해야 하고, 그 과정이 누락되면 어중간한 상태가 남는다. 이 수렴(convergence) 특성이 선언형의 멱등성과 깔끔한 롤백을 가능케 하는 핵심이며, Drift Detection도 같은 diff 계산을 노출한 기능이다.
 
@@ -169,15 +171,15 @@ D) Rolling으로 바꿔야 한다
 
 **문제 3.** 보안팀이 EC2 SSH 접속의 키 관리·포트 노출·감사 부담을 모두 없애려 한다. 프라이빗 서브넷(인터넷 게이트웨이 없음) 인스턴스도 대상이다. 가장 적합한 방법과 그 동작 원리는?
 
-A) Bastion host에 강한 SG를 건다
+A) 키 페어를 자주 교체한다
 
-B) Session Manager — SSM Agent가 아웃바운드 443으로 SSM에 연결하므로 인바운드 포트 0으로 셸을 열고, IAM으로 인가·CloudTrail로 감사하며, 프라이빗 서브넷은 VPC Interface Endpoint로 닿는다
+B) VPN을 깐다
 
-C) VPN을 깐다
+C) Session Manager — SSM Agent가 아웃바운드 443으로 SSM에 연결하므로 인바운드 포트 0으로 셸을 열고, IAM으로 인가·CloudTrail로 감사하며, 프라이빗 서브넷은 VPC Interface Endpoint로 닿는다
 
-D) 키 페어를 자주 교체한다
+D) Bastion host에 강한 SG를 건다
 
-**정답: B**
+**정답: C**
 
 해설: Session Manager는 EC2 내부 SSM Agent가 SSM 서비스로 아웃바운드(443) 연결을 먼저 맺고, 그 채널로 셸 트래픽을 흘린다. 따라서 인바운드 포트를 하나도 열 필요가 없어 22번 노출과 키 관리가 사라지고, 접근은 IAM 정책으로 인가되며 모든 세션이 CloudTrail에 기록된다. 인터넷 게이트웨이가 없는 프라이빗 서브넷도 VPC Interface Endpoint(PrivateLink)로 SSM에 닿으면 동작한다. 이건 네트워크 위치 신뢰(bastion)를 ID 기반 인가로 바꾼 제로 트러스트의 구현이다.
 
@@ -185,15 +187,15 @@ D) 키 페어를 자주 교체한다
 
 **문제 4.** 어떤 계정의 SCP에 `s3:* Allow`를 명시했는데도 그 계정의 사용자가 S3에 접근하지 못한다. 이유는?
 
-A) SCP에 버그가 있다
+A) S3가 그 리전에 없다
 
-B) SCP는 권한을 부여하지 않고 상한(가드레일)만 정의한다 — 실제 권한은 IAM Identity 정책으로 따로 부여해야 하며, SCP의 Allow는 "여기까지 허용 가능"이라는 범위일 뿐이다
+B) SCP에 버그가 있다
 
-C) S3가 그 리전에 없다
+C) KMS 키가 없다
 
-D) KMS 키가 없다
+D) SCP는 권한을 부여하지 않고 상한(가드레일)만 정의한다 — 실제 권한은 IAM Identity 정책으로 따로 부여해야 하며, SCP의 Allow는 "여기까지 허용 가능"이라는 범위일 뿐이다
 
-**정답: B**
+**정답: D**
 
 해설: SCP의 Allow는 "이 계정에서 가능한 권한의 천장"을 정의할 뿐, 사용자에게 권한을 직접 부여하지 않는다. IAM 평가는 SCP(상한)·Permission Boundary(상한)·Identity 정책(부여)이 모두 AND로 교집합을 이뤄야 통과하므로, SCP가 허용해도 Identity 정책에 명시적 Allow가 없으면 암묵적 거부로 막힌다. 즉 SCP는 가드레일, 실제 부여는 Identity 정책의 몫이다. 반대로 SCP에 Deny를 넣으면 명시적 Deny가 모든 Allow를 이기므로 강력한 차단이 된다.
 

@@ -241,10 +241,10 @@ D) 변화 없이 화면에만 압축 결과가 출력된다
 
 A) gzip
 B) bzip2
-C) xz
-D) compress
+C) compress
+D) xz
 
-**정답: C**
+**정답: D**
 해설: `xz`는 LZMA2 알고리즘으로 세 도구 중 압축률이 가장 높다(대신 가장 느림). 압축률 순서는 대체로 xz > bzip2 > gzip > compress이다.
 
 ---
@@ -275,20 +275,20 @@ D) `man 8 passwd`
 
 **문제 6.** "파일을 복사하는 명령 이름을 모를 때" 기능 키워드로 관련 명령을 찾는 도구는?
 
-A) `whatis copy`
-B) `apropos copy`
-C) `man copy`
-D) `which copy`
+A) `man copy`
+B) `which copy`
+C) `whatis copy`
+D) `apropos copy`
 
-**정답: B**
+**정답: D**
 해설: `apropos`는 매뉴얼 설명에 키워드가 포함된 모든 명령을 검색하므로, 기능으로 명령을 거꾸로 찾을 때 적합하다. `whatis`는 정확한 이름 매칭, `man`은 특정 명령의 매뉴얼, `which`는 실행 파일 경로 찾기이다.
 
 ---
 
 **문제 7.** `tar` 명령에서 거의 항상 필요하며, 바로 뒤에 아카이브 파일명이 와야 하는 옵션은?
 
-A) `v`
-B) `c`
+A) `c`
+B) `v`
 C) `z`
 D) `f`
 

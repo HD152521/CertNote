@@ -106,97 +106,97 @@ Next: containers scale to 100+ microservices, **large-scale ECS/EKS ops** at dep
 
 **Question 1.** In an environment where the on-premises data center firewall blocks inbound traffic, how do the SSM/CodeDeploy agents work, and what is the underlying principle?
 
-A) Central AWS pushes commands to the DC servers, and inbound ports 22/443 must be opened
+A) The DC servers must be exposed to the internet
 
 B) The agents on the DC servers open outbound HTTPS (443) to AWS and pull commands and artifacts, exploiting the firewall's asymmetry (outbound allowed, inbound blocked) so that no inbound port is opened at all
 
-C) The DC servers must be exposed to the internet
+C) It is impossible without a VPN
 
-D) It is impossible without a VPN
+D) Central AWS pushes commands to the DC servers, and inbound ports 22/443 must be opened
 
 **Answer: B**
 
-Explanation: A firewall is inherently asymmetric (outbound allowed, inbound blocked), so to control many nodes behind NAT, the standard approach is a Pull model in which nodes connect to the center. The SSM/CodeDeploy agents open outbound 443 from the DC to AWS to pull commands, so no inbound port needs to be opened (the same philosophy as bastion-less). Push (A), internet exposure (C), and VPN required (D) contradict the premises of hybrid operations.
+Explanation: A firewall is inherently asymmetric (outbound allowed, inbound blocked), so to control many nodes behind NAT, the standard approach is a Pull model in which nodes connect to the center. The SSM/CodeDeploy agents open outbound 443 from the DC to AWS to pull commands, so no inbound port needs to be opened (the same philosophy as bastion-less). Push (D), internet exposure (A), and VPN required (C) contradict the premises of hybrid operations.
 
 ---
 
 **Question 2.** You are using a 10 Gbps Direct Connect link, and regulations require link encryption. What satisfies this with the least change?
 
-A) Direct Connect is a private dedicated line, so it is encrypted automatically
+A) Enforcing TLS alone is enough
 
-B) DX itself is not encrypted, so you must add MACsec (Layer 2) or IPSec over DX (Layer 3)
+B) Direct Connect is a private dedicated line, so it is encrypted automatically
 
-C) Enabling S3 SSE-KMS alone encrypts the link
+C) DX itself is not encrypted, so you must add MACsec (Layer 2) or IPSec over DX (Layer 3)
 
-D) Enforcing TLS alone is enough
+D) Enabling S3 SSE-KMS alone encrypts the link
 
-**Answer: B**
+**Answer: C**
 
-Explanation: DX is merely a physically separate dedicated line, and the data on the link is plaintext — it is not encrypted automatically. If link encryption is required, apply MACsec (IEEE 802.1AE, Layer 2 encryption for dedicated connections) to the DX port, or use IPSec over DX (Layer 3 encryption with a VPN layered over DX). SSE-KMS (C) encrypts data stored in S3 and has nothing to do with the link, and TLS (D) is at the application layer, so it is hard to say it directly satisfies a regulatory requirement for "mandatory link encryption." Automatic encryption (A) is the most common wrong answer.
+Explanation: DX is merely a physically separate dedicated line, and the data on the link is plaintext — it is not encrypted automatically. If link encryption is required, apply MACsec (IEEE 802.1AE, Layer 2 encryption for dedicated connections) to the DX port, or use IPSec over DX (Layer 3 encryption with a VPN layered over DX). SSE-KMS (D) encrypts data stored in S3 and has nothing to do with the link, and TLS (A) is at the application layer, so it is hard to say it directly satisfies a regulatory requirement for "mandatory link encryption." Automatic encryption (B) is the most common wrong answer.
 
 ---
 
 **Question 3.** Which statement MOST accurately describes the relationship between the ActivationCode/ActivationId (activation token) and mi-xxxx (managed instance ID) in SSM Hybrid Activation?
 
-A) They are the same thing
+A) The activation token is permanent and mi-xxxx is single-use
 
 B) The activation token is a one-time registration token with an expiration date and registration limit, and mi-xxxx is the managed instance ID permanently attached to the server after registration — even if the token expires, an already registered mi-xxxx continues to be managed without impact
 
 C) mi-xxxx is newly issued for every command
 
-D) The activation token is permanent and mi-xxxx is single-use
+D) They are the same thing
 
 **Answer: B**
 
-Explanation: The ActivationCode/ActivationId is a one-time token with an expiration and limit used only when first registering a server with SSM, and it has no meaning once registration is complete. mi-xxxx is permanently attached to the server after registration and becomes the target of Run Command, Patch Manager, and State Manager. Therefore, even if the activation token expires, already registered servers continue to be managed, and the token is needed only for new registrations. Identical (A), issued per command (C), and the reversed relationship (D) are wrong.
+Explanation: The ActivationCode/ActivationId is a one-time token with an expiration and limit used only when first registering a server with SSM, and it has no meaning once registration is complete. mi-xxxx is permanently attached to the server after registration and becomes the target of Run Command, Patch Manager, and State Manager. Therefore, even if the activation token expires, already registered servers continue to be managed, and the token is needed only for new registrations. Identical (D), issued per command (C), and the reversed relationship (A) are wrong.
 
 ---
 
 **Question 4.** What is the standard method for deploying the same release simultaneously to an AWS EC2 ASG and DC servers in a single deployment, and what is its limitation?
 
-A) It is possible with Ansible alone and has no limitations
+A) It is possible with SSM State Manager alone
 
 B) Register and tag On-Premises Instances in CodeDeploy and deploy together with the EC2 ASG using the same AppSpec, but On-Prem has the limitations of no Auto Scaling integration and a static inventory, so In-Place deployment is mainly used
 
 C) Deploy to both with Lambda
 
-D) It is possible with SSM State Manager alone
+D) It is possible with Ansible alone and has no limitations
 
 **Answer: B**
 
-Explanation: CodeDeploy supports On-Premises Instances, so once DC servers are registered and tagged, they can be bundled into one deployment with EC2 using the same AppSpec. However, On-Prem is not integrated with the ASG and is a static inventory (servers do not scale automatically), and creating a new set of instances for Blue/Green is also limited, so In-Place deployment is mainly used. "ASG-based automatic scaling deployment to On-Prem" is a wrong answer. Ansible with no limits (A), Lambda (C), and State Manager (D) are not the standard for single-AppSpec integrated deployment.
+Explanation: CodeDeploy supports On-Premises Instances, so once DC servers are registered and tagged, they can be bundled into one deployment with EC2 using the same AppSpec. However, On-Prem is not integrated with the ASG and is a static inventory (servers do not scale automatically), and creating a new set of instances for Blue/Green is also limited, so In-Place deployment is mainly used. "ASG-based automatic scaling deployment to On-Prem" is a wrong answer. Ansible with no limits (D), Lambda (C), and State Manager (A) are not the standard for single-AppSpec integrated deployment.
 
 ---
 
 **Question 5.** For 5,000 DC servers, how can you grant temporary credentials for AWS API calls using the corporate PKI, without embedding static access keys?
 
-A) Distribute long-term IAM User access keys to each server
+A) IAM Roles Anywhere — register the corporate CA as a Trust Anchor, authenticate with the server's X.509 certificate, and receive short-lived STS credentials
 
-B) IAM Roles Anywhere — register the corporate CA as a Trust Anchor, authenticate with the server's X.509 certificate, and receive short-lived STS credentials
+B) Manually call STS GetSessionToken every time
 
 C) Cognito Identity Pool
 
-D) Manually call STS GetSessionToken every time
+D) Distribute long-term IAM User access keys to each server
 
-**Answer: B**
+**Answer: A**
 
-Explanation: IAM Roles Anywhere proves identity to AWS with X.509 certificates from the corporate PKI and receives temporary credentials — no static keys exist on the servers. It registers the PKI's chain of trust (RFC 5280) as a Trust Anchor and implements the short-lived credential principle that "the shorter a secret lives, the safer it is" (the same family as IRSA and OIDC federation). Long-term keys (A) are an anti-pattern with Codecov-style leak risk, Cognito (C) is for app user identity, and manually calling GetSessionToken (D) is not certificate-based automation.
+Explanation: IAM Roles Anywhere proves identity to AWS with X.509 certificates from the corporate PKI and receives temporary credentials — no static keys exist on the servers. It registers the PKI's chain of trust (RFC 5280) as a Trust Anchor and implements the short-lived credential principle that "the shorter a secret lives, the safer it is" (the same family as IRSA and OIDC federation). Long-term keys (D) are an anti-pattern with Codecov-style leak risk, Cognito (C) is for app user identity, and manually calling GetSessionToken (B) is not certificate-based automation.
 
 ---
 
 **Question 6.** A DC server with the internet blocked must query AWS Secrets Manager. How can you create a private path with the least change, and what additional setting is commonly missed?
 
-A) Add a NAT Gateway and go out over the internet
+A) Public Endpoint + IAM policy
 
-B) Create an Interface VPC Endpoint (PrivateLink) for Secrets Manager to access it via a private IP over DX/TGW, and configure a Route 53 Resolver Endpoint and enable Private DNS on the Endpoint so that the standard endpoint name resolves to the private IP from the DC
+B) Add a NAT Gateway and go out over the internet
 
-C) Public Endpoint + IAM policy
+C) Create an Interface VPC Endpoint (PrivateLink) for Secrets Manager to access it via a private IP over DX/TGW, and configure a Route 53 Resolver Endpoint and enable Private DNS on the Endpoint so that the standard endpoint name resolves to the private IP from the DC
 
 D) Build a Lambda Proxy
 
-**Answer: B**
+**Answer: C**
 
-Explanation: In an internet-blocked environment, an Interface VPC Endpoint (PrivateLink) exposes the Secrets Manager API on a private IP inside the VPC, and it is accessed through DX/TGW — traffic never goes out to the internet (DNS is resolved through Route 53 Resolver). What is commonly missed is DNS: without a Route 53 Resolver Endpoint and Private DNS enabled on the Endpoint, the DC still resolves to the public IP. NAT (A) and the Public Endpoint (C) require an internet path, and a Lambda Proxy (D) is an unnecessary detour.
+Explanation: In an internet-blocked environment, an Interface VPC Endpoint (PrivateLink) exposes the Secrets Manager API on a private IP inside the VPC, and it is accessed through DX/TGW — traffic never goes out to the internet (DNS is resolved through Route 53 Resolver). What is commonly missed is DNS: without a Route 53 Resolver Endpoint and Private DNS enabled on the Endpoint, the DC still resolves to the public IP. NAT (B) and the Public Endpoint (A) require an internet path, and a Lambda Proxy (D) is an unnecessary detour.
 
 ---
 
@@ -204,15 +204,15 @@ Explanation: In an internet-blocked environment, an Interface VPC Endpoint (Priv
 
 A) Container images must be scanned frequently
 
-B) If static long-term credentials are kept in CI/deployment environments, a compromise of that environment leaks the keys wholesale and they are hard to invalidate or trace, so you should move to short-lived, certificate-based credentials such as OIDC federation, IAM Roles Anywhere, and IRSA
+B) Multi-Region backup is mandatory
 
-C) All traffic must be encrypted
+C) If static long-term credentials are kept in CI/deployment environments, a compromise of that environment leaks the keys wholesale and they are hard to invalidate or trace, so you should move to short-lived, certificate-based credentials such as OIDC federation, IAM Roles Anywhere, and IRSA
 
-D) Multi-Region backup is mandatory
+D) All traffic must be encrypted
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The Codecov breach was an incident in which the CI uploader script was tampered with and the static keys and tokens embedded in customers' CI environment variables were leaked wholesale. The lesson is "do not keep static long-term credentials in CI/deployment environments," and the industry has since moved to short-lived credentials such as OIDC federation, IAM Roles Anywhere, and IRSA/Pod Identity. Image scanning (A), traffic encryption (C), and multi-Region (D) are different topics.
+Explanation: The Codecov breach was an incident in which the CI uploader script was tampered with and the static keys and tokens embedded in customers' CI environment variables were leaked wholesale. The lesson is "do not keep static long-term credentials in CI/deployment environments," and the industry has since moved to short-lived credentials such as OIDC federation, IAM Roles Anywhere, and IRSA/Pod Identity. Image scanning (A), traffic encryption (D), and multi-Region (B) are different topics.
 
 ---
 

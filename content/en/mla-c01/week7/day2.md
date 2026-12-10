@@ -246,25 +246,25 @@ Tomorrow we cover the CI/CD that receives this approval event and actually runs 
 
 **Question 1.** In SageMaker Model Registry, what is the top-level container that groups multiple versions of models for a single purpose, such as "fraud detection"?
 
-A) Model Package (Version)  
-B) Model Package Group  
+A) Model Package Group  
+B) Model Package (Version)  
 C) Endpoint Config  
 D) Training Job  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: A Model Package Group is the container that groups model versions with the same purpose, and each individual version inside it is a Model Package. C is an endpoint deployment configuration and D is a training job, neither related to catalog grouping.
 
 ---
 
 **Question 2.** When you register a new model in the same Model Package Group, what happens to the version number?
 
-A) It is always fixed at 1  
-B) It automatically increases by 1 with each registration  
-C) The user must specify an arbitrary string  
-D) It overwrites the previous version  
+A) The user must specify an arbitrary string  
+B) It overwrites the previous version  
+C) It is always fixed at 1  
+D) It automatically increases by 1 with each registration  
 
-**Answer: B**  
-Explanation: When you register a model in the same group, the version increases by 1 automatically and accumulates. A and D are the opposite of the concept of accumulating versions, and C is wrong because versions are assigned automatically by the system.
+**Answer: D**  
+Explanation: When you register a model in the same group, the version increases by 1 automatically and accumulates. C and B are the opposite of the concept of accumulating versions, and A is wrong because versions are assigned automatically by the system.
 
 ---
 
@@ -284,22 +284,22 @@ Explanation: Models are usually registered as PendingManualApproval and must bec
 
 A) Approval status change → EventBridge event → CodePipeline/Lambda deployment  
 B) Approval status change → automatic deployment with S3 versioning alone  
-C) Approval status change → CloudFront cache invalidation  
-D) Approval status change → run an Athena query  
+C) Approval status change → run an Athena query  
+D) Approval status change → CloudFront cache invalidation  
 
 **Answer: A**  
-Explanation: An approval status change emits an EventBridge event, and having CodePipeline or Lambda receive it to automate deployment is the standard CI/CD trigger pattern. B, C, and D have no direct relation to a deployment trigger.
+Explanation: An approval status change emits an EventBridge event, and having CodePipeline or Lambda receive it to automate deployment is the standard CI/CD trigger pattern. B, D, and C have no direct relation to a deployment trigger.
 
 ---
 
 **Question 5.** In a regulated industry, you must be able to audit "which data and training job the model deployed to production came from and who approved it." How does Model Registry support this?
 
-A) It only encrypts model artifacts  
-B) It stores metrics and approval history in each model version and links to SageMaker Lineage to provide traceability  
-C) It registers the model in a new group every time  
-D) It deletes only approved models  
+A) It registers the model in a new group every time  
+B) It only encrypts model artifacts  
+C) It deletes only approved models  
+D) It stores metrics and approval history in each model version and links to SageMaker Lineage to provide traceability  
 
-**Answer: B**  
-Explanation: Model Registry keeps per-version metrics and approval history and links to SageMaker Lineage to provide traceability and governance from data → training → model → deployment. A is only part of security and unrelated to traceability, and C and D run counter to the governance goal.
+**Answer: D**  
+Explanation: Model Registry keeps per-version metrics and approval history and links to SageMaker Lineage to provide traceability and governance from data → training → model → deployment. B is only part of security and unrelated to traceability, and A and C run counter to the governance goal.
 
 ---

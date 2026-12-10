@@ -457,12 +457,12 @@ Explanation: SCP inheritance makes restrictions cumulatively stronger. An explic
 
 **Question 3.** Right after applying a Region-restriction SCP, users started failing to log in to the console and to get STS tokens. What is the most likely cause?
 
-A) The SCP was applied to the management account  
-B) Global services such as IAM and STS were not exempted with a `NotAction` exception, so they were blocked as well  
+A) Global services such as IAM and STS were not exempted with a `NotAction` exception, so they were blocked as well  
+B) The SCP was applied to the management account  
 C) A Region restriction inherently blocks login  
 D) MFA is not enabled  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Global services (IAM, STS, CloudFront, Route 53, and so on) are not tied to a specific Region endpoint and are routed internally to us-east-1 and similar. If they are not exempted with `NotAction` in the Region-restriction Deny, even login and token issuance are blocked and the account becomes unusable. This is a classic mistake with Region-restriction SCPs.
 
 ---
@@ -481,10 +481,10 @@ Explanation: An SCP is a preventive control that denies the action itself and bl
 
 **Question 5.** An organization is running production workloads in the Management Account. From a security perspective, what is the most appropriate reason this is a problem?
 
-A) The management account costs more  
-B) SCPs do not apply to the management account, so it cannot be protected by guardrails, and if it is compromised the entire organization is at risk  
-C) EC2 cannot be launched in the management account  
+A) SCPs do not apply to the management account, so it cannot be protected by guardrails, and if it is compromised the entire organization is at risk  
+B) EC2 cannot be launched in the management account  
+C) The management account costs more  
 D) The management account does not support CloudTrail  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: SCPs apply only to member accounts and have no effect on the management account. Therefore, placing workloads in the management account means they do not get the protection of SCP guardrails, and if the account that controls the entire organization is compromised, all member accounts are exposed to risk. The best practice is to use the management account only for billing and organization management.

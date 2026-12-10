@@ -231,17 +231,40 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 
 ---
 
+## Amazon Verified Permissions — 커스텀 애플리케이션의 인가를 코드 밖으로 빼기 (SAP-C03 신규)
+
+**정의**: Amazon Verified Permissions는 직접 만든 애플리케이션을 위한 확장 가능한 세밀 권한 관리·인가 서비스다. 인가를 외부화하고 정책 관리를 중앙화한다. 권한은 오픈 소스 정책 언어 **Cedar**로 표현하며, 애플리케이션은 인가 API를 호출해 "이 주체가 이 리소스에 이 행동을 해도 되는가"에 대한 허용·거부 결정을 받는다. 공식 비교표에서 새로 들어온 서비스이고, Task 2.1의 "애플리케이션 인증·인가 솔루션 설계(예: Cognito 사용자 풀, OAuth 2.0)"와 함께 읽어야 한다.
+
+**핵심 개념**
+- **정책 저장소(policy store)**: 정책과 템플릿을 담는 컨테이너. 저장소마다 스키마가 있어 정책을 검증한다. 멀티 테넌트 애플리케이션에서는 테넌트별로 저장소를 따로 두어 정책을 격리할 수 있다
+- **RBAC**: Cedar의 주체 그룹으로 역할 기반 결정을 지원한다. **ABAC**: 주체·리소스의 속성을 참조하는 정책 조건으로 속성 기반 결정을 지원한다. 한 정책에 둘을 함께 쓸 수 있다
+- **평가 결과**: 요청에 해당하는(satisfied) 정책 중 거부 정책이 있으면 그 정책이 결정 정책이 된다. 맞는 정책이 하나도 없으면 거부다
+- **인증은 별도**: Verified Permissions는 주체가 이미 OpenID Connect, Amazon Cognito 같은 방법으로 식별·인증되었다고 가정한다. 정책 저장소를 만들 때 Cognito 사용자 풀에서 주체와 그룹을, API Gateway의 API에서 액션과 리소스를 구성할 수 있다
+- 과금은 월간 인가 요청 수 기준의 단계별 요금이다
+
+**시험 시나리오**: SaaS 애플리케이션이 테넌트마다 다른 규칙("문서 소유자와 같은 부서의 관리자만 수정")을 갖는데, 인가 로직이 서비스 코드 곳곳의 if 문에 흩어져 있다. 인가를 정책으로 외부화하고 테넌트별로 격리하려면 Verified Permissions를 쓴다.
+
+**선택 기준**
+- AWS 리소스에 대한 접근 → IAM. **내가 만든 애플리케이션 안**의 리소스·행동에 대한 인가 → Verified Permissions
+- 인증(누구인가)은 Cognito 같은 ID 공급자, 인가(무엇을 할 수 있는가)는 Verified Permissions로 나눠 설계한다
+- 테넌트별 정책 격리가 필요하면 정책 저장소를 테넌트마다 분리하는 방식을 고려한다
+
+**함정**
+- Verified Permissions는 사용자를 인증하지 않는다
+- 거부 정책이 허용 정책보다 우선하며, 해당 정책이 없으면 기본 거부다
+- 비슷한 이름의 Verified Access는 네트워크 계층의 애플리케이션 접근 제어(VPN 대체)이고, Verified Permissions는 애플리케이션 내부 인가다
+
 ## 📝 연습 문제
 
 **문제 1.** 한 회사가 Organizations에 50개 계정을 운영한다. 한 개발자 계정에서 IAM User Alice가 `s3:GetObject` 권한을 가진 정책을 부여받았지만 객체를 가져올 수 없다. CloudTrail에는 `AccessDenied`로 기록된다. 가장 가능성 높은 원인은?
 
 A) Identity Policy가 잘못됨
-B) Organizations의 SCP가 Alice에게 `s3:GetObject`를 직접 부여(grant)하지 않음
-C) S3 버킷이 다른 계정에 있고 버킷 정책이 명시적으로 허용하지 않음
-D) IAM User에 MFA가 비활성
+B) S3 버킷이 다른 계정에 있고 버킷 정책이 명시적으로 허용하지 않음
+C) IAM User에 MFA가 비활성
+D) Organizations의 SCP가 Alice에게 `s3:GetObject`를 직접 부여(grant)하지 않음
 
-**정답: C**
-해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(D)는 Condition으로 명시되지 않는 한 무관. B는 SCP의 역할을 잘못 이해한 것이다 — SCP는 권한을 부여하지 않고 상한만 정하는 필터다(다만 SCP가 Deny하거나 해당 액션을 허용 범위에서 빼면 거부 원인이 될 수는 있다). **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 C가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
+**정답: B**
+해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(C)는 Condition으로 명시되지 않는 한 무관. D는 SCP의 역할을 잘못 이해한 것이다 — SCP는 권한을 부여하지 않고 상한만 정하는 필터다(다만 SCP가 Deny하거나 해당 액션을 허용 범위에서 빼면 거부 원인이 될 수는 있다). **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 B가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
 
 ---
 
@@ -271,13 +294,13 @@ D) 매 Role 생성 시 보안팀 승인 워크플로우
 
 **문제 4.** 한 회사가 GitHub Actions에서 AWS Lambda에 배포한다. 보안팀이 "long-lived AWS Access Key를 GitHub Secrets에 저장하지 말라"고 요구한다. 어떻게 해야 하는가?
 
-A) IAM User를 만들고 Access Key를 90일마다 회전
-B) AWS OIDC Identity Provider를 구성하고 GitHub Actions가 AssumeRoleWithWebIdentity 호출
-C) Lambda를 콘솔에서 수동 배포
-D) S3 버킷에 ZIP을 올리고 Lambda가 트리거
+A) S3 버킷에 ZIP을 올리고 Lambda가 트리거
+B) Lambda를 콘솔에서 수동 배포
+C) AWS OIDC Identity Provider를 구성하고 GitHub Actions가 AssumeRoleWithWebIdentity 호출
+D) IAM User를 만들고 Access Key를 90일마다 회전
 
-**정답: B**
-해설: B는 GitHub Actions가 매번 OIDC id_token을 받아 STS에서 임시 자격증명을 발급받는 표준 패턴. AWS는 OIDC Provider만 한 번 등록하면 됨. A는 키 회전 부담 + 누설 위험 여전. 트레이드오프: OIDC trust 설정 시 GitHub repo·branch를 Condition으로 제한해야 함(다른 organization이 같은 repo 이름으로 위장 가능).
+**정답: C**
+해설: C는 GitHub Actions가 매번 OIDC id_token을 받아 STS에서 임시 자격증명을 발급받는 표준 패턴. AWS는 OIDC Provider만 한 번 등록하면 됨. D는 키 회전 부담 + 누설 위험 여전. 트레이드오프: OIDC trust 설정 시 GitHub repo·branch를 Condition으로 제한해야 함(다른 organization이 같은 repo 이름으로 위장 가능).
 
 ---
 
@@ -295,22 +318,71 @@ D) Cognito User Pool로 통합
 
 **문제 6.** 한 회사가 Cross-Account로 S3 버킷에 접근할 수 있는 모든 외부 Principal을 찾고 싶다. 가장 효율적인 방법은?
 
-A) 모든 버킷 정책을 수동 검토
-B) IAM Access Analyzer를 활성화하고 External Finding 확인
-C) CloudTrail 로그를 grep
+A) IAM Access Analyzer를 활성화하고 External Finding 확인
+B) CloudTrail 로그를 grep
+C) 모든 버킷 정책을 수동 검토
 D) AWS Config Custom Rule 작성
 
-**정답: B**
+**정답: A**
 해설: Access Analyzer는 2019년 출시 이후 Zelkova라는 정형 검증 엔진으로 모든 Resource Policy를 분석해 외부 접근 가능성을 자동 식별. Organizations 단위로 활성화하면 모든 계정의 결과를 통합 조회 가능.
 
 ---
 
 **문제 7.** 한 시스템에서 사용자가 S3 객체를 못 가져온다. Identity Policy `s3:*`, 버킷 정책 Allow, KMS 키 정책 누락. CloudTrail에는 KMS `Decrypt` 호출의 `AccessDenied` 오류가 보인다. 무엇이 문제인가?
 
-A) S3 버킷 정책이 KMS 키를 명시하지 않음
-B) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
-C) S3 버킷이 잘못된 리전에 있음
-D) IAM User에 MFA가 비활성
+A) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
+B) S3 버킷이 잘못된 리전에 있음
+C) IAM User에 MFA가 비활성
+D) S3 버킷 정책이 KMS 키를 명시하지 않음
 
-**정답: B**
+**정답: A**
 해설: S3 객체가 KMS 암호화된 경우, S3는 객체를 가져온 후 KMS에서 데이터 키를 복호화하려고 시도한다. 이때 사용자의 권한이 **`kms:Decrypt`까지 포함**되어야 한다. Cross-account KMS 접근은 양쪽(IAM 정책 + KMS 키 정책) 모두 Allow 필요. 권한이 없으면 KMS는 `AccessDeniedException`을 반환한다. `NotFoundException`은 지정한 키나 별칭을 찾을 수 없을 때(잘못된 ARN·리전 등) 나오는 별개의 오류다.
+
+---
+
+**문제 8.** 멀티 테넌트 SaaS 애플리케이션이 테넌트마다 다른 접근 규칙을 가지며, 지금은 규칙이 서비스 코드의 조건문에 흩어져 있다. 인가 로직을 코드 밖으로 빼서 정책으로 관리하고 테넌트별로 정책을 격리하려 한다. 가장 적합한 구성은?
+
+A) Verified Permissions에서 테넌트마다 정책 저장소를 두고 Cedar 정책으로 인가 결정을 받는다
+B) IAM 정책에 테넌트 ID를 조건으로 넣어 애플리케이션 사용자마다 IAM 사용자를 만든다
+C) Verified Access 그룹을 테넌트마다 만들고 접근 정책으로 기능별 권한을 제어한다
+D) Cognito 사용자 풀 그룹 이름을 토큰에 넣어 서비스 코드에서 그룹 이름을 비교한다
+
+**정답: A**
+해설: Verified Permissions는 커스텀 애플리케이션의 인가를 외부화하고 Cedar 정책으로 중앙 관리하며, 정책 저장소로 테넌트별 정책과 스키마를 격리할 수 있다. 애플리케이션 사용자마다 IAM 사용자를 만드는 방식은 AWS 리소스 접근 제어용 도구를 앱 인가에 억지로 쓰는 것이다. Verified Access는 애플리케이션 접근 자체를 요청 단위로 제어하는 서비스로 앱 내부의 기능·데이터 단위 인가가 아니다. 토큰의 그룹 이름을 코드에서 비교하면 인가가 여전히 코드에 남는다. 함정: "인가 로직 외부화 + 테넌트 격리"는 Verified Permissions의 정책 저장소다.
+
+---
+
+**문제 9.** Verified Permissions의 한 정책 저장소에 같은 요청에 해당하는 permit 정책과 forbid 정책이 모두 있다. 이 요청의 결과는?
+
+A) 정책 생성 시각이 더 최신인 정책이 결과를 결정한다
+B) 두 정책이 충돌하면 평가 오류가 발생해 요청이 실패한다
+C) 거부 정책이 결정 정책이 되어 요청은 거부된다
+D) 허용 정책이 우선하므로 요청이 허용된다
+
+**정답: C**
+해설: 공식 용어집은 해당하는 정책이 두 개이고 하나는 거부, 하나는 허용이면 거부 정책이 결정 정책(determining policy)이 된다고 설명한다. 맞는 정책이 하나도 없을 때도 결과는 거부다. 정책의 생성 시각은 평가에 영향을 주지 않으며, 충돌 자체가 오류로 이어지지도 않는다.
+
+---
+
+**문제 10.** 모바일 앱에서 사용자가 로그인한 뒤 앱 내부 문서에 대해 "작성자와 같은 부서 관리자만 수정" 같은 세밀한 규칙을 적용해야 한다. 서비스 역할 분담으로 가장 적절한 것은?
+
+A) 인증과 인가를 모두 Verified Permissions가 처리한다
+B) 인증과 인가를 모두 Cognito 사용자 풀 그룹만으로 처리한다
+C) 인증은 IAM 사용자, 인가는 Cognito가 처리한다
+D) 인증은 Cognito 같은 ID 공급자가, 인가 결정은 Verified Permissions가 처리한다
+
+**정답: D**
+해설: 공식 문서는 Verified Permissions가 주체가 이미 OpenID Connect나 Amazon Cognito 같은 방법으로 인증되었다고 가정한다고 설명한다. 인증은 ID 공급자, 세밀한 인가 결정은 Verified Permissions가 맡는 분업이 정석이다. Verified Permissions는 사용자를 인증하지 않는다. 그룹만으로는 부서·소유자 같은 속성 조건을 표현하기 어렵다. 애플리케이션 최종 사용자에게 IAM 사용자를 쓰는 것은 일반적이지 않은 설계다.
+
+---
+
+**문제 11.** Amazon Verified Permissions에 대한 설명으로 옳은 것 두 가지를 고르시오.
+
+A) Cognito 로그인 없이도 사용자를 직접 인증하는 기능을 제공한다
+B) IAM 정책을 그대로 가져다 쓰며 정책 언어로 JSON IAM 문법만 지원한다
+C) 주체 그룹으로 RBAC을, 주체·리소스 속성을 참조하는 조건으로 ABAC을 표현할 수 있다
+D) 요청에 맞는 정책이 하나도 없으면 기본적으로 허용된다
+E) 정책 저장소를 테넌트별로 나누어 멀티 테넌트 정책을 격리할 수 있다
+
+**정답: C, E**
+해설: Cedar는 그룹으로 RBAC, 속성 조건으로 ABAC을 지원하고 한 정책에 둘을 합칠 수 있다. 정책 저장소는 정책 집합을 격리하는 수단이라 멀티 테넌트에서 테넌트마다 둘 수 있다. 이 서비스는 인증을 하지 않으며 Cedar 정책 언어를 쓴다. 맞는 정책이 없으면 결과는 거부다.

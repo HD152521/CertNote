@@ -196,10 +196,10 @@ ClientVPN은 *VPN-based remote access*의 클라우드 버전이지만, Zero Tru
 
 **문제 1.** 한 회사가 8개 VPC와 2개 온프레미스 DC를 모두 연결해야 한다. 가장 적합한 솔루션은?
 
-A) 전체 풀 메시 VPC Peering
+A) VPC Endpoint
 B) Transit Gateway hub-and-spoke
-C) VPC Endpoint
-D) NAT Gateway
+C) NAT Gateway
+D) 전체 풀 메시 VPC Peering
 
 **정답: B**
 해설: 8개 VPC 풀 메시면 28개 peering, 온프레미스 추가까지 하면 운영 불가능. TGW가 hub-and-spoke로 attachment 10개로 정리. 라우팅 테이블 분리로 prod/dev 격리도 가능. 더 큰 조직(수십 리전)은 Cloud WAN을 검토할 수 있다.
@@ -209,23 +209,23 @@ D) NAT Gateway
 **문제 2.** Private 서브넷에서 S3 비공개 접근이 필요한데 비용을 최소화하려면?
 
 A) NAT Gateway
-B) S3 Gateway Endpoint (무료)
-C) Interface Endpoint
-D) VPN
+B) Interface Endpoint
+C) VPN
+D) S3 Gateway Endpoint (무료)
 
-**정답: B**
+**정답: D**
 해설: S3와 DynamoDB는 Gateway Endpoint 지원, 무료. 라우팅 테이블에 prefix list 자동 추가. 데이터가 인터넷 안 거치고 AWS 내부 망으로 흐르므로 NAT 데이터 전송비도 절감. 한 달에 1TB만 S3로 흘러도 Gateway Endpoint로 NAT 데이터 전송비 약 $45/TB을 절감 가능.
 
 ---
 
 **문제 3.** Datadog SaaS와 AWS 사이를 인터넷 안 거치고 통신하려면?
 
-A) VPC Peering
-B) Interface Endpoint (PrivateLink)
+A) Transit Gateway
+B) VPC Peering
 C) Gateway Endpoint
-D) Transit Gateway
+D) Interface Endpoint (PrivateLink)
 
-**정답: B**
+**정답: D**
 해설: 외부 ISV SaaS와의 비공개 연결은 PrivateLink Interface Endpoint. Datadog이 endpoint service를 publishing 하면 우리 VPC에 ENI 생성해 비공개 통신. Gateway는 S3/DynamoDB만, Peering은 VPC끼리만. 같은 패턴이 Snowflake, MongoDB Atlas, Databricks 등 거의 모든 주요 SaaS에 적용된다.
 
 ---
@@ -244,46 +244,46 @@ D) 무료가 아님
 
 **문제 5.** 온프레미스 DC와 AWS 사이에 일관된 1Gbps 대역폭, 낮은 latency가 필요하다. 가장 적합한 솔루션은?
 
-A) Site-to-Site VPN
-B) Direct Connect
-C) ClientVPN
-D) Internet Gateway
+A) Direct Connect
+B) ClientVPN
+C) Internet Gateway
+D) Site-to-Site VPN
 
-**정답: B**
+**정답: A**
 해설: 일관 대역폭·저지연=전용선 Direct Connect. VPN은 공용 인터넷 경유라 변동. DX 설치 기간이 길어 임시로 VPN을 쓰다 DX 완료 후 cutover하는 패턴이 표준. 더 강한 보안(L2 암호화)이 필요하면 MACsec 옵션을 켜고, HA가 필요하면 두 다른 통신사 DX + VPN backup의 3중 구성.
 
 ---
 
 **문제 6.** Interface Endpoint를 통해 임의의 S3 버킷에 접근하는 걸 막으려면?
 
-A) NAT GW 차단
-B) Endpoint Policy로 특정 버킷만 허용
-C) Route 53 차단
-D) IAM 정책만 사용
+A) IAM 정책만 사용
+B) Route 53 차단
+C) NAT GW 차단
+D) Endpoint Policy로 특정 버킷만 허용
 
-**정답: B**
+**정답: D**
 해설: Endpoint Policy가 endpoint를 통한 접근의 최후 방어선. 데이터 유출(exfiltration) 방지의 핵심. IAM 정책만으로는 다른 계정 신원의 우회 가능성이 있어 endpoint policy 함께 적용. 2020년 출시된 `aws:PrincipalOrgID` 조건으로 "내 Org에 속한 identity만"이 가능해져 더 강력해졌다.
 
 ---
 
 **문제 7.** TGW의 attachment로 가능한 것이 아닌 것은?
 
-A) VPC
+A) S3 Bucket
 B) Site-to-Site VPN
 C) Direct Connect Gateway
-D) S3 Bucket
+D) VPC
 
-**정답: D**
+**정답: A**
 해설: S3는 attachment가 아니라 VPC Endpoint로 접근. TGW attachment는 네트워크 단위(VPC, VPN, DX, Peering, Connect)만. Connect attachment는 SD-WAN 어플라이언스 통합용이고, GRE 터널을 TGW에 종단시킬 수 있다.
 
 ---
 
 **문제 8.** 50개 리전에 걸친 멀티 리전 멀티 계정 네트워크를 *policy as code*로 관리하려면?
 
-A) VPC Peering 풀 메시
-B) Site-to-Site VPN
-C) AWS Cloud WAN
-D) Direct Connect 전용선
+A) AWS Cloud WAN
+B) VPC Peering 풀 메시
+C) Direct Connect 전용선
+D) Site-to-Site VPN
 
-**정답: C**
+**정답: A**
 해설: Cloud WAN(2022년 GA)이 TGW의 글로벌 backbone 확장. JSON 정책으로 segment(prod/dev)와 attachment, route propagation을 일괄 관리. TGW Peering으로 수동 구축할 수도 있지만 수십 리전 규모에서는 Cloud WAN이 표준. 시험에는 아직 자주 안 나오지만 2024년 이후 등장 빈도 증가 중.

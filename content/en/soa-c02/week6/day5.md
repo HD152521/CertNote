@@ -292,12 +292,12 @@ D) Delete Stack A, recreate with new VPC; Stacks B, C seamlessly reconnect
 
 **Question 9.** Auto-rollback Stack update if HTTP 5xx error rate spikes within 10 minutes. Configuration needed?
 
-A) EventBridge schedule; Lambda polls Alarm status; `cancel-update-stack` on ALARM  
-B) `update-stack` or `execute-change-set` with `--rollback-configuration` specifying Alarm ARN + `MonitoringTimeInMinutes: 10`  
-C) CodeDeploy Blue/Green integrated with CloudFormation; 5xx alarm triggers traffic revert  
-D) Enable "Auto Rollback" in CloudFormation console; attach critical alarm  
+A) `update-stack` or `execute-change-set` with `--rollback-configuration` specifying Alarm ARN + `MonitoringTimeInMinutes: 10`  
+B) CodeDeploy Blue/Green integrated with CloudFormation; 5xx alarm triggers traffic revert  
+C) Enable "Auto Rollback" in CloudFormation console; attach critical alarm  
+D) EventBridge schedule; Lambda polls Alarm status; `cancel-update-stack` on ALARM  
 
-**Answer: B**
+**Answer: A**
 
 **Explanation:** Rollback Configuration feature. Specify `RollbackTriggers` with CloudWatch Alarm ARN (5xx error) and `MonitoringTimeInMinutes: 10`. After update completes (UPDATE_COMPLETE), system monitors that alarm for 10 minutes. Alarm transitions to ALARM state → auto-rollback (UPDATE_ROLLBACK_IN_PROGRESS). Max 5 alarms as triggers.
 
@@ -318,12 +318,12 @@ D) CloudFormation console "Use Latest AMI" option + `Fn::LatestAMI` built-in fun
 
 **Question 11.** AppConfig Deployment with `FinalBakeTimeInMinutes: 15` and `AllAtOnce` strategy. Precise behavior?
 
-A) AllAtOnce applies over 15 minutes; 0% → 100% progressive  
-B) Configuration instant 100% applies; then monitor Alarms 15 minutes. Alarm fires → auto-rollback  
-C) Deployment waits 15 minutes before 100% applies  
+A) Deployment waits 15 minutes before 100% applies  
+B) AllAtOnce applies over 15 minutes; 0% → 100% progressive  
+C) Configuration instant 100% applies; then monitor Alarms 15 minutes. Alarm fires → auto-rollback  
 D) GrowthFactor default; 10% each 15-minute step  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** `AllAtOnce` = instant 100%. `FinalBakeTimeInMinutes` = post-100% monitoring duration. During 15 minutes, Alarm Monitor watches Environment Alarms. Alarm ALARM state → auto-rollback. 15 minutes normal → deployment `COMPLETE`.
 
@@ -331,12 +331,12 @@ D) GrowthFactor default; 10% each 15-minute step
 
 **Question 12.** Why set Permission Boundary on Service Catalog Launch Constraint Role?
 
-A) Narrows Launch Role's policy evaluation scope; improves CloudFormation provisioning speed  
+A) Extend Launch Role to multi-account/multi-region StackSet deployments  
 B) Grants Launch Role Provision/Terminate Service Catalog API permissions  
-C) Prevent privilege escalation where user gains Launch Role + stronger permissions (e.g., Admin) via Service Catalog  
-D) Extend Launch Role to multi-account/multi-region StackSet deployments  
+C) Narrows Launch Role's policy evaluation scope; improves CloudFormation provisioning speed  
+D) Prevent privilege escalation where user gains Launch Role + stronger permissions (e.g., Admin) via Service Catalog  
 
-**Answer: C**
+**Answer: D**
 
 **Explanation:** Permission Boundary prevents privilege escalation. Without it, Launch Role with Admin policy lets user create resources with Admin privileges via Service Catalog. Permission Boundary = max effective permission cap. Final permission = (Launch Role IAM Policy) ∩ (Permission Boundary). Strong IAM Policy + restrictive Boundary = controlled execution.
 

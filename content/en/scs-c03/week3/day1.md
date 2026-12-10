@@ -294,11 +294,11 @@ The ability to answer "does the Internet reach this resource?" by weighing routi
 **Question 1.** In a security audit, it is suspected that an RDS instance is reachable from the internet. What combination of conditions must be met for the RDS to actually be reachable from the internet?
 
 A) Having only 0.0.0.0/0 open on the security group inbound is enough  
-B) An IGW route in the subnet route table + a Public IP on the RDS + SG/NACL allow are all required  
-C) If the NACL allows all traffic, it is reachable regardless of routing  
-D) If only the RDS PubliclyAccessible flag is on, it is reachable regardless of the SG  
+B) If only the RDS PubliclyAccessible flag is on, it is reachable regardless of the SG  
+C) An IGW route in the subnet route table + a Public IP on the RDS + SG/NACL allow are all required  
+D) If the NACL allows all traffic, it is reachable regardless of routing  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Internet reachability holds only when multiple layers are satisfied at the same time. There must be an IGW route toward the internet, a public address on the resource, and allows in both the security group and NACL. Even if only the security group is open, packets cannot go out to the internet without a route. If routing is missing, it is unreachable even if the other controls are open.
 
 ---
@@ -317,36 +317,36 @@ Explanation: A subnet that is not explicitly associated with a route table uses 
 
 **Question 3.** What is the most appropriate routing design for the Data Tier subnet (RDS only)?
 
-A) Add a 0.0.0.0/0 -> NAT Gateway route so it can receive OS patches  
-B) Add a 0.0.0.0/0 -> IGW route to allow external monitoring  
-C) Keep only the local route and no internet route  
-D) Add a 0.0.0.0/0 -> Egress-only IGW route to allow IPv6 outbound  
+A) Add a 0.0.0.0/0 -> Egress-only IGW route to allow IPv6 outbound  
+B) Add a 0.0.0.0/0 -> NAT Gateway route so it can receive OS patches  
+C) Add a 0.0.0.0/0 -> IGW route to allow external monitoring  
+D) Keep only the local route and no internet route  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: The strongest isolation for the data tier is to have no internet route at all. AWS handles patching of managed RDS, so no internet route is needed. Adding a route toward the internet creates a data exfiltration path, so if external connectivity is needed, the standard is to privately connect only specific services through VPC endpoints rather than NAT.
 
 ---
 
 **Question 4.** We want to prevent data from leaking to the internet from the App Tier that handles sensitive data while still allowing access to AWS services (S3, DynamoDB). What is a safer approach than a NAT Gateway?
 
-A) Allow all NAT Gateway outbound but restrict destination IPs with an SG  
-B) Privately connect only those services with VPC Endpoints (Gateway/Interface) and remove the internet route  
-C) Have an Internet Gateway but allow only port 443 outbound with a NACL  
+A) Have an Internet Gateway but allow only port 443 outbound with a NACL  
+B) Allow all NAT Gateway outbound but restrict destination IPs with an SG  
+C) Privately connect only those services with VPC Endpoints (Gateway/Interface) and remove the internet route  
 D) Force external communication to be relayed only through a Bastion Host  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: NAT allows outbound broadly, so it can become a data exfiltration path. If you privately connect only the needed AWS services through VPC endpoints and remove the internet route, traffic stays inside the AWS backbone and the path to take data outside disappears entirely. Restricting destination IPs with a security group is ineffective because AWS service IP ranges are broad and change.
 
 ---
 
 **Question 5.** Which statement about the behavioral difference between the default NACL and the default security group is correct?
 
-A) The default NACL allows all inbound/outbound, and the default SG allows only between members of the same SG  
-B) Both the default NACL and the default SG block all traffic  
-C) The default NACL blocks all traffic, and the default SG allows everything  
-D) Both allow communication only between members of the same SG/subnet  
+A) Both the default NACL and the default SG block all traffic  
+B) Both allow communication only between members of the same SG/subnet  
+C) The default NACL allows all inbound/outbound, and the default SG allows only between members of the same SG  
+D) The default NACL blocks all traffic, and the default SG allows everything  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: The default network ACL allows all inbound and outbound, so it is effectively uncontrolled. The default security group, on the other hand, allows only communication between resources belonging to the same security group, blocks other inbound, and allows all outbound. Therefore, practical isolation is created with routing and security groups, and the network ACL is generally used as a supplementary subnet-level control.
 
 ---

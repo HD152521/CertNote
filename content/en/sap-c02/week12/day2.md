@@ -141,46 +141,46 @@ Explanation: Continuous and safe rightsizing is a pipeline that exports CO recom
 
 **Question 3.** You want to replace the instances managed by an ASG with smaller types according to Compute Optimizer recommendations. What is the correct method?
 
-A) Stop each instance → ModifyInstanceAttribute → start
+A) Put the recommended type in a new Launch Template version and do a rolling replacement with Instance Refresh
 
-B) Put the recommended type in a new Launch Template version and do a rolling replacement with Instance Refresh
+B) Delete the ASG and create a new one
 
-C) Delete the ASG and create a new one
+C) Stop each instance → ModifyInstanceAttribute → start
 
 D) Terminate the instances directly and the ASG will launch them with the new type on its own
 
-**Answer: B**
-Explanation: If you directly stop/modify an instance in an ASG environment, the ASG judges it unhealthy in the health check and terminates and recreates it, and it comes back up with the original type from the old Launch Template. The correct method is to put the recommended type in a new version of the Launch Template and gradually replace instances without downtime using Instance Refresh while honoring MinHealthyPercentage. A fails because the ASG interferes. C is unnecessarily destructive. D brings instances back up with the old type from the existing Launch Template, so the replacement does not happen. Trap: "directly modifying ASG instances" is the wrong answer; Launch Template + Instance Refresh is correct.
+**Answer: A**
+Explanation: If you directly stop/modify an instance in an ASG environment, the ASG judges it unhealthy in the health check and terminates and recreates it, and it comes back up with the original type from the old Launch Template. The correct method is to put the recommended type in a new version of the Launch Template and gradually replace instances without downtime using Instance Refresh while honoring MinHealthyPercentage. C fails because the ASG interferes. B is unnecessarily destructive. D brings instances back up with the old type from the existing Launch Template, so the replacement does not happen. Trap: "directly modifying ASG instances" is the wrong answer; Launch Template + Instance Refresh is correct.
 
 ---
 
 **Question 4.** You want to quickly get a broad rule-based check covering security, performance, fault tolerance, cost, and service limits. Which tool should you use?
 
-A) Compute Optimizer
+A) CUR
 
-B) Trusted Advisor (Business Support+ or higher)
+B) Compute Optimizer
 
-C) CUR
+C) X-Ray
 
-D) X-Ray
+D) Trusted Advisor (Business Support+ or higher)
 
-**Answer: B**
-Explanation: Trusted Advisor performs a broad rule-based check across six categories — Cost, Performance, Security, Fault Tolerance, Service Limits, and Operational Excellence — and the full set of checks is enabled with Business Support+ or higher plans. A (Compute Optimizer) analyzes compute and storage narrowly and deeply using ML and does not look at policy or fault tolerance as a whole. C (CUR) is billing data, not a check tool. D (X-Ray) is distributed tracing. Trap: "broad and shallow across 6 categories" is Trusted Advisor; "narrow and deep precise recommendations" is Compute Optimizer. (Note: the counterparts are Azure Advisor in Azure and Recommender in GCP.)
+**Answer: D**
+Explanation: Trusted Advisor performs a broad rule-based check across six categories — Cost, Performance, Security, Fault Tolerance, Service Limits, and Operational Excellence — and the full set of checks is enabled with Business Support+ or higher plans. B (Compute Optimizer) analyzes compute and storage narrowly and deeply using ML and does not look at policy or fault tolerance as a whole. A (CUR) is billing data, not a check tool. C (X-Ray) is distributed tracing. Trap: "broad and shallow across 6 categories" is Trusted Advisor; "narrow and deep precise recommendations" is Compute Optimizer. (Note: the counterparts are Azure Advisor in Azure and Recommender in GCP.)
 
 ---
 
 **Question 5.** In an Organization made up of 50 member accounts, you want to view the rightsizing recommendations of all accounts consolidated on a single screen. What is the most appropriate method?
 
-A) Go through each account's console and check
+A) Designate Compute Optimizer's delegated administrator and enable it at the Org level (opt-in)
 
-B) Designate Compute Optimizer's delegated administrator and enable it at the Org level (opt-in)
+B) Collect recommendations with a Config Aggregator
 
-C) Collect recommendations with a Config Aggregator
+C) Filter by account in Cost Explorer
 
-D) Filter by account in Cost Explorer
+D) Go through each account's console and check
 
-**Answer: B**
-Explanation: If you designate a delegated administrator for Compute Optimizer, you can view the recommendations of all member accounts in the Org aggregated centrally and export and analyze them in bulk. A is impractical at scale. C (Config Aggregator) collects resource configuration compliance, not rightsizing recommendations. D (Cost Explorer) visualizes cost and is not an integration of precise rightsizing recommendations. Trap: "consolidating rightsizing recommendations across multiple accounts" is the CO delegated administrator, and it must be distinguished from compliance consolidation (Config Aggregator) and cost consolidation (Cost Explorer).
+**Answer: A**
+Explanation: If you designate a delegated administrator for Compute Optimizer, you can view the recommendations of all member accounts in the Org aggregated centrally and export and analyze them in bulk. D is impractical at scale. B (Config Aggregator) collects resource configuration compliance, not rightsizing recommendations. C (Cost Explorer) visualizes cost and is not an integration of precise rightsizing recommendations. Trap: "consolidating rightsizing recommendations across multiple accounts" is the CO delegated administrator, and it must be distinguished from compliance consolidation (Config Aggregator) and cost consolidation (Cost Explorer).
 
 ---
 
@@ -188,26 +188,26 @@ Explanation: If you designate a delegated administrator for Compute Optimizer, y
 
 A) The volume must be detached and recreated, so a long downtime is required
 
-B) It can be converted without downtime with ModifyVolume, and cost and performance usually improve
+B) Data is lost, so you must restore from a snapshot
 
 C) The change takes effect only if you stop the instance
 
-D) Data is lost, so you must restore from a snapshot
+D) It can be converted without downtime with ModifyVolume, and cost and performance usually improve
 
-**Answer: B**
-Explanation: The gp2→gp3 conversion is performed online without downtime through the ModifyVolume API without detaching the volume, and gp3 is usually about 20% cheaper at the same performance level and lets you set IOPS and Throughput independently of capacity (with gp2, IOPS is tied to capacity). A and C confuse this with an EC2 type change (stop → modify → start); changing an EBS type does not require stopping the instance. D is wrong (data is preserved). Trap: an EC2 type change involves a stop, but EBS gp2→gp3 is non-disruptive.
+**Answer: D**
+Explanation: The gp2→gp3 conversion is performed online without downtime through the ModifyVolume API without detaching the volume, and gp3 is usually about 20% cheaper at the same performance level and lets you set IOPS and Throughput independently of capacity (with gp2, IOPS is tied to capacity). A and C confuse this with an EC2 type change (stop → modify → start); changing an EBS type does not require stopping the instance. B is wrong (data is preserved). Trap: an EC2 type change involves a stop, but EBS gp2→gp3 is non-disruptive.
 
 ---
 
 **Question 7.** You want to analyze a workload with a longer lookback and precise recommendations that reflect memory and disk I/O. There is seasonality (month-end spikes), so 14 days is not enough. What should you do?
 
-A) Switch to Trusted Advisor
+A) Look at the Cost Explorer Forecast
 
-B) Enable Compute Optimizer's enhanced infrastructure metrics to extend the lookback to up to 93 days
+B) Switch to Trusted Advisor
 
-C) Look at the Cost Explorer Forecast
+C) Increase the instance size
 
-D) Increase the instance size
+D) Enable Compute Optimizer's enhanced infrastructure metrics to extend the lookback to up to 93 days
 
-**Answer: B**
-Explanation: Turning on Compute Optimizer's enhanced infrastructure metrics incorporates additional metrics (memory, disk I/O, and so on) and extends the lookback from the default 14 days to up to 93 days (3 months), producing precise recommendations that reflect seasonality such as month-end spikes. It is a paid option billed per hour for each active resource. A is rule-based and cannot see seasonal patterns. C is a cost forecast, not a rightsizing recommendation. D does not solve the problem. Trap: "a longer period and precise recommendations that reflect seasonality" points to enhanced infrastructure metrics.
+**Answer: D**
+Explanation: Turning on Compute Optimizer's enhanced infrastructure metrics incorporates additional metrics (memory, disk I/O, and so on) and extends the lookback from the default 14 days to up to 93 days (3 months), producing precise recommendations that reflect seasonality such as month-end spikes. It is a paid option billed per hour for each active resource. B is rule-based and cannot see seasonal patterns. A is a cost forecast, not a rightsizing recommendation. C does not solve the problem. Trap: "a longer period and precise recommendations that reflect seasonality" points to enhanced infrastructure metrics.

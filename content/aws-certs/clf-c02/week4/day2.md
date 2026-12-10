@@ -233,34 +233,34 @@ Security Hub는 이 결과들을 **한 화면에 모아** 심각도 순으로 �
 
 **문제 1.** SQL 인젝션과 크로스 사이트 스크립팅(XSS) 같은 웹 애플리케이션 계층 공격으로부터 웹 앱을 보호하려 한다. 가장 적합한 서비스는?
 
-A) AWS Shield  
-B) AWS WAF  
-C) Amazon GuardDuty  
-D) Amazon Macie  
+A) AWS WAF  
+B) Amazon Macie  
+C) AWS Shield  
+D) Amazon GuardDuty  
 
-**정답: B**  
+**정답: A**  
 해설: WAF는 L7(애플리케이션 계층)에서 SQL 인젝션·XSS 같은 웹 공격 패턴을 필터링한다. Shield는 DDoS(트래픽 폭주)를 막고, GuardDuty는 악의적 활동을 탐지하며, Macie는 S3 민감 데이터를 다루므로 웹 공격 차단과는 거리가 있다.
 
 ---
 
 **문제 2.** 모든 AWS 고객에게 무료로 기본 제공되며 일반적인 DDoS 공격을 자동으로 방어하는 서비스는?
 
-A) AWS Shield Standard  
-B) AWS WAF  
-C) Amazon Inspector  
+A) AWS WAF  
+B) Amazon Inspector  
+C) AWS Shield Standard  
 D) AWS Security Hub  
 
-**정답: A**  
+**정답: C**  
 해설: Shield Standard는 추가 비용 없이 모든 고객에게 제공되어 네트워크/전송 계층 DDoS를 자동 방어한다. WAF는 웹 공격 필터링, Inspector는 취약점 점검, Security Hub는 통합 대시보드로 DDoS 방어 서비스가 아니다.
 
 ---
 
 **문제 3.** S3 버킷에 저장된 개인 식별 정보(PII) 같은 민감 데이터를 자동으로 발견하고 분류하려 한다. 가장 적합한 서비스는?
 
-A) Amazon GuardDuty  
-B) Amazon Inspector  
+A) AWS WAF  
+B) Amazon GuardDuty  
 C) Amazon Macie  
-D) AWS WAF  
+D) Amazon Inspector  
 
 **정답: C**  
 해설: Macie는 머신러닝으로 S3 내 민감 데이터(PII 등)를 발견·분류하는 데 특화되어 있다. GuardDuty는 악의적 활동 탐지, Inspector는 취약점 점검, WAF는 웹 공격 필터링으로 S3 데이터 분류 기능은 없다.
@@ -270,8 +270,8 @@ D) AWS WAF
 **문제 4.** EC2 인스턴스와 컨테이너 이미지에 존재하는 알려진 소프트웨어 취약점을 자동으로 점검하려 한다. 가장 적합한 서비스는?
 
 A) Amazon Inspector  
-B) Amazon Macie  
-C) AWS Shield  
+B) AWS Shield  
+C) Amazon Macie  
 D) AWS Security Hub  
 
 **정답: A**  
@@ -281,12 +281,12 @@ D) AWS Security Hub
 
 **문제 5.** GuardDuty, Inspector, Macie 등 여러 보안 서비스의 탐지 결과를 한곳에 모아 통합적으로 모니터링하려 한다. 가장 적합한 서비스는?
 
-A) AWS WAF  
-B) AWS Security Hub  
-C) Amazon GuardDuty  
+A) Amazon GuardDuty  
+B) AWS WAF  
+C) AWS Security Hub  
 D) AWS Shield Advanced  
 
-**정답: B**  
+**정답: C**  
 해설: Security Hub는 여러 보안 서비스의 결과(findings)를 한 화면에 모으고 모범 사례 대비 보안 상태를 보여주는 중앙 집중식 대시보드다. WAF·GuardDuty·Shield는 각각 특정 위협을 다루는 개별 서비스이지 통합 가시성 도구가 아니다.
 
 ---

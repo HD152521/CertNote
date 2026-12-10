@@ -294,9 +294,9 @@
 **문제 1.** 공동 책임 모델에서 다음 중 항상 고객의 책임에 해당하는 것은?
 
 A) 데이터센터의 물리적 보안  
-B) 하이퍼바이저 패치  
+B) 하드웨어의 안전한 폐기  
 C) IAM 사용자 및 권한 구성  
-D) 하드웨어의 안전한 폐기  
+D) 하이퍼바이저 패치  
 
 **정답: C**  
 해설: IAM 사용자와 권한 설정은 클라우드 "내부"의 구성으로 항상 고객 책임이다. 물리적 보안, 하이퍼바이저 패치, 하드웨어 폐기는 모두 클라우드 인프라에 해당하므로 AWS 책임이다.
@@ -307,8 +307,8 @@ D) 하드웨어의 안전한 폐기
 
 A) Amazon CloudWatch  
 B) AWS CloudTrail  
-C) AWS Config  
-D) Amazon Inspector  
+C) Amazon Inspector  
+D) AWS Config  
 
 **정답: B**  
 해설: CloudTrail은 누가 언제 어떤 API를 호출했는지 기록하는 감사 로그 서비스이다. CloudWatch는 성능 지표·로그 모니터링, Config는 리소스 구성 변경·규정 준수 추적, Inspector는 취약점 평가용이다.
@@ -317,8 +317,8 @@ D) Amazon Inspector
 
 **문제 3.** 중단되어도 무방한 대규모 배치 처리 작업의 비용을 최대 90%까지 절감하려면 가장 적합한 EC2 요금 모델은?
 
-A) 온디맨드 인스턴스  
-B) 예약 인스턴스  
+A) 예약 인스턴스  
+B) 온디맨드 인스턴스  
 C) 스팟 인스턴스  
 D) 전용 호스트  
 
@@ -341,12 +341,12 @@ D) Enterprise Support
 
 **문제 5.** 월별 비용이 설정한 한도를 초과할 경우 알림을 받고 싶다면 어떤 도구를 사용해야 하는가?
 
-A) AWS Pricing Calculator  
-B) AWS Budgets  
-C) AWS Cost Explorer  
-D) AWS Artifact  
+A) AWS Artifact  
+B) AWS Cost Explorer  
+C) AWS Budgets  
+D) AWS Pricing Calculator  
 
-**정답: B**  
+**정답: C**  
 해설: AWS Budgets는 예산 한도를 설정하고 초과하거나 예측치가 넘으면 알림을 보내는 도구이다. Pricing Calculator는 사전 견적, Cost Explorer는 과거 비용 분석, Artifact는 규정 준수 보고서 제공 도구이다.
 
 ---

@@ -272,92 +272,92 @@ Kinesis는 단순한 "더 빠른 SQS"가 아니라 본질적으로 다른 추상
 
 **문제 1.** 한 회사가 클릭스트림 데이터를 ① 실시간 추천 모델, ② 부정거래 탐지, ③ 30분 윈도우 집계, ④ S3 데이터 레이크 네 곳에서 독립적으로 처리하길 원한다. 같은 데이터를 며칠 뒤 재분석할 수도 있어야 한다. 가장 적합한 인프라는?
 
-A) SQS 4개 큐 + 각 컨슈머
-B) SNS 토픽 + SQS 4개 fanout
-C) Kinesis Data Streams (30일 보존) + 4개 컨슈머 (③은 Managed Flink, ④는 Firehose)
-D) EventBridge 1개 bus + 4개 rule
+A) SNS 토픽 + SQS 4개 fanout
+B) Kinesis Data Streams (30일 보존) + 4개 컨슈머 (③은 Managed Flink, ④는 Firehose)
+C) EventBridge 1개 bus + 4개 rule
+D) SQS 4개 큐 + 각 컨슈머
 
-**정답: C**
+**정답: B**
 
-해설: 다중 컨슈머 + 재처리(replay) + 고처리량 = KDS의 정의. 30일 보존이면 며칠 뒤 재분석 가능. ③ 윈도우 집계는 Managed Flink, ④ S3 적재는 Firehose로 KDS에 직접 연결. A는 1회 소비 모델이라 4개로 복제해도 replay 불가, 클릭스트림 처리량이 SQS 큐 모델에 부적합. B는 SNS 보존 0, fanout은 되지만 재분석 불가. D는 EventBridge 처리량 quota(account ~10K TPS)에 부딪힐 가능성 + replay 제한.
+해설: 다중 컨슈머 + 재처리(replay) + 고처리량 = KDS의 정의. 30일 보존이면 며칠 뒤 재분석 가능. ③ 윈도우 집계는 Managed Flink, ④ S3 적재는 Firehose로 KDS에 직접 연결. D는 1회 소비 모델이라 4개로 복제해도 replay 불가, 클릭스트림 처리량이 SQS 큐 모델에 부적합. A는 SNS 보존 0, fanout은 되지만 재분석 불가. C는 EventBridge 처리량 quota(account ~10K TPS)에 부딪힐 가능성 + replay 제한.
 
 ---
 
 **문제 2.** Kinesis Data Streams에 customerId를 PartitionKey로 쓰는 시스템이 `ProvisionedThroughputExceeded` 에러를 자주 본다. 분석 결과 한 대형 고객이 트래픽의 40%를 차지한다. 가장 적절한 해결책은?
 
-A) 샤드 수를 2배로 늘림
-B) On-Demand 모드로 변경
-C) PartitionKey를 `customerId + ":" + Math.floor(timestamp/1000)` 같은 composite로 변경
-D) Firehose로 마이그레이션
+A) On-Demand 모드로 변경
+B) PartitionKey를 `customerId + ":" + Math.floor(timestamp/1000)` 같은 composite로 변경
+C) Firehose로 마이그레이션
+D) 샤드 수를 2배로 늘림
 
-**정답: C**
+**정답: B**
 
-해설: Hot Shard 문제의 근본 원인은 PartitionKey 분포 불균형. 샤드를 늘려도(A) 한 PartitionKey의 모든 데이터는 같은 샤드로 가므로 해결 안 됨. composite key로 같은 customerId 데이터를 여러 샤드에 분산시켜야 한다(다만 그 customerId 안의 순서 보장은 깨진다는 트레이드오프). B는 On-Demand로 가도 한 샤드 한도(1MB/s)는 같으므로 해결 안 됨. D는 Firehose로 가면 다중 컨슈머·실시간 처리 모델을 잃음.
+해설: Hot Shard 문제의 근본 원인은 PartitionKey 분포 불균형. 샤드를 늘려도(D) 한 PartitionKey의 모든 데이터는 같은 샤드로 가므로 해결 안 됨. composite key로 같은 customerId 데이터를 여러 샤드에 분산시켜야 한다(다만 그 customerId 안의 순서 보장은 깨진다는 트레이드오프). A는 On-Demand로 가도 한 샤드 한도(1MB/s)는 같으므로 해결 안 됨. C는 Firehose로 가면 다중 컨슈머·실시간 처리 모델을 잃음.
 
 ---
 
 **문제 3.** 로그 데이터를 S3에 Parquet 형식으로 자동 적재하면서 Lambda로 가공·enrichment까지 하려 한다. 가장 단순한 아키텍처는?
 
-A) KDS + Lambda consumer로 직접 S3 PUT
+A) SQS + Lambda + S3
 B) Firehose + Lambda 변환 + Parquet format conversion + Dynamic Partitioning
-C) SQS + Lambda + S3
-D) EventBridge + S3 target
+C) EventBridge + S3 target
+D) KDS + Lambda consumer로 직접 S3 PUT
 
 **정답: B**
 
-해설: Firehose는 Lambda 변환·Parquet 변환·Dynamic Partitioning·에러 격리를 다 매니지드로 제공. 설정만으로 분석 데이터 레이크 완성. A는 가능하지만 buffering·batching·Parquet 변환·partition 관리를 다 직접 코드로 해야 함. C는 SQS는 스트림 모델 아니고 S3 적재 자동화 없음. D는 EventBridge S3 target은 객체 메타데이터 이벤트용이지 데이터 적재용 아님.
+해설: Firehose는 Lambda 변환·Parquet 변환·Dynamic Partitioning·에러 격리를 다 매니지드로 제공. 설정만으로 분석 데이터 레이크 완성. D는 가능하지만 buffering·batching·Parquet 변환·partition 관리를 다 직접 코드로 해야 함. A는 SQS는 스트림 모델 아니고 S3 적재 자동화 없음. C는 EventBridge S3 target은 객체 메타데이터 이벤트용이지 데이터 적재용 아님.
 
 ---
 
 **문제 4.** 한 스트림을 6개 마이크로서비스가 동시에 처리하는데, 각 컨슈머가 처리량 1MB/s 이상이 필요하고 latency도 100ms 이내여야 한다. 가장 적합한 설정은?
 
-A) Standard consumer 6개로 polling
+A) Firehose 6개 stream
 B) Enhanced Fan-out (EFO) 컨슈머로 등록
-C) Firehose 6개 stream
-D) SQS 6개 큐
+C) SQS 6개 큐
+D) Standard consumer 6개로 polling
 
 **정답: B**
 
-해설: Standard consumer는 샤드당 2MB/s를 모든 컨슈머가 공유하므로 6개면 컨슈머당 0.33MB/s만 받음(요구 1MB/s 미달). EFO는 컨슈머별 독립 2MB/s + push 모델로 70ms 평균 latency. A는 throughput·latency 둘 다 부족. C는 Firehose는 sink 모델이지 일반 컨슈머가 아님. D는 KDS 스트림을 SQS로 옮길 수 없고 모델이 다름.
+해설: Standard consumer는 샤드당 2MB/s를 모든 컨슈머가 공유하므로 6개면 컨슈머당 0.33MB/s만 받음(요구 1MB/s 미달). EFO는 컨슈머별 독립 2MB/s + push 모델로 70ms 평균 latency. D는 throughput·latency 둘 다 부족. A는 Firehose는 sink 모델이지 일반 컨슈머가 아님. C는 KDS 스트림을 SQS로 옮길 수 없고 모델이 다름.
 
 ---
 
 **문제 5.** 한 회사가 기존 온프레 Kafka 클러스터에서 운영하던 stream processing 시스템을 AWS로 옮긴다. Kafka Connect, Kafka Streams, Confluent Schema Registry를 그대로 쓰고 싶다. 가장 적합한 서비스는?
 
 A) Kinesis Data Streams
-B) MSK (Managed Streaming for Kafka)
+B) EventBridge
 C) Kinesis Firehose
-D) EventBridge
+D) MSK (Managed Streaming for Kafka)
 
-**정답: B**
+**정답: D**
 
-해설: MSK는 Apache Kafka API 그대로 지원하므로 Kafka Connect·Kafka Streams·Schema Registry 코드를 거의 변경 없이 사용 가능. KDS는 AWS SDK 전용이라 Kafka 생태계 도구 사용 불가. C·D는 모델 자체가 다름. MSK Serverless를 쓰면 운영 부담도 줄일 수 있다.
+해설: MSK는 Apache Kafka API 그대로 지원하므로 Kafka Connect·Kafka Streams·Schema Registry 코드를 거의 변경 없이 사용 가능. KDS는 AWS SDK 전용이라 Kafka 생태계 도구 사용 불가. C·B는 모델 자체가 다름. MSK Serverless를 쓰면 운영 부담도 줄일 수 있다.
 
 ---
 
 **문제 6.** Firehose가 S3에 적재하는 객체가 너무 작아 Athena 쿼리 시 S3 LIST·GET 비용이 폭증하고 있다. 가장 적절한 해결책은?
 
-A) Athena 쿼리를 더 자주 실행
-B) Firehose 버퍼링 시간을 60초에서 600~900초로 늘리거나 size 임계를 64MB 이상으로 변경
+A) Firehose 버퍼링 시간을 60초에서 600~900초로 늘리거나 size 임계를 64MB 이상으로 변경
+B) Athena 쿼리를 더 자주 실행
 C) Firehose 대신 KDS + Lambda로 직접 적재
 D) S3 Intelligent-Tiering 적용
 
-**정답: B**
+**정답: A**
 
-해설: Firehose가 작은 객체를 많이 만드는 건 buffer hint가 너무 짧기 때문. 버퍼 시간이나 크기를 늘리면 큰 객체로 통합되어 Athena 스캔 성능과 비용이 개선된다(Athena는 큰 파일이 작은 파일보다 훨씬 효율적). A는 비용 증가 방향. C는 코드 운영 부담만 늘고 본질은 같음. D는 storage 클래스 문제가 아니라 객체 수 문제.
+해설: Firehose가 작은 객체를 많이 만드는 건 buffer hint가 너무 짧기 때문. 버퍼 시간이나 크기를 늘리면 큰 객체로 통합되어 Athena 스캔 성능과 비용이 개선된다(Athena는 큰 파일이 작은 파일보다 훨씬 효율적). B는 비용 증가 방향. C는 코드 운영 부담만 늘고 본질은 같음. D는 storage 클래스 문제가 아니라 객체 수 문제.
 
 ---
 
 **문제 7.** "10분 슬라이딩 윈도우로 사용자별 click 평균을 계산해 DynamoDB에 업데이트"를 가장 적게 코딩하는 방법은?
 
-A) Lambda + DynamoDB로 자체 윈도우 로직 구현
-B) Managed Service for Apache Flink + SQL (windowing query) + DynamoDB sink
-C) Firehose → S3 → Athena 스케줄 쿼리
-D) Step Functions Wait state
+A) Firehose → S3 → Athena 스케줄 쿼리
+B) Step Functions Wait state
+C) Managed Service for Apache Flink + SQL (windowing query) + DynamoDB sink
+D) Lambda + DynamoDB로 자체 윈도우 로직 구현
 
-**정답: B**
+**정답: C**
 
-해설: 윈도우 집계는 stream processing의 정석 사용 케이스고 Flink가 표준 솔루션. SQL 7~10줄로 sliding window + group by 표현 가능. A는 watermark·late event·exactly-once를 직접 구현해야 해서 복잡하고 오류 많음. C는 batch 처리이고 실시간 윈도우와 다름. D는 SFN은 워크플로우 오케스트레이션이지 데이터 처리 엔진이 아님.
+해설: 윈도우 집계는 stream processing의 정석 사용 케이스고 Flink가 표준 솔루션. SQL 7~10줄로 sliding window + group by 표현 가능. D는 watermark·late event·exactly-once를 직접 구현해야 해서 복잡하고 오류 많음. A는 batch 처리이고 실시간 윈도우와 다름. B는 SFN은 워크플로우 오케스트레이션이지 데이터 처리 엔진이 아님.
 
 ---
 

@@ -1,8 +1,8 @@
-# Day 1 - Domain 1 Review: Designing for Organizational Complexity (26%): The History of Multi-Account Governance, Routing Theory, Hybrid Encryption, and the CS Principles of Isolation Boundaries
+# Day 1 - Multi-Account, Network, and Hybrid Review (spanning SAP-C03 Domains 1, 2, and 5): The History of Multi-Account Governance, Routing Theory, Hybrid Encryption, and the CS Principles of Isolation Boundaries
 
-SAP-C02 Domain 1, "Design Solutions for Organizational Complexity," is the first domain at a 26% weighting (the largest weighting is Domain 2, Design for New Solutions, at 29%). The essence of the Pro exam is the ability to move beyond the SAA level of "1 account + 1 VPC + 1 Region" and solve scenarios that assume a real enterprise environment of **dozens to hundreds of accounts + dozens of VPCs + multiple Regions + on-premises integration**. The domain split and weights in this note follow SAP-C02; SAP-C03 reorganized them into five domains.
+This day reviews the scope of the old SAP-C02 domain "Design Solutions for Organizational Complexity" (26%). In SAP-C03 that scope no longer sits in one domain: it is split across **Domain 2, Security, Compliance, and Governance (25%)** (identity security, SCPs and RCPs, landing zones, centralized logging), **Domain 1, Architecture Design and Implementation Built for the Cloud (25%)** (hybrid integration, network design), and **Domain 5, Operational Excellence and Automation (20%)** (multi-account and multi-Region deployments). The essence of the Pro exam is the ability to move beyond the SAA level of "1 account + 1 VPC + 1 Region" and solve scenarios that assume a real enterprise environment of **dozens to hundreds of accounts + dozens of VPCs + multiple Regions + on-premises integration**. The mapping follows the recategorization list on the official SAP-C02/SAP-C03 comparison page (https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html).
 
-Today we organize all of Domain 1 into four areas (governance, networking, integrated security, and hybrid), while breaking down each tool's **historical background, internal behavior, CS theory, and real incident cases** in depth. If you go beyond simple keyword mapping and understand "why the structure ended up this way," variant scenarios become solvable too.
+Today we organize this whole scope into four areas (governance, networking, integrated security, and hybrid), while breaking down each tool's **historical background, internal behavior, CS theory, and real incident cases** in depth. If you go beyond simple keyword mapping and understand "why the structure ended up this way," variant scenarios become solvable too.
 
 ## Area 1: Governance: The Account Is the Strongest Isolation Boundary
 
@@ -115,9 +115,9 @@ During the **2021 US-EAST-1 major outage**, IAM and some global services depende
 
 ## Summary
 
-Domain 1 asks about **integrated governance across enterprise multi-account + multi-VPC + hybrid**. Key insights: (1) the account is the strongest isolation boundary (a physical embodiment of NIST's separation of duties); an SCP does not grant permissions but puts a ceiling over them, and blocks even root; (2) networking is graph complexity: Peering is N² and non-transitive, TGW is O(N) transitive + multi-route-table isolation, and DX failover is BGP+BFD; (3) integrated security is a delegated administrator + auto-enroll of new accounts; (4) for hybrid, Outposts if data residency applies, and bandwidth math decides Snow vs DataSync. Drilling the scenario keyword → direct answer mapping into your head is the fastest way to prepare.
+Organizational complexity design (old C02 Domain 1, spread across C03 Domains 1, 2, and 5) asks about **integrated governance across enterprise multi-account + multi-VPC + hybrid**. Key insights: (1) the account is the strongest isolation boundary (a physical embodiment of NIST's separation of duties); an SCP does not grant permissions but puts a ceiling over them, and blocks even root; (2) networking is graph complexity: Peering is N² and non-transitive, TGW is O(N) transitive + multi-route-table isolation, and DX failover is BGP+BFD; (3) integrated security is a delegated administrator + auto-enroll of new accounts; (4) for hybrid, Outposts if data residency applies, and bandwidth math decides Snow vs DataSync. Drilling the scenario keyword → direct answer mapping into your head is the fastest way to prepare.
 
-Tomorrow (Day 77) we organize Domain 2, Design for New Solutions, in depth through CAP/PACELC and the internal workings of event architectures.
+Tomorrow (Day 77) we organize Design for New Solutions (old C02 Domain 2) in depth through CAP/PACELC and the internal workings of event architectures.
 
 ---
 
@@ -127,15 +127,15 @@ Tomorrow (Day 77) we organize Domain 2, Design for New Solutions, in depth throu
 
 A) A Region-restricting IAM Policy on each IAM user
 
-B) A Deny in an SCP with an `aws:RequestedRegion` condition
+B) A Config Rule that detects resources in unauthorized Regions
 
-C) A Config Rule that detects resources in unauthorized Regions
+C) A VPC NACL that blocks unauthorized traffic
 
-D) A VPC NACL that blocks unauthorized traffic
+D) A Deny in an SCP with an `aws:RequestedRegion` condition
 
-**Answer: B**
+**Answer: D**
 
-Explanation: An SCP is a permission ceiling laid over IAM permissions, and it keeps even **the account's root user** from exceeding it (only the management account itself is exempt). If you Deny the API of an unauthorized Region with an `aws:RequestedRegion` condition, nobody can create resources in that Region. A (IAM Policy) does not apply to root, so it can be bypassed. C (Config) only detects after the fact (not preventive). D (NACL) is at the network traffic layer and can't stop resource creation. Pitfall: "must block even root" is SCP, not IAM.
+Explanation: An SCP is a permission ceiling laid over IAM permissions, and it keeps even **the account's root user** from exceeding it (only the management account itself is exempt). If you Deny the API of an unauthorized Region with an `aws:RequestedRegion` condition, nobody can create resources in that Region. A (IAM Policy) does not apply to root, so it can be bypassed. B (Config) only detects after the fact (not preventive). C (NACL) is at the network traffic layer and can't stop resource creation. Pitfall: "must block even root" is SCP, not IAM.
 
 ---
 
@@ -143,47 +143,47 @@ Explanation: An SCP is a permission ceiling laid over IAM permissions, and it ke
 
 A) Organizations alone
 
-B) Control Tower + Account Factory
+B) CloudFormation StackSets only
 
-C) CloudFormation StackSets only
+C) Control Tower + Account Factory
 
 D) IAM Identity Center
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Control Tower's Account Factory automatically applies the standard VPC, IAM, CloudTrail, and Config when a new account is created, places it in the designated OU, and enforces Guardrails (Preventive = SCP, Detective = Config). A (Organizations alone) can group accounts but has no automatic baseline or guardrails. C (StackSets) can deploy resources but is not an account factory or guardrail orchestration. D is an SSO/permissions tool. Pitfall: "automatic baseline + guardrails for new accounts" is Control Tower + Account Factory.
+Explanation: Control Tower's Account Factory automatically applies the standard VPC, IAM, CloudTrail, and Config when a new account is created, places it in the designated OU, and enforces Guardrails (Preventive = SCP, Detective = Config). A (Organizations alone) can group accounts but has no automatic baseline or guardrails. B (StackSets) can deploy resources but is not an account factory or guardrail orchestration. D is an SSO/permissions tool. Pitfall: "automatic baseline + guardrails for new accounts" is Control Tower + Account Factory.
 
 ---
 
 **Question 3.** You have 200 VPCs across several Regions and want to connect all of them with 2 on-premises data centers, but direct communication between some groups of VPCs must be blocked. What is the most suitable design?
 
-A) Configure all VPC Peering as a full mesh
+A) Block the other CIDRs with NACLs on each VPC
 
 B) A Transit Gateway per Region + DX Gateway + multiple route tables
 
-C) Connect all VPCs to a single TGW route table
+C) Configure all VPC Peering as a full mesh
 
-D) Block the other CIDRs with NACLs on each VPC
+D) Connect all VPCs to a single TGW route table
 
 **Answer: B**
 
-Explanation: Meshing 200 VPCs with Peering gives N×(N−1)/2 = 19,900 connections, which is unmanageable, and Peering is non-transitive. Build hub-and-spoke with a **TGW per Region** (transitive routing, O(N)), connect on-premises with **DX Gateway**, and link Regions with TGW Peering. Isolating some groups is done by separating routes per attachment with **multiple route tables**. A is an N² explosion. C (a single route table) lets all attachments see each other, so isolation is impossible. D (NACLs) has a heavy operational burden and is hard to apply consistently. Pitfall: "large-scale VPCs + isolating some" is TGW + multiple route tables.
+Explanation: Meshing 200 VPCs with Peering gives N×(N−1)/2 = 19,900 connections, which is unmanageable, and Peering is non-transitive. Build hub-and-spoke with a **TGW per Region** (transitive routing, O(N)), connect on-premises with **DX Gateway**, and link Regions with TGW Peering. Isolating some groups is done by separating routes per attachment with **multiple route tables**. C is an N² explosion. D (a single route table) lets all attachments see each other, so isolation is impossible. A (NACLs) has a heavy operational burden and is hard to apply consistently. Pitfall: "large-scale VPCs + isolating some" is TGW + multiple route tables.
 
 ---
 
 **Question 4.** A SaaS provider wants to expose its service to many customer VPCs. Each customer's IP ranges may overlap, and access must be one-way only, from the customer VPC toward the provider. What is the most suitable method?
 
-A) VPC Peering
+A) Site-to-Site VPN
 
-B) PrivateLink (NLB + Endpoint Service)
+B) VPC Peering
 
-C) Site-to-Site VPN
+C) Public ALB
 
-D) Public ALB
+D) PrivateLink (NLB + Endpoint Service)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: PrivateLink exposes **only a specific service, one-way (consumer → provider)** through provider NLB → Endpoint Service → consumer Endpoint, and is **independent of IP conflicts** (a single L7 entry point, no routing merge). It is the standard for a SaaS exposing its API to many customer VPCs. A (Peering) is impossible with IP conflicts and is bidirectional L3 integration. C (VPN) is network integration, so it carries IP conflicts and management burden. D (Public ALB) is internet exposure, which conflicts with the private requirement. Pitfall: "SaaS → many customer VPCs + IP conflicts irrelevant" is PrivateLink.
+Explanation: PrivateLink exposes **only a specific service, one-way (consumer → provider)** through provider NLB → Endpoint Service → consumer Endpoint, and is **independent of IP conflicts** (a single L7 entry point, no routing merge). It is the standard for a SaaS exposing its API to many customer VPCs. B (Peering) is impossible with IP conflicts and is bidirectional L3 integration. A (VPN) is network integration, so it carries IP conflicts and management burden. C (Public ALB) is internet exposure, which conflicts with the private requirement. Pitfall: "SaaS → many customer VPCs + IP conflicts irrelevant" is PrivateLink.
 
 ---
 
@@ -209,44 +209,44 @@ A) IAM User + Access Key
 
 B) IAM Identity Center + Okta SAML + Permission Set
 
-C) Amazon Cognito User Pool
+C) Manual Direct Federation configuration per account
 
-D) Manual Direct Federation configuration per account
+D) Amazon Cognito User Pool
 
 **Answer: B**
 
-Explanation: IAM Identity Center grants permissions per account and OU with SAML integration to an external IdP (Okta) + Permission Sets, and users access with temporary credentials, so no IAM Users are needed. A (IAM User) is forbidden because of the burden of managing long-term credentials. C (Cognito) is for end users of applications, so it is not the employee SSO context. D (manual per-account Federation) has a heavy operational burden and no central management. Pitfall: "employee SSO + per-department AWS permissions + no IAM Users" is IAM Identity Center.
+Explanation: IAM Identity Center grants permissions per account and OU with SAML integration to an external IdP (Okta) + Permission Sets, and users access with temporary credentials, so no IAM Users are needed. A (IAM User) is forbidden because of the burden of managing long-term credentials. D (Cognito) is for end users of applications, so it is not the employee SSO context. C (manual per-account Federation) has a heavy operational burden and no central management. Pitfall: "employee SSO + per-department AWS permissions + no IAM Users" is IAM Identity Center.
 
 ---
 
 **Question 7.** Due to data residency regulations the data cannot leave the data center, and you want low-latency processing with the same EC2 and S3 APIs as AWS. What is the most suitable service?
 
-A) Storage Gateway
+A) AWS Outposts
 
-B) AWS Outposts
+B) Storage Gateway
 
 C) Local Zones
 
 D) Direct Connect
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Outposts installs an AWS hardware rack in the customer's data center and provides the same EC2/EBS/S3/RDS APIs, so the data physically never leaves the facility, satisfying data residency regulations while achieving low latency. A (Storage Gateway) is a storage cache/gateway, not a compute API. C (Local Zones) is an AWS-owned external facility, so the data leaves. D (DX) is merely a connection line. Pitfall: "data residency + same API + on-prem location" is Outposts.
+Explanation: Outposts installs an AWS hardware rack in the customer's data center and provides the same EC2/EBS/S3/RDS APIs, so the data physically never leaves the facility, satisfying data residency regulations while achieving low latency. B (Storage Gateway) is a storage cache/gateway, not a compute API. C (Local Zones) is an AWS-owned external facility, so the data leaves. D (DX) is merely a connection line. Pitfall: "data residency + same API + on-prem location" is Outposts.
 
 ---
 
 **Question 8.** You must move 50 TB of on-premises data to S3 within 1 week. The internet line is 100 Mbps. What is the most suitable method?
 
-A) Online transfer with DataSync
+A) Physical transport with Snowball Edge
 
-B) Physical transport with Snowball Edge
+B) Online transfer with DataSync
 
-C) Parallelize S3 Multipart Upload
+C) Apply for Direct Connect, then transfer
 
-D) Apply for Direct Connect, then transfer
+D) Parallelize S3 Multipart Upload
 
-**Answer: B**
+**Answer: A**
 
-Explanation: By bandwidth math, 50 TB ÷ 100 Mbps ≈ 50 days, so line transfer is impossible within 1 week. Physical transport with **Snowball Edge (80 TB)** is possible within 1 week. A and C depend on the line, so they are impossible at 100 Mbps. D (DX) is also just adding a line, and provisioning takes several weeks. Pitfall: "tens of TB + a slow line + a short deadline" is Snow physical transport, not the line.
+Explanation: By bandwidth math, 50 TB ÷ 100 Mbps ≈ 50 days, so line transfer is impossible within 1 week. Physical transport with **Snowball Edge (80 TB)** is possible within 1 week. B and D depend on the line, so they are impossible at 100 Mbps. C (DX) is also just adding a line, and provisioning takes several weeks. Pitfall: "tens of TB + a slow line + a short deadline" is Snow physical transport, not the line.
 
 ---

@@ -92,89 +92,89 @@
 **문제 1.** 한 모바일 게임이 글로벌 출시 후 DDoS 공격을 받았다. CloudFront 트래픽이 평소의 200배로 폭증해 AWS 청구서가 예상보다 $80,000 늘었다. 향후 같은 사고에서 추가 비용을 환불받고 싶다. 가장 적합한 솔루션은?
 
 A) 이미 무료로 적용 중인 Shield Standard를 그대로 두고 CloudWatch 청구 알람으로 비용 급증만 감시
-B) Shield Advanced 가입 ($3,000/월 + Cost Protection)
+B) Route 53 health check + failover로 트래픽을 대기 리전으로 우회시켜 부하 분산
 C) 공격 동안 CloudFront 배포를 비활성화해 트래픽을 차단하고 오리진 비용을 줄임
-D) Route 53 health check + failover로 트래픽을 대기 리전으로 우회시켜 부하 분산
+D) Shield Advanced 가입 ($3,000/월 + Cost Protection)
 
-**정답: B**
+**정답: D**
 
-해설: Shield Advanced의 가장 큰 가치 중 하나가 **Cost Protection** 이다. DDoS로 인한 ELB/CloudFront/Route 53/EC2 스케일아웃 비용을 AWS가 환불해주므로 청구서 폭탄을 막을 수 있다. Standard(A)는 cost protection이 없고, C·D는 보호 솔루션이 아니다. Shield Advanced 가입은 워크로드 단위가 아니라 계정 단위이고, 24/7 DDoS Response Team과 L7 자동 mitigation도 함께 제공된다.
+해설: Shield Advanced의 가장 큰 가치 중 하나가 **Cost Protection** 이다. DDoS로 인한 ELB/CloudFront/Route 53/EC2 스케일아웃 비용을 AWS가 환불해주므로 청구서 폭탄을 막을 수 있다. Standard(A)는 cost protection이 없고, C·B는 보호 솔루션이 아니다. Shield Advanced 가입은 워크로드 단위가 아니라 계정 단위이고, 24/7 DDoS Response Team과 L7 자동 mitigation도 함께 제공된다.
 
 ---
 
 **문제 2.** 한 핀테크 회사가 PCI DSS 컴플라이언스를 받기 위해 "키 자료를 고객 단독 통제의 single-tenant 전용 HSM에 두어야 한다"고 요구받았다. 가장 적합한 키 저장소는?
 
-A) KMS Customer Managed Key — multi-tenant HSM 위에서 FIPS 140-3 Level 3 HSM을 쓰며 키 정책으로 접근 통제
-B) Secrets Manager에 키 자료를 보관하고 자동 회전 + KMS 봉투 암호화로 보호
+A) Secrets Manager에 키 자료를 보관하고 자동 회전 + KMS 봉투 암호화로 보호
+B) Parameter Store SecureString + KMS CMK로 암호화해 AWS 직원 접근 차단
 C) CloudHSM (single-tenant, 고객 단독 통제)
-D) Parameter Store SecureString + KMS CMK로 암호화해 AWS 직원 접근 차단
+D) KMS Customer Managed Key — multi-tenant HSM 위에서 FIPS 140-3 Level 3 HSM을 쓰며 키 정책으로 접근 통제
 
 **정답: C**
 
-해설: CloudHSM은 single-tenant이고 고객이 HSM과 키를 독점 제어한다(KMS도 AWS 직원이 평문 키에 접근할 수 없게 설계돼 있어 그 점이 차이는 아니다). KMS CMK(A)도 FIPS 140-3 Level 3 HSM 위에서 동작하지만 multi-tenant라 이 요구를 충족하지 못한다. 컴플라이언스 요구가 명시적으로 "단독 통제 + single-tenant"이면 CloudHSM이 유일한 답이다. 일반적으로는 KMS CMK로 충분하지만, 일부 강한 규제 환경에서는 CloudHSM이 필수다.
+해설: CloudHSM은 single-tenant이고 고객이 HSM과 키를 독점 제어한다(KMS도 AWS 직원이 평문 키에 접근할 수 없게 설계돼 있어 그 점이 차이는 아니다). KMS CMK(D)도 FIPS 140-3 Level 3 HSM 위에서 동작하지만 multi-tenant라 이 요구를 충족하지 못한다. 컴플라이언스 요구가 명시적으로 "단독 통제 + single-tenant"이면 CloudHSM이 유일한 답이다. 일반적으로는 KMS CMK로 충분하지만, 일부 강한 규제 환경에서는 CloudHSM이 필수다.
 
 ---
 
 **문제 3.** 한 회사가 RDS Aurora PostgreSQL의 admin 비밀번호를 90일마다 자동 회전하고, 회전 도중 어떤 다운타임도 발생하면 안 된다. 가장 적합한 솔루션은?
 
 A) Parameter Store SecureString에 비밀번호 저장 + 90일 cron으로 트리거되는 Lambda가 RDS 비밀번호를 직접 변경
-B) Secrets Manager + AWS 제공 RDS rotation Lambda + 90일 일정
-C) CloudHSM에 비밀번호를 객체로 저장 + KMS 봉투 암호화 + 90일마다 수동 회전 절차 문서화
-D) EC2 인스턴스의 환경 변수에 비밀번호를 주입 + Ansible Playbook을 cron으로 돌려 90일마다 갱신
+B) EC2 인스턴스의 환경 변수에 비밀번호를 주입 + Ansible Playbook을 cron으로 돌려 90일마다 갱신
+C) Secrets Manager + AWS 제공 RDS rotation Lambda + 90일 일정
+D) CloudHSM에 비밀번호를 객체로 저장 + KMS 봉투 암호화 + 90일마다 수동 회전 절차 문서화
 
-**정답: B**
+**정답: C**
 
-해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있다. 4단계 라이프사이클(createSecret → setSecret → testSecret → finishSecret)에서 AWSCURRENT가 testSecret 성공 후에만 승격되므로 다운타임 없는 회전이 보장된다. 이미 열려 있던 DB 연결은 회전해도 끊기지 않는다. A·D는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨.
+해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있다. 4단계 라이프사이클(createSecret → setSecret → testSecret → finishSecret)에서 AWSCURRENT가 testSecret 성공 후에만 승격되므로 다운타임 없는 회전이 보장된다. 이미 열려 있던 DB 연결은 회전해도 끊기지 않는다. A·B는 직접 dual-credential 패턴을 구현해야 해서 위험. D는 회전 자동화 안 됨.
 
 ---
 
 **문제 4.** 한 회사의 SPA 웹 앱이 인증된 사용자에게 S3에 이미지를 직접 업로드할 권한을 임시로 부여해야 한다. 가장 적합한 인증·인가 흐름은?
 
-A) User Pool 단독 + JWT로 S3 호출
-B) Cognito User Pool로 로그인 → JWT → Identity Pool → STS AssumeRoleWithWebIdentity → 임시 자격증명으로 S3 PUT
+A) Cognito User Pool로 로그인 → JWT → Identity Pool → STS AssumeRoleWithWebIdentity → 임시 자격증명으로 S3 PUT
+B) User Pool 단독 + JWT로 S3 호출
 C) IAM 사용자 키를 SPA에 박기
 D) S3 버킷 정책으로 Public Write
 
-**정답: B**
+**정답: A**
 
-해설: 모바일/SPA가 S3 API를 직접 호출하려면 SigV4 서명 가능한 IAM 자격증명이 필요하고, Cognito Identity Pool이 이를 STS AssumeRoleWithWebIdentity로 발급한다. 사용자 인증은 User Pool로 처리하고 JWT를 Identity Pool에 넘기는 게 표준 흐름이다. A는 JWT만으로 AWS API 호출 불가. C는 보안 최악. D는 데이터 유출 직결.
+해설: 모바일/SPA가 S3 API를 직접 호출하려면 SigV4 서명 가능한 IAM 자격증명이 필요하고, Cognito Identity Pool이 이를 STS AssumeRoleWithWebIdentity로 발급한다. 사용자 인증은 User Pool로 처리하고 JWT를 Identity Pool에 넘기는 게 표준 흐름이다. B는 JWT만으로 AWS API 호출 불가. C는 보안 최악. D는 데이터 유출 직결.
 
 ---
 
 **문제 5.** 한 회사가 사용자 가입 시 회사 도메인 이메일(`@mycompany.com`)만 허용하고, 가입 후에는 사용자 정보를 자체 DynamoDB와 자동 동기화하고 싶다. 가장 적합한 솔루션은?
 
-A) PreSignUp Lambda Trigger (도메인 검증) + PostConfirmation Lambda Trigger (DDB 복제)
-B) API 백엔드의 가입 핸들러에서 이메일 도메인을 정규식으로 검증하고 가입 성공 후 DynamoDB에 직접 write
-C) User Pool 그룹에 IAM 정책을 붙여 `@mycompany.com` 도메인만 허용하고 DDB 접근 권한을 부여
-D) Identity Pool의 인증 규칙에서 도메인을 검사하고 STS Role로 DDB 동기화 Lambda를 호출
+A) API 백엔드의 가입 핸들러에서 이메일 도메인을 정규식으로 검증하고 가입 성공 후 DynamoDB에 직접 write
+B) Identity Pool의 인증 규칙에서 도메인을 검사하고 STS Role로 DDB 동기화 Lambda를 호출
+C) PreSignUp Lambda Trigger (도메인 검증) + PostConfirmation Lambda Trigger (DDB 복제)
+D) User Pool 그룹에 IAM 정책을 붙여 `@mycompany.com` 도메인만 허용하고 DDB 접근 권한을 부여
 
-**정답: A**
+**정답: C**
 
-해설: Cognito User Pool의 Lambda Triggers는 로그인 흐름의 각 단계에 사용자 정의 코드를 끼워 넣는 표준 메커니즘이다. PreSignUp은 가입 직전 호출되어 도메인 검증 + 예외로 차단 가능하고, PostConfirmation은 이메일/SMS 검증 완료 후 호출되어 DDB 복제·환영 메일 발송에 쓰인다. B는 가능하지만 가입 흐름 통합이 어려움. C·D는 시나리오와 무관.
+해설: Cognito User Pool의 Lambda Triggers는 로그인 흐름의 각 단계에 사용자 정의 코드를 끼워 넣는 표준 메커니즘이다. PreSignUp은 가입 직전 호출되어 도메인 검증 + 예외로 차단 가능하고, PostConfirmation은 이메일/SMS 검증 완료 후 호출되어 DDB 복제·환영 메일 발송에 쓰인다. A는 가능하지만 가입 흐름 통합이 어려움. D·B는 시나리오와 무관.
 
 ---
 
 **문제 6.** 한 회사가 S3 버킷에 들어 있는 객체 중 신용카드 번호, 주민번호 같은 PII가 들어 있는 것을 자동으로 탐지하고, 발견되면 즉시 격리하고 SecOps에 알리고 싶다. 가장 적합한 솔루션은?
 
-A) GuardDuty의 S3 Protection을 켜고 finding을 EventBridge로 받아 Lambda로 객체를 격리하고 SNS로 알림
-B) Macie + EventBridge → Lambda (객체를 격리 버킷으로 이동) + SNS (SecOps)
+A) Macie + EventBridge → Lambda (객체를 격리 버킷으로 이동) + SNS (SecOps)
+B) Config Rule로 객체에 PII가 있는지 평가하고 비준수 시 SNS로 SecOps에 알림
 C) Inspector v2로 버킷 객체를 스캔해 PII를 찾고 finding을 Lambda로 받아 격리
-D) Config Rule로 객체에 PII가 있는지 평가하고 비준수 시 SNS로 SecOps에 알림
+D) GuardDuty의 S3 Protection을 켜고 finding을 EventBridge로 받아 Lambda로 객체를 격리하고 SNS로 알림
 
-**정답: B**
+**정답: A**
 
-해설: Macie는 S3 객체 콘텐츠를 ML로 분석해 100가지 이상의 PII 패턴을 자동 분류하는 유일한 서비스다. finding이 EventBridge에 publish되므로 Lambda로 자동 격리 + SNS 알림이 가능하다. GuardDuty(A)는 행위 기반 위협 탐지이지 콘텐츠 분류가 아님. Inspector(C)는 취약점 스캔, Config(D)는 구성 평가.
+해설: Macie는 S3 객체 콘텐츠를 ML로 분석해 100가지 이상의 PII 패턴을 자동 분류하는 유일한 서비스다. finding이 EventBridge에 publish되므로 Lambda로 자동 격리 + SNS 알림이 가능하다. GuardDuty(D)는 행위 기반 위협 탐지이지 콘텐츠 분류가 아님. Inspector(C)는 취약점 스캔, Config(B)는 구성 평가.
 
 ---
 
 **문제 7.** 한 회사가 EC2 인스턴스 500대의 OS·패키지에 새로 공개된 Log4Shell 류 CVE가 영향을 미치는지 자동으로 평가하고, 그 결과를 컴플라이언스 대시보드에 통합하고 싶다. 가장 적합한 조합은?
 
-A) Inspector v2 (자동/지속 스캔) + Security Hub (통합 대시보드 + 점수)
+A) Lambda가 각 인스턴스에서 패키지 목록을 수집해 S3에 적재하고 CVE DB와 대조하는 커스텀 스캐너 구축
 B) GuardDuty로 인스턴스의 비정상 행위를 탐지하고 Macie로 디스크의 민감 데이터를 스캔해 CVE 노출을 평가
 C) Config Rule로 패치 수준 준수를 평가하고 CloudTrail로 패치 API 호출 이력을 감사해 취약 인스턴스를 식별
-D) Lambda가 각 인스턴스에서 패키지 목록을 수집해 S3에 적재하고 CVE DB와 대조하는 커스텀 스캐너 구축
+D) Inspector v2 (자동/지속 스캔) + Security Hub (통합 대시보드 + 점수)
 
-**정답: A**
+**정답: D**
 
 해설: Inspector v2는 SSM Agent로 패키지 인벤토리를 수집하고 CVE DB와 자동 대조하며, 새 CVE 공개 시 모든 영향받는 인스턴스를 즉시 재평가한다. finding은 자동으로 Security Hub에 통합되어 CIS·AFSBP·PCI DSS 같은 표준의 점수에 반영된다. GuardDuty는 행위 기반이라 정적 CVE 스캔 도구가 아니다.
 
@@ -182,14 +182,14 @@ D) Lambda가 각 인스턴스에서 패키지 목록을 수집해 S3에 적재�
 
 **문제 8.** 한 SaaS 회사가 직원이 사내 Okta SSO로 우리 SaaS에 로그인할 수 있게 만들고 싶다. 사용자 디렉터리는 Cognito에 자체적으로 두고 싶지만, 비밀번호 관리는 Okta가 해야 한다. 가장 적합한 구성은?
 
-A) IAM Identity Center로 통합
-B) Cognito User Pool + 외부 SAML IdP로 Okta 등록 + attribute mapping
-C) Cognito Identity Pool 단독
-D) AD Connector
+A) AD Connector
+B) Cognito Identity Pool 단독
+C) IAM Identity Center로 통합
+D) Cognito User Pool + 외부 SAML IdP로 Okta 등록 + attribute mapping
 
-**정답: B**
+**정답: D**
 
-해설: B2B SaaS의 엔터프라이즈 SSO 시나리오는 거의 항상 "User Pool + 외부 SAML IdP"가 답이다. Okta SAML AuthnRequest로 인증 위임하고, Okta가 반환한 SAML Assertion의 attribute를 Cognito 사용자 속성으로 매핑한다. IAM Identity Center(A)는 직원이 AWS 콘솔/CLI에 SSO하는 용도이지 외부 앱 인증용이 아니다. C는 사용자 디렉터리가 없어 단독 불가.
+해설: B2B SaaS의 엔터프라이즈 SSO 시나리오는 거의 항상 "User Pool + 외부 SAML IdP"가 답이다. Okta SAML AuthnRequest로 인증 위임하고, Okta가 반환한 SAML Assertion의 attribute를 Cognito 사용자 속성으로 매핑한다. IAM Identity Center(C)는 직원이 AWS 콘솔/CLI에 SSO하는 용도이지 외부 앱 인증용이 아니다. B는 사용자 디렉터리가 없어 단독 불가.
 
 ---
 
@@ -197,25 +197,25 @@ D) AD Connector
 
 A) 각 region에 별개 CMK + 별개 비밀 + 수동 동기화
 B) KMS Multi-Region Keys + Secrets Manager Replication
-C) CloudHSM 멀티 리전
-D) Parameter Store + Lambda 동기화
+C) Parameter Store + Lambda 동기화
+D) CloudHSM 멀티 리전
 
 **정답: B**
 
-해설: KMS Multi-Region Keys(2021년 6월 출시)는 같은 key material을 여러 region에 동기 복제하면서 같은 keyId(접두사 `mrk-`)로 노출한다. CRR 복제본을 즉시 복호화 가능. Secrets Manager Replication도 원본 회전이 복제본에 자동 반영되어 두 region 비밀이 항상 동기화된다. A·D는 수동 동기화 부담·실패 가능성, C는 멀티 리전 CloudHSM은 매우 복잡·고비용.
+해설: KMS Multi-Region Keys(2021년 6월 출시)는 같은 key material을 여러 region에 동기 복제하면서 같은 keyId(접두사 `mrk-`)로 노출한다. CRR 복제본을 즉시 복호화 가능. Secrets Manager Replication도 원본 회전이 복제본에 자동 반영되어 두 region 비밀이 항상 동기화된다. A·C는 수동 동기화 부담·실패 가능성, D는 멀티 리전 CloudHSM은 매우 복잡·고비용.
 
 ---
 
 **문제 10.** 한 회사가 글로벌 웹 서비스 앞단에서 OWASP Top 10 공격을 자동 차단하고, 봇 트래픽을 분류하고, IP당 5분 2000 요청 초과 시 차단하고, 한국·미국·일본 외 국가는 차단하고 싶다. 가장 적합한 구성은?
 
-A) Shield Standard만
-B) CloudFront + WAF Web ACL (AWS Managed Rules CommonRuleSet + Bot Control + Rate-based Rule + Geo Match Rule)
+A) Security Group + NACL
+B) Shield Standard만
 C) Network Firewall
-D) Security Group + NACL
+D) CloudFront + WAF Web ACL (AWS Managed Rules CommonRuleSet + Bot Control + Rate-based Rule + Geo Match Rule)
 
-**정답: B**
+**정답: D**
 
-해설: WAFv2의 Web ACL은 여러 Rule을 priority 순으로 평가한다 — AWS Managed Rules(OWASP), Bot Control(봇 분류), Rate-based Rule(IP 속도 제한), Geo Match Statement(국가 차단)을 모두 한 Web ACL에 묶을 수 있다. CloudFront에 attach하면 edge에서 검사해 origin 부담을 크게 줄인다. Shield(A)는 L3/L4 DDoS, Network Firewall(C)·SG/NACL(D)은 L7 응용 공격 차단 도구가 아니다.
+해설: WAFv2의 Web ACL은 여러 Rule을 priority 순으로 평가한다 — AWS Managed Rules(OWASP), Bot Control(봇 분류), Rate-based Rule(IP 속도 제한), Geo Match Statement(국가 차단)을 모두 한 Web ACL에 묶을 수 있다. CloudFront에 attach하면 edge에서 검사해 origin 부담을 크게 줄인다. Shield(B)는 L3/L4 DDoS, Network Firewall(C)·SG/NACL(A)은 L7 응용 공격 차단 도구가 아니다.
 
 ---
 
@@ -234,12 +234,12 @@ D) WAF Rate-based Rule로 채굴 풀 통신을 차단하고 로그를 분석해 
 
 **문제 12.** 한 엔터프라이즈가 AWS Organizations로 80개 계정을 운영하면서 ① 모든 계정의 모든 ALB/CloudFront에 동일한 WAF Managed Rule 강제, ② 모든 계정에 Shield Advanced 자동 적용, ③ 신규 계정에도 자동 적용, ④ CIS·AFSBP 표준 점수 통합 모니터링이 필요하다. 가장 적합한 조합은?
 
-A) Firewall Manager (조직 단위 WAF/Shield 일괄 적용 + 신규 자동) + Security Hub (CIS/AFSBP 통합 점수)
+A) 관리 계정의 Lambda가 매일 모든 계정을 순회하며 WAF/Shield 적용 여부를 점검하고 누락 시 SDK로 적용
 B) 각 계정의 관리자가 동일한 WAF Managed Rule과 Shield Advanced를 콘솔에서 수동으로 설정하고 신규 계정마다 반복
-C) 관리 계정의 Lambda가 매일 모든 계정을 순회하며 WAF/Shield 적용 여부를 점검하고 누락 시 SDK로 적용
-D) 각 계정에 Config Rule을 배포해 WAF/Shield 적용 여부를 평가하고 CIS/AFSBP 표준을 Config Conformance Pack으로 점검
+C) 각 계정에 Config Rule을 배포해 WAF/Shield 적용 여부를 평가하고 CIS/AFSBP 표준을 Config Conformance Pack으로 점검
+D) Firewall Manager (조직 단위 WAF/Shield 일괄 적용 + 신규 자동) + Security Hub (CIS/AFSBP 통합 점수)
 
-**정답: A**
+**정답: D**
 
 해설: Firewall Manager는 AWS Organizations 전체에 WAF Web ACL, Shield Advanced, Security Group, Network Firewall, Route 53 Resolver DNS Firewall 정책을 일괄 적용하는 전용 서비스이고, 신규 계정·리소스에도 자동 적용된다. Security Hub는 모든 계정의 보안 finding을 통합하고 CIS AWS Foundations Benchmark, PCI DSS, AWS Foundational Security Best Practices 점수를 자동 평가한다. 이 두 서비스가 멀티 계정 보안의 표준 조합이다.
 

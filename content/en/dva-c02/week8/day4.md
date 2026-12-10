@@ -270,7 +270,9 @@ eb terminate production-env
 | Container + autoscaling without Kubernetes + automatic HTTPS | **App Runner** |
 | HPC, GPU, special instances | **EC2 direct** |
 
-> 🔍 **Going deeper**: 2021's AWS App Runner is Beanstalk's spiritual successor. "Container image or source code → auto build + deploy + autoscale + HTTPS" is App Runner's promise — simpler and container-native. Internally AWS treats Beanstalk as "not deprecated but not actively recommended"; new workloads steer toward App Runner or ECS Fargate.
+> 🔍 **Going deeper**: 2021's AWS App Runner promises "container image or source code → auto build + deploy + autoscale + HTTPS" — a simpler, container-native option than Beanstalk. It is not, however, an official successor to Beanstalk.
+
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
 
 ## Wrapping Up
 
@@ -286,38 +288,38 @@ For DVA-C03 prep: six deployment strategies' trade-offs, Web vs Worker environme
 
 A) All at once
 B) Rolling
-C) Immutable
-D) Blue/Green (URL swap)
+C) Blue/Green (URL swap)
+D) Immutable
 
-**Answer: D**
+**Answer: C**
 
-Explanation: Blue/Green maintains two environments, URL swap transfers traffic. Rollback just reverses swap — **seconds to complete**. C) Immutable safe but rollback deletes new ASG, reactivates old — slightly slower. A) AllAtOnce has downtime. B) Rolling is redeploy-based rollback. When "instant rollback + zero downtime," Blue/Green is typical answer, though Immutable sometimes qualifies.
+Explanation: Blue/Green maintains two environments, URL swap transfers traffic. Rollback just reverses swap — **seconds to complete**. D) Immutable safe but rollback deletes new ASG, reactivates old — slightly slower. A) AllAtOnce has downtime. B) Rolling is redeploy-based rollback. When "instant rollback + zero downtime," Blue/Green is typical answer, though Immutable sometimes qualifies.
 
 ---
 
 **Question 2.** In .ebextensions, to run DB migration **on one ASG instance only**?
 
-A) `commands:` + `singleton: true`
+A) `option_settings:` + `aws:autoscaling:asg:MinSize:1`
 B) `container_commands:` + `leader_only: true`
-C) `option_settings:` + `aws:autoscaling:asg:MinSize:1`
+C) `commands:` + `singleton: true`
 D) `packages:` + `once: true`
 
 **Answer: B**
 
-Explanation: `container_commands` executes after application code unpacked (migration needs source), `leader_only: true` designates one leader. DB migration needs ① source availability ② single execution (race condition prevention). A) `singleton` doesn't exist. C) MinSize is capacity, not execution gating. D) `packages` is package installation section. When "DB migration once," leader_only is standard exam answer.
+Explanation: `container_commands` executes after application code unpacked (migration needs source), `leader_only: true` designates one leader. DB migration needs ① source availability ② single execution (race condition prevention). C) `singleton` doesn't exist. A) MinSize is capacity, not execution gating. D) `packages` is package installation section. When "DB migration once," leader_only is standard exam answer.
 
 ---
 
 **Question 3.** Difference between Beanstalk Web Server and Worker Environment?
 
-A) Worker has no ALB, SQS Daemon converts messages to HTTP to application
-B) Web is SQS-based, Worker is HTTP-based
-C) Worker lacks Auto Scaling Group
-D) Web requires RDS integration
+A) Web requires RDS integration
+B) Worker lacks Auto Scaling Group
+C) Web is SQS-based, Worker is HTTP-based
+D) Worker has no ALB, SQS Daemon converts messages to HTTP to application
 
-**Answer: A**
+**Answer: D**
 
-Explanation: Worker's core: EC2 SQS Daemon polls queue, converts message → HTTP POST to application (default `/`). Application just HTTP server, no SQS SDK needed. B) Opposite — Web is HTTP, Worker is SQS-based. C) Worker has ASG (scales by queue length). D) RDS is optional for both, external recommended. When Worker environment pattern, SQS + Daemon is core.
+Explanation: Worker's core: EC2 SQS Daemon polls queue, converts message → HTTP POST to application (default `/`). Application just HTTP server, no SQS SDK needed. C) Opposite — Web is HTTP, Worker is SQS-based. B) Worker has ASG (scales by queue length). A) RDS is optional for both, external recommended. When Worker environment pattern, SQS + Daemon is core.
 
 ---
 
@@ -336,14 +338,14 @@ Explanation: RDS inside environment's CloudFormation stack deletes on terminatio
 
 **Question 5.** Amazon Linux 2 Beanstalk, increase nginx `client_max_body_size` to 50MB. Recommended method?
 
-A) `.ebextensions/nginx.config` full config overwrite
+A) Beanstalk console nginx option
 B) `.platform/nginx/conf.d/custom.conf` add-only config
-C) `eb ssh` direct nginx.conf edit
-D) Beanstalk console nginx option
+C) `.ebextensions/nginx.config` full config overwrite
+D) `eb ssh` direct nginx.conf edit
 
 **Answer: B**
 
-Explanation: AL2+ recommends `.platform/`. Settings in `.platform/nginx/conf.d/` append (base preserved), not overwrite like `.ebextensions`. A) Overwrite risks losing AWS base config. C) SSH edit vanishes on instance recreation (non-persistent). D) Console lacks nginx options. When AL2 + custom nginx, .platform is answer.
+Explanation: AL2+ recommends `.platform/`. Settings in `.platform/nginx/conf.d/` append (base preserved), not overwrite like `.ebextensions`. C) Overwrite risks losing AWS base config. D) SSH edit vanishes on instance recreation (non-persistent). A) Console lacks nginx options. When AL2 + custom nginx, .platform is answer.
 
 ---
 
@@ -351,22 +353,22 @@ Explanation: AL2+ recommends `.platform/`. Settings in `.platform/nginx/conf.d/`
 
 A) Worker Environment only
 B) Web Server Environment with Application Load Balancer
-C) Classic Load Balancer
-D) RDS embedded in environment
+C) RDS embedded in environment
+D) Classic Load Balancer
 
 **Answer: B**
 
-Explanation: Traffic Splitting uses ALB **weighted target group** feature. CLB/NLB lack weight routing. A) Worker has no ALB. C) Classic LB no weights. D) RDS unrelated. When "Traffic Splitting + Beanstalk," ALB is implicit.
+Explanation: Traffic Splitting uses ALB **weighted target group** feature. CLB/NLB lack weight routing. A) Worker has no ALB. D) Classic LB no weights. C) RDS unrelated. When "Traffic Splitting + Beanstalk," ALB is implicit.
 
 ---
 
 **Question 7.** Beanstalk Immutable deployment, first new ASG instance fails health check, what happens?
 
-A) Production unaffected, new ASG auto-deletes, deployment marked failed
-B) Existing ASG also terminates
+A) Existing ASG also terminates
+B) Environment completely deletes
 C) Auto-switches to Rolling
-D) Environment completely deletes
+D) Production unaffected, new ASG auto-deletes, deployment marked failed
 
-**Answer: A**
+**Answer: D**
 
-Explanation: Immutable's safety core — new ASG separate from production. Failed health check → new ASG deleted only, existing continues traffic. Deployment fails but service safe. B/C/D wrong behaviors. When "Immutable safety," health check failure answer is A.
+Explanation: Immutable's safety core — new ASG separate from production. Failed health check → new ASG deleted only, existing continues traffic. Deployment fails but service safe. A/C/B wrong behaviors. When "Immutable safety," health check failure answer is D.

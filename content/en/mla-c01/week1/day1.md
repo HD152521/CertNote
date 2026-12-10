@@ -1,5 +1,7 @@
 # Day 1 - The ML Lifecycle and the Role of the ML Engineer
 
+> ⚠️ These notes were written for MLA-C01 (domains 28/26/22/24). The current exam, MLA-C02, weights the domains 28/24/24/24 and adds foundation models, RAG, and agents. Week 11 (five days of new scope) fills in the changes, and the items not yet covered are listed in `docs/MLA-C02-gap.md`.
+
 ## 📌 Key Takeaways
 
 - The ML lifecycle is a cyclical loop of **data → training → evaluation → deployment → monitoring**. It is not linear.
@@ -191,36 +193,36 @@ In the next post we enter the "training" stage of this lifecycle, looking at whe
 
 **Question 1.** Which fact, emphasized by Google's "Hidden Technical Debt in ML Systems" paper, is also reflected in the MLA-C01 exam composition?
 
-A) Model training code makes up more than 80% of an ML system  
-B) Model training code is less than 5% of an ML system, and data, serving, monitoring, and infrastructure are most of it  
-C) ML systems are easier to maintain than ordinary software  
-D) Once an ML model is deployed, no retraining is needed  
+A) ML systems are easier to maintain than ordinary software  
+B) Model training code makes up more than 80% of an ML system  
+C) Once an ML model is deployed, no retraining is needed  
+D) Model training code is less than 5% of an ML system, and data, serving, monitoring, and infrastructure are most of it  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The paper pointed out that in a real ML system, model training code is less than 5%, and the other 95% is data collection, validation, serving, monitoring, and infrastructure. This is why MLA-C01 assigns more than half to data preparation (28%) and monitoring (24%). A training code share of 80% is the opposite, ML is harder to maintain because of data dependencies, and models must be retrained because of drift.
 
 ---
 
 **Question 2.** When an ML engineer productionizes a model with 0.94 accuracy built by a data scientist in a notebook, what must be secured first?
 
-A) Higher accuracy  
-B) Training reproducibility: pin the data version, hyperparameters, and environment in code  
-C) A bigger instance type  
-D) Making the model more complex  
+A) A bigger instance type  
+B) Making the model more complex  
+C) Higher accuracy  
+D) Training reproducibility: pin the data version, hyperparameters, and environment in code  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The number one principle of ML engineering is reproducibility. Code alone cannot reproduce a model; you must also pin the data version, hyperparameters, and environment (libraries, seeds). Raising accuracy further is the data scientist's domain, and instance size and model complexity are operations and performance concerns to consider after reproducibility is secured.
 
 ---
 
 **Question 3.** After deploying a recommendation model whose accuracy improved in offline evaluation, user dwell time actually decreased. What is the most appropriate way for an ML engineer to detect this in advance?
 
-A) Just raise the offline accuracy further  
-B) Observe the real business metrics with an A/B test that sends only a small amount of traffic to the new model  
-C) Deploy the model immediately to all traffic  
-D) Reduce the training data  
+A) Deploy the model immediately to all traffic  
+B) Reduce the training data  
+C) Just raise the offline accuracy further  
+D) Observe the real business metrics with an A/B test that sends only a small amount of traffic to the new model  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Offline metrics (accuracy) and online business metrics (dwell time) can diverge, so you must confirm the real behavior metrics with an A/B test that sends only part of the traffic to the new model. Raising only the offline accuracy repeats the same trap, deploying to everyone increases risk, and reducing the training data is unrelated to the problem.
 
 ---
@@ -228,11 +230,11 @@ Explanation: Offline metrics (accuracy) and online business metrics (dwell time)
 **Question 4.** Which term most accurately describes the phenomenon in which many demand forecasting models collapsed in the early days of COVID?
 
 A) Overfitting  
-B) Data drift: the production data distribution differs greatly from the training data  
-C) Underfitting  
-D) Data leakage  
+B) Underfitting  
+C) Data leakage  
+D) Data drift: the production data distribution differs greatly from the training data  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: It is a typical data drift in which the data distribution at training time and the input distribution at production time diverged. Overfitting and underfitting are model-complexity problems at the training stage, and data leakage is a separate problem in which future information seeps into training. Drift is handled by detecting changes in the input distribution relative to the baseline with SageMaker Model Monitor.
 
 ---
@@ -240,11 +242,11 @@ Explanation: It is a typical data drift in which the data distribution at traini
 **Question 5.** Among the 4 MLA-C01 domains (data preparation 28%, model development 26%, deployment 22%, monitoring, maintenance, and security 24%), which of the following pairs together carry more than half (50%) of the weight?
 
 A) Model development and deployment  
-B) Data preparation and monitoring, maintenance, and security  
-C) Deployment and monitoring  
-D) Model development and monitoring, maintenance, and security  
+B) Deployment and monitoring  
+C) Model development and monitoring, maintenance, and security  
+D) Data preparation and monitoring, maintenance, and security  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Data preparation (28%) and monitoring, maintenance, and security (24%) add up to 52%, more than half. This is consistent with the fact that data pipelines and operations, rather than the ML code itself, are the main body of a real ML system. The other options come to 48% (model development + deployment), 46% (deployment + monitoring), and 50% (model development + monitoring), none of which exceeds half.
 
 ---

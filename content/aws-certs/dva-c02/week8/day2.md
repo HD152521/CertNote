@@ -388,40 +388,40 @@ D) ApplicationStart
 
 **문제 4.** ECS 서비스에 CodeDeploy로 Blue-Green 배포를 구성하려 한다. 필수 사전 조건이 아닌 것은?
 
-A) ALB Target Group 2개
-B) ECS service의 deploymentController.type을 CODE_DEPLOY로 설정
-C) ECS 컨테이너에 CodeDeploy Agent 설치
-D) appspec.json에 TaskDefinition과 LoadBalancerInfo 명시
+A) ECS service의 deploymentController.type을 CODE_DEPLOY로 설정
+B) ECS 컨테이너에 CodeDeploy Agent 설치
+C) appspec.json에 TaskDefinition과 LoadBalancerInfo 명시
+D) ALB Target Group 2개
 
-**정답: C**
+**정답: B**
 
-해설: ECS는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition 변경과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당한다. Agent는 EC2/온프레미스 배포에서만 필요. A) Blue-Green은 정의상 두 환경(target group)이 필요. B) Deployment controller를 CODE_DEPLOY로 바꿔야 CodeDeploy가 ECS service를 조작 가능 (기본은 ECS rolling). D) appspec.json이 CodeDeploy가 ECS와 ALB를 연결하는 정보를 담음. "ECS에 Agent 설치"는 항상 오답.
+해설: ECS는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition 변경과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당한다. Agent는 EC2/온프레미스 배포에서만 필요. D) Blue-Green은 정의상 두 환경(target group)이 필요. A) Deployment controller를 CODE_DEPLOY로 바꿔야 CodeDeploy가 ECS service를 조작 가능 (기본은 ECS rolling). C) appspec.json이 CodeDeploy가 ECS와 ALB를 연결하는 정보를 담음. "ECS에 Agent 설치"는 항상 오답.
 
 ---
 
 **문제 5.** EC2 fleet 100대에 In-Place 배포를 진행 중 CloudWatch Alarm `ErrorRate > 5%`가 발생했다. 자동 롤백이 동작하려면 어떤 설정이 필요한가?
 
-A) DeploymentGroup의 AutoRollbackConfiguration.Events에 DEPLOYMENT_STOP_ON_ALARM 포함
+A) S3 bucket policy에 알람 권한 추가
 B) Lambda 함수를 만들어 알람 시 수동 정지
 C) ASG의 termination policy 변경
-D) S3 bucket policy에 알람 권한 추가
+D) DeploymentGroup의 AutoRollbackConfiguration.Events에 DEPLOYMENT_STOP_ON_ALARM 포함
 
-**정답: A**
+**정답: D**
 
-해설: CodeDeploy는 AlarmConfiguration에 등록된 CloudWatch Alarm이 ALARM 상태가 되면 배포를 정지하고, AutoRollbackConfiguration.Events에 `DEPLOYMENT_STOP_ON_ALARM`이 있으면 자동으로 이전 revision으로 롤백한다. 두 설정이 모두 활성화돼야 진짜 자동 롤백이 된다. B) 수동 Lambda는 자동이 아님. C) ASG termination policy는 인스턴스 종료 우선순위로 본 문제와 무관. D) S3 권한은 무관. 시험에서 "배포 중 알람 → 자동 롤백"이 보이면 이 두 설정 조합이 정답.
+해설: CodeDeploy는 AlarmConfiguration에 등록된 CloudWatch Alarm이 ALARM 상태가 되면 배포를 정지하고, AutoRollbackConfiguration.Events에 `DEPLOYMENT_STOP_ON_ALARM`이 있으면 자동으로 이전 revision으로 롤백한다. 두 설정이 모두 활성화돼야 진짜 자동 롤백이 된다. B) 수동 Lambda는 자동이 아님. C) ASG termination policy는 인스턴스 종료 우선순위로 본 문제와 무관. A) S3 권한은 무관. 시험에서 "배포 중 알람 → 자동 롤백"이 보이면 이 두 설정 조합이 정답.
 
 ---
 
 **문제 6.** CodeDeploy의 Blue-Green 배포 후 원본 ASG를 **5분 후에 종료**하도록 설정했다. 그 5분 동안의 의미는?
 
 A) 새 ASG가 워밍업하는 시간
-B) 빠른 롤백을 위한 안전망 (원본 ASG가 살아 있어 swap만 되돌리면 즉시 복귀 가능)
+B) 인스턴스 비용 최적화를 위한 cooldown
 C) DNS TTL이 만료되기를 기다리는 시간
-D) 인스턴스 비용 최적화를 위한 cooldown
+D) 빠른 롤백을 위한 안전망 (원본 ASG가 살아 있어 swap만 되돌리면 즉시 복귀 가능)
 
-**정답: B**
+**정답: D**
 
-해설: Blue-Green 배포에서 swap 완료 후에도 원본 ASG를 일정 시간 유지하는 옵션은 **빠른 롤백 안전망** 역할이다. 5분 안에 문제 발견 시 ALB listener rule을 다시 원본 target group으로 돌리기만 하면 인스턴스 재프로비저닝 없이 즉시 복귀 가능. 5분이 지나면 원본 인스턴스가 종료돼 그때부터는 롤백하려면 인스턴스 새로 띄워야 한다. A) 워밍업은 swap 전. C) DNS TTL은 ALB가 자체 처리. D) Cooldown은 ASG의 스케일링 정책 용어로 무관. 시험에서 "Blue-Green 종료 대기 시간"의 의미가 답.
+해설: Blue-Green 배포에서 swap 완료 후에도 원본 ASG를 일정 시간 유지하는 옵션은 **빠른 롤백 안전망** 역할이다. 5분 안에 문제 발견 시 ALB listener rule을 다시 원본 target group으로 돌리기만 하면 인스턴스 재프로비저닝 없이 즉시 복귀 가능. 5분이 지나면 원본 인스턴스가 종료돼 그때부터는 롤백하려면 인스턴스 새로 띄워야 한다. A) 워밍업은 swap 전. C) DNS TTL은 ALB가 자체 처리. B) Cooldown은 ASG의 스케일링 정책 용어로 무관. 시험에서 "Blue-Green 종료 대기 시간"의 의미가 답.
 
 ---
 

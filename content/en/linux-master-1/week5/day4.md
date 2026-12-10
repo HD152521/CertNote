@@ -171,12 +171,12 @@ Next, Day 5 comprehensively reviews all of Week 5 and wraps up with practice que
 
 **Question 1.** Which correctly gives the minimum number of disks to configure RAID 5 and the number of simultaneous disk failures it can tolerate?
 
-A) Minimum 2 disks, tolerates 1 failure
-B) Minimum 3 disks, tolerates 1 failure
-C) Minimum 3 disks, tolerates 2 failures
-D) Minimum 4 disks, tolerates 2 failures
+A) Minimum 4 disks, tolerates 2 failures
+B) Minimum 3 disks, tolerates 2 failures
+C) Minimum 2 disks, tolerates 1 failure
+D) Minimum 3 disks, tolerates 1 failure
 
-**Answer: B**
+**Answer: D**
 
 Explanation: RAID 5 needs at least 3 disks for distributed parity, and thanks to parity it can recover from 1 disk failing. The one that tolerates 2 simultaneous failures is RAID 6 (minimum 4 disks).
 
@@ -184,8 +184,8 @@ Explanation: RAID 5 needs at least 3 disks for distributed parity, and thanks to
 
 **Question 2.** Which statement about RAID levels is NOT correct?
 
-A) RAID 0 is fast thanks to striping but has no fault tolerance
-B) RAID 1 is a mirroring scheme and does not use parity
+A) RAID 1 is a mirroring scheme and does not use parity
+B) RAID 0 is fast thanks to striping but has no fault tolerance
 C) RAID 6 tolerates 2 simultaneous disk failures with double parity
 D) RAID 1 stores parity in a distributed way, so its capacity efficiency is high
 
@@ -197,12 +197,12 @@ Explanation: RAID 1 is simple mirroring (replication), does not use parity, and 
 
 **Question 3.** Which lets you check the current state and sync progress of a software RAID array?
 
-A) `/proc/mdstat`
-B) `/etc/fstab`
-C) `/proc/swaps`
-D) `/etc/mdadm.lock`
+A) `/etc/fstab`
+B) `/proc/swaps`
+C) `/etc/mdadm.lock`
+D) `/proc/mdstat`
 
-**Answer: A**
+**Answer: D**
 
 Explanation: `/proc/mdstat` shows the status of all md arrays, their member disks, and rebuild/sync progress. You can see more detail with `mdadm --detail /dev/md0`.
 
@@ -223,12 +223,12 @@ Explanation: The soft limit allows writing and warns during the grace period eve
 
 **Question 5.** Which most accurately describes the difference between the `df` and `du` commands?
 
-A) df shows actual usage per directory, du shows total filesystem capacity
-B) df shows total/free capacity per filesystem, du shows the space a specific path occupies
-C) df and du show exactly the same information in different formats
-D) df looks only at inodes, du looks only at blocks
+A) df and du show exactly the same information in different formats
+B) df looks only at inodes, du looks only at blocks
+C) df shows actual usage per directory, du shows total filesystem capacity
+D) df shows total/free capacity per filesystem, du shows the space a specific path occupies
 
-**Answer: B**
+**Answer: D**
 
 Explanation: df quickly reports total, used, and free capacity per mounted filesystem, while du walks directories and computes the space a specific path actually occupies.
 
@@ -236,12 +236,12 @@ Explanation: df quickly reports total, used, and free capacity per mounted files
 
 **Question 6.** What is the correct order of steps to apply disk quotas?
 
-A) quotaon → add fstab option → quotacheck → edquota
-B) Add the usrquota option to fstab → remount → quotacheck → quotaon → edquota
+A) Add the usrquota option to fstab → remount → quotacheck → quotaon → edquota
+B) quotacheck → quotaon → edquota → add fstab option
 C) edquota → quotacheck → quotaon → add fstab option
-D) quotacheck → quotaon → edquota → add fstab option
+D) quotaon → add fstab option → quotacheck → edquota
 
-**Answer: B**
+**Answer: A**
 
 Explanation: First give the `usrquota`/`grpquota` options in fstab (or mount) and remount, then create the quota database with `quotacheck`, enable it with `quotaon`, and then edit the limits with `edquota`.
 
@@ -249,12 +249,12 @@ Explanation: First give the `usrquota`/`grpquota` options in fstab (or mount) an
 
 **Question 7.** Which is a requirement that must be observed when checking the ext4 filesystem `/dev/sdb1` with fsck?
 
-A) It must be checked while mounted to be accurate
-B) It must be checked while unmounted (or read-only)
-C) It must be reformatted with mkfs before checking
-D) fsck works only on xfs
+A) It must be checked while unmounted (or read-only)
+B) It must be reformatted with mkfs before checking
+C) fsck works only on xfs
+D) It must be checked while mounted to be accurate
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Running fsck on a mounted filesystem can damage it because the contents change during the check, so it must be done while unmounted. For reference, xfs's fsck.xfs does nothing and repair uses `xfs_repair`.
 

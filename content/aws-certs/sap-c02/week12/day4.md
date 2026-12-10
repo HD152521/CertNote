@@ -293,16 +293,16 @@ SAP 시험 매핑: (1) "패턴 불명 + 자동 최적화 + 큰 객체" → **Int
 
 **문제 1.** 액세스 패턴을 전혀 예측할 수 없는 대용량 미디어 객체들을 저장하면서 비용을 자동으로 최적화하려 한다. 가장 적합한 스토리지 클래스는?
 
-A) Standard-IA
+A) One Zone-IA
 
-B) S3 Intelligent-Tiering
+B) Standard-IA
 
-C) Glacier Deep Archive
+C) S3 Intelligent-Tiering
 
-D) One Zone-IA
+D) Glacier Deep Archive
 
-**정답: B**
-해설: Intelligent-Tiering은 객체별 접근 패턴을 모니터링해 자동으로 적합한 계층(Frequent→Infrequent→Archive)으로 이동시키며 검색 비용이 없다(모니터링 fee만). 패턴 불명 + 큰 객체에 정확히 맞는다. A는 패턴이 명확히 "월 몇 회"일 때 적합하며 잘못 맞으면 retrieval 비용이 든다. C는 거의 안 꺼내는 장기 보관용으로 즉시 접근에 부적합하다. D는 단일 AZ라 가용성이 낮다. 함정: "패턴 불명 + 자동"은 Intelligent-Tiering이지만 수많은 작은(128KB 미만) 객체라면 모니터링 fee가 손해일 수 있다.
+**정답: C**
+해설: Intelligent-Tiering은 객체별 접근 패턴을 모니터링해 자동으로 적합한 계층(Frequent→Infrequent→Archive)으로 이동시키며 검색 비용이 없다(모니터링 fee만). 패턴 불명 + 큰 객체에 정확히 맞는다. B는 패턴이 명확히 "월 몇 회"일 때 적합하며 잘못 맞으면 retrieval 비용이 든다. D는 거의 안 꺼내는 장기 보관용으로 즉시 접근에 부적합하다. A는 단일 AZ라 가용성이 낮다. 함정: "패턴 불명 + 자동"은 Intelligent-Tiering이지만 수많은 작은(128KB 미만) 객체라면 모니터링 fee가 손해일 수 있다.
 
 ---
 
@@ -310,14 +310,14 @@ D) One Zone-IA
 
 A) NAT Gateway를 AZ마다 추가
 
-B) S3 Gateway Endpoint를 VPC에 추가해 S3 트래픽이 NAT를 우회하게 함
+B) S3 Interface Endpoint 추가
 
-C) Internet Gateway로 직접 연결
+C) S3 Gateway Endpoint를 VPC에 추가해 S3 트래픽이 NAT를 우회하게 함
 
-D) S3 Interface Endpoint 추가
+D) Internet Gateway로 직접 연결
 
-**정답: B**
-해설: S3 Gateway Endpoint는 라우팅 테이블에 prefix list를 추가해 S3 트래픽을 NAT/IGW 대신 AWS 백본으로 직접 라우팅하며 완전 무료다. NAT 처리량 요금이 사라진다. A는 비용을 더 늘린다. C는 사설 서브넷 보안 모델을 깨고 비용 문제를 해결하지 못한다. D는 가능하나 S3·DynamoDB는 무료인 Gateway Endpoint가 더 적합하다(Interface는 시간당+데이터 요금). 함정: S3/DynamoDB는 무료 Gateway Endpoint, 그 외 서비스가 Interface Endpoint다.
+**정답: C**
+해설: S3 Gateway Endpoint는 라우팅 테이블에 prefix list를 추가해 S3 트래픽을 NAT/IGW 대신 AWS 백본으로 직접 라우팅하며 완전 무료다. NAT 처리량 요금이 사라진다. A는 비용을 더 늘린다. D는 사설 서브넷 보안 모델을 깨고 비용 문제를 해결하지 못한다. B는 가능하나 S3·DynamoDB는 무료인 Gateway Endpoint가 더 적합하다(Interface는 시간당+데이터 요금). 함정: S3/DynamoDB는 무료 Gateway Endpoint, 그 외 서비스가 Interface Endpoint다.
 
 ---
 
@@ -325,71 +325,71 @@ D) S3 Interface Endpoint 추가
 
 A) S3 Standard
 
-B) One Zone-IA
+B) Glacier Deep Archive
 
-C) Glacier Deep Archive
+C) One Zone-IA
 
 D) Standard-IA(다중 AZ)
 
-**정답: B**
-해설: One Zone-IA는 단일 AZ 저장으로 다중 AZ IA보다 약 20% 저렴하며, AZ 소실로 데이터가 사라져도 원본에서 재생성 가능한 데이터라면 그 위험이 수용 가능하다. A는 빈번 접근용으로 비싸다. C는 즉시 접근이 어렵다(중간 산출물은 곧 다시 쓸 수 있음). D는 다중 AZ라 더 비싸며 재생성 가능 데이터에는 과한 내구성이다. 함정: 재생성 불가능한 원본을 One Zone-IA에 두는 것은 안티패턴이며, 재생성 가능 사본에만 적합하다.
+**정답: C**
+해설: One Zone-IA는 단일 AZ 저장으로 다중 AZ IA보다 약 20% 저렴하며, AZ 소실로 데이터가 사라져도 원본에서 재생성 가능한 데이터라면 그 위험이 수용 가능하다. A는 빈번 접근용으로 비싸다. B는 즉시 접근이 어렵다(중간 산출물은 곧 다시 쓸 수 있음). D는 다중 AZ라 더 비싸며 재생성 가능 데이터에는 과한 내구성이다. 함정: 재생성 불가능한 원본을 One Zone-IA에 두는 것은 안티패턴이며, 재생성 가능 사본에만 적합하다.
 
 ---
 
 **문제 4.** 전 세계 사용자에게 S3에 저장된 정적 웹 자산을 제공하면서 데이터 전송 비용과 지연을 모두 최소화하려 한다. 가장 적합한 것은?
 
-A) S3 버킷을 퍼블릭으로 공개하고 직접 제공
+A) Global Accelerator + S3
 
-B) CloudFront를 S3 origin 앞에 배치
+B) S3 Transfer Acceleration
 
-C) S3 Transfer Acceleration
+C) S3 버킷을 퍼블릭으로 공개하고 직접 제공
 
-D) Global Accelerator + S3
+D) CloudFront를 S3 origin 앞에 배치
 
-**정답: B**
-해설: CloudFront는 S3 origin fetch가 무료이고, 엣지 캐시 히트로 origin 호출과 egress를 모두 줄이며, 사용자에게 가까운 엣지에서 응답해 지연도 낮춘다. A는 egress 단가가 높고 캐싱이 없어 비용·지연 모두 불리하다. C는 업로드 가속용이다. D(Global Accelerator)는 정적 IP·TCP/UDP 가속용으로 정적 콘텐츠 캐싱·비용 절감 도구가 아니다. 함정: 글로벌 정적 콘텐츠 + 비용↓은 CloudFront다.
+**정답: D**
+해설: CloudFront는 S3 origin fetch가 무료이고, 엣지 캐시 히트로 origin 호출과 egress를 모두 줄이며, 사용자에게 가까운 엣지에서 응답해 지연도 낮춘다. C는 egress 단가가 높고 캐싱이 없어 비용·지연 모두 불리하다. B는 업로드 가속용이다. A(Global Accelerator)는 정적 IP·TCP/UDP 가속용으로 정적 콘텐츠 캐싱·비용 절감 도구가 아니다. 함정: 글로벌 정적 콘텐츠 + 비용↓은 CloudFront다.
 
 ---
 
 **문제 5.** 멀티 AZ RDS와 분산 캐시를 운영하는데 데이터 전송 비용이 예상보다 크다. CUR로 분석하니 Cross-AZ 트래픽이 원인이다. 이 비용의 특징으로 옳은 것은?
 
-A) 받는 쪽만 과금된다
+A) Cross-AZ는 인터넷 egress보다 비싸다
 
-B) 같은 리전 다른 AZ 통신은 보내고 받는 양쪽 모두 GB당 과금된다
+B) 같은 리전 내 통신은 항상 무료다
 
-C) 같은 리전 내 통신은 항상 무료다
+C) 같은 리전 다른 AZ 통신은 보내고 받는 양쪽 모두 GB당 과금된다
 
-D) Cross-AZ는 인터넷 egress보다 비싸다
+D) 받는 쪽만 과금된다
 
-**정답: B**
-해설: 같은 리전 다른 AZ 간 통신은 양방향 과금으로, 보내는 쪽과 받는 쪽 양쪽에 GB당 요금이 붙는다. 멀티 AZ 동기 복제·Cross-AZ 캐시 복제가 의외로 큰 비용을 만든다. A는 틀림(양방향). C는 틀림(같은 AZ 내부만 무료, Cross-AZ는 과금). D는 틀림(인터넷 egress가 일반적으로 더 비쌈). 함정: Cross-AZ는 양방향 과금이라는 점이 자주 누락된다.
+**정답: C**
+해설: 같은 리전 다른 AZ 간 통신은 양방향 과금으로, 보내는 쪽과 받는 쪽 양쪽에 GB당 요금이 붙는다. 멀티 AZ 동기 복제·Cross-AZ 캐시 복제가 의외로 큰 비용을 만든다. D는 틀림(양방향). B는 틀림(같은 AZ 내부만 무료, Cross-AZ는 과금). A는 틀림(인터넷 egress가 일반적으로 더 비쌈). 함정: Cross-AZ는 양방향 과금이라는 점이 자주 누락된다.
 
 ---
 
 **문제 6.** S3 버킷의 비용이 설명되지 않게 계속 증가한다. 조사하니 멀티파트 업로드가 중간에 실패하며 남긴 partial chunk가 누적되고 있었다. 가장 적합한 해결책은?
 
-A) 매일 CLI 스크립트로 수동 삭제
+A) 버킷을 새로 만들어 데이터 이전
 
-B) Lifecycle 규칙에 Incomplete Multipart Upload Cleanup(예: 7일 후 정리) 추가
+B) 매일 CLI 스크립트로 수동 삭제
 
-C) 버킷을 새로 만들어 데이터 이전
+C) Lifecycle 규칙에 Incomplete Multipart Upload Cleanup(예: 7일 후 정리) 추가
 
 D) Storage Lens로 알림만 설정
 
-**정답: B**
-해설: Lifecycle의 Incomplete Multipart Upload Cleanup 규칙은 지정 일수 후 미완료 멀티파트 업로드를 자동 삭제해 누적 비용을 막는다. A는 수동·반복 작업으로 누락 위험이 크다. C는 근본 원인을 해결하지 못한다. D는 가시성만 줄 뿐 정리하지 않는다. 함정: 미완료 멀티파트 누적은 Lifecycle Cleanup 규칙으로 자동화한다.
+**정답: C**
+해설: Lifecycle의 Incomplete Multipart Upload Cleanup 규칙은 지정 일수 후 미완료 멀티파트 업로드를 자동 삭제해 누적 비용을 막는다. B는 수동·반복 작업으로 누락 위험이 크다. A는 근본 원인을 해결하지 못한다. D는 가시성만 줄 뿐 정리하지 않는다. 함정: 미완료 멀티파트 누적은 Lifecycle Cleanup 규칙으로 자동화한다.
 
 ---
 
 **문제 7.** 사설 서브넷의 워크로드가 KMS·SQS·CloudWatch Logs 등 여러 AWS 서비스를 호출하는데, 모든 트래픽이 NAT Gateway를 거쳐 처리량 요금이 크다. S3·DynamoDB가 아닌 이들 서비스의 NAT 비용을 줄이려면?
 
-A) S3 Gateway Endpoint 추가
+A) NAT Gateway를 더 추가
 
-B) 각 서비스에 대해 Interface Endpoint(PrivateLink) 추가
+B) S3 Gateway Endpoint 추가
 
-C) NAT Gateway를 더 추가
+C) 각 서비스에 대해 Interface Endpoint(PrivateLink) 추가
 
 D) 인터넷 Gateway로 직접 연결
 
-**정답: B**
-해설: S3·DynamoDB 외의 대부분 AWS 서비스(KMS·SQS·SNS·ECR·Logs 등)는 Interface Endpoint(PrivateLink)로 사설 접근하며, ENI를 통해 NAT를 우회한다. 시간당+데이터 요금이 있지만 대량 트래픽에선 NAT 처리량 요금보다 보통 저렴하다. A(Gateway Endpoint)는 S3·DynamoDB 전용이라 이들 서비스에 쓸 수 없다. C는 비용을 늘린다. D는 사설 모델을 깬다. 함정: S3/DynamoDB=Gateway(무료), 그 외=Interface다.
+**정답: C**
+해설: S3·DynamoDB 외의 대부분 AWS 서비스(KMS·SQS·SNS·ECR·Logs 등)는 Interface Endpoint(PrivateLink)로 사설 접근하며, ENI를 통해 NAT를 우회한다. 시간당+데이터 요금이 있지만 대량 트래픽에선 NAT 처리량 요금보다 보통 저렴하다. B(Gateway Endpoint)는 S3·DynamoDB 전용이라 이들 서비스에 쓸 수 없다. A는 비용을 늘린다. D는 사설 모델을 깬다. 함정: S3/DynamoDB=Gateway(무료), 그 외=Interface다.

@@ -242,15 +242,15 @@ D) DHCP
 
 **문제 4.** DHCP의 주소 할당 4단계(DORA) 순서로 옳은 것은?
 
-A) Discover → Offer → Request → Acknowledge
+A) Offer → Discover → Acknowledge → Request
 
 B) Request → Offer → Discover → Acknowledge
 
-C) Offer → Discover → Acknowledge → Request
+C) Discover → Request → Offer → Acknowledge
 
-D) Discover → Request → Offer → Acknowledge
+D) Discover → Offer → Request → Acknowledge
 
-**정답: A**
+**정답: D**
 
 해설: DHCP는 Discover(탐색)-Offer(제안)-Request(요청)-Acknowledge(확정) 순으로 동작하며 머리글자 DORA로 외운다. 클라이언트가 서버를 찾고(Discover), 서버가 IP를 제안하고(Offer), 클라이언트가 그 IP를 요청하고(Request), 서버가 확정(Acknowledge)한다. 나머지 보기는 순서가 뒤바뀌어 틀리다.
 

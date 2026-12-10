@@ -1,6 +1,6 @@
 # Day 4 - 미디어: 글로벌 스트리밍·CDN·실시간 — 스트리밍 프로토콜의 진화, CDN 캐싱의 물리학, DRM의 암호 체계
 
-> 범위 참고(SAP-C03): 여러 외부 비교 자료가 미디어 서비스(MediaConvert 등)를 C03에서 빠진 영역으로 꼽지만, AWS 공식 변경 목록은 이를 명시하지 않아 **출제 가능성은 미확인**이다. CDN(CloudFront)·DRM 설계 원리는 다른 도메인(네트워크·보안)에도 걸쳐 있어 삭제하지 않고 그대로 둔다.
+> 범위 참고(SAP-C03): AWS 공식 SAP-C02/C03 비교표(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)에서 Media Services 범주(Elastic Transcoder·Kinesis Video Streams)가 in-scope 목록에서 제거됐고, MediaConvert·MediaLive·IVS 는 out-of-scope 로 올랐다. 이 day 의 미디어 서비스 내용은 C03 시험 범위 밖에 가깝다. CDN(CloudFront)·DRM 설계 원리는 네트워크·보안 도메인에도 걸쳐 있어 삭제하지 않고 그대로 둔다.
 
 2007년 넷플릭스가 DVD 우편 배송에서 스트리밍으로 전환을 발표했을 때, 인터넷으로 영화를 보는 일은 버퍼링 지옥이었다. 판도를 바꾼 것은 2009년 Apple이 표준화한 **HLS(HTTP Live Streaming)**였다 — 영상을 작은 조각(segment)으로 쪼개 일반 HTTP로 전송하고, 네트워크 상태에 따라 화질을 실시간으로 바꾸는(adaptive bitrate) 방식이다. 이로써 스트리밍은 특수 프로토콜·전용 서버를 버리고 **거대한 CDN 인프라 위에 올라탈** 수 있게 됐다. 넷플릭스가 2016년 자체 데이터센터를 닫고 AWS로 완전 이전한 사건은, 미디어가 클라우드·CDN 위에서 글로벌 규모로 작동함을 증명했다.
 
@@ -93,15 +93,15 @@ D) MediaConnect
 
 A) MediaConvert
 
-B) MediaConnect (SRT/Zixi/RIST)
+B) MediaLive
 
-C) MediaLive
+C) MediaConnect (SRT/Zixi/RIST)
 
 D) MediaPackage
 
-**정답: B**
+**정답: C**
 
-해설: **MediaConnect**는 라이브 비디오의 안전한 전송 전용 서비스로, **SRT·Zixi·RIST** 같은 프로토콜로 공용 인터넷의 패킷 손실을 복구하며 신뢰성 있게 전송한다. 입력 이중화로 전송 경로 장애도 대비한다. A는 VOD 트랜스코딩, C는 라이브 인코딩, D는 패키징으로 모두 전송이 주 역할이 아니다. 함정: "공용망 안전 라이브 전송(SRT)"은 MediaConnect다.
+해설: **MediaConnect**는 라이브 비디오의 안전한 전송 전용 서비스로, **SRT·Zixi·RIST** 같은 프로토콜로 공용 인터넷의 패킷 손실을 복구하며 신뢰성 있게 전송한다. 입력 이중화로 전송 경로 장애도 대비한다. A는 VOD 트랜스코딩, B는 라이브 인코딩, D는 패키징으로 모두 전송이 주 역할이 아니다. 함정: "공용망 안전 라이브 전송(SRT)"은 MediaConnect다.
 
 ---
 
@@ -125,15 +125,15 @@ D) S3 Cross-Region Replication
 
 A) CloudFront Price Class 100
 
-B) CloudFront Origin Shield (request collapsing)
+B) 더 큰 origin 인스턴스
 
-C) 더 큰 origin 인스턴스
+C) CloudFront Origin Shield (request collapsing)
 
 D) Signed URL 추가
 
-**정답: B**
+**정답: C**
 
-해설: 수많은 엣지가 개별적으로 origin을 치면 같은 세그먼트 요청이 origin에 수백 번 도달한다. **Origin Shield**는 엣지와 origin 사이 중간 캐시 계층으로, 모든 엣지의 miss를 한 곳에 모아 **request collapsing**으로 origin엔 단 한 번만 요청이 가게 한다 — thundering herd로부터 origin을 보호한다. A는 권역 제외(비용)일 뿐 origin 부하를 줄이지 않는다. C는 비효율적이고 근본 해결이 아니다. D는 접근 인가이지 부하 감소가 아니다. 함정: "origin 부하 추가 감소·동시 폭증 보호"는 Origin Shield다.
+해설: 수많은 엣지가 개별적으로 origin을 치면 같은 세그먼트 요청이 origin에 수백 번 도달한다. **Origin Shield**는 엣지와 origin 사이 중간 캐시 계층으로, 모든 엣지의 miss를 한 곳에 모아 **request collapsing**으로 origin엔 단 한 번만 요청이 가게 한다 — thundering herd로부터 origin을 보호한다. A는 권역 제외(비용)일 뿐 origin 부하를 줄이지 않는다. B는 비효율적이고 근본 해결이 아니다. D는 접근 인가이지 부하 감소가 아니다. 함정: "origin 부하 추가 감소·동시 폭증 보호"는 Origin Shield다.
 
 ---
 

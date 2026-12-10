@@ -113,65 +113,65 @@ How each service handles "failed messages/tasks" is a comparison point within th
 
 **Question 1.** Payment transactions must be processed in per-customer order, without duplicates, exactly once. About 4,000 occur per second. What is an appropriate configuration?
 
-A) Put an idempotent consumer on an SQS Standard queue and reorder per customer in the application using sequence numbers
+A) Put the customer ID as the partition key on a single Kinesis Data Streams shard to guarantee ordering
 
-B) A high-throughput FIFO queue + using the customer ID as the message group ID
+B) Put an idempotent consumer on an SQS Standard queue and reorder per customer in the application using sequence numbers
 
-C) A FIFO queue with the same single group ID on all messages to force global ordering
+C) A high-throughput FIFO queue + using the customer ID as the message group ID
 
-D) Put the customer ID as the partition key on a single Kinesis Data Streams shard to guarantee ordering
+D) A FIFO queue with the same single group ID on all messages to force global ordering
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Since ordering is needed only **per customer**, using the **customer ID as the message group ID** on a **high-throughput FIFO** queue preserves ordering and dedup only within the same customer while different customers are processed in parallel, handling 4,000/s. A) Standard does not guarantee ordering or exactly-once. C) A single group gives global ordering but is tied to 300 msg/s, so it cannot take 4,000/s. D) A single shard is insufficient at 1 MB/s and 1,000 RPS.
+Explanation: Since ordering is needed only **per customer**, using the **customer ID as the message group ID** on a **high-throughput FIFO** queue preserves ordering and dedup only within the same customer while different customers are processed in parallel, handling 4,000/s. B) Standard does not guarantee ordering or exactly-once. D) A single group gives global ordering but is tied to 300 msg/s, so it cannot take 4,000/s. A) A single shard is insufficient at 1 MB/s and 1,000 RPS.
 
 ---
 
 **Question 2.** One S3 object upload must trigger three tasks - thumbnail generation, virus scanning, and search indexing - independently (the failure of one task must not affect the others). What is the most canonical pattern?
 
-A) S3 event → a single Lambda that runs thumbnail, virus scan, and indexing sequentially wrapped in try/catch
+A) S3 → a single SQS → a Lambda receives the message, performs all three tasks, and acks
 
-B) S3 → SNS → fan-out to three SQS queues (each with a Lambda)
+B) S3 event → a single Lambda that runs thumbnail, virus scan, and indexing sequentially wrapped in try/catch
 
-C) S3 → a single SQS → a Lambda receives the message, performs all three tasks, and acks
+C) S3 → SNS → fan-out to three SQS queues (each with a Lambda)
 
 D) Replicate-upload the same object to three buckets so each bucket's event triggers one task
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Since the **independence** of the three tasks (separate buffers, retries, and DLQs) is the key, **SNS → multiple SQS fan-out** is canonical. Even if virus scanning fails, thumbnails and indexing are unaffected, and SQS retains messages when a consumer is down. A) Sequential execution lets one task's failure block everything and cannot scale independently. C) A single queue is taken by only one consumer, so 1:N does not work. D) Triple-uploading the same object is impractical. (EventBridge multiple targets is also possible, but the "canonical fan-out" is SNS+SQS.)
+Explanation: Since the **independence** of the three tasks (separate buffers, retries, and DLQs) is the key, **SNS → multiple SQS fan-out** is canonical. Even if virus scanning fails, thumbnails and indexing are unaffected, and SQS retains messages when a consumer is down. B) Sequential execution lets one task's failure block everything and cannot scale independently. A) A single queue is taken by only one consumer, so 1:N does not work. D) Triple-uploading the same object is impractical. (EventBridge multiple targets is also possible, but the "canonical fan-out" is SNS+SQS.)
 
 ---
 
 **Question 3.** You want to run real-time anomaly detection on a clickstream with Lambda while also archiving all the raw data to S3 for later analysis with Athena. What is an appropriate configuration?
 
-A) Attach two consumers, an anomaly detection Lambda and an archive Lambda, to a single SQS queue so both receive the same message
+A) Capture clicks table changes with DynamoDB Streams and do Lambda detection and S3 loading at the same time
 
-B) Connect a Lambda consumer and a Firehose consumer to Kinesis Data Streams at the same time (Firehose → S3)
+B) SNS topic → fan out to a detection SQS and an archive SQS, sending to Lambda and S3 respectively
 
-C) SNS topic → fan out to a detection SQS and an archive SQS, sending to Lambda and S3 respectively
+C) Connect a Lambda consumer and a Firehose consumer to Kinesis Data Streams at the same time (Firehose → S3)
 
-D) Capture clicks table changes with DynamoDB Streams and do Lambda detection and S3 loading at the same time
+D) Attach two consumers, an anomaly detection Lambda and an archive Lambda, to a single SQS queue so both receive the same message
 
-**Answer: B**
+**Answer: C**
 
-Explanation: With Kinesis Data Streams' **multiple independent consumption**, one stream is read simultaneously by Lambda (real-time detection) and Firehose (S3 archive). Because the data is retained in the log, the two consume at their own positions without interfering. A) SQS delivers a message to only one consumer, so two cannot read the same data. C) SNS is not retained and is unsuitable for streaming. D) DDB Streams is for capturing table changes, not for collecting clickstreams.
+Explanation: With Kinesis Data Streams' **multiple independent consumption**, one stream is read simultaneously by Lambda (real-time detection) and Firehose (S3 archive). Because the data is retained in the log, the two consume at their own positions without interfering. D) SQS delivers a message to only one consumer, so two cannot read the same data. B) SNS is not retained and is unsuitable for streaming. A) DDB Streams is for capturing table changes, not for collecting clickstreams.
 
 ---
 
 **Question 4.** You are loading logs into S3 with Firehose and there is a complaint that "data arrives about a minute late." If sub-1-second real-time processing is mandatory, what should you do?
 
-A) Increase the Firehose buffer size to 128 MB so more is flushed at once and arrival is faster
+A) Switch the front end of Firehose to SQS and process within 1 second with a short visibility timeout
 
-B) Change to consuming Kinesis Data Streams directly (Lambda/EFO)
+B) Increase the Firehose buffer size to 128 MB so more is flushed at once and arrival is faster
 
-C) Set the Firehose buffer interval to 0 seconds so delivery is immediate
+C) Change to consuming Kinesis Data Streams directly (Lambda/EFO)
 
-D) Switch the front end of Firehose to SQS and process within 1 second with a short visibility timeout
+D) Set the Firehose buffer interval to 0 seconds so delivery is immediate
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Firehose is a Near Real-Time service that buffers data before delivery, so it does not fit sub-1-second processing (the buffer interval can now be set as low as 0 seconds, but delivery can still take a few seconds; the exam and older material may assume a 60-second minimum). If ultra-low latency is mandatory, you must **consume Data Streams directly**, and if even lower latency is needed, use EFO (~70 ms). A) Increasing the buffer increases latency. C) Even with a 0-second buffer interval, processing within 1 second is not guaranteed. D) SQS is unsuitable for streaming and multiple consumption.
+Explanation: Firehose is a Near Real-Time service that buffers data before delivery, so it does not fit sub-1-second processing (the buffer interval can now be set as low as 0 seconds, but delivery can still take a few seconds; the exam and older material may assume a 60-second minimum). If ultra-low latency is mandatory, you must **consume Data Streams directly**, and if even lower latency is needed, use EFO (~70 ms). B) Increasing the buffer increases latency. D) Even with a 0-second buffer interval, processing within 1 second is not guaranteed. A) SQS is unsuitable for streaming and multiple consumption.
 
 ---
 
@@ -193,81 +193,81 @@ Explanation: **SNS has no retention**, so a message disappears when retries are 
 
 **Question 6.** In a Kinesis stream, only a particular shard throws `ProvisionedThroughputExceededException` while other shards sit idle. What are the cause and the fix?
 
-A) The retention period is short so records expired - fix by extending retention from 24 hours to 7 days
+A) Capacity is blocked because it is not On-Demand mode - switch from On-Demand to Provisioned
 
-B) A hot shard from partition key skew - raise key cardinality to distribute evenly
+B) The retention period is short so records expired - fix by extending retention from 24 hours to 7 days
 
-C) Read contention because the consumer does not use EFO - enable EFO to resolve the write throttle
+C) A hot shard from partition key skew - raise key cardinality to distribute evenly
 
-D) Capacity is blocked because it is not On-Demand mode - switch from On-Demand to Provisioned
+D) Read contention because the consumer does not use EFO - enable EFO to resolve the write throttle
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Throttling on only a particular shard is a symptom of a **hot shard**: skewed partition keys (low cardinality) funnel records into one shard, hitting the limit of 1 MB/s and 1,000 RPS. Keys must be designed to distribute evenly (the same principle as DynamoDB hot partitions). A) Retention is unrelated to write throughput. C) EFO is on the read side. D) Moving to On-Demand may mitigate it, but the root cause is key design.
+Explanation: Throttling on only a particular shard is a symptom of a **hot shard**: skewed partition keys (low cardinality) funnel records into one shard, hitting the limit of 1 MB/s and 1,000 RPS. Keys must be designed to distribute evenly (the same principle as DynamoDB hot partitions). B) Retention is unrelated to write throughput. D) EFO is on the read side. A) Moving to On-Demand may mitigate it, but the root cause is key design.
 
 ---
 
 **Question 7.** You need to run multiple Lambdas in order, compensate (roll back) earlier steps upon a mid-way failure, and let operators trace the entire flow visually. What is an appropriate service?
 
-A) A chain where one Lambda invokes the next Lambda directly + calling compensating Lambdas in reverse order on failure
+A) A chain with an SQS queue per step where a Lambda passes a message to the next queue when it finishes
 
-B) Step Functions (Retry/Catch + Saga compensation)
+B) A chain where one Lambda invokes the next Lambda directly + calling compensating Lambdas in reverse order on failure
 
-C) A chain with an SQS queue per step where a Lambda passes a message to the next queue when it finishes
+C) Step Functions (Retry/Catch + Saga compensation)
 
 D) A chain that routes each step's completion event to the next step's Lambda with EventBridge rules
 
-**Answer: B**
+**Answer: C**
 
-Explanation: "Multi-step + compensation + visibility" is the territory of **orchestration** (Step Functions). The flow is explicitly stated in one place in a state language, so it can be visualized and traced, Catch catches failures and branches to compensation steps (Saga), and Retry retries automatically. A) A direct chain scatters the flow across code, making rollback and tracing hard. C and D make it hard to explicitly manage and visualize order, branching, and compensation.
+Explanation: "Multi-step + compensation + visibility" is the territory of **orchestration** (Step Functions). The flow is explicitly stated in one place in a state language, so it can be visualized and traced, Catch catches failures and branches to compensation steps (Saga), and Retry retries automatically. B) A direct chain scatters the flow across code, making rollback and tracing hard. A and D make it hard to explicitly manage and visualize order, branching, and compensation.
 
 ---
 
 **Question 8.** In a refund workflow, high-value cases must receive administrator approval, and approval can take several days. What is an appropriate configuration?
 
-A) An Express workflow + a Wait state to wait several days until approval arrives
+A) Put the refund message in an SQS delay queue so it is processed automatically several days later
 
-B) A Standard workflow + `.waitForTaskToken` to wait for the approval callback
+B) An Express workflow + a Wait state to wait several days until approval arrives
 
-C) A Standard workflow + `.sync` to synchronously wait until the approval task completes
+C) A Standard workflow + `.waitForTaskToken` to wait for the approval callback
 
-D) Put the refund message in an SQS delay queue so it is processed automatically several days later
+D) A Standard workflow + `.sync` to synchronously wait until the approval task completes
 
-**Answer: B**
+**Answer: C**
 
-Explanation: To wait for human approval (several days), combine **Standard** (up to 1 year) with **`.waitForTaskToken`** (waiting for an external callback). It issues a token and pauses, and when the administrator approves, it resumes with a `SendTaskSuccess` callback. A) Express has a 5-minute limit and cannot wait several days. C) `.sync` is for waiting on machine task completion, not human callbacks. D) A delay queue is just a fixed delay, not "until approved."
+Explanation: To wait for human approval (several days), combine **Standard** (up to 1 year) with **`.waitForTaskToken`** (waiting for an external callback). It issues a token and pauses, and when the administrator approves, it resumes with a `SendTaskSuccess` callback. B) Express has a 5-minute limit and cannot wait several days. D) `.sync` is for waiting on machine task completion, not human callbacks. A) A delay queue is just a fixed delay, not "until approved."
 
 ---
 
 **Question 9.** A mobile app needs to fetch users (DynamoDB), orders (Lambda), and recommendations (OpenSearch) in one go on a single screen, and receive order status changes in real time. What is an appropriate service?
 
-A) Put an integration backend Lambda behind API Gateway REST that merges the three sources into the response, and poll periodically for status changes
+A) Call 3 separate REST endpoints for users, orders, and recommendations, and receive status changes through client polling
 
-B) AWS AppSync (multiple resolvers + `@aws_subscribe` real-time subscriptions)
+B) Put an integration backend Lambda behind API Gateway REST that merges the three sources into the response, and poll periodically for status changes
 
-C) Call 3 separate REST endpoints for users, orders, and recommendations, and receive status changes through client polling
+C) AWS AppSync (multiple resolvers + `@aws_subscribe` real-time subscriptions)
 
 D) Collect the three sources with Kinesis Firehose, load them to S3, and have the client query from there
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **AppSync** maps a different data source to each field of one GraphQL query as resolvers and gathers them at once (solving under-fetching and multiple round trips), with built-in WebSocket-based real-time subscriptions. A and C) REST needs multiple round trips, does not provide real-time subscriptions by default, and polling is inefficient. D) Firehose is for loading data, not a client API.
+Explanation: **AppSync** maps a different data source to each field of one GraphQL query as resolvers and gathers them at once (solving under-fetching and multiple round trips), with built-in WebSocket-based real-time subscriptions. B and A) REST needs multiple round trips, does not provide real-time subscriptions by default, and polling is inefficient. D) Firehose is for loading data, not a client API.
 
 ---
 
 **Question 10.** A Lambda consumes an SQS queue, but the same message is processed in duplicate. The function timeout is 60 seconds. What is the most appropriate action?
 
-A) Reduce the visibility timeout to 30 seconds
+A) Set the visibility timeout to at least 6 times the function timeout (about 360 seconds)
 
-B) Set the visibility timeout to at least 6 times the function timeout (about 360 seconds)
+B) Reduce the visibility timeout to 30 seconds
 
 C) Turn off long polling
 
 D) Switching to FIFO solves it unconditionally
 
-**Answer: B**
+**Answer: A**
 
-Explanation: If processing (function execution + batch + poller delay) is longer than the visibility timeout, the lock expires, the message reappears, and it is processed in duplicate. AWS recommends a visibility timeout in a Lambda ESM of **at least 6 times the function timeout**. A) Reducing it worsens duplication. C) Long polling is about the cost of empty responses and is unrelated to duplication. D) FIFO's dedup is also limited to a 5-minute window and cannot prevent consumer-side reprocessing - the fundamental fix is aligning the visibility timeout and idempotency.
+Explanation: If processing (function execution + batch + poller delay) is longer than the visibility timeout, the lock expires, the message reappears, and it is processed in duplicate. AWS recommends a visibility timeout in a Lambda ESM of **at least 6 times the function timeout**. B) Reducing it worsens duplication. C) Long polling is about the cost of empty responses and is unrelated to duplication. D) FIFO's dedup is also limited to a 5-minute window and cannot prevent consumer-side reprocessing - the fundamental fix is aligning the visibility timeout and idempotency.
 
 ---
 
@@ -289,14 +289,14 @@ Explanation: SNS itself is not retained, but if you configure a **per-subscripti
 
 **Question 12.** Three consumers must each read the same Kinesis stream with latency of tens of ms, and they must not take throughput from each other. What is the appropriate feature?
 
-A) With classic shared reads, shorten the GetRecords polling interval so the three consumers read fast enough
+A) Switch to Firehose so each of the three consumers receives buffered batches
 
-B) Enhanced Fan-Out, providing a dedicated 2 MB/s per consumer through HTTP/2 push
+B) With classic shared reads, shorten the GetRecords polling interval so the three consumers read fast enough
 
-C) Triple the shards so each consumer effectively gets dedicated throughput and lower latency
+C) Enhanced Fan-Out, providing a dedicated 2 MB/s per consumer through HTTP/2 push
 
-D) Switch to Firehose so each of the three consumers receives buffered batches
+D) Triple the shards so each consumer effectively gets dedicated throughput and lower latency
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Classic reads have **all consumers sharing** 2 MB/s per shard and, being polling, have high latency (with 3 consumers, ~0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s via HTTP/2 push, reading at ~70 ms without interference. A) Sharing divides throughput and has high latency. C) Even with more shards, classic is still shared, so it is not a fundamental fix. D) Firehose buffers before delivery (seconds or more), so it is unsuitable for a tens-of-milliseconds requirement.
+Explanation: Classic reads have **all consumers sharing** 2 MB/s per shard and, being polling, have high latency (with 3 consumers, ~0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s via HTTP/2 push, reading at ~70 ms without interference. B) Sharing divides throughput and has high latency. D) Even with more shards, classic is still shared, so it is not a fundamental fix. A) Firehose buffers before delivery (seconds or more), so it is unsuitable for a tens-of-milliseconds requirement.

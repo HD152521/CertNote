@@ -122,71 +122,71 @@ D) On-Demand
 
 A) 각 멤버 계정이 자기 사용량에 맞춰 개별적으로 SP를 구매
 
-B) 관리 계정(또는 전용 결제 계정)에서 Org 전체 사용량 하한에 맞춰 SP를 중앙 구매하고 공유 활성화
+B) 멤버 계정마다 Standard RI를 구매
 
-C) 멤버 계정마다 Standard RI를 구매
+C) 관리 계정(또는 전용 결제 계정)에서 Org 전체 사용량 하한에 맞춰 SP를 중앙 구매하고 공유 활성화
 
 D) On-Demand만 사용하고 약정하지 않음
 
-**정답: B**
-해설: 통합 결제 환경에서 SP·RI 할인은 Sharing이 활성화되면 Org 전체에 공유된다. 여러 워크로드를 하나의 풀로 합치면 변동성이 상쇄되어 사용량 하한에 더 타이트하게 약정해도 안전하고, 한 계정이 한가할 때 남는 약정을 바쁜 계정이 흡수해 활용률이 올라간다. A·C는 계정별 과약정으로 빈 약정이 생겨 활용률이 떨어진다. D는 약정 할인을 포기해 비용 최소화 목표에 반한다. 함정: "멤버 계정마다 개별 구매"는 Pro 시험의 전형적 오답이다.
+**정답: C**
+해설: 통합 결제 환경에서 SP·RI 할인은 Sharing이 활성화되면 Org 전체에 공유된다. 여러 워크로드를 하나의 풀로 합치면 변동성이 상쇄되어 사용량 하한에 더 타이트하게 약정해도 안전하고, 한 계정이 한가할 때 남는 약정을 바쁜 계정이 흡수해 활용률이 올라간다. A·B는 계정별 과약정으로 빈 약정이 생겨 활용률이 떨어진다. D는 약정 할인을 포기해 비용 최소화 목표에 반한다. 함정: "멤버 계정마다 개별 구매"는 Pro 시험의 전형적 오답이다.
 
 ---
 
 **문제 4.** 미션 크리티컬 워크로드가 특정 AZ에서 반드시 용량을 확보해야 하며(장애 시 확장 보장), 동시에 비용 할인도 받고자 한다. 가장 적합한 것은?
 
-A) Regional Standard RI
+A) Spot Instance
 
-B) Compute Savings Plans 단독
+B) Regional Standard RI
 
 C) Zonal RI 또는 ODCR + Savings Plans
 
-D) Spot Instance
+D) Compute Savings Plans 단독
 
 **정답: C**
-해설: 용량 보장이 필요하면 Zonal RI(특정 AZ 용량 예약 + 할인) 또는 ODCR(순수 용량 예약, 할인 없음) + SP(할인) 조합이 정답이다. A(Regional RI)는 할인만 주고 용량을 보장하지 않는다. B(Compute SP)도 할인만 주고 용량 보장이 없다. D(Spot)는 회수될 수 있어 미션 크리티컬 용량 보장과 정반대다. 함정: "Regional RI = 용량 보장"은 흔한 오해이며, 용량 보장은 Zonal RI 또는 ODCR이다.
+해설: 용량 보장이 필요하면 Zonal RI(특정 AZ 용량 예약 + 할인) 또는 ODCR(순수 용량 예약, 할인 없음) + SP(할인) 조합이 정답이다. B(Regional RI)는 할인만 주고 용량을 보장하지 않는다. D(Compute SP)도 할인만 주고 용량 보장이 없다. A(Spot)는 회수될 수 있어 미션 크리티컬 용량 보장과 정반대다. 함정: "Regional RI = 용량 보장"은 흔한 오해이며, 용량 보장은 Zonal RI 또는 ODCR이다.
 
 ---
 
 **문제 5.** 한 팀이 m5 Standard RI를 3년 약정으로 보유 중인데, 회사가 워크로드를 m6i로 현대화하기로 결정했다. RI를 낭비하지 않으면서 향후 family 변경에 유연하게 대응하려면 신규 약정은 무엇으로 해야 하나?
 
-A) 추가 m5 Standard RI 구매
+A) Zonal RI
 
-B) Compute Savings Plans (또는 Convertible RI)
+B) On-Demand로 전환
 
-C) Zonal RI
+C) Compute Savings Plans (또는 Convertible RI)
 
-D) On-Demand로 전환
+D) 추가 m5 Standard RI 구매
 
-**정답: B**
-해설: family 변경(m5→m6i)이 예상되면 family에 묶이지 않는 약정이 필요하다. Compute SP는 family·리전·OS 무관하게 자동 매칭되어 현대화 후에도 약정이 그대로 유효하다(Convertible RI도 교환으로 가능하나 절차가 번거로워 Compute SP가 운영상 우월). A는 같은 함정을 반복해 m5 RI가 또 놀게 된다. C는 AZ 고정 용량 목적이지 family 유연성과 무관하다. D는 할인을 포기한다. 함정: 현대화·기술 변화가 예상되는 워크로드에 family 결합 약정(Standard RI)은 안티패턴이다.
+**정답: C**
+해설: family 변경(m5→m6i)이 예상되면 family에 묶이지 않는 약정이 필요하다. Compute SP는 family·리전·OS 무관하게 자동 매칭되어 현대화 후에도 약정이 그대로 유효하다(Convertible RI도 교환으로 가능하나 절차가 번거로워 Compute SP가 운영상 우월). D는 같은 함정을 반복해 m5 RI가 또 놀게 된다. A는 AZ 고정 용량 목적이지 family 유연성과 무관하다. B는 할인을 포기한다. 함정: 현대화·기술 변화가 예상되는 워크로드에 family 결합 약정(Standard RI)은 안티패턴이다.
 
 ---
 
 **문제 6.** 비용팀이 신규로 RI와 SP를 동시에 대량 구매한 뒤, SP 활용률(utilization)이 100%에 미치지 못하는 것을 발견했다. 가장 가능성 높은 원인은?
 
-A) SP는 원래 100% 활용이 불가능하다
+A) SP는 통합 결제에서 공유되지 않는다
 
-B) RI가 사용량을 먼저 흡수(차감)해 SP가 매칭할 사용량이 부족해졌다
+B) Compute SP는 Fargate를 덮지 못한다
 
-C) Compute SP는 Fargate를 덮지 못한다
+C) RI가 사용량을 먼저 흡수(차감)해 SP가 매칭할 사용량이 부족해졌다
 
-D) SP는 통합 결제에서 공유되지 않는다
+D) SP는 원래 100% 활용이 불가능하다
 
-**정답: B**
-해설: Billing 엔진은 "구체적인 약정(RI)부터 차감하고 유연한 약정(SP)을 나중에" 적용한다. RI를 과도하게 사면 RI가 매시간 사용량을 선점해 SP가 매칭할 잔여 사용량이 줄어 SP 활용률이 떨어진다. 정답 방향은 RI를 줄이거나 신규 약정을 SP로 통일하는 것이다. A는 틀림(적정 약정이면 100% 가능). C는 틀림(Compute SP는 Fargate 포함). D는 틀림(통합 결제에서 SP는 공유됨). 함정: SP 활용률 저하는 "사용량 부족"이 아니라 "RI 과약정의 선점"을 먼저 의심한다.
+**정답: C**
+해설: Billing 엔진은 "구체적인 약정(RI)부터 차감하고 유연한 약정(SP)을 나중에" 적용한다. RI를 과도하게 사면 RI가 매시간 사용량을 선점해 SP가 매칭할 잔여 사용량이 줄어 SP 활용률이 떨어진다. 정답 방향은 RI를 줄이거나 신규 약정을 SP로 통일하는 것이다. D는 틀림(적정 약정이면 100% 가능). B는 틀림(Compute SP는 Fargate 포함). A는 틀림(통합 결제에서 SP는 공유됨). 함정: SP 활용률 저하는 "사용량 부족"이 아니라 "RI 과약정의 선점"을 먼저 의심한다.
 
 ---
 
 **문제 7.** 회사가 초기 현금 지출을 최소화하면서도 약정 기반 할인을 받고자 한다. 어떤 결제 옵션이 가장 적합한가?
 
-A) All Upfront
+A) Partial Upfront
 
-B) Partial Upfront
+B) All Upfront
 
 C) No Upfront
 
 D) 약정 없이 On-Demand
 
 **정답: C**
-해설: No Upfront는 선결제 없이 약정 기간 동안 월 단위로 나눠 내면서도 약정 할인을 받는다. 초기 현금 부담을 최소화하려는 요건에 맞는다. A(All Upfront)는 할인은 가장 크지만 초기 현금 지출이 최대다. B(Partial)는 그 중간이다. D는 할인을 전혀 받지 못한다. 함정: "초기 현금 최소화 + 약정 할인"은 No Upfront, "현금 여유 + 최대 할인"은 All Upfront로 갈린다.
+해설: No Upfront는 선결제 없이 약정 기간 동안 월 단위로 나눠 내면서도 약정 할인을 받는다. 초기 현금 부담을 최소화하려는 요건에 맞는다. B(All Upfront)는 할인은 가장 크지만 초기 현금 지출이 최대다. A(Partial)는 그 중간이다. D는 할인을 전혀 받지 못한다. 함정: "초기 현금 최소화 + 약정 할인"은 No Upfront, "현금 여유 + 최대 할인"은 All Upfront로 갈린다.

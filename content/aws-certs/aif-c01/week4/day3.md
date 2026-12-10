@@ -191,60 +191,60 @@ Translate 역시 다른 서비스와 자주 결합한다. 예를 들어 외국�
 
 **문제 1.** 사용자가 업로드한 사진에서 객체와 얼굴을 감지하고 부적절한 콘텐츠를 자동으로 걸러내려 한다. 가장 적합한 서비스는?
 
-A) Amazon Comprehend  
+A) Amazon Polly  
 B) Amazon Rekognition  
-C) Amazon Polly  
-D) Amazon Translate  
+C) Amazon Translate  
+D) Amazon Comprehend  
 
 **정답: B**  
-해설: Rekognition은 이미지·영상에서 객체·얼굴 탐지와 부적절 콘텐츠 검열을 제공하는 컴퓨터 비전 서비스다. A는 텍스트 NLP, C는 음성 합성, D는 번역으로 이미지 분석과 무관하다.
+해설: Rekognition은 이미지·영상에서 객체·얼굴 탐지와 부적절 콘텐츠 검열을 제공하는 컴퓨터 비전 서비스다. D는 텍스트 NLP, A는 음성 합성, C는 번역으로 이미지 분석과 무관하다.
 
 ---
 
 **문제 2.** 스캔한 청구서 이미지에서 "총액", "날짜" 같은 키-값 쌍과 표 데이터를 구조화해 추출하려 한다. 가장 적합한 서비스는?
 
-A) Amazon Textract  
-B) Amazon Transcribe  
-C) Amazon Rekognition  
+A) Amazon Transcribe  
+B) Amazon Rekognition  
+C) Amazon Textract  
 D) Amazon Polly  
 
-**정답: A**  
-해설: Textract는 문서에서 글자뿐 아니라 표와 양식의 키-값 구조까지 추출하는 문서 처리 서비스다. C(Rekognition)도 이미지 속 텍스트를 읽지만 문서의 구조화 추출에는 Textract가 특화되어 있다. B는 음성 인식, D는 음성 합성으로 무관하다.
+**정답: C**  
+해설: Textract는 문서에서 글자뿐 아니라 표와 양식의 키-값 구조까지 추출하는 문서 처리 서비스다. B(Rekognition)도 이미지 속 텍스트를 읽지만 문서의 구조화 추출에는 Textract가 특화되어 있다. A는 음성 인식, D는 음성 합성으로 무관하다.
 
 ---
 
 **문제 3.** 고객 리뷰 수천 건이 긍정인지 부정인지 자동으로 분류하고, 텍스트에서 사람·장소 같은 개체를 추출하려 한다. 적합한 서비스는?
 
-A) Amazon Translate  
-B) Amazon Comprehend  
-C) Amazon Textract  
-D) Amazon Lex  
+A) Amazon Comprehend  
+B) Amazon Textract  
+C) Amazon Lex  
+D) Amazon Translate  
 
-**정답: B**  
-해설: Comprehend는 감정 분석, 개체 인식, 핵심 구 추출 등 텍스트 의미 분석(NLP)을 제공한다. A는 번역, C는 문서 추출이며, D(Lex)는 챗봇 구축 서비스로 대량 텍스트 의미 분석이 본업이 아니다.
+**정답: A**  
+해설: Comprehend는 감정 분석, 개체 인식, 핵심 구 추출 등 텍스트 의미 분석(NLP)을 제공한다. D는 번역, B는 문서 추출이며, C(Lex)는 챗봇 구축 서비스로 대량 텍스트 의미 분석이 본업이 아니다.
 
 ---
 
 **문제 4.** 콜센터 통화 녹음을 텍스트로 변환한 뒤, 그 텍스트의 고객 감정을 분석하려 한다. 어떤 서비스 조합이 적절한가?
 
-A) Polly → Translate  
-B) Transcribe → Comprehend  
-C) Rekognition → Textract  
+A) Transcribe → Comprehend  
+B) Rekognition → Textract  
+C) Polly → Translate  
 D) Translate → Polly  
 
-**정답: B**  
-해설: Transcribe로 음성을 텍스트(STT)로 바꾸고, 그 텍스트를 Comprehend로 감정 분석하는 파이프라인이 적절하다. A는 텍스트를 음성으로 만든 뒤 번역하는 비논리적 순서다. C는 이미지·문서용, D는 번역 후 음성 합성으로 통화 감정 분석과 맞지 않는다.
+**정답: A**  
+해설: Transcribe로 음성을 텍스트(STT)로 바꾸고, 그 텍스트를 Comprehend로 감정 분석하는 파이프라인이 적절하다. C는 텍스트를 음성으로 만든 뒤 번역하는 비논리적 순서다. B는 이미지·문서용, D는 번역 후 음성 합성으로 통화 감정 분석과 맞지 않는다.
 
 ---
 
 **문제 5.** 웹사이트의 안내 텍스트를 자연스러운 사람 목소리의 음성으로 변환해 들려주려 한다. 가장 적합한 서비스는?
 
 A) Amazon Transcribe  
-B) Amazon Polly  
-C) Amazon Comprehend  
-D) Amazon Rekognition  
+B) Amazon Rekognition  
+C) Amazon Polly  
+D) Amazon Comprehend  
 
-**정답: B**  
-해설: Polly는 텍스트를 자연스러운 음성으로 합성하는 TTS 서비스다. A(Transcribe)는 반대로 음성을 텍스트로 바꾸는 STT다. C는 텍스트 의미 분석, D는 이미지 분석으로 음성 합성과 무관하다.
+**정답: C**  
+해설: Polly는 텍스트를 자연스러운 음성으로 합성하는 TTS 서비스다. A(Transcribe)는 반대로 음성을 텍스트로 바꾸는 STT다. D는 텍스트 의미 분석, B는 이미지 분석으로 음성 합성과 무관하다.
 
 ---

@@ -407,36 +407,36 @@ Explanation: Editing the key policy, controlling the rotation period, and cross-
 
 **Question 2.** An administrator accidentally deleted the `Enable IAM User Permissions` statement (Principal is the account root, Action `kms:*`) from the default key policy of a KMS key. Even users with IAM administrator permissions can no longer use the key. What is the most accurate cause?
 
-A) IAM policies always take precedence over KMS, so it is irrelevant  
-B) Unless the key policy delegates permissions to IAM, IAM policies alone cannot grant access to the key  
-C) The key was automatically disabled  
-D) CloudTrail was disabled  
+A) The key was automatically disabled  
+B) IAM policies always take precedence over KMS, so it is irrelevant  
+C) CloudTrail was disabled  
+D) Unless the key policy delegates permissions to IAM, IAM policies alone cannot grant access to the key  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: KMS uses a dual model in which the key policy and IAM work together. The `Enable IAM User Permissions` statement in the key policy is the key delegation that says "delegate permission decisions to IAM policies in this account." If it is deleted, no principal that is not explicitly named in the key policy (administrators included) can use the key. The explanation that IAM always takes precedence over KMS is wrong, and key disablement or CloudTrail is unrelated to this symptom.
 
 ---
 
 **Question 3.** A partner system outside AWS must encrypt data and send it to our account. The partner must not be given KMS API call permission or decryption permission. What is the most appropriate key configuration?
 
-A) Create a symmetric customer managed key and grant the partner `kms:Encrypt` permission  
-B) Create an asymmetric KMS key (encrypt/decrypt usage), distribute the public key to the partner, and perform decryption with the private key inside KMS  
-C) Issue S3 presigned URLs to the partner  
-D) Share an AWS managed key  
+A) Issue S3 presigned URLs to the partner  
+B) Create a symmetric customer managed key and grant the partner `kms:Encrypt` permission  
+C) Share an AWS managed key  
+D) Create an asymmetric KMS key (encrypt/decrypt usage), distribute the public key to the partner, and perform decryption with the private key inside KMS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An asymmetric key is suitable when you want the partner to only encrypt without granting KMS call permission. If you distribute the public key, the partner can encrypt locally without the KMS API, and the private key never leaves KMS, so only KMS in our account performs decryption. Granting `kms:Encrypt` on a symmetric key would require the partner to call the KMS API, which violates the requirement. Presigned URLs or sharing a managed key do not fit this requirement.
 
 ---
 
 **Question 4.** You want to copy an EBS snapshot encrypted with a single-Region customer managed key from us-east-1 to us-west-2 and use it. What is the most accurate statement?
 
-A) The same key ID can decrypt in any Region, so no additional work is needed  
-B) When copying the snapshot, it must be re-encrypted with a key in the destination Region (a single-Region key cannot cross Regions). If cross-Region operations are frequent, consider a multi-Region key  
-C) Converting to an asymmetric key resolves this automatically  
-D) You must switch to an AWS owned key  
+A) Converting to an asymmetric key resolves this automatically  
+B) The same key ID can decrypt in any Region, so no additional work is needed  
+C) You must switch to an AWS owned key  
+D) When copying the snapshot, it must be re-encrypted with a key in the destination Region (a single-Region key cannot cross Regions). If cross-Region operations are frequent, consider a multi-Region key  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Because the key material of a regular KMS key cannot leave its Region, using the snapshot in another Region requires re-encrypting it with a key in the destination Region. To perform cross-Region decryption with the same key, a multi-Region key, which replicates the same key material across multiple Regions, is the design answer. Converting to asymmetric or switching to an AWS owned key does not solve this problem.
 
 ---

@@ -452,6 +452,8 @@ SSE는 HTTP/1.1의 `text/event-stream` Content-Type을 사용한 청크 전송(c
 
 Lambda Function URL은 2022년 출시됐다. 별도의 API Gateway 없이 Lambda에 직접 HTTPS 엔드포인트를 부여하는 기능이다.
 
+![Function URL, HTTP API, REST API, WebSocket API 를 고르는 신호를 비교한 그림](/diagrams/dva-c02-w4-exposure-options-guide.svg)
+
 | 항목 | Lambda Function URL | HTTP API | REST API |
 |------|---------------------|----------|----------|
 | 비용 | Lambda 요금만 (엔드포인트 무료) | $1.00/100만 호출 | $3.50/100만 호출 |
@@ -478,12 +480,12 @@ Next.js를 서버리스로 배포할 때 API Route마다 Lambda를 두고 Functi
 **문제 1.**  
 WebSocket API에서 클라이언트가 연결을 수립할 때 실행되는 라우트는 `$connect`다. Lambda 함수가 `statusCode: 403`을 반환하면 어떻게 되는가?
 
-A) 연결이 수립되고 이후 메시지는 정상 처리된다  
-B) 연결이 거부되고 클라이언트는 연결할 수 없다  
-C) `$default` 라우트로 폴백된다  
-D) 연결이 수립되지만 `$disconnect`가 즉시 호출된다
+A) 연결이 수립되지만 `$disconnect`가 즉시 호출된다  
+B) `$default` 라우트로 폴백된다  
+C) 연결이 거부되고 클라이언트는 연결할 수 없다  
+D) 연결이 수립되고 이후 메시지는 정상 처리된다  
 
-**정답: B**  
+**정답: C**  
 해설: `$connect` Lambda가 4XX 또는 5XX를 반환하면 WebSocket 핸드셰이크가 거부된다. 연결 자체가 수립되지 않는다. 이를 이용해 `$connect`에서 인증 로직을 구현할 수 있다 — JWT 토큰을 쿼리 파라미터로 받아 검증하고 유효하지 않으면 403을 반환하는 방식이다.
 
 ---
@@ -504,12 +506,12 @@ D) API Gateway에 connectionId 갱신을 요청한다
 **문제 3.**  
 기존 REST API Lambda 함수를 HTTP API로 마이그레이션했더니 `KeyError: 'httpMethod'`가 발생했다. 원인과 해결책은?
 
-A) HTTP API는 GET 메서드를 지원하지 않는다. REST API를 유지한다  
-B) HTTP API Payload v2.0이 기본값이며 이벤트 구조가 다르다. payload_format_version을 "1.0"으로 설정하거나 Lambda 코드를 수정한다  
+A) HTTP API Payload v2.0이 기본값이며 이벤트 구조가 다르다. payload_format_version을 "1.0"으로 설정하거나 Lambda 코드를 수정한다  
+B) HTTP API는 GET 메서드를 지원하지 않는다. REST API를 유지한다  
 C) IAM 권한 문제다. Lambda 실행 역할에 권한을 추가한다  
-D) HTTP API는 Lambda Proxy 통합을 지원하지 않는다
+D) HTTP API는 Lambda Proxy 통합을 지원하지 않는다  
 
-**정답: B**  
+**정답: A**  
 해설: HTTP API는 기본적으로 Payload Format Version 2.0을 사용한다. v2.0은 `httpMethod` 대신 `requestContext.http.method`를 사용하고, `routeKey` 등 새로운 필드를 포함한다. 통합 설정에서 `payloadFormatVersion: "1.0"`으로 변경하면 기존 REST API 이벤트 구조와 동일해진다.
 
 ---
@@ -518,11 +520,11 @@ D) HTTP API는 Lambda Proxy 통합을 지원하지 않는다
 회사가 Auth0 JWT 토큰으로 API 인증을 구현하려 한다. Lambda Authorizer 코드 없이 가장 간단하게 구현하는 방법은?
 
 A) REST API에 Cognito User Pool Authorizer를 설정하고 Auth0를 Cognito 대신 사용한다  
-B) HTTP API에 JWT Authorizer를 설정하고 Auth0의 issuer URL과 audience를 지정한다  
-C) REST API에 Resource Policy로 Auth0 IP를 허용한다  
-D) Lambda Authorizer 없이는 외부 JWT 검증이 불가능하다
+B) REST API에 Resource Policy로 Auth0 IP를 허용한다  
+C) Lambda Authorizer 없이는 외부 JWT 검증이 불가능하다  
+D) HTTP API에 JWT Authorizer를 설정하고 Auth0의 issuer URL과 audience를 지정한다  
 
-**정답: B**  
+**정답: D**  
 해설: HTTP API의 JWT Authorizer는 OIDC 표준을 따르는 모든 공급자를 지원한다. Auth0의 경우 `issuer: "https://{your-domain}.auth0.com/"`, `audience: ["{your-api-identifier}"]`를 지정하면 Lambda 코드 없이 JWT 검증이 가능하다. REST API의 Cognito User Pool Authorizer는 Cognito만 지원한다.
 
 ---
@@ -530,10 +532,10 @@ D) Lambda Authorizer 없이는 외부 JWT 검증이 불가능하다
 **문제 5.**  
 실시간 주식 가격을 서버에서 클라이언트에게 지속적으로 스트리밍해야 한다. 클라이언트는 데이터를 받기만 하고 서버에 데이터를 보낼 필요가 없다. 가장 단순한 AWS 구현은?
 
-A) WebSocket API + DynamoDB 연결 관리  
-B) REST API 롱 폴링  
+A) REST API 롱 폴링  
+B) WebSocket API + DynamoDB 연결 관리  
 C) Lambda Response Streaming + Function URL (SSE 패턴)  
-D) SQS + 클라이언트 폴링
+D) SQS + 클라이언트 폴링  
 
 **정답: C**  
 해설: 서버 → 클라이언트 단방향 스트리밍에는 SSE 패턴이 WebSocket보다 단순하다. Lambda의 Response Streaming을 활용하면 Function URL과 조합해 `text/event-stream` 형식으로 실시간 데이터를 스트리밍할 수 있다. WebSocket은 양방향 통신이 필요한 경우에 사용하고, DynamoDB 연결 레지스트리 관리 등 추가 복잡도가 따른다.
@@ -543,12 +545,12 @@ D) SQS + 클라이언트 폴링
 **문제 6.**  
 API Gateway HTTP API가 REST API보다 비용이 낮은 이유는?
 
-A) HTTP API는 Lambda를 사용하지 않아서 Lambda 비용이 없다  
-B) HTTP API는 VTL 변환, 캐싱, 사용량 플랜 평가 등 많은 미들웨어 레이어를 제거해 처리 오버헤드가 적다  
+A) HTTP API는 샘플링을 통해 일부 요청만 처리한다  
+B) HTTP API는 Lambda를 사용하지 않아서 Lambda 비용이 없다  
 C) HTTP API는 CloudFront를 통해 캐싱해서 실제 API 호출 수가 적다  
-D) HTTP API는 샘플링을 통해 일부 요청만 처리한다
+D) HTTP API는 VTL 변환, 캐싱, 사용량 플랜 평가 등 많은 미들웨어 레이어를 제거해 처리 오버헤드가 적다  
 
-**정답: B**  
+**정답: D**  
 해설: HTTP API의 낮은 비용과 낮은 지연 시간은 단순화된 처리 파이프라인에서 기인한다. REST API가 지원하는 VTL 매핑, 응답 캐싱, 사용량 플랜 평가, Gateway Response 커스터마이즈, X-Ray 통합 등의 미들웨어 레이어를 HTTP API는 포함하지 않는다. 기능을 줄여 속도와 비용을 개선한 트레이드오프다.
 
 ---
@@ -556,10 +558,10 @@ D) HTTP API는 샘플링을 통해 일부 요청만 처리한다
 **문제 7.**  
 WebSocket API의 Idle Timeout과 Maximum Connection Duration은 각각 얼마인가? 그리고 이 한도를 초과한 연결은 어떻게 되는가?
 
-A) Idle Timeout 5분, Max Duration 1시간 → 자동 재연결  
+A) Idle Timeout 10분, Max Duration 2시간 → 연결 강제 종료, $disconnect 실행 보장 안됨  
 B) Idle Timeout 10분, Max Duration 2시간 → 연결 강제 종료 후 $disconnect 라우트 실행  
 C) Idle Timeout 30분, Max Duration 24시간 → 연결이 유지된다  
-D) Idle Timeout 10분, Max Duration 2시간 → 연결 강제 종료, $disconnect 실행 보장 안됨
+D) Idle Timeout 5분, Max Duration 1시간 → 자동 재연결  
 
-**정답: D**  
+**정답: A**  
 해설: Idle Timeout은 10분(메시지나 Ping이 없을 때), Maximum Connection Duration은 2시간이다. 이 한도 초과 시 연결이 강제 종료되며, `$disconnect` 라우트 실행이 **보장되지 않는다**. 따라서 DynamoDB TTL을 연결 최대 시간에 맞춰 설정해 비정상 종료된 stale 연결을 자동 정리해야 한다.

@@ -247,53 +247,76 @@ Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대�
 
 ---
 
+## AWS Verified Access — VPN 없이 요청마다 신뢰를 평가하는 애플리케이션 접근 (SAP-C03 신규)
+
+**정의**: AWS Verified Access는 가상 사설망(VPN) 없이 애플리케이션에 안전하게 접근하게 해 주는 서비스다. 모든 애플리케이션 접근 요청을 평가해, 사용자가 지정한 보안 요구 사항을 충족할 때만 그 애플리케이션에 접근하게 한다. 전통적인 모델이 접근을 한 번 평가하고 모든 애플리케이션에 대한 접근을 열어 주는 것과 달리, 요청마다 실시간으로 평가하므로 공격자가 한 애플리케이션에서 다른 애플리케이션으로 옮겨 가기 어렵다.
+
+**핵심 개념**
+- **신뢰 제공자(trust provider)**: 사용자 ID 또는 기기 상태 같은 신뢰 데이터를 보내는 ID·기기 관리 서비스. AWS 서비스와 서드파티 서비스를 모두 쓸 수 있다
+- **접근 정책(Verified Access policy)**: Cedar로 작성하며 신뢰 제공자가 보낸 신뢰 데이터를 평가한다. 그룹 또는 엔드포인트를 만들 때 정의하고, 정책을 정의하기 전까지는 모든 접근 요청이 차단된다
+- **로그**: 모든 접근 시도를 기록해 중앙에서 가시성을 주고 감사·사고 대응에 쓴다
+- **과금**: 애플리케이션별 시간당 요금과 처리한 데이터 양
+- **시험 가이드 대응**: SAP-C03 Task 2.1 Skill 2.1.4(데이터 경계 통제와 외부 접근 검증 설계)의 예시로 AWS Verified Access가 명시돼 있다
+
+**시험 시나리오**: 외주 인력과 직원이 사내 웹 애플리케이션 여러 개에 접속한다. VPN 장애 문의가 많고, VPN에 한 번 붙으면 내부망 전체가 보인다는 점이 문제다. 기기 보안 상태와 사용자 그룹을 요청마다 확인해 애플리케이션 단위로 열어 주려면 Verified Access를 쓴다.
+
+**선택 기준**
+- 네트워크 전체가 아니라 **애플리케이션 단위**로, **요청마다** 사용자와 기기 신뢰를 확인해야 한다 → Verified Access
+- 사용자 경험(VPN 클라이언트 설치·연결 불필요)과 감사 로그 중앙화가 요구된다 → Verified Access
+- 사용자가 사설 네트워크(서브넷·라우팅) 전체에 들어가야 하는 관리 작업 → Client VPN 쪽이 자연스럽다
+
+**함정**
+- "정책 없이 만들면 열려 있다"가 아니라 반대다. 정책이 없으면 모든 요청이 차단된다
+- Verified Access는 **인증된 사용자 ID와 기기 상태**를 판단 근거로 쓴다. 신뢰 제공자 없이 단독으로 사용자를 인증하는 서비스가 아니다
+- 이 서비스는 애플리케이션 접근 제어이며, 앞에서 다룬 VPN의 터널 암호화와 다른 계층의 해결책이다
+
 ## 📝 연습 문제
 
 **문제 1.** 온프레미스 데이터센터와 AWS를 즉시(수 분 내) 연결해야 하는 긴급 상황이다. 현재 Direct Connect 프로비저닝을 진행 중이지만 6주가 남았다. 임시 연결로 가장 적합한 것은?
 
-A) Direct Connect Hosted Connection (소형)
-B) AWS Site-to-Site VPN + BGP
-C) AWS Client VPN (회사 전체 직원에게 배포)
-D) VPC Peering
+A) AWS Client VPN (회사 전체 직원에게 배포)
+B) Direct Connect Hosted Connection (소형)
+C) VPC Peering
+D) AWS Site-to-Site VPN + BGP
 
-**정답: B**
-해설: Site-to-Site VPN은 콘솔에서 몇 분 내에 생성 가능하고 온프레미스 라우터에서 IPsec/IKEv2 설정만 하면 수 시간 내 연결된다. BGP를 사용하면 나중에 DX로 전환할 때도 라우팅 구성 변경이 최소화된다. Hosted Connection도 수 주가 걸린다(A 오답). Client VPN은 사이트 간 연결이 아니라 개별 사용자 단말용이다(C 오답). VPC Peering은 AWS 내부 VPC 간 연결이지 온프레미스 연결 기술이 아니다(D 오답).
+**정답: D**
+해설: Site-to-Site VPN은 콘솔에서 몇 분 내에 생성 가능하고 온프레미스 라우터에서 IPsec/IKEv2 설정만 하면 수 시간 내 연결된다. BGP를 사용하면 나중에 DX로 전환할 때도 라우팅 구성 변경이 최소화된다. Hosted Connection도 수 주가 걸린다(B 오답). Client VPN은 사이트 간 연결이 아니라 개별 사용자 단말용이다(A 오답). VPC Peering은 AWS 내부 VPC 간 연결이지 온프레미스 연결 기술이 아니다(C 오답).
 
 ---
 
 **문제 2.** 현재 Site-to-Site VPN 1개(VGW 연결)로 온프레미스와 연결 중이다. 피크 시간 대역폭이 2Gbps에 달해 혼잡이 발생한다. DX는 3개월 후 개통 예정이다. 즉시 대역폭을 늘리는 방법은?
 
-A) 기존 VPN의 MTU를 9001로 증가
-B) VGW를 TGW로 교체하고 VPN 연결 2개 추가 후 ECMP 활성화
-C) 기존 VPN에 터널을 2개 더 추가
-D) CloudFront를 경유해 온프레미스로 트래픽 우회
+A) CloudFront를 경유해 온프레미스로 트래픽 우회
+B) 기존 VPN의 MTU를 9001로 증가
+C) VGW를 TGW로 교체하고 VPN 연결 2개 추가 후 ECMP 활성화
+D) 기존 VPN에 터널을 2개 더 추가
 
-**정답: B**
-해설: VGW는 ECMP를 지원하지 않으며 AWS→온프레미스 처리량 합계가 최대 1.25Gbps다. TGW로 교체하고 ECMP를 활성화하면 여러 VPN 연결의 터널이 동시에 활성화되어 대역폭이 합산된다. VPN 연결 2개(각 2터널) = 최대 5Gbps. MTU 증가(A)는 처리량 자체를 늘리지 않는다. 기존 VPN 터널 추가(C)는 Site-to-Site VPN당 2개 터널이 최대라 추가 불가능하다. CloudFront(D)는 콘텐츠 전송 네트워크로 온프레미스 VPN 대역폭 확장과 무관하다.
+**정답: C**
+해설: VGW는 ECMP를 지원하지 않으며 AWS→온프레미스 처리량 합계가 최대 1.25Gbps다. TGW로 교체하고 ECMP를 활성화하면 여러 VPN 연결의 터널이 동시에 활성화되어 대역폭이 합산된다. VPN 연결 2개(각 2터널) = 최대 5Gbps. MTU 증가(B)는 처리량 자체를 늘리지 않는다. 기존 VPN 터널 추가(D)는 Site-to-Site VPN당 2개 터널이 최대라 추가 불가능하다. CloudFront(A)는 콘텐츠 전송 네트워크로 온프레미스 VPN 대역폭 확장과 무관하다.
 
 ---
 
 **문제 3.** 전 세계에 분산된 원격 직원 1,000명이 VPC의 내부 애플리케이션에 안전하게 접근해야 한다. 이미 Okta를 SSO로 사용 중이다. 운영 부담을 최소화하는 구성은?
 
 A) Site-to-Site VPN + 직원 집 라우터에 CGW 구성
-B) AWS Client VPN + SAML 2.0 (Okta IdP) 인증
-C) Bastion Host + SSH 터널링
+B) Bastion Host + SSH 터널링
+C) AWS Client VPN + SAML 2.0 (Okta IdP) 인증
 D) AWS VPN + AD 인증 (AD 서버를 각 리전에 배포)
 
-**정답: B**
-해설: Client VPN은 개별 사용자 단말용이며 OpenVPN 클라이언트로 접근한다. SAML 2.0 연동으로 Okta SSO와 연결하면 직원이 기존 Okta 자격증명으로 VPN 인증이 가능하다. 별도 사용자 계정 관리가 필요 없어 운영 부담이 최소화된다. Site-to-Site VPN은 고정 사이트 간 연결이며 집 라우터에 CGW 구성은 현실적이지 않다(A 오답). Bastion Host는 관리 부담이 크고 확장성이 없다(C 오답). AD 서버를 각 리전에 배포하는 것은 AD 복제·관리 부담이 크다(D 오답).
+**정답: C**
+해설: Client VPN은 개별 사용자 단말용이며 OpenVPN 클라이언트로 접근한다. SAML 2.0 연동으로 Okta SSO와 연결하면 직원이 기존 Okta 자격증명으로 VPN 인증이 가능하다. 별도 사용자 계정 관리가 필요 없어 운영 부담이 최소화된다. Site-to-Site VPN은 고정 사이트 간 연결이며 집 라우터에 CGW 구성은 현실적이지 않다(A 오답). Bastion Host는 관리 부담이 크고 확장성이 없다(B 오답). AD 서버를 각 리전에 배포하는 것은 AD 복제·관리 부담이 크다(D 오답).
 
 ---
 
 **문제 4.** 회사가 AWS Site-to-Site VPN과 Direct Connect를 함께 운영하며, 평상시 DX를 사용하고 DX 장애 시 VPN으로 자동 전환해야 한다. AWS → 온프레미스 방향(인바운드) 트래픽의 경로 우선순위를 제어하는 BGP 방법은?
 
-A) AWS 콘솔에서 DX를 "Primary"로 표시
-B) 온프레미스 BGP에서 DX 경로에 높은 Local Preference 설정
-C) VPN 측에서 AS Path Prepending으로 경로를 길게 만들어 AWS가 DX를 선호하게 함
-D) DX에 BFD 활성화, VPN에는 BFD 비활성화
+A) 온프레미스 BGP에서 DX 경로에 높은 Local Preference 설정
+B) DX에 BFD 활성화, VPN에는 BFD 비활성화
+C) AWS 콘솔에서 DX를 "Primary"로 표시
+D) VPN 측에서 AS Path Prepending으로 경로를 길게 만들어 AWS가 DX를 선호하게 함
 
-**정답: C**
-해설: AWS → 온프레미스 방향의 경로 선택은 AWS 측 BGP가 결정한다. AWS 측에서 Local Preference를 조정할 수 없으므로, 온프레미스가 VPN 측에서 광고하는 경로의 AS Path를 길게 만들어(Prepending) AWS가 AS Path가 짧은 DX 경로를 선호하도록 유도한다. AWS는 AS Path가 짧을수록 선호하는 BGP 표준 동작을 따른다. 온프레미스 BGP의 Local Preference(B)는 온프레미스 → AWS 방향 제어에 쓰인다(반대 방향). A는 존재하지 않는 기능이다. BFD(D)는 장애 감지 속도이지 경로 우선순위와 무관하다.
+**정답: D**
+해설: AWS → 온프레미스 방향의 경로 선택은 AWS 측 BGP가 결정한다. AWS 측에서 Local Preference를 조정할 수 없으므로, 온프레미스가 VPN 측에서 광고하는 경로의 AS Path를 길게 만들어(Prepending) AWS가 AS Path가 짧은 DX 경로를 선호하도록 유도한다. AWS는 AS Path가 짧을수록 선호하는 BGP 표준 동작을 따른다. 온프레미스 BGP의 Local Preference(A)는 온프레미스 → AWS 방향 제어에 쓰인다(반대 방향). C는 존재하지 않는 기능이다. BFD(B)는 장애 감지 속도이지 경로 우선순위와 무관하다.
 
 ---
 
@@ -301,20 +324,69 @@ D) DX에 BFD 활성화, VPN에는 BFD 비활성화
 
 A) 최대 동시 연결 수가 줄어든다
 B) us-east-1a AZ 장애 시 모든 Client VPN 연결이 끊어진다
-C) 비용이 두 배로 증가한다
-D) BGP 라우팅이 동작하지 않는다
+C) BGP 라우팅이 동작하지 않는다
+D) 비용이 두 배로 증가한다
 
 **정답: B**
-해설: Client VPN Endpoint의 가용성은 Association된 서브넷의 AZ에 의존한다. 단일 AZ 서브넷만 Association하면 해당 AZ가 장애가 발생할 때 Client VPN 서비스가 완전히 중단된다. 고가용성을 위해 최소 2개 이상의 AZ에 서브넷을 Association해야 한다. 최대 연결 수는 Endpoint 설정에 따르며 AZ 수와 직접 관련이 없다(A 오답). 비용은 Association한 서브넷 수와 연결 시간에 따르지만 AZ 이중화가 반드시 두 배 비용을 의미하지는 않는다(C 오답). Client VPN은 BGP를 사용하지 않는다(D 오답).
+해설: Client VPN Endpoint의 가용성은 Association된 서브넷의 AZ에 의존한다. 단일 AZ 서브넷만 Association하면 해당 AZ가 장애가 발생할 때 Client VPN 서비스가 완전히 중단된다. 고가용성을 위해 최소 2개 이상의 AZ에 서브넷을 Association해야 한다. 최대 연결 수는 Endpoint 설정에 따르며 AZ 수와 직접 관련이 없다(A 오답). 비용은 Association한 서브넷 수와 연결 시간에 따르지만 AZ 이중화가 반드시 두 배 비용을 의미하지는 않는다(D 오답). Client VPN은 BGP를 사용하지 않는다(C 오답).
 
 ---
 
 **문제 6.** 글로벌 기업이 한국 온프레미스에서 us-east-1 VPC에 VPN으로 연결한다. 한국~미국 구간의 인터넷 지연이 불안정하여 VPN 성능이 들쭉날쭉하다. 가장 적합한 해결책은?
 
-A) 더 빠른 인터넷 회선으로 업그레이드
-B) AWS Accelerated Site-to-Site VPN (TGW 연결)
-C) CloudFront를 VPN 앞에 배치
-D) VPN MTU를 줄여 패킷 단편화 방지
+A) CloudFront를 VPN 앞에 배치
+B) VPN MTU를 줄여 패킷 단편화 방지
+C) AWS Accelerated Site-to-Site VPN (TGW 연결)
+D) 더 빠른 인터넷 회선으로 업그레이드
 
-**정답: B**
-해설: Accelerated Site-to-Site VPN은 Global Accelerator의 Anycast를 사용해 한국의 가장 가까운 AWS 에지 로케이션(서울)에서 바로 AWS 글로벌 백본으로 진입한다. 한국~서울 에지 구간만 인터넷을 경유하고, 이후 서울~us-east-1 구간은 AWS 백본을 통해 안정적인 지연을 보장한다. 더 빠른 인터넷 회선(A)은 인터넷 경로의 지연 변동 자체를 해결하지 못한다. CloudFront(C)는 HTTP/HTTPS 콘텐츠 전송 서비스로 IPsec VPN과 관련이 없다. MTU 축소(D)는 단편화를 줄이지만 지연 변동을 해결하지 않는다. Accelerated VPN은 TGW에 연결된 VPN에서만 사용 가능하다.
+**정답: C**
+해설: Accelerated Site-to-Site VPN은 Global Accelerator의 Anycast를 사용해 한국의 가장 가까운 AWS 에지 로케이션(서울)에서 바로 AWS 글로벌 백본으로 진입한다. 한국~서울 에지 구간만 인터넷을 경유하고, 이후 서울~us-east-1 구간은 AWS 백본을 통해 안정적인 지연을 보장한다. 더 빠른 인터넷 회선(D)은 인터넷 경로의 지연 변동 자체를 해결하지 못한다. CloudFront(A)는 HTTP/HTTPS 콘텐츠 전송 서비스로 IPsec VPN과 관련이 없다. MTU 축소(B)는 단편화를 줄이지만 지연 변동을 해결하지 않는다. Accelerated VPN은 TGW에 연결된 VPN에서만 사용 가능하다.
+
+---
+
+**문제 7.** 외주 인력이 사내 웹 애플리케이션 5개에 접속한다. 회사는 VPN을 없애고, 요청마다 사용자 그룹과 기기 보안 상태를 확인해 애플리케이션 단위로만 접근을 허용하며 모든 접근 시도를 중앙에서 감사하려 한다. 가장 적합한 서비스는?
+
+A) Client VPN 엔드포인트를 만들고 서브넷 연결과 인가 규칙으로 애플리케이션 접근을 제한한다
+B) AWS Site-to-Site VPN으로 외주사 네트워크와 VPC를 연결한다
+C) Application Load Balancer에 보안 그룹으로 외주사 공인 IP만 허용한다
+D) AWS Verified Access에 ID 및 기기 신뢰 제공자를 연결하고 접근 정책을 정의한다
+
+**정답: D**
+해설: Verified Access는 VPN 없이 요청마다 신뢰 제공자의 사용자·기기 신뢰 데이터를 정책으로 평가하고, 모든 접근 시도를 기록한다. Client VPN은 사용자를 사설 네트워크에 들여보내는 방식이라 애플리케이션 단위의 요청별 기기 평가가 요구 사항과 맞지 않는다. Site-to-Site VPN은 네트워크 간 연결이고 개인 사용자와 무관하다. 공인 IP 허용은 사용자·기기 상태를 보지 못한다. 함정: "VPN 제거 + 요청마다 사용자·기기 평가"가 보이면 Verified Access다.
+
+---
+
+**문제 8.** 보안 담당자가 새 Verified Access 엔드포인트를 만들고 접근 정책을 아직 정의하지 않았다. 이 상태에서 사용자가 애플리케이션에 접속하면 어떻게 되는가?
+
+A) 모든 접근 요청이 차단된다
+B) 신뢰 제공자를 통과한 모든 사용자가 접근한다
+C) 그룹 정책이 없어도 엔드포인트 기본 정책이 자동으로 허용한다
+D) 기기 신뢰 데이터가 없으면 접근하고 있으면 차단한다
+
+**정답: A**
+해설: 공식 문서는 그룹이나 엔드포인트를 정책 없이 만들 수 있지만 정책을 정의하기 전까지는 모든 접근 요청이 차단된다고 설명한다. 즉 기본이 거부이고, 허용은 Cedar 정책으로 명시해야 한다. 자동으로 열리는 기본 허용 정책은 없다. 기기 신뢰 데이터 유무에 따른 동작은 정책에 쓴 조건으로 정해지며, 정책이 없을 때는 판단 근거 자체가 없다.
+
+---
+
+**문제 9.** 직원이 VPN에 한 번 접속하면 내부 애플리케이션 전부에 도달할 수 있어 측면 이동 위험이 지적되었다. Verified Access로 이 위험이 줄어드는 근본 이유는?
+
+A) VPN 터널의 암호화 강도를 높여 도청을 막기 때문이다
+B) 모든 사용자가 같은 서브넷에서 격리된 세션을 쓰기 때문이다
+C) 접근을 한 번 평가해 세션 전체에 적용하는 대신 애플리케이션 요청마다 평가하기 때문이다
+D) 사용자 계정에 부여된 IAM 권한을 줄여 주기 때문이다
+
+**정답: C**
+해설: 공식 문서는 전통적 모델이 접근을 한 번 평가하고 모든 애플리케이션에 접근을 허용하는 반면, Verified Access는 애플리케이션 접근 요청마다 실시간으로 평가하므로 공격자가 한 애플리케이션에서 다른 애플리케이션으로 옮겨 가기 어렵다고 설명한다. 암호화 강도 문제가 아니라 평가 시점·단위의 차이다. 서브넷 격리 세션이나 IAM 권한은 이 서비스의 동작과 관련이 없다.
+
+---
+
+**문제 10.** AWS Verified Access에 대한 설명으로 옳은 것 두 가지를 고르시오.
+
+A) 접근 정책은 Cedar로 작성하며 신뢰 제공자가 보낸 신뢰 데이터를 평가한다
+B) 사용자는 먼저 VPN 클라이언트로 VPC에 연결해야 한다
+C) 접근 정책을 정의하지 않아도 신뢰 제공자만 있으면 요청이 허용된다
+D) 신뢰 제공자는 AWS 서비스만 사용할 수 있고 서드파티 서비스는 지원하지 않는다
+E) 모든 접근 시도를 로그로 남겨 감사와 사고 대응을 돕는다
+
+**정답: A, E**
+해설: 접근 정책은 Cedar로 작성하고 신뢰 데이터로 평가하며, 모든 접근 시도가 기록되어 감사에 쓰인다. 이 서비스는 VPN이 필요 없다는 것이 핵심 가치다. 정책이 없으면 요청이 차단된다. 신뢰 제공자는 AWS와 서드파티 서비스를 모두 사용할 수 있다.

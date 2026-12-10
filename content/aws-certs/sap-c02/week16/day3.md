@@ -1,8 +1,8 @@
-# Day 3 - 도메인 3 종합: 마이그레이션·현대화 (20%) — 7R의 역사, 블록 복제·CDC의 내부 동작, 대역폭 수학, Strangler Fig 패턴
+# Day 3 - 마이그레이션·현대화 종합 (C03 도메인 4 중심, 일부 도메인 1) — 7R의 역사, 블록 복제·CDC의 내부 동작, 대역폭 수학, Strangler Fig 패턴
 
-SAP-C02 도메인 3 "Migration and Modernization"은 비중 20%로, 본질은 "온프레미스나 타 클라우드의 워크로드를 어떻게 AWS로 옮기고(migration) 클라우드 네이티브로 현대화하느냐(modernization)"의 질문이다. AWS는 이를 **7R 프레임워크**로 정형화했고, 각 R마다 정해진 도구 셋과 내부 동작 원리가 있다. Pro 시험은 "이 시나리오는 어느 R이고, 어느 도구를 어떻게 조합하느냐"를 묻는다 — 단순 도구 이름 매핑을 넘어 대역폭 수학·복제 메커니즘·점진 분해 전략까지 이해해야 변형 문제를 푼다. 이 글의 도메인 구분과 비중은 SAP-C02 기준이며, SAP-C03은 5개 도메인으로 재편됐다.
+이 day는 SAP-C02의 옛 도메인 "Accelerate Workload Migration and Modernization"(20%) 범위를 종합한다. SAP-C03에서는 리호스트·리팩터·레거시 현대화가 **도메인 4 복원력·마이그레이션·비즈니스 연속성(15%)**의 Task 4.1로, 하이브리드 데이터 동기화·레거시 통합 패턴이 **도메인 1**의 Task 1.3으로 합쳐졌다. 본질은 "온프레미스나 타 클라우드의 워크로드를 어떻게 AWS로 옮기고(migration) 클라우드 네이티브로 현대화하느냐(modernization)"의 질문이다. AWS는 이를 **7R 프레임워크**로 정형화했고, 각 R마다 정해진 도구 셋과 내부 동작 원리가 있다. Pro 시험은 "이 시나리오는 어느 R이고, 어느 도구를 어떻게 조합하느냐"를 묻는다 — 단순 도구 이름 매핑을 넘어 대역폭 수학·복제 메커니즘·점진 분해 전략까지 이해해야 변형 문제를 푼다. 도메인 대응은 AWS 공식 SAP-C02/C03 비교 페이지(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)의 재분류 목록을 따랐다.
 
-오늘은 도메인 3을 7R 결정 트리 + 도구 내부 동작 + 현대화 패턴 + 시나리오 매핑으로 깊이 정리한다.
+오늘은 이 범위를 7R 결정 트리 + 도구 내부 동작 + 현대화 패턴 + 시나리오 매핑으로 깊이 정리한다.
 
 ## 7R 프레임워크 — 마이그레이션 전략의 역사와 결정 트리
 
@@ -105,9 +105,9 @@ DMS의 무중단 비결은 **CDC가 소스 DB의 트랜잭션 로그를 읽는 �
 
 ## 정리
 
-도메인 3은 **7R 즉답 + 도구 내부 동작 이해 + 대역폭 수학**이 핵심이다. 통찰: (1) 시간 제약이면 Rehost(MGN) 먼저, 클라우드 위에서 점진 Refactor — GE 실패 vs Capital One 성공이 증명, (2) MGN은 블록 연속 복제(=DRS 형제 엔진), DMS CDC는 트랜잭션 로그를 읽어 무중단, 이기종만 SCT 추가, (3) "수십~수백 TB + 제한 대역폭"은 Snow + 온라인 델타 하이브리드 — 회선으로 PB는 불가, (4) 모놀리스는 빅뱅 재작성 금물 — Strangler Fig로 점진 교살하고 공유 DB는 database-per-service + Saga로 분리. 시험 함정: "동종 이전에 SCT 필요?" → 아니오, DMS만으로 충분.
+마이그레이션·현대화(옛 C02 도메인 4, C03 Task 4.1)는 **7R 즉답 + 도구 내부 동작 이해 + 대역폭 수학**이 핵심이다. 통찰: (1) 시간 제약이면 Rehost(MGN) 먼저, 클라우드 위에서 점진 Refactor — GE 실패 vs Capital One 성공이 증명, (2) MGN은 블록 연속 복제(=DRS 형제 엔진), DMS CDC는 트랜잭션 로그를 읽어 무중단, 이기종만 SCT 추가, (3) "수십~수백 TB + 제한 대역폭"은 Snow + 온라인 델타 하이브리드 — 회선으로 PB는 불가, (4) 모놀리스는 빅뱅 재작성 금물 — Strangler Fig로 점진 교살하고 공유 DB는 database-per-service + Saga로 분리. 시험 함정: "동종 이전에 SCT 필요?" → 아니오, DMS만으로 충분.
 
-내일(Day 79)은 도메인 4 지속적 개선(관측성·자동화·SRE)을 SRE 이론과 함께 종합 정리한다.
+내일(Day 79)은 지속적 개선(옛 C02 도메인 3, 관측성·자동화·SRE)을 SRE 이론과 함께 종합 정리한다.
 
 ---
 
@@ -131,17 +131,17 @@ D) AWS Database Migration Service(DMS)
 
 **문제 2.** 온프레 Oracle 11g 데이터베이스를 라이선스 비용 제거를 위해 Aurora PostgreSQL로 이전한다. 저장 프로시저(PL/SQL)와 스키마 변환이 필요하고, 무중단에 가깝게 cutover해야 한다. 가장 적합한 조합은?
 
-A) MGN으로 DB 서버 Rehost
+A) DMS + Schema Conversion Tool(SCT) + CDC
 
-B) DMS + Schema Conversion Tool(SCT) + CDC
+B) Snowball로 덤프 운송
 
-C) RDS Oracle로 Rehost 후 종료
+C) MGN으로 DB 서버 Rehost
 
-D) Snowball로 덤프 운송
+D) RDS Oracle로 Rehost 후 종료
 
-**정답: B**
+**정답: A**
 
-해설: Oracle→PostgreSQL은 이기종 전환이라 SQL 방언·PL/SQL 차이를 변환해야 한다. **SCT**가 스키마·저장 프로시저를 PL/pgSQL로 자동 변환(불가 항목은 리포트)하고, **DMS CDC**가 Full Load + 트랜잭션 로그 기반 지속 변경 캡처로 양쪽을 동기화해 무중단 cutover를 지원한다. A(MGN)는 OS를 옮길 뿐 엔진 전환이 아니다. C는 Oracle을 유지해 라이선스 비용이 남아 목표에 반한다. D는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이기종 + 스키마 변환 + 무중단"은 SCT+DMS+CDC.
+해설: Oracle→PostgreSQL은 이기종 전환이라 SQL 방언·PL/SQL 차이를 변환해야 한다. **SCT**가 스키마·저장 프로시저를 PL/pgSQL로 자동 변환(불가 항목은 리포트)하고, **DMS CDC**가 Full Load + 트랜잭션 로그 기반 지속 변경 캡처로 양쪽을 동기화해 무중단 cutover를 지원한다. C(MGN)는 OS를 옮길 뿐 엔진 전환이 아니다. D는 Oracle을 유지해 라이선스 비용이 남아 목표에 반한다. B는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이기종 + 스키마 변환 + 무중단"은 SCT+DMS+CDC.
 
 ---
 
@@ -149,31 +149,31 @@ D) Snowball로 덤프 운송
 
 A) Snowball Edge 다수 대 또는 Snowmobile
 
-B) DataSync로 온라인 전송
+B) S3 Multipart Upload 병렬화
 
 C) Direct Connect 신청 후 일회성 전송
 
-D) S3 Multipart Upload 병렬화
+D) DataSync로 온라인 전송
 
 **정답: A**
 
-해설: 대역폭 수학상 1PB ÷ 100Mbps ≈ 1000일이라 회선 전송은 불가능하다. **Snowball Edge(80TB) 다수 또는 Snowmobile(peta급)**로 물리 운송해야 한다(1PB는 Snowball Edge 약 13~14대 또는 Snowmobile 1대 — 비용·운송 시간 trade-off로 결정, 보통 10PB 미만은 Snowball). B(DataSync)·D(Multipart)는 모두 회선에 의존하므로 100Mbps로는 불가능하다. C(Direct Connect)도 회선 증설일 뿐 1PB를 1개월에 못 옮기고, DX 프로비저닝에 수 주가 걸린다. 함정: "PB급 + 제한 대역폭"은 회선이 아니라 Snow 물리 운송.
+해설: 대역폭 수학상 1PB ÷ 100Mbps ≈ 1000일이라 회선 전송은 불가능하다. **Snowball Edge(80TB) 다수 또는 Snowmobile(peta급)**로 물리 운송해야 한다(1PB는 Snowball Edge 약 13~14대 또는 Snowmobile 1대 — 비용·운송 시간 trade-off로 결정, 보통 10PB 미만은 Snowball). D(DataSync)·B(Multipart)는 모두 회선에 의존하므로 100Mbps로는 불가능하다. C(Direct Connect)도 회선 증설일 뿐 1PB를 1개월에 못 옮기고, DX 프로비저닝에 수 주가 걸린다. 함정: "PB급 + 제한 대역폭"은 회선이 아니라 Snow 물리 운송.
 
 ---
 
 **문제 4.** 한 기업이 20년 된 Java EE 모놀리스를 마이크로서비스로 전환하려 한다. 단일 Oracle DB를 공유하며, 한 번에 재작성하면 비즈니스 중단 위험이 크다. 가장 안전한 점진 전략은?
 
-A) 빅뱅으로 전체를 Lambda로 재작성
+A) App2Container로 모놀리스를 한 컨테이너에 그대로 담기
 
-B) Strangler Fig 패턴 + API Gateway 라우팅 + 새 기능부터 마이크로서비스 + DMS로 DB 점진 분리
+B) 모놀리스를 그대로 EC2로 Rehost하고 종료
 
-C) App2Container로 모놀리스를 한 컨테이너에 그대로 담기
+C) Strangler Fig 패턴 + API Gateway 라우팅 + 새 기능부터 마이크로서비스 + DMS로 DB 점진 분리
 
-D) 모놀리스를 그대로 EC2로 Rehost하고 종료
+D) 빅뱅으로 전체를 Lambda로 재작성
 
-**정답: B**
+**정답: C**
 
-해설: 모놀리스 분해의 안전한 정석은 **Strangler Fig 패턴**이다. API Gateway가 요청을 옛 모놀리스/새 서비스로 분기하고, 새 기능부터 떼어내며, 공유 DB는 DMS로 해당 도메인 데이터를 새 DB로 점진 이관(database-per-service)한다. 각 단계가 롤백 가능해 위험이 분산된다. A(빅뱅 재작성)는 고위험으로 항상 오답 신호다. C(A2C로 통째 컨테이너화)는 마이크로서비스 분해가 아니라 단순 컨테이너화(Replatform)라 "마이크로서비스 전환" 목표에 미달한다. D(Rehost)는 현대화가 아니다. 함정: "점진 분해 + 빅뱅 위험 회피"는 Strangler Fig.
+해설: 모놀리스 분해의 안전한 정석은 **Strangler Fig 패턴**이다. API Gateway가 요청을 옛 모놀리스/새 서비스로 분기하고, 새 기능부터 떼어내며, 공유 DB는 DMS로 해당 도메인 데이터를 새 DB로 점진 이관(database-per-service)한다. 각 단계가 롤백 가능해 위험이 분산된다. D(빅뱅 재작성)는 고위험으로 항상 오답 신호다. A(A2C로 통째 컨테이너화)는 마이크로서비스 분해가 아니라 단순 컨테이너화(Replatform)라 "마이크로서비스 전환" 목표에 미달한다. B(Rehost)는 현대화가 아니다. 함정: "점진 분해 + 빅뱅 위험 회피"는 Strangler Fig.
 
 ---
 
@@ -195,48 +195,48 @@ D) DataSync
 
 **문제 6.** 멀티 wave 마이그레이션에서 온프레 자산의 인벤토리와 애플리케이션 간 의존성을 자동으로 수집·매핑하려 한다. 가장 적합한 도구는?
 
-A) Migration Hub
+A) Systems Manager Inventory
 
-B) Application Discovery Service
+B) CloudFormation
 
-C) CloudFormation
+C) Application Discovery Service
 
-D) Systems Manager Inventory
+D) Migration Hub
 
-**정답: B**
+**정답: C**
 
-해설: ADS는 에이전트(상세 성능·프로세스) 또는 에이전트리스(VMware vCenter 통합)로 온프레 자산을 자동 수집하고, **애플리케이션 간 네트워크 통신을 매핑해 의존성 그래프를 자동 생성**한다 — 이 그래프가 wave planning의 입력이 된다. A(Migration Hub)는 ADS 데이터를 받아 단계·wave·진행을 추적하는 상위 콘솔이지 인벤토리·의존성 수집기 자체가 아니다. C·D는 마이그레이션 자산 자동 수집·의존성 매핑이 주 용도가 아니다. 함정: "온프레 자산 자동 인벤토리 + 의존성 그래프"는 ADS, "단계 통합 추적"은 Migration Hub.
+해설: ADS는 에이전트(상세 성능·프로세스) 또는 에이전트리스(VMware vCenter 통합)로 온프레 자산을 자동 수집하고, **애플리케이션 간 네트워크 통신을 매핑해 의존성 그래프를 자동 생성**한다 — 이 그래프가 wave planning의 입력이 된다. D(Migration Hub)는 ADS 데이터를 받아 단계·wave·진행을 추적하는 상위 콘솔이지 인벤토리·의존성 수집기 자체가 아니다. B·A는 마이그레이션 자산 자동 수집·의존성 매핑이 주 용도가 아니다. 함정: "온프레 자산 자동 인벤토리 + 의존성 그래프"는 ADS, "단계 통합 추적"은 Migration Hub.
 
 ---
 
 **문제 7.** MySQL 5.7 온프레 DB를 RDS MySQL 8.0(동종)으로 무중단에 가깝게 이전하려 한다. 가장 적합한 접근은?
 
-A) DMS CDC만 사용
+A) Snowball로 덤프 운송
 
 B) SCT + DMS
 
-C) Snowball로 덤프 운송
+C) DMS CDC만 사용
 
 D) mysqldump 수동 복원
 
-**정답: A**
+**정답: C**
 
-해설: 동종 이전(MySQL→MySQL)은 스키마·방언 변환이 불필요하므로 **SCT 없이 DMS만**으로 충분하다. DMS가 Full Load로 기존 데이터를 복사하고 CDC(binlog 기반)로 지속 변경을 캡처해 cutover까지 양쪽을 동기화한다 — 다운타임이 트래픽 전환 순간으로 압축된다. B(SCT 추가)는 동종 이전에 불필요한 도구를 더한 함정 오답이다. C(Snowball)·D(mysqldump)는 일회성 복사라 지속 동기화·무중단 cutover가 없다. 함정: "동종 이전에 SCT 필요?" → 아니오, DMS만.
+해설: 동종 이전(MySQL→MySQL)은 스키마·방언 변환이 불필요하므로 **SCT 없이 DMS만**으로 충분하다. DMS가 Full Load로 기존 데이터를 복사하고 CDC(binlog 기반)로 지속 변경을 캡처해 cutover까지 양쪽을 동기화한다 — 다운타임이 트래픽 전환 순간으로 압축된다. B(SCT 추가)는 동종 이전에 불필요한 도구를 더한 함정 오답이다. A(Snowball)·D(mysqldump)는 일회성 복사라 지속 동기화·무중단 cutover가 없다. 함정: "동종 이전에 SCT 필요?" → 아니오, DMS만.
 
 ---
 
 **문제 8.** 온프레미스 VMware 가상화 환경을 최소 변경으로 AWS로 옮기되, 기존 VMware 운영 도구와 vSphere 워크플로를 그대로 유지하려 한다. 어느 R·서비스인가?
 
-A) Rehost — MGN
+A) Relocate — VMware Cloud on AWS
 
-B) Relocate — VMware Cloud on AWS
+B) Refactor — ECS
 
-C) Refactor — ECS
+C) Replatform — Elastic Beanstalk
 
-D) Replatform — Elastic Beanstalk
+D) Rehost — MGN
 
-**정답: B**
+**정답: A**
 
-해설: "VMware 하이퍼바이저·vSphere 도구를 그대로 유지 + 통째 이전"은 **Relocate** 전략이며, **VMware Cloud on AWS**가 정답이다 — AWS 베어메탈 위에 VMware SDDC(vSphere·vSAN·NSX)를 그대로 띄워 기존 운영 방식을 바꾸지 않고 옮긴다(HCX로 마이그레이션). A(MGN Rehost)는 EC2로 변환해 VMware 운영 도구를 잃는다. C·D는 앱 변경이 필요해 "최소 변경 + VMware 유지"에 반한다. 함정: "VMware 그대로 유지"는 Relocate(VMware Cloud on AWS).
+해설: "VMware 하이퍼바이저·vSphere 도구를 그대로 유지 + 통째 이전"은 **Relocate** 전략이며, **VMware Cloud on AWS**가 정답이다 — AWS 베어메탈 위에 VMware SDDC(vSphere·vSAN·NSX)를 그대로 띄워 기존 운영 방식을 바꾸지 않고 옮긴다(HCX로 마이그레이션). D(MGN Rehost)는 EC2로 변환해 VMware 운영 도구를 잃는다. B·C는 앱 변경이 필요해 "최소 변경 + VMware 유지"에 반한다. 함정: "VMware 그대로 유지"는 Relocate(VMware Cloud on AWS).
 
 ---

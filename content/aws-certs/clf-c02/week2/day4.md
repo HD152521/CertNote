@@ -228,12 +228,12 @@ DNS 쪽에서는 **DNS가 주소만 알려 주고 콘텐츠는 주지 않는다*
 
 **문제 1.** 전 세계 사용자에게 이미지와 동영상을 낮은 지연 시간으로 전달하기 위해, 콘텐츠를 사용자와 가까운 거점에 캐싱하려고 한다. 가장 적합한 서비스는?
 
-A) Amazon Route 53  
-B) Amazon CloudFront  
-C) Amazon EBS  
-D) AWS Lambda  
+A) AWS Lambda  
+B) Amazon EBS  
+C) Amazon Route 53  
+D) Amazon CloudFront  
 
-**정답: B**  
+**정답: D**  
 해설: CloudFront는 AWS의 CDN으로, 콘텐츠를 전 세계 엣지 로케이션에 캐싱해 사용자에게 가까운 곳에서 빠르게 전달한다. Route 53은 DNS(이름→주소 변환) 서비스, EBS는 블록 스토리지, Lambda는 서버리스 컴퓨팅이므로 콘텐츠 캐싱·전달과는 역할이 다르다.
 
 ---
@@ -241,9 +241,9 @@ D) AWS Lambda
 **문제 2.** 사용자가 입력한 도메인 이름(`example.com`)을 실제 IP 주소나 AWS 자원으로 연결해 주는 AWS 서비스는?
 
 A) Amazon CloudFront  
-B) Amazon S3  
+B) Amazon VPC  
 C) Amazon Route 53  
-D) Amazon VPC  
+D) Amazon S3  
 
 **정답: C**  
 해설: Route 53은 AWS의 DNS 서비스로, 도메인 이름을 IP 주소나 AWS 자원으로 변환(라우팅)하며 도메인 등록과 상태 확인 기능도 제공한다. CloudFront는 콘텐츠 전달(CDN), S3는 객체 스토리지, VPC는 가상 네트워크이므로 이름-주소 변환의 주체가 아니다.
@@ -252,12 +252,12 @@ D) Amazon VPC
 
 **문제 3.** 미국과 유럽에 각각 서버를 두고, 각 사용자를 응답이 가장 빠른 리전으로 자동 연결하려고 한다. 가장 적합한 Route 53 라우팅 정책은?
 
-A) 단순(Simple) 라우팅  
-B) 지연 시간(Latency) 기반 라우팅  
+A) 장애 조치(Failover) 라우팅  
+B) 단순(Simple) 라우팅  
 C) 가중치(Weighted) 라우팅  
-D) 장애 조치(Failover) 라우팅  
+D) 지연 시간(Latency) 기반 라우팅  
 
-**정답: B**  
+**정답: D**  
 해설: 지연 시간 기반 라우팅은 사용자에게 응답이 가장 빠른 리전으로 트래픽을 보내는 정책으로, 다지역 배포에서 지연을 줄이는 데 적합하다. 단순 라우팅은 한 대상으로만 보내고, 가중치는 비율 분배, 장애 조치는 주/예비 전환 용도이므로 "가장 빠른 리전" 조건에는 맞지 않는다.
 
 ---

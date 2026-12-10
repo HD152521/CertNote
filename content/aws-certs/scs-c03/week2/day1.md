@@ -361,13 +361,15 @@ aws sts assume-role \
    aws iam simulate-principal-policy ...
         │
         ▼
-⑤ 시뮬레이터가 Allow인데도 막힌다 → SCP · 리소스 정책 · VPCE 정책 의심
-   (시뮬레이터는 SCP를 평가하지 않는다)
+⑤ 시뮬레이터가 Allow인데도 막힌다 → RCP · 리소스 정책 · VPCE 정책 의심
+   (시뮬레이터는 SCP는 평가하나 RCP는 평가하지 않는다)
         │
         ▼
 ⑥ 교차 계정이면 양쪽을 각각 확인한다
    호출자 계정 IAM  /  리소스 계정 리소스 정책
 ```
+
+![AccessDenied 메시지에서 explicit deny in 뒤의 구절이 막은 층을 알려 주고 explicit 이 없으면 묵시적 거부이며 시뮬레이터는 SCP 는 평가하지만 RCP 는 평가하지 않는다.](/diagrams/scs-c03-w2-d1-accessdenied-message-map.svg)
 
 시뮬레이터는 정책을 실제로 실행하지 않고 평가만 하므로, 프로덕션에서도 안전하게 돌릴 수 있는 진단 도구다.
 
@@ -403,7 +405,7 @@ aws iam simulate-custom-policy \
 | `explicitDeny` | 어떤 Statement가 명시적으로 Deny | `MatchedStatements`에서 범인 문장을 특정 |
 | `implicitDeny` | 아무도 Allow하지 않음 | 권한 자체가 없다 — 정책을 추가해야 한다 |
 
-**IAM 정책 시뮬레이터는 SCP를 평가하지 않는다.** 그래서 "시뮬레이터는 allowed라는데 실제로는 AccessDenied"라는 상황이 조직 환경에서 흔하다. 이때 정답은 IAM 정책을 더 넓히는 것이 아니라 **SCP를 확인하는 것**이다. 마찬가지로 시뮬레이터는 리소스 기반 정책의 모든 뉘앙스나 VPC 엔드포인트 정책을 완전히 반영하지 못하므로, "시뮬레이터 = 최종 판정"으로 믿으면 안 된다. 시뮬레이터는 *IAM·경계 층을 배제하기 위한 도구*로 쓴다.
+**IAM 정책 시뮬레이터는 SCP는 평가하지만(일치한 SCP 문장은 보안상 보여 주지 않는다) RCP는 평가하지 않는다.** 그래서 "시뮬레이터는 allowed라는데 실제로는 AccessDenied"라는 상황이 조직 환경에서 생길 수 있다. 이때 정답은 IAM 정책을 더 넓히는 것이 아니라 **RCP·SCP를 확인하는 것**이다. 마찬가지로 시뮬레이터는 리소스 기반 정책의 모든 뉘앙스나 VPC 엔드포인트 정책을 완전히 반영하지 못하므로, "시뮬레이터 = 최종 판정"으로 믿으면 안 된다. 시뮬레이터는 *IAM·경계 층을 배제하기 위한 도구*로 쓴다.
 
 정책을 **쓰기 전에** 막는 도구도 함께 알아 둔다. IAM Access Analyzer는 정책 문법·과대 권한을 검증하고, 외부 접근이 가능한 리소스를 찾아내며, 실제로 쓰이지 않는 권한을 알려 준다.
 
@@ -530,23 +532,23 @@ IAM 평가는 여섯 층(SCP/RCP · 리소스 정책 · Identity · 권한 경�
 **문제 1.** 한 사용자에게 `AdministratorAccess` Identity 정책이 부착되어 있다. 그런데 이 사용자가 특정 S3 버킷의 객체를 읽으려 하자 `AccessDenied`가 발생한다. CloudTrail에는 SCP 차단 기록이 없다. 가장 가능성 높은 원인은?
 
 A) IAM 정책이 우선순위에서 밀렸기 때문  
-B) 버킷 정책에 해당 주체를 대상으로 한 명시적 Deny가 있기 때문  
-C) S3는 Identity 정책을 지원하지 않기 때문  
-D) AdministratorAccess는 S3를 포함하지 않기 때문  
+B) AdministratorAccess는 S3를 포함하지 않기 때문  
+C) 버킷 정책에 해당 주체를 대상으로 한 명시적 Deny가 있기 때문  
+D) S3는 Identity 정책을 지원하지 않기 때문  
 
-**정답: B**  
+**정답: C**  
 해설: 명시적 Deny는 모든 Allow를 이긴다. SCP 차단이 아니라면, 리소스 기반 정책인 버킷 정책의 explicit deny가 가장 유력하다. 우선순위가 밀린 게 아니라 평가 1단계에서 Deny가 즉시 최종 결정을 내린 것이다. S3는 Identity 정책을 지원하며, AdministratorAccess(`*:*`)는 S3를 포함하므로 나머지 보기는 틀리다.
 
 ---
 
 **문제 2.** Permission Boundary가 `s3:*`만 허용하도록 설정된 롤이 있다. 이 롤의 Identity 정책은 `ec2:RunInstances`와 `s3:GetObject`를 Allow한다. 이 롤이 실제로 수행할 수 있는 액션은?
 
-A) `ec2:RunInstances`와 `s3:GetObject` 모두  
-B) `s3:GetObject`만  
-C) `ec2:RunInstances`만  
-D) 아무것도 못 함  
+A) `s3:GetObject`만  
+B) 아무것도 못 함  
+C) `ec2:RunInstances`와 `s3:GetObject` 모두  
+D) `ec2:RunInstances`만  
 
-**정답: B**  
+**정답: A**  
 해설: 유효 권한은 Permission Boundary와 Identity 정책의 교집합이다. Boundary가 `s3:*`만 허용하므로 `ec2:RunInstances`는 상한을 넘어 거부되고, `s3:GetObject`만 양쪽이 모두 허용하여 통과한다. Boundary는 권한을 부여하지 않고 상한만 정한다는 핵심 원리를 묻는 문제다.
 
 ---
@@ -554,19 +556,19 @@ D) 아무것도 못 함
 **문제 3.** 계정 A의 IAM 사용자가 계정 B의 S3 버킷에 객체를 업로드해야 한다. 동작하게 하려면 무엇이 반드시 필요한가?
 
 A) 계정 A의 IAM 정책에 `s3:PutObject` Allow만 있으면 된다  
-B) 계정 B의 버킷 정책에 계정 A를 허용하는 Allow만 있으면 된다  
-C) 계정 A의 IAM 정책과 계정 B의 버킷 정책이 모두 Allow해야 한다  
-D) 두 계정을 같은 Organizations에 두기만 하면 된다  
+B) 두 계정을 같은 Organizations에 두기만 하면 된다  
+C) 계정 B의 버킷 정책에 계정 A를 허용하는 Allow만 있으면 된다  
+D) 계정 A의 IAM 정책과 계정 B의 버킷 정책이 모두 Allow해야 한다  
 
-**정답: C**  
+**정답: D**  
 해설: 크로스 계정 접근은 호출자 계정의 Identity 정책과 리소스 계정의 Resource 정책이 모두 Allow해야 하는 AND 관계다. 한쪽만으로는 통과하지 못한다. 같은 Organizations 소속이라는 사실만으로 권한이 생기지는 않으며, SCP는 오히려 상한을 더 제한할 뿐이다.
 
 ---
 
 **문제 4.** 한 보안 엔지니어가 SCP로 `Deny ec2:*`를 OU에 적용했다. 그런데 해당 OU의 한 계정에서 관리자가 IAM 정책으로 `Allow ec2:*`를 부여했다. 이 계정의 사용자는 EC2 인스턴스를 시작할 수 있는가?
 
-A) 가능하다, IAM 정책이 SCP보다 구체적이므로  
-B) 가능하다, 계정 관리자 권한이 SCP를 무시하므로  
+A) 가능하다, 계정 관리자 권한이 SCP를 무시하므로  
+B) 가능하다, IAM 정책이 SCP보다 구체적이므로  
 C) 불가능하다, SCP의 명시적 Deny가 IAM Allow를 이기므로  
 D) 조건에 따라 다르다  
 

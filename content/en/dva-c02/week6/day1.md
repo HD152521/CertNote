@@ -229,47 +229,47 @@ Explanation: An eventually consistent read consumes 0.5 RCU per 4KB, and a stron
 **Question 2.** What happens when you request a strongly consistent read while using a GSI in DynamoDB?
 
 A) It is read with strong consistency
-B) The request fails with an error (not supported)
-C) It is automatically replaced with eventual consistency and read
-D) It is looked up from the base table to guarantee strong consistency
+B) It is automatically replaced with eventual consistency and read
+C) It is looked up from the base table to guarantee strong consistency
+D) The request fails with an error (not supported)
 
-**Answer: B**
+**Answer: D**
 Explanation: A GSI does not support strongly consistent reads. If you set `ConsistentRead: true` on a GSI query, a `ValidationException` occurs. Because a GSI is replicated asynchronously from the base table, there is always a slight replication lag, and for this reason strong consistency cannot be guaranteed. Queries that need strong consistency must use the base table or an LSI.
 
 ---
 
 **Question 3.** Which is a correct statement about DynamoDB FilterExpression?
 
-A) FilterExpression uses indexes, so it saves RCU
-B) FilterExpression filters after reading, so RCU is consumed based on the original data
-C) FilterExpression is applied before DynamoDB reads from disk
-D) Using FilterExpression automatically creates a GSI
+A) FilterExpression filters after reading, so RCU is consumed based on the original data
+B) FilterExpression is applied before DynamoDB reads from disk
+C) Using FilterExpression automatically creates a GSI
+D) FilterExpression uses indexes, so it saves RCU
 
-**Answer: B**
+**Answer: A**
 Explanation: FilterExpression filters on the client side after DynamoDB has read all the data based on the KeyConditionExpression. That is, even if you read 1,000 items from the partition and only 10 remain after the FilterExpression, RCU is consumed based on 1,000 items. To save RCU, you must design an index (GSI) instead of using FilterExpression and read only the data you need with KeyConditionExpression.
 
 ---
 
 **Question 4.** Which of the following partition key designs is most likely to cause a hot partition in DynamoDB?
 
-A) userId (UUID format)
-B) Order creation date (for example, "2026-06-26")
-C) Device serial number
-D) Email address
+A) Email address
+B) Device serial number
+C) userId (UUID format)
+D) Order creation date (for example, "2026-06-26")
 
-**Answer: B**
-Explanation: If you use a date as the partition key, all of today's writes concentrate on the partition for today's date ("2026-06-26"). This is the classic cause of a hot partition. Throttling occurs when the per-partition limit of 1,000 WCU is exceeded. UUIDs (A), serial numbers (C), and emails (D) all have high cardinality, so writes are evenly distributed across multiple partitions.
+**Answer: D**
+Explanation: If you use a date as the partition key, all of today's writes concentrate on the partition for today's date ("2026-06-26"). This is the classic cause of a hot partition. Throttling occurs when the per-partition limit of 1,000 WCU is exceeded. UUIDs (C), serial numbers (B), and emails (A) all have high cardinality, so writes are evenly distributed across multiple partitions.
 
 ---
 
 **Question 5.** What is the maximum size of a DynamoDB item, and what is the standard pattern for working around this limit?
 
 A) Maximum 1MB, split large data into pieces and store it across multiple items
-B) Maximum 400KB, store large data in S3 and store only the S3 URL or key in DynamoDB
-C) Maximum 64KB, store large data in ElastiCache
-D) Maximum 5TB, no limit
+B) Maximum 5TB, no limit
+C) Maximum 400KB, store large data in S3 and store only the S3 URL or key in DynamoDB
+D) Maximum 64KB, store large data in ElastiCache
 
-**Answer: B**
+**Answer: C**
 Explanation: The maximum size of a DynamoDB item is 400KB. Data that exceeds this, such as images, videos, and large documents, is stored in S3, and only the URL or key of the S3 object is stored in DynamoDB. This is the standard pattern AWS recommends in its official documentation. Splitting across multiple items (A) makes atomic updates difficult and management complicated. The DynamoDB item size limit is currently 400KB and has not changed.
 
 ---
@@ -277,12 +277,12 @@ Explanation: The maximum size of a DynamoDB item is 400KB. Data that exceeds thi
 **Question 6.** On an e-commerce platform, the DynamoDB orders table uses userId as the partition key and orderId as the sort key. What is the most efficient way to get the 10 most recent orders for a specific userId?
 
 A) Read the entire table with a Scan operation and filter by userId
-B) A Query operation + KeyConditionExpression(userId) + ScanIndexForward=false + Limit=10
-C) Repeat a GetItem operation 10 times
-D) Look up 10 items simultaneously with BatchGetItem
+B) Look up 10 items simultaneously with BatchGetItem
+C) A Query operation + KeyConditionExpression(userId) + ScanIndexForward=false + Limit=10
+D) Repeat a GetItem operation 10 times
 
-**Answer: B**
-Explanation: A Query operation specifies a particular partition with the partition key (userId) and can perform range lookups on data sorted by the sort key (orderId). `ScanIndexForward=false` returns in reverse sort-key order (newest first), and `Limit=10` fetches only 10. A Scan (A) reads the entire table and is inefficient. GetItem (C) requires knowing the exact key in advance, and cannot be used if you do not know the orderIds of recent orders. BatchGetItem (D) likewise needs exact keys.
+**Answer: C**
+Explanation: A Query operation specifies a particular partition with the partition key (userId) and can perform range lookups on data sorted by the sort key (orderId). `ScanIndexForward=false` returns in reverse sort-key order (newest first), and `Limit=10` fetches only 10. A Scan (A) reads the entire table and is inefficient. GetItem (D) requires knowing the exact key in advance, and cannot be used if you do not know the orderIds of recent orders. BatchGetItem (B) likewise needs exact keys.
 
 ---
 

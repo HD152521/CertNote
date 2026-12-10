@@ -185,12 +185,12 @@ Tomorrow we bring together everything from this week — the ML lifecycle and da
 
 **Question 1.** In supervised learning, what is the task of attaching correct answers such as "this is a cat/dog" to data by humans called?
 
-A) Data Drift  
-B) Data Labeling  
-C) Overfitting  
-D) Model Deployment  
+A) Model Deployment  
+B) Data Drift  
+C) Data Labeling  
+D) Overfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Attaching a label (correct answer showing "what this is") to raw data is data labeling, and supervised learning models learn patterns by seeing these labels. Data drift is distribution change, overfitting is memorizing training data, and deployment is uploading the model to services—all different concepts.
 
 ---
@@ -198,47 +198,47 @@ Explanation: Attaching a label (correct answer showing "what this is") to raw da
 **Question 2.** Which technique is representative for refining a large language model (generative AI) in the direction humans prefer, by having humans rate the model's responses and reflecting those ratings in training?
 
 A) Data Leakage  
-B) RLHF (Reinforcement Learning from Human Feedback)  
+B) Class Imbalance Handling  
 C) Unsupervised Learning  
-D) Class Imbalance Handling  
+D) RLHF (Reinforcement Learning from Human Feedback)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: RLHF is a technique where people evaluate which of several model responses is better, and based on that feedback, the model is adjusted in directions humans prefer. This is core to making generative AI more useful and safe. Data leakage is evaluation contamination, unsupervised learning is learning without answers, and class imbalance handling is a separate data issue.
 
 ---
 
 **Question 3.** What is the approach called in which, for high-stakes decisions that greatly affect people's lives such as loan denials, AI does not make the decision on its own but is designed so that a human gives final review and approval?
 
-A) Data Labeling  
-B) Human-in-the-loop  
-C) Underfitting  
-D) Data Drift  
+A) Data Drift  
+B) Data Labeling  
+C) Human-in-the-loop  
+D) Underfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Human-in-the-loop is a design that intentionally weaves human judgment into ML system operations, where people conduct final review and approval of dangerous or critical decisions to complement model limitations and clarify responsibility. The other options are labeling, learning states, or distribution changes—different concepts.
 
 ---
 
 **Question 4.** Which statement most accurately describes the effect of data labeling quality on a model?
 
-A) Even if labels are wrong, the model will learn correctly by itself  
+A) Labeling is only needed in unsupervised learning  
 B) Incorrect labels cause the model to learn those wrong answers as is  
 C) Label quality is unrelated to model performance  
-D) Labeling is only needed in unsupervised learning  
+D) Even if labels are wrong, the model will learn correctly by itself  
 
 **Answer: B**  
-Explanation: Supervised learning models accept human-attached labels as correct answers and learn from them, so wrong labels result in learning those incorrect answers. Therefore, label quality directly affects model performance. Labeling is core for supervised learning where answers are needed, and unsupervised learning learns without answers, so D is also wrong.
+Explanation: Supervised learning models accept human-attached labels as correct answers and learn from them, so wrong labels result in learning those incorrect answers. Therefore, label quality directly affects model performance. Labeling is core for supervised learning where answers are needed, and unsupervised learning learns without answers, so A is also wrong.
 
 ---
 
 **Question 5.** What is the most appropriate rebuttal to the claim that "once a model is built well, no more human involvement is needed"?
 
-A) That's correct; well-built models remain accurate forever  
-B) Because data changes and models become outdated, continuous monitoring, feedback, and retraining are necessary  
-C) Human involvement only slows learning speed and doesn't help  
-D) Unsupervised learning needs no people at all, so that's correct  
+A) Because data changes and models become outdated, continuous monitoring, feedback, and retraining are necessary  
+B) Human involvement only slows learning speed and doesn't help  
+C) Unsupervised learning needs no people at all, so that's correct  
+D) That's correct; well-built models remain accurate forever  
 
-**Answer: B**  
-Explanation: Over time, data distribution changes (drift) and new situations emerge, making models outdated. Therefore, continuous human monitoring, feedback, and retraining are necessary for models to keep working well. There are no eternally accurate models so A is wrong, and human involvement is essential for model quality so C is wrong too.
+**Answer: A**  
+Explanation: Over time, data distribution changes (drift) and new situations emerge, making models outdated. Therefore, continuous human monitoring, feedback, and retraining are necessary for models to keep working well. There are no eternally accurate models so D is wrong, and human involvement is essential for model quality so B is wrong too.
 
 ---

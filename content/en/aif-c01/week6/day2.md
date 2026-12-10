@@ -209,20 +209,20 @@ In the next piece, we will summarize **responsible AI and security/governance**,
 
 **Question 1.** Auto-extract text, tables, input form fields from scanned paper contract. Most fitting service?
 
-A) Amazon Comprehend  
-B) Amazon Textract  
-C) Amazon Polly  
+A) Amazon Textract  
+B) Amazon Polly  
+C) Amazon Comprehend  
 D) Amazon Translate  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Core verb "extract" on document target = Textract. Comprehend analyzes text meaning/sentiment, Polly → text-to-speech, Translate does language translation — none match text·table extraction.
 
 ---
 
 **Question 2.** Without ML experts, want to call several companies' foundation models via single API and build generative AI app. Most fitting service?
 
-A) Amazon SageMaker  
-B) Amazon Rekognition  
+A) Amazon Rekognition  
+B) Amazon SageMaker  
 C) Amazon Bedrock  
 D) Amazon Forecast  
 
@@ -234,8 +234,8 @@ Explanation: Bedrock lets you call multiple-provider FMs without infrastructure 
 **Question 3.** Data science team wants to directly train custom ML model with company data, tune it, deploy it, and post-deployment monitor drift. Most fitting?
 
 A) Amazon SageMaker  
-B) Amazon Q Business  
-C) Amazon Lex  
+B) Amazon Lex  
+C) Amazon Q Business  
 D) Amazon Kendra  
 
 **Answer: A**  
@@ -245,12 +245,12 @@ Explanation: Full ML lifecycle (data prep → train·tune·deploy·monitor) is S
 
 **Question 4.** Build customer voice/chat bot with intent recognition and conversation flow management specialization. What service?
 
-A) Amazon Polly  
-B) Amazon Transcribe  
-C) Amazon Lex  
-D) Amazon Personalize  
+A) Amazon Transcribe  
+B) Amazon Polly  
+C) Amazon Personalize  
+D) Amazon Lex  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Lex is intent-slot-based conversation chatbot/voice bot builder. Polly = text-to-speech, Transcribe = speech-to-text conversion only, Personalize = recommendation engine — none handle conversation flow.
 
 ---

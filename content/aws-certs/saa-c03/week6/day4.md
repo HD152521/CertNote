@@ -394,12 +394,12 @@ AWS 컨테이너 서비스는 ECR(이미지 저장) → ECS 또는 EKS(오케스
 **문제 1.** 개발팀이 Kubernetes 기반으로 애플리케이션을 개발하고 있으며 온프레미스, GCP GKE, AWS에 동일 워크로드를 배포할 예정이다. AWS에서 가장 적합한 컨테이너 오케스트레이션 서비스는?
 
 A) Amazon ECS — AWS 전용이지만 단순하고 빠르다
-B) Amazon EKS — Kubernetes 표준으로 멀티 클라우드/온프레미스 이식성 보장
+B) EC2에 직접 Kubernetes 설치 — 완전한 제어권
 C) AWS Fargate 단독 — 오케스트레이션 없이 직접 컨테이너 실행
-D) EC2에 직접 Kubernetes 설치 — 완전한 제어권
+D) Amazon EKS — Kubernetes 표준으로 멀티 클라우드/온프레미스 이식성 보장
 
-**정답: B**
-해설: EKS는 업스트림 Kubernetes와 호환되므로 동일한 YAML 매니페스트를 GKE, 온프레미스, EKS에서 최소 수정으로 사용할 수 있다. ECS는 AWS 전용 개념이라 이식성이 없다. D는 컨트롤 플레인 관리 부담이 크다. Fargate 단독은 오케스트레이션 레이어가 없다.
+**정답: D**
+해설: EKS는 업스트림 Kubernetes와 호환되므로 동일한 YAML 매니페스트를 GKE, 온프레미스, EKS에서 최소 수정으로 사용할 수 있다. ECS는 AWS 전용 개념이라 이식성이 없다. B는 컨트롤 플레인 관리 부담이 크다. Fargate 단독은 오케스트레이션 레이어가 없다.
 
 ---
 
@@ -417,37 +417,37 @@ D) Task Execution Role에 S3 읽기와 DynamoDB 쓰기 권한 추가
 
 **문제 3.** ECS Fargate 서비스에서 ALB를 통해 트래픽을 처리한다. 각 태스크가 포트 8080을 사용하고, ALB Target Group에 태스크를 자동으로 등록/해제하려면 어떤 네트워킹 모드를 사용해야 하는가?
 
-A) bridge 모드 (동적 포트 매핑으로 호스트 포트를 랜덤 할당)
-B) host 모드 (컨테이너 포트를 호스트 포트에 직접 바인딩)
+A) host 모드 (컨테이너 포트를 호스트 포트에 직접 바인딩)
+B) overlay 모드 (Docker Swarm 네트워크)
 C) awsvpc 모드 (각 태스크에 ENI와 전용 IP 할당, Target Group IP 타입)
-D) overlay 모드 (Docker Swarm 네트워크)
+D) bridge 모드 (동적 포트 매핑으로 호스트 포트를 랜덤 할당)
 
 **정답: C**
-해설: Fargate는 awsvpc 모드만 지원한다. awsvpc 모드에서 각 태스크는 자체 ENI와 프라이빗 IP를 가지고, ALB Target Group을 IP 타입으로 설정하면 ECS 서비스가 태스크 시작 시 자동으로 IP를 등록하고 종료 시 해제한다. A와 B는 EC2 Launch Type에서만 사용 가능하다. D는 ECS에서 지원하지 않는다.
+해설: Fargate는 awsvpc 모드만 지원한다. awsvpc 모드에서 각 태스크는 자체 ENI와 프라이빗 IP를 가지고, ALB Target Group을 IP 타입으로 설정하면 ECS 서비스가 태스크 시작 시 자동으로 IP를 등록하고 종료 시 해제한다. D와 A는 EC2 Launch Type에서만 사용 가능하다. B는 ECS에서 지원하지 않는다.
 
 ---
 
 **문제 4.** EKS 클러스터에서 결제 처리 Pod와 로그 수집 Pod가 같은 노드에서 실행된다. 결제 처리 Pod만 AWS Secrets Manager에 접근하고, 로그 수집 Pod는 CloudWatch Logs에만 접근해야 한다. 각 Pod에 다른 IAM 권한을 부여하는 가장 안전한 방법은?
 
-A) EC2 노드 Instance Profile에 두 가지 권한을 모두 부여
-B) IRSA(IAM Roles for Service Accounts)를 사용해서 각 Pod의 Service Account에 다른 IAM Role을 연결
-C) 환경변수에 각 Pod별 IAM Access Key를 설정
-D) 노드를 분리해서 각 노드에 다른 Instance Profile 적용
+A) 노드를 분리해서 각 노드에 다른 Instance Profile 적용
+B) EC2 노드 Instance Profile에 두 가지 권한을 모두 부여
+C) IRSA(IAM Roles for Service Accounts)를 사용해서 각 Pod의 Service Account에 다른 IAM Role을 연결
+D) 환경변수에 각 Pod별 IAM Access Key를 설정
 
-**정답: B**
-해설: IRSA는 EKS에서 Pod 단위로 IAM 권한을 부여하는 표준 방법이다. 각 Pod의 Service Account에 독립적인 IAM Role을 연결해 같은 노드에 있어도 각 Pod가 자신의 Role 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 가지 권한을 모두 가지게 되어 최소 권한 원칙 위반. C는 자격증명 노출 위험. D는 노드 분리는 비용이 크고 확장성이 없다.
+**정답: C**
+해설: IRSA는 EKS에서 Pod 단위로 IAM 권한을 부여하는 표준 방법이다. 각 Pod의 Service Account에 독립적인 IAM Role을 연결해 같은 노드에 있어도 각 Pod가 자신의 Role 권한만 갖는다. B는 같은 노드의 모든 Pod가 두 가지 권한을 모두 가지게 되어 최소 권한 원칙 위반. D는 자격증명 노출 위험. A는 노드 분리는 비용이 크고 확장성이 없다.
 
 ---
 
 **문제 5.** 회사가 레거시 Java 모놀리스를 마이크로서비스로 전환하면서 컨테이너화하려고 한다. 운영팀의 Kubernetes 경험이 없고, 노드 관리 없이 빠르게 프로덕션에 배포하고 싶다. 가장 적합한 AWS 서비스 조합은?
 
 A) EKS + Managed Node Groups
-B) ECS + Fargate
+B) EKS + Fargate
 C) ECS + EC2 Launch Type
-D) EKS + Fargate
+D) ECS + Fargate
 
-**정답: B**
-해설: Kubernetes 경험이 없고 노드 관리를 원하지 않는다. ECS는 더 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ECS + Fargate 조합이 운영 부담이 가장 적으면서 빠르게 프로덕션 배포가 가능하다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드를 직접 관리해야 한다.
+**정답: D**
+해설: Kubernetes 경험이 없고 노드 관리를 원하지 않는다. ECS는 더 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ECS + Fargate 조합이 운영 부담이 가장 적으면서 빠르게 프로덕션 배포가 가능하다. A와 B는 Kubernetes 학습 곡선이 있다. C는 EC2 노드를 직접 관리해야 한다.
 
 ---
 
@@ -465,12 +465,12 @@ D) EKS + Managed Node Groups + DaemonSet
 
 **문제 7.** ECS 서비스를 프라이빗 서브넷에서 실행하고, 인터넷을 통하지 않고 ECR에서 이미지를 pull하려고 한다. 필요한 VPC Endpoint의 조합은?
 
-A) com.amazonaws.region.ecr.dkr 하나만 설정
+A) NAT Gateway를 통해 인터넷으로 ECR 접근
 B) com.amazonaws.region.ecr.api + com.amazonaws.region.ecr.dkr + S3 Gateway Endpoint
-C) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
-D) NAT Gateway를 통해 인터넷으로 ECR 접근
+C) com.amazonaws.region.ecr.dkr 하나만 설정
+D) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
 
 **정답: B**
-해설: ECR VPC Endpoint는 세 가지가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송에 필요하다. S3 Gateway Endpoint는 ECR이 실제 이미지 레이어를 S3에 저장하기 때문에 필수다. 이 중 하나라도 없으면 프라이빗 서브넷에서 이미지 pull이 실패한다. D는 NAT Gateway를 통해 인터넷 경유가 가능하지만 보안 요구사항(인터넷 비통과)을 충족하지 못한다.
+해설: ECR VPC Endpoint는 세 가지가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송에 필요하다. S3 Gateway Endpoint는 ECR이 실제 이미지 레이어를 S3에 저장하기 때문에 필수다. 이 중 하나라도 없으면 프라이빗 서브넷에서 이미지 pull이 실패한다. A는 NAT Gateway를 통해 인터넷 경유가 가능하지만 보안 요구사항(인터넷 비통과)을 충족하지 못한다.
 
 ---

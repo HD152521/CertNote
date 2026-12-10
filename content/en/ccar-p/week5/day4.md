@@ -62,12 +62,12 @@ Explanation: A workload that often sends long documents uses a lot of tokens, so
 
 **Question 2.** What is the most appropriate reason to have a "buffer zone" in capacity planning?
 
-A) To always minimize cost  
-B) To create the room to finish the response (requesting an increase, spreading load, switching to batch) before touching the limit line  
-C) To raise the service tier automatically  
-D) To be able to skip metric collection  
+A) To create the room to finish the response (requesting an increase, spreading load, switching to batch) before touching the limit line  
+B) To always minimize cost  
+C) To be able to skip metric collection  
+D) To raise the service tier automatically  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The buffer zone is headroom that lets you see usage approaching the limit in advance and buys time to finish the needed response before actually touching the limit.
 
 ---
@@ -75,21 +75,21 @@ Explanation: The buffer zone is headroom that lets you see usage approaching the
 **Question 3.** Why is the judgment "we have never exceeded the limit, so we don't need capacity planning" risky for a growing service?
 
 A) Because limits increase on their own over time  
-B) Because usage can suddenly jump due to events or new features, and without a buffer zone, rate limit errors can all arrive at once  
-C) Because the service tier is automatically lowered  
-D) Because the token limit is unrelated to the request limit  
+B) Because the service tier is automatically lowered  
+C) Because the token limit is unrelated to the request limit  
+D) Because usage can suddenly jump due to events or new features, and without a buffer zone, rate limit errors can all arrive at once  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Usage does not grow only linearly and can surge around events. If you feel reassured only by past records of having passed without a buffer zone, you will have no room to respond when a surge comes.
 
 ---
 
 **Question 4.** What is the most appropriate criterion for choosing a service tier?
 
-A) Always choose the cheapest tier  
-B) Choose according to the workload's reliability and latency requirements (does it need an immediate response, or can it be handled flexibly)  
-C) Once chosen, a tier can never be changed, so don't worry about it  
+A) Once chosen, a tier can never be changed, so don't worry about it  
+B) Always choose the cheapest tier  
+C) Choose according to the workload's reliability and latency requirements (does it need an immediate response, or can it be handled flexibly)  
 D) Using the highest tier for every workload is always safe  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Choosing a tier is not only a matter of cost; it should match the level of reliability and latency the workload demands. An interactive service that needs an immediate response and a batch job that can be handled flexibly have different needs.

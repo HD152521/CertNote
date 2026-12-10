@@ -121,15 +121,15 @@ The next article is a 50-question mock exam across the 6 domains, putting the de
 
 **Question 1.** HTTP access from outside to an EC2 instance (in a public subnet) fails. The SG inbound allows 80 and the route table is fine, yet it is blocked. Which checkpoint should you suspect next, and why?
 
-A) IAM policy
+A) KMS key
 
-B) NACL - it is evaluated before the SG (at the subnet boundary) and is stateless, so if it blocks inbound 80 or doesn't allow the outbound ephemeral port (1024-65535) the response leaves through, communication fails
+B) IAM policy
 
-C) KMS key
+C) NACL - it is evaluated before the SG (at the subnet boundary) and is stateless, so if it blocks inbound 80 or doesn't allow the outbound ephemeral port (1024-65535) the response leaves through, communication fails
 
 D) Route 53
 
-**Answer: B**
+**Answer: C**
 
 Explanation: An inbound packet passes inspection in the order IGW → Route Table → NACL → SG. If the SG and route are fine, you should suspect the NACL ahead of them. The NACL is stateless, so besides allowing inbound it must also explicitly allow the outbound ephemeral port range (1024-65535) that the response leaves through. If this is omitted, requests arrive but responses can't leave, a half-open communication failure. The SG is stateful and has no such problem, so "the SG is right but it's blocked" is the classic case of a missing NACL ephemeral port.
 
@@ -153,15 +153,15 @@ Explanation: A NAT Gateway bills hourly + per GB of processed data, so if all la
 
 **Question 3.** A company serves a UDP-based multiplayer game server worldwide and needs low latency + fast failover on Region failure + static IPs (for client configuration). Which service fits?
 
-A) CloudFront - with edge caching
+A) Global Accelerator - accelerates TCP/UDP over the AWS private backbone, simplifies client configuration with 2 static Anycast IPs, and provides fast failover between Regions
 
-B) Global Accelerator - accelerates TCP/UDP over the AWS private backbone, simplifies client configuration with 2 static Anycast IPs, and provides fast failover between Regions
+B) CloudFront - with edge caching
 
 C) Route 53 Latency Routing
 
 D) ALB Cross-Region
 
-**Answer: B**
+**Answer: A**
 
 Explanation: CloudFront is dedicated to HTTP/HTTPS content caching, so it can't handle UDP game traffic. Global Accelerator is a service that doesn't cache but optimizes the network path; it supports both TCP and UDP and sends traffic over the AWS private backbone to reduce latency. It provides 2 static Anycast IPs so clients can hardcode the IPs, and on a backend Region failure it switches quickly to another Region based on health checks. For global acceleration of games, real-time, and non-HTTP workloads, Global Accelerator is the answer.
 

@@ -225,11 +225,11 @@ Next, we'll see the bigger picture connecting multiple VPCs and on-premises — 
 **Problem 1.** EC2 in private subnet sends large data to S3 and DynamoDB, NAT GW costs spike. Most appropriate solution?
 
 A) Add more NAT GW capacity
-B) Add Gateway Endpoint (S3/DDB only, free)
-C) Switch to NAT Instance
+B) Switch to NAT Instance
+C) Add Gateway Endpoint (S3/DDB only, free)
 D) Bypass with VPN
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Gateway Endpoint supports only S3 and DynamoDB — free option. Traffic flows only through AWS backbone, bypassing NAT GW — zero hourly cost, zero per-GB processing cost. Single endpoint creation often saves hundreds or thousands monthly in high-traffic environments. More NAT GW just spends more cost; NAT Instance adds operational burden without saving NAT itself. VPN unsuitable for S3 access. Gateway Endpoint with Endpoint Policy also restricts reachable buckets, strengthening security.
 
@@ -237,12 +237,12 @@ Explanation: Gateway Endpoint supports only S3 and DynamoDB — free option. Tra
 
 **Problem 2.** You need SSM Session Manager in private VPC (Internet blocked). Required setup?
 
-A) Add NAT GW
-B) Three Interface Endpoints: ssm, ssmmessages, ec2messages
-C) One Gateway Endpoint
-D) VPC Peering to another VPC
+A) VPC Peering to another VPC
+B) One Gateway Endpoint
+C) Three Interface Endpoints: ssm, ssmmessages, ec2messages
+D) Add NAT GW
 
-**Answer: B**
+**Answer: C**
 
 Explanation: SSM Session Manager uses all three channels — ssm (API calls), ssmmessages (bidirectional messaging), ec2messages (SSM Agent communication). All three must be Interface type (PrivateLink) for Session normal operation. Creating only ssm and seeing Session won't open is common trap. Gateway Endpoint supports S3/DDB only, unusable for SSM. Private environment sending CloudWatch Logs output requires `logs` endpoint too; ECR image pulling requires `ecr.api` + `ecr.dkr` + S3 Gateway Endpoint — private environment endpoint lists typically grow to 5-10.
 
@@ -250,12 +250,12 @@ Explanation: SSM Session Manager uses all three channels — ssm (API calls), ss
 
 **Problem 3.** Configure external communication for multi-AZ private subnets with high availability?
 
-A) One NAT GW in one AZ, shared by all AZs
-B) One NAT GW per AZ, each AZ's private route table points to its own AZ's NAT
-C) One NAT Instance + manual failover
+A) One NAT GW per AZ, each AZ's private route table points to its own AZ's NAT
+B) One NAT Instance + manual failover
+C) One NAT GW in one AZ, shared by all AZs
 D) Internet Gateway alone sufficient
 
-**Answer: B**
+**Answer: A**
 
 Explanation: NAT GW is AZ-bound. Single AZ placement causes two problems: ① That AZ failure cuts external communication for other AZs too (multi-AZ principle violated), ② Cross-AZ traffic incurs additional $0.01/GB charge. Standard: one NAT GW per AZ + separate route tables per AZ pointing to own AZ NAT — solves both availability and cost. Single NAT GW with multi-AZ routing is the most common anti-pattern.
 
@@ -263,12 +263,12 @@ Explanation: NAT GW is AZ-bound. Single AZ placement causes two problems: ① Th
 
 **Problem 4.** B2B SaaS company needs to expose service to customer VPCs without Internet, customer CIDR ranges vary with some overlapping your own. Which technology?
 
-A) VPC Peering (CIDR conflict is problem)
-B) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
-C) Transit Gateway sharing
-D) Site-to-Site VPN per customer
+A) Site-to-Site VPN per customer
+B) VPC Peering (CIDR conflict is problem)
+C) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
+D) Transit Gateway sharing
 
-**Answer: B**
+**Answer: C**
 
 Explanation: PrivateLink is precise use case. ① CIDR conflict irrelevant — Consumer calls its private IP endpoint; needn't know Provider's CIDR. ② No Internet exposure — only AWS backbone communication. ③ Whitelist per customer (Allowed Principals) for access control. Snowflake, MongoDB Atlas, Confluent Cloud all use same pattern. VPC Peering fails on CIDR conflicts; TGW same issue. VPN requires router config negotiation per customer — unrealistic for SaaS scale.
 
@@ -276,12 +276,12 @@ Explanation: PrivateLink is precise use case. ① CIDR conflict irrelevant — C
 
 **Problem 5.** Created NAT Instance but external traffic forwarding fails. Most common cause?
 
-A) Damaged AMI
-B) Source/Destination Check enabled — must be disabled
-C) Security Group blocking
+A) Security Group blocking
+B) Damaged AMI
+C) Source/Destination Check enabled — must be disabled
 D) Public IP not assigned
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Classic NAT Instance trap. EC2's default behavior: "reject packets where it's not src/dst," but NAT forwards other instances' (private subnet instances') packets through itself to outside. So Source/Destination Check must be disabled. `aws ec2 modify-instance-attribute --instance-id i-xxx --no-source-dest-check`. NAT GW is AWS-managed so this setting is handled internally; operators never worry about it.
 
@@ -290,11 +290,11 @@ Explanation: Classic NAT Instance trap. EC2's default behavior: "reject packets 
 **Problem 6.** Company policy requires "EC2 in VPC access only company-owned S3 buckets, never external account buckets." Which tool enforces this?
 
 A) Security Group to restrict S3 IPs
-B) Gateway Endpoint + Endpoint Policy with `aws:PrincipalAccount` or `s3:ResourceAccount` condition
-C) NAT GW Policy
-D) NACL S3 deny
+B) NAT GW Policy
+C) NACL S3 deny
+D) Gateway Endpoint + Endpoint Policy with `aws:PrincipalAccount` or `s3:ResourceAccount` condition
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Endpoint Policy adds extra constraints to API calls through endpoint. `aws:PrincipalAccount=123456789012` condition permits only our account credentials, or `s3:ResourceAccount=123456789012` permits only our account's owned resources. SG is IP-based, impractical for dynamic-IP services like S3. NAT GW has no Policy concept. NACL IP deny also impractical for S3. Endpoint Policy layers on top of IAM Policy — "must have IAM permission AND match endpoint policy to pass" — powerful data exfiltration prevention safety net.
 
@@ -302,12 +302,12 @@ Explanation: Endpoint Policy adds extra constraints to API calls through endpoin
 
 **Problem 7.** ECR container image pulling spikes NAT GW costs. Most complete solution?
 
-A) Add ECR Interface Endpoint only
-B) Add **both ECR Interface Endpoint (`ecr.api`, `ecr.dkr`) AND S3 Gateway Endpoint**
-C) Replace NAT GW with larger bandwidth
-D) Switch to ECS Fargate
+A) Add **both ECR Interface Endpoint (`ecr.api`, `ecr.dkr`) AND S3 Gateway Endpoint**
+B) Switch to ECS Fargate
+C) Add ECR Interface Endpoint only
+D) Replace NAT GW with larger bandwidth
 
-**Answer: B**
+**Answer: A**
 
 Explanation: ECR image pull splits into two parts — manifest via ECR API (`ecr.api`), actual image layer data from **S3**. Creating only ECR Interface Endpoint without S3 Gateway Endpoint bypasses manifest but actual layer traffic (most bytes) still goes through NAT GW. AWS official docs state "ECR Endpoint requires S3 Endpoint too" but frequently overlooked. In container environments, this combination is one of largest NAT GW cost reduction effects.
 

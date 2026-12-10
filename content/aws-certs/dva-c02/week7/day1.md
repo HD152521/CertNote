@@ -202,61 +202,61 @@ RDS의 두 가지 핵심 기능은 분산 시스템의 두 가지 trade-off를 �
 
 **문제 1.** 한 핀테크 회사가 다음 요구사항을 모두 만족하는 RDS 아키텍처를 설계해야 한다. ① 단일 AZ 장애 시 RPO ≈ 0, RTO < 2분 ② 분석 팀의 무거운 read 쿼리가 OLTP 성능에 영향을 주지 않도록 격리 ③ 서울 ↔ 도쿄 간 DR 가능. 최소 비용으로 만족하는 구성은?
 
-A) Multi-AZ만 활성화
-B) Multi-AZ + 동일 리전 Read Replica 2개
-C) Multi-AZ + 동일 리전 Read Replica 1개 + Cross-Region Read Replica(도쿄)
+A) Multi-AZ + 동일 리전 Read Replica 2개
+B) Multi-AZ + 동일 리전 Read Replica 1개 + Cross-Region Read Replica(도쿄)
+C) Multi-AZ만 활성화
 D) Aurora Global Database
 
-**정답: C**
-해설: 요구사항 ①은 Multi-AZ(동기 복제)로 RPO≈0, 자동 페일오버 60-120초로 RTO < 2분을 만족한다. 요구사항 ②는 동일 리전 Read Replica를 분석 워크로드 전용으로 두면 OLTP primary와 격리된다(또는 custom endpoint로 분석 replica 그룹 지정). 요구사항 ③은 Cross-Region Read Replica가 도쿄로 비동기 복제하므로 DR 가능. D)도 모두 만족하지만 Aurora는 약 50% 프리미엄이 붙어 "최소 비용" 조건에서 탈락한다. B)는 cross-region이 빠져 ③ 미충족. A)는 ②③ 모두 미충족.
+**정답: B**
+해설: 요구사항 ①은 Multi-AZ(동기 복제)로 RPO≈0, 자동 페일오버 60-120초로 RTO < 2분을 만족한다. 요구사항 ②는 동일 리전 Read Replica를 분석 워크로드 전용으로 두면 OLTP primary와 격리된다(또는 custom endpoint로 분석 replica 그룹 지정). 요구사항 ③은 Cross-Region Read Replica가 도쿄로 비동기 복제하므로 DR 가능. D)도 모두 만족하지만 Aurora는 약 50% 프리미엄이 붙어 "최소 비용" 조건에서 탈락한다. A)는 cross-region이 빠져 ③ 미충족. C)는 ②③ 모두 미충족.
 
 ---
 
 **문제 2.** Lambda 함수가 burst 트래픽 시 RDS MySQL에 "Too many connections" 에러를 일으킨다. 가장 직접적이고 비용 효율적인 해결책은?
 
-A) RDS 인스턴스 클래스를 한 단계 올려 max_connections 증가
-B) Lambda 동시성 제한(reserved concurrency)을 낮춰 connection 수 제한
+A) Lambda 동시성 제한(reserved concurrency)을 낮춰 connection 수 제한
+B) DynamoDB로 마이그레이션
 C) RDS Proxy를 도입해 connection pooling
-D) DynamoDB로 마이그레이션
+D) RDS 인스턴스 클래스를 한 단계 올려 max_connections 증가
 
 **정답: C**
-해설: RDS Proxy는 정확히 이 문제(Lambda 폭증 → connection exhaustion)를 해결하려고 만들어진 서비스다. Connection 재사용으로 RDS 실제 connection 수를 크게 줄여, 인스턴스 크기 유지 가능. A)는 비용이 크게 증가하고 근본 문제를 해결하지 않음(트래픽 더 커지면 또 터짐). B)는 throughput을 인위적으로 제한하는 비즈니스적 손해. D)는 데이터 모델 자체 변경이 필요한 과도한 솔루션. 시험에서 "Lambda + RDS + connection 문제"는 거의 무조건 RDS Proxy가 답.
+해설: RDS Proxy는 정확히 이 문제(Lambda 폭증 → connection exhaustion)를 해결하려고 만들어진 서비스다. Connection 재사용으로 RDS 실제 connection 수를 크게 줄여, 인스턴스 크기 유지 가능. D)는 비용이 크게 증가하고 근본 문제를 해결하지 않음(트래픽 더 커지면 또 터짐). A)는 throughput을 인위적으로 제한하는 비즈니스적 손해. B)는 데이터 모델 자체 변경이 필요한 과도한 솔루션. 시험에서 "Lambda + RDS + connection 문제"는 거의 무조건 RDS Proxy가 답.
 
 ---
 
 **문제 3.** RDS Multi-AZ에 대한 다음 설명 중 옳은 것은?
 
 A) Standby에서 읽기 쿼리를 실행해 primary 부하를 분산할 수 있다 (기본 Multi-AZ DB Instance)
-B) 페일오버 시 새로운 DNS 엔드포인트로 변경해야 한다
+B) Synchronous block-level replication을 사용해 RPO가 거의 0이다
 C) 같은 AZ 안의 다른 서버로 standby가 배치된다
-D) Synchronous block-level replication을 사용해 RPO가 거의 0이다
+D) 페일오버 시 새로운 DNS 엔드포인트로 변경해야 한다
 
-**정답: D**
-해설: D)가 정확하다. 블록 수준 동기 복제로 commit이 standby에 도달한 후 클라이언트에 ack 반환, RPO≈0. A)는 함정 — 기본 Multi-AZ DB Instance Deployment에서는 standby 읽기 불가. 2022년 도입된 Multi-AZ DB Cluster Deployment(MySQL/PostgreSQL only)는 가능. B)는 틀림 — 페일오버 시 동일 DNS 엔드포인트가 새 primary IP로 해석된다(애플리케이션 변경 불필요). C)는 틀림 — standby는 반드시 다른 AZ에 배치된다(이게 Multi-"AZ"의 본질).
+**정답: B**
+해설: B)가 정확하다. 블록 수준 동기 복제로 commit이 standby에 도달한 후 클라이언트에 ack 반환, RPO≈0. A)는 함정 — 기본 Multi-AZ DB Instance Deployment에서는 standby 읽기 불가. 2022년 도입된 Multi-AZ DB Cluster Deployment(MySQL/PostgreSQL only)는 가능. D)는 틀림 — 페일오버 시 동일 DNS 엔드포인트가 새 primary IP로 해석된다(애플리케이션 변경 불필요). C)는 틀림 — standby는 반드시 다른 AZ에 배치된다(이게 Multi-"AZ"의 본질).
 
 ---
 
 **문제 4.** RDS Read Replica의 특성으로 옳지 않은 것은?
 
-A) Cross-Region으로 생성 가능하며 DR 용도로 사용할 수 있다
-B) Promote 후에는 원본과의 복제가 끊기고 독립 DB가 된다
+A) Promote 후에는 원본과의 복제가 끊기고 독립 DB가 된다
+B) Cross-Region으로 생성 가능하며 DR 용도로 사용할 수 있다
 C) 비동기 복제이므로 쓰기 직후 즉시 동일 데이터를 읽을 수 있다
 D) source DB의 자동 백업이 비활성화돼 있으면 생성할 수 없다
 
 **정답: C**
-해설: C)가 틀렸다. 비동기 복제이므로 replication lag(보통 수 ms ~ 수 초, 부하 높으면 수 분)가 있어 쓰기 직후 replica 조회 시 stale data가 반환될 수 있다(Read-Your-Writes 문제). 해결책은 "동일 세션 쓰기 직후 N초간은 primary 읽기" 패턴 또는 Aurora Replica(공유 스토리지로 ms 단위)로 전환. A)는 옳다(Cross-Region Read Replica는 DR 표준 패턴). B)는 옳다(promote 후 역방향 복제 불가, 독립 DB). D)는 옳다(자동 백업 0일 설정 시 Read Replica 생성 실패가 단골 함정).
+해설: C)가 틀렸다. 비동기 복제이므로 replication lag(보통 수 ms ~ 수 초, 부하 높으면 수 분)가 있어 쓰기 직후 replica 조회 시 stale data가 반환될 수 있다(Read-Your-Writes 문제). 해결책은 "동일 세션 쓰기 직후 N초간은 primary 읽기" 패턴 또는 Aurora Replica(공유 스토리지로 ms 단위)로 전환. B)는 옳다(Cross-Region Read Replica는 DR 표준 패턴). A)는 옳다(promote 후 역방향 복제 불가, 독립 DB). D)는 옳다(자동 백업 0일 설정 시 Read Replica 생성 실패가 단골 함정).
 
 ---
 
 **문제 5.** EC2에 직접 MySQL을 설치한 환경에서 RDS로 마이그레이션할 때 잃게 되는 권한·기능이 아닌 것은?
 
 A) OS SSH 접근
-B) DB 슈퍼유저 권한(예: `root` for MySQL)
-C) 자동 백업
+B) 자동 백업
+C) DB 슈퍼유저 권한(예: `root` for MySQL)
 D) 커스텀 OS 레벨 모니터링 에이전트 설치
 
-**정답: C**
-해설: 자동 백업은 RDS로 옮기면 **새로 얻는** 기능이다(EC2에서는 cron + mysqldump를 수동 구성). A)B)D)는 모두 RDS에서 잃는다. RDS는 OS SSH 접근 불가(Enhanced Monitoring으로 OS 메트릭은 1초 간격 조회 가능하나 셸 진입은 불가). MySQL `root`는 막혀 있고 `rdsadmin` 사용자에게만 슈퍼유저 권한이 있어 일부 명령(`SUPER`, `FILE` 등)이 제한된다. 커스텀 에이전트(Datadog agent 등) 설치는 불가하고 Enhanced Monitoring·Performance Insights·CloudWatch만 사용 가능. 이게 "관리형 서비스는 자유를 양보하고 책임을 위임한다"는 trade-off의 구체적 모습이다.
+**정답: B**
+해설: 자동 백업은 RDS로 옮기면 **새로 얻는** 기능이다(EC2에서는 cron + mysqldump를 수동 구성). A)C)D)는 모두 RDS에서 잃는다. RDS는 OS SSH 접근 불가(Enhanced Monitoring으로 OS 메트릭은 1초 간격 조회 가능하나 셸 진입은 불가). MySQL `root`는 막혀 있고 `rdsadmin` 사용자에게만 슈퍼유저 권한이 있어 일부 명령(`SUPER`, `FILE` 등)이 제한된다. 커스텀 에이전트(Datadog agent 등) 설치는 불가하고 Enhanced Monitoring·Performance Insights·CloudWatch만 사용 가능. 이게 "관리형 서비스는 자유를 양보하고 책임을 위임한다"는 trade-off의 구체적 모습이다.
 
 ---
 
@@ -272,12 +272,12 @@ D) RDS Proxy를 도입한다
 
 ---
 
-**문제 7.** 한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 가장 적합한 구성은?
+**문제 7.** 한 게임 회사가 Asia-Pacific 전역 사용자를 대상으로 리더보드 조회 응답 latency를 100ms 이하로 유지하려 한다. 데이터는 MySQL에 저장돼 있고 쓰기는 서울 리전에서만 발생한다. 복제 지연은 1초 미만이어야 하고 서울 리전 장애 시 관리형 페일오버가 필요하다. 가장 적합한 구성은?
 
 A) 서울 RDS Multi-AZ만 사용
 B) 서울 RDS + 도쿄·싱가포르 Cross-Region Read Replica
 C) 서울 Aurora Global Database (Secondary: 도쿄, 싱가포르)
 D) DynamoDB Global Tables
 
-**정답: C (B도 가능하나 C가 우월)**
-해설: 요구사항은 "글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전". B)는 RDS Cross-Region Read Replica로 가능하지만 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 "신선도가 중요한 읽기"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함.
+**정답: C**
+해설: 요구사항은 "글로벌 읽기 분산 + 낮은 latency + 단일 쓰기 리전". B)는 RDS Cross-Region Read Replica라서 복제 지연이 수 초 ~ 수십 초 수준이고 페일오버가 수동이므로 "1초 미만 + 관리형 페일오버" 조건을 충족하지 못한다. C) Aurora Global Database는 전용 복제 인프라로 일반적으로 **1초 미만**의 복제 지연(RPO는 수 초 수준)을 제공하고, managed failover RTO는 수 분 단위이며, secondary 리전을 최대 10개까지 둘 수 있다. 게임 리더보드처럼 "신선도가 중요한 읽기"에 더 적합. D)는 RDBMS 모델을 NoSQL로 바꿔야 해서 마이그레이션 비용이 크고, 트랜잭션·JOIN이 필요한 워크로드에 안 맞음. A)는 글로벌 분산을 못 함.

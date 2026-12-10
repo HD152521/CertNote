@@ -201,8 +201,8 @@ In the next article, we review all of the cloud concepts learned in Week 1 in on
 
 **Question 1.** Which of the following is NOT one of the six pillars of the Well-Architected Framework?
 
-A) Reliability  
-B) Security  
+A) Security  
+B) Reliability  
 C) Compliance  
 D) Cost Optimization  
 
@@ -213,48 +213,48 @@ Explanation: The six pillars are Operational Excellence, Security, Reliability, 
 
 **Question 2.** The requirement "the service must keep running even if one Availability Zone (AZ) fails" is primarily related to which pillar?
 
-A) Cost Optimization  
-B) Reliability  
+A) Reliability  
+B) Operational Excellence  
 C) Sustainability  
-D) Operational Excellence  
+D) Cost Optimization  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The ability for a service to keep going and recover despite failures is the core of the Reliability pillar. Cost Optimization is about reducing spend, Sustainability is about environmental impact, and Operational Excellence is about operations and automation.
 
 ---
 
 **Question 3.** The approach of "turning off resources during unused nighttime hours to reduce spend" falls under which pillar?
 
-A) Security  
-B) Performance Efficiency  
-C) Cost Optimization  
+A) Performance Efficiency  
+B) Cost Optimization  
+C) Security  
 D) Reliability  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: Turning off unused resources to eliminate unnecessary spend is a classic Cost Optimization activity. Security is about protecting data and systems, Performance Efficiency is about the efficient use of resources, and Reliability is about failure recovery.
 
 ---
 
 **Question 4.** Which pillar was newly added to the Well-Architected Framework in 2021, becoming the sixth?
 
-A) Sustainability  
-B) Security  
-C) Reliability  
-D) Operational Excellence  
+A) Reliability  
+B) Operational Excellence  
+C) Security  
+D) Sustainability  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Sustainability was added in 2021 as the sixth pillar and focuses on reducing the environmental impact of cloud usage. The other choices are pillars that existed before then.
 
 ---
 
 **Question 5.** Which of the following is NOT a value a company gains by adopting the cloud?
 
-A) Agility to experiment with and launch ideas quickly  
-B) Elasticity that scales resources up and down with usage  
-C) An increased burden of building and operating data centers yourself  
-D) Global reach that serves the whole world with a few clicks  
+A) An increased burden of building and operating data centers yourself  
+B) Global reach that serves the whole world with a few clicks  
+C) Elasticity that scales resources up and down with usage  
+D) Agility to experiment with and launch ideas quickly  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: The value of cloud adoption includes agility, elasticity, global reach, and relief from the burden of operating data centers. An increased burden of building and operating your own data centers is not a value of the cloud — it is precisely the burden the cloud removes.
 
 ---

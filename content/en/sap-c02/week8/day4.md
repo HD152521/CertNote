@@ -326,73 +326,73 @@ Next day (week recap) consolidates week 8 with 10 comprehensive scenarios.
 
 **Question 1.** A mobile app shows 4 resources — user, order, shipping address, and payment — on one screen. The client must receive only the fields it needs and also receive real-time order status pushes. Cognito authentication is required. What is the most appropriate backend?
 
-A) REST API Gateway + Lambda + WebSocket API
+A) ALB + ECS Service
 B) AppSync GraphQL + Subscription + Cognito User Pool
-C) ALB + ECS Service
+C) REST API Gateway + Lambda + WebSocket API
 D) GraphQL on Lambda + DynamoDB
 
 **Answer: B**
-Explanation: GraphQL lets the client declaratively request only the fields it needs, which resolves overfetch/underfetch. AppSync provides managed GraphQL + WebSocket subscriptions + Cognito integration in one service. A is not GraphQL, and the client would have to combine 4 calls itself. C does not determine any API style. D requires you to operate the GraphQL server yourself and to implement subscriptions. Trap: the keyword combination "GraphQL + real-time + mobile + Cognito" is almost always AppSync. Additional note: calling DynamoDB directly with an AppSync direct resolver eliminates Lambda cold starts.
+Explanation: GraphQL lets the client declaratively request only the fields it needs, which resolves overfetch/underfetch. AppSync provides managed GraphQL + WebSocket subscriptions + Cognito integration in one service. C is not GraphQL, and the client would have to combine 4 calls itself. A does not determine any API style. D requires you to operate the GraphQL server yourself and to implement subscriptions. Trap: the keyword combination "GraphQL + real-time + mobile + Cognito" is almost always AppSync. Additional note: calling DynamoDB directly with an AppSync direct resolver eliminates Lambda cold starts.
 
 ---
 
 **Question 2.** A payment processing queue — ordering guarantee + deduplication (to prevent processing the same payment twice) + up to 1,000 TPS. What is the most appropriate configuration?
 
-A) SQS Standard + idempotency in code
-B) SQS FIFO with content-based deduplication (High Throughput mode)
-C) Kinesis Data Streams (single shard)
-D) SNS Topic + Lambda
+A) SNS Topic + Lambda
+B) SQS Standard + idempotency in code
+C) SQS FIFO with content-based deduplication (High Throughput mode)
+D) Kinesis Data Streams (single shard)
 
-**Answer: B**
-Explanation: SQS FIFO guarantees ordering per MessageGroupId + 5-minute deduplication. The default is 300 TPS, but High Throughput mode expands partitions to allow 3,000+ TPS. Content-based deduplication removes duplicates automatically using a hash of the message body. A has no ordering guarantee (Standard is best-effort). C (Kinesis single shard) has a limit of 1 MB/s = 1,000 records/s, but its ack and visibility model is awkward for payment workflows, and it is an excessive tool for payments that need no reprocessing. D (SNS) is fan-out rather than a queue, so it is unsuitable. Trap: even SQS FIFO does not strictly guarantee "exactly-once" (5-minute dedup window). Application-level idempotency is recommended.
+**Answer: C**
+Explanation: SQS FIFO guarantees ordering per MessageGroupId + 5-minute deduplication. The default is 300 TPS, but High Throughput mode expands partitions to allow 3,000+ TPS. Content-based deduplication removes duplicates automatically using a hash of the message body. B has no ordering guarantee (Standard is best-effort). D (Kinesis single shard) has a limit of 1 MB/s = 1,000 records/s, but its ack and visibility model is awkward for payment workflows, and it is an excessive tool for payments that need no reprocessing. A (SNS) is fan-out rather than a queue, so it is unsuitable. Trap: even SQS FIFO does not strictly guarantee "exactly-once" (5-minute dedup window). Application-level idempotency is recommended.
 
 ---
 
 **Question 3.** One event is fanned out to 5 downstream consumers (analytics, CRM, shipping, notifications, audit), each processing at its own speed. Each downstream needs retry + isolation on failure. What is the most appropriate configuration?
 
-A) SNS Topic + 5 SQS subscriptions + a DLQ for each SQS
-B) Kinesis Data Streams + 5 Consumers
-C) 5 EventBridge Rules
-D) Lambda chain
+A) 5 EventBridge Rules
+B) SNS Topic + 5 SQS subscriptions + a DLQ for each SQS
+C) Lambda chain
+D) Kinesis Data Streams + 5 Consumers
 
-**Answer: A**
-Explanation: SNS is optimal for fan-out at very high throughput; with SQS subscriptions each downstream processes at its own polling speed, the visibility timeout prevents duplicate processing, and a DLQ isolates permanent failures. B (Kinesis) is for reprocessing and time-series analysis, and for a 5-way fan-out SNS is more suitable and cheaper. C (EventBridge) is also possible, but for simple fan-out with high throughput SNS has a lower unit price. D has high coupling. Trap: "diverse filters + external SaaS targets" is EventBridge; "simple fan-out + very high throughput" is SNS. Additional note: applying a FilterPolicy to an SNS subscription enables per-downstream filtering.
+**Answer: B**
+Explanation: SNS is optimal for fan-out at very high throughput; with SQS subscriptions each downstream processes at its own polling speed, the visibility timeout prevents duplicate processing, and a DLQ isolates permanent failures. D (Kinesis) is for reprocessing and time-series analysis, and for a 5-way fan-out SNS is more suitable and cheaper. A (EventBridge) is also possible, but for simple fan-out with high throughput SNS has a lower unit price. C has high coupling. Trap: "diverse filters + external SaaS targets" is EventBridge; "simple fan-out + very high throughput" is SNS. Additional note: applying a FilterPolicy to an SNS subscription enables per-downstream filtering.
 
 ---
 
 **Question 4.** Messages that fail processing are isolated permanently after 5 attempts so that operators can analyze them. What configuration should you use?
 
-A) A longer Visibility Timeout
-B) SQS DLQ + RedrivePolicy maxReceiveCount=5
-C) Long Polling
-D) Use a Delay Queue
+A) SQS DLQ + RedrivePolicy maxReceiveCount=5
+B) Use a Delay Queue
+C) A longer Visibility Timeout
+D) Long Polling
 
-**Answer: B**
-Explanation: DLQ + maxReceiveCount=5 automatically moves a message to the DLQ after 5 receive attempts. The DLQ is a separate SQS queue where operators analyze, reprocess, or delete messages. A is merely a processing-time lock, not permanent isolation. C makes polling more efficient and is not failure handling. D (Delay Queue) delays new messages (0-15 minutes). Trap: maxReceiveCount is the number of receives, not the number of processing failures. The count increases by 1 when a message is polled and then exceeds the visibility timeout. Additional note: once a fix is deployed after DLQ analysis, redrive sends messages back to the main queue (a console feature since 2021).
+**Answer: A**
+Explanation: DLQ + maxReceiveCount=5 automatically moves a message to the DLQ after 5 receive attempts. The DLQ is a separate SQS queue where operators analyze, reprocess, or delete messages. C is merely a processing-time lock, not permanent isolation. D makes polling more efficient and is not failure handling. B (Delay Queue) delays new messages (0-15 minutes). Trap: maxReceiveCount is the number of receives, not the number of processing failures. The count increases by 1 when a message is polled and then exceeds the visibility timeout. Additional note: once a fix is deployed after DLQ analysis, redrive sends messages back to the main queue (a console feature since 2021).
 
 ---
 
 **Question 5.** An advertising platform aggregates a clickstream in real time while retaining 7 days of raw data for ML training, with reprocessing possible. Two consumers must process simultaneously without affecting each other's latency.
 
-A) SQS
+A) SNS Topic
 B) Kinesis Data Streams + Enhanced Fan-Out (EFO)
-C) SNS Topic
+C) SQS
 D) EventBridge Pipes
 
 **Answer: B**
-Explanation: Kinesis supports reprocessing, multiple consumers, and 7-day retention. EFO gives each consumer a dedicated 2 MB/s per shard with a push model, reducing latency by 70%. The two consumers (a real-time aggregation Lambda and an S3 retention Firehose) run simultaneously without affecting each other's throughput. A (SQS) is single consumption and does not allow multiple consumers. C (SNS) has no retention or reprocessing. D is a single source → target pipe. Trap: "multiple consumers + reprocessing" is almost always Kinesis. The difference between EFO and standard consumers is frequently tested. Additional note: the shard retention period can be set from 24h (default) up to 365d.
+Explanation: Kinesis supports reprocessing, multiple consumers, and 7-day retention. EFO gives each consumer a dedicated 2 MB/s per shard with a push model, reducing latency by 70%. The two consumers (a real-time aggregation Lambda and an S3 retention Firehose) run simultaneously without affecting each other's throughput. C (SQS) is single consumption and does not allow multiple consumers. A (SNS) has no retention or reprocessing. D is a single source → target pipe. Trap: "multiple consumers + reprocessing" is almost always Kinesis. The difference between EFO and standard consumers is frequently tested. Additional note: the shard retention period can be set from 24h (default) up to 365d.
 
 ---
 
 **Question 6.** All messages are published to a single SNS Topic, and each subscriber should receive only a specific attribute (type=high). Without writing code.
 
-A) SNS Message Filtering (FilterPolicy)
-B) SQS Visibility Timeout
-C) EventBridge Archive
-D) Kinesis Sharding
+A) Kinesis Sharding
+B) SNS Message Filtering (FilterPolicy)
+C) SQS Visibility Timeout
+D) EventBridge Archive
 
-**Answer: A**
-Explanation: SNS Message Filtering specifies a FilterPolicy on the subscription so that it receives only matching messages. It supports patterns such as exact/prefix/anything-but/numeric/IP. It is managed with no code to write. B is a processing lock, not filtering. C is an EventBridge feature and unrelated to SNS. D is in the Kinesis domain. Trap: SNS filtering is based on message attributes (or on the message body, since 2020) and differs from EventBridge's rich JSON field matching. For simple filtering, SNS is the answer; for complex matching, EventBridge.
+**Answer: B**
+Explanation: SNS Message Filtering specifies a FilterPolicy on the subscription so that it receives only matching messages. It supports patterns such as exact/prefix/anything-but/numeric/IP. It is managed with no code to write. C is a processing lock, not filtering. D is an EventBridge feature and unrelated to SNS. A is in the Kinesis domain. Trap: SNS filtering is based on message attributes (or on the message body, since 2020) and differs from EventBridge's rich JSON field matching. For simple filtering, SNS is the answer; for complex matching, EventBridge.
 
 ---
 

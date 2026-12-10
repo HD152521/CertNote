@@ -285,12 +285,12 @@ S3는 단순한 파일 저장소처럼 보이지만, 내부적으로는 Dynamo �
 
 **문제 1.** S3 버킷에 저장된 민감한 데이터를 외부 협력사와 공유해야 한다. 협력사에게 버킷 접근 권한을 영구 부여하지 않으면서, 24시간 동안만 특정 파일을 다운로드할 수 있게 하려면?
 
-A) 버킷을 Public으로 설정하고 링크를 전달
-B) Presigned URL을 86400초(24시간) 만료로 발급
-C) 협력사 IAM 사용자를 생성하고 S3 GetObject 권한 부여
+A) Presigned URL을 86400초(24시간) 만료로 발급
+B) 협력사 IAM 사용자를 생성하고 S3 GetObject 권한 부여
+C) 버킷을 Public으로 설정하고 링크를 전달
 D) S3 Transfer Acceleration 활성화
 
-**정답: B**
+**정답: A**
 해설: Presigned URL은 IAM 자격증명으로 서명된 시간 제한 URL이다. 협력사에 영구 권한을 주지 않으면서 특정 파일에만 접근할 수 있다. 버킷 Public 설정은 영구적으로 모든 사람에게 접근을 허용한다. IAM 사용자 생성은 영구 자격증명을 부여하는 것이고, 나중에 회수를 잊으면 보안 문제가 된다. Transfer Acceleration은 업로드 가속용이다.
 
 ---
@@ -321,10 +321,10 @@ D) CloudFront → S3 → Lambda@Edge (썸네일) → DynamoDB + SNS
 
 **문제 4.** 규제 기관이 금융 거래 기록을 7년간 수정·삭제 불가 상태로 보관하도록 요구한다. AWS S3에서 root 계정을 포함한 누구도 데이터를 삭제할 수 없어야 한다. 어떻게 구성하는가?
 
-A) S3 Object Lock Governance Mode, Retention Period 7년
+A) S3 Bucket Policy: Deny s3:DeleteObject for all principals
 B) S3 Object Lock Compliance Mode, Retention Period 7년
 C) S3 Versioning + MFA Delete 활성화
-D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+D) S3 Object Lock Governance Mode, Retention Period 7년
 
 **정답: B**
 해설: Compliance Mode는 root 계정을 포함한 누구도 보유 기간 내에 객체를 삭제하거나 잠금을 해제할 수 없다. 규제 환경에서 법적 보관 요건을 충족한다. Governance Mode는 `s3:BypassGovernanceRetention` 권한을 가진 사용자가 잠금을 해제할 수 있어 "누구도 삭제 불가" 요건을 충족하지 못한다. Versioning + MFA Delete는 실수 삭제 방지이지 법적 WORM 요건과 다르다. Bucket Policy는 Policy 자체를 수정하면 우회 가능하다.
@@ -333,12 +333,12 @@ D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
 
 **문제 5.** 회사가 서울(ap-northeast-2) 리전 S3 버킷의 데이터를 도쿄(ap-northeast-1)에 DR용으로 복제한다. "99.99%의 객체가 15분 내에 복제된다"는 보장이 필요하다. 어떤 기능을 활성화해야 하는가?
 
-A) S3 Transfer Acceleration
-B) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
-C) S3 CRR + S3 Inventory
-D) S3 CRR + CloudFront
+A) S3 CRR + S3 Inventory
+B) S3 Transfer Acceleration
+C) S3 CRR + CloudFront
+D) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
 
-**정답: B**
+**정답: D**
 해설: CRR은 리전 간 복제 기능이고, RTC(Replication Time Control)는 99.99%의 객체를 15분 이내에 복제하는 SLA를 추가한다. RTC를 활성화하면 복제 진행 상황을 CloudWatch에서 모니터링할 수도 있다. Transfer Acceleration은 업로드 가속용이다. S3 Inventory는 버킷 내 객체 목록 리포트다. CloudFront는 CDN으로 복제와 무관하다.
 
 ---

@@ -335,12 +335,12 @@ The ultimate goal of network isolation is to "leave only the paths along which d
 
 **Question 1.** A Lambda function inside a VPC must privately access an S3 bucket without going through the internet. What is the most cost-effective method?
 
-A) Create an Interface Endpoint (PrivateLink) for S3  
-B) Create a Gateway Endpoint and add the S3 route to the route table  
+A) Connect to the S3 service VPC with VPC Peering  
+B) Create an Interface Endpoint (PrivateLink) for S3  
 C) Route out to S3 through a NAT Gateway  
-D) Connect to the S3 service VPC with VPC Peering  
+D) Create a Gateway Endpoint and add the S3 route to the route table  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: S3 and DynamoDB support the free Gateway Endpoint, and private access from inside the VPC is possible by adding the service route to the route table. An Interface Endpoint incurs hourly and data processing charges, so it is disadvantageous in cost for VPC-internal-only access, and S3 is not something you can Peer with a service VPC.
 
 ---
@@ -359,24 +359,24 @@ Explanation: A Gateway Endpoint is routing-based and VPC-internal only, so it ca
 
 **Question 3.** We want an S3 bucket holding sensitive data to be accessible only to requests that go through the corporate VPC endpoint. What is the most effective control?
 
-A) Allow only via a specific endpoint with the aws:SourceVpce condition in the bucket policy  
-B) Apply an ACL to the bucket to block anonymous access  
-C) Restrict the bucket inbound with a security group  
-D) Block the S3 IP ranges with a NACL  
+A) Restrict the bucket inbound with a security group  
+B) Block the S3 IP ranges with a NACL  
+C) Allow only via a specific endpoint with the aws:SourceVpce condition in the bucket policy  
+D) Apply an ACL to the bucket to block anonymous access  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: If you put a Deny condition in the bucket policy that rejects requests not coming through the specific VPC endpoint, direct access from the internet, console, or other accounts that does not go through that endpoint is denied, keeping the data inside the network boundary. S3 is not a target to which security groups or NACLs apply directly, and ACLs cannot express such network-origin-based constraints.
 
 ---
 
 **Question 4.** Even though an Interface Endpoint was created and Private DNS was turned on, traffic still goes out to the internet. What should be checked first?
 
-A) The Resource scope of the bucket policy  
-B) The VPC's enableDnsSupport and enableDnsHostnames attributes  
-C) The NAT Gateway's ephemeral port range  
-D) The rule number order of the NACL  
+A) The rule number order of the NACL  
+B) The Resource scope of the bucket policy  
+C) The VPC's enableDnsSupport and enableDnsHostnames attributes  
+D) The NAT Gateway's ephemeral port range  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: For Private DNS to resolve the service domain to the endpoint's private IP, both the VPC's DNS support and DNS hostnames attributes must be on. If these attributes are off, the domain resolves to a public IP and traffic flows over the internet path. Ephemeral ports or NACL order have nothing to do with the DNS resolution path.
 
 ---
@@ -384,23 +384,23 @@ Explanation: For Private DNS to resolve the service domain to the endpoint's pri
 **Question 5.** A SaaS provider wants to provide its service privately to many customers without exposing its entire VPC to the customers. What is the advantage of PrivateLink over VPC Peering?
 
 A) Data transfer costs are always cheaper than Peering  
-B) Only the single service endpoint the provider exposes is visible, the rest of the VPC is hidden, and there are no CIDR conflicts  
+B) It works only if the customer and provider CIDRs overlap  
 C) It automatically configures bidirectional routing, making management easy  
-D) It works only if the customer and provider CIDRs overlap  
+D) Only the single service endpoint the provider exposes is visible, the rest of the VPC is hidden, and there are no CIDR conflicts  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: With Peering, the entire CIDR of both VPCs is visible in both directions, so the exposure surface is large and it does not work if the CIDRs overlap. With PrivateLink, only the single service the provider exposes with an NLB is visible to the consumer and the rest of the provider VPC is completely hidden, and because it is an ENI approach using consumer VPC addresses, CIDR conflicts do not occur either.
 
 ---
 
 **Question 6.** In a "zero-internet VPC" with no internet path at all, we want to manage EC2 instances with Systems Manager. What configuration is needed?
 
-A) Temporarily open a NAT Gateway so the SSM Agent can communicate  
-B) Create Interface Endpoints for ssm, ssmmessages, ec2messages, and so on  
-C) An S3 Gateway Endpoint alone makes SSM work  
-D) Assign a public IP to the instance  
+A) Assign a public IP to the instance  
+B) An S3 Gateway Endpoint alone makes SSM work  
+C) Create Interface Endpoints for ssm, ssmmessages, ec2messages, and so on  
+D) Temporarily open a NAT Gateway so the SSM Agent can communicate  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: To use Systems Manager in a VPC with no internet path, you must privately connect the SSM-related service endpoints with Interface Endpoints. This way, patching and session management traffic flows only inside the AWS backbone. Opening a NAT or assigning a public IP recreates a data exfiltration path and goes against the isolation goal.
 
 ---

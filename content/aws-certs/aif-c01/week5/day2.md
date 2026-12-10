@@ -194,48 +194,48 @@ D) Amazon SageMaker Model Monitor
 
 **문제 2.** 생성형 AI 챗봇이 사용자 입력에 포함된 주민번호·카드번호를 마스킹하고, 욕설을 차단하며, "투자 종목 추천" 같은 특정 주제를 다루지 않게 하려 한다. 적절한 기능은?
 
-A) Amazon SageMaker Model Monitor  
-B) AWS CloudTrail  
-C) Amazon Bedrock Guardrails  
+A) AWS CloudTrail  
+B) Amazon Bedrock Guardrails  
+C) Amazon SageMaker Model Monitor  
 D) Amazon SageMaker Clarify  
 
-**정답: C**  
-해설: Bedrock Guardrails는 PII 필터(마스킹), 콘텐츠 필터(욕설 차단), 거부 주제(특정 주제 제한)를 한 정책으로 제공한다. A는 모델 품질 감시, B는 API 호출 감사 로깅, D는 편향·설명 도구로 이 요구사항과 맞지 않는다.
+**정답: B**  
+해설: Bedrock Guardrails는 PII 필터(마스킹), 콘텐츠 필터(욕설 차단), 거부 주제(특정 주제 제한)를 한 정책으로 제공한다. C는 모델 품질 감시, A는 API 호출 감사 로깅, D는 편향·설명 도구로 이 요구사항과 맞지 않는다.
 
 ---
 
 **문제 3.** Amazon SageMaker Model Monitor에 대한 설명으로 옳은 것은?
 
-A) 배포된 모델의 데이터 드리프트와 품질 저하를 감지해 경보를 보낸다  
-B) 문제를 감지하면 모델을 자동으로 재학습·재배포한다  
-C) 생성형 AI 출력의 유해 콘텐츠를 차단하는 도구다  
-D) AWS AI 서비스의 한계를 공개하는 문서다  
+A) 문제를 감지하면 모델을 자동으로 재학습·재배포한다  
+B) 배포된 모델의 데이터 드리프트와 품질 저하를 감지해 경보를 보낸다  
+C) AWS AI 서비스의 한계를 공개하는 문서다  
+D) 생성형 AI 출력의 유해 콘텐츠를 차단하는 도구다  
 
-**정답: A**  
-해설: Model Monitor는 배포된 엔드포인트의 데이터 품질·모델 품질·편향 드리프트를 감시하고 CloudWatch로 경보를 보낸다. B는 자동 재학습까지 하지 않으며(사람이 결정), C는 Guardrails, D는 AI Service Cards의 역할이라 틀렸다.
+**정답: B**  
+해설: Model Monitor는 배포된 엔드포인트의 데이터 품질·모델 품질·편향 드리프트를 감시하고 CloudWatch로 경보를 보낸다. A는 자동 재학습까지 하지 않으며(사람이 결정), D는 Guardrails, C는 AI Service Cards의 역할이라 틀렸다.
 
 ---
 
 **문제 4.** AWS AI Service Cards의 주된 목적은?
 
-A) 모델 학습 속도를 높이는 것  
-B) AWS AI 서비스의 권장 용도·한계·공정성 고려사항을 공개해 투명성을 제공하는 것  
+A) AWS AI 서비스의 권장 용도·한계·공정성 고려사항을 공개해 투명성을 제공하는 것  
+B) 모델의 편향을 자동으로 제거하는 것  
 C) 개인정보를 암호화하는 것  
-D) 모델의 편향을 자동으로 제거하는 것  
+D) 모델 학습 속도를 높이는 것  
 
-**정답: B**  
-해설: AI Service Cards는 서비스의 의도된 용도, 설계상의 선택, 한계, 책임 있는 사용 가이드를 공개하는 투명성 문서다. A는 성능과 무관하고, C는 암호화 기능이 아니며, D처럼 편향을 자동 제거하지도 않는다(투명성 정보 제공이 목적).
+**정답: A**  
+해설: AI Service Cards는 서비스의 의도된 용도, 설계상의 선택, 한계, 책임 있는 사용 가이드를 공개하는 투명성 문서다. D는 성능과 무관하고, C는 암호화 기능이 아니며, B처럼 편향을 자동 제거하지도 않는다(투명성 정보 제공이 목적).
 
 ---
 
 **문제 5.** 책임 있는 AI 원칙과 이를 지원하는 AWS 도구의 연결이 올바른 것은?
 
-A) 투명성 - Amazon Bedrock Guardrails  
-B) 편향·설명가능성 - Amazon SageMaker Clarify  
-C) 안전성 - AWS AI Service Cards  
-D) 운영 감시 - Amazon Bedrock Guardrails  
+A) 운영 감시 - Amazon Bedrock Guardrails  
+B) 안전성 - AWS AI Service Cards  
+C) 편향·설명가능성 - Amazon SageMaker Clarify  
+D) 투명성 - Amazon Bedrock Guardrails  
 
-**정답: B**  
-해설: SageMaker Clarify는 편향 측정과 설명가능성을 함께 지원한다. A는 투명성에 AI Service Cards가 맞고, C는 안전성에 Guardrails가 맞으며, D는 운영 감시에 Model Monitor가 맞으므로 모두 짝이 어긋났다.
+**정답: C**  
+해설: SageMaker Clarify는 편향 측정과 설명가능성을 함께 지원한다. D는 투명성에 AI Service Cards가 맞고, B는 안전성에 Guardrails가 맞으며, A는 운영 감시에 Model Monitor가 맞으므로 모두 짝이 어긋났다.
 
 ---

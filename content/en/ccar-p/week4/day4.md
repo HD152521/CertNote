@@ -48,12 +48,12 @@
 
 **Question 1.** From a multi-tenancy perspective, what matters most in authorization design for a remote MCP server?
 
-A) Issuing tokens at the organization level only is enough  
-B) Issuing tokens with permission scope distinguished per user  
+A) Issuing tokens with permission scope distinguished per user  
+B) Authorization needs to be set up only once and never checked again  
 C) Giving all users tokens of the same scope is the simplest and safest  
-D) Authorization needs to be set up only once and never checked again  
+D) Issuing tokens at the organization level only is enough  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If you use only organization-level tokens, the permission boundary can collapse even between users in the same organization. Tokens must be issued with permission scope distinguished per user.
 
 ---
@@ -61,11 +61,11 @@ Explanation: If you use only organization-level tokens, the permission boundary 
 **Question 2.** What is the biggest risk of issuing a token with a broader scope than necessary?
 
 A) Response speed slows down  
-B) If the token leaks, the damage is that much larger  
-C) Authorization server discovery becomes unnecessary  
-D) More audit logs pile up  
+B) More audit logs pile up  
+C) If the token leaks, the damage is that much larger  
+D) Authorization server discovery becomes unnecessary  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The broader a token's scope, the broader the range accessible if that token leaks. Following the principle of least privilege, grant only the scope that is needed.
 
 ---
@@ -85,9 +85,9 @@ Explanation: If existing tokens stay valid after permissions change, someone who
 **Question 4.** What is the correct way to handle tokens in audit logs?
 
 A) Leave the full token value in the log as is  
-B) Do not leave the token value; record only "who called what and when"  
-C) Do not keep logs  
+B) Do not keep logs  
+C) Do not leave the token value; record only "who called what and when"  
 D) Share the token value by plaintext email in place of a record  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If the token value itself is left in logs, the token leaks along with the logs when they leak. Record only the caller and the action, not the token value.

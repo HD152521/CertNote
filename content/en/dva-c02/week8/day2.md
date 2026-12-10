@@ -388,40 +388,40 @@ Explanation: The key is that ApplicationStop runs the **script from the previous
 
 **Question 4.** You want to configure a Blue-Green deployment with CodeDeploy for an ECS service. Which is NOT a required prerequisite?
 
-A) 2 ALB Target Groups
-B) Set the ECS service's deploymentController.type to CODE_DEPLOY
-C) Install the CodeDeploy Agent on the ECS containers
-D) Specify the TaskDefinition and LoadBalancerInfo in appspec.json
+A) Set the ECS service's deploymentController.type to CODE_DEPLOY
+B) Install the CodeDeploy Agent on the ECS containers
+C) Specify the TaskDefinition and LoadBalancerInfo in appspec.json
+D) 2 ALB Target Groups
 
-**Answer: C**
+**Answer: B**
 
-Explanation: ECS **does not need the CodeDeploy Agent**. The ECS service handles the task definition change and the target group switch, and CodeDeploy takes charge of that orchestration. The Agent is needed only for EC2/on-premises deployments. A) Blue-Green by definition needs two environments (target groups). B) You must change the deployment controller to CODE_DEPLOY for CodeDeploy to operate the ECS service (the default is ECS rolling). D) appspec.json holds the information by which CodeDeploy connects ECS and the ALB. "Install the Agent on ECS" is always a wrong answer.
+Explanation: ECS **does not need the CodeDeploy Agent**. The ECS service handles the task definition change and the target group switch, and CodeDeploy takes charge of that orchestration. The Agent is needed only for EC2/on-premises deployments. D) Blue-Green by definition needs two environments (target groups). A) You must change the deployment controller to CODE_DEPLOY for CodeDeploy to operate the ECS service (the default is ECS rolling). C) appspec.json holds the information by which CodeDeploy connects ECS and the ALB. "Install the Agent on ECS" is always a wrong answer.
 
 ---
 
 **Question 5.** During an In-Place deployment to an EC2 fleet of 100 instances, the CloudWatch Alarm `ErrorRate > 5%` fires. What setting is required for automatic rollback to work?
 
-A) Include DEPLOYMENT_STOP_ON_ALARM in the DeploymentGroup's AutoRollbackConfiguration.Events
+A) Add alarm permissions to the S3 bucket policy
 B) Create a Lambda function to stop manually when the alarm fires
 C) Change the ASG's termination policy
-D) Add alarm permissions to the S3 bucket policy
+D) Include DEPLOYMENT_STOP_ON_ALARM in the DeploymentGroup's AutoRollbackConfiguration.Events
 
-**Answer: A**
+**Answer: D**
 
-Explanation: CodeDeploy stops the deployment when a CloudWatch Alarm registered in AlarmConfiguration goes into the ALARM state, and if `DEPLOYMENT_STOP_ON_ALARM` is in AutoRollbackConfiguration.Events, it automatically rolls back to the previous revision. Both settings must be enabled for real automatic rollback. B) A manual Lambda is not automatic. C) The ASG termination policy is the priority for terminating instances and is unrelated to this question. D) S3 permissions are irrelevant. If "alarm during deployment → automatic rollback" appears on the exam, this combination of two settings is the answer.
+Explanation: CodeDeploy stops the deployment when a CloudWatch Alarm registered in AlarmConfiguration goes into the ALARM state, and if `DEPLOYMENT_STOP_ON_ALARM` is in AutoRollbackConfiguration.Events, it automatically rolls back to the previous revision. Both settings must be enabled for real automatic rollback. B) A manual Lambda is not automatic. C) The ASG termination policy is the priority for terminating instances and is unrelated to this question. A) S3 permissions are irrelevant. If "alarm during deployment → automatic rollback" appears on the exam, this combination of two settings is the answer.
 
 ---
 
 **Question 6.** You configured the original ASG to be **terminated after 5 minutes** following a CodeDeploy Blue-Green deployment. What is the meaning of those 5 minutes?
 
 A) The time for the new ASG to warm up
-B) A safety net for fast rollback (the original ASG is alive, so just swapping back returns immediately)
+B) A cooldown for instance cost optimization
 C) The time to wait for the DNS TTL to expire
-D) A cooldown for instance cost optimization
+D) A safety net for fast rollback (the original ASG is alive, so just swapping back returns immediately)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The option of keeping the original ASG for a period after the swap completes in a Blue-Green deployment acts as a **fast rollback safety net**. If a problem is found within 5 minutes, you can return immediately without reprovisioning instances, simply by pointing the ALB listener rule back to the original target group. After 5 minutes the original instances are terminated, and from then on rolling back requires launching new instances. A) Warmup happens before the swap. C) The ALB handles DNS TTL on its own. D) Cooldown is an ASG scaling policy term and is unrelated. On the exam, the meaning of "Blue-Green termination wait time" is the answer.
+Explanation: The option of keeping the original ASG for a period after the swap completes in a Blue-Green deployment acts as a **fast rollback safety net**. If a problem is found within 5 minutes, you can return immediately without reprovisioning instances, simply by pointing the ALB listener rule back to the original target group. After 5 minutes the original instances are terminated, and from then on rolling back requires launching new instances. A) Warmup happens before the swap. C) The ALB handles DNS TTL on its own. B) Cooldown is an ASG scaling policy term and is unrelated. On the exam, the meaning of "Blue-Green termination wait time" is the answer.
 
 ---
 

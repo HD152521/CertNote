@@ -466,24 +466,24 @@ ECS 배포 자동화에서는 두 배포 모드의 파일 형식 차이가 갈�
 
 **문제 1.** ECS Blue/Green 배포에서 CodeBuild가 출력해야 하는 파일 조합은?
 
-A) imagedefinitions.json만
-B) taskdef.json + appspec.yaml + imageDetail.json (이미지 URI는 taskdef.json에 `<IMAGE1_NAME>` 플레이스홀더)
+A) taskdef.json + appspec.yaml + imageDetail.json (이미지 URI는 taskdef.json에 `<IMAGE1_NAME>` 플레이스홀더)
+B) template.yaml + parameters.json
 C) buildspec.yml + Dockerfile
-D) template.yaml + parameters.json
+D) imagedefinitions.json만
 
-**정답: B**
+**정답: A**
 해설: Blue/Green 배포(CodeDeploy ECS Provider)는 세 파일이 필요하다. `taskdef.json`에서 컨테이너 이미지 URI 자리에 `<IMAGE1_NAME>` 플레이스홀더를 사용하고, `imageDetail.json`에 실제 이미지 URI를 담는다. `appspec.yaml`은 CodeDeploy 배포 훅(BeforeInstall, AfterInstall 등)과 ALB 설정을 정의한다. Rolling 배포는 `imagedefinitions.json` 하나만 필요하다.
 
 ---
 
 **문제 2.** ECS Service Auto Scaling에서 "평일 오전 9시에 최소 Task 수를 10개로, 오후 6시에 다시 2개로 줄이는" 요구사항을 구현하는 방법은?
 
-A) CloudWatch Alarm으로 시간별 알람 생성
-B) Application Auto Scaling의 Scheduled Action으로 cron 스케줄 설정
-C) Lambda를 매시간 실행해 update-service 호출
-D) ECS Service의 desiredCount를 매일 수동 변경
+A) ECS Service의 desiredCount를 매일 수동 변경
+B) Lambda를 매시간 실행해 update-service 호출
+C) Application Auto Scaling의 Scheduled Action으로 cron 스케줄 설정
+D) CloudWatch Alarm으로 시간별 알람 생성
 
-**정답: B**
+**정답: C**
 해설: Scheduled Action이 이 요구사항의 정확한 도구다. `cron(0 0 * * MON-FRI *)` (UTC 00:00 = KST 09:00)에 MinCapacity=10, `cron(0 9 * * MON-FRI *)` (UTC 09:00 = KST 18:00)에 MinCapacity=2. Target Tracking과 Scheduled Action을 함께 사용하면 Scheduled Action이 MinCapacity를 높여서 최소 Task 수를 보장하고, Target Tracking이 그 위에서 실제 부하에 맞게 추가 스케일링을 담당한다.
 
 ---
@@ -503,11 +503,11 @@ D) 모두 On-Demand
 **문제 4.** ECS Exec로 실행 중인 컨테이너에 접속하려 할 때 "ExecuteCommandAgent is not running" 오류가 발생한다. 가장 가능성 높은 원인은?
 
 A) Task Role에 권한이 없다
-B) enableExecuteCommand가 Task Definition에 설정됐지만, Service를 --enable-execute-command와 함께 업데이트하지 않았거나 --force-new-deployment로 새 Task를 생성하지 않았다
-C) VPC 엔드포인트가 없다
-D) ECS 클러스터 버전이 낮다
+B) ECS 클러스터 버전이 낮다
+C) enableExecuteCommand가 Task Definition에 설정됐지만, Service를 --enable-execute-command와 함께 업데이트하지 않았거나 --force-new-deployment로 새 Task를 생성하지 않았다
+D) VPC 엔드포인트가 없다
 
-**정답: B**
+**정답: C**
 해설: ECS Exec Agent는 Task가 시작될 때 초기화된다. Service에 enableExecuteCommand를 설정해도 이미 실행 중인 기존 Task에는 적용되지 않는다. `--force-new-deployment`로 기존 Task를 교체해 새 Task가 ECS Exec Agent와 함께 시작되도록 해야 한다. Task Definition에 enableExecuteCommand가 없거나(이것도 확인 필요), Task Role에 ssmmessages 권한이 없는 경우도 원인이 될 수 있지만, "Agent is not running"이라는 특정 오류는 새 Task가 아직 생성되지 않은 경우에 자주 나타난다.
 
 ---
@@ -526,25 +526,25 @@ D) enableExecuteCommand
 
 **문제 6.** 같은 이미지 태그(`latest`)로 새 버전을 ECR에 push했는데 ECS Service가 자동으로 업데이트되지 않는다. 수동으로 강제 업데이트하는 명령은?
 
-A) aws ecs update-service --task-definition :latest
-B) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+A) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+B) aws ecs update-service --task-definition :latest
 C) aws ecs start-task
 D) aws ecs run-task
 
-**정답: B**
+**정답: A**
 해설: `--force-new-deployment`는 Task Definition 변경 없이 ECS Service가 새 Task를 시작하게 강제한다. 새 Task가 시작될 때 이미지를 다시 pull하므로 ECR에 새로 push된 `latest` 이미지가 사용된다. 이 방식은 IMMUTABLE 태그 원칙에 반하지만(같은 태그로 다른 이미지를 사용하므로), 태그 변경 없이 빠른 핫픽스 배포가 필요한 긴급 상황에 사용된다. 장기적으로는 commit SHA 기반 태그를 사용하는 것이 권장된다.
 
 ---
 
 **문제 7.** ECS Fargate Spot Task가 갑자기 회수될 때 결제 트랜잭션 손실을 방지하는 설계는?
 
-A) Fargate Spot 대신 On-Demand만 사용
-B) SIGTERM 수신 시 새 요청 거부 + 진행 중인 트랜잭션 완료 후 종료하는 graceful shutdown 로직 구현 + DB 트랜잭션은 ACID 보장으로 자동 롤백
-C) Task 종료 전 데이터를 로컬 디스크에 저장
-D) CloudWatch Events로 Spot 회수 감지 후 수동 복구
+A) CloudWatch Events로 Spot 회수 감지 후 수동 복구
+B) Fargate Spot 대신 On-Demand만 사용
+C) SIGTERM 수신 시 새 요청 거부 + 진행 중인 트랜잭션 완료 후 종료하는 graceful shutdown 로직 구현 + DB 트랜잭션은 ACID 보장으로 자동 롤백
+D) Task 종료 전 데이터를 로컬 디스크에 저장
 
-**정답: B**
-해설: Fargate Spot 회수 2분 전 SIGTERM이 ECS Agent를 통해 컨테이너에 전달된다. 애플리케이션이 SIGTERM을 처리해서 (1) 새 HTTP 요청에 503 응답 → 로드 밸런서가 다른 Task로 라우팅, (2) 진행 중인 트랜잭션 최대 25초(stopTimeout 30초 - 5초 마진) 동안 완료 대기, (3) DB 트랜잭션은 RDBMS의 ACID 보장으로 완료되거나 자동 롤백된다. 로컬 디스크(C)는 Task 종료 시 사라지므로 영속성이 없다.
+**정답: C**
+해설: Fargate Spot 회수 2분 전 SIGTERM이 ECS Agent를 통해 컨테이너에 전달된다. 애플리케이션이 SIGTERM을 처리해서 (1) 새 HTTP 요청에 503 응답 → 로드 밸런서가 다른 Task로 라우팅, (2) 진행 중인 트랜잭션 최대 25초(stopTimeout 30초 - 5초 마진) 동안 완료 대기, (3) DB 트랜잭션은 RDBMS의 ACID 보장으로 완료되거나 자동 롤백된다. 로컬 디스크(D)는 Task 종료 시 사라지므로 영속성이 없다.
 
 ---
 

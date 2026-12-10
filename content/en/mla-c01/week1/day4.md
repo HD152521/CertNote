@@ -248,11 +248,11 @@ In the next post, we wrap up Week 1 with a comprehensive review of the ML fundam
 **Question 1.** SageMaker Studio's core cost advantage over traditional notebook instances is?
 
 A) It's free  
-B) Compute and storage are separated — code stored in EFS permanently, instances attached only at runtime  
-C) Unlimited GPU is always provided  
-D) Training runs on your local PC  
+B) Unlimited GPU is always provided  
+C) Training runs on your local PC  
+D) Compute and storage are separated — code stored in EFS permanently, instances attached only at runtime  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Studio separates code (permanently on EFS) from execution (on-demand kernels), so you only rent expensive GPU when actually computing. Code in CPU, switch to GPU kernel for training, shut down unused kernels. Not free, not unlimited GPU, and training runs on SageMaker-managed instances, not locally.
 
 ---
@@ -260,11 +260,11 @@ Explanation: Studio separates code (permanently on EFS) from execution (on-deman
 **Question 2.** You want data scientists to have only training permission and ML engineers to have deployment permission in SageMaker Studio. How to implement this?
 
 A) Create two separate domains  
-B) Map different IAM roles to different user profiles within the same domain  
-C) Grant all users the same admin role  
-D) Separate VPCs  
+B) Grant all users the same admin role  
+C) Separate VPCs  
+D) Map different IAM roles to different user profiles within the same domain  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Within one domain, map different IAM roles to different user profiles to separate permissions. One domain per team usually suffices; no need to multiply domains for permission separation. Identical admin roles violate least-privilege. VPC separation is network isolation, not user-level permission separation.
 
 ---
@@ -272,23 +272,23 @@ Explanation: Within one domain, map different IAM roles to different user profil
 **Question 3.** Why are SageMaker Training Job costs charged only for training time?
 
 A) Training instances are always on  
-B) SageMaker automatically terminates instances when training ends  
+B) Training runs directly in user profiles  
 C) Training is free  
-D) Training runs directly in user profiles  
+D) SageMaker automatically terminates instances when training ends  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Training jobs spin up instances, run training, save artifacts to S3, then auto-terminate — so GPU costs are charged only for training time. Always-on is characteristic of real-time inference endpoints, not training. Training isn't free, and user profiles don't execute compute themselves.
 
 ---
 
 **Question 4.** "Once a day, batch-score all customers on churn prediction" — which inference option fits best?
 
-A) Real-time endpoint  
-B) Batch Transform  
-C) Asynchronous inference  
-D) Always-on GPU server  
+A) Always-on GPU server  
+B) Asynchronous inference  
+C) Real-time endpoint  
+D) Batch Transform  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Batch-scoring bulk data with termination after completion is Batch Transform — no persistent endpoint needed, cost-efficient. Real-time endpoints need constant availability and ongoing costs. Asynchronous inference is for single large jobs with long processing. Always-on GPU servers waste idle costs.
 
 ---
@@ -296,11 +296,11 @@ Explanation: Batch-scoring bulk data with termination after completion is Batch 
 **Question 5.** To solve a binary classification problem on tabular data with SageMaker built-in algorithms, the most standard default choice is?
 
 A) K-Means  
-B) XGBoost  
+B) DeepAR  
 C) PCA  
-D) DeepAR  
+D) XGBoost  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For tabular classification·regression, XGBoost is the standard built-in baseline. K-Means is clustering (unsupervised), PCA is dimensionality reduction, DeepAR is time-series forecasting — all different purposes than tabular classification.
 
 ---

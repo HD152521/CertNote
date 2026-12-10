@@ -70,22 +70,22 @@ Explanation: Route choice is directly determined by non-functional requirements 
 
 **Question 2.** What is the correct way to reflect differences in feature availability by route in a design document?
 
-A) Pin a feature list researched once permanently and never re-check it  
-B) Check in the official documentation at the time of choice, and leave the basis for the choice together with the date checked  
+A) Check in the official documentation at the time of choice, and leave the basis for the choice together with the date checked  
+B) Assume the features of the two routes are always identical  
 C) Feature availability is not important, so do not consider it at all  
-D) Assume the features of the two routes are always identical  
+D) Pin a feature list researched once permanently and never re-check it  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Differences in feature availability change often, so recording the date checked and the basis together at the time of choice leaves a reference point for later review.
 
 ---
 
 **Question 3.** When an organization already has a company-wide contract and billing arrangement with a particular cloud provider, what should be considered in the route choice?
 
-A) This situation has nothing to do with route choice  
-B) Going through the cloud provider may be advantageous for integrating billing and governance  
-C) You must use the direct API  
-D) Choose only the cheapest route, regardless of the existing contract  
+A) You must use the direct API  
+B) Choose only the cheapest route, regardless of the existing contract  
+C) This situation has nothing to do with route choice  
+D) Going through the cloud provider may be advantageous for integrating billing and governance  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If an existing billing and governance arrangement exists, going through the cloud provider may be advantageous in integration cost and management. This is a factor to judge comprehensively together with other requirements such as data residency.

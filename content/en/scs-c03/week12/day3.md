@@ -317,12 +317,12 @@ That is why answer options of the form **"people follow the procedure," "check i
 
 **Question 1.** Due to regulatory requirements, the organization must solely own and control the key material (a dedicated FIPS 140-2 Level 3 HSM), encrypt S3 with that key, and audit key usage. What is the most appropriate combination?
 
-A) SSE-S3 + default key + Macie  
-B) A CMK in a CloudHSM-backed KMS custom key store + S3 SSE-KMS + auditing KMS API calls with CloudTrail  
-C) Use only SSE-C (customer-provided keys)  
-D) AWS managed key + automatic rotation  
+A) A CMK in a CloudHSM-backed KMS custom key store + S3 SSE-KMS + auditing KMS API calls with CloudTrail  
+B) SSE-S3 + default key + Macie  
+C) AWS managed key + automatic rotation  
+D) Use only SSE-C (customer-provided keys)  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: To solely own key material in a dedicated, single-tenant FIPS 140-2 Level 3 HSM, use a KMS custom key store backed by CloudHSM, apply SSE-KMS to S3 with that KMS key, and audit Decrypt/GenerateDataKey calls with CloudTrail. With SSE-S3, AWS manages the keys, so you do not own them. SSE-C is weak for controlling key delivery and auditing key use, and an AWS managed key does not meet the key policy control or dedicated HSM requirements.
 
 ---
@@ -330,11 +330,11 @@ Explanation: To solely own key material in a dedicated, single-tenant FIPS 140-2
 **Question 2.** What is the name of the approach in which KMS issues data keys instead of directly encrypting large S3 objects, and why is it used?
 
 A) Symmetric key rotation — cost savings  
-B) Envelope encryption — KMS encrypts the data key (DEK) with the master key, and the actual data is encrypted locally with the plaintext DEK, so large data is not sent to KMS while KMS still controls the key  
-C) Client-side hashing — ensuring integrity  
-D) TLS tunneling — transport protection  
+B) TLS tunneling — transport protection  
+C) Envelope encryption — KMS encrypts the data key (DEK) with the master key, and the actual data is encrypted locally with the plaintext DEK, so large data is not sent to KMS while KMS still controls the key  
+D) Client-side hashing — ensuring integrity  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: KMS uses envelope encryption. GenerateDataKey returns a plaintext DEK and an encrypted DEK; the data is encrypted outside KMS with the plaintext DEK, and the encrypted DEK is stored with it. The KMS key never leaves KMS unencrypted, so you keep control of the key without sending large volumes of data to KMS. The other options have nothing to do with how KMS encrypts data.
 
 ---
@@ -354,35 +354,35 @@ Explanation: A preventive control that makes the action impossible is an SCP tha
 **Question 4.** We want to deny plaintext HTTP access to an S3 bucket and allow only TLS. What is the correct method?
 
 A) Set the bucket to public  
-B) Add a condition to the bucket policy that Denies when `aws:SecureTransport` is false  
-C) Block port 80 with a NACL  
-D) Turning on only SSE-KMS automatically enforces TLS  
+B) Turning on only SSE-KMS automatically enforces TLS  
+C) Add a condition to the bucket policy that Denies when `aws:SecureTransport` is false  
+D) Block port 80 with a NACL  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The standard way to enforce encryption in transit (TLS) is a bucket policy that denies requests where the `aws:SecureTransport` condition is false. Making the bucket public does the opposite, a network ACL only filters traffic of your own VPC subnets and cannot control how other clients reach S3, and SSE-KMS is encryption at rest, which is separate from protection in transit.
 
 ---
 
 **Question 5.** We want to quickly build a landing zone where standard guardrails (logging, encryption, Region restriction) are automatically applied to newly added accounts as well. What is the most appropriate service?
 
-A) Manually configure Config and SCPs in each account  
-B) AWS Control Tower — automatically apply controls to new accounts with a landing zone, guardrails, and Account Factory  
-C) Use only CloudFormation StackSets  
-D) Use only IAM Identity Center  
+A) Use only IAM Identity Center  
+B) Manually configure Config and SCPs in each account  
+C) AWS Control Tower — automatically apply controls to new accounts with a landing zone, guardrails, and Account Factory  
+D) Use only CloudFormation StackSets  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Control Tower provides a multi-account landing zone, preventive and detective controls (guardrails), and Account Factory, so standard controls are applied to new accounts automatically. Manual configuration causes drift and omissions, StackSets is a deployment tool rather than a guardrail framework, and IAM Identity Center handles access management and does not replace a governance landing zone.
 
 ---
 
 **Question 6.** You mistakenly requested deletion of a KMS CMK and then realized that data encrypted with that key still remains. What is the correct action to prevent data loss?
 
-A) Immediately create a new key and replace it with the same ID  
-B) Key deletion has a 7 to 30 day waiting period, so cancel the deletion within that period and re-enable the key  
-C) Give up, since the data cannot be recovered  
-D) Modify the IAM policy  
+A) Give up, since the data cannot be recovered  
+B) Modify the IAM policy  
+C) Immediately create a new key and replace it with the same ID  
+D) Key deletion has a 7 to 30 day waiting period, so cancel the deletion within that period and re-enable the key  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: KMS key deletion is not immediate: there is a waiting period of 7 to 30 days, during which you can cancel it. While deletion is pending the key cannot be used, and after cancellation it is in the Disabled state, so you must enable it again. You cannot create a new key with the same key ID, there is no need to give up during the waiting period, and editing IAM policies does not affect the deletion schedule. The waiting period is the safeguard against mistakes.
 
 ---

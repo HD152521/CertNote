@@ -189,7 +189,7 @@ Three value points:
 
 > 💡 **Related Theory**: mTLS trust model uses **PKI (Public Key Infrastructure)** X.509 cert chain validation. CA roots trust at top; issued certs beneath carry CA signature proving authenticity. Private CAs within company: ACM Private CA (AWS), HashiCorp Vault, Google CA (GCP). Short cert lifetime concept mirrors SPIFFE/SPIRE (CNCF) same direction; auto-rotation eliminates manual key management burden.
 
-> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ending on 2026-09-30 is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
+> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ended on 2026-09-30, which is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
 
 ## Canary Deployment — Weighted Routing and CodeDeploy Blue/Green
 
@@ -265,6 +265,34 @@ GCP early-adopted Istio as managed mesh standard (Anthos Service Mesh). AWS buil
 
 > 🔍 **Deeper Dive**: Service Mesh Interface (SMI) was K8s SIG's attempted mesh standard API; 2023 archived. Standardization attempt failed because Istio became de facto standard, making abstract layers unnecessary. Cloud-native ecosystem "standardization" often happens via one implementation's de facto dominance, not abstract standards. K8s itself follows this pattern, as does Envoy.
 
+## VPC Lattice — Tying Cross-Account, Cross-VPC Service Communication Into a Service Network (New in SAP-C03)
+
+**Definition**: Amazon VPC Lattice is a fully managed application networking service for connecting, securing, and monitoring the services and resources of an application. It works within a single VPC or across multiple VPCs in one or more accounts. The official comparison page added it to Task 1.1 as "design service mesh architectures (for example, Amazon VPC Lattice, Amazon ECS Service Connect)".
+
+**Key components**
+
+| Component | Role |
+|---|---|
+| Service | An independently deployable unit made of listeners, rules, and target groups |
+| Target group | Targets can be EC2 instances, IP addresses, Lambda functions, Application Load Balancers, ECS tasks, and Kubernetes Pods |
+| Service network | A logical boundary for services and resource configurations. Associating a VPC lets clients in it reach the services |
+| Resource configuration + resource gateway | Share resources such as an RDS database, an IP address, or a domain name through the service network |
+| Auth policy | Fine-grained access control attached to a service or to the service network |
+
+**Exam scenario**: Several teams run microservices (a mix of EC2, ECS, EKS, and Lambda) in different accounts and VPCs. The VPC CIDRs overlap, and service-to-service calls must be authorized with IAM. The answer that avoids a full peering mesh or hand-built Transit Gateway routing is VPC Lattice. The official documentation states that VPC Lattice supports overlapping CIDRs.
+
+**Selection criteria**
+- You want discovery, authorization, and observability for service-to-service (L7) calls in one place: service network plus auth policies
+- Auth policies attach at two layers: the service network (broad scope, network administrator) and the service (narrow scope, service owner). Security groups attach to the association between a VPC and the service network
+- To reach it from on premises, create a VPC endpoint of type service network (powered by PrivateLink) and connect over Direct Connect or VPN
+- Clients reach VPC Lattice through DNS resolved by the Route 53 Resolver, and Availability Zone affinity returns an IP in the client's own AZ first. VPC Lattice charges no inter-AZ data transfer
+- Pricing is based on the time a service is provisioned, the data transferred through it, and the number of requests
+
+**Traps**
+- Auth policies are not supported on resource configurations, and a service network's auth policy does not apply to them either. If a question tries to protect a shared RDS database with an IAM auth policy, that option is wrong
+- VPC Lattice target groups resemble Elastic Load Balancing target groups but are not interchangeable
+- It is not a universal replacement. If the goal is full L3/L4 connectivity between networks, choose Transit Gateway or peering instead
+
 ## Summary
 
 Service mesh moves microservice comms' cross-cutting concerns (auth, retries, observability, encryption) to sidecar proxies. AWS offers **Cloud Map (registry) / ECS Service Connect (ECS standard mesh) / App Mesh (full mesh)**; each responsibility differs. App Mesh EOL announced; new adoption checks Istio and Service Connect as standard, but SAP exams still accept App Mesh at test authoring.
@@ -277,73 +305,73 @@ Tomorrow synthesizes Week 7 with 12-scenario questions. Knowledge accumulated—
 
 **Question 1.** A fintech runs 30 microservices on ECS Fargate. It must satisfy all of the following. (1) mTLS for all communication. (2) A 5% traffic canary for new versions. (3) A circuit breaker per service. Which tool should it use?
 
-A) ALB Weighted Target Group + ACM Public Certificate
-B) AWS App Mesh + ACM Private CA
-C) Cloud Map only
-D) Route 53 Weighted Routing
+A) Route 53 Weighted Routing
+B) Cloud Map only
+C) ALB Weighted Target Group + ACM Public Certificate
+D) AWS App Mesh + ACM Private CA
 
-**Answer: B**
-Explanation: Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. A: ACM Public external-domain-only, ALB lacks circuit breaker. C: discovery only, no mesh features. D: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh support ended on 2026-09-30, so new adoption uses alternatives such as EKS + Istio; SAP exams ask era-correct answers.
+**Answer: D**
+Explanation: Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. C: ACM Public external-domain-only, ALB lacks circuit breaker. B: discovery only, no mesh features. A: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh support ended on 2026-09-30, so new adoption uses alternatives such as EKS + Istio; SAP exams ask era-correct answers.
 
 ---
 
 **Question 2.** Which option automatically provides simple discovery, retries, and CloudWatch metrics between microservices in an ECS Cluster, with minimal operational burden?
 
-A) AWS App Mesh
+A) Cloud Map + manual client LB
 B) ECS Service Connect
-C) Cloud Map + manual client LB
+C) AWS App Mesh
 D) ALB per Service
 
 **Answer: B**
-Explanation: Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. A: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). C: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
+Explanation: Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. C: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). A: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
 
 ---
 
 **Question 3.** External users enter over HTTPS, and JWT authentication and rate limiting are required. Internal East-West traffic uses a mesh. Which service is most appropriate for external ingress?
 
-A) AWS App Mesh
-B) API Gateway + Cognito
-C) Cloud Map Public Namespace
-D) NLB
+A) API Gateway + Cognito
+B) Cloud Map Public Namespace
+C) NLB
+D) AWS App Mesh
 
-**Answer: B**
-Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. A: East-West mesh, external ingress unsuitable. C: discovery, not ingress. D: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
+**Answer: A**
+Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. D: East-West mesh, external ingress unsuitable. B: discovery, not ingress. C: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
 
 ---
 
 **Question 4.** In an App Mesh Virtual Router, you start with v1=100, v2=0 and raise the v2 share by 10% every hour. What is the name of this pattern?
 
-A) Blue/Green
-B) Canary
-C) A/B Test
-D) Shadow Deployment
+A) Canary
+B) A/B Test
+C) Shadow Deployment
+D) Blue/Green
 
-**Answer: B**
+**Answer: A**
 Explanation: Gradual weight increase = canary. Blue/Green: 0% → 100% one switch (fast rollback advantage). A/B Test: user segment split (behavioral measurement, not performance). Shadow: traffic replicate (v2 doesn't impact responses, processes same requests for validation). Trap: Blue/Green confused with canary. CodeDeploy "Linear," "Canary" options implement gradual canary pattern.
 
 ---
 
 **Question 5.** What is the behavior of a Cloud Map Private DNS Namespace?
 
-A) It can be queried from the public internet
+A) Automatically queryable from all VPCs across AWS
 B) Route 53 Private Hosted Zone is created automatically and can be queried only from within the associated VPCs
-C) IPv6 only
-D) Automatically queryable from all VPCs across AWS
+C) It can be queried from the public internet
+D) IPv6 only
 
 **Answer: B**
-Explanation: Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. A: Public Namespace behavior. C: separate option. D: not auto. Trap: forget VPC connection → query failure hard to debug.
+Explanation: Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. C: Public Namespace behavior. D: separate option. A: not auto. Trap: forget VPC connection → query failure hard to debug.
 
 ---
 
 **Question 6.** You want to protect all microservice communication with mTLS and automatically rotate certificates that live for only 24 hours. What is the most appropriate combination?
 
-A) ACM Public Certificate + ALB Listener
-B) ACM Private CA + App Mesh
-C) Manual rotation of self-signed certificates
-D) IAM Access Key
+A) ACM Private CA + App Mesh
+B) IAM Access Key
+C) ACM Public Certificate + ALB Listener
+D) Manual rotation of self-signed certificates
 
-**Answer: B**
-Explanation: ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. A: Public cert external-domain; no short-lived rotation pattern. C: manual rotation big ops burden, human error risk. D: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern. Note: App Mesh support ended on 2026-09-30; exam items may still assume it.
+**Answer: A**
+Explanation: ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. C: Public cert external-domain; no short-lived rotation pattern. D: manual rotation big ops burden, human error risk. B: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern. Note: App Mesh support ended on 2026-09-30; exam items may still assume it.
 
 ---
 
@@ -356,6 +384,55 @@ D) Automatic emission of CloudWatch metrics
 
 **Answer: C**
 Explanation: Service Connect is lightweight mesh: discovery, metrics, retries, timeouts standard; no directly declared route weights as in App Mesh. However, ECS built-in deployment strategies (canary, linear, blue/green) can shift traffic through Service Connect (not combinable with CodeDeploy). A, B, D all Service Connect auto-provides. Older material and exam items may still assume "Service Connect has no canary."
+
+---
+
+**Question 8.** Microservices on EC2, ECS, and Lambda in VPCs across several accounts call each other. The VPC CIDRs overlap. You want to authorize service-to-service calls with IAM policies and see request logs in one place, while avoiding a full peering mesh and routing work. Which design fits best?
+
+A) Create VPC peering between every pair of VPCs and restrict service calls with security groups
+B) Create a Transit Gateway and attach each VPC with separate route tables
+C) Create a VPC Lattice service network, associate each VPC, and attach auth policies to the services
+D) Place a Network Load Balancer in front of each service and expose it as a PrivateLink endpoint service
+
+**Answer: C**
+Explanation: Associating VPCs with a service network gives discovery, connectivity, and observability within one boundary, and auth policies add IAM-based authorization for calls. The official documentation states that VPC Lattice supports overlapping CIDRs. Peering and Transit Gateway cannot resolve overlapping address ranges through routing and offer neither per-service authorization nor request logs. A Network Load Balancer plus PrivateLink per service multiplies endpoints and load balancers with the number of services and has no L7 auth policy. Trap: when "overlapping CIDRs plus service-to-service authorization" appear together, think application networking, not network connectivity.
+
+---
+
+**Question 9.** A team shared an RDS database to a VPC in another account by using a VPC Lattice resource gateway and a resource configuration. Security now requires that only specific IAM roles can reach this database. Which statement about VPC Lattice is correct?
+
+A) The service network auth policy applies to the resource configuration as well, so list the IAM roles in that policy
+B) Attach an auth policy directly to the resource configuration to restrict IAM principals
+C) The resource configuration is converted into a target group, so add IAM conditions to the listener rules
+D) Auth policies are not supported on resource configurations, so other layers of control must be designed as well
+
+**Answer: D**
+Explanation: The documentation states that auth policies are not supported on resource configurations and that a service network auth policy does not apply to them. You therefore need other layers such as database authentication, security groups, and network path restrictions. Auth policies attach to services, not to resource configurations, which are a separate concept. A resource configuration is not turned into a target group or listener rules. Trap: confusing "service" with "resource" leads to the false belief that an auth policy can go anywhere.
+
+---
+
+**Question 10.** An application in an on-premises data center must call a service in a VPC Lattice service network over Direct Connect. How should this be configured?
+
+A) Create a VPC endpoint of type service network and reach it from on premises over Direct Connect or VPN
+B) Point on-premises DNS directly at a public endpoint of the VPC Lattice service
+C) Register the on-premises CIDR in the service network and route to it
+D) Attach an internet gateway to each service instead of using a service network
+
+**Answer: A**
+Explanation: The documentation explains that a VPC endpoint of type service network (powered by PrivateLink) lets on-premises networks reach services and resources in the service network over Direct Connect and VPN. Traffic through VPC peering or Transit Gateway can use the endpoint as well. There is no feature to register an on-premises CIDR in a service network, and no concept of attaching an internet gateway to a service. Trap: the key for on-premises access is the service-network VPC endpoint, more than the link type.
+
+---
+
+**Question 11.** Which TWO statements about VPC Lattice are correct?
+
+A) Its target groups are fully compatible with Elastic Load Balancing target groups and can be swapped for them
+B) Targets can be Lambda functions, ECS tasks, Kubernetes Pods, or an ALB
+C) Inter-AZ data transfer is billed separately even within VPC Lattice
+D) A service network auth policy also controls access to resource configurations
+E) Pricing is based on service provisioned time, data transferred, and request count
+
+**Answer: B, E**
+Explanation: Supported target types include EC2 instances, IP addresses, Lambda functions, ALBs, ECS tasks, and Kubernetes Pods, and services are billed on provisioned time, data transferred, and requests. The target groups resemble Elastic Load Balancing ones but are not interchangeable. The documentation says VPC Lattice has no inter-AZ data transfer charges. A service network auth policy does not apply to resource configurations.
 
 ---
 

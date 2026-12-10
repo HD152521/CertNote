@@ -58,22 +58,22 @@ Explanation: A cost cap limits usage and spending, while permission/approval pol
 
 **Question 2.** What is the most appropriate control for the risk of "hidden instructions in tool results"?
 
-A) Raise the spending cap  
-B) Treat tool results as untrusted input and add an approval step before sensitive actions  
+A) Treat tool results as untrusted input and add an approval step before sensitive actions  
+B) Raise the spending cap  
 C) Turn off the sandbox  
 D) Allow broader permissions  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: This is the prompt injection risk, and the control is to treat tool results as untrusted input and put an approval step before sensitive actions. Widening permissions or turning off the sandbox actually increases the risk.
 
 ---
 
 **Question 3.** In a phased rollout, which is the better way to decide whether to move to the next phase?
 
-A) Move on unconditionally when a pre-set date arrives  
-B) Move on when a pre-set condition (for example, the error rate stays at or below the threshold) is met  
+A) A feedback channel is not needed  
+B) Move on unconditionally when a pre-set date arrives  
 C) Always deploy to everyone at once, regardless of the number of participants  
-D) A feedback channel is not needed  
+D) Move on when a pre-set condition (for example, the error rate stays at or below the threshold) is met  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Condition-based decisions (the same way of thinking as Day 3's exit criteria) are actually followed better than decisions based on schedule alone. Without a feedback channel, problems go unreported even when they are found.

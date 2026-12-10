@@ -22,7 +22,7 @@ CloudWatch는 한 번에 설계된 일관된 시스템이 아니라 **서로 다
 4. **Detailed Monitoring = 1분 간격, 인스턴스당 월 \$2.10**. Basic은 5분 무료. High-Resolution(1초)은 별도 `StorageResolution=1`.
 5. **메트릭 보존 15개월**, 자동 다운샘플링(1초→60초→5분→1시간). 그 후 영구 삭제. 장기 보존은 Metric Stream → Firehose → S3.
 6. **Log Group 기본 Retention = Never Expire** — 운영자 1순위 점검 항목. EventBridge / Config Rule로 신규 자동 적용.
-7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 2개.
+7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 5개(조정 불가).
 8. **Logs Insights**: SQL-like 분산 쿼리 엔진. 5대 명령(fields/filter/stats/sort/limit) + `parse`/`bin()`. 스캔 GB로 청구.
 9. **Metric Filter는 forward-only** (새 로그만 적용). 과거는 Logs Insights로 별도 집계. `DefaultValue: 0` 필수.
 10. **EMF**: 한 줄 JSON 로그로 메트릭+로그+trace 통합. API 비용 zero. PowerTools 라이브러리로 자동 생성.
@@ -188,15 +188,15 @@ D) ASG Cooldown이 너무 길어 연속 스케일 아웃이 막힘 / Cooldown을
 
 **문제 2.** 회사의 CloudWatch Logs 비용이 3개월 만에 5배 증가했다. 운영자가 가장 먼저 점검해야 할 항목은?
 
-A) CloudWatch 알람 개수 — 알람당 \$0.10 과금이 누적됐는지 점검하고 미사용 알람 정리
+A) Subscription Filter 개수 — Lambda·Firehose 전송 처리 비용이 로그량과 함께 늘었는지 점검
 
-B) Log Group의 Retention 설정 — 영구 보존(Never Expire) 그룹을 식별하고 일괄 정책 적용
+B) CloudWatch 알람 개수 — 알람당 \$0.10 과금이 누적됐는지 점검하고 미사용 알람 정리
 
-C) Subscription Filter 개수 — Lambda·Firehose 전송 처리 비용이 로그량과 함께 늘었는지 점검
+C) Log Group의 Retention 설정 — 영구 보존(Never Expire) 그룹을 식별하고 일괄 정책 적용
 
 D) CloudWatch Agent 설정 — 수집 메트릭·로그 항목이 과다하게 늘어 custom metric 비용을 키웠는지 점검
 
-**정답: B**
+**정답: C**
 
 해설: 기본 Retention = Never Expire라 운영 시간이 길수록 Storage 비용이 누적 폭증. `describe-log-groups`로 `retentionInDays`가 null인 그룹을 찾아 일괄 변경. 그 다음 Ingestion 측에서 VPC Flow Logs·debug 로그 같은 고볼륨 소스를 확인. 신규 Log Group에는 EventBridge 또는 Config Rule로 자동 적용. 단 주의: Retention 단축은 Storage만 줄이고 이미 발생한 Ingestion(\$0.76/GB)은 못 줄이므로, 고볼륨 소스가 진짜 원인이면 들어오는 양 자체를 줄여야 한다.
 
@@ -222,13 +222,13 @@ D) Logs Insights로는 집계 불가하고, X-Ray ServiceMap의 Init segment 추
 
 A) `UserId`를 Custom Metric Dimension으로 사용하고, PutMetricData로 사용자별 호출을 집계해 알람·대시보드에 직접 노출
 
-B) 로그에 user_id 출력 → Logs Insights로 `stats count(*) by user_id` 분석 또는 EMF 메타데이터로
+B) CloudWatch Anomaly Detection으로 사용자별 호출 패턴을 학습해 이상 사용자만 자동 식별
 
-C) API Gateway 앞단에서 사용자별 호출을 DynamoDB 원자적 카운터(`UpdateItem ADD`)에 저장하고 TTL로 기간별 집계
+C) 로그에 user_id 출력 → Logs Insights로 `stats count(*) by user_id` 분석 또는 EMF 메타데이터로
 
-D) CloudWatch Anomaly Detection으로 사용자별 호출 패턴을 학습해 이상 사용자만 자동 식별
+D) API Gateway 앞단에서 사용자별 호출을 DynamoDB 원자적 카운터(`UpdateItem ADD`)에 저장하고 TTL로 기간별 집계
 
-**정답: B**
+**정답: C**
 
 해설: 사용자 수가 많을수록 Dimension 카디널리티 폭발 → 메트릭당 \$0.30 × 사용자 수 = 비용 폭증. user_id는 메트릭 dimension이 아니라 로그 필드 또는 EMF 메타데이터로. 분석이 필요할 때만 Logs Insights로 ad-hoc 쿼리. 이는 AWS 특유 함정이 아니라 Prometheus label 폭증·Datadog tag 과금과 같은 시계열 DB의 보편 원리다.
 
@@ -268,15 +268,15 @@ D) 애플리케이션이 EMF JSON을 S3에 적재하면 CloudWatch가 버킷을 
 
 **문제 7.** Anomaly Detection 알람을 설정한 직후 5일간 알람이 한 번도 안 울린다. 가능한 원인은?
 
-A) 알람 IAM 역할에 `cloudwatch:DescribeAnomalyDetectors` 권한이 없어 밴드 평가가 조용히 실패
+A) 알람의 `ANOMALY_DETECTION_BAND` 임계 폭(표준편차 배수)이 너무 크게 설정돼 어떤 값도 밴드를 벗어나지 못함
 
-B) 최소 2주 학습 데이터가 필요하며, 학습 중에는 베이스라인이 불안정 — 데이터 누적 후 정확도 향상
+B) 소스 메트릭이 5분마다 결측되어 데이터 포인트가 부족해 알람이 INSUFFICIENT_DATA에 머무름
 
-C) 알람의 `ANOMALY_DETECTION_BAND` 임계 폭(표준편차 배수)이 너무 크게 설정돼 어떤 값도 밴드를 벗어나지 못함
+C) 알람 IAM 역할에 `cloudwatch:DescribeAnomalyDetectors` 권한이 없어 밴드 평가가 조용히 실패
 
-D) 소스 메트릭이 5분마다 결측되어 데이터 포인트가 부족해 알람이 INSUFFICIENT_DATA에 머무름
+D) 최소 2주 학습 데이터가 필요하며, 학습 중에는 베이스라인이 불안정 — 데이터 누적 후 정확도 향상
 
-**정답: B**
+**정답: D**
 
 해설: `ANOMALY_DETECTION_BAND`는 최소 2일~2주 데이터로 학습한다(콜드스타트). 학습 데이터 누적 전에는 베이스라인이 매우 넓거나 부정확해 알람이 평가는 되지만 실용적인 발화는 어렵다. 운영자는 신규 메트릭에 즉시 Anomaly Detection을 적용하지 말고 데이터 누적 후 활성화. ML 추천 시스템의 콜드스타트와 같은 본질의 문제다.
 
@@ -316,17 +316,17 @@ D) Lambda Errors 표준 메트릭에 Anomaly Detection을 걸어 ERROR 급증을
 
 **문제 10.** 운영팀이 응답 시간 SLO를 p99 < 1초로 정의했다. 알람 설정 시 가장 적절한 통계는?
 
-A) Average — 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적
+A) Average (기간 내 평균 응답 시간)
 
-B) Sum — 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영
+B) Sum (기간 내 응답 시간 합산)
 
 C) p99 (Extended Statistic)
 
-D) Maximum — 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
+D) Maximum (기간 내 최대 응답 시간)
 
 **정답: C**
 
-해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다.
+해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다. 오답 분석: A) 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적 / B) 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영 / D) 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
 
 ---
 
@@ -348,15 +348,15 @@ D) Flow Logs를 생성하는 ENI들의 Detailed Monitoring을 끄고 메트릭 �
 
 **문제 12.** 한 회사의 운영자가 7년 보존 의무가 있는 감사 로그의 비용을 최소화하려고 한다. 표준 패턴은?
 
-A) CloudWatch Logs Group에 7년(2557일) 보존을 설정하고, 그대로 Logs Storage에 보관하며 Insights로 검색
+A) Subscription Filter → Kinesis Firehose → S3 Standard 1년 → S3 Glacier Deep Archive 6년 lifecycle. Athena로 ad-hoc 검색
 
-B) Subscription Filter → Kinesis Firehose → S3 Standard 1년 → S3 Glacier Deep Archive 6년 lifecycle. Athena로 ad-hoc 검색
+B) CloudWatch Logs Group에 7년(2557일) 보존을 설정하고, 그대로 Logs Storage에 보관하며 Insights로 검색
 
-C) 감사 로그를 DynamoDB 테이블로 이전하고, on-demand 용량 + TTL로 7년 후 자동 만료시켜 보관
+C) Lambda가 매일 Log Group을 조회해 압축 후 별도 S3 버킷에 백업하고 버전 관리로 무결성 유지
 
-D) Lambda가 매일 Log Group을 조회해 압축 후 별도 S3 버킷에 백업하고 버전 관리로 무결성 유지
+D) 감사 로그를 DynamoDB 테이블로 이전하고, on-demand 용량 + TTL로 7년 후 자동 만료시켜 보관
 
-**정답: B**
+**정답: A**
 
 해설: CloudWatch Logs Storage(\$0.033/GB·월) vs Glacier Deep Archive(\$0.00099/GB·월). 33배 차이. S3 lifecycle 정책으로 자동 전환·만료. Athena Glacier integration으로 필요 시 restore 후 검색 가능. 운영자가 보존 비용을 줄이는 가장 큰 단일 변경. 7년 감사 보존은 SOX·금융 규제 맥락에서 흔한 요구다.
 

@@ -240,12 +240,12 @@ Tomorrow we cover alias, history, and job control.
 
 **Question 1.** What is the file descriptor number for standard error (stderr)?
 
-A) 0
+A) 2
 B) 1
-C) 2
+C) 0
 D) 3
 
-**Answer: C**
+**Answer: A**
 Explanation: Standard input (stdin) is 0, standard output (stdout) is 1, and standard error (stderr) is 2. That is why `2>` is used to redirect only error messages separately. Number 3 and above are generally assigned to files that a program opens additionally and are not part of the standard I/O. This 0/1/2 numbering is the basis for interpreting every redirection symbol.
 
 ---
@@ -264,24 +264,24 @@ Explanation: `> output.txt` first redirects stdout (1) to the file, and then `2>
 
 **Question 3.** Which filter shows a command's output on the screen and saves it to a file at the same time?
 
-A) `cat`
-B) `tee`
-C) `split`
-D) `dd`
+A) `split`
+B) `cat`
+C) `dd`
+D) `tee`
 
-**Answer: B**
+**Answer: D**
 Explanation: `tee` sends the data received on stdin to stdout (the screen) unchanged while also writing it to the specified file. As its name suggests, it forks the flow in a T shape. `cat` only prints file contents, `split` divides a large file into several pieces, and `dd` is a block-level copy and conversion tool. To send the flow to both the screen and a file in the middle of a pipe, use `command | tee file`.
 
 ---
 
 **Question 4.** Which is the correct meaning of the wildcard `?`
 
-A) Zero or more arbitrary characters
-B) Exactly one arbitrary character
-C) One of the characters in brackets
-D) Zero or more repetitions of the preceding character
+A) Zero or more repetitions of the preceding character
+B) One of the characters in brackets
+C) Zero or more arbitrary characters
+D) Exactly one arbitrary character
 
-**Answer: B**
+**Answer: D**
 Explanation: In globbing, `?` means **exactly one character**. For example, `file?.txt` matches file1.txt, fileA.txt, and so on, where one character follows file, but it does not match file.txt or file10.txt. "Zero or more arbitrary characters" is `*`, "one of the characters in brackets" is `[ ]`, and "zero or more repetitions of the preceding character" is the meaning of `*` in regular expressions. Be careful not to confuse the `*` of globbing with that of regular expressions.
 
 ---
@@ -312,12 +312,12 @@ Explanation: `>` empties the output target file first, **before** the command ru
 
 **Question 7.** Which pair correctly lists notations that perform command substitution?
 
-A) `'cmd'` and `${cmd}`
-B) `` `cmd` `` and `$(cmd)`
-C) `"cmd"` and `<(cmd)`
-D) `[cmd]` and `{cmd}`
+A) `[cmd]` and `{cmd}`
+B) `"cmd"` and `<(cmd)`
+C) `'cmd'` and `${cmd}`
+D) `` `cmd` `` and `$(cmd)`
 
-**Answer: B**
+**Answer: D**
 Explanation: Command substitution is the feature that runs a command and substitutes its output; the two notations, backticks `` `cmd` `` and `$(cmd)`, do the same job. In modern bash, `$(cmd)` is recommended because nesting is clear and it reads better. Single quotes block expansion, `${...}` is variable expansion, and `<(cmd)` is process substitution, which differs from command substitution. `[ ]` and `{ }` are globbing and brace expansion respectively.
 
 ---

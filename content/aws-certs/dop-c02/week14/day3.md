@@ -167,17 +167,17 @@ Day 2에서 봤듯 Security Hub Standards의 다수 컨트롤은 내부적으로
 
 **문제 1.** AWS Config가 구현하는 "목표 상태(Rule)와 실제 상태(Recorder)를 비교해 오차(NON_COMPLIANT)를 검출하고 자동으로 되돌린다(Remediation)"는 구조의 제어 이론적 이름은?
 
-A) 개루프(open-loop) 제어
+A) 배치 처리
 
 B) 폐루프(closed-loop / feedback) 제어 — 온도조절기처럼 목표와 측정을 비교해 오차를 줄이는 방향으로 조작
 
-C) 무상태(stateless) 처리
+C) 개루프(open-loop) 제어
 
-D) 배치 처리
+D) 무상태(stateless) 처리
 
 **정답: B**
 
-해설: Config는 폐루프(피드백) 제어를 인프라에 적용한다. 목표 상태(Config Rule), 측정(Configuration Recorder), 오차 판정(COMPLIANT/NON_COMPLIANT 평가), 조작(Remediation)이 온도조절기 모델 그대로다 — 드리프트가 생기면 오차가 검출되고 Remediation이 실제 상태를 목표로 수렴시킨다. 이는 선언형·멱등 형상 관리(Puppet/Chef/Ansible 계보)의 사상이다. 개루프(A)는 피드백이 없는 제어이고, 무상태(C)·배치(D)는 무관하다.
+해설: Config는 폐루프(피드백) 제어를 인프라에 적용한다. 목표 상태(Config Rule), 측정(Configuration Recorder), 오차 판정(COMPLIANT/NON_COMPLIANT 평가), 조작(Remediation)이 온도조절기 모델 그대로다 — 드리프트가 생기면 오차가 검출되고 Remediation이 실제 상태를 목표로 수렴시킨다. 이는 선언형·멱등 형상 관리(Puppet/Chef/Ansible 계보)의 사상이다. 개루프(C)는 피드백이 없는 제어이고, 무상태(D)·배치(A)는 무관하다.
 
 ---
 
@@ -201,31 +201,31 @@ D) 둘 다 GuardDuty
 
 A) Custom Lambda Rule
 
-B) Custom Policy Rule (CloudFormation Guard DSL) — OPA/Rego, HashiCorp Sentinel과 같은 policy-as-code 계보로, 배포 전(cfn-guard) 검사와 런타임 평가에 같은 룰 재사용 가능
+B) Conformance Pack
 
 C) Managed Rule만 가능
 
-D) Conformance Pack
+D) Custom Policy Rule (CloudFormation Guard DSL) — OPA/Rego, HashiCorp Sentinel과 같은 policy-as-code 계보로, 배포 전(cfn-guard) 검사와 런타임 평가에 같은 룰 재사용 가능
 
-**정답: B**
+**정답: D**
 
-해설: Custom Policy Rule은 CloudFormation Guard DSL로 정책을 선언적으로 기술한다(`Resources.*[Type=="AWS::S3::Bucket"]{Properties.BucketEncryption EXISTS}`). 이는 Kubernetes의 OPA/Rego, HashiCorp Sentinel과 같은 policy-as-code 계보로, Lambda 코드(명령형) 없이 사람이 읽고 버전 관리할 수 있다. 같은 Guard 룰을 배포 전 템플릿 검사(cfn-guard, shift-left)와 배포 후 런타임 평가에 재사용한다. Custom Lambda(A)는 코드 작성이 필요하고, Conformance Pack(D)은 규칙 묶음 배포 단위이지 평가 방식이 아니다.
+해설: Custom Policy Rule은 CloudFormation Guard DSL로 정책을 선언적으로 기술한다(`Resources.*[Type=="AWS::S3::Bucket"]{Properties.BucketEncryption EXISTS}`). 이는 Kubernetes의 OPA/Rego, HashiCorp Sentinel과 같은 policy-as-code 계보로, Lambda 코드(명령형) 없이 사람이 읽고 버전 관리할 수 있다. 같은 Guard 룰을 배포 전 템플릿 검사(cfn-guard, shift-left)와 배포 후 런타임 평가에 재사용한다. Custom Lambda(A)는 코드 작성이 필요하고, Conformance Pack(B)은 규칙 묶음 배포 단위이지 평가 방식이 아니다.
 
 ---
 
 **문제 4.** PCI DSS·NIST 800-53 같은 컴플라이언스 규칙 묶음을 조직 전체(OU)에 일괄 배포하려 한다. 올바른 도구와 그 내부 메커니즘은?
 
-A) 규칙을 계정마다 하나씩 수동 생성
+A) Advanced Query
 
 B) Conformance Pack — 여러 Config Rule + Remediation을 YAML로 묶어 내부적으로 CloudFormation StackSets를 통해 OU 전체에 배포
 
 C) Aggregator
 
-D) Advanced Query
+D) 규칙을 계정마다 하나씩 수동 생성
 
 **정답: B**
 
-해설: Conformance Pack은 여러 Config Rule과 Remediation을 하나의 YAML로 묶어 배포하는 단위로, 사전 정의 팩(PCI/NIST/HIPAA/FedRAMP 등)과 사용자 정의 모두 지원한다. 내부적으로 CloudFormation StackSets를 사용해 각 계정·리전에 동일하게 푸시하므로 StackSets의 배포 모델을 물려받는다. "컴플라이언스 묶음을 OU 전체에"는 Conformance Pack, "임의 인프라 리소스 멀티 계정 배포"는 StackSets다. 수동 생성(A)은 비현실적이고, Aggregator(C)는 조회 통합, Advanced Query(D)는 SQL 질의로 배포 도구가 아니다.
+해설: Conformance Pack은 여러 Config Rule과 Remediation을 하나의 YAML로 묶어 배포하는 단위로, 사전 정의 팩(PCI/NIST/HIPAA/FedRAMP 등)과 사용자 정의 모두 지원한다. 내부적으로 CloudFormation StackSets를 사용해 각 계정·리전에 동일하게 푸시하므로 StackSets의 배포 모델을 물려받는다. "컴플라이언스 묶음을 OU 전체에"는 Conformance Pack, "임의 인프라 리소스 멀티 계정 배포"는 StackSets다. 수동 생성(D)은 비현실적이고, Aggregator(C)는 조회 통합, Advanced Query(A)는 SQL 질의로 배포 도구가 아니다.
 
 ---
 
@@ -233,47 +233,47 @@ D) Advanced Query
 
 A) 정상 동작이므로 무시
 
-B) 외부 프로세스가 계속 리소스를 NON_COMPLIANT로 되돌리는 상황 + MaximumAutomaticAttempts 미설정이 원인 — MaximumAutomaticAttempts·RetryAttemptSeconds로 재시도를 제한하고, 정당한 예외엔 제외 태그를 둔다
+B) Config를 끈다
 
-C) Config를 끈다
+C) 리전을 바꾼다
 
-D) 리전을 바꾼다
+D) 외부 프로세스가 계속 리소스를 NON_COMPLIANT로 되돌리는 상황 + MaximumAutomaticAttempts 미설정이 원인 — MaximumAutomaticAttempts·RetryAttemptSeconds로 재시도를 제한하고, 정당한 예외엔 제외 태그를 둔다
 
-**정답: B**
+**정답: D**
 
-해설: 어떤 외부 자동화가 계속 리소스를 위반 상태로 되돌리면 Config가 무한 수정을 시도해 flapping이 발생한다. MaximumAutomaticAttempts와 RetryAttemptSeconds가 이 루프를 끊는 안전장치다. 또 Remediation이 정당한 리소스(예: 의도된 퍼블릭 웹사이트 버킷)를 망가뜨리지 않도록 예외 태그를 두거나, 파괴적 수정은 Automatic:false로 사람 승인을 끼운다. "자동 수정이 무한 반복"의 답은 보통 "외부에서 계속 위반 + MaximumAutomaticAttempts 미설정"이다. Config 비활성화(C)·리전 변경(D)은 해결이 아니다.
+해설: 어떤 외부 자동화가 계속 리소스를 위반 상태로 되돌리면 Config가 무한 수정을 시도해 flapping이 발생한다. MaximumAutomaticAttempts와 RetryAttemptSeconds가 이 루프를 끊는 안전장치다. 또 Remediation이 정당한 리소스(예: 의도된 퍼블릭 웹사이트 버킷)를 망가뜨리지 않도록 예외 태그를 두거나, 파괴적 수정은 Automatic:false로 사람 승인을 끼운다. "자동 수정이 무한 반복"의 답은 보통 "외부에서 계속 위반 + MaximumAutomaticAttempts 미설정"이다. Config 비활성화(B)·리전 변경(C)은 해결이 아니다.
 
 ---
 
 **문제 6.** 50개 계정 × 모든 리전의 NON_COMPLIANT 리소스를 Audit 계정 한 화면에서 조회하고, "암호화 안 된 EBS가 어느 계정에 몇 개인가"를 한 쿼리로 답하려 한다. 올바른 조합은?
 
-A) 각 계정 콘솔을 일일이 확인
+A) Conformance Pack만 배포
 
 B) Audit 계정에 Organization Aggregator(AllAwsRegions) 설정 + Advanced Query(SQL DSL)로 cross-account 질의
 
-C) Conformance Pack만 배포
+C) 각 계정 콘솔을 일일이 확인
 
 D) EventBridge 규칙만 생성
 
 **정답: B**
 
-해설: Config는 리전·계정별이라 통합 조회엔 Aggregator가 필요하다. Audit 계정에 Organization 소스 Aggregator를 만들고 AllAwsRegions로 모든 리전을 묶으면 전 계정·리전 데이터가 통합된다. 그 위에서 Advanced Query(SQL DSL)로 "complianceType='NON_COMPLIANT'인 리소스를 타입별 COUNT" 같은 cross-account 질의를 한 번에 실행한다. 이는 리소스 의존성 그래프(CMDB)를 질의 가능하게 만드는 인터페이스다. 수동 확인(A)은 비현실적, Conformance Pack(C)은 배포, EventBridge(D)는 라우팅으로 통합 조회 도구가 아니다.
+해설: Config는 리전·계정별이라 통합 조회엔 Aggregator가 필요하다. Audit 계정에 Organization 소스 Aggregator를 만들고 AllAwsRegions로 모든 리전을 묶으면 전 계정·리전 데이터가 통합된다. 그 위에서 Advanced Query(SQL DSL)로 "complianceType='NON_COMPLIANT'인 리소스를 타입별 COUNT" 같은 cross-account 질의를 한 번에 실행한다. 이는 리소스 의존성 그래프(CMDB)를 질의 가능하게 만드는 인터페이스다. 수동 확인(C)은 비현실적, Conformance Pack(A)은 배포, EventBridge(D)는 라우팅으로 통합 조회 도구가 아니다.
 
 ---
 
 **문제 7.** AWS Config 비용이 예상보다 크게 나왔다. Auto Scaling으로 끊임없이 생성·삭제되는 EC2와 빈번히 갱신되는 메타데이터가 주범으로 보인다. 올바른 통제는?
 
-A) Config를 완전히 끈다
+A) 인스턴스 타입을 키운다
 
-B) recordingMode로 기록 범위를 조절 — 컴플라이언스가 강제되는 리소스(IAM·S3·SG)는 빠짐없이, 노이즈 많고 규제 무관한 자주 바뀌는 리소스는 제외하거나 일별로 묶기
+B) Config를 완전히 끈다
 
-C) 인스턴스 타입을 키운다
+C) 리전을 줄인다
 
-D) 리전을 줄인다
+D) recordingMode로 기록 범위를 조절 — 컴플라이언스가 강제되는 리소스(IAM·S3·SG)는 빠짐없이, 노이즈 많고 규제 무관한 자주 바뀌는 리소스는 제외하거나 일별로 묶기
 
-**정답: B**
+**정답: D**
 
-해설: Config는 리소스 변경(CI 생성)당 과금되므로 자주 바뀌는 리소스가 비용을 키운다. 이는 관측 가능성의 근본 트레이드오프("더 많이 기록할수록 잘 보이지만 비싸다", 분산 추적의 샘플링과 같은 발상)다. recordingMode로 모든 리소스 기록 vs 선택 기록 vs 고빈도 리소스 일별 묶기를 골라, 규제 대상 리소스는 빠짐없이 기록하고 규제 무관 노이즈는 제외하는 선별이 실무 패턴이다. Config 비활성화(A)는 컴플라이언스 사각지대를 만들고, 인스턴스 타입(C)·리전 축소(D)는 근본 원인과 무관하다.
+해설: Config는 리소스 변경(CI 생성)당 과금되므로 자주 바뀌는 리소스가 비용을 키운다. 이는 관측 가능성의 근본 트레이드오프("더 많이 기록할수록 잘 보이지만 비싸다", 분산 추적의 샘플링과 같은 발상)다. recordingMode로 모든 리소스 기록 vs 선택 기록 vs 고빈도 리소스 일별 묶기를 골라, 규제 대상 리소스는 빠짐없이 기록하고 규제 무관 노이즈는 제외하는 선별이 실무 패턴이다. Config 비활성화(B)는 컴플라이언스 사각지대를 만들고, 인스턴스 타입(A)·리전 축소(C)는 근본 원인과 무관하다.
 
 ---
 

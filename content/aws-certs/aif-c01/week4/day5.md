@@ -223,59 +223,59 @@ Week 4 를 마치며 스스로 점검할 질문들:
 **문제 1.** AWS AI/ML 서비스를 추상화 수준으로 나눌 때, "모델을 신경 쓰지 않고 완성된 기능만 API로 호출"하는 계층에 속하지 않는 것은?
 
 A) Amazon Rekognition  
-B) Amazon Comprehend  
+B) Amazon Translate  
 C) Amazon SageMaker  
-D) Amazon Translate  
+D) Amazon Comprehend  
 
 **정답: C**  
-해설: SageMaker는 직접 모델을 학습·배포·통제하는 ML 플랫폼 계층으로, 완성형 API 계층이 아니다. A·B·D는 모두 모델을 신경 쓸 필요 없이 기능만 호출하는 완성형 AI 서비스다.
+해설: SageMaker는 직접 모델을 학습·배포·통제하는 ML 플랫폼 계층으로, 완성형 API 계층이 아니다. A·D·B는 모두 모델을 신경 쓸 필요 없이 기능만 호출하는 완성형 AI 서비스다.
 
 ---
 
 **문제 2.** 자주 바뀌는 사내 최신 정보로 챗봇이 답하게 하려 한다. 모델 자체를 추가 학습시키기보다 적절한 접근은?
 
-A) 파인튜닝으로 매번 모델 재학습  
+A) Guardrails 설정  
 B) RAG로 외부 지식을 검색해 프롬프트에 붙임  
-C) Guardrails 설정  
-D) Polly로 음성 출력  
+C) Polly로 음성 출력  
+D) 파인튜닝으로 매번 모델 재학습  
 
 **정답: B**  
-해설: 자주 바뀌는 사실·최신 정보는 RAG로 외부에서 검색해 붙이는 것이 적합하며 재학습 비용이 없다. A는 비용이 크고 빈번한 변경에 비효율적이다. C는 안전 필터, D는 음성 합성으로 최신 지식 반영과 무관하다.
+해설: 자주 바뀌는 사실·최신 정보는 RAG로 외부에서 검색해 붙이는 것이 적합하며 재학습 비용이 없다. D는 비용이 크고 빈번한 변경에 비효율적이다. A는 안전 필터, C는 음성 합성으로 최신 지식 반영과 무관하다.
 
 ---
 
 **문제 3.** 다음 중 Rekognition과 Textract의 차이를 가장 정확히 설명한 것은?
 
-A) Rekognition은 음성을 처리하고 Textract는 번역한다  
-B) Rekognition은 이미지/영상을 분석하고, Textract는 문서에서 구조화된 데이터를 추출한다  
-C) 둘은 완전히 동일한 서비스다  
-D) Textract는 추천을, Rekognition은 예측을 한다  
+A) 둘은 완전히 동일한 서비스다  
+B) Textract는 추천을, Rekognition은 예측을 한다  
+C) Rekognition은 이미지/영상을 분석하고, Textract는 문서에서 구조화된 데이터를 추출한다  
+D) Rekognition은 음성을 처리하고 Textract는 번역한다  
 
-**정답: B**  
-해설: Rekognition은 이미지·영상의 객체·얼굴·콘텐츠를 분석하고, Textract는 문서의 표·키값 등 구조화 데이터를 추출하는 문서 처리에 특화되어 있다. A는 둘 다 해당 없는 기능이고, C는 다른 서비스라 틀렸으며, D는 Personalize/Forecast의 역할로 무관하다.
+**정답: C**  
+해설: Rekognition은 이미지·영상의 객체·얼굴·콘텐츠를 분석하고, Textract는 문서의 표·키값 등 구조화 데이터를 추출하는 문서 처리에 특화되어 있다. D는 둘 다 해당 없는 기능이고, A는 다른 서비스라 틀렸으며, B는 Personalize/Forecast의 역할로 무관하다.
 
 ---
 
 **문제 4.** 콜센터 통화를 분석해 고객 감정을 파악하는 파이프라인으로 가장 적절한 순서는?
 
-A) Polly → Comprehend  
-B) Transcribe → Comprehend  
-C) Rekognition → Polly  
-D) Translate → Forecast  
+A) Translate → Forecast  
+B) Polly → Comprehend  
+C) Transcribe → Comprehend  
+D) Rekognition → Polly  
 
-**정답: B**  
-해설: 음성을 Transcribe로 텍스트화한 뒤 Comprehend로 감정을 분석하는 흐름이 적절하다. A는 텍스트를 음성으로 만든 뒤 분석하는 비논리적 순서다. C는 이미지·음성 합성 조합, D는 번역·예측 조합으로 통화 감정 분석과 맞지 않는다.
+**정답: C**  
+해설: 음성을 Transcribe로 텍스트화한 뒤 Comprehend로 감정을 분석하는 흐름이 적절하다. B는 텍스트를 음성으로 만든 뒤 분석하는 비논리적 순서다. D는 이미지·음성 합성 조합, A는 번역·예측 조합으로 통화 감정 분석과 맞지 않는다.
 
 ---
 
 **문제 5.** 한 팀이 데이터 과학 전문성을 갖추고, 자사 고유 데이터로 도메인 특화 예측 모델을 직접 학습·배포·모니터링하려 한다. 가장 적합한 계층/서비스는?
 
-A) 완성형 AI 서비스(예: Comprehend)  
-B) Amazon Q Business  
+A) Amazon Q Business  
+B) 완성형 AI 서비스(예: Comprehend)  
 C) Amazon SageMaker  
 D) Amazon Bedrock 단독  
 
 **정답: C**  
-해설: 자체 데이터로 커스텀 모델을 직접 통제하며 학습·배포·모니터링하려면 ML 플랫폼인 SageMaker가 적합하다. A는 모델을 통제할 수 없는 완성형 API이고, B는 업무용 비서 제품, D는 FM을 빌려 쓰는 데 초점이 있어 커스텀 모델 직접 구축과는 다르다.
+해설: 자체 데이터로 커스텀 모델을 직접 통제하며 학습·배포·모니터링하려면 ML 플랫폼인 SageMaker가 적합하다. B는 모델을 통제할 수 없는 완성형 API이고, A는 업무용 비서 제품, D는 FM을 빌려 쓰는 데 초점이 있어 커스텀 모델 직접 구축과는 다르다.
 
 ---

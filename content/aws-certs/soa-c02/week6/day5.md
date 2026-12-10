@@ -283,12 +283,12 @@ D) Stack A를 삭제 후 재생성해 Export를 새 VPC ID로 다시 만들면 B
 
 **문제 9.** Stack 업데이트 완료 후 10분 내에 HTTP 5xx 에러율이 급증하면 자동으로 이전 상태로 되돌아가도록 설정하려 한다. 어떤 구성이 필요한가?
 
-A) EventBridge 스케줄로 Lambda가 5xx CloudWatch Alarm 상태를 폴링하다가 ALARM이면 `cancel-update-stack`을 호출해 직전 상태로 되돌린다
-B) `update-stack` 또는 `execute-change-set` 실행 시 `--rollback-configuration`에 CloudWatch Alarm ARN과 `MonitoringTimeInMinutes: 10`을 설정한다
-C) CodeDeploy Blue/Green과 CloudFormation을 통합해 5xx 알람 발생 시 트래픽을 원래 환경으로 자동 전환한다
-D) CloudFormation 콘솔에서 "Enable Auto Rollback" 옵션을 켜고 임계 알람을 연결해 업데이트 후 10분간 감시하게 한다
+A) `update-stack` 또는 `execute-change-set` 실행 시 `--rollback-configuration`에 CloudWatch Alarm ARN과 `MonitoringTimeInMinutes: 10`을 설정한다
+B) CodeDeploy Blue/Green과 CloudFormation을 통합해 5xx 알람 발생 시 트래픽을 원래 환경으로 자동 전환한다
+C) CloudFormation 콘솔에서 "Enable Auto Rollback" 옵션을 켜고 임계 알람을 연결해 업데이트 후 10분간 감시하게 한다
+D) EventBridge 스케줄로 Lambda가 5xx CloudWatch Alarm 상태를 폴링하다가 ALARM이면 `cancel-update-stack`을 호출해 직전 상태로 되돌린다
 
-**정답: B**
+**정답: A**
 해설: Rollback Configuration이 정확한 기능이다. `RollbackTriggers`에 CloudWatch Alarm ARN(5xx 에러 알람)을 지정하고 `MonitoringTimeInMinutes: 10`을 설정한다. 업데이트 완료(UPDATE_COMPLETE) 후 10분 동안 해당 알람을 감시하다가, ALARM 상태가 되면 자동으로 `UPDATE_ROLLBACK_IN_PROGRESS`가 시작된다. 최대 5개 알람을 트리거로 지정할 수 있다.
 
 ---
@@ -307,24 +307,24 @@ D) CloudFormation 콘솔의 "Use Latest AMI" 옵션과 `Fn::LatestAMI` 내장 �
 
 **문제 11.** AppConfig Deployment Strategy에서 `FinalBakeTimeInMinutes: 15`를 설정했다. `AllAtOnce` 전략으로 배포했을 때 정확한 동작은?
 
-A) `AllAtOnce`라도 FinalBakeTime이 있으면 15분에 걸쳐 트래픽이 선형으로 새 설정에 점진 적용된다
-B) 설정이 즉시 100% 적용되고, 이후 15분 동안 CloudWatch Alarm을 감시한다. 알람 발생 시 자동 롤백된다
-C) FinalBakeTime이 시작 지연으로 작용해 배포가 15분 대기 후에 비로소 100% 적용된다
+A) FinalBakeTime이 시작 지연으로 작용해 배포가 15분 대기 후에 비로소 100% 적용된다
+B) `AllAtOnce`라도 FinalBakeTime이 있으면 15분에 걸쳐 트래픽이 선형으로 새 설정에 점진 적용된다
+C) 설정이 즉시 100% 적용되고, 이후 15분 동안 CloudWatch Alarm을 감시한다. 알람 발생 시 자동 롤백된다
 D) GrowthFactor 기본값에 따라 배포가 10%씩 15분 간격으로 단계 적용된다
 
-**정답: B**
+**정답: C**
 해설: `AllAtOnce`는 즉시 100% 적용된다. `FinalBakeTimeInMinutes`는 100% 도달 후 추가 모니터링 시간이다. 이 15분 동안 Environment에 설정된 CloudWatch Alarm Monitor를 감시하며, 알람 발생 시 자동 롤백된다. 15분이 지나고 알람이 없으면 배포가 `COMPLETE` 상태로 확정된다. "즉시 배포 + 15분 안전 감시" 패턴이다.
 
 ---
 
 **문제 12.** Service Catalog Launch Constraint Role에 Permission Boundary를 설정하는 이유는?
 
-A) Permission Boundary가 Launch Role의 정책 평가 범위를 좁혀 CloudFormation 프로비저닝 실행 속도를 높이기 위해
+A) Launch Role을 멀티 계정·멀티 리전 StackSet 배포에 사용할 수 있도록 경계를 확장하기 위해
 B) Launch Role이 Service Catalog의 Provision/Terminate API를 호출할 수 있도록 필요한 신뢰 관계를 부여하기 위해
-C) 사용자가 Service Catalog를 통해 Launch Role보다 강력한 권한(예: Admin)으로 리소스를 만드는 권한 에스컬레이션을 방지하기 위해
-D) Launch Role을 멀티 계정·멀티 리전 StackSet 배포에 사용할 수 있도록 경계를 확장하기 위해
+C) Permission Boundary가 Launch Role의 정책 평가 범위를 좁혀 CloudFormation 프로비저닝 실행 속도를 높이기 위해
+D) 사용자가 Service Catalog를 통해 Launch Role보다 강력한 권한(예: Admin)으로 리소스를 만드는 권한 에스컬레이션을 방지하기 위해
 
-**정답: C**
+**정답: D**
 해설: Permission Boundary가 없으면, Launch Role에 Admin 권한을 부여할 경우 Service Catalog를 통해 사용자가 사실상 Admin 권한으로 임의 리소스를 만들 수 있다. 이를 "권한 에스컬레이션"이라 한다. Permission Boundary는 Launch Role의 최대 유효 권한을 제한한다. 최종 권한 = Launch Role IAM Policy ∩ Permission Boundary. 아무리 IAM Policy를 강하게 줘도 Boundary가 허용하지 않으면 실행 불가다.
 
 ## 다음 주 예고 (Week 7)

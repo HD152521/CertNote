@@ -423,22 +423,22 @@ Explanation: A lifecycle hook holds a new instance in the "Pending:Wait" state, 
 
 A) An additional hourly NLB charge
 B) Cross-AZ data transfer ($0.01 per GB, $0.02 for the round trip)
-C) Increased NLCU usage
-D) No cost change
+C) No cost change
+D) Increased NLCU usage
 
 **Answer: B**
-Explanation: On the NLB, cross-zone is OFF by default, and turning it on incurs bidirectional data transfer cost for traffic that crosses AZs. Traffic within the same AZ is free, but when an AZ-a NLB node sends to an AZ-b target, it costs $0.01 each way, outbound + inbound. So enable NLB cross-zone with awareness of the potential cost increase. Contrast this with the ALB, where cross-zone is ON by default and free. D is wrong.
+Explanation: On the NLB, cross-zone is OFF by default, and turning it on incurs bidirectional data transfer cost for traffic that crosses AZs. Traffic within the same AZ is free, but when an AZ-a NLB node sends to an AZ-b target, it costs $0.01 each way, outbound + inbound. So enable NLB cross-zone with awareness of the potential cost increase. Contrast this with the ALB, where cross-zone is ON by default and free. C is wrong.
 
 ---
 
 **Question 4.** A game server needs to communicate globally over UDP port 17800. What is the most appropriate LB?
 
-A) ALB
-B) NLB (supports TCP/UDP, static EIP)
-C) CLB
+A) NLB (supports TCP/UDP, static EIP)
+B) CLB
+C) ALB
 D) GWLB
 
-**Answer: B**
+**Answer: A**
 Explanation: The ALB is limited to HTTP/HTTPS and WebSocket and can't handle UDP. The CLB is legacy. GWLB is for security appliances. The NLB handles TCP/UDP/TLS and provides a static EIP per AZ, so you can pin the IP into the game client. On top of that, a Global Accelerator + NLB combination even enables BGP Anycast-based global routing. Non-HTTP traffic like gaming/finance/IoT/VoIP is almost always NLB.
 
 ---
@@ -457,13 +457,13 @@ Explanation: Predictive Scaling was added in 2018. It learns a week's worth of C
 
 **Question 6.** What is the biggest difference between ALB → Lambda integration and API Gateway → Lambda integration?
 
-A) The ALB doesn't support Lambda
-B) The ALB suits external APIs, API Gateway suits internal APIs
-C) API Gateway additionally provides API management features like throttling, API keys, usage plans, and OpenAPI import
-D) The Lambda response format is identical
+A) The Lambda response format is identical
+B) The ALB doesn't support Lambda
+C) The ALB suits external APIs, API Gateway suits internal APIs
+D) API Gateway additionally provides API management features like throttling, API keys, usage plans, and OpenAPI import
 
-**Answer: C**
-Explanation: ALB → Lambda is a simple HTTP → Lambda passthrough — cheap, but with no API management features. API Gateway provides a rich API management layer: throttling (per-key, per-stage, per-method), API key issuance and validation, Usage Plans, OpenAPI spec import, request/response transformation, and Lambda Proxy vs. Lambda Integration. But it costs more than the ALB, so generally API Gateway for externally public APIs, ALB for internal APIs. D is wrong — the event formats differ, and invoking the same function from both places requires event conversion.
+**Answer: D**
+Explanation: ALB → Lambda is a simple HTTP → Lambda passthrough — cheap, but with no API management features. API Gateway provides a rich API management layer: throttling (per-key, per-stage, per-method), API key issuance and validation, Usage Plans, OpenAPI spec import, request/response transformation, and Lambda Proxy vs. Lambda Integration. But it costs more than the ALB, so generally API Gateway for externally public APIs, ALB for internal APIs. A is wrong — the event formats differ, and invoking the same function from both places requires event conversion.
 
 ---
 
@@ -481,13 +481,13 @@ Explanation: `capacity-optimized` prefers the Spot pool with the most capacity (
 
 **Question 8.** Both ALB and NLB send traffic only to instances that pass health checks. What is the difference in their health check behavior?
 
-A) The ALB looks at HTTP/HTTPS response codes (Matcher); the NLB looks at TCP connection success or an HTTP/HTTPS response
-B) The NLB doesn't support health checks
-C) The ALB checks every 30 seconds, the NLB every 60 seconds
+A) The NLB doesn't support health checks
+B) The ALB checks every 30 seconds, the NLB every 60 seconds
+C) The ALB looks at HTTP/HTTPS response codes (Matcher); the NLB looks at TCP connection success or an HTTP/HTTPS response
 D) The two LBs' health checks are identical
 
-**Answer: A**
-Explanation: HTTP/HTTPS health checks are standard for the ALB, and it inspects the response code (`Matcher`, default 200). The NLB can do all three of TCP/HTTP/HTTPS, and a TCP health check only looks at a simple SYN-ACK response (independent of the application layer). So an NLB TCP health check can pass as long as the OS is alive even if the application is dead, which is why an HTTP health check is more recommended for accurate readiness judgment. C is wrong — both default to 30 seconds. D is wrong.
+**Answer: C**
+Explanation: HTTP/HTTPS health checks are standard for the ALB, and it inspects the response code (`Matcher`, default 200). The NLB can do all three of TCP/HTTP/HTTPS, and a TCP health check only looks at a simple SYN-ACK response (independent of the application layer). So an NLB TCP health check can pass as long as the OS is alive even if the application is dead, which is why an HTTP health check is more recommended for accurate readiness judgment. B is wrong — both default to 30 seconds. D is wrong.
 
 ---
 

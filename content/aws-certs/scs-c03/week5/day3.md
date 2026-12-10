@@ -519,24 +519,24 @@ D) 계정 A에서 키를 비활성화한다
 
 **문제 4.** 유출이 의심되는 KMS 키를 *즉시*, 그리고 필요하면 되돌릴 수 있게 무력화해야 한다. 가장 적절한 조치는?
 
-A) `ScheduleKeyDeletion`으로 즉시 삭제  
-B) 키를 disable(비활성화)하고, 필요 시 키 정책·grant를 회수하며 조사한다(disable은 즉시·가역적)  
-C) 키 별칭만 삭제  
-D) 30일 대기 후 자동 삭제되도록 둔다  
+A) 키를 disable(비활성화)하고, 필요 시 키 정책·grant를 회수하며 조사한다(disable은 즉시·가역적)  
+B) 30일 대기 후 자동 삭제되도록 둔다  
+C) `ScheduleKeyDeletion`으로 즉시 삭제  
+D) 키 별칭만 삭제  
 
-**정답: B**  
+**정답: A**  
 해설: 키 disable은 즉시 효력이 있고 가역적이어서 의심 상황의 긴급 무력화에 적합하다. `ScheduleKeyDeletion`은 7~30일 대기 후 비가역 삭제이므로 "즉시·되돌릴 수 있게"라는 요구에 맞지 않고, 삭제되면 데이터가 영구 복호화 불가가 된다. 별칭 삭제는 키 사용을 막지 못하고, 자동 삭제 방치는 위험하다.
 
 ---
 
 **문제 5.** 조직 전체에서 일반 계정이 KMS 키를 삭제하거나 키 정책을 변경하지 못하게 막고, 보안 OU의 역할만 키를 관리하게 하려 한다. 가장 적절한 조합은?
 
-A) 각 계정에서 IAM 사용자에게만 권한 부여  
-B) Organizations SCP로 `kms:ScheduleKeyDeletion`·`kms:PutKeyPolicy`를 보안 OU 외 계정에서 Deny하고, 키 정책에서 관리 권한을 보안팀 역할로 한정  
-C) 모든 키를 AWS managed key로 전환  
-D) CloudTrail만 활성화  
+A) 모든 키를 AWS managed key로 전환  
+B) CloudTrail만 활성화  
+C) Organizations SCP로 `kms:ScheduleKeyDeletion`·`kms:PutKeyPolicy`를 보안 OU 외 계정에서 Deny하고, 키 정책에서 관리 권한을 보안팀 역할로 한정  
+D) 각 계정에서 IAM 사용자에게만 권한 부여  
 
-**정답: B**  
+**정답: C**  
 해설: SCP는 조직 차원 가드레일로 일반 계정의 삭제·정책 변경 작업을 Deny하고, 키 정책으로 실제 관리 권한을 보안팀 역할에 한정하는 가드레일+세밀 통제 조합이 정답이다. IAM 사용자 권한만으로는 조직 가드레일이 없고, AWS managed key 전환은 거버넌스 통제력을 오히려 잃으며, CloudTrail은 감사만 할 뿐 행위를 막지 못한다.
 
 ---

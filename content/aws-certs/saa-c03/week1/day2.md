@@ -198,48 +198,48 @@ IAM의 4대 엔터티(User/Group/Role/Policy)와 정책 평가 로직(명시 Den
 
 **문제 1.** 한 회사가 여러 AWS 계정을 운영하며, 사내 Okta로 단일 로그인을 하길 원한다. 가장 적합한 솔루션은?
 
-A) 각 계정마다 IAM User를 만들고 같은 비밀번호 사용
-B) IAM Identity Center(구 AWS SSO)로 Okta와 SAML 페더레이션
-C) root 자격 증명을 공유
-D) IAM Role을 직접 만들어 Okta 사용자에게 분배
+A) IAM Identity Center(구 AWS SSO)로 Okta와 SAML 페더레이션
+B) IAM Role을 직접 만들어 Okta 사용자에게 분배
+C) 각 계정마다 IAM User를 만들고 같은 비밀번호 사용
+D) root 자격 증명을 공유
 
-**정답: B**
-해설: 다계정 + 외부 IdP 시나리오는 거의 항상 IAM Identity Center. SAML 2.0 또는 SCIM으로 Okta와 연동되고, Permission Set으로 다계정 권한을 통합 관리한다. A는 자격 증명 폭증, C는 보안 사고로 직행, D도 가능하지만 사용자가 늘면 Trust Policy 관리가 폭발한다. Identity Center는 권한 세트를 Permission Set이라는 추상화로 묶어 다계정 운영을 단순화한다.
+**정답: A**
+해설: 다계정 + 외부 IdP 시나리오는 거의 항상 IAM Identity Center. SAML 2.0 또는 SCIM으로 Okta와 연동되고, Permission Set으로 다계정 권한을 통합 관리한다. C는 자격 증명 폭증, D는 보안 사고로 직행, B도 가능하지만 사용자가 늘면 Trust Policy 관리가 폭발한다. Identity Center는 권한 세트를 Permission Set이라는 추상화로 묶어 다계정 운영을 단순화한다.
 
 ---
 
 **문제 2.** EC2 인스턴스가 S3에 접근해야 한다. 가장 안전한 방법은?
 
-A) Access Key를 환경 변수로 설정
+A) root 자격 증명 사용
 B) Access Key를 코드에 하드코딩
-C) IAM Role을 EC2에 attach
-D) root 자격 증명 사용
+C) Access Key를 환경 변수로 설정
+D) IAM Role을 EC2에 attach
 
-**정답: C**
-해설: Instance Profile(IAM Role을 EC2에 붙이는 메커니즘)이 정답. SDK가 IMDSv2를 통해 임시 자격 증명을 자동 갱신해서 키 회전 부담이 없다. A는 누출 위험, B는 가장 빠른 사고 경로(GitHub 스캔봇이 분 단위로 잡음), D는 절대 금기. 추가로 IMDSv2 강제, hop limit 1 같은 설정으로 SSRF 방어도 같이 챙겨야 한다.
+**정답: D**
+해설: Instance Profile(IAM Role을 EC2에 붙이는 메커니즘)이 정답. SDK가 IMDSv2를 통해 임시 자격 증명을 자동 갱신해서 키 회전 부담이 없다. C는 누출 위험, B는 가장 빠른 사고 경로(GitHub 스캔봇이 분 단위로 잡음), A는 절대 금기. 추가로 IMDSv2 강제, hop limit 1 같은 설정으로 SSRF 방어도 같이 챙겨야 한다.
 
 ---
 
 **문제 3.** IAM 정책 평가 시 다음 중 옳은 것은?
 
-A) Allow가 하나라도 있으면 무조건 허용
-B) 명시적 Deny는 모든 Allow를 무력화
-C) 기본값은 Allow
-D) Resource-based 정책이 Identity 정책보다 우선
+A) 기본값은 Allow
+B) Resource-based 정책이 Identity 정책보다 우선
+C) Allow가 하나라도 있으면 무조건 허용
+D) 명시적 Deny는 모든 Allow를 무력화
 
-**정답: B**
-해설: IAM의 핵심 원리. Deny > Allow > Implicit Deny. A는 SCP나 Permissions Boundary가 막을 수 있으므로 틀림. C는 정반대(Fail-safe defaults). D는 같은 계정 내에서는 합집합이고 교차 계정에서는 둘 다 Allow여야 하므로 단순 우선순위가 아님. XACML 표준에서도 deny-overrides가 가장 보수적인 결합 알고리즘이다.
+**정답: D**
+해설: IAM의 핵심 원리. Deny > Allow > Implicit Deny. C는 SCP나 Permissions Boundary가 막을 수 있으므로 틀림. A는 정반대(Fail-safe defaults). B는 같은 계정 내에서는 합집합이고 교차 계정에서는 둘 다 Allow여야 하므로 단순 우선순위가 아님. XACML 표준에서도 deny-overrides가 가장 보수적인 결합 알고리즘이다.
 
 ---
 
 **문제 4.** Group에 대한 설명으로 옳은 것은?
 
-A) Group은 로그인할 수 있다
-B) Group은 다른 Group의 멤버가 될 수 있다
-C) Group은 자체 자격 증명이 없다
+A) Group은 다른 Group의 멤버가 될 수 있다
+B) Group은 자체 자격 증명이 없다
+C) Group은 로그인할 수 있다
 D) Group에 직접 Access Key를 발급할 수 있다
 
-**정답: C**
+**정답: B**
 해설: Group은 단순 컨테이너로 자격 증명도 없고 로그인도 불가. 중첩도 안 됨. 정책을 효율적으로 부여하기 위한 그룹화 단위일 뿐이다. 이 점 때문에 권한 모델은 일반적으로 "User → Group → Policy" 단방향 구조이고, 더 복잡한 계층이 필요하면 SCP(Organizations)나 Permissions Boundary로 해결한다.
 
 ---
@@ -258,13 +258,13 @@ D) Organizations 가입이 필수
 
 **문제 6.** MFA를 강제하는 가장 적절한 방법은?
 
-A) 사용자에게 MFA를 켜라고 부탁
-B) MFA 없는 요청을 Deny하는 Condition(`aws:MultiFactorAuthPresent: false`)을 정책에 추가
+A) Access Key 회전 주기 단축
+B) 사용자에게 MFA를 켜라고 부탁
 C) root 자격 증명만 MFA 사용
-D) Access Key 회전 주기 단축
+D) MFA 없는 요청을 Deny하는 Condition(`aws:MultiFactorAuthPresent: false`)을 정책에 추가
 
-**정답: B**
-해설: IAM 정책의 Condition이 답. `BoolIfExists`를 같이 써서 MFA 키가 아예 없는 요청(장기 Access Key 호출 등)도 Deny에 걸리게 해야 한다. A는 강제력이 없고, C는 일반 사용자를 보호하지 못하며, D는 MFA가 아닌 키 회전 정책일 뿐이다. 보안 정책은 항상 "사람의 선의"가 아닌 "기술적 강제"로 구현해야 한다.
+**정답: D**
+해설: IAM 정책의 Condition이 답. `BoolIfExists`를 같이 써서 MFA 키가 아예 없는 요청(장기 Access Key 호출 등)도 Deny에 걸리게 해야 한다. B는 강제력이 없고, C는 일반 사용자를 보호하지 못하며, A는 MFA가 아닌 키 회전 정책일 뿐이다. 보안 정책은 항상 "사람의 선의"가 아닌 "기술적 강제"로 구현해야 한다.
 
 ---
 

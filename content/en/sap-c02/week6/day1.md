@@ -2,7 +2,7 @@
 
 "Migrating to the cloud" is far less clear than it sounds. Does it mean moving servers as-is, changing the database engine, or redesigning the architecture entirely? In the early 2010s, Gartner first organized cloud migration strategies into 5 Rs, and AWS has since enhanced this with Relocate and Refactor to propose a 7R framework. Today, most enterprise migration projects use these 7Rs as their decision-making language.
 
-The SAP-C02 Domain 3 (Migration & Modernization) is not simply about memorizing tool names. It's about the ability to judge "which R is correct?" in a scenario, and then immediately map that R to the corresponding tools. The 7Rs are a continuous spectrum, each with different levels of effort, cost, ROI, and risk.
+The migration and modernization area of SAP-C03 Domain 4 (Resilience, Migration, and Business Continuity) is not simply about memorizing tool names. It's about the ability to judge "which R is correct?" in a scenario, and then immediately map that R to the corresponding tools. The 7Rs are a continuous spectrum, each with different levels of effort, cost, ROI, and risk.
 
 ## 7R Framework: Understanding as a Spectrum
 
@@ -230,71 +230,71 @@ Explanation: Physical servers to EC2 without code changes = Rehost (MGN). VMware
 **Question 2.** Of 200 servers discovered by ADS, 50 are found to have average CPU 2%, no traffic, and last login 1 year ago. Which R should apply to these servers?
 
 A) Retain (low migration ROI)
-B) Retire (decommission)
+B) Repurchase (SaaS replacement)
 C) Rehost (get to cloud quickly)
-D) Repurchase (SaaS replacement)
+D) Retire (decommission)
 
-**Answer: B**
+**Answer: D**
 Explanation: Unused systems = Retire. Retain means "intentionally keeping on-premises for a reason." Keeping unused systems on-premises is unnecessary cost. Decommissioning is the most direct cost saving.
 
 ---
 
 **Question 3.** A manufacturer wants to migrate a 100TB Oracle DB to AWS. They want to eliminate Oracle Enterprise licensing costs, keep application code unchanged, and want automatic stored procedure conversion. Which R and tools fit best?
 
-A) Rehost (MGN), Oracle on EC2
-B) Replatform (SCT + DMS → Aurora PostgreSQL)
-C) Refactor (complete redesign)
+A) Replatform (SCT + DMS → Aurora PostgreSQL)
+B) Refactor (complete redesign)
+C) Rehost (MGN), Oracle on EC2
 D) Retain (keep Oracle licensing)
 
-**Answer: B**
+**Answer: A**
 Explanation: Database engine change (Oracle → Aurora PG) + no code changes = Replatform. SCT converts schema and PL/SQL, DMS Full Load + CDC for seamless migration. Rehost keeps running Oracle on EC2, maintaining licensing costs.
 
 ---
 
 **Question 4.** A company's in-house CRM system has legacy code with high maintenance costs. Its functionality is identical to commercial CRM SaaS. Which R is most suitable?
 
-A) Rehost
-B) Replatform
-C) Repurchase (e.g., Salesforce)
-D) Refactor
+A) Refactor
+B) Rehost
+C) Replatform
+D) Repurchase (e.g., Salesforce)
 
-**Answer: C**
+**Answer: D**
 Explanation: Functionality replaceable by commercial SaaS = Repurchase. CRM has mature SaaS solutions like Salesforce and HubSpot. Repurchase eliminates IT maintenance burden by transferring it to the vendor.
 
 ---
 
 **Question 5.** You need to complete a company-wide 5,000-server migration in 18 months. You want to leverage AWS funding support, expert consulting, and partner ecosystem. What should you use?
 
-A) AWS Trusted Advisor
-B) AWS Migration Acceleration Program (MAP)
-C) AWS Control Tower alone
-D) AWS Personal Health Dashboard
+A) AWS Control Tower alone
+B) AWS Personal Health Dashboard
+C) AWS Trusted Advisor
+D) AWS Migration Acceleration Program (MAP)
 
-**Answer: B**
+**Answer: D**
 Explanation: Large-scale migration + AWS funding + partner consulting = MAP. MAP is a three-stage program (Assess/Mobilize/Migrate) providing funding incentives, credits, and tools as a package. Trusted Advisor and Control Tower are individual tools, not programs.
 
 ---
 
 **Question 6.** Based on ADS-collected data, you need to submit an "on-premises vs AWS 5-year cost comparison report" to executives. Which tool do you use?
 
-A) AWS Cost Explorer
-B) AWS Migration Evaluator (formerly TSO Logic)
-C) AWS Pricing Calculator
-D) AWS Compute Optimizer
+A) AWS Migration Evaluator (formerly TSO Logic)
+B) AWS Cost Explorer
+C) AWS Compute Optimizer
+D) AWS Pricing Calculator
 
-**Answer: B**
+**Answer: A**
 Explanation: Migration financial business case = Migration Evaluator. Compares current on-premises costs vs 5-year AWS TCO after migration. Cost Explorer analyzes already-deployed AWS spending; Pricing Calculator estimates new workload costs.
 
 ---
 
 **Question 7.** A company wants to migrate a Tomcat Java web app to EKS. They want to generate container images and EKS manifests automatically without touching source code. Which tool is suitable?
 
-A) AWS MGN (Application Migration Service)
-B) AWS App2Container
-C) AWS Porting Assistant for .NET
-D) AWS Copilot CLI
+A) AWS App2Container
+B) AWS Copilot CLI
+C) AWS MGN (Application Migration Service)
+D) AWS Porting Assistant for .NET
 
-**Answer: B**
+**Answer: A**
 Explanation: Containerize running Java (Tomcat) app without source code → App2Container. A2C analyzes running processes and auto-generates Dockerfile + ECS/EKS manifests. MGN does Rehost of entire VMs to EC2; Porting Assistant converts .NET Framework to .NET Core.
 
 ---

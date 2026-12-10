@@ -241,10 +241,10 @@ CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다
 
 **문제 1.** 워크로드가 1년 내내 안정적으로 돌아가는 게 확실해 약정 할인을 받되, 인스턴스 유형과 리전을 바꿔도 할인이 유지되길 원한다. 가장 적합한 요금 모델은?
 
-A) 온디맨드  
-B) 스팟 인스턴스  
+A) 스팟 인스턴스  
+B) 프리 티어  
 C) Savings Plans  
-D) 프리 티어  
+D) 온디맨드  
 
 **정답: C**  
 해설: Savings Plans는 시간당 사용 금액을 약정하는 방식이라 인스턴스 유형·리전 변경에도 할인이 유연하게 적용된다. 온디맨드는 할인이 없고 스팟은 회수 위험이 있으며, 프리 티어는 신규 사용자 무료 한도라 안정적 약정 할인과 다르다.
@@ -253,36 +253,36 @@ D) 프리 티어
 
 **문제 2.** 이미 발생한 비용을 서비스별로 시각화해 분석하려는 경우와, 배포 전 새 아키텍처의 예상 비용을 견적하려는 경우에 각각 적합한 도구를 올바르게 짝지은 것은?
 
-A) 분석=Pricing Calculator, 견적=Cost Explorer  
-B) 분석=Cost Explorer, 견적=Pricing Calculator  
-C) 분석=Budgets, 견적=CUR  
-D) 분석=CUR, 견적=Budgets  
+A) 분석=Budgets, 견적=CUR  
+B) 분석=CUR, 견적=Budgets  
+C) 분석=Pricing Calculator, 견적=Cost Explorer  
+D) 분석=Cost Explorer, 견적=Pricing Calculator  
 
-**정답: B**  
+**정답: D**  
 해설: Cost Explorer는 이미 쓴 비용을 시각화·분석하는 사후 도구이고, Pricing Calculator는 배포 전 예상 비용을 산정하는 사전 견적 도구다. Budgets는 예산 알림, CUR은 상세 원천 데이터라 이 두 시점의 역할에 맞지 않는다.
 
 ---
 
 **문제 3.** 프로덕션을 24시간 운영하려는 회사가 전화·채팅 24/7 지원과 전체 Trusted Advisor 점검을 원하지만, 전담 TAM은 필요 없다. 가장 적합한 지원 플랜은?
 
-A) Basic  
-B) Unified Operations  
-C) Business Support+  
-D) Enterprise Support  
+A) Business Support+  
+B) Basic  
+C) Enterprise Support  
+D) Unified Operations  
 
-**정답: C**  
+**정답: A**  
 해설: Business Support+는 24/7 전화·채팅·이메일 지원과 전체 Trusted Advisor 점검을 제공해 프로덕션 운영에 알맞다. Basic은 기술 케이스를 열 수 없고, Enterprise Support와 Unified Operations는 TAM·더 빠른 응답까지 포함해 요건을 초과한다.
 
 ---
 
 **문제 4.** 다수의 AWS 계정을 운영하는 조직에서, 권한·정책을 중앙에서 통제하는 일과 청구서를 한 장으로 합쳐 볼륨 할인을 키우는 일을 각각 담당하는 것을 올바르게 짝지은 것은?
 
-A) 거버넌스=통합 결제, 결제=Organizations  
-B) 거버넌스=Organizations(OU/SCP), 결제=통합 결제  
+A) 거버넌스=Organizations(OU/SCP), 결제=통합 결제  
+B) 거버넌스=Trusted Advisor, 결제=Cost Explorer  
 C) 거버넌스=Budgets, 결제=태그  
-D) 거버넌스=Trusted Advisor, 결제=Cost Explorer  
+D) 거버넌스=통합 결제, 결제=Organizations  
 
-**정답: B**  
+**정답: A**  
 해설: Organizations는 OU·SCP로 다계정 권한·정책을 중앙 통제(거버넌스)하고, 통합 결제는 청구서를 합산하고 사용량 합산으로 볼륨 할인을 키우는(결제) 기능이다. Budgets·태그·Trusted Advisor·Cost Explorer는 이 두 역할의 주체가 아니다.
 
 ---

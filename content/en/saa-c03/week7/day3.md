@@ -295,66 +295,66 @@ In the next article we'll look at the **Kinesis** family (Data Streams, Firehose
 
 **Question 1.** When a Datadog alarm fires, you need to trigger AWS Lambda and also send a notification to Slack. What is the most appropriate configuration?
 
-A) Datadog → SNS → Lambda, SNS → Slack HTTPS subscription
-B) Datadog → API Gateway → Lambda + Slack
+A) Datadog → API Gateway → Lambda + Slack
+B) Datadog → SNS → Lambda, SNS → Slack HTTPS subscription
 C) EventBridge Partner Source (Datadog) → Rule → Lambda target + API Destination (Slack) target
 D) Datadog → Kinesis → Lambda
 
 **Answer: C**
 
-Explanation: EventBridge provides about 40 SaaS Partner Sources including Datadog, and events flow automatically into the Partner Bus. Register two targets on a Rule (Lambda + Slack API Destination) and one event triggers both. A is wrong because there's no direct Datadog → SNS integration and it would need intermediate webhook conversion. B requires writing code for both API Gateway and Lambda and handling SaaS authentication yourself. D is wrong because Kinesis is for stream processing — excessive infrastructure for a one-off event.
+Explanation: EventBridge provides about 40 SaaS Partner Sources including Datadog, and events flow automatically into the Partner Bus. Register two targets on a Rule (Lambda + Slack API Destination) and one event triggers both. B is wrong because there's no direct Datadog → SNS integration and it would need intermediate webhook conversion. A requires writing code for both API Gateway and Lambda and handling SaaS authentication yourself. D is wrong because Kinesis is for stream processing — excessive infrastructure for a one-off event.
 
 ---
 
 **Question 2.** You want to automate, with no code, a job that every day at 3 AM KST creates an RDS snapshot and exports it to S3. What is the most appropriate setup?
 
-A) Lambda + a cron library for self-scheduling
-B) EventBridge Scheduler + Universal Target (RDS API called directly) + time zone Asia/Seoul
-C) A crontab on an EC2 instance
-D) AWS Batch + Job Queue
+A) AWS Batch + Job Queue
+B) A crontab on an EC2 instance
+C) EventBridge Scheduler + Universal Target (RDS API called directly) + time zone Asia/Seoul
+D) Lambda + a cron library for self-scheduling
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge Scheduler supports 270+ time zones and 270+ AWS API Universal Targets, so it can call RDS CreateDBSnapshot directly without Lambda. The existing EventBridge Rule schedule is UTC-fixed so you'd have to convert KST yourself, but Scheduler lets you specify the time zone. A requires writing code + a Lambda self-cron is an anti-pattern. C is an EC2 operational burden. D is wrong because Batch is a compute queue model, not a simple time-trigger tool.
+Explanation: EventBridge Scheduler supports 270+ time zones and 270+ AWS API Universal Targets, so it can call RDS CreateDBSnapshot directly without Lambda. The existing EventBridge Rule schedule is UTC-fixed so you'd have to convert KST yourself, but Scheduler lets you specify the time zone. D requires writing code + a Lambda self-cron is an anti-pattern. B is an EC2 operational burden. A is wrong because Batch is a compute queue model, not a simple time-trigger tool.
 
 ---
 
 **Question 3.** There's a pipeline that receives messages from an SQS queue, filters some, enriches with Lambda, and sends to Step Functions. Currently about 300 lines of Lambda code do this. What is the most simplifying approach?
 
-A) Optimize the Lambda better
-B) Configure EventBridge Pipes with Source=SQS, Filter, Enrich=Lambda, Target=Step Functions
-C) Change SQS to SNS
-D) Poll SQS directly from Step Functions
+A) Poll SQS directly from Step Functions
+B) Change SQS to SNS
+C) Configure EventBridge Pipes with Source=SQS, Filter, Enrich=Lambda, Target=Step Functions
+D) Optimize the Lambda better
 
-**Answer: B**
+**Answer: C**
 
-Explanation: This is exactly the use case for EventBridge Pipes. Build Source (SQS) → Filter (JSON pattern) → Enrich (Lambda) → Target (Step Functions) with configuration and no code. Lambda is left with only the enrich logic, while batch poll, error handling, and target invocation are handled by Pipes in a managed way. A isn't a fundamental simplification. C loses SQS's buffer characteristic. D is wrong because SFN isn't an SQS poller.
+Explanation: This is exactly the use case for EventBridge Pipes. Build Source (SQS) → Filter (JSON pattern) → Enrich (Lambda) → Target (Step Functions) with configuration and no code. Lambda is left with only the enrich logic, while batch poll, error handling, and target invocation are handled by Pipes in a managed way. D isn't a fundamental simplification. B loses SQS's buffer characteristic. A is wrong because SFN isn't an SQS poller.
 
 ---
 
 **Question 4.** You want to deliver events to an external SaaS (e.g., Salesforce) via webhook. It requires OAuth authentication with automatic token refresh, and you must protect the SaaS's rate limit (10 calls per second). What is the most appropriate configuration?
 
-A) Handle OAuth directly in Lambda + self-throttle
-B) EventBridge API Destination + Connection (OAuth Client Credentials) + invocation-rate-limit-per-second=10
-C) API Gateway → SaaS
-D) Use HTTP Invoke from Step Functions
+A) Use HTTP Invoke from Step Functions
+B) Handle OAuth directly in Lambda + self-throttle
+C) EventBridge API Destination + Connection (OAuth Client Credentials) + invocation-rate-limit-per-second=10
+D) API Gateway → SaaS
 
-**Answer: B**
+**Answer: C**
 
-Explanation: API Destinations + Connections support automatic token refresh for the OAuth Client Credentials flow and self-throttle via invocation-rate-limit-per-second. Excess events go into a retry queue, and on final failure to a DLQ. A requires implementing OAuth refresh, throttle, and retry all yourself. C is for inbound APIs, not outbound. D is possible with an SFN HTTP Task but requires configuring auth/throttle yourself, and EventBridge API Destination is more suitable.
+Explanation: API Destinations + Connections support automatic token refresh for the OAuth Client Credentials flow and self-throttle via invocation-rate-limit-per-second. Excess events go into a retry queue, and on final failure to a DLQ. B requires implementing OAuth refresh, throttle, and retry all yourself. D is for inbound APIs, not outbound. A is possible with an SFN HTTP Task but requires configuring auth/throttle yourself, and EventBridge API Destination is more suitable.
 
 ---
 
 **Question 5.** Some payment events that occurred yesterday couldn't be processed due to a bug. You need to flow those same events back through the processing pipeline. For a system built with EventBridge?
 
-A) Manually copy the messages from the DLQ
-B) Use EventBridge Archive + Replay to flow yesterday's specific time-range events again
-C) Restore from an S3 backup and re-publish via PutEvents
-D) Impossible. Events are one-time
+A) Use EventBridge Archive + Replay to flow yesterday's specific time-range events again
+B) Manually copy the messages from the DLQ
+C) Impossible. Events are one-time
+D) Restore from an S3 backup and re-publish via PutEvents
 
-**Answer: B**
+**Answer: A**
 
-Explanation: If you set up EventBridge Archive in advance, the bus's events are automatically retained in the archive, and you can flow events back through a desired time range and filter via the Replay API. For example, sending only yesterday's 14:00-15:00 payment events back through the payment-processing rule. A is wrong because the DLQ is a different system's (SQS) mechanism and EventBridge has a different flow. C is possible but very inefficient, and without an archive you'd need a backup in S3. D reflects not knowing the archive feature.
+Explanation: If you set up EventBridge Archive in advance, the bus's events are automatically retained in the archive, and you can flow events back through a desired time range and filter via the Replay API. For example, sending only yesterday's 14:00-15:00 payment events back through the payment-processing rule. B is wrong because the DLQ is a different system's (SQS) mechanism and EventBridge has a different flow. D is possible but very inefficient, and without an archive you'd need a backup in S3. C reflects not knowing the archive feature.
 
 ---
 
@@ -373,14 +373,14 @@ Explanation: GuardDuty Findings are automatically published to each account's De
 
 **Question 7.** The event schemas flowing on an EventBridge bus differ per microservice and evolve over time. You want subscribing Lambda teams to write code safely. What is the most appropriate tool?
 
-A) Store schemas in DynamoDB
-B) EventBridge Schema Registry + Schema Discovery + Code Bindings
-C) Handle all cases with try-except inside Lambda
-D) Step Functions input validation
+A) Step Functions input validation
+B) Handle all cases with try-except inside Lambda
+C) EventBridge Schema Registry + Schema Discovery + Code Bindings
+D) Store schemas in DynamoDB
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Schema Registry auto-analyzes the bus's events via Discovery to infer schemas and version them. With Code Bindings it auto-generates Java/TypeScript/Python/Go classes for type-safe use in the IDE. Compatibility checks on schema change are automatic too. A requires self-operation. C is only defensive code, not a real solution. D is SFN-only and has no schema management capability.
+Explanation: Schema Registry auto-analyzes the bus's events via Discovery to infer schemas and version them. With Code Bindings it auto-generates Java/TypeScript/Python/Go classes for type-safe use in the IDE. Compatibility checks on schema change are automatic too. D requires self-operation. B is only defensive code, not a real solution. A is SFN-only and has no schema management capability.
 
 ---
 

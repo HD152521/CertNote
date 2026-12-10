@@ -103,113 +103,113 @@ In the next article, we thread Domain 5 (incidents) and Domain 6 (security/compl
 
 **Question 1.** A fintech's relational database DR requirement is "RTO 1 minute, RPO under 1 second, multi-Region." What is the most suitable solution, and why does it not guarantee an RPO of exactly 0?
 
-A) RDS Multi-AZ - RPO is 0
+A) DynamoDB Streams - it supports SQL
 
 B) Aurora Global Database - it optimizes RPO to under 1 second with asynchronous cross-Region replication, but because it uses asynchronous replication to avoid the latency cost of synchronous replication, RPO is not exactly 0
 
 C) RDS Cross-Region Read Replica - RPO is 0
 
-D) DynamoDB Streams - it supports SQL
+D) RDS Multi-AZ - RPO is 0
 
 **Answer: B**
 
-Explanation: Aurora Global Database uses dedicated replication infrastructure to typically keep cross-Region RPO under 1 second and provides failover with an RTO in the order of minutes. The reason RPO is not exactly 0 is the reality of the CAP theorem - synchronous cross-Region replication imposes round-trip latency on every write, so Aurora Global uses asynchronous replication and optimizes that lag to under 1 second. RDS Multi-AZ (A) is single-Region (not multi-Region DR), a Cross-Region RR (C) has worse RPO/RTO than Aurora Global, and DynamoDB (D) is key-value, not SQL.
+Explanation: Aurora Global Database uses dedicated replication infrastructure to typically keep cross-Region RPO under 1 second and provides failover with an RTO in the order of minutes. The reason RPO is not exactly 0 is the reality of the CAP theorem - synchronous cross-Region replication imposes round-trip latency on every write, so Aurora Global uses asynchronous replication and optimizes that lag to under 1 second. RDS Multi-AZ (D) is single-Region (not multi-Region DR), a Cross-Region RR (C) has worse RPO/RTO than Aurora Global, and DynamoDB (A) is key-value, not SQL.
 
 ---
 
 **Question 2.** The client (a partner firewall) pins the destination IP in an allowlist so the IP cannot change, and failover within 1 second is needed during a Region failure. Why is Route 53 Failover alone insufficient, and what is the right choice?
 
-A) Route 53 is enough - just set the TTL to 0
+A) Just put an NLB in multiple Regions
 
-B) Route 53 is at the DNS layer, so TTL caching by clients/resolvers delays failover by tens of seconds to several minutes, and the IP also changes. Global Accelerator provides 2 static Anycast IPs and fails over within ~1 second over the AWS backbone, so it fits this requirement
+B) Just use CloudFront
 
-C) Just use CloudFront
+C) Route 53 is enough - just set the TTL to 0
 
-D) Just put an NLB in multiple Regions
+D) Route 53 is at the DNS layer, so TTL caching by clients/resolvers delays failover by tens of seconds to several minutes, and the IP also changes. Global Accelerator provides 2 static Anycast IPs and fails over within ~1 second over the AWS backbone, so it fits this requirement
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Route 53 failover works by changing the DNS response, so clients and resolvers cache the previous IP for the TTL and some ignore the TTL, making failover slow, and the response IP itself changes - violating the fixed-IP requirement. Global Accelerator gives Anycast IPs that never change and switches to a healthy endpoint at the backbone within ~1 second without going through DNS. A TTL of 0 (A) also does not fully solve the DNS caching problem. CloudFront (C) is HTTP caching and not a fixed IP, and a single-Region NLB (D) does not provide multi-Region failover on its own.
+Explanation: Route 53 failover works by changing the DNS response, so clients and resolvers cache the previous IP for the TTL and some ignore the TTL, making failover slow, and the response IP itself changes - violating the fixed-IP requirement. Global Accelerator gives Anycast IPs that never change and switches to a healthy endpoint at the backbone within ~1 second without going through DNS. A TTL of 0 (C) also does not fully solve the DNS caching problem. CloudFront (B) is HTTP caching and not a fixed IP, and a single-Region NLB (A) does not provide multi-Region failover on its own.
 
 ---
 
 **Question 3.** You chose DynamoDB Global Tables for the requirement "write key-value data in both of two Active-Active Regions." If the additional condition "even if the same key is modified simultaneously in both Regions, both changes must be preserved" is attached, which limitation must you consider?
 
-A) No limitation - Global Tables preserves both
+A) Switching to Aurora Global solves it automatically
 
-B) Global Tables resolves conflicts with Last Writer Wins (LWW), so on a concurrent conflict the later write wins and the earlier write disappears. If "preserve both" is needed, you need application-level conflict resolution (CRDT/vector clocks) or a single-writer design
+B) Global Tables is strongly consistent, so there is no problem
 
-C) Global Tables is strongly consistent, so there is no problem
+C) Global Tables resolves conflicts with Last Writer Wins (LWW), so on a concurrent conflict the later write wins and the earlier write disappears. If "preserve both" is needed, you need application-level conflict resolution (CRDT/vector clocks) or a single-writer design
 
-D) Switching to Aurora Global solves it automatically
+D) No limitation - Global Tables preserves both
 
-**Answer: B**
+**Answer: C**
 
-Explanation: DynamoDB Global Tables is Active-Active but resolves conflicts with LWW - the write with the later timestamp wins and the earlier write is silently lost. "Preserve both of the concurrently conflicting data" is impossible with LWW and requires application-level merge logic or a single writer. Global Tables is not strongly consistent (C). The secondary of Aurora Global (D) is read-only, so Active-Active writes are not possible at all.
+Explanation: DynamoDB Global Tables is Active-Active but resolves conflicts with LWW - the write with the later timestamp wins and the earlier write is silently lost. "Preserve both of the concurrently conflicting data" is impossible with LWW and requires application-level merge logic or a single writer. Global Tables is not strongly consistent (B). The secondary of Aurora Global (A) is read-only, so Active-Active writes are not possible at all.
 
 ---
 
 **Question 4.** You want to verify in peacetime that the resilience design of a service with millions of users actually works in a real failure. How do you inject AZ failures, instance termination, and API throttling in a controlled way so that it does not spill over into a real incident?
 
-A) Scan for vulnerabilities with Amazon Inspector
+A) Detect threats with GuardDuty
 
-B) Inject failures with AWS Fault Injection Simulator (FIS), and use a CloudWatch Alarm-based Stop Condition to stop the experiment automatically when it crosses a threshold
+B) Synthetic requests with a CloudWatch Synthetics Canary
 
-C) Synthetic requests with a CloudWatch Synthetics Canary
+C) Scan for vulnerabilities with Amazon Inspector
 
-D) Detect threats with GuardDuty
+D) Inject failures with AWS Fault Injection Simulator (FIS), and use a CloudWatch Alarm-based Stop Condition to stop the experiment automatically when it crosses a threshold
 
-**Answer: B**
+**Answer: D**
 
-Explanation: FIS is a chaos engineering tool that deliberately injects failures such as AZ down, instance termination, and throttling to verify resilience, and a Stop Condition integrated with CloudWatch Alarms halts the experiment immediately if it gets out of control (so the experiment does not become a real incident). Inspector (A) is vulnerability scanning, Synthetics (C) is monitoring that mimics normal behavior, and GuardDuty (D) is threat detection - all differ in role from FIS, which "breaks things on purpose."
+Explanation: FIS is a chaos engineering tool that deliberately injects failures such as AZ down, instance termination, and throttling to verify resilience, and a Stop Condition integrated with CloudWatch Alarms halts the experiment immediately if it gets out of control (so the experiment does not become a real incident). Inspector (C) is vulnerability scanning, Synthetics (B) is monitoring that mimics normal behavior, and GuardDuty (A) is threat detection - all differ in role from FIS, which "breaks things on purpose."
 
 ---
 
 **Question 5.** You want to trace at which service hop distributed requests across 50 microservices are delayed, but traffic is so heavy that tracing everything is costly and heavy on overhead. You also need to be able to send to multiple backends without vendor lock-in. What is the most appropriate approach?
 
-A) Trace 100% of all requests with X-Ray
+A) Analyze only logs with CloudWatch Logs Insights
 
-B) Instrument with ADOT (OpenTelemetry) and apply custom sampling rules (a high rate for important paths, 0% for health checks) to collect only a representative sample
+B) Trace 100% of all requests with X-Ray
 
-C) Analyze only logs with CloudWatch Logs Insights
+C) Instrument with ADOT (OpenTelemetry) and apply custom sampling rules (a high rate for important paths, 0% for health checks) to collect only a representative sample
 
 D) Scan with Inspector
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Traces are the pillar that shows the causal path of distributed requests. Tracing everything is costly and heavy on overhead, so with custom sampling you set important paths high and things like health checks to 0% to collect a representative sample (statistical sampling). The vendor-neutral, multi-backend requirement is met by ADOT, which is based on the OpenTelemetry standard. 100% tracing (A) causes a cost explosion, Logs Insights (C) is logs rather than traces and cannot string together the request path, and Inspector (D) is irrelevant.
+Explanation: Traces are the pillar that shows the causal path of distributed requests. Tracing everything is costly and heavy on overhead, so with custom sampling you set important paths high and things like health checks to 0% to collect a representative sample (statistical sampling). The vendor-neutral, multi-backend requirement is met by ADOT, which is based on the OpenTelemetry standard. 100% tracing (B) causes a cost explosion, Logs Insights (A) is logs rather than traces and cannot string together the request path, and Inspector (D) is irrelevant.
 
 ---
 
 **Question 6.** You need to retain multiple TB of application logs long-term and occasionally run large-volume analysis, but the cost of CloudWatch Logs Insights is a burden. What is the most cost-effective pattern?
 
-A) Retain permanently in CloudWatch Logs and query with Insights each time
+A) Load all logs into OpenSearch at all times
 
 B) Retain long-term in S3 via Subscription Filter → Kinesis Data Firehose → S3, and run analysis with Athena/Glue (keep short-term CloudWatch retention for operational visibility)
 
-C) Load all logs into OpenSearch at all times
+C) Retain permanently in CloudWatch Logs and query with Insights each time
 
 D) Manually export logs daily with Lambda
 
 **Answer: B**
 
-Explanation: Logs Insights is billed per amount of data scanned, so repeated large-volume queries are expensive. The layered approach - low-cost long-term retention in S3 via a Subscription Filter (a nearly free branch) through Firehose, with analysis done with Athena only when needed - is cost-effective. Operational short-term visibility is kept in CloudWatch with a short retention. Permanent retention in Logs (A) and always-on loading into OpenSearch (C) cause cost explosions, and manual export (D) is an operational-burden anti-pattern.
+Explanation: Logs Insights is billed per amount of data scanned, so repeated large-volume queries are expensive. The layered approach - low-cost long-term retention in S3 via a Subscription Filter (a nearly free branch) through Firehose, with analysis done with Athena only when needed - is cost-effective. Operational short-term visibility is kept in CloudWatch with a short retention. Permanent retention in Logs (C) and always-on loading into OpenSearch (A) cause cost explosions, and manual export (D) is an operational-burden anti-pattern.
 
 ---
 
 **Question 7.** You need to create high-cardinality custom metrics (for example, combinations by customer ID and Region) in a Lambda function, but the latency and cost of synchronous `PutMetricData` calls are a problem. What is the most appropriate method?
 
-A) Execute `PutMetricData` synchronously on every invocation
+A) Load the metrics into DynamoDB and then aggregate
 
-B) Use Embedded Metric Format (EMF): include the metric definition in a structured log and send it to CloudWatch Logs, and CloudWatch extracts the metric automatically - removing synchronous API calls and making high-dimension metrics efficient
+B) Create the metrics with X-Ray
 
-C) Create the metrics with X-Ray
+C) Use Embedded Metric Format (EMF): include the metric definition in a structured log and send it to CloudWatch Logs, and CloudWatch extracts the metric automatically - removing synchronous API calls and making high-dimension metrics efficient
 
-D) Load the metrics into DynamoDB and then aggregate
+D) Execute `PutMetricData` synchronously on every invocation
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EMF embeds the metric in a single structured log line, and CloudWatch automatically extracts the metric from it - eliminating the synchronous `PutMetricData` call (latency, API cost), the metric comes along while you are writing the log anyway, and high cardinality is efficient because it is log-based. Repeated PutMetricData (A) keeps the cost and latency problems, X-Ray (C) is tracing rather than metric extraction, and aggregating on your own in DynamoDB (D) is an operational burden.
+Explanation: EMF embeds the metric in a single structured log line, and CloudWatch automatically extracts the metric from it - eliminating the synchronous `PutMetricData` call (latency, API cost), the metric comes along while you are writing the log anyway, and high cardinality is efficient because it is log-based. Repeated PutMetricData (D) keeps the cost and latency problems, X-Ray (B) is tracing rather than metric extraction, and aggregating on your own in DynamoDB (A) is an operational burden.
 
 ---
 

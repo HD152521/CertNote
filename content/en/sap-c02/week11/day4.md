@@ -122,61 +122,61 @@ SAP exam mapping: (1) "Immediate OWASP Top 10 protection + minimal operational b
 
 **Question 1.** You want to protect a web application immediately against the OWASP Top 10 (SQL injection, XSS, and so on) while minimizing the operational burden of writing and maintaining rules yourself. Which is the most suitable?
 
-A) Write all WAF rules yourself as Custom rules
+A) Block ports with a NACL
 
-B) AWS Managed Rule Groups (Core Rule Set, Known Bad Inputs, SQLi)
+B) Shield Standard
 
-C) Shield Standard
+C) AWS Managed Rule Groups (Core Rule Set, Known Bad Inputs, SQLi)
 
-D) Block ports with a NACL
+D) Write all WAF rules yourself as Custom rules
 
-**Answer: B**
-Explanation: AWS Managed Rule Groups provide the OWASP Top 10-based Core Rule Set and more right away, and AWS updates the rules for new attacks, so the operational burden is minimal. A (all Custom) has a large authoring and maintenance burden and is slow to respond to new attacks. C (Shield Standard) is L3/L4 DDoS defense, not an L7 web vulnerability filter. D (NACL) is L3/L4 IP and port control and cannot inspect HTTP payloads. Trap: "immediate OWASP protection + minimal operations" is Managed Rule Groups, not Custom.
+**Answer: C**
+Explanation: AWS Managed Rule Groups provide the OWASP Top 10-based Core Rule Set and more right away, and AWS updates the rules for new attacks, so the operational burden is minimal. D (all Custom) has a large authoring and maintenance burden and is slow to respond to new attacks. B (Shield Standard) is L3/L4 DDoS defense, not an L7 web vulnerability filter. A (NACL) is L3/L4 IP and port control and cannot inspect HTTP payloads. Trap: "immediate OWASP protection + minimal operations" is Managed Rule Groups, not Custom.
 
 ---
 
 **Question 2.** You were hit by an L7 HTTP flood DDoS, you want the surge in automatic scale-out charges it caused to be waived, and you need 24/7 expert support during an attack. Which is the most suitable?
 
-A) Shield Standard
+A) WAF Rate-Based Rule only
 
-B) Shield Advanced
+B) CloudFront only
 
-C) WAF Rate-Based Rule only
+C) Shield Standard
 
-D) CloudFront only
+D) Shield Advanced
 
-**Answer: B**
-Explanation: Shield Advanced provides L7 DDoS protection + Cost Protection (waives the extra charges caused by DDoS) + SRT 24/7 support, all together. A (Standard) is free but automatically mitigates only L3/L4 and has no L7 protection, Cost Protection, or SRT. C (Rate-Based only) helps with L7 mitigation but has no cost protection or expert support. D (CloudFront) is caching and distribution, not DDoS cost protection or an SRT. Trap: the three keywords "L7 DDoS + Cost Protection + 24/7 SRT" are exclusive to Shield Advanced.
+**Answer: D**
+Explanation: Shield Advanced provides L7 DDoS protection + Cost Protection (waives the extra charges caused by DDoS) + SRT 24/7 support, all together. C (Standard) is free but automatically mitigates only L3/L4 and has no L7 protection, Cost Protection, or SRT. A (Rate-Based only) helps with L7 mitigation but has no cost protection or expert support. B (CloudFront) is caching and distribution, not DDoS cost protection or an SRT. Trap: the three keywords "L7 DDoS + Cost Protection + 24/7 SRT" are exclusive to Shield Advanced.
 
 ---
 
 **Question 3.** You want to apply the same WAF Managed Rule to every internet-facing ALB in an Organization of 500 accounts, apply it automatically to newly added accounts and resources too, and automatically detect and remediate it if someone turns off WAF. Which is the most suitable?
 
-A) AWS Config Rule
+A) Control Tower
 
 B) Firewall Manager
 
 C) SCP
 
-D) Control Tower
+D) AWS Config Rule
 
 **Answer: B**
-Explanation: Firewall Manager deploys WAF, Shield, SG, and Network Firewall policies across an Organization at once, applies them automatically to new accounts and resources, and automatically detects and remediates drift (such as WAF being disabled). A (Config) is mainly about evaluating non-compliance and does not actively deploy WAF policy. C (SCP) prohibits actions (a deny guardrail) and does not deploy security rules. D (Control Tower) is landing zone governance, not an engine for deploying WAF policy. Trap: "deploy security policy across multiple accounts + new automatically + drift remediation" is Firewall Manager.
+Explanation: Firewall Manager deploys WAF, Shield, SG, and Network Firewall policies across an Organization at once, applies them automatically to new accounts and resources, and automatically detects and remediates drift (such as WAF being disabled). D (Config) is mainly about evaluating non-compliance and does not actively deploy WAF policy. C (SCP) prohibits actions (a deny guardrail) and does not deploy security rules. A (Control Tower) is landing zone governance, not an engine for deploying WAF policy. Trap: "deploy security policy across multiple accounts + new automatically + drift remediation" is Firewall Manager.
 
 ---
 
 **Question 4.** You need to apply IDS/IPS to all traffic flowing inside the VPC and also decrypt and inspect encrypted traffic (TLS Inspection). Which is the most suitable?
 
-A) WAF
+A) Network Firewall
 
-B) Network Firewall
+B) WAF
 
 C) Shield Advanced
 
 D) Security Group
 
-**Answer: B**
-Explanation: Network Firewall is an L3-7 IDS/IPS based on Suricata rules; it inspects traffic inside the VPC inline and also supports TLS Inspection. A (WAF) inspects only L7 web requests at the edge (CF/ALB/APIGW) and cannot cover VPC-wide traffic or TLS Inspection. C (Shield) is DDoS defense, not IDS/IPS. D (SG) is a stateful IP/port filter, not payload inspection or IPS. Trap: "IDS/IPS inside the VPC + TLS Inspection" is Network Firewall.
+**Answer: A**
+Explanation: Network Firewall is an L3-7 IDS/IPS based on Suricata rules; it inspects traffic inside the VPC inline and also supports TLS Inspection. B (WAF) inspects only L7 web requests at the edge (CF/ALB/APIGW) and cannot cover VPC-wide traffic or TLS Inspection. C (Shield) is DDoS defense, not IDS/IPS. D (SG) is a stateful IP/port filter, not payload inspection or IPS. Trap: "IDS/IPS inside the VPC + TLS Inspection" is Network Firewall.
 
 ---
 
@@ -197,28 +197,28 @@ Explanation: DNS Firewall blocks DNS queries leaving the VPC using managed/custo
 
 **Question 6.** You want to block only web requests coming from a specific country (for regulatory or licensing reasons). Which is the most suitable?
 
-A) NACL
+A) Security Group
 
-B) WAF Geo Match Rule
+B) Shield
 
-C) Shield
+C) NACL
 
-D) Security Group
+D) WAF Geo Match Rule
 
-**Answer: B**
-Explanation: The WAF Geo Match Rule identifies the country of origin of a request and blocks/allows specific countries. A (NACL) and D (SG) are IP-based, so country-level mapping and management are impractical. C (Shield) is DDoS defense, not a region-based filter. Trap: "block a specific country" is WAF Geo Match.
+**Answer: D**
+Explanation: The WAF Geo Match Rule identifies the country of origin of a request and blocks/allows specific countries. C (NACL) and A (SG) are IP-based, so country-level mapping and management are impractical. B (Shield) is DDoS defense, not a region-based filter. Trap: "block a specific country" is WAF Geo Match.
 
 ---
 
 **Question 7.** You want to automatically block L7 flood or brute force in which a single IP sends an abnormally large number of requests over 5 minutes. Which is the most suitable?
 
-A) Shield Standard
+A) NACL
 
-B) WAF Rate-Based Rule
+B) Network Firewall
 
-C) NACL
+C) Shield Standard
 
-D) Network Firewall
+D) WAF Rate-Based Rule
 
-**Answer: B**
-Explanation: The WAF Rate-Based Rule automatically blocks when the number of requests from a single IP over a 5-minute window exceeds a threshold, mitigating L7 flood, brute force, and credential stuffing. A (Shield Standard) is automatic L3/L4 DDoS mitigation, not per-IP request frequency limiting. C (NACL) has no frequency-based limiting feature. D (Network Firewall) is IDS/IPS inside the VPC, and per-IP rate limiting of edge web requests is not its main job. Trap: "limit single-IP request frequency (L7)" is the WAF Rate-Based Rule.
+**Answer: D**
+Explanation: The WAF Rate-Based Rule automatically blocks when the number of requests from a single IP over a 5-minute window exceeds a threshold, mitigating L7 flood, brute force, and credential stuffing. C (Shield Standard) is automatic L3/L4 DDoS mitigation, not per-IP request frequency limiting. A (NACL) has no frequency-based limiting feature. B (Network Firewall) is IDS/IPS inside the VPC, and per-IP rate limiting of edge web requests is not its main job. Trap: "limit single-IP request frequency (L7)" is the WAF Rate-Based Rule.

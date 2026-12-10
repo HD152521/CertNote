@@ -208,36 +208,36 @@ The next article reviews all of Week 6 (inference options, real-time endpoints, 
 **Question 1.** A batch transform job is too slow. The input is line-delimited CSV split across multiple files. What is the most direct way to increase throughput?
 
 A) Increase instance_count and set split_type to Line to distribute the data in parallel  
-B) Switch to a real-time endpoint  
+B) Change the output format to JSON  
 C) Set max_concurrent_transforms to 0  
-D) Change the output format to JSON  
+D) Switch to a real-time endpoint  
 
 **Answer: A**  
-Explanation: Batch transform throughput improves most directly by increasing the number of instances to distribute data in parallel across multiple instances, and distribution only pays off when record-level splitting is possible with `split_type=Line`. B is inefficient for large bulk workloads, C blocks concurrent requests and actually slows things down, and D changes the output format, which is unrelated to throughput.
+Explanation: Batch transform throughput improves most directly by increasing the number of instances to distribute data in parallel across multiple instances, and distribution only pays off when record-level splitting is possible with `split_type=Line`. D is inefficient for large bulk workloads, C blocks concurrent requests and actually slows things down, and B changes the output format, which is unrelated to throughput.
 
 ---
 
 **Question 2.** A serverless inference endpoint had no invocations for a while, and the first request responds slowly. Consistently low latency is needed, but traffic is still intermittent. What is the appropriate action?
 
 A) Reduce MaxConcurrency to 1  
-B) Configure Provisioned Concurrency to keep a set number of instances pre-warmed  
-C) Lower memory to 1024 MB  
+B) Lower memory to 1024 MB  
+C) Configure Provisioned Concurrency to keep a set number of instances pre-warmed  
 D) Switch to batch transform  
 
-**Answer: B**  
-Explanation: The first-request delay caused by cold starts is resolved by pre-warming a set number of instances with Provisioned Concurrency (with some always-on cost). A only reduces concurrency and is unrelated to cold starts, C reduces memory and could actually lower performance, and D does not fit a situation that needs immediate responses to individual requests.
+**Answer: C**  
+Explanation: The first-request delay caused by cold starts is resolved by pre-warming a set number of instances with Provisioned Concurrency (with some always-on cost). A only reduces concurrency and is unrelated to cold starts, B reduces memory and could actually lower performance, and D does not fit a situation that needs immediate responses to individual requests.
 
 ---
 
 **Question 3.** You are scoring 1 million accumulated records with a model, no immediacy is needed, and you want to minimize cost. You also need to output the predictions matched to the customer ID in the original record. What is the appropriate approach?
 
-A) Invoke a real-time endpoint 1 million times  
-B) Use batch transform and join the input ID to the output with input_filter/output_filter/join_source  
+A) Use batch transform and join the input ID to the output with input_filter/output_filter/join_source  
+B) Use a multi-model endpoint  
 C) Invoke serverless inference synchronously 1 million times  
-D) Use a multi-model endpoint  
+D) Invoke a real-time endpoint 1 million times  
 
-**Answer: B**  
-Explanation: No need for immediacy + large volume + minimize cost points to batch transform, and to match the input ID to the prediction you join part of the input to the output with `input_filter`/`output_filter`/`join_source`. A and C use individual invocations, which are inefficient and expensive for bulk processing, and D is a feature for serving many models and is unrelated to bulk scoring with a single model.
+**Answer: A**  
+Explanation: No need for immediacy + large volume + minimize cost points to batch transform, and to match the input ID to the prediction you join part of the input to the output with `input_filter`/`output_filter`/`join_source`. D and C use individual invocations, which are inefficient and expensive for bulk processing, and B is a feature for serving many models and is unrelated to bulk scoring with a single model.
 
 ---
 
@@ -255,12 +255,12 @@ Explanation: Serverless scales to 0 when there is no traffic, so it is cost-adva
 
 **Question 5.** Which statement most accurately distinguishes batch transform, serverless, and asynchronous inference?
 
-A) All three return synchronous responses immediately  
-B) Batch processes the entire dataset in bulk without an endpoint, serverless handles individual synchronous requests with small payloads, and asynchronous is queue-based with large payloads (1 GB) and long processing (60 minutes)  
-C) Serverless supports the largest payload (1 GB)  
-D) Asynchronous works only in units of jobs without an endpoint  
+A) Serverless supports the largest payload (1 GB)  
+B) All three return synchronous responses immediately  
+C) Asynchronous works only in units of jobs without an endpoint  
+D) Batch processes the entire dataset in bulk without an endpoint, serverless handles individual synchronous requests with small payloads, and asynchronous is queue-based with large payloads (1 GB) and long processing (60 minutes)  
 
-**Answer: B**  
-Explanation: Batch transform handles large bulk workloads without an endpoint, serverless handles individual synchronous requests with small payloads (about 4 MB) for intermittent traffic, and asynchronous processes large payloads (1 GB) and long processing (60 minutes) through a queue, so the boundaries among the three are clear. A is wrong because batch and asynchronous are not immediate synchronous responses, C is wrong because it is asynchronous that supports 1 GB, and D is wrong because asynchronous does have an endpoint (it is batch that has none).
+**Answer: D**  
+Explanation: Batch transform handles large bulk workloads without an endpoint, serverless handles individual synchronous requests with small payloads (about 4 MB) for intermittent traffic, and asynchronous processes large payloads (1 GB) and long processing (60 minutes) through a queue, so the boundaries among the three are clear. B is wrong because batch and asynchronous are not immediate synchronous responses, A is wrong because it is asynchronous that supports 1 GB, and C is wrong because asynchronous does have an endpoint (it is batch that has none).
 
 ---

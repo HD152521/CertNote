@@ -244,12 +244,12 @@ ip addr show eth0          # 받은 IP 확인
 
 **문제 1.** DHCP의 IP 할당 4단계(DORA)의 올바른 순서는?
 
-A) Discover → Request → Offer → Ack
-B) Discover → Offer → Request → Ack
-C) Offer → Discover → Ack → Request
+A) Discover → Offer → Request → Ack
+B) Offer → Discover → Ack → Request
+C) Discover → Request → Offer → Ack
 D) Request → Discover → Offer → Ack
 
-**정답: B**
+**정답: A**
 해설: DORA는 Discover(클라이언트의 서버 탐색) → Offer(서버의 IP 제안) → Request(클라이언트의 수락) → Ack(서버의 임대 확정) 순서다. 머리글자 DORA 순서 그대로 외운다.
 
 ---
@@ -257,23 +257,23 @@ D) Request → Discover → Offer → Ack
 **문제 2.** dhcpd.conf에서 동적으로 배분할 IP 주소 범위를 지정하는 지시어는?
 
 A) `option routers`
-B) `range`
+B) `default-lease-time`
 C) `fixed-address`
-D) `default-lease-time`
+D) `range`
 
-**정답: B**
+**정답: D**
 해설: `range 192.168.1.100 192.168.1.200;`처럼 동적 배분 풀을 정의하는 것이 `range`다. `option routers`는 게이트웨이, `fixed-address`는 특정 MAC에 줄 고정 IP, `default-lease-time`은 기본 임대 시간이다.
 
 ---
 
 **문제 3.** NTP의 stratum에 대한 설명으로 옳은 것은?
 
-A) stratum 숫자가 클수록 기준 시계에 가깝고 정확하다
+A) stratum 1은 기준 시계에 직접 연결된 1차 서버다
 B) stratum 0은 미동기 상태를 의미한다
-C) stratum 1은 기준 시계에 직접 연결된 1차 서버다
-D) stratum은 최대 255까지 표현된다
+C) stratum은 최대 255까지 표현된다
+D) stratum 숫자가 클수록 기준 시계에 가깝고 정확하다
 
-**정답: C**
+**정답: A**
 해설: stratum은 숫자가 작을수록 기준에 가깝다. stratum 0은 원자시계·GPS 등 기준 시계 자체, stratum 1은 거기에 직접 연결된 1차 서버다. 16이 미동기를 뜻하는 특수값이며, 0이 미동기가 아니다.
 
 ---
@@ -292,24 +292,24 @@ D) `max-lease-time`
 
 **문제 5.** 클라이언트가 DHCP 서버를 찾지 못했을 때 자동으로 갖게 되는 IP 대역(APIPA)은?
 
-A) 10.0.0.0/8
+A) 169.254.0.0/16
 B) 127.0.0.0/8
-C) 169.254.0.0/16
+C) 10.0.0.0/8
 D) 192.168.0.0/16
 
-**정답: C**
+**정답: A**
 해설: DHCP 서버 응답이 없으면 클라이언트는 169.254.0.0/16(링크 로컬, APIPA) 대역에서 임의 주소를 자동 할당한다. 이 주소가 보이면 "DHCP 서버를 찾지 못함"의 신호다. 127은 루프백, 나머지는 사설 대역이다.
 
 ---
 
 **문제 6.** chrony에서 현재 동기화 중인 시간 소스와 오프셋·stratum 등 동기화 품질을 확인하는 명령은?
 
-A) `chronyc sources`로만 확인 가능하다
-B) `chronyc tracking`
+A) `chronyc tracking`
+B) `chronyc sources`로만 확인 가능하다
 C) `dhclient -r`
 D) `named-checkconf`
 
-**정답: B**
+**정답: A**
 해설: `chronyc tracking`은 현재 기준 서버, 시간 오프셋, stratum, 정확도 등 동기화 상태를 보여 준다. `chronyc sources`는 붙어 있는 소스 목록을 보여 주는 보완 명령이다. dhclient는 DHCP, named-checkconf는 BIND 설정 검사다.
 
 ---

@@ -272,12 +272,12 @@ Control Tower is strong at laying down general best practices quickly, but if th
 
 **Question 1.** We want a company security baseline to be applied automatically to newly enrolled workload accounts. What is the most appropriate method in Control Tower?
 
-A) Enable controls individually for each new account  
-B) Group accounts with the same requirements into an OU and apply a set of controls to that OU so that accounts automatically inherit them when they enter the OU  
-C) Manually attach SCPs to each new account  
-D) Apply controls only to the management account  
+A) Apply controls only to the management account  
+B) Enable controls individually for each new account  
+C) Group accounts with the same requirements into an OU and apply a set of controls to that OU so that accounts automatically inherit them when they enter the OU  
+D) Manually attach SCPs to each new account  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The key principle is to enable Control Tower controls at the OU level. When controls are applied to an OU, every account placed in that OU (including new ones) automatically inherits the baseline, so nothing is missed. Enabling per account individually or attaching SCPs manually is less scalable and consistent, and applying only to the management account leaves workload accounts unprotected.
 
 ---
@@ -308,24 +308,24 @@ Explanation: Changing Control Tower managed resources directly in the console ca
 
 **Question 4.** We want to provision 50 accounts consistently through a code-based pipeline and automatically apply a custom security baseline right after provisioning. What is the most appropriate approach?
 
-A) Create accounts one by one in the console  
-B) Codify account provisioning with Account Factory for Terraform (AFT) or Customizations for Control Tower, and automatically apply post-provisioning customization through a pipeline  
-C) Log in to each account as the root user and configure it  
+A) Codify account provisioning with Account Factory for Terraform (AFT) or Customizations for Control Tower, and automatically apply post-provisioning customization through a pipeline  
+B) Log in to each account as the root user and configure it  
+C) Create accounts one by one in the console  
 D) Consolidate all workloads into a single account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: For large-scale standardized provisioning, the best practice (Paved Road) is to codify the account factory with AFT or CfCT and automatically apply a custom baseline such as security tool installation, tags, and additional SCPs through a pipeline right after provisioning. Manual console work and root login carry high risk of omissions and danger, and consolidating into a single account violates the blast radius and isolation principles.
 
 ---
 
 **Question 5.** Which of the following is a correct description of Control Tower "Mandatory controls"?
 
-A) They are optional items that an operator can turn off at any time  
-B) Control Tower always applies them and they cannot be disabled; they are the core of baseline protection, such as log integrity and prohibiting disabling Config  
+A) Control Tower always applies them and they cannot be disabled; they are the core of baseline protection, such as log integrity and prohibiting disabling Config  
+B) They apply only to workload accounts and not to the security accounts  
 C) They automatically issue PCI certification  
-D) They apply only to workload accounts and not to the security accounts  
+D) They are optional items that an operator can turn off at any time  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Mandatory controls are baseline protections that Control Tower always applies and that cannot be disabled, including CloudTrail log integrity and prohibiting disabling the Config recorder. The ones that can be turned off are Elective and Strongly recommended controls. Controls are not a certification issuing tool (evidence collection is Audit Manager), and the baseline is also applied to the security accounts.
 
 ---

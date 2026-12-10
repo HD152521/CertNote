@@ -96,31 +96,31 @@ SAP exam frequent mappings: (1) "Reduce cost, power, carbon simultaneously with 
 
 **Question 1.** A company runs web and app workloads on x86 EC2, and management has ordered it to reduce both cost and carbon emissions. What is the single most effective action while maintaining equivalent performance?
 
-A) Upgrade to the latest generation of Intel x86
+A) Switch to GPU instances (F1)
 
-B) Switch to Graviton (ARM)-based instances
+B) Consolidate onto larger instance types
 
-C) Switch to GPU instances (F1)
+C) Switch to Graviton (ARM)-based instances
 
-D) Consolidate onto larger instance types
+D) Upgrade to the latest generation of Intel x86
 
-**Answer: B**
-Explanation: Graviton is based on ARM Neoverse and beats comparable x86 in both price-performance (up to 40% better) and power efficiency, so a single migration satisfies both the Cost and Sustainability pillars — the typical Pro answer. A is unlikely to improve cost and carbon significantly, C (F1/GPU) is for specialized workloads and raises cost, and D runs against right-sizing. Trap: "simultaneous cost and environmental improvement + equivalent performance" is almost always Graviton.
+**Answer: C**
+Explanation: Graviton is based on ARM Neoverse and beats comparable x86 in both price-performance (up to 40% better) and power efficiency, so a single migration satisfies both the Cost and Sustainability pillars — the typical Pro answer. D is unlikely to improve cost and carbon significantly, A (F1/GPU) is for specialized workloads and raises cost, and B runs against right-sizing. Trap: "simultaneous cost and environmental improvement + equivalent performance" is almost always Graviton.
 
 ---
 
 **Question 2.** Under the EU CSRD, a large enterprise must include Scope 3 carbon emissions from cloud usage in its ESG report. What do you use to obtain monthly carbon emission data for AWS usage?
 
-A) Trusted Advisor
+A) Customer Carbon Footprint Tool(CCFT)
 
-B) Customer Carbon Footprint Tool(CCFT)
+B) Cost Explorer
 
-C) Cost Explorer
+C) Sustainability Lens
 
-D) Sustainability Lens
+D) Trusted Advisor
 
-**Answer: B**
-Explanation: CCFT reports the Scope 1, 2, and 3 carbon emissions from AWS usage on a monthly basis, and this data goes directly into the customer's ESG reporting (Scope 3). A (Trusted Advisor) performs cost and security checks, not carbon measurement. C (Cost Explorer) is cost data. D (Sustainability Lens) is only an architecture guide, not a measurement tool. Trap: "carbon measurement, ESG, Scope 3" is CCFT, and the Sustainability Lens is distinguished as a design guide.
+**Answer: A**
+Explanation: CCFT reports the Scope 1, 2, and 3 carbon emissions from AWS usage on a monthly basis, and this data goes directly into the customer's ESG reporting (Scope 3). D (Trusted Advisor) performs cost and security checks, not carbon measurement. B (Cost Explorer) is cost data. C (Sustainability Lens) is only an architecture guide, not a measurement tool. Trap: "carbon measurement, ESG, Scope 3" is CCFT, and the Sustainability Lens is distinguished as a design guide.
 
 ---
 
@@ -143,29 +143,29 @@ Explanation: Cost Anomaly Detection learns past spending patterns with ML and dy
 
 A) Change the NAT Gateway to a larger size
 
-B) Add a Gateway VPC Endpoint for S3 to go straight over the AWS backbone without NAT
+B) Make the S3 bucket public
 
-C) Make the S3 bucket public
+C) Add a Gateway VPC Endpoint for S3 to go straight over the AWS backbone without NAT
 
 D) Place CloudFront in front of S3
 
-**Answer: B**
-Explanation: A Gateway VPC Endpoint for S3 and DynamoDB is free, and it goes straight from the private subnet over the AWS backbone without passing through the NAT Gateway, eliminating NAT data processing charges and egress. A does not reduce cost, C is a security violation, and D (CloudFront) is for internet egress and caching, not for eliminating NAT cost for S3 access from inside the VPC. Trap: "eliminating NAT data processing costs" is a VPC (Gateway) Endpoint.
+**Answer: C**
+Explanation: A Gateway VPC Endpoint for S3 and DynamoDB is free, and it goes straight from the private subnet over the AWS backbone without passing through the NAT Gateway, eliminating NAT data processing charges and egress. A does not reduce cost, B is a security violation, and D (CloudFront) is for internet egress and caching, not for eliminating NAT cost for S3 access from inside the VPC. Trap: "eliminating NAT data processing costs" is a VPC (Gateway) Endpoint.
 
 ---
 
 **Question 5.** An Organization split accounts by department for cost separation, but wants to share commitment discounts (SP/RI) and volume discounts across all accounts. What is the most appropriate configuration?
 
-A) Separate each account with independent billing
+A) Consolidate all workloads into a single account
 
-B) Use Organizations consolidated billing to apply SP/RI sharing and volume tier discounts to all accounts
+B) Use On-Demand only
 
-C) Consolidate all workloads into a single account
+C) Use Organizations consolidated billing to apply SP/RI sharing and volume tier discounts to all accounts
 
-D) Use On-Demand only
+D) Separate each account with independent billing
 
-**Answer: B**
-Explanation: Organizations consolidated billing shares SP/RI across all accounts and combines usage to apply higher volume tier discounts. Splitting accounts for cost separation while sharing discounts is the core of multi-account cost design. A loses discount sharing and volume aggregation, C gives up cost separation, and D gives up commitment discounts. Trap: "account separation + discount sharing" is consolidated billing.
+**Answer: C**
+Explanation: Organizations consolidated billing shares SP/RI across all accounts and combines usage to apply higher volume tier discounts. Splitting accounts for cost separation while sharing discounts is the core of multi-account cost design. D loses discount sharing and volume aggregation, A gives up cost separation, and B gives up commitment discounts. Trap: "account separation + discount sharing" is consolidated billing.
 
 ---
 

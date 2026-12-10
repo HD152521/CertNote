@@ -67,23 +67,23 @@
 **Question 1.** Which statement most accurately describes how an LLM generates text?
 
 A) It retrieves one of the pre-stored correct sentences as is  
-B) It probabilistically predicts the token that comes after the text so far and appends it one token at a time  
-C) It searches the internet in real time and assembles an answer  
-D) It checks conditions one by one following a fixed rule table  
+B) It searches the internet in real time and assembles an answer  
+C) It checks conditions one by one following a fixed rule table  
+D) It probabilistically predicts the token that comes after the text so far and appends it one token at a time  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An LLM builds sentences by repeating the process of computing a next-token probability distribution, sampling one token from it, and appending it. It isn't retrieving stored sentences, searching in real time, or evaluating a rule table.
 
 ---
 
 **Question 2.** What is the most appropriate reason the same prompt, sent twice, produced slightly different responses?
 
-A) The model misunderstood the request  
-B) The context window was full  
-C) The next token is sampled from a probability distribution, so there is non-determinism  
+A) The next token is sampled from a probability distribution, so there is non-determinism  
+B) The model misunderstood the request  
+C) The context window was full  
 D) A hallucination occurred and caused an error  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: The model outputs the next token not as a single fixed value but as a probability distribution, and samples one from it. This process creates non-determinism, so the output can differ even for the same input. It is not a misunderstanding or an error.
 
 ---
@@ -102,10 +102,10 @@ Explanation: A hallucination is producing content that differs from the facts in
 
 **Question 4.** What is the most appropriate way to compensate for what the model cannot do on its own?
 
-A) Write a longer prompt to persuade the model  
+A) Enlarge the context window to reduce hallucinations  
 B) Change the sampling method to eliminate non-determinism  
 C) Hand off to tools the things that text generation alone can't do, such as running files or looking up external data  
-D) Enlarge the context window to reduce hallucinations  
+D) Write a longer prompt to persuade the model  
 
 **Answer: C**  
 Explanation: The model only generates text and cannot execute anything. Handing work that requires execution to machinery outside the model through tool use is the correct way to compensate. Writing a longer prompt or enlarging the context window does not solve this limitation itself.

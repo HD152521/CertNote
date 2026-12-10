@@ -193,60 +193,60 @@ Next week continues into deeper ML solution monitoring and maintenance - securit
 
 **Question 1.** In production there is no way at all to collect the model's actual ground truth labels, and you want to detect model performance degradation early. What is the most appropriate combination?
 
-A) Use only the Model Quality monitor  
-B) Data Quality drift + Feature Attribution Drift monitors  
-C) Use only a CloudWatch 4XX alarm  
+A) Use only a CloudWatch 4XX alarm  
+B) Use only the Model Quality monitor  
+C) Data Quality drift + Feature Attribution Drift monitors  
 D) Nothing can be done  
 
-**Answer: B**  
-Explanation: Without labels the Model Quality monitor cannot be used, so you get early warning from Data Quality (input distribution changes) and Feature Attribution (SHAP importance changes) drift, which need no labels. A is impossible because it requires ground truth, C is only a system error metric unrelated to model performance, and D is wrong because indirect detection is possible even without labels.
+**Answer: C**  
+Explanation: Without labels the Model Quality monitor cannot be used, so you get early warning from Data Quality (input distribution changes) and Feature Attribution (SHAP importance changes) drift, which need no labels. B is impossible because it requires ground truth, A is only a system error metric unrelated to model performance, and D is wrong because indirect detection is possible even without labels.
 
 ---
 
 **Question 2.** On an endpoint, `Invocation5XXErrors` spiked and `ModelLatency` also soared. Which area should you suspect first?
 
-A) The client's incorrect payload format  
-B) Server-side problems such as resource exhaustion or crashes in the model container  
-C) Clarify bias metrics  
-D) S3 versioning settings  
+A) Clarify bias metrics  
+B) S3 versioning settings  
+C) Server-side problems such as resource exhaustion or crashes in the model container  
+D) The client's incorrect payload format  
 
-**Answer: B**  
-Explanation: A simultaneous spike in 5XX (server errors) and ModelLatency is a server-side signal that the model container is struggling with load, resource exhaustion, or timeouts. Adding instances and health checks are needed. A is typical of 4XX, C is a fairness metric unrelated to system errors, and D is an unrelated setting.
+**Answer: C**  
+Explanation: A simultaneous spike in 5XX (server errors) and ModelLatency is a server-side signal that the model container is struggling with load, resource exhaustion, or timeouts. Adding instances and health checks are needed. D is typical of 4XX, A is a fairness metric unrelated to system errors, and B is an unrelated setting.
 
 ---
 
 **Question 3.** You want to validate a new model version with production traffic without ever affecting users, and, once sufficiently validated, gradually expose it to some users. Which phased strategy is correct?
 
-A) Switch 100% from the start with blue/green  
-B) First validate risk-free with shadow testing, then roll out gradually with A/B (variant weights)  
+A) Skip retraining and deploy right away  
+B) Switch 100% from the start with blue/green  
 C) Split 50:50 with A/B, then switch to shadow  
-D) Skip retraining and deploy right away  
+D) First validate risk-free with shadow testing, then roll out gradually with A/B (variant weights)  
 
-**Answer: B**  
-Explanation: Following the risk ladder, validate first with shadow testing, which has zero user impact, and once satisfied, gradually expose a small share of users with A/B weights; this is the safe phased strategy. A is risky because it switches everything without validation, C is illogical because the order is reversed (shadow after users have already been affected), and D skips validation entirely.
+**Answer: D**  
+Explanation: Following the risk ladder, validate first with shadow testing, which has zero user impact, and once satisfied, gradually expose a small share of users with A/B weights; this is the safe phased strategy. B is risky because it switches everything without validation, C is illogical because the order is reversed (shadow after users have already been affected), and A skips validation entirely.
 
 ---
 
 **Question 4.** To have retraining start automatically after Model Monitor detects drift, which service combination best fills the blank? "Model Monitor violation → CloudWatch Alarm → ___ → SageMaker Pipeline execution"
 
-A) S3 → Glue  
-B) EventBridge (or SNS → Lambda)  
-C) DynamoDB Streams  
-D) QuickSight  
+A) QuickSight  
+B) S3 → Glue  
+C) EventBridge (or SNS → Lambda)  
+D) DynamoDB Streams  
 
-**Answer: B**  
-Explanation: The standard automation chain is that when a CloudWatch Alarm enters the ALARM state, an EventBridge rule or SNS → Lambda triggers a SageMaker Pipeline retraining run. A is for ETL, C is a database change stream, and D is a BI dashboard, none of which serves as a pipeline trigger.
+**Answer: C**  
+Explanation: The standard automation chain is that when a CloudWatch Alarm enters the ALARM state, an EventBridge rule or SNS → Lambda triggers a SageMaker Pipeline retraining run. B is for ETL, D is a database change stream, and A is a BI dashboard, none of which serves as a pipeline trigger.
 
 ---
 
 **Question 5.** In a retraining pipeline, what is the standard mechanism to prevent performance regression when a newly trained model falls short of the evaluation criteria?
 
-A) Deploy every new model unconditionally  
-B) Use SageMaker Pipelines' ConditionStep to register in Model Registry only when the criteria are passed  
-C) Delete the endpoint every time  
+A) Use SageMaker Pipelines' ConditionStep to register in Model Registry only when the criteria are passed  
+B) Delete the endpoint every time  
+C) Deploy every new model unconditionally  
 D) Only leave a warning in CloudWatch Logs and deploy as is  
 
-**Answer: B**  
-Explanation: With a ConditionStep, the model is registered (and subsequently deployed) only when the evaluation metrics pass the criteria, and if they fall short the existing model is kept to prevent regression. A and D let bad models be deployed and allow regression, and C is an unrelated action that interrupts the service.
+**Answer: A**  
+Explanation: With a ConditionStep, the model is registered (and subsequently deployed) only when the evaluation metrics pass the criteria, and if they fall short the existing model is kept to prevent regression. C and D let bad models be deployed and allow regression, and B is an unrelated action that interrupts the service.
 
 ---

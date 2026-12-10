@@ -129,33 +129,33 @@ The next article examines **X-Ray's sampling and cost tuning at operational scal
 
 **Question 1.** After applying only FixedRate 5% to a payment API receiving just 2 requests per second, the traces from the time of an outage were not captured at all. What mechanism guarantees tracing visibility for low-traffic endpoints?
 
-A) Raise FixedRate to 100%
+A) Create an X-Ray Group
 
 B) Set ReservoirSize to guarantee that at least N requests per second are always collected regardless of the rate
 
-C) Create an X-Ray Group
+C) Raise Priority to 9000
 
-D) Raise Priority to 9000
+D) Raise FixedRate to 100%
 
 **Answer: B**
 
-Explanation: With pure rate sampling (FixedRate) alone, a low-traffic endpoint gets almost no samples and may miss the moment of an outage. ReservoirSize guarantees "at least N requests every second are always collected regardless of the rate," securing visibility in low-traffic periods. FixedRate 100% (A) is possible but costs explode as traffic grows, so securing only the guaranteed amount with a reservoir is economical. A Group (C) slices the Service Map and Priority (D) is the rule evaluation order, so both are unrelated.
+Explanation: With pure rate sampling (FixedRate) alone, a low-traffic endpoint gets almost no samples and may miss the moment of an outage. ReservoirSize guarantees "at least N requests every second are always collected regardless of the rate," securing visibility in low-traffic periods. FixedRate 100% (D) is possible but costs explode as traffic grows, so securing only the guaranteed amount with a reservoir is economical. A Group (A) slices the Service Map and Priority (C) is the rule evaluation order, so both are unrelated.
 
 ---
 
 **Question 2.** You want to keep only 1% of normal traces, but keep 100% of traces with errors and traces that are slow at p99. Why is this difficult with X-Ray's native head-based sampling alone, and what is the solution?
 
-A) It is possible — just set FixedRate to 1%
+A) Just adjust Priority
 
-B) Head-based sampling decides at the request entry point without knowing the outcome, so "selecting and keeping only errors/slow ones" is impossible — layer outcome-based selection on top with tail-based sampling in the ADOT Collector after the trace is complete
+B) It is possible — just set FixedRate to 1%
 
 C) Set Reservoir to 0
 
-D) Just adjust Priority
+D) Head-based sampling decides at the request entry point without knowing the outcome, so "selecting and keeping only errors/slow ones" is impossible — layer outcome-based selection on top with tail-based sampling in the ADOT Collector after the trace is complete
 
-**Answer: B**
+**Answer: D**
 
-Explanation: X-Ray's native sampling is head-based: it decides whether to collect at the moment the request arrives and propagates that decision. At that point it is not known whether the request will produce an error or be slow, so "keeping only traces whose outcome is interesting" is structurally impossible. Tail-based sampling collects all traces first and then makes the selection when the trace is complete, so "keep 100% of errors and high latency, 1% of normal" becomes possible. The tail_sampling processor of the ADOT Collector provides this. FixedRate 1% (A) randomly discards 99% of error traces.
+Explanation: X-Ray's native sampling is head-based: it decides whether to collect at the moment the request arrives and propagates that decision. At that point it is not known whether the request will produce an error or be slow, so "keeping only traces whose outcome is interesting" is structurally impossible. Tail-based sampling collects all traces first and then makes the selection when the trace is complete, so "keep 100% of errors and high latency, 1% of normal" becomes possible. The tail_sampling processor of the ADOT Collector provides this. FixedRate 1% (B) randomly discards 99% of error traces.
 
 ---
 
@@ -183,15 +183,15 @@ Explanation: Sampling rules are evaluated in ascending Priority order (lowest nu
 
 **Question 4.** ReservoirSize is set to 10, and the same service runs on 100 instances. About how many reservoir traces per second are actually collected?
 
-A) About 1000 (10 × 100 instances)
+A) 10 per instance, independently
 
-B) About 10 — the reservoir is coordinated in a distributed manner across the whole account and Region, so the overall total stays at the reservoir size regardless of the number of instances
+B) About 1000 (10 × 100 instances)
 
 C) 0
 
-D) 10 per instance, independently
+D) About 10 — the reservoir is coordinated in a distributed manner across the whole account and Region, so the overall total stays at the reservoir size regardless of the number of instances
 
-**Answer: B**
+**Answer: D**
 
 Explanation: X-Ray's reservoir is not independent per instance. Each SDK instance requests its share of the reservoir quota from X-Ray through `GetSamplingTargets`, and X-Ray distributes the overall reservoir (10) among the instances. Therefore, even with 100 instances running, the total reservoir collection stays at about 10 per second and does not become 10×100=1000. Without understanding this distributed coordination, you would misunderstand "why fewer/more are captured than expected."
 
@@ -201,13 +201,13 @@ Explanation: X-Ray's reservoir is not independent per instance. Each SDK instanc
 
 A) Add more alarms on the average metric
 
-B) Pick out slow traces with the search expression `duration > 2` and analyze the subsegment timeline of individual traces
+B) Increase the Reservoir
 
-C) Increase the Reservoir
+C) Create a Group
 
-D) Create a Group
+D) Pick out slow traces with the search expression `duration > 2` and analyze the subsegment timeline of individual traces
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The average hides tail latency — even if p50 is good, if p99 is bad some users have a terrible experience ("The Tail at Scale", Jeff Dean, 2013). Metrics (aggregates) tell you "it is slow," but to know "why it is slow" you must look at individual traces. Use a search such as `duration > 2` to pick out the slow traces, and in their subsegment timelines see which downstream call consumed the time. Adding average alarms (A) cannot see the tail, and Reservoir and Group are unrelated.
 
@@ -215,33 +215,33 @@ Explanation: The average hides tail latency — even if p50 is good, if p99 is b
 
 **Question 6.** The fault rate of a downstream service slowly rose from the usual 0.1%, but it stayed below the fixed threshold (5%), so no CloudWatch alarm fired. Which tool catches this early degradation that is "low in absolute terms but abnormal compared with normal"?
 
-A) Lower the fixed threshold to 1%
+A) X-Ray Insights — learns a baseline (the usual fault rate), detects abnormal increases, and notifies through EventBridge
 
-B) X-Ray Insights — learns a baseline (the usual fault rate), detects abnormal increases, and notifies through EventBridge
+B) Refresh the Service Map more often
 
-C) Increase the Reservoir
+C) Lower the fixed threshold to 1%
 
-D) Refresh the Service Map more often
+D) Increase the Reservoir
 
-**Answer: B**
+**Answer: A**
 
-Explanation: A fixed-threshold alarm misses early degradation that is "low in absolute terms but abnormal compared with normal." X-Ray Insights learns each service's normal baseline (fault rate), detects anomalous increases relative to the baseline, generates an Insight, and publishes it to EventBridge to connect automated notification and response. Lowering the threshold indiscriminately (A) causes a surge of false alarms from normal fluctuations. Baseline-learning detection complements the blind spots of fixed thresholds, and the two are complementary.
+Explanation: A fixed-threshold alarm misses early degradation that is "low in absolute terms but abnormal compared with normal." X-Ray Insights learns each service's normal baseline (fault rate), detects anomalous increases relative to the baseline, generates an Insight, and publishes it to EventBridge to connect automated notification and response. Lowering the threshold indiscriminately (C) causes a surge of false alarms from normal fluctuations. Baseline-learning detection complements the blind spots of fixed thresholds, and the two are complementary.
 
 ---
 
 **Question 7.** What is the main reason for setting `POWERTOOLS_TRACER_CAPTURE_RESPONSE=false` in the Powertools Tracer?
 
-A) To turn tracing off completely
+A) To raise the sampling rate
 
-B) To avoid capturing large response payloads as metadata, reducing trace size and cost
+B) To make annotation search faster
 
-C) To make annotation search faster
+C) To turn tracing off completely
 
-D) To raise the sampling rate
+D) To avoid capturing large response payloads as metadata, reducing trace size and cost
 
-**Answer: B**
+**Answer: D**
 
-Explanation: By default, the Powertools Tracer captures the function response as metadata, and if the response payload is large, the trace size balloons and storage and transmission costs increase. `CAPTURE_RESPONSE=false` turns this capture off to reduce cost. This is the cost aspect of the principle "do not put large data you will not search into the trace." It does not turn tracing off (A); it turns off only response capture, and it is unrelated to annotation search (C) and sampling (D).
+Explanation: By default, the Powertools Tracer captures the function response as metadata, and if the response payload is large, the trace size balloons and storage and transmission costs increase. `CAPTURE_RESPONSE=false` turns this capture off to reduce cost. This is the cost aspect of the principle "do not put large data you will not search into the trace." It does not turn tracing off (C); it turns off only response capture, and it is unrelated to annotation search (B) and sampling (A).
 
 ---
 

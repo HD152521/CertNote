@@ -155,14 +155,14 @@ Explanation: "Automatically applying large-scale patches within a defined window
 
 **Question 6.** In a multi-account Organizations environment you want to ① audit the API behavior of all accounts in one place, ② view configuration compliance of all accounts in a unified way, and ③ aggregate security findings. Which is the most appropriate combination?
 
-A) Organization Trail only
-B) Config Aggregator only
-C) Security Hub only
+A) Config Aggregator only
+B) Security Hub only
+C) Organization Trail only
 D) Organization Trail + Config Aggregator + Security Hub combined
 
 **Answer: D**
 
-Explanation: The three requirements each correspond to a different tool — ① multi-account API behavior audit is Organization Trail (CloudTrail), ② unified multi-account configuration-compliance viewing is Config Aggregator, and ③ security-finding aggregation is Security Hub. No single tool does it all, so the combination is the answer. Remember multi-account governance as the triangle of "audit (CloudTrail) + state (Config) + security aggregation (Security Hub)." The single-tool options (A, B, C) each satisfy only part of the requirement.
+Explanation: The three requirements each correspond to a different tool — ① multi-account API behavior audit is Organization Trail (CloudTrail), ② unified multi-account configuration-compliance viewing is Config Aggregator, and ③ security-finding aggregation is Security Hub. No single tool does it all, so the combination is the answer. Remember multi-account governance as the triangle of "audit (CloudTrail) + state (Config) + security aggregation (Security Hub)." The single-tool options (C, A, B) each satisfy only part of the requirement.
 
 ---
 
@@ -181,27 +181,27 @@ Explanation: AWS-side events that affect my account are Personal Health's domain
 
 **Question 8.** You want to be alerted automatically when a service limit (e.g., the number of security groups per VPC) is near its ceiling. Which is the most appropriate configuration?
 
-A) Trusted Advisor (Service Limits) + EventBridge
-B) An IAM policy
-C) Macie
-D) Config Aggregator only
+A) Config Aggregator only
+B) Macie
+C) Trusted Advisor (Service Limits) + EventBridge
+D) An IAM policy
 
-**Answer: A**
+**Answer: C**
 
-Explanation: Service-limit checking is Trusted Advisor's Service Limits category, and you receive it via EventBridge to connect to an SNS notification or an automatic increase request. Service-limit checking is provided even in the free scope, but the full categories and API automation presuppose Business Support+ or higher. B is permission control, C is sensitive-data classification, and D is multi-account configuration aggregation — all unrelated to limit alerts. For reference, the Service Quotas service can also tie some limits to CloudWatch alarms, but on the exam the representative signal for best-practice / limit recommendations is Trusted Advisor.
+Explanation: Service-limit checking is Trusted Advisor's Service Limits category, and you receive it via EventBridge to connect to an SNS notification or an automatic increase request. Service-limit checking is provided even in the free scope, but the full categories and API automation presuppose Business Support+ or higher. D is permission control, B is sensitive-data classification, and A is multi-account configuration aggregation — all unrelated to limit alerts. For reference, the Service Quotas service can also tie some limits to CloudWatch alarms, but on the exam the representative signal for best-practice / limit recommendations is Trusted Advisor.
 
 ---
 
 **Question 9.** You want to set an alarm on EC2 memory utilization, but there's no memory metric in the `AWS/EC2` namespace. What is the correct solution?
 
-A) It's already in the standard metrics, so change the region
+A) Check with Inspector
 B) Install the CloudWatch Agent so the guest OS reports memory directly, and alarm on the custom metric
 C) View memory with X-Ray
-D) Check with Inspector
+D) It's already in the standard metrics, so change the region
 
 **Answer: B**
 
-Explanation: Memory and free disk space are guest-OS-internal information the hypervisor (Nitro) can't see, and they simply aren't in the standard metrics. You must install the CloudWatch Agent in the guest so the OS reports directly, enabling memory metrics and alarms. A is the false premise that memory exists in the standard metrics. C and D are irrelevant. This pitfall connects to the point that Compute Optimizer's memory-based right-sizing accuracy also needs the Agent for the same reason.
+Explanation: Memory and free disk space are guest-OS-internal information the hypervisor (Nitro) can't see, and they simply aren't in the standard metrics. You must install the CloudWatch Agent in the guest so the OS reports directly, enabling memory metrics and alarms. D is the false premise that memory exists in the standard metrics. C and A are irrelevant. This pitfall connects to the point that Compute Optimizer's memory-based right-sizing accuracy also needs the Agent for the same reason.
 
 ---
 
@@ -220,14 +220,14 @@ Explanation: The standard pattern for auto-remediation is Config detecting the v
 
 **Question 11.** A SaaS runs ECS on Fargate microservices and wants to instrument tracing in a standard, vendor-neutral way — leaving room to swap among X-Ray, Prometheus, and Jaeger later — and at the same time automatically track SLOs from traces. Which is the most appropriate combination?
 
-A) X-Ray SDK-only instrumentation
-B) Standard instrumentation with ADOT (OpenTelemetry) + SLO tracking with CloudWatch Application Signals
+A) Lambda Active Tracing
+B) X-Ray SDK-only instrumentation
 C) CloudWatch Agent only
-D) Lambda Active Tracing
+D) Standard instrumentation with ADOT (OpenTelemetry) + SLO tracking with CloudWatch Application Signals
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If you want vendor neutrality and portability, the OpenTelemetry standard is the answer, and ADOT is its AWS distribution. Once you instrument with OTel, you can swap the backend, reducing lock-in. Adding Application Signals on top automatically extracts SLIs from traces/metrics and tracks and alarms on SLOs ("meet p99<300ms 99.9% of the time") in a managed way. A is strongly AWS-dependent, C is not standard tracing instrumentation, and D is Lambda-only, not Fargate. Also remember that on ECS/EKS you run the Collector as a sidecar.
+Explanation: If you want vendor neutrality and portability, the OpenTelemetry standard is the answer, and ADOT is its AWS distribution. Once you instrument with OTel, you can swap the backend, reducing lock-in. Adding Application Signals on top automatically extracts SLIs from traces/metrics and tracks and alarms on SLOs ("meet p99<300ms 99.9% of the time") in a managed way. B is strongly AWS-dependent, C is not standard tracing instrumentation, and A is Lambda-only, not Fargate. Also remember that on ECS/EKS you run the Collector as a sidecar.
 
 ---
 

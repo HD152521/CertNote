@@ -239,9 +239,9 @@ In the next post, we tie together this whole week (RDS + ElastiCache + Aurora) i
 **Question 1.** Which is correct about Aurora's storage configuration?
 
 A) 1 copy in a single AZ
-B) 6 copies in a single AZ
+B) 3 copies across 2 AZs, write quorum 2/3
 C) 6 copies across 3 AZs, write quorum 4/6
-D) 3 copies across 2 AZs, write quorum 2/3
+D) 6 copies in a single AZ
 
 **Answer: C**
 
@@ -264,27 +264,27 @@ Explanation: The key differentiator of an Aurora Replica is shared storage: the 
 
 **Question 3.** A SaaS company uses Aurora MySQL for global users. Read latency must be 100 ms or less in Tokyo and London as well, and if the Seoul Region goes down it must fail over to another Region within 1 minute. What is the most suitable configuration?
 
-A) Use only Seoul Aurora Multi-AZ
-B) Seoul Aurora + Aurora Cross-Region Read Replicas in Tokyo and London (one each)
+A) Seoul Aurora + Aurora Cross-Region Read Replicas in Tokyo and London (one each)
+B) Use only Seoul Aurora Multi-AZ
 C) Aurora Global Database (Primary: Seoul, Secondary: Tokyo and London)
 D) DynamoDB Global Tables
 
 **Answer: C**
 
-Explanation: Aurora Global Database offers ① cross-Region lag typically < 1 second on dedicated infrastructure; ② managed failover RTO on the order of minutes; ③ the ability to promote a secondary to primary if the primary Region goes completely down; ④ each secondary Region can have its own read replicas, minimizing in-Region latency. B is possible with Aurora Cross-Region Read Replicas, but lag and failover automation are weaker. A has no cross-Region distribution. D loses RDBMS compatibility (unsuitable because the requirement is Aurora MySQL).
+Explanation: Aurora Global Database offers ① cross-Region lag typically < 1 second on dedicated infrastructure; ② managed failover RTO on the order of minutes; ③ the ability to promote a secondary to primary if the primary Region goes completely down; ④ each secondary Region can have its own read replicas, minimizing in-Region latency. A is possible with Aurora Cross-Region Read Replicas, but lag and failover automation are weaker. B has no cross-Region distribution. D loses RDBMS compatibility (unsuitable because the requirement is Aurora MySQL).
 
 ---
 
 **Question 4.** Which of the following is NOT a characteristic of Aurora Serverless v2?
 
-A) Scales automatically in ACU units (fine-grained 0.5 ACU steps)
-B) Scaling does not disrupt database operations that are underway
-C) Can scale up to 256 ACU (up to 384 ACU for Aurora PostgreSQL), depending on version
-D) Min Capacity must always be 1 ACU or more
+A) Min Capacity must always be 1 ACU or more
+B) Scales automatically in ACU units (fine-grained 0.5 ACU steps)
+C) Scaling does not disrupt database operations that are underway
+D) Can scale up to 256 ACU (up to 384 ACU for Aurora PostgreSQL), depending on version
 
-**Answer: D**
+**Answer: A**
 
-Explanation: D is wrong. The Min Capacity of Aurora Serverless v2 is 0.5 ACU (on newer engine versions, 0 ACU is also possible through auto-pause). It can start at a smaller granularity than v1. A) Scales gradually in 0.5 ACU steps. B) Scaling does not disrupt database operations that are underway (resuming from auto-pause takes about 15 seconds). C) Up to 256 ACU, depending on engine and platform version (up to 384 ACU for Aurora PostgreSQL). On the exam, the key to the v1 vs v2 comparison is "v2 is fine-grained + fast + non-disruptive scaling."
+Explanation: A is wrong. The Min Capacity of Aurora Serverless v2 is 0.5 ACU (on newer engine versions, 0 ACU is also possible through auto-pause). It can start at a smaller granularity than v1. B) Scales gradually in 0.5 ACU steps. C) Scaling does not disrupt database operations that are underway (resuming from auto-pause takes about 15 seconds). D) Up to 256 ACU, depending on engine and platform version (up to 384 ACU for Aurora PostgreSQL). On the exam, the key to the v1 vs v2 comparison is "v2 is fine-grained + fast + non-disruptive scaling."
 
 ---
 
@@ -303,24 +303,24 @@ Explanation: Backtrack is a feature unique to Aurora MySQL that rewinds the same
 
 **Question 6.** What is the load balancing mechanism of the Aurora Reader Endpoint?
 
-A) Round-robin at the application layer
-B) At the DNS level, returning a different replica IP on each resolve
-C) Uses a Network Load Balancer
-D) Uses an Application Load Balancer
+A) Uses an Application Load Balancer
+B) Round-robin at the application layer
+C) At the DNS level, returning a different replica IP on each resolve
+D) Uses a Network Load Balancer
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The Aurora Reader Endpoint works by DNS round-robin: each time you resolve the same endpoint, a different replica IP is returned (TTL 5 seconds). As a result, **if you hold a connection for a long time, it is pinned to one replica**, and if the connection pool is small the load is uneven. Fixes: short connection lifetimes, Aurora cluster-aware clients (such as MariaDB Connector/J), or RDS Proxy. C) and D) ALB/NLB have nothing to do with Aurora's own endpoints.
+Explanation: The Aurora Reader Endpoint works by DNS round-robin: each time you resolve the same endpoint, a different replica IP is returned (TTL 5 seconds). As a result, **if you hold a connection for a long time, it is pinned to one replica**, and if the connection pool is small the load is uneven. Fixes: short connection lifetimes, Aurora cluster-aware clients (such as MariaDB Connector/J), or RDS Proxy. D) and A) ALB/NLB have nothing to do with Aurora's own endpoints.
 
 ---
 
 **Question 7.** A fintech company wants to build an analytics environment every night from the data in its Aurora MySQL production DB. It used to take 6 hours with mysqldump + import, and they want it done within 5 minutes. What is the most suitable approach?
 
-A) Create an Aurora Cross-Region Read Replica
-B) Aurora Database Cloning (instant COW-based clone)
+A) Aurora Database Cloning (instant COW-based clone)
+B) Migrate every day with DMS
 C) Copy an RDS Snapshot every day
-D) Migrate every day with DMS
+D) Create an Aurora Cross-Region Read Replica
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Aurora Database Cloning shares the same storage with copy-on-write and creates a clone instantly: even TB-scale data is cloned in a few seconds. Only the pages modified in the clone incur extra storage cost. It is a standard pattern for CI/CD and daily ETL workloads. A) Cross-Region is for replication between Regions, not instant cloning. C) Snapshots take time to create/restore. D) DMS is a cross-engine migration tool and is excessive for same-engine replication.
+Explanation: Aurora Database Cloning shares the same storage with copy-on-write and creates a clone instantly: even TB-scale data is cloned in a few seconds. Only the pages modified in the clone incur extra storage cost. It is a standard pattern for CI/CD and daily ETL workloads. D) Cross-Region is for replication between Regions, not instant cloning. C) Snapshots take time to create/restore. B) DMS is a cross-engine migration tool and is excessive for same-engine replication.

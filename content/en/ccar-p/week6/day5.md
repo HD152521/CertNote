@@ -56,10 +56,10 @@
 
 **Question 1.** When the output changed after upgrading the model version with the same prompt, what is the most appropriate next step to pin down the cause accurately?
 
-A) Immediately roll back to the previous version  
-B) Leave the model as is, change the prompt as well, and run again  
+A) Leave the model as is, change the prompt as well, and run again  
+B) Assume hallucination is the cause and add grounding material  
 C) Fix the same input and change only the model to compare, first checking whether it is a model/version difference  
-D) Assume hallucination is the cause and add grounding material  
+D) Immediately roll back to the previous version  
 
 **Answer: C**  
 Explanation: To isolate the cause, change only one variable at a time. Comparing with only the model changed lets you first check whether a model/version difference is the cause, and the other possibilities (instruction non-compliance, context problem) are separated in later steps by changing variables one at a time.
@@ -68,12 +68,12 @@ Explanation: To isolate the cause, change only one variable at a time. Comparing
 
 **Question 2.** What is the correct attitude after introducing grounding, citation, and verification measures?
 
-A) Consider hallucination completely gone and stop measuring it  
-B) They only reduce hallucination, so keep measuring the rate with the evaluation set  
+A) They only reduce hallucination, so keep measuring the rate with the evaluation set  
+B) Consider hallucination completely gone and stop measuring it  
 C) Treat any output as fact as long as grounding material exists  
 D) Adding a verification step also solves the instruction non-compliance problem  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Grounding, citation, and verification help reduce hallucination but do not eliminate it completely. Even after adding the measures, keep measuring the rate with the evaluation set.
 
 ---
@@ -81,9 +81,9 @@ Explanation: Grounding, citation, and verification help reduce hallucination but
 **Question 3.** Which best describes these notes' explanation of the expression "model mismatch"?
 
 A) It is an officially defined technical term and refers to a specific diagnostic procedure  
-B) It is an expression whose official definition could not be confirmed, and the phenomenon it actually refers to is an output difference across models and versions  
-C) It is used to mean exactly the same thing as hallucination  
+B) It is used to mean exactly the same thing as hallucination  
+C) It is an expression whose official definition could not be confirmed, and the phenomenon it actually refers to is an output difference across models and versions  
 D) It refers to a phenomenon unrelated to context problems  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: "Model mismatch" is an expression whose definition could not be confirmed in the official documentation. The phenomenon it actually refers to is the output changing when the model or version is changed, and these notes spell that phenomenon out as "output difference across models and versions".

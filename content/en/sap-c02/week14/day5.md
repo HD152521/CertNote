@@ -169,15 +169,15 @@ Next week (Week 15) is the **integrated scenarios**. We will work through integr
 
 **Question 1.** You need an RTO of 5 minutes, an RPO of 1 second, and a global SQL DB.
 
-A) RDS Multi-AZ
+A) Read Replica
 
-B) Aurora Global Database
+B) DMS Continuous Replication
 
-C) DMS Continuous Replication
+C) RDS Multi-AZ
 
-D) Read Replica
+D) Aurora Global Database
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Aurora Global supports up to 10 secondary Regions, with replication lag typically under 1 second and an RTO in the order of minutes. RDS Multi-AZ provides availability only within a single Region, and a Read Replica has weak consistency and no automatic failover SLA. DMS is a migration and replication tool, not a global DB solution. "Global SQL + RPO of 1 second" is the direct answer for Aurora Global.
 
@@ -185,17 +185,17 @@ Explanation: Aurora Global supports up to 10 secondary Regions, with replication
 
 **Question 2.** "Deliberate failure injection in operation + automatic stop on an alarm."
 
-A) Manually terminate EC2 with Lambda
+A) Resilience Hub automated tests
 
-B) FIS + Stop Condition
+B) Trusted Advisor monitoring
 
-C) Trusted Advisor monitoring
+C) FIS + Stop Condition
 
-D) Resilience Hub automated tests
+D) Manually terminate EC2 with Lambda
 
-**Answer: B**
+**Answer: C**
 
-Explanation: FIS's Stop Condition is an automatic safety stop that immediately halts a running experiment when a CloudWatch alarm fires and returns to a normal state, preventing the deliberate failure from spilling over into a real incident. A has no safety mechanism and risks getting out of control, C is only a monitoring tool with no failure injection feature, and D (Resilience Hub) is an RTO/RPO assessment and recommendation tool, not a chaos engine that injects failures directly. "Deliberate failure + automatic stop" is the direct answer for FIS.
+Explanation: FIS's Stop Condition is an automatic safety stop that immediately halts a running experiment when a CloudWatch alarm fires and returns to a normal state, preventing the deliberate failure from spilling over into a real incident. D has no safety mechanism and risks getting out of control, B is only a monitoring tool with no failure injection feature, and A (Resilience Hub) is an RTO/RPO assessment and recommendation tool, not a chaos engine that injects failures directly. "Deliberate failure + automatic stop" is the direct answer for FIS.
 
 ---
 
@@ -219,47 +219,47 @@ Explanation: Only Compliance mode cannot be changed even with AWS root permissio
 
 A) Aurora Global (Read-Only Secondary)
 
-B) DynamoDB Global Tables
+B) DocumentDB Global Cluster
 
-C) RDS Cross-Region Read Replica
+C) DynamoDB Global Tables
 
-D) DocumentDB Global Cluster
+D) RDS Cross-Region Read Replica
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Only DDB Global Tables is multi-master active-active, with every Region accepting writes. Aurora Global (A) is single-writer with read-only secondaries (write forwarding is possible, but in essence it is single-writer), an RDS Read Replica (C) is read-only until promotion, and a DocumentDB Global Cluster (D) also has read-only secondaries. "Simultaneous writes in both Regions" is the only direct answer for DDB Global Tables.
+Explanation: Only DDB Global Tables is multi-master active-active, with every Region accepting writes. Aurora Global (A) is single-writer with read-only secondaries (write forwarding is possible, but in essence it is single-writer), an RDS Read Replica (D) is read-only until promotion, and a DocumentDB Global Cluster (B) also has read-only secondaries. "Simultaneous writes in both Regions" is the only direct answer for DDB Global Tables.
 
 ---
 
 **Question 5.** Immediately remove only the AZ that has a problem from traffic.
 
-A) Block traffic with a NACL
+A) Route 53 ARC Zonal Shift
 
-B) Route 53 ARC Zonal Shift
+B) Block traffic with a NACL
 
 C) ASG Detach Instance
 
 D) ALB Connection Draining
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Zonal Shift removes a specific AZ from the ALB/NLB immediately with a single command, redistributing traffic to the remaining healthy AZs within 5 minutes. A NACL (A) is too broad and manual, and ASG Detach (C) and ALB Draining (D) work per individual instance or connection, so they cannot cleanly isolate an entire AZ. "Immediately remove only the problem AZ, not the Region" is the direct answer for Zonal Shift.
+Explanation: Zonal Shift removes a specific AZ from the ALB/NLB immediately with a single command, redistributing traffic to the remaining healthy AZs within 5 minutes. A NACL (B) is too broad and manual, and ASG Detach (C) and ALB Draining (D) work per individual instance or connection, so they cannot cleanly isolate an entire AZ. "Immediately remove only the problem AZ, not the Region" is the direct answer for Zonal Shift.
 
 ---
 
 **Question 6.** Maintain a 24-hour DR environment on AWS for 200 on-premises VMs.
 
-A) Application Migration Service (MGN)
+A) DataSync
 
-B) Elastic Disaster Recovery (DRS)
+B) Snowball
 
-C) DataSync
+C) Elastic Disaster Recovery (DRS)
 
-D) Snowball
+D) Application Migration Service (MGN)
 
-**Answer: B**
+**Answer: C**
 
-Explanation: DRS uses block-level continuous replication to keep the on-premises environment as is while maintaining a continuous DR environment on AWS, and it allows regular drills. MGN (A) ends once the one-time migration is finished, so it is unsuitable for "continuous DR." DataSync (C) is file transfer, and Snowball (D) is a physical device for bulk transfer. "Continuous DR" is the signal for DRS.
+Explanation: DRS uses block-level continuous replication to keep the on-premises environment as is while maintaining a continuous DR environment on AWS, and it allows regular drills. MGN (D) ends once the one-time migration is finished, so it is unsuitable for "continuous DR." DataSync (A) is file transfer, and Snowball (B) is a physical device for bulk transfer. "Continuous DR" is the signal for DRS.
 
 ---
 
@@ -267,79 +267,79 @@ Explanation: DRS uses block-level continuous replication to keep the on-premises
 
 A) Multi-AZ Instance (Standby)
 
-B) Multi-AZ Cluster (2 Replicas)
+B) Snapshot restore
 
-C) Read Replica
+C) Multi-AZ Cluster (2 Replicas)
 
-D) Snapshot restore
+D) Read Replica
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Multi-AZ Cluster achieves a failover of about 35 seconds with semi-synchronous quorum replication while spreading read traffic across the 2 replicas. Multi-AZ Instance (A) takes 60-120 seconds and its standby cannot take traffic. A Read Replica (C) has no automatic failover and needs manual promotion. D has no high availability at all. "Around 30 seconds + standby reads" is the direct answer for Multi-AZ Cluster, and the trap is that a Read Replica has no automatic failover.
+Explanation: Multi-AZ Cluster achieves a failover of about 35 seconds with semi-synchronous quorum replication while spreading read traffic across the 2 replicas. Multi-AZ Instance (A) takes 60-120 seconds and its standby cannot take traffic. A Read Replica (D) has no automatic failover and needs manual promotion. B has no high availability at all. "Around 30 seconds + standby reads" is the direct answer for Multi-AZ Cluster, and the trap is that a Read Replica has no automatic failover.
 
 ---
 
 **Question 8.** Automatically identify DR gaps, get concrete improvement recommendations, and integrate them into CI/CD.
 
-A) Trusted Advisor
+A) Config
 
-B) Resilience Hub
+B) Trusted Advisor
 
-C) WA Tool
+C) Resilience Hub
 
-D) Config
+D) WA Tool
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Resilience Hub identifies the gap between a workload's current RTO/RPO and the target, generates concrete recommendations such as "change to Aurora Multi-AZ" and FIS experiments, and can integrate the resilience score into CI/CD as a gate. Trusted Advisor (A) is an automatic scanner, the WA Tool (C) is a qualitative assessment across the 6 pillars that does not automatically measure the quantitative RTO/RPO gap, and Config (D) is general configuration evaluation. "Quantitative RTO/RPO gap + recommendations + CI/CD" is the direct answer for Resilience Hub.
+Explanation: Resilience Hub identifies the gap between a workload's current RTO/RPO and the target, generates concrete recommendations such as "change to Aurora Multi-AZ" and FIS experiments, and can integrate the resilience score into CI/CD as a gate. Trusted Advisor (B) is an automatic scanner, the WA Tool (D) is a qualitative assessment across the 6 pillars that does not automatically measure the quantitative RTO/RPO gap, and Config (A) is general configuration evaluation. "Quantitative RTO/RPO gap + recommendations + CI/CD" is the direct answer for Resilience Hub.
 
 ---
 
 **Question 9.** Expose multi-Region S3 buckets as a single global endpoint.
 
-A) CloudFront
+A) Route 53 Latency Routing
 
-B) S3 Multi-Region Access Point (MRAP)
+B) Global Accelerator
 
-C) Global Accelerator
+C) CloudFront
 
-D) Route 53 Latency Routing
+D) S3 Multi-Region Access Point (MRAP)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: MRAP binds buckets in multiple Regions into a single global endpoint and routes to the closest Region. CloudFront (A) is a CDN and not an S3 multi-Region policy, Global Accelerator (C) accelerates TCP/UDP endpoints and does not unify S3 buckets, and Route 53 Latency (D) is only DNS routing and does not create a single endpoint. "S3 multi-Region single endpoint" is the direct answer for MRAP.
+Explanation: MRAP binds buckets in multiple Regions into a single global endpoint and routes to the closest Region. CloudFront (C) is a CDN and not an S3 multi-Region policy, Global Accelerator (B) accelerates TCP/UDP endpoints and does not unify S3 buckets, and Route 53 Latency (A) is only DNS routing and does not create a single endpoint. "S3 multi-Region single endpoint" is the direct answer for MRAP.
 
 ---
 
 **Question 10.** A person explicitly makes the decision and triggers the failover (avoiding false positives from automatic health checks).
 
-A) Route 53 ARC Routing Control
+A) Health Check automatic failover
 
-B) Health Check automatic failover
+B) Lambda automation script
 
-C) Lambda automation script
+C) Route 53 ARC Routing Control
 
 D) Global Accelerator endpoint group failover
 
-**Answer: A**
+**Answer: C**
 
-Explanation: Routing Control is separated from automatic health checks, and the operator explicitly toggles it ON/OFF. It suits mission-critical systems where the risk of automatic failover from a false positive is large, and its data plane is distributed across 5 Regions, so it works even in a single-Region failure. B, C, and D are all automatic switching, so they keep the false-positive problem as is. "A person's explicit failover decision" is the direct answer for Routing Control.
+Explanation: Routing Control is separated from automatic health checks, and the operator explicitly toggles it ON/OFF. It suits mission-critical systems where the risk of automatic failover from a false positive is large, and its data plane is distributed across 5 Regions, so it works even in a single-Region failure. A, B, and D are all automatic switching, so they keep the false-positive problem as is. "A person's explicit failover decision" is the direct answer for Routing Control.
 
 ---
 
 **Question 11.** A company wants to design DR for a staging environment with a 24-hour RTO SLA at minimum cost. Which strategy is the most suitable?
 
-A) Multi-Site Active-Active
+A) Backup & Restore
 
-B) Warm Standby
+B) Pilot Light
 
-C) Pilot Light
+C) Multi-Site Active-Active
 
-D) Backup & Restore
+D) Warm Standby
 
-**Answer: D**
+**Answer: A**
 
-Explanation: When a lenient goal of a 24-hour RTO is given together with "minimum cost," Backup & Restore, which keeps 0% compute running in the DR Region, is the answer. Recreating the infrastructure with IaC at failure time takes several hours, which fits comfortably within a 24-hour RTO. A, B, and C offer faster RTOs but incur idle cost to that degree, which is over-engineering that wastes money on an RTO you do not need to meet. Choosing "the cheapest strategy that can meet it" is Pro-level thinking.
+Explanation: When a lenient goal of a 24-hour RTO is given together with "minimum cost," Backup & Restore, which keeps 0% compute running in the DR Region, is the answer. Recreating the infrastructure with IaC at failure time takes several hours, which fits comfortably within a 24-hour RTO. C, D, and B offer faster RTOs but incur idle cost to that degree, which is over-engineering that wastes money on an RTO you do not need to meet. Choosing "the cheapest strategy that can meet it" is Pro-level thinking.
 
 ---
 

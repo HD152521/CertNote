@@ -36,6 +36,8 @@ Detective's graph analysis applies **graph theory** to security investigation. A
 
 ## Audit Manager: Automatically Gathering Compliance Evidence
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 An audit is the work of **proving with evidence** that "we comply with regulations." Standards such as PCI DSS, HIPAA, and SOC 2 require hundreds of controls, and for each control you must gather evidence (screenshots, configurations, logs) that "we really comply" and submit it to the auditor. Done manually, the security team spends weeks every quarter. **Audit Manager** automates this evidence collection.
 
 - **Prebuilt frameworks**: provides in advance the control structure of standards such as PCI DSS, HIPAA, SOC 2, GDPR, NIST, and FedRAMP
@@ -50,6 +52,8 @@ The decisive point where Audit Manager differs from Security Hub is **point-in-t
 (Hypothetical case) A security startup ran with only Security Hub turned on and no Detective, and suffered a breach. Security Hub showed the finding "GuardDuty detected suspicious IAM activity," but to learn "so what exactly did that credential do and how far did it spread," they had to manually join CloudTrail and VPC Flow Logs over several days. While the investigation was delayed, the attacker moved laterally to additional resources. After adopting Detective, a single click on the finding brought up a time-axis activity graph of the credential, and they identified the lateral movement path immediately. The lesson: Security Hub (detection and aggregation) and Detective (investigation) are not substitutes but sequential complements: detection answers "what," and investigation answers "how and how far."
 
 ## The Data Foundation: Config and CloudTrail Lake
+
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
 
 All three integrated services stand on two foundations, **Config** and **CloudTrail**.
 
@@ -92,6 +96,34 @@ Config and CloudTrail are fundamentally different in "what they record." **Confi
 
 ![Integrated SOC: findings flow into Security Hub, then Detective, EventBridge and Audit Manager handle investigation, response and evidence, on top of Config and CloudTrail data](/diagrams/en/sap-c02-w11-soc-architecture.svg)
 
+## Amazon Security Lake — Normalizing Security Logs to OCSF in Your Own S3 (New in SAP-C03)
+
+**Definition**: Amazon Security Lake is a fully managed security data lake service that automatically centralizes security data from AWS environments, SaaS providers, on premises, other cloud, and third-party sources into a purpose-built data lake in your own account. The data lives in Amazon S3 buckets and you keep ownership. Ingested data is converted to Apache Parquet and to a standard open-source schema called the **Open Cybersecurity Schema Framework (OCSF)**. It is a newly added service on the official comparison page.
+
+**Native AWS sources**: CloudTrail management events and data events (S3, Lambda), EKS audit logs, Route 53 Resolver query logs, Security Hub findings, VPC Flow Logs, and WAFv2 logs. You can add custom sources as well.
+
+**Two subscriber access types**
+
+| Type | Behavior |
+|---|---|
+| Data access | The subscriber is notified of new objects as they are written to S3. By default through an HTTPS endpoint the subscriber provides, alternatively by polling an SQS queue |
+| Query access | The subscriber queries Lake Formation tables directly with services such as Athena |
+
+**Multi-account and multi-Region**: you can enable it centrally across accounts and Regions. Each Region stores its data in its own S3 bucket, and a **rollup Region** consolidates data from several contributing Regions into one, which helps meet data residency requirements. You also configure retention and storage class transitions (tiering).
+
+**Exam scenario**: CloudTrail, VPC Flow Logs, and Route 53 query logs from dozens of accounts pile up in their own formats, making SIEM integration and analysis hard. To collect them in one normalized schema and give the external SIEM notifications of new data while analysts query with Athena, use Security Lake.
+
+**Selection criteria**
+- Security logs from many sources, accounts, and Regions must be gathered in **one schema (OCSF)** so several tools can consume them in parallel: Security Lake
+- An external tool must receive data as it arrives: a data access subscriber. Analysts must query with SQL: a query access subscriber
+- Logs from several Regions must be consolidated into one Region: a rollup Region
+
+**Traps**
+- Subscriber access is granted per source, and a subscriber can have at most 10 sources
+- A subscriber sees data for the Region where it was created. To see data from several Regions, configure a rollup Region
+- Security Lake is not a detection service. It is a storage and normalization layer that takes findings produced by GuardDuty or Security Hub as a source
+- Security Lake does not support Amazon S3 Select
+
 ## Summary
 
 Integrated monitoring has three tenses: "present, past, proof." **Security Hub** checks the **present** security posture against standards (CIS, PCI, NIST) and consolidates all findings into ASFF, **Detective** traces **past** incidents with a graph to investigate the root cause, and **Audit Manager** automatically collects the evidence that **proves** compliance. The data foundation of all of them is Config (configuration evaluation) and CloudTrail (API logs), and many of Security Hub's standards checks are implemented as Config Rules.
@@ -104,31 +136,31 @@ SAP exam mapping: (1) "multi-account automated CIS/PCI checks + an integrated da
 
 **Question 1.** In an Organization of 30 accounts, you want to automatically check compliance with the CIS and PCI DSS standards and manage the findings of GuardDuty, Inspector, and Macie from a single dashboard. Which is the most suitable?
 
-A) Trusted Advisor
+A) Audit Manager
 
-B) Security Hub (Org delegated administrator)
+B) Trusted Advisor
 
-C) Audit Manager
+C) Security Hub (Org delegated administrator)
 
 D) Detective
 
-**Answer: B**
-Explanation: Security Hub automatically checks the CIS, PCI, NIST, and FSBP standards, consolidates all security service findings into ASFF, and manages all accounts in bulk from the Org delegated administrator. A (Trusted Advisor) checks general best practices and is not an integrated security standards (CIS/PCI) check or finding hub. C (Audit Manager) collects audit evidence and is not a real-time standards check or dashboard. D (Detective) is an incident investigation tool. Trap: "automated standards checks + a finding consolidation dashboard" is Security Hub.
+**Answer: C**
+Explanation: Security Hub automatically checks the CIS, PCI, NIST, and FSBP standards, consolidates all security service findings into ASFF, and manages all accounts in bulk from the Org delegated administrator. B (Trusted Advisor) checks general best practices and is not an integrated security standards (CIS/PCI) check or finding hub. A (Audit Manager) collects audit evidence and is not a real-time standards check or dashboard. D (Detective) is an incident investigation tool. Trap: "automated standards checks + a finding consolidation dashboard" is Security Hub.
 
 ---
 
 **Question 2.** GuardDuty detected suspected credential theft on an EC2 instance. You must investigate in depth, with a time-series graph, since when this instance communicated, with which credentials, and with which resources, to determine the root cause. Which is the most suitable?
 
-A) Manual log search in the CloudTrail console
+A) X-Ray
 
-B) Detective
+B) Manual log search in the CloudTrail console
 
-C) X-Ray
+C) Detective
 
 D) Macie
 
-**Answer: B**
-Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and GuardDuty findings to build a behavior graph, and visualizes relationships between entities and changes along the time axis to help investigate the root cause of an incident. You can jump straight to it from a GuardDuty finding. A (manual log search) requires a person to join multiple logs, so it is slow and easy to miss things. C (X-Ray) is application distributed tracing, not a security investigation. D (Macie) is S3 data classification. Trap: "time series of an incident, relationship visualization, root cause investigation" is Detective.
+**Answer: C**
+Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and GuardDuty findings to build a behavior graph, and visualizes relationships between entities and changes along the time axis to help investigate the root cause of an incident. You can jump straight to it from a GuardDuty finding. B (manual log search) requires a person to join multiple logs, so it is slow and easy to miss things. A (X-Ray) is application distributed tracing, not a security investigation. D (Macie) is S3 data classification. Trap: "time series of an incident, relationship visualization, root cause investigation" is Detective.
 
 ---
 
@@ -136,14 +168,14 @@ Explanation: Detective automatically integrates VPC Flow Logs, CloudTrail, and G
 
 A) Security Hub
 
-B) Audit Manager
+B) Config
 
-C) Config
+C) Audit Manager
 
 D) Inspector
 
-**Answer: B**
-Explanation: Audit Manager automatically collects CloudTrail, Config, and Security Hub evidence for each control of a prebuilt framework such as HIPAA, accumulates it with timestamps, and generates an audit report. A (Security Hub) is a point-in-time standards check, not accumulation of continuous-compliance evidence over a period or report automation. C (Config) is an evaluation engine, not audit report packaging (it serves as an evidence source). D (Inspector) is vulnerability scanning. Trap: "automatic audit evidence collection + report" is Audit Manager, and "real-time checks" is Security Hub.
+**Answer: C**
+Explanation: Audit Manager automatically collects CloudTrail, Config, and Security Hub evidence for each control of a prebuilt framework such as HIPAA, accumulates it with timestamps, and generates an audit report. A (Security Hub) is a point-in-time standards check, not accumulation of continuous-compliance evidence over a period or report automation. B (Config) is an evaluation engine, not audit report packaging (it serves as an evidence source). D (Inspector) is vulnerability scanning. Trap: "automatic audit evidence collection + report" is Audit Manager, and "real-time checks" is Security Hub.
 
 ---
 
@@ -151,14 +183,14 @@ Explanation: Audit Manager automatically collects CloudTrail, Config, and Securi
 
 A) GuardDuty is disabled
 
-B) AWS Config is disabled, so the Config Rules that underpin the standards checks are not evaluated
+B) Macie is disabled
 
-C) Macie is disabled
+C) AWS Config is disabled, so the Config Rules that underpin the standards checks are not evaluated
 
 D) There is no CloudFront
 
-**Answer: B**
-Explanation: Many of Security Hub's standards checks are implemented internally as Config Rules. If Config is inactive, the related Config Rules cannot evaluate resources, so the check results become "No data." The fix is to enable Config in that account and Region. A and C only affect the integration of the findings of specific detection services and are not the foundation of standards checks. D is unrelated. Trap: the typical cause of "Security Hub checks show No data" is that Config is not enabled.
+**Answer: C**
+Explanation: Many of Security Hub's standards checks are implemented internally as Config Rules. If Config is inactive, the related Config Rules cannot evaluate resources, so the check results become "No data." The fix is to enable Config in that account and Region. A and B only affect the integration of the findings of specific detection services and are not the foundation of standards checks. D is unrelated. Trap: the typical cause of "Security Hub checks show No data" is that Config is not enabled.
 
 ---
 
@@ -166,26 +198,75 @@ Explanation: Many of Security Hub's standards checks are implemented internally 
 
 A) Athena over raw S3 CloudTrail logs (your own ETL)
 
-B) CloudTrail Lake
+B) Detective
 
-C) CloudWatch Logs Insights
+C) CloudTrail Lake
 
-D) Detective
+D) CloudWatch Logs Insights
 
-**Answer: B**
-Explanation: CloudTrail Lake is a managed data store that lets you query CloudTrail events directly with SQL, and it performs event investigation with arbitrary conditions most directly. A (Athena) is possible, but you carry the ETL burden of collecting the logs in S3 and building the tables and partitions yourself. C (Logs Insights) is a query for CloudWatch Logs and is not optimized for a CloudTrail event store. D (Detective) is strong at graph visualization and is not an ad hoc SQL query tool. Trap: "SQL queries over CloudTrail events" is CloudTrail Lake.
+**Answer: C**
+Explanation: CloudTrail Lake is a managed data store that lets you query CloudTrail events directly with SQL, and it performs event investigation with arbitrary conditions most directly. A (Athena) is possible, but you carry the ETL burden of collecting the logs in S3 and building the tables and partitions yourself. D (Logs Insights) is a query for CloudWatch Logs and is not optimized for a CloudTrail event store. B (Detective) is strong at graph visualization and is not an ad hoc SQL query tool. Trap: "SQL queries over CloudTrail events" is CloudTrail Lake.
 
 ---
 
 **Question 6.** You want to send all Security Hub findings in real time to an external SIEM (for example, Splunk) for integrated analysis in the SOC. Which is the most suitable configuration?
 
-A) Export to S3, then a nightly batch ETL
+A) Send a Config snapshot
 
-B) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
+B) A CloudWatch Metric alarm
 
-C) Send a Config snapshot
+C) Security Hub → EventBridge Rule → Kinesis Data Firehose/Lambda → SIEM
 
-D) A CloudWatch Metric alarm
+D) Export to S3, then a nightly batch ETL
+
+**Answer: C**
+Explanation: Security Hub findings are normalized to ASFF and flow to EventBridge, and an EventBridge Rule sends them to Kinesis Data Firehose or Lambda to deliver them to the SIEM in real time. Because of the single ASFF schema, SIEM parsing is consistent. D (nightly batch) is not real time and has a large operational burden. A (Config snapshot) is a configuration snapshot, not a security finding stream. B (Metric alarm) is a threshold notification, not a transfer of all findings. Trap: "real-time finding delivery to a SIEM" is EventBridge-based streaming.
+
+---
+
+**Question 7.** An organization keeps CloudTrail, VPC Flow Logs, and Route 53 Resolver query logs from dozens of accounts in different formats. It wants to normalize them into one standard schema in its own S3 and make them usable by both an external SIEM and analysts. Which approach has the lowest operational burden?
+
+A) Transform logs with Lambda in each account, load them into a central S3 bucket, and build a catalog with Glue crawlers
+B) Create CloudTrail Lake event data stores in every account and put the other log sources there too
+C) Enable Amazon Security Lake across the organization and provide data normalized to OCSF to subscribers
+D) Convert all logs into findings in a Security Hub aggregation account and collect them there
+
+**Answer: C**
+Explanation: Security Lake automatically collects native sources (CloudTrail, VPC Flow Logs, Route 53 Resolver query logs, and others) from many accounts, converts them to Parquet and the OCSF schema, stores them in customer-owned S3, and serves subscribers. A hand-built Lambda pipeline takes on both schema design and maintenance. CloudTrail Lake is a store centered on CloudTrail events and does not fit the goal of unifying these varied sources into one standard schema. Security Hub aggregates findings and is not a raw log store. Trap: "many log sources plus a standard schema plus your own S3" is the definition of Security Lake.
+
+---
+
+**Question 8.** In an organization using Security Lake, an external SIEM product must process new logs as soon as they arrive. Which subscriber setup fits best?
+
+A) Create a query access subscriber and have the SIEM query periodically with Athena
+B) Create a data access subscriber and receive new object notifications through an HTTPS endpoint or an SQS queue
+C) Attach all sources to one subscriber and grant the SIEM account read permission through an S3 bucket policy
+D) Designate a rollup Region so the SIEM scans the source Region buckets directly
 
 **Answer: B**
-Explanation: Security Hub findings are normalized to ASFF and flow to EventBridge, and an EventBridge Rule sends them to Kinesis Data Firehose or Lambda to deliver them to the SIEM in real time. Because of the single ASFF schema, SIEM parsing is consistent. A (nightly batch) is not real time and has a large operational burden. C (Config snapshot) is a configuration snapshot, not a security finding stream. D (Metric alarm) is a threshold notification, not a transfer of all findings. Trap: "real-time finding delivery to a SIEM" is EventBridge-based streaming.
+Explanation: A data access subscriber is notified of new objects as they are written to S3, by default through an HTTPS endpoint the subscriber provides, or by polling an SQS queue. Query access means querying Lake Formation tables with services such as Athena, which is far from immediate processing. Opening S3 bucket policies by hand bypasses the managed model in which Security Lake creates and exchanges per-subscriber credentials. A rollup Region is a Region consolidation feature unrelated to notifications.
+
+---
+
+**Question 9.** A European regulation requires security logs to be consolidated into one Region. The logs are generated in several European Regions. How does Security Lake meet this?
+
+A) Run a separate Security Lake in each Region and have subscribers query each Region separately
+B) Copy every Region bucket directly with S3 cross-Region replication
+C) Select data from several Regions at once when creating a subscriber
+D) Treat the Regions to consolidate as contributing Regions and designate one Region as the rollup Region
+
+**Answer: D**
+Explanation: The documentation describes a rollup Region as consolidating security logs and events from multiple Regions and helping meet data residency requirements. A subscriber can access only source data in the Region where it was created, so seeing multi-Region data requires a rollup Region. Running per-Region lakes does not consolidate the data. Direct replication steps outside the configuration Security Lake manages.
+
+---
+
+**Question 10.** Which TWO statements about Amazon Security Lake are correct?
+
+A) Collected data is converted to Apache Parquet and the OCSF schema and stored in S3
+B) Data is stored in buckets of an AWS-owned account that customers cannot access directly
+C) A subscriber can have an unlimited number of sources
+D) It performs threat detection itself and generates findings
+E) Access can be granted to subscribers per source, with at most 10 sources per subscriber
+
+**Answer: A, E**
+Explanation: Data from native sources is converted to Parquet and OCSF and stored in S3 in the customer account, and subscriber access is granted per source with at most 10 sources per subscriber. Ownership stays with the customer. The service is a collection, normalization, and subscription layer; detection belongs to services such as GuardDuty.

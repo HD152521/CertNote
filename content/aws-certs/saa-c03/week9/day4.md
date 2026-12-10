@@ -205,14 +205,14 @@ D) Lambda Active Tracing을 켠다
 
 **문제 7.** 운영팀이 X-Ray로 수집된 트레이스에서 자동으로 SLI(지연·에러율·처리량)를 뽑아 SLO("p99 < 300ms를 99.9% 충족")를 추적하고 위반 시 경보하고 싶다. 별도 대시보드를 손으로 만들지 않고 관리형으로 처리하려면?
 
-A) CloudWatch Composite Alarm을 수동 조합한다
-B) CloudWatch Application Signals를 사용한다
-C) Trusted Advisor Performance 점검을 본다
-D) Logs Insights 쿼리를 스케줄링한다
+A) CloudWatch Application Signals를 사용한다
+B) CloudWatch Composite Alarm을 수동 조합한다
+C) Logs Insights 쿼리를 스케줄링한다
+D) Trusted Advisor Performance 점검을 본다
 
-**정답: B**
+**정답: A**
 
-해설: CloudWatch Application Signals는 OTel/X-Ray 계측에서 자동으로 SLI를 추출하고 SLO 추적·경보까지 관리형으로 제공해, 트레이스라는 raw 데이터에서 서비스 수준 목표라는 상위 지표를 자동 생성한다. A는 수동 임계값 조합이라 SLO의 "달성 비율(99.9%)" 개념을 직접 구현해야 해 번거롭다. C는 모범 사례 점검이지 SLO 추적이 아니다. D는 로그 쿼리로 가능은 하나 SLO 관리형 추적과 거리가 멀고 손이 많이 간다. "SLO 자동 추적"이라는 최신 시나리오의 정답 신호가 Application Signals임을 기억하자.
+해설: CloudWatch Application Signals는 OTel/X-Ray 계측에서 자동으로 SLI를 추출하고 SLO 추적·경보까지 관리형으로 제공해, 트레이스라는 raw 데이터에서 서비스 수준 목표라는 상위 지표를 자동 생성한다. B는 수동 임계값 조합이라 SLO의 "달성 비율(99.9%)" 개념을 직접 구현해야 해 번거롭다. D는 모범 사례 점검이지 SLO 추적이 아니다. C는 로그 쿼리로 가능은 하나 SLO 관리형 추적과 거리가 멀고 손이 많이 간다. "SLO 자동 추적"이라는 최신 시나리오의 정답 신호가 Application Signals임을 기억하자.
 
 ---
 

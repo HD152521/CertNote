@@ -481,23 +481,23 @@ Explanation: A Maintenance Window's Task Priority guarantees the execution order
 **Question 6.** A company wants to retain data collected through SSM Inventory for a long time and analyze it with SQL. What setup is needed?
 
 A) Inventory data can be viewed only in the SSM console, so it cannot be exported
-B) Set up Resource Data Sync to sync Inventory data to an S3 bucket, then run SQL queries with Amazon Athena
+B) Sync to DynamoDB and use PartiQL
 C) Send Inventory data to CloudWatch Logs and analyze with Insights
-D) Sync to DynamoDB and use PartiQL
+D) Set up Resource Data Sync to sync Inventory data to an S3 bucket, then run SQL queries with Amazon Athena
 
-**Answer: B**
+**Answer: D**
 Explanation: SSM Resource Data Sync syncs Inventory data to an S3 bucket in JsonSerDe format. After that, if you define a table with an AWS Glue crawler or directly with Athena DDL, you can use SQL to analyze "which software is on which server." In large environments it is used for responding to security vulnerabilities, license management, and verifying software standard compliance.
 
 ---
 
 **Question 7.** You ran Run Command on 150 instances and it failed on 3. It was set with `--max-errors "5%"`. What happened to the remaining 147?
 
-A) The entire execution was stopped immediately by the 3 failures
-B) Since it is below the 5% threshold (7), the remaining batches continued to run
+A) Since it is below the 5% threshold (7), the remaining batches continued to run
+B) The entire execution was stopped immediately by the 3 failures
 C) It was automatically re-run on the 3 failed instances
 D) All instances were rolled back
 
-**Answer: B**
+**Answer: A**
 Explanation: 5% of 150 is 7.5, and rounded up the tolerance is 7. 3 failures is fewer than 7, so the circuit breaker is not triggered. The remaining batches (the next 15 at a time) continue to run. There is no automatic re-run or rollback feature, so the 3 failed instances must be re-run separately. This is the biggest difference between State Manager (automatic drift correction) and Run Command.
 
 ---

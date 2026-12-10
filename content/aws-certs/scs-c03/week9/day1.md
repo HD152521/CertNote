@@ -422,24 +422,24 @@ Capital One의 자격증명 유출도, 테슬라 계정의 채굴도, 그것을 
 
 **문제 1.** 보안팀이 50개 계정 조직에서 GuardDuty를 운영하려 한다. 신규로 생성되는 계정이 자동으로 탐지에 포함되고, 워크로드 계정 관리자가 GuardDuty를 끄지 못하게 하려면?
 
-A) 관리 계정에서만 GuardDuty를 켜고 다른 계정은 수동 초대  
-B) 별도 Security Tooling 계정을 GuardDuty 위임 관리자로 지정하고 조직 모드로 auto-enable을 켠다  
-C) 각 계정 관리자에게 GuardDuty를 켜도록 이메일로 요청  
-D) CloudTrail만 조직 추적으로 켜면 GuardDuty가 자동 활성화된다  
+A) 별도 Security Tooling 계정을 GuardDuty 위임 관리자로 지정하고 조직 모드로 auto-enable을 켠다  
+B) CloudTrail만 조직 추적으로 켜면 GuardDuty가 자동 활성화된다  
+C) 관리 계정에서만 GuardDuty를 켜고 다른 계정은 수동 초대  
+D) 각 계정 관리자에게 GuardDuty를 켜도록 이메일로 요청  
 
-**정답: B**  
+**정답: A**  
 해설: 멀티계정 베이스라인의 정답은 전용 Security Tooling 계정을 위임 관리자로 지정하고 조직 모드 + auto-enable로 신규 계정까지 자동 포함하는 것이다. 조직 모드에서는 위임 관리자가 멤버 계정의 GuardDuty를 중앙 관리하므로 워크로드 관리자가 임의로 끌 수 없다. 수동 초대·이메일 요청은 누락·사각지대를 낳고, CloudTrail을 켠다고 GuardDuty가 자동으로 켜지지는 않는다.
 
 ---
 
 **문제 2.** EC2 인스턴스 안에서 실행 중인 악성 프로세스와 파일 변경을 GuardDuty로 탐지하고 싶다. 기초 GuardDuty만으로는 보이지 않았다. 무엇을 해야 하는가?
 
-A) VPC Flow Logs를 별도로 S3에 저장한다  
-B) GuardDuty Runtime Monitoring을 활성화한다  
-C) CloudTrail 데이터 이벤트를 켠다  
-D) Inspector를 활성화한다  
+A) Inspector를 활성화한다  
+B) CloudTrail 데이터 이벤트를 켠다  
+C) GuardDuty Runtime Monitoring을 활성화한다  
+D) VPC Flow Logs를 별도로 S3에 저장한다  
 
-**정답: B**  
+**정답: C**  
 해설: 기초 GuardDuty는 네트워크 흐름·DNS·API 관점만 분석하므로 호스트 *내부*의 프로세스·파일 행위는 보지 못한다. 호스트 런타임 가시성은 경량 에이전트를 배포하는 Runtime Monitoring이 제공한다. Flow Logs 저장은 GuardDuty 동작과 무관하고, CloudTrail 데이터 이벤트는 API/S3 관점이며, Inspector는 런타임 위협이 아닌 취약점 스캔 도구다.
 
 ---
@@ -458,22 +458,22 @@ D) Trusted IP 리스트에 모든 IP가 등록되어 있다
 
 **문제 4.** `CryptoCurrency:EC2/BitcoinTool.B!DNS` 결과가 발생했다. 이 결과가 알려주는 것과 가장 적절한 1차 대응은?
 
-A) EC2가 비트코인 채굴/통신 활동을 보이며, EventBridge로 해당 인스턴스 격리·스냅샷 자동화를 트리거한다  
-B) 단순 정보성 결과이므로 무시한다  
+A) 단순 정보성 결과이므로 무시한다  
+B) IAM 사용자의 권한이 과도하다는 의미다  
 C) S3 버킷이 공개되었다는 의미다  
-D) IAM 사용자의 권한이 과도하다는 의미다  
+D) EC2가 비트코인 채굴/통신 활동을 보이며, EventBridge로 해당 인스턴스 격리·스냅샷 자동화를 트리거한다  
 
-**정답: A**  
+**정답: D**  
 해설: 결과 명명 규칙상 ThreatPurpose가 CryptoCurrency, 대상이 EC2, DNS 기반 탐지(`.B!DNS`)이므로 인스턴스가 암호화폐 채굴/관련 도메인과 통신 중임을 뜻한다 — 흔히 침해의 강한 신호다. 적절한 대응은 결과를 EventBridge로 받아 인스턴스 격리·포렌식 스냅샷·티켓팅을 자동화하는 것이다. 무시는 위험하고, S3 공개나 IAM 과다 권한은 다른 결과 유형(Policy:S3, Recon:IAMUser 등)이다.
 
 ---
 
 **문제 5.** GuardDuty의 Trusted IP list에 대한 설명으로 옳은 것은?
 
-A) 등록된 IP로부터의 접근을 네트워크 수준에서 허용(allow)한다  
+A) 멤버 계정마다 자유롭게 추가할 수 있다  
 B) 등록된 IP의 활동에 대해 GuardDuty가 결과를 생성하지 않도록 억제하지만, 접근 자체를 허용하는 통제는 아니다  
-C) 등록된 IP와의 통신을 무조건 차단한다  
-D) 멤버 계정마다 자유롭게 추가할 수 있다  
+C) 등록된 IP로부터의 접근을 네트워크 수준에서 허용(allow)한다  
+D) 등록된 IP와의 통신을 무조건 차단한다  
 
 **정답: B**  
 해설: Trusted IP list는 해당 IP의 활동에 대한 결과 생성을 억제하는 탐지 측 설정일 뿐, 접근 허용/차단 같은 네트워크 예방 통제가 아니다. 접근 통제는 SG/NACL/WAF의 역할이다. 통신을 차단하는 것은 Threat IP list의 결과 생성과도 다른 개념이며, 조직 모드에서 이 리스트는 위임 관리자가 중앙 관리하므로 멤버가 임의 추가하지 못한다.

@@ -163,12 +163,12 @@ Next, Day 2 covers the process of putting this filesystem onto an actual disk â€
 
 **Question 1.** Which of the following correctly describes where a file's name (filename) is actually stored in Linux?
 
-A) Inside the file's inode
-B) Inside the data of the parent directory the file belongs to
+A) Inside the header of the file's first data block
+B) Inside the file's inode
 C) Inside the superblock's file name table
-D) Inside the header of the file's first data block
+D) Inside the data of the parent directory the file belongs to
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The file name is not in the inode. The parent directory holds the "name â†’ inode number" mapping as its content, and the name is stored there. The inode holds only metadata such as permissions, owner, size, and block pointers.
 
@@ -176,12 +176,12 @@ Explanation: The file name is not in the inode. The parent directory holds the "
 
 **Question 2.** `df -h` shows plenty of disk capacity, yet creating a new file fails with a "No space left on device" error. What is the most likely cause?
 
-A) Superblock corruption
-B) Journal area full
-C) Inode exhaustion
-D) Block size mismatch
+A) Inode exhaustion
+B) Block size mismatch
+C) Superblock corruption
+D) Journal area full
 
-**Answer: C**
+**Answer: A**
 
 Explanation: When huge numbers of small files pile up, capacity (blocks) may remain but inodes hit 100%, so new files cannot be created. Checking inode usage with `df -i` diagnoses it.
 
@@ -189,12 +189,12 @@ Explanation: When huge numbers of small files pile up, capacity (blocks) may rem
 
 **Question 3.** Which best describes what ext3's default journaling mode, `ordered`, guarantees?
 
-A) Lossless preservation of even the user data being written last
-B) Consistency of the filesystem metadata
-C) Physical integrity of the entire disk
-D) Recoverability of deleted files
+A) Consistency of the filesystem metadata
+B) Physical integrity of the entire disk
+C) Recoverability of deleted files
+D) Lossless preservation of even the user data being written last
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The ordered mode journals metadata only, so it guarantees the consistency of the filesystem structure. To protect even the user data itself, you must use the `journal` mode, which double-writes data.
 
@@ -202,12 +202,12 @@ Explanation: The ordered mode journals metadata only, so it guarantees the consi
 
 **Question 4.** Which of the following is NOT a key change ext4 introduced compared with ext3?
 
-A) Introduced the extent method instead of indirect blocks
+A) Added journaling for the first time
 B) Expanded the maximum filesystem size to 1EB
-C) Added journaling for the first time
+C) Introduced the extent method instead of indirect blocks
 D) Expanded the maximum single file size to 16TB
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Journaling was already added in ext3. The key points of ext4 are extents, expanded large-capacity limits (16TB file, 1EB FS), delayed allocation, and so on.
 
@@ -229,11 +229,11 @@ Explanation: A hard link adds a name to the same inode, so the link count increa
 **Question 6.** Which statement about the xfs filesystem is correct?
 
 A) Its size can be reduced with `resize2fs`
-B) Its size can only be increased, not reduced
+B) Its on-disk format is compatible with ext2
 C) It does not support journaling
-D) Its on-disk format is compatible with ext2
+D) Its size can only be increased, not reduced
 
-**Answer: B**
+**Answer: D**
 
 Explanation: xfs can only be expanded with `xfs_growfs`; shrinking is impossible. To shrink it you must back up and recreate. `resize2fs` is a tool exclusive to the ext family.
 
@@ -242,11 +242,11 @@ Explanation: xfs can only be expanded with `xfs_growfs`; shrinking is impossible
 **Question 7.** When the primary superblock is damaged and the filesystem cannot be mounted, which recovery method is correct?
 
 A) Recreate the inode table
-B) Replaying the journal recovers it automatically
-C) Find the backup superblock location and recover with `fsck -b`
-D) Changing the block size recovers it
+B) Changing the block size recovers it
+C) Replaying the journal recovers it automatically
+D) Find the backup superblock location and recover with `fsck -b`
 
-**Answer: C**
+**Answer: D**
 
 Explanation: The filesystem keeps backup copies of the superblock in several locations. Find the backup locations with `dumpe2fs` or `mke2fs -n`, then recover with `fsck -b <backup number>`.
 

@@ -25,7 +25,7 @@ RPO is determined by replication frequency (daily backup = 24h RPO; real-time re
 
 ## Four-Strategy Matrix—Left is Cheap, Right is Fast
 
-![](/diagrams/en/dop-c02-w13-dr-strategy-spectrum.svg)
+![Four DR strategies](/diagrams/en/dop-c02-w13-dr-strategy-spectrum.svg)
 
 | Strategy | RTO | RPO | Relative Cost | Core Structure |
 |--------|-----|-----|-----------|-----------|
@@ -159,49 +159,49 @@ Next, we verify these DR strategies actually work: **Resilience Hub measures RTO
 
 **Question 1.** A workload requires "RTO 5 minutes, RPO seconds to minutes, medium cost acceptable." The environment must be running in normal times so the failover path is always validated. Which DR strategy fits best?
 
-A) Backup & Restore
+A) Multi-Site Active-Active
 
 B) Warm Standby — a scaled-down environment running at all times, with traffic shift plus Auto Scaling expansion on failover
 
 C) Pilot Light
 
-D) Multi-Site Active-Active
+D) Backup & Restore
 
 **Answer: B**
 
-Explanation: Warm Standby keeps a scaled-down copy of production always running in the DR region, giving an RTO in minutes and an RPO of seconds to minutes (real-time DB replication). The key point is that the environment is alive and handling traffic (health checks, some reads) in normal times, so the failover path is always "warm" and validated — the static stability idea that guards against the risk that "unused paths rot." Backup & Restore (A) has an RTO measured in hours, far too slow; Pilot Light (C) leaves the app tier off so the path is unvalidated and RTO is longer; Active-Active (D) gives RTO 0 but costs the most, which conflicts with "medium cost."
+Explanation: Warm Standby keeps a scaled-down copy of production always running in the DR region, giving an RTO in minutes and an RPO of seconds to minutes (real-time DB replication). The key point is that the environment is alive and handling traffic (health checks, some reads) in normal times, so the failover path is always "warm" and validated — the static stability idea that guards against the risk that "unused paths rot." Backup & Restore (D) has an RTO measured in hours, far too slow; Pilot Light (C) leaves the app tier off so the path is unvalidated and RTO is longer; Active-Active (A) gives RTO 0 but costs the most, which conflicts with "medium cost."
 
 ---
 
 **Question 2.** What is the most common operational risk of the Pilot Light DR strategy, and how do you mitigate it?
 
-A) The cost is too high — reduce the instance types
+A) While the app tier is shut down, nobody verifies that the environment can actually boot and function, so it may fail exactly when a disaster hits — mitigate with regular DR drills that exercise the activation path
 
-B) While the app tier is shut down, nobody verifies that the environment can actually boot and function, so it may fail exactly when a disaster hits — mitigate with regular DR drills that exercise the activation path
+B) The cost is too high — reduce the instance types
 
-C) Data is not replicated — add a Read Replica
+C) Route 53 does not support failover
 
-D) Route 53 does not support failover
+D) Data is not replicated — add a Read Replica
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Pilot Light keeps only the data layer (Read Replica + AMI) alive at all times and shuts down the app tier (ASG desired=0). As a result, whether that app environment can actually come up — whether the AMI boots, whether IAM and security groups are correct — goes unverified in normal times, and failing on the first launch attempt during a real disaster is the most common risk. The mitigation is repeatedly verifying "does the pilot light ignite?" through regular DR drills (quarterly/monthly), and coding the activation procedure as a Step Functions/SSM Runbook makes that verification easy. Cost (A) is Pilot Light's advantage, not a risk; data is being replicated by the Read Replica (C); and Route 53 does support failover (D).
+Explanation: Pilot Light keeps only the data layer (Read Replica + AMI) alive at all times and shuts down the app tier (ASG desired=0). As a result, whether that app environment can actually come up — whether the AMI boots, whether IAM and security groups are correct — goes unverified in normal times, and failing on the first launch attempt during a real disaster is the most common risk. The mitigation is repeatedly verifying "does the pilot light ignite?" through regular DR drills (quarterly/monthly), and coding the activation procedure as a Step Functions/SSM Runbook makes that verification easy. Cost (B) is Pilot Light's advantage, not a risk; data is being replicated by the Read Replica (D); and Route 53 does support failover (C).
 
 ---
 
 **Question 3.** When designing Multi-Site Active-Active, two regions each handle 50% of normal traffic. What must you verify in capacity planning?
 
-A) Sizing each region at only the 50% normal load is enough
+A) 100% capacity across the two regions combined is sufficient
 
 B) If one region dies the survivor must take 100%, so each region must be sized for "the capacity to absorb the entire traffic during a failure" (otherwise cascading failure right after failover)
 
-C) Capacity planning is unnecessary — Auto Scaling handles it
+C) Sizing each region at only the 50% normal load is enough
 
-D) 100% capacity across the two regions combined is sufficient
+D) Capacity planning is unnecessary — Auto Scaling handles it
 
 **Answer: B**
 
-Explanation: In Active-Active, if one region dies the remaining region must take 100% of the traffic. Sizing each region at only the 50% normal load (A and D) means that right after failover the survivor is overloaded with double the traffic and collapses too — a cascading failure. Each region must therefore be designed with "the capacity to carry the entire traffic on its own," which is also why Active-Active costs more than a simple 2x. Auto Scaling (C) helps, but it may not absorb a sudden 2x spike instantly, so provisioning enough base capacity is the safe choice (static stability).
+Explanation: In Active-Active, if one region dies the remaining region must take 100% of the traffic. Sizing each region at only the 50% normal load (C and A) means that right after failover the survivor is overloaded with double the traffic and collapses too — a cascading failure. Each region must therefore be designed with "the capacity to carry the entire traffic on its own," which is also why Active-Active costs more than a simple 2x. Auto Scaling (D) helps, but it may not absorb a sudden 2x spike instantly, so provisioning enough base capacity is the safe choice (static stability).
 
 ---
 
@@ -209,15 +209,15 @@ Explanation: In Active-Active, if one region dies the remaining region must take
 
 A) Configure AWS Backup Vault Lock in Governance Mode
 
-B) Configure AWS Backup Vault Lock in Compliance Mode — WORM immutability, deletion impossible for anyone (including root) within the retention period
+B) Deny deletion on the backup vault with an IAM policy
 
-C) Deny deletion on the backup vault with an IAM policy
+C) Configure AWS Backup Vault Lock in Compliance Mode — WORM immutability, deletion impossible for anyone (including root) within the retention period
 
 D) Take backups more frequently
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Backup Vault Lock's Compliance Mode implements the WORM (Write Once Read Many) principle, creating true immutability where no one — root included — can delete or modify backups within the retention period; it is the last line of defense against ransomware's "delete the backups first" tactic (the same philosophy as S3 Object Lock Compliance Mode and SEC 17a-4 compliance storage). Governance Mode (A) lets certain IAM-privileged users bypass and delete, which is a "mistake prevention" level and insufficient for regulatory or ransomware defense. An IAM deny (C) can be changed once privileges are stolen, and frequent backups (D) are useless if they get deleted.
+Explanation: Backup Vault Lock's Compliance Mode implements the WORM (Write Once Read Many) principle, creating true immutability where no one — root included — can delete or modify backups within the retention period; it is the last line of defense against ransomware's "delete the backups first" tactic (the same philosophy as S3 Object Lock Compliance Mode and SEC 17a-4 compliance storage). Governance Mode (A) lets certain IAM-privileged users bypass and delete, which is a "mistake prevention" level and insufficient for regulatory or ransomware defense. An IAM deny (B) can be changed once privileges are stolen, and frequent backups (D) are useless if they get deleted.
 
 ---
 
@@ -225,47 +225,47 @@ Explanation: Backup Vault Lock's Compliance Mode implements the WORM (Write Once
 
 A) Active-Active — always fast
 
-B) Backup & Restore — nothing running in the DR region for minimum cost, and automating "stack deploy + backup restore" with IaC on failure can cut RTO down to an hour or two
+B) Pilot Light — only the DB always on
 
 C) Warm Standby — scaled-down environment always on
 
-D) Pilot Light — only the DB always on
+D) Backup & Restore — nothing running in the DR region for minimum cost, and automating "stack deploy + backup restore" with IaC on failure can cut RTO down to an hour or two
 
-**Answer: B**
+**Answer: D**
 
-Explanation: For a Tier 3 non-critical workload where cost minimization comes first, Backup & Restore is the answer — nothing at all runs in the DR region, making it the cheapest. RTO used to be measured in days, but when the whole infrastructure is codified as IaC (CloudFormation/Terraform), automating "stack deploy → backup restore" can shrink RTO to an hour or two (the immutable infrastructure idea — data plus code is enough to reproduce the environment). Active-Active (A), Warm Standby (C), and Pilot Light (D) all keep infrastructure running in normal times and cost more, conflicting with "minimize cost."
+Explanation: For a Tier 3 non-critical workload where cost minimization comes first, Backup & Restore is the answer — nothing at all runs in the DR region, making it the cheapest. RTO used to be measured in days, but when the whole infrastructure is codified as IaC (CloudFormation/Terraform), automating "stack deploy → backup restore" can shrink RTO to an hour or two (the immutable infrastructure idea — data plus code is enough to reproduce the environment). Active-Active (A), Warm Standby (C), and Pilot Light (B) all keep infrastructure running in normal times and cost more, conflicting with "minimize cost."
 
 ---
 
 **Question 6.** You want to automatically prevent newly created resources from being left out of the backup policy, without relying on people to remember. What is the standard method?
 
-A) Registering resources one by one in the backup selection manually
+A) Disabling Backup
 
 B) Tag-based selection (e.g., a Backup=prod tag) — the moment a new resource carries that tag it automatically falls under the backup policy (policy-based governance)
 
-C) Having a person review the resource list every day
+C) Registering resources one by one in the backup selection manually
 
-D) Disabling Backup
+D) Having a person review the resource list every day
 
 **Answer: B**
 
-Explanation: AWS Backup supports tag-based selection, so a declarative policy of "back up every resource carrying the Backup=prod tag" makes a new resource a backup target the moment it gets that tag. This is policy-based management rather than an imperative one-by-one registration (A and C), the same philosophy as Kubernetes label selectors and IAM ABAC — even if a developer forgets to register a backup, the tag policy is a safety net. The key is automating governance in the direction of "people cannot accidentally miss things."
+Explanation: AWS Backup supports tag-based selection, so a declarative policy of "back up every resource carrying the Backup=prod tag" makes a new resource a backup target the moment it gets that tag. This is policy-based management rather than an imperative one-by-one registration (C and D), the same philosophy as Kubernetes label selectors and IAM ABAC — even if a developer forgets to register a backup, the tag policy is a safety net. The key is automating governance in the direction of "people cannot accidentally miss things."
 
 ---
 
 **Question 7.** You want the DR activation procedure (promote Read Replica → expand ASG → Route 53 failover) to be repeatedly verifiable rather than a manual console operation. Which is most appropriate?
 
-A) Writing the steps down in an operations manual (wiki)
+A) Having an engineer execute it manually from memory during a failure
 
-B) Codifying the activation procedure as a Step Functions workflow or SSM Automation Runbook — repeatedly verified through regular DR drills to prevent path rot
+B) Hardcoding all logic into a single Lambda and never testing it
 
-C) Having an engineer execute it manually from memory during a failure
+C) Codifying the activation procedure as a Step Functions workflow or SSM Automation Runbook — repeatedly verified through regular DR drills to prevent path rot
 
-D) Hardcoding all logic into a single Lambda and never testing it
+D) Writing the steps down in an operations manual (wiki)
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Codifying DR activation as a Step Functions workflow or SSM Automation Runbook makes the procedure deterministic and reproducible and lets you verify it repeatedly through regular DR drills — this is the core defense against the Pilot Light/Warm Standby risk that "an unused failover path rots." A wiki document (A) or reliance on memory (C) invites mistakes and omissions during a failure, and an untested Lambda (D) can fail exactly when it is triggered. DR is trustworthy only when it is "regularly verified as code," not merely "written down in a document."
+Explanation: Codifying DR activation as a Step Functions workflow or SSM Automation Runbook makes the procedure deterministic and reproducible and lets you verify it repeatedly through regular DR drills — this is the core defense against the Pilot Light/Warm Standby risk that "an unused failover path rots." A wiki document (D) or reliance on memory (A) invites mistakes and omissions during a failure, and an untested Lambda (B) can fail exactly when it is triggered. DR is trustworthy only when it is "regularly verified as code," not merely "written down in a document."
 
 ---
 

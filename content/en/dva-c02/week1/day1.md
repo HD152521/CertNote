@@ -138,47 +138,47 @@ In the next post, we look at IAM's four core entities, which decide "who gets to
 **Question 1.** When a boto3 client is created with `s3 = boto3.client('s3')`, how is the Region determined?
 
 A) It is always fixed to us-east-1
-B) It searches in the order: `AWS_REGION` environment variable → `AWS_DEFAULT_REGION` → the default profile in `~/.aws/config`
+B) S3 is a global service, so the Region is meaningless
 C) The nearest Region is selected automatically
-D) S3 is a global service, so the Region is meaningless
+D) It searches in the order: `AWS_REGION` environment variable → `AWS_DEFAULT_REGION` → the default profile in `~/.aws/config`
 
-**Answer: B**
+**Answer: D**
 Explanation: If you do not specify a Region, boto3 searches environment variables and configuration files in priority order. The exact order is ① `region_name` in the client constructor, ② the `AWS_REGION` environment variable, ③ the `AWS_DEFAULT_REGION` environment variable, ④ the `region` value of the active profile in `~/.aws/config`. If it cannot find one anywhere, it throws `NoRegionError`. S3 bucket names are in a global namespace, but the data is stored in a specific Region, so specifying a Region is necessary (as an exception the global endpoint `s3.amazonaws.com` also exists, but since 2020 region-aware endpoints are recommended).
 
 ---
 
 **Question 2.** A company uses an IAM role through IMDSv1 on its EC2 instances. The security team has asked to enforce IMDSv2 to counter SSRF attacks. What is the most accurate action?
 
-A) Remove the IAM role
+A) Move the instance to a different Region
 B) Set the instance metadata option to `HttpTokens=required`
-C) Move the instance to a different Region
+C) Remove the IAM role
 D) Block 169.254.169.254 in the Security Group
 
 **Answer: B**
-Explanation: With `MetadataOptions.HttpTokens=required`, every request that has not received a token via PUT is rejected. An SSRF attacker can generally only do GET, so metadata access is blocked. A would make the application unable to use IAM permissions, C is unrelated to the IMDSv1 problem, and D cannot work because 169.254.169.254 is a link-local address and cannot be controlled by an SG (SGs operate only on ENIs). In addition, setting `HttpPutResponseHopLimit=1` can also block metadata access from the container network.
+Explanation: With `MetadataOptions.HttpTokens=required`, every request that has not received a token via PUT is rejected. An SSRF attacker can generally only do GET, so metadata access is blocked. C would make the application unable to use IAM permissions, A is unrelated to the IMDSv1 problem, and D cannot work because 169.254.169.254 is a link-local address and cannot be controlled by an SG (SGs operate only on ENIs). In addition, setting `HttpPutResponseHopLimit=1` can also block metadata access from the container network.
 
 ---
 
 **Question 3.** How is the AZ in which a Lambda function runs determined?
 
-A) The developer specifies the AZ when defining the function
+A) It always runs in the Region's first AZ
 B) AWS automatically selects from the available AZs and the developer cannot control it
-C) A Lambda attached to a VPC runs in the AZ of the specified subnet, and a Lambda outside a VPC is distributed internally by AWS
-D) It always runs in the Region's first AZ
+C) The developer specifies the AZ when defining the function
+D) A Lambda attached to a VPC runs in the AZ of the specified subnet, and a Lambda outside a VPC is distributed internally by AWS
 
-**Answer: C**
+**Answer: D**
 Explanation: Lambda has no option to specify the AZ directly when creating a function. A Lambda not tied to a VPC (the default) is automatically distributed across the multi-AZ Lambda environment managed by AWS. A Lambda attached to a VPC (with `VpcConfig` set) runs in the AZ of the subnet where its ENI was created, so **you must specify subnets in multiple AZs to survive a single-AZ failure**. If you specify only a single-AZ subnet, Lambda invocations fail when that AZ goes down. Before 2019, VPC Lambda cold starts took 10 seconds or more because of ENI creation, but in September 2019 the introduction of Hyperplane ENI improved this to a structure where the ENI is created only on the first invocation and reused afterward.
 
 ---
 
 **Question 4.** Between Global Accelerator and CloudFront, which fits the following scenario? "We must provide an MQTT-based IoT messaging service to users around the world."
 
-A) CloudFront (suited to accelerating all global traffic)
-B) Global Accelerator (TCP/UDP acceleration, MQTT is TCP-based)
-C) Route 53 Geolocation (geography-based distribution)
-D) Direct Connect (provide a dedicated line to every user)
+A) Route 53 Geolocation (geography-based distribution)
+B) CloudFront (suited to accelerating all global traffic)
+C) Direct Connect (provide a dedicated line to every user)
+D) Global Accelerator (TCP/UDP acceleration, MQTT is TCP-based)
 
-**Answer: B**
+**Answer: D**
 Explanation: CloudFront is centered on HTTP/HTTPS L7 caching, so it cannot handle MQTT (TCP 1883/8883). Route 53 Geolocation only branches DNS responses and does not accelerate the traffic itself, and because of DNS TTL, failover takes minutes. Direct Connect is a dedicated line between a specific site and AWS, so it does not fit distributing to global users. Global Accelerator pulls traffic into the nearest edge with BGP Anycast and delivers it over the AWS backbone, guaranteeing consistent latency for both TCP and UDP. Since 2 static IPs are guaranteed, it is also suitable for hardcoding the IPs into IoT device firmware.
 
 ---
@@ -197,13 +197,13 @@ Explanation: An S3 bucket's Region is fixed at creation and cannot be moved, and
 
 **Question 6.** Which of the following is NOT a "customer responsibility" area?
 
-A) A SQL injection vulnerability in Lambda function code
-B) Security patches for the MySQL engine of an RDS instance
-C) Configuring S3 bucket policies
-D) Guest OS patching on EC2
+A) Configuring S3 bucket policies
+B) Guest OS patching on EC2
+C) Security patches for the MySQL engine of an RDS instance
+D) A SQL injection vulnerability in Lambda function code
 
-**Answer: B**
-Explanation: RDS is PaaS, so patching the DB engine is AWS's responsibility. However, the customer can choose when to apply patches through the maintenance window. A is a code vulnerability, so it is always the customer's responsibility. C is IAM and resource policy, so it is always the customer's responsibility. D, because EC2 is IaaS, OS patching is the customer's responsibility (conversely, if you move the same workload to ECS Fargate, even the container host OS patching passes to AWS). If you memorize this pattern with the principle that "the higher the abstraction level, the higher the responsibility boundary moves," every variation of this question on the exam gets solved.
+**Answer: C**
+Explanation: RDS is PaaS, so patching the DB engine is AWS's responsibility. However, the customer can choose when to apply patches through the maintenance window. D is a code vulnerability, so it is always the customer's responsibility. A is IAM and resource policy, so it is always the customer's responsibility. B, because EC2 is IaaS, OS patching is the customer's responsibility (conversely, if you move the same workload to ECS Fargate, even the container host OS patching passes to AWS). If you memorize this pattern with the principle that "the higher the abstraction level, the higher the responsibility boundary moves," every variation of this question on the exam gets solved.
 
 ---
 

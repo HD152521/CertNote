@@ -129,25 +129,25 @@ Explanation: Distribute the large fact table with a DISTKEY on the join key and 
 
 **Question 2.** Analytical queries are slow, and monitoring shows that only some slices are at 100% CPU while the rest are nearly idle. The distribution key is the `gender` column (only 2 values, M/F). What are the cause and the fix?
 
-A) Missing sort key → add a SORTKEY
-B) Data skew → change the DISTKEY to a high-cardinality column
+A) VACUUM needed → run VACUUM
+B) Missing sort key → add a SORTKEY
 C) Missing compression → apply encoding
-D) VACUUM needed → run VACUUM
+D) Data skew → change the DISTKEY to a high-cardinality column
 
-**Answer: B**
-Explanation: If a very low-cardinality column like gender is used as the distribution key, data concentrates on only two slices (data skew), and MPP parallelism collapses. This is the classic symptom of only some slices being overloaded while the rest sit idle. You must change the DISTKEY to a column with high cardinality and even distribution (order ID, user ID, and so on) to distribute evenly. A, C, and D also affect performance, but the direct cause of the symptom "only some slices are overloaded" is distribution skew. Trap: "only some nodes/slices have high CPU" suggests distribution skew.
+**Answer: D**
+Explanation: If a very low-cardinality column like gender is used as the distribution key, data concentrates on only two slices (data skew), and MPP parallelism collapses. This is the classic symptom of only some slices being overloaded while the rest sit idle. You must change the DISTKEY to a column with high cardinality and even distribution (order ID, user ID, and so on) to distribute evenly. B, C, and A also affect performance, but the direct cause of the symptom "only some slices are overloaded" is distribution skew. Trap: "only some nodes/slices have high CPU" suggests distribution skew.
 
 ---
 
 **Question 3.** You operate a DC2 cluster, and data has accumulated over 3 years so storage is 90% full. Compute is sufficient, but adding nodes because of storage makes costs jump. What is the most appropriate solution?
 
 A) Keep adding DC2 nodes
-B) Migrate to RA3
+B) Delete old data
 C) Switch to Redshift Serverless
-D) Delete old data
+D) Migrate to RA3
 
-**Answer: B**
-Explanation: DC2 couples compute and storage, so when storage runs short you must also add unnecessary compute. RA3 stores data in RMS (S3-based) and uses local SSD as a cache, so compute and storage scale independently. The node count is matched only to actual compute needs and storage is handled elastically by RMS, optimizing cost. A is the very cause of the cost jump. C is possible, but for a steady production workload an RA3 reservation may be more economical, and the key point of the question is the separation of storage. D means data loss. Trap: "DC2 storage shortage + rising cost" is a migration to RA3.
+**Answer: D**
+Explanation: DC2 couples compute and storage, so when storage runs short you must also add unnecessary compute. RA3 stores data in RMS (S3-based) and uses local SSD as a cache, so compute and storage scale independently. The node count is matched only to actual compute needs and storage is handled elastically by RMS, optimizing cost. A is the very cause of the cost jump. C is possible, but for a steady production workload an RA3 reservation may be more economical, and the key point of the question is the separation of storage. B means data loss. Trap: "DC2 storage shortage + rising cost" is a migration to RA3.
 
 ---
 
@@ -177,25 +177,25 @@ Explanation: Redshift Spectrum queries S3 data directly through an External Sche
 
 **Question 6.** You must analyze Aurora PostgreSQL OLTP data in Redshift in near real time. You do not want to build and operate an ETL pipeline yourself, nor put analytical query load on the production DB. What is the most appropriate configuration?
 
-A) Redshift Federated Query
-B) Aurora PostgreSQL Zero-ETL Integration with Redshift
-C) Replicate to S3 with DMS CDC and then Glue ETL
-D) Hourly Glue batch ETL
+A) Aurora PostgreSQL Zero-ETL Integration with Redshift
+B) Replicate to S3 with DMS CDC and then Glue ETL
+C) Hourly Glue batch ETL
+D) Redshift Federated Query
 
-**Answer: B**
-Explanation: Zero-ETL Integration automatically replicates Aurora changes to Redshift in near real time (seconds to tens of seconds) using CDC. There is no ETL code to write or maintain (fully managed), and because the data is replicated into Redshift, no analytical query load reaches the production DB. A (Federated Query) has no ETL but queries the production DB directly and puts load on it, which violates the condition. C and D require managing the pipeline yourself; C is real time but an operational burden, and D is not real time. Trap: "without ETL + real time + avoiding production DB load" is Zero-ETL.
+**Answer: A**
+Explanation: Zero-ETL Integration automatically replicates Aurora changes to Redshift in near real time (seconds to tens of seconds) using CDC. There is no ETL code to write or maintain (fully managed), and because the data is replicated into Redshift, no analytical query load reaches the production DB. D (Federated Query) has no ETL but queries the production DB directly and puts load on it, which violates the condition. B and C require managing the pipeline yourself; B is real time but an operational burden, and C is not real time. Trap: "without ETL + real time + avoiding production DB load" is Zero-ETL.
 
 ---
 
 **Question 7.** Two separate RA3 clusters (the BI team and the data science team) must read the same sales data. How can you avoid data replication cost and synchronization burden while isolating each team's queries so they do not affect each other's performance?
 
-A) Two teams share one cluster
-B) Redshift Data Sharing (producer → consumer)
-C) Each team replicates the data with COPY
+A) Redshift Data Sharing (producer → consumer)
+B) Each team replicates the data with COPY
+C) Two teams share one cluster
 D) Share with Redshift Spectrum
 
-**Answer: B**
-Explanation: RA3 Data Sharing takes advantage of the fact that data resides in RMS (S3-based) to let a consumer cluster read-share the producer cluster's data without copying. Each cluster has independent compute, so workloads are isolated (no performance impact on each other) and there is no replication cost or synchronization burden. Multi-account and multi-Region are also supported. A fails at workload isolation (contention). C incurs replication cost and synchronization burden. D (Spectrum) is for external data in S3 and is not a mechanism for sharing internal Redshift tables. Trap: "sharing across multiple clusters without replication + workload isolation" is Data Sharing.
+**Answer: A**
+Explanation: RA3 Data Sharing takes advantage of the fact that data resides in RMS (S3-based) to let a consumer cluster read-share the producer cluster's data without copying. Each cluster has independent compute, so workloads are isolated (no performance impact on each other) and there is no replication cost or synchronization burden. Multi-account and multi-Region are also supported. C fails at workload isolation (contention). B incurs replication cost and synchronization burden. D (Spectrum) is for external data in S3 and is not a mechanism for sharing internal Redshift tables. Trap: "sharing across multiple clusters without replication + workload isolation" is Data Sharing.
 
 ---
 

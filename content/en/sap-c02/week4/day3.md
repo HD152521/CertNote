@@ -216,37 +216,37 @@ Snow Family and DataSync are complementary, not competitive services. The most c
 
 **Question 1.** A healthcare company must migrate 800 TB of 15 years of medical imaging data from on premises to AWS S3. The data center's AWS DX connection is 1 Gbps. After the migration is complete, it plans to synchronize only new images to S3 weekly. What is the most efficient configuration?
 
-A) Transfer the full 800 TB with DataSync + regular DataSync synchronization afterward
+A) Transfer the full 800 TB with Storage Gateway S3 File
 B) Initial 800 TB transfer with 10 Snowball Edge devices (80 TB each) + weekly incremental DataSync synchronization afterward
-C) Transfer the full 800 TB with Storage Gateway S3 File
-D) Add Site-to-Site VPN + DataSync acceleration
+C) Add Site-to-Site VPN + DataSync acceleration
+D) Transfer the full 800 TB with DataSync + regular DataSync synchronization afterward
 
 **Answer: B**
-Explanation: Transferring 800 TB at 1 Gbps × 70% effective = 700 Mbps takes about 106 days. Deploying 10 Snowball Edge devices (800 TB) at the same time completes in about 10-14 days: 3-4 days of data loading + 7 days of round-trip shipping. That makes the initial transfer more than 7 times faster. Automating weekly incremental DataSync synchronization afterward minimizes the operational burden. Transferring 800 TB with DataSync alone (A) takes more than 100 days and the migration occupies a large part of the DX bandwidth. Storage Gateway (C) is a service for persistent mounting and is not optimized for large one-time transfers. Adding VPN (D) does not help because its bandwidth is lower than DX.
+Explanation: Transferring 800 TB at 1 Gbps × 70% effective = 700 Mbps takes about 106 days. Deploying 10 Snowball Edge devices (800 TB) at the same time completes in about 10-14 days: 3-4 days of data loading + 7 days of round-trip shipping. That makes the initial transfer more than 7 times faster. Automating weekly incremental DataSync synchronization afterward minimizes the operational burden. Transferring 800 TB with DataSync alone (D) takes more than 100 days and the migration occupies a large part of the DX bandwidth. Storage Gateway (A) is a service for persistent mounting and is not optimized for large one-time transfers. Adding VPN (C) does not help because its bandwidth is lower than DX.
 
 ---
 
 **Question 2.** An energy company must transfer seismic survey data (about 60 TB) collected on an Arctic exploration vessel to AWS. The vessel's satellite internet is limited to 2 Mbps. At the same time, real-time seismic data analysis is needed on the vessel. What is the most appropriate solution?
 
 A) DataSync + satellite internet
-B) Snowball Edge Compute Optimized (edge analytics + data transfer upon returning to port)
-C) AWS Outposts (deployed on the vessel)
-D) Site-to-Site VPN + satellite internet
+B) Site-to-Site VPN + satellite internet
+C) Snowball Edge Compute Optimized (edge analytics + data transfer upon returning to port)
+D) AWS Outposts (deployed on the vessel)
 
-**Answer: B**
-Explanation: Transferring 60 TB at 2 Mbps would take about 2,800 days (7.7 years). Physical transport is the only realistic choice. Snowball Edge Compute Optimized has 104 vCPUs and an optional GPU, so it can run EC2 and Lambda on the vessel for real-time seismic data analysis. Upon returning to port, the device is shipped to AWS to complete the S3 import. DataSync + satellite (A) and VPN + satellite (D) are practically impossible because of the 2 Mbps limit. Outposts (C) is at minimum a 1U server and always requires an AWS Service Link connection, and maintaining the Service Link is difficult at the vessel's 2 Mbps.
+**Answer: C**
+Explanation: Transferring 60 TB at 2 Mbps would take about 2,800 days (7.7 years). Physical transport is the only realistic choice. Snowball Edge Compute Optimized has 104 vCPUs and an optional GPU, so it can run EC2 and Lambda on the vessel for real-time seismic data analysis. Upon returning to port, the device is shipped to AWS to complete the S3 import. DataSync + satellite (A) and VPN + satellite (B) are practically impossible because of the 2 Mbps limit. Outposts (D) is at minimum a 1U server and always requires an AWS Service Link connection, and maintaining the Service Link is difficult at the vessel's 2 Mbps.
 
 ---
 
 **Question 3.** A film studio backs up digital film shoot originals (about 5 TB per day) from an on-premises NAS to S3 every night. It has a 10 Gbps DX connection. After the backup completes, it needs automatic verification that the S3 and NAS files match exactly. What is the best solution?
 
-A) Ship Snowball Edge every day
-B) AWS DataSync (runs nightly, with automatic integrity verification included)
-C) S3 File Gateway + S3 Lifecycle
-D) A script that uploads directly with the S3 REST API
+A) A script that uploads directly with the S3 REST API
+B) S3 File Gateway + S3 Lifecycle
+C) AWS DataSync (runs nightly, with automatic integrity verification included)
+D) Ship Snowball Edge every day
 
-**Answer: B**
-Explanation: 5 TB per day is easily transferable over a 10 Gbps DX connection (in theory 1.1 hours, in practice 2-3 hours). DataSync guarantees integrity through automatic checksum verification after transfer. It can also be automated on a nightly schedule like cron. Shipping a Snowball every day (A) is completely excessive in cost for 5 TB/day over a 10 Gbps DX. S3 File Gateway (C) suits real-time storage through a persistent mount, but its automatic integrity verification is not as strong as DataSync's. A direct script (D) requires you to implement parallel processing optimization, automatic retries, and integrity verification all yourself.
+**Answer: C**
+Explanation: 5 TB per day is easily transferable over a 10 Gbps DX connection (in theory 1.1 hours, in practice 2-3 hours). DataSync guarantees integrity through automatic checksum verification after transfer. It can also be automated on a nightly schedule like cron. Shipping a Snowball every day (D) is completely excessive in cost for 5 TB/day over a 10 Gbps DX. S3 File Gateway (B) suits real-time storage through a persistent mount, but its automatic integrity verification is not as strong as DataSync's. A direct script (A) requires you to implement parallel processing optimization, automatic retries, and integrity verification all yourself.
 
 ---
 
@@ -276,10 +276,10 @@ Explanation: "Periodically store and read" is a pattern that requires persistent
 
 **Question 6.** An automaker runs ML defect detection on images collected from 100 QA cameras in a factory. The factory has a LAN but no internet connection. Images are stored on a factory server and the ML inference results are delivered to the QA system. The result images and labels are periodically sent to AWS and used to retrain the model. What is the most appropriate architecture?
 
-A) AWS Outposts Rack + Direct Connect
-B) Snowball Edge Compute Optimized (edge ML inference) + data transfer by periodically swapping Snowball devices
-C) Local Zones (a city near the factory)
-D) EC2 On-Demand + Site-to-Site VPN
+A) EC2 On-Demand + Site-to-Site VPN
+B) AWS Outposts Rack + Direct Connect
+C) Snowball Edge Compute Optimized (edge ML inference) + data transfer by periodically swapping Snowball devices
+D) Local Zones (a city near the factory)
 
-**Answer: B**
-Explanation: The requirements are to run ML inference in an environment with no internet and to send data to AWS periodically. Snowball Edge Compute Optimized can run ML inference inside the factory with its GPU option (integrated with SageMaker Edge Manager). Image data is stored locally and the device is swapped regularly (for example, once a week) to ship the data to AWS. Outposts (A) always needs a Service Link, and maintaining a Service Link is difficult in an environment with no internet. Local Zones (C) are city facilities operated by AWS and are unsuitable for ML inference inside the factory. EC2 + VPN (D) is impossible in an environment with no internet.
+**Answer: C**
+Explanation: The requirements are to run ML inference in an environment with no internet and to send data to AWS periodically. Snowball Edge Compute Optimized can run ML inference inside the factory with its GPU option (integrated with SageMaker Edge Manager). Image data is stored locally and the device is swapped regularly (for example, once a week) to ship the data to AWS. Outposts (B) always needs a Service Link, and maintaining a Service Link is difficult in an environment with no internet. Local Zones (D) are city facilities operated by AWS and are unsuitable for ML inference inside the factory. EC2 + VPN (A) is impossible in an environment with no internet.

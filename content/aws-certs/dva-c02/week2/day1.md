@@ -176,37 +176,37 @@ EC2의 핵심은 **Nitro 하이퍼바이저 + 인스턴스 패밀리의 워크�
 
 **문제 1.** 한 회사가 c5.xlarge(Intel)에서 c6g.xlarge(Graviton)로 전환을 검토 중이다. 같은 성능을 유지하려면?
 
-A) 코드 변경 없이 그대로 전환 가능
-B) ARM64 아키텍처용으로 재컴파일이 필요 (또는 Java/Python처럼 멀티 아키텍처 지원 런타임 사용)
+A) EBS 볼륨도 ARM으로 변환 필요 (불가능)
+B) 코드 변경 없이 그대로 전환 가능
 C) 추가 라이선스 비용 발생
-D) EBS 볼륨도 ARM으로 변환 필요 (불가능)
+D) ARM64 아키텍처용으로 재컴파일이 필요 (또는 Java/Python처럼 멀티 아키텍처 지원 런타임 사용)
 
-**정답: B**
+**정답: D**
 해설: Graviton은 ARM64 아키텍처라 x86-64 바이너리를 직접 실행할 수 없다. C/C++/Go/Rust 같은 컴파일 언어는 재컴파일이 필요하고, Java/Python/Node.js 같은 인터프리트/JIT 언어는 그대로 동작한다. 컨테이너 이미지도 `linux/arm64` 태그로 multi-arch 빌드가 필요하다. AWS는 Graviton 전환을 위한 [Porting Advisor](https://github.com/aws/porting-advisor-for-graviton)를 제공한다. 같은 성능에 약 20% 저렴해 비용 최적화 시나리오에서 답으로 자주 나온다.
 
 ---
 
 **문제 2.** t3.medium 인스턴스에서 CPU 사용률이 항상 50%를 넘는다. 비용이 예상보다 훨씬 비싸게 청구되는 원인은?
 
-A) AWS 청구 시스템 버그
-B) t3는 기본 unlimited 모드라 baseline(20%) 초과 사용 시 추가 비용 발생
-C) 다른 리전의 인스턴스가 잘못 청구됨
-D) EBS 볼륨 비용
+A) 다른 리전의 인스턴스가 잘못 청구됨
+B) EBS 볼륨 비용
+C) AWS 청구 시스템 버그
+D) t3는 기본 unlimited 모드라 baseline(20%) 초과 사용 시 추가 비용 발생
 
-**정답: B**
+**정답: D**
 해설: t3는 기본적으로 unlimited 모드라 baseline CPU(t3.medium은 20%)를 초과하면 surplus credit을 사용하고, surplus credit balance가 0이 되면 추가 비용이 청구된다. baseline을 항상 초과하는 워크로드는 m5나 c5처럼 fixed-performance 패밀리로 전환하는 게 비용 효율적. CloudWatch의 `CPUSurplusCreditBalance`와 `CPUSurplusCreditsCharged` 지표로 추적할 수 있다.
 
 ---
 
 **문제 3.** 한 개발자가 user-data에 DB 비밀번호를 박았다. 보안 감사에서 지적당한 후 가장 적절한 대안은?
 
-A) user-data를 암호화
-B) AWS Secrets Manager에 비밀번호를 저장하고, 인스턴스의 IAM Role에 `secretsmanager:GetSecretValue` 권한 부여, user-data는 부팅 시 Secrets Manager에서 가져오기
+A) AMI에 비밀번호를 박기
+B) user-data를 암호화
 C) user-data를 짧게 사용 후 삭제
-D) AMI에 비밀번호를 박기
+D) AWS Secrets Manager에 비밀번호를 저장하고, 인스턴스의 IAM Role에 `secretsmanager:GetSecretValue` 권한 부여, user-data는 부팅 시 Secrets Manager에서 가져오기
 
-**정답: B**
-해설: user-data는 IMDS에서 누구나 읽을 수 있으므로 비밀번호 저장에 부적합하다. Secrets Manager + IAM Role 패턴이 표준이다. user-data 안에는 "aws secretsmanager get-secret-value ..." 명령만 두고 실제 비밀번호는 Secrets Manager에 저장. Parameter Store의 SecureString도 가능하지만 Secrets Manager의 자동 회전 기능이 더 강력. D는 AMI도 user-data와 같은 문제(AMI 공유 시 비밀번호 유출).
+**정답: D**
+해설: user-data는 IMDS에서 누구나 읽을 수 있으므로 비밀번호 저장에 부적합하다. Secrets Manager + IAM Role 패턴이 표준이다. user-data 안에는 "aws secretsmanager get-secret-value ..." 명령만 두고 실제 비밀번호는 Secrets Manager에 저장. Parameter Store의 SecureString도 가능하지만 Secrets Manager의 자동 회전 기능이 더 강력. A는 AMI도 user-data와 같은 문제(AMI 공유 시 비밀번호 유출).
 
 ---
 
@@ -214,8 +214,8 @@ D) AMI에 비밀번호를 박기
 
 A) Spread placement group
 B) Cluster placement group + Enhanced Networking + Elastic Fabric Adapter
-C) Multi-AZ 분산 배치
-D) 다른 리전으로 분산
+C) 다른 리전으로 분산
+D) Multi-AZ 분산 배치
 
 **정답: B**
 해설: Cluster placement group은 같은 랙/스파인에 인스턴스를 배치해 인스턴스 간 latency를 < 50μs로 줄인다. Enhanced Networking(SR-IOV로 가상 NIC를 호스트 NIC에 직접 연결)과 EFA(Elastic Fabric Adapter, OS bypass로 RDMA-like 통신)를 같이 쓰면 MPI 워크로드에 최적. 단 단일 랙 장애 시 모두 죽으므로 fault tolerance가 약하다(HPC는 보통 checkpoint로 대응).
@@ -236,12 +236,12 @@ D) 배치 데이터 변환 (Spark)
 
 **문제 6.** AMI를 us-east-1에서 ap-northeast-2로 옮기려고 한다. 가장 정확한 방법은?
 
-A) AMI는 글로벌이라 자동으로 사용 가능
-B) `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`로 복사
-C) 인스턴스를 다시 만들어 새 AMI를 ap-northeast-2에서 만들기
+A) 인스턴스를 다시 만들어 새 AMI를 ap-northeast-2에서 만들기
+B) AMI는 글로벌이라 자동으로 사용 가능
+C) `aws ec2 copy-image --source-region us-east-1 --source-image-id ami-... --region ap-northeast-2`로 복사
 D) AMI ID를 그대로 사용
 
-**정답: B**
+**정답: C**
 해설: AMI는 리전 단위로 존재한다. `CopyImage` API로 다른 리전에 복사할 수 있고, 이때 새 AMI ID가 생성되며 EBS 스냅샷도 함께 복사된다(데이터 전송 비용 발생). 암호화된 AMI는 대상 리전의 KMS 키로 재암호화된다. 시험에 자주 나오는 함정: "다른 리전에서 같은 AMI ID를 사용하려 함" → 항상 오답. 리전마다 다른 ID.
 
 ---
@@ -249,21 +249,21 @@ D) AMI ID를 그대로 사용
 **문제 7.** EC2 인스턴스의 IMDS endpoint(169.254.169.254)에서 가져올 수 있는 정보가 아닌 것은?
 
 A) IAM Role의 임시 자격증명
-B) 인스턴스 ID, AMI ID, AZ
-C) 인스턴스의 시간당 청구 금액
-D) user-data
+B) user-data
+C) 인스턴스 ID, AMI ID, AZ
+D) 인스턴스의 시간당 청구 금액
 
-**정답: C**
+**정답: D**
 해설: IMDS는 인스턴스 자체 메타데이터(ID, AZ, instance type, SG, IAM role 자격증명, user-data 등)를 제공하지만 청구 정보는 노출하지 않는다. 청구는 AWS Cost Explorer나 Cost and Usage Report로 별도 조회. IMDS의 모든 경로는 `aws ec2-instance-connect describe-instance-metadata`나 인스턴스 안에서 `curl http://169.254.169.254/latest/meta-data/`로 확인 가능. IMDSv2 사용 시 PUT으로 토큰을 먼저 받아야 한다.
 
 ---
 
 **문제 8.** EC2 Spot 인스턴스가 2분 사전 통보를 받았다. 가장 적절한 대응은?
 
-A) 인스턴스를 종료시키지 않고 새 인스턴스를 다른 리전에서 시작
-B) IMDS의 `spot/instance-action` 신호를 monitoring하고, 받으면 in-flight 요청을 drain한 뒤 graceful shutdown
-C) 무시하고 워크로드 계속 실행
-D) IAM Role을 회수
+A) 무시하고 워크로드 계속 실행
+B) 인스턴스를 종료시키지 않고 새 인스턴스를 다른 리전에서 시작
+C) IAM Role을 회수
+D) IMDS의 `spot/instance-action` 신호를 monitoring하고, 받으면 in-flight 요청을 drain한 뒤 graceful shutdown
 
-**정답: B**
+**정답: D**
 해설: Spot interruption notice는 IMDS endpoint `http://169.254.169.254/latest/meta-data/spot/instance-action`에 도착한다. 워크로드는 이 신호를 polling 또는 EventBridge로 받아 (1) 새 요청 수신 중단, (2) 진행 중 요청 완료, (3) 상태 체크포인트 저장, (4) 종료 시퀀스 실행을 해야 한다. ALB Target Group의 deregistration delay와 결합하면 사용자 영향 없이 회수를 처리할 수 있다.

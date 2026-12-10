@@ -449,12 +449,12 @@ Fourth, **knowing WAF's limits.** WAF sees only L7 HTTP. Volumetric DDoS is abso
 
 **Question 1.** Which description of how the rules in a Web ACL are evaluated is correct?
 
-A) All rules are evaluated simultaneously and the strictest action is applied  
-B) Rules are evaluated in ascending priority order, and evaluation ends immediately upon encountering a terminating action (Allow/Block)  
-C) Block rules are evaluated first and Allow rules later  
-D) The Default Action is applied first, and exceptions are made with rules  
+A) The Default Action is applied first, and exceptions are made with rules  
+B) All rules are evaluated simultaneously and the strictest action is applied  
+C) Rules are evaluated in ascending priority order, and evaluation ends immediately upon encountering a terminating action (Allow/Block)  
+D) Block rules are evaluated first and Allow rules later  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: WAF evaluates rules sequentially in ascending priority order and stops evaluation the moment it meets a terminating action such as Allow or Block. Count and non-terminating actions (after issuing a token) flow on to the next rule. Simultaneous evaluation (all rules at once) is not the operating model, nor is the evaluation order of Block/Allow fixed. The Default Action is applied last when no rule has matched.
 
 ---
@@ -473,24 +473,24 @@ Explanation: WAF applies TextTransformation *before* matching to normalize the p
 
 **Question 3.** We want to mitigate credential stuffing against the login endpoint (`/login`). What is the most precise design?
 
-A) Apply just one IP-aggregated rate-based rule to the entire Web ACL  
-B) A rate-based rule that specifies `/login` as the ScopeDownStatement and configures the AggregateKey as CUSTOM_KEYS (IP + username)  
-C) Change the Default Action to Block  
-D) Apply CAPTCHA to all paths  
+A) Change the Default Action to Block  
+B) Apply CAPTCHA to all paths  
+C) Apply just one IP-aggregated rate-based rule to the entire Web ACL  
+D) A rate-based rule that specifies `/login` as the ScopeDownStatement and configures the AggregateKey as CUSTOM_KEYS (IP + username)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Limiting the rate calculation target to `/login` with a ScopeDownStatement leaves other legitimate traffic unaffected. Aggregating IP and username together with CUSTOM_KEYS captures both patterns in which one IP cycles through many accounts and in which distributed IPs target one account. Global IP aggregation alone misses distributed attacks, and CAPTCHA on all paths raises friction for legitimate users excessively. Default Block blocks the entire app.
 
 ---
 
 **Question 4.** While introducing an AWS Managed Rule Group, we want to measure legitimate traffic being blocked (false positives) in advance. What is the most appropriate first step?
 
-A) Use RuleActionOverrides to set every rule action in the group to Count so it only records matches and does not block  
-B) Set the Web ACL Default Action to Count  
-C) Remove the rule group for now and add it later  
-D) Raise the WCU to the maximum  
+A) Raise the WCU to the maximum  
+B) Remove the rule group for now and add it later  
+C) Set the Web ACL Default Action to Count  
+D) Use RuleActionOverrides to set every rule action in the group to Count so it only records matches and does not block  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: The best-practice pattern for introducing a managed rule group is to first set the group's rule actions to Count with `RuleActionOverrides`, measure which legitimate traffic matches which rule using CloudWatch metrics and sampled requests, and then remove the overrides to restore the original (Block) actions once safety is confirmed. AWS does not recommend the group-level `OverrideAction: Count` for testing, because group evaluation still stops at the first matching blocking rule. The Default Action has no Count (only Allow/Block), removing the group makes measurement itself impossible, and raising WCU has nothing to do with false positives.
 
 ---

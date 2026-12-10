@@ -543,12 +543,12 @@ In the next post, we will review all of Week 2 (evaluation logic â†’ Boundary â†
 
 **Question 1.** A company deploying from GitHub Actions to AWS does not want to store long-term access keys in the workflow. What is the most appropriate method?
 
-A) Create an IAM user and store the access key in GitHub Secrets  
-B) Register GitHub as an OIDC provider and have it switch to a role restricted to a specific repository and branch using `AssumeRoleWithWebIdentity`  
-C) Use root user credentials  
-D) Attach a Permission Boundary to GitHub  
+A) Attach a Permission Boundary to GitHub  
+B) Create an IAM user and store the access key in GitHub Secrets  
+C) Register GitHub as an OIDC provider and have it switch to a role restricted to a specific repository and branch using `AssumeRoleWithWebIdentity`  
+D) Use root user credentials  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: GitHub Actions supports OIDC, so if you register it as an OIDC provider and restrict a specific repository and branch with the `token.actions.githubusercontent.com:sub` condition in the trust policy, you receive only temporary credentials with no long-term keys. Storing access keys carries leak risk, using root is forbidden, and a Boundary is not something attached to GitHub.
 
 ---
@@ -579,12 +579,12 @@ Explanation: ABAC covers an unlimited number of team and environment combination
 
 **Question 4.** In IAM Identity Center, what is the most effective way to ensure AWS access is blocked immediately when an employee leaves?
 
-A) Manually delete IAM users in each account  
-B) Integrate an external IdP with SCIM so that deactivating the user in the IdP automatically synchronizes the AWS access  
-C) Rotate access keys  
-D) Block the departed employee with an SCP  
+A) Rotate access keys  
+B) Block the departed employee with an SCP  
+C) Integrate an external IdP with SCIM so that deactivating the user in the IdP automatically synchronizes the AWS access  
+D) Manually delete IAM users in each account  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When an external IdP is integrated with Identity Center through the SCIM protocol, AWS access is automatically cut the moment the user is deactivated in the IdP. This is the key benefit of the single source of truth model. Manual deletion carries a high risk of omissions, access keys do not exist in a federated environment, and SCPs are not a tool for handling individual departed employees.
 
 ---
@@ -592,9 +592,9 @@ Explanation: When an external IdP is integrated with Identity Center through the
 **Question 5.** Multiple employees use the same federated role. What is needed to identify the actual individual who performed a specific action in CloudTrail?
 
 A) It is possible only if a separate role is created for each individual  
-B) If the IdP is configured to put an employee identifier (email or employee number) in the session name, the individual is identified by `sts:RoleSessionName`  
-C) CloudTrail cannot identify federated users  
-D) It can be identified only from MFA logs  
+B) It can be identified only from MFA logs  
+C) If the IdP is configured to put an employee identifier (email or employee number) in the session name, the individual is identified by `sts:RoleSessionName`  
+D) CloudTrail cannot identify federated users  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: For federated sessions, `aws:userid` is recorded in the form `ROLEID:session-name`, and if the IdP is configured to put an employee identifier in the session name, the actual individual can be traced by `sts:RoleSessionName` in CloudTrail. Therefore there is no need to split roles per individual, and CloudTrail can identify federated users too.

@@ -14,7 +14,9 @@ Traditional compliance audits were **events** — auditors would arrive quarterl
 
 ## AWS Audit Manager — Auto-Mapping Evidence to Controls
 
-![](/diagrams/en/dop-c02-w14-audit-manager-evidence.svg)
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
+![Audit Manager files evidence under controls](/diagrams/en/dop-c02-w14-audit-manager-evidence.svg)
 
 Audit Manager provides pre-defined **Frameworks** (SOC2, HIPAA, PCI DSS, GDPR, ISO 27001, etc.). A Framework contains the regulatory controls, and for each control, **evidence is automatically collected** — pulling evidence from CloudTrail (API activity), Config (resource state), and Security Hub (security findings) and mapping it to the control. Custom Frameworks can also be created, and ultimately an **Assessment Report** is generated for auditors.
 
@@ -97,6 +99,8 @@ aws accessanalyzer start-policy-generation \
 
 ## Firewall Manager and CloudTrail Lake — Completing the Stack
 
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
+
 **Firewall Manager** manages multi-account WAF, Shield, Network Firewall, and security group policies centrally. Integrated with Organizations, it auto-applies policies to new accounts and resources — "enforce this WAF rule on every ALB across the org" becomes one-time setup.
 
 **CloudTrail Lake** is a SQL-queryable data store of CloudTrail events, retaining up to 7 years and unifying multi-account and multi-region. Security incident investigation becomes answering "what API did this credential call 3 years ago" with SQL.
@@ -128,49 +132,49 @@ Next we'll synthesize Week 14 overall with scenario questions verifying end-to-e
 
 **Question 1.** Which statement MOST accurately describes the difference in roles between Config/Security Hub and Audit Manager?
 
-A) All three do the same thing
+A) Audit Manager automatically remediates violations
 
-B) Config/Security Hub are operational tools that evaluate and correct "is it compliant right now," while Audit Manager is an audit-readiness tool that automatically collects, maps, and reports from Config, CloudTrail, and Security Hub the evidence to prove compliance to auditors
+B) All three do the same thing
 
-C) Audit Manager automatically remediates violations
+C) Config/Security Hub are operational tools that evaluate and correct "is it compliant right now," while Audit Manager is an audit-readiness tool that automatically collects, maps, and reports from Config, CloudTrail, and Security Hub the evidence to prove compliance to auditors
 
 D) Config generates audit reports
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Config/Security Hub are operational tools that evaluate "is the resource compliant right now" and correct violations. Audit Manager is an audit-readiness tool that, on top of them, automatically maps "the evidence to prove compliance to auditors" (Config snapshots, CloudTrail logs, Security Hub Findings) to the controls of a regulatory Framework and compiles it into an Assessment Report. "Automatic remediation of violations" belongs to Config (C is wrong), and "generating audit reports" belongs to Audit Manager (D is wrong). The three have different roles (A is wrong).
+Explanation: Config/Security Hub are operational tools that evaluate "is the resource compliant right now" and correct violations. Audit Manager is an audit-readiness tool that, on top of them, automatically maps "the evidence to prove compliance to auditors" (Config snapshots, CloudTrail logs, Security Hub Findings) to the controls of a regulatory Framework and compiles it into an Assessment Report. "Automatic remediation of violations" belongs to Config (A is wrong), and "generating audit reports" belongs to Audit Manager (D is wrong). The three have different roles (B is wrong).
 
 ---
 
 **Question 2.** What is the key mechanism by which Macie accurately classifies credit card numbers without flagging every 16-digit number as a false positive?
 
-A) It simply looks for a 16-digit pattern
+A) It cannot detect card numbers
 
-B) After finding a 16-digit pattern, it runs Luhn algorithm (ISO/IEC 7812 checksum) validation to filter out random numbers that merely happen to be 16 digits (such as order numbers) — a "pattern + validation" two-layer structure
+B) It simply looks for a 16-digit pattern
 
 C) Humans review every number
 
-D) It cannot detect card numbers
+D) After finding a 16-digit pattern, it runs Luhn algorithm (ISO/IEC 7812 checksum) validation to filter out random numbers that merely happen to be 16 digits (such as order numbers) — a "pattern + validation" two-layer structure
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A credit card number must satisfy a checksum called the Luhn algorithm (IBM, 1954; the ISO/IEC 7812 standard) — the last check digit must match the value calculated from the preceding digits to be valid. Macie finds a 16-digit pattern and then runs Luhn validation to filter out false positives. For SSNs it also validates issuance rules. This "pattern + validation" two-layer structure determines data classification accuracy — pattern alone causes an explosion of false positives. A simple pattern (A), manual review (C), and inability to detect (D) are wrong.
+Explanation: A credit card number must satisfy a checksum called the Luhn algorithm (IBM, 1954; the ISO/IEC 7812 standard) — the last check digit must match the value calculated from the preceding digits to be valid. Macie finds a 16-digit pattern and then runs Luhn validation to filter out false positives. For SSNs it also validates issuance rules. This "pattern + validation" two-layer structure determines data classification accuracy — pattern alone causes an explosion of false positives. A simple pattern (B), manual review (C), and inability to detect (A) are wrong.
 
 ---
 
 **Question 3.** Why can Inspector v2 "automatically re-evaluate a container image that was safe yesterday as vulnerable today"?
 
-A) Because it rebuilds the image every time
+A) Because Inspector continuously cross-references the asset's package inventory against constantly updated CVE feeds (MITRE CVE and NVD's CVSS), it automatically re-evaluates already-scanned assets when a new CVE is published
 
-B) Because Inspector continuously cross-references the asset's package inventory against constantly updated CVE feeds (MITRE CVE and NVD's CVSS), it automatically re-evaluates already-scanned assets when a new CVE is published
+B) Because images degrade over time
 
 C) Because a human scans manually every day
 
-D) Because images degrade over time
+D) Because it rebuilds the image every time
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The value of Inspector lies not in a one-time scan but in the "continuous cross-referencing of constantly updated CVE feeds × my asset inventory." CVE (MITRE's dictionary of vulnerability identifiers, 1999~) and NVD (NIST's database of CVSS scores) register new vulnerabilities every day, and Inspector keeps checking the asset's package inventory against them. That is why, when a new CVE is published, it automatically re-evaluates EC2 instances, containers, and Lambda functions that were already scanned. Rebuilds (A), manual scans (C), and image degradation (D) are not the mechanism.
+Explanation: The value of Inspector lies not in a one-time scan but in the "continuous cross-referencing of constantly updated CVE feeds × my asset inventory." CVE (MITRE's dictionary of vulnerability identifiers, 1999~) and NVD (NIST's database of CVSS scores) register new vulnerabilities every day, and Inspector keeps checking the asset's package inventory against them. That is why, when a new CVE is published, it automatically re-evaluates EC2 instances, containers, and Lambda functions that were already scanned. Rebuilds (D), manual scans (C), and image degradation (B) are not the mechanism.
 
 ---
 
@@ -178,31 +182,31 @@ Explanation: The value of Inspector lies not in a one-time scan but in the "cont
 
 A) Test the policy with random requests
 
-B) The Zelkova engine's automated reasoning — formal verification that converts IAM policies into logical formulas that an SMT solver can solve and mathematically reasons over all possible requests
+B) Operators review it manually
 
 C) Guess with machine learning
 
-D) Operators review it manually
+D) The Zelkova engine's automated reasoning — formal verification that converts IAM policies into logical formulas that an SMT solver can solve and mathematically reasons over all possible requests
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Access Analyzer's External Access Findings use AWS's Zelkova engine to convert IAM policies into logical formulas that an SMT (Satisfiability Modulo Theories) solver can solve, and formally prove "whether there exists a case in which an external principal can access." This is formal verification that mathematically reasons over all possible requests rather than empirical testing, so no case is missed (AWS Provable Security). Random testing (A), ML guessing (C), and manual review (D) cannot guarantee completeness.
+Explanation: Access Analyzer's External Access Findings use AWS's Zelkova engine to convert IAM policies into logical formulas that an SMT (Satisfiability Modulo Theories) solver can solve, and formally prove "whether there exists a case in which an external principal can access." This is formal verification that mathematically reasons over all possible requests rather than empirical testing, so no case is missed (AWS Provable Security). Random testing (A), ML guessing (C), and manual review (B) cannot guarantee completeness.
 
 ---
 
 **Question 5.** You want to reduce excessively granted IAM permissions to least privilege "based on actual usage data, not guesswork." What is the correct combination of tools?
 
-A) Delete all permissions first and add them back when errors occur
+A) Grant AdministratorAccess to all roles
 
-B) Access Analyzer Policy Generation (generates a policy containing only the permissions actually used, from CloudTrail activity logs) + Unused Access Findings (discovers unused roles, permissions, and keys)
+B) Delete all permissions first and add them back when errors occur
 
-C) Grant AdministratorAccess to all roles
+C) Access Analyzer Policy Generation (generates a policy containing only the permissions actually used, from CloudTrail activity logs) + Unused Access Findings (discovers unused roles, permissions, and keys)
 
 D) Analyze permissions with GuardDuty
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The practical difficulty of the principle of least privilege (Saltzer & Schroeder, 1975) is that it is hard for people to know "exactly the permissions needed." Access Analyzer solves this with observation — Policy Generation extracts only the permissions actually used, as recorded in CloudTrail, to build a policy (observation-based least privilege), and Unused Access Findings finds unused permissions and prompts their removal. The key is "achieving least privilege through observation rather than guesswork." Blind deletion (A) and over-granting (C) are anti-patterns, and GuardDuty (D) is threat detection, not a permission analysis tool.
+Explanation: The practical difficulty of the principle of least privilege (Saltzer & Schroeder, 1975) is that it is hard for people to know "exactly the permissions needed." Access Analyzer solves this with observation — Policy Generation extracts only the permissions actually used, as recorded in CloudTrail, to build a policy (observation-based least privilege), and Unused Access Findings finds unused permissions and prompts their removal. The key is "achieving least privilege through observation rather than guesswork." Blind deletion (B) and over-granting (A) are anti-patterns, and GuardDuty (D) is threat detection, not a permission analysis tool.
 
 ---
 
@@ -212,29 +216,29 @@ A) There was no patch — vaccines
 
 B) The lack of dependency visibility, being unable to immediately answer "which of our services use Log4j" — manage the list of build components with an SBOM (Software Bill of Materials) to immediately answer "where are the vulnerable components," and guarantee supply chain integrity with SLSA
 
-C) The network was slow — a CDN
+C) Passwords were weak — MFA
 
-D) Passwords were weak — MFA
+D) The network was slow — a CDN
 
 **Answer: B**
 
-Explanation: Log4Shell was widespread because almost every Java application depended on Log4j directly or indirectly, and many organizations were slow to respond because they could not immediately answer "which services use Log4j" — the lack of dependency visibility was the root cause. This is the background for the importance of SBOM (a list of all components that went into a build) and SLSA (a supply chain integrity framework, Google 2021). Inspector's container/Lambda dependency scanning helps with this. "The speed of vulnerability response is proportional to how well you know what you use." Vaccines (A), CDN (C), and MFA (D) are unrelated.
+Explanation: Log4Shell was widespread because almost every Java application depended on Log4j directly or indirectly, and many organizations were slow to respond because they could not immediately answer "which services use Log4j" — the lack of dependency visibility was the root cause. This is the background for the importance of SBOM (a list of all components that went into a build) and SLSA (a supply chain integrity framework, Google 2021). Inspector's container/Lambda dependency scanning helps with this. "The speed of vulnerability response is proportional to how well you know what you use." Vaccines (A), CDN (D), and MFA (C) are unrelated.
 
 ---
 
 **Question 7.** When mapping a comprehensive security automation stack to the NIST CSF (Identify, Protect, Detect, Respond, Recover), which combination of services best fills the "Identify" function?
 
-A) EventBridge → SSM Automation
+A) GuardDuty + Inspector
 
-B) Config (resource inventory) + Macie (data classification) + IAM Access Analyzer (external exposure and unused permissions)
+B) Snapshots + backups + PITR
 
-C) Snapshots + backups + PITR
+C) Config (resource inventory) + Macie (data classification) + IAM Access Analyzer (external exposure and unused permissions)
 
-D) GuardDuty + Inspector
+D) EventBridge → SSM Automation
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The NIST CSF "Identify" is the function of understanding assets, data, and risks. Config (resource inventory and relationship graph), Macie (data classification and dark data discovery), and Access Analyzer (identifying external exposure and unused permissions) fill it. EventBridge→SSM (A) corresponds to "Respond," snapshots, backups, and PITR (C) correspond to "Recover," and GuardDuty and Inspector (D) correspond to "Detect." Knowing which CSF function each service fills lets you quickly diagnose the missing stage in a scenario.
+Explanation: The NIST CSF "Identify" is the function of understanding assets, data, and risks. Config (resource inventory and relationship graph), Macie (data classification and dark data discovery), and Access Analyzer (identifying external exposure and unused permissions) fill it. EventBridge→SSM (D) corresponds to "Respond," snapshots, backups, and PITR (B) correspond to "Recover," and GuardDuty and Inspector (A) correspond to "Detect." Knowing which CSF function each service fills lets you quickly diagnose the missing stage in a scenario.
 
 ---
 

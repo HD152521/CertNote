@@ -75,33 +75,33 @@ With 75 questions in 180 minutes you get an average of 2 minutes 24 seconds, but
 
 **Question 1.** A fintech operates 60 AWS accounts. It must automatically deploy the same Config Rule security baseline to all accounts, and it must also be applied automatically to new accounts that join the OU in the future. What is the best combination?
 
-A) An IAM administrator manually configures the same Config Rules in each account's console, using an onboarding checklist to prevent omissions when a new account joins
+A) Set up a Config Aggregator in the Audit account to aggregate findings from all accounts into one dashboard and alert on noncompliance
 
-B) Deploy with AWS Organizations + CloudFormation StackSets Service-Managed (Auto-Deployment Enabled) targeting the OU
+B) EventBridge Scheduler triggers a Lambda daily that scans for new accounts and syncs and deploys Config Rules through the API
 
-C) EventBridge Scheduler triggers a Lambda daily that scans for new accounts and syncs and deploys Config Rules through the API
+C) Deploy with AWS Organizations + CloudFormation StackSets Service-Managed (Auto-Deployment Enabled) targeting the OU
 
-D) Set up a Config Aggregator in the Audit account to aggregate findings from all accounts into one dashboard and alert on noncompliance
+D) An IAM administrator manually configures the same Config Rules in each account's console, using an onboarding checklist to prevent omissions when a new account joins
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Service-Managed StackSets integrate with Organizations so AWS manages the execution roles, and they support OU targeting and Auto-Deployment: when a new account joins the OU, the baseline is deployed automatically. "Applied automatically to new accounts too" is always Service-Managed + Auto-Deployment. Manual (A) and scripts (C) risk omissions, and a Config Aggregator (D) only collects findings for viewing; it doesn't deploy Rules.
+Explanation: Service-Managed StackSets integrate with Organizations so AWS manages the execution roles, and they support OU targeting and Auto-Deployment: when a new account joins the OU, the baseline is deployed automatically. "Applied automatically to new accounts too" is always Service-Managed + Auto-Deployment. Manual (D) and scripts (B) risk omissions, and a Config Aggregator (A) only collects findings for viewing; it doesn't deploy Rules.
 
 ---
 
 **Question 2.** You want to patch-manage 5,000 servers in a fully internet-isolated data center the same way as EC2. The DC servers must also retrieve Secrets Manager secrets over a private path. What is the best combination?
 
-A) Self-run Ansible + a NAT Gateway to fetch patch metadata from the internet and inject secrets as environment variables
+A) Use the CodeDeploy On-Prem agent to put patch scripts in AppSpec hooks and roll them out to the 5,000 servers
 
-B) SSM Hybrid Activation followed by Patch Manager + an Interface VPC Endpoint (PrivateLink) for Secrets Manager accessed over DX
+B) A Lambda connects to each server over SSH to run patch commands and passes secrets through Lambda environment variables
 
-C) Use the CodeDeploy On-Prem agent to put patch scripts in AppSpec hooks and roll them out to the 5,000 servers
+C) SSM Hybrid Activation followed by Patch Manager + an Interface VPC Endpoint (PrivateLink) for Secrets Manager accessed over DX
 
-D) A Lambda connects to each server over SSH to run patch commands and passes secrets through Lambda environment variables
+D) Self-run Ansible + a NAT Gateway to fetch patch metadata from the internet and inject secrets as environment variables
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Once DC servers are registered with SSM Hybrid Activation, they become Patch Manager targets like EC2 under mi-xxxx IDs. For Secrets Manager access in an internet-isolated environment, use an Interface VPC Endpoint (PrivateLink) over DX/TGW, so traffic never goes out to the internet (DNS resolved via Route 53 Resolver). Ansible + NAT (A) requires an internet path, CodeDeploy (C) is for deployment and not patch management, and Lambda + SSH (D) requires inbound access, which is unsuitable for a secured environment.
+Explanation: Once DC servers are registered with SSM Hybrid Activation, they become Patch Manager targets like EC2 under mi-xxxx IDs. For Secrets Manager access in an internet-isolated environment, use an Interface VPC Endpoint (PrivateLink) over DX/TGW, so traffic never goes out to the internet (DNS resolved via Route 53 Resolver). Ansible + NAT (D) requires an internet path, CodeDeploy (A) is for deployment and not patch management, and Lambda + SSH (B) requires inbound access, which is unsuitable for a secured environment.
 
 ---
 
@@ -109,143 +109,143 @@ Explanation: Once DC servers are registered with SSM Hybrid Activation, they bec
 
 A) Cluster Autoscaler - predefine ASGs per instance type and scale the matching ASG at minute granularity when pending pods appear
 
-B) Karpenter
+B) A Lambda watches CloudWatch metrics and dynamically updates ASG Scheduled Actions to reserve and adjust capacity by time of day
 
-C) A Lambda watches CloudWatch metrics and dynamically updates ASG Scheduled Actions to reserve and adjust capacity by time of day
+C) Manually configure mixed Spot/On-Demand requests with EC2 Fleet and have operators manage the type pool directly
 
-D) Manually configure mixed Spot/On-Demand requests with EC2 Fleet and have operators manage the type pool directly
+D) Karpenter
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cluster Autoscaler presumes ASGs, works at minute granularity, and has fixed types. Karpenter launches EC2 directly without ASGs, dynamically selects the cheapest well-fitting instance in seconds through bin-packing based on pending pod requirements, and reduces cost with consolidation. "Fast scaling + diverse instances + Spot flexibility" is Karpenter. Scheduled Actions (C) and a manual Fleet (D) are not dynamic scheduling.
+Explanation: Cluster Autoscaler presumes ASGs, works at minute granularity, and has fixed types. Karpenter launches EC2 directly without ASGs, dynamically selects the cheapest well-fitting instance in seconds through bin-packing based on pending pod requirements, and reduces cost with consolidation. "Fast scaling + diverse instances + Spot flexibility" is Karpenter. Scheduled Actions (B) and a manual Fleet (C) are not dynamic scheduling.
 
 ---
 
 **Question 4.** What is the currently recommended standard for granting per-pod IAM more simply on a new EKS cluster, without setting up an IRSA OIDC Provider?
 
-A) Combine permissions for all pods onto the node Instance Profile and let pods share those credentials through IMDS
+A) Create an IAM User per pod and inject long-term access keys as Kubernetes Secrets
 
-B) Create an IAM User per pod and inject long-term access keys as Kubernetes Secrets
+B) EKS Pod Identity
 
-C) EKS Pod Identity
+C) Have pods manually call STS GetSessionToken at startup to receive MFA-based temporary credentials and cache them
 
-D) Have pods manually call STS GetSessionToken at startup to receive MFA-based temporary credentials and cache them
+D) Combine permissions for all pods onto the node Instance Profile and let pods share those credentials through IMDS
 
-**Answer: C**
+**Answer: B**
 
-Explanation: EKS Pod Identity directly links namespace/ServiceAccount/Role through the Pod Identity Agent add-on + association without an OIDC setup, and with only `pods.eks.amazonaws.com` in the trust policy, Roles are easy to reuse across multiple clusters. It is the successor standard that simplifies identity. A node profile (A) violates least privilege, and IAM User keys (B) and manual STS (D) are anti-patterns.
+Explanation: EKS Pod Identity directly links namespace/ServiceAccount/Role through the Pod Identity Agent add-on + association without an OIDC setup, and with only `pods.eks.amazonaws.com` in the trust policy, Roles are easy to reuse across multiple clusters. It is the successor standard that simplifies identity. A node profile (D) violates least privilege, and IAM User keys (A) and manual STS (C) are anti-patterns.
 
 ---
 
 **Question 5.** GuardDuty detected EC2 instance credential exfiltration (InstanceCredentialExfiltration). Without human intervention it must (1) disable the keys immediately, (2) analyze impact with CloudTrail, and (3) open an incident automatically.
 
-A) Implement key disabling, a CloudTrail query, and incident opening sequentially in a single Lambda function
+A) Set a metric filter on CloudTrail + a CloudWatch alarm to alert the SRE on suspicious API calls
 
-B) EventBridge → Step Functions (Runbook) → Incident Manager Response Plan
+B) Use a Config Auto-Remediation rule to automatically correct the resource settings of the leaked credentials and notify via SNS
 
-C) Use a Config Auto-Remediation rule to automatically correct the resource settings of the leaked credentials and notify via SNS
+C) Implement key disabling, a CloudTrail query, and incident opening sequentially in a single Lambda function
 
-D) Set a metric filter on CloudTrail + a CloudWatch alarm to alert the SRE on suspicious API calls
+D) EventBridge → Step Functions (Runbook) → Incident Manager Response Plan
 
-**Answer: B**
+**Answer: D**
 
-Explanation: EventBridge receives the GuardDuty finding and routes it to a Step Functions Runbook, which executes key disabling → a CloudTrail Lake impact query → Incident Manager incident opening in order (with retries and audit guaranteed). A standalone Lambda (A) risks partial execution and lacks audit, Config (C) is for correcting resource settings, and a CloudTrail alarm alone (D) can't execute a response.
+Explanation: EventBridge receives the GuardDuty finding and routes it to a Step Functions Runbook, which executes key disabling → a CloudTrail Lake impact query → Incident Manager incident opening in order (with retries and audit guaranteed). A standalone Lambda (C) risks partial execution and lacks audit, Config (B) is for correcting resource settings, and a CloudTrail alarm alone (A) can't execute a response.
 
 ---
 
 **Question 6.** You must provide a standard pipeline to 50 microservice teams, where teams can create it themselves (self-service) and must not deviate from the company standard.
 
-A) Keep the pipeline definition in Git with GitOps (Argo CD) and have each team clone the manifest and operate it self-service
+A) Each team manually writes a CodeCatalyst Blueprint, with the security team reviewing standards compliance via PR every time
 
-B) Run Jenkins centrally and enforce a standard pipeline with per-team folder permissions + a shared library
+B) AWS Service Catalog Portfolio + CDK Pipelines template
 
-C) AWS Service Catalog Portfolio + CDK Pipelines template
+C) Keep the pipeline definition in Git with GitOps (Argo CD) and have each team clone the manifest and operate it self-service
 
-D) Each team manually writes a CodeCatalyst Blueprint, with the security team reviewing standards compliance via PR every time
+D) Run Jenkins centrally and enforce a standard pipeline with per-team folder permissions + a shared library
 
-**Answer: C**
+**Answer: B**
 
-Explanation: Publishing a vetted CDK Pipelines template in a Service Catalog Portfolio lets developers pick a Product and create a pipeline self-service while still keeping the standard that only approved templates are used (Golden Path). GitOps alone (A) is not a self-service mechanism for pipeline standards, and central Jenkins (B) and manual authoring (D) don't satisfy self-service and standardization at the same time.
+Explanation: Publishing a vetted CDK Pipelines template in a Service Catalog Portfolio lets developers pick a Product and create a pipeline self-service while still keeping the standard that only approved templates are used (Golden Path). GitOps alone (C) is not a self-service mechanism for pipeline standards, and central Jenkins (D) and manual authoring (A) don't satisfy self-service and standardization at the same time.
 
 ---
 
 **Question 7.** You use a Direct Connect 10Gbps connection and regulations require line encryption. What satisfies this with minimal change?
 
-A) Turn on S3 SSE-KMS so transferred data is encrypted with a CMK when stored
+A) Enforce TLS 1.3 on all application traffic and add mutual authentication with mTLS
 
-B) Enforce TLS 1.3 on all application traffic and add mutual authentication with mTLS
+B) Terminate DX and fully replace it with Site-to-Site VPN so the line is encrypted with IPSec tunnels
 
-C) Apply MACsec or IPSec over DX
+C) Turn on S3 SSE-KMS so transferred data is encrypted with a CMK when stored
 
-D) Terminate DX and fully replace it with Site-to-Site VPN so the line is encrypted with IPSec tunnels
+D) Apply MACsec or IPSec over DX
 
-**Answer: C**
+**Answer: D**
 
-Explanation: DX is a private dedicated line, but it is not encrypted by itself. If line encryption is needed, add MACsec (Layer 2) or IPSec over DX (Layer 3). SSE-KMS (A) is S3 at-rest encryption and TLS (B) is at the application layer, so neither directly meets "line encryption required," and a full VPN replacement (D) is an excessive change that throws away DX's bandwidth and latency advantages.
+Explanation: DX is a private dedicated line, but it is not encrypted by itself. If line encryption is needed, add MACsec (Layer 2) or IPSec over DX (Layer 3). SSE-KMS (C) is S3 at-rest encryption and TLS (A) is at the application layer, so neither directly meets "line encryption required," and a full VPN replacement (B) is an excessive change that throws away DX's bandwidth and latency advantages.
 
 ---
 
 **Question 8.** When an SQS DLQ accumulates, you want to re-drive automatically but must prevent an infinite loop (poison message).
 
-A) Increase the Lambda timeout and memory to allow more processing time and reduce the batch size to spread load
+A) Record a reprocessing count in the message attributes and, when it exceeds a threshold, stop automatic reprocessing and hand it to a human
 
-B) Put a short TTL on DLQ messages so old poison messages expire and disappear automatically
+B) Wrap the re-drive in a Step Functions Express workflow to add fast retries and state tracking
 
-C) Record a reprocessing count in the message attributes and, when it exceeds a threshold, stop automatic reprocessing and hand it to a human
+C) Increase the Lambda timeout and memory to allow more processing time and reduce the batch size to spread load
 
-D) Wrap the re-drive in a Step Functions Express workflow to add fast retries and state tracking
+D) Put a short TTL on DLQ messages so old poison messages expire and disappear automatically
 
-**Answer: C**
+**Answer: A**
 
-Explanation: Delivery is at-least-once, so the same message can repeat, and exactly-once is theoretically impossible. Recording the retry count in the message attributes and stopping when it exceeds a threshold prevents an infinite loop as a dedup guard ("at-least-once + idempotent = effectively-once"). Timeout (A), TTL (B), and Express (D) don't prevent the infinite loop itself.
+Explanation: Delivery is at-least-once, so the same message can repeat, and exactly-once is theoretically impossible. Recording the retry count in the message attributes and stopping when it exceeds a threshold prevents an infinite loop as a dedup guard ("at-least-once + idempotent = effectively-once"). Timeout (C), TTL (D), and Express (B) don't prevent the infinite loop itself.
 
 ---
 
 **Question 9.** SREs must be able to safely run a restricted AWS CLI from a Slack channel.
 
-A) Send commands to a Lambda through a Slack Incoming Webhook, and the Lambda runs the CLI with an assumed Role
+A) AWS Chatbot + a restricted IAM Role
 
-B) AWS Chatbot + a restricted IAM Role
+B) Store a Slack Bot OAuth token on EC2 and have the bot receive channel commands with that token and run the CLI
 
-C) Store a Slack Bot OAuth token on EC2 and have the bot receive channel commands with that token and run the CLI
+C) Send commands to a Lambda through a Slack Incoming Webhook, and the Lambda runs the CLI with an assumed Role
 
 D) Share an IAM Identity Center console SSO link in the channel so the SRE clicks it and takes action in the console
 
-**Answer: B**
+**Answer: A**
 
-Explanation: AWS Chatbot lets you run the AWS CLI directly from a Slack/Teams channel within the scope of a restricted IAM Role, diagnosing and acting from chat without opening the console. Webhook + Lambda (A) needs separate permission control for arbitrary command execution, storing an OAuth token (C) is the static-secret anti-pattern, and sharing a Console SSO link (D) is not restricted execution within chat.
+Explanation: AWS Chatbot lets you run the AWS CLI directly from a Slack/Teams channel within the scope of a restricted IAM Role, diagnosing and acting from chat without opening the console. Webhook + Lambda (C) needs separate permission control for arbitrary command execution, storing an OAuth token (B) is the static-secret anti-pattern, and sharing a Console SSO link (D) is not restricted execution within chat.
 
 ---
 
 **Question 10.** There is pressure to cut container workload cost by 30% or more. What is the single best action?
 
-A) Buy a large 1-year or 3-year Compute Savings Plan/Reserved Instance commitment to lower the On-Demand unit price
+A) Apply Graviton (arm64) node groups + Spot/Fargate Spot
 
-B) Apply Graviton (arm64) node groups + Spot/Fargate Spot
+B) Buy a large 1-year or 3-year Compute Savings Plan/Reserved Instance commitment to lower the On-Demand unit price
 
 C) Move the workload to a cheaper Region such as us-east-1 to save on the Regional price difference
 
 D) Switch container logs from CloudWatch to S3 Infrequent Access and shorten the retention period
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Graviton is ARM (RISC) based with power efficiency and AWS's own design, giving a lower unit price and 30-40% savings, and Spot is up to 90% off (prepare for interruptions with PDBs and Topology Spread). The combination is the single best lever for container compute cost. RI alone (A) loses flexibility, and moving Regions (C) and S3 IA (D) are not core levers on the compute unit price.
+Explanation: Graviton is ARM (RISC) based with power efficiency and AWS's own design, giving a lower unit price and 30-40% savings, and Spot is up to 90% off (prepare for interruptions with PDBs and Topology Spread). The combination is the single best lever for container compute cost. RI alone (B) loses flexibility, and moving Regions (C) and S3 IA (D) are not core levers on the compute unit price.
 
 ---
 
 **Question 11.** In an internet-isolated DC with 5,000 servers, how can you give them temporary credentials for AWS API calls using the corporate PKI (X.509 certificates) without placing static access keys on them?
 
-A) Issue IAM User long-term keys, deploy them to each server, and replace them with a rotation script every 90 days
+A) IAM Roles Anywhere - register the corporate CA as a Trust Anchor, authenticate with the server certificate, and obtain short-lived STS credentials
 
-B) IAM Roles Anywhere - register the corporate CA as a Trust Anchor, authenticate with the server certificate, and obtain short-lived STS credentials
+B) Issue IAM User long-term keys, deploy them to each server, and replace them with a rotation script every 90 days
 
 C) Integrate the corporate PKI into a Cognito Identity Pool as an OIDC IdP so servers receive temporary credentials
 
 D) Imitate an EC2 Instance Profile by standing up an IMDS proxy in the DC and have servers look up credentials from that endpoint
 
-**Answer: B**
+**Answer: A**
 
-Explanation: IAM Roles Anywhere proves identity with an X.509 certificate from the corporate PKI and receives temporary credentials, so no static keys exist on the server (PKI trust chain RFC 5280, the short-lived credential principle). Long-term keys (A) carry Codecov-style leak risk, Cognito (C) is for app users, and an Instance Profile (D) is EC2-only and can't be used for on-premises DC servers.
+Explanation: IAM Roles Anywhere proves identity with an X.509 certificate from the corporate PKI and receives temporary credentials, so no static keys exist on the server (PKI trust chain RFC 5280, the short-lived credential principle). Long-term keys (B) carry Codecov-style leak risk, Cognito (C) is for app users, and an Instance Profile (D) is EC2-only and can't be used for on-premises DC servers.
 
 ---
 

@@ -65,10 +65,10 @@ Explanation: A hook is a deterministic rule that always gives the same result wh
 
 **Question 2.** What is the most suitable approval method for an unrecoverable deletion?
 
-A) Approve everything automatically to speed things up  
-B) Run immediately without approval and just keep a log  
+A) Run immediately without approval and just keep a log  
+B) Leave the model to judge the risk itself and decide autonomously  
 C) Have a human approve explicitly every time, and notify them in advance that it cannot be undone  
-D) Leave the model to judge the risk itself and decide autonomously  
+D) Approve everything automatically to speed things up  
 
 **Answer: C**  
 Explanation: The harder the work is to reverse, the safer it is to place a human-intervention point (HITL). Approving everything automatically or leaving it entirely to the model's autonomous judgment leaves no mechanism to prevent an unrecoverable mistake.
@@ -77,12 +77,12 @@ Explanation: The harder the work is to reverse, the safer it is to place a human
 
 **Question 3.** In which case is it appropriate to set a rule with a hook?
 
-A) A complex rule whose judgment must differ subtly with each situation  
-B) A rule whose condition is simple and clear, such as access to a specific command or path  
-C) A rule that requires understanding human emotions  
-D) A rule that increases the model's creativity  
+A) A rule that increases the model's creativity  
+B) A rule that requires understanding human emotions  
+C) A complex rule whose judgment must differ subtly with each situation  
+D) A rule whose condition is simple and clear, such as access to a specific command or path  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Hooks operate deterministically, so they suit rules with simple, clear conditions (banning specific commands or paths, etc.). Complex rules whose judgment must differ by situation are better handled through the permission policy or the prompt.
 
 ---

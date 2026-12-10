@@ -332,6 +332,8 @@ If a caller sends `max-age=0` without permission, API Gateway returns **403 Forb
 
 API Gateway throttling has four layers, and hitting any one of them returns a 429. The precedence AWS's docs describe runs from **more specific settings overriding broader defaults**: usage-plan method/client limits (when set) → the stage's default method throttling → account (Region) level limits — narrower limits take priority over broader fallback defaults.
 
+![Narrower throttling limits apply first and overflow returns 429, with a token bucket allowing bursts](/diagrams/en/dva-c02-w4-throttle-token-bucket.svg)
+
 ```
 Usage plan level (per-API-key method limits, takes priority when configured)
     ↓ 429 on exceed, otherwise falls back to the next layer's default
@@ -421,12 +423,12 @@ A **504 Gateway Timeout** occurs when the integration timeout (max 29 seconds) i
 **Question 1.**  
 A company's internal Lambda function must call an API Gateway REST API in another AWS account. What is the most secure way to authenticate while applying the principle of least privilege to the Lambda function?
 
-A) Create an API key and store it in a Lambda environment variable  
-B) Grant `execute-api:Invoke` to the Lambda execution role and call with a SigV4 signature  
-C) Use a Cognito User Pool Authorizer and have Lambda log in to Cognito  
-D) Allow the Lambda function ARN in the Resource Policy  
+A) Grant `execute-api:Invoke` to the Lambda execution role and call with a SigV4 signature  
+B) Allow the Lambda function ARN in the Resource Policy  
+C) Create an API key and store it in a Lambda environment variable  
+D) Use a Cognito User Pool Authorizer and have Lambda log in to Cognito  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: SigV4 automatically leverages the Lambda's IAM role credentials, and the AWS SDK handles the signing. For cross-account, you allow the origin account's role ARN in the target API's Resource Policy and grant `execute-api:Invoke` to the Lambda role. An API key is not an authentication mechanism, so it doesn't fit the principle of least privilege.
 
 ---
@@ -434,12 +436,12 @@ Explanation: SigV4 automatically leverages the Lambda's IAM role credentials, an
 **Question 2.**  
 On an API using a Lambda Authorizer (TOKEN type), the Authorizer Lambda runs every time on repeated calls with the same JWT token. What is the most direct way to optimize this?
 
-A) Set Provisioned Concurrency on the Authorizer Lambda  
-B) Set the Authorizer's TTL greater than 0 to enable result caching  
-C) Replace the Lambda Authorizer with a Cognito User Pool Authorizer  
-D) Migrate to API Gateway HTTP API  
+A) Migrate to API Gateway HTTP API  
+B) Set Provisioned Concurrency on the Authorizer Lambda  
+C) Set the Authorizer's TTL greater than 0 to enable result caching  
+D) Replace the Lambda Authorizer with a Cognito User Pool Authorizer  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: A TOKEN-type Lambda Authorizer uses the token value as the cache key to cache the IAM policy response. Setting the TTL greater than 0 (default 300 seconds) returns the cached policy without invoking Lambda again for requests coming with the same token. This reduces both latency and Lambda execution cost.
 
 ---
@@ -447,25 +449,25 @@ Explanation: A TOKEN-type Lambda Authorizer uses the token value as the cache ke
 **Question 3.**  
 You want to apply WAF to an API Gateway REST API to block SQL injection attacks. This API is a Regional endpoint. What is the correct configuration?
 
-A) Apply WAF in front of CloudFront  
-B) Attach a WAF Web ACL directly to the API Gateway REST API  
+A) Attach a WAF Web ACL directly to the API Gateway REST API  
+B) Switch to an HTTP API and apply WAF  
 C) Inspect for SQL injection patterns in a Lambda Authorizer  
-D) Switch to an HTTP API and apply WAF  
+D) Apply WAF in front of CloudFront  
 
-**Answer: B**  
-Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. A is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so D is wrong.
+**Answer: A**  
+Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. D is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so B is wrong.
 
 ---
 
 **Question 4.**  
 API Gateway response caching is enabled. A particular client that needed fresh data sent a `Cache-Control: max-age=0` header and received 403 Forbidden. What is the cause?
 
-A) Because caching is disabled  
-B) Because that client lacks the `execute-api:InvalidateCache` IAM permission  
-C) Because the Cache-Control header is not supported by API Gateway  
-D) Because the client's API key has expired  
+A) Because the client's API key has expired  
+B) Because the Cache-Control header is not supported by API Gateway  
+C) Because that client lacks the `execute-api:InvalidateCache` IAM permission  
+D) Because caching is disabled  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When "require authorization for cache invalidation (requireAuthorizationForCacheControl)" is enabled on the API Gateway stage, a caller without the `execute-api:InvalidateCache` permission who sends `max-age=0` gets a 403. This is by design to prevent unintended cache defeat.
 
 ---
@@ -473,12 +475,12 @@ Explanation: When "require authorization for cache invalidation (requireAuthoriz
 **Question 5.**  
 A company wants to offer tiered API access to three kinds of partners (Premium: 1000 RPS, Standard: 100 RPS, Free: 10 RPS). What is the most appropriate configuration?
 
-A) Create a separate API Gateway REST API per partner  
-B) Create three usage plans and issue an API key to each partner, linking it to the appropriate plan  
-C) Return a different IAM policy per partner tier from a Lambda Authorizer  
+A) Return a different IAM policy per partner tier from a Lambda Authorizer  
+B) Create a separate API Gateway REST API per partner  
+C) Create three usage plans and issue an API key to each partner, linking it to the appropriate plan  
 D) Create three stages (premium, standard, free) and set different throttling on each  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Usage plans are designed for exactly this purpose. Define each tier's throttling (RPS, burst) and quota (daily/weekly/monthly limits) as a separate plan, and link each partner's API key to the appropriate plan. A single API and stage can accommodate all partners.
 
 ---
@@ -486,10 +488,10 @@ Explanation: Usage plans are designed for exactly this purpose. Define each tier
 **Question 6.**  
 In API Gateway CloudWatch metrics, `Latency` averages 3 seconds and `IntegrationLatency` averages 0.1 seconds. Which best explains this situation?
 
-A) The Lambda function is slow, so the response time is long  
-B) A DynamoDB query is the bottleneck  
+A) Network latency is high  
+B) The Lambda function is slow, so the response time is long  
 C) A bottleneck is occurring in API Gateway internal processing (auth, mapping, cache, etc.)  
-D) Network latency is high  
+D) A DynamoDB query is the bottleneck  
 
 **Answer: C**  
 Explanation: `Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed inside API Gateway. Lambda Authorizer invocation, request/response mapping (VTL), cache processing, and so on could be the cause. A short IntegrationLatency means the backend (Lambda, DynamoDB) is fast.
@@ -499,10 +501,10 @@ Explanation: `Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed insid
 **Question 7.**  
 You need to implement Cognito user authentication on an HTTP API. You can't use REST API's Cognito User Pool Authorizer as-is. What is the correct approach on HTTP API?
 
-A) Only a Lambda Authorizer can be used  
-B) Configure a JWT Authorizer and specify the Cognito User Pool's issuer URL and audience  
+A) Switch to IAM authentication via a Cognito Identity Pool  
+B) Only a Lambda Authorizer can be used  
 C) HTTP API does not support authentication  
-D) Switch to IAM authentication via a Cognito Identity Pool  
+D) Configure a JWT Authorizer and specify the Cognito User Pool's issuer URL and audience  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: HTTP API's JWT Authorizer supports any provider that follows the OIDC/OAuth 2.0 standard (Cognito, Auth0, Okta, etc.). When using Cognito, specify `https://cognito-idp.{region}.amazonaws.com/{userPoolId}` as the `issuer` and the app client ID as the `audience`. It's functionally equivalent to REST API's Cognito User Pool Authorizer but configured differently.

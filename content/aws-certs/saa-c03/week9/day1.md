@@ -132,38 +132,38 @@ CloudWatch는 관찰성 세 기둥 중 메트릭과 로그를 담당하고(트�
 
 **문제 1.** 한 운영팀이 EC2 인스턴스의 메모리 사용률에 알람을 걸려고 하는데, CloudWatch 콘솔의 `AWS/EC2` 네임스페이스에서 메모리 메트릭을 찾을 수 없다. 원인과 해결책으로 옳은 것은?
 
-A) IAM Role에 cloudwatch:GetMetricData 권한이 없어서이며, 권한을 추가하면 보인다
+A) 리전이 잘못 선택되어 있으며, 올바른 리전으로 바꾸면 보인다
 B) 메모리·디스크 여유 공간은 게스트 OS 내부 정보라 표준 메트릭에 없으며, CloudWatch Agent를 설치해야 한다
-C) 리전이 잘못 선택되어 있으며, 올바른 리전으로 바꾸면 보인다
-D) 고해상도 메트릭이라 별도 활성화가 필요하다
+C) 고해상도 메트릭이라 별도 활성화가 필요하다
+D) IAM Role에 cloudwatch:GetMetricData 권한이 없어서이며, 권한을 추가하면 보인다
 
 **정답: B**
 
-해설: CPU·네트워크·디스크 I/O는 하이퍼바이저(Nitro) 레벨에서 관측 가능해 표준 메트릭에 있지만, 메모리 사용률과 디스크 여유 공간은 게스트 OS 안쪽 정보다. 하이퍼바이저는 게스트에 할당한 총량만 알 뿐 그 안에서 OS가 얼마를 쓰는지 모른다. 따라서 게스트 안에 CloudWatch Agent를 설치해 OS가 직접 보고하게 해야 한다. A·C·D는 모두 표준 메트릭에 메모리가 존재한다는 잘못된 전제에서 출발한다.
+해설: CPU·네트워크·디스크 I/O는 하이퍼바이저(Nitro) 레벨에서 관측 가능해 표준 메트릭에 있지만, 메모리 사용률과 디스크 여유 공간은 게스트 OS 안쪽 정보다. 하이퍼바이저는 게스트에 할당한 총량만 알 뿐 그 안에서 OS가 얼마를 쓰는지 모른다. 따라서 게스트 안에 CloudWatch Agent를 설치해 OS가 직접 보고하게 해야 한다. D·A·C는 모두 표준 메트릭에 메모리가 존재한다는 잘못된 전제에서 출발한다.
 
 ---
 
 **문제 2.** 한 결제 서비스가 "에러율이 5%를 넘으면 알람"으로 CloudWatch Alarm을 설정했다. 어느 날 서비스가 완전히 다운되어 요청 자체가 0이 됐는데 알람이 울리지 않았다. 가장 적절한 수정은?
 
 A) 임계값을 5%에서 1%로 낮춘다
-B) 평가 기간을 늘린다
-C) missing data 처리를 breaching으로 설정한다
-D) Anomaly Detection으로 전환한다
+B) Anomaly Detection으로 전환한다
+C) 평가 기간을 늘린다
+D) missing data 처리를 breaching으로 설정한다
 
-**정답: C**
+**정답: D**
 
-해설: 요청이 0이면 에러율 메트릭 자체가 보고되지 않아 알람이 INSUFFICIENT_DATA가 되고, 기본 처리(missing)에서는 ALARM으로 전이하지 않는다. 가용성 알람은 missing data를 breaching으로 처리해야 "트래픽이 끊긴 것도 장애"로 잡힌다. A·B는 데이터가 있을 때의 민감도 조정일 뿐 데이터가 없는 문제를 풀지 못한다. D는 정상 밴드 학습에 유용하나 데이터 자체가 없으면 동일한 한계를 가진다.
+해설: 요청이 0이면 에러율 메트릭 자체가 보고되지 않아 알람이 INSUFFICIENT_DATA가 되고, 기본 처리(missing)에서는 ALARM으로 전이하지 않는다. 가용성 알람은 missing data를 breaching으로 처리해야 "트래픽이 끊긴 것도 장애"로 잡힌다. A·C는 데이터가 있을 때의 민감도 조정일 뿐 데이터가 없는 문제를 풀지 못한다. B는 정상 밴드 학습에 유용하나 데이터 자체가 없으면 동일한 한계를 가진다.
 
 ---
 
 **문제 3.** 한 팀이 모든 ERROR 로그를 실시간으로 처리하려 한다. 여러 컨슈머(알림용 Lambda, 분석용 앱, 보안 SIEM)가 같은 로그 스트림을 동시에 독립적으로 읽어야 하고 순서 보장이 필요하다. CloudWatch Logs Subscription Filter의 대상으로 가장 적합한 것은?
 
-A) Lambda
-B) Kinesis Data Streams
-C) Kinesis Data Firehose
+A) Kinesis Data Firehose
+B) Lambda
+C) Kinesis Data Streams
 D) S3 직접 전송
 
-**정답: B**
+**정답: C**
 
 해설: 여러 컨슈머가 같은 스트림을 동시에 독립적으로 읽고 순서 보장이 필요하면 Kinesis Data Streams가 적합하다(샤드 단위 순서 보장 + 다중 컨슈머). Lambda는 이벤트당 즉시 호출하는 저지연·단일 처리에 맞고, Firehose는 버퍼링 후 S3/OpenSearch 배치 적재용이며 다중 독립 컨슈머에 부적합하다. Subscription Filter는 S3로 직접 전송할 수 없다.
 
@@ -171,51 +171,51 @@ D) S3 직접 전송
 
 **문제 4.** 한 애플리케이션이 사용자 정의 메트릭을 PutMetricData로 올리는데, 차원에 `UserId`(10만 명)를 포함시켰더니 CloudWatch 비용이 폭증했다. 비용을 가장 효과적으로 줄이는 방법은?
 
-A) 메트릭 해상도를 1초에서 1분으로 낮춘다
-B) UserId 차원을 제거하고 저카디널리티 차원(Service, Region)만 남기며, 사용자 단위 추적은 로그/트레이스로 옮긴다
-C) PutMetricData 호출을 배치로 묶는다
+A) UserId 차원을 제거하고 저카디널리티 차원(Service, Region)만 남기며, 사용자 단위 추적은 로그/트레이스로 옮긴다
+B) PutMetricData 호출을 배치로 묶는다
+C) 메트릭 해상도를 1초에서 1분으로 낮춘다
 D) 메트릭 보존 기간을 줄인다
 
-**정답: B**
+**정답: A**
 
-해설: CloudWatch 메트릭은 "이름 + 차원 조합"마다 별개의 시계열로 저장·과금된다. UserId처럼 카디널리티가 높은 값을 차원에 넣으면 시계열 수가 폭발해 비용이 급증한다. 차원은 저카디널리티 값만 써야 하고, 사용자 단위 세밀 추적은 메트릭이 아니라 로그(Logs Insights)나 트레이스(X-Ray)의 영역이다. A·D는 효과가 제한적이고, C는 과금 단위가 데이터포인트라 근본 해결이 아니다.
+해설: CloudWatch 메트릭은 "이름 + 차원 조합"마다 별개의 시계열로 저장·과금된다. UserId처럼 카디널리티가 높은 값을 차원에 넣으면 시계열 수가 폭발해 비용이 급증한다. 차원은 저카디널리티 값만 써야 하고, 사용자 단위 세밀 추적은 메트릭이 아니라 로그(Logs Insights)나 트레이스(X-Ray)의 영역이다. C·D는 효과가 제한적이고, B는 과금 단위가 데이터포인트라 근본 해결이 아니다.
 
 ---
 
 **문제 5.** Lambda 함수에서 고볼륨으로 메트릭을 집계하면서도 같은 라인에서 상세 디버깅 로그를 함께 남기고, PutMetricData API 호출 비용은 줄이고 싶다. 가장 적합한 기법은?
 
-A) 고해상도 메트릭 활성화
-B) EMF(Embedded Metric Format)로 로그에 메트릭을 임베드
-C) Composite Alarm
-D) Metric Streams
+A) EMF(Embedded Metric Format)로 로그에 메트릭을 임베드
+B) Metric Streams
+C) 고해상도 메트릭 활성화
+D) Composite Alarm
 
-**정답: B**
+**정답: A**
 
-해설: EMF는 로그 한 줄에 특수 JSON 구조로 메트릭을 임베드하면 CloudWatch가 그 로그에서 메트릭을 자동 추출하는 기능이다. 애플리케이션은 PutMetricData를 호출하지 않고 로그만 쓰는데 메트릭과 상세 로그를 동시에 얻는다. Lambda처럼 stdout이 자동으로 CloudWatch Logs로 가는 환경과 특히 잘 맞는다. A는 비용을 오히려 늘리고, C는 알람 조합, D는 메트릭 외부 export 기능이다.
+해설: EMF는 로그 한 줄에 특수 JSON 구조로 메트릭을 임베드하면 CloudWatch가 그 로그에서 메트릭을 자동 추출하는 기능이다. 애플리케이션은 PutMetricData를 호출하지 않고 로그만 쓰는데 메트릭과 상세 로그를 동시에 얻는다. Lambda처럼 stdout이 자동으로 CloudWatch Logs로 가는 환경과 특히 잘 맞는다. C는 비용을 오히려 늘리고, D는 알람 조합, B는 메트릭 외부 export 기능이다.
 
 ---
 
 **문제 6.** 글로벌 서비스를 us-east-1, ap-northeast-2, eu-west-1 세 리전에서 운영한다. SRE 팀이 세 리전의 핵심 메트릭과 ERROR 로그 추이를 하나의 화면에서 보고 싶어한다. 가장 적합한 솔루션은?
 
 A) 각 리전마다 별도 콘솔을 띄워 수동 비교
-B) Cross-region(필요 시 Cross-account) CloudWatch Dashboard로 위젯을 한 뷰에 합성
-C) 모든 메트릭을 us-east-1로 PutMetricData 재전송
+B) 모든 메트릭을 us-east-1로 PutMetricData 재전송
+C) Cross-region(필요 시 Cross-account) CloudWatch Dashboard로 위젯을 한 뷰에 합성
 D) Service Health Dashboard 사용
 
-**정답: B**
+**정답: C**
 
-해설: CloudWatch 메트릭은 기본적으로 리전 격리이지만, Cross-region·Cross-account Dashboard는 여러 리전·계정의 위젯을 한 화면에 합성해 글로벌 통합 가시성을 제공한다. A는 운영 부담이 크고 실수가 잦으며, C는 비용·복잡도가 크고 데이터 이중화 문제가 생긴다. D는 AWS 전체 서비스 상태 페이지이지 내 메트릭 대시보드가 아니다.
+해설: CloudWatch 메트릭은 기본적으로 리전 격리이지만, Cross-region·Cross-account Dashboard는 여러 리전·계정의 위젯을 한 화면에 합성해 글로벌 통합 가시성을 제공한다. A는 운영 부담이 크고 실수가 잦으며, B는 비용·복잡도가 크고 데이터 이중화 문제가 생긴다. D는 AWS 전체 서비스 상태 페이지이지 내 메트릭 대시보드가 아니다.
 
 ---
 
 **문제 7.** 한 팀이 "사용자가 장애를 겪기 전에 우리가 먼저 발견"하기 위해 주요 사용자 흐름(로그인 → 검색 → 결제)을 5분마다 외부에서 능동 점검하려 한다. 가장 적합한 도구는?
 
 A) CloudWatch RUM
-B) CloudWatch Synthetics Canary
-C) X-Ray
-D) CloudWatch Logs Insights
+B) X-Ray
+C) CloudWatch Logs Insights
+D) CloudWatch Synthetics Canary
 
-**정답: B**
+**정답: D**
 
 해설: Synthetics Canary는 헤드리스 브라우저로 외부에서 사용자 흐름을 합성 트래픽으로 능동 점검하는 blackbox 모니터링이다. "실사용자가 겪기 전에 선제 감지"라는 요구에 정확히 맞는다. RUM은 반대로 실제 사용자 브라우저에 심은 JS로 진짜 사용자 성능을 수동 수집하는 도구다. X-Ray는 분산 트레이싱, Logs Insights는 로그 쿼리로 능동 외부 점검과는 다르다.
 

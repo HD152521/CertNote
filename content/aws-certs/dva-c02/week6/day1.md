@@ -229,47 +229,47 @@ D) 둘 다 1 RCU/4KB로 동일
 **문제 2.** DynamoDB에서 GSI를 사용할 때 강력한 일관성 읽기를 요청하면 어떻게 되는가?
 
 A) 강력한 일관성으로 읽어진다
-B) 요청이 에러로 실패한다 (지원하지 않음)
-C) 자동으로 최종 일관성으로 대체되어 읽어진다
-D) 기본 테이블에서 조회해 강력한 일관성을 보장한다
+B) 자동으로 최종 일관성으로 대체되어 읽어진다
+C) 기본 테이블에서 조회해 강력한 일관성을 보장한다
+D) 요청이 에러로 실패한다 (지원하지 않음)
 
-**정답: B**
+**정답: D**
 해설: GSI는 강력한 일관성 읽기를 지원하지 않는다. GSI 조회에서 `ConsistentRead: true`를 설정하면 `ValidationException`이 발생한다. GSI는 기본 테이블에서 비동기적으로 복제되기 때문에 항상 약간의 복제 지연이 있고, 이 때문에 강력한 일관성을 보장할 수 없다. 강력한 일관성이 필요한 조회는 기본 테이블이나 LSI를 사용해야 한다.
 
 ---
 
 **문제 3.** DynamoDB FilterExpression에 대한 올바른 설명은?
 
-A) FilterExpression은 인덱스를 활용하므로 RCU를 절감한다
-B) FilterExpression은 읽은 후 필터링하므로 RCU는 원본 데이터 기준으로 소비된다
-C) FilterExpression은 DynamoDB가 디스크에서 읽기 전에 적용된다
-D) FilterExpression을 사용하면 자동으로 GSI가 생성된다
+A) FilterExpression은 읽은 후 필터링하므로 RCU는 원본 데이터 기준으로 소비된다
+B) FilterExpression은 DynamoDB가 디스크에서 읽기 전에 적용된다
+C) FilterExpression을 사용하면 자동으로 GSI가 생성된다
+D) FilterExpression은 인덱스를 활용하므로 RCU를 절감한다
 
-**정답: B**
+**정답: A**
 해설: FilterExpression은 DynamoDB가 KeyConditionExpression 기준으로 데이터를 모두 읽은 후 클라이언트 측에서 필터링한다. 즉, 파티션에서 1,000개를 읽었는데 FilterExpression으로 10개만 남겨도 RCU는 1,000개 기준으로 소비된다. RCU를 절감하려면 FilterExpression 대신 인덱스(GSI)를 설계해 KeyConditionExpression으로 필요한 데이터만 읽어야 한다.
 
 ---
 
 **문제 4.** 다음 중 DynamoDB에서 핫 파티션이 발생할 가능성이 가장 높은 파티션 키 설계는?
 
-A) userId(UUID 형식)
-B) 주문 생성 날짜(예: "2026-06-26")
-C) 디바이스 시리얼 번호
-D) 이메일 주소
+A) 이메일 주소
+B) 디바이스 시리얼 번호
+C) userId(UUID 형식)
+D) 주문 생성 날짜(예: "2026-06-26")
 
-**정답: B**
-해설: 날짜를 파티션 키로 사용하면 오늘 날짜("2026-06-26")에 해당하는 파티션에 오늘의 모든 쓰기가 집중된다. 이것이 핫 파티션의 전형적인 원인이다. 파티션당 최대 1,000 WCU 한도를 초과하면 throttling이 발생한다. UUID(A), 시리얼 번호(C), 이메일(D)은 모두 높은 카디널리티를 가져 쓰기가 여러 파티션에 고르게 분산된다.
+**정답: D**
+해설: 날짜를 파티션 키로 사용하면 오늘 날짜("2026-06-26")에 해당하는 파티션에 오늘의 모든 쓰기가 집중된다. 이것이 핫 파티션의 전형적인 원인이다. 파티션당 최대 1,000 WCU 한도를 초과하면 throttling이 발생한다. UUID(C), 시리얼 번호(B), 이메일(A)은 모두 높은 카디널리티를 가져 쓰기가 여러 파티션에 고르게 분산된다.
 
 ---
 
 **문제 5.** DynamoDB 항목의 최대 크기와, 이 제한을 우회하기 위한 표준 패턴은?
 
 A) 최대 1MB, 대용량 데이터를 파편화해 여러 항목에 저장
-B) 최대 400KB, 대용량 데이터는 S3에 저장하고 DynamoDB에는 S3 URL 또는 키만 저장
-C) 최대 64KB, 대용량 데이터는 ElastiCache에 저장
-D) 최대 5TB, 제한 없음
+B) 최대 5TB, 제한 없음
+C) 최대 400KB, 대용량 데이터는 S3에 저장하고 DynamoDB에는 S3 URL 또는 키만 저장
+D) 최대 64KB, 대용량 데이터는 ElastiCache에 저장
 
-**정답: B**
+**정답: C**
 해설: DynamoDB 항목의 최대 크기는 400KB다. 이미지, 동영상, 대용량 문서처럼 이를 초과하는 데이터는 S3에 저장하고 DynamoDB에는 S3 객체의 URL이나 키만 저장한다. 이것이 AWS가 공식 문서에서 권장하는 표준 패턴이다. 여러 항목에 파편화하는 방법(A)은 원자적 업데이트가 어렵고 관리가 복잡하다. DynamoDB 항목 크기 한도는 현재 400KB이며 변경되지 않았다.
 
 ---
@@ -277,12 +277,12 @@ D) 최대 5TB, 제한 없음
 **문제 6.** 전자상거래 플랫폼에서 DynamoDB의 주문 테이블에 userId를 파티션 키로, orderId를 정렬 키로 사용하고 있다. 특정 userId의 최근 10개 주문을 가져오는 가장 효율적인 방법은?
 
 A) Scan 작업으로 전체 테이블을 읽어 userId로 필터링
-B) Query 작업 + KeyConditionExpression(userId) + ScanIndexForward=false + Limit=10
-C) GetItem 작업을 10번 반복
-D) BatchGetItem으로 10개 항목을 동시에 조회
+B) BatchGetItem으로 10개 항목을 동시에 조회
+C) Query 작업 + KeyConditionExpression(userId) + ScanIndexForward=false + Limit=10
+D) GetItem 작업을 10번 반복
 
-**정답: B**
-해설: Query 작업은 파티션 키(userId)로 특정 파티션을 지정하고, 정렬 키(orderId)로 정렬된 데이터에서 범위 조회가 가능하다. `ScanIndexForward=false`는 정렬 키의 역순(최신순)으로 반환하고, `Limit=10`으로 10개만 가져온다. Scan(A)은 전체 테이블을 읽어 비효율적이다. GetItem(C)은 정확한 키를 미리 알아야 하고, 최근 주문의 orderId를 모르면 사용 불가다. BatchGetItem(D)도 마찬가지로 정확한 키가 필요하다.
+**정답: C**
+해설: Query 작업은 파티션 키(userId)로 특정 파티션을 지정하고, 정렬 키(orderId)로 정렬된 데이터에서 범위 조회가 가능하다. `ScanIndexForward=false`는 정렬 키의 역순(최신순)으로 반환하고, `Limit=10`으로 10개만 가져온다. Scan(A)은 전체 테이블을 읽어 비효율적이다. GetItem(D)은 정확한 키를 미리 알아야 하고, 최근 주문의 orderId를 모르면 사용 불가다. BatchGetItem(B)도 마찬가지로 정확한 키가 필요하다.
 
 ---
 

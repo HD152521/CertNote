@@ -249,11 +249,11 @@ Don't skip the command prefixes (pv/vg/lv) or the finishing steps (fstab, resize
 **Question 1.** Which command correctly formats the new partition `/dev/sdb1` as ext4?
 
 A) fdisk -t ext4 /dev/sdb1
-B) mkfs -t ext4 /dev/sdb1
-C) mount -t ext4 /dev/sdb1
-D) fsck -t ext4 /dev/sdb1
+B) mount -t ext4 /dev/sdb1
+C) fsck -t ext4 /dev/sdb1
+D) mkfs -t ext4 /dev/sdb1
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Creating (formatting) a filesystem is done with `mkfs -t ext4` (or `mkfs.ext4`). `fdisk` creates partitions, `mount` mounts, and `fsck` is a filesystem check tool.
 
@@ -261,12 +261,12 @@ Explanation: Creating (formatting) a filesystem is done with `mkfs -t ext4` (or 
 
 **Question 2.** Which file must be edited to permanently register a disk so that it is mounted automatically at boot?
 
-A) /etc/mtab
-B) /etc/fstab
+A) /proc/mounts
+B) /etc/mtab
 C) /etc/sysctl.conf
-D) /proc/mounts
+D) /etc/fstab
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Automatic mounting at boot is registered in `/etc/fstab`. `/etc/mtab` and `/proc/mounts` are files that show the current mount state, and `/etc/sysctl.conf` is the kernel parameter configuration file.
 
@@ -274,12 +274,12 @@ Explanation: Automatic mounting at boot is registered in `/etc/fstab`. `/etc/mta
 
 **Question 3.** When building LVM, which command first initializes a disk for LVM?
 
-A) vgcreate
+A) pvcreate
 B) lvcreate
-C) pvcreate
-D) mkfs
+C) mkfs
+D) vgcreate
 
-**Answer: C**
+**Answer: A**
 
 Explanation: LVM is built in the order PV→VG→LV, and the very first step is initializing the disk/partition as a physical volume with `pvcreate`. `vgcreate` creates a volume group and `lvcreate` creates a logical volume.
 
@@ -288,11 +288,11 @@ Explanation: LVM is built in the order PV→VG→LV, and the very first step is 
 **Question 4.** After extending the logical volume `lv_app` by 5GB, which command should be run after lvextend to actually grow the ext4 filesystem as well?
 
 A) xfs_growfs /dev/vg_data/lv_app
-B) vgextend /dev/vg_data/lv_app
-C) resize2fs /dev/vg_data/lv_app
-D) mkfs.ext4 /dev/vg_data/lv_app
+B) mkfs.ext4 /dev/vg_data/lv_app
+C) vgextend /dev/vg_data/lv_app
+D) resize2fs /dev/vg_data/lv_app
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Growing an ext2/3/4 filesystem is done with `resize2fs`. `xfs_growfs` is for xfs only, `vgextend` adds a PV to a VG, and `mkfs.ext4` is a format (which erases existing data).
 
@@ -300,12 +300,12 @@ Explanation: Growing an ext2/3/4 filesystem is done with `resize2fs`. `xfs_growf
 
 **Question 5.** What is the permission of a newly created regular file when the `umask` value is 022?
 
-A) 755
-B) 644
-C) 600
-D) 666
+A) 666
+B) 600
+C) 755
+D) 644
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Subtracting umask 022 from the default file permission 666 gives 644 (rw-r--r--). 755 is the result for a directory (777-022), 600 is for umask 077, and 666 is the file permission when umask is 000.
 
@@ -313,12 +313,12 @@ Explanation: Subtracting umask 022 from the default file permission 666 gives 64
 
 **Question 6.** Which special permission and octal representation make a program like `/usr/bin/passwd` run with the file owner's (root's) privileges?
 
-A) Sticky bit, 1755
-B) SetGID, 2755
-C) SetUID, 4755
-D) SetUID, 2755
+A) SetUID, 4755
+B) SetUID, 2755
+C) SetGID, 2755
+D) Sticky bit, 1755
 
-**Answer: C**
+**Answer: A**
 
 Explanation: SetUID is octal 4000, written by putting a 4 in front of the regular permissions as in `chmod 4755`. When executed, the process gains the file owner's privileges. SetGID is 2000 and the Sticky bit is 1000.
 
@@ -326,12 +326,12 @@ Explanation: SetUID is octal 4000, written by putting a 4 in front of the regula
 
 **Question 7.** Which command sets the special permission so that, as in `/tmp`, anyone can create files but can delete only their own files?
 
-A) chmod 4777 /tmp
+A) chmod 1777 /tmp
 B) chmod 2777 /tmp
-C) chmod 1777 /tmp
-D) chmod 0777 /tmp
+C) chmod 0777 /tmp
+D) chmod 4777 /tmp
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Setting the Sticky bit (octal 1000) means only files you own can be deleted inside the directory. `chmod 1777 /tmp` is the answer, and it is shown as `rwxrwxrwt` in `ls -ld`. 4 is SetUID and 2 is SetGID.
 

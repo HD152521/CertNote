@@ -311,46 +311,46 @@ Explanation: For Priority, a lower number means a higher priority (Priority 1 is
 
 **Question 3.** A DynamoDB query inside a Lambda function does not appear as a Subsegment in X-Ray. Why?
 
-A) Active Tracing is disabled on the Lambda function
-B) Because the AWS SDK was not wrapped with the X-Ray SDK's `captureAWS()`
+A) DynamoDB was excluded in the Sampling Rule
+B) Active Tracing is disabled on the Lambda function
 C) DynamoDB does not support X-Ray integration
-D) DynamoDB was excluded in the Sampling Rule
+D) Because the AWS SDK was not wrapped with the X-Ray SDK's `captureAWS()`
 
-**Answer: B**
+**Answer: D**
 Explanation: If you turn on Active Tracing for Lambda, the Lambda execution itself is traced as a Segment. However, for AWS SDK calls made inside Lambda to be traced automatically as Subsegments, you must apply `const AWS = AWSXRay.captureAWS(require('aws-sdk'))` or the middleware for v3. Without this setup, DynamoDB calls do not appear in X-Ray.
 
 ---
 
 **Question 4.** You found a 5xx error trace for a specific Lambda in ServiceLens. What is the fastest way to view that execution's log in CloudWatch Logs?
 
-A) Find the Log Group in CloudWatch Logs and filter by time range
-B) In the ServiceLens trace details, click the "View logs" link → jump immediately to that Lambda execution's logs by trace_id
-C) Look up the trace details with the X-Ray CLI and find the request_id manually
-D) Search for the Lambda Invoke event in CloudTrail
+A) Look up the trace details with the X-Ray CLI and find the request_id manually
+B) Search for the Lambda Invoke event in CloudTrail
+C) Find the Log Group in CloudWatch Logs and filter by time range
+D) In the ServiceLens trace details, click the "View logs" link → jump immediately to that Lambda execution's logs by trace_id
 
-**Answer: B**
+**Answer: D**
 Explanation: This "Trace → Logs jump" is exactly the core feature of ServiceLens. The X-Ray trace contains the Lambda request_id, and ServiceLens uses it to immediately show the logs in that Log Group filtered by request_id. It is dozens of times faster than searching the Log Group manually.
 
 ---
 
 **Question 5.** A Synthetics Canary needs to test the full user flow of login → add to cart → complete payment. Which Blueprint do you use?
 
-A) Heartbeat
-B) API Canary
-C) Canary Recorder (records real browser actions and replays them)
-D) Broken Link Checker
+A) Broken Link Checker
+B) Heartbeat
+C) API Canary
+D) Canary Recorder (records real browser actions and replays them)
 
-**Answer: C**
+**Answer: D**
 Explanation: The Canary Recorder is a Chrome extension that records user actions (clicks, input, navigation) in a real browser and converts them into a Puppeteer script. It can automate complex user flows without code. Heartbeat is a simple URL ping, API Canary is an HTTP API call, and Broken Link Checker is dedicated to link validity checks.
 
 ---
 
 **Question 6.** You want to reduce X-Ray cost while still tracing the payment API at 100%. What is the most appropriate configuration?
 
-A) Disable X-Ray on all services and enable it only for payments
-B) Keep the default sampling rule (5%) + add a Sampling Rule with Priority 1 and FixedRate 1.0 matching the payment API URL pattern
-C) Lower the sampling rate to 1% and separately copy only the payment API to a monitoring account
-D) Enable CloudWatch detailed monitoring only on the payment Lambda
+A) Keep the default sampling rule (5%) + add a Sampling Rule with Priority 1 and FixedRate 1.0 matching the payment API URL pattern
+B) Enable CloudWatch detailed monitoring only on the payment Lambda
+C) Disable X-Ray on all services and enable it only for payments
+D) Lower the sampling rate to 1% and separately copy only the payment API to a monitoring account
 
-**Answer: B**
+**Answer: A**
 Explanation: This uses priority matching of X-Ray Sampling Rules. Set FixedRate 1.0 (100%) with Priority 1 for the payment API URL pattern (`/api/*/payments/*`). Other requests fall under the default rule (Priority 10000, 5%). It is the standard pattern for reducing overall cost while fully tracing critical transactions.

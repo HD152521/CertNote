@@ -194,48 +194,48 @@ Explanation: SageMaker Clarify provides both pre- and post-training bias measure
 
 **Question 2.** A generative AI chatbot needs to mask personal ID numbers and card numbers in user input, block profanity, and prevent covering specific topics like "investment recommendations." What's the appropriate feature?
 
-A) Amazon SageMaker Model Monitor  
-B) AWS CloudTrail  
-C) Amazon Bedrock Guardrails  
+A) AWS CloudTrail  
+B) Amazon Bedrock Guardrails  
+C) Amazon SageMaker Model Monitor  
 D) Amazon SageMaker Clarify  
 
-**Answer: C**  
-Explanation: Bedrock Guardrails provides PII filtering (masking), content filtering (profanity blocking), and denied topics (topic restriction) as one unified policy. A is for model quality monitoring, B is for API call audit logging, and D is for bias and explanation tools that don't match these requirements.
+**Answer: B**  
+Explanation: Bedrock Guardrails provides PII filtering (masking), content filtering (profanity blocking), and denied topics (topic restriction) as one unified policy. C is for model quality monitoring, A is for API call audit logging, and D is for bias and explanation tools that don't match these requirements.
 
 ---
 
 **Question 3.** Which statement about Amazon SageMaker Model Monitor is correct?
 
-A) It detects data drift and quality degradation of deployed models and sends alerts  
-B) When it detects problems, it automatically retrains and redeploys the model  
-C) It's a tool that blocks harmful content in generative AI output  
-D) It's a document that discloses limitations of AWS AI services  
+A) When it detects problems, it automatically retrains and redeploys the model  
+B) It detects data drift and quality degradation of deployed models and sends alerts  
+C) It's a document that discloses limitations of AWS AI services  
+D) It's a tool that blocks harmful content in generative AI output  
 
-**Answer: A**  
-Explanation: Model Monitor supervises data quality, model quality, and bias drift of deployed endpoints and sends CloudWatch alerts. B is incorrect because it doesn't auto-retrain (humans decide), C is the role of Guardrails, and D is the role of AI Service Cards.
+**Answer: B**  
+Explanation: Model Monitor supervises data quality, model quality, and bias drift of deployed endpoints and sends CloudWatch alerts. A is incorrect because it doesn't auto-retrain (humans decide), D is the role of Guardrails, and C is the role of AI Service Cards.
 
 ---
 
 **Question 4.** What is the primary purpose of AWS AI Service Cards?
 
-A) To speed up model training  
-B) To provide transparency by publicly disclosing recommended use cases, limitations, and fairness considerations of AWS AI services  
+A) To provide transparency by publicly disclosing recommended use cases, limitations, and fairness considerations of AWS AI services  
+B) To automatically remove model bias  
 C) To encrypt personal information  
-D) To automatically remove model bias  
+D) To speed up model training  
 
-**Answer: B**  
-Explanation: AI Service Cards publicly disclose intended use cases, design choices, limitations, and responsible use guidelines for services. A is unrelated to performance, C is not an encryption feature, and D does not automatically remove bias (the purpose is providing transparency information).
+**Answer: A**  
+Explanation: AI Service Cards publicly disclose intended use cases, design choices, limitations, and responsible use guidelines for services. D is unrelated to performance, C is not an encryption feature, and B does not automatically remove bias (the purpose is providing transparency information).
 
 ---
 
 **Question 5.** Which connection between responsible AI principle and supporting AWS tool is correct?
 
-A) Transparency - Amazon Bedrock Guardrails  
-B) Bias·Explainability - Amazon SageMaker Clarify  
-C) Safety - AWS AI Service Cards  
-D) Operational Monitoring - Amazon Bedrock Guardrails  
+A) Operational Monitoring - Amazon Bedrock Guardrails  
+B) Safety - AWS AI Service Cards  
+C) Bias·Explainability - Amazon SageMaker Clarify  
+D) Transparency - Amazon Bedrock Guardrails  
 
-**Answer: B**  
-Explanation: SageMaker Clarify supports both bias measurement and explainability. A pairs transparency with AI Service Cards, C pairs safety with Guardrails, and D pairs operational monitoring with Model Monitor, so all other pairs are mismatched.
+**Answer: C**  
+Explanation: SageMaker Clarify supports both bias measurement and explainability. D pairs transparency with AI Service Cards, B pairs safety with Guardrails, and A pairs operational monitoring with Model Monitor, so all other pairs are mismatched.
 
 ---

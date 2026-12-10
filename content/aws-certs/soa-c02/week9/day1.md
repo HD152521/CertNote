@@ -142,12 +142,12 @@ KMS의 모든 설계 결정은 "사람이 키를 만지지 않게 한다"는 한
 
 **문제 1.** 1GB 로그 파일을 KMS로 암호화하려 하자 4KB 한도 에러가 났다. 표준 해결책은?
 
-A) 파일을 4KB 단위로 쪼개 각각 KMS로 암호화
-B) Envelope Encryption — GenerateDataKey로 DEK를 받아 로컬에서 파일을 암호화하고, 암호화된 DEK를 데이터와 함께 저장
-C) KMS 대신 CloudHSM으로 직접 암호화
-D) S3 버킷 정책으로 우회
+A) S3 버킷 정책으로 우회
+B) KMS 대신 CloudHSM으로 직접 암호화
+C) 파일을 4KB 단위로 쪼개 각각 KMS로 암호화
+D) Envelope Encryption — GenerateDataKey로 DEK를 받아 로컬에서 파일을 암호화하고, 암호화된 DEK를 데이터와 함께 저장
 
-**정답: B**
+**정답: D**
 
 해설: KMS의 4KB 제한은 의도된 설계다. 마스터 키로 대량 데이터를 직접 암호화하면 네트워크 병목, HSM 처리량 한계, 암호 분석 표면 확대라는 세 가지 문제가 생긴다. Envelope Encryption은 일회성 DEK로 큰 데이터를 로컬에서 빠르게 암호화하고, 짧은 DEK만 마스터 키로 봉인해 함께 저장한다. Plaintext DEK는 사용 직후 메모리에서 폐기해야 하며, 디스크에는 암호화된 데이터와 암호화된 DEK만 남는다. S3 SSE-KMS, EBS, RDS 암호화가 모두 내부적으로 이 패턴을 쓴다.
 
@@ -156,11 +156,11 @@ D) S3 버킷 정책으로 우회
 **문제 2.** IAM 사용자에게 `kms:*` 권한을 부여했는데도 특정 KMS 키 사용이 거부된다. 가장 가능성 높은 원인은?
 
 A) MFA 미인증
-B) Key Policy가 해당 계정/주체를 허용하지 않음 — KMS는 Key Policy가 IAM보다 우선하는 resource-based policy
-C) 키가 다른 리전에 있음
+B) 키가 다른 리전에 있음
+C) Key Policy가 해당 계정/주체를 허용하지 않음 — KMS는 Key Policy가 IAM보다 우선하는 resource-based policy
 D) API 호출 한도 초과
 
-**정답: B**
+**정답: C**
 
 해설: KMS는 다른 서비스와 달리 모든 키에 Key Policy가 필수이고, Key Policy가 명시적으로 허용(또는 IAM에 위임)하지 않으면 IAM 권한이 아무리 넓어도 거부된다. 이는 키 하나가 뚫려도 폭발 반경을 제한하려는 설계다. 기본 Key Policy에는 `Principal: arn:aws:iam::account:root`로 "이 계정의 IAM 정책에 위임" 줄이 있는데, 이 줄이 없으면 IAM이 무력해진다. 이 root 줄을 실수로 지우고 자기 자신도 명시하지 않으면 키가 잠겨 AWS Support로만 복구 가능하다.
 
@@ -181,12 +181,12 @@ D) Multi-Region Key로 전환하면 해결된다
 
 **문제 4.** Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며 같은 KMS 키로 양쪽 데이터를 복호화해야 한다. 어떤 키 유형이 필요한가?
 
-A) 일반 Customer Managed Key를 각 리전에 따로 생성
-B) Multi-Region Key — Primary를 만들고 다른 리전에 replica를 두면 같은 키 식별자·backing material로 Cross-Region 복호화 가능
-C) AWS Managed Key
-D) CloudHSM 단독 클러스터
+A) AWS Managed Key
+B) CloudHSM 단독 클러스터
+C) 일반 Customer Managed Key를 각 리전에 따로 생성
+D) Multi-Region Key — Primary를 만들고 다른 리전에 replica를 두면 같은 키 식별자·backing material로 Cross-Region 복호화 가능
 
-**정답: B**
+**정답: D**
 
 해설: 일반 KMS 키는 리전에 종속돼 한 리전에서 암호화한 데이터를 다른 리전 키로 복호화할 수 없다. 키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있기 때문이다. Multi-Region Key는 이 격리의 예외로, Primary 키와 replica 키가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. backing material 복제도 HSM 간 암호화 채널로 이뤄져 평문이 네트워크를 타지 않는다. Global Table, S3 CRR(SSE-KMS), Multi-Region 백업이 대표 사용 사례다.
 
@@ -194,12 +194,12 @@ D) CloudHSM 단독 클러스터
 
 **문제 5.** 금융 규제 요건상 "키가 회사만 접근 가능한 단독 HSM에 있고 AWS조차 접근 불가해야 한다"가 명문화돼 있다. 어떤 서비스가 필요한가?
 
-A) KMS Customer Managed Key + 자동 회전
+A) Secrets Manager
 B) KMS Multi-Region Key
-C) CloudHSM — 고객 단독 임대 HSM, FIPS 140-2 Level 3, AWS도 키 접근 불가
-D) Secrets Manager
+C) KMS Customer Managed Key + 자동 회전
+D) CloudHSM — 고객 단독 임대 HSM, FIPS 140-2 Level 3, AWS도 키 접근 불가
 
-**정답: C**
+**정답: D**
 
 해설: KMS의 HSM은 멀티테넌트(여러 고객 공유) 구조라 "단독 HSM" 요건을 만족할 수 없다. CloudHSM은 고객이 HSM 장비를 통째로 임대해 100% 통제하며, FIPS 140-2 Level 3을 온전히 충족하고, AWS조차 키에 접근할 수 없다. 단 그 대가로 고객이 관리자 자격증명을 분실하면 AWS도 키를 복구할 수 없어 영구 손실된다 — 완전한 통제는 완전한 책임을 동반한다. KMS 편의성과 CloudHSM 통제를 결합하려면 KMS Custom Key Store를 쓴다.
 
@@ -207,12 +207,12 @@ D) Secrets Manager
 
 **문제 6.** 운영자가 KMS 키를 더 이상 쓰지 않아 삭제하려 한다. 가장 안전한 절차는?
 
-A) `schedule-key-deletion`으로 즉시 삭제 예약하고 끝낸다
-B) 먼저 키를 비활성화(disable)해 며칠~몇 주 운영해보고, 복호화 시도가 없음을 확인한 뒤 삭제를 예약한다
-C) Key Policy에서 모든 권한을 제거한다
-D) 키에 연결된 alias만 삭제한다
+A) 키에 연결된 alias만 삭제한다
+B) Key Policy에서 모든 권한을 제거한다
+C) 먼저 키를 비활성화(disable)해 며칠~몇 주 운영해보고, 복호화 시도가 없음을 확인한 뒤 삭제를 예약한다
+D) `schedule-key-deletion`으로 즉시 삭제 예약하고 끝낸다
 
-**정답: B**
+**정답: C**
 
 해설: 키 삭제는 비가역적이며 그 키로 암호화된 모든 데이터(백업 포함)가 영구 복호화 불가가 된다. KMS가 7~30일 대기 기간을 강제하는 것도 이 위험 때문이다. 안전한 절차는 먼저 키를 비활성화(즉시 되돌릴 수 있음)해 운영하면서 CloudWatch로 복호화 시도를 모니터링하고, 일정 기간 아무 문제가 없으면 그때 `schedule-key-deletion`으로 삭제를 예약하는 것이다. 비활성화는 무료 리허설 역할을 한다. 대기 기간 중에도 `cancel-key-deletion`으로 되돌릴 수 있다.
 

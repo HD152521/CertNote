@@ -128,11 +128,11 @@ Explanation: A pattern matching scanner can only say "it did not match any dange
 **Question 2.** In a multi-account Organization, S3 sharing between sibling accounts is intended, normal behavior. To avoid seeing this normal sharing as noise in External Access findings?
 
 A) Manually handle each bucket policy as an exception
-B) Set the Analyzer's Zone of Trust at the Organization level - access within the organization is treated as normal and only access outside the organization is reported as findings
-C) Turn off Access Analyzer and use only Trusted Advisor
-D) Replace with GuardDuty
+B) Turn off Access Analyzer and use only Trusted Advisor
+C) Replace with GuardDuty
+D) Set the Analyzer's Zone of Trust at the Organization level - access within the organization is treated as normal and only access outside the organization is reported as findings
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The Zone of Trust is the trust boundary that defines "what to treat as normal." If set at the account level, sibling accounts of the same organization are also caught as external, and normal sharing floods out as findings. If set at the Organization level, access between accounts within the organization passes as normal and only the real risk leaking outside the organization remains. You must choose the Zone of Trust according to the governance model (single-account isolation vs organization-wide sharing), which is a policy decision, not a technical detail.
 
@@ -140,12 +140,12 @@ Explanation: The Zone of Trust is the trust boundary that defines "what to treat
 
 **Question 3.** You are running a new IAM role with `*` permission. To automatically shrink it to a least-privilege policy matching its actual usage pattern?
 
-A) Manually trace all API calls and write the policy
-B) Access Analyzer Policy Generation - picks out only the APIs, Resources, and Conditions actually called in the last 90 days of CloudTrail activity and back-computes a least-privilege policy JSON
-C) Scan with Inspector
+A) Scan with Inspector
+B) Manually trace all API calls and write the policy
+C) Access Analyzer Policy Generation - picks out only the APIs, Resources, and Conditions actually called in the last 90 days of CloudTrail activity and back-computes a least-privilege policy JSON
 D) Trusted Advisor Security checks
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Policy Generation automates the realistic order "deploy broadly first → observe actual use → back-compute the policy from usage data." It scans 90 days of CloudTrail activity and generates a policy that includes only the APIs that role actually called. However, CloudTrail must have been on long enough and all normal paths (quarter-end batches, etc.) must have run during the analysis period for it to be accurate - if rarely run jobs are missing, things can break after the policy is replaced, so the auto-generated result is a starting point, not a final answer to trust as is.
 
@@ -166,12 +166,12 @@ Explanation: Custom Policy Checks put the company's own guardrails (forbidding s
 
 **Question 5.** What is needed to access the full 500+ checks of Trusted Advisor?
 
-A) The free Basic plan is enough
-B) A Business Support+ or higher plan (Basic gets only service limits + selected security and fault tolerance checks)
+A) A Business Support+ or higher plan (Basic gets only service limits + selected security and fault tolerance checks)
+B) The free Basic plan is enough
 C) Sign up for the Free Tier
 D) Enable GuardDuty
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The scope of Trusted Advisor access differs by Support plan. The Basic plan can see only the service-limit checks and selected security and fault tolerance checks, and the full set of 500+ checks, including Cost Optimization and Performance, opens only on Business Support+ (from $29/month) or higher. On the exam, the answer to "to use the full checks?" is always Business Support+ or higher.
 
@@ -179,12 +179,12 @@ Explanation: The scope of Trusted Advisor access differs by Support plan. The Ba
 
 **Question 6.** You want to know in advance the risk that Auto Scaling will be blocked during a traffic surge because you have reached 80% of the EC2 instance limit. Which tool and category?
 
-A) Trusted Advisor - the Service Limits category warns when 80% of a limit is reached
+A) Macie
 B) GuardDuty
-C) Access Analyzer
-D) Macie
+C) Trusted Advisor - the Service Limits category warns when 80% of a limit is reached
+D) Access Analyzer
 
-**Answer: A**
+**Answer: C**
 
 Explanation: Trusted Advisor's Service Limits category warns in advance when 80% of per-account, per-Region limits such as the number of EC2 instances, EIPs, and VPCs is reached. When you hit a limit, creating new resources fails, and a classic incident is Auto Scaling trying to launch more instances during a traffic surge but being blocked. With the advance warning, you can submit a limit increase request before an incident. With EventBridge integration, automatic notification when a check result changes is also possible.
 

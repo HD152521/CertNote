@@ -444,36 +444,36 @@ When you memorize numbers, if you also attach which point on this path the const
 
 **Question 1.** What problem does Provisioned Concurrency solve in Lambda?
 
-A) High cost  
-B) Cold Start latency  
-C) Timeout issues  
+A) Cold Start latency  
+B) Timeout issues  
+C) High cost  
 D) Memory shortage  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Provisioned Concurrency pre-initializes execution environments to eliminate Cold Start delays.
 
 ---
 
 **Question 2.** What does HTTP 429 error mean in API Gateway?
 
-A) Authentication failure  
-B) Too many requests (throttling exceeded)  
-C) Server error  
-D) Resource not found  
+A) Too many requests (throttling exceeded)  
+B) Resource not found  
+C) Authentication failure  
+D) Server error  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: HTTP 429 Too Many Requests is returned when API Gateway throttling limit is exceeded.
 
 ---
 
 **Question 3.** When Deny and Allow conflict in IAM policy?
 
-A) Allow takes precedence  
-B) Deny takes precedence  
-C) Last setting takes precedence  
-D) Administrator decides  
+A) Last setting takes precedence  
+B) Administrator decides  
+C) Allow takes precedence  
+D) Deny takes precedence  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In IAM policy evaluation, explicit Deny always takes precedence over Allow.
 
 ---
@@ -482,58 +482,58 @@ Explanation: In IAM policy evaluation, explicit Deny always takes precedence ove
 
 A) EBS gp3  
 B) EBS io2  
-C) Instance Store  
-D) EFS  
+C) EFS  
+D) Instance Store  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Instance Store is ephemeral storage that is deleted when the instance is stopped or terminated.
 
 ---
 
 **Question 5.** Correct way to share data between Lambda functions?
 
-A) Store in Lambda environment variables  
-B) Store in /tmp  
-C) Use external storage like DynamoDB, S3, ElastiCache  
-D) Store in Lambda memory  
+A) Use external storage like DynamoDB, S3, ElastiCache  
+B) Store in Lambda environment variables  
+C) Store in Lambda memory  
+D) Store in /tmp  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Data sharing between Lambda functions requires external storage like DynamoDB, S3, ElastiCache. Lambda memory is not shared between instances.
 
 ---
 
 **Question 6.** How to immediately invalidate cache in API Gateway?
 
-A) Redeploy API  
-B) Call cache deletion API  
-C) Request with Cache-Control: max-age=0 header  
-D) Set TTL to 0  
+A) Call cache deletion API  
+B) Set TTL to 0  
+C) Redeploy API  
+D) Request with Cache-Control: max-age=0 header  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Include `Cache-Control: max-age=0` header to force API Gateway to fetch latest response from backend.
 
 ---
 
 **Question 7.** Where are Lambda Layer files stored?
 
-A) /var/runtime  
-B) /opt  
-C) /tmp  
-D) /var/task  
+A) /tmp  
+B) /var/task  
+C) /var/runtime  
+D) /opt  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Lambda Layer files are mounted in `/opt` directory.
 
 ---
 
 **Question 8.** Correct way to access S3 cross-account?
 
-A) Create IAM user in target account  
-B) Use STS AssumeRole for target account role  
-C) Enable S3 public access  
-D) VPN connection  
+A) Use STS AssumeRole for target account role  
+B) Enable S3 public access  
+C) VPN connection  
+D) Create IAM user in target account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Use STS AssumeRole to assume target account role and access S3 with temporary credentials.
 
 ---

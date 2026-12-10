@@ -234,61 +234,61 @@ Now it is time for the real thing. Solve 8 questions. Tomorrow we reorganize the
 
 **Question 1.** A fintech company wants to detect credit card fraud in real time. 99.7% of transactions are legitimate, and the cost of missing fraud is very high. Which evaluation metric should take priority?
 
-A) Accuracy  
-B) Recall (with F1 and AUC-ROC as supplements)  
-C) RMSE  
+A) RMSE  
+B) Accuracy  
+C) Recall (with F1 and AUC-ROC as supplements)  
 D) R² coefficient of determination  
 
-**Answer: B**  
-Explanation: With extreme imbalance (99.7% legitimate) and a high cost of missing fraud, prioritize Recall, which minimizes false negatives, and look at overall balance with F1 and AUC. A gives 99.7% just by predicting "all legitimate," so it does not show fraud detection ability, and C and D are regression metrics, unsuitable for classification evaluation.
+**Answer: C**  
+Explanation: With extreme imbalance (99.7% legitimate) and a high cost of missing fraud, prioritize Recall, which minimizes false negatives, and look at overall balance with F1 and AUC. B gives 99.7% just by predicting "all legitimate," so it does not show fraud detection ability, and A and D are regression metrics, unsuitable for classification evaluation.
 
 ---
 
 **Question 2.** There are per-store demand forecasting XGBoost models for 2,000 stores nationwide. Each model is invoked only a few times a day, and the cost of 2,000 endpoints is a burden. What is the most cost-effective deployment?
 
-A) A separate real-time endpoint per store  
-B) Multi-model endpoint (MME)  
+A) Multi-model endpoint (MME)  
+B) A separate real-time endpoint per store  
 C) Multi-container endpoint (MCE)  
 D) An inference pipeline bundling the 2,000  
 
-**Answer: B**  
-Explanation: "A very large number of models of the same framework (XGBoost) with low individual invocation frequency" is exactly the condition for MME, which dynamically loads and shares models on a small number of instances to greatly lower cost. A makes cost explode with 2,000 endpoints, C is for a few models of different frameworks, and D is a sequential preprocessing→inference chain, unrelated to serving many models.
+**Answer: A**  
+Explanation: "A very large number of models of the same framework (XGBoost) with low individual invocation frequency" is exactly the condition for MME, which dynamically loads and shares models on a small number of instances to greatly lower cost. B makes cost explode with 2,000 endpoints, C is for a few models of different frameworks, and D is a sequential preprocessing→inference chain, unrelated to serving many models.
 
 ---
 
 **Question 3.** A medical imaging model receives a 250 MB image per individual request and runs inference for about 8 minutes, and the result is retrieved from S3 after completion. What is the most appropriate inference option?
 
-A) Real-time endpoint  
-B) Serverless inference  
-C) Asynchronous inference  
+A) Serverless inference  
+B) Asynchronous inference  
+C) Real-time endpoint  
 D) Batch Transform  
 
-**Answer: C**  
-Explanation: A 250 MB payload and 8 minutes of processing exceed the real-time/serverless limits (25 MB, 4 MB / 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 matches asynchronous inference (up to 1 GB and 60 minutes) exactly. A and B are eliminated by payload and time constraints, and D is a bulk method over an entire dataset, which differs from the "individual request" pattern.
+**Answer: B**  
+Explanation: A 250 MB payload and 8 minutes of processing exceed the real-time/serverless limits (25 MB, 4 MB / 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 matches asynchronous inference (up to 1 GB and 60 minutes) exactly. C and A are eliminated by payload and time constraints, and D is a bulk method over an entire dataset, which differs from the "individual request" pattern.
 
 ---
 
 **Question 4.** You train on regulated data, and the training container must access S3 and ECR without going through the internet and must block data exfiltration to the outside. What is the most appropriate setup?
 
-A) Only strengthen the IAM policy  
-B) Training inside the VPC + S3 and ECR VPC endpoints + network isolation (EnableNetworkIsolation)  
+A) Training inside the VPC + S3 and ECR VPC endpoints + network isolation (EnableNetworkIsolation)  
+B) Public subnet + security group  
 C) Apply only KMS encryption  
-D) Public subnet + security group  
+D) Only strengthen the IAM policy  
 
-**Answer: B**  
-Explanation: The combination of training inside the VPC + non-internet access via VPC endpoints + blocking outbound communication via network isolation satisfies the requirements exactly. A cannot provide network isolation through permissions alone, C is only encryption at rest and unrelated to the network, and D leaves public exposure, which contradicts the requirement to block exfiltration.
+**Answer: A**  
+Explanation: The combination of training inside the VPC + non-internet access via VPC endpoints + blocking outbound communication via network isolation satisfies the requirements exactly. D cannot provide network isolation through permissions alone, C is only encryption at rest and unrelated to the network, and B leaves public exposure, which contradicts the requirement to block exfiltration.
 
 ---
 
 **Question 5.** A data scientist wants to visually explore and clean an S3 dataset with almost no code, apply missing-value imputation and encoding, and then export that flow into a training pipeline. What is the most appropriate tool?
 
-A) Amazon EMR (hand-coding Spark)  
-B) SageMaker Data Wrangler  
-C) Amazon Athena  
-D) AWS Lambda  
+A) SageMaker Data Wrangler  
+B) AWS Lambda  
+C) Amazon EMR (hand-coding Spark)  
+D) Amazon Athena  
 
-**Answer: B**  
-Explanation: Data Wrangler performs data exploration, cleaning, and feature transformation without code through a visual interface and can export the flow to a processing job or pipeline, matching the requirements. A requires hand-coding Spark, C is a SQL analytics query tool, and D is general-purpose function execution with no visual data preparation features.
+**Answer: A**  
+Explanation: Data Wrangler performs data exploration, cleaning, and feature transformation without code through a visual interface and can export the flow to a processing job or pipeline, matching the requirements. C requires hand-coding Spark, D is a SQL analytics query tool, and B is general-purpose function execution with no visual data preparation features.
 
 ---
 
@@ -307,23 +307,23 @@ Explanation: Monitoring prediction performance degradation (against the truth) r
 **Question 7.** You want to forecast demand for the next 30 days from multivariate time series sales data. Which SageMaker built-in algorithm is best suited to learning the patterns of multiple related time series together?
 
 A) Linear Learner  
-B) DeepAR  
+B) Random Cut Forest  
 C) K-Means  
-D) Random Cut Forest  
+D) DeepAR  
 
-**Answer: B**  
-Explanation: DeepAR is a built-in algorithm specialized in learning multiple related time series together to forecast future intervals, and it is suitable for multivariate demand forecasting. A is simple regression and cannot capture time series structure, C is clustering, and D is an anomaly detection algorithm, differing from the forecasting purpose.
+**Answer: D**  
+Explanation: DeepAR is a built-in algorithm specialized in learning multiple related time series together to forecast future intervals, and it is suitable for multivariate demand forecasting. A is simple regression and cannot capture time series structure, C is clustering, and B is an anomaly detection algorithm, differing from the forecasting purpose.
 
 ---
 
 **Question 8.** Whenever new training data arrives in S3, you want to automatically perform retrain → evaluate → (if criteria are met) register, and manage model versions and approval status. What is the most appropriate combination?
 
-A) Repeat only a single training job with cron  
-B) EventBridge trigger → SageMaker Pipeline (ConditionStep) → Model Registry registration/approval  
-C) A person runs a notebook manually  
-D) Model Monitor performs retraining directly  
+A) EventBridge trigger → SageMaker Pipeline (ConditionStep) → Model Registry registration/approval  
+B) A person runs a notebook manually  
+C) Model Monitor performs retraining directly  
+D) Repeat only a single training job with cron  
 
-**Answer: B**  
-Explanation: EventBridge starts the Pipeline from the S3 event, and the ConditionStep registers and manages approval in the Model Registry only when the evaluation criteria are met; this is the standard pattern for automatic-retraining MLOps. A has no evaluation, conditions, or version management, C is not automation, and D is inappropriate because Model Monitor is not the entity that runs retraining.
+**Answer: A**  
+Explanation: EventBridge starts the Pipeline from the S3 event, and the ConditionStep registers and manages approval in the Model Registry only when the evaluation criteria are met; this is the standard pattern for automatic-retraining MLOps. D has no evaluation, conditions, or version management, B is not automation, and C is inappropriate because Model Monitor is not the entity that runs retraining.
 
 ---

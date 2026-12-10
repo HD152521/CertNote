@@ -61,12 +61,12 @@
 
 **Question 1.** When work exceeds a single session's lifetime, what is the right direction for a solution?
 
-A) Enlarge the context window as much as possible and finish within one session  
-B) Design a structure that hands state over between sessions (checkpoint and resume)  
-C) Give up on the work and accept only shorter requirements  
-D) Remove timeouts entirely so that sessions never break  
+A) Remove timeouts entirely so that sessions never break  
+B) Give up on the work and accept only shorter requirements  
+C) Design a structure that hands state over between sessions (checkpoint and resume)  
+D) Enlarge the context window as much as possible and finish within one session  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The limit of a session's lifetime isn't solved by enlarging the context window. You must design a structure that leaves the state needed between sessions as a checkpoint and resumes from it.
 
 ---
@@ -74,9 +74,9 @@ Explanation: The limit of a session's lifetime isn't solved by enlarging the con
 **Question 2.** What is the benefit of designing the agent loop (brain) and the execution environment (hands) separately?
 
 A) What to put in the checkpoint becomes clear, and the execution environment can be scaled independently  
-B) Separating the two roles completely eliminates non-determinism  
-C) Separation removes the need for idempotency design  
-D) Separation only makes the design more complex and has no real benefit  
+B) Separation removes the need for idempotency design  
+C) Separation only makes the design more complex and has no real benefit  
+D) Separating the two roles completely eliminates non-determinism  
 
 **Answer: A**  
 Explanation: Separating the brain and hands makes clear what goes in the checkpoint (the brain's progress and the hands' outputs), and it also brings the operational advantage of scaling the execution environment independently.
@@ -85,12 +85,12 @@ Explanation: Separating the brain and hands makes clear what goes in the checkpo
 
 **Question 3.** What is the biggest risk of "re-running from the beginning" after a session breaks?
 
-A) Execution speed always gets slower  
-B) If idempotency was not designed, the same task (for example, sending an email) can be executed twice  
-C) Cost is always cut in half  
-D) The context window grows automatically  
+A) Cost is always cut in half  
+B) The context window grows automatically  
+C) If idempotency was not designed, the same task (for example, sending an email) can be executed twice  
+D) Execution speed always gets slower  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Re-running from the beginning can repeat even the parts already completed. Without idempotency, side effects such as duplicate emails accumulate.
 
 ---

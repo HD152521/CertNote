@@ -232,13 +232,13 @@ Access Analyzer는 두 가지를 한다. 첫째, **외부 접근 발견**(Extern
 
 **문제 1.** 외부 SaaS 모니터링 도구가 내 AWS 계정의 CloudWatch 로그를 읽으려 한다. Confused Deputy 공격을 막기 위한 가장 적절한 조치는?
 
-A) Access Key를 SaaS에 제공
-B) Cross-Account Role + External ID 조건 추가
-C) root 자격 증명을 공유
-D) S3 Public 액세스 허용
+A) S3 Public 액세스 허용
+B) Access Key를 SaaS에 제공
+C) Cross-Account Role + External ID 조건 추가
+D) root 자격 증명을 공유
 
-**정답: B**
-해설: SaaS 통합의 보안 표준. External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 막는다. A는 키 회전 문제, C는 보안 사고로 직행, D는 무관한 답이다. 반면 AWS 서비스 principal(SNS → Lambda 등)이 위임 호출자인 경우에는 External ID가 아니라 `aws:SourceArn`/`aws:SourceAccount` 조건이 표준이다.
+**정답: C**
+해설: SaaS 통합의 보안 표준. External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 막는다. B는 키 회전 문제, D는 보안 사고로 직행, A는 무관한 답이다. 반면 AWS 서비스 principal(SNS → Lambda 등)이 위임 호출자인 경우에는 External ID가 아니라 `aws:SourceArn`/`aws:SourceAccount` 조건이 표준이다.
 
 ---
 
@@ -256,13 +256,13 @@ D) Organizations SCP만 사용
 
 **문제 3.** GitHub Actions에서 AWS에 배포할 때 가장 안전한 자격 증명 방식은?
 
-A) IAM User Access Key를 Secret으로 저장
-B) OIDC 페더레이션으로 Role을 임시로 빌림
-C) root Access Key 사용
-D) EC2를 띄워 SSH 키로 배포
+A) EC2를 띄워 SSH 키로 배포
+B) IAM User Access Key를 Secret으로 저장
+C) OIDC 페더레이션으로 Role을 임시로 빌림
+D) root Access Key 사용
 
-**정답: B**
-해설: OIDC 페더레이션은 GitHub에서 발급한 단명 토큰으로 AWS Role을 빌리는 방식. 장기 자격 증명이 없으므로 노출 위험이 0이다. A는 Travis CI 침해 사례처럼 Secret이 유출되면 키도 같이 새는 구조. C와 D는 보안 베스트 프랙티스 위반. Trust Policy의 `sub` claim 제한으로 repo·branch 단위까지 좁힐 수 있어 권한 분리도 정밀하게 된다. 시험뿐만 아니라 SOC 2·ISO 27001 같은 컴플라이언스 감사에서도 OIDC가 표준 요구사항으로 굳어지는 중이다.
+**정답: C**
+해설: OIDC 페더레이션은 GitHub에서 발급한 단명 토큰으로 AWS Role을 빌리는 방식. 장기 자격 증명이 없으므로 노출 위험이 0이다. B는 Travis CI 침해 사례처럼 Secret이 유출되면 키도 같이 새는 구조. D와 A는 보안 베스트 프랙티스 위반. Trust Policy의 `sub` claim 제한으로 repo·branch 단위까지 좁힐 수 있어 권한 분리도 정밀하게 된다. 시험뿐만 아니라 SOC 2·ISO 27001 같은 컴플라이언스 감사에서도 OIDC가 표준 요구사항으로 굳어지는 중이다.
 
 ---
 
@@ -280,24 +280,24 @@ D) Organizations 가입이 필수
 
 **문제 5.** ABAC의 가장 큰 장점은?
 
-A) 정책 수가 사용자 수에 비례해 증가
-B) 사용자·리소스 태그로 동적 접근 제어, 정책 수가 일정하게 유지
-C) 모든 권한을 단일 Role에 통합
-D) MFA를 자동으로 활성화
+A) MFA를 자동으로 활성화
+B) 모든 권한을 단일 Role에 통합
+C) 정책 수가 사용자 수에 비례해 증가
+D) 사용자·리소스 태그로 동적 접근 제어, 정책 수가 일정하게 유지
 
-**정답: B**
+**정답: D**
 해설: ABAC는 NIST SP 800-162 표준 모델로, 태그 같은 속성을 매칭해 권한을 결정하므로 사용자·프로젝트가 늘어도 정책 변경 없이 확장된다. 단점은 태깅 일관성 — 태그가 빠지면 권한이 누락된다. AWS Config Rules로 태그 부재를 모니터링하는 게 표준 보완책이다. 또 Service Catalog로 "태그 강제 부여된 리소스만 사용자 생성 가능"으로 묶는 것도 흔한 거버넌스 패턴이다.
 
 ---
 
 **문제 6.** 한 회사가 STS 글로벌 엔드포인트(`sts.amazonaws.com`)를 쓰고 있다. us-east-1에 장애가 발생하면?
 
-A) 영향 없음
-B) 다른 리전 워크로드의 신규 자격 증명 발급이 실패할 수 있음
-C) 모든 리전이 정상 동작
-D) STS는 장애가 발생하지 않음
+A) STS는 장애가 발생하지 않음
+B) 모든 리전이 정상 동작
+C) 영향 없음
+D) 다른 리전 워크로드의 신규 자격 증명 발급이 실패할 수 있음
 
-**정답: B**
+**정답: D**
 해설: 글로벌 엔드포인트는 us-east-1로 라우팅되므로 us-east-1 장애 시 신규 AssumeRole이 막힐 수 있다. 2017년 us-east-1 S3 장애 때 실제로 STS도 흔들렸다. 베스트 프랙티스는 리전 엔드포인트(`sts.ap-northeast-2.amazonaws.com`)를 명시적으로 쓰는 것이고, SDK 환경변수 `AWS_STS_REGIONAL_ENDPOINTS=regional`로 강제할 수 있다. 동일 패턴이 IAM(전역 컨트롤 플레인)에도 있어서, IAM 변경(정책 작성, 사용자 생성)은 us-east-1 장애에 영향을 받지만 이미 발급된 토큰의 검증(데이터 플레인)은 각 리전 독립이라 살아남는다.
 
 ---
@@ -305,9 +305,9 @@ D) STS는 장애가 발생하지 않음
 **문제 7.** KMS 키에 대한 권한 부여 시 옳은 것은?
 
 A) IAM 정책만 있으면 충분
-B) Key Policy가 권한 위임을 명시해야 IAM 정책이 효과를 가짐
+B) SCP만으로 충분
 C) Resource Policy만 있으면 됨
-D) SCP만으로 충분
+D) Key Policy가 권한 위임을 명시해야 IAM 정책이 효과를 가짐
 
-**정답: B**
+**정답: D**
 해설: KMS는 "key policy must allow"라는 독특한 모델. Key Policy에서 명시 위임하지 않으면 IAM 정책이 아무리 강해도 키를 못 쓴다. 이게 KMS가 다른 서비스와 가장 다른 점이고 시험 단골 함정이다. Day 8(KMS 심화)에서 이 모델을 자세히 다룬다. 이 설계는 의도된 것으로, 데이터 암호화 키가 IAM 관리자의 "관리 권한"만으로 부주의하게 열리지 않게 하려는 분리(separation of duties) 장치다. PCI-DSS, FIPS 140-2의 키 관리 요구사항과 직접 연결된다.

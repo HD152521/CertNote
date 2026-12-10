@@ -60,113 +60,113 @@ GuardDuty      Inspector   Macie      Access Analyzer       Config
 
 **문제 1.** GuardDuty가 프로덕션 EC2에서 `Backdoor:EC2/C&CActivity.B!DNS`(Severity 8.7)를 탐지했다. 사람 개입 없이 ①포렌식 증거 보존 ②네트워크 격리 ③운영팀 알림을 자동화하되, 공격자가 무엇을 했는지 조사할 수 있어야 한다. 올바른 자동 대응 순서는?
 
-A) 인스턴스를 즉시 종료해 C2 통신을 끊고 SNS로 운영팀에 알림 — 위협 확산을 최우선 차단
+A) EventBridge(severity≥7 + type prefix 필터) → SSM Runbook: EBS 스냅샷(먼저) → 격리 SG로 교체(종료 아님) → incident-id 태그 → SNS 알림
 
-B) EventBridge(severity≥7 + type prefix 필터) → SSM Runbook: EBS 스냅샷(먼저) → 격리 SG로 교체(종료 아님) → incident-id 태그 → SNS 알림
+B) Lambda로 인스턴스를 재부팅해 악성 프로세스를 종료한 뒤 스냅샷을 떠 증거를 보존하고 알림
 
-C) Lambda로 인스턴스를 재부팅해 악성 프로세스를 종료한 뒤 스냅샷을 떠 증거를 보존하고 알림
+C) Custom Action으로 운영자 수동 승인을 받은 뒤 스냅샷·격리를 실행해 오탐 피해를 방지
 
-D) Custom Action으로 운영자 수동 승인을 받은 뒤 스냅샷·격리를 실행해 오탐 피해를 방지
+D) 인스턴스를 즉시 종료해 C2 통신을 끊고 SNS로 운영팀에 알림 — 위협 확산을 최우선 차단
 
-**정답: B**
+**정답: A**
 
-해설: 포렌식 증거 보존을 위해 EBS 스냅샷을 가장 먼저 떠야 한다 — 종료·오염 후엔 메모리·디스크 상태가 사라진다. "격리"는 인스턴스 종료가 아니라 격리 SG(모든 아웃바운드 차단 + 포렌식 점프박스 인바운드만 허용)로 C2 통신만 끊고 조사자 접근은 남기는 것이다. 즉시 종료(A)·재부팅(C)은 증거 인멸이고, "사람 개입 없이"라 했으므로 수동 승인(D)은 요구에 어긋난다. EventBridge가 severity·type을 필터해 SSM Runbook을 호출하는 게 표준이다.
+해설: 포렌식 증거 보존을 위해 EBS 스냅샷을 가장 먼저 떠야 한다 — 종료·오염 후엔 메모리·디스크 상태가 사라진다. "격리"는 인스턴스 종료가 아니라 격리 SG(모든 아웃바운드 차단 + 포렌식 점프박스 인바운드만 허용)로 C2 통신만 끊고 조사자 접근은 남기는 것이다. 즉시 종료(D)·재부팅(B)은 증거 인멸이고, "사람 개입 없이"라 했으므로 수동 승인(C)은 요구에 어긋난다. EventBridge가 severity·type을 필터해 SSM Runbook을 호출하는 게 표준이다.
 
 ---
 
 **문제 2.** 50개 계정 × 3개 리전 조직에서 모든 계정·리전의 보안 Finding을 Audit 계정 한 화면에서 보려 한다. 올바른 설정 조합은?
 
-A) Delegated Administrator만 설정해 50개 계정을 Audit 계정으로 통합(리전은 대표 리전 하나만 사용)
+A) 각 계정·리전 콘솔을 일일이 확인하되 CloudWatch 대시보드로 Finding 수만 집계해 모니터링
 
-B) Region Aggregator만 설정해 3개 리전을 한 리전으로 통합(계정은 멤버 초대로 개별 연결)
+B) Delegated Administrator만 설정해 50개 계정을 Audit 계정으로 통합(리전은 대표 리전 하나만 사용)
 
-C) Delegated Administrator(50개 계정 통합) + Cross-Region Aggregation(3개 리전 통합)을 함께 설정
+C) Region Aggregator만 설정해 3개 리전을 한 리전으로 통합(계정은 멤버 초대로 개별 연결)
 
-D) 각 계정·리전 콘솔을 일일이 확인하되 CloudWatch 대시보드로 Finding 수만 집계해 모니터링
+D) Delegated Administrator(50개 계정 통합) + Cross-Region Aggregation(3개 리전 통합)을 함께 설정
 
-**정답: C**
+**정답: D**
 
-해설: 멀티 계정과 멀티 리전은 직교하는 두 축이다. Delegated Administrator는 계정 차원 통합, Region Aggregator는 리전 차원 통합이다. 50개 계정 × 3개 리전이면 둘 다 필요하다 — 하나만 설정하면(A·B) 나머지 축은 통합되지 않는다. 수동 확인(D)은 비현실적이다. 이 직교성을 구분하는 게 핵심이다.
+해설: 멀티 계정과 멀티 리전은 직교하는 두 축이다. Delegated Administrator는 계정 차원 통합, Region Aggregator는 리전 차원 통합이다. 50개 계정 × 3개 리전이면 둘 다 필요하다 — 하나만 설정하면(B·C) 나머지 축은 통합되지 않는다. 수동 확인(A)은 비현실적이다. 이 직교성을 구분하는 게 핵심이다.
 
 ---
 
 **문제 3.** FSBP 표준의 S3.1(퍼블릭 액세스 차단) 컨트롤이 FAILED인 버킷을 사람 없이 즉시 비공개로 교정하려 한다. 올바른 구현은?
 
-A) Security Hub Automation Rule에 S3.1 FAILED 매칭 조건을 걸어 버킷을 비공개로 자동 수정
+A) Suppression Rule로 S3.1 FAILED Finding을 숨겨 노이즈를 줄이고 정기 리뷰에서 일괄 교정
 
 B) EventBridge(`Security Hub Findings - Imported`, GeneratorId prefix S3.1, Compliance FAILED) → Lambda가 Block Public Access 강제
 
 C) Custom Action을 만들어 운영자가 콘솔에서 해당 Finding을 선택해 비공개 처리 트리거
 
-D) Suppression Rule로 S3.1 FAILED Finding을 숨겨 노이즈를 줄이고 정기 리뷰에서 일괄 교정
+D) Security Hub Automation Rule에 S3.1 FAILED 매칭 조건을 걸어 버킷을 비공개로 자동 수정
 
 **정답: B**
 
-해설: 실제 리소스 수정은 EventBridge(`Findings - Imported`)로 Finding을 받아 Lambda/SSM이 처리해야 한다. Automation Rule(A)은 Finding의 필드만 갱신할 뿐 실제 리소스를 고치지 못한다 — 이게 핵심 함정이다. Custom Action(C)은 사람 트리거라 "사람 없이"에 어긋나고, Suppression(D)은 문제를 숨길 뿐 교정하지 않는다. "Lambda 없이 억제·라벨링"은 Automation Rule, "실제 리소스 수정"은 EventBridge+Lambda/SSM이다.
+해설: 실제 리소스 수정은 EventBridge(`Findings - Imported`)로 Finding을 받아 Lambda/SSM이 처리해야 한다. Automation Rule(D)은 Finding의 필드만 갱신할 뿐 실제 리소스를 고치지 못한다 — 이게 핵심 함정이다. Custom Action(C)은 사람 트리거라 "사람 없이"에 어긋나고, Suppression(A)은 문제를 숨길 뿐 교정하지 않는다. "Lambda 없이 억제·라벨링"은 Automation Rule, "실제 리소스 수정"은 EventBridge+Lambda/SSM이다.
 
 ---
 
 **문제 4.** PCI DSS·NIST 800-53 컴플라이언스 규칙 묶음을 조직 전체(OU)에 일괄 배포하고, 위반 시 자동 수정도 함께 걸려 한다. 올바른 도구는?
 
-A) 각 계정에 PCI·NIST 대응 Config Rule을 하나씩 수동 생성하고 Remediation도 개별 연결
+A) Conformance Pack(Config Rule + Remediation 묶음)을 내부 StackSets 흐름으로 OU 배포
 
-B) Conformance Pack(Config Rule + Remediation 묶음)을 내부 StackSets 흐름으로 OU 배포
+B) 각 계정에 PCI·NIST 대응 Config Rule을 하나씩 수동 생성하고 Remediation도 개별 연결
 
 C) Security Hub의 PCI/NIST Standards만 활성화해 컨트롤 평가를 조직 전체에 적용
 
 D) Audit Manager의 PCI·NIST Framework를 배포해 컨트롤 평가와 위반 자동 수정을 수행
 
-**정답: B**
+**정답: A**
 
-해설: Conformance Pack은 여러 Config Rule과 Remediation을 YAML로 묶어 내부적으로 CloudFormation StackSets를 통해 OU 전체에 배포한다. 사전 정의 팩(PCI/NIST/HIPAA/FedRAMP)을 제공한다. 수동 생성(A)은 비현실적이고, Security Hub Standards(C)는 평가·통합 대시보드이지 Remediation 포함 묶음 배포 단위가 아니며, Audit Manager(D)는 감사 증거 수집으로 역할이 다르다.
+해설: Conformance Pack은 여러 Config Rule과 Remediation을 YAML로 묶어 내부적으로 CloudFormation StackSets를 통해 OU 전체에 배포한다. 사전 정의 팩(PCI/NIST/HIPAA/FedRAMP)을 제공한다. 수동 생성(B)은 비현실적이고, Security Hub Standards(C)는 평가·통합 대시보드이지 Remediation 포함 묶음 배포 단위가 아니며, Audit Manager(D)는 감사 증거 수집으로 역할이 다르다.
 
 ---
 
 **문제 5.** 자동 Remediation을 켰는데 같은 리소스가 끊임없이 수정-재위반(flapping)하며 API 스로틀과 비용 폭증이 발생한다. 원인 진단과 안전장치는?
 
-A) 자동 교정이 동작 중인 정상 상태이므로 무시하고 스로틀 한도만 상향 요청해 비용을 수용
+A) 외부 프로세스가 계속 리소스를 NON_COMPLIANT로 되돌림 + MaximumAutomaticAttempts 미설정이 원인 — MaximumAutomaticAttempts·RetryAttemptSeconds로 재시도 제한, 정당한 예외엔 제외 태그
 
-B) 외부 프로세스가 계속 리소스를 NON_COMPLIANT로 되돌림 + MaximumAutomaticAttempts 미설정이 원인 — MaximumAutomaticAttempts·RetryAttemptSeconds로 재시도 제한, 정당한 예외엔 제외 태그
+B) 해당 Config Rule의 자동 Remediation을 끄고 위반 리소스를 수동으로 일괄 교정
 
-C) 해당 Config Rule의 자동 Remediation을 끄고 위반 리소스를 수동으로 일괄 교정
+C) 자동 교정이 동작 중인 정상 상태이므로 무시하고 스로틀 한도만 상향 요청해 비용을 수용
 
 D) flapping이 적은 다른 리전으로 워크로드를 옮겨 API 스로틀 압박을 분산
 
-**정답: B**
+**정답: A**
 
-해설: 어떤 외부 자동화가 계속 리소스를 위반 상태로 되돌리면 Config가 무한 수정을 시도해 flapping이 발생한다. MaximumAutomaticAttempts·RetryAttemptSeconds가 루프를 끊는 안전장치다. 정당한 리소스(의도된 퍼블릭 버킷 등)는 제외 태그를 두거나 파괴적 수정은 Automatic:false로 사람 승인을 끼운다. Config 비활성화(C)·리전 변경(D)은 근본 해결이 아니다.
+해설: 어떤 외부 자동화가 계속 리소스를 위반 상태로 되돌리면 Config가 무한 수정을 시도해 flapping이 발생한다. MaximumAutomaticAttempts·RetryAttemptSeconds가 루프를 끊는 안전장치다. 정당한 리소스(의도된 퍼블릭 버킷 등)는 제외 태그를 두거나 파괴적 수정은 Automatic:false로 사람 승인을 끼운다. Config 비활성화(B)·리전 변경(D)은 근본 해결이 아니다.
 
 ---
 
 **문제 6.** ECR에 컨테이너 이미지를 푸시할 때 OS 패키지뿐 아니라 npm/pip 의존성의 CVE까지 자동 스캔하고, 새 CVE가 공개되면 이미 푸시된 이미지를 자동 재평가하려 한다. 올바른 선택은?
 
-A) Macie Discovery Job으로 ECR 이미지 레이어를 스캔해 의존성 취약점과 민감 데이터를 함께 탐지
+A) GuardDuty Malware Protection으로 이미지 내 악성코드와 패키지 CVE를 런타임에 탐지
 
-B) Inspector v2 ECR Enhanced Scanning — OS+언어 의존성 CVE 스캔 + 신규 CVE 시 지속 재평가, Finding은 Security Hub 통합
+B) Config Rule로 ECR 리포지토리의 스캔 설정 준수 여부를 평가하고 미스캔 이미지를 탐지
 
-C) GuardDuty Malware Protection으로 이미지 내 악성코드와 패키지 CVE를 런타임에 탐지
+C) Macie Discovery Job으로 ECR 이미지 레이어를 스캔해 의존성 취약점과 민감 데이터를 함께 탐지
 
-D) Config Rule로 ECR 리포지토리의 스캔 설정 준수 여부를 평가하고 미스캔 이미지를 탐지
+D) Inspector v2 ECR Enhanced Scanning — OS+언어 의존성 CVE 스캔 + 신규 CVE 시 지속 재평가, Finding은 Security Hub 통합
 
-**정답: B**
+**정답: D**
 
-해설: Inspector v2는 ECR 컨테이너 이미지를 OS 패키지 + 언어 의존성(npm·pip·gem) CVE까지 스캔하고, 지속 모니터링으로 새 CVE 공개 시 이미 스캔한 이미지를 자동 재평가한다. Log4Shell 같은 사고에서 의존성 가시성이 핵심임을 보여준다. Macie(A)는 S3 민감 데이터, GuardDuty Malware Protection(C)은 EBS 멀웨어 스캔, Config(D)는 리소스 컴플라이언스로 CVE 스캔이 아니다.
+해설: Inspector v2는 ECR 컨테이너 이미지를 OS 패키지 + 언어 의존성(npm·pip·gem) CVE까지 스캔하고, 지속 모니터링으로 새 CVE 공개 시 이미 스캔한 이미지를 자동 재평가한다. Log4Shell 같은 사고에서 의존성 가시성이 핵심임을 보여준다. Macie(C)는 S3 민감 데이터, GuardDuty Malware Protection(A)은 EBS 멀웨어 스캔, Config(B)는 리소스 컴플라이언스로 CVE 스캔이 아니다.
 
 ---
 
 **문제 7.** S3 데이터 레이크(수백 TB)에서 카드번호·SSN을 자동 발견하되 비용을 통제하려 한다. 올바른 접근은?
 
-A) 매일 전체 버킷을 정밀 Discovery Job으로 풀스캔해 누락 없이 카드번호·SSN을 탐지
+A) Macie 대신 S3 인벤토리 + Athena 정규식 쿼리로 민감 데이터를 저비용으로 직접 탐지
 
-B) Macie 자동 민감 데이터 발견(샘플링 기반 상시 모니터링, 저비용) + 신규/변경 객체만 점진 Discovery Job, Luhn 검증으로 오탐 감소
+B) 모든 객체를 EC2로 다운로드해 자체 정규식 스크립트로 카드번호·SSN을 수동 검사
 
-C) 모든 객체를 EC2로 다운로드해 자체 정규식 스크립트로 카드번호·SSN을 수동 검사
+C) Macie 자동 민감 데이터 발견(샘플링 기반 상시 모니터링, 저비용) + 신규/변경 객체만 점진 Discovery Job, Luhn 검증으로 오탐 감소
 
-D) Macie 대신 S3 인벤토리 + Athena 정규식 쿼리로 민감 데이터를 저비용으로 직접 탐지
+D) 매일 전체 버킷을 정밀 Discovery Job으로 풀스캔해 누락 없이 카드번호·SSN을 탐지
 
-**정답: B**
+**정답: C**
 
-해설: Macie는 객체당·스토리지 단위로 과금되므로 대규모 레이크에서 매일 풀스캔(A)은 비용이 폭증한다. 자동 민감 데이터 발견(샘플링 상시 모니터링, 저비용)과 정밀 Discovery Job(고비용)을 구분하고, 새/변경 객체만 점진 스캔하는 게 실무 패턴이다. Luhn 검증으로 카드번호 오탐을 줄인다. 수동 검사(C)는 비현실적, 비활성화(D)는 컴플라이언스 사각지대다.
+해설: Macie는 객체당·스토리지 단위로 과금되므로 대규모 레이크에서 매일 풀스캔(D)은 비용이 폭증한다. 자동 민감 데이터 발견(샘플링 상시 모니터링, 저비용)과 정밀 Discovery Job(고비용)을 구분하고, 새/변경 객체만 점진 스캔하는 게 실무 패턴이다. Luhn 검증으로 카드번호 오탐을 줄인다. 수동 검사(B)는 비현실적, 비활성화(A)는 컴플라이언스 사각지대다.
 
 ---
 
@@ -206,15 +206,15 @@ D) CloudTrail Lake에 감사 기간 활동을 SQL로 조회해 증거를 추출�
 
 A) 해당 IP를 Trusted IP List에 추가해 그 IP에 대한 Finding 생성 자체를 차단해 노이즈 제거
 
-B) Suppression Rule로 Finding은 생성·보존하되 콘솔/알림에서만 숨김
+B) 해당 IP를 Threat IP List에 추가해 명시적 추적 대상으로 두고 Finding을 별도 관리
 
-C) 해당 탐지 유형이 false positive가 잦으므로 GuardDuty의 그 탐지 항목을 비활성화
+C) Suppression Rule로 Finding은 생성·보존하되 콘솔/알림에서만 숨김
 
-D) 해당 IP를 Threat IP List에 추가해 명시적 추적 대상으로 두고 Finding을 별도 관리
+D) 해당 탐지 유형이 false positive가 잦으므로 GuardDuty의 그 탐지 항목을 비활성화
 
-**정답: B**
+**정답: C**
 
-해설: Trusted IP List(A)는 해당 IP의 Finding 생성 자체를 막아, 그 IP가 침해돼도 GuardDuty가 침묵하는 사각지대가 된다. Suppression Rule(B)은 Finding을 생성·보존하되 콘솔/알림에서만 숨기므로 사후 조사 데이터가 남는다. "false positive는 줄이되 감사 기록은 보존"이면 Suppression이 맞다. Threat IP List(D)는 오히려 적극 탐지용 악성 IP 목록이라 반대다.
+해설: Trusted IP List(A)는 해당 IP의 Finding 생성 자체를 막아, 그 IP가 침해돼도 GuardDuty가 침묵하는 사각지대가 된다. Suppression Rule(C)은 Finding을 생성·보존하되 콘솔/알림에서만 숨기므로 사후 조사 데이터가 남는다. "false positive는 줄이되 감사 기록은 보존"이면 Suppression이 맞다. Threat IP List(B)는 오히려 적극 탐지용 악성 IP 목록이라 반대다.
 
 ---
 
@@ -222,15 +222,15 @@ D) 해당 IP를 Threat IP List에 추가해 명시적 추적 대상으로 두고
 
 A) Automation Rule을 만들어 조건 매칭 시 `Findings - Imported` 흐름으로 SSM/Lambda 자동 트리거
 
-B) Custom Action 생성 → 운영자 선택 트리거 → `Security Hub Findings - Custom Action` 이벤트 → EventBridge → SSM/Lambda
+B) Insight로 Finding을 그룹화하고 임계 초과 시 자동으로 대응 워크플로를 실행
 
-C) Conformance Pack의 Remediation을 연결해 해당 Finding 유형을 운영자 판단 후 일괄 수정
+C) Custom Action 생성 → 운영자 선택 트리거 → `Security Hub Findings - Custom Action` 이벤트 → EventBridge → SSM/Lambda
 
-D) Insight로 Finding을 그룹화하고 임계 초과 시 자동으로 대응 워크플로를 실행
+D) Conformance Pack의 Remediation을 연결해 해당 Finding 유형을 운영자 판단 후 일괄 수정
 
-**정답: B**
+**정답: C**
 
-해설: Custom Action은 운영자가 콘솔에서 Finding을 선택해 수동 트리거하는 human-in-the-loop 방식으로, 트리거 시 `Security Hub Findings - Custom Action` 이벤트가 EventBridge로 발행되어 SSM/Lambda를 호출한다. 파괴적·비가역적 작업에 사람 승인을 끼우는 데 적합하다. `Findings - Imported`(A의 이벤트)는 사람을 거치지 않는 모든 신규 Finding 자동 흐름용이다. Conformance Pack(C)·Insight(D)는 트리거 메커니즘이 아니다.
+해설: Custom Action은 운영자가 콘솔에서 Finding을 선택해 수동 트리거하는 human-in-the-loop 방식으로, 트리거 시 `Security Hub Findings - Custom Action` 이벤트가 EventBridge로 발행되어 SSM/Lambda를 호출한다. 파괴적·비가역적 작업에 사람 승인을 끼우는 데 적합하다. `Findings - Imported`(A의 이벤트)는 사람을 거치지 않는 모든 신규 Finding 자동 흐름용이다. Conformance Pack(D)·Insight(B)는 트리거 메커니즘이 아니다.
 
 ---
 

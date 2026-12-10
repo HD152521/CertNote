@@ -243,60 +243,60 @@ Tomorrow we set our real-exam pace with 8 comprehensive scenario questions that 
 
 **Question 1.** You want to automatically detect whether the input data distribution of a production classification endpoint drifts from training time over time (covariate drift) and receive an alert on violations. What is the most appropriate choice?
 
-A) Run SageMaker Clarify on its own  
-B) SageMaker Model Monitor — Data Quality monitor + CloudWatch alarm  
-C) CloudTrail log analysis  
+A) SageMaker Model Monitor — Data Quality monitor + CloudWatch alarm  
+B) CloudTrail log analysis  
+C) Run SageMaker Clarify on its own  
 D) Redeploy the endpoint every week  
 
-**Answer: B**  
-Explanation: The Model Monitor Data Quality monitor periodically compares the training-time baseline statistics with production input data, detects distribution change (covariate drift), and sends an alert to CloudWatch on violations. A is a one-off bias and explanation analysis, C is an API audit log and unrelated to data distribution, and D is an inefficient approach of blindly redeploying without detection.
+**Answer: A**  
+Explanation: The Model Monitor Data Quality monitor periodically compares the training-time baseline statistics with production input data, detects distribution change (covariate drift), and sends an alert to CloudWatch on violations. C is a one-off bias and explanation analysis, B is an API audit log and unrelated to data distribution, and D is an inefficient approach of blindly redeploying without detection.
 
 ---
 
 **Question 2.** Whenever new training data arrives in S3, you want to automatically run data processing → training → evaluation → (if the accuracy criterion is met) model registration. What is the most appropriate setup?
 
-A) A person manually runs a notebook each time  
-B) An EventBridge rule triggers a SageMaker Pipeline, and a ConditionStep in the pipeline registers to the Model Registry when the criterion is met  
-C) Repeat only a single training job with cron  
+A) Repeat only a single training job with cron  
+B) A person manually runs a notebook each time  
+C) An EventBridge rule triggers a SageMaker Pipeline, and a ConditionStep in the pipeline registers to the Model Registry when the criterion is met  
 D) Trigger training with Model Monitor  
 
-**Answer: B**  
-Explanation: The standard MLOps automation pattern is for EventBridge to start the Pipeline from the S3 event and for the Pipeline's ConditionStep to gate registration in the Model Registry only when evaluation accuracy exceeds the criterion. A is not automation, C lacks evaluation, condition, and registration steps, and D is inappropriate because Model Monitor is not meant to trigger training.
+**Answer: C**  
+Explanation: The standard MLOps automation pattern is for EventBridge to start the Pipeline from the S3 event and for the Pipeline's ConditionStep to gate registration in the Model Registry only when evaluation accuracy exceeds the criterion. B is not automation, A lacks evaluation, condition, and registration steps, and D is inappropriate because Model Monitor is not meant to trigger training.
 
 ---
 
 **Question 3.** In a regulated industry, a SageMaker training job processes sensitive data, and it must access S3 and ECR without going over the internet and block the container's external communication. What is the most appropriate setup?
 
-A) Deploy in a public subnet and configure only security groups  
-B) Training inside a VPC + VPC endpoints (PrivateLink) for S3 and ECR + network isolation (EnableNetworkIsolation)  
-C) Only strengthen IAM policies  
-D) Only apply encryption with a KMS key  
+A) Training inside a VPC + VPC endpoints (PrivateLink) for S3 and ECR + network isolation (EnableNetworkIsolation)  
+B) Deploy in a public subnet and configure only security groups  
+C) Only apply encryption with a KMS key  
+D) Only strengthen IAM policies  
 
-**Answer: B**  
-Explanation: Placing training inside the VPC, reaching S3 and ECR without the internet via VPC endpoints, and blocking the container's external communication with network isolation precisely meets the "no internet traversal + external communication blocked" requirement. A leaves public exposure, C is permission control only and doesn't isolate the network, and D is only encryption at rest and unrelated to network isolation.
+**Answer: A**  
+Explanation: Placing training inside the VPC, reaching S3 and ECR without the internet via VPC endpoints, and blocking the container's external communication with network isolation precisely meets the "no internet traversal + external communication blocked" requirement. B leaves public exposure, D is permission control only and doesn't isolate the network, and C is only encryption at rest and unrelated to network isolation.
 
 ---
 
 **Question 4.** In a security audit, you must find out "who deleted the production endpoint last month." What is the most appropriate service?
 
-A) Amazon CloudWatch metrics  
-B) AWS CloudTrail  
+A) AWS CloudTrail  
+B) SageMaker Clarify  
 C) SageMaker Model Monitor  
-D) SageMaker Clarify  
+D) Amazon CloudWatch metrics  
 
-**Answer: B**  
-Explanation: CloudTrail records AWS API calls, so you can audit who called the endpoint deletion (DeleteEndpoint) API, when, and with which credentials. A is for operational metrics and logs, not tracking who performed API actions, C is model drift monitoring, and D is bias and explainability analysis, all different from an audit purpose.
+**Answer: A**  
+Explanation: CloudTrail records AWS API calls, so you can audit who called the endpoint deletion (DeleteEndpoint) API, when, and with which credentials. D is for operational metrics and logs, not tracking who performed API actions, C is model drift monitoring, and B is bias and explainability analysis, all different from an audit purpose.
 
 ---
 
 **Question 5.** Which is the most accurate selection criterion between SageMaker Pipelines and AWS Step Functions?
 
-A) Pipelines is dedicated to non-ML workflows and Step Functions is dedicated to ML  
-B) Pipelines is specialized for SageMaker steps and integrates with lineage and the Model Registry, while Step Functions suits general-purpose orchestration that weaves together various services such as Lambda and Glue  
-C) The two are functionally identical, so either can be used  
-D) Step Functions cannot train models  
+A) Step Functions cannot train models  
+B) The two are functionally identical, so either can be used  
+C) Pipelines is dedicated to non-ML workflows and Step Functions is dedicated to ML  
+D) Pipelines is specialized for SageMaker steps and integrates with lineage and the Model Registry, while Step Functions suits general-purpose orchestration that weaves together various services such as Lambda and Glue  
 
-**Answer: B**  
-Explanation: The selection criterion is that Pipelines is an ML-specific orchestrator specialized for SageMaker steps and lineage/Registry integration, while Step Functions suits general-purpose workflows weaving together various AWS services such as Lambda and Glue. A reverses the roles, C ignores the specialized vs. general-purpose difference, and D is factually wrong because Step Functions can call SageMaker training steps.
+**Answer: D**  
+Explanation: The selection criterion is that Pipelines is an ML-specific orchestrator specialized for SageMaker steps and lineage/Registry integration, while Step Functions suits general-purpose workflows weaving together various AWS services such as Lambda and Glue. C reverses the roles, B ignores the specialized vs. general-purpose difference, and A is factually wrong because Step Functions can call SageMaker training steps.
 
 ---

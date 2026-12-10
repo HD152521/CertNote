@@ -179,14 +179,14 @@ Next week we look at data security, IAM, KMS, and Secrets Manager - the security
 
 **Question 1.** A fintech company wants to run ① a security scan (Snyk) ② unit tests ③ lint **in parallel** for every code change, and requires all three to pass before moving to the next step. Which CodePipeline configuration is correct?
 
-A) Place the three tasks in separate stages and set up automatic transitions between each stage
-B) Put three actions in one stage and assign runOrder 1, 2, 3 to specify the dependency order
-C) Put all three actions in one stage with runOrder=1
-D) Separate the three tasks into separate pipelines and build a gate by aggregating completion with EventBridge
+A) Separate the three tasks into separate pipelines and build a gate by aggregating completion with EventBridge
+B) Put all three actions in one stage with runOrder=1
+C) Place the three tasks in separate stages and set up automatic transitions between each stage
+D) Put three actions in one stage and assign runOrder 1, 2, 3 to specify the dependency order
 
-**Answer: C**
+**Answer: B**
 
-Explanation: Actions with the same runOrder within the same stage run in parallel, and all must succeed for the stage itself to be treated as successful. A) Separate stages always run sequentially, so parallelism is impossible. B) Different runOrders run sequentially 1 → 2 → 3. D) Separate pipelines make it hard to build an integrated pass gate. The standard answer for "run multiple validations in parallel in one step" on the exam.
+Explanation: Actions with the same runOrder within the same stage run in parallel, and all must succeed for the stage itself to be treated as successful. C) Separate stages always run sequentially, so parallelism is impossible. D) Different runOrders run sequentially 1 → 2 → 3. A) Separate pipelines make it hard to build an integrated pass gate. The standard answer for "run multiple validations in parallel in one step" on the exam.
 
 ---
 
@@ -205,40 +205,40 @@ Explanation: The question is "hold 10% for 10 minutes then 100% in one step" + "
 
 **Question 3.** You want to deploy an ECS Fargate-based microservice with CodeDeploy Blue/Green. Which of the following is **NOT a required prerequisite**?
 
-A) Set the ECS service's deploymentController.type to CODE_DEPLOY
+A) Specify the TaskDefinition, LoadBalancerInfo, and ContainerName/ContainerPort in appspec.json (or appspec.yaml)
 B) Configure 2 ALB Target Groups (Production + Test) and two listeners (Production listener + Test listener)
-C) Specify the TaskDefinition, LoadBalancerInfo, and ContainerName/ContainerPort in appspec.json (or appspec.yaml)
+C) Set the ECS service's deploymentController.type to CODE_DEPLOY
 D) Add a CodeDeploy Agent sidecar to the container in the Fargate task definition and mount lifecycle hook scripts
 
 **Answer: D**
 
-Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. A/B/C are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
+Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. C/B/A are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
 
 ---
 
 **Question 4.** CodeBuild must connect to an Aurora cluster in a private subnet to run a DB migration. The current build runs in the default environment (an AWS managed VPC) and cannot reach Aurora. What is the most suitable fix?
 
-A) Change the Aurora cluster to public
-B) Switch the CodeBuild project to user VPC mode, specify appropriate subnets + security groups, and configure VPC Endpoints for ECR/S3/Secrets Manager
-C) Work around it through a Lambda function that CodeBuild calls
-D) Run the DB migration manually from an EC2 bastion
+A) Run the DB migration manually from an EC2 bastion
+B) Work around it through a Lambda function that CodeBuild calls
+C) Switch the CodeBuild project to user VPC mode, specify appropriate subnets + security groups, and configure VPC Endpoints for ECR/S3/Secrets Manager
+D) Change the Aurora cluster to public
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Default CodeBuild runs in an AWS managed VPC and cannot access the user's private resources. Switching to VPC mode creates an ENI in the specified subnet, enabling access to private resources. However, since internet outbound disappears, you must create VPC Endpoints for ECR pull, S3 artifacts, CloudWatch Logs send, Secrets Manager fetch, and so on. A) Public exposure is a security anti-pattern. C) The Lambda workaround is unnecessary complexity. D) Manual work violates the principle of automation. On the exam, when you see "CodeBuild accessing private resources," VPC mode + endpoints is the answer.
+Explanation: Default CodeBuild runs in an AWS managed VPC and cannot access the user's private resources. Switching to VPC mode creates an ENI in the specified subnet, enabling access to private resources. However, since internet outbound disappears, you must create VPC Endpoints for ECR pull, S3 artifacts, CloudWatch Logs send, Secrets Manager fetch, and so on. D) Public exposure is a security anti-pattern. B) The Lambda workaround is unnecessary complexity. A) Manual work violates the principle of automation. On the exam, when you see "CodeBuild accessing private resources," VPC mode + endpoints is the answer.
 
 ---
 
 **Question 5.** You are deploying a new version to a Beanstalk environment and need **zero downtime with the fastest possible rollback**, **production instance capacity must never decrease**, and **a temporary doubling of cost is acceptable**. What is the most suitable deployment strategy?
 
 A) Rolling
-B) Rolling with Additional Batch
-C) Immutable
+B) Immutable
+C) Rolling with Additional Batch
 D) All at once
 
-**Answer: C**
+**Answer: B**
 
-Explanation: The one that satisfies all of ① no downtime ② fast rollback ③ no capacity reduction ④ 2x cost allowed is Immutable. It brings up a whole new ASG, deploys v2, and swaps after validation. On failure, you just delete the new ASG and you are done (fast rollback). The existing ASG stays as it is throughout the deployment, so capacity is maintained. A) Rolling causes capacity reduction. B) Rolling with Additional Batch maintains capacity, but rollback is a redeployment and therefore slow. D) AllAtOnce has downtime. On the exam, when you see this bundle of 4 conditions, Immutable is the answer.
+Explanation: The one that satisfies all of ① no downtime ② fast rollback ③ no capacity reduction ④ 2x cost allowed is Immutable. It brings up a whole new ASG, deploys v2, and swaps after validation. On failure, you just delete the new ASG and you are done (fast rollback). The existing ASG stays as it is throughout the deployment, so capacity is maintained. A) Rolling causes capacity reduction. C) Rolling with Additional Batch maintains capacity, but rollback is a redeployment and therefore slow. D) AllAtOnce has downtime. On the exam, when you see this bundle of 4 conditions, Immutable is the answer.
 
 ---
 
@@ -258,66 +258,66 @@ Explanation: The canonical chain for cross-account deployment. A) The Source pip
 
 **Question 7.** You noticed that SQS messages are **intermittently processed twice** in a Beanstalk Worker environment. What are the cause and the fix?
 
-A) SQS is at-least-once delivery, so this is normal behavior, and the application must implement idempotency
-B) It is a bug in Beanstalk's SQS Daemon, so contact AWS Support
-C) The Auto Scaling Group has launched too many instances, so reduce the instance count
-D) Set the SQS visibility timeout to 0
+A) Set the SQS visibility timeout to 0
+B) The Auto Scaling Group has launched too many instances, so reduce the instance count
+C) It is a bug in Beanstalk's SQS Daemon, so contact AWS Support
+D) SQS is at-least-once delivery, so this is normal behavior, and the application must implement idempotency
 
-**Answer: A**
+**Answer: D**
 
-Explanation: An SQS Standard Queue uses an at-least-once delivery model, so the same message can be delivered more than once. Since the SQS Daemon in the Beanstalk Worker environment passes this straight to the application over HTTP, the application must implement duplicate-processing prevention (idempotency) by recording the message ID or deduplication ID in DynamoDB. This is the standard pattern for distributed systems. B) It is not an AWS bug. C) Unrelated to the instance count. D) A visibility timeout of 0 makes the message visible again immediately, causing even more duplicates. Switching to a FIFO queue is also one way, but because of the throughput limit (300 per second), most cases use the Standard + idempotency pattern.
+Explanation: An SQS Standard Queue uses an at-least-once delivery model, so the same message can be delivered more than once. Since the SQS Daemon in the Beanstalk Worker environment passes this straight to the application over HTTP, the application must implement duplicate-processing prevention (idempotency) by recording the message ID or deduplication ID in DynamoDB. This is the standard pattern for distributed systems. C) It is not an AWS bug. B) Unrelated to the instance count. A) A visibility timeout of 0 makes the message visible again immediately, causing even more duplicates. Switching to a FIFO queue is also one way, but because of the throughput limit (300 per second), most cases use the Standard + idempotency pattern.
 
 ---
 
 **Question 8.** Whenever a CodePipeline pipeline fails a production deployment, you want to **automatically create an incident ticket in JIRA**. What is the most suitable configuration?
 
-A) CodeStar Notifications → AWS Chatbot → a person registers it in JIRA from Slack
-B) EventBridge rule (detect FAILED state) → Lambda → call the JIRA REST API
-C) Query failure logs every 5 minutes in CloudWatch Logs Insights and register in JIRA
-D) Enable the JIRA integration option in the CodePipeline console
+A) Query failure logs every 5 minutes in CloudWatch Logs Insights and register in JIRA
+B) CodeStar Notifications → AWS Chatbot → a person registers it in JIRA from Slack
+C) Enable the JIRA integration option in the CodePipeline console
+D) EventBridge rule (detect FAILED state) → Lambda → call the JIRA REST API
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "Complex conditional automation" like automatic JIRA ticket creation uses the standard pattern of detecting state changes with an EventBridge rule and calling an external API with Lambda. A) requires manual work by a person. C) is very inefficient polling. D) There is no JIRA integration option in the console. CodeStar Notifications suits predefined channels such as Slack/Chime, and for integrating an arbitrary system like JIRA, EventBridge + Lambda is the answer.
+Explanation: "Complex conditional automation" like automatic JIRA ticket creation uses the standard pattern of detecting state changes with an EventBridge rule and calling an external API with Lambda. B) requires manual work by a person. A) is very inefficient polling. C) There is no JIRA integration option in the console. CodeStar Notifications suits predefined channels such as Slack/Chime, and for integrating an arbitrary system like JIRA, EventBridge + Lambda is the answer.
 
 ---
 
 **Question 9.** You want to **pass an `IMAGE_TAG` value determined dynamically during the build in CodeBuild to the CodeDeploy action in the next stage**. What is the suitable mechanism?
 
-A) Specify `IMAGE_TAG` in `env.exported-variables` of buildspec.yml → reference `#{BuildVariables.IMAGE_TAG}` in CodePipeline
-B) Define it statically in `env.variables` of buildspec.yml
-C) Store it in DynamoDB and look it up in the next stage
-D) Save it as a text file in S3 and download it in the next stage
+A) Define it statically in `env.variables` of buildspec.yml
+B) Specify `IMAGE_TAG` in `env.exported-variables` of buildspec.yml → reference `#{BuildVariables.IMAGE_TAG}` in CodePipeline
+C) Save it as a text file in S3 and download it in the next stage
+D) Store it in DynamoDB and look it up in the next stage
 
-**Answer: A**
+**Answer: B**
 
-Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. B) is a static value, so it cannot be determined dynamically. C/D) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
+Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. A) is a static value, so it cannot be determined dynamically. C/D) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
 
 ---
 
 **Question 10.** A CloudWatch Alarm `ErrorRate > 5%` fired on a fleet (100 instances) undergoing an In-Place deployment to EC2 with CodeDeploy. Which combination of settings is needed for automatic rollback to work?
 
-A) Register the alarm in the DeploymentGroup's AlarmConfiguration + include DEPLOYMENT_STOP_ON_ALARM in AutoRollbackConfiguration.Events
-B) Register the CodeDeploy stop API directly as a CloudWatch Alarm action
-C) Create a Lambda function that manually calls stop when the alarm fires
-D) Change the ASG's health check type to ELB
+A) Create a Lambda function that manually calls stop when the alarm fires
+B) Change the ASG's health check type to ELB
+C) Register the alarm in the DeploymentGroup's AlarmConfiguration + include DEPLOYMENT_STOP_ON_ALARM in AutoRollbackConfiguration.Events
+D) Register the CodeDeploy stop API directly as a CloudWatch Alarm action
 
-**Answer: A**
+**Answer: C**
 
-Explanation: CodeDeploy automatic rollback works only when both settings are enabled. ① The alarm to monitor must be registered in AlarmConfiguration so that CodeDeploy polls/subscribes to the alarm state ② `DEPLOYMENT_STOP_ON_ALARM` must be in AutoRollbackConfiguration.Events for an automatic rollback when the alarm fires. B) A CloudWatch Alarm directly supports only SNS/EC2 actions and cannot call the CodeDeploy API directly. C) Possible but inefficient and prone to race conditions. D) Unrelated. A staple answer for the "alarm during deployment → automatic rollback" scenario on the exam.
+Explanation: CodeDeploy automatic rollback works only when both settings are enabled. ① The alarm to monitor must be registered in AlarmConfiguration so that CodeDeploy polls/subscribes to the alarm state ② `DEPLOYMENT_STOP_ON_ALARM` must be in AutoRollbackConfiguration.Events for an automatic rollback when the alarm fires. D) A CloudWatch Alarm directly supports only SNS/EC2 actions and cannot call the CodeDeploy API directly. A) Possible but inefficient and prone to race conditions. B) Unrelated. A staple answer for the "alarm during deployment → automatic rollback" scenario on the exam.
 
 ---
 
 **Question 11.** A company uses an external RDS as the production DB for a Beanstalk environment. It injects the DB endpoint and password through environment variables, and wants to rotate the password automatically every 30 days while having the application automatically receive the new password. What is the most suitable configuration?
 
-A) Store the password in plaintext in `option_settings` of .ebextensions and update it manually on a regular basis
-B) Store the DB credentials in AWS Secrets Manager + enable automatic rotation, inject only the endpoint through an SSM Parameter Store reference in .ebextensions, and fetch the password from the application code with the Secrets Manager API
-C) Store the password file in an S3 bucket and have the instances download it periodically
+A) Store the DB credentials in AWS Secrets Manager + enable automatic rotation, inject only the endpoint through an SSM Parameter Store reference in .ebextensions, and fetch the password from the application code with the Secrets Manager API
+B) Store the password file in an S3 bucket and have the instances download it periodically
+C) Store the password in plaintext in `option_settings` of .ebextensions and update it manually on a regular basis
 D) Hardcode the password in EC2 user data
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Secrets Manager provides native automatic rotation (Lambda-based) for RDS/Aurora credentials. The application fetches the password in real time with the SDK, so it can use the new value immediately after a rotation. With .ebextensions you inject only the endpoint or the secret name, and the actual password is looked up dynamically in application code. A) Storing in plaintext violates security, and rotation is manual. C) An S3 file makes rotation hard to automate. D) Hardcoding makes rotation impossible. On the exam, when "automatic rotation" is the keyword, Secrets Manager is almost always the answer.
+Explanation: Secrets Manager provides native automatic rotation (Lambda-based) for RDS/Aurora credentials. The application fetches the password in real time with the SDK, so it can use the new value immediately after a rotation. With .ebextensions you inject only the endpoint or the secret name, and the actual password is looked up dynamically in application code. C) Storing in plaintext violates security, and rotation is manual. B) An S3 file makes rotation hard to automate. D) Hardcoding makes rotation impossible. On the exam, when "automatic rotation" is the keyword, Secrets Manager is almost always the answer.
 
 ---
 

@@ -18,15 +18,15 @@ Let's engrave the solving tips once more. (1) **Circle the qualifiers** such as 
 
 A) Publish a CDK Pipelines template in a Service Catalog Portfolio - developers self-serve, and the template is validated and standardized
 
-B) Each team freely configures Jenkins
+B) Replace the pipeline with Step Functions
 
 C) Enforce all standards with GitOps alone
 
-D) Replace the pipeline with Step Functions
+D) Each team freely configures Jenkins
 
 **Answer: A**
 
-Explanation: Service Catalog publishes validated templates (Products) as a Portfolio, satisfying "self-service + standards enforcement" (Golden Path) at the same time. Free Jenkins configuration (B) breaks the standards, GitOps alone (C) makes it hard to enforce governance over pipeline creation, and Step Functions (D) is an orchestration tool, not a standard pipeline catalog.
+Explanation: Service Catalog publishes validated templates (Products) as a Portfolio, satisfying "self-service + standards enforcement" (Golden Path) at the same time. Free Jenkins configuration (D) breaks the standards, GitOps alone (C) makes it hard to enforce governance over pipeline creation, and Step Functions (B) is an orchestration tool, not a standard pipeline catalog.
 
 ---
 
@@ -34,15 +34,15 @@ Explanation: Service Catalog publishes validated templates (Products) as a Portf
 
 A) IAM User access keys
 
-B) The Spoke's Cross-Account Deploy Role + a Customer Managed KMS Key for the artifact S3 bucket (key policy allows the Spoke to decrypt)
+B) VPC Peering
 
-C) VPC Peering
+C) The Spoke's Cross-Account Deploy Role + a Customer Managed KMS Key for the artifact S3 bucket (key policy allows the Spoke to decrypt)
 
 D) A Route 53 record
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A cross-account pipeline needs both (1) a Deploy Role in the Spoke that trusts Tooling and (2) **allowing the Spoke to decrypt in the key policy** of the KMS CMK that encrypts the artifacts. Forgetting KMS is the number 1 trap. IAM keys (A) are a static-key anti-pattern, and VPC Peering (C) and Route 53 (D) have nothing to do with deployment permissions.
+Explanation: A cross-account pipeline needs both (1) a Deploy Role in the Spoke that trusts Tooling and (2) **allowing the Spoke to decrypt in the key policy** of the KMS CMK that encrypts the artifacts. Forgetting KMS is the number 1 trap. IAM keys (A) are a static-key anti-pattern, and VPC Peering (B) and Route 53 (D) have nothing to do with deployment permissions.
 
 ---
 

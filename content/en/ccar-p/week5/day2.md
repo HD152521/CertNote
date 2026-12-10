@@ -73,34 +73,34 @@ Explanation: A trace records the steps and order a request passed through, so it
 
 **Question 2.** When using session and tool call logs for auditing, which of the following is NOT an item that must be included?
 
-A) The actor that initiated the request (user or service account)  
-B) The tool called, its input, and the resource accessed  
-C) The success or failure result and the failure type  
-D) The user's entire past search history (even what is unrelated to this request)  
+A) The success or failure result and the failure type  
+B) The actor that initiated the request (user or service account)  
+C) The user's entire past search history (even what is unrelated to this request)  
+D) The tool called, its input, and the resource accessed  
 
-**Answer: D**  
+**Answer: C**  
 Explanation: Auditing needs the actor, tool calls, resources accessed, and results. Including the user's entire past history, unrelated to this request, is excessive collection beyond the purpose of auditing.
 
 ---
 
 **Question 3.** What is the main risk of logging the raw text of prompts and responses?
 
-A) Storage space runs short  
-B) Sensitive data accumulates in the log store, and log stores often allow a wider range of access  
+A) Token usage increases  
+B) Storage space runs short  
 C) Response speed slows down  
-D) Token usage increases  
+D) Sensitive data accumulates in the log store, and log stores often allow a wider range of access  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If you log raw text as is, personal and confidential information remains in the log store, and since more people can access a log store than the original API, the exposure scope widens.
 
 ---
 
 **Question 4.** What is the main use of usage metrics (call count, latency, token usage, and so on)?
 
-A) Reconstructing a single individual event precisely  
-B) Looking at overall trends to decide on alarms, capacity planning, and cost trends  
-C) Masking sensitive data  
+A) Looking at overall trends to decide on alarms, capacity planning, and cost trends  
+B) Masking sensitive data  
+C) Reconstructing a single individual event precisely  
 D) Setting the retention period to match audit requirements  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Metrics are aggregated numbers, so rather than the details of individual events, they are used to watch trends and set alarms or plan capacity and cost.

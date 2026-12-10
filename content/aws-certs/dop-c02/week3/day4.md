@@ -326,59 +326,59 @@ cache:
 **문제 1.** CodeBuild VPC 모드에서 빌드가 "ENI creation failed" 오류로 실패한다. 원인으로 가장 가능성 높은 것은?
 
 A) buildspec.yml 문법 오류
-B) Service Role에 `ec2:CreateNetworkInterface` 권한 누락
-C) 잘못된 runtime-version 지정
-D) ARM 이미지를 x86 compute type으로 실행
+B) 잘못된 runtime-version 지정
+C) ARM 이미지를 x86 compute type으로 실행
+D) Service Role에 `ec2:CreateNetworkInterface` 권한 누락
 
-**정답: B**
+**정답: D**
 해설: VPC 모드에서 CodeBuild는 빌드 시작 시 지정된 서브넷에 ENI를 생성한다. 이를 위해 Service Role에 `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, `ec2:DeleteNetworkInterface` 등 EC2 네트워크 관련 권한이 필요하다. 이 권한이 없으면 ENI 생성 단계에서 실패한다.
 
 ---
 
 **문제 2.** Private 서브넷의 CodeBuild 빌드가 `npmjs.com`에서 패키지를 다운로드해야 한다. 비용 효율적이고 보안적인 방법은?
 
-A) 서브넷을 Public으로 변경
-B) NAT Gateway를 통한 인터넷 접근
+A) NAT Gateway를 통한 인터넷 접근
+B) 서브넷을 Public으로 변경
 C) CodeArtifact Upstream Repository로 npm 미러링 + VPC Endpoint for CodeArtifact
 D) Internet Gateway를 직접 Private 서브넷 라우팅 테이블에 추가
 
 **정답: C**
-해설: CodeArtifact는 npm, PyPI, Maven 등의 public registry를 upstream으로 설정할 수 있다. VPC Endpoint for CodeArtifact를 추가하면 인터넷 없이 내부망으로 패키지를 가져온다. NAT Gateway(B)는 동작하지만 비용이 발생하고, D는 기술적으로 불가능하다(Private 서브넷 정의상 IGW로 직접 라우팅이 없음).
+해설: CodeArtifact는 npm, PyPI, Maven 등의 public registry를 upstream으로 설정할 수 있다. VPC Endpoint for CodeArtifact를 추가하면 인터넷 없이 내부망으로 패키지를 가져온다. NAT Gateway(A)는 동작하지만 비용이 발생하고, D는 기술적으로 불가능하다(Private 서브넷 정의상 IGW로 직접 라우팅이 없음).
 
 ---
 
 **문제 3.** 커스텀 ECR 이미지를 빌드 환경으로 사용할 때 `imagePullCredentialsType=SERVICE_ROLE`을 설정하는 이유는?
 
-A) Docker Hub 인증을 위해
-B) CodeBuild Service Role의 ECR 권한으로 이미지를 pull하기 위해 (같은 계정 또는 Cross-account ECR)
-C) ARM 이미지를 x86에서 실행하기 위해
-D) privilegedMode를 활성화하기 위해
+A) privilegedMode를 활성화하기 위해
+B) ARM 이미지를 x86에서 실행하기 위해
+C) Docker Hub 인증을 위해
+D) CodeBuild Service Role의 ECR 권한으로 이미지를 pull하기 위해 (같은 계정 또는 Cross-account ECR)
 
-**정답: B**
+**정답: D**
 해설: `SERVICE_ROLE`은 CodeBuild가 Service Role의 IAM 권한으로 ECR에서 이미지를 pull한다. Service Role에 `ecr:GetAuthorizationToken`과 `ecr:BatchGetImage` 권한이 있어야 한다. Cross-account ECR을 사용하는 경우 이미지가 있는 계정의 ECR Repository Policy에서도 빌드 계정 Role을 허용해야 한다.
 
 ---
 
 **문제 4.** ARM Graviton 빌드를 x86 빌드와 함께 진행하여 multi-arch Docker 이미지를 만들어야 한다. 가장 효율적인 방법은?
 
-A) x86 머신에서 QEMU emulation으로 arm64도 함께 빌드
-B) Build Batch `build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 노드를 정의하고 각각 native 빌드 후 `docker manifest`로 묶기
-C) 하나의 buildspec에서 순차적으로 두 번 빌드
-D) Lambda Function으로 arm64 빌드 위임
+A) Build Batch `build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 노드를 정의하고 각각 native 빌드 후 `docker manifest`로 묶기
+B) x86 머신에서 QEMU emulation으로 arm64도 함께 빌드
+C) Lambda Function으로 arm64 빌드 위임
+D) 하나의 buildspec에서 순차적으로 두 번 빌드
 
-**정답: B**
-해설: Build Batch로 두 아키텍처를 동시에 native 빌드하는 것이 가장 빠르고 안정적이다. QEMU emulation(A)은 성능이 낮고, C는 병렬화가 안 되어 시간이 두 배, D는 Lambda에 Docker 빌드 환경이 없다. native arm64 빌드 후 docker manifest로 multi-arch manifest를 생성하는 것이 표준이다.
+**정답: A**
+해설: Build Batch로 두 아키텍처를 동시에 native 빌드하는 것이 가장 빠르고 안정적이다. QEMU emulation(B)은 성능이 낮고, D는 병렬화가 안 되어 시간이 두 배, C는 Lambda에 Docker 빌드 환경이 없다. native arm64 빌드 후 docker manifest로 multi-arch manifest를 생성하는 것이 표준이다.
 
 ---
 
 **문제 5.** S3 Gateway Endpoint를 VPC에 추가하는 가장 중요한 이유는?
 
 A) S3 데이터 암호화를 활성화하기 위해
-B) 무료로 S3 트래픽을 NAT 없이 AWS 내부망으로 라우팅해 NAT 비용을 절감하기 위해
-C) S3 버킷을 Public으로 만들기 위해
-D) Cross-region 복제를 활성화하기 위해
+B) S3 버킷을 Public으로 만들기 위해
+C) Cross-region 복제를 활성화하기 위해
+D) 무료로 S3 트래픽을 NAT 없이 AWS 내부망으로 라우팅해 NAT 비용을 절감하기 위해
 
-**정답: B**
+**정답: D**
 해설: S3 Gateway Endpoint는 유일한 무료 VPC Endpoint 타입이다. 이를 사용하면 VPC 내에서 S3로 가는 트래픽이 NAT Gateway를 거치지 않아 NAT 데이터 전송 비용이 절감된다. CodeBuild가 S3에서 빌드 캐시와 아티팩트를 자주 읽고 쓰므로 효과가 크다.
 
 ---
@@ -397,12 +397,12 @@ D) 빌드에 sleep을 추가해 rate limit 회복을 기다림
 
 **문제 7.** VPC 모드 빌드에서 동시 빌드가 100개이고 서브넷이 `/24`(256 IP)일 때 발생할 수 있는 문제는?
 
-A) 빌드 컨테이너가 충돌한다
-B) 각 빌드가 ENI 1개 = IP 1개를 소비하므로 서브넷 IP가 고갈될 수 있다
+A) KMS Quota가 초과된다
+B) 빌드 컨테이너가 충돌한다
 C) Security Group 규칙이 초과된다
-D) KMS Quota가 초과된다
+D) 각 빌드가 ENI 1개 = IP 1개를 소비하므로 서브넷 IP가 고갈될 수 있다
 
-**정답: B**
+**정답: D**
 해설: 각 VPC 모드 빌드는 지정된 서브넷에 ENI 1개를 생성하고, ENI는 서브넷 IP 풀에서 IP를 소비한다. `/24` 서브넷의 사용 가능한 IP는 약 251개(5개는 AWS 예약). 동시 빌드 100개는 100개의 IP를 소비한다. 추가로 다른 리소스(RDS, Lambda 등)가 같은 서브넷 IP를 쓴다면 고갈될 수 있다. 해결: 더 큰 CIDR 서브넷, 또는 `concurrentBuildLimit`으로 동시 빌드 수 제한.
 
 ---

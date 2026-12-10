@@ -197,6 +197,8 @@ Glue is serverless but not free. The charge is the number of DPUs × run time, s
 - Using a Spark Job on small data makes the cluster start-up overhead longer than the actual processing time.
 - If the output splits into tens of thousands of small files, the later Athena and training stages become slow. It is better to merge them to an appropriate size.
 
+![Glue cost is DPUs times run time, driven by worker count, job type, bookmarks and output file size](/diagrams/en/mla-c01-w2-glue-job-cost-knobs.svg)
+
 ## What You Often Run Into When Operating Crawlers
 
 | Situation | Cause | Response |
@@ -240,60 +242,60 @@ In the next note we query the data prepared this way with **Athena and Redshift*
 
 **Question 1.** A data engineer wants to automatically register thousands of Parquet files in S3 to Glue Data Catalog without manually defining schemas. What is the most suitable tool?
 
-A) Glue ETL Job  
-B) Glue Crawler  
+A) Glue Crawler  
+B) Glue ETL Job  
 C) Athena CREATE TABLE  
 D) Glue DataBrew  
 
-**Answer: B**  
-Explanation: Glue Crawler scans S3 paths, auto-infers file format and column/type, recognizes partitions, and creates tables in Data Catalog. This is the textbook answer for automatic schema registration. ETL Job (A) is for transformation, not schema registration. Athena CREATE TABLE (C) is manual definition, impractical for thousands of files. DataBrew (D) is a no-code cleaning/profiling tool.
+**Answer: A**  
+Explanation: Glue Crawler scans S3 paths, auto-infers file format and column/type, recognizes partitions, and creates tables in Data Catalog. This is the textbook answer for automatic schema registration. ETL Job (B) is for transformation, not schema registration. Athena CREATE TABLE (C) is manual definition, impractical for thousands of files. DataBrew (D) is a no-code cleaning/profiling tool.
 
 ---
 
 **Question 2.** A data analyst wants to profile and clean data by detecting nulls and outliers using a visual interface, without writing code. Which service is most suitable?
 
 A) Glue ETL Job (PySpark)  
-B) EMR Spark  
+B) Kinesis Data Analytics  
 C) Glue DataBrew  
-D) Kinesis Data Analytics  
+D) EMR Spark  
 
 **Answer: C**  
-Explanation: DataBrew offers 250+ predefined transformations and data profiling via no-code GUI, letting non-technical users quickly clean and explore data. Both PySpark ETL Jobs (A) and EMR Spark (B) require code. Kinesis Data Analytics (D) is for real-time stream analysis.
+Explanation: DataBrew offers 250+ predefined transformations and data profiling via no-code GUI, letting non-technical users quickly clean and explore data. Both PySpark ETL Jobs (A) and EMR Spark (D) require code. Kinesis Data Analytics (B) is for real-time stream analysis.
 
 ---
 
 **Question 3.** What is the most accurate description of Glue Data Catalog's core role?
 
-A) It duplicates and stores data objects from S3  
-B) It stores metadata like table schema, location, and partitions, shared by Athena/Redshift/EMR/SageMaker  
-C) It executes ETL transformation logic  
-D) It processes real-time streams  
+A) It executes ETL transformation logic  
+B) It processes real-time streams  
+C) It duplicates and stores data objects from S3  
+D) It stores metadata like table schema, location, and partitions, shared by Athena/Redshift/EMR/SageMaker  
 
-**Answer: B**  
-Explanation: Data Catalog is a Hive Metastore-compatible metadata repository storing schema, S3 location, and partition info — not the data itself. Multiple analytics/ML services share it to see consistent schemas. Data duplication (A), transformation execution (C), and stream processing (D) are not catalog roles.
+**Answer: D**  
+Explanation: Data Catalog is a Hive Metastore-compatible metadata repository storing schema, S3 location, and partition info — not the data itself. Multiple analytics/ML services share it to see consistent schemas. Data duplication (C), transformation execution (A), and stream processing (B) are not catalog roles.
 
 ---
 
 **Question 4.** For a small dataset (few MB) requiring simple transformation, which Glue Job type avoids Spark cluster startup overhead and costs?
 
-A) Glue Spark Job  
+A) EMR on EC2  
 B) Glue Python Shell Job  
-C) Glue Streaming Job  
-D) EMR on EC2  
+C) Glue Spark Job  
+D) Glue Streaming Job  
 
 **Answer: B**  
-Explanation: Glue Python Shell Job runs simple Python scripts without distributed Spark processing, avoiding cluster startup overhead and cost for small-data transformations. Spark Job (A) is for large-scale distributed work and is overkill for small data. Streaming Job (C) is for stream processing, and EMR on EC2 (D) requires heavier cluster management.
+Explanation: Glue Python Shell Job runs simple Python scripts without distributed Spark processing, avoiding cluster startup overhead and cost for small-data transformations. Spark Job (C) is for large-scale distributed work and is overkill for small data. Streaming Job (D) is for stream processing, and EMR on EC2 (A) requires heavier cluster management.
 
 ---
 
 **Question 5.** JSON data coming to the S3 Raw zone must be made efficient for ML training. What is the recommended output approach in Glue ETL?
 
-A) Copy JSON as-is to the Curated zone  
+A) Convert to Parquet, partition by frequently filtered keys, store in Curated zone  
 B) Convert to CSV and store without compression  
-C) Convert to Parquet, partition by frequently filtered keys, store in Curated zone  
+C) Copy JSON as-is to the Curated zone  
 D) Combine all data into a single file for storage  
 
-**Answer: C**  
-Explanation: Parquet (columnar, compressed, predicate pushdown) is efficient for ML training, and partitioning by frequently used keys reduces scan volume. Copying JSON (A) is inefficient; uncompressed CSV (B) is row-based and unsuitable. Single giant file (D) prevents parallel processing and partition pruning.
+**Answer: A**  
+Explanation: Parquet (columnar, compressed, predicate pushdown) is efficient for ML training, and partitioning by frequently used keys reduces scan volume. Copying JSON (C) is inefficient; uncompressed CSV (B) is row-based and unsuitable. Single giant file (D) prevents parallel processing and partition pruning.
 
 ---

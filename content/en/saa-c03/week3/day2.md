@@ -120,7 +120,7 @@ EFS's internal structure consists of storage servers distributed across multiple
 - `maxIO`: Highly parallel workloads accessed concurrently by thousands of clients or more. Latency is slightly higher but throughput scalability is excellent.
 
 **Throughput modes**:
-- `Bursting`: Can burst in proportion to data size. Baseline 100 MB/s + consuming accumulated credits.
+- `Bursting`: Can burst in proportion to data size. Baseline throughput scales with Standard storage size (50 MiB/s per TiB); with burst credits it can burst to 100 MiB/s per TiB (minimum 100 MiB/s), and when credits run out it falls back to the baseline (minimum 1 MiB/s).
 - `Provisioned`: Specify the desired throughput regardless of size. For when you need high throughput with little data.
 - `Elastic`: Adjusts automatically based on actual usage. Most convenient for unpredictable traffic.
 
@@ -263,69 +263,69 @@ EBS fits most single-EC2 workloads, and gp3 is the default choice. Instance Stor
 **Question 1.** You have a database server using a gp2 EBS volume (500GB). You want to increase IOPS performance while also reducing cost. What is the most suitable action?
 
 A) Increase the volume size to 1TB to raise IOPS to 3,000
-B) Convert to gp3 and independently set IOPS to 6,000
-C) Convert to io2
-D) Migrate to Instance Store
+B) Convert to io2
+C) Migrate to Instance Store
+D) Convert to gp3 and independently set IOPS to 6,000
 
-**Answer: B**
-Explanation: gp2 follows a size × 3 IOPS model, so even at 1TB it's at most 3,000 IOPS. gp3 lets you independently set IOPS up to 16,000 regardless of size, and it's 20% cheaper than gp2. io2 is unnecessarily expensive and gp3 solves it sufficiently. Instance Store doesn't guarantee persistence. The answer is B.
+**Answer: D**
+Explanation: gp2 follows a size × 3 IOPS model, so even at 1TB it's at most 3,000 IOPS. gp3 lets you independently set IOPS up to 16,000 regardless of size, and it's 20% cheaper than gp2. io2 is unnecessarily expensive and gp3 solves it sufficiently. Instance Store doesn't guarantee persistence. The answer is D.
 
 ---
 
 **Question 2.** Multiple Linux EC2 instances running across multiple AZs must share common configuration files and logs. The number of instances may grow unpredictably. What is the most suitable storage?
 
-A) EBS gp3, Multi-Attach enabled
-B) EFS Standard, Elastic throughput
+A) EFS Standard, Elastic throughput
+B) EBS gp3, Multi-Attach enabled
 C) FSx for Windows File Server
 D) S3 + S3 FUSE mount
 
-**Answer: B**
+**Answer: A**
 Explanation: EBS Multi-Attach is possible only for io1/io2 types, and if multiple instances write concurrently without a cluster file system, data gets corrupted. EFS can be mounted concurrently by multiple Linux instances across Multi-AZ via NFSv4.1 and scales automatically. FSx for Windows uses the SMB protocol, so it's unsuitable for a native Linux mount. S3 FUSE doesn't fully support POSIX file system semantics, causing problems for random writes such as log writing.
 
 ---
 
 **Question 3.** You're migrating data running on on-premises NetApp ONTAP storage to AWS. Both Linux and Windows servers must access the same file system, and you want to keep the on-premises NetApp SnapMirror replication as is. What is the most suitable service?
 
-A) Amazon EFS
-B) FSx for Lustre
-C) FSx for NetApp ONTAP
-D) FSx for OpenZFS
+A) FSx for Lustre
+B) Amazon EFS
+C) FSx for OpenZFS
+D) FSx for NetApp ONTAP
 
-**Answer: C**
+**Answer: D**
 Explanation: FSx for NetApp ONTAP supports NFS (Linux), SMB (Windows), and iSCSI multi-protocol. It can synchronize with on-premises NetApp via SnapMirror, making migration and hybrid operation natural. EFS supports only NFS and no Windows SMB. FSx for Lustre is an HPC parallel file system. FSx for OpenZFS supports only NFS and has no NetApp-compatible features.
 
 ---
 
 **Question 4.** An ML training team trains on many GPU instances using a 50TB image dataset stored in S3. Data loading is the bottleneck for GPU utilization. What storage configuration should be added?
 
-A) Switch to EFS Max I/O mode
-B) Create FSx for Lustre and link it with an S3 ImportPath
-C) Attach an EBS gp3 volume to each GPU instance and copy the data
-D) Enable S3 Transfer Acceleration
+A) Create FSx for Lustre and link it with an S3 ImportPath
+B) Attach an EBS gp3 volume to each GPU instance and copy the data
+C) Enable S3 Transfer Acceleration
+D) Switch to EFS Max I/O mode
 
-**Answer: B**
+**Answer: A**
 Explanation: When you link an S3 bucket to FSx for Lustre via an ImportPath, S3 objects appear as POSIX files. Its parallel file system structure serves hundreds of GB/s of throughput to many GPU instances simultaneously. EFS Max I/O has throughput but is far lower than Lustre for loading ML training data. EBS is independent per instance so it can't be shared and the initial copy takes time. S3 Transfer Acceleration is for speeding up S3 uploads over the internet.
 
 ---
 
 **Question 5.** Which storage is suitable for the boot volume and data volume of a single-EC2-based PostgreSQL database whose data must be preserved even if the instance terminates unexpectedly or is relocated?
 
-A) Instance Store (boot) + Instance Store (data)
-B) EBS gp3 (boot) + EBS io2 (data)
+A) EFS (boot + data)
+B) Instance Store (boot) + Instance Store (data)
 C) EBS gp3 (boot) + Instance Store (data)
-D) EFS (boot + data)
+D) EBS gp3 (boot) + EBS io2 (data)
 
-**Answer: B**
+**Answer: D**
 Explanation: To preserve data even when the instance terminates or is relocated, you need EBS. For the boot volume, gp3 is optimal in terms of cost/performance balance. The database data volume needs consistent low latency, so io2 is suitable. If you use Instance Store as the data volume, the data disappears when the instance is stopped. EFS is a file system rather than block storage, so it isn't suitable as PostgreSQL's boot volume or data directory.
 
 ---
 
 **Question 6.** A company wants to migrate data from an on-premises file server to AWS S3. It wants to transfer 100TB of data as fast as possible, and new files keep being added on the on-premises server during the transfer. Which service should be used?
 
-A) AWS Storage Gateway File Gateway
-B) AWS DataSync
-C) AWS Direct Connect + manual rsync
-D) S3 Multi-Part Upload script
+A) AWS DataSync
+B) S3 Multi-Part Upload script
+C) AWS Storage Gateway File Gateway
+D) AWS Direct Connect + manual rsync
 
-**Answer: B**
+**Answer: A**
 Explanation: DataSync transfers large amounts of data quickly with parallel transfer and supports incremental synchronization, so it can also handle files added during the transfer. It supports S3, EFS, and FSx as destinations from NFS/SMB sources. Storage Gateway File Gateway is an ongoing hybrid operation structure, not a one-time migration tool. Direct Connect + rsync carries high network setup costs and manual management burden. An S3 Multi-Part Upload script has limited parallelization and requires you to implement incremental sync yourself.

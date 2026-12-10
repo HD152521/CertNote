@@ -408,12 +408,12 @@ Explanation: The KMS key policy holds primary authority, so for cross-account us
 
 **Question 2.** Which of the following conditions is intended to mean "deny if MFA is absent" but risks blocking legitimate requests that have no MFA key at all, such as service-to-service calls?
 
-A) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}`  
-B) `"Bool": {"aws:MultiFactorAuthPresent": "false"}`  
-C) `"Null": {"aws:MultiFactorAuthPresent": "true"}`  
+A) `"Null": {"aws:MultiFactorAuthPresent": "true"}`  
+B) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}`  
+C) `"Bool": {"aws:MultiFactorAuthPresent": "false"}`  
 D) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "true"}`  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: `Bool` assumes the key is present and evaluates its value, so on service calls that carry no MFA context key the condition can match unintentionally and block legitimate requests. `BoolIfExists` evaluates the value only when the key exists and lets the request through when it does not, avoiding this side effect. That difference is the classic trap when writing MFA-enforcement policies.
 
 ---
@@ -421,23 +421,23 @@ Explanation: `Bool` assumes the key is present and evaluates its value, so on se
 **Question 3.** An organization faces the operational burden of adding an IAM policy every time a team is added. What is the most appropriate way to implement "allow only when the principal's team tag matches the resource's team tag" without an explosion in the number of policies?
 
 A) Create a separate role and dedicated policy for each team  
-B) Give every user the same admin policy and operate on trust  
-C) Consolidate into a single policy using ABAC conditions that compare `aws:PrincipalTag` and `aws:ResourceTag`  
-D) Create a separate AWS account per team for physical separation  
+B) Create a separate AWS account per team for physical separation  
+C) Give every user the same admin policy and operate on trust  
+D) Consolidate into a single policy using ABAC conditions that compare `aws:PrincipalTag` and `aws:ResourceTag`  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: ABAC expresses the match between principal tags and resource tags as a condition, so one policy handles any number of teams — when a team is added you only assign tags, with no policy change. Mass-producing per-team roles and policies carries the same policy-explosion problem as RBAC, granting admin to everyone violates least privilege, and splitting accounts per team is excessive and not what this question is about.
 
 ---
 
 **Question 4.** You want to grant a developer permission to create IAM roles while enforcing that the roles they create cannot exceed the ceiling they were given. Which mechanism is most appropriate?
 
-A) Deny `iam:CreateRole` entirely with an SCP  
-B) When allowing `iam:CreateRole`, require attaching a specific Permissions Boundary as a condition  
+A) When allowing `iam:CreateRole`, require attaching a specific Permissions Boundary as a condition  
+B) Deny `iam:CreateRole` entirely with an SCP  
 C) Grant the developer only `ReadOnlyAccess`  
 D) Have a human review created roles daily and delete the excessive ones  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Using the `iam:PermissionsBoundary` condition to require the designated boundary at role-creation time limits the created role's effective permissions to the intersection with that boundary, structurally blocking privilege escalation. Blocking CreateRole outright makes delegation impossible, granting only ReadOnly means no roles can be created, and after-the-fact human review risks omissions and delay.
 
 ---

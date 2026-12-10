@@ -231,24 +231,24 @@ Tomorrow we look at where to store the data that compute produces: the world of 
 
 **Question 1.** You want to run intermittent, event-driven work with irregular traffic without managing servers yourself, paying only for what you use. Which compute service is the best fit?
 
-A) EC2 On-Demand Instance  
-B) EC2 Reserved Instance  
-C) AWS Lambda  
-D) Dedicated Host  
+A) EC2 Reserved Instance  
+B) Dedicated Host  
+C) EC2 On-Demand Instance  
+D) AWS Lambda  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Lambda runs only when an event fires, bills only for the time it runs, and requires no server management at all. The conditions "irregular, intermittent, no server management, pay for what you use" all point to Lambda. EC2 On-Demand/Reserved require keeping a server running, so cost accrues even while idle, and a Dedicated Host occupies an entire physical server — the exact opposite.
 
 ---
 
 **Question 2.** You want to run a large-scale batch-processing job that can simply be restarted if interrupted, as cheaply as possible. Which EC2 purchase option is the most cost-effective?
 
-A) On-Demand Instance  
-B) Spot Instance  
-C) Reserved Instance (3-year commitment)  
-D) Dedicated Host  
+A) Reserved Instance (3-year commitment)  
+B) Dedicated Host  
+C) Spot Instance  
+D) On-Demand Instance  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Spot Instances use AWS's spare capacity at up to about 90% off, with the downside that AWS can reclaim them when it needs the capacity. That makes them the best fit for "interruption-tolerant" batch and fault-tolerant work. On-Demand is the most expensive, Reserved Instances are for steady 24/7 workloads, and a Dedicated Host is for licensing/compliance purposes — none of which is about cost efficiency.
 
 ---
@@ -256,11 +256,11 @@ Explanation: Spot Instances use AWS's spare capacity at up to about 90% off, wit
 **Question 3.** You want to run a container-based application but you don't want to provision or manage the servers (EC2) that run those containers yourself. Which combination fits?
 
 A) ECS on EC2  
-B) ECS on Fargate  
-C) EC2 alone  
-D) Reserved Instance + EC2  
+B) EC2 alone  
+C) Reserved Instance + EC2  
+D) ECS on Fargate  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Fargate is a "serverless for containers" launch type in which the user does not provision or manage the underlying servers that run the containers. ECS on EC2 requires the user to manage EC2 directly, which violates the condition, and EC2 alone or a Reserved Instance combination pushes both container orchestration and server management onto the user.
 
 ---

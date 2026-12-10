@@ -96,10 +96,10 @@ Explanation: A rate limit error is a failure that clears over time, so regulatin
 
 **Question 4.** What is the most appropriate reason for defining "degraded modes" in advance?
 
-A) To simplify the design by treating every outage as a complete shutdown  
-B) To keep the service going, even with reduced features, so a small outage does not spread into a full service shutdown  
-C) To save money by lowering the service tier  
-D) To increase the number of retries  
+A) To save money by lowering the service tier  
+B) To simplify the design by treating every outage as a complete shutdown  
+C) To increase the number of retries  
+D) To keep the service going, even with reduced features, so a small outage does not spread into a full service shutdown  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If you define degraded modes in advance (reduced features, lower quality, switching to a queue, and so on), the service does not stop entirely when an outage occurs and can keep running in a reduced form.

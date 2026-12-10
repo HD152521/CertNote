@@ -119,13 +119,13 @@ In the next article, going beyond per-resource recommendations, we cover the str
 
 A) Compute Optimizer does not support cache workloads
 
-B) EC2 standard metrics have no memory utilization, so without the CloudWatch Agent it recommends from CPU and network alone without knowing memory, and can misjudge a memory-bound workload
+B) Redis cannot be downsized
 
 C) 14 days is too short an analysis period
 
-D) Redis cannot be downsized
+D) EC2 standard metrics have no memory utilization, so without the CloudWatch Agent it recommends from CPU and network alone without knowing memory, and can misjudge a memory-bound workload
 
-**Answer: B**
+**Answer: D**
 
 Explanation: EC2's standard CloudWatch metrics include CPU, network, and disk but no memory utilization. This is because the hypervisor cannot look at memory usage inside the guest OS. To get memory metrics, you must install the CloudWatch Agent inside the guest OS and push `mem_used_percent`. Without the Agent, Compute Optimizer leaves memory as an "unknown value" and recommends from CPU alone, and for a memory-bound workload like Redis, memory can be full even when CPU utilization is low, so downsizing is risky. The reliability of the recommendation is directly tied to whether the Agent is installed.
 
@@ -165,15 +165,15 @@ Explanation: Graviton is an ARM processor AWS designed itself, about 20% cheaper
 
 **Question 4.** An API server running on a t3.medium slows sharply every afternoon and the CPU graph is flattened as if it hit a 20% ceiling. There is no AWS outage. What is the cause and the correct fix?
 
-A) Insufficient network bandwidth - change to an instance with a larger network option
+A) Tied to the baseline (20%) by CPU credit exhaustion - since it is steady production load, changing to the M/C family is the standard
 
-B) Tied to the baseline (20%) by CPU credit exhaustion - since it is steady production load, changing to the M/C family is the standard
+B) Insufficient network bandwidth - change to an instance with a larger network option
 
-C) Insufficient disk IOPS - change to gp3
+C) Memory leak - restart the instance
 
-D) Memory leak - restart the instance
+D) Insufficient disk IOPS - change to gp3
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The T family is a burstable model: to use more than the baseline (20% for t3.medium), it consumes accumulated CPU credits. When a load that consistently exceeds the baseline is applied, credits run out, and from that moment the CPU is forced down to the baseline, so the graph hits a 20% ceiling. This is the classic case of mysterious performance degradation. You can keep bursting with T3 Unlimited mode, but the extra charges pile up, so for steady production load the standard is to go from the start to the M/C family, whose baseline is full-core performance.
 
@@ -213,15 +213,15 @@ Explanation: Compute Optimizer's recommendation is a backward-looking analysis b
 
 **Question 7.** If you pool 100 independent services into a large shared instance pool (Auto Scaling Group), you can safely run at a higher average utilization than if you isolated each service on its own instance. What is the theoretical basis?
 
-A) AWS automatically gives a discount when the pool is large
+A) Statistical multiplexing - the more independent workloads, the lower the probability of a simultaneous overall peak (law of large numbers), so the overall peak is smaller than the sum of the individual peaks
 
-B) Statistical multiplexing - the more independent workloads, the lower the probability of a simultaneous overall peak (law of large numbers), so the overall peak is smaller than the sum of the individual peaks
+B) AWS automatically gives a discount when the pool is large
 
 C) Larger instances are always faster
 
 D) Auto Scaling ignores utilization
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The core of statistical multiplexing is that the more independent workloads you pool, the more sharply the probability that they peak at the same time falls (law of large numbers). If 100 services each peak at different times, the chance that all peak at once is nearly zero, so the whole pool can accommodate everyone with far less capacity than the simple sum of the individual peaks. That is why a large shared pool is safe even at a high average utilization. Conversely, isolating each one alone forces each to be sized for its own peak, so utilization is bound to be low. This is the fundamental principle by which the cloud gains efficiency through resource pooling.
 

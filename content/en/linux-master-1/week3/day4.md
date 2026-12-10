@@ -308,36 +308,36 @@ The key to preparing for the practical exam is to write and run scripts yourself
 
 **Question 1.** What does `#!/bin/bash` on the first line of a shell script do?
 
-A) Specifies the title of the script
-B) Specifies the interpreter to run this script
-C) Comments out the bash command
-D) Grants execute permission to the script
+A) Comments out the bash command
+B) Grants execute permission to the script
+C) Specifies the title of the script
+D) Specifies the interpreter to run this script
 
-**Answer: B**
+**Answer: D**
 Explanation: The first line that begins with `#!` (the shebang) tells the kernel which interpreter to use to run this script file. `#!/bin/bash` means run it with bash. The shebang is effective only if it is at the very start of the very first line of the file. Granting execute permission is the job of `chmod +x` and is separate from the shebang. On an ordinary line `#` is a comment, but `#!` on the first line is specially interpreted as an interpreter specification.
 
 ---
 
 **Question 2.** Which positional parameter holds the **number** of arguments passed to the script?
 
-A) `$0`
-B) `$#`
-C) `$@`
+A) `$#`
+B) `$@`
+C) `$0`
 D) `$?`
 
-**Answer: B**
+**Answer: A**
 Explanation: `$#` holds the number of arguments passed to a script or function. `$0` is the script name, `$@` is the list with all arguments separated, and `$?` is the exit status of the previous command. For example, if you run `./s.sh a b c`, `$#` is 3. It is often used in patterns like `if [ $# -lt 2 ]; then ...` that validate the argument count and show usage.
 
 ---
 
 **Question 3.** Which operator in the test command compares whether **two numbers are equal**?
 
-A) `=`
-B) `-eq`
-C) `==`
-D) `-is`
+A) `-eq`
+B) `=`
+C) `-is`
+D) `==`
 
-**Answer: B**
+**Answer: A**
 Explanation: For numeric comparison, "equal" uses `-eq` (equal). `=` (and bash's `==`) is for string comparison. The numeric comparison operators are `-eq`, `-ne`, `-gt`, `-ge`, `-lt`, and `-le`, while string comparison uses `=`, `!=`, `-z`, and `-n`. Mixing them up causes a comparison different from what you intended. The operator `-is` does not exist. You must be clear on the distinction: `-eq` for numbers, `=` for strings.
 
 ---
@@ -352,24 +352,24 @@ case "$1" in
 esac
 ```
 
-A) `default)`
-B) `else)`
-C) `*)`
-D) `???)`
+A) `else)`
+B) `default)`
+C) `???)`
+D) `*)`
 
-**Answer: C**
+**Answer: D**
 Explanation: In a case statement, the default pattern that handles every case matching no other pattern is `*)`. This is because the wildcard `*` matches "any string at all". `default` and `else` are keywords that do not exist in case syntax. The `???)` in the code above matches only "exactly three characters", so it is not a true default. Usually `*)` is placed last to show usage for invalid input and exit with `exit 1`.
 
 ---
 
 **Question 5.** Which variable holds the success status (exit status) of the previous command, and which value means "success"?
 
-A) `$?` — 0 is success
+A) `$$` — 1 is success
 B) `$?` — 1 is success
 C) `$!` — 0 is success
-D) `$$` — 1 is success
+D) `$?` — 0 is success
 
-**Answer: A**
+**Answer: D**
 Explanation: `$?` holds the exit status of the most recently executed command, where **0 means success** and a non-zero value (1~255) means failure. This is a Unix convention in which 0 means "no error". `$!` is the PID of the last background job and `$$` is the PID of the current shell/script. The if conditional branches on this exit status, so knowing exactly what `$?` means is the starting point of flow control.
 
 ---

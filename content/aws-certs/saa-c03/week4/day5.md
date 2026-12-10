@@ -280,35 +280,35 @@ D) 즉시 Intelligent-Tiering → 7년 후 삭제
 **문제 3.** SEC 규제에 따라 금융 거래 기록을 7년간 수정·삭제 불가로 보관해야 한다. AWS root 계정을 포함한 누구도 데이터를 삭제할 수 없어야 한다. 어떻게 구성하는가?
 
 A) S3 Versioning + MFA Delete
-B) S3 Object Lock Governance Mode, Retention Period 7년
-C) S3 Object Lock Compliance Mode, Retention Period 7년
-D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+B) S3 Bucket Policy: Deny s3:DeleteObject for all principals
+C) S3 Object Lock Governance Mode, Retention Period 7년
+D) S3 Object Lock Compliance Mode, Retention Period 7년
 
-**정답: C**
+**정답: D**
 해설: Compliance Mode는 설정 기간 동안 root 계정을 포함한 누구도 객체를 삭제하거나 잠금을 수정할 수 없다. SEC Rule 17a-4의 WORM(Write Once, Read Many) 요건을 충족하며 Cohasset Associates 인증을 받았다. Governance Mode는 `s3:BypassGovernanceRetention` 권한 보유자가 삭제 가능해 "누구도 불가" 요건을 충족하지 못한다. MFA Delete는 실수 방지이지 법적 WORM이 아니다. Bucket Policy Deny는 Policy 자체를 수정하면 우회 가능하다.
 
 ---
 
 **문제 4.** 데이터 분석팀 EC2가 S3 데이터 레이크에서 민감한 고객 데이터를 처리한다. 보안팀은 두 가지를 요구한다: (1) 인터넷을 통한 S3 데이터 유출 방지, (2) 분석팀 EC2가 승인된 데이터 레이크 버킷 외 S3에 접근 불가. 어떻게 구성하는가?
 
-A) EC2 IAM 역할에 특정 버킷만 허용하는 정책 + NAT Gateway
+A) S3 버킷 BPA 활성화 + CloudFront OAC
 B) VPC Gateway Endpoint for S3 + Endpoint 정책(승인 버킷만) + S3 버킷 정책(해당 VPC Endpoint에서만 허용)
-C) S3 버킷 BPA 활성화 + CloudFront OAC
-D) AWS PrivateLink for S3 + Security Group 제한
+C) AWS PrivateLink for S3 + Security Group 제한
+D) EC2 IAM 역할에 특정 버킷만 허용하는 정책 + NAT Gateway
 
 **정답: B**
-해설: VPC Gateway Endpoint는 인터넷 없이 S3에 직접 접근하는 경로를 제공(비용 없음). Endpoint 정책에서 승인된 버킷만 허용하면 다른 S3 버킷(다른 계정 포함)에 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. A는 NAT Gateway를 거치므로 인터넷을 통해 S3에 접근해 데이터 유출 가능성이 남는다. IAM 정책만으로는 Endpoint 외 경로를 막지 못한다. C는 정적 콘텐츠 배포 패턴이다.
+해설: VPC Gateway Endpoint는 인터넷 없이 S3에 직접 접근하는 경로를 제공(비용 없음). Endpoint 정책에서 승인된 버킷만 허용하면 다른 S3 버킷(다른 계정 포함)에 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. D는 NAT Gateway를 거치므로 인터넷을 통해 S3에 접근해 데이터 유출 가능성이 남는다. IAM 정책만으로는 Endpoint 외 경로를 막지 못한다. A는 정적 콘텐츠 배포 패턴이다.
 
 ---
 
 **문제 5.** 온프레미스 공장의 생산 데이터가 SCADA 시스템에서 생성된다. 이 데이터를 실시간으로 AWS S3에 저장하고 싶지만, SCADA 시스템이 NFS 프로토콜만 지원한다. 공장 네트워크와 AWS는 Direct Connect로 연결되어 있다. 가장 적합한 솔루션은?
 
-A) AWS DataSync 에이전트 설치
-B) AWS Storage Gateway S3 File Gateway
+A) AWS Storage Gateway S3 File Gateway
+B) AWS Snow Family
 C) Amazon S3 Transfer Acceleration
-D) AWS Snow Family
+D) AWS DataSync 에이전트 설치
 
-**정답: B**
+**정답: A**
 해설: S3 File Gateway는 온프레미스에 설치되어 NFS(또는 SMB) 마운트 포인트를 제공한다. SCADA 시스템이 NFS로 파일을 쓰면 File Gateway가 백그라운드로 S3에 동기화한다. "실시간으로 계속 사용"이 요건이므로 영구 하이브리드 운영인 Storage Gateway가 적합하다. DataSync는 일회성 또는 예약 마이그레이션/동기화용이고 실시간 NFS 마운트를 제공하지 않는다. Transfer Acceleration은 인터넷 기반 업로드 가속용으로 Direct Connect 환경에서 불필요하다. Snow Family는 오프라인 이전용이다.
 
 ---
@@ -327,25 +327,25 @@ D) Cache Policy에서 쿼리 파라미터를 캐시 키에서 제외
 
 **문제 7.** 스타트업이 S3에 사용자 파일을 저장한다. 초기에는 데이터가 적지만 3년 후 수백 TB 규모로 성장이 예상된다. 각 파일의 접근 빈도를 예측하기 어렵고, 팀이 작아 수동 수명 주기 관리 여력이 없다. 가장 적합한 스토리지 전략은?
 
-A) 모든 파일을 Standard에 저장하고 나중에 Lifecycle 추가
-B) Intelligent-Tiering 스토리지 클래스로 모든 파일 저장 + 미완료 멀티파트 정리 Lifecycle
-C) Standard-IA로 바로 저장
-D) Glacier Instant Retrieval로 저장
+A) Intelligent-Tiering 스토리지 클래스로 모든 파일 저장 + 미완료 멀티파트 정리 Lifecycle
+B) Standard-IA로 바로 저장
+C) Glacier Instant Retrieval로 저장
+D) 모든 파일을 Standard에 저장하고 나중에 Lifecycle 추가
 
-**정답: B**
-해설: 접근 패턴 예측 불가 + 수동 관리 여력 없음 = Intelligent-Tiering. 자동으로 Frequent/Infrequent Access를 오가며 비용을 최적화하고, 검색 비용 없이 되돌아온다. 단, 미완료 멀티파트 업로드는 Intelligent-Tiering도 Standard처럼 과금되므로 `AbortIncompleteMultipartUpload: 7일` Lifecycle은 필수 추가 설정이다. A는 수동 추가를 잊을 위험이 있고 그동안 비용 낭비. C는 접근이 잦은 파일에서 검색 비용 발생. D는 ms 검색이 가능하지만 저장 비용이 Standard보다 싼 대신 잦은 접근 시 비용이 높다.
+**정답: A**
+해설: 접근 패턴 예측 불가 + 수동 관리 여력 없음 = Intelligent-Tiering. 자동으로 Frequent/Infrequent Access를 오가며 비용을 최적화하고, 검색 비용 없이 되돌아온다. 단, 미완료 멀티파트 업로드는 Intelligent-Tiering도 Standard처럼 과금되므로 `AbortIncompleteMultipartUpload: 7일` Lifecycle은 필수 추가 설정이다. D는 수동 추가를 잊을 위험이 있고 그동안 비용 낭비. B는 접근이 잦은 파일에서 검색 비용 발생. C는 ms 검색이 가능하지만 저장 비용이 Standard보다 싼 대신 잦은 접근 시 비용이 높다.
 
 ---
 
 **문제 8.** 한 회사가 S3 버킷의 데이터를 KMS 키로 암호화한다(SSE-KMS). 데이터 분석 시스템이 초당 5,000개의 S3 객체를 읽어 KMS API 호출 비용이 예상보다 5배 높다. 암호화를 유지하면서 비용을 줄이는 방법은?
 
-A) SSE-S3로 암호화 방식 변경
-B) S3 Bucket Keys 활성화
+A) S3 Bucket Keys 활성화
+B) KMS 키를 다른 리전에 생성
 C) 데이터를 복호화 후 캐시에 저장
-D) KMS 키를 다른 리전에 생성
+D) SSE-S3로 암호화 방식 변경
 
-**정답: B**
-해설: Bucket Keys는 KMS에서 Bucket Key(임시 키)를 생성해 S3 레벨에서 캐시한다. 모든 객체 요청마다 KMS를 호출하는 대신 Bucket Key로 DEK를 생성해 KMS 호출 수를 최대 99% 줄인다. SSE-KMS의 감사 추적(CloudTrail)과 키 관리 기능은 그대로 유지된다. A는 CloudTrail 감사 추적을 잃어 규정 준수 요건을 충족하지 못한다. C는 평문 데이터를 캐시에 두는 보안 위험이 있다. D는 리전이 달라도 KMS 호출 수 자체는 변하지 않는다.
+**정답: A**
+해설: Bucket Keys는 KMS에서 Bucket Key(임시 키)를 생성해 S3 레벨에서 캐시한다. 모든 객체 요청마다 KMS를 호출하는 대신 Bucket Key로 DEK를 생성해 KMS 호출 수를 최대 99% 줄인다. SSE-KMS의 감사 추적(CloudTrail)과 키 관리 기능은 그대로 유지된다. D는 CloudTrail 감사 추적을 잃어 규정 준수 요건을 충족하지 못한다. C는 평문 데이터를 캐시에 두는 보안 위험이 있다. B는 리전이 달라도 KMS 호출 수 자체는 변하지 않는다.
 
 ---
 
@@ -356,17 +356,17 @@ D) KMS 키를 다른 리전에 생성
 ③ 온프레미스 NAS 데이터를 지사 직원들이 기존 방식대로 계속 접근.
 ④ 인터넷이 없는 오지 건설 현장의 500TB를 AWS로 이전.
 
-A) ①-Tape Gateway, ②-DataSync, ③-S3 File Gateway, ④-Snowball Edge
-B) ①-DataSync, ②-Tape Gateway, ③-S3 File Gateway, ④-Snowball Edge
-C) ①-Tape Gateway, ②-Snowball Edge, ③-S3 File Gateway, ④-DataSync
-D) ①-S3 File Gateway, ②-DataSync, ③-Tape Gateway, ④-Snowball Edge
+A) ①-S3 File Gateway, ②-DataSync, ③-Tape Gateway, ④-Snowball Edge
+B) ①-Tape Gateway, ②-Snowball Edge, ③-S3 File Gateway, ④-DataSync
+C) ①-DataSync, ②-Tape Gateway, ③-S3 File Gateway, ④-Snowball Edge
+D) ①-Tape Gateway, ②-DataSync, ③-S3 File Gateway, ④-Snowball Edge
 
-**정답: A**
+**정답: D**
 해설: 1. Tape Gateway는 iSCSI VTL로 기존 백업 소프트웨어를 속인다. 소프트웨어 교체 없이 S3/Glacier에 백업 저장. 2. DataSync는 Direct Connect를 통해 병렬 전송으로 빠르게 이전. 일회성 마이그레이션에 최적. 3. S3 File Gateway는 NFS 마운트를 제공해 직원들이 기존 파일 접근 방식 유지. 로컬 캐시로 빠른 접근. 4. Snowball Edge는 물리 디바이스로 데이터를 수집해 AWS 시설로 배송. 인터넷 없는 환경의 대용량 이전에 필수(시험 키워드 기준. 현재는 신규 고객에게 제공되지 않아 실무에서는 Data Transfer Terminal·파트너 솔루션 등을 검토).
 
 ---
 
-**문제 10.** 다음 중 CloudFront Distribution 설정에서 오류를 찾으시오. 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.
+**문제 10.** 다음 CloudFront Distribution 설정에서 OAC 보호가 동작하지 않는 근본 원인은? 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.
 
 설정 내용:
 - S3 버킷: BPA 비활성화
@@ -379,29 +379,29 @@ B) S3 정적 웹사이트 엔드포인트를 오리진으로 사용한 것이 �
 C) OAC는 SSE-S3에서만 동작한다
 D) 버킷 정책이 잘못됐다
 
-**정답: A, B 모두 문제 (시험에서는 가장 큰 문제 하나를 고른다면 B)**
-해설: OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. 또한 BPA를 비활성화하면 버킷에 직접 Public 접근이 허용될 수 있다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다.
+**정답: B**
+해설: OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. BPA 비활성화는 별도의 보안 강화 권고 사항이지만 OAC 동작 여부와는 무관하므로 A는 근본 원인이 아니다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다.
 
 ---
 
 **문제 11.** 한 회사가 S3 버킷의 모든 데이터에 KMS 암호화를 적용하고, SSE-KMS 이외의 방식(SSE-S3 등)으로 암호화를 지정한 업로드를 차단하고 싶다. 어떻게 구성하는가?
 
 A) S3 버킷 기본 암호화를 SSE-KMS로 설정하면 자동으로 모든 객체가 암호화됨
-B) S3 버킷 기본 암호화 SSE-KMS + 버킷 정책에서 `s3:x-amz-server-side-encryption` 값이 `aws:kms`가 아닌 PutObject 요청 Deny
+B) SCP로 암호화 없는 S3 PutObject 차단
 C) KMS 키 정책에서 암호화 없는 요청 거부
-D) SCP로 암호화 없는 S3 PutObject 차단
+D) S3 버킷 기본 암호화 SSE-KMS + 버킷 정책에서 `s3:x-amz-server-side-encryption` 값이 `aws:kms`가 아닌 PutObject 요청 Deny
 
-**정답: B**
+**정답: D**
 해설: 기본 암호화를 SSE-KMS로 설정하면 암호화 헤더 없이 올린 객체도 SSE-KMS로 암호화된다. 하지만 클라이언트가 요청에 SSE-S3(`AES256`) 등 다른 방식을 명시하면 그 요청 설정이 우선하므로 기본 암호화만으로는 SSE-KMS 이외 방식의 업로드를 막지 못한다. 이를 차단하려면 버킷 정책에서 조건키 `s3:x-amz-server-side-encryption`이 `aws:kms`가 아닌 요청을 Deny해야 한다. 헤더가 없는 요청까지 Deny하면 기본 암호화에 의존하는 업로드도 막히므로 주의한다. A만으로는 다른 암호화 방식 지정 업로드를 차단하지 못한다.
 
 ---
 
 **문제 12.** AWS Organizations 환경에서 100개 계정의 S3 데이터를 중앙에서 분석하고 싶다. 각 계정의 버킷 접근 패턴, 비용 최적화 기회, 보안 취약점을 한눈에 볼 수 있어야 한다. 가장 적합한 서비스는?
 
-A) AWS Config + S3 규칙
-B) Amazon Macie
-C) S3 Storage Lens
-D) AWS Cost Explorer + S3 태그
+A) Amazon Macie
+B) AWS Config + S3 규칙
+C) AWS Cost Explorer + S3 태그
+D) S3 Storage Lens
 
-**정답: C**
+**정답: D**
 해설: S3 Storage Lens는 AWS Organizations 전체의 S3 사용 패턴을 조직 단위로 분석하고, 버킷별 비용, 접근 패턴, 보안 수준을 대시보드로 제공한다. 자동화된 권장 사항(Glacier 전환 시 절감 가능 금액, 버전 관리 없는 버킷 등)도 포함한다. AWS Config는 규정 준수 확인이지 사용 패턴 분석이 아니다. Macie는 PII(개인 식별 정보) 탐지 도구다. Cost Explorer는 비용만 보여주고 S3 특화 접근 패턴 분석은 없다.

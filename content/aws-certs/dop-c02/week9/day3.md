@@ -161,7 +161,7 @@ AppConfig와 자주 비교되는 게 CloudWatch Evidently다. 둘 다 점진적 
 | 사용자 세그먼트 | 코드에서 처리 | 내장 세그먼트/타겟팅 |
 | 자동 롤백 | ✅ (알람 Monitor) | 실험 중단 |
 
-AppConfig는 "이 기능을 안전하게 켜고 운영 지표가 나빠지면 되돌린다"는 **운영** 도구다. Evidently는 "버전 A와 B 중 전환율이 통계적으로 유의하게 높은 게 무엇이냐"를 측정하는 **실험** 도구다. 다만 2024년 이후 Evidently는 신규 사용이 권장되지 않는 방향으로 가고 있어, 실험까지 AppConfig + 외부 분석으로 통합하는 흐름이다. 시험에서는 "안전한 점진 배포·자동 롤백 = AppConfig", "통계적 A/B 실험 = Evidently"로 구분하면 된다.
+AppConfig는 "이 기능을 안전하게 켜고 운영 지표가 나빠지면 되돌린다"는 **운영** 도구다. Evidently는 "버전 A와 B 중 전환율이 통계적으로 유의하게 높은 게 무엇이냐"를 측정하는 **실험** 도구다. 다만 Evidently는 2025년 10월에 지원이 종료되어, 실험까지 AppConfig(experimentation 기능 또는 외부 분석)로 통합하는 흐름이다. 이 문제는 개념 구분용으로 유지한다. 시험에서는 "안전한 점진 배포·자동 롤백 = AppConfig", "통계적 A/B 실험 = Evidently"로 구분하면 된다.
 
 > A/B 테스트는 통계적 가설 검정(hypothesis testing)이다. 두 변형(A/B)의 지표 차이가 우연인지 진짜인지를 p-value와 신뢰구간으로 판단한다. Evidently가 이 통계를 내장한 건 "실험"에는 충분한 표본과 유의성 판정이 본질이기 때문이다. 반면 AppConfig의 점진 배포는 가설 검정이 아니라 위험 관리 — "문제가 생기면 적은 영향으로 발견하고 되돌린다"가 목적이다. 같은 "점진적 노출"이라도 하나는 통계적 학습이, 하나는 안전한 운영이 목표라는 점이 두 서비스를 가르는 본질이다.
 
@@ -177,25 +177,25 @@ AppConfig는 "이 기능을 안전하게 켜고 운영 지표가 나빠지면 �
 
 **문제 1.** "마케팅팀이 코드 배포 없이 기능을 10%→100%로 점진 활성하고, 결제 5xx가 늘면 자동 롤백되어야 한다." 가장 적절한 서비스는?
 
-A) Parameter Store에 플래그 저장
-B) AppConfig + 점진 Deployment Strategy + Environment에 5xx 알람 Monitor 등록
-C) S3 객체 + Lambda 폴링
-D) 매번 파이프라인 재배포
+A) S3 객체 + Lambda 폴링
+B) Parameter Store에 플래그 저장
+C) 매번 파이프라인 재배포
+D) AppConfig + 점진 Deployment Strategy + Environment에 5xx 알람 Monitor 등록
 
-**정답: B**
+**정답: D**
 
-해설: AppConfig가 정공법이다. Deployment Strategy로 점진 노출(10%→100%), Environment Monitor로 5xx 알람을 걸어 배포 중·bake 중 알람 발생 시 자동 롤백한다. Parameter Store(A)는 점진 적용·자동 롤백·검증이 없는 단순 키-값이다. S3+Lambda(C)는 AppConfig가 제공하는 것을 직접 재구현하는 비효율이고, 재배포(D)는 "코드 배포 없이"라는 요구를 정면으로 위반한다.
+해설: AppConfig가 정공법이다. Deployment Strategy로 점진 노출(10%→100%), Environment Monitor로 5xx 알람을 걸어 배포 중·bake 중 알람 발생 시 자동 롤백한다. Parameter Store(B)는 점진 적용·자동 롤백·검증이 없는 단순 키-값이다. S3+Lambda(A)는 AppConfig가 제공하는 것을 직접 재구현하는 비효율이고, 재배포(C)는 "코드 배포 없이"라는 요구를 정면으로 위반한다.
 
 ---
 
 **문제 2.** AppConfig에서 CloudWatch 알람 기반 자동 롤백 Monitor는 어느 구성요소에 붙는가?
 
-A) Application
-B) Environment
-C) ConfigurationProfile
-D) DeploymentStrategy
+A) Environment
+B) DeploymentStrategy
+C) Application
+D) ConfigurationProfile
 
-**정답: B**
+**정답: A**
 
 해설: Monitor(알람)는 Environment에 붙는다. 같은 ConfigurationProfile을 dev와 prod에 배포해도 prod 환경에만 엄격한 알람을 걸어 자동 롤백을 작동시킬 수 있다. 검증(Validator)은 ConfigurationProfile에 붙어 어느 환경이든 동일하게 형식을 막는다. 알람은 환경별로 다르고 검증은 구성 형식 공통이라는, 변동성 축 분리가 핵심이다.
 
@@ -203,25 +203,25 @@ D) DeploymentStrategy
 
 **문제 3.** Lambda에서 AppConfig 구성을 가장 효율적으로 사용하려면?
 
-A) 매 함수 호출마다 GetLatestConfiguration SDK 호출
-B) AppConfig Lambda Extension 레이어 → http://localhost:2772 캐시, 폴링 간격 환경 변수로 조절
-C) DynamoDB에 구성 복사
-D) 구성을 Lambda 코드에 하드코딩
+A) AppConfig Lambda Extension 레이어 → http://localhost:2772 캐시, 폴링 간격 환경 변수로 조절
+B) 구성을 Lambda 코드에 하드코딩
+C) 매 함수 호출마다 GetLatestConfiguration SDK 호출
+D) DynamoDB에 구성 복사
 
-**정답: B**
+**정답: A**
 
-해설: Extension이 백그라운드로 주기 폴링 + 캐싱하고 함수는 localhost:2772에서 캐시 값을 가져온다. 함수가 초당 수천 번 호출돼도 AppConfig API는 폴링 간격당 한 번만 호출되어 비용·throttle·지연을 모두 줄인다. 매 호출 SDK(A)는 API 호출 폭증, DynamoDB 복사(C)는 동기화 부담, 하드코딩(D)은 동적 구성의 목적 자체를 상실한다.
+해설: Extension이 백그라운드로 주기 폴링 + 캐싱하고 함수는 localhost:2772에서 캐시 값을 가져온다. 함수가 초당 수천 번 호출돼도 AppConfig API는 폴링 간격당 한 번만 호출되어 비용·throttle·지연을 모두 줄인다. 매 호출 SDK(C)는 API 호출 폭증, DynamoDB 복사(D)는 동기화 부담, 하드코딩(B)은 동적 구성의 목적 자체를 상실한다.
 
 ---
 
 **문제 4.** Deployment Strategy의 `final-bake-time-in-minutes 10`의 의미는?
 
 A) 처음 10분만 점진 적용
-B) 100% 도달 후 10분간 알람을 추가 감시 — 발생 시 자동 롤백
-C) 10분 후 배포 강제 종료
-D) 폴링을 10분마다 수행
+B) 10분 후 배포 강제 종료
+C) 폴링을 10분마다 수행
+D) 100% 도달 후 10분간 알람을 추가 감시 — 발생 시 자동 롤백
 
-**정답: B**
+**정답: D**
 
 해설: bake time은 100% 도달 이후의 숙성·감시 구간이다. 모든 클라이언트가 새 구성을 받은 뒤에도 10분간 알람을 지켜보다가 문제 신호가 잡히면 자동 롤백한다. 신뢰성 공학의 bake time(변경의 위험은 시간이 지나며 드러난다)을 구성 배포에 적용한 것이다. Patch Manager의 approve-after-days와 같은 사상이다.
 
@@ -229,12 +229,12 @@ D) 폴링을 10분마다 수행
 
 **문제 5.** AppConfig의 Validator 두 종류는?
 
-A) IAM Policy + Resource Policy
-B) JSON Schema(형식·범위 검증) + Lambda(임의 비즈니스 로직 검증)
-C) CloudWatch Alarm + EventBridge
+A) CloudWatch Alarm + EventBridge
+B) IAM Policy + Resource Policy
+C) JSON Schema(형식·범위 검증) + Lambda(임의 비즈니스 로직 검증)
 D) Config Rule + Trusted Advisor
 
-**정답: B**
+**정답: C**
 
 해설: JSON Schema Validator는 형식·필수 필드·값 범위를 선언적으로 검증하고, Lambda Validator는 구성 내용을 받아 복잡한 비즈니스 규칙을 코드로 검증해 SUCCESS/FAILURE를 반환한다. 둘 다 배포 시작 "전"에 작동해 잘못된 값이 들어가는 것을 막는다. 배포 "중·후"의 알람 자동 롤백(Monitor)과 짝을 이뤄 2단 방어를 만든다.
 
@@ -242,12 +242,12 @@ D) Config Rule + Trusted Advisor
 
 **문제 6.** AppConfig 점진 배포 중 애플리케이션이 반드시 견뎌야 하는 상황은?
 
-A) 모든 인스턴스가 항상 동일한 구성 값
-B) 일부 클라이언트는 새 구성, 일부는 옛 구성을 받는 일시적 불일치
-C) 구성이 전혀 변하지 않음
-D) 모든 구성이 메모리에서 사라짐
+A) 일부 클라이언트는 새 구성, 일부는 옛 구성을 받는 일시적 불일치
+B) 구성이 전혀 변하지 않음
+C) 모든 구성이 메모리에서 사라짐
+D) 모든 인스턴스가 항상 동일한 구성 값
 
-**정답: B**
+**정답: A**
 
 해설: AppConfig 점진 배포는 polling 클라이언트 집합을 분할하는 방식이라, 롤아웃 진행 중에는 같은 코드가 도는 여러 인스턴스/Lambda가 서로 다른 구성 값을 받는다. 애플리케이션이 이 일시적 불일치(일부 새 값, 일부 옛 값)를 안전하게 처리할 수 있어야 한다. 이는 트래픽 가중치를 조절하는 CodeDeploy와 메커니즘이 다른 점이다.
 
@@ -256,13 +256,13 @@ D) 모든 구성이 메모리에서 사라짐
 **문제 7.** "버전 A와 B 중 전환율이 통계적으로 유의하게 높은 것"을 측정하려면 AppConfig보다 적합한 것은?
 
 A) AppConfig Feature Flag
-B) CloudWatch Evidently (내장 A/B 통계 분석)
-C) Parameter Store
+B) Parameter Store
+C) CloudWatch Evidently (내장 A/B 통계 분석)
 D) Secrets Manager
 
-**정답: B**
+**정답: C**
 
-해설: 통계적 유의성을 갖는 A/B 실험은 Evidently의 영역이다 — 전환율·신뢰구간 같은 통계를 내장해 가설 검정을 한다. AppConfig는 "안전하게 켜고 지표가 나빠지면 롤백"하는 운영 도구이지 통계적 실험 도구가 아니다. 같은 점진적 노출이라도 하나는 통계적 학습, 하나는 안전한 운영이 목적이다. (단, Evidently는 2024+ 신규 권장이 줄어드는 추세다.)
+해설: 통계적 유의성을 갖는 A/B 실험은 Evidently의 영역이다 — 전환율·신뢰구간 같은 통계를 내장해 가설 검정을 한다. AppConfig는 "안전하게 켜고 지표가 나빠지면 롤백"하는 운영 도구이지 통계적 실험 도구가 아니다. 같은 점진적 노출이라도 하나는 통계적 학습, 하나는 안전한 운영이 목적이다. (단, Evidently는 2025-10 지원 종료됐다.)
 
 ---
 

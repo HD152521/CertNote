@@ -233,49 +233,49 @@ Week 5 를 세 문장으로 줄이면 이렇다. 책임 있는 AI 는 공정성�
 
 **문제 1.** Week 5의 흐름을 종합할 때, 다음을 "원칙 → AWS 구현 도구"로 올바르게 연결한 것은?
 
-A) 투명성 - SageMaker Clarify  
-B) 편향·설명가능성 - SageMaker Clarify  
-C) 안전성·PII 보호 - AWS CloudTrail  
-D) 운영 감시 - AI Service Cards  
+A) 안전성·PII 보호 - AWS CloudTrail  
+B) 운영 감시 - AI Service Cards  
+C) 편향·설명가능성 - SageMaker Clarify  
+D) 투명성 - SageMaker Clarify  
 
-**정답: B**  
-해설: SageMaker Clarify는 편향 측정과 설명가능성을 함께 구현한다. A는 투명성에 AI Service Cards가, C는 안전성·PII에 Bedrock Guardrails가, D는 운영 감시에 Model Monitor가 맞으므로 짝이 어긋났다.
+**정답: C**  
+해설: SageMaker Clarify는 편향 측정과 설명가능성을 함께 구현한다. D는 투명성에 AI Service Cards가, A는 안전성·PII에 Bedrock Guardrails가, B는 운영 감시에 Model Monitor가 맞으므로 짝이 어긋났다.
 
 ---
 
 **문제 2.** 다음 중 책임 공유 모델에서 "고객의 책임"으로 보기 어려운 것은?
 
-A) IAM으로 데이터 접근 권한을 설정하는 것  
-B) 데이터를 분류하고 암호화 정책을 정하는 것  
-C) AWS 데이터센터의 물리적 보안을 운영하는 것  
+A) 데이터를 분류하고 암호화 정책을 정하는 것  
+B) AWS 데이터센터의 물리적 보안을 운영하는 것  
+C) IAM으로 데이터 접근 권한을 설정하는 것  
 D) VPC 네트워크 구성을 설정하는 것  
 
-**정답: C**  
-해설: 데이터센터의 물리적 보안은 "클라우드 자체의 보안"으로 AWS의 책임이다. A·B·D는 모두 "클라우드 안에서의 보안"으로 고객이 책임지는 영역이다.
+**정답: B**  
+해설: 데이터센터의 물리적 보안은 "클라우드 자체의 보안"으로 AWS의 책임이다. C·A·D는 모두 "클라우드 안에서의 보안"으로 고객이 책임지는 영역이다.
 
 ---
 
 **문제 3.** 한 팀이 배포된 모델의 성능이 시간이 지나며 떨어지는지 감지하고, 동시에 편향이 심해지는지(편향 드리프트)도 감시하려 한다. 가장 적절한 조합은?
 
-A) AI Service Cards 단독  
-B) SageMaker Model Monitor(+ Clarify 연동)  
+A) SageMaker Model Monitor(+ Clarify 연동)  
+B) AI Service Cards 단독  
 C) AWS PrivateLink 단독  
 D) Amazon Macie 단독  
 
-**정답: B**  
-해설: Model Monitor는 배포 후 데이터·모델 품질 드리프트를 감시하며, Clarify와 연동해 편향 드리프트도 감시할 수 있다. A는 투명성 문서, C는 네트워크 경로 보호, D는 S3 PII 탐지로 운영 중 모델 감시 용도가 아니다.
+**정답: A**  
+해설: Model Monitor는 배포 후 데이터·모델 품질 드리프트를 감시하며, Clarify와 연동해 편향 드리프트도 감시할 수 있다. B는 투명성 문서, C는 네트워크 경로 보호, D는 S3 PII 탐지로 운영 중 모델 감시 용도가 아니다.
 
 ---
 
 **문제 4.** 다음 함정 중 옳은(올바른) 설명은?
 
 A) 데이터가 충분히 많으면 편향은 자동으로 사라진다  
-B) Model Monitor는 문제를 감지하면 모델을 자동으로 재학습·재배포한다  
-C) CloudTrail은 "누가 무엇을 했는지" 감사 로그를 남기고, CloudWatch는 성능·지표를 모니터링한다  
-D) 책임 공유 모델에서 고객 데이터 접근 제어는 AWS의 책임이다  
+B) CloudTrail은 "누가 무엇을 했는지" 감사 로그를 남기고, CloudWatch는 성능·지표를 모니터링한다  
+C) 책임 공유 모델에서 고객 데이터 접근 제어는 AWS의 책임이다  
+D) Model Monitor는 문제를 감지하면 모델을 자동으로 재학습·재배포한다  
 
-**정답: C**  
-해설: CloudTrail은 API 호출 감사, CloudWatch는 성능·지표 모니터링으로 올바른 구분이다. A는 데이터가 치우치면 편향이 남으므로 틀렸고, B는 Model Monitor가 감지·경보만 하므로 틀렸으며, D는 접근 제어가 고객 책임이라 틀렸다.
+**정답: B**  
+해설: CloudTrail은 API 호출 감사, CloudWatch는 성능·지표 모니터링으로 올바른 구분이다. A는 데이터가 치우치면 편향이 남으므로 틀렸고, D는 Model Monitor가 감지·경보만 하므로 틀렸으며, C는 접근 제어가 고객 책임이라 틀렸다.
 
 ---
 

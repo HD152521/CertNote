@@ -330,6 +330,8 @@ GET /products?category=electronics&page=1
 
 API Gateway의 스로틀링은 네 개의 레이어로 구성되고, 어느 하나라도 걸리면 429가 반환된다. 공식 문서가 서술하는 우선순위는 **더 구체적인 설정이 더 넓은 기본값보다 먼저 적용**되는 방향이다 — 즉 "사용량 플랜에 달린 메서드/클라이언트별 한도 → 스테이지의 기본 메서드 스로틀링 → 계정(리전) 수준 한도" 순으로, 좁은 범위의 한도가 넓은 범위의 기본값에 우선한다.
 
+![좁은 한도가 먼저 적용되고 넘치면 429 가 나며 Token Bucket 이 버스트를 허용하는 구조](/diagrams/dva-c02-w4-throttle-token-bucket.svg)
+
 ```
 사용량 플랜 수준 (API 키별 메서드 한도, 설정돼 있으면 우선)
     ↓ 초과 시 429, 없으면 다음 레이어의 기본값 적용
@@ -419,12 +421,12 @@ API 키만으로 접근을 통제하면 키가 유출됐을 때 사용량 한도
 **문제 1.**  
 회사의 내부 Lambda 함수가 다른 AWS 계정에 있는 API Gateway REST API를 호출해야 한다. Lambda 함수에 최소 권한 원칙을 적용하면서 가장 안전하게 인증하는 방법은?
 
-A) API 키를 생성하고 Lambda 환경 변수에 저장한다  
-B) Lambda 실행 역할에 `execute-api:Invoke` 권한을 부여하고 SigV4 서명으로 호출한다  
-C) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인한다  
-D) Resource Policy에서 Lambda 함수 ARN을 허용한다
+A) Lambda 실행 역할에 `execute-api:Invoke` 권한을 부여하고 SigV4 서명으로 호출한다  
+B) Resource Policy에서 Lambda 함수 ARN을 허용한다  
+C) API 키를 생성하고 Lambda 환경 변수에 저장한다  
+D) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인한다  
 
-**정답: B**  
+**정답: A**  
 해설: SigV4는 Lambda의 IAM 역할 자격증명을 자동으로 활용하며, AWS SDK가 서명을 처리한다. 교차 계정 시 대상 API의 Resource Policy에서 원본 계정의 역할 ARN을 Allow하고, Lambda 역할에 `execute-api:Invoke` 권한을 부여해야 한다. API 키는 인증 수단이 아니므로 최소 권한 원칙에 부합하지 않는다.
 
 ---
@@ -432,12 +434,12 @@ D) Resource Policy에서 Lambda 함수 ARN을 허용한다
 **문제 2.**  
 Lambda Authorizer(TOKEN 타입)를 사용하는 API에서 같은 JWT 토큰으로 반복 호출 시 매번 Authorizer Lambda가 실행된다. 이를 최적화하는 가장 직접적인 방법은?
 
-A) Provisioned Concurrency를 Authorizer Lambda에 설정한다  
-B) Authorizer의 TTL을 0보다 크게 설정해 결과 캐싱을 활성화한다  
-C) Lambda Authorizer를 Cognito User Pool Authorizer로 교체한다  
-D) API Gateway HTTP API로 마이그레이션한다
+A) API Gateway HTTP API로 마이그레이션한다  
+B) Provisioned Concurrency를 Authorizer Lambda에 설정한다  
+C) Authorizer의 TTL을 0보다 크게 설정해 결과 캐싱을 활성화한다  
+D) Lambda Authorizer를 Cognito User Pool Authorizer로 교체한다  
 
-**정답: B**  
+**정답: C**  
 해설: TOKEN 타입 Lambda Authorizer는 토큰 값을 캐시 키로 사용해 IAM 정책 응답을 캐시한다. TTL을 0보다 크게(기본 300초) 설정하면 동일 토큰으로 오는 요청에 대해 Lambda를 다시 호출하지 않고 캐시된 정책을 반환한다. 이는 지연 시간과 Lambda 실행 비용을 모두 줄인다.
 
 ---
@@ -445,25 +447,25 @@ D) API Gateway HTTP API로 마이그레이션한다
 **문제 3.**  
 API Gateway REST API에 WAF를 적용해 SQL 인젝션 공격을 차단하려 한다. 이 API는 Regional 엔드포인트다. 올바른 구성은?
 
-A) CloudFront 앞에 WAF를 적용한다  
-B) WAF Web ACL을 API Gateway REST API에 직접 연결한다  
+A) WAF Web ACL을 API Gateway REST API에 직접 연결한다  
+B) HTTP API로 전환하고 WAF를 적용한다  
 C) Lambda Authorizer에서 SQL 인젝션 패턴을 검사한다  
-D) HTTP API로 전환하고 WAF를 적용한다
+D) CloudFront 앞에 WAF를 적용한다  
 
-**정답: B**  
-해설: Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. A는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 D는 틀리다.
+**정답: A**  
+해설: Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. D는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 B는 틀리다.
 
 ---
 
 **문제 4.**  
 API Gateway의 응답 캐시가 활성화되어 있다. 특정 클라이언트가 최신 데이터가 필요해 `Cache-Control: max-age=0` 헤더를 보냈더니 403 Forbidden을 받았다. 원인은?
 
-A) 캐시가 비활성화되어 있어서  
-B) 해당 클라이언트에 `execute-api:InvalidateCache` IAM 권한이 없어서  
-C) Cache-Control 헤더가 API Gateway에서 지원되지 않아서  
-D) 클라이언트의 API 키가 만료되어서
+A) 클라이언트의 API 키가 만료되어서  
+B) Cache-Control 헤더가 API Gateway에서 지원되지 않아서  
+C) 해당 클라이언트에 `execute-api:InvalidateCache` IAM 권한이 없어서  
+D) 캐시가 비활성화되어 있어서  
 
-**정답: B**  
+**정답: C**  
 해설: API Gateway 스테이지에서 "캐시 무효화 시 인증 요구(requireAuthorizationForCacheControl)"가 활성화된 경우, `execute-api:InvalidateCache` 권한이 없는 요청자가 `max-age=0`을 보내면 403이 반환된다. 이는 의도치 않은 캐시 무력화를 방지하기 위한 설계다.
 
 ---
@@ -471,12 +473,12 @@ D) 클라이언트의 API 키가 만료되어서
 **문제 5.**  
 회사가 세 종류의 파트너(Premium: 1000 RPS, Standard: 100 RPS, Free: 10 RPS)에게 차등 API 접근을 제공하려 한다. 가장 적절한 구성은?
 
-A) 파트너별로 별도의 API Gateway REST API를 생성한다  
-B) 세 개의 사용량 플랜을 만들고 각 파트너에게 API 키를 발급해 해당 플랜에 연결한다  
-C) Lambda Authorizer에서 파트너 등급에 따라 다른 IAM 정책을 반환한다  
-D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스로틀링을 설정한다
+A) Lambda Authorizer에서 파트너 등급에 따라 다른 IAM 정책을 반환한다  
+B) 파트너별로 별도의 API Gateway REST API를 생성한다  
+C) 세 개의 사용량 플랜을 만들고 각 파트너에게 API 키를 발급해 해당 플랜에 연결한다  
+D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스로틀링을 설정한다  
 
-**정답: B**  
+**정답: C**  
 해설: 사용량 플랜은 정확히 이 목적을 위해 설계됐다. 각 등급의 스로틀링(RPS, 버스트)과 할당량(일/주/월 한도)을 별도 플랜으로 정의하고, 각 파트너의 API 키를 해당 플랜에 연결하면 된다. 하나의 API와 스테이지로 모든 파트너를 수용할 수 있다.
 
 ---
@@ -484,10 +486,10 @@ D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스�
 **문제 6.**  
 API Gateway CloudWatch 메트릭에서 `Latency`는 평균 3초이고 `IntegrationLatency`는 평균 0.1초다. 이 상황을 가장 정확하게 설명하는 것은?
 
-A) Lambda 함수가 느려서 응답 시간이 길다  
-B) DynamoDB 쿼리가 병목이다  
+A) 네트워크 레이턴시가 높다  
+B) Lambda 함수가 느려서 응답 시간이 길다  
 C) API Gateway 내부 처리(인증, 매핑, 캐시 등)에서 병목이 발생하고 있다  
-D) 네트워크 레이턴시가 높다
+D) DynamoDB 쿼리가 병목이다  
 
 **정답: C**  
 해설: `Latency(3초) - IntegrationLatency(0.1초) = 2.9초`가 API Gateway 내부에서 소비된다. Lambda Authorizer 호출, 요청/응답 매핑(VTL), 캐시 처리 등이 원인일 수 있다. IntegrationLatency가 짧다는 것은 백엔드(Lambda, DynamoDB)는 빠르다는 의미다.
@@ -497,10 +499,10 @@ D) 네트워크 레이턴시가 높다
 **문제 7.**  
 HTTP API에서 Cognito 사용자 인증을 구현해야 한다. REST API의 Cognito User Pool Authorizer를 그대로 쓸 수 없다. HTTP API에서 올바른 방법은?
 
-A) Lambda Authorizer만 사용 가능하다  
-B) JWT Authorizer를 설정하고 Cognito User Pool의 issuer URL과 audience를 지정한다  
+A) Cognito Identity Pool을 통해 IAM 인증으로 전환한다  
+B) Lambda Authorizer만 사용 가능하다  
 C) HTTP API는 인증을 지원하지 않는다  
-D) Cognito Identity Pool을 통해 IAM 인증으로 전환한다
+D) JWT Authorizer를 설정하고 Cognito User Pool의 issuer URL과 audience를 지정한다  
 
-**정답: B**  
+**정답: D**  
 해설: HTTP API의 JWT Authorizer는 OIDC/OAuth 2.0 표준을 따르는 모든 공급자(Cognito, Auth0, Okta 등)를 지원한다. Cognito를 사용할 때는 `issuer`에 `https://cognito-idp.{region}.amazonaws.com/{userPoolId}`를, `audience`에 앱 클라이언트 ID를 지정한다. REST API의 Cognito User Pool Authorizer와 기능적으로 동일하지만 설정 방식이 다르다.

@@ -205,14 +205,14 @@ Explanation: If you want vendor neutrality and portability, the OpenTelemetry st
 
 **Question 7.** An operations team wants to automatically extract SLIs (latency, error rate, throughput) from traces collected by X-Ray, track SLOs ("meet p99 < 300ms 99.9% of the time"), and alarm on violation. To handle this in a managed way without hand-building a separate dashboard, what should they use?
 
-A) Manually combine CloudWatch Composite Alarms
-B) Use CloudWatch Application Signals
-C) Look at the Trusted Advisor Performance check
-D) Schedule Logs Insights queries
+A) Use CloudWatch Application Signals
+B) Manually combine CloudWatch Composite Alarms
+C) Schedule Logs Insights queries
+D) Look at the Trusted Advisor Performance check
 
-**Answer: B**
+**Answer: A**
 
-Explanation: CloudWatch Application Signals automatically extracts SLIs from OTel/X-Ray instrumentation and provides SLO tracking and alarming in a managed way, automatically generating a higher-level metric — the service-level objective — from the raw data that traces are. A is a manual threshold combination, so you'd have to implement the SLO's "attainment ratio (99.9%)" concept yourself, which is cumbersome. C is a best-practice check, not SLO tracking. D is possible with log queries but is far from managed SLO tracking and takes a lot of hands-on effort. Remember that Application Signals is the answer signal for the modern scenario "automatically track SLOs."
+Explanation: CloudWatch Application Signals automatically extracts SLIs from OTel/X-Ray instrumentation and provides SLO tracking and alarming in a managed way, automatically generating a higher-level metric — the service-level objective — from the raw data that traces are. B is a manual threshold combination, so you'd have to implement the SLO's "attainment ratio (99.9%)" concept yourself, which is cumbersome. D is a best-practice check, not SLO tracking. C is possible with log queries but is far from managed SLO tracking and takes a lot of hands-on effort. Remember that Application Signals is the answer signal for the modern scenario "automatically track SLOs."
 
 ---
 

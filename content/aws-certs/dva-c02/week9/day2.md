@@ -176,14 +176,14 @@ Parameter Store는 "가볍고 계층적인 설정 저장소"로 출발해 Secure
 
 **문제 1.** 프로덕션 RDS MySQL의 DB 비밀번호를 30일마다 자동으로 회전해야 한다. 가장 적합한 서비스는?
 
-A) SSM Parameter Store SecureString + EventBridge 스케줄
-B) AWS Secrets Manager 자동 회전
+A) AWS Secrets Manager 자동 회전
+B) KMS 자동 키 회전
 C) Lambda로 직접 회전 로직 구현 + Parameter Store 저장
-D) KMS 자동 키 회전
+D) SSM Parameter Store SecureString + EventBridge 스케줄
 
-**정답: B**
+**정답: A**
 
-해설: Secrets Manager는 RDS MySQL에 대해 AWS가 검증한 회전 Lambda를 자동 생성·관리한다. 콘솔에서 회전을 켜면 4단계(createSecret → setSecret → testSecret → finishSecret) 회전이 검증과 함께 동작한다. A) Parameter Store는 회전 기능 자체가 없어 스케줄을 걸어도 회전 로직을 직접 짜야 한다. C) 직접 구현은 불필요하게 복잡하고 AWS 관리 Lambda를 재발명하는 격. D) KMS 키 회전은 암호화 키이지 DB 비밀번호와 무관. "RDS + 자동 회전"이 보이면 Secrets Manager다.
+해설: Secrets Manager는 RDS MySQL에 대해 AWS가 검증한 회전 Lambda를 자동 생성·관리한다. 콘솔에서 회전을 켜면 4단계(createSecret → setSecret → testSecret → finishSecret) 회전이 검증과 함께 동작한다. D) Parameter Store는 회전 기능 자체가 없어 스케줄을 걸어도 회전 로직을 직접 짜야 한다. C) 직접 구현은 불필요하게 복잡하고 AWS 관리 Lambda를 재발명하는 격. B) KMS 키 회전은 암호화 키이지 DB 비밀번호와 무관. "RDS + 자동 회전"이 보이면 Secrets Manager다.
 
 ---
 
@@ -191,51 +191,51 @@ D) KMS 자동 키 회전
 
 A) `aws ssm get-parameter --name /key`
 B) `aws ssm get-parameter --name /key --with-decryption`
-C) `aws ssm get-secure-parameter --name /key`
-D) `aws kms decrypt --parameter /key`
+C) `aws kms decrypt --parameter /key`
+D) `aws ssm get-secure-parameter --name /key`
 
 **정답: B**
 
-해설: SecureString은 기본적으로 **암호화된 채** 반환되며, 평문을 받으려면 `--with-decryption`을 추가해야 한다. 이때 호출자는 해당 KMS 키에 대한 `kms:Decrypt` 권한이 필요하다. 이 분리 덕분에 "파라미터 존재는 보지만 평문은 못 보는" 역할을 만들 수 있다. C) `get-secure-parameter`라는 명령은 없다. D) KMS decrypt를 직접 부르는 게 아니라 SSM이 복호화를 대행한다.
+해설: SecureString은 기본적으로 **암호화된 채** 반환되며, 평문을 받으려면 `--with-decryption`을 추가해야 한다. 이때 호출자는 해당 KMS 키에 대한 `kms:Decrypt` 권한이 필요하다. 이 분리 덕분에 "파라미터 존재는 보지만 평문은 못 보는" 역할을 만들 수 있다. D) `get-secure-parameter`라는 명령은 없다. C) KMS decrypt를 직접 부르는 게 아니라 SSM이 복호화를 대행한다.
 
 ---
 
 **문제 3.** Secrets Manager와 Parameter Store가 **둘 다** 제공하는 기능은?
 
-A) Lambda 기반 자동 회전
-B) RDS 통합 회전
+A) RDS 통합 회전
+B) 64KB 비밀 저장
 C) KMS를 이용한 저장 암호화
-D) 64KB 비밀 저장
+D) Lambda 기반 자동 회전
 
 **정답: C**
 
-해설: 두 서비스 모두 KMS로 저장 데이터를 암호화한다 — Parameter Store는 SecureString 타입이 KMS 암호화다. 그래서 "암호화 지원"만으로는 둘을 가를 수 없다. A·B) 자동 회전과 RDS 통합 회전은 Secrets Manager 전용이다. D) 64KB는 Secrets Manager만, Parameter Store는 Standard 4KB / Advanced 8KB. 진짜 차이는 회전·통합·크기이지 암호화 여부가 아니라는 게 함정 포인트.
+해설: 두 서비스 모두 KMS로 저장 데이터를 암호화한다 — Parameter Store는 SecureString 타입이 KMS 암호화다. 그래서 "암호화 지원"만으로는 둘을 가를 수 없다. D·A) 자동 회전과 RDS 통합 회전은 Secrets Manager 전용이다. B) 64KB는 Secrets Manager만, Parameter Store는 Standard 4KB / Advanced 8KB. 진짜 차이는 회전·통합·크기이지 암호화 여부가 아니라는 게 함정 포인트.
 
 ---
 
 **문제 4.** 자동 회전이 불필요하고, 값이 2KB이며, 비용을 최소화하려는 단순 설정값(예: 기능 플래그)을 저장하려 한다. 가장 적합한 선택은?
 
 A) Secrets Manager
-B) Parameter Store Standard
-C) Parameter Store Advanced
-D) S3 객체
+B) Parameter Store Advanced
+C) S3 객체
+D) Parameter Store Standard
 
-**정답: B**
+**정답: D**
 
-해설: 자동 회전 불필요 + 8KB 이하 + 비용 최우선이면 Parameter Store Standard가 정답이다. Standard는 4KB 한도 안에 들고 **무료**다. A) Secrets Manager는 비밀당 $0.40/월로 회전 없는 단순 설정에는 과한 비용. C) Advanced는 8KB·정책 기능이 필요할 때이지 2KB 단순값엔 불필요. D) S3는 설정 조회용으로는 권한·계층·암호화 통합이 약하다. 결정 트리상 "회전 NO → 크기 NO → RDS NO → 비용 최우선"의 종착점이 Parameter Store Standard.
+해설: 자동 회전 불필요 + 8KB 이하 + 비용 최우선이면 Parameter Store Standard가 정답이다. Standard는 4KB 한도 안에 들고 **무료**다. A) Secrets Manager는 비밀당 $0.40/월로 회전 없는 단순 설정에는 과한 비용. B) Advanced는 8KB·정책 기능이 필요할 때이지 2KB 단순값엔 불필요. C) S3는 설정 조회용으로는 권한·계층·암호화 통합이 약하다. 결정 트리상 "회전 NO → 크기 NO → RDS NO → 비용 최우선"의 종착점이 Parameter Store Standard.
 
 ---
 
 **문제 5.** Lambda 함수가 매 호출마다 Secrets Manager를 API로 읽어 비용과 레이턴시가 누적된다. 비밀을 코드에 영구 캐싱하지 않으면서 호출을 줄이는 AWS 권장 방법은?
 
-A) 비밀을 Lambda 환경변수에 평문으로 복사
-B) Parameters and Secrets Lambda Extension으로 로컬 캐싱
-C) 비밀을 S3에 복제해 읽기
-D) Provisioned Concurrency 증설
+A) Provisioned Concurrency 증설
+B) 비밀을 S3에 복제해 읽기
+C) 비밀을 Lambda 환경변수에 평문으로 복사
+D) Parameters and Secrets Lambda Extension으로 로컬 캐싱
 
-**정답: B**
+**정답: D**
 
-해설: AWS Parameters and Secrets Lambda Extension은 실행 환경 안에 localhost(기본 2773) 캐시 프록시를 띄워, 웜 컨테이너가 재사용되는 동안 캐시 히트로 실제 API 호출을 줄인다. 비밀을 코드/환경변수에 평문 캐싱하는 위험을 AWS 관리 캐시로 대체한다. A) 환경변수 평문 복사는 노출 위험 + 회전 시 갱신 안 됨. C) S3 복제는 비밀 노출면을 늘림. D) Provisioned Concurrency는 콜드 스타트용이지 비밀 호출 비용과 무관.
+해설: AWS Parameters and Secrets Lambda Extension은 실행 환경 안에 localhost(기본 2773) 캐시 프록시를 띄워, 웜 컨테이너가 재사용되는 동안 캐시 히트로 실제 API 호출을 줄인다. 비밀을 코드/환경변수에 평문 캐싱하는 위험을 AWS 관리 캐시로 대체한다. C) 환경변수 평문 복사는 노출 위험 + 회전 시 갱신 안 됨. B) S3 복제는 비밀 노출면을 늘림. A) Provisioned Concurrency는 콜드 스타트용이지 비밀 호출 비용과 무관.
 
 ---
 
@@ -254,11 +254,11 @@ D) KMS 키도 함께 회전해서
 
 **문제 7.** EC2 Auto Scaling 시작 템플릿에서 AMI ID를 하드코딩하지 않고 항상 최신 Amazon Linux 2023 이미지를 쓰려 한다. 가장 적합한 방법은?
 
-A) Secrets Manager에 AMI ID 저장
+A) AMI ID를 환경변수로 주입
 B) Parameter Store Public Parameter(`/aws/service/ami-amazon-linux-latest/...`) 참조
-C) Lambda로 매일 AMI ID 조회해 템플릿 수정
-D) AMI ID를 환경변수로 주입
+C) Secrets Manager에 AMI ID 저장
+D) Lambda로 매일 AMI ID 조회해 템플릿 수정
 
 **정답: B**
 
-해설: AWS는 최신 AMI ID 등을 Parameter Store **Public Parameter**로 공개한다. `/aws/service/ami-amazon-linux-latest/al2023-...`를 참조하면 항상 최신 패치 AMI를 하드코딩 없이 가져올 수 있고, CloudFormation/시작 템플릿에서 직접 참조 가능하다. A) Secrets Manager는 비밀 저장용이라 부적합하고 자동 갱신도 안 됨. C) 직접 조회 자동화는 불필요한 복잡성. D) 환경변수 주입은 갱신을 사람이 해야 한다.
+해설: AWS는 최신 AMI ID 등을 Parameter Store **Public Parameter**로 공개한다. `/aws/service/ami-amazon-linux-latest/al2023-...`를 참조하면 항상 최신 패치 AMI를 하드코딩 없이 가져올 수 있고, CloudFormation/시작 템플릿에서 직접 참조 가능하다. C) Secrets Manager는 비밀 저장용이라 부적합하고 자동 갱신도 안 됨. D) 직접 조회 자동화는 불필요한 복잡성. A) 환경변수 주입은 갱신을 사람이 해야 한다.

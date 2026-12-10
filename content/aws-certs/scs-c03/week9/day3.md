@@ -293,48 +293,48 @@ Equifax도 Log4Shell도 "패치가 없었던 것"이 아니라 **"어디에 있�
 
 **문제 1.** 보안팀이 EC2 인스턴스를 Amazon Inspector에 등록했지만 일부 인스턴스가 스캔되지 않는다. 에이전트 기반 스캔을 사용 중일 때 가장 먼저 확인할 것은?
 
-A) 인스턴스의 보안 그룹이 모든 포트를 열고 있는지  
-B) 인스턴스가 SSM Agent 실행 + 적절한 IAM 인스턴스 프로파일로 Systems Manager 관리 상태인지  
-C) 인스턴스에 퍼블릭 IP가 있는지  
-D) 인스턴스가 us-east-1에 있는지  
+A) 인스턴스가 us-east-1에 있는지  
+B) 인스턴스에 퍼블릭 IP가 있는지  
+C) 인스턴스의 보안 그룹이 모든 포트를 열고 있는지  
+D) 인스턴스가 SSM Agent 실행 + 적절한 IAM 인스턴스 프로파일로 Systems Manager 관리 상태인지  
 
-**정답: B**  
+**정답: D**  
 해설: Inspector의 EC2 에이전트 기반 스캔은 인스턴스가 SSM으로 관리되어야 패키지 인벤토리를 수집할 수 있다. 따라서 SSM Agent 실행 여부와 SSM 권한을 가진 인스턴스 프로파일, SSM 연결 상태를 먼저 점검한다(또는 agentless 스캔으로 대체). 보안 그룹 개방·퍼블릭 IP·특정 리전은 스캔 가능 여부의 핵심 조건이 아니다.
 
 ---
 
 **문제 2.** ECR에 저장된 컨테이너 이미지가 푸시 당시에는 취약점이 없었으나, 이후 새로 공시된 CVE에 취약해졌다. 이를 자동으로 따라잡으려면?
 
-A) ECR 스캔을 on-push(1회)만 활성화한다  
-B) ECR continuous(지속) 스캔을 활성화해 새 CVE 공시 시 기존 이미지를 자동 재평가한다  
+A) ECR continuous(지속) 스캔을 활성화해 새 CVE 공시 시 기존 이미지를 자동 재평가한다  
+B) GuardDuty Malware Protection을 켠다  
 C) 이미지를 매번 수동으로 다시 푸시한다  
-D) GuardDuty Malware Protection을 켠다  
+D) ECR 스캔을 on-push(1회)만 활성화한다  
 
-**정답: B**  
+**정답: A**  
 해설: on-push 스캔은 푸시 시점만 평가하므로 사후 공시 CVE를 놓친다. continuous 스캔은 새 CVE가 나올 때 이미 푸시된 이미지를 자동 재평가해 사후 취약점을 따라잡는다. 수동 재푸시는 비현실적이고, GuardDuty Malware Protection은 멀웨어 스캔이지 CVE 취약점 관리가 아니다.
 
 ---
 
 **문제 3.** 동일하게 CVSS 9.0인 두 취약점 중 하나만 우선 패치하라는 요구가 있다. Amazon Inspector가 우선순위를 더 높게 매기는 쪽은?
 
-A) 격리된 프라이빗 서브넷에 있어 인터넷에서 도달 불가능한 취약점  
-B) 인터넷에서 도달 가능한 포트에 노출되고 공개 익스플로잇이 존재하는 취약점  
-C) 두 취약점의 우선순위는 항상 동일하다  
-D) 최근에 발견된 취약점이 무조건 우선이다  
+A) 인터넷에서 도달 가능한 포트에 노출되고 공개 익스플로잇이 존재하는 취약점  
+B) 최근에 발견된 취약점이 무조건 우선이다  
+C) 격리된 프라이빗 서브넷에 있어 인터넷에서 도달 불가능한 취약점  
+D) 두 취약점의 우선순위는 항상 동일하다  
 
-**정답: B**  
+**정답: A**  
 해설: Inspector score는 CVSS 기본 점수에 네트워크 도달성과 익스플로잇 가능성 등 환경 컨텍스트로 조정(가중)해 산출한다(정확한 계산식은 공개돼 있지 않다). 같은 CVSS라도 인터넷 도달 가능 + 공개 exploit이 있는 취약점이 실제 위험이 훨씬 크므로 우선순위가 높다. 도달 불가능한 취약점은 후순위이고, 단순 발견 시점만으로 우선순위가 정해지지 않는다.
 
 ---
 
 **문제 4.** Inspector 취약점 발견을 받아 영향받는 EC2 인스턴스에 자동으로 패치를 적용하는 교정 파이프라인을 구성하려 한다. 가장 적절한 연계는?
 
-A) Inspector 발견 → EventBridge → SSM Patch Manager로 자동 패치 적용  
+A) Inspector 발견 → Macie → 자동 패치  
 B) Inspector가 직접 인스턴스를 패치한다  
-C) Inspector 발견 → Macie → 자동 패치  
+C) Inspector 발견 → EventBridge → SSM Patch Manager로 자동 패치 적용  
 D) Inspector → Detective → 자동 패치  
 
-**정답: A**  
+**정답: C**  
 해설: Inspector는 발견(진단)만 하고 교정은 다른 서비스가 한다. 발견을 EventBridge로 받아 SSM Patch Manager(또는 Lambda)로 자동 패치를 적용하는 것이 정석적인 교정 자동화 파이프라인이다. Inspector가 직접 패치하지 않으며, Macie는 데이터 분류, Detective는 조사 도구로 패치 교정과 무관하다.
 
 ---

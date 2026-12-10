@@ -161,12 +161,12 @@ Auto Remediation은 Config Rule이 NON_COMPLIANT를 감지했을 때 SSM Automat
 
 **문제 1.** 보안팀이 "누가 프로덕션 S3 버킷에서 고객 PII 데이터를 다운로드했는지" 추적해야 한다. 필요한 CloudTrail 설정은?
 
-A) Management Events만 활성화하면 `GetObject`를 포함한 모든 S3 접근이 컨트롤 플레인 이벤트로 기록되어 충분하다
-B) S3 Data Events 활성화 — 특정 버킷의 GetObject/PutObject 추적
+A) S3 Data Events 활성화 — 특정 버킷의 GetObject/PutObject 추적
+B) Management Events만 활성화하면 `GetObject`를 포함한 모든 S3 접근이 컨트롤 플레인 이벤트로 기록되어 충분하다
 C) CloudTrail Insights를 활성화해 비정상적 다운로드 spike를 ML로 감지하면 누가 받았는지 식별된다
 D) GuardDuty S3 Protection을 켜면 의심스러운 데이터 접근을 Finding으로 만들어 다운로드 주체까지 특정한다
 
-**정답: B**
+**정답: A**
 해설: S3 객체 다운로드(GetObject)는 Data Event다. Management Events는 `PutBucketPolicy`, `CreateBucket` 같은 컨트롤 플레인 작업만 추적한다. Data Events를 대상 버킷에 활성화해야 객체 레벨 접근이 기록된다. 비용($0.10/100K events)이 발생하므로 민감 버킷만 선택적으로 활성화하는 것이 효율적이다.
 
 ---
@@ -186,11 +186,11 @@ D) Audit Manager의 Root 접근 Control을 Assessment에 추가해 로그인 발
 **문제 3.** 회사가 "S3 public bucket이 만들어지면 자동으로 차단"을 운영자 개입 없이 처리하려 한다. 가장 적합한 조합은?
 
 A) CloudTrail Insights로 퍼블릭 버킷 생성 API의 호출량 spike를 감지해 EventBridge로 차단 Lambda를 트리거
-B) Config Rule `s3-bucket-public-read-prohibited` + Auto Remediation `AWS-DisableS3BucketPublicReadWrite`
-C) GuardDuty S3 Threat Detection으로 퍼블릭 노출을 Finding으로 만들고 자동으로 Public Access Block을 적용
-D) Amazon Macie로 퍼블릭 버킷의 민감 데이터를 분류한 뒤 위험 버킷의 퍼블릭 액세스를 자동 차단
+B) Amazon Macie로 퍼블릭 버킷의 민감 데이터를 분류한 뒤 위험 버킷의 퍼블릭 액세스를 자동 차단
+C) Config Rule `s3-bucket-public-read-prohibited` + Auto Remediation `AWS-DisableS3BucketPublicReadWrite`
+D) GuardDuty S3 Threat Detection으로 퍼블릭 노출을 Finding으로 만들고 자동으로 Public Access Block을 적용
 
-**정답: B**
+**정답: C**
 해설: Continuous compliance + auto remediation의 표준 패턴이다. Config Rule이 버킷 설정 변경 시 즉시 평가(Configuration change 트리거) → NON_COMPLIANT 감지 → SSM Runbook `AWS-DisableS3BucketPublicReadWrite` 자동 실행 → 퍼블릭 액세스 차단. GuardDuty는 위협을 탐지하지만 자동 교정 기능이 없다. Macie는 데이터 분류와 PII 탐지 전문이다.
 
 ---
@@ -198,11 +198,11 @@ D) Amazon Macie로 퍼블릭 버킷의 민감 데이터를 분류한 뒤 위험 
 **문제 4.** 외부 감사를 위해 1년치 CloudTrail 데이터를 SQL로 분석해야 한다. 가장 적합한 도구는?
 
 A) Event History를 콘솔에서 필터링 — 변경 불가한 90일 이벤트를 CSV로 내보내 외부 SQL 도구로 1년치 분석
-B) CloudTrail Lake — 콘솔에서 직접 SQL 쿼리, 7년 보존, ETL 불필요
+B) S3 Trail 없이 Athena만 단독으로 띄워 CloudTrail Event History를 직접 테이블로 쿼리
 C) Trail 이벤트를 DynamoDB Streams로 적재한 뒤 PartiQL로 1년치를 쿼리
-D) S3 Trail 없이 Athena만 단독으로 띄워 CloudTrail Event History를 직접 테이블로 쿼리
+D) CloudTrail Lake — 콘솔에서 직접 SQL 쿼리, 7년 보존, ETL 불필요
 
-**정답: B**
+**정답: D**
 해설: Event History는 90일만 제공된다. 90일 이상 분석은 Lake 또는 S3+Athena가 필요하다. Lake는 콘솔에서 직접 SQL + 외부 데이터 통합 + 멀티 계정 지원이 가능하고 별도 ETL 파이프라인이 불필요하다. S3+Athena도 유효하지만 파티션 설정, 스키마 관리가 필요하다. 대규모 멀티 계정 환경에서 빠른 분석이 필요하면 Lake가 운영 부담이 낮다.
 
 ---
@@ -221,12 +221,12 @@ D) Audit Manager의 EC2 Control로 RunInstances 호출을 증거로 수집해 �
 
 **문제 6.** 회사가 HIPAA 컴플라이언스 증거를 외부 감사관에게 제출해야 한다. 가장 효율적인 도구는?
 
-A) Config Aggregator의 HIPAA 관련 Rule 평가 결과를 CSV로 내보내 Control별로 수동 매핑·정리
-B) Audit Manager의 사전 제공 HIPAA Framework로 Assessment 실행 → 자동 증거 수집 → PDF/CSV 보고서
-C) CloudTrail Lake에서 HIPAA 관련 API 호출을 SQL로 추출해 엑셀로 변환한 뒤 감사 증빙으로 제출
-D) Trusted Advisor의 보안 점검 결과와 Security Hub 점수를 캡처해 컴플라이언스 증거로 묶어 제출
+A) CloudTrail Lake에서 HIPAA 관련 API 호출을 SQL로 추출해 엑셀로 변환한 뒤 감사 증빙으로 제출
+B) Trusted Advisor의 보안 점검 결과와 Security Hub 점수를 캡처해 컴플라이언스 증거로 묶어 제출
+C) Audit Manager의 사전 제공 HIPAA Framework로 Assessment 실행 → 자동 증거 수집 → PDF/CSV 보고서
+D) Config Aggregator의 HIPAA 관련 Rule 평가 결과를 CSV로 내보내 Control별로 수동 매핑·정리
 
-**정답: B**
+**정답: C**
 해설: Audit Manager의 핵심 사용 사례다. HIPAA Framework를 선택해 Assessment를 활성화하면 Config Rule 결과, CloudTrail API 호출, Security Hub Finding을 각 Control에 자동으로 매핑해 수집한다. 감사 시점에 "보고서 생성" 버튼 클릭만으로 증거가 정리된 PDF/CSV가 나온다. 이 접근이 "지속적 컴플라이언스"의 구현이다.
 
 ---
@@ -245,12 +245,12 @@ D) CloudTrail Lake Organization EDS에 SQL을 돌려 리소스 변경 이벤트�
 
 **문제 8.** Auto Remediation이 설정됐는데 NON_COMPLIANT 리소스가 자동으로 교정되지 않는다. 트러블슈팅 순서는?
 
-A) Config Rule을 삭제하고 재생성한 뒤 Remediation을 다시 연결해 평가 캐시를 초기화한다
-B) Config 콘솔의 Remediation Execution Status 확인 → AutomationAssumeRole의 IAM 권한 검토 → Runbook 실행 로그 확인
+A) Configuration Recorder를 중지·재시작해 리소스 상태 기록을 강제로 재동기화한다
+B) Config Rule을 삭제하고 재생성한 뒤 Remediation을 다시 연결해 평가 캐시를 초기화한다
 C) Config의 S3 Delivery Channel을 재설정해 Configuration Item 전달 지연으로 인한 교정 실패를 해소한다
-D) Configuration Recorder를 중지·재시작해 리소스 상태 기록을 강제로 재동기화한다
+D) Config 콘솔의 Remediation Execution Status 확인 → AutomationAssumeRole의 IAM 권한 검토 → Runbook 실행 로그 확인
 
-**정답: B**
+**정답: D**
 해설: Auto Remediation = SSM Automation Runbook 실행이다. 실패의 90%는 IAM 권한 문제다. Config 콘솔의 Remediation 탭 → "Remediation Execution Status"에서 실패 메시지를 확인한다. "AutomationExecution failed: Access Denied"이면 AutomationAssumeRole에 대상 리소스 수정 권한을 추가한다. Runbook 자체의 오류라면 SSM Automation 콘솔의 Execution 이력에서 상세 로그를 확인한다.
 
 ---
@@ -269,12 +269,12 @@ D) Service Quotas에 Windows 코어 쿼터를 200으로 설정해 초과 RunInst
 
 **문제 10.** Trail의 무결성을 외부 감사관에게 입증해야 한다. 필요한 기능은 무엇이며, 어떻게 검증하는가?
 
-A) Trail S3 버킷에 버전 관리를 활성화해 모든 로그 파일의 이전 버전을 보존하고 변경 이력으로 무결성을 입증
-B) Log File Validation 활성화 → 1시간 단위 digest 파일 + SHA-256 해시 체인 → `aws cloudtrail validate-logs` 명령으로 검증
-C) Trail 버킷에 MFA Delete를 활성화해 로그 파일 삭제·덮어쓰기를 차단함으로써 무결성을 보장
-D) Trail 로그를 SSE-KMS로 암호화하고 키 정책으로 접근을 제한해 로그가 변조되지 않았음을 입증
+A) Log File Validation 활성화 → 1시간 단위 digest 파일 + SHA-256 해시 체인 → `aws cloudtrail validate-logs` 명령으로 검증
+B) Trail S3 버킷에 버전 관리를 활성화해 모든 로그 파일의 이전 버전을 보존하고 변경 이력으로 무결성을 입증
+C) Trail 로그를 SSE-KMS로 암호화하고 키 정책으로 접근을 제한해 로그가 변조되지 않았음을 입증
+D) Trail 버킷에 MFA Delete를 활성화해 로그 파일 삭제·덮어쓰기를 차단함으로써 무결성을 보장
 
-**정답: B**
+**정답: A**
 해설: Log File Validation을 활성화하면 CloudTrail이 매 1시간마다 해당 시간의 로그 파일들의 SHA-256 해시를 담은 digest 파일을 생성하고, digest 파일들도 체인 구조로 연결된다. `aws cloudtrail validate-logs --trail-arn ... --start-time ...` 명령으로 어떤 로그도 변조되지 않았음을 수학적으로 입증한다. S3 버전 관리는 삭제된 파일 복원에 도움이 되지만 변조 감지 기능은 없다. MFA Delete는 삭제 보호, KMS 암호화는 기밀성 보호로 목적이 다르다.
 
 ---

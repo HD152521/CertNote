@@ -261,25 +261,25 @@ batch:
 
 **문제 1.** `npm install`이 매 빌드 4분을 차지한다. 빌드 호스트는 매번 다를 수 있다. 가장 효과적인 개선은?
 
-A) Compute Type을 `BUILD_GENERAL1_2XLARGE`로 업그레이드해 vCPU와 메모리를 늘려 npm install 병렬 처리량을 높임
-B) S3 Cache로 `node_modules/**/*` 캐시; 또는 BuildKit + ECR Registry Cache로 Docker 레이어에 npm install 포함
-C) Local Source Cache와 Local Custom Cache를 함께 활성화해 호스트 디스크에 의존성을 보존
-D) npm 대신 yarn berry(PnP)로 전환하고 `--immutable` 플래그로 lockfile 기반 설치 가속
+A) S3 Cache로 `node_modules/**/*` 캐시; 또는 BuildKit + ECR Registry Cache로 Docker 레이어에 npm install 포함
+B) npm 대신 yarn berry(PnP)로 전환하고 `--immutable` 플래그로 lockfile 기반 설치 가속
+C) Compute Type을 `BUILD_GENERAL1_2XLARGE`로 업그레이드해 vCPU와 메모리를 늘려 npm install 병렬 처리량을 높임
+D) Local Source Cache와 Local Custom Cache를 함께 활성화해 호스트 디스크에 의존성을 보존
 
-**정답: B**
-해설: 호스트가 매번 달라지면 Local Cache는 효과가 없다. S3 Cache는 어느 호스트에서든 이전 빌드의 캐시를 재사용할 수 있다. 단, `node_modules`가 500MB 이상이면 S3 업로드/다운로드 오버헤드가 생기므로 BuildKit + ECR Registry Cache(npm install 레이어만 캐시)가 더 효율적일 수 있다. A는 I/O 바운드 문제에 CPU를 늘리는 잘못된 접근이고, C는 호스트 의존적이라 호스트가 바뀌면 미스가 난다.
+**정답: A**
+해설: 호스트가 매번 달라지면 Local Cache는 효과가 없다. S3 Cache는 어느 호스트에서든 이전 빌드의 캐시를 재사용할 수 있다. 단, `node_modules`가 500MB 이상이면 S3 업로드/다운로드 오버헤드가 생기므로 BuildKit + ECR Registry Cache(npm install 레이어만 캐시)가 더 효율적일 수 있다. C는 I/O 바운드 문제에 CPU를 늘리는 잘못된 접근이고, D는 호스트 의존적이라 호스트가 바뀌면 미스가 난다.
 
 ---
 
 **문제 2.** 빌드가 Private 서브넷의 Aurora PostgreSQL에 마이그레이션 SQL을 실행해야 한다. 가장 적절한 구성은?
 
-A) Aurora를 Public 서브넷으로 이동하고 Security Group을 빌드 호스트 공인 IP로 제한
-B) CodeBuild VPC 모드 + Aurora와 같은 VPC + Security Group으로 5432 포트 허용 + Service Role에 ENI 생성 권한
-C) 마이그레이션 로직을 Lambda 함수로 옮겨 같은 VPC에 배치하고 CodeBuild가 Invoke로 우회 호출
-D) EC2 Bastion을 같은 서브넷에 두고 SSM Run Command로 마이그레이션 SQL을 수동 실행
+A) EC2 Bastion을 같은 서브넷에 두고 SSM Run Command로 마이그레이션 SQL을 수동 실행
+B) Aurora를 Public 서브넷으로 이동하고 Security Group을 빌드 호스트 공인 IP로 제한
+C) CodeBuild VPC 모드 + Aurora와 같은 VPC + Security Group으로 5432 포트 허용 + Service Role에 ENI 생성 권한
+D) 마이그레이션 로직을 Lambda 함수로 옮겨 같은 VPC에 배치하고 CodeBuild가 Invoke로 우회 호출
 
-**정답: B**
-해설: Private 리소스 접근 = VPC 모드가 정답이다. Aurora와 같은 VPC에서 빌드 컨테이너가 실행되어야 Private IP로 접근이 가능하다. Security Group에서 빌드 컨테이너 SG → Aurora SG의 5432 포트를 허용해야 한다. A는 보안상 불가, C는 복잡도를 불필요하게 높임, D는 자동화가 안 됨. Service Role에는 `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, `ec2:DeleteNetworkInterface` 권한이 필요하다.
+**정답: C**
+해설: Private 리소스 접근 = VPC 모드가 정답이다. Aurora와 같은 VPC에서 빌드 컨테이너가 실행되어야 Private IP로 접근이 가능하다. Security Group에서 빌드 컨테이너 SG → Aurora SG의 5432 포트를 허용해야 한다. B는 보안상 불가, D는 복잡도를 불필요하게 높임, A는 자동화가 안 됨. Service Role에는 `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, `ec2:DeleteNetworkInterface` 권한이 필요하다.
 
 ---
 
@@ -297,48 +297,48 @@ D) IAM Database Authentication으로 비밀번호 없이 RDS 토큰 기반 연�
 
 **문제 4.** Docker Hub Rate Limit으로 매일 오전 빌드가 실패한다. 장기적으로 가장 효과적인 해결은?
 
-A) ECR Pull Through Cache를 Docker Hub upstream으로 설정하고 Dockerfile FROM을 ECR 경로로 변경
-B) EventBridge Scheduler로 빌드 시간을 Rate Limit이 6시간마다 리셋되는 시간대로 분산 스케줄링
-C) Docker Hub Team 유료 플랜을 구매해 익명 대비 높은 pull 한도를 확보
-D) `concurrentBuildLimit`을 1로 두어 동시 pull을 줄이고 Rate Limit 소모 속도를 낮춤
+A) Docker Hub Team 유료 플랜을 구매해 익명 대비 높은 pull 한도를 확보
+B) `concurrentBuildLimit`을 1로 두어 동시 pull을 줄이고 Rate Limit 소모 속도를 낮춤
+C) ECR Pull Through Cache를 Docker Hub upstream으로 설정하고 Dockerfile FROM을 ECR 경로로 변경
+D) EventBridge Scheduler로 빌드 시간을 Rate Limit이 6시간마다 리셋되는 시간대로 분산 스케줄링
 
-**정답: A**
-해설: ECR Pull Through Cache는 첫 번째 pull만 Docker Hub에서 가져오고 이후는 ECR에서 제공한다. Docker Hub Rate Limit에서 근본적으로 자유로워지고, ECR은 VPC 내에서 Interface Endpoint로 빠르게 접근할 수 있다. B는 임시방편이고 빌드 지연이 생긴다. C는 비용이 들고 고트래픽 팀에서는 여전히 한도 초과 가능하다. D는 빌드 처리량이 감소하고 근본 해결이 아니다.
+**정답: C**
+해설: ECR Pull Through Cache는 첫 번째 pull만 Docker Hub에서 가져오고 이후는 ECR에서 제공한다. Docker Hub Rate Limit에서 근본적으로 자유로워지고, ECR은 VPC 내에서 Interface Endpoint로 빠르게 접근할 수 있다. D는 임시방편이고 빌드 지연이 생긴다. A는 비용이 들고 고트래픽 팀에서는 여전히 한도 초과 가능하다. B는 빌드 처리량이 감소하고 근본 해결이 아니다.
 
 ---
 
 **문제 5.** Java와 Python 서비스를 동시에 빌드하고, 각각 ARM/x86 이미지를 만들어야 한다. 총 4개 빌드 조합이 필요하다. 가장 효율적인 구성은?
 
-A) 4개 별도 CodeBuild 프로젝트를 만들고 CodePipeline에서 순차 Action으로 실행
-B) Build Batch `build-list`에 4개 노드 정의 (Java-x86, Java-ARM, Python-x86, Python-ARM) + 병렬 실행
+A) Build Batch `build-list`에 4개 노드 정의 (Java-x86, Java-ARM, Python-x86, Python-ARM) + 병렬 실행
+B) Jenkins 매트릭스 빌드로 위임하고 CodeBuild는 소스 동기화만 담당
 C) 하나의 buildspec의 build 페이즈에서 docker buildx로 4개 조합을 순차적으로 빌드
-D) Jenkins 매트릭스 빌드로 위임하고 CodeBuild는 소스 동기화만 담당
+D) 4개 별도 CodeBuild 프로젝트를 만들고 CodePipeline에서 순차 Action으로 실행
 
-**정답: B**
-해설: Build Batch `build-list`로 의존 관계 없는 4개 빌드를 동시에 실행한다. 전체 실행 시간은 가장 긴 단일 빌드 시간과 같다(병렬이므로). 순차 실행(A, C)은 4배 오래 걸린다. 각 노드에 적절한 compute type(`ARM_CONTAINER` 또는 `LINUX_CONTAINER`)을 지정하고, 결과 이미지를 `docker manifest`로 묶어 multi-arch 이미지를 완성한다.
+**정답: A**
+해설: Build Batch `build-list`로 의존 관계 없는 4개 빌드를 동시에 실행한다. 전체 실행 시간은 가장 긴 단일 빌드 시간과 같다(병렬이므로). 순차 실행(D, C)은 4배 오래 걸린다. 각 노드에 적절한 compute type(`ARM_CONTAINER` 또는 `LINUX_CONTAINER`)을 지정하고, 결과 이미지를 `docker manifest`로 묶어 multi-arch 이미지를 완성한다.
 
 ---
 
 **문제 6.** 빌드당 Provisioning 시간이 30초이고 하루 300번 빌드한다. 월 150시간이 Provisioning 낭비다. 가장 직접적인 해결은?
 
-A) Compute Type을 더 큰 인스턴스로 키워 빌드 자체 실행 시간을 단축해 일일 총 빌드 시간을 줄임
+A) 빌드 트리거를 묶어 하루 300번에서 50번으로 빌드 주기를 줄여 Provisioning 횟수 자체를 감소
 B) Reserved Capacity Fleet으로 워밍업된 컨테이너를 유지해 Provisioning 시간을 거의 0으로 단축
-C) 빌드 트리거를 묶어 하루 300번에서 50번으로 빌드 주기를 줄여 Provisioning 횟수 자체를 감소
+C) Compute Type을 더 큰 인스턴스로 키워 빌드 자체 실행 시간을 단축해 일일 총 빌드 시간을 줄임
 D) VPC 모드를 비활성화해 ENI 생성에 드는 Provisioning 지연을 제거
 
 **정답: B**
-해설: Provisioning 시간은 컨테이너를 시작하는 오버헤드다. Reserved Capacity Fleet은 미리 워밍업된 컨테이너 풀을 유지해 이 오버헤드를 제거한다. 하루 300번 × 30초 = 2.5시간이 절감된다. Fleet의 고정 비용과 절감 효과를 비교해 도입 여부를 결정한다. A는 Provisioning과 무관한 단계를 최적화하고, C는 빌드 횟수를 줄여 개발 속도에 영향을 준다.
+해설: Provisioning 시간은 컨테이너를 시작하는 오버헤드다. Reserved Capacity Fleet은 미리 워밍업된 컨테이너 풀을 유지해 이 오버헤드를 제거한다. 하루 300번 × 30초 = 2.5시간이 절감된다. Fleet의 고정 비용과 절감 효과를 비교해 도입 여부를 결정한다. C는 Provisioning과 무관한 단계를 최적화하고, A는 빌드 횟수를 줄여 개발 속도에 영향을 준다.
 
 ---
 
 **문제 7.** 100개 시크릿 중 회전 필요한 것은 5개다. 월 비용을 최소화하는 구성은?
 
-A) 5개 Secrets Manager + 95개 Parameter Store Standard (약 $2/월)
-B) 100개 Secrets Manager (약 $40/월)
-C) 100개 Parameter Store Advanced (약 $5/월)
-D) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
+A) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
+B) 100개 Parameter Store Advanced (약 $5/월)
+C) 5개 Secrets Manager + 95개 Parameter Store Standard (약 $2/월)
+D) 100개 Secrets Manager (약 $40/월)
 
-**정답: A**
+**정답: C**
 해설: Parameter Store Standard는 파라미터당 비용이 없다(API 호출도 무료). 회전이 필요한 5개만 Secrets Manager($0.40 × 5 = $2/월)에 두고, 나머지 95개는 Parameter Store Standard(무료)에 두는 것이 최저 비용이다. TPS 한도(40 TPS)가 문제가 되는 대규모 환경이 아니라면 이 구성이 최적이다. 요구사항 없이 비싼 도구를 선택하는 것은 DOP-C02에서 항상 틀린 보기다.
 
 ---
@@ -346,11 +346,11 @@ D) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
 **문제 8.** VPC 빌드를 시작하니 `The maximum number of network interfaces has been reached for subnet` 에러가 난다. 가장 적절한 대응은?
 
 A) NAT Gateway를 추가해 빌드 컨테이너의 아웃바운드 IP 할당 경로를 늘린다
-B) 더 큰 CIDR의 서브넷으로 교체하거나 서브넷을 추가, `concurrentBuildLimit`으로 동시 빌드 수를 제한
-C) Internet Gateway를 추가하고 서브넷을 Public으로 전환해 ENI가 공인 IP를 받게 한다
-D) Service Role에 `ec2:CreateNetworkInterfacePermission` 권한을 추가해 ENI 생성 한도를 해제한다
+B) Service Role에 `ec2:CreateNetworkInterfacePermission` 권한을 추가해 ENI 생성 한도를 해제한다
+C) 더 큰 CIDR의 서브넷으로 교체하거나 서브넷을 추가, `concurrentBuildLimit`으로 동시 빌드 수를 제한
+D) Internet Gateway를 추가하고 서브넷을 Public으로 전환해 ENI가 공인 IP를 받게 한다
 
-**정답: B**
+**정답: C**
 해설: 각 VPC 빌드는 서브넷에 ENI 1개를 생성하고 IP를 소비한다. `/24` 서브넷의 가용 IP(약 251개)를 초과하면 이 에러가 발생한다. 해결: (1) 더 큰 서브넷(`/22` = 1019 IP), (2) 여러 서브넷을 VPC 설정에 추가, (3) `concurrentBuildLimit`으로 동시 빌드 상한 설정. 권한 문제나 네트워크 게이트웨이 추가는 이 에러와 무관하다.
 
 ---
@@ -369,13 +369,13 @@ D) CloudWatch Logs와 reports 블록 출력에서 에러 메시지와 스택 트
 
 **문제 10.** JUnit 테스트 결과를 CodeBuild 콘솔에서 시각화하고, 실패 시 SNS 알림을 보내려면?
 
-A) buildspec `reports` 블록에 `JUNITXML` 지정 + EventBridge Rule(CodeBuild 빌드 상태 변경) → SNS Topic
-B) S3에 XML 파일을 Secondary artifact로 업로드하고 Lambda로 파싱해 결과를 SNS로 발행
-C) CloudWatch Logs에 XML 텍스트를 출력하고 Metric Filter로 실패 패턴을 감지해 알람 → SNS
-D) Secondary artifact로 XML만 저장하고 CodeBuild Test Report 그룹에 수동 연결
+A) CloudWatch Logs에 XML 텍스트를 출력하고 Metric Filter로 실패 패턴을 감지해 알람 → SNS
+B) Secondary artifact로 XML만 저장하고 CodeBuild Test Report 그룹에 수동 연결
+C) S3에 XML 파일을 Secondary artifact로 업로드하고 Lambda로 파싱해 결과를 SNS로 발행
+D) buildspec `reports` 블록에 `JUNITXML` 지정 + EventBridge Rule(CodeBuild 빌드 상태 변경) → SNS Topic
 
-**정답: A**
-해설: `reports` 블록이 있어야 CodeBuild 콘솔에서 테스트 Pass/Fail이 시각화되고 이력이 추적된다. 단순히 Secondary artifact로 저장하면(D) 파일은 S3에 있지만 콘솔 시각화가 없다. SNS 알림은 EventBridge Rule로 CodeBuild 빌드 상태(`FAILED`) 이벤트를 감지해 SNS로 라우팅한다. 이 두 가지 조합이 표준이다.
+**정답: D**
+해설: `reports` 블록이 있어야 CodeBuild 콘솔에서 테스트 Pass/Fail이 시각화되고 이력이 추적된다. 단순히 Secondary artifact로 저장하면(B) 파일은 S3에 있지만 콘솔 시각화가 없다. SNS 알림은 EventBridge Rule로 CodeBuild 빌드 상태(`FAILED`) 이벤트를 감지해 SNS로 라우팅한다. 이 두 가지 조합이 표준이다.
 
 ---
 
@@ -395,8 +395,8 @@ D) Account B의 시크릿 값을 KMS 암호화한 채 공유 S3 버킷에 복사
 
 A) post_build 페이즈에서 `syft` 또는 `trivy` 같은 도구로 SBOM 파일 생성 → Secondary artifact로 S3에 저장 + `reports` 블록으로 취약점 리포트 추가
 B) IAM Policy에 SBOM 생성 권한을 부여하고 빌드 Service Role이 인벤토리를 자동 산출하게 위임
-C) CloudFormation 템플릿에 의존성 목록을 선언해 Stack 배포 시 SBOM을 산출물로 관리
-D) CodeArtifact 리포지토리에서 의존성 해석 시 자동 생성되는 SBOM을 빌드가 내려받아 첨부
+C) CodeArtifact 리포지토리에서 의존성 해석 시 자동 생성되는 SBOM을 빌드가 내려받아 첨부
+D) CloudFormation 템플릿에 의존성 목록을 선언해 Stack 배포 시 SBOM을 산출물로 관리
 
 **정답: A**
 해설: SBOM은 "무슨 라이브러리가 포함됐는지"를 기록하는 파일이다. `syft`(Anchore), `trivy`, `cdxgen` 같은 오픈소스 도구로 빌드 산출물(JAR, 컨테이너 이미지, npm 패키지)을 분석해 SPDX 또는 CycloneDX 형식의 SBOM을 생성한다. Secondary artifact로 S3에 저장하면 감사 시 추적이 가능하다. 취약점 리포트는 `reports` 블록으로 CodeBuild 콘솔에서 시각화한다. buildspec.yml이 Git에 있으므로 이 절차 자체가 SLSA Level 2를 만족한다.

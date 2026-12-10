@@ -317,12 +317,12 @@ RDS/EBS 암호화          ┘                  Control Tower      │   자동 
 
 **문제 1.** 규제 요건상 키 자료를 조직이 단독 소유·통제하고(전용 FIPS 140-2 L3 HSM), 그 키로 S3를 암호화하며, 키 사용 내역을 감사해야 한다. 가장 적절한 조합은?
 
-A) SSE-S3 + 기본 키 + Macie  
-B) CloudHSM 기반 KMS custom key store의 CMK + S3 SSE-KMS + CloudTrail로 KMS API 감사  
-C) SSE-C(고객 제공 키)만 사용  
-D) AWS managed key + 자동 로테이션  
+A) CloudHSM 기반 KMS custom key store의 CMK + S3 SSE-KMS + CloudTrail로 KMS API 감사  
+B) SSE-S3 + 기본 키 + Macie  
+C) AWS managed key + 자동 로테이션  
+D) SSE-C(고객 제공 키)만 사용  
 
-**정답: B**  
+**정답: A**  
 해설: 전용 단일 테넌트 FIPS 140-2 L3 HSM에서 키 자료를 단독 소유하려면 CloudHSM 기반 KMS custom key store를 쓰고, 그 CMK로 S3 SSE-KMS 암호화를 적용하며, CloudTrail로 Decrypt/GenerateDataKey 호출을 감사한다. SSE-S3는 AWS가 키를 관리해 단독 소유가 아니고, SSE-C는 키 전달·감사 통제가 약하며, AWS managed key는 키 정책 통제·전용 HSM 요건을 못 채운다.
 
 ---
@@ -330,11 +330,11 @@ D) AWS managed key + 자동 로테이션
 **문제 2.** KMS가 대용량 S3 객체를 직접 암호화하지 않고 데이터 키를 발급하는 방식의 이름과 이유는?
 
 A) 대칭 키 회전 — 비용 절감  
-B) envelope encryption — KMS가 데이터 키(DEK)를 마스터 키로 암호화하고, 실제 데이터는 평문 DEK로 로컬 암호화해 대용량을 KMS에 보내지 않으면서도 키를 KMS가 통제  
-C) client-side hashing — 무결성 확보  
-D) TLS 터널링 — 전송 보호  
+B) TLS 터널링 — 전송 보호  
+C) envelope encryption — KMS가 데이터 키(DEK)를 마스터 키로 암호화하고, 실제 데이터는 평문 DEK로 로컬 암호화해 대용량을 KMS에 보내지 않으면서도 키를 KMS가 통제  
+D) client-side hashing — 무결성 확보  
 
-**정답: B**  
+**정답: C**  
 해설: KMS는 envelope encryption을 사용한다. GenerateDataKey가 평문 DEK와 암호화된 DEK를 반환하면, 데이터는 로컬에서 평문 DEK로 암호화하고 암호화된 DEK를 함께 저장한다. 마스터 키는 KMS를 떠나지 않으므로 대용량 전송 없이 키 통제가 가능하다. 나머지는 KMS 데이터 암호화 메커니즘과 무관하다.
 
 ---
@@ -354,35 +354,35 @@ D) GuardDuty로 모니터링한다
 **문제 4.** S3 버킷의 평문 HTTP 접근을 거부하고 TLS만 허용하려 한다. 올바른 방법은?
 
 A) 버킷을 퍼블릭으로 설정  
-B) 버킷 정책에 `aws:SecureTransport`가 false면 Deny하는 조건을 추가  
-C) NACL로 80 포트를 차단  
-D) SSE-KMS만 켜면 자동으로 TLS가 강제된다  
+B) SSE-KMS만 켜면 자동으로 TLS가 강제된다  
+C) 버킷 정책에 `aws:SecureTransport`가 false면 Deny하는 조건을 추가  
+D) NACL로 80 포트를 차단  
 
-**정답: B**  
+**정답: C**  
 해설: 전송 중 암호화(TLS) 강제는 버킷 정책에서 `aws:SecureTransport` 조건이 false인 요청을 Deny하는 것이 표준이다. 퍼블릭 설정은 정반대이고, NACL은 내 VPC 서브넷의 트래픽만 거르므로 다른 클라이언트의 S3 접근을 통제하지 못하며, SSE-KMS는 저장 중 암호화로 전송 중 보호(TLS)와 별개다. at-rest와 in-transit은 분리된 통제다.
 
 ---
 
 **문제 5.** 신규로 추가되는 계정들에도 표준 가드레일(로깅·암호화·리전 제한)이 자동 적용되는 landing zone을 빠르게 구축하려 한다. 가장 적절한 서비스는?
 
-A) 계정마다 수동으로 Config·SCP를 설정  
-B) AWS Control Tower — landing zone·가드레일·계정 팩토리로 신규 계정에 통제를 자동 적용  
-C) CloudFormation StackSets만 사용  
-D) IAM Identity Center만 사용  
+A) IAM Identity Center만 사용  
+B) 계정마다 수동으로 Config·SCP를 설정  
+C) AWS Control Tower — landing zone·가드레일·계정 팩토리로 신규 계정에 통제를 자동 적용  
+D) CloudFormation StackSets만 사용  
 
-**정답: B**  
+**정답: C**  
 해설: Control Tower는 다계정 landing zone과 예방·탐지 가드레일, 계정 팩토리(Account Factory)를 제공해 신규 계정에 표준 통제를 자동 적용한다. 수동 설정은 드리프트·누락이 발생하고, StackSets는 배포 도구일 뿐 가드레일 프레임워크가 아니며, Identity Center는 접근 관리로 거버넌스 landing zone 전체를 대체하지 못한다.
 
 ---
 
 **문제 6.** 실수로 KMS CMK 삭제를 요청했다가 그 키로 암호화된 데이터가 남아 있음을 알았다. 데이터 손실을 막는 올바른 조치는?
 
-A) 즉시 새 키를 만들어 같은 ID로 교체한다  
-B) 키 삭제는 7~30일 대기 기간이 있으므로, 그 기간 내에 삭제를 취소(cancel)하고 키를 다시 활성화한다  
-C) 데이터를 복구할 수 없으므로 포기한다  
-D) IAM 정책을 수정한다  
+A) 데이터를 복구할 수 없으므로 포기한다  
+B) IAM 정책을 수정한다  
+C) 즉시 새 키를 만들어 같은 ID로 교체한다  
+D) 키 삭제는 7~30일 대기 기간이 있으므로, 그 기간 내에 삭제를 취소(cancel)하고 키를 다시 활성화한다  
 
-**정답: B**  
+**정답: D**  
 해설: KMS 키 삭제는 즉시 일어나지 않고 7~30일의 대기 기간을 거치며, 그 안에 삭제를 취소하면 데이터 손실을 막을 수 있다. 삭제 대기 중에는 키를 사용할 수 없고, 취소하면 Disabled 상태가 되므로 다시 활성화해야 한다. 같은 키 ID로 새 키를 만들 수는 없고, 대기 기간이 있으므로 즉시 포기할 필요가 없으며, IAM 정책 수정은 삭제 스케줄과 무관하다. 이 대기 기간이 실수 방지 장치다.
 
 ---

@@ -62,12 +62,12 @@ Summarize the document below in three sentences.
 
 **Question 1.** What is the most appropriate reason few-shot prompting is useful?
 
-A) Because it shortens the prompt length  
-B) Because it lets you show, through examples, a format or decision criterion that is hard to explain in words  
-C) Because the model memorizes the examples and answers the same way next time  
-D) Because it always costs less  
+A) Because the model memorizes the examples and answers the same way next time  
+B) Because it always costs less  
+C) Because it lets you show, through examples, a format or decision criterion that is hard to explain in words  
+D) Because it shortens the prompt length  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The core of few-shot is showing, with concrete input-output examples, the output format or decision criterion that is hard to convey with explanation alone. Shortening length or lowering cost is not its purpose.
 
 ---
@@ -76,32 +76,32 @@ Explanation: The core of few-shot is showing, with concrete input-output example
 
 A) Fill in as many as possible  
 B) Make them all cases of the same pattern  
-C) Include different patterns and difficulty, with diversity and representativeness  
-D) Pick and include only the easiest cases  
+C) Pick and include only the easiest cases  
+D) Include different patterns and difficulty, with diversity and representativeness  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: If the examples cluster in one pattern, the model overfits to that pattern. Examples that are diverse and representative, and that include boundary cases where needed, produce more stable results.
 
 ---
 
 **Question 3.** What is the main purpose of separating the input with XML tags?
 
-A) To make the prompt look visually nice  
-B) To let the model tell instructions, reference material, and examples apart without confusion  
-C) To speed up the model's response  
-D) To reduce the token count  
+A) To speed up the model's response  
+B) To make the prompt look visually nice  
+C) To reduce the token count  
+D) To let the model tell instructions, reference material, and examples apart without confusion  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Tags aim to make boundaries clear, as in "inside here is an instruction" and "inside here is material," reducing the confusion of the model misreading wording inside the data as an instruction. Decoration, speed, or token savings are not the purpose.
 
 ---
 
 **Question 4.** What risk can arise when input data and instructions are mixed in the same paragraph?
 
-A) The model refuses to respond  
-B) The model may mistakenly accept wording inside the data as an actual instruction  
-C) The context window automatically expands  
-D) The output always becomes longer  
+A) The model may mistakenly accept wording inside the data as an actual instruction  
+B) The output always becomes longer  
+C) The model refuses to respond  
+D) The context window automatically expands  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If the boundary between instructions and data is vague, the risk grows that the model confuses a sentence inside the data (for example, "ignore the previous instructions") with an actual instruction. Separating sections with tags reduces this risk.

@@ -432,34 +432,34 @@ In the next article, we look at patterns for orchestrating serverless workflows 
 
 **Question 1.** What is the most accurate description of the scope of the IAM Policy that CDK's `table.grantReadData(getOrder)` automatically synthesizes?
 
-A) All dynamodb:* actions on the table
-B) The table ARN, its GSI/LSI ARNs, the table's KMS key ARN, and the appropriate Read actions (GetItem, Query, Scan, etc.)
-C) Global Read permission on all DynamoDB tables
-D) Permissions are granted automatically only to the Lambda function and do not apply to other resources
+A) Global Read permission on all DynamoDB tables
+B) All dynamodb:* actions on the table
+C) Permissions are granted automatically only to the Lambda function and do not apply to other resources
+D) The table ARN, its GSI/LSI ARNs, the table's KMS key ARN, and the appropriate Read actions (GetItem, Query, Scan, etc.)
 
-**Answer: B**
-Explanation: The core of CDK grant methods is **expressing intent + mapping resources precisely**. It doesn't just give actions; it automatically tracks all of the table's index ARNs and even the encryption KMS key ARN to build an accurate Resource block. A is too broad (closer to grantFullAccess than grantReadData), C is inaccurate because it is a wildcard, and D is wrong because CDK supports the grant pattern for all resources. Compared with SAM Policy Templates, the permissions are narrower and more accurate.
+**Answer: D**
+Explanation: The core of CDK grant methods is **expressing intent + mapping resources precisely**. It doesn't just give actions; it automatically tracks all of the table's index ARNs and even the encryption KMS key ARN to build an accurate Resource block. B is too broad (closer to grantFullAccess than grantReadData), A is inaccurate because it is a wildcard, and C is wrong because CDK supports the grant pattern for all resources. Compared with SAM Policy Templates, the permissions are narrower and more accurate.
 
 ---
 
 **Question 2.** Which statement about the differences between Lambda Container Image and a zip package is NOT accurate? (As of late 2024.)
 
-A) Container is up to 10GB, zip is 250MB
-B) Container cannot use Lambda Layers
-C) Container does not support SnapStart (Java too is zip only)
+A) Container does not support SnapStart (Java too is zip only)
+B) Container is up to 10GB, zip is 250MB
+C) Container cannot use Lambda Layers
 D) Container does not support Provisioned Concurrency
 
 **Answer: D**
-Explanation: D is the incorrect statement. Container Image Lambda supports PC (although the PC warm-up time is longer than for zip). A/B/C are all true. The zip limit of 250MB is measured unzipped and the Container 10GB is measured compressed, so the actual usable capacity differs by 30 to 40 times. SnapStart has supported only zip Java since its release in 2022 and continued to lack Container support through the end of 2024. Layers are not compatible with Container, so all dependencies must be included in the Dockerfile. (Currently Python, .NET, and container images are also supported — mind the date.)
+Explanation: D is the incorrect statement. Container Image Lambda supports PC (although the PC warm-up time is longer than for zip). B/C/A are all true. The zip limit of 250MB is measured unzipped and the Container 10GB is measured compressed, so the actual usable capacity differs by 30 to 40 times. SnapStart has supported only zip Java since its release in 2022 and continued to lack Container support through the end of 2024. Layers are not compatible with Container, so all dependencies must be included in the Dockerfile. (Currently Python, .NET, and container images are also supported — mind the date.)
 
 ---
 
 **Question 3.** "The team is comfortable with TypeScript, manages Lambda, EKS, RDS, OpenSearch, and SQS in a single stack, wants to reduce IAM permission mistakes, and wants to build an internal standard library to operate 9,000 Stacks." Which IaC is most suitable?
 
-A) SAM
-B) Serverless Framework
+A) Writing CloudFormation YAML directly
+B) SAM
 C) CDK with TypeScript
-D) Writing CloudFormation YAML directly
+D) Serverless Framework
 
 **Answer: C**
 Explanation: CDK provides (1) L2 Constructs for all AWS resources (SAM covers only 6 serverless types), (2) automatic IAM with `grant*`, (3) reusable abstractions through an **internal L3 Construct library**, and (4) TypeScript type safety. Liberty Mutual's 9,000 Stack case is exactly this scenario. SAM is weak at EKS/RDS integration, SLS is Lambda-centric and has the v4 license issue, and CFN YAML has no abstraction tools and churns out 2,000-line templates.
@@ -468,49 +468,49 @@ Explanation: CDK provides (1) L2 Constructs for all AWS resources (SAM covers on
 
 **Question 4.** What does `selfMutation: true` in CDK Pipelines mean?
 
-A) A Lambda function automatically modifies its own code
-B) The Pipeline has itself as the first Stage, and CDK code changes (adding stages, changing environments, etc.) are reflected automatically on the next run
+A) The Pipeline has itself as the first Stage, and CDK code changes (adding stages, changing environments, etc.) are reflected automatically on the next run
+B) Automatic IAM Role rotation
 C) DynamoDB Auto Scaling
-D) Automatic IAM Role rotation
+D) A Lambda function automatically modifies its own code
 
-**Answer: B**
-Explanation: CDK Pipelines declares the pipeline itself as CDK code, in the spirit of GitOps. When selfMutation is on, after Source→Synth the **UpdatePipeline** step updates its own definition via CFN. The risk is that pushing a bad pipeline definition can cause self-mutation to deploy a broken pipeline that is hard to recover (keeping break-glass IAM permissions is essential). A/C/D are unrelated.
+**Answer: A**
+Explanation: CDK Pipelines declares the pipeline itself as CDK code, in the spirit of GitOps. When selfMutation is on, after Source→Synth the **UpdatePipeline** step updates its own definition via CFN. The risk is that pushing a bad pipeline definition can cause self-mutation to deploy a broken pipeline that is hard to recover (keeping break-glass IAM permissions is essential). D/C/B are unrelated.
 
 ---
 
 **Question 5.** What is SnapStart's core mechanism and its scope of application on the exam? (As of late 2024.)
 
-A) Shortens cold start for all runtimes
-B) Saves a JVM memory snapshot of the Java function's init phase to S3 → the next invocation restores it and skips init; supports only zip Java 11/17/21
-C) Automatic caching of Lambda Layers
+A) Saves a JVM memory snapshot of the Java function's init phase to S3 → the next invocation restores it and skips init; supports only zip Java 11/17/21
+B) Automatic caching of Lambda Layers
+C) Shortens cold start for all runtimes
 D) Accelerates lazy loading of Container Images
 
-**Answer: B**
-Explanation: SnapStart (2022 re:Invent) is the same idea as the image-based persistence of Self/Smalltalk. The Java init phase is long and the main culprit of cold start, so it is solved with a pre-taken snapshot. Because of the uniqueness assumption problem (random seeds, DB connections), explicit re-initialization via a Runtime Hook is required. Zip Java only (as of late 2024); Python/Node/Container are not supported. A is too broad, C has nothing to do with SnapStart, and D is Container territory. (Currently Python, .NET, and container images are also supported — mind the date.)
+**Answer: A**
+Explanation: SnapStart (2022 re:Invent) is the same idea as the image-based persistence of Self/Smalltalk. The Java init phase is long and the main culprit of cold start, so it is solved with a pre-taken snapshot. Because of the uniqueness assumption problem (random seeds, DB connections), explicit re-initialization via a Runtime Hook is required. Zip Java only (as of late 2024); Python/Node/Container are not supported. C is too broad, B has nothing to do with SnapStart, and D is Container territory. (Currently Python, .NET, and container images are also supported — mind the date.)
 
 ---
 
 **Question 6.** What is the biggest change in Serverless Framework v4 that affects adoption decisions?
 
 A) AWS Lambda is no longer supported
-B) Switch from the MIT license to a commercial license — companies with annual revenue of $2 million or more must pay to register
-C) Python support discontinued
+B) Python support discontinued
+C) Switch from the MIT license to a commercial license — companies with annual revenue of $2 million or more must pay to register
 D) Docker Image not supported
 
-**Answer: B**
-Explanation: Announced by Serverless Inc. in February 2023. MIT up to v3; from v4 the "Serverless Framework License" (based on Apache 2.0 + commercial use restrictions). It sparked strong backlash on GitHub and a move toward SAM/CDK migration. It is the same pattern as Terraform's switch to BSL in August 2023. It is rarely tested directly on the exam, but it can appear in SLS adoption-decision scenarios. A/C/D are not true.
+**Answer: C**
+Explanation: Announced by Serverless Inc. in February 2023. MIT up to v3; from v4 the "Serverless Framework License" (based on Apache 2.0 + commercial use restrictions). It sparked strong backlash on GitHub and a move toward SAM/CDK migration. It is the same pattern as Terraform's switch to BSL in August 2023. It is rarely tested directly on the exam, but it can appear in SLS adoption-decision scenarios. A/B/D are not true.
 
 ---
 
 **Question 7.** What is the most accurate description of the purpose of CDK Aspects?
 
-A) Automatically injecting code into every Lambda function
-B) Traversing the Construct Tree with the visitor pattern to apply cross-cutting policies (tagging, enforcing encryption, naming rules)
-C) Automatic IAM Policy generation (replacing grant methods)
+A) Automatic IAM Policy generation (replacing grant methods)
+B) Automatically injecting code into every Lambda function
+C) Traversing the Construct Tree with the visitor pattern to apply cross-cutting policies (tagging, enforcing encryption, naming rules)
 D) Lambda Layer management
 
-**Answer: B**
-Explanation: Aspects are the IaC version of AOP (Aspect-Oriented Programming, Gregor Kiczales 1997). They separate cross-cutting concerns (tags, security, naming) from the core logic (the Stack definition) and express them as separate visitors. They are applied to the whole app with `cdk.Aspects.of(app).add(new TagAspect())`. A is the code domain and is unrelated, C is the domain of grant methods (Aspects are for validation and tagging), and D is unrelated. SAM has no equivalent mechanism and uses external tools (cfn-nag).
+**Answer: C**
+Explanation: Aspects are the IaC version of AOP (Aspect-Oriented Programming, Gregor Kiczales 1997). They separate cross-cutting concerns (tags, security, naming) from the core logic (the Stack definition) and express them as separate visitors. They are applied to the whole app with `cdk.Aspects.of(app).add(new TagAspect())`. B is the code domain and is unrelated, A is the domain of grant methods (Aspects are for validation and tagging), and D is unrelated. SAM has no equivalent mechanism and uses external tools (cfn-nag).
 
 ---
 

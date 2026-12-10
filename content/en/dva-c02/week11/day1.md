@@ -172,31 +172,31 @@ In the next article, we move on to the SNS publish-subscribe model, which is the
 
 A) Set the visibility timeout to 0 to prevent redelivery
 
-B) Design the consumer to be idempotent, or switch to a FIFO queue if ordering and deduplication are needed
+B) Disable the DLQ
 
-C) Delete the queue and recreate it
+C) Design the consumer to be idempotent, or switch to a FIFO queue if ordering and deduplication are needed
 
-D) Disable the DLQ
+D) Delete the queue and recreate it
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Duplicate delivery in a standard queue is not a bug but a design characteristic called "at-least-once delivery." In a structure that stores messages redundantly across multiple AZs and responds by sampling, duplicates are unavoidable, so the standard approach is for the consumer to absorb them with **idempotency**. If it must behave like exactly once, switch to a **FIFO queue** (5-minute window dedup). A) Setting the visibility timeout to 0 actually exposes the same message to multiple consumers immediately, so duplicates explode. C and D have nothing to do with the cause of duplicates.
+Explanation: Duplicate delivery in a standard queue is not a bug but a design characteristic called "at-least-once delivery." In a structure that stores messages redundantly across multiple AZs and responds by sampling, duplicates are unavoidable, so the standard approach is for the consumer to absorb them with **idempotency**. If it must behave like exactly once, switch to a **FIFO queue** (5-minute window dedup). A) Setting the visibility timeout to 0 actually exposes the same message to multiple consumers immediately, so duplicates explode. D and B have nothing to do with the cause of duplicates.
 
 ---
 
 **Question 2.** When Lambda consumes an SQS queue, the same messages are processed repeatedly. The function timeout is 30 seconds. What is the most appropriate action?
 
-A) Set the visibility timeout to at least 6 times the function timeout (about 180 seconds)
+A) Reduce the visibility timeout to 10 seconds
 
-B) Reduce the visibility timeout to 10 seconds
+B) Reduce the message size
 
-C) Turn off long polling
+C) Set the visibility timeout to at least 6 times the function timeout (about 180 seconds)
 
-D) Reduce the message size
+D) Turn off long polling
 
-**Answer: A**
+**Answer: C**
 
-Explanation: If processing (function execution + batch processing + poller delay) is longer than the visibility timeout, the lock expires, the message becomes visible again, and another invocation processes the same message again. For Lambda event source mapping, AWS recommends a visibility timeout of **at least 6 times the function timeout**, a safety margin to absorb batch retries and internal delays. B) Reducing it further makes duplicates worse. C) Long polling is about the cost of empty responses and has nothing to do with duplicates. D) Size is irrelevant.
+Explanation: If processing (function execution + batch processing + poller delay) is longer than the visibility timeout, the lock expires, the message becomes visible again, and another invocation processes the same message again. For Lambda event source mapping, AWS recommends a visibility timeout of **at least 6 times the function timeout**, a safety margin to absorb batch retries and internal delays. A) Reducing it further makes duplicates worse. D) Long polling is about the cost of empty responses and has nothing to do with duplicates. B) Size is irrelevant.
 
 ---
 
@@ -206,29 +206,29 @@ A) Standard queue + idempotent consumer
 
 B) FIFO queue with a single group ID
 
-C) High-throughput FIFO queue + use the customer ID as the message group ID
+C) A single shard of Kinesis Data Streams
 
-D) A single shard of Kinesis Data Streams
+D) High-throughput FIFO queue + use the customer ID as the message group ID
 
-**Answer: C**
+**Answer: D**
 
-Explanation: Default FIFO has a ceiling of 300 msg/s, so it cannot take 5,000 per second. The key is that order is needed only **per customer**. If you turn on **high-throughput FIFO** and use the **customer ID as the message group ID**, order is kept only within the same customer and different customers are processed in parallel, so total throughput grows with the number of groups. A) Standard does not guarantee order. B) A single group gives global order but is bound to 300/s. D) A single shard at 1 MB/s and 1,000 RPS is not enough.
+Explanation: Default FIFO has a ceiling of 300 msg/s, so it cannot take 5,000 per second. The key is that order is needed only **per customer**. If you turn on **high-throughput FIFO** and use the **customer ID as the message group ID**, order is kept only within the same customer and different customers are processed in parallel, so total throughput grows with the number of groups. A) Standard does not guarantee order. B) A single group gives global order but is bound to 300/s. C) A single shard at 1 MB/s and 1,000 RPS is not enough.
 
 ---
 
 **Question 4.** You want to isolate an SQS message that fails processing 3 times so you can analyze it later. What is the correct setup?
 
-A) Increase VisibilityTimeout
+A) Enable long polling
 
-B) Specify a DLQ with RedrivePolicy and set maxReceiveCount=3
+B) Increase VisibilityTimeout
 
-C) Enable long polling
+C) Increase the message retention period
 
-D) Increase the message retention period
+D) Specify a DLQ with RedrivePolicy and set maxReceiveCount=3
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If you set `maxReceiveCount=3` on the **Dead Letter Queue (DLQ)**, a message that is not deleted after being delivered to consumers 3 times (reappearing after visibility timeout expiry) is moved to the DLQ. This prevents a "poison pill" from blocking normal messages or repeatedly crashing consumers. A) The visibility timeout is just lock time and has nothing to do with isolation. C) Long polling is for cost savings. D) Extending retention only keeps messages longer and is not failure isolation.
+Explanation: If you set `maxReceiveCount=3` on the **Dead Letter Queue (DLQ)**, a message that is not deleted after being delivered to consumers 3 times (reappearing after visibility timeout expiry) is moved to the DLQ. This prevents a "poison pill" from blocking normal messages or repeatedly crashing consumers. B) The visibility timeout is just lock time and has nothing to do with isolation. A) Long polling is for cost savings. C) Extending retention only keeps messages longer and is not failure isolation.
 
 ---
 
@@ -250,32 +250,32 @@ Explanation: The maximum SQS message size is 1 MiB (256 KB before August 2025). 
 
 **Question 6.** An SQS consumer shows high API costs even though the queue is often empty. Which cause and fix is correct?
 
-A) Messages are too large — reduce the size
+A) It is not FIFO — switch to FIFO
 
 B) It is repeatedly receiving empty responses with short polling — apply long polling by setting WaitTimeSeconds to 1-20 seconds
 
-C) The visibility timeout is too short — increase it
+C) Messages are too large — reduce the size
 
-D) It is not FIFO — switch to FIFO
+D) The visibility timeout is too short — increase it
 
 **Answer: B**
 
-Explanation: The default **short polling (WaitTimeSeconds=0)** makes `ReceiveMessage` respond immediately, so calls that receive empty responses keep being billed even while the queue is empty. **Long polling** (WaitTimeSeconds 1-20) makes a single call wait until a message arrives (or 20 seconds), greatly reducing empty responses and the number of API calls. Setting `ReceiveMessageWaitTimeSeconds=20` on the queue attributes is the recommended pattern. A, C, and D have nothing to do with the cause of the cost leak.
+Explanation: The default **short polling (WaitTimeSeconds=0)** makes `ReceiveMessage` respond immediately, so calls that receive empty responses keep being billed even while the queue is empty. **Long polling** (WaitTimeSeconds 1-20) makes a single call wait until a message arrives (or 20 seconds), greatly reducing empty responses and the number of API calls. Setting `ReceiveMessageWaitTimeSeconds=20` on the queue attributes is the recommended pattern. C, D, and A have nothing to do with the cause of the cost leak.
 
 ---
 
 **Question 7.** Which is the most accurate statement about SQS's "at-least-once delivery" guarantee?
 
-A) A message is never duplicated
+A) A message may occasionally be lost
 
 B) A message is not lost but may be duplicated, because "exactly once" is practically impossible on an unreliable network
 
 C) A message is delivered exactly once
 
-D) A message may occasionally be lost
+D) A message is never duplicated
 
 **Answer: B**
 
-Explanation: If the delete ACK is lost in the network, the queue cannot be sure whether the message was processed. If it chooses "I'm not sure, so I'll send it again," there is no loss but duplicates are possible (at-least-once), and if it chooses the opposite, there is a risk of loss (at-most-once). As the Two Generals' Problem shows, perfect agreement is impossible over an unreliable channel, so SQS chooses "don't lose but may duplicate" and has duplicates absorbed through idempotency. A and C are not guaranteed in a standard queue (FIFO too is limited to the 5-minute window), and D contradicts the definition of at-least-once.
+Explanation: If the delete ACK is lost in the network, the queue cannot be sure whether the message was processed. If it chooses "I'm not sure, so I'll send it again," there is no loss but duplicates are possible (at-least-once), and if it chooses the opposite, there is a risk of loss (at-most-once). As the Two Generals' Problem shows, perfect agreement is impossible over an unreliable channel, so SQS chooses "don't lose but may duplicate" and has duplicates absorbed through idempotency. D and C are not guaranteed in a standard queue (FIFO too is limited to the 5-minute window), and A contradicts the definition of at-least-once.
 
 ---

@@ -272,12 +272,12 @@ Don't just read the table; type the commands in a terminal yourself and get used
 
 **Question 1.** Which chmod command sets a file's permissions to `rwxr-xr-x`?
 
-A) chmod 644 file
-B) chmod 755 file
-C) chmod 777 file
-D) chmod 700 file
+A) chmod 755 file
+B) chmod 777 file
+C) chmod 700 file
+D) chmod 644 file
 
-**Answer: B**
+**Answer: A**
 
 Explanation: rwx=4+2+1=7, r-x=4+1=5, r-x=5, so it is 755. 644 is rw-r--r--, 777 is rwxrwxrwx, and 700 is rwx------.
 
@@ -285,12 +285,12 @@ Explanation: rwx=4+2+1=7, r-x=4+1=5, r-x=5, so it is 755. 644 is rw-r--r--, 777 
 
 **Question 2.** Which command changes, in one go, the owner of all files under the directory `/data` to `alice` and the group to `staff`?
 
-A) chown alice.staff /data
-B) chown -r alice:staff /data
-C) chown -R alice:staff /data
-D) chgrp -R alice:staff /data
+A) chown -R alice:staff /data
+B) chgrp -R alice:staff /data
+C) chown alice.staff /data
+D) chown -r alice:staff /data
 
-**Answer: C**
+**Answer: A**
 
 Explanation: The recursive option is uppercase `-R`, and the owner and group are separated by a colon. Lowercase `-r` is not chown's recursive option. `chgrp` changes only the group, so it cannot change the owner as well.
 
@@ -298,12 +298,12 @@ Explanation: The recursive option is uppercase `-R`, and the owner and group are
 
 **Question 3.** Which command finds files under `/tmp` that were modified more than 7 days ago?
 
-A) find /tmp -mtime -7
-B) find /tmp -mtime 7
-C) find /tmp -mtime +7
+A) find /tmp -mtime +7
+B) find /tmp -mtime -7
+C) find /tmp -mtime 7
 D) find /tmp -atime +7
 
-**Answer: C**
+**Answer: A**
 
 Explanation: `-mtime +7` means files modified longer ago than 7 days (older). `-7` means within 7 days (recent), `7` means exactly 7 days ago, and `-atime` is based on access time.
 
@@ -311,12 +311,12 @@ Explanation: `-mtime +7` means files modified longer ago than 7 days (older). `-
 
 **Question 4.** Which grep option prints only the lines that do **not** contain "error" in the file content?
 
-A) grep -i error file
-B) grep -n error file
-C) grep -c error file
-D) grep -v error file
+A) grep -v error file
+B) grep -c error file
+C) grep -n error file
+D) grep -i error file
 
-**Answer: D**
+**Answer: A**
 
 Explanation: `-v` is the invert option and prints lines that do not match the pattern. `-i` ignores case, `-n` prints line numbers, and `-c` counts the matching lines.
 
@@ -324,12 +324,12 @@ Explanation: `-v` is the invert option and prints lines that do not match the pa
 
 **Question 5.** Which command forcibly terminates the process with PID 1234 in a way it cannot ignore?
 
-A) kill -1 1234
+A) kill -9 1234
 B) kill -15 1234
-C) kill -9 1234
+C) kill -1 1234
 D) kill -HUP 1234
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Signal 9 (SIGKILL) is a forced-termination signal a process can neither catch nor ignore. -1 (HUP) re-reads the configuration, and -15 (TERM) requests a graceful termination (the default).
 
@@ -350,12 +350,12 @@ Explanation: `ln` without options creates a hard link, which shares the same ino
 
 **Question 7.** Which is the correct command to send the SIGHUP signal so that a daemon re-reads its configuration file?
 
-A) kill -9 PID
-B) kill -1 PID
-C) kill -15 PID
-D) kill -19 PID
+A) kill -15 PID
+B) kill -19 PID
+C) kill -9 PID
+D) kill -1 PID
 
-**Answer: B**
+**Answer: D**
 
 Explanation: SIGHUP is signal number 1, and many daemons re-read their configuration file without restarting when they receive it (reload). 9 is KILL, 15 is TERM, and 19 is STOP (pause).
 

@@ -154,53 +154,53 @@ In the next article, we go beyond metrics, logs, and audit to look at distribute
 
 **Question 1.** An organization wants to "continuously check that every S3 bucket always keeps BPA (Block Public Access) enabled." Which is the most suitable service?
 
-A) CloudTrail
-B) AWS Config Rule
+A) AWS Config Rule
+B) Amazon Macie
 C) Amazon Inspector
-D) Amazon Macie
+D) CloudTrail
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Continuously check that a configuration keeps the desired state (BPA enabled)" is the desired-state evaluation domain of Config Rule. A Managed Rule (s3-account-level-public-access-blocks, etc.) detects violations. CloudTrail (A) answers the action of who turned BPA off, Inspector (C) is vulnerability scanning, and Macie (D) is sensitive-data detection — all different from configuration-state evaluation.
+Explanation: "Continuously check that a configuration keeps the desired state (BPA enabled)" is the desired-state evaluation domain of Config Rule. A Managed Rule (s3-account-level-public-access-blocks, etc.) detects violations. CloudTrail (D) answers the action of who turned BPA off, Inspector (C) is vulnerability scanning, and Macie (B) is sensitive-data detection — all different from configuration-state evaluation.
 
 ---
 
 **Question 2.** You want to do shell access and command execution on 100 private-subnet EC2 instances without SSH keys, without opening port 22, and without a bastion host. There's no internet gateway either. Which is the most suitable solution?
 
-A) Bastion host + SSH key distribution
-B) Session Manager + SSM/EC2 Messages VPC Interface Endpoint
+A) Assign a Public IP then open port 22 in the SG
+B) Bastion host + SSH key distribution
 C) Direct SSH over a VPN
-D) Assign a Public IP then open port 22 in the SG
+D) Session Manager + SSM/EC2 Messages VPC Interface Endpoint
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Session Manager provides a shell with zero inbound ports because the instance's SSM Agent makes an outbound connection. In an internet-less private subnet, placing VPC Interface Endpoints for SSM, SSMMessages, and EC2Messages makes it work without NAT/IGW, over AWS's internal network only. Every connection is recorded in CloudTrail. A, C, and D all leave the attack surface of key management or open ports.
+Explanation: Session Manager provides a shell with zero inbound ports because the instance's SSM Agent makes an outbound connection. In an internet-less private subnet, placing VPC Interface Endpoints for SSM, SSMMessages, and EC2Messages makes it work without NAT/IGW, over AWS's internal network only. Every connection is recorded in CloudTrail. B, C, and A all leave the attack surface of key management or open ports.
 
 ---
 
 **Question 3.** You want to apply OS security patches to 100 EC2 instances only during a weekend early-morning maintenance window, gradually 25% at a time, stopping if the error rate is high. Which is the most suitable combination?
 
 A) A UserData script
-B) Patch Manager + Maintenance Windows (with concurrency and error-threshold settings)
-C) Run Command alone with full simultaneous execution
-D) ASG Instance Refresh
+B) ASG Instance Refresh
+C) Patch Manager + Maintenance Windows (with concurrency and error-threshold settings)
+D) Run Command alone with full simultaneous execution
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Define the patch policy (Baseline) with Patch Manager and set the maintenance window plus concurrency (25%) and error threshold with Maintenance Windows, and you get a safe gradual rollout. C runs everything simultaneously so failures affect all; A is a one-time boot script; D is for AMI replacement, not an OS-patch automation tool.
+Explanation: Define the patch policy (Baseline) with Patch Manager and set the maintenance window plus concurrency (25%) and error threshold with Maintenance Windows, and you get a safe gradual rollout. D runs everything simultaneously so failures affect all; A is a one-time boot script; B is for AMI replacement, not an OS-patch automation tool.
 
 ---
 
 **Question 4.** What is required for EC2 to be managed by Systems Manager (Session Manager, Run Command, etc.)?
 
-A) A Public IP and port 22 open in the SG
+A) An internet gateway connection
 B) The AmazonSSMManagedInstanceCore IAM Role + SSM Agent
-C) Allowing port 22 in the NACL
-D) An internet gateway connection
+C) A Public IP and port 22 open in the SG
+D) Allowing port 22 in the NACL
 
 **Answer: B**
 
-Explanation: The foundation of SSM management is the SSM Agent (pre-installed on major OSes) and the AmazonSSMManagedInstanceCore IAM Role that grants the instance permission to communicate with SSM. Session Manager uses an outbound connection, so it needs no Public IP, port 22, or IGW. A, C, and D are all remnants of the inbound-access model SSM is trying to eliminate.
+Explanation: The foundation of SSM management is the SSM Agent (pre-installed on major OSes) and the AmazonSSMManagedInstanceCore IAM Role that grants the instance permission to communicate with SSM. Session Manager uses an outbound connection, so it needs no Public IP, port 22, or IGW. C, D, and A are all remnants of the inbound-access model SSM is trying to eliminate.
 
 ---
 
@@ -219,14 +219,14 @@ Explanation: A Config Rule violation is connected to an SSM Automation Runbook v
 
 **Question 6.** A team wants to view, from one account, "the whole organization's compliance state (which resources in which accounts violate rules)" in a multi-account, multi-region environment. Which is the most suitable feature?
 
-A) Check each account's Config console separately
-B) Config Aggregator
+A) Trusted Advisor
+B) Check each account's Config console separately
 C) CloudTrail Organization Trail
-D) Trusted Advisor
+D) Config Aggregator
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Config Aggregator gathers multi-account, multi-region Config data into one account for a unified compliance view (requires cross-account authorization). CloudTrail Organization Trail (C) is API-audit aggregation, not configuration-compliance aggregation, and Trusted Advisor (D) is best-practice recommendations, different from Config-rule aggregation.
+Explanation: Config Aggregator gathers multi-account, multi-region Config data into one account for a unified compliance view (requires cross-account authorization). CloudTrail Organization Trail (C) is API-audit aggregation, not configuration-compliance aggregation, and Trusted Advisor (A) is best-practice recommendations, different from Config-rule aggregation.
 
 ---
 

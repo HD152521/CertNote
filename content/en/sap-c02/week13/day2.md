@@ -100,6 +100,30 @@ SAP exam security scenarios almost always assume a **multi-account Organization*
 
 > ⚠️ **Pitfall**: You must precisely distinguish the three traceability types. **CloudTrail** records "who called which API and when" (action audit), **Config** tracks "how a resource's configuration changed + compliance evaluation" (state and compliance), **CloudWatch Logs** captures "what the application and system logged." In exams, "which API an IAM user called" is CloudTrail, not Config—Config doesn't record API calls themselves but tracks resource configuration changes. Conversely, "how did a security group change state and is it a compliance violation?" is perfect for Config.
 
+## Threat Modeling — Finding Threats at Design Time and Prioritizing Mitigations (New in SAP-C03)
+
+**Definition**: The official comparison page added "implement risk assessment solutions for cloud architectures such as threat modeling and mitigation strategies" to Task 2.4 (design architectures to meet compliance requirements). The AWS Well-Architected security guidance (SEC01-BP07) describes threat modeling as identifying and maintaining a register of potential threats and mitigations for a workload, prioritizing the threats, and adapting security controls to prevent, detect, and respond. Without a systematic approach, threats are hard to find as systems grow complex, and the earlier you find them the cheaper the mitigation (shift-left).
+
+**Shostack's four questions**
+1. **What are we working on?** Agree on scope and assumptions with a model such as a data flow diagram (DFD). Leave out areas you cannot influence
+2. **What can go wrong?** Enumerate threats. There is no canonical list, so you need team brainstorming, and **STRIDE** (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) helps
+3. **What are we going to do about it?** Decide mitigations and also ask **who is responsible**. Under the shared responsibility model, separate what AWS is responsible for from the customer's part (service configuration and your own code)
+4. **Did we do a good job?** Keep improving the quality and speed of threat models
+
+**Tools and evidence**: **Threat Composer** helps write threat statements and generates a human-readable and a machine-readable threat model (threat models as code). Evidence for AWS-side controls (audit reports) can be downloaded from **AWS Artifact**; Task 2.4's "compliance evidence collection and reporting" gives Artifact as its example.
+
+**Exam scenario**: You are designing a new payment workload. Before implementation you draw a data flow diagram, enumerate threats, and set mitigations in order of risk to keep cost low. The answer is design-time threat modeling, not a penetration test after launch or forensics after an incident.
+
+**Selection criteria**
+- "Find threats structurally, early in development": threat modeling
+- "Evidence for controls AWS is responsible for": AWS Artifact reports
+- To manage threats as code and repeat the exercise, use a tool such as Threat Composer
+
+**Traps**
+- A threat model is not a document you write once. It is a living document updated on major changes, a changing threat landscape, and adoption of new features or services
+- Security incident forensics and detailed threat investigation are stated out of scope by the exam guide. Threat modeling is design-time prevention
+- Most vulnerabilities come from code you write, so do not skip customer-side controls such as input validation and session handling
+
 ## Summary
 
 Operational Excellence and Security share a common philosophy: "replace manual with code and automation, make all actions traceable." Operational Excellence is implemented through GitOps, declarative IaC, deployment strategies (Blue/Green, Canary), and Systems Manager (Session, Patch, Automation). Security evolves from the Shared Responsibility Model to Zero Trust, implementing detection (GuardDuty, Macie, Inspector, Security Hub, Detective), data protection (KMS, Secrets Manager), and incident response (EventBridge, Incident Manager) via multi-account delegated admins.
@@ -114,74 +138,74 @@ SAP exam frequent mappings: (1) "Access via IAM without SSH/RDP + session loggin
 
 A) Distribute SSH keys to a Bastion host
 
-B) Connect with IAM permission-based access through SSM Session Manager, and record sessions to CloudTrail and S3
+B) Connect to the VPC with Client VPN and then SSH
 
-C) Connect to the VPC with Client VPN and then SSH
+C) Connect with IAM permission-based access through SSM Session Manager, and record sessions to CloudTrail and S3
 
 D) Set up a Direct Connect dedicated line
 
-**Answer: B**
-Explanation: SSM Session Manager opens a shell with IAM permissions without opening port 22 or using a Bastion, and records all session logs to CloudTrail, S3, and CloudWatch Logs. The attack surface is zero and auditing is automatic. A (Bastion) creates port 22, the burden of managing SSH keys, and an attack surface. C (Client VPN) also ultimately requires the SSH port and does not record sessions automatically. D (Direct Connect) is a means of network connectivity, not a connection and auditing solution. Trap: "without SSH + session recording" is the direct answer for Session Manager.
+**Answer: C**
+Explanation: SSM Session Manager opens a shell with IAM permissions without opening port 22 or using a Bastion, and records all session logs to CloudTrail, S3, and CloudWatch Logs. The attack surface is zero and auditing is automatic. A (Bastion) creates port 22, the burden of managing SSH keys, and an attack surface. B (Client VPN) also ultimately requires the SSH port and does not record sessions automatically. D (Direct Connect) is a means of network connectivity, not a connection and auditing solution. Trap: "without SSH + session recording" is the direct answer for Session Manager.
 
 ---
 
 **Question 2.** An application uses RDS, and the security policy requires the DB password to be rotated automatically every 30 days without any application downtime. What is the most appropriate solution?
 
-A) Store the password in SSM Parameter Store (SecureString)
+A) Remove the password with IAM database authentication
 
-B) Store the password in Secrets Manager and enable automatic rotation with the native RDS integration
+B) Encrypt the password with KMS and store it in S3
 
-C) Encrypt the password with KMS and store it in S3
+C) Store the password in SSM Parameter Store (SecureString)
 
-D) Remove the password with IAM database authentication
+D) Store the password in Secrets Manager and enable automatic rotation with the native RDS integration
 
-**Answer: B**
-Explanation: Secrets Manager automatically invokes the rotation Lambda on a schedule to rotate the RDS password without downtime (createSecret→setSecret→testSecret→finishSecret), and the app always queries the AWSCURRENT version, so there is no interruption. A (Parameter Store) can store secrets but does not natively support automatic rotation. C is manual management with no automatic rotation. D (IAM DB authentication) is a valid alternative, but for the explicit requirement of "automatic password rotation every 30 days," Secrets Manager is the direct answer. Trap: automatic rotation is Secrets Manager, not Parameter Store.
+**Answer: D**
+Explanation: Secrets Manager automatically invokes the rotation Lambda on a schedule to rotate the RDS password without downtime (createSecret→setSecret→testSecret→finishSecret), and the app always queries the AWSCURRENT version, so there is no interruption. C (Parameter Store) can store secrets but does not natively support automatic rotation. B is manual management with no automatic rotation. A (IAM DB authentication) is a valid alternative, but for the explicit requirement of "automatic password rotation every 30 days," Secrets Manager is the direct answer. Trap: automatic rotation is Secrets Manager, not Parameter Store.
 
 ---
 
 **Question 3.** An operations team wants to build a runbook that automatically executes multiple steps without human intervention when a failure occurs: "create an EBS snapshot → build an AMI → replace with a new instance → verify health." Which Systems Manager capability is appropriate?
 
-A) Run Document(Command document)
+A) Session Manager
 
 B) Automation Document
 
-C) Session Manager
+C) Parameter Store
 
-D) Parameter Store
+D) Run Document(Command document)
 
 **Answer: B**
-Explanation: An Automation Document defines, as code, a multi-step workflow that chains multiple AWS APIs in order (snapshot → AMI → replace → verify) to automate incident response and operations. A (Run Document) is for running a single command (such as a shell script) inside EC2 and is not multi-step AWS API orchestration. C is shell access, and D is parameter storage. Trap: "multi-step workflow automation" is Automation Document; "running a command inside an instance" is Run Document.
+Explanation: An Automation Document defines, as code, a multi-step workflow that chains multiple AWS APIs in order (snapshot → AMI → replace → verify) to automate incident response and operations. D (Run Document) is for running a single command (such as a shell script) inside EC2 and is not multi-step AWS API orchestration. A is shell access, and C is parameter storage. Trap: "multi-step workflow automation" is Automation Document; "running a command inside an instance" is Run Document.
 
 ---
 
 **Question 4.** Which is the most accurate description of the root cause of the 2019 Capital One data breach and AWS's response?
 
-A) Physical intrusion into an AWS data center → AWS strengthened the fences
+A) KMS key leak → AWS rotated the key
 
 B) Theft of IAM credentials from the EC2 metadata service (v1) via SSRF → IMDSv2 (token-based) introduced and recommended
 
-C) RDS engine vulnerability → AWS patched it automatically
+C) Physical intrusion into an AWS data center → AWS strengthened the fences
 
-D) KMS key leak → AWS rotated the key
+D) RDS engine vulnerability → AWS patched it automatically
 
 **Answer: B**
-Explanation: The attacker used SSRF through a misconfigured WAF (a customer responsibility) to steal over-privileged IAM credentials from the metadata service v1, which requires no token, and read S3. AWS infrastructure (AWS's responsibility) was not breached. In response, token-based IMDSv2 was introduced and recommended, and detection patterns were added to GuardDuty. A, C, and D are not factual, and this incident was a failure in the "customer responsibility" area (WAF and IAM configuration). Trap: under the shared responsibility model, a configuration failure is the customer's responsibility, and the key lesson is the move from metadata v1 to IMDSv2.
+Explanation: The attacker used SSRF through a misconfigured WAF (a customer responsibility) to steal over-privileged IAM credentials from the metadata service v1, which requires no token, and read S3. AWS infrastructure (AWS's responsibility) was not breached. In response, token-based IMDSv2 was introduced and recommended, and detection patterns were added to GuardDuty. C, D, and A are not factual, and this incident was a failure in the "customer responsibility" area (WAF and IAM configuration). Trap: under the shared responsibility model, a configuration failure is the customer's responsibility, and the key lesson is the move from metadata v1 to IMDSv2.
 
 ---
 
 **Question 5.** An Organization operates 50 accounts. The central security team wants to view threat detection (GuardDuty) and security scores (Security Hub) for all accounts in one place and to isolate resources automatically when a threat occurs. What is the most appropriate design?
 
-A) Each member account views GuardDuty and Security Hub individually and responds manually
+A) Review CloudTrail logs manually
 
-B) Set a dedicated Security account as the delegated administrator for GuardDuty and Security Hub to aggregate results from all accounts centrally, and isolate automatically with EventBridge + Lambda/SSM Automation
+B) Turn on GuardDuty only in the management account and leave member accounts disabled
 
-C) Turn on GuardDuty only in the management account and leave member accounts disabled
+C) Set a dedicated Security account as the delegated administrator for GuardDuty and Security Hub to aggregate results from all accounts centrally, and isolate automatically with EventBridge + Lambda/SSM Automation
 
-D) Review CloudTrail logs manually
+D) Each member account views GuardDuty and Security Hub individually and responds manually
 
-**Answer: B**
-Explanation: The standard for multi-account security is to designate a dedicated Security account as the delegated administrator to aggregate GuardDuty, Security Hub, and Macie results centrally, and to have EventBridge rules receive threat events and isolate automatically (replacing SGs, isolating instances) with Lambda/SSM Automation. A has blind spots and a large operational burden, C misses threats in member accounts, and D has no automated response. Trap: "central aggregation + automated response" is the typical Pro answer for multi-account security, and managing each account separately is wrong.
+**Answer: C**
+Explanation: The standard for multi-account security is to designate a dedicated Security account as the delegated administrator to aggregate GuardDuty, Security Hub, and Macie results centrally, and to have EventBridge rules receive threat events and isolate automatically (replacing SGs, isolating instances) with Lambda/SSM Automation. D has blind spots and a large operational burden, B misses threats in member accounts, and A has no automated response. Trap: "central aggregation + automated response" is the typical Pro answer for multi-account security, and managing each account separately is wrong.
 
 ---
 
@@ -199,3 +223,50 @@ D) Manual console deployment
 Explanation: Blue/Green launches the new environment (Green) as a whole and switches traffic, and in case of a problem it rolls everything back to Blue immediately (maximum reversibility, at the cost of running both environments at once). It fits exactly the requirements "minimize risk + immediate full rollback + cost headroom available." A (Rolling) replaces instances sequentially, so rollback is slow. C and D have low reversibility and safety. Trap: it splits into "immediate full rollback" = Blue/Green and "gradual validation with a small share of traffic" = Canary.
 
 ---
+
+**Question 7.** A team designing a new payment workload wants to find threats systematically before implementation and choose mitigations cost-effectively. Which approach fits best?
+
+A) Draw a data flow diagram early in design, enumerate threats, prioritize them, and apply mitigations
+B) Hire an outside firm for a penetration test just before launch and fix only the vulnerabilities found
+C) Revise the security design when GuardDuty findings appear in production
+D) Enable every available security feature on all AWS services at once and skip further analysis
+
+**Answer: A**
+Explanation: Threat modeling follows the shift-left principle that the earlier you find threats in the lifecycle, the cheaper the mitigation, by defining scope with a model such as a data flow diagram, enumerating threats, and choosing mitigations by priority. A penetration test right before launch finds issues late and makes fixes expensive. Waiting for detection results in production is reactive. Enabling every feature at once has no basis for which threats it blocks and lacks prioritization and cost judgment.
+
+---
+
+**Question 8.** In the "What can go wrong?" step of threat modeling, an attacker secretly modifies order data in transit. Which STRIDE category does this threat belong to?
+
+A) Spoofing
+B) Repudiation
+C) Information Disclosure
+D) Tampering
+
+**Answer: D**
+Explanation: In STRIDE, modifying data without authorization is Tampering. Spoofing is pretending to be another principal, repudiation is later denying an action that was performed, and information disclosure is reading data. On the exam, choose the category from the verb in the threat description: modify, read, impersonate, deny, overload, or escalate.
+
+---
+
+**Question 9.** When deciding "What are we going to do about it?" in threat modeling, which approach best reflects the AWS shared responsibility model?
+
+A) AWS is responsible for every mitigation, so the customer leaves service configuration items out of the threat model
+B) After identifying threats, separate who is responsible for each mitigation and include the controls in the customer's part (service configuration and your own code) in the model
+C) Using services that hold compliance certifications removes the need for application controls such as input validation
+D) The customer responsibility area is not a subject of threat modeling, so just keep AWS audit reports
+
+**Answer: B**
+Explanation: The Well-Architected guidance explains that asking what to do is also asking who is responsible. Controls of the AWS services themselves are confirmed with audit reports from Artifact, while the customer must put service configuration options and system-specific controls in the threat model. Most vulnerabilities come from code you write, so controls such as input validation and session handling must not be missing.
+
+---
+
+**Question 10.** Which TWO statements about threat modeling are correct?
+
+A) A threat model is a living document that is reviewed again on major changes or adoption of new services
+B) Threat Composer helps write threat statements and generate machine-readable threat models
+C) Threat modeling is an activity that analyzes causes after a security incident in production
+D) It is better for audits to leave a threat model unchanged once approved
+E) AWS Artifact is a service that generates threat modeling results automatically
+
+**Answer: A, B**
+Explanation: A threat model is a living document revisited on major changes, a changing threat landscape, or adoption of new features, and Threat Composer helps write threat statements and generate human-readable and machine-readable threat models. Post-incident analysis is forensics and is out of scope for this exam. A model that never changes quickly goes stale. Artifact provides AWS audit reports and agreements; it is not a threat model generator.

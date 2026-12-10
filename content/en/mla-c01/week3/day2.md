@@ -159,6 +159,8 @@ What Data Wrangler handles on screen is a sample. The points where this fact cau
 - With an Athena source, you can use `WHERE` to adjust the period and conditions to build a representative sample.
 - The final judgment is always made from the result of running the full data through a Processing Job.
 
+![Rare categories, minority classes, period outliers and missing patterns hide in the sample, so check full distributions and judge by the Processing Job result](/diagrams/en/mla-c01-w3-sample-vs-full-gap.svg)
+
 ## Reproducibility Lineage of the Preprocessing Pipeline
 
 ```
@@ -214,13 +216,13 @@ In the next lesson we look at SageMaker Feature Store, which stores the processe
 
 **Question 1.** A data scientist wants to design preprocessing by clicking GUI alone for missing imputation, One-Hot encoding, scaling, and visualizing distribution quickly. Most suitable tool?
 
-A) SageMaker Data Wrangler  
-B) Amazon Redshift  
-C) AWS Lambda  
+A) Amazon Redshift  
+B) AWS Lambda  
+C) SageMaker Data Wrangler  
 D) Amazon Kinesis  
 
-**Answer: A**  
-Explanation: Data Wrangler provides 300+ transformations via GUI clicks, visual distribution checks, and no-code fast preprocessing design. B is data warehouse, C serverless compute, D real-time streaming—none for visual data prep.
+**Answer: C**  
+Explanation: Data Wrangler provides 300+ transformations via GUI clicks, visual distribution checks, and no-code fast preprocessing design. A is data warehouse, B serverless compute, D real-time streaming—none for visual data prep.
 
 ---
 
@@ -250,13 +252,13 @@ Explanation: Target Leakage analysis detects abnormally high predictive features
 
 **Question 4.** Want to load selective portions of huge S3 datasets via SQL condition in Data Wrangler. Most suitable source connection?
 
-A) Amazon Athena queries S3 data via SQL, load results  
+A) CloudFront cache  
 B) Download entire S3 file locally  
-C) Lambda read row-by-row  
-D) CloudFront cache  
+C) Amazon Athena queries S3 data via SQL, load results  
+D) Lambda read row-by-row  
 
-**Answer: A**  
-Explanation: Athena queries S3 with SQL WHERE for efficient selective loading, ideal for large dataset sampling. B costly/slow, C unsuitable for ML loading, D is content delivery cache, not data query.
+**Answer: C**  
+Explanation: Athena queries S3 with SQL WHERE for efficient selective loading, ideal for large dataset sampling. B costly/slow, D unsuitable for ML loading, A is content delivery cache, not data query.
 
 ---
 

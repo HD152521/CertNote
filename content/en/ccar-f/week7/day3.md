@@ -23,6 +23,8 @@
 - If you place a **point that checks whether the output is in the expected form** between steps, errors are caught before they pass to the next step.
 - Example: in a "summarize document → translate → polish tone" chain, placing a point after the summary step that checks "did the summary leave out the key figures from the original?" prevents the translation step from receiving wrong input in the first place.
 
+![A validation point after the summary step catches an error before it passes to the translation step](/diagrams/en/ccar-f-w7-d3-chain-gate.svg)
+
 ## When a Workflow Beats an Agent
 
 - When you know the task path in advance and it rarely changes.
@@ -55,12 +57,12 @@ Explanation: A structure where translation → sentiment analysis → response g
 
 **Question 2.** Which pattern best fits sending VIP customer inquiries and regular customer inquiries to different prompts and handling procedures?
 
-A) Chaining  
-B) Routing  
-C) Parallelization (sectioning)  
-D) Orchestrator-workers  
+A) Parallelization (sectioning)  
+B) Orchestrator-workers  
+C) Chaining  
+D) Routing  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Classifying the input (the inquiry) by type (VIP/regular) first and sending it down a different path according to that classification is the definition of routing. Chaining is a single path with a fixed order, and parallelization focuses on simultaneous processing.
 
 ---
@@ -68,11 +70,11 @@ Explanation: Classifying the input (the inquiry) by type (VIP/regular) first and
 **Question 3.** Having the same text evaluated independently three times and making the final judgment by majority vote is an example of which pattern?
 
 A) Chaining  
-B) Routing  
-C) Parallelization (voting)  
-D) Session handoff  
+B) Session handoff  
+C) Routing  
+D) Parallelization (voting)  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Running the same task several times at once and combining the results by vote is the typical example of the voting form of parallelization. It is neither a move through ordered steps (chaining) nor a branch of paths based on input classification (routing).
 
 ---
@@ -80,9 +82,9 @@ Explanation: Running the same task several times at once and combining the resul
 **Question 4.** What is the most direct reason to place validation points between steps in a workflow built with chaining?
 
 A) To always make overall processing faster  
-B) To prevent an error in an earlier step from carrying straight through to the next step  
+B) To run several tasks at the same time  
 C) To eliminate token costs entirely  
-D) To run several tasks at the same time  
+D) To prevent an error in an earlier step from carrying straight through to the next step  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Chaining is a structure in which the previous step's output becomes the next step's input, so errors easily propagate as is. Placing a validation point between steps that checks whether the output is in the expected form can cut off this propagation. Speed improvement and simultaneous processing are not the purpose of these points.

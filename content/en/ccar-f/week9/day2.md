@@ -49,10 +49,10 @@
 
 **Question 1.** Which statement most accurately describes the difference in scope between a user-level CLAUDE.md and a project-level CLAUDE.md?
 
-A) Both must contain exactly the same content  
+A) The project level always completely overrides the user level and nullifies it  
 B) The user level applies to every project that person works on, and the project level applies only to that repository  
 C) The user level applies only to code, and the project level applies only to documents  
-D) The project level always completely overrides the user level and nullifies it  
+D) Both must contain exactly the same content  
 
 **Answer: B**  
 Explanation: The user level is a common setting that applies to all of a person's projects, and the project level is specific guidance that applies only to that repository. They differ in scope and do not nullify each other.
@@ -61,12 +61,12 @@ Explanation: The user level is a common setting that applies to all of a person'
 
 **Question 2.** Which of the following is the least suitable content for CLAUDE.md?
 
-A) The specific command for running tests  
-B) Pitfalls and cautions that frequently arise in this project  
-C) Detailed progress from a particular date, such as yesterday's work  
-D) Code conventions and commit style  
+A) Detailed progress from a particular date, such as yesterday's work  
+B) Code conventions and commit style  
+C) The specific command for running tests  
+D) Pitfalls and cautions that frequently arise in this project  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: CLAUDE.md is a document for stable, recurring rules and conventions. Temporary progress from a particular date goes stale quickly and only eats into the context window, so it is not suitable.
 
 ---
@@ -75,8 +75,8 @@ Explanation: CLAUDE.md is a document for stable, recurring rules and conventions
 
 A) CLAUDE.md is written by the model itself, and auto memory is written by a person  
 B) CLAUDE.md holds stable rules written by a person, and auto memory is notes the model leaves for itself during a session  
-C) They differ only in name and are exactly the same feature  
-D) Auto memory is always more reliable information than CLAUDE.md  
+C) Auto memory is always more reliable information than CLAUDE.md  
+D) They differ only in name and are exactly the same feature  
 
 **Answer: B**  
 Explanation: CLAUDE.md is a stable document that a person writes and reviews, while auto memory is a record the model builds up by itself during a session, so it may need rechecking.

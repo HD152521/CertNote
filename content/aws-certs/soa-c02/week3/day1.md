@@ -225,24 +225,24 @@ CloudWatch Alarm은 단순해 보이지만 M of N, Treat Missing Data, Composite
 
 **문제 1.** 한 운영팀의 EC2는 정상 운영 중에도 매 시간 30초간 CPU spike가 발생한다(예약된 배치 작업). 이 spike마다 PagerDuty 알림이 울린다. 어떻게 조정해야 하나?
 
-A) Threshold를 90%로 높인다
-B) EvaluationPeriods=5, DatapointsToAlarm=4로 설정해 일시적 spike는 무시하도록 한다
-C) Period를 10초로 줄인다
-D) Treat Missing Data를 breaching으로 변경한다
+A) Treat Missing Data를 breaching으로 변경한다
+B) Period를 10초로 줄인다
+C) Threshold를 90%로 높인다
+D) EvaluationPeriods=5, DatapointsToAlarm=4로 설정해 일시적 spike는 무시하도록 한다
 
-**정답: B**
+**정답: D**
 해설: 30초 spike는 1분 Period 데이터 포인트 하나에서만 위반이다. M of N으로 N=5, M=4이면 "5분 중 4분이 위반"해야 알람이 울려 일회성 spike는 통과된다. Threshold를 높이면 진짜 과부하도 놓칠 수 있다. Period를 줄이면 더 자주 위반을 감지해 오히려 악화된다.
 
 ---
 
 **문제 2.** 결제 처리 EC2가 OOM으로 강제 종료됐다. 알람의 Treat Missing Data가 기본값 missing, EvaluationPeriods=5이고 현재 3개 데이터 포인트만 누락됐다. 알람 상태는?
 
-A) ALARM — 인스턴스가 죽었으므로
-B) INSUFFICIENT_DATA — 데이터 포인트가 충분히 누락되지 않았음
-C) OK — missing은 정상으로 간주
-D) 알람이 비활성화됨
+A) 알람이 비활성화됨
+B) ALARM — 인스턴스가 죽었으므로
+C) INSUFFICIENT_DATA — 데이터 포인트가 충분히 누락되지 않았음
+D) OK — missing은 정상으로 간주
 
-**정답: B**
+**정답: C**
 해설: missing 옵션은 누락 데이터를 무시하고 다른 데이터포인트로만 평가한다. 5개 중 3개가 누락되면 나머지 2개의 데이터로 판단하는데, 마지막 정상 데이터 2개가 OK였다면 알람은 OK 또는 INSUFFICIENT_DATA를 유지한다. 진짜 가용성 모니터링이 목적이면 Treat Missing Data를 breaching으로 설정해야 한다.
 
 ---
@@ -261,12 +261,12 @@ D) Period를 모두 5분으로 통일한다
 
 **문제 4.** EC2 Auto Recovery를 설정했는데 게스트 OS 커널 패닉 시 Recovery가 동작하지 않는다. 이유는?
 
-A) Auto Recovery는 비활성화 상태
-B) StatusCheckFailed_Instance 알람으로는 Auto Recovery가 작동하지 않는다. System Check 실패만 Recovery 가능
+A) StatusCheckFailed_Instance 알람으로는 Auto Recovery가 작동하지 않는다. System Check 실패만 Recovery 가능
+B) 리전 제한
 C) Recovery는 EBS 볼륨이 없을 때만 동작
-D) 리전 제한
+D) Auto Recovery는 비활성화 상태
 
-**정답: B**
+**정답: A**
 해설: EC2 Auto Recovery는 `StatusCheckFailed_System` — AWS 인프라(호스트 하드웨어, 전원, 네트워크) 문제에만 동작한다. 게스트 OS 커널 패닉은 `StatusCheckFailed_Instance`이며 AWS가 제어할 수 없는 소프트웨어 레이어 문제다. 이 경우엔 Reboot 액션 또는 SSM Automation을 통한 더 정교한 대응이 필요하다.
 
 ---
@@ -274,23 +274,23 @@ D) 리전 제한
 **문제 5.** API Gateway 응답 시간을 Anomaly Detection으로 모니터링하려 한다. "평소보다 느린 경우"에만 알람이 울리게 설정하는 올바른 ComparisonOperator는?
 
 A) LessThanLowerOrGreaterThanUpperThreshold
-B) GreaterThanUpperThreshold
-C) LessThanLowerThreshold
+B) LessThanLowerThreshold
+C) GreaterThanUpperThreshold
 D) GreaterThanThreshold
 
-**정답: B**
+**정답: C**
 해설: 응답 시간이 "평소보다 빠른" 것은 문제가 아니다. 밴드 상단을 초과한, 즉 평소보다 느린 경우에만 알람이 필요하다. `GreaterThanUpperThreshold`는 밴드 위쪽만 감지한다. 양방향 감지(너무 빠르거나 너무 느린 것 모두)가 필요하면 `LessThanLowerOrGreaterThanUpperThreshold`를 쓴다. Lambda 호출 수처럼 갑자기 0이 되는 것도 이상인 경우에는 양방향이 맞다.
 
 ---
 
 **문제 6.** CloudWatch 알람의 Cross-Region 제약으로 인해 발생하는 운영 문제는?
 
-A) 알람이 다른 리전 SNS에 메시지를 보낼 수 없다
-B) 알람은 동일 리전 메트릭만 평가 가능해 다른 리전 메트릭을 직접 알람 소스로 쓸 수 없다
+A) Composite Alarm은 한 리전에서만 자식을 가질 수 있다
+B) 알람이 다른 리전 SNS에 메시지를 보낼 수 없다
 C) 알람이 다른 리전의 EC2를 복구할 수 없다
-D) Composite Alarm은 한 리전에서만 자식을 가질 수 있다
+D) 알람은 동일 리전 메트릭만 평가 가능해 다른 리전 메트릭을 직접 알람 소스로 쓸 수 없다
 
-**정답: B**
+**정답: D**
 해설: CloudWatch Alarm은 동일 리전의 메트릭만 평가 가능하다는 근본 제약이 있다. us-east-1 메트릭으로 ap-northeast-2에서 알람을 만들 수 없다. 멀티 리전 모니터링을 위해서는 Metric Stream으로 중앙 계정의 단일 리전에 메트릭을 복사한 후 그 리전에서 알람을 만드는 패턴, 또는 각 리전에 알람을 두고 EventBridge cross-region 규칙으로 집약하는 패턴을 쓴다.
 
 ---
@@ -298,9 +298,9 @@ D) Composite Alarm은 한 리전에서만 자식을 가질 수 있다
 **문제 7.** M of N 파라미터에서 EvaluationPeriods=10, DatapointsToAlarm=1로 설정하면 어떤 동작을 하나?
 
 A) 10번 연속 위반해야 알람이 울린다
-B) 최근 10개 데이터 포인트 중 1개라도 위반하면 즉시 알람이 울린다
-C) 10번 중 절반인 5번 위반해야 알람이 울린다
+B) 10번 중 절반인 5번 위반해야 알람이 울린다
+C) 최근 10개 데이터 포인트 중 1개라도 위반하면 즉시 알람이 울린다
 D) INSUFFICIENT_DATA 상태가 된다
 
-**정답: B**
+**정답: C**
 해설: DatapointsToAlarm=1은 N개 관찰 창에서 단 1개만 위반해도 알람이 트리거되는 가장 민감한 설정이다. 이 설정은 EvaluationPeriods를 늘려 반응 시간을 조절하되 한 번의 위반만으로도 알람을 울려야 하는 시나리오에 적합하다. 예를 들어 "10분 관찰 창 내 어느 시점이든 5xx 에러가 발생하면"이 이 패턴이다.

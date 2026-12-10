@@ -376,48 +376,48 @@ DR 시나리오에서 "Route 53 Failover 후 전환 속도가 느리다"면, TTL
 
 **문제 1.** 한 회사가 Route 53 Failover 라우팅으로 Primary(us-east-1 ALB)와 Secondary(us-west-2 ALB)를 구성했다. Primary가 죽으면 Secondary로 자동 전환되어야 한다. 그런데 ALB는 VPC 내부에 있고 퍼블릭 IP가 없으며, 회사는 VPC에 Health Check Source를 만들지 않으려 한다. Route 53 Health Check를 어떻게 구성하는가?
 
-A) Route 53 Health Checker가 ALB의 DNS를 직접 폴링한다
-B) CloudWatch Alarm(ALB Target Group Unhealthy Host Count > 0)을 Health Check에 연동한다
-C) ALB에 퍼블릭 IP를 붙이고 Health Check를 구성한다
+A) CloudWatch Alarm(ALB Target Group Unhealthy Host Count > 0)을 Health Check에 연동한다
+B) ALB에 퍼블릭 IP를 붙이고 Health Check를 구성한다
+C) Route 53 Health Checker가 ALB의 DNS를 직접 폴링한다
 D) 내부 ALB는 Health Check가 불필요하다
 
-**정답: B**
+**정답: A**
 해설: 일반(퍼블릭) Health Checker는 퍼블릭 인터넷에서 엔드포인트를 폴링하므로 "VPC 내부, 퍼블릭 IP 없음"인 ALB에는 도달할 수 없다. CloudWatch Alarm(ALB의 HealthyHostCount 또는 UnhealthyHostCount)을 Health Check에 연동하면 된다. 2026년 11월부터는 Health Check Source를 쓰는 Private Endpoint Health Check로 직접 확인할 수도 있지만, 이 문제는 Source를 만들지 않는 조건이며 시험은 이전 동작을 전제할 수 있다.
 
 ---
 
 **문제 2.** 한 다국적 기업이 한국 사용자는 반드시 ap-northeast-2에서, 독일 사용자는 반드시 eu-central-1에서 데이터를 처리해야 한다(GDPR + K-ISMS 데이터 주권). 어떤 Route 53 라우팅 정책을 써야 하는가?
 
-A) Latency-Based Routing (가장 빠른 리전으로)
-B) Geolocation (국가 기반 강제 매핑)
-C) Geoproximity (거리 기반 + Bias 조정)
+A) Geolocation (국가 기반 강제 매핑)
+B) Geoproximity (거리 기반 + Bias 조정)
+C) Latency-Based Routing (가장 빠른 리전으로)
 D) Weighted (50:50 분배)
 
-**정답: B**
+**정답: A**
 해설: 데이터 주권은 "가장 빠른 리전"이 아니라 "법적으로 허용된 리전"을 강제한다. Geolocation은 국가/대륙 기반으로 완전히 결정론적으로 라우팅한다. Latency-Based는 성능 기반이라 한국 사용자가 일본 리전으로 갈 수 있다. Geoproximity도 거리 기반이라 데이터 주권 강제에 부적합하다. Geolocation에 Default 레코드를 추가해 매핑 없는 국가 사용자의 폴백을 설정해야 완전하다.
 
 ---
 
 **문제 3.** Route 53 Geoproximity 정책에서 ap-northeast-2(서울)에 Bias +50을 설정했다. 일본 동부(도쿄 근처)의 사용자가 어디로 라우팅되는가?
 
-A) 항상 ap-northeast-1(도쿄)으로 — 지리적으로 더 가깝기 때문
-B) 서울로 — Bias +50으로 영향 반경이 확장돼 일본 동부까지 커버할 수 있다
-C) 두 리전을 50:50으로 분배한다
-D) Default 레코드로 폴백한다
+A) 두 리전을 50:50으로 분배한다
+B) Default 레코드로 폴백한다
+C) 항상 ap-northeast-1(도쿄)으로 — 지리적으로 더 가깝기 때문
+D) 서울로 — Bias +50으로 영향 반경이 확장돼 일본 동부까지 커버할 수 있다
 
-**정답: B**
+**정답: D**
 해설: Geoproximity의 Bias는 엔드포인트의 지리적 영향 반경을 조정한다. ap-northeast-2에 Bias +50을 설정하면 서울 리전의 "중력"이 커져 인접한 일본 동부 사용자도 서울로 라우팅될 수 있다. 반대로 ap-northeast-1에 Bias -50을 설정해도 같은 효과를 얻을 수 있다. Geoproximity 설정에는 Route 53 Traffic Flow가 필수다.
 
 ---
 
 **문제 4.** 한 회사가 Route 53 DNSSEC를 example.com 호스팅 존에 활성화하려 한다. 활성화 절차의 올바른 순서는?
 
-A) 도메인 등록기관에 DS 레코드 등록 → Route 53에서 KSK 생성 및 서명 활성화
-B) Route 53에서 KSK 생성 및 서명 활성화 → 도메인 등록기관에 DS 레코드 등록
-C) DNSSEC는 Route 53 콘솔에서 토글 하나로 자동 완료된다
-D) DS 레코드는 자동으로 부모 도메인에 전파된다
+A) Route 53에서 KSK 생성 및 서명 활성화 → 도메인 등록기관에 DS 레코드 등록
+B) DS 레코드는 자동으로 부모 도메인에 전파된다
+C) 도메인 등록기관에 DS 레코드 등록 → Route 53에서 KSK 생성 및 서명 활성화
+D) DNSSEC는 Route 53 콘솔에서 토글 하나로 자동 완료된다
 
-**정답: B**
+**정답: A**
 해설: 반드시 Route 53에서 서명을 먼저 활성화하고 그다음 DS 레코드를 등록해야 한다. 반대 순서로 하면 DS 레코드를 등록한 순간 검증기가 서명을 찾지만 없어서 SERVFAIL이 발생한다. KSK는 KMS CMK로 생성하고, `enable-hosted-zone-dnssec` 후 콘솔에서 DS 레코드 값을 확인해 도메인 등록기관에 수동으로 입력해야 한다. Route 53에서 도메인도 등록했다면 Route 53이 DS 등록을 자동으로 처리해준다.
 
 ---
@@ -425,11 +425,11 @@ D) DS 레코드는 자동으로 부모 도메인에 전파된다
 **문제 5.** 온프레미스 Linux 서버(10.100.1.50)가 AWS VPC 내 RDS 인스턴스의 프라이빗 DNS(mydb.cluster-xyz.ap-northeast-2.rds.amazonaws.com)를 해석해야 한다. 어떤 구성이 필요한가?
 
 A) 온프레미스 DNS 서버에 AWS RDS의 IP를 정적으로 입력
-B) Route 53 Resolver Inbound Endpoint 생성 → 온프레미스 DNS에서 `.rds.amazonaws.com` 도메인을 Inbound EP IP로 조건부 포워딩 설정
-C) Route 53 Resolver Outbound Endpoint 생성
-D) AWS는 프라이빗 DNS를 온프레미스에서 해석할 수 없다
+B) Route 53 Resolver Outbound Endpoint 생성
+C) AWS는 프라이빗 DNS를 온프레미스에서 해석할 수 없다
+D) Route 53 Resolver Inbound Endpoint 생성 → 온프레미스 DNS에서 `.rds.amazonaws.com` 도메인을 Inbound EP IP로 조건부 포워딩 설정
 
-**정답: B**
+**정답: D**
 해설: 온프레미스 → AWS 방향의 DNS 해석은 Inbound Endpoint가 담당한다. Inbound EP가 VPC 내 ENI를 생성하고, 온프레미스 DNS 서버가 `.rds.amazonaws.com` 도메인을 Inbound EP의 IP로 조건부 포워딩한다. 온프레미스 서버 → 온프레미스 DNS → Inbound EP → Route 53 Private Hosted Zone 또는 AWS 내부 DNS → RDS 프라이빗 IP 응답. Direct Connect 또는 VPN이 네트워크 경로로 존재해야 한다.
 
 ---
@@ -448,10 +448,10 @@ D) 두 가지 모두 동일한 기능을 제공한다
 
 **문제 7.** 한 회사의 Calculated Health Check가 갑자기 Unhealthy로 전환됐다. 하위 Health Check 3개 중 2개는 Healthy, 1개는 Unhealthy다. 현재 Calculated HC의 임계치는 "3개 중 3개 모두 Healthy"로 설정돼 있다. 서비스는 실제로 정상 운영 중이다. 무엇이 문제인가?
 
-A) Route 53의 버그다
-B) 임계치가 너무 높다 — "3 중 3 모두"를 "3 중 2"로 낮춰야 한다
-C) Calculated HC는 최대 2개 하위 HC만 지원한다
-D) Unhealthy 하위 HC를 먼저 수동으로 Healthy로 바꿔야 한다
+A) Calculated HC는 최대 2개 하위 HC만 지원한다
+B) Route 53의 버그다
+C) Unhealthy 하위 HC를 먼저 수동으로 Healthy로 바꿔야 한다
+D) 임계치가 너무 높다 — "3 중 3 모두"를 "3 중 2"로 낮춰야 한다
 
-**정답: B**
+**정답: D**
 해설: Calculated Health Check의 임계치가 "3 중 3"이면 하위 HC 하나라도 Unhealthy가 되면 전체가 Unhealthy가 된다. 실제 서비스가 정상 운영 중이라면 임계치를 "3 중 2"로 낮춰 다수결 방식으로 판정하는 것이 적합하다. 어떤 Health Checker 자체의 네트워크 문제로 하나가 간헐적으로 Unhealthy가 될 수 있고, 이때 전체 Failover가 발동하면 false positive다. 임계치 설계가 Health Check 설정에서 가장 중요한 결정 중 하나다.

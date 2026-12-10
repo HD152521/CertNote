@@ -90,12 +90,12 @@ Knowing repeated operational mistakes helps avoid exam trap questions.
 
 **Question 1.** The operations team manages EC2 instances with SSM in a private VPC (no internet gateway). The instance has the `AmazonSSMManagedInstanceCore` IAM role attached and the SSM Agent is running, but the instance does not appear in Fleet Manager in the SSM console. What is the cause?
 
-A) The IAM role is missing additional permissions such as `ssm:UpdateInstanceInformation`, so the Agent cannot complete the registration handshake
-B) The SSM Agent is in a stale cache state, so the `amazon-ssm-agent` service must be restarted for it to appear in Fleet Manager
-C) The VPC does not have the ssm, ssmmessages, and ec2messages Interface Endpoints, or port 443 to those Endpoints is blocked by a security group
-D) The instance is in only a single AZ, so the cross-AZ heartbeat required for Managed Instance registration cannot be established
+A) The SSM Agent is in a stale cache state, so the `amazon-ssm-agent` service must be restarted for it to appear in Fleet Manager
+B) The instance is in only a single AZ, so the cross-AZ heartbeat required for Managed Instance registration cannot be established
+C) The IAM role is missing additional permissions such as `ssm:UpdateInstanceInformation`, so the Agent cannot complete the registration handshake
+D) The VPC does not have the ssm, ssmmessages, and ec2messages Interface Endpoints, or port 443 to those Endpoints is blocked by a security group
 
-**Answer: C**
+**Answer: D**
 Explanation: Private VPC (no internet) + IAM role correct + Agent running → the remaining cause is the network. The SSM Agent communicates with the three endpoints `ssm`, `ssmmessages`, and `ec2messages` over HTTPS (443). In a private VPC, this communication is impossible without the 3 VPC Interface Endpoints. In addition, the Endpoint security group must allow inbound 443 from the instance subnet. If either condition is missing, it appears as `PingStatus=ConnectionLost`.
 
 ---
@@ -139,11 +139,11 @@ Explanation: Session Manager satisfies all requirements: IAM-based access withou
 **Question 5.** An operator thinks a patch Task in a running Maintenance Window is likely to exceed the `Window Duration`. Cutoff is set to 1 hour. It is currently 30 minutes before the Window ends, and a request to run a new Task has arrived. What happens?
 
 A) The new Task runs immediately. Cutoff is only advisory and does not prevent new Tasks from starting as long as the Window has not ended
-B) The new Task execution is rejected. 30 minutes before the Window ends is past the Cutoff time (1 hour before the end), so a new Task cannot be started
-C) All in-progress and pending Tasks are stopped immediately, and the Window is forcibly terminated because the Cutoff has been passed
-D) The Window is automatically extended by the Cutoff amount (1 hour) so that both the new Task and the existing Tasks can complete
+B) The Window is automatically extended by the Cutoff amount (1 hour) so that both the new Task and the existing Tasks can complete
+C) The new Task execution is rejected. 30 minutes before the Window ends is past the Cutoff time (1 hour before the end), so a new Task cannot be started
+D) All in-progress and pending Tasks are stopped immediately, and the Window is forcibly terminated because the Cutoff has been passed
 
-**Answer: B**
+**Answer: C**
 Explanation: With Cutoff=1 hour, starting new Tasks is blocked from 1 hour before the Window ends. 30 minutes before the Window ends is already past the Cutoff, so the new Task execution is rejected. Tasks currently in progress keep running until they complete, even after the Window ends, regardless of Cutoff. The purpose of Cutoff is to prevent "a new Task from starting at the end of the Window and being cut off in an incomplete state."
 
 ---
@@ -162,13 +162,13 @@ Explanation: "90-day automatic rotation + without changing the Lambda code" is t
 
 **Question 7.** The operations team wants to detect a "public S3 bucket" with a Config rule and automatically block the bucket's public access immediately upon detection. Which SSM feature is most appropriate?
 
-A) Run Command — call the AWS CLI with `AWS-RunShellScript` to block public access on the violating bucket
-B) State Manager — continuously enforce the S3 public access block setting as a desired state through an Association
-C) Automation Runbook (as the Config Auto Remediation target)
-D) Session Manager — open a session so the operator immediately blocks the violating bucket manually
+A) Run Command to execute a script on target instances
+B) State Manager association to enforce configuration
+C) Automation runbook as the Config remediation target
+D) Session Manager to open an operator shell session
 
 **Answer: C**
-Explanation: Config Auto Remediation runs an SSM Automation Document when it finds a non-compliant resource. Standard Runbooks such as `AWS-DisableS3BucketPublicReadWrite` are provided. Run Command (A) targets EC2 instances and does not directly control S3 buckets. State Manager (B) is mainly for managing EC2 configuration. Automation can call any AWS API with the `executeAwsApi` action, so it can control a variety of resources such as S3, EC2, and IAM.
+Explanation: Config Auto Remediation runs an SSM Automation Document when it finds a non-compliant resource. Standard Runbooks such as `AWS-DisableS3BucketPublicReadWrite` are provided. Run Command (A) targets EC2 instances and does not directly control S3 buckets. State Manager (B) is mainly for managing EC2 configuration. Automation can call any AWS API with the `executeAwsApi` action, so it can control a variety of resources such as S3, EC2, and IAM. Why the others are wrong: D) open a session so the operator immediately blocks the violating bucket manually
 
 ---
 
@@ -186,24 +186,24 @@ Explanation: The `AWS:Application` type of SSM Inventory periodically collects t
 
 **Question 9.** A company manages 50 on-premises servers with SSM using Hybrid Activations. It wants to apply security patches to these servers weekly. Which Patch Manager features should it use, and what format is the SSM identifier of an on-premises server?
 
-A) They are registered in the same i-xxx format as EC2, but on-premises servers have no hypervisor metadata, so Patch Manager cannot be used and only Run Command works
-B) mi-xxx format; Patch Baseline + Maintenance Window can be used exactly as with EC2
-C) They are identified by ARN format, and the Patch Group tag is EC2-only, so on-premises servers must be grouped separately with a Resource Group
-D) The registered IP address is used as the identifier, and only Run Command is supported on-premises, with no Patch Baseline association possible
+A) mi-xxx format; Patch Baseline + Maintenance Window can be used exactly as with EC2
+B) The registered IP address is used as the identifier, and only Run Command is supported on-premises, with no Patch Baseline association possible
+C) They are registered in the same i-xxx format as EC2, but on-premises servers have no hypervisor metadata, so Patch Manager cannot be used and only Run Command works
+D) They are identified by ARN format, and the Patch Group tag is EC2-only, so on-premises servers must be grouped separately with a Resource Group
 
-**Answer: B**
+**Answer: A**
 Explanation: On-premises servers registered with Hybrid Activations receive an ID in the format `mi-xxxxxxxxxxxxxxxxx`. After that, you can use Patch Manager, Run Command, Session Manager, and State Manager exactly as with EC2. For the Patch Group tag as well, just set `Key=Patch Group,Value=onprem-prod` in the same way and associate the baseline. 50 servers fall within the Standard Tier (free) range, so there is no additional cost.
 
 ---
 
 **Question 10.** A patch Task in a Maintenance Window failed. Concurrency is set to 10% and Error Tolerance to 5%, and 6% of instances failed. What happens?
 
-A) When the Error Tolerance is detected as exceeded, an automatic rollback starts for everything, including instances that were already patched
-B) Only the failed instances are automatically rolled back to the previous patch state, and patching continues on the remaining instances
-C) Because Error Tolerance (5%) was exceeded, Task execution on the remaining instances is stopped. Instances that already succeeded are left as they are
-D) When the failure rate approaches the threshold, Error Tolerance automatically expands up to Concurrency (10%) and execution continues
+A) Only the failed instances are automatically rolled back to the previous patch state, and patching continues on the remaining instances
+B) When the Error Tolerance is detected as exceeded, an automatic rollback starts for everything, including instances that were already patched
+C) When the failure rate approaches the threshold, Error Tolerance automatically expands up to Concurrency (10%) and execution continues
+D) Because Error Tolerance (5%) was exceeded, Task execution on the remaining instances is stopped. Instances that already succeeded are left as they are
 
-**Answer: C**
+**Answer: D**
 Explanation: Error Tolerance is a circuit breaker that "stops the remaining execution once failures reach this rate." When 6% fail, the 5% threshold is exceeded and Task execution on the remaining instances stops immediately. Instances that were already patched successfully are left as they are, and instances not yet patched are skipped. There is no automatic rollback feature, and you must rerun after identifying the cause of the failure.
 
 ---

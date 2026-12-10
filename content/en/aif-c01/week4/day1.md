@@ -188,37 +188,37 @@ Tomorrow we look at Amazon SageMaker, the partner of Bedrock and the service whe
 
 **Question 1.** A startup wants to call foundation models from multiple companies (Claude, Llama, Titan, etc.) through a single API without buying GPUs or hosting directly. What is the most appropriate service?
 
-A) Install each model directly on Amazon EC2  
-B) Amazon Bedrock  
-C) Amazon S3  
-D) AWS Glue  
+A) Amazon S3  
+B) AWS Glue  
+C) Install each model directly on Amazon EC2  
+D) Amazon Bedrock  
 
-**Answer: B**  
-Explanation: Bedrock is a fully managed service providing FMs from multiple providers via a single API in a serverless manner. A requires direct infrastructure management, contradicting the requirement. C is object storage, D is a data integration (ETL) service—neither's primary business is providing FMs.
+**Answer: D**  
+Explanation: Bedrock is a fully managed service providing FMs from multiple providers via a single API in a serverless manner. C requires direct infrastructure management, contradicting the requirement. A is object storage, B is a data integration (ETL) service—neither's primary business is providing FMs.
 
 ---
 
 **Question 2.** You want a chatbot to answer with latest information based on internal company documents, but you want to avoid the cost of retraining the model every time. What is the most appropriate approach?
 
-A) Configure Bedrock Guardrails  
+A) Manually edit model parameters  
 B) Use Bedrock Knowledge Bases with RAG  
 C) Train the model completely from scratch  
-D) Manually edit model parameters  
+D) Configure Bedrock Guardrails  
 
 **Answer: B**  
-Explanation: Knowledge Bases automates RAG by embedding company documents, storing in a vector DB, and searching related content when queried to attach to the model. You can reflect latest knowledge without retraining. A is safety filtering, not knowledge injection. C is the high-cost approach you want to avoid. D is practically impossible.
+Explanation: Knowledge Bases automates RAG by embedding company documents, storing in a vector DB, and searching related content when queried to attach to the model. You can reflect latest knowledge without retraining. D is safety filtering, not knowledge injection. C is the high-cost approach you want to avoid. A is practically impossible.
 
 ---
 
 **Question 3.** You want to consistently filter inputs and outputs of a generative AI chatbot to prevent profanity, competitor mentions, and personal info exposure. Which Bedrock feature should you use?
 
-A) Knowledge Bases  
-B) Agents  
-C) Guardrails  
-D) JumpStart  
+A) JumpStart  
+B) Knowledge Bases  
+C) Agents  
+D) Guardrails  
 
-**Answer: C**  
-Explanation: Guardrails is a safety mechanism filtering harmful content, denied topics, sensitive info (PII), banned words, etc., independent of the model, consistently applicable to multiple models. A is search-based knowledge injection. B is multi-step task execution. D is SageMaker's pre-trained model catalog—all unrelated to this problem.
+**Answer: D**  
+Explanation: Guardrails is a safety mechanism filtering harmful content, denied topics, sensitive info (PII), banned words, etc., independent of the model, consistently applicable to multiple models. B is search-based knowledge injection. C is multi-step task execution. A is SageMaker's pre-trained model catalog—all unrelated to this problem.
 
 ---
 
@@ -226,11 +226,11 @@ Explanation: Guardrails is a safety mechanism filtering harmful content, denied 
 
 A) Bedrock Agents  
 B) Bedrock Guardrails  
-C) Simple text generation call  
-D) Amazon Polly  
+C) Amazon Polly  
+D) Simple text generation call  
 
 **Answer: A**  
-Explanation: Agents let models reason multi-step, calling external APIs like Lambda or Knowledge Bases to perform actual tasks. B is safety filtering. C is simple generation without external action. D is a text-to-speech service—unrelated.
+Explanation: Agents let models reason multi-step, calling external APIs like Lambda or Knowledge Bases to perform actual tasks. B is safety filtering. D is simple generation without external action. C is a text-to-speech service—unrelated.
 
 ---
 
@@ -238,10 +238,10 @@ Explanation: Agents let models reason multi-step, calling external APIs like Lam
 
 A) Accuracy and reasoning ability needed for the task  
 B) Cost per token and response latency  
-C) Required modality (text, images, embeddings)  
-D) Physical location of the GPU on which the model was trained  
+C) Physical location of the GPU on which the model was trained  
+D) Required modality (text, images, embeddings)  
 
-**Answer: D**  
-Explanation: Bedrock is serverless and abstracts infrastructure, so users needn't worry about GPU physical location. A, B, and C are all core trade-offs in actual model selection (accuracy, cost/latency, modality). The principle is "the most expensive model isn't always right."
+**Answer: C**  
+Explanation: Bedrock is serverless and abstracts infrastructure, so users needn't worry about GPU physical location. A, B, and D are all core trade-offs in actual model selection (accuracy, cost/latency, modality). The principle is "the most expensive model isn't always right."
 
 ---

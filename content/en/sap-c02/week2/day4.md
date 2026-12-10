@@ -156,6 +156,8 @@ ABAC (Attribute-Based Access Control) is a model formalized in NIST SP 800-162 (
 | Price | Free | $0.0055 per user per month |
 | Key features | Permission Sets, multiple AWS accounts | User Pool, Identity Pool, Social Login |
 
+![IAM Identity Center is SSO for staff and admins into many AWS accounts, while Cognito handles customer sign-up and social login for your app.](/diagrams/en/sap-c02-w2-d4-idc-vs-cognito.svg)
+
 > ⚠️ **Pitfall**: An answer choice like "use IAM Identity Center for customer sign-up in a B2C app" is a 100% trap. Customer authentication is Cognito. Only employee and administrator SSO is IDC. This one line solves almost one whole exam question every time.
 
 ## Effects and Limits of Consolidated Billing
@@ -406,23 +408,23 @@ In the next article, in the same format as Week 1, we work through **12 Week 2 i
 **Question 1.** 100 AWS accounts + Okta IdP + console/CLI SSO. Best?
 
 A) Register SAML IdP in each account
-B) IAM Identity Center + Okta (SCIM + SAML)
-C) Cognito Hosted UI
-D) Direct Connect + AD
+B) Cognito Hosted UI
+C) Direct Connect + AD
+D) IAM Identity Center + Okta (SCIM + SAML)
 
-**Answer: B**
-Explanation: Multi-account SSO = IDC. Okta integrates via SCIM (user sync) + SAML (auth). 100 accounts managed together. C is customer-facing. D is networking.
+**Answer: D**
+Explanation: Multi-account SSO = IDC. Okta integrates via SCIM (user sync) + SAML (auth). 100 accounts managed together. B is customer-facing. C is networking.
 
 ---
 
 **Question 2.** Assign Permission Set to account·group. Result?
 
-A) IAM User created
-B) Account's `AWSReservedSSO_*` IAM Role auto-created
+A) SCP created
+B) IAM User created
 C) Resource Policy updated
-D) SCP created
+D) Account's `AWSReservedSSO_*` IAM Role auto-created
 
-**Answer: B**
+**Answer: D**
 Explanation: IDC backend auto-creates IAM Role. Selecting an account in the SSO portal gives the user temporary credentials for that Role. Role name format: `AWSReservedSSO_<PermissionSet>_<random>`.
 
 ---
@@ -430,47 +432,47 @@ Explanation: IDC backend auto-creates IAM Role. Selecting an account in the SSO 
 **Question 3.** B2C app customer signup·login. Which service?
 
 A) IAM Identity Center
-B) Cognito User Pool
-C) IAM User
-D) Directory Service
+B) IAM User
+C) Directory Service
+D) Cognito User Pool
 
-**Answer: B**
+**Answer: D**
 Explanation: Customer auth = Cognito. Employees = IDC. Never confuse this one line.
 
 ---
 
 **Question 4.** Consolidated Billing benefit that's NOT one?
 
-A) RI/SP sharing
-B) Volume discount pooling
-C) Security boost
-D) Single invoice
+A) Security boost
+B) Single invoice
+C) Volume discount pooling
+D) RI/SP sharing
 
-**Answer: C**
+**Answer: A**
 Explanation: Billing consolidation isn't security itself (but Org-level SCP/CT separately boost security). RI/SP share ON default.
 
 ---
 
 **Question 5.** Okta employee resigns. Revoke from ALL AWS accounts fastest. Best?
 
-A) Delete each account's IAM User
-B) Okta deactivate → IDC SCIM sync auto-revokes all (within 5 min)
+A) Okta deactivate → IDC SCIM sync auto-revokes all (within 5 min)
+B) Delete each account's IAM User
 C) SCP block
 D) CloudTrail monitor
 
-**Answer: B**
+**Answer: A**
 Explanation: Okta deactivate → SCIM → IDC → Role access blocked. ~5 min. JIT provisioning waits for next login so SCIM dramatically faster. Post-Twilio (2020) phishing response standard.
 
 ---
 
 **Question 6.** Shorten IDC session to 1 hour. Why?
 
-A) Cost saving
-B) Security — minimize exposed-token impact (especially admin)
-C) Performance
-D) IAM simplification
+A) Performance
+B) IAM simplification
+C) Cost saving
+D) Security — minimize exposed-token impact (especially admin)
 
-**Answer: B**
+**Answer: D**
 Explanation: Short session = stolen token damages minimized. Admin 1h, dev 4h, readonly 8h standard. break-glass pattern: PowerUser day-to-day, Admin session temporarily for admin work.
 
 ---
@@ -478,21 +480,21 @@ Explanation: Short session = stolen token damages minimized. Admin 1h, dev 4h, r
 **Question 7.** 100 projects, each separate S3·EC2. User accesses only their project. RBAC = 100 Role explosion. Solution?
 
 A) Create 100 Permission Sets
-B) ABAC + IDC (user attribute → session tag → resource tag match)
-C) 100 OUs
-D) 100 accounts
+B) 100 OUs
+C) 100 accounts
+D) ABAC + IDC (user attribute → session tag → resource tag match)
 
-**Answer: B**
+**Answer: D**
 Explanation: ABAC standard (NIST SP 800-162). IdP user attribute = Project → session tag → resource tag matching. One policy handles 100 projects. New project: set attribute, policy unchanged.
 
 ---
 
 **Question 8.** 80 accounts: some 24/7, some 9-18h. Minimize RI cost?
 
-A) RI Sharing OFF
-B) Consolidated Billing + RI Sharing ON (default) + Compute Savings Plans
+A) Consolidated Billing + RI Sharing ON (default) + Compute Savings Plans
+B) Spot only
 C) On-Demand only
-D) Spot only
+D) RI Sharing OFF
 
-**Answer: B**
+**Answer: A**
 Explanation: RI Sharing ON lets night-unused RI used by day-shift account. Compute SP covers EC2·Fargate·Lambda most flexible. Cost precise split? Sharing OFF or use Cost Allocation Tags.

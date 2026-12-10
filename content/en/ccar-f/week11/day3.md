@@ -53,34 +53,34 @@
 
 **Question 1.** Which part of this day can clearly be said to have "official grounding"?
 
-A) The procedure for setting a pilot's scope, duration, and participants  
-B) The baseline concept of measuring processing time, quality, and cost before adoption, and checking usage with official tools  
-C) How to set a pilot's exit criteria  
+A) The baseline concept of measuring processing time, quality, and cost before adoption, and checking usage with official tools  
+B) How to set a pilot's exit criteria  
+C) The procedure for setting a pilot's scope, duration, and participants  
 D) The exact number of weeks a pilot should run  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Recording a baseline as numbers and checking it with official usage and cost observation tools is grounded in the evaluation principles and usage analytics documentation. In contrast, the design framework itself — a pilot's scope, duration, participants, and exit criteria — is general practice with no official source.
 
 ---
 
 **Question 2.** What is absolutely necessary to support the claim that "the pilot went well"?
 
-A) Participants' positive feelings alone are enough  
-B) Concrete figures compared against the pre-adoption baseline  
-C) The fact that the pilot ran for a long time  
-D) The fact that competitors use similar tools  
+A) The fact that the pilot ran for a long time  
+B) The fact that competitors use similar tools  
+C) Participants' positive feelings alone are enough  
+D) Concrete figures compared against the pre-adoption baseline  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Without a baseline you cannot prove the claim "it got better." You can speak of an effect only by comparing pre-adoption and post-adoption figures on the same basis.
 
 ---
 
 **Question 3.** What is the most appropriate way to build a pilot's evaluation set?
 
-A) Build it completely from scratch for every pilot  
-B) Reuse the existing evaluation set and add newly discovered failure cases  
-C) Judge by feel, with no evaluation set  
+A) Judge by feel, with no evaluation set  
+B) Build it completely from scratch for every pilot  
+C) Reuse the existing evaluation set and add newly discovered failure cases  
 D) Build a separate evaluation set for each participant  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: An evaluation set is not built anew; the existing one is reused, and new failure cases found during the pilot are added so the same failure isn't missed next time.

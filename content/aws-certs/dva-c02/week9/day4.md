@@ -8,6 +8,8 @@ DVA-C03 시험에서 이 셋은 "어느 위협에 어느 서비스"를 가르는
 
 세 서비스를 이해하는 가장 빠른 길은 OSI 7계층 모델 위에 올려놓는 것이다.
 
+![볼륨 DDoS 는 Shield, 요청 내용 공격은 WAF, 전송 구간은 ACM 이 맡는 OSI 계층 분담](/diagrams/dva-c02-w9-osi-defense-layers.svg)
+
 | 서비스 | 방어 계층 | 막는 위협 |
 |--------|-----------|-----------|
 | **Shield** | L3(네트워크) / L4(전송) | SYN flood, UDP reflection 등 볼륨 기반 DDoS |
@@ -145,14 +147,14 @@ WAF·Shield·ACM은 트래픽이 애플리케이션에 닿기 전 엣지에서 �
 
 **문제 1.** 웹 애플리케이션에 대한 SQL 인젝션 공격을 요청 단계에서 탐지·차단하려 한다. 적합한 서비스는?
 
-A) Shield Advanced
-B) AWS WAF
-C) Network ACL
-D) Security Group
+A) Security Group
+B) Shield Advanced
+C) AWS WAF
+D) Network ACL
 
-**정답: B**
+**정답: C**
 
-해설: SQL 인젝션은 L7(애플리케이션) 공격으로, HTTP 요청의 쿼리·바디 내용을 파싱해야 탐지된다. WAF의 SQLi Match 규칙(또는 Managed Rules의 SQL database rule set)이 이를 담당한다. A) Shield는 L3/L4 DDoS 방어라 요청 내용을 보지 않는다. C·D) NACL과 Security Group은 L3/L4 IP·포트 필터링이라 HTTP 페이로드를 검사하지 못한다. "내용 기반 웹 공격 차단"이 보이면 WAF다.
+해설: SQL 인젝션은 L7(애플리케이션) 공격으로, HTTP 요청의 쿼리·바디 내용을 파싱해야 탐지된다. WAF의 SQLi Match 규칙(또는 Managed Rules의 SQL database rule set)이 이를 담당한다. B) Shield는 L3/L4 DDoS 방어라 요청 내용을 보지 않는다. D·A) NACL과 Security Group은 L3/L4 IP·포트 필터링이라 HTTP 페이로드를 검사하지 못한다. "내용 기반 웹 공격 차단"이 보이면 WAF다.
 
 ---
 
@@ -171,12 +173,12 @@ D) CloudFront만 추가
 
 **문제 3.** CloudFront 배포에 HTTPS를 적용하기 위한 ACM 인증서는 어느 리전에서 발급해야 하는가?
 
-A) 배포의 origin이 있는 리전
+A) us-east-1
 B) ap-northeast-2
-C) us-east-1
-D) 아무 리전이나 가능
+C) 아무 리전이나 가능
+D) 배포의 origin이 있는 리전
 
-**정답: C**
+**정답: A**
 
 해설: CloudFront는 글로벌 엣지 서비스이고 제어 평면이 **us-east-1**에 있어, CloudFront에 붙일 ACM 인증서는 반드시 us-east-1에서 발급해야 한다. 다른 리전에서 만든 인증서는 CloudFront에 연결되지 않는다. 반면 ALB 같은 Regional 리소스는 그 리소스와 같은 리전의 ACM 인증서를 쓴다. "CloudFront 인증서 리전"은 항상 us-east-1이다.
 
@@ -184,12 +186,12 @@ D) 아무 리전이나 가능
 
 **문제 4.** EC2 인스턴스에서 직접 TLS를 종료하기 위해, 내보내기(export)를 켜지 않고 발급한 ACM 공개 인증서를 설치하려 한다. 결과는?
 
-A) 정상적으로 설치 가능하다
-B) 이 인증서는 개인키를 export할 수 없어 EC2 직접 설치가 불가능하다
+A) Private CA를 쓰면 가능하다
+B) 정상적으로 설치 가능하다
 C) us-east-1에서 발급하면 가능하다
-D) Private CA를 쓰면 가능하다
+D) 이 인증서는 개인키를 export할 수 없어 EC2 직접 설치가 불가능하다
 
-**정답: B**
+**정답: D**
 
 해설: 내보내기를 켜지 않은 ACM 인증서는 개인키를 export할 수 없다. EC2에서 직접 TLS를 종료하려면 개인키 파일이 인스턴스에 있어야 하므로 설치할 수 없다. EC2 앞에 ALB/CloudFront를 두고 거기서 ACM으로 TLS를 종료하거나, EC2에 Let's Encrypt 등 별도 인증서를 설치한다. (2025년 6월부터는 발급 때 내보내기를 켠 유료 exportable 인증서라면 EC2에도 설치할 수 있다.)
 
@@ -212,22 +214,22 @@ D) CAPTCHA
 
 A) HTTP API를 REST API로 변경하는 것 외엔 방법이 없다
 B) HTTP API 앞에 CloudFront를 두고 CloudFront에 WAF를 연결
-C) NLB를 앞에 두고 WAF 연결
-D) Security Group으로 SQL 패턴 차단
+C) Security Group으로 SQL 패턴 차단
+D) NLB를 앞에 두고 WAF 연결
 
 **정답: B**
 
-해설: API Gateway HTTP API는 WAF를 직접 지원하지 않는다. 해결책은 HTTP API 앞에 CloudFront 배포를 두고 CloudFront에 WAF Web ACL을 붙이는 것이다(REST API는 WAF 직접 지원). C) NLB는 L4라 HTTP를 파싱하지 못해 WAF 대상이 아니다. D) Security Group은 IP/포트 필터링이라 SQL 패턴을 못 본다. A) REST API 전환 외에도 CloudFront 우회라는 유효한 방법이 있으므로 오답.
+해설: API Gateway HTTP API는 WAF를 직접 지원하지 않는다. 해결책은 HTTP API 앞에 CloudFront 배포를 두고 CloudFront에 WAF Web ACL을 붙이는 것이다(REST API는 WAF 직접 지원). D) NLB는 L4라 HTTP를 파싱하지 못해 WAF 대상이 아니다. C) Security Group은 IP/포트 필터링이라 SQL 패턴을 못 본다. A) REST API 전환 외에도 CloudFront 우회라는 유효한 방법이 있으므로 오답.
 
 ---
 
 **문제 7.** S3 버킷에 고객의 신용카드 번호·주민등록번호 같은 민감 정보가 저장됐는지 자동으로 탐지하려 한다. 적합한 서비스는?
 
-A) GuardDuty
+A) Macie
 B) Inspector
-C) Macie
+C) GuardDuty
 D) Detective
 
-**정답: C**
+**정답: A**
 
-해설: Macie는 S3에 저장된 PII(개인 식별 정보)를 머신러닝으로 자동 탐지·분류하는 서비스다. A) GuardDuty는 CloudTrail/VPC Flow/DNS 로그로 계정 활동의 이상을 탐지(데이터 내용이 아닌 행위). B) Inspector는 EC2·ECR 이미지의 취약점을 스캔(상태). D) Detective는 보안 사고의 근본 원인을 조사. 셋의 차이는 "데이터(Macie) vs 행위(GuardDuty) vs 취약점(Inspector)"이다. "S3 안의 민감 데이터 발견"이 보이면 Macie다.
+해설: Macie는 S3에 저장된 PII(개인 식별 정보)를 머신러닝으로 자동 탐지·분류하는 서비스다. C) GuardDuty는 CloudTrail/VPC Flow/DNS 로그로 계정 활동의 이상을 탐지(데이터 내용이 아닌 행위). B) Inspector는 EC2·ECR 이미지의 취약점을 스캔(상태). D) Detective는 보안 사고의 근본 원인을 조사. 셋의 차이는 "데이터(Macie) vs 행위(GuardDuty) vs 취약점(Inspector)"이다. "S3 안의 민감 데이터 발견"이 보이면 Macie다.

@@ -503,24 +503,24 @@ Explanation: StackSets with Service-Managed Permissions integrates natively with
 
 **Question 2.** Stack A (a network Stack) exports the VPC ID and Stack B uses it with `!ImportValue`. An operator tries an update to Stack A that changes another property (the number of NAT Gateways). This update does not change the VPC ID Export value. What happens?
 
-A) Stack A cannot be modified at all because Stack B is using the ImportValue
-B) The Stack A update is allowed normally. There is no restriction because the Export value itself does not change
-C) Stack B is also automatically updated
-D) Stack B must be deleted first before updating Stack A
+A) Stack B must be deleted first before updating Stack A
+B) Stack B is also automatically updated
+C) Stack A cannot be modified at all because Stack B is using the ImportValue
+D) The Stack A update is allowed normally. There is no restriction because the Export value itself does not change
 
-**Answer: B**
+**Answer: D**
 Explanation: The Cross-Stack constraint is that you cannot change or delete the value of an Export that is being imported, or the Export itself. Changing the number of NAT Gateways does not affect the VPC ID Export value, so it is allowed. The constraint applies when you try to change the Export name or Export value itself, or remove the Export from the Outputs.
 
 ---
 
 **Question 3.** When using Nested Stacks, what happens when the parent Stack is deleted?
 
-A) Only the parent Stack is deleted and the child Stacks remain independently
-B) The child Stacks are deleted in reverse order and then the parent Stack is deleted (cascade)
-C) It is determined by the DeletionPolicy of the child Stacks
-D) The deletion is rejected
+A) It is determined by the DeletionPolicy of the child Stacks
+B) Only the parent Stack is deleted and the child Stacks remain independently
+C) The deletion is rejected
+D) The child Stacks are deleted in reverse order and then the parent Stack is deleted (cascade)
 
-**Answer: B**
+**Answer: D**
 Explanation: In Nested Stacks, the parent controls the lifecycle of the children. When the parent Stack is deleted, the child Stacks are deleted in reverse order (the opposite of the dependency order). The `DeletionPolicy` of resources inside a child Stack also applies to cascade deletion across Stacks. That is, if an S3 bucket with `DeletionPolicy: Retain` is in a child Stack, that bucket is preserved even when the Stack is deleted.
 
 ---
@@ -528,11 +528,11 @@ Explanation: In Nested Stacks, the parent controls the lifecycle of the children
 **Question 4.** While deploying StackSets, 8 of 100 accounts failed with IAM permission errors. `FailureToleranceCount: 5` is set. What happens?
 
 A) The 8 failures are ignored and deployment continues to the remaining 92
-B) Since it exceeded 5, the entire deployment operation is stopped. Already deployed ones are kept and accounts not yet deployed do not proceed
-C) A full rollback starts, including the accounts already deployed
-D) Only the 8 failed ones are automatically retried
+B) A full rollback starts, including the accounts already deployed
+C) Only the 8 failed ones are automatically retried
+D) Since it exceeded 5, the entire deployment operation is stopped. Already deployed ones are kept and accounts not yet deployed do not proceed
 
-**Answer: B**
+**Answer: D**
 Explanation: FailureToleranceCount=5 means up to 5 account failures are tolerated. If 8 fail, the threshold (5) is exceeded, so the StackSets operation stops. Stack Instances that were already deployed successfully are not rolled back and are kept. The operation is not run on the remaining accounts scheduled for deployment. After resolving the IAM permission problem, the operator must retry only the failed accounts with `update-stack-instances`.
 
 ---
@@ -551,10 +551,10 @@ Explanation: A VPC is a far longer-lived and more stable resource than applicati
 
 **Question 6.** An Organizations SCP allows only ap-northeast-2 and us-east-1 and denies resource creation in all other Regions. What happens if you try to deploy a new Stack Instance to eu-west-1 with StackSets?
 
-A) Service-Managed StackSets can bypass the SCP, so it deploys normally
-B) The ExecutionRole inherits the management account's permissions, so it deploys without SCP restrictions
-C) The SCP also applies to the ExecutionRole, so the eu-west-1 deployment is denied and Stack Instance creation fails
-D) StackSets are evaluated before the SCP, so it deploys normally
+A) The ExecutionRole inherits the management account's permissions, so it deploys without SCP restrictions
+B) Service-Managed StackSets can bypass the SCP, so it deploys normally
+C) StackSets are evaluated before the SCP, so it deploys normally
+D) The SCP also applies to the ExecutionRole, so the eu-west-1 deployment is denied and Stack Instance creation fails
 
-**Answer: C**
+**Answer: D**
 Explanation: An SCP applies to all IAM entities (users, roles) in the account. The StackSets ExecutionRole is no exception. If eu-west-1 is not allowed by the SCP, the ExecutionRole cannot call the CloudFormation API in eu-west-1. Depending on the `FailureTolerancePercentage` setting, this failure can stop the entire deployment. Solution: separate the accounts that need to use eu-west-1 into a separate OU and add a condition allowing eu-west-1 to that OU's SCP.
