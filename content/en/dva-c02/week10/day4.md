@@ -124,15 +124,15 @@ Explanation: Traditional monitoring is passive (traffic triggers data). **Synthe
 
 **Question 3.** Traffic fluctuates hour/day/week. Single static CPU threshold fails: oversensitive early morning, under-sensitive afternoons. Without manually swapping thresholds, alert only to "this hour's normal range" deviation:
 
-A) Multiple static thresholds
+A) Metric Filter
 
-B) CloudWatch Anomaly Detection (ML forecast bands)
+B) Composite Alarm
 
-C) Metric Filter
+C) Multiple static thresholds
 
-D) Composite Alarm
+D) CloudWatch Anomaly Detection (ML forecast bands)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: **Anomaly Detection** learns seasonality (daily/weekly patterns), creates "if this hour/weekday, expected range," alarming on band breach. Statistically captures calendar-based normal variance. Static thresholds can't adapt; multiple thresholds are manual burden. Short-pattern metrics handle best; chaotic metrics develop wide bands.
 
@@ -140,15 +140,15 @@ Explanation: **Anomaly Detection** learns seasonality (daily/weekly patterns), c
 
 **Question 4.** Implement "alert if success rate < 99%," have SuccessCount and TotalRequests metrics. Appropriate method:
 
-A) Alarm on each separately
+A) Metric Math: `SuccessCount / TotalRequests * 100`, alarm on result
 
-B) Metric Math: `SuccessCount / TotalRequests * 100`, alarm on result
+B) Alarm on each separately
 
-C) Anomaly Detection
+C) Logs Insights query
 
-D) Logs Insights query
+D) Anomaly Detection
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Success rate needs ratio calculation. **Metric Math** combines into derived metric, alarm on ratio. Ratio alarms are stable — "100 errors" breaks at traffic scale, but "1% error rate" stays meaningful. SRE defines SLOs in ratios (99.9% uptime), implements via Metric Math.
 
@@ -188,14 +188,14 @@ Explanation: **Metric Stream** push-feeds metrics via Firehose to external tools
 
 **Question 7.** EKS team has existing Prometheus/Grafana ops and assets. Container monitoring standard choice, vs. Container Insights:
 
-A) Container Insights always best
+A) Amazon Managed Prometheus (AMP) + Grafana (AMG) — follows Kubernetes standard (scrape/pull), reuses assets
 
-B) Amazon Managed Prometheus (AMP) + Grafana (AMG) — follows Kubernetes standard (scrape/pull), reuses assets
+B) X-Ray alternative
 
-C) X-Ray alternative
+C) CloudTrail monitors containers
 
-D) CloudTrail monitors containers
+D) Container Insights always best
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Container Insights is AWS-native (CloudWatch push/integrated). **AMP+AMG** follows CNCF standard (Prometheus scrapes, Grafana displays), compatible with existing Prometheus/Grafana experience. "Simple in AWS" → Container Insights; "Kubernetes standard, existing assets" → AMP — push vs. pull choice.

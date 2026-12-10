@@ -369,12 +369,12 @@ Storage Gateway는 온프레미스 앱이 AWS 스토리지를 로컬처럼 영�
 
 **문제 1.** 미디어 회사가 전 세계 사용자에게 4K 동영상을 스트리밍한다. 오리진 서버가 과부하를 받고 있고, 전 세계 다양한 엣지에서 같은 비디오를 반복 요청한다. 오리진 부하를 최소화하고 캐시 히트율을 높이는 설정은?
 
-A) CloudFront Distribution TTL을 0으로 설정
-B) CloudFront Origin Shield를 오리진에 가까운 리전에 활성화
-C) CloudFront Geo Restriction으로 일부 국가 차단
-D) Lambda@Edge로 모든 요청을 오리진으로 전달
+A) CloudFront Origin Shield를 오리진에 가까운 리전에 활성화
+B) Lambda@Edge로 모든 요청을 오리진으로 전달
+C) CloudFront Distribution TTL을 0으로 설정
+D) CloudFront Geo Restriction으로 일부 국가 차단
 
-**정답: B**
+**정답: A**
 해설: Origin Shield는 전 세계 Regional Edge Cache들의 캐시 미스 요청을 하나의 경로로 집약해 오리진에 보낸다. 같은 비디오에 대한 전 세계 요청 중 Cache Miss가 발생해도 Origin Shield에서 한 번만 오리진에 요청한다. TTL=0은 캐시를 비활성화한다. Geo Restriction은 접근을 차단한다. Lambda@Edge로 오리진 전달은 오히려 부하를 높인다.
 
 ---
@@ -393,12 +393,12 @@ D) S3 Presigned URL (S3에서 직접)
 
 **문제 3.** 회사가 A/B 테스트를 위해 CloudFront에서 10%의 요청을 새 버전 오리진으로 보내고 싶다. 동시에 사용자의 위치 정보를 오리진에 전달해야 한다. 적합한 솔루션은?
 
-A) CloudFront Functions (Viewer Request 이벤트)
-B) Lambda@Edge (Origin Request 이벤트) + CloudFront에서 `CloudFront-Viewer-Country` 헤더 전달
-C) ALB Weighted Target Group
-D) Route 53 Weighted 정책
+A) ALB Weighted Target Group
+B) CloudFront Functions (Viewer Request 이벤트)
+C) Route 53 Weighted 정책
+D) Lambda@Edge (Origin Request 이벤트) + CloudFront에서 `CloudFront-Viewer-Country` 헤더 전달
 
-**정답: B**
+**정답: D**
 해설: A/B 테스트 로직(DynamoDB 등 퍼블릭 엔드포인트 저장소에서 실험 설정 읽기, 10% 분기)은 Lambda@Edge의 복잡한 비즈니스 로직 실행 능력이 필요하다. CloudFront는 자동으로 `CloudFront-Viewer-Country` 헤더를 추가하며, Origin Request Policy에서 이 헤더를 오리진에 전달하도록 설정한다. Lambda@Edge는 이 헤더를 읽어 오리진을 선택하거나 오리진에 전달할 수 있다. CloudFront Functions는 외부 시스템 호출이 불가능해 A/B 테스트 로직 구현이 제한적이다.
 
 ---
@@ -417,12 +417,12 @@ D) AWS Snowball Edge로 파일 이전 후 S3 접근
 
 **문제 5.** 회사가 온프레미스의 Veeam 백업 소프트웨어를 계속 사용하면서 백업 데이터를 AWS로 이동하고 싶다. 물리 테이프 인프라를 제거하고 싶지만 백업 소프트웨어는 교체하기 어렵다. 가장 적합한 솔루션은?
 
-A) AWS DataSync로 백업 파일을 S3에 동기화
-B) AWS Storage Gateway Tape Gateway (iSCSI VTL → S3/Glacier)
-C) AWS Backup으로 Veeam 교체
-D) Amazon S3 on Outposts로 온프레미스에 S3 구성
+A) AWS Backup으로 Veeam 교체
+B) AWS DataSync로 백업 파일을 S3에 동기화
+C) Amazon S3 on Outposts로 온프레미스에 S3 구성
+D) AWS Storage Gateway Tape Gateway (iSCSI VTL → S3/Glacier)
 
-**정답: B**
+**정답: D**
 해설: Tape Gateway는 iSCSI 가상 테이프 라이브러리(VTL)로 온프레미스 백업 소프트웨어(Veeam, Veritas 등)에 테이프 라이브러리처럼 보인다. 백업 소프트웨어 교체 없이 물리 테이프 대신 AWS S3/Glacier에 백업이 저장된다. DataSync는 파일 마이그레이션 도구이고 Veeam과 직접 통합되지 않는다. AWS Backup은 별도 도구로 Veeam 교체를 의미한다. Outposts는 온프레미스에 AWS 인프라를 두는 것으로 백업 소프트웨어 통합과 무관하다.
 
 ---

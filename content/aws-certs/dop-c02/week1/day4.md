@@ -391,36 +391,36 @@ D) 모든 환경 계정의 pipeline을 union으로 통합
 
 **문제 4.** Cross-account 자원 접근을 위한 3가지 메커니즘 중 RAM(Resource Access Manager)이 가장 적합한 시나리오는?
 
-A) S3 bucket 공유
-B) Transit Gateway, VPC Subnet 같은 네트워크 자원 공유
+A) Transit Gateway, VPC Subnet 같은 네트워크 자원 공유
+B) Lambda 함수 공유
 C) IAM Role 공유
-D) Lambda 함수 공유
+D) S3 bucket 공유
 
-**정답: B**
+**정답: A**
 해설: RAM의 주 용도는 **네트워크/공유 인프라 자원** — Transit Gateway, VPC Subnet, License Manager, Route 53 Resolver, Glue Catalog 등. S3는 bucket policy로 해결, IAM Role은 trust policy로, Lambda는 resource policy로. 시험에서 "Transit Gateway를 여러 계정이 공유" 시나리오는 거의 다 RAM이 답.
 
 ---
 
 **문제 5.** Organization Trail의 본질적 장점은?
 
-A) 비용 절감
-B) 모든 멤버 계정의 CloudTrail 이벤트를 한 S3 bucket에 중앙 저장, 단일 진실의 원천 + 변조 방지
+A) 모든 멤버 계정의 CloudTrail 이벤트를 한 S3 bucket에 중앙 저장, 단일 진실의 원천 + 변조 방지
+B) 비용 절감
 C) 더 빠른 API 호출
 D) Region 간 자동 복제
 
-**정답: B**
+**정답: A**
 해설: Organization Trail은 management 계정에서 단일 trail로 모든 멤버 계정의 API 호출을 캡처해 Log Archive 계정의 S3 bucket에 저장. SCP로 그 bucket의 변조를 막아 audit trail의 무결성 보장. 멤버 계정의 누구도 자기 trail을 끄거나 삭제할 수 없다(SCP로 막혀 있음). 시험에서 "tamper-proof audit" 키워드는 거의 다 이 패턴.
 
 ---
 
 **문제 6.** ExternalId가 cross-account role의 trust policy에 들어가는 이유는?
 
-A) 빠른 인증
-B) Confused deputy 문제 방지 — 같은 SaaS를 쓰는 다른 고객이 우리 자원에 접근하지 못하게 격리
-C) IAM 비용 절감
-D) MFA 강제
+A) IAM 비용 절감
+B) MFA 강제
+C) 빠른 인증
+D) Confused deputy 문제 방지 — 같은 SaaS를 쓰는 다른 고객이 우리 자원에 접근하지 못하게 격리
 
-**정답: B**
+**정답: D**
 해설: SaaS(Datadog, PagerDuty 등)가 여러 고객의 AWS 계정에 cross-account로 접근할 때, 같은 SaaS AWS 계정이 모든 고객의 deputy가 된다. 한 고객의 ExternalId를 다른 고객 role의 trust policy에 넣으면 잘못된 접근이 가능. ExternalId는 그 고객만 알도록 secret으로 발급. 1988년 Norm Hardy의 confused deputy paper에서 유래. 시험에서 "third-party SaaS integration security" 키워드는 ExternalId.
 
 ---

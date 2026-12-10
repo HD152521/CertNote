@@ -245,15 +245,15 @@ Explanation: EventBridge API Destination provides managed calls to external HTTP
 
 **Question 5.** In incident response, multiple engineers act in different tools (console, logs, phone), manipulate the same resource without knowing about each other, and make the situation worse, repeatedly. What is the core value of ChatOps that structurally reduces this?
 
-A) Slack is faster than the console
+A) It serializes commands, notifications, discussion, and documentation into one channel so every responder sees the same information in the same order, creating a shared mental model, and all actions are automatically recorded for audit
 
-B) It serializes commands, notifications, discussion, and documentation into one channel so every responder sees the same information in the same order, creating a shared mental model, and all actions are automatically recorded for audit
+B) Slack is faster than the console
 
 C) Slack notifications are more noticeable than email
 
 D) A chatbot runs commands automatically
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The core of ChatOps is not speed or visibility but the serialization of shared awareness. When multiple people act in different tools, the shared awareness of "what is the current state" splits apart, creating the dangerous moment of unknowingly manipulating the same resource at once (the essence of the 2017 S3 incident as well). ChatOps serializes all actions onto a single timeline so who did what and when is automatically recorded and shared, which is the same philosophy as the shared log of distributed consensus (Raft/Paxos) creating state consistency among nodes. The audit log comes free as a byproduct of collaboration.
 

@@ -135,12 +135,12 @@ In the next article, we'll move beyond EBS alone, bundling RDS, DynamoDB, EFS, a
 
 **Question 1.** A company took hourly snapshots of a 1 TB EBS volume for a month, but the bill is far lower than expected. Which is the most accurate reason?
 
-A) AWS automatically applies a discount to snapshots
-B) EBS snapshots are incremental: only the first snapshot is full size and later ones store only changed blocks, so the cumulative cost is small when the change rate is low
+A) Snapshots are stored compressed
+B) AWS automatically applies a discount to snapshots
 C) The Free Tier waives snapshot charges
-D) Snapshots are stored compressed
+D) EBS snapshots are incremental: only the first snapshot is full size and later ones store only changed blocks, so the cumulative cost is small when the change rate is low
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The core of EBS snapshots is block-level incremental backup. The first snapshot backs up all occupied blocks of the volume, but each later snapshot stores only the blocks whose dirty bit was set (changed) since the previous one, and unchanged blocks simply reference the blocks stored by an earlier snapshot (structural sharing). Therefore cost is proportional to the hourly change volume, not the volume size. Even for 1 TB, snapshots after the second cost almost nothing if little changes.
 
@@ -148,12 +148,12 @@ Explanation: The core of EBS snapshots is block-level incremental backup. The fi
 
 **Question 2.** An operator deregistered unused AMIs, but storage costs did not go down. What is the cause and the fix?
 
-A) AMI deletion is asynchronous and is cleaned up automatically after a few days
-B) Deregistering an AMI removes only the boot recipe and leaves the associated EBS snapshots, so the snapshots must be deleted separately or cleaned up with a DLM policy
-C) Re-registering the AMI and then deleting it also deletes the snapshots
-D) Terminating the EC2 instance cleans them up automatically
+A) Deregistering an AMI removes only the boot recipe and leaves the associated EBS snapshots, so the snapshots must be deleted separately or cleaned up with a DLM policy
+B) Terminating the EC2 instance cleans them up automatically
+C) AMI deletion is asynchronous and is cleaned up automatically after a few days
+D) Re-registering the AMI and then deleting it also deletes the snapshots
 
-**Answer: B**
+**Answer: A**
 
 Explanation: An AMI holds no data itself; it is only a reference to EBS snapshots plus device-mapping metadata (the boot recipe). Deregistering removes only this recipe, so the snapshots, which hold the actual data, remain and continue to be billed per GB. In environments that create and discard golden AMIs per version, repeating only deregister is a classic cost trap that accumulates terabytes of unused snapshots. You must delete the snapshots explicitly or use DLM's cleanup option.
 
@@ -162,11 +162,11 @@ Explanation: An AMI holds no data itself; it is only a reference to EBS snapshot
 **Question 3.** An AMI was created with `--no-reboot` from an instance running a database, and the restored DB intermittently comes up in a corrupted state. What is the root cause?
 
 A) Creating an AMI itself corrupts the DB
-B) `--no-reboot` produces a crash-consistent snapshot, so the OS write-back cache and in-flight transactions may be backed up without having been flushed to disk; an application-consistent backup using fsfreeze/VSS is needed
-C) A DB cannot be backed up with an AMI
-D) Some blocks were missing because snapshots are incremental
+B) A DB cannot be backed up with an AMI
+C) Some blocks were missing because snapshots are incremental
+D) `--no-reboot` produces a crash-consistent snapshot, so the OS write-back cache and in-flight transactions may be backed up without having been flushed to disk; an application-consistent backup using fsfreeze/VSS is needed
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `--no-reboot` takes the snapshot without stopping the instance, so there is no downtime, but writes sitting in the OS page cache (write-back) and in-flight multi-block transactions may not yet have reached disk at that moment (crash-consistent). For workloads where consistency matters, such as a database, you must flush the cache and quiesce writes with `fsfreeze` (Linux) or VSS (Windows) just before the snapshot and back up in an application-consistent state. AWS automates this with an SSM Document.
 
@@ -214,11 +214,11 @@ Explanation: DLM is a lightweight lifecycle scheduler dedicated to EBS volumes a
 **Question 7.** After one snapshot (Snapshot 1) was deleted, an incremental snapshot taken later (Snapshot 2) still restores fine. Why is this possible?
 
 A) Snapshot 2 makes a full copy of Snapshot 1 just before deletion
-B) Snapshots share blocks, and on deletion only blocks that no other snapshot references are actually removed, so the blocks referenced by Snapshot 2 are preserved
-C) The deleted snapshot is automatically recovered from the Recycle Bin
-D) An incremental snapshot is originally an independent full backup
+B) The deleted snapshot is automatically recovered from the Recycle Bin
+C) An incremental snapshot is originally an independent full backup
+D) Snapshots share blocks, and on deletion only blocks that no other snapshot references are actually removed, so the blocks referenced by Snapshot 2 are preserved
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Incremental snapshots share unchanged blocks via pointers (structural sharing). When a snapshot is deleted, EBS keeps the blocks that other snapshots still reference and actually removes only the blocks referenced solely by the snapshot being deleted. Therefore, even if Snapshot 1 is deleted, the blocks that Snapshot 2 points to survive, and each snapshot restores like an independent full backup. To the user it looks like an independent backup, but internally it is a pointer graph that shares blocks.
 

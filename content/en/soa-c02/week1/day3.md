@@ -286,70 +286,70 @@ Tomorrow: **AWS Organizations and multi-account governance** making all this pos
 
 **Question 1.** SCP has `Allow: s3:*`, IAM Policy has `Deny: s3:DeleteObject`, Bucket Policy has `Allow: s3:DeleteObject`. Result?
 
-A) Allow—Bucket Policy Allow wins
+A) Deny—IAM explicit Deny wins
 B) Allow—SCP Allow wins
-C) Deny—IAM explicit Deny wins
-D) Unevaluable—contradictory policies
+C) Unevaluable—contradictory policies
+D) Allow—Bucket Policy Allow wins
 
-**Answer: C**
+**Answer: A**
 Explanation: Any layer's explicit Deny = final Deny. SCP is guardrail, not grant—its Allow doesn't override IAM Deny. Same for Bucket Policy.
 
 ---
 
 **Question 2.** Operator wants developers to create Roles but enforce Role must attach `DevBoundary` policy. Answer?
 
-A) Add `Allow: iam:CreateRole` to SCP
-B) Developer group policy: `iam:CreateRole` Allow + Condition force `iam:PermissionsBoundary`
-C) Attach Permission Boundary via SCP
-D) Use Service-Linked Role
+A) Use Service-Linked Role
+B) Attach Permission Boundary via SCP
+C) Add `Allow: iam:CreateRole` to SCP
+D) Developer group policy: `iam:CreateRole` Allow + Condition force `iam:PermissionsBoundary`
 
-**Answer: B**
+**Answer: D**
 Explanation: Developer group gets `iam:CreateRole`, Condition on `iam:PermissionsBoundary` standard value. Developer-created Role auto-gets boundary, effective permission = boundary-limited.
 
 ---
 
 **Question 3.** 200 employees, 50 accounts. Minimize user management burden?
 
-A) Create 200 IAM Users per account
+A) IAM Identity Center + Okta/Azure AD federation
 B) Master account User + cross-account Roles
-C) IAM Identity Center + Okta/Azure AD federation
+C) Create 200 IAM Users per account
 D) Service Catalog auto
 
-**Answer: C**
+**Answer: A**
 Explanation: Identity Center + IdP = single user source, Permission Set per-account permission. Off-board = IdP disable = all accounts instant lock. No access keys. All STS temp.
 
 ---
 
 **Question 4.** Force all accounts: only ap-northeast-2 and us-east-1 allowed. Best tool?
 
-A) IAM Permission Boundary
-B) Service Control Policy
-C) AWS Config Rule
-D) CloudTrail Log
+A) CloudTrail Log
+B) AWS Config Rule
+C) IAM Permission Boundary
+D) Service Control Policy
 
-**Answer: B**
+**Answer: D**
 Explanation: SCP applies org-wide. `aws:RequestedRegion` Condition denies all except two regions (NotAction exempts globals). Config only detects, doesn't block.
 
 ---
 
 **Question 5.** Auto-created `AWSServiceRoleForECS` from new cluster—modify its permissions?
 
-A) Yes, IAM console
-B) Yes, needs SCP pass
-C) No—Service-Linked Role AWS-managed
+A) No—Service-Linked Role AWS-managed
+B) Yes, IAM console
+C) Yes, needs SCP pass
 D) Yes, root account only
 
-**Answer: C**
+**Answer: A**
 Explanation: SLR auto-created/managed by AWS service. Can't modify policy. Can't delete while in-use. Exam SLR answer almost always "can't modify."
 
 ---
 
 **Question 6.** Identity Center user gets STS token via CLI. Which command?
 
-A) `aws iam create-access-key`
-B) `aws sts assume-role`
-C) `aws sso login`
-D) `aws configure`
+A) `aws sso login`
+B) `aws iam create-access-key`
+C) `aws configure`
+D) `aws sts assume-role`
 
-**Answer: C**
+**Answer: A**
 Explanation: Identity Center users: `aws configure sso` (profile), then `aws sso login` (browser auth) = auto STS temp creds cached. `aws sts assume-role` is direct Role assumption—not needed for Identity Center.

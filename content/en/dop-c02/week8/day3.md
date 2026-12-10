@@ -293,12 +293,12 @@ Explanation: This is the core of the asynchronous response protocol between CFN 
 
 **Question 2.** What does CFN do when the Lambda returns a new PhysicalResourceId on a custom resource update?
 
-A) A normal update of the same resource
-B) CFN calls Delete with the previous PhysicalResourceId + Create with the new ID — interpreted as a resource replacement
-C) The stack fails
-D) No change in behavior
+A) No change in behavior
+B) The stack fails
+C) A normal update of the same resource
+D) CFN calls Delete with the previous PhysicalResourceId + Create with the new ID — interpreted as a resource replacement
 
-**Answer: B**
+**Answer: D**
 
 Explanation: PhysicalResourceId is the identity key of the external resource. If the key changes, it is considered a different resource and is replaced automatically. It is the same model as how changing an RDS DBInstanceIdentifier triggers replacement. It is the same pattern as the 2020 fintech payment API key automatic rotation incident — if you write it to create a new key on every update, the previous resource is deleted automatically and in-flight transactions fail. In the update branch, keeping `event['PhysicalResourceId']` is the standard.
 
@@ -332,12 +332,12 @@ Explanation: The key difference is before versus after. Hooks are an admission c
 
 **Question 5.** What is the most appropriate pattern for prod CFN changes to meet the change management control requirements of SOC 2 / PCI-DSS?
 
-A) Automate with the single line `aws cloudformation deploy`
-B) A 3-stage CodePipeline setup of CreateChangeSet → Manual Approval → ExecuteChangeSet, with a human reviewing and approving the replacement information in the change set
-C) Only strengthen IAM permissions
+A) A 3-stage CodePipeline setup of CreateChangeSet → Manual Approval → ExecuteChangeSet, with a human reviewing and approving the replacement information in the change set
+B) Only strengthen IAM permissions
+C) Automate with the single line `aws cloudformation deploy`
 D) Drift detection alone is enough
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `aws cloudformation deploy` executes immediately without showing the change set information → it misses risky changes such as Replacement=True (the 2021 SaaS RDS engine incident). The standard pattern is three stages: preview with a change set → human review → execute upon approval. The manual approval action enforces a human confirmation step and automatically satisfies the SOC 2 CC8.1 (change management) requirement. Drift detection is after-the-fact detection, not change control.
 
@@ -359,11 +359,11 @@ Explanation: CFN drift detection compares only the properties of AWS resources t
 **Question 7.** What is the most appropriate safe rollout strategy when introducing CFN Hooks?
 
 A) Apply to all resources in FAIL mode from the start
-B) Start in WARN mode to measure baseline violations → resolve the violations → switch to FAIL mode (graceful rollout)
+B) Disable the hooks
 C) Enable all hooks at once
-D) Disable the hooks
+D) Start in WARN mode to measure baseline violations → resolve the violations → switch to FAIL mode (graceful rollout)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: WARN only logs/alarms the violation and lets the change proceed, while FAIL blocks it. If FAIL from the start, all changes to existing non-compliant resources are blocked and operations are paralyzed. The standard is a phased approach: measure the baseline with WARN → clean up existing violations → switch to FAIL. K8s OPA Gatekeeper also recommends the same dryrun → warn → deny rollout pattern. It is a general principle of governance adoption.
 

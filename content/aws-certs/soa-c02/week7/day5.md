@@ -165,24 +165,24 @@ D) Immutable
 
 **문제 2.** 새 Lambda 버전을 10% 트래픽으로 5분간 검증 후 100%로 전환하려 한다. 운영팀이 자동 검증/롤백까지 원한다면?
 
-A) Lambda 환경 변수에 ACTIVE_VERSION 플래그를 두고 핸들러 코드에서 분기 + 5분 후 운영자가 수동으로 값 변경 + CloudWatch 메트릭 육안 확인
-B) CodeDeploy Lambda + Deployment Config `CodeDeployDefault.LambdaCanary10Percent5Minutes` + BeforeAllowTraffic/AfterAllowTraffic Hook + CloudWatch Alarm 기반 자동 롤백
-C) API Gateway Stage variable로 lambdaAlias를 지정하고 Canary deployment를 Stage에 설정 + 10% 트래픽을 5분간 흘린 뒤 promote
-D) ASG Lifecycle Hook으로 신규 인스턴스를 pending 상태에 두고 10% 가중치 검증 후 InService 전환
+A) ASG Lifecycle Hook으로 신규 인스턴스를 pending 상태에 두고 10% 가중치 검증 후 InService 전환
+B) Lambda 환경 변수에 ACTIVE_VERSION 플래그를 두고 핸들러 코드에서 분기 + 5분 후 운영자가 수동으로 값 변경 + CloudWatch 메트릭 육안 확인
+C) CodeDeploy Lambda + Deployment Config `CodeDeployDefault.LambdaCanary10Percent5Minutes` + BeforeAllowTraffic/AfterAllowTraffic Hook + CloudWatch Alarm 기반 자동 롤백
+D) API Gateway Stage variable로 lambdaAlias를 지정하고 Canary deployment를 Stage에 설정 + 10% 트래픽을 5분간 흘린 뒤 promote
 
-**정답: B**
+**정답: C**
 해설: CodeDeploy의 사전 정의 Lambda Canary Config가 정확히 이 패턴이다. Alias 가중치가 자동으로 V1:90%/V2:10% → 5분 후 V2:100%로 조정. BeforeAllowTraffic Lambda hook으로 트래픽 받기 전 사전 검증, AfterAllowTraffic으로 사후 검증. CloudWatch Alarm을 Deployment Group에 등록하면 알람 발생 시 자동 롤백. 함정 — Linear와 Canary의 차이를 잡아야 한다. Canary는 "고정 비율 → 100%"의 2단계, Linear는 다단계 점진 증가.
 
 ---
 
 **문제 3.** AppSpec.yml의 hook 중 새 버전 파일이 destination 디렉터리에 복사된 직후, 권한 설정·심볼릭 링크 생성·환경별 config 파일 치환을 수행할 단계는?
 
-A) BeforeInstall
-B) AfterInstall
-C) ApplicationStart
-D) ValidateService
+A) AfterInstall
+B) BeforeInstall
+C) ValidateService
+D) ApplicationStart
 
-**정답: B**
+**정답: A**
 해설: hook 순서 ApplicationStop → DownloadBundle(auto) → BeforeInstall → Install(auto) → AfterInstall → ApplicationStart → ValidateService. AfterInstall이 정확히 "파일 복사 직후" 시점. BeforeInstall은 "파일 복사 전" — 백업, 시스템 패키지 설치. 두 hook이 분리된 이유는 "파일이 없는 상태에서 해야 할 일"과 "파일이 있어야 가능한 일"이 본질적으로 다르기 때문이다.
 
 ---
@@ -202,59 +202,59 @@ D) Lambda가 SSM Run Command로 운영 중인 모든 인스턴스에 `yum update
 **문제 5.** Beanstalk 환경 종료 시 내장 RDS도 함께 삭제되어 데이터 손실이 발생했다. 동일 사고를 방지하려면?
 
 A) `.ebextensions`에서 RDS 리소스에 DeletionPolicy: Retain을 추가해 환경 종료 시 DB가 보존되도록 강제 (실제로는 Beanstalk 관리 리소스라 콘솔에서 직접 제어 불가)
-B) RDS를 Beanstalk 외부 별도 CloudFormation/Terraform Stack으로 분리하고, Beanstalk 환경 변수 또는 Secrets Manager로 endpoint·자격증명 주입
-C) RDS Multi-AZ를 활성화해 standby 복제본을 다른 AZ에 두고 자동 페일오버로 가용성 확보
-D) RDS 자동 백업 보존 기간을 35일로 늘리고 매일 스냅샷을 별도 계정으로 복사
+B) RDS 자동 백업 보존 기간을 35일로 늘리고 매일 스냅샷을 별도 계정으로 복사
+C) RDS를 Beanstalk 외부 별도 CloudFormation/Terraform Stack으로 분리하고, Beanstalk 환경 변수 또는 Secrets Manager로 endpoint·자격증명 주입
+D) RDS Multi-AZ를 활성화해 standby 복제본을 다른 AZ에 두고 자동 페일오버로 가용성 확보
 
-**정답: B**
+**정답: C**
 해설: 핵심 원칙은 "데이터 라이프사이클과 컴퓨트 라이프사이클의 분리"(AWS Well-Architected Reliability Pillar 명시 항목). Beanstalk 내장 RDS는 환경 종료 = DB 삭제가 기본 동작이고, DeletionPolicy는 CloudFormation 옵션이라 Beanstalk 콘솔에서 직접 설정 불가. Multi-AZ/자동 백업은 가용성·복구지 환경 종료 보호와 무관(백업도 환경 종료 시 보존 정책에 따라 사라질 수 있음).
 
 ---
 
 **문제 6.** Auto Scaling Group에서 On-demand 2대 최소 보장 + 그 위로는 30% On-demand + 70% Spot으로 비용 절감을 자동화하려 한다. 또 Spot 회수율을 최소화하고 싶다.
 
-A) Spot Fleet를 직접 정의해 target capacity와 On-demand base를 지정하고 diversified allocation으로 풀을 분산 + 별도 Lambda로 desired capacity를 스케일링
-B) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
-C) On-demand 전용 ASG와 Spot 전용 ASG를 따로 만들고 같은 Target Group에 붙인 뒤 각 ASG의 desired capacity를 2:5 비율로 수동 조정
+A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
+B) On-demand 전용 ASG와 Spot 전용 ASG를 따로 만들고 같은 Target Group에 붙인 뒤 각 ASG의 desired capacity를 2:5 비율로 수동 조정
+C) Spot Fleet를 직접 정의해 target capacity와 On-demand base를 지정하고 diversified allocation으로 풀을 분산 + 별도 Lambda로 desired capacity를 스케일링
 D) EC2 Fleet API를 단일 호출로 실행해 On-demand 2대와 Spot 인스턴스를 type=instant 모드로 한 번에 프로비저닝
 
-**정답: B**
+**정답: A**
 해설: Mixed Instances Policy의 InstancesDistribution이 정확히 이 trade-off를 위한 설정. OnDemandBaseCapacity로 최소 보장(2) + OnDemandPercentageAboveBaseCapacity로 그 위 비율(30%) + SpotAllocationStrategy=capacity-optimized로 현재 capacity가 가장 많은 풀에서 launch해 회수 위험 최소. lowest-price는 가장 싼 풀에 몰려 회수율 폭증하므로 비권장. Overrides에 여러 인스턴스 타입(m5, m5a, m6i 등)을 두어 가용성 강화.
 
 ---
 
 **문제 7.** CodeDeploy 배포 중 CloudWatch HighErrorRate Alarm이 발생하면 자동으로 이전 버전으로 롤백되도록 구성하려 한다. 어떻게 설정하는가?
 
-A) CloudWatch Events 규칙으로 HighErrorRate Alarm 상태 변화를 받아 별도 Lambda를 트리거하고, 그 Lambda가 StopDeployment + 직전 revision으로 CreateDeployment를 호출해 수동 롤백 구현
-B) Deployment Group의 auto-rollback-configuration에 `DEPLOYMENT_STOP_ON_ALARM` events 추가 + alarm-configuration에 해당 Alarm 등록 + ignorePollAlarmFailure=false로 안전한 보수적 동작 보장
+A) Deployment Group의 auto-rollback-configuration에 `DEPLOYMENT_STOP_ON_ALARM` events 추가 + alarm-configuration에 해당 Alarm 등록 + ignorePollAlarmFailure=false로 안전한 보수적 동작 보장
+B) CloudWatch Events 규칙으로 HighErrorRate Alarm 상태 변화를 받아 별도 Lambda를 트리거하고, 그 Lambda가 StopDeployment + 직전 revision으로 CreateDeployment를 호출해 수동 롤백 구현
 C) CloudWatch Synthetics Canary로 엔드포인트를 1분마다 모니터링하고 실패 시 Alarm을 통해 SNS로 운영팀에 통지해 수동 개입
 D) IAM Identity-based 정책으로 배포 역할에 조건을 걸어 에러율이 높을 때 deploy 액션을 거부하도록 통제
 
-**정답: B**
+**정답: A**
 해설: CodeDeploy 내장 기능. AutoRollbackConfiguration.events에 `DEPLOYMENT_FAILURE`(hook 실패), `DEPLOYMENT_STOP_ON_ALARM`(외부 알람), `DEPLOYMENT_STOP_ON_REQUEST`(수동) 셋이 있다. AlarmConfiguration에는 모니터링할 Alarm ARN 등록. ignorePollAlarmFailure=false면 CloudWatch가 일시적으로 응답 안 할 때 안전하게 배포 중단. 함정 — Alarm 기반 롤백은 메트릭 평가 주기(1분 × 3 datapoint) 때문에 최소 3분 지연이 있어 1차 방어선이 아니라 안전망이다.
 
 ---
 
 **문제 8.** Spot 인스턴스가 회수되기 2분 전 graceful shutdown(ALB Target Group deregister, 진행 중 요청 완료, 로그 백업)을 자동화하려 한다. 가장 표준적인 패턴은?
 
-A) 인스턴스 내부 Cron job이 5초마다 Spot 상태 API를 호출해 회수 임박을 감지하고, 감지 시 스크립트로 ALB deregister와 로그 백업을 수행
-B) EventBridge Rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") → Lambda 또는 ASG Lifecycle Hook → ALB deregister + SSM Run Command graceful shutdown 신호. 더 빠른 감지가 필요하면 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action` polling 병행
+A) EventBridge Rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") → Lambda 또는 ASG Lifecycle Hook → ALB deregister + SSM Run Command graceful shutdown 신호. 더 빠른 감지가 필요하면 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action` polling 병행
+B) 인스턴스 내부 Cron job이 5초마다 Spot 상태 API를 호출해 회수 임박을 감지하고, 감지 시 스크립트로 ALB deregister와 로그 백업을 수행
 C) Spot 인스턴스의 CPU·네트워크 메트릭에 CloudWatch Alarm을 걸어 임계치 초과 시 SNS → Lambda로 graceful shutdown을 트리거
 D) 인스턴스 내부 데몬이 IMDS `/latest/meta-data/spot/instance-action`만 폴링해 404가 아닌 응답이 오면 즉시 종료 절차 수행
 
-**정답: B**
+**정답: A**
 해설: 표준은 EventBridge + Lambda 또는 ASG Lifecycle Hook 조합. EventBridge는 약 10초 지연 후 알림 전달하므로 대부분 충분. 시간이 critical하면 인스턴스 내부 IMDS polling이 더 빠름(직접 메타데이터 폴링). ASG와 Mixed Instances를 함께 쓰면 Lifecycle Hook이 더 일관된 처리를 제공. 함정 — Cron 5초 polling은 IMDS rate limit 위험과 비용 낭비.
 
 ---
 
 **문제 9.** OpsWorks Stacks가 2024.5.26 EOL이다. 기존 Chef cookbook 자산을 AWS에서 계속 활용하면서 추가 인프라 운영 부담을 줄이려면?
 
-A) EOL 이후에도 기존 OpsWorks Stacks를 그대로 유지하며 Chef cookbook 자산을 변경 없이 계속 운영 (AWS 지원 종료는 감수)
-B) AWS Systems Manager로 마이그레이션 — Run Command(일회성), State Manager(주기적 desired state, Chef Solo 대체), Patch Manager(패치). 필요 시 SSM Document 안에 `aws:applyChefRecipes` 액션으로 기존 cookbook 재사용 가능. 장기적으로는 Image Builder 기반 immutable infrastructure 전환 권장
-C) Elastic Beanstalk으로 이전해 Chef cookbook을 `.ebextensions`/`.platform` 훅 스크립트로 포팅하고 환경 전체를 PaaS로 관리
-D) cookbook의 프로비저닝 로직을 Lambda 함수로 재작성하고 EventBridge 스케줄로 주기 실행해 desired state를 적용
+A) AWS Systems Manager로 마이그레이션 — Run Command(일회성), State Manager(주기적 desired state, Chef Solo 대체), Patch Manager(패치). 필요 시 SSM Document 안에 `aws:applyChefRecipes` 액션으로 기존 cookbook 재사용 가능. 장기적으로는 Image Builder 기반 immutable infrastructure 전환 권장
+B) Elastic Beanstalk으로 이전해 Chef cookbook을 `.ebextensions`/`.platform` 훅 스크립트로 포팅하고 환경 전체를 PaaS로 관리
+C) cookbook의 프로비저닝 로직을 Lambda 함수로 재작성하고 EventBridge 스케줄로 주기 실행해 desired state를 적용
+D) EOL 이후에도 기존 OpsWorks Stacks를 그대로 유지하며 Chef cookbook 자산을 변경 없이 계속 운영 (AWS 지원 종료는 감수)
 
-**정답: B**
+**정답: A**
 해설: AWS 공식 마이그레이션 가이드. SSM은 OpsWorks의 모든 기능을 대체하면서 추가 인프라(Chef Server 노드) 없이 SSM Agent 하나로 동작. 기존 Chef cookbook도 SSM Document의 aws:applyChefRecipes 액션으로 즉시 사용 가능 — 점진적 마이그레이션 가능. 장기적으로 immutable infrastructure(Image Builder + ASG)가 더 권장되는 path. OpsWorks for Chef Automate는 별도 매니지드 서비스(운영 중)지만 추가 비용 부담.
 
 ---
@@ -274,23 +274,23 @@ D) OpsWorks Stacks의 Chef 레이어로 서비스를 구성한다
 **문제 11.** 기존 ASG에 새 Launch Template 버전(새 Golden AMI 참조)을 적용했다. 운영 중인 모든 인스턴스를 안전하게 점진 교체하면서, 중간에 CloudWatch Alarm이 울리면 자동 롤백되도록 하려 한다.
 
 A) ASG의 desired-capacity를 0으로 내려 모든 구 인스턴스를 종료한 뒤 다시 원래 수치로 올려 새 Launch Template 버전으로 일괄 재생성
-B) EC2 Auto Scaling Instance Refresh — Rolling 전략 + MinHealthyPercentage=90 + CheckpointPercentages=[20,50,100] + CheckpointDelay=600 + 자동 롤백을 위한 CloudWatch Alarm 연동
-C) CloudFormation 스택에서 ASG 리소스의 UpdatePolicy를 AutoScalingRollingUpdate로 설정하고 스택 전체를 재배포해 인스턴스를 교체
-D) CodeDeploy In-place 배포로 기존 인스턴스에 새 AMI 기반 애플리케이션 번들을 순차 설치하고 ALB 헬스 체크로 검증
+B) CodeDeploy In-place 배포로 기존 인스턴스에 새 AMI 기반 애플리케이션 번들을 순차 설치하고 ALB 헬스 체크로 검증
+C) EC2 Auto Scaling Instance Refresh — Rolling 전략 + MinHealthyPercentage=90 + CheckpointPercentages=[20,50,100] + CheckpointDelay=600 + 자동 롤백을 위한 CloudWatch Alarm 연동
+D) CloudFormation 스택에서 ASG 리소스의 UpdatePolicy를 AutoScalingRollingUpdate로 설정하고 스택 전체를 재배포해 인스턴스를 교체
 
-**정답: B**
+**정답: C**
 해설: Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% 교체 후 10분 대기 → 50% 후 또 대기 → 100%)으로 같은 ASG 내에서 canary-like 배포 가능. MinHealthyPercentage로 가용 인스턴스 비율 보장. 자동 롤백은 CloudWatch Alarm과 연동되어 메트릭 이상 시 이전 Launch Template 버전으로 자동 되돌림. 함정 — Instance Refresh 없이 그냥 Launch Template만 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다. desired-capacity 0은 다운타임 발생.
 
 ---
 
 **문제 12.** ASG의 scale-out 시 콜드 스타트(AMI fetch + cloud-init + 앱 시작)가 3-5분 걸려 트래픽 spike에 늦게 대응한다. 비용을 크게 늘리지 않으면서 부팅 시간을 30-60초로 단축하려면? 또 평일 09:00 같은 일정한 패턴이 있다면 추가로 적용할 정책은?
 
-A) min capacity를 평소 최대치로 높여 On-demand 인스턴스를 항상 충분히 띄워두고 spike 시 즉시 흡수 (대신 유휴 compute 비용 폭증)
-B) ASG Warm Pool 활성화 (미리 만든 인스턴스를 Stopped 상태로 보관, scale-out 시 boot만 진행) + 일정 패턴에는 Predictive Scaling 추가 적용. Warm Pool의 stopped 인스턴스는 compute 청구 없고 EBS만 청구되어 비용 효율적
+A) ASG Warm Pool 활성화 (미리 만든 인스턴스를 Stopped 상태로 보관, scale-out 시 boot만 진행) + 일정 패턴에는 Predictive Scaling 추가 적용. Warm Pool의 stopped 인스턴스는 compute 청구 없고 EBS만 청구되어 비용 효율적
+B) min capacity를 평소 최대치로 높여 On-demand 인스턴스를 항상 충분히 띄워두고 spike 시 즉시 흡수 (대신 유휴 compute 비용 폭증)
 C) 워크로드를 Lambda로 재작성해 provisioned concurrency를 미리 확보하고 스케일링을 서버리스에 위임해 콜드 스타트 자체를 제거
 D) Predictive Scaling만 적용해 14일 학습 기반 forecast로 spike 이전에 capacity를 선제 확보 (부팅 시간 단축 자체는 다루지 않음)
 
-**정답: B**
+**정답: A**
 해설: Warm Pool(2021년 출시)이 콜드 스타트 단축의 표준 도구. AMI fetch + cloud-init을 미리 끝낸 인스턴스를 stopped로 보관하므로 부팅이 30-60초로 단축. stopped는 compute 청구 없고 EBS만(GB·월 단위) 청구되어 비용 효율. 일정 패턴(평일 09:00 spike 등)에는 Predictive Scaling(ML 기반 14일 학습 + 48시간 forecast)이 reactive scaling보다 먼저 capacity 확보. 두 도구를 함께 쓰는 게 이상적 — Predictive로 capacity 예측 + Warm Pool로 부팅 단축. unexpected spike에는 Target Tracking이 추가 안전망.
 
 ---

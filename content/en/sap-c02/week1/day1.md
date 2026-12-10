@@ -240,10 +240,10 @@ Explanation: The root cause of running out of time is taking too long to interpr
 
 **Question 7.** In an SAP-C03 scenario where the keywords "**most cost-effective**" and "**minimize operational overhead**" appear together, which takes precedence?
 
-A) Always cost
+A) The keyword mentioned last in the scenario is the stronger constraint
 B) Always operational overhead
-C) The keyword mentioned last in the scenario is the stronger constraint
+C) Always cost
 D) Whichever the majority of the 4 choices satisfies
 
-**Answer: C**
+**Answer: A**
 Explanation: AWS's official exam guide explicitly says to prioritize the "primary requirement." The most important NFR usually sits in the last sentence or two of the scenario, and earlier sentences are secondary constraints. For example, in "We want to reduce costs. Which approach has the least operational overhead?" — operational overhead is primary. However, if both keywords appear together at the end, you must choose an answer satisfying both, which is usually a Serverless combination (Lambda, Fargate, DynamoDB On-Demand).

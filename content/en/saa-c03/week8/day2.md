@@ -283,12 +283,12 @@ Explanation: Secrets Manager multi-region replication (launched 2021) was design
 
 **Question 4.** A financial company has a regulatory requirement: "no AWS employee may access the key material, and FIPS 140-2 Level 3 certification must be obtained under the company's own name." What is the most suitable service?
 
-A) KMS Customer Managed Key
+A) Parameter Store SecureString
 B) Secrets Manager
-C) CloudHSM
-D) Parameter Store SecureString
+C) KMS Customer Managed Key
+D) CloudHSM
 
-**Answer: C**
+**Answer: D**
 
 Explanation: CloudHSM is a single-tenant HSM and its FIPS 140-2 Level 3 certification is obtained under the customer's name. The decisive difference from KMS is that not even AWS employees can access the key material. KMS also runs on HSMs internally, but it's multi-tenant and the certification is under AWS's name. Generally, without regulation this strict, a KMS CMK is more favorable on both cost and operations — but when the requirement is explicit, CloudHSM is the answer.
 

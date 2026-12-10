@@ -187,15 +187,15 @@ Explanation: Prometheus uses a pull model that periodically scrapes the target's
 
 **Question 4.** What is the most common operational incident that kills Prometheus/AMP?
 
-A) Running out of disk
+A) Cardinality explosion — adding a label with millions of unique values such as `user_id` explodes the time series and exhausts memory
 
-B) Cardinality explosion — adding a label with millions of unique values such as `user_id` explodes the time series and exhausts memory
+B) PromQL syntax errors
 
-C) PromQL syntax errors
+C) Running out of disk
 
 D) SigV4 authentication expiry
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Prometheus creates a separate time series for every unique label combination of `metric{label=value}`. Adding a label with millions of distinct values such as `user_id` explodes the number of time series, exhausts memory, and kills Prometheus. This is the same principle as the CloudWatch high-cardinality trap seen on Day 1 (Week 10) — dimensions/labels are the number of time series and therefore resource consumption. High-cardinality identifiers should be sent to logs (an inverted index), not to labels. Managing label cardinality is the core of Prometheus operations.
 

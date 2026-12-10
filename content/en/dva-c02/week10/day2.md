@@ -103,13 +103,13 @@ Next we move beyond following *what happened* via tracing, to *who did what* aud
 
 A) Metadata
 
-B) Annotation
+B) Subsegment name
 
 C) Segment name
 
-D) Subsegment name
+D) Annotation
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Only **Annotation** is indexed for console search/filtering (`annotation.userId = "..."`). Metadata attaches to traces as data but isn't searchable — putting userId there means "specific user trace finding" won't work. Annotation is capped at 50 per trace with simple value types; large payloads or debug data belong in Metadata.
 
@@ -133,15 +133,15 @@ Explanation: X-Ray SDK fires spans to local **UDP 2000** fire-and-forget; the **
 
 **Question 3.** Most appropriate way to enable X-Ray in Lambda, and how it differs from EC2?
 
-A) Lambda also needs daemon installation like EC2
+A) Lambda doesn't support X-Ray
 
-B) Lambda needs only Active Tracing toggle — built-in daemon in execution environment
+B) Lambda uses CloudWatch Agent for tracing
 
-C) Lambda doesn't support X-Ray
+C) Lambda also needs daemon installation like EC2
 
-D) Lambda uses CloudWatch Agent for tracing
+D) Lambda needs only Active Tracing toggle — built-in daemon in execution environment
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Lambda is serverless with no infrastructure to run a daemon, so AWS includes it in the environment. Users only toggle **Active Tracing**. EC2/ECS/EKS need daemon processes or sidecars (UDP 2000). The difference: "who manages the daemon."
 
@@ -151,13 +151,13 @@ Explanation: Lambda is serverless with no infrastructure to run a daemon, so AWS
 
 A) Trace only 1% of all requests
 
-B) Guarantee minimum 1/second even at low traffic; apply 5% to requests beyond
+B) Trace 1/minute
 
-C) Trace 1/minute
+C) Trace only first 1 second
 
-D) Trace only first 1 second
+D) Guarantee minimum 1/second even at low traffic; apply 5% to requests beyond
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `fixed_target` is "guaranteed traces per second"; `rate` is "ratio applied to remaining requests." Low-traffic services (1 req/sec) with 5% alone sample every ~20 seconds (useless). `fixed_target: 1` keeps minimum sample even when traffic is light. High-traffic gets 1 guarantee plus 5%, preventing explosion. The split balances scales.
 
@@ -197,14 +197,14 @@ Explanation: **Context propagation** heart: A calls B with `X-Amzn-Trace-Id` (`R
 
 **Question 7.** To attach KB-sized request/response payload for debugging to X-Ray (not for search), appropriate choice?
 
-A) Annotation (50/trace limit)
+A) Metadata (no limit, not indexed)
 
-B) Metadata (no limit, not indexed)
+B) Annotation (50/trace limit)
 
-C) CloudWatch Logs only
+C) Encode in Segment name
 
-D) Encode in Segment name
+D) CloudWatch Logs only
 
-**Answer: B**
+**Answer: A**
 
 Explanation: **Metadata** lacks indexing but holds arbitrary JSON, unlimited size — suited for debug payloads. Annotation is indexed, searchable, but 50/trace and simple values. Index trade-off: search capability vs. storage cost. "Search-free + large object" → Metadata; "searchable + identifier" → Annotation.

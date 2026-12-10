@@ -71,12 +71,12 @@ D) BOOTPROTO=static, ONBOOT=no
 
 **문제 3.** `ping 8.8.8.8`은 성공하지만 `ping www.example.com`은 실패한다. 점검해야 할 파일은?
 
-A) /etc/hosts.allow
-B) /etc/resolv.conf
+A) /etc/exports
+B) /etc/hosts.allow
 C) /etc/sysconfig/iptables
-D) /etc/exports
+D) /etc/resolv.conf
 
-**정답: B**
+**정답: D**
 
 해설: IP 도달은 정상이고 도메인만 실패하므로 이름 해석(DNS) 문제다. 네임서버는 `/etc/resolv.conf`의 `nameserver` 항목에 정의되니 이를 점검한다. `hosts.allow`는 TCP Wrapper 접근제어, `iptables`는 방화벽, `exports`는 NFS 공유 설정으로 이름 해석과 무관하다.
 
@@ -85,11 +85,11 @@ D) /etc/exports
 **문제 4.** BIND 존 파일을 수정한 뒤 보조(slave) 서버에 변경을 전파하려면 반드시 해야 하는 작업은?
 
 A) Refresh 값을 0으로 낮춘다
-B) SOA의 Serial 값을 증가시킨다
-C) Expire 값을 증가시킨다
-D) TTL을 0으로 설정한다
+B) TTL을 0으로 설정한다
+C) SOA의 Serial 값을 증가시킨다
+D) Expire 값을 증가시킨다
 
-**정답: B**
+**정답: C**
 
 해설: slave는 master의 SOA `Serial`을 비교해 자신보다 크면 존 전송을 받는다. 따라서 수정 후 Serial을 반드시 증가시켜야 변경이 전파된다. Refresh/Expire/TTL은 갱신 주기·만료·캐시 시간으로, 값을 조정해도 변경 감지를 직접 유발하지 않는다.
 
@@ -110,12 +110,12 @@ D) /data *(ro)
 
 **문제 6.** SSH 서버에서 root의 직접 원격 로그인을 차단하는 `sshd_config` 설정으로 옳은 것은?
 
-A) PermitRootLogin yes
-B) PermitRootLogin no
-C) PasswordAuthentication no
+A) PasswordAuthentication no
+B) PermitRootLogin yes
+C) PermitRootLogin no
 D) PermitEmptyPasswords no
 
-**정답: B**
+**정답: C**
 
 해설: `PermitRootLogin no`가 root의 직접 SSH 로그인을 차단한다. `yes`는 허용이고, `PasswordAuthentication no`는 암호 인증 자체를 끄는 것(키 인증 강제), `PermitEmptyPasswords no`는 빈 암호 차단으로 root 로그인 차단과는 다른 목적이다.
 
@@ -137,12 +137,12 @@ D) total = $((a + b))
 **문제 8.** 파일 `users.txt`를 한 줄씩 읽어 사용자 계정을 만드는 스크립트의 빈칸으로 옳은 것은?
 `while read u; do useradd "$u"; done ____ users.txt`
 
-A) > users.txt
-B) < users.txt
-C) | users.txt
-D) >> users.txt
+A) < users.txt
+B) >> users.txt
+C) > users.txt
+D) | users.txt
 
-**정답: B**
+**정답: A**
 
 해설: `done < 파일`로 입력 리다이렉션해야 파일이 `read`로 한 줄씩 공급된다. `>`/`>>`는 출력(덮어쓰기/추가)으로 오히려 파일을 비우거나 망가뜨리고, `|`는 파이프로 파일명을 바로 받지 못한다. 파일 읽기 관용구는 `while read ... done < file`.
 
@@ -189,12 +189,12 @@ D) 방화벽에서 80번 포트를 막는다
 
 **문제 12.** logrotate 설정 `daily`, `rotate 7`, `compress`의 동작 설명으로 옳은 것은?
 
-A) 매주 순환하며 7개를 보관한다
-B) 매일 순환하며 최근 7개(약 1주일치)를 압축 보관하고 초과분은 삭제한다
-C) 로그가 7MB를 넘으면 순환한다
+A) 매일 순환하며 최근 7개(약 1주일치)를 압축 보관하고 초과분은 삭제한다
+B) 로그가 7MB를 넘으면 순환한다
+C) 매주 순환하며 7개를 보관한다
 D) 7일마다 한 번 순환하되 압축은 하지 않는다
 
-**정답: B**
+**정답: A**
 
 해설: `daily`는 매일 순환, `rotate 7`은 최근 7세대를 보관(초과 시 가장 오래된 것 삭제), `compress`는 순환된 로그를 gzip 압축한다. 따라서 약 1주일치가 압축 보관된다. 크기 기준 순환은 `size`이고, daily는 7일에 한 번이 아니라 매일 순환이다.
 

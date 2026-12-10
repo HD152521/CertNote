@@ -234,12 +234,12 @@ VPC 트래픽을 들여다보는 세 도구 — Flow Logs, Traffic Mirroring, Re
 
 **문제 1.** Private 서브넷의 EC2가 외부 API 호출에 실패한다. 가장 먼저 사용할 도구는?
 
-A) Wireshark로 패킷 캡처
-B) Reachability Analyzer로 EC2 → IGW(또는 NAT GW) 경로 시뮬레이션
+A) Reachability Analyzer로 EC2 → IGW(또는 NAT GW) 경로 시뮬레이션
+B) GuardDuty 위협 분석
 C) Inspector 취약점 스캔
-D) GuardDuty 위협 분석
+D) Wireshark로 패킷 캡처
 
-**정답: B**
+**정답: A**
 
 해설: 연결성 트러블슈팅의 1순위 도구. 패킷을 실제 보내지 않고 정책 그래프(SG, NACL, Route Table, IGW)를 분석해 hop별 결정 근거를 30초 안에 제시한다. "SG-dest 인바운드 80 누락"처럼 구체적인 차단 지점을 찍어준다. Wireshark는 실제 패킷이 흘러야 의미가 있고(흐르지 않으니 막힌 거다), Inspector/GuardDuty는 보안 도구지 연결성 진단 도구가 아니다.
 
@@ -248,11 +248,11 @@ D) GuardDuty 위협 분석
 **문제 2.** VPC Flow Logs를 켰는데 169.254.169.254 IMDS 호출 트래픽이 안 보인다. 원인은?
 
 A) IAM 권한 부족
-B) Flow Logs 한계 — 169.254.x.x AWS 내부 트래픽(DNS, IMDS, Time Sync)은 ENI를 거치지 않아 미기록
-C) 트래픽 샘플링이 적용됨
+B) 트래픽 샘플링이 적용됨
+C) Flow Logs 한계 — 169.254.x.x AWS 내부 트래픽(DNS, IMDS, Time Sync)은 ENI를 거치지 않아 미기록
 D) CloudWatch Logs 전송 지연
 
-**정답: B**
+**정답: C**
 
 해설: Flow Logs는 ENI를 통과하는 트래픽을 캡처한다. 그런데 169.254.x.x로 시작하는 AWS 내부 서비스(DNS resolver .253, IMDS .254, Time Sync .123, Windows 라이선스 .250/.251)는 hypervisor의 mapping service가 직접 처리해서 ENI 큐를 거치지 않는다. 그래서 캡처 대상이 아니다. 이건 버그가 아니라 의도된 설계 — 시험 단골 함정. IMDS 호출 추적이 필요하다면 OS 레벨 로그(예: cloud-init log)나 CloudTrail의 IAM API 호출을 봐야 한다.
 
@@ -261,11 +261,11 @@ D) CloudWatch Logs 전송 지연
 **문제 3.** 보안팀이 의심스러운 인스턴스에서 오가는 실제 HTTP 헤더와 본문을 캡처해서 IDS로 분석하려 한다. 어떤 도구?
 
 A) Flow Logs로 5-tuple 필터링
-B) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek 분석 인스턴스)
-C) Reachability Analyzer
-D) GuardDuty
+B) GuardDuty
+C) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek 분석 인스턴스)
+D) Reachability Analyzer
 
-**정답: B**
+**정답: C**
 
 해설: 핵심은 "실제 패킷 페이로드"가 필요하다는 점. Flow Logs는 메타데이터(5-tuple + bytes/action)만 기록하므로 HTTP 헤더나 본문이 안 보인다. Traffic Mirroring이 ENI 패킷을 그대로 복사해서 분석 대상으로 보낸다. 받는 쪽 NLB가 여러 분석 인스턴스로 부하 분산하면 단일 장애 지점도 피할 수 있다. 단점은 Nitro 인스턴스만 지원하고, 복사 트래픽 비용이 추가된다는 점 — 미러링 시 Mirror Filter로 의심 프로토콜만 좁히는 게 표준 운영.
 
@@ -273,12 +273,12 @@ D) GuardDuty
 
 **문제 4.** Flow Logs를 장기 보관하면서 비용 효율적으로 분석하려 한다. 어떤 조합이 가장 적합한가?
 
-A) CloudWatch Logs + Logs Insights
-B) S3 (Parquet 포맷, Hive partitioning) + Athena
-C) DynamoDB + Lambda
-D) ElastiCache + 자체 분석
+A) DynamoDB + Lambda
+B) ElastiCache + 자체 분석
+C) S3 (Parquet 포맷, Hive partitioning) + Athena
+D) CloudWatch Logs + Logs Insights
 
-**정답: B**
+**정답: C**
 
 해설: 비용 차이가 압도적이다. 1TB Flow Logs를 한 달 보관할 때 CloudWatch Logs는 약 $530, S3 Parquet은 약 $25 — 20배 차이. Parquet은 컬럼형 압축으로 Athena 쿼리가 스캔하는 바이트가 5-10배 작아져 쿼리 비용($5/TB)도 줄어든다. Hive-compatible partitioning(year/month/day/hour)을 켜면 시간 범위 쿼리 시 다른 파티션은 아예 스캔하지 않는다. CloudWatch Logs + Insights는 실시간 알람·짧은 보관에 적합하고, 장기 분석은 S3 + Athena가 표준이다.
 
@@ -312,12 +312,12 @@ D) `fields @message | parse @message`
 
 **문제 7.** IPAM의 가장 핵심적인 가치는?
 
-A) IP 주소를 더 빠르게 할당
-B) 멀티 계정 환경에서 CIDR 충돌 사전 방지 + 중앙 사용량 추적
+A) 라우팅 자동화
+B) IP 주소를 더 빠르게 할당
 C) 인스턴스 수 늘리기
-D) 라우팅 자동화
+D) 멀티 계정 환경에서 CIDR 충돌 사전 방지 + 중앙 사용량 추적
 
-**정답: B**
+**정답: D**
 
 해설: IPAM은 IP 할당 속도와 무관하다. 핵심 가치는 거버넌스 — 50개 계정 100개 VPC 환경에서 누군가 `10.5.0.0/16`을 두 군데서 쓰는 사고를 사전에 막는다. CIDR 충돌은 한 번 발생하면 한쪽 VPC를 재구성해야 풀리고, 그건 다운타임 + 모든 인스턴스 IP 변경 + 설정 변경 + 테스트를 의미한다. IPAM은 중앙 Pool에서 자동 할당해 충돌 가능성을 차단하고, 사용량 70%/90% 알람으로 IP 고갈도 사전에 경고한다. Organizations와 통합돼 SCP로 "IPAM 외부 VPC 생성 금지" 강제도 가능.
 

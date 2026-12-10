@@ -313,12 +313,12 @@ Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cogni
 
 **Question 4.** In an App Mesh Virtual Router, you start with v1=100, v2=0 and raise the v2 share by 10% every hour. What is the name of this pattern?
 
-A) Blue/Green
-B) Canary
-C) A/B Test
-D) Shadow Deployment
+A) Canary
+B) A/B Test
+C) Shadow Deployment
+D) Blue/Green
 
-**Answer: B**
+**Answer: A**
 Explanation: Gradual weight increase = canary. Blue/Green: 0% → 100% one switch (fast rollback advantage). A/B Test: user segment split (behavioral measurement, not performance). Shadow: traffic replicate (v2 doesn't impact responses, processes same requests for validation). Trap: Blue/Green confused with canary. CodeDeploy "Linear," "Canary" options implement gradual canary pattern.
 
 ---

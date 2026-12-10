@@ -169,12 +169,12 @@ Explanation: Macie is the only service that analyzes S3 object content with ML a
 
 **Question 7.** A company wants to automatically assess whether a newly disclosed Log4Shell-class CVE affects the OS/packages on 500 EC2 instances, and integrate the results into a compliance dashboard. What is the most suitable combination?
 
-A) Inspector v2 (automatic/continuous scan) + Security Hub (integrated dashboard + score)
+A) Build a custom scanner where Lambda collects the package list from each instance, loads it into S3, and cross-references a CVE DB
 B) Detect abnormal instance behavior with GuardDuty and scan disks for sensitive data with Macie to assess CVE exposure
 C) Evaluate patch-level compliance with a Config Rule and audit patch API-call history with CloudTrail to identify vulnerable instances
-D) Build a custom scanner where Lambda collects the package list from each instance, loads it into S3, and cross-references a CVE DB
+D) Inspector v2 (automatic/continuous scan) + Security Hub (integrated dashboard + score)
 
-**Answer: A**
+**Answer: D**
 
 Explanation: Inspector v2 collects a package inventory via the SSM Agent and automatically cross-references a CVE DB, and when a new CVE is disclosed it immediately re-evaluates all affected instances. Findings are automatically integrated into Security Hub and reflected in standard scores like CIS, AFSBP, and PCI DSS. GuardDuty is behavior-based, so it's not a static CVE-scanning tool.
 
@@ -234,12 +234,12 @@ Explanation: GuardDuty findings are published to EventBridge immediately, which 
 
 **Question 12.** An enterprise runs 80 accounts with AWS Organizations and needs ① the same WAF Managed Rule enforced on every ALB/CloudFront across all accounts, ② Shield Advanced auto-applied to all accounts, ③ auto-applied to new accounts too, and ④ integrated monitoring of CIS/AFSBP standard scores. What is the most suitable combination?
 
-A) Firewall Manager (org-wide WAF/Shield bulk application + auto for new) + Security Hub (integrated CIS/AFSBP score)
+A) A Lambda in the management account iterates over all accounts daily to check whether WAF/Shield is applied, and applies it via SDK where missing
 B) Each account's admin manually configures the same WAF Managed Rule and Shield Advanced in the console, repeating for every new account
-C) A Lambda in the management account iterates over all accounts daily to check whether WAF/Shield is applied, and applies it via SDK where missing
-D) Deploy a Config Rule to each account to evaluate whether WAF/Shield is applied, and check the CIS/AFSBP standards with a Config Conformance Pack
+C) Deploy a Config Rule to each account to evaluate whether WAF/Shield is applied, and check the CIS/AFSBP standards with a Config Conformance Pack
+D) Firewall Manager (org-wide WAF/Shield bulk application + auto for new) + Security Hub (integrated CIS/AFSBP score)
 
-**Answer: A**
+**Answer: D**
 
 Explanation: Firewall Manager is a dedicated service that applies WAF Web ACLs, Shield Advanced, Security Groups, Network Firewall, and Route 53 Resolver DNS Firewall policies in bulk across an entire AWS Organization, and it auto-applies to new accounts and resources too. Security Hub integrates security findings from all accounts and automatically evaluates scores for the CIS AWS Foundations Benchmark, PCI DSS, and AWS Foundational Security Best Practices. These two services are the standard combination for multi-account security.
 

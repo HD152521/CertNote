@@ -327,12 +327,12 @@ Next week (incident response) starts at the exit of the pipeline drawn today. Is
 
 **Question 1.** An internet-exposed EC2 instance appears to be compromised. In a 50-account organization, you want to (a) know weaknesses in advance, (b) detect attacks, (c) investigate the root cause, and (d) automatically isolate and create tickets. What is the most appropriate integrated design?
 
-A) Turn on only GuardDuty and handle the rest manually  
-B) Inspector (vulnerabilities) + GuardDuty (threats) + Detective (investigation) + Security Hub aggregation → EventBridge → Lambda/SSM automatic response, all delegated to the Security Tooling account  
-C) Handle everything with only WAF and Shield  
-D) Have people analyze by manually querying CloudTrail logs with Athena  
+A) Inspector (vulnerabilities) + GuardDuty (threats) + Detective (investigation) + Security Hub aggregation → EventBridge → Lambda/SSM automatic response, all delegated to the Security Tooling account  
+B) Handle everything with only WAF and Shield  
+C) Have people analyze by manually querying CloudTrail logs with Athena  
+D) Turn on only GuardDuty and handle the rest manually  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The four requirements correspond to different detection capabilities, so specialized tools must be integrated. Inspector handles weaknesses in advance, GuardDuty handles attacks, and Detective handles root cause; Security Hub aggregates in ASFF and triggers isolation and ticket automation via EventBridge; and delegating all services to the Security Tooling account provides multi-account consistency. GuardDuty alone, WAF/Shield (prevention), and manual Athena analysis cannot satisfy this integrated requirement.
 
 ---
@@ -352,9 +352,9 @@ Explanation: Detective does not generate findings or block traffic; it is an inv
 **Question 3.** After you turned on Inspector, some EC2 instances are not scanned, and GuardDuty does not detect malicious processes inside the host. What is the correct combination of fixes for the two problems?
 
 A) For Inspector, check the SSM managed state (or agentless); for GuardDuty, enable Runtime Monitoring  
-B) Storing VPC Flow Logs in S3 solves both  
-C) For Inspector, turn on ECR continuous; for GuardDuty, add a Trusted IP  
-D) Simply turning on Security Hub solves both automatically  
+B) Simply turning on Security Hub solves both automatically  
+C) Storing VPC Flow Logs in S3 solves both  
+D) For Inspector, turn on ECR continuous; for GuardDuty, add a Trusted IP  
 
 **Answer: A**  
 Explanation: Inspector's agent-based EC2 scanning requires the instance to be managed by SSM, so check the SSM status (or use agentless), and since basic GuardDuty sees only network/API, visibility into processes inside the host is obtained with Runtime Monitoring. Storing Flow Logs, ECR continuous (for images), Trusted IP (finding suppression), and Security Hub (aggregation) are not direct fixes for these two problems.
@@ -375,10 +375,10 @@ Explanation: A delegated administrator (Security Tooling account) + organization
 
 **Question 5.** Which of the following is NOT frequently cited as a "pitfall" in this week's detection integration?
 
-A) Mistaking Detective for a threat detection and blocking tool  
+A) Assuming Security Hub findings are visible globally across all Regions  
 B) Assuming basic GuardDuty alone sees processes inside the host  
 C) Aligning the delegated administrator of all detection services to the same Security Tooling account and turning on auto-enable  
-D) Assuming Security Hub findings are visible globally across all Regions  
+D) Mistaking Detective for a threat detection and blocking tool  
 
 **Answer: C**  
 Explanation: Delegating all detection services to the same Security Tooling account and turning on auto-enable is not a pitfall but the *recommended baseline* - it ensures consistency of data, permissions, and investigation, and automatic inclusion of new accounts. The rest are all genuinely frequent pitfalls: Detective is an investigation tool and not for detection or blocking, basic GuardDuty cannot see inside the host (Runtime Monitoring is needed), and Security Hub findings are per Region, so an aggregation Region is needed. Because the question asks you to choose what is *not* a pitfall, the answer is the delegated alignment configuration.

@@ -461,36 +461,36 @@ Explanation: In an emergency you can run immediately with Run Command without wa
 
 **Question 5.** In a Patch Compliance report, a specific instance shows `InstalledPendingRebootCount=3`. What does this mean?
 
-A) 3 patches failed to install
-B) 3 patches were installed but are fully applied only after a reboot completes
-C) 3 patches have not yet been approved in the baseline
+A) 3 patches were installed but are fully applied only after a reboot completes
+B) 3 patches have not yet been approved in the baseline
+C) 3 patches failed to install
 D) 3 patches are on the Rejected list but were installed
 
-**Answer: B**
+**Answer: A**
 Explanation: `InstalledPendingRebootCount` is the number of patches whose files were installed but that actually take effect only after a reboot. Linux kernel patches and some Windows system updates fall under this. It occurs when you patched with RebootOption=NoReboot or when the reboot was delayed. You must run an Install that includes a reboot in the next Maintenance Window, or plan an instance reboot separately.
 
 ---
 
 **Question 6.** A company wants the same security patch to be applied gradually and automatically in the order Dev → Stage → Prod. What is the way to implement this without code or manual work?
 
-A) Use different Maintenance Window schedules for each environment
-B) Create Patch Baselines with different ApproveAfterDays per environment and link them with Patch Groups (Dev=0 days, Stage=3 days, Prod=14 days)
-C) Set a different IAM Role for each environment
-D) Use Patch Policy to specify the order
+A) Use Patch Policy to specify the order
+B) Set a different IAM Role for each environment
+C) Use different Maintenance Window schedules for each environment
+D) Create Patch Baselines with different ApproveAfterDays per environment and link them with Patch Groups (Dev=0 days, Stage=3 days, Prod=14 days)
 
-**Answer: B**
+**Answer: D**
 Explanation: The difference in ApproveAfterDays is the key to automatic gradual deployment. When a patch is released, Dev approves it immediately (0 days), Stage after 3 days, and Prod after 14 days automatically. When the Maintenance Window runs periodically in each environment, only the patches the baseline has approved at that point are applied. If there are no problems in Dev and Stage during the 14 days, it is applied to Prod automatically — a fully automated flow.
 
 ---
 
 **Question 7.** In an environment managing Amazon Linux 2, Ubuntu 22.04, and Windows Server 2022 all together, what is the way to efficiently operate a Patch Baseline appropriate for each OS, given per-OS Patch Baselines?
 
-A) Manage all OSes with one Baseline
-B) Create a separate Baseline per OS, and include the OS information in each instance's `Patch Group` tag (for example, `prod-web-al2`, `prod-web-ubuntu`, `prod-web-win`)
-C) Use a separate AWS account for each OS
+A) Use a separate AWS account for each OS
+B) Manage all OSes with one Baseline
+C) Create a separate Baseline per OS, and include the OS information in each instance's `Patch Group` tag (for example, `prod-web-al2`, `prod-web-ubuntu`, `prod-web-win`)
 D) Just using the AWS default baselines automatically distinguishes the OS
 
-**Answer: B**
+**Answer: C**
 Explanation: Patch Baselines must be created per OS (one Baseline supports only one OS type). Create a Baseline suited to each OS type (AMAZON_LINUX_2, UBUNTU, WINDOWS), and link instances to the correct Baseline with the Patch Group tag. The AWS default Baselines distinguish the OS automatically but cannot reflect custom policies.
 
 ---

@@ -449,12 +449,12 @@ AWS WAF를 한 문장으로 줄이면 **"HTTP 요청을 우선순위대로 평�
 
 **문제 1.** Web ACL의 규칙들이 평가되는 방식으로 옳은 것은?
 
-A) 모든 규칙을 동시에 평가해 가장 엄격한 액션을 적용한다  
-B) 규칙을 priority 오름차순으로 평가하며, terminating action(Allow/Block)을 만나면 즉시 평가를 종료한다  
-C) Block 규칙을 먼저, Allow 규칙을 나중에 평가한다  
-D) Default Action을 먼저 적용한 뒤 규칙으로 예외를 만든다  
+A) Default Action을 먼저 적용한 뒤 규칙으로 예외를 만든다  
+B) 모든 규칙을 동시에 평가해 가장 엄격한 액션을 적용한다  
+C) 규칙을 priority 오름차순으로 평가하며, terminating action(Allow/Block)을 만나면 즉시 평가를 종료한다  
+D) Block 규칙을 먼저, Allow 규칙을 나중에 평가한다  
 
-**정답: B**  
+**정답: C**  
 해설: WAF는 규칙을 priority 오름차순으로 순차 평가하고, Allow 또는 Block 같은 terminating action을 만나는 순간 평가를 멈춘다. Count와 (토큰 발급 후의) 비종료 액션은 다음 규칙으로 흐른다. 동시 평가(모든 규칙을 한꺼번에)는 동작 모델이 아니며, Block/Allow의 평가 순서가 고정돼 있지도 않다. Default Action은 어떤 규칙도 매칭되지 않았을 때 마지막에 적용된다.
 
 ---
@@ -473,24 +473,24 @@ D) Geo match로 해당 국가를 차단
 
 **문제 3.** 로그인 엔드포인트(`/login`)에 대한 credential stuffing을 완화하려 한다. 가장 정밀한 설계는?
 
-A) 전체 Web ACL에 IP 집계 rate-based rule 하나만 적용  
-B) `/login`을 ScopeDownStatement로 지정하고, AggregateKey를 CUSTOM_KEYS(IP + username)로 구성한 rate-based rule  
-C) Default Action을 Block으로 바꾼다  
-D) CAPTCHA를 모든 경로에 적용  
+A) Default Action을 Block으로 바꾼다  
+B) CAPTCHA를 모든 경로에 적용  
+C) 전체 Web ACL에 IP 집계 rate-based rule 하나만 적용  
+D) `/login`을 ScopeDownStatement로 지정하고, AggregateKey를 CUSTOM_KEYS(IP + username)로 구성한 rate-based rule  
 
-**정답: B**  
+**정답: D**  
 해설: ScopeDownStatement로 속도 계산 대상을 `/login`에 한정하면 다른 정상 트래픽이 영향받지 않는다. CUSTOM_KEYS로 IP와 username을 함께 집계하면, 한 IP가 여러 계정을 돌려 시도하거나 분산 IP가 한 계정을 노리는 패턴을 모두 포착한다. 전역 IP 집계만으로는 분산 공격을 놓치고, 전체 경로 CAPTCHA는 정상 사용자 마찰을 과도하게 키운다. Default Block은 전체 앱을 막아버린다.
 
 ---
 
 **문제 4.** AWS Managed Rule Group을 새로 도입하면서 정상 트래픽 차단(false positive)을 사전에 측정하려 한다. 첫 단계로 가장 적절한 것은?
 
-A) 그룹 안의 규칙 액션을 RuleActionOverrides로 모두 Count로 바꿔 매칭만 기록하고 차단하지 않게 한다  
-B) Web ACL Default Action을 Count로 설정  
-C) 규칙 그룹을 일단 제거하고 나중에 추가  
-D) WCU를 최대로 올린다  
+A) WCU를 최대로 올린다  
+B) 규칙 그룹을 일단 제거하고 나중에 추가  
+C) Web ACL Default Action을 Count로 설정  
+D) 그룹 안의 규칙 액션을 RuleActionOverrides로 모두 Count로 바꿔 매칭만 기록하고 차단하지 않게 한다  
 
-**정답: A**  
+**정답: D**  
 해설: 관리형 규칙 그룹 도입의 모범 패턴은 먼저 `RuleActionOverrides`로 그룹 안의 규칙 액션을 Count로 두고 CloudWatch 메트릭·샘플 요청으로 어떤 정상 트래픽이 어느 규칙에 매칭되는지 측정한 뒤, 안전이 확인되면 override를 제거해 원래 액션(Block)으로 전환하는 것이다. 그룹 레벨 `OverrideAction: Count`는 처음 매칭된 차단 규칙에서 그룹 평가가 멈추므로 AWS가 테스트용으로 권장하지 않는다. Default Action에는 Count가 없으며(Allow/Block만), 그룹을 제거하면 측정 자체가 불가능하고, WCU 상향은 false positive와 무관하다.
 
 ---

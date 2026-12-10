@@ -653,22 +653,22 @@ aws cloudformation describe-stack-events --stack-name xxx
 
 **Question 1.** Which section is required in a CloudFormation Template?
 
-A) AWSTemplateFormatVersion, Resources, Outputs
-B) Parameters, Resources, Conditions
-C) Resources
-D) Description, Resources, Parameters
+A) Description, Resources, Parameters
+B) AWSTemplateFormatVersion, Resources, Outputs
+C) Parameters, Resources, Conditions
+D) Resources
 
-**Answer: C**
+**Answer: D**
 Explanation: The only required section in a CloudFormation Template is `Resources`. All other sections (AWSTemplateFormatVersion, Description, Metadata, Parameters, Mappings, Conditions, Transform, Outputs, Rules) are optional. In fact, even a minimal Template with only a `Resources` section is valid.
 
 ---
 
 **Question 2.** A stack is in the `ROLLBACK_COMPLETE` state. You want to update this stack with a new Template under the same name. What should you do?
 
-A) Run the `update-stack` command
-B) Review the changes first with `create-change-set`
+A) Run `continue-update-rollback`
+B) Run the `update-stack` command
 C) Delete it with `delete-stack` and then recreate it with `create-stack`
-D) Run `continue-update-rollback`
+D) Review the changes first with `create-change-set`
 
 **Answer: C**
 Explanation: The `ROLLBACK_COMPLETE` state is the final state in which the initial stack creation failed and the rollback completed. Updates are not possible in this state; only deletion is possible. Attempting `update-stack` produces a "Stack is not in a valid state" error. `continue-update-rollback` is only for the `UPDATE_ROLLBACK_FAILED` state. You must delete and recreate it.
@@ -702,23 +702,23 @@ Explanation: The S3 bucket name (the `BucketName` property) is an immutable prop
 **Question 5.** You want the Template to automatically use the latest Amazon Linux 2 AMI ID for the current Region. Which method uses neither hardcoding nor Mappings?
 
 A) Retrieve the AMI list with the `!GetAZs` function
-B) Look up the latest AMI with a Lambda Custom Resource
-C) Set the Parameter `Type` to `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>` and specify the official AWS SSM path in `Default`
-D) Update the latest AMI ID for each Region in Mappings every month
+B) Update the latest AMI ID for each Region in Mappings every month
+C) Look up the latest AMI with a Lambda Custom Resource
+D) Set the Parameter `Type` to `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>` and specify the official AWS SSM path in `Default`
 
-**Answer: C**
+**Answer: D**
 Explanation: AWS automatically updates the latest AMI ID at the official SSM parameter paths (such as `/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2`). When the Parameter type is set to `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>`, CloudFormation automatically fetches the latest AMI ID at deployment time. This is an operational best practice that always uses the latest AMI without manual updates.
 
 ---
 
 **Question 6.** When managing an Auto Scaling Group with CloudFormation, you use `UpdatePolicy: AutoScalingRollingUpdate`. What is the behavior when `WaitOnResourceSignals: true` is set?
 
-A) Wait for `PauseTime`, then move on to the next batch
-B) Wait until the instances in each batch send cfn-signal, then move on to the next batch
-C) Replace all batches, then wait for cfn-signal once at the end
-D) Wait until the ELB health check passes
+A) Wait until the instances in each batch send cfn-signal, then move on to the next batch
+B) Wait for `PauseTime`, then move on to the next batch
+C) Wait until the ELB health check passes
+D) Replace all batches, then wait for cfn-signal once at the end
 
-**Answer: B**
+**Answer: A**
 Explanation: When `WaitOnResourceSignals: true` is set, CloudFormation waits until the instances in each batch (MaxBatchSize) report readiness with `cfn-signal` before processing the next batch. `PauseTime` is used as a fixed wait time between batches when `WaitOnResourceSignals: false`. In other words, the two settings are mutually exclusive. If WaitOnResourceSignals=true, PauseTime acts as the maximum timeout for waiting for cfn-signal.
 
 ---

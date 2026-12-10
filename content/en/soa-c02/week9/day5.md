@@ -64,12 +64,12 @@ The core of review is not memorization, but **grasping why each answer is correc
 
 **Problem 1.** An IAM user has `kms:*` permission yet a specific KMS key denies with `AccessDenied`. Most likely cause?
 
-A) IAM policy has MFA condition (`aws:MultiFactorAuthPresent`) but session lacks MFA
-B) Key Policy doesn't delegate to this account/principal—KMS Key Policy (resource-based) beats IAM
+A) Key Policy doesn't delegate to this account/principal—KMS Key Policy (resource-based) beats IAM
+B) IAM policy has MFA condition (`aws:MultiFactorAuthPresent`) but session lacks MFA
 C) Key is in another region; endpoint mismatch prevents find; cross-region keys don't auto-route
 D) Hit `kms:RequestAlias` quota or per-second API limit; ThrottlingException blocks
 
-**Answer: B**
+**Answer: A**
 
 Explanation: KMS's most distinctive trait. Every key requires Key Policy, and if Key Policy doesn't explicitly allow or delegate to IAM (Principal: arn:aws:iam::account:root), IAM permissions count for nothing. This is blast-radius design: if one key leaks, not everything leaks. Remove the `root` delegation line from default policy and IAM becomes powerless.
 
@@ -77,12 +77,12 @@ Explanation: KMS's most distinctive trait. Every key requires Key Policy, and if
 
 **Problem 2.** Encrypting a 1GB log file with KMS hits a 4KB limit error. Standard fix?
 
-A) Split file into 4KB chunks, call Encrypt API per chunk, concatenate results
-B) Envelope Encryption—GenerateDataKey for DEK, encrypt file locally, store encrypted DEK with data
-C) Use CloudHSM cluster instead; send 1GB to HSM directly in one call
-D) Add SSE enforcement rule to S3 bucket policy to bypass the 4KB limit
+A) Add SSE enforcement rule to S3 bucket policy to bypass the 4KB limit
+B) Use CloudHSM cluster instead; send 1GB to HSM directly in one call
+C) Split file into 4KB chunks, call Encrypt API per chunk, concatenate results
+D) Envelope Encryption—GenerateDataKey for DEK, encrypt file locally, store encrypted DEK with data
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The 4KB limit is intentional design. Direct master key encryption of large data = network bottleneck, HSM throughput ceiling, expanded cryptanalytic surface. Envelope Encryption: ephemeral DEK encrypts large data fast locally; short DEK alone gets sealed by master key, stored alongside data. Plaintext DEK discarded post-use. S3 SSE-KMS, EBS, RDS all use this internally.
 
@@ -103,12 +103,12 @@ Explanation: Parameter Store lacks auto-rotation. Secrets Manager orchestrates 4
 
 **Problem 4.** During Secrets Manager's RDS password rotation, running apps must not see auth failures. What mechanism enables zero-downtime?
 
-A) DB switches to read-only during rotation
-B) Rotation's 4-step flow (createSecret→setSecret→testSecret→finishSecret) creates new secret under AWSPENDING label, sets it in DB, validates it, then moves AWSPENDING→AWSCURRENT label only after validation passes
-C) Apps restart at rotation time
+A) Rotation's 4-step flow (createSecret→setSecret→testSecret→finishSecret) creates new secret under AWSPENDING label, sets it in DB, validates it, then moves AWSPENDING→AWSCURRENT label only after validation passes
+B) Apps restart at rotation time
+C) DB switches to read-only during rotation
 D) Use two passwords simultaneously
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Zero-downtime rotation uses staging labels (AWSCURRENT/AWSPENDING) and 4-step lifecycle. New password born under AWSPENDING, deployed to DB (setSecret), validated (testSecret), then label-flipped (finishSecret). Validation completes before current password changes, so apps always hold valid credentials. No DB pause, no app restart.
 
@@ -117,11 +117,11 @@ Explanation: Zero-downtime rotation uses staging labels (AWSCURRENT/AWSPENDING) 
 **Problem 5.** Seoul-region data replicates to Tokyo via S3 CRR with SSE-KMS encryption. Destination decryption requires?
 
 A) Use Seoul KMS key directly from Tokyo
-B) Multi-Region Key—primary (Seoul) and replica (Tokyo) share key ID and backing material; both regions decrypt
+B) Switch to CloudHSM dedicated cluster
 C) Create independent Tokyo KMS key; disable replication
-D) Switch to CloudHSM dedicated cluster
+D) Multi-Region Key—primary (Seoul) and replica (Tokyo) share key ID and backing material; both regions decrypt
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Regular KMS keys are region-locked (ARN contains region; backing material in that region's HSM only). Seoul key's ciphertext can't decrypt with Tokyo key. Multi-Region Key is the sole exception: primary and replica share key ID (mrk-*) and backing material, enabling cross-region decryption. Use case: Global DynamoDB, S3 CRR (SSE-KMS).
 
@@ -129,12 +129,12 @@ Explanation: Regular KMS keys are region-locked (ARN contains region; backing ma
 
 **Problem 6.** Operator concludes a KMS key is unused and deletes it. Minimize permanent data loss. Best procedure?
 
-A) Call schedule-key-deletion immediately
-B) First disable key (immediately reversible); run operationally for days/weeks, CloudWatch-monitor for zero decryption attempts; then schedule deletion
-C) Remove all permissions from Key Policy
-D) Delete only the alias
+A) Delete only the alias
+B) Call schedule-key-deletion immediately
+C) First disable key (immediately reversible); run operationally for days/weeks, CloudWatch-monitor for zero decryption attempts; then schedule deletion
+D) Remove all permissions from Key Policy
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Key deletion is irreversible; all data encrypted with that key (including backups) becomes permanently unrecoverable. KMS enforces 7–30 day waiting. Safe procedure: disable first (free, instant undo), run live while monitoring decryption attempts, see zero activity for a period, then schedule deletion. Disable = free rehearsal; during wait window, `cancel-key-deletion` is available.
 
@@ -182,11 +182,11 @@ Explanation: Inspector v2 doesn't scan-once-done; it continuously re-evaluates E
 **Problem 10.** 80TB S3 data lake; find cards/SSNs but control scan costs. Best approach?
 
 A) Macie full 80TB precision scan at once
-B) Macie auto-sensitive-data-discovery (sampling) maps risky buckets cheaply; then precision-scan high-risk only
-C) GuardDuty scan S3
-D) Inspector scan S3
+B) Inspector scan S3
+C) Macie auto-sensitive-data-discovery (sampling) maps risky buckets cheaply; then precision-scan high-risk only
+D) GuardDuty scan S3
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Macie bills by scanned data bytes—80TB precision = cost bomb. Auto-sensitive-data-discovery intelligently samples objects, mapping "which bucket is risky" cheaply. Then precision classification jobs on high-risk buckets control cost while catching risk. Luhn algorithm checksum reduces false positives. GuardDuty/Inspector don't see S3 object body sensitive data.
 
@@ -194,12 +194,12 @@ Explanation: Macie bills by scanned data bytes—80TB precision = cost bomb. Aut
 
 **Problem 11.** Company wants all-member-account GuardDuty/Inspector/Macie/Access Analyzer/third-party findings on one dashboard, identical format, and auto-score CIS·PCI-DSS compliance. Which service and prerequisite?
 
-A) CloudWatch Dashboard
-B) Security Hub—ASFF normalizes all findings, auto-scores standards. Standards use Config Rules internally; Config must be enabled
-C) Audit Manager
-D) Config alone
+A) Security Hub—ASFF normalizes all findings, auto-scores standards. Standards use Config Rules internally; Config must be enabled
+B) Config alone
+C) CloudWatch Dashboard
+D) Audit Manager
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Security Hub doesn't detect; it collects findings from multiple tools, normalizes to ASFF JSON schema (same fields, severity system, resource format), and auto-scores FSBP/CIS/PCI-DSS/NIST 800-53 via Config Rules. Standard evaluation requires Config enabled. Organizations integration: Delegated Administrator sees all accounts; Cross-Region Aggregation brings multiple regions to one.
 

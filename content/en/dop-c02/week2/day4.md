@@ -414,24 +414,24 @@ Explanation: Inspector Code Security integrates with GitHub and GitLab repositor
 
 **Question 2.** Which setting is required to enforce signature verification on Lambda deployments?
 
-A) `UntrustedArtifactOnDeployment=Warn` — record a warning when untrusted code is deployed
-B) `UntrustedArtifactOnDeployment=Enforce`
-C) Add a Lambda Layer containing signature verification logic to check integrity at runtime
-D) Enable Provisioned Concurrency so only signed versions are pre-initialized and pinned
+A) `UntrustedArtifactOnDeployment=Enforce`
+B) `UntrustedArtifactOnDeployment=Warn` — record a warning when untrusted code is deployed
+C) Enable Provisioned Concurrency so only signed versions are pre-initialized and pinned
+D) Add a Lambda Layer containing signature verification logic to check integrity at runtime
 
-**Answer: B**
+**Answer: A**
 Explanation: Warn only leaves a warning and lets the deployment proceed; Enforce is what actually blocks (CodeVerificationFailedException). On the exam, the keywords "enforce," "strict," and "reject untrusted code" mean Enforce.
 
 ---
 
 **Question 3.** How do you automatically scan every image pushed to ECR, including OS and language dependencies?
 
-A) Enable ECR Enhanced Scanning (Inspector v2 integration)
-B) Trigger a Lambda on the ECR push event to run Trivy on every push and aggregate the results
+A) Trigger a Lambda on the ECR push event to run Trivy on every push and aggregate the results
+B) Analyze CloudTrail's ECR PutImage logs to identify vulnerable images after the fact
 C) Export ECR images to S3 and invoke an external scanner via S3 object notifications
-D) Analyze CloudTrail's ECR PutImage logs to identify vulnerable images after the fact
+D) Enable ECR Enhanced Scanning (Inspector v2 integration)
 
-**Answer: A**
+**Answer: D**
 Explanation: Inspector Enhanced Scanning scans automatically on every ECR push plus a rescan every 24 hours. Standard scanning covers only the OS layer; Enhanced also includes language dependencies. Results are forwarded to Security Hub automatically.
 
 ---
@@ -450,12 +450,12 @@ Explanation: Shift Left = moving security checks to earlier stages of the SDLC. 
 
 **Question 5.** A build needs a DB password. What is the safest way to inject it?
 
-A) Hardcode the DB password directly into an env variable in buildspec.yml and inject it into the build
+A) Encrypt the password with KMS, keep it in S3, and have the build fetch and decrypt it
 B) Store it in plaintext in GitHub Secrets and have the workflow pass it to CodeBuild as an environment variable
-C) Store it in Secrets Manager and reference it from CodeBuild via env.secrets-manager
-D) Encrypt the password with KMS, keep it in S3, and have the build fetch and decrypt it
+C) Hardcode the DB password directly into an env variable in buildspec.yml and inject it into the build
+D) Store it in Secrets Manager and reference it from CodeBuild via env.secrets-manager
 
-**Answer: C**
+**Answer: D**
 Explanation: The Secrets Manager + CodeBuild env.secrets-manager integration is the standard. Automatic rotation, audit logs, single source of truth. GitHub Secrets is standard for GitHub Actions, but in an AWS context (CodeBuild) Secrets Manager is the answer.
 
 ```yaml
@@ -493,47 +493,47 @@ Explanation: SBOMs use standard formats (CycloneDX, SPDX, SWID). Syft is the OSS
 **Question 8.** What does a build pipeline need in order to reach SLSA L3?
 
 A) Build with CodeBuild and check the buildspec into the repository to document the build process (an L1-level measure)
-B) An isolated build environment (VPC + least-privilege IAM Role) + non-falsifiable provenance (an in-toto attestation signed with a key outside the build) + version control
+B) Move the build to Lambda so function-level isolation blocks interference from other builds
 C) Add a Trivy vulnerability scan to the build artifacts to guarantee there are no CVEs
-D) Move the build to Lambda so function-level isolation blocks interference from other builds
+D) An isolated build environment (VPC + least-privilege IAM Role) + non-falsifiable provenance (an in-toto attestation signed with a key outside the build) + version control
 
-**Answer: B**
+**Answer: D**
 Explanation: SLSA L3's requirements are ① source/build platform isolation ② isolated build (unaffected by other builds) ③ non-falsifiable provenance (the signing key lives outside the build environment, so even a compromised build cannot forge provenance). On AWS this is implemented with VPC CodeBuild + KMS signing + in-toto attestation. It is the standard for preventing incidents like SolarWinds.
 
 ---
 
 **Question 9.** A company wants to enforce "never run an unsigned container image" on production EKS. Which mechanism is most appropriate?
 
-A) Use an IAM policy to deny Pull permissions on ECR repositories holding unsigned images
-B) Sign images with AWS Signer + deploy the ratify (or Sigstore policy-controller) admission webhook on EKS + express the policy with Kyverno/OPA
-C) Block egress to untrusted registries with a Calico NetworkPolicy so images cannot be pulled
-D) Enforce readOnlyRootFilesystem and non-root execution in the Pod SecurityContext to restrict unsigned images
+A) Sign images with AWS Signer + deploy the ratify (or Sigstore policy-controller) admission webhook on EKS + express the policy with Kyverno/OPA
+B) Use an IAM policy to deny Pull permissions on ECR repositories holding unsigned images
+C) Enforce readOnlyRootFilesystem and non-root execution in the Pod SecurityContext to restrict unsigned images
+D) Block egress to untrusted registries with a Calico NetworkPolicy so images cannot be pulled
 
-**Answer: B**
+**Answer: A**
 Explanation: This is the standard pattern for container signature verification. ① Sign the image with AWS Signer for Containers (Notary v2) or with cosign keyless signing ② Deploy the ratify (AWS) or policy-controller (Sigstore) admission webhook on EKS ③ Write a "reject unsigned images" policy with Kyverno or OPA Gatekeeper. IAM, NetworkPolicy, and SecurityContext are controls on other dimensions (access, network, privilege), not signature verification.
 
 ---
 
 **Question 10.** A new CVE has been found in a Lambda function's dependencies, but the function code has not changed. What is the fastest way to learn about it?
 
-A) Since no rescan happens when the code does not change, wait until the next function update or deployment
-B) Inspector Lambda scanning (2023+) — Inspector detects CVE database changes, rematches them against existing functions, and notifies through EventBridge
-C) Analyze CloudTrail's function invocation and update logs to detect vulnerable dependency usage after the fact
+A) Analyze CloudTrail's function invocation and update logs to detect vulnerable dependency usage after the fact
+B) Since no rescan happens when the code does not change, wait until the next function update or deployment
+C) Inspector Lambda scanning (2023+) — Inspector detects CVE database changes, rematches them against existing functions, and notifies through EventBridge
 D) Force a redeployment of the Lambda every day so a deployment-time dependency scan runs each time
 
-**Answer: B**
+**Answer: C**
 Explanation: The lesson of Log4Shell (2021) — "already deployed functions become vulnerable too when a new CVE is disclosed." Inspector v2 supports Lambda scanning (GA in 2023) and reevaluates dependencies on function update plus every 24 hours. When a new CVE is found, an EventBridge event fires → notify Lambda/SNS → auto-patch via SSM Automation. CloudTrail tracks API calls; it does not detect CVEs.
 
 ---
 
 **Question 11.** A company worried about supply chain attacks wants to strengthen the trustworthiness of its build artifacts. Which combination is most suitable for reaching SLSA L3?
 
-A) Add only a Trivy CVE scan of the build artifacts to guarantee no known vulnerabilities
-B) Isolate CodeBuild inside a VPC + sign an in-toto attestation with a KMS key (key kept outside the build environment) + ECR Enhanced Scanning + sign the final image with AWS Signer
-C) Use only GitHub-hosted Actions runners to delegate build infrastructure management outside AWS
-D) Have the security team manually review every build artifact before release to check for compromise
+A) Isolate CodeBuild inside a VPC + sign an in-toto attestation with a KMS key (key kept outside the build environment) + ECR Enhanced Scanning + sign the final image with AWS Signer
+B) Have the security team manually review every build artifact before release to check for compromise
+C) Add only a Trivy CVE scan of the build artifacts to guarantee no known vulnerabilities
+D) Use only GitHub-hosted Actions runners to delegate build infrastructure management outside AWS
 
-**Answer: B**
+**Answer: A**
 Explanation: This combination satisfies all three of SLSA L3's core requirements. ① **Isolation**: VPC CodeBuild + a build-only IAM Role (least privilege) ② **Non-falsifiable provenance**: the KMS key lives outside the build environment, so even a compromised build cannot forge an attestation ③ **Verifiable artifacts**: AWS Signer signatures + Inspector scanning. The SolarWinds incident was precisely the absence of these three.
 
 ---

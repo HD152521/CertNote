@@ -205,12 +205,12 @@ Explanation: Lambda Insights runs as an Extension and measures the init and invo
 
 **Question 4.** Why is `OrderId` left only as a top-level field in the EMF payload, rather than being placed in `Dimensions` or `Metrics`?
 
-A) It is a mistake — it should be in the dimensions
-B) To keep the high-cardinality identifier out of the metrics and leave it only as a log field to search in Logs Insights — preventing metric cardinality explosion
-C) To hide it for security reasons
-D) Because it has no unit
+A) Because it has no unit
+B) It is a mistake — it should be in the dimensions
+C) To keep the high-cardinality identifier out of the metrics and leave it only as a log field to search in Logs Insights — preventing metric cardinality explosion
+D) To hide it for security reasons
 
-**Answer: B**
+**Answer: C**
 
 Explanation: OrderId is a high-cardinality value that is unique per order, so using it as a dimension would grow the time series without bound and make costs explode. EMF is designed to separate metrics (low-cardinality aggregates) from logs (high-cardinality detail), so by leaving OrderId only as a top-level field, no metric is created for it and it is preserved as a log field to search in Logs Insights. This is the core intent of the EMF design.
 
@@ -244,12 +244,12 @@ Explanation: The key is "from collecting everything → to a representative samp
 
 **Question 7.** Which of the following does Powertools for AWS Lambda NOT provide automatically through decorators?
 
-A) Structured JSON logs + correlation ID
-B) X-Ray segments and metadata
-C) EMF metrics + cold start metrics
-D) Automatic IAM Role creation
+A) Automatic IAM Role creation
+B) EMF metrics + cold start metrics
+C) X-Ray segments and metadata
+D) Structured JSON logs + correlation ID
 
-**Answer: D**
+**Answer: A**
 
 Explanation: Powertools automates, through decorators, `@logger.inject_lambda_context` (structured logs + correlation ID), `@tracer.capture_lambda_handler` (X-Ray segments), and `@metrics.log_metrics` (EMF metrics + cold start). However, IAM Roles/policies are infrastructure permissions that must be configured separately with IaC (CloudFormation/CDK/Terraform), and Powertools does not create them.
 

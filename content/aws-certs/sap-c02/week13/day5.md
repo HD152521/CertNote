@@ -130,12 +130,12 @@ AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR�
 
 **문제 1.** "운영 부담 최소" + "EC2 → Fargate로 전환". 어느 기둥?
 
-A) Reliability
-B) Operational Excellence
+A) Operational Excellence
+B) Reliability
 C) Cost
 D) Sustainability
 
-**정답: B**
+**정답: A**
 해설: "운영 부담 최소"는 Operational Excellence의 직답 키워드. Managed 전환(EC2→Fargate, RDS→Aurora Serverless)은 모두 Ops 우선. 부수적으로 Cost·Sustainability도 개선되지만 1순위는 Ops.
 
 ---
@@ -154,36 +154,36 @@ D) Security
 
 **문제 3.** "DB 비밀번호를 30일마다 자동 변경하고 애플리케이션 중단 없이 갱신". 어느 도구 + 기둥?
 
-A) Reliability + RDS Multi-AZ
-B) Security + Secrets Manager 자동 로테이션
-C) Ops + Systems Manager Parameter Store
-D) Cost + IAM Role
+A) Security + Secrets Manager 자동 로테이션
+B) Reliability + RDS Multi-AZ
+C) Cost + IAM Role
+D) Ops + Systems Manager Parameter Store
 
-**정답: B**
+**정답: A**
 해설: Secrets Manager는 비밀번호 로테이션 Lambda를 자동 호출하고 RDS/Redshift/DocumentDB는 native 통합으로 무중단 갱신. Parameter Store는 로테이션 native 미지원.
 
 ---
 
 **문제 4.** "Graviton 전환으로 비용 30% 절감 + 전력 60% 절감 + 동급 성능". 어느 기둥 조합?
 
-A) Cost만
-B) Cost + Sustainability
-C) Performance만
-D) Reliability + Cost
+A) Performance만
+B) Cost만
+C) Reliability + Cost
+D) Cost + Sustainability
 
-**정답: B**
+**정답: D**
 해설: Graviton은 ARM Neoverse 기반으로 동급 x86 대비 가격·전력 모두 우위. Cost + Sustainability 두 기둥 동시 만족이 Pro 정답의 전형.
 
 ---
 
 **문제 5.** "DR 복구 절차를 분기마다 자동 검증". 어느 도구?
 
-A) AWS Backup의 정기 백업
-B) FIS(Fault Injection Simulator)로 production 장애 시뮬레이션
-C) Trusted Advisor의 정기 체크
-D) Config Rule
+A) FIS(Fault Injection Simulator)로 production 장애 시뮬레이션
+B) Trusted Advisor의 정기 체크
+C) Config Rule
+D) AWS Backup의 정기 백업
 
-**정답: B**
+**정답: A**
 해설: 복구 절차 "검증"의 핵심은 실제 장애를 주입해 시스템이 의도대로 복구되는지 확인. FIS는 EC2 종료·latency 주입·API throttling 등을 정기 실행. Backup은 단순 백업이지 복구 검증 아님.
 
 ---
@@ -202,36 +202,36 @@ D) Direct Connect
 
 **문제 7.** "탄소 배출량을 콘솔에서 월별 확인 + ESG 보고에 활용". 어느 도구?
 
-A) Trusted Advisor
-B) Customer Carbon Footprint Tool (CCFT)
-C) Compute Optimizer
-D) Sustainability Lens
+A) Compute Optimizer
+B) Sustainability Lens
+C) Trusted Advisor
+D) Customer Carbon Footprint Tool (CCFT)
 
-**정답: B**
+**정답: D**
 해설: CCFT는 AWS 사용으로 인한 Scope 1·2·3 탄소 배출을 월별로 보고. ESG 보고에 직접 사용 가능. Sustainability Lens는 아키텍처 가이드일 뿐 측정 도구 아님.
 
 ---
 
 **문제 8.** "어느 IAM 사용자가 어느 시각에 어느 API를 호출했는지 추적 + 변경 감사". 어느 도구?
 
-A) Config
-B) CloudTrail
-C) CloudWatch
-D) GuardDuty
+A) CloudTrail
+B) GuardDuty
+C) Config
+D) CloudWatch
 
-**정답: B**
+**정답: A**
 해설: CloudTrail은 모든 API 호출(콘솔·SDK·CLI)을 기록. Config는 리소스 구성 변경 추적(IAM API 호출 자체는 추적 안 함). 둘 다 Security 기둥이지만 "누가 호출"은 CloudTrail.
 
 ---
 
 **문제 9.** "다른 팀이 임의 인프라 생성 금지 + 승인된 템플릿만 사용 가능". 어느 도구?
 
-A) IAM Policy로 EC2 RunInstances 거부
-B) Service Catalog로 승인된 Product만 노출
-C) Config Rule로 비표준 리소스 자동 삭제
-D) SCP로 모든 EC2 거부
+A) Config Rule로 비표준 리소스 자동 삭제
+B) IAM Policy로 EC2 RunInstances 거부
+C) SCP로 모든 EC2 거부
+D) Service Catalog로 승인된 Product만 노출
 
-**정답: B**
+**정답: D**
 해설: Service Catalog는 IT 부서가 승인한 CloudFormation 템플릿을 Product로 등록 → 개발팀은 Service Catalog에서만 생성 가능. IAM/SCP는 너무 광범위, Config는 사후 탐지. Pro 정답은 거의 항상 "사전 통제 + 셀프서비스" 조합.
 
 ---

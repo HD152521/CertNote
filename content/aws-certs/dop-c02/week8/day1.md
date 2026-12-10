@@ -247,12 +247,12 @@ D) Stack Policy로 변경 차단
 
 **문제 2.** Cross-Stack에서 Export `prod-network-VpcId`가 다른 Stack의 ImportValue로 사용 중이다. 네트워크 Stack 업데이트로 VPC를 재생성(논리 ID 재사용, 물리 ID 변경)하려 할 때 일어나는 일은?
 
-A) 자동으로 의존 Stack까지 업데이트됨
-B) Export 값 변경 시도가 실패해 전체 Stack 업데이트 롤백
-C) Export가 자동 잠금 해제됨
-D) 변경 영향이 의존 Stack에 자동 전파
+A) 변경 영향이 의존 Stack에 자동 전파
+B) 자동으로 의존 Stack까지 업데이트됨
+C) Export 값 변경 시도가 실패해 전체 Stack 업데이트 롤백
+D) Export가 자동 잠금 해제됨
 
-**정답: B**
+**정답: C**
 
 해설: 사용 중인 Export의 값은 변경 불가. VPC 재생성은 Export 값(VpcId)을 바꾸므로 Stack 업데이트 자체가 실패한다. 의존 Stack에서 먼저 ImportValue를 제거(3단계 배포의 1단계) → 네트워크 Stack 업데이트 → 의존 Stack에 ImportValue 다시 추가 순으로 진행해야 한다. 2022년 게임사 12시간 prod 배포 마비 사례와 동일한 패턴. AWS Best Practices는 이런 경우 SSM Parameter Store 전환을 권장.
 
@@ -299,12 +299,12 @@ D) IAM 정책으로 RDS DeleteDBInstance 거부
 
 **문제 6.** ASG의 UpdatePolicy `AutoScalingRollingUpdate`에서 `WaitOnResourceSignals: true`의 효과는?
 
-A) ASG의 모든 인스턴스를 동시에 교체
-B) 각 배치 인스턴스가 cfn-signal로 정상 신호를 보낼 때까지 다음 배치 진행 보류 — 부팅 실패 인스턴스가 누적되는 것 방지
-C) 자동 롤백 비활성화
-D) IAM 권한 변경
+A) 자동 롤백 비활성화
+B) IAM 권한 변경
+C) ASG의 모든 인스턴스를 동시에 교체
+D) 각 배치 인스턴스가 cfn-signal로 정상 신호를 보낼 때까지 다음 배치 진행 보류 — 부팅 실패 인스턴스가 누적되는 것 방지
 
-**정답: B**
+**정답: D**
 
 해설: cfn-signal은 EC2 UserData에서 `/opt/aws/bin/cfn-signal --exit-code $?`로 호출되며 "정상 부팅 완료"를 알린다. 이게 없으면 ASG는 RUNNING 상태만 보고 다음 배치를 시작해 부팅 실패가 누적되며 서비스 전체가 죽을 수 있다. CreationPolicy.ResourceSignal.Timeout과 짝을 이뤄 안전한 점진 교체를 보장. RollingUpdate는 in-place 교체(개별 인스턴스), ReplacingUpdate는 ASG 단위 블루/그린이라는 차이도 시험 포인트.
 
@@ -313,11 +313,11 @@ D) IAM 권한 변경
 **문제 7.** CFN Drift Detection이 자동 수정을 제공하지 않는 이유로 가장 정확한 것은?
 
 A) 기술적 한계
-B) Drift는 긴급 패치일 수도 실수일 수도 있어 자동 복원이 더 큰 사고로 이어질 위험 — 감지/알림은 CFN, 자동 수정은 Config Rules의 Remediation Action으로 책임 분리
-C) AWS 정책상 금지
+B) AWS 정책상 금지
+C) Drift는 긴급 패치일 수도 실수일 수도 있어 자동 복원이 더 큰 사고로 이어질 위험 — 감지/알림은 CFN, 자동 수정은 Config Rules의 Remediation Action으로 책임 분리
 D) 비용 문제
 
-**정답: B**
+**정답: C**
 
 해설: 자동 수정이 인시던트 대응 중 진행되면 운영자가 손으로 적용한 긴급 패치를 되돌려 장애를 악화시킨다. 그래서 보수적 설계 — CFN은 감지만, Config Rules + SSM Automation Document로 명시적 자동화 정책을 등록한 경우만 자동 복원. 책임 분리(separation of concerns)와 안전성 우선 설계의 전형. CloudTrail로 변경 추적, Config로 평가, SSM Automation으로 복원의 3단 구성이 표준.
 

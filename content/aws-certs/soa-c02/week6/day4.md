@@ -515,36 +515,36 @@ D) Lambda 환경 변수 - 콘솔에서 수동으로 변경한다
 
 **문제 3.** AppConfig 배포 전 설정값의 JSON 구조가 올바른지 자동으로 검증하려 한다. 어떤 기능을 사용해야 하는가?
 
-A) CloudWatch Logs에서 에러 패턴을 모니터링한다
-B) Configuration Profile에 JSON Schema Validator를 추가한다. 스키마 불일치 시 배포가 시작되지 않는다
-C) Lambda 함수가 설정 변경을 감지하고 검증 로직을 실행한다
-D) S3 버킷 정책으로 잘못된 파일 업로드를 차단한다
+A) S3 버킷 정책으로 잘못된 파일 업로드를 차단한다
+B) Lambda 함수가 설정 변경을 감지하고 검증 로직을 실행한다
+C) CloudWatch Logs에서 에러 패턴을 모니터링한다
+D) Configuration Profile에 JSON Schema Validator를 추가한다. 스키마 불일치 시 배포가 시작되지 않는다
 
-**정답: B**
+**정답: D**
 해설: AppConfig Configuration Profile의 Validator 기능이다. `JSON_SCHEMA` 타입 Validator를 추가하면, 배포 전 설정 내용이 스키마와 일치하는지 자동으로 검증한다. 불일치 시 배포가 시작되지 않는다. 비즈니스 로직 검증이 필요하면 `LAMBDA` 타입 Validator를 추가로 사용할 수 있다. 두 종류를 동시에 적용할 수 있다.
 
 ---
 
 **문제 4.** AppConfig 배포에서 `FinalBakeTimeInMinutes: 10`을 설정했다. `AllAtOnce` 전략으로 배포했을 때 동작은?
 
-A) 10분 동안 0%에서 시작해 100%까지 점진적으로 적용된다
-B) 즉시 100%에 설정이 적용되고, 이후 10분 동안 CloudWatch Alarm을 모니터링한다. 알람 발생 시 자동 롤백된다
-C) 10분 후에 배포가 시작된다
-D) 10분마다 배포 상태를 체크한다
+A) 10분 후에 배포가 시작된다
+B) 10분 동안 0%에서 시작해 100%까지 점진적으로 적용된다
+C) 10분마다 배포 상태를 체크한다
+D) 즉시 100%에 설정이 적용되고, 이후 10분 동안 CloudWatch Alarm을 모니터링한다. 알람 발생 시 자동 롤백된다
 
-**정답: B**
+**정답: D**
 해설: `FinalBakeTimeInMinutes`는 배포가 100%에 도달한 후 추가로 모니터링하는 시간이다. `AllAtOnce` 전략은 즉시 100%에 설정을 적용하지만, FinalBakeTime이 있으면 그 시간 동안 Alarm Monitor를 감시한다. FinalBakeTime 중 알람 발생 → 자동 롤백, 정상 → `COMPLETE` 상태 확정. 따라서 `AllAtOnce` + `FinalBakeTimeInMinutes: 10`은 "즉시 배포 + 10분 감시"이다.
 
 ---
 
 **문제 5.** 개발팀이 Service Catalog에서 "Standard Web Stack" 제품을 프로비저닝하려 한다. 개발자의 IAM 권한에는 EC2, RDS 생성 권한이 없다. 어떻게 프로비저닝이 가능한가?
 
-A) 개발자에게 임시로 EC2, RDS 권한을 부여한다
-B) Service Catalog가 Launch Constraint에 지정된 IAM Role을 Assume해 CloudFormation을 실행한다. 개발자 권한이 아닌 Launch Role 권한으로 실제 리소스가 생성된다
-C) Service Catalog가 관리자 계정으로 자동 전환한다
-D) CloudFormation이 개발자를 대신해 권한을 자동으로 확장한다
+A) Service Catalog가 Launch Constraint에 지정된 IAM Role을 Assume해 CloudFormation을 실행한다. 개발자 권한이 아닌 Launch Role 권한으로 실제 리소스가 생성된다
+B) 개발자에게 임시로 EC2, RDS 권한을 부여한다
+C) CloudFormation이 개발자를 대신해 권한을 자동으로 확장한다
+D) Service Catalog가 관리자 계정으로 자동 전환한다
 
-**정답: B**
+**정답: A**
 해설: Launch Constraint의 핵심 동작이다. 개발자가 Service Catalog에서 "Provision Product"를 클릭하면, Service Catalog는 개발자 IAM Role이 아니라 Launch Constraint에 지정된 Launch Role을 Assume해 CloudFormation을 실행한다. CloudFormation이 생성하는 리소스는 Launch Role의 권한으로 만들어진다. 개발자는 EC2, RDS 권한이 없어도 표준 패키지를 프로비저닝할 수 있고, 표준 패키지 이외의 리소스는 만들 수 없다.
 
 ---

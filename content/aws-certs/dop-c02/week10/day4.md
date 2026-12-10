@@ -207,11 +207,11 @@ D) Lambda Insights
 **문제 6.** 서버 메트릭(CPU·지연)은 정상인데 특정 국가 사용자만 "느리다"고 한다. 진단 조합은?
 
 A) 서버 CPU를 더 모니터링
-B) RUM 지역별 분리 + Internet Monitor로 ISP·인터넷 경로 도달성 + 해당 지역 Synthetics Canary
-C) Lambda 메모리 증설
+B) Lambda 메모리 증설
+C) RUM 지역별 분리 + Internet Monitor로 ISP·인터넷 경로 도달성 + 해당 지역 Synthetics Canary
 D) retention 단축
 
-**정답: B**
+**정답: C**
 
 해설: 서버는 정상인데 특정 지역만 느린 건 애플리케이션 밖(네트워크 경로·CDN·DNS) 문제일 가능성이 높다. RUM 지역별 데이터로 어느 환경이 느린지 실측하고, Internet Monitor로 그 지역 ISP·경로 도달성 문제를 확인하며, 해당 리전에서 Synthetics Canary로 외부 재현한다. 사용자가 느낄 때는 시스템 메트릭이 아니라 사용자·네트워크 관점 도구로 봐야 한다.
 

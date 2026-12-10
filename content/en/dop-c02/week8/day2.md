@@ -252,12 +252,12 @@ Explanation: A service-linked role (SLR) is an AWS managed role that can be dele
 
 **Question 4.** What is the key reason to register a delegated administrator?
 
-A) Cost savings
-B) Minimize everyday use of the management account to shrink the blast radius in a compromise — the top recommendation of the AWS Well-Architected Security Pillar
+A) Enables automatic IAM rotation
+B) Cost savings
 C) Region expansion becomes possible
-D) Enables automatic IAM rotation
+D) Minimize everyday use of the management account to shrink the blast radius in a compromise — the top recommendation of the AWS Well-Architected Security Pillar
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The management account is a single point of risk with absolute authority over all member accounts. The standard is to minimize human logins and delegate everyday operations to the tooling/security accounts. The same pattern applies to GuardDuty, Config, Security Hub, and Access Analyzer. Control Tower enforces this pattern by automatically setting the Audit/Log Archive accounts as delegated administrators. It prevents cases like the 2019 root credential loss incident.
 

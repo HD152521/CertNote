@@ -294,84 +294,84 @@ DDoS 완화 계층. Layer 3 (Network): IP Spoofing, ICMP flood → Shield가 처
 
 **문제 1.** CloudFront에서 S3 Private 버킷(SSE-KMS 암호화)의 콘텐츠를 서빙하려 한다. 현재 OAI를 쓰는데 KMS 버킷에서 AccessDenied가 발생한다. 어떻게 해결하는가?
 
-A) S3 버킷 암호화를 SSE-S3로 변경
-B) OAI 대신 OAC로 전환 (SigV4 지원)
+A) OAI 대신 OAC로 전환 (SigV4 지원)
+B) Lambda@Edge로 KMS 복호화 처리
 C) CloudFront에 KMS 권한 IAM Role 연결
-D) Lambda@Edge로 KMS 복호화 처리
+D) S3 버킷 암호화를 SSE-S3로 변경
 
-**정답: B**
+**정답: A**
 해설: OAI는 SigV4를 지원하지 않아 SSE-KMS 버킷에 접근 시 AccessDenied가 발생한다. OAC는 SigV4로 S3 요청에 서명하므로 KMS 버킷에 완전히 동작한다. OAC로 전환하고 S3 Bucket Policy에서 CloudFront Service Principal + SourceArn 조건을 설정한다.
 
 ---
 
 **문제 2.** 글로벌 미디어 스트리밍 서비스가 Origin 서버 부하를 줄이고 싶다. 전 세계 400개 PoP의 Cache Miss가 모두 Origin으로 직접 오는 것이 문제다. 가장 효과적인 해결책은?
 
-A) CloudFront TTL을 높인다
-B) Origin Shield를 활성화한다
-C) Lambda@Edge를 Origin Request에 추가한다
-D) WAF로 과도한 요청을 차단한다
+A) Origin Shield를 활성화한다
+B) WAF로 과도한 요청을 차단한다
+C) CloudFront TTL을 높인다
+D) Lambda@Edge를 Origin Request에 추가한다
 
-**정답: B**
+**정답: A**
 해설: Origin Shield는 Regional Edge Cache와 Origin 사이에 추가 캐시 계층을 놓아 400개 PoP의 Cache Miss를 한 리전의 Origin Shield에서 흡수한다. Origin 부하를 최대 99% 감소시킨다. TTL 높이기는 캐시 효율을 높이지만 신선도 문제가 생길 수 있다.
 
 ---
 
 **문제 3.** URL 재작성(SPA 라우팅)과 보안 헤더 추가를 CloudFront에서 처리해야 한다. 요청이 초당 수백만이라 비용이 중요하다. 가장 비용 효율적인 방법은?
 
-A) Lambda@Edge (Origin Request)
-B) CloudFront Functions (Viewer Request/Response)
+A) API Gateway + Lambda
+B) Lambda@Edge (Origin Request)
 C) ALB Lambda Target
-D) API Gateway + Lambda
+D) CloudFront Functions (Viewer Request/Response)
 
-**정답: B**
+**정답: D**
 해설: CloudFront Functions는 1ms 미만 실행 + 100만 호출당 $0.10으로 Lambda@Edge($0.60+)보다 6배 저렴하다. URL 재작성과 헤더 조작은 CloudFront Functions의 전형적인 사용 케이스. Lambda@Edge는 외부 API 호출이나 복잡한 로직이 필요할 때 쓴다.
 
 ---
 
 **문제 4.** 유료 비디오 스트리밍 서비스가 HLS(HTTP Live Streaming)로 콘텐츠를 제공한다. 각 HLS 세그먼트(.ts 파일)는 수백 개이며, 구독 사용자에게만 접근을 허용하고 싶다. 가장 적합한 방법은?
 
-A) 각 .ts 파일에 Signed URL 발급
-B) Signed Cookies 발급 (로그인 시 1회)
+A) Signed Cookies 발급 (로그인 시 1회)
+B) S3 버킷 퍼블릭으로 열고 Lambda로 인증
 C) CloudFront Functions로 인증 처리
-D) S3 버킷 퍼블릭으로 열고 Lambda로 인증
+D) 각 .ts 파일에 Signed URL 발급
 
-**정답: B**
+**정답: A**
 해설: HLS 스트리밍은 수백 개의 .ts 세그먼트 파일 요청이 발생한다. 각 파일에 Signed URL을 발급하는 것은 서버 부하와 복잡도가 매우 높다. Signed Cookies는 로그인 시 한 번 발급하면 쿠키가 모든 세그먼트 요청에 자동 포함되어 효율적이다.
 
 ---
 
 **문제 5.** 결제 폼의 신용카드 번호 필드가 CloudFront를 통과할 때 추가 암호화가 필요하다. HTTPS만으로는 CloudFront 엣지에서 복호화되므로 End-to-End 보호가 안 된다고 보안팀이 요구했다. 어떤 기능을 사용하는가?
 
-A) HTTPS Certificate Manager
-B) Field-Level Encryption
+A) S3 Server-Side Encryption
+B) HTTPS Certificate Manager
 C) WAF SQL Injection 규칙
-D) S3 Server-Side Encryption
+D) Field-Level Encryption
 
-**정답: B**
+**정답: D**
 해설: Field-Level Encryption은 CloudFront Edge에서 특정 폼 필드를 RSA 공개키로 추가 암호화해, Origin까지 암호화된 채로 전달한다. 오직 개인키를 가진 결제 서비스만 복호화 가능하여 End-to-End 보호를 제공한다. PCI-DSS 요건을 충족하는 AWS 표준 패턴이다.
 
 ---
 
 **문제 6.** CloudFront에서 A/B 테스트를 구현하려 한다. 사용자의 쿠키 값에 따라 버전 A 또는 B의 Origin으로 분기해야 하고, 외부 실험 서비스 API를 호출해야 한다. 어떤 컴퓨팅 옵션이 적합한가?
 
-A) CloudFront Functions (Viewer Request)
-B) Lambda@Edge (Origin Request)
+A) Lambda@Edge (Origin Request)
+B) CloudFront Functions (Viewer Request)
 C) CloudFront Functions (Origin Request)
 D) AWS Step Functions
 
-**정답: B**
+**정답: A**
 해설: 외부 API 호출은 CloudFront Functions에서 불가능(네트워크 호출 금지). Lambda@Edge는 Origin Request 이벤트에서 외부 API 호출이 가능하고, 쿠키 기반으로 Origin을 동적으로 변경할 수 있다. CloudFront Functions는 1ms 제한과 네트워크 호출 불가로 이 케이스에 부적합.
 
 ---
 
 **문제 7.** 한 SaaS 회사가 us-east-1 ALB와 eu-west-1 ALB를 Origin으로 하는 CloudFront를 운영 중이다. us-east-1 ALB가 5xx 오류를 반환할 때 자동으로 eu-west-1으로 페일오버되어야 한다. 어떤 구성이 필요한가?
 
-A) Route 53 Failover 라우팅만 사용
-B) CloudFront Origin Group (Primary: us-east-1 ALB, Secondary: eu-west-1 ALB)
+A) CloudFront Origin Group (Primary: us-east-1 ALB, Secondary: eu-west-1 ALB)
+B) CloudFront + Route 53 Health Check 조합
 C) Lambda@Edge로 오류 감지 후 Origin 변경
-D) CloudFront + Route 53 Health Check 조합
+D) Route 53 Failover 라우팅만 사용
 
-**정답: B**
+**정답: A**
 해설: CloudFront Origin Group은 Primary Origin에서 5xx 응답 시 자동으로 Secondary Origin으로 재시도하는 Origin Failover 기능이다. HTTP 응답 코드 기반으로 즉각 전환되어 DNS TTL 지연 없이 동작한다.
 
 ---

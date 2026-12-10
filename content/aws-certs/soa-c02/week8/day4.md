@@ -242,12 +242,12 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
 **문제 1.** 회사가 20개 VPC + 온프레미스 데이터센터를 통합 네트워크로 운영하려 한다. 가장 효율적인 도구는?
 
-A) VPC Peering으로 모든 쌍 직접 연결 (190개 피어링)
-B) Transit Gateway 중앙 허브 + VPN 또는 Direct Connect로 온프레미스 연결
+A) Direct Connect만 사용
+B) VPC Peering으로 모든 쌍 직접 연결 (190개 피어링)
 C) VPN을 VPC마다 별도 설치
-D) Direct Connect만 사용
+D) Transit Gateway 중앙 허브 + VPN 또는 Direct Connect로 온프레미스 연결
 
-**정답: B**
+**정답: D**
 
 해설: 20×19/2 = 190개 VPC Peering은 관리 지옥이다. 새 VPC 추가 = 기존 20개와 모두 새 피어링. TGW가 hub-and-spoke로 20개 attachment만 관리하면 끝나고, transitive 라우팅으로 모든 VPC가 서로 도달 가능하다. Route Table 분리로 "prod-dev 격리" 같은 정책도 hub에서 일원화. 온프레미스는 VPN attachment(즉시·저렴) 또는 Direct Connect Gateway attachment(일관·대량)로 같은 TGW에 붙인다. AT&T가 1970년대 전국 전화망을 mesh에서 hub-and-spoke로 전환한 것과 같은 발상.
 
@@ -255,12 +255,12 @@ D) Direct Connect만 사용
 
 **문제 2.** 회사가 온프레미스 데이터센터와 AWS 간 일관된 10Gbps 대역폭과 낮은 지연(<5ms)을 요구한다. VPN으론 부족하다면?
 
-A) VPN을 여러 개 ECMP로 묶기
-B) Direct Connect (10G Dedicated Connection 또는 Hosted Connection)
-C) Internet Gateway 대역폭 증설
-D) Multi-Region
+A) Multi-Region
+B) VPN을 여러 개 ECMP로 묶기
+C) Direct Connect (10G Dedicated Connection 또는 Hosted Connection)
+D) Internet Gateway 대역폭 증설
 
-**정답: B**
+**정답: C**
 
 해설: VPN은 단일 터널이 약 1.25Gbps 한계이고 인터넷 경유라 지연이 변동적이다. ECMP로 여러 터널 묶어도 10Gbps 일관 대역폭과 낮은 지연 SLA를 보장하긴 어렵다. Direct Connect가 정확한 답 — 전용 광케이블이라 대역폭과 지연이 일관되고, 1G/10G/100G 옵션. 다만 설치가 수 주~수 개월 걸리고 비싸므로 즉시성 요구가 있다면 임시로 VPN을 쓰고 DX 설치를 병행하는 게 운영 패턴.
 
@@ -268,12 +268,12 @@ D) Multi-Region
 
 **문제 3.** Multi-Region 환경에서 사용자에게 가장 빠른(지연 최소) 리전으로 자동 라우팅하려 한다. 어떤 Route 53 정책?
 
-A) Weighted
-B) Latency-based Routing
-C) Geolocation
-D) Failover
+A) Latency-based Routing
+B) Geolocation
+C) Failover
+D) Weighted
 
-**정답: B**
+**정답: A**
 
 해설: Latency-based는 AWS가 측정한 실제 네트워크 지연이 최소인 리전을 응답한다. 사용자가 한국에 있어도 그 시점에 우연히 도쿄 리전의 지연이 더 낮으면 도쿄로 보낸다 — **성능 최적화**가 목적. Geolocation은 사용자 국가/대륙 기준이라 지연과 무관할 수 있다(한국 사용자는 항상 한국 리전, 한국 리전이 일시 느려도 그대로). Geolocation은 규제·로컬라이제이션용(예: "EU 사용자는 무조건 EU 리전"). 비슷해 보이는 두 정책의 의도 차이를 정확히 알아야 한다.
 
@@ -281,12 +281,12 @@ D) Failover
 
 **문제 4.** Primary 리전 ALB가 다운되면 Secondary 리전 ALB로 자동 전환되게 하려면?
 
-A) Latency-based Routing
-B) Failover Routing + Health Check (Primary record에 Health Check 부착)
-C) Weighted Routing
-D) Simple Routing + 수동 변경
+A) Weighted Routing
+B) Simple Routing + 수동 변경
+C) Latency-based Routing
+D) Failover Routing + Health Check (Primary record에 Health Check 부착)
 
-**정답: B**
+**정답: D**
 
 해설: Failover Routing의 정확한 사용 사례. Primary record에 Health Check를 붙이면 Health가 정상일 때 Primary 응답, 비정상이면 Secondary 응답. TTL을 60초 이하로 짧게 설정해야 빠른 페일오버(기본 300초면 5분 캐싱). 일부 ISP가 RFC 2181을 위반해 TTL을 무시하고 더 캐싱하는 함정도 있어서 "즉시 100% 페일오버"는 아니라는 점도 알아둬야 — 더 엄격한 RTO엔 Global Accelerator(BGP Anycast로 1-2초 페일오버)가 답.
 
@@ -307,10 +307,10 @@ D) Latency
 
 **문제 6.** Direct Connect를 사용 중인데 회선 장애에 대비해 가용성을 높이려 한다. AWS 권장 패턴은?
 
-A) DX 회선 1개 + 충분히 큰 대역폭
-B) 같은 location에 DX 회선 2개
+A) Multi-Region
+B) DX 회선 1개 + 충분히 큰 대역폭
 C) **다른 location에 DX 회선 2개** (또는 DX + VPN backup의 Hybrid)
-D) Multi-Region
+D) 같은 location에 DX 회선 2개
 
 **정답: C**
 
@@ -320,12 +320,12 @@ D) Multi-Region
 
 **문제 7.** 온프레미스 서버가 VPC의 사설 ALB 도메인(`internal.example.com`)을 resolve할 수 있게 하려면?
 
-A) VPC Peering
-B) Route 53 Resolver Inbound Endpoint + 온프레미스 DNS의 conditional forwarder 설정
-C) Public Hosted Zone에 등록
-D) Direct Connect만 있으면 충분
+A) Route 53 Resolver Inbound Endpoint + 온프레미스 DNS의 conditional forwarder 설정
+B) Public Hosted Zone에 등록
+C) Direct Connect만 있으면 충분
+D) VPC Peering
 
-**정답: B**
+**정답: A**
 
 해설: 하이브리드 DNS의 표준 구성. VPC의 Private Hosted Zone(`internal.example.com`)은 VPC 내부에서만 resolve 가능 — 온프레미스 서버는 기본적으로 못 본다. **Route 53 Resolver Inbound Endpoint**가 VPC 안에 ENI 2개(다른 AZ)를 만들어 사설 IP를 노출하고, 온프레미스 DNS 서버가 `internal.example.com` query를 그 IP로 conditional forward하면 VPC 내부 Private Hosted Zone resolve가 가능해진다. 반대 방향(VPC → 온프레미스 DNS)은 Outbound Endpoint. 시험에서 "온프레미스에서 VPC 내부 도메인을 어떻게"가 나오면 Inbound가 답.
 

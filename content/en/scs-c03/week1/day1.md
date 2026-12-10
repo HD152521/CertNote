@@ -384,48 +384,48 @@ The Shared Responsibility Model is not a fixed table but a **boundary line that 
 
 **Question 1.** A company is using Amazon RDS for PostgreSQL. Under the shared responsibility model, which of the following is **AWS's responsibility**?
 
-A) Classifying the PII stored in the database and deciding whether to enable encryption  
-B) Configuring database user accounts and IAM authentication policies  
-C) Applying security patches to the database engine  
-D) Restricting access to the DB port with a security group  
+A) Applying security patches to the database engine  
+B) Restricting access to the DB port with a security group  
+C) Classifying the PII stored in the database and deciding whether to enable encryption  
+D) Configuring database user accounts and IAM authentication policies  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: RDS is a managed (PaaS) service, so AWS is responsible for patching the engine and the OS (the customer only manages the maintenance window). Data classification, whether encryption is enabled, DB users and IAM authentication, and security group settings are all customer responsibilities "in the cloud." The key point is that responsibility for data and access control never transfers to AWS, no matter the service type.
 
 ---
 
 **Question 2.** Which of the following is **not** a preventive control?
 
-A) Using an SCP to deny EC2 launches outside a specific Region  
+A) Using a security group to allow inbound traffic on 443 only  
 B) Using a KMS key policy to allow decryption only from specific accounts  
-C) Using GuardDuty to detect anomalous API call patterns  
-D) Using a security group to allow inbound traffic on 443 only  
+C) Using an SCP to deny EC2 launches outside a specific Region  
+D) Using GuardDuty to detect anomalous API call patterns  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: GuardDuty is a detective control that notices threats that have already happened (or are in progress). SCPs, KMS key policies, and security groups are all preventive controls that block an action before it occurs. The distinction — detection does not stop an incident, it only notices one — is the heart of control-type classification, and when the exam asks for "the way to stop the incident first," the answer is a preventive control.
 
 ---
 
 **Question 3.** Which combination correctly pairs the highest-weighted SCS-C03 domain with the topics it covers?
 
-A) Infrastructure Security — network perimeter defense such as VPC, security groups, and WAF  
-B) Identity and Access Management — IAM policy evaluation, federation, and least privilege  
-C) Data Protection — organizational governance with Organizations SCPs  
-D) Detection — testing incident response plans and validating breach scope and impact  
+A) Data Protection — organizational governance with Organizations SCPs  
+B) Detection — testing incident response plans and validating breach scope and impact  
+C) Identity and Access Management — IAM policy evaluation, federation, and least privilege  
+D) Infrastructure Security — network perimeter defense such as VPC, security groups, and WAF  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: In SCS-C03 the highest-weighted domain is Identity and Access Management (20%), covering IAM policy evaluation, STS, Identity Center, federation, and least privilege. Infrastructure Security pairs correctly with its topic, but its weight is 18%; it is a trap for anyone remembering SCS-C02, where it was the top domain at 20%. SCPs belong to Security Foundations and Governance, and testing IR plans and validating scope and impact belong to Incident Response — so the remaining options mismatch the domain and the topic.
 
 ---
 
 **Question 4.** When operating GuardDuty and Security Hub in a multi-account environment, which is the most appropriate AWS best practice?
 
-A) Operate GuardDuty and Security Hub directly from the management account  
-B) Have each workload account enable and manage GuardDuty independently  
-C) Designate a separate Security Tooling account as the delegated administrator and aggregate across the whole organization  
+A) Designate a separate Security Tooling account as the delegated administrator and aggregate across the whole organization  
+B) Operate GuardDuty and Security Hub directly from the management account  
+C) Have each workload account enable and manage GuardDuty independently  
 D) Operate GuardDuty from the Log Archive account so that logs and detection live in one place  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: GuardDuty, Security Hub, Macie, and Config all support the delegated administrator pattern, and delegating to a dedicated Security Tooling account is the best practice. The management account should handle only billing and organization management so that the blast radius stays small, and running detection per workload account fragments visibility. The Log Archive account is reserved for immutable log storage, so security operations tooling does not belong there.
 
 ---

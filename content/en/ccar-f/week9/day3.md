@@ -60,22 +60,22 @@ Explanation: Organization-enforced settings apply to every user in that organiza
 
 **Question 2.** Which statement most accurately describes the relationship between allow/deny rules and permission modes?
 
-A) If you set the permission mode strictly, deny rules are not needed  
-B) Block actions that must never happen first with deny rules, then adjust the approval frequency for the remaining actions with the permission mode  
+A) Block actions that must never happen first with deny rules, then adjust the approval frequency for the remaining actions with the permission mode  
+B) Deny rules apply only to read actions  
 C) The two mechanisms are exactly the same feature, so you only need to set one  
-D) Deny rules apply only to read actions  
+D) If you set the permission mode strictly, deny rules are not needed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Deny rules and permission modes are different layers. They are used together: irreversible actions are reliably blocked with deny rules, and the approval frequency for other actions is adjusted with the permission mode.
 
 ---
 
 **Question 3.** Which of the following is an action that is appropriate to block by default with a deny rule?
 
-A) Read-only file exploration  
-B) Irreversible deletion or forced overwrite  
-C) A lookup inside a directory that has already been approved  
+A) A lookup inside a directory that has already been approved  
+B) Read-only file exploration  
+C) Irreversible deletion or forced overwrite  
 D) Asking the model for a summary  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Even when a person approves each time, mistakes can happen with irreversible actions, so it is safer to deny them by default and allow them explicitly only when needed.

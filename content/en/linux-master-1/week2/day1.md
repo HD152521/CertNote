@@ -314,24 +314,24 @@ Explanation: `..` means the parent directory (`/home/user`), and going into `pho
 
 **Question 5.** Which option of the `cp` command copies while preserving permissions, owner, and timestamps as they are?
 
-A) `-r`
-B) `-i`
-C) `-p`
-D) `-u`
+A) `-i`
+B) `-r`
+C) `-u`
+D) `-p`
 
-**Answer: C**
+**Answer: D**
 Explanation: `-p` (preserve) preserves the attributes of the original (permissions, owner, timestamps). `-r` is recursive copy, `-i` is confirmation before overwriting, and `-u` copies only when the source is newer.
 
 ---
 
 **Question 6.** Which command can most accurately tell you whether something is a shell builtin or an external command?
 
-A) `which`
-B) `whereis`
-C) `locate`
-D) `type`
+A) `locate`
+B) `which`
+C) `type`
+D) `whereis`
 
-**Answer: D**
+**Answer: C**
 Explanation: `type` precisely tells you whether a command is a shell builtin, an external file, or an alias. `which` finds only executables in PATH and may miss builtins, `whereis` handles the binary/manual/source locations, and `locate` is for file searching.
 
 ---

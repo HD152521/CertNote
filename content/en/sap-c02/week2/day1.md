@@ -179,23 +179,23 @@ This threefold vision is the starting point of the governance domain (SAP-C03 Do
 **Question 1.** A fintech company needs PCI-DSS certification and wants to isolate payment workloads. What problem occurs if they keep payment, HR, and logistics workloads in the same AWS account and separate them only with IAM Roles?
 
 A) EBS snapshot costs per account roughly double, increasing monthly billing
-B) Audit scope expands to entire account, causing PCI certification cost explosion
+B) IAM User quota depletes quickly proportional to cardholder data volume
 C) RDS Multi-AZ configuration is prohibited for accounts with PCI workloads
-D) IAM User quota depletes quickly proportional to cardholder data volume
+D) Audit scope expands to entire account, causing PCI certification cost explosion
 
-**Answer: B**
+**Answer: D**
 Explanation: PCI-DSS considers any system touching cardholder data in audit scope. Mixing PCI and non-PCI in one account makes entire account subject to audit, exploding cost/time. Separate accounts mean only that account needs audit. Same principle applies to HIPAA, SOX. Trade-off: account separation ops burden < audit savings.
 
 ---
 
 **Question 2.** Which statement about Management accounts is correct?
 
-A) All workloads should be deployed to Management to centralize billing
+A) It's the billing master and workload deployment is forbidden by standard guideline
 B) SCP attached to Org root automatically applies strongly to Management
-C) It's the billing master and workload deployment is forbidden by standard guideline
-D) Same SCP inherited from Member accounts applies identically to Management
+C) Same SCP inherited from Member accounts applies identically to Management
+D) All workloads should be deployed to Management to centralize billing
 
-**Answer: C**
+**Answer: A**
 Explanation: Management is billing·Org-only. Workloads go to member accounts. SCP doesn't apply to Management (intentional). Compromise = all members at risk, so root MFA hardware token·email alias required.
 
 ---
@@ -203,23 +203,23 @@ Explanation: Management is billing·Org-only. Workloads go to member accounts. S
 **Question 3.** What's the biggest risk of keeping Prod and Dev in the same account?
 
 A) NAT Gateway·data transfer costs aggregate, increasing monthly billing
-B) Dev mistake affects Prod (blast radius)
-C) Dev/Prod permissions mix in one account, making IAM policy simplification difficult
-D) Same account prevents region-split deployment
+B) Dev/Prod permissions mix in one account, making IAM policy simplification difficult
+C) Same account prevents region-split deployment
+D) Dev mistake affects Prod (blast radius)
 
-**Answer: B**
+**Answer: D**
 Explanation: Account = strong isolation boundary. Netflix Chaos Engineering's blast radius concept. Dev/Prod in same account: IAM policy mistake lets Dev User reach Prod resource. Capital One breach core lesson also stems from account isolation gap.
 
 ---
 
 **Question 4.** To immutably store 100 accounts' CloudTrail logs in one place?
 
-A) Apply bucket policy + Versioning to each account S3 bucket individually
-B) Log Archive account + S3 Object Lock + Organization Trail
+A) Log Archive account + S3 Object Lock + Organization Trail
+B) Apply bucket policy + Versioning to each account S3 bucket individually
 C) Store in each account CloudWatch Logs with indefinite retention
 D) Leave logs and query directly with Athena as needed
 
-**Answer: B**
+**Answer: A**
 Explanation: Log Archive account + Object Lock (WORM, Write Once Read Many) is standard. Organization Trail, once enabled, auto-streams all member CloudTrail to same S3. Regulations like 21 CFR Part 11, SOX require log immutability.
 
 ---
@@ -228,68 +228,68 @@ Explanation: Log Archive account + Object Lock (WORM, Write Once Read Many) is s
 
 A) Map company org chart (Sales·Dev·HR) directly to OUs
 B) Split OUs by operation region (us/eu/apac)
-C) Group by common policy (SCP)
-D) Create OU per developer individual·team
+C) Create OU per developer individual·team
+D) Group by common policy (SCP)
 
-**Answer: C**
+**Answer: D**
 Explanation: OU groups accounts by common policy application. Copying org chart directly means almost no common SCP between OUs, making SCP pointless. SRA recommends Security/Infrastructure/Workloads/Sandbox.
 
 ---
 
 **Question 6.** Biggest benefit of Consolidated Billing?
 
-A) Security boundary between member accounts strengthens, blocking breach spread
-B) RI·Savings Plans sharing + volume discount pooling + single invoice
+A) Auto-triggered DR failover across all member accounts
+B) Security boundary between member accounts strengthens, blocking breach spread
 C) IAM policy unified across member accounts, simplifying permission management
-D) Auto-triggered DR failover across all member accounts
+D) RI·Savings Plans sharing + volume discount pooling + single invoice
 
-**Answer: B**
+**Answer: D**
 Explanation: All accounts' usage pooled → RI/SP share, tier discounts. CFO·accounting single invoice. Billing consolidation itself doesn't boost security (needs SCP/CT separately).
 
 ---
 
 **Question 7.** Design guideline for OU where developers freely experiment?
 
-A) Include in Workloads OU, apply identical Prod guardrails
-B) Sandbox OU + restrictive SCP (deny GPU·expensive instances) + AWS Budgets alert + auto-cleanup Lambda
+A) Sandbox OU + restrictive SCP (deny GPU·expensive instances) + AWS Budgets alert + auto-cleanup Lambda
+B) Include in Workloads OU, apply identical Prod guardrails
 C) Create experimental IAM User in Management, create resources directly
 D) Include in Security OU with logging·audit tools
 
-**Answer: B**
+**Answer: A**
 Explanation: Sandbox OU pattern — isolation + cost-control SCP + auto-cleanup. Monthly Lambda purging unused resources is standard. Developer experimentation recommended, but billing mustn't explode.
 
 ---
 
 **Question 8.** Global company operates in three regions: US, EU, APAC, each with separate regulation (GDPR, CCPA). OU design?
 
-A) Single OU for all accounts, apply SCP globally
-B) Region OUs (US/EU/APAC) + Prod/Non-Prod nesting per region
+A) Create OU per developer individual·team
+B) Single OU for all accounts, apply SCP globally
 C) Split OUs per microservice·application
-D) Create OU per developer individual·team
+D) Region OUs (US/EU/APAC) + Prod/Non-Prod nesting per region
 
-**Answer: B**
+**Answer: D**
 Explanation: Group by unit where common SCP applies. GDPR only on EU OU. CCPA only on US OU. Common PCI-DSS could be separate PCI OU. Same SCP scope = same OU.
 
 ---
 
 **Question 9.** Security team wants to test new SCP. Must not impact production. Recommended pattern?
 
-A) Attach directly to Production OU, monitor with CloudTrail, adjust
-B) PolicyStaging OU with 1 test account, attach and validate
-C) Dry-run SCP mode in Management account to preview impact
-D) Call IAM policy simulator Lambda to pre-simulate SCP effect
+A) PolicyStaging OU with 1 test account, attach and validate
+B) Dry-run SCP mode in Management account to preview impact
+C) Call IAM policy simulator Lambda to pre-simulate SCP effect
+D) Attach directly to Production OU, monitor with CloudTrail, adjust
 
-**Answer: B**
+**Answer: A**
 Explanation: PolicyStaging OU is standard. Combine with AWS Config Conformance Pack to validate SCP effect, then attach to main OU. SCP has no official dry-run mode, so staging OU is the real dry-run.
 
 ---
 
 **Question 10.** Company wants to auto-create accounts with Terraform and auto-apply baseline (VPC, IAM, CloudTrail). Best tool?
 
-A) Account Factory console, manually apply baseline
-B) AFT (Account Factory for Terraform)
-C) CfCT (Customizations for Control Tower, CloudFormation-based)
-D) StackSets alone to deploy baseline stacks to all accounts
+A) AFT (Account Factory for Terraform)
+B) StackSets alone to deploy baseline stacks to all accounts
+C) Account Factory console, manually apply baseline
+D) CfCT (Customizations for Control Tower, CloudFormation-based)
 
-**Answer: B**
+**Answer: A**
 Explanation: AFT aligns with Terraform GitOps flow. Per-account customization possible (network stub, extra IAM Role, tagging). CfCT is CloudFormation-based.

@@ -252,12 +252,12 @@ Explanation: SAP HANA needs multiple TB of RAM, so the X family (extreme memory 
 
 **Question 2.** There is a batch job that runs large-scale ML model training every night from 02:00 to 06:00. If training is interrupted, it can restart from the last checkpoint, and model weights are saved to S3. What is the cost-minimizing strategy?
 
-A) On-Demand p4d.24xlarge
-B) Spot p4d.24xlarge + EventBridge interruption handler
-C) Reserved p4d.24xlarge, 1 year
-D) Savings Plans Compute + p4d.24xlarge On-Demand
+A) Reserved p4d.24xlarge, 1 year
+B) Savings Plans Compute + p4d.24xlarge On-Demand
+C) On-Demand p4d.24xlarge
+D) Spot p4d.24xlarge + EventBridge interruption handler
 
-**Answer: B**
+**Answer: D**
 Explanation: Checkpoint saving allows restart after interruption, so Spot interruptions are tolerable. p4d.24xlarge Spot can save up to 70% versus On-Demand. Use EventBridge to catch the `EC2 Spot Instance Interruption Warning` event, save the last checkpoint, and shut down gracefully. RI or SP would waste the other 20 hours of cost on a workload used only 4 hours each night. Spot + checkpoint is the standard cost-optimization pattern for ML training.
 
 ---
@@ -276,12 +276,12 @@ Explanation: A Spread Placement Group has a limit of 7 per AZ and can't accommod
 
 **Question 4.** A startup wants to minimize cost over a 3-year commitment while keeping open the possibility of changing the instance family or moving to another region later. What is the most suitable purchase option?
 
-A) Standard Reserved Instance, 3-year All Upfront
-B) Convertible Reserved Instance, 3-year
-C) Compute Savings Plans, 3-year
-D) EC2 Instance Savings Plans, 3-year
+A) Convertible Reserved Instance, 3-year
+B) EC2 Instance Savings Plans, 3-year
+C) Standard Reserved Instance, 3-year All Upfront
+D) Compute Savings Plans, 3-year
 
-**Answer: C**
+**Answer: D**
 Explanation: Compute Savings Plans provide the highest flexibility, letting you freely change EC2 family, instance size, region, OS, and tenancy. The discount is ~66%, lower than Standard RI (~72%), but it's the only choice that meets the "may change family and region" requirement. EC2 Instance SP fixes region and family, and Convertible RI can only be exchanged for equal-or-higher types, limiting flexibility.
 
 ---
@@ -289,11 +289,11 @@ Explanation: Compute Savings Plans provide the highest flexibility, letting you 
 **Question 5.** c6i.4xlarge On-Demand costs $0.68 per hour. If you buy a 3-year All Upfront Standard RI whose equivalent hourly cost is $0.20, how many months is the break-even point? (RI total cost = $0.20 × 24 × 365 × 3 = $5,256)
 
 A) About 6 months
-B) About 13 months
+B) About 24 months
 C) About 18 months
-D) About 24 months
+D) About 13 months
 
-**Answer: B**
+**Answer: D**
 Explanation: If the RI upfront cost is $5,256, the difference between the monthly On-Demand cost ($0.68 × 24 × 30 = $489.6/month) and the RI monthly equivalent ($0.20 × 24 × 30 = $144/month) is $345.6/month. The break-even isn't $5,256 / $345.6 ≈ 15 months — because the RI is prepaid, cumulative savings actually recover the upfront cost at around 12-13 months. As a rule, if the same workload is certain for over a year, RI wins; otherwise Savings Plans or On-Demand is wiser.
 
 ---

@@ -318,12 +318,12 @@ Pattern's three core elements: ① `attribute_not_exists` creates lock only abse
 
 **Question 1.** What are the maximum number of items and the cost of DynamoDB TransactWriteItems?
 
-A) Up to 25 items, 1x WCU
-B) Up to 100 items, 2x WCU
-C) Up to 25 items, 2x WCU
-D) Up to 100 items, 1x WCU
+A) Up to 100 items, 2x WCU
+B) Up to 25 items, 1x WCU
+C) Up to 100 items, 1x WCU
+D) Up to 25 items, 2x WCU
 
-**Answer: B**
+**Answer: A**
 Explanation: TransactWriteItems can process up to 100 items (or 4 MB) in one transaction. The cost consumes 2x the WCU of a standard write — because a two-phase commit (Prepare + Commit) is required. It was expanded to 100 starting in 2023 (previously 25). BatchWriteItem has a 25-item limit and costs 1x WCU, but has no atomicity.
 
 ---
@@ -354,12 +354,12 @@ Explanation: A (correct) — TTL deletion does not consume WCUs, so it is cost-e
 
 **Question 4.** What is the correct handling when ConditionalCheckFailedException occurs in Optimistic Locking?
 
-A) Ignore the error and continue
-B) Re-read the latest data, reapply the business logic, and retry
+A) Re-read the latest data, reapply the business logic, and retry
+B) Recreate the table
 C) Switch to a transaction
-D) Recreate the table
+D) Ignore the error and continue
 
-**Answer: B**
+**Answer: A**
 Explanation: ConditionalCheckFailedException means the version numbers did not match, so another process modified the item first. The correct handling is to re-read the latest data (GetItem), apply your changes to the new version, and retry. When implementing this retry logic, include a maximum retry count and exponential backoff. Ignoring the error causes data loss, and infinite retries can cause livelock.
 
 ---
@@ -378,24 +378,24 @@ Explanation: Inventory reduction and order creation must be atomic. Separate API
 
 **Question 6.** Why is a TTL attribute also set when implementing a distributed lock?
 
-A) To identify the lock owner
-B) So that the lock is released automatically when the lock-holding process terminates abnormally
-C) To speed up lock acquisition
+A) So that the lock is released automatically when the lock-holding process terminates abnormally
+B) To speed up lock acquisition
+C) To identify the lock owner
 D) To reduce WCU cost
 
-**Answer: B**
+**Answer: A**
 Explanation: The biggest risk of a distributed lock is the case where the lock holder crashes or cannot release the lock because of a network partition. If a TTL is set, even if the lock holder disappears, DynamoDB automatically deletes the item after the TTL expires so that another process can acquire the lock. However, since TTL deletion is asynchronous (0 to 48 hours), the lock TTL must be set sufficiently shorter than the time required by the business requirements.
 
 ---
 
 **Question 7.** What is the role of `ClientRequestToken` in DynamoDB TransactWriteItems?
 
-A) It sets the transaction priority
-B) It guarantees idempotency so that a transaction is not executed twice when retried with the same token (valid for 10 minutes)
-C) It pins the transaction to a specific partition
-D) It sets the transaction isolation level
+A) It pins the transaction to a specific partition
+B) It sets the transaction priority
+C) It sets the transaction isolation level
+D) It guarantees idempotency so that a transaction is not executed twice when retried with the same token (valid for 10 minutes)
 
-**Answer: B**
+**Answer: D**
 Explanation: `ClientRequestToken` is a transaction idempotency token. When you do not receive the transaction response due to a network error, retrying with the same token makes DynamoDB return the previous result as is and not execute the transaction again. The token is typically generated as a UUID and derived from a request ID or order ID. If you retry with the same token after the 10-minute validity window, it is processed as a new transaction.
 
 ---

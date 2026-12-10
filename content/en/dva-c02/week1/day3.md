@@ -198,36 +198,36 @@ Explanation: The credentials a Lambda function receives automatically via an IMD
 {"Principal": {"Service": "ec2.amazonaws.com"}, "Action": "sts:AssumeRole"}
 ```
 
-A) The OS inside the EC2 instance has root privileges
-B) The ec2.amazonaws.com service can assume this Role, so it can be attached to EC2 instances
-C) IAM permissions are baked into AMIs created by EC2
+A) The ec2.amazonaws.com service can assume this Role, so it can be attached to EC2 instances
+B) IAM permissions are baked into AMIs created by EC2
+C) The OS inside the EC2 instance has root privileges
 D) It is an invalid policy
 
-**Answer: B**
+**Answer: A**
 Explanation: To let an AWS service itself assume a Role, you specify the service name in the Trust Policy's Principal. `ec2.amazonaws.com` means EC2 can attach and use this Role as an instance profile. Similarly, a Lambda execution role uses `lambda.amazonaws.com`, and an ECS Task Role uses `ecs-tasks.amazonaws.com` (note: NOT `ecs.amazonaws.com`).
 
 ---
 
 **Question 4.** ABAC pattern: every resource carries a `Project` tag, and IAM Principals also have a `Project` tag. Which Condition expresses "access only to resources of one's own project"?
 
-A) `"StringEquals": {"aws:ResourceTag/Project": "${aws:PrincipalTag/Project}"}`
-B) `"StringEquals": {"aws:PrincipalTag/Project": "AllProjects"}`
-C) `"StringNotEquals": {"aws:RequestTag/Project": "*"}`
-D) `"Bool": {"aws:PrincipalTag/Project": "true"}`
+A) `"StringNotEquals": {"aws:RequestTag/Project": "*"}`
+B) `"Bool": {"aws:PrincipalTag/Project": "true"}`
+C) `"StringEquals": {"aws:PrincipalTag/Project": "AllProjects"}`
+D) `"StringEquals": {"aws:ResourceTag/Project": "${aws:PrincipalTag/Project}"}`
 
-**Answer: A**
+**Answer: D**
 Explanation: This is the standard ABAC pattern. `aws:ResourceTag/Project` is the tag of the resource being called, and `${aws:PrincipalTag/Project}` substitutes the caller's tag as a variable. The action is allowed only when the two values match. This single policy works even with 1,000 projects and 10,000 users, solving RBAC's role explosion. However, for ABAC to work, consistent tagging must be enforced on all resources (enforced via SCPs or IaC).
 
 ---
 
 **Question 5.** What is the risk of using the global endpoint (`sts.amazonaws.com`) instead of the STS regional endpoint (`sts.ap-northeast-2.amazonaws.com`)?
 
-A) It costs more
-B) A us-east-1 outage affects the global endpoint, so workloads in other regions can also fail to obtain credentials
-C) It has lower throughput limits
-D) It cannot be FIPS certified
+A) It has lower throughput limits
+B) It costs more
+C) It cannot be FIPS certified
+D) A us-east-1 outage affects the global endpoint, so workloads in other regions can also fail to obtain credentials
 
-**Answer: B**
+**Answer: D**
 Explanation: The STS global endpoint is physically located in us-east-1. If an event like the 2017 S3 us-east-1 outage occurs, STS calls through the global endpoint also fail. Since 2018, AWS has recommended that all SDKs use regional endpoints by default (boto3 since 1.18.0; AWS SDK for Java v2 from the start). You can force it with the `AWS_STS_REGIONAL_ENDPOINTS=regional` environment variable. Global-endpoint tokens are valid in all regions, but regional-endpoint tokens are also valid in all regions by default (aside from legacy behavior).
 
 ---
@@ -246,12 +246,12 @@ Explanation: IRSA grants IAM Roles at the Pod level. Credentials arrive via the 
 
 **Question 7.** What is the role of RoleSessionName in an AssumeRole call?
 
-A) It determines the Role's ARN
-B) It is an identifier for tracing which session it is in CloudTrail audit logs
+A) It is an identifier for tracing which session it is in CloudTrail audit logs
+B) It determines the Role's ARN
 C) It is the expiration time of the temporary credentials
 D) It is the verification key of the MFA token
 
-**Answer: B**
+**Answer: A**
 Explanation: RoleSessionName is an identifier recorded verbatim in CloudTrail logs. When one Role is shared by many users, it lets you trace who did what and when. Example: if 50 developers assume the same `DevRole`, each uses a RoleSessionName like `alice@company.com`, `bob@company.com` to identify whose action it was. Looking at CloudTrail's `userIdentity.sessionContext.sessionIssuer.userName` together with `userIdentity.arn` reveals the exact flow.
 
 ---
@@ -259,9 +259,9 @@ Explanation: RoleSessionName is an identifier recorded verbatim in CloudTrail lo
 **Question 8.** A user in account A must access an S3 bucket in account B. Which combination of policies is required?
 
 A) Allowing account A's Principal in account B's bucket policy alone is sufficient
-B) Allowing S3 access in account A's user IAM policy alone is sufficient
-C) Both account A's user IAM policy AND account B's bucket policy must allow (AND)
-D) Apply SCPs to both accounts
+B) Apply SCPs to both accounts
+C) Allowing S3 access in account A's user IAM policy alone is sufficient
+D) Both account A's user IAM policy AND account B's bucket policy must allow (AND)
 
-**Answer: C**
+**Answer: D**
 Explanation: This is the core principle of cross-account. Even with a resource-based policy, in cross-account scenarios both sides must allow (AND). Within the same account it is OR (either one is enough), but cross-account it is AND. This asymmetry frequently appears as a trap both on the exam and in practice.

@@ -303,12 +303,12 @@ D) AWS PrivateLink for S3 + Security Group 제한
 
 **문제 5.** 온프레미스 공장의 생산 데이터가 SCADA 시스템에서 생성된다. 이 데이터를 실시간으로 AWS S3에 저장하고 싶지만, SCADA 시스템이 NFS 프로토콜만 지원한다. 공장 네트워크와 AWS는 Direct Connect로 연결되어 있다. 가장 적합한 솔루션은?
 
-A) AWS DataSync 에이전트 설치
-B) AWS Storage Gateway S3 File Gateway
+A) AWS Storage Gateway S3 File Gateway
+B) AWS Snow Family
 C) Amazon S3 Transfer Acceleration
-D) AWS Snow Family
+D) AWS DataSync 에이전트 설치
 
-**정답: B**
+**정답: A**
 해설: S3 File Gateway는 온프레미스에 설치되어 NFS(또는 SMB) 마운트 포인트를 제공한다. SCADA 시스템이 NFS로 파일을 쓰면 File Gateway가 백그라운드로 S3에 동기화한다. "실시간으로 계속 사용"이 요건이므로 영구 하이브리드 운영인 Storage Gateway가 적합하다. DataSync는 일회성 또는 예약 마이그레이션/동기화용이고 실시간 NFS 마운트를 제공하지 않는다. Transfer Acceleration은 인터넷 기반 업로드 가속용으로 Direct Connect 환경에서 불필요하다. Snow Family는 오프라인 이전용이다.
 
 ---
@@ -356,12 +356,12 @@ D) KMS 키를 다른 리전에 생성
 ③ 온프레미스 NAS 데이터를 지사 직원들이 기존 방식대로 계속 접근.
 ④ 인터넷이 없는 오지 건설 현장의 500TB를 AWS로 이전.
 
-A) ①-Tape Gateway, ②-DataSync, ③-S3 File Gateway, ④-Snowball Edge
-B) ①-DataSync, ②-Tape Gateway, ③-S3 File Gateway, ④-Snowball Edge
-C) ①-Tape Gateway, ②-Snowball Edge, ③-S3 File Gateway, ④-DataSync
-D) ①-S3 File Gateway, ②-DataSync, ③-Tape Gateway, ④-Snowball Edge
+A) ①-S3 File Gateway, ②-DataSync, ③-Tape Gateway, ④-Snowball Edge
+B) ①-Tape Gateway, ②-Snowball Edge, ③-S3 File Gateway, ④-DataSync
+C) ①-DataSync, ②-Tape Gateway, ③-S3 File Gateway, ④-Snowball Edge
+D) ①-Tape Gateway, ②-DataSync, ③-S3 File Gateway, ④-Snowball Edge
 
-**정답: A**
+**정답: D**
 해설: 1. Tape Gateway는 iSCSI VTL로 기존 백업 소프트웨어를 속인다. 소프트웨어 교체 없이 S3/Glacier에 백업 저장. 2. DataSync는 Direct Connect를 통해 병렬 전송으로 빠르게 이전. 일회성 마이그레이션에 최적. 3. S3 File Gateway는 NFS 마운트를 제공해 직원들이 기존 파일 접근 방식 유지. 로컬 캐시로 빠른 접근. 4. Snowball Edge는 물리 디바이스로 데이터를 수집해 AWS 시설로 배송. 인터넷 없는 환경의 대용량 이전에 필수(시험 키워드 기준. 현재는 신규 고객에게 제공되지 않아 실무에서는 Data Transfer Terminal·파트너 솔루션 등을 검토).
 
 ---
@@ -398,10 +398,10 @@ D) SCP로 암호화 없는 S3 PutObject 차단
 
 **문제 12.** AWS Organizations 환경에서 100개 계정의 S3 데이터를 중앙에서 분석하고 싶다. 각 계정의 버킷 접근 패턴, 비용 최적화 기회, 보안 취약점을 한눈에 볼 수 있어야 한다. 가장 적합한 서비스는?
 
-A) AWS Config + S3 규칙
-B) Amazon Macie
-C) S3 Storage Lens
-D) AWS Cost Explorer + S3 태그
+A) Amazon Macie
+B) AWS Config + S3 규칙
+C) AWS Cost Explorer + S3 태그
+D) S3 Storage Lens
 
-**정답: C**
+**정답: D**
 해설: S3 Storage Lens는 AWS Organizations 전체의 S3 사용 패턴을 조직 단위로 분석하고, 버킷별 비용, 접근 패턴, 보안 수준을 대시보드로 제공한다. 자동화된 권장 사항(Glacier 전환 시 절감 가능 금액, 버전 관리 없는 버킷 등)도 포함한다. AWS Config는 규정 준수 확인이지 사용 패턴 분석이 아니다. Macie는 PII(개인 식별 정보) 탐지 도구다. Cost Explorer는 비용만 보여주고 S3 특화 접근 패턴 분석은 없다.

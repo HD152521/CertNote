@@ -268,11 +268,11 @@ sysctl net.ipv4.ip_forward
 **문제 1.** 사용자의 암호화된 비밀번호와 암호 만료 정책이 저장되는 파일의 절대 경로는?
 
 A) /etc/passwd
-B) /etc/group
-C) /etc/shadow
-D) /etc/login.defs
+B) /etc/login.defs
+C) /etc/group
+D) /etc/shadow
 
-**정답: C**
+**정답: D**
 
 해설: 암호화된 비밀번호와 만료 정책은 `/etc/shadow`(9개 필드)에 저장된다. `/etc/passwd`는 계정 기본 정보(7필드), `/etc/group`은 그룹, `/etc/login.defs`는 새 계정의 기본 정책값이다.
 
@@ -280,12 +280,12 @@ D) /etc/login.defs
 
 **문제 2.** `/etc/passwd` 파일의 필드 개수와 7번째 필드의 의미가 올바르게 짝지어진 것은?
 
-A) 6개 필드 - 홈 디렉터리
-B) 7개 필드 - 로그인 셸
-C) 9개 필드 - 로그인 셸
-D) 7개 필드 - 홈 디렉터리
+A) 7개 필드 - 로그인 셸
+B) 7개 필드 - 홈 디렉터리
+C) 6개 필드 - 홈 디렉터리
+D) 9개 필드 - 로그인 셸
 
-**정답: B**
+**정답: A**
 
 해설: `/etc/passwd`는 콜론으로 구분된 7개 필드로 구성되며, 7번째(마지막) 필드는 로그인 셸이다. 홈 디렉터리는 6번째 필드다. 9개 필드는 `/etc/shadow`다.
 
@@ -294,9 +294,9 @@ D) 7개 필드 - 홈 디렉터리
 **문제 3.** `/etc/fstab`에서 부팅 시 파일시스템 검사(fsck) 순서를 지정하는 필드는 몇 번째이며, 루트 파일시스템의 값은?
 
 A) 5번째 필드, 값은 1
-B) 6번째 필드, 값은 0
+B) 5번째 필드, 값은 0
 C) 6번째 필드, 값은 1
-D) 5번째 필드, 값은 0
+D) 6번째 필드, 값은 0
 
 **정답: C**
 
@@ -306,12 +306,12 @@ D) 5번째 필드, 값은 0
 
 **문제 4.** 부팅 후에도 유지되도록 IP 포워딩을 활성화하기 위해 수정하는 파일과 적용 명령으로 옳은 것은?
 
-A) /proc/sys 직접 수정, reboot
-B) /etc/sysctl.conf 수정, sysctl -p
-C) /etc/fstab 수정, mount -a
-D) /etc/resolv.conf 수정, sysctl -a
+A) /etc/sysctl.conf 수정, sysctl -p
+B) /etc/fstab 수정, mount -a
+C) /etc/resolv.conf 수정, sysctl -a
+D) /proc/sys 직접 수정, reboot
 
-**정답: B**
+**정답: A**
 
 해설: 영구적인 커널 파라미터는 `/etc/sysctl.conf`에 `net.ipv4.ip_forward = 1`을 넣고 `sysctl -p`로 적용한다. `/proc/sys` 직접 수정은 재부팅 시 사라지며, `sysctl -a`는 조회 명령이다.
 
@@ -319,12 +319,12 @@ D) /etc/resolv.conf 수정, sysctl -a
 
 **문제 5.** crontab 항목 `30 4 * * 0 /backup.sh`가 실행되는 시점으로 옳은 것은?
 
-A) 매일 04:30
-B) 매주 일요일 04:30
-C) 매월 30일 04시
+A) 매주 일요일 04:30
+B) 매월 30일 04시
+C) 매일 04:30
 D) 매주 월요일 04:30
 
-**정답: B**
+**정답: A**
 
 해설: 필드 순서는 분(30)-시(4)-일(*)-월(*)-요일(0)이다. 요일 0은 일요일이므로 매주 일요일 04:30에 실행된다. 요일 1이 월요일이다.
 
@@ -332,12 +332,12 @@ D) 매주 월요일 04:30
 
 **문제 6.** 새로 생성되는 사용자 계정의 암호 최대 사용 일수 기본값을 설정하는 `/etc/login.defs`의 지시어는?
 
-A) PASS_MIN_DAYS
-B) PASS_WARN_AGE
-C) PASS_MAX_DAYS
-D) PASS_MIN_LEN
+A) PASS_WARN_AGE
+B) PASS_MIN_DAYS
+C) PASS_MIN_LEN
+D) PASS_MAX_DAYS
 
-**정답: C**
+**정답: D**
 
 해설: `PASS_MAX_DAYS`가 암호 최대 사용 일수(만료까지의 일수)를 지정한다. `PASS_MIN_DAYS`는 변경 최소 간격, `PASS_WARN_AGE`는 만료 경고 일수, `PASS_MIN_LEN`은 최소 길이다.
 
@@ -345,12 +345,12 @@ D) PASS_MIN_LEN
 
 **문제 7.** 시스템이 사용할 DNS 서버 주소를 지정하는 파일과 그 지시어로 옳은 것은?
 
-A) /etc/hosts, hostname
-B) /etc/resolv.conf, nameserver
-C) /etc/nsswitch.conf, dns
-D) /etc/hosts, nameserver
+A) /etc/resolv.conf, nameserver
+B) /etc/hosts, nameserver
+C) /etc/hosts, hostname
+D) /etc/nsswitch.conf, dns
 
-**정답: B**
+**정답: A**
 
 해설: DNS 서버는 `/etc/resolv.conf` 파일에 `nameserver` 지시어로 지정한다. `/etc/hosts`는 IP-호스트명 정적 매핑, `/etc/nsswitch.conf`는 이름 조회 순서를 정하는 파일이다.
 

@@ -183,15 +183,15 @@ Explanation: Sampling rules are evaluated in ascending Priority order (lowest nu
 
 **Question 4.** ReservoirSize is set to 10, and the same service runs on 100 instances. About how many reservoir traces per second are actually collected?
 
-A) About 1000 (10 × 100 instances)
+A) 10 per instance, independently
 
-B) About 10 — the reservoir is coordinated in a distributed manner across the whole account and Region, so the overall total stays at the reservoir size regardless of the number of instances
+B) About 1000 (10 × 100 instances)
 
 C) 0
 
-D) 10 per instance, independently
+D) About 10 — the reservoir is coordinated in a distributed manner across the whole account and Region, so the overall total stays at the reservoir size regardless of the number of instances
 
-**Answer: B**
+**Answer: D**
 
 Explanation: X-Ray's reservoir is not independent per instance. Each SDK instance requests its share of the reservoir quota from X-Ray through `GetSamplingTargets`, and X-Ray distributes the overall reservoir (10) among the instances. Therefore, even with 100 instances running, the total reservoir collection stays at about 10 per second and does not become 10×100=1000. Without understanding this distributed coordination, you would misunderstand "why fewer/more are captured than expected."
 

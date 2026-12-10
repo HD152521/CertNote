@@ -265,12 +265,12 @@ Typing it yourself until your hands remember is the only secret to passing.
 
 **Question 1.** Which `ip` command temporarily assigns the address 192.168.1.100/24 to the eth0 interface?
 
-A) ip addr set 192.168.1.100/24 eth0
-B) ip addr add 192.168.1.100/24 dev eth0
-C) ip link add 192.168.1.100 dev eth0
-D) ip route add 192.168.1.100/24 dev eth0
+A) ip route add 192.168.1.100/24 dev eth0
+B) ip link add 192.168.1.100 dev eth0
+C) ip addr set 192.168.1.100/24 eth0
+D) ip addr add 192.168.1.100/24 dev eth0
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Assigning an address uses the syntax `ip addr add address/prefix dev interface`. `set` is not an action of ip addr, `ip link` deals with the interface itself (up/down, etc.), and `ip route` deals with routing. Since this is a temporary setting, it disappears at reboot.
 
@@ -291,12 +291,12 @@ Explanation: The default route is added with the syntax `ip route add default vi
 
 **Question 3.** In the `ifcfg-eth0` file, which directive must be set to yes so that the interface is activated automatically even after a reboot?
 
-A) BOOTPROTO
-B) ONBOOT
+A) TYPE
+B) BOOTPROTO
 C) DEVICE
-D) TYPE
+D) ONBOOT
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Only with `ONBOOT=yes` does the interface come up automatically at boot. With `ONBOOT=no`, the network is down after a reboot even if the IP settings are correct. `BOOTPROTO` is the address assignment method (static/dhcp), and `DEVICE`/`TYPE` are the device name and type.
 
@@ -317,12 +317,12 @@ Explanation: In an ifcfg file, automatic DHCP assignment is specified with `BOOT
 
 **Question 5.** `ping 8.8.8.8` gets a normal reply, but `ping www.example.com` fails. What is the most likely cause?
 
-A) The default gateway is not set
+A) A firewall is blocking ICMP
 B) The interface has no IP
-C) There is a problem with the DNS (nameserver) configuration
-D) A firewall is blocking ICMP
+C) The default gateway is not set
+D) There is a problem with the DNS (nameserver) configuration
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Since reaching the IP (8.8.8.8) works, L3 routing and the IP configuration are fine. Only the domain failing points to a problem at the **name resolution (DNS)** stage, so suspect the `nameserver` setting in `/etc/resolv.conf` or the DNS server's response. If ICMP were blocked, the ping to 8.8.8.8 would have failed too.
 

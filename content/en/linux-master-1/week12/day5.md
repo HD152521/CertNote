@@ -36,12 +36,12 @@
 
 **Question 1.** Which command changes, in one go, the permissions of all files and directories under the directory `/project` to `rwxr-xr-x`?
 
-A) chmod -r 755 /project
-B) chmod -R 755 /project
+A) chmod 644 -R /project
+B) chmod -r 755 /project
 C) chmod 755 -a /project
-D) chmod 644 -R /project
+D) chmod -R 755 /project
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Recursive application is uppercase `-R`, and rwxr-xr-x is octal 755. Lowercase `-r` is not chmod's recursive option. 644 is rw-r--r--, which is a different permission.
 
@@ -49,12 +49,12 @@ Explanation: Recursive application is uppercase `-R`, and rwxr-xr-x is octal 755
 
 **Question 2.** Which command correctly finds only regular files larger than 100MB under the `/data` directory?
 
-A) find /data -size +100M -type f
-B) find /data -size -100M -type d
-C) grep -size +100M /data
-D) find /data -size 100M -type l
+A) find /data -size 100M -type l
+B) grep -size +100M /data
+C) find /data -size -100M -type d
+D) find /data -size +100M -type f
 
-**Answer: A**
+**Answer: D**
 
 Explanation: The size condition is `-size +100M` (over 100MB), and regular files are `-type f`. `-100M` means under 100MB, `-type d` is directories, and `-type l` is symbolic links. `grep` is a tool for searching file content and has no size condition.
 
@@ -64,10 +64,10 @@ Explanation: The size condition is `-size +100M` (over 100MB), and regular files
 
 A) kill -9 PID
 B) kill -15 PID
-C) kill -1 PID
-D) kill -19 PID
+C) kill -19 PID
+D) kill -1 PID
 
-**Answer: C**
+**Answer: D**
 
 Explanation: SIGHUP is signal number 1, and many daemons reload their configuration when they receive it. 9 is forced termination (KILL), 15 is graceful termination (TERM), and 19 is pause (STOP).
 
@@ -75,12 +75,12 @@ Explanation: SIGHUP is signal number 1, and many daemons reload their configurat
 
 **Question 4.** What is the absolute path of the file that stores a user account's UID, home directory, and login shell information?
 
-A) /etc/shadow
-B) /etc/group
-C) /etc/passwd
-D) /etc/login.defs
+A) /etc/login.defs
+B) /etc/shadow
+C) /etc/group
+D) /etc/passwd
 
-**Answer: C**
+**Answer: D**
 
 Explanation: The UID (field 3), home directory (field 6), and login shell (field 7) are all in `/etc/passwd` (7 fields in total). `/etc/shadow` holds encrypted passwords and policy, `/etc/group` holds groups, and `/etc/login.defs` holds the default policy values for new accounts.
 
@@ -88,12 +88,12 @@ Explanation: The UID (field 3), home directory (field 6), and login shell (field
 
 **Question 5.** What does the 6th field of `/etc/fstab` mean, and what value goes in for the root filesystem?
 
-A) dump backup flag, 0
-B) fsck check order, 1
-C) mount options, defaults
-D) filesystem type, ext4
+A) filesystem type, ext4
+B) mount options, defaults
+C) dump backup flag, 0
+D) fsck check order, 1
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The 6th field of fstab is the fsck check order at boot: root (/) is 1, others are 2, and no check is 0. The dump backup flag is the 5th field, mount options the 4th, and filesystem type the 3rd.
 
@@ -102,11 +102,11 @@ Explanation: The 6th field of fstab is the fsck check order at boot: root (/) is
 **Question 6.** You want to format the new partition `/dev/sdc1` as xfs and then mount it on `/srv`. Which is the correct format command?
 
 A) mount -t xfs /dev/sdc1 /srv
-B) mkfs -t xfs /dev/sdc1
+B) xfs_growfs /dev/sdc1
 C) fdisk -t xfs /dev/sdc1
-D) xfs_growfs /dev/sdc1
+D) mkfs -t xfs /dev/sdc1
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Creating (formatting) a filesystem is `mkfs -t xfs` (or `mkfs.xfs`). `mount` attaches, `fdisk` creates partitions, and `xfs_growfs` expands an already created xfs.
 
@@ -114,12 +114,12 @@ Explanation: Creating (formatting) a filesystem is `mkfs -t xfs` (or `mkfs.xfs`)
 
 **Question 7.** Which command adds the new physical volume `/dev/sdd` to the volume group `vg01` in LVM to increase capacity?
 
-A) lvextend vg01 /dev/sdd
-B) pvcreate vg01 /dev/sdd
-C) vgextend vg01 /dev/sdd
-D) vgcreate vg01 /dev/sdd
+A) vgcreate vg01 /dev/sdd
+B) lvextend vg01 /dev/sdd
+C) pvcreate vg01 /dev/sdd
+D) vgextend vg01 /dev/sdd
 
-**Answer: C**
+**Answer: D**
 
 Explanation: The command that adds a PV to a volume group to grow the pool is `vgextend`. `lvextend` extends a logical volume, `vgcreate` creates a new VG, and `pvcreate` initializes a disk as a PV (note that sdd must already have been pvcreate'd).
 
@@ -127,12 +127,12 @@ Explanation: The command that adds a PV to a volume group to grow the pool is `v
 
 **Question 8.** After growing a logical volume with `lvextend`, which command extends the actual capacity of the ext4 filesystem?
 
-A) xfs_growfs
-B) resize2fs
+A) vgextend
+B) xfs_growfs
 C) mkfs.ext4
-D) vgextend
+D) resize2fs
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Growing an ext2/3/4 filesystem is `resize2fs`. `xfs_growfs` is for xfs only, `mkfs.ext4` is a format (deletes data), and `vgextend` is the VG extension command. Growing only the LV leaves the filesystem unchanged, so the resize step is mandatory.
 
@@ -140,12 +140,12 @@ Explanation: Growing an ext2/3/4 filesystem is `resize2fs`. `xfs_growfs` is for 
 
 **Question 9.** What is the permission of a newly created directory when the `umask` value is 077?
 
-A) 755
-B) 700
-C) 644
-D) 600
+A) 700
+B) 644
+C) 600
+D) 755
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Subtracting umask 077 from the default directory permission 777 gives 700 (rwx------). 755 is for umask 022, 644 is the file permission for umask 022, and 600 is the file permission for umask 077.
 
@@ -179,12 +179,12 @@ Explanation: The fields are in the order minute-hour-day-month-weekday. Every Su
 
 **Question 12.** Which command starts the httpd service immediately and, at the same time, registers it to start automatically at boot, all in one go?
 
-A) systemctl start httpd
-B) systemctl enable httpd
-C) systemctl enable --now httpd
+A) systemctl enable --now httpd
+B) systemctl start httpd
+C) systemctl enable httpd
 D) systemctl restart --now httpd
 
-**Answer: C**
+**Answer: A**
 
 Explanation: `enable --now` performs autostart registration (enable) and immediate start (start) at once. `start` alone only starts it now, and `enable` alone only registers it to start at boot without starting it now.
 

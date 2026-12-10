@@ -403,24 +403,24 @@ Explanation: Lambda resource policies are evaluated by ARN precision. A permissi
 
 **Question 4.** Is Alias weighted routing possible with `$LATEST`?
 
-A) Possible
-B) Not possible - Versions must be positive integers (weighted routing is meaningless on a mutable target)
+A) Can be worked around with a Layer
+B) Possible
 C) Supported in only some Regions
-D) Can be worked around with a Layer
+D) Not possible - Versions must be positive integers (weighted routing is meaningless on a mutable target)
 
-**Answer: B**
+**Answer: D**
 Explanation: `$LATEST` is a mutable working copy. Because the code changes every time, it inherently conflicts with the purpose of weighted routing, which is to "compare two different pieces of code." The Lambda API itself rejects `$LATEST` or non-numeric strings for `function-version` (`ValidationException`). PC likewise cannot be set on `$LATEST` - code changes would invalidate the warm-up. The fix is always to create a numeric Version with `publish-version` and use that.
 
 ---
 
 **Question 5.** Which is the most accurate difference between Provisioned Concurrency and Reserved Concurrency?
 
-A) The same feature - only the name differs
-B) PC keeps pre-warmed containers (paid, eliminates cold starts), while Reserved sets a concurrent execution limit (free, protects other functions)
+A) PC keeps pre-warmed containers (paid, eliminates cold starts), while Reserved sets a concurrent execution limit (free, protects other functions)
+B) The same feature - only the name differs
 C) PC is free, Reserved is paid
 D) Reserved eliminates cold starts, PC sets a concurrency limit
 
-**Answer: B**
+**Answer: A**
 Explanation: The exact distinction between the two concepts appears frequently on the exam. PC aims at "zero cold starts," while Reserved aims at "a limit so that this function cannot eat into other functions' concurrent execution." Invocations exceeding the PC capacity are handled as normal cold starts and are not rejected, whereas exceeding the Reserved limit results in a 429 throttle. PC is billed per usage time, and Reserved is free. Also, PC can be a subset of Reserved (if PC is 10, Reserved is at least 10).
 
 ---

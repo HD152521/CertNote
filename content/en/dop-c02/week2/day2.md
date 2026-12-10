@@ -342,24 +342,24 @@ Explanation: If `aud` is set differently per organization, GitHub Actions from a
 
 **Question 7.** 100 repos use common deploy logic through a reusable workflow. How should the trust policy `sub` condition be written?
 
-A) List the `repo:my-org/<name>:ref:...` value of each of the 100 repos in `StringLike` as an OR array
-B) Define it with `job_workflow_ref:my-org/shared-workflows/.github/workflows/deploy.yml@refs/heads/main`, based on the defining repo + ref
-C) Use the wildcard `repo:my-org/*` so that all repos in the organization match a single condition
-D) Create 100 dedicated IAM roles, one per repo, and allow only that repo in each trust policy
+A) Use the wildcard `repo:my-org/*` so that all repos in the organization match a single condition
+B) Create 100 dedicated IAM roles, one per repo, and allow only that repo in each trust policy
+C) List the `repo:my-org/<name>:ref:...` value of each of the 100 repos in `StringLike` as an OR array
+D) Define it with `job_workflow_ref:my-org/shared-workflows/.github/workflows/deploy.yml@refs/heads/main`, based on the defining repo + ref
 
-**Answer: B**
+**Answer: D**
 Explanation: For a reusable workflow, the OIDC sub is based on the defining repo + ref, not the calling repo. Use the `job_workflow_ref` claim in the trust policy. One trust condition covers calls from all 100 repos.
 
 ---
 
 **Question 8.** What is the risk in a scenario where a forked PR accesses the base repo secrets?
 
-A) With the `pull_request` event, secrets are masked as private from forks, so there is no risk in any case
-B) The `pull_request_target` event runs in the base context, so a fork PR can access secrets/OIDC permissions → if arbitrary code runs from the fork, prod permissions can be stolen
-C) GitHub Actions unconditionally blocks workflow runs for PRs from forks, so there is no exposure path
-D) Fork PRs receive only a read-only token, so even if they reach secrets they have no permissions and there is no risk
+A) Fork PRs receive only a read-only token, so even if they reach secrets they have no permissions and there is no risk
+B) GitHub Actions unconditionally blocks workflow runs for PRs from forks, so there is no exposure path
+C) The `pull_request_target` event runs in the base context, so a fork PR can access secrets/OIDC permissions → if arbitrary code runs from the fork, prod permissions can be stolen
+D) With the `pull_request` event, secrets are masked as private from forks, so there is no risk in any case
 
-**Answer: B**
+**Answer: C**
 Explanation: `pull_request` is safe for forks, while `pull_request_target` runs in the base context and can access secrets. Prohibiting `pull_request_target` at the organization level is common.
 
 ---
@@ -378,12 +378,12 @@ Explanation: AssumeRoleWithWebIdentity defaults to 1 hour. Increasing the role `
 
 **Question 10.** You built a combination of OIDC + GitHub Environments + trust policy `sub: environment:production`. Someone tries to run the prod deploy job directly from the main branch. How is this blocked?
 
-A) The GitHub Environment Required Reviewers wait for human approval → if not approved, the job does not start → no JWT is issued → an AWS role assumption is never even attempted
-B) AWS IAM detects the `sub` mismatch in the trust policy and automatically denies AssumeRoleWithWebIdentity
-C) GitHub automatically isolates jobs on the main branch that reference a protected environment and blocks their execution
-D) It is not blocked — main is the default branch, so the environment gate does not apply and the deployment proceeds as is
+A) AWS IAM detects the `sub` mismatch in the trust policy and automatically denies AssumeRoleWithWebIdentity
+B) It is not blocked — main is the default branch, so the environment gate does not apply and the deployment proceeds as is
+C) The GitHub Environment Required Reviewers wait for human approval → if not approved, the job does not start → no JWT is issued → an AWS role assumption is never even attempted
+D) GitHub automatically isolates jobs on the main branch that reference a protected environment and blocks their execution
 
-**Answer: A**
+**Answer: C**
 Explanation: The GitHub Environments gate is applied before the job starts. Without approval, the JWT itself is never issued, so AWS never even receives the call. This is the key to the dual defense — GitHub blocks it before it reaches AWS IAM.
 
 ---

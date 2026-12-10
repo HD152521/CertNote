@@ -176,12 +176,12 @@ Explanation: STS returns the temporary credential 3-piece set (AccessKeyId / Sec
 
 **Question 5.** A company has set an SCP allowing "only us-east-1 and ap-northeast-2". An IAM User has `AdministratorAccess`. This User attempts to launch an EC2 in eu-west-1. What happens?
 
-A) The identity-based AdministratorAccess is an explicit Allow, which takes precedence over the Organizations SCP region restriction, so it is allowed
-B) The SCP's Deny takes precedence and it is denied
+A) The SCP's Deny takes precedence and it is denied
+B) An `aws:RequestedRegion` violation is a soft warning, so only a warning banner appears in the console and the instance is created
 C) The SCP only disables the console region selector, so the eu-west-1 EC2 launches normally via CLI or SDK
-D) An `aws:RequestedRegion` violation is a soft warning, so only a warning banner appears in the console and the instance is created
+D) The identity-based AdministratorAccess is an explicit Allow, which takes precedence over the Organizations SCP region restriction, so it is allowed
 
-**Answer: B**
+**Answer: A**
 Explanation: The SCP is the absolute upper limit at the Organizations level. No matter how broad the identity-based Allow is, if the SCP blocks it, it is denied. Blocking unapproved regions with the `aws:RequestedRegion` condition is the standard pattern for company-wide guardrails. Note that global services like IAM, CloudFront, Route 53, and Support must be carved out so they are not affected (excluded via the SCP's NotAction).
 
 ---
@@ -248,12 +248,12 @@ Explanation: The AWS account itself is a strong isolation boundary. Even within 
 
 **Question 11.** A Lambda function received a `LimitExceededException`. What is the SDK's default retry behavior?
 
-A) Throttling-class errors have no idempotency guarantee, so the exception propagates immediately after 1 attempt with no retry
-B) Standard retry mode: 3 additional attempts + exponential backoff with jitter
-C) `LimitExceededException` is classified as recoverable, so it retries infinitely without backoff until it succeeds
-D) When the calling region is throttled, the SDK automatically fails over to another regional endpoint in the same partition and retries
+A) When the calling region is throttled, the SDK automatically fails over to another regional endpoint in the same partition and retries
+B) `LimitExceededException` is classified as recoverable, so it retries infinitely without backoff until it succeeds
+C) Throttling-class errors have no idempotency guarantee, so the exception propagates immediately after 1 attempt with no retry
+D) Standard retry mode: 3 additional attempts + exponential backoff with jitter
 
-**Answer: B**
+**Answer: D**
 Explanation: The AWS SDK's default retry mode is standard, with 4 attempts total (initial call + 3 retries). Each retry backs off randomly by 0-1s, 0-2s, 0-4s (jitter). LimitExceededException is throttling-class and can recover through retries. If a Lambda function is close to its timeout, reducing max attempts via environment variable is safer. Infinite retries create a thundering herd and kill the server even harder.
 
 ---

@@ -491,12 +491,12 @@ And Security Lake is **standardization of the storage and analysis layer** sitti
 
 **Question 1.** You are trying to catch GuardDuty findings directly with an EventBridge rule, but the pattern `"detail": { "severity": ["HIGH"] }` never matches. What is the cause?
 
-A) GuardDuty does not send events to EventBridge  
-B) GuardDuty severity is a number (0.1 to 8.9), so a numeric comparison operator must be used, and the string "HIGH" will not match  
+A) GuardDuty severity is a number (0.1 to 8.9), so a numeric comparison operator must be used, and the string "HIGH" will not match  
+B) GuardDuty does not send events to EventBridge  
 C) The rule has no target  
 D) You must use a custom bus rather than the default bus  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The severity of a GuardDuty finding is a numeric value, so you must match it in the form `{ "numeric": [">=", 7.0] }`. String labels (HIGH/CRITICAL) are the format used in `Severity.Label` of findings aggregated into Security Hub. GuardDuty sends events to the default bus, and whether a target exists is irrelevant to matching.
 
 ---
@@ -527,24 +527,24 @@ Explanation: Excessive permissions on an automatic response handler are themselv
 
 **Question 4.** In a multi-account environment, you want the central security account to respond consistently to security events from all member accounts. Which EventBridge configuration is correct?
 
-A) Deploy copies of the same response Lambda to every member account  
-B) Set the target of the member account rules to the central account's event bus, and allow the members' PutEvents with the central bus's resource policy  
+A) Set the target of the member account rules to the central account's event bus, and allow the members' PutEvents with the central bus's resource policy  
+B) Share a single SNS topic across all accounts  
 C) Directly poll member account logs from the central account  
-D) Share a single SNS topic across all accounts  
+D) Deploy copies of the same response Lambda to every member account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: For cross-account routing, the standard is to set the target of the member rule to the central bus ARN and allow the members' events:PutEvents through the central bus resource policy (for example, with an aws:PrincipalOrgID condition). Replicating the response logic to all accounts reduces consistency and manageability, and polling or sharing SNS is not the correct pattern for event routing.
 
 ---
 
 **Question 5.** You want to normalize CloudTrail, VPC Flow, and Route 53 logs from multiple accounts and Regions, plus third-party data, into the OCSF standard schema, collect them in S3, and let Athena and a SIEM query them with a single schema. What is the most suitable service?
 
-A) AWS Security Hub  
-B) Amazon Security Lake  
-C) Amazon Macie  
-D) AWS Config  
+A) Amazon Macie  
+B) AWS Config  
+C) AWS Security Hub  
+D) Amazon Security Lake  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The service that normalizes raw security logs from multiple accounts and Regions into the OCSF standard, automatically collects them into an S3 data lake (Parquet), and lets subscribers query them with a single schema is Security Lake. Security Hub is a dashboard that aggregates and scores findings in ASFF, Macie is S3 sensitive data discovery, and Config is resource configuration evaluation, so their roles differ.
 
 ---

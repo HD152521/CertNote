@@ -220,9 +220,9 @@ D) 인스턴스 타입을 자동으로 변경
 
 **문제 4.** SSM Inventory가 수집하지 않는 것은?
 
-A) 설치된 애플리케이션과 버전
+A) 네트워크 인터페이스 정보
 B) 실행 중인 서비스
-C) 네트워크 인터페이스 정보
+C) 설치된 애플리케이션과 버전
 D) 계정의 IAM 사용자·역할 목록
 
 **정답: D**
@@ -233,12 +233,12 @@ D) 계정의 IAM 사용자·역할 목록
 
 **문제 5.** Resource Data Sync → S3 → Athena 파이프라인이 따르는 데이터 패턴은?
 
-A) schema-on-write 데이터 웨어하우스
-B) schema-on-read 데이터 레이크(ELT) — raw JSON을 S3에 적재하고 질의 시점에 스키마 적용
-C) 인메모리 캐시
-D) 그래프 데이터베이스
+A) 인메모리 캐시
+B) schema-on-write 데이터 웨어하우스
+C) 그래프 데이터베이스
+D) schema-on-read 데이터 레이크(ELT) — raw JSON을 S3에 적재하고 질의 시점에 스키마 적용
 
-**정답: B**
+**정답: D**
 
 해설: 인벤토리 JSON을 일단 S3에 raw로 적재(Load)하고, Athena 질의 시점에 스키마를 적용(schema-on-read)해 분석한다. 전형적인 데이터 레이크 + ELT 패턴이다. 같은 구조가 CloudTrail·VPC Flow Logs·ALB 로그 분석에도 쓰인다. 대규모에서는 Parquet 변환 + 파티셔닝으로 Athena 스캔 비용을 줄인다.
 

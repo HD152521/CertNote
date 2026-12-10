@@ -94,12 +94,12 @@ Explanation: The principle is "start with the simple setup, and make it complex 
 
 **Question 3.** Which grouping best captures the three elements that make up an augmented LLM?
 
-A) Retrieval, tools, memory  
-B) Font, color, layout  
-C) Server, database, network  
-D) Token, sampling, hallucination  
+A) Token, sampling, hallucination  
+B) Server, database, network  
+C) Font, color, layout  
+D) Retrieval, tools, memory  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Adding retrieval (supplying up-to-date/external information), tools (delegating execution), and memory (storing and recalling information outside the context window) to a plain LLM makes an augmented LLM. Both workflows and agents use this augmented LLM as their raw material and differ only in how they assemble it.
 
 ---

@@ -653,22 +653,22 @@ aws cloudformation describe-stack-events --stack-name xxx
 
 **문제 1.** CloudFormation Template에서 반드시 있어야 하는 섹션은?
 
-A) AWSTemplateFormatVersion, Resources, Outputs
-B) Parameters, Resources, Conditions
-C) Resources
-D) Description, Resources, Parameters
+A) Description, Resources, Parameters
+B) AWSTemplateFormatVersion, Resources, Outputs
+C) Parameters, Resources, Conditions
+D) Resources
 
-**정답: C**
+**정답: D**
 해설: CloudFormation Template에서 유일한 필수 섹션은 `Resources`다. 나머지 모든 섹션(AWSTemplateFormatVersion, Description, Metadata, Parameters, Mappings, Conditions, Transform, Outputs, Rules)은 선택이다. 실제로 `Resources` 섹션 하나만 있는 최소 Template도 유효하다.
 
 ---
 
 **문제 2.** Stack이 `ROLLBACK_COMPLETE` 상태에 있다. 이 Stack을 동일한 이름으로 새 Template로 업데이트하려 한다. 어떻게 해야 하는가?
 
-A) `update-stack` 명령을 실행한다
-B) `create-change-set`으로 변경 사항을 먼저 확인한다
+A) `continue-update-rollback`을 실행한다
+B) `update-stack` 명령을 실행한다
 C) `delete-stack`으로 삭제한 후 `create-stack`으로 재생성한다
-D) `continue-update-rollback`을 실행한다
+D) `create-change-set`으로 변경 사항을 먼저 확인한다
 
 **정답: C**
 해설: `ROLLBACK_COMPLETE` 상태는 초기 Stack 생성이 실패하고 롤백이 완료된 최종 상태다. 이 상태에서는 업데이트가 불가능하며 삭제만 가능하다. `update-stack`을 시도하면 "Stack is not in a valid state" 오류가 발생한다. `continue-update-rollback`은 `UPDATE_ROLLBACK_FAILED` 상태 전용이다. 반드시 삭제 후 재생성해야 한다.
@@ -702,23 +702,23 @@ D) 자동으로 버킷 내용이 새 버킷으로 복사된다
 **문제 5.** Template에서 현재 리전에 해당하는 최신 Amazon Linux 2 AMI ID를 자동으로 사용하려 한다. 하드코딩이나 Mapping을 사용하지 않는 방법은?
 
 A) `!GetAZs` 함수로 AMI 목록을 가져온다
-B) Lambda Custom Resource로 최신 AMI를 조회한다
-C) Parameter의 `Type`을 `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>`로 설정하고 `Default`에 AWS 공식 SSM 경로를 지정한다
-D) Mappings에 리전별 최신 AMI ID를 매월 업데이트한다
+B) Mappings에 리전별 최신 AMI ID를 매월 업데이트한다
+C) Lambda Custom Resource로 최신 AMI를 조회한다
+D) Parameter의 `Type`을 `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>`로 설정하고 `Default`에 AWS 공식 SSM 경로를 지정한다
 
-**정답: C**
+**정답: D**
 해설: AWS는 공식 SSM 파라미터 경로(`/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2` 등)에 최신 AMI ID를 자동으로 업데이트한다. Parameter 타입을 `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>`로 설정하면 CloudFormation이 배포 시점에 자동으로 최신 AMI ID를 가져온다. 이 방법은 수동 업데이트 없이 항상 최신 AMI를 사용하는 운영 모범 사례다.
 
 ---
 
 **문제 6.** Auto Scaling Group을 CloudFormation으로 관리할 때 `UpdatePolicy: AutoScalingRollingUpdate`를 사용한다. `WaitOnResourceSignals: true`로 설정했을 때의 동작은?
 
-A) `PauseTime`만큼 대기한 후 다음 배치로 이동한다
-B) 각 배치의 인스턴스들이 cfn-signal을 보낼 때까지 대기한 후 다음 배치로 이동한다
-C) 모든 배치 교체 후 한 번에 cfn-signal을 대기한다
-D) ELB 헬스체크가 통과될 때까지 대기한다
+A) 각 배치의 인스턴스들이 cfn-signal을 보낼 때까지 대기한 후 다음 배치로 이동한다
+B) `PauseTime`만큼 대기한 후 다음 배치로 이동한다
+C) ELB 헬스체크가 통과될 때까지 대기한다
+D) 모든 배치 교체 후 한 번에 cfn-signal을 대기한다
 
-**정답: B**
+**정답: A**
 해설: `WaitOnResourceSignals: true`로 설정하면 각 배치(MaxBatchSize)의 인스턴스들이 `cfn-signal`로 준비 완료를 알릴 때까지 대기한 후 다음 배치를 처리한다. `PauseTime`은 `WaitOnResourceSignals: false`일 때 배치 간 고정 대기 시간으로 사용된다. 즉 두 설정은 상호 배타적이다. WaitOnResourceSignals=true면 PauseTime이 cfn-signal 대기의 최대 타임아웃으로 동작한다.
 
 ---

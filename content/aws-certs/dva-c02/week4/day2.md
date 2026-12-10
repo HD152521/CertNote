@@ -461,12 +461,12 @@ API Gateway 통합 유형을 선택하는 기준은 단순하다. 대부분의 �
 
 **문제 1.** Lambda Proxy(AWS_PROXY) 통합에서 Lambda 함수가 반환해야 하는 최소 필수 필드는?
 
-A) body만 필요  
-B) statusCode와 body가 필수  
-C) statusCode, headers, body 모두 필수  
-D) 반환 형식이 자유롭다  
+A) statusCode, headers, body 모두 필수  
+B) body만 필요  
+C) 반환 형식이 자유롭다  
+D) statusCode와 body가 필수  
 
-**정답: B**  
+**정답: D**  
 해설: Lambda Proxy 통합에서 Lambda 응답에 `statusCode`는 반드시 있어야 한다 — 없으면 API Gateway가 502 Bad Gateway를 반환한다. `body`는 null일 수 있지만 보통 포함한다. `headers`는 선택이지만 CORS가 필요하면 사실상 필수다. API Gateway가 해석하지 못하는 형식(statusCode가 없거나 정수가 아닌 경우)이면 모두 502로 처리된다.
 
 ---
@@ -509,23 +509,23 @@ D) `$lambda.authorizer.userId`
 
 **문제 5.** REST API에서 요청 검증(Request Validation)을 활성화했을 때의 장점은?
 
-A) Lambda 실행 속도가 빨라진다  
-B) 잘못된 요청 형식을 Lambda 호출 전에 400으로 차단해 Lambda 비용을 절감한다  
-C) 응답 캐싱이 자동 활성화된다  
-D) CORS가 자동으로 설정된다  
+A) 잘못된 요청 형식을 Lambda 호출 전에 400으로 차단해 Lambda 비용을 절감한다  
+B) CORS가 자동으로 설정된다  
+C) Lambda 실행 속도가 빨라진다  
+D) 응답 캐싱이 자동 활성화된다  
 
-**정답: B**  
+**정답: A**  
 해설: 요청 검증은 API Gateway가 백엔드를 호출하기 전에 요청의 경로 파라미터, 쿼리스트링, 헤더, 요청 본문(JSON Schema 기반)을 검사한다. 검증 실패 시 즉시 400 Bad Request를 반환하고 Lambda는 호출되지 않는다. 이는 잘못된 데이터로 인한 Lambda 호출 비용과 시간을 절감하고, 백엔드를 잘못된 입력으로부터 보호한다.
 
 ---
 
 **문제 6.** Lambda Proxy 통합에서 `event['queryStringParameters']`를 안전하게 접근하는 방법은?
 
-A) `event['queryStringParameters']`  
-B) `event.queryStringParameters`  
-C) `event.get('queryStringParameters', {}) or {}`  
-D) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+A) `event.get('queryStringParameters', {}) or {}`  
+B) `event['queryStringParameters']`  
+C) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+D) `event.queryStringParameters`  
 
-**정답: C**  
+**정답: A**  
 해설: 쿼리 파라미터가 없는 요청에서 `event['queryStringParameters']`는 `None`이 될 수 있다. `event.get('queryStringParameters', {})`는 키가 없을 때 `{}`를 반환하지만, 키는 있고 값이 `None`인 경우에는 `None`을 반환한다. `or {}`를 추가하면 `None`인 경우에도 `{}`로 처리된다. 이 패턴은 pathParameters, headers에서도 동일하게 적용된다.
 

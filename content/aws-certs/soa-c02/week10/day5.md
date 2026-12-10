@@ -90,12 +90,12 @@ Week 10 전체가 보여주는 메타 패턴은 "상태(state)와 변화(change)
 
 **문제 1.** 운영자가 사용하지 않는 골든 AMI 수십 개를 deregister했는데 스토리지 비용이 거의 줄지 않았다. 원인과 조치는?
 
-A) AMI 삭제는 비동기로 처리돼 백그라운드 정리에 며칠이 걸리므로 기다리면 스냅샷까지 자동 회수된다
-B) AMI deregister는 부팅 레시피만 제거하고 연관 EBS 스냅샷은 그대로 남으므로, 스냅샷을 별도 삭제하거나 DLM으로 정리해야 한다
-C) AMI 자체는 스토리지 과금이 없고 스냅샷 비용은 표준 단가라 줄지 않는 게 정상이다
-D) AMI로 띄운 EC2 인스턴스를 종료하면 연관 스냅샷이 함께 정리된다
+A) AMI deregister는 부팅 레시피만 제거하고 연관 EBS 스냅샷은 그대로 남으므로, 스냅샷을 별도 삭제하거나 DLM으로 정리해야 한다
+B) AMI 삭제는 비동기로 처리돼 백그라운드 정리에 며칠이 걸리므로 기다리면 스냅샷까지 자동 회수된다
+C) AMI로 띄운 EC2 인스턴스를 종료하면 연관 스냅샷이 함께 정리된다
+D) AMI 자체는 스토리지 과금이 없고 스냅샷 비용은 표준 단가라 줄지 않는 게 정상이다
 
-**정답: B**
+**정답: A**
 
 해설: AMI는 데이터를 직접 갖지 않고 EBS 스냅샷에 대한 참조 + 디바이스 매핑 메타데이터(부팅 레시피)일 뿐이다. deregister는 이 레시피만 제거해 실제 데이터인 스냅샷은 남아 계속 과금된다. 골든 AMI를 버전별로 만들고 지우면 미사용 스냅샷이 누적되는 대표적 비용 함정이다. 스냅샷을 명시적으로 삭제하거나 DLM 정리 옵션을 써야 한다.
 
@@ -103,12 +103,12 @@ D) AMI로 띄운 EC2 인스턴스를 종료하면 연관 스냅샷이 함께 정
 
 **문제 2.** 회사가 RDS·EBS·DynamoDB·EFS를 하나의 정책으로 통합 백업하고 "모든 prod 리소스가 백업되는지" 자동 검증·보고하려 한다. 적합한 구성은?
 
-A) 리소스 유형마다 별도 DLM 정책을 만들어 태그 기반으로 스냅샷을 찍고 Cross-Region 복제까지 자동화
-B) AWS Backup의 Backup Plan + Backup Audit Manager Framework
-C) EventBridge 스케줄로 Lambda를 띄워 각 서비스의 스냅샷 API를 호출하고 결과를 DynamoDB에 기록·집계
-D) 수동 스냅샷을 정기적으로 찍고 스프레드시트에 백업 일시·보존 기간을 기록해 점검
+A) 수동 스냅샷을 정기적으로 찍고 스프레드시트에 백업 일시·보존 기간을 기록해 점검
+B) 리소스 유형마다 별도 DLM 정책을 만들어 태그 기반으로 스냅샷을 찍고 Cross-Region 복제까지 자동화
+C) AWS Backup의 Backup Plan + Backup Audit Manager Framework
+D) EventBridge 스케줄로 Lambda를 띄워 각 서비스의 스냅샷 API를 호출하고 결과를 DynamoDB에 기록·집계
 
-**정답: B**
+**정답: C**
 
 해설: DLM은 EBS/AMI 전용이라 RDS·DynamoDB·EFS를 다루지 못한다. AWS Backup은 다수 서비스를 하나의 Backup Plan으로 통합 백업하고, Backup Audit Manager의 Control(BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN 등)로 미보호 리소스·보존 기간·Cross-Region 복사 여부를 지속 평가해 컴플라이언스 리포트를 자동 생성한다.
 
@@ -129,12 +129,12 @@ D) 모든 사용자에 MFA를 강제하고 삭제 작업에 MFA Delete 조건을
 
 **문제 4.** 오후 2시 30분에 실행된 잘못된 DELETE 직전 상태로 RDS를 되돌려야 한다. 어제 새벽 스냅샷밖에 없으면 하루치를 잃는다. 필요한 기능은?
 
-A) 어제 새벽 Manual Snapshot을 복원하고 그 이후 변경분은 애플리케이션 로그로 수동 재입력
-B) Point-in-Time Recovery(PITR) — 베이스 스냅샷 + 트랜잭션 로그 재생으로 임의 초 단위 시점을 새 인스턴스로 복원
-C) Multi-AZ 페일오버로 Standby를 승격해 DELETE 이전 상태의 사본으로 전환
-D) Read Replica를 promote해 복제 지연으로 아직 DELETE가 반영 안 된 사본을 독립 인스턴스로 사용
+A) Point-in-Time Recovery(PITR) — 베이스 스냅샷 + 트랜잭션 로그 재생으로 임의 초 단위 시점을 새 인스턴스로 복원
+B) 어제 새벽 Manual Snapshot을 복원하고 그 이후 변경분은 애플리케이션 로그로 수동 재입력
+C) Read Replica를 promote해 복제 지연으로 아직 DELETE가 반영 안 된 사본을 독립 인스턴스로 사용
+D) Multi-AZ 페일오버로 Standby를 승격해 DELETE 이전 상태의 사본으로 전환
 
-**정답: B**
+**정답: A**
 
 해설: PITR은 주기적 베이스 스냅샷 + 연속 트랜잭션 로그(binlog/WAL)를 조합해, 지정 시각 직전 스냅샷을 복원한 뒤 로그를 그 시각까지 재생해 임의 시점을 재구성한다. 항상 새 리소스로 복원하므로 원본은 보존되고, 시점을 잘못 짚어도 다시 시도할 수 있다. 자동 백업 보존 기간(1~35일) 내에서 작동한다.
 
@@ -168,12 +168,12 @@ D) 자동 Snapshot 빈도를 높여 분석은 스냅샷에서 복원한 별도 �
 
 **문제 7.** 글로벌 사용자에게 가까운 리전에서 빠른 읽기 + 리전 단위 DR(RPO 수 초)가 필요하다. 가장 적합한 도구는?
 
-A) RDS Multi-AZ로 다른 AZ Standby에 동기 복제해 가용성과 빠른 페일오버를 확보
-B) Aurora Global Database — 최대 10 Secondary 리전, 스토리지 계층 복제로 RPO 수 초·RTO 수 분
-C) 단일 리전에 Read Replica를 여러 개 두고 Route 53 Latency 라우팅으로 가까운 사본에 연결
-D) DynamoDB를 Multi-AZ로 구성해 글로벌 읽기와 리전 DR을 함께 처리
+A) 단일 리전에 Read Replica를 여러 개 두고 Route 53 Latency 라우팅으로 가까운 사본에 연결
+B) RDS Multi-AZ로 다른 AZ Standby에 동기 복제해 가용성과 빠른 페일오버를 확보
+C) DynamoDB를 Multi-AZ로 구성해 글로벌 읽기와 리전 DR을 함께 처리
+D) Aurora Global Database — 최대 10 Secondary 리전, 스토리지 계층 복제로 RPO 수 초·RTO 수 분
 
-**정답: B**
+**정답: D**
 
 해설: Aurora Global Database는 Primary 변경을 전용 인프라로 최대 10개 Secondary 리전 스토리지에 복제해, 각 지역에서 수십 ms 지연 읽기를 제공하고 리전 DR(managed failover RTO는 수 분 수준)을 제공한다. 스토리지 계층 복제라 인스턴스 단위 RDS Cross-Region RR보다 지연·RTO가 작다.
 
@@ -194,12 +194,12 @@ D) Read Replica를 추가해 커넥션을 여러 사본으로 분산
 
 **문제 9.** 회사가 S3 데이터를 다른 리전 DR에 자동 복제하려 한다. 필수 전제는?
 
-A) DataSync 태스크를 스케줄로 주기 실행해 다른 리전 버킷으로 객체를 동기화
-B) S3 Cross-Region Replication + 소스·대상 양쪽 Versioning 활성화 + IAM Role
-C) Storage Gateway File Gateway로 다른 리전 버킷에 객체를 캐시·업로드
-D) Lifecycle Policy로 객체를 다른 리전의 Glacier 계층으로 전환
+A) S3 Cross-Region Replication + 소스·대상 양쪽 Versioning 활성화 + IAM Role
+B) Lifecycle Policy로 객체를 다른 리전의 Glacier 계층으로 전환
+C) DataSync 태스크를 스케줄로 주기 실행해 다른 리전 버킷으로 객체를 동기화
+D) Storage Gateway File Gateway로 다른 리전 버킷에 객체를 캐시·업로드
 
-**정답: B**
+**정답: A**
 
 해설: S3 CRR이 표준이며 소스·대상 버킷 양쪽 Versioning이 필수다. 복제 시스템이 각 객체 버전을 고유 version ID로 멱등하게 관리하려면 Versioning이 전제이기 때문이다. 켠 이후 새 객체만 자동 복제되며, 기존 객체는 S3 Batch Replication으로 백필한다.
 
@@ -233,12 +233,12 @@ D) Glacier Deep Archive로 이동해 즉시 접근·수정이 어려운 콜드 �
 
 **문제 12.** DR 페일오버 시 큰 EBS 스냅샷에서 만든 새 볼륨의 첫 IO가 느려 복구가 지연된다. 비용을 고려한 해결은?
 
-A) 스냅샷을 다시 만들어 모든 블록이 완전히 채워진 새 스냅샷에서 볼륨을 생성
-B) 페일오버 대상 AZ에만 Fast Snapshot Restore(FSR)를 켜 미리 hydrate
-C) 볼륨 타입을 gp2에서 gp3로 변경해 baseline IOPS·처리량을 높임
+A) 볼륨 타입을 gp2에서 gp3로 변경해 baseline IOPS·처리량을 높임
+B) 스냅샷을 다시 만들어 모든 블록이 완전히 채워진 새 스냅샷에서 볼륨을 생성
+C) 페일오버 대상 AZ에만 Fast Snapshot Restore(FSR)를 켜 미리 hydrate
 D) 복구 인스턴스 타입을 키워 더 높은 EBS 대역폭으로 초기 IO를 흡수
 
-**정답: B**
+**정답: C**
 
 해설: 스냅샷에서 만든 볼륨은 기본적으로 lazy loading이라 블록을 처음 접근할 때 백업 스토리지에서 끌어와 초기 IO가 느리다. FSR은 스냅샷을 특정 AZ에 미리 완전히 hydrate해 첫 IO부터 최대 성능을 낸다. 단 FSR은 스냅샷×AZ 조합마다 시간당 과금되므로, 모든 AZ가 아니라 실제 페일오버 대상 AZ에만 선택적으로 켜는 것이 비용 최적화 정답이다.
 

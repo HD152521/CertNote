@@ -154,11 +154,11 @@ D) Immutable
 **Question 2.** After deploying new version, operator wants instant 100% rollback to previous version on alarm. Fastest rollback guarantee?
 
 A) All at once + auto-rollback  
-B) Rolling + CloudWatch Alarm  
-C) Immutable or Blue-Green URL Swap  
-D) Rolling with additional batch + DLM  
+B) Rolling with additional batch + DLM  
+C) Rolling + CloudWatch Alarm  
+D) Immutable or Blue-Green URL Swap  
 
-**Answer: C**
+**Answer: D**
 
 **Explanation:** Immutable keeps old ASG alive; instant traffic revert (~minutes). Blue-Green URL Swap reverts CNAME instantly (within DNS TTL). Both key: old version instances actually alive. All at once/Rolling: old instances already gone; rollback = redeploy (5-10m). Trap: Blue-Green enables instant routing change, not instant 100% traffic transition—some users may remain on new environment within DNS TTL.
 
@@ -167,11 +167,11 @@ D) Rolling with additional batch + DLM
 **Question 3.** Created RDS within Beanstalk environment; terminating environment also deleted DB. How to prevent data loss?
 
 A) Set RDS DeletionPolicy: Retain  
-B) Separate RDS into external stack; inject endpoint/credentials via environment variables/Secrets Manager  
-C) Enable RDS Multi-AZ  
+B) Enable RDS Multi-AZ  
+C) Separate RDS into external stack; inject endpoint/credentials via environment variables/Secrets Manager  
 D) Enable automated backups  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** Core principle: "decouple data lifecycle from environment lifecycle." Beanstalk-embedded RDS defaults to deletion-on-environment-termination; DeletionPolicy is CloudFormation option, not available via Beanstalk console. Multi-AZ/backups provide availability/recovery, not environment-termination protection (snapshots may also vanish per retention policy). Best practice: RDS stack → Beanstalk stack endpoint injection. Safer: Secrets Manager + IAM database authentication. AWS Well-Architected Reliability Pillar explicit requirement.
 
@@ -179,12 +179,12 @@ D) Enable automated backups
 
 **Question 4.** Beanstalk Worker Tier message processing flow?
 
-A) Lambda processes SQS trigger  
-B) SQS Queue → SQS Daemon → local app HTTP POST → 200 auto-deletes message  
-C) Kinesis Stream → KCL Worker  
-D) SNS Subscription direct processing  
+A) SNS Subscription direct processing  
+B) Lambda processes SQS trigger  
+C) SQS Queue → SQS Daemon → local app HTTP POST → 200 auto-deletes message  
+D) Kinesis Stream → KCL Worker  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** Worker Tier uses SQS Daemon sidecar receiving messages, HTTP POST to local app (port 80). App returns 200 → DeleteMessage called; 4xx/5xx → visibility timeout → retry. Key advantage: no SQS SDK in app code—unified web handlers. Trap: "Lambda processes" frequently appears but Lambda is separate service. Beanstalk Worker remains daemon-based on EC2. `cron.yaml` enables periodic tasks.
 
@@ -192,12 +192,12 @@ D) SNS Subscription direct processing
 
 **Question 5.** Execute database migration via `.ebextensions/*.config` once across all instances?
 
-A) Add command simply to container_commands  
-B) Add `leader_only: true` option to container_commands  
-C) Use BeforeInstall hook  
-D) Add to User Data  
+A) Use BeforeInstall hook  
+B) Add to User Data  
+C) Add command simply to container_commands  
+D) Add `leader_only: true` option to container_commands  
 
-**Answer: B**
+**Answer: D**
 
 **Explanation:** `container_commands` with `leader_only: true` executes once on ASG leader instance only. Standard pattern for migrations, seed data. Trap: "User Data" adds it—but User Data runs every instance, every time, causing N migrations → unique constraint errors or duplicate data. Migrating to Amazon Linux 2 Platform v3 requires moving from `container_commands` to `.platform/hooks/prebuild/` or `predeploy/`.
 
@@ -205,10 +205,10 @@ D) Add to User Data
 
 **Question 6.** After Beanstalk Blue-Green URL Swap, some users remain on old environment >5m. Most likely cause?
 
-A) Beanstalk bug  
+A) Insufficient IAM permissions  
 B) ALB Target Group configuration error  
 C) Client or ISP DNS cache ignoring or extending CNAME TTL  
-D) Insufficient IAM permissions  
+D) Beanstalk bug  
 
 **Answer: C**
 
@@ -218,12 +218,12 @@ D) Insufficient IAM permissions
 
 **Question 7.** ASG-based Rolling deployment halted by repeated health check failures. Most likely cause and fix?
 
-A) Beanstalk bug—redeploy  
-B) Health Check Grace Period shorter than app warmup—extend Grace Period ≥600s  
+A) Health Check Grace Period shorter than app warmup—extend Grace Period ≥600s  
+B) Beanstalk bug—redeploy  
 C) ALB issue—switch to NLB  
 D) Corrupted AMI—rebuild AMI  
 
-**Answer: B**
+**Answer: A**
 
 **Explanation:** Classic Rolling trap. JVM apps (Spring Boot, Tomcat) need 60-90s cold start; large apps 2-3m. Beanstalk default 300s may be insufficient. Grace Period suspends ELB health checks; must accommodate warmup + margin. Additionally, ELB Health Check Path should be lightweight `/health`, not deep check querying DB (do deep checks asynchronously). Tests frequently combine Rolling with "capacity decrease + health checks."
 

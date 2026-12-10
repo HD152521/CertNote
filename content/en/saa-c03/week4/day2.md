@@ -313,24 +313,24 @@ Explanation: Frequent access for the first 3 months (90 days) → Standard, or S
 
 **Question 2.** A company's data analytics pipeline processes logs stored in S3. The data team can hardly predict which logs will be analyzed frequently. Logs average 300KB in size; some are analyzed within hours of creation, and some are barely accessed even after months. What is the most suitable storage class?
 
-A) Standard (keep all data always immediately accessible)
-B) Standard-IA (automatic transition after 30 days)
-C) Intelligent-Tiering
-D) Glacier Instant Retrieval
+A) Intelligent-Tiering
+B) Glacier Instant Retrieval
+C) Standard-IA (automatic transition after 30 days)
+D) Standard (keep all data always immediately accessible)
 
-**Answer: C**
+**Answer: A**
 Explanation: When access patterns are unpredictable and the object size is 300KB (above 128KB, so Intelligent-Tiering's efficiency applies), Intelligent-Tiering is optimal. Frequently accessed objects stay in Frequent Access, and objects not accessed for 30 days move automatically to Infrequent Access, optimizing automatically with no retrieval cost. Standard wastes cost on unaccessed data. Standard-IA, applied uniformly without predicting the pattern, incurs retrieval cost on frequently accessed objects. Glacier Instant wastes storage cost on frequently accessed data.
 
 ---
 
 **Question 3.** A dev team stores a large volume of thumbnail images in S3. The thumbnails can be regenerated from the originals at any time, and are accessed only when a user requests them. User access is about 1-2 times a week. They want to minimize cost. Which class is suitable?
 
-A) S3 Standard
-B) S3 Glacier Deep Archive
-C) S3 One Zone-IA
-D) S3 Intelligent-Tiering
+A) S3 One Zone-IA
+B) S3 Standard
+C) S3 Intelligent-Tiering
+D) S3 Glacier Deep Archive
 
-**Answer: C**
+**Answer: A**
 Explanation: The conditions are "regenerable data" + "single-AZ failure tolerable" + "immediate retrieval needed (served right away on user request)" + "frequent access (1-2 times a week, considering Standard-IA's 30-day minimum duration)." One Zone-IA cuts cost with a single AZ for regenerable data and allows immediate retrieval. At 1-2 accesses a week you incur Standard-IA's per-GB retrieval cost, but One Zone-IA is still cheaper than Standard. Glacier can't retrieve immediately (Deep Archive is 12 hours). On the exam, when "regenerable + minimize cost + immediate access" appear together, it's One Zone-IA.
 
 ---

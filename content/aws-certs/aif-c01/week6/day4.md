@@ -154,12 +154,12 @@
 
 **문제 1.** (도메인: AI/ML 기초) 정답 레이블이 전혀 없는 고객 거래 데이터에서 자연스러운 그룹(세그먼트)을 찾아내려고 한다. 어떤 학습 방식인가?
 
-A) 지도학습 — 분류  
-B) 지도학습 — 회귀  
-C) 비지도학습 — 군집화  
-D) 강화학습  
+A) 강화학습  
+B) 지도학습 — 분류  
+C) 지도학습 — 회귀  
+D) 비지도학습 — 군집화  
 
-**정답: C**  
+**정답: D**  
 해설: 정답 레이블 없이 데이터의 내재된 구조로 그룹을 찾는 것은 비지도학습의 군집화다. 분류·회귀는 정답이 있는 지도학습이고, 강화학습은 보상 신호로 순차적 의사결정을 학습하므로 레이블 없는 세그먼트 발견과 맞지 않는다.
 
 ---
@@ -178,12 +178,12 @@ D) Top-k를 무한대로 늘린다
 
 **문제 3.** (도메인: FM 응용) 콜센터의 통화 녹음 파일을 텍스트로 변환한 뒤, 그 텍스트에서 고객 감정을 분석하려고 한다. 각각에 적합한 서비스 조합은?
 
-A) Polly → Translate  
-B) Transcribe → Comprehend  
+A) Transcribe → Comprehend  
+B) Polly → Translate  
 C) Textract → Rekognition  
 D) Lex → Personalize  
 
-**정답: B**  
+**정답: A**  
 해설: 음성을 텍스트로 변환하는 것은 Transcribe(STT)이고, 그 텍스트의 감정을 분석하는 것은 Comprehend다. Polly는 텍스트→음성, Translate는 번역, Textract는 문서 추출, Rekognition은 이미지 분석, Lex는 챗봇, Personalize는 추천으로 이 작업 조합과 맞지 않는다.
 
 ---
@@ -202,48 +202,48 @@ D) max tokens를 0으로 설정한다
 
 **문제 5.** (도메인: 보안·거버넌스) AWS 책임 공유 모델에서 S3에 저장한 데이터의 암호화 활성화와 접근 권한 설정 책임은 누구에게 있는가?
 
-A) AWS  
-B) 고객  
-C) 리전(Region) 운영자  
-D) 오픈소스 커뮤니티  
+A) 고객  
+B) 리전(Region) 운영자  
+C) 오픈소스 커뮤니티  
+D) AWS  
 
-**정답: B**  
+**정답: A**  
 해설: 데이터 암호화 설정과 IAM 접근 권한 구성은 "클라우드 안의" 영역으로 고객 책임이다. AWS는 데이터센터·하드웨어 등 기반 인프라("of the cloud")를 책임진다. 리전 운영자나 커뮤니티는 책임 주체가 아니다.
 
 ---
 
 **문제 6.** (도메인: FM 응용) 데이터 과학팀이 자사 의료 영상 데이터로 진단 보조 모델을 처음부터 직접 학습·튜닝·배포하고, 배포 후 데이터 드리프트까지 모니터링하려고 한다. 가장 적합한 서비스는?
 
-A) Amazon Rekognition  
-B) Amazon Q Developer  
-C) Amazon SageMaker  
-D) Amazon Translate  
+A) Amazon SageMaker  
+B) Amazon Translate  
+C) Amazon Rekognition  
+D) Amazon Q Developer  
 
-**정답: C**  
+**정답: A**  
 해설: 커스텀 모델을 직접 학습·튜닝·배포하고 운영 후 모니터링까지 하는 것은 SageMaker의 영역이다. Rekognition은 기성 이미지 분석 API, Q Developer는 코딩 보조, Translate는 번역으로 모두 커스텀 모델을 직접 만드는 용도가 아니다.
 
 ---
 
 **문제 7.** (도메인: 생성형 AI 기초) 프롬프트 안에 정답 예시를 2~5개 보여준 뒤 진짜 질문을 던져 모델이 그 패턴을 따르게 했다. 모델 가중치는 전혀 바뀌지 않았다. 이 기법은?
 
-A) 파인튜닝(Fine-tuning)  
-B) Few-shot 프롬프팅  
+A) RAG  
+B) 파인튜닝(Fine-tuning)  
 C) 사전학습(Pre-training)  
-D) RAG  
+D) Few-shot 프롬프팅  
 
-**정답: B**  
+**정답: D**  
 해설: 프롬프트 안에 예시 몇 개를 제시해 패턴을 따르게 하되 가중치를 바꾸지 않는 것은 Few-shot 프롬프팅(In-Context Learning)이다. 파인튜닝·사전학습은 가중치를 변경하고, RAG는 외부 문서를 검색해 근거로 제공하는 별개의 기법이다.
 
 ---
 
 **문제 8.** (도메인: 책임 있는 AI / 거버넌스) AWS 관리형 AI 서비스의 의도된 용도, 한계, 공정성 관련 고려 사항을 정리해 투명성을 높이기 위해 AWS가 제공하는 문서는?
 
-A) AWS AI Service Cards  
-B) AWS Billing Report  
-C) IAM Policy Document  
+A) AWS Billing Report  
+B) IAM Policy Document  
+C) AWS AI Service Cards  
 D) CloudFormation 템플릿  
 
-**정답: A**  
+**정답: C**  
 해설: AI Service Cards는 서비스의 용도·한계·공정성 고려 사항 등을 정리해 투명성을 높이는 AWS 문서다. Billing Report는 비용 청구서, IAM Policy는 접근 권한 정의, CloudFormation 템플릿은 인프라 프로비저닝용으로 투명성 문서와 무관하다.
 
 ---

@@ -381,12 +381,12 @@ Explanation: EventBridge has at-least-once delivery, so duplicates are possible.
 
 **Question 7.** You want to replicate a CodeCommit repository from us-east-1 to us-west-2 for DR. What is the most suitable pattern?
 
-A) CodeCommit provides automatic cross-region replication for Region failures, so no additional work is needed
-B) EventBridge `referenceUpdated` → Lambda → mirror to CodeCommit in the other Region with `git push --mirror`
-C) Enable Cross-Region Replication on the S3 that holds the repository data and replicate the objects to us-west-2
-D) Replicate the repository metadata with an RDS Cross-Region Read Replica and serve reads from the DR Region
+A) Replicate the repository metadata with an RDS Cross-Region Read Replica and serve reads from the DR Region
+B) CodeCommit provides automatic cross-region replication for Region failures, so no additional work is needed
+C) EventBridge `referenceUpdated` → Lambda → mirror to CodeCommit in the other Region with `git push --mirror`
+D) Enable Cross-Region Replication on the S3 that holds the repository data and replicate the objects to us-west-2
 
-**Answer: B**
+**Answer: C**
 Explanation: CodeCommit has no native cross-region support. Lambda mirroring is the standard. The mirror destination must be read-only, with an IAM policy denying pushes from everyone except the mirroring Lambda's Role, to prevent data from being overwritten.
 
 ---
@@ -417,12 +417,12 @@ Explanation: The Approval Rule Template is deliberately designed to be defined a
 
 **Question 10.** We heard that CodeCommit was sunset in 2024. Our company has used CodeCommit for 5 years and needs a repo for a new microservice. What is the most accurate fact?
 
-A) With new sign-ups halted, even existing users are blocked from creating additional repos and a GitHub migration is forced
-B) Existing users can continue normal use, including creating new repos
-C) Even existing customers must obtain an exception approval through an AWS Support ticket to create a new repo
+A) Even existing customers must obtain an exception approval through an AWS Support ticket to create a new repo
+B) With new sign-ups halted, even existing users are blocked from creating additional repos and a GitHub migration is forced
+C) Existing users can continue normal use, including creating new repos
 D) Under the sunset policy, existing repos are automatically switched to read-only after a grace period
 
-**Answer: B**
+**Answer: C**
 Explanation: Only new customer sign-ups were halted on 2024-07-25; existing customers kept all features, including creating new repos. Since November 2025, new customers can use the service again.
 
 ---

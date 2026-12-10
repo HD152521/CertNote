@@ -354,13 +354,13 @@ When a commit occurs in the GitHub manifests repository, it must be reflected au
 
 A) CodePipeline → automatic `helm upgrade`
 
-B) Set `syncPolicy.automated: {selfHeal: true, prune: true}` on the ArgoCD Application
+B) EventBridge + Lambda → `kubectl apply`
 
-C) EventBridge + Lambda → `kubectl apply`
+C) CodeDeploy EC2 deployment group
 
-D) CodeDeploy EC2 deployment group
+D) Set `syncPolicy.automated: {selfHeal: true, prune: true}` on the ArgoCD Application
 
-**Answer: B**
+**Answer: D**
 
 Explanation: To keep Git as the Single Source of Truth and automatically restore the cluster when its state drifts from Git, you need the GitOps Pull model. ArgoCD's `selfHeal: true` automatically resyncs when the cluster state differs from Git, and `prune: true` also deletes from the cluster resources that were deleted from Git. The CodePipeline/Lambda approaches are Push models and lack continuous drift detection and automatic recovery.
 
@@ -372,9 +372,9 @@ When an image is pushed to ECR, the EKS Pods must be replaced with the new image
 
 A) ECR push → `argocd-image-updater` commits the new image tag to the manifests repository → ArgoCD syncs automatically → Pods replaced
 
-B) A Lambda polls the ECR API every minute → runs `kubectl set image` when a new image is detected
+B) Run `helm upgrade` directly in CodeBuild
 
-C) Run `helm upgrade` directly in CodeBuild
+C) A Lambda polls the ECR API every minute → runs `kubectl set image` when a new image is detected
 
 D) ECR Event → SNS → CodeDeploy trigger
 
@@ -388,15 +388,15 @@ Explanation: `argocd-image-updater` monitors the ECR repository and, on detectin
 
 The Cluster Autoscaler uses only specific instance types, causing frequent Pod scheduling failures. What is the most appropriate fix?
 
-A) Configure a Mixed Instances Policy on the ASG that includes additional instance types, or replace it with Karpenter to dynamically select the instance type best suited to the Pod request
+A) Call the EC2 `RunInstances` API directly from Lambda
 
 B) Force a migration to Fargate only
 
-C) Call the EC2 `RunInstances` API directly from Lambda
+C) Use Spot Instance Blocks
 
-D) Use Spot Instance Blocks
+D) Configure a Mixed Instances Policy on the ASG that includes additional instance types, or replace it with Karpenter to dynamically select the instance type best suited to the Pod request
 
-**Answer: A**
+**Answer: D**
 
 Explanation: For the instance-type restriction of EC2-based Cluster Auto Scaling in ECS, the best options are to allow diverse types with an ASG Mixed Instances Policy or, with EKS, to replace it with Karpenter. Karpenter analyzes the resource request of pending Pods and directly provisions the optimal instance type without an ASG. Its scaling speed is also about 2-4 times faster than the Cluster Autoscaler.
 
@@ -408,9 +408,9 @@ You must continuously monitor npm dependencies for CVEs and automatically create
 
 A) Enable Enhanced Scanning, `scanFrequency: CONTINUOUS_SCAN`, integrate Inspector and Security Hub
 
-B) Enable Basic Scanning, with a manual review every week
+B) Poll `describe-image-scan-findings` with Lambda and send to Security Hub manually
 
-C) Poll `describe-image-scan-findings` with Lambda and send to Security Hub manually
+C) Enable Basic Scanning, with a manual review every week
 
 D) Use Amazon GuardDuty alone
 
@@ -424,15 +424,15 @@ Explanation: ECR Enhanced Scanning uses Amazon Inspector as its engine and detec
 
 Pulling public images on EKS nodes fails because of the Docker Hub Rate Limit. What is the most appropriate solution?
 
-A) Configure ECR Pull Through Cache — proxy Docker Hub, Quay, and the Kubernetes Container Registry through ECR for internal pulls
+A) Diversify IPs with additional NAT Gateways
 
 B) Set `imagePullPolicy: Never` to reduce image pull frequency
 
-C) Diversify IPs with additional NAT Gateways
+C) Increase the number of nodes to spread out pull requests
 
-D) Increase the number of nodes to spread out pull requests
+D) Configure ECR Pull Through Cache — proxy Docker Hub, Quay, and the Kubernetes Container Registry through ECR for internal pulls
 
-**Answer: A**
+**Answer: D**
 
 Explanation: ECR Pull Through Cache is a feature that caches external registries such as Docker Hub, Quay, the Kubernetes Container Registry, and ECR Public in front of ECR. It fetches from the external registry only on the first pull and thereafter returns the cached image from ECR. Beyond solving the Rate Limit problem, it also has the added benefits of reduced network latency and unified IAM-based access control.
 
@@ -444,13 +444,13 @@ An EKS Pod must access only a specific S3 bucket, and other Pods must not access
 
 A) Grant full S3 access to the EC2 IAM Role of all EKS nodes
 
-B) Map an IAM Role that allows only that S3 bucket to a specific ServiceAccount through IRSA
+B) Inject an IAM User Access Key into Pod environment variables
 
-C) Inject an IAM User Access Key into Pod environment variables
+C) Bypass S3 access through Lambda
 
-D) Bypass S3 access through Lambda
+D) Map an IAM Role that allows only that S3 bucket to a specific ServiceAccount through IRSA
 
-**Answer: B**
+**Answer: D**
 
 Explanation: IRSA (IAM Roles for Service Accounts) maps a Kubernetes ServiceAccount to an IAM Role to implement Pod-level least privilege. If you register the EKS OIDC provider in IAM and set the ServiceAccount as a condition in the IAM Role's trust policy, only Pods using that ServiceAccount can assume that IAM Role. Granting permissions to the node EC2 Role means all Pods on the same node share the permission, violating the principle of least privilege.
 
@@ -460,15 +460,15 @@ Explanation: IRSA (IAM Roles for Service Accounts) maps a Kubernetes ServiceAcco
 
 A team operating 5 simple REST APIs has 3 developers and no infrastructure expert. What is the deployment configuration with the lowest operational burden?
 
-A) EKS + Helm + ArgoCD (full GitOps)
+A) App Runner (automatic deployment from a source repository or ECR image, automatic scaling)
 
-B) App Runner (automatic deployment from a source repository or ECR image, automatic scaling)
+B) EKS + Helm + ArgoCD (full GitOps)
 
 C) An ECS EC2-based cluster
 
 D) EC2 Auto Scaling Group + Nginx
 
-**Answer: B**
+**Answer: A**
 
 Explanation: App Runner abstracts the load balancer, Task Definition, service discovery, and Auto Scaling configuration, so you only specify the image URI and it deploys automatically and scales automatically with traffic. It has lower operational complexity than Fargate, and EKS requires specialized Kubernetes operations knowledge. Note, however, that Lightsail Containers have no Auto Scaling, so they are not suitable for APIs with traffic fluctuation.
 
@@ -478,15 +478,15 @@ Explanation: App Runner abstracts the load balancer, Task Definition, service di
 
 In an ECS Service, you want to use Spot as much as possible, but for service stability at least 2 Tasks must always be guaranteed on On-Demand. What is the Capacity Provider Strategy configuration?
 
-A) Use only `FARGATE_SPOT`
+A) Use only `FARGATE` (no Spot)
 
-B) `[{capacityProvider: "FARGATE", base: 2, weight: 1}, {capacityProvider: "FARGATE_SPOT", base: 0, weight: 4}]`
+B) Use only `FARGATE_SPOT`
 
-C) Use only `FARGATE` (no Spot)
+C) Use only the EC2 Capacity Provider
 
-D) Use only the EC2 Capacity Provider
+D) `[{capacityProvider: "FARGATE", base: 2, weight: 1}, {capacityProvider: "FARGATE_SPOT", base: 0, weight: 4}]`
 
-**Answer: B**
+**Answer: D**
 
 Explanation: In a Capacity Provider Strategy, `base` is the minimum number of Tasks to run on that provider, and `weight` determines the ratio. `FARGATE base: 2` means exactly 2 Tasks will run on On-Demand. The remaining Tasks are distributed in the `weight` ratio (FARGATE 1 : FARGATE_SPOT 4). For example, with 10 Tasks in total, that is 2 FARGATE (base) + about 2 FARGATE (weight) + about 6 FARGATE_SPOT (weight).
 
@@ -496,15 +496,15 @@ Explanation: In a Capacity Provider Strategy, `base` is the minimum number of Ta
 
 You replaced the `latest` tag image in an ECS Service, but ECS does not pull the new image. What is the most appropriate fix?
 
-A) Delete and recreate the ECS Service
+A) Terminate the ECS Tasks manually to induce a restart
 
-B) `aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment`
+B) Delete the image from ECR and push it again
 
-C) Terminate the ECS Tasks manually to induce a restart
+C) `aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment`
 
-D) Delete the image from ECR and push it again
+D) Delete and recreate the ECS Service
 
-**Answer: B**
+**Answer: C**
 
 Explanation: If the image tag has not changed, ECS does not replace Tasks even when a new image exists. `--force-new-deployment` starts new Tasks even without an image change, forcing ECS to pull the latest image from ECR. The root fix is to use unique tags such as the commit SHA in the CI/CD pipeline and remove the dependency on `latest`. Setting ECR `imageTagMutability: IMMUTABLE` is also recommended alongside.
 
@@ -514,15 +514,15 @@ Explanation: If the image tag has not changed, ECS does not replace Tasks even w
 
 An App Runner service must access an RDS PostgreSQL inside a VPC. At the same time, this App Runner service must be inaccessible from the internet and reachable only through an ALB inside the VPC. What is the correct configuration?
 
-A) Set up outbound (App Runner → RDS) with a VPC Connector, and inbound (VPC → App Runner) with Private Ingress
+A) Deploy App Runner directly into a VPC subnet
 
-B) Setting only a VPC Connector handles both outbound and inbound
+B) Block internet sources in the security group
 
-C) Block internet sources in the security group
+C) Setting only a VPC Connector handles both outbound and inbound
 
-D) Deploy App Runner directly into a VPC subnet
+D) Set up outbound (App Runner → RDS) with a VPC Connector, and inbound (VPC → App Runner) with Private Ingress
 
-**Answer: A**
+**Answer: D**
 
 Explanation: App Runner's VPC connectivity is configured independently per direction. The VPC Connector is outbound-only, used when App Runner accesses RDS, ElastiCache, an internal ALB, and so on inside the VPC. Private Ingress is inbound-only; when set with `IngressConfiguration.IsPubliclyAccessible: false`, the App Runner service is not exposed to the internet and becomes accessible only from inside the VPC. The two settings are independent and must be configured separately.
 
@@ -534,9 +534,9 @@ You want to containerize an existing Java monolithic application and migrate it 
 
 A) AWS App2Container (a2c) — analyzes a running Java application and automatically generates a Dockerfile, ECS Task Definition, and CloudFormation template
 
-B) AWS CDK — define infrastructure as code to create an ECS stack
+B) Elastic Beanstalk — deploy a legacy Java app directly
 
-C) Elastic Beanstalk — deploy a legacy Java app directly
+C) AWS CDK — define infrastructure as code to create an ECS stack
 
 D) AWS Migration Hub — a migration tracking dashboard
 

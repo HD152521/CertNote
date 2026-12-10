@@ -327,12 +327,12 @@ This completes this week's network services (DNS, DHCP/NTP, Apache, Nginx, DB). 
 
 **Question 1.** After installing a MariaDB server on the RHEL/CentOS family, which command correctly registers it to start automatically at boot?
 
-A) `systemctl start mariadb-server`
-B) `systemctl enable mariadb`
-C) `service mariadb autostart`
-D) `chkconfig mysqld on --now`
+A) `chkconfig mysqld on --now`
+B) `service mariadb autostart`
+C) `systemctl enable mariadb`
+D) `systemctl start mariadb-server`
 
-**Answer: B**
+**Answer: C**
 Explanation: The package name is `mariadb-server`, but the systemd service (unit) name is `mariadb`. `start` only starts it now, and registering auto-start at boot is handled by `enable`.
 
 ---
@@ -340,11 +340,11 @@ Explanation: The package name is `mariadb-server`, but the systemd service (unit
 **Question 2.** Which command, run right after installing MySQL/MariaDB, handles setting the root password, removing anonymous users, blocking remote root login, and deleting the test database in one go?
 
 A) `mysql_install_db`
-B) `mysql_secure_installation`
-C) `mysqladmin flush-hosts`
-D) `mysqlcheck --auto-repair`
+B) `mysqlcheck --auto-repair`
+C) `mysql_secure_installation`
+D) `mysqladmin flush-hosts`
 
-**Answer: B**
+**Answer: C**
 Explanation: `mysql_secure_installation` interactively cleans up the initial security items (root password, removing anonymous accounts, blocking remote root, deleting the test DB, reloading privileges). This root is a DB-only administrator unrelated to the Linux root.
 
 ---
@@ -375,10 +375,10 @@ Explanation: A single dump with only a DB name has no `CREATE DATABASE` statemen
 
 **Question 5.** Which is correct about the difference between the accounts `'web'@'localhost'` and `'web'@'%'`?
 
-A) They are the same account with different notation
-B) `%` means an account with no password
+A) `%` means an account with no password
+B) `localhost` is read-only and `%` is a read/write account
 C) They are separate accounts: `localhost` allows connections only from the server itself, and `%` allows connections from all hosts
-D) `localhost` is read-only and `%` is a read/write account
+D) They are the same account with different notation
 
 **Answer: C**
 Explanation: An account is identified by the `username@host` pair, so even with the same name a different host means a different account, and privileges must be granted separately. `%` is a wildcard meaning all hosts, and to allow remote connections you need an account of the form `'user'@'%'`.
@@ -387,24 +387,24 @@ Explanation: An account is identified by the `username@host` pair, so even with 
 
 **Question 6.** Which correctly pairs MySQL/MariaDB's default service port with the setting item that specifies the interface to accept connections on?
 
-A) 3306 / `bind-address`
+A) 3306 / `datadir`
 B) 5432 / `listen_addresses`
-C) 3306 / `datadir`
-D) 1521 / `bind-address`
+C) 1521 / `bind-address`
+D) 3306 / `bind-address`
 
-**Answer: A**
+**Answer: D**
 Explanation: The default port is 3306/TCP, and `bind-address` in the `[mysqld]` section of `my.cnf` decides the listening interface. `127.0.0.1` is local only, and `0.0.0.0` is all interfaces. 5432 is PostgreSQL, 1521 is Oracle, and `datadir` is the data file path.
 
 ---
 
 **Question 7.** A remote client trying to connect to the DB server fails at the connection itself with `Can't connect to MySQL server`. Which of the following is the furthest from the items to check first?
 
-A) Whether the daemon is running (`systemctl status mariadb`)
+A) Whether `bind-address` is bound to `127.0.0.1`
 B) Whether 3306/TCP is open in the firewall
-C) Whether `bind-address` is bound to `127.0.0.1`
-D) Whether the `SELECT` privilege has been granted to that account
+C) Whether the `SELECT` privilege has been granted to that account
+D) Whether the daemon is running (`systemctl status mariadb`)
 
-**Answer: D**
+**Answer: C**
 Explanation: `Can't connect to ...` is a state where the connection itself did not reach, so you look first at network-layer causes such as the daemon not running, firewall blocking, or a `bind-address` restriction. Privilege or password problems are distinguished by `Access denied for user ...`, which appears when the request reaches the server and is then rejected.
 
 ---

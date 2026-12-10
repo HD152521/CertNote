@@ -190,12 +190,12 @@ Explanation: The ML lifecycle goes through six stages: collection, preparation, 
 
 **Question 2.** Which of the following is the most appropriate situation in which precision should be prioritized?
 
-A) Diagnosis model where we can't miss a single cancer patient  
-B) Spam filter where wrongly classifying normal emails as spam is problematic  
-C) Fraud detection system that must catch as much fraud as possible  
-D) Missing person search system where we can't miss a single person  
+A) Missing person search system where we can't miss a single person  
+B) Diagnosis model where we can't miss a single cancer patient  
+C) Spam filter where wrongly classifying normal emails as spam is problematic  
+D) Fraud detection system that must catch as much fraud as possible  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Wrongly flagging a normal email as spam is a false positive (FP), and precision focuses on reducing FP. Therefore, spam filters where false alarms are costly prioritize precision. The rest (cancer diagnosis, fraud detection, missing person search) are all "missing is critical" situations that prioritize recall to reduce false negatives.
 
 ---
@@ -227,11 +227,11 @@ Explanation: Data drift is an operational problem where data distribution change
 **Question 5.** What design is recommended for responsible AI in a high-stakes automated decision-making system?
 
 A) Have AI handle all decisions independently and automatically  
-B) Have people review and approve critical decisions through Human-in-the-loop  
-C) Skip data labeling to speed things up  
-D) Stop monitoring to reduce costs  
+B) Skip data labeling to speed things up  
+C) Stop monitoring to reduce costs  
+D) Have people review and approve critical decisions through Human-in-the-loop  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For high-risk decisions, the danger of AI-only automation (inability to filter bias and errors) is large, so putting people in the loop (Human-in-the-loop) to review and approve critical decisions is a core safety mechanism of Responsible AI. Skipping labeling or stopping monitoring actually harms model quality and safety.
 
 ---

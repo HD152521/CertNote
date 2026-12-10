@@ -283,11 +283,11 @@ Explanation: Using an SCP, you can deny the very API call that turns off Block P
 **Question 4.** In an architecture where an S3 event notification invokes Lambda on object upload, the same file triggered Lambda twice within a short period. What is the cause and solution of this phenomenon?
 
 A) A Lambda concurrency misconfiguration ran the same event twice — increase Reserved Concurrency — concurrency is only the number of parallel executions and is unrelated to duplicate delivery of the same event
-B) S3 event notifications are at-least-once delivery, so this is normal behavior — implement idempotent processing within Lambda
+B) The ObjectCreated wildcard filter caught both PUT and COPY, causing duplication — filter to ObjectCreated:Put only — narrowing the event type does not prevent duplicate delivery of a single PUT
 C) The bucket policy registered the event notification to two targets, causing two invocations — clean up the bucket policy — the bucket policy is only access control and has nothing to do with event notification registration/duplication
-D) The ObjectCreated wildcard filter caught both PUT and COPY, causing duplication — filter to ObjectCreated:Put only — narrowing the event type does not prevent duplicate delivery of a single PUT
+D) S3 event notifications are at-least-once delivery, so this is normal behavior — implement idempotent processing within Lambda
 
-**Answer: B**
+**Answer: D**
 Explanation: S3 event notifications guarantee at-least-once delivery, and duplicate delivery can occur rarely. This is designed behavior, not a bug. The solution is to implement idempotent processing within the Lambda function — record the S3 ETag or version ID of the file to be processed in DynamoDB, and silently skip an already-processed event. Event filtering restricts the event type but does not solve the duplicate-delivery problem.
 
 ---

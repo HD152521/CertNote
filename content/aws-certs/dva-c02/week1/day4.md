@@ -256,12 +256,12 @@ Bedrock 모델 호출 로깅을 켜면 프롬프트와 응답이 CloudWatch Logs
 
 **문제 1.** EC2 인스턴스 안에서 boto3가 자격증명을 어디서 찾는가?
 
-A) 항상 `~/.aws/credentials`에서만
-B) 환경변수 → ~/.aws/credentials → IMDS(EC2 인스턴스 메타데이터) 순서
+A) 코드에 박힌 access key만
+B) 항상 `~/.aws/credentials`에서만
 C) 항상 IMDS에서만
-D) 코드에 박힌 access key만
+D) 환경변수 → ~/.aws/credentials → IMDS(EC2 인스턴스 메타데이터) 순서
 
-**정답: B**
+**정답: D**
 해설: boto3의 credential provider chain은 명령줄 옵션 → 환경변수 → 설정 파일 → 컨테이너/EC2 메타데이터 순서다. 환경변수나 ~/.aws/credentials에 키가 있으면 그것을 우선 쓰고, 없으면 IMDS로 떨어진다. 이 순서가 시험에 자주 나오는데, 핵심은 "**가장 명시적인 것이 우선**"이다. 실무에서 EC2에 attach한 Role이 있는데 SDK가 다른 키를 쓰고 있다면 환경변수나 ~/.aws/credentials를 의심한다.
 
 ---
@@ -269,11 +269,11 @@ D) 코드에 박힌 access key만
 **문제 2.** `aws s3 ls --profile prod` 명령이 `prod` profile이 dev 계정의 access key로 prod 계정의 Role을 assume하도록 설정돼 있다. 이 호출의 흐름은?
 
 A) prod 계정의 IAM User로 직접 호출
-B) dev 계정의 access key로 STS AssumeRole 호출 → 임시 자격증명으로 S3 호출
-C) prod 계정의 Root account로 호출
-D) AWS CLI가 자동으로 cross-account 권한을 부여
+B) prod 계정의 Root account로 호출
+C) AWS CLI가 자동으로 cross-account 권한을 부여
+D) dev 계정의 access key로 STS AssumeRole 호출 → 임시 자격증명으로 S3 호출
 
-**정답: B**
+**정답: D**
 해설: source_profile + role_arn 패턴은 표준 cross-account 위임이다. CLI는 (1) source_profile(dev)의 자격증명을 로드, (2) `sts:AssumeRole(RoleArn=ProdRoleArn)` 호출, (3) 반환된 임시 자격증명으로 진짜 API 호출. dev User에는 `sts:AssumeRole` 권한이, prod Role의 Trust Policy에는 dev 계정의 User를 허용하는 항목이 필요하다. 양쪽이 다 맞아야 동작한다.
 
 ---
@@ -304,36 +304,36 @@ D) MFA가 자동 적용
 
 **문제 5.** Lambda 함수에서 SDK retry 동작을 customize하려면?
 
-A) Lambda 환경변수 `AWS_RETRY_MODE=adaptive`와 `AWS_MAX_ATTEMPTS=5`로 설정
-B) SDK retry는 Lambda에서 비활성화됨
-C) Lambda runtime을 변경
-D) IAM 권한에 retry 권한 추가
+A) SDK retry는 Lambda에서 비활성화됨
+B) Lambda runtime을 변경
+C) IAM 권한에 retry 권한 추가
+D) Lambda 환경변수 `AWS_RETRY_MODE=adaptive`와 `AWS_MAX_ATTEMPTS=5`로 설정
 
-**정답: A**
+**정답: D**
 해설: AWS SDK는 모든 언어에서 `AWS_RETRY_MODE`(legacy/standard/adaptive)와 `AWS_MAX_ATTEMPTS`(총 시도 횟수) 환경변수를 인식한다. Lambda 환경변수로 설정하면 함수 안의 모든 SDK 호출에 적용된다. adaptive 모드는 client-side rate limiting을 추가하지만, 일반적으로는 standard가 권장된다. Lambda timeout에 가까운 함수에선 retry로 시간 초과될 위험이 있으니 max attempts를 줄이는 것이 안전하다.
 
 ---
 
 **문제 6.** CloudShell 안에서 `aws sts get-caller-identity`를 실행하면 ARN이 무엇으로 나오는가?
 
-A) IAM User ARN
-B) assumed-role ARN (콘솔 로그인 세션에서 derived된 임시 자격증명)
+A) CloudShell의 서비스 ARN
+B) IAM User ARN
 C) Root account ARN
-D) CloudShell의 서비스 ARN
+D) assumed-role ARN (콘솔 로그인 세션에서 derived된 임시 자격증명)
 
-**정답: B**
+**정답: D**
 해설: CloudShell의 자격증명은 콘솔 로그인 세션에서 자동 상속된다. 콘솔에 IAM User로 로그인했다면 그 User에 STS GetSessionToken을 적용한 임시 자격증명, IAM Identity Center로 로그인했다면 그 SSO Role의 임시 자격증명이다. 둘 다 `aws sts get-caller-identity`에 `assumed-role/...`로 표시된다. CloudShell은 별도 인스턴스 프로파일을 갖지 않는다.
 
 ---
 
 **문제 7.** `aws s3 cp` 명령으로 5GB 파일을 업로드하는 중 네트워크가 일시 끊겼다. CLI v2는 어떻게 처리하나?
 
-A) 처음부터 다시 업로드
-B) 멀티파트 업로드를 활용해 끊긴 part부터 자동 재시도, 진행 상황은 보존
+A) 멀티파트 업로드를 활용해 끊긴 part부터 자동 재시도, 진행 상황은 보존
+B) S3 Transfer Acceleration이 자동 활성화
 C) 즉시 실패
-D) S3 Transfer Acceleration이 자동 활성화
+D) 처음부터 다시 업로드
 
-**정답: B**
+**정답: A**
 해설: AWS CLI는 8MB(기본 multipart_threshold) 이상 파일을 자동으로 멀티파트 업로드로 처리한다. 각 part는 독립적으로 업로드되며 실패 시 그 part만 재시도된다. SDK retry chain이 동작해 transient error는 자동 복구. 만약 CLI 프로세스 자체가 종료되면 진행 중이던 multipart upload는 incomplete 상태로 S3에 남는데, 이게 청구되므로 lifecycle rule(`AbortIncompleteMultipartUpload`)로 자동 정리하는 것이 표준 패턴이다.
 
 ---

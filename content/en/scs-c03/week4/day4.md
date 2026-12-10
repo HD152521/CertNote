@@ -377,24 +377,24 @@ Explanation: Origin Access Control (OAC) makes CloudFront sign requests to S3 wi
 
 **Question 2.** You want to grant subscribers access to hundreds of objects under `/premium/` for one hour without creating a separate link for each object. What is the most appropriate method?
 
-A) Generate a CloudFront signed URL for each object  
-B) CloudFront signed cookies (policy with a path-pattern wildcard)  
-C) Switch the S3 bucket to public  
-D) Apply OAI  
+A) CloudFront signed cookies (policy with a path-pattern wildcard)  
+B) Generate a CloudFront signed URL for each object  
+C) Apply OAI  
+D) Switch the S3 bucket to public  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Signed cookies grant time-limited access to many objects under a path pattern (`/premium/*`) with a single cookie, so there is no need to create a URL for each object. Signed URLs are for a single object, so hundreds would have to be created separately. Making the bucket public removes control, and OAI is an origin-locking mechanism, not user access control.
 
 ---
 
 **Question 3.** You are trying to attach an ACM certificate to a CloudFront distribution, but the certificate you issued does not appear in the list. What is the most likely cause?
 
-A) The certificate was issued in a Region other than us-east-1, so it cannot be attached to CloudFront  
-B) DNS validation was used  
-C) It is a wildcard domain  
-D) The certificate is free  
+A) DNS validation was used  
+B) It is a wildcard domain  
+C) The certificate is free  
+D) The certificate was issued in a Region other than us-east-1, so it cannot be attached to CloudFront  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: CloudFront is a global edge service, so the ACM certificate you attach must be in us-east-1 (N. Virginia). Certificates in other Regions do not appear in the CloudFront selection list. DNS validation actually helps with automatic renewal, and whether the certificate is a wildcard or free has no bearing on whether it can be attached.
 
 ---
@@ -413,12 +413,12 @@ Explanation: With ACM-issued certificates, the private key is never exposed to t
 
 **Question 5.** You want to align the edge boundary in a single line to prevent bypass. Where should WAF be attached, and how should the origin be protected?
 
-A) Attach WAF only to the ALB and leave the ALB public  
-B) Attach WAF to CloudFront (CLOUDFRONT scope), block direct access to the origin ALB with the CloudFront managed prefix list, and validate a CloudFront secret header  
+A) Attach WAF to CloudFront (CLOUDFRONT scope), block direct access to the origin ALB with the CloudFront managed prefix list, and validate a CloudFront secret header  
+B) Attach WAF only to the ALB and leave the ALB public  
 C) Turn off WAF and use only Security Groups  
 D) Attach WAF to both CloudFront and the ALB but leave the origin public  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If the boundary is the edge, attach WAF to CloudFront (CLOUDFRONT scope) so that all entry is evaluated at the edge, block direct access to the origin ALB with the CloudFront prefix list, and validate the secret header (X-Origin-Verify) injected by CloudFront to prevent edge bypass. Protecting only the ALB or leaving the origin public leaves a bypass path, and turning off WAF removes L7 defense.
 
 ---

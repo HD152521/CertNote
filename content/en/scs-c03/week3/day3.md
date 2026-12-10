@@ -296,12 +296,12 @@ Flow Logs are visibility, not control — they cannot block but they see. The wo
 
 **Question 1.** We want to identify which of several instances behind a NAT Gateway communicated with a suspicious external IP. Which field is absolutely required in Flow Logs?
 
-A) The srcaddr field of the default format is enough  
-B) The pkt-srcaddr field in a custom format  
-C) The tcp-flags field  
-D) The az-id field  
+A) The pkt-srcaddr field in a custom format  
+B) The tcp-flags field  
+C) The az-id field  
+D) The srcaddr field of the default format is enough  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: For traffic that passed through NAT, the NAT's address is recorded in the default source address field, so the actual instance cannot be distinguished. If you add the packet's original source address field to a custom format, you can identify the actual sending instance before NAT translation, which is decisive for pinpointing the compromised internal host.
 
 ---
@@ -320,24 +320,24 @@ Explanation: A pattern in which one source tries to access many ports in a short
 
 **Question 3.** We want to use Flow Logs for both security alarms and long-term forensic retention. What is a cost-effective configuration?
 
-A) Send all traffic only to CloudWatch Logs  
-B) Split into two: REJECT traffic to CloudWatch Logs (for alarms) and all traffic to S3 (retention and Athena)  
-C) Send all traffic to both CloudWatch and S3 at the same time  
-D) Handle both alarms and retention with a single Kinesis Firehose  
+A) Send all traffic to both CloudWatch and S3 at the same time  
+B) Handle both alarms and retention with a single Kinesis Firehose  
+C) Split into two: REJECT traffic to CloudWatch Logs (for alarms) and all traffic to S3 (retention and Athena)  
+D) Send all traffic only to CloudWatch Logs  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: CloudWatch Logs has high ingestion, storage, and metric evaluation costs, so the standard is to split: send only the rejected traffic needed for alarms there, and send all traffic to S3, which is suited to low-cost long-term retention and large-volume queries, and analyze with Athena. Sending everything to CloudWatch makes costs spike.
 
 ---
 
 **Question 4.** Which assessment of a plan to use Flow Logs as a real-time blocking mechanism is correct?
 
-A) The aggregation interval is at least 1 minute, so it is unsuitable for real-time blocking and is for detection and analysis  
-B) It is recorded in milliseconds, so it is suitable for real-time blocking  
-C) Only ACCEPT is recorded, so it cannot be used for blocking  
-D) Real-time blocking is possible only when sending to S3  
+A) Real-time blocking is possible only when sending to S3  
+B) Only ACCEPT is recorded, so it cannot be used for blocking  
+C) The aggregation interval is at least 1 minute, so it is unsuitable for real-time blocking and is for detection and analysis  
+D) It is recorded in milliseconds, so it is suitable for real-time blocking  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: Flow Logs are recorded with an aggregation interval, which is 10 minutes by default and 1 minute at minimum, so they do not fit immediate inline blocking. They are not a control that blocks traffic but a visibility tool that views flows after the fact, so use them for detection and analysis and perform blocking with security groups, NACLs, or Network Firewall.
 
 ---
@@ -345,11 +345,11 @@ Explanation: Flow Logs are recorded with an aggregation interval, which is 10 mi
 **Question 5.** Which statement about the relationship between GuardDuty and VPC Flow Logs is correct?
 
 A) Turning on GuardDuty also automatically delivers Flow Logs to the user's S3 bucket  
-B) GuardDuty consumes Flow Logs internally but does not deliver them to the user's account, so for forensic retention you must enable Flow Logs separately  
+B) GuardDuty works only if Flow Logs are turned on  
 C) The two are completely independent and do not use the same data  
-D) GuardDuty works only if Flow Logs are turned on  
+D) GuardDuty consumes Flow Logs internally but does not deliver them to the user's account, so for forensic retention you must enable Flow Logs separately  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: GuardDuty internally analyzes data sources including Flow Logs but does not store those logs in the user's account. Therefore, if you need to retain traffic metadata for incident investigation, you must separately enable Flow Logs and deliver them to S3 or elsewhere. GuardDuty works on its own even if the user has not turned on Flow Logs.
 
 ---

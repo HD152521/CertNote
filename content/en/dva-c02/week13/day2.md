@@ -411,96 +411,96 @@ The numbers (5TB, 400KB, 35 days, 15 minutes, 48 hours) are values to confirm la
 
 **Question 1.** How many RCU consumed when reading 5KB item with strong consistency in DynamoDB?
 
-A) 1 RCU  
-B) 1.5 RCU  
-C) 2 RCU  
-D) 3 RCU  
+A) 2 RCU  
+B) 3 RCU  
+C) 1.5 RCU  
+D) 1 RCU  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: ceil(5/4) × 1 = 2 RCU (strong consistency is 1 RCU/4KB)
 
 ---
 
 **Question 2.** S3 bucket policy condition to enforce HTTPS only?
 
-A) aws:SecureTransport = true  
-B) aws:SecureTransport = false → Deny  
-C) s3:ssl = required  
-D) aws:RequestedRegion setting  
+A) aws:SecureTransport = false → Deny  
+B) aws:SecureTransport = true  
+C) aws:RequestedRegion setting  
+D) s3:ssl = required  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Deny requests with `aws:SecureTransport=false` to reject HTTP and enforce HTTPS only.
 
 ---
 
 **Question 3.** Can you add GSI to RDS table while running?
 
-A) Impossible (DynamoDB only)  
+A) DynamoDB GSI can be added during operation  
 B) Possible, RDS supports index addition  
-C) DynamoDB GSI can be added during operation  
-D) Must migrate to new table  
+C) Must migrate to new table  
+D) Impossible (DynamoDB only)  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: DynamoDB Global Secondary Index can be added/removed anytime after table creation.
 
 ---
 
 **Question 4.** Disadvantage of Write-Through strategy in ElastiCache?
 
-A) Old data exists in cache  
-B) Additional cache update cost for every write operation  
-C) Increased Cache Miss frequency  
-D) Implementation complexity  
+A) Additional cache update cost for every write operation  
+B) Old data exists in cache  
+C) Implementation complexity  
+D) Increased Cache Miss frequency  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Write-Through updates both DB and cache on every write, causing write latency and additional cost.
 
 ---
 
 **Question 5.** Prerequisite for S3 Cross-Region Replication (CRR)?
 
-A) Same account only  
-B) Versioning must be enabled  
-C) Transfer Acceleration required  
-D) S3 Sync tool required  
+A) Transfer Acceleration required  
+B) S3 Sync tool required  
+C) Same account only  
+D) Versioning must be enabled  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Both source and destination buckets must have versioning enabled for CRR/SRR.
 
 ---
 
 **Question 6.** Optimal use case for Aurora Serverless?
 
-A) Always high-load service  
-B) Intermittent and unpredictable traffic  
+A) Very high read-load service  
+B) Always high-load service  
 C) Multi-region service  
-D) Very high read-load service  
+D) Intermittent and unpredictable traffic  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Aurora Serverless auto-scales down to 0 when traffic is absent, cost-efficient for intermittent usage.
 
 ---
 
 **Question 7.** Time until actual deletion after DynamoDB TTL expiry?
 
-A) Immediately  
-B) 1 hour  
-C) Max 48 hours  
-D) 7 days  
+A) 1 hour  
+B) Immediately  
+C) 7 days  
+D) Max 48 hours  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: TTL items are deleted asynchronously within 48 hours after expiry.
 
 ---
 
 **Question 8.** Minimum retention period to move to Glacier in S3 Lifecycle?
 
-A) 1 day  
-B) 30 days  
-C) 90 days  
-D) 180 days  
+A) 90 days  
+B) 180 days  
+C) 1 day  
+D) 30 days  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: S3 Glacier has 90-day minimum retention requirement.
 
 ---

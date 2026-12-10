@@ -75,12 +75,12 @@ Explanation: A cache prefix reuses the unchanging span at the front of the reque
 
 **Question 2.** When a session becomes very long and the conversation history strains the context window, which choice requires also considering the summary loss risk?
 
-A) Editing (deleting old tool results)  
-B) Compaction (summarizing the history)  
-C) Memory (storing outside the context window)  
-D) Taking no action  
+A) Compaction (summarizing the history)  
+B) Taking no action  
+C) Editing (deleting old tool results)  
+D) Memory (storing outside the context window)  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Compaction shortens the history by summarizing it, but it risks losing detail in the summarizing process. Editing is mainly deletion, so summary loss is not its issue, and memory is used to preserve information beyond the session.
 
 ---
@@ -89,8 +89,8 @@ Explanation: Compaction shortens the history by summarizing it, but it risks los
 
 A) Pin a value you researched once as a permanent fixed value in the document  
 B) Write the value checked in the official documentation at design time together with the date checked, and assign an owner to re-check it when the value changes  
-C) Numbers are not important, so do not mention them at all  
-D) Assume numbers can always be predicted exactly rather than estimated  
+C) Assume numbers can always be predicted exactly rather than estimated  
+D) Numbers are not important, so do not mention them at all  
 
 **Answer: B**  
 Explanation: Frequently changing numbers should be handled as a procedure that records them with the date checked and assigns someone responsible for re-checking on change. If you pin them as fixed values they quickly go stale, and if you do not mention them, the basis of cost estimates disappears.

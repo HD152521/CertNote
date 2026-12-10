@@ -169,12 +169,12 @@ D) Config Rule로 객체에 PII가 있는지 평가하고 비준수 시 SNS로 S
 
 **문제 7.** 한 회사가 EC2 인스턴스 500대의 OS·패키지에 새로 공개된 Log4Shell 류 CVE가 영향을 미치는지 자동으로 평가하고, 그 결과를 컴플라이언스 대시보드에 통합하고 싶다. 가장 적합한 조합은?
 
-A) Inspector v2 (자동/지속 스캔) + Security Hub (통합 대시보드 + 점수)
+A) Lambda가 각 인스턴스에서 패키지 목록을 수집해 S3에 적재하고 CVE DB와 대조하는 커스텀 스캐너 구축
 B) GuardDuty로 인스턴스의 비정상 행위를 탐지하고 Macie로 디스크의 민감 데이터를 스캔해 CVE 노출을 평가
 C) Config Rule로 패치 수준 준수를 평가하고 CloudTrail로 패치 API 호출 이력을 감사해 취약 인스턴스를 식별
-D) Lambda가 각 인스턴스에서 패키지 목록을 수집해 S3에 적재하고 CVE DB와 대조하는 커스텀 스캐너 구축
+D) Inspector v2 (자동/지속 스캔) + Security Hub (통합 대시보드 + 점수)
 
-**정답: A**
+**정답: D**
 
 해설: Inspector v2는 SSM Agent로 패키지 인벤토리를 수집하고 CVE DB와 자동 대조하며, 새 CVE 공개 시 모든 영향받는 인스턴스를 즉시 재평가한다. finding은 자동으로 Security Hub에 통합되어 CIS·AFSBP·PCI DSS 같은 표준의 점수에 반영된다. GuardDuty는 행위 기반이라 정적 CVE 스캔 도구가 아니다.
 
@@ -234,12 +234,12 @@ D) WAF Rate-based Rule로 채굴 풀 통신을 차단하고 로그를 분석해 
 
 **문제 12.** 한 엔터프라이즈가 AWS Organizations로 80개 계정을 운영하면서 ① 모든 계정의 모든 ALB/CloudFront에 동일한 WAF Managed Rule 강제, ② 모든 계정에 Shield Advanced 자동 적용, ③ 신규 계정에도 자동 적용, ④ CIS·AFSBP 표준 점수 통합 모니터링이 필요하다. 가장 적합한 조합은?
 
-A) Firewall Manager (조직 단위 WAF/Shield 일괄 적용 + 신규 자동) + Security Hub (CIS/AFSBP 통합 점수)
+A) 관리 계정의 Lambda가 매일 모든 계정을 순회하며 WAF/Shield 적용 여부를 점검하고 누락 시 SDK로 적용
 B) 각 계정의 관리자가 동일한 WAF Managed Rule과 Shield Advanced를 콘솔에서 수동으로 설정하고 신규 계정마다 반복
-C) 관리 계정의 Lambda가 매일 모든 계정을 순회하며 WAF/Shield 적용 여부를 점검하고 누락 시 SDK로 적용
-D) 각 계정에 Config Rule을 배포해 WAF/Shield 적용 여부를 평가하고 CIS/AFSBP 표준을 Config Conformance Pack으로 점검
+C) 각 계정에 Config Rule을 배포해 WAF/Shield 적용 여부를 평가하고 CIS/AFSBP 표준을 Config Conformance Pack으로 점검
+D) Firewall Manager (조직 단위 WAF/Shield 일괄 적용 + 신규 자동) + Security Hub (CIS/AFSBP 통합 점수)
 
-**정답: A**
+**정답: D**
 
 해설: Firewall Manager는 AWS Organizations 전체에 WAF Web ACL, Shield Advanced, Security Group, Network Firewall, Route 53 Resolver DNS Firewall 정책을 일괄 적용하는 전용 서비스이고, 신규 계정·리소스에도 자동 적용된다. Security Hub는 모든 계정의 보안 finding을 통합하고 CIS AWS Foundations Benchmark, PCI DSS, AWS Foundational Security Best Practices 점수를 자동 평가한다. 이 두 서비스가 멀티 계정 보안의 표준 조합이다.
 

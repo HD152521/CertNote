@@ -262,12 +262,12 @@ D) Refactor Spaces (모두) + Babelfish (DB)
 
 **문제 2.** ADS가 3,000대 서버 중 500대가 CPU 평균 < 3%, 트래픽 없음, 마지막 로그인 2년 전임을 발견했다. 나머지 2,500대는 활성 워크로드다. 500대에 적용해야 하는 7R 전략은?
 
-A) Retain (온프레 그대로, 규제 이유)
-B) Rehost (EC2로 이전 후 모니터링)
-C) Retire (폐기)
-D) Repurchase (SaaS 전환)
+A) Rehost (EC2로 이전 후 모니터링)
+B) Repurchase (SaaS 전환)
+C) Retain (온프레 그대로, 규제 이유)
+D) Retire (폐기)
 
-**정답: C**
+**정답: D**
 해설: "사용하지 않는 시스템" = Retire. ADS 발견 결과 CPU 3% 미만 + 트래픽 없음 + 2년간 접속 없음은 해당 시스템이 사실상 방치됐음을 의미한다. 이전하지 않아도 되는 시스템을 클라우드로 옮기는 것은 비용 낭비다. Retain은 규제·의존성·이전 ROI 없음이라는 명시적 이유가 있어야 하고, 단순히 방치된 시스템은 Retire가 맞다. 마이그레이션 전 Retire 판단으로 이전 대상을 2,500대로 줄이는 것 자체가 비용 최적화다.
 
 ---
@@ -286,12 +286,12 @@ D) DMS+SCT (DB) + Refactor Spaces (앱)
 
 **문제 4.** 전사 마이그레이션 프로젝트 킥오프. 임원진이 "5년 TCO 절감 얼마?"를 묻고, 팀이 "서버별 어느 R을 적용?"을 묻는다. 두 요구를 모두 충족하는 AWS 서비스 조합은?
 
-A) Cost Explorer + Trusted Advisor
-B) Migration Evaluator (TCO) + Migration Hub Strategy Recommendations (7R 권장)
+A) Migration Evaluator (TCO) + Migration Hub Strategy Recommendations (7R 권장)
+B) AWS Budgets + AWS Config
 C) AWS Pricing Calculator + Compute Optimizer
-D) AWS Budgets + AWS Config
+D) Cost Explorer + Trusted Advisor
 
-**정답: B**
+**정답: A**
 해설: 5년 TCO 비교 = Migration Evaluator. 현재 온프레 비용을 분석하고 AWS 이전 후 예상 비용을 계산해 5년 절감액을 제시한다. 서버별 7R 자동 권장 = Migration Hub Strategy Recommendations. ADS 데이터를 기반으로 각 서버에 Retire/Retain/Rehost/Replatform 등을 자동 추천한다. Cost Explorer는 이미 AWS를 쓰는 계정의 비용 분석, Trusted Advisor는 운영 중인 환경 권장이라 마이그레이션 Assess 단계와 다르다.
 
 ---
@@ -310,12 +310,12 @@ D) VMC를 그대로 유지하고 Compute Optimizer로 Right-Sizing만 수행해 
 
 **문제 6.** 대형 모놀리식 Java 앱(200만 라인)을 마이크로서비스로 전환 중이다. 기존 모놀리식을 운영하면서 새 주문 관리 모듈을 먼저 마이크로서비스로 개발하고, 주문 API 트래픽의 일부를 새 서비스로 점진적으로 전환하고 싶다. 어떤 서비스가 라우팅 자동화를 관리하는가?
 
-A) AWS App Mesh
-B) AWS Migration Hub Refactor Spaces
-C) Amazon API Gateway (직접 구성)
-D) AWS Cloud Map
+A) Amazon API Gateway (직접 구성)
+B) AWS App Mesh
+C) AWS Cloud Map
+D) AWS Migration Hub Refactor Spaces
 
-**정답: B**
+**정답: D**
 해설: Strangler Fig 패턴 + 기존 모놀리식과 새 마이크로서비스 간 트래픽 점진 전환 = Refactor Spaces. 새 주문 서비스 URL을 Refactor Spaces 환경에 등록하면 API Gateway와 VPC 링크가 자동 구성된다. 트래픽 비율(예: 10% → 50% → 100%)을 콘솔에서 조정한다. App Mesh는 이미 마이크로서비스화된 환경에서 서비스 간 트래픽 관리, Cloud Map은 서비스 등록/탐색이다.
 
 ---
@@ -323,11 +323,11 @@ D) AWS Cloud Map
 **문제 7.** 1,000대 VMware VM의 CPU·메모리 사용률과 서버 간 TCP 의존성을 수집해 Wave를 설계하려 한다. vCenter 환경이므로 에이전트 설치 없이 진행하고 싶다. 어떤 도구를 쓰는가?
 
 A) DMS Fleet Advisor
-B) ADS Agentless Collector (vCenter 가상 어플라이언스)
-C) ADS Discovery Agent (각 VM에 설치)
-D) AWS Systems Manager Inventory
+B) ADS Discovery Agent (각 VM에 설치)
+C) AWS Systems Manager Inventory
+D) ADS Agentless Collector (vCenter 가상 어플라이언스)
 
-**정답: B**
+**정답: D**
 해설: VMware vCenter + 에이전트 없이 + CPU/메모리/네트워크 의존성 = ADS Agentless Collector. vCenter에 가상 어플라이언스를 배포하면 ESXi 레벨에서 VM의 메트릭과 TCP 연결을 수집한다. Fleet Advisor는 DB 서버 특화, Discovery Agent는 각 VM에 설치 필요(무에이전트 조건 불충족), SSM Inventory는 AWS EC2 전용.
 
 ---
@@ -346,36 +346,36 @@ D) MGN으로 MySQL 서버 통째로
 
 **문제 9.** 마이그레이션 담당자가 MGN 150대, DMS 30개, 파트너 도구 20대를 동시 진행 중이다. 각 서버의 "Discovery → Ready → Testing → Cutover Complete" 상태와 Wave별 진행률을 한 콘솔에서 관리하고, Wave 간 의존성에 따른 자동화도 원한다. 어떤 서비스를 쓰는가?
 
-A) CloudWatch Dashboards
-B) AWS Migration Hub + Migration Hub Orchestrator
+A) AWS Config + Systems Manager
+B) CloudWatch Dashboards
 C) AWS Service Catalog
-D) AWS Config + Systems Manager
+D) AWS Migration Hub + Migration Hub Orchestrator
 
-**정답: B**
+**정답: D**
 해설: 마이그레이션 진행 상태 통합 추적 = Migration Hub. Wave별 서버 상태 관리와 단계별 워크플로우 자동화(Test Launch → 수동 승인 → Cutover → 검증) = Migration Hub Orchestrator. CloudWatch는 운영 메트릭 모니터링, Service Catalog는 제품 카탈로그, Config+SSM은 규정 준수 및 운영이다.
 
 ---
 
 **문제 10.** 마이그레이션 완료 후 EC2 인스턴스들이 원본 서버 사양 기준으로 과잉 프로비저닝됐을 가능성이 있다. CPU 사용률이 평균 15%, 메모리는 40% 수준이다. 인스턴스 타입 변경을 권장받으려 한다. 어떤 서비스를 사용하는가?
 
-A) AWS Cost Explorer
-B) AWS Compute Optimizer
-C) AWS Trusted Advisor (비용 카테고리)
-D) AWS Pricing Calculator
+A) AWS Compute Optimizer
+B) AWS Trusted Advisor (비용 카테고리)
+C) AWS Pricing Calculator
+D) AWS Cost Explorer
 
-**정답: B**
+**정답: A**
 해설: 실제 CPU·메모리·네트워크 사용 패턴 기반 인스턴스 타입 Right-Sizing 권장 = Compute Optimizer. 최소 2주간 CloudWatch 메트릭을 분석해 구체적 권장(예: m5.2xlarge → m5.large)을 제공한다. Cost Explorer는 비용 추세 분석이지 인스턴스 타입 권장이 아니다. Trusted Advisor의 비용 카테고리도 유휴 인스턴스를 찾아주지만 세밀한 타입 권장은 Compute Optimizer가 더 구체적이다.
 
 ---
 
 **문제 11.** 한 회사가 온프레미스에서 AWS로 마이그레이션을 완료했다. 이제 온프레미스 데이터센터가 남아있고 이것을 AWS 서비스의 DR 사이트로 활용하고 싶다. 어떤 구성이 가능한가?
 
-A) MGN을 역방향으로 재설치해 AWS EC2를 소스로 온프레미스로 블록 레벨 상시 복제하도록 구성한다
-B) DRS로 AWS EC2를 소스로, 온프레미스를 DR 대상으로 구성 (역방향 복제)
+A) AWS DataSync로 EC2의 EBS 볼륨 데이터를 온프레미스 NFS로 스케줄 기반 주기 복사한다
+B) MGN을 역방향으로 재설치해 AWS EC2를 소스로 온프레미스로 블록 레벨 상시 복제하도록 구성한다
 C) AWS는 온프레미스를 DR 대상으로 지원하지 않으므로 다른 AWS 리전을 DR 대상으로 삼아야 한다
-D) AWS DataSync로 EC2의 EBS 볼륨 데이터를 온프레미스 NFS로 스케줄 기반 주기 복사한다
+D) DRS로 AWS EC2를 소스로, 온프레미스를 DR 대상으로 구성 (역방향 복제)
 
-**정답: B**
+**정답: D**
 해설: DRS는 소스가 온프레미스인 경우뿐 아니라 AWS EC2가 소스이고 온프레미스(또는 다른 AWS 리전)가 DR 대상인 역방향도 지원한다. "AWS to On-Prem DR" 패턴이다. MGN은 단방향 마이그레이션 도구라 상시 DR 복제에 적합하지 않다. DataSync는 파일/오브젝트 스토리지 이전 도구이지 서버 DR 복제가 아니다.
 
 ---

@@ -56,24 +56,24 @@
 
 **Question 1.** What is the most appropriate reason for releasing a change that passed offline evaluation to only a portion of traffic first rather than deploying it to all traffic immediately?
 
-A) To save cost  
-B) To find, on a small scale first, problems in real traffic that the evaluation set missed  
-C) To increase model response speed  
-D) It is a marketing strategy to limit the number of users  
+A) It is a marketing strategy to limit the number of users  
+B) To increase model response speed  
+C) To save cost  
+D) To find, on a small scale first, problems in real traffic that the evaluation set missed  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The canary approach is a mechanism to find problems arising from the diverse patterns of real traffic that the evaluation set could not capture, on a small scale before they affect all users.
 
 ---
 
 **Question 2.** What is the most appropriate risk of doing only offline evaluation and skipping production monitoring?
 
-A) Deployment itself becomes impossible  
-B) You may miss problems that arise from real usage patterns absent from the test set  
-C) Cost increases automatically  
+A) Cost increases automatically  
+B) Deployment itself becomes impossible  
+C) You may miss problems that arise from real usage patterns absent from the test set  
 D) The regression set is deleted automatically  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: An evaluation set is a fixed sample made in the past, so it cannot capture all the diversity of real traffic. Production monitoring is what finds problems arising in that gap.
 
 ---

@@ -288,24 +288,24 @@ Explanation: Cross-account requires explicit Allows on both sides: the owning ac
 
 **Question 5.** What is ABAC's biggest advantage?
 
-A) Policy count grows proportionally with user count
-B) Dynamic access control via user/resource tags, with the policy count staying constant
-C) Consolidating all permissions into a single Role
-D) Automatically enabling MFA
+A) Automatically enabling MFA
+B) Consolidating all permissions into a single Role
+C) Policy count grows proportionally with user count
+D) Dynamic access control via user/resource tags, with the policy count staying constant
 
-**Answer: B**
+**Answer: D**
 Explanation: ABAC is the NIST SP 800-162 standard model; it decides permissions by matching attributes like tags, so it scales without policy changes as users and projects grow. The downside is tagging consistency — missing tags mean missing permissions. Monitoring for absent tags with AWS Config Rules is the standard countermeasure. Bundling things via Service Catalog so "users can only create resources with tags force-applied" is another common governance pattern.
 
 ---
 
 **Question 6.** A company uses the STS global endpoint (`sts.amazonaws.com`). What happens if us-east-1 has an outage?
 
-A) No impact
-B) Issuing new credentials for workloads in other regions may fail
-C) All regions operate normally
-D) STS never has outages
+A) STS never has outages
+B) All regions operate normally
+C) No impact
+D) Issuing new credentials for workloads in other regions may fail
 
-**Answer: B**
+**Answer: D**
 Explanation: The global endpoint routes to us-east-1, so a us-east-1 outage can block new AssumeRole calls. During the 2017 us-east-1 S3 outage, STS actually wobbled too. The best practice is to explicitly use regional endpoints (`sts.ap-northeast-2.amazonaws.com`), enforceable via the SDK environment variable `AWS_STS_REGIONAL_ENDPOINTS=regional`. The same pattern exists for IAM (a global control plane): IAM changes (writing policies, creating users) are affected by us-east-1 outages, but verification of already-issued tokens (the data plane) is independent per region and survives.
 
 ---
@@ -313,9 +313,9 @@ Explanation: The global endpoint routes to us-east-1, so a us-east-1 outage can 
 **Question 7.** Which is correct regarding granting permissions on a KMS key?
 
 A) An IAM policy alone is sufficient
-B) The Key Policy must explicitly delegate authority for IAM policies to take effect
+B) An SCP alone is sufficient
 C) A Resource Policy alone is enough
-D) An SCP alone is sufficient
+D) The Key Policy must explicitly delegate authority for IAM policies to take effect
 
-**Answer: B**
+**Answer: D**
 Explanation: KMS has the distinctive "key policy must allow" model. Without explicit delegation in the Key Policy, no matter how strong the IAM policy, the key can't be used. This is how KMS differs most from other services and a staple exam trap. Day 8 (KMS deep dive) covers this model in detail. The design is intentional — a separation-of-duties mechanism ensuring data encryption keys can't be carelessly opened by an IAM administrator's "management permissions" alone. It connects directly to the key management requirements of PCI-DSS and FIPS 140-2.

@@ -64,23 +64,23 @@ In the exam room, consciously walk through these four steps.
 **Question 1.** A large fintech is pushing to accelerate from "one deployment per quarter → one per week." Current state: dev/staging/prod separated only by VPC in a single AWS account, humans deploying directly from the console with no CodePipeline, and an average of 8 hours to recover when incidents occur. Which CALMS diagnosis + prioritized prescription is most appropriate?
 
 A) Lean axis weak → consolidate into a monorepo to reduce PR merge lead time; transitioning to trunk-based dev is the top priority
-B) Automation axis weak → adopting the three Code* services (Pipeline+Build+Deploy) is the top priority, followed by multi-account separation → Measurement (CloudWatch)
-C) Sharing weak → first build a cross-team knowledge-sharing system with a Confluence wiki + Service Catalog
+B) Sharing weak → first build a cross-team knowledge-sharing system with a Confluence wiki + Service Catalog
+C) Automation axis weak → adopting the three Code* services (Pipeline+Build+Deploy) is the top priority, followed by multi-account separation → Measurement (CloudWatch)
 D) Culture weak → bringing in external consulting to adopt a blameless postmortem culture is the fundamental cure for the 8-hour MTTR
 
-**Answer: B**
+**Answer: C**
 Explanation: The weakest axis drags down everything else. Manual console deployment = absence of Automation. Without Automation, Lean (small batches), MTTR reduction, and data collection are all blocked. Priority number one is CodePipeline + CodeBuild + CodeDeploy. **However, running everything up to prod in a single account is itself a blast radius risk**, so in the same phase you must separate with Organizations + account-per-stage (so an explosion in one account doesn't spread to other environments). Then CloudWatch measurement, then AppConfig flags. This ordering is the exam's priority pattern.
 
 ---
 
 **Question 2.** A company deploys identical workloads to us-east-1 and eu-west-1. Its users are global and GDPR compliance is mandatory. Operating in a single account, it is highly concerned about blast radius during incidents. After adopting Organizations, which OU structure is most appropriate?
 
-A) Region-based OUs (split into a us-east-1 OU and eu-west-1 OU to isolate GDPR data sovereignty per region)
-B) Environment-based OUs (Prod/Non-Prod inside a Workloads OU, with each account operating multi-region)
-C) Service-based OUs (Payment OU, User OU to separate SCP and billing boundaries by domain)
-D) Team-based OUs (Team-A OU, Team-B OU mapped 1:1 to the org chart to clarify ownership)
+A) Environment-based OUs (Prod/Non-Prod inside a Workloads OU, with each account operating multi-region)
+B) Service-based OUs (Payment OU, User OU to separate SCP and billing boundaries by domain)
+C) Team-based OUs (Team-A OU, Team-B OU mapped 1:1 to the org chart to clarify ownership)
+D) Region-based OUs (split into a us-east-1 OU and eu-west-1 OU to isolate GDPR data sovereignty per region)
 
-**Answer: B**
+**Answer: A**
 Explanation: The AWS-recommended OU structure is **environment-based** (Prod / Non-Prod / Security / Infrastructure / Sandbox). You operate multi-region within one account; you don't split OUs by region. ① IAM and SCPs are account-scoped, so region splits still make permission consolidation hard ② during a region failover you can move naturally to another region ③ cost allocation is also clearer environment-based. GDPR is solved with separate KMS keys + S3 bucket region policies + Macie — unrelated to OU separation. The only case where region-based OUs make sense is **when data sovereignty regulation forces you to operate the region itself in isolation**, and even then account-level separation is usually sufficient.
 
 ---

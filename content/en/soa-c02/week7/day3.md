@@ -217,12 +217,12 @@ D) Beanstalk Custom Platform
 
 **Question 2.** Image Builder security-understsandard AMI blocked from multiregion/account distribution. Mechanism?
 
-A) Manual review  
-B) Component test phase add SCAP/CIS/`aws-inspector-scan` → failure halts pipeline, Distribution skipped  
-C) GuardDuty blocks  
-D) IAM SCP  
+A) IAM SCP  
+B) Manual review  
+C) Component test phase add SCAP/CIS/`aws-inspector-scan` → failure halts pipeline, Distribution skipped  
+D) GuardDuty blocks  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** Build→validate→test phases. Test fail = pipeline halt, Distribution skipped. SCAP/CIS/Inspector tests prevent distribution. Shift-left security. GuardDuty runtime threat detection, not build-time.
 
@@ -230,12 +230,12 @@ D) IAM SCP
 
 **Question 3.** 1-year EBS Snapshot accumulation costs spike; auto-cleanup needed. Light, EBS-specialized?
 
-A) AWS Backup  
-B) Data Lifecycle Manager (DLM) with tag-based auto-create + retention  
+A) CloudWatch Logs Retention  
+B) AWS Backup  
 C) S3 Lifecycle  
-D) CloudWatch Logs Retention  
+D) Data Lifecycle Manager (DLM) with tag-based auto-create + retention  
 
-**Answer: B**
+**Answer: D**
 
 **Explanation:** DLM EBS/EBS-AMI exclusive, lightweight, cheap-per-policy. Backup broader RDS/DynamoDB/EFS—heavier. EBS-only → DLM correct. Gotcha: DLM RetainRule Count="successful" only; failures uncounted.
 
@@ -243,12 +243,12 @@ D) CloudWatch Logs Retention
 
 **Question 4.** Share customer-managed-KMS-encrypted AMI cross-account. Additional steps?
 
-A) AMI launch permission only  
-B) AMI + EBS Snapshot create-volume + KMS Key Policy grant target account Decrypt  
+A) AMI + EBS Snapshot create-volume + KMS Key Policy grant target account Decrypt  
+B) AMI launch permission only  
 C) IAM Role  
 D) S3 policy  
 
-**Answer: B**
+**Answer: A**
 
 **Explanation:** AMI = EBS Snapshot metadata pointer; data in Snapshot. AMI+Snapshot+KMS three required. AWS-managed `aws/ebs` uncross-account-shareable; customer-managed only. Target account IAM needs key usage.
 
@@ -256,12 +256,12 @@ D) S3 policy
 
 **Question 5.** Image Builder build instance execution and inbound internet necessity?
 
-A) AWS managed, unrelated user VPC  
-B) User VPC temp EC2 specified via Infrastructure Config, SSM Session → no inbound internet needed (out/VPC Endpoint SSM/S3 only)  
+A) Fargate Task  
+B) AWS managed, unrelated user VPC  
 C) Lambda container  
-D) Fargate Task  
+D) User VPC temp EC2 specified via Infrastructure Config, SSM Session → no inbound internet needed (out/VPC Endpoint SSM/S3 only)  
 
-**Answer: B**
+**Answer: D**
 
 **Explanation:** Temp EC2 in user account. Infrastructure Config specifies specs. SSM Agent commands = no SSH key, port 22/3389 closed OK. Out-bound only SSM/S3/CloudWatch Logs endpoint—private subnet + VPC Endpoint = complete isolation.
 
@@ -269,12 +269,12 @@ D) Fargate Task
 
 **Question 6.** New Launch Template version (new AMI) applied to existing ASG; old instances unchanged. Safely progressive-replace + auto-rollback?
 
-A) desired-capacity 0 → increase  
-B) ASG Instance Refresh Rolling—MinHealthyPercentage, CheckpointPercentages, auto-rollback  
-C) CloudFormation stack redeploy  
-D) CodeDeploy In-place  
+A) ASG Instance Refresh Rolling—MinHealthyPercentage, CheckpointPercentages, auto-rollback  
+B) CloudFormation stack redeploy  
+C) CodeDeploy In-place  
+D) desired-capacity 0 → increase  
 
-**Answer: B**
+**Answer: A**
 
 **Explanation:** Instance Refresh exact fit. Checkpoints (20%→50%→100%), MinHealthyPercentage availability guarantee, auto-rollback (enabled with `AutoRollback: true`; add a CloudWatch alarm via `AlarmSpecification` to also trigger on metric anomalies) back to the configuration saved before the refresh. Without Instance Refresh, natural replacement eventual but non-forced. Gotcha: changing Launch Template alone doesn't force existing-instance replacement.
 
@@ -283,11 +283,11 @@ D) CodeDeploy In-place
 **Question 7.** Deprecate running AMI (block new launch) but existing Launch Template reference continues. Mechanism?
 
 A) `aws ec2 deregister-image`  
-B) `aws ec2 enable-image-deprecation` deprecate-status → new launch warns/filtered, existing ID refs work, later deregister  
-C) Tag `status=deprecated`  
-D) IAM policy  
+B) IAM policy  
+C) `aws ec2 enable-image-deprecation` deprecate-status → new launch warns/filtered, existing ID refs work, later deregister  
+D) Tag `status=deprecated`  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** 2022 AWS formal EC2 Image Deprecation. Sets `deprecation-time` future; post-time console filters, some APIs warn, launch still possible. Direct deregister breaks existing refs. Safe workflow: deprecate → 30d grace → deregister+delete snapshot. Compliance (PCI-DSS) essential.
 

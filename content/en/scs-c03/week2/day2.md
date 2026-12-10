@@ -452,21 +452,21 @@ In the next article, we move up one level to **AWS Organizations and SCPs**, whi
 
 **Question 1.** A company wants to grant developers the `iam:CreateRole` and `iam:AttachRolePolicy` permissions. What must be added to delegate while preventing privilege escalation?
 
-A) Enforce MFA on developer accounts  
-B) Enforce, as a condition on CreateRole, attaching a specific Permission Boundary, and Deny changing the Boundary  
-C) Monitor role creation after the fact with CloudTrail  
-D) Give developers read-only permissions only  
+A) Give developers read-only permissions only  
+B) Monitor role creation after the fact with CloudTrail  
+C) Enforce MFA on developer accounts  
+D) Enforce, as a condition on CreateRole, attaching a specific Permission Boundary, and Deny changing the Boundary  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The key mechanism for blocking privilege escalation is to enforce Boundary attachment with the `iam:PermissionsBoundary` condition key and, at the same time, block the actions that detach or change that Boundary with an explicit Deny. MFA or after-the-fact monitoring does not block escalation in advance, and read-only does not achieve the delegation purpose (creating roles).
 
 ---
 
 **Question 2.** A developer with a Permission Boundary attached tries to remove the Boundary from a role they created. What is the most direct way to prevent this?
 
-A) Block all IAM actions with an SCP  
+A) Make the role read-only  
 B) Add `iam:DeleteRolePermissionsBoundary` as an explicit Deny in the developer policy  
-C) Make the role read-only  
+C) Block all IAM actions with an SCP  
 D) Set the Boundary more broadly  
 
 **Answer: B**  
@@ -489,11 +489,11 @@ Explanation: A Permission Boundary is the permission upper limit for a single sp
 **Question 4.** What is the most appropriate reason for restricting `Resource` so that developers can create only roles matching the `role/dev-*` pattern?
 
 A) To speed up role creation  
-B) To isolate the namespace so developers cannot touch roles of the security or operations teams (for example, role/admin-*)  
-C) To reduce the number of roles  
-D) To allow the Boundary to be omitted  
+B) To reduce the number of roles  
+C) To allow the Boundary to be omitted  
+D) To isolate the namespace so developers cannot touch roles of the security or operations teams (for example, role/admin-*)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Restricting the resource by name prefix prevents developers from creating or modifying highly privileged roles outside their own namespace (`dev-`). This is the standard pattern for implementing isolation in self-service IAM, and it is used together with the Boundary rather than replacing it.
 
 ---

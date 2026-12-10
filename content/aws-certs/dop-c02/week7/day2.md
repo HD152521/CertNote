@@ -456,10 +456,10 @@ D) Container는 Provisioned Concurrency 미지원
 
 **문제 3.** "팀이 TypeScript에 익숙하고 Lambda·EKS·RDS·OpenSearch·SQS를 한 스택에서 관리하면서, IAM 권한 실수를 줄이고 9000개 Stack을 운영할 표준 라이브러리를 사내에 만들고 싶다." 가장 적합한 IaC는?
 
-A) SAM
-B) Serverless Framework
+A) CloudFormation YAML 직접 작성
+B) SAM
 C) CDK with TypeScript
-D) CloudFormation YAML 직접 작성
+D) Serverless Framework
 
 **정답: C**
 해설: CDK는 (1) 모든 AWS 리소스 L2 Construct 제공(SAM은 서버리스 6종만), (2) `grant*` 자동 IAM, (3) **사내 L3 Construct 라이브러리**로 재사용 가능한 추상화 제공, (4) TypeScript 타입 안전성. Liberty Mutual의 9000 Stack 사례가 정확히 이 시나리오. SAM은 EKS/RDS 통합 약함, SLS는 Lambda 중심이고 v4 라이선스 이슈, CFN YAML은 추상화 도구 없어 2000줄 템플릿 양산.
@@ -468,12 +468,12 @@ D) CloudFormation YAML 직접 작성
 
 **문제 4.** CDK Pipelines의 `selfMutation: true`가 의미하는 것은?
 
-A) Lambda 함수가 자신의 코드를 자동 수정
-B) Pipeline이 자기 자신을 첫 Stage로 갖고, CDK 코드 변경(stage 추가, 환경 변경 등)이 다음 실행에 자동 반영됨
+A) Pipeline이 자기 자신을 첫 Stage로 갖고, CDK 코드 변경(stage 추가, 환경 변경 등)이 다음 실행에 자동 반영됨
+B) IAM Role 자동 회전
 C) DynamoDB Auto Scaling
-D) IAM Role 자동 회전
+D) Lambda 함수가 자신의 코드를 자동 수정
 
-**정답: B**
+**정답: A**
 해설: CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). A/C/D는 무관.
 
 ---
@@ -493,11 +493,11 @@ D) Container Image의 lazy load 가속
 **문제 6.** Serverless Framework v4의 가장 큰 변화로 도입 결정에 영향을 주는 요소는?
 
 A) AWS Lambda 미지원
-B) MIT 라이선스에서 상업 라이선스로 전환 — 연 매출 200만 달러 이상 기업은 유료 등록 필요
-C) Python 지원 중단
+B) Python 지원 중단
+C) MIT 라이선스에서 상업 라이선스로 전환 — 연 매출 200만 달러 이상 기업은 유료 등록 필요
 D) Docker Image 미지원
 
-**정답: B**
+**정답: C**
 해설: 2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 "Serverless Framework License"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/C/D는 사실이 아님.
 
 ---

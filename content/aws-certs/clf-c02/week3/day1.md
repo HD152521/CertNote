@@ -234,9 +234,9 @@ AWS에는 특정한 데이터 모양만을 위해 만들어진 데이터베이�
 **문제 1.** 한 회사가 기존 온프레미스 Oracle 데이터베이스를 최소한의 변경으로 AWS로 옮기려 한다. 가장 적합한 서비스는?
 
 A) Amazon RDS  
-B) Amazon DynamoDB  
+B) Amazon ElastiCache  
 C) Amazon Redshift  
-D) Amazon ElastiCache  
+D) Amazon DynamoDB  
 
 **정답: A**  
 해설: RDS는 Oracle을 포함한 익숙한 관계형 엔진을 관리형으로 제공하므로 기존 DB를 최소 변경으로 이전하기에 적합하다. DynamoDB는 NoSQL이라 스키마/쿼리를 다시 설계해야 하고, Redshift는 분석용 데이터 웨어하우스, ElastiCache는 캐시라서 운영 DB 자체를 대체하지 못한다.
@@ -245,48 +245,48 @@ D) Amazon ElastiCache
 
 **문제 2.** 유연한 데이터 구조와 예측이 어려운 초대규모 트래픽을 처리하며 서버 관리가 필요 없는 NoSQL 데이터베이스는?
 
-A) Amazon Aurora  
-B) Amazon RDS  
-C) Amazon DynamoDB  
-D) Amazon Redshift  
+A) Amazon Redshift  
+B) Amazon DynamoDB  
+C) Amazon RDS  
+D) Amazon Aurora  
 
-**정답: C**  
+**정답: B**  
 해설: DynamoDB는 완전 관리형 NoSQL로 유연한 항목 구조와 자동 확장, 한 자리 밀리초 응답을 제공한다. Aurora와 RDS는 관계형(정형 스키마)이고, Redshift는 대량 데이터 분석용 웨어하우스라 운영 트래픽 처리에는 맞지 않는다.
 
 ---
 
 **문제 3.** 데이터베이스의 읽기 부하를 줄이고 자주 조회되는 데이터의 응답 속도를 높이려 한다. 가장 적합한 서비스는?
 
-A) Amazon Redshift  
-B) Amazon ElastiCache  
-C) Amazon RDS  
+A) Amazon RDS  
+B) Amazon Redshift  
+C) Amazon ElastiCache  
 D) Amazon DynamoDB  
 
-**정답: B**  
+**정답: C**  
 해설: ElastiCache는 Redis/Memcached 기반 인메모리 캐시로, 자주 쓰는 데이터를 메모리에 두어 DB 부하를 줄이고 응답을 가속한다. Redshift는 분석용, RDS/DynamoDB는 원본 저장소이지 캐시 계층이 아니다.
 
 ---
 
 **문제 4.** 한 회사가 지난 수년간의 판매 데이터를 모아 대규모 집계 분석과 BI 리포트를 만들려 한다. 가장 적합한 서비스는?
 
-A) Amazon Redshift  
+A) Amazon RDS  
 B) Amazon DynamoDB  
-C) Amazon ElastiCache  
-D) Amazon RDS  
+C) Amazon Redshift  
+D) Amazon ElastiCache  
 
-**정답: A**  
+**정답: C**  
 해설: Redshift는 대량 데이터의 집계·분석(OLAP)에 최적화된 데이터 웨어하우스다. DynamoDB와 RDS는 짧고 빈번한 운영 질의(OLTP)에 맞고, ElastiCache는 캐시 계층이라 대규모 분석 질의에 적합하지 않다.
 
 ---
 
 **문제 5.** MySQL/PostgreSQL과 호환되면서 표준 대비 높은 성능과 스토리지 자동 확장을 제공하는, AWS가 클라우드에 맞게 새로 설계한 관계형 데이터베이스는?
 
-A) Amazon RDS for MySQL  
-B) Amazon Aurora  
-C) Amazon DynamoDB  
-D) Amazon ElastiCache  
+A) Amazon Aurora  
+B) Amazon RDS for MySQL  
+C) Amazon ElastiCache  
+D) Amazon DynamoDB  
 
-**정답: B**  
+**정답: A**  
 해설: Aurora는 MySQL·PostgreSQL과 호환되는 클라우드 네이티브 관계형 DB로, 높은 성능과 자동 확장 스토리지가 특징이다. RDS for MySQL은 표준 엔진을 관리형으로 제공할 뿐이고, DynamoDB는 NoSQL, ElastiCache는 캐시다.
 
 ---

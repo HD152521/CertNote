@@ -341,48 +341,48 @@ In the next article we look at **IAM Identity Center**, which Control Tower enab
 
 **Question 1.** "Pre-block S3 bucket becoming public" — Strongest guardrail combo?
 
-A) Detective only
-B) Preventive (SCP) only
+A) Preventive + Proactive + Detective (triple)
+B) Detective only
 C) Proactive (CFN Hook) only
-D) Preventive + Proactive + Detective (triple)
+D) Preventive (SCP) only
 
-**Answer: D**
+**Answer: A**
 Explanation: Defense in depth — Proactive (IaC deploy block), Preventive (API call block), Detective (post-monitor) as one set. One layer breaks, next catches. Prevent structural 2017 Verizon·Accenture S3 public incidents, multi-layer defense essential.
 
 ---
 
 **Question 2.** 100-account standardization·auto-create·SCP batch-attach. Most appropriate?
 
-A) CloudFormation StackSets only
-B) Control Tower + Account Factory
-C) Service Catalog
+A) Control Tower + Account Factory
+B) Service Catalog
+C) CloudFormation StackSets only
 D) Systems Manager
 
-**Answer: B**
+**Answer: A**
 Explanation: Control Tower is multi-account governance standard. Account Factory does auto-create + auto-guardrail attach. StackSets is partial, Service Catalog is general tool.
 
 ---
 
 **Question 3.** Existing running Org. Adopt Landing Zone?
 
-A) Must create new Org
-B) Control Tower can ingest existing Org (set up)
-C) AFT only
-D) StackSets only
+A) AFT only
+B) StackSets only
+C) Must create new Org
+D) Control Tower can ingest existing Org (set up)
 
-**Answer: B**
+**Answer: D**
 Explanation: Control Tower can set-up on existing Org. Recognizes existing OUs·accounts, adds Log Archive·Audit. Existing workloads stay, governance layer added.
 
 ---
 
 **Question 4.** Terraform IaC-based: new account + custom resource auto-deploy. Which tool?
 
-A) CfCT
-B) AFT (Account Factory for Terraform)
-C) Account Factory only
-D) CDK
+A) AFT (Account Factory for Terraform)
+B) Account Factory only
+C) CDK
+D) CfCT
 
-**Answer: B**
+**Answer: A**
 Explanation: AFT is Terraform-based GitOps. CfCT is CloudFormation. CDK is separate tool.
 
 ---
@@ -390,23 +390,23 @@ Explanation: AFT is Terraform-based GitOps. CfCT is CloudFormation. CDK is separ
 **Question 5.** Landing Zone deviates from standard setting. What detects?
 
 A) GuardDuty
-B) Control Tower Drift Detection
+B) Trusted Advisor
 C) Security Hub
-D) Trusted Advisor
+D) Control Tower Drift Detection
 
-**Answer: B**
+**Answer: D**
 Explanation: Control Tower Drift Detection hourly compares baseline vs actual. On diff, console alert + Lambda auto-remediation trigger possible. CloudFormation StackSet drift + Lambda monitoring combo.
 
 ---
 
 **Question 6.** Control Tower's Detective guardrail uses which service?
 
-A) SCP
-B) AWS Config Rule
+A) WAF Rule
+B) SCP
 C) CloudFormation Hook
-D) WAF Rule
+D) AWS Config Rule
 
-**Answer: B**
+**Answer: D**
 Explanation: Detective = Config Rule, Preventive = SCP, Proactive = CFN Hook. Know backend service mapping for each guardrail type.
 
 ---
@@ -425,10 +425,10 @@ Explanation: AFT GitOps flow best. PR merge → auto account creation + baseline
 
 **Question 8.** In Control Tower, create OU in Organizations console. Result?
 
-A) Normal operation
-B) Control Tower doesn't recognize → guardrails don't auto-attach, "unregistered OU"
+A) Account Factory doesn't work
+B) Normal operation
 C) Immediate error
-D) Account Factory doesn't work
+D) Control Tower doesn't recognize → guardrails don't auto-attach, "unregistered OU"
 
-**Answer: B**
+**Answer: D**
 Explanation: Control Tower doesn't recognize. Must create in Control Tower console for "registered OU" status → guardrails auto-apply. Frequent trap.

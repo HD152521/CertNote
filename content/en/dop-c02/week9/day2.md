@@ -221,9 +221,9 @@ Explanation: State Manager is a tool that enforces software state (package insta
 
 **Question 4.** What does SSM Inventory not collect?
 
-A) Installed applications and versions
+A) Network interface information
 B) Running services
-C) Network interface information
+C) Installed applications and versions
 D) The list of IAM users and roles in the account
 
 **Answer: D**
@@ -234,12 +234,12 @@ Explanation: Inventory collects software, service, and network information "insi
 
 **Question 5.** What data pattern does the Resource Data Sync → S3 → Athena pipeline follow?
 
-A) A schema-on-write data warehouse
-B) A schema-on-read data lake (ELT) — load raw JSON into S3 and apply the schema at query time
-C) An in-memory cache
-D) A graph database
+A) An in-memory cache
+B) A schema-on-write data warehouse
+C) A graph database
+D) A schema-on-read data lake (ELT) — load raw JSON into S3 and apply the schema at query time
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The inventory JSON is first loaded raw into S3 (Load), and the schema is applied at Athena query time (schema-on-read) for analysis. It is a typical data lake + ELT pattern. The same structure is used for CloudTrail, VPC Flow Logs, and ALB log analysis. At large scale, Parquet conversion + partitioning reduce Athena scan cost.
 

@@ -181,12 +181,12 @@ Explanation: `PreSignUp` runs **before** signup completes, can validate domain a
 
 **Question 4.** Can you put passwords or other sensitive data in JWT ID Token?
 
-A) Yes, JWT is encrypted and safe
-B) No; JWT payload is Base64, anyone can decode — secrets expose plaintext
+A) No; JWT payload is Base64, anyone can decode — secrets expose plaintext
+B) No; JWT is 100-byte limited
 C) Yes, but only in Access Token
-D) No; JWT is 100-byte limited
+D) Yes, JWT is encrypted and safe
 
-**Answer: B**
+**Answer: A**
 
 Explanation: JWT is `Header.Payload.Signature`, where header/payload are **Base64-only** (encoding, not encryption) — anyone decodes to plaintext. Only Signature (RS256) is secure. So sensitive data leaks if added. Keep tokens to IDs and groups; backend looks up heavy permission data. Tokens are ID cards, not databases.
 
@@ -220,11 +220,11 @@ Explanation: Identity Pool role mapping checks JWT claims like `cognito:groups` 
 
 **Question 7.** User Pool supports Google, Apple, self login. What token does the app receive?
 
-A) Varying formats per IdP; app must branch
-B) Same Cognito JWT regardless of IdP source (federation abstraction)
-C) Social login returns provider token; self login returns JWT
-D) No tokens; IdP auth only
+A) Social login returns provider token; self login returns JWT
+B) No tokens; IdP auth only
+C) Varying formats per IdP; app must branch
+D) Same Cognito JWT regardless of IdP source (federation abstraction)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Federated IdPs mirror into User Pool (JIT provisioning). App always receives **same Cognito JWT** structure — IdP source abstracted away. SAML + OIDC + custom all become one token interface.

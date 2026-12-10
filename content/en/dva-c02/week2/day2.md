@@ -275,12 +275,12 @@ Explanation: Each EC2 instance has an SG stateful conntrack table with a per-ins
 
 **Question 4.** A User Data script doesn't run at instance boot. What is the most appropriate first debugging step?
 
-A) Rebuild the AMI
-B) Check `/var/log/cloud-init-output.log` and `/var/log/cloud-init.log`
+A) Check `/var/log/cloud-init-output.log` and `/var/log/cloud-init.log`
+B) Remove the IAM instance profile
 C) Move the instance to a different AZ
-D) Remove the IAM instance profile
+D) Rebuild the AMI
 
-**Answer: B**
+**Answer: A**
 Explanation: User Data runs at the final stage of cloud-init (`cloud-final.service`), and all output is recorded in `/var/log/cloud-init-output.log`, while cloud-init's own operational log goes to `/var/log/cloud-init.log`. The most common failure causes are: ① a missing shebang (`#!/bin/bash`), ② Windows CRLF line endings, ③ insufficient IAM permission when calling external resources from inside User Data, ④ User Data exceeding the 16KB size limit. You can also see some of the boot log via the EC2 console's "Get System Log" or `aws ec2 get-console-output`.
 
 ---
@@ -311,12 +311,12 @@ Explanation: `HttpTokens=required` disables IMDSv1 → an SSRF attacker can't se
 
 **Question 7.** In the following cloud-config YAML, which part defines commands that run on every boot?
 
-A) `runcmd`
-B) `bootcmd`
-C) `scripts_per_boot`
-D) `write_files`
+A) `scripts_per_boot`
+B) `write_files`
+C) `runcmd`
+D) `bootcmd`
 
-**Answer: C**
+**Answer: A**
 Explanation: `runcmd` runs at cloud-init "instance" frequency — only once on first boot. `bootcmd` runs on every boot but at a very early stage where networking may not be up. `scripts_per_boot` runs the scripts in the `/var/lib/cloud/scripts/per-boot/` directory on every boot. `write_files` is not a command but a file-creation directive. To run User Data on every boot, use a mime-multipart `text/x-shellscript-per-boot` type part.
 
 ---

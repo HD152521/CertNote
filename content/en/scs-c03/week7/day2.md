@@ -470,12 +470,12 @@ Explanation: CloudTrail records API call activity (who/when/what), while Config 
 
 **Question 2.** You must evaluate an organization-specific requirement that cannot be expressed with AWS managed rules: "all EBS volumes must be encrypted with a specific CMK (a designated KMS key ARN)." What is an appropriate method?
 
-A) Use only the managed rule `encrypted-volumes`  
-B) Evaluate a match of the specific key ARN with a Custom Lambda rule or a Custom Policy (Guard) rule  
-C) Evaluate with CloudTrail data events  
-D) Block EBS creation with an SCP  
+A) Block EBS creation with an SCP  
+B) Use only the managed rule `encrypted-volumes`  
+C) Evaluate a match of the specific key ARN with a Custom Lambda rule or a Custom Policy (Guard) rule  
+D) Evaluate with CloudTrail data events  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The managed `encrypted-volumes` rule only checks *whether* a volume is encrypted. Enforcing encryption with a *specific key* requires custom evaluation logic, so you compare `configuration.kmsKeyId` against the designated ARN with a Custom Lambda rule (or a codeless Custom Policy/Guard rule). CloudTrail records activity and is not a compliance evaluation engine, and an SCP is a preventive control that has difficulty expressing the "encrypted with a specific key" evaluation.
 
 ---
@@ -494,24 +494,24 @@ Explanation: A conformance pack is a unit that bundles many Config rules and rem
 
 **Question 4.** When a publicly readable S3 bucket is created, you want to block it automatically without human intervention. How do you implement this with Config?
 
-A) Attach SSM Automation remediation (`AWS-DisableS3BucketPublicReadWrite`) to the `s3-bucket-public-read-prohibited` rule with `Automatic: true`  
-B) Turn on CloudTrail integrity validation  
-C) Set up a Config Aggregator  
+A) Set up a Config Aggregator  
+B) Attach SSM Automation remediation (`AWS-DisableS3BucketPublicReadWrite`) to the `s3-bucket-public-read-prohibited` rule with `Automatic: true`  
+C) Turn on CloudTrail integrity validation  
 D) Create a rule and review it manually every day  
 
-**Answer: A**  
+**Answer: B**  
 Explanation: When a Config rule detects a violation, it invokes the attached SSM Automation document as the remediation action, and with `Automatic: true` it runs automatically as soon as the violation is detected. `AWS-DisableS3BucketPublicReadWrite` is an AWS-provided document that blocks public access. Integrity validation and an Aggregator are unrelated to remediation, and manual review does not satisfy the "without human intervention" requirement.
 
 ---
 
 **Question 5.** What is the biggest risk to watch for when introducing Config automatic remediation into a production environment?
 
-A) Config is automatically replicated across Regions, doubling the cost  
-B) When remediation changes a resource, a new CI is created and the rule is re-evaluated, so a poor design can cause a change → evaluate → remediate loop or an operational outage  
-C) Remediation works without an IAM role, so permission control is impossible  
+A) When remediation changes a resource, a new CI is created and the rule is re-evaluated, so a poor design can cause a change → evaluate → remediate loop or an operational outage  
+B) Remediation works without an IAM role, so permission control is impossible  
+C) Config is automatically replicated across Regions, doubling the cost  
 D) Automatic remediation applies only to global resources  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: When remediation modifies a resource, a new configuration item is created and the rule is evaluated again; if the design is wrong, an evaluate-remediate loop can run, or a setting that is operationally necessary (for example, an intentionally public rule) can be closed, causing an outage. That is why it is safer to validate with manual remediation and notifications first, then automate. Remediation permissions are controlled through `AutomationAssumeRole`, and there is no behavior such as automatic Region replication or global-only restriction.
 
 ---

@@ -229,23 +229,23 @@ Tomorrow we move on to Nginx, another powerhouse web server, covering its event-
 **Question 1.** In Apache httpd.conf, which directive specifies the top-level directory where web documents are placed (the actual path corresponding to the URL root `/`)?
 
 A) ServerRoot
-B) DocumentRoot
-C) DirectoryIndex
-D) ServerName
+B) DirectoryIndex
+C) ServerName
+D) DocumentRoot
 
-**Answer: B**
+**Answer: D**
 Explanation: `DocumentRoot` specifies the actual file system path (`/var/www/html`) corresponding to the URL root. `ServerRoot` is the base directory of the Apache installation, `DirectoryIndex` is the default document, and `ServerName` is the server hostname.
 
 ---
 
 **Question 2.** When serving several domains from a single IP address, what criterion does Apache use to decide which site to send a request to?
 
-A) The client's MAC address
-B) The HTTP request's Host header (domain name)
-C) Only the port number connected to
+A) The HTTP request's Host header (domain name)
+B) Only the port number connected to
+C) The client's MAC address
 D) DNS's SOA record
 
-**Answer: B**
+**Answer: A**
 Explanation: Name-based virtual hosts separate sites by comparing the domain name in the HTTP Host header sent by the client with each VirtualHost's ServerName. This approach became possible because the Host header became mandatory in HTTP/1.1.
 
 ---
@@ -265,11 +265,11 @@ Explanation: `httpd -t` (or `apachectl configtest`) checks the syntax of the con
 **Question 4.** What behavior occurs when `Options Indexes` is left on in a `<Directory>` block?
 
 A) It follows symbolic links
-B) If there is no index file, it automatically shows the directory's file listing
-C) It allows .htaccess files
-D) It blocks all access
+B) It allows .htaccess files
+C) It blocks all access
+D) If there is no index file, it automatically shows the directory's file listing
 
-**Answer: B**
+**Answer: D**
 Explanation: `Options Indexes` automatically exposes the directory's file listing when there is no DirectoryIndex file (index.html, etc.). For security it is usually turned off on production servers. Symbolic links are handled by `FollowSymLinks` and .htaccess by `AllowOverride`.
 
 ---
@@ -288,24 +288,24 @@ Explanation: Name-based distinguishes many sites on one IP by the Host header, s
 
 **Question 6.** Which directive specifies that Apache starts as root and opens the port, then drops to a low-privilege account to handle actual requests?
 
-A) `ServerAdmin`
-B) `User` / `Group`
-C) `Listen`
-D) `LogLevel`
+A) `User` / `Group`
+B) `LogLevel`
+C) `ServerAdmin`
+D) `Listen`
 
-**Answer: B**
+**Answer: A**
 Explanation: `User apache` / `Group apache` specify the unprivileged account the daemon runs as. Root privileges are needed only while opening port 80, and after that request handling drops to low privileges, reducing the security damage scope. `ServerAdmin` is the admin email, `Listen` is the port, and `LogLevel` is the log verbosity.
 
 ---
 
 **Question 7.** In Apache 2.4, which directive allows all access to a specific directory?
 
-A) `Order allow,deny`
-B) `Allow from all`
-C) `Require all granted`
-D) `Deny from none`
+A) `Allow from all`
+B) `Order allow,deny`
+C) `Deny from none`
+D) `Require all granted`
 
-**Answer: C**
+**Answer: D**
 Explanation: Apache 2.4 uses the `Require all granted` (allow) / `Require all denied` (block) syntax. `Order allow,deny` and `Allow from` are old-version (2.2) syntax and do not work in 2.4 without the compatibility module.
 
 ---

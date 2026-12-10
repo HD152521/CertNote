@@ -209,15 +209,15 @@ D) Composite Alarm으로 폭발한 시계열의 알람들을 하나로 묶어 �
 
 **문제 8.** "외부에서 API 가용성을 5분마다 확인"(시나리오 X), "실사용자 LCP를 지역별로 실측"(시나리오 Y), "신기능을 10%에 노출해 전환율 통계 비교"(시나리오 Z). 각 시나리오의 도구는?
 
-A) X=RUM, Y=Synthetics, Z=Synthetics
+A) 셋 다 Synthetics
 
-B) X=Synthetics, Y=RUM, Z=Evidently(또는 AppConfig+분석)
+B) X=Evidently, Y=Synthetics, Z=RUM
 
-C) X=Evidently, Y=Synthetics, Z=RUM
+C) X=RUM, Y=Synthetics, Z=Synthetics
 
-D) 셋 다 Synthetics
+D) X=Synthetics, Y=RUM, Z=Evidently(또는 AppConfig+분석)
 
-**정답: B**
+**정답: D**
 
 해설: X(외부·트래픽 무관 가용성)는 능동 프로브인 Synthetics Canary(블랙박스·능동), Y(실사용자 체감 Web Vitals)는 수동 모니터링인 RUM(블랙박스·수동), Z(변형 비교·통계 검증)는 A/B 실험인 Evidently(또는 AppConfig Feature Flag + 자체 분석)다. 능동/수동/실험이라는 세 패러다임이 각 시나리오에 정확히 대응한다. Google SRE의 "증상 기반 알람 우선" 관점에서 보면 X·Y는 모두 블랙박스(사용자가 보는 증상)를 측정하되, 능동(트래픽 없어도)이냐 수동(실트래픽에 얹혀)이냐로 갈린다.
 

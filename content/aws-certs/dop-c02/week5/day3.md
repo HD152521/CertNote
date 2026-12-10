@@ -490,12 +490,12 @@ Custom Action Provider는 내부망 시스템처럼 외부 접근이 불가한 �
 
 **문제 1.** Lambda Invoke Action에서 Lambda 함수가 정상 완료됐는데 파이프라인이 "In Progress" 상태로 멈춰 있다. 가장 가능성 높은 원인은?
 
-A) Lambda 함수의 실행 시간이 너무 길다  
-B) Lambda 함수가 codepipeline.put_job_success_result()를 호출하지 않았다  
-C) Lambda 함수에 IAM 권한이 부족하다  
-D) Pipeline Execution Mode가 QUEUED이다  
+A) Lambda 함수에 IAM 권한이 부족하다  
+B) Pipeline Execution Mode가 QUEUED이다  
+C) Lambda 함수의 실행 시간이 너무 길다  
+D) Lambda 함수가 codepipeline.put_job_success_result()를 호출하지 않았다  
 
-**정답: B**  
+**정답: D**  
 해설: CodePipeline은 Lambda 함수의 실행 결과(return value, exception)를 직접 받지 않는다. 파이프라인 Job의 성공/실패는 오직 `put_job_success_result` 또는 `put_job_failure_result` API 호출로만 보고된다. 함수가 정상 완료해도 이 호출이 없으면 파이프라인은 응답을 기다리다 기본 24시간(또는 설정된 timeout) 후 실패한다.
 
 ---
@@ -562,10 +562,10 @@ D) CodeBuild 작업을 모니터링해야 할 때
 
 **문제 7.** CodeStar Notifications와 EventBridge를 사용한 알림 패턴의 주요 차이는?
 
-A) CodeStar Notifications는 빌드 이벤트만 지원한다  
-B) CodeStar Notifications는 개발자 도구(CodePipeline, CodeBuild 등) 이벤트를 SNS/Chatbot으로 쉽게 라우팅하는 데 특화됐고, EventBridge는 Lambda/SQS/HTTP Endpoint 등 다양한 대상으로 모든 AWS 서비스 이벤트를 라우팅하는 범용 이벤트 버스다  
+A) CodeStar Notifications는 개발자 도구(CodePipeline, CodeBuild 등) 이벤트를 SNS/Chatbot으로 쉽게 라우팅하는 데 특화됐고, EventBridge는 Lambda/SQS/HTTP Endpoint 등 다양한 대상으로 모든 AWS 서비스 이벤트를 라우팅하는 범용 이벤트 버스다  
+B) 동일한 기능이다  
 C) EventBridge는 실시간이 아니다  
-D) 동일한 기능이다  
+D) CodeStar Notifications는 빌드 이벤트만 지원한다  
 
-**정답: B**  
+**정답: A**  
 해설: CodeStar Notifications는 개발자 도구 이벤트에 특화된 알림 서비스다—SNS와 AWS Chatbot이 지원 대상이며, Slack/Teams 알림 구성이 쉽다. EventBridge는 훨씬 범용적이다—Lambda, SQS, HTTP Endpoint, Step Functions, EventBridge API Destination(외부 HTTP) 등 다양한 대상을 지원하고, 필터 패턴도 더 세밀하게 설정할 수 있다. PagerDuty, Jira 같은 외부 시스템 통합에는 EventBridge → Lambda 조합, Slack/Teams 알림에는 CodeStar Notifications + Chatbot이 더 간단하다.

@@ -239,15 +239,15 @@ D) Tag Policy로 암호화 여부를 태그로 표준화하고 누락 시 비준
 
 **문제 6.** 100개 계정의 CloudTrail 로그를 변경 불가능하게 한 곳에 모으려면?
 
-A) 각 계정이 자체 S3 버킷에 로그를 저장하고 IAM 정책으로 삭제 권한을 제거해 변경 불가를 강제
+A) Log Archive 계정 + S3 Object Lock(WORM) + Organization Trail
 
-B) Log Archive 계정 + S3 Object Lock(WORM) + Organization Trail
+B) 각 계정이 자체 S3 버킷에 로그를 저장하고 IAM 정책으로 삭제 권한을 제거해 변경 불가를 강제
 
 C) 모든 계정의 CloudTrail을 중앙 CloudWatch Logs 그룹으로 통합하고 보존 기간을 영구로 설정
 
 D) 각 계정 로그를 S3에 모은 뒤 Athena로 직접 쿼리해 변경 여부를 상시 감사
 
-**정답: B**
+**정답: A**
 
 해설: Log Archive 패턴 + Object Lock 표준. Object Lock(Compliance 모드)은 정의된 retention 기간 동안 root 계정도 삭제 못 함 — WORM(Write Once Read Many). 이는 SEC Rule 17a-4, FINRA, 21 CFR Part 11, SOX 같은 규제에서 요구하는 불변 보존이다. Organization Trail은 신규 계정이 추가돼도 자동으로 로그를 수집해 누락을 막는다. SoD 관점에서 Log Archive(적재)와 Audit(분석)을 분리하는 게 핵심.
 

@@ -179,12 +179,12 @@ Next week, building on these fundamentals, we will cover the ML lifecycle (colle
 
 **Question 1.** Which statement about the relationship between AI, machine learning, and deep learning and about learning types is correct?
 
-A) Deep learning is a broader concept than AI  
-B) Machine learning learns rules from data, and deep learning is the neural network-based approach within it  
-C) Supervised learning trains on data with no answers at all  
+A) Supervised learning trains on data with no answers at all  
+B) Deep learning is a broader concept than AI  
+C) Machine learning learns rules from data, and deep learning is the neural network-based approach within it  
 D) Reinforcement learning learns by memorizing answer labels as-is  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Machine learning is a method of learning rules from data, and deep learning is the approach within it that stacks neural networks deeply. Since AI is the broadest concept, the claim that deep learning is broader is wrong; supervised learning trains on data with answers, and reinforcement learning learns from rewards.
 
 ---
@@ -204,11 +204,11 @@ Explanation: Grouping similar data without answers is clustering, an unsupervise
 **Question 3.** In a certain business task, the rules are very simple and clear ("amount × fixed tax rate"), and the results must always be 100% accurate. Which judgment is most appropriate?
 
 A) There is plenty of data, so deep learning must be used no matter what  
-B) Since the rules are simple and complete accuracy is required, traditional programming is more appropriate  
-C) Using clustering solves it most accurately  
-D) Machine learning is always more accurate, so machine learning should be used  
+B) Using clustering solves it most accurately  
+C) Machine learning is always more accurate, so machine learning should be used  
+D) Since the rules are simple and complete accuracy is required, traditional programming is more appropriate  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For problems with simple, clear rules that demand 100% accuracy, traditional programming is more accurate and cheaper. Machine learning is not always more accurate, and clustering is unsupervised learning that groups without answers, so it does not fit this problem.
 
 ---
@@ -227,12 +227,12 @@ Explanation: The state of getting only the training data right while performance
 
 **Question 5.** Putting together what was learned this week, which is the most appropriate judgment for using machine learning well?
 
-A) Apply the most complex deep learning to every problem  
-B) Look at the nature of the problem, the amount of data, and the accuracy requirements, and choose the simplest method that is sufficient  
-C) Include the test data in training to boost accuracy  
-D) Always use clustering on data that has answers  
+A) Always use clustering on data that has answers  
+B) Apply the most complex deep learning to every problem  
+C) Look at the nature of the problem, the amount of data, and the accuracy requirements, and choose the simplest method that is sufficient  
+D) Include the test data in training to boost accuracy  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Good design means weighing the nature of the problem, the quantity and quality of the data, and the required level of accuracy, then choosing the simplest method that is sufficient. Unconditionally using deep learning, mixing test data into training, or using clustering despite having answers are all poor judgments.
 
 ---

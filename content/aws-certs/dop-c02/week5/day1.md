@@ -321,11 +321,11 @@ D) Pipeline Execution Mode를 PARALLEL로 설정한다
 **문제 2.** Tooling 계정의 CodePipeline이 Prod 계정 ECS에 배포한다. "S3 GetObject는 성공하지만 Artifact 압축 해제 시 AccessDenied가 발생한다"는 문제의 원인으로 가장 가능성 높은 것은?
 
 A) S3 버킷 정책에 Prod 계정 Role이 누락
-B) Prod 계정 CrossAccountDeployRole에 kms:Decrypt 권한 또는 KMS Key Policy에 해당 Role 누락
-C) CodePipeline Service Role의 sts:AssumeRole 권한 부족
+B) CodePipeline Service Role의 sts:AssumeRole 권한 부족
+C) Prod 계정 CrossAccountDeployRole에 kms:Decrypt 권한 또는 KMS Key Policy에 해당 Role 누락
 D) ECS Task Definition 형식 오류
 
-**정답: B**
+**정답: C**
 해설: S3 GetObject가 성공한다는 것은 S3 버킷 정책과 Prod 계정의 S3 접근 권한은 정상이라는 뜻이다. Artifact는 KMS로 암호화되어 있어서 다운로드 후 복호화가 필요하다. 복호화에는 kms:Decrypt 권한이 Prod 계정 Role의 IAM Policy에 있어야 하고, Tooling 계정의 KMS Key Policy에도 해당 Prod 계정 Role이 명시되어야 한다. 양쪽 중 하나라도 빠지면 "GetObject 성공, Decrypt 실패"가 된다. CloudTrail에서 `kms:Decrypt` AccessDenied 이벤트를 확인하면 즉시 진단된다.
 
 ---
@@ -344,12 +344,12 @@ D) Pipeline 실행 비용을 최소화해야 한다
 
 **문제 4.** CodePipeline에서 Artifact Store의 KMS 키를 Customer Managed Key(CMK)로 설정해야 하는 이유로 가장 적절한 것은?
 
-A) CMK가 AWS 관리 키보다 저렴하다
-B) Cross-Account 배포 시 KMS Key Policy에서 다른 계정 Role에게 권한을 부여할 수 있다
-C) CMK가 더 강한 암호화 알고리즘을 사용한다
-D) AWS 관리 키는 S3와 함께 사용할 수 없다
+A) AWS 관리 키는 S3와 함께 사용할 수 없다
+B) CMK가 더 강한 암호화 알고리즘을 사용한다
+C) CMK가 AWS 관리 키보다 저렴하다
+D) Cross-Account 배포 시 KMS Key Policy에서 다른 계정 Role에게 권한을 부여할 수 있다
 
-**정답: B**
+**정답: D**
 해설: AWS 관리 키(aws/s3 등)는 Key Policy를 사용자가 수정할 수 없다. 따라서 다른 계정의 Role에게 Decrypt 권한을 부여하는 것이 불가능하다. CMK는 Key Policy를 완전히 제어할 수 있어서 Spoke 계정의 CrossAccountDeployRole을 Principal로 추가해 Decrypt를 허용할 수 있다. Cross-Account Artifact 공유를 위해 CMK가 필수인 이유다. 암호화 알고리즘(AES-256)은 동일하다.
 
 ---

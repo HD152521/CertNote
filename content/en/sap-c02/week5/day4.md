@@ -376,48 +376,48 @@ In a DR scenario, if "the switchover is slow after Route 53 Failover," it is mos
 
 **Question 1.** A company configured Route 53 Failover routing with a Primary (us-east-1 ALB) and a Secondary (us-west-2 ALB). If the Primary dies, it must switch automatically to the Secondary. However, the ALB is inside the VPC and has no public IP, and the company does not want to create a health check source in the VPC. How do you configure the Route 53 Health Check?
 
-A) The Route 53 Health Checker polls the ALB's DNS directly
-B) Integrate a CloudWatch Alarm (ALB Target Group Unhealthy Host Count > 0) with the Health Check
-C) Attach a public IP to the ALB and configure the Health Check
+A) Integrate a CloudWatch Alarm (ALB Target Group Unhealthy Host Count > 0) with the Health Check
+B) Attach a public IP to the ALB and configure the Health Check
+C) The Route 53 Health Checker polls the ALB's DNS directly
 D) An internal ALB doesn't need a Health Check
 
-**Answer: B**
+**Answer: A**
 Explanation: Ordinary (public) Health Checkers poll endpoints from the public internet, so they can't reach an ALB that is "inside the VPC with no public IP." Integrate a CloudWatch Alarm (the ALB's HealthyHostCount or UnhealthyHostCount) with the Health Check. Since November 2026 you can also check it directly with a private endpoint health check that uses a health check source, but this question rules out creating a source, and the exam may still assume the earlier behavior.
 
 ---
 
 **Question 2.** A multinational company must process Korean users' data in ap-northeast-2 and German users' data in eu-central-1 without exception (GDPR + K-ISMS data sovereignty). Which Route 53 routing policy should it use?
 
-A) Latency-Based Routing (to the fastest Region)
-B) Geolocation (forced country-based mapping)
-C) Geoproximity (distance-based + Bias adjustment)
+A) Geolocation (forced country-based mapping)
+B) Geoproximity (distance-based + Bias adjustment)
+C) Latency-Based Routing (to the fastest Region)
 D) Weighted (50:50 split)
 
-**Answer: B**
+**Answer: A**
 Explanation: Data sovereignty enforces "the legally permitted Region," not "the fastest Region." Geolocation routes fully deterministically based on country/continent. Latency-Based is performance-based, so Korean users could go to a Japan Region. Geoproximity is also distance-based and thus unsuitable for enforcing data sovereignty. You should add a Default record to Geolocation to set a fallback for users in unmapped countries to make it complete.
 
 ---
 
 **Question 3.** In a Route 53 Geoproximity policy, you set a Bias of +50 on ap-northeast-2 (Seoul). Where are users in eastern Japan (near Tokyo) routed?
 
-A) Always to ap-northeast-1 (Tokyo) — because it is geographically closer
-B) To Seoul — the Bias +50 expands the radius of influence so it can cover eastern Japan
-C) Split 50:50 between the two Regions
-D) Fall back to the Default record
+A) Split 50:50 between the two Regions
+B) Fall back to the Default record
+C) Always to ap-northeast-1 (Tokyo) — because it is geographically closer
+D) To Seoul — the Bias +50 expands the radius of influence so it can cover eastern Japan
 
-**Answer: B**
+**Answer: D**
 Explanation: Geoproximity's Bias adjusts an endpoint's geographic radius of influence. Setting Bias +50 on ap-northeast-2 increases the Seoul Region's "gravity" so that nearby eastern Japan users can also be routed to Seoul. Conversely, setting Bias -50 on ap-northeast-1 can achieve the same effect. Route 53 Traffic Flow is required for Geoproximity configuration.
 
 ---
 
 **Question 4.** A company wants to enable Route 53 DNSSEC on the example.com hosted zone. What is the correct order of the enablement procedure?
 
-A) Register the DS record with the domain registrar → create the KSK in Route 53 and enable signing
-B) Create the KSK in Route 53 and enable signing → register the DS record with the domain registrar
-C) DNSSEC completes automatically with one toggle in the Route 53 console
-D) The DS record is automatically propagated to the parent domain
+A) Create the KSK in Route 53 and enable signing → register the DS record with the domain registrar
+B) The DS record is automatically propagated to the parent domain
+C) Register the DS record with the domain registrar → create the KSK in Route 53 and enable signing
+D) DNSSEC completes automatically with one toggle in the Route 53 console
 
-**Answer: B**
+**Answer: A**
 Explanation: You must enable signing in Route 53 first and then register the DS record. In the opposite order, the moment you register the DS record the validator looks for signatures but finds none, causing SERVFAIL. The KSK is created with a KMS CMK, and after `enable-hosted-zone-dnssec` you must check the DS record value in the console and enter it manually at the domain registrar. If you also registered the domain with Route 53, Route 53 handles the DS registration automatically.
 
 ---
@@ -425,11 +425,11 @@ Explanation: You must enable signing in Route 53 first and then register the DS 
 **Question 5.** An on-premises Linux server (10.100.1.50) must resolve the private DNS (mydb.cluster-xyz.ap-northeast-2.rds.amazonaws.com) of an RDS instance in an AWS VPC. What configuration is needed?
 
 A) Statically enter the AWS RDS IP in the on-premises DNS server
-B) Create a Route 53 Resolver Inbound Endpoint → set up conditional forwarding of the `.rds.amazonaws.com` domain to the Inbound EP IPs in the on-premises DNS
-C) Create a Route 53 Resolver Outbound Endpoint
-D) AWS can't resolve private DNS from on-premises
+B) Create a Route 53 Resolver Outbound Endpoint
+C) AWS can't resolve private DNS from on-premises
+D) Create a Route 53 Resolver Inbound Endpoint → set up conditional forwarding of the `.rds.amazonaws.com` domain to the Inbound EP IPs in the on-premises DNS
 
-**Answer: B**
+**Answer: D**
 Explanation: DNS resolution in the on-premises → AWS direction is handled by the Inbound Endpoint. The Inbound EP creates ENIs in the VPC, and the on-premises DNS server conditionally forwards the `.rds.amazonaws.com` domain to the Inbound EP's IPs. On-premises server → on-premises DNS → Inbound EP → Route 53 Private Hosted Zone or AWS internal DNS → RDS private IP response. Direct Connect or a VPN must exist as the network path.
 
 ---
@@ -448,12 +448,12 @@ Explanation: Multi-Value Answer returns several IPs at the DNS level, and the cl
 
 **Question 7.** A company's Calculated Health Check suddenly switched to Unhealthy. Of the 3 child Health Checks, 2 are Healthy and 1 is Unhealthy. The Calculated HC's current threshold is set to "all 3 of 3 Healthy." The service is actually operating normally. What is the problem?
 
-A) A Route 53 bug
-B) The threshold is too high — it should be lowered from "3 of 3" to "2 of 3"
-C) A Calculated HC supports at most 2 child HCs
-D) You must first manually change the Unhealthy child HC to Healthy
+A) A Calculated HC supports at most 2 child HCs
+B) A Route 53 bug
+C) You must first manually change the Unhealthy child HC to Healthy
+D) The threshold is too high — it should be lowered from "3 of 3" to "2 of 3"
 
-**Answer: B**
+**Answer: D**
 Explanation: If the Calculated Health Check's threshold is "3 of 3," the whole becomes Unhealthy as soon as any one child HC becomes Unhealthy. If the actual service is operating normally, it is appropriate to lower the threshold to "2 of 3" and decide by majority. One may intermittently become Unhealthy due to a network problem of a particular Health Checker itself, and if a full Failover triggers then, it's a false positive. Threshold design is one of the most important decisions in Health Check configuration.
 
 ---

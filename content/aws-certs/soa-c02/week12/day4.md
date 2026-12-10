@@ -19,11 +19,11 @@
 
 **문제 1.** EC2 메모리 사용률 메트릭 수집은?
 A) 기본 메트릭에 포함
-B) CloudWatch Agent 설치 필요
+B) Config
 C) CloudTrail
-D) Config
+D) CloudWatch Agent 설치 필요
 
-**정답: B**
+**정답: D**
 
 해설: 하이퍼바이저는 게스트 OS 내부를 못 보므로 메모리·디스크 사용률은 표준 메트릭에 없다. CloudWatch Agent를 OS에 설치해 `mem_used_percent`를 푸시해야 한다. "메모리=Agent"가 반사 답이다.
 
@@ -42,12 +42,12 @@ D) Dashboard
 ---
 
 **문제 3.** API 호출 이력 추적 서비스는?
-A) CloudWatch Logs
-B) CloudTrail
-C) VPC Flow Logs
-D) Config
+A) VPC Flow Logs
+B) CloudWatch Logs
+C) Config
+D) CloudTrail
 
-**정답: B**
+**정답: D**
 
 해설: CloudTrail은 "누가 언제 무슨 API를 호출했나"를 이벤트 스트림으로 남기는 감사 서비스다. Logs=앱 로그, VPC Flow Logs=네트워크 메타데이터, Config=리소스 상태.
 
@@ -66,10 +66,10 @@ D) VPC Flow Logs의 거부 트래픽 로그 분석
 ---
 
 **문제 5.** Logs Insights에서 특정 에러 로그를 5분 단위로 집계하는 쿼리는?
-A) `count(*) by error`
-B) `stats count(*) by @message`
+A) `select count(*)`
+B) `count(*) by error`
 C) `filter @message like /ERROR/ | stats count() as cnt by bin(5m)`
-D) `select count(*)`
+D) `stats count(*) by @message`
 
 **정답: C**
 
@@ -78,24 +78,24 @@ D) `select count(*)`
 ---
 
 **문제 6.** Config Rule이 비준수 리소스를 자동 수정하려면?
-A) Config Rule에 Lambda ARN을 직접 연결해 호출
-B) Remediation Action (SSM Automation Document)
-C) EventBridge 규칙으로 비준수 이벤트를 받아 워크플로 실행
-D) CloudFormation 스택 업데이트로 리소스를 재배포
+A) CloudFormation 스택 업데이트로 리소스를 재배포
+B) Config Rule에 Lambda ARN을 직접 연결해 호출
+C) Remediation Action (SSM Automation Document)
+D) EventBridge 규칙으로 비준수 이벤트를 받아 워크플로 실행
 
-**정답: B**
+**정답: C**
 
 해설: Config의 Remediation은 SSM Automation Document를 호출해 리소스를 표준 상태로 되돌린다. 멱등적("이 상태가 되게 하라")이라 중복 실행에 안전하다. EventBridge로도 가능하지만 Config 내장 메커니즘은 Remediation Action이다.
 
 ---
 
 **문제 7.** 정적 임계를 정하기 어려운 메트릭(요일·시간대별 패턴이 큼)에 알람을 걸려면?
-A) 표준 Alarm
+A) Anomaly Detection (ML 학습 밴드)
 B) Composite Alarm
-C) Anomaly Detection (ML 학습 밴드)
-D) Metric Filter
+C) Metric Filter
+D) 표준 Alarm
 
-**정답: C**
+**정답: A**
 
 해설: Anomaly Detection은 과거 데이터를 ML로 학습해 동적 "정상 밴드"를 그리고 벗어나면 알람한다. 주중/주말·낮/밤처럼 정상값이 변하는 메트릭은 고정 임계로 오탐·미탐이 많지만, 밴드는 패턴을 따라가 적합하다.
 
@@ -226,12 +226,12 @@ D) Geolocation
 ---
 
 **문제 18.** AWS Backup Vault Lock의 목적은?
-A) 비용 절감
-B) 백업 삭제 방지 (WORM, 규제 요건)
-C) 암호화
-D) 압축
+A) 압축
+B) 암호화
+C) 비용 절감
+D) 백업 삭제 방지 (WORM, 규제 요건)
 
-**정답: B**
+**정답: D**
 
 해설: Vault Lock은 백업 볼트에 WORM(Write Once Read Many) 정책을 걸어, 보존 기간 동안 백업을 삭제·변경하지 못하게 한다(랜섬웨어·내부자·실수 방어, 규제 요건). 참고로 S3 객체 자체의 보존은 S3 Object Lock이고, 백업 리소스 보존은 Vault Lock으로 둘을 혼동하지 말 것.
 
@@ -266,10 +266,10 @@ D) Change Set
 ---
 
 **문제 21.** 다운타임 0 + 문제 시 즉시 롤백이 가능한 배포는?
-A) All at once
-B) Rolling
+A) In-place
+B) All at once
 C) Blue/Green
-D) In-place
+D) Rolling
 
 **정답: C**
 
@@ -390,12 +390,12 @@ D) Security Hub
 ---
 
 **문제 31.** EC2·ECR 이미지·Lambda의 알려진 취약점(CVE)을 스캔하려면?
-A) GuardDuty
-B) Inspector
-C) Macie
-D) Detective
+A) Macie
+B) GuardDuty
+C) Detective
+D) Inspector
 
-**정답: B**
+**정답: D**
 
 해설: Inspector는 EC2·컨테이너 이미지·Lambda의 소프트웨어 패키지를 CVE 데이터베이스와 대조해 패치 안 된 취약점을 찾는다. "취약점 스캔 = Inspector"가 반사 답이다.
 
@@ -403,23 +403,23 @@ D) Detective
 
 **문제 32.** VPC Flow Logs·DNS·CloudTrail을 분석해 진행 중인 위협을 탐지하려면?
 A) Macie
-B) GuardDuty
-C) Inspector
+B) Inspector
+C) GuardDuty
 D) Config
 
-**정답: B**
+**정답: C**
 
 해설: GuardDuty는 이 세 가지 로그 흐름을 상관분석해 악성 IP 통신, 비정상 API 패턴, 자격증명 탈취 같은 진행 중 위협을 탐지한다. 행위(로그)를 보는 서비스라 "지금 일어나는 공격"을 잡는다.
 
 ---
 
 **문제 33.** 여러 보안 서비스의 finding을 한곳에 모아 표준(CIS·PCI) 대비 점수화하려면?
-A) GuardDuty
-B) Security Hub
-C) Detective
-D) Config
+A) Security Hub
+B) Config
+C) GuardDuty
+D) Detective
 
-**정답: B**
+**정답: A**
 
 해설: Security Hub는 GuardDuty·Inspector·Macie·Config의 finding을 통합 수집하고, CIS·PCI-DSS·NIST 같은 보안 표준 대비 컴플라이언스 점수를 매긴다. 개별 탐지가 아니라 "통합 대시보드"가 핵심이다.
 
@@ -454,12 +454,12 @@ D) Config 규칙 준수 현황을 수동으로 취합해 문서화
 > ⚠️ **함정**: 네트워킹 오답은 SG/NACL의 stateful/stateless 혼동과 Endpoint 종류에 몰린다. 패킷은 IGW→Route→NACL→SG 순서로 검문받고, NACL은 stateless라 ephemeral port(1024-65535) 아웃바운드를 명시 허용해야 하며, 무료 Gateway Endpoint는 S3/DDB 전용이다.
 
 **문제 36.** Security Group의 특징은?
-A) Stateless
-B) Stateful (응답 자동 허용)
-C) 서브넷 단위
-D) Deny 규칙 지원
+A) Deny 규칙 지원
+B) 서브넷 단위
+C) Stateful (응답 자동 허용)
+D) Stateless
 
-**정답: B**
+**정답: C**
 
 해설: SG는 stateful이라 연결 추적 테이블로 나간 연결의 응답을 자동 허용한다. 그래서 인바운드 규칙만 적으면 되고, allow 규칙만 지원(deny 없음)하며, 적용 단위는 서브넷이 아니라 인스턴스(ENI)다.
 
@@ -491,23 +491,23 @@ D) Network Access Analyzer
 
 **문제 39.** UDP 게임 트래픽을 글로벌 가속하려면?
 A) CloudFront
-B) Global Accelerator
+B) ALB
 C) Route 53
-D) ALB
+D) Global Accelerator
 
-**정답: B**
+**정답: D**
 
 해설: CloudFront는 HTTP/S 캐싱 전용이라 UDP를 못 다룬다. Global Accelerator는 TCP·UDP를 AWS 사설 백본으로 가속하고 고정 Anycast IP를 제공한다. "UDP·non-HTTP 글로벌 가속 = Global Accelerator"다.
 
 ---
 
 **문제 40.** CloudFront에서 S3 직접 접근을 막는 현재 표준은?
-A) OAI (구식)
-B) OAC (Origin Access Control)
-C) Signed URL만
+A) OAC (Origin Access Control)
+B) Signed URL만
+C) OAI (구식)
 D) Bucket Policy만
 
-**정답: B**
+**정답: A**
 
 해설: OAC는 2022년 OAI를 대체한 표준으로 SigV4 서명 기반이며 KMS 암호화 객체까지 지원한다. S3를 비공개로 두고 CloudFront만 OAC로 접근하게 강제한다. OAI는 레거시로 분류된다.
 
@@ -526,24 +526,24 @@ D) VPN
 ---
 
 **문제 42.** 사용자를 가장 가까운(지연이 낮은) 리전으로 라우팅하려면?
-A) Failover
-B) Latency-based Routing
-C) Weighted
-D) Simple
+A) Simple
+B) Weighted
+C) Failover
+D) Latency-based Routing
 
-**정답: B**
+**정답: D**
 
 해설: Latency-based Routing은 사용자→각 리전 실측 지연 기준으로 가장 빠른 리전으로 보낸다. Geolocation(어느 나라/대륙)과 헷갈리지 말 것 — Latency는 "실측 지연 최저"가 기준이다.
 
 ---
 
 **문제 43.** VPC Flow Logs의 한계는?
-A) 허용/거부 트래픽 메타데이터만 기록, 패킷 페이로드는 X
-B) 페이로드를 포함한 모든 패킷을 풀 캡처해 비용이 큼
-C) IPv4만 지원하고 IPv6 ENI 트래픽은 기록 불가
-D) 실시간 스트림 없이 24시간 배치로만 집계됨
+A) 페이로드를 포함한 모든 패킷을 풀 캡처해 비용이 큼
+B) 실시간 스트림 없이 24시간 배치로만 집계됨
+C) 허용/거부 트래픽 메타데이터만 기록, 패킷 페이로드는 X
+D) IPv4만 지원하고 IPv6 ENI 트래픽은 기록 불가
 
-**정답: A**
+**정답: C**
 
 해설: VPC Flow Logs는 5-tuple(출발지·목적지 IP/포트·프로토콜)과 허용/거부 결과 같은 메타데이터만 남긴다 — 실제 패킷 내용(페이로드)은 없다. 페이로드까지 봐야 하면 Traffic Mirroring을 쓴다. "무엇이 통신했나"는 Flow Logs, "무엇을 주고받았나"는 Mirroring이다.
 
@@ -566,12 +566,12 @@ D) TGW
 > ⚠️ **함정**: 비용 도구는 분석(Cost Explorer)·알림+Action(Budgets)·ML 이상 탐지(Cost Anomaly Detection)·Right Sizing 권장(Compute Optimizer)으로 역할이 갈린다. 약정의 진짜 함정은 적용 범위다 — Savings Plans는 EC2·Fargate·Lambda에만 적용되고 **RDS·Redshift·ElastiCache에는 적용되지 않는다**(각 서비스의 Reserved Instances를 써야 한다). "RDS 약정 할인"의 답이 Compute SP가 아니라 RDS RI인 이유다. 약정은 유연성↔할인 반비례, Spot은 회수 위험↔90% 할인이다.
 
 **문제 45.** EC2·Fargate·Lambda 모두에 적용되는 가장 유연한 약정은?
-A) Standard RI
-B) Compute Savings Plans
-C) EC2 Instance SP
-D) Convertible RI
+A) Convertible RI
+B) EC2 Instance SP
+C) Standard RI
+D) Compute Savings Plans
 
-**정답: B**
+**정답: D**
 
 해설: Compute SP는 패밀리·리전·서비스(EC2/Fargate/Lambda)를 가리지 않고 시간당 금액만 약속하므로 가장 유연하다. 대신 할인은 중간이다(유연성↔할인 반비례). 워크로드가 자주 바뀌면 Compute SP가 적합하다.
 
@@ -579,11 +579,11 @@ D) Convertible RI
 
 **문제 46.** Spot 회수 2분 전 알림에 대응해 우아하게 종료하려면?
 A) Cron
-B) EventBridge → Lambda / Lifecycle Hook
-C) CloudWatch Alarm
-D) SQS 폴링
+B) SQS 폴링
+C) EventBridge → Lambda / Lifecycle Hook
+D) CloudWatch Alarm
 
-**정답: B**
+**정답: C**
 
 해설: Spot 회수 2분 경고는 EC2 Spot Instance Interruption Warning 이벤트로 오고, EventBridge→Lambda/Lifecycle Hook으로 드레이닝·체크포인트 후 종료한다. Spot은 stateless·체크포인트 가능한 워크로드 전제다.
 

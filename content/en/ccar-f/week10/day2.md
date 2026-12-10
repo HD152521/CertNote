@@ -86,12 +86,12 @@ Explanation: A server meaningful only in that project should be connected at pro
 
 **Question 3.** What problem arises if you connect more MCP servers than necessary?
 
-A) The context cost is always constant regardless of the number of server connections  
-B) The tool definitions each server provides all pile up in the context and eat into the context budget  
-C) The model automatically ignores servers it does not use, so there is no cost  
+A) The tool definitions each server provides all pile up in the context and eat into the context budget  
+B) The model automatically ignores servers it does not use, so there is no cost  
+C) The context cost is always constant regardless of the number of server connections  
 D) You become unable to create plugins  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The tool names, descriptions, and schemas of each connected MCP server go into the context on every turn, so the more servers you connect, the more the context cost grows even if you do not actually use them.
 
 ---
@@ -99,9 +99,9 @@ Explanation: The tool names, descriptions, and schemas of each connected MCP ser
 **Question 4.** Which best describes what managed MCP changes?
 
 A) The message format of the MCP protocol itself  
-B) It moves the trust and security vetting of servers up to the organization level, so developers do not have to judge it directly each time  
+B) A subagent's allowed-tools list  
 C) The number of tokens the model generates  
-D) A subagent's allowed-tools list  
+D) It moves the trust and security vetting of servers up to the organization level, so developers do not have to judge it directly each time  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Managed MCP is a way of accessing servers that an organization has vetted and distributed in advance, and it moves the burden of individual developers setting server addresses and credentials and judging whether to trust a server up to the organization level.

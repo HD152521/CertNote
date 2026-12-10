@@ -370,21 +370,21 @@ Third, **with rotation, it is important to know exactly what changes.** Automati
 **Question 1.** You are asked to *enforce encryption in transit* for an S3 bucket. What is the most accurate implementation?
 
 A) Set the bucket default encryption to SSE-KMS  
-B) Deny requests in the bucket policy where `aws:SecureTransport` is `false` to block plaintext HTTP access  
-C) Put CloudFront in front  
+B) Put CloudFront in front  
+C) Deny requests in the bucket policy where `aws:SecureTransport` is `false` to block plaintext HTTP access  
 D) Apply SSE-C to the objects  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Enforcing encryption in transit means *rejecting* plaintext (HTTP) connections. Denying `aws:SecureTransport: false` in the bucket policy blocks non-TLS requests. SSE-KMS and SSE-C are encryption *at rest* methods and are unrelated to transport, and placing CloudFront in front does not enforce blocking HTTP.
 
 ---
 
 **Question 2.** You want to enable encryption at rest for an RDS MySQL instance that has been running without encryption. What is the correct procedure?
 
-A) Turn on the encryption toggle in the instance settings  
+A) Migrate to DynamoDB  
 B) Create a snapshot, *copy it as an encrypted copy*, and then restore a new instance from that snapshot  
 C) Turn on `force_ssl` in the parameter group  
-D) Migrate to DynamoDB  
+D) Turn on the encryption toggle in the instance settings  
 
 **Answer: B**  
 Explanation: RDS encryption can be configured only when the instance is created and cannot be toggled later. An existing unencrypted instance is encrypted via the path of snapshot, encrypted copy, and restore. `force_ssl` enforces encryption *in transit*, not encryption at rest, and migrating to DynamoDB is an unnecessary overreaction.
@@ -393,24 +393,24 @@ Explanation: RDS encryption can be configured only when the instance is created 
 
 **Question 3.** You want to rotate a symmetric customer managed key regularly without operational burden. Which statement about automatic key rotation is most accurate?
 
-A) Rotation changes the key ID and ARN, so applications must be modified  
-B) Only the key material is refreshed while the key ID, ARN, and alias are retained, and the old key material is kept so existing data can still be decrypted  
+A) Only the key material is refreshed while the key ID, ARN, and alias are retained, and the old key material is kept so existing data can still be decrypted  
+B) Rotation changes the key ID and ARN, so applications must be modified  
 C) Rotation automatically re-encrypts existing data with the new key  
 D) Asymmetric keys are also rotated automatically in the same way  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Automatic rotation transparently refreshes only the key material while the key identifier stays the same, so no application change is needed, and the old key material is retained so past data can still be decrypted. It does not re-encrypt existing data with the new key. Automatic rotation is not possible for asymmetric keys or BYOK (although symmetric BYOK keys do support on-demand rotation).
 
 ---
 
 **Question 4.** You must replace an asymmetric KMS key, which cannot be rotated automatically, on a regular basis. What is the most appropriate method?
 
-A) Call `enable-key-rotation`  
-B) Perform manual rotation: create a new asymmetric key, update the alias to point to the new key, and keep the old key for decrypting past data  
-C) Convert the key to symmetric  
-D) Do nothing because rotation is impossible  
+A) Convert the key to symmetric  
+B) Call `enable-key-rotation`  
+C) Do nothing because rotation is impossible  
+D) Perform manual rotation: create a new asymmetric key, update the alias to point to the new key, and keep the old key for decrypting past data  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Asymmetric keys do not support KMS automatic rotation, so you perform manual rotation: create a new key, update the alias so that new encryption goes to the new key, and keep the old key to decrypt past data. `enable-key-rotation` does not apply to asymmetric keys, the key type cannot be converted, and from a security standpoint you must not neglect a key that needs regular replacement.
 
 ---
@@ -418,11 +418,11 @@ Explanation: Asymmetric keys do not support KMS automatic rotation, so you perfo
 **Question 5.** You want to guarantee that all new EBS volumes in the organization are encrypted at rest without exception. What is the most effective combination?
 
 A) Instruct users to check the encryption checkbox  
-B) Enable EBS encryption by default in each Region, and detect and remediate unencrypted volumes with AWS Config rules (such as `encrypted-volumes`)  
-C) Apply SSE-C to each volume  
+B) Apply SSE-C to each volume  
+C) Enable EBS encryption by default in each Region, and detect and remediate unencrypted volumes with AWS Config rules (such as `encrypted-volumes`)  
 D) Control it with an S3 bucket policy  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: EBS encryption by default per Region automatically encrypts new volumes, and the prevention-plus-detection combination of using Config rules to detect and remediate omissions and drift fits the guarantee requirement. User guidance has no enforcement power, SSE-C is an S3 object encryption method, and S3 bucket policies are unrelated to EBS.
 
 ---

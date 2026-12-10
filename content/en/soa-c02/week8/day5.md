@@ -72,12 +72,12 @@ Four most-frequent comparisons operators face in exams:
 
 **Problem 1.** Custom NACL has inbound 80 allowed but HTTP requests arrive while responses don't. Why?
 
-A) Internet Gateway not attached to VPC, response packets can't route out
-B) NACL is stateless so ephemeral port (1024-65535) outbound must be explicit
-C) Security Group outbound changed from default, blocking response
-D) Public subnet route table lacks 0.0.0.0/0 → IGW route, dropping return traffic
+A) NACL is stateless so ephemeral port (1024-65535) outbound must be explicit
+B) Security Group outbound changed from default, blocking response
+C) Public subnet route table lacks 0.0.0.0/0 → IGW route, dropping return traffic
+D) Internet Gateway not attached to VPC, response packets can't route out
 
-**Answer: B**
+**Answer: A**
 
 Explanation: NACL's most common trap. SG is stateful with connection tracking auto-passing responses; NACL tracks no state. When client requests via port 80, source port is OS-allocated ephemeral (Linux 32768-60999, Windows 49152-65535); server response goes to that ephemeral port. NACL outbound must allow 1024-65535 full range — narrower ranges break specific OS/flows. This is the fundamental SG/NACL difference.
 
@@ -86,11 +86,11 @@ Explanation: NACL's most common trap. SG is stateful with connection tracking au
 **Problem 2.** Private EC2 sends 1TB daily to S3, NAT GW costs spike. Best solution?
 
 A) Add NAT GW per AZ, distribute load (single unit cost unchanged, total same)
-B) Gateway Endpoint (S3) — free, bypasses AWS backbone
-C) Replace NAT GW with self-managed NAT Instance (no traffic cost, just EC2 cost)
+B) Replace NAT GW with self-managed NAT Instance (no traffic cost, just EC2 cost)
+C) Gateway Endpoint (S3) — free, bypasses AWS backbone
 D) Move instances to public subnet with public IPs, access S3 via IGW directly
 
-**Answer: B**
+**Answer: C**
 
 Explanation: S3/DynamoDB bypass via Gateway Endpoint (free). 1TB/day = monthly NAT GW $1,350 (data $0.045/GB × 30,000GB); Gateway Endpoint $0. Traffic stays AWS backbone internally, enhancing security. Endpoint Policy can restrict reachable buckets, preventing data exfiltration. NAT GW expansion spends more; NAT Instance adds operational burden without reducing traffic costs.
 
@@ -98,12 +98,12 @@ Explanation: S3/DynamoDB bypass via Gateway Endpoint (free). 1TB/day = monthly N
 
 **Problem 3.** Private VPC (Internet blocked), using SSM Session Manager. Required setup?
 
-A) Add NAT GW for instances to reach public SSM endpoint via outbound Internet (violates Internet-blocked requirement)
-B) Three Interface Endpoints (ssm, ssmmessages, ec2messages) + Private DNS enabled
+A) Three Interface Endpoints (ssm, ssmmessages, ec2messages) + Private DNS enabled
+B) Add NAT GW for instances to reach public SSM endpoint via outbound Internet (violates Internet-blocked requirement)
 C) Create one Gateway Endpoint for S3/DDB to route SSM Agent traffic via prefix list
 D) Connect on-premises Site-to-Site VPN and route SSM API through proxy there
 
-**Answer: B**
+**Answer: A**
 
 Explanation: SSM uses all three channels — ssm (API), ssmmessages (bidirectional messaging), ec2messages (Agent communication). All three must be Interface type for Session operation. Gateway Endpoint supports S3/DDB only, not SSM. Private DNS enablement is standard; instances call default SSM domain without code change, resolving to endpoint's private IP. Need CloudWatch Logs endpoint for output; ECR pulling needs ecr.api + ecr.dkr + S3 Gateway Endpoint — private environment endpoint lists typically 5-10.
 
@@ -111,12 +111,12 @@ Explanation: SSM uses all three channels — ssm (API), ssmmessages (bidirection
 
 **Problem 4.** Private EC2 fails external API calls. First tool to use?
 
-A) Install Wireshark on instance, capture actual packets, analyze which hop loses response
-B) Reachability Analyzer simulate EC2 → IGW (or NAT GW) path
+A) GuardDuty check if external API calls hit malicious IP block rules
+B) Install Wireshark on instance, capture actual packets, analyze which hop loses response
 C) Inspector scan instance vulnerabilities for network stack CVEs
-D) GuardDuty check if external API calls hit malicious IP block rules
+D) Reachability Analyzer simulate EC2 → IGW (or NAT GW) path
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Connectivity troubleshooting's priority-one tool. Analyzes policy graph (SG, NACL, Route Table, IGW) without sending packets, presenting per-hop decision rationale in 30 seconds — specific blocks like "SG-dest inbound 80 missing." Wireshark needs flowing packets (if not flowing, that's the issue) — unsuitable. Inspector/GuardDuty are security tools, not connectivity diagnostics. Manual SG→NACL→Route Table→IGW check takes 30 minutes; Reachability Analyzer does it in 30 seconds.
 
@@ -125,11 +125,11 @@ Explanation: Connectivity troubleshooting's priority-one tool. Analyzes policy g
 **Problem 5.** Company runs 20 VPCs + on-premises integrated network. Most efficient tool?
 
 A) VPC Peering all pairs (190) with separate VPN per VPC to on-premises
-B) Transit Gateway central hub + VPN/Direct Connect for on-premises
+B) Single Direct Connect circuit with 20 VPC VIFs, connecting all VPCs and on-premises
 C) Interconnect all VPCs with Site-to-Site VPN tunnels, same for on-premises
-D) Single Direct Connect circuit with 20 VPC VIFs, connecting all VPCs and on-premises
+D) Transit Gateway central hub + VPN/Direct Connect for on-premises
 
-**Answer: B**
+**Answer: D**
 
 Explanation: 20×19/2=190 Peering is management hell; new VPC = new peerings with all 20 existing. TGW hub-and-spoke manages 20 attachments, transitive routing reaches all VPCs. Route Table separation centralizes prod-dev isolation at hub. On-premises via VPN (immediate, cheap) or DX (consistent, large-scale) attachment to same TGW. Same logic as AT&T switching 1970s national telephone network mesh to hub-and-spoke.
 
@@ -137,12 +137,12 @@ Explanation: 20×19/2=190 Peering is management hell; new VPC = new peerings wit
 
 **Problem 6.** Multi-Region environment, auto-route users to fastest (minimum latency) region?
 
-A) Weighted Routing, assign per-region weight to distribute traffic ratio
-B) Latency-based Routing
-C) Geolocation Routing map users by country/continent to nearest region
-D) Failover Routing switch to Secondary if Primary unhealthy
+A) Latency-based Routing
+B) Failover Routing switch to Secondary if Primary unhealthy
+C) Weighted Routing, assign per-region weight to distribute traffic ratio
+D) Geolocation Routing map users by country/continent to nearest region
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Latency-based answers AWS-measured minimum latency region. User from Korea; if Tokyo region's latency is lower at that moment, sends to Tokyo — performance optimization. Geolocation is country/continent basis, latency-irrelevant (Korean user always to Korea, even if Korea region temporarily slow) — regulation/localization use (e.g., "EU users always to EU region"). Similar-looking, different intent.
 
@@ -151,11 +151,11 @@ Explanation: Latency-based answers AWS-measured minimum latency region. User fro
 **Problem 7.** Multi-AZ private subnet HA external communication configuration?
 
 A) Single NAT GW in one AZ, all AZs' private subnets share it via routing
-B) One NAT GW per AZ + each AZ's private route table points to own AZ NAT
-C) Single NAT Instance in Auto Scaling group (min/max 1), auto-recovery HA
-D) Direct Internet Gateway routing for private subnets, no NAT needed
+B) Direct Internet Gateway routing for private subnets, no NAT needed
+C) One NAT GW per AZ + each AZ's private route table points to own AZ NAT
+D) Single NAT Instance in Auto Scaling group (min/max 1), auto-recovery HA
 
-**Answer: B**
+**Answer: C**
 
 Explanation: NAT GW is AZ-bound. Single AZ placement causes: ① That AZ failure cuts other AZs' external communication too (multi-AZ principle broken), ② cross-AZ traffic incurs $0.01/GB additional charge. Standard: one NAT GW per AZ + separate route tables per AZ pointing to own AZ NAT. Solves both availability and cost. Single NAT GW + multi-AZ private subnets is the most common anti-pattern.
 
@@ -164,11 +164,11 @@ Explanation: NAT GW is AZ-bound. Single AZ placement causes: ① That AZ failure
 **Problem 8.** Security team needs actual HTTP headers and body from suspicious instance for IDS analysis?
 
 A) Enable Flow Logs, filter 5-tuple (srcAddr, dstAddr, port, protocol) suspicious flows
-B) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek analysis instances)
+B) GuardDuty threat detection results identify malicious communication patterns
 C) Reachability Analyzer simulate suspicious instance paths to see what traffic reaches
-D) GuardDuty threat detection results identify malicious communication patterns
+D) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek analysis instances)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Core need: "actual packet payload." Flow Logs record metadata (5-tuple + bytes/action) only, no HTTP headers/body. Traffic Mirroring VXLANs encapsulates ENI packets copying verbatim. NLB on receiving side load-balances across analysis instances, avoiding SPOF. Downside: Nitro instances only, replication traffic costs added — Mirror Filter narrowing to suspicious protocols is operational standard.
 
@@ -176,12 +176,12 @@ Explanation: Core need: "actual packet payload." Flow Logs record metadata (5-tu
 
 **Problem 9.** B2B SaaS exposes service to customer VPCs without Internet; some customer CIDRs overlap own company. Which technology?
 
-A) VPC Peering with customers, ask overlapping CIDR owners to reassign
-B) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
-C) Transit Gateway shared via RAM, Route Table exposes only company service VPC
+A) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
+B) Transit Gateway shared via RAM, Route Table exposes only company service VPC
+C) VPC Peering with customers, ask overlapping CIDR owners to reassign
 D) Per-customer Site-to-Site VPN, NAT transforms conflicting CIDRs
 
-**Answer: B**
+**Answer: A**
 
 Explanation: PrivateLink is precise use case. ① CIDR conflict irrelevant — Consumer calls own private IP endpoint, ignoring Provider CIDR. ② No Internet exposure — AWS backbone only. ③ Allowed Principals whitelist per-customer access. Snowflake, MongoDB Atlas, Confluent Cloud all follow. VPC Peering/TGW fails on CIDR conflicts. VPN requires router config negotiation per customer — unrealistic at SaaS scale.
 
@@ -189,12 +189,12 @@ Explanation: PrivateLink is precise use case. ① CIDR conflict irrelevant — C
 
 **Problem 10.** Running on Direct Connect alone; need high availability for circuit failure. AWS recommended pattern?
 
-A) Single DX guarantees SLA, BGP tuning shortens reconvergence time only
-B) Two DX circuits different locations (High Resilience) or DX + VPN Hybrid
-C) Two circuits on different DX device same location for device-level redundancy
-D) Double DX bandwidth, absorb single failure with residual capacity
+A) Two circuits on different DX device same location for device-level redundancy
+B) Double DX bandwidth, absorb single failure with residual capacity
+C) Two DX circuits different locations (High Resilience) or DX + VPN Hybrid
+D) Single DX guarantees SLA, BGP tuning shortens reconvergence time only
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Single DX is obvious SPOF. AWS HA pattern 4 levels — Development (1), High Resilience (2 different locations), Maximum Resilience (4), Hybrid (DX + VPN backup). **Two different locations** most cost-efficient common choice. Same-location 2 circuits can't survive location failure (backhoe, power, fire) — pointless. Hybrid reduces circuit cost to one; VPN auto-failover prevents downtime on DX failure (reduced bandwidth only).
 
@@ -203,11 +203,11 @@ Explanation: Single DX is obvious SPOF. AWS HA pattern 4 levels — Development 
 **Problem 11.** Operator analyzes NAT GW costs via Flow Logs finding "which instance sends most data outbound." Most efficient method?
 
 A) CloudWatch Logs Insights query `stats sum(bytes) by srcAddr | sort desc | limit 10`
-B) S3 Flow Logs (Parquet) Athena query `SELECT instance_id, sum(bytes)/1e9 as gb GROUP BY instance_id ORDER BY gb DESC`
+B) Check VPC console metrics only
 C) Check GuardDuty alarms
-D) Check VPC console metrics only
+D) S3 Flow Logs (Parquet) Athena query `SELECT instance_id, sum(bytes)/1e9 as gb GROUP BY instance_id ORDER BY gb DESC`
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Large-scale analysis S3 Parquet + Athena overwhelmingly efficient. 1TB Flow Logs monthly: CloudWatch Logs $530 vs S3 Parquet $25 (20x difference); Parquet column compression makes Athena scans 5-10x fewer bytes, query costs drop proportionally. Hive-compatible partitioning (year/month/day/hour) skips other partitions on time-range queries. Logs Insights for real-time alarms/debugging; Athena for long-term analysis/reports. Operations typically use both storage.
 
@@ -215,12 +215,12 @@ Explanation: Large-scale analysis S3 Parquet + Athena overwhelmingly efficient. 
 
 **Problem 12.** Company policy: "EC2 in VPC access only company-owned S3 buckets, never external accounts." Which tool enforces?
 
-A) Security Group restrict S3 IPs
-B) Gateway Endpoint + Endpoint Policy with `aws:PrincipalAccount` or `s3:ResourceAccount` condition
-C) NACL S3 deny
-D) NAT GW Policy
+A) NAT GW Policy
+B) Security Group restrict S3 IPs
+C) Gateway Endpoint + Endpoint Policy with `aws:PrincipalAccount` or `s3:ResourceAccount` condition
+D) NACL S3 deny
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Endpoint Policy adds extra constraints to endpoint API calls. `aws:PrincipalAccount=123456789012` condition permits only our account credentials, or `s3:ResourceAccount=123456789012` permits only our account resources. SG IP-based, unsuitable for dynamic-IP services like S3. NAT GW has no Policy concept. NACL IP deny impractical for S3. Endpoint Policy layers on IAM Policy — "must have IAM permission AND match endpoint policy to pass" — powerful data exfiltration prevention. Exam trap: "Endpoint Policy grants IAM-absent permissions."
 
@@ -230,12 +230,12 @@ Explanation: Endpoint Policy adds extra constraints to endpoint API calls. `aws:
 
 **Problem 13.** Company set up Multi-Region Active-Passive DR. Route 53 Failover on Primary ALB failure works, but due to **DNS TTL 300s + some ISPs additional caching**, RTO exceeds 7 minutes. Reduce RTO to 1-2 seconds?
 
-A) Set Route 53 record TTL to 0, eliminate resolver caching, propagate failover instantly
-B) Switch to AWS Global Accelerator (BGP Anycast static IP, bypasses DNS TTL)
-C) Add NAT GW to Secondary region, reduce failover path outbound latency
+A) Add NAT GW to Secondary region, reduce failover path outbound latency
+B) Set Route 53 record TTL to 0, eliminate resolver caching, propagate failover instantly
+C) Switch to AWS Global Accelerator (BGP Anycast static IP, bypasses DNS TTL)
 D) Replace ALB with NLB for static IP, shorten health check intervals to accelerate switch
 
-**Answer: B**
+**Answer: C**
 
 Explanation: DNS TTL is RFC 1035/2181 caching period; setting to 0 doesn't stop some resolvers (ISP DNS) enforcing minimum caching (usually 30-60s) by their own policy. Route 53 Failover's fundamental limit. Global Accelerator is different model — AWS BGP Anycast advertises 2 static IPs globally, routing to per-region endpoints. Primary region fails; AWS backbone BGP routing table update redirects traffic in 1-2 seconds, TTL-independent. Strict RTO requirement: standard for finance, gaming.
 
@@ -243,12 +243,12 @@ Explanation: DNS TTL is RFC 1035/2181 caching period; setting to 0 doesn't stop 
 
 **Problem 14.** Operator attached Prod VPC and Dev VPC to Transit Gateway. Policy requires "Prod communicates with Shared Services VPC only, isolated from Dev." How to configure?
 
-A) Add VPC Peering only between Prod and Shared, detach Dev from TGW for separate connection and isolation
-B) Separate TGW Route Tables — Prod RT (Shared propagates), Dev RT (Shared propagates), mutual isolation
-C) Prod VPC Security Group inbound explicitly deny Dev VPC CIDR for isolation
-D) Split TGW into two (one Prod, one Dev), attach Shared VPC to both
+A) Separate TGW Route Tables — Prod RT (Shared propagates), Dev RT (Shared propagates), mutual isolation
+B) Add VPC Peering only between Prod and Shared, detach Dev from TGW for separate connection and isolation
+C) Split TGW into two (one Prod, one Dev), attach Shared VPC to both
+D) Prod VPC Security Group inbound explicitly deny Dev VPC CIDR for isolation
 
-**Answer: B**
+**Answer: A**
 
 Explanation: TGW's core strength is Route Table separation for hub-based policy control. Each attachment associates with one RT (determines route visibility), propagates to multiple RTs (broadcasts own routes). Prod attachment associates Prod RT + Shared attachment propagates to Prod RT means Prod sees Shared routes only, Dev routes absent → auto-isolation. Dev similarly configured. SG blocking is per-instance control — high ops cost, human error prone. Two TGWs breaks hub-and-spoke simplicity, cost 2x. This RT separation pattern is multi-account standard configuration.
 

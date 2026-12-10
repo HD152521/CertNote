@@ -61,46 +61,46 @@
 
 **Question 1.** Which best describes a characteristic of headless (non-interactive) mode?
 
-A) It can only be run inside a web browser  
-B) It is an invocation style that gives input and receives only the result, without a chat window, so it fits well in scripts and CI  
-C) It can be used only if you download the model weights locally  
-D) A person must confirm every turn  
+A) A person must confirm every turn  
+B) It can be used only if you download the model weights locally  
+C) It is an invocation style that gives input and receives only the result, without a chat window, so it fits well in scripts and CI  
+D) It can only be run inside a web browser  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Headless mode is invoked through flags without a conversation and returns only the result, so it suits scripts and CI pipelines where a person does not step in each time.
 
 ---
 
 **Question 2.** Which best describes the basic flow when Claude Code code review automation is integrated with CI?
 
-A) Repository event occurs → CI trigger → headless invocation → result applied  
-B) A person opens a terminal on every commit and asks questions interactively  
-C) The model detects the repository on its own and edits code automatically without permissions  
-D) CI operates independently, unrelated to the Claude Code invocation  
+A) The model detects the repository on its own and edits code automatically without permissions  
+B) CI operates independently, unrelated to the Claude Code invocation  
+C) A person opens a terminal on every commit and asks questions interactively  
+D) Repository event occurs → CI trigger → headless invocation → result applied  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: An event such as a PR or commit triggers CI, Claude Code is run through a headless invocation inside CI, and the result (a review comment and so on) is applied back to the repository.
 
 ---
 
 **Question 3.** Why should permission settings be set more conservatively, rather than more loosely, in non-interactive (headless) automation?
 
-A) Because a headless invocation costs nothing  
-B) Because a person has no chance to approve or deny midway, so the permission boundary set in advance is the only safety net  
-C) Because headless mode cannot use tools at all  
-D) Because CI environments always have the network blocked  
+A) Because a person has no chance to approve or deny midway, so the permission boundary set in advance is the only safety net  
+B) Because headless mode cannot use tools at all  
+C) Because CI environments always have the network blocked  
+D) Because a headless invocation costs nothing  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Unlike an interactive session, a headless invocation gives a person no chance to step in before a dangerous action. So the range of automatic approval and the range of what is forbidden must be fixed in the settings in advance.
 
 ---
 
 **Question 4.** What problem arises if, when observing automation cost, you look only at the invocation frequency and not at tokens per turn?
 
-A) You miss half of the cost picture (the cost that grows as the context gets longer)  
-B) There is no problem. Frequency alone determines the whole cost  
-C) Token count is a figure unrelated to cost  
-D) CI stops automatically  
+A) CI stops automatically  
+B) Token count is a figure unrelated to cost  
+C) There is no problem. Frequency alone determines the whole cost  
+D) You miss half of the cost picture (the cost that grows as the context gets longer)  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Cost moves as the product of invocation frequency and tokens per turn. Looking only at frequency misses the signal that the context is getting longer and the per-invocation cost is slowly rising.

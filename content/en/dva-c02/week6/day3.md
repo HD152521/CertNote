@@ -402,12 +402,12 @@ Most DynamoDB costs and failures are born in **the gap between "the capacity I c
 
 **Question 1.** In DynamoDB, a 7KB item is read 30 times per second with strong consistency. What provisioned RCU is needed?
 
-A) 30 RCU
-B) 60 RCU
-C) 90 RCU
-D) 120 RCU
+A) 60 RCU
+B) 120 RCU
+C) 30 RCU
+D) 90 RCU
 
-**Answer: B**
+**Answer: A**
 Explanation: Strongly consistent RCU = ceil(item size / 4KB) × 1 × requests per second. ceil(7/4) = ceil(1.75) = 2. 2 × 1 × 30 = 60 RCU. With eventual consistency it would have been 30 RCU (half). With transactional reads it would have been 120 RCU (double). If the item had been 8KB, ceil(8/4)=2 is the same, but at 9KB, ceil(9/4)=3, giving 90 RCU.
 
 ---
@@ -438,36 +438,36 @@ Explanation: DAX does not serve strongly consistent read requests from the cache
 
 **Question 4.** When integrating DynamoDB Streams with Lambda, how is ordering guaranteed?
 
-A) The order of all events is guaranteed at the whole-table level
-B) Event order is guaranteed per partition key
+A) Event order is guaranteed per partition key
+B) The order of all events is guaranteed at the whole-table level
 C) There is no ordering guarantee at all
 D) The order Lambda processes in is unrelated to the DynamoDB event order
 
-**Answer: B**
+**Answer: A**
 Explanation: DynamoDB Streams guarantees event order per partition key. Changes to the same partition key (the same item) are recorded in the Stream shard in the order they occurred, and Lambda processes them in that order. But the order between events for different partition keys is not guaranteed. There is no global ordering guarantee at the whole-table level. This is why, in data processing through Streams, state must be managed per partition key.
 
 ---
 
 **Question 5.** You need to retain and analyze DynamoDB change history for 2 years. What is the most suitable architecture?
 
-A) DynamoDB Streams + Lambda storing directly to S3
-B) DynamoDB Kinesis Data Streams integration → Kinesis Firehose → S3
-C) Retain 35 days of backups with DynamoDB PITR
-D) Create a DynamoDB On-Demand Backup manually every day
+A) Create a DynamoDB On-Demand Backup manually every day
+B) Retain 35 days of backups with DynamoDB PITR
+C) DynamoDB Streams + Lambda storing directly to S3
+D) DynamoDB Kinesis Data Streams integration → Kinesis Firehose → S3
 
-**Answer: B**
+**Answer: D**
 Explanation: DynamoDB Streams retains only 24 hours, so it is unsuitable for 2-year retention. Kinesis Data Streams can retain up to 365 days, but that isn't enough for 2 years. However, if you store permanently to S3 through Kinesis Firehose, retention of 2 years or more is possible. Connect the DynamoDB table directly to Kinesis Data Streams, and Kinesis Firehose stores to S3 in batches. PITR has a 35-day limit, and On-Demand Backup is not suitable for analysis.
 
 ---
 
 **Question 6.** Right after switching a DynamoDB table to on-demand mode, traffic suddenly increases 20x. What happens?
 
-A) On-demand scales infinitely, so it is handled without any problem
-B) Throttling occurs — on-demand can respond immediately only up to 2x the previous peak
-C) It automatically switches to provisioned mode
-D) It is handled without errors but billed 20x the cost
+A) Throttling occurs — on-demand can respond immediately only up to 2x the previous peak
+B) On-demand scales infinitely, so it is handled without any problem
+C) It is handled without errors but billed 20x the cost
+D) It automatically switches to provisioned mode
 
-**Answer: B**
+**Answer: A**
 Explanation: On-demand mode is not "infinite scaling." It responds immediately only up to 2x the traffic peak previously handled. If the table is new or had low traffic for a long time, it starts from the minimum, so throttling occurs in a sudden traffic surge. To prevent this, either ① handle enough traffic in provisioned mode and then switch to on-demand, or ② scale gradually with Auto Scaling in provisioned mode.
 
 ---

@@ -224,24 +224,24 @@ mount /dev/sdb1 /data # 임시 마운트
 
 **문제 1.** 사용자 'kim'을 홈 디렉터리와 함께 생성하고 로그인 셸을 bash로 지정하는 명령으로 옳은 것은?
 
-A) `useradd kim`
-B) `useradd -m -s /bin/bash kim`
-C) `usermod -m kim`
-D) `adduser -s kim`
+A) `usermod -m kim`
+B) `useradd kim`
+C) `adduser -s kim`
+D) `useradd -m -s /bin/bash kim`
 
-**정답: B**
+**정답: D**
 해설: `-m`은 홈 디렉터리 생성, `-s /bin/bash`는 로그인 셸 지정이다. 옵션 없는 `useradd kim`은 배포판에 따라 홈이 생성되지 않거나 기본 셸이 적용될 수 있다.
 
 ---
 
 **문제 2.** `/var/log` 아래에서 "error" 문자열을 줄 번호와 함께 재귀적으로 검색하는 명령은?
 
-A) `grep error /var/log`
-B) `grep -rn "error" /var/log`
-C) `find /var/log -name error`
-D) `awk '/error/' /var/log`
+A) `awk '/error/' /var/log`
+B) `grep error /var/log`
+C) `grep -rn "error" /var/log`
+D) `find /var/log -name error`
 
-**정답: B**
+**정답: C**
 해설: `-r`은 디렉터리 재귀 검색, `-n`은 줄 번호 출력이다. `grep error /var/log`는 디렉터리라서 재귀 옵션 없이는 동작하지 않는다.
 
 ---
@@ -284,60 +284,60 @@ D) `systemctl restart firewalld` 만 실행
 
 **문제 6.** httpd 서비스를 지금 시작하고 부팅 시에도 자동 실행되도록 한 번에 설정하는 명령은?
 
-A) `systemctl start httpd`
+A) `systemctl enable --now httpd`
 B) `systemctl enable httpd`
-C) `systemctl enable --now httpd`
+C) `systemctl start httpd`
 D) `systemctl reload httpd`
 
-**정답: C**
+**정답: A**
 해설: `enable --now`는 즉시 시작(start)과 부팅 자동 실행(enable)을 동시에 처리한다. start만 하면 재부팅 후 꺼지고, enable만 하면 지금은 안 켜진다.
 
 ---
 
 **문제 7.** `find`로 `/tmp` 아래에서 7일을 초과해 수정되지 않은 파일을 찾아 삭제하는 명령은?
 
-A) `find /tmp -mtime 7 -delete`
-B) `find /tmp -mtime +7 -exec rm {} \;`
-C) `find /tmp -atime -7 -rm`
-D) `rm -rf /tmp/*7*`
+A) `find /tmp -mtime +7 -exec rm {} \;`
+B) `find /tmp -mtime 7 -delete`
+C) `rm -rf /tmp/*7*`
+D) `find /tmp -atime -7 -rm`
 
-**정답: B**
+**정답: A**
 해설: `-mtime +7`은 수정된 지 7일을 초과한 파일을 의미하며, `-exec rm {} \;`로 각 결과에 rm을 실행한다. `-mtime 7`(부호 없음)은 정확히 7일 전을 뜻해 의미가 다르다.
 
 ---
 
 **문제 8.** 텍스트 파일에서 모든 "old"를 "new"로 치환해 출력하는 sed 명령은?
 
-A) `sed 's/old/new/' file`
-B) `sed 's/old/new/g' file`
-C) `sed 'old/new' file`
-D) `awk 's/old/new/g' file`
+A) `sed 'old/new' file`
+B) `sed 's/old/new/' file`
+C) `awk 's/old/new/g' file`
+D) `sed 's/old/new/g' file`
 
-**정답: B**
+**정답: D**
 해설: `s/old/new/g`에서 끝의 `g`(global)가 한 줄에 등장하는 모든 일치를 치환한다. `g`가 없으면 각 줄의 첫 번째 일치만 바뀐다.
 
 ---
 
 **문제 9.** 실행 중인 프로세스 'nginx'를 이름으로 한꺼번에 종료하는 명령은?
 
-A) `kill nginx`
-B) `kill -9 nginx`
-C) `killall nginx`
+A) `killall nginx`
+B) `kill nginx`
+C) `kill -9 nginx`
 D) `pkill -l nginx`
 
-**정답: C**
+**정답: A**
 해설: `killall 프로세스명`은 해당 이름의 모든 프로세스에 시그널을 보낸다. `kill`은 PID를 인자로 받으므로 이름으로는 동작하지 않는다.
 
 ---
 
 **문제 10.** 파일 `report.sh`에 SetUID 권한을 추가하는 명령으로 옳은 것은?
 
-A) `chmod u+s report.sh`
-B) `chmod o+t report.sh`
+A) `chmod o+t report.sh`
+B) `chown +s report.sh`
 C) `chmod g+s report.sh`
-D) `chown +s report.sh`
+D) `chmod u+s report.sh`
 
-**정답: A**
+**정답: D**
 해설: `u+s`는 소유자 실행 권한에 SetUID를 부여한다. `g+s`는 SetGID, `o+t`는 Sticky Bit다. SetUID/SetGID/Sticky를 정확히 구분해야 한다.
 
 ---

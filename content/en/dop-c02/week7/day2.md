@@ -456,10 +456,10 @@ Explanation: D is the incorrect statement. Container Image Lambda supports PC (a
 
 **Question 3.** "The team is comfortable with TypeScript, manages Lambda, EKS, RDS, OpenSearch, and SQS in a single stack, wants to reduce IAM permission mistakes, and wants to build an internal standard library to operate 9,000 Stacks." Which IaC is most suitable?
 
-A) SAM
-B) Serverless Framework
+A) Writing CloudFormation YAML directly
+B) SAM
 C) CDK with TypeScript
-D) Writing CloudFormation YAML directly
+D) Serverless Framework
 
 **Answer: C**
 Explanation: CDK provides (1) L2 Constructs for all AWS resources (SAM covers only 6 serverless types), (2) automatic IAM with `grant*`, (3) reusable abstractions through an **internal L3 Construct library**, and (4) TypeScript type safety. Liberty Mutual's 9,000 Stack case is exactly this scenario. SAM is weak at EKS/RDS integration, SLS is Lambda-centric and has the v4 license issue, and CFN YAML has no abstraction tools and churns out 2,000-line templates.
@@ -468,12 +468,12 @@ Explanation: CDK provides (1) L2 Constructs for all AWS resources (SAM covers on
 
 **Question 4.** What does `selfMutation: true` in CDK Pipelines mean?
 
-A) A Lambda function automatically modifies its own code
-B) The Pipeline has itself as the first Stage, and CDK code changes (adding stages, changing environments, etc.) are reflected automatically on the next run
+A) The Pipeline has itself as the first Stage, and CDK code changes (adding stages, changing environments, etc.) are reflected automatically on the next run
+B) Automatic IAM Role rotation
 C) DynamoDB Auto Scaling
-D) Automatic IAM Role rotation
+D) A Lambda function automatically modifies its own code
 
-**Answer: B**
+**Answer: A**
 Explanation: CDK Pipelines declares the pipeline itself as CDK code, in the spirit of GitOps. When selfMutation is on, after Source→Synth the **UpdatePipeline** step updates its own definition via CFN. The risk is that pushing a bad pipeline definition can cause self-mutation to deploy a broken pipeline that is hard to recover (keeping break-glass IAM permissions is essential). A/C/D are unrelated.
 
 ---
@@ -493,11 +493,11 @@ Explanation: SnapStart (2022 re:Invent) is the same idea as the image-based pers
 **Question 6.** What is the biggest change in Serverless Framework v4 that affects adoption decisions?
 
 A) AWS Lambda is no longer supported
-B) Switch from the MIT license to a commercial license — companies with annual revenue of $2 million or more must pay to register
-C) Python support discontinued
+B) Python support discontinued
+C) Switch from the MIT license to a commercial license — companies with annual revenue of $2 million or more must pay to register
 D) Docker Image not supported
 
-**Answer: B**
+**Answer: C**
 Explanation: Announced by Serverless Inc. in February 2023. MIT up to v3; from v4 the "Serverless Framework License" (based on Apache 2.0 + commercial use restrictions). It sparked strong backlash on GitHub and a move toward SAM/CDK migration. It is the same pattern as Terraform's switch to BSL in August 2023. It is rarely tested directly on the exam, but it can appear in SLS adoption-decision scenarios. A/C/D are not true.
 
 ---

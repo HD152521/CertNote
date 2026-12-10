@@ -515,36 +515,36 @@ Explanation: AppConfig provides a dedicated type for Feature Flags (`AWS.AppConf
 
 **Question 3.** You want to automatically validate that the JSON structure of configuration values is correct before an AppConfig deployment. Which feature should you use?
 
-A) Monitor error patterns in CloudWatch Logs
-B) Add a JSON Schema Validator to the Configuration Profile. If the schema doesn't match, the deployment doesn't start
-C) A Lambda function detects configuration changes and runs validation logic
-D) Block incorrect file uploads with an S3 bucket policy
+A) Block incorrect file uploads with an S3 bucket policy
+B) A Lambda function detects configuration changes and runs validation logic
+C) Monitor error patterns in CloudWatch Logs
+D) Add a JSON Schema Validator to the Configuration Profile. If the schema doesn't match, the deployment doesn't start
 
-**Answer: B**
+**Answer: D**
 Explanation: This is the Validator feature of an AppConfig Configuration Profile. If you add a `JSON_SCHEMA`-type Validator, it automatically validates before deployment that the configuration content matches the schema. If it doesn't match, the deployment doesn't start. If you need business logic validation, you can additionally use a `LAMBDA`-type Validator. Both kinds can be applied at the same time.
 
 ---
 
 **Question 4.** You set `FinalBakeTimeInMinutes: 10` on an AppConfig deployment. What happens when you deploy with the `AllAtOnce` strategy?
 
-A) It is applied gradually from 0% to 100% over 10 minutes
-B) The configuration is applied to 100% immediately, and then the CloudWatch Alarm is monitored for 10 minutes. If an alarm fires, it rolls back automatically
-C) The deployment starts after 10 minutes
-D) The deployment status is checked every 10 minutes
+A) The deployment starts after 10 minutes
+B) It is applied gradually from 0% to 100% over 10 minutes
+C) The deployment status is checked every 10 minutes
+D) The configuration is applied to 100% immediately, and then the CloudWatch Alarm is monitored for 10 minutes. If an alarm fires, it rolls back automatically
 
-**Answer: B**
+**Answer: D**
 Explanation: `FinalBakeTimeInMinutes` is the additional monitoring time after the deployment reaches 100%. The `AllAtOnce` strategy applies the configuration to 100% immediately, but if there is a FinalBakeTime, the Alarm Monitor is watched during that time. If an alarm fires during the FinalBakeTime → automatic rollback; if all is normal → the `COMPLETE` state is finalized. So `AllAtOnce` + `FinalBakeTimeInMinutes: 10` means "immediate deployment + 10 minutes of monitoring."
 
 ---
 
 **Question 5.** A development team wants to provision the "Standard Web Stack" product from Service Catalog. The developer's IAM permissions do not include permission to create EC2 or RDS. How is provisioning possible?
 
-A) Temporarily grant the developer EC2 and RDS permissions
-B) Service Catalog assumes the IAM Role specified in the Launch Constraint and runs CloudFormation. The actual resources are created with the Launch Role's permissions, not the developer's permissions
-C) Service Catalog automatically switches to the administrator account
-D) CloudFormation automatically expands permissions on the developer's behalf
+A) Service Catalog assumes the IAM Role specified in the Launch Constraint and runs CloudFormation. The actual resources are created with the Launch Role's permissions, not the developer's permissions
+B) Temporarily grant the developer EC2 and RDS permissions
+C) CloudFormation automatically expands permissions on the developer's behalf
+D) Service Catalog automatically switches to the administrator account
 
-**Answer: B**
+**Answer: A**
 Explanation: This is the core behavior of the Launch Constraint. When a developer clicks "Provision Product" in Service Catalog, Service Catalog assumes the Launch Role specified in the Launch Constraint, not the developer's IAM Role, and runs CloudFormation. The resources CloudFormation creates are made with the Launch Role's permissions. Developers can provision the standard package even without EC2 or RDS permissions, and they can't create resources other than the standard package.
 
 ---

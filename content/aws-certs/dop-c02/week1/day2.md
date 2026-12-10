@@ -201,12 +201,12 @@ aws wellarchitected get-workload --workload-id $WORKLOAD_ID \
 
 **문제 1.** 한 회사가 "사용자 응답 시간을 50ms 이하로 보장하면서, 동시에 비용도 최저화하라"는 요구를 제시했다. 이 시나리오에서 W-AF Pillar 간 trade-off로 가장 정확한 분석은?
 
-A) Performance와 Security의 충돌
-B) Performance와 Cost Optimization의 충돌 — 50ms 보장에는 CloudFront/Global Accelerator가 필요한데 추가 비용 발생
-C) Reliability와 Performance의 충돌
+A) Performance와 Cost Optimization의 충돌 — 50ms 보장에는 CloudFront/Global Accelerator가 필요한데 추가 비용 발생
+B) Reliability와 Performance의 충돌
+C) Performance와 Security의 충돌
 D) Sustainability와 Cost의 충돌
 
-**정답: B**
+**정답: A**
 해설: "응답 시간 50ms"는 Performance Efficiency 요구, "비용 최저화"는 Cost Optimization 요구. 둘은 trade-off다. 글로벌 사용자를 50ms로 보장하려면 CloudFront(엣지 캐싱) 또는 Global Accelerator(Anycast)가 필요하고, 둘 다 추가 비용을 발생시킨다. 절충점은 보통 "주요 시장 사용자만 CloudFront, 비주류 지역은 직접 origin 접근". 시험에서 "동시에 만족하는 단일 솔루션"이 보기에 있으면 함정.
 
 ---
@@ -225,12 +225,12 @@ D) 둘은 같은 도구의 다른 이름
 
 **문제 3.** W-AF의 6 Pillar 중 "Make frequent, small, reversible changes"를 design principle로 명시한 것은?
 
-A) Reliability
-B) Security
-C) Operational Excellence
-D) Performance Efficiency
+A) Security
+B) Reliability
+C) Performance Efficiency
+D) Operational Excellence
 
-**정답: C**
+**정답: D**
 해설: 이 원칙은 Operational Excellence의 design principle이다. DORA의 "small batch size + 빠른 lead time"과 정확히 같은 발상으로, **변경 단위가 작을수록 디버깅·롤백이 쉽다**는 통찰. CodePipeline + CodeDeploy로 자동화하고, Feature flag로 배포-릴리스 분리하는 게 AWS에서의 구현. Reliability는 "Automatically recover from failure", Security는 "Implement security at all layers", Performance는 "Use serverless architectures"가 대표 원칙.
 
 ---

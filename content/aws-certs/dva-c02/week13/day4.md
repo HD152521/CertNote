@@ -478,10 +478,10 @@ Outputs:
 
 A) SQS  
 B) SNS  
-C) Kinesis Data Streams  
-D) EventBridge  
+C) EventBridge  
+D) Kinesis Data Streams  
 
-**정답: C**  
+**정답: D**  
 해설: Kinesis Data Streams는 대용량 실시간 스트리밍을 지원하고 여러 Consumer가 동시에 동일 스트림을 읽을 수 있다.
 
 ---
@@ -500,24 +500,24 @@ D) DynamoDB를 통한 데이터 공유
 
 **문제 3.** ECS 태스크가 실행 중 Secrets Manager에서 비밀번호를 가져오려면?
 
-A) executionRoleArn에 권한 추가  
-B) taskRoleArn에 권한 추가  
-C) 환경 변수에 하드코딩  
-D) CloudFormation 파라미터로 주입  
+A) CloudFormation 파라미터로 주입  
+B) 환경 변수에 하드코딩  
+C) taskRoleArn에 권한 추가  
+D) executionRoleArn에 권한 추가  
 
-**정답: B**  
+**정답: C**  
 해설: taskRole은 컨테이너 내 애플리케이션 코드가 AWS 서비스에 접근하는 데 사용한다.
 
 ---
 
 **문제 4.** 결제 처리 → 이메일 발송 → 재고 업데이트 순서로 실행하되 각 단계 실패 시 재시도해야 할 때?
 
-A) SQS 체인  
-B) Lambda 체인 (Lambda에서 Lambda 직접 호출)  
-C) Step Functions  
+A) Step Functions  
+B) SQS 체인  
+C) Lambda 체인 (Lambda에서 Lambda 직접 호출)  
 D) Kinesis  
 
-**정답: C**  
+**정답: A**  
 해설: Step Functions는 순차 실행, 오류 처리, 자동 재시도를 시각적으로 관리할 수 있다.
 
 ---
@@ -548,12 +548,12 @@ D) S3 → SQS 큐 하나 → Lambda 3개가 같은 큐를 폴링
 
 **문제 7.** Beanstalk에서 중단 없이 새 버전을 배포하는 가장 안전한 전략은?
 
-A) All at once  
-B) Rolling  
-C) Immutable  
-D) Blue/Green  
+A) Rolling  
+B) All at once  
+C) Blue/Green  
+D) Immutable  
 
-**정답: C**  
+**정답: D**  
 해설: Immutable 배포는 새 ASG에 새 버전을 배포하고 검증 후 교체하므로 가장 안전하다.
 
 ---
@@ -561,11 +561,11 @@ D) Blue/Green
 **문제 8.** CDK 앱을 배포할 때 실제로 생성되는 것은?
 
 A) Terraform 플랜  
-B) CloudFormation 스택  
-C) ECS 태스크  
-D) Lambda 레이어  
+B) Lambda 레이어  
+C) CloudFormation 스택  
+D) ECS 태스크  
 
-**정답: B**  
+**정답: C**  
 해설: CDK는 cdk deploy 시 코드를 CloudFormation 템플릿으로 변환하고 CloudFormation 스택을 생성한다.
 
 ---

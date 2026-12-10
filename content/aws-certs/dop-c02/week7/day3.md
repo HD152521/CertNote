@@ -403,24 +403,24 @@ D) VPC 설정 누락
 
 **문제 4.** `$LATEST`에 Alias weighted routing이 가능한가?
 
-A) 가능
-B) 불가능 — Version은 양의 정수만 (가변 대상은 weighted routing 의미 없음)
+A) Layer를 통해 우회 가능
+B) 가능
 C) 일부 리전만 지원
-D) Layer를 통해 우회 가능
+D) 불가능 — Version은 양의 정수만 (가변 대상은 weighted routing 의미 없음)
 
-**정답: B**
+**정답: D**
 해설: `$LATEST`는 가변 working copy. 코드가 매번 바뀌므로 weighted routing의 "두 다른 코드를 비교"라는 목적과 본질적으로 충돌. Lambda API 자체가 `function-version`에 `$LATEST` 또는 비숫자 문자열을 거부한다(`ValidationException`). PC도 마찬가지로 `$LATEST`에 설정 불가 — 코드 변경이 워밍업을 무효화하기 때문. 해결은 항상 `publish-version`으로 숫자 Version을 만들어 사용.
 
 ---
 
 **문제 5.** Provisioned Concurrency와 Reserved Concurrency의 차이로 가장 정확한 것은?
 
-A) 동일한 기능 — 이름만 다름
-B) PC는 미리 워밍업된 컨테이너 유지(유료, cold start 제거), Reserved는 동시 실행 한도 설정(무료, 다른 함수 보호)
+A) PC는 미리 워밍업된 컨테이너 유지(유료, cold start 제거), Reserved는 동시 실행 한도 설정(무료, 다른 함수 보호)
+B) 동일한 기능 — 이름만 다름
 C) PC는 무료, Reserved는 유료
 D) Reserved는 cold start 제거, PC는 동시 한도 설정
 
-**정답: B**
+**정답: A**
 해설: 두 개념의 정확한 구분이 시험에 자주 등장. PC는 "cold start 0"이 목적, Reserved는 "이 함수가 다른 함수의 동시 실행을 잡아먹지 못하게 한도"가 목적. PC 한도 초과 호출은 일반 cold start로 처리되어 거부되지 않지만, Reserved 한도 초과는 429 throttle. PC는 사용 시간당 과금, Reserved는 무료. 또 PC는 Reserved의 부분집합이 될 수 있다(PC 10이면 Reserved는 최소 10).
 
 ---

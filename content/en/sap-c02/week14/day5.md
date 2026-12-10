@@ -169,15 +169,15 @@ Next week (Week 15) is the **integrated scenarios**. We will work through integr
 
 **Question 1.** You need an RTO of 5 minutes, an RPO of 1 second, and a global SQL DB.
 
-A) RDS Multi-AZ
+A) Read Replica
 
-B) Aurora Global Database
+B) DMS Continuous Replication
 
-C) DMS Continuous Replication
+C) RDS Multi-AZ
 
-D) Read Replica
+D) Aurora Global Database
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Aurora Global supports up to 10 secondary Regions, with replication lag typically under 1 second and an RTO in the order of minutes. RDS Multi-AZ provides availability only within a single Region, and a Read Replica has weak consistency and no automatic failover SLA. DMS is a migration and replication tool, not a global DB solution. "Global SQL + RPO of 1 second" is the direct answer for Aurora Global.
 

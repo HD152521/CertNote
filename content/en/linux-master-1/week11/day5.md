@@ -118,12 +118,12 @@ We wrap up the week with the comprehensive questions below.
 
 **Question 1.** In Samba, which is the correct daemon and port for NetBIOS name resolution and network browsing?
 
-A) smbd, TCP 445
-B) nmbd, UDP 137/138
-C) rpcbind, TCP 111
+A) rpcbind, TCP 111
+B) smbd, TCP 445
+C) nmbd, UDP 137/138
 D) smbd, UDP 137/138
 
-**Answer: B**
+**Answer: C**
 
 Explanation: `nmbd` handles NetBIOS name resolution and browsing and uses UDP 137/138. `smbd` handles file sharing and authentication and uses TCP 139/445. `rpcbind` is the port mapper for NFS.
 
@@ -171,11 +171,11 @@ Explanation: `--permanent` saves permanently but does not apply immediately, so 
 **Question 5.** In TCP Wrapper, what happens to a host that matches neither hosts.allow nor hosts.deny?
 
 A) It is denied
-B) It is allowed
+B) hosts.deny takes priority and it is denied
 C) An error occurs
-D) hosts.deny takes priority and it is denied
+D) It is allowed
 
-**Answer: B**
+**Answer: D**
 
 Explanation: TCP Wrapper checks allow first and allows on a match; if it is not there, it checks deny and denies on a match. If it matches neither, it is **allowed by default**. Therefore, to block explicitly, you must put a rule in deny.
 
@@ -196,12 +196,12 @@ Explanation: `setenforce` only switches temporarily between enforcing↔permissi
 
 **Question 7.** Which of the following correctly describes the `authpriv.* /var/log/secure` setting in rsyslog.conf?
 
-A) It records messages of all priorities of the authpriv facility in /var/log/secure
+A) It records only error level and above
 B) It records authpriv messages of all facilities
-C) It excludes authpriv from the log
-D) It records only error level and above
+C) It records messages of all priorities of the authpriv facility in /var/log/secure
+D) It excludes authpriv from the log
 
-**Answer: A**
+**Answer: C**
 
 Explanation: In `authpriv.*`, the `*` means all priorities, so it records messages of every level of the authpriv (security authentication) facility in `/var/log/secure`. Exclusion is specified with `.none`, exactly one level with `.=level`, and a level and above with `.level`.
 
@@ -209,12 +209,12 @@ Explanation: In `authpriv.*`, the `*` means all priorities, so it records messag
 
 **Question 8.** Which correctly pairs the filesystem types used to mount an NFS share and a Samba share on a Linux client?
 
-A) NFS: cifs, Samba: nfs
-B) NFS: nfs, Samba: cifs
-C) NFS: smbfs, Samba: nfs
+A) NFS: nfs, Samba: cifs
+B) NFS: smbfs, Samba: nfs
+C) NFS: cifs, Samba: nfs
 D) NFS: ext4, Samba: cifs
 
-**Answer: B**
+**Answer: A**
 
 Explanation: An NFS share is mounted with `mount -t nfs`, and a Windows/Samba share with `mount -t cifs` (formerly smbfs). `ext4` is a local disk filesystem and is not used for network sharing.
 
@@ -236,11 +236,11 @@ Explanation: iptables matches in order from top to bottom, so if an "everything 
 **Question 10.** Which correctly pairs the command that views failed login records with its target file?
 
 A) last — /var/log/btmp
-B) lastb — /var/log/btmp
-C) lastlog — /var/log/wtmp
-D) lastb — /var/log/wtmp
+B) lastlog — /var/log/wtmp
+C) lastb — /var/log/wtmp
+D) lastb — /var/log/btmp
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Failed login records are stored in the binary file `/var/log/btmp` and are viewed with `lastb`. `last` views `wtmp`, the successful login records, and `lastlog` views the last login per user (`/var/log/lastlog`).
 
@@ -248,12 +248,12 @@ Explanation: Failed login records are stored in the binary file `/var/log/btmp` 
 
 **Question 11.** When NFS does not work, which service and port should you check first?
 
-A) smbd, 445
-B) rpcbind, 111
+A) rpcbind, 111
+B) smbd, 445
 C) named, 53
 D) httpd, 80
 
-**Answer: B**
+**Answer: A**
 
 Explanation: NFS (up to v3) is RPC-based, so the port mapper `rpcbind` (port 111) must be alive. If rpcbind is dead or 111 is blocked by the firewall, the NFS mount fails. `smbd` is for Samba, `named` is for DNS, and `httpd` is for a web server.
 
@@ -261,12 +261,12 @@ Explanation: NFS (up to v3) is RPC-based, so the port mapper `rpcbind` (port 111
 
 **Question 12.** Which correctly describes the behavior of the logrotate settings `weekly` + `rotate 4` + `compress`?
 
-A) It rotates daily and keeps 4 without compression
-B) It rotates weekly, keeps the most recent 4 (about 4 weeks' worth) compressed, and deletes the excess
-C) It rotates when 4 MB is exceeded
-D) It rotates once every 4 weeks
+A) It rotates weekly, keeps the most recent 4 (about 4 weeks' worth) compressed, and deletes the excess
+B) It rotates when 4 MB is exceeded
+C) It rotates once every 4 weeks
+D) It rotates daily and keeps 4 without compression
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `weekly` rotates every week, `rotate 4` keeps the most recent 4 (deleting the oldest when exceeded), and `compress` compresses rotated logs with gzip. So about 4 weeks' worth of logs are kept compressed. Size-based rotation is the `size` directive.
 

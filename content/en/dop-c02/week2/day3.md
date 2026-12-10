@@ -309,11 +309,11 @@ Explanation: Both the default and the maximum of `get-authorization-token` are 1
 **Question 4.** A dependency that was on npmjs.com has been unpublished. What happens to builds that were pulling it through CodeArtifact?
 
 A) The upstream syncs with the external registry and the unpublish propagates, so builds fail immediately starting with the next build
-B) They can keep using it as long as the CodeArtifact upstream cached copy remains (preventing a left-pad incident)
+B) CodeArtifact automatically reroutes to another registry such as GitHub Packages and fetches it from there
 C) The cache is volatile and disappears, so you must ask AWS Support to restore a backup copy
-D) CodeArtifact automatically reroutes to another registry such as GitHub Packages and fetches it from there
+D) They can keep using it as long as the CodeArtifact upstream cached copy remains (preventing a left-pad incident)
 
-**Answer: B**
+**Answer: D**
 Explanation: The biggest value of the upstream cache — the cached copy is preserved even if the package is deleted externally. The 2016 left-pad incident motivated this feature.
 
 ---
@@ -321,8 +321,8 @@ Explanation: The biggest value of the upstream cache — the cached copy is pres
 **Question 5.** How can you ensure that only the build bot can publish packages while developers can only read?
 
 A) In the repository policy, restrict the Publish permission to the CI role and allow Read for all developer roles
-B) Split into two domains, one for Publish and one for Read, to physically separate the permission boundary
-C) Control publish and read permissions using only the bucket policy of the S3 bucket holding the packages
+B) Control publish and read permissions using only the bucket policy of the S3 bucket holding the packages
+C) Split into two domains, one for Publish and one for Read, to physically separate the permission boundary
 D) Use GitHub Branch Protection so that only CI can merge the publishing branch, thereby controlling publishing
 
 **Answer: A**
@@ -356,12 +356,12 @@ Explanation: For cross-account use, the domain policy + repository policy + KMS 
 
 **Question 8.** You want to respond to a supply chain incident like SolarWinds at the build infrastructure level. What is the most appropriate combination?
 
-A) CodeArtifact + automatic SBOM generation + Sigstore/cosign signing + signature verification before deployment
+A) Tighten the build role IAM policy to least privilege to reduce the impact of a build system compromise
 B) Only tighten GitHub Actions workflow permissions and branch protection to narrow the build entry point
-C) Tighten the build role IAM policy to least privilege to reduce the impact of a build system compromise
-D) Apply SSE-KMS encryption to the artifact S3 bucket to protect the stored artifacts
+C) Apply SSE-KMS encryption to the artifact S3 bucket to protect the stored artifacts
+D) CodeArtifact + automatic SBOM generation + Sigstore/cosign signing + signature verification before deployment
 
-**Answer: A**
+**Answer: D**
 Explanation: Supply chain integrity cannot be solved by a single tool. The standard has four stages: package storage (CodeArtifact) + a bill of components (SBOM) + signing (cosign) + verification (verify before deployment). This is the SLSA L3 pattern.
 
 ---
@@ -380,12 +380,12 @@ Explanation: The domain policy is evaluated first, as the broader scope. Even if
 
 **Question 10.** You want to keep 50 Helm charts in a secure internal repository. Which service is most appropriate?
 
-A) Store the chart tarballs as versioned packages in CodeArtifact using the Generic package format
-B) Amazon ECR (OCI compatible)
-C) Upload the charts to S3 and build and operate a helm registry such as ChartMuseum yourself
-D) Store the chart metadata and base64-encoded tarballs in DynamoDB
+A) Amazon ECR (OCI compatible)
+B) Store the chart metadata and base64-encoded tarballs in DynamoDB
+C) Store the chart tarballs as versioned packages in CodeArtifact using the Generic package format
+D) Upload the charts to S3 and build and operate a helm registry such as ChartMuseum yourself
 
-**Answer: B**
+**Answer: A**
 Explanation: Helm 3+ is OCI compatible → ECR supports it natively. You can reuse the same infrastructure as container images (scanning, signing, permissions). CodeArtifact Generic is also possible, but ECR is recommended.
 
 ---

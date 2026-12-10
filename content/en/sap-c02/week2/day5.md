@@ -239,15 +239,15 @@ Explanation: Blocking before deployment = Proactive (CFN Hook) is cleanest in th
 
 **Question 6.** How do you collect the CloudTrail logs of 100 accounts in one place immutably?
 
-A) Each account stores logs in its own S3 bucket and removes delete permissions via IAM policy to enforce immutability
+A) Log Archive account + S3 Object Lock (WORM) + Organization Trail
 
-B) Log Archive account + S3 Object Lock (WORM) + Organization Trail
+B) Each account stores logs in its own S3 bucket and removes delete permissions via IAM policy to enforce immutability
 
 C) Consolidate all accounts' CloudTrail into a central CloudWatch Logs group and set retention to permanent
 
 D) Collect each account's logs in S3 and continuously audit for changes by querying directly with Athena
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The Log Archive pattern + Object Lock is the standard. Object Lock (Compliance mode) prevents even the root account from deleting during the defined retention period - WORM (Write Once Read Many). This is the immutable retention required by regulations such as SEC Rule 17a-4, FINRA, 21 CFR Part 11, and SOX. The Organization Trail automatically collects logs even when new accounts are added, preventing gaps. From the SoD perspective, the key is separating Log Archive (storage) from Audit (analysis).
 

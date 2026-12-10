@@ -327,12 +327,12 @@ Explanation: An API key identifies a client (partner), and a usage plan sets req
 
 **Question 4.** Which API type lets you integrate WAF (Web Application Firewall) directly with API Gateway?
 
-A) HTTP API only  
-B) WebSocket API only  
-C) REST API (Edge-Optimized or Regional)  
-D) All API types support WAF  
+A) REST API (Edge-Optimized or Regional)  
+B) HTTP API only  
+C) All API types support WAF  
+D) WebSocket API only  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: AWS WAF can be connected directly to an API Gateway REST API (both Edge-Optimized and Regional). HTTP API does not support WAF directly; to apply WAF, you must place CloudFront in front and attach WAF to CloudFront. WebSocket API also does not support direct WAF integration.
 
 ---

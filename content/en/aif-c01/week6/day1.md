@@ -237,24 +237,24 @@ In the next post, we cover **AWS's AI services (foundation model applications)**
 
 **Question 1.** Which correctly shows inclusion relationship of AI, ML, Deep Learning, Generative AI?
 
-A) Generative AI ⊃ AI ⊃ ML ⊃ Deep Learning  
-B) AI ⊃ ML ⊃ Deep Learning ⊃ Generative AI  
-C) ML ⊃ AI ⊃ Deep Learning ⊃ Generative AI  
-D) Deep Learning ⊃ AI ⊃ ML ⊃ Generative AI  
+A) AI ⊃ ML ⊃ Deep Learning ⊃ Generative AI  
+B) Generative AI ⊃ AI ⊃ ML ⊃ Deep Learning  
+C) Deep Learning ⊃ AI ⊃ ML ⊃ Generative AI  
+D) ML ⊃ AI ⊃ Deep Learning ⊃ Generative AI  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Broadest category is AI, within it data-learning ML, then deep-stacked neural networks Deep Learning, finally content-generating Generative AI are nested. Other choices mangle inclusion order.
 
 ---
 
 **Question 2.** Predicting home sale price from square footage and room count (continuous number output) — task type?
 
-A) Classification  
-B) Regression  
-C) Clustering  
-D) Reinforcement Learning  
+A) Clustering  
+B) Classification  
+C) Reinforcement Learning  
+D) Regression  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Continuous numeric output (price) is regression. Classification is category prediction (spam/normal etc.), clustering is label-less grouping, reinforcement learning is reward-driven sequential decision-making — none match.
 
 ---
@@ -285,10 +285,10 @@ Explanation: Lower temperature → model prefers high-probability tokens → con
 
 **Question 5.** Recommended sequence when adjusting model behavior?
 
-A) Fine-tuning → RAG → Prompt Engineering  
-B) RAG → Prompt Engineering → Fine-tuning  
+A) RAG → Prompt Engineering → Fine-tuning  
+B) Fine-tuning → Prompt Engineering → RAG  
 C) Prompt Engineering → RAG → Fine-tuning  
-D) Fine-tuning → Prompt Engineering → RAG  
+D) Fine-tuning → RAG → Prompt Engineering  
 
 **Answer: C**  
 Explanation: Try cheapest/fastest Prompt Engineering first, then external/latest knowledge RAG, finally costly Fine-tuning if deep domain internalization needed. Leading with expensive Fine-tuning or scrambled order not recommended.

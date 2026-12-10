@@ -172,36 +172,36 @@ Explanation: A voice call recording has no fixed row/column structure, so it is 
 
 **Question 2.** What is the most fundamental reason to split data into training, validation, and test sets?
 
-A) To reduce data storage costs  
-B) To evaluate performance fairly with data not used for training  
+A) To encrypt the data  
+B) To reduce data storage costs  
 C) To speed up model training  
-D) To encrypt the data  
+D) To evaluate performance fairly with data not used for training  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Measuring a model on the data it trained on is like "repeating what it memorized," so you can't tell its real ability. Evaluating with data not used in training (the test set) is what fairly reveals true performance on unseen data. Storage cost, training speed, and encryption have nothing to do with the purpose of splitting data.
 
 ---
 
 **Question 3.** What is it called when data set aside for testing gets mixed into the training data, producing unrealistically high evaluation scores?
 
-A) Data Drift  
-B) Data Leakage  
-C) Underfitting  
-D) Class Imbalance  
+A) Class Imbalance  
+B) Data Drift  
+C) Data Leakage  
+D) Underfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Test data that must not be used for training getting mixed into the training process is called data leakage, and it inflates evaluation scores so they diverge sharply from real operating performance. Data drift is a distribution change over time, underfitting is insufficient learning, and class imbalance is a skewed class ratio; all are different concepts.
 
 ---
 
 **Question 4.** A face recognition model was trained only on photos of one ethnicity and then recognized faces of other ethnicities poorly. Which aspect of data quality was lacking?
 
-A) Timeliness  
-B) Consistency  
-C) Representativeness  
-D) Storage capacity  
+A) Consistency  
+B) Storage capacity  
+C) Timeliness  
+D) Representativeness  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: When training data doesn't evenly capture the diverse subjects of reality (lack of representativeness), the model makes biased judgments about subjects not in the data. Timeliness is how current the data is and consistency is uniformity of formats and units; neither is the cause in this case. Storage capacity is not a quality dimension.
 
 ---
@@ -209,11 +209,11 @@ Explanation: When training data doesn't evenly capture the diverse subjects of r
 **Question 5.** When evaluating a fraud detection model on data that is 99.9% normal transactions and 0.1% fraudulent transactions, what is the best reason not to rely on plain accuracy alone?
 
 A) Accuracy always comes out as 0  
-B) Answering "all normal" gives 99.9% accuracy, so a model that catches no fraud can be mistaken for a good one  
-C) The data is structured, so accuracy can't be calculated  
-D) The fraud data is unstructured  
+B) The fraud data is unstructured  
+C) Answering "all normal" gives 99.9% accuracy, so a model that catches no fraud can be mistaken for a good one  
+D) The data is structured, so accuracy can't be calculated  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When classes are extremely imbalanced, even a meaningless model that always answers the majority class (normal) gets very high accuracy. Even if it detects none of the minority class (fraud) it was supposed to catch, accuracy still looks high, leading to a wrong assessment of the model. That is why additional metrics such as precision and recall are needed.
 
 ---

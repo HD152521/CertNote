@@ -266,69 +266,69 @@ EBS는 대부분의 단일 EC2 워크로드에 맞고, gp3가 기본 선택이�
 **문제 1.** 현재 gp2 EBS 볼륨(500GB)을 사용하는 데이터베이스 서버가 있다. IOPS 성능을 높이면서 비용도 절감하고 싶다. 가장 적합한 조치는?
 
 A) 볼륨 크기를 1TB로 늘려 IOPS를 3,000으로 높인다
-B) gp3로 전환하고 IOPS를 독립적으로 6,000으로 설정한다
-C) io2로 전환한다
-D) Instance Store로 마이그레이션한다
+B) io2로 전환한다
+C) Instance Store로 마이그레이션한다
+D) gp3로 전환하고 IOPS를 독립적으로 6,000으로 설정한다
 
-**정답: B**
-해설: gp2는 크기×3 IOPS 모델이라 1TB에서도 최대 3,000 IOPS다. gp3는 크기와 무관하게 IOPS를 최대 80,000까지 독립 설정하며, gp2보다 20% 저렴하다. io2는 불필요하게 비싸고 gp3로 충분히 해결된다. Instance Store는 영속성 보장이 안 된다. 정답은 B.
+**정답: D**
+해설: gp2는 크기×3 IOPS 모델이라 1TB에서도 최대 3,000 IOPS다. gp3는 크기와 무관하게 IOPS를 최대 80,000까지 독립 설정하며, gp2보다 20% 저렴하다. io2는 불필요하게 비싸고 gp3로 충분히 해결된다. Instance Store는 영속성 보장이 안 된다. 정답은 D.
 
 ---
 
 **문제 2.** 멀티 AZ에서 실행 중인 여러 Linux EC2 인스턴스가 공통 설정 파일과 로그를 공유해야 한다. 인스턴스 수는 예측 불가로 늘어날 수 있다. 가장 적합한 스토리지는?
 
-A) EBS gp3, Multi-Attach 활성화
-B) EFS Standard, Elastic throughput
+A) EFS Standard, Elastic throughput
+B) EBS gp3, Multi-Attach 활성화
 C) FSx for Windows File Server
 D) S3 + S3 FUSE 마운트
 
-**정답: B**
+**정답: A**
 해설: EBS Multi-Attach는 io1/io2 타입만 가능하고, 클러스터 파일 시스템 없이 여러 인스턴스가 동시 쓰기를 하면 데이터가 깨진다. EFS는 NFSv4.1로 여러 Linux 인스턴스가 Multi-AZ에서 동시 마운트 가능하며 자동 확장된다. FSx for Windows는 SMB 프로토콜이라 Linux 기본 마운트에 부적합하다. S3 FUSE는 POSIX 파일 시스템 시맨틱을 완전히 지원하지 않아 로그 쓰기 같은 임의 쓰기에 문제가 발생한다.
 
 ---
 
 **문제 3.** 온프레미스 NetApp ONTAP 스토리지에서 운영 중인 데이터를 AWS로 마이그레이션한다. Linux와 Windows 서버 모두 같은 파일 시스템에 접근해야 하며, 온프레미스 NetApp의 SnapMirror 복제를 그대로 유지하고 싶다. 가장 적합한 서비스는?
 
-A) Amazon EFS
-B) FSx for Lustre
-C) FSx for NetApp ONTAP
-D) FSx for OpenZFS
+A) FSx for Lustre
+B) Amazon EFS
+C) FSx for OpenZFS
+D) FSx for NetApp ONTAP
 
-**정답: C**
+**정답: D**
 해설: FSx for NetApp ONTAP은 NFS(Linux), SMB(Windows), iSCSI 멀티 프로토콜을 지원한다. 온프레미스 NetApp과 SnapMirror로 동기화가 가능해 마이그레이션과 하이브리드 운영이 자연스럽다. EFS는 NFS만 지원하고 Windows SMB가 안 된다. FSx for Lustre는 HPC 병렬 파일 시스템이다. FSx for OpenZFS는 NFS만 지원하며 NetApp 호환 기능이 없다.
 
 ---
 
 **문제 4.** ML 학습 팀이 S3에 저장된 50TB 이미지 데이터셋으로 다수의 GPU 인스턴스에서 학습을 진행한다. 데이터 로딩이 GPU 활용률의 병목이 되고 있다. 어떤 스토리지 구성을 추가해야 하는가?
 
-A) EFS Max I/O 모드로 전환
-B) FSx for Lustre를 생성하고 S3 데이터 리포지토리 연결
-C) EBS gp3 볼륨을 각 GPU 인스턴스에 붙여서 데이터 복사
-D) S3 Transfer Acceleration 활성화
+A) FSx for Lustre를 생성하고 S3 데이터 리포지토리 연결
+B) EBS gp3 볼륨을 각 GPU 인스턴스에 붙여서 데이터 복사
+C) S3 Transfer Acceleration 활성화
+D) EFS Max I/O 모드로 전환
 
-**정답: B**
+**정답: A**
 해설: FSx for Lustre는 S3 버킷을 데이터 리포지토리(DRA)로 연결하면 S3 객체가 POSIX 파일처럼 보인다. 병렬 파일 시스템 구조로 수백 GB/s 처리량을 여러 GPU 인스턴스에 동시 제공한다. EFS Max I/O는 처리량이 있지만 Lustre보다 ML 학습 데이터 로딩에 훨씬 낮다. EBS는 인스턴스당 독립적이라 공유가 안 되고 초기 복사 시간이 소요된다. S3 Transfer Acceleration은 인터넷을 통한 S3 업로드 가속용이다.
 
 ---
 
 **문제 5.** 인스턴스가 예기치 않게 종료되거나 재배치되어도 데이터가 보존되어야 하는 단일 EC2 기반 PostgreSQL 데이터베이스의 부팅 볼륨과 데이터 볼륨으로 적합한 스토리지는?
 
-A) Instance Store (부팅) + Instance Store (데이터)
-B) EBS gp3 (부팅) + EBS io2 (데이터)
+A) EFS (부팅 + 데이터)
+B) Instance Store (부팅) + Instance Store (데이터)
 C) EBS gp3 (부팅) + Instance Store (데이터)
-D) EFS (부팅 + 데이터)
+D) EBS gp3 (부팅) + EBS io2 (데이터)
 
-**정답: B**
+**정답: D**
 해설: 인스턴스 종료/재배치 시에도 데이터를 보존하려면 EBS가 필요하다. 부팅 볼륨은 gp3가 비용·성능 균형상 최적이다. 데이터베이스 데이터 볼륨은 일관된 저레이턴시가 필요하므로 io2가 적합하다. Instance Store를 데이터 볼륨으로 쓰면 인스턴스 중지 시 데이터가 사라진다. EFS는 블록 스토리지가 아닌 파일 시스템이라 PostgreSQL의 부팅 볼륨이나 데이터 디렉토리로 사용하기에 적합하지 않다.
 
 ---
 
 **문제 6.** 한 회사가 온프레미스 파일 서버의 데이터를 AWS S3로 마이그레이션하려 한다. 100TB의 데이터를 가능한 빠르게 이전하고, 이전 중에도 온프레미스 서버에서 새로운 파일이 계속 추가된다. 어떤 서비스를 사용해야 하는가?
 
-A) AWS Storage Gateway File Gateway
-B) AWS DataSync
-C) AWS Direct Connect + 수동 rsync
-D) S3 Multi-Part Upload 스크립트
+A) AWS DataSync
+B) S3 Multi-Part Upload 스크립트
+C) AWS Storage Gateway File Gateway
+D) AWS Direct Connect + 수동 rsync
 
-**정답: B**
+**정답: A**
 해설: DataSync는 병렬 전송으로 대량 데이터를 빠르게 이전하며, 증분 동기화를 지원해 이전 중 추가되는 파일도 처리할 수 있다. NFS/SMB 소스에서 S3, EFS, FSx를 목적지로 지원한다. Storage Gateway File Gateway는 지속적인 하이브리드 운영 구조이지 일회성 마이그레이션 도구가 아니다. Direct Connect + rsync는 네트워크 설정 비용과 수동 관리 부담이 크다. S3 Multi-Part Upload 스크립트는 병렬화가 제한적이고 증분 동기화를 직접 구현해야 한다.

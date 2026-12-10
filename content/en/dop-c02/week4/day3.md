@@ -464,12 +464,12 @@ Explanation: Lambda Blue/Green is implemented with the alias `AdditionalVersionW
 
 **Question 2.** In a `LambdaCanary10Percent5Minutes` deployment, what is the traffic distribution at 3 minutes in?
 
-A) 30% new version, 70% old version
-B) 10% new version, 90% old version (during the 5-minute observation period)
-C) 50% new version
-D) 100% new version (already fully shifted)
+A) 10% new version, 90% old version (during the 5-minute observation period)
+B) 100% new version (already fully shifted)
+C) 30% new version, 70% old version
+D) 50% new version
 
-**Answer: B**
+**Answer: A**
 Explanation: Canary has two steps. The first 10% is observed for the specified time (5 minutes). Three minutes is within the 5-minute observation period, so the split is still 10%/90%. After 5 minutes pass with no alarm, it then shifts to 100%. The key is not to confuse it with Linear. With Linear10PercentEvery1Minute, it would be 30% after 3 minutes.
 
 ---
@@ -477,11 +477,11 @@ Explanation: Canary has two steps. The first 10% is observed for the specified t
 **Question 3.** What happens if a PreTrafficHook function exits normally without calling `PutLifecycleEventHookExecutionStatus`?
 
 A) The deployment is treated as successful
-B) CodeDeploy does not receive the hook result, keeps waiting, and marks the deployment as failed after the timeout (default 3600 seconds)
+B) The deployment is rolled back immediately
 C) It is automatically treated as Succeeded
-D) The deployment is rolled back immediately
+D) CodeDeploy does not receive the hook result, keeps waiting, and marks the deployment as failed after the timeout (default 3600 seconds)
 
-**Answer: B**
+**Answer: D**
 Explanation: CodeDeploy waits not for the Lambda execution result (success/failure) of the hook function, but for the result that the hook function reports by calling the `PutLifecycleEventHookExecutionStatus` API. Without this API call, CodeDeploy considers the hook unresponsive, waits until the configured timeout (default 3600 seconds), and then treats the deployment as failed.
 
 ---
@@ -489,35 +489,35 @@ Explanation: CodeDeploy waits not for the Lambda execution result (success/failu
 **Question 4.** What does SAM `AutoPublishAlias: live` handle automatically?
 
 A) Only IAM role creation
-B) Publishing a Lambda version + creating/updating the alias + automatically creating the CodeDeploy application/deployment group + running the deployment
+B) Only the ECR image push
 C) Only CloudWatch alarm creation
-D) Only the ECR image push
+D) Publishing a Lambda version + creating/updating the alias + automatically creating the CodeDeploy application/deployment group + running the deployment
 
-**Answer: B**
+**Answer: D**
 Explanation: `AutoPublishAlias` is a powerful abstraction provided by SAM. When you run `sam deploy`, it automatically: (1) publishes a new Lambda version, (2) creates or updates an alias with the specified name, (3) if `DeploymentPreference` is present, automatically creates a CodeDeploy application + deployment group, and (4) automatically runs the canary/linear deployment. Developers do not need to work with the CodeDeploy API directly.
 
 ---
 
 **Question 5.** What is the cost impact while deploying a Lambda function with provisioned concurrency using Canary 10% over 30 minutes?
 
-A) No cost change during the deployment
-B) For 30 minutes, PC cost is incurred for both the old version (90%) and the new version (10%) — PC cost is temporarily about double
-C) Only the new version PC is charged
-D) PC is automatically deactivated, so there is no cost
+A) PC is automatically deactivated, so there is no cost
+B) Only the new version PC is charged
+C) No cost change during the deployment
+D) For 30 minutes, PC cost is incurred for both the old version (90%) and the new version (10%) — PC cost is temporarily about double
 
-**Answer: B**
+**Answer: D**
 Explanation: During the canary period, two versions are active at the same time, so both versions must keep PC (warmed-up execution environments). During the 30-minute canary period, PC cost is about double. After the 100% shift to the new version completes, you must manually release the old version PC to return to normal cost. It is not released automatically.
 
 ---
 
 **Question 6.** What is the maximum number of versions that can receive traffic at the same time from one Lambda alias?
 
-A) Unlimited
-B) 2 (primary + 1 secondary)
-C) 5
-D) 10
+A) 5
+B) Unlimited
+C) 10
+D) 2 (primary + 1 secondary)
 
-**Answer: B**
+**Answer: D**
 Explanation: Only one additional version can be specified in the Lambda alias `routing-config.AdditionalVersionWeights`. The maximum is 2, combining the primary (function-version) and the secondary (routing-config). Testing three versions A/B/C at once is not possible with a single alias. If an exam requirement calls for "testing three versions at once," consider alternatives such as creating several separate aliases or using weighted routing on an Application Load Balancer.
 
 ---

@@ -313,12 +313,12 @@ D) NLB
 
 **문제 4.** App Mesh의 Virtual Router에서 v1=100, v2=0으로 시작해 매시간 v2 비율을 10%씩 올린다. 이 패턴의 이름은?
 
-A) Blue/Green
-B) 카나리(Canary)
-C) A/B Test
-D) Shadow Deployment
+A) 카나리(Canary)
+B) A/B Test
+C) Shadow Deployment
+D) Blue/Green
 
-**정답: B**
+**정답: A**
 해설: 가중치를 점진적으로 늘려가는 패턴이 카나리. Blue/Green은 0% → 100%로 한 번에 전환하는 패턴(롤백 빠름이 장점). A/B Test는 사용자 segment로 분기(성능보다 사용자 행동 측정 목적). Shadow는 트래픽 복제(v2가 응답에 영향 없이 같은 요청 처리)로 검증. 함정: Blue/Green을 카나리와 혼동. CodeDeploy의 "Linear"·"Canary" 옵션도 가중치 점진 증가로 카나리 패턴이다.
 
 ---

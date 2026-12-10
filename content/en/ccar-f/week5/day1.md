@@ -53,22 +53,22 @@
 
 **Question 1.** You want to build an internal-only local file-cleanup tool as an MCP server. It always runs on the same machine as the client and does not need to be exposed externally. What is the most suitable transport?
 
-A) streamable HTTP, so multiple users can access it  
-B) stdio, connecting directly as a process on the same machine  
-C) The transport doesn't matter; any choice gives the same result  
-D) Skip the initialization step and call tools immediately  
+A) The transport doesn't matter; any choice gives the same result  
+B) Skip the initialization step and call tools immediately  
+C) stdio, connecting directly as a process on the same machine  
+D) streamable HTTP, so multiple users can access it  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If it always runs on the same machine as the client and needs no external exposure, stdio, which connects directly over standard input/output, is simpler to install and operate. HTTP suits remote and shared situations, and initialization is a step that cannot be skipped on any transport.
 
 ---
 
 **Question 2.** Right after an MCP client connected to a server, and before capability negotiation had finished, it called a tool immediately. Which description of this situation is most accurate?
 
-A) It works normally — negotiation is optional  
-B) It is an error — the call was made before it was agreed which tools the server supports  
-C) The server automatically skips negotiation and handles it  
+A) The server automatically skips negotiation and handles it  
+B) It works normally — negotiation is optional  
+C) It is an error — the call was made before it was agreed which tools the server supports  
 D) It is a problem only when the transport is stdio  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Initialization and capability negotiation are required steps on every MCP connection. If a tool is called before negotiation finishes, it has not even been confirmed that the server supports that tool, so it is treated as an error. It has nothing to do with the transport.

@@ -383,48 +383,48 @@ aws organizations list-delegated-administrators
 
 **문제 1.** 한 회사가 Amazon RDS for PostgreSQL을 사용 중이다. 공동 책임 모델에서 **AWS의 책임**에 해당하는 것은?
 
-A) 데이터베이스에 저장되는 PII의 분류와 암호화 활성화 결정  
-B) 데이터베이스 사용자 계정과 IAM 인증 정책 구성  
-C) 데이터베이스 엔진의 보안 패치 적용  
-D) 보안 그룹으로 DB 포트 접근을 제한하는 설정  
+A) 데이터베이스 엔진의 보안 패치 적용  
+B) 보안 그룹으로 DB 포트 접근을 제한하는 설정  
+C) 데이터베이스에 저장되는 PII의 분류와 암호화 활성화 결정  
+D) 데이터베이스 사용자 계정과 IAM 인증 정책 구성  
 
-**정답: C**  
+**정답: A**  
 해설: RDS는 관리형(PaaS) 서비스라서 엔진·OS의 패치는 AWS가 책임진다(고객은 유지보수 윈도우만 관리). 데이터 분류·암호화 활성화 여부, DB 사용자/IAM 인증, 보안 그룹 설정은 모두 "클라우드 안(in the cloud)"의 고객 책임이다. 데이터와 접근제어는 어떤 서비스 유형에서도 AWS로 넘어가지 않는다는 점이 핵심이다.
 
 ---
 
 **문제 2.** 다음 중 **예방(preventive) 통제**가 아닌 것은?
 
-A) SCP로 특정 리전 외 EC2 실행을 deny  
+A) 보안 그룹으로 인바운드 트래픽을 443만 허용  
 B) KMS 키 정책으로 특정 계정만 복호화 허용  
-C) GuardDuty로 비정상 API 호출 패턴을 탐지  
-D) 보안 그룹으로 인바운드 트래픽을 443만 허용  
+C) SCP로 특정 리전 외 EC2 실행을 deny  
+D) GuardDuty로 비정상 API 호출 패턴을 탐지  
 
-**정답: C**  
+**정답: D**  
 해설: GuardDuty는 이미 발생한(또는 발생 중인) 위협을 알아채는 탐지(detective) 통제다. SCP·KMS 키 정책·보안 그룹은 모두 행위가 일어나기 전에 막는 예방 통제다. "탐지"는 사고를 막지 못하고 알아챌 뿐이라는 차이가 통제 유형 분류의 핵심이며, 시험에서 "가장 먼저 사고를 막을 방법"을 물으면 예방 통제가 답이 된다.
 
 ---
 
 **문제 3.** SCS-C03 도메인 중 가중치가 가장 높은 영역과, 그 영역이 다루는 주제로 가장 적절한 조합은?
 
-A) Infrastructure Security — VPC·보안 그룹·WAF 등 네트워크 경계 방어  
-B) Identity and Access Management — IAM 정책 평가·페더레이션·최소 권한  
-C) Data Protection — Organizations SCP로 조직 거버넌스  
-D) Detection — 사고 대응 계획 테스트와 침해 범위·영향 검증  
+A) Data Protection — Organizations SCP로 조직 거버넌스  
+B) Detection — 사고 대응 계획 테스트와 침해 범위·영향 검증  
+C) Identity and Access Management — IAM 정책 평가·페더레이션·최소 권한  
+D) Infrastructure Security — VPC·보안 그룹·WAF 등 네트워크 경계 방어  
 
-**정답: B**  
+**정답: C**  
 해설: SCS-C03에서 가중치가 가장 높은 도메인은 Identity and Access Management(20%)이고, IAM 정책 평가·STS·Identity Center·페더레이션·최소 권한을 다룬다. Infrastructure Security는 도메인과 주제의 짝은 맞지만 가중치가 18%로, SCS-C02 시절(20%, 최고 비중)의 기억으로 고르기 쉬운 함정이다. SCP는 Security Foundations and Governance, 사고 대응 계획 테스트와 범위·영향 검증은 Incident Response 영역이라 나머지 보기는 도메인과 주제가 어긋나 있다.
 
 ---
 
 **문제 4.** 멀티 계정 환경에서 GuardDuty와 Security Hub를 운영할 때 AWS 모범 사례로 가장 적절한 것은?
 
-A) Management 계정에서 직접 GuardDuty와 Security Hub를 운영한다  
-B) 각 워크로드 계정이 독립적으로 GuardDuty를 켜고 개별 관리한다  
-C) 별도의 Security Tooling 계정을 delegated administrator로 지정해 조직 전체를 집계한다  
+A) 별도의 Security Tooling 계정을 delegated administrator로 지정해 조직 전체를 집계한다  
+B) Management 계정에서 직접 GuardDuty와 Security Hub를 운영한다  
+C) 각 워크로드 계정이 독립적으로 GuardDuty를 켜고 개별 관리한다  
 D) Log Archive 계정에서 GuardDuty를 운영해 로그와 탐지를 한곳에 둔다  
 
-**정답: C**  
+**정답: A**  
 해설: GuardDuty·Security Hub·Macie·Config는 delegated administrator(위임 관리자) 패턴을 지원하며, 전용 Security Tooling 계정에 위임하는 것이 모범 사례다. Management 계정은 billing·조직 관리만 맡아야 폭발 반경이 작아지고, 워크로드 계정별 개별 운영은 가시성이 파편화된다. Log Archive 계정은 로그 불변 저장 전용이라 보안 운영 도구를 두지 않는다.
 
 ---

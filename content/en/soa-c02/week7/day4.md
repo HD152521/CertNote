@@ -233,23 +233,23 @@ Next: SOA-C02 scenarios focus. Exam trade-off scenarios—Beanstalk, CodeDeploy,
 **Question 1.** A company has run Chef-based operations on OpsWorks Stacks for years, and AWS announced end of life on May 26, 2024. What is the AWS-recommended migration path?
 
 A) Keep using OpsWorks  
-B) Migrate to AWS Systems Manager (Run Command for one-time commands, State Manager for ongoing state management, Patch Manager for patching, and, if needed, the `AWS-ApplyChefRecipes` SSM document to reuse existing cookbooks)  
+B) Only containerize on ECS  
 C) Move to Elastic Beanstalk  
-D) Only containerize on ECS  
+D) Migrate to AWS Systems Manager (Run Command for one-time commands, State Manager for ongoing state management, Patch Manager for patching, and, if needed, the `AWS-ApplyChefRecipes` SSM document to reuse existing cookbooks)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: This follows the AWS migration guidance. Systems Manager covers the core functions of OpsWorks Stacks (periodically applying desired state, patching, running commands) with only SSM Agent and no extra infrastructure such as a Chef Server node. You do not have to throw away existing Chef cookbooks right away: the `AWS-ApplyChefRecipes` SSM document runs your recipes while you move gradually to SSM-native management. In the long term, immutable infrastructure built with Image Builder is recommended.
 
 ---
 
 **Question 2.** In an Auto Scaling group, you want to always guarantee 2 On-Demand instances and, above that, cut costs with 30% On-Demand and 70% Spot. Which setting?
 
-A) Use only Spot Instances  
-B) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized  
+A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized  
+B) Use only Spot Instances  
 C) Run 2 separate ASGs (one On-Demand only, one Spot only)  
 D) Manage it directly with EC2 Fleet only  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: InstancesDistribution in a Mixed Instances Policy exists exactly for this trade-off: OnDemandBaseCapacity guarantees the minimum (2 instances) and OnDemandPercentageAboveBaseCapacity sets the share above it (30%). For SpotAllocationStrategy, capacity-optimized or price-capacity-optimized is recommended (lowest-price carries a higher interruption risk). Two separate ASGs would work but add operational complexity and awkward ALB target group management; Mixed Instances achieves the same result with one ASG.
 
 ---
@@ -269,11 +269,11 @@ Explanation: A launch configuration cannot be modified (you must create a new on
 **Question 4.** You want to automate a graceful shutdown that, in the 2 minutes before a Spot Instance is reclaimed, deregisters it from the ALB target group, completes in-flight requests, and backs up logs. What is the most standard pattern?
 
 A) A cron job checks the Spot status every 5 seconds  
-B) Create an EventBridge rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") that triggers Lambda, which deregisters from the ALB and sends a graceful shutdown signal with SSM Run Command; or use an ASG lifecycle hook to hold termination  
-C) A CloudWatch alarm only  
-D) IMDS polling alone is enough  
+B) A CloudWatch alarm only  
+C) IMDS polling alone is enough  
+D) Create an EventBridge rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") that triggers Lambda, which deregisters from the ALB and sends a graceful shutdown signal with SSM Run Command; or use an ASG lifecycle hook to hold termination  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The standard patterns are EventBridge plus Lambda, or an ASG lifecycle hook. EventBridge receives the interruption warning two minutes ahead (on a best-effort basis). An instance can also detect it itself by polling `/latest/meta-data/spot/instance-action` in IMDS, which AWS recommends checking every 5 seconds, but detection alone does not deregister the target or back up logs. With an ASG, a lifecycle hook gives more consistent handling, although it cannot extend the two-minute Spot notice.
 
 ---
@@ -281,34 +281,34 @@ Explanation: The standard patterns are EventBridge plus Lambda, or an ASG lifecy
 **Question 5.** A company forms a platform engineering team to build an IDP where a developer's Git push alone provisions infrastructure and CI/CD automatically. Which AWS-native tool fits best?
 
 A) Service Catalog only: good for general infrastructure provisioning, but no CI/CD integration  
-B) AWS Proton: environment templates (shared infrastructure) + service templates (per service, with CodePipeline integration), with CloudFormation/Terraform support  
+B) OpsWorks: managed Chef, not a modern IDP  
 C) Elastic Beanstalk: a single-application PaaS, not an IDP  
-D) OpsWorks: managed Chef, not a modern IDP  
+D) AWS Proton: environment templates (shared infrastructure) + service templates (per service, with CodePipeline integration), with CloudFormation/Terraform support  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Proton was designed for the internal developer platform (IDP) use case: the platform team writes environment and service templates, and developers only instantiate a service. CodePipeline integration is the key difference, since Service Catalog only provisions infrastructure and CI/CD must be set up separately. Note that AWS ended support for Proton on October 7, 2026; for new work consider CloudFormation Git sync, CodePipeline and CodeBuild, or a Backstage-based developer portal.
 
 ---
 
 **Question 6.** ASG scale-out has a 3-5 minute cold start, so it responds late to traffic spikes. How can you shorten boot to 30-60 seconds without greatly increasing cost?
 
-A) Always run many On-Demand instances (cost explodes)  
-B) Enable an ASG warm pool: keep pre-built instances in the Stopped state and only boot them on scale-out; stopped instances have no compute charge (only EBS is billed)  
+A) Predictive scaling only  
+B) Always run many On-Demand instances (cost explodes)  
 C) Convert to Lambda  
-D) Predictive scaling only  
+D) Enable an ASG warm pool: keep pre-built instances in the Stopped state and only boot them on scale-out; stopped instances have no compute charge (only EBS is billed)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Warm pools are built for this scenario. Instances that have already finished initialization (AMI fetch and cloud-init) are kept in the Stopped state, so scale-out takes about 30-60 seconds. Stopped instances incur no compute charges, only EBS storage, which keeps costs low. Predictive scaling is strong for regular patterns but limited for unexpected spikes; ideally use both, predictive scaling to forecast capacity and a warm pool to shorten boot time.
 
 ---
 
 **Question 7.** Which Auto Scaling policy best suits a workload with a regular daily/weekly traffic pattern (for example, a spike at 09:00 on weekdays)?
 
-A) Simple scaling  
-B) Step scaling  
-C) Target tracking  
-D) Predictive scaling  
+A) Predictive scaling  
+B) Target tracking  
+C) Simple scaling  
+D) Step scaling  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: Predictive scaling uses a machine learning model that analyzes up to 14 days of metric history and forecasts capacity for the next 48 hours. For regular patterns it adds capacity ahead of time, so spikes are handled without cold-start delay. Target tracking is recommended for general workloads but is reactive and takes time to catch up once a spike starts. Using both is standard: predictive scaling for the expected baseline and target tracking for variation beyond the forecast.
 

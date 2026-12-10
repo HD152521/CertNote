@@ -240,12 +240,12 @@ Explanation: approve-after-days is a buffer period from patch release until auto
 
 **Question 5.** A maintenance window has `--duration 4 --cutoff 1` and starts at 3 AM. What is the effect of cutoff?
 
-A) Patching runs for only 1 hour
-B) No new tasks are started from 1 hour before the window ends (6 AM) — tasks that have already started run to completion
-C) Repeats every hour
-D) A 1-hour timeout after a task starts
+A) A 1-hour timeout after a task starts
+B) Repeats every hour
+C) Patching runs for only 1 hour
+D) No new tasks are started from 1 hour before the window ends (6 AM) — tasks that have already started run to completion
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Cutoff is a safety margin that prevents starting new tasks before the window ends. In a 3 AM to 7 AM window with a cutoff of 1, no new instance patching starts after 6 AM. It prevents a task from running wild well past the window boundary. Tasks that started before 6 AM continue to the end.
 

@@ -427,12 +427,12 @@ D) 비용 변동 없음
 
 **문제 4.** 한 게임 서버가 UDP 17800 포트로 globally 통신해야 한다. 가장 적절한 LB는?
 
-A) ALB
-B) NLB (TCP/UDP 지원, 고정 EIP)
-C) CLB
+A) NLB (TCP/UDP 지원, 고정 EIP)
+B) CLB
+C) ALB
 D) GWLB
 
-**정답: B**
+**정답: A**
 해설: ALB는 HTTP/HTTPS·WebSocket 한정으로 UDP를 처리 못 함. CLB는 레거시. GWLB는 보안 어플라이언스용. NLB는 TCP/UDP/TLS를 처리하고 AZ당 고정 EIP를 제공해 게임 클라이언트에 IP를 박아둘 수 있음. 추가로 Global Accelerator + NLB 조합으로 BGP Anycast 기반 글로벌 라우팅까지 가능. 게임/금융/IoT/VoIP 같은 비-HTTP 트래픽은 거의 항상 NLB.
 
 ---

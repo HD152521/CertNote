@@ -65,34 +65,34 @@ Explanation: A failure has to be returned as one kind of result so the model kno
 
 **Question 2.** When the model sends two tool calls that don't depend on each other in a single response, what is the most appropriate handling the app can take?
 
-A) They must be handled strictly one at a time, in order  
-B) It can execute the two calls concurrently to reduce the overall wait time  
-C) The second call must be ignored  
-D) Parallel processing is prohibited  
+A) The second call must be ignored  
+B) Parallel processing is prohibited  
+C) It can execute the two calls concurrently to reduce the overall wait time  
+D) They must be handled strictly one at a time, in order  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If the calls don't depend on each other, executing them concurrently reduces the overall response time. When returning results, you must match them by id to the call each one answers.
 
 ---
 
 **Question 3.** What is the best reason id matching matters when returning the results of several tool calls?
 
-A) Without an id, billing doesn't happen  
-B) Order or count alone can let it get mixed up which result belongs to which call  
-C) The id is decoration meant to be shown to the user  
-D) The id is an abbreviation that stands in for the tool name  
+A) The id is decoration meant to be shown to the user  
+B) The id is an abbreviation that stands in for the tool name  
+C) Order or count alone can let it get mixed up which result belongs to which call  
+D) Without an id, billing doesn't happen  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: In parallel calls especially, the order in which processing finishes can differ from the order of the calls. Matching by count and order alone risks mixing up results, so pair them exactly by id.
 
 ---
 
 **Question 4.** Which is NOT an appropriate area to check first when a tool call behaves strangely?
 
-A) Whether the tool description makes clear "when to use it"  
-B) Whether the input schema is left too wide open  
-C) Whether the error message includes the cause and an alternative  
-D) Whether the amount of the model's training data can be increased  
+A) Whether the amount of the model's training data can be increased  
+B) Whether the error message includes the cause and an alternative  
+C) Whether the input schema is left too wide open  
+D) Whether the tool description makes clear "when to use it"  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: Tool call problems mostly come from missing information in the tool design, such as the description, schema, and error messages. The amount of the model's training data is not directly related to solving tool use problems.

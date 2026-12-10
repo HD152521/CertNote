@@ -249,11 +249,11 @@ ls -ld /tmp              # rwxrwxrwt (Sticky)
 **문제 1.** 새 파티션 `/dev/sdb1`을 ext4로 포맷하는 명령으로 옳은 것은?
 
 A) fdisk -t ext4 /dev/sdb1
-B) mkfs -t ext4 /dev/sdb1
-C) mount -t ext4 /dev/sdb1
-D) fsck -t ext4 /dev/sdb1
+B) mount -t ext4 /dev/sdb1
+C) fsck -t ext4 /dev/sdb1
+D) mkfs -t ext4 /dev/sdb1
 
-**정답: B**
+**정답: D**
 
 해설: 파일시스템 생성(포맷)은 `mkfs -t ext4`(또는 `mkfs.ext4`)로 한다. `fdisk`는 파티션 생성, `mount`는 마운트, `fsck`는 파일시스템 검사 도구다.
 
@@ -261,12 +261,12 @@ D) fsck -t ext4 /dev/sdb1
 
 **문제 2.** 부팅 시 자동으로 마운트되도록 디스크를 영구 등록하려면 어느 파일을 수정해야 하는가?
 
-A) /etc/mtab
-B) /etc/fstab
+A) /proc/mounts
+B) /etc/mtab
 C) /etc/sysctl.conf
-D) /proc/mounts
+D) /etc/fstab
 
-**정답: B**
+**정답: D**
 
 해설: 부팅 시 자동 마운트는 `/etc/fstab`에 등록한다. `/etc/mtab`과 `/proc/mounts`는 현재 마운트 상태를 보여주는 파일이며, `/etc/sysctl.conf`는 커널 파라미터 설정 파일이다.
 
@@ -274,12 +274,12 @@ D) /proc/mounts
 
 **문제 3.** LVM 구성 시 가장 먼저 디스크를 LVM용으로 초기화하는 명령은?
 
-A) vgcreate
+A) pvcreate
 B) lvcreate
-C) pvcreate
-D) mkfs
+C) mkfs
+D) vgcreate
 
-**정답: C**
+**정답: A**
 
 해설: LVM은 PV→VG→LV 순으로 만들며, 가장 먼저 `pvcreate`로 디스크/파티션을 물리 볼륨으로 초기화한다. `vgcreate`는 볼륨 그룹, `lvcreate`는 논리 볼륨 생성이다.
 
@@ -288,11 +288,11 @@ D) mkfs
 **문제 4.** 논리 볼륨 `lv_app`을 5GB 확장한 뒤 ext4 파일시스템까지 실제로 늘리려면 lvextend 다음에 실행할 명령은?
 
 A) xfs_growfs /dev/vg_data/lv_app
-B) vgextend /dev/vg_data/lv_app
-C) resize2fs /dev/vg_data/lv_app
-D) mkfs.ext4 /dev/vg_data/lv_app
+B) mkfs.ext4 /dev/vg_data/lv_app
+C) vgextend /dev/vg_data/lv_app
+D) resize2fs /dev/vg_data/lv_app
 
-**정답: C**
+**정답: D**
 
 해설: ext2/3/4 파일시스템 확장은 `resize2fs`로 한다. `xfs_growfs`는 xfs 전용, `vgextend`는 VG에 PV를 추가하는 명령, `mkfs.ext4`는 포맷(기존 데이터 삭제)이다.
 
@@ -300,12 +300,12 @@ D) mkfs.ext4 /dev/vg_data/lv_app
 
 **문제 5.** `umask` 값이 022일 때 새로 생성되는 일반 파일의 권한은?
 
-A) 755
-B) 644
-C) 600
-D) 666
+A) 666
+B) 600
+C) 755
+D) 644
 
-**정답: B**
+**정답: D**
 
 해설: 파일의 기본 권한 666에서 umask 022를 빼면 644(rw-r--r--)가 된다. 755는 디렉터리(777-022)의 결과, 600은 umask 077일 때, 666은 umask가 000일 때 파일 권한이다.
 
@@ -313,12 +313,12 @@ D) 666
 
 **문제 6.** `/usr/bin/passwd`처럼 실행 시 파일 소유자(root)의 권한으로 동작하게 하는 특수 권한과 8진수 표현은?
 
-A) Sticky bit, 1755
-B) SetGID, 2755
-C) SetUID, 4755
-D) SetUID, 2755
+A) SetUID, 4755
+B) SetUID, 2755
+C) SetGID, 2755
+D) Sticky bit, 1755
 
-**정답: C**
+**정답: A**
 
 해설: SetUID는 8진수 4000으로, `chmod 4755`처럼 일반 권한 앞에 4를 붙인다. 실행 시 프로세스가 파일 소유자 권한을 갖는다. SetGID는 2000, Sticky bit는 1000이다.
 
@@ -326,12 +326,12 @@ D) SetUID, 2755
 
 **문제 7.** `/tmp`처럼 누구나 파일을 만들 수 있지만 자기 파일만 삭제할 수 있게 하는 특수 권한 설정 명령은?
 
-A) chmod 4777 /tmp
+A) chmod 1777 /tmp
 B) chmod 2777 /tmp
-C) chmod 1777 /tmp
-D) chmod 0777 /tmp
+C) chmod 0777 /tmp
+D) chmod 4777 /tmp
 
-**정답: C**
+**정답: A**
 
 해설: Sticky bit(8진수 1000)를 설정하면 디렉터리 안에서 본인 소유 파일만 삭제할 수 있다. `chmod 1777 /tmp`가 정답이며 `ls -ld`에서 `rwxrwxrwt`로 표시된다. 4는 SetUID, 2는 SetGID다.
 

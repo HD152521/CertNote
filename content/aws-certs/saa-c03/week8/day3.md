@@ -300,12 +300,12 @@ D) API Key 사용
 
 **문제 4.** 한 사용자가 비밀번호 유출이 의심된다. 이 사용자의 모든 활성 세션을 즉시 끊고 싶다. 가장 적절한 조치는?
 
-A) User Pool 삭제 후 재생성
-B) AdminUserGlobalSignOut으로 refresh token 무효화 + 비밀번호 강제 변경
-C) 백엔드 코드만 재배포
-D) 사용자에게 이메일로 안내만 발송
+A) 백엔드 코드만 재배포
+B) User Pool 삭제 후 재생성
+C) 사용자에게 이메일로 안내만 발송
+D) AdminUserGlobalSignOut으로 refresh token 무효화 + 비밀번호 강제 변경
 
-**정답: B**
+**정답: D**
 
 해설: AdminUserGlobalSignOut은 해당 사용자의 모든 refresh token을 즉시 무효화한다. 단 이미 발급된 ID/Access Token은 만료 전까지 유효하므로, 토큰 수명이 짧을수록(예: 5~15분) 빠르게 차단된다. 추가로 비밀번호 강제 변경으로 재로그인 시 새 비밀번호를 요구하게 한다. 정말 즉시 차단이 필요하면 백엔드에 token blocklist 레이어를 추가로 두는 게 표준이다.
 

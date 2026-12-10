@@ -639,11 +639,11 @@ D) Terraform으로 Rule을 하나씩 배포
 **문제 4.** Config Aggregator를 어느 계정에 배치하는 것이 Landing Zone 표준인가?
 
 A) 워크로드가 가장 많은 Production 계정
-B) Audit Account — 워크로드와 분리된 전용 감사 계정
+B) 각 계정에 개별 Aggregator 배치
 C) Management Account (조직 루트 계정)
-D) 각 계정에 개별 Aggregator 배치
+D) Audit Account — 워크로드와 분리된 전용 감사 계정
 
-**정답: B**
+**정답: D**
 해설: Landing Zone(Control Tower, AWS Well-Architected 권고) 설계에서 Aggregator는 Audit Account에 위치한다. Management Account는 SCP 적용 불가 + 조직 관리 전용이며 워크로드나 감사 도구를 두지 않는다. Audit Account는 로그 아카이브와 컴플라이언스 집약 전용이다. 이 분리가 핵심 보안 원칙이다 — 워크로드 계정이 침해되더라도 감사 데이터는 Audit Account의 별도 보안 통제 하에 안전하게 보호된다.
 
 ---

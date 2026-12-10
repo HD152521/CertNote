@@ -314,15 +314,15 @@ Explanation: The cost-effective qualifier points toward pay-per-use, managed, an
 
 **Question 15.** In a question requiring "tamper protection (integrity/provenance)," why is choosing KMS encryption wrong?
 
-A) KMS CMK request and key-storage costs are higher than signing, which runs against cost optimization
+A) KMS keys are Region-bound, so one key cannot prove the provenance of multi-Region artifacts
 
-B) KMS provides confidentiality (encryption), not integrity or proof of origin; tamper protection is handled by signing such as AWS Signer/Notation
+B) KMS CMK request and key-storage costs are higher than signing, which runs against cost optimization
 
-C) KMS cannot directly sign artifact formats such as OCI container images or Lambda zips
+C) KMS provides confidentiality (encryption), not integrity or proof of origin; tamper protection is handled by signing such as AWS Signer/Notation
 
-D) KMS keys are Region-bound, so one key cannot prove the provenance of multi-Region artifacts
+D) KMS cannot directly sign artifact formats such as OCI container images or Lambda zips
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Encryption (KMS) and signing guarantee different properties: encryption is "so it can't be read," while signing is "proof of whether it was forged or tampered with." As the SolarWinds supply chain lesson shows, integrity is guaranteed with signing (Signer/Notation).
 

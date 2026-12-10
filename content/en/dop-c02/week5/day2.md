@@ -446,11 +446,11 @@ Explanation: OrganizationsAutoDeployment detects OU membership changes (account 
 **Question 3.** Why does a multi-Region CodePipeline need a separate artifact S3 bucket and KMS key in each Region?
 
 A) To distribute costs  
-B) KMS keys are Regional, so an artifact encrypted with a KMS key in another Region cannot be decrypted  
-C) S3 buckets are global so they are not needed, but KMS is needed per Region  
+B) S3 buckets are global so they are not needed, but KMS is needed per Region  
+C) KMS keys are Regional, so an artifact encrypted with a KMS key in another Region cannot be decrypted  
 D) Because of a CodePipeline service limit, a single S3 bucket cannot be used from multiple Regions  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: KMS keys are Regional. An artifact encrypted with a Seoul (ap-northeast-2) KMS key can be decrypted only with the Seoul KMS key. Even if CodeBuild in Virginia (us-east-1) fetches the artifact from the Seoul S3 bucket, the decrypt API call must go to the Seoul KMS endpoint. To avoid this latency and cost, the standard is to have an S3 bucket and a KMS key in each Region. S3 is a Regional service but cross-Region reads are possible — so technically a single S3 bucket is also possible, but a bucket per Region is recommended because of the KMS latency issue.
 
 ---
@@ -470,11 +470,11 @@ Explanation: Both methods are valid, but B is more practical. With A (separate s
 **Question 5.** You want to create an IAM role with an explicit name in a CloudFormation stack. What setting must be added to the CodePipeline action configuration?
 
 A) `Capabilities: CAPABILITY_IAM`  
-B) `Capabilities: CAPABILITY_NAMED_IAM`  
-C) `Capabilities: CAPABILITY_AUTO_EXPAND`  
-D) No additional setting is needed  
+B) No additional setting is needed  
+C) `Capabilities: CAPABILITY_NAMED_IAM`  
+D) `Capabilities: CAPABILITY_AUTO_EXPAND`  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When CloudFormation creates an IAM resource with an explicit name (for example, `RoleName: MySpecificRole`), `CAPABILITY_NAMED_IAM` is required. For IAM resources without a name (auto-generated name), `CAPABILITY_IAM` alone is sufficient. `CAPABILITY_AUTO_EXPAND` is needed when using nested stacks or the SAM transform. If this capability is missing, an `InsufficientCapabilitiesException` occurs and the stack deployment fails. In practice, both `CAPABILITY_IAM,CAPABILITY_NAMED_IAM` are usually included.
 
 ---
@@ -493,10 +493,10 @@ Explanation: In the pattern where a third-party CI/CD (an external system) assum
 
 **Question 7.** What is the behavior when `MaxConcurrentPercentage: 50` and `FailureTolerancePercentage: 20` of a CloudFormation StackSet are applied to 100 accounts?
 
-A) It deploys to all accounts in two rounds of 50 and immediately stops everything if failed accounts exceed 20%  
-B) It caps concurrent deployment at 50 accounts and keeps deploying to the remaining accounts even if up to 20 accounts fail  
-C) It deploys to 20 accounts first and then expands to 50  
-D) It requests manual approval when 50 are complete  
+A) It deploys to 20 accounts first and then expands to 50  
+B) It requests manual approval when 50 are complete  
+C) It deploys to all accounts in two rounds of 50 and immediately stops everything if failed accounts exceed 20%  
+D) It caps concurrent deployment at 50 accounts and keeps deploying to the remaining accounts even if up to 20 accounts fail  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: MaxConcurrentPercentage is the percentage of accounts deployed to at the same time (speed control), and FailureTolerancePercentage is the tolerance for how many accounts can fail while still continuing (stability control). With 100 accounts: the concurrency ceiling is 50, deployment continues to the remaining accounts even if 20 accounts (20%) fail, and if 21 accounts fail, the deployment stops and is marked as failed. MaxConcurrentPercentage controls "how fast," and FailureTolerancePercentage controls "how tolerant." They are not fully independent, though: in the default `STRICT_FAILURE_TOLERANCE` mode actual concurrency is limited to failure tolerance + 1 (21), and only `SOFT_FAILURE_TOLERANCE` lets all 50 run at once.

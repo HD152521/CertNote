@@ -68,12 +68,12 @@ Explanation: Editing deletes tool results that will no longer be used wholesale,
 
 **Question 2.** What information is most easily lost during compaction?
 
-A) The entire content of the most recent turn  
-B) Details that looked minor during the summarization judgment and were left out, or the rationale for a decision  
-C) The entire system prompt  
-D) The tool definition schemas  
+A) Details that looked minor during the summarization judgment and were left out, or the rationale for a decision  
+B) The entire content of the most recent turn  
+C) The tool definition schemas  
+D) The entire system prompt  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Compaction is the work of judging and picking what is important during summarization, so details left out of that judgment, or the reasons a decision was made, easily disappear.
 
 ---
@@ -92,10 +92,10 @@ Explanation: An intermediate result that will almost never be reused is better h
 
 **Question 4.** Which is the most appropriate principle to follow when reducing context?
 
-A) Delete starting from the most recent turn  
-B) Even while shortening older parts, keep recent turns as they are  
+A) Even while shortening older parts, keep recent turns as they are  
+B) Content removed by editing can always be restored as it was  
 C) Compaction loses no information, so use it freely at any time  
-D) Content removed by editing can always be restored as it was  
+D) Delete starting from the most recent turn  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Recent turns are the context closest to the current work, so they must be kept as they are to avoid lowering judgment quality. Compaction is a lossy process, and content deleted by editing is not restored.

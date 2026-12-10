@@ -490,12 +490,12 @@ EventBridge는 탐지 신호를 의미에 따라 알림·교정·오케스트레
 
 **문제 1.** GuardDuty 결과를 EventBridge 규칙으로 직접 잡으려는데 `"detail": { "severity": ["HIGH"] }` 패턴이 한 번도 매칭되지 않는다. 원인은?
 
-A) GuardDuty는 EventBridge로 이벤트를 보내지 않는다  
-B) GuardDuty의 severity는 숫자(0.1~8.9)이므로 numeric 비교 연산자를 써야 하며 문자열 "HIGH"로는 매칭되지 않는다  
+A) GuardDuty의 severity는 숫자(0.1~8.9)이므로 numeric 비교 연산자를 써야 하며 문자열 "HIGH"로는 매칭되지 않는다  
+B) GuardDuty는 EventBridge로 이벤트를 보내지 않는다  
 C) 규칙에 대상이 없어서다  
 D) default bus가 아닌 custom bus를 써야 한다  
 
-**정답: B**  
+**정답: A**  
 해설: GuardDuty 결과의 severity는 숫자 값이므로 `{ "numeric": [">=", 7.0] }` 형태로 매칭해야 한다. 문자열 라벨(HIGH/CRITICAL)은 Security Hub로 집계된 결과의 `Severity.Label`에서 쓰는 형식이다. GuardDuty는 default bus로 이벤트를 보내며, 대상 유무는 매칭 여부와 무관하다.
 
 ---
@@ -526,24 +526,24 @@ D) 로그를 남기지 않는다
 
 **문제 4.** 다계정 환경에서 모든 멤버 계정의 보안 이벤트를 중앙 보안 계정에서 일관 대응하려 한다. EventBridge 구성으로 옳은 것은?
 
-A) 각 멤버 계정에 동일한 대응 Lambda를 복제 배포  
-B) 멤버 계정 규칙의 대상을 중앙 계정 Event Bus로 지정하고, 중앙 버스의 리소스 정책으로 멤버의 PutEvents를 허용  
+A) 멤버 계정 규칙의 대상을 중앙 계정 Event Bus로 지정하고, 중앙 버스의 리소스 정책으로 멤버의 PutEvents를 허용  
+B) SNS 토픽 하나를 모든 계정이 공유  
 C) 중앙 계정에서 멤버 계정 로그를 직접 폴링  
-D) SNS 토픽 하나를 모든 계정이 공유  
+D) 각 멤버 계정에 동일한 대응 Lambda를 복제 배포  
 
-**정답: B**  
+**정답: A**  
 해설: cross-account 라우팅은 멤버 규칙의 대상을 중앙 버스 ARN으로 두고, 중앙 버스 리소스 정책(예: aws:PrincipalOrgID 조건)으로 멤버의 events:PutEvents를 허용하는 것이 표준이다. 대응 로직을 모든 계정에 복제하면 일관성·관리성이 떨어지고, 폴링·SNS 공유는 이벤트 라우팅의 정답 패턴이 아니다.
 
 ---
 
 **문제 5.** 여러 계정·리전의 CloudTrail, VPC Flow, Route 53 로그와 서드파티 데이터를 OCSF 표준 스키마로 정규화해 S3에 모으고 Athena·SIEM이 단일 스키마로 질의하게 하려 한다. 가장 적합한 서비스는?
 
-A) AWS Security Hub  
-B) Amazon Security Lake  
-C) Amazon Macie  
-D) AWS Config  
+A) Amazon Macie  
+B) AWS Config  
+C) AWS Security Hub  
+D) Amazon Security Lake  
 
-**정답: B**  
+**정답: D**  
 해설: 다계정·다리전 원시 보안 로그를 OCSF 표준으로 정규화해 S3 데이터 레이크(Parquet)로 자동 수집하고 subscriber가 단일 스키마로 질의하게 하는 서비스는 Security Lake다. Security Hub는 결과를 ASFF로 집계·점수화하는 대시보드, Macie는 S3 민감데이터 발견, Config는 리소스 구성 평가로 역할이 다르다.
 
 ---

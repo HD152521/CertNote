@@ -248,12 +248,12 @@ rm scores.txt
 
 **Question 1.** Which `grep` option searches while ignoring case?
 
-A) `-v`
-B) `-i`
-C) `-c`
+A) `-c`
+B) `-v`
+C) `-i`
 D) `-n`
 
-**Answer: B**
+**Answer: C**
 Explanation: `-i` (ignore case) searches without distinguishing upper and lower case. `-v` prints non-matching lines (invert), `-c` gives the number of matching lines (count), and `-n` shows line numbers.
 
 ---
@@ -284,12 +284,12 @@ Explanation: `-d:` sets the delimiter to a colon and `-f 1` extracts the first f
 
 **Question 4.** In `awk`, which expression prints the last field of the current line?
 
-A) `$0`
-B) `$NR`
-C) `$NF`
-D) `$last`
+A) `$NF`
+B) `$last`
+C) `$NR`
+D) `$0`
 
-**Answer: C**
+**Answer: A**
 Explanation: `NF` is a variable holding the number of fields in the current line, and `$NF` means the field with that number, i.e. the last field. `$0` is the whole line, `NR` is the line number (not a field), and `$last` is not a valid expression.
 
 ---
@@ -308,20 +308,20 @@ Explanation: `uniq` removes only adjacent (consecutive) duplicate lines, so to g
 
 **Question 6.** Which one works as a metacharacter without a backslash only in extended regular expressions (ERE)?
 
-A) `.`
-B) `*`
-C) `+`
-D) `^`
+A) `^`
+B) `.`
+C) `*`
+D) `+`
 
-**Answer: C**
+**Answer: D**
 Explanation: `+` (one or more repetitions) works as a metacharacter only in extended regular expressions. In basic regular expressions (BRE) you must write it as `\+`. `.`, `*`, and `^` work as metacharacters without a backslash in both BRE and ERE.
 
 ---
 
 **Question 7.** You want to count only the number of lines in a file. What is the correct command?
 
-A) `wc -w file.txt`
-B) `wc -c file.txt`
+A) `wc -c file.txt`
+B) `wc -w file.txt`
 C) `wc -l file.txt`
 D) `wc -m file.txt`
 

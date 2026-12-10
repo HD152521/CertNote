@@ -218,12 +218,12 @@
 
 **문제 1.** 리눅스 커널을 처음 개발한 인물과 GNU 프로젝트를 시작한 인물을 올바르게 짝지은 것은?
 
-A) 리누스 토르발스 - 리처드 스톨먼
-B) 리처드 스톨먼 - 리누스 토르발스
-C) 켄 톰슨 - 데니스 리치
-D) 앤드루 타넨바움 - 리누스 토르발스
+A) 켄 톰슨 - 데니스 리치
+B) 앤드루 타넨바움 - 리누스 토르발스
+C) 리처드 스톨먼 - 리누스 토르발스
+D) 리누스 토르발스 - 리처드 스톨먼
 
-**정답: A**
+**정답: D**
 해설: 리눅스 커널은 1991년 리누스 토르발스가, GNU 프로젝트는 1983년 리처드 스톨먼이 시작했다. 두 산출물이 결합해 GNU/Linux가 됐다.
 
 ---
@@ -231,47 +231,47 @@ D) 앤드루 타넨바움 - 리누스 토르발스
 **문제 2.** 상용 폐쇄 소프트웨어가 라이브러리로 링크해 사용해도 자신의 소스를 공개하지 않아도 되는 라이선스는?
 
 A) GPL
-B) LGPL
-C) AGPL
-D) 모든 카피레프트 라이선스는 공개 강제
+B) AGPL
+C) 모든 카피레프트 라이선스는 공개 강제
+D) LGPL
 
-**정답: B**
+**정답: D**
 해설: LGPL은 약한 카피레프트로, 라이브러리를 링크해 쓰는 경우 사용하는 측 소스 공개를 강제하지 않는다. GPL은 2차 저작물까지 공개를 강제한다.
 
 ---
 
 **문제 3.** systemd에서 GUI 다중 사용자 모드에 해당하는 타깃과 동등한 SysV 런레벨은?
 
-A) multi-user.target - 런레벨 3
+A) poweroff.target - 런레벨 0
 B) rescue.target - 런레벨 1
-C) graphical.target - 런레벨 5
-D) poweroff.target - 런레벨 0
+C) multi-user.target - 런레벨 3
+D) graphical.target - 런레벨 5
 
-**정답: C**
+**정답: D**
 해설: graphical.target은 GUI 다중 사용자 모드로 SysV 런레벨 5에 대응한다. 런레벨 3은 텍스트 다중 사용자(multi-user.target)다.
 
 ---
 
 **문제 4.** FHS에서 `/usr` 디렉터리의 의미와 용도로 옳은 것은?
 
-A) 사용자 홈 디렉터리들을 모아둔 곳이다
-B) Unix System Resources의 약자로 정적 공유 데이터·응용 프로그램이 위치한다
-C) 가변 데이터인 로그가 저장되는 곳이다
-D) 재부팅 시 삭제되는 임시 파일 저장소다
+A) 재부팅 시 삭제되는 임시 파일 저장소다
+B) 가변 데이터인 로그가 저장되는 곳이다
+C) 사용자 홈 디렉터리들을 모아둔 곳이다
+D) Unix System Resources의 약자로 정적 공유 데이터·응용 프로그램이 위치한다
 
-**정답: B**
+**정답: D**
 해설: `/usr`는 "user"가 아니라 Unix System Resources의 약자로, 2차 응용 프로그램과 정적 공유 데이터가 위치한다. 사용자 홈은 `/home`, 가변 데이터는 `/var`이다.
 
 ---
 
 **문제 5.** 리눅스 부팅 과정의 순서로 올바른 것은?
 
-A) 커널 → BIOS/UEFI → 부트로더 → init/systemd
-B) BIOS/UEFI → 부트로더(GRUB) → 커널 → init/systemd
-C) 부트로더 → BIOS/UEFI → 커널 → init/systemd
-D) BIOS/UEFI → 커널 → 부트로더 → init/systemd
+A) 부트로더 → BIOS/UEFI → 커널 → init/systemd
+B) BIOS/UEFI → 커널 → 부트로더 → init/systemd
+C) 커널 → BIOS/UEFI → 부트로더 → init/systemd
+D) BIOS/UEFI → 부트로더(GRUB) → 커널 → init/systemd
 
-**정답: B**
+**정답: D**
 해설: 전원 인가 후 BIOS/UEFI가 하드웨어를 점검하고 부트로더(GRUB)를 로드, 부트로더가 커널과 initramfs를 메모리에 올린 뒤 PID 1인 init/systemd가 실행되어 목표 타깃에 도달한다.
 
 ---
@@ -279,23 +279,23 @@ D) BIOS/UEFI → 커널 → 부트로더 → init/systemd
 **문제 6.** GRUB2 환경에서 부팅 설정을 변경하는 올바른 방법은?
 
 A) `/boot/grub2/grub.cfg`를 직접 편집한다
-B) `/etc/default/grub`을 수정한 뒤 `grub2-mkconfig`로 설정을 생성한다
+B) `/etc/inittab`의 런레벨을 변경한다
 C) `/etc/fstab`을 수정한다
-D) `/etc/inittab`의 런레벨을 변경한다
+D) `/etc/default/grub`을 수정한 뒤 `grub2-mkconfig`로 설정을 생성한다
 
-**정답: B**
+**정답: D**
 해설: GRUB2의 `grub.cfg`는 자동 생성 파일이라 직접 편집하지 않는다. `/etc/default/grub` 등을 고친 뒤 `grub2-mkconfig`로 grub.cfg를 다시 생성하는 것이 정석이다.
 
 ---
 
 **문제 7.** 다음 파일시스템 중 저널링 기능이 없는 것은?
 
-A) ext3
-B) ext4
-C) ext2
-D) XFS
+A) ext4
+B) XFS
+C) ext3
+D) ext2
 
-**정답: C**
+**정답: D**
 해설: ext2는 저널링이 없다. ext3에서 저널링이 추가되었고 ext4는 대용량·확장 기능을 더했으며, XFS도 저널링 파일시스템이다.
 
 ---
@@ -303,11 +303,11 @@ D) XFS
 **문제 8.** 시스템 관리용 명령(주로 root 전용)이 위치하는 표준 디렉터리는?
 
 A) `/bin`
-B) `/sbin`
+B) `/opt`
 C) `/etc`
-D) `/opt`
+D) `/sbin`
 
-**정답: B**
+**정답: D**
 해설: `/sbin`은 시스템 관리용 필수 명령(주로 root용)을 담는다. `/bin`은 일반 사용자도 쓰는 필수 명령, `/etc`는 설정 파일, `/opt`는 추가 패키지다.
 
 ---
@@ -315,23 +315,23 @@ D) `/opt`
 **문제 9.** 현재 시스템의 기본 부팅 타깃을 텍스트 다중 사용자 모드로 변경하는 명령은?
 
 A) `systemctl get-default multi-user.target`
-B) `systemctl set-default multi-user.target`
+B) `init multi-user.target`
 C) `runlevel 3`
-D) `init multi-user.target`
+D) `systemctl set-default multi-user.target`
 
-**정답: B**
+**정답: D**
 해설: 기본 타깃 변경은 `systemctl set-default <타깃>`이다. `get-default`는 조회용이며, `runlevel`은 현재 런레벨 확인 명령이다.
 
 ---
 
 **문제 10.** 와일드카드 `?`의 의미로 옳은 것은?
 
-A) 0개 이상의 임의 문자열
-B) 임의의 한 문자
-C) 대괄호 안의 한 문자
-D) 홈 디렉터리
+A) 임의의 한 문자
+B) 대괄호 안의 한 문자
+C) 홈 디렉터리
+D) 0개 이상의 임의 문자열
 
-**정답: B**
+**정답: A**
 해설: `?`는 임의의 한 문자에 매칭된다. 0개 이상은 `*`, 대괄호 안 한 문자는 `[]`, 홈 디렉터리는 `~`이다.
 
 ---

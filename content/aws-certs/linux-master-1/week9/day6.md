@@ -327,12 +327,12 @@ mysql -u root -p webdb -e "SELECT * FROM members;"
 
 **문제 1.** RHEL/CentOS 계열에서 MariaDB 서버를 설치한 뒤 부팅 시 자동으로 시작되도록 등록하는 명령으로 옳은 것은?
 
-A) `systemctl start mariadb-server`
-B) `systemctl enable mariadb`
-C) `service mariadb autostart`
-D) `chkconfig mysqld on --now`
+A) `chkconfig mysqld on --now`
+B) `service mariadb autostart`
+C) `systemctl enable mariadb`
+D) `systemctl start mariadb-server`
 
-**정답: B**
+**정답: C**
 해설: 패키지명은 `mariadb-server`이지만 systemd 서비스(유닛)명은 `mariadb`다. `start`는 지금 시작만 하고, 부팅 시 자동 시작 등록은 `enable`이 담당한다.
 
 ---
@@ -340,11 +340,11 @@ D) `chkconfig mysqld on --now`
 **문제 2.** MySQL/MariaDB 설치 직후 실행해 root 비밀번호 설정, 익명 사용자 제거, 원격 root 로그인 차단, test 데이터베이스 삭제를 한 번에 처리하는 명령은?
 
 A) `mysql_install_db`
-B) `mysql_secure_installation`
-C) `mysqladmin flush-hosts`
-D) `mysqlcheck --auto-repair`
+B) `mysqlcheck --auto-repair`
+C) `mysql_secure_installation`
+D) `mysqladmin flush-hosts`
 
-**정답: B**
+**정답: C**
 해설: `mysql_secure_installation`은 대화형으로 초기 보안 항목(root 암호, 익명 계정 제거, 원격 root 차단, test DB 삭제, 권한 재적재)을 정리한다. 이 root는 리눅스 root와 무관한 DB 전용 관리자다.
 
 ---
@@ -375,10 +375,10 @@ D) 덤프 파일은 바이너리라서 `mysqlimport`로만 복구된다
 
 **문제 5.** `'web'@'localhost'`와 `'web'@'%'` 계정의 차이로 옳은 것은?
 
-A) 둘은 같은 계정이며 표기만 다르다
-B) `%`는 비밀번호가 없는 계정을 의미한다
+A) `%`는 비밀번호가 없는 계정을 의미한다
+B) `localhost`는 읽기 전용, `%`는 읽기·쓰기 계정이다
 C) `localhost`는 서버 자신에서의 접속만, `%`는 모든 호스트에서의 접속을 허용하는 별개의 계정이다
-D) `localhost`는 읽기 전용, `%`는 읽기·쓰기 계정이다
+D) 둘은 같은 계정이며 표기만 다르다
 
 **정답: C**
 해설: 계정은 `사용자명@호스트` 쌍으로 식별되므로 이름이 같아도 호스트가 다르면 다른 계정이고 권한도 따로 줘야 한다. `%`는 모든 호스트를 뜻하는 와일드카드이며, 원격 접속을 허용하려면 `'user'@'%'` 형태의 계정이 필요하다.
@@ -387,24 +387,24 @@ D) `localhost`는 읽기 전용, `%`는 읽기·쓰기 계정이다
 
 **문제 6.** MySQL/MariaDB의 기본 서비스 포트와, 접속을 받을 인터페이스를 지정하는 설정 항목이 바르게 짝지어진 것은?
 
-A) 3306 / `bind-address`
+A) 3306 / `datadir`
 B) 5432 / `listen_addresses`
-C) 3306 / `datadir`
-D) 1521 / `bind-address`
+C) 1521 / `bind-address`
+D) 3306 / `bind-address`
 
-**정답: A**
+**정답: D**
 해설: 기본 포트는 3306/TCP이며 `my.cnf`의 `[mysqld]` 섹션에 있는 `bind-address`가 수신 인터페이스를 정한다. `127.0.0.1`이면 로컬 전용, `0.0.0.0`이면 모든 인터페이스다. 5432는 PostgreSQL, 1521은 Oracle이며 `datadir`은 데이터 파일 경로다.
 
 ---
 
 **문제 7.** 원격 클라이언트에서 DB 서버로 접속을 시도하니 `Can't connect to MySQL server`로 연결 자체가 실패한다. 우선 점검할 항목으로 가장 거리가 먼 것은?
 
-A) 데몬이 동작 중인지(`systemctl status mariadb`)
+A) `bind-address`가 `127.0.0.1`로 묶여 있지 않은지
 B) 방화벽에서 3306/TCP가 열려 있는지
-C) `bind-address`가 `127.0.0.1`로 묶여 있지 않은지
-D) 해당 계정에 `SELECT` 권한이 부여되어 있는지
+C) 해당 계정에 `SELECT` 권한이 부여되어 있는지
+D) 데몬이 동작 중인지(`systemctl status mariadb`)
 
-**정답: D**
+**정답: C**
 해설: `Can't connect to ...`는 연결 자체가 닿지 않은 상태로, 데몬 미동작·방화벽 차단·`bind-address` 제한 같은 네트워크 계층 원인을 먼저 본다. 권한이나 비밀번호 문제는 서버까지 도달한 뒤 거절될 때 나타나는 `Access denied for user ...`로 구분된다.
 
 ---

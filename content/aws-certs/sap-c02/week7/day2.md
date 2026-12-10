@@ -282,12 +282,12 @@ D) Secrets Manager로 액세스 키 주입
 
 **문제 2.** 가변 트래픽을 처리하는 EKS 클러스터에서 다음 요구를 모두 만족해야 한다. ① 스케일아웃이 1분 안에 완료 ② Pod requests를 보고 인스턴스 타입을 매번 최적 선택 ③ Spot 혼합 자동 처리 ④ 노드 활용률이 낮을 때 자동 통합. 어떤 도구가 적합한가?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler만
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Horizontal Pod Autoscaler만
+B) Cluster Autoscaler + ASG
+C) EKS Managed Node Group + Spot Allocation
+D) Karpenter
 
-**정답: C**
+**정답: D**
 해설: 네 요구를 모두 만족하는 건 Karpenter다. CA는 ASG에 묶여 인스턴스 타입이 고정되고 스케일아웃이 분 단위. HPA는 Pod 수 조정 도구로 노드 프로비저닝과는 다른 층. MNG + Spot은 ASG 기반이라 Karpenter의 통합·재배치 기능이 없다. 함정: "Karpenter는 EKS 전용 아니냐"는 오해. Karpenter는 CNCF Sandbox 프로젝트로 Azure·GCP에서도 동작 가능하지만 SAP 시험에서는 EKS Provider 시나리오만 출제된다. 추가: Karpenter Consolidation은 PDB를 존중하므로 안전하게 적용 가능.
 
 ---

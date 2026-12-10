@@ -168,23 +168,23 @@ IGW는 양방향 외부 출입구, NAT GW는 프라이빗 서브넷의 outbound-
 **문제 1.** Private 서브넷의 EC2가 외부 API를 호출해야 한다. 가장 적합한 솔루션은?
 
 A) IGW만 부착
-B) NAT Gateway를 같은 AZ Public 서브넷에 두고 라우팅
+B) PrivateLink
 C) ALB
-D) PrivateLink
+D) NAT Gateway를 같은 AZ Public 서브넷에 두고 라우팅
 
-**정답: B**
+**정답: D**
 해설: outbound-only면 NAT GW가 정답. IGW만 부착해도 Private 인스턴스는 Public IP가 없어 외부로 못 나간다. PrivateLink는 특정 AWS 서비스나 ISV 서비스에 비공개 접근일 뿐 일반 인터넷 outbound가 아님. AWS 서비스(예: S3, DynamoDB) 한정이면 Gateway Endpoint를 NAT 대신 쓸 수 있어 비용을 크게 줄인다. 또 외부 SaaS도 PrivateLink 지원하면 NAT를 안 거치고 갈 수 있다.
 
 ---
 
 **문제 2.** NAT Gateway의 HA를 위해?
 
-A) NAT GW를 모든 AZ에 1개씩, 각 AZ Private 서브넷이 같은 AZ NAT를 사용
+A) EIP를 여러 개 부여
 B) NAT GW 1개를 1 AZ에 두고 다른 AZ가 그것을 공유
 C) NAT Instance를 ASG로 운영
-D) EIP를 여러 개 부여
+D) NAT GW를 모든 AZ에 1개씩, 각 AZ Private 서브넷이 같은 AZ NAT를 사용
 
-**정답: A**
+**정답: D**
 해설: (zonal) NAT GW는 AZ scoped(Regional NAT GW는 2025-11에 추가된 별도 옵션이고, 시험 정답 기준은 AZ별 zonal NAT). 한 AZ 죽으면 그 NAT 죽음. AZ별 NAT + per-AZ 라우팅이 표준. 비용은 늘지만 사고 한 번보다 싸다. 또 cross-AZ 트래픽 비용도 줄어든다 — 같은 AZ NAT 라우팅이 비용·가용성 둘 다 잡는다. NAT GW 시간당 비용 + cross-AZ 데이터 전송비를 합쳐서 계산하면, 단일 AZ NAT가 무조건 싸지 않은 경우가 많다.
 
 ---
@@ -203,36 +203,36 @@ D) 인스턴스 Public IP에 22 포트 개방
 
 **문제 4.** NAT GW를 통해 같은 destination에 너무 많은 연결을 만들면?
 
-A) NAT GW가 자동 확장
-B) Port allocation failure 발생 가능
-C) IGW가 보완
-D) EIP가 자동 추가
+A) IGW가 보완
+B) NAT GW가 자동 확장
+C) EIP가 자동 추가
+D) Port allocation failure 발생 가능
 
-**정답: B**
+**정답: D**
 해설: 한 EIP의 65,535 포트로 다중화하므로 한 destination IP·port 조합에 약 55,000 동시 연결이 한계. 해결책은 NAT GW를 여러 개로 분할하거나 destination 분산. 2021년부터 NAT GW에 secondary EIP를 붙여 포트 수 확장이 가능해졌다. CloudWatch 메트릭 `ErrorPortAllocation`이 0보다 크면 이 문제가 일어나는 중이라는 뜻이다.
 
 ---
 
 **문제 5.** IGW의 역할로 옳은 것은?
 
-A) 인스턴스 Private IP를 Public IP로 NAT 변환
+A) DDoS 방어
 B) 보안 그룹 강제
 C) NACL 강제
-D) DDoS 방어
+D) 인스턴스 Private IP를 Public IP로 NAT 변환
 
-**정답: A**
+**정답: D**
 해설: IGW는 1:1 NAT + 라우팅. 보안은 SG/NACL이 담당, DDoS는 Shield. IGW 자체엔 룰셋이 없다. IGW가 무료라는 점도 자주 묻는다 — IGW를 지나는 트래픽 자체는 비용이 없고, 외부로 나가는 outbound 데이터 비용만 발생. 이건 NAT GW와 결정적으로 다른 점이고, "왜 비용 시나리오에서 IGW가 답인가"의 직접적 이유다.
 
 ---
 
 **문제 6.** Bastion 패턴의 SG 설계로 가장 안전한 것은?
 
-A) Bastion SG 인바운드 SSH 0.0.0.0/0
-B) Private EC2 SG가 Bastion SG를 source로 참조
-C) Private EC2가 직접 Public IP를 가짐
-D) Bastion에 IAM AdministratorAccess
+A) Private EC2가 직접 Public IP를 가짐
+B) Bastion에 IAM AdministratorAccess
+C) Bastion SG 인바운드 SSH 0.0.0.0/0
+D) Private EC2 SG가 Bastion SG를 source로 참조
 
-**정답: B**
+**정답: D**
 해설: SG 참조 패턴이 표준. IP가 바뀌어도 자동 추적. Bastion SG의 source는 회사 IP 화이트리스트만 허용해야 진정 안전. 더 좋은 답은 Bastion을 아예 안 쓰는 것 — Session Manager로 전환. 2024년 기준 AWS는 신규 권장 아키텍처에서 Bastion 자체를 제외했다.
 
 ---
@@ -240,21 +240,21 @@ D) Bastion에 IAM AdministratorAccess
 **문제 7.** Session Manager가 인바운드 22 포트 없이 작동하는 원리는?
 
 A) AWS가 인스턴스에 외부 접근
-B) SSM Agent가 outbound HTTPS로 SSM 엔드포인트에 long-polling, 그 위로 양방향 채널
+B) EIP 자동 부여
 C) NAT GW가 inbound를 변환
-D) EIP 자동 부여
+D) SSM Agent가 outbound HTTPS로 SSM 엔드포인트에 long-polling, 그 위로 양방향 채널
 
-**정답: B**
+**정답: D**
 해설: Outbound-only Zero Trust 모델. 인스턴스에서 SSM으로 나가는 HTTPS 연결만 있고, 그 connection 위로 운영자 세션이 흐른다. 인바운드 포트가 전혀 필요 없는 게 핵심 이점. 더 완벽한 격리를 원하면 SSM VPC Endpoint를 같이 써서 outbound 자체도 사설 망 안에서 끝낼 수 있다. 이 패턴은 air-gapped 환경(외부 인터넷 차단)에서도 운영자 접근을 가능하게 한다.
 
 ---
 
 **문제 8.** 완전 격리된 Private 서브넷(인터넷 없음)에서 Session Manager가 작동하려면?
 
-A) NAT Gateway 추가
+A) Bastion 추가
 B) IGW 추가
-C) ssm, ssmmessages, ec2messages 3개의 Interface Endpoint 생성
-D) Bastion 추가
+C) NAT Gateway 추가
+D) ssm, ssmmessages, ec2messages 3개의 Interface Endpoint 생성
 
-**정답: C**
+**정답: D**
 해설: Session Manager의 핵심 의존성은 SSM Agent가 SSM 엔드포인트에 outbound HTTPS로 닿을 수 있어야 한다는 것. 인터넷 없는 환경에서는 PrivateLink Interface Endpoint 3개로 SSM 엔드포인트를 VPC 내부에 노출. 이게 *완전 격리 + 운영자 접근*을 동시에 달성하는 표준 패턴이고 시험 시나리오에 자주 나온다.

@@ -131,12 +131,12 @@ Security Hub의 자동 대응은 보통 EventBridge를 통한다. Security Hub�
 
 **문제 1.** EC2 인스턴스가 알려진 암호화폐 채굴 풀 도메인을 DNS로 조회하고 있다. 에이전트 설치 없이 이를 자동 탐지하려면?
 
-A) Inspector v2로 OS 취약점을 스캔한다
-B) GuardDuty를 켜면 DNS Logs 분석으로 `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding이 자동 발행된다
+A) Config Rule로 인스턴스 태그를 검사한다
+B) Inspector v2로 OS 취약점을 스캔한다
 C) Macie로 인스턴스 디스크의 민감 데이터를 스캔한다
-D) Config Rule로 인스턴스 태그를 검사한다
+D) GuardDuty를 켜면 DNS Logs 분석으로 `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding이 자동 발행된다
 
-**정답: B**
+**정답: D**
 
 해설: GuardDuty는 에이전트 없이 VPC Flow Logs·CloudTrail·DNS Logs를 분석해 위협을 탐지한다. 암호화폐 채굴 도메인 통신은 Threat Intelligence DB와 대조되는 대표적 DNS 기반 finding이다. 단 주의할 점은 인스턴스가 외부 DNS(예: 8.8.8.8)나 DoH를 쓰면 Route 53 Resolver를 안 거쳐 GuardDuty 사각지대가 되므로, DNS Firewall로 외부 DNS를 차단해 보완한다. Inspector는 취약점(아직 일어나지 않은 약점)을, Macie는 데이터 내용을 보는 도구라 이 시나리오와 층위가 다르다.
 
@@ -144,12 +144,12 @@ D) Config Rule로 인스턴스 태그를 검사한다
 
 **문제 2.** 새로운 CVE가 어제 NVD에 공개됐다. 일주일 전 Inspector v2로 스캔해 "깨끗함" 판정을 받은 ECR 이미지에서 오늘 갑자기 Critical finding이 떴다. 이 동작에 대한 올바른 해석은?
 
-A) Inspector 오작동이므로 finding을 무시한다
-B) Inspector v2는 지속(continuous) 스캔이라, 새 CVE가 공개되면 기존 리소스를 자동 재평가한다 — 정상 동작이다
+A) Inspector v2는 지속(continuous) 스캔이라, 새 CVE가 공개되면 기존 리소스를 자동 재평가한다 — 정상 동작이다
+B) 이미지를 다시 푸시해야 스캔이 갱신된다
 C) 누군가 이미지를 변조했다는 신호다
-D) 이미지를 다시 푸시해야 스캔이 갱신된다
+D) Inspector 오작동이므로 finding을 무시한다
 
-**정답: B**
+**정답: A**
 
 해설: Inspector v2의 핵심 특성이 지속 스캔이다. 한 번 스캔으로 끝나지 않고, 새 CVE가 NVD/벤더 권고에 추가되면 이미 스캔했던 EC2·ECR·Lambda를 자동으로 재평가한다. 따라서 어제까지 깨끗하던 이미지가 오늘 새 CVE 때문에 finding을 띄우는 것은 버그가 아니라 의도된 동작이다. Log4Shell(CVE-2021-44228) 사태 때 이 지속 스캔이 "우리 환경 어디에 취약 버전이 있나"를 자동 목록화해 가치를 증명했다.
 
@@ -157,12 +157,12 @@ D) 이미지를 다시 푸시해야 스캔이 갱신된다
 
 **문제 3.** 데이터 분석팀이 운영하는 80TB 규모 S3 데이터 레이크에서 신용카드 번호 노출 위험이 있는 버킷을 찾되, 스캔 비용을 통제해야 한다. 가장 적절한 접근은?
 
-A) Macie로 80TB 전체를 한 번에 정밀 스캔한다
-B) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 스캔한다
+A) Inspector로 S3 객체를 스캔한다
+B) Macie로 80TB 전체를 한 번에 정밀 스캔한다
 C) GuardDuty로 S3 버킷을 스캔한다
-D) Inspector로 S3 객체를 스캔한다
+D) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 스캔한다
 
-**정답: B**
+**정답: D**
 
 해설: Macie는 스캔한 데이터의 바이트 수에 비례해 과금하므로, 80TB 전체를 무필터로 정밀 스캔하면 비용이 폭발한다. 자동 민감 데이터 발견 모드는 객체를 지능적으로 표본 추출해 "어느 버킷이 위험한지"의 지도를 저비용으로 만든다. 그 뒤 고위험으로 식별된 버킷만 정밀 분류 작업(classification job)을 돌리면 비용을 통제하면서 위험을 잡는다. GuardDuty·Inspector는 S3 객체 본문의 민감 데이터를 보는 도구가 아니다.
 
@@ -170,12 +170,12 @@ D) Inspector로 S3 객체를 스캔한다
 
 **문제 4.** 회사는 GuardDuty, Inspector, Macie, IAM Access Analyzer, 그리고 서드파티 Palo Alto 도구의 finding을 한 대시보드에서 동일한 형식으로 보고, 동시에 계정이 CIS·PCI-DSS 표준을 충족하는지 자동 채점하려 한다. 어떤 서비스인가?
 
-A) CloudWatch Dashboard
-B) Security Hub — ASFF로 모든 finding을 정규화 통합하고, 보안 표준을 자동 평가한다
+A) Security Hub — ASFF로 모든 finding을 정규화 통합하고, 보안 표준을 자동 평가한다
+B) CloudWatch Dashboard
 C) AWS Config 단독
 D) Audit Manager
 
-**정답: B**
+**정답: A**
 
 해설: Security Hub는 스스로 위협을 탐지하지 않고, 여러 도구의 finding을 ASFF(AWS Security Finding Format) 표준 JSON 스키마로 정규화해 한 화면에 모은다. 동시에 FSBP·CIS·PCI-DSS·NIST 800-53 같은 보안 표준을 Config Rule 기반으로 자동 채점한다. 따라서 "통합 + 표준 평가"라는 두 요구를 한 번에 만족하는 유일한 서비스다. Config는 구성 준수를 보지만 멀티 도구 finding 통합 허브는 아니고, Audit Manager는 감사 증거 수집용이다.
 
@@ -210,11 +210,11 @@ D) Inspector v2는 EC2만 스캔한다
 **문제 7.** Security Hub에서 CIS AWS Foundations Benchmark 표준을 활성화했는데, 표준 점검 결과가 전혀 채워지지 않는다. 가장 가능성 높은 전제 조건 누락은?
 
 A) GuardDuty가 비활성화되어 있다
-B) AWS Config가 비활성화되어 있다 — Security Hub의 보안 표준 점검은 내부적으로 Config Rule로 구현되므로 Config가 전제 조건이다
+B) WAF 규칙이 없다
 C) Macie가 비활성화되어 있다
-D) WAF 규칙이 없다
+D) AWS Config가 비활성화되어 있다 — Security Hub의 보안 표준 점검은 내부적으로 Config Rule로 구현되므로 Config가 전제 조건이다
 
-**정답: B**
+**정답: D**
 
 해설: Security Hub의 보안 표준(CIS·FSBP·PCI-DSS 등) 자동 평가는 뒤에서 다수의 AWS Config Rule로 구현된다. 따라서 해당 리전·계정에서 Config가 활성화되어 리소스 구성을 기록하고 있어야 표준 점검이 채워진다. Config가 꺼져 있으면 표준을 켜도 점검 결과가 비어 있다. GuardDuty·Macie는 각자 finding을 Security Hub에 보내는 통합 소스일 뿐, 표준 점검의 전제 조건은 아니다.
 

@@ -316,12 +316,12 @@ Next, in Week 4, we look at the second axis of infrastructure security — edge 
 
 **Question 1.** You received a warning that the production RDS is accessible from the internet. What is the most fundamental (not superficial) blocking action?
 
-A) Narrow the 0.0.0.0/0 in the security group inbound to specific IPs only  
-B) Place the RDS in a subnet with no internet path and turn off PubliclyAccessible  
-C) Block the NACL outbound ephemeral ports  
-D) Disable the RDS automatic backups  
+A) Place the RDS in a subnet with no internet path and turn off PubliclyAccessible  
+B) Narrow the 0.0.0.0/0 in the security group inbound to specific IPs only  
+C) Disable the RDS automatic backups  
+D) Block the NACL outbound ephemeral ports  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Internet reachability holds only when the routing path, public address, and control allows are all satisfied. Placing it in a subnet with no internet path and turning off the public access setting eliminates the path and the address themselves, blocking at the most fundamental level. Narrowing only the security group is a superficial remedy that can be nullified if another layer is opened again.
 
 ---

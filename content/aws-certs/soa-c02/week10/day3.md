@@ -133,12 +133,12 @@ D) Manual Snapshot을 더 자주 만든다
 
 **문제 3.** Multi-AZ를 켰는데도 us-east-1 리전 전체 장애 때 DB가 함께 멈췄다. 리전 단위 장애까지 견디려면 무엇이 필요한가?
 
-A) Multi-AZ를 두 번 적용
-B) Cross-Region Read Replica 또는 Aurora Global Database로 다른 리전에 사본을 두고 장애 시 promote
-C) 더 큰 인스턴스 타입
-D) Manual Snapshot
+A) Manual Snapshot
+B) Multi-AZ를 두 번 적용
+C) Cross-Region Read Replica 또는 Aurora Global Database로 다른 리전에 사본을 두고 장애 시 promote
+D) 더 큰 인스턴스 타입
 
-**정답: B**
+**정답: C**
 
 해설: Multi-AZ는 같은 리전 내 AZ 장애만 견딘다 — 동기 복제라 리전을 넘으면 지연이 커져 같은 리전에만 둔다. 리전 전체 장애에 대비하려면 다른 리전에 비동기 복제 사본(Cross-Region Read Replica)이나 Aurora Global Database를 두고, Primary 리전 장애 시 Secondary를 promote해야 한다. Aurora Global DB는 RPO 수 초, RTO 수 분으로 가장 빠른 리전 DR을 제공한다.
 
@@ -146,12 +146,12 @@ D) Manual Snapshot
 
 **문제 4.** 글로벌 사용자(아시아·미국·유럽)에게 가까운 리전에서 빠른 읽기를 제공하면서 리전 단위 DR도 필요하다. 가장 적합한 도구는?
 
-A) RDS Multi-AZ
-B) Aurora Global Database — 1 Primary + 최대 10 Secondary 리전, 스토리지 계층 복제로 RPO 수 초·RTO 수 분
+A) Aurora Global Database — 1 Primary + 최대 10 Secondary 리전, 스토리지 계층 복제로 RPO 수 초·RTO 수 분
+B) RDS Multi-AZ
 C) 단일 리전 Read Replica 여러 개
 D) DynamoDB Multi-AZ
 
-**정답: B**
+**정답: A**
 
 해설: Aurora Global Database는 Primary 리전의 변경을 전용 인프라로 최대 10개 Secondary 리전 스토리지에 복제해, 각 지역 사용자에게 가까운 리전에서 수십 ms 지연으로 읽기를 제공하고 동시에 리전 DR(managed failover RTO는 수 분 수준)을 제공한다. 스토리지 계층 복제라 인스턴스 단위 복제(RDS Cross-Region RR)보다 지연과 RTO가 작다. 글로벌 읽기 + 리전 DR의 표준 답이다.
 

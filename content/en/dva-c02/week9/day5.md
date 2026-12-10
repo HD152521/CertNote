@@ -167,15 +167,15 @@ Explanation: The REST API's Cognito Authorizer verifies the **ID Token** by defa
 
 **Question 6.** You want to apply HTTPS to a CloudFront distribution. In which Region must the ACM certificate be issued, and can it be installed directly on EC2?
 
-A) The Region the distribution belongs to / installable
+A) Any Region / installable
 
-B) us-east-1 / not installable
+B) us-west-2 / not installable
 
-C) Any Region / installable
+C) The Region the distribution belongs to / installable
 
-D) us-west-2 / not installable
+D) us-east-1 / not installable
 
-**Answer: B**
+**Answer: D**
 
 Explanation: CloudFront is a global service and reads certificates only from **us-east-1**, where the global control plane is. So a certificate issued in another Region cannot be attached to CloudFront. Also, an ACM public certificate has its private key blocked from extraction, so it **cannot be installed directly on EC2**; it can be used only by attaching it to managed services such as CloudFront, ALB, and API Gateway. If you need TLS on EC2, put an ALB in front and attach the ACM certificate to the ALB.
 

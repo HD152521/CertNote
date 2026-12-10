@@ -161,12 +161,12 @@ As a hypothetical case, in 2023 Company C in the financial sector connected Auto
 
 **Question 1.** A security team needs to trace "who downloaded customer PII data from the production S3 bucket." What CloudTrail setting is needed?
 
-A) Enabling only Management Events is enough, because all S3 access including `GetObject` is recorded as control plane events
-B) Enable S3 Data Events: track GetObject/PutObject of specific buckets
+A) Enable S3 Data Events: track GetObject/PutObject of specific buckets
+B) Enabling only Management Events is enough, because all S3 access including `GetObject` is recorded as control plane events
 C) Enable CloudTrail Insights to detect abnormal download spikes with ML, which identifies who downloaded
 D) Turn on GuardDuty S3 Protection to turn suspicious data access into Findings and pinpoint even the downloader
 
-**Answer: B**
+**Answer: A**
 Explanation: Downloading an S3 object (GetObject) is a Data Event. Management Events track only control plane operations such as `PutBucketPolicy` and `CreateBucket`. You must enable Data Events on the target bucket for object-level access to be recorded. Since this incurs cost ($0.10/100K events), it is efficient to enable it selectively only for sensitive buckets.
 
 ---
@@ -186,11 +186,11 @@ Explanation: CloudTrail automatically delivers all API calls (including console 
 **Question 3.** A company wants to handle "automatically block when an S3 public bucket is created" without operator intervention. What is the most suitable combination?
 
 A) Use CloudTrail Insights to detect a spike in the call volume of the public-bucket-creation API and trigger a blocking Lambda through EventBridge
-B) Config Rule `s3-bucket-public-read-prohibited` + Auto Remediation `AWS-DisableS3BucketPublicReadWrite`
-C) Turn public exposure into a Finding with GuardDuty S3 Threat Detection and automatically apply Public Access Block
-D) Classify the sensitive data of public buckets with Amazon Macie and then automatically block public access on risky buckets
+B) Classify the sensitive data of public buckets with Amazon Macie and then automatically block public access on risky buckets
+C) Config Rule `s3-bucket-public-read-prohibited` + Auto Remediation `AWS-DisableS3BucketPublicReadWrite`
+D) Turn public exposure into a Finding with GuardDuty S3 Threat Detection and automatically apply Public Access Block
 
-**Answer: B**
+**Answer: C**
 Explanation: This is the standard pattern of continuous compliance + auto remediation. The Config Rule evaluates immediately when the bucket configuration changes (Configuration change trigger) → detects NON_COMPLIANT → automatically runs the SSM Runbook `AWS-DisableS3BucketPublicReadWrite` → blocks public access. GuardDuty detects threats but has no automatic remediation feature. Macie specializes in data classification and PII detection.
 
 ---
@@ -198,11 +198,11 @@ Explanation: This is the standard pattern of continuous compliance + auto remedi
 **Question 4.** You must analyze one year of CloudTrail data with SQL for an external audit. What is the most suitable tool?
 
 A) Filter Event History in the console: export the immutable 90-day events to CSV and analyze one year of data with an external SQL tool
-B) CloudTrail Lake: direct SQL queries in the console, 7-year retention, no ETL needed
+B) Without an S3 Trail, run Athena alone and query CloudTrail Event History directly as a table
 C) Load the Trail events into DynamoDB Streams and then query one year with PartiQL
-D) Without an S3 Trail, run Athena alone and query CloudTrail Event History directly as a table
+D) CloudTrail Lake: direct SQL queries in the console, 7-year retention, no ETL needed
 
-**Answer: B**
+**Answer: D**
 Explanation: Event History provides only 90 days. Analysis beyond 90 days needs Lake or S3+Athena. Lake allows direct SQL in the console + external data integration + multi-account support and needs no separate ETL pipeline. S3+Athena is also valid but requires partition setup and schema management. When fast analysis is needed in a large multi-account environment, Lake has a lower operational burden.
 
 ---
@@ -221,12 +221,12 @@ Explanation: CloudTrail Insights was designed for exactly this scenario. ApiCall
 
 **Question 6.** A company must submit HIPAA compliance evidence to an external auditor. What is the most efficient tool?
 
-A) Export the HIPAA-related Rule evaluation results of the Config Aggregator to CSV and manually map and organize them per Control
-B) Run an Assessment with Audit Manager's prebuilt HIPAA Framework → automatic evidence collection → PDF/CSV report
-C) Extract HIPAA-related API calls from CloudTrail Lake with SQL, convert them to Excel, and submit as audit evidence
-D) Capture Trusted Advisor's security check results and the Security Hub score and bundle them as compliance evidence
+A) Extract HIPAA-related API calls from CloudTrail Lake with SQL, convert them to Excel, and submit as audit evidence
+B) Capture Trusted Advisor's security check results and the Security Hub score and bundle them as compliance evidence
+C) Run an Assessment with Audit Manager's prebuilt HIPAA Framework → automatic evidence collection → PDF/CSV report
+D) Export the HIPAA-related Rule evaluation results of the Config Aggregator to CSV and manually map and organize them per Control
 
-**Answer: B**
+**Answer: C**
 Explanation: This is the core use case of Audit Manager. When you select the HIPAA Framework and enable an Assessment, it automatically maps and collects Config Rule results, CloudTrail API calls, and Security Hub Findings to each Control. At audit time, just clicking the "Generate report" button produces a PDF/CSV with the evidence organized. This approach is the implementation of "continuous compliance."
 
 ---
@@ -245,12 +245,12 @@ Explanation: A Config Aggregator consolidates the Config data of multiple accoun
 
 **Question 8.** Auto Remediation is configured, but NON_COMPLIANT resources are not being remediated automatically. What is the troubleshooting order?
 
-A) Delete and recreate the Config Rule and reattach Remediation to reset the evaluation cache
-B) Check Remediation Execution Status in the Config console → review the IAM permissions of the AutomationAssumeRole → check the Runbook execution logs
+A) Stop and restart the Configuration Recorder to force a resync of resource state records
+B) Delete and recreate the Config Rule and reattach Remediation to reset the evaluation cache
 C) Reconfigure Config's S3 Delivery Channel to resolve remediation failures caused by Configuration Item delivery delays
-D) Stop and restart the Configuration Recorder to force a resync of resource state records
+D) Check Remediation Execution Status in the Config console → review the IAM permissions of the AutomationAssumeRole → check the Runbook execution logs
 
-**Answer: B**
+**Answer: D**
 Explanation: Auto Remediation = running an SSM Automation Runbook. 90% of failures are IAM permission problems. Check the failure message in the Config console's Remediation tab → "Remediation Execution Status." If it says "AutomationExecution failed: Access Denied," add permission to modify the target resource to the AutomationAssumeRole. If the error is in the Runbook itself, check the detailed logs in the Execution history of the SSM Automation console.
 
 ---
@@ -269,12 +269,12 @@ Explanation: This is the exact use case of License Manager. If you turn on the `
 
 **Question 10.** You must prove the integrity of a Trail to an external auditor. What feature is needed, and how do you verify?
 
-A) Enable versioning on the Trail S3 bucket to keep previous versions of all log files and prove integrity through the change history
-B) Enable Log File Validation → hourly digest files + a SHA-256 hash chain → verify with the `aws cloudtrail validate-logs` command
-C) Enable MFA Delete on the Trail bucket to block deleting or overwriting log files, thereby guaranteeing integrity
-D) Encrypt the Trail logs with SSE-KMS and restrict access with a key policy to prove the logs were not tampered with
+A) Enable Log File Validation → hourly digest files + a SHA-256 hash chain → verify with the `aws cloudtrail validate-logs` command
+B) Enable versioning on the Trail S3 bucket to keep previous versions of all log files and prove integrity through the change history
+C) Encrypt the Trail logs with SSE-KMS and restrict access with a key policy to prove the logs were not tampered with
+D) Enable MFA Delete on the Trail bucket to block deleting or overwriting log files, thereby guaranteeing integrity
 
-**Answer: B**
+**Answer: A**
 Explanation: When you enable Log File Validation, CloudTrail generates every hour a digest file containing the SHA-256 hashes of that hour's log files, and the digest files themselves are linked in a chain structure. The `aws cloudtrail validate-logs --trail-arn ... --start-time ...` command mathematically proves that no log was tampered with. S3 versioning helps restore deleted files but has no tamper-detection feature. MFA Delete is deletion protection and KMS encryption is confidentiality protection, so their purposes differ.
 
 ---

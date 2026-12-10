@@ -422,24 +422,24 @@ Both Capital One's credential exfiltration and the mining in Tesla's account had
 
 **Question 1.** The security team wants to operate GuardDuty in a 50-account organization. How can newly created accounts be automatically included in detection, and workload account administrators be prevented from turning GuardDuty off?
 
-A) Turn on GuardDuty only in the management account and manually invite other accounts  
-B) Designate a separate Security Tooling account as the GuardDuty delegated administrator and turn on auto-enable in organization mode  
-C) Email each account administrator and ask them to turn on GuardDuty  
-D) Turning on only an organization trail for CloudTrail automatically enables GuardDuty  
+A) Designate a separate Security Tooling account as the GuardDuty delegated administrator and turn on auto-enable in organization mode  
+B) Turning on only an organization trail for CloudTrail automatically enables GuardDuty  
+C) Turn on GuardDuty only in the management account and manually invite other accounts  
+D) Email each account administrator and ask them to turn on GuardDuty  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The answer for a multi-account baseline is to designate a dedicated Security Tooling account as the delegated administrator and use organization mode + auto-enable so that even new accounts are automatically included. In organization mode, the delegated administrator centrally manages GuardDuty for member accounts, so workload administrators cannot turn it off arbitrarily. Manual invitations and email requests create omissions and blind spots, and enabling CloudTrail does not automatically enable GuardDuty.
 
 ---
 
 **Question 2.** You want to use GuardDuty to detect malicious processes and file changes running inside an EC2 instance. Basic GuardDuty alone did not show them. What should you do?
 
-A) Store VPC Flow Logs separately in S3  
-B) Enable GuardDuty Runtime Monitoring  
-C) Turn on CloudTrail data events  
-D) Enable Inspector  
+A) Enable Inspector  
+B) Turn on CloudTrail data events  
+C) Enable GuardDuty Runtime Monitoring  
+D) Store VPC Flow Logs separately in S3  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Basic GuardDuty analyzes only the network flow, DNS, and API perspectives, so it cannot see process and file behavior *inside* the host. Host runtime visibility is provided by Runtime Monitoring, which deploys a lightweight agent. Storing Flow Logs is unrelated to how GuardDuty works, CloudTrail data events are an API/S3 perspective, and Inspector is a vulnerability scanning tool, not a runtime threat tool.
 
 ---
@@ -458,22 +458,22 @@ Explanation: GuardDuty's DNS query analysis applies only to queries that pass th
 
 **Question 4.** A `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding was generated. What does this finding tell you, and what is the most appropriate first response?
 
-A) The EC2 instance shows Bitcoin mining/communication activity, so trigger automation to isolate the instance and snapshot it via EventBridge  
-B) It is merely an informational finding, so ignore it  
+A) It is merely an informational finding, so ignore it  
+B) It means an IAM user's permissions are excessive  
 C) It means an S3 bucket was made public  
-D) It means an IAM user's permissions are excessive  
+D) The EC2 instance shows Bitcoin mining/communication activity, so trigger automation to isolate the instance and snapshot it via EventBridge  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: By the finding naming convention, the ThreatPurpose is CryptoCurrency, the target is EC2, and it is DNS-based detection (`.B!DNS`), so it means the instance is communicating with cryptocurrency mining or related domains - often a strong sign of compromise. The appropriate response is to receive the finding through EventBridge and automate instance isolation, forensic snapshot, and ticketing. Ignoring it is dangerous, and S3 exposure or excessive IAM permissions are other finding types (Policy:S3, Recon:IAMUser, etc.).
 
 ---
 
 **Question 5.** Which statement about GuardDuty's Trusted IP list is correct?
 
-A) It allows access from the registered IPs at the network level  
+A) Each member account can freely add to it  
 B) It suppresses GuardDuty from generating findings for the registered IPs' activity, but it is not a control that permits access itself  
-C) It unconditionally blocks communication with the registered IPs  
-D) Each member account can freely add to it  
+C) It allows access from the registered IPs at the network level  
+D) It unconditionally blocks communication with the registered IPs  
 
 **Answer: B**  
 Explanation: The Trusted IP list is only a detection-side setting that suppresses finding generation for that IP's activity; it is not a network preventive control such as allowing or blocking access. Access control is the role of SG/NACL/WAF. Blocking communication is also a different concept from the Threat IP list's finding generation, and in organization mode this list is centrally managed by the delegated administrator, so members cannot add to it arbitrarily.

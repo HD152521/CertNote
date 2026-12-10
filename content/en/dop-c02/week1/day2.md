@@ -201,12 +201,12 @@ In the next article, we lay out the full map of AWS's DevOps tools — the Code*
 
 **Question 1.** A company demands "guarantee user response times of 50ms or less, while simultaneously minimizing cost." Which is the most accurate analysis of the W-AF Pillar trade-off in this scenario?
 
-A) A conflict between Performance and Security
-B) A conflict between Performance and Cost Optimization — guaranteeing 50ms requires CloudFront/Global Accelerator, which incurs additional cost
-C) A conflict between Reliability and Performance
+A) A conflict between Performance and Cost Optimization — guaranteeing 50ms requires CloudFront/Global Accelerator, which incurs additional cost
+B) A conflict between Reliability and Performance
+C) A conflict between Performance and Security
 D) A conflict between Sustainability and Cost
 
-**Answer: B**
+**Answer: A**
 Explanation: "Response time of 50ms" is a Performance Efficiency requirement; "cost minimization" is a Cost Optimization requirement. The two are a trade-off. Guaranteeing 50ms for global users requires CloudFront (edge caching) or Global Accelerator (Anycast), both of which incur additional cost. The compromise is usually "CloudFront only for users in key markets, direct origin access for other regions." If an option claims "a single solution that satisfies both simultaneously," it's a trap.
 
 ---
@@ -225,12 +225,12 @@ Explanation: The essential difference is "**who defines the rules**." Trusted Ad
 
 **Question 3.** Which of the W-AF's 6 Pillars explicitly lists "Make frequent, small, reversible changes" as a design principle?
 
-A) Reliability
-B) Security
-C) Operational Excellence
-D) Performance Efficiency
+A) Security
+B) Reliability
+C) Performance Efficiency
+D) Operational Excellence
 
-**Answer: C**
+**Answer: D**
 Explanation: This principle is a design principle of Operational Excellence. It's exactly the same idea as DORA's "small batch size + fast lead time" — the insight that **the smaller the unit of change, the easier debugging and rollback are**. The AWS implementation is automation with CodePipeline + CodeDeploy and separating deployment from release with feature flags. Reliability's representative principle is "Automatically recover from failure," Security's is "Implement security at all layers," and Performance's is "Use serverless architectures."
 
 ---

@@ -64,23 +64,23 @@ Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭,
 **문제 1.** 한 대형 핀테크가 "분기 1회 배포 → 주 1회 배포"로 가속을 추진한다. 현재 상태: 단일 AWS 계정에서 dev/staging/prod를 VPC로만 분리, CodePipeline 없이 사람이 콘솔에서 직접 배포, 사고 발생 시 평균 8시간 복구 소요. CALMS 진단 + 우선순위 처방으로 가장 적합한 것은?
 
 A) Lean 축 약함 → 모노레포로 통합해 PR 머지 리드타임을 줄이고 trunk-based dev 전환이 최우선
-B) Automation 축 약함 → Code* 3종(Pipeline+Build+Deploy) 도입이 최우선, 그 다음 멀티 계정 분리 → Measurement(CloudWatch)
-C) Sharing 약함 → Confluence wiki + Service Catalog로 팀 간 지식 공유 체계를 먼저 구축
+B) Sharing 약함 → Confluence wiki + Service Catalog로 팀 간 지식 공유 체계를 먼저 구축
+C) Automation 축 약함 → Code* 3종(Pipeline+Build+Deploy) 도입이 최우선, 그 다음 멀티 계정 분리 → Measurement(CloudWatch)
 D) Culture 약함 → 외부 컨설팅으로 blameless postmortem 문화를 도입하는 것이 8시간 MTTR의 근본 처방
 
-**정답: B**
+**정답: C**
 해설: 가장 약한 축이 전체를 끌어내린다. 콘솔 수동 배포 = Automation 부재. Automation 없이는 Lean(작은 배치)도 MTTR 단축도 데이터 수집도 다 막힌다. 우선순위 1번은 CodePipeline + CodeBuild + CodeDeploy. **단, 단일 계정에서 prod까지 운영하는 것 자체가 blast radius 위험**이므로 같은 단계에서 Organizations + Account-per-stage로 분리해야 한다(사고 시 한 계정 폭발이 다른 환경으로 안 번지게). 그 다음 CloudWatch 측정, AppConfig flag. 이 순서가 시험의 우선순위 패턴.
 
 ---
 
 **문제 2.** 한 회사가 us-east-1과 eu-west-1에 동일 워크로드를 배포한다. 사용자는 글로벌이고 GDPR 준수가 필수. 단일 계정에서 운영 중이라 사고 시 blast radius 우려가 크다. Organizations 도입 후 가장 적합한 OU 구조는?
 
-A) Region 기반 OU (us-east-1 OU, eu-west-1 OU로 나눠 GDPR 데이터 주권을 region 단위로 격리)
-B) Environment 기반 OU (Workloads OU 안에 Prod/Non-Prod, 각 계정이 multi-region 운영)
-C) Service 기반 OU (Payment OU, User OU로 도메인별 SCP·과금 경계를 분리)
-D) Team 기반 OU (Team-A OU, Team-B OU로 조직도와 1:1 매핑해 ownership을 명확히)
+A) Environment 기반 OU (Workloads OU 안에 Prod/Non-Prod, 각 계정이 multi-region 운영)
+B) Service 기반 OU (Payment OU, User OU로 도메인별 SCP·과금 경계를 분리)
+C) Team 기반 OU (Team-A OU, Team-B OU로 조직도와 1:1 매핑해 ownership을 명확히)
+D) Region 기반 OU (us-east-1 OU, eu-west-1 OU로 나눠 GDPR 데이터 주권을 region 단위로 격리)
 
-**정답: B**
+**정답: A**
 해설: AWS 권장 OU 구조는 **Environment 기반**(Prod / Non-Prod / Security / Infrastructure / Sandbox). 한 계정 안에 multi-region을 운영하지, region별로 OU를 나누지 않는다. ① IAM·SCP가 계정 단위라 region 분리해도 권한 통합이 어렵고 ② Region failover 시 다른 region으로 자연스럽게 이동 가능하며 ③ Cost allocation도 환경 기반이 명확하다. GDPR은 별도 KMS 키 + S3 bucket region 정책 + Macie로 해결, OU 분리와는 무관. Region별 OU가 의미 있는 유일한 경우는 **데이터 주권 규제로 region 자체를 격리 운영해야 할 때**이고, 그조차도 보통 계정 단위 분리로 충분하다.
 
 ---

@@ -190,12 +190,12 @@ Organizations와 통합되는 서비스가 30개 이상. 자주 쓰는 것:
 
 **문제 1.** 관리 계정(Management Account)에 워크로드를 두면 안 되는 이유는?
 
-A) 관리 계정은 비용이 더 비싸다
-B) 관리 계정에는 SCP가 적용되지 않으므로 보안 가드레일이 없다
-C) 관리 계정은 read-only다
-D) 관리 계정은 단일 리전만 사용 가능
+A) 관리 계정에는 SCP가 적용되지 않으므로 보안 가드레일이 없다
+B) 관리 계정은 단일 리전만 사용 가능
+C) 관리 계정은 비용이 더 비싸다
+D) 관리 계정은 read-only다
 
-**정답: B**
+**정답: A**
 해설: 관리 계정은 SCP의 영향을 받지 않는다(자기 자신을 제한 못함). 따라서 워크로드를 두면 organization의 보안 가드레일이 통하지 않아 위험. AWS 권장은 관리 계정에 organization 관리·결제·Identity Center만 두고 워크로드는 member account에. 한국 SaaS 회사 사고가 이걸 보여준다.
 
 ---
@@ -214,24 +214,24 @@ D) Service Catalog로 trail 템플릿 배포
 
 **문제 3.** 회사가 50개 계정에서 VPC와 NAT Gateway를 각각 운영해 비용이 폭증했다. 운영 부담을 줄이려면?
 
-A) 모든 계정의 VPC를 하나로 통합
-B) 네트워크 계정 한 곳에 VPC를 만들고 RAM으로 subnet 공유
-C) Direct Connect로 통합
-D) Transit Gateway로 VPC를 묶고 각자 NAT GW 유지
+A) 네트워크 계정 한 곳에 VPC를 만들고 RAM으로 subnet 공유
+B) 모든 계정의 VPC를 하나로 통합
+C) Transit Gateway로 VPC를 묶고 각자 NAT GW 유지
+D) Direct Connect로 통합
 
-**정답: B**
+**정답: A**
 해설: RAM(Resource Access Manager)으로 VPC subnet을 다른 계정과 공유. 각 계정은 자기 EC2/RDS를 공유된 subnet에 띄우지만 VPC와 NAT GW 비용은 네트워크 계정 한 곳에만. 운영도 중앙화. 단 네트워크 계정 장애 시 blast radius가 커지므로 active-active 구성을 검토.
 
 ---
 
 **문제 4.** 신규 계정을 매주 5개씩 만드는데, 표준 SCP·CloudTrail·IAM 역할이 자동 적용되게 하려면?
 
-A) 매번 CloudFormation 수동 배포
-B) Control Tower + Account Factory
-C) Lambda로 신규 계정 감지하고 자동 적용
-D) Service Catalog product로 배포
+A) Lambda로 신규 계정 감지하고 자동 적용
+B) Service Catalog product로 배포
+C) 매번 CloudFormation 수동 배포
+D) Control Tower + Account Factory
 
-**정답: B**
+**정답: D**
 해설: Control Tower의 Account Factory는 신규 계정 생성 시 표준 OU 배치 + 기본 SCP + Trail/Config + Identity Center 권한을 자동 적용. 5-10분 안에 표준화된 계정 생성. AFT(Account Factory for Terraform)로 GitOps 방식 자동화도 가능. 시험에서 "신규 계정 표준화"는 거의 Control Tower.
 
 ---
@@ -250,10 +250,10 @@ D) Service-Linked Role
 
 **문제 6.** 보안 운영자가 100개 계정의 GuardDuty finding을 한 곳에서 보고 관리하고 싶다. 표준 패턴은?
 
-A) 각 계정 콘솔에 일일이 로그인
-B) Security Account를 GuardDuty의 Delegated Administrator로 지정
-C) Lambda로 각 계정 finding을 수집
-D) EventBridge로 SNS에 전송
+A) Lambda로 각 계정 finding을 수집
+B) EventBridge로 SNS에 전송
+C) 각 계정 콘솔에 일일이 로그인
+D) Security Account를 GuardDuty의 Delegated Administrator로 지정
 
-**정답: B**
+**정답: D**
 해설: Delegated Administrator 패턴은 GuardDuty, Security Hub, Inspector, Macie 등 보안 서비스의 표준 중앙화 방식. management account 부담을 분산하면서 한 보안 계정이 organization 전체를 관리. 2020년 이후 모든 보안 서비스가 이 패턴을 지원.

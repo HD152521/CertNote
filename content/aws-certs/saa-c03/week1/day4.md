@@ -206,24 +206,24 @@ D) VPC를 us-west-1에 만들지 않음
 
 **문제 2.** Control Tower로 새 계정을 만들 때 자동으로 설정되지 않는 것은?
 
-A) CloudTrail 중앙 집중
-B) Config 활성화
-C) 사용자별 비밀번호
-D) IAM Identity Center 권한 세트 연결
+A) 사용자별 비밀번호
+B) IAM Identity Center 권한 세트 연결
+C) Config 활성화
+D) CloudTrail 중앙 집중
 
-**정답: C**
+**정답: A**
 해설: Control Tower는 인프라 베이스라인을 자동화하지만 사용자 비밀번호는 IdP 영역. IAM Identity Center에 연결된 외부 IdP(Okta, AD)가 인증을 담당한다. 나머지는 모두 자동 적용된다. Control Tower의 가치는 "거버넌스 코드를 매번 작성하지 않아도 베스트 프랙티스가 자동 적용된다"는 것 — 직접 구현하면 며칠 ~ 몇 주 분량.
 
 ---
 
 **문제 3.** Networking 계정에서 만든 VPC 서브넷을 다른 계정에 공유하려면?
 
-A) VPC Peering
-B) AWS RAM
-C) Transit Gateway
-D) PrivateLink
+A) AWS RAM
+B) VPC Peering
+C) PrivateLink
+D) Transit Gateway
 
-**정답: B**
+**정답: A**
 해설: RAM이 다계정 리소스 공유의 표준. 서브넷 공유 후 받은 계정은 ENI·EC2를 만들 수 있지만 라우팅·NACL은 못 건드린다. Peering은 두 VPC 간 연결일 뿐 공유가 아니고, TGW는 라우팅 허브, PrivateLink는 서비스 엔드포인트 노출이다. 네 가지가 비슷해 보이지만 풀려는 문제가 다 다르다: 공유(RAM), 연결(Peering), 라우팅 허브(TGW), 서비스 노출(PrivateLink).
 
 ---
@@ -231,45 +231,45 @@ D) PrivateLink
 **문제 4.** Management 계정에 대해 옳은 것은?
 
 A) SCP가 자동 적용된다
-B) SCP가 적용되지 않으므로 워크로드를 두면 안 된다
-C) Audit 계정의 역할을 겸할 수 있다
-D) Log Archive 역할에 적합하다
+B) Audit 계정의 역할을 겸할 수 있다
+C) Log Archive 역할에 적합하다
+D) SCP가 적용되지 않으므로 워크로드를 두면 안 된다
 
-**정답: B**
+**정답: D**
 해설: Management 계정은 SCP 적용 대상이 아니므로 모든 권한이 무방비. 운영 워크로드를 두면 사고 시 폭발 반경이 가장 크다. AWS 권장은 결제·Organizations 관리만 하는 "비어 있는" 계정. Audit·Log Archive는 별도 계정으로 분리한다. 같은 이유로 Management 계정의 root 자격 증명에는 반드시 하드웨어 MFA를 걸고, 일상 운영에는 IAM Identity Center를 거쳐 다른 계정의 Role을 빌려쓴다.
 
 ---
 
 **문제 5.** Consolidated Billing의 이점이 아닌 것은?
 
-A) 볼륨 할인 합산
-B) RI/Savings Plan 공유
-C) 계정 간 IAM 권한 통합
-D) 단일 청구서
+A) RI/Savings Plan 공유
+B) 단일 청구서
+C) 볼륨 할인 합산
+D) 계정 간 IAM 권한 통합
 
-**정답: C**
+**정답: D**
 해설: Consolidated Billing은 비용 영역만 합치고 IAM은 완전히 격리된다. 이게 멀티 계정의 핵심 안전망이다. IAM 통합이 필요하면 IAM Identity Center나 cross-account Role이 따로 있다. 시험은 자주 "비용은 합치되 권한은 분리된다"는 이 비대칭성을 묻는다.
 
 ---
 
 **문제 6.** 새 계정이 OU에 추가될 때 자동으로 동일한 보안 스택이 배포되게 하려면?
 
-A) Lambda 트리거
-B) CloudFormation StackSets with auto-deployment
+A) CloudFormation StackSets with auto-deployment
+B) Terraform 수동 실행
 C) 수동 배포 절차 문서화
-D) Terraform 수동 실행
+D) Lambda 트리거
 
-**정답: B**
+**정답: A**
 해설: StackSets with `SERVICE_MANAGED` + `auto-deployment Enabled`. 새 계정이 OU에 들어오면 자동으로 스택이 적용된다. 수백 계정 환경에서 운영자 개입 없이 베이스라인을 유지하는 표준 패턴이다. Terraform도 가능하지만 AWS-네이티브 답은 StackSets. CDK·Terraform과 StackSets를 같이 쓰는 하이브리드도 흔하다 — 공통 베이스라인은 StackSets, 워크로드별 차이는 IaC.
 
 ---
 
 **문제 7.** SCP 운영 전략 중 "Allow List" 방식의 단점은?
 
-A) 더 안전하지 않다
-B) 새 AWS 서비스가 출시될 때마다 명시적 허용 추가 필요
-C) 비용이 더 든다
-D) Multi-region 불가
+A) 새 AWS 서비스가 출시될 때마다 명시적 허용 추가 필요
+B) 더 안전하지 않다
+C) Multi-region 불가
+D) 비용이 더 든다
 
-**정답: B**
+**정답: A**
 해설: Allow List는 기본 FullAWSAccess를 제거하고 명시 허용만 두는 방식. 가장 엄격하지만 AWS가 매년 수십 개의 새 서비스를 출시하므로 그때마다 정책 업데이트가 필요해 운영 부담이 크다. 대부분 조직은 Deny List(기본 허용 + 위험한 것만 Deny) + 핵심 가드레일 조합을 쓴다. Allow List는 금융·공공처럼 변경 통제가 엄격한 환경에서나 채택된다.

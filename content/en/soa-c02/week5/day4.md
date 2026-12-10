@@ -551,10 +551,10 @@ SSM Advanced Automation Integrated Architecture
 
 **Question 1.** A Lambda function must securely manage the password used to connect to an RDS database. The password must be rotated automatically every 90 days, and the new password must be used without redeploying the Lambda code. What is the most appropriate tool?
 
-A) Parameter Store Standard - store the password as a SecureString
+A) Store the encrypted password in an environment variable
 B) Parameter Store Advanced - change notifications through a NoChangeNotification policy
 C) Secrets Manager - set up 90-day rotation with the automatic rotation integration with RDS
-D) Store the encrypted password in an environment variable
+D) Parameter Store Standard - store the password as a SecureString
 
 **Answer: C**
 Explanation: Automatic rotation is the key requirement. Parameter Store has no automatic rotation feature, so changes must be made manually. Secrets Manager integrates with RDS and manages the rotation Lambda automatically, and the Lambda function automatically retrieves the latest value through the SDK. The new password takes effect without redeploying the code. It adds cost ($0.40/secret/month), but operational safety improves greatly.
@@ -576,11 +576,11 @@ Explanation: Session Manager satisfies all three requirements: IAM-based access 
 **Question 3.** An SSM Automation Runbook has the requirement "approval from the operations team leader is required before the change." During Runbook execution, it must not proceed to the next step until the leader approves. How is this implemented?
 
 A) Create a separate Lambda function that pauses the Automation
-B) Add an `aws:approve` action at the relevant point in the Runbook and configure the approver IAM ARNs and an SNS notification
-C) Use Change Manager with auto-approval configured
-D) Manually trigger the next step through EventBridge
+B) Use Change Manager with auto-approval configured
+C) Manually trigger the next step through EventBridge
+D) Add an `aws:approve` action at the relevant point in the Runbook and configure the approver IAM ARNs and an SNS notification
 
-**Answer: B**
+**Answer: D**
 Explanation: The `aws:approve` action is a built-in human approval wait step in Automation. If you specify IAM user or role ARNs in `Approvers` and set an SNS topic in `NotificationArn`, an approval request notification is sent. If not approved within the specified time (`MinRequiredApprovals`, `Timeout`), it is automatically rejected. If a more sophisticated ITSM workflow is needed, use Change Manager.
 
 ---
@@ -599,24 +599,24 @@ Explanation: Parameter Policies in Parameter Store Advanced are the exact soluti
 
 **Question 5.** You want to automate the task of creating a snapshot and replacing the volume with an encrypted one when a Config rule finds an "unencrypted EBS volume." What is the most appropriate configuration?
 
-A) CloudWatch alarm → SNS → email notification
-B) Config Auto Remediation → SSM Automation Runbook (create snapshot + create encrypted volume + replace + delete the original)
-C) GuardDuty → Lambda → encrypt the volume
-D) Inspector → Run Command
+A) Config Auto Remediation → SSM Automation Runbook (create snapshot + create encrypted volume + replace + delete the original)
+B) GuardDuty → Lambda → encrypt the volume
+C) Inspector → Run Command
+D) CloudWatch alarm → SNS → email notification
 
-**Answer: B**
+**Answer: A**
 Explanation: Config Auto Remediation automatically runs an SSM Automation Document when it finds a non-compliant resource. Because the task involves multiple steps (snapshot → create new volume → replace → delete original), an Automation Runbook is more suitable than Run Command. AWS provides many standard Runbooks in the `AWSConfigRemediation-*` namespace.
 
 ---
 
 **Question 6.** You want to connect through Session Manager, but the private VPC has no internet gateway. Which VPC Endpoints are required?
 
-A) Only `ssm` is needed
-B) Only `ssm` and `ssmmessages` are needed
-C) `ssm`, `ssmmessages`, and `ec2messages` are all needed
-D) `ssm` and a separate TLS certificate are needed
+A) `ssm`, `ssmmessages`, and `ec2messages` are all needed
+B) Only `ssm` is needed
+C) `ssm` and a separate TLS certificate are needed
+D) Only `ssm` and `ssmmessages` are needed
 
-**Answer: C**
+**Answer: A**
 Explanation: Session Manager uses three separate channels. `ssm` is the control channel (instance registration, heartbeat), `ssmmessages` is the session channel (actual session traffic), and `ec2messages` is the EC2 metadata channel (including Run Command). Without all three, Session Manager does not work. An S3 Gateway Endpoint is also additionally required if session logs are stored in S3.
 
 ---

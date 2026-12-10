@@ -352,12 +352,12 @@ Tomorrow we dig deep into DAX in more detail — and the difference between it a
 
 **Question 1.** What is the most important criterion when choosing a DynamoDB table's partition key?
 
-A) The shorter the partition key value's length, the better
+A) The partition key value should be varied (High Cardinality) and evenly distributed
 B) The partition key must be a numeric type
-C) The partition key value should be varied (High Cardinality) and evenly distributed
+C) The shorter the partition key value's length, the better
 D) The partition key should be updated frequently
 
-**Answer: C**
+**Answer: A**
 
 Explanation: To prevent Hot Partitions, data must spread evenly across many partitions. For that, the partition key must have high cardinality (many distinct values) and requests must be evenly distributed. Keys that are varied and close to random — like userId, orderId, deviceId — are ideal. Length, type, and update frequency are not directly related to performance. Traps like "what if you use a date as the partition key?" come up often on the exam — a date has high cardinality but has the skew problem of writes concentrating on today's date.
 
@@ -391,12 +391,12 @@ Explanation: 1 RCU = one strongly consistent read of an item up to 4KB. Or two e
 
 **Question 4.** You connect DynamoDB Streams to Lambda to process order events. For multiple change events to the same order item (same partition key), is correct-order processing in Lambda guaranteed?
 
-A) Not guaranteed. DynamoDB Streams doesn't guarantee order
-B) Guaranteed. Events for the same partition key always enter the same shard in order
+A) Guaranteed. Lambda processes all events in order on a single thread
+B) Not guaranteed. DynamoDB Streams doesn't guarantee order
 C) Not guaranteed. Lambda processes events in parallel
-D) Guaranteed. Lambda processes all events in order on a single thread
+D) Guaranteed. Events for the same partition key always enter the same shard in order
 
-**Answer: B**
+**Answer: D**
 
 Explanation: DynamoDB Streams is sharded based on the partition key. Change events for items with the same partition key are always recorded in the same shard in order. Lambda processes a batch with one execution context per shard, so events for the same partition key are order-guaranteed. However, events for different partition keys go into different shards, so their relative order is not guaranteed.
 

@@ -229,12 +229,12 @@ Tomorrow we'll tie together this week's Core Services 1 (compute, storage, netwo
 
 **Question 1.** To deliver images and videos to users worldwide with low latency, you want to cache content at outposts close to users. Which service is the best fit?
 
-A) Amazon Route 53  
-B) Amazon CloudFront  
-C) Amazon EBS  
-D) AWS Lambda  
+A) AWS Lambda  
+B) Amazon EBS  
+C) Amazon Route 53  
+D) Amazon CloudFront  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: CloudFront is AWS's CDN, caching content at edge locations worldwide to deliver it quickly from a location near the user. Route 53 is a DNS (name → address) service, EBS is block storage, and Lambda is serverless compute — all with roles different from content caching and delivery.
 
 ---
@@ -242,9 +242,9 @@ Explanation: CloudFront is AWS's CDN, caching content at edge locations worldwid
 **Question 2.** Which AWS service connects a domain name a user entered (`example.com`) to an actual IP address or AWS resource?
 
 A) Amazon CloudFront  
-B) Amazon S3  
+B) Amazon VPC  
 C) Amazon Route 53  
-D) Amazon VPC  
+D) Amazon S3  
 
 **Answer: C**  
 Explanation: Route 53 is AWS's DNS service, which translates (routes) a domain name into an IP address or AWS resource and also provides domain registration and health checks. CloudFront is content delivery (CDN), S3 is object storage, and VPC is a virtual network — none of which is the agent of name-to-address translation.
@@ -253,12 +253,12 @@ Explanation: Route 53 is AWS's DNS service, which translates (routes) a domain n
 
 **Question 3.** You have servers in the U.S. and Europe, and you want to automatically connect each user to the region with the fastest response. Which Route 53 routing policy is the best fit?
 
-A) Simple routing  
-B) Latency-based routing  
+A) Failover routing  
+B) Simple routing  
 C) Weighted routing  
-D) Failover routing  
+D) Latency-based routing  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Latency-based routing is a policy that sends traffic to the region with the fastest response for the user, well-suited to reducing latency in multi-region deployments. Simple routing sends to only one target, weighted distributes by ratio, and failover is for primary/standby switching — none of which meets the "fastest region" condition.
 
 ---

@@ -391,36 +391,36 @@ Explanation: The Hub-Spoke model is the standard. Put the pipeline in a Shared S
 
 **Question 4.** Of the three mechanisms for cross-account resource access, which scenario best fits RAM (Resource Access Manager)?
 
-A) Sharing an S3 bucket
-B) Sharing network resources such as Transit Gateways and VPC Subnets
+A) Sharing network resources such as Transit Gateways and VPC Subnets
+B) Sharing a Lambda function
 C) Sharing an IAM Role
-D) Sharing a Lambda function
+D) Sharing an S3 bucket
 
-**Answer: B**
+**Answer: A**
 Explanation: RAM's primary use is **network/shared infrastructure resources** — Transit Gateway, VPC Subnet, License Manager, Route 53 Resolver, Glue Catalog, and so on. S3 is solved with bucket policies, IAM Roles with trust policies, Lambda with resource policies. On the exam, "share a Transit Gateway across multiple accounts" scenarios almost always have RAM as the answer.
 
 ---
 
 **Question 5.** What is the essential advantage of an Organization Trail?
 
-A) Cost savings
-B) Central storage of every member account's CloudTrail events in one S3 bucket — a single source of truth plus tamper prevention
+A) Central storage of every member account's CloudTrail events in one S3 bucket — a single source of truth plus tamper prevention
+B) Cost savings
 C) Faster API calls
 D) Automatic cross-region replication
 
-**Answer: B**
+**Answer: A**
 Explanation: An Organization Trail is a single trail in the management account that captures every member account's API calls and stores them in the Log Archive account's S3 bucket. SCPs block tampering with that bucket, guaranteeing the integrity of the audit trail. No one in a member account can disable or delete their own trail (blocked by SCP). On the exam, the keyword "tamper-proof audit" almost always means this pattern.
 
 ---
 
 **Question 6.** Why does ExternalId go into a cross-account role's trust policy?
 
-A) Faster authentication
-B) To prevent the confused deputy problem — isolating so that other customers of the same SaaS cannot access our resources
-C) IAM cost savings
-D) Enforcing MFA
+A) IAM cost savings
+B) Enforcing MFA
+C) Faster authentication
+D) To prevent the confused deputy problem — isolating so that other customers of the same SaaS cannot access our resources
 
-**Answer: B**
+**Answer: D**
 Explanation: When a SaaS (Datadog, PagerDuty, etc.) accesses multiple customers' AWS accounts cross-account, the same SaaS AWS account becomes the deputy for all customers. If one customer's ExternalId were placed in another customer's role trust policy, improper access would be possible. The ExternalId is issued as a secret known only to that customer. It originates from Norm Hardy's 1988 confused deputy paper. On the exam, the keyword "third-party SaaS integration security" means ExternalId.
 
 ---

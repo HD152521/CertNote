@@ -305,12 +305,12 @@ Explanation: RDS automated-backup PITR provides recovery points at 5-minute gran
 
 **Question 7.** An application team wants to SSH directly into the RDS instance and edit the MySQL configuration file (my.cnf). Is this possible, and what is the alternative?
 
-A) It's possible. RDS is EC2-based, so SSH access is allowed
-B) It's not possible. RDS is a managed service with no guest OS access. MySQL parameters must be changed through an RDS Parameter Group
+A) It's not possible. RDS is a managed service with no guest OS access. MySQL parameters must be changed through an RDS Parameter Group
+B) It's possible. RDS is EC2-based, so SSH access is allowed
 C) It's possible. You can connect via AWS Systems Manager Session Manager
 D) It's not possible. RDS parameters cannot be changed at all
 
-**Answer: B**
+**Answer: A**
 Explanation: RDS is a managed PaaS service where the user can only access the DB layer and above. Direct access to the OS or the MySQL config file is not possible. DB engine parameters (e.g., innodb_buffer_pool_size, max_connections, slow_query_log) can be changed in an RDS Parameter Group, and some parameters require a DB restart to take effect (Static Parameters). If you truly need MySQL on EC2, you must install it directly on EC2 rather than RDS — and in that case all responsibilities such as OS patching, backups, and HA setup fall on the customer.
 
 ---

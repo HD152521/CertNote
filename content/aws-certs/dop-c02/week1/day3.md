@@ -270,11 +270,11 @@ Proton은 "내부 개발자 플랫폼(IDP)"을 위한 AWS 도구다. Platform �
 **문제 1.** CodePipeline의 한 Stage 결과를 다음 Stage로 전달하는 메커니즘은?
 
 A) HTTP POST request
-B) S3 artifact bucket을 통한 zip 파일 전달
-C) DynamoDB stream
-D) Kafka topic
+B) Kafka topic
+C) S3 artifact bucket을 통한 zip 파일 전달
+D) DynamoDB stream
 
-**정답: B**
+**정답: C**
 해설: CodePipeline의 모든 artifact는 **S3 bucket에 zip으로 저장**되어 다음 Stage가 GetObject로 가져간다. 이 S3가 "pipeline artifact bucket"이고 KMS 키로 암호화. 큰 monorepo는 이 S3 업로드/다운로드 시간이 빌드 시간보다 길어질 수 있어 artifact 크기 최적화가 중요. 시험에서 "artifact 전달 메커니즘", "cross-region pipeline" 등의 질문이 나오면 S3 + KMS가 핵심.
 
 ---
@@ -294,23 +294,23 @@ D) Lambda를 통한 우회 접근
 **문제 3.** CloudWatch EMF(Embedded Metric Format)의 가장 큰 장점은?
 
 A) Lambda 콜드 스타트 감소
-B) stdout 출력만으로 custom metric 생성 가능, 별도 API 호출 불필요로 비용 절감
+B) DynamoDB로 메트릭 저장
 C) X-Ray와 자동 통합
-D) DynamoDB로 메트릭 저장
+D) stdout 출력만으로 custom metric 생성 가능, 별도 API 호출 불필요로 비용 절감
 
-**정답: B**
+**정답: D**
 해설: EMF는 stdout에 특정 JSON 형식을 출력하면 CloudWatch가 자동으로 metric을 추출하는 메커니즘. 별도 PutMetricData API 호출이 없어서 ① 비용 절감(metric API 호출당 비용 없음) ② 로그와 metric이 같은 timestamp로 정렬돼 디버깅 쉬움 ③ Lambda/Fargate 같은 짧은 lifecycle 환경에서 metric 누락 방지. 시험에서 "Lambda에서 custom metric 비용 효율적으로" 키워드가 나오면 EMF가 답.
 
 ---
 
 **문제 4.** SSM Automation을 EventBridge와 결합한 자동 복구 시나리오의 일반적 흐름은?
 
-A) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
-B) Lambda → SSM Parameter Store → CloudWatch
-C) IAM Role → CodePipeline → CodeDeploy
-D) Route 53 → CloudFront → S3
+A) Lambda → SSM Parameter Store → CloudWatch
+B) Route 53 → CloudFront → S3
+C) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
+D) IAM Role → CodePipeline → CodeDeploy
 
-**정답: A**
+**정답: C**
 해설: 자동 복구의 표준 패턴은 ① CloudWatch Alarm이 metric 기반 이상 감지 ② Alarm state change가 EventBridge로 이벤트 송신 ③ EventBridge rule이 매칭해 SSM Automation Runbook 호출 ④ Runbook이 복구 절차(EC2 재시작, ASG scale-out 등) 자동 실행 ⑤ 결과를 SNS로 운영팀에 통보. 모든 단계가 코드(JSON/YAML)로 정의되어 git에 들어간다. 시험에서 "자동 remediation" 시나리오는 거의 다 이 패턴.
 
 ---

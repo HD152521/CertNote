@@ -419,12 +419,12 @@ Explanation: `-gt` is "greater than," a numeric comparison operator meaning stri
 
 **Question 3.** Which test operator checks whether a directory exists?
 
-A) -f
-B) -d
-C) -e
-D) -r
+A) -e
+B) -r
+C) -f
+D) -d
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `-d` checks whether the target is a directory. `-f` is a regular file, `-e` is existence regardless of type, and `-r` is whether it is readable. So the directory-only check is `-d`.
 
@@ -446,12 +446,12 @@ Explanation: You must redirect input with `done < file` so the file contents go 
 
 **Question 5.** Which keyword terminates a `case` statement?
 
-A) done
-B) fi
-C) esac
+A) esac
+B) done
+C) fi
 D) end
 
-**Answer: C**
+**Answer: A**
 
 Explanation: The closing keyword of `case` is `esac`, which is case written backwards. `if` closes with `fi`, and `for`/`while` close with `done`. `end` is not a block terminator in shell scripts.
 

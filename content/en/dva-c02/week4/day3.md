@@ -421,12 +421,12 @@ A **504 Gateway Timeout** occurs when the integration timeout (max 29 seconds) i
 **Question 1.**  
 A company's internal Lambda function must call an API Gateway REST API in another AWS account. What is the most secure way to authenticate while applying the principle of least privilege to the Lambda function?
 
-A) Create an API key and store it in a Lambda environment variable  
-B) Grant `execute-api:Invoke` to the Lambda execution role and call with a SigV4 signature  
-C) Use a Cognito User Pool Authorizer and have Lambda log in to Cognito  
-D) Allow the Lambda function ARN in the Resource Policy  
+A) Grant `execute-api:Invoke` to the Lambda execution role and call with a SigV4 signature  
+B) Allow the Lambda function ARN in the Resource Policy  
+C) Create an API key and store it in a Lambda environment variable  
+D) Use a Cognito User Pool Authorizer and have Lambda log in to Cognito  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: SigV4 automatically leverages the Lambda's IAM role credentials, and the AWS SDK handles the signing. For cross-account, you allow the origin account's role ARN in the target API's Resource Policy and grant `execute-api:Invoke` to the Lambda role. An API key is not an authentication mechanism, so it doesn't fit the principle of least privilege.
 
 ---
@@ -460,12 +460,12 @@ Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. A i
 **Question 4.**  
 API Gateway response caching is enabled. A particular client that needed fresh data sent a `Cache-Control: max-age=0` header and received 403 Forbidden. What is the cause?
 
-A) Because caching is disabled  
-B) Because that client lacks the `execute-api:InvalidateCache` IAM permission  
-C) Because the Cache-Control header is not supported by API Gateway  
-D) Because the client's API key has expired  
+A) Because the client's API key has expired  
+B) Because the Cache-Control header is not supported by API Gateway  
+C) Because that client lacks the `execute-api:InvalidateCache` IAM permission  
+D) Because caching is disabled  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When "require authorization for cache invalidation (requireAuthorizationForCacheControl)" is enabled on the API Gateway stage, a caller without the `execute-api:InvalidateCache` permission who sends `max-age=0` gets a 403. This is by design to prevent unintended cache defeat.
 
 ---
@@ -499,10 +499,10 @@ Explanation: `Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed insid
 **Question 7.**  
 You need to implement Cognito user authentication on an HTTP API. You can't use REST API's Cognito User Pool Authorizer as-is. What is the correct approach on HTTP API?
 
-A) Only a Lambda Authorizer can be used  
-B) Configure a JWT Authorizer and specify the Cognito User Pool's issuer URL and audience  
+A) Switch to IAM authentication via a Cognito Identity Pool  
+B) Only a Lambda Authorizer can be used  
 C) HTTP API does not support authentication  
-D) Switch to IAM authentication via a Cognito Identity Pool  
+D) Configure a JWT Authorizer and specify the Cognito User Pool's issuer URL and audience  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: HTTP API's JWT Authorizer supports any provider that follows the OIDC/OAuth 2.0 standard (Cognito, Auth0, Okta, etc.). When using Cognito, specify `https://cognito-idp.{region}.amazonaws.com/{userPoolId}` as the `issuer` and the app client ID as the `audience`. It's functionally equivalent to REST API's Cognito User Pool Authorizer but configured differently.

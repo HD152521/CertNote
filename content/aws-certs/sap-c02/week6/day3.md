@@ -454,24 +454,24 @@ D) DynamoDB (NoSQL 전환)
 
 **문제 3.** DMS CDC를 Oracle에서 사용하려면 원본 DB에 어떤 설정이 필요한가?
 
-A) Binary Log 활성화
-B) ARCHIVELOG 모드 + 보충 로깅(Supplemental Logging) 활성화
-C) WAL logical replication 활성화
-D) CDC 기능 활성화 (SQL Server 방식)
+A) WAL logical replication 활성화
+B) Binary Log 활성화
+C) CDC 기능 활성화 (SQL Server 방식)
+D) ARCHIVELOG 모드 + 보충 로깅(Supplemental Logging) 활성화
 
-**정답: B**
+**정답: D**
 해설: Oracle CDC = LogMiner 기반. ARCHIVELOG 모드에서만 Redo Log가 보존되어 DMS가 읽을 수 있다. 보충 로깅은 DELETE 작업에서 삭제된 행의 이전 값을 로그에 포함시켜 DMS가 어느 행이 삭제됐는지 알 수 있게 한다. Binary Log는 MySQL, WAL은 PostgreSQL, CDC 기능은 SQL Server.
 
 ---
 
 **문제 4.** MySQL → RDS MySQL 마이그레이션(동종 엔진)에서 SCT가 필요한가?
 
-A) 필요. 항상 SCT를 사용해야 한다
-B) 필요 없음. 동종 엔진은 DMS만으로 충분
+A) 필요 없음. 동종 엔진은 DMS만으로 충분
+B) 필요. 항상 SCT를 사용해야 한다
 C) 필요. MySQL 버전 차이를 변환해야 한다
 D) 필요. RDS가 다른 SQL 방언을 쓴다
 
-**정답: B**
+**정답: A**
 해설: 동종 엔진 마이그레이션(MySQL → RDS MySQL)은 스키마 변환이 불필요하므로 DMS만으로 충분하다. SCT는 이종 엔진(Oracle → PostgreSQL, SQL Server → Aurora) 마이그레이션에서 스키마·코드 변환에 사용된다.
 
 ---
@@ -502,12 +502,12 @@ D) Fleet Advisor는 Oracle만 지원
 
 **문제 7.** DMS Serverless를 선택하는 가장 큰 이유는?
 
-A) 비용이 완전 무료다
-B) Replication Instance 크기 선택·관리 없이 자동 확장, 운영 부담 최소화
-C) 온프레미스에서만 사용 가능하다
-D) SCT 없이 이종 엔진 변환이 가능하다
+A) 온프레미스에서만 사용 가능하다
+B) SCT 없이 이종 엔진 변환이 가능하다
+C) 비용이 완전 무료다
+D) Replication Instance 크기 선택·관리 없이 자동 확장, 운영 부담 최소화
 
-**정답: B**
+**정답: D**
 해설: DMS Serverless는 Replication Instance(EC2)를 AWS가 자동 관리하고 트래픽에 따라 자동 확장한다. 관리자가 인스턴스 타입 선택·스케일 업 없이 운영 부담을 줄인다. 비용은 DCU(DMS Capacity Unit) 사용량 기반으로 유료다. SCT는 여전히 별도 단계로 필요하다.
 
 ---

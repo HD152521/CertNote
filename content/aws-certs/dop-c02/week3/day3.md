@@ -312,12 +312,12 @@ D) 서브넷 설정 오류 → VPC 모드 비활성화
 
 **문제 3.** Secrets Manager의 Multi-User Rotation이 Single User Rotation보다 나은 이유는?
 
-A) 비용이 더 저렴하다
-B) 회전 중에도 항상 유효한 자격 증명이 존재해 애플리케이션 다운타임이 없다
-C) 설정이 더 간단하다
-D) Cross-account 회전을 지원한다
+A) Cross-account 회전을 지원한다
+B) 비용이 더 저렴하다
+C) 회전 중에도 항상 유효한 자격 증명이 존재해 애플리케이션 다운타임이 없다
+D) 설정이 더 간단하다
 
-**정답: B**
+**정답: C**
 해설: Single User Rotation은 회전 Lambda가 DB 비밀번호를 변경하는 순간 구 비밀번호가 무효화되는 아주 짧은 "창"이 생길 수 있다. Multi-User는 항상 두 사용자 계정이 존재하고, 현재 CURRENT 계정이 활성인 동안 PENDING 계정의 비밀번호를 교체하기 때문에 이 창이 없다. 고가용성 애플리케이션의 표준 선택이다.
 
 ---
@@ -336,36 +336,36 @@ D) S3에 시크릿 파일 저장 후 함수 시작 시 다운로드
 
 **문제 5.** 빌드가 진행되는 동안 Secrets Manager에서 시크릿이 회전됐다. 빌드에 미치는 영향은?
 
-A) 빌드가 즉시 실패한다
-B) 환경 변수는 빌드 시작 시 1회 가져온 값이라 영향 없다; 단 빌드 내에서 SDK로 새 연결을 시도하면 AWSPREVIOUS grace period가 적용된다
-C) CodeBuild가 자동으로 새 값을 환경 변수에 주입한다
-D) 빌드가 재시작된다
+A) CodeBuild가 자동으로 새 값을 환경 변수에 주입한다
+B) 빌드가 재시작된다
+C) 환경 변수는 빌드 시작 시 1회 가져온 값이라 영향 없다; 단 빌드 내에서 SDK로 새 연결을 시도하면 AWSPREVIOUS grace period가 적용된다
+D) 빌드가 즉시 실패한다
 
-**정답: B**
+**정답: C**
 해설: `env.secrets-manager` 블록의 값은 빌드 시작 시 단 1회 fetch된다. 빌드 도중 회전이 일어나도 이미 환경 변수에 있는 값은 변하지 않는다. 빌드 코드가 중간에 SDK로 GetSecretValue를 다시 호출하면 새 AWSCURRENT를 받는다. AWSPREVIOUS는 회전 직후에도 일정 기간 유효하게 유지되어 진행 중인 연결의 갑작스러운 실패를 방지한다.
 
 ---
 
 **문제 6.** Cross-account에서 Secrets Manager 시크릿을 가져오는 데 필요하지 않은 것은?
 
-A) 시크릿 Resource Policy에서 소비자 계정 Role 허용
+A) 소비자 계정 Role에 GetSecretValue IAM 권한
 B) KMS 키 Policy에서 Cross-account Decrypt 허용
-C) 소비자 계정 Role에 GetSecretValue IAM 권한
-D) VPC Peering 또는 PrivateLink
+C) VPC Peering 또는 PrivateLink
+D) 시크릿 Resource Policy에서 소비자 계정 Role 허용
 
-**정답: D**
+**정답: C**
 해설: Secrets Manager는 AWS 공개 API 엔드포인트를 통해 접근한다. Cross-account 접근에 네트워크 레벨의 VPC 연결은 필요 없다. 필요한 것은 세 가지 IAM/Policy 설정(Resource Policy, KMS Key Policy, 소비자 Role IAM Policy)이다. VPC Endpoint를 쓰면 트래픽이 AWS 내부망을 통하지만 필수는 아니다.
 
 ---
 
 **문제 7.** Parameter Store Standard와 Advanced의 가장 중요한 차이 두 가지는?
 
-A) Standard는 KMS 암호화 불가, Advanced는 가능
-B) Standard는 파라미터당 4KB/무료/Resource Policy 없음; Advanced는 8KB/월 $0.05/Resource Policy 지원
+A) Standard는 파라미터당 4KB/무료/Resource Policy 없음; Advanced는 8KB/월 $0.05/Resource Policy 지원
+B) Standard는 KMS 암호화 불가, Advanced는 가능
 C) Advanced만 `env.parameter-store`에서 참조 가능
 D) Standard는 ap-northeast-2에서만 동작
 
-**정답: B**
+**정답: A**
 해설: Standard와 Advanced의 실질적 차이: (1) 값 크기(4KB vs 8KB), (2) 비용(무료 vs $0.05/파라미터/월), (3) Resource Policy(없음 vs 있음). KMS SecureString은 Standard에서도 지원된다. Cross-account 시크릿 공유를 Parameter Store로 하려면 Advanced가 필요하다(Resource Policy).
 
 ---

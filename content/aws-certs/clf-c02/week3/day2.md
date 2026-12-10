@@ -240,12 +240,12 @@ EventBridge는 **우편물 분류실**이다. 온갖 곳에서 들어온 이벤�
 
 **문제 1.** 주문 시스템이 트래픽 급증 시에도 메시지를 잃지 않고, 결제 시스템이 자기 속도로 하나씩 처리하도록 두 시스템을 분리하려 한다. 가장 적합한 서비스는?
 
-A) Amazon SNS  
-B) Amazon SQS  
-C) Amazon EventBridge  
-D) Amazon ElastiCache  
+A) Amazon EventBridge  
+B) Amazon ElastiCache  
+C) Amazon SNS  
+D) Amazon SQS  
 
-**정답: B**  
+**정답: D**  
 해설: SQS는 메시지를 큐에 안전하게 쌓아 생산자와 소비자를 분리(버퍼링)하므로 트래픽 급증을 완충하고 유실을 막는다. SNS는 다중 수신자 알림용이고, EventBridge는 이벤트 라우팅, ElastiCache는 캐시라 작업 큐 용도가 아니다.
 
 ---
@@ -264,24 +264,24 @@ D) Amazon Redshift
 
 **문제 3.** 시스템 컴포넌트를 직접 호출 대신 메시지로 연결할 때 얻는 주된 이점은?
 
-A) 컴포넌트 간 강한 결합으로 속도 향상  
-B) 느슨한 결합으로 한 컴포넌트 장애가 전체로 번지는 것을 방지  
+A) 느슨한 결합으로 한 컴포넌트 장애가 전체로 번지는 것을 방지  
+B) 컴포넌트 간 강한 결합으로 속도 향상  
 C) 데이터베이스 비용 절감  
 D) IAM 권한 자동 구성  
 
-**정답: B**  
+**정답: A**  
 해설: 메시징으로 중간을 끊으면 느슨한 결합(loose coupling)이 되어, 한 컴포넌트가 죽어도 메시지가 보관되며 다른 컴포넌트는 영향을 받지 않는다. 직접 호출은 오히려 강한 결합을 만들고, 비용 절감이나 IAM 구성은 메시징의 직접 목적이 아니다.
 
 ---
 
 **문제 4.** S3에 특정 파일이 업로드되면 자동으로 Lambda를 실행하는 등, AWS 서비스나 SaaS의 이벤트 내용에 따라 조건부로 작업을 라우팅하려 한다. 가장 적합한 서비스는?
 
-A) Amazon SQS  
-B) Amazon EventBridge  
+A) Amazon EventBridge  
+B) Amazon Aurora  
 C) Amazon ElastiCache  
-D) Amazon Aurora  
+D) Amazon SQS  
 
-**정답: B**  
+**정답: A**  
 해설: EventBridge는 다양한 소스의 이벤트를 받아 규칙(내용 필터)으로 대상에 라우팅하는 이벤트 버스이며, 스케줄 실행도 지원한다. SQS는 단순 큐, ElastiCache는 캐시, Aurora는 데이터베이스라 이벤트 라우팅 기능이 없다.
 
 ---

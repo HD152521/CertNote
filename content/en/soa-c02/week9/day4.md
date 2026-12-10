@@ -131,12 +131,12 @@ In the next post, we review all the security and encryption tools covered this w
 
 **Question 1.** An EC2 instance is looking up a known cryptocurrency mining pool domain via DNS. How do you detect this automatically without installing an agent?
 
-A) Scan OS vulnerabilities with Inspector v2
-B) Turn on GuardDuty, and a `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding is automatically issued from DNS Logs analysis
+A) Check the instance tags with a Config Rule
+B) Scan OS vulnerabilities with Inspector v2
 C) Scan the instance disk for sensitive data with Macie
-D) Check the instance tags with a Config Rule
+D) Turn on GuardDuty, and a `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding is automatically issued from DNS Logs analysis
 
-**Answer: B**
+**Answer: D**
 
 Explanation: GuardDuty detects threats by analyzing VPC Flow Logs, CloudTrail, and DNS Logs without an agent. Communication with a cryptocurrency mining domain is a representative DNS-based finding matched against the Threat Intelligence DB. One caveat: if the instance uses external DNS (for example, 8.8.8.8) or DoH, it doesn't go through the Route 53 Resolver and becomes a GuardDuty blind spot, so block external DNS with DNS Firewall to compensate. Inspector looks at vulnerabilities (weaknesses that haven't happened yet) and Macie looks at data content, so they are at a different layer from this scenario.
 
@@ -144,12 +144,12 @@ Explanation: GuardDuty detects threats by analyzing VPC Flow Logs, CloudTrail, a
 
 **Question 2.** A new CVE was published to the NVD yesterday. An ECR image that received a "clean" verdict from an Inspector v2 scan a week ago suddenly shows a Critical finding today. What is the correct interpretation of this behavior?
 
-A) It's an Inspector malfunction, so ignore the finding
-B) Inspector v2 scans continuously, so when a new CVE is published it automatically re-evaluates existing resources — it's normal behavior
+A) Inspector v2 scans continuously, so when a new CVE is published it automatically re-evaluates existing resources — it's normal behavior
+B) You must push the image again for the scan to refresh
 C) It's a sign that someone tampered with the image
-D) You must push the image again for the scan to refresh
+D) It's an Inspector malfunction, so ignore the finding
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The key characteristic of Inspector v2 is continuous scanning. It doesn't end with one scan; when a new CVE is added to the NVD/vendor advisories, it automatically re-evaluates the EC2, ECR, and Lambda resources it had already scanned. So an image that was clean until yesterday showing a finding today because of a new CVE is intended behavior, not a bug. During the Log4Shell (CVE-2021-44228) incident, this continuous scanning proved its value by automatically listing "where in our environment are vulnerable versions."
 
@@ -157,12 +157,12 @@ Explanation: The key characteristic of Inspector v2 is continuous scanning. It d
 
 **Question 3.** In an 80TB S3 data lake run by the data analytics team, you need to find buckets at risk of credit card number exposure while controlling scan cost. What is the most appropriate approach?
 
-A) Precisely scan all 80TB at once with Macie
-B) Draw a low-cost map of risky buckets with Macie's automated sensitive data discovery (sampling), then precisely scan only the high-risk buckets
+A) Scan the S3 objects with Inspector
+B) Precisely scan all 80TB at once with Macie
 C) Scan the S3 buckets with GuardDuty
-D) Scan the S3 objects with Inspector
+D) Draw a low-cost map of risky buckets with Macie's automated sensitive data discovery (sampling), then precisely scan only the high-risk buckets
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Macie charges in proportion to the bytes of data scanned, so precisely scanning all 80TB without filters makes cost explode. Automated sensitive data discovery mode intelligently samples objects to create a low-cost map of "which buckets are risky." Then running precise classification jobs only on the buckets identified as high-risk catches the risk while controlling cost. GuardDuty and Inspector are not tools that look at sensitive data in S3 object bodies.
 
@@ -170,12 +170,12 @@ Explanation: Macie charges in proportion to the bytes of data scanned, so precis
 
 **Question 4.** A company wants to view findings from GuardDuty, Inspector, Macie, IAM Access Analyzer, and a third-party Palo Alto tool on one dashboard in the same format, and at the same time automatically score whether its accounts meet the CIS and PCI-DSS standards. Which service is it?
 
-A) CloudWatch Dashboard
-B) Security Hub — normalizes and integrates all findings in ASFF and automatically evaluates security standards
+A) Security Hub — normalizes and integrates all findings in ASFF and automatically evaluates security standards
+B) CloudWatch Dashboard
 C) AWS Config alone
 D) Audit Manager
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Security Hub doesn't detect threats itself but normalizes findings from multiple tools into the ASFF (AWS Security Finding Format) standard JSON schema and gathers them on one screen. At the same time, it automatically scores security standards such as FSBP, CIS, PCI-DSS, and NIST 800-53 based on Config Rules. So it is the only service that satisfies both requirements, "integration + standards evaluation," at once. Config looks at configuration compliance but is not a multi-tool findings integration hub, and Audit Manager is for collecting audit evidence.
 
@@ -210,11 +210,11 @@ Explanation: The old Inspector (v1, classic) was a method where the user install
 **Question 7.** You enabled the CIS AWS Foundations Benchmark standard in Security Hub, but the standard check results are not populated at all. What is the most likely missing prerequisite?
 
 A) GuardDuty is disabled
-B) AWS Config is disabled — Security Hub's security standard checks are implemented internally with Config Rules, so Config is a prerequisite
+B) There are no WAF rules
 C) Macie is disabled
-D) There are no WAF rules
+D) AWS Config is disabled — Security Hub's security standard checks are implemented internally with Config Rules, so Config is a prerequisite
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Security Hub's automated evaluation of security standards (CIS, FSBP, PCI-DSS, etc.) is implemented behind the scenes with many AWS Config Rules. So Config must be enabled and recording resource configurations in that Region and account for the standard checks to be populated. If Config is off, the check results stay empty even when you turn on the standard. GuardDuty and Macie are merely integration sources that each send findings to Security Hub, not prerequisites of the standard checks.
 

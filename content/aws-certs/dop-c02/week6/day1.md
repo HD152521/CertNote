@@ -452,23 +452,23 @@ ECR은 단순한 Docker Hub 대체재가 아니다. OCI 표준 기반의 content
 **문제 1.** "Python 라이브러리(requests 패키지)에서 발견된 새 CVE를 ECR 이미지에서 자동으로 감지하고 Security Hub에 통합"하려면 어떤 구성이 필요한가?
 
 A) Basic Scanning (scanOnPush: true) + CloudWatch Events
-B) Enhanced Scanning (Inspector) + CONTINUOUS_SCAN + Security Hub 통합
-C) Lambda가 매일 이미지를 다운로드하고 pip audit 실행
+B) Lambda가 매일 이미지를 다운로드하고 pip audit 실행
+C) Enhanced Scanning (Inspector) + CONTINUOUS_SCAN + Security Hub 통합
 D) Trusted Advisor의 이미지 스캔 기능
 
-**정답: B**
+**정답: C**
 해설: Basic Scanning은 OS 패키지(apt, yum)만 스캔하고 Python pip 같은 언어 패키지를 감지하지 못한다. Enhanced Scanning(Inspector)만이 언어별 의존성 스캔을 지원한다. CONTINUOUS_SCAN은 이미지가 ECR에 있는 동안 새 CVE가 발표되면 자동으로 재평가하므로 "사후에 발견된 CVE"도 감지한다. Inspector Findings는 Security Hub와 자동 통합되어 중앙 보안 대시보드에 표시된다.
 
 ---
 
 **문제 2.** ECR Lifecycle Policy에서 rulePriority 1, 2, 3이 있을 때, 한 이미지가 규칙 1과 규칙 3에 동시에 매칭된다면 어떻게 처리되는가?
 
-A) 가장 높은 우선순위(숫자가 큰 것)의 규칙이 적용된다
-B) 가장 낮은 rulePriority 숫자(즉 규칙 1)가 먼저 평가되어 규칙 1의 action이 적용된다
-C) 양쪽 규칙이 모두 적용되어 이미지가 두 번 삭제된다
-D) 가장 최근에 추가된 규칙이 우선한다
+A) 양쪽 규칙이 모두 적용되어 이미지가 두 번 삭제된다
+B) 가장 높은 우선순위(숫자가 큰 것)의 규칙이 적용된다
+C) 가장 최근에 추가된 규칙이 우선한다
+D) 가장 낮은 rulePriority 숫자(즉 규칙 1)가 먼저 평가되어 규칙 1의 action이 적용된다
 
-**정답: B**
+**정답: D**
 해설: rulePriority는 숫자가 낮을수록 먼저 평가된다. 이미지가 규칙 1과 규칙 3에 모두 매칭되면 규칙 1(priority 1)이 먼저 적용되고, 규칙 3은 이미 처리된 이미지에 다시 적용되지 않는다. "낮은 숫자 = 높은 우선순위"라는 직관에 반하는 설계지만 이것이 ECR Lifecycle Policy의 동작 방식이다. 드라이런(`get-lifecycle-policy-preview`)으로 실제 결과를 확인하는 것이 실수를 방지하는 방법이다.
 
 ---
@@ -511,12 +511,12 @@ D) nginx 이미지를 S3에 저장하고 필요 시 다운로드
 
 **문제 6.** ECR Cross-Region Replication을 설정했는데 새 이미지가 목적 리전에 복제되지 않는다. 가장 먼저 확인해야 할 것은?
 
-A) 목적 리전의 IAM 권한
-B) repositoryFilters의 PREFIX_MATCH 패턴이 리포지토리 이름과 일치하는지, 그리고 목적 리전에 해당 리포지토리가 사전에 생성되어 있는지
-C) KMS 키 설정
-D) ECR 스캔 설정
+A) repositoryFilters의 PREFIX_MATCH 패턴이 리포지토리 이름과 일치하는지, 그리고 목적 리전에 해당 리포지토리가 사전에 생성되어 있는지
+B) ECR 스캔 설정
+C) 목적 리전의 IAM 권한
+D) KMS 키 설정
 
-**정답: B**
+**정답: A**
 해설: Replication이 동작하지 않는 가장 흔한 원인 두 가지다. (1) repositoryFilters의 PREFIX_MATCH 패턴이 리포지토리 이름과 매칭되지 않는 경우—예: `filter: "prod/"` 설정인데 리포지토리 이름이 `myapp`(prod/ 프리픽스 없음)이면 복제 안 됨. (2) 목적 리전에 동일 이름의 리포지토리가 없는 경우—설정에 따라 자동 생성이 안 될 수 있어서 리포지토리를 수동으로 먼저 생성해야 함. 복제는 비동기라서 즉시 확인해도 보이지 않을 수 있다.
 
 ---

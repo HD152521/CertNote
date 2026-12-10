@@ -378,24 +378,24 @@ ASG는 단순한 "CPU 높으면 서버 추가"가 아니다. 제어 이론 기�
 
 **문제 1.** 이커머스 플랫폼이 매일 오전 9시에 트래픽이 3배로 증가하고, 오후 9시에 원래로 돌아오는 패턴이 있다. 또한 갑작스러운 추가 트래픽 스파이크도 발생한다. 가장 적합한 스케일링 전략은?
 
-A) Target Tracking만 사용
+A) Scheduled Scaling + Target Tracking 조합
 B) Scheduled Scaling만 사용
-C) Scheduled Scaling + Target Tracking 조합
-D) Simple Scaling + Cooldown 300초
+C) Simple Scaling + Cooldown 300초
+D) Target Tracking만 사용
 
-**정답: C**
+**정답: A**
 해설: Scheduled Scaling으로 오전 9시에 미리 Min/Desired를 높여 예측 가능한 트래픽에 대응하고, Target Tracking으로 예상치 못한 스파이크를 실시간 처리한다. Target Tracking만 사용하면 트래픽이 오른 후 CPU가 높아진 다음에야 스케일아웃이 시작되어 초반 수 분간 성능 저하가 발생한다. Scheduled만 사용하면 스파이크에 유연하게 대응하지 못한다. Simple Scaling은 Cooldown 때문에 반응이 느리다.
 
 ---
 
 **문제 2.** ASG가 ALB 뒤에서 동작한다. 인스턴스에서 애플리케이션이 응답하지 않지만(앱 크래시), EC2 인스턴스 자체는 정상 실행 중이다. ASG가 이 인스턴스를 Unhealthy로 감지하고 교체하려면 어떤 설정이 필요한가?
 
-A) EC2 Health Check 강화 (StatusCheck 간격 단축)
-B) ASG에서 ELB Health Check 유형 활성화
-C) CloudWatch Agent로 앱 메트릭 수집
-D) Auto Recovery (aws:autorecover) 활성화
+A) ASG에서 ELB Health Check 유형 활성화
+B) CloudWatch Agent로 앱 메트릭 수집
+C) Auto Recovery (aws:autorecover) 활성화
+D) EC2 Health Check 강화 (StatusCheck 간격 단축)
 
-**정답: B**
+**정답: A**
 해설: EC2 Health Check는 인스턴스의 물리/OS 상태만 확인한다. 앱이 크래시해도 EC2 인스턴스 자체는 Running 상태로 남아 Healthy로 판단된다. ELB Health Check는 ALB가 `/health` 같은 엔드포인트를 호출해 앱 레벨에서 정상 여부를 판단하고, 이 결과를 ASG에 전달한다. ASG에서 `health-check-type ELB`로 설정하면 ALB의 Unhealthy 판정을 받아 인스턴스를 종료하고 새 인스턴스를 시작한다.
 
 ---
@@ -403,11 +403,11 @@ D) Auto Recovery (aws:autorecover) 활성화
 **문제 3.** JVM 기반 애플리케이션 서버를 ASG로 운영한다. 새 인스턴스가 시작되면 JIT 컴파일 완료까지 5분간 성능이 낮다. 이 기간 동안 ALB가 해당 인스턴스에 많은 트래픽을 보내지 않도록 하려면?
 
 A) Health Check Grace Period를 300초로 설정
-B) ASG Health Check를 EC2 타입으로 설정
-C) ALB Target Group에 Slow Start 300초 설정
-D) Lifecycle Hook Pending:Wait으로 300초 대기
+B) Lifecycle Hook Pending:Wait으로 300초 대기
+C) ASG Health Check를 EC2 타입으로 설정
+D) ALB Target Group에 Slow Start 300초 설정
 
-**정답: C**
+**정답: D**
 해설: Slow Start는 ALB Target Group 레벨에서 새로 등록된 타겟에 보내는 트래픽을 점진적으로 늘리는 기능이다. 설정 시간 동안 새 인스턴스는 기존 인스턴스보다 적은 트래픽을 받는다. Health Check Grace Period는 ASG가 ELB 헬스 체크 결과를 무시하는 기간이지, 트래픽을 줄이는 게 아니다. Lifecycle Hook Pending:Wait으로 300초를 기다리면 그 시간 동안 인스턴스가 트래픽을 전혀 받지 못하므로 확장 의미가 없다.
 
 ---

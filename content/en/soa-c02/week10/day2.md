@@ -144,12 +144,12 @@ In the next article, we'll transcend backup/restore units, exploring how databas
 
 **Question 1.** A company wants to back up RDS, EBS, DynamoDB, and EFS under a single policy and automatically generate compliance reports. Which tool is most suitable?
 
-A) DLM(Data Lifecycle Manager)
-B) AWS Backup: integrates multiple services through a Backup Plan, and automatically verifies compliance with Backup Audit Manager frameworks
-C) Manual snapshots per service
-D) Custom Lambda scripts
+A) Manual snapshots per service
+B) DLM(Data Lifecycle Manager)
+C) Custom Lambda scripts
+D) AWS Backup: integrates multiple services through a Backup Plan, and automatically verifies compliance with Backup Audit Manager frameworks
 
-**Answer: B**
+**Answer: D**
 
 Explanation: DLM is dedicated to EBS/AMI and cannot handle RDS, DynamoDB, or EFS. AWS Backup backs up EBS, RDS, Aurora, DynamoDB, EFS, FSx, S3, and more under one Backup Plan, and with Backup Audit Manager's control-based frameworks it continuously verifies conditions such as "are all prod resources backed up and is the retention period sufficient" and automatically generates compliance reports.
 
@@ -170,12 +170,12 @@ Explanation: If the production account is fully compromised, an IAM policy (A) i
 
 **Question 3.** Right after applying Vault Lock in Compliance mode, an operator realizes the retention period setting was wrong. Can it be reverted?
 
-A) Yes, at any time if you have IAM permissions
-B) Within the changeable-for-days (cooling-off, minimum 3 days) period it can be changed or removed, but after that period it is permanently impossible, including for the root account and AWS
-C) AWS Support will remove it on request
+A) AWS Support will remove it on request
+B) Yes, at any time if you have IAM permissions
+C) Within the changeable-for-days (cooling-off, minimum 3 days) period it can be changed or removed, but after that period it is permanently impossible, including for the root account and AWS
 D) Never possible; it is permanent immediately upon application
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Compliance Vault Lock can be changed or removed only during the cooling-off period specified by `changeable-for-days` (minimum 3 days); after that period it becomes truly immutable and no one, neither the issuer, the root account, nor AWS, can lift it. This grace period is the last window to verify the setting and revert it before it becomes irreversibly permanent. Governance mode can be removed at any time by authorized principals, so it has no such constraint.
 
@@ -183,12 +183,12 @@ Explanation: Compliance Vault Lock can be changed or removed only during the coo
 
 **Question 4.** You need to roll RDS back to the state just before an erroneous DELETE query that ran at 2:30 PM. If you only have yesterday's early-morning snapshot, you lose a day of data. Which feature is needed?
 
-A) Restore from a manual snapshot
-B) Point-in-Time Recovery (PITR): restore a base snapshot and then replay transaction logs up to the specified time, restoring to a new instance at any point in time down to the second
-C) Read Replica promote
-D) Multi-AZ failover
+A) Multi-AZ failover
+B) Restore from a manual snapshot
+C) Point-in-Time Recovery (PITR): restore a base snapshot and then replay transaction logs up to the specified time, restoring to a new instance at any point in time down to the second
+D) Read Replica promote
 
-**Answer: B**
+**Answer: C**
 
 Explanation: PITR works by combining periodic base snapshots with continuous transaction logs (binlog/WAL). Given a specific time, it restores the base snapshot immediately before that time, replays the logs up to that time, and reconstructs the state at that arbitrary point into a new instance. Because it always restores to a new resource, the original is preserved. However, PITR works only within the automated backup retention period (default 1 to 35 days).
 
@@ -196,12 +196,12 @@ Explanation: PITR works by combining periodic base snapshots with continuous tra
 
 **Question 5.** When configuring a Backup Plan to move backups to Cold Storage after 90 days and delete them after 100 days, the policy is rejected. Why?
 
-A) Cold Storage does not support RDS backups
-B) Backups moved to Cold Storage must stay in Cold for at least 90 days, so the policy is rejected if the difference between the transition time and the deletion time is less than 90 days
-C) The retention period must be at least 365 days
-D) Moving to Cold Storage is possible only after 180 days
+A) Moving to Cold Storage is possible only after 180 days
+B) The retention period must be at least 365 days
+C) Cold Storage does not support RDS backups
+D) Backups moved to Cold Storage must stay in Cold for at least 90 days, so the policy is rejected if the difference between the transition time and the deletion time is less than 90 days
 
-**Answer: B**
+**Answer: D**
 
 Explanation: AWS Backup enforces that a recovery point moved to Cold Storage stays in Cold for at least 90 days. Therefore the difference between `MoveToColdStorageAfterDays` and `DeleteAfterDays` must be at least 90 days. Moving after 90 days and deleting after 100 days has a difference of only 10 days, so it is rejected. Cold is about 75% cheaper than Warm but restores more slowly, so backups with tight RTOs should stay in Warm.
 
@@ -209,12 +209,12 @@ Explanation: AWS Backup enforces that a recovery point moved to Cold Storage sta
 
 **Question 6.** Among hundreds of prod resources, you want to automatically detect, before an outage, whether some have been left out of the backup plan. Which tool is suitable?
 
-A) CloudWatch alarms
-B) Backup Audit Manager framework: continuously evaluates unprotected resources with controls such as BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN
-C) Manual tag checks
-D) S3 Inventory
+A) Manual tag checks
+B) S3 Inventory
+C) Backup Audit Manager framework: continuously evaluates unprotected resources with controls such as BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN
+D) CloudWatch alarms
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Backup Audit Manager continuously evaluates the environment based on controls. The `BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN` control finds resources in the specified scope (for example, those with a prod tag) that are not included in a backup plan, and other controls verify retention period, cross-Region copy, and Vault Lock. Internally it runs on the AWS Config evaluation engine and detects the unprotected state right after a new resource appears, so gaps are revealed as soon as they occur rather than during an outage.
 

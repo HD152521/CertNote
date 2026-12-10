@@ -252,12 +252,12 @@ D) Cross-account access key 기반
 
 **문제 4.** Delegated Administrator 등록을 권장하는 핵심 이유는?
 
-A) 비용 절감
-B) Management Account의 일상 사용을 최소화해 침해 시 폭발 반경 축소 — AWS Well-Architected Security Pillar의 최우선 권고
+A) IAM 자동 회전 활성화
+B) 비용 절감
 C) 리전 확장 가능
-D) IAM 자동 회전 활성화
+D) Management Account의 일상 사용을 최소화해 침해 시 폭발 반경 축소 — AWS Well-Architected Security Pillar의 최우선 권고
 
-**정답: B**
+**정답: D**
 
 해설: Management Account는 모든 멤버 계정에 대한 절대 권한을 갖는 단일 위험점. 사람 로그인을 최소화하고 일상 운영을 Tooling/Security 계정에 위임하는 게 표준. 같은 패턴이 GuardDuty/Config/Security Hub/Access Analyzer에도 적용. Control Tower는 Audit/Log Archive 계정을 자동 Delegated Admin으로 설정해 이 패턴 강제. 2019년 root credential 분실 사고 같은 사례 방지.
 

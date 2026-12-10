@@ -218,12 +218,12 @@ Use the mock exam below to check your weak points in practice.
 
 **Question 1.** Which option correctly pairs the person who first developed the Linux kernel with the person who started the GNU Project?
 
-A) Linus Torvalds - Richard Stallman
-B) Richard Stallman - Linus Torvalds
-C) Ken Thompson - Dennis Ritchie
-D) Andrew Tanenbaum - Linus Torvalds
+A) Ken Thompson - Dennis Ritchie
+B) Andrew Tanenbaum - Linus Torvalds
+C) Richard Stallman - Linus Torvalds
+D) Linus Torvalds - Richard Stallman
 
-**Answer: A**
+**Answer: D**
 Explanation: The Linux kernel was started by Linus Torvalds in 1991, and the GNU Project by Richard Stallman in 1983. The two products combined to become GNU/Linux.
 
 ---
@@ -231,47 +231,47 @@ Explanation: The Linux kernel was started by Linus Torvalds in 1991, and the GNU
 **Question 2.** Which license lets commercial closed-source software link a library and use it without having to disclose its own source?
 
 A) GPL
-B) LGPL
-C) AGPL
-D) All copyleft licenses force disclosure
+B) AGPL
+C) All copyleft licenses force disclosure
+D) LGPL
 
-**Answer: B**
+**Answer: D**
 Explanation: The LGPL is a weak copyleft, and when a library is linked and used, it does not force the using side to disclose its source. The GPL forces disclosure even for derivative works.
 
 ---
 
 **Question 3.** In systemd, which target corresponds to GUI multi-user mode, and what is the equivalent SysV runlevel?
 
-A) multi-user.target - runlevel 3
+A) poweroff.target - runlevel 0
 B) rescue.target - runlevel 1
-C) graphical.target - runlevel 5
-D) poweroff.target - runlevel 0
+C) multi-user.target - runlevel 3
+D) graphical.target - runlevel 5
 
-**Answer: C**
+**Answer: D**
 Explanation: graphical.target is GUI multi-user mode and corresponds to SysV runlevel 5. Runlevel 3 is text multi-user (multi-user.target).
 
 ---
 
 **Question 4.** In the FHS, which statement about the meaning and purpose of the `/usr` directory is correct?
 
-A) It is where user home directories are gathered
-B) It stands for Unix System Resources, and static shareable data and applications are located there
-C) It is where logs, which are variable data, are stored
-D) It is a temporary file store that is deleted on reboot
+A) It is a temporary file store that is deleted on reboot
+B) It is where logs, which are variable data, are stored
+C) It is where user home directories are gathered
+D) It stands for Unix System Resources, and static shareable data and applications are located there
 
-**Answer: B**
+**Answer: D**
 Explanation: `/usr` is not "user" but stands for Unix System Resources, and secondary applications and static shareable data are located there. User homes are in `/home`, and variable data is in `/var`.
 
 ---
 
 **Question 5.** Which is the correct order of the Linux boot process?
 
-A) Kernel → BIOS/UEFI → bootloader → init/systemd
-B) BIOS/UEFI → bootloader (GRUB) → kernel → init/systemd
-C) Bootloader → BIOS/UEFI → kernel → init/systemd
-D) BIOS/UEFI → kernel → bootloader → init/systemd
+A) Bootloader → BIOS/UEFI → kernel → init/systemd
+B) BIOS/UEFI → kernel → bootloader → init/systemd
+C) Kernel → BIOS/UEFI → bootloader → init/systemd
+D) BIOS/UEFI → bootloader (GRUB) → kernel → init/systemd
 
-**Answer: B**
+**Answer: D**
 Explanation: After power is applied, BIOS/UEFI checks the hardware and loads the bootloader (GRUB); the bootloader loads the kernel and initramfs into memory, and then init/systemd, PID 1, runs and reaches the target.
 
 ---
@@ -279,23 +279,23 @@ Explanation: After power is applied, BIOS/UEFI checks the hardware and loads the
 **Question 6.** In a GRUB2 environment, what is the correct way to change the boot configuration?
 
 A) Edit `/boot/grub2/grub.cfg` directly
-B) Modify `/etc/default/grub` and then generate the configuration with `grub2-mkconfig`
+B) Change the runlevel in `/etc/inittab`
 C) Modify `/etc/fstab`
-D) Change the runlevel in `/etc/inittab`
+D) Modify `/etc/default/grub` and then generate the configuration with `grub2-mkconfig`
 
-**Answer: B**
+**Answer: D**
 Explanation: GRUB2's `grub.cfg` is an auto-generated file, so you don't edit it directly. The standard way is to edit `/etc/default/grub` and the like, then regenerate grub.cfg with `grub2-mkconfig`.
 
 ---
 
 **Question 7.** Which of the following filesystems has no journaling feature?
 
-A) ext3
-B) ext4
-C) ext2
-D) XFS
+A) ext4
+B) XFS
+C) ext3
+D) ext2
 
-**Answer: C**
+**Answer: D**
 Explanation: ext2 has no journaling. Journaling was added in ext3, ext4 added large-capacity and extended features, and XFS is also a journaling filesystem.
 
 ---
@@ -303,11 +303,11 @@ Explanation: ext2 has no journaling. Journaling was added in ext3, ext4 added la
 **Question 8.** Which standard directory holds system administration commands (mainly root-only)?
 
 A) `/bin`
-B) `/sbin`
+B) `/opt`
 C) `/etc`
-D) `/opt`
+D) `/sbin`
 
-**Answer: B**
+**Answer: D**
 Explanation: `/sbin` holds essential system administration commands (mainly for root). `/bin` holds essential commands that regular users also use, `/etc` holds configuration files, and `/opt` holds add-on packages.
 
 ---
@@ -315,23 +315,23 @@ Explanation: `/sbin` holds essential system administration commands (mainly for 
 **Question 9.** Which command changes the system's default boot target to text multi-user mode?
 
 A) `systemctl get-default multi-user.target`
-B) `systemctl set-default multi-user.target`
+B) `init multi-user.target`
 C) `runlevel 3`
-D) `init multi-user.target`
+D) `systemctl set-default multi-user.target`
 
-**Answer: B**
+**Answer: D**
 Explanation: Changing the default target is done with `systemctl set-default <target>`. `get-default` is for querying, and `runlevel` is the command to check the current runlevel.
 
 ---
 
 **Question 10.** Which statement about the wildcard `?` is correct?
 
-A) Any string of zero or more characters
-B) Any single character
-C) One character from within the brackets
-D) The home directory
+A) Any single character
+B) One character from within the brackets
+C) The home directory
+D) Any string of zero or more characters
 
-**Answer: B**
+**Answer: A**
 Explanation: `?` matches any single character. Zero or more is `*`, one character within brackets is `[]`, and the home directory is `~`.
 
 ---

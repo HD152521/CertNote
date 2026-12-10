@@ -205,12 +205,12 @@ D) CloudTrail
 
 **문제 4.** EMF 페이로드에서 `OrderId`를 `Dimensions`나 `Metrics`에 넣지 않고 최상위 필드로만 두는 이유는?
 
-A) 실수다 — 차원에 넣어야 한다
-B) 고카디널리티 식별자를 메트릭에서 빼 로그 필드로만 남겨 Logs Insights에서 검색 — 메트릭 카디널리티 폭발 방지
-C) 보안상 숨기려고
-D) 단위가 없어서
+A) 단위가 없어서
+B) 실수다 — 차원에 넣어야 한다
+C) 고카디널리티 식별자를 메트릭에서 빼 로그 필드로만 남겨 Logs Insights에서 검색 — 메트릭 카디널리티 폭발 방지
+D) 보안상 숨기려고
 
-**정답: B**
+**정답: C**
 
 해설: OrderId는 주문마다 고유한 고카디널리티 값이라 차원으로 넣으면 시계열이 무한정 늘어 비용이 폭발한다. EMF는 메트릭(저카디널리티 집계)과 로그(고카디널리티 상세)를 분리하는 설계라, OrderId를 최상위 필드로만 두어 메트릭은 만들지 않고 로그 필드로 보존해 Logs Insights에서 검색한다. 이것이 EMF 설계의 핵심 의도다.
 
@@ -244,12 +244,12 @@ D) Lambda 메모리 축소
 
 **문제 7.** Powertools for AWS Lambda가 데코레이터로 자동 제공하지 않는 것은?
 
-A) 구조화 JSON 로그 + correlation ID
-B) X-Ray 세그먼트와 메타데이터
-C) EMF 메트릭 + 콜드 스타트 메트릭
-D) IAM Role 자동 생성
+A) IAM Role 자동 생성
+B) EMF 메트릭 + 콜드 스타트 메트릭
+C) X-Ray 세그먼트와 메타데이터
+D) 구조화 JSON 로그 + correlation ID
 
-**정답: D**
+**정답: A**
 
 해설: Powertools는 `@logger.inject_lambda_context`(구조화 로그 + correlation ID), `@tracer.capture_lambda_handler`(X-Ray 세그먼트), `@metrics.log_metrics`(EMF 메트릭 + 콜드 스타트)를 데코레이터로 자동화한다. 그러나 IAM Role/정책은 인프라 권한이라 IaC(CloudFormation/CDK/Terraform)로 별도 설정해야 하며 Powertools가 만들어주지 않는다.
 

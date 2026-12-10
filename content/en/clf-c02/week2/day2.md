@@ -231,23 +231,23 @@ Tomorrow we move on to the neighborhood where these servers and storage live tog
 **Question 1.** You have a Linux-based workload where multiple EC2 instances must simultaneously access, read, and write the same files. Which storage is the best fit?
 
 A) EBS  
-B) EFS  
+B) Instance Store  
 C) S3 Glacier Deep Archive  
-D) Instance Store  
+D) EFS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: EFS is a file system that multiple EC2s can mount and share simultaneously, precisely matching the condition "multiple servers share the same files." EBS is by default a disk dedicated to one instance, and Glacier is for archives that aren't accessed often, unrelated to concurrent file sharing.
 
 ---
 
 **Question 2.** You want to store large-volume audit logs that a legal obligation requires you to keep for 7 years but that you almost never need to retrieve, as cheaply as possible. Which S3 storage class fits?
 
-A) S3 Standard  
-B) S3 Standard-IA  
-C) S3 Glacier Deep Archive  
+A) S3 Glacier Deep Archive  
+B) S3 Standard  
+C) S3 Standard-IA  
 D) S3 Intelligent-Tiering  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Glacier Deep Archive is the cheapest storage class in S3; retrieval takes several hours, but for "long-term retention that is almost never accessed" it's the most cost-effective. Standard is for frequently accessed data, so it's expensive; Standard-IA is for occasional access; and Intelligent-Tiering is the auto-tiering option for when you don't know the access pattern.
 
 ---

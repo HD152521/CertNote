@@ -224,33 +224,33 @@ In the next article, we look at the **six pillars of the Well-Architected Framew
 **Question 1.** Which of the following best describes the area AWS is responsible for in the Shared Responsibility Model?
 
 A) Security IN the cloud  
-B) Security OF the cloud  
+B) The customer's IAM permission configuration  
 C) The customer's data classification  
-D) The customer's IAM permission configuration  
+D) Security OF the cloud  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: AWS is responsible for security OF the cloud — data centers, hardware, and virtualization. Security IN the cloud, data classification, and IAM permission configuration are all areas of customer responsibility.
 
 ---
 
 **Question 2.** When operating an EC2 virtual server, which of the following is the customer's responsibility?
 
-A) Physical access control for the data center  
-B) Hypervisor (virtualization) security  
-C) Guest operating system (OS) security patching  
+A) Guest operating system (OS) security patching  
+B) Physical access control for the data center  
+C) Hypervisor (virtualization) security  
 D) Replacing server hardware  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: EC2 is IaaS where the customer manages the operating system directly, so guest OS patching is the customer's responsibility. Data center access control, hypervisor security, and hardware replacement are all infrastructure areas that AWS is responsible for.
 
 ---
 
 **Question 3.** No matter which AWS service you use, what always remains the customer's responsibility?
 
-A) Hardware maintenance  
+A) Global network infrastructure  
 B) Managing data and access permissions (IAM)  
-C) Data center cooling  
-D) Global network infrastructure  
+C) Hardware maintenance  
+D) Data center cooling  
 
 **Answer: B**  
 Explanation: Data and who can access it (IAM) are always the customer's responsibility regardless of the type of service. Hardware maintenance, data center cooling, and global network infrastructure are all areas AWS is responsible for.
@@ -259,10 +259,10 @@ Explanation: Data and who can access it (IAM) are always the customer's responsi
 
 **Question 4.** If you move the same workload from EC2 to a fully managed service like Lambda, how does the responsibility boundary change?
 
-A) The customer's responsibility increases  
+A) It does not change  
 B) The customer's responsibility decreases  
-C) It does not change  
-D) AWS's responsibility disappears  
+C) AWS's responsibility disappears  
+D) The customer's responsibility increases  
 
 **Answer: B**  
 Explanation: The more managed the service, the more AWS takes over things like operating system patching, so the customer's responsibility decreases. However, data and permissions still remain the customer's job, and AWS's responsibility does not disappear.
@@ -271,12 +271,12 @@ Explanation: The more managed the service, the more AWS takes over things like o
 
 **Question 5.** Which of the following is the customer's responsibility rather than AWS's?
 
-A) Configuring security groups (firewall rules)  
-B) The data center's fire alarm system  
+A) The data center's fire alarm system  
+B) Managing network cables between Regions  
 C) Security of the server virtualization layer  
-D) Managing network cables between Regions  
+D) Configuring security groups (firewall rules)  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Network access rules such as security groups are configured directly by the customer, so they are the customer's responsibility. Data center fire alarms, the virtualization layer's security, and inter-Region networking are all underlying infrastructure managed by AWS.
 
 ---

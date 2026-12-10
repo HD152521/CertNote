@@ -57,12 +57,12 @@
 
 **Question 1.** What is the core problem MCP is meant to solve?
 
-A) Raising the model's response speed  
-B) The growing number of integrations, because every app has to integrate with external systems in its own different way  
+A) The growing number of integrations, because every app has to integrate with external systems in its own different way  
+B) Increasing the size of the model's context window  
 C) The model hallucinating  
-D) Increasing the size of the model's context window  
+D) Raising the model's response speed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If each app builds its own integration with external systems, the number of integrations can grow as apps × systems. MCP standardizes the connection method into one, so that one server can be reused by many apps.
 
 ---
@@ -81,22 +81,22 @@ Explanation: The host is the application the user actually works in. A client in
 
 **Question 3.** Which best describes when "capability negotiation" happens and what it is for?
 
-A) At every moment the model generates an answer, to adjust response speed  
-B) When the connection between client and server starts, to confirm which features each supports  
-C) When the user logs out, to end the session  
+A) When the user logs out, to end the session  
+B) At every moment the model generates an answer, to adjust response speed  
+C) When the connection between client and server starts, to confirm which features each supports  
 D) When a tool call fails, to decide whether to retry  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Capability negotiation is the procedure in which, at the start of a connection, the client and server confirm which features (tools, resources, prompts, and so on) each supports.
 
 ---
 
 **Question 4.** Which best describes what happens when one host connects to several MCP servers?
 
-A) You must learn a completely different communication method for each server  
-B) The client communicates with every server in the same way (MCP)  
-C) It can connect to only one server at a time  
-D) The servers must communicate directly with each other  
+A) The servers must communicate directly with each other  
+B) It can connect to only one server at a time  
+C) You must learn a completely different communication method for each server  
+D) The client communicates with every server in the same way (MCP)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The core of MCP is the common protocol. The host's client communicates with each of the servers in the same way, so even as servers multiply, you don't need to learn a new connection method.

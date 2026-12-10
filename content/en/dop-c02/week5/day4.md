@@ -541,23 +541,23 @@ Explanation: QUEUED builds every commit in order (preserving a complete history)
 **Question 4.** What is the most important thing to watch out for when using the PARALLEL execution mode?
 
 A) Execution cost doubles  
-B) Conflicts occur when multiple executions try to modify the same prod resource (ECS service, CloudFormation stack) at the same time  
-C) IAM permissions are automatically restricted  
-D) Artifact storage capacity runs out  
+B) IAM permissions are automatically restricted  
+C) Artifact storage capacity runs out  
+D) Conflicts occur when multiple executions try to modify the same prod resource (ECS service, CloudFormation stack) at the same time  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In PARALLEL mode, if two executions try to update the same CloudFormation stack at the same time, the error "UPDATE_IN_PROGRESS: Another update is in progress" occurs. PARALLEL is safe only when each execution deploys to an independent target (for example, each PR gets a separate staging environment, with the PR number in the stack name). In environments with shared resources, use QUEUED or SUPERSEDED.
 
 ---
 
 **Question 5.** What problem does the self-mutating nature of CDK Pipelines actually solve?
 
-A) It automatically optimizes pipeline cost  
-B) When the pipeline definition code (CDK code) changes, the pipeline updates itself, so there is no need to manually change the pipeline structure in the console  
+A) When the pipeline definition code (CDK code) changes, the pipeline updates itself, so there is no need to manually change the pipeline structure in the console  
+B) It automatically optimizes pipeline cost  
 C) It automatically fixes security vulnerabilities  
 D) It detects CloudFormation stack drift  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Self-mutating means the pipeline code itself (CDK code) is managed through git commits, and those changes are automatically reflected in the actual pipeline. For example, if you add a new stage to the CDK code: git push → the existing pipeline runs → synth → updates its own CloudFormation stack → the pipeline re-runs with the new stage included. The key value is that changes to the pipeline structure go through the code review process.
 
 ---
@@ -565,11 +565,11 @@ Explanation: Self-mutating means the pipeline code itself (CDK code) is managed 
 **Question 6.** In a V2 pipeline, how do you automatically check the CloudWatch alarm state before entering a stage and skip the stage if it is in the ALARM state?
 
 A) Add a Lambda invoke action before the stage  
-B) Set the CloudWatch alarm rule provider in the stage beforeEntry condition and set the result to SKIP  
-C) A person checks the alarm state with a manual approval action and approves  
-D) Monitor the alarm state with an EventBridge rule and stop the pipeline  
+B) A person checks the alarm state with a manual approval action and approves  
+C) Monitor the alarm state with an EventBridge rule and stop the pipeline  
+D) Set the CloudWatch alarm rule provider in the stage beforeEntry condition and set the result to SKIP  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The combination of the V2 stage condition (`beforeEntry`) + the CloudWatch alarm rule provider is the exact implementation of this requirement. If set to SKIP, the stage is skipped when the alarm is in the ALARM state and the pipeline proceeds to the next stage (the pipeline is not stopped). If set to FAIL, the entire pipeline fails. The CloudWatch alarm rule provider is a simple way to check the alarm state directly without Lambda.
 
 ---

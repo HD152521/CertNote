@@ -345,12 +345,12 @@ Explanation: In SQS ESM, the Lambda service actively polls SQS (long polling up 
 
 **Question 2.** In Kinesis Data Streams ESM, what happens when one record keeps failing to process, and what is the fix?
 
-A) Only that record automatically moves to a DLQ  
-B) Lambda automatically skips that record and processes the next one  
-C) The entire shard is blocked and processing of new records stops — resolve with MaximumRetryAttempts and BisectBatchOnFunctionError  
+A) The entire shard is blocked and processing of new records stops — resolve with MaximumRetryAttempts and BisectBatchOnFunctionError  
+B) Only that record automatically moves to a DLQ  
+C) Lambda automatically skips that record and processes the next one  
 D) Kinesis automatically splits that shard  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Kinesis ESM by default keeps retrying a failed record to preserve ordering, which can block the entire shard. The fix is to limit the retry count with `MaximumRetryAttempts`, discard old records with `MaximumRecordAgeInSeconds`, and isolate the problem record via binary search with `BisectBatchOnFunctionError`. You can detect this situation when CloudWatch's `IteratorAge` metric continuously increases.
 
 ---
@@ -393,10 +393,10 @@ Explanation: Set `ReportBatchItemFailures` in `FunctionResponseTypes`, and if th
 
 **Question 6.** In DynamoDB Streams, which StreamViewType should you use to receive both the before and after data of a change in Lambda?
 
-A) KEYS_ONLY  
+A) NEW_AND_OLD_IMAGES  
 B) NEW_IMAGE  
-C) OLD_IMAGE  
-D) NEW_AND_OLD_IMAGES  
+C) KEYS_ONLY  
+D) OLD_IMAGE  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: `NEW_AND_OLD_IMAGES` includes both the previous state (OldImage) and the subsequent state (NewImage) of the changed item. This is used most in audit logging, change detection, and data synchronization scenarios. `KEYS_ONLY` delivers only the keys, `NEW_IMAGE` only the after, and `OLD_IMAGE` only the before. Cost varies with the view type because the stream data size differs.

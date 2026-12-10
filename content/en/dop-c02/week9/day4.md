@@ -211,11 +211,11 @@ In the next post we review the whole of Week 9 with scenarios. We'll see how SSM
 **Question 1.** The MySQL root password must be rotated automatically every 30 days. Existing applications must keep their connections during rotation. What is the core of the Secrets Manager rotation mechanism?
 
 A) Immediately update all applications with the new password → momentary connection loss
-B) A phased transition based on AWSCURRENT/AWSPENDING labels — during rotation the app connects with AWSCURRENT (the old password), and after rotation completes the AWSCURRENT label moves
-C) Temporarily block all connections during rotation
+B) Temporarily block all connections during rotation
+C) A phased transition based on AWSCURRENT/AWSPENDING labels — during rotation the app connects with AWSCURRENT (the old password), and after rotation completes the AWSCURRENT label moves
 D) Set the new password and have applications reconnect periodically
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The core of Secrets Manager rotation is the labels. During rotation, AWSCURRENT points to the old password and AWSPENDING points to the new one. Applications read only AWSCURRENT, so they keep connecting with the old password even during rotation. After rotation completes (the Lambda finish step), when the AWSCURRENT label moves to the new password version, the application reads the new password on its next restart. This is the key to zero-downtime replacement.
 

@@ -270,11 +270,11 @@ In the next post we move into multi-account strategy (Organizations, Control Tow
 **Question 1.** What is the mechanism by which one CodePipeline Stage's output is passed to the next Stage?
 
 A) HTTP POST request
-B) Zip file handoff via the S3 artifact bucket
-C) DynamoDB stream
-D) Kafka topic
+B) Kafka topic
+C) Zip file handoff via the S3 artifact bucket
+D) DynamoDB stream
 
-**Answer: B**
+**Answer: C**
 Explanation: Every CodePipeline artifact is **stored as a zip in an S3 bucket**, and the next Stage retrieves it with GetObject. This S3 is the "pipeline artifact bucket," encrypted with a KMS key. For a large monorepo, this S3 upload/download time can exceed the build time itself, so artifact size optimization matters. When the exam asks about the "artifact passing mechanism" or "cross-region pipelines," S3 + KMS is the key.
 
 ---
@@ -294,23 +294,23 @@ Explanation: CodeBuild **runs in an AWS-managed VPC by default**. To access inte
 **Question 3.** What is the biggest advantage of CloudWatch EMF (Embedded Metric Format)?
 
 A) Reduces Lambda cold starts
-B) Creates custom metrics from stdout output alone, cutting cost by eliminating separate API calls
+B) Stores metrics in DynamoDB
 C) Automatic integration with X-Ray
-D) Stores metrics in DynamoDB
+D) Creates custom metrics from stdout output alone, cutting cost by eliminating separate API calls
 
-**Answer: B**
+**Answer: D**
 Explanation: EMF is the mechanism by which CloudWatch automatically extracts metrics when you print a specific JSON format to stdout. With no separate PutMetricData API calls: ① cost savings (no per-metric API call charge) ② logs and metrics are aligned on the same timestamp, making debugging easier ③ prevents metric loss in short-lifecycle environments like Lambda/Fargate. When the exam keyword is "cost-efficient custom metrics from Lambda," EMF is the answer.
 
 ---
 
 **Question 4.** What is the typical flow of an automated recovery scenario combining SSM Automation with EventBridge?
 
-A) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
-B) Lambda → SSM Parameter Store → CloudWatch
-C) IAM Role → CodePipeline → CodeDeploy
-D) Route 53 → CloudFront → S3
+A) Lambda → SSM Parameter Store → CloudWatch
+B) Route 53 → CloudFront → S3
+C) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
+D) IAM Role → CodePipeline → CodeDeploy
 
-**Answer: A**
+**Answer: C**
 Explanation: The standard automated-recovery pattern: ① a CloudWatch Alarm detects a metric-based anomaly ② the alarm state change emits an event to EventBridge ③ an EventBridge rule matches and invokes an SSM Automation Runbook ④ the runbook automatically executes recovery procedures (EC2 restart, ASG scale-out, etc.) ⑤ results are reported to the ops team via SNS. Every step is defined as code (JSON/YAML) and lives in git. Almost all "automated remediation" exam scenarios follow this pattern.
 
 ---

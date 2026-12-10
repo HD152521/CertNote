@@ -225,11 +225,11 @@ VPC가 외부와 만나는 세 방식 — NAT Gateway, VPC Endpoint, PrivateLink
 **문제 1.** Private 서브넷의 EC2가 S3와 DynamoDB에 대량 데이터를 보내면서 NAT GW 비용이 폭증한다. 가장 적절한 해결책은?
 
 A) NAT GW 추가 증설
-B) Gateway Endpoint (S3/DDB 전용, 무료) 추가
-C) NAT Instance로 교체
+B) NAT Instance로 교체
+C) Gateway Endpoint (S3/DDB 전용, 무료) 추가
 D) VPN으로 우회
 
-**정답: B**
+**정답: C**
 
 해설: Gateway Endpoint는 S3와 DynamoDB만 지원하는 무료 옵션이다. 트래픽이 AWS 백본 내부로만 흐르므로 NAT GW를 우회 — 시간당 비용도, GB당 처리 비용도 0원. 대량 트래픽 환경에선 단 한 번의 endpoint 생성으로 월 수백·수천 달러가 절약되는 경우가 흔하다. NAT GW 증설은 같은 비용을 더 쓰는 것이고, NAT Instance는 운영 부담만 늘 뿐 NAT 자체 비용은 비슷하다. VPN은 S3 접근에 부적합. Gateway Endpoint는 정책(Endpoint Policy)으로 접근 가능 버킷 제한까지 가능해 보안도 강화된다.
 
@@ -237,12 +237,12 @@ D) VPN으로 우회
 
 **문제 2.** 사설 VPC(인터넷 차단)에서 SSM Session Manager를 사용하려 한다. 필요한 구성은?
 
-A) NAT GW 추가
-B) Interface Endpoint 3개: ssm, ssmmessages, ec2messages
-C) Gateway Endpoint 1개
-D) VPC Peering으로 다른 VPC 연결
+A) VPC Peering으로 다른 VPC 연결
+B) Gateway Endpoint 1개
+C) Interface Endpoint 3개: ssm, ssmmessages, ec2messages
+D) NAT GW 추가
 
-**정답: B**
+**정답: C**
 
 해설: SSM Session Manager는 세 채널을 모두 사용한다 — ssm(API 호출), ssmmessages(양방향 메시지), ec2messages(SSM Agent 통신). 세 endpoint 모두 Interface 타입(PrivateLink)으로 만들어야 Session이 정상 동작한다. ssm 하나만 만들고 Session이 안 열린다며 시간 보내는 게 흔한 함정. Gateway Endpoint는 S3/DDB만 지원하므로 SSM엔 불가. 사설 환경에서 CloudWatch Logs로 명령 출력을 보낸다면 logs endpoint도 추가, ECR 이미지 풀하면 ecr.api + ecr.dkr + S3 Gateway Endpoint도 추가 — 사설 환경의 endpoint 리스트는 보통 5-10개로 길어진다.
 
@@ -250,12 +250,12 @@ D) VPC Peering으로 다른 VPC 연결
 
 **문제 3.** Multi-AZ Private 서브넷의 외부 통신을 가용성 있게 구성하려면?
 
-A) 한 AZ에 NAT GW 1개 두고 모든 AZ가 공유
-B) AZ마다 NAT GW 하나씩, 각 AZ의 Private 라우팅 테이블이 자기 AZ의 NAT를 가리킴
-C) NAT Instance 한 대 + 수동 페일오버
+A) AZ마다 NAT GW 하나씩, 각 AZ의 Private 라우팅 테이블이 자기 AZ의 NAT를 가리킴
+B) NAT Instance 한 대 + 수동 페일오버
+C) 한 AZ에 NAT GW 1개 두고 모든 AZ가 공유
 D) Internet Gateway만으로 충분
 
-**정답: B**
+**정답: A**
 
 해설: NAT GW는 AZ에 종속된다. 한 AZ에만 두면 두 가지 문제 — ① 그 AZ가 죽으면 다른 AZ의 Private 인스턴스도 외부 통신 끊김(다중 AZ 원칙 위배), ② Cross-AZ 트래픽이 GB당 $0.01 추가 청구. AZ마다 NAT GW + 라우팅 테이블도 AZ별로 분리해서 자기 AZ NAT를 가리키게 하는 게 표준 — 가용성과 비용 둘 다 해결된다. 단일 NAT GW + Multi-AZ 라우팅은 가장 흔한 안티패턴이다.
 
@@ -263,12 +263,12 @@ D) Internet Gateway만으로 충분
 
 **문제 4.** B2B SaaS 회사가 고객 VPC에 인터넷 거치지 않고 서비스를 노출하려 한다. 고객사들의 VPC CIDR이 다양해서 일부는 자사 VPC와 겹친다. 어떤 기술?
 
-A) VPC Peering (CIDR 충돌이 문제)
-B) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
-C) Transit Gateway 공유
-D) Site-to-Site VPN per customer
+A) Site-to-Site VPN per customer
+B) VPC Peering (CIDR 충돌이 문제)
+C) AWS PrivateLink: NLB + Endpoint Service + Consumer Endpoint
+D) Transit Gateway 공유
 
-**정답: B**
+**정답: C**
 
 해설: PrivateLink가 정확한 사용 사례. ① CIDR 충돌 무관 — Consumer는 자기 사설 IP로 endpoint 호출, Provider의 CIDR을 알 필요 없음. ② 인터넷 노출 X — AWS 백본 내부로만 통신. ③ 고객별 화이트리스트(Allowed Principals)로 접근 통제. Snowflake, MongoDB Atlas, Confluent Cloud 모두 같은 패턴. VPC Peering은 CIDR 충돌 시 연결 불가, TGW도 마찬가지. VPN은 고객마다 별도 라우터 설정 협상이 필요해 SaaS 규모에선 비현실적.
 
@@ -276,12 +276,12 @@ D) Site-to-Site VPN per customer
 
 **문제 5.** NAT Instance를 만들었는데 외부 트래픽 전달이 안 된다. 가장 흔한 원인은?
 
-A) AMI가 손상됨
-B) Source/Destination Check가 활성화돼 있음 — 비활성화 필요
-C) Security Group 자체 차단
+A) Security Group 자체 차단
+B) AMI가 손상됨
+C) Source/Destination Check가 활성화돼 있음 — 비활성화 필요
 D) Public IP 미부여
 
-**정답: B**
+**정답: C**
 
 해설: NAT Instance의 클래식 함정. EC2의 기본 동작은 "자기 자신이 src/dst가 아닌 패킷은 거부"인데, NAT는 다른 인스턴스(Private 서브넷의 인스턴스)의 패킷을 자기를 거쳐 외부로 포워딩한다. 그래서 Source/Destination Check를 끄지 않으면 모든 NAT 패킷이 인스턴스 ENI에서 차단된다. `aws ec2 modify-instance-attribute --instance-id i-xxx --no-source-dest-check`로 비활성화. NAT GW는 AWS 관리형이라 이 설정이 내부적으로 처리돼 운영자가 신경 쓸 일이 없다.
 
@@ -290,11 +290,11 @@ D) Public IP 미부여
 **문제 6.** 회사 정책상 "VPC 내 EC2가 회사 소유 S3 버킷에만 접근하고, 외부 계정의 버킷에는 접근하지 못하게" 강제하려 한다. 어떤 도구?
 
 A) Security Group으로 S3 IP 제한
-B) Gateway Endpoint + Endpoint Policy로 `aws:PrincipalAccount` 또는 `s3:ResourceAccount` 조건 추가
-C) NAT GW Policy
-D) NACL에 S3 deny
+B) NAT GW Policy
+C) NACL에 S3 deny
+D) Gateway Endpoint + Endpoint Policy로 `aws:PrincipalAccount` 또는 `s3:ResourceAccount` 조건 추가
 
-**정답: B**
+**정답: D**
 
 해설: Endpoint Policy로 endpoint를 통한 API 호출에 추가 제약을 건다. `aws:PrincipalAccount=123456789012` 조건으로 우리 계정 자격증명 호출만 허용, 또는 `s3:ResourceAccount=123456789012`로 우리 계정 소유 리소스만 허용. SG는 IP 기반이라 S3 같은 동적 IP 서비스에 부적합. NAT GW엔 Policy 개념이 없다. NACL의 IP deny도 S3엔 비실용. Endpoint Policy는 IAM Policy 위에 얹는 추가 제약이라 "IAM에 권한이 있어도 endpoint 정책에 부합해야 통과" — 데이터 유출 방지의 강력한 안전망이다.
 
@@ -302,12 +302,12 @@ D) NACL에 S3 deny
 
 **문제 7.** ECR에서 컨테이너 이미지를 풀하면서 NAT GW 비용이 폭증한다. 가장 완전한 해결책은?
 
-A) ECR Interface Endpoint만 추가
-B) ECR Interface Endpoint(`ecr.api`, `ecr.dkr`) **+ S3 Gateway Endpoint** 둘 다 추가
-C) NAT GW를 더 큰 대역폭으로 교체
-D) ECS Fargate로 전환
+A) ECR Interface Endpoint(`ecr.api`, `ecr.dkr`) **+ S3 Gateway Endpoint** 둘 다 추가
+B) ECS Fargate로 전환
+C) ECR Interface Endpoint만 추가
+D) NAT GW를 더 큰 대역폭으로 교체
 
-**정답: B**
+**정답: A**
 
 해설: ECR의 이미지 풀은 두 부분으로 나뉜다 — manifest는 ECR API(`ecr.api`)로, 실제 이미지 레이어 데이터는 **S3**에서 다운로드된다. ECR Interface Endpoint만 만들고 S3 Gateway Endpoint를 안 만들면 manifest는 우회되지만 실제 레이어 트래픽(대부분의 바이트)은 여전히 NAT GW를 거친다. AWS 공식 문서에 "ECR Endpoint를 쓰려면 S3 Endpoint도 필요"라고 명시돼 있는데 자주 놓친다. 컨테이너 환경에서 NAT GW 비용 절감 시 가장 큰 효과가 나는 조합 중 하나.
 

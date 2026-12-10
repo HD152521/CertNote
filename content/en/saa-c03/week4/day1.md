@@ -335,12 +335,12 @@ Explanation: In Compliance Mode, no one — including the root account — can d
 
 **Question 5.** A company replicates data from its Seoul (ap-northeast-2) region S3 bucket to Tokyo (ap-northeast-1) for DR. It needs a guarantee that "99.99% of objects are replicated within 15 minutes." Which feature should it enable?
 
-A) S3 Transfer Acceleration
-B) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
-C) S3 CRR + S3 Inventory
-D) S3 CRR + CloudFront
+A) S3 CRR + S3 Inventory
+B) S3 Transfer Acceleration
+C) S3 CRR + CloudFront
+D) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
 
-**Answer: B**
+**Answer: D**
 Explanation: CRR is the cross-region replication feature, and RTC (Replication Time Control) adds an SLA to replicate 99.99% of objects within 15 minutes. Enabling RTC also lets you monitor replication progress in CloudWatch. Transfer Acceleration is for accelerating uploads. S3 Inventory is a report listing objects in a bucket. CloudFront is a CDN and is unrelated to replication.
 
 ---

@@ -142,12 +142,12 @@ Explanation: KMS call-cost reduction is solved with **S3 Bucket Keys**, which re
 
 **Question 4.** A security team wants to detect, respectively, (1) whether EC2 has unpatched CVEs, (2) whether someone is abnormally communicating for cryptomining, and (3) whether S3 contains PII like national-ID numbers. What is the correct combination of services?
 
-A) (1) GuardDuty (2) Inspector (3) Config
-B) (1) Inspector (2) GuardDuty (3) Macie
-C) (1) Macie (2) Inspector (3) GuardDuty
-D) (1) Config (2) Macie (3) Inspector
+A) (1) Inspector (2) GuardDuty (3) Macie
+B) (1) GuardDuty (2) Inspector (3) Config
+C) (1) Config (2) Macie (3) Inspector
+D) (1) Macie (2) Inspector (3) GuardDuty
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The three detection services have cleanly divided roles — **Inspector** scans EC2/container OS and software **vulnerabilities (CVEs)**, **GuardDuty** ML-analyzes logs to detect **threat behavior** like cryptomining and malicious-IP communication, and **Macie** auto-classifies **PII** in S3. Confusing these three is Domain 1's biggest trap. Keyword matching: "CVE/patch" → Inspector, "abnormal behavior/mining/malicious IP" → GuardDuty, "sensitive data/PII" → Macie. All three only detect; blocking must be wired via EventBridge + Lambda.
 

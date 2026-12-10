@@ -355,12 +355,12 @@ aws cloudwatch get-metric-statistics \
 
 **문제 1.** 웹 애플리케이션의 세션 데이터를 저장하고, 사용자가 로그인한 서버 외 다른 서버에서도 세션을 읽어야 하는 Stateless 아키텍처를 구현하려고 한다. 가장 적합한 서비스는?
 
-A) ElastiCache Memcached — 단순 캐시이므로 빠르다
-B) ElastiCache Redis — 복제와 HA를 지원하며 세션 스토어로 이상적이다
+A) DynamoDB — NoSQL로 세션을 저장한다
+B) ElastiCache Memcached — 단순 캐시이므로 빠르다
 C) RDS MySQL — 관계형 DB로 세션을 영속화한다
-D) DynamoDB — NoSQL로 세션을 저장한다
+D) ElastiCache Redis — 복제와 HA를 지원하며 세션 스토어로 이상적이다
 
-**정답: B**
+**정답: D**
 
 해설: 세션 스토어에는 ElastiCache Redis가 표준 답이다. 빠른 읽기/쓰기(마이크로초~밀리초), Multi-AZ HA, TTL로 세션 만료 자동화, 여러 애플리케이션 서버가 동시에 접근 가능한 구조가 모두 갖춰져 있다. Memcached는 복제와 HA가 없어서 세션 스토어로 부적합(노드 장애 시 모든 세션 손실 = 사용자 강제 로그아웃). RDS는 과도하게 무겁고 연결 수 제한이 있다. DynamoDB도 기술적으로 가능하지만 TTL과 성능 면에서 Redis만큼 자연스럽지 않다.
 
@@ -394,12 +394,12 @@ D) Cluster Mode Enabled는 Memcached와 동일한 기능을 제공한다
 
 **문제 4.** 소셜 네트워크 서비스에서 "A의 친구의 친구 중 B와 연결된 사람"과 같은 다단계 관계 쿼리가 빈번하다. 가장 적합한 데이터베이스는?
 
-A) DynamoDB (GSI로 관계 구현)
-B) RDS Aurora (JOIN으로 관계 탐색)
-C) Amazon Neptune (그래프 DB)
-D) OpenSearch (관계 문서 인덱싱)
+A) RDS Aurora (JOIN으로 관계 탐색)
+B) DynamoDB (GSI로 관계 구현)
+C) OpenSearch (관계 문서 인덱싱)
+D) Amazon Neptune (그래프 DB)
 
-**정답: C**
+**정답: D**
 
 해설: 다단계 관계 탐색(Graph Traversal)은 그래프 데이터베이스인 Neptune의 전형적 사용 사례다. Neptune은 Gremlin(Property Graph)과 SPARQL(RDF) 쿼리 언어로 "친구의 친구", "N단계 관계", "최단 경로" 등을 효율적으로 처리한다. RDS에서 JOIN으로 구현하면 단계가 늘어날수록 성능이 지수적으로 나빠진다. DynamoDB GSI로 관계를 구현하면 1단계 관계까지는 가능하지만 다단계는 비효율적이다. OpenSearch는 검색 엔진으로 관계 탐색에 부적합하다.
 

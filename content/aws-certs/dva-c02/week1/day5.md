@@ -176,12 +176,12 @@ D) IAM User의 콘솔 로그인 password — 자격증명 복구를 위해 함�
 
 **문제 5.** 한 회사가 SCP로 "us-east-1과 ap-northeast-2만 허용"을 설정했다. IAM User에는 `AdministratorAccess`가 있다. 이 User가 eu-west-1에서 EC2를 시작하려 한다. 결과는?
 
-A) Identity-based의 AdministratorAccess가 명시적 Allow라 Organizations SCP의 region 제한보다 우선해 허용
-B) SCP의 Deny가 우선해 거부
+A) SCP의 Deny가 우선해 거부
+B) `aws:RequestedRegion` 위반은 soft warning이라 콘솔에 경고 배너만 뜨고 인스턴스는 생성됨
 C) SCP는 콘솔 region selector만 비활성화하므로 CLI나 SDK로는 eu-west-1 EC2를 정상 시작 가능
-D) `aws:RequestedRegion` 위반은 soft warning이라 콘솔에 경고 배너만 뜨고 인스턴스는 생성됨
+D) Identity-based의 AdministratorAccess가 명시적 Allow라 Organizations SCP의 region 제한보다 우선해 허용
 
-**정답: B**
+**정답: A**
 해설: SCP는 Organizations 수준의 절대 상한선이다. Identity-based의 Allow가 아무리 넓어도 SCP가 막으면 거부. `aws:RequestedRegion` 조건으로 비승인 리전 차단은 회사 전체 가드레일의 표준 패턴. 단 IAM, CloudFront, Route 53, Support 같은 글로벌 서비스에는 영향을 주지 않도록 예외 처리가 필요하다(SCP의 NotAction으로 제외).
 
 ---
@@ -248,12 +248,12 @@ D) 모든 cross-account 액션이 CloudTrail로 자동 차단·감사되어 사�
 
 **문제 11.** Lambda 함수가 `LimitExceededException`을 받았다. SDK의 default retry 동작은?
 
-A) 스로틀링류 에러는 멱등성이 보장되지 않아 retry 없이 1회 시도 후 즉시 예외를 전파
-B) Standard retry mode로 3번 추가 시도 + exponential backoff with jitter
-C) `LimitExceededException`은 회복 가능 에러로 분류돼 성공할 때까지 backoff 없이 무한 재시도
-D) 호출 리전이 throttle되면 SDK가 동일 파티션의 다른 리전 엔드포인트로 자동 페일오버해 재시도
+A) 호출 리전이 throttle되면 SDK가 동일 파티션의 다른 리전 엔드포인트로 자동 페일오버해 재시도
+B) `LimitExceededException`은 회복 가능 에러로 분류돼 성공할 때까지 backoff 없이 무한 재시도
+C) 스로틀링류 에러는 멱등성이 보장되지 않아 retry 없이 1회 시도 후 즉시 예외를 전파
+D) Standard retry mode로 3번 추가 시도 + exponential backoff with jitter
 
-**정답: B**
+**정답: D**
 해설: AWS SDK의 기본 retry mode는 standard로 총 4번 시도(첫 호출 + 3번 retry). 각 retry는 0~1초, 0~2초, 0~4초의 무작위 backoff(jitter). LimitExceededException은 throttling류라 retry로 회복될 수 있다. Lambda 함수가 timeout에 가깝다면 max attempts를 환경변수로 줄이는 게 안전. 무한 재시도는 thundering herd를 만들어 서버를 더 죽인다.
 
 ---

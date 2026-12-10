@@ -326,11 +326,11 @@ cache:
 **문제 1.** CodeBuild VPC 모드에서 빌드가 "ENI creation failed" 오류로 실패한다. 원인으로 가장 가능성 높은 것은?
 
 A) buildspec.yml 문법 오류
-B) Service Role에 `ec2:CreateNetworkInterface` 권한 누락
-C) 잘못된 runtime-version 지정
-D) ARM 이미지를 x86 compute type으로 실행
+B) 잘못된 runtime-version 지정
+C) ARM 이미지를 x86 compute type으로 실행
+D) Service Role에 `ec2:CreateNetworkInterface` 권한 누락
 
-**정답: B**
+**정답: D**
 해설: VPC 모드에서 CodeBuild는 빌드 시작 시 지정된 서브넷에 ENI를 생성한다. 이를 위해 Service Role에 `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, `ec2:DeleteNetworkInterface` 등 EC2 네트워크 관련 권한이 필요하다. 이 권한이 없으면 ENI 생성 단계에서 실패한다.
 
 ---
@@ -349,12 +349,12 @@ D) Internet Gateway를 직접 Private 서브넷 라우팅 테이블에 추가
 
 **문제 3.** 커스텀 ECR 이미지를 빌드 환경으로 사용할 때 `imagePullCredentialsType=SERVICE_ROLE`을 설정하는 이유는?
 
-A) Docker Hub 인증을 위해
-B) CodeBuild Service Role의 ECR 권한으로 이미지를 pull하기 위해 (같은 계정 또는 Cross-account ECR)
-C) ARM 이미지를 x86에서 실행하기 위해
-D) privilegedMode를 활성화하기 위해
+A) privilegedMode를 활성화하기 위해
+B) ARM 이미지를 x86에서 실행하기 위해
+C) Docker Hub 인증을 위해
+D) CodeBuild Service Role의 ECR 권한으로 이미지를 pull하기 위해 (같은 계정 또는 Cross-account ECR)
 
-**정답: B**
+**정답: D**
 해설: `SERVICE_ROLE`은 CodeBuild가 Service Role의 IAM 권한으로 ECR에서 이미지를 pull한다. Service Role에 `ecr:GetAuthorizationToken`과 `ecr:BatchGetImage` 권한이 있어야 한다. Cross-account ECR을 사용하는 경우 이미지가 있는 계정의 ECR Repository Policy에서도 빌드 계정 Role을 허용해야 한다.
 
 ---
@@ -374,11 +374,11 @@ D) Lambda Function으로 arm64 빌드 위임
 **문제 5.** S3 Gateway Endpoint를 VPC에 추가하는 가장 중요한 이유는?
 
 A) S3 데이터 암호화를 활성화하기 위해
-B) 무료로 S3 트래픽을 NAT 없이 AWS 내부망으로 라우팅해 NAT 비용을 절감하기 위해
-C) S3 버킷을 Public으로 만들기 위해
-D) Cross-region 복제를 활성화하기 위해
+B) S3 버킷을 Public으로 만들기 위해
+C) Cross-region 복제를 활성화하기 위해
+D) 무료로 S3 트래픽을 NAT 없이 AWS 내부망으로 라우팅해 NAT 비용을 절감하기 위해
 
-**정답: B**
+**정답: D**
 해설: S3 Gateway Endpoint는 유일한 무료 VPC Endpoint 타입이다. 이를 사용하면 VPC 내에서 S3로 가는 트래픽이 NAT Gateway를 거치지 않아 NAT 데이터 전송 비용이 절감된다. CodeBuild가 S3에서 빌드 캐시와 아티팩트를 자주 읽고 쓰므로 효과가 크다.
 
 ---

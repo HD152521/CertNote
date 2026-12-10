@@ -252,10 +252,10 @@ D) CloudTrail로 패킷 추적
 
 **문제 7.** SG ID 참조와 CIDR 참조의 차이는?
 
-A) SG ID 참조는 같은 VPC·Peered VPC 안에서만 작동
-B) CIDR 참조가 더 빠르다
-C) 차이 없음
-D) SG ID 참조는 inbound에만 가능
+A) 차이 없음
+B) SG ID 참조는 inbound에만 가능
+C) CIDR 참조가 더 빠르다
+D) SG ID 참조는 같은 VPC·Peered VPC 안에서만 작동
 
-**정답: A**
+**정답: D**
 해설: SG ID 참조는 같은 리전 같은 VPC 또는 Peered VPC 안에서 작동. TGW를 거치는 경우 일부 제약 있음. CIDR보다 운영 부담이 적은 이유는 IP가 바뀌어도 SG가 동일하면 규칙이 자동 적용되기 때문. 3-tier 아키텍처의 표준 패턴.

@@ -71,8 +71,8 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 When a PR is merged, the main branch requires at least 2 senior approvals + a passing security analysis + passing unit tests. In a CodeCommit environment, what is the most appropriate configuration?
 
 A) An Approval Rule Template specifying 2 members of the senior group + an EventBridge trigger for CodeBuild (security SAST + unit tests) + the status results posted as PR comments
-B) A Lambda that does a manual check every time
-C) Slack notifications only
+B) Slack notifications only
+C) A Lambda that does a manual check every time
 D) The operations team merges manually every day
 
 **Answer: A**
@@ -132,12 +132,12 @@ Explanation: The maximum lifetime of a CodeArtifact authentication token is **12
 **Question 4.**
 A company wants "builds to remain reproducible even if external npm packages are deleted or changed." What is the most appropriate configuration?
 
-A) Check in `package-lock.json` + a CodeArtifact Upstream caching npmjs + periodic cache verification + keep build artifacts in S3
-B) Download the latest packages every time
-C) Back up manually to S3
-D) Monitoring only with Snyk
+A) Download the latest packages every time
+B) Monitoring only with Snyk
+C) Check in `package-lock.json` + a CodeArtifact Upstream caching npmjs + periodic cache verification + keep build artifacts in S3
+D) Back up manually to S3
 
-**Answer: A**
+**Answer: C**
 Explanation: The three axes of build reproducibility are (1) a **lock file** (pinning exact versions), (2) an **Upstream cache** (protection against external deletion), and (3) **verification** (periodic hash comparison). The 2016 `left-pad` incident (an 11-line npm package was unpublished, breaking the builds of thousands of projects such as React and Babel) is the defining case for this pattern. After that incident npm tightened its unpublish policy (allowed only within 72 hours and with 25 or fewer downloads), but you still cannot trust external dependencies 100%.
 
 > In March 2022, the maintainer of the `node-ipc` package planted code that deletes files for Russian and Belarusian IPs (protestware). Even with a lock file, a new minor version was installed automatically and affected users. The lesson: **a lock file must also be put through regular dependency scanning (Snyk/Dependabot) to be safe.**
@@ -194,8 +194,8 @@ Explanation: Layered defense is the answer. (1) **IDE/Local**: git-secrets block
 
 A) A CodeArtifact private namespace + going through a single Upstream + a lock file + separated publish permission (only the build bot publishes) + a dependency blocking policy (`allow-publish: my-org-only`)
 B) Block the external npmjs
-C) Block the internet
-D) Verify the build manually every time
+C) Verify the build manually every time
+D) Block the internet
 
 **Answer: A**
 Explanation: This is the right defense against a **Dependency Confusion** attack (Alex Birsan, 2021). Birsan breached 35 companies, including Apple, Microsoft, Tesla, and PayPal, with the same technique and received \$130,000 in bug bounties. The core mechanism is that "if a private package's name exists publicly under the same name at a higher version, the package manager prefers the public one."
@@ -245,11 +245,11 @@ A (reverse order) starts from the stage with the most expensive incident cost, C
 A company wants to introduce container image signature verification on EKS. Between AWS Signer for Containers and cosign (Sigstore), which is the better choice for an enterprise environment, and why?
 
 A) cosign, because it is free
-B) AWS Signer: KMS-backed key management, unified IAM, native to EKS admission webhooks through Notation/ratify, and integrated with AWS Organizations governance
+B) AWS Signer, because it is faster
 C) cosign, because OIDC keyless is stronger
-D) AWS Signer, because it is faster
+D) AWS Signer: KMS-backed key management, unified IAM, native to EKS admission webhooks through Notation/ratify, and integrated with AWS Organizations governance
 
-**Answer: B**
+**Answer: D**
 Explanation: The core requirements in an enterprise environment are (1) **unified key management** (KMS), (2) **governance integration** (Organizations, SCP), (3) **audit trail** (CloudTrail), and (4) **IAM permission consistency**. AWS Signer satisfies all of them. cosign keyless is strong in OSS projects, but in an enterprise its drawbacks are (1) an external dependency on Fulcio/Rekor, (2) the burden of managing the OIDC provider trust chain, and (3) being separate from AWS governance.
 
 ```bash

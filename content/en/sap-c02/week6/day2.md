@@ -401,12 +401,12 @@ Explanation: MGN captures every block write with an OS kernel-level I/O intercep
 
 **Question 2.** You are migrating a server with a 500GB disk using MGN. After Initial Sync completed, it entered the "Stalled" state. What is the most likely cause?
 
-A) The MGN service is down
-B) Insufficient network bandwidth or a problem with the Replication Server (Staging EC2)
+A) Insufficient network bandwidth or a problem with the Replication Server (Staging EC2)
+B) The MGN service is down
 C) 500GB exceeds the maximum size MGN supports
 D) The Agent is updating automatically
 
-**Answer: B**
+**Answer: A**
 Explanation: The "Stalled" state occurs when replication Lag has grown severely or there is a problem with the connection to the Replication Server. The most common causes are network bandwidth saturation (the source does a lot of writes but the transfer cannot keep up) or a problem with the Staging Replication Server (t3.small). Fix: check the Replication Server logs in the MGN console and, if necessary, replace it with a larger Replication Server type. MGN has no maximum disk size limit (per the AWS documentation, even 16TB or more is supported).
 
 ---
@@ -425,24 +425,24 @@ Explanation: Test Cutover boots a test EC2 from the Staging data without stoppin
 
 **Question 4.** Between DRS and MGN, which service fits the requirement "quickly recover on AWS when an on-premises server fails, and return the service to on-premises when the source recovers"?
 
-A) MGN (migration tool)
-B) DRS (Elastic Disaster Recovery, Failback supported)
-C) AWS Backup + Cross-Region Copy
-D) CloudEndure Migration
+A) CloudEndure Migration
+B) AWS Backup + Cross-Region Copy
+C) MGN (migration tool)
+D) DRS (Elastic Disaster Recovery, Failback supported)
 
-**Answer: B**
+**Answer: D**
 Explanation: The key keyword is "Failback" — serving from AWS after a failure and returning to on-premises when the source recovers. DRS natively supports Failback. DR failover → operate on AWS → source recovers → DRS Failback replication (AWS→on-prem) → Failback Cutover → operate on-prem again. MGN is a one-way migration, so it has no concept of Failback. CloudEndure Migration has been replaced by MGN.
 
 ---
 
 **Question 5.** In a large migration (800 servers), you want to automatically manage dependency order between Waves and automate each Wave's Test Launch → manual approval → Cutover. Which service do you use?
 
-A) AWS Step Functions
-B) AWS Migration Hub Orchestrator
+A) AWS Systems Manager State Manager
+B) AWS Step Functions
 C) AWS EventBridge Scheduler
-D) AWS Systems Manager State Manager
+D) AWS Migration Hub Orchestrator
 
-**Answer: B**
+**Answer: D**
 Explanation: Migration Hub Orchestrator is a workflow automation service specialized for migration. You can build workflows covering Wave definitions, MGN Test Launch/Cutover API calls, manual approval gates, post-migration validation, and even the DNS switch. It could also be implemented with Step Functions, but without migration plugin integration (MGN, DMS, ADS linkage), you would have to code every API call yourself. The Orchestrator includes migration-specialized plugins and a dashboard.
 
 ---

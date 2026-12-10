@@ -446,11 +446,11 @@ D) SCP를 자동으로 적용한다
 **문제 3.** 멀티 리전 CodePipeline에서 각 리전에 별도 Artifact S3 버킷과 KMS 키가 필요한 이유는?
 
 A) 비용 분산을 위해  
-B) KMS 키는 리전 범위 서비스이므로 다른 리전의 KMS 키로 암호화된 Artifact를 복호화할 수 없다  
-C) S3 버킷은 글로벌이라서 필요 없지만 KMS는 리전별로 필요하다  
+B) S3 버킷은 글로벌이라서 필요 없지만 KMS는 리전별로 필요하다  
+C) KMS 키는 리전 범위 서비스이므로 다른 리전의 KMS 키로 암호화된 Artifact를 복호화할 수 없다  
 D) CodePipeline 서비스 제한으로 단일 S3 버킷은 여러 리전에서 사용 불가  
 
-**정답: B**  
+**정답: C**  
 해설: KMS 키는 리전 범위 서비스다. 서울(ap-northeast-2) KMS 키로 암호화한 Artifact는 반드시 서울 KMS 키로만 복호화할 수 있다. 버지니아(us-east-1)의 CodeBuild가 서울 S3의 Artifact를 가져와도 복호화 API 호출은 서울 KMS 엔드포인트에 해야 한다. 이 레이턴시와 비용을 피하려면 각 리전에 S3 버킷과 KMS 키를 두는 것이 표준이다. S3는 리전 서비스지만 Cross-Region 읽기는 가능하다—그래서 기술적으로는 단일 S3 버킷도 가능하지만 KMS 레이턴시 문제로 각 리전 버킷을 권장한다.
 
 ---
@@ -470,11 +470,11 @@ D) S3 버킷을 팀별로 분리한다
 **문제 5.** CloudFormation 스택에서 명시적 이름이 있는 IAM Role을 생성하려 한다. CodePipeline Action Configuration에 추가해야 하는 설정은?
 
 A) `Capabilities: CAPABILITY_IAM`  
-B) `Capabilities: CAPABILITY_NAMED_IAM`  
-C) `Capabilities: CAPABILITY_AUTO_EXPAND`  
-D) 별도 설정 불필요  
+B) 별도 설정 불필요  
+C) `Capabilities: CAPABILITY_NAMED_IAM`  
+D) `Capabilities: CAPABILITY_AUTO_EXPAND`  
 
-**정답: B**  
+**정답: C**  
 해설: CloudFormation이 명시적 이름이 있는 IAM 리소스(예: `RoleName: MySpecificRole`)를 생성할 때는 `CAPABILITY_NAMED_IAM`이 필요하다. 이름이 없는(자동 생성 이름) IAM 리소스는 `CAPABILITY_IAM`만으로 충분하다. `CAPABILITY_AUTO_EXPAND`는 nested stack이나 SAM Transform을 사용할 때 필요하다. 이 Capability를 누락하면 `InsufficientCapabilitiesException`이 발생하고 스택 배포가 실패한다. 실무에서는 보통 `CAPABILITY_IAM,CAPABILITY_NAMED_IAM`을 모두 넣어 둔다.
 
 ---
@@ -493,10 +493,10 @@ D) aws:RequestedRegion
 
 **문제 7.** CloudFormation StackSet의 `MaxConcurrentPercentage: 50`과 `FailureTolerancePercentage: 20`이 100개 계정에 적용될 때의 동작은?
 
-A) 전체를 50개씩 두 번 배포하고, 실패 계정이 20%를 초과하면 즉시 전체 중단한다  
-B) 동시 배포 상한을 50개 계정으로 두고, 최대 20개 계정이 실패해도 나머지 계정에 계속 배포한다  
-C) 20개 계정에 먼저 배포 후 50개로 확대한다  
-D) 50개 완료 시 수동 승인을 요청한다  
+A) 20개 계정에 먼저 배포 후 50개로 확대한다  
+B) 50개 완료 시 수동 승인을 요청한다  
+C) 전체를 50개씩 두 번 배포하고, 실패 계정이 20%를 초과하면 즉시 전체 중단한다  
+D) 동시 배포 상한을 50개 계정으로 두고, 최대 20개 계정이 실패해도 나머지 계정에 계속 배포한다  
 
-**정답: B**  
+**정답: D**  
 해설: MaxConcurrentPercentage는 동시에 배포하는 계정의 비율(속도 제어), FailureTolerancePercentage는 얼마나 많은 계정이 실패해도 계속 진행할지의 허용치(안정성 제어)다. 100개 계정에서: 동시 배포 상한은 50개, 20개 계정(20%)이 실패해도 나머지 계정에 계속 배포, 21개 계정이 실패하면 배포를 중단하고 실패로 표시. MaxConcurrentPercentage는 "얼마나 빠르게", FailureTolerancePercentage는 "얼마나 관대하게"를 제어한다. 다만 완전히 독립적이지는 않다 — 기본 `STRICT_FAILURE_TOLERANCE` 모드에서는 실제 동시성이 허용 실패 수 + 1(21개)로 제한되고, `SOFT_FAILURE_TOLERANCE`여야 설정한 50개까지 동시에 진행한다.

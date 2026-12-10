@@ -330,10 +330,10 @@ CloudWatch Agent is not a tool to install and forget. It's the core of a complet
 
 **Question 1.** You want to monitor memory utilization on EC2 instances with a CloudWatch alarm. What should you do first?
 
-A) In the CloudWatch console, create an alarm on the `MemoryUtilization` metric in the `AWS/EC2` namespace
-B) Enable EC2 Detailed Monitoring
+A) Recreate the instance with CloudFormation
+B) In the CloudWatch console, create an alarm on the `MemoryUtilization` metric in the `AWS/EC2` namespace
 C) Install the CloudWatch Agent, configure the `mem` plugin, and publish the metric to a custom namespace
-D) Recreate the instance with CloudFormation
+D) Enable EC2 Detailed Monitoring
 
 **Answer: C**
 Explanation: Memory is not among the EC2 default metrics, because the hypervisor cannot see the memory state inside the guest OS. You must install the CloudWatch Agent and add a `mem` section to the configuration file for the `mem_used_percent` metric to be published to the `CWAgent` (or a custom) namespace. Detailed Monitoring only reduces the collection interval of default metrics such as CPU from 5 minutes to 1 minute.
@@ -354,24 +354,24 @@ Explanation: A State Manager Association implements "continuous desired state en
 
 **Question 3.** What is the simplest way to publish custom business metrics (order count, processing time) from a Node.js application to CloudWatch?
 
-A) Call the AWS SDK PutMetricData directly in code
-B) Use the CloudWatch Agent's StatsD listener and send metrics over UDP 8125
-C) Write logs to CloudWatch Logs and extract metrics with a Metric Filter
+A) Write logs to CloudWatch Logs and extract metrics with a Metric Filter
+B) Call the AWS SDK PutMetricData directly in code
+C) Use the CloudWatch Agent's StatsD listener and send metrics over UDP 8125
 D) Relay to CloudWatch through Lambda
 
-**Answer: B**
+**Answer: C**
 Explanation: StatsD is a lightweight protocol that sends metrics over UDP. With the `statsd` npm package, a single line such as `c.incr('orders.created')` is enough. The CloudWatch Agent listens on port 8125 and publishes to CloudWatch. The AWS SDK PutMetricData is also possible, but it is an HTTP API call, so it has overhead and requires separate error handling. Because StatsD uses UDP, a failure does not affect the application.
 
 ---
 
 **Question 4.** The CloudWatch Agent is installed, but the metrics do not appear in CloudWatch. What is the first thing to check when troubleshooting?
 
-A) Check that the Agent version is the latest
-B) Check that the EC2 instance Role has `CloudWatchAgentServerPolicy` attached
-C) Check the instance OS type
+A) Check the instance OS type
+B) Check that the Agent version is the latest
+C) Check that the EC2 instance Role has `CloudWatchAgentServerPolicy` attached
 D) Check the CloudWatch service status
 
-**Answer: B**
+**Answer: C**
 Explanation: Missing IAM permissions is the most common cause. For the Agent to call `cloudwatch:PutMetricData`, the Role needs `CloudWatchAgentServerPolicy`. Without the permission, `AccessDeniedException` appears in the Agent log. Troubleshooting order: IAM → Agent status (`agent-ctl -a status`) → Agent log (`/opt/aws/amazon-cloudwatch-agent/logs/`) → time synchronization → network (VPC Endpoint or NAT GW).
 
 ---
@@ -379,21 +379,21 @@ Explanation: Missing IAM permissions is the most common cause. For the Agent to 
 **Question 5.** How can you monitor the nginx process with the procstat plugin and prevent exceeding the file descriptor limit?
 
 A) Monitor the EC2 default metric `DiskReadOps`
-B) Configure procstat with `exe: nginx`, add the `num_fds` measurement, and set an alarm threshold
-C) Track nginx process calls with CloudTrail
-D) Trace nginx requests with X-Ray
+B) Track nginx process calls with CloudTrail
+C) Trace nginx requests with X-Ray
+D) Configure procstat with `exe: nginx`, add the `num_fds` measurement, and set an alarm threshold
 
-**Answer: B**
+**Answer: D**
 Explanation: `num_fds` (the number of open file descriptors) is an OS-level metric that can be collected only with procstat. The Linux default ulimit is in the range of 1024 to 65535, and exceeding it causes a `Too many open files` error. Adding `exe: nginx` and `measurement: ["num_fds"]` to the procstat configuration and setting an alarm at 80% of the limit is the standard preventive monitoring practice. CloudTrail tracks AWS API calls and cannot see the internal state of a process.
 
 ---
 
 **Question 6.** You set `retention_in_days: 30` in the CloudWatch Agent configuration, but the retention period of an already existing Log Group did not change. Why?
 
-A) Insufficient permissions
-B) `retention_in_days` applies only when the Log Group is first created and does not change existing Log Groups
-C) The Agent needs to be restarted
+A) `retention_in_days` applies only when the Log Group is first created and does not change existing Log Groups
+B) The Agent needs to be restarted
+C) Insufficient permissions
 D) It can be changed only with CloudFormation
 
-**Answer: B**
+**Answer: A**
 Explanation: The Agent's `retention_in_days` setting sets the retention period only when it creates a new Log Group because that Log Group does not exist. It does not change the retention period of a Log Group that already exists. To change the retention period of an existing Log Group, you must update it separately through the console, the CLI (`aws logs put-retention-policy`), or Terraform/CloudFormation. As an operational standard, it is recommended to manage Log Group retention centrally in Terraform and have the Agent focus only on collecting metrics/logs.

@@ -364,12 +364,12 @@ D) S3 버킷에 암호화된 파일로 저장한다
 
 **문제 4.** Lambda 함수의 환경 변수 전체 크기 제한은?
 
-A) 1KB  
-B) 4KB  
-C) 16KB  
+A) 4KB  
+B) 16KB  
+C) 1KB  
 D) 64KB  
 
-**정답: B**  
+**정답: A**  
 해설: Lambda 환경 변수의 전체 크기(키+값의 합산)는 4KB로 제한된다. 이 한도를 초과하는 구성이 필요하면 SSM Parameter Store(Standard 4KB, Advanced 8KB) 또는 Secrets Manager(64KB)를 사용한다. JSON 형식의 복잡한 구성을 통째로 환경 변수에 넣으려 할 때 이 한도에 걸리는 경우가 많다.
 
 ---

@@ -236,11 +236,11 @@ Explanation: Ultra-low-latency processing for 5G-connected devices is precisely 
 **Question 4.** What happens when the Service Link of AWS Outposts is disconnected for an extended period?
 
 A) Outposts retains all functionality completely independently
-B) Existing running instances continue to operate, but management operations such as launching new instances, IAM authentication, and creating snapshots become impossible
-C) All instances terminate immediately
-D) Outposts automatically switches to local mode and operates fully
+B) All instances terminate immediately
+C) Outposts automatically switches to local mode and operates fully
+D) Existing running instances continue to operate, but management operations such as launching new instances, IAM authentication, and creating snapshots become impossible
 
-**Answer: B**
+**Answer: D**
 Explanation: AWS Outposts does not officially support Disconnected Mode. When the Service Link is disconnected, control plane functions stop. EC2 instances that were already started continue to run at the data plane level (the hypervisor keeps running locally), but launching new instances, IAM authentication (the AWS IAM service cannot be reached), EBS snapshots, and sending CloudWatch metrics become impossible. This is why high availability of the Service Link matters in Outposts design. Configuring redundancy for the Service Link with DX or VPN is recommended.
 
 ---

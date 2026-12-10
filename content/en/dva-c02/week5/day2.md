@@ -194,12 +194,12 @@ The internal operation of versioning, lifecycle, and replication we looked at to
 
 **Question 1.** After enabling versioning on an S3 bucket, you deleted a specific file with the DELETE API. When you then send a GET request for the same key, what is the result?
 
-A) The content of the most recently uploaded version is returned
-B) A 404 Not Found is returned, and previous versions are accessible via their version IDs
-C) The content of the oldest version is returned
-D) An empty response (200 OK) is returned
+A) A 404 Not Found is returned, and previous versions are accessible via their version IDs
+B) The content of the most recently uploaded version is returned
+C) An empty response (200 OK) is returned
+D) The content of the oldest version is returned
 
-**Answer: B**
+**Answer: A**
 Explanation: In a versioning-enabled bucket, running a DELETE without a version ID does not actually delete the object but adds a Delete Marker. Because the delete marker becomes the latest version, a GET request without a version ID returns 404. Previous versions physically exist and can be accessed by specifying a particular version ID. To actually permanently delete a specific version, you must specify the version ID in the DELETE request.
 
 ---
@@ -230,9 +230,9 @@ Explanation: The key requirement of S3 replication is that both the source and d
 
 **Question 4.** Which of the following is a correct description of S3 Object Lock Compliance mode?
 
-A) A user with IAM administrator privileges can delete before the retention period
+A) If you request it from AWS Support, deletion before the retention period is possible
 B) The root account can release the retention at any time
-C) If you request it from AWS Support, deletion before the retention period is possible
+C) A user with IAM administrator privileges can delete before the retention period
 D) Until the retention period expires, no one — including the root account — can delete the object or change the mode
 
 **Answer: D**
@@ -243,11 +243,11 @@ Explanation: Compliance mode provides the strongest WORM protection. The root ac
 **Question 5.** In a versioning-enabled S3 bucket, storage costs came out much higher than expected. What is the most likely cause and solution?
 
 A) CRR is enabled, incurring replication costs → disable CRR
-B) Previous versions are not being automatically deleted, so all versions are being stored → set NoncurrentVersionExpiration via a lifecycle policy
-C) Versioning itself has an additional cost → suspend versioning
-D) MFA Delete is enabled, incurring additional cost → disable MFA Delete
+B) Versioning itself has an additional cost → suspend versioning
+C) MFA Delete is enabled, incurring additional cost → disable MFA Delete
+D) Previous versions are not being automatically deleted, so all versions are being stored → set NoncurrentVersionExpiration via a lifecycle policy
 
-**Answer: B**
+**Answer: D**
 Explanation: With versioning enabled, a new version is created each time you overwrite an object, and all previous versions are stored as well. Previous versions are not automatically deleted, and each incurs its own storage cost. Overwrite a file 10 times a day and you can create 300 versions in a month. The solution is to use a `NoncurrentVersionExpiration` rule to automatically delete previous versions older than a certain period (e.g., 30 days). Versioning itself has no additional cost, and MFA Delete is unrelated to cost.
 
 ---

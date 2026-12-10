@@ -207,11 +207,11 @@ Explanation: An Evidently Experiment splits traffic between control and treatmen
 **Question 6.** Server metrics (CPU, latency) are normal, but users in a specific country report that the service is "slow." What combination of diagnostics should you use?
 
 A) Monitor server CPU more
-B) RUM split by region + Internet Monitor for ISP and internet path reachability + a Synthetics Canary in that region
-C) Increase Lambda memory
+B) Increase Lambda memory
+C) RUM split by region + Internet Monitor for ISP and internet path reachability + a Synthetics Canary in that region
 D) Shorten retention
 
-**Answer: B**
+**Answer: C**
 
 Explanation: When the server is healthy but only a specific region is slow, the problem is likely outside the application (network path, CDN, or DNS). Use RUM regional data to measure which environments are slow, use Internet Monitor to check ISP and path reachability issues in that region, and reproduce the issue externally with a Synthetics Canary in that Region. When users feel slowness, you must look through tools that take the user and network perspective, not system metrics.
 

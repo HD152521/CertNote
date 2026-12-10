@@ -284,48 +284,48 @@ ELB의 세 종류는 OSI 계층에서 서로 다른 레벨의 인텔리전스를
 
 **문제 1.** 마이크로서비스 아키텍처에서 `api.example.com/users`는 Users 서비스로, `api.example.com/orders`는 Orders 서비스로 라우팅해야 한다. 두 서비스 모두 같은 포트(443)를 사용한다. 가장 적합한 로드 밸런서와 설정은?
 
-A) NLB + TCP 기반 헬스 체크
-B) ALB + Path-based 라우팅 규칙
-C) GLB + GENEVE 프로토콜
-D) CLB + Sticky Session
+A) GLB + GENEVE 프로토콜
+B) NLB + TCP 기반 헬스 체크
+C) CLB + Sticky Session
+D) ALB + Path-based 라우팅 규칙
 
-**정답: B**
+**정답: D**
 해설: URL 경로(`/users`, `/orders`)를 기반으로 다른 백엔드로 라우팅하는 것은 L7 HTTP 이해가 필요한 작업이다. ALB만이 경로 기반 라우팅을 지원한다. NLB는 L4이므로 URL 경로를 볼 수 없다. GLB는 보안 어플라이언스 체이닝 전용이다. CLB는 레거시이고 경로 기반 라우팅이 없다.
 
 ---
 
 **문제 2.** 금융 서비스 회사가 외부 파트너에게 B2B API를 제공한다. 파트너 방화벽에서 AWS 로드 밸런서의 IP를 화이트리스트에 등록해야 한다. 또한 TCP 기반 커스텀 프로토콜을 사용한다. 적합한 솔루션은?
 
-A) ALB (HTTPS) + WAF
-B) NLB + Elastic IP (각 AZ당 1개)
-C) CloudFront + ALB 오리진
+A) NLB + Elastic IP (각 AZ당 1개)
+B) CloudFront + ALB 오리진
+C) ALB (HTTPS) + WAF
 D) Global Accelerator + ALB
 
-**정답: B**
+**정답: A**
 해설: 고정 IP 요구 사항은 NLB + EIP(Elastic IP)로 해결한다. NLB는 TCP 프로토콜을 지원한다. ALB는 IP가 동적으로 변해 화이트리스트에 등록이 불안정하다. CloudFront는 DNS 기반이고 IP가 고정되지 않는다. Global Accelerator는 2개의 Anycast IP를 제공하지만 여기서는 NLB에 직접 EIP를 붙이는 것이 더 직접적이고 단순한 해결책이다.
 
 ---
 
 **문제 3.** 회사가 AWS에서 Palo Alto Networks NGFW를 사용해 모든 인바운드 트래픽을 검사해야 한다. 트래픽 증가 시 NGFW 클러스터를 자동으로 확장하고, 특정 NGFW 인스턴스가 장애 시 다른 인스턴스로 자동 페일오버해야 한다. 어떤 AWS 서비스를 사용해야 하는가?
 
-A) ALB (NGFW를 Target Group에 등록)
-B) NLB (NGFW를 Target Group에 등록)
-C) GLB (GENEVE 프로토콜로 NGFW 체이닝)
-D) Transit Gateway + 커스텀 라우팅 테이블
+A) GLB (GENEVE 프로토콜로 NGFW 체이닝)
+B) ALB (NGFW를 Target Group에 등록)
+C) Transit Gateway + 커스텀 라우팅 테이블
+D) NLB (NGFW를 Target Group에 등록)
 
-**정답: C**
+**정답: A**
 해설: NGFW를 트래픽 경로에 투명하게 삽입하고, NGFW 클러스터를 Auto Scaling으로 관리하며, 장애 시 자동 페일오버하는 것이 GLB의 정확한 용도다. GENEVE 프로토콜로 NGFW가 패킷을 검사하고 반환하면 GLB가 원래 목적지로 전달한다. ALB와 NLB는 HTTP/TCP 레이어 로드 밸런싱이지, 3rd-party 어플라이언스 체이닝 구조를 지원하지 않는다. Transit Gateway는 VPC 간 라우팅이고 어플라이언스 체이닝 자동화가 없다.
 
 ---
 
 **문제 4.** Auto Scaling Group에서 인스턴스가 종료될 때 진행 중인 요청이 갑자기 끊어지는 문제가 발생한다. 또한 새로 시작된 JVM 기반 애플리케이션 서버가 처음 몇 분간 성능이 낮은 문제도 있다. 각각의 해결책은?
 
-A) 종료 문제: Termination Protection | 신규 서버 문제: 더 큰 인스턴스
-B) 종료 문제: Deregistration Delay 설정 | 신규 서버 문제: ALB Slow Start 설정
-C) 종료 문제: Enhanced Monitoring | 신규 서버 문제: User Data로 워밍업 스크립트
+A) 종료 문제: Deregistration Delay 설정 | 신규 서버 문제: ALB Slow Start 설정
+B) 종료 문제: Enhanced Monitoring | 신규 서버 문제: User Data로 워밍업 스크립트
+C) 종료 문제: Termination Protection | 신규 서버 문제: 더 큰 인스턴스
 D) 종료 문제: Multi-AZ 배포 | 신규 서버 문제: Reserved Instance 사용
 
-**정답: B**
+**정답: A**
 해설: Deregistration Delay(기본 300초)는 인스턴스가 TG에서 제거될 때 진행 중 요청이 완료될 때까지 기다린다. 요청 처리 시간이 길면 300초를 늘리고, Spot 인터럽션처럼 빠른 종료가 필요하면 줄인다. ALB Slow Start는 새 타겟에 보내는 트래픽을 설정한 시간(30-900초) 동안 점진적으로 늘려서 JVM JIT 컴파일 완료를 기다린다. 두 설정 모두 Target Group 레벨에서 설정한다.
 
 ---
@@ -356,10 +356,10 @@ D) NLB를 사용해 TLS 패스스루로 각 EC2가 자체 인증서를 처리한
 
 **문제 7.** UDP 기반 실시간 게임 서버(포트 7000)를 AWS에서 운영한다. 전 세계 플레이어에게 일관된 낮은 레이턴시를 제공하고, 게임 서버가 Scale-in될 때 진행 중인 게임 세션이 끊어지지 않아야 한다. 가장 적합한 아키텍처는?
 
-A) ALB(HTTP/HTTPS) + ASG + WAF
-B) Global Accelerator + NLB(UDP) + ASG + Deregistration Delay 300s
+A) Global Accelerator + NLB(UDP) + ASG + Deregistration Delay 300s
+B) ALB(HTTP/HTTPS) + ASG + WAF
 C) CloudFront + ALB + ElastiCache 세션 공유
 D) Route 53 Geolocation + NLB + ASG
 
-**정답: B**
+**정답: A**
 해설: UDP 프로토콜은 NLB만 지원한다. 전 세계 플레이어에게 일관된 낮은 레이턴시는 Global Accelerator(BGP Anycast)로 가장 가까운 엣지에서 AWS 백본망을 통해 처리한다. Deregistration Delay를 적절히 설정해 Scale-in 시 진행 중 게임 세션이 완료될 때까지 기다린다. Route 53 Geolocation은 DNS TTL 때문에 페일오버나 트래픽 이동이 분 단위로 늦어진다.

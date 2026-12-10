@@ -452,23 +452,23 @@ ECR is not just a Docker Hub replacement. OCI-standard content-addressable stora
 **Question 1.** What configuration is needed to "automatically detect a new CVE found in a Python library (the requests package) in an ECR image and integrate it into Security Hub"?
 
 A) Basic Scanning (scanOnPush: true) + CloudWatch Events
-B) Enhanced scanning (Inspector) + CONTINUOUS_SCAN + Security Hub integration
-C) Lambda downloads the image daily and runs pip audit
+B) Lambda downloads the image daily and runs pip audit
+C) Enhanced scanning (Inspector) + CONTINUOUS_SCAN + Security Hub integration
 D) The Trusted Advisor image scanning feature
 
-**Answer: B**
+**Answer: C**
 Explanation: Basic scanning scans only OS packages (apt, yum) and does not detect language packages such as Python pip. Only enhanced scanning (Inspector) supports language-specific dependency scanning. CONTINUOUS_SCAN automatically re-evaluates when a new CVE is published while the image is in ECR, so it also detects "CVEs discovered after the fact." Inspector findings are automatically integrated with Security Hub and shown on the central security dashboard.
 
 ---
 
 **Question 2.** In an ECR lifecycle policy with rulePriority 1, 2, and 3, how is an image handled if it matches both rule 1 and rule 3?
 
-A) The rule with the highest priority (the larger number) is applied
-B) The lowest rulePriority number (that is, rule 1) is evaluated first and the action of rule 1 is applied
-C) Both rules are applied and the image is deleted twice
-D) The most recently added rule takes precedence
+A) Both rules are applied and the image is deleted twice
+B) The rule with the highest priority (the larger number) is applied
+C) The most recently added rule takes precedence
+D) The lowest rulePriority number (that is, rule 1) is evaluated first and the action of rule 1 is applied
 
-**Answer: B**
+**Answer: D**
 Explanation: The lower the rulePriority number, the earlier it is evaluated. If an image matches both rule 1 and rule 3, rule 1 (priority 1) is applied first, and rule 3 is not applied again to an image that has already been processed. The design is counterintuitive ("lower number = higher priority"), but this is how ECR lifecycle policies work. Checking the actual result with a dry run (`get-lifecycle-policy-preview`) is how you prevent mistakes.
 
 ---
@@ -511,12 +511,12 @@ Explanation: The ECR pull through cache is the fundamental solution. The first p
 
 **Question 6.** You configured ECR cross-Region replication, but new images are not replicated to the destination Region. What should you check first?
 
-A) IAM permissions in the destination Region
-B) Whether the PREFIX_MATCH pattern in repositoryFilters matches the repository name, and whether the repository was created in advance in the destination Region
-C) KMS key settings
-D) ECR scan settings
+A) Whether the PREFIX_MATCH pattern in repositoryFilters matches the repository name, and whether the repository was created in advance in the destination Region
+B) ECR scan settings
+C) IAM permissions in the destination Region
+D) KMS key settings
 
-**Answer: B**
+**Answer: A**
 Explanation: These are the two most common causes of replication not working. (1) The PREFIX_MATCH pattern in repositoryFilters does not match the repository name — for example, if the filter is `"prod/"` but the repository name is `myapp` (no prod/ prefix), it is not replicated. (2) There is no repository with the same name in the destination Region — depending on the configuration it may not be created automatically, so you must create the repository manually first. Replication is asynchronous, so it may not be visible even if you check immediately.
 
 ---
