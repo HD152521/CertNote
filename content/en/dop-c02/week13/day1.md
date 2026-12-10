@@ -36,7 +36,7 @@ The payoff is failover speed — **under 35 seconds** versus traditional Multi-A
 
 ## Aurora — Push Replication Down to Storage Layer
 
-![](/diagrams/en/dop-c02-w13-multiaz-vs-aurora.svg)
+![RDS Multi-AZ, DB cluster and Aurora compared](/diagrams/en/dop-c02-w13-multiaz-vs-aurora.svg)
 
 Aurora is AWS's product but opposite philosophy from RDS. Traditional databases "compute owns replication" — Primary sends data to Standby. Aurora inverts this. **It pushes replication down to the storage layer.** Aurora compute nodes (Writer/Reader) have no local disk. Instead, all share one **cluster volume**, which stores data in 6 copies across 3 AZs.
 

@@ -1,5 +1,5 @@
 {
-  "retired": {"lastExamDate":"2025-09-29","successor":"SOA-C03","note":{"ko":"AWS 안내에 따르면 SOA-C03 한국어 시험은 2026년 11월 19일 이후 종료됩니다. 접수 전에 응시 가능한 언어를 확인하세요.","en":"AWS states that the Korean and Simplified Chinese versions of SOA-C03 are retired after November 19, 2026."},"sources":["https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-revisions.html","https://aws.amazon.com/certification/certified-cloudops-engineer-associate/"],"checkedAt":"2026-12-08"},
+  "retired": {"lastExamDate":"2025-09-29","successor":"SOA-C03","note":{"ko":"AWS 안내에 따르면 SOA-C03 한국어 시험은 2026년 11월 19일 이후 종료되었습니다. 접수 전에 응시 가능한 언어를 확인하세요.","en":"AWS states that the Korean and Simplified Chinese versions of SOA-C03 are retired after November 19, 2026."},"sources":["https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-revisions.html","https://aws.amazon.com/certification/certified-cloudops-engineer-associate/"],"checkedAt":"2026-12-08"},
   "examCode": "SOA-C02",
   "fullName": "AWS Certified SysOps Administrator – Associate",
   "level": "associate",
