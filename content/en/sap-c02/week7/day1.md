@@ -185,7 +185,7 @@ Internally, the ECS Agent embeds SSM Agent, letting SSM act as an SSH replacemen
 
 Today's map is a single chart: **Control Plane: choose ECS (AWS proprietary, free) or EKS (K8s standard, $0.10/h)**. **Data Plane: pick EC2 (direct node management, cost advantage) / Fargate (serverless, zero ops burden) / Anywhere (on-prem)**. For simpler PaaS needs, App Runner sits one level higher.
 
-Tomorrow we drill into EKS node groups, IRSA, and Karpenter. EKS spreads across domains 1–3 in SAP, with IRSA and Karpenter as frequent exam topics. How this map fills in is next.
+Tomorrow we drill into EKS node groups, IRSA, and Karpenter. EKS spreads across several domains in SAP, with IRSA and Karpenter as frequent exam topics. How this map fills in is next.
 
 ---
 

@@ -116,7 +116,7 @@ Failover 라우팅에서 Primary Health Check가 Unhealthy가 되면 모든 쿼�
 
 ## Savings Plans 비용 계산 통합 복습
 
-DR과 글로벌 아키텍처에서 비용 최적화는 SAP-C02 도메인 4(지속적 개선) 영역이다.
+DR과 글로벌 아키텍처에서 비용 최적화는 SAP-C03 도메인 3(비용 최적화 아키텍처 설계) 영역이다.
 
 **Compute Savings Plans vs EC2 Instance Savings Plans**:
 

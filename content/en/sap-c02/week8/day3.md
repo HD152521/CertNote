@@ -2,7 +2,7 @@
 
 Once microservices exceed five, the biggest cost in a system is no longer code but **coupling**. A service directly calling B and B calling C creates a chain that seems simple at first, but B's failure propagates to A, and every time a new service D is added, both sides' code must be modified. The pattern that solves this is **Event-Driven Architecture (EDA)**. Services publish events, and other services subscribe to them. Publishers don't know who's listening, and subscribers don't know who sent it.
 
-AWS has multiple EDA tools (SNS, SQS, Kinesis, EventBridge), but the biggest shift in the past 5 years is that **EventBridge became the de facto standard router**. Following CloudWatch Events' successor launch in 2019, Pipes (2022) and Scheduler (2022) were added, evolving it into a platform handling "everything about events." In the SAP exam, EventBridge questions scatter across domains 1, 2, and 3, with frequent "SNS vs EventBridge" and "Pipes vs Step Functions" scenario choices.
+AWS has multiple EDA tools (SNS, SQS, Kinesis, EventBridge), but the biggest shift in the past 5 years is that **EventBridge became the de facto standard router**. Following CloudWatch Events' successor launch in 2019, Pipes (2022) and Scheduler (2022) were added, evolving it into a platform handling "everything about events." In the SAP exam, EventBridge questions scatter across several domains, with frequent "SNS vs EventBridge" and "Pipes vs Step Functions" scenario choices.
 
 ## Why Is EDA Necessary — The Coupling Problem of Distributed Systems
 
