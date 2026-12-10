@@ -1,40 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">오래된 컨텍스트를 편집(삭제)하거나 압축(요약)하고 최근 턴은 그대로 유지하는 흐름</title>
-<desc id="d">긴 이력 중 오래된 도구 결과는 편집으로 통째로 지우고, 오래된 대화 흐름은 압축으로 요약해 줄이며, 최근 턴은 두 처리 모두에서 그대로 남긴다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-<marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<text class="m" x="24" y="26">긴 컨텍스트</text>
-<rect x="24" y="34" width="150" height="130" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
-<text class="t" x="99" y="70" text-anchor="middle">오래된</text>
-<text class="t" x="99" y="90" text-anchor="middle">도구 결과</text>
-<text class="t" x="99" y="118" text-anchor="middle">오래된</text>
-<text class="t" x="99" y="138" text-anchor="middle">대화 흐름</text>
-
-<line x1="174" y1="70" x2="214" y2="70" class="ln" marker-end="url(#e2)"/>
-<rect x="215" y="44" width="150" height="48" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="290" y="64" text-anchor="middle">편집</text>
-<text class="m" x="290" y="82" text-anchor="middle">통째로 지운다</text>
-
-<line x1="174" y1="130" x2="214" y2="130" class="ln" marker-end="url(#e2)"/>
-<rect x="215" y="104" width="150" height="48" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="290" y="124" text-anchor="middle">압축</text>
-<text class="m" x="290" y="142" text-anchor="middle">요약으로 줄인다</text>
-
-<rect x="400" y="60" width="130" height="80" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="465" y="94" text-anchor="middle">줄어든</text>
-<text class="t" x="465" y="114" text-anchor="middle">컨텍스트</text>
-<line x1="365" y1="68" x2="396" y2="90" class="ln" marker-end="url(#e2)"/>
-<line x1="365" y1="128" x2="396" y2="106" class="ln" marker-end="url(#e2)"/>
-
-<rect x="560" y="60" width="136" height="80" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="628" y="94" text-anchor="middle">최근 턴</text>
-<text class="m" x="628" y="114" text-anchor="middle">그대로 유지</text>
-<line x1="530" y1="100" x2="556" y2="100" class="ln" marker-end="url(#e2)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">오래된 컨텍스트를 편집(삭제)하거나 압축(요약)하고 최근 턴은 그대로 유지하는 흐름</title><desc id="d">긴 이력 중 오래된 도구 결과는 편집으로 통째로 지우고, 오래된 대화 흐름은 압축으로 요약해 줄이며, 최근 턴은 두 처리 모두에서 그대로 남긴다.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="130" y="40" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">긴 컨텍스트</text>
+<text x="630" y="40" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">줄어든 컨텍스트</text>
+<rect x="30" y="56" width="200" height="58" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(58 85) scale(0.7)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="155" y="89.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">오래된 도구 결과</text>
+<rect x="30" y="132" width="200" height="58" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(58 161) scale(0.7)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="155" y="165.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">오래된 대화 흐름</text>
+<rect x="30" y="208" width="200" height="58" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(58 237) scale(0.7)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v7l5 3" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="155" y="241.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">최근 턴</text>
+<rect x="530" y="56" width="200" height="58" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g transform="translate(558 85) scale(0.7)"><circle r="13" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#768390" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="655" y="89.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">삭제됨</text>
+<rect x="530" y="132" width="200" height="58" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(558 161) scale(0.7)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="655" y="165.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">요약본</text>
+<rect x="530" y="208" width="200" height="58" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(558 237) scale(0.7)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v7l5 3" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="655" y="241.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">최근 턴</text>
+<path d="M238 85L513 85" stroke="#e5534b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e5534b" transform="translate(522 85) rotate(0)"/>
+<text x="380" y="75" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">편집 · 통째로 지운다</text>
+<path d="M238 161L513 161" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#539bf5" transform="translate(522 161) rotate(0)"/>
+<text x="380" y="151" fill="#539bf5" font-size="12.5" font-weight="700" text-anchor="middle">압축 · 요약으로 줄인다</text>
+<path d="M238 237L513 237" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#57ab5a" transform="translate(522 237) rotate(0)"/>
+<text x="380" y="227" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">그대로 유지</text>
 </svg>

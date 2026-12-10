@@ -202,7 +202,7 @@ Idempotent API request → ClientRequestToken (valid 10 minutes)
 | Item | PITR | On-Demand Backup | TTL |
 |------|------|-----------------|-----|
 | Purpose | Recovering from mistakes | Long-term retention snapshot | Automatic deletion of temporary data |
-| Retention | Up to 35 days (second-level restore) | Indefinite | Asynchronous deletion within 0~48 hours |
+| Retention | Up to 35 days (second-level restore) | Indefinite | Asynchronous deletion, typically within a few days |
 | Cost | Additional charge per GB | Additional charge per GB | Free (consumes no WCU) |
 | Restore target | New table only | New table only | - |
 | Automation | Automatic (once enabled) | Manual or AWS Backup | Automatic |
@@ -232,7 +232,7 @@ BatchGetItem:                100 items, 16MB
 Streams retention:           24 hours (fixed)
 Kinesis for DDB retention:   up to 365 days
 PITR restore window:         35 days
-TTL deletion delay:          0~48 hours
+TTL deletion delay:          typically a few days
 On-demand mode switch:       once per 24 hours
 Partition limits:            3,000 RCU + 1,000 WCU + 10GB
 GSI default max:             20
@@ -335,7 +335,7 @@ C) The TTL attribute value must be a number in Unix epoch seconds
 D) Once the TTL expiration time passes, the item is immediately excluded from Query/GetItem results
 
 **Answer: A, C**
-Explanation: A (correct) — To distinguish a TTL deletion from a regular DeleteItem, check the `userIdentity` field of the Stream record. If `type = "Service"` and `principalId = "dynamodb.amazonaws.com"`, it is a TTL deletion. B (incorrect) — TTL deletion does not consume WCUs, so it is cost-efficient. C (correct) — It must be a number in Unix epoch seconds. Milliseconds or ISO date strings are not recognized as TTL. D (incorrect) — There is a delay of 0 to 48 hours after TTL expiration, so expired items can still be returned.
+Explanation: A (correct) — To distinguish a TTL deletion from a regular DeleteItem, check the `userIdentity` field of the Stream record. If `type = "Service"` and `principalId = "dynamodb.amazonaws.com"`, it is a TTL deletion. B (incorrect) — TTL deletion does not consume WCUs, so it is cost-efficient. C (correct) — It must be a number in Unix epoch seconds. Milliseconds or ISO date strings are not recognized as TTL. D (incorrect) — There is typically a delay of a few days after TTL expiration, so expired items can still be returned.
 
 ---
 

@@ -144,6 +144,8 @@ DevOps Guidance의 4개 영역:
 
 콘솔에서 6 Pillar를 자동 진단해주는 도구가 **Trusted Advisor**다. 250+ 체크 항목이 6개 카테고리(Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence)로 분류된다.
 
+![Trusted Advisor 의 다섯 카테고리가 각각 어느 Well-Architected 기둥을 점검하는지 보여 주는 그림](/diagrams/dop-c02-w1-trusted-advisor-map.svg)
+
 | 카테고리 | W-AF Pillar 매핑 | 예시 체크 |
 |----------|------------------|-----------|
 | Cost Optimization | Cost Optimization | 미사용 EIP, 낮은 사용률 EC2 |

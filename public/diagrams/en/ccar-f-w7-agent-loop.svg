@@ -1,36 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="t d">
-<title id="t">Agent loop: think, call a tool, observe the result, and stop at a stop condition</title>
-<desc id="d">Three steps (think, tool call, observe result) repeat in a cycle, and the loop exits when it meets a stop condition.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="258" rx="8"/>
-
-<rect x="35" y="26" width="150" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="110" y="54" text-anchor="middle">Think</text>
-<text class="m" x="110" y="72" text-anchor="middle">Decide the next step</text>
-
-<rect x="285" y="26" width="150" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="360" y="54" text-anchor="middle">Tool call</text>
-<text class="m" x="360" y="72" text-anchor="middle">Request a run if needed</text>
-
-<rect x="535" y="26" width="150" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="610" y="54" text-anchor="middle">Observe result</text>
-<text class="m" x="610" y="72" text-anchor="middle">Check what came back</text>
-
-<marker id="w7a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<line x1="185" y1="54" x2="277" y2="54" class="ln" marker-end="url(#w7a1)"/>
-<line x1="435" y1="54" x2="527" y2="54" class="ln" marker-end="url(#w7a1)"/>
-
-<path d="M610,82 C610,150 110,150 110,82" class="ln" marker-end="url(#w7a1)"/>
-<text class="m" x="360" y="146" text-anchor="middle">Not done? Back to "Think" and repeat</text>
-
-<line x1="40" y1="186" x2="680" y2="186" stroke="#373e47" stroke-width="1"/>
-<rect x="290" y="202" width="140" height="42" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="360" y="227" text-anchor="middle">Stop condition</text>
-<path d="M610,82 C690,130 680,215 436,223" class="ln" stroke-dasharray="3,3" marker-end="url(#w7a1)"/>
-<text class="m" x="360" y="254" text-anchor="middle">Task complete · turn limit · cost limit: hitting any one exits the loop</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Agent loop: think, call a tool, observe the result, and stop at a stop condition</title><desc id="d">Three steps (think, tool call, observe result) repeat in a cycle, and the loop exits when it meets a stop condition.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="24" fill="#539bf5" font-size="12.5" font-weight="700" text-anchor="middle">Not done? Back to "Think" and repeat</text>
+<path d="M645 60L645 38L115 38L115 47" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#539bf5" transform="translate(115 56) rotate(90)"/>
+<rect x="30" y="62" width="170" height="104" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(115 96) scale(1)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#539bf5"/></g>
+<text x="115" y="129.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Think</text>
+<text x="115" y="145.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Decide the next step</text>
+<rect x="295" y="62" width="170" height="104" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(380 96) scale(1)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="380" y="129.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Tool call</text>
+<text x="380" y="145.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Request a run if needed</text>
+<rect x="560" y="62" width="170" height="104" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(645 96) scale(1)"><path d="M-15 0q15 -17 30 0q-15 17 -30 0z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="4.5" fill="#57ab5a"/></g>
+<text x="645" y="129.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Observe result</text>
+<text x="645" y="145.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Check what came back</text>
+<path d="M205 114L281 114" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(290 114) rotate(0)"/>
+<path d="M470 114L546 114" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(555 114) rotate(0)"/>
+<rect x="130" y="214" width="570" height="66" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(158 247) scale(1)"><path d="M-9 15v-30" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -14h20l-5 6l5 6h-20z" fill="#e5534b" fill-opacity=".25" stroke="#e5534b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="440" y="243.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Stop condition</text>
+<text x="440" y="259.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Task complete · turn limit · cost limit: hitting any one exits</text>
+<path d="M645 170L645 201" stroke="#e5534b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e5534b" transform="translate(645 210) rotate(90)"/>
 </svg>

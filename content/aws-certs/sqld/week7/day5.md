@@ -288,6 +288,8 @@ Table dropped.
 - `PURGE` 를 빼면 DROP 한 테이블이 휴지통(Recycle Bin)으로 가서 `FLASHBACK TABLE` 로 되살릴 수 있다. PURGE 는 휴지통을 거치지 않고 바로 지운다.
 - SQL Server 는 열 변경에 `ALTER TABLE t ALTER COLUMN …`, 이름 변경에 `sp_rename` 을 쓴다.
 
+![DEFAULT 가 있는 열 추가는 기존 행을 채우고 값보다 짧은 MODIFY 와 DEFAULT 없는 NOT NULL 열 추가는 ORA-01441 과 ORA-01758 로 실패한다](/diagrams/sqld-w7-alter-three-cases.svg)
+
 ## DCL — 권한 주고 뺏기
 
 DCL 은 사용자를 만들고 권한을 다룬다. 실습장 계정에는 권한이 없어 결과표 없이 문법만 본다.
