@@ -311,7 +311,7 @@ C) git-remote-codecommit(GRC)를 설치하고 `codecommit::region://profile@repo
 D) Personal SSH 공개키를 각 개발자 IAM User에 등록하고 `ssh://APKAxxx@` 엔드포인트로 접속
 
 **정답: C**
-해설: 페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 A/B는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. A는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함.
+해설: 페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 B/D는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. A는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함.
 
 ---
 

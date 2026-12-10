@@ -316,7 +316,7 @@ D) install
 
 **Answer: A**
 
-Explanation: The key is that ApplicationStop runs **the script from the previous revision**, making it the very first phase regardless of how the new revision's other phases fail. If ApplicationStop fails, that instance's deployment is marked failed but subsequent phases are not affected. B/C/D are all downstream phases and are skipped if earlier phases fail. When "ApplicationStop's special nature" appears on the exam, "previous revision's script runs" is the answer.
+Explanation: The key is that ApplicationStop runs **the script from the previous revision**, making it the very first phase regardless of how the new revision's other phases fail. If ApplicationStop fails, that instance's deployment is marked failed but subsequent phases are not affected. B/C/A are all downstream phases and are skipped if earlier phases fail. When "ApplicationStop's special nature" appears on the exam, "previous revision's script runs" is the answer.
 
 ---
 

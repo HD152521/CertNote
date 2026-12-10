@@ -179,7 +179,7 @@ D) (1) ChangeSet + ManualApproval, (2) UpdateReplacePolicy + Stack Policy, (3) S
 
 **Answer: D**
 
-Explanation: The comprehensive answer for exam scenarios. Each requirement points to a different tool, and attempts to solve everything with one tool (A/B/D) show governance immaturity. The tool mapping from all of Week 8: (1) ChangeSet + Approval = change control, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = multi-layered change protection, (3) StackSets Service-managed AutoDeployment = multi-account fan-out, (4) Hooks (or Control Tower Proactive Guardrails) = pre-blocking (admission control), (5) Custom Resource = extending the lifecycle engine, (6) CDK L3 + Aspects = code reuse + synthesis-time validation. The tool differs by problem, and you pick the most appropriate tool along the three axes of abstraction layer × governance scope × change timing.
+Explanation: The comprehensive answer for exam scenarios. Each requirement points to a different tool, and attempts to solve everything with one tool (C/B/A) show governance immaturity. The tool mapping from all of Week 8: (1) ChangeSet + Approval = change control, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = multi-layered change protection, (3) StackSets Service-managed AutoDeployment = multi-account fan-out, (4) Hooks (or Control Tower Proactive Guardrails) = pre-blocking (admission control), (5) Custom Resource = extending the lifecycle engine, (6) CDK L3 + Aspects = code reuse + synthesis-time validation. The tool differs by problem, and you pick the most appropriate tool along the three axes of abstraction layer × governance scope × change timing.
 
 ---
 

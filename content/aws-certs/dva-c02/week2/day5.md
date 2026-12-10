@@ -363,7 +363,7 @@ C) ALB sticky session(쿠키)으로 사용자를 Blue 또는 Green 한쪽에 고
 D) NLB로 교체하고 source IP affinity로 기존 세션은 Blue, 신규는 Green으로 유도
 
 **정답: A**
-해설: CodeDeploy의 Blue/Green deployment(ALB integration)는 listener의 weighted forward를 활용한다. 새 Green target group을 만들고, CodeDeploy가 listener rule의 forward action에 두 target group의 weight를 조정. 예: 시작 Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → 검증 후 Blue terminate. 단일 ALB에서 동작. CodeDeploy는 추가로 ASG에 새 인스턴스를 띄워 Green을 채움. B는 DNS TTL 때문에 즉각 전환 불가. C/D는 무관.
+해설: CodeDeploy의 Blue/Green deployment(ALB integration)는 listener의 weighted forward를 활용한다. 새 Green target group을 만들고, CodeDeploy가 listener rule의 forward action에 두 target group의 weight를 조정. 예: 시작 Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → 검증 후 Blue terminate. 단일 ALB에서 동작. CodeDeploy는 추가로 ASG에 새 인스턴스를 띄워 Green을 채움. B는 DNS TTL 때문에 즉각 전환 불가. D/C는 무관.
 
 ---
 

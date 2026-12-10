@@ -208,7 +208,7 @@ C) Split into multiple files + ShardedByS3Key + (for repeated reads) FSx for Lus
 D) Every node downloads the entire dataset  
 
 **Answer: C**  
-Explanation: The data must be split into multiple S3 objects for ShardedByS3Key to distribute across nodes effectively, and if there are many repeated reads, attaching FSx for Lustre as shared high-speed storage reduces latency. A single huge file + FullyReplicated (A) and downloading everything (D) increase duplication and start-up delay, and reading directly from DynamoDB (C) is unsuitable for supplying large-scale distributed training data.
+Explanation: The data must be split into multiple S3 objects for ShardedByS3Key to distribute across nodes effectively, and if there are many repeated reads, attaching FSx for Lustre as shared high-speed storage reduces latency. A single huge file + FullyReplicated (A) and downloading everything (D) increase duplication and start-up delay, and reading directly from DynamoDB (B) is unsuitable for supplying large-scale distributed training data.
 
 ---
 
@@ -220,7 +220,7 @@ C) Glue Crawler
 D) AWS Step Functions  
 
 **Answer: D**  
-Explanation: Step Functions is a general-purpose orchestrator that ties together heterogeneous services such as Glue, Lambda, SageMaker, and approval waits in a state machine and handles branching and retries declaratively with Choice, Retry, and Catch, so it suits mixed ML and non-ML workflows. SageMaker Pipelines alone (A) has limited integration of non-ML steps and approvals, and Glue Crawler (C) and FSx (D) are not orchestration tools.
+Explanation: Step Functions is a general-purpose orchestrator that ties together heterogeneous services such as Glue, Lambda, SageMaker, and approval waits in a state machine and handles branching and retries declaratively with Choice, Retry, and Catch, so it suits mixed ML and non-ML workflows. SageMaker Pipelines alone (A) has limited integration of non-ML steps and approvals, and Glue Crawler (C) and FSx (B) are not orchestration tools.
 
 ---
 

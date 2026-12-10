@@ -315,7 +315,7 @@ C) Install git-remote-codecommit (GRC) and use the `codecommit::region://profile
 D) Register a personal SSH public key on each developer's IAM User and connect through the `ssh://APKAxxx@` endpoint
 
 **Answer: C**
-Explanation: In a federation/SSO environment there are no IAM Users or they are not used, so A/B are unsuitable. GRC signs every git request with SigV4 using the current AWS profile's credentials (including the SSO session token), so it combines naturally with MFA and SSO. A is a security anti-pattern, and because a separate SigV4 signing conversion is required, it does not work directly.
+Explanation: In a federation/SSO environment there are no IAM Users or they are not used, so B/D are unsuitable. GRC signs every git request with SigV4 using the current AWS profile's credentials (including the SSO session token), so it combines naturally with MFA and SSO. A is a security anti-pattern, and because a separate SigV4 signing conversion is required, it does not work directly.
 
 ---
 

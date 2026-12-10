@@ -18387,7 +18387,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "EMF는 메트릭 API 호출 없이 로그 JSON에 메트릭을 임베드하고, `Dimensions`를 배열의 배열로 받아 한 번의 출력으로 여러 차원 조합(예: `[Service,Environment]`, `[Service]`, `[]`)을 동시에 게시한다. CloudWatch는 publish 시점 차원 조합으로만 집계하므로 이 다중 조합이 사후 다양한 관점 조회를 가능하게 한다. PutMetricData(B)는 조합마다 호출이 필요해 비효율적이고, Container/Lambda Insights(C/D)는 자원 메트릭 수집 도구로 커스텀 메트릭 게시 수단이 아니다."
+    "explanation": "EMF는 메트릭 API 호출 없이 로그 JSON에 메트릭을 임베드하고, `Dimensions`를 배열의 배열로 받아 한 번의 출력으로 여러 차원 조합(예: `[Service,Environment]`, `[Service]`, `[]`)을 동시에 게시한다. CloudWatch는 publish 시점 차원 조합으로만 집계하므로 이 다중 조합이 사후 다양한 관점 조회를 가능하게 한다. PutMetricData(B)는 조합마다 호출이 필요해 비효율적이고, Container/Lambda Insights(C/A)는 자원 메트릭 수집 도구로 커스텀 메트릭 게시 수단이 아니다."
   },
   {
     "id": "dop-c02-w10-d3-q2",
@@ -27867,7 +27867,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 A/B는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. A는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함."
+    "explanation": "페더레이션/SSO 환경에서는 IAM User가 없거나 사용하지 않으므로 B/D는 부적합. GRC는 매 git 요청을 현재 AWS profile의 자격 증명(SSO 세션 토큰 포함)으로 SigV4 서명하므로 MFA·SSO와 자연스럽게 결합된다. A는 보안 안티패턴이고 SigV4 서명 변환이 별도 필요해 직접 동작 안 함."
   },
   {
     "id": "dop-c02-w2-d1-q2",
@@ -34317,7 +34317,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. A/C/D는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드."
+    "explanation": "SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. B/C/A는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드."
   },
   {
     "id": "dop-c02-w7-d1-q3",
@@ -34377,7 +34377,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/C/D는 무관."
+    "explanation": "macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/D/A는 무관."
   },
   {
     "id": "dop-c02-w7-d1-q5",
@@ -34437,7 +34437,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/D는 모두 무관."
+    "explanation": "Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/B는 모두 무관."
   },
   {
     "id": "dop-c02-w7-d1-q7",
@@ -34467,7 +34467,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/D는 애플리케이션 영역이라 bootstrap과 무관."
+    "explanation": "bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/B는 애플리케이션 영역이라 bootstrap과 무관."
   },
   {
     "id": "dop-c02-w7-d2-q1",
@@ -34527,7 +34527,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). A/B/C는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)"
+    "explanation": "D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). B/C/A는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)"
   },
   {
     "id": "dop-c02-w7-d2-q3",
@@ -34587,7 +34587,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). A/C/D는 무관."
+    "explanation": "CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). D/C/B는 무관."
   },
   {
     "id": "dop-c02-w7-d2-q5",
@@ -34647,7 +34647,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 \"Serverless Framework License\"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/C/D는 사실이 아님."
+    "explanation": "2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 \"Serverless Framework License\"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/B/D는 사실이 아님."
   },
   {
     "id": "dop-c02-w7-d2-q7",
@@ -35307,7 +35307,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "2020년 핀테크 사례 그대로. sam local은 RIE 기반 Docker 컨테이너로 Lambda Runtime API를 정확히 재현하지만 (1) Cold start 시간, (2) VPC ENI 생성, (3) IAM Role의 deny 정책, (4) Lambda CPU 비율은 에뮬레이션 안 됨. 교훈: 로컬은 로직 검증, integration test는 반드시 dev/staging 클라우드 환경. 해결책은 RDS Proxy + Provisioned Concurrency + VPC endpoint 최적화. A/C/D는 시나리오와 무관."
+    "explanation": "2020년 핀테크 사례 그대로. sam local은 RIE 기반 Docker 컨테이너로 Lambda Runtime API를 정확히 재현하지만 (1) Cold start 시간, (2) VPC ENI 생성, (3) IAM Role의 deny 정책, (4) Lambda CPU 비율은 에뮬레이션 안 됨. 교훈: 로컬은 로직 검증, integration test는 반드시 dev/staging 클라우드 환경. 해결책은 RDS Proxy + Provisioned Concurrency + VPC endpoint 최적화. A/C/B는 시나리오와 무관."
   },
   {
     "id": "dop-c02-w7-d5-q6",
@@ -35427,7 +35427,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "sam sync(2021)의 의도된 한계. 개발 가속용으로 명시되어 있고 production 금지. 동일 패턴이 `cdk deploy --hotswap`. CloudFormation의 ChangeSet/Rollback 트래킹을 우회하므로 변경 이력·승인 워크플로 무력화. 해결책은 (1) production은 sam deploy + CodeDeploy Canary, (2) `sam deploy --no-disable-rollback` 같은 명시적 보호, (3) production IAM에서 sam sync 권한 제거. B/C/D는 사실이 아님. sam sync는 `update-function-code` API로 직접 패치해 스택과 drift가 생긴다."
+    "explanation": "sam sync(2021)의 의도된 한계. 개발 가속용으로 명시되어 있고 production 금지. 동일 패턴이 `cdk deploy --hotswap`. CloudFormation의 ChangeSet/Rollback 트래킹을 우회하므로 변경 이력·승인 워크플로 무력화. 해결책은 (1) production은 sam deploy + CodeDeploy Canary, (2) `sam deploy --no-disable-rollback` 같은 명시적 보호, (3) production IAM에서 sam sync 권한 제거. C/A/B는 사실이 아님. sam sync는 `update-function-code` API로 직접 패치해 스택과 drift가 생긴다."
   },
   {
     "id": "dop-c02-w7-d5-q10",
@@ -36717,7 +36717,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "시험 시나리오의 종합 정답. 각 요건이 다른 도구를 가리키고, 한 가지 도구로 모두 풀려는 시도(A/B/D)는 거버넌스 미숙. Week 8 전체 학습의 도구 매핑 — (1) ChangeSet+Approval = 변경 통제, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = 다층 변경 보호, (3) StackSets Service-managed AutoDeployment = 멀티 계정 fan-out, (4) Hooks = 사전 차단(admission control), (5) Custom Resource = 라이프사이클 엔진 확장, (6) CDK L3 + Aspects = 코드 재사용 + 합성 시점 검증. 도구는 문제별로 다르고 추상화 계층 × 거버넌스 범위 × 변경 시점의 세 축에서 가장 적절한 도구 선택."
+    "explanation": "시험 시나리오의 종합 정답. 각 요건이 다른 도구를 가리키고, 한 가지 도구로 모두 풀려는 시도(C/B/A)는 거버넌스 미숙. Week 8 전체 학습의 도구 매핑 — (1) ChangeSet+Approval = 변경 통제, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = 다층 변경 보호, (3) StackSets Service-managed AutoDeployment = 멀티 계정 fan-out, (4) Hooks = 사전 차단(admission control), (5) Custom Resource = 라이프사이클 엔진 확장, (6) CDK L3 + Aspects = 코드 재사용 + 합성 시점 검증. 도구는 문제별로 다르고 추상화 계층 × 거버넌스 범위 × 변경 시점의 세 축에서 가장 적절한 도구 선택."
   },
   {
     "id": "dop-c02-w9-d1-q1",
@@ -45957,7 +45957,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "CodeDeploy의 Blue/Green deployment(ALB integration)는 listener의 weighted forward를 활용한다. 새 Green target group을 만들고, CodeDeploy가 listener rule의 forward action에 두 target group의 weight를 조정. 예: 시작 Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → 검증 후 Blue terminate. 단일 ALB에서 동작. CodeDeploy는 추가로 ASG에 새 인스턴스를 띄워 Green을 채움. B는 DNS TTL 때문에 즉각 전환 불가. C/D는 무관."
+    "explanation": "CodeDeploy의 Blue/Green deployment(ALB integration)는 listener의 weighted forward를 활용한다. 새 Green target group을 만들고, CodeDeploy가 listener rule의 forward action에 두 target group의 weight를 조정. 예: 시작 Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → 검증 후 Blue terminate. 단일 ALB에서 동작. CodeDeploy는 추가로 ASG에 새 인스턴스를 띄워 Green을 채움. B는 DNS TTL 때문에 즉각 전환 불가. D/C는 무관."
   },
   {
     "id": "dva-c02-w3-d1-q1",
@@ -52137,7 +52137,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "CodePipeline은 각 액션의 output artifact를 zip으로 묶어 S3 artifact bucket에 저장하고, 다음 액션이 input artifact로 다운로드한다. Bucket은 파이프라인 생성 시 자동 만들어지지만 명시 가능. 이 메커니즘 때문에 ① 아티팩트 보안(bucket policy, KMS 암호화)이 중요하고 ② Cross-Region 배포 시 각 리전에 별도 bucket 필요. A/C/D는 모두 메커니즘 자체가 틀림. 시험의 단골 문제."
+    "explanation": "CodePipeline은 각 액션의 output artifact를 zip으로 묶어 S3 artifact bucket에 저장하고, 다음 액션이 input artifact로 다운로드한다. Bucket은 파이프라인 생성 시 자동 만들어지지만 명시 가능. 이 메커니즘 때문에 ① 아티팩트 보안(bucket policy, KMS 암호화)이 중요하고 ② Cross-Region 배포 시 각 리전에 별도 bucket 필요. A/B/D는 모두 메커니즘 자체가 틀림. 시험의 단골 문제."
   },
   {
     "id": "dva-c02-w8-d3-q3",
@@ -52497,7 +52497,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. B/C/D는 모두 틀린 동작. 시험에서 \"Immutable의 안전성\"이 키워드면 D가 답."
+    "explanation": "Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. A/C/B는 모두 틀린 동작. 시험에서 \"Immutable의 안전성\"이 키워드면 D가 답."
   },
   {
     "id": "dva-c02-w8-d5-q1",
@@ -52587,7 +52587,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. A/B/C는 모두 필수. 시험에서 \"ECS + Agent\" 보기는 거의 항상 함정."
+    "explanation": "ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. C/B/A는 모두 필수. 시험에서 \"ECS + Agent\" 보기는 거의 항상 함정."
   },
   {
     "id": "dva-c02-w8-d5-q4",
@@ -52771,7 +52771,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. A)는 정적 값이라 동적 결정 불가. C/D)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 \"빌드 → 배포로 변수 전달\"의 표준 답."
+    "explanation": "CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. A)는 정적 값이라 동적 결정 불가. D/C)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 \"빌드 → 배포로 변수 전달\"의 표준 답."
   },
   {
     "id": "dva-c02-w8-d5-q10",
@@ -91681,7 +91681,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "데이터를 여러 S3 객체로 분할해야 ShardedByS3Key가 노드별 분배 효과를 내며, 반복 읽기가 많으면 FSx for Lustre를 공유 고속 스토리지로 붙여 지연을 줄인다. 단일 거대 파일+FullyReplicated(A)와 전체 다운로드(D)는 중복과 시작 지연을 키우고, DynamoDB 직접 읽기(C)는 대규모 분산 학습 데이터 공급에 부적합하다."
+    "explanation": "데이터를 여러 S3 객체로 분할해야 ShardedByS3Key가 노드별 분배 효과를 내며, 반복 읽기가 많으면 FSx for Lustre를 공유 고속 스토리지로 붙여 지연을 줄인다. 단일 거대 파일+FullyReplicated(A)와 전체 다운로드(D)는 중복과 시작 지연을 키우고, DynamoDB 직접 읽기(B)는 대규모 분산 학습 데이터 공급에 부적합하다."
   },
   {
     "id": "mls-c01-w2-d5-q4",
@@ -91711,7 +91711,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Step Functions는 Glue·Lambda·SageMaker·승인 대기 등 이질적 서비스를 상태 머신으로 묶고 Choice·Retry·Catch로 분기·재시도를 선언적으로 처리하는 범용 오케스트레이터라 ML+비ML 혼합 워크플로에 적합하다. SageMaker Pipelines 단독(A)은 비-ML·승인 통합이 제한적이고, Glue Crawler(C)·FSx(D)는 오케스트레이션 도구가 아니다."
+    "explanation": "Step Functions는 Glue·Lambda·SageMaker·승인 대기 등 이질적 서비스를 상태 머신으로 묶고 Choice·Retry·Catch로 분기·재시도를 선언적으로 처리하는 범용 오케스트레이터라 ML+비ML 혼합 워크플로에 적합하다. SageMaker Pipelines 단독(A)은 비-ML·승인 통합이 제한적이고, Glue Crawler(C)·FSx(B)는 오케스트레이션 도구가 아니다."
   },
   {
     "id": "mls-c01-w2-d5-q5",
@@ -101131,7 +101131,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "**Spot Instance**는 남는 EC2 용량을 최대 90% 싸게 제공하지만 AWS가 2분 경고 후 회수할 수 있다. 따라서 **stateless·fault-tolerant·중단 재개 가능**한 워크로드(야간 배치, 빅데이터 처리)에 이상적이다. B는 비용이 가장 비싸고, B/D는 꾸준히 도는 워크로드의 약정 할인이라 \"중단 OK한 배치\"에는 과한 약정이다. Pinterest 사례처럼 Spot은 \"체크포인트 가능하게 재설계됐을 때\" 그 90% 할인을 안전하게 누린다. 신호어: \"stateless / 중단 OK / 배치\" = Spot."
+    "explanation": "**Spot Instance**는 남는 EC2 용량을 최대 90% 싸게 제공하지만 AWS가 2분 경고 후 회수할 수 있다. 따라서 **stateless·fault-tolerant·중단 재개 가능**한 워크로드(야간 배치, 빅데이터 처리)에 이상적이다. B는 비용이 가장 비싸고, D/A는 꾸준히 도는 워크로드의 약정 할인이라 \"중단 OK한 배치\"에는 과한 약정이다. Pinterest 사례처럼 Spot은 \"체크포인트 가능하게 재설계됐을 때\" 그 90% 할인을 안전하게 누린다. 신호어: \"stateless / 중단 OK / 배치\" = Spot."
   },
   {
     "id": "saa-c03-w12-d4-q3",
@@ -121873,7 +121873,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: \"*\"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. D는 버킷 수만큼 누락 위험, B/D는 탐지일 뿐 차단이 아니다."
+    "explanation": "RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: \"*\"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. D는 버킷 수만큼 누락 위험, C/A는 탐지일 뿐 차단이 아니다."
   },
   {
     "id": "sap-c02-w2-d5-q12",

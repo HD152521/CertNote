@@ -185,7 +185,7 @@ C) Lambda 실행 IAM Role이 배포 환경에 존재하지 않음
 D) VPC ENI 생성 지연(8~10초)이 호스트 네트워크 기반 로컬에서 재현되지 않음
 
 **정답: D**
-해설: 2020년 핀테크 사례 그대로. sam local은 RIE 기반 Docker 컨테이너로 Lambda Runtime API를 정확히 재현하지만 (1) Cold start 시간, (2) VPC ENI 생성, (3) IAM Role의 deny 정책, (4) Lambda CPU 비율은 에뮬레이션 안 됨. 교훈: 로컬은 로직 검증, integration test는 반드시 dev/staging 클라우드 환경. 해결책은 RDS Proxy + Provisioned Concurrency + VPC endpoint 최적화. A/C/D는 시나리오와 무관.
+해설: 2020년 핀테크 사례 그대로. sam local은 RIE 기반 Docker 컨테이너로 Lambda Runtime API를 정확히 재현하지만 (1) Cold start 시간, (2) VPC ENI 생성, (3) IAM Role의 deny 정책, (4) Lambda CPU 비율은 에뮬레이션 안 됨. 교훈: 로컬은 로직 검증, integration test는 반드시 dev/staging 클라우드 환경. 해결책은 RDS Proxy + Provisioned Concurrency + VPC endpoint 최적화. A/C/B는 시나리오와 무관.
 
 ---
 
@@ -241,7 +241,7 @@ C) Lambda 함수 코드 자체의 런타임 버그로 hotswap 변경이 무효�
 D) sam sync가 코드를 직접 패치해 CFN 스택과 drift 발생 → 다음 sam deploy가 덮어씀
 
 **정답: D**
-해설: sam sync(2021)의 의도된 한계. 개발 가속용으로 명시되어 있고 production 금지. 동일 패턴이 `cdk deploy --hotswap`. CloudFormation의 ChangeSet/Rollback 트래킹을 우회하므로 변경 이력·승인 워크플로 무력화. 해결책은 (1) production은 sam deploy + CodeDeploy Canary, (2) `sam deploy --no-disable-rollback` 같은 명시적 보호, (3) production IAM에서 sam sync 권한 제거. B/C/D는 사실이 아님. sam sync는 `update-function-code` API로 직접 패치해 스택과 drift가 생긴다.
+해설: sam sync(2021)의 의도된 한계. 개발 가속용으로 명시되어 있고 production 금지. 동일 패턴이 `cdk deploy --hotswap`. CloudFormation의 ChangeSet/Rollback 트래킹을 우회하므로 변경 이력·승인 워크플로 무력화. 해결책은 (1) production은 sam deploy + CodeDeploy Canary, (2) `sam deploy --no-disable-rollback` 같은 명시적 보호, (3) production IAM에서 sam sync 권한 제거. C/A/B는 사실이 아님. sam sync는 `update-function-code` API로 직접 패치해 스택과 drift가 생긴다.
 
 ---
 

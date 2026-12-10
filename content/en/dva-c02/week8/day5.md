@@ -212,7 +212,7 @@ D) Add a CodeDeploy Agent sidecar to the container in the Fargate task definitio
 
 **Answer: D**
 
-Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. A/B/C are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
+Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. C/B/A are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
 
 ---
 
@@ -291,7 +291,7 @@ D) Store it in DynamoDB and look it up in the next stage
 
 **Answer: B**
 
-Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. A) is a static value, so it cannot be determined dynamically. C/D) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
+Explanation: CodeBuild's `exported-variables` is the standard mechanism for passing environment variables exported during the build to subsequent CodePipeline stages. If you run `export IMAGE_TAG=$(git rev-parse --short HEAD)` in a build phase and then declare the export in buildspec, the next stage can reference it as `#{BuildVariables.IMAGE_TAG}`. A) is a static value, so it cannot be determined dynamically. D/C) are possible but need extra permissions and code, so they are inefficient. The standard answer for "pass a variable from build to deploy" on the exam.
 
 ---
 

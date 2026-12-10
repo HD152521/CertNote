@@ -450,7 +450,7 @@ C) Container는 Lambda Layer 사용 불가
 D) Container는 Provisioned Concurrency 미지원
 
 **정답: D**
-해설: D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). A/B/C는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
+해설: D가 틀린 설명. Container Image Lambda는 PC를 지원한다(다만 PC 워밍 시간이 zip보다 길다). B/C/A는 모두 사실. zip 한도 250MB는 압축 해제 기준, Container 10GB는 압축 기준이라 실 사용 용량은 30~40배 차이. SnapStart는 2022 출시 시점부터 zip Java만 지원하고 2024년 말까지 Container 미지원 유지. Layer는 Container와 호환되지 않아 모든 의존성을 Dockerfile에 포함해야 한다. (현재는 Python·.NET·컨테이너 이미지도 지원 — 시점 주의)
 
 ---
 
@@ -474,7 +474,7 @@ C) DynamoDB Auto Scaling
 D) Lambda 함수가 자신의 코드를 자동 수정
 
 **정답: A**
-해설: CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). A/C/D는 무관.
+해설: CDK Pipelines는 GitOps 사상으로 파이프라인 자체를 CDK 코드로 선언한다. selfMutation이 켜지면 Source→Synth 후 **UpdatePipeline** 단계에서 자기 정의를 CFN으로 업데이트. 위험성은 잘못된 파이프라인 정의를 push하면 self-mutation이 깨진 파이프라인을 deploy해 복구가 어려울 수 있다는 점(break-glass IAM 권한 유지 필수). D/C/B는 무관.
 
 ---
 
@@ -498,7 +498,7 @@ C) MIT 라이선스에서 상업 라이선스로 전환 — 연 매출 200만 �
 D) Docker Image 미지원
 
 **정답: C**
-해설: 2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 "Serverless Framework License"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/C/D는 사실이 아님.
+해설: 2023년 2월 Serverless Inc. 발표. v3까지 MIT, v4부터 "Serverless Framework License"(Apache 2.0 기반 + 상업 사용 제한). GitHub에 강한 반발과 SAM/CDK 마이그레이션 움직임 촉발. Terraform이 2023년 8월 BSL로 전환한 패턴과 동일. 시험에선 직접 출제 빈도는 낮지만 SLS 도입 결정 시나리오에 등장 가능. A/B/D는 사실이 아님.
 
 ---
 

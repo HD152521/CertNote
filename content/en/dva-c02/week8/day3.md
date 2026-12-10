@@ -358,7 +358,7 @@ D) AWS Step Functions state object
 
 **Answer: C**
 
-Explanation: CodePipeline zips each action's output artifact and stores to S3 artifact bucket, next action downloads as input. Bucket auto-created pipeline creation but explicit possible. This mechanism means ① artifact security (bucket policy, KMS) matters ② cross-region deploy needs separate buckets per region. A/C/D mechanisms themselves wrong. Frequent exam question.
+Explanation: CodePipeline zips each action's output artifact and stores to S3 artifact bucket, next action downloads as input. Bucket auto-created pipeline creation but explicit possible. This mechanism means ① artifact security (bucket policy, KMS) matters ② cross-region deploy needs separate buckets per region. A/B/D mechanisms themselves wrong. Frequent exam question.
 
 ---
 

@@ -363,7 +363,7 @@ C) Pin users to Blue/Green with ALB sticky sessions (cookies)
 D) Replace with an NLB and use source IP affinity to steer existing sessions to Blue and new ones to Green
 
 **Answer: A**
-Explanation: CodeDeploy's Blue/Green deployment (ALB integration) leverages the listener's weighted forward. It creates a new Green target group and CodeDeploy adjusts the weights of the two target groups in the listener rule's forward action. E.g., start Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → terminate Blue after verification. It works on a single ALB. CodeDeploy additionally spins up new instances in the ASG to fill Green. B can't switch instantly because of DNS TTL. C/D are unrelated.
+Explanation: CodeDeploy's Blue/Green deployment (ALB integration) leverages the listener's weighted forward. It creates a new Green target group and CodeDeploy adjusts the weights of the two target groups in the listener rule's forward action. E.g., start Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → terminate Blue after verification. It works on a single ALB. CodeDeploy additionally spins up new instances in the ASG to fill Green. B can't switch instantly because of DNS TTL. D/C are unrelated.
 
 ---
 

@@ -450,7 +450,7 @@ C) Container cannot use Lambda Layers
 D) Container does not support Provisioned Concurrency
 
 **Answer: D**
-Explanation: D is the incorrect statement. Container Image Lambda supports PC (although the PC warm-up time is longer than for zip). A/B/C are all true. The zip limit of 250MB is measured unzipped and the Container 10GB is measured compressed, so the actual usable capacity differs by 30 to 40 times. SnapStart has supported only zip Java since its release in 2022 and continued to lack Container support through the end of 2024. Layers are not compatible with Container, so all dependencies must be included in the Dockerfile. (Currently Python, .NET, and container images are also supported — mind the date.)
+Explanation: D is the incorrect statement. Container Image Lambda supports PC (although the PC warm-up time is longer than for zip). B/C/A are all true. The zip limit of 250MB is measured unzipped and the Container 10GB is measured compressed, so the actual usable capacity differs by 30 to 40 times. SnapStart has supported only zip Java since its release in 2022 and continued to lack Container support through the end of 2024. Layers are not compatible with Container, so all dependencies must be included in the Dockerfile. (Currently Python, .NET, and container images are also supported — mind the date.)
 
 ---
 
@@ -474,7 +474,7 @@ C) DynamoDB Auto Scaling
 D) A Lambda function automatically modifies its own code
 
 **Answer: A**
-Explanation: CDK Pipelines declares the pipeline itself as CDK code, in the spirit of GitOps. When selfMutation is on, after Source→Synth the **UpdatePipeline** step updates its own definition via CFN. The risk is that pushing a bad pipeline definition can cause self-mutation to deploy a broken pipeline that is hard to recover (keeping break-glass IAM permissions is essential). A/C/D are unrelated.
+Explanation: CDK Pipelines declares the pipeline itself as CDK code, in the spirit of GitOps. When selfMutation is on, after Source→Synth the **UpdatePipeline** step updates its own definition via CFN. The risk is that pushing a bad pipeline definition can cause self-mutation to deploy a broken pipeline that is hard to recover (keeping break-glass IAM permissions is essential). D/C/B are unrelated.
 
 ---
 
@@ -498,7 +498,7 @@ C) Switch from the MIT license to a commercial license — companies with annual
 D) Docker Image not supported
 
 **Answer: C**
-Explanation: Announced by Serverless Inc. in February 2023. MIT up to v3; from v4 the "Serverless Framework License" (based on Apache 2.0 + commercial use restrictions). It sparked strong backlash on GitHub and a move toward SAM/CDK migration. It is the same pattern as Terraform's switch to BSL in August 2023. It is rarely tested directly on the exam, but it can appear in SLS adoption-decision scenarios. A/C/D are not true.
+Explanation: Announced by Serverless Inc. in February 2023. MIT up to v3; from v4 the "Serverless Framework License" (based on Apache 2.0 + commercial use restrictions). It sparked strong backlash on GitHub and a move toward SAM/CDK migration. It is the same pattern as Terraform's switch to BSL in August 2023. It is rarely tested directly on the exam, but it can appear in SLS adoption-decision scenarios. A/B/D are not true.
 
 ---
 
