@@ -132,6 +132,8 @@ The **AWS Free Tier** is a free allowance offered so that new users can try serv
 - **Always Free**: A certain amount free with no time limit (for example, 1 million Lambda requests per month, a certain amount of DynamoDB capacity).
 - **Trials**: Using a particular service free for a short period.
 
+> ⚠️ **Revision note**: The three types above are the legacy Free Tier for **accounts created before July 15, 2025**. Accounts created on or after that date use the **Free Plan**: you get $100 in credits immediately and can earn up to $100 more by exploring key services; the account closes on its own 6 months after you open it or when your credits run out, whichever comes first, and you are not charged unless you convert to a Paid plan. Exam questions still test the concept of a free allowance for new users. (Sources: aws.amazon.com/free, aws.amazon.com/free/legacy/free-tier-faqs)
+
 When you see "new users" or "try it free up to a certain limit," it is the Free Tier. Beyond the limit, normal charges apply, so the habit of checking usage even while studying is important.
 
 The Free Tier is like a **supermarket sample counter**. It is given so you can just taste it; it is not a substitute for your shopping. So there are points where you get caught while actually studying. The free coverage is limited to **specific instance types and conditions**, so if you pick a larger spec, charges start from that moment; the allowance is **calculated monthly**, so if you run two servers it is used up that much faster. Above all, **resources you forgot to turn off** after finishing studying, especially inconspicuous things such as attached disks and fixed IPs, quietly generate charges.

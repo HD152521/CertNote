@@ -17,6 +17,8 @@
                   └─────────────┘        screen
 ```
 
+![stdin 0, stdout 1 and stderr 2 with their redirection operators](/diagrams/en/linux-master-2-w5-std-streams.svg)
+
 | Name | Number | Default connection |
 |------|-----|----------|
 | **Standard input (stdin)** | **0** | Keyboard |
