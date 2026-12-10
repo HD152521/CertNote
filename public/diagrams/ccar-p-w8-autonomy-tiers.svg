@@ -1,42 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" width="700" height="230" role="img" aria-labelledby="t d">
-<title id="t">위험도에 따른 세 단계 자율성·감독 구조</title>
-<desc id="d">낮은 위험은 자동 실행 후 사후 로그만 남기고, 중간 위험은 실행 후 사람이 사후 검토하며, 높은 위험은 실행 전 사람 승인을 기다린다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="698" height="228" rx="8"/>
-<marker id="a-w8t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
-
-<text class="t" x="22" y="26">작업 위험도</text>
-
-<rect x="20" y="40" width="140" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="90" y="67" text-anchor="middle">낮음</text>
-<line x1="160" y1="62" x2="196" y2="62" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="40" width="200" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="297" y="58" text-anchor="middle">자동 실행</text>
-<text class="m" x="297" y="74" text-anchor="middle">사후 로그만 남긴다</text>
-
-<rect x="20" y="100" width="140" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="90" y="127" text-anchor="middle">중간</text>
-<line x1="160" y1="122" x2="196" y2="122" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="100" width="200" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="297" y="118" text-anchor="middle">실행 후 사후 검토</text>
-<text class="m" x="297" y="134" text-anchor="middle">되돌릴 수 있는 작업</text>
-
-<rect x="20" y="160" width="140" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
-<text class="t" x="90" y="187" text-anchor="middle">높음</text>
-<line x1="160" y1="182" x2="196" y2="182" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="160" width="200" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
-<text class="t" x="297" y="176" text-anchor="middle">사전 승인 필수</text>
-<text class="m" x="297" y="192" text-anchor="middle">되돌리기 어려운 작업</text>
-
-<text class="m" x="430" y="58" width="250">예: 읽기 전용 조회,</text>
-<text class="m" x="430" y="74">포맷팅, 린트</text>
-<text class="m" x="430" y="118">예: 코드 수정 커밋,</text>
-<text class="m" x="430" y="134">알려진 패턴 수정</text>
-<text class="m" x="430" y="178">예: 삭제, 결제,</text>
-<text class="m" x="430" y="194">외부 전송, 배포</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">위험도가 높을수록 자율성은 줄고 승인은 앞으로 온다</title><desc id="d">위험도가 낮으면 자동 실행하고 사후 로그만 남기며, 중간이면 실행 후 사후 검토를 하고, 높으면 되돌리기 어려운 작업이므로 사전 승인을 거치는 세 단계 자율성 구조.</desc>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M40 300V40" stroke="#768390" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0 0l-12 -6v12z" fill="#768390" transform="translate(40 30) rotate(-90)"/><g transform="translate(22 170) rotate(-90)"><text x="0" y="0" fill="#909dab" font-size="12.5" font-weight="700" text-anchor="middle">작업 위험도</text></g><rect x="70" y="30" width="660" height="84" rx="10" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="1.5"/><rect x="88" y="58" width="84" height="28" rx="14" fill="#57ab5a" fill-opacity="0.3" stroke="#57ab5a" stroke-width="1.5"/><text x="130" y="77" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">낮음</text><path transform="translate(212 72)" d="M-8 -14L14 0L-8 14Z" fill="#57ab5a"/><text x="250" y="68" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">자동 실행</text><text x="250" y="88" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">사후 로그만 남긴다</text><path d="M470 44L470 100" stroke="#57ab5a" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="68" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">예: 읽기 전용 조회,</text><text x="486" y="86" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">포맷팅, 린트</text><rect x="70" y="128" width="660" height="84" rx="10" fill="#e0823d" fill-opacity="0.14" stroke="#e0823d" stroke-width="1.5"/><rect x="88" y="156" width="84" height="28" rx="14" fill="#e0823d" fill-opacity="0.3" stroke="#e0823d" stroke-width="1.5"/><text x="130" y="175" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">중간</text><g transform="translate(204 162)"><circle r="11" fill="#1c2128" fill-opacity=".6" stroke="#e0823d" stroke-width="3.5"/><path d="M7.699999999999999 7.699999999999999L18.7 18.7" stroke="#e0823d" stroke-width="5" stroke-linecap="round"/></g><text x="250" y="166" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">실행 후 사후 검토</text><text x="250" y="186" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">되돌릴 수 있는 작업</text><path d="M470 142L470 198" stroke="#e0823d" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="166" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">예: 코드 수정 커밋,</text><text x="486" y="184" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">알려진 패턴 수정</text><rect x="70" y="226" width="660" height="84" rx="10" fill="#e5534b" fill-opacity="0.14" stroke="#e5534b" stroke-width="1.5"/><rect x="88" y="254" width="84" height="28" rx="14" fill="#e5534b" fill-opacity="0.3" stroke="#e5534b" stroke-width="1.5"/><text x="130" y="273" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">높음</text><g transform="translate(212 270) scale(0.85)"><circle cy="-13" r="8" fill="#e5534b"/><path d="M-15 15Q-15 -1 0 -1Q15 -1 15 15Z" fill="#e5534b"/></g><text x="250" y="264" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">사전 승인 필수</text><text x="250" y="284" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">되돌리기 어려운 작업</text><path d="M470 240L470 296" stroke="#e5534b" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="264" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">예: 삭제, 결제,</text><text x="486" y="282" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">외부 전송, 배포</text></svg>
