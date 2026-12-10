@@ -185,7 +185,7 @@ C) Missing execution IAM Role - without permissions it would fail immediately wi
 D) Creating the ENI when connecting to RDS Proxy inside a VPC takes 8-10 seconds. Locally it runs on the host network, so this latency is not emulated
 
 **Answer: D**
-Explanation: Exactly a 2020 fintech case. sam local reproduces the Lambda Runtime API accurately with an RIE-based Docker container, but (1) cold start time, (2) VPC ENI creation, (3) IAM Role deny policies, and (4) the Lambda CPU ratio are not emulated. Lesson: local is for logic verification; integration tests must run in a dev/staging cloud environment. The fix is RDS Proxy + Provisioned Concurrency + VPC endpoint optimization. A/C/D are unrelated to the scenario.
+Explanation: Exactly a 2020 fintech case. sam local reproduces the Lambda Runtime API accurately with an RIE-based Docker container, but (1) cold start time, (2) VPC ENI creation, (3) IAM Role deny policies, and (4) the Lambda CPU ratio are not emulated. Lesson: local is for logic verification; integration tests must run in a dev/staging cloud environment. The fix is RDS Proxy + Provisioned Concurrency + VPC endpoint optimization. A/C/B are unrelated to the scenario.
 
 ---
 
@@ -241,7 +241,7 @@ C) A runtime bug in the Lambda function code itself invalidated the hotswap chan
 D) sam sync patches code directly with the `update-function-code` API → the CFN stack state and reality diverge (drift) → the next sam deploy overwrites the changes based on the CFN state, so the hotswap disappears
 
 **Answer: D**
-Explanation: This is an intended limitation of sam sync (2021). It is explicitly for development speed-up and prohibited in production. The same pattern applies to `cdk deploy --hotswap`. It bypasses CloudFormation's ChangeSet/Rollback tracking, which neutralizes change history and approval workflows. Remedies are (1) use sam deploy + CodeDeploy Canary for production, (2) explicit protection such as `sam deploy --no-disable-rollback`, (3) remove sam sync permission from production IAM. B/C/D are not facts.
+Explanation: This is an intended limitation of sam sync (2021). It is explicitly for development speed-up and prohibited in production. The same pattern applies to `cdk deploy --hotswap`. It bypasses CloudFormation's ChangeSet/Rollback tracking, which neutralizes change history and approval workflows. Remedies are (1) use sam deploy + CodeDeploy Canary for production, (2) explicit protection such as `sam deploy --no-disable-rollback`, (3) remove sam sync permission from production IAM. C/A/B are not facts.
 
 ---
 

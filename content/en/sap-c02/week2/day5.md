@@ -331,7 +331,7 @@ D) Write a Bucket Policy on each bucket one by one
 
 **Answer: B**
 
-Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. D risks omissions across the number of buckets, and B/D are only detection, not blocking.
+Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. D risks omissions across the number of buckets, and C/A are only detection, not blocking.
 
 ---
 

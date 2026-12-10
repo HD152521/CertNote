@@ -371,4 +371,4 @@ D) Production unaffected, new ASG auto-deletes, deployment marked failed
 
 **Answer: D**
 
-Explanation: Immutable's safety core — new ASG separate from production. Failed health check → new ASG deleted only, existing continues traffic. Deployment fails but service safe. B/C/D wrong behaviors. When "Immutable safety," health check failure answer is D.
+Explanation: Immutable's safety core — new ASG separate from production. Failed health check → new ASG deleted only, existing continues traffic. Deployment fails but service safe. A/C/B wrong behaviors. When "Immutable safety," health check failure answer is D.

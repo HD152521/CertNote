@@ -133,7 +133,7 @@ D) Reserved Instance
 
 **Answer: C**
 
-Explanation: **Spot Instances** provide spare EC2 capacity up to 90% cheaper but AWS can reclaim it after a 2-minute warning. So they're ideal for **stateless, fault-tolerant, interruption-resumable** workloads (nightly batch, big-data processing). B is the most expensive, and B/D are commitment discounts for steadily-running workloads, over-committed for "interruption-OK batch." As in the Pinterest case, Spot safely enjoys its 90% discount "when redesigned to be checkpointable." Signal words: "stateless / interruption OK / batch" = Spot.
+Explanation: **Spot Instances** provide spare EC2 capacity up to 90% cheaper but AWS can reclaim it after a 2-minute warning. So they're ideal for **stateless, fault-tolerant, interruption-resumable** workloads (nightly batch, big-data processing). B is the most expensive, and D/A are commitment discounts for steadily-running workloads, over-committed for "interruption-OK batch." As in the Pinterest case, Spot safely enjoys its 90% discount "when redesigned to be checkpointable." Signal words: "stateless / interruption OK / batch" = Spot.
 
 ---
 

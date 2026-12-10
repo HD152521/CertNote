@@ -212,7 +212,7 @@ D) Fargate task definition의 컨테이너에 CodeDeploy Agent sidecar를 추가
 
 **정답: D**
 
-해설: ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. A/B/C는 모두 필수. 시험에서 "ECS + Agent" 보기는 거의 항상 함정.
+해설: ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. C/B/A는 모두 필수. 시험에서 "ECS + Agent" 보기는 거의 항상 함정.
 
 ---
 

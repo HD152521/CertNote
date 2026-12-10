@@ -179,7 +179,7 @@ D) (1) ManualApproval + ChangeSet 검토, (2) UpdateReplacePolicy=Snapshot + Sta
 
 **정답: D**
 
-해설: 시험 시나리오의 종합 정답. 각 요건이 다른 도구를 가리키고, 한 가지 도구로 모두 풀려는 시도(A/B/D)는 거버넌스 미숙. Week 8 전체 학습의 도구 매핑 — (1) ChangeSet+Approval = 변경 통제, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = 다층 변경 보호, (3) StackSets Service-managed AutoDeployment = 멀티 계정 fan-out, (4) Hooks = 사전 차단(admission control), (5) Custom Resource = 라이프사이클 엔진 확장, (6) CDK L3 + Aspects = 코드 재사용 + 합성 시점 검증. 도구는 문제별로 다르고 추상화 계층 × 거버넌스 범위 × 변경 시점의 세 축에서 가장 적절한 도구 선택.
+해설: 시험 시나리오의 종합 정답. 각 요건이 다른 도구를 가리키고, 한 가지 도구로 모두 풀려는 시도(C/B/A)는 거버넌스 미숙. Week 8 전체 학습의 도구 매핑 — (1) ChangeSet+Approval = 변경 통제, (2) DeletionPolicy/UpdateReplacePolicy/StackPolicy = 다층 변경 보호, (3) StackSets Service-managed AutoDeployment = 멀티 계정 fan-out, (4) Hooks = 사전 차단(admission control), (5) Custom Resource = 라이프사이클 엔진 확장, (6) CDK L3 + Aspects = 코드 재사용 + 합성 시점 검증. 도구는 문제별로 다르고 추상화 계층 × 거버넌스 범위 × 변경 시점의 세 축에서 가장 적절한 도구 선택.
 
 ---
 

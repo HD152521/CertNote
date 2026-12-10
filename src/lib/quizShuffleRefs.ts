@@ -25,6 +25,10 @@ export type WeakMode = 'ignore' | 'include';
 const LETTERS = 'ABCDE';
 /** 단독 글자 후보: 앞뒤가 영숫자·기호로 이어지지 않는 A~E. */
 const ISOLATED = /(?<![A-Za-z0-9_\-./#$@])[A-E](?![A-Za-z0-9_\-/@]|\.[A-Za-z0-9])/g;
+/** 슬래시로 이은 글자 목록(`A/C/D`, `(C/D)`). ISOLATED 는 슬래시에 붙은 글자를 후보에서 빼므로 따로 후보로 올린다. */
+const SLASH_LIST = /(?<![A-Za-z0-9_\-./#$@])[A-E](?:\/[A-E])+(?![A-Za-z0-9_\-/@]|\.[A-Za-z0-9])/g;
+/** `A/B 테스트`·`A/B testing` 처럼 보기 목록이 아닌 슬래시 글자쌍. */
+const SLASH_NOT_LIST_AFTER = /^\s*(?:test|testing|테스트|배포|실험|deploy|experiment|split)/i;
 const LABEL_BEFORE = /(?:보기|선택지|옵션|항목|options?|choices?|answers?|정답|답)(?:은|는|이|가|:| is)?\s*\*{0,2}\(?\s*$/i;
 const LABEL_AFTER = /^\s*(?:번(?![가-힣])|보기|선택지|옵션|option|choice)/i;
 const PAREN_BODY = /^[A-E](?:\s*(?:[,·/&]|and|와|과|및)\s*[A-E])*(?:[\s,]*(?:오답|틀림|정답|오류|틀렸음|틀림|맞음|wrong|incorrect|correct|x|×|✗|✓))?$/;
@@ -71,7 +75,12 @@ export function scanLetterRefs(text: string, lang: Lang, weak: WeakMode = 'ignor
     refs.push({ index: i, letter: s[i] });
   };
   const right = lang === 'ko' ? RIGHT_KO : RIGHT_EN;
-  const cands = [...s.matchAll(ISOLATED)].map((m) => m.index as number);
+  const candSet = new Set([...s.matchAll(ISOLATED)].map((m) => m.index as number));
+  for (const m of s.matchAll(SLASH_LIST)) {
+    if (SLASH_NOT_LIST_AFTER.test(s.slice((m.index as number) + m[0].length))) continue;
+    for (let k = 0; k < m[0].length; k += 2) candSet.add((m.index as number) + k);
+  }
+  const cands = [...candSet].sort((a, b) => a - b);
   for (const idx of cands) {
     if (claimed.has(idx)) continue;
     const before = s.slice(0, idx);

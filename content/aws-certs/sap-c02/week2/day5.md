@@ -331,7 +331,7 @@ D) 각 버킷에 Bucket Policy 일일이 작성
 
 **정답: B**
 
-해설: RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: "*"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. D는 버킷 수만큼 누락 위험, B/D는 탐지일 뿐 차단이 아니다.
+해설: RCP(2024년 11월)는 Resource 측 제한. 한 곳에서 정의하면 OU 안 모든 리소스에 적용. 2017년 Verizon·Booz Allen·Accenture 같은 S3 public 사고를 구조적으로 차단한다. SCP가 Principal 측, RCP가 Resource 측 — 보완 관계다. RCP는 **confused deputy** 공격(누군가 실수로 `Principal: "*"`를 넣어도 Org 외부는 차단)을 OU 차원에서 막는다. D는 버킷 수만큼 누락 위험, C/A는 탐지일 뿐 차단이 아니다.
 
 ---
 

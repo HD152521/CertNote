@@ -350,7 +350,7 @@ D) AWS Step Functions의 state object로 전달
 
 **정답: C**
 
-해설: CodePipeline은 각 액션의 output artifact를 zip으로 묶어 S3 artifact bucket에 저장하고, 다음 액션이 input artifact로 다운로드한다. Bucket은 파이프라인 생성 시 자동 만들어지지만 명시 가능. 이 메커니즘 때문에 ① 아티팩트 보안(bucket policy, KMS 암호화)이 중요하고 ② Cross-Region 배포 시 각 리전에 별도 bucket 필요. A/C/D는 모두 메커니즘 자체가 틀림. 시험의 단골 문제.
+해설: CodePipeline은 각 액션의 output artifact를 zip으로 묶어 S3 artifact bucket에 저장하고, 다음 액션이 input artifact로 다운로드한다. Bucket은 파이프라인 생성 시 자동 만들어지지만 명시 가능. 이 메커니즘 때문에 ① 아티팩트 보안(bucket policy, KMS 암호화)이 중요하고 ② Cross-Region 배포 시 각 리전에 별도 bucket 필요. A/B/D는 모두 메커니즘 자체가 틀림. 시험의 단골 문제.
 
 ---
 

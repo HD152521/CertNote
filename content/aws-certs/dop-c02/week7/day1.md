@@ -283,7 +283,7 @@ C) JSON 파싱 오류
 D) IAM Role의 deny 정책 + 실제 VPC ENI 생성 latency
 
 **정답: D**
-해설: SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. A/C/D는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드.
+해설: SAM Local은 호스트의 AWS credential을 그대로 사용하므로 IAM Role의 권한 경계 검증이 안 된다. 또 VPC ENI 생성(8~10초), RDS Proxy 연결, 보안 그룹의 egress 규칙 같은 네트워크 latency가 로컬엔 없다. 2020년 핀테크 사례처럼 로컬은 통과하고 prod에서 timeout으로 죽는 시나리오의 전형. B/C/A는 모두 로컬에서 검증 가능. 교훈: 로컬은 로직, integration은 dev 클라우드.
 
 ---
 
@@ -307,7 +307,7 @@ C) Lambda 런타임 컨테이너에서 빌드해 native 의존성 호환성 보�
 D) 자동 IAM 권한 부여
 
 **정답: C**
-해설: macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/C/D는 무관.
+해설: macOS/Windows에서 빌드한 Python `.so` 파일이 Lambda Linux glibc와 호환되지 않는 게 흔한 문제(2022 SaaS 사례). `--use-container`는 Lambda 런타임과 동일한 컨테이너 이미지에서 빌드해 이 문제 해결. `--cached`는 requirements 변경 없으면 의존성 레이어 재사용. 빌드 시간이 1/2~1/3로 단축. B/D/A는 무관.
 
 ---
 
@@ -331,7 +331,7 @@ C) IAM 정책 평가가 느려진다
 D) `DynamoDBReadPolicy: TableName`은 해당 테이블의 모든 GSI/LSI 권한까지 포함 — 진정한 least privilege가 아닐 수 있음
 
 **정답: D**
-해설: Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/D는 모두 무관.
+해설: Policy Template은 보일러플레이트를 줄여주지만 권한 범위가 직접 작성한 IAM JSON보다 넓을 수 있다. AWS는 공식 GitHub에 모든 템플릿의 풀려진 IAM JSON을 공개해두었으니 PCI/HIPAA 환경에서는 도입 전 검토 필요. 정확한 least privilege가 필요하면 `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` 블록으로 직접 작성. A/C/B는 모두 무관.
 
 ---
 
@@ -343,7 +343,7 @@ C) VPC + Subnet + NAT Gateway
 D) Pipeline execution role + CFN execution role + Artifact S3 + (옵션) ECR repo
 
 **정답: D**
-해설: bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/D는 애플리케이션 영역이라 bootstrap과 무관.
+해설: bootstrap은 CI/CD 인프라(권한 + 아티팩트 저장소)만 만든다. 4종 세트가 각 환경 계정에 격리되어 prod 계정의 자원에 dev 파이프라인이 접근 못 함(NIST SP 800-204C의 namespace isolation 원칙). 애플리케이션 자원(Lambda, Dynamo)은 이후 sam deploy로 생성. A/C/B는 애플리케이션 영역이라 bootstrap과 무관.
 
 ---
 

@@ -212,7 +212,7 @@ D) Add a CodeDeploy Agent sidecar to the container in the Fargate task definitio
 
 **Answer: D**
 
-Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. A/B/C are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
+Explanation: ECS (Fargate or EC2) **does not need the CodeDeploy Agent**. The ECS service handles the task definition swap and the target group switch, and CodeDeploy handles that orchestration. The Agent is needed only for EC2/on-premises deployments. C/B/A are all required. On the exam, a choice with "ECS + Agent" is almost always a trap.
 
 ---
 

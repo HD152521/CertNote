@@ -283,7 +283,7 @@ C) JSON parsing errors
 D) The IAM Role's deny policies + real VPC ENI creation latency
 
 **Answer: D**
-Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's permission boundary cannot be verified. Also, network latency such as VPC ENI creation (8-10 seconds), RDS Proxy connection, and security group egress rules doesn't exist locally. As in the 2020 fintech case, this is the classic scenario of passing locally and dying from timeouts in prod. A/C/D can all be verified locally. Lesson: local is for logic, integration is for the dev cloud.
+Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's permission boundary cannot be verified. Also, network latency such as VPC ENI creation (8-10 seconds), RDS Proxy connection, and security group egress rules doesn't exist locally. As in the 2020 fintech case, this is the classic scenario of passing locally and dying from timeouts in prod. B/C/A can all be verified locally. Lesson: local is for logic, integration is for the dev cloud.
 
 ---
 
@@ -307,7 +307,7 @@ C) Building in the Lambda runtime container guarantees native dependency compati
 D) Automatic IAM permission grants
 
 **Answer: C**
-Explanation: A common problem is Python `.so` files built on macOS/Windows being incompatible with Lambda's Linux glibc (the 2022 SaaS case). `--use-container` solves this by building in the same container image as the Lambda runtime. `--cached` reuses the dependency layer if requirements haven't changed. Build time is cut to 1/2-1/3. B/C/D are unrelated.
+Explanation: A common problem is Python `.so` files built on macOS/Windows being incompatible with Lambda's Linux glibc (the 2022 SaaS case). `--use-container` solves this by building in the same container image as the Lambda runtime. `--cached` reuses the dependency layer if requirements haven't changed. Build time is cut to 1/2-1/3. B/D/A are unrelated.
 
 ---
 
@@ -331,7 +331,7 @@ C) IAM policy evaluation becomes slow
 D) `DynamoDBReadPolicy: TableName` includes permissions to all GSIs/LSIs of that table - it may not be true least privilege
 
 **Answer: D**
-Explanation: Policy Templates reduce boilerplate, but their permission scope can be broader than hand-written IAM JSON. AWS publishes the expanded IAM JSON of every template on the official GitHub, so in PCI/HIPAA environments a review is needed before adoption. If exact least privilege is required, write it directly with a `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` block. A/C/D are all unrelated.
+Explanation: Policy Templates reduce boilerplate, but their permission scope can be broader than hand-written IAM JSON. AWS publishes the expanded IAM JSON of every template on the official GitHub, so in PCI/HIPAA environments a review is needed before adoption. If exact least privilege is required, write it directly with a `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` block. A/C/B are all unrelated.
 
 ---
 
@@ -343,7 +343,7 @@ C) VPC + Subnet + NAT Gateway
 D) Pipeline execution role + CFN execution role + Artifact S3 + (optional) ECR repo
 
 **Answer: D**
-Explanation: bootstrap creates only the CI/CD infrastructure (permissions + artifact storage). The set of four is isolated in each environment's account, so a dev pipeline cannot access prod account resources (the namespace isolation principle of NIST SP 800-204C). Application resources (Lambda, Dynamo) are created afterward with sam deploy. A/C/D are in the application domain and unrelated to bootstrap.
+Explanation: bootstrap creates only the CI/CD infrastructure (permissions + artifact storage). The set of four is isolated in each environment's account, so a dev pipeline cannot access prod account resources (the namespace isolation principle of NIST SP 800-204C). Application resources (Lambda, Dynamo) are created afterward with sam deploy. A/C/B are in the application domain and unrelated to bootstrap.
 
 ---
 

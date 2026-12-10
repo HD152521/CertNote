@@ -376,4 +376,4 @@ D) 기존 production 인스턴스에 영향 없이 새 ASG가 자동 삭제되�
 
 **정답: D**
 
-해설: Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. B/C/D는 모두 틀린 동작. 시험에서 "Immutable의 안전성"이 키워드면 D가 답.
+해설: Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. A/C/B는 모두 틀린 동작. 시험에서 "Immutable의 안전성"이 키워드면 D가 답.

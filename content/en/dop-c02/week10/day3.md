@@ -173,7 +173,7 @@ D) EMF — embed metrics in logs and publish multiple dimension combinations at 
 
 **Answer: D**
 
-Explanation: EMF embeds metrics in log JSON without metric API calls, and accepts `Dimensions` as an array of arrays so that a single output publishes multiple dimension combinations (for example, `[Service,Environment]`, `[Service]`, `[]`) simultaneously. CloudWatch aggregates only by the dimension combinations specified at publish time, so these multiple combinations make it possible to view the data from various perspectives after the fact. PutMetricData (B) requires a call per combination, which is inefficient, and Container/Lambda Insights (C/D) are resource-metric collection tools, not a means of publishing custom metrics.
+Explanation: EMF embeds metrics in log JSON without metric API calls, and accepts `Dimensions` as an array of arrays so that a single output publishes multiple dimension combinations (for example, `[Service,Environment]`, `[Service]`, `[]`) simultaneously. CloudWatch aggregates only by the dimension combinations specified at publish time, so these multiple combinations make it possible to view the data from various perspectives after the fact. PutMetricData (B) requires a call per combination, which is inefficient, and Container/Lambda Insights (C/A) are resource-metric collection tools, not a means of publishing custom metrics.
 
 ---
 

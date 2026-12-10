@@ -173,7 +173,7 @@ D) EMF — 로그에 메트릭을 임베드하고 `Dimensions` 배열의 배열�
 
 **정답: D**
 
-해설: EMF는 메트릭 API 호출 없이 로그 JSON에 메트릭을 임베드하고, `Dimensions`를 배열의 배열로 받아 한 번의 출력으로 여러 차원 조합(예: `[Service,Environment]`, `[Service]`, `[]`)을 동시에 게시한다. CloudWatch는 publish 시점 차원 조합으로만 집계하므로 이 다중 조합이 사후 다양한 관점 조회를 가능하게 한다. PutMetricData(B)는 조합마다 호출이 필요해 비효율적이고, Container/Lambda Insights(C/D)는 자원 메트릭 수집 도구로 커스텀 메트릭 게시 수단이 아니다.
+해설: EMF는 메트릭 API 호출 없이 로그 JSON에 메트릭을 임베드하고, `Dimensions`를 배열의 배열로 받아 한 번의 출력으로 여러 차원 조합(예: `[Service,Environment]`, `[Service]`, `[]`)을 동시에 게시한다. CloudWatch는 publish 시점 차원 조합으로만 집계하므로 이 다중 조합이 사후 다양한 관점 조회를 가능하게 한다. PutMetricData(B)는 조합마다 호출이 필요해 비효율적이고, Container/Lambda Insights(C/A)는 자원 메트릭 수집 도구로 커스텀 메트릭 게시 수단이 아니다.
 
 ---
 
