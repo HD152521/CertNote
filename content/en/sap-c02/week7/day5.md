@@ -273,7 +273,7 @@ Containers are the core tool of Replatform and Refactor. Wrapping a monolithic .
 | **IRSA** vs **Pod Identity** | "OIDC standard, multi-cloud" → IRSA, "Reuse across multiple clusters" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "Discovery only" → Cloud Map, "ECS + Envoy, metrics" → Service Connect |
 | **Service Connect** vs **App Mesh** | "Lightweight" → Service Connect, "mTLS, canary, circuit breaker" → App Mesh (exam basis; App Mesh support ended 2026-09-30, and Service Connect also offers ECS built-in canary and outlier detection) |
-| **App Runner** vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
+| **App Runner** (closed to new customers; successor ECS Express Mode) vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "Control plane in AWS" → ECS Anywhere, "Control plane on-premises, air-gapped" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "Maximum discount, EC2 only" → EC2 SP, "Flexibility, multiple services" → Compute SP |
 | **Lambda** vs **Fargate** | "Under 5 minutes, short and frequent" → Lambda, "Minutes to hours, variable" → Fargate |

@@ -61,6 +61,8 @@
 | ElastiCache | in-transit encryption(생성 시) + AUTH/RBAC | 클러스터 생성 옵션 |
 | DynamoDB / SQS / SNS 등 API 계열 | 엔드포인트가 HTTPS 전용 + IAM/리소스 정책에 `aws:SecureTransport` 조건 | 정책 조건 |
 
+![TLS 강제 손잡이는 서비스마다 달라 S3 와 EFS 는 리소스 정책, CloudFront 와 ALB 와 API Gateway 는 배포 리스너 도메인 설정, RDS 와 Redshift 는 파라미터 그룹에 있다.](/diagrams/scs-c03-w5-d4-tls-enforce-knobs.svg)
+
 여기서 읽어야 할 패턴이 있다. **강제 수단이 "리소스 정책"인 서비스(S3·EFS)는 어떤 클라이언트가 접속하든 서버가 거절**하지만, **"클라이언트 옵션"인 서비스(EFS 마운트 옵션, ElastiCache 접속)는 클라이언트가 협조해야** 한다. 그래서 EFS는 두 줄에 모두 등장한다 — 마운트 옵션만 믿으면 누군가 옵션 없이 마운트하는 순간 평문이 되므로, 파일 시스템 정책의 Deny로 서버 측에서 못 박아야 완결된다.
 
 ```json

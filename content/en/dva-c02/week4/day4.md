@@ -452,6 +452,8 @@ When you need real-time features, WebSocket is not always the answer. Depending 
 
 Lambda Function URL was launched in 2022. It's a feature that gives a Lambda an HTTPS endpoint directly, without a separate API Gateway.
 
+![Signals for choosing among Function URL, HTTP API, REST API and WebSocket API](/diagrams/en/dva-c02-w4-exposure-options-guide.svg)
+
 | Item | Lambda Function URL | HTTP API | REST API |
 |------|---------------------|----------|----------|
 | Cost | Lambda charges only (endpoint free) | $1.00/million calls | $3.50/million calls |

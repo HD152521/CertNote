@@ -366,7 +366,7 @@ D) ①-Tape Gateway, ②-DataSync, ③-S3 File Gateway, ④-Snowball Edge
 
 ---
 
-**문제 10.** 다음 중 CloudFront Distribution 설정에서 오류를 찾으시오. 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.
+**문제 10.** 다음 CloudFront Distribution 설정에서 OAC 보호가 동작하지 않는 근본 원인은? 팀이 S3 버킷을 OAC로 보호하고 CloudFront를 통해서만 접근 가능하게 설정하려 했다.
 
 설정 내용:
 - S3 버킷: BPA 비활성화
@@ -379,8 +379,8 @@ B) S3 정적 웹사이트 엔드포인트를 오리진으로 사용한 것이 �
 C) OAC는 SSE-S3에서만 동작한다
 D) 버킷 정책이 잘못됐다
 
-**정답: A, B 모두 문제 (시험에서는 가장 큰 문제 하나를 고른다면 B)**
-해설: OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. 또한 BPA를 비활성화하면 버킷에 직접 Public 접근이 허용될 수 있다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다.
+**정답: B**
+해설: OAC는 S3 REST 엔드포인트(`bucket.s3.region.amazonaws.com`)에서만 동작한다. S3 정적 웹사이트 엔드포인트를 오리진으로 사용하면 OAC가 동작하지 않아 인증 없이 접근이 가능해진다. BPA 비활성화는 별도의 보안 강화 권고 사항이지만 OAC 동작 여부와는 무관하므로 A는 근본 원인이 아니다. 올바른 설정: S3 REST 엔드포인트를 오리진으로 사용 + OAC 설정 + BPA 완전 활성화 + 버킷 정책에 OAC Principal만 허용. 정적 호스팅 기능(인덱스 문서, 에러 페이지)이 필요하면 CloudFront `CustomErrorResponse`로 처리한다.
 
 ---
 

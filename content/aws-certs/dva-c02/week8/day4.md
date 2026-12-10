@@ -273,7 +273,9 @@ Heroku와 Beanstalk의 가장 큰 차이는 **인프라 접근성**이다. Herok
 | 컨테이너지만 Kubernetes 없이 자동 스케일 + 자동 HTTPS | **App Runner** |
 | HPC, GPU, 특수 인스턴스 | **EC2 직접** |
 
-2021년 출시된 AWS App Runner는 Beanstalk의 후계자 성격이 있다. "컨테이너 이미지나 소스 코드를 주면 자동으로 build + deploy + autoscale + HTTPS까지"가 App Runner의 약속인데, Beanstalk보다 더 단순하고 컨테이너 친화적이다.
+2021년 출시된 AWS App Runner는 "컨테이너 이미지나 소스 코드를 주면 자동으로 build + deploy + autoscale + HTTPS까지"를 약속하는, Beanstalk보다 더 단순하고 컨테이너 친화적인 선택지다. 다만 Beanstalk의 공식 후속 서비스는 아니다.
+
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
 
 ## 정리
 

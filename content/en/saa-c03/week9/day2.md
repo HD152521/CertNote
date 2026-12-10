@@ -44,6 +44,8 @@ The key to this design is that **member accounts can't turn off or delete this T
 
 ## CloudTrail Lake: Querying Audit Logs With SQL
 
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
+
 Traditionally, analyzing CloudTrail logs required multiple setup steps — querying the JSON files piled up in S3 with Athena, or viewing them with CloudWatch Logs Insights. **CloudTrail Lake** (launched 2022) loads events into a dedicated data store so you can query them directly with SQL. It retains up to 7 years (or more) and integrates not just CloudTrail events but AWS Config configuration items and third-party sources for analysis in one place.
 
 This comes from the recognition that "gathering logs" and "making logs analyzable" are separate problems. Piling JSON in S3 is storage, not analysis — to analyze it you have to define a schema and attach a query engine. CloudTrail Lake builds in this analysis layer so you can instantly run forensic queries like "aggregate by region every Decrypt API this IAM Role called over the past 3 years." On the exam, when you see the keywords "long-term retention + SQL query," CloudTrail Lake is the answer signal.

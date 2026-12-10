@@ -61,6 +61,8 @@ The exam asks about "the *exact* knob that enforces TLS in this service." The so
 | ElastiCache | In-transit encryption (at creation) + AUTH/RBAC | Cluster creation option |
 | API-style services such as DynamoDB / SQS / SNS | HTTPS-only endpoint + an `aws:SecureTransport` condition in IAM/resource policies | Policy condition |
 
+![The TLS enforcement knob differs per service: S3 and EFS use a resource policy, CloudFront, ALB and API Gateway use distribution, listener or domain settings, and RDS and Redshift use parameter groups.](/diagrams/en/scs-c03-w5-d4-tls-enforce-knobs.svg)
+
 There is a pattern to read here. **Services whose enforcement mechanism is a "resource policy" (S3, EFS) have the server reject the connection no matter which client connects**, whereas **services whose mechanism is a "client option" (the EFS mount option, ElastiCache connections) depend on the client to cooperate.** That is why EFS appears in both rows. If you rely only on the mount option, the moment someone mounts without it the traffic becomes plaintext, so the setup is complete only when the server side is nailed down with a Deny in the file system policy.
 
 ```json

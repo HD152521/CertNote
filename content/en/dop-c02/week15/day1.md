@@ -134,7 +134,7 @@ Atop this: GuardDuty·Security Hub·Config each use **delegated admin** (Delegat
 
 ## Governance Gates — Control Points in the Pipeline
 
-![](/diagrams/en/dop-c02-w15-governance-gates.svg)
+![Governance gates along a deployment pipeline](/diagrams/en/dop-c02-w15-governance-gates.svg)
 
 Standard pipelines gate code reaching prod through multiple checks. Each gate blocks a class of risk.
 

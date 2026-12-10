@@ -64,6 +64,8 @@ If you throw heavy report queries straight at the operational database, transact
 - RDS does not automatically add or remove Read Replicas. A replica is billed at the same rate as a regular DB instance, so if it is needed only while reports run, weigh that cost.
 - There are also **federated queries** that query the operational database directly from Redshift or Athena. They do not move data, but every query puts load on the operational database, so they suit occasional lookups or checking the latest values.
 
+![Read Replica, zero-ETL, DMS and S3 export with Athena each move analytics load off the production database](/diagrams/en/dea-c01-w7-offload-ladder.svg)
+
 ## Zero-ETL Integration
 
 A **zero-ETL integration** replicates source data into Redshift without building a pipeline. AWS takes care of the initial load, subsequent change replication, health monitoring, and recovery.

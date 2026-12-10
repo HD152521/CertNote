@@ -70,11 +70,11 @@ AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구�
 ### Deploy
 - **CodeDeploy**: EC2/On-Prem/Lambda/ECS 배포 자동화. AppSpec.yml 기반.
 - **Elastic Beanstalk**: 풀-스택 PaaS (Heroku 스타일)
-- **App Runner**: 컨테이너 PaaS (Cloud Run/Render 스타일)
+- **App Runner**: 컨테이너 PaaS (Cloud Run/Render 스타일, 2026-04-30부터 신규 고객 불가 - 후속은 ECS Express Mode)
 - **AWS Proton**: 셀프 서비스 인프라 템플릿 (Platform Engineering 도구)
 
 ### Operate
-- **CloudWatch** 일족: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently, Insights
+- **CloudWatch** 일족: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently(2025-10 지원 종료, 후속은 AppConfig), Insights
 - **X-Ray + ADOT**: 분산 추적
 - **Systems Manager** 일족: Parameter Store, Run Command, Patch Manager, Session Manager, Automation, AppConfig
 - **EventBridge + Chatbot**: 이벤트 기반 자동화
@@ -169,7 +169,7 @@ CloudWatch는 한 서비스가 아니라 **10+ 서브 서비스의 묶음**이�
 | Logs Insights | 로그 쿼리 (KQL-like) |
 | Synthetics | URL canary (외부 monitoring) |
 | RUM | Real User Monitoring (JS SDK) |
-| Evidently | A/B 테스트 + feature flag (AppConfig와 별개) |
+| Evidently | A/B 테스트 + feature flag (AppConfig와 별개, 2025-10 지원 종료 - AppConfig로 이관) |
 | Container Insights | ECS/EKS/Fargate 전용 메트릭 |
 | Lambda Insights | Lambda 전용 메트릭 |
 | Application Insights | 자동 anomaly detection |
@@ -199,6 +199,8 @@ CloudWatch는 한 서비스가 아니라 **10+ 서브 서비스의 묶음**이�
 ## X-Ray vs ADOT — 분산 추적의 두 갈래
 
 AWS 분산 추적은 두 선택지가 있다.
+
+![X-Ray 는 AWS 전용으로 쉽게 시작하고 ADOT 은 OpenTelemetry 표준으로 여러 백엔드에 보낸다는 비교](/diagrams/dop-c02-w1-xray-vs-adot.svg)
 
 **X-Ray**: AWS-native 추적 서비스. SDK 통합이 쉽고 IAM·CloudWatch와 자동 연결. 단점은 OpenTelemetry 표준이 아니라 vendor lock-in.
 

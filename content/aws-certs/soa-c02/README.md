@@ -94,7 +94,7 @@
 | 월 | [week7/day1.md](week7/day1.md) | Elastic Beanstalk - 배포 정책(All at once/Rolling/Immutable/Blue-Green) |
 | 화 | [week7/day2.md](week7/day2.md) | CodeDeploy - In-place vs Blue-Green, AppSpec, Hooks |
 | 수 | [week7/day3.md](week7/day3.md) | EC2 Image Builder, AMI 수명주기, Golden Image 운영 |
-| 목 | [week7/day4.md](week7/day4.md) | OpsWorks, AWS Proton, Launch Templates 운영 |
+| 목 | [week7/day4.md](week7/day4.md) | OpsWorks, AWS Proton(2026-10-07 지원 종료), Launch Templates 운영 |
 | 금 | [week7/day5.md](week7/day5.md) | Week 7 복습 + 시나리오 10문제 |
 
 ### Week 8: 네트워킹 운영 (VPC 트러블슈팅)

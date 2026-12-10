@@ -33,13 +33,15 @@ This is a combination of the classic security principles *separation of duties* 
 
 ## S3 Object Lock: Guaranteeing Tamper-Proofing with WORM
 
-**S3 Object Lock** protects objects with the **WORM (Write Once Read Many)** model. During the retention period, object versions cannot be deleted or overwritten. Object Lock must be enabled *at bucket creation time* (enabling it later requires a support request), and **versioning is mandatory**.
+**S3 Object Lock** protects objects with the **WORM (Write Once Read Many)** model. During the retention period, object versions cannot be deleted or overwritten. Object Lock can be enabled when you create a bucket or on an existing bucket (once enabled it cannot be disabled), and **versioning is mandatory**.
 
 Two retention modes:
 - **Governance mode**: users with a specific IAM permission (`s3:BypassGovernanceRetention`) can bypass or delete the retention. For cases that need operational flexibility.
 - **Compliance mode**: **no user (including the root account) can delete or change it within the retention period.** A retention period, once set, cannot even be shortened. Used for regulatory compliance (SEC 17a-4, etc.).
 
 In addition, **Legal Hold** locks an object indefinitely regardless of the retention period (for litigation preservation and the like). It stays in place until it is explicitly released.
+
+![Governance mode lets holders of the bypass permission lift retention, Compliance mode blocks even root inside the period, and Legal Hold locks an object until it is released.](/diagrams/en/scs-c03-w7-d4-object-lock-modes.svg)
 
 ```bash
 # Lock for 7 years in Compliance mode
@@ -55,7 +57,7 @@ aws s3api put-object-lock-configuration \
     'ObjectLockEnabled=Enabled,Rule={DefaultRetention={Mode=COMPLIANCE,Years=7}}'
 ```
 
-> ⚠️ **Pitfall**: The exam asks it like this - "Make it so that *no one, not even the root account,* can delete the audit logs within the retention period." The answer is **Object Lock Compliance mode**. Governance mode can be bypassed by holders of the `BypassGovernanceRetention` permission, so it does not satisfy a "never possible" requirement. Also, Object Lock cannot be turned on for a bucket *later*; it presupposes enabling at creation plus versioning.
+> ⚠️ **Pitfall**: The exam asks it like this - "Make it so that *no one, not even the root account,* can delete the audit logs within the retention period." The answer is **Object Lock Compliance mode**. Governance mode can be bypassed by holders of the `BypassGovernanceRetention` permission, so it does not satisfy a "never possible" requirement. Also, Object Lock works only on versioned buckets, and once enabled it cannot be disabled.
 
 > 🎯 **Scenario**: "Retain CloudTrail logs for 7 years for regulatory compliance, and combine this with Day 1's integrity validation so that tampering is *both prevented and proven*." Answer: organization trail → logging-account S3 bucket (Object Lock Compliance, 7 years) + log file integrity validation enabled. Object Lock *prevents* tampering, and the hash chain of integrity validation *proves* it - prevention and detection are applied together.
 

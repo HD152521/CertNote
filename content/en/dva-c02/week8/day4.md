@@ -270,7 +270,9 @@ eb terminate production-env
 | Container + autoscaling without Kubernetes + automatic HTTPS | **App Runner** |
 | HPC, GPU, special instances | **EC2 direct** |
 
-> 🔍 **Going deeper**: 2021's AWS App Runner is Beanstalk's spiritual successor. "Container image or source code → auto build + deploy + autoscale + HTTPS" is App Runner's promise — simpler and container-native. Internally AWS treats Beanstalk as "not deprecated but not actively recommended"; new workloads steer toward App Runner or ECS Fargate.
+> 🔍 **Going deeper**: 2021's AWS App Runner promises "container image or source code → auto build + deploy + autoscale + HTTPS" — a simpler, container-native option than Beanstalk. It is not, however, an official successor to Beanstalk.
+
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
 
 ## Wrapping Up
 

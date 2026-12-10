@@ -131,7 +131,7 @@ Plus 2023-24 diagnosis tools: **Internet Monitor** (specific city/ISP reaching s
 
 ## Summary
 
-Today's four takeaways. First, **active (Synthetics) and passive (RUM) monitoring complement**—Synthetics black-box probe proactively checking without traffic, RUM real black-box (actual users). Second, **Synthetics' five Canary types** (Heartbeat/API/Broken Link/Visual/GUI Workflow) simulate users; frequency trades MTTD and cost on critical paths. Third, **RUM uses Cognito Identity Pool unauthenticated credentials** granting untrusted browser minimum-permission safely, collects Web Vitals, samples for cost control. Fourth, **Evidently A/B tests (Bayesian stats)** verify hypotheses but deprecated toward AppConfig Feature Flag.
+Today's four takeaways. First, **active (Synthetics) and passive (RUM) monitoring complement**—Synthetics black-box probe proactively checking without traffic, RUM real black-box (actual users). Second, **Synthetics' five Canary types** (Heartbeat/API/Broken Link/Visual/GUI Workflow) simulate users; frequency trades MTTD and cost on critical paths. Third, **RUM uses Cognito Identity Pool unauthenticated credentials** granting untrusted browser minimum-permission safely, collects Web Vitals, samples for cost control. Fourth, **Evidently A/B tests (Bayesian stats)** verify hypotheses, but its support ended on 2025-10-16 and it has been replaced by AppConfig Feature Flags.
 
 Next: Week 10 synthesis. How these tools weave—detecting (Synthetics, alarms) → notifying (Composite, SNS) → diagnosing (Insights, X-Ray) timeline, tying all week's concepts into real incidents.
 
@@ -200,7 +200,7 @@ D) RUM only
 
 **Answer: A**
 
-Explanation: An Evidently Experiment splits traffic between control and treatment and compares metrics using Bayesian statistics, deciding "which side is better" based on data rather than guesswork. Unlike RUM (D), which merely measures exposure, or Synthetics (C), an external probe, it tests the hypothesis about the effect of the change. Because Evidently has been announced for deprecation, in practice the trend is to replace it with an AppConfig Feature Flag + separate analysis.
+Explanation: An Evidently Experiment splits traffic between control and treatment and compares metrics using Bayesian statistics, deciding "which side is better" based on data rather than guesswork. Unlike RUM (D), which merely measures exposure, or Synthetics (C), an external probe, it tests the hypothesis about the effect of the change. Because Evidently support ended on 2025-10-16, in practice it is replaced with an AppConfig Feature Flag + separate analysis.
 
 ---
 
@@ -232,4 +232,4 @@ Explanation: A Canary incurs Lambda cost on every run, so a 1-minute interval me
 
 ## 📌 Today's Summary
 
-There are four key takeaways today. First, active (Synthetics) and passive (RUM) monitoring are complementary — Synthetics is a black-box probe that proactively checks availability without traffic, while RUM is the true black box that looks at real users' real experience. Second, the five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) imitate users, and the interval is a trade-off between MTTD and cost, so only critical paths are checked densely. Third, RUM collects Web Vitals by delegating short-lived, least-privilege credentials to untrusted browsers through Cognito Identity Pool anonymous access, and controls cost through sampling. Fourth, Evidently validates hypotheses through A/B experiments (Bayesian statistics), but with its deprecation announced the direction is consolidation into AppConfig Feature Flags, and Internet Monitor/Network Monitor are additional diagnostic tools added in 2023-24.
+There are four key takeaways today. First, active (Synthetics) and passive (RUM) monitoring are complementary — Synthetics is a black-box probe that proactively checks availability without traffic, while RUM is the true black box that looks at real users' real experience. Second, the five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) imitate users, and the interval is a trade-off between MTTD and cost, so only critical paths are checked densely. Third, RUM collects Web Vitals by delegating short-lived, least-privilege credentials to untrusted browsers through Cognito Identity Pool anonymous access, and controls cost through sampling. Fourth, Evidently validates hypotheses through A/B experiments (Bayesian statistics), but its support ended on 2025-10-16 and it has been replaced by AppConfig Feature Flags, and Internet Monitor/Network Monitor are additional diagnostic tools added in 2023-24.

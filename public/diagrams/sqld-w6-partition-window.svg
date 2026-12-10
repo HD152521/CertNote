@@ -17,7 +17,7 @@
 <rect class="row" x="56" y="54" width="90" height="24" rx="4"/><text class="r" x="101" y="70">CLARK 2450</text>
 <rect class="row" x="152" y="54" width="90" height="24" rx="4"/><text class="r" x="197" y="70">KING 5000</text>
 <rect class="row" x="248" y="54" width="90" height="24" rx="4"/><text class="r" x="293" y="70">MILLER 1300</text>
-<text class="m" x="195" y="118">SUM(SAL) OVER(PARTITION BY DEPTNO) = 8750 — 세 행 모두 같은 값</text>
+<text class="m" x="195" y="122" style="font-size:10.5px">SUM(SAL) = 8750 — 세 행 모두 같은 값</text>
 
 <text class="t" x="545" y="30">파티션: DEPTNO = 20</text>
 <rect class="p" x="400" y="42" width="310" height="86" rx="6"/>
@@ -26,9 +26,9 @@
 <rect class="row" x="556" y="54" width="68" height="24" rx="4"/><text class="r" x="590" y="70" style="font-size:9.5px">JONES 2975</text>
 <rect class="row" x="410" y="84" width="68" height="24" rx="4"/><text class="r" x="444" y="100" style="font-size:9.5px">SCOTT 3000</text>
 <rect class="row" x="483" y="84" width="68" height="24" rx="4"/><text class="r" x="517" y="100" style="font-size:9.5px">FORD 3000</text>
-<text class="m" x="545" y="118">SUM(SAL) OVER(PARTITION BY DEPTNO) = 10875 — 다섯 행 모두 같은 값</text>
+<text class="m" x="545" y="122" style="font-size:10.5px">SUM(SAL) = 10875 — 다섯 행 모두 같은 값</text>
 
-<line x1="40" y1="128" x2="710" y2="128" stroke="#373e47" stroke-width="1"/>
-<text class="note" x="375" y="150">ORDER BY 가 없으면 창(window)이 파티션 전체 — 그 안의 모든 행에 같은 집계값이 붙는다.</text>
+<line x1="40" y1="134" x2="710" y2="134" stroke="#373e47" stroke-width="1"/>
+<text class="note" x="375" y="150">SUM(SAL) OVER(PARTITION BY DEPTNO): ORDER BY 가 없으면 창(window)이 파티션 전체.</text>
 <text class="note" x="375" y="170">ORDER BY 를 넣으면 창이 "맨 앞부터 현재 행까지"로 좁아져 행마다 다른 누적값이 된다(본문 다음 절).</text>
 </svg>

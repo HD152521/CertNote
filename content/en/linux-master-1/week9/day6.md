@@ -219,6 +219,8 @@ mysql -u root -p < /backup/all.sql               # An --all-databases dump goes 
 
 **Backup is `>` (output redirection), restore is `<` (input redirection)**, and if you use the wrong direction the backup file gets emptied. One more decisive point — **a single dump given only a DB name does not contain a `CREATE DATABASE` statement.** You must create the target DB before restoring, and if you do not, you get an `Unknown database` error. A dump made with `--databases` or `--all-databases` includes DB creation statements, so you feed it in as-is without a DB name.
 
+![Backup redirects mysqldump output to a file with >; restore creates an empty database first and then feeds the dump to mysql with <](/diagrams/en/linux-master-1-w9-dump-restore-direction.svg)
+
 `mysqldump` is a **logical backup** whose output is SQL text, so it is easy to move to another server. To take a consistent backup without stopping the service, use `--single-transaction` on InnoDB tables. On the other hand, a physical backup that bundles `/var/lib/mysql` with `tar` **must be done only after stopping the daemon** — copying while it is running yields broken files.
 
 ## Logs and Troubleshooting

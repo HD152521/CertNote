@@ -71,6 +71,8 @@ GitHub Actions가 AWS API를 호출하는 한 번의 흐름을 슬로우 모션�
 
 OIDC 통합의 보안은 거의 전적으로 **Trust Policy의 `sub` 조건이 얼마나 정확한가**에 달려 있다. `sub`을 와일드카드로 두면 침해 시 영향이 폭발한다.
 
+![sub 조건이 좁을수록 Role 을 assume 할 수 있는 워크플로 범위가 좁아지는 세 단계](/diagrams/dop-c02-w2-oidc-sub-ladder.svg)
+
 GitHub이 발급하는 JWT의 `sub` 값은 컨텍스트에 따라 달라진다.
 
 | 워크플로 컨텍스트 | sub 값 |

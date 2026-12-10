@@ -302,12 +302,12 @@ Lifecycle policies automate this optimization. The most important settings are c
 **Question 1.** You store medical imaging (MRI, CT) data. Images are accessed frequently for 3 months after a visit, but after that they need to be provided immediately, only once or twice a year, on a doctor's request. Retention of 5+ years is a legal obligation. What is the most cost-effective lifecycle design?
 
 A) 90 days after creation → Glacier Deep Archive, delete after 5 years
-B) 30 days after creation → Standard-IA, 90 days → Glacier Instant Retrieval, delete after 5 years
+B) 90 days after creation → Glacier Instant Retrieval, delete after 5 years
 C) Glacier Flexible Retrieval immediately on creation
 D) Keep in Standard permanently
 
 **Answer: B**
-Explanation: Frequent access for the first 3 months (90 days) → Standard, or Standard-IA (after 30 days). After that, accessed 1-2 times a year with immediate need → Glacier Instant Retrieval (ms retrieval). Transitioning after 90 days satisfies Glacier Instant's minimum storage duration (90 days). Deleting after 5 years prevents unnecessary cost once the legal obligation is met. C incurs excessive retrieval cost (time + money) from Glacier Flexible during the first 3 months of frequent access. A can't retrieve immediately (12-hour wait).
+Explanation: Frequent access for the first 3 months (90 days) → keep in Standard (moving to Standard-IA at 30 days would incur retrieval fees during the frequently accessed period, which is unfavorable). After that, accessed 1-2 times a year with immediate need → Glacier Instant Retrieval (ms retrieval). Transitioning after 90 days satisfies Glacier Instant's minimum storage duration (90 days). Deleting after 5 years prevents unnecessary cost once the legal obligation is met. C incurs excessive retrieval cost (time + money) from Glacier Flexible during the first 3 months of frequent access. A can't retrieve immediately (12-hour wait).
 
 ---
 

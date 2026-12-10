@@ -1,31 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" width="680" height="190" role="img" aria-labelledby="t d">
-<title id="t">저장소 이벤트에서 결과 반영까지의 헤드리스 CI 흐름</title>
-<desc id="d">코드 저장소의 이벤트가 CI를 트리거하면, CI가 헤드리스 호출로 Claude Code를 실행하고 결과를 저장소에 반영한다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="678" height="188" rx="8"/>
-<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<rect x="18" y="55" width="140" height="80" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="88" y="85" text-anchor="middle" fill="#6cb6ff">저장소 이벤트</text>
-<text class="m" x="88" y="106" text-anchor="middle">PR 생성 ·</text>
-<text class="m" x="88" y="122" text-anchor="middle">커밋 push</text>
-<line x1="160" y1="95" x2="188" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
-<rect x="190" y="55" width="140" height="80" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="h" x="260" y="85" text-anchor="middle" fill="#dcbdfb">CI 트리거</text>
-<text class="m" x="260" y="106" text-anchor="middle">워크플로</text>
-<text class="m" x="260" y="122" text-anchor="middle">실행</text>
-<line x1="332" y1="95" x2="360" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
-<rect x="362" y="55" width="150" height="80" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="437" y="85" text-anchor="middle" fill="#f0a35e">헤드리스 호출</text>
-<text class="m" x="437" y="106" text-anchor="middle">Claude Code</text>
-<text class="m" x="437" y="122" text-anchor="middle">비대화형 실행</text>
-<line x1="514" y1="95" x2="542" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
-<rect x="544" y="55" width="118" height="80" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="603" y="85" text-anchor="middle" fill="#8ddb8c">결과 반영</text>
-<text class="m" x="603" y="106" text-anchor="middle">리뷰 코멘트 ·</text>
-<text class="m" x="603" y="122" text-anchor="middle">상태 체크</text>
-<text class="m" x="340" y="165" text-anchor="middle">사람이 매 턴 확인하지 않으므로 권한 경계를 미리 고정해 둔다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">저장소 이벤트에서 결과 반영까지의 헤드리스 CI 흐름</title><desc id="d">코드 저장소의 이벤트가 CI를 트리거하면, CI가 헤드리스 호출로 Claude Code를 실행하고 결과를 저장소에 반영한다.</desc>
+<rect x="1" y="1" width="758" height="268" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">헤드리스 CI 흐름</text>
+<rect x="20" y="56" width="150" height="120" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(95 90) scale(1)"><circle cx="-8" cy="-10" r="3.5" fill="#22272e" stroke="#539bf5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="11" r="3.5" fill="#22272e" stroke="#539bf5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-3" r="3.5" fill="#22272e" stroke="#539bf5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-8 -6.5v14M-8 3q0-6 14-6" fill="none" stroke="#539bf5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="95" y="123.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">저장소 이벤트</text>
+<text x="95" y="139.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">PR 생성 ·</text>
+<text x="95" y="155.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">커밋 push</text>
+<path d="M175 116L196 116" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(205 116) rotate(0)"/>
+<rect x="210" y="56" width="150" height="120" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(285 90) scale(1)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="285" y="123.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">CI 트리거</text>
+<text x="285" y="139.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">워크플로</text>
+<text x="285" y="155.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">실행</text>
+<path d="M365 116L386 116" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(395 116) rotate(0)"/>
+<rect x="400" y="56" width="150" height="120" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(475 90) scale(1)"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -4l6 5l-6 5M0 6h9" fill="none" stroke="#b083f0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="475" y="123.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">헤드리스 호출</text>
+<text x="475" y="139.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Claude Code</text>
+<text x="475" y="155.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">비대화형 실행</text>
+<path d="M555 116L576 116" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(585 116) rotate(0)"/>
+<rect x="590" y="56" width="150" height="120" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(665 90) scale(1)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="665" y="123.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">결과 반영</text>
+<text x="665" y="139.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">리뷰 코멘트 ·</text>
+<text x="665" y="155.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">상태 체크</text>
+<rect x="40" y="204" width="680" height="46" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(68 227) scale(0.8)"><path d="M0 -15l13 5v9c0 8-6 13-13 16c-7-3-13-8-13-16v-9z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 0l4 4l7-8" fill="none" stroke="#768390" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="231.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">사람이 매 턴 확인하지 않으므로 권한 경계를 미리 고정해 둔다</text>
 </svg>

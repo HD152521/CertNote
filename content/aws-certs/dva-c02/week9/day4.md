@@ -8,6 +8,8 @@ DVA-C03 시험에서 이 셋은 "어느 위협에 어느 서비스"를 가르는
 
 세 서비스를 이해하는 가장 빠른 길은 OSI 7계층 모델 위에 올려놓는 것이다.
 
+![볼륨 DDoS 는 Shield, 요청 내용 공격은 WAF, 전송 구간은 ACM 이 맡는 OSI 계층 분담](/diagrams/dva-c02-w9-osi-defense-layers.svg)
+
 | 서비스 | 방어 계층 | 막는 위협 |
 |--------|-----------|-----------|
 | **Shield** | L3(네트워크) / L4(전송) | SYN flood, UDP reflection 등 볼륨 기반 DDoS |

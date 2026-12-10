@@ -120,7 +120,7 @@ EFS's internal structure consists of storage servers distributed across multiple
 - `maxIO`: Highly parallel workloads accessed concurrently by thousands of clients or more. Latency is slightly higher but throughput scalability is excellent.
 
 **Throughput modes**:
-- `Bursting`: Can burst in proportion to data size. Baseline 100 MB/s + consuming accumulated credits.
+- `Bursting`: Can burst in proportion to data size. Baseline throughput scales with Standard storage size (50 MiB/s per TiB); with burst credits it can burst to 100 MiB/s per TiB (minimum 100 MiB/s), and when credits run out it falls back to the baseline (minimum 1 MiB/s).
 - `Provisioned`: Specify the desired throughput regardless of size. For when you need high throughput with little data.
 - `Elastic`: Adjusts automatically based on actual usage. Most convenient for unpredictable traffic.
 

@@ -1,34 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">A regression-check loop comparing before and after a change on the same test set</title>
-<desc id="d">Run the same test set twice, before and after the change, and compare scores. If any item dropped, revert or fix the change again; if none did, apply it.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-<marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<rect x="24" y="30" width="130" height="50" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="89" y="60" text-anchor="middle">Run set before</text>
-<line x1="154" y1="55" x2="186" y2="55" class="ln" marker-end="url(#e1)"/>
-
-<rect x="187" y="30" width="110" height="50" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
-<text class="t" x="242" y="60" text-anchor="middle">Baseline score</text>
-<line x1="297" y1="55" x2="329" y2="55" class="ln" marker-end="url(#e1)"/>
-
-<rect x="330" y="30" width="130" height="50" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="395" y="60" text-anchor="middle">Edit prompt/model</text>
-<line x1="460" y1="55" x2="492" y2="55" class="ln" marker-end="url(#e1)"/>
-
-<rect x="493" y="30" width="130" height="50" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="558" y="60" text-anchor="middle">Run set after</text>
-
-<path d="M558,80 L558,110 L89,110 L89,80" class="ln" marker-end="url(#e1)"/>
-<text class="m" x="320" y="128" text-anchor="middle">Compare per-item scores on the same set</text>
-
-<rect x="250" y="148" width="130" height="38" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="315" y="172" text-anchor="middle">Any drops?</text>
-<text class="m" x="430" y="172">Yes: revert or fix again · No: apply</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">A regression-check loop comparing before and after a change on the same test set</title><desc id="d">Run the same test set twice, before and after the change, and compare scores. If any item dropped, revert or fix the change again; if none did, apply it.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">Compare before and after on the same set</text>
+<rect x="20" y="52" width="150" height="92" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(95 79) scale(1)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="95" y="112.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Run set</text>
+<text x="95" y="130.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">before</text>
+<path d="M175 98L196 98" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(205 98) rotate(0)"/>
+<rect x="210" y="52" width="150" height="92" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(285 88) scale(1)"><path d="M-9 15v-30" fill="none" stroke="#539bf5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -14h20l-5 6l5 6h-20z" fill="#539bf5" fill-opacity=".25" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="285" y="121.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Baseline score</text>
+<path d="M365 98L386 98" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(395 98) rotate(0)"/>
+<rect x="400" y="52" width="150" height="92" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(475 79) scale(1)"><path d="M-11 13l2-8l14-14l6 6l-14 14z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-11 13l8-2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="475" y="112.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Edit</text>
+<text x="475" y="130.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">prompt/model</text>
+<path d="M555 98L576 98" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(585 98) rotate(0)"/>
+<rect x="590" y="52" width="150" height="92" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(665 79) scale(1)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="665" y="112.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Run set</text>
+<text x="665" y="130.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">after</text>
+<path d="M285 148L285 181" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#539bf5" transform="translate(285 190) rotate(90)"/>
+<path d="M665 148L665 218L583 218" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#57ab5a" transform="translate(574 218) rotate(180)"/>
+<rect x="190" y="194" width="380" height="52" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(218 220) scale(0.8)"><circle cx="-3" cy="-3" r="9" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 4l10 10" fill="none" stroke="#b083f0" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="224.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Compare per-item scores on the same set</text>
+<path d="M330 250L330 270L205 270L205 283" stroke="#e5534b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e5534b" transform="translate(205 292) rotate(90)"/>
+<path d="M430 250L430 270L555 270L555 283" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#57ab5a" transform="translate(555 292) rotate(90)"/>
+<rect x="60" y="296" width="290" height="62" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(88 327) scale(0.8)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#e5534b"/></g>
+<text x="230" y="323.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Some items dropped</text>
+<text x="230" y="339.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Revert or fix again</text>
+<rect x="410" y="296" width="290" height="62" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(438 327) scale(0.8)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="580" y="323.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">No drops</text>
+<text x="580" y="339.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Apply the change</text>
 </svg>

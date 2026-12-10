@@ -53,6 +53,8 @@
 
 > ⚠️ **Trap**: Don't think that "Claude Code always reads the entire repository." Because of the context window limit, the default behavior is to read selectively, only the parts the task needs.
 
+![A repository is bigger than the context window, so the explore step picks only the files the task needs](/diagrams/en/ccar-f-w3-d4-repo-vs-window.svg)
+
 ## The Map of What Comes Next
 
 | Later days (overview) | What they cover |

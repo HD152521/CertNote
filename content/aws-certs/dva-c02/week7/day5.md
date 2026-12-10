@@ -278,14 +278,14 @@ D) RDS Single-AZ + 자동 백업 보존 7일 + 분석용 일일 스냅샷 복원
 
 ---
 
-**문제 3.** ElastiCache Redis Cluster Mode Enabled에서 한 핫 키(인기 상품 ID)에 트래픽이 집중되어 한 샤드의 CPU가 100%이고 다른 샤드는 5%다. 가장 효과적인 해결책은?
+**문제 3.** ElastiCache Redis Cluster Mode Enabled에서 한 핫 키(인기 상품 ID)에 트래픽이 집중되어 한 샤드의 CPU가 100%이고 다른 샤드는 5%다. 쓰기 트래픽이 그 핫 키에 집중되어 있다. 가장 효과적인 해결책은?
 
 A) Cluster Mode를 Disabled로 변경하고 단일 샤드 + Read Replica 5개로 읽기를 분산
 B) hash tag를 사용해 그 키를 여러 슬롯에 분산 (key sharding)
 C) 인스턴스 클래스를 cache.r7g.large에서 한 단계 올려 핫 샤드의 CPU/메모리 헤드룸을 확보
 D) Read Replica를 더 추가
 
-**정답: B (또는 D)**
+**정답: B**
 
 해설: B의 본질은 "한 키를 여러 서브 키로 분산"(예: `product:123:shard{0}` ~ `product:123:shard{9}`)해서 다른 슬롯/샤드에 흩어지게 만드는 패턴이다. 클라이언트가 random shard에서 읽고 쓰기는 모든 shard에 broadcast. D) Read Replica는 읽기 분산엔 효과적이지만 같은 shard 안에서만 — 쓰기가 핫 키에 몰린다면 효과 제한. A) Cluster Mode 해제는 확장성을 잃음. C) 단기 미봉책이지만 핫 키 본질 해결 못 함.
 
@@ -329,22 +329,22 @@ B) B, D만
 C) A, B, C, D 모두
 D) C, D만
 
-**정답: C (A, B, C, D 모두)**
+**정답: C**
 
 해설: HIPAA-grade RDS 구성의 표준 체크리스트가 정확히 이 4가지다. (A) Audit log는 pgaudit/MariaDB audit plugin으로 활성화 후 CloudWatch Logs export → 1년 보존 정책. (B) TLS 강제는 평문 트래픽 차단. (C) KMS CMK는 회사가 키를 직접 관리/회전. (D) Vault Lock(WORM)으로 랜섬웨어/내부자 위협으로부터 백업 보호. 하나라도 빠지면 감사에서 finding 발생.
 
 ---
 
-**문제 7.** 한 e-commerce가 Aurora MySQL에 ElastiCache Redis로 상품 정보 캐싱을 구현했다. Lazy Loading + 1시간 TTL을 사용. 그런데 운영팀이 "상품 가격을 변경해도 1시간 동안 옛 가격이 보인다"고 보고한다. 가장 적절한 해결책은?
+**문제 7.** 한 e-commerce가 Aurora MySQL에 ElastiCache Redis로 상품 정보 캐싱을 구현했다. Lazy Loading + 1시간 TTL을 사용. 그런데 운영팀이 "상품 가격을 변경해도 1시간 동안 옛 가격이 보인다"고 보고한다. 가격 변경은 즉시 반영되어야 한다. 가장 적절한 해결책은?
 
 A) TTL을 1시간에서 5분으로 단축하고 인기 상품만 더 짧은 TTL로 차등 적용
 B) Write-Through 패턴 추가 (상품 업데이트 시 캐시도 동시 갱신)
 C) Lazy Loading을 제거하고 모든 조회를 Aurora Read Replica로 직접 보내 캐시 정합성 문제를 회피
 D) Memcached로 전환해 더 빠른 캐시 무효화와 multi-threaded 처리를 활용
 
-**정답: B (또는 A 보조)**
+**정답: B**
 
-해설: 본질 문제는 "DB가 갱신되어도 캐시는 모름". Write-Through로 update API에서 DB + 캐시 동시 갱신하면 stale window 제거. A) TTL 단축은 stale window를 줄이지만 완전 해결 아님 + 캐시 hit ratio 감소. C) 캐시 효과 자체 포기. D) 같은 패턴이라 해결 안 됨. 실무 표준 패턴: Write-Through + TTL(보험)을 함께 사용. 더 robust한 방법은 CDC(Debezium 등) 또는 DynamoDB Streams 같은 이벤트 기반 무효화.
+해설: 본질 문제는 "DB가 갱신되어도 캐시는 모름". Write-Through로 update API에서 DB + 캐시 동시 갱신하면 stale window 제거. A) TTL 단축은 stale window를 줄이지만 "즉시 반영" 요구를 충족하지 못함 + 캐시 hit ratio 감소. C) 캐시 효과 자체 포기. D) 같은 패턴이라 해결 안 됨. 실무 표준 패턴: Write-Through + TTL(보험)을 함께 사용. 더 robust한 방법은 CDC(Debezium 등) 또는 DynamoDB Streams 같은 이벤트 기반 무효화.
 
 ---
 

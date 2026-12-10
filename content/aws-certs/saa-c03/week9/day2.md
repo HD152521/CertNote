@@ -44,6 +44,8 @@ Organization Trail은 AWS의 "랜딩 존(Landing Zone)" 모범 사례의 핵심 
 
 ## CloudTrail Lake: 감사 로그를 SQL로 묻다
 
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
+
 전통적으로 CloudTrail 로그를 분석하려면 S3에 쌓인 JSON 파일을 Athena로 쿼리하거나 CloudWatch Logs Insights로 보는, 여러 단계의 설정이 필요했다. **CloudTrail Lake**(2022년 출시)는 이벤트를 전용 데이터 스토어에 적재해 바로 SQL로 쿼리할 수 있게 한다. 최대 7년(또는 그 이상) 보존하고, CloudTrail 이벤트뿐 아니라 AWS Config 구성 항목, 서드파티 소스까지 통합해 한곳에서 분석한다.
 
 이건 "로그를 모으는 것"과 "로그를 분석 가능하게 만드는 것"이 별개의 문제라는 인식에서 나온다. S3에 JSON으로 쌓는 건 저장이지 분석이 아니다 — 분석하려면 스키마를 정의하고 쿼리 엔진을 붙여야 한다. CloudTrail Lake는 이 분석 계층을 내장해, "지난 3년간 이 IAM Role이 호출한 모든 Decrypt API를 리전별로 집계" 같은 포렌식 쿼리를 즉시 돌릴 수 있게 한다. 시험에서 "장기 보존 + SQL 쿼리"라는 키워드가 보이면 CloudTrail Lake가 정답 신호다.

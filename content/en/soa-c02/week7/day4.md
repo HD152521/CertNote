@@ -60,7 +60,7 @@ LC's fatal flaw: **no versioning**. Modify LC? Create new LC, reattach to ASG—
 
 **New feature support halt**: AWS effectively stopped LC development. All new features (IMDS v2 enforcement, capacity reservation priority, hibernation) added to LT only. LC usage accumulates feature debt.
 
-> ⚠️ **Gotcha**: December 2022 post-AWS Console LC creation blocked; 2024 onward existing LC gradual deprecation in some regions. Exam scenario "modernize existing LC-based ASG" → "migrate to LT." AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template` enables.
+> ⚠️ **Gotcha**: LC is being phased out in stages. Since January 1, 2023, new EC2 instance types are not supported in LC; accounts created on or after June 1, 2023 cannot create new LC in the console; accounts created on or after October 1, 2024 cannot create new LC by any method (console, API, CLI, or CloudFormation). Exam scenario "modernize existing LC-based ASG" → "migrate to LT." AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template` enables.
 
 ## Mixed Instances Policy: Simultaneous Cost + Availability
 
@@ -196,6 +196,8 @@ Common pattern:
 > 📚 **Case Study**: Datadog Agent leverages ASG Lifecycle Hook. Termination hook forces Agent metric flush before shutdown; without, recent 1m loses. AWS Well-Architected Operational Excellence specifies "Graceful instance termination."
 
 ## Proton vs Service Catalog: Two Self-Service Tool Position
+
+> **Note: support ended (2026-10-07)** - AWS ended support for AWS Proton on October 7, 2026, so the Proton console and Proton resources are no longer accessible (already deployed CloudFormation stacks and their resources remain intact). AWS lists these alternatives: CloudFormation Git sync, AWS CodePipeline and CodeBuild, GitHub Actions, and the AWS Partner solution Harmonix on AWS (Backstage-based). The content below is kept as a concept explanation for the SOA-C02 exam scope.
 
 AWS offers two in-house self-service (provisioning).
 

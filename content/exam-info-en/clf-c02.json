@@ -7,11 +7,14 @@
     "Korean",
     "Japanese",
     "Simplified Chinese",
+    "Traditional Chinese",
     "French",
     "German",
     "Italian",
     "Portuguese (Brazil)",
-    "Spanish"
+    "Spanish (Spain)",
+    "Spanish (Latin America)",
+    "Arabic"
   ],
   "domains": [
     {
@@ -46,7 +49,7 @@
     },
     {
       "q": "Can I take the exam in Korean?",
-      "a": "Yes, it is offered in 9 languages in total, including Korean. You can choose your language when you register for the exam."
+      "a": "Yes, it is offered in 12 languages in total, including Korean (the German and Italian exams are scheduled to be retired after 2026-12-31). You can choose your language when you register for the exam."
     }
   ]
 }

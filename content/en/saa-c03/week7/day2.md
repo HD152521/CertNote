@@ -233,7 +233,7 @@ D) Replicate the topic across multiple regions
 
 **Answer: C**
 
-Explanation: SNS retries HTTPS 5xx with exponential backoff up to 100,015 times (about 23 days), but after that the message is discarded. Configuring a Subscription DLQ routes retry-exhausted messages into an SQS DLQ for post-mortem analysis and reprocessing. B is wrong because FIFO can't have HTTPS subscriptions. D is a way to increase availability but doesn't solve the loss itself. A is partly correct but doesn't prevent the loss of finally-failed messages, making it operationally insufficient.
+Explanation: SNS retries HTTPS 5xx according to its delivery policy (default 3 retries 20 seconds apart; a custom policy allows up to 100 retries within 3,600 seconds in total), but once the retries are exhausted the message is discarded. Configuring a Subscription DLQ routes retry-exhausted messages into an SQS DLQ for post-mortem analysis and reprocessing. B is wrong because FIFO can't have HTTPS subscriptions. D is a way to increase availability but doesn't solve the loss itself. A is partly correct but doesn't prevent the loss of finally-failed messages, making it operationally insufficient.
 
 ---
 

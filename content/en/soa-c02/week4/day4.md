@@ -6,6 +6,8 @@ This is the problem AWS Audit Manager solves. Audits are inherently periodic, ev
 
 ## AWS Audit Manager: Evidence Collection Automation Internals
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 Understanding Audit Manager requires understanding audit structure. Audits always ask two things: "does the policy exist (policy)" and "is it actually followed (evidence)." Audit Manager automates the latter—evidence collection. The former remains organizational responsibility.
 
 ![Evidence from Config, CloudTrail, Security Hub and manual uploads flowing through Audit Manager framework, control and assessment into a report](/diagrams/en/soa-c02-w4-audit-manager-flow.svg)

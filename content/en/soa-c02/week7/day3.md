@@ -196,7 +196,7 @@ Distribution Configuration executes only after pass—AMI replica multiregion/ac
 
 Two insights: First, Image Builder isn't mere AMI automation but AWS-native immutable infrastructure philosophy. Recipe, Component, Pipeline separation intentional reflecting reusability + change frequency. Second, SSM Parameter + Launch Template `{{resolve:ssm:...}}` indirect reference naturally bridges AMI-creation and ops-ASG-consumption time gap.
 
-Next: infrastructure-itself-as-code tools—OpsWorks and successor Systems Manager Application Manager. Why Chef/Puppet OpsWorks deprecated, SSM fills role differently—"configuration management" category itself evolves.
+Next: infrastructure-itself-as-code tools—OpsWorks and configuration management with Systems Manager. Why Chef/Puppet OpsWorks deprecated, SSM fills role differently—"configuration management" category itself evolves.
 
 ---
 

@@ -44,6 +44,10 @@ Observe (Container Insights / Prometheus / Security Hub)
 >
 > **Trap**: Lightsail Containers looks spectrum far-right but **lacks auto-scaling**. For traffic-variable services, choose App Runner.
 
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
+
+> **Note: end of support (2026-06-12)** - AWS Copilot CLI reached end of support on 2026-06-12. There are no further updates, security patches, or technical support (existing deployments keep running), and AWS recommends migrating to alternative solutions. The concept (declarative manifest-based deployment) is kept for exam study.
+
 ---
 
 ## Week 6 Core Comparison Summary Table
@@ -580,7 +584,7 @@ Explanation: App2Container (a2c) analyzes Java (.war/.jar) and .NET applications
 - ECS: Rolling vs Blue/Green file formats, Auto Scaling (Application Auto Scaling + Capacity Provider), ECS Exec
 - EKS: GitOps (ArgoCD/Flux), IRSA, Karpenter vs Cluster Autoscaler, argocd-image-updater
 - App Runner: Access Role vs Instance Role, VPC Connector (outbound) vs Private Ingress (inbound), MaxConcurrency scaling
-- ECS Copilot: Manifest YAML → automatic CloudFormation generation (Infrastructure as Intent)
+- ECS Copilot (end of support 2026-06-12): Manifest YAML → automatic CloudFormation generation (Infrastructure as Intent)
 - App2Container: legacy Java/.NET → ECS containerization migration tool
 - Lightsail Containers: no Auto Scaling — exam trap
 

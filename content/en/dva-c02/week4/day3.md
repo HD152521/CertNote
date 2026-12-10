@@ -332,6 +332,8 @@ If a caller sends `max-age=0` without permission, API Gateway returns **403 Forb
 
 API Gateway throttling has four layers, and hitting any one of them returns a 429. The precedence AWS's docs describe runs from **more specific settings overriding broader defaults**: usage-plan method/client limits (when set) → the stage's default method throttling → account (Region) level limits — narrower limits take priority over broader fallback defaults.
 
+![Narrower throttling limits apply first and overflow returns 429, with a token bucket allowing bursts](/diagrams/en/dva-c02-w4-throttle-token-bucket.svg)
+
 ```
 Usage plan level (per-API-key method limits, takes priority when configured)
     ↓ 429 on exceed, otherwise falls back to the next layer's default

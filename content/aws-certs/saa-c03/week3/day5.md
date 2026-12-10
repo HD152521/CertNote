@@ -355,5 +355,5 @@ D) HPC MPI 클러스터에 Cluster Placement Group + EFA 사용
 E) gp2를 gp3로 전환해 IOPS와 비용 동시 최적화
 F) 새 인스턴스 시작 시 Lifecycle Hook으로 초기화 완료 후 InService
 
-**정답: A, B (잘못된 선택)**
+**정답: A, B**
 해설: A - Spot은 Stateful 워크로드(DB 마스터)에 부적합. 2분 통지 후 인스턴스가 사라지면 DB 데이터와 세션이 손실된다. B - EFS는 NFSv4.1 Linux 전용이다. Windows AD 통합, SMB, NTFS ACL을 위해서는 FSx for Windows File Server가 필요하다. C, D, E, F는 모두 올바른 선택이다.

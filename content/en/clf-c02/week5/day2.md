@@ -142,7 +142,7 @@ When you see "separate costs by department/project," "allocate costs to teams," 
 
 Stringing the four tools together into one flow:
 
-![See (Cost Explorer) → Block (Budgets) → Dig deep (CUR) → Attribute (Cost allocation tags)](/diagrams/clf-c02-w5-cost-tools-flow.svg)
+![See (Cost Explorer) → Block (Budgets) → Dig deep (CUR) → Attribute (Cost allocation tags)](/diagrams/en/clf-c02-w5-cost-tools-flow.svg)
 
 ## Telling the Confusing Four Apart at Once
 

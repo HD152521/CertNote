@@ -215,7 +215,7 @@ table.put_item(
 
 Important TTL behavioral characteristics:
 
-**Async deletion**: Expired items are not deleted immediately. AWS background process deletes **asynchronously within 0~48 hours**. Expired items may be retrieved during this window.
+**Async deletion**: Expired items are not deleted immediately. AWS background process deletes **asynchronously, typically within a few days** after expiry (it can happen at any time). Expired items may be retrieved during this window.
 
 ```python
 # Filtering needed for expired items
@@ -234,7 +234,7 @@ response = table.query(
 
 **Epoch seconds only**: String dates or millisecond timestamps don't work with TTL. Must be Unix epoch seconds as number.
 
-> ⚠️ **Trap**: Items may be retrievable for up to 48 hours after TTL expiry. Code assuming "TTL expired means no data" is incorrect. Especially risky when using TTL for security session expiry — session may be "expired" via TTL but remain queryable for 48 hours, appearing valid. Application must filter TTL values directly.
+> ⚠️ **Trap**: Items may be retrievable until they are actually deleted, typically within a few days after TTL expiry. Code assuming "TTL expired means no data" is incorrect. Especially risky when using TTL for security session expiry — session may be "expired" via TTL but remain queryable until deletion, appearing valid. Application must filter TTL values directly.
 
 > 🔍 **Going deeper**: Reason for async TTL deletion is in DynamoDB's storage architecture. Data stored on SSD-based distributed storage; immediate deletion on expiry concentrates write load on that partition. Instead, AWS runs background garbage collection process distributed, preventing sudden cluster load spike. Similar to Java GC's Incremental GC avoiding Stop-the-World.
 
@@ -283,7 +283,7 @@ def release_lock(resource_id: str, owner_id: str) -> bool:
         return False  # Other process's lock or already expired
 ```
 
-Pattern's three core elements: ① `attribute_not_exists` creates lock only absent, ② TTL auto-releases if lock holder dies, ③ `ownerId` condition ensures only own lock released. TTL async deletion can leave locks for 48 hours post-expiry; set TTL generously considering this.
+Pattern's three core elements: ① `attribute_not_exists` creates lock only absent, ② TTL auto-releases if lock holder dies, ③ `ownerId` condition ensures only own lock released. TTL async deletion can leave locks in place until deletion (typically within a few days post-expiry); set TTL generously considering this.
 
 > 📚 **Case study**: AWS Lambda payment processing where same order ID runs two Lambda instances simultaneously. Lambda guarantees at-least-once execution, so same event processes twice. DynamoDB distributed lock on order ID causes second Lambda to receive `ConditionalCheckFailedException` and abandon processing. This pattern is the standard idempotence pattern for Lambda + SQS + DynamoDB payment systems in AWS Well-Architected Framework.
 
@@ -348,7 +348,7 @@ C) Items deleted by TTL are recorded in DynamoDB Streams as REMOVE events
 D) The TTL attribute value must be in Unix epoch milliseconds
 
 **Answer: A, C**
-Explanation: A (correct) — TTL deletion does not consume WCUs, so it is cost-efficient. B (incorrect) — Items are deleted asynchronously within 0 to 48 hours after TTL expiration, not immediately. C (correct) — They are recorded in Streams as REMOVE events, and `userIdentity` can be used to identify them as TTL deletions. D (incorrect) — The TTL attribute value must be in Unix epoch **seconds**. Milliseconds or strings do not work as TTL.
+Explanation: A (correct) — TTL deletion does not consume WCUs, so it is cost-efficient. B (incorrect) — Items are deleted asynchronously, typically within a few days after TTL expiration, not immediately. C (correct) — They are recorded in Streams as REMOVE events, and `userIdentity` can be used to identify them as TTL deletions. D (incorrect) — The TTL attribute value must be in Unix epoch **seconds**. Milliseconds or strings do not work as TTL.
 
 ---
 
@@ -384,7 +384,7 @@ C) To identify the lock owner
 D) To reduce WCU cost
 
 **Answer: A**
-Explanation: The biggest risk of a distributed lock is the case where the lock holder crashes or cannot release the lock because of a network partition. If a TTL is set, even if the lock holder disappears, DynamoDB automatically deletes the item after the TTL expires so that another process can acquire the lock. However, since TTL deletion is asynchronous (0 to 48 hours), the lock TTL must be set sufficiently shorter than the time required by the business requirements.
+Explanation: The biggest risk of a distributed lock is the case where the lock holder crashes or cannot release the lock because of a network partition. If a TTL is set, even if the lock holder disappears, DynamoDB automatically deletes the item after the TTL expires so that another process can acquire the lock. However, since TTL deletion is asynchronous (typically within a few days), the lock TTL must be set sufficiently shorter than the time required by the business requirements.
 
 ---
 

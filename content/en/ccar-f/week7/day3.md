@@ -23,6 +23,8 @@
 - If you place a **point that checks whether the output is in the expected form** between steps, errors are caught before they pass to the next step.
 - Example: in a "summarize document → translate → polish tone" chain, placing a point after the summary step that checks "did the summary leave out the key figures from the original?" prevents the translation step from receiving wrong input in the first place.
 
+![A validation point after the summary step catches an error before it passes to the translation step](/diagrams/en/ccar-f-w7-d3-chain-gate.svg)
+
 ## When a Workflow Beats an Agent
 
 - When you know the task path in advance and it rarely changes.

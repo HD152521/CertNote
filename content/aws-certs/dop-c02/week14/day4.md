@@ -14,6 +14,8 @@ DOP 시험에서 이 영역은 "감사 증거 자동화 + 민감 데이터 발�
 
 ## AWS Audit Manager — 증거를 컨트롤에 자동 매핑
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
+
 Audit Manager는 사전 정의 **Framework**(SOC2, HIPAA, PCI DSS, GDPR, ISO 27001 등)를 제공한다. Framework는 규제의 컨트롤들을 담고, 각 컨트롤에 대해 **증거를 자동 수집**한다 — CloudTrail(API 활동), Config(리소스 상태), Security Hub(보안 Finding)에서 증거를 끌어와 컨트롤에 매핑한다. 사용자 정의 Framework도 만들 수 있고, 최종적으로 감사인에게 제출할 **Assessment Report**를 생성한다.
 
 ![CloudTrail, Config, Security Hub 증거가 프레임워크 컨트롤에 매핑되어 평가 보고서가 되는 흐름](/diagrams/dop-c02-w14-audit-manager-evidence.svg)
@@ -96,6 +98,8 @@ aws accessanalyzer start-policy-generation \
 ```
 
 ## Firewall Manager·CloudTrail Lake — 스택 완성
+
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
 
 **Firewall Manager**는 멀티 계정 WAF·Shield·Network Firewall·보안 그룹 정책을 중앙에서 관리한다. Organizations와 통합해, 새 계정·새 리소스에 정책을 자동 적용한다 — "모든 ALB 앞에 이 WAF 룰을 강제"를 조직 전체에 한 번에 건다.
 

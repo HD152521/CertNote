@@ -492,6 +492,8 @@ def handler(event, context):
 
 ## Change Manager: Change Control with Approval Workflow
 
+> **Note: closed to new customers (2025-11-07)** - AWS Systems Manager Change Manager has not been open to new customers since November 7, 2025 (existing customers can keep using it). For enterprise-grade change management, AWS recommends AWS Partner Network (ITSM) solutions. The Automation `aws:approve` approval step is a separate feature.
+
 Change Manager adds RFC (Request for Change) approval workflow to Automation Runbook. It's AWS's implementation of ITIL (IT Infrastructure Library) change management process.
 
 ```bash
