@@ -1,30 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="tinlockdown dinlockdown">
-<title id="tinlockdown">오리진을 CloudFront 전용으로 잠그는 구조</title>
-<desc id="dinlockdown">사용자는 CloudFront 를 거쳐 비밀 헤더가 붙은 요청으로 오리진에 닿고, 공격자의 직접 접근은 prefix list 와 헤더 검증에서 차단된다.</desc>
-<style>
-.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
-.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
-</style>
-<defs><marker id="inlockdowng" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="inlockdownr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker></defs>
-<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
-<rect x="20" y="35" width="120" height="50" rx="6" fill="#2d333b" stroke="#373e47" />
-<text class="t" x="80" y="64" text-anchor="middle">일반 사용자</text>
-<rect x="20" y="150" width="120" height="50" rx="6" fill="#f47067" fill-opacity=".12" stroke="#f47067" stroke-opacity=".7" />
-<text class="t" x="80" y="179" text-anchor="middle">공격자</text>
-<rect x="235" y="25" width="180" height="90" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
-<text class="t" x="325" y="57" text-anchor="middle">CloudFront + WAF</text>
-<text class="m" x="325" y="74" text-anchor="middle">비밀 헤더 주입</text>
-<text class="m" x="325" y="91" text-anchor="middle">X-Origin-Verify</text>
-<rect x="560" y="55" width="180" height="120" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
-<text class="t" x="650" y="102" text-anchor="middle">오리진 ALB</text>
-<text class="m" x="650" y="119" text-anchor="middle">SG: CloudFront 대역만</text>
-<text class="m" x="650" y="136" text-anchor="middle">헤더 검증</text>
-<line x1="140" y1="60" x2="235" y2="60" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#inlockdowng)"/>
-<line x1="415" y1="70" x2="560" y2="90" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#inlockdowng)"/>
-<line x1="140" y1="175" x2="560" y2="150" stroke="#f47067" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#inlockdownr)"/>
-<text class="s" x="350" y="187" text-anchor="middle">오리진 DNS·IP 로 직접 접근</text>
-<text class="s" x="350" y="148" text-anchor="middle">차단됨 (경로 + 헤더)</text>
-<text class="m" x="380" y="232" text-anchor="middle">오리진 이름을 숨기는 것은 보조 수단일 뿐: 이미 DNS·CT 로그에 노출된 이름에는 소급되지 않는다</text>
-<text class="m" x="380" y="252" text-anchor="middle">실제 통제는 둘: prefix list 로 네트워크 경로를 좁히고, 비밀 헤더로 요청을 인증한다</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 335" width="760" height="335" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">오리진을 CloudFront 전용으로 잠그는 구조</title><desc id="d">사용자는 CloudFront 를 거쳐 비밀 헤더가 붙은 요청으로 오리진에 닿고, 공격자의 직접 접근은 prefix list 와 헤더 검증에서 차단된다.</desc>
+<rect x="1" y="1" width="758" height="333" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(60 90) scale(1.3)"><circle cy="-10" r="9" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><path d="M-16 18a16 14 0 0 1 32 0z" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/></g><text x="60" y="132" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">일반 사용자</text><path d="M100 90L199 90" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M208 90L199.0 94.8L199.0 85.2z" fill="#57ab5a"/><g transform="translate(255 92) scale(1.6)"><path d="M-22 12a10 10 0 0 1 0-20 14 14 0 0 1 26-4 12 12 0 0 1 18 10 7 7 0 0 1-2 14z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round"/></g><text x="255" y="132" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">CloudFront + WAF</text><text x="255" y="150" fill="#909dab" font-size="12" text-anchor="middle">비밀 헤더 주입</text><path d="M305 90L487 90" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M496 90L487.0 94.8L487.0 85.2z" fill="#e0823d"/><rect x="344" y="66" width="112" height="22" rx="11" fill="#2d333b" stroke="#e0823d"/><text x="400" y="81" fill="#e0823d" font-size="11" font-weight="700" text-anchor="middle">X-Origin-Verify</text><rect x="500" y="24" width="240" height="150" rx="14" fill="#57ab5a" fill-opacity=".08" stroke="#57ab5a" stroke-width="1.5"/><g transform="translate(535 70) scale(1.1)"><rect x="-22" y="-22" width="44" height="13" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><circle cx="-13" cy="-15.5" r="2.2" fill="#57ab5a"/><path d="M0 -15.5h14" stroke="#57ab5a" stroke-width="2"/><rect x="-22" y="-6" width="44" height="13" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><circle cx="-13" cy="0.5" r="2.2" fill="#57ab5a"/><path d="M0 0.5h14" stroke="#57ab5a" stroke-width="2"/><rect x="-22" y="10" width="44" height="13" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><circle cx="-13" cy="16.5" r="2.2" fill="#57ab5a"/><path d="M0 16.5h14" stroke="#57ab5a" stroke-width="2"/></g><text x="572" y="68" fill="#cdd9e5" font-size="15" font-weight="700">오리진 ALB</text><text x="515" y="125" fill="#cdd9e5" font-size="12">SG: CloudFront 대역만</text><text x="515" y="145" fill="#cdd9e5" font-size="12">헤더 검증</text><g transform="translate(60 225) scale(1.3)"><circle cy="-10" r="9" fill="#2d333b" stroke="#e5534b" stroke-width="2.5"/><path d="M-16 18a16 14 0 0 1 32 0z" fill="#2d333b" stroke="#e5534b" stroke-width="2.5"/></g><text x="60" y="267" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">공격자</text><path d="M100 225L630 225L630 187" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M630 178L634.8 187.0L625.2 187.0z" fill="#e5534b"/><g transform="translate(470 225) scale(1.3)"><circle r="12" fill="#2d333b" stroke="#e5534b" stroke-width="2.5"/><path d="M-5 -5l10 10M5 -5l-10 10" stroke="#e5534b" stroke-width="2.8" stroke-linecap="round"/></g><text x="130" y="215" fill="#909dab" font-size="12">오리진 DNS·IP 로 직접 접근</text><text x="470" y="252" fill="#e5534b" font-size="12" font-weight="700" text-anchor="middle">차단됨 (경로 + 헤더)</text><text x="30" y="302" fill="#909dab" font-size="11.5">오리진 이름을 숨기는 것은 보조 수단일 뿐: DNS·CT 로그에 노출됐다면 소급되지 않는다</text><text x="30" y="322" fill="#cdd9e5" font-size="11.5">실제 통제는 둘: prefix list 로 네트워크 경로를 좁히고, 비밀 헤더로 요청을 인증한다</text></svg>
