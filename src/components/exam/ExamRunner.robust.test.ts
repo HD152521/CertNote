@@ -128,4 +128,28 @@ describe('미응답 제출 확인 다이얼로그', () => {
     expect(submitCalls).toBe(1);
     expect(dialog()).toBeNull();
   });
+  test('다이얼로그가 열려 있는 동안 숫자키는 답을 바꾸지 않는다', async () => {
+    await openDialog();
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true })); });
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('0');
+    expect(dialog()!.textContent).toContain('10 questions not answered');
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true })); });
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  test('다이얼로그가 열린 채 시간이 만료돼 자동 제출되면 다시 풀어도 다이얼로그가 남지 않는다', async () => {
+    await openDialog();
+    expect(dialog()).not.toBeNull();
+    vi.setSystemTime(Date.now() + 21 * 60_000);
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    await flush();
+    expect(host.textContent).toContain('Score');
+    expect(dialog()).toBeNull();
+    await click(btn(host, 'Retake Exam'));
+    await click(btn(host, '10Q'));
+    await click(btn(host, 'Start Exam'));
+    await flush();
+    expect(dialog()).toBeNull();
+  });
 });

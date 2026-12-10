@@ -25,7 +25,7 @@ export function PracticeFeedback({ result, lang }: { result?: CheckResult; lang:
       {result && (
         <div ref={boxRef} tabIndex={-1}
           className={cn('mt-3 rounded-md border p-3 outline-none', result.correct ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5')}>
-          <p className={cn('flex items-center gap-1.5 text-sm font-medium', result.correct ? 'text-success' : 'text-danger')}>
+          <p className={cn('flex items-center gap-1.5 text-sm font-medium', result.correct ? 'text-success-text' : 'text-danger')}>
             {result.correct ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />}
             {result.correct ? (en ? 'Correct' : '정답') : (en ? `Wrong — answer ${result.answer}` : `오답 — 정답 ${result.answer}`)}
           </p>
