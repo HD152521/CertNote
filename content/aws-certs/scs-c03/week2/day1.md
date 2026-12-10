@@ -361,13 +361,15 @@ aws sts assume-role \
    aws iam simulate-principal-policy ...
         │
         ▼
-⑤ 시뮬레이터가 Allow인데도 막힌다 → SCP · 리소스 정책 · VPCE 정책 의심
-   (시뮬레이터는 SCP를 평가하지 않는다)
+⑤ 시뮬레이터가 Allow인데도 막힌다 → RCP · 리소스 정책 · VPCE 정책 의심
+   (시뮬레이터는 SCP는 평가하나 RCP는 평가하지 않는다)
         │
         ▼
 ⑥ 교차 계정이면 양쪽을 각각 확인한다
    호출자 계정 IAM  /  리소스 계정 리소스 정책
 ```
+
+![AccessDenied 메시지에서 explicit deny in 뒤의 구절이 막은 층을 알려 주고 explicit 이 없으면 묵시적 거부이며 시뮬레이터는 SCP 는 평가하지만 RCP 는 평가하지 않는다.](/diagrams/scs-c03-w2-d1-accessdenied-message-map.svg)
 
 시뮬레이터는 정책을 실제로 실행하지 않고 평가만 하므로, 프로덕션에서도 안전하게 돌릴 수 있는 진단 도구다.
 
@@ -403,7 +405,7 @@ aws iam simulate-custom-policy \
 | `explicitDeny` | 어떤 Statement가 명시적으로 Deny | `MatchedStatements`에서 범인 문장을 특정 |
 | `implicitDeny` | 아무도 Allow하지 않음 | 권한 자체가 없다 — 정책을 추가해야 한다 |
 
-**IAM 정책 시뮬레이터는 SCP를 평가하지 않는다.** 그래서 "시뮬레이터는 allowed라는데 실제로는 AccessDenied"라는 상황이 조직 환경에서 흔하다. 이때 정답은 IAM 정책을 더 넓히는 것이 아니라 **SCP를 확인하는 것**이다. 마찬가지로 시뮬레이터는 리소스 기반 정책의 모든 뉘앙스나 VPC 엔드포인트 정책을 완전히 반영하지 못하므로, "시뮬레이터 = 최종 판정"으로 믿으면 안 된다. 시뮬레이터는 *IAM·경계 층을 배제하기 위한 도구*로 쓴다.
+**IAM 정책 시뮬레이터는 SCP는 평가하지만(일치한 SCP 문장은 보안상 보여 주지 않는다) RCP는 평가하지 않는다.** 그래서 "시뮬레이터는 allowed라는데 실제로는 AccessDenied"라는 상황이 조직 환경에서 생길 수 있다. 이때 정답은 IAM 정책을 더 넓히는 것이 아니라 **RCP·SCP를 확인하는 것**이다. 마찬가지로 시뮬레이터는 리소스 기반 정책의 모든 뉘앙스나 VPC 엔드포인트 정책을 완전히 반영하지 못하므로, "시뮬레이터 = 최종 판정"으로 믿으면 안 된다. 시뮬레이터는 *IAM·경계 층을 배제하기 위한 도구*로 쓴다.
 
 정책을 **쓰기 전에** 막는 도구도 함께 알아 둔다. IAM Access Analyzer는 정책 문법·과대 권한을 검증하고, 외부 접근이 가능한 리소스를 찾아내며, 실제로 쓰이지 않는 권한을 알려 준다.
 

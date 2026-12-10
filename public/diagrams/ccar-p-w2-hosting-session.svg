@@ -45,5 +45,5 @@
 
 <line x1="545" y1="42" x2="580" y2="95" class="ln" stroke="#8ddb8c"/>
 <line x1="545" y1="152" x2="580" y2="110" class="ln" stroke="#8ddb8c"/>
-<text class="m" x="190" y="200" text-anchor="middle">격리 환경은 매 요청 새로 뜨고 사라지지만, 세션 저장소는 요청 사이에도 남아 상태를 잇는다</text>
+<text class="m" x="370" y="200" text-anchor="middle">격리 환경은 매 요청 새로 뜨고 사라지지만, 세션 저장소는 요청 사이에도 남아 상태를 잇는다</text>
 </svg>

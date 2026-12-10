@@ -1,43 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" width="700" height="190" role="img" aria-labelledby="t d">
-<title id="t">작업 난이도에 따라 모델 계열을 나누는 라우팅</title>
-<desc id="d">쉬운 작업은 가벼운 모델로, 어려운 작업은 큰 모델로 보내 전체 비용을 낮춘다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="698" height="188" rx="8"/>
-
-<rect x="20" y="70" width="120" height="50" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="80" y="100" text-anchor="middle" fill="#6cb6ff">요청 들어옴</text>
-
-<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<line x1="140" y1="95" x2="200" y2="95" class="ln" stroke="#f0a35e" marker-end="url(#r1)"/>
-
-<rect x="205" y="60" width="130" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="270" y="85" text-anchor="middle" fill="#f0a35e">라우터</text>
-<text class="m" x="270" y="105" text-anchor="middle">난이도·중요도 판단</text>
-
-<marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
-<line x1="335" y1="75" x2="400" y2="35" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-<line x1="335" y1="95" x2="400" y2="95" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-<line x1="335" y1="115" x2="400" y2="155" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
-
-<rect x="405" y="10" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="32" text-anchor="middle" fill="#8ddb8c">가벼운 모델</text>
-<text class="m" x="480" y="50" text-anchor="middle">분류·단순 추출</text>
-
-<rect x="405" y="70" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="92" text-anchor="middle" fill="#8ddb8c">중간 모델</text>
-<text class="m" x="480" y="110" text-anchor="middle">일반 응답 생성</text>
-
-<rect x="405" y="130" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="480" y="152" text-anchor="middle" fill="#8ddb8c">큰 모델</text>
-<text class="m" x="480" y="170" text-anchor="middle">복잡한 추론·고위험 판단</text>
-
-<text class="m" x="625" y="50" text-anchor="middle">비용 낮음</text>
-<text class="m" x="625" y="95" text-anchor="middle">비용 중간</text>
-<text class="m" x="625" y="150" text-anchor="middle">비용 높음</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">라우터가 난이도에 맞는 모델로 요청을 보낸다</title><desc id="d">쉬운 작업은 가벼운 모델로, 어려운 작업은 큰 모델로 보내는 라우터 구조. 모델이 클수록 비용이 높다.</desc>
+<rect x="1" y="1" width="758" height="324" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(70 170)"><rect x="-22" y="-15" width="44" height="30" rx="4" fill="#539bf5"/><path d="M-22 -13L0 5L22 -13" fill="none" stroke="#1c2128" stroke-width="2"/></g><text x="70" y="206" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">요청 들어옴</text><path d="M100 170L169 170" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#768390" transform="translate(178 170) rotate(0)"/><rect x="182" y="108" width="160" height="124" rx="10" fill="#b083f0" fill-opacity="0.18" stroke="#b083f0" stroke-width="1.5"/><path d="M262 128l24 24l-24 24l-24 -24z" fill="#22272e" stroke="#b083f0" stroke-width="2.6" stroke-linejoin="round"/><text x="262" y="202" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">라우터</text><text x="262" y="220" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">난이도·중요도 판단</text><path d="M342 170L412.34150065502166 82.9986702424732" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#57ab5a" transform="translate(418 76) rotate(-51.044092162241114)"/><rect x="422" y="36" width="308" height="80" rx="10" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="1.5"/><circle cx="458" cy="76" r="9" fill="#57ab5a" fill-opacity=".3" stroke="#57ab5a" stroke-width="2.5"/><text x="556" y="70" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">가벼운 모델</text><text x="556" y="90" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">분류 · 단순 추출</text><circle cx="676" cy="66" r="5" fill="#57ab5a"/><circle cx="690" cy="66" r="5" fill="#444c56"/><circle cx="704" cy="66" r="5" fill="#444c56"/><text x="690" y="94" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">비용 낮음</text><path d="M342 170L409.0031147258244 168.2367601387941" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#539bf5" transform="translate(418 168) rotate(-1.5074357587749678)"/><rect x="422" y="128" width="308" height="80" rx="10" fill="#539bf5" fill-opacity="0.14" stroke="#539bf5" stroke-width="1.5"/><circle cx="458" cy="168" r="14" fill="#539bf5" fill-opacity=".3" stroke="#539bf5" stroke-width="2.5"/><text x="556" y="162" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">중간 모델</text><text x="556" y="182" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">일반 응답 생성</text><circle cx="676" cy="158" r="5" fill="#539bf5"/><circle cx="690" cy="158" r="5" fill="#539bf5"/><circle cx="704" cy="158" r="5" fill="#444c56"/><text x="690" y="186" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">비용 중간</text><path d="M342 170L412.19337263956356 253.1237307573779" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 0l-10.5 -5.6000000000000005v11.200000000000001z" fill="#e0823d" transform="translate(418 260) rotate(49.82076607809265)"/><rect x="422" y="220" width="308" height="80" rx="10" fill="#e0823d" fill-opacity="0.14" stroke="#e0823d" stroke-width="1.5"/><circle cx="458" cy="260" r="19" fill="#e0823d" fill-opacity=".3" stroke="#e0823d" stroke-width="2.5"/><text x="556" y="254" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">큰 모델</text><text x="556" y="274" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">복잡한 추론 · 고위험 판단</text><circle cx="676" cy="250" r="5" fill="#e0823d"/><circle cx="690" cy="250" r="5" fill="#e0823d"/><circle cx="704" cy="250" r="5" fill="#e0823d"/><text x="690" y="278" fill="#909dab" font-size="11.5" font-weight="500" text-anchor="middle">비용 높음</text></svg>

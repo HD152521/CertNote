@@ -1,42 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" width="700" height="230" role="img" aria-labelledby="t d">
-<title id="t">Three-tier autonomy and oversight structure by risk level</title>
-<desc id="d">Low risk runs automatically and leaves only a log afterward, medium risk runs and then gets post-hoc human review, and high risk waits for human approval before execution.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="698" height="228" rx="8"/>
-<marker id="a-w8t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
-
-<text class="t" x="22" y="26">Task risk</text>
-
-<rect x="20" y="40" width="140" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="90" y="67" text-anchor="middle">Low</text>
-<line x1="160" y1="62" x2="196" y2="62" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="40" width="220" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="307" y="58" text-anchor="middle">Automatic execution</text>
-<text class="m" x="307" y="75" text-anchor="middle">Leave only a log afterward</text>
-
-<rect x="20" y="100" width="140" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="90" y="127" text-anchor="middle">Medium</text>
-<line x1="160" y1="122" x2="196" y2="122" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="100" width="220" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="307" y="118" text-anchor="middle">Run, then post-hoc review</text>
-<text class="m" x="307" y="135" text-anchor="middle">Reversible tasks</text>
-
-<rect x="20" y="160" width="140" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
-<text class="t" x="90" y="187" text-anchor="middle">High</text>
-<line x1="160" y1="182" x2="196" y2="182" class="ln" marker-end="url(#a-w8t1)"/>
-<rect x="197" y="160" width="220" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
-<text class="t" x="307" y="178" text-anchor="middle">Prior approval required</text>
-<text class="m" x="307" y="195" text-anchor="middle">Hard-to-reverse tasks</text>
-
-<text class="m" x="440" y="58">e.g. read-only lookups,</text>
-<text class="m" x="440" y="75">formatting, linting</text>
-<text class="m" x="440" y="118">e.g. code-change commits,</text>
-<text class="m" x="440" y="135">fixes for known patterns</text>
-<text class="m" x="440" y="178">e.g. deletion, payment,</text>
-<text class="m" x="440" y="195">external sending, deploys</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">The higher the risk, the less autonomy and the earlier the approval</title><desc id="d">Three-tier autonomy structure: low risk runs automatically and leaves only a log, medium risk runs and then gets post-hoc review, and high risk, being hard to reverse, requires prior approval.</desc>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M40 300V40" stroke="#768390" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0 0l-12 -6v12z" fill="#768390" transform="translate(40 30) rotate(-90)"/><g transform="translate(22 170) rotate(-90)"><text x="0" y="0" fill="#909dab" font-size="12.5" font-weight="700" text-anchor="middle">Task risk</text></g><rect x="70" y="30" width="660" height="84" rx="10" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="1.5"/><rect x="88" y="58" width="84" height="28" rx="14" fill="#57ab5a" fill-opacity="0.3" stroke="#57ab5a" stroke-width="1.5"/><text x="130" y="77" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Low</text><path transform="translate(212 72)" d="M-8 -14L14 0L-8 14Z" fill="#57ab5a"/><text x="250" y="68" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">Runs automatically</text><text x="250" y="88" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">Leave only a log afterward</text><path d="M470 44L470 100" stroke="#57ab5a" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="68" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">e.g. read-only lookups,</text><text x="486" y="86" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">formatting, linting</text><rect x="70" y="128" width="660" height="84" rx="10" fill="#e0823d" fill-opacity="0.14" stroke="#e0823d" stroke-width="1.5"/><rect x="88" y="156" width="84" height="28" rx="14" fill="#e0823d" fill-opacity="0.3" stroke="#e0823d" stroke-width="1.5"/><text x="130" y="175" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Medium</text><g transform="translate(204 162)"><circle r="11" fill="#1c2128" fill-opacity=".6" stroke="#e0823d" stroke-width="3.5"/><path d="M7.699999999999999 7.699999999999999L18.7 18.7" stroke="#e0823d" stroke-width="5" stroke-linecap="round"/></g><text x="250" y="166" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">Run, then post-hoc review</text><text x="250" y="186" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">Reversible tasks</text><path d="M470 142L470 198" stroke="#e0823d" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="166" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">e.g. code-change commits,</text><text x="486" y="184" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">fixes for known patterns</text><rect x="70" y="226" width="660" height="84" rx="10" fill="#e5534b" fill-opacity="0.14" stroke="#e5534b" stroke-width="1.5"/><rect x="88" y="254" width="84" height="28" rx="14" fill="#e5534b" fill-opacity="0.3" stroke="#e5534b" stroke-width="1.5"/><text x="130" y="273" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">High</text><g transform="translate(212 270) scale(0.85)"><circle cy="-13" r="8" fill="#e5534b"/><path d="M-15 15Q-15 -1 0 -1Q15 -1 15 15Z" fill="#e5534b"/></g><text x="250" y="264" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="start">Prior approval required</text><text x="250" y="284" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">Hard-to-reverse tasks</text><path d="M470 240L470 296" stroke="#e5534b" stroke-width="1.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><text x="486" y="264" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">e.g. deletion, payment,</text><text x="486" y="282" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">external sending, deploys</text></svg>

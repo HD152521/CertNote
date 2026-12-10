@@ -18,6 +18,8 @@
                                 data
 ```
 
+![Roles of eight main directories under the root, plus the pairs that get confused](/diagrams/en/linux-master-2-w4-fhs-tree.svg)
+
 - There are no drive letters like Windows' `C:` and `D:`. **A new disk is also attached somewhere in the tree** to be used.
 - The root `/` is the **top-level directory**, and it is **different from** `/root`, the home of the root user.
 

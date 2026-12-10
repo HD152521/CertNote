@@ -1,6 +1,6 @@
 # Day 2 - Service Control Policy: The Ceiling as a Thinking Tool
 
-90% of the people who walk into the exam understanding SCP as an "authorization policy" miss Domain 1. The essence of SCP fits in one sentence — **"An SCP never grants permissions. It only sets the maximum limit (ceiling) of the permissions that can be allowed."** If you do not truly understand this one sentence, you will be confused every time the Pro exam shows a scenario that asks "which of these 4 SCP statements is correct."
+90% of the people who walk into the exam understanding SCP as an "authorization policy" miss the governance domain (SAP-C03 Domain 2). The essence of SCP fits in one sentence — **"An SCP never grants permissions. It only sets the maximum limit (ceiling) of the permissions that can be allowed."** If you do not truly understand this one sentence, you will be confused every time the Pro exam shows a scenario that asks "which of these 4 SCP statements is correct."
 
 Before SCPs appeared, there was no way to force "the root user of every account cannot do X" in a multi-account environment. IAM policies only apply to IAM Users/Roles inside an account, and they let root pass through. AWS Config Rules only detect violations after the fact; they do not block anything. So security teams had to build complex automation of their own: Lambda + Config + alarms + automatic cleanup. When SCPs arrived together with Organizations in 2017, this became simple. **Attach an SCP to an OU or an account, and every Principal in it (root included) is unable to perform any action the SCP does not allow.**
 
@@ -240,6 +240,8 @@ The sentence "an SCP blocks everything in the OU" is not accurate. There are cle
 | **Service-Linked Roles** | Roles that AWS services use to perform their own functions | Restrict `iam:CreateServiceLinkedRole` so the SLR cannot be created at all |
 | **Requests made on your behalf by an AWS service principal** | The requester is a service, not an IAM Principal | A service-level Deny so that the service cannot be used |
 | **Access by an Org-external Principal through a resource policy** | SCPs only constrain Principals **inside** the Org | **RCP** or resource policy conditions |
+
+![SCPs do not reach the management account, service-linked roles, requests a service principal makes for you, or outside principals using a resource policy, so each needs its own cover.](/diagrams/en/sap-c02-w2-d2-scp-blind-spots.svg)
 
 The fourth exception is the one people get wrong most often. The statement "we attached an SCP to our OU that forbids external S3 sharing, so we are safe" is wrong. An SCP only decides **what the IAM Principals of my accounts can do**. The path where a Principal from an external account comes in through `Principal: "*"` in our bucket policy is outside the SCP. What plugs this hole is the 2024 **RCP**. When "block external sharing" appears on the exam, you should first think of RCP, bucket policies, and S3 Block Public Access — not SCP.
 

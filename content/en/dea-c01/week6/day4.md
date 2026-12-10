@@ -193,6 +193,8 @@ aws s3api put-bucket-intelligent-tiering-configuration \
 
 Intelligent-Tiering is "insurance that removes the penalty for a wrong prediction." If the pattern is certain (it is almost never viewed after 30 days), moving down directly with a lifecycle rule is cheaper, without the monitoring fee that is the premium. If the pattern is uncertain, the risk of moving to IA and then being read again and paying retrieval fees is greater, so Intelligent-Tiering is better.
 
+![Idle objects step down after 30 and 90 days and return to Frequent Access when read, while optional archive tiers must be enabled and need a restore](/diagrams/en/dea-c01-w6-intelligent-tiering-ladder.svg)
+
 ## Cost Visibility Tools
 
 | Tool | Question it answers | Output |

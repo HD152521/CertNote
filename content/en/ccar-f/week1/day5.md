@@ -33,6 +33,8 @@
 
 - Both workflows and agents ultimately differ in how they assemble this augmented LLM. In a workflow, a person fixes the assembly order in code; in an agent, the judgment of that order itself is left to the model.
 
+![An LLM plus retrieval, tools and memory is an augmented LLM; a workflow fixes the assembly order in code while an agent lets the model decide it](/diagrams/en/ccar-f-w1-d5-augmented-llm.svg)
+
 ## Cautions When Using a Framework
 
 - Agent frameworks handle repeating patterns (processing tool calls, managing state) for you, so getting started is fast, but what prompts and calls actually flow underneath can be hidden.

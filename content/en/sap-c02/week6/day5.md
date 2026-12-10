@@ -1,8 +1,8 @@
 # Day 5 - Week 6 Review: Integrated Migration Strategy Scenarios
 
-Week 6 covered the entire cloud migration process: the decision-making framework 7R (Day 1), standard server transfer tools MGN and DRS (Day 2), the science of DB migration with DMS+SCT (Day 3), and acceleration tools completing the ecosystem (Day 4). These four days form the core of SAP-C02 Domain 3 (Migration & Modernization, 20%).
+Week 6 covered the entire cloud migration process: the decision-making framework 7R (Day 1), standard server transfer tools MGN and DRS (Day 2), the science of DB migration with DMS+SCT (Day 3), and acceleration tools completing the ecosystem (Day 4). These four days form the core of the migration and modernization area of SAP-C03 Domain 4 (Resilience, Migration, and Business Continuity, 15%).
 
-Common Domain 3 patterns: "Long scenarios with multiple tools appearing, requiring precise tool role distinction to choose the correct answer." Today we compress core concepts into decision trees and solidify real-world skills through 12 complex scenarios.
+Common migration-area patterns: "Long scenarios with multiple tools appearing, requiring precise tool role distinction to choose the correct answer." Today we compress core concepts into decision trees and solidify real-world skills through 12 complex scenarios.
 
 ## 7R Decision Tree: Choosing R from Scenarios
 
@@ -380,7 +380,7 @@ Explanation: DRS supports not only on-premises source case but also AWS EC2 sour
 
 ---
 
-**Question 12.** Company received Well-Architected migration review. "Domain 3: Migration and Modernization missing minimal-downtime DB migration design." 10TB Oracle DB → Aurora PostgreSQL within 2-hour downtime. Best Practice design?
+**Question 12.** Company received Well-Architected migration review. "In the migration and modernization area, missing minimal-downtime DB migration design." 10TB Oracle DB → Aurora PostgreSQL within 2-hour downtime. Best Practice design?
 
 A) Oracle Dump → S3 → Aurora import (Full Load only)
 B) Oracle Data Pump initial transfer + DMS CDC change sync → cutover at seconds lag, brief downtime

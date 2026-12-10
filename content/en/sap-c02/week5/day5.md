@@ -118,7 +118,7 @@ Failover routing: Primary Health Check becoming Unhealthy switches all queries t
 
 ## Savings Plans Cost Calculation Integrated Review
 
-DR and global architecture cost optimization belongs SAP-C02 domain 4 (continuous improvement).
+DR and global architecture cost optimization belongs to SAP-C03 Domain 3 (cost-optimized architecture design).
 
 **Compute Savings Plans vs EC2 Instance Savings Plans**:
 

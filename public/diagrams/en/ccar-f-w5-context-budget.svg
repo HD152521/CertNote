@@ -1,34 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 170" width="720" height="170" role="img" aria-labelledby="t d">
-<title id="t">Context window token budget</title>
-<desc id="d">A single horizontal bar showing the system prompt, conversation history, tool definitions and results, and output reservation sharing the same context window.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="168" rx="8"/>
-<text class="t" x="24" y="30">Five sections share one context window</text>
-
-<rect x="24" y="52" width="110" height="60" rx="5" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
-<text class="h" x="79" y="78" text-anchor="middle" fill="#6cb6ff">System</text>
-<text class="m" x="79" y="96" text-anchor="middle">Fixed instructions</text>
-
-<rect x="138" y="52" width="150" height="60" rx="5" fill="#dcbdfb" fill-opacity=".12" stroke="#dcbdfb" stroke-opacity=".55"/>
-<text class="h" x="213" y="78" text-anchor="middle" fill="#dcbdfb">History</text>
-<text class="m" x="213" y="96" text-anchor="middle">Grows with the chat</text>
-
-<rect x="292" y="52" width="130" height="60" rx="5" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".55"/>
-<text class="h" x="357" y="78" text-anchor="middle" fill="#f0a35e">Tool defs</text>
-<text class="m" x="357" y="96" text-anchor="middle">Scales with tool count</text>
-
-<rect x="426" y="52" width="150" height="60" rx="5" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".55"/>
-<text class="h" x="501" y="78" text-anchor="middle" fill="#8ddb8c">Tool results</text>
-<text class="m" x="501" y="96" text-anchor="middle">Can spike in one call</text>
-
-<rect x="580" y="52" width="116" height="60" rx="5" fill="#f47067" fill-opacity=".12" stroke="#f47067" stroke-opacity=".55"/>
-<text class="h" x="638" y="78" text-anchor="middle" fill="#f47067">Output</text>
-<text class="m" x="638" y="96" text-anchor="middle">Too little cuts answer</text>
-
-<text class="m" x="360" y="140" text-anchor="middle">The five sections share one window — when one grows, the others get less room</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="760" height="312" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Context window token budget</title><desc id="d">A single horizontal bar showing the system prompt, conversation history, tool definitions and results, and output reservation sharing the same context window.</desc>
+<rect x="1" y="1" width="758" height="310" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="720" height="200" rx="10" fill="#539bf5" fill-opacity="0.05" stroke="#539bf5" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g transform="translate(52 46) scale(0.8)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="76" y="51" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="start">Five sections share one context window</text>
+<rect x="30" y="76" width="128" height="128" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(94 114) scale(1)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="94" y="147.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">System</text>
+<text x="94" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Fixed</text>
+<text x="94" y="179.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">instructions</text>
+<rect x="168" y="76" width="128" height="128" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(232 114) scale(1)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="232" y="147.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">History</text>
+<text x="232" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Grows with</text>
+<text x="232" y="179.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">the chat</text>
+<rect x="306" y="76" width="128" height="128" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(370 114) scale(1)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="370" y="147.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Tool defs</text>
+<text x="370" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Scales with</text>
+<text x="370" y="179.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">tool count</text>
+<rect x="444" y="76" width="128" height="128" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(508 114) scale(1)"><path d="M-12 -9v18c0 4 5.4 6 12 6s12-2 12-6v-18" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="0" cy="-9" rx="12" ry="5" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 0c0 4 5.4 6 12 6s12-2 12-6" fill="none" stroke="#e5534b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="508" y="147.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Tool results</text>
+<text x="508" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Can spike in</text>
+<text x="508" y="179.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">one call</text>
+<rect x="582" y="76" width="128" height="128" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(646 114) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#b083f0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="646" y="147.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Output</text>
+<text x="646" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Too little cuts</text>
+<text x="646" y="179.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">the answer</text>
+<rect x="60" y="242" width="640" height="50" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(88 267) scale(0.65)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#768390" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#768390"/></g>
+<text x="405" y="271.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">When one grows, the others get less room</text>
 </svg>

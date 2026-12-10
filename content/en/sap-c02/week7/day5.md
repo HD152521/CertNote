@@ -1,6 +1,6 @@
 # Day 5 - Week 7 Wrap-Up — Cementing It with 12 Container Scenario Questions
 
-Over the week we looked at nearly every building block of the container domain, from ECS, EKS, Fargate, Karpenter, and IRSA to Service Connect. Now we see how the SAP exam actually combines these blocks into a single question. The exam's container questions do not ask about single-service knowledge but about **combinations of blocks**. "Multi-account + EKS + cost + hybrid" appears in a single question at the same time, and keyword matching alone does not get you even half. The key is how Domain 1 (organizational complexity and reliability), Domain 2 (architecture and resilience), and Domain 3 (security and cost) branch out on the common foundation of containers.
+Over the week we looked at nearly every building block of the container domain, from ECS, EKS, Fargate, Karpenter, and IRSA to Service Connect. Now we see how the SAP exam actually combines these blocks into a single question. The exam's container questions do not ask about single-service knowledge but about **combinations of blocks**. "Multi-account + EKS + cost + hybrid" appears in a single question at the same time, and keyword matching alone does not get you even half. The key is how architecture design (Domain 1), security and governance (Domain 2), cost (Domain 3), and resilience (Domain 4) branch out on the common foundation of containers.
 
 This article is the time to cement the week through 12 scenario questions. Each question demands not simple fact-checking but **branching judgment**. The pattern where changing a single sentence of the same scenario moves the correct answer to a different option is typical of SAP, and the explanations spell out those branch points. At the end, we organize the whole Week 7 mapping on one page.
 
@@ -273,7 +273,7 @@ Containers are the core tool of Replatform and Refactor. Wrapping a monolithic .
 | **IRSA** vs **Pod Identity** | "OIDC standard, multi-cloud" → IRSA, "Reuse across multiple clusters" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "Discovery only" → Cloud Map, "ECS + Envoy, metrics" → Service Connect |
 | **Service Connect** vs **App Mesh** | "Lightweight" → Service Connect, "mTLS, canary, circuit breaker" → App Mesh (exam basis; App Mesh support ended 2026-09-30, and Service Connect also offers ECS built-in canary and outlier detection) |
-| **App Runner** vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
+| **App Runner** (closed to new customers; successor ECS Express Mode) vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "Control plane in AWS" → ECS Anywhere, "Control plane on-premises, air-gapped" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "Maximum discount, EC2 only" → EC2 SP, "Flexibility, multiple services" → Compute SP |
 | **Lambda** vs **Fargate** | "Under 5 minutes, short and frequent" → Lambda, "Minutes to hours, variable" → Fargate |

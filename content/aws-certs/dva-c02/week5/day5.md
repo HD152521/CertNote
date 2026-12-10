@@ -246,10 +246,10 @@ EventBridge 경유: 유연, 18개+ 대상, 아카이빙, 재생, 세밀한 필�
 
 **문제 1.** 회사의 의료 영상 데이터를 규정상 10년 보존해야 한다. 처음 1년은 자주 접근하고, 이후 접근이 거의 없다가 감사 시 즉시 조회가 필요하다. 가장 비용 효율적인 수명 주기 설계는?
 
-A) 10년 내내 Standard에 그대로 보관해 항상 즉시 조회를 보장 — 즉시성은 충족하나 거의 접근 없는 9년 구간까지 최고가 클래스라 비용 최적화에 정반대
-B) Standard로 1년 보관 후 Glacier Deep Archive로 전환해 장기 보관 비용을 최소화 — Deep Archive는 복구에 12~48시간 걸려 감사 시 "즉시 조회" 요건을 위반
+A) 10년 내내 Standard에 그대로 보관해 항상 즉시 조회를 보장
+B) Standard로 1년 보관 후 Glacier Deep Archive로 전환해 장기 보관 비용을 최소화
 C) Standard → 30일 후 Standard-IA → 1년 후 Glacier Instant Retrieval → 10년 후 삭제
-D) Intelligent-Tiering으로 10년간 자동 티어링에 맡겨 접근 패턴 변화에 대응 — 자동이지만 객체당 모니터링 비용이 10년 누적되고 Archive 티어가 켜지면 즉시 조회가 깨질 수 있음
+D) Intelligent-Tiering으로 10년간 자동 티어링에 맡겨 접근 패턴 변화에 대응
 
 **정답: C**
 해설: 첫 달은 Standard, 30일 후 Standard-IA로 저장 비용 절감, 1년 후 Glacier Instant Retrieval로 더 큰 비용 절감 — Glacier Instant는 밀리초 내 즉시 검색이 가능해 "즉시 조회" 요건을 충족한다. Glacier Flexible Retrieval이나 Deep Archive는 복구에 시간이 필요해 즉시 조회 요건에 맞지 않는다. A는 비용 최적화 없음. B의 Glacier Deep Archive는 12~48시간 복구. D의 Intelligent-Tiering은 자동이지만 Archive 티어 활성화 시 즉시 검색이 안 될 수 있고, 10년 동안 모니터링 비용이 누적된다.
@@ -258,25 +258,25 @@ D) Intelligent-Tiering으로 10년간 자동 티어링에 맡겨 접근 패턴 �
 
 **문제 2.** 모바일 앱 사용자가 프로필 사진을 업로드해야 한다. 서버가 대용량 파일 데이터를 처리하는 부하를 피하고 싶다. 가장 적합한 아키텍처는?
 
-A) 클라이언트가 서버로 파일을 보내면 서버가 받아 S3에 다시 올리는 순차 프록시 업로드 — 모든 바이트가 서버를 거쳐 피하려던 대역폭·부하가 그대로 서버에 집중
+A) 클라이언트가 서버로 파일을 보내면 서버가 받아 S3에 다시 올리는 순차 프록시 업로드
 B) 서버에서 PUT Presigned URL 생성 → 클라이언트가 해당 URL로 S3에 직접 업로드
-C) S3 Transfer Acceleration 엔드포인트로 클라이언트가 직접 업로드해 전송 속도를 가속 — 원거리 전송은 빨라지나 인증·권한 통제 수단이 아니며 가속 요금이 추가됨
-D) CloudFront 배포를 업로드 경로로 두어 엣지에서 S3로 전달 — CloudFront는 주로 다운로드 캐싱·배포용이라 사용자 업로드 부하 제거 패턴으로는 부적합
+C) S3 Transfer Acceleration 엔드포인트로 클라이언트가 직접 업로드해 전송 속도를 가속
+D) CloudFront 배포를 업로드 경로로 두어 엣지에서 S3로 전달
 
 **정답: B**
-해설: PUT Presigned URL 패턴은 서버가 URL을 생성하고 클라이언트가 그 URL로 S3에 직접 업로드한다. 서버는 파일 바이트를 처리하지 않아 대역폭 부하가 없다. URL에는 버킷, 키, 만료 시간, 허용된 ContentType 등이 서명으로 포함되어 무단 업로드를 방지한다. 업로드 완료 후 S3 이벤트 알림으로 Lambda를 트리거해 이미지 리사이징 등의 후처리를 할 수 있다. 이 패턴은 소셜 미디어, 파일 공유 서비스 등의 표준 업로드 아키텍처다.
+해설: PUT Presigned URL 패턴은 서버가 URL을 생성하고 클라이언트가 그 URL로 S3에 직접 업로드한다. 서버는 파일 바이트를 처리하지 않아 대역폭 부하가 없다. URL에는 버킷, 키, 만료 시간, 허용된 ContentType 등이 서명으로 포함되어 무단 업로드를 방지한다. 업로드 완료 후 S3 이벤트 알림으로 Lambda를 트리거해 이미지 리사이징 등의 후처리를 할 수 있다. 이 패턴은 소셜 미디어, 파일 공유 서비스 등의 표준 업로드 아키텍처다. 오답 분석: A) 모든 바이트가 서버를 거쳐 피하려던 대역폭·부하가 그대로 서버에 집중 / C) 원거리 전송은 빨라지나 인증·권한 통제 수단이 아니며 가속 요금이 추가됨 / D) CloudFront는 주로 다운로드 캐싱·배포용이라 사용자 업로드 부하 제거 패턴으로는 부적합
 
 ---
 
 **문제 3.** AWS Organizations에서 모든 S3 버킷에서 Block Public Access를 강제로 유지하고 싶다. 어떤 서비스를 사용하는가?
 
-A) 각 계정에서 버킷마다 수동으로 Block Public Access 4개 옵션을 켜 둔다 — 강제력이 없어 누군가 끄면 그대로 풀리고 조직 전체 일관성을 보장하지 못함
+A) 각 계정에서 버킷마다 수동으로 Block Public Access 4개 옵션을 켜 둔다
 B) SCP(Service Control Policy)로 Block Public Access 비활성화 작업 거부
-C) Lambda + EventBridge로 BPA 비활성화 이벤트를 감지하면 즉시 재활성화하는 자동 교정을 구성 — 사후 탐지·수정이라 변경과 복구 사이에 공개 노출 공백이 생김
-D) AWS Config 관리형 규칙으로 BPA 미준수 버킷을 탐지하고 대시보드에 보고 — 탐지만 할 뿐 자동 차단·교정에는 별도 Remediation Lambda가 필요
+C) Lambda + EventBridge로 BPA 비활성화 이벤트를 감지하면 즉시 재활성화하는 자동 교정을 구성
+D) AWS Config 관리형 규칙으로 BPA 미준수 버킷을 탐지하고 대시보드에 보고
 
 **정답: B**
-해설: SCP를 사용하면 Organization 내 모든 계정에서 Block Public Access를 끄는 API 호출 자체를 거부할 수 있다. 예를 들어 `s3:PutBucketPublicAccessBlock` 액션에 Deny 조건을 걸면 누구도 Block Public Access를 변경할 수 없다. C의 Lambda + EventBridge 패턴은 사후 감지와 수정으로, 변경과 수정 사이의 시간 간격이 있어 보안 공백이 생긴다. D의 AWS Config는 탐지만 하고 자동 수정에는 추가 Lambda가 필요하다. B가 예방적(Preventive) 제어로 가장 강력하다.
+해설: SCP를 사용하면 Organization 내 모든 계정에서 Block Public Access를 끄는 API 호출 자체를 거부할 수 있다. 예를 들어 `s3:PutBucketPublicAccessBlock` 액션에 Deny 조건을 걸면 누구도 Block Public Access를 변경할 수 없다. C의 Lambda + EventBridge 패턴은 사후 감지와 수정으로, 변경과 수정 사이의 시간 간격이 있어 보안 공백이 생긴다. D의 AWS Config는 탐지만 하고 자동 수정에는 추가 Lambda가 필요하다. B가 예방적(Preventive) 제어로 가장 강력하다. 오답 분석: A) 강제력이 없어 누군가 끄면 그대로 풀리고 조직 전체 일관성을 보장하지 못함
 
 ---
 
@@ -294,10 +294,10 @@ D) ObjectCreated 와일드카드 필터가 PUT·COPY를 모두 잡아 중복됨 
 
 **문제 5.** 글로벌 서비스를 제공하는 회사가 S3에서 정적 웹 애플리케이션을 호스팅한다. HTTPS 필수, 글로벌 최적화, SEO를 위한 커스텀 도메인이 요구사항이다. 어떤 아키텍처가 맞는가?
 
-A) S3 정적 웹사이트 엔드포인트에 Route 53 alias만 연결해 커스텀 도메인으로 서빙 — 웹사이트 엔드포인트는 HTTP만 지원해 HTTPS 필수 요건을 충족하지 못함
-B) 웹사이트 호스팅을 켠 퍼블릭 S3 버킷 + CloudFront + ACM + Route 53 — HTTPS·도메인은 되지만 버킷을 퍼블릭으로 열어 OAC 방식보다 보안이 약함
+A) S3 정적 웹사이트 엔드포인트에 Route 53 alias만 연결해 커스텀 도메인으로 서빙
+B) 웹사이트 호스팅을 켠 퍼블릭 S3 버킷 + CloudFront + ACM + Route 53
 C) S3 버킷 (OAC) + CloudFront + ACM + Route 53
-D) EC2 웹 서버에서 정적 파일을 서빙하고 S3는 원본 저장만 사용 — 상시 인스턴스 운영·패치·스케일링이 필요해 정적 사이트에 과도한 복잡도
+D) EC2 웹 서버에서 정적 파일을 서빙하고 S3는 원본 저장만 사용
 
 **정답: C**
 해설: 모든 요구사항을 충족하는 아키텍처는 C다. OAC를 사용하면 S3 버킷을 퍼블릭으로 열 필요 없이 CloudFront만 접근을 허용한다(B의 퍼블릭 버킷보다 보안상 우수). CloudFront는 HTTPS(ACM 인증서), 글로벌 캐싱, Route 53 커스텀 도메인 연결을 모두 지원한다. S3 정적 웹사이트 자체(A)는 HTTP만 지원하고 CloudFront 없이는 HTTPS가 불가능하다. EC2 웹 서버(D)는 불필요한 복잡도를 더한다.
@@ -306,58 +306,58 @@ D) EC2 웹 서버에서 정적 파일을 서빙하고 S3는 원본 저장만 사
 
 **문제 6.** S3 버킷에서 수명 주기 정책이 "30일 후 Standard-IA로, 90일 후 Glacier Flexible로 전환"으로 설정되어 있다. 50일째 되는 날 객체를 삭제했다. 청구되는 요금은?
 
-A) 30일치 Standard + 실제 IA 저장 20일치 Standard-IA — 일수만 보면 그럴듯하나 IA의 30일 최소 보관 과금을 빠뜨려 20일만 청구하는 오답
+A) 30일치 Standard + 실제 IA 저장 20일치 Standard-IA
 B) 50일치 Standard + 30일치 Standard-IA (IA 최소 보관 30일)
-C) 전환 후에도 원래 클래스 기준으로 50일치 Standard만 청구 — IA 전환·최소 보관 과금을 무시한 오답
-D) Glacier 전환 조건(90일) 충족 전 삭제이므로 90일치 Standard-IA가 청구 — 존재하지 않는 Glacier 최소 보관 소급 과금을 가정한 오답
+C) 전환 후에도 원래 클래스 기준으로 50일치 Standard만 청구
+D) Glacier 전환 조건(90일) 충족 전 삭제이므로 90일치 Standard-IA가 청구
 
 **정답: B**
-해설: Standard는 최소 보관 기간이 없으므로 30일치만 청구된다. Standard-IA로 전환된 것은 30일째이고, 50일째에 삭제됐으므로 IA로 저장된 기간은 20일이다. 그러나 Standard-IA의 최소 보관 기간은 30일이므로, 실제로는 20일을 저장했지만 30일치 IA 비용이 청구된다. 즉 Standard 30일 + Standard-IA 30일(최소) = B가 정답이다. 조기 삭제 과금은 IA, Glacier, Deep Archive 모두에 적용된다.
+해설: Standard는 최소 보관 기간이 없으므로 30일치만 청구된다. Standard-IA로 전환된 것은 30일째이고, 50일째에 삭제됐으므로 IA로 저장된 기간은 20일이다. 그러나 Standard-IA의 최소 보관 기간은 30일이므로, 실제로는 20일을 저장했지만 30일치 IA 비용이 청구된다. 즉 Standard 30일 + Standard-IA 30일(최소) = B가 정답이다. 조기 삭제 과금은 IA, Glacier, Deep Archive 모두에 적용된다. 오답 분석: A) 일수만 보면 그럴듯하나 IA의 30일 최소 보관 과금을 빠뜨려 20일만 청구하는 오답 / C) IA 전환·최소 보관 과금을 무시한 오답 / D) 존재하지 않는 Glacier 최소 보관 소급 과금을 가정한 오답
 
 ---
 
 **문제 7.** 개발팀이 S3에 저장된 Lambda 배포 패키지를 다른 AWS 계정의 Lambda가 접근해야 한다. S3 버킷을 퍼블릭으로 열지 않고 가장 안전하게 접근 권한을 부여하는 방법은?
 
-A) 배포 패키지마다 GET Presigned URL을 생성해 다른 계정 Lambda에 전달 — 동작은 하나 URL이 만료되고 배포 버전마다 재발급해야 해 자동화 파이프라인에 부적합
+A) 배포 패키지마다 GET Presigned URL을 생성해 다른 계정 Lambda에 전달
 B) 버킷 정책에서 다른 계정 ARN을 Principal로 지정해 Allow
-C) 버킷을 퍼블릭으로 열고 다른 계정 NAT IP만 화이트리스트로 허용 — 퍼블릭 노출 + IP 스푸핑 위험이 있어 "퍼블릭 비공개" 요건을 위반
-D) CRR로 패키지를 다른 계정이 소유한 버킷·리전에 복제해 로컬에서 읽게 함 — 데이터를 복제·중복 저장할 뿐 접근 권한 부여 메커니즘이 아니며 버전 관리 등 추가 설정 필요
+C) 버킷을 퍼블릭으로 열고 다른 계정 NAT IP만 화이트리스트로 허용
+D) CRR로 패키지를 다른 계정이 소유한 버킷·리전에 복제해 로컬에서 읽게 함
 
 **정답: B**
-해설: 버킷 정책에서 다른 계정의 Lambda 실행 역할 ARN을 Principal로 지정하면 퍼블릭으로 열지 않고 교차 계정 접근이 가능하다. 리소스 기반 정책(버킷 정책)은 IAM 사용자가 없는 다른 계정에도 권한을 부여할 수 있는 S3의 강점이다. Presigned URL은 임시이고 만료된다. 퍼블릭 + IP 화이트리스트는 IP 스푸핑 위험이 있다. CRR은 데이터 복제이지 접근 제어가 아니다.
+해설: 버킷 정책에서 다른 계정의 Lambda 실행 역할 ARN을 Principal로 지정하면 퍼블릭으로 열지 않고 교차 계정 접근이 가능하다. 리소스 기반 정책(버킷 정책)은 IAM 사용자가 없는 다른 계정에도 권한을 부여할 수 있는 S3의 강점이다. Presigned URL은 임시이고 만료된다. 퍼블릭 + IP 화이트리스트는 IP 스푸핑 위험이 있다. CRR은 데이터 복제이지 접근 제어가 아니다. 오답 분석: A) 동작은 하나 URL이 만료되고 배포 버전마다 재발급해야 해 자동화 파이프라인에 부적합 / C) 퍼블릭 노출 + IP 스푸핑 위험이 있어 "퍼블릭 비공개" 요건을 위반 / D) 데이터를 복제·중복 저장할 뿐 접근 권한 부여 메커니즘이 아니며 버전 관리 등 추가 설정 필요
 
 ---
 
 **문제 8.** 2024년 기준 모든 S3 신규 버킷의 기본 설정으로 올바른 것은?
 
-A) 퍼블릭 접근 허용 + 암호화 비활성화 + ACL 활성화 — 편의를 위해 개방형으로 출고된다는 가정이지만 현재는 secure-by-default 원칙과 정반대
-B) Block Public Access 4개 모두 비활성화 + SSE-S3 기본 암호화 + ACL 활성화 — 암호화는 맞지만 BPA가 꺼진 채 출고된다는 부분이 틀림
+A) 퍼블릭 접근 허용 + 암호화 비활성화 + ACL 활성화
+B) Block Public Access 4개 모두 비활성화 + SSE-S3 기본 암호화 + ACL 활성화
 C) Block Public Access 4개 모두 활성화, SSE-S3 기본 암호화, Bucket Owner Enforced(ACL 비활성화)
-D) Block Public Access 4개 중 1개만 활성화 + 암호화는 선택 + Object Writer 소유권 — 부분 활성화·선택적 암호화·구식 소유권 모델로 현재 기본값과 불일치
+D) Block Public Access 4개 중 1개만 활성화 + 암호화는 선택 + Object Writer 소유권
 
 **정답: C**
-해설: 2023년 이후 모든 신규 S3 버킷의 기본값은 ① Block Public Access 4개 옵션 모두 활성화, ② SSE-S3(AES-256) 기본 암호화, ③ Object Ownership = Bucket Owner Enforced(ACL 비활성화)다. 이 세 가지 기본값은 "안전한 기본 설정(Secure by Default)" 원칙의 구현이다. 정적 웹사이트 호스팅을 위해 퍼블릭 접근이 필요하면 명시적으로 Block Public Access를 끄고 버킷 정책을 작성해야 한다.
+해설: 2023년 이후 모든 신규 S3 버킷의 기본값은 ① Block Public Access 4개 옵션 모두 활성화, ② SSE-S3(AES-256) 기본 암호화, ③ Object Ownership = Bucket Owner Enforced(ACL 비활성화)다. 이 세 가지 기본값은 "안전한 기본 설정(Secure by Default)" 원칙의 구현이다. 정적 웹사이트 호스팅을 위해 퍼블릭 접근이 필요하면 명시적으로 Block Public Access를 끄고 버킷 정책을 작성해야 한다. 오답 분석: A) 편의를 위해 개방형으로 출고된다는 가정이지만 현재는 secure-by-default 원칙과 정반대 / B) 암호화는 맞지만 BPA가 꺼진 채 출고된다는 부분이 틀림 / D) 부분 활성화·선택적 암호화·구식 소유권 모델로 현재 기본값과 불일치
 
 ---
 
 **문제 9.** S3 버킷에 수십억 개의 객체가 있고, 전체 객체 중 SSE-KMS 암호화가 적용되지 않은 객체를 찾아서 일괄 암호화 적용해야 한다. 어떤 방법이 적합한가?
 
-A) Lambda로 ListObjects를 페이지네이션하며 객체마다 HeadObject로 암호화 상태를 확인하고 재암호화 — 동작은 하나 수십억 객체에 대한 API 호출·실행 시간·비용이 폭발해 비현실적
+A) Lambda로 ListObjects를 페이지네이션하며 객체마다 HeadObject로 암호화 상태를 확인하고 재암호화
 B) S3 Inventory로 암호화 상태 보고서 생성 → Athena로 미암호화 객체 필터링 → S3 Batch Operations로 SSE-KMS 복사 적용
-C) S3 Storage Class Analysis 보고서에서 객체별 암호화 상태를 추출해 대상 목록을 만든다 — Storage Class Analysis는 접근 패턴·스토리지 클래스 분석용이라 암호화 상태를 제공하지 않음
-D) CloudTrail PUT 이벤트 로그를 역추적해 SSE 헤더 유무로 미암호화 객체를 식별 — CloudTrail 보존 기간 밖 객체를 놓치고 수십억 건 로그 분석이 비효율적
+C) S3 Storage Class Analysis 보고서에서 객체별 암호화 상태를 추출해 대상 목록을 만든다
+D) CloudTrail PUT 이벤트 로그를 역추적해 SSE 헤더 유무로 미암호화 객체를 식별
 
 **정답: B**
-해설: 수십억 객체에 대한 대규모 작업은 S3 Inventory + Athena + S3 Batch Operations의 조합이 정답이다. S3 Inventory는 정기적으로 버킷의 모든 객체 목록과 메타데이터(암호화 상태 포함)를 CSV/Parquet으로 생성한다. Athena로 "ServerSideEncryption이 aws:kms가 아닌" 객체를 필터링해 목록을 만든 후, 이 목록을 S3 Batch Operations의 manifest로 사용해 SSE-KMS 적용 복사 작업을 실행한다. Lambda로 수십억 객체를 직접 순회하면 시간과 비용이 엄청나다. Storage Class Analysis는 암호화 상태를 제공하지 않는다.
+해설: 수십억 객체에 대한 대규모 작업은 S3 Inventory + Athena + S3 Batch Operations의 조합이 정답이다. S3 Inventory는 정기적으로 버킷의 모든 객체 목록과 메타데이터(암호화 상태 포함)를 CSV/Parquet으로 생성한다. Athena로 "ServerSideEncryption이 aws:kms가 아닌" 객체를 필터링해 목록을 만든 후, 이 목록을 S3 Batch Operations의 manifest로 사용해 SSE-KMS 적용 복사 작업을 실행한다. Lambda로 수십억 객체를 직접 순회하면 시간과 비용이 엄청나다. Storage Class Analysis는 암호화 상태를 제공하지 않는다. 오답 분석: A) 동작은 하나 수십억 객체에 대한 API 호출·실행 시간·비용이 폭발해 비현실적 / C) Storage Class Analysis는 접근 패턴·스토리지 클래스 분석용이라 암호화 상태를 제공하지 않음 / D) CloudTrail 보존 기간 밖 객체를 놓치고 수십억 건 로그 분석이 비효율적
 
 ---
 
 **문제 10.** 다음 시나리오에서 올바른 해결책을 선택하라. "회사는 파트너사가 특정 S3 버킷에 파일을 업로드해야 한다. 파트너는 AWS 계정이 없다."
 
-A) 파트너 전용 IAM 사용자를 만들고 PutObject만 허용한 Access Key를 전달 — 권한은 좁혀도 외부에 장기 자격증명을 넘기게 되어 키 관리·회전 부담이 큼
-B) 버킷을 퍼블릭 쓰기 가능으로 설정해 누구나 업로드하게 함 — 인증 없는 공개 쓰기는 데이터 오염·악용 위험이 큰 심각한 보안 사고
+A) 파트너 전용 IAM 사용자를 만들고 PutObject만 허용한 Access Key를 전달
+B) 버킷을 퍼블릭 쓰기 가능으로 설정해 누구나 업로드하게 함
 C) 파트너용 PUT Presigned URL을 주기적으로 생성하여 전달
-D) 파트너 네트워크와 VPC Peering을 맺어 프라이빗 경로로 업로드하게 함 — 파트너가 AWS 계정·VPC를 보유해야 성립하므로 "계정 없음" 전제와 모순
+D) 파트너 네트워크와 VPC Peering을 맺어 프라이빗 경로로 업로드하게 함
 
 **정답: C**
 해설: AWS 계정이 없는 외부 파트너에게 S3 접근을 부여할 때 PUT Presigned URL이 가장 안전하고 간단하다. 만료 시간을 설정해 유효 기간을 제한하고, 특정 키(파일명)와 ContentType까지 제한할 수 있다. IAM 사용자 생성(A)은 파트너에게 장기 자격증명을 제공하는 것으로 자격증명 관리 부담이 생긴다. 퍼블릭 버킷(B)은 보안상 매우 나쁘다. VPC Peering(D)은 파트너가 AWS 계정과 VPC를 가져야 한다.
@@ -366,21 +366,21 @@ D) 파트너 네트워크와 VPC Peering을 맺어 프라이빗 경로로 업로
 
 **문제 11.** S3 버킷 A(us-east-1)에서 버킷 B(ap-northeast-2)로 CRR을 설정했다. 버킷 A에서 객체를 삭제 마커 없이 직접 영구 삭제(버전 ID 명시)했다. 버킷 B에서는?
 
-A) 영구 삭제가 복제 파이프라인을 통해 전파되어 버킷 B의 해당 버전도 자동으로 삭제된다 — CRR은 기본적으로 버전 영구 삭제를 복제하지 않아 전파되지 않음
-B) 해당 객체는 버킷 B에 그대로 유지된다
-C) 영구 삭제 대신 삭제 마커가 버킷 B로 복제되어 최신 버전이 가려진다 — 버전 ID 명시 영구 삭제이지 삭제 마커 생성이 아니며, 삭제 마커 복제도 기본 비활성
-D) 원본 버전이 사라져 정합성 검사에 실패하고 복제 실패 이벤트·알림이 발생한다 — 삭제는 복제 대상이 아니라 실패로 처리되지 않음
+A) 영구 삭제가 복제 파이프라인을 통해 전파되어 버킷 B의 해당 버전도 자동으로 삭제된다
+B) 버킷 B의 해당 버전은 삭제되지 않고 그대로 유지되며 별도 복제 이벤트도 없다
+C) 영구 삭제 대신 삭제 마커가 버킷 B로 복제되어 최신 버전이 가려진다
+D) 원본 버전이 사라져 정합성 검사에 실패하고 복제 실패 이벤트·알림이 발생한다
 
 **정답: B**
-해설: S3 복제는 기본적으로 삭제 작업을 복제하지 않는다 — 데이터 보호 목적이다. 버킷 A에서 특정 버전을 영구 삭제해도 버킷 B에는 그 버전이 그대로 남아 있다. 삭제 마커도 기본적으로 복제되지 않는다(선택적으로 활성화 가능). 이 설계는 실수나 악의적 삭제가 복제를 통해 전파되는 것을 방지한다. 양방향 복제에서 삭제 마커 복제를 활성화하면 교차 삭제 위험이 생긴다 — 신중하게 설정해야 한다.
+해설: S3 복제는 기본적으로 삭제 작업을 복제하지 않는다 — 데이터 보호 목적이다. 버킷 A에서 특정 버전을 영구 삭제해도 버킷 B에는 그 버전이 그대로 남아 있다. 삭제 마커도 기본적으로 복제되지 않는다(선택적으로 활성화 가능). 이 설계는 실수나 악의적 삭제가 복제를 통해 전파되는 것을 방지한다. 양방향 복제에서 삭제 마커 복제를 활성화하면 교차 삭제 위험이 생긴다 — 신중하게 설정해야 한다. 오답 분석: C) 버전 ID 명시 영구 삭제이지 삭제 마커 생성이 아니며, 삭제 마커 복제도 기본 비활성 / D) 삭제는 복제 대상이 아니라 실패로 처리되지 않음
 
 ---
 
 **문제 12.** 다음 중 S3 Access Point에 대한 올바른 설명으로 모두 맞는 것은?
 
-A) Access Point는 기존 버킷과 별개로 데이터를 담는 새 버킷을 생성한다 — Access Point는 새 버킷을 만들지 않고 기존 버킷 위에 이름 붙은 가상 입구만 추가
+A) Access Point는 기존 버킷과 별개로 데이터를 담는 새 버킷을 생성한다
 B) VPC 전용 Access Point로 인터넷에서의 접근을 차단할 수 있다
-C) Access Point는 버킷당 최대 1개만 생성 가능해 입구를 단일화한다 — 실제로는 버킷당 수천 개(최대 10,000개) Access Point를 만들 수 있음
+C) Access Point는 버킷당 최대 1개만 생성 가능해 입구를 단일화한다
 D) 각 Access Point는 자체 독립적인 정책과 DNS 이름을 가진다
 
 **정답: B, D**

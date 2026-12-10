@@ -14,6 +14,8 @@ Transactional RCU    = ceil(item size / 4KB) × 2
 
 **ceil** is the round-up function. If the item is 4.1KB, ceil(4.1/4) = ceil(1.025) = 2.
 
+![The same 6KB item rounds up to 2 RCU in 4KB units and 6 WCU in 1KB units](/diagrams/en/dva-c02-w6-rcu-wcu-units.svg)
+
 RCU calculation examples:
 
 ```
