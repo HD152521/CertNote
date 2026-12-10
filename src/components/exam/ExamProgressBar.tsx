@@ -42,9 +42,10 @@ export function ExamProgressBar({
         </span>
         <div className="flex items-center gap-2">
           {timeLeft !== null && (
-            <span className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-mono font-medium tabular-nums shadow-sm',
+            <span role="timer" aria-label={lang === 'en' ? 'Time remaining' : '남은 시간'}
+              className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-mono font-medium tabular-nums shadow-sm',
               isLow ? 'border-danger/50 bg-danger/10 text-danger shadow-danger/20' : 'border-border bg-bg-elevated text-fg-muted')}>
-              <Clock className="h-3.5 w-3.5" /> {fmtTime(timeLeft)}
+              <Clock aria-hidden className="h-3.5 w-3.5" /> {fmtTime(timeLeft)}
             </span>
           )}
           <button type="button" onClick={onToggle} aria-expanded={open}

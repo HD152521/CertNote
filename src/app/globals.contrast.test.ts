@@ -29,12 +29,19 @@ function over(fg: string, bg: string, alpha: number): string {
 
 describe.each([':root', '.dark'] as const)('%s 텍스트 전용 토큰 대비(WCAG AA 4.5:1)', (sel) => {
   const t = block(sel);
-  const surfaces = [t.bg, t['bg-subtle'], t['bg-elevated']];
+  // 텍스트 토큰이 실제로 놓이는 면: 기본 3면 + 코드 배경 + 호버/틴트(fg 5%)를 얹은 elevated 면.
+  const tints = [0.05].map((a) => over(t.fg, t['bg-elevated'], a));
+  const surfaces = [t.bg, t['bg-subtle'], t['bg-elevated'], t['code-bg'], ...tints];
 
-  // 다크 faint 는 기존 값을 바꾸지 않기로 했다(#161616 위 약 4.2~4.4:1, 경계). 라이트는 전부 4.5 이상이어야 한다.
-  const floor = (name: string) => (sel === '.dark' && name === 'faint-text' ? 4.2 : 4.5);
-  test.each(['faint-text', 'success-text', 'warning-text'])('%s 는 기본 면 위에서 기준 이상', (name) => {
-    for (const s of surfaces) expect(ratio(t[name], s), `${name} on ${s}`).toBeGreaterThanOrEqual(floor(name));
+  test.each(['faint-text', 'success-text', 'warning-text'])('%s 는 모든 면 위에서 4.5 이상', (name) => {
+    for (const s of surfaces) expect(ratio(t[name], s), `${name} on ${s}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('위계: faint 는 muted 보다 흐리고(대비 낮고) 배경과는 구분된다', () => {
+    for (const s of [t.bg, t['bg-subtle'], t['bg-elevated']]) {
+      expect(ratio(t['faint-text'], s)).toBeLessThan(ratio(t['fg-muted'], s));
+      expect(ratio(t['fg-muted'], s)).toBeLessThan(ratio(t.fg, s));
+    }
   });
 
   test('success-text 는 success 15% 틴트 배지 위에서, warning-text 는 warning 10% 틴트 위에서 4.5 이상', () => {
@@ -43,7 +50,7 @@ describe.each([':root', '.dark'] as const)('%s 텍스트 전용 토큰 대비(WC
   });
 });
 
-test('다크 테마 텍스트 토큰은 기존 값과 같다(다크는 변경하지 않는다)', () => {
+test('다크 테마 텍스트 토큰은 원본 토큰과 같은 값이다', () => {
   const d = block('.dark');
   expect(d['faint-text']).toBe(d['fg-faint']);
   expect(d['success-text']).toBe(d.success);
