@@ -8,7 +8,7 @@ AWS의 보안 탐지 도구 네 종 — GuardDuty, Inspector, Macie, Security Hu
 
 GuardDuty의 가장 큰 셀링 포인트는 "에이전트가 없다"는 것이다. 인스턴스에 뭔가를 설치할 필요 없이, 콘솔에서 클릭 세 번이면 계정 전체의 위협 탐지가 켜진다. 이게 어떻게 가능한가? 비밀은 GuardDuty가 워크로드를 직접 들여다보지 않고, **AWS가 이미 갖고 있는 메타데이터 스트림**을 분석한다는 데 있다.
 
-![GuardDuty 가 세 가지 로그를 위협 인텔리전스와 ML 로 분석해 심각도가 붙은 finding 을 만드는 구조](/diagrams/soa-c02-w9-guardduty-sources-engines.svg)
+![GuardDuty 가 세 가지 로그를 위협 인텔리전스와 ML 로 분석해 Low · Medium · High · Critical 심각도(1.0~10.0)가 붙은 finding 을 만드는 구조](/diagrams/soa-c02-w9-guardduty-sources-engines.svg)
 
 세 가지 핵심 데이터 소스가 있다. **VPC Flow Logs**는 누가 누구와 어떤 포트로 통신했는지(패킷 내용은 빼고 헤더만), **CloudTrail**은 누가 어떤 API를 호출했는지, **DNS Logs**(Route 53 Resolver)는 인스턴스가 어떤 도메인을 조회했는지를 담는다. 이 셋은 GuardDuty를 켜기 전에도 AWS 내부에서 흐르고 있던 데이터다 — GuardDuty는 별도로 이 로그를 활성화하거나 저장하지 않고, AWS 백본에서 직접 스트림을 가로채 분석한다. 그래서 사용자의 Flow Logs/CloudTrail 설정과 무관하게 동작하고, 사용자 계정에 로그 저장 비용도 발생시키지 않는다.
 
@@ -27,7 +27,7 @@ GuardDuty의 finding은 이름 자체가 정보다. `위협유형:리소스/세�
 | `IAMUser:RootCredentialUsage` | Root 자격증명 사용 | CloudTrail |
 | `Exfiltration:S3/AnomalousBehavior` | 비정상적 대량 S3 데이터 유출 | CloudTrail S3 Data Events |
 
-각 finding에는 **severity 점수(0.1~8.9+)**가 붙는다. 시험에서 나오는 함정 — 이 점수는 1~10 척도가 아니다. 0.1~3.9가 Low, 4.0~6.9가 Medium, 7.0~8.9가 High다(10에 가까울수록 Critical로 표기되기도 하나 실질 상한은 8.9대). EventBridge 규칙으로 자동 대응을 걸 때 "severity 7 이상만"을 잡으려면 7.0부터 필터링한다.
+각 finding에는 **severity 점수(1.0~10.0)**가 붙는다. 1.0~3.9가 Low, 4.0~6.9가 Medium, 7.0~8.9가 High, 9.0~10.0이 Critical이다(4등급). EventBridge 규칙으로 자동 대응을 걸 때 "severity 7 이상만"을 잡으려면 7.0부터 필터링한다.
 
 DNS 기반 finding(`!DNS` 접미사)은 VPC의 기본 DNS 리졸버(Route 53 Resolver, AmazonProvidedDNS)를 거치는 쿼리만 본다. 인스턴스가 `/etc/resolv.conf`를 8.8.8.8 같은 외부 DNS로 바꿔놓으면 그 쿼리는 Route 53 Resolver를 안 거치므로 GuardDuty가 못 본다. 정교한 멀웨어가 일부러 외부 DNS나 DNS-over-HTTPS(DoH)를 쓰는 이유가 이것이다. 그래서 Route 53 Resolver DNS Firewall로 외부 DNS 사용 자체를 차단하는 것이 GuardDuty의 사각지대를 막는 보완책이 된다. 또 하나, GuardDuty는 finding을 만들 때 같은 위협이 반복되면 새 finding을 계속 만들지 않고 기존 finding을 업데이트한다 — 이 묶음 주기를 finding aggregation이라 하고, 같은 종류 위협의 알림 폭주를 막는다.
 
@@ -192,7 +192,7 @@ D) Inspector가 인스턴스를 패치한다
 
 **정답: B**
 
-해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(0.1~8.9 척도, 7.0 이상이 High)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다.
+해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(1.0~10.0 척도, 7.0~8.9가 High·9.0 이상이 Critical)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다.
 
 ---
 

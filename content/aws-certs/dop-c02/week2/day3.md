@@ -104,11 +104,11 @@ production에서 view (자산은 Domain 한 곳에 저장)
 
 > 한 결제 회사가 2021년 12월 Log4Shell 사태 당시 4시간 안에 사내 모든 빌드를 Log4j 2.17.1로 업그레이드했다. 비결은 CodeArtifact의 shared-cache Repository에 차단 정책을 추가한 것이다 — "Log4j 2.0-2.16 패키지는 ReadFromRepository 거부". 빌드가 자동으로 새 버전을 요청하게 됐고, 모든 환경이 일관되게 업그레이드됐다. CodeArtifact 없이 외부 npm/Maven을 직접 썼다면 이 통제는 불가능했다.
 
-## 권한 3계층 — IAM + Repository Policy + Domain Policy의 평가 순서
+## 권한 3계층 — IAM + Repository Policy + Domain Policy의 평가 방식
 
 CodeArtifact는 세 가지 정책 계층으로 권한을 제어한다. 이게 시험에서 헷갈리는 영역이다.
 
-![CodeArtifact 요청이 Domain, Repository, IAM 정책을 순서대로 통과해야 하는 평가 순서](/diagrams/dop-c02-w2-codeartifact-policy-layers.svg)
+![Domain Policy 와 Repository Policy 는 순서 없이 둘 다 평가되고 명시적 Deny 가 우선이며 다른 계정은 리소스 정책과 Identity 정책 양쪽의 Allow 가 필요하다](/diagrams/dop-c02-w2-codeartifact-policy-layers.svg)
 
 | 계층 | 정의 위치 | 영향 범위 | 비유 |
 |------|----------|----------|------|
@@ -116,20 +116,17 @@ CodeArtifact는 세 가지 정책 계층으로 권한을 제어한다. 이게 �
 | **Repository Policy** | Repository 자체 | 그 Repository에 누가 접근 가능 (cross-account 포함) | "이 Repository에 누가 들어올 수 있는가" |
 | **Domain Policy** | Domain 자체 | Domain 안의 모든 자산/Repository에 광역 영향 | "이 Domain 전체에 적용되는 규칙" |
 
-평가 순서는 다음과 같다.
+평가 방식은 다음과 같다. Domain Policy와 Repository Policy는 정해진 순서로 거치는 관문이 아니라, 둘 다 있으면 **둘 다 함께 평가**된다.
 
 ```
-1. Domain Policy 평가 (광역 deny 우선)
-   └→ 명시적 Deny면 즉시 거부
-2. Repository Policy 평가
-   └→ 명시적 Deny면 즉시 거부
-3. IAM Identity Policy 평가
-   └→ 명시적 Allow 필요
-
-cross-account인 경우 양쪽(Identity + Resource) 모두 Allow 필요
+- 어느 정책에서든 명시적 Deny가 있으면 다른 정책의 Allow를 이기고 거부
+- Allow는 리소스 정책(Domain 또는 Repository) 중 하나에만 있어도 충분
+  (Repository Policy에서 해당 액션을 빠뜨려도 Domain Policy가 허용하면 묵시적 거부가 되지 않음)
+- 도메인 소유 계정·저장소 관리 계정의 주체: Identity 정책 또는 리소스 정책 중 하나의 Allow로 충분
+- 다른 계정의 주체: 리소스 정책 Allow 하나 이상 + Identity 정책 Allow 하나 이상 모두 필요
 ```
 
-> ⚠️ **함정**: Repository Policy로 다른 계정의 Role에 read 허용했는데 Domain Policy에서 그 Org를 차단했다면 → 거부. Domain Policy가 광역 우선. 시험에서 "Repository Policy로 cross-account 허용했는데 안 됨" 시나리오의 답은 거의 항상 Domain Policy 또는 KMS 키 정책.
+> ⚠️ **함정**: Repository Policy로 다른 계정의 Role에 read 허용했는데 Domain Policy에 그 Org를 막는 **명시적 Deny**가 있다면 → 거부. 어느 정책이든 명시적 Deny가 Allow를 이긴다. 시험에서 "Repository Policy로 cross-account 허용했는데 안 됨" 시나리오의 답은 거의 항상 Domain Policy 또는 KMS 키 정책.
 
 ```json
 // Domain Policy 예시 — 특정 Org만 허용
@@ -262,7 +259,7 @@ CodeArtifact는 패키지 저장만 해주고, "이 패키지가 정말 안전�
 
 1. ⭐ **Domain = 자산 중복 제거 + KMS 단일성**. 같은 패키지가 여러 Repository에 있어도 저장 한 번.
 2. ⭐ **Upstream 3단 구조**(production → shared → external)가 표준. 차단/스캐닝/감사의 단일 진입점.
-3. ⭐ 권한 3계층 평가: Domain Policy → Repository Policy → IAM Identity Policy. Domain Policy가 광역 우선.
+3. ⭐ 권한 3계층 평가: Domain Policy와 Repository Policy는 순서 없이 함께 평가, 어디든 명시적 Deny가 우선, 다른 계정은 리소스 정책 + Identity 정책 양쪽 Allow 필요.
 4. ⭐ 인증 토큰 12시간. 빌드 시작 직전 `aws codeartifact login`으로 갱신.
 5. ⭐ **Dependency Confusion 방어 = scoped namespace + 단일 registry + lock 파일**.
 6. ⭐ Docker/OCI 이미지는 CodeArtifact 아닌 ECR. Helm Chart도 ECR(OCI) 권장.
@@ -374,7 +371,7 @@ C) 소비자 계정 서브넷의 Network ACL이 CodeArtifact 엔드포인트 트
 D) Route 53 DNS 해석 실패로 CodeArtifact 엔드포인트에 도달하지 못함
 
 **정답: B**
-해설: Domain Policy가 광역 우선 평가. Repository Policy 허용해도 Domain에서 차단되면 실패. KMS 키 정책에 사용 권한 grant도 필수.
+해설: Domain Policy와 Repository Policy는 함께 평가되고 명시적 Deny가 우선한다. Repository Policy가 허용해도 Domain Policy에 명시적 Deny가 있으면 실패. KMS 키 정책에 사용 권한 grant도 필수.
 
 ---
 
