@@ -10,6 +10,8 @@ import type { Language } from '@/lib/i18n';
 import { fmt, pick as pickStrings } from '@/lib/strings/dict';
 import { tryStrings } from '@/lib/strings/try';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
+import { useExamKeys } from './useExamKeys';
+import { SkeletonCard, SkeletonLine } from '@/components/ui/Skeleton';
 
 interface PreviewQuestion {
   questionId: string;
@@ -118,7 +120,29 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
     setIdx((i) => i + 1);
   }
 
-  if (loading) return <p className="text-sm text-fg-muted">{s.loading}</p>;
+  // 단축키: 1~9 보기 선택, Enter 로 정답 확인/다음. 로딩·결과 화면에서는 꺼진다.
+  useExamKeys(!loading && !!q && !done, {
+    onDigit: (i) => {
+      const choice = q?.choices[i];
+      if (choice) pick(choice.label);
+    },
+    onEnter: () => {
+      if (!q) return;
+      if (!fb) void check();
+      else next();
+    },
+  });
+
+  // 5문항 카드와 비슷한 높이를 미리 잡아 두어 로드 뒤 레이아웃이 튀지 않게 한다.
+  if (loading) {
+    return (
+      <div role="status" aria-busy="true" className="space-y-4">
+        <span className="sr-only">{s.loading}</span>
+        <SkeletonLine className="h-3 w-16" />
+        <SkeletonCard className="h-72" />
+      </div>
+    );
+  }
   if (error && questions.length === 0) {
     return (
       <div className="space-y-3">
@@ -156,8 +180,9 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
             {s.signupCta}
           </Link>
         </div>
+        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
         <button type="button" onClick={() => void load()} className="text-sm text-fg-muted underline underline-offset-4 hover:text-fg">
-          {s.more}
+          {error ? s.retry : s.more}
         </button>
       </div>
     );

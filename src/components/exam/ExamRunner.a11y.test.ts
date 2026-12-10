@@ -40,6 +40,8 @@ const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 0));
 const btn = (el: Element, label: string) =>
   [...el.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(label)) as HTMLButtonElement;
 const click = (b: Element) => act(async () => { b.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+// 미응답 제출 확인은 앱 내 다이얼로그(포털, host 밖)다.
+const confirmDialog = () => click(document.querySelector('[role="dialog"]')!.querySelectorAll('button')[1]);
 const choices = () => [...host.querySelectorAll('button[data-choice]')] as HTMLButtonElement[];
 const key = (k: string, target: EventTarget = document.body) =>
   act(async () => { target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
@@ -128,6 +130,7 @@ describe('결과 화면', () => {
     await enter('Exam');
     for (let i = 0; i < 9; i += 1) await click(btn(host, 'Next'));
     await click(btn(host, 'Submit & Grade'));
+    await confirmDialog();
     await tick();
     const card = document.activeElement as HTMLElement;
     expect(card.getAttribute('aria-live')).toBe('polite');
@@ -153,6 +156,7 @@ describe('결과 화면', () => {
     await tick();
     for (let i = 0; i < 9; i += 1) await click(btn(host, 'Next'));
     await click(btn(host, 'Submit & Grade'));
+    await confirmDialog();
     await tick();
     expect(host.textContent).not.toContain('review queue');
     await click(btn(host, 'Wrong'));
