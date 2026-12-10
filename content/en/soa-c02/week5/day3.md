@@ -321,6 +321,8 @@ As a hypothetical case, in 2024 a global manufacturer D introduced Patch Policy 
 
 **A systematic order of checks:**
 
+![Order of checks when patches do not apply: instance, tag, Baseline link, rules, compliance, logs](/diagrams/en/soa-c02-w5-patch-troubleshoot-path.svg)
+
 ```bash
 # 1. Check the Managed Instance
 aws ssm describe-instance-information \

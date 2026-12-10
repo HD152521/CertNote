@@ -200,6 +200,8 @@ The heart of this ecosystem is **EMF (Embedded Metric Format)**. If a Lambda fun
 
 AWS distributed tracing offers two choices.
 
+![X-Ray is AWS-only and easy to start while ADOT follows OpenTelemetry and can send to many backends](/diagrams/en/dop-c02-w1-xray-vs-adot.svg)
+
 **X-Ray**: The AWS-native tracing service. Easy SDK integration and automatic connection to IAM and CloudWatch. The downside: it's not the OpenTelemetry standard, so it's vendor lock-in.
 
 **ADOT (AWS Distro for OpenTelemetry)**: An implementation of the OpenTelemetry standard. Being a CNCF standard, it can send data to Jaeger, Tempo, Grafana, and so on — or to X-Ray.

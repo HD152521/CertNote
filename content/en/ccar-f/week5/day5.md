@@ -57,7 +57,7 @@
 
 ## 🧪 Hands-on
 
-- Open the document for the MCP specification's **initialization exchange** (the concept covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
+- Open the document for the MCP specification's **version declaration and `server/discover`** (the concepts covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
 - Optional: connect the official **Inspector** to a public sample server that needs no authentication and check it.
 - What you need: an editor. The optional step requires Node.js and downloading a package.
 - No secrets or payment information are needed. The required steps are all done by just reading and copying by hand.
