@@ -215,12 +215,12 @@ Explanation: To respond automatically to a traffic surge, compute capacity must 
 
 A) DynamoDB (restore past state with PITR)
 B) RDS Aurora (transaction guarantees)
-C) Amazon QLDB (Ledger DB, immutable transaction ledger)
+C) Amazon QLDB (Ledger DB, immutable transaction ledger — service ended 2025-07-31, based on the old exam)
 D) S3 + Glacier (cheap long-term retention)
 
 **Answer: C**
 
-Explanation: QLDB is an immutable ledger DB where every data change is recorded in a cryptographically verifiable hash chain. "Immutable for audit purposes" + "computing past balances (arbitrary point-in-time lookups)" are QLDB's core functions. A — DynamoDB PITR can view past state but doesn't guarantee immutability. B supports relational transactions but has no immutable-ledger function. D is object storage with no DB functionality.
+Explanation: QLDB is an immutable ledger DB where every data change is recorded in a cryptographically verifiable hash chain. "Immutable for audit purposes" + "computing past balances (arbitrary point-in-time lookups)" are QLDB's core functions. However, QLDB support ended on 2025-07-31, so it can no longer be used for new workloads, and AWS recommends migrating to Aurora PostgreSQL (+ audit log/history tables). A — DynamoDB PITR can view past state but doesn't guarantee immutability. B supports relational transactions but has no immutable-ledger function. D is object storage with no DB functionality.
 
 ---
 
