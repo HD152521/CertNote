@@ -99,7 +99,7 @@ Exam questions like "traffic suddenly grew 10×, what's the bottleneck" show up 
 | **SQS Standard** | unlimited (effectively) |
 | **SQS FIFO** | 300 TPS / group (3,000 with batching); High Throughput FIFO reaches tens of thousands via group distribution |
 | **SNS Standard** | unlimited (per-region publish quota exists) |
-| **SNS FIFO** | 300 TPS / group |
+| **SNS FIFO** | 3,000 msg/s per topic by default (300 msg/s per message group) |
 | **EventBridge** | default bus 400 TPS PutEvents, increasable |
 | **Kinesis Data Streams** | per shard: in 1MB/s or 1,000 records/s, out 2MB/s (Enhanced Fan-Out is 2MB/s per consumer) |
 | **Kinesis Firehose** | auto-scale (managed) |

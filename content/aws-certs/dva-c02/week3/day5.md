@@ -8,8 +8,9 @@ Week 3에서 다룬 Lambda는 단순한 "서버리스 함수"가 아니다. Fire
 
 ```
 실행 환경
-├── 런타임: Python 3.12/3.11/3.10, Node.js 20/18, Java 21/17/11/8
-│          Go(provided.al2023 OS 전용 런타임), .NET 8/6, Ruby 3.3, Custom Runtime
+├── 런타임: Python 3.15/3.14/3.13/3.12/3.11, Node.js 26/24/22, Java 25/21/17/11/8
+│          Go(provided.al2023 OS 전용 런타임), .NET 10, Ruby 4.0/3.4/3.3, Custom Runtime
+│          (deprecated: Node.js 20 2026-04-30, Node.js 18 2025-09-01, Python 3.10 2026-10-31, .NET 8 2026-11-10, .NET 6 2024-12-20; 공식 목록 기준 2026-12)
 ├── 메모리: 128MB ~ 10,240MB (1MB 단위, 1,769MB = 1 vCPU)
 ├── 타임아웃: 1초 ~ 1,800초 (30분, 시험 기준 15분)
 ├── /tmp: 512MB ~ 10,240MB

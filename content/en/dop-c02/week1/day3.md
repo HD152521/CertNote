@@ -70,11 +70,11 @@ AWS has no issue tracker of its own. Use external tools like JIRA, Linear, or As
 ### Deploy
 - **CodeDeploy**: Deployment automation for EC2/On-Prem/Lambda/ECS. Based on AppSpec.yml.
 - **Elastic Beanstalk**: Full-stack PaaS (Heroku-style)
-- **App Runner**: Container PaaS (Cloud Run/Render-style)
+- **App Runner**: Container PaaS (Cloud Run/Render-style; closed to new customers since 2026-04-30 - successor is ECS Express Mode)
 - **AWS Proton**: Self-service infrastructure templates (a Platform Engineering tool)
 
 ### Operate
-- The **CloudWatch** family: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently, Insights
+- The **CloudWatch** family: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently (support ended 2025-10; successor is AppConfig), Insights
 - **X-Ray + ADOT**: Distributed tracing
 - The **Systems Manager** family: Parameter Store, Run Command, Patch Manager, Session Manager, Automation, AppConfig
 - **EventBridge + Chatbot**: Event-driven automation
@@ -169,7 +169,7 @@ CloudWatch is not one service but a **bundle of 10+ sub-services**.
 | Logs Insights | Log querying (KQL-like) |
 | Synthetics | URL canaries (external monitoring) |
 | RUM | Real User Monitoring (JS SDK) |
-| Evidently | A/B testing + feature flags (separate from AppConfig) |
+| Evidently | A/B testing + feature flags (separate from AppConfig; support ended 2025-10 - moved to AppConfig) |
 | Container Insights | Metrics dedicated to ECS/EKS/Fargate |
 | Lambda Insights | Metrics dedicated to Lambda |
 | Application Insights | Automatic anomaly detection |

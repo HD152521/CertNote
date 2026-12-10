@@ -8,8 +8,9 @@ Today, rather than memorizing, we redraw the whole map with the question "why wa
 
 ```
 Execution environment
-├── Runtimes: Python 3.12/3.11/3.10, Node.js 20/18, Java 21/17/11/8
-│          Go 1.x, .NET 8/6, Ruby 3.3, Custom Runtime
+├── Runtimes: Python 3.15/3.14/3.13/3.12/3.11, Node.js 26/24/22, Java 25/21/17/11/8
+│          Go (provided.al2023 OS-only runtime), .NET 10, Ruby 4.0/3.4/3.3, Custom Runtime
+│          (deprecated: Node.js 20 on 2026-04-30, Node.js 18 on 2025-09-01, Python 3.10 on 2026-10-31, .NET 8 on 2026-11-10, .NET 6 on 2024-12-20; per the official list as of 2026-12)
 ├── Memory: 128MB – 10,240MB (64MB steps, 1,769MB = 1 vCPU)
 ├── Timeout: 1s – 1,800s (30 min; exam: 15 min)
 ├── /tmp: 512MB – 10,240MB

@@ -79,6 +79,8 @@ Key design principles:
 
 What matters from a DevOps perspective is "**experimentation infrastructure**." Define A/B tests as code with AWS Evidently, do gradual rollouts with AppConfig, and measure real-user performance with CloudWatch RUM.
 
+> **Note: end of support (2025-10)** - CloudWatch Evidently reached end of support in October 2025. AWS directs feature-flag launches to AWS AppConfig, which added A/B experimentation in June 2026.
+
 > 💡 **Related theory**: "Mechanical sympathy" is a term coined by Martin Thompson in 2011, meaning "understand hardware characteristics and write code that fits them." On AWS, choosing an instance family per workload (C5: compute-intensive, R5: memory, M5: balanced, X1: in-memory DB) is exactly this concept. With the arrival of Graviton (ARM), the price-performance trade-off re-emerged.
 
 ### 5. Cost Optimization

@@ -515,7 +515,7 @@ Here we separate precisely what integrity validation guarantees from what it doe
 
 ## CloudTrail Lake: Audit Logs as a Queryable Data Lake
 
-> ⚠️ **New-customer restriction**: AWS CloudTrail Lake is no longer open to new customers starting May 31, 2026. Existing customers can continue to use it as normal. The concepts remain valid for study, but check this before adopting it in a new account. (Source: CloudTrail User Guide)
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
 
 A traditional trail drops logs into S3 as JSON. To investigate, you have to create an Athena table or parse them directly. **CloudTrail Lake** stores events in an *immutable* data store and lets you **query directly with SQL**. The retention period is up to 10 years (extendable retention).
 
