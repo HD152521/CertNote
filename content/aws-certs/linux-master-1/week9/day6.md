@@ -219,6 +219,8 @@ mysql -u root -p < /backup/all.sql               # --all-databases 덤프는 DB�
 
 **백업은 `>`(출력 리다이렉션), 복구는 `<`(입력 리다이렉션)**이며 방향을 바꿔 쓰면 백업 파일이 비워진다. 더 결정적인 것 하나 — **DB 이름만 준 단일 덤프에는 `CREATE DATABASE` 문이 들어 있지 않다.** 복구 전에 대상 DB를 먼저 만들어야 하고, 만들지 않으면 `Unknown database` 오류가 난다. `--databases`나 `--all-databases`로 뜬 덤프에는 DB 생성 문이 포함되므로 DB명 없이 그대로 넣는다.
 
+![백업은 mysqldump 출력을 > 로 파일에 저장하고, 복구는 빈 DB 를 만든 뒤 덤프를 < 로 mysql 에 넣는다](/diagrams/linux-master-1-w9-dump-restore-direction.svg)
+
 `mysqldump`는 결과물이 SQL 텍스트인 **논리 백업**이라 다른 서버로 옮기기 쉽다. 서비스를 세우지 않고 일관된 백업을 뜨려면 InnoDB 테이블에 `--single-transaction`을 쓴다. 반면 `/var/lib/mysql`을 `tar`로 묶는 물리 백업은 **반드시 데몬을 정지한 뒤** 해야 한다 — 동작 중 복사하면 깨진 파일이 나온다.
 
 ## 로그와 문제 해결

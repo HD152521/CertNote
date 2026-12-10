@@ -1,5 +1,7 @@
 # Day 3 - Audit Manager and Compliance: Automated Evidence Collection, Frameworks (CIS/PCI), and Integration with Config
 
+> ⚠️ **New-customer restriction**: Starting April 30, 2026, AWS Audit Manager is in the Maintenance group of services and is no longer accessible to new customers. Existing customers can keep using it. The concepts and exam-scope study remain valid, but check this before adopting it in a new account. (Source: AWS What's New, March 2026 service availability announcement)
+
 Once governance is in place, the next question is "so how do we *prove* that we are complying with the regulations?" Auditing is, at its core, the repetitive labor of *collecting, mapping, and reporting evidence*. **AWS Audit Manager** automates this process: it automatically maps AWS activity and configuration evidence to the controls of predefined regulatory frameworks and produces audit-ready reports. On the security exam, Audit Manager appears as "the tool that automatically gathers continuous compliance evidence," and its *integration* with Config, CloudTrail, and Security Hub is the key.
 
 ## Core Concepts of Audit Manager

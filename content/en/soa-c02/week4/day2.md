@@ -238,6 +238,8 @@ LIMIT 500;
 **ApiCallRateInsight**: Detects when specific API call *rate* spikes abnormally.
 - Example: `RunInstances` normally 5/hour → suddenly 500/hour → crypto mining attack or credential theft
 
+![Insights learns a baseline, compares every minute and emits an event, with two insight types](/diagrams/en/soa-c02-w4-insights-baseline.svg)
+
 **ApiErrorRateInsight**: Detects when specific API error rate spikes abnormally.
 - Example: `GetObject` AccessDenied normally 1/minute → suddenly 1,000/minute → IAM policy error or brute-force access
 

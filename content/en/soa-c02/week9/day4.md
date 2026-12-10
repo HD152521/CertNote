@@ -8,6 +8,8 @@ AWS's four security detection tools — GuardDuty, Inspector, Macie, and Securit
 
 GuardDuty's biggest selling point is "no agent." You don't need to install anything on instances; three clicks in the console turn on threat detection for the entire account. How is this possible? The secret is that GuardDuty doesn't look into the workload directly but analyzes **metadata streams that AWS already has**.
 
+![GuardDuty analyzes three log sources with threat intelligence and ML into findings scored Low, Medium, High or Critical (1.0 to 10.0)](/diagrams/en/soa-c02-w9-guardduty-sources-engines.svg)
+
 There are three core data sources. **VPC Flow Logs** hold who communicated with whom over which port (headers only, no packet contents), **CloudTrail** holds who called which APIs, and **DNS Logs** (Route 53 Resolver) hold which domains instances looked up. These three were already flowing inside AWS before GuardDuty was turned on — GuardDuty doesn't separately enable or store these logs, but intercepts the streams directly from the AWS backbone and analyzes them. So it works regardless of the user's Flow Logs/CloudTrail settings and incurs no log storage cost in the user's account.
 
 The analysis engine has two axes. The first is **Threat Intelligence** — it matches against lists of known malicious IPs and domains maintained by AWS, CrowdStrike, Proofpoint, and others. If an instance looks up a Bitcoin mining pool or a known C&C (Command and Control) server domain, it is caught immediately. The second is **machine-learning-based anomaly detection** — after learning this account's normal behavior patterns, it scores behavior that deviates from them (for example, suddenly creating a large number of EC2 instances in a Region never used before, or a Root login from a country never seen).
@@ -25,7 +27,7 @@ The name of a GuardDuty finding is itself information. It follows a naming schem
 | `IAMUser:RootCredentialUsage` | Root credential usage | CloudTrail |
 | `Exfiltration:S3/AnomalousBehavior` | Abnormal bulk S3 data exfiltration | CloudTrail S3 Data Events |
 
-Each finding carries a **severity score (0.1~8.9+)**. A trap that appears on the exam — this score is not a 1-10 scale. 0.1~3.9 is Low, 4.0~6.9 is Medium, and 7.0~8.9 is High (the closer to 10 it is sometimes labeled Critical, but the practical upper limit is in the 8.9 range). When you set up automated response with an EventBridge rule and want to catch "only severity 7 and above," you filter from 7.0.
+Each finding carries a **severity score (1.0~10.0)**. 1.0~3.9 is Low, 4.0~6.9 is Medium, 7.0~8.9 is High, and 9.0~10.0 is Critical (four levels). When you set up automated response with an EventBridge rule and want to catch "only severity 7 and above," you filter from 7.0.
 
 DNS-based findings (the `!DNS` suffix) see only queries that go through the VPC's default DNS resolver (Route 53 Resolver, AmazonProvidedDNS). If an instance changes `/etc/resolv.conf` to an external DNS such as 8.8.8.8, those queries don't pass through the Route 53 Resolver, so GuardDuty can't see them. This is why sophisticated malware deliberately uses external DNS or DNS-over-HTTPS (DoH). So blocking the use of external DNS itself with Route 53 Resolver DNS Firewall becomes the complementary measure to close GuardDuty's blind spot. One more thing: when GuardDuty creates findings and the same threat repeats, it doesn't keep creating new findings but updates the existing one — this grouping cycle is called finding aggregation, and it prevents alert floods for the same kind of threat.
 
@@ -190,7 +192,7 @@ D) Inspector patches the instance
 
 **Answer: B**
 
-Explanation: The standard skeleton for AWS security automated response is "security tool → EventBridge → SSM Automation/Lambda." GuardDuty publishes a finding as an EventBridge event, and when a rule filtered by the severity score (a 0.1~8.9 scale, with 7.0 and above being High) matches, an SSM Automation Runbook replaces the instance's SG with the isolation SG. AWS provides a standard Runbook such as `AWS-IsolateEC2InstanceFromGuardDutyFinding` for this purpose. Polling (A) is inefficient and less real-time, and is not AWS's recommended event-driven pattern.
+Explanation: The standard skeleton for AWS security automated response is "security tool → EventBridge → SSM Automation/Lambda." GuardDuty publishes a finding as an EventBridge event, and when a rule filtered by the severity score (a 1.0~10.0 scale, with 7.0~8.9 being High and 9.0 and above Critical) matches, an SSM Automation Runbook replaces the instance's SG with the isolation SG. AWS provides a standard Runbook such as `AWS-IsolateEC2InstanceFromGuardDutyFinding` for this purpose. Polling (A) is inefficient and less real-time, and is not AWS's recommended event-driven pattern.
 
 ---
 

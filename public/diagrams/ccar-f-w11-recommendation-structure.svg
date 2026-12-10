@@ -1,32 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="t d">
-<title id="t">고객 권고서의 네 칸 구조</title>
-<desc id="d">적합성 평가, 성공 기준, 플랫폼과 배포 경로 및 그 이유, 열린 위험이라는 네 칸이 순서대로 이어져 한 편의 권고서를 이룬다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="148" rx="8"/>
-<marker id="g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<rect x="24" y="30" width="150" height="60" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="99" y="56" text-anchor="middle">적합성 평가</text>
-<text class="m" x="99" y="74" text-anchor="middle">LLM이 맞는 업무인가</text>
-<line x1="174" y1="60" x2="196" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
-
-<rect x="197" y="30" width="150" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="272" y="56" text-anchor="middle">성공 기준</text>
-<text class="m" x="272" y="74" text-anchor="middle">측정 가능한 지표·임계값</text>
-<line x1="347" y1="60" x2="369" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
-
-<rect x="370" y="30" width="150" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="445" y="56" text-anchor="middle">경로와 이유</text>
-<text class="m" x="445" y="74" text-anchor="middle">배포 경로 선택 근거</text>
-<line x1="520" y1="60" x2="542" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
-
-<rect x="543" y="30" width="150" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="618" y="56" text-anchor="middle">열린 위험</text>
-<text class="m" x="618" y="74" text-anchor="middle">보안 검토로 넘길 항목</text>
-
-<text class="m" x="360" y="118" text-anchor="middle">각 칸의 주장마다 근거 문서를 달고, 권고서 전체를 평가 가능한 문제로 바꾼다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">고객 권고서의 네 칸 구조</title><desc id="d">적합성 평가, 성공 기준, 플랫폼과 배포 경로 및 그 이유, 열린 위험이라는 네 칸이 순서대로 이어져 한 편의 권고서를 이룬다.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">권고서의 네 칸</text>
+<rect x="21" y="52" width="160" height="116" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(101 84) scale(1)"><circle cx="-3" cy="-3" r="9" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 4l10 10" fill="none" stroke="#539bf5" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="101" y="117.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">적합성 평가</text>
+<text x="101" y="133.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">LLM이 맞는</text>
+<text x="101" y="149.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">업무인가</text>
+<path d="M186 110L193 110" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(202 110) rotate(0)"/>
+<rect x="207" y="52" width="160" height="116" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(287 84) scale(1)"><path d="M-9 15v-30" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -14h20l-5 6l5 6h-20z" fill="#57ab5a" fill-opacity=".25" stroke="#57ab5a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="287" y="117.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">성공 기준</text>
+<text x="287" y="133.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">측정 가능한</text>
+<text x="287" y="149.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">지표·임계값</text>
+<path d="M372 110L379 110" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(388 110) rotate(0)"/>
+<rect x="393" y="52" width="160" height="116" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(473 84) scale(1)"><circle cx="-8" cy="-10" r="3.5" fill="#22272e" stroke="#e0823d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="11" r="3.5" fill="#22272e" stroke="#e0823d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-3" r="3.5" fill="#22272e" stroke="#e0823d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-8 -6.5v14M-8 3q0-6 14-6" fill="none" stroke="#e0823d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="473" y="117.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">경로와 이유</text>
+<text x="473" y="133.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">배포 경로</text>
+<text x="473" y="149.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">선택 근거</text>
+<path d="M558 110L565 110" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(574 110) rotate(0)"/>
+<rect x="579" y="52" width="160" height="116" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(659 84) scale(1)"><path d="M0 -15l13 5v9c0 8-6 13-13 16c-7-3-13-8-13-16v-9z" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 0l4 4l7-8" fill="none" stroke="#e5534b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="659" y="117.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">열린 위험</text>
+<text x="659" y="133.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">보안 검토로</text>
+<text x="659" y="149.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">넘길 항목</text>
+<path d="M101 168L101 178" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<g transform="translate(101 192) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M101 205L101 220" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<path d="M287 168L287 178" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<g transform="translate(287 192) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M287 205L287 220" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<path d="M473 168L473 178" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<g transform="translate(473 192) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M473 205L473 220" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<path d="M659 168L659 178" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<g transform="translate(659 192) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M659 205L659 220" stroke="#768390" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+<rect x="40" y="222" width="680" height="62" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(68 253) scale(0.9)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="249.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">각 칸의 주장마다 근거 문서를 달고,</text>
+<text x="405" y="266.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">권고서 전체를 평가 가능한 문제로 바꾼다</text>
 </svg>

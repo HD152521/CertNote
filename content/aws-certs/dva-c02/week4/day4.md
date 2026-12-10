@@ -452,6 +452,8 @@ SSE는 HTTP/1.1의 `text/event-stream` Content-Type을 사용한 청크 전송(c
 
 Lambda Function URL은 2022년 출시됐다. 별도의 API Gateway 없이 Lambda에 직접 HTTPS 엔드포인트를 부여하는 기능이다.
 
+![Function URL, HTTP API, REST API, WebSocket API 를 고르는 신호를 비교한 그림](/diagrams/dva-c02-w4-exposure-options-guide.svg)
+
 | 항목 | Lambda Function URL | HTTP API | REST API |
 |------|---------------------|----------|----------|
 | 비용 | Lambda 요금만 (엔드포인트 무료) | $1.00/100만 호출 | $3.50/100만 호출 |

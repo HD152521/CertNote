@@ -274,6 +274,8 @@ JAMES             950
 - TURNER's COMM is 0, so it calculates normally. 0 is a value.
 - To calculate with NULL turned into 0, use `NVL(COMM, 0)` (Day 4).
 
+![BLAKE and JAMES, whose COMM is NULL, get NULL for SAL+COMM and ANNUAL, while TURNER with COMM = 0 calculates normally](/diagrams/en/sqld-w3-null-arithmetic.svg)
+
 > ⚠️ **Oracle's `||` is an exception.** Unlike arithmetic, it skips NULL as if it were an empty string. `'A' || NULL || 'B'` is `'AB'`, not NULL. Standard SQL and SQL Server's `+` concatenation return NULL.
 
 ```sql

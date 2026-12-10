@@ -323,6 +323,8 @@ aws ssm create-resource-data-sync \
 
 **체계적인 확인 순서:**
 
+![패치가 적용되지 않을 때 인스턴스, 태그, Baseline 연결 순으로 확인하는 순서](/diagrams/soa-c02-w5-patch-troubleshoot-path.svg)
+
 ```bash
 # 1. Managed Instance 확인
 aws ssm describe-instance-information \

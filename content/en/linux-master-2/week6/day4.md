@@ -239,6 +239,8 @@ renice 15 -p 3520
    └────────────── minute   (0-59)
 ```
 
+![The five crontab fields (minute, hour, day, month, weekday) with four example lines](/diagrams/en/linux-master-2-w6-crontab-fields.svg)
+
 | Example | Meaning |
 |----|-----|
 | `0 3 * * *` | **Every day at 3 AM** |

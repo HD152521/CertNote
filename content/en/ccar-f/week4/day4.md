@@ -5,7 +5,7 @@
 - **MCP (Model Context Protocol)** is an **open protocol** that connects AI applications with external tools and data.
 - There are three roles: the **host** (the app the user works in), the **client** (the part inside the host that manages the connection), and the **server** (the side that provides tools and data).
 - Without MCP, every app and every external system would need **its own different integration** (the number of integrations grows as apps × systems). MCP reduces this problem with **one common method**.
-- When a connection starts, the client and server go through a procedure (capability negotiation) to **confirm which features each supports**.
+- The client and server need to **confirm which features each supports**. Revisions up to 2025-11-25 do this with an `initialize` handshake at connection start; the 2026-07-28 specification has no handshake and instead announces them **on every request via `_meta`** (version, capabilities) and through `server/discover`.
 - The features an MCP server provides fall into three kinds: **tools, resources, and prompts**. Each has a different party in control (covered further on Day 5).
 
 ## The Problem MCP Solves: When Integrations Differ for Every App
@@ -31,10 +31,10 @@
 
 - One host can connect to **several servers** at the same time. Each server operates independently, and the client communicates with all servers **in the same way**.
 
-## When a Connection Starts: Capability Negotiation
+## How Each Side Announces Its Features: Capabilities
 
-- When a client and a server first connect, they go through a procedure of exchanging "here are the features I support." This is **capability negotiation**.
-- Only after this procedure can the client know whether this server provides tools only, or resources and prompts as well.
+- A client and a server must tell each other "here are the features I support." This exchange of **capabilities** is how the client learns whether a server provides tools only, or resources and prompts as well.
+- How they announce it depends on the specification revision. Legacy revisions (2025-11-25 and earlier) negotiate with an `initialize` handshake at connection start. The 2026-07-28 specification, which this text is based on, has **no negotiation handshake**: each request carries the version and client capabilities in `_meta`, and server capabilities are returned in the `server/discover` result (covered in detail in Week 5 Day 1).
 - The message format itself uses a common specification called **JSON-RPC**, which distinguishes requests, responses, and notifications. Each request has an identifier, so you can match which response belongs to which request.
 
 > ⚠️ **Trap**: It is easy to misread MCP as "a new feature that replaces tool use." In reality it **standardizes how tool use (tool_use/tool_result) from Days 1-3 is connected**. The basic principle by which the model calls tools doesn't change.
@@ -50,7 +50,7 @@
 - **Host**: The application the user actually works in. It holds an MCP client inside it.
 - **MCP client**: The part inside the host that manages the connection and communication with MCP servers.
 - **MCP server**: The side that provides tools, resources, and prompts.
-- **Capability negotiation**: The procedure at the start of a connection in which the client and server confirm which features each supports.
+- **Capabilities**: The information with which a client and server announce which features each supports. Legacy revisions send it in the `initialize` handshake; the 2026-07-28 specification sends it in request `_meta` and the `server/discover` result.
 - **JSON-RPC**: A common message specification that exchanges requests, responses, and notifications, distinguishing them by identifiers.
 
 ## 📝 Practice Questions
@@ -79,15 +79,15 @@ Explanation: The host is the application the user actually works in. A client in
 
 ---
 
-**Question 3.** Which best describes when "capability negotiation" happens and what it is for?
+**Question 3.** Which best describes why MCP clients and servers announce their "capabilities" to each other?
 
-A) At every moment the model generates an answer, to adjust response speed  
-B) When the connection between client and server starts, to confirm which features each supports  
-C) When the user logs out, to end the session  
-D) When a tool call fails, to decide whether to retry  
+A) To adjust response speed every time the model generates an answer  
+B) To confirm which features (tools, resources, prompts, extensions, and so on) each side supports  
+C) To end the session when the user logs out  
+D) To decide whether to retry when a tool call fails  
 
 **Answer: B**  
-Explanation: Capability negotiation is the procedure in which, at the start of a connection, the client and server confirm which features (tools, resources, prompts, and so on) each supports.
+Explanation: Capabilities are the information that lets the client and server confirm which features each supports. Revisions up to 2025-11-25 send them in an `initialize` handshake at connection start; the 2026-07-28 specification has no handshake and sends them in request `_meta` and the `server/discover` result.
 
 ---
 
