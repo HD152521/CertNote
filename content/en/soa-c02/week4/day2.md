@@ -421,15 +421,15 @@ Explanation: CloudTrail Lake and a Trail (S3) are completely independent service
 
 ---
 
-**Question 2.** CloudTrail Insights failed to detect a "100x spike in RunInstances API call volume." What is the most likely cause?
+**Question 2.** CloudTrail Insights failed to detect a "100x spike in RunInstances API call volume." Both ApiCallRateInsight and ApiErrorRateInsight are enabled. What is the most likely cause?
 
 A) RunInstances is not a target of Insights detection
 B) 7 days had not passed since enabling Insights, so the baseline was not established
 C) Only ApiErrorRateInsight was enabled, and ApiCallRateInsight was not
 D) Insights analyzes only Data Events
 
-**Answer: B or C (both are possible, B is more common)**
-Explanation: B - Insights builds a normal baseline only after 7 days have passed since it was enabled. If you turn it on right away for a new Trail, anomaly detection does not work for the first 7 days. C - An increase in RunInstances volume is detected by ApiCallRateInsight. If only ApiErrorRateInsight is on, a spike in API call volume is not detected. D is wrong — Insights analyzes Management Events (RunInstances is a Management Event).
+**Answer: B**
+Explanation: B - Insights builds a normal baseline only after 7 days have passed since it was enabled. If you turn it on right away for a new Trail, anomaly detection does not work for the first 7 days. C - Both Insight types are enabled per the premise, so this is not the cause (a spike in call volume is detected by ApiCallRateInsight). D is wrong — Insights analyzes Management Events (RunInstances is a Management Event).
 
 ---
 

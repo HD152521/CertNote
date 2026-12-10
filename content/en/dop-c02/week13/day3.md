@@ -25,7 +25,7 @@ RPO is determined by replication frequency (daily backup = 24h RPO; real-time re
 
 ## Four-Strategy Matrix—Left is Cheap, Right is Fast
 
-![](/diagrams/en/dop-c02-w13-dr-strategy-spectrum.svg)
+![Four DR strategies](/diagrams/en/dop-c02-w13-dr-strategy-spectrum.svg)
 
 | Strategy | RTO | RPO | Relative Cost | Core Structure |
 |--------|-----|-----|-----------|-----------|

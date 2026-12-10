@@ -1,34 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">GROUPING tells subtotal NULLs from data NULLs</title>
-<desc id="d">The two PRESIDENT rows of ROLLUP(JOB, MGR) both show NULL for MGR; GROUPING(MGR)=0 means a real data NULL and 1 means a subtotal that folded MGR.</desc>
-<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
-<defs></defs>
-<rect x="1" y="1" width="758" height="198" rx="8" fill="#22272e" stroke="#373e47"/>
-<rect x="40" y="28" width="110" height="28" rx="6" class="k cn"/>
-<text x="95" y="46.2" class="m" font-size="12">JOB</text>
-<rect x="150" y="28" width="90" height="28" rx="6" class="k cn"/>
-<text x="195" y="46.2" class="m" font-size="12">MGR</text>
-<rect x="240" y="28" width="90" height="28" rx="6" class="k cn"/>
-<text x="285" y="46.2" class="m" font-size="12">SUM_SAL</text>
-<rect x="330" y="28" width="70" height="28" rx="6" class="k cn"/>
-<text x="365" y="46.2" class="m" font-size="12">G_M</text>
-<rect x="40" y="62" width="110" height="34" rx="6" class="k cg"/>
-<text x="95" y="83.375">PRESIDENT</text>
-<rect x="150" y="62" width="90" height="34" rx="6" class="k cg"/>
-<text x="195" y="83.375">NULL</text>
-<rect x="240" y="62" width="90" height="34" rx="6" class="k cg"/>
-<text x="285" y="83.375">5000</text>
-<rect x="330" y="62" width="70" height="34" rx="6" class="k cg"/>
-<text x="365" y="83.375">0</text>
-<rect x="40" y="102" width="110" height="34" rx="6" class="k co"/>
-<text x="95" y="123.375">PRESIDENT</text>
-<rect x="150" y="102" width="90" height="34" rx="6" class="k co"/>
-<text x="195" y="123.375">NULL</text>
-<rect x="240" y="102" width="90" height="34" rx="6" class="k co"/>
-<text x="285" y="123.375">5000</text>
-<rect x="330" y="102" width="70" height="34" rx="6" class="k co"/>
-<text x="365" y="123.375">1</text>
-<text x="425" y="84" class="a fg">Detail row: NULL is real data</text>
-<text x="425" y="124" class="a fo">Subtotal row: MGR folded, shown as NULL</text>
-<text x="380" y="172" class="" font-size="12">MGR IS NULL is true for both rows, so it cannot tell them apart: use GROUPING(MGR)</text>
+<desc id="d">In a ROLLUP result both PRESIDENT rows show NULL for MGR. GROUPING(MGR) = 0 means the NULL is real data and 1 means a subtotal row with MGR folded, so MGR IS NULL cannot tell the two rows apart.</desc>
+<defs><marker id="m539bf5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#539bf5"/></marker><marker id="m539bf5s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#539bf5"/></marker><marker id="me0823d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0823d"/></marker><marker id="me0823ds" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#e0823d"/></marker><marker id="m545d68" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><marker id="m545d68s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#545d68"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="36" width="380" height="37" rx="6" fill="#545d68" fill-opacity="0.3" stroke="#545d68" stroke-opacity="0.9" stroke-width="1"/>
+<text x="85" y="58" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">JOB</text>
+<text x="180" y="58" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">MGR</text>
+<text x="270" y="58" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">SUM_SAL</text>
+<text x="365" y="58" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">G_M</text>
+<rect x="30" y="76" width="380" height="37" rx="6" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<text x="85" y="98" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">PRESIDENT</text>
+<text x="180" y="98" fill="#e5534b" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">NULL</text>
+<text x="270" y="98" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">5000</text>
+<text x="365" y="98" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">0</text>
+<rect x="30" y="116" width="380" height="37" rx="6" fill="#e0823d" fill-opacity="0.2" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<text x="85" y="138" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">PRESIDENT</text>
+<text x="180" y="138" fill="#e5534b" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">NULL</text>
+<text x="270" y="138" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">5000</text>
+<text x="365" y="138" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">1</text>
+<line x1="424" y1="78" x2="452" y2="78" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m539bf5)"/>
+<rect x="458" y="61" width="282" height="34" rx="8" fill="#539bf5" fill-opacity="0.1" stroke="#539bf5" stroke-opacity="0.7" stroke-width="1"/>
+<text x="470" y="82" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="start">Detail row: NULL is real data</text>
+<line x1="424" y1="118" x2="452" y2="118" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#me0823d)"/>
+<rect x="458" y="101" width="282" height="34" rx="8" fill="#e0823d" fill-opacity="0.1" stroke="#e0823d" stroke-opacity="0.7" stroke-width="1"/>
+<text x="470" y="122" fill="#cdd9e5" font-size="11.5" font-weight="500" text-anchor="start">Subtotal row: MGR folded, shown as NULL</text>
+<rect x="30" y="172" width="710" height="58" rx="8" fill="#b083f0" fill-opacity="0.07" stroke="#b083f0" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="46" y="190" width="130" height="24" rx="7" fill="#e5534b" fill-opacity="0.14" stroke="#e5534b" stroke-opacity="0.85" stroke-width="1"/>
+<text x="111" y="206" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">MGR IS NULL</text>
+<text x="300" y="206" fill="#e5534b" font-size="12" font-weight="500" text-anchor="middle">true for both rows → cannot tell them apart</text>
+<line x1="448" y1="202" x2="486" y2="202" stroke="#545d68" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" marker-end="url(#m545d68)"/>
+<rect x="494" y="190" width="146" height="24" rx="7" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-opacity="0.85" stroke-width="1"/>
+<text x="567" y="206" fill="#cdd9e5" font-size="10.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">GROUPING(MGR)</text>
+<text x="690" y="206" fill="#57ab5a" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">0 / 1</text>
 </svg>

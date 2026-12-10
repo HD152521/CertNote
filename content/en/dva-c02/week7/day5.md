@@ -278,14 +278,14 @@ Explanation: Multi-AZ DB Cluster Deployment (MySQL/PostgreSQL only, new in 2022)
 
 ---
 
-**Question 3.** In ElastiCache Redis Cluster Mode Enabled, traffic concentrates on one hot key (a popular product ID), so one shard's CPU is at 100% while the other shards are at 5%. What is the most effective fix?
+**Question 3.** In ElastiCache Redis Cluster Mode Enabled, traffic concentrates on one hot key (a popular product ID), so one shard's CPU is at 100% while the other shards are at 5%. Write traffic is what concentrates on that hot key. What is the most effective fix?
 
 A) Switch Cluster Mode to Disabled and spread reads with a single shard + 5 Read Replicas
 B) Use hash tags to spread that key across multiple slots (key sharding)
 C) Raise the instance class one step from cache.r7g.large to secure CPU/memory headroom on the hot shard
 D) Add more Read Replicas
 
-**Answer: B (or D)**
+**Answer: B**
 
 Explanation: The essence of B is the pattern of "spreading one key across several sub-keys" (for example, `product:123:shard{0}` to `product:123:shard{9}`) so they scatter across different slots/shards. The client reads from a random shard, and writes are broadcast to all shards. D) Read Replicas are effective for spreading reads but only within the same shard, so the effect is limited if writes concentrate on the hot key. A) Disabling Cluster Mode loses scalability. C) A short-term patch that doesn't solve the essence of the hot key.
 
@@ -329,22 +329,22 @@ B) B and D only
 C) All of A, B, C, and D
 D) C and D only
 
-**Answer: C (all of A, B, C, and D)**
+**Answer: C**
 
 Explanation: These exact 4 items are the standard checklist for a HIPAA-grade RDS configuration. (A) Enable the audit log with pgaudit/the MariaDB audit plugin, then export to CloudWatch Logs → a 1-year retention policy. (B) Enforcing TLS blocks plaintext traffic. (C) A KMS CMK lets the company manage and rotate the key directly. (D) Vault Lock (WORM) protects backups from ransomware and insider threats. If even one is missing, the audit raises a finding.
 
 ---
 
-**Question 7.** An e-commerce company implemented product info caching in ElastiCache Redis in front of Aurora MySQL, using Lazy Loading + a 1-hour TTL. The operations team reports, "even after we change a product price, the old price shows for 1 hour." What is the most appropriate fix?
+**Question 7.** An e-commerce company implemented product info caching in ElastiCache Redis in front of Aurora MySQL, using Lazy Loading + a 1-hour TTL. The operations team reports, "even after we change a product price, the old price shows for 1 hour." Price changes must take effect immediately. What is the most appropriate fix?
 
 A) Shorten the TTL from 1 hour to 5 minutes and apply a differentiated, shorter TTL only to popular products
 B) Add the Write-Through pattern (update the cache at the same time when a product is updated)
 C) Remove Lazy Loading and send all lookups directly to an Aurora Read Replica to avoid the cache consistency problem
 D) Switch to Memcached to take advantage of faster cache invalidation and multi-threaded processing
 
-**Answer: B (or A as a supplement)**
+**Answer: B**
 
-Explanation: The essential problem is "the cache doesn't know when the DB is updated." Updating both the DB and the cache in the update API with Write-Through eliminates the stale window. A) Shortening the TTL reduces the stale window but doesn't fully solve it + lowers the cache hit ratio. C) Gives up the cache benefit itself. D) It is the same pattern, so it doesn't solve it. The practical standard pattern: use Write-Through + TTL (as insurance) together. A more robust approach is event-based invalidation such as CDC (Debezium, etc.) or DynamoDB Streams.
+Explanation: The essential problem is "the cache doesn't know when the DB is updated." Updating both the DB and the cache in the update API with Write-Through eliminates the stale window. A) Shortening the TTL reduces the stale window but doesn't meet the "immediate" requirement + lowers the cache hit ratio. C) Gives up the cache benefit itself. D) It is the same pattern, so it doesn't solve it. The practical standard pattern: use Write-Through + TTL (as insurance) together. A more robust approach is event-based invalidation such as CDC (Debezium, etc.) or DynamoDB Streams.
 
 ---
 

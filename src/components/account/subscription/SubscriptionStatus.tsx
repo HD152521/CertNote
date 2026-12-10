@@ -90,7 +90,7 @@ export function SubscriptionStatus({
           {!isPro && (
             <Link
               href={checkoutHref}
-              className="flex-1 rounded-lg bg-accent px-6 py-3 text-center text-sm font-bold text-white hover:bg-accent/90 transition-colors"
+              className="flex-1 rounded-lg bg-accent px-6 py-3 text-center text-sm font-bold text-accent-fg hover:bg-accent/90 transition-colors"
             >
               {t(lang, 'upgrade')} → Pro
             </Link>
