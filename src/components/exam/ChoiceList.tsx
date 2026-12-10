@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { InlineMd } from '@/components/InlineMd';
@@ -37,8 +38,22 @@ export function gradedStateLabel(isAnswer: boolean, isPicked: boolean, en: boole
 export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy, lang }: ChoiceListProps) {
   const en = lang === 'en';
   const graded = answer !== undefined;
+  const groupRef = useRef<HTMLDivElement>(null);
+  // 단일 선택은 radiogroup 계약대로 Tab 정지점을 하나만 두고(선택된 보기, 없으면 첫 보기) 방향키로 포커스를 옮긴다.
+  // 방향키는 포커스만 이동한다 — 선택(=퀴즈에서는 즉시 채점)은 Space/Enter/클릭으로 한다.
+  const tabStop = multi ? null : (choices.find((c) => picked.has(c.label)) ?? choices[0])?.label;
+  function onGroupKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (multi || e.altKey || e.ctrlKey || e.metaKey) return;
+    const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) return;
+    const items = [...(groupRef.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (items.length === 0 || at < 0) return;
+    e.preventDefault();
+    items[(at + step + items.length) % items.length].focus();
+  }
   return (
-    <div role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} className="min-w-0 space-y-2">
+    <div ref={groupRef} role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} onKeyDown={onGroupKeyDown} className="min-w-0 space-y-2">
       {choices.map((c) => {
         const isPicked = picked.has(c.label);
         const isAnswer = graded && answer.toUpperCase().includes(c.label);
@@ -46,6 +61,7 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
         return (
           <button key={c.label} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={isPicked}
             aria-disabled={graded || undefined} data-choice={c.label}
+            tabIndex={multi || c.label === tabStop ? undefined : -1}
             onClick={() => { if (!graded) onPick(c.label); }}
             className={cn('flex w-full min-w-0 items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99]',
               graded ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md',
@@ -56,7 +72,7 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
               isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
             <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-fg break-words [overflow-wrap:anywhere]"><InlineMd text={c.text} /></span>
             {state && (
-              <span className={cn('mt-0.5 flex shrink-0 items-center gap-1 text-xs font-medium', isAnswer ? 'text-success' : 'text-danger')}>
+              <span className={cn('mt-0.5 flex shrink-0 items-center gap-1 text-xs font-medium', isAnswer ? 'text-success-text' : 'text-danger')}>
                 {isAnswer ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />}
                 <span className="sr-only">{state}</span>
               </span>
