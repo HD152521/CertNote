@@ -1,8 +1,8 @@
 # Day 5 - Week 2 Integration: When Organizations, SCPs, CT, and IDC Meet in a Single Scenario
 
-In SAP-C02 terms, the core four of Domain 1 (Design for Organizational Complexity, 26%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
+In SAP-C03 terms, the core four of Domain 2 (Security, Compliance, and Governance, 25%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
 
-Domain 1 is hard not because of single-service knowledge but because **the layers are stacked on top of each other in the questions.** Even a single "the Region restriction isn't working" problem can entangle an SCP NotAction exception, OU inheritance, an IDC Permission Set's inline policy, and an RCP's blocking of external principals all at once. So today, rather than re-explaining each service, we look at what blast radius one service's decision causes in the others.
+Domain 2 is hard not because of single-service knowledge but because **the layers are stacked on top of each other in the questions.** Even a single "the Region restriction isn't working" problem can entangle an SCP NotAction exception, OU inheritance, an IDC Permission Set's inline policy, and an RCP's blocking of external principals all at once. So today, rather than re-explaining each service, we look at what blast radius one service's decision causes in the others.
 
 The structure of today's article is the same as Week 1 Day 5.
 
@@ -12,11 +12,11 @@ The structure of today's article is the same as Week 1 Day 5.
 4. **Comparison with other clouds**: contrast with Azure Management Groups and GCP Organization.
 5. **12 scenario questions**: Pro difficulty, 30 minutes to solve.
 
-Domain 1 is an area that SAA barely touched, so it has the highest study ROI. The intent of the 16-week curriculum is to concentrate on this area through Week 4 and move on to new solutions and migration from Week 5.
+Domain 2 is an area that SAA barely touched, so it has the highest study ROI. The intent of the 16-week curriculum is to concentrate on this area through Week 4 and move on to new solutions and migration from Week 5.
 
 ## The History and Theory of Multi-Account Governance
 
-AWS Organizations became GA in **February 2017**. Before that there was only **Consolidated Billing (2010)**, which bundled only billing, and permission governance was left to each account. SCPs appeared together with Organizations and elevated multi-account from a "cost bundle" to a "governance unit." **Control Tower** (Landing Zone automation) in 2019 and **AWS SSO** (now IAM Identity Center) in 2018 came out in turn, completing today's stack. In other words, the four of Domain 1 are layers that accumulated gradually over 7 to 8 years, and the Pro exam looks at the picture of these layers "working together."
+AWS Organizations became GA in **February 2017**. Before that there was only **Consolidated Billing (2010)**, which bundled only billing, and permission governance was left to each account. SCPs appeared together with Organizations and elevated multi-account from a "cost bundle" to a "governance unit." **Control Tower** (Landing Zone automation) in 2019 and **AWS SSO** (now IAM Identity Center) in 2018 came out in turn, completing today's stack. In other words, the four of Domain 2 are layers that accumulated gradually over 7 to 8 years, and the Pro exam looks at the picture of these layers "working together."
 
 Why should you not run a company in a single giant AWS account? The core is the **blast radius** and the **isolation boundary**.
 
@@ -89,7 +89,7 @@ The SCIM in item 25 is the **RFC 7644 (System for Cross-domain Identity Manageme
 
 ## The Multi-Account 4-Layer Thinking Method
 
-When solving Domain 1 scenarios, checking the 4 layers in order reveals missing elements.
+When solving Domain 2 scenarios, checking the 4 layers in order reveals missing elements.
 
 ```
 ┌──────────────────────────────────────────────────┐
@@ -141,9 +141,9 @@ When solving Domain 1 scenarios, checking the 4 layers in order reveals missing 
 
 Regarding the last row - Organizations' SCP/policy metadata is managed in a **global control plane** and propagated to member accounts. This is an **eventually consistent** system that chose availability (A) under the **CAP theorem**. When you change an SCP, it is applied to all accounts within a few seconds to a few minutes, not immediately. In PACELC terms, it is close to a PA/EL system that "prioritizes availability (A) over latency (L) even when there is no partition (P)." So when the exam describes "right after an SCP change, it is not immediately reflected in some accounts," you should understand it as propagation delay, not a bug.
 
-## Anti-Patterns: Designs That Lead to Wrong Answers in Domain 1
+## Anti-Patterns: Designs That Lead to Wrong Answers in Domain 2
 
-> ⚠️ **Trap**: Domain 1 options always mix in choices that are "plausible but anti-patterns." Memorizing the 5 representative anti-patterns speeds up elimination.
+> ⚠️ **Trap**: Domain 2 options always mix in choices that are "plausible but anti-patterns." Memorizing the 5 representative anti-patterns speeds up elimination.
 >
 > 1. **Mapping OUs directly to the org chart (departments)** - an OU is a "unit of common SCPs," not a human organization. If you split OUs into finance and HR teams, SCPs get pointlessly fragmented.
 > 2. **Running workloads/IAM Users in the Management account** - if breached, an account with no SCP protection at all is compromised.
@@ -349,11 +349,11 @@ Explanation: The standard ABAC pattern (NIST SP 800-162). User attribute (Projec
 
 ## Wrapping Up
 
-Week 2 covered the core four of Domain 1 in depth. Organizations groups accounts, SCPs set the ceiling, Control Tower automates governance, and IDC integrates employee SSO - these four are the standard stack of a multi-account environment. What we additionally saw today is (1) the historical context that this stack is layers accumulated over 7 to 8 years, (2) the theory that the account boundary is the strongest fault containment region in the cloud, (3) why the Capital One, Equifax, and S3 public incidents lead to account separation and SCPs/RCPs, and (4) the contrast with Azure Management Groups and GCP Folders.
+Week 2 covered the core four of Domain 2 in depth. Organizations groups accounts, SCPs set the ceiling, Control Tower automates governance, and IDC integrates employee SSO - these four are the standard stack of a multi-account environment. What we additionally saw today is (1) the historical context that this stack is layers accumulated over 7 to 8 years, (2) the theory that the account boundary is the strongest fault containment region in the cloud, (3) why the Capital One, Equifax, and S3 public incidents lead to account separation and SCPs/RCPs, and (4) the contrast with Azure Management Groups and GCP Folders.
 
 Next week is **Advanced Networking** (Week 3). We revisit the networking that SAA touched lightly - VPC Peering vs. Transit Gateway, Direct Connect redundancy, Site-to-Site VPN, PrivateLink - at Pro depth. It is an area frequently tested in Domains 1 and 2, and scenarios like "how do you tie together thousands of VPCs" appear in earnest.
 
-Re-solve the 12 questions you saw today, and for the ones you got wrong, apply the **4-layer thinking method** (Org → SCP → CT → IDC) to check where you went wrong. The moment your hand automatically draws the 4 layers in the exam room is the signal of passing Domain 1. In particular, getting the distinguishing points of "SCP or IDC," "Preventive or Detective," and "SCIM or SAML" into your hands speeds up eliminating options.
+Re-solve the 12 questions you saw today, and for the ones you got wrong, apply the **4-layer thinking method** (Org → SCP → CT → IDC) to check where you went wrong. The moment your hand automatically draws the 4 layers in the exam room is the signal of passing Domain 2. In particular, getting the distinguishing points of "SCP or IDC," "Preventive or Detective," and "SCIM or SAML" into your hands speeds up eliminating options.
 
 ---
 

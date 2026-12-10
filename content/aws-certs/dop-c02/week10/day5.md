@@ -129,17 +129,17 @@ D) Synthetics Canary로 5xx와 지연을 동시에 측정해 단일 Canary 알�
 
 **문제 3.** 결제 실패 메트릭은 평소 0이라 데이터포인트가 아예 없다. 실패가 임계 이상일 때만 알람이 울려야 한다. 동시에 "하트비트가 끊기면(데이터 없음) 곧 장애"인 별도 지표도 있다. 각각의 `treat-missing-data`는?
 
-A) 둘 다 breaching — 데이터 없음을 항상 위반으로 봐 누락 구간을 놓치지 않는다
+A) 둘 다 breaching으로 설정(결제 실패·하트비트 모두)
 
 B) 결제 실패=notBreaching, 하트비트=breaching
 
-C) 둘 다 notBreaching — 데이터 없음을 항상 정상으로 봐 거짓 알람을 막는다
+C) 둘 다 notBreaching으로 설정(결제 실패·하트비트 모두)
 
-D) 둘 다 missing — 데이터 없음 시 직전 ALARM 상태를 그대로 유지하게 둔다
+D) 둘 다 missing으로 설정(결제 실패·하트비트 모두)
 
 **정답: B**
 
-해설: sparse 지표(결제 실패)는 데이터 없음이 정상이므로 `notBreaching`이라야 실패가 임계를 넘을 때만 ALARM이 된다(breaching이면 데이터가 없어 영구 ALARM에 갇힌다). 하트비트는 데이터 없음이 곧 장애 신호이므로 `breaching`이라야 끊김을 잡는다. 같은 "데이터 없음"이라도 지표 의미가 반대라 정반대로 설정하는 것이 핵심이다. 더 깊이 보면 이것은 "데이터의 부재(absence)를 어떻게 해석할 것인가"라는 의미론적 결정이며, 코드로 자동 추론할 수 없고 도메인 지식으로만 정할 수 있다 — sparse 카운터냐 연속 하트비트냐는 사람이 안다.
+해설: sparse 지표(결제 실패)는 데이터 없음이 정상이므로 `notBreaching`이라야 실패가 임계를 넘을 때만 ALARM이 된다(breaching이면 데이터가 없어 영구 ALARM에 갇힌다). 하트비트는 데이터 없음이 곧 장애 신호이므로 `breaching`이라야 끊김을 잡는다. 같은 "데이터 없음"이라도 지표 의미가 반대라 정반대로 설정하는 것이 핵심이다. 더 깊이 보면 이것은 "데이터의 부재(absence)를 어떻게 해석할 것인가"라는 의미론적 결정이며, 코드로 자동 추론할 수 없고 도메인 지식으로만 정할 수 있다 — sparse 카운터냐 연속 하트비트냐는 사람이 안다. 오답 분석: A) 데이터 없음을 항상 위반으로 봐 누락 구간을 놓치지 않는다 / C) 데이터 없음을 항상 정상으로 봐 거짓 알람을 막는다 / D) 데이터 없음 시 직전 ALARM 상태를 그대로 유지하게 둔다
 
 ---
 
@@ -177,17 +177,17 @@ D) 모든 로그를 OpenSearch 도메인에 7년 색인해 검색·보관을 단
 
 **문제 6.** EKS 클러스터의 파드별 CPU·메모리를 자동 수집하되, 작은 클러스터라 관찰성 비용을 의식하고 싶다. 또 Lambda 함수의 콜드 스타트 지연도 별도로 분석해야 한다. 각각의 도구는?
 
-A) 둘 다 Container Insights — Lambda도 컨테이너 런타임이므로 동일 에이전트로 수집
+A) EKS와 Lambda 모두 Container Insights 하나로 수집·분석
 
-B) EKS는 Container Insights(ADOT/CloudWatch Agent DaemonSet, 범위 한정), Lambda는 Lambda Insights(Extension Layer, init duration)
+B) EKS는 Container Insights, Lambda는 Lambda Insights
 
-C) 둘 다 Lambda Insights — Extension Layer를 노드와 함수 양쪽에 붙여 통일
+C) EKS와 Lambda 모두 Lambda Insights 하나로 수집·분석
 
 D) Synthetics Canary로 두 워크로드의 엔드포인트를 외부에서 찔러 자원·콜드스타트를 추정
 
 **정답: B**
 
-해설: EKS 파드 자원은 노드마다 DaemonSet으로 배포한 수집 에이전트가 cAdvisor/kubelet 데이터를 긁어 Container Insights로 보낸다. 작은 클러스터는 관찰성 비용이 워크로드를 넘을 수 있으니 핵심 네임스페이스만 켜는 식으로 범위를 좁힌다(관찰성 비용이 워크로드 비용에 근접하는 전형). Lambda 콜드 스타트는 Lambda Insights Extension이 함수 동결 중에도 init duration을 측정해 분석한다 — Extension은 함수와 별개 프로세스라 함수가 동결돼도 측정을 마무리한다. 두 워크로드는 각자 전용 Insights를 쓴다. 컨테이너는 DaemonSet(노드당 한 개), Lambda는 Extension(함수당 사이드카)이라는 배포 모델 차이가 핵심이다.
+해설: EKS 파드 자원은 노드마다 DaemonSet으로 배포한 수집 에이전트가 cAdvisor/kubelet 데이터를 긁어 Container Insights로 보낸다. 작은 클러스터는 관찰성 비용이 워크로드를 넘을 수 있으니 핵심 네임스페이스만 켜는 식으로 범위를 좁힌다(관찰성 비용이 워크로드 비용에 근접하는 전형). Lambda 콜드 스타트는 Lambda Insights Extension이 함수 동결 중에도 init duration을 측정해 분석한다 — Extension은 함수와 별개 프로세스라 함수가 동결돼도 측정을 마무리한다. 두 워크로드는 각자 전용 Insights를 쓴다. 컨테이너는 DaemonSet(노드당 한 개), Lambda는 Extension(함수당 사이드카)이라는 배포 모델 차이가 핵심이다. 오답 분석: A) Lambda도 컨테이너 런타임이므로 동일 에이전트로 수집 / C) Extension Layer를 노드와 함수 양쪽에 붙여 통일
 
 ---
 

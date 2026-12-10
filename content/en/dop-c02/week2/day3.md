@@ -296,13 +296,13 @@ Explanation: A domain is a broad container (KMS, deduplication, billing), and a 
 
 **Question 3.** What is the maximum lifetime of a CodeArtifact authorization token in CodeBuild?
 
-A) 1 hour — a short lifetime identical to the default STS AssumeRole session
+A) 1 hour
 B) 12 hours
-C) 24 hours — a token once per day covers an overnight multi-stage release
-D) Unlimited — after `login`, the token remains valid until it is explicitly revoked
+C) 24 hours
+D) Unlimited
 
 **Answer: B**
-Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build.
+Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build. Why the others are wrong: A) a short lifetime identical to the default STS AssumeRole session / C) a token once per day covers an overnight multi-stage release / D) after `login`, the token remains valid until it is explicitly revoked
 
 ---
 
@@ -332,25 +332,25 @@ Explanation: Separate by action using a combination of repository policy + IAM r
 
 **Question 6.** Which package format does CodeArtifact not support?
 
-A) npm — native support for the Node.js package registry protocol
-B) Maven — a Java build dependency repository integrated through `~/.m2/settings.xml`
-C) Docker/OCI images
-D) PyPI — supports the Python package index protocol
+A) npm (Node.js packages)
+B) Maven (Java artifacts)
+C) Docker/OCI container images
+D) PyPI (Python packages)
 
 **Answer: C**
-Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo).
+Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo). Why the others are wrong: A) native support for the Node.js package registry protocol / B) a Java build dependency repository integrated through `~/.m2/settings.xml` / D) supports the Python package index protocol
 
 ---
 
 **Question 7.** Which arguments are required when using CodeArtifact across accounts?
 
-A) Only `--region` — specifying the same Region as the consumer account makes cross-account work
-B) `--domain-owner` (the account ID that owns the domain) + a grant in the repository policy + the KMS key policy
-C) Only `--profile` — specifying a named profile that holds the owner account credentials is enough
+A) Only `--region`, pointing at the repository's Region
+B) `--domain-owner` (the domain's owning account ID) + a repository policy grant + the KMS key policy
+C) Only `--profile`, selecting the other account's credentials
 D) The `--external` flag to explicitly enable access from an external account
 
 **Answer: B**
-Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required.
+Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required. Why the others are wrong: A) specifying the same Region as the consumer account makes cross-account work / C) specifying a named profile that holds the owner account credentials is enough
 
 ---
 

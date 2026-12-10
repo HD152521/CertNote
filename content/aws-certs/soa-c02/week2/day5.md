@@ -316,17 +316,17 @@ D) Lambda Errors 표준 메트릭에 Anomaly Detection을 걸어 ERROR 급증을
 
 **문제 10.** 운영팀이 응답 시간 SLO를 p99 < 1초로 정의했다. 알람 설정 시 가장 적절한 통계는?
 
-A) Average — 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적
+A) Average (기간 내 평균 응답 시간)
 
-B) Sum — 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영
+B) Sum (기간 내 응답 시간 합산)
 
 C) p99 (Extended Statistic)
 
-D) Maximum — 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
+D) Maximum (기간 내 최대 응답 시간)
 
 **정답: C**
 
-해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다.
+해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다. 오답 분석: A) 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적 / B) 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영 / D) 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
 
 ---
 

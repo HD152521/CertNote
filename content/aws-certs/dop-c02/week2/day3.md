@@ -294,13 +294,13 @@ D) 둘 다 동일한 컨테이너이며 이름만 다를 뿐 기능적 차이는
 
 **문제 3.** CodeBuild에서 CodeArtifact 인증 토큰의 최대 수명은?
 
-A) 1시간 — STS AssumeRole 기본 세션과 동일한 짧은 수명
+A) 1시간
 B) 12시간
-C) 24시간 — 야간 멀티스테이지 릴리스를 하루 한 번 토큰으로 커버
-D) 무제한 — `login` 후 명시적 폐기 전까지 토큰이 유효
+C) 24시간
+D) 무제한
 
 **정답: B**
-해설: `get-authorization-token`의 기본·최대값 모두 12시간. 빌드 직전 갱신이 패턴.
+해설: `get-authorization-token`의 기본·최대값 모두 12시간. 빌드 직전 갱신이 패턴. 오답 분석: A) STS AssumeRole 기본 세션과 동일한 짧은 수명 / C) 야간 멀티스테이지 릴리스를 하루 한 번 토큰으로 커버 / D) `login` 후 명시적 폐기 전까지 토큰이 유효
 
 ---
 
@@ -330,25 +330,25 @@ D) GitHub Branch Protection으로 게시 브랜치 머지를 CI만 가능하게 
 
 **문제 6.** CodeArtifact가 지원하지 않는 패키지 형식은?
 
-A) npm — Node.js 패키지 레지스트리 프로토콜 네이티브 지원
-B) Maven — Java 빌드 의존성 저장소로 `~/.m2/settings.xml` 연동
+A) npm(Node.js 패키지)
+B) Maven(Java 패키지)
 C) Docker/OCI 이미지
-D) PyPI — Python 패키지 인덱스 프로토콜 지원
+D) PyPI(Python 패키지)
 
 **정답: C**
-해설: Docker/OCI 이미지는 ECR. CodeArtifact는 라이브러리 패키지(npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo) 저장소.
+해설: Docker/OCI 이미지는 ECR. CodeArtifact는 라이브러리 패키지(npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo) 저장소. 오답 분석: A) Node.js 패키지 레지스트리 프로토콜 네이티브 지원 / B) Java 빌드 의존성 저장소로 `~/.m2/settings.xml` 연동 / D) Python 패키지 인덱스 프로토콜 지원
 
 ---
 
 **문제 7.** 크로스 계정 CodeArtifact 사용 시 필수 인자는?
 
-A) `--region`만 — 소비자 계정과 같은 리전을 지정하면 cross-account가 동작
-B) `--domain-owner`(Domain 소유 계정 ID) + Repository Policy의 grant + KMS 키 정책
-C) `--profile`만 — 소유자 계정 자격을 가진 named profile만 지정하면 충분
+A) `--region` 지정만으로 소비자 계정과 같은 리전 접근
+B) `--domain-owner` 지정 + Repository Policy grant + KMS 키 정책
+C) `--profile` 지정만으로 named profile 자격 증명 사용
 D) `--external` 플래그로 외부 계정 접근을 명시적으로 활성화
 
 **정답: B**
-해설: cross-account 시 Domain Policy + Repository Policy + KMS 키 정책이 모두 grant되어야 함. `--domain-owner`로 소유자 명시 필수.
+해설: cross-account 시 Domain Policy + Repository Policy + KMS 키 정책이 모두 grant되어야 함. `--domain-owner`로 소유자 명시 필수. 오답 분석: A) 소비자 계정과 같은 리전을 지정하면 cross-account가 동작 / C) 소유자 계정 자격을 가진 named profile만 지정하면 충분
 
 ---
 

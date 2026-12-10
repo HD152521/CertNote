@@ -316,13 +316,13 @@ D) Bastion EC2에 워크플로가 SSH로 접속해 마이그레이션 스크립�
 
 **문제 5.** GitHub Environments의 Required Reviewers 기능은 어떤 단계의 보호인가?
 
-A) 코드 머지 단계 — PR을 main에 머지하기 전 지정 리뷰어의 승인을 요구
+A) 코드 머지 단계
 B) 워크플로 실행 단계 (deploy job 시작 전 승인)
-C) AWS IAM 단계 — Role assume 시점에 IAM이 승인자를 확인해 자격 발급을 보류
-D) CloudFormation Stack 생성 단계 — 스택 변경 적용 전 Change Set 승인을 요구
+C) AWS IAM 단계
+D) CloudFormation Stack 생성 단계
 
 **정답: B**
-해설: GitHub Environments는 deploy job 직전 게이트. PR 머지 보호는 Branch Protection이 담당하는 별도 계층.
+해설: GitHub Environments는 deploy job 직전 게이트. PR 머지 보호는 Branch Protection이 담당하는 별도 계층. 오답 분석: A) PR을 main에 머지하기 전 지정 리뷰어의 승인을 요구 / C) Role assume 시점에 IAM이 승인자를 확인해 자격 발급을 보류 / D) 스택 변경 적용 전 Change Set 승인을 요구
 
 ---
 
@@ -364,13 +364,13 @@ D) fork PR은 읽기 전용 토큰만 받으므로 secrets에 닿아도 권한�
 
 **문제 9.** OIDC로 발급받은 임시 자격 증명의 기본 유효 시간과 최대치는?
 
-A) 기본 15분, 최대 1시간 — STS 임시 자격의 최소 단위에 맞춰 짧게 고정
-B) 기본 1시간, 최대 12시간(Role MaxSessionDuration 설정)
-C) 기본 12시간, 최대 24시간 — 야간 대규모 빌드를 한 토큰으로 커버하도록 길게
-D) 무제한 — 워크플로가 끝날 때까지 자격 증명이 유지되며 만료되지 않음
+A) 기본 15분, 최대 1시간(Role 세션 설정 기준)
+B) 기본 1시간, 최대 12시간(MaxSessionDuration 설정)
+C) 기본 12시간, 최대 24시간(장시간 빌드용 확장)
+D) 무제한(워크플로가 끝날 때까지 자격 증명 유지)
 
 **정답: B**
-해설: AssumeRoleWithWebIdentity 기본 1시간. Role 속성 `MaxSessionDuration`을 늘리면 최대 12시간까지 가능. 빌드가 12시간 이상이면 워크플로 분할 필요.
+해설: AssumeRoleWithWebIdentity 기본 1시간. Role 속성 `MaxSessionDuration`을 늘리면 최대 12시간까지 가능. 빌드가 12시간 이상이면 워크플로 분할 필요. 오답 분석: A) STS 임시 자격의 최소 단위에 맞춰 짧게 고정 / C) 야간 대규모 빌드를 한 토큰으로 커버하도록 길게 / D) 워크플로가 끝날 때까지 자격 증명이 유지되며 만료되지 않음
 
 ---
 

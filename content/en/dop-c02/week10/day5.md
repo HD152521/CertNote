@@ -129,17 +129,17 @@ Explanation: Build the 5xx "rate" with Metric Math `(5xx/requests)*100`, make th
 
 **Question 3.** A payment-failure metric is normally 0, so there are no data points at all. The alarm should fire only when failures are at or above the threshold. There is also a separate metric where "if the heartbeat stops (no data), it's an outage." What is the `treat-missing-data` setting for each?
 
-A) Both breaching — always treat no data as a breach so you never miss a gap
+A) Payment failures = breaching, heartbeat = breaching
 
 B) Payment failures = notBreaching, heartbeat = breaching
 
-C) Both notBreaching — always treat no data as healthy to prevent false alarms
+C) Payment failures = notBreaching, heartbeat = notBreaching
 
-D) Both missing — when there's no data, keep the previous ALARM state as is
+D) Payment failures = missing, heartbeat = missing
 
 **Answer: B**
 
-Explanation: For a sparse metric (payment failures), no data is normal, so it must be `notBreaching` for the alarm to go to ALARM only when failures exceed the threshold (with breaching, there's no data and it gets stuck in permanent ALARM). For the heartbeat, no data is itself an outage signal, so it must be `breaching` to catch the interruption. Even for the same "no data," the metric's meaning is opposite, so setting them in opposite ways is the key. Looking deeper, this is a semantic decision about "how to interpret the absence of data," which can't be inferred automatically by code and can only be decided with domain knowledge — a human knows whether it's a sparse counter or a continuous heartbeat.
+Explanation: For a sparse metric (payment failures), no data is normal, so it must be `notBreaching` for the alarm to go to ALARM only when failures exceed the threshold (with breaching, there's no data and it gets stuck in permanent ALARM). For the heartbeat, no data is itself an outage signal, so it must be `breaching` to catch the interruption. Even for the same "no data," the metric's meaning is opposite, so setting them in opposite ways is the key. Looking deeper, this is a semantic decision about "how to interpret the absence of data," which can't be inferred automatically by code and can only be decided with domain knowledge — a human knows whether it's a sparse counter or a continuous heartbeat. Why the others are wrong: A) always treat no data as a breach so you never miss a gap / C) always treat no data as healthy to prevent false alarms / D) when there's no data, keep the previous ALARM state as is
 
 ---
 
@@ -177,17 +177,17 @@ Explanation: Solve the two problems separately. The accumulating cost is stopped
 
 **Question 6.** You want to automatically collect per-pod CPU and memory for an EKS cluster, but because it's a small cluster you want to be mindful of observability cost. You also need to analyze Lambda function cold-start latency separately. What tool is used for each?
 
-A) Container Insights for both — Lambda is also a container runtime, so collect with the same agent
+A) Container Insights for both the EKS and Lambda workloads
 
-B) Container Insights for EKS (ADOT/CloudWatch Agent DaemonSet, limited scope), Lambda Insights for Lambda (Extension Layer, init duration)
+B) Container Insights for EKS (ADOT/CloudWatch Agent DaemonSet), Lambda Insights for Lambda (Extension Layer)
 
-C) Lambda Insights for both — attach the Extension Layer to both nodes and functions to unify
+C) Lambda Insights for both the EKS and Lambda workloads
 
 D) Poke the endpoints of both workloads from outside with Synthetics Canary to estimate resources and cold starts
 
 **Answer: B**
 
-Explanation: For EKS pod resources, a collection agent deployed as a DaemonSet on every node scrapes cAdvisor/kubelet data and sends it to Container Insights. In a small cluster, observability cost can exceed the workload, so narrow the scope, for example by enabling only the key namespaces (a classic case of observability cost approaching workload cost). For Lambda cold starts, the Lambda Insights Extension measures init duration even while the function is frozen — the Extension is a separate process from the function, so it finishes measuring even when the function freezes. The two workloads each use their own dedicated Insights. The key is the difference in deployment model: containers use a DaemonSet (one per node), Lambda uses an Extension (a sidecar per function).
+Explanation: For EKS pod resources, a collection agent deployed as a DaemonSet on every node scrapes cAdvisor/kubelet data and sends it to Container Insights. In a small cluster, observability cost can exceed the workload, so narrow the scope, for example by enabling only the key namespaces (a classic case of observability cost approaching workload cost). For Lambda cold starts, the Lambda Insights Extension measures init duration even while the function is frozen — the Extension is a separate process from the function, so it finishes measuring even when the function freezes. The two workloads each use their own dedicated Insights. The key is the difference in deployment model: containers use a DaemonSet (one per node), Lambda uses an Extension (a sidecar per function). Why the others are wrong: A) Lambda is also a container runtime, so collect with the same agent / C) attach the Extension Layer to both nodes and functions to unify
 
 ---
 
