@@ -15,5 +15,5 @@
 <rect x="300" y="210" width="420" height="60" rx="12" fill="#e0823d" fill-opacity=".08" stroke="#e0823d" stroke-width="2"/><text x="320" y="232" font-size="12" font-weight="700" text-anchor="start" fill="#e0823d">구독 C</text><text x="320" y="252" font-size="11.5" text-anchor="start">anything-but: refund</text>
 <path d="M244 50C280 100 280 230 294 240" fill="none" stroke="#e0823d" stroke-width="2" stroke-dasharray="5 4"/><path d="M300 240L289.5 235.9L289.5 244.1z" fill="#e0823d"/>
 <path d="M244 86C280 150 280 230 294 240" fill="none" stroke="#e0823d" stroke-width="2" stroke-dasharray="5 4"/><path d="M300 240L289.5 235.9L289.5 244.1z" fill="#e0823d"/>
-<text x="660" y="280" fill="#909dab" font-size="11">SNS가 발행 시점에 걸러내 안 맞는 구독자엔 전달 비용이 없다</text>
+<text x="380" y="283" fill="#909dab" font-size="11">SNS가 발행 시점에 걸러내 안 맞는 구독자엔 전달 비용이 없다</text>
 </svg>

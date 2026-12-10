@@ -137,6 +137,8 @@ OpsWorks Stacks는 2024년 5월 26일 EOL. AWS 권장 마이그레이션:
 
 ## Proton vs Service Catalog 위치 정리
 
+> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되었다(배포된 CloudFormation 스택과 리소스는 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, Harmonix on AWS(AWS 파트너 솔루션, Backstage 기반)를 안내한다.
+
 | 항목 | Service Catalog | AWS Proton |
 |------|-----------------|------------|
 | 대상 | IT 사용자 (일반 인프라 요청) | 개발자 (서비스 워크플로 전체) |
@@ -261,13 +263,13 @@ D) cookbook의 프로비저닝 로직을 Lambda 함수로 재작성하고 EventB
 
 **문제 10.** 회사가 사내 Platform Engineering 팀을 만들어 개발자에게 Git push만으로 표준 Fargate Service + ALB + RDS + CodePipeline이 자동 프로비저닝되는 IDP를 구축하려 한다. 가장 적합한 AWS 네이티브 도구는?
 
-A) Service Catalog로 Portfolio와 Product(CloudFormation stack)를 정의해 개발자가 셀프서비스로 인프라를 요청하게 한다 — 표준화된 프로비저닝은 되지만 Git push 트리거와 CodePipeline CI/CD 통합이 내장되지 않아 별도 구성이 필요하다
-B) AWS Proton — Environment Template(공유 인프라) + Service Template(서비스 단위 + CodePipeline 통합) + CFN/Terraform 지원
-C) Elastic Beanstalk로 각 서비스를 환경으로 배포하고 .ebextensions로 ALB/RDS를 묶는다 — 단일 앱 PaaS 추상화라 Platform 팀이 golden path를 템플릿화해 여러 서비스에 재사용하는 IDP 모델이 아니다
-D) OpsWorks Stacks의 Chef 레이어로 서비스를 구성한다 — Chef 매니지드 구성관리 도구이고 2024.5.26 EOL이며 Git push 기반 셀프서비스 IDP를 제공하지 않는다
+A) Service Catalog로 Portfolio와 Product(CloudFormation stack)를 정의해 셀프서비스 인프라 요청을 받는다
+B) AWS Proton — Environment Template(공유 인프라) + Service Template(CodePipeline 통합 포함)
+C) Elastic Beanstalk로 서비스별 환경을 배포하고 .ebextensions로 ALB/RDS를 구성한다
+D) OpsWorks Stacks의 Chef 레이어로 서비스를 구성한다
 
 **정답: B**
-해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP) 또는 Platform Engineering. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service만 인스턴스화하면 끝이다. CodePipeline 통합이 핵심 차별점이다 — Service Catalog는 인프라 프로비저닝만 제공하고 CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다.
+해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP) 또는 Platform Engineering. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service만 인스턴스화하면 끝이다. CodePipeline 통합이 핵심 차별점이다 — Service Catalog는 인프라 프로비저닝만 제공하고 CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다. 오답 분석: A) 표준화된 프로비저닝은 되지만 Git push 트리거와 CodePipeline CI/CD 통합이 내장되지 않아 별도 구성이 필요하다 / C) 단일 앱 PaaS 추상화라 Platform 팀이 golden path를 템플릿화해 여러 서비스에 재사용하는 IDP 모델이 아니다 / D) Chef 매니지드 구성관리 도구이고 2024.5.26 EOL이며 Git push 기반 셀프서비스 IDP를 제공하지 않는다
 
 ---
 

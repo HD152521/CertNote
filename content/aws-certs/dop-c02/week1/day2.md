@@ -79,6 +79,8 @@ AWS 도구 매핑:
 
 DevOps 관점에서 중요한 건 "**experimentation 인프라**"다. AWS Evidently로 A/B 테스트를 코드로 정의하고, AppConfig로 점진적 롤아웃을 하며, CloudWatch RUM으로 실사용자 성능을 측정한다.
 
+> **참고: 지원 종료(2025-10)** - CloudWatch Evidently는 2025년 10월에 지원이 종료됐다. AWS는 기능 플래그 기반 출시를 AWS AppConfig로 옮기도록 안내하며, AppConfig는 2026-06에 A/B 실험(experimentation) 기능도 출시했다.
+
 > "Mechanical sympathy"는 Martin Thompson이 2011년 만든 용어로, "하드웨어 특성을 이해하고 그에 맞는 코드를 짠다"는 뜻이다. AWS에서는 워크로드별 인스턴스 family 선택(C5: 컴퓨트 집약, R5: 메모리, M5: 균형, X1: 인메모리 DB)이 정확히 이 개념이다. Graviton(ARM)이 등장하면서 가격-성능 trade-off가 다시 등장했다.
 
 ### 5. Cost Optimization — 비용 최적화
@@ -143,6 +145,8 @@ DevOps Guidance의 4개 영역:
 ## Trusted Advisor — W-AF 자동 진단의 도구
 
 콘솔에서 6 Pillar를 자동 진단해주는 도구가 **Trusted Advisor**다. 250+ 체크 항목이 6개 카테고리(Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence)로 분류된다.
+
+![Trusted Advisor 의 다섯 카테고리가 각각 어느 Well-Architected 기둥을 점검하는지 보여 주는 그림](/diagrams/dop-c02-w1-trusted-advisor-map.svg)
 
 | 카테고리 | W-AF Pillar 매핑 | 예시 체크 |
 |----------|------------------|-----------|

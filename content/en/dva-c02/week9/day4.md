@@ -8,6 +8,8 @@ In DVA-C03, these three appear as "which service for which threat?" questions. S
 
 Understanding these three fastest is placing them on the OSI model.
 
+![Shield, WAF and ACM each cover a different OSI layer of threat](/diagrams/en/dva-c02-w9-osi-defense-layers.svg)
+
 | Service | Layer | Threats Blocked |
 |---------|------|---------|
 | **Shield** | L3(Network) / L4(Transport) | SYN flood, UDP reflection volume DDoS |

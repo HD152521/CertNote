@@ -402,10 +402,10 @@ artifacts:
 
 **Question 1.** A team wants an AWS managed service to automatically check its own source code, dependencies, and IaC for vulnerabilities when a pull request to the default branch is opened in a new GitHub repository. Which setup is most appropriate?
 
-A) CodeGuru Profiler — comment on the PR with runtime flame-graph code hotspots
-B) Integrate Amazon Inspector Code Security with GitHub and apply a scan configuration with a pull request trigger (SAST, SCA, IaC) to the repository
+A) CodeGuru Profiler to profile runtime performance
+B) Integrate Amazon Inspector Code Security with GitHub and add a PR-triggered scan (SAST, SCA, IaC) to the repository
 C) Turn on only Amazon Inspector enhanced scanning for ECR and check the results when the built image is pushed
-D) GuardDuty — receive commit events and analyze malicious code patterns as threat detection
+D) GuardDuty to enable account threat detection
 
 **Answer: B**
 Explanation: Inspector Code Security integrates with GitHub and GitLab repositories and scans source code (SAST), dependencies (SCA), and IaC, and the first opening of a pull request against the default branch can be set as a trigger (later commits to the same pull request are not rescanned automatically). Profiler in A analyzes runtime performance; the ECR scan in C checks image vulnerabilities after build and push, so it does not see source or IaC at PR time; GuardDuty in D is a threat detection service. CodeGuru Security support has ended, and CodeGuru Reviewer accepts no new repository associations.
@@ -481,12 +481,12 @@ Explanation: CodeGuru itself only leaves comments; it does not block. An externa
 **Question 7.** Which tooling is appropriate for generating and managing an SBOM (Software Bill of Materials)?
 
 A) Syft / CycloneDX / SPDX
-B) CloudTrail — collect API call history to reconstruct the component list included in a build
-C) AWS Config — manage a dependency inventory from resource configuration snapshots
-D) Trusted Advisor — report a list of dependency vulnerabilities from its security/cost checks
+B) CloudTrail
+C) AWS Config
+D) Trusted Advisor
 
 **Answer: A**
-Explanation: SBOMs use standard formats (CycloneDX, SPDX, SWID). Syft is the OSS generation tool. Trivy also supports SBOM generation. CodeArtifact is a package repository, not an SBOM generator. EO 14028 (2021) effectively made SBOMs mandatory for US federal procurement.
+Explanation: SBOMs use standard formats (CycloneDX, SPDX, SWID). Syft is the OSS generation tool. Trivy also supports SBOM generation. CodeArtifact is a package repository, not an SBOM generator. EO 14028 (2021) effectively made SBOMs mandatory for US federal procurement. Why the others are wrong: B) collect API call history to reconstruct the component list included in a build / C) manage a dependency inventory from resource configuration snapshots / D) report a list of dependency vulnerabilities from its security/cost checks
 
 ---
 

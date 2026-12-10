@@ -36,6 +36,8 @@ Detective's graph analysis applies **graph theory** to security investigation. A
 
 ## Audit Manager: Automatically Gathering Compliance Evidence
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 An audit is the work of **proving with evidence** that "we comply with regulations." Standards such as PCI DSS, HIPAA, and SOC 2 require hundreds of controls, and for each control you must gather evidence (screenshots, configurations, logs) that "we really comply" and submit it to the auditor. Done manually, the security team spends weeks every quarter. **Audit Manager** automates this evidence collection.
 
 - **Prebuilt frameworks**: provides in advance the control structure of standards such as PCI DSS, HIPAA, SOC 2, GDPR, NIST, and FedRAMP
@@ -50,6 +52,8 @@ The decisive point where Audit Manager differs from Security Hub is **point-in-t
 (Hypothetical case) A security startup ran with only Security Hub turned on and no Detective, and suffered a breach. Security Hub showed the finding "GuardDuty detected suspicious IAM activity," but to learn "so what exactly did that credential do and how far did it spread," they had to manually join CloudTrail and VPC Flow Logs over several days. While the investigation was delayed, the attacker moved laterally to additional resources. After adopting Detective, a single click on the finding brought up a time-axis activity graph of the credential, and they identified the lateral movement path immediately. The lesson: Security Hub (detection and aggregation) and Detective (investigation) are not substitutes but sequential complements: detection answers "what," and investigation answers "how and how far."
 
 ## The Data Foundation: Config and CloudTrail Lake
+
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
 
 All three integrated services stand on two foundations, **Config** and **CloudTrail**.
 

@@ -1,8 +1,8 @@
-# Day 4 - 도메인 4 종합: 지속적 개선 (25%) — SRE의 역사, SLI/SLO 수학, 관측성 3기둥, 카오스 엔지니어링의 뿌리
+# Day 4 - 지속적 개선 종합 (C03 도메인 5·4·3에 걸침) — SRE의 역사, SLI/SLO 수학, 관측성 3기둥, 카오스 엔지니어링의 뿌리
 
-SAP-C02 도메인 4 "Continuous Improvement for Existing Solutions"는 시험 비중 25%로 둘째로 크다. 본질은 "이미 운영 중인 시스템을 운영하면서 점진적으로 개선하느냐"이고, 그 뿌리는 **SRE(Site Reliability Engineering)**다. Google이 2003년 Ben Treynor Sloss 팀에서 정립한 SRE는 "운영을 소프트웨어 엔지니어링 문제로 다룬다(Toil을 코드로 자동화) + 신뢰성을 측정 가능한 지표로 관리(SLI/SLO/SLA + Error Budget)"라는 패러다임이다. AWS는 이를 위해 관측성·자동화·배포·비용·복원력·보안 6영역에 도구를 제공한다. 이 글의 도메인 구분과 비중은 SAP-C02 기준이며, SAP-C03은 5개 도메인으로 재편됐다.
+이 day는 SAP-C02의 옛 도메인 "Continuous Improvement for Existing Solutions"(25%) 범위를 종합한다. SAP-C03에서는 관측성·SLO·오토스케일링·운영 대응이 **도메인 5 운영 우수성 및 자동화(20%)**의 Task 5.3·5.4로, DR 테스트·카오스 엔지니어링·랜섬웨어 대비 보호가 **도메인 4 복원력·마이그레이션·비즈니스 연속성(15%)**의 Task 4.2·4.3으로, 비용 모니터링·최적화가 **도메인 3 비용 최적화 아키텍처 설계(15%)**로 나뉘었다. 본질은 "이미 운영 중인 시스템을 운영하면서 점진적으로 개선하느냐"이고, 그 뿌리는 **SRE(Site Reliability Engineering)**다. Google이 2003년 Ben Treynor Sloss 팀에서 정립한 SRE는 "운영을 소프트웨어 엔지니어링 문제로 다룬다(Toil을 코드로 자동화) + 신뢰성을 측정 가능한 지표로 관리(SLI/SLO/SLA + Error Budget)"라는 패러다임이다. AWS는 이를 위해 관측성·자동화·배포·비용·복원력·보안 6영역에 도구를 제공한다. 도메인 대응은 AWS 공식 SAP-C02/C03 비교 페이지(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)의 재분류 목록을 따랐다.
 
-오늘은 도메인 4를 SRE 이론과 함께 한 시나리오 매핑으로 정리한다 — 단순 도구 표가 아니라 "왜 이 운영 방식이 정답인가"의 원리를 이해하면 변형 문제를 푼다.
+오늘은 이 범위를 SRE 이론과 함께 한 시나리오 매핑으로 정리한다 — 단순 도구 표가 아니라 "왜 이 운영 방식이 정답인가"의 원리를 이해하면 변형 문제를 푼다.
 
 ## 관측성 — 측정 가능해야 개선 가능하다
 

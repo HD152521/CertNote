@@ -2,7 +2,6 @@
 <title id="t">Task Execution Role과 Task Role</title><desc id="d">Task Execution Role은 ECS 에이전트가 태스크를 시작할 때 ECR에서 이미지를 가져오고 CloudWatch Logs에 로그를 보내고 Secrets Manager에서 비밀값을 읽는 권한이다. Task Role은 컨테이너 안의 애플리케이션 코드가 S3, DynamoDB, SNS, SQS 같은 AWS 서비스를 호출하는 권한이다</desc>
 <rect x="1" y="1" width="758" height="278" rx="14" fill="#1c2128" stroke="#373e47"/>
 <rect x="20" y="20" width="350" height="240" rx="16" fill="#e0823d" fill-opacity=".06" stroke="#e0823d" stroke-width="2"/><text x="195" y="46" font-size="13" font-weight="700" fill="#e0823d">Task Execution Role</text><text x="195" y="64" fill="#909dab" font-size="11">ECS 에이전트 · 시작 전 준비 작업</text>
-<g transform="translate(60 100)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-18" y="-18" width="36" height="36" rx="4" fill="#2d333b"/></g><text x="60" y="130" fill="#cdd9e5" font-size="10.5" text-anchor="start" x2="1">ECR 이미지 pull</text>
 <text x="46" y="134" fill="#cdd9e5" font-size="11" text-anchor="start">ECR에서 이미지 pull</text>
 <text x="46" y="158" fill="#cdd9e5" font-size="11" text-anchor="start">CloudWatch Logs로 로그 전송</text>
 <text x="46" y="182" fill="#cdd9e5" font-size="11" text-anchor="start">Secrets Manager에서 비밀값 읽기</text>

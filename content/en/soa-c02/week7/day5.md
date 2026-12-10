@@ -137,6 +137,8 @@ Long-term, Image Builder-based immutable infrastructure is the recommended path.
 
 ## Proton vs Service Catalog Positioning
 
+> **Note: support ended (2026-10-07)** - AWS ended support for AWS Proton on October 7, 2026 (deployed CloudFormation stacks and resources remain intact). AWS lists these alternatives: CloudFormation Git sync, AWS CodePipeline and CodeBuild, GitHub Actions, and Harmonix on AWS (an AWS Partner solution based on Backstage).
+
 | Item | Service Catalog | AWS Proton |
 |------|-----------------|------------|
 | Target audience | IT users (general infra requests) | Developers (entire service workflow) |

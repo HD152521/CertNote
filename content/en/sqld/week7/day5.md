@@ -288,6 +288,8 @@ Table dropped.
 - Without `PURGE`, a dropped table goes to the Recycle Bin and can be restored with `FLASHBACK TABLE`. PURGE deletes it immediately without passing through the Recycle Bin.
 - SQL Server uses `ALTER TABLE t ALTER COLUMN …` to change a column and `sp_rename` to rename.
 
+![Adding a column with DEFAULT fills existing rows, while shrinking below stored values and adding a NOT NULL column without DEFAULT fail with ORA-01441 and ORA-01758](/diagrams/en/sqld-w7-alter-three-cases.svg)
+
 ## DCL — Granting and Revoking Privileges
 
 DCL creates users and manages privileges. The practice lab account has no privileges, so we look at syntax only, without result tables.

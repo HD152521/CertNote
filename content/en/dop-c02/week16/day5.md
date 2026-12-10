@@ -234,13 +234,13 @@ Explanation: AppConfig is polling-based: the client (Agent/Lambda Extension) fet
 
 **Question 10.** Which service performs each of the following: "scanning EC2 for known CVEs," "detecting PII in S3," "pre-validating the external sharing possibility of an IAM policy," and "root cause and linkage analysis of a breach incident"?
 
-A) GuardDuty (CVE) / GuardDuty (PII) / GuardDuty (external exposure) / GuardDuty (causal analysis) — unified as threat detection
+A) GuardDuty (CVE) / GuardDuty (PII) / GuardDuty (external exposure) / GuardDuty (causal analysis)
 
 B) Inspector (CVE) / Macie (PII) / IAM Access Analyzer (external exposure, policy validation) / Detective (causal analysis)
 
-C) Security Hub (CVE) / Security Hub (PII) / Security Hub (external exposure) / Security Hub (causal analysis) — aggregation in a single console
+C) Security Hub (CVE) / Security Hub (PII) / Security Hub (external exposure) / Security Hub (causal analysis)
 
-D) Config Rule (CVE) / Config Rule (PII) / Config Rule (external exposure) / Config Rule (causal analysis) — unified as compliance
+D) Config Rule (CVE) / Config Rule (PII) / Config Rule (external exposure) / Config Rule (causal analysis)
 
 **Answer: B**
 

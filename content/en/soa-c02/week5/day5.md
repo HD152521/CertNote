@@ -162,13 +162,13 @@ Explanation: "90-day automatic rotation + without changing the Lambda code" is t
 
 **Question 7.** The operations team wants to detect a "public S3 bucket" with a Config rule and automatically block the bucket's public access immediately upon detection. Which SSM feature is most appropriate?
 
-A) Run Command — call the AWS CLI with `AWS-RunShellScript` to block public access on the violating bucket
-B) State Manager — continuously enforce the S3 public access block setting as a desired state through an Association
-C) Automation Runbook (as the Config Auto Remediation target)
-D) Session Manager — open a session so the operator immediately blocks the violating bucket manually
+A) Run Command to execute a script on target instances
+B) State Manager association to enforce configuration
+C) Automation runbook as the Config remediation target
+D) Session Manager to open an operator shell session
 
 **Answer: C**
-Explanation: Config Auto Remediation runs an SSM Automation Document when it finds a non-compliant resource. Standard Runbooks such as `AWS-DisableS3BucketPublicReadWrite` are provided. Run Command (A) targets EC2 instances and does not directly control S3 buckets. State Manager (B) is mainly for managing EC2 configuration. Automation can call any AWS API with the `executeAwsApi` action, so it can control a variety of resources such as S3, EC2, and IAM.
+Explanation: Config Auto Remediation runs an SSM Automation Document when it finds a non-compliant resource. Standard Runbooks such as `AWS-DisableS3BucketPublicReadWrite` are provided. Run Command (A) targets EC2 instances and does not directly control S3 buckets. State Manager (B) is mainly for managing EC2 configuration. Automation can call any AWS API with the `executeAwsApi` action, so it can control a variety of resources such as S3, EC2, and IAM. Why the others are wrong: D) open a session so the operator immediately blocks the violating bucket manually
 
 ---
 

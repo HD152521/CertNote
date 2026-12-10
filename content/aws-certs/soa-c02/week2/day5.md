@@ -22,7 +22,7 @@ CloudWatch는 한 번에 설계된 일관된 시스템이 아니라 **서로 다
 4. **Detailed Monitoring = 1분 간격, 인스턴스당 월 \$2.10**. Basic은 5분 무료. High-Resolution(1초)은 별도 `StorageResolution=1`.
 5. **메트릭 보존 15개월**, 자동 다운샘플링(1초→60초→5분→1시간). 그 후 영구 삭제. 장기 보존은 Metric Stream → Firehose → S3.
 6. **Log Group 기본 Retention = Never Expire** — 운영자 1순위 점검 항목. EventBridge / Config Rule로 신규 자동 적용.
-7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 2개.
+7. **Subscription Filter로 실시간 로그 처리** — Lambda / Kinesis DS / Firehose / OpenSearch. 한 Log Group당 최대 5개(조정 불가).
 8. **Logs Insights**: SQL-like 분산 쿼리 엔진. 5대 명령(fields/filter/stats/sort/limit) + `parse`/`bin()`. 스캔 GB로 청구.
 9. **Metric Filter는 forward-only** (새 로그만 적용). 과거는 Logs Insights로 별도 집계. `DefaultValue: 0` 필수.
 10. **EMF**: 한 줄 JSON 로그로 메트릭+로그+trace 통합. API 비용 zero. PowerTools 라이브러리로 자동 생성.
@@ -316,17 +316,17 @@ D) Lambda Errors 표준 메트릭에 Anomaly Detection을 걸어 ERROR 급증을
 
 **문제 10.** 운영팀이 응답 시간 SLO를 p99 < 1초로 정의했다. 알람 설정 시 가장 적절한 통계는?
 
-A) Average — 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적
+A) Average (기간 내 평균 응답 시간)
 
-B) Sum — 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영
+B) Sum (기간 내 응답 시간 합산)
 
 C) p99 (Extended Statistic)
 
-D) Maximum — 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
+D) Maximum (기간 내 최대 응답 시간)
 
 **정답: C**
 
-해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다.
+해설: SLO가 p99 기준이라면 알람도 p99로 평가해야 일관된다. CloudWatch는 알람의 ExtendedStatistic으로 `p50`, `p90`, `p95`, `p99`, `p99.9` 등 백분위를 지원. Average는 long tail을 숨기고(Gil Tene "How NOT to Measure Latency"), Maximum은 단일 outlier에 흔들린다. SLO와 alarm은 같은 통계로 통일해야 "알람은 조용한데 SLO는 위반" 모순이 안 생긴다. 오답 분석: A) 전체 요청의 평균 응답 시간으로 일관된 추세를 보여줘 SLO 평가에 안정적 / B) 기간 내 총 응답 시간을 합산해 부하 규모와 SLO 위반을 함께 반영 / D) 가장 느린 단일 요청을 기준으로 잡아 최악의 사용자 경험을 보수적으로 보장
 
 ---
 

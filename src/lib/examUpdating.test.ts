@@ -20,6 +20,7 @@ describe('tracks shown as C03 while the notes are still C02-based', () => {
   test.each([
     ['dva-c02', 'DVA-C03', 'DVA-C02', '2026-11-30'],
     ['sap-c02', 'SAP-C03', 'SAP-C02', '2026-11-16'],
+    ['mla-c01', 'MLA-C02', 'MLA-C01', '2026-09-28'],
   ])('%s is displayed as %s', (slug, code, previousCode, lastDay) => {
     const info = getExamInfo(slug);
     expect(info?.examCode).toBe(code);

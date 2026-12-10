@@ -83,7 +83,7 @@ export function ChangePaymentModal() {
                 type="button"
                 onClick={handleChangePayment}
                 disabled={loading}
-                className="flex-1 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 transition disabled:opacity-50"
+                className="flex-1 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg hover:bg-accent/90 transition disabled:opacity-50"
               >
                 {loading ? '...' : (lang === 'en' ? 'Update' : '변경')}
               </button>

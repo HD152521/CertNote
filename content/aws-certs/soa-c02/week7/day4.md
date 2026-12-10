@@ -60,7 +60,7 @@ LC가 죽은 결정적 이유는 **버전 관리의 부재**다. LC를 수정하
 
 또 하나는 **신규 EC2 기능 지원 중단**이다. AWS는 LC의 새 기능 개발을 사실상 중단했고, 모든 신규 기능(IMDS v2 강제, capacity reservation 우선 사용, hibernation 등)은 LT에만 추가된다. LC를 계속 쓰면 신기능을 못 쓰는 상태가 누적된다.
 
-> ⚠️ **함정**: 2022년 12월 이후 AWS Console에서 새 LC 생성이 불가능해졌고, 2024년부터는 기존 LC도 일부 리전에서 점진 deprecation이 진행 중이다. 시험에서 "기존 LC 기반 ASG를 어떻게 현대화할까"라는 시나리오가 나오면 답은 "LT로 마이그레이션"이다. AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template`로 전환 가능.
+> ⚠️ **함정**: LC는 단계적으로 막히고 있다. 2023-01-01부터 새 EC2 인스턴스 타입이 LC에서 지원되지 않고, 2023-06-01 이후 생성된 계정은 콘솔에서 새 LC를 만들 수 없으며, 2024-10-01 이후 생성된 계정은 어떤 방법(콘솔·API·CLI·CloudFormation)으로도 새 LC를 만들 수 없다. 시험에서 "기존 LC 기반 ASG를 어떻게 현대화할까"라는 시나리오가 나오면 답은 "LT로 마이그레이션"이다. AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template`로 전환 가능.
 
 ## Mixed Instances Policy: 비용 절감과 가용성의 동시 달성
 
@@ -197,6 +197,8 @@ aws autoscaling put-lifecycle-hook \
 Datadog Agent는 ASG Lifecycle Hook을 적극 활용한다. 종료 hook에서 Datadog Agent가 인스턴스 내 누적된 메트릭을 강제 flush한 후 종료 신호를 보낸다. Hook 없이 SIGTERM만 받으면 최근 1분 메트릭이 손실되는 문제가 있었다. AWS Well-Architected Framework의 Operational Excellence Pillar에서 "Graceful instance termination"이 명시되어 있는 이유.
 
 ## Proton vs Service Catalog: 두 자가 서비스 도구의 위치
+
+> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되어 더 이상 콘솔과 Proton 리소스에 접근할 수 없다(이미 배포된 CloudFormation 스택과 리소스는 그대로 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, AWS 파트너 솔루션 Harmonix on AWS(Backstage 기반)를 안내한다. 아래 내용은 SOA-C02 시험 범위의 개념 설명으로 남겨 둔다.
 
 AWS는 사내 자가 서비스(self-service provisioning)를 위해 두 도구를 제공한다.
 

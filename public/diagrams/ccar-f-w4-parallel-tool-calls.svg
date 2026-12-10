@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">병렬 도구 호출 처리</title>
-<desc id="d">모델이 한 응답에 도구 호출 두 개를 담아 보내면 앱이 동시에 실행하고, 각 결과를 id로 매칭해 tool_result로 돌려준다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-<marker id="pa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<rect x="20" y="24" width="150" height="152" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="95" y="46" text-anchor="middle" fill="#6cb6ff">모델 응답</text>
-<rect x="34" y="60" width="122" height="30" rx="5" fill="#22272e" stroke="#6cb6ff" stroke-opacity=".6"/>
-<text class="m" x="95" y="79" text-anchor="middle">tool_use A (id:1)</text>
-<rect x="34" y="100" width="122" height="30" rx="5" fill="#22272e" stroke="#6cb6ff" stroke-opacity=".6"/>
-<text class="m" x="95" y="119" text-anchor="middle">tool_use B (id:2)</text>
-<text class="m" x="95" y="155" text-anchor="middle">한 응답 안에</text>
-<text class="m" x="95" y="168" text-anchor="middle">두 호출이 함께 온다</text>
-<line x1="171" y1="75" x2="229" y2="75" class="m" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa1)"/>
-<line x1="171" y1="115" x2="229" y2="115" class="m" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa1)"/>
-<rect x="230" y="24" width="150" height="152" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="305" y="46" text-anchor="middle" fill="#f0a35e">앱이 동시에 실행</text>
-<text class="m" x="305" y="78" text-anchor="middle">A 실행 중...</text>
-<text class="m" x="305" y="98" text-anchor="middle">B 실행 중...</text>
-<text class="m" x="305" y="128" text-anchor="middle">(동시에 처리해</text>
-<text class="m" x="305" y="142" text-anchor="middle">전체 대기 시간을</text>
-<text class="m" x="305" y="156" text-anchor="middle">줄인다)</text>
-<line x1="381" y1="75" x2="439" y2="75" class="m" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#pa2)"/>
-<line x1="381" y1="115" x2="439" y2="115" class="m" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#pa2)"/>
-<marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
-<rect x="440" y="24" width="150" height="152" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="515" y="46" text-anchor="middle" fill="#8ddb8c">결과 반환</text>
-<rect x="454" y="60" width="122" height="30" rx="5" fill="#22272e" stroke="#8ddb8c" stroke-opacity=".6"/>
-<text class="m" x="515" y="79" text-anchor="middle">tool_result (id:1)</text>
-<rect x="454" y="100" width="122" height="30" rx="5" fill="#22272e" stroke="#8ddb8c" stroke-opacity=".6"/>
-<text class="m" x="515" y="119" text-anchor="middle">tool_result (id:2)</text>
-<text class="m" x="515" y="155" text-anchor="middle">id로 어느 호출의</text>
-<text class="m" x="515" y="168" text-anchor="middle">결과인지 매칭한다</text>
-<line x1="591" y1="75" x2="649" y2="100" class="m" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa3)"/>
-<line x1="591" y1="115" x2="649" y2="100" class="m" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa3)"/>
-<marker id="pa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
-<text class="h" x="650" y="105" text-anchor="middle" fill="#dcbdfb">모델이</text>
-<text class="h" x="650" y="122" text-anchor="middle" fill="#dcbdfb">다음 판단</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">병렬 도구 호출 처리</title><desc id="d">모델이 한 응답에 도구 호출 두 개를 담아 보내면 앱이 동시에 실행하고, 각 결과를 id로 매칭해 tool_result로 돌려준다.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="160" y="40" fill="#b083f0" font-size="13" font-weight="700" text-anchor="start">모델 응답</text>
+<rect x="160" y="48" width="220" height="50" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(188 73) scale(0.6)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="295" y="77.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">tool_use A (id:1)</text>
+<rect x="400" y="48" width="220" height="50" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(428 73) scale(0.6)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="535" y="77.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">tool_use B (id:2)</text>
+<text x="24" y="66" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">한 응답 안에</text>
+<text x="24" y="82" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">두 호출이 함께 온다</text>
+<path d="M270 102L270 119" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(270 128) rotate(90)"/>
+<path d="M510 102L510 119" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(510 128) rotate(90)"/>
+<rect x="160" y="132" width="220" height="56" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(188 160) scale(0.75)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="295" y="164.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A 실행 중...</text>
+<rect x="400" y="132" width="220" height="56" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(428 160) scale(0.75)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#e0823d" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="535" y="164.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B 실행 중...</text>
+<text x="24" y="140" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">동시에 처리해</text>
+<text x="24" y="156" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">전체 대기 시간을</text>
+<text x="24" y="172" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">줄인다</text>
+<path d="M270 192L270 209" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(270 218) rotate(90)"/>
+<path d="M510 192L510 209" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(510 218) rotate(90)"/>
+<rect x="160" y="222" width="220" height="50" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(188 247) scale(0.6)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="295" y="251.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">tool_result (id:1)</text>
+<rect x="400" y="222" width="220" height="50" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(428 247) scale(0.6)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="535" y="251.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">tool_result (id:2)</text>
+<text x="24" y="240" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">id로 어느 호출의</text>
+<text x="24" y="256" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">결과인지 매칭한다</text>
+<path d="M270 276L270 296L390 296L390 316" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510 276L510 296L390 296" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 296L390 309" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(390 318) rotate(90)"/>
+<rect x="290" y="322" width="200" height="40" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(318 342) scale(0.55)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="415" y="346.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">모델이 다음 판단</text>
 </svg>

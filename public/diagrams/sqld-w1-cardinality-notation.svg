@@ -1,58 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">관계 차수(1:1, 1:N, M:N)를 IE·Barker 표기법으로 비교</title>
-<desc id="d">같은 세 가지 관계 차수를 IE 표기법 줄과 Barker 표기법 줄로 나란히 그린 비교표.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .ent{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .rowlbl{fill:#8ddb8c;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-  .dash{stroke:#545d68;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
-</style>
-<rect class="bx" x="1" y="1" width="758" height="218" rx="8"/>
-<text class="m" x="20" y="24" text-anchor="start">1:1</text>
-<text class="m" x="290" y="24" text-anchor="start">1:N</text>
-<text class="m" x="560" y="24" text-anchor="start">M:N</text>
-<text class="rowlbl" x="10" y="70" text-anchor="start">IE</text>
-<text class="rowlbl" x="10" y="118" text-anchor="start">Barker</text>
-
-<!-- IE row -->
-<g>
-  <rect class="ent" x="40" y="48" width="60" height="36" rx="5"/><text class="t" x="70" y="70" text-anchor="middle">A</text>
-  <line class="ln" x1="100" y1="66" x2="170" y2="66"/><text class="m" x="135" y="60" text-anchor="middle">┼┼</text>
-  <rect class="ent" x="170" y="48" width="60" height="36" rx="5"/><text class="t" x="200" y="70" text-anchor="middle">B</text>
-</g>
-<g>
-  <rect class="ent" x="300" y="48" width="60" height="36" rx="5"/><text class="t" x="330" y="70" text-anchor="middle">A</text>
-  <line class="ln" x1="360" y1="66" x2="430" y2="66"/><text class="m" x="395" y="60" text-anchor="middle">┼&lt;</text>
-  <rect class="ent" x="430" y="48" width="60" height="36" rx="5"/><text class="t" x="460" y="70" text-anchor="middle">B</text>
-</g>
-<g>
-  <rect class="ent" x="570" y="48" width="60" height="36" rx="5"/><text class="t" x="600" y="70" text-anchor="middle">A</text>
-  <line class="ln" x1="630" y1="66" x2="700" y2="66"/><text class="m" x="665" y="60" text-anchor="middle">&gt;&lt;</text>
-  <rect class="ent" x="700" y="48" width="55" height="36" rx="5"/><text class="t" x="727" y="70" text-anchor="middle">B</text>
-</g>
-
-<!-- Barker row -->
-<g>
-  <rect class="ent" x="40" y="128" width="60" height="36" rx="12"/><text class="t" x="70" y="150" text-anchor="middle">A</text>
-  <line class="ln" x1="100" y1="146" x2="170" y2="146"/>
-  <rect class="ent" x="170" y="128" width="60" height="36" rx="12"/><text class="t" x="200" y="150" text-anchor="middle">B</text>
-</g>
-<g>
-  <rect class="ent" x="300" y="128" width="60" height="36" rx="12"/><text class="t" x="330" y="150" text-anchor="middle">A</text>
-  <line class="dash" x1="360" y1="146" x2="395" y2="146"/><line class="ln" x1="395" y1="146" x2="430" y2="146"/>
-  <path class="ln" d="M 418 139 L 430 146 L 418 153"/>
-  <rect class="ent" x="430" y="128" width="60" height="36" rx="12"/><text class="t" x="460" y="150" text-anchor="middle">B</text>
-</g>
-<g>
-  <rect class="ent" x="570" y="128" width="60" height="36" rx="12"/><text class="t" x="600" y="150" text-anchor="middle">A</text>
-  <path class="ln" d="M 642 139 L 630 146 L 642 153"/>
-  <line class="dash" x1="630" y1="146" x2="665" y2="146"/><line class="dash" x1="665" y1="146" x2="700" y2="146"/>
-  <path class="ln" d="M 688 139 L 700 146 L 688 153"/>
-  <rect class="ent" x="700" y="128" width="55" height="36" rx="12"/><text class="t" x="727" y="150" text-anchor="middle">B</text>
-</g>
-
-<text class="m" x="380" y="195" text-anchor="middle">IE: 까마귀발=다수, 짧은 막대=하나·필수, 원=선택 · Barker: 까마귀발=다수, 실선=필수, 점선=선택</text>
+<desc id="d">같은 세 가지 관계 차수를 IE 표기법 줄과 Barker 표기법 줄로 나란히 그린 비교도. IE 는 까마귀발이 다수, 막대가 하나·필수, 원이 선택이다. Barker 는 까마귀발이 다수, 실선이 필수, 점선이 선택이다.</desc>
+<rect x="1" y="1" width="758" height="288" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="30" y="62" fill="#539bf5" font-size="13" font-weight="700" text-anchor="start">IE</text>
+<text x="30" y="168" fill="#e0823d" font-size="13" font-weight="700" text-anchor="start">Barker</text>
+<rect x="100" y="40" width="200" height="100" rx="8" fill="#539bf5" fill-opacity="0.06" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="100" y="146" width="200" height="100" rx="8" fill="#e0823d" fill-opacity="0.06" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<text x="200" y="30" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">1:1  일대일</text>
+<rect x="112" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="248" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<text x="132" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="268" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<rect x="112" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="248" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<text x="132" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="268" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<line x1="152" y1="90" x2="248" y2="90" stroke="#909dab" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="162" y1="83" x2="162" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="168" y1="83" x2="168" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="238" y1="83" x2="238" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="232" y1="83" x2="232" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="152" y1="196" x2="200" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="200" y1="196" x2="248" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>
+<text x="200" y="124" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">사원 — 사물함</text>
+<text x="200" y="230" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">사원 — 사물함</text>
+<rect x="320" y="40" width="200" height="100" rx="8" fill="#539bf5" fill-opacity="0.06" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="320" y="146" width="200" height="100" rx="8" fill="#e0823d" fill-opacity="0.06" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<text x="420" y="30" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">1:N  일대다</text>
+<rect x="332" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="468" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<text x="352" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="488" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<rect x="332" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="468" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<text x="352" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="488" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<line x1="372" y1="90" x2="468" y2="90" stroke="#909dab" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="382" y1="83" x2="382" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="388" y1="83" x2="388" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M454,90 L468,83 M454,90 L468,97" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="448" cy="90" r="4.5" fill="#1c2128" stroke="#cdd9e5" stroke-width="1.6"/>
+<line x1="372" y1="196" x2="420" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 4"/>
+<line x1="420" y1="196" x2="468" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M454,196 L468,189 M454,196 L468,203" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="420" y="124" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">고객 — 주문</text>
+<text x="420" y="230" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">고객 — 주문</text>
+<rect x="540" y="40" width="200" height="100" rx="8" fill="#539bf5" fill-opacity="0.06" stroke="#539bf5" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="540" y="146" width="200" height="100" rx="8" fill="#e0823d" fill-opacity="0.06" stroke="#e0823d" stroke-opacity="0.6" stroke-width="1"/>
+<text x="640" y="30" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">M:N  다대다</text>
+<rect x="552" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="688" y="73" width="40" height="34" rx="5" fill="#539bf5" fill-opacity="0.16" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1"/>
+<text x="572" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="708" y="95" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<rect x="552" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<rect x="688" y="179" width="40" height="34" rx="14" fill="#e0823d" fill-opacity="0.16" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1"/>
+<text x="572" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<text x="708" y="201" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<line x1="592" y1="90" x2="688" y2="90" stroke="#909dab" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M606,90 L592,83 M606,90 L592,97" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="608" y1="83" x2="608" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M674,90 L688,83 M674,90 L688,97" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="672" y1="83" x2="672" y2="97" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="592" y1="196" x2="640" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="640" y1="196" x2="688" y2="196" stroke="#cdd9e5" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M606,196 L592,189 M606,196 L592,203" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M674,196 L688,189 M674,196 L688,203" fill="none" stroke="#cdd9e5" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="124" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">학생 — 과목</text>
+<text x="640" y="230" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">학생 — 과목</text>
+<text x="380" y="268" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="middle">IE: 까마귀발=다수 · 막대=하나·필수 · 원=선택   |   Barker: 까마귀발=다수 · 실선=필수 · 점선=선택</text>
 </svg>

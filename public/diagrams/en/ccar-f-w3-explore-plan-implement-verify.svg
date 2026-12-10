@@ -1,30 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="t d">
-<title id="t">From exploration to verification: the typical flow of agentic coding</title>
-<desc id="d">Four steps repeat: explore the codebase, plan, implement, and verify by running tests. If verification finds a problem, go back to implementation.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="148" rx="8"/>
-<marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-
-<rect x="24" y="30" width="140" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="94" y="63" text-anchor="middle">Explore</text>
-<line x1="164" y1="58" x2="190" y2="58" class="ln" marker-end="url(#c1)"/>
-
-<rect x="191" y="30" width="140" height="56" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="261" y="63" text-anchor="middle">Plan</text>
-<line x1="331" y1="58" x2="357" y2="58" class="ln" marker-end="url(#c1)"/>
-
-<rect x="358" y="30" width="140" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="428" y="63" text-anchor="middle">Implement</text>
-<line x1="498" y1="58" x2="524" y2="58" class="ln" marker-end="url(#c1)"/>
-
-<rect x="525" y="30" width="140" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="595" y="63" text-anchor="middle">Verify</text>
-
-<path d="M595,86 C 595,112 428,112 428,86" class="ln" marker-end="url(#c1)"/>
-<text class="m" x="500" y="128" text-anchor="middle">If verification finds a problem, return to implementation</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">From exploration to verification: the typical flow of agentic coding</title><desc id="d">Four steps repeat: explore the codebase, plan, implement, and verify by running tests. If verification finds a problem, go back to implementation.</desc>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">Four steps of agentic coding</text>
+<rect x="20" y="56" width="150" height="104" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(95 98) scale(1)"><circle cx="-3" cy="-3" r="9" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 4l10 10" fill="none" stroke="#539bf5" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="95" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Explore</text>
+<path d="M175 108L196 108" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(205 108) rotate(0)"/>
+<rect x="210" y="56" width="150" height="104" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(285 98) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#b083f0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="285" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Plan</text>
+<path d="M365 108L386 108" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(395 108) rotate(0)"/>
+<rect x="400" y="56" width="150" height="104" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(475 98) scale(1)"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -4l6 5l-6 5M0 6h9" fill="none" stroke="#e0823d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="475" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Implement</text>
+<path d="M555 108L576 108" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(585 108) rotate(0)"/>
+<rect x="590" y="56" width="150" height="104" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(665 98) scale(1)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="665" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Verify</text>
+<path d="M665 164L665 198L475 198L475 175" stroke="#e5534b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e5534b" transform="translate(475 166) rotate(-90)"/>
+<g transform="translate(190 228) scale(0.7)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#e5534b"/></g>
+<text x="212" y="233" fill="#909dab" font-size="12.5" font-weight="500" text-anchor="start">If verification finds a problem, return to implementation</text>
 </svg>

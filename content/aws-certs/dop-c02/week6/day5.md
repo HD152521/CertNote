@@ -44,6 +44,8 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 >
 > **함정**: Lightsail Containers는 스펙트럼 맨 오른쪽처럼 보이지만 **Auto Scaling이 없다**. 트래픽이 변동하는 서비스에는 App Runner를 선택해야 한다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
+
 ---
 
 ## Week 6 핵심 비교 요약표
@@ -580,7 +582,7 @@ D) AWS Migration Hub — 마이그레이션 추적 대시보드
 - ECS: Rolling vs Blue/Green 파일 형식, Auto Scaling (Application Auto Scaling + Capacity Provider), ECS Exec
 - EKS: GitOps (ArgoCD/Flux), IRSA, Karpenter vs Cluster Autoscaler, argocd-image-updater
 - App Runner: Access Role vs Instance Role, VPC Connector (아웃바운드) vs Private Ingress (인바운드), MaxConcurrency 스케일
-- ECS Copilot: Manifest YAML → CloudFormation 자동 생성 (Infrastructure as Intent)
+- ECS Copilot(2026-06-12 지원 종료, AWS는 대체 솔루션 이전 권고): Manifest YAML → CloudFormation 자동 생성 (Infrastructure as Intent)
 - App2Container: 레거시 Java/.NET → ECS 컨테이너화 마이그레이션 도구
 - Lightsail Containers: Auto Scaling 없음 — 시험 함정
 

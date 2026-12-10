@@ -224,13 +224,13 @@ D) ASFF 버전이 낮아서
 
 **문제 4.** 운영자가 Security Hub 콘솔에서 특정 Finding을 직접 선택해 대응을 트리거하려 한다(파괴적 작업이라 사람 판단 필요). 올바른 구성과 그때 발행되는 EventBridge 이벤트 타입은?
 
-A) Automation Rule — `Security Hub Findings - Imported`
+A) Automation Rule 생성 → 조건 일치 Finding에 자동 적용 → `Security Hub Findings - Imported` 이벤트
 
-B) Custom Action 생성 → 운영자 선택 트리거 → `Security Hub Findings - Custom Action` 이벤트 → EventBridge → Lambda/SSM
+B) Custom Action 생성 → 운영자 선택 → `Security Hub Findings - Custom Action` 이벤트 → EventBridge
 
-C) Insight — `Security Hub Insight` 이벤트
+C) Insight 생성 → 저장된 쿼리로 Finding 그룹화 → `Security Hub Insight Results` 이벤트
 
-D) Standard 활성화 — `Compliance Change` 이벤트
+D) Standard 활성화 → 컴플라이언스 컨트롤 평가 → `Security Hub Findings - Imported` 이벤트
 
 **정답: B**
 

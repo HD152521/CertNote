@@ -1,32 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 294" width="760" height="294" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">조인 조건이 빠지면 행이 곱해진다</title>
-<desc id="d">EMP 14행 × DEPT 4행은 56행이고, 테이블 셋에 조건이 하나뿐이면 EMP-DEPT 로 이어진 14행이 SALGRADE 5행과 곱해져 70행이 된다.</desc>
-<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
-<defs><marker id="esiancountg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
-<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
-<text x="20" y="28" class="a fo">조인 조건 없음 — 카테시안 곱</text>
-<rect x="60" y="40" width="130" height="36" rx="6" class="k cb"/>
-<text x="125" y="62.375">EMP  14</text>
-<text x="215" y="64" class="fn" font-size="18">×</text>
-<rect x="240" y="40" width="130" height="36" rx="6" class="k cb"/>
-<text x="305" y="62.375">DEPT  4</text>
-<text x="395" y="64" class="fn" font-size="18">=</text>
-<rect x="420" y="40" width="190" height="36" rx="6" class="k co"/>
-<text x="515" y="62.375">56행  (14 × 4)</text>
-<text x="20" y="116" class="a fo">테이블 셋, 조건은 하나뿐</text>
-<rect x="60" y="130" width="110" height="36" rx="6" class="k cb"/>
-<text x="115" y="152.375">EMP  14</text>
-<line x1="170" y1="148" x2="250" y2="148" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
-<rect x="250" y="130" width="110" height="36" rx="6" class="k cb"/>
-<text x="305" y="152.375">DEPT  4</text>
-<text x="210" y="184" class="m" font-size="11.5">E.DEPTNO = D.DEPTNO</text>
-<text x="210" y="200" class="m" font-size="11.5">이어짐 → 14행</text>
-<text x="385" y="154" class="fn" font-size="18">×</text>
-<rect x="410" y="130" width="130" height="36" rx="6" class="k cb"/>
-<text x="475" y="152.375">SALGRADE  5</text>
-<text x="475" y="184" class="m fo" font-size="11.5">조건 없음</text>
-<text x="565" y="154" class="fn" font-size="18">=</text>
-<rect x="590" y="130" width="150" height="36" rx="6" class="k co"/>
-<text x="665" y="152.375">70행  (14 × 5)</text>
-<text x="380" y="234" class="fg">테이블 N 개를 모두 이으려면 조인 조건이 N-1 개 이상 필요하다</text>
+<desc id="d">조인 조건이 없으면 EMP 14행 × DEPT 4행 = 56행의 카테시안 곱이 된다. 테이블 셋에 조건이 하나뿐이면 EMP·DEPT 조인 결과 14행이 SALGRADE 5행과 곱해져 70행이 된다.</desc>
+<defs><marker id="m57ab5a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57ab5a"/></marker><marker id="m57ab5as" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#57ab5a"/></marker></defs>
+<rect x="1" y="1" width="758" height="292" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="30" width="720" height="112" rx="8" fill="#e5534b" fill-opacity="0.05" stroke="#e5534b" stroke-opacity="0.5" stroke-width="1"/>
+<text x="36" y="52" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="start">조인 조건 없음 — 카테시안 곱</text>
+<rect x="100" y="68" width="48" height="44" rx="4" fill="#2d333b" fill-opacity="1" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="101" y="69" width="46" height="10" rx="3" fill="#539bf5" fill-opacity=".3"/>
+<line x1="100" y1="79" x2="148" y2="79" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="100" y1="90" x2="148" y2="90" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="100" y1="101" x2="148" y2="101" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="116" y1="68" x2="116" y2="112" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="132" y1="68" x2="132" y2="112" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="124" y="130" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">EMP  14</text>
+<text x="190" y="96" fill="#909dab" font-size="22" font-weight="500" text-anchor="middle">×</text>
+<rect x="236" y="68" width="48" height="44" rx="4" fill="#2d333b" fill-opacity="1" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="237" y="69" width="46" height="10" rx="3" fill="#e0823d" fill-opacity=".3"/>
+<line x1="236" y1="79" x2="284" y2="79" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="236" y1="90" x2="284" y2="90" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="236" y1="101" x2="284" y2="101" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="252" y1="68" x2="252" y2="112" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="268" y1="68" x2="268" y2="112" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="260" y="130" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">DEPT  4</text>
+<text x="326" y="96" fill="#909dab" font-size="22" font-weight="500" text-anchor="middle">=</text>
+<path d="M386 66h10v10h-10zM398 66h10v10h-10zM410 66h10v10h-10zM422 66h10v10h-10zM434 66h10v10h-10zM446 66h10v10h-10zM458 66h10v10h-10zM470 66h10v10h-10zM482 66h10v10h-10zM494 66h10v10h-10zM506 66h10v10h-10zM518 66h10v10h-10zM530 66h10v10h-10zM542 66h10v10h-10zM386 78h10v10h-10zM398 78h10v10h-10zM410 78h10v10h-10zM422 78h10v10h-10zM434 78h10v10h-10zM446 78h10v10h-10zM458 78h10v10h-10zM470 78h10v10h-10zM482 78h10v10h-10zM494 78h10v10h-10zM506 78h10v10h-10zM518 78h10v10h-10zM530 78h10v10h-10zM542 78h10v10h-10zM386 90h10v10h-10zM398 90h10v10h-10zM410 90h10v10h-10zM422 90h10v10h-10zM434 90h10v10h-10zM446 90h10v10h-10zM458 90h10v10h-10zM470 90h10v10h-10zM482 90h10v10h-10zM494 90h10v10h-10zM506 90h10v10h-10zM518 90h10v10h-10zM530 90h10v10h-10zM542 90h10v10h-10zM386 102h10v10h-10zM398 102h10v10h-10zM410 102h10v10h-10zM422 102h10v10h-10zM434 102h10v10h-10zM446 102h10v10h-10zM458 102h10v10h-10zM470 102h10v10h-10zM482 102h10v10h-10zM494 102h10v10h-10zM506 102h10v10h-10zM518 102h10v10h-10zM530 102h10v10h-10zM542 102h10v10h-10z" fill="#e5534b" fill-opacity=".75"/>
+<text x="469" y="132" fill="#e5534b" font-size="12" font-weight="700" text-anchor="middle">56행  (14 × 4)</text>
+<rect x="20" y="150" width="720" height="128" rx="8" fill="#e0823d" fill-opacity="0.05" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1"/>
+<text x="36" y="172" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="start">테이블 셋, 조건은 하나뿐</text>
+<rect x="50" y="186" width="48" height="44" rx="4" fill="#2d333b" fill-opacity="1" stroke="#539bf5" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="51" y="187" width="46" height="10" rx="3" fill="#539bf5" fill-opacity=".3"/>
+<line x1="50" y1="197" x2="98" y2="197" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="50" y1="208" x2="98" y2="208" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="50" y1="219" x2="98" y2="219" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="66" y1="186" x2="66" y2="230" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="82" y1="186" x2="82" y2="230" stroke="#539bf5" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="74" y="248" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">EMP  14</text>
+<line x1="106" y1="208" x2="222" y2="208" stroke="#57ab5a" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round" marker-end="url(#m57ab5a)" marker-start="url(#m57ab5as)"/>
+<text x="164" y="200" fill="#57ab5a" font-size="9" font-weight="500" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">E.DEPTNO = D.DEPTNO</text>
+<rect x="230" y="186" width="48" height="44" rx="4" fill="#2d333b" fill-opacity="1" stroke="#e0823d" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="231" y="187" width="46" height="10" rx="3" fill="#e0823d" fill-opacity=".3"/>
+<line x1="230" y1="197" x2="278" y2="197" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="230" y1="208" x2="278" y2="208" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="230" y1="219" x2="278" y2="219" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="246" y1="186" x2="246" y2="230" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="262" y1="186" x2="262" y2="230" stroke="#e0823d" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="254" y="248" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">DEPT  4</text>
+<text x="164" y="228" fill="#57ab5a" font-size="10.5" font-weight="500" text-anchor="middle">이어짐 → 14행</text>
+<text x="318" y="212" fill="#909dab" font-size="22" font-weight="500" text-anchor="middle">×</text>
+<rect x="350" y="186" width="48" height="44" rx="4" fill="#2d333b" fill-opacity="1" stroke="#b083f0" stroke-opacity="0.9" stroke-width="1.6"/>
+<rect x="351" y="187" width="46" height="10" rx="3" fill="#b083f0" fill-opacity=".3"/>
+<line x1="350" y1="197" x2="398" y2="197" stroke="#b083f0" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="350" y1="208" x2="398" y2="208" stroke="#b083f0" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="350" y1="219" x2="398" y2="219" stroke="#b083f0" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="366" y1="186" x2="366" y2="230" stroke="#b083f0" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<line x1="382" y1="186" x2="382" y2="230" stroke="#b083f0" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round"/>
+<text x="374" y="248" fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">SALGRADE  5</text>
+<text x="374" y="264" fill="#e5534b" font-size="10.5" font-weight="500" text-anchor="middle">조건 없음</text>
+<text x="446" y="212" fill="#909dab" font-size="22" font-weight="500" text-anchor="middle">=</text>
+<path d="M490 180h10v10h-10zM502 180h10v10h-10zM514 180h10v10h-10zM526 180h10v10h-10zM538 180h10v10h-10zM550 180h10v10h-10zM562 180h10v10h-10zM574 180h10v10h-10zM586 180h10v10h-10zM598 180h10v10h-10zM610 180h10v10h-10zM622 180h10v10h-10zM634 180h10v10h-10zM646 180h10v10h-10zM490 192h10v10h-10zM502 192h10v10h-10zM514 192h10v10h-10zM526 192h10v10h-10zM538 192h10v10h-10zM550 192h10v10h-10zM562 192h10v10h-10zM574 192h10v10h-10zM586 192h10v10h-10zM598 192h10v10h-10zM610 192h10v10h-10zM622 192h10v10h-10zM634 192h10v10h-10zM646 192h10v10h-10zM490 204h10v10h-10zM502 204h10v10h-10zM514 204h10v10h-10zM526 204h10v10h-10zM538 204h10v10h-10zM550 204h10v10h-10zM562 204h10v10h-10zM574 204h10v10h-10zM586 204h10v10h-10zM598 204h10v10h-10zM610 204h10v10h-10zM622 204h10v10h-10zM634 204h10v10h-10zM646 204h10v10h-10zM490 216h10v10h-10zM502 216h10v10h-10zM514 216h10v10h-10zM526 216h10v10h-10zM538 216h10v10h-10zM550 216h10v10h-10zM562 216h10v10h-10zM574 216h10v10h-10zM586 216h10v10h-10zM598 216h10v10h-10zM610 216h10v10h-10zM622 216h10v10h-10zM634 216h10v10h-10zM646 216h10v10h-10zM490 228h10v10h-10zM502 228h10v10h-10zM514 228h10v10h-10zM526 228h10v10h-10zM538 228h10v10h-10zM550 228h10v10h-10zM562 228h10v10h-10zM574 228h10v10h-10zM586 228h10v10h-10zM598 228h10v10h-10zM610 228h10v10h-10zM622 228h10v10h-10zM634 228h10v10h-10zM646 228h10v10h-10z" fill="#e5534b" fill-opacity=".75"/>
+<text x="573" y="264" fill="#e5534b" font-size="12" font-weight="700" text-anchor="middle">70행  (14 × 5)</text>
 </svg>
