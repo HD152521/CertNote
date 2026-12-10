@@ -3,7 +3,7 @@
 ## 📌 Key Takeaways
 
 - An MCP connection uses one of two transports: local **stdio** (connects a process on the same machine directly through standard input/output) or remote **streamable HTTP** (connects to a server across the network over HTTP).
-- A connection always begins with an **initialization exchange** — the client and server first announce what they support (their capabilities), and only then can tools and resources be used.
+- The 2026-07-28 specification has **no negotiation handshake** — every request carries the protocol version and client capabilities in `_meta`, and the server accepts or rejects each request independently. The `initialize` exchange belongs to the **legacy** revisions (2025-11-25 and earlier).
 - Long-running work can report intermediate status with **progress** notifications and can be stopped with **cancellation** when needed.
 - This day is advanced. On the beginner path you can skip this day and the next (F23) and go to F24 — F24 and the synthesis day (F61) were written to be solvable without them.
 
@@ -20,14 +20,19 @@
 
 - Local stdio is simple to install and distribute, but it works only on that machine. Remote HTTP is operated once, centrally, and many clients can share it, but authentication (covered in F23) becomes more important.
 
-## A Connection Always Starts with Initialization
+## Every Request Carries Its Version: There Is No Negotiation Handshake
 
-![Flow in which the client sends an initialize request and the server replies with its capabilities, and only then can tools be called](/diagrams/en/ccar-f-w5-mcp-lifecycle.svg)
+- In the 2026-07-28 specification (**modern**), there is no separate `initialize` exchange to open a connection. Every request declares its protocol version in `_meta` (on HTTP, also in the `MCP-Protocol-Version` header), and the server accepts or rejects each request independently.
+- If the server does not support that version, it replies with an `UnsupportedProtocolVersionError` listing the versions it does support, and the client retries with a mutually supported one. That is the whole of "negotiation" — a per-request accept or reject, not an up-front agreement step.
+- Servers MUST implement `server/discover`. Clients MAY call it to learn the supported versions up front, but are not required to — they can send any request inline and handle the error.
+- Optional features (extensions) are still negotiated through capabilities: client capabilities travel in the request `_meta`, and server capabilities are returned in the `server/discover` result.
 
-- The client first announces "these are the protocol versions and features I support."
-- The server replies "these are the tools, resources, and prompts I provide" — this exchange is called **capability negotiation**.
-- Only after negotiation do actual tool calls and resource lookups begin. Calling a tool before negotiation is an error.
-- When the connection ends, there is also a procedure in which both sides signal shutdown — different from an abrupt disconnect.
+### Legacy: the initialize handshake
+
+![Legacy (2025-11-25 and earlier) flow: the client sends an initialize request and the server replies with its capabilities, and only then can tools be called](/diagrams/en/ccar-f-w5-mcp-lifecycle.svg)
+
+- The figure above shows the **legacy** (2025-11-25 and earlier) flow. The client announces its protocol version and features with `initialize`, the server replies with its tool, resource, and prompt capabilities, and only then do tool calls begin within the opened session.
+- A server that supports both eras (dual-era) chooses its behavior by how the client opens: a request carrying modern `_meta`, or an `initialize` request. A modern client cannot connect to a legacy-only server.
 
 ## Long-Running Work: Progress and Cancellation
 
@@ -37,15 +42,16 @@
 
 ## Different Versions, Different Structure
 
-> ⚠️ **Trap**: The MCP specification is versioned by date. This text is written against the **2026-07-28 version** (verified 2026-12-03). Earlier versions (for example, the 2025-11-25 version) may organize the lifecycle and initialization documents in different places altogether. When you need specific fields or message formats, don't memorize them — open the **specification text for the version you are using** and check directly. With a different version, the answer to the same question can differ.
+> ⚠️ **Trap**: The MCP specification is versioned by date. This text is written against the **2026-07-28 version** (verified 2026-12-03). Earlier versions (for example, the 2025-11-25 version) have a different lifecycle structure altogether, such as opening a session with the `initialize` handshake. When you need specific fields or message formats, don't memorize them — open the **specification text for the version you are using** and check directly. With a different version, the answer to the same question can differ.
 
 ## 📖 Glossary
 
 - **Transport**: The communication method by which client and server exchange messages. MCP uses stdio and streamable HTTP.
 - **stdio**: A local transport that exchanges messages over standard input and standard output.
 - **streamable HTTP**: A remote transport that exchanges messages over HTTP. The server can stream to the client.
-- **initialize**: The exchange at the start of a connection in which client and server first announce the versions and features they support.
-- **Capability negotiation**: The procedure during initialization of matching "what each side supports."
+- **initialize**: In legacy (2025-11-25 and earlier) revisions, the exchange at the start of a connection in which client and server first announce the versions and features they support. It does not exist in the 2026-07-28 specification.
+- **`_meta`**: In the modern revision, the metadata field in which every request carries the protocol version and client capabilities.
+- **`server/discover`**: A request that reports the server's supported versions and capabilities. Servers must implement it; clients may call it optionally.
 - **Progress**: An optional notification that reports the intermediate status of long-running work.
 - **Cancellation**: A signal by which the client stops work that is no longer needed.
 
@@ -56,19 +62,19 @@
 A) streamable HTTP, so multiple users can access it  
 B) stdio, connecting directly as a process on the same machine  
 C) The transport doesn't matter; any choice gives the same result  
-D) Skip the initialization step and call tools immediately  
+D) Remote HTTP is always simpler to install and operate than local stdio  
 
 **Answer: B**  
-Explanation: If it always runs on the same machine as the client and needs no external exposure, stdio, which connects directly over standard input/output, is simpler to install and operate. HTTP suits remote and shared situations, and initialization is a step that cannot be skipped on any transport.
+Explanation: If it always runs on the same machine as the client and needs no external exposure, stdio, which connects directly over standard input/output, is simpler to install and operate. HTTP suits remote and shared situations and puts more weight on authentication.
 
 ---
 
-**Question 2.** Right after an MCP client connected to a server, and before capability negotiation had finished, it called a tool immediately. Which description of this situation is most accurate?
+**Question 2.** An MCP client following the 2026-07-28 specification (modern) calls a tool from its very first request, without any separate `initialize` exchange. Which description of this situation is most accurate?
 
-A) It works normally — negotiation is optional  
-B) It is an error — the call was made before it was agreed which tools the server supports  
-C) The server automatically skips negotiation and handles it  
-D) It is a problem only when the transport is stdio  
+A) It is an error — an initialization exchange that opens a session must come first  
+B) It can be perfectly valid — every request carries the protocol version and capabilities in `_meta`, and the server accepts or rejects each request  
+C) The server automatically performs initialization on the client's behalf  
+D) It is possible only when the transport is stdio  
 
 **Answer: B**  
-Explanation: Initialization and capability negotiation are required steps on every MCP connection. If a tool is called before negotiation finishes, it has not even been confirmed that the server supports that tool, so it is treated as an error. It has nothing to do with the transport.
+Explanation: The 2026-07-28 specification has no negotiation handshake. The version is declared on every request, and if the server does not support it, it returns an `UnsupportedProtocolVersionError` listing the supported versions so the client can retry. Calling `server/discover` is optional for the client too. Opening a session with `initialize` is the way of the legacy revisions (2025-11-25 and earlier), and it has nothing to do with the transport.
