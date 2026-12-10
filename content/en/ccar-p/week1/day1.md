@@ -44,6 +44,8 @@
 - **Operations team**: Who fixes it when it breaks? What must be revalidated when the model changes?
 - If you gather the four roles' questions all at once during requirements collection, there are fewer reversals mid-design like "but the security team says this isn't allowed."
 
+![Gathering the questions of security, finance, business users and operations in one requirements pass reduces mid-design reversals](/diagrams/en/ccar-p-w1-d1-stakeholder-intake.svg)
+
 ## Why Start with This Map
 
 - In both the exam and in practice, you need to be able to first sort out "which domain's judgment is this scenario?" This map is that classification standard.

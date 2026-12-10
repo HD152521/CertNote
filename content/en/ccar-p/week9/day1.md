@@ -37,6 +37,8 @@ Where the same content belongs is decided by "who can change it" and "how often 
 
 > ⚠️ **Trap**: A skill is not a "settings file" but "instructions the model reads and follows as written". If you distribute without review, you take on the same kind of risk as prompt injection (spreading unintended behavior across the whole organization).
 
+![Before a skill is rolled out, review its permission scope, external calls, author trust and update path](/diagrams/en/ccar-p-w9-d1-skill-review-gate.svg)
+
 ## Bundling and Distributing as Plugins
 
 - A plugin is a unit that packages several skills, hooks, and MCP server connection settings into one bundle for distribution.

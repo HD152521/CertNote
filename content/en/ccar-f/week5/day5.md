@@ -53,6 +53,8 @@
 | Eager loading | Fill in all the information that might be needed up front | The information used every time is small and predictable |
 | Progressive disclosure (just-in-time) | Give only the essential summary first, and have the model look up more with tools if needed | The reference material is large or differs each time |
 
+![Up-front loading fills the window in advance; progressive disclosure gives a summary first and looks up more with a tool](/diagrams/en/ccar-f-w5-d5-load-modes.svg)
+
 - When searching for relevant information, **hybrid search**, which mixes keyword search and semantic search, can help reduce omissions more than using either one alone.
 
 ## 🧪 Hands-on
