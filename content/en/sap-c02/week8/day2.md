@@ -260,6 +260,34 @@ Added in 2021, Workflow Studio creates workflows via drag-and-drop and auto-gene
 
 For large workflows, directly writing ASL JSON and managing with CDK/Terraform is standard. Hybrid workflow of visual generation in Workflow Studio then export → commit to code base is common.
 
+## Lambda Durable Functions — Long-Running Workflows Written as Code (New in SAP-C03)
+
+**Definition**: Lambda durable functions let you build resilient multi-step applications and AI workflows that can run for up to one year. They are regular Lambda functions with a **checkpoint and replay** mechanism: after an interruption the code runs again from the beginning but skips completed work by using stored results. The official comparison page added "design multi-step workflows that have durable execution patterns (for example, AWS Step Functions, durable Lambda functions)" to Task 1.1.
+
+**Key building blocks**
+- **Durable operations**: a step is a unit of business logic with built-in retries and progress tracking. A wait suspends execution without compute charges, which suits human-in-the-loop flows and polling external dependencies
+- The durable execution SDK (JavaScript, TypeScript, Python, Java, Go, Rust, C#) wraps the handler and provides a DurableContext
+- Scenarios: coordinating payments, inventory, and shipping; AI workflows (chaining model calls, human feedback); approval processes that span days or weeks
+
+**Choosing against Step Functions**
+
+| Situation | Choice |
+|---|---|
+| Written in a standard programming language, most logic inside Lambda, workflow tightly coupled with business logic | durable functions |
+| Many AWS services joined by native integrations, visual design and review by non-technical stakeholders, zero maintenance | Step Functions |
+| Both together | durable functions for application logic, Step Functions for the higher-level workflow across many services |
+
+**Determinism rules**: on replay the handler runs from the top again, so code outside steps must be a pure function of the inputs and the results of completed operations. The current time, UUIDs, random numbers, and HTTP, database, or AWS SDK calls must all run inside a step so the result is fixed in a checkpoint. If a branch depends on a non-deterministic value, replay can take a different path and the execution fails with `NonDeterministicExecutionError`. Writing to outer variables from inside a step also fails because the step body is skipped on replay, so pass data through the step's return value.
+
+**Step semantics**: the default is **at-least-once**, so an interrupted step can run again on replay and is safe only for idempotent work. A call with an external side effect such as charging a card uses **at-most-once**, which applies per retry attempt, so to run it once end to end combine it with a no-retry strategy. For an external service that accepts an idempotency key, generate the key **inside a step** once and pass it to every attempt.
+
+**Operations**: attach a dead-letter queue (DLQ) when invoking asynchronously. Lambda does not automatically retry a failed durable execution, and when it reaches a terminal state (FAILED, STOPPED, TIMED_OUT) the original event goes to the DLQ. Renaming a step or changing its behavior while executions are in progress breaks resumption, so pin code versions with versions and aliases.
+
+**Traps**
+- No compute charges accrue during a wait. The old rule of thumb that Lambda is unsuited to long waits does not apply to durable functions
+- Durable functions are not a replacement for Step Functions. If orchestrating many AWS services or visual design is the core need, choose Step Functions
+- Using time, randomness, or external calls directly outside a step breaks replay
+
 ## Summary
 
 Step Functions is not a simple "Lambda call chain". It provides as managed service patterns like distributed system persistent state machines, Saga compensation transactions, external callback waiting, and large-scale parallel processing. In tests, mapping scenario keywords like this works almost always:
@@ -357,6 +385,55 @@ D) Polling Lambda
 
 **Answer: B**
 Explanation: `arn:aws:states:::ecs:runTask.sync` means Step Functions polls on behalf until ECS Task completes. Internally EventBridge receives ECS Task State Change events and notifies Step Functions. IAM Role needs `iam:PassRole` + `events:PutTargets`/`events:PutRule`. A only starts Task, doesn't wait. C for external callbacks. D unmanaged polling, operational burden. Pitfall: ".sync not working" scenarios 99% are missing IAM permissions. Additional: EMR Step, Glue Job, SageMaker Training/Transform follow same pattern.
+
+---
+
+**Question 8.** In a Lambda-centric application written in Python, an order approval flow must wait up to several days for an external person to approve. The team wants to write the flow as ordinary code rather than in a visual workflow tool, and does not want to pay for compute while waiting. Which design fits best?
+
+A) Wait with sleep inside the function and keep the invocation open for a long time
+B) Wait for the approval in a worker process running continuously on an EC2 instance
+C) Increase the SQS visibility timeout and poll by reprocessing the message repeatedly
+D) Suspend execution with the wait operation of Lambda durable functions and resume after approval
+
+**Answer: D**
+Explanation: Durable functions can run for up to one year, and a wait operation suspends execution without compute charges, which suits human-in-the-loop flows. It also fits the requirement to write the flow as code. Sleeping inside a function keeps accruing charges for the invocation time and hits execution time limits. A permanent EC2 worker adds server operations and idle cost. SQS polling means building state retention and resume logic yourself. Trap: "written as code plus long wait plus no charge while waiting" means durable functions.
+
+---
+
+**Question 9.** You must build a business process that calls more than 10 AWS services (Glue, ECS, SNS, DynamoDB, and others) in sequence. Non-developer stakeholders must review the flow visually, and there must be no maintenance burden such as runtime patching. Which service fits best?
+
+A) Lambda durable functions
+B) AWS Step Functions
+C) A chain of EventBridge rules
+D) A chain of Lambda functions
+
+**Answer: B**
+Explanation: Step Functions fits because it offers visual workflow representation, native integrations with many AWS services, and a fully managed service with no patching. Durable functions suit Lambda-centric applications and workflows tightly coupled with business logic, and they are managed within the Lambda environment. Event rule chains and function chains require you to build workflow state tracking and visualization yourself.
+
+---
+
+**Question 10.** One step of a durable function calls an external payment API to charge a card. If the Lambda sandbox dies mid-call, the step could run again on replay. Which design best prevents a double charge?
+
+A) Generate an idempotency key once inside a step and pass it to the payment call, and apply at-most-once semantics with a no-retry strategy to the charge step
+B) Generate a UUID at the top of the handler to use as the idempotency key and leave the default at-least-once semantics
+C) Run the payment call in ordinary code outside a step so replay avoids it
+D) Increase the step retry count and add compensation logic that refunds when a duplicate charge occurs
+
+**Answer: A**
+Explanation: The default step semantics is at-least-once, so an interrupted step can run again on replay. A call with an external side effect uses at-most-once, combined with a no-retry strategy to get close to once end to end. The idempotency key must be generated inside a step so the value does not change on replay. A UUID made at the top of the handler differs on every replay and defeats deduplication. Running the payment outside a step calls it again on every replay. More retries raise the duplicate risk.
+
+---
+
+**Question 11.** Which TWO statements about Lambda durable functions are correct?
+
+A) All code inside a step runs again on every replay and is always recomputed
+B) Lambda automatically retries failed durable executions on asynchronous invocation, so a DLQ is unnecessary
+C) Code outside steps runs again on every replay, so it must be deterministic and produce the same values
+D) A durable function invoked asynchronously should have a DLQ to preserve the original event of executions that finally fail
+E) Renaming a step while executions are in progress maps the saved state to the new name automatically
+
+**Answer: C, D**
+Explanation: On replay, completed steps return their checkpointed results while code outside steps runs again every time, so it must be deterministic. Lambda does not automatically retry failed durable executions, so asynchronous invocations should have a DLQ that preserves the original event for FAILED, STOPPED, and TIMED_OUT executions. A completed step body is skipped on replay. Renaming a step breaks matching with the saved state and can make resumption fail.
 
 ---
 

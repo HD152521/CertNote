@@ -115,9 +115,9 @@ During the **2021 US-EAST-1 major outage**, IAM and some global services depende
 
 ## Summary
 
-Domain 1 asks about **integrated governance across enterprise multi-account + multi-VPC + hybrid**. Key insights: (1) the account is the strongest isolation boundary (a physical embodiment of NIST's separation of duties); an SCP does not grant permissions but puts a ceiling over them, and blocks even root; (2) networking is graph complexity: Peering is N² and non-transitive, TGW is O(N) transitive + multi-route-table isolation, and DX failover is BGP+BFD; (3) integrated security is a delegated administrator + auto-enroll of new accounts; (4) for hybrid, Outposts if data residency applies, and bandwidth math decides Snow vs DataSync. Drilling the scenario keyword → direct answer mapping into your head is the fastest way to prepare.
+Organizational complexity design (old C02 Domain 1, spread across C03 Domains 1, 2, and 5) asks about **integrated governance across enterprise multi-account + multi-VPC + hybrid**. Key insights: (1) the account is the strongest isolation boundary (a physical embodiment of NIST's separation of duties); an SCP does not grant permissions but puts a ceiling over them, and blocks even root; (2) networking is graph complexity: Peering is N² and non-transitive, TGW is O(N) transitive + multi-route-table isolation, and DX failover is BGP+BFD; (3) integrated security is a delegated administrator + auto-enroll of new accounts; (4) for hybrid, Outposts if data residency applies, and bandwidth math decides Snow vs DataSync. Drilling the scenario keyword → direct answer mapping into your head is the fastest way to prepare.
 
-Tomorrow (Day 77) we organize Domain 2, Design for New Solutions, in depth through CAP/PACELC and the internal workings of event architectures.
+Tomorrow (Day 77) we organize Design for New Solutions (old C02 Domain 2) in depth through CAP/PACELC and the internal workings of event architectures.
 
 ---
 

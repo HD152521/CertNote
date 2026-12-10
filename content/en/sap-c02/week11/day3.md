@@ -92,6 +92,34 @@ Config and CloudTrail are fundamentally different in "what they record." **Confi
 
 ![Integrated SOC: findings flow into Security Hub, then Detective, EventBridge and Audit Manager handle investigation, response and evidence, on top of Config and CloudTrail data](/diagrams/en/sap-c02-w11-soc-architecture.svg)
 
+## Amazon Security Lake — Normalizing Security Logs to OCSF in Your Own S3 (New in SAP-C03)
+
+**Definition**: Amazon Security Lake is a fully managed security data lake service that automatically centralizes security data from AWS environments, SaaS providers, on premises, other cloud, and third-party sources into a purpose-built data lake in your own account. The data lives in Amazon S3 buckets and you keep ownership. Ingested data is converted to Apache Parquet and to a standard open-source schema called the **Open Cybersecurity Schema Framework (OCSF)**. It is a newly added service on the official comparison page.
+
+**Native AWS sources**: CloudTrail management events and data events (S3, Lambda), EKS audit logs, Route 53 Resolver query logs, Security Hub findings, VPC Flow Logs, and WAFv2 logs. You can add custom sources as well.
+
+**Two subscriber access types**
+
+| Type | Behavior |
+|---|---|
+| Data access | The subscriber is notified of new objects as they are written to S3. By default through an HTTPS endpoint the subscriber provides, alternatively by polling an SQS queue |
+| Query access | The subscriber queries Lake Formation tables directly with services such as Athena |
+
+**Multi-account and multi-Region**: you can enable it centrally across accounts and Regions. Each Region stores its data in its own S3 bucket, and a **rollup Region** consolidates data from several contributing Regions into one, which helps meet data residency requirements. You also configure retention and storage class transitions (tiering).
+
+**Exam scenario**: CloudTrail, VPC Flow Logs, and Route 53 query logs from dozens of accounts pile up in their own formats, making SIEM integration and analysis hard. To collect them in one normalized schema and give the external SIEM notifications of new data while analysts query with Athena, use Security Lake.
+
+**Selection criteria**
+- Security logs from many sources, accounts, and Regions must be gathered in **one schema (OCSF)** so several tools can consume them in parallel: Security Lake
+- An external tool must receive data as it arrives: a data access subscriber. Analysts must query with SQL: a query access subscriber
+- Logs from several Regions must be consolidated into one Region: a rollup Region
+
+**Traps**
+- Subscriber access is granted per source, and a subscriber can have at most 10 sources
+- A subscriber sees data for the Region where it was created. To see data from several Regions, configure a rollup Region
+- Security Lake is not a detection service. It is a storage and normalization layer that takes findings produced by GuardDuty or Security Hub as a source
+- Security Lake does not support Amazon S3 Select
+
 ## Summary
 
 Integrated monitoring has three tenses: "present, past, proof." **Security Hub** checks the **present** security posture against standards (CIS, PCI, NIST) and consolidates all findings into ASFF, **Detective** traces **past** incidents with a graph to investigate the root cause, and **Audit Manager** automatically collects the evidence that **proves** compliance. The data foundation of all of them is Config (configuration evaluation) and CloudTrail (API logs), and many of Security Hub's standards checks are implemented as Config Rules.
@@ -189,3 +217,52 @@ D) A CloudWatch Metric alarm
 
 **Answer: B**
 Explanation: Security Hub findings are normalized to ASFF and flow to EventBridge, and an EventBridge Rule sends them to Kinesis Data Firehose or Lambda to deliver them to the SIEM in real time. Because of the single ASFF schema, SIEM parsing is consistent. A (nightly batch) is not real time and has a large operational burden. C (Config snapshot) is a configuration snapshot, not a security finding stream. D (Metric alarm) is a threshold notification, not a transfer of all findings. Trap: "real-time finding delivery to a SIEM" is EventBridge-based streaming.
+
+---
+
+**Question 7.** An organization keeps CloudTrail, VPC Flow Logs, and Route 53 Resolver query logs from dozens of accounts in different formats. It wants to normalize them into one standard schema in its own S3 and make them usable by both an external SIEM and analysts. Which approach has the lowest operational burden?
+
+A) Transform logs with Lambda in each account, load them into a central S3 bucket, and build a catalog with Glue crawlers
+B) Create CloudTrail Lake event data stores in every account and put the other log sources there too
+C) Enable Amazon Security Lake across the organization and provide data normalized to OCSF to subscribers
+D) Convert all logs into findings in a Security Hub aggregation account and collect them there
+
+**Answer: C**
+Explanation: Security Lake automatically collects native sources (CloudTrail, VPC Flow Logs, Route 53 Resolver query logs, and others) from many accounts, converts them to Parquet and the OCSF schema, stores them in customer-owned S3, and serves subscribers. A hand-built Lambda pipeline takes on both schema design and maintenance. CloudTrail Lake is a store centered on CloudTrail events and does not fit the goal of unifying these varied sources into one standard schema. Security Hub aggregates findings and is not a raw log store. Trap: "many log sources plus a standard schema plus your own S3" is the definition of Security Lake.
+
+---
+
+**Question 8.** In an organization using Security Lake, an external SIEM product must process new logs as soon as they arrive. Which subscriber setup fits best?
+
+A) Create a query access subscriber and have the SIEM query periodically with Athena
+B) Create a data access subscriber and receive new object notifications through an HTTPS endpoint or an SQS queue
+C) Attach all sources to one subscriber and grant the SIEM account read permission through an S3 bucket policy
+D) Designate a rollup Region so the SIEM scans the source Region buckets directly
+
+**Answer: B**
+Explanation: A data access subscriber is notified of new objects as they are written to S3, by default through an HTTPS endpoint the subscriber provides, or by polling an SQS queue. Query access means querying Lake Formation tables with services such as Athena, which is far from immediate processing. Opening S3 bucket policies by hand bypasses the managed model in which Security Lake creates and exchanges per-subscriber credentials. A rollup Region is a Region consolidation feature unrelated to notifications.
+
+---
+
+**Question 9.** A European regulation requires security logs to be consolidated into one Region. The logs are generated in several European Regions. How does Security Lake meet this?
+
+A) Run a separate Security Lake in each Region and have subscribers query each Region separately
+B) Copy every Region bucket directly with S3 cross-Region replication
+C) Select data from several Regions at once when creating a subscriber
+D) Treat the Regions to consolidate as contributing Regions and designate one Region as the rollup Region
+
+**Answer: D**
+Explanation: The documentation describes a rollup Region as consolidating security logs and events from multiple Regions and helping meet data residency requirements. A subscriber can access only source data in the Region where it was created, so seeing multi-Region data requires a rollup Region. Running per-Region lakes does not consolidate the data. Direct replication steps outside the configuration Security Lake manages.
+
+---
+
+**Question 10.** Which TWO statements about Amazon Security Lake are correct?
+
+A) Collected data is converted to Apache Parquet and the OCSF schema and stored in S3
+B) Data is stored in buckets of an AWS-owned account that customers cannot access directly
+C) A subscriber can have an unlimited number of sources
+D) It performs threat detection itself and generates findings
+E) Access can be granted to subscribers per source, with at most 10 sources per subscriber
+
+**Answer: A, E**
+Explanation: Data from native sources is converted to Parquet and OCSF and stored in S3 in the customer account, and subscriber access is granted per source with at most 10 sources per subscriber. Ownership stays with the customer. The service is a collection, normalization, and subscription layer; detection belongs to services such as GuardDuty.

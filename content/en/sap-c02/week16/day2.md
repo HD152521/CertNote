@@ -111,9 +111,9 @@ Caching is a lever that improves availability, performance, and cost at the same
 
 ## Summary
 
-The essence of Domain 2 is **simultaneous optimization of the 5 axes (availability, performance, security, cost, operations)**. Key insights: (1) compute is an abstraction ladder - pick the most managed option that meets the requirements, (2) for data, read consistency vs availability and latency through CAP/PACELC - global + eventual is DynamoDB, strong consistency + transactions is Aurora, (3) events are tools that break coupling - At-Least-Once with idempotent consumption is the default, multiple consumers and replay is Kinesis, isolated fan-out is SNS→SQS, (4) availability is a ladder of isolation boundaries - the minimum boundary that fits the required RTO/RPO. If several choices look like the same answer, pick **the one with the lower operational burden that meets the requirements precisely**.
+The essence of Design for New Solutions (old C02 Domain 2, spread across C03 Domains 1, 3, and 5) is **simultaneous optimization of the 5 axes (availability, performance, security, cost, operations)**. Key insights: (1) compute is an abstraction ladder - pick the most managed option that meets the requirements, (2) for data, read consistency vs availability and latency through CAP/PACELC - global + eventual is DynamoDB, strong consistency + transactions is Aurora, (3) events are tools that break coupling - At-Least-Once with idempotent consumption is the default, multiple consumers and replay is Kinesis, isolated fan-out is SNS→SQS, (4) availability is a ladder of isolation boundaries - the minimum boundary that fits the required RTO/RPO. If several choices look like the same answer, pick **the one with the lower operational burden that meets the requirements precisely**.
 
-Tomorrow (Day 78) we go deep on Domain 3, migration and modernization, with the 7R decision tree and the internals of the tools.
+Tomorrow (Day 78) we go deep on migration and modernization (old C02 Domain 4), with the 7R decision tree and the internals of the tools.
 
 ---
 

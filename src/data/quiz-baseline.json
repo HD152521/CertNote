@@ -18154,8 +18154,8 @@
     }
   },
   "content/aws-certs/sap-c02/week10/day2.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -18180,6 +18180,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B, D",
+        "choices": 5
       }
     }
   },
@@ -18374,8 +18390,8 @@
     }
   },
   "content/aws-certs/sap-c02/week11/day3.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -18400,6 +18416,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, E",
+        "choices": 5
       }
     }
   },
@@ -18712,8 +18744,8 @@
     }
   },
   "content/aws-certs/sap-c02/week13/day2.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -18738,6 +18770,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, B",
+        "choices": 5
       }
     }
   },
@@ -19460,8 +19508,8 @@
     }
   },
   "content/aws-certs/sap-c02/week1/day2.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "C",
@@ -19490,6 +19538,22 @@
       "7": {
         "answer": "B",
         "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      },
+      "11": {
+        "answer": "C, E",
+        "choices": 5
       }
     }
   },
@@ -19902,8 +19966,8 @@
     }
   },
   "content/aws-certs/sap-c02/week3/day3.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -19928,6 +19992,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, E",
+        "choices": 5
       }
     }
   },
@@ -20668,8 +20748,8 @@
     }
   },
   "content/aws-certs/sap-c02/week7/day4.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -20698,6 +20778,22 @@
       "7": {
         "answer": "C",
         "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      },
+      "11": {
+        "answer": "B, E",
+        "choices": 5
       }
     }
   },
@@ -20790,8 +20886,8 @@
     }
   },
   "content/aws-certs/sap-c02/week8/day2.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -20820,6 +20916,22 @@
       "7": {
         "answer": "B",
         "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      },
+      "11": {
+        "answer": "C, D",
+        "choices": 5
       }
     }
   },
@@ -46310,8 +46422,8 @@
     }
   },
   "content/en/sap-c02/week10/day2.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -46336,6 +46448,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B, D",
+        "choices": 5
       }
     }
   },
@@ -46530,8 +46658,8 @@
     }
   },
   "content/en/sap-c02/week11/day3.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -46556,6 +46684,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, E",
+        "choices": 5
       }
     }
   },
@@ -46868,8 +47012,8 @@
     }
   },
   "content/en/sap-c02/week13/day2.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -46894,6 +47038,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, B",
+        "choices": 5
       }
     }
   },
@@ -47616,8 +47776,8 @@
     }
   },
   "content/en/sap-c02/week1/day2.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "C",
@@ -47646,6 +47806,22 @@
       "7": {
         "answer": "B",
         "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      },
+      "11": {
+        "answer": "C, E",
+        "choices": 5
       }
     }
   },
@@ -48058,8 +48234,8 @@
     }
   },
   "content/en/sap-c02/week3/day3.md": {
-    "count": 6,
-    "rawStems": 6,
+    "count": 10,
+    "rawStems": 10,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -48084,6 +48260,22 @@
       "6": {
         "answer": "B",
         "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A, E",
+        "choices": 5
       }
     }
   },
@@ -48824,8 +49016,8 @@
     }
   },
   "content/en/sap-c02/week7/day4.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -48854,6 +49046,22 @@
       "7": {
         "answer": "C",
         "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      },
+      "11": {
+        "answer": "B, E",
+        "choices": 5
       }
     }
   },
@@ -48946,8 +49154,8 @@
     }
   },
   "content/en/sap-c02/week8/day2.md": {
-    "count": 7,
-    "rawStems": 7,
+    "count": 11,
+    "rawStems": 11,
     "byNumber": {
       "1": {
         "answer": "B",
@@ -48976,6 +49184,22 @@
       "7": {
         "answer": "B",
         "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      },
+      "11": {
+        "answer": "C, D",
+        "choices": 5
       }
     }
   },

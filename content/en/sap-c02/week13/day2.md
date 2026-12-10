@@ -100,6 +100,30 @@ SAP exam security scenarios almost always assume a **multi-account Organization*
 
 > ⚠️ **Pitfall**: You must precisely distinguish the three traceability types. **CloudTrail** records "who called which API and when" (action audit), **Config** tracks "how a resource's configuration changed + compliance evaluation" (state and compliance), **CloudWatch Logs** captures "what the application and system logged." In exams, "which API an IAM user called" is CloudTrail, not Config—Config doesn't record API calls themselves but tracks resource configuration changes. Conversely, "how did a security group change state and is it a compliance violation?" is perfect for Config.
 
+## Threat Modeling — Finding Threats at Design Time and Prioritizing Mitigations (New in SAP-C03)
+
+**Definition**: The official comparison page added "implement risk assessment solutions for cloud architectures such as threat modeling and mitigation strategies" to Task 2.4 (design architectures to meet compliance requirements). The AWS Well-Architected security guidance (SEC01-BP07) describes threat modeling as identifying and maintaining a register of potential threats and mitigations for a workload, prioritizing the threats, and adapting security controls to prevent, detect, and respond. Without a systematic approach, threats are hard to find as systems grow complex, and the earlier you find them the cheaper the mitigation (shift-left).
+
+**Shostack's four questions**
+1. **What are we working on?** Agree on scope and assumptions with a model such as a data flow diagram (DFD). Leave out areas you cannot influence
+2. **What can go wrong?** Enumerate threats. There is no canonical list, so you need team brainstorming, and **STRIDE** (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) helps
+3. **What are we going to do about it?** Decide mitigations and also ask **who is responsible**. Under the shared responsibility model, separate what AWS is responsible for from the customer's part (service configuration and your own code)
+4. **Did we do a good job?** Keep improving the quality and speed of threat models
+
+**Tools and evidence**: **Threat Composer** helps write threat statements and generates a human-readable and a machine-readable threat model (threat models as code). Evidence for AWS-side controls (audit reports) can be downloaded from **AWS Artifact**; Task 2.4's "compliance evidence collection and reporting" gives Artifact as its example.
+
+**Exam scenario**: You are designing a new payment workload. Before implementation you draw a data flow diagram, enumerate threats, and set mitigations in order of risk to keep cost low. The answer is design-time threat modeling, not a penetration test after launch or forensics after an incident.
+
+**Selection criteria**
+- "Find threats structurally, early in development": threat modeling
+- "Evidence for controls AWS is responsible for": AWS Artifact reports
+- To manage threats as code and repeat the exercise, use a tool such as Threat Composer
+
+**Traps**
+- A threat model is not a document you write once. It is a living document updated on major changes, a changing threat landscape, and adoption of new features or services
+- Security incident forensics and detailed threat investigation are stated out of scope by the exam guide. Threat modeling is design-time prevention
+- Most vulnerabilities come from code you write, so do not skip customer-side controls such as input validation and session handling
+
 ## Summary
 
 Operational Excellence and Security share a common philosophy: "replace manual with code and automation, make all actions traceable." Operational Excellence is implemented through GitOps, declarative IaC, deployment strategies (Blue/Green, Canary), and Systems Manager (Session, Patch, Automation). Security evolves from the Shared Responsibility Model to Zero Trust, implementing detection (GuardDuty, Macie, Inspector, Security Hub, Detective), data protection (KMS, Secrets Manager), and incident response (EventBridge, Incident Manager) via multi-account delegated admins.
@@ -199,3 +223,50 @@ D) Manual console deployment
 Explanation: Blue/Green launches the new environment (Green) as a whole and switches traffic, and in case of a problem it rolls everything back to Blue immediately (maximum reversibility, at the cost of running both environments at once). It fits exactly the requirements "minimize risk + immediate full rollback + cost headroom available." A (Rolling) replaces instances sequentially, so rollback is slow. C and D have low reversibility and safety. Trap: it splits into "immediate full rollback" = Blue/Green and "gradual validation with a small share of traffic" = Canary.
 
 ---
+
+**Question 7.** A team designing a new payment workload wants to find threats systematically before implementation and choose mitigations cost-effectively. Which approach fits best?
+
+A) Draw a data flow diagram early in design, enumerate threats, prioritize them, and apply mitigations
+B) Hire an outside firm for a penetration test just before launch and fix only the vulnerabilities found
+C) Revise the security design when GuardDuty findings appear in production
+D) Enable every available security feature on all AWS services at once and skip further analysis
+
+**Answer: A**
+Explanation: Threat modeling follows the shift-left principle that the earlier you find threats in the lifecycle, the cheaper the mitigation, by defining scope with a model such as a data flow diagram, enumerating threats, and choosing mitigations by priority. A penetration test right before launch finds issues late and makes fixes expensive. Waiting for detection results in production is reactive. Enabling every feature at once has no basis for which threats it blocks and lacks prioritization and cost judgment.
+
+---
+
+**Question 8.** In the "What can go wrong?" step of threat modeling, an attacker secretly modifies order data in transit. Which STRIDE category does this threat belong to?
+
+A) Spoofing
+B) Repudiation
+C) Information Disclosure
+D) Tampering
+
+**Answer: D**
+Explanation: In STRIDE, modifying data without authorization is Tampering. Spoofing is pretending to be another principal, repudiation is later denying an action that was performed, and information disclosure is reading data. On the exam, choose the category from the verb in the threat description: modify, read, impersonate, deny, overload, or escalate.
+
+---
+
+**Question 9.** When deciding "What are we going to do about it?" in threat modeling, which approach best reflects the AWS shared responsibility model?
+
+A) AWS is responsible for every mitigation, so the customer leaves service configuration items out of the threat model
+B) After identifying threats, separate who is responsible for each mitigation and include the controls in the customer's part (service configuration and your own code) in the model
+C) Using services that hold compliance certifications removes the need for application controls such as input validation
+D) The customer responsibility area is not a subject of threat modeling, so just keep AWS audit reports
+
+**Answer: B**
+Explanation: The Well-Architected guidance explains that asking what to do is also asking who is responsible. Controls of the AWS services themselves are confirmed with audit reports from Artifact, while the customer must put service configuration options and system-specific controls in the threat model. Most vulnerabilities come from code you write, so controls such as input validation and session handling must not be missing.
+
+---
+
+**Question 10.** Which TWO statements about threat modeling are correct?
+
+A) A threat model is a living document that is reviewed again on major changes or adoption of new services
+B) Threat Composer helps write threat statements and generate machine-readable threat models
+C) Threat modeling is an activity that analyzes causes after a security incident in production
+D) It is better for audits to leave a threat model unchanged once approved
+E) AWS Artifact is a service that generates threat modeling results automatically
+
+**Answer: A, B**
+Explanation: A threat model is a living document revisited on major changes, a changing threat landscape, or adoption of new features, and Threat Composer helps write threat statements and generate human-readable and machine-readable threat models. Post-incident analysis is forensics and is out of scope for this exam. A model that never changes quickly goes stale. Artifact provides AWS audit reports and agreements; it is not a threat model generator.
