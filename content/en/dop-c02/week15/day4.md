@@ -30,7 +30,7 @@ Auto-response's standard: EventBridge, for content-filtering and archive/replay.
 
 ## Step Functions Wrapping Runbook — Why Lambda Alone Risks Disaster
 
-![](/diagrams/en/dop-c02-w15-sfn-runbook.svg)
+![Step Functions remediation runbook](/diagrams/en/dop-c02-w15-sfn-runbook.svg)
 
 Temptation: automate recovery in one Lambda. Mature pattern: **Step Functions wraps Runbook.** Why? Four guarantees Lambda lacks:
 
