@@ -325,13 +325,13 @@ Explanation: `capacity-optimized` picks the Spot pool with the most spare capaci
 
 **Question 10.** A company runs a 10TB-scale data analysis every Sunday at 2 a.m. The analysis needs a large amount of RAM (256GB), and the results are stored in S3. The analysis job can't be interrupted, and the instance can be terminated after completion. What is the most cost-effective method?
 
-A) r6i.16xlarge (256GB RAM) On-Demand, manual start/stop every week
-B) r6i.16xlarge Spot + checkpoints, Scheduled Scaling
-C) r7g.16xlarge On-Demand, automatic start/stop with Scheduled Scaling
-D) r6i.16xlarge Reserved Instance 1 year + Scheduled Scaling
+A) r6i.8xlarge (256GB RAM) On-Demand, manual start/stop every week
+B) r6i.8xlarge Spot + checkpoints, Scheduled Scaling
+C) r7g.8xlarge On-Demand, automatic start/stop with Scheduled Scaling
+D) r6i.8xlarge Reserved Instance 1 year + Scheduled Scaling
 
 **Answer: C**
-Explanation: Since the analysis job can't be interrupted, Spot is unsuitable. r7g is Graviton3 ARM and about 25% cheaper than r6i (Intel x86). If you raise Desired to 1 every Sunday at 2 a.m. with Scheduled Scaling and reduce it to 0 after completion (set Min=0 for the ASG, or terminate via EventBridge + Lambda), you pay only for the hours used. A 1-year RI wastes the remaining time in a pattern that uses only a few hours per week (utilization of 2.4% at 4 hours per week). Graviton compatibility is mostly not a problem if the analysis tools are Python/Java-based.
+Explanation: Since the analysis job can't be interrupted, Spot is unsuitable. r7g is Graviton3 ARM and, per AWS, up to 20% cheaper than comparable x86 instances such as r6i (Intel). If you raise Desired to 1 every Sunday at 2 a.m. with Scheduled Scaling and reduce it to 0 after completion (set Min=0 for the ASG, or terminate via EventBridge + Lambda), you pay only for the hours used. A 1-year RI wastes the remaining time in a pattern that uses only a few hours per week (utilization of 2.4% at 4 hours per week). Graviton compatibility is mostly not a problem if the analysis tools are Python/Java-based.
 
 ---
 
@@ -356,5 +356,5 @@ D) Using Cluster Placement Group + EFA for an HPC MPI cluster
 E) Converting gp2 to gp3 to optimize IOPS and cost simultaneously
 F) Moving to InService after initialization completes via a Lifecycle Hook when launching a new instance
 
-**Answer: A, B (wrong choices)**
+**Answer: A, B**
 Explanation: A - Spot is unsuitable for Stateful workloads (DB master). If the instance disappears after a 2-minute notice, DB data and sessions are lost. B - EFS is NFSv4.1 and Linux-only. For Windows AD integration, SMB, and NTFS ACLs, you need FSx for Windows File Server. C, D, E, and F are all correct choices.
