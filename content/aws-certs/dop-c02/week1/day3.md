@@ -200,6 +200,8 @@ CloudWatch는 한 서비스가 아니라 **10+ 서브 서비스의 묶음**이�
 
 AWS 분산 추적은 두 선택지가 있다.
 
+![X-Ray 는 AWS 전용으로 쉽게 시작하고 ADOT 은 OpenTelemetry 표준으로 여러 백엔드에 보낸다는 비교](/diagrams/dop-c02-w1-xray-vs-adot.svg)
+
 **X-Ray**: AWS-native 추적 서비스. SDK 통합이 쉽고 IAM·CloudWatch와 자동 연결. 단점은 OpenTelemetry 표준이 아니라 vendor lock-in.
 
 **ADOT (AWS Distro for OpenTelemetry)**: OpenTelemetry 표준 구현. CNCF 표준이라 Jaeger, Tempo, Grafana 등으로 데이터 보낼 수도 있고 X-Ray로 보낼 수도 있다.

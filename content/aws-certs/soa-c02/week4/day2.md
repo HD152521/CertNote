@@ -236,6 +236,8 @@ CloudTrail Lake의 쿼리 엔진은 Presto/Trino 기반이지만, 쿼리 결과 
 **ApiCallRateInsight**: 특정 API의 호출 *속도(Rate)*가 비정상적으로 증가할 때 감지한다.
 - 예: `RunInstances`가 평소 시간당 5회이던 것이 갑자기 500회로 증가 → 크립토 마이닝 공격 또는 자격증명 탈취
 
+![Insights 가 7일간 기준선을 학습하고 매 분 비교해 이탈하면 이벤트를 내는 순서와 두 유형](/diagrams/soa-c02-w4-insights-baseline.svg)
+
 **ApiErrorRateInsight**: 특정 API의 오류율이 비정상적으로 증가할 때 감지한다.
 - 예: `GetObject` AccessDenied 오류가 평소 분당 1건이던 것이 분당 1,000건으로 증가 → IAM 정책 오류 또는 무차별 접근 시도
 

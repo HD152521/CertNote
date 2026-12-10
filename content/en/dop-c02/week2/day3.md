@@ -108,6 +108,8 @@ This structure's value has multiple layers:
 
 CodeArtifact controls permissions with three policy layers. This is where exams confuse students.
 
+![CodeArtifact request evaluated against Domain, Repository, then IAM policies in order](/diagrams/en/dop-c02-w2-codeartifact-policy-layers.svg)
+
 | Layer | Defined At | Scope | Analogy |
 |-------|-----------|-------|---------|
 | **IAM Identity Policy** | User/Role | What actions that Principal can take | "What I can do" |

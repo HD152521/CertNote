@@ -8,6 +8,8 @@ AWS's four security detection tools — GuardDuty, Inspector, Macie, and Securit
 
 GuardDuty's biggest selling point is "no agent." You don't need to install anything on instances; three clicks in the console turn on threat detection for the entire account. How is this possible? The secret is that GuardDuty doesn't look into the workload directly but analyzes **metadata streams that AWS already has**.
 
+![GuardDuty analyzes three log sources with threat intelligence and ML into severity-scored findings](/diagrams/en/soa-c02-w9-guardduty-sources-engines.svg)
+
 There are three core data sources. **VPC Flow Logs** hold who communicated with whom over which port (headers only, no packet contents), **CloudTrail** holds who called which APIs, and **DNS Logs** (Route 53 Resolver) hold which domains instances looked up. These three were already flowing inside AWS before GuardDuty was turned on — GuardDuty doesn't separately enable or store these logs, but intercepts the streams directly from the AWS backbone and analyzes them. So it works regardless of the user's Flow Logs/CloudTrail settings and incurs no log storage cost in the user's account.
 
 The analysis engine has two axes. The first is **Threat Intelligence** — it matches against lists of known malicious IPs and domains maintained by AWS, CrowdStrike, Proofpoint, and others. If an instance looks up a Bitcoin mining pool or a known C&C (Command and Control) server domain, it is caught immediately. The second is **machine-learning-based anomaly detection** — after learning this account's normal behavior patterns, it scores behavior that deviates from them (for example, suddenly creating a large number of EC2 instances in a Region never used before, or a Root login from a country never seen).

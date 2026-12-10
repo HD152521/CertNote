@@ -8,6 +8,8 @@ AWS의 보안 탐지 도구 네 종 — GuardDuty, Inspector, Macie, Security Hu
 
 GuardDuty의 가장 큰 셀링 포인트는 "에이전트가 없다"는 것이다. 인스턴스에 뭔가를 설치할 필요 없이, 콘솔에서 클릭 세 번이면 계정 전체의 위협 탐지가 켜진다. 이게 어떻게 가능한가? 비밀은 GuardDuty가 워크로드를 직접 들여다보지 않고, **AWS가 이미 갖고 있는 메타데이터 스트림**을 분석한다는 데 있다.
 
+![GuardDuty 가 세 가지 로그를 위협 인텔리전스와 ML 로 분석해 심각도가 붙은 finding 을 만드는 구조](/diagrams/soa-c02-w9-guardduty-sources-engines.svg)
+
 세 가지 핵심 데이터 소스가 있다. **VPC Flow Logs**는 누가 누구와 어떤 포트로 통신했는지(패킷 내용은 빼고 헤더만), **CloudTrail**은 누가 어떤 API를 호출했는지, **DNS Logs**(Route 53 Resolver)는 인스턴스가 어떤 도메인을 조회했는지를 담는다. 이 셋은 GuardDuty를 켜기 전에도 AWS 내부에서 흐르고 있던 데이터다 — GuardDuty는 별도로 이 로그를 활성화하거나 저장하지 않고, AWS 백본에서 직접 스트림을 가로채 분석한다. 그래서 사용자의 Flow Logs/CloudTrail 설정과 무관하게 동작하고, 사용자 계정에 로그 저장 비용도 발생시키지 않는다.
 
 분석 엔진은 두 축이다. 첫째는 **Threat Intelligence** — AWS와 CrowdStrike, Proofpoint 등이 관리하는 알려진 악성 IP·도메인 목록과 대조한다. 인스턴스가 비트코인 채굴 풀이나 알려진 C&C(Command and Control) 서버 도메인을 조회하면 즉시 잡힌다. 둘째는 **머신러닝 기반 이상 탐지** — 평소 이 계정의 정상 행동 패턴을 학습한 뒤, 거기서 벗어나는 행동(예: 평소 안 쓰던 리전에서 갑자기 EC2를 대량 생성, 한 번도 안 본 국가에서의 Root 로그인)을 점수화한다.

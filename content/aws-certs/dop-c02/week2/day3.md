@@ -108,6 +108,8 @@ production에서 view (자산은 Domain 한 곳에 저장)
 
 CodeArtifact는 세 가지 정책 계층으로 권한을 제어한다. 이게 시험에서 헷갈리는 영역이다.
 
+![CodeArtifact 요청이 Domain, Repository, IAM 정책을 순서대로 통과해야 하는 평가 순서](/diagrams/dop-c02-w2-codeartifact-policy-layers.svg)
+
 | 계층 | 정의 위치 | 영향 범위 | 비유 |
 |------|----------|----------|------|
 | **IAM Identity Policy** | User/Role | 그 Principal이 어떤 액션 가능 | "내가 할 수 있는 일" |
