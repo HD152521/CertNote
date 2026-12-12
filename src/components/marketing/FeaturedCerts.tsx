@@ -52,7 +52,7 @@ function Tile({ cert, lang, large, delayMs }: { cert: CertMeta; lang: Language; 
       <span className="text-xs font-semibold uppercase tracking-widest text-fg-faint">
         {certLevelLabel(cert.level, cert.section ?? 'aws', lang)}
       </span>
-      <span className={cn('mt-2 font-mono font-bold leading-none tracking-tight', large ? 'text-4xl' : 'text-2xl')}>
+      <span className={cn('mt-2 font-extrabold leading-none tracking-tight', large ? 'text-4xl' : 'text-2xl')}>
         {cert.code}
       </span>
       <span className={cn('mt-3 font-semibold leading-snug', large ? 'text-lg' : 'text-base')}>{cert.name}</span>
