@@ -247,74 +247,115 @@ html, body {
   display: none;
 }
 
-/* === 시즌 장식: 크리스마스 홈 배경(SeasonalDecor, src/lib/seasonal.ts) ===
-   레이어는 z-index:-1 로 본문 뒤에 깔린다. body 가 자기 배경(var(--bg))을 칠하면 그 위로 레이어가 가려지므로,
-   레이어가 있는 페이지에서만 body 배경을 투명하게 한다 — 바탕색은 html 배경(같은 var(--bg))이 그대로 칠한다.
-   글자 대비를 해치지 않도록 눈은 아주 옅게 둔다. 시즌이 끝나면 레이어가 렌더되지 않아 이 규칙들은 아무 효과가 없다. */
+/* === 시즌 장식: 크리스마스 홈(SeasonalDecor, src/lib/seasonal.ts) ===
+   눈 레이어(.xmas-decor 안 캔버스)는 z-index:-1 로 본문 뒤에 깔린다. body 가 자기 배경(var(--bg))을 칠하면 그 위로 레이어가
+   가려지므로, 레이어가 있는 페이지에서만 body 배경을 투명하게 한다 — 바탕색은 html 배경(같은 var(--bg))이 그대로 칠한다.
+   그림(.xmas-art)은 본문 흐름 안에 들어가는 SVG 이고 색은 --xa-* 변수로 라이트/다크를 나눈다.
+   시즌이 끝나면 아무것도 렌더되지 않아 이 규칙들은 효과가 없다. */
 body:has([data-season-decor]) { background: transparent; }
 .xmas-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.xmas-decor::before, .xmas-decor::after { content: ''; position: absolute; left: 0; right: 0; }
+.xmas-decor::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 60vh;
+  background: linear-gradient(180deg, rgb(219 234 254 / 0.55) 0%, transparent 100%);
+}
+.dark .xmas-decor::before { background: linear-gradient(180deg, rgb(30 58 110 / 0.35) 0%, transparent 100%); }
+.xmas-snow-canvas { position: absolute; inset: 0; display: block; }
 
-/* 눈 — 옅은 겨울 하늘 + 천천히 내리는 눈(두 겹, 속도 다르게). 타일 크기만큼만 움직여 이음매 없이 반복된다. */
-.xmas-snow {
-  --snow: rgb(125 155 190 / 0.38);
-  background: linear-gradient(180deg, rgb(224 242 254 / 0.6) 0%, transparent 42%);
-}
-.dark .xmas-snow {
-  --snow: rgb(255 255 255 / 0.42);
-  background: linear-gradient(180deg, rgb(30 64 105 / 0.32) 0%, transparent 48%);
-}
-.xmas-snow::before {
-  top: -240px; height: calc(100% + 240px);
-  background-image:
-    radial-gradient(circle at 24px 36px, var(--snow) 0 2px, transparent 2.6px),
-    radial-gradient(circle at 132px 92px, var(--snow) 0 1.6px, transparent 2.2px),
-    radial-gradient(circle at 196px 170px, var(--snow) 0 2.4px, transparent 3px),
-    radial-gradient(circle at 70px 210px, var(--snow) 0 1.4px, transparent 2px);
-  background-size: 240px 240px;
-}
-.xmas-snow::after {
-  top: -360px; height: calc(100% + 360px); opacity: 0.7;
-  background-image:
-    radial-gradient(circle at 60px 50px, var(--snow) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 250px 140px, var(--snow) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 170px 300px, var(--snow) 0 1.3px, transparent 1.9px),
-    radial-gradient(circle at 320px 250px, var(--snow) 0 1px, transparent 1.6px);
-  background-size: 360px 360px;
-}
-@keyframes xmas-fall-a { to { transform: translateY(240px); } }
-@keyframes xmas-fall-b { to { transform: translateY(360px); } }
+/* 시안 비교 빌드(XMAS_PREVIEW)에서 세 조각이 다 그려졌을 때 고른 모양만 보인다. 운영 빌드는 하나만 그리므로 영향 없음. */
+body:has([data-xmas-variant="village"]) [data-xmas-piece]:not([data-xmas-piece="village"]),
+body:has([data-xmas-variant="garland"]) [data-xmas-piece]:not([data-xmas-piece="garland"]),
+body:has([data-xmas-variant="gift"]) [data-xmas-piece] { display: none; }
 
-/* 트리 — 1280px 이상에서만, 첫 화면 오른쪽 아래 여백(본문 max-w-5xl 바깥)에 선다. absolute 의 기준은 초기 컨테이닝 블록
-   (첫 화면 크기)이라 첫 화면 바닥에 붙고 페이지와 함께 스크롤된다. 폭은 오른쪽 여백((100vw - 1104px)/2)을 넘지 않는다. */
-.xmas-tree { display: none; }
-@media (min-width: 1280px) {
-  .xmas-tree {
-    display: block; position: absolute; z-index: -1; pointer-events: none;
-    right: 12px; bottom: 12px; width: min(170px, calc((100vw - 1104px) / 2));
-  }
-  .xmas-tree svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 마을 그림: 좌우 끝을 바탕으로 흐리게 녹여 띠가 잘린 것처럼 보이지 않게 한다. */
+.xmas-village {
+  height: 132px; margin-top: -0.5rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  border-radius: 1rem; overflow: hidden;
 }
-.xmas-tree-leaf { fill: #16a34a; }
-.xmas-tree-leaf-d { fill: #15803d; }
-.xmas-tree-mound { fill: #e2e8f0; }
-.dark .xmas-tree-mound { fill: #cbd5e1; opacity: 0.85; }
-.xmas-tree-garland { fill: none; stroke: #fde68a; stroke-width: 1.6; opacity: 0.85; }
-.xmas-star { transform-box: fill-box; transform-origin: center; }
-/* 좁은 화면: 홈 첫 줄(eyebrow) 끝에 작은 트리. 넓은 화면은 큰 트리가 있으니 숨긴다. */
-body:has([data-season-decor]) [data-hero-eyebrow]::after {
-  content: ''; flex: none; width: 22px; height: 28px; margin-top: -6px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 52'%3E%3Cpolygon points='20,2 22,7 27,7.5 23,11 24.5,16 20,13 15.5,16 17,11 13,7.5 18,7' fill='%23facc15'/%3E%3Cpolygon points='20,10 9,26 31,26' fill='%2316a34a'/%3E%3Cpolygon points='20,18 6,36 34,36' fill='%2315803d'/%3E%3Cpolygon points='20,26 3,46 37,46' fill='%2316a34a'/%3E%3Crect x='17' y='46' width='6' height='5' fill='%2392400e'/%3E%3Ccircle cx='16' cy='23' r='1.8' fill='%23ef4444'/%3E%3Ccircle cx='24' cy='32' r='1.8' fill='%23facc15'/%3E%3Ccircle cx='14' cy='40' r='1.8' fill='%233b82f6'/%3E%3Ccircle cx='27' cy='42' r='1.8' fill='%23ef4444'/%3E%3C/svg%3E") center / contain no-repeat;
+@media (min-width: 640px) { .xmas-village { height: 170px; } }
+@media (min-width: 1024px) { .xmas-village { height: 200px; margin-top: 0; } }
+/* 갈랜드: 헤더 바로 아래에 걸리도록 페이지 위 여백만큼 끌어올린다. */
+.xmas-garland {
+  height: 84px; margin-top: -2.25rem; margin-bottom: -1rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
-@media (min-width: 1280px) {
-  body:has([data-season-decor]) [data-hero-eyebrow]::after { display: none; }
-}
-@keyframes xmas-twinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-@keyframes xmas-star-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (min-width: 640px) { .xmas-garland { height: 110px; } }
+@media (min-width: 1024px) { .xmas-garland { height: 130px; margin-top: -3.25rem; } }
 
+.xmas-art {
+  --xa-sky: #e6f0fb; --xa-moon: #fff1c2; --xa-moon-shade: transparent;
+  --xa-far: #c9d8ec; --xa-far-snow: #ffffff; --xa-mid: #b3c7e2; --xa-pine-far: #8fb0c9;
+  --xa-snow-hi: #ffffff; --xa-snow-lo: #e3edf8; --xa-pine: #2f7d57; --xa-pine-d: #24684a;
+  --xa-snowcap: #ffffff; --xa-star: #9fb6d3; --xa-cabin: #8b5a3c; --xa-roof: #6b3f2a;
+  --xa-window: #ffd27a; --xa-shadow: rgb(80 110 150 / .18); --xa-glint: #9cc3ea;
+  --xa-needle-a: #2e8b57; --xa-needle-b: #1f6f45; --xa-needle-c: #3fa56b; --xa-gsnow: #ffffff;
+  --xa-string: #b59a5a; --xa-cap: #ffffff;
+}
+.dark .xmas-art {
+  --xa-sky: #0f1f3a; --xa-moon: #fff3c4; --xa-moon-shade: #0b1626;
+  --xa-far: #1a2c4a; --xa-far-snow: #9db3d6; --xa-mid: #20385c; --xa-pine-far: #18304f;
+  --xa-snow-hi: #dfe9f7; --xa-snow-lo: #9fb3d1; --xa-pine: #1d5a44; --xa-pine-d: #164836;
+  --xa-snowcap: #e8f0fb; --xa-star: #ffffff; --xa-cabin: #5a3a2a; --xa-roof: #3e271c;
+  --xa-window: #ffcf6e; --xa-shadow: rgb(0 0 0 / .3); --xa-glint: #ffffff;
+  --xa-needle-a: #2a7a52; --xa-needle-b: #1b5e3e; --xa-needle-c: #3b9566; --xa-gsnow: #e8f0fb;
+  --xa-string: #c9ab62; --xa-cap: #e8f0fb;
+}
+.xmas-art svg { display: block; width: 100%; height: 100%; }
+.xa-star { fill: var(--xa-star); opacity: .8; }
+.xa-moon { fill: var(--xa-moon); }
+.xa-moon-shade { fill: var(--xa-moon-shade); }
+.xa-far { fill: var(--xa-far); }
+.xa-far-snow { fill: var(--xa-far-snow); opacity: .8; }
+.xa-mid { fill: var(--xa-mid); }
+.xa-pine-far { fill: var(--xa-pine-far); }
+.xa-pine { fill: var(--xa-pine); }
+.xa-snowcap { fill: var(--xa-snowcap); }
+.xa-trunk { fill: #6b4a33; }
+.xa-cabin { fill: var(--xa-cabin); }
+.xa-roof { fill: var(--xa-roof); }
+.xa-chimney { fill: #7a4b36; }
+.xa-chimney-snow { fill: var(--xa-snowcap); }
+.xa-window { fill: var(--xa-window); }
+.xa-mullion { stroke: var(--xa-roof); stroke-width: 1.4; fill: none; }
+.xa-door { fill: var(--xa-roof); }
+.xa-wreath { fill: none; stroke: #2f7d57; stroke-width: 2.6; }
+.xa-berry { fill: #e63946; }
+.xa-smoke { fill: none; stroke: var(--xa-far-snow); stroke-width: 3; stroke-linecap: round; opacity: .35; }
+.xa-wire { fill: none; stroke: #f5e6b8; stroke-opacity: .35; stroke-width: .8; }
+.xa-bulb-glow { opacity: .35; }
+.xa-topstar { fill: #ffd166; stroke: #fff3c4; stroke-width: 1; }
+.xa-lid { filter: brightness(.9); }
+.xa-shadow { fill: var(--xa-shadow); }
+.xa-snowman { fill: #ffffff; stroke: #c7d6ea; stroke-width: 1; }
+.xa-scarf { fill: #e63946; }
+.xa-coal { fill: #222; }
+.xa-carrot { fill: #f4842d; }
+.xa-hat { fill: #222; }
+.xa-arm { stroke: #6b4a33; stroke-width: 2; stroke-linecap: round; fill: none; }
+.xa-glint { fill: var(--xa-glint); opacity: .7; }
+.xa-needle-a, .xa-needle-b, .xa-needle-c { stroke-width: 2.2; stroke-linecap: round; }
+.xa-needle-a { stroke: var(--xa-needle-a); }
+.xa-needle-b { stroke: var(--xa-needle-b); }
+.xa-needle-c { stroke: var(--xa-needle-c); }
+.xa-gsnow { fill: none; stroke: var(--xa-gsnow); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.xa-string { stroke: var(--xa-string); stroke-width: 1; }
+.xa-cap { fill: var(--xa-cap); }
+
+.xa-glow { mix-blend-mode: screen; }
+.xa-ball { transform-box: view-box; }
+@keyframes xa-twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes xa-bulb { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes xa-bulb-glow { 0%, 100% { opacity: .12; } 50% { opacity: .5; } }
+@keyframes xa-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes xa-star { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes xa-smoke { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .35; } 100% { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .xmas-snow::before { animation: xmas-fall-a 26s linear infinite; }
-  .xmas-snow::after { animation: xmas-fall-b 44s linear infinite; }
-  .xmas-orn { animation: xmas-twinkle 2.4s ease-in-out infinite; }
-  .xmas-star { animation: xmas-star-glow 3s ease-in-out infinite; }
+  .xa-star, .xa-glint { animation: xa-twinkle 3s ease-in-out infinite; }
+  .xa-bulb { animation: xa-bulb 1.8s ease-in-out infinite; }
+  .xa-bulb-glow { animation: xa-bulb-glow 1.8s ease-in-out infinite; }
+  .xa-ball { animation: xa-swing 4s ease-in-out infinite; }
+  .xa-star-halo, .xa-topstar { animation: xa-star 2.6s ease-in-out infinite; }
+  .xa-smoke { animation: xa-smoke 5s ease-out infinite; }
 }

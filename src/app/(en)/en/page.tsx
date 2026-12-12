@@ -7,7 +7,7 @@ import { SITE_NAME } from '@/lib/site';
 import { HomeHero } from '@/components/marketing/HomeHero';
 import { FeaturedCerts } from '@/components/marketing/FeaturedCerts';
 import { SeasonalDecor } from '@/components/marketing/SeasonalDecor';
-import { certCodes, heroFeatured } from '@/components/marketing/homeData';
+import { certCodes, certTracks, heroFeatured } from '@/components/marketing/homeData';
 import { SignupPrompt } from '@/components/marketing/SignupPrompt';
 import { CertRequestForm } from '@/components/userInput/CertRequestForm';
 import { withDefaultOgImage } from '@/lib/ogImages';
@@ -38,7 +38,7 @@ export default async function EnHomePage() {
     <div data-home-page className="mx-auto max-w-5xl space-y-16 py-8 lg:py-12">
       <SeasonalDecor />
       <div className="space-y-4">
-        <HomeHero lang="en" featured={heroFeatured(certs, 'en')} codes={certCodes(certs)} browseHref="#tracks" />
+        <HomeHero lang="en" featured={heroFeatured(certs, 'en')} codes={certCodes(certs)} tracks={certTracks(certs)} browseHref="#tracks" />
         <p className="text-xs text-fg-faint">
           <Link href="/" className="underline underline-offset-4 hover:text-fg">Switch to the Korean site</Link> if you prefer Korean.
         </p>
