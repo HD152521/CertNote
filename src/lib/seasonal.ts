@@ -19,7 +19,7 @@ export function isChristmasSeason(now: Date = new Date()): boolean {
 // 셋 다 눈(캔버스)은 공통이다. 바꾸려면 이 한 줄만 고친다.
 export type XmasVariant = 'village' | 'garland' | 'gift';
 export const XMAS_VARIANTS: readonly XmasVariant[] = ['village', 'garland', 'gift'];
-export const CHRISTMAS_VARIANT: XmasVariant = 'village';
+export const CHRISTMAS_VARIANT: XmasVariant = 'gift';
 
 // 시안 비교용 빌드에서만 세 모양을 모두 그린다(평소에는 고른 하나만). 운영 빌드에는 이 값을 넣지 않는다.
 export const XMAS_PREVIEW = process.env.NEXT_PUBLIC_XMAS_PREVIEW === '1';
