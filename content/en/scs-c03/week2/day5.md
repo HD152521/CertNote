@@ -321,10 +321,12 @@ aws iam simulate-principal-policy \
   --action-names s3:PutObject \
   --resource-arns arn:aws:s3:::prod-logs/x.log
 
-# 4) The simulator says allowed but it's blocked → trace the SCP path (day3)
+# 4) The simulator says allowed but it's blocked → suspect RCPs and the resource side, trace the org policy path (day3)
 aws organizations list-parents --child-id 111122223333
 aws organizations list-policies-for-target \
   --target-id ou-abcd-11111111 --filter SERVICE_CONTROL_POLICY
+aws organizations list-policies-for-target \
+  --target-id ou-abcd-11111111 --filter RESOURCE_CONTROL_POLICY
 aws organizations describe-policy --policy-id p-examplepolicyid
 
 # 5) Is the resource side open? (required for cross-account)
@@ -377,7 +379,7 @@ In 2014, Code Spaces shut down its business after an intruder gained AWS console
 
 ### One-Line Summary
 
-All of Week 2 is one sentence: **"Effective permission = the intersection of six layers, but a single explicit Deny at any layer beats everything."** Only two layers *create* permissions, Identity policies and Resource policies, while SCPs, permission boundaries, session policies, and RCPs only cut, so even `AdministratorAccess` cannot exceed the ceiling. Within the same account, one of an Identity or Resource policy is enough, but cross-account requires both sides to Allow, and confused deputy is prevented with `sts:ExternalId` for third parties and `aws:SourceArn` for AWS services. Delegation works only as a set of enforced `iam:PermissionsBoundary` + a Deny on boundary changes + namespace isolation + a restricted `iam:PassRole`; organizational guardrails do not reach the management account or service-linked roles, and access coming in from outside the organization is the job of RCPs and resource policies. For identity, drop IAM users and move to federation and Identity Center, but it only takes effect if you also block creation of new IAM users with an SCP, and since in ABAC the tag is the identity, failing to lock down tag-modification permissions makes it a privilege-escalation path in its own right. When blocked, narrow down in the order error message → CloudTrail → `get-caller-identity` → simulator → SCP path, without forgetting the limitation that **the simulator does not evaluate SCPs**, and in incident response choose a reversible, immediately effective action (removing the permission policy) over an irreversible one (deletion).
+All of Week 2 is one sentence: **"Effective permission = the intersection of six layers, but a single explicit Deny at any layer beats everything."** Only two layers *create* permissions, Identity policies and Resource policies, while SCPs, permission boundaries, session policies, and RCPs only cut, so even `AdministratorAccess` cannot exceed the ceiling. Within the same account, one of an Identity or Resource policy is enough, but cross-account requires both sides to Allow, and confused deputy is prevented with `sts:ExternalId` for third parties and `aws:SourceArn` for AWS services. Delegation works only as a set of enforced `iam:PermissionsBoundary` + a Deny on boundary changes + namespace isolation + a restricted `iam:PassRole`; organizational guardrails do not reach the management account or service-linked roles, and access coming in from outside the organization is the job of RCPs and resource policies. For identity, drop IAM users and move to federation and Identity Center, but it only takes effect if you also block creation of new IAM users with an SCP, and since in ABAC the tag is the identity, failing to lock down tag-modification permissions makes it a privilege-escalation path in its own right. When blocked, narrow down in the order error message → CloudTrail → `get-caller-identity` → simulator → SCP path, without forgetting the limitation that **the simulator does not evaluate RCPs** (it evaluates SCPs but does not show the matched statement), and in incident response choose a reversible, immediately effective action (removing the permission policy) over an irreversible one (deletion).
 
 From Week 3 onward, we move to detection and logging (CloudTrail, GuardDuty, Security Hub) that operate on top of this. If IAM is the prevention of "who can do what," Week 3 is the detection of "what actually happened."
 

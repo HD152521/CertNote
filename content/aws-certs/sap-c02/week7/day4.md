@@ -158,7 +158,7 @@ App Mesh(2019)는 Envoy를 데이터 플레인으로 쓰는 풀 서비스 메시
 }
 ```
 
-**App Mesh EOL**: 2024년 11월, AWS는 App Mesh를 **2026년 9월 30일에 EOL** 한다고 발표했다. 신규 워크로드는 다른 메시(Istio on EKS, ECS Service Connect)를 검토하도록 권장하고 있다. 시험 출제 시점(SAP-C02 v1.5 기준 2024 시험판)에는 여전히 App Mesh가 정답으로 출제되지만, 실무에서 새로 도입하는 건 권장되지 않는다.
+**App Mesh EOL**: 2024년 9월 24일, AWS는 App Mesh를 **2026년 9월 30일에 지원 종료**한다고 발표했고, 같은 날부터 신규 고객은 App Mesh를 새로 쓸 수 없게 됐다. 이전 대상으로는 ECS Service Connect를 안내한다(EKS라면 Istio 같은 오픈소스 메시가 흔한 선택이다). SAP-C03 시험 가이드의 서비스 목록에는 App Mesh가 없고 Amazon VPC Lattice와 ECS·EKS가 들어 있다. 이 노트의 연습 문제는 풀 메시 기능(mTLS·가중치 카나리·서킷 브레이커)을 익히려고 App Mesh를 정답으로 두지만, 실제 시험 보기에서는 지금 지원되는 서비스로 같은 요구를 풀 수 있는지 먼저 따져 본다.
 
 App Mesh EOL의 배경은 두 가지다. 첫째, AWS 내부에서도 ECS Service Connect가 ECS 사용자 70% 이상의 needs를 커버한다는 데이터가 모였다. 둘째, EKS 사용자는 사실상 Istio/Linkerd를 표준으로 채택하고 있었다. App Mesh가 ECS와 EKS의 중간에서 모호한 위치를 가졌고, 신규 기능 투자도 정체됐다. 같은 패턴이 2023년 발표된 AWS X-Ray와 OpenTelemetry의 통합 흐름에서도 보인다. AWS는 자체 표준을 고집하기보다 CNCF 표준에 합류하는 방향으로 선회 중이다.
 
@@ -189,7 +189,7 @@ App Mesh는 ACM Private CA와 통합해 mTLS를 거의 자동으로 구현한다
 
 mTLS의 신뢰 모델은 **PKI(Public Key Infrastructure)**의 X.509 인증서 체인 검증이다. CA가 최상위에서 신뢰의 뿌리(root of trust)가 되고, 그 아래 발급된 인증서들은 CA의 서명으로 진위성이 보장된다. 회사 내부에서만 쓰는 사설 CA는 ACM Private CA(AWS), HashiCorp Vault, GoogleCA(GCP) 등이 제공한다. 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트(CNCF)에서도 같은 방향이고, 만료 회전이 자동이라 키 회전 운영 부담이 0에 가깝다.
 
-> 🎯 **시나리오**: "한 금융사가 마이크로서비스 50개 사이의 모든 통신을 mTLS로 암호화하려 한다. 인증서 수동 회전은 운영 부담이 크다. 어떤 조합이 적합한가?" — 답은 **App Mesh + ACM Private CA**(시험 출제 시점 기준). App Mesh 지원이 2026-09-30에 종료됐다는 점은 실무 관점이지만, SAP 시험은 출제 시점의 정답을 묻는다. 신규 도입이라면 Istio + cert-manager + ACM Private CA가 실무 표준이지만 SAP가 묻는 정답은 여전히 App Mesh다.
+> 🎯 **시나리오**: "한 금융사가 마이크로서비스 50개 사이의 모든 통신을 mTLS로 암호화하려 한다. 인증서 수동 회전은 운영 부담이 크다. 어떤 조합이 적합한가?" — 이 노트의 답은 **App Mesh + ACM Private CA**다. 풀 메시 기능을 한 번에 보여 주는 조합이라 개념 학습용으로 남겨 두었다. 다만 App Mesh는 2026-09-30에 지원이 종료됐고 SAP-C03 서비스 목록에도 없으므로, 실제 시험에서 App Mesh가 정답으로 나온다고 기대하지는 말자. 지금 새로 만든다면 EKS에서는 Istio + cert-manager + ACM Private CA, ECS에서는 Service Connect(TLS 지원)가 흔한 선택이다.
 
 ## 카나리 배포 — 가중치 라우팅과 CodeDeploy Blue/Green
 

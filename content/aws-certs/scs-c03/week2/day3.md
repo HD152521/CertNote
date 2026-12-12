@@ -407,7 +407,7 @@ day1의 진단 절차를 SCP에 특화하면 다음과 같다.
 |------|------|
 | 오류 메시지에 `explicit deny in a service control policy` | SCP 확정. 즉시 `list-policies-for-target`으로 경로 추적 |
 | `AdministratorAccess`인데도 막힘 + 리전·서비스가 특정됨 | 리전 제한 또는 서비스 금지 SCP 유력 |
-| 시뮬레이터는 `allowed`인데 실제 호출은 실패 | SCP는 시뮬레이터가 평가하지 않는다 — 1순위 용의자 |
+| 시뮬레이터는 `allowed`인데 실제 호출은 실패 | 시뮬레이터는 SCP를 평가하므로 SCP보다 RCP·리소스 정책·VPC 엔드포인트 정책이 먼저 용의자. 단 콘솔에서는 SCP에만 쓰인 조건 키 값을 넣을 수 없으니 CLI로 값을 넣어 다시 확인 |
 | 같은 액션이 A 계정에서는 되고 B 계정에서는 안 됨 | 두 계정의 **OU 경로가 다르다**. `list-parents`로 비교 |
 | 관리 계정에서는 되는데 멤버 계정에서만 안 됨 | SCP 확정(관리 계정에는 적용되지 않으므로) |
 

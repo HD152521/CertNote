@@ -321,10 +321,12 @@ aws iam simulate-principal-policy \
   --action-names s3:PutObject \
   --resource-arns arn:aws:s3:::prod-logs/x.log
 
-# 4) 시뮬레이터가 allowed인데 막힌다 → SCP 경로 추적 (day3)
+# 4) 시뮬레이터가 allowed인데 막힌다 → RCP·리소스 쪽 의심, 조직 정책 경로 추적 (day3)
 aws organizations list-parents --child-id 111122223333
 aws organizations list-policies-for-target \
   --target-id ou-abcd-11111111 --filter SERVICE_CONTROL_POLICY
+aws organizations list-policies-for-target \
+  --target-id ou-abcd-11111111 --filter RESOURCE_CONTROL_POLICY
 aws organizations describe-policy --policy-id p-examplepolicyid
 
 # 5) 리소스 쪽이 열려 있나 (교차 계정이면 필수)
@@ -377,7 +379,7 @@ Week 2는 IAM을 "Allow 한 줄로 끝나는 스위치"에서 "여섯 층이 교
 
 ### 한 줄 요약
 
-Week 2의 전부는 **"유효 권한 = 여섯 층의 교집합, 단 어느 층의 명시적 Deny 하나가 전부를 이긴다"**는 한 문장이다. 권한을 *만드는* 층은 Identity 정책과 리소스 정책 둘뿐이고, SCP·권한 경계·세션 정책·RCP는 오직 깎기만 하므로 `AdministratorAccess`도 상한을 넘지 못한다. 같은 계정에서는 Identity 또는 리소스 정책 하나면 되지만 교차 계정은 양쪽 모두 Allow해야 하고, 서드파티에는 `sts:ExternalId`·AWS 서비스에는 `aws:SourceArn`으로 confused deputy를 막는다. 위임은 `iam:PermissionsBoundary` 강제 + 경계 변경 Deny + 네임스페이스 격리 + `iam:PassRole` 제한이 한 세트여야 성립하고, 조직 가드레일은 관리 계정과 서비스 연결 롤에 닿지 않으며 조직 밖에서 들어오는 접근은 RCP·리소스 정책의 몫이다. 신원은 IAM 사용자를 버리고 페더레이션·Identity Center로 옮기되 SCP로 신규 IAM 사용자 생성을 봉쇄해야 실효가 있고, ABAC는 태그가 곧 신원이므로 태그 변경 권한을 잠그지 않으면 그 자체가 권한 상승 경로가 된다. 막혔을 때는 오류 메시지 → CloudTrail → `get-caller-identity` → 시뮬레이터 → SCP 경로 순으로 좁히되 **시뮬레이터가 SCP를 평가하지 않는다**는 한계를 잊지 않고, 사고 대응에서는 비가역 조치(삭제) 대신 가역적이고 즉시 효력이 있는 조치(권한 정책 제거)를 고른다.
+Week 2의 전부는 **"유효 권한 = 여섯 층의 교집합, 단 어느 층의 명시적 Deny 하나가 전부를 이긴다"**는 한 문장이다. 권한을 *만드는* 층은 Identity 정책과 리소스 정책 둘뿐이고, SCP·권한 경계·세션 정책·RCP는 오직 깎기만 하므로 `AdministratorAccess`도 상한을 넘지 못한다. 같은 계정에서는 Identity 또는 리소스 정책 하나면 되지만 교차 계정은 양쪽 모두 Allow해야 하고, 서드파티에는 `sts:ExternalId`·AWS 서비스에는 `aws:SourceArn`으로 confused deputy를 막는다. 위임은 `iam:PermissionsBoundary` 강제 + 경계 변경 Deny + 네임스페이스 격리 + `iam:PassRole` 제한이 한 세트여야 성립하고, 조직 가드레일은 관리 계정과 서비스 연결 롤에 닿지 않으며 조직 밖에서 들어오는 접근은 RCP·리소스 정책의 몫이다. 신원은 IAM 사용자를 버리고 페더레이션·Identity Center로 옮기되 SCP로 신규 IAM 사용자 생성을 봉쇄해야 실효가 있고, ABAC는 태그가 곧 신원이므로 태그 변경 권한을 잠그지 않으면 그 자체가 권한 상승 경로가 된다. 막혔을 때는 오류 메시지 → CloudTrail → `get-caller-identity` → 시뮬레이터 → SCP 경로 순으로 좁히되 **시뮬레이터가 RCP를 평가하지 않는다**(SCP는 평가하지만 막은 문장은 보여 주지 않는다)는 한계를 잊지 않고, 사고 대응에서는 비가역 조치(삭제) 대신 가역적이고 즉시 효력이 있는 조치(권한 정책 제거)를 고른다.
 
 Week 3부터는 이 위에서 작동하는 탐지·로깅(CloudTrail, GuardDuty, Security Hub)으로 넘어간다. IAM이 "누가 무엇을 할 수 있는가"의 예방이라면, Week 3은 "실제로 무슨 일이 일어났는가"의 탐지다.
 
