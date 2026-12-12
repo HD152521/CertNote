@@ -250,12 +250,12 @@ html, body {
 /* === 시즌 장식: 크리스마스 홈 배경(SeasonalDecor, src/lib/seasonal.ts) ===
    레이어는 z-index:-1 로 본문 뒤에 깔린다. body 가 자기 배경(var(--bg))을 칠하면 그 위로 레이어가 가려지므로,
    레이어가 있는 페이지에서만 body 배경을 투명하게 한다 — 바탕색은 html 배경(같은 var(--bg))이 그대로 칠한다.
-   글자 대비를 해치지 않도록 모든 색은 아주 옅게 둔다. 시즌이 끝나면 레이어가 렌더되지 않아 이 규칙들은 아무 효과가 없다. */
+   글자 대비를 해치지 않도록 눈은 아주 옅게 둔다. 시즌이 끝나면 레이어가 렌더되지 않아 이 규칙들은 아무 효과가 없다. */
 body:has([data-season-decor]) { background: transparent; }
 .xmas-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .xmas-decor::before, .xmas-decor::after { content: ''; position: absolute; left: 0; right: 0; }
 
-/* A. snow — 옅은 겨울 하늘 + 천천히 내리는 눈(두 겹, 속도 다르게). 타일 크기만큼만 움직여 이음매 없이 반복된다. */
+/* 눈 — 옅은 겨울 하늘 + 천천히 내리는 눈(두 겹, 속도 다르게). 타일 크기만큼만 움직여 이음매 없이 반복된다. */
 .xmas-snow {
   --snow: rgb(125 155 190 / 0.38);
   background: linear-gradient(180deg, rgb(224 242 254 / 0.6) 0%, transparent 42%);
@@ -285,63 +285,36 @@ body:has([data-season-decor]) { background: transparent; }
 @keyframes xmas-fall-a { to { transform: translateY(240px); } }
 @keyframes xmas-fall-b { to { transform: translateY(360px); } }
 
-/* B. glow — 위쪽 양 끝의 빨강·초록 불빛 번짐 + 위쪽에만 흩뿌린 금색 반짝이. */
-.xmas-glow {
-  --sparkle: rgb(202 138 4 / 0.5);
-  background:
-    radial-gradient(ellipse 42% 38% at 0% 0%, rgb(220 38 38 / 0.09), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 100% 0%, rgb(22 163 74 / 0.09), transparent 70%),
-    radial-gradient(ellipse 50% 26% at 50% 0%, rgb(234 179 8 / 0.06), transparent 70%);
+/* 트리 — 1280px 이상에서만, 첫 화면 오른쪽 아래 여백(본문 max-w-5xl 바깥)에 선다. absolute 의 기준은 초기 컨테이닝 블록
+   (첫 화면 크기)이라 첫 화면 바닥에 붙고 페이지와 함께 스크롤된다. 폭은 오른쪽 여백((100vw - 1104px)/2)을 넘지 않는다. */
+.xmas-tree { display: none; }
+@media (min-width: 1280px) {
+  .xmas-tree {
+    display: block; position: absolute; z-index: -1; pointer-events: none;
+    right: 12px; bottom: 12px; width: min(170px, calc((100vw - 1104px) / 2));
+  }
+  .xmas-tree svg { display: block; width: 100%; height: auto; overflow: visible; }
 }
-.dark .xmas-glow {
-  --sparkle: rgb(250 204 21 / 0.55);
-  background:
-    radial-gradient(ellipse 42% 38% at 0% 0%, rgb(239 68 68 / 0.16), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 100% 0%, rgb(34 197 94 / 0.14), transparent 70%),
-    radial-gradient(ellipse 50% 26% at 50% 0%, rgb(250 204 21 / 0.07), transparent 70%);
+.xmas-tree-leaf { fill: #16a34a; }
+.xmas-tree-leaf-d { fill: #15803d; }
+.xmas-tree-mound { fill: #e2e8f0; }
+.dark .xmas-tree-mound { fill: #cbd5e1; opacity: 0.85; }
+.xmas-tree-garland { fill: none; stroke: #fde68a; stroke-width: 1.6; opacity: 0.85; }
+.xmas-star { transform-box: fill-box; transform-origin: center; }
+/* 좁은 화면: 홈 첫 줄(eyebrow) 끝에 작은 트리. 넓은 화면은 큰 트리가 있으니 숨긴다. */
+body:has([data-season-decor]) [data-hero-eyebrow]::after {
+  content: ''; flex: none; width: 22px; height: 28px; margin-top: -6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 52'%3E%3Cpolygon points='20,2 22,7 27,7.5 23,11 24.5,16 20,13 15.5,16 17,11 13,7.5 18,7' fill='%23facc15'/%3E%3Cpolygon points='20,10 9,26 31,26' fill='%2316a34a'/%3E%3Cpolygon points='20,18 6,36 34,36' fill='%2315803d'/%3E%3Cpolygon points='20,26 3,46 37,46' fill='%2316a34a'/%3E%3Crect x='17' y='46' width='6' height='5' fill='%2392400e'/%3E%3Ccircle cx='16' cy='23' r='1.8' fill='%23ef4444'/%3E%3Ccircle cx='24' cy='32' r='1.8' fill='%23facc15'/%3E%3Ccircle cx='14' cy='40' r='1.8' fill='%233b82f6'/%3E%3Ccircle cx='27' cy='42' r='1.8' fill='%23ef4444'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.xmas-glow::before, .xmas-glow::after {
-  top: 0; height: 70vh;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+@media (min-width: 1280px) {
+  body:has([data-season-decor]) [data-hero-eyebrow]::after { display: none; }
 }
-.xmas-glow::before {
-  background-image:
-    radial-gradient(circle at 40px 60px, var(--sparkle) 0 1.6px, transparent 2.2px),
-    radial-gradient(circle at 190px 30px, var(--sparkle) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 120px 150px, var(--sparkle) 0 1.4px, transparent 2px);
-  background-size: 260px 200px;
-}
-.xmas-glow::after {
-  background-image:
-    radial-gradient(circle at 100px 90px, var(--sparkle) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 230px 170px, var(--sparkle) 0 1.6px, transparent 2.2px);
-  background-size: 300px 220px;
-}
-@keyframes xmas-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-
-/* C. lights — 헤더(h-14 = 56px) 바로 아래 꼬마전구 줄. 페이지와 함께 스크롤돼 첫 화면에서만 보인다(fixed 가 아니라 absolute). */
-.xmas-lights {
-  position: absolute; inset: 0 0 auto 0; height: 100vh;
-  background: linear-gradient(180deg, rgb(224 242 254 / 0.45) 0%, transparent 38%);
-}
-.dark .xmas-lights { background: linear-gradient(180deg, rgb(30 64 105 / 0.26) 0%, transparent 42%); }
-.xmas-lights::before, .xmas-lights::after { top: 56px; height: 28px; background-repeat: repeat-x; background-size: 120px 28px; }
-.xmas-lights::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 4Q30 20 60 4Q90 20 120 4' fill='none' stroke='%238b8b94' stroke-width='1.2'/%3E%3Crect x='13.4' y='9.2' width='3.2' height='3.4' rx='0.6' fill='%2371717a'/%3E%3Cellipse cx='15' cy='17' rx='3.3' ry='4.6' fill='%23ef4444'/%3E%3Cellipse cx='14' cy='15.4' rx='0.9' ry='1.5' fill='%23fff' fill-opacity='0.55'/%3E%3Crect x='43.4' y='9.2' width='3.2' height='3.4' rx='0.6' fill='%2371717a'/%3E%3Cellipse cx='45' cy='17' rx='3.3' ry='4.6' fill='%23facc15'/%3E%3Cellipse cx='44' cy='15.4' rx='0.9' ry='1.5' fill='%23fff' fill-opacity='0.55'/%3E%3Crect x='73.4' y='9.2' width='3.2' height='3.4' rx='0.6' fill='%2371717a'/%3E%3Cellipse cx='75' cy='17' rx='3.3' ry='4.6' fill='%2322c55e'/%3E%3Cellipse cx='74' cy='15.4' rx='0.9' ry='1.5' fill='%23fff' fill-opacity='0.55'/%3E%3Crect x='103.4' y='9.2' width='3.2' height='3.4' rx='0.6' fill='%2371717a'/%3E%3Cellipse cx='105' cy='17' rx='3.3' ry='4.6' fill='%233b82f6'/%3E%3Cellipse cx='104' cy='15.4' rx='0.9' ry='1.5' fill='%23fff' fill-opacity='0.55'/%3E%3C/svg%3E");
-}
-.xmas-lights::after {
-  background-image:
-    radial-gradient(circle at 15px 17px, rgb(239 68 68 / 0.45), transparent 10px),
-    radial-gradient(circle at 45px 17px, rgb(250 204 21 / 0.5), transparent 10px),
-    radial-gradient(circle at 75px 17px, rgb(34 197 94 / 0.45), transparent 10px),
-    radial-gradient(circle at 105px 17px, rgb(59 130 246 / 0.45), transparent 10px);
-  opacity: 0.5;
-}
+@keyframes xmas-twinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes xmas-star-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
 @media (prefers-reduced-motion: no-preference) {
   .xmas-snow::before { animation: xmas-fall-a 26s linear infinite; }
   .xmas-snow::after { animation: xmas-fall-b 44s linear infinite; }
-  .xmas-glow::after { animation: xmas-twinkle 3.2s ease-in-out infinite; }
-  .xmas-lights::after { animation: xmas-twinkle 2.6s ease-in-out infinite; }
+  .xmas-orn { animation: xmas-twinkle 2.4s ease-in-out infinite; }
+  .xmas-star { animation: xmas-star-glow 3s ease-in-out infinite; }
 }
