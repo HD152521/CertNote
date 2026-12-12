@@ -521,7 +521,7 @@ IAM 평가 로직은 외우는 것이 아니라 **흐름도를 손으로 그릴 
 
 ### 한 줄 요약
 
-IAM 평가는 여섯 층(SCP/RCP · 리소스 정책 · Identity · 권한 경계 · 세션 정책 · 조건)의 **교집합**이며, 어느 층이든 명시적 Deny 하나면 전역 종료다. 가드레일 층은 권한을 만들지 못하고 깎기만 하므로 `AdministratorAccess`도 상한을 넘지 못한다. 같은 계정 안에서는 Identity 또는 리소스 정책 하나만 Allow해도 되지만 **교차 계정은 양쪽 모두 Allow**해야 하고, KMS는 키 정책이 IAM에 위임을 명시하지 않으면 IAM만으로 못 쓴다. SCP는 관리 계정과 서비스 연결 롤에 적용되지 않고 멤버 계정 root에는 적용된다. 조건은 키가 없으면 불일치로 처리되므로 `...IfExists`·`Null`의 차이를 알아야 하고, 금지 요구는 반드시 `Deny`로 표현해야 다른 Allow에 뚫리지 않는다. 막혔을 때는 오류 메시지 → CloudTrail → `get-caller-identity` → `simulate-principal-policy` 순으로 층을 좁히되, **시뮬레이터가 SCP를 평가하지 않는다**는 한계를 기억한다.
+IAM 평가는 여섯 층(SCP/RCP · 리소스 정책 · Identity · 권한 경계 · 세션 정책 · 조건)의 **교집합**이며, 어느 층이든 명시적 Deny 하나면 전역 종료다. 가드레일 층은 권한을 만들지 못하고 깎기만 하므로 `AdministratorAccess`도 상한을 넘지 못한다. 같은 계정 안에서는 Identity 또는 리소스 정책 하나만 Allow해도 되지만 **교차 계정은 양쪽 모두 Allow**해야 하고, KMS는 키 정책이 IAM에 위임을 명시하지 않으면 IAM만으로 못 쓴다. SCP는 관리 계정과 서비스 연결 롤에 적용되지 않고 멤버 계정 root에는 적용된다. 조건은 키가 없으면 불일치로 처리되므로 `...IfExists`·`Null`의 차이를 알아야 하고, 금지 요구는 반드시 `Deny`로 표현해야 다른 Allow에 뚫리지 않는다. 막혔을 때는 오류 메시지 → CloudTrail → `get-caller-identity` → `simulate-principal-policy` 순으로 층을 좁히되, **시뮬레이터가 RCP를 평가하지 않는다**(SCP는 평가하지만 막은 문장은 보여 주지 않는다)는 한계를 기억한다.
 
 다음 글에서는 이 평가 로직의 한 축인 **Permission Boundary**를 깊이 다룬다. 개발자에게 IAM 권한을 위임하면서도 그들이 자기 권한을 넘는 롤을 만들지 못하게 막는 실전 패턴이다.
 

@@ -158,7 +158,7 @@ This structure enables:
 }
 ```
 
-**App Mesh EOL**: November 2024, AWS announced App Mesh **EOL September 30, 2026**. New workloads should explore alternatives (Istio on EKS, ECS Service Connect). At test authoring time (SAP-C02 v1.5 ~ 2024 exam), App Mesh remains correct answers, but new adoption not recommended operationally.
+**App Mesh EOL**: On September 24, 2024, AWS announced that support for App Mesh would end on **September 30, 2026**, and from that day new customers could no longer onboard to App Mesh. AWS points to ECS Service Connect as the migration target (on EKS, an open-source mesh such as Istio is the common choice). The SAP-C03 exam guide's service list does not include App Mesh; it does include Amazon VPC Lattice, ECS and EKS. The practice questions in this note keep App Mesh as the answer so you learn the full-mesh features (mTLS, weighted canary, circuit breaker), but on the real exam, first check whether a currently supported service meets the same requirement.
 
 > 📚 **Case Study**: App Mesh EOL's causes: First, AWS data showed ECS Service Connect covers 70%+ ECS users' needs. Second, EKS users de facto adopted Istio/Linkerd. App Mesh occupied vague middle ground; new feature investment stalled. Similar pattern: 2023 AWS X-Ray + OpenTelemetry integration—AWS pivoting from proprietary toward CNCF standards.
 
@@ -189,7 +189,7 @@ Three value points:
 
 > 💡 **Related Theory**: mTLS trust model uses **PKI (Public Key Infrastructure)** X.509 cert chain validation. CA roots trust at top; issued certs beneath carry CA signature proving authenticity. Private CAs within company: ACM Private CA (AWS), HashiCorp Vault, Google CA (GCP). Short cert lifetime concept mirrors SPIFFE/SPIRE (CNCF) same direction; auto-rotation eliminates manual key management burden.
 
-> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ended on 2026-09-30, which is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
+> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — this note's answer is **App Mesh + ACM Private CA**, kept for concept study because it shows the full-mesh features in one combination. App Mesh support ended on 2026-09-30 and it is not on the SAP-C03 service list, so don't expect App Mesh to be the correct answer on the real exam. For a new build today, Istio + cert-manager + ACM Private CA on EKS, or Service Connect (with TLS) on ECS, are the common choices.
 
 ## Canary Deployment — Weighted Routing and CodeDeploy Blue/Green
 

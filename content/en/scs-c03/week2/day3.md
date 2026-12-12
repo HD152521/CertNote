@@ -407,7 +407,7 @@ Specializing the diagnostic procedure of day1 for SCPs gives the following.
 |------|------|
 | The error message contains `explicit deny in a service control policy` | SCP confirmed. Trace the path immediately with `list-policies-for-target` |
 | Blocked even with `AdministratorAccess` + the Region or service is specific | A Region restriction or service prohibition SCP is likely |
-| The simulator says `allowed` but the actual call fails | The simulator does not evaluate SCPs: the number one suspect |
+| The simulator says `allowed` but the actual call fails | The simulator does evaluate SCPs, so RCPs, resource policies and VPC endpoint policies are the first suspects. In the console you cannot set condition keys used only by an SCP, so re-check with the CLI and supply those values |
 | The same action works in account A but not in account B | The two accounts' **OU paths differ**. Compare with `list-parents` |
 | Works in the management account but fails only in member accounts | SCP confirmed (because it does not apply to the management account) |
 
