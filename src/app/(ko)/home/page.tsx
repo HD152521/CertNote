@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/lib/auth/currentUser';
 import { getTodayCardData } from '@/lib/study/todayCardData';
 import { TodayCard } from '@/components/dashboard/TodayCard';
 import { HomeLanding } from '@/components/marketing/HomeLanding';
+import { SeasonalDecor } from '@/components/marketing/SeasonalDecor';
 import type { Language } from '@/lib/i18n-client';
 import { pick } from '@/lib/strings/dict';
 import { dashboardStrings } from '@/lib/strings/dashboard';
@@ -49,6 +50,7 @@ export default async function StudyHomePage() {
   // 홈은 "지금 나는 어디까지 왔고 오늘 뭘 하면 되는지"를 바로 보여준다.
   return (
     <div className="mx-auto max-w-3xl space-y-10">
+      <SeasonalDecor />
       {/* "오늘 뭘 하면 되는지"를 한 장으로 — 대시보드의 숫자 타일·그래프는 여기 안 가져온다,
           그건 /dashboard 에서 보고 싶을 때 보는 것이고 홈은 오늘 할 일 하나만 분명하면 된다. */}
       <section className="space-y-4">
