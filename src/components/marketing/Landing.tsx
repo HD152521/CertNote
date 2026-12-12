@@ -7,6 +7,7 @@ import { DAILY_STUDY_MINUTES } from '@/lib/studyTime';
 import { HomeHero } from '@/components/marketing/HomeHero';
 import { CountUp } from '@/components/marketing/CountUp';
 import { FeaturedCerts } from '@/components/marketing/FeaturedCerts';
+import { SeasonalDecor } from '@/components/marketing/SeasonalDecor';
 import { certCodes, heroFeatured } from '@/components/marketing/homeData';
 
 interface WeekSpan {
@@ -168,6 +169,7 @@ export function Landing({ certCount, pageCount, questionCount, certs }: LandingP
     <div data-home-page className="mx-auto max-w-5xl space-y-16 py-8 lg:py-12">
       {/* 첫 화면: 제목·행동 + 대표 자격증/이어서 읽기(영어 홈과 같은 컴포넌트). 홈 본문이 있다는 표식(data-home-page)은
           바깥 div 에 있어 AppShell 이 CSS 로 왼쪽 사이드바를 접는다(globals.css). */}
+      <SeasonalDecor />
       <HomeHero lang="ko" featured={heroFeatured(certs, 'ko')} codes={certCodes(certs)} browseHref="/aws" />
 
       {/* 숫자 줄: 박스 대신 가는 선으로 나눠 본문 위계를 해치지 않게 한다. */}

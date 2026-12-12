@@ -24,7 +24,7 @@ export function HomeHero({ lang, featured, codes, browseHref }: HomeHeroProps) {
   return (
     <section className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
       <div className="space-y-5 lg:col-span-7">
-        <p className="flex items-center gap-3 text-xs font-medium tracking-wide text-accent">
+        <p data-hero-eyebrow className="flex items-center gap-3 text-xs font-medium tracking-wide text-accent">
           <span aria-hidden="true" className="h-px w-8 shrink-0 bg-accent" />
           {s.eyebrow}
         </p>
