@@ -167,3 +167,28 @@ describe('홈 새 서버 컴포넌트 — 정적 프리렌더 조건', () => {
     expect(hook).toMatch(/useEffect\(\(\) => \{\s*const refresh/);
   });
 });
+
+describe('이어서 읽기 카드 — 진도 막대', () => {
+  it('진도 % 는 1~100 사이로 어림한다', async () => {
+    const { resumePercent } = await import('./HeroSlot');
+    expect(resumePercent(1, 3, 4, 20)).toBe(15);
+    expect(resumePercent(4, 5, 4, 20)).toBe(100);
+    expect(resumePercent(1, 0, 4, 20)).toBe(1);
+    expect(resumePercent(1, 1, 0, 0)).toBe(0);
+  });
+
+  it('과정 길이를 알면 진도 줄을, 모르면 그리지 않는다', () => {
+    const resume = {
+      slug: 'ccar-p',
+      entry: { week: 1, day: 3, title: 'Day 3 - 패턴', href: '/claude/ccar-p/week-1/day-3', at: 1 },
+      href: '/claude/ccar-p/week-1/day-3',
+      midway: true,
+    };
+    const base = { lang: 'ko' as const, featured: null, codes: { 'ccar-p': 'CCAR-P' }, resume };
+    const withTrack = renderToStaticMarkup(createElement(HeroSlotView, { ...base, tracks: { 'ccar-p': { weeks: 4, dayCount: 20 } } }));
+    expect(withTrack).toContain('data-resume-progress');
+    expect(withTrack).toContain('4주 과정 중 1주차 · 진도 15%');
+    const without = renderToStaticMarkup(createElement(HeroSlotView, base));
+    expect(without).not.toContain('data-resume-progress');
+  });
+});
