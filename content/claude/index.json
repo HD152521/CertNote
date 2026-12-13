@@ -7,7 +7,7 @@
       "code": "CCAR-F",
       "level": "foundational",
       "name": "Claude Certified Architect - Foundations",
-      "weeks": 11,
+      "weeks": 4,
       "order": 14,
       "section": "claude"
     },
@@ -16,7 +16,7 @@
       "code": "CCAR-P",
       "level": "professional",
       "name": "Claude Certified Architect - Professional",
-      "weeks": 9,
+      "weeks": 3,
       "order": 15,
       "section": "claude"
     }

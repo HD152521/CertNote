@@ -1,0 +1,522 @@
+[
+  {
+    "source": "/claude/ccar-f/week5/day1",
+    "destination": "/claude/ccar-f/week2/day3#전송과-연결-수명주기-심화"
+  },
+  {
+    "source": "/claude/ccar-f/week5/day2",
+    "destination": "/claude/ccar-f/week2/day4#mcp-인증과-보안-심화"
+  },
+  {
+    "source": "/claude/ccar-f/week5/day3",
+    "destination": "/claude/ccar-f/week2/day4#mcp를-claude에-연결하기와-mcp-서버-만들어-보기"
+  },
+  {
+    "source": "/claude/ccar-f/week5/day4",
+    "destination": "/claude/ccar-f/week2/day4#시나리오-종합-도구-세트와-mcp-설계하기"
+  },
+  {
+    "source": "/claude/ccar-f/week5/day5",
+    "destination": "/claude/ccar-f/week2/day5#컨텍스트-창토큰-예산과-컨텍스트-엔지니어링-원칙"
+  },
+  {
+    "source": "/claude/ccar-f/week6/day1",
+    "destination": "/claude/ccar-f/week2/day5#프롬프트-캐싱"
+  },
+  {
+    "source": "/claude/ccar-f/week6/day2",
+    "destination": "/claude/ccar-f/week2/day5#컨텍스트-편집과-압축compaction"
+  },
+  {
+    "source": "/claude/ccar-f/week6/day3",
+    "destination": "/claude/ccar-f/week3/day1#에이전트-메모리"
+  },
+  {
+    "source": "/claude/ccar-f/week6/day4",
+    "destination": "/claude/ccar-f/week3/day1#장기-실행-작업의-세션-인계"
+  },
+  {
+    "source": "/claude/ccar-f/week6/day5",
+    "destination": "/claude/ccar-f/week3/day1#외부-지식-접지-검색-결과인용파일"
+  },
+  {
+    "source": "/claude/ccar-f/week7/day1",
+    "destination": "/claude/ccar-f/week3/day2#시나리오-종합-컨텍스트-설계서-쓰기"
+  },
+  {
+    "source": "/claude/ccar-f/week7/day2",
+    "destination": "/claude/ccar-f/week3/day2#에이전트의-핵심-루프"
+  },
+  {
+    "source": "/claude/ccar-f/week7/day3",
+    "destination": "/claude/ccar-f/week3/day2#워크플로-패턴-체이닝라우팅병렬화"
+  },
+  {
+    "source": "/claude/ccar-f/week7/day4",
+    "destination": "/claude/ccar-f/week3/day3#오케스트레이터-워커와-평가자-최적화"
+  },
+  {
+    "source": "/claude/ccar-f/week7/day5",
+    "destination": "/claude/ccar-f/week3/day3#멀티에이전트-사례-읽기와-서브에이전트-컨텍스트-격리"
+  },
+  {
+    "source": "/claude/ccar-f/week8/day1",
+    "destination": "/claude/ccar-f/week3/day3#agent-sdk로-에이전트-만들기"
+  },
+  {
+    "source": "/claude/ccar-f/week8/day2",
+    "destination": "/claude/ccar-f/week3/day4#권한훅사람-개입hitl"
+  },
+  {
+    "source": "/claude/ccar-f/week8/day3",
+    "destination": "/claude/ccar-f/week3/day4#오류재시도실패-모드-설계"
+  },
+  {
+    "source": "/claude/ccar-f/week8/day4",
+    "destination": "/claude/ccar-f/week3/day4#에이전트-평가"
+  },
+  {
+    "source": "/claude/ccar-f/week8/day5",
+    "destination": "/claude/ccar-f/week3/day5#에이전트-안전-샌드박스프롬프트-인젝션최소-권한"
+  },
+  {
+    "source": "/claude/ccar-f/week9/day1",
+    "destination": "/claude/ccar-f/week3/day5#시나리오-종합-에이전트-구조-고르기"
+  },
+  {
+    "source": "/claude/ccar-f/week9/day2",
+    "destination": "/claude/ccar-f/week3/day5#claudemd와-메모리-계층"
+  },
+  {
+    "source": "/claude/ccar-f/week9/day3",
+    "destination": "/claude/ccar-f/week4/day1#설정과-권한-모드"
+  },
+  {
+    "source": "/claude/ccar-f/week9/day4",
+    "destination": "/claude/ccar-f/week4/day1#훅과-슬래시-명령"
+  },
+  {
+    "source": "/claude/ccar-f/week9/day5",
+    "destination": "/claude/ccar-f/week4/day1#스킬-재사용-가능한-절차"
+  },
+  {
+    "source": "/claude/ccar-f/week10/day1",
+    "destination": "/claude/ccar-f/week4/day2#서브에이전트-in-claude-code"
+  },
+  {
+    "source": "/claude/ccar-f/week10/day2",
+    "destination": "/claude/ccar-f/week4/day2#플러그인과-mcp-연결-claude-code"
+  },
+  {
+    "source": "/claude/ccar-f/week10/day3",
+    "destination": "/claude/ccar-f/week4/day3#비대화형-실행ci비용-운영"
+  },
+  {
+    "source": "/claude/ccar-f/week10/day4",
+    "destination": "/claude/ccar-f/week4/day3#시나리오-종합-팀의-claude-code-워크플로-설계"
+  },
+  {
+    "source": "/claude/ccar-f/week10/day5",
+    "destination": "/claude/ccar-f/week4/day4#배포-경로-직접-api클라우드-제공자기업-앞단"
+  },
+  {
+    "source": "/claude/ccar-f/week11/day1",
+    "destination": "/claude/ccar-f/week4/day4#데이터-거주보존과-프록시게이트웨이-패턴"
+  },
+  {
+    "source": "/claude/ccar-f/week11/day2",
+    "destination": "/claude/ccar-f/week4/day4#사용-사례-적합성-평가와-성공-기준"
+  },
+  {
+    "source": "/claude/ccar-f/week11/day3",
+    "destination": "/claude/ccar-f/week4/day5#파일럿-설계와-기준선baseline-잡기"
+  },
+  {
+    "source": "/claude/ccar-f/week11/day4",
+    "destination": "/claude/ccar-f/week4/day5#도입-계획과-열린-위험-정리"
+  },
+  {
+    "source": "/claude/ccar-f/week11/day5",
+    "destination": "/claude/ccar-f/week4/day5#시나리오-종합-고객-권고서-쓰기"
+  },
+  {
+    "source": "/en/ccar-f/week5/day1",
+    "destination": "/en/ccar-f/week2/day3#transports-and-the-connection-lifecycle-advanced"
+  },
+  {
+    "source": "/en/ccar-f/week5/day2",
+    "destination": "/en/ccar-f/week2/day4#mcp-authorization-and-security-advanced"
+  },
+  {
+    "source": "/en/ccar-f/week5/day3",
+    "destination": "/en/ccar-f/week2/day4#connecting-mcp-to-claude-and-building-an-mcp-server"
+  },
+  {
+    "source": "/en/ccar-f/week5/day4",
+    "destination": "/en/ccar-f/week2/day4#scenario-synthesis-designing-a-tool-set-and-mcp"
+  },
+  {
+    "source": "/en/ccar-f/week5/day5",
+    "destination": "/en/ccar-f/week2/day5#the-context-window-token-budgets-and-context-engineering-principles"
+  },
+  {
+    "source": "/en/ccar-f/week6/day1",
+    "destination": "/en/ccar-f/week2/day5#prompt-caching"
+  },
+  {
+    "source": "/en/ccar-f/week6/day2",
+    "destination": "/en/ccar-f/week2/day5#context-editing-and-compaction"
+  },
+  {
+    "source": "/en/ccar-f/week6/day3",
+    "destination": "/en/ccar-f/week3/day1#agent-memory"
+  },
+  {
+    "source": "/en/ccar-f/week6/day4",
+    "destination": "/en/ccar-f/week3/day1#session-handoff-for-long-running-work"
+  },
+  {
+    "source": "/en/ccar-f/week6/day5",
+    "destination": "/en/ccar-f/week3/day1#grounding-in-external-knowledge-search-results-citations-and-files"
+  },
+  {
+    "source": "/en/ccar-f/week7/day1",
+    "destination": "/en/ccar-f/week3/day2#scenario-synthesis-writing-a-context-design-document"
+  },
+  {
+    "source": "/en/ccar-f/week7/day2",
+    "destination": "/en/ccar-f/week3/day2#the-core-agent-loop"
+  },
+  {
+    "source": "/en/ccar-f/week7/day3",
+    "destination": "/en/ccar-f/week3/day2#workflow-patterns-chaining-routing-parallelization"
+  },
+  {
+    "source": "/en/ccar-f/week7/day4",
+    "destination": "/en/ccar-f/week3/day3#orchestrator-workers-and-evaluator-optimizer"
+  },
+  {
+    "source": "/en/ccar-f/week7/day5",
+    "destination": "/en/ccar-f/week3/day3#reading-multi-agent-cases-and-subagent-context-isolation"
+  },
+  {
+    "source": "/en/ccar-f/week8/day1",
+    "destination": "/en/ccar-f/week3/day3#building-an-agent-with-the-agent-sdk"
+  },
+  {
+    "source": "/en/ccar-f/week8/day2",
+    "destination": "/en/ccar-f/week3/day4#permissions-hooks-and-human-in-the-loop-hitl"
+  },
+  {
+    "source": "/en/ccar-f/week8/day3",
+    "destination": "/en/ccar-f/week3/day4#designing-errors-retries-and-failure-modes"
+  },
+  {
+    "source": "/en/ccar-f/week8/day4",
+    "destination": "/en/ccar-f/week3/day4#evaluating-agents"
+  },
+  {
+    "source": "/en/ccar-f/week8/day5",
+    "destination": "/en/ccar-f/week3/day5#agent-safety-sandboxes-prompt-injection-and-least-privilege"
+  },
+  {
+    "source": "/en/ccar-f/week9/day1",
+    "destination": "/en/ccar-f/week3/day5#scenario-review-choosing-an-agent-structure"
+  },
+  {
+    "source": "/en/ccar-f/week9/day2",
+    "destination": "/en/ccar-f/week3/day5#claudemd-and-the-memory-hierarchy"
+  },
+  {
+    "source": "/en/ccar-f/week9/day3",
+    "destination": "/en/ccar-f/week4/day1#settings-and-permission-modes"
+  },
+  {
+    "source": "/en/ccar-f/week9/day4",
+    "destination": "/en/ccar-f/week4/day1#hooks-and-slash-commands"
+  },
+  {
+    "source": "/en/ccar-f/week9/day5",
+    "destination": "/en/ccar-f/week4/day1#skills-reusable-procedures"
+  },
+  {
+    "source": "/en/ccar-f/week10/day1",
+    "destination": "/en/ccar-f/week4/day2#subagents-in-claude-code"
+  },
+  {
+    "source": "/en/ccar-f/week10/day2",
+    "destination": "/en/ccar-f/week4/day2#plugins-and-mcp-connections-claude-code"
+  },
+  {
+    "source": "/en/ccar-f/week10/day3",
+    "destination": "/en/ccar-f/week4/day3#non-interactive-execution-ci-and-cost-operations"
+  },
+  {
+    "source": "/en/ccar-f/week10/day4",
+    "destination": "/en/ccar-f/week4/day3#scenario-review-designing-a-teams-claude-code-workflow"
+  },
+  {
+    "source": "/en/ccar-f/week10/day5",
+    "destination": "/en/ccar-f/week4/day4#deployment-paths-direct-api-cloud-providers-and-the-enterprise-front-end"
+  },
+  {
+    "source": "/en/ccar-f/week11/day1",
+    "destination": "/en/ccar-f/week4/day4#data-residency-retention-and-the-proxygateway-pattern"
+  },
+  {
+    "source": "/en/ccar-f/week11/day2",
+    "destination": "/en/ccar-f/week4/day4#use-case-fit-assessment-and-success-criteria"
+  },
+  {
+    "source": "/en/ccar-f/week11/day3",
+    "destination": "/en/ccar-f/week4/day5#designing-a-pilot-and-establishing-a-baseline"
+  },
+  {
+    "source": "/en/ccar-f/week11/day4",
+    "destination": "/en/ccar-f/week4/day5#adoption-planning-and-consolidating-open-risks"
+  },
+  {
+    "source": "/en/ccar-f/week11/day5",
+    "destination": "/en/ccar-f/week4/day5#scenario-synthesis-writing-a-customer-recommendation"
+  },
+  {
+    "source": "/claude/ccar-p/week4/day1",
+    "destination": "/claude/ccar-p/week2/day1#통합-패턴-개관"
+  },
+  {
+    "source": "/claude/ccar-p/week4/day2",
+    "destination": "/claude/ccar-p/week2/day1#기업-데이터-연결-검색문서파일"
+  },
+  {
+    "source": "/claude/ccar-p/week4/day3",
+    "destination": "/claude/ccar-p/week2/day1#mcp를-사내-시스템-통합-계층으로"
+  },
+  {
+    "source": "/claude/ccar-p/week4/day4",
+    "destination": "/claude/ccar-p/week2/day2#원격-mcp의-인증인가와-멀티테넌시"
+  },
+  {
+    "source": "/claude/ccar-p/week4/day5",
+    "destination": "/claude/ccar-p/week2/day2#에이전트-간-연동과-호출-경로-선택"
+  },
+  {
+    "source": "/claude/ccar-p/week5/day1",
+    "destination": "/claude/ccar-p/week2/day2#장애-대응과-폴백"
+  },
+  {
+    "source": "/claude/ccar-p/week5/day2",
+    "destination": "/claude/ccar-p/week2/day3#관측성과-감사-기록-로그트레이스사용량-지표"
+  },
+  {
+    "source": "/claude/ccar-p/week5/day3",
+    "destination": "/claude/ccar-p/week2/day3#통합-설계-종합시나리오-사내-지식검색-에이전트"
+  },
+  {
+    "source": "/claude/ccar-p/week5/day4",
+    "destination": "/claude/ccar-p/week2/day3#용량한도서비스-등급"
+  },
+  {
+    "source": "/claude/ccar-p/week5/day5",
+    "destination": "/claude/ccar-p/week2/day4#벌크배치-파이프라인"
+  },
+  {
+    "source": "/claude/ccar-p/week6/day1",
+    "destination": "/claude/ccar-p/week2/day4#성능-지연처리량-최적화"
+  },
+  {
+    "source": "/claude/ccar-p/week6/day2",
+    "destination": "/claude/ccar-p/week2/day4#비용-거버넌스"
+  },
+  {
+    "source": "/claude/ccar-p/week6/day3",
+    "destination": "/claude/ccar-p/week2/day5#프로덕션-평가와-회귀-방지"
+  },
+  {
+    "source": "/claude/ccar-p/week6/day4",
+    "destination": "/claude/ccar-p/week2/day5#평가-데이터셋지표-설계와-개발-표준"
+  },
+  {
+    "source": "/claude/ccar-p/week6/day5",
+    "destination": "/claude/ccar-p/week2/day5#모델-간버전-간-출력-차이-진단"
+  },
+  {
+    "source": "/claude/ccar-p/week7/day1",
+    "destination": "/claude/ccar-p/week3/day1#시나리오-종합-평가최적화-계획"
+  },
+  {
+    "source": "/claude/ccar-p/week7/day2",
+    "destination": "/claude/ccar-p/week3/day1#ai-시스템-위협-모델링"
+  },
+  {
+    "source": "/claude/ccar-p/week7/day3",
+    "destination": "/claude/ccar-p/week3/day1#프롬프트-인젝션다층-방어와-샌드박스-격리"
+  },
+  {
+    "source": "/claude/ccar-p/week7/day4",
+    "destination": "/claude/ccar-p/week3/day2#접근-제어와-조직-관리"
+  },
+  {
+    "source": "/claude/ccar-p/week7/day5",
+    "destination": "/claude/ccar-p/week3/day2#데이터-프라이버시-보존거주사용"
+  },
+  {
+    "source": "/claude/ccar-p/week8/day1",
+    "destination": "/claude/ccar-p/week3/day2#인간-감독과-자율성-수준-설계"
+  },
+  {
+    "source": "/claude/ccar-p/week8/day2",
+    "destination": "/claude/ccar-p/week3/day3#책임-있는-사용과-리스크-평가승인-절차"
+  },
+  {
+    "source": "/claude/ccar-p/week8/day3",
+    "destination": "/claude/ccar-p/week3/day3#시나리오-종합-거버넌스-설계서-쓰기"
+  },
+  {
+    "source": "/claude/ccar-p/week8/day4",
+    "destination": "/claude/ccar-p/week3/day3#claude-codesdk를-cicd에-통합하기"
+  },
+  {
+    "source": "/claude/ccar-p/week8/day5",
+    "destination": "/claude/ccar-p/week3/day4#조직-롤아웃과-관리형-설정"
+  },
+  {
+    "source": "/claude/ccar-p/week9/day1",
+    "destination": "/claude/ccar-p/week3/day4#팀-표준화-claudemd스킬플러그인-배포"
+  },
+  {
+    "source": "/claude/ccar-p/week9/day2",
+    "destination": "/claude/ccar-p/week3/day4#종합-시나리오-개발-조직-에이전트-도입"
+  },
+  {
+    "source": "/claude/ccar-p/week9/day3",
+    "destination": "/claude/ccar-p/week3/day5#기대치sla-설정과-가치-보고"
+  },
+  {
+    "source": "/claude/ccar-p/week9/day4",
+    "destination": "/claude/ccar-p/week3/day5#adr-작성-설계-결정과-트레이드오프-문서화"
+  },
+  {
+    "source": "/claude/ccar-p/week9/day5",
+    "destination": "/claude/ccar-p/week3/day5#수명주기와-운영-인계종합-poc에서-운영까지"
+  },
+  {
+    "source": "/en/ccar-p/week4/day1",
+    "destination": "/en/ccar-p/week2/day1#overview-of-integration-patterns"
+  },
+  {
+    "source": "/en/ccar-p/week4/day2",
+    "destination": "/en/ccar-p/week2/day1#connecting-enterprise-data-search-documents-files"
+  },
+  {
+    "source": "/en/ccar-p/week4/day3",
+    "destination": "/en/ccar-p/week2/day1#mcp-as-an-internal-systems-integration-layer"
+  },
+  {
+    "source": "/en/ccar-p/week4/day4",
+    "destination": "/en/ccar-p/week2/day2#authentication-authorization-and-multi-tenancy-for-remote-mcp"
+  },
+  {
+    "source": "/en/ccar-p/week4/day5",
+    "destination": "/en/ccar-p/week2/day2#agent-to-agent-integration-and-choosing-a-call-path"
+  },
+  {
+    "source": "/en/ccar-p/week5/day1",
+    "destination": "/en/ccar-p/week2/day2#failure-handling-and-fallbacks"
+  },
+  {
+    "source": "/en/ccar-p/week5/day2",
+    "destination": "/en/ccar-p/week2/day3#observability-and-audit-records-logs-traces-usage-metrics"
+  },
+  {
+    "source": "/en/ccar-p/week5/day3",
+    "destination": "/en/ccar-p/week2/day3#integration-design-synthesis-scenario-internal-knowledge-and-search-agent"
+  },
+  {
+    "source": "/en/ccar-p/week5/day4",
+    "destination": "/en/ccar-p/week2/day3#capacity-limits-and-service-tiers"
+  },
+  {
+    "source": "/en/ccar-p/week5/day5",
+    "destination": "/en/ccar-p/week2/day4#bulk-and-batch-pipelines"
+  },
+  {
+    "source": "/en/ccar-p/week6/day1",
+    "destination": "/en/ccar-p/week2/day4#performance-optimizing-latency-and-throughput"
+  },
+  {
+    "source": "/en/ccar-p/week6/day2",
+    "destination": "/en/ccar-p/week2/day4#cost-governance"
+  },
+  {
+    "source": "/en/ccar-p/week6/day3",
+    "destination": "/en/ccar-p/week2/day5#production-evaluation-and-regression-prevention"
+  },
+  {
+    "source": "/en/ccar-p/week6/day4",
+    "destination": "/en/ccar-p/week2/day5#designing-evaluation-datasets-and-metrics-and-development-standards"
+  },
+  {
+    "source": "/en/ccar-p/week6/day5",
+    "destination": "/en/ccar-p/week2/day5#diagnosing-output-differences-across-models-and-versions"
+  },
+  {
+    "source": "/en/ccar-p/week7/day1",
+    "destination": "/en/ccar-p/week3/day1#scenario-synthesis-evaluation-and-optimization-plan"
+  },
+  {
+    "source": "/en/ccar-p/week7/day2",
+    "destination": "/en/ccar-p/week3/day1#threat-modeling-for-ai-systems"
+  },
+  {
+    "source": "/en/ccar-p/week7/day3",
+    "destination": "/en/ccar-p/week3/day1#prompt-injection-defense-in-depth-and-sandbox-isolation"
+  },
+  {
+    "source": "/en/ccar-p/week7/day4",
+    "destination": "/en/ccar-p/week3/day2#access-control-and-organization-management"
+  },
+  {
+    "source": "/en/ccar-p/week7/day5",
+    "destination": "/en/ccar-p/week3/day2#data-privacy-retention-residency-and-use"
+  },
+  {
+    "source": "/en/ccar-p/week8/day1",
+    "destination": "/en/ccar-p/week3/day2#designing-human-oversight-and-autonomy-levels"
+  },
+  {
+    "source": "/en/ccar-p/week8/day2",
+    "destination": "/en/ccar-p/week3/day3#responsible-use-and-risk-assessment-and-approval-procedures"
+  },
+  {
+    "source": "/en/ccar-p/week8/day3",
+    "destination": "/en/ccar-p/week3/day3#scenario-synthesis-writing-a-governance-design-document"
+  },
+  {
+    "source": "/en/ccar-p/week8/day4",
+    "destination": "/en/ccar-p/week3/day3#integrating-claude-code-and-the-sdk-into-cicd"
+  },
+  {
+    "source": "/en/ccar-p/week8/day5",
+    "destination": "/en/ccar-p/week3/day4#organization-rollout-and-managed-settings"
+  },
+  {
+    "source": "/en/ccar-p/week9/day1",
+    "destination": "/en/ccar-p/week3/day4#team-standardization-distributing-claudemd-skills-and-plugins"
+  },
+  {
+    "source": "/en/ccar-p/week9/day2",
+    "destination": "/en/ccar-p/week3/day4#synthesis-scenario-adopting-agents-in-a-development-organization"
+  },
+  {
+    "source": "/en/ccar-p/week9/day3",
+    "destination": "/en/ccar-p/week3/day5#setting-expectations-and-slas-and-reporting-value"
+  },
+  {
+    "source": "/en/ccar-p/week9/day4",
+    "destination": "/en/ccar-p/week3/day5#writing-an-adr-documenting-design-decisions-and-trade-offs"
+  },
+  {
+    "source": "/en/ccar-p/week9/day5",
+    "destination": "/en/ccar-p/week3/day5#lifecycle-and-operational-handoff-synthesis-from-poc-to-production"
+  }
+]

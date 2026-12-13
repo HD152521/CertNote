@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
+import mergedDayRedirects from "./src/data/merged-day-redirects.json";
 
 // 정식 도메인. Vercel 기본 도메인(cert-note.vercel.app)이 같은 앱을 200으로 서빙해
 // 구글이 중복 색인 → 검색결과에 vercel 주소가 노출되는 문제. 여기서 301로 통합한다.
@@ -80,6 +81,12 @@ const nextConfig: NextConfig = {
         destination: '/en/reviews?cert=:cert',
         permanent: true,
       },
+      // ── Claude 트랙 day 합치기(2026-12-13) ─────────────────────────────────
+      // 하루 5분 분량이던 day 를 2~3개씩 묶어 하루 15분·주 5일로 다시 짰다(CCAR-F 11→4주, CCAR-P 9→3주).
+      // 새 구조에 없는 옛 주소(F 5~11주·P 4~9주, ko·en)만 그 내용이 들어간 새 day 의 해당 섹션으로 보낸다.
+      // 새 구조에도 있는 주소(1~4주·1~3주)는 그 자리에 새 day 가 서므로 보내지 않는다.
+      // 목록은 합칠 때 만든 src/data/merged-day-redirects.json(proxy 의 404 보다 먼저 처리된다).
+      ...mergedDayRedirects.map((r) => ({ ...r, permanent: true })),
     ];
   },
 };

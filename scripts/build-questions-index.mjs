@@ -1,6 +1,7 @@
 // 전체 콘텐츠의 연습 문제를 모아 안정적 ID와 함께 src/data/questions.json 생성.
 // 파싱은 src/lib/parseQuiz.ts 를 그대로 사용한다(런타임 ID 일치, src/lib/questionIndex.test.ts 로 검증).
-// ID 규칙은 src/lib/questionId.ts 와 동일: `${slug}-w${week}-d${day}-q${index}` (index = 1-based 위치).
+// ID 는 src/lib/questionId.ts 를 그대로 불러 만든다(`${slug}-w${week}-d${day}-q${index}`, index = 1-based 위치;
+// 합쳐진 day 는 옛 day 의 ID 를 유지 — 그 파일 주석 참고).
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createJiti } from 'jiti';
@@ -10,7 +11,9 @@ const OUTPUT = path.join(process.cwd(), 'src', 'data', 'questions.json');
 
 // 해석기는 화면(src/lib/parseQuiz.ts)의 것을 그대로 불러 쓴다. 사본을 따로 두면 한쪽만 읽는 형식이 생겨
 // 그 문제의 풀이 기록·복습이 저장되지 않는다(2026-12 에 52개 일차 665문항이 빠져 있었다).
-const { parseQuiz } = await createJiti(import.meta.url).import('../src/lib/parseQuiz.ts');
+const jiti = createJiti(import.meta.url);
+const { parseQuiz } = await jiti.import('../src/lib/parseQuiz.ts');
+const { questionId } = await jiti.import('../src/lib/questionId.ts');
 
 async function listDirs(p) {
   const entries = await fs.readdir(p, { withFileTypes: true });
@@ -52,7 +55,7 @@ async function main() {
           questions.forEach((q, i) => {
             const index = i + 1; // 1-based 위치 인덱스
             out.push({
-              id: `${slug}-w${week}-d${day}-q${index}`,
+              id: questionId(slug, week, day, index),
               category,
               slug,
               section, // P0-8: 섹션 스탬프
