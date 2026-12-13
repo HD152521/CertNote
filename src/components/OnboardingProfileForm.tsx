@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { track } from '@/lib/analytics';
@@ -37,6 +37,18 @@ export function OnboardingProfileForm({ certs, initialName }: OnboardingProfileF
   const router = useRouter();
   const params = useSearchParams();
   const dest = safeNext(params.get('next'), '/welcome');
+
+  // 구글 신규 가입은 서버 콜백에서 끝나 브라우저 가입 이벤트가 없다. 콜백이 붙인 signup=google 을 보고
+  // 여기서 한 번 남기고, 새로고침해도 두 번 세지 않게 주소에서 지운다.
+  const signupTracked = useRef(false);
+  useEffect(() => {
+    if (signupTracked.current || params.get('signup') !== 'google') return;
+    signupTracked.current = true;
+    track('signup_completed', { method: 'google' });
+    const url = new URL(window.location.href);
+    url.searchParams.delete('signup');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [params]);
 
   const [name, setName] = useState(initialName);
   const [birthdate, setBirthdate] = useState('');

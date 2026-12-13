@@ -57,6 +57,9 @@ function IdentifyUser() {
           if (posthog.get_distinct_id() !== id) {
             posthog.identify(id, { plan: d.user.plan, role: d.user.role });
           }
+          // 운영자 계정은 PostHog 기본 '내부/테스트 사용자' 코호트 조건($internal_or_test_user)에 걸리게 해서
+          // '내부·테스트 사용자 제외'를 켠 통계에서 빠지게 한다(데이터는 지우지 않음).
+          if (d.user.role === 'admin') posthog.setPersonProperties({ $internal_or_test_user: true });
           // Sentry 에러도 같은 유저로 묶는다(DSN 미설정이면 no-op).
           Sentry.setUser({ id });
           lastId.current = id;

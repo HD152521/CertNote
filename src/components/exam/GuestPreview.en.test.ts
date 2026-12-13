@@ -59,6 +59,12 @@ describe('GuestPreview (en)', () => {
     expect(cta.textContent).toContain('Create a free account');
     expect(cta.getAttribute('href')).toBe(`/signup?lang=en&next=${encodeURIComponent(`/exam?cert=${CERT}`)}`);
     expect(host.textContent).toContain(`${total}-question`);
+    // 퍼널 측정: 문항마다 answer, 마지막에 done 이 한 번 남는다.
+    const calls = vi.mocked(track).mock.calls;
+    const answers = calls.filter(([e]) => e === 'guest_exam_answer');
+    expect(answers.map(([, p]) => p?.index)).toEqual([1, 2, 3, 4, 5]);
+    expect(answers.every(([, p]) => p?.cert === CERT && p?.total === 5 && typeof p?.correct === 'boolean')).toBe(true);
+    expect(calls.filter(([e]) => e === 'guest_exam_done')).toHaveLength(1);
     act(() => cta.click());
     expect(track).toHaveBeenCalledWith('signup_prompt_click', expect.objectContaining({ placement: 'try_result', lang: 'en' }));
   });
