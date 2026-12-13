@@ -19,11 +19,12 @@ export function ThemeToggle() {
       aria-label={s.themeToggleLabel}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       className={cn(
-        'inline-flex h-9 w-9 items-center justify-center rounded-md border border-border',
-        'bg-bg-subtle text-fg-muted transition hover:text-fg hover:border-border-strong',
+        // 모바일은 테두리 없는 아이콘 버튼(검색 버튼과 같은 규칙), sm 이상은 기존 테두리 상자.
+        'inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg',
+        'sm:border sm:border-border sm:bg-bg-subtle sm:hover:border-border-strong',
       )}
     >
-      {!mounted ? <span className="block h-4 w-4" /> : isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {!mounted ? <span className="block h-[18px] w-[18px] sm:h-4 sm:w-4" /> : isDark ? <Sun className="h-[18px] w-[18px] sm:h-4 sm:w-4" /> : <Moon className="h-[18px] w-[18px] sm:h-4 sm:w-4" />}
     </button>
   );
 }

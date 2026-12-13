@@ -20,7 +20,7 @@ export function Header({ certTrees, enCertTrees }: HeaderProps) {
   const tagline = lang === 'en' ? '/ Commute Study Notes' : '/ 출퇴근 학습 노트';
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-4 px-4 lg:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 lg:px-6">
         <div className="flex items-center gap-1 sm:gap-2">
         <MobileNav certTrees={certTrees} enCertTrees={enCertTrees} />
         <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
@@ -29,7 +29,7 @@ export function Header({ certTrees, enCertTrees }: HeaderProps) {
           <span className="text-fg-faint font-normal hidden sm:inline">{tagline}</span>
         </Link>
         </div>
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1 sm:gap-2">
           <Link
             href={infoHref('/roadmap', lang)}
             className="hidden rounded-md px-2 py-1 text-sm font-medium text-fg-muted transition hover:text-fg sm:inline-block"
