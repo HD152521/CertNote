@@ -111,7 +111,8 @@ export function AuthForm({ mode, certs = [], googleEnabled = false }: AuthFormPr
         setError(authErrorMessage(lang, data, t(lang, 'somethingWentWrong')));
         return;
       }
-      track(`${mode}_completed`);
+      // 구글 가입은 콜백 뒤 온보딩 화면에서 method: 'google' 로 따로 남긴다.
+      track(`${mode}_completed`, { method: 'email' });
       emitAuthChange();
       // 가입 직후엔 알림 권한 단계로(지원 시). 그 외/미지원이면 바로 이동.
       if (mode === 'signup' && isPushSupported()) {

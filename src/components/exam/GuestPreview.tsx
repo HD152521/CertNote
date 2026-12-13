@@ -106,6 +106,8 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
       if (!res.ok) throw new Error();
       const data = (await res.json()) as CheckResult;
       setChecked((prev) => ({ ...prev, [q.questionId]: data }));
+      // 문항별 진행 기록: 5문제 중 어디서 그만두는지 보려면 완료(done)만으로는 부족하다.
+      track('guest_exam_answer', { cert: certSlug, index: idx + 1, total: questions.length, correct: data.correct, lang });
     } catch {
       setError(s.checkError);
     } finally {

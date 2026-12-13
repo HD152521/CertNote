@@ -48,8 +48,9 @@ export async function GET(req: Request) {
 
     const next = safeNext(saved.next);
     // 신규 가입자는 프로필 보완 온보딩으로(원래 목적지는 완료/건너뛰기 후 이동).
+    // signup=google: 서버 리다이렉트라 브라우저 이벤트가 없으니 온보딩 화면이 signup_completed 를 대신 남긴다.
     const dest = isNew
-      ? `/onboarding/profile${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`
+      ? `/onboarding/profile?signup=google${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`
       : next;
     const res = NextResponse.redirect(new URL(dest, origin));
     res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
