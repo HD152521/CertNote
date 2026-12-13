@@ -18,6 +18,7 @@ const jiti = createJiti(import.meta.url);
 const S = await jiti.import('../src/lib/quizShuffle.ts');
 const D = await jiti.import('../src/lib/quizAnswerDistribution.ts');
 const R = await jiti.import('../src/lib/quizShuffleRefs.ts');
+const { questionId } = await jiti.import('../src/lib/questionId.ts');
 
 const ROOT = path.join(process.cwd(), 'content');
 const argv = process.argv.slice(2);
@@ -85,7 +86,7 @@ for (const category of ['aws-certs', 'claude']) {
       const file = { koPath, koLines, enPath, enLines, picks: [], koEol: eolOf(koText), enEol: enText ? eolOf(enText) : '\n' };
 
       koBlocks.forEach((kb, i) => {
-        const id = `${slug}-w${f.week}-d${f.day}-q${i + 1}`;
+        const id = questionId(slug, f.week, f.day, i + 1);
         const where = `${path.relative(process.cwd(), koPath).split(path.sep).join('/')}#${i + 1}`;
         let legacy = false;
         let enWeak = 'ignore';

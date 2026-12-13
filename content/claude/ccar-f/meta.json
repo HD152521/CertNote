@@ -3,10 +3,10 @@
   "code": "CCAR-F",
   "level": "foundational",
   "name": "Claude Certified Architect - Foundations",
-  "weeks": 11,
+  "weeks": 4,
   "accent": "#CC785C",
   "order": 14,
-  "dayCount": 55,
+  "dayCount": 20,
   "sourceRepo": "docs/P9b-claude-architect-curriculum.md",
   "syncedAt": "2026-12-03T00:00:00.000Z",
   "section": "claude"

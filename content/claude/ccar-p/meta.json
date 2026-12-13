@@ -3,10 +3,10 @@
   "code": "CCAR-P",
   "level": "professional",
   "name": "Claude Certified Architect - Professional",
-  "weeks": 9,
+  "weeks": 3,
   "accent": "#CC785C",
   "order": 15,
-  "dayCount": 45,
+  "dayCount": 15,
   "sourceRepo": "docs/P9b-claude-architect-curriculum.md",
   "syncedAt": "2026-12-03T00:00:00.000Z",
   "section": "claude"

@@ -1,72 +1,283 @@
-# Day 3 - Scenario Synthesis: Designing a Complete Prompt Kit
+# Day 3 - Multi-Agent Patterns and the Agent SDK
 
 ## 📌 Key Takeaways
 
-- Today is not a day for learning new concepts. It is a day for **pulling together what you learned in Day 2-1 through 2-6 (the prompt block) into one scenario**.
-- A prompt kit consists of **a system prompt + examples + an output format + an evaluation set**.
-- For ambiguous inputs, have the model output a confidence level as well, so there is a point where a person can recheck when it is wrong.
-- A design is not "write once and done." Make it in an **evaluable form** so you can compare regressions when you change it later.
-- When you write the design document, leave a one-line "why did we do it this way" for each choice, so that you don't forget later why it was designed that way.
+**Orchestrator-Workers and Evaluator-Optimizer**
 
-## Turning the Blocks So Far into a Design Checklist
+- **Orchestrator-workers** is a structure in which a lead does not decide sub-tasks in advance but **divides them up on the fly** and hands them to workers — it is more flexible than chaining or routing.
+- **Evaluator-optimizer** is a loop that repeats a process in which one side produces and another (or the same) side **evaluates and has it fixed**.
+- Both have higher complexity and token cost than fixed-path workflows — don't use them if a predetermined path is enough.
+- Asking "is it worth raising the complexity?" first is where design begins.
 
-| Block (day learned) | Question to check in this design |
+**Reading Multi-Agent Cases and Subagent Context Isolation**
+
+- A lead agent **delegates** sub-tasks to **subagents**, and each subagent works in an **isolated context** and **returns only a summary**.
+- Running several subagents in parallel shortens the time taken but **increases token cost** — it is not free.
+- When delegating, you must clearly instruct "what to do and in what format to return it" so the lead can easily synthesize the results.
+- The benefit of context isolation is that a subagent's exploration process (failed attempts, intermediate notes) does not clutter the lead's window.
+
+**Building an Agent with the Agent SDK**
+
+- The Agent SDK is a toolkit that wraps the agent loop, sessions, and tool execution so you can use them instead of implementing them yourself.
+- The basic setup boils down to three things: **a system prompt, an allowed-tools list, and permission settings**.
+- Custom tools and MCP servers are connected to the agent by adding them to the SDK configuration.
+- The SDK's package names and detailed APIs have changed before, so you need a step of checking the exact names in the official migration documentation.
+- The purpose of this day is to grasp conceptually "what the SDK does for you" — code syntax is not covered.
+
+## Orchestrator-Workers and Evaluator-Optimizer
+
+### Two Structures
+
+![A structure in which an orchestrator divides work and hands it to workers, and a cyclical structure in which a generator and an evaluator fix and re-evaluate](/diagrams/en/ccar-f-w7-orchestrator-evaluator.svg)
+
+#### Orchestrator-Workers
+
+- When a task arrives, the lead (orchestrator) divides sub-tasks **to fit that task**. Rather than predetermined steps as in chaining, it decides at that moment by looking at the input.
+- It hands the divided sub-tasks to workers, then gathers the workers' results and synthesizes them into a final result.
+- Example: it suits a task like "find security vulnerabilities in this codebase," where you cannot know in advance how many sub-tasks will come up. Chaining requires a fixed number of steps, but in this kind of task the number of sub-tasks varies with the number and structure of files.
+
+#### Evaluator-Optimizer
+
+- One side (the generator) produces a result, and the other side (the evaluator) evaluates whether it meets the criteria and gives feedback.
+- The generator produces again using that feedback, and the evaluator evaluates again — this continues until the criteria are met or the iteration limit is reached.
+- It is most effective when the evaluation criteria **can be clearly put into words**. If the criteria are vague, the evaluator cannot judge consistently either.
+
+### When Is It Worth Raising the Complexity?
+
+| Situation | Fitting choice |
 |---|---|
-| Basic skeleton (Day 2-1) | Are context, task, and output format separated? |
-| System prompt and role (Day 2-2) | Are the role and constraints in the system prompt, not mixed with user input? |
-| Examples and structure (Day 2-3) | Are there representative input-output examples, and are input sections divided by tags? |
-| Reasoning and extended thinking (Day 2-4) | Does this task need step-by-step reasoning, or would it be an unnecessary cost? |
-| Structured output (Day 2-5) | Is the output format enforced by a schema, and is there a retry path for when the format breaks? |
-| Evaluation (Day 3-1) | Is there a test set mixing representative and edge cases, and is the grading method decided? |
-| Reliability (Day 3-2) | Are the defense layers against hallucination and jailbreaks included in a way that fits the nature of this task? |
+| You can know the number and kinds of sub-tasks in advance | A fixed workflow such as chaining or routing is enough |
+| The number of sub-tasks varies with each input and is hard to decide in advance | Orchestrator-workers fits |
+| The quality criteria for the output are clear, but it doesn't come out satisfactory in one pass | Improve iteratively with evaluator-optimizer |
+| The criteria themselves are vague or judgments differ from person to person | Make the criteria concrete first, before using evaluator-optimizer |
 
-![A flow where a customer inquiry passes through a prompt kit made of a system prompt, examples, and an output format and is routed by label, with a person rechecking when confidence is low.](/diagrams/en/ccar-f-w3-d3-prompt-kit.svg)
+> ⚠️ **Trap**: It is easy to assume that "a more complex structure always produces better results." Both orchestrator-workers and evaluator-optimizer use more tokens and add latency. Using these structures for work that a fixed workflow can handle only increases cost while gaining little.
 
-## Applying the Checklist to a Scenario
+## Reading Multi-Agent Cases and Subagent Context Isolation
 
-**Situation**: You are building an internal customer-inquiry classification system. It must classify about 300 inquiries a day into four categories, "refund, shipping, technical support, other," and automatically route them to the responsible team.
+### Division of Labor Between the Lead and Subagents
 
-**Constraints**:
-1. The classification result must be exactly one of the four labels. If free-form text gets mixed in, the downstream system fails to parse it.
-2. About 15% of inquiries are ambiguous and span several categories. In that case, pick the most likely label, but a low-confidence marker must come with it so a person can recheck.
-3. The operations team collects misclassified cases every week and revises the prompt, so the design must allow comparison before and after a change.
+![A structure in which a lead agent hands work to subagents that each have an isolated context and receives back only summaries](/diagrams/en/ccar-f-w7-subagent-isolation.svg)
 
-| Checklist item | Choice applied in this scenario | Reason |
+- The lead agent divides the task into several sub-questions and hands one to each subagent.
+- A subagent explores in **its own context window** — the process of trying several times, being wrong, and fixing is not visible in the lead's window.
+- A subagent returns to the lead a **summary of the conclusion only**, not the whole exploration process.
+- The lead gathers the summaries from the several subagents and synthesizes them into a final answer.
+
+### Why Isolation Pays Off
+
+| Without isolation | With isolation |
+|---|---|
+| All of a subagent's trial and error piles up as is in the lead's context window | The lead receives only conclusions, so its window stays less cluttered |
+| The window fills quickly, raising the risk of compaction and loss | Only the results of the sub-tasks gather cleanly in the lead's window |
+| The contexts of different sub-tasks can get mixed together | Each sub-task proceeds in an independent window, so contexts do not mix |
+
+- However, launching several subagents in parallel amounts to **filling each one's own context window separately**, so total token usage increases. It is a trade-off: you save time and spend more cost.
+
+### What a Delegation Instruction Must Include
+
+| Item | Problem if omitted |
+|---|---|
+| Goal (what needs to be found out) | The subagent sets the scope itself and explores the wrong place |
+| Scope (how far it may look) | It explores more broadly than needed, increasing time and cost |
+| Return format (what shape to return the summary in) | It becomes hard for the lead to merge the results of several subagents |
+| How to synthesize results (how the lead handles conflicting answers) | When the subagents' conclusions disagree, the lead ends up picking one arbitrarily |
+
+> ⚠️ **Trap**: It is easy to assume that "the more subagents you launch, the better the answer." If you launch more than the number of sub-tasks that actually need to be examined independently, cost just increases, and the summaries the lead must synthesize also increase, making synthesis harder instead.
+
+### 🧪 Hands-on
+
+- Write the agent loop as **pseudocode of 15 lines or fewer**. Leave markers for the termination condition, turn limit, and error handling.
+- Think of three different requirements, choose for each whether a single call, a workflow, or an agent fits, and write the reason in one line each.
+- What you need: paper or an editor. No account, installation, or secrets are required.
+
+## Building an Agent with the Agent SDK
+
+### What the SDK Does for You
+
+![A structure stacking the layer the developer configures, the layer the SDK provides, and the model API call layer](/diagrams/en/ccar-f-w8-sdk-layers.svg)
+
+- If you call the raw model API directly, you must write the agent loop (think → call a tool → observe the result → repeat) and conversation history management entirely yourself.
+- The SDK provides this repetitive skeleton for you, and the developer adds only "what to have it do" on top.
+
+| Component | What the SDK provides | What you must decide yourself |
 |---|---|---|
-| Output format | Enforce a JSON schema with a `label` (one of 4) field and a `confidence` (low/medium/high) field | Satisfies constraint 1 (a parseable, fixed label) and constraint 2 (a confidence marker) at the same time |
-| Examples | Include 1-2 ambiguous-inquiry examples to show the rule "if ambiguous, the most likely label + low confidence" | Fixes in the model how to handle the ambiguous 15% |
-| Reasoning | Classification itself doesn't require step-by-step reasoning, so extended thinking is not used | Doesn't increase latency and cost unnecessarily |
-| Evaluation set | Mix representative cases (clear inquiries) with edge cases (ambiguous inquiries, multiple languages, very short inquiries) | Makes constraint 3's "comparison before and after a change" possible |
-| Reliability layers | Schema validation (format guarantee) alone is enough. This is an internal classification task with low hallucination and jailbreak risk, so elaborate defense layers are overkill | Stack only as much as the nature of the task needs (avoid over-engineering) |
+| Agent loop | The think / tool-call / observe repetition structure | When to stop (termination condition) |
+| Session | A framework for carrying on the conversation history | How long to keep a session alive |
+| Built-in tools | A few commonly used tools provided by default | Any additional custom tools you need |
+| Permission check | A place to insert approval logic before tool execution | The content of the actual approval rules |
 
-> ⚠️ **Trap**: It is easy to assume that "the more reliability layers, the safer." For a low-risk task like internal classification, stacking every hallucination and jailbreak defense adds only cost and complexity and gains little. Match the layers to the task's risk level.
+### The Three Basic Components
 
-## Why Leave the "Why" in the Design Document
+- **System prompt** — Defines the agent's role and constraints. It is used the same way as in a regular API call.
+- **Allowed-tools list** — Restricts the tools this agent can call. A tool not on the list cannot be called at all.
+- **Permission settings** — Decides whether even an allowed tool requires approval before running or runs automatically.
 
-- A few weeks later the operations team may ask again, "Why did we add the confidence field?" If you leave the constraint from design time (15% of inquiries are ambiguous) in one line, you can prevent a change that removes that field by mistake.
-- The design document has to travel with the evaluation set. If there is a design but no evaluation set, nobody can check whether things are "better than before" after the next person makes a change.
+### Attaching Custom Tools and MCP
+
+- **Custom tools**: Registered as a function with a name, description, and input schema — the tool design principles (Block D4) apply as they are.
+- **MCP servers**: If you add the server's connection information to the SDK configuration, the agent can use the tools and resources that server provides.
+- Both are ways to broaden "what the agent can do"; the difference is that custom tools are features you built yourself, while MCP brings in a server that was already built elsewhere.
+
+> ⚠️ **Trap**: The SDK's package names and specific APIs have a history of changing between versions. Don't just memorize the names you know now; when you actually use it, check the current names in the official migration guide.
 
 ## 📖 Glossary
 
-- **Prompt kit**: A configuration designed for a single task that bundles a system prompt, examples, an output format, and an evaluation set.
-- **Confidence**: The degree of belief the model expresses about its own judgment. Used to mark the point where a person should recheck on ambiguous inputs.
-- **Design document**: A document recording the choices in a prompt design and the reasons for them. It must travel with the evaluation set so the effect of later changes can be compared.
+- **Orchestrator-workers**: A structure in which a lead does not decide the work in advance but divides it into sub-tasks on the fly, hands them to workers, and gathers and synthesizes the results.
+- **Evaluator-optimizer**: A structure in which a generator produces, an evaluator judges whether it meets the criteria and gives feedback, and the process repeats until the criteria are met.
+- **Dynamic decomposition**: Deciding the number and content of sub-tasks at that moment by looking at the input. The opposite of dividing into predetermined steps.
+- **Lead agent**: The agent that divides a task into sub-questions, delegates them to subagents, and then synthesizes the results.
+- **Subagent**: An agent that performs a sub-task delegated by the lead in its own isolated context.
+- **Isolated context**: A context window kept separate so that a subagent's exploration process does not mix into the lead's context window.
+- **Delegation instruction**: The instruction that must specify the goal, scope, return format, and so on when handing work to a subagent.
+- **Summary return**: A subagent distilling only its conclusion, not the whole exploration process, and returning it to the lead.
+- **Result synthesis**: The process in which the lead gathers the summaries of several subagents and merges them into one final answer.
+- **Agent SDK**: A set of development tools that implements repetitive work such as the agent loop, sessions, and tool execution for you.
+- **Agent loop**: The cyclical structure of think → call a tool → observe the result → repeat.
+- **Session**: The unit that carries on the conversation history with one agent.
+- **Custom tool**: A tool the developer registers by setting its name, description, and input schema directly.
+- **Migration guide**: Official documentation that summarizes what changed in names and structure and gives guidance based on the current version.
 
 ## 📝 Practice Questions
 
-**Question 1.** You are building an internal customer-inquiry classification system. It must classify about 300 inquiries a day into four categories, "refund, shipping, technical support, other," and automatically route them to the responsible team.
+**Question 1.** Which situation best shows where the orchestrator-workers structure has an advantage over chaining?
 
-Constraints:
-1. The classification result must be exactly one of the four labels, and if free-form text gets mixed in, the downstream system fails to parse it.
-2. About 15% of inquiries are ambiguous and span several categories. In that case, pick the most likely label, but a low-confidence marker must come with it so a person can recheck.
-3. The operations team collects misclassified cases every week and revises the prompt, so the design must allow comparison before and after a change.
+A) When the number of task steps is always fixed at 3  
+B) When you want to spend the least cost  
+C) When the number and content of the required sub-tasks differ for each input and are hard to decide in advance  
+D) When you want to repeat the same task several times and decide by vote  
 
-Which design best satisfies all three constraints?
+**Answer: C**  
+Explanation: The strength of orchestrator-workers is that it does not decide sub-tasks in advance but divides them at that moment by looking at the input. If the number of steps is fixed, chaining is enough, and cost reduction or voting is not the purpose of this structure.
 
-A) Have the model describe its classification reasoning freely, and have a person read each one and sort out the label  
-B) Enforce a JSON schema with a `label` (one of 4) field and a `confidence` field, and compare before and after changes with an evaluation set mixing representative and edge cases  
-C) Have the model output only the one label it seems most confident about, and omit the confidence marker  
-D) Write a new prompt for handling the categories every week and discard the previous version  
+---
+
+**Question 2.** What is the most important prerequisite for the evaluator-optimizer structure to work effectively?
+
+A) The evaluation criteria must be expressible clearly in words  
+B) All steps must be able to run at the same time  
+C) The input must be classifiable first  
+D) The work must be splittable into several sub-tasks  
+
+**Answer: A**  
+Explanation: In evaluator-optimizer, iteration is meaningful only when the evaluator judges by consistent criteria. If the criteria are vague, the evaluator's feedback is inconsistent too, and repetition does not improve things. The others are closer to the prerequisites of orchestrator-workers, routing, and parallelization, respectively.
+
+---
+
+**Question 3.** The orchestrator-workers structure is applied to a task whose number of sub-tasks is fixed and which goes through the same 3 steps every time. What is the biggest concern?
+
+A) Complexity and token cost increase unnecessarily  
+B) It cannot process the input at all  
+C) Result accuracy necessarily drops  
+D) The evaluation criteria must be made clearer  
+
+**Answer: A**  
+Explanation: If the sub-tasks are fixed, chaining is enough, and using orchestrator-workers only increases complexity and cost because of the extra judgment and synthesis involved in dynamic decomposition. There is no guarantee that accuracy necessarily drops, and the evaluation-criteria issue is a prerequisite of the evaluator-optimizer structure.
+
+---
+
+**Question 4.** Which of the following is the most appropriate criterion for stopping the iteration in the evaluator-optimizer structure?
+
+A) When the character count of the result the generator made exceeds a certain length  
+B) When the token cache has expired  
+C) When the user gives no input  
+D) When the criteria set by the evaluator are satisfied, or when the iteration limit is reached  
+
+**Answer: D**  
+Explanation: Evaluator-optimizer stops when the evaluation criteria are met or the predetermined iteration limit is reached. This applies the same principle as the agent loop's termination conditions to this structure. Character count or cache expiry are not termination criteria of this structure.
+
+---
+
+**Question 5.** What is the most direct benefit of a subagent working with an isolated context?
+
+A) The subagent's trial and error does not clutter the lead's context window  
+B) It no longer uses any tokens  
+C) The subagent always gives a more accurate answer than the lead  
+D) The communication cost between subagents disappears  
+
+**Answer: A**  
+Explanation: In an isolated context, the subagent's exploration process (attempts and fixes) piles up only inside its own window, and the lead receives only conclusions, so the lead's window stays clean. Token usage does not disappear, and accuracy and communication cost are not directly related.
+
+---
+
+**Question 6.** When several subagents are launched in parallel to divide up the work, what increases most directly?
+
+A) The number of termination conditions  
+B) The accuracy with which the model samples the next token  
+C) The size of the lead agent's context window  
+D) Total token usage (cost)  
+
+**Answer: D**  
+Explanation: Each subagent works while filling its own context window, so launching several in parallel reduces time but increases total token usage. The window size itself or the number of termination conditions does not increase.
+
+---
+
+**Question 7.** What is the first problem that arises when the "return format" is not specified in a delegation instruction?
+
+A) Token caching becomes impossible  
+B) The subagent cannot perform the task at all  
+C) The context window shrinks on its own  
+D) It becomes hard for the lead to synthesize the results of several subagents  
+
+**Answer: D**  
+Explanation: If each subagent returns its results in a different shape, it is hard for the lead to compare them and merge them into one answer. It is not directly related to performing the task itself, the context window size, or caching.
+
+---
+
+**Question 8.** Five subagents were launched for a question that has only two sub-tasks to examine independently. What is the biggest concern?
+
+A) The termination conditions disappear automatically  
+B) The subagents communicate with each other and automatically reduce themselves to two  
+C) Unnecessary cost increases, and the summaries to synthesize multiply, making consolidation harder instead  
+D) The lead receives no answer at all  
+
+**Answer: C**  
+Explanation: Launching more subagents than the actual number of independent tasks only increases cost, and the lead must synthesize more summaries, which can make organizing the result harder instead. The number of subagents is not adjusted automatically, and termination conditions do not disappear.
+
+---
+
+**Question 9.** What is the main reason to use the Agent SDK?
+
+A) You don't have to implement repetitive structures such as the agent loop and sessions yourself  
+B) It completely eliminates model hallucination  
+C) You can define a role without a system prompt  
+D) It eliminates the concept of permission settings itself  
+
+**Answer: A**  
+Explanation: The core value of the SDK is that it implements the repetitive skeleton, such as the agent loop and session management, for you. It has nothing to do with eliminating hallucination or removing the concepts of system prompts or permissions.
+
+---
+
+**Question 10.** Which best groups the three basic components of an agent?
+
+A) Context window, sampling, hallucination  
+B) Model name, price, output token limit  
+C) Session ID, user ID, request time  
+D) System prompt, allowed-tools list, permission settings  
+
+**Answer: D**  
+Explanation: An agent's basic setup is the system prompt that defines the role, the allowed-tools list that sets the callable range, and the permission settings that decide whether approval is needed before execution. The rest are properties of the model itself or metadata unrelated to the basic setup.
+
+---
+
+**Question 11.** Which best describes the difference between connecting an MCP server to an agent and registering a custom tool?
+
+A) They are exactly the same concept with different names  
+B) A custom tool registers a feature you built yourself, while connecting an MCP server brings in the tools of a server already built externally  
+C) An MCP server replaces permission settings  
+D) A custom tool can only be defined inside the system prompt  
 
 **Answer: B**  
-Explanation: Free-form description (A) violates constraint 1 (a parseable, fixed label). Omitting confidence (C) violates constraint 2 (a recheck marker for ambiguous cases). Discarding the previous version (D) makes constraint 3 (comparison before and after a change) impossible. Only B, which enforces the label with a schema, includes a confidence field, and compares before and after changes with an evaluation set, satisfies all three constraints.
+Explanation: A custom tool is a feature the developer builds by setting its name, description, and input schema directly, while connecting an MCP server means using the tools and resources of an already implemented external server. They are concepts separate from permission settings or the system prompt.
+
+---
+
+**Question 12.** What is the safest attitude toward the SDK's package names and APIs?
+
+A) Since they have changed before, check the current names in the official migration guide when you actually use them  
+B) The model automatically changes package names for you  
+C) Always use the names you memorized once, as they are  
+D) Ignore it, since name changes don't affect behavior  
+
+**Answer: A**  
+Explanation: The SDK's package names and detailed APIs have a history of changing between versions. The exact current names must be checked in the official migration guide, and using memorized names as they are or ignoring the issue can lead to errors in actual use.
