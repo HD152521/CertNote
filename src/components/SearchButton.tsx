@@ -16,12 +16,16 @@ export function SearchButton() {
   const { open } = useSearch();
   // 단축키 표기는 브라우저의 OS 에 달렸다. 서버·하이드레이션 첫 렌더에서는 Ctrl+K 로 둔다.
   const isMac = useClientValue(readIsMac, false);
+  // 모바일(sm 미만)은 햄버거·계정 버튼처럼 테두리 없는 아이콘 버튼. 테두리 상자가 로고보다 커 보였다(2026-12-13).
   return (
     <button type="button" onClick={open}
-      className={cn('inline-flex h-9 items-center gap-2 rounded-md border border-border', 'bg-bg-subtle px-2.5 text-fg-muted transition hover:text-fg hover:border-border-strong')}
+      className={cn(
+        'inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg',
+        'sm:w-auto sm:gap-2 sm:border sm:border-border sm:bg-bg-subtle sm:px-2.5 sm:hover:border-border-strong',
+      )}
       aria-label={s.searchLabel}
     >
-      <Search className="h-4 w-4" />
+      <Search className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
       <span className="hidden sm:inline text-xs">{s.searchLabel}</span>
       <kbd className="hidden sm:inline font-mono text-[10px] border border-border rounded px-1 py-0.5">
         {isMac ? '⌘K' : 'Ctrl+K'}

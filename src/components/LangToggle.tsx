@@ -43,7 +43,8 @@ function counterpart(pathname: string, to: Language, certFilter: string | null):
   return '/';
 }
 
-const BASE_ITEM = 'px-2 py-1 transition';
+// 모바일은 좌우 여백을 줄여 헤더 오른쪽이 덜 붐비게 한다.
+const BASE_ITEM = 'px-1.5 py-0.5 transition sm:px-2 sm:py-1';
 
 function itemClass(active: boolean, side: 'l' | 'r'): string {
   return cn(
@@ -70,7 +71,7 @@ function LangToggleButtons({ certFilter }: { certFilter: string | null }) {
   }
 
   return (
-    <div className="flex items-center rounded-md border border-border text-[11px] font-mono" aria-label="Language">
+    <div className="flex items-center rounded-md border border-border text-[10px] font-mono sm:text-[11px]" aria-label="Language">
       {(['ko', 'en'] as const).map((code, i) => {
         const active = lang === code;
         const label = code.toUpperCase();
