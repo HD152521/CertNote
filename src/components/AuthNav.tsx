@@ -19,7 +19,7 @@ interface Me {
   plan: 'free' | 'pro';
 }
 
-const LINK_CLASS = 'whitespace-nowrap px-2.5 py-1 text-xs rounded-md text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
+const LINK_CLASS = 'whitespace-nowrap px-1.5 sm:px-2.5 py-1 text-xs rounded-md text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
 const MENU_ITEM = 'block w-full rounded-md px-2 py-1.5 text-left text-sm text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
 
 // 현재 로그인 사용자. 비로그인이거나 조회에 실패하면 null. 결과는 가입 권유 카드와 공유한다(useAuthState).
@@ -92,15 +92,15 @@ export function AuthNav() {
 
   return (
     <div className="flex items-center gap-1">
-      {/* 데스크탑: 인라인 메뉴 */}
-      <div className="hidden items-center gap-1 sm:flex">
+      {/* 데스크탑(lg+): 인라인 메뉴. 640~1023px 에서 펼치면 헤더가 화면 밖으로 밀리고 글자가 세로로 꺾였다(2026-12-14). */}
+      <div className="hidden items-center gap-1 lg:flex">
         {links.map((l) => (<Link key={l.href} href={l.href} className={LINK_CLASS}>{l.label}</Link>))}
-        <span className="max-w-[14ch] truncate px-1 text-xs text-fg-faint">{user.email}</span>
+        <span className="hidden max-w-[14ch] truncate px-1 text-xs text-fg-faint xl:inline">{user.email}</span>
         <button type="button" onClick={handleLogout} className={LINK_CLASS}>{t(lang, 'logout')}</button>
       </div>
 
-      {/* 모바일: 메뉴 버튼 + 드롭다운 (가로로 펼쳐져 줄바꿈되던 문제 해결) */}
-      <div className="relative flex items-center gap-1 sm:hidden">
+      {/* 모바일·태블릿(lg 미만): 메뉴 버튼 + 드롭다운 (가로로 펼쳐져 줄바꿈되던 문제 해결) */}
+      <div className="relative flex items-center gap-1 lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}

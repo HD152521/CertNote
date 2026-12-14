@@ -12,7 +12,7 @@ export function CheckoutPageClient({ userId, email }: CheckoutPageClientProps) {
   const lang = useLanguage();
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-8 py-8">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold">

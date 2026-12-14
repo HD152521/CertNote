@@ -121,7 +121,7 @@ export async function LabDetailView({ id, lang }: { id: string; lang: LabLang })
   ]);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-0">
+    <div className="mx-auto max-w-3xl py-6">
       <JsonLd data={breadcrumbLd} />
       <Link href={labHubHref(lang)} className="inline-flex items-center gap-1 text-sm text-fg-muted transition hover:text-fg">
         <ArrowLeft className="h-3.5 w-3.5" /> {copy.back}

@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
 // 미설치, DB 접근 불가한 CI 등)에서도 SEO 회귀를 잡을 수 있게 했다.
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /seo-smoke\.spec\.ts/,
+  testMatch: /(seo-smoke|responsive)\.spec\.ts/,
   // 서버가 force-dynamic 페이지를 첫 요청에 콜드 렌더하면(수십 초) 기본 30s 로는 page.goto 가 타임아웃 난다(실측).
   // 임의 대기가 아니라 상한만 넉넉히 잡는다.
   timeout: 90_000,

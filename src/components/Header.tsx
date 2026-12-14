@@ -26,10 +26,10 @@ export function Header({ certTrees, enCertTrees }: HeaderProps) {
         <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
           <LogoMark className="h-6 w-6 shrink-0" />
           <span>CertNote</span>
-          <span className="text-fg-faint font-normal hidden sm:inline">{tagline}</span>
+          <span className="text-fg-faint font-normal hidden whitespace-nowrap md:inline">{tagline}</span>
         </Link>
         </div>
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-0.5 sm:gap-2">
           <Link
             href={infoHref('/roadmap', lang)}
             className="hidden rounded-md px-2 py-1 text-sm font-medium text-fg-muted transition hover:text-fg sm:inline-block"

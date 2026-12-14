@@ -45,7 +45,7 @@ export function AccountSections({
   const h = (key: keyof typeof HEADINGS) => HEADINGS[key][lang === 'en' ? 'en' : 'ko'];
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:px-0">
+    <div className="mx-auto max-w-2xl py-10">
       <div className="space-y-1 pb-8">
         <h1 className="text-2xl font-bold tracking-tight">{t(lang, 'myPage')}</h1>
         <p className="text-sm text-fg-muted">{userEmail}</p>
