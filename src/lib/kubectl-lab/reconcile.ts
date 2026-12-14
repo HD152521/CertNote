@@ -47,11 +47,16 @@ function echoed(containers: Container[]): string[] {
   return m ? [m[1].trim().replace(/^["']|["']$/g, '')] : [];
 }
 
+const HOSTS = 240;
+const SUBNETS = 250;
+
 export function podIp(all: Resource[], seed: string): string {
   const used = new Set(all.map((r) => r.ip));
-  let n = [...stableId(seed, 6)].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 240;
-  while (used.has(`10.244.1.${n + 10}`)) n = (n + 1) % 240;
-  return `10.244.1.${n + 10}`;
+  let n = [...stableId(seed, 6)].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % HOSTS;
+  // 한 서브넷이 다 차면 다음 서브넷으로 넘어간다(빈 주소를 못 찾아 도는 것을 막는다).
+  const ipAt = (i: number) => `10.244.${1 + Math.floor(i / HOSTS)}.${(i % HOSTS) + 10}`;
+  while (used.has(ipAt(n))) n = (n + 1) % (HOSTS * SUBNETS);
+  return ipAt(n);
 }
 
 function newPod(owner: Resource, t: PodTemplate, name: string, now: number, all: Resource[]): Resource {
@@ -102,7 +107,7 @@ export function reconcile(resources: Resource[], now: number): Resource[] {
   const desired = controllerPods(resources, now);
   return desired.reduce<Resource[]>(
     (acc, r) => {
-      if (r.kind !== 'Pod' || r.namespace === 'kube-system') return acc;
+      if (r.kind !== 'Pod' || (r.namespace === 'kube-system' && r.nodeName)) return acc;
       const nodeName = r.nodeName ?? (tooBig(r.containers ?? []) ? undefined : pickNode(acc)?.name);
       const status = nodeName ? statusOf(r) : 'Pending';
       const restarts = status === 'CrashLoopBackOff' ? Math.max(r.restarts ?? 0, 3) : (r.restarts ?? 0);

@@ -33,8 +33,8 @@ export function parseArgs(tokens: string[]): ParsedArgs | { error: string } {
       continue;
     }
     const long = t.startsWith('--');
-    const eq = t.indexOf('=');
-    const raw = eq > 0 ? t.slice(long ? 2 : 1, eq) : t.slice(long ? 2 : 1, long ? undefined : 2);
+    const eq = long ? t.indexOf('=') : t[2] === '=' ? 2 : -1;
+    const raw = long ? t.slice(2, eq > 0 ? eq : undefined) : t.slice(1, 2);
     const name = long ? raw : (SHORT[raw] ?? raw);
     // -nfoo, -owide 처럼 값을 붙여 쓴 짧은 옵션
     let value = eq > 0 ? t.slice(eq + 1) : !long && t.length > 2 ? t.slice(2) : undefined;

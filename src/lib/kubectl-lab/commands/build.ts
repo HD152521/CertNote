@@ -21,9 +21,10 @@ function ports(spec: string): { port: number; targetPort: number } {
 
 function service(ctx: Context, name: string, type: string, selector: Record<string, string>, pairs: { port: number; targetPort: number }[]): Built {
   const types = { clusterip: 'ClusterIP', nodeport: 'NodePort', loadbalancer: 'LoadBalancer' } as const;
-  const serviceType = types[type.toLowerCase() as keyof typeof types];
+  const key = type.toLowerCase();
+  const serviceType = Object.hasOwn(types, key) ? types[key as keyof typeof types] : undefined;
   if (!serviceType) return { error: `error: invalid service type "${type}"` };
-  if (pairs.some((p) => !Number.isInteger(p.port) || p.port <= 0)) return { error: 'error: invalid port' };
+  if (pairs.some((p) => [p.port, p.targetPort].some((n) => !Number.isInteger(n) || n <= 0))) return { error: 'error: invalid port' };
   const n = [...stableId(`${ctx.namespace}/${name}`, 6)].reduce((s, c) => s * 31 + c.charCodeAt(0), 3) % 60000;
   return {
     resource: base(ctx, 'Service', name, {

@@ -30,8 +30,9 @@ export interface Completion {
 function pool(words: string[], state: ClusterState): string[] {
   const [verb, ...rest] = words.slice(1).filter((w) => !w.startsWith('-'));
   if (!verb) return Object.keys(VERBS);
-  if (SUBS[verb] && !rest.length) return SUBS[verb];
-  const args = SUBS[verb] ? rest.slice(1) : rest;
+  const subs = Object.hasOwn(SUBS, verb) ? SUBS[verb] : undefined;
+  if (subs && !rest.length) return subs;
+  const args = subs ? rest.slice(1) : rest;
   const names = (kind: Kind) => state.resources.filter((r) => r.kind === kind).map((r) => r.name);
   if (NODE_VERBS.includes(verb)) return names('Node');
   if (verb === 'logs') return names('Pod');

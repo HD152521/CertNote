@@ -93,7 +93,7 @@ export function runCommand(line: string, before: ClusterState, lang: LabLang = '
   if (UNSUPPORTED.includes(verb)) {
     return finish(state, { ...record, verb }, { stderr: `error: 'kubectl ${verb}' is not supported in this simulator`, exitCode: 1 }, lang, NOTES.unsupported);
   }
-  const command = VERBS[verb];
+  const command = Object.hasOwn(VERBS, verb) ? VERBS[verb] : undefined;
   if (!command) {
     return finish(state, record, { stderr: `error: unknown command "${verb}" for "kubectl"`, exitCode: 1 }, lang);
   }

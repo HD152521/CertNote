@@ -243,3 +243,36 @@ describe('completion', () => {
     expect(complete('kubectl cordon node0', state).candidates).toEqual(['node01', 'node02']);
   });
 });
+
+describe('review regressions', () => {
+  it('does not hang when more Pods are created than one subnet holds', () => {
+    const s = session();
+    for (let i = 0; i < 6; i += 1) out(s, `kubectl create deploy d${i} --image=nginx --replicas=50`);
+    expect(out(s, 'kubectl get pods')).toContain('d5-');
+  });
+
+  it('accepts a short flag with an attached key=value', () => {
+    const s = session();
+    out(s, 'kubectl run web --image=nginx --labels=app=web');
+    expect(out(s, 'kubectl get pods -lapp=web')).toContain('web');
+  });
+
+  it('treats Object.prototype names as unknown input', () => {
+    const s = session();
+    expect(s.run('kubectl __proto__').exitCode).toBe(1);
+    expect(s.run('kubectl constructor').exitCode).toBe(1);
+    expect(s.run('kubectl create service constructor x --tcp=80').exitCode).toBe(1);
+  });
+
+  it('schedules user Pods created in kube-system', () => {
+    const s = session();
+    out(s, 'kubectl create deploy sys --image=nginx -n kube-system');
+    expect(out(s, 'kubectl get pods -n kube-system')).not.toContain('Pending');
+  });
+
+  it('rejects a non-numeric target port', () => {
+    const s = session();
+    out(s, 'kubectl create deploy web --image=nginx');
+    expect(s.run('kubectl expose deploy web --port=80 --target-port=abc').exitCode).toBe(1);
+  });
+});
