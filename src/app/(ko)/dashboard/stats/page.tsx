@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InlineMd } from '@/components/InlineMd';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { DEFAULT_CATEGORY } from '@/lib/category';
@@ -106,7 +107,7 @@ export default async function DashboardStatsPage() {
                       <span className={`w-10 shrink-0 text-xs font-semibold ${r.correct ? 'text-accent' : 'text-orange-700 dark:text-orange-400'}`}>
                         {r.correct ? s.correct : s.wrong}
                       </span>
-                      <span className="min-w-0 flex-1 truncate">{r.prompt}</span>
+                      <span className="min-w-0 flex-1 truncate"><InlineMd text={r.prompt} /></span>
                       <span className="hidden shrink-0 font-mono text-[11px] text-fg-muted sm:inline">
                         {r.week > 0 ? `${certLabel(r.slug).toUpperCase()} W${r.week}D${r.day}` : s.mockExam}
                       </span>

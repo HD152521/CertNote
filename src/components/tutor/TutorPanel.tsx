@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Sparkles, Send } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { InlineMd } from '@/components/InlineMd';
 import { useLanguage } from '@/lib/i18n-client';
 import { authHref } from '@/lib/auth/authLang';
 import { pick } from '@/lib/strings/dict';
@@ -153,12 +154,12 @@ export function TutorPanel({ questionId, selected }: TutorPanelProps) {
       <div ref={scrollRef} className="max-h-80 space-y-3 overflow-y-auto">
         {turns.map((t, i) =>
           t.role === 'assistant' ? (
-            <p key={i} className="whitespace-pre-wrap text-sm leading-relaxed text-fg">{t.text}</p>
+            <p key={i} className="whitespace-pre-wrap text-sm leading-relaxed text-fg"><InlineMd text={t.text} /></p>
           ) : (
             <p key={i} className="rounded-md bg-bg-subtle px-3 py-1.5 text-sm text-fg-muted">{t.text}</p>
           ),
         )}
-        {streaming && <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">{streaming}</p>}
+        {streaming && <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg"><InlineMd text={streaming} /></p>}
         {busy && !streaming && <p className="text-sm text-fg-faint">{s.tutorThinking}</p>}
       </div>
       {error && <p className="mt-2 text-sm text-red-500" role="alert">{error}</p>}
