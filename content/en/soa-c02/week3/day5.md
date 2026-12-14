@@ -300,7 +300,7 @@ Week 4 is the week of audit tools that track "who did what" and "does the curren
 - Day 1: CloudTrail — difference between Management Event and Data Event, Organization Trail, log integrity validation
 - Day 2: CloudTrail Lake — SQL-based analytics data lake, Insights anomaly detection, EventBridge real-time response
 - Day 3: AWS Config — Rule evaluation triggers, Conformance Pack, Auto Remediation SSM integration
-- Day 4: Audit Manager, License Manager, Resource Explorer — audit report automation and resource visibility
+- Day 4: ELB health checks, troubleshooting, and access logs: reading what the load balancer knows
 - Day 5: Week 4 review 10 scenario questions
 
-If CloudWatch showed "what's happening right now," CloudTrail + Config tracks "what happened, who did it, and whether we're compliant." Both domains carry high exam weight in SOA-C02.
+If CloudWatch showed "what's happening right now," CloudTrail + Config tracks "what happened, who did it, and whether we're compliant." Both domains carry high exam weight in SOA-C03.

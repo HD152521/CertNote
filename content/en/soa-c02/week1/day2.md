@@ -193,7 +193,7 @@ IAM Role's Trust Policy must narrow to GitHub repo and branch:
 
 ## Wrapping Up
 
-The policy evaluation algorithm summarized today solves 70% of SOA-C02 IAM questions. The core is simple:
+The policy evaluation algorithm summarized today solves 70% of SOA-C03 IAM questions. The core is simple:
 
 - **Deny wins** (from anywhere)
 - **Allow must exist** (from identity or resource policy somewhere)

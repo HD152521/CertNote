@@ -1,4 +1,4 @@
-# Day 2 - Three Tools for Observing VPC Traffic, and the Limits of Metadata
+# Day 2 - Observing Network Traffic: VPC Tools, CloudWatch Network Monitoring and Service Logs
 
 Once you create a VPC and launch instances, traffic begins to flow. But when you try to see "what's flowing right now," you suddenly feel lost. Operators ask three questions most frequently: ① Who is communicating with whom and how much, ② What is the actual content of suspicious packets, ③ Can this instance truly reach that RDS database. AWS provides a different tool for each question: Flow Logs, Traffic Mirroring, Reachability Analyzer. At first glance, the names seem similar, but their essence is completely different.
 
@@ -203,6 +203,57 @@ Running NAA regularly on large environments auto-detects "instance that was secu
 
 > 💡 **Related Theory**: Reachability Analyzer's algorithm comes from academia's **Network Verification** field. In early 2010s, Stanford's Header Space Analysis (HSA) and later NetKAT (Cornell) and Batfish (Princeton/Intentionet) solved the same problem — "model network policies with SMT solver or BDD to determine reachability." AWS integrated this academic technique into SDN control plane and commercialized it. A recommended paper: "A General Approach to Network Configuration Analysis" (Fogel et al., NSDI 2015) — Batfish's original paper with a similar direction to Reachability Analyzer.
 
+## CloudWatch Network Monitoring: Beyond One VPC
+
+Flow Logs tell you what happened inside a VPC. They do not tell you whether users on some ISP are having trouble, or whether the path to the data center is losing packets. **CloudWatch network monitoring** covers those questions.
+
+| Tool | Watches | Agents | Typical question |
+|------|---------|--------|------------------|
+| **Internet Monitor** | Traffic between your AWS application and internet users, using AWS's global connectivity data | None; you add resources to a monitor | "Is this an ISP or AWS problem for users in that city?" |
+| **Network Synthetic Monitor** | Hybrid paths from a VPC subnet to on-premises IP addresses, using probes | None | "Is latency or loss rising over Direct Connect or VPN?" |
+| **Network Flow Monitor** | TCP flows between your workloads and to services such as S3 and DynamoDB: retransmissions, timeouts, round-trip time, bytes | Lightweight agent on instances | "Is the slowness my application or the AWS network?" |
+| **Performance Monitor** | Network paths between Availability Zones, between Regions and to AWS services, scored for degradation | None | "Is a path my VPC uses currently degraded?" |
+
+All of them publish to CloudWatch, so you can alarm on them. The **network health indicator** reported by Network Flow Monitor and Network Synthetic Monitor helps separate an AWS network problem from your own; for synthetic probes it applies to Direct Connect and inter-Region paths, not to every path.
+
+## Logs From the Edge, the Load Balancer and Containers
+
+A request passes CloudFront, AWS WAF, a load balancer and a container before it is answered. Each layer logs different things, and most logging is **off until you turn it on**.
+
+| Source | What it records | Destinations |
+|--------|-----------------|--------------|
+| **ALB access logs** | Every request: client IP, target, processing times, status codes. Best effort, a file per node every 5 minutes | Amazon S3 (newer option: CloudWatch Logs delivery to CloudWatch Logs, Firehose or S3) |
+| **ALB connection logs** | TLS handshake and client certificate details, per connection | Amazon S3 (same newer option) |
+| **AWS WAF logs** | Each evaluated request and the matching rule action | CloudWatch Logs (log group name must start with `aws-waf-logs-`), S3, Data Firehose |
+| **CloudFront standard logs** | Every viewer request | CloudWatch Logs, Data Firehose, S3 |
+| **CloudFront real-time logs** | Sampled or full requests within seconds, chosen fields | Kinesis Data Streams |
+
+```bash
+# Turn on ALB access logs
+aws elbv2 modify-load-balancer-attributes \
+  --load-balancer-arn "$ALB_ARN" \
+  --attributes Key=access_logs.s3.enabled,Value=true \
+               Key=access_logs.s3.bucket,Value=alb-logs-111122223333
+```
+
+To read them together, follow the request: a CloudFront log shows whether the edge answered from cache, the WAF log shows whether a rule blocked it, and the ALB log shows whether the target was slow (`target_processing_time`) or the load balancer itself produced the error (`elb_status_code` without a `target_status_code`).
+
+**Container logs** go wherever the runtime sends standard output:
+
+- **ECS**: the `awslogs` log driver sends to CloudWatch Logs. **FireLens** with Fluent Bit or Fluentd routes to more destinations.
+- **EKS**: the CloudWatch Observability add-on runs Fluent Bit on the nodes. On **EKS Fargate** there is a built-in Fluent Bit log router, configured with a ConfigMap named `aws-logging` in the `aws-observability` namespace.
+
+```json
+"logConfiguration": {
+  "logDriver": "awslogs",
+  "options": {
+    "awslogs-group": "/ecs/web-service",
+    "awslogs-region": "ap-northeast-2",
+    "awslogs-stream-prefix": "web"
+  }
+}
+```
+
 ## IPAM — IP Governance in Multi-Account Environments
 
 As operational environments grow, **IP address conflicts** become a new problem. With 50 accounts creating 100 VPCs, someone inevitably uses `10.5.0.0/16` in two places, and when connecting those two VPCs with Transit Gateway, routing becomes impossible. CIDR conflicts, once they happen, require rebuilding one VPC to resolve — all instance IPs change, meaning downtime + configuration changes + testing.
@@ -224,6 +275,8 @@ IPAM also **tracks usage** — "70% of pool currently in use; next VPC in prod r
 
 Three tools for observing VPC traffic — Flow Logs, Traffic Mirroring, Reachability Analyzer — operate at different abstraction levels: **metadata, packets, simulation**. Operators must first decide what question they're trying to answer, then choose the appropriate tool. "Who communicates with whom?" → Flow Logs; "what flows?" → Traffic Mirroring; "can it reach?" → Reachability Analyzer.
 
+Beyond one VPC, CloudWatch network monitoring watches internet, hybrid and workload paths, and the edge, WAF, load balancer and container logs show where a request failed.
+
 Remember just two traps. ① Flow Logs don't see 169.254.x.x AWS internal traffic — because the hypervisor handles it directly without passing through ENI. ② Traffic Mirroring only supports Nitro instances — the architectural result that the SDN chip must see packets to copy them.
 
 Next, we'll look at how VPC communicates with the outside world — NAT Gateway, VPC Endpoint, PrivateLink. If you discovered NAT GW cost explosion with Flow Logs, the next step is deciding "which traffic should we bypass NAT for?"
@@ -235,7 +288,7 @@ Next, we'll look at how VPC communicates with the outside world — NAT Gateway,
 **Problem 1.** An EC2 in a private subnet fails external API calls. What tool to use first?
 
 A) Reachability Analyzer to simulate EC2 → IGW (or NAT GW) path
-B) GuardDuty threat analysis
+B) GuardDuty threat analysis of the Flow Logs and DNS logs to find why the outbound API call is refused
 C) Inspector vulnerability scan
 D) Wireshark packet capture
 
@@ -247,8 +300,8 @@ Explanation: First-priority tool for connectivity troubleshooting. It analyzes p
 
 **Problem 2.** VPC Flow Logs are enabled, but IMDS calls to 169.254.169.254 don't appear. Why?
 
-A) Insufficient IAM permissions
-B) Traffic sampling is applied
+A) The IAM role that publishes the flow logs lacks permission for records whose destination is a link-local address
+B) Traffic sampling is applied by Flow Logs, so short requests such as metadata calls are usually skipped
 C) Flow Logs limitation — 169.254.x.x AWS internal traffic (DNS, IMDS, Time Sync) doesn't pass through ENI and is unrecorded
 D) CloudWatch Logs transmission delay
 
@@ -260,8 +313,8 @@ Explanation: Flow Logs captures traffic through ENI. But 169.254.x.x AWS interna
 
 **Problem 3.** Security team needs to capture actual HTTP headers and body from a suspicious instance for IDS analysis. Which tool?
 
-A) Flow Logs with 5-tuple filtering
-B) GuardDuty
+A) Flow Logs with a custom format and 5-tuple filtering, which includes the request headers in each record
+B) GuardDuty, which stores the packets it inspects so that an analyst can replay them later
 C) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek analysis instances)
 D) Reachability Analyzer
 
@@ -275,10 +328,10 @@ Explanation: The key is "actual packet payload" is needed. Flow Logs records onl
 
 A) DynamoDB + Lambda
 B) ElastiCache + custom analysis
-C) S3 (Parquet format, Hive partitioning) + Athena
-D) CloudWatch Logs + Logs Insights
+C) CloudWatch Logs with never-expire retention, queried with Logs Insights over the whole period each month
+D) S3 (Parquet format, Hive partitioning) + Athena
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Cost difference is overwhelming. Storing 1TB of Flow Logs for a month costs about $530 with CloudWatch Logs, about $25 with S3 Parquet — 20x difference. Parquet's column-oriented compression means Athena queries scan 5-10x fewer bytes than row-based text, proportionally reducing query costs ($5/TB). With Hive-compatible partitioning (year/month/day/hour) enabled, time-range queries skip partitions from other dates entirely. CloudWatch Logs + Insights suits real-time alarms and short retention; S3 + Athena is the standard for long-term analysis.
 
@@ -286,7 +339,7 @@ Explanation: Cost difference is overwhelming. Storing 1TB of Flow Logs for a mon
 
 **Problem 5.** Your company wants to periodically auto-check "all instances directly reachable from the Internet" in operational VPC. Most appropriate tool?
 
-A) Reachability Analyzer (point-to-point simulation)
+A) Reachability Analyzer, creating a separate point-to-point path for every instance from the internet gateway
 B) Network Access Analyzer + Access Scope (broad-scale policy scanning)
 C) Inspector
 D) Config Rule
@@ -297,28 +350,28 @@ Explanation: Reachability Analyzer is 1:1 point-to-point simulation ("can A reac
 
 ---
 
-**Problem 6.** Operator wants to see "most rejected dst ports in past 1 hour" using Logs Insights. Most appropriate query?
+**Problem 6.** Users report slow responses from an application on EC2 instances that call DynamoDB. The team wants latency and retransmission data for those TCP flows and an indication of whether the AWS network is at fault. What should they use?
 
-A) `fields @timestamp | filter action="ACCEPT" | stats count(*) by srcAddr`
-B) `fields @timestamp, dstPort, action | filter action="REJECT" | stats count(*) as rejects by dstPort | sort rejects desc | limit 20`
-C) `SELECT * FROM logs WHERE port > 1024`
-D) `fields @message | parse @message`
-
-**Answer: B**
-
-Explanation: Standard Logs Insights query pattern. `filter` to get REJECT only, `stats count(*) by dstPort` to aggregate by port, `sort desc + limit` for top 20. If REJECT floods from same src across multiple dst ports, it's port scanning. If concentrated on single dst port, it's likely brute-force attempt. A checks ACCEPT, wrong for rejection analysis. C uses SQL syntax (for Athena), not Logs Insights syntax. D is for unstructured log parsing; unnecessary for structured data like Flow Logs.
-
----
-
-**Problem 7.** What's IPAM's most critical value?
-
-A) Automates routing
-B) Allocates IP addresses faster
-C) Increases instance count
-D) Prevents CIDR conflicts in multi-account environments + tracks usage centrally
+A) VPC Flow Logs with a one-minute aggregation interval, queried with Logs Insights for slow flows
+B) Internet Monitor, after adding the DynamoDB table to a monitor as an internet-facing resource
+C) Reachability Analyzer, run repeatedly between the instances and the gateway endpoint for DynamoDB
+D) Network Flow Monitor, installing its agent on the instances and checking the network health indicator
 
 **Answer: D**
 
-Explanation: IPAM has nothing to do with IP allocation speed. Its core value is governance — in 50-account 100-VPC environments, it prevents the accident of someone using `10.5.0.0/16` in two places. Once CIDR conflicts occur, resolving requires rebuilding one VPC — downtime + all instance IP changes + configuration changes + testing. IPAM auto-allocates from central Pools to prevent conflicts, and 70%/90% usage alarms warn of IP exhaustion in advance. Integrated with Organizations, it can enforce "VPC creation outside IPAM prohibited" via SCP.
+Explanation: Network Flow Monitor agents collect TCP round-trip time, retransmissions, timeouts and bytes for flows to other workloads and AWS services, and its network health indicator shows whether AWS had a network issue. Flow Logs do not record latency, Internet Monitor covers internet-facing users, and Reachability Analyzer checks configuration without measuring performance.
+
+---
+
+**Problem 7.** Some requests to a web application behind CloudFront, AWS WAF and an ALB return 403. The operator needs to know which WAF rule blocked them, and wants to search the records in CloudWatch Logs. What should be done?
+
+A) Enable AWS WAF logging to a CloudWatch Logs log group whose name starts with `aws-waf-logs-`
+B) Enable ALB connection logs, which record the WAF rule that matched each blocked HTTP request
+C) Enable VPC Flow Logs on the ALB subnets and search for REJECT records that carry the rule name
+D) Enable CloudFront real-time logs to an S3 bucket, then run Logs Insights against the objects
+
+**Answer: A**
+
+Explanation: WAF logs contain the evaluated request and the rule that acted on it, and a CloudWatch Logs destination needs a log group name beginning with `aws-waf-logs-`. Connection logs describe TLS connections, Flow Logs are network metadata without WAF rules, and CloudFront real-time logs go to Kinesis Data Streams, not S3.
 
 ---

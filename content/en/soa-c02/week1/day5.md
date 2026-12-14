@@ -1,6 +1,6 @@
 # Day 5 - Week 1 Consolidated Review: Revisiting the First Week Through Operator Scenarios
 
-The picture we built over the week had four parts: **AWS's physical map (Region / AZ / Edge)**, **who is responsible for what on top of it (Shared Responsibility)**, **who gets to allow whom to do what (IAM's 6-step evaluation algorithm)**, and **how to bind dozens or hundreds of accounts under one governance model (Organizations / SCP / Identity Center)**. These four pictures are the backdrop for every SOA-C02 scenario. When you're solving an exam question and the answer isn't immediately obvious, build the habit of first classifying "which of the four is this scenario asking about" — the correct answer will surface naturally from the options.
+The picture we built over the week had four parts: **AWS's physical map (Region / AZ / Edge)**, **who is responsible for what on top of it (Shared Responsibility)**, **who gets to allow whom to do what (IAM's 6-step evaluation algorithm)**, and **how to bind dozens or hundreds of accounts under one governance model (Organizations / SCP / Identity Center)**. These four pictures are the backdrop for every SOA-C03 scenario. When you're solving an exam question and the answer isn't immediately obvious, build the habit of first classifying "which of the four is this scenario asking about" — the correct answer will surface naturally from the options.
 
 This week's content needs to be settled in your head for next week's CloudWatch, Config, and CloudTrail to layer naturally on top. When an alarm fires, the operator's daily work is tracing backwards: "in which region and which AZ, who (which IAM principal), through which permission evaluation path, in which account, within which SCP/boundary limits" did the work happen. The infrastructure that makes that trace possible was this week's subject.
 
@@ -290,4 +290,4 @@ Next week covers the internal structure of **CloudWatch Metrics and Logs**, the 
 - Day 4: Metric Filters, EMF in depth, Anomaly Detection's ML baselines
 - Day 5: Week 2 review + 10 scenario questions
 
-Once you finish Week 2, you'll develop the instinct to look at a pile of console graphs and judge within 5 seconds whether "our service is dying right now." That instinct is 50% of the SOA-C02 exam and of real-world operations.
+Once you finish Week 2, you'll develop the instinct to look at a pile of console graphs and judge within 5 seconds whether "our service is dying right now." That instinct is 50% of the SOA-C03 exam and of real-world operations.

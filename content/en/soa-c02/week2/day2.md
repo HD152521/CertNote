@@ -33,7 +33,7 @@ A Log Stream used to control concurrency with a monotonically increasing token c
 
 ## Retention Policy: The Default Trap (Never Expire)
 
-**The default retention of a Log Group = "Never Expire"** (kept forever). If the operator doesn't set it explicitly, cost increases without bound. This is one of the cost scenarios that appear in SOA-C02.
+**The default retention of a Log Group = "Never Expire"** (kept forever). If the operator doesn't set it explicitly, cost increases without bound. This is one of the cost scenarios that appear in SOA-C03.
 
 | Retention option | When to use |
 |----------------|-----------|

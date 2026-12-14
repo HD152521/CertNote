@@ -8,7 +8,7 @@ KMS의 핵심 설계 철학은 단순하다. **사용자가 키 원본(key mater
 
 AWS 초기에 암호화는 전적으로 고객 책임이었다. S3에 데이터를 올리려면 클라이언트에서 직접 암호화하고, 키는 알아서 보관해야 했다. 문제는 키 보관이 암호화 자체보다 훨씬 어렵다는 것이다. 키를 어디 두지? 환경 변수? 그럼 그 변수를 읽을 수 있는 모든 프로세스가 키를 본다. 파일? 그럼 디스크 이미지를 뜨면 키가 같이 딸려 나간다. 키를 또 다른 키로 암호화? 그럼 그 키는 어디 두지? 이 무한 후퇴(turtles all the way down)가 키 관리의 본질적 난점이다.
 
-KMS는 이 후퇴를 **하드웨어에서 끊는다.** 최상위 마스터 키는 FIPS 140-2 인증을 받은 HSM(Hardware Security Module) 안에서만 존재하고, HSM 밖으로 평문 상태로 나오는 일이 물리적으로 불가능하다. HSM은 키를 외부로 추출하려는 시도를 감지하면 키를 스스로 파괴하는 변조 방지(tamper-resistant) 회로를 갖고 있다. 사용자는 "이 데이터를 이 키로 암호화해줘"라고 요청만 보내고, 암호화된 결과만 받는다. 키 바이트 자체는 결코 네트워크를 타지 않는다.
+KMS는 이 후퇴를 **하드웨어에서 끊는다.** 최상위 마스터 키는 FIPS 140-3 Security Level 3 검증을 받은 HSM(Hardware Security Module) 안에서만 존재하고, HSM 밖으로 평문 상태로 나오는 일이 물리적으로 불가능하다. HSM은 키를 외부로 추출하려는 시도를 감지하면 키를 스스로 파괴하는 변조 방지(tamper-resistant) 회로를 갖고 있다. 사용자는 "이 데이터를 이 키로 암호화해줘"라고 요청만 보내고, 암호화된 결과만 받는다. 키 바이트 자체는 결코 네트워크를 타지 않는다.
 
 이 모델의 이름은 **"keys never leave the HSM unencrypted"**다. 2014년 KMS가 출시되기 전까지 이 수준의 키 격리는 직접 HSM 장비를 사서 데이터센터에 설치해야만 가능했고, 장비 한 대가 수만 달러였다. KMS는 이걸 월 $1짜리 API 서비스로 만들었다. 시험에서 "왜 KMS를 쓰나, 직접 암호화하면 안 되나"의 답은 단지 편의가 아니라 — **키를 사람이 만질 수 없게 만드는 것 자체가 보안의 핵심**이기 때문이다.
 
@@ -96,25 +96,7 @@ KMS 권한 평가는 Key Policy가 먼저 결정권을 쥔다 — Key Policy가 
 
 Multi-Region Key의 backing material 복제는 평문으로 네트워크를 타지 않는다. Primary 리전의 HSM과 replica 리전의 HSM이 서로 인증된 보안 채널을 맺고, 키 재료를 암호화된 상태로 전송한 뒤 도착지 HSM 안에서만 복호화한다. 즉 "keys never leave the HSM unencrypted" 원칙이 리전 간 복제에서도 유지된다. replica 키는 만든 후 독립적으로 회전·정책 관리되지만 backing material 식별 체계는 공유한다. Primary를 다른 리전의 replica로 승격(promote)할 수도 있어 DR 시나리오에 쓰인다.
 
-## KMS vs CloudHSM — 멀티테넌트 HSM과 단독 HSM의 갈림길
-
-KMS도 결국 HSM 위에서 돈다면, CloudHSM은 왜 따로 존재하나? 차이는 **HSM을 다른 고객과 공유하느냐, 통째로 빌리느냐**다. KMS의 HSM은 AWS가 운영하며 여러 고객의 키를 (논리적으로 격리된 채) 함께 담는 멀티테넌트 구조다. CloudHSM은 고객이 HSM 장비 자체를 단독으로 임대해, 그 안의 모든 것을 직접 통제한다.
-
-이 차이가 인증 등급을 가른다. KMS는 FIPS 140-2 Level 3 검증을 받은 HSM을 쓰지만 서비스 전체로는 멀티테넌트 운영 모델 때문에 통상 Level 2 맥락으로 설명되고(HSM 모듈 자체는 Level 3), CloudHSM은 고객 단독 점유라 **FIPS 140-2 Level 3을 온전히 충족**한다. 일부 규제 산업(특정 금융·정부 계약)은 "키가 우리만 접근 가능한 단독 HSM에 있어야 한다"를 명문으로 요구하는데, 이때 KMS로는 컴플라이언스를 만족시킬 수 없고 CloudHSM이 유일한 답이다.
-
-| 항목 | KMS | CloudHSM |
-|------|-----|----------|
-| HSM 점유 | 멀티테넌트 (AWS 운영) | 단독 (고객 임대) |
-| FIPS 140-2 | 모듈 L3, 서비스 맥락 L2 | L3 (단독) |
-| 키 통제 | AWS가 운영, 고객은 정책 제어 | 고객 100% (AWS도 접근 불가) |
-| 비용 | $1/월/키 + API | 시간당 $1.45+ (상시 과금) |
-| 통합 | AWS 서비스 네이티브 | 표준 PKCS#11/JCE/OpenSSL |
-| AWS의 키 복구 | 불가 (고객이 잠그면 Support 한도 내) | 불가 (고객이 분실하면 영구 손실) |
-| 사용 사례 | 대부분의 암호화 | 엄격 규제, 단독 통제 요구 |
-
-CloudHSM의 무서운 점은 **AWS조차 키를 복구할 수 없다**는 것이다. CloudHSM 클러스터의 관리자 자격증명을 분실하면 그 안의 키는 영구히 사라지고 AWS도 도와줄 수 없다. 완전한 통제의 대가는 완전한 책임이다. 두 세계를 잇는 다리가 **KMS Custom Key Store**인데, KMS API의 편의성을 그대로 쓰되 실제 backing key는 고객의 CloudHSM 클러스터에 두는 하이브리드 구성이다.
-
-KMS와 CloudHSM의 선택은 클라우드 보안의 근본 트레이드오프인 "통제권 vs 운영 부담"의 전형이다. 공유 책임 모델(Shared Responsibility Model)에서 통제권을 고객이 더 많이 가져올수록(CloudHSM) 보안 사고의 책임도 고객에게 더 온다. KMS는 키 가용성·내구성·물리 보안을 AWS에 위임하는 대신 멀티테넌트를 수용하고, CloudHSM은 그 반대다. "더 안전한 게 무조건 좋다"가 아니라 "규제가 단독 HSM을 강제하는가, 아니면 운영 단순성이 더 가치 있는가"를 따져야 한다 — 대부분의 워크로드에는 KMS가 정답이고, CloudHSM은 규제가 강제할 때만 꺼내는 카드다.
+> **한 줄 비교**: KMS는 AWS가 운영하는 HSM 위의 관리형 기본 선택지이고 AWS 서비스와 통합된다. 고객이 직접 관리하는 단독(single-tenant) HSM은 AWS CloudHSM이며, SOA-C03에서는 시험 범위 밖으로 분류된다.
 
 ## 키 삭제 대기 기간 — 되돌릴 수 없는 작업에 브레이크를 거는 설계
 
@@ -128,11 +110,37 @@ KMS의 7~30일 대기 기간은 "되돌릴 수 없는 삭제" 사고를 막으�
 
 Encryption Context도 같이 외워둬야 한다. 암호화 시 `--encryption-context "Project=Web"`처럼 키-값 쌍을 주면, 복호화 시 **정확히 같은 context를 제시해야만** 복호화된다. 이건 추가 인증 데이터(AAD, Additional Authenticated Data)로 작동해서, 암호문이 의도한 맥락에서만 풀리도록 묶는다. 예를 들어 S3 SSE-KMS는 객체 ARN을 context로 자동 사용해서, 한 객체의 암호문을 다른 위치로 옮겨 복호화하려는 시도를 막는다. 시험에서 "복호화가 실패하는데 권한은 다 맞다"는 시나리오의 숨은 원인이 종종 Encryption Context 불일치다.
 
+## 전송 중 암호화: ACM으로 관리하는 TLS 인증서
+
+KMS는 **저장 중(at rest)** 데이터를 지킨다. 브라우저와 로드 밸런서, 애플리케이션과 데이터베이스 사이를 흐르는 데이터에는 **TLS**가 필요하고, TLS에는 인증서가 필요하다. 인증서 만료는 스스로 만드는 장애의 대표 사례다. 그래서 인증서를 발급해 AWS 서비스에 붙이고 갱신까지 해 주는 **AWS Certificate Manager(ACM)**가 운영자에게 중요하다.
+
+| 인증서 | 갱신 | 운영자가 할 일 |
+|------|------|------|
+| ACM 퍼블릭, **DNS 검증** | 인증서가 사용 중이고 검증용 CNAME 레코드가 남아 있으면 자동 갱신 | CNAME을 지우지 않는다 |
+| ACM 퍼블릭, **이메일 검증** | 누군가 메일에 대응해야 함 | DNS 검증을 우선한다 |
+| **가져온(imported)** 인증서 | **ACM이 갱신하지 않음** | 만료를 감시하고 다시 가져온다 |
+
+시험에서 답을 가르는 지점은 다음과 같다.
+
+- ACM 인증서는 **리전 리소스**다. ALB용 인증서는 ALB와 같은 리전에, **CloudFront용 인증서는 us-east-1**에 있어야 한다.
+- 갱신해도 ARN이 같으므로 리스너나 배포를 바꿀 필요가 없다.
+- `*.example.com` 같은 와일드카드는 서브도메인 한 단계만 덮으며 `example.com` 자체는 포함하지 않는다.
+- ACM은 EventBridge로 **`ACM Certificate Approaching Expiration`** 이벤트를 보낸다(기본값은 프라이빗·가져온 인증서 만료 45일 전, 퍼블릭 인증서 30일 전부터). SNS로 연결한다.
+
+인증서가 있다고 암호화가 **강제**되는 것은 아니다. 강제는 서비스마다 설정한다.
+
+| 위치 | TLS를 강제하는 방법 |
+|------|------|
+| Application Load Balancer | 보안 정책을 지정한 HTTPS 리스너, HTTP는 HTTPS로 리다이렉트 |
+| CloudFront | 뷰어 프로토콜 정책 `Redirect HTTP to HTTPS` 또는 `HTTPS Only` |
+| S3 | `aws:SecureTransport`가 `false`인 요청을 거부하는 버킷 정책 |
+| RDS | DB 파라미터 그룹에서 SSL/TLS 요구(PostgreSQL `rds.force_ssl`, MySQL `require_secure_transport` 등) |
+
 ## 정리
 
 KMS의 모든 설계 결정은 "사람이 키를 만지지 않게 한다"는 한 가지 원칙에서 파생된다. 키를 다운로드하는 API가 없는 건 HSM 안에서만 키가 존재하기 때문이고, 4KB 제한이 있는 건 큰 데이터를 마스터 키에 직접 노출시키지 않으려는 Envelope Encryption 강제이고, Key Policy가 IAM보다 우선하는 건 키 하나가 뚫려도 전체가 노출되지 않게 하려는 폭발 반경 제한이고, 삭제에 7~30일이 걸리는 건 비가역적 데이터 손실에 브레이크를 거는 안전장치다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Envelope Encryption — 큰 데이터는 DEK로 로컬 암호화, KMS는 DEK만 봉인. ② Key Policy 우선 — 기본 정책의 root 위임 줄을 절대 함부로 지우지 말 것. ③ 자동 회전은 backing key만 갈고 Key ID는 불변, 손상 대응책은 아님. ④ Cross-Region 복호화는 Multi-Region Key가 유일한 길. ⑤ 키 삭제는 7~30일 대기, 그전에 비활성화로 리허설. 이 다섯이 KMS 문제의 대부분을 커버한다.
+운영자가 기억할 여섯 가지는 이렇다. ① Envelope Encryption — 큰 데이터는 DEK로 로컬 암호화, KMS는 DEK만 봉인. ② Key Policy 우선 — 기본 정책의 root 위임 줄을 절대 함부로 지우지 말 것. ③ 자동 회전은 backing key만 갈고 Key ID는 불변, 손상 대응책은 아님. ④ Cross-Region 복호화는 Multi-Region Key가 유일한 길. ⑤ 키 삭제는 7~30일 대기, 그전에 비활성화로 리허설. ⑥ 전송 중 암호화는 DNS 검증 ACM 인증서를 쓰고 서비스마다 TLS를 강제하며, 가져온 인증서는 자동 갱신되지 않는다. 이 여섯이 암호화 문제의 대부분을 커버한다.
 
 다음 글에선 KMS가 암호화하는 대상 중 가장 까다로운 것 — 자동으로 바뀌어야 하는 비밀(시크릿)을 다룬다. Secrets Manager가 비밀번호를 무중단으로 회전시키는 4단계 춤과, 멀티 리전에서 같은 비밀을 공유하는 법이다.
 
@@ -143,9 +151,9 @@ KMS의 모든 설계 결정은 "사람이 키를 만지지 않게 한다"는 한
 **문제 1.** 1GB 로그 파일을 KMS로 암호화하려 하자 4KB 한도 에러가 났다. 표준 해결책은?
 
 A) S3 버킷 정책으로 우회
-B) KMS 대신 CloudHSM으로 직접 암호화
+B) KMS `Encrypt` API가 1GB를 받도록 서비스 할당량 증가를 요청
 C) 파일을 4KB 단위로 쪼개 각각 KMS로 암호화
-D) Envelope Encryption — GenerateDataKey로 DEK를 받아 로컬에서 파일을 암호화하고, 암호화된 DEK를 데이터와 함께 저장
+D) GenerateDataKey를 이용한 Envelope Encryption
 
 **정답: D**
 
@@ -169,7 +177,7 @@ D) API 호출 한도 초과
 **문제 3.** 보안팀이 "이 키가 유출된 것 같으니 자동 회전을 켜면 되지 않냐"고 묻는다. 올바른 판단은?
 
 A) 맞다, 자동 회전을 켜면 유출된 키가 즉시 무효화된다
-B) 자동 회전은 새 backing key를 추가할 뿐 옛 backing key를 폐기하지 않으므로 손상 대응책이 아니다 — 키 비활성화 후 데이터를 새 키로 재암호화해야 한다
+B) 회전은 옛 키 재료를 남기므로, 키를 비활성화하고 재암호화한다
 C) 회전 대신 키를 즉시 삭제하면 된다
 D) Multi-Region Key로 전환하면 해결된다
 
@@ -182,9 +190,9 @@ D) Multi-Region Key로 전환하면 해결된다
 **문제 4.** Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며 같은 KMS 키로 양쪽 데이터를 복호화해야 한다. 어떤 키 유형이 필요한가?
 
 A) AWS Managed Key
-B) CloudHSM 단독 클러스터
+B) 두 리전이 함께 쓰는 AWS 소유 키
 C) 일반 Customer Managed Key를 각 리전에 따로 생성
-D) Multi-Region Key — Primary를 만들고 다른 리전에 replica를 두면 같은 키 식별자·backing material로 Cross-Region 복호화 가능
+D) 다른 리전에 replica를 둔 Multi-Region Key
 
 **정답: D**
 
@@ -192,16 +200,16 @@ D) Multi-Region Key — Primary를 만들고 다른 리전에 replica를 두면 
 
 ---
 
-**문제 5.** 금융 규제 요건상 "키가 회사만 접근 가능한 단독 HSM에 있고 AWS조차 접근 불가해야 한다"가 명문화돼 있다. 어떤 서비스가 필요한가?
+**문제 5.** ALB가 외부 인증 기관에서 구매해 ACM으로 가져온 인증서를 사용한다. 팀은 ACM이 자동 갱신한다고 믿었지만 어젯밤 만료돼 장애가 났다. 지속적인 작업을 가장 적게 들여 재발을 막는 방법은?
 
-A) Secrets Manager
-B) KMS Multi-Region Key
-C) KMS Customer Managed Key + 자동 회전
-D) CloudHSM — 고객 단독 임대 HSM, FIPS 140-2 Level 3, AWS도 키 접근 불가
+A) DNS 검증 ACM 퍼블릭 인증서로 교체한다
+B) 가져온 인증서를 보호하는 KMS 키의 자동 키 회전을 켠다
+C) 예약 Lambda 함수로 같은 인증서 파일을 30일마다 다시 가져온다
+D) 만료가 무시되도록 ALB 리스너를 최신 TLS 보안 정책으로 바꾼다
 
-**정답: D**
+**정답: A**
 
-해설: KMS의 HSM은 멀티테넌트(여러 고객 공유) 구조라 "단독 HSM" 요건을 만족할 수 없다. CloudHSM은 고객이 HSM 장비를 통째로 임대해 100% 통제하며, FIPS 140-2 Level 3을 온전히 충족하고, AWS조차 키에 접근할 수 없다. 단 그 대가로 고객이 관리자 자격증명을 분실하면 AWS도 키를 복구할 수 없어 영구 손실된다 — 완전한 통제는 완전한 책임을 동반한다. KMS 편의성과 CloudHSM 통제를 결합하려면 KMS Custom Key Store를 쓴다.
+해설: ACM은 가져온 인증서를 갱신하지 않는다. ACM이 발급한 DNS 검증 퍼블릭 인증서는 사용 중이고 CNAME 레코드가 남아 있으면 같은 ARN으로 자동 갱신된다. B는 KMS 키 구성 요소를 바꿀 뿐 인증서 유효기간과 무관하다. C는 같은 만료일을 다시 가져오는 것이다. D는 프로토콜과 암호 스위트를 바꿀 뿐 만료를 해결하지 않는다. 외부 인증서를 꼭 써야 한다면 `ACM Certificate Approaching Expiration` 이벤트를 SNS로 보내 제때 다시 가져온다.
 
 ---
 
@@ -209,7 +217,7 @@ D) CloudHSM — 고객 단독 임대 HSM, FIPS 140-2 Level 3, AWS도 키 접근 
 
 A) 키에 연결된 alias만 삭제한다
 B) Key Policy에서 모든 권한을 제거한다
-C) 먼저 키를 비활성화(disable)해 며칠~몇 주 운영해보고, 복호화 시도가 없음을 확인한 뒤 삭제를 예약한다
+C) 키를 비활성화해 사용 여부를 본 뒤 삭제를 예약한다
 D) `schedule-key-deletion`으로 즉시 삭제 예약하고 끝낸다
 
 **정답: C**

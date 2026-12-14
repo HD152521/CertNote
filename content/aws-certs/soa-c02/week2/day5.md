@@ -31,7 +31,7 @@ CloudWatch는 한 번에 설계된 일관된 시스템이 아니라 **서로 다
 
 ## 운영자의 3대 시나리오: 어떤 순서로 보는가
 
-복습의 핵심은 개별 도구가 아니라 **사고 대응 순서**다. SOA-C02 시나리오는 거의 이 세 흐름 중 하나다.
+복습의 핵심은 개별 도구가 아니라 **사고 대응 순서**다. SOA-C03 시나리오는 거의 이 세 흐름 중 하나다.
 
 **시나리오 A — 새벽 3시 알람 ("서비스가 죽고 있다")**: ① 메트릭 평면에서 알람이 어느 메트릭(CPU/Memory/5xx/Latency)에서 왔는지, Anomaly band냐 고정 임계값이냐로 false positive 여부 판단 → ② 같은 시각 Log Group을 Logs Insights로 `filter @message like /ERROR|Exception|timeout/ | stats count(*) by bin(1m)` 하여 에러 급증 시점 특정 → ③ X-Ray ServiceMap으로 어느 다운스트림(RDS/외부 API/락 경합)이 느린지.
 
@@ -372,4 +372,4 @@ Week 3는 모니터링 심화 — **Alarms, Dashboards, Agent, Synthetics·RUM·
 - Day 4: Synthetics Canary, RUM, ServiceLens, X-Ray trace, Application Signals
 - Day 5: Week 3 복습 + 시나리오 10문제
 
-Week 2가 "데이터 수집"이라면 Week 3는 "알림과 가시화". SOA-C02에서 시나리오가 가장 많이 나오는 영역이다. 오늘 정리한 메트릭/로그 평면 구분, 비용 다섯 갈래, p99 우선 원칙이 그대로 Week 3 알람·대시보드 설계의 토대가 된다.
+Week 2가 "데이터 수집"이라면 Week 3는 "알림과 가시화". SOA-C03에서 시나리오가 가장 많이 나오는 영역이다. 오늘 정리한 메트릭/로그 평면 구분, 비용 다섯 갈래, p99 우선 원칙이 그대로 Week 3 알람·대시보드 설계의 토대가 된다.

@@ -1,8 +1,8 @@
-# Day 4 - Parameter Store, Session Manager, Automation Runbook: SSM Advanced Automation
+# Day 4 - SSM Advanced Automation and Event-Driven Operations: Parameter Store, Session Manager, Runbooks, EventBridge
 
 In July 2019, security researcher Paige Thompson stole over 106 million credit card application records from Capital One. The attack path was this: via an SSRF vulnerability in WAF, she accessed `http://169.254.169.254/latest/meta-data/iam/security-credentials/` to steal EC2's temporary IAM credentials, then used those credentials to extract 30TB of data from 700+ S3 buckets. One of the root causes was **IMDSv1 (metadata access without authentication)**. Today's Session Manager provides a way to access instances securely without SSH keys or IMDSv1, and Parameter Store provides a way to keep credentials out of hardcoded code.
 
-Today we cover the "advanced automation" triple of SSM. Centralize configuration with Parameter Store, replace SSH/RDP with Session Manager, and automate complex operational workflows with Automation Runbook.
+Today we cover the "advanced automation" triple of SSM and what starts it. Centralize configuration with Parameter Store, replace SSH/RDP with Session Manager, automate complex operational workflows with Automation Runbook, and connect events to those actions with EventBridge and S3 event notifications. We finish with the AI-assisted tools that SOA-C03 adds, AWS DevOps Agent and Kiro.
 
 ## Parameter Store: Centralized Repository for Configuration and Secrets
 
@@ -415,80 +415,106 @@ mainSteps:
 | **Manual (console/CLI)** | Ad-hoc operations, testing |
 | **EventBridge → Automation** | Auto-remediation based on CloudTrail events |
 | **Config Auto Remediation** | Auto-fix non-compliant resources |
-| **CloudWatch Alarm Action** | Auto-remediate on metric anomaly |
+| **CloudWatch alarm → EventBridge** | Auto-remediate on metric anomaly |
 | **Change Manager** | Change with approval workflow |
 
-**Auto-Block S3 Bucket Public Access via EventBridge:**
+## EventBridge: From Event to Action
+
+EventBridge is the switchboard between "something happened" and "something runs". A **rule** matches events on an event bus with an event pattern and sends each match to one or more **targets** such as Lambda, SNS, SQS or an SSM Automation runbook.
+
+**Auto-Block S3 Bucket Public Access via EventBridge.** API events such as `PutBucketAcl` arrive through CloudTrail, so a trail must be logging management events.
 
 ```bash
-# EventBridge Rule: S3 PutBucketAcl event → Automation
 aws events put-rule \
   --name "AutoBlockS3PublicAccess" \
   --event-pattern '{
     "source": ["aws.s3"],
     "detail-type": ["AWS API Call via CloudTrail"],
     "detail": {
-      "eventName": ["PutBucketAcl", "PutBucketPolicy"],
-      "requestParameters": {
-        "AccessControlList": {
-          "AccessControlPolicy": {
-            "Owner": [{"anything-but": ""}]
-          }
-        }
-      }
+      "eventSource": ["s3.amazonaws.com"],
+      "eventName": ["PutBucketAcl", "PutBucketPolicy"]
     }
   }' \
   --state ENABLED
 
-# Target: SSM Automation
-aws events put-targets \
-  --rule "AutoBlockS3PublicAccess" \
-  --targets '[{
-    "Id": "BlockS3Public",
-    "Arn": "arn:aws:ssm:ap-northeast-2:123456789012:automation-definition/AWS-DisableS3BucketPublicReadWrite",
-    "RoleArn": "arn:aws:iam::123456789012:role/EventBridgeSSMRole",
-    "Input": "{\"S3BucketName\":[\"detail.requestParameters.bucketName\"]}"
-  }]'
+cat > targets.json <<'JSON'
+[{
+  "Id": "BlockS3Public",
+  "Arn": "arn:aws:ssm:ap-northeast-2:123456789012:automation-definition/AWS-DisableS3BucketPublicReadWrite",
+  "RoleArn": "arn:aws:iam::123456789012:role/EventBridgeSSMRole",
+  "InputTransformer": {
+    "InputPathsMap": {"bucket": "$.detail.requestParameters.bucketName"},
+    "InputTemplate": "{\"S3BucketName\": [<bucket>], \"AutomationAssumeRole\": [\"arn:aws:iam::123456789012:role/AutomationRole\"]}"
+  },
+  "RetryPolicy": {"MaximumRetryAttempts": 8, "MaximumEventAgeInSeconds": 3600},
+  "DeadLetterConfig": {"Arn": "arn:aws:sqs:ap-northeast-2:123456789012:eventbridge-dlq"}
+}]
+JSON
+aws events put-targets --rule "AutoBlockS3PublicAccess" --targets file://targets.json
 ```
 
-## AppConfig: Safe Deployment of Runtime Configuration
+### Input transformer
 
-AppConfig is the "dynamic deployment" version of Parameter Store. While Parameter Store stores static configuration, AppConfig deploys configuration changes using Canary/Linear strategies with automatic rollback on alarm.
+By default the target receives the whole event. An **input transformer** reshapes it in two steps: `InputPathsMap` pulls values out of the event with JSON paths into variables (up to 100), and `InputTemplate` places those variables, written as `<name>`, into the text or JSON the target receives. In the example above, the bucket name is lifted out of the event and passed as the runbook's `S3BucketName` parameter.
 
-**AppConfig vs Parameter Store Comparison:**
+- Writing a JSON path as a literal string inside a constant input does **not** substitute anything; the target receives the path text itself.
+- If a path does not exist in the event, that variable is not created, so test the pattern and template against a sample event.
+- Reserved variables such as `<aws.events.event.ingestion-time>` and `<aws.events.rule-name>` are available without declaring them.
 
-| Item | AppConfig | Parameter Store |
-|------|-----------|-----------------|
-| Deployment strategy | Canary, Linear, AllAtOnce | None (instant apply) |
-| Auto-rollback | CloudWatch Alarm linked | None |
-| Validation | JSON Schema, Lambda | None |
-| Client caching | Auto cache via Lambda Extension | Manual implementation |
-| Use case | Feature Flag, algorithm parameters | App config, secrets |
+## When a Rule Does Not Deliver: Retries, DLQ and Troubleshooting
 
-**Feature Flag Implementation Example:**
+EventBridge retries a failed delivery with exponential backoff and jitter, by default for **up to 24 hours and 185 attempts**. When the retries are exhausted the event is **dropped**, unless the target has a **dead-letter queue**.
 
-```python
-# Use AppConfig in Lambda (with Lambda Powertools)
-from aws_lambda_powertools.utilities.feature_flags import FeatureFlags, AppConfigStore
+- The DLQ is a **standard** SQS queue (FIFO is not supported) in the same Region as the rule.
+- Errors that retrying cannot fix, such as missing permissions or a target that no longer exists, are not retried and go straight to the DLQ.
+- Messages carry attributes such as `ERROR_CODE`, `ERROR_MESSAGE`, `RULE_ARN`, `TARGET_ARN` and `RETRY_ATTEMPTS`, which usually name the cause.
+- If you attach the DLQ with the CLI or API, add a queue resource policy allowing `events.amazonaws.com` to call `sqs:SendMessage`, restricted by `aws:SourceArn` to the rule.
 
-# AppConfig Lambda Extension provides locally cached config via HTTP
-store = AppConfigStore(
-    environment="prod",
-    application="OrderService",
-    name="FeatureFlags",
-    cache_seconds=30  # 30s cache (balance real-time vs performance)
-)
-feature_flags = FeatureFlags(store=store)
+| Symptom (`AWS/Events` metrics) | Likely cause |
+|--------------------------------|--------------|
+| `MatchedEvents` stays empty | Pattern does not match, wrong event bus or Region, or the source event is not emitted (for example no CloudTrail trail) |
+| `TriggeredRules` present, `FailedInvocations` rising | Target permission (role or resource policy), deleted target, or wrong ARN |
+| Invocations succeed, target does the wrong thing | Input transformer output does not match what the target expects |
+| `InvocationsSentToDlq` rising | Delivery is failing permanently; read the message attributes |
+| `InvocationsFailedToBeSentToDlq` rising | The DLQ itself is misconfigured, usually the queue policy |
+| `ThrottledRules` / retry attempts rising | Target or account limits; retries are absorbing the load |
 
-def handler(event, context):
-    # Check Feature Flag
-    if feature_flags.evaluate(name="new_checkout_flow", default=False):
-        return new_checkout_handler(event)
-    else:
-        return legacy_checkout_handler(event)
+## S3 Event Notifications
+
+S3 can announce object-level changes on its own, without CloudTrail. Destinations are **SNS, SQS, Lambda**, and **Amazon EventBridge**.
+
+| Need | Use |
+|------|-----|
+| One simple reaction per prefix or suffix (for example thumbnail every `.jpg`) | Direct notification to Lambda, SQS or SNS |
+| Filtering on more fields, many targets, or targets S3 cannot call | Send to EventBridge and write rules |
+| FIFO queue as the destination | EventBridge (S3 cannot notify an SQS FIFO queue directly) |
+
+```bash
+# Turn on EventBridge delivery for a bucket (this call replaces the whole notification configuration)
+aws s3api put-bucket-notification-configuration \
+  --bucket my-upload-bucket \
+  --notification-configuration '{"EventBridgeConfiguration": {}}'
 ```
 
-> 💡 **Related Theory**: AppConfig's gradual deployment strategy mirrors Netflix's 2012 "Simian Army" "Canary Analysis" concept. Deploy to subset of instances/users first, observe metrics, then expand. Google SRE Book (Beyer et al., 2016) calls this "gradual rollout" and recommends it as configuration change standard. AppConfig provides this industry best practice as managed service.
+Enabling EventBridge sends all supported event types for the bucket, and rules do the filtering. For direct notifications the destination needs a resource policy that lets S3 publish or invoke. Changes usually take about five minutes to apply, and delivery is **at least once**, so handlers should be idempotent. A function that writes back to the triggering bucket and prefix can loop on itself.
+
+## AWS DevOps Agent and Kiro
+
+The SOA-C03 exam guide adds AI-assisted operations. Both tools below help an operator investigate and fix; neither removes the need for alarms, runbooks and least-privilege IAM.
+
+**AWS DevOps Agent** (the current user guide calls it **AWS Ops Agent**) investigates incidents on your behalf. It can start when an alarm or support ticket arrives, correlate telemetry, code and deployment data, and propose a mitigation plan with the steps to apply, validate and revert. It also studies past incidents to suggest preventive improvements and answers operational questions in natural language.
+
+- An **Agent Space** defines what the agent can access and investigate: AWS account configuration, third-party integrations and permissions.
+- Administrators configure it in the AWS console; operators work in its web app.
+- It integrates with CloudWatch and with tools such as Datadog, Splunk, Grafana, GitHub, GitLab, PagerDuty, ServiceNow and Slack, and with MCP servers.
+
+**Kiro** is an AI development environment available as an IDE and a CLI. For operations work it helps write and change runbooks, infrastructure templates and scripts. **Specs** capture requirements, design and tasks; **Steering** files hold team standards; **Hooks** automate actions on events such as file changes; and **MCP** servers connect external tools, for example a CloudWatch MCP server for reading metrics, logs and alarms. What Kiro can reach in AWS is limited by the IAM credentials it uses.
+
+| Need | Tool |
+|------|------|
+| Investigate a production alarm and propose mitigation | AWS DevOps Agent |
+| Write or fix a runbook, template or script with AI help | Kiro |
+| Execute a known, repeatable fix deterministically | SSM Automation runbook |
 
 ## Change Manager: Change Control with Approval Workflow
 
@@ -524,8 +550,7 @@ SSM Advanced Automation Integrated Architecture
   /myapp/prod/feature/new-search (String, Feature Flag)
        │
        ├── Fetch at Lambda/EC2 runtime (code separation)
-       ├── CloudFormation: {{resolve:ssm:/path/to/param}}
-       └── AppConfig: dynamic deployment + auto-rollback
+       └── CloudFormation: {{resolve:ssm:/path/to/param}}
 
 [Session Manager]
   Operator (IAM auth) → SSM → Agent → EC2
@@ -551,22 +576,22 @@ SSM Advanced Automation Integrated Architecture
 
 ## 📝 Practice Questions
 
-**Question 1.** A Lambda function must securely manage the password used to connect to an RDS database. The password must be rotated automatically every 90 days, and the new password must be used without redeploying the Lambda code. What is the most appropriate tool?
+**Question 1.** An EventBridge rule invokes a Lambda function. During an outage some events were never processed, and there is no record of them. The team wants failed events kept, with the reason for the failure. What should they do?
 
-A) Store the encrypted password in an environment variable
-B) Parameter Store Advanced - change notifications through a NoChangeNotification policy
-C) Secrets Manager - set up 90-day rotation with the automatic rotation integration with RDS
-D) Parameter Store Standard - store the password as a SecureString
+A) Raise the Lambda reserved concurrency and rely on the default retries, which keep events until they succeed
+B) Configure a standard SQS dead-letter queue on the rule target and allow EventBridge to send to it
+C) Configure an SQS FIFO dead-letter queue on the event bus so that failed events keep their order
+D) Enable CloudTrail data events, which store the payload of every event that a rule failed to deliver
 
-**Answer: C**
-Explanation: Automatic rotation is the key requirement. Parameter Store has no automatic rotation feature, so changes must be made manually. Secrets Manager integrates with RDS and manages the rotation Lambda automatically, and the Lambda function automatically retrieves the latest value through the SDK. The new password takes effect without redeploying the code. It adds cost ($0.40/secret/month), but operational safety improves greatly.
+**Answer: B**
+Explanation: EventBridge retries for up to 24 hours and 185 attempts and then drops the event unless the target has a DLQ. The DLQ must be a standard SQS queue, and its messages carry attributes such as the error code and message. With the API or CLI the queue policy must allow `events.amazonaws.com` to send.
 
 ---
 
 **Question 2.** Under the company's security policy, all EC2 access must be kept as audit logs, and port 22 must be removed completely from security groups. Developers need to connect to EC2 to check logs and debug. What is the most appropriate solution?
 
 A) Systems Manager Session Manager - IAM authentication, no port 22 needed, automatic session logging
-B) AWS VPN + Bastion Host in a private subnet
+B) AWS VPN into the VPC plus a Bastion Host in a private subnet that keeps its own SSH session logs
 C) EC2 Instance Connect - temporary SSH key approach
 D) AWS Direct Connect + SSH tunnel
 
@@ -577,8 +602,8 @@ Explanation: Session Manager satisfies all three requirements: IAM-based access 
 
 **Question 3.** An SSM Automation Runbook has the requirement "approval from the operations team leader is required before the change." During Runbook execution, it must not proceed to the next step until the leader approves. How is this implemented?
 
-A) Create a separate Lambda function that pauses the Automation
-B) Use Change Manager with auto-approval configured
+A) Create a separate Lambda function that pauses the Automation and resumes it after someone replies by email
+B) Use Change Manager with auto-approval turned on, so that the change request passes without waiting for anyone
 C) Manually trigger the next step through EventBridge
 D) Add an `aws:approve` action at the relevant point in the Runbook and configure the approver IAM ARNs and an SNS notification
 
@@ -587,23 +612,23 @@ Explanation: The `aws:approve` action is a built-in human approval wait step in 
 
 ---
 
-**Question 4.** The operations team wants to be notified when an API key stored in Parameter Store has not been changed for 3 months. They also need to be notified 2 weeks before the expiration date. How is this implemented?
+**Question 4.** Every object uploaded to a bucket must be processed exactly in upload order by a consumer that reads an SQS FIFO queue. The message must contain only the bucket name and object key. What should a SysOps administrator configure?
 
-A) Run a Lambda function daily to compare the parameter creation date with the current date
-B) Set up a CloudWatch alarm on Parameter Store Standard
-C) Configure both a NoChangeNotification policy (90 days) and an ExpirationNotification policy (14 days) on Parameter Store Advanced
-D) Track parameter changes with a Config rule
+A) An S3 event notification whose destination is the FIFO queue, with a suffix filter on the key
+B) An S3 event notification to an SNS standard topic, with the FIFO queue subscribed to that standard topic
+C) EventBridge delivery for the bucket, plus a rule that targets the FIFO queue with an input transformer
+D) A CloudWatch alarm on the `NumberOfObjects` metric whose action sends a message to the FIFO queue
 
 **Answer: C**
-Explanation: Parameter Policies in Parameter Store Advanced are the exact solution. `NoChangeNotification` sends a notification through EventBridge if the value is not changed for the specified period. `ExpirationNotification` sends a notification N days before expiration. Both policies can be configured together. A Lambda function (A) also works but adds unnecessary complexity. The Standard tier (B) has no Policy feature.
+Explanation: S3 cannot send notifications directly to an SQS FIFO queue. With EventBridge enabled on the bucket, a rule can target the FIFO queue and the input transformer can reduce the event to the bucket name and key. An SNS standard topic cannot feed a FIFO queue, and a storage metric alarm carries no object information.
 
 ---
 
 **Question 5.** You want to automate the task of creating a snapshot and replacing the volume with an encrypted one when a Config rule finds an "unencrypted EBS volume." What is the most appropriate configuration?
 
 A) Config Auto Remediation → SSM Automation Runbook (create snapshot + create encrypted volume + replace + delete the original)
-B) GuardDuty → Lambda → encrypt the volume
-C) Inspector → Run Command
+B) GuardDuty finding for the unencrypted volume, followed by a Lambda function that switches encryption on for the existing volume in place
+C) Amazon Inspector scan of the volume, followed by Run Command that enables encryption from inside the operating system
 D) CloudWatch alarm → SNS → email notification
 
 **Answer: A**
@@ -611,14 +636,14 @@ Explanation: Config Auto Remediation automatically runs an SSM Automation Docume
 
 ---
 
-**Question 6.** You want to connect through Session Manager, but the private VPC has no internet gateway. Which VPC Endpoints are required?
+**Question 6.** On-call engineers spend hours after each alarm collecting metrics, logs and recent deployment history before they know what to do. The team wants an AI agent that starts the investigation when the alarm fires and proposes a mitigation plan. What fits?
 
-A) `ssm`, `ssmmessages`, and `ec2messages` are all needed
-B) Only `ssm` is needed
-C) `ssm` and a separate TLS certificate are needed
-D) Only `ssm` and `ssmmessages` are needed
+A) Kiro Hooks, which run automatically whenever a CloudWatch alarm in the account changes its state
+B) AWS DevOps Agent, with an Agent Space that grants access to the accounts and observability tools
+C) A CloudWatch composite alarm, which analyzes deployment history and writes the mitigation steps
+D) An SSM Automation runbook, which decides the root cause of an incident it has not seen before
 
-**Answer: A**
-Explanation: Session Manager uses three separate channels. `ssm` is the control channel (instance registration, heartbeat), `ssmmessages` is the session channel (actual session traffic), and `ec2messages` is the EC2 metadata channel (including Run Command). Without all three, Session Manager does not work. An S3 Gateway Endpoint is also additionally required if session logs are stored in S3.
+**Answer: B**
+Explanation: AWS DevOps Agent (called AWS Ops Agent in the current user guide) investigates incidents by correlating telemetry, code and deployment data and proposes mitigation plans, within the access defined by its Agent Space. Kiro Hooks react to events inside the development environment, a composite alarm only combines alarm states, and a runbook executes predefined steps.
 
 ---

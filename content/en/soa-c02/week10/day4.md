@@ -72,6 +72,35 @@ Common traps: **minimum retention** and **restore speed**. Standard-IA is 30 day
 
 > 🔍 **Deeper Dive**: **S3 Object Lock** applies same WORM model as Day 1's Snapshot Lock, Day 2's Vault Lock to objects. Compliance mode: root account can't delete/overwrite during retention. Governance mode: authorized can unlock. Object Lock also requires Versioning enabled—same reason: immutability means "fix specific version," needs version tracking. Used for financial/medical regulation (SEC 17a-4, HIPAA) change-proof keeping and ransomware/insider deletion defense. Three Locks (Snapshot/Vault/Object) share identical trust model across resources: "issuer can't unlock," Week 10's thread-connecting pattern.
 
+## Faster and Safer Large Uploads: Multipart and Transfer Acceleration
+
+A DR copy is useless if the upload never finishes. Two S3 features address large and long-distance transfers.
+
+**Multipart upload** splits an object into parts that upload in parallel and are retried individually. Use it from about **100 MB**; it is required above the **5 GB** single-PUT limit. Parts are 5 MiB to 5 GiB (the last one can be smaller), with at most 10,000 parts. The AWS CLI `aws s3 cp` uses it automatically for large files.
+
+The operational trap: parts of an upload that never completes **stay stored and are billed**, although they do not show up as objects. Clean them up with a lifecycle rule.
+
+```json
+{
+  "Rules": [{
+    "ID": "abort-incomplete-uploads",
+    "Status": "Enabled",
+    "Filter": {"Prefix": ""},
+    "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}
+  }]
+}
+```
+
+**S3 Transfer Acceleration** sends data to the nearest **CloudFront edge location**, then over the AWS network to the bucket's Region. Enable it on the bucket and use the accelerate endpoint.
+
+```bash
+aws s3api put-bucket-accelerate-configuration \
+  --bucket my-dr-uploads --accelerate-configuration Status=Enabled
+# endpoint: my-dr-uploads.s3-accelerate.amazonaws.com
+```
+
+The bucket name must be DNS compliant and contain **no periods**, extra data transfer charges apply, and the benefit is largest for long-distance transfers. Test with the AWS speed comparison tool before adopting it. Multipart and acceleration can be combined.
+
 ## Storage Gateway—On-Prem App Unchanged, Backend to S3
 
 Enterprise on-prem still runs NFS/SMB file-reading apps, iSCSI block-writing systems, tape-backup software. Migrating all to cloud at once is risky and costly. **Storage Gateway** strategy: "don't touch apps." Deploy virtual appliance on-prem (VMware/Hyper-V/EC2); existing apps access gateway via NFS/SMB/iSCSI/tape normally; gateway sends data to S3/Glacier behind scenes. To apps, looks like local storage; really cloud-backed.
@@ -110,19 +139,31 @@ Uses clear: migrate datacenter to AWS, multi-region DR, other cloud→AWS failov
 
 ![An agent replicates a source server continuously at block level into a cheap staging area, and DRS launches full-size recovery instances on failover](/diagrams/en/soa-c02-w10-drs-flow.svg)
 
-## DataSync vs Transfer Family vs Snow—Three Ways to Move Data
+## DataSync vs Snow: Two Ways to Move Data in Bulk
 
-Data ingestion to AWS splits by problem shape too. **DataSync** is **high-speed transfer/sync engine** for large data—automatically parallelizes/validates/encrypts between NFS/SMB/HDFS/S3/EFS/FSx. Used for one-time migration (on-prem NAS 50TB→S3) or regular sync (daily NAS→S3). **Transfer Family** is different—managed gateway letting external partners access S3/EFS via **SFTP/FTPS/FTP/AS2** standard protocols. Fits legacy file systems, B2B file exchange behind S3. **Snow Family** (Snowball etc.)—too huge for network (petabyte-scale) or insufficient bandwidth—**physical hardware delivered by truck**.
+Data ingestion to AWS also splits by problem shape. **DataSync** is a **high-speed transfer and sync engine** that parallelizes, verifies and encrypts transfers between on-premises NFS, SMB or HDFS storage and S3, EFS or FSx. Use it for a one-time migration (50 TB from an on-premises NAS to S3) or a scheduled sync. **Snow Family** devices are for data too large for the network or sites with too little bandwidth: the data travels on **physical hardware**.
 
-Selection is straightforward—network-viable large transfer uses DataSync; standard protocol file exchange with partners uses Transfer Family; network-impractical huge uses Snow.
+If the network can carry it in the time available, use DataSync; if it cannot, think of Snow.
 
 > 📚 **Case Study**: Before dedicated DataSync-like tools, bulk migration used `aws s3 sync` or custom scripts—single-threaded transfers, restart-from-beginning on mid-transfer failure, no validation meant "transferred but some corrupted" happened. Transferring 10s TBs over days, network drop meant no way to know progress, restart entire. DataSync solved via parallel transfer + checksum validation + incremental retry—disconnects reconnect seamlessly, post-transfer integrity auto-checked. "Don't roll your own big transfers; use dedicated tools"—lesson codified, and generalizable principle for infrastructure tasks: prefer validated managed services over custom implementations.
+
+## File Versioning on FSx: Restoring One File Without a Full Restore
+
+S3 has object Versioning. File systems have their own point-in-time copies.
+
+| | FSx for Windows File Server | FSx for NetApp ONTAP |
+|---|---|---|
+| Mechanism | Windows **shadow copies** | **Snapshots** |
+| Default | **Off**; enable and schedule with PowerShell | On, with the `default` snapshot policy |
+| User restore | "Restore previous versions" in File Explorer | From the `.snapshot` directory |
+
+For Windows file systems, the default limit is 20 shadow copies (configurable up to 500) and the oldest are removed when the limit or storage allocation is reached. Schedule them outside peak I/O and keep enough free storage. Neither mechanism **replaces backups**: the copies live with the file system, so use FSx backups or AWS Backup to survive deletion of the file system.
 
 ## Wrapping Up
 
 Day 4's tools answer "where restart when original vanishes" by unit. S3 Replication keeps objects async-copied elsewhere (Versioning required, post-enable objects only); Storage Gateway leaves on-prem untouched, S3-backed behind cache; DRS keeps servers cheap-streamed until failover flips real-size launch.
 
-Five key takeaways for operators: ① S3 Replication requires Versioning both sides + new objects only (existing need Batch); CRR (region DR)/SRR (same-region/cross-account audit)/RTC (15-min SLA). ② Storage Class + Lifecycle trim cost by age; watch minimum-keep/restore-speed; Intelligent-Tiering if pattern unknown. ③ S3 Object Lock too is WORM (Versioning required)—same model as Snapshot/Vault Lock. ④ Storage Gateway 3 types: File (NFS/SMB), Volume (iSCSI Cached/Stored), Tape (VTL). ⑤ DRS is workload-total CDP failover (Staging small offline), DataSync is bulk transfer, Transfer Family is SFTP, Snow is physical huge.
+Six key takeaways for operators: ① S3 Replication requires Versioning both sides + new objects only (existing need Batch); CRR (region DR)/SRR (same-region/cross-account audit)/RTC (15-min SLA). ② Storage Class + Lifecycle trim cost by age; watch minimum-keep/restore-speed; Intelligent-Tiering if pattern unknown. ③ S3 Object Lock too is WORM (Versioning required)—same model as Snapshot/Vault Lock. ④ Storage Gateway 3 types: File (NFS/SMB), Volume (iSCSI Cached/Stored), Tape (VTL). ⑤ DRS is workload-total CDP failover (Staging small offline), DataSync is bulk transfer, Snow is physical huge. ⑥ Multipart (with an abort lifecycle rule) for large objects, Transfer Acceleration for long distances, FSx shadow copies or snapshots for file-level restore.
 
 Next article wraps Week 10 entire—Snapshot·AWS Backup·RDS HA·S3/DRS—as scenario review.
 
@@ -133,9 +174,9 @@ Next article wraps Week 10 entire—Snapshot·AWS Backup·RDS HA·S3/DRS—as sc
 **Question 1.** A company wants to automatically replicate S3 data to a DR site in another Region. What are the required prerequisites and the tool for the setup?
 
 A) Run DataSync periodically
-B) S3 Cross-Region Replication (CRR): enable Versioning on both the source and destination buckets, plus an IAM role and a replication rule
+B) S3 Cross-Region Replication with Versioning on both buckets
 C) Deploy a Storage Gateway File Gateway
-D) Move objects to another Region with a Lifecycle policy
+D) Create a Lifecycle policy that moves objects into a bucket in another Region after a set number of days
 
 **Answer: B**
 
@@ -147,7 +188,7 @@ Explanation: S3 CRR is the standard for cross-Region object replication, and Ver
 
 A) Replication rules apply only to new objects created after they are enabled, so existing objects must be backfilled separately with S3 Batch Replication
 B) The destination bucket is in a different account
-C) Insufficient IAM permissions
+C) The IAM role used by replication lacks permission to read objects that were written before the rule was created, so grant it read access
 D) Versioning is disabled
 
 **Answer: A**
@@ -160,7 +201,7 @@ Explanation: S3 Replication is event-driven asynchronous replication, triggered 
 
 A) AWS Backup
 B) DataSync
-C) Upload directly to S3
+C) Rewrite the backup jobs so that the software uploads its files directly to an S3 bucket and then manages retention with lifecycle rules
 D) Storage Gateway Tape Gateway (VTL): the existing backup software sees virtual tapes, while the data is actually stored in S3 and then Glacier
 
 **Answer: D**
@@ -172,7 +213,7 @@ Explanation: Tape Gateway provides a virtual tape library (VTL), so existing bac
 **Question 4.** You want to enable DR failover of a production data center to AWS, keeping normal-time cost to a minimum while recovering within minutes at failover. Which tool?
 
 A) S3 Cross-Region Replication
-B) AWS Elastic Disaster Recovery (DRS): block-level continuous data protection (CDP) replicating to a small staging area during normal operation, and launching full-size instances at failover
+B) AWS Elastic Disaster Recovery (DRS)
 C) Storage Gateway Volume Gateway
 D) Periodic DataSync synchronization
 
@@ -182,41 +223,41 @@ Explanation: DRS continuously replicates entire servers (OS, apps, and data) at 
 
 ---
 
-**Question 5.** You need to enforce that S3 objects can never be modified or deleted for 5 years (regulatory WORM). Which feature and prerequisite are needed?
+**Question 5.** Users in several continents upload multi-gigabyte files to one S3 bucket in ap-northeast-2. Uploads from distant sites are slow. The bucket must stay in that Region. What helps most with the least application change?
 
-A) Deny deletion with an IAM policy
-B) S3 Object Lock in Compliance mode with a 5-year retention, and Versioning must be enabled
-C) Cross-Region Replication
-D) Move to Glacier with a Lifecycle policy
+A) Use S3 Transfer Acceleration with multipart upload
+B) Enable Cross-Region Replication from the bucket to Regions near the users
+C) Move the objects to S3 Intelligent-Tiering
+D) Create a Storage Gateway File Gateway in the bucket's Region
 
-**Answer: B**
+**Answer: A**
 
-Explanation: S3 Object Lock in Compliance mode provides WORM retention in which not even the root account can delete or overwrite an object during the retention period, satisfying regulations such as SEC 17a-4 and HIPAA and defending against ransomware and insider deletion. Object Lock pins a specific version, so enabling Versioning is required. IAM (A) is bypassed if permissions are stolen and cannot guarantee immutability. It is the same WORM model as Snapshot Lock and Vault Lock.
-
----
-
-**Question 6.** You want to perform a one-time migration of 50 TB of on-premises NAS data to S3. Network bandwidth is sufficient. Which tool automates integrity verification and retries?
-
-A) An aws s3 sync script
-B) AWS DataSync: automates large transfers with parallel transfer, checksum verification, and incremental retries
-C) Snowball
-D) Transfer Family(SFTP)
-
-**Answer: B**
-
-Explanation: DataSync is an engine dedicated to large-scale data transfer and synchronization, providing automatic parallel transfer, post-transfer checksum integrity verification, incremental retry on interruption, and encryption. An `s3 sync` script (A) is single-threaded, lacks verification, and has restart problems on interruption. Snowball (C) is for when bandwidth is insufficient or the data is at petabyte scale, and Transfer Family (D) is for SFTP file exchange with external partners. For a 50 TB transfer with sufficient bandwidth, DataSync is the standard choice.
+Explanation: Transfer Acceleration takes data in at a nearby CloudFront edge location and carries it over the AWS network to the bucket, and multipart upload adds parallelism and per-part retries. CRR copies objects after they arrive in the source bucket and does not speed up that upload. Intelligent-Tiering is about storage cost. A gateway in the destination Region does not shorten the distance from the users.
 
 ---
 
-**Question 7.** Frequently changing data was moved to Standard-IA to cut costs, but costs actually increased, and the access pattern is hard to predict. What is a better choice?
+**Question 6.** A bucket that receives large backup files over an unreliable link shows much higher storage charges than the sum of its visible objects. Versioning is disabled. What is the most likely cause and fix?
 
-A) Move to Glacier Deep Archive
-B) S3 Intelligent-Tiering: automatically moves objects between tiers based on access patterns, optimizing cost without minimum storage duration violations
-C) One Zone-IA
-D) Keep it in Standard and disable Lifecycle
+A) The objects are in the Standard class; move them to Standard-IA
+B) Replication is duplicating objects; turn replication off
+C) Incomplete multipart uploads; add an abort lifecycle rule
+D) Transfer Acceleration stores a second copy at edge locations; disable it
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Standard-IA has a 30-day minimum storage duration, so putting frequently changing data (replaced or deleted before 30 days) there is billed for the minimum period and ends up more expensive. For data with hard-to-predict access patterns, Intelligent-Tiering is suitable: it monitors the access frequency of each object and automatically moves it between the Frequent and Infrequent tiers, optimizing cost without minimum-duration violations. Deep Archive (A) takes 12 to 48 hours to restore, so it is unsuitable for frequently accessed data.
+Explanation: Uploaded parts of an incomplete multipart upload are stored and billed but are not listed as objects, and interrupted links produce many of them. A lifecycle rule aborts them after the number of days you set. Changing storage class does not remove orphaned parts. Replication copies to the destination bucket, not into this one. Transfer Acceleration does not keep copies at edge locations.
+
+---
+
+**Question 7.** Users of an FSx for Windows File Server share want to recover yesterday's version of a single overwritten spreadsheet by themselves, without an administrator restoring a backup. What should the administrator do?
+
+A) Enable S3 Versioning for the file system
+B) Rely on daily FSx backups and restore a new file system on request
+C) Turn on Multi-AZ so that the standby keeps the previous version
+D) Enable and schedule shadow copies on the file system
+
+**Answer: D**
+
+Explanation: Shadow copies are point-in-time copies that end users can restore from File Explorer. They are not enabled by default. FSx for Windows is not an S3 bucket, so S3 Versioning does not apply. Restoring a backup creates a new file system and needs an administrator. A Multi-AZ standby replicates the overwrite too, so it keeps no earlier version.
 
 ---

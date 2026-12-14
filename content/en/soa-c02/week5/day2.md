@@ -2,7 +2,7 @@
 
 "We need to add a new environment variable to all the prod servers. Right now." That is a message from the dev team lead. There are 150 EC2 instances, all tagged `Environment=prod`. SSH into them one by one? An impossible schedule. This is when the operator reaches for Run Command. You define the command, specify the targets by tag, set the concurrency and error limits, and press run, and it is deployed to all 150 at the same time. The results are automatically stored in S3 and CloudWatch Logs, and failed instances are automatically created as OpsItems in OpsCenter.
 
-Run Command, State Manager, and Maintenance Window, which we cover today, are the "SSM operations automation trio." These three tools handle "once, right now (Run Command)," "always in this state (State Manager)," and "this task at this time (Maintenance Window)," respectively. Clearly distinguishing the roles of the three is one of the key points of the SOA-C02 exam.
+Run Command, State Manager, and Maintenance Window, which we cover today, are the "SSM operations automation trio." These three tools handle "once, right now (Run Command)," "always in this state (State Manager)," and "this task at this time (Maintenance Window)," respectively. Clearly distinguishing the roles of the three is one of the key points of the SOA-C03 exam.
 
 ## How Run Command Works Internally
 
@@ -389,7 +389,7 @@ By using Compliance's `Custom:*` type, you can also integrate security check res
 
 ## Run Command vs State Manager vs Maintenance Window: When to Use Which?
 
-Clearly understanding the differences among these three tools is repeatedly required on SOA-C02.
+Clearly understanding the differences among these three tools is repeatedly required on SOA-C03.
 
 | Characteristic | Run Command | State Manager | Maintenance Window |
 |------|-------------|---------------|---------------------|

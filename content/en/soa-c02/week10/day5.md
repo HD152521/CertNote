@@ -30,6 +30,23 @@ This table solves 90% of exam scenarios. "No data loss" → RPO 0 → Multi-AZ. 
 
 ![Backup & Restore, Pilot Light, Warm Standby and Multi-Site Active-Active form a spectrum where cost rises and RTO/RPO shrink toward zero](/diagrams/en/soa-c02-w10-dr-spectrum.svg)
 
+## The Four DR Strategies: What Is Already Running in the Other Region
+
+The tools above are parts. A **DR strategy** says how much of the workload is already running in the recovery Region before the disaster. The more that runs, the faster the recovery and the higher the bill.
+
+| Strategy | Running in the DR Region before failover | On failover | RPO / RTO | Cost |
+|------|------|------|------|------|
+| **Backup and restore** | Nothing but copied backups | Build infrastructure (IaC) and restore data | Hours / hours | Lowest |
+| **Pilot light** | Data replicated and core data stores on; application servers off or not deployed | Start or deploy the servers, then scale out | Minutes / tens of minutes | Low |
+| **Warm standby** | A scaled-down but **fully working** copy | Scale up and shift traffic | Seconds to minutes / minutes | Medium to high |
+| **Multi-site active/active** | Full capacity serving traffic in both Regions | Route away from the failed Region | Near zero / near zero | Highest |
+
+- **Pilot light vs warm standby** is the usual trap. A pilot light **cannot serve a request** until you take action. A warm standby **can serve traffic immediately**, at reduced capacity.
+- **Hot standby** is active/passive with full capacity: ready like active/active, but the second Region takes no traffic until failover.
+- **DRS follows the pilot light idea**: data flows continuously into a small staging area and full servers start only at failover.
+- Failover should rely on **data plane** actions, such as Route 53 health checks, Application Recovery Controller routing controls or Global Accelerator, rather than on creating resources in a crisis.
+- Replication copies corruption and deletions too. Keep **point-in-time backups** under every strategy.
+
 ## Pattern 1: DLM vs AWS Backup—Lightness vs Integration Fork
 
 Same "auto backup" but boundaries clear. **DLM** is EBS volume/AMI-**only** lightweight scheduler, tag-based snapshot creation, retention/Cross-Region replication automation, policy itself free. **AWS Backup** is multi-service unified platform covering RDS, DynamoDB, EFS, FSx, S3, with Backup Audit Manager compliance validation too. EBS-only? DLM. Multiple services + audit? AWS Backup.
@@ -90,7 +107,7 @@ S3 Replication, DLM, AWS Backup **replicate/preserve data.** Separate work rebui
 
 **Problem 1.** Operator deregistered dozens unused golden AMIs but storage costs barely dropped. Cause and fix?
 
-A) AMI deregister removes boot recipe only, EBS snapshots stay, must delete separately or use DLM
+A) EBS snapshots remain after deregistering; delete them or use DLM
 B) AMI deletion is async, background cleanup takes days, snapshots auto-reclaimed later
 C) Terminating EC2 instances launched from AMI auto-cleans related snapshots
 D) AMI itself has no storage charge; snapshot costs are standard-rate, won't drop
@@ -117,7 +134,7 @@ Explanation: DLM is EBS/AMI-only. AWS Backup unifies multiple services in one Ba
 **Problem 3.** Ransomware attacker steals operations account admin, deletes backups. Regulation mandates issuer-undeletable backups. Strongest structure?
 
 A) Deny DeleteObject in operations account IAM, SCP organization-level API block
-B) Cross-Account separate central vault with Compliance Vault Lock
+B) Central-account vault with Compliance Vault Lock
 C) Hourly backup frequency so recent recovery point survives, RPO tiny
 D) All users forced MFA, MFA Delete on deletions
 
@@ -129,7 +146,7 @@ Explanation: Operations account breach bypasses that account's IAM. Cross-Accoun
 
 **Problem 4.** Wrong DELETE at 2:30 PM, must restore RDS before then. Yesterday dawn snapshot only loses day's data. Needed feature?
 
-A) Point-in-Time Recovery (PITR)—base snapshot + transaction log replay, new instance arbitrary second
+A) Point-in-Time Recovery (PITR)
 B) Restore yesterday snapshot, manually re-input post-snapshot changes from app logs
 C) Promote Read Replica with replication lag still not reflecting DELETE, independent instance
 D) Multi-AZ failover, promote Standby to pre-DELETE state
@@ -153,16 +170,16 @@ Explanation: Multi-AZ sync-replicates all commits to different-AZ Standby waitin
 
 ---
 
-**Problem 6.** DB read load (analytics/reports) surges mid-operation. Cost-effectively distribute reads?
+**Problem 6.** A company's order system must resume in another Region within a few minutes of a Regional failure. The DR Region must be able to take some live requests immediately, but the company will not pay for full duplicate capacity during normal operation. Which strategy fits?
 
-A) Vertically scale DB to bigger instance type, throughput increases together
-B) Add Read Replica, separate endpoint distributes reads
-C) Enable Multi-AZ, distribute analytics/reports to Standby
-D) Higher-frequency auto snapshots, restore separate instance for analysis
+A) Backup and restore with cross-Region snapshot copies and CloudFormation templates
+B) Pilot light with a replicated database and application servers that are not running
+C) Multi-site active/active with full capacity serving traffic in both Regions
+D) Warm standby
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Read Replica async-replicates read-only copy, separate endpoint distributes reads exactly. Multi-AZ Standby unreachable to clients, no read distribution. Upsizing costs more, can't separate read/write.
+Explanation: Only warm standby and multi-site can serve requests in the DR Region without first starting servers, and the requirement rules out paying for full duplicate capacity. A takes hours to build and restore. B is cheaper but cannot process requests until servers are started or deployed. C meets the recovery target but pays for full capacity all the time.
 
 ---
 
@@ -182,11 +199,11 @@ Explanation: Aurora Global Database replicates Primary changes via dedicated inf
 **Problem 8.** Lambda connection surge to RDS exceeds max-connections limit. Root fix?
 
 A) Upsize DB instance, lift max_connections ceiling
-B) RDS Proxy—connection pool, multiplexing few real connections
+B) Add Read Replica, spread connections to replicas
 C) Enable Multi-AZ, distribute connections to Standby
-D) Add Read Replica, spread connections to replicas
+D) RDS Proxy—connection pool, multiplexing few real connections
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Lambda functions explosive scaling opens thousands direct DB connections (Connection Storm). RDS Proxy pooling caps actual connections at pool size, reuses, plus Secrets Manager+fast failover. Upsizing doesn't keep pace with Lambda scale; not root fix.
 
@@ -208,7 +225,7 @@ Explanation: S3 CRR is standard; both Versioning required. Replication system ma
 **Problem 10.** Datacenter to AWS DR failover possible, minimize offline cost, minute-level recovery RTO. Which tool?
 
 A) S3 Replication to other-region, rebuild servers from that data on disaster
-B) AWS Elastic Disaster Recovery (DRS)—block-level CDP, Staging small offline, real-size launch on failover
+B) AWS Elastic Disaster Recovery (DRS)
 C) Storage Gateway backup on-prem volumes, restore to EC2
 D) DataSync periodically transfer on-prem files, use for recovery
 
@@ -221,11 +238,11 @@ Explanation: DRS block-level CDP entire servers, RPO seconds, Staging (cheap t3.
 **Problem 11.** Regulation mandates S3 objects 5-year unchangeable/undeletable. Which feature and prerequisite?
 
 A) Bucket/IAM policy deny DeleteObject/PutObject to all
-B) S3 Object Lock Compliance + 5yr retention, Versioning required
-C) Cross-Region Replication, preserve if one side changes
+B) Cross-Region Replication, preserve if one side changes
+C) S3 Object Lock Compliance + 5yr retention, Versioning required
 D) Glacier Deep Archive, cold tier 5-year storage discourages modify
 
-**Answer: B**
+**Answer: C**
 
 Explanation: S3 Object Lock Compliance mode root-untouchable retention duration WORM, satisfies SEC 17a-4/HIPAA, defends ransomware/insider deletion. Locks specific version so Versioning mandatory. IAM (A) bypassed on privilege theft, can't guarantee immutability. Snapshot/Vault Lock WORM model.
 
@@ -235,7 +252,7 @@ Explanation: S3 Object Lock Compliance mode root-untouchable retention duration 
 
 A) Change volume type gp2→gp3, lift baseline IOPS/throughput
 B) Re-create snapshot, fill all blocks in new fully-hydrated snapshot, rebuild volume
-C) Fast Snapshot Restore (FSR) failover-target AZ only, pre-hydrate
+C) Enable Fast Snapshot Restore in the failover AZ only
 D) Bigger instance type, higher EBS bandwidth absorbs initial IO
 
 **Answer: C**
@@ -246,4 +263,4 @@ Explanation: Snapshot volume lazy-loads blocks on first access from backup stora
 
 ## 🔮 Week 11 Preview
 
-Week 11 is **Performance·Cost Optimization**—operators' daily work. Compute Optimizer right-sizing, Trusted Advisor's 6 check categories, Cost Explorer/Budgets/Cost Allocation Tags for visibility, Savings Plans/Reserved Instances/Spot for cost cuts. Week 10 was stability—"lose nothing, recover fast"; Week 11 is efficiency—"same stability, cheaper."
+Week 11 is **performance optimization** with a short look at cost: Compute Optimizer and right sizing, placement groups and enhanced networking, EBS and S3 performance, EFS, FSx and S3 Files, and database and cache performance. Week 10 was about not losing anything and recovering fast; Week 11 is about running the same system faster and without waste.

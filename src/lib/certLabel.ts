@@ -3,6 +3,7 @@
 const RENAMED: Readonly<Record<string, string>> = {
   'dva-c02': 'DVA-C03',
   'sap-c02': 'SAP-C03',
+  'soa-c02': 'SOA-C03',
   'mla-c01': 'MLA-C02',
 };
 

@@ -189,7 +189,7 @@ def process_payment(amount):
 
 collectd is a system statistics collection daemon developed since 2005. When integrating on-premises servers previously monitored with collectd into CloudWatch, the Agent's collectd support is useful. During migration, you can keep existing collectd configuration intact while sending data to CloudWatch.
 
-> 🔍 **Deeper Dive**: Embedded Metrics Format (EMF) is a different approach from StatsD/collectd. EMF inserts metric data in a special JSON format into CloudWatch Logs, and CloudWatch automatically parses and converts it to metrics. This is useful in environments like Lambda or ECS Tasks where running an agent is difficult. The `aws-embedded-metrics` library abstracts this. EMF preserves both logs and metrics simultaneously, so you retain "the log context at the moment the metric occurred"—a significant advantage. In SOA-C02, EMF appears as the standard pattern for custom metrics in serverless environments.
+> 🔍 **Deeper Dive**: Embedded Metrics Format (EMF) is a different approach from StatsD/collectd. EMF inserts metric data in a special JSON format into CloudWatch Logs, and CloudWatch automatically parses and converts it to metrics. This is useful in environments like Lambda or ECS Tasks where running an agent is difficult. The `aws-embedded-metrics` library abstracts this. EMF preserves both logs and metrics simultaneously, so you retain "the log context at the moment the metric occurred"—a significant advantage. In SOA-C03, EMF appears as the standard pattern for custom metrics in serverless environments.
 
 ## Comparison with Other Platforms
 
@@ -320,9 +320,93 @@ aws cloudwatch put-metric-alarm \
 
 Memory metrics obviously don't arrive when an EC2 instance is terminated. Using `notBreaching` means the terminated instance's alarm stays OK instead of transitioning to ALARM. If your goal is availability monitoring (the instance must be alive), separately add a `StatusCheckFailed_System` alarm.
 
+## CloudWatch Agent on ECS and EKS
+
+Containers change where the agent runs, not why it exists. The platform already publishes a few service-level metrics; anything deeper needs a collector close to the workload.
+
+### Amazon EKS: the CloudWatch Observability add-on
+
+The standard path is the EKS add-on **`amazon-cloudwatch-observability`**. It installs the CloudWatch agent and Fluent Bit into the cluster and, by default, turns on Container Insights (metrics) and Application Signals (application telemetry). A Helm chart is available if you do not use EKS add-ons.
+
+The agent needs `CloudWatchAgentServerPolicy`. The recommended way to grant it is **EKS Pod Identity**, which binds an IAM role to the `cloudwatch-agent` service account. Attaching the policy to the node role also works but gives the permission to every pod on the node.
+
+```bash
+aws eks create-addon \
+  --addon-name amazon-cloudwatch-observability \
+  --cluster-name prod-cluster \
+  --pod-identity-associations serviceAccount=cloudwatch-agent,roleArn=arn:aws:iam::111122223333:role/CWAgentRole
+```
+
+### Amazon ECS: a cluster setting first, a daemon when needed
+
+For ECS, **Container Insights is a setting**, enabled per account or per cluster. The `enhanced` value adds task- and container-level metrics and works on both the EC2 launch type and Fargate.
+
+```bash
+aws ecs update-cluster-settings \
+  --cluster prod-cluster \
+  --settings name=containerInsights,value=enhanced
+```
+
+When you also need **EC2 instance-level metrics** of the container hosts, run the CloudWatch agent as a service with the **`DAEMON`** scheduling strategy, which places one agent task on every container instance. The task definition needs a task role with `CloudWatchAgentServerPolicy`, an execution role that can pull the image and read the configuration, and access to instance metadata. The agent configuration is commonly passed from SSM Parameter Store as the `CW_CONFIG_CONTENT` secret.
+
+```bash
+aws ecs create-service \
+  --cluster prod-cluster \
+  --service-name cwagent-daemon-service \
+  --task-definition ecs-cwagent-daemon-service \
+  --scheduling-strategy DAEMON
+```
+
+| Situation | What to deploy |
+|-----------|----------------|
+| EKS cluster metrics and container logs | `amazon-cloudwatch-observability` add-on |
+| ECS task and container metrics (EC2 or Fargate) | Container Insights setting (`enhanced`) |
+| ECS on EC2 host-level metrics | CloudWatch agent `DAEMON` service |
+| Fargate | No daemon is possible (there is no host you manage); use the service setting, or add a sidecar container to the task |
+
+> ⚠️ **Pitfall**: If the add-on is installed but no metrics arrive, check the IAM path first: a missing Pod Identity association (or node role policy) shows up as `AccessDenied` in the agent pod logs, just as on EC2.
+
+## Monitoring Amazon Bedrock Workloads
+
+Generative AI applications fail in ways a CPU graph never shows: throttling against token quotas, slow first responses, and token costs that grow with prompt size. SOA-C03 expects you to know where those signals live.
+
+### Runtime metrics in the `AWS/Bedrock` namespace
+
+| Metric | What it tells you |
+|--------|-------------------|
+| `Invocations` | Number of successful requests |
+| `InvocationLatency` | Milliseconds until the last token |
+| `TimeToFirstToken` | Perceived responsiveness for streaming calls |
+| `InvocationClientErrors` / `InvocationServerErrors` | 4xx-type and 5xx-type failures (service-quota rejections count as client errors) |
+| `InvocationThrottles` | Requests throttled; not included in `Invocations` or the error metrics |
+| `InputTokenCount` / `OutputTokenCount` | Token volume, the main cost driver |
+| `EstimatedTPMQuotaUsage` | Approximate consumption of the tokens-per-minute quota |
+
+Metrics can be filtered by the `ModelId` dimension. For alarms, watch `InvocationThrottles` (capacity), `InvocationLatency` p99 (user experience) and token counts (cost). Because throttles are a separate metric, an error-rate alarm alone stays green while users are being rejected.
+
+### Model invocation logging
+
+Metrics say how much; they do not say what was asked. **Model invocation logging** records request and response data with metadata such as the caller's identity ARN, model ID and token counts. It is **disabled by default** and is configured per account and per Region, with CloudWatch Logs and/or Amazon S3 as destinations.
+
+```bash
+aws bedrock put-model-invocation-logging-configuration \
+  --logging-config '{
+    "cloudWatchConfig": {
+      "logGroupName": "/bedrock/invocations",
+      "roleArn": "arn:aws:iam::111122223333:role/BedrockLoggingRole",
+      "largeDataDeliveryS3Config": {"bucketName": "bedrock-logs-111122223333"}
+    },
+    "textDataDeliveryEnabled": true
+  }'
+```
+
+For the CloudWatch Logs destination, the role must let `bedrock.amazonaws.com` create log streams and put log events. Bodies up to 100 KB are stored inline; larger or binary data goes to S3. Delivery failures have their own metrics such as `ModelInvocationLogsCloudWatchDeliveryFailure`.
+
+> ⚠️ **Pitfall**: Invocation logs contain prompts and model responses, which may include personal or confidential data. Restrict access to the log group and bucket, encrypt them, and set retention deliberately.
+
 ## Summary
 
-CloudWatch Agent is not a tool to install and forget. It's the core of a complete operations automation pipeline that tracks processes via procstat, integrates application custom metrics via StatsD/collectd, and prevents configuration drift with State Manager. In the exam, recurring patterns are: "Memory requires Agent", "IAM permissions come first", and "Parameter Store + State Manager is the standard for large-scale deployment".
+CloudWatch Agent is not a tool to install and forget. It's the core of a complete operations automation pipeline that tracks processes via procstat, integrates application custom metrics via StatsD/collectd, and prevents configuration drift with State Manager. The same agent reaches containers through the EKS add-on or an ECS daemon, while Bedrock workloads are watched through `AWS/Bedrock` metrics and invocation logging. In the exam, recurring patterns are: "Memory requires Agent", "IAM permissions come first", "Parameter Store + State Manager is the standard for large-scale deployment", and "Bedrock request content needs invocation logging, which is off by default".
 
 ---
 
@@ -330,19 +414,19 @@ CloudWatch Agent is not a tool to install and forget. It's the core of a complet
 
 **Question 1.** You want to monitor memory utilization on EC2 instances with a CloudWatch alarm. What should you do first?
 
-A) Recreate the instance with CloudFormation
-B) In the CloudWatch console, create an alarm on the `MemoryUtilization` metric in the `AWS/EC2` namespace
-C) Install the CloudWatch Agent, configure the `mem` plugin, and publish the metric to a custom namespace
-D) Enable EC2 Detailed Monitoring
+A) Recreate the instance from a CloudFormation template so that its memory metric starts to be published
+B) Install the CloudWatch Agent, configure the `mem` plugin, and publish the metric to a custom namespace
+C) In the CloudWatch console, create an alarm on the `MemoryUtilization` metric in the `AWS/EC2` namespace
+D) Enable EC2 Detailed Monitoring so that memory is collected at 1-minute intervals along with CPU
 
-**Answer: C**
+**Answer: B**
 Explanation: Memory is not among the EC2 default metrics, because the hypervisor cannot see the memory state inside the guest OS. You must install the CloudWatch Agent and add a `mem` section to the configuration file for the `mem_used_percent` metric to be published to the `CWAgent` (or a custom) namespace. Detailed Monitoring only reduces the collection interval of default metrics such as CPU from 5 minutes to 1 minute.
 
 ---
 
 **Question 2.** You want to deploy the same CloudWatch Agent configuration to 200 EC2 instances, apply it automatically to new instances later, and have the Agent recover automatically if someone stops it. What should you do?
 
-A) Install manually on each instance over SSH
+A) Connect to each instance over SSH, install and configure the agent by hand, and repeat this for every new instance
 B) Include the install command in the User Data script
 C) Store the configuration in SSM Parameter Store + a State Manager Association (tag-based targets + 24-hour schedule)
 D) Redeploy all instances with CloudFormation
@@ -352,26 +436,26 @@ Explanation: A State Manager Association implements "continuous desired state en
 
 ---
 
-**Question 3.** What is the simplest way to publish custom business metrics (order count, processing time) from a Node.js application to CloudWatch?
+**Question 3.** An operations team runs an Amazon EKS cluster and needs container metrics and logs in CloudWatch with as little manual installation as possible. The agent must get only the permissions it needs. What should they do?
 
-A) Write logs to CloudWatch Logs and extract metrics with a Metric Filter
-B) Call the AWS SDK PutMetricData directly in code
-C) Use the CloudWatch Agent's StatsD listener and send metrics over UDP 8125
-D) Relay to CloudWatch through Lambda
+A) SSH to each worker node and install the CloudWatch Agent package with the same JSON file used on EC2
+B) Turn on the `containerInsights` cluster setting, which is the single switch that configures EKS
+C) Attach `AdministratorAccess` to the node role and deploy a self-written log shipper to every node as a Deployment
+D) Install the `amazon-cloudwatch-observability` add-on and grant its service account a role through EKS Pod Identity
 
-**Answer: C**
-Explanation: StatsD is a lightweight protocol that sends metrics over UDP. With the `statsd` npm package, a single line such as `c.incr('orders.created')` is enough. The CloudWatch Agent listens on port 8125 and publishes to CloudWatch. The AWS SDK PutMetricData is also possible, but it is an HTTP API call, so it has overhead and requires separate error handling. Because StatsD uses UDP, a failure does not affect the application.
+**Answer: D**
+Explanation: The add-on installs the CloudWatch agent and Fluent Bit and enables Container Insights. Pod Identity gives `CloudWatchAgentServerPolicy` to the `cloudwatch-agent` service account only. The `containerInsights` setting is an ECS concept, and per-node SSH installation or an administrator role goes against both automation and least privilege.
 
 ---
 
 **Question 4.** The CloudWatch Agent is installed, but the metrics do not appear in CloudWatch. What is the first thing to check when troubleshooting?
 
-A) Check the instance OS type
-B) Check that the Agent version is the latest
-C) Check that the EC2 instance Role has `CloudWatchAgentServerPolicy` attached
-D) Check the CloudWatch service status
+A) Check that the EC2 instance Role has `CloudWatchAgentServerPolicy` attached
+B) Check that the Agent version is the newest release and upgrade every instance if not
+C) Check the operating system type and kernel version of the instance that runs the agent
+D) Check the AWS Health Dashboard for a CloudWatch service event in the Region first
 
-**Answer: C**
+**Answer: A**
 Explanation: Missing IAM permissions is the most common cause. For the Agent to call `cloudwatch:PutMetricData`, the Role needs `CloudWatchAgentServerPolicy`. Without the permission, `AccessDeniedException` appears in the Agent log. Troubleshooting order: IAM → Agent status (`agent-ctl -a status`) → Agent log (`/opt/aws/amazon-cloudwatch-agent/logs/`) → time synchronization → network (VPC Endpoint or NAT GW).
 
 ---
@@ -379,7 +463,7 @@ Explanation: Missing IAM permissions is the most common cause. For the Agent to 
 **Question 5.** How can you monitor the nginx process with the procstat plugin and prevent exceeding the file descriptor limit?
 
 A) Monitor the EC2 default metric `DiskReadOps`
-B) Track nginx process calls with CloudTrail
+B) Enable a CloudTrail data event trail and search it for the system calls that the nginx process makes
 C) Trace nginx requests with X-Ray
 D) Configure procstat with `exe: nginx`, add the `num_fds` measurement, and set an alarm threshold
 
@@ -388,12 +472,12 @@ Explanation: `num_fds` (the number of open file descriptors) is an OS-level metr
 
 ---
 
-**Question 6.** You set `retention_in_days: 30` in the CloudWatch Agent configuration, but the retention period of an already existing Log Group did not change. Why?
+**Question 6.** Users of a Bedrock-based chat application report failed requests, but an alarm on `InvocationClientErrors` and `InvocationServerErrors` stays OK. The team also wants to review the prompts that were sent. What should they do?
 
-A) `retention_in_days` applies only when the Log Group is first created and does not change existing Log Groups
-B) The Agent needs to be restarted
-C) Insufficient permissions
-D) It can be changed only with CloudFormation
+A) Enable EC2 Detailed Monitoring on the application servers and search the CPU graphs for spikes
+B) Alarm on `InvocationThrottles` in `AWS/Bedrock`, and enable model invocation logging for prompts
+C) Create a CloudTrail trail, because management events contain the full prompt and response bodies
+D) Lower the alarm threshold on the two error metrics, which already include throttled requests
 
-**Answer: A**
-Explanation: The Agent's `retention_in_days` setting sets the retention period only when it creates a new Log Group because that Log Group does not exist. It does not change the retention period of a Log Group that already exists. To change the retention period of an existing Log Group, you must update it separately through the console, the CLI (`aws logs put-retention-policy`), or Terraform/CloudFormation. As an operational standard, it is recommended to manage Log Group retention centrally in Terraform and have the Agent focus only on collecting metrics/logs.
+**Answer: B**
+Explanation: Throttled requests are counted in `InvocationThrottles`, not in the invocation or error metrics. Prompt and response content is recorded only by model invocation logging, which is disabled by default and writes to CloudWatch Logs and/or S3. CloudTrail management events record API activity, not prompt bodies.

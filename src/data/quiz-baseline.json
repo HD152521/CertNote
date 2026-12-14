@@ -23146,11 +23146,11 @@
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "4": {
@@ -23158,7 +23158,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "6": {
@@ -23166,7 +23166,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -23192,15 +23192,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -23230,7 +23230,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "7": {
@@ -23238,7 +23238,7 @@
         "choices": 4
       },
       "8": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "9": {
@@ -23250,7 +23250,7 @@
         "choices": 4
       },
       "11": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "12": {
@@ -23272,7 +23272,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
@@ -23284,11 +23284,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -23298,19 +23298,19 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
         "answer": "D",
         "choices": 4
       },
-      "4": {
+      "3": {
         "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
         "choices": 4
       },
       "5": {
@@ -23318,11 +23318,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -23336,19 +23336,19 @@
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -23362,19 +23362,19 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
         "answer": "B",
         "choices": 4
       },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
       "4": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "5": {
@@ -23382,7 +23382,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "7": {
@@ -23396,7 +23396,7 @@
     "rawStems": 12,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "2": {
@@ -23404,35 +23404,35 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "C",
-        "choices": 4
-      },
-      "6": {
-        "answer": "A",
-        "choices": 4
-      },
-      "7": {
-        "answer": "D",
-        "choices": 4
-      },
-      "8": {
         "answer": "B",
         "choices": 4
       },
-      "9": {
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
         "answer": "C",
         "choices": 4
       },
-      "10": {
+      "8": {
         "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
         "choices": 4
       },
       "11": {
@@ -23450,31 +23450,31 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
         "answer": "A",
         "choices": 4
       },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "B",
-        "choices": 4
-      },
-      "6": {
+      "2": {
         "answer": "C",
         "choices": 4
       },
-      "7": {
+      "3": {
         "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
         "choices": 4
       }
     }
@@ -23484,15 +23484,15 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -23500,15 +23500,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -23518,11 +23518,11 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "3": {
@@ -23530,11 +23530,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -23542,7 +23542,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -23552,27 +23552,27 @@
     "rawStems": 50,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
         "answer": "D",
         "choices": 4
       },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "7": {
@@ -23580,7 +23580,7 @@
         "choices": 4
       },
       "8": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "9": {
@@ -23588,15 +23588,15 @@
         "choices": 4
       },
       "10": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "11": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "12": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "13": {
@@ -23604,7 +23604,7 @@
         "choices": 4
       },
       "14": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "15": {
@@ -23612,19 +23612,19 @@
         "choices": 4
       },
       "16": {
-        "answer": "B",
-        "choices": 4
-      },
-      "17": {
-        "answer": "B",
-        "choices": 4
-      },
-      "18": {
         "answer": "D",
         "choices": 4
       },
-      "19": {
+      "17": {
+        "answer": "C",
+        "choices": 4
+      },
+      "18": {
         "answer": "B",
+        "choices": 4
+      },
+      "19": {
+        "answer": "A",
         "choices": 4
       },
       "20": {
@@ -23632,15 +23632,15 @@
         "choices": 4
       },
       "21": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "22": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "23": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "24": {
@@ -23648,27 +23648,27 @@
         "choices": 4
       },
       "25": {
-        "answer": "B",
-        "choices": 4
-      },
-      "26": {
-        "answer": "B",
-        "choices": 4
-      },
-      "27": {
-        "answer": "A",
-        "choices": 4
-      },
-      "28": {
         "answer": "C",
         "choices": 4
       },
-      "29": {
+      "26": {
+        "answer": "A",
+        "choices": 4
+      },
+      "27": {
         "answer": "B",
         "choices": 4
       },
+      "28": {
+        "answer": "D",
+        "choices": 4
+      },
+      "29": {
+        "answer": "A",
+        "choices": 4
+      },
       "30": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "31": {
@@ -23676,11 +23676,11 @@
         "choices": 4
       },
       "32": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "33": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "34": {
@@ -23688,27 +23688,27 @@
         "choices": 4
       },
       "35": {
-        "answer": "B",
-        "choices": 4
-      },
-      "36": {
         "answer": "C",
         "choices": 4
       },
+      "36": {
+        "answer": "B",
+        "choices": 4
+      },
       "37": {
-        "answer": "B",
-        "choices": 4
-      },
-      "38": {
-        "answer": "B",
-        "choices": 4
-      },
-      "39": {
         "answer": "D",
         "choices": 4
       },
-      "40": {
+      "38": {
+        "answer": "C",
+        "choices": 4
+      },
+      "39": {
         "answer": "A",
+        "choices": 4
+      },
+      "40": {
+        "answer": "D",
         "choices": 4
       },
       "41": {
@@ -23716,31 +23716,31 @@
         "choices": 4
       },
       "42": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "43": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "44": {
-        "answer": "B",
-        "choices": 4
-      },
-      "45": {
         "answer": "D",
         "choices": 4
       },
+      "45": {
+        "answer": "B",
+        "choices": 4
+      },
       "46": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "47": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "48": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "49": {
@@ -23748,7 +23748,7 @@
         "choices": 4
       },
       "50": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -23758,27 +23758,27 @@
     "rawStems": 20,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
         "answer": "B",
         "choices": 4
       },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
       "6": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "7": {
@@ -23790,15 +23790,15 @@
         "choices": 4
       },
       "9": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "10": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "11": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "12": {
@@ -23806,15 +23806,15 @@
         "choices": 4
       },
       "13": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "14": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "15": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "16": {
@@ -23826,15 +23826,15 @@
         "choices": 4
       },
       "18": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "19": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "20": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -24254,7 +24254,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -24262,19 +24262,19 @@
         "choices": 4
       },
       "3": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "5": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -24284,7 +24284,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -24292,11 +24292,11 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "5": {
@@ -24304,7 +24304,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -24410,7 +24410,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -24436,7 +24436,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -24480,27 +24480,27 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
         "answer": "A",
         "choices": 4
       },
-      "6": {
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
         "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
         "choices": 4
       }
     }
@@ -24658,7 +24658,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -24678,7 +24678,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -24836,11 +24836,11 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
@@ -24848,11 +24848,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "5": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "6": {
@@ -24874,11 +24874,11 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -24886,11 +24886,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "8": {
@@ -24906,11 +24906,11 @@
         "choices": 4
       },
       "11": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "12": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -24920,7 +24920,7 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -24928,7 +24928,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "4": {
@@ -24936,15 +24936,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -25022,7 +25022,7 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -25038,11 +25038,11 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "6": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "7": {
@@ -25056,7 +25056,7 @@
     "rawStems": 12,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -25068,11 +25068,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "6": {
@@ -25080,11 +25080,11 @@
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       },
       "8": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "9": {
@@ -25100,7 +25100,7 @@
         "choices": 4
       },
       "12": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -25156,7 +25156,7 @@
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -25164,11 +25164,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "7": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -25220,7 +25220,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -25232,7 +25232,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "7": {
@@ -25324,7 +25324,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       },
       "6": {
@@ -25388,7 +25388,7 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -25400,7 +25400,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -25414,7 +25414,7 @@
         "choices": 4
       },
       "2": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "3": {
@@ -28071,6 +28071,782 @@
       }
     }
   },
+  "content/en/aif-c01/week1/day1.md": {
+    "count": 4,
+    "rawStems": 4,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week1/day3.md": {
+    "count": 4,
+    "rawStems": 4,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week1/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week2/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week3/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week4/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week5/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week5/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week5/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week5/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week5/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week6/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week6/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week6/day3.md": {
+    "count": 3,
+    "rawStems": 3,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week6/day4.md": {
+    "count": 8,
+    "rawStems": 8,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/aif-c01/week6/day5.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
   "content/en/ccar-f/week1/day1.md": {
     "count": 11,
     "rawStems": 11,
@@ -29605,782 +30381,6 @@
       },
       "9": {
         "answer": "B",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week1/day1.md": {
-    "count": 4,
-    "rawStems": 4,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week1/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "A",
-        "choices": 4
-      },
-      "5": {
-        "answer": "B",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week1/day3.md": {
-    "count": 4,
-    "rawStems": 4,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week1/day4.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week1/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "D",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week2/day1.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week2/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week2/day3.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "D",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week2/day4.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week2/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "C",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week3/day1.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week3/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week3/day3.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "C",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week3/day4.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "D",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week3/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week4/day1.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "D",
-        "choices": 4
-      },
-      "4": {
-        "answer": "A",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week4/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "D",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week4/day3.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "C",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "A",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week4/day4.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week4/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week5/day1.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week5/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "A",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week5/day3.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week5/day4.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week5/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "C",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week6/day1.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week6/day2.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "C",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week6/day3.md": {
-    "count": 3,
-    "rawStems": 3,
-    "byNumber": {
-      "1": {
-        "answer": "A",
-        "choices": 4
-      },
-      "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week6/day4.md": {
-    "count": 8,
-    "rawStems": 8,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
-        "answer": "A",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "A",
-        "choices": 4
-      },
-      "6": {
-        "answer": "A",
-        "choices": 4
-      },
-      "7": {
-        "answer": "D",
-        "choices": 4
-      },
-      "8": {
-        "answer": "C",
-        "choices": 4
-      }
-    }
-  },
-  "content/en/aif-c01/week6/day5.md": {
-    "count": 5,
-    "rawStems": 5,
-    "byNumber": {
-      "1": {
-        "answer": "D",
-        "choices": 4
-      },
-      "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
-        "answer": "B",
-        "choices": 4
-      },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "D",
         "choices": 4
       }
     }
@@ -52752,11 +52752,11 @@
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "4": {
@@ -52764,7 +52764,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "6": {
@@ -52772,7 +52772,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -52798,15 +52798,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -52836,7 +52836,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "7": {
@@ -52844,7 +52844,7 @@
         "choices": 4
       },
       "8": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "9": {
@@ -52856,7 +52856,7 @@
         "choices": 4
       },
       "11": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "12": {
@@ -52878,7 +52878,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
@@ -52890,11 +52890,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -52904,19 +52904,19 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "A",
-        "choices": 4
-      },
-      "3": {
         "answer": "D",
         "choices": 4
       },
-      "4": {
+      "3": {
         "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
         "choices": 4
       },
       "5": {
@@ -52924,11 +52924,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -52942,19 +52942,19 @@
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -52968,19 +52968,19 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "2": {
-        "answer": "D",
-        "choices": 4
-      },
-      "3": {
         "answer": "B",
         "choices": 4
       },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
       "4": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "5": {
@@ -52988,7 +52988,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "7": {
@@ -53002,7 +53002,7 @@
     "rawStems": 12,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "2": {
@@ -53010,35 +53010,35 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "C",
-        "choices": 4
-      },
-      "6": {
-        "answer": "A",
-        "choices": 4
-      },
-      "7": {
-        "answer": "D",
-        "choices": 4
-      },
-      "8": {
         "answer": "B",
         "choices": 4
       },
-      "9": {
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
         "answer": "C",
         "choices": 4
       },
-      "10": {
+      "8": {
         "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
         "choices": 4
       },
       "11": {
@@ -53056,31 +53056,31 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "B",
-        "choices": 4
-      },
-      "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
         "answer": "A",
         "choices": 4
       },
-      "4": {
-        "answer": "B",
-        "choices": 4
-      },
-      "5": {
-        "answer": "B",
-        "choices": 4
-      },
-      "6": {
+      "2": {
         "answer": "C",
         "choices": 4
       },
-      "7": {
+      "3": {
         "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
         "choices": 4
       }
     }
@@ -53090,15 +53090,15 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -53106,15 +53106,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "7": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -53124,11 +53124,11 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "3": {
@@ -53136,11 +53136,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -53148,7 +53148,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -53158,27 +53158,27 @@
     "rawStems": 50,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "B",
-        "choices": 4
-      },
-      "3": {
         "answer": "D",
         "choices": 4
       },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
       "4": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "5": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "7": {
@@ -53186,7 +53186,7 @@
         "choices": 4
       },
       "8": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "9": {
@@ -53194,15 +53194,15 @@
         "choices": 4
       },
       "10": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "11": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "12": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "13": {
@@ -53210,7 +53210,7 @@
         "choices": 4
       },
       "14": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "15": {
@@ -53218,19 +53218,19 @@
         "choices": 4
       },
       "16": {
-        "answer": "B",
-        "choices": 4
-      },
-      "17": {
-        "answer": "B",
-        "choices": 4
-      },
-      "18": {
         "answer": "D",
         "choices": 4
       },
-      "19": {
+      "17": {
+        "answer": "C",
+        "choices": 4
+      },
+      "18": {
         "answer": "B",
+        "choices": 4
+      },
+      "19": {
+        "answer": "A",
         "choices": 4
       },
       "20": {
@@ -53238,15 +53238,15 @@
         "choices": 4
       },
       "21": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "22": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "23": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "24": {
@@ -53254,27 +53254,27 @@
         "choices": 4
       },
       "25": {
-        "answer": "B",
-        "choices": 4
-      },
-      "26": {
-        "answer": "B",
-        "choices": 4
-      },
-      "27": {
-        "answer": "A",
-        "choices": 4
-      },
-      "28": {
         "answer": "C",
         "choices": 4
       },
-      "29": {
+      "26": {
+        "answer": "A",
+        "choices": 4
+      },
+      "27": {
         "answer": "B",
         "choices": 4
       },
+      "28": {
+        "answer": "D",
+        "choices": 4
+      },
+      "29": {
+        "answer": "A",
+        "choices": 4
+      },
       "30": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "31": {
@@ -53282,11 +53282,11 @@
         "choices": 4
       },
       "32": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "33": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "34": {
@@ -53294,27 +53294,27 @@
         "choices": 4
       },
       "35": {
-        "answer": "B",
-        "choices": 4
-      },
-      "36": {
         "answer": "C",
         "choices": 4
       },
+      "36": {
+        "answer": "B",
+        "choices": 4
+      },
       "37": {
-        "answer": "B",
-        "choices": 4
-      },
-      "38": {
-        "answer": "B",
-        "choices": 4
-      },
-      "39": {
         "answer": "D",
         "choices": 4
       },
-      "40": {
+      "38": {
+        "answer": "C",
+        "choices": 4
+      },
+      "39": {
         "answer": "A",
+        "choices": 4
+      },
+      "40": {
+        "answer": "D",
         "choices": 4
       },
       "41": {
@@ -53322,31 +53322,31 @@
         "choices": 4
       },
       "42": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "43": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "44": {
-        "answer": "B",
-        "choices": 4
-      },
-      "45": {
         "answer": "D",
         "choices": 4
       },
+      "45": {
+        "answer": "B",
+        "choices": 4
+      },
       "46": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "47": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "48": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "49": {
@@ -53354,7 +53354,7 @@
         "choices": 4
       },
       "50": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -53364,27 +53364,27 @@
     "rawStems": 20,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
-        "choices": 4
-      },
-      "5": {
         "answer": "B",
         "choices": 4
       },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
       "6": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "7": {
@@ -53396,15 +53396,15 @@
         "choices": 4
       },
       "9": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "10": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "11": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "12": {
@@ -53412,15 +53412,15 @@
         "choices": 4
       },
       "13": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "14": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "15": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "16": {
@@ -53432,15 +53432,15 @@
         "choices": 4
       },
       "18": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "19": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "20": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -53860,7 +53860,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -53868,19 +53868,19 @@
         "choices": 4
       },
       "3": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "5": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -53890,7 +53890,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -53898,11 +53898,11 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "5": {
@@ -53910,7 +53910,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -54016,7 +54016,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -54042,7 +54042,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "6": {
@@ -54086,27 +54086,27 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "3": {
-        "answer": "C",
-        "choices": 4
-      },
-      "4": {
-        "answer": "D",
-        "choices": 4
-      },
-      "5": {
         "answer": "A",
         "choices": 4
       },
-      "6": {
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
         "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
         "choices": 4
       }
     }
@@ -54264,7 +54264,7 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -54284,7 +54284,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -54442,11 +54442,11 @@
     "rawStems": 6,
     "byNumber": {
       "1": {
-        "answer": "B",
+        "answer": "C",
         "choices": 4
       },
       "2": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "3": {
@@ -54454,11 +54454,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "5": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "6": {
@@ -54480,11 +54480,11 @@
         "choices": 4
       },
       "3": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -54492,11 +54492,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "8": {
@@ -54512,11 +54512,11 @@
         "choices": 4
       },
       "11": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "12": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       }
     }
@@ -54526,7 +54526,7 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -54534,7 +54534,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "4": {
@@ -54542,15 +54542,15 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       }
     }
@@ -54628,7 +54628,7 @@
     "rawStems": 7,
     "byNumber": {
       "1": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -54644,11 +54644,11 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "B",
         "choices": 4
       },
       "6": {
-        "answer": "D",
+        "answer": "C",
         "choices": 4
       },
       "7": {
@@ -54662,7 +54662,7 @@
     "rawStems": 12,
     "byNumber": {
       "1": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "2": {
@@ -54674,11 +54674,11 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
-        "answer": "C",
+        "answer": "B",
         "choices": 4
       },
       "6": {
@@ -54686,11 +54686,11 @@
         "choices": 4
       },
       "7": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       },
       "8": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "9": {
@@ -54706,7 +54706,7 @@
         "choices": 4
       },
       "12": {
-        "answer": "A",
+        "answer": "D",
         "choices": 4
       }
     }
@@ -54762,7 +54762,7 @@
         "choices": 4
       },
       "4": {
-        "answer": "C",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -54770,11 +54770,11 @@
         "choices": 4
       },
       "6": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "7": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -54826,7 +54826,7 @@
         "choices": 4
       },
       "3": {
-        "answer": "A",
+        "answer": "B",
         "choices": 4
       },
       "4": {
@@ -54838,7 +54838,7 @@
         "choices": 4
       },
       "6": {
-        "answer": "C",
+        "answer": "A",
         "choices": 4
       },
       "7": {
@@ -54930,7 +54930,7 @@
         "choices": 4
       },
       "5": {
-        "answer": "D",
+        "answer": "A",
         "choices": 4
       },
       "6": {
@@ -54994,7 +54994,7 @@
         "choices": 4
       },
       "4": {
-        "answer": "B",
+        "answer": "D",
         "choices": 4
       },
       "5": {
@@ -55006,7 +55006,7 @@
         "choices": 4
       },
       "7": {
-        "answer": "B",
+        "answer": "A",
         "choices": 4
       }
     }
@@ -55020,7 +55020,7 @@
         "choices": 4
       },
       "2": {
-        "answer": "A",
+        "answer": "C",
         "choices": 4
       },
       "3": {

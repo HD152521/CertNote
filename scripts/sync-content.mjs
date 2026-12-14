@@ -48,7 +48,7 @@ const CERTS = [
   {
     sourceRepo: 'AWS_associate_cloudopsEngineer',
     slug: 'soa-c02',
-    code: 'SOA-C02',
+    code: 'SOA-C03',
     level: 'associate',
     name: 'CloudOps Engineer - Associate',
     weeks: 12,

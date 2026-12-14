@@ -1,8 +1,8 @@
 # Day 5 - Week 6 Comprehensive Review: Complete CloudFormation Operations Mastery
 
-Week 6 transformed CloudFormation from a mere "infrastructure creation tool" into an "organizational operations platform." We began with template structure and stack lifecycle on Day 1, progressed through safe change management (Change Sets, Drift Detection, Rollback Triggers) on Day 2, large-scale IaC patterns (Nested/Cross-Stack/StackSets) on Day 3, and concluded with self-service and dynamic configuration (Service Catalog, AppConfig, AppRegistry) on Day 4.
+Week 6 transformed CloudFormation from a mere "infrastructure creation tool" into an "organizational operations platform." We began with template structure and stack lifecycle on Day 1, progressed through safe change management (Change Sets, Drift Detection, Rollback Triggers) on Day 2, large-scale IaC patterns (Nested/Cross-Stack/StackSets) on Day 3, and added infrastructure code beyond the template (AWS CDK, Terraform, and Git) on Day 4. Service Catalog, the self-service layer, sits with the multi-account patterns of Day 3.
 
-In SOA-C02, CloudFormation isn't a simple API memorization exercise. It measures your ability to judge: "Which tool applies to this situation?", "Does this change trigger Replacement?", "What recovery methods exist for this stack state?" This review builds that judgment.
+In SOA-C03, CloudFormation isn't a simple API memorization exercise. It measures your ability to judge: "Which tool applies to this situation?", "Does this change trigger Replacement?", "What recovery methods exist for this stack state?" This review builds that judgment.
 
 ## Week 6 Concept Map
 
@@ -27,11 +27,11 @@ CloudFormation Operations Platform
    → --retain-resources
         │                                   │
         ▼                                   ▼
-[Resource Protection]               [Governance & Dynamic Config]
+[Resource Protection]               [Governance & Beyond Templates]
  DeletionPolicy: Snapshot/Retain     - Service Catalog (self-service)
  UpdateReplacePolicy: Snapshot       - Launch Constraint (delegated exec)
- cfn-signal (readiness confirm)      - AppConfig (runtime configuration)
- AutoScalingRollingUpdate            - AppRegistry (asset grouping)
+ cfn-signal (readiness confirm)      - CDK (code → CloudFormation)
+ AutoScalingRollingUpdate            - Terraform (state file) / Git
 ```
 
 ![The three stuck stack states and how to recover from each](/diagrams/en/soa-c02-w6-stack-recovery.svg)
@@ -68,14 +68,15 @@ CloudFormation Operations Platform
 | Stack Policy `Update:Delete Deny` | update-stack execution | Specified resource | (unset = allow all) |
 | Termination Protection | delete-stack execution | Entire Stack | Disabled |
 
-**Governance Service Comparison:**
+**Infrastructure Code Tool Comparison (Day 4):**
 
-| Item | Service Catalog | AppConfig | AppRegistry |
-|------|-----------------|-----------|-------------|
-| Purpose | IaC self-service + standard enforcement | Dynamic runtime config change | Application asset grouping |
-| Core Feature | Launch Constraint (delegated execution) | Progressive deployment + auto-rollback | Application + Attribute Group |
-| Trigger | User click (Provision) | Configuration change deployment start | Manual link or auto-tagging |
-| Validation | Template Constraint | JSON Schema / Lambda Validator | - |
+| Item | CloudFormation | AWS CDK | Terraform |
+|------|----------------|---------|-----------|
+| Language | YAML/JSON | TypeScript, Python, and others | HCL |
+| Who tracks resources | CloudFormation stacks | CloudFormation stacks | A state file you protect |
+| Failed deployment | Rolls back by default | Rolls back by default | Partial changes remain; rerun apply |
+| Preview | Change set | `cdk diff` | `terraform plan` |
+| Operational trap | Replacement on update | Logical ID changes when constructs move | Lost or concurrently written state |
 
 > 💡 **Related Theory**: CloudFormation's entire design embodies "State Reconciliation" from distributed systems theory. Just as Kubernetes controllers continuously reconcile desired state (desired config) with current state (actual resources), CloudFormation compares Template (desired state) against actual AWS resources (current state) to compute changes. Drift Detection is the "reverse direction check" in this loop—when an operator changes a resource outside Template, it detects that reality has deviated from desired state. Leslie Lamport's "State Machine Replication" (1984) provides the theoretical foundation.
 
@@ -110,19 +111,20 @@ CloudFormation Operations Platform
 | Set FailureTolerance too low | Some account failures halt whole deployment | Start with 10-15% |
 | Create manual IAM roles for Service-Managed | Unnecessary + potential conflict | Service-Managed requires Organizations Trusted Access only |
 
-**AppConfig:**
+**CDK, Terraform, and Git:**
 
 | Mistake | Symptom | Correct Understanding |
 |---------|---------|----------------------|
-| Alarm configured `treat-missing-data: breaching` | No data = ALARM → instant rollback | Set `notBreaching` |
-| Use AllAtOnce without FinalBakeTime | Instant 100% + no monitoring | Add FinalBakeTime for post-deployment observation |
-| Deploy without Validator | App parsing error on bad JSON | Always add JSON Schema Validator |
+| Deploy CDK to a new account or Region without bootstrapping | Missing bootstrap resources | Run `cdk bootstrap` for each account and Region |
+| Leave `cdk.context.json` uncommitted | Pipeline plans to replace instances | Commit the context file |
+| Keep Terraform state on a laptop | Lost or conflicting state | Remote backend with locking and versioning |
+| Fix production in the console only | The next apply or deploy undoes the fix | Bring the change back into Git |
 
 > 📚 **Case Study**: In 2024, logistics startup L modified RDS instance type `db.t3.medium` → `db.r5.large` via CloudFormation. Operator believed "MultiAZ activation is in-place." However, engine version concurrent upgrade could trigger Replacement. Had they used Change Set, they'd have seen `Replacement: Conditional` and investigated further. RDS was replaced, new endpoint generated; applications not updated experienced 5 minutes of connection failures. Subsequently, all RDS changes mandate Change Set verification + `UpdateReplacePolicy: Snapshot` standard.
 
 > 🔍 **Deeper Dive**: CloudFormation Replacement decision flows from AWS internal resource handlers. Each resource type schema in CloudFormation Registry defines attributes as "createOnlyProperties," "readOnlyProperties," etc. Modifying "createOnlyProperties" triggers Replacement. Run `aws cloudformation describe-type --type RESOURCE --type-name AWS::RDS::DBInstance` to examine schema. Understanding this eliminates memorizing "why this attribute causes Replacement."
 
-## SOA-C02 Exam Decision Framework
+## SOA-C03 Exam Decision Framework
 
 **Scenario: "Stack is in X state. What do you do?"**
 
@@ -160,6 +162,15 @@ Q: Deploy GuardDuty across 50 accounts; auto-include new accounts
 
 Q: Developers sans permissions create standard infrastructure
    → Service Catalog + Launch Constraint
+
+Q: Reuse infrastructure patterns in a programming language
+   → AWS CDK
+
+Q: Manage AWS and other providers with one plan/apply workflow
+   → Terraform (protect the state)
+
+Q: Update a stack whenever the template changes in a Git repository
+   → CloudFormation Git sync
 ```
 
 **Scenario: "Prevent data loss"**
@@ -193,9 +204,8 @@ B) Generate Change Set, examine `Replacement` field. False = in-place; True = RD
 C) Create manual RDS snapshot first, run update-stack; snapshot present protects if replacement occurs  
 D) Delete Stack, recreate with new instance class; clean state ensures safe type change  
 
-**Answer: B**
-
-**Explanation:** Change Set serves as dry-run. `describe-change-set` shows RDS resource `Replacement` field. Instance class change typically yields False (in-place), but concurrent Multi-AZ change or engine upgrade can produce Conditional or True. Running update-stack without Change Set (A) risks unexpected data loss. C lacks Change Set verification of Replacement behavior.
+**Answer: B**  
+Explanation: Change Set serves as dry-run. `describe-change-set` shows RDS resource `Replacement` field. Instance class change typically yields False (in-place), but concurrent Multi-AZ change or engine upgrade can produce Conditional or True. Running update-stack without Change Set (A) risks unexpected data loss. C lacks Change Set verification of Replacement behavior.
 
 ---
 
@@ -206,35 +216,32 @@ B) create-change-set to preview changes, execute-change-set to apply
 C) delete-stack, then create-stack with new Template  
 D) continue-update-rollback to complete failed rollback, then update  
 
-**Answer: C**
-
-**Explanation:** `ROLLBACK_COMPLETE` is the final state after initial Stack creation failure and rollback completion. This state prevents update-stack and create-change-set. `continue-update-rollback` (D) is specific to `UPDATE_ROLLBACK_FAILED`. Must delete, then recreate.
+**Answer: C**  
+Explanation: `ROLLBACK_COMPLETE` is the final state after initial Stack creation failure and rollback completion. This state prevents update-stack and create-change-set. `continue-update-rollback` (D) is specific to `UPDATE_ROLLBACK_FAILED`. Must delete, then recreate.
 
 ---
 
 **Question 3.** Organization manages 50 accounts via Organizations. Deploy security baseline (CloudTrail, GuardDuty) to all accounts; auto-include new accounts. Best solution?
 
-A) Manually deploy CloudFormation Stack to each of 50 accounts; add deployment step to new account onboarding checklist  
-B) StackSets with Service-Managed Permissions + `AutoDeployment=true`  
+A) StackSets with Service-Managed Permissions + `AutoDeployment=true`  
+B) Manually deploy CloudFormation Stack to each of 50 accounts; add deployment step to new account onboarding checklist  
 C) EventBridge detects `CreateAccountResult` event; Lambda deploys CloudFormation Stack to new account  
 D) Switch to AWS Control Tower; Account Factory auto-applies baseline  
 
-**Answer: B**
-
-**Explanation:** StackSets Service-Managed + AutoDeployment=true provides precise solution. Natively integrated with Organizations; new accounts added to OU automatically generate Stack Instances. C (EventBridge/Lambda) works but incurs custom maintenance overhead. D (Control Tower) also automates baseline but represents larger effort for already-operational 50 accounts. StackSets most direct.
+**Answer: A**  
+Explanation: StackSets Service-Managed + AutoDeployment=true provides precise solution. Natively integrated with Organizations; new accounts added to OU automatically generate Stack Instances. C (EventBridge/Lambda) works but incurs custom maintenance overhead. D (Control Tower) also automates baseline but represents larger effort for already-operational 50 accounts. StackSets most direct.
 
 ---
 
 **Question 4.** Prevent production Stack deletion by accident. Most direct method?
 
 A) IAM policy Deny on `cloudformation:DeleteStack` scoped to prod Stack ARN  
-B) Enable Stack Termination Protection  
+B) Require MFA for `cloudformation:DeleteStack` calls  
 C) Stack Policy with `"Effect":"Deny","Action":"Update:Delete","Resource":"*"`  
-D) Require MFA for `cloudformation:DeleteStack` calls  
+D) Enable Stack Termination Protection  
 
-**Answer: B**
-
-**Explanation:** Termination Protection directly blocks Stack deletion. Activation prevents `delete-stack` unless explicitly disabled. A works at IAM layer but permits bypass via other permissions (e.g., admin). C (Stack Policy) blocks Update operations on specific resources, not Stack itself. B simplest.
+**Answer: D**  
+Explanation: Termination Protection directly blocks Stack deletion. Activation prevents `delete-stack` unless explicitly disabled. A works at IAM layer but permits bypass via other permissions (e.g., admin). C (Stack Policy) blocks Update operations on specific resources, not Stack itself. D simplest.
 
 ---
 
@@ -245,35 +252,32 @@ B) Service Catalog Portfolio with RDS product; Launch Constraint specifies RDS-p
 C) Place standard RDS CloudFormation Template in S3; grant developer `cloudformation:CreateStack` only  
 D) Document standard RDS configuration; have developer manually create via console  
 
-**Answer: B**
-
-**Explanation:** Service Catalog Launch Constraint solution. Developer clicks "Provision"; Service Catalog assumes Launch Constraint Role (RDS-capable) and executes CloudFormation. Developer lacks direct RDS permission but provisions standard packages; cannot create resources outside packages. C allows developer to modify Template or use others, defeating standard.
+**Answer: B**  
+Explanation: Service Catalog Launch Constraint solution. Developer clicks "Provision"; Service Catalog assumes Launch Constraint Role (RDS-capable) and executes CloudFormation. Developer lacks direct RDS permission but provisions standard packages; cannot create resources outside packages. C allows developer to modify Template or use others, defeating standard.
 
 ---
 
-**Question 6.** Developers need progressive Feature Flag toggle without redeployment. Deployment must auto-rollback on error rate spike. Best tool and config?
+**Question 6.** A developer refactors a CDK app and moves an existing database into a new construct. `cdk diff` now shows the database being deleted and a new one being created. What is the cause?
 
-A) Parameter Store stores Flag; Lambda reads every invocation; operator manually reverts on high error rate  
-B) AppConfig + Feature Flag profile type + Canary deployment strategy + CloudWatch Alarm monitor  
-C) DynamoDB table stores Flag; DynamoDB Streams + Lambda implements progressive toggle + error-triggered rollback  
-D) Lambda environment variable; CodeDeploy Canary shifts alias traffic progressively; alarm triggers rollback  
+A) The logical ID is derived from the construct path, so the move gave the resource a new ID  
+B) CDK recreates stateful resources on every synthesis unless the account is bootstrapped again  
+C) CloudFormation replaces any resource whose source file was renamed since the last deployment  
+D) Drift detection was skipped before synthesis, so CDK could not match the existing database  
 
-**Answer: B**
-
-**Explanation:** AppConfig is precise solution. Feature Flag profile type, Canary (or Linear) deployment strategy, CloudWatch Alarm monitoring attached to Environment enables auto-rollback on alarm. Parameter Store (A) stores values but lacks progressive deployment and auto-rollback. DynamoDB (C) requires custom implementation overhead. CodeDeploy (D) progressively deploys code via alias traffic shift, but environment variable change requires function redeployment—contradicting "no redeployment" requirement. AppConfig handles Flag-only change without code redeployment.
+**Answer: A**  
+Explanation: CDK builds each logical ID from the construct path plus a hash. CloudFormation sees a new logical ID as a new resource and the old one as removed, which can mean data loss. Read `cdk diff` before deploying a refactor, and use `cdk refactor` or restore the IDs. Bootstrapping, file names, and drift detection do not decide logical IDs.
 
 ---
 
 **Question 7.** Someone manually added `0.0.0.0/0:22` to a CloudFormation-managed security group via console. Auto-detect this change and alert. Best approach?
 
 A) CloudWatch Metric Filter monitoring `AuthorizeSecurityGroupIngress` + Metric Alarm  
-B) Run Drift Detection periodically via EventBridge Scheduled Rule + Lambda; alert on MODIFIED resources  
+B) AWS Config Rule `restricted-ssh` + Inspector scanning  
 C) GuardDuty auto-generates Finding for open rule  
-D) AWS Config Rule `restricted-ssh` + Inspector scanning  
+D) Run Drift Detection periodically via EventBridge Scheduled Rule + Lambda; alert on MODIFIED resources  
 
-**Answer: B**
-
-**Explanation:** Drift Detection detects Template vs. actual divergence. CloudFormation doesn't auto-run Drift Detection, so EventBridge Scheduled Rule (cron) triggers Lambda executing `detect-stack-drift`. Finding MODIFIED resources triggers SNS alert. A (Metric Filter) detects event but not current state drift. C (GuardDuty) performs threat detection, not configuration change tracking. D (Config `restricted-ssh`) catches rule violation but not Template-aware drift.
+**Answer: D**  
+Explanation: Drift Detection detects Template vs. actual divergence. CloudFormation doesn't auto-run Drift Detection, so EventBridge Scheduled Rule (cron) triggers Lambda executing `detect-stack-drift`. Finding MODIFIED resources triggers SNS alert. A (Metric Filter) detects event but not current state drift. C (GuardDuty) performs threat detection, not configuration change tracking. B (Config `restricted-ssh`) catches rule violation but not Template-aware drift.
 
 ---
 
@@ -284,9 +288,8 @@ B) Export manages referential integrity; update Stack A; CloudFormation auto-upd
 C) Remove `!ImportValue` from Stack B, C; update Stack A with new VPC export; update B, C to reference new export  
 D) Delete Stack A, recreate with new VPC; Stacks B, C seamlessly reconnect  
 
-**Answer: C**
-
-**Explanation:** Cross-Stack referential integrity rule: Stacks B, C actively using the Export prevent Stack A modification or deletion of that Export. First remove `!ImportValue` usage from B and C, update Stack A with new export, then update B and C to reference new value. Versioned Export names simplify this flow.
+**Answer: C**  
+Explanation: Cross-Stack referential integrity rule: Stacks B, C actively using the Export prevent Stack A modification or deletion of that Export. First remove `!ImportValue` usage from B and C, update Stack A with new export, then update B and C to reference new value. Versioned Export names simplify this flow.
 
 ---
 
@@ -297,35 +300,32 @@ B) CodeDeploy Blue/Green integrated with CloudFormation; 5xx alarm triggers traf
 C) Enable "Auto Rollback" in CloudFormation console; attach critical alarm  
 D) EventBridge schedule; Lambda polls Alarm status; `cancel-update-stack` on ALARM  
 
-**Answer: A**
-
-**Explanation:** Rollback Configuration feature. Specify `RollbackTriggers` with CloudWatch Alarm ARN (5xx error) and `MonitoringTimeInMinutes: 10`. After update completes (UPDATE_COMPLETE), system monitors that alarm for 10 minutes. Alarm transitions to ALARM state → auto-rollback (UPDATE_ROLLBACK_IN_PROGRESS). Max 5 alarms as triggers.
-
----
-
-**Question 10.** Use latest Amazon Linux 2 AMI in Template without hardcoding or Mapping updates. How?
-
-A) Mappings with latest AMI by region; EventBridge + Lambda auto-refresh monthly  
-B) Lambda-based Custom Resource; Stack deployment calls `ec2:DescribeImages` for latest Amazon Linux 2  
-C) Parameter type `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>`; Default = AWS official SSM path `/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2`  
-D) CloudFormation console "Use Latest AMI" option + `Fn::LatestAMI` built-in function  
-
-**Answer: C**
-
-**Explanation:** AWS auto-updates `/aws/service/ami-amazon-linux-latest/...` SSM paths with latest AMI IDs. Parameter type `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>` auto-fetches current ID at deployment time. No manual updates needed; always latest. B (Lambda Custom Resource) works but requires code/permission/failure handling maintenance vs. simple SSM parameter. D function doesn't exist.
+**Answer: A**  
+Explanation: Rollback Configuration feature. Specify `RollbackTriggers` with CloudWatch Alarm ARN (5xx error) and `MonitoringTimeInMinutes: 10`. After update completes (UPDATE_COMPLETE), system monitors that alarm for 10 minutes. Alarm transitions to ALARM state → auto-rollback (UPDATE_ROLLBACK_IN_PROGRESS). Max 5 alarms as triggers.
 
 ---
 
-**Question 11.** AppConfig Deployment with `FinalBakeTimeInMinutes: 15` and `AllAtOnce` strategy. Precise behavior?
+**Question 10.** A template must always use the latest Amazon Linux 2023 AMI without hardcoding IDs or maintaining Mappings. What should the operator use?
 
-A) Deployment waits 15 minutes before 100% applies  
-B) AllAtOnce applies over 15 minutes; 0% → 100% progressive  
-C) Configuration instant 100% applies; then monitor Alarms 15 minutes. Alarm fires → auto-rollback  
-D) GrowthFactor default; 10% each 15-minute step  
+A) A Mappings table per Region that a scheduled Lambda function rewrites whenever a new AMI is released  
+B) A Lambda-backed custom resource that calls `ec2:DescribeImages` and returns the newest image on each update  
+C) A parameter of type `AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>` that defaults to the public AL2023 SSM path  
+D) The intrinsic function `Fn::LatestAMI` in the `ImageId` property of the launch template  
 
-**Answer: C**
+**Answer: C**  
+Explanation: AWS publishes public SSM parameters such as `/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64` that always point to the current AMI, and the parameter type resolves the value at deployment time. The Mappings and custom resource approaches work but add code to maintain, and `Fn::LatestAMI` does not exist.
 
-**Explanation:** `AllAtOnce` = instant 100%. `FinalBakeTimeInMinutes` = post-100% monitoring duration. During 15 minutes, Alarm Monitor watches Environment Alarms. Alarm ALARM state → auto-rollback. 15 minutes normal → deployment `COMPLETE`.
+---
+
+**Question 11.** Several engineers manage one environment with Terraform. Twice, two simultaneous runs damaged the state file. What should the operator configure?
+
+A) A local state file that every engineer commits to the Git repository after each successful apply  
+B) A separate state file per engineer for the same resources, reconciled by hand at the end of each week  
+C) CloudFormation termination protection on the stacks that correspond to the Terraform resources  
+D) A remote S3 backend with `use_lockfile = true` for state locking and bucket versioning for recovery  
+
+**Answer: D**  
+Explanation: A shared remote backend with locking stops concurrent writes, and versioning lets you restore an earlier state. Committing state to Git or keeping separate copies creates diverging records and can leak sensitive values. Terraform creates no CloudFormation stacks to protect.
 
 ---
 
@@ -333,17 +333,16 @@ D) GrowthFactor default; 10% each 15-minute step
 
 A) Extend Launch Role to multi-account/multi-region StackSet deployments  
 B) Grants Launch Role Provision/Terminate Service Catalog API permissions  
-C) Narrows Launch Role's policy evaluation scope; improves CloudFormation provisioning speed  
-D) Prevent privilege escalation where user gains Launch Role + stronger permissions (e.g., Admin) via Service Catalog  
+C) Prevent privilege escalation where user gains Launch Role + stronger permissions (e.g., Admin) via Service Catalog  
+D) Narrows Launch Role's policy evaluation scope; improves CloudFormation provisioning speed  
 
-**Answer: D**
-
-**Explanation:** Permission Boundary prevents privilege escalation. Without it, Launch Role with Admin policy lets user create resources with Admin privileges via Service Catalog. Permission Boundary = max effective permission cap. Final permission = (Launch Role IAM Policy) ∩ (Permission Boundary). Strong IAM Policy + restrictive Boundary = controlled execution.
+**Answer: C**  
+Explanation: Permission Boundary prevents privilege escalation. Without it, Launch Role with Admin policy lets user create resources with Admin privileges via Service Catalog. Permission Boundary = max effective permission cap. Final permission = (Launch Role IAM Policy) ∩ (Permission Boundary). Strong IAM Policy + restrictive Boundary = controlled execution.
 
 ## Next Week Preview (Week 7)
 
-Week 7 focuses on **Deployment and Provisioning**. Topics: Elastic Beanstalk deployment policies (All at Once/Rolling/Immutable/Traffic Splitting), CodeDeploy hooks and AppSpec, EC2 Image Builder Golden AMI pipelines, Launch Template and Auto Scaling deep dive.
+Week 7 focuses on **Deployment and Provisioning**: ECS and EKS deployments with ECR images and Container Insights, CodeDeploy hooks and AppSpec, EC2 Image Builder Golden AMI pipelines, and Launch Templates with Auto Scaling, including ECS and Lambda scaling.
 
-SOA-C02 emphasizes **deployment policy speed/cost/downtime trade-offs**. Example: "Zero downtime, minimum cost deployment?" → Rolling. "Fast deployment, immediate rollback on failure?" → Immutable.
+The exam rewards the **speed/cost/downtime trade-offs** between deployment strategies. For each one, ask how much extra capacity it needs and how quickly it can return to the old version.
 
-> 💡 **Related Theory**: Deployment strategies concretize Martin Fowler's 2010 "Deployment Pipeline" concept. Blue-Green, Canary, Rolling represent three fundamental strategies with different trade-offs. AWS services implement these under different names: Beanstalk (Immutable ≈ Blue-Green), CodeDeploy (Blue/Green), AppConfig (Canary), CloudFormation ASG (AutoScalingRollingUpdate). Master "what mechanism," not mere names—you can solve any service's problem.
+> 💡 **Related Theory**: Rolling, blue/green, and canary are three strategies with different trade-offs, and AWS services implement them under different names (ECS deployment strategies, CodeDeploy deployment configurations, `AutoScalingRollingUpdate` in CloudFormation). Understand the mechanism and the service name matters less.

@@ -69,6 +69,19 @@ Macie의 비용 구조는 시험과 실무 모두에서 중요하다. Macie는 *
 
 > ⚠️ **함정**: Macie 비용은 GuardDuty·Inspector와 과금 모델이 다르다는 점을 기억해야 한다. GuardDuty는 분석한 이벤트량(Flow Logs/CloudTrail 이벤트 수), Inspector는 스캔한 리소스 수로 과금하지만, **Macie는 스캔한 데이터의 바이트 수**로 과금한다. 그래서 "수십 TB의 로그가 쌓인 S3 버킷에 Macie를 무필터로 켰다"는 시나리오는 비용 폭탄의 전형이다. 시험에서 "민감 데이터 스캔 비용을 통제하면서 위험 버킷을 식별하라"가 나오면 답은 "자동 민감 데이터 발견(표본 추출) 후 고위험 버킷만 정밀 스캔"이다.
 
+## 데이터 분류: 민감 데이터를 찾는 것에서 규칙을 강제하는 것까지
+
+Macie는 민감 데이터가 *어디에* 있는지 알려준다. **데이터 분류(data classification)**는 그것을 *어떻게 다룰지* 정한다. 네 단계로 나뉜다.
+
+| 단계 | 질문 | AWS 도구 |
+|---|---|---|
+| 체계 정의 | 어떤 등급이 있나? | Public, Internal, Confidential, Restricted 같은 짧은 목록 |
+| 발견 | 민감 데이터가 어디 있나? | Macie의 관리형·커스텀 데이터 식별자 |
+| 라벨 | 등급을 어떻게 기록하나? | `DataClassification=Confidential` 같은 리소스 태그·S3 객체 태그 |
+| 강제 | 등급별로 무엇이 허용되나? | 태그 조건을 쓰는 IAM·버킷 정책, SCP, KMS 기본 암호화, Block Public Access, AWS Config 규칙 |
+
+태그 자체는 아무것도 지키지 않는다. 정책이 태그를 읽을 때 비로소 통제가 된다. 예를 들어 `s3:ExistingObjectTag/DataClassification`이 `Confidential`인 객체의 읽기를 특정 역할로 제한하는 버킷 정책이나, 필수 태그가 없는 버킷을 표시하는 Config 규칙이 그렇다. 태그를 바꿀 수 있는 사람은 보호 수준도 바꿀 수 있으므로 태깅 권한도 제한한다. Macie finding을 EventBridge와 Lambda로 연결하면 라벨 부착을 자동화할 수 있다.
+
 ## Security Hub — 흩어진 finding을 한 언어로 모으는 법
 
 네 번째 도구는 앞의 셋과 성격이 다르다. Security Hub는 스스로 위협을 탐지하지 않는다. 대신 GuardDuty·Inspector·Macie·IAM Access Analyzer·Config, 그리고 Palo Alto·Splunk 같은 서드파티 도구가 각자 만든 finding을 **한 곳에 모으고, 한 언어로 통일하고, 보안 표준에 비춰 점수를 매긴다.** 클라우드 보안의 SIEM(Security Information and Event Management) 역할이다.
@@ -94,6 +107,28 @@ Security Hub의 두 번째 기능은 **보안 표준 자동 평가**다. finding
 
 Security Hub의 자동 대응은 보통 EventBridge를 통한다. Security Hub는 새 finding(또는 finding 상태 변화)을 EventBridge 이벤트로 발행하고, 규칙으로 매칭해 Lambda나 SSM Automation으로 대응을 자동화한다. AWS는 이 패턴을 위한 솔루션으로 **Automated Security Response on AWS**(구 SHARR)라는 사전 제작 Runbook 묶음을 제공한다 — "S3 퍼블릭 접근이 발견되면 자동으로 Block Public Access를 켠다", "노출된 보안 그룹 규칙을 자동으로 제거한다" 같은 표준 교정(remediation)을 버튼 하나로 건다. 시험에서 "finding을 사람이 일일이 처리하지 않고 자동 교정"이 나오면 이 EventBridge → SSM/Lambda 경로가 정답 골격이다.
 
+## 네트워크 보호: WAF, Shield, Network Firewall, DNS Firewall
+
+앞의 도구들은 **탐지**한다. 이 네 가지는 **차단**하며 각자 막는 지점이 다르다. 시험은 보통 어느 계층을 고를지를 묻는다.
+
+| 서비스 | 보호 대상 | 보는 것 | 대표 용도 |
+|---|---|---|---|
+| **AWS WAF** | CloudFront, ALB, API Gateway REST API, AppSync, Cognito 사용자 풀 등으로 오는 웹 요청 | HTTP(S) 요청 내용 | SQL 인젝션, XSS, 봇, 속도 제한 |
+| **AWS Shield** | 인터넷에 노출된 리소스의 DDoS 방어 | 트래픽 양과 패턴 | Standard는 자동·무료, Advanced는 추가 기능 |
+| **AWS Network Firewall** | 서브넷 간을 포함한 VPC 트래픽 | 상태 저장(stateful) 네트워크 트래픽과 IDS/IPS | 아웃바운드 필터링, 방화벽 엔드포인트를 거치는 트래픽 검사 |
+| **Route 53 Resolver DNS Firewall** | VPC에서 나가는 DNS 쿼리 | 도메인 이름만 | 악성·미승인 도메인 차단, DNS 터널링 탐지 |
+
+- **WAF**: 규칙은 **web ACL**에 담아 리소스에 연결한다(리소스당 web ACL 하나, CloudFront용은 us-east-1에 생성). AWS Managed Rules로 시작하고, 새 규칙은 **Count** 모드로 시험한 뒤 Block으로 바꾼다. **rate-based rule**은 소스별 요청 수를 제한한다. 로그는 CloudWatch Logs, S3, Data Firehose로 보낼 수 있다.
+- **Shield Advanced**는 DDoS 가시성, 애플리케이션 계층 자동 완화, 상태 기반 탐지, Shield Response Team 지원(Business 또는 Enterprise Support 필요), 공격으로 늘어난 확장 비용의 크레딧을 더한다. 보호 대상 리소스의 WAF 요금이 포함된다.
+- **Network Firewall**: 전용 서브넷에 **방화벽 엔드포인트**를 두고 트래픽이 지나가도록 **라우팅 테이블을 바꿔야** 한다. 경로를 안 바꾸면 방화벽을 만들어도 아무것도 검사하지 않는다. IP·포트·프로토콜로 거르는 보안 그룹·네트워크 ACL과는 다른 계층이다.
+- **DNS Firewall**: 규칙 그룹을 VPC에 연결하며 우선순위 숫자가 낮은 것부터 평가한다. 동작은 Allow, Block, Alert이고 차단 응답은 NODATA, NXDOMAIN, override 중에서 고른다. 기본값은 fail closed다. 이름만 거르므로 IP 주소로 직접 붙는 연결에는 영향이 없다.
+
+**Firewall Manager**는 WAF, Shield Advanced, 보안 그룹, Network Firewall, DNS Firewall 정책을 AWS Organizations 전반에 중앙에서 적용하며 새로 만든 리소스에도 적용한다.
+
+## AWS Security Agent: 출시 전의 보안 검토
+
+Inspector는 이미 있는 리소스에서 **알려진 CVE**를 찾는다. **AWS Security Agent**(현재 AWS 문서는 AWS Continuum의 일부로 소개한다)는 더 앞 단계에서 검토자처럼 일한다. 조직이 한 번 정의한 보안 요구사항에 비추어 **설계 문서**와 **코드**를 검토하고, **위협 모델**을 만들고, **온디맨드 침투 테스트**를 수행한다. GitHub·GitLab 같은 저장소에 연결해 pull request에 의견을 남길 수 있다. SOA-C03의 새 주제이므로 역할을 구분해 둔다. GuardDuty 같은 런타임 위협 탐지가 아니라 선제적인 애플리케이션 보안 검토다.
+
 ## 네 도구가 함께 돌아가는 그림
 
 정리하면 각 도구는 보는 층위가 다르고, Security Hub가 그것들을 하나로 꿴다.
@@ -117,13 +152,13 @@ Security Hub의 자동 대응은 보통 EventBridge를 통한다. Security Hub�
    - SNS 알림
 ```
 
-부차적이지만 시험에 나오는 두 가지를 덧붙인다. **Firewall Manager**는 Organizations 전반에 WAF·Shield Advanced·보안 그룹 정책을 중앙에서 강제하는 도구다 — 신규 ALB가 생기면 자동으로 표준 WAF 규칙을 붙이는 식이다. **WAF**는 L7(HTTP) 방화벽으로 SQL Injection·XSS·봇을 막고, **Shield**는 DDoS 방어로 Standard(무료, L3/L4 자동)와 Advanced(유료, 정교한 L7 방어 + 24/7 대응팀)로 나뉜다. GuardDuty가 "이미 들어온 위협"을 탐지한다면 WAF·Shield는 "들어오기 전에 막는" 경계 방어라는 점에서 층위가 다르다.
-
 ## 정리
 
 네 도구를 한 문장으로 외운다 — **GuardDuty는 행동(위협)을, Inspector는 소프트웨어(취약점)를, Macie는 데이터(민감 정보)를 보고, Security Hub는 이 셋을 ASFF로 모아 표준에 비춘다.** 그리고 모든 자동 대응은 "보안 도구 → EventBridge → Lambda/SSM Automation"이라는 같은 골격을 탄다.
 
 각 도구의 동작 원리를 기억하면 함정을 피할 수 있다. GuardDuty는 에이전트 없이 AWS 내부 메타데이터 스트림을 보지만 Runtime Monitoring만은 에이전트가 필요하고, 외부 DNS를 쓰면 사각지대가 생긴다. Inspector v2는 SSM Agent에 올라타 CVE를 지속 대조하므로 새 CVE 공개 시 과거 리소스가 다시 finding을 띄울 수 있다. Macie는 데이터량으로 과금하므로 무필터 전체 스캔은 비용 폭탄이고, 표본 기반 자동 발견으로 위험 버킷부터 좁혀야 한다. Security Hub는 스스로 탐지하지 않고 모으고 표준화할 뿐이며, 표준 평가는 Config Rule로 구현되어 Config가 전제다.
+
+탐지 다음의 두 가지로 마무리한다. 정책이 작동하도록 데이터를 **분류**하고, 알맞은 계층에서 **차단**한다. HTTP 요청은 WAF, DDoS는 Shield, VPC 트래픽은 Network Firewall, 도메인 이름은 DNS Firewall이다.
 
 다음 글에선 이번 주에 다룬 보안·암호화 도구 전체를 시나리오로 묶어 복습한다. KMS의 키 관리부터 네 도구의 탐지 분담까지, 실제 시험에서 어떤 키워드가 어떤 답을 가리키는지를 문제로 굳힌다.
 
@@ -144,23 +179,23 @@ D) GuardDuty를 켜면 DNS Logs 분석으로 `CryptoCurrency:EC2/BitcoinTool.B!D
 
 ---
 
-**문제 2.** 새로운 CVE가 어제 NVD에 공개됐다. 일주일 전 Inspector v2로 스캔해 "깨끗함" 판정을 받은 ECR 이미지에서 오늘 갑자기 Critical finding이 떴다. 이 동작에 대한 올바른 해석은?
+**문제 2.** ALB 뒤의 공개 웹 애플리케이션에 소수의 IP 주소에서 분당 수천 건의 로그인 요청이 들어와 암호 추측을 시도한다. 애플리케이션 코드를 바꾸지 않고 제한하려면?
 
-A) Inspector v2는 지속(continuous) 스캔이라, 새 CVE가 공개되면 기존 리소스를 자동 재평가한다 — 정상 동작이다
-B) 이미지를 다시 푸시해야 스캔이 갱신된다
-C) 누군가 이미지를 변조했다는 신호다
-D) Inspector 오작동이므로 finding을 무시한다
+A) GuardDuty를 켜고 해당 주소를 차단할 때까지 기다린다
+B) 공격 IP를 차단하는 DNS Firewall 규칙 그룹을 추가한다
+C) ALB에 WAF rate-based rule을 적용한다
+D) ALB 뒤 인스턴스에 Inspector 스캔을 실행한다
 
-**정답: A**
+**정답: C**
 
-해설: Inspector v2의 핵심 특성이 지속 스캔이다. 한 번 스캔으로 끝나지 않고, 새 CVE가 NVD/벤더 권고에 추가되면 이미 스캔했던 EC2·ECR·Lambda를 자동으로 재평가한다. 따라서 어제까지 깨끗하던 이미지가 오늘 새 CVE 때문에 finding을 띄우는 것은 버그가 아니라 의도된 동작이다. Log4Shell(CVE-2021-44228) 사태 때 이 지속 스캔이 "우리 환경 어디에 취약 버전이 있나"를 자동 목록화해 가치를 증명했다.
+해설: WAF의 rate-based rule은 소스별 요청 수를 세어 한도를 넘는 요청을 차단하며, 로그인 경로로 범위를 좁힐 수 있다. 임계값은 Count 모드로 먼저 정한다. GuardDuty는 탐지할 뿐 요청을 차단하지 않는다. DNS Firewall은 아웃바운드 DNS 쿼리를 도메인 이름으로 거르며, 인바운드 요청을 IP로 막지 않는다. Inspector는 소프트웨어 취약점을 본다.
 
 ---
 
 **문제 3.** 데이터 분석팀이 운영하는 80TB 규모 S3 데이터 레이크에서 신용카드 번호 노출 위험이 있는 버킷을 찾되, 스캔 비용을 통제해야 한다. 가장 적절한 접근은?
 
 A) Inspector로 S3 객체를 스캔한다
-B) Macie로 80TB 전체를 한 번에 정밀 스캔한다
+B) Macie 정밀 분류 작업 하나로 80TB 전체를 한 번에 스캔한 뒤, 모든 finding을 사람이 일일이 검토해 조치할 대상을 정한다
 C) GuardDuty로 S3 버킷을 스캔한다
 D) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 스캔한다
 
@@ -170,23 +205,23 @@ D) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 �
 
 ---
 
-**문제 4.** 회사는 GuardDuty, Inspector, Macie, IAM Access Analyzer, 그리고 서드파티 Palo Alto 도구의 finding을 한 대시보드에서 동일한 형식으로 보고, 동시에 계정이 CIS·PCI-DSS 표준을 충족하는지 자동 채점하려 한다. 어떤 서비스인가?
+**문제 4.** 회사가 Public, Internal, Confidential 분류 등급을 정의했다. 다른 역할이 버킷의 나머지를 읽을 수 있더라도, Confidential로 분류된 S3 객체는 재무 역할만 읽을 수 있어야 한다. 이를 강제하는 방법은?
 
-A) Security Hub — ASFF로 모든 finding을 정규화 통합하고, 보안 표준을 자동 평가한다
-B) CloudWatch Dashboard
-C) AWS Config 단독
-D) Audit Manager
+A) 객체에 태그를 붙이고 버킷 정책으로 다른 역할의 읽기를 거부한다
+B) 매일 Macie 자동 발견을 실행해 민감 객체의 무단 읽기를 차단한다
+C) 객체 파일명에 분류 등급을 넣고 모든 팀에 규칙을 문서로 공지한다
+D) S3 서버 액세스 로깅을 켜고 무단 읽기를 매주 검토한다
 
 **정답: A**
 
-해설: Security Hub는 스스로 위협을 탐지하지 않고, 여러 도구의 finding을 ASFF(AWS Security Finding Format) 표준 JSON 스키마로 정규화해 한 화면에 모은다. 동시에 FSBP·CIS·PCI-DSS·NIST 800-53 같은 보안 표준을 Config Rule 기반으로 자동 채점한다. 따라서 "통합 + 표준 평가"라는 두 요구를 한 번에 만족하는 유일한 서비스다. Config는 구성 준수를 보지만 멀티 도구 finding 통합 허브는 아니고, Audit Manager는 감사 증거 수집용이다.
+해설: 태그는 정책이 평가할 때 통제가 되며, 여기서는 `s3:ExistingObjectTag` 조건 키를 쓴다. 객체 태그를 바꿀 수 있는 주체도 제한해야 보호가 해제되지 않는다. Macie는 민감 데이터를 발견해 보고할 뿐 접근을 차단하지 않는다. 파일명 규칙과 로그 검토는 사람에게 의존하고 사후에야 동작한다.
 
 ---
 
 **문제 5.** GuardDuty가 severity 8.5의 침해 의심 인스턴스를 탐지했다. 사람 개입 없이 해당 인스턴스를 즉시 격리 보안 그룹으로 교체하는 자동 대응을 구성하려 한다. 표준 흐름은?
 
 A) Lambda가 1분마다 GuardDuty를 폴링해 finding을 확인한다
-B) GuardDuty Finding → EventBridge Rule(severity 7.0 이상 필터) → SSM Automation Runbook `AWS-IsolateEC2InstanceFromGuardDutyFinding`(또는 Lambda)이 격리 SG로 교체
+B) Finding → EventBridge Rule → Automation/Lambda가 SG 교체
 C) Config Rule이 인스턴스를 자동 종료한다
 D) Inspector가 인스턴스를 패치한다
 
@@ -196,22 +231,22 @@ D) Inspector가 인스턴스를 패치한다
 
 ---
 
-**문제 6.** 보안팀이 Inspector 설정을 검토하다 "별도 에이전트를 설치하고 평가 템플릿을 만들어 수동으로 스캔을 실행한다"는 옛 문서를 발견했다. 현재 시험·실무 기준으로 올바른 설명은?
+**문제 6.** 보안팀은 VPC의 인스턴스가 DNS 터널링에 쓰이는 도메인을 포함해 알려진 악성 도메인 목록을 조회하지 못하게 하려 한다. 가장 적합한 서비스는?
 
-A) 그 방식이 현재 표준이므로 그대로 따른다
-B) 그것은 구버전 Inspector(v1, classic) 방식이다. 현재 표준인 Inspector v2는 SSM Agent에 올라타 별도 설치 없이 EC2·ECR·Lambda를 지속 스캔한다
-C) Inspector는 항상 에이전트가 필요 없었다
-D) Inspector v2는 EC2만 스캔한다
+A) 악성 도메인 이름을 하나씩 나열한 보안 그룹 아웃바운드 규칙
+B) VPC에 연결한 Route 53 Resolver DNS Firewall 규칙 그룹
+C) NAT 게이트웨이에 연결한 AWS WAF web ACL
+D) 모든 서브넷에서 UDP 53 포트를 거부하는 네트워크 ACL 규칙
 
 **정답: B**
 
-해설: 구버전 Inspector(v1, classic)는 사용자가 전용 에이전트를 설치하고 평가 템플릿을 만들어 수동 실행하는 방식이었다. 현재 표준인 Inspector v2는 이미 설치된 SSM Agent의 Inventory에 올라타 별도 설치 없이 동작하고, EC2뿐 아니라 ECR 이미지와 Lambda 함수까지 지속(continuous) 스캔한다. "에이전트 별도 설치 + 수동 실행"이라는 설명은 v1을 가리키는 함정 신호다. 단 v2도 EC2 패키지 수집에는 SSM Agent가 전제이므로, SSM에 등록 안 된 인스턴스는 스캔되지 않는다.
+해설: DNS Firewall은 Route 53 VPC Resolver를 거치는 쿼리를 도메인 이름으로 거른다. AWS 관리형·커스텀 도메인 목록을 지원하고 Advanced 보호는 터널링과 생성 도메인을 탐지한다. 보안 그룹에는 도메인 이름도 거부 규칙도 넣을 수 없다. WAF는 NAT 게이트웨이에 연결할 수 없고 웹 요청을 검사한다. 네트워크 ACL은 Amazon 제공 DNS 리졸버로 가는 트래픽을 거르지 않으며 도메인을 구분할 수도 없다. 우회를 막으려면 다른 DNS 리졸버로 가는 경로도 차단한다.
 
 ---
 
 **문제 7.** Security Hub에서 CIS AWS Foundations Benchmark 표준을 활성화했는데, 표준 점검 결과가 전혀 채워지지 않는다. 가장 가능성 높은 전제 조건 누락은?
 
-A) GuardDuty가 비활성화되어 있다
+A) Amazon GuardDuty가 비활성화되어 있다. GuardDuty가 먼저 위협 finding을 전달해야 Security Hub가 어떤 보안 표준이든 평가할 수 있다
 B) WAF 규칙이 없다
 C) Macie가 비활성화되어 있다
 D) AWS Config가 비활성화되어 있다 — Security Hub의 보안 표준 점검은 내부적으로 Config Rule로 구현되므로 Config가 전제 조건이다

@@ -1,6 +1,6 @@
-# Day 5 - Week 4 복습: CloudTrail·Config·감사 스택 종합
+# Day 5 - Week 4 복습: CloudTrail·Config·로드 밸런서 증거 종합
 
-Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch가 "지금 무슨 일이 일어나고 있는가"를 실시간으로 보여준다면, 이번 주의 도구들은 "과거에 누가 무엇을 했고, 지금 상태가 규정을 준수하며, 그 증거를 외부 감사관에게 어떻게 제출하는가"라는 사후적·규범적 질문을 다룬다. 보안 사고 대응과 컴플라이언스는 실시간 탐지만큼이나 사후 추적과 증거 체계가 중요하다. 오늘은 CloudTrail, CloudTrail Lake, AWS Config, Audit Manager가 어떤 계층을 이루는지 재조명하고, 출제 시나리오 10개로 마무리한다.
+Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch가 "지금 무슨 일이 일어나고 있는가"를 실시간으로 보여준다면, 이번 주의 도구들은 "과거에 누가 무엇을 했고, 지금 상태가 규정을 준수하며, 그 증거를 외부 감사관에게 어떻게 제출하는가"라는 사후적·규범적 질문을 다룬다. 보안 사고 대응과 컴플라이언스는 실시간 탐지만큼이나 사후 추적과 증거 체계가 중요하다. Day 4는 트래픽 쪽의 세 번째 기록을 더했다. 로드 밸런서가 아는 대상 상태, 오류, 개별 요청이다. 오늘은 CloudTrail, CloudTrail Lake, AWS Config가 어떤 계층을 이루는지 재조명하고 ELB 장애 진단을 그 옆에 놓은 뒤, 출제 시나리오 10개로 마무리한다.
 
 ## Week 4 핵심 개념 연결 지도
 
@@ -39,16 +39,15 @@ Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch�
         │
         ▼
 [Conformance Pack]  ─→  여러 Rule 묶음 (HIPAA/PCI/NIST 기반)
-        │              → Organization 전체 배포
-        ▼
-[AWS Audit Manager]  ─→  Framework → Control → Data Source → Assessment
-                         → 자동 증거 수집 (Config/CloudTrail/Security Hub)
-                         → PDF/CSV 보고서 출력
+                       → Organization 전체 배포
+
+[트래픽 쪽: Elastic Load Balancing]
+[대상 상태 확인]        ─→  healthy / unhealthy + 사유 코드
+[CloudWatch 지표]       ─→  HTTPCode_ELB_* 와 HTTPCode_Target_*, TargetResponseTime
+[액세스 로그 → S3]      ─→  대상, 상태 코드, 처리 시간 → Athena
 ```
 
-![CloudTrail은 누가 했는지, Config는 무엇이 바뀌었는지를 기록하고 Audit Manager가 둘의 증거를 모으는 구조](/diagrams/soa-c02-w4-audit-stack.svg)
-
-> 💡 **관련 이론**: 이 스택의 설계는 보안 공학의 **심층 방어(Defense in Depth)** 원칙과 **감사 추적(Audit Trail)** 이론을 구현한다. NIST SP 800-92 "Guide to Computer Security Log Management"는 "누가 무엇을 언제 했는지 항상 재구성 가능해야 한다(accountability)"를 핵심 원칙으로 제시한다. CloudTrail이 이 accountability를 위한 원본 데이터를, Log File Validation이 tamper-evidence를, Config가 상태 추적을, Audit Manager가 컴플라이언스 보고를 담당하는 계층 구조다.
+> 💡 **관련 이론**: 이 스택의 설계는 보안 공학의 **심층 방어(Defense in Depth)** 원칙과 **감사 추적(Audit Trail)** 이론을 구현한다. NIST SP 800-92 "Guide to Computer Security Log Management"는 "누가 무엇을 언제 했는지 항상 재구성 가능해야 한다(accountability)"를 핵심 원칙으로 제시한다. CloudTrail이 이 accountability를 위한 원본 데이터를, Log File Validation이 tamper-evidence를, Config가 상태 추적을, Conformance Pack이 여러 계정에 적용할 규정 준수 규칙 묶음을 담당하는 계층 구조다.
 
 ## 핵심 비교표
 
@@ -63,6 +62,8 @@ Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch�
 | 비용 | Management 무료, Data $0.10/100K | CI당 $0.003 + Rule $0.001 |
 | 알람 연동 | EventBridge 패턴 매칭 → SNS/Lambda | Rule 평가 → SNS 또는 Auto Remediation |
 | 변조 감지 | Log File Validation (SHA-256) | 변조 감지 기능 없음 |
+
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능). CloudTrail 자체와 Trail, Insights는 영향을 받지 않는다.
 
 **CloudTrail Lake vs S3 Trail + Athena**
 
@@ -88,18 +89,16 @@ CloudTrail Lake의 컬럼형 저장소 설계는 OLAP(Online Analytical Processi
 
 Configuration change 트리거는 AWS Config가 CloudTrail 이벤트를 소비해서 리소스 변경을 감지하고 CI(Configuration Item)를 생성한 직후 Rule을 평가한다. 따라서 CloudTrail이 정상 동작하지 않으면 Config Rule의 configuration change 트리거도 지연된다. Periodic 트리거는 이 의존성이 없어 Config 서비스 내부 스케줄러로 동작한다. 외부 시스템 상태(Credential report, IAM 사용자 목록)를 기반으로 하는 Rule은 "설정 변경"이 없어도 점검이 필요해 Periodic이 맞다.
 
-**Audit Manager vs Config vs Trusted Advisor**
+**ELB: 어떤 질문에 어떤 증거가 답하는가 (Day 4)**
 
-| 항목 | AWS Config | AWS Audit Manager | AWS Trusted Advisor |
-|------|-----------|-------------------|---------------------|
-| 주요 역할 | 리소스 상태 평가·Rule 위반 감지 | 컴플라이언스 증거 수집·보고서 자동화 | AWS 모범 사례 권고 |
-| 출력물 | Rule 평가 결과, NON_COMPLIANT 목록 | PDF/CSV 감사 보고서, Control별 증거 | 점검 결과, 권고사항 |
-| Framework 개념 | Conformance Pack(유사) | 핵심 (HIPAA, PCI-DSS, SOC 2 등) | 없음 |
-| 감사관 지원 | 없음 | 감사관 계정 초대·검토 워크플로우 | 없음 |
-| 자동 교정 | Auto Remediation O | 없음 (보고서만) | 없음 |
-| 비용 | CI + Rule 별도 과금 | Assessment당 과금 | Business Support+ 이상 플랜에 포함(전체 점검) |
+| 질문 | 볼 곳 | 기억할 점 |
+|------|------|------|
+| 로드 밸런서는 어떤 대상을 살아 있다고 보며, 아니라면 왜인가 | `describe-target-health` | `Target.Timeout`(네트워크·과부하), `Target.ResponseCodeMismatch`(성공 코드 불일치), `Target.NotInUse`(리스너에 미연결) |
+| 오류를 만든 쪽은 누구인가 | `HTTPCode_ELB_5XX_Count`와 `HTTPCode_Target_5XX_Count` | ELB 쪽이면 502 잘못된 응답·연결 리셋, 503 등록 대상 없음, 504 시간 초과 |
+| 어떤 요청이 어떤 대상에서 얼마나 걸렸나 | S3의 ALB 액세스 로그(기본 꺼짐, SSE-S3만, 같은 리전) | `target_processing_time`, `elb_status_code`, `target_status_code` |
+| 고장 난 인스턴스가 왜 교체되지 않나 | Auto Scaling의 상태 확인 유형 | ELB 상태 확인을 켜고 유예 시간을 설정 |
 
-Audit Manager가 자동화하는 "지속적 컴플라이언스(Continuous Compliance)" 개념은 NIST SP 800-137 "Information Security Continuous Monitoring"에서 이론적 기반을 가진다. 연 1회 점검식 감사(snapshot audit)에서 상시 증거 수집(continuous evidence collection)으로의 전환이 핵심이다. PCI-DSS v4.0(2022년 출시)은 연속 모니터링을 명시적으로 권고하는 방향으로 바뀌었고, Audit Manager의 Assessment 상시 실행이 이 요구사항을 충족하는 표준 구현이다.
+대상 그룹의 모든 대상이 비정상이면 로드 밸런서는 **fail open**으로 동작해 전체 대상에 계속 요청을 보낸다. 그래서 `UnHealthyHostCount` 알람이 유일한 경고일 수 있다.
 
 ![같은 보안 그룹 변경에 대해 CloudTrail 은 누가 어떤 API 를 호출했는지, Config 는 변경 전후 상태와 규정 준수 여부를 알려 주는 차이](/diagrams/soa-c02-w4-ct-vs-config.svg)
 
@@ -111,7 +110,6 @@ Audit Manager가 자동화하는 "지속적 컴플라이언스(Continuous Compli
 | 리소스 상태 추적 | AWS Config | Asset Inventory | Azure Resource Graph |
 | SQL 감사 분석 | CloudTrail Lake | BigQuery Audit | Log Analytics |
 | 컴플라이언스 평가 | Config Rules | Security Command Center | Azure Policy |
-| 감사 보고서 자동화 | Audit Manager | Compliance Reports Manager | Microsoft Purview Compliance Manager |
 | Organization 감사 | Organization Trail | Org-level Audit Logs | Management Group 정책 |
 | 이상 감지 | CloudTrail Insights | Security Command Center AI | Microsoft Sentinel |
 
@@ -176,10 +174,10 @@ D) GuardDuty S3 Protection을 켜면 의심스러운 데이터 접근을 Finding
 A) CloudTrail 로그를 CloudWatch Logs로 보낸 뒤 `{ $.userIdentity.type = "Root" }` Metric Filter + CloudWatch Alarm으로 SNS 발송
 B) EventBridge Rule (CloudTrail 이벤트 패턴 `userIdentity.type = Root`) → SNS + Lambda(Slack)
 C) Config Rule `root-account-mfa-enabled`로 Root 사용을 평가하고 NON_COMPLIANT 시 SNS로 알림
-D) Audit Manager의 Root 접근 Control을 Assessment에 추가해 로그인 발생을 증거로 수집·통보
+D) IAM 자격 증명 보고서에서 Root 사용자의 마지막 활동을 하루 한 번 확인해 보안팀에 메일 발송
 
 **정답: B**
-해설: CloudTrail은 모든 API 호출(콘솔 로그인 포함)을 EventBridge default bus로 자동 전달한다. EventBridge Rule에서 `userIdentity.type = Root` 패턴을 매칭하면 Root 로그인만 필터링된다. SNS와 Lambda(Slack webhook 호출)를 Target으로 지정하면 실시간 다채널 알림이 가능하다. A의 Metric Filter 경로도 동작은 하지만 CloudTrail→CloudWatch Logs 전송·Metric Filter·Alarm을 거쳐 지연이 크고 Slack 다채널 연동이 번거로워, 이벤트 패턴을 직접 매칭하는 EventBridge가 실시간 다채널 대응의 표준이다. Config Rule은 리소스 상태를 평가하는 도구이고 Audit Manager는 증거 수집·보고용이라 실시간 이벤트 대응에 부적합하다.
+해설: CloudTrail은 모든 API 호출(콘솔 로그인 포함)을 EventBridge default bus로 자동 전달한다. EventBridge Rule에서 `userIdentity.type = Root` 패턴을 매칭하면 Root 로그인만 필터링된다. SNS와 Lambda(Slack webhook 호출)를 Target으로 지정하면 실시간 다채널 알림이 가능하다. A의 Metric Filter 경로도 동작은 하지만 CloudTrail→CloudWatch Logs 전송·Metric Filter·Alarm을 거쳐 지연이 크고 Slack 다채널 연동이 번거로워, 이벤트 패턴을 직접 매칭하는 EventBridge가 실시간 다채널 대응의 표준이다. Config Rule은 리소스 상태를 평가하는 도구이고 하루 한 번 보는 자격 증명 보고서는 실시간이 아니라 부적합하다.
 
 ---
 
@@ -195,7 +193,7 @@ D) GuardDuty S3 Threat Detection으로 퍼블릭 노출을 Finding으로 만들�
 
 ---
 
-**문제 4.** 외부 감사를 위해 1년치 CloudTrail 데이터를 SQL로 분석해야 한다. 가장 적합한 도구는?
+**문제 4.** 이미 CloudTrail Lake를 사용 중인 회사가 외부 감사를 위해 1년치 CloudTrail 데이터를 SQL로 분석해야 한다. 가장 적합한 도구는?
 
 A) Event History를 콘솔에서 필터링 — 변경 불가한 90일 이벤트를 CSV로 내보내 외부 SQL 도구로 1년치 분석
 B) S3 Trail 없이 Athena만 단독으로 띄워 CloudTrail Event History를 직접 테이블로 쿼리
@@ -212,22 +210,22 @@ D) CloudTrail Lake — 콘솔에서 직접 SQL 쿼리, 7년 보존, ETL 불필�
 A) Config Rule `ec2-instance-no-public-ip`로 신규 인스턴스를 평가해 비정상 생성을 NON_COMPLIANT로 표시
 B) CloudTrail Insights (ApiCallRateInsight — 7일 baseline 학습 후 spike 감지)
 C) CloudTrail 로그를 CloudWatch Logs로 보내 Logs Insights `stats count(*) by bin(5m)` 쿼리로 RunInstances 급증을 주기적으로 집계
-D) Audit Manager의 EC2 Control로 RunInstances 호출을 증거로 수집해 호출량 이상을 보고서로 식별
+D) 월간 Trusted Advisor 보고서의 서비스 한도 점검을 검토해 비정상적인 인스턴스 생성을 식별
 
 **정답: B**
 해설: CloudTrail Insights는 정확히 이 시나리오를 위해 설계됐다. ApiCallRateInsight가 특정 API(`RunInstances`)의 호출량을 7일 baseline 대비 통계적으로 유의미하게 높아지면 Insight 이벤트를 생성한다. Config Rule은 리소스 상태를 평가하지 호출량 spike를 탐지하지 않는다. 단, 7일 학습 기간이 필요하고 이 기간 동안은 의미 있는 탐지가 안 된다는 점을 인지해야 한다.
 
 ---
 
-**문제 6.** 회사가 HIPAA 컴플라이언스 증거를 외부 감사관에게 제출해야 한다. 가장 효율적인 도구는?
+**문제 6.** ALB 뒤의 Auto Scaling 그룹에서 웹 프로세스가 죽은 인스턴스가 계속 남아 있다. 대상 그룹은 이들을 unhealthy로 표시한다. 운영자는 무엇을 바꿔야 하는가?
 
-A) CloudTrail Lake에서 HIPAA 관련 API 호출을 SQL로 추출해 엑셀로 변환한 뒤 감사 증빙으로 제출
-B) Trusted Advisor의 보안 점검 결과와 Security Hub 점수를 캡처해 컴플라이언스 증거로 묶어 제출
-C) Audit Manager의 사전 제공 HIPAA Framework로 Assessment 실행 → 자동 증거 수집 → PDF/CSV 보고서
-D) Config Aggregator의 HIPAA 관련 Rule 평가 결과를 CSV로 내보내 Control별로 수동 매핑·정리
+A) 대상 그룹의 정상 임계값을 낮춰 죽은 인스턴스가 더 빨리 서비스에 복귀하게 만든다  
+B) ALB 액세스 로그를 켜서 Auto Scaling이 실패한 요청을 읽고 인스턴스를 교체하게 한다  
+C) 그룹의 상태 확인 유형에 ELB를 포함하고, 유예 시간을 기동 시간보다 길게 설정한다  
+D) unhealthy 대상을 NON_COMPLIANT로 표시해 로드 밸런서를 중지하는 Config Rule을 만든다  
 
-**정답: C**
-해설: Audit Manager의 핵심 사용 사례다. HIPAA Framework를 선택해 Assessment를 활성화하면 Config Rule 결과, CloudTrail API 호출, Security Hub Finding을 각 Control에 자동으로 매핑해 수집한다. 감사 시점에 "보고서 생성" 버튼 클릭만으로 증거가 정리된 PDF/CSV가 나온다. 이 접근이 "지속적 컴플라이언스"의 구현이다.
+**정답: C**  
+해설: Auto Scaling 그룹은 기본적으로 EC2 상태 확인만 보는데, 애플리케이션만 죽으면 이 검사는 계속 정상이다. ELB 상태 확인을 켜면 그룹이 해당 인스턴스를 교체하고, 유예 시간은 부팅 중인 새 인스턴스가 종료되지 않게 한다. 임계값은 판정 속도만 바꾸고, 액세스 로그는 사람과 쿼리가 읽는 것이며, Config는 대상 상태를 추적하지 않는다.
 
 ---
 
@@ -255,15 +253,15 @@ D) Config 콘솔의 Remediation Execution Status 확인 → AutomationAssumeRole
 
 ---
 
-**문제 9.** Microsoft Windows BYOL 라이선스 200코어 한도를 초과하면 자동으로 EC2 시작을 차단하려 한다. 어떤 도구가 필요한가?
+**문제 9.** 사용자가 간헐적으로 오류를 겪는다. `HTTPCode_ELB_5XX_Count`는 오르는데 `HTTPCode_Target_5XX_Count`는 그대로다. 어떤 대상과 URL이 관련됐는지 알아야 한다. 무엇을 써야 하는가?
 
-A) Config Rule로 실행 중인 Windows 인스턴스의 vCPU 합계를 주기적으로 평가해 200코어 초과 시 NON_COMPLIANT로 차단
-B) License Manager Configuration + LicenseCountHardLimit = true + AMI 연결
-C) Trusted Advisor의 라이선스 점검으로 코어 사용량을 모니터링하고 한도 근접 시 권고로 알림
-D) Service Quotas에 Windows 코어 쿼터를 200으로 설정해 초과 RunInstances를 거부
+A) 오류가 난 시간대의 Elastic Load Balancing API에 대한 CloudTrail 관리 이벤트를 조회한다  
+B) S3에 전달된 ALB 액세스 로그를 Athena로 상태 코드, 대상, 처리 시간별로 조회한다  
+C) 오류가 발생한 시간의 대상 그룹 리소스 타임라인을 AWS Config에서 확인한다  
+D) 모든 인스턴스의 EC2 세부 모니터링 지표를 1분 해상도로 켜서 서로 비교한다  
 
-**정답: B**
-해설: License Manager의 정확한 사용 사례다. License Configuration을 만들 때 `--license-count-hard-limit` 플래그를 켜면, 해당 AMI로 EC2를 시작할 때 라이선스 카운트가 한도에 도달하면 RunInstances 자체가 실패한다. Hard Limit이 false면 초과 시 알림만 보내고 시작은 허용된다. Config Rule은 이 차단 기능이 없다.
+**정답: B**  
+해설: 두 지표의 차이는 오류를 로드 밸런서가 만들었다는 뜻이며, 개별 요청의 대상, `elb_status_code`, `target_status_code`, 처리 시간은 액세스 로그에만 있다. CloudTrail은 API 호출을 기록할 뿐 사용자 요청은 아니고, Config는 구성 변화만 보여주며, 인스턴스 지표에는 URL이나 상태 코드가 없다. 액세스 로그는 기본적으로 꺼져 있으니 다음 사고 전에 켜 둔다.
 
 ---
 
@@ -289,4 +287,4 @@ Week 5는 CloudWatch와 CloudTrail이 "무슨 일이 일어나고 있나"와 "�
 - Day 4: Parameter Store(SecureString/KMS), Session Manager(VPN 없는 SSH 대체), Automation Runbook
 - Day 5: Week 5 복습 + 시나리오 10문제
 
-SSM은 SOA-C02에서 CloudWatch와 함께 단일 출제 비중 1위급 서비스다. Auto Remediation, Patch Manager, Run Command, Parameter Store는 시험 단골 시나리오다. CloudTrail의 Auto Remediation Runbook, Config의 Remediation Execution, CloudWatch Alarm의 EC2 Action이 모두 SSM과 연결되므로, Week 5가 끝나면 Week 3-5가 하나의 완성된 운영 자동화 루프로 연결된다.
+SSM은 SOA-C03에서 CloudWatch와 함께 단일 출제 비중 1위급 서비스다. Auto Remediation, Patch Manager, Run Command, Parameter Store는 시험 단골 시나리오다. CloudTrail의 Auto Remediation Runbook, Config의 Remediation Execution, CloudWatch Alarm의 EC2 Action이 모두 SSM과 연결되므로, Week 5가 끝나면 Week 3-5가 하나의 완성된 운영 자동화 루프로 연결된다.

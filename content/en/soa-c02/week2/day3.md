@@ -155,7 +155,7 @@ parse @message /user_id=(?<userId>[0-9a-f-]+)/
 
 Identify bots, scrapers, over-usage. EMF metadata fields with user_id make this query instantly effective.
 
-### 9. RDS Performance Insights style — slow query detection
+### 9. RDS slow query log analysis — slow query detection
 
 ```sql
 filter @message like /Query_time/
@@ -363,7 +363,7 @@ C) AWS Compute Optimizer (requires 14+ days data)
 D) Both A and C standard methods
 
 **Answer: D**
-Explanation: Insights immediate analysis via A. AWS Compute Optimizer learns 14+ days, auto-recommends. Both standard; company maturity determines choice. Compute Optimizer frequent SOA-C02 topic (managed cost optimization service).
+Explanation: Insights immediate analysis via A. AWS Compute Optimizer learns 14+ days, auto-recommends. Both standard; company maturity determines choice. Compute Optimizer frequent SOA-C03 topic (managed cost optimization service).
 
 ---
 

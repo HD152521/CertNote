@@ -2,7 +2,7 @@
 
 새벽 3시 12분, 휴대폰이 진동한다. PagerDuty 알람: "us-east-1 API Gateway 5xx 비율 30% 초과, duration 4m." 콘솔에 들어가 리전 셀렉터를 펼친다. us-east-1만 빨갛고 ap-northeast-2는 멀쩡하다. 그런데 우리 회사 서비스 사용자는 99%가 한국에 있다. 왜 미국 리전 장애가 우리 알람을 울렸을까. 답을 찾으려면 우리 인프라의 어느 컴포넌트가 어느 리전에 묶여 있는지, 그리고 콘솔 우측 상단에 "Global"이라고 적혀 있는 IAM·Route 53·CloudFront가 실제로는 어디서 동작하는지를 알아야 한다.
 
-운영자(Operator)의 시험인 SOA-C02는 "어느 서비스가 무엇이다"보다 "장애가 났을 때 어디를 봐야 하느냐", "변경이 잘못됐을 때 어떻게 되돌리느냐", "비용이 튀었을 때 어디부터 파느냐"를 묻는다. 그 출발점이 AWS 인프라 지도와 공동 책임 모델이다. 이 두 그림이 머릿속에 정확히 박혀 있어야, CloudWatch·CloudTrail·Config·Health Dashboard를 어떤 순서로 뒤져야 할지 감이 잡힌다. 12주 동안 같은 사고 흐름을 반복할 것이다. 오늘이 그 첫 그림이다.
+운영자(Operator)의 시험인 SOA-C03는 "어느 서비스가 무엇이다"보다 "장애가 났을 때 어디를 봐야 하느냐", "변경이 잘못됐을 때 어떻게 되돌리느냐", "비용이 튀었을 때 어디부터 파느냐"를 묻는다. 그 출발점이 AWS 인프라 지도와 공동 책임 모델이다. 이 두 그림이 머릿속에 정확히 박혀 있어야, CloudWatch·CloudTrail·Config·Health Dashboard를 어떤 순서로 뒤져야 할지 감이 잡힌다. 12주 동안 같은 사고 흐름을 반복할 것이다. 오늘이 그 첫 그림이다.
 
 ## 리전: 데이터 주권·가격·서비스 출시 일정이 갈리는 단위
 
@@ -20,7 +20,7 @@
 
 2021년 12월 7일 us-east-1 장애. AWS 내부 네트워크 자동 스케일링 시스템이 폭주하면서 us-east-1 컨트롤 플레인(EC2 API, STS, IAM 콘솔, Cognito, Connect)이 9시간 가까이 마비됐다. 흥미로운 점은 **다른 리전의 EC2 인스턴스는 잘 돌아갔는데도** Netflix, Disney+, Slack, Robinhood, Ring(아마존 자회사 IoT)이 다 같이 죽었다는 것이다. 이유는 세 가지. 첫째, **STS의 글로벌 엔드포인트(sts.amazonaws.com)는 사실 us-east-1을 호출하는 alias**였다(현재는 region별 엔드포인트로 강제 가능하지만 SDK 기본값은 여전히 글로벌). 둘째, IAM 콘솔과 Route 53 컨트롤 플레인이 us-east-1에 있어 다른 리전 운영자도 "콘솔에 로그인 못 함"을 겪었다. 셋째, 많은 회사의 CI/CD 파이프라인이 us-east-1 ECR을 caching 없이 호출하고 있었다. [AWS 공식 회고](https://aws.amazon.com/message/12721/). 운영자 교훈: **글로벌 서비스라 적혀 있어도 internal에선 특정 리전에 묶여 있을 수 있다**. 이걸 모르고 "글로벌이니까 안전하겠지"라고 가정하면 사고 난다.
 
-IAM, Route 53(public hosted zone), CloudFront, WAF(CloudFront 연결분), Organizations, AWS Account 자체는 "Global"이라고 표시되지만 내부적으로 컨트롤 플레인은 us-east-1에 있고, edge 또는 region별 데이터 플레인이 그 데이터를 캐시·복제하는 구조다. 즉 us-east-1이 죽으면 신규 IAM 사용자 생성·정책 변경·Route 53 레코드 변경 같은 **write 작업이 막힌다**. 반면 이미 발급된 IAM 자격증명으로 다른 리전 EC2를 호출하는 데이터 플레인 작업, 이미 배포된 Route 53 레코드의 DNS 응답, CloudFront 엣지의 캐시 응답은 살아남는다. 이걸 "controlplane/dataplane separation"이라고 하고, Werner Vogels(AWS CTO)가 매년 re:Invent 키노트에서 강조하는 핵심 아키텍처 원칙이다. SOA-C02 시나리오에서 "us-east-1 장애 시에도 운영을 이어가려면?" 같은 문제는 이 분리를 묻는 경우가 많다.
+IAM, Route 53(public hosted zone), CloudFront, WAF(CloudFront 연결분), Organizations, AWS Account 자체는 "Global"이라고 표시되지만 내부적으로 컨트롤 플레인은 us-east-1에 있고, edge 또는 region별 데이터 플레인이 그 데이터를 캐시·복제하는 구조다. 즉 us-east-1이 죽으면 신규 IAM 사용자 생성·정책 변경·Route 53 레코드 변경 같은 **write 작업이 막힌다**. 반면 이미 발급된 IAM 자격증명으로 다른 리전 EC2를 호출하는 데이터 플레인 작업, 이미 배포된 Route 53 레코드의 DNS 응답, CloudFront 엣지의 캐시 응답은 살아남는다. 이걸 "controlplane/dataplane separation"이라고 하고, Werner Vogels(AWS CTO)가 매년 re:Invent 키노트에서 강조하는 핵심 아키텍처 원칙이다. SOA-C03 시나리오에서 "us-east-1 장애 시에도 운영을 이어가려면?" 같은 문제는 이 분리를 묻는 경우가 많다.
 
 리전 간 격리는 **bulkhead pattern**(Michael Nygard, 「Release It!」, 2007)의 가장 큰 스케일 구현이다. 한 칸이 침수돼도 배 전체가 가라앉지 않게 격벽을 두는 선박 설계처럼, 한 리전의 controlplane 장애가 다른 리전으로 전파되지 않게 명시적으로 격벽을 둔다. 또한 Google SRE Book(Beyer et al., 2016) 22장 "Addressing Cascading Failures"가 같은 원칙을 다룬다: "failure domain을 명확히 정의하고, 그 위에서 fault tolerance를 설계하라." AWS의 리전 격리는 그 failure domain을 지리적 수준까지 끌어올린 결과물이다.
 
@@ -71,7 +71,7 @@ aws ec2 describe-availability-zones --region ap-northeast-2 \
 
 **ZoneName은 계정별로 셔플된다.** 즉 우리 계정의 `ap-northeast-2a`와 협력사 계정의 `ap-northeast-2a`는 다른 물리 AZ일 수 있다. 반면 **ZoneId(apne2-az1)는 모든 계정에서 동일**하다. 왜 셔플할까. AWS가 모든 계정에 "a 영역에 먼저 만드세요"라고 했을 때 모든 트래픽이 a로만 쏠리는 걸 막기 위해서다. 트래픽 분산을 강제하는 묘수다.
 
-이게 왜 운영자에게 중요한가. **VPC Peering이나 PrivateLink로 다른 계정과 연결**할 때 "같은 AZ에 배치해서 cross-AZ 비용·latency를 아끼자"라면 반드시 ZoneId로 맞춰야 한다. ZoneName만 보고 매칭하면 실제로는 다른 물리 AZ에 붙어 latency가 1ms 더 늘고 데이터 전송 비용이 발생한다. SOA-C02 시나리오 문제에서 "두 계정 간 cross-AZ 비용을 줄이려면?" 같은 문제는 이 ZoneId 매칭을 묻는다.
+이게 왜 운영자에게 중요한가. **VPC Peering이나 PrivateLink로 다른 계정과 연결**할 때 "같은 AZ에 배치해서 cross-AZ 비용·latency를 아끼자"라면 반드시 ZoneId로 맞춰야 한다. ZoneName만 보고 매칭하면 실제로는 다른 물리 AZ에 붙어 latency가 1ms 더 늘고 데이터 전송 비용이 발생한다. SOA-C03 시나리오 문제에서 "두 계정 간 cross-AZ 비용을 줄이려면?" 같은 문제는 이 ZoneId 매칭을 묻는다.
 
 ![같은 ap-northeast-2a 라도 계정에 따라 다른 물리 AZ 에 대응될 수 있어서, 계정 간 AZ 를 맞출 때는 ZoneId 로 비교한다.](/diagrams/soa-c02-w1-zoneid-vs-zonename.svg)
 
@@ -89,7 +89,7 @@ aws ec2 describe-availability-zones --region ap-northeast-2 \
 
 2020년 코로나로 인한 트래픽 폭증 당시, Netflix는 ISP 망 안에 직접 설치된 **Open Connect Appliance(OCA)** 덕분에 트래픽이 ISP backbone을 거의 타지 않았다. AWS도 비슷한 개념으로 **CloudFront 엣지가 ISP 망과 직접 peering**한다(서울에는 KT, LG U+, SKB 모두 직결). 운영자가 CloudFront를 켜는 것만으로 사용자 ↔ origin 트래픽이 ISP backbone을 우회하게 되는 이유다. 동시에 origin shield(2020년 GA)는 모든 엣지 캐시 미스를 단일 Regional Edge Cache로 집결시켜 origin 부하를 또 한 단계 줄인다.
 
-CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위치가 다르다. **CloudFront Functions**는 600+ 엣지 PoP에서 직접 실행되고 100μs 미만의 콜드 스타트로 응답하지만, 메모리 2MB·실행 시간 1ms·JavaScript ES5만이라는 제약이 있다. **Lambda@Edge**는 13개 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. SOA-C02에서 "URL rewrite, header manipulation은?" → CloudFront Functions, "이미지 리사이즈, 토큰 검증은?" → Lambda@Edge로 답하면 거의 맞는다.
+CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위치가 다르다. **CloudFront Functions**는 600+ 엣지 PoP에서 직접 실행되고 100μs 미만의 콜드 스타트로 응답하지만, 메모리 2MB·실행 시간 1ms·JavaScript ES5만이라는 제약이 있다. **Lambda@Edge**는 13개 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. SOA-C03에서 "URL rewrite, header manipulation은?" → CloudFront Functions, "이미지 리사이즈, 토큰 검증은?" → Lambda@Edge로 답하면 거의 맞는다.
 
 ## 공동 책임 모델: 운영자 시점에서 다시 그리기
 
@@ -141,7 +141,7 @@ AWS Health API는 us-east-1과 us-west-2 두 곳에서만 호스팅되며 **자�
 
 ## 시험에 나오는 운영자 시나리오 패턴
 
-SOA-C02는 추상적인 개념보다 **상황 → 어떤 도구로 어떻게 대응?** 패턴이다. 그래서 이 책 전체에서 같은 사고 흐름을 반복할 것이다.
+SOA-C03는 추상적인 개념보다 **상황 → 어떤 도구로 어떻게 대응?** 패턴이다. 그래서 이 책 전체에서 같은 사고 흐름을 반복할 것이다.
 
 ```
 [증상]                          [1차 점검]            [2차 점검]

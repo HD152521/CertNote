@@ -1,562 +1,279 @@
-# Day 4 - Service Catalog, AppConfig, AppRegistry: 거버넌스와 동적 설정의 기술
+# Day 4 - AWS CDK, Terraform, Git: 템플릿 너머의 인프라 코드
 
-2017년 Netflix는 소프트웨어 팀에 급진적인 자유를 주기로 결정했다. 수백 개 마이크로서비스 팀이 각자 독립적으로 배포한다. 그런데 "어떤 팀이 어떤 AWS 리소스를 소유하는가?"라는 질문에 아무도 답하지 못하는 상황이 됐다. 동시에 수천 개 EC2, RDS, Lambda가 있는데 어느 것이 어느 서비스에 속하는지 태그만으로는 불충분했다.
+어느 플랫폼 팀이 CloudFormation 템플릿 40개를 관리한다. 템플릿마다 같은 VPC, 같은 로깅 설정, 같은 태그가 복사된 뒤 조금씩 고쳐져 있다. 보안 설정 하나를 바꾸려면 40군데를 고쳐야 한다. 같은 회사의 다른 팀은 Terraform을 쓰고, 누군가는 한밤중에 운영 보안 그룹을 콘솔에서 고치고 아무에게도 말하지 않았다.
 
-AWS Service Catalog, AppConfig, AppRegistry는 이 문제들의 대답이다. Service Catalog는 "권한 없는 개발자도 표준 인프라를 자가 서비스로 프로비저닝한다". AppConfig는 "코드 배포 없이 런타임 설정을 안전하게 변경한다". AppRegistry는 "흩어진 AWS 자산을 애플리케이션 단위로 묶는다". SOA-C02에서 이 세 서비스는 운영자가 조직 전체의 거버넌스와 일관성을 유지하는 도구로 다뤄진다.
+셋은 결국 하나의 질문이다. 인프라 코드를 어떻게 재사용 가능하고, 예측 가능하고, 실제와 일치하게 유지할 것인가. AWS Cloud Development Kit(CDK)는 프로그래밍 언어로 인프라를 작성하게 해 준다. Terraform은 널리 쓰이는 서드파티 도구로, 자체 상태 모델을 가진다. Git은 둘 모두를 검토하고 되돌릴 수 있게 만든다. CloudOps 시험은 개발자 수준이 아니라 운영자 수준에서 셋을 쓰고 문제를 해결할 수 있기를 기대한다.
 
-## Service Catalog: 자가 서비스와 거버넌스의 교차점
+## AWS CDK: CloudFormation을 만들어 내는 코드
 
-Service Catalog의 핵심 문제 의식은 두 가지 상충하는 목표를 동시에 달성하는 것이다. "개발자에게 신속한 자가 서비스를 제공한다" + "조직의 보안 표준과 비용 정책을 반드시 준수한다". 이 두 목표는 보통 대립한다. 자유를 주면 표준이 흔들리고, 표준을 강제하면 병목이 생긴다.
+CDK 앱은 TypeScript, Python, Java, C#, Go로 작성한 프로그램이며 **CloudFormation 템플릿을 합성(synthesize)**한다. CDK는 CloudFormation을 대체하지 않는다. 배포는 여전히 스택을 통해 이뤄지므로 변경 세트, 롤백, 스택 이벤트, 드리프트 감지가 그대로 적용된다.
 
-Service Catalog의 해법은 **Launch Constraint Role**이다. 개발자는 카탈로그에서 제품을 클릭한다. 실제 CloudFormation 스택 생성은 Launch Constraint Role이 수행한다. 개발자는 S3 버킷을 만들 권한이 전혀 없어도, Service Catalog를 통해 표준 패키지를 프로비저닝할 수 있다. 그리고 그 표준 패키지 밖의 것은 절대 만들 수 없다.
+구성 단위는 **construct**이며 세 단계가 있다.
 
-> 💡 **관련 이론**: Service Catalog의 Launch Constraint는 소프트웨어 보안의 **최소 권한 원칙(Principle of Least Privilege)**의 정교한 구현이다. 단순히 권한을 제한하는 것이 아니라, "필요한 작업을 수행하는 대리인(Role)을 정의하고, 사용자는 그 대리인을 통해서만 작업"하는 위임(Delegation) 패턴이다. 이는 Unix의 setuid 비트(프로그램 실행 시 파일 소유자 권한으로 실행)와 동일한 원리다. 개발자 = 일반 유저, Launch Role = setuid 실행 파일, Service Catalog 제품 = 그 실행 파일이 수행하는 정해진 작업.
+| 수준 | 이름 | 설명 | 예 |
+|------|------|------|------|
+| **L1** | CFN 리소스 | CloudFormation 리소스와 1:1 대응, 추가 기본값 없음 | `CfnBucket` |
+| **L2** | 선별(curated) construct | 리소스 하나에 합리적인 기본값과 보조 메서드 | `s3.Bucket` |
+| **L3** | 패턴 | 특정 용도를 위해 여러 리소스를 연결해 둔 것 | `ApplicationLoadBalancedFargateService` |
 
-**Service Catalog 구성 요소:**
+```typescript
+import { Stack, StackProps, Duration, RemovalPolicy } from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 
-| 요소 | 역할 | 운영자 관점 |
-|------|------|-------------|
-| **Product** | CloudFormation Template(버전 관리됨) | 플랫폼팀이 승인한 인프라 패턴 |
-| **Portfolio** | Product 묶음 + 사용자/그룹 권한 | 팀 또는 역할별 접근 제어 |
-| **Provisioned Product** | 사용자가 실제 만든 스택 인스턴스 | 각 팀이 소유한 운영 리소스 |
-| **Launch Constraint** | 프로비저닝 시 사용할 IAM Role | 사용자 권한 우회, 표준 강제 |
-| **Notification Constraint** | SNS로 프로비저닝 이벤트 알림 | 감사, 변경 추적 |
-| **Tag Constraint** | 강제 태그 + 허용 태그 목록 | 비용 할당, 자원 분류 강제 |
-| **Template Constraint** | Parameter 허용 값 제한 | 인스턴스 크기 등 제약 |
-| **TagOptions** | 계정 전체 표준 태그 라이브러리 | 조직 태깅 표준 적용 |
+export class LogStack extends Stack {
+  constructor(scope: Construct, id: string, props?: StackProps) {
+    super(scope, id, props);
 
-![Portfolio의 Product와 제약, 개발자가 시작하면 Launch Constraint Role이 스택을 만드는 구조](/diagrams/soa-c02-w6-service-catalog.svg)
+    new s3.Bucket(this, 'AuditLogs', {
+      versioned: true,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      lifecycleRules: [{ expiration: Duration.days(365) }],
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+  }
+}
+```
 
-**Service Catalog 실전 CLI 워크플로:**
+몇 줄로 암호화, 버전 관리, 수명 주기 설정이 포함된 버킷 템플릿이 나온다. 이 construct를 공용 라이브러리에 두면 40개 스택의 보안 변경이 한 번의 수정으로 끝난다.
+
+### CDK 작업 흐름
 
 ```bash
-# 1. Portfolio 생성 (플랫폼팀)
-PORTFOLIO_ID=$(aws servicecatalog create-portfolio \
-  --display-name "Standard Web Applications" \
-  --provider-name "Platform Engineering Team" \
-  --description "Security-approved web infrastructure templates" \
-  --query 'PortfolioDetail.Id' --output text)
-
-# 2. Product 생성 (CFn Template → S3에 업로드 후 URL 지정)
-PRODUCT_ID=$(aws servicecatalog create-product \
-  --name "Standard Web Stack v2" \
-  --owner "Platform Team" \
-  --product-type CLOUD_FORMATION_TEMPLATE \
-  --provisioning-artifact-parameters '{
-    "Name": "v2.0",
-    "Description": "ALB + ECS Fargate + RDS Aurora + 표준 보안 그룹",
-    "Info": {
-      "LoadTemplateFromURL": "https://s3.ap-northeast-2.amazonaws.com/my-sc-templates/web-stack-v2.yaml"
-    },
-    "Type": "CLOUD_FORMATION_TEMPLATE"
-  }' \
-  --query 'ProductViewDetail.ProductViewSummary.ProductId' --output text)
-
-# 3. Portfolio에 Product 연결
-aws servicecatalog associate-product-with-portfolio \
-  --product-id $PRODUCT_ID \
-  --portfolio-id $PORTFOLIO_ID
-
-# 4. Launch Constraint 설정 (핵심)
-aws servicecatalog create-constraint \
-  --portfolio-id $PORTFOLIO_ID \
-  --product-id $PRODUCT_ID \
-  --type LAUNCH \
-  --parameters "{\"RoleArn\":\"arn:aws:iam::$(aws sts get-caller-identity --query Account --output text):role/ServiceCatalogLaunchRole\"}"
-
-# 5. 개발자 그룹에 Portfolio 접근 권한
-aws servicecatalog associate-principal-with-portfolio \
-  --portfolio-id $PORTFOLIO_ID \
-  --principal-arn "arn:aws:iam::123456789012:group/AppDevelopers" \
-  --principal-type IAM
-
-# 6. Template Constraint: t2.micro, t3.micro만 허용
-aws servicecatalog create-constraint \
-  --portfolio-id $PORTFOLIO_ID \
-  --product-id $PRODUCT_ID \
-  --type TEMPLATE \
-  --parameters '{
-    "Rules": {
-      "InstanceTypeRule": {
-        "Assertions": [{
-          "Assert": {"Fn::Contains": [["t2.micro","t3.micro","t3.small"], {"Ref":"InstanceType"}]},
-          "AssertDescription": "개발 환경은 소형 인스턴스만 허용"
-        }]
-      }
-    }
-  }'
+cdk init app --language typescript   # 프로젝트 생성
+cdk bootstrap aws://123456789012/ap-northeast-2   # 계정·리전 준비
+cdk synth            # CloudFormation 템플릿 생성
+cdk diff             # 코드와 배포된 스택 비교
+cdk deploy LogStack  # CloudFormation을 통해 배포
+cdk drift LogStack   # CDK 밖에서 바뀐 것 감지
+cdk destroy LogStack # 스택 삭제
 ```
 
-**Launch Constraint Role 구성:**
+**부트스트랩**은 CDK 배포에 필요한 리소스를 만든다. 자산용 S3 버킷, 컨테이너 이미지용 ECR 리포지토리, IAM 역할이며 `CDKToolkit`이라는 스택에 담긴다. 환경(계정과 리전의 조합)마다 따로 부트스트랩해야 한다. 새 리전에서 부트스트랩 리소스가 없다는 오류로 배포가 실패하면 바로 이 단계가 필요하다.
 
-```yaml
-# Launch Role에 필요한 최소 권한 (Service Catalog가 이 Role로 CFn 실행)
-LaunchRole:
-  Type: AWS::IAM::Role
-  Properties:
-    RoleName: ServiceCatalogLaunchRole
-    AssumeRolePolicyDocument:
-      Version: '2012-10-17'
-      Statement:
-        - Effect: Allow
-          Principal:
-            Service: servicecatalog.amazonaws.com
-          Action: sts:AssumeRole
-    # Permission Boundary 적용 (Launch Role이 더 강력한 권한 갖지 못하도록)
-    PermissionsBoundary: arn:aws:iam::123456789012:policy/ServiceCatalogBoundary
-    ManagedPolicyArns:
-      - arn:aws:iam::aws:policy/CloudFormationFullAccess
-    Policies:
-      - PolicyName: WebStackProvisioning
-        PolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Action:
-                - ec2:*
-                - ecs:*
-                - rds:*
-                - elasticloadbalancing:*
-                - autoscaling:*
-              Resource: '*'
-```
-
-Service Catalog + Permission Boundary의 조합은 AWS에서 가장 정교한 권한 위임 패턴 중 하나다. 구조는 이렇다: (1) 개발자(IAM User/Role)는 Service Catalog API를 호출할 권한만 갖는다. (2) Service Catalog가 Launch Role을 Assume한다. (3) Launch Role의 실제 권한 = (Launch Role의 IAM Policy) ∩ (Permission Boundary). Permission Boundary가 없으면 Launch Role이 무제한 권한을 가질 수 있어, 개발자가 Service Catalog를 통해 Admin 권한으로 임의 리소스를 만들 수 있다. 이를 "권한 에스컬레이션(Privilege Escalation)"이라 부르며, Permission Boundary가 이를 차단하는 가드레일이다.
-
-**멀티 계정 Portfolio 공유:**
+파이프라인 계정에서 운영 계정으로 배포하려면, 대상 계정이 파이프라인 계정을 신뢰하도록 부트스트랩한다.
 
 ```bash
-# 다른 AWS 계정과 Portfolio 공유
-aws servicecatalog create-portfolio-share \
-  --portfolio-id $PORTFOLIO_ID \
-  --account-id 111122223333  # 자회사 계정
-
-# Organizations OU 전체와 공유 (Organizations 통합)
-aws servicecatalog create-portfolio-share \
-  --portfolio-id $PORTFOLIO_ID \
-  --organization-node '{
-    "Type": "ORGANIZATIONAL_UNIT",
-    "Value": "ou-root-abc123"
-  }' \
-  --share-tag-options  # TagOptions도 함께 공유
-
-# 공유받은 계정에서 Portfolio 가져오기
-aws servicecatalog accept-portfolio-share \
-  --portfolio-id $PORTFOLIO_ID
-aws servicecatalog associate-principal-with-portfolio \
-  --portfolio-id $PORTFOLIO_ID \
-  --principal-arn arn:aws:iam::111122223333:group/Developers \
-  --principal-type IAM
+cdk bootstrap aws://222233334444/ap-northeast-2 \
+  --trust 111122223333 \
+  --cloudformation-execution-policies arn:aws:iam::aws:policy/PowerUserAccess
 ```
 
-가상의 사례로, 2023년 대형 제조업체 J사는 15개 사업부가 각각 AWS 계정을 운영하고 있었다. 각 사업부 개발팀이 독립적으로 EC2, RDS 등을 프로비저닝하다 보니 보안 그룹 설정이 제각각이었고, 일부 팀은 0.0.0.0/0으로 RDS를 열어두는 사태가 발생했다. 해결책으로 중앙 Platform Engineering 계정에서 "승인된 데이터베이스 패키지" 제품을 만들어 15개 사업부 계정에 Portfolio를 공유했다. 이후 어떤 사업부도 표준 패키지 밖의 RDS를 만들 수 없게 됐다. 6개월 후 보안 감사에서 "모든 RDS가 표준 구성을 준수함"을 확인했다.
+실행 정책은 신중히 고른다. 대상 계정에서 CloudFormation이 만들 수 있는 것을 정하기 때문이다.
 
-## AppConfig: 코드 재배포 없는 설정 변경의 과학
+### 운영 함정
 
-2003년 Google의 Jeff Dean과 Sanjay Ghemawat이 발표한 MapReduce 논문에는 "시스템의 많은 파라미터가 런타임에 조정 가능해야 한다"는 원칙이 있다. 현대 분산 시스템에서 이 원칙은 "Feature Flag"로 구체화됐다. 코드를 재배포하지 않고도 기능을 켜고 끌 수 있어야 한다.
+**논리 ID는 construct 경로에서 나온다.** CDK는 construct 트리의 ID들과 해시로 CloudFormation 논리 ID를 만든다. `'AuditLogs'`를 `'Logs'`로 바꾸거나 다른 construct 안으로 옮기면 논리 ID가 바뀐다. CloudFormation은 새 리소스 하나와 삭제할 리소스 하나로 인식하므로, 교체가 일어나고 데이터가 사라질 수 있다. 리팩터링을 배포하기 전에는 반드시 `cdk diff`를 읽는다. 기존 논리 ID를 새 ID에 연결하는 `cdk refactor`도 있다.
 
-AWS AppConfig는 이 Feature Flag와 동적 설정 배포를 위한 관리형 서비스다. 단순히 설정값을 저장하는 것이 아니라, **점진적 배포(Progressive Delivery)**, **사전 검증(Validation)**, **자동 롤백(Auto Rollback)**을 제공한다.
+**제거 정책의 기본값이 다르다.** S3 버킷이나 데이터베이스 같은 상태 저장 리소스는 CDK에서 스택을 삭제해도 **보존(retain)**하는 것이 기본이다. 삭제를 기본으로 하는 CloudFormation의 일반적인 동작과 반대다. 이름을 고정한 버킷이 남아 있으면 다시 배포할 때 이름 충돌도 난다. 버려도 되는 환경에는 `RemovalPolicy.DESTROY`를 설정하고, 객체가 있는 버킷은 `autoDeleteObjects: true`도 함께 설정한다.
 
-**AppConfig 핵심 구성 요소:**
+**컨텍스트 값은 커밋해야 한다.** CDK가 최신 AMI나 VPC의 가용 영역 같은 계정 정보를 조회하면 결과를 `cdk.context.json`에 캐시한다. 이 파일을 커밋한다. 없으면 파이프라인이 내 노트북과 다른 템플릿을 합성할 수 있다. 예를 들어 더 새 AMI를 골라 인스턴스를 교체한다. 의도적으로 새 값을 받을 때는 `cdk context --reset`을 쓴다.
 
-| 요소 | 역할 | 예시 |
-|------|------|------|
-| **Application** | 최상위 컨테이너 | `OrderService`, `UserService` |
-| **Environment** | 배포 환경 | `dev`, `staging`, `prod` |
-| **Configuration Profile** | 설정 출처와 타입 | Hosted / S3 / Parameter Store |
-| **Hosted Configuration** | AppConfig 내장 저장소 | Feature Flags 전용 타입 지원 |
-| **Deployment Strategy** | 배포 방식과 속도 | Linear, Exponential, AllAtOnce, Canary |
-| **Validator** | 배포 전 검증 | JSON Schema, Lambda |
-| **Extension** | 이벤트 후크 | 배포 시작/완료/롤백 시 Lambda 호출 |
+> ⚠️ **함정**: "코드를 바꾼 사람이 없는데 배포가 EC2 인스턴스를 교체하려 한다"는 상황은, 컨텍스트 파일이 커밋되지 않아 조회 결과가 새 값이 된 경우가 많다.
 
-**Deployment Strategy 전체:**
+## Terraform: Plan, State, Apply
 
-| 전략 이름 | 동작 | 적합 상황 |
-|-----------|------|-----------|
-| `AppConfig.AllAtOnce` | 즉시 100% 전환 | dev 환경, 긴급 패치 |
-| `AppConfig.Linear50PercentEvery30Seconds` | 30초마다 50%씩 (총 60초) | 빠른 배포, 낮은 위험 |
-| `AppConfig.Linear20PercentEvery6Minutes` | 6분마다 20%씩 (총 30분) | 표준 프로덕션 배포 |
-| `AppConfig.Canary10Percent20Minutes` | 10% → 20분 대기 → 100% | 새 기능 조심스럽게 |
-| Custom | 완전 커스텀 (GrowthFactor, BakeTime, GrowthType) | 특수 요구사항 |
+HashiCorp의 Terraform은 자체 언어(HCL)로 리소스를 기술하고, **프로바이더**를 통해 API를 호출한다. AWS는 여러 프로바이더 중 하나다. CloudFormation 스택을 만들지 않는 대신, 관리 대상을 **상태(state)** 파일에 기록하고 설정, 상태, 실제 리소스 세 가지를 비교한다.
 
-**Custom Deployment Strategy 생성:**
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "company-tfstate"
+    key          = "prod/network/terraform.tfstate"
+    region       = "ap-northeast-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+provider "aws" {
+  region = "ap-northeast-2"
+}
+
+resource "aws_s3_bucket" "audit" {
+  bucket = "company-audit-logs-123456789012"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+```
 
 ```bash
-# 점진 배포: 5%에서 시작해 30% 성장, 10분 Bake Time
-aws appconfig create-deployment-strategy \
-  --name "Cautious5Percent" \
-  --description "5%에서 시작, 10분 간격, 10분 bake time" \
-  --deployment-duration-in-minutes 50 \
-  --final-bake-time-in-minutes 10 \
-  --growth-factor 30 \
-  --growth-type EXPONENTIAL \
-  --replicate-to NONE
-
-# 배포 완료 후 10분 Bake Time 동안 알람 감시
-# Bake Time 중 알람 발생 시 자동 롤백
+terraform init                  # 프로바이더 내려받기, 백엔드 구성
+terraform plan -out=tfplan      # 변경 예정 사항 확인과 저장
+terraform apply tfplan          # 저장한 계획 그대로 적용
+terraform plan -refresh-only    # Terraform 밖에서 바뀐 것 확인
+terraform state list            # 관리 중인 리소스 목록
 ```
 
-**AppConfig 전체 셋업 워크플로:**
+### 운영자가 지켜야 하는 것은 상태 파일
 
-```bash
-# 1. Application 생성
-APP_ID=$(aws appconfig create-application \
-  --name "OrderService" \
-  --description "주문 처리 마이크로서비스" \
-  --query 'Id' --output text)
-
-# 2. Environment 생성 (CloudWatch Alarm 모니터 연결)
-ENV_ID=$(aws appconfig create-environment \
-  --application-id $APP_ID \
-  --name "prod" \
-  --description "프로덕션 환경" \
-  --monitors '[
-    {
-      "AlarmArn": "arn:aws:cloudwatch:ap-northeast-2:123456789012:alarm:OrderService-ErrorRate-High",
-      "AlarmRoleArn": "arn:aws:iam::123456789012:role/AppConfigMonitorRole"
-    }
-  ]' \
-  --query 'Id' --output text)
-
-# 3. Configuration Profile 생성 (Feature Flags 타입)
-PROFILE_ID=$(aws appconfig create-configuration-profile \
-  --application-id $APP_ID \
-  --name "FeatureFlags" \
-  --location-uri "hosted" \
-  --type "AWS.AppConfig.FeatureFlags" \
-  --validators '[
-    {
-      "Type": "JSON_SCHEMA",
-      "Content": "{\"type\":\"object\",\"required\":[\"flags\",\"values\"]}"
-    },
-    {
-      "Type": "LAMBDA",
-      "Content": "arn:aws:lambda:ap-northeast-2:123456789012:function:ValidateFeatureFlags"
-    }
-  ]' \
-  --query 'Id' --output text)
-
-# 4. 설정 버전 생성
-VERSION=$(aws appconfig create-hosted-configuration-version \
-  --application-id $APP_ID \
-  --configuration-profile-id $PROFILE_ID \
-  --content-type "application/json" \
-  --content '{
-    "flags": {
-      "new_checkout_flow": {
-        "name": "new_checkout_flow",
-        "description": "새 결제 플로우"
-      },
-      "recommendation_engine_v2": {
-        "name": "recommendation_engine_v2"
-      }
-    },
-    "values": {
-      "new_checkout_flow": {"enabled": false},
-      "recommendation_engine_v2": {"enabled": true}
-    },
-    "version": "1"
-  }' \
-  --query 'VersionNumber' --output text)
-
-# 5. 배포 시작 (Canary 전략)
-aws appconfig start-deployment \
-  --application-id $APP_ID \
-  --environment-id $ENV_ID \
-  --deployment-strategy-id "AppConfig.Canary10Percent20Minutes" \
-  --configuration-profile-id $PROFILE_ID \
-  --configuration-version $VERSION \
-  --description "new_checkout_flow 비활성화, recommendation v2 활성화"
-
-# 6. 배포 상태 모니터링
-aws appconfig get-deployment \
-  --application-id $APP_ID \
-  --environment-id $ENV_ID \
-  --deployment-number 1 \
-  --query '[State,PercentageComplete,StartedAt,CompletedAt]'
-
-# 7. 즉시 롤백 (필요 시)
-aws appconfig stop-deployment \
-  --application-id $APP_ID \
-  --environment-id $ENV_ID \
-  --deployment-number 1
-```
-
-> ⚠️ **함정**: AppConfig Deployment Strategy의 `FinalBakeTimeInMinutes`는 배포가 100%에 도달한 후 추가로 대기하는 시간이다. 이 시간 동안에도 CloudWatch Alarm을 감시한다. 알람이 발생하면 자동 롤백이 시작된다. 많은 운영자가 "100% 배포 완료 = 배포 종료"로 착각하지만, `FinalBakeTimeInMinutes`가 있으면 그 시간이 지나야 배포가 `COMPLETE` 상태가 된다. `AllAtOnce` 전략에 `FinalBakeTimeInMinutes=10`을 추가하면, 즉시 100%에 도달하지만 10분 후에 배포가 완전히 확정된다.
-
-**AppConfig Lambda 클라이언트 통합:**
-
-```python
-# Lambda에서 AppConfig를 효율적으로 사용하는 패턴
-# Lambda Extension(AWS AppConfig Agent)이 로컬 HTTP 서버로 설정 캐시
-import urllib.request
-import json
-
-def get_config():
-    """
-    AppConfig Lambda Extension이 로컬 2772 포트에서 설정 제공.
-    Extension이 자동으로 캐시 + 폴링 처리.
-    직접 AppConfig API를 호출하는 것보다 훨씬 효율적.
-    """
-    url = (
-        "http://localhost:2772/applications/OrderService"
-        "/environments/prod/configurations/FeatureFlags"
-    )
-    req = urllib.request.Request(url)
-    response = urllib.request.urlopen(req)
-    config = json.loads(response.read())
-    return config
-
-def handler(event, context):
-    config = get_config()
-    flags = config.get('values', {})
-    
-    if flags.get('new_checkout_flow', {}).get('enabled', False):
-        return process_new_checkout(event)
-    else:
-        return process_legacy_checkout(event)
-```
-
-AppConfig의 점진적 배포(Progressive Delivery)는 Martin Fowler가 2010년 정의한 "Feature Toggle" 패턴의 AWS 관리형 구현이다. Fowler는 Feature Toggle을 4가지 타입으로 분류했다: (1) Release Toggles(배포 중 임시), (2) Experiment Toggles(A/B 테스트), (3) Ops Toggles(운영 스위치), (4) Permission Toggles(계층별 접근). AppConfig는 주로 Release Toggles와 Ops Toggles를 지원한다. 자동 롤백은 제어 이론의 피드백 제어 루프다: CloudWatch Alarm이 에러율 임계값을 감지하면 AppConfig가 교정 액션(롤백)을 실행한다.
-
-**AppConfig Validator 심화:**
-
-```python
-# Lambda Validator: 비즈니스 규칙 검증
-def validate_handler(event, context):
-    """
-    AppConfig가 배포 전 이 Lambda를 호출.
-    유효하지 않으면 예외를 raise하여 배포 차단.
-    """
-    import json, base64
-    
-    # 설정 내용 디코딩
-    config = json.loads(base64.b64decode(event['content']))
-    
-    # 검증 1: feature flag가 100개를 초과하면 거부
-    flags = config.get('flags', {})
-    if len(flags) > 100:
-        raise Exception(f"Feature flag 수가 100개를 초과합니다: {len(flags)}개")
-    
-    # 검증 2: 알 수 없는 flag 이름이 있으면 거부
-    allowed_flags = {'new_checkout_flow', 'recommendation_engine_v2', 'dark_mode'}
-    unknown = set(flags.keys()) - allowed_flags
-    if unknown:
-        raise Exception(f"알 수 없는 feature flag: {unknown}")
-    
-    # 검증 3: flag가 활성화될 때 필수 속성 확인
-    for flag_name, flag_value in config.get('values', {}).items():
-        if flag_value.get('enabled') and flag_name == 'new_checkout_flow':
-            # 새 결제 플로우 활성화 시 payment_provider 필수
-            if 'payment_provider' not in flag_value:
-                raise Exception("new_checkout_flow 활성화 시 payment_provider 필수")
-    
-    print("Validation passed")
-    # 예외 없이 반환하면 검증 통과
-```
-
-## AppRegistry: 흩어진 AWS 자산을 애플리케이션 단위로
-
-대규모 마이크로서비스 환경에서 "Order Service는 어떤 CloudFormation Stack, ECS Service, RDS, Lambda, S3 버킷으로 구성되는가?"라는 질문에 답하기 어렵다. 태그만으로는 계층 구조와 맥락을 표현하기 힘들다.
-
-AWS Service Catalog AppRegistry는 이 문제를 해결한다. "Application"이라는 개념을 도입해 관련 AWS 리소스를 하나의 논리적 단위로 묶는다.
-
-> **참고: 신규 고객 불가(2026-07-30)** - AWS Systems Manager Application Manager는 유지보수 모드로 전환되어, 2026-07-30부터 이전에 사용한 적 없는 계정은 접근할 수 없다(기존 고객은 계속 사용, 신규 기능·리전 확장 없음). AWS는 대안으로 AWS Console for SAP Applications, 태깅, AWS Resource Groups, AWS Resource Explorer, 관측 용도에는 Amazon CloudWatch Application Signals를 안내한다.
-
-**AppRegistry 핵심 개념:**
-
-| 개념 | 설명 |
+| 문제 | 대응 |
 |------|------|
-| **Application** | 논리적 애플리케이션 단위 (e.g. OrderService) |
-| **Associated Resources** | Application에 연결된 CloudFormation Stack, 개별 리소스 |
-| **Attribute Group** | 애플리케이션 메타데이터 (오너, SLA, 비용센터, 환경) |
-| **Application Manager** | SSM 콘솔에서 Application 단위 통합 뷰 |
+| 팀이 같은 상태를 공유 | S3 같은 원격 백엔드에 저장하고 노트북에 두지 않는다 |
+| 두 사람이 동시에 apply | 상태 잠금(`use_lockfile = true`)을 켠다. DynamoDB 기반 잠금은 지원 중단 예정(deprecated)이다 |
+| 실수로 삭제하거나 손상 | S3 버킷 버전 관리를 켜 이전 상태를 복구할 수 있게 한다 |
+| 비밀 값 | 상태 파일과 저장한 plan 파일에는 민감한 값이 평문으로 들어갈 수 있으므로 암호화하고 접근을 제한한다 |
+| 손으로 만든 리소스 | 새로 만들지 말고 `import` 블록으로 관리 대상에 편입한다 |
 
-**AppRegistry 실전 설정:**
+apply가 중간에 실패해도 Terraform은 CloudFormation 스택처럼 이미 만든 리소스를 **롤백하지 않는다.** 상태에는 존재하는 것이 기록되며, 원인을 고치고 `apply`를 다시 실행한다. 흔한 원인은 권한 오류다. Terraform을 실행하는 IAM 역할에는 관리하는 모든 리소스 유형의 권한과 상태 버킷·잠금 파일 접근 권한이 필요하다.
+
+> 💡 **자격 증명**: `.tf` 파일이나 CI 시스템 변수에 액세스 키를 넣는 것은 피한다. 파이프라인이 OpenID Connect 페더레이션 등으로 IAM 역할을 맡아 임시 자격 증명을 쓰게 한다.
+
+## 무엇을 고를 것인가
+
+| 질문 | CloudFormation | CDK | Terraform |
+|------|------|------|------|
+| 언어 | YAML/JSON | TypeScript, Python 등 | HCL |
+| 리소스 추적 주체 | CloudFormation 스택 | CloudFormation 스택 | 직접 관리하는 상태 파일 |
+| 배포 실패 | 기본적으로 스택 롤백 | 기본적으로 스택 롤백 | 일부 변경이 남음, apply 재실행 |
+| AWS 외 대상 | 제한적(레지스트리 확장) | CloudFormation을 통한 AWS | 다수의 프로바이더 |
+| 미리 보기 | 변경 세트 | `cdk diff` | `terraform plan` |
+
+무엇을 고르든 두 도구가 같은 리소스를 관리하게 두지 않는다. 서로의 변경을 되돌리려 하게 된다.
+
+## Git: 모든 변경의 기록
+
+인프라 코드는 리포지토리가 실제 배포와 일치할 때만 쓸모가 있다. 기본 규율은 다음과 같다.
+
+1. 브랜치에서 작업하고, Pull Request를 열고, `diff`나 `plan` 출력을 다른 사람이 검토한다.
+2. 메인 브랜치에 병합하면 파이프라인이 배포한다. 개인 노트북에서 배포하지 않는다.
+3. 잘못된 변경은 `git revert`로 되돌린다. 되돌리는 새 커밋을 추가하므로 이력이 남는다. `git reset` 후 강제 푸시는 공유 이력을 고쳐 쓴다.
+4. 비밀 값과 상태 파일은 커밋하지 않는다. `terraform.tfstate`, `.terraform/`, `cdk.out/`을 `.gitignore`에 넣는다. 비밀 값이 커밋됐다면 교체(rotate)한다. 나중 커밋에서 파일을 지워도 이력에는 남는다.
 
 ```bash
-# 1. Application 생성
-aws servicecatalog-appregistry create-application \
-  --name "OrderService" \
-  --description "주문 처리 마이크로서비스"
+git switch -c fix/alb-idle-timeout
+git add lib/web-stack.ts
+git commit -m "fix: ALB 유휴 제한 시간 상향"
+git push -u origin fix/alb-idle-timeout
 
-# 2. CFn Stack 연결
-aws servicecatalog-appregistry associate-resource \
-  --application "OrderService" \
-  --resource-type CFN_STACK \
-  --resource "arn:aws:cloudformation:ap-northeast-2:123456789012:stack/order-service-prod/abc123"
-
-aws servicecatalog-appregistry associate-resource \
-  --application "OrderService" \
-  --resource-type CFN_STACK \
-  --resource "arn:aws:cloudformation:ap-northeast-2:123456789012:stack/order-db-prod/def456"
-
-# 3. Attribute Group 생성 (메타데이터)
-aws servicecatalog-appregistry create-attribute-group \
-  --name "OrderServiceMeta" \
-  --attributes '{
-    "owner": "order-team@company.com",
-    "sla": "99.9%",
-    "cost_center": "CC-ORDER-001",
-    "tier": "mission-critical",
-    "pci_in_scope": "true",
-    "last_security_review": "2026-03-15"
-  }' \
-  --description "Order Service 메타데이터"
-
-# 4. Application에 Attribute Group 연결
-aws servicecatalog-appregistry associate-attribute-group \
-  --application "OrderService" \
-  --attribute-group "OrderServiceMeta"
-
-# 5. 애플리케이션 목록 및 연결 리소스 조회
-aws servicecatalog-appregistry list-applications
-
-aws servicecatalog-appregistry list-associated-resources \
-  --application "OrderService"
+# 잘못된 병합이 운영에 반영됐을 때
+git revert -m 1 <merge-commit-sha>
+git push
 ```
 
-**Application Manager 통합 뷰에서 볼 수 있는 것:**
+리포지토리는 GitHub, GitLab, Bitbucket 또는 AWS CodeCommit에 둘 수 있다. CodeCommit은 2025년 11월부터 다시 신규 고객이 사용할 수 있다. AWS 서비스는 AWS CodeConnections를 통해 서드파티 공급자에 연결한다.
 
-- 애플리케이션에 속한 모든 CloudFormation Stack 상태
-- 스택 내 각 리소스의 운영 상태
-- CloudWatch Alarms (애플리케이션 레벨 집계)
-- CloudWatch Logs (관련 로그 그룹)
-- OpsCenter OpsItems (운영 이슈)
-- Cost Explorer (애플리케이션별 비용)
-- Config 규정 준수 상태
+### CloudFormation Git sync
 
-AppRegistry의 "Application as a First-Class Citizen" 접근은 DORA(DevOps Research and Assessment) 지표의 "Deployment Frequency"와 "Change Failure Rate"를 측정하는 단위가 개별 리소스가 아니라 "서비스(Application)"이어야 한다는 통찰에서 나왔다. 운영 관점에서 "EC2 i-abc123이 CPU 90%"는 정보가 적지만, "OrderService의 CPU가 90%"는 즉각적인 비즈니스 영향도를 알 수 있다. AppRegistry는 이 추상화를 AWS 레벨에서 공식적으로 지원한다.
+**Git sync**를 쓰면 CloudFormation이 리포지토리의 두 파일, 즉 템플릿과 스택 구성을 담은 스택 배포 파일을 감시한다. 커밋으로 둘 중 하나가 바뀌면 CloudFormation이 스택을 자동으로 업데이트한다. Pull Request에 무엇이 바뀔지 댓글로 보여 줄 수도 있다. GitHub, GitHub Enterprise, GitLab(자체 관리형 포함), Bitbucket을 지원한다.
 
-## 세 서비스의 통합 패턴
+이것은 순수 CloudFormation에서 가장 간단한 GitOps 방식이다. 병합이 곧 배포다. 콘솔에서 손으로 고친 것은 여전히 드리프트이므로, 드리프트 감지를 돌리고 수정 내용을 리포지토리에 반영한다.
 
-Service Catalog, AppConfig, AppRegistry는 각각 독립적으로 사용할 수 있지만, 함께 사용하면 더 강력해진다.
+## 파이프라인에서 운영하기
 
-```
-조직 수준 거버넌스 플랫폼 아키텍처
-============================================================
+### 실패한 곳에서 읽기
 
-[플랫폼팀]
-    │
-    ├── Service Catalog에 표준 제품 등록
-    │   (웹 스택, ML 스택, 데이터 스택)
-    │
-    ├── AppConfig로 환경별 설정 관리
-    │   (Feature Flags, 알고리즘 파라미터)
-    │
-    └── AppRegistry로 애플리케이션 자산 등록
-        (메타데이터, 비용센터, SLA)
+CDK 배포는 두 단계이며 실패하는 모습이 다르다. **합성(synthesis)** 오류는 프로그램에서 난다. 타입 오류, 빠진 컨텍스트 값, 역할에 권한이 없는 조회 등이며 아직 AWS에는 아무것도 전달되지 않았다. **배포** 오류는 CloudFormation에서 나므로, 직접 쓴 템플릿과 똑같이 스택 이벤트를 본다. 처음 나온 `CREATE_FAILED`나 `UPDATE_FAILED` 이벤트에 이유가 있다. 흔한 원인은 IAM 권한 부족, 이미 있는 이름, 서비스 할당량, 여유 IP 주소가 부족한 서브넷이다.
 
-[개발팀]
-    │
-    ├── Service Catalog 카탈로그에서 표준 인프라 선택
-    │   → Launch Constraint Role로 프로비저닝
-    │   → Provisioned Product = Stack
-    │
-    ├── Stack을 AppRegistry Application에 연결
-    │   → Application Manager에서 통합 뷰
-    │
-    └── AppConfig로 런타임 설정 변경
-        → 코드 재배포 없이 Feature Flag 토글
-        → Canary 배포로 안전하게 적용
-        → 알람 연동으로 자동 롤백
-
-[운영팀]
-    │
-    ├── Application Manager에서 애플리케이션 단위 상태 확인
-    ├── AppConfig 배포 상태 및 자동 롤백 모니터링
-    └── Service Catalog Provisioned Products로 표준 준수 감사
+```bash
+aws cloudformation describe-stack-events \
+  --stack-name LogStack \
+  --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" \
+  --output table
 ```
 
-가상의 사례로, 2024년 전자상거래 K사는 50개 마이크로서비스를 운영하며 두 가지 문제가 있었다. 첫째, 각 팀이 다른 방식으로 인프라를 구성해 보안 감사 시 "표준 미준수" 항목이 항상 나왔다. 둘째, 새 기능을 배포할 때마다 전체 서비스를 다운시켰다. 해결책: (1) Service Catalog로 5가지 표준 인프라 패턴(웹, 데이터, 배치, 실시간, 분석)을 제품화하고 모든 팀이 이 중에서만 선택하도록 했다. (2) AppConfig Feature Flags로 새 기능을 코드에 포함시키되 비활성화 상태로 배포, 이후 점진적으로 활성화했다. (3) AppRegistry로 50개 서비스의 자산을 Application 단위로 정리해 OpsCenter에서 서비스별 운영 이슈를 추적했다. 결과: 보안 감사 "표준 미준수" 0건, 배포 관련 장애 67% 감소.
+이벤트의 논리 ID에는 construct 이름이 들어 있어 해당 코드를 찾아갈 수 있다. 실제로 보낸 템플릿은 `cdk.out/`의 합성 파일에서 확인한다.
 
-## SOA-C02 시험 관점 핵심 정리
+실패한 CDK 스택을 콘솔에서 템플릿을 고쳐 해결하지 않는다. 다음 `cdk deploy`가 코드에서 다시 합성하면서 수정이 사라진다. construct를 고치고, 커밋하고, 배포한다.
 
-**Service Catalog 시험 포인트:**
-- Launch Constraint = 사용자 IAM 권한 없어도 표준 제품 프로비저닝
-- Portfolio Sharing = 멀티 계정 자가 서비스 표준화
-- Permission Boundary + Launch Role = 권한 에스컬레이션 방지
+### 드리프트 점검을 일정에 올리기
 
-**AppConfig 시험 포인트:**
-- 코드 재배포 없이 런타임 설정 변경 (Parameter Store도 가능하지만 점진 배포/롤백 없음)
-- Validator(JSON Schema, Lambda)로 배포 전 검증
-- CloudWatch Alarm 연결로 자동 롤백
-- FinalBakeTimeInMinutes = 100% 도달 후 추가 감시 시간
-- Lambda Extension = 로컬 포트 2772에서 캐시된 설정 제공
+`terraform plan -detailed-exitcode`는 결과마다 다른 종료 코드를 돌려주므로 자동화하기 쉽다.
 
-**AppRegistry 시험 포인트:**
-- CFn Stack → Application 연결 → Application Manager 통합 뷰
-- Attribute Group = 애플리케이션 메타데이터
-- Resource Groups와 차이: AppRegistry는 Application이라는 상위 개념 존재
+| 종료 코드 | 의미 |
+|------|------|
+| 0 | 성공, 변경 없음 |
+| 1 | 오류 |
+| 2 | 성공, 변경 있음 |
+
+예약된 파이프라인 작업이 메인 브랜치로 이를 실행하고 코드 2면 팀에 알릴 수 있다. 변경이 있다는 것은 실제 환경이 바뀌었거나(누군가 손으로 수정) 병합된 변경이 적용되지 않았다는 뜻이다. CloudFormation과 CDK 스택은 같은 목적으로 드리프트 감지를 일정에 따라 실행한다.
+
+### 사례로 따라가 보기
+
+가상의 사례로, 장애 중에 한 엔지니어가 콘솔에서 보안 그룹 규칙을 넓혀 서비스를 복구했다. 일주일 뒤 무관한 릴리스가 `terraform apply`를 실행하자 규칙이 다시 좁아지고 장애가 재발했다. 그날 밤의 조치는 타당했다. 실패한 것은 후속 작업이다. 변경이 리포지토리에 반영되지 않았다. 긴급 콘솔 수정은 장애를 종료하기 전에 Pull Request를 연다는 규칙을 두고, 잊은 것은 예약 드리프트 점검이 잡게 한다.
+
+## 장애 진단 요약
+
+| 증상 | 가능한 원인 | 조치 |
+|------|------|------|
+| 새 리전에서 `cdk deploy`가 부트스트랩 리소스 오류로 실패 | 환경이 부트스트랩되지 않음 | 해당 계정·리전에 `cdk bootstrap` |
+| 리팩터링이 데이터베이스를 교체하려 함 | 논리 ID 변경 | `cdk diff` 확인, `cdk refactor` 사용 또는 ID 복원 |
+| Terraform이 상태 잠금을 얻지 못함 | 다른 실행이 진행 중이거나 이전 실행이 중단됨 | 실행 중인 작업이 없는지 확인한 뒤 `terraform force-unlock` |
+| `terraform plan`에 아무도 작성하지 않은 변경이 보임 | Terraform 밖에서 리소스가 변경됨 | `-refresh-only`로 확인한 뒤 코드를 고치거나 다시 적용 |
+| 로컬에서는 성공, 파이프라인에서는 실패 | 파이프라인 역할의 권한 부족 | 역할 정책을 만들려는 리소스와 대조 |
+
+---
 
 ## 📝 연습 문제
 
-**문제 1.** 회사가 개발자에게 표준 VPC + RDS 인프라를 자가 서비스로 제공하면서, 개발자가 다른 종류 리소스를 직접 만들 수 없게 강제하려 한다. 어떤 도구를 사용해야 하는가?
+**문제 1.** 개발자가 CDK 앱에서 기존 S3 버킷 정의를 새 construct 클래스 안으로 옮겼다. `cdk diff`에 버킷 하나가 추가되고 다른 하나가 제거되는 것으로 나온다. 이유는?
 
-A) IAM 정책으로 필요한 모든 권한을 부여한다
-B) Service Catalog Portfolio에 표준 제품을 등록하고, Launch Constraint로 프로비저닝 Role을 지정한다. 개발자는 카탈로그 외 리소스를 직접 만들 권한이 없다
-C) CloudFormation Template를 직접 개발자에게 배포한다
-D) AWS Marketplace에서 제품을 구매한다
+A) CDK는 앱을 다시 합성할 때마다 모든 리소스를 교체한다
+B) 코드를 바꾸면 계정을 다시 부트스트랩해야 한다
+C) construct 경로가 바뀌어 생성되는 논리 ID가 달라졌다
+D) 버킷이 속한 스택의 드리프트 감지가 꺼져 있다
 
-**정답: B**
-해설: 자가 서비스 + 표준 강제의 표준 패턴이다. Launch Constraint Role이 실제 CloudFormation 실행 권한을 갖고, 개발자는 Service Catalog API 호출 권한만 갖는다. 개발자는 카탈로그에 있는 제품만 프로비저닝할 수 있고, 직접 EC2나 RDS를 만들 수 없다. C는 개발자가 Template를 수정하거나 다른 Template를 사용할 수 있어 표준 강제가 불가능하다.
-
----
-
-**문제 2.** Lambda 함수의 Feature Flag를 코드 재배포 없이 토글하고 싶다. 새 설정이 배포되는 동안 에러율이 급증하면 자동으로 이전 설정으로 돌아가야 한다. 가장 적합한 도구는?
-
-A) Parameter Store - 설정을 저장하고 Lambda에서 읽는다
-B) AppConfig - Feature Flag 타입 프로파일 + CloudWatch Alarm 모니터로 자동 롤백 구성
-C) DynamoDB - 설정 테이블을 만들고 Lambda에서 읽는다
-D) Lambda 환경 변수 - 콘솔에서 수동으로 변경한다
-
-**정답: B**
-해설: AppConfig는 Feature Flag를 위한 전용 타입(`AWS.AppConfig.FeatureFlags`)을 제공하고, Environment에 CloudWatch Alarm Monitor를 연결하면 배포 중 알람 발생 시 자동 롤백이 된다. Parameter Store(A)도 값 저장은 가능하지만 점진적 배포와 자동 롤백 기능이 없다. Lambda 환경 변수(D)는 변경 시 함수 재시작이 필요하다.
+**정답: C**
+해설: 논리 ID는 construct 경로에서 만들어지므로, 리소스를 새 construct로 감싸면 ID가 바뀌고 CloudFormation은 다른 리소스로 처리한다. 바뀌지 않은 코드를 다시 합성하면 같은 ID가 나온다. 부트스트랩과 드리프트 감지는 논리 ID와 관계가 없다.
 
 ---
 
-**문제 3.** AppConfig 배포 전 설정값의 JSON 구조가 올바른지 자동으로 검증하려 한다. 어떤 기능을 사용해야 하는가?
+**문제 2.** 두 엔지니어가 가끔 같은 환경에 `terraform apply`를 실행하는데, 상태 파일이 한 번 손상됐다. 이를 해결하는 구성은?
 
-A) S3 버킷 정책으로 잘못된 파일 업로드를 차단한다
-B) Lambda 함수가 설정 변경을 감지하고 검증 로직을 실행한다
-C) CloudWatch Logs에서 에러 패턴을 모니터링한다
-D) Configuration Profile에 JSON Schema Validator를 추가한다. 스키마 불일치 시 배포가 시작되지 않는다
-
-**정답: D**
-해설: AppConfig Configuration Profile의 Validator 기능이다. `JSON_SCHEMA` 타입 Validator를 추가하면, 배포 전 설정 내용이 스키마와 일치하는지 자동으로 검증한다. 불일치 시 배포가 시작되지 않는다. 비즈니스 로직 검증이 필요하면 `LAMBDA` 타입 Validator를 추가로 사용할 수 있다. 두 종류를 동시에 적용할 수 있다.
-
----
-
-**문제 4.** AppConfig 배포에서 `FinalBakeTimeInMinutes: 10`을 설정했다. `AllAtOnce` 전략으로 배포했을 때 동작은?
-
-A) 10분 후에 배포가 시작된다
-B) 10분 동안 0%에서 시작해 100%까지 점진적으로 적용된다
-C) 10분마다 배포 상태를 체크한다
-D) 즉시 100%에 설정이 적용되고, 이후 10분 동안 CloudWatch Alarm을 모니터링한다. 알람 발생 시 자동 롤백된다
-
-**정답: D**
-해설: `FinalBakeTimeInMinutes`는 배포가 100%에 도달한 후 추가로 모니터링하는 시간이다. `AllAtOnce` 전략은 즉시 100%에 설정을 적용하지만, FinalBakeTime이 있으면 그 시간 동안 Alarm Monitor를 감시한다. FinalBakeTime 중 알람 발생 → 자동 롤백, 정상 → `COMPLETE` 상태 확정. 따라서 `AllAtOnce` + `FinalBakeTimeInMinutes: 10`은 "즉시 배포 + 10분 감시"이다.
-
----
-
-**문제 5.** 개발팀이 Service Catalog에서 "Standard Web Stack" 제품을 프로비저닝하려 한다. 개발자의 IAM 권한에는 EC2, RDS 생성 권한이 없다. 어떻게 프로비저닝이 가능한가?
-
-A) Service Catalog가 Launch Constraint에 지정된 IAM Role을 Assume해 CloudFormation을 실행한다. 개발자 권한이 아닌 Launch Role 권한으로 실제 리소스가 생성된다
-B) 개발자에게 임시로 EC2, RDS 권한을 부여한다
-C) CloudFormation이 개발자를 대신해 권한을 자동으로 확장한다
-D) Service Catalog가 관리자 계정으로 자동 전환한다
+A) `use_lockfile`로 상태 잠금을 켠 S3 백엔드와 버킷 버전 관리
+B) 각자 로컬 상태 파일을 쓰고 apply 후 Git 리포지토리에 커밋
+C) 엔지니어마다 상태 파일 사본을 두고 주 1회 병합
+D) Terraform이 관리하는 리소스에 CloudFormation 종료 방지 설정
 
 **정답: A**
-해설: Launch Constraint의 핵심 동작이다. 개발자가 Service Catalog에서 "Provision Product"를 클릭하면, Service Catalog는 개발자 IAM Role이 아니라 Launch Constraint에 지정된 Launch Role을 Assume해 CloudFormation을 실행한다. CloudFormation이 생성하는 리소스는 Launch Role의 권한으로 만들어진다. 개발자는 EC2, RDS 권한이 없어도 표준 패키지를 프로비저닝할 수 있고, 표준 패키지 이외의 리소스는 만들 수 없다.
+해설: 잠금이 있는 공유 원격 백엔드는 동시 쓰기를 막고, 버전 관리는 이전 상태를 복구하게 해 준다. B와 C는 서로 어긋나는 사본을 만들고 민감한 값이 Git에 남을 수 있다. D는 CloudFormation 스택에 관한 설정인데 Terraform은 스택을 만들지 않는다.
 
 ---
 
-**문제 6.** 50개 마이크로서비스를 운영하는 회사가 각 서비스별 AWS 비용, 알람, 운영 이슈를 한 화면에서 확인하고 싶다. 어떤 도구 조합이 가장 적합한가?
+**문제 3.** CDK 파이프라인이 두 번째 리전에 처음 배포하다가, 필요한 스테이징 리소스가 없어 실패했다. 운영자가 해야 할 일은?
 
-A) CloudWatch Dashboards를 50개 만들어 각 서비스별로 구성한다
-B) AWS AppRegistry로 각 서비스를 Application으로 정의하고, 관련 CloudFormation Stack을 연결한다. AWS Systems Manager Application Manager에서 서비스별 통합 뷰를 제공한다
-C) Resource Groups와 Tag Editor로 서비스별 리소스를 그룹화한다
-D) Cost Explorer에서 태그별 필터링으로 서비스별 비용을 확인한다
+A) `cdk.out`의 템플릿을 콘솔에 복사해 손으로 스택을 만든다
+B) `cdk.context.json`에 리전을 추가하고 파일을 커밋한다
+C) 기존 스택에 CloudFormation Git sync를 켠다
+D) 해당 계정·리전에 `cdk bootstrap`을 실행한 뒤 다시 배포한다
+
+**정답: D**
+해설: 계정·리전 환경마다 부트스트랩해야 자산 버킷, ECR 리포지토리, IAM 역할이 생긴다. A는 파이프라인을 우회하고 자산도 여전히 없다. 컨텍스트 파일은 조회 결과를 캐시할 뿐 리소스를 만들지 않는다. Git sync는 별개의 배포 방식이다.
+
+---
+
+**문제 4.** Terraform이 관리하는 보안 그룹을 장애 대응 중에 콘솔에서 손으로 수정했다. 팀은 인프라를 전혀 바꾸지 않고 차이를 확인하려 한다. 알맞은 명령은?
+
+A) `terraform apply -auto-approve`
+B) `terraform plan -refresh-only`
+C) `terraform init -upgrade`
+D) `terraform destroy`
 
 **정답: B**
-해설: AppRegistry + Application Manager 조합이 정확한 답이다. AppRegistry에서 Application을 정의하고 CFn Stack을 연결하면, Application Manager가 해당 Application에 속한 리소스의 CloudWatch Alarms, OpsCenter Items, Config 준수 상태, 비용 정보를 하나의 뷰로 제공한다. Resource Groups(C)는 태그 기반 그룹화이며 Application이라는 상위 개념 없이 리소스만 묶는다. AppRegistry는 Attribute Group을 통한 메타데이터, Application 계층 구조 등 더 풍부한 컨텍스트를 제공한다.
+해설: refresh-only plan은 인프라 변경을 제안하지 않고, 실제 리소스가 기록된 상태와 어떻게 다른지 보여 준다. A는 설정을 곧바로 적용해 긴급 수정을 되돌릴 수 있다. C는 프로바이더를 업데이트하고, D는 관리 리소스를 삭제한다.
+
+---
+
+**문제 5.** 병합된 Pull Request가 인스턴스 유형을 바꿔 성능 문제가 생겼다. 팀은 메인 브랜치에서 배포하며 일어난 일의 이력을 남겨야 한다. 가장 좋은 되돌리기 방법은?
+
+A) 콘솔에서 인스턴스 유형을 고치고 리포지토리는 그대로 둔다
+B) `git reset --hard`로 이전 커밋으로 돌아간 뒤 메인 브랜치를 강제 푸시한다
+C) `git revert`로 병합을 되돌리고 파이프라인이 그 결과를 배포하게 한다
+D) Pull Request가 나온 브랜치를 삭제한다
+
+**정답: C**
+해설: `git revert`는 되돌림을 새 커밋으로 남기므로 이력이 온전하고, 파이프라인이 환경을 코드와 다시 맞춘다. A는 다음 배포가 덮어쓸 수 있는 드리프트를 만든다. B는 공유 이력을 고쳐 쓴다. 원본 브랜치를 지워도 메인 브랜치는 바뀌지 않는다.
+
+---
+
+**문제 6.** 회사는 GitHub 리포지토리에서 템플릿이나 파라미터가 바뀔 때마다 별도 파이프라인 없이 CloudFormation 스택이 자동으로 업데이트되기를 원한다. 알맞은 기능은?
+
+A) 자동 배포를 켠 CloudFormation StackSets
+B) 스택 배포 파일을 사용하는 CloudFormation Git sync
+C) 일정에 따라 실행하는 CloudFormation 드리프트 감지
+D) 리포지토리 소유자에게 공유한 Service Catalog 포트폴리오
+
+**정답: B**
+해설: Git sync는 리포지토리의 템플릿과 배포 파일을 감시하다가 바뀌면 스택을 업데이트한다. StackSets는 템플릿을 여러 계정·리전에 배포하지만 이런 방식으로 Git 리포지토리를 감시하지 않는다. 드리프트 감지는 차이를 보고할 뿐이고, Service Catalog는 셀프 서비스 프로비저닝 도구다.

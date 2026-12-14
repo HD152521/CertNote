@@ -1,223 +1,323 @@
-# Day 1 - Elastic Beanstalk과 다섯 가지 배포 정책, 그리고 무중단의 진짜 비용
+# Day 1 - ECS·EKS 배포, ECR 이미지, Container Insights
 
-처음 Beanstalk 콘솔에서 "Deployment policy"를 골라야 할 때 다섯 개 선택지가 동등해 보인다. All at once, Rolling, Rolling with additional batch, Immutable, Blue/Green. 이름은 비슷한데 운영자의 새벽잠과 회사 카드값을 결정하는 차이가 그 안에 들어 있다. 어떤 걸 고르냐에 따라 5분 다운타임이 생기기도 하고, 30분짜리 배포가 비용 2배로 돌기도 하고, 알람 한 번에 즉시 롤백되기도 한다.
+"내 노트북에서는 되는데"는 컨테이너가 풀려던 문제다. 이미지를 한 번 만들어 어디서나 똑같이 실행한다. 그러나 운영으로 넘어오면 질문이 자리를 옮길 뿐이다. 지금 실제로 돌고 있는 이미지는 무엇인가? 새 태스크는 왜 시작하자마자 멈추는가? 어떻게 되돌리는가? 컨테이너가 메모리를 너무 많이 쓰면 누가 알려 주는가?
 
-이 글에서는 Beanstalk이라는 PaaS가 왜 EC2/ALB/ASG를 굳이 고객 계정에 만들어주는 방식으로 설계됐는지부터 시작해, 다섯 정책의 trade-off를 시간·비용·다운타임·롤백 4축으로 본다. 시험을 위한 표 암기가 아니라 "이번 릴리스에 어떤 정책이 맞는가"를 운영자처럼 결정할 수 있는 감각을 얹는 것이 목표다.
+오늘은 이미지가 레지스트리에서 실행 중인 서비스가 되기까지를 따라간다. Amazon ECR이 저장하고, Amazon ECS나 Amazon EKS가 배포하고, CloudWatch 에이전트와 Container Insights가 지켜본다.
 
-## Beanstalk이 PaaS이면서 IaaS 위에 얹힌 이유
+## Amazon ECR: 이미지가 사는 곳
 
-Beanstalk을 단순히 "Heroku의 AWS 버전"으로 이해하면 절반만 본 것이다. 2011년 1월 출시 당시 AWS는 이미 EC2·RDS·ELB·SQS를 따로 팔고 있었고, 개발자들은 "이걸 일일이 콘솔에서 클릭해 묶는 게 너무 힘들다"고 불평했다. Heroku(2007)와 Google App Engine(2008)이 PaaS 시장을 휩쓸던 시기였다. AWS의 답이 Beanstalk이었는데, 흥미로운 결정은 **인프라를 AWS 계정 안에 가시화한 채로 묶었다**는 점이다.
-
-Heroku는 Dyno라는 추상화 뒤에 EC2가 숨어 있어서 고객이 못 본다. Beanstalk은 정반대다. `aws ec2 describe-instances`로 EC2가 그대로 보이고, ALB도 ASG도 RDS도 다 고객 계정 리소스다. **PaaS 편의성 + IaaS 통제권**이라는 trade-off의 산물이다. 시험 시나리오에서 "Beanstalk과 ECS 중 무엇을 골라야 하나"가 나오면, Beanstalk은 "기존 EC2 워크로드를 그대로 두면서 자동화하고 싶을 때", ECS/Fargate는 "컨테이너 표준으로 새로 짤 때"라는 차이로 갈라진다.
-
-> 💡 **관련 이론**: PaaS의 분류는 NIST SP 800-145에서 "고객은 애플리케이션을 배포하지만, 기반 클라우드 인프라(네트워크, 서버, 운영체제, 스토리지)는 제어하지 않는다"로 정의된다. Beanstalk은 엄밀히 말하면 이 정의를 **반쯤 깬다** — 고객이 SSH로 EC2에 접속할 수도, 보안 그룹을 직접 수정할 수도 있다. 그래서 일부 문헌은 Beanstalk을 "Managed IaaS" 또는 "Application Platform"이라고 부른다. 시험 답안으로는 PaaS가 맞지만, 실제 책임 모델은 IaaS에 가깝다는 점을 기억하면 함정 문제를 피한다.
-
-Beanstalk의 내부 동작은 CloudFormation 위에 얹혀 있다. `eb create` 한 줄을 치면 Beanstalk이 내부적으로 CloudFormation 스택을 만들고(`awseb-e-xxx-stack`), 그 스택이 EC2·ALB·ASG·SG를 프로비저닝한다. 그래서 `aws cloudformation describe-stack-events`로 Beanstalk 환경의 생성 과정을 그대로 볼 수 있다. 이 사실은 두 가지 함의를 준다. ① Beanstalk 환경에 문제가 생기면 CloudFormation 이벤트가 1차 진단 소스다. ② Beanstalk이 만든 리소스를 콘솔에서 수동 수정하면 스택 drift가 발생해 다음 배포 때 덮어쓰여진다.
-
-## 다섯 가지 배포 정책의 진짜 trade-off
-
-배포 정책 비교표는 다들 외운다. 문제는 시나리오에서 "어느 게 맞느냐"를 판단할 때 보통 두 축(다운타임·비용)만 본다는 점이다. 실제로는 **속도, 용량, 비용, 롤백 속도, 실패 시 영향 범위** 5개 축이 모두 다르다.
-
-| 정책 | 배포 시간 | 다운타임 | 임시 용량 | 임시 비용 | 롤백 속도 | 실패 시 영향 |
-|------|-----------|----------|-----------|-----------|-----------|-------------|
-| **All at once** | 1-2분 | **있음** | 0% (전체 정지) | 없음 | 재배포 필요 (5분) | 100% 사용자 |
-| **Rolling** | 5-10분 | 없음 | 일시 **감소** | 없음 | 재배포 필요 | 배치 비율 만큼 |
-| **Rolling with batch** | 7-15분 | 없음 | 유지 | 배치만큼 +α | 재배포 필요 | 배치 비율 만큼 |
-| **Immutable** | 10-20분 | 없음 | 유지 | **2배** (임시) | 빠름 (구 ASG 살아있음) | 0% (검증 통과 후 전환) |
-| **Blue/Green (URL Swap)** | 15-30분 + DNS TTL | 없음 | 유지 | **2배** (병행 동안) | 즉시 (CNAME 되돌림) | 0% (검증 후 전환) |
-
-![All at once는 전체를 동시 교체(다운타임), Rolling은 배치씩 교체하며 용량이 잠시 줄고, Rolling+batch는 배치를 먼저 추가해 용량 유지, Immutable·Blue/Green은 새 플릿 전체를 옆에 만들어 검증 후 전환한다](/diagrams/soa-c02-w7-deploy-policies.svg)
-
-"All at once를 운영에 쓰면 안 된다"고들 하지만, 사실 **개발/스테이징에서는 가장 합리적**이다. 트래픽 영향이 없고 배포 속도가 가장 빠르며, 실패해도 다시 deploy하면 끝이다. 운영자가 정책을 고를 때 핵심은 "환경 등급 × 실패 비용"의 곱이다.
-
-### Rolling의 "용량 감소"가 위험한 이유
-
-Rolling은 흔히 "다운타임 없이 비용도 없는 좋은 옵션"으로 소개되지만, **트래픽 spike와 겹치면 사실상 다운타임과 같은 효과**를 낸다. 4대 ASG에서 50% 배치 Rolling을 하면 배포 중 2대만 트래픽을 처리한다. 이 시점에 평소의 1.2배 트래픽이 들어오면 응답 시간이 폭증하고 ELB 헬스 체크가 실패하기 시작한다. 헬스 체크 실패는 ASG에게 "인스턴스 교체" 신호로 해석되고, 배포 중인 인스턴스까지 새로 만들기 시작하면서 **배포가 무한 루프**에 빠진다.
-
-Atlassian이 2022년 4월 5일부터 시작된 14일 장애에서 핵심 원인 중 하나가 "스크립트 실수 + 배포 중 부분 용량"의 조합이었다. Maintenance 스크립트가 의도와 다르게 약 400개의 고객 사이트를 영구 삭제 큐에 넣었고, 복구 절차도 점진 배포 방식이라 사이트당 48시간이 걸렸다. Multi-stage 배포가 안전한 것 같지만 **재해 복구 시에는 동시 처리량이 발목을 잡는다**는 교훈을 줬다. [Atlassian 공식 사후 회고](https://www.atlassian.com/engineering/post-incident-review-april-2022-outage). 이 사건 후 Atlassian은 자동 복구 도구의 동시성을 100배로 올렸다.
-
-> ⚠️ **함정**: Rolling 배포 중 헬스 체크 grace period를 너무 짧게 잡으면 새 인스턴스가 워밍업되기 전에 unhealthy로 판정돼 배포가 멈춘다. Beanstalk의 기본 grace period는 300초인데, JVM 기반 앱(Spring Boot 등)은 콜드 스타트가 60-90초 걸리는 게 흔하므로 600초 이상으로 늘리는 게 안전하다.
-
-### Immutable이 "비용 2배"라는 말의 함정
-
-Immutable 정책은 "기존 ASG는 그대로 두고, 새 ASG를 만들어 검증한 뒤 트래픽을 전환"하는 방식이다. 검증 단계에서 새 ASG에 기존과 동일한 수의 인스턴스를 만들기 때문에 "비용 2배"라고 흔히 설명된다. 하지만 이 비용 2배가 적용되는 구간은 **검증 동안만**(보통 5-15분)이고, AWS는 분 단위 과금이 아니라 **시간 단위 과금**(t/m/c 시리즈는 시간 단위, 일부 nano/micro는 초 단위)이라서 30분짜리 배포 한 번은 인스턴스 시간으로 1시간 이상 청구될 수 있다.
-
-월 100회 배포하는 팀이라면 이 비용이 무시할 수 없는 수준이 된다(t3.medium 4대 × 1시간 × 100회 = 약 $16/월). 운영팀은 "Immutable이 비싸다"라기보다 "Immutable의 비용은 배포 빈도에 비례한다"로 이해해야 한다.
-
-### Blue/Green URL Swap의 DNS TTL 함정
-
-Beanstalk의 Blue/Green은 두 환경을 따로 만들고 `swap-environment-cnames` API로 CNAME을 맞바꾸는 방식이다. CloudFront 앞단이거나 Route 53 Alias라면 비교적 빠르게 전환되지만, **클라이언트와 ISP가 DNS를 캐싱**하기 때문에 모든 사용자가 새 환경으로 가는 데 TTL만큼 걸린다.
-
-Beanstalk 기본 CNAME TTL은 60초지만, 일부 ISP는 RFC 2181을 어기고 TTL을 더 길게 잡아둔다. 실제로 일부 한국 모바일 캐리어는 5분, 일부 사내 DNS 리졸버는 30분까지 캐싱하는 사례가 보고된다. 그래서 **Blue/Green 배포는 "즉시 롤백"이 가능하지만, 실제 트래픽 전환은 점진적**이다. 이게 시험에서 "Blue/Green = 즉시 100% 전환"이라는 함정 보기로 등장한다.
-
-DNS TTL과 일관성의 trade-off는 RFC 1035(1987)와 RFC 2181(1997)에서 정의된다. 짧은 TTL은 빠른 변경 전파를 주지만 권위 서버 부하를 늘리고, 긴 TTL은 부하는 적지만 변경 반영이 느리다. AWS Global Accelerator가 DNS 대신 BGP Anycast 정적 IP를 쓰는 이유가 정확히 이 trade-off를 우회하기 위해서다. Anycast는 BGP 라우팅 테이블 업데이트(보통 수 초)로 전환되므로 DNS TTL을 기다리지 않는다.
-
-## CodeDeploy·Kubernetes Rolling Update와의 비교
-
-Beanstalk의 배포 정책은 AWS만의 발명이 아니다. 다른 시스템과 비교하면 본질이 더 잘 보인다.
-
-| 시스템 | All at once | Rolling | Blue/Green | Canary |
-|--------|-------------|---------|------------|--------|
-| **Beanstalk** | All at once | Rolling/RWB | Immutable, URL Swap | (직접 미지원) |
-| **CodeDeploy EC2** | AllAtOnce | HalfAtATime/OneAtATime | Blue/Green via ASG | (간접) |
-| **Kubernetes** | Recreate | RollingUpdate(maxSurge/maxUnavailable) | 두 Deployment + Service 전환 | Argo Rollouts, Flagger |
-| **GCP App Engine** | (없음, 항상 무중단) | Traffic splitting (점진) | Version 분리 + 트래픽 100% 전환 | Traffic splitting (가중치) |
-| **Azure App Service** | (재시작) | Slot 배포 | Deployment Slot Swap | Traffic Routing(%) |
-
-GCP App Engine과 Azure Deployment Slot이 Beanstalk Blue/Green과 가장 비슷한 모델이다. 특히 Azure의 **Slot Swap**은 IP 레벨에서 라우팅 테이블을 즉시 바꾸기 때문에 DNS TTL 문제가 없다는 점이 더 우아하다. AWS는 같은 효과를 ALB Target Group 가중치로 내는데, Beanstalk이 이 메커니즘을 안 쓰는 이유는 환경 격리(완전히 다른 ASG·DB·설정)를 더 강하게 보장하기 위함이다.
-
-Kubernetes의 `maxSurge`와 `maxUnavailable`은 Rolling with additional batch의 정확한 일반화다. `maxSurge=25%`는 임시 +25% 인스턴스를 허용한다는 뜻이고, `maxUnavailable=0%`는 용량 감소를 허용하지 않는다는 뜻이다. 즉 "K8s RollingUpdate with maxSurge=25%, maxUnavailable=0% = Beanstalk Rolling with additional batch 25%"가 정확히 같은 동작이다.
-
-## Worker Tier: SQS Daemon이라는 작은 발명
-
-Worker Tier는 Beanstalk의 잘 알려지지 않은 강점이다. 일반적인 Worker 패턴(EC2가 직접 SQS poll)을 쓰면 코드에 SQS SDK·재시도·DLQ 처리를 다 넣어야 한다. Beanstalk Worker는 그걸 **사이드카 데몬으로 분리**한다.
-
-```
-[SQS Queue] ──┐
-              │ poll
-              ▼
-        [SQS Daemon] ── HTTP POST localhost:80 ──→ [Web App (어떤 언어든)]
-              │                                          │
-              │ ◄────────── HTTP 200 ─────────────────── │
-              ▼
-        DeleteMessage
-```
-
-SQS Daemon이 메시지를 받아 로컬 앱에 HTTP POST로 던지고, 앱이 200을 반환하면 자동 삭제, 4xx/5xx면 visibility timeout 후 재시도한다. **앱 코드는 HTTP 핸들러 하나만 구현하면 끝**이다. 이 디자인은 12-factor app의 "Process Type"과 정확히 맞물린다(Worker는 Web과 같은 코드, 다른 entry point).
-
-SQS Daemon은 메시지를 받을 때 HTTP 헤더에 `X-Aws-Sqsd-Msgid`, `X-Aws-Sqsd-Queue`, `X-Aws-Sqsd-First-Received-At`, `X-Aws-Sqsd-Receive-Count` 등을 넣는다. 앱은 `Receive-Count`를 보고 재시도 횟수에 따라 처리 전략을 바꿀 수 있다(예: 3회 이상이면 정적 분석 → DLQ로 즉시 이동). 또 `cron.yaml`로 정기 작업을 정의하면 SQS Daemon이 내부적으로 잠금 메시지를 만들어 leader election을 한다(여러 인스턴스가 같은 cron을 동시에 돌리지 않도록).
-
-![SQS Daemon 이 큐에서 메시지를 받아 로컬 앱에 HTTP POST 하고 200 이면 삭제, 그 외에는 가시성 제한 시간 뒤 재시도되는 Worker Tier 흐름](/diagrams/soa-c02-w7-worker-tier.svg)
-
-## RDS 외부화: 한 번 데이고 나서야 배운다
-
-Beanstalk 환경 생성 시 "DB 추가" 옵션을 누르면 RDS가 같이 만들어진다. 편리해 보이지만 **환경이 종료되면 RDS도 같이 삭제**된다. 운영에서 가장 자주 보는 사고가 "스테이징 환경 정리 중 prod DB 백업 누락" 같은 사건이다.
-
-권장 패턴은 RDS를 별도 CloudFormation/Terraform 스택으로 빼고, Beanstalk 환경 변수(`RDS_ENDPOINT`, `RDS_PASSWORD` 등)로 endpoint만 주입하는 것이다. 더 안전하게는 **Secrets Manager에 자격증명을 두고 IAM 권한으로 가져오기**.
+Amazon Elastic Container Registry(ECR)는 계정·리전별 프라이빗 레지스트리다. 푸시 과정은 다음과 같다.
 
 ```bash
-# 권장: 외부 RDS endpoint를 환경 변수로 주입
-aws elasticbeanstalk update-environment \
-  --environment-name MyApp-prod \
-  --option-settings \
-    Namespace=aws:elasticbeanstalk:application:environment,OptionName=DB_HOST,Value=mydb.xxx.rds.amazonaws.com \
-    Namespace=aws:elasticbeanstalk:application:environment,OptionName=DB_SECRET_ARN,Value=arn:aws:secretsmanager:...:secret:db-creds
+REGISTRY=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+aws ecr create-repository \
+  --repository-name orders-api \
+  --image-tag-mutability IMMUTABLE
+
+aws ecr get-login-password --region ap-northeast-2 |
+  docker login --username AWS --password-stdin $REGISTRY
+
+docker build -t orders-api:1.4.2 .
+docker tag orders-api:1.4.2 $REGISTRY/orders-api:1.4.2
+docker push $REGISTRY/orders-api:1.4.2
 ```
 
-2017년 Travis CI는 운영 환경 마이그레이션 중 빌드 데이터 손실을 겪었는데, 일부 원인이 "환경별 DB 분리가 명확하지 않아 staging 정리가 prod에 영향"이었다. 이 사건 이후 많은 회사들이 **DB는 항상 환경과 별도 스택으로**라는 원칙을 채택했다. AWS Well-Architected Framework의 Reliability Pillar에서도 "데이터 라이프사이클은 컴퓨트 라이프사이클과 분리"가 명문화돼 있다.
+### 태그, 다이제스트, 불변성
 
-## .ebextensions와 .platform/hooks
+`latest` 같은 태그는 옮겨 다닐 수 있는 이름표다. **다이제스트**(`sha256:...`)는 정확히 하나의 이미지를 가리킨다. **태그 불변성**을 켜면 이미 있는 태그를 다시 푸시할 때 `ImageTagAlreadyExistsException`으로 실패한다. 그래서 `1.4.2`는 항상 같은 바이트이고, `1.4.2`로의 롤백을 믿을 수 있다. 필터로 일부 태그를 불변성에서 제외할 수도 있다.
 
-Beanstalk의 OS 레벨 자동화는 두 가지 메커니즘을 거쳤다.
+### 스캔
 
-**`.ebextensions/*.config`**는 Amazon Linux 1 시절부터 쓰던 방식으로, YAML/JSON으로 패키지·환경 변수·container_commands를 정의한다. Amazon Linux 2(Platform v3) 이후 일부 동작 방식이 바뀌었다.
+| 유형 | 검사 대상 | 시점 |
+|------|------|------|
+| **기본 스캔(Basic)** | 운영체제 취약점 | 푸시 시 또는 수동 |
+| **향상된 스캔(Enhanced, Amazon Inspector)** | 운영체제와 프로그래밍 언어 패키지 | 푸시 시 또는 지속, 결과를 EventBridge 이벤트로 전달 |
 
-**`.platform/hooks/`**는 Amazon Linux 2에서 도입된 새 메커니즘으로, 디렉터리 구조에 셸 스크립트를 놓으면 배포 단계별로 실행된다.
+### 수명 주기 정책
 
+빌드할 때마다 이미지가 늘고 저장 공간은 끝없이 커진다. 수명 주기 정책은 기간이나 개수를 기준으로 이미지를 만료(또는 아카이브)한다. 우선순위 숫자가 작은 규칙이 이긴다.
+
+```json
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "릴리스 이미지는 최근 20개만 유지",
+      "selection": {
+        "tagStatus": "tagged",
+        "tagPatternList": ["1.*"],
+        "countType": "imageCountMoreThan",
+        "countNumber": 20
+      },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 2,
+      "description": "태그 없는 이미지는 14일 후 삭제",
+      "selection": {
+        "tagStatus": "untagged",
+        "countType": "sinceImagePushed",
+        "countUnit": "days",
+        "countNumber": 14
+      },
+      "action": { "type": "expire" }
+    }
+  ]
+}
 ```
-.platform/
-  hooks/
-    prebuild/     # 앱 빌드 전
-    predeploy/    # 배포 전
-    postdeploy/   # 배포 후
-  confighooks/
-    prebuild/
-    predeploy/
-    postdeploy/
+
+만료된 이미지는 되돌릴 수 없으므로 적용 전에 미리 보기(`start-lifecycle-policy-preview`)를 실행한다. 적용한 뒤에는 대상 이미지가 24시간 안에 처리된다.
+
+```bash
+aws ecr put-lifecycle-policy \
+  --repository-name orders-api \
+  --lifecycle-policy-text file://lifecycle.json
 ```
 
-마이그레이션 시 가장 자주 발생하는 함정이 `container_commands`다. Platform v2에서는 `container_commands`가 staging directory에서 실행됐지만, v3에서는 prebuild/predeploy로 옮겨야 한다. 단순 lift-and-shift가 안 된다.
+## Amazon ECS 배포
 
-## 정리
+**태스크 정의**는 컨테이너(이미지, CPU, 메모리, 포트, 로깅)를 기술하며 리비전으로 버전이 관리된다. **서비스**는 한 리비전의 태스크를 원하는 개수만큼 AWS Fargate나 EC2 인스턴스에서 유지한다. 배포란 서비스가 새 리비전을 가리키게 하는 것이다.
 
-오늘 본 그림은 두 가지다. 첫째, Beanstalk은 PaaS 편의성과 IaaS 통제권을 동시에 주려는 타협의 산물이고, 그래서 EC2·ALB·RDS가 그대로 고객 계정에 보인다. 둘째, 다섯 가지 배포 정책은 단순한 "옵션"이 아니라 **속도·용량·비용·롤백·실패 영향**이라는 5축 trade-off의 좌표다.
+헷갈리기 쉬운 IAM 역할이 두 개 있다.
 
-다음 글에서는 Beanstalk이 환경까지 묶는 것과 달리 "코드만 배포"에 집중하는 CodeDeploy를 본다. AppSpec hook의 정확한 실행 순서, Lambda Canary의 가중치 변경 방식, ECS Blue/Green의 Target Group 전환까지 — 다른 compute platform에서도 같은 배포 추상화를 어떻게 구현하는지 살펴본다.
+| 역할 | 사용 주체 | 필요한 작업 |
+|------|------|------|
+| **태스크 실행 역할** | 나를 대신하는 ECS | ECR에서 이미지 가져오기, `awslogs`로 로그 쓰기, 태스크 정의가 참조하는 비밀 읽기 |
+| **태스크 역할** | 애플리케이션 코드 | S3, DynamoDB 같은 AWS 서비스 호출 |
+
+### 롤링 업데이트
+
+기본 전략은 태스크를 점진적으로 교체하며, 원하는 태스크 수에 대한 두 비율로 범위를 정한다.
+
+- `minimumHealthyPercent`: 배포 중 유지할 실행 태스크의 하한(올림)
+- `maximumPercent`: 실행 태스크의 상한(내림)
+
+원하는 태스크가 4개일 때 `100`/`200`이면 새 태스크 4개를 먼저 띄우고 옛 태스크를 멈춘다. 용량 손실은 없지만 일시적으로 두 배가 필요하다. `50`/`100`이면 2개를 먼저 멈추고 2개를 띄운다. 추가 용량은 필요 없지만 한동안 처리량이 절반이다. 태스크 하나를 띄우거나 멈출 여지조차 없는 값이면 배포가 멈춘다.
+
+### 서킷 브레이커와 알람
+
+보호 장치가 없으면 깨진 이미지는 실패하는 태스크를 끝없이 만든다. **배포 서킷 브레이커**는 `RUNNING`에 도달하지 못하거나 상태 확인에 실패한 태스크를 세다가 임계값에 이르면 배포를 `FAILED`로 표시하고, 롤백을 켜 두면 마지막으로 완료된 배포로 돌아간다. **CloudWatch 배포 알람**은 다른 경우, 즉 태스크는 도는데 동작이 나쁜 경우를 맡는다.
+
+```bash
+aws ecs update-service \
+  --cluster prod \
+  --service orders-api \
+  --task-definition orders-api:42 \
+  --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true},minimumHealthyPercent=100,maximumPercent=200"
+```
+
+애플리케이션 기동이 느리면 서비스의 **상태 확인 유예 기간**을 설정해, 초기의 로드 밸런서 상태 확인 실패를 ECS가 무시하게 한다. 기본값은 0이다.
+
+### 그 밖의 전략
+
+| 전략 | 트래픽 동작 | 롤백 |
+|------|------|------|
+| **ROLLING** | 태스크를 순차 교체 | 이전 리비전을 다시 배포하므로 몇 분 걸림 |
+| **BLUE_GREEN** | 새 태스크 세트를 띄운 뒤 운영 트래픽을 한 번에 전환 | bake time 동안 옛 태스크가 남아 있어 빠름 |
+| **LINEAR** | 같은 비율씩 단계적으로 전환 | 전환·bake time 중에는 빠름 |
+| **CANARY** | 소량을 먼저 보낸 뒤 나머지를 한 번에 전환 | 카나리 기간에는 빠름 |
+
+이 전략들은 ECS 배포 컨트롤러에 내장되어 있다. 로드 밸런서를 쓰면 대상 그룹 두 개를 사용하며, 수명 주기 후크(예: Lambda 함수)로 green 리비전을 검증할 수 있다. ECS는 **AWS CodeDeploy**를 통한 블루/그린도 지원하며, 이는 2일차에서 다룬다.
+
+### 배포 지켜보기
+
+"멈춘 것인가, 아직 진행 중인가"는 서비스 이벤트와 배포 상태가 답해 준다.
+
+```bash
+# 최근 서비스 이벤트: 배치 실패, 상태 확인 실패, 안정 상태 도달
+aws ecs describe-services --cluster prod --services orders-api \
+  --query 'services[0].events[:10].message' --output table
+
+# 중지된 태스크와 그 이유
+aws ecs list-tasks --cluster prod --service-name orders-api --desired-status STOPPED
+aws ecs describe-tasks --cluster prod --tasks <task-id> \
+  --query 'tasks[0].[stoppedReason,containers[0].reason]'
+```
+
+지켜보는 대신 통지를 받으려면, ECS 배포의 `SERVICE_DEPLOYMENT_FAILED` 이벤트에 대한 EventBridge 규칙을 만들어 SNS로 보낸다.
+
+```json
+{
+  "source": ["aws.ecs"],
+  "detail-type": ["ECS Deployment State Change"],
+  "detail": { "eventName": ["SERVICE_DEPLOYMENT_FAILED"] }
+}
+```
+
+놀라게 하는 지점이 하나 있다. ECS는 배포를 시작할 때 이미지 태그를 **다이제스트**로 확정하고, 그 배포의 태스크는 계속 그 다이제스트를 쓴다. 같은 태그로 새 이미지를 푸시해도 실행 중인 서비스는 바뀌지 않는다. 새 리비전을 등록하거나 `aws ecs update-service --force-new-deployment`로 태그를 다시 확정해야 한다.
+
+### 태스크가 시작하지 않을 때
+
+먼저 중지 사유를 읽는다(`aws ecs describe-tasks`).
+
+| 증상 | 흔한 원인 |
+|------|------|
+| `CannotPullContainerError` | ECR로 가는 경로 없음, 가져오기 권한 부족, 이미지 이름이나 태그 오류 |
+| `ResourceInitializationError` | 비밀을 가져오거나 로깅 엔드포인트에 연결하지 못함: 권한 또는 네트워크 |
+| `OutOfMemoryError` | 컨테이너가 메모리 한도를 초과 |
+| 시작했다가 반복 교체 | 로드 밸런서 상태 확인 실패 또는 유예 기간 부족 |
+
+NAT Gateway가 없는 프라이빗 서브넷의 태스크가 ECR에서 이미지를 가져오려면 VPC 엔드포인트가 필요하다. 인터페이스 엔드포인트 `ecr.api`와 `ecr.dkr`, 그리고 **S3 게이트웨이 엔드포인트**다. 이미지 레이어가 S3에 저장되기 때문이다. `awslogs` 드라이버를 쓰면 CloudWatch Logs 엔드포인트도 필요하다. 가져오기 권한은 Fargate에서는 태스크 실행 역할에, EC2에서는 컨테이너 인스턴스 역할에 있어야 한다.
+
+## Amazon EKS 배포
+
+EKS는 Kubernetes 컨트롤 플레인을 운영해 주고, 배포는 Kubernetes 객체로 한다. `Deployment`는 `maxSurge`(추가로 허용하는 Pod)와 `maxUnavailable`(빠져도 되는 Pod)로 제어하는 롤링 업데이트를 수행한다. 새 Pod이 언제 트래픽을 받을지는 **readiness probe**가 정한다. 제대로 된 probe가 없으면 "성공한" 롤아웃이 준비되지 않은 애플리케이션으로 요청을 보낼 수 있다.
+
+```bash
+aws eks update-kubeconfig --name prod --region ap-northeast-2
+
+kubectl set image deployment/orders-api \
+  app=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/orders-api:1.4.2
+kubectl rollout status deployment/orders-api
+kubectl rollout undo deployment/orders-api     # 이전 리비전으로 되돌리기
+kubectl describe pod <pod-name>                # 이벤트: ImagePullBackOff, OOMKilled, probe 실패
+```
+
+Kubernetes API **접근 권한**은 **EKS access entry**로 IAM 보안 주체에 부여한다. 레거시 `aws-auth` ConfigMap을 직접 편집하던 방식을 대신하는 권장 방법이다. "콘솔에서는 클러스터가 보이는데 `kubectl`은 unauthorized"라면 access entry 문제다.
+
+```bash
+aws eks create-access-entry --cluster-name prod \
+  --principal-arn arn:aws:iam::123456789012:role/Developers
+
+aws eks associate-access-policy --cluster-name prod \
+  --principal-arn arn:aws:iam::123456789012:role/Developers \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy \
+  --access-scope type=cluster
+```
+
+### 업그레이드
+
+- 컨트롤 플레인은 **한 번에 마이너 버전 하나씩** 올린다. 그다음 노드, 그다음 VPC CNI·CoreDNS·`kube-proxy` 같은 애드온을 올린다. 업그레이드는 7일 안에는 롤백할 수 있다.
+- **관리형 노드 그룹** 업데이트는 새 노드를 띄운 뒤 옛 노드를 cordon하고 drain한다. `default` 전략은 용량을 먼저 늘리고, `minimal` 전략은 먼저 제거한다. 후자는 구하기 어렵거나 비싼 인스턴스 유형에 맞다.
+- Pod을 15분 안에 축출하지 못하면 업데이트가 `PodEvictionFailure`로 실패한다. 지나치게 엄격한 PodDisruptionBudget이 흔한 원인이다. force 옵션은 Pod을 강제로 삭제한다.
+
+```bash
+aws eks update-cluster-version --name prod --kubernetes-version <다음-마이너-버전>
+aws eks update-nodegroup-version --cluster-name prod --nodegroup-name general
+```
+
+## 에이전트, 로그, Container Insights
+
+기본 서비스 지표는 ECS 서비스의 CPU와 메모리는 보여 주지만, 어느 태스크나 컨테이너가 문제인지는 알려 주지 않는다. **CloudWatch Container Insights**는 클러스터, 서비스, 태스크, Pod 수준의 지표를 수집한다.
+
+### ECS
+
+```bash
+# 기존 클러스터에 enhanced observability Container Insights 켜기
+aws ecs update-cluster-settings \
+  --cluster prod \
+  --settings name=containerInsights,value=enhanced
+
+# 새 클러스터의 기본값으로 설정
+aws ecs put-account-setting --name containerInsights --value enhanced
+```
+
+- 성능 데이터는 `/aws/ecs/containerinsights/<cluster-name>/performance`에 쌓인다.
+- EC2 기반 클러스터의 **인스턴스 수준** 지표를 모으려면 CloudWatch 에이전트를 **데몬 서비스**(인스턴스당 태스크 하나)로 실행한다. 태스크 역할에 `CloudWatchAgentServerPolicy`가 필요하다. Fargate는 데몬 스케줄링을 지원하지 않는다.
+- 컨테이너 로그는 저절로 남지 않는다. 태스크 정의에 로그 드라이버를 설정한다. CloudWatch Logs로 보내려면 `awslogs`, 다른 곳으로 보내려면 FireLens를 쓴다.
+
+### EKS
+
+**Amazon CloudWatch Observability** 애드온은 지표용 CloudWatch 에이전트와 컨테이너 로그용 Fluent Bit을 설치한다.
+
+```bash
+aws eks create-addon \
+  --cluster-name prod \
+  --addon-name amazon-cloudwatch-observability \
+  --pod-identity-associations serviceAccount=cloudwatch-agent,roleArn=arn:aws:iam::123456789012:role/CloudWatchAgentEKS
+```
+
+역할에는 `CloudWatchAgentServerPolicy`가 필요하고, EKS Pod Identity를 쓰려면 클러스터에 Pod Identity 에이전트가 있어야 한다. 애플리케이션 로그는 `/aws/containerinsights/<cluster-name>/application`으로 간다. 설치 후 데이터가 없으면 권한부터, 그다음 에이전트 Pod이 실행 중인지 확인한다.
+
+## 요약
+
+태그 불변성, 스캔, 수명 주기 정책으로 이미지를 추적 가능하게 유지한다. ECS에서는 `minimumHealthyPercent`와 `maximumPercent`를 의도를 갖고 정하고 서킷 브레이커를 켠다. EKS에서는 readiness probe에 의존하고 마이너 버전을 하나씩 올린다. Container Insights와 로그 수집은 장애가 난 뒤가 아니라 나기 전에 켠다.
+
+다음은 CodeDeploy다. EC2, Lambda, ECS의 트래픽을 어떻게 옮기는지, AppSpec 후크와 알람이 배포를 계속할지 어떻게 정하는지 본다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 운영 환경에서 다운타임 없이, 용량을 유지하면서, 추가 비용을 최소화하려 한다. 어떤 Beanstalk 배포 정책이 적합한가?
+**문제 1.** NAT Gateway가 없는 프라이빗 서브넷의 Fargate 태스크가 `CannotPullContainerError`로 멈춘다. 이미지는 ECR에 있고 태스크 실행 역할에는 가져오기 권한이 있다. VPC에는 `ecr.api`와 `ecr.dkr` 인터페이스 엔드포인트가 있다. 빠진 것은?
 
-A) All at once
-B) Rolling
-C) Rolling with additional batch
-D) Immutable
+A) ECR 리포지토리의 퍼블릭 IP 주소
+B) 태스크 서브넷 라우팅 테이블의 Amazon S3 게이트웨이 엔드포인트
+C) 태스크 역할의 `ecr:DescribeRepositories` 권한
+D) 리포지토리의 수명 주기 정책
 
-**정답: C**
-해설: 4축 trade-off로 풀어보면 — 다운타임 없음(A 탈락), 용량 유지(B는 일시 감소이므로 탈락), 비용 최소(D는 비용 2배라 탈락). Rolling with additional batch는 배치 단위 교체 + 임시 인스턴스로 용량을 유지하면서 추가 비용은 배치 크기만큼만이다. Immutable이 더 안전하지만 "비용 최소"라는 제약이 있으면 RWB가 정답. 만약 시나리오에 "트래픽 spike가 예상된다"가 추가되면 Immutable로 답이 바뀐다(Rolling 계열은 헬스 체크 실패 위험).
+**정답: B**
+해설: ECR은 이미지 레이어를 S3에 저장하므로, 프라이빗 태스크에는 ECR 엔드포인트 두 개 외에 S3 게이트웨이 엔드포인트가 필요하다. 리포지토리에 퍼블릭 IP 설정은 없다. 이미지 가져오기는 태스크 역할이 아니라 실행 역할을 쓴다. 수명 주기 정책은 이미지를 삭제하거나 아카이브할 뿐이다.
 
 ---
 
-**문제 2.** 운영자가 새 버전 배포 후 실패 알람이 뜨면 즉시 100% 이전 버전으로 되돌아가길 원한다. 어떤 정책 조합이 가장 빠른 롤백을 보장하는가?
+**문제 2.** ECS 서비스가 태스크 4개를 돌리는데, 용량에는 태스크를 하나도 더 올릴 수 없다. 배포가 멈춰 있다. 롤링 업데이트가 가능한 배포 구성은?
 
-A) All at once + 자동 롤백
-B) Rolling with additional batch + DLM
-C) Rolling + CloudWatch Alarm
-D) Immutable 또는 Blue-Green URL Swap
+A) `minimumHealthyPercent=100`, `maximumPercent=200`
+B) `minimumHealthyPercent=100`, `maximumPercent=100`
+C) `minimumHealthyPercent=100`, `maximumPercent=125`
+D) `minimumHealthyPercent=50`, `maximumPercent=100`
 
 **정답: D**
-해설: Immutable은 구 ASG가 살아 있어 트래픽만 되돌리면 끝(수 분), Blue-Green URL Swap은 CNAME만 되돌리면 즉시(DNS TTL 한도 내). 두 방식 모두 "구 버전 인스턴스가 실제로 살아 있다"는 게 핵심. All at once나 Rolling은 구 버전 인스턴스가 이미 사라졌으므로 롤백 = 재배포(5-10분)다. 다만 Blue-Green은 DNS TTL 동안 일부 사용자는 여전히 새 환경에 머무를 수 있다는 점이 함정 — "즉시 100% 전환"이 아니라 "즉시 라우팅 변경"이다.
+해설: 여유 용량이 없으면 새 태스크를 띄우기 전에 먼저 멈춰야 하며, `50`/`100`이면 2개씩 가능하다. B는 멈추는 것도 띄우는 것도 허용하지 않는다. A와 C는 새 태스크를 먼저 띄워야 하는데 올릴 자리가 없다.
 
 ---
 
-**문제 3.** Beanstalk 환경에서 RDS를 같이 만든 후 환경을 종료했더니 DB도 삭제됐다. 데이터 손실을 어떻게 방지해야 했나?
+**문제 3.** ECS 서비스에 잘못된 이미지가 배포되어 태스크가 계속 시작에 실패한다. 팀은 ECS가 배포를 중단하고 마지막 정상 배포로 자동으로 돌아가기를 원한다. 무엇을 켜야 하는가?
 
-A) RDS에 DeletionPolicy: Retain 설정
-B) RDS Multi-AZ 활성화
-C) RDS를 Beanstalk 외부 별도 스택으로 분리하고 환경 변수/Secrets Manager로 endpoint·자격증명 주입
-D) 자동 백업 활성화
-
-**정답: C**
-해설: 핵심은 "환경 라이프사이클과 데이터 라이프사이클의 분리". Beanstalk 내장 RDS는 환경 종료 = DB 삭제가 기본 동작이고, DeletionPolicy는 CloudFormation 옵션이라 Beanstalk 콘솔에서 직접 못 켠다. Multi-AZ나 자동 백업은 가용성/복구지 환경 종료 보호와 무관(스냅샷도 환경 종료 시 보존 정책에 따라 사라질 수 있음). 모범 사례는 RDS 스택 → Beanstalk 스택으로 endpoint 주입. 더 안전하게는 Secrets Manager + IAM database authentication. AWS Well-Architected Reliability Pillar의 명시 항목.
-
----
-
-**문제 4.** Beanstalk Worker Tier의 메시지 처리 흐름으로 옳은 것은?
-
-A) SNS Subscription으로 직접 처리
-B) Lambda가 SQS 트리거로 메시지 처리
-C) SQS Queue → SQS Daemon → 로컬 앱에 HTTP POST → 200 응답 시 메시지 자동 삭제
-D) Kinesis Stream → KCL Worker
-
-**정답: C**
-해설: Worker Tier는 SQS Daemon 사이드카가 메시지를 받아 로컬 앱(보통 80포트)에 HTTP POST로 던지는 구조. 앱이 200을 반환하면 DeleteMessage 호출, 4xx/5xx면 visibility timeout 후 재시도. 이 디자인의 장점은 앱 코드에 SQS SDK가 필요 없다는 점 — 웹 핸들러 하나로 통일된다. 함정 보기로 "Lambda가 처리"가 자주 나오는데, Lambda는 별도 서비스. Beanstalk Worker는 어디까지나 EC2 위에서 도는 데몬 기반이다. `cron.yaml`로 정기 작업도 정의 가능.
-
----
-
-**문제 5.** `.ebextensions/*.config`로 데이터베이스 마이그레이션을 모든 인스턴스에서 한 번만 실행하려면?
-
-A) BeforeInstall hook 사용
-B) User Data에 추가
-C) container_commands에 단순히 명령어 추가
-D) container_commands에 `leader_only: true` 옵션 추가
-
-**정답: D**
-해설: `container_commands`에 `leader_only: true`를 주면 Beanstalk이 ASG의 리더 인스턴스에서만 한 번 실행한다. 마이그레이션·시드 데이터 입력 같은 1회성 작업의 표준 패턴. 함정으로 자주 나오는 게 "User Data에 마이그레이션 추가" — User Data는 모든 인스턴스에서 매번 실행되므로 마이그레이션을 N번 돌리게 돼서 unique constraint 에러나 데이터 중복이 생긴다. Amazon Linux 2 Platform v3로 마이그레이션할 때는 `container_commands` 대신 `.platform/hooks/prebuild/` 또는 `predeploy/`로 옮겨야 한다는 점도 함께 기억.
-
----
-
-**문제 6.** Beanstalk Blue-Green via URL Swap을 했는데 일부 사용자가 5분 이상 구 환경에 머무는 현상이 발생했다. 가장 가능성 높은 원인은?
-
-A) IAM 권한 부족
-B) ALB Target Group 설정 오류
-C) 클라이언트 또는 ISP DNS 캐시가 CNAME TTL을 무시하거나 더 길게 캐싱
-D) Beanstalk 버그
-
-**정답: C**
-해설: Beanstalk CNAME 기본 TTL은 60초지만 ISP나 corporate DNS resolver가 RFC 2181을 어기고 더 길게 캐싱하는 게 흔하다. 한국 일부 모바일 캐리어가 5분, 일부 사내 DNS는 30분까지 캐싱하는 사례가 보고된다. 해결책은 ① Route 53 Alias Record(60초 미만 가능)로 앞단 구성, ② CloudFront 앞단 + Origin Failover, ③ ALB Weighted Target Groups로 DNS 우회. 시험에서 "Blue-Green = 즉시 100% 전환"이라는 보기가 나오면 함정이다 — 즉시인 건 라우팅 의도지 실제 트래픽 도달이 아니다.
-
----
-
-**문제 7.** ASG 기반 Rolling 배포 중 헬스 체크 실패가 반복되며 배포가 멈췄다. 가장 가능성 높은 원인과 해결은?
-
-A) Health Check Grace Period가 앱 워밍업 시간보다 짧음 - Grace Period를 600초 이상으로 늘림
-B) Beanstalk 버그 - 재배포
-C) ALB 자체 문제 - NLB로 변경
-D) AMI 손상 - AMI 재빌드
+A) 롤백을 포함한 배포 서킷 브레이커
+B) ECR 리포지토리의 향상된 스캔
+C) 더 긴 서비스 상태 확인 유예 기간
+D) enhanced observability Container Insights
 
 **정답: A**
-해설: Rolling 배포 함정의 전형. JVM 기반 앱(Spring Boot, Tomcat)은 콜드 스타트가 60-90초, 큰 앱은 2-3분이 걸린다. Beanstalk 기본 Grace Period 300초가 부족할 수 있다. Grace Period 동안 ELB 헬스 체크는 무시되므로 워밍업 시간 + 여유를 줘야 한다. 추가로 ELB Health Check Path도 단순 `/`가 아니라 `/health` 같은 가벼운 엔드포인트로 두는 게 좋다(DB 연결까지 확인하는 deep health check은 그 안에서 비동기로). 시험에서 Rolling 관련 문제가 나오면 "용량 감소 + 헬스 체크"가 자주 결합돼 등장한다.
+해설: 서킷 브레이커는 실패한 태스크를 세어 배포를 실패로 표시하고, 롤백을 켜면 마지막으로 완료된 배포를 다시 배포한다. 스캔은 취약점을 찾고, 유예 기간은 상태 확인 판정을 늦출 뿐이며, Container Insights는 관찰만 하고 롤백하지 않는다.
 
 ---
+
+**문제 4.** ECS 태스크의 애플리케이션이 DynamoDB 테이블에 쓸 때 `AccessDenied`를 받는다. 이미지 가져오기와 로그 기록은 정상이다. 권한을 어디에 추가해야 하는가?
+
+A) 태스크 실행 역할
+B) ECR 리포지토리 정책
+C) 태스크 역할
+D) CloudWatch 로그 그룹의 리소스 정책
+
+**정답: C**
+해설: 애플리케이션 코드가 호출하는 AWS API는 태스크 역할을 쓴다. 실행 역할은 이미지 가져오기와 로그 전송처럼 ECS가 태스크를 시작하며 하는 일을 담당하는데, 이미 정상 동작한다. 나머지 둘은 리포지토리와 로그 그룹에 대한 접근을 제어한다.
+
+---
+
+**문제 5.** 팀이 이미지 태그 `v2`로 롤백했는데 예전 버그가 그대로였다. 누군가 같은 태그로 새 빌드를 푸시했기 때문이다. 재발을 막는 방법은?
+
+A) 리포지토리의 태그 불변성을 켠다
+B) 태그마다 최신 이미지만 남기는 수명 주기 정책을 추가한다
+C) 리포지토리의 푸시 시 스캔을 켠다
+D) 항상 최신 빌드를 쓰도록 `latest` 태그로 배포한다
+
+**정답: A**
+해설: 불변성을 켜면 기존 태그의 푸시가 거부되므로 태그는 항상 같은 이미지를 가리킨다. 수명 주기 정책은 이미지를 삭제할 뿐 덮어쓰기를 막지 못하고, 스캔은 취약점을 보고하며, `latest`는 실행 중인 버전을 더 알기 어렵게 만든다.
+
+---
+
+**문제 6.** 운영자가 EKS 클러스터에 CloudWatch Observability 애드온을 설치했고 에이전트 Pod도 실행 중인데, 지표와 로그가 CloudWatch에 들어오지 않는다. 가장 가능성 높은 원인은?
+
+A) 클러스터의 Deployment에 `maxSurge`가 설정되지 않았다
+B) ECS `containerInsights` 계정 설정이 `enhanced`가 아니다
+C) ECR 리포지토리의 태그 불변성이 켜져 있다
+D) 에이전트가 쓰는 역할에 `CloudWatchAgentServerPolicy`가 없다
+
+**정답: D**
+해설: 에이전트가 CloudWatch로 데이터를 보내려면 Pod Identity, 서비스 계정 역할, 노드 역할 중 하나로 IAM 권한을 받아야 한다. `maxSurge`는 롤아웃에 영향을 주고, ECS 계정 설정은 EKS에 적용되지 않으며, 태그 불변성은 원격 측정과 무관하다.
+
+---
+
+**문제 7.** EKS 관리형 노드 그룹 업데이트가 `PodEvictionFailure`로 실패했다. 운영자가 가장 먼저 확인할 것은?
+
+A) ECR 수명 주기 정책이 옛 이미지를 만료했는지
+B) 엄격한 PodDisruptionBudget이 Pod 축출을 막는지
+C) 컨트롤 플레인을 마이너 버전 두 개씩 올릴 수 있는지
+D) 노드 그룹 사용자에 대한 access entry가 있는지
+
+**정답: B**
+해설: 업데이트 중에는 노드를 drain하며, Pod이 15분 안에 빠지지 않으면 업데이트가 실패한다. 지나치게 엄격한 PodDisruptionBudget이나 한 Pod에 겹친 여러 budget이 흔한 이유다. 컨트롤 플레인은 마이너 버전 하나씩 올리며, 이미지 만료나 사용자 접근 권한은 축출을 막지 않는다.

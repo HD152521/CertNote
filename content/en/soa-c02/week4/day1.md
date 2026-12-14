@@ -145,7 +145,7 @@ A centralized log archive is a core design pattern of AWS Landing Zone (now Cont
 
 ## EventBridge Integration: Real-Time Security Response
 
-All CloudTrail events are automatically sent to the EventBridge default bus. You only need to create a Rule, with no separate enabling.
+CloudTrail delivers API call and sign-in events to the EventBridge **default bus**. There is no per-Rule switch to flip, but there is one prerequisite: a CloudTrail **trail with logging turned on**. Without it, a Rule matching `AWS API Call via CloudTrail` stays silent. Also note that a Rule in the normal `ENABLED` state does not match read-only management events (`Describe*`, `List*`, `Get*`).
 
 The most commonly used security Rule patterns:
 
@@ -189,6 +189,55 @@ The most commonly used security Rule patterns:
 If you connect SNS, Lambda, or SSM Automation as targets of these Rules, detection → response is automated.
 
 As a hypothetical case, at a Korean startup (anonymous) in 2021, an intern developer accidentally added a `0.0.0.0/0:3306` (MySQL allow-all) rule to an RDS security group. An EventBridge Rule detected `AuthorizeSecurityGroupIngress`, and an SSM Automation Runbook automatically removed that rule within 2 minutes. The intern learned of the mistake the next day through a Slack alert. It is a case where CloudTrail + EventBridge's "detect and auto-remediate" pattern worked.
+
+### Routing: shaping what the target receives
+
+A Rule has two jobs: **filter** with an event pattern, then **route** to one or more targets. By default the target gets the whole event as JSON. An operator reading an alert at 4 a.m. does not want 80 lines of JSON, so use an **input transformer**: an *input path* picks values out of the event, and an *input template* places them into the message.
+
+```json
+{
+  "InputPathsMap": {
+    "who":  "$.detail.userIdentity.arn",
+    "what": "$.detail.eventName",
+    "from": "$.detail.sourceIPAddress"
+  },
+  "InputTemplate": "\"<who> called <what> from <from>\""
+}
+```
+
+Variables such as `<aws.events.rule-name>` and `<aws.events.event.json>` are predefined. The transformer only reshapes data that is already in the event. If you need to **add** information (for example, look up the owner tag of the changed security group), do that in a Lambda or Step Functions target, or in the enrichment step of EventBridge Pipes.
+
+### When a Rule "does nothing": troubleshooting order
+
+First decide **where** it stopped. CloudWatch metrics in the `AWS/Events` namespace separate the cases.
+
+| Symptom | What it means | Check |
+|------|------|------|
+| No `MatchedEvents` | The pattern matched nothing | Trail logging, Region, exact ARNs and field names; test with the console Sandbox or `aws events test-event-pattern` |
+| `TriggeredRules` but `FailedInvocations` | The Rule fired, delivery failed permanently | Target permissions, target still exists |
+| `InvocationsSentToDlq` | Failed events were saved | Read the `ERROR_CODE` and `ERROR_MESSAGE` message attributes |
+| `ThrottledRules` / retries | Target or quota is being hit | Retry settings, target capacity |
+
+Permission rules depend on the target. Lambda, SNS and SQS can use a **resource-based policy** that allows `events.amazonaws.com`; other targets need an **IAM role** that EventBridge assumes. An SNS topic or SQS queue encrypted with a customer managed KMS key also needs a key policy that lets `events.amazonaws.com` use `kms:GenerateDataKey` and `kms:Decrypt`. API call events of global services such as IAM appear only in **us-east-1**, and schedule cron expressions are evaluated in **UTC**.
+
+**Retry and DLQ**: by default EventBridge retries for **24 hours, up to 185 times**, with exponential backoff. After that the event is **dropped** unless the target has a **dead-letter queue**, which must be a standard SQS queue (not FIFO) in the same Region as the Rule. Errors that retrying cannot fix, such as missing permissions or a deleted target, go to the DLQ immediately.
+
+### SNS integrations at a glance
+
+SNS is the common notification hub for operations. One topic can fan out to email, SMS, SQS, Lambda and HTTPS subscribers.
+
+| Source | How it publishes to SNS | Typical use |
+|------|------|------|
+| CloudWatch alarm | Alarm action | Threshold breach notification |
+| EventBridge Rule | Target (with input transformer) | Readable event alerts |
+| CloudTrail trail | SNS topic for log file delivery | Tell a downstream tool a new log file arrived |
+| S3 | Event notification | Object uploaded or deleted |
+| AWS Config | Delivery channel | Configuration and compliance changes |
+| EC2 Auto Scaling | Group notifications | Instance launch or termination, including failures |
+| RDS | Event subscription | Failover, maintenance, low storage |
+| AWS Budgets | Alert subscriber | Spend or usage threshold |
+
+If a notification never arrives, check in this order: subscription **confirmed**, topic access policy allows the publishing service, KMS key policy (if the topic is encrypted), and subscription **filter policy**.
 
 ## Enabling S3 Data Events: A Cost Optimization Pattern
 
@@ -296,7 +345,7 @@ Explanation: An S3 object download (GetObject) is a Data Event. Management Event
 **Question 2.** A company operates 30 AWS accounts. How do you collect API calls from all accounts centrally and also automatically include accounts added in the future?
 
 A) Deploy the same Trail configuration to each account with a CloudFormation StackSet
-B) Create an Organization Trail in the Organizations management account → store it in the central S3 of the Log Archive Account
+B) Create an Organization Trail from the management account
 C) Forward events to the central account with EventBridge cross-account rules
 D) Consolidate the logs of all accounts with CloudWatch Logs
 
@@ -307,8 +356,8 @@ Explanation: An Organization Trail automatically includes all current member acc
 
 **Question 3.** What is the purpose of CloudTrail Log File Validation?
 
-A) Increasing real-time event streaming speed
-B) Reducing S3 storage cost
+A) Increasing the speed at which events are streamed in real time to other services and dashboards
+B) Reducing S3 storage cost by compressing and deduplicating the log files
 C) A compliance feature that detects whether log files have been tampered with, using a SHA-256 hash chain
 D) Enabling CloudWatch Logs integration
 
@@ -319,13 +368,13 @@ Explanation: Log File Validation generates a digest file every hour and records 
 
 **Question 4.** You want to receive an SNS notification immediately when the Root user logs in to the console. What configuration is needed?
 
-A) Detect Root login with a Config Rule
+A) An AWS Config rule that periodically evaluates whether the root user has signed in to the console
 B) Enable CloudTrail Insights
 C) EventBridge Rule (aws.signin source + Root userIdentity pattern) → SNS Target
 D) CloudWatch Alarm + CloudTrail metric
 
 **Answer: C**
-Explanation: All CloudTrail events are automatically delivered to the EventBridge default bus. If you set the pattern `source: aws.signin`, `detail.userIdentity.type: Root` in an EventBridge Rule, the Rule triggers immediately on a Root login. Connecting SNS as the target sends email/SMS notifications. CloudTrail Insights detects anomalies in API call volume patterns and is not suited to real-time response to individual events.
+Explanation: With a trail logging, CloudTrail events reach the EventBridge default bus. If you set the pattern `source: aws.signin`, `detail.userIdentity.type: Root` in an EventBridge Rule, the Rule triggers immediately on a Root login. Connecting SNS as the target sends email/SMS notifications. CloudTrail Insights detects anomalies in API call volume patterns and is not suited to real-time response to individual events.
 
 ---
 
@@ -334,19 +383,19 @@ Explanation: All CloudTrail events are automatically delivered to the EventBridg
 A) The Region filter is set incorrectly
 B) That event is a Data Event and needs a separate lookup
 C) IAM permissions are insufficient
-D) Event History keeps events free for only up to 90 days. Data from 6 months ago is permanently lost if there was no Trail
+D) Event History keeps only 90 days, and no Trail stored older events
 
 **Answer: D**
 Explanation: Event History is enabled automatically when an account is created, but it keeps only 90 days. If you did not create a Trail and store events in S3, events older than 90 days cannot be looked up. If a Trail existed, you can download the S3 objects directly or query them with Athena or CloudTrail Lake. "Losing events from 6 months ago because no Trail was created" is a situation that often occurs in real operations during security audits.
 
 ---
 
-**Question 6.** Which most accurately describes the difference between Management Events and Data Events?
+**Question 6.** An EventBridge Rule sends security findings to a Lambda function. Its `TriggeredRules` metric increases, but the function never runs and `FailedInvocations` also increases. The function was attached to the Rule with the AWS CLI. What should the operator check first?
 
-A) Management Events are paid, Data Events are free
-B) Management Events are resource lifecycle and configuration changes (Create/Delete/Update), and Data Events are access to data inside resources (S3 GetObject, Lambda Invoke, DynamoDB GetItem). Management is ON by default and free, Data is OFF by default and paid
-C) Management Events record only console actions, and Data Events record only API calls
-D) Neither type is recorded without a Trail
+A) Whether the event pattern uses the correct `source` value for the findings
+B) Whether CloudTrail Insights has finished building its seven-day baseline
+C) Whether the Rule's retry policy allows more than 185 delivery attempts
+D) Whether the function's policy allows EventBridge to invoke it
 
-**Answer: B**
-Explanation: Management Events are control plane operations such as creating/deleting/modifying/configuring AWS resources. They are on by default and free. Data Events are data plane operations such as S3 object access, Lambda invocations, and DynamoDB item-level access. They are very high in volume, so they are off by default and incur a per-event cost. Management Events can be looked up free for 90 days in Event History and are recorded even without a Trail.
+**Answer: D**
+Explanation: `TriggeredRules` shows the pattern already matches, so the problem is delivery. When you add a Lambda target outside the console, you must grant the permission yourself, for example with `aws lambda add-permission --principal events.amazonaws.com --source-arn <rule-arn>`. A is ruled out because the Rule is being triggered. B is unrelated to Rule delivery. C: 185 is already the default maximum, and retrying does not fix a permission error.

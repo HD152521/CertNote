@@ -1,43 +1,12 @@
-# Day 4 - OpsWorks EOL and Launch Template: Mixed Instances Policy's True Value
+# Day 4 - Launch Template, Mixed Instances Policy and Scaling: EC2, ECS and Lambda
 
-Operations automation history swings like pendulum. Initially SSH scripts, then Chef/Puppet, Docker rejected mutable config itself, Kubernetes brought back declarative. AWS followed. OpsWorks for Chef Automate (2017) and Puppet Enterprise once provided "AWS-managed Chef/Puppet," but **OpsWorks Stacks reached EOL May 26, 2024**, AWS recommending Systems Manager migration.
+Capacity is where reliability and cost meet. Too little and requests fail; too much and the bill grows. AWS scales three different things in three different ways: EC2 instances through Auto Scaling groups, ECS tasks through Service Auto Scaling, and Lambda execution environments through concurrency.
 
-This article examines why OpsWorks ceded ground to SSM; Launch Configuration → Launch Template succession and fundamental differences; Mixed Instances Policy + Spot cost pattern. AWS Proton and Service Catalog position. Goal: trend awareness "why pendulum swung to SSM" rather than tool name memorization.
+This article covers why Launch Template replaced Launch Configuration, the Mixed Instances Policy + Spot cost pattern, Auto Scaling policies, warm pools and lifecycle hooks, and then ECS and Lambda scaling. It closes with short notes on OpsWorks, Service Catalog and Proton.
 
-## Why OpsWorks Gave Ground to SSM
+## OpsWorks: A Short Note
 
-2013 OpsWorks launch: AWS infrastructure automation was CloudFormation alone. CloudFormation strong on provisioning (VPC/EC2/RDS), weak on "install/configure OS/app/middleware inside EC2." OpsWorks filled that gap—Chef recipe-based OS/app/middleware-config managed service.
-
-Problem: post-2014 AWS deployed multiple tools same responsibility. Systems Manager Run Command (2015), State Manager (2017), Patch Manager (2017), Session Manager (2018) launched, all atop SSM Agent. SSM advantage: **language-agnostic + AWS-native + single agent all functions**. OpsWorks forced Chef DSL, required separate Chef/Puppet Server nodes; SSM needs only SSM Agent, no infra overhead.
-
-| Item | OpsWorks Stacks | SSM (Run + State + Patch) |
-|------|---|---|
-| **Language** | Chef DSL (Ruby) | Bash/PowerShell/Python |
-| **Agent** | Chef Client | SSM Agent (default AL2+) |
-| **Extra Infrastructure** | Chef Server node | None |
-| **AWS Integration** | Separate | Native (IAM, CloudWatch Logs, S3) |
-| **Stateful Apply** | Chef Solo periodic | State Manager association |
-| **On-Premises** | Possible (license) | Hybrid Activation |
-| **Status** | 2024.5.26 EOL | Primary tool |
-
-Core trend: "tool consolidation." Single EC2 running Chef + SSM + CloudWatch agents = high complexity. Converging to SSM agent alone simplifies debugging, security, updates.
-
-> 💡 **Related Theory**: Same "sidecar proliferation" problem in distributed systems. Early Service Mesh: Envoy + Istio + Prometheus + Jaeger sidecar overhead exploded. Answer: eBPF-based unified data plane (Cilium, Pixie). AWS same answer: SSM Agent alone handles command execution, state management, patching, session access, inventory, vulnerability reporting.
-
-> 🔍 **Deeper Dive**: SSM State Manager does exactly OpsWorks "Chef Solo periodic" model. Connect SSM Document (JSON/YAML) as "association" to EC2 group; SSM runs every 30min maintaining desired state. AWS provides ready-made documents such as `AWS-RunShellScript`, `AWS-ApplyAnsiblePlaybooks`, and `AWS-ApplyChefRecipes`—existing Chef cookbooks work through SSM. OpsWorks → SSM progressive migration enabled.
-
-## OpsWorks Stacks EOL Signals
-
-OpsWorks EOL ≠ simple discontinuation—**symbolizes mutable infrastructure paradigm retreat**. Chef/Puppet core: "converge existing server to desired state." New package needed? Modify cookbook, Chef Client applies change. Instance lives, transforms.
-
-Immutable infrastructure (Day 3 Image Builder): opposite. Never modify instance; change needed → build new AMI, replace instance wholesale. Configuration drift impossible.
-
-AWS migration paths reflect paradigm difference. Two options:
-
-1. **Run Command + State Manager + Patch Manager**: maintain mutable infrastructure, tool-swap to SSM. Teams large Chef asset base select.
-2. **EC2 Image Builder + Launch Template + ASG Instance Refresh**: convert immutable infrastructure. New instance replacement applies changes. Long-term recommended.
-
-> 📚 **Case Study**: Slack ran tens-of-thousands EC2 via Chef since 2014; ~2020 switched Spotify Backstage + EC2 Image Builder-based immutable infrastructure. Post-report: "configuration drift incidents dropped 90%"; security patch time averaged 7 days → 1 day. Lyft, Pinterest, Airbnb followed.
+**OpsWorks Stacks reached end of life on May 26, 2024.** It managed servers with Chef recipes; the AWS-recommended replacement is Systems Manager (Run Command, State Manager, Patch Manager), where the `AWS-ApplyChefRecipes` document can reuse existing cookbooks while you migrate. The longer-term alternative is immutable infrastructure: build a new AMI with EC2 Image Builder and roll it out with a launch template and Instance Refresh, which is what the rest of this day builds on.
 
 ## Launch Configuration vs Launch Template: Why LC Dead
 
@@ -85,7 +54,6 @@ MixedInstancesPolicy:
     OnDemandBaseCapacity: 2              # Always ≥2 On-demand
     OnDemandPercentageAboveBaseCapacity: 30   # Above: 30% On-demand, 70% Spot
     SpotAllocationStrategy: capacity-optimized
-    SpotInstancePools: 4
 ```
 
 `SpotAllocationStrategy` unexpectedly critical.
@@ -101,7 +69,7 @@ MixedInstancesPolicy:
 
 > 📚 **Case Study**: Pinterest 2021 ML training workload lowest-price → capacity-optimized: Spot interruption rate 12% → 1.4%. Maintaining same cost savings, avg training completion 4h → 1.5h. Fewer interruptions = fewer restarts = cost vanishes. [Capacity-Optimized Allocation Strategy](https://aws.amazon.com/blogs/compute/introducing-the-capacity-optimized-allocation-strategy-for-amazon-ec2-spot-instances/) AWS official.
 
-> 🔍 **Deeper Dive**: Spot 2-min warning exposed via IMDS `/latest/meta-data/spot/instance-action` too. Instance `curl http://169.254.169.254/latest/meta-data/spot/instance-action` 1s polling catches soonest. EventBridge ~10s delay; critical timing → IMDS polling faster. Netflix container scheduler detects via IMDS, pre-migrates Pod to different node.
+> 🔍 **Deeper Dive**: Spot 2-min warning exposed via IMDS `/latest/meta-data/spot/instance-action` too. Instance `curl http://169.254.169.254/latest/meta-data/spot/instance-action` 1s polling catches soonest. EventBridge ~10s delay; critical timing → IMDS polling faster. A container scheduler can use this signal to move Pods to another node in advance.
 
 ## Auto Scaling Algorithms: 4 Policy Internal Operations
 
@@ -195,60 +163,111 @@ Common pattern:
 
 > 📚 **Case Study**: Datadog Agent leverages ASG Lifecycle Hook. Termination hook forces Agent metric flush before shutdown; without, recent 1m loses. AWS Well-Architected Operational Excellence specifies "Graceful instance termination."
 
-## Proton vs Service Catalog: Two Self-Service Tool Position
+## ECS Service Auto Scaling
 
-> **Note: support ended (2026-10-07)** - AWS ended support for AWS Proton on October 7, 2026, so the Proton console and Proton resources are no longer accessible (already deployed CloudFormation stacks and their resources remain intact). AWS lists these alternatives: CloudFormation Git sync, AWS CodePipeline and CodeBuild, GitHub Actions, and the AWS Partner solution Harmonix on AWS (Backstage-based). The content below is kept as a concept explanation for the SOA-C02 exam scope.
+An ECS service keeps a **desired count** of tasks. ECS Service Auto Scaling, built on Application Auto Scaling, changes that number for you.
 
-AWS offers two in-house self-service (provisioning).
+| Policy | Use it when |
+|--------|-------------|
+| **Target tracking** | You want to hold a metric such as average CPU, memory or ALB requests per task at a target |
+| **Step scaling** | Larger breaches should add proportionally more tasks |
+| **Scheduled scaling** | Load changes at known times |
+| **Predictive scaling** | Daily or weekly patterns repeat and tasks take a while to start |
 
-| Item | Service Catalog | AWS Proton |
-|------|---|---|
-| **Launch** | 2014 | 2020 |
-| **Target** | IT users (includes developers) | Developers |
-| **IaC Engine** | CloudFormation | CFN, Terraform |
-| **CI/CD Integration** | None (separate) | Built-in (CodePipeline) |
-| **Abstraction Unit** | Product (single stack) | Environment + Service |
-| **Use Flow** | "Create VPC" infra requests | "Deploy microservice pipeline" |
-| **Rollback** | Stack rollback | Version + auto rollout |
+```bash
+# Register the service as a scalable target, then track average CPU
+aws application-autoscaling register-scalable-target \
+  --service-namespace ecs \
+  --scalable-dimension ecs:service:DesiredCount \
+  --resource-id service/prod-cluster/web-service \
+  --min-capacity 2 --max-capacity 20
 
-Service Catalog = **infrastructure request** tool. "Create standard VPC" self-service. Proton = **full-stack workflow** tool. Developer Git push → infra + build + deploy + monitor auto.
+aws application-autoscaling put-scaling-policy \
+  --service-namespace ecs \
+  --scalable-dimension ecs:service:DesiredCount \
+  --resource-id service/prod-cluster/web-service \
+  --policy-name cpu50 \
+  --policy-type TargetTrackingScaling \
+  --target-tracking-scaling-policy-configuration '{
+    "PredefinedMetricSpecification": {"PredefinedMetricType": "ECSServiceAverageCPUUtilization"},
+    "TargetValue": 50.0
+  }'
+```
 
-Proton abstraction core: **Environment Template** + **Service Template** separation.
+For queue workers, CPU is often the wrong signal; scale on **backlog per task** (visible messages divided by running tasks). During a deployment ECS turns scale-in off while scale-out continues.
 
-- **Environment Template** (Platform Team writes): "Standard VPC + EKS + Aurora + monitoring" shared. Teams share once.
-- **Service Template** (Platform Team): "Fargate + ALB + CodePipeline" per-service. Developer Git-link → instantiate.
+Service scaling adds tasks, but on the EC2 launch type tasks also need somewhere to run. A **capacity provider** with **managed scaling** links the cluster to an Auto Scaling group: ECS publishes `CapacityProviderReservation` and a target tracking policy grows or shrinks the group to meet the `targetCapacity` you set. **Managed termination protection** stops scale-in from terminating instances that still run tasks (it requires scale-in protection on the group). On Fargate there are no instances to scale.
 
-Separation means "**Developer instantiates Service only, never Environment**." Non-standard infrastructure impossible—standardization enforced.
+> ⚠️ **Pitfall**: If tasks sit in `PENDING` while the service wants more of them, adjusting the service policy does not help. Look at cluster capacity: the capacity provider settings and the Auto Scaling group maximum.
 
-> 💡 **Related Theory**: Proton model = Spotify Backstage-created "Internal Developer Platform (IDP)" category AWS-native implementation. CNCF platform WG reference architecture nearly identical—Platform Engineer golden path; Developer self-service within. Humanitec, Backstage, Crossplane competitive.
+## Lambda Concurrency and Scaling
+
+Lambda scales by running more execution environments. The number in use at once is its **concurrency**:
+
+`concurrency = requests per second × average duration (seconds)`
+
+By default an account has **1,000 concurrent executions per Region**, shared by all functions (the quota can be raised). Each function can add up to 1,000 execution environments every 10 seconds. Requests beyond the available concurrency are **throttled** (HTTP 429).
+
+| Control | What it does | Cost |
+|---------|--------------|------|
+| **Reserved concurrency** | Guarantees capacity for a function and also caps it; Lambda keeps at least 100 unreserved for the rest | No extra charge |
+| **Provisioned concurrency** | Keeps environments initialized to avoid cold starts; set on a version or alias, not `$LATEST`; can be auto scaled | Additional charge |
+
+```bash
+# Cap and guarantee concurrency for one function
+aws lambda put-function-concurrency \
+  --function-name order-processor \
+  --reserved-concurrent-executions 200
+
+# Keep environments initialized on an alias
+aws lambda put-provisioned-concurrency-config \
+  --function-name order-processor \
+  --qualifier live \
+  --provisioned-concurrent-executions 50
+
+# Let Application Auto Scaling adjust provisioned concurrency
+aws application-autoscaling register-scalable-target \
+  --service-namespace lambda \
+  --scalable-dimension lambda:function:ProvisionedConcurrency \
+  --resource-id function:order-processor:live \
+  --min-capacity 10 --max-capacity 100
+```
+
+Use reserved concurrency to protect a downstream system (a database with few connections) or to stop one function from consuming the whole account quota. Use provisioned concurrency when startup latency matters. Watch `Throttles` and `ConcurrentExecutions` in CloudWatch.
+
+## Self-Service Provisioning: Service Catalog (and Proton)
+
+**AWS Service Catalog** lets a platform team publish approved CloudFormation-based products that users launch themselves, with permissions and constraints controlled centrally.
+
+> **Note: support ended (2026-10-07)** - AWS ended support for AWS Proton on October 7, 2026, so the Proton console and Proton resources are no longer accessible (already deployed CloudFormation stacks and their resources remain intact). AWS lists these alternatives: CloudFormation Git sync, AWS CodePipeline and CodeBuild, GitHub Actions, and the AWS Partner solution Harmonix on AWS (Backstage-based).
 
 ## Summary
 
-Three insights: First, OpsWorks EOL signals mutable → immutable + SSM consolidation paradigm shift final. Second, LC → LT: versioning, Mixed Instances, new feature support natural migration. Third, Mixed Instances Policy + capacity-optimized Spot nearly standard cost + availability pattern.
+Three insights: First, Launch Template replaces Launch Configuration with versioning, Mixed Instances and newer features. Second, Mixed Instances Policy + capacity-optimized Spot is a near-standard cost and availability pattern. Third, each compute type scales its own unit: instances in an Auto Scaling group, tasks in an ECS service (plus cluster capacity on EC2), and concurrency in Lambda.
 
-Next: SOA-C02 scenarios focus. Exam trade-off scenarios—Beanstalk, CodeDeploy, Image Builder, Launch Template, ASG judgment sense refined.
+Next: SOA-C03 scenarios focus. Exam trade-off scenarios—Beanstalk, CodeDeploy, Image Builder, Launch Template, ASG judgment sense refined.
 
 ---
 
 ## 📝 Practice Questions
 
-**Question 1.** A company has run Chef-based operations on OpsWorks Stacks for years, and AWS announced end of life on May 26, 2024. What is the AWS-recommended migration path?
+**Question 1.** An ECS service on the EC2 launch type has a target tracking policy on average CPU. During traffic peaks the desired count rises, but the new tasks stay in `PENDING`. What should be done?
 
-A) Keep using OpsWorks  
-B) Only containerize on ECS  
-C) Move to Elastic Beanstalk  
-D) Migrate to AWS Systems Manager (Run Command for one-time commands, State Manager for ongoing state management, Patch Manager for patching, and, if needed, the `AWS-ApplyChefRecipes` SSM document to reuse existing cookbooks)  
+A) Lower the CPU target value of the service policy so that ECS requests even more tasks at once
+B) Use a capacity provider with managed scaling on the Auto Scaling group and check its maximum size
+C) Switch the service to a step scaling policy that adds a larger number of tasks on each breach
+D) Turn on Container Insights, which adds container instances when tasks cannot be placed
 
-**Answer: D**  
-Explanation: This follows the AWS migration guidance. Systems Manager covers the core functions of OpsWorks Stacks (periodically applying desired state, patching, running commands) with only SSM Agent and no extra infrastructure such as a Chef Server node. You do not have to throw away existing Chef cookbooks right away: the `AWS-ApplyChefRecipes` SSM document runs your recipes while you move gradually to SSM-native management. In the long term, immutable infrastructure built with Image Builder is recommended.
+**Answer: B**
+Explanation: `PENDING` tasks mean the cluster lacks room. A capacity provider with managed scaling publishes `CapacityProviderReservation` and grows the Auto Scaling group, within its maximum size. Changing the service policy only asks for more tasks, and Container Insights observes without adding capacity.
 
 ---
 
 **Question 2.** In an Auto Scaling group, you want to always guarantee 2 On-Demand instances and, above that, cut costs with 30% On-Demand and 70% Spot. Which setting?
 
 A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized  
-B) Use only Spot Instances  
-C) Run 2 separate ASGs (one On-Demand only, one Spot only)  
+B) Launch Spot Instances only, with a maximum price set high enough that AWS never reclaims the capacity  
+C) Run two separate ASGs, one On-Demand only and one Spot only, behind the same target group, and adjust the desired capacity of each by hand whenever the ratio drifts  
 D) Manage it directly with EC2 Fleet only  
 
 **Answer: A**  
@@ -259,7 +278,7 @@ Explanation: InstancesDistribution in a Mixed Instances Policy exists exactly fo
 **Question 3.** You have an ASG based on a launch configuration. You want to gradually replace instances with a new AMI (golden AMI), and frequent AMI updates are expected in the future. What is the most recommended approach?
 
 A) Modify the launch configuration to use the new AMI  
-B) Create a new launch configuration and swap it on the ASG  
+B) Create a new launch configuration for every AMI release, attach it to the Auto Scaling group in place of the old one, then terminate the old instances by hand one at a time  
 C) Migrate to a launch template (versioning, SSM parameter references, Mixed Instances support), then replace instances gradually with Instance Refresh  
 D) Create a new ASG and rebuild all instances from scratch  
 
@@ -270,8 +289,8 @@ Explanation: A launch configuration cannot be modified (you must create a new on
 
 **Question 4.** You want to automate a graceful shutdown that, in the 2 minutes before a Spot Instance is reclaimed, deregisters it from the ALB target group, completes in-flight requests, and backs up logs. What is the most standard pattern?
 
-A) A cron job checks the Spot status every 5 seconds  
-B) A CloudWatch alarm only  
+A) A cron job on each instance checks the Spot status every 5 seconds and writes the result to a local log file for later review by an operator  
+B) A CloudWatch alarm on CPU utilization that sends an email to an operator, who then signs in to the console, deregisters the instance from the target group, waits for connections to drain and copies the application logs off the instance by hand  
 C) IMDS polling alone is enough  
 D) Create an EventBridge rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") that triggers Lambda, which deregisters from the ALB and sends a graceful shutdown signal with SSM Run Command; or use an ASG lifecycle hook to hold termination  
 
@@ -280,26 +299,26 @@ Explanation: The standard patterns are EventBridge plus Lambda, or an ASG lifecy
 
 ---
 
-**Question 5.** A company forms a platform engineering team to build an IDP where a developer's Git push alone provisions infrastructure and CI/CD automatically. Which AWS-native tool fits best?
+**Question 5.** A Lambda function behind an API opens database connections. Traffic spikes push it past the connection limit of the database, while other functions in the account are then throttled. What is the simplest fix?
 
-A) Service Catalog only: good for general infrastructure provisioning, but no CI/CD integration  
-B) OpsWorks: managed Chef, not a modern IDP  
-C) Elastic Beanstalk: a single-application PaaS, not an IDP  
-D) AWS Proton: environment templates (shared infrastructure) + service templates (per service, with CodePipeline integration), with CloudFormation/Terraform support  
+A) Set provisioned concurrency on `$LATEST` to the account quota so that every environment stays warm
+B) Set reserved concurrency on the function to a value that the database connections can support
+C) Raise the function memory to the maximum so that each request opens fewer database connections
+D) Request a higher account concurrency quota so that all functions can scale without any limit
 
-**Answer: D**  
-Explanation: Proton was designed for the internal developer platform (IDP) use case: the platform team writes environment and service templates, and developers only instantiate a service. CodePipeline integration is the key difference, since Service Catalog only provisions infrastructure and CI/CD must be set up separately. Note that AWS ended support for Proton on October 7, 2026; for new work consider CloudFormation Git sync, CodePipeline and CodeBuild, or a Backstage-based developer portal.
+**Answer: B**
+Explanation: Reserved concurrency caps the function, which protects the database, and keeps the rest of the account concurrency for other functions, at no extra charge. Provisioned concurrency addresses cold starts and cannot be set on `$LATEST`; memory size does not limit connections; a higher quota lets the function open even more.
 
 ---
 
 **Question 6.** ASG scale-out has a 3-5 minute cold start, so it responds late to traffic spikes. How can you shorten boot to 30-60 seconds without greatly increasing cost?
 
-A) Predictive scaling only  
-B) Always run many On-Demand instances (cost explodes)  
-C) Convert to Lambda  
-D) Enable an ASG warm pool: keep pre-built instances in the Stopped state and only boot them on scale-out; stopped instances have no compute charge (only EBS is billed)  
+A) Rely on predictive scaling alone, which forecasts every unexpected spike and so removes the boot time of new instances  
+B) Always run many extra On-Demand instances so that no scale-out is ever needed during a spike in traffic  
+C) Enable an ASG warm pool that keeps initialized instances in the Stopped state and boots them on scale-out  
+D) Rewrite the whole application as Lambda functions, which have no instances to boot and no start-up delay at all  
 
-**Answer: D**  
+**Answer: C**  
 Explanation: Warm pools are built for this scenario. Instances that have already finished initialization (AMI fetch and cloud-init) are kept in the Stopped state, so scale-out takes about 30-60 seconds. Stopped instances incur no compute charges, only EBS storage, which keeps costs low. Predictive scaling is strong for regular patterns but limited for unexpected spikes; ideally use both, predictive scaling to forecast capacity and a warm pool to shorten boot time.
 
 ---

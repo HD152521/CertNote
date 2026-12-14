@@ -460,6 +460,30 @@ Resources:
 
 모듈은 CloudFormation Registry에 등록하고, StackSets로 조직 전체 계정에 모듈을 배포한 후 각 팀이 사용한다. 이것이 "코드로 거버넌스"(Governance as Code)의 실현이다.
 
+## Service Catalog: 넓은 권한 없이 하는 셀프 서비스
+
+Modules와 StackSets는 플랫폼 팀이 표준을 배포하는 것을 돕는다. **AWS Service Catalog**는 다른 사람들이 그 표준을 직접 배포하게 해 준다. 플랫폼 팀은 CloudFormation 템플릿을 **제품(product)**으로 게시하고, 제품을 **포트폴리오(portfolio)**로 묶은 뒤, 사용자·그룹·역할에 포트폴리오 접근 권한을 준다. 사용자가 시작한 것은 **프로비저닝된 제품**이 되며, 그 실체는 일반 CloudFormation 스택이다.
+
+![Portfolio의 Product와 제약, 개발자가 시작하면 Launch Constraint Role이 스택을 만드는 구조](/diagrams/soa-c02-w6-service-catalog.svg)
+
+| 제약 | 제어하는 것 |
+|------|------|
+| **시작(Launch)** | Service Catalog가 제품을 시작·업데이트·종료할 때 맡는 IAM 역할 |
+| **템플릿(Template)** | 허용 인스턴스 유형 같은 파라미터 값의 범위 |
+| **알림(Notification)** | 스택 이벤트를 받는 SNS 주제 |
+
+핵심은 **시작 제약(launch constraint)**이다. 실제 작업은 역할이 하므로 사용자에게는 하위 리소스를 만들 권한이 필요 없다. 시작 제약이 없으면 사용자가 그 권한을 직접 가져야 한다. 역할은 `servicecatalog.amazonaws.com`을 신뢰해야 하고, CloudFormation과 템플릿에 나오는 모든 서비스의 권한, 그리고 S3의 템플릿을 읽을 권한이 있어야 한다.
+
+```bash
+aws servicecatalog create-constraint \
+  --portfolio-id port-abc123 \
+  --product-id prod-xyz789 \
+  --type LAUNCH \
+  --parameters '{"RoleArn":"arn:aws:iam::123456789012:role/SCLaunchRole"}'
+```
+
+권한 오류로 시작에 실패하면 시작 역할을 먼저 확인하고, 그다음 사용자에게 포트폴리오 접근 권한이 있는지 본다.
+
 ## 전체 그림: 언제 무엇을?
 
 ```
@@ -484,7 +508,7 @@ Q4: 같은 패턴을 여러 팀이 표준 타입으로 쉽게 재사용하게 �
 
 Q5: 개발자에게 표준 인프라를 자가 서비스로 제공하고 싶다
     └── Service Catalog (CFn Template를 제품화)
-        ★ 카탈로그 기반 셀프 서비스 (Week 6 Day 4에서 상세)
+        ★ 카탈로그 기반 셀프 서비스 (위의 Service Catalog 절 참고)
 ```
 
 ## 📝 연습 문제

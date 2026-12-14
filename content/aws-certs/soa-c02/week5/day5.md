@@ -2,7 +2,7 @@
 
 Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었다. Managed Instance의 등록 조건에서 시작해, 명령 자동화(Run Command), 상태 관리(State Manager), 예약 작업(Maintenance Window), 패치 자동화(Patch Manager), 설정 중앙화(Parameter Store), 키 없는 접속(Session Manager), 그리고 복잡한 운영 워크플로(Automation Runbook)까지. 이 모든 도구들은 하나의 목표로 수렴한다: **운영자가 반복적이고 위험한 수동 작업에서 벗어나 중요한 것에 집중할 수 있게 하는 것.**
 
-오늘은 실제 시험에서 나오는 시나리오 형식으로 Week 5 전체를 복습한다. 각 문제는 단순히 "어떤 도구인가"를 묻는 것이 아니라 "왜 이 도구인가"를 논리적으로 추론하는 훈련이다. SOA-C02는 선택지 네 개 모두가 SSM 도구인 경우가 많아, 정확한 역할 구분이 합격을 가른다.
+오늘은 실제 시험에서 나오는 시나리오 형식으로 Week 5 전체를 복습한다. 각 문제는 단순히 "어떤 도구인가"를 묻는 것이 아니라 "왜 이 도구인가"를 논리적으로 추론하는 훈련이다. SOA-C03는 선택지 네 개 모두가 SSM 도구인 경우가 많아, 정확한 역할 구분이 합격을 가른다.
 
 ## 핵심 개념 한 줄 요약
 
@@ -232,7 +232,7 @@ D) SSH 키보다 더 강력한 암호화 알고리즘을 사용한다
 
 ---
 
-> 📚 **사례**: 2023년, 중견 물류 기업 E사가 SSM 전면 도입 1년 후 운영 지표를 공개했다. 패치 관련 보안 사고 0건, 운영자의 주간 수작업 시간 65% 감소, 새 서버 온보딩 시간 8시간→15분, 컴플라이언스 감사 준비 기간 3주→2일. 이 숫자들이 SSM이 제공하는 "운영 자동화의 가치"를 가장 잘 보여준다. SOA-C02 시험이 SSM 비중을 높게 가져가는 이유다.
+> 📚 **사례**: 2023년, 중견 물류 기업 E사가 SSM 전면 도입 1년 후 운영 지표를 공개했다. 패치 관련 보안 사고 0건, 운영자의 주간 수작업 시간 65% 감소, 새 서버 온보딩 시간 8시간→15분, 컴플라이언스 감사 준비 기간 3주→2일. 이 숫자들이 SSM이 제공하는 "운영 자동화의 가치"를 가장 잘 보여준다. SOA-C03 시험이 SSM 비중을 높게 가져가는 이유다.
 
 ## Week 6 예고
 
@@ -241,7 +241,7 @@ Week 6는 **IaC 운영**의 핵심인 CloudFormation을 중심으로 다룬다.
 - Day 1: CloudFormation 기초 — Template 구조, Stack 라이프사이클, cfn-signal
 - Day 2: Change Set, Drift Detection, Rollback Trigger — 안전한 CFn 운영 패턴
 - Day 3: Nested Stack, Cross-Stack Reference, StackSets — 대규모 멀티 계정 IaC
-- Day 4: Service Catalog, AppConfig, AppRegistry — 자가 서비스 프로비저닝
+- Day 4: AWS CDK, Terraform, Git: 템플릿 너머의 인프라 코드
 - Day 5: Week 6 복습 + 시나리오 10문제
 
-CloudFormation은 SOA-C02에서 "배포·프로비저닝·자동화" 도메인의 핵심이다. Drift Detection, Change Set, StackSets가 특히 시험에 자주 출제된다. Week 5의 SSM Automation이 "인스턴스 수준 자동화"라면, CloudFormation은 "인프라 수준 자동화"다. 두 계층이 합쳐져 완전한 운영 자동화 스택이 완성된다.
+CloudFormation은 SOA-C03에서 "배포·프로비저닝·자동화" 도메인의 핵심이다. Drift Detection, Change Set, StackSets가 특히 시험에 자주 출제된다. Week 5의 SSM Automation이 "인스턴스 수준 자동화"라면, CloudFormation은 "인프라 수준 자동화"다. 두 계층이 합쳐져 완전한 운영 자동화 스택이 완성된다.

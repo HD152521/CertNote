@@ -16924,7 +16924,7 @@
     "explanation": "The correct answer is a central configuration configuration policy. The delegated administrator applies Security Hub, the FSBP standard, and the controls in one step to the home Region and linked Regions with a configuration policy. For centrally managed accounts, only the delegated administrator can change the settings, so drift is prevented, and attaching it to the root makes new accounts inherit it. Auto-enable under local configuration applies only to new accounts and the current Region, so drift arises in existing accounts or other Regions. StackSets cannot prevent member administrators from turning off the standard in the console. Manual enablement with after-the-fact checks requires human involvement and is not preventive."
   },
   "exam-soa-c02-1": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team (4 people) of an online payment processing company collects application logs from its payment API servers in a single Amazon CloudWatch Logs log group, and three weeks of logs have accumulated so far. After an incident yesterday in which errors spiked, management asked for the number of ERROR entries over the past 7 days right now, and going forward the team must be notified through an existing Amazon SNS topic when there are more than 20 ERROR entries within 5 minutes. The historical count is a one-time request, and the company does not want to build a separate pipeline to move the logs to another system. The operations team has no dedicated developers. The log group's retention period is already 30 days, so all three weeks of logs are still available, and the report to management is needed this afternoon. Which combination of steps meets both requirements with the LEAST development effort? (Select TWO.)",
     "choices": [
       {
@@ -16951,7 +16951,7 @@
     "explanation": "The correct answer is the combination that handles the historical count with a Logs Insights query and handles future notifications with a metric filter and an alarm. Logs Insights queries logs that are already stored on demand, so it fits the past-7-days count. According to the documentation, a metric filter publishes metrics only for events that occur after the filter is created, so it takes care of the forward-looking threshold alarm. The claim that a filter is applied retroactively to existing logs is not true. Increasing the retention period does not cause a filter to re-evaluate past logs. A subscription filter delivers log events in real time as they are ingested, so it is not a means of retroactively sending logs that have already accumulated, and setting up Athena as well increases the development effort."
   },
   "exam-soa-c02-2": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An internal order-processing web server (one EC2 instance with the SSM Agent and the CloudWatch agent installed) at a logistics company went down twice in the early morning last month because temporary files piled up and filled the disk. The company now wants an AWS Systems Manager Automation runbook to run without human intervention to clean up old temporary files when the disk usage alarm goes to the ALARM state. The alarm has already been created from CloudWatch agent metrics, and a standard runbook that runs without a reboot is ready for the cleanup. No one is on call overnight, and the burden of writing new code must be kept to a minimum. The cleanup path is already set as a runbook parameter, and this server's IAM instance profile has Systems Manager permissions attached. Which configuration is MOST suitable?",
     "choices": [
       {
@@ -17066,7 +17066,7 @@
     "explanation": "When you detect drift on a parent stack, CloudFormation does not detect drift on the nested stacks that belong to it, and you must initiate the detection operation directly on each nested stack. Therefore, running detection on each child stack is the correct answer. Running it repeatedly does not merge the child results into the parent result. Drift detection works across supported resource types, including security groups, not just EC2, so the claim that the support is limited to EC2 is not true. A stack policy controls only stack update operations and cannot prevent directly changing resources through the console or the API."
   },
   "exam-soa-c02-7": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The site of an e-commerce company has a core revenue path that runs from logging in to adding an item to the cart. Last month, because of a misconfiguration on the login server, users could not add items to their carts for 3 hours in the early morning, but the health checks on the target servers were all normal, so no one noticed. The company must verify every minute, even in the early morning when there is almost no traffic, that this flow works from a real user's perspective, and an alarm must fire if it fails. The check results must be kept as CloudWatch metrics, and the company must not operate servers for the checks itself. It would be good for the canary results to leave evidence such as screenshots, but this is not required, and the incident response owner receives notifications by SNS email, not SMS. Which method has the LEAST operational overhead?",
     "choices": [
       {
@@ -17089,7 +17089,7 @@
     "explanation": "The correct answer is a CloudWatch Synthetics canary. A canary is a script that runs on a schedule and follows the same paths and actions as a customer, it can run as often as every minute, it works even when there is no traffic, and you can set an alarm on its success rate metric. A Route 53 health check looks at the result of a single URL request, so it cannot verify a multistep flow from login to the cart. The number of healthy targets on an ALB only shows whether servers respond and does not tell you whether the user flow succeeds. The EC2 with cron approach violates the requirement because you would have to operate a server for the checks yourself."
   },
   "exam-soa-c02-8": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Reliability and Business Continuity",
     "prompt": "A media company processes image conversion jobs that accumulate in an Amazon SQS queue by using 40 worker instances in an Amazon EC2 Auto Scaling group. The jobs are idempotent, a job that is interrupted during processing is processed again from the queue, and it is acceptable for results to be several hours late. The workers do not store state locally, and the units of work are split into short pieces. Compute costs exceeded the budget last quarter and the finance team demanded savings, and the team wants to solve this with purchasing options and configuration alone, without changing the workload code. A single job finishes in 2 minutes on average, and the workers currently all use one single instance type and run On-Demand. Which method reduces cost the MOST while securing capacity reliably?",
     "choices": [
       {
@@ -17112,7 +17112,7 @@
     "explanation": "Spot Instances let you use spare EC2 capacity at a large discount, but the capacity can be reclaimed when it is needed again. This workload is idempotent, stateless, and delay-tolerant, and it is reprocessed through SQS, so it can tolerate interruptions. Mixing multiple instance types and Availability Zones makes the workload less sensitive to a capacity shortage in any single pool, which makes it easier to secure capacity. A 3-year All Upfront Reserved Instance commits to a long term for a batch workload that varies greatly and tolerates delay, and its discount is smaller than Spot. Dedicated Hosts are used when licensing or regulatory requirements demand them and are not a way to reduce cost. Consolidating into larger On-Demand instances gives no unit-price discount, so the cost savings are limited."
   },
   "exam-soa-c02-9": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The on-call team at an online gaming company wants to receive an SNS paging notification only when the web server CPU utilization alarm and the ALB 5xx error count alarm are both in the ALARM state at the same time. Both alarms have already been created, but a page goes out when only one of them fires, and over the past month there have been more than 20 unnecessary early-morning pages, which has greatly increased team fatigue. Pages for cases where only one alarm fires must be reduced. The team must not write new code or operate separate servers, and it must keep using the existing SNS topic for notifications. The evaluation periods of the two alarms are the same at 5 minutes each, and the PagerDuty integration for paging is already subscribed to the SNS topic. What is the MOST appropriate method?",
     "choices": [
       {
@@ -17346,7 +17346,7 @@
     "explanation": "Maintenance Windows is a tool that runs potentially risky tasks at set times by specifying a schedule and a maximum duration, and a Step Functions task can orchestrate the sequence of removing a node from the load balancer, patching it, and adding it back (only Standard state machines are supported). A State Manager association is intended for maintaining state and compliance, so it does not fit this task that requires control of the time window and ordering, and patching the instances at the same time could interrupt the service. Patch now is a manual immediate run that ignores schedules and does not guarantee the deregistration and re-registration order. The Host Management option is limited to scanning for and reporting missing patches and cannot install patches."
   },
   "exam-soa-c02-19": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "Forty CloudWatch Logs log groups used by multiple Lambda functions and Amazon ECS services at a media streaming company have never had their settings changed since creation, and they are driving up monthly costs. Under the audit policy, logs only need to be retained for 90 days and can be deleted after that. All the log group names start with /app/, and it would be good if the same policy also applied to log groups created with this prefix in the future. The operations team has no capacity to write code. Some of the log group names keep increasing as new services are added, and the company has confirmed that deleting logs older than 90 days causes no regulatory problem. What is the MOST efficient way to reduce cost without writing code?",
     "choices": [
       {
@@ -17392,7 +17392,7 @@
     "explanation": "An organization trail is created in the management account or a delegated administrator account and logs events from all member accounts of the organization to a single bucket, and it is applied automatically when a new account is added to the organization. Users in member accounts can only view the organization trail and cannot delete it, turn off logging, or change it. An organization trail created in the console is a multi-Region trail that covers all enabled Regions. Trails deployed to each account with StackSets can be modified or turned off by member account administrators. Exporting Event history is manual and limited to a 90-day range. A single-Region trail does not record activity in other Regions, so it cannot be supplemented with replication."
   },
   "exam-soa-c02-21": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "A mobile gaming company runs 60 Linux EC2 instances in an Auto Scaling group. The operations team must be notified when memory utilization exceeds 85%, but it cannot find a memory item in the default EC2 metrics in the console. Instances are replaced frequently as traffic changes, so configuring each instance by hand must be avoided, and security policy does not allow SSH access to the instances to be left open. An SNS topic for notifications already exists. All the instances run Amazon Linux, and the instance profile already has CloudWatch agent permissions attached. Which configuration has the LEAST operational overhead?",
     "choices": [
       {
@@ -17465,7 +17465,7 @@
     "explanation": "The correct answers are turning on encryption by default and creating new encrypted volumes from snapshots and swapping them in. Encryption by default makes newly created volumes, and volumes created from unencrypted snapshots, encrypted, but it does not change volumes that already exist. An existing unencrypted volume cannot be encrypted directly, and you must create a snapshot and create a new encrypted volume from it. ModifyVolume changes the type, size, and performance, so it cannot turn on the encryption attribute. An unencrypted volume has no KMS key to change, and the key of an existing volume cannot be changed. The claim that encryption by default applies retroactively to existing volumes is not true."
   },
   "exam-soa-c02-24": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An accounting software company has a group of EC2 instances whose CPU utilization is high only in the last week of each month because of quarter-end close processing. When the company turned on AWS Compute Optimizer in the middle of this month, it produced an over-provisioned finding and a recommendation for an instance type one size smaller, but the team is concerned that the month-end load may not have been reflected. If month-end processing slows down, it directly affects customers' closing schedules, so performance risk must be reduced, and simply keeping the instances large is not consistent with the cost goal. All of these instances are of recent-generation types, memory metrics are not yet being collected, and changes can be made only after month-end processing. What is the MOST appropriate action?",
     "choices": [
       {
@@ -17561,7 +17561,7 @@
     "explanation": "The correct answer is to turn on fast snapshot restore only for the needed snapshot and a single AZ. This feature fully initializes volumes created from the snapshot at creation time, which eliminates the latency on first reads of blocks and matches the symptom exactly, and because an hourly charge applies for each snapshot and AZ combination, limiting it to the one snapshot and one AZ used for recovery gives the lowest cost. The volume type and provisioned IOPS are performance factors separate from the latency of fetching snapshot blocks for the first time. Enabling it for all AZs and all snapshots only adds cost and goes beyond the requirement. Increasing instance bandwidth still leaves the first-access latency."
   },
   "exam-soa-c02-28": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a SaaS company wants to know in advance about hardware retirement and maintenance events that AWS has scheduled for the EC2 instances in its account, and wants to send automatic notifications to an Amazon SNS topic connected to the company's internal messenger. Last quarter instances restarted without warning and customer inquiries increased. The company must avoid installing an agent on every instance for the notifications, and the scope is a single account. The notification channel is already consolidated into an SNS topic, and the target instances include standalone instances outside Auto Scaling groups. Retirement notices usually arrive several weeks in advance, and when the team receives one, it responds by stopping and starting the instance itself during a maintenance window. Which configuration has the LEAST operational overhead?",
     "choices": [
       {
@@ -17584,30 +17584,30 @@
     "explanation": "The correct answer is the configuration that receives AWS Health events with an EventBridge rule and delivers them to SNS. Health emits scheduled changes to account resources as events, and the documentation also describes using SNS and other targets from an EventBridge rule, so this gives advance notification without an agent. A status check failure alarm fires after a problem has already occurred, so it cannot give advance notice of the schedule. CloudTrail is a record of API calls by users and services, not a maintenance notice that AWS has scheduled. Periodically checking the Trusted Advisor screen requires continuing manual work."
   },
   "exam-soa-c02-29": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A log analysis pipeline at a telecommunications company performs large sequential reads from a dedicated data volume (12 TiB) on EC2 and must continuously sustain a throughput of about 400 MiB/s. There is almost no random I/O, and this volume is not a boot volume. Most read operations happen in large blocks of 1 MiB or more. The company currently uses an SSD volume, so storage cost has become a burden, and latency is not important. The volume is attached to only a single instance, the instance type is a large type with sufficient EBS throughput, and the read block size is consistently 1 MiB or more. Which EBS volume type meets the required throughput at the LOWEST cost?",
+    "domain": "Reliability and Business Continuity",
+    "prompt": "On the product detail page of an online bookstore, every request reads the same product information repeatedly from Amazon RDS for MySQL. During each sale, reads surge, the CPU utilization of the database exceeds 90%, and responses slow down. Product information changes only a few times a day, and showing content that is up to 5 minutes old causes no business problem. The development team can modify part of the data access layer but cannot afford to change the database engine or redesign the schema. Order and payment writes must keep the current structure. Which method MOST effectively reduces the database load from repeated reads so that the application can handle demand spikes?",
     "choices": [
       {
         "label": "A",
-        "text": "An st1 Throughput Optimized HDD volume"
+        "text": "Add Amazon ElastiCache, read the cache first, and only on a miss read from the database and store the result with a 5-minute TTL."
       },
       {
         "label": "B",
-        "text": "An sc1 Cold HDD volume, to get the lowest cost per GiB"
+        "text": "Change RDS for MySQL to a Multi-AZ DB instance deployment and send product reads to the standby instance so that the read load of the primary instance is shared between the two instances."
       },
       {
         "label": "C",
-        "text": "A gp3 volume with throughput provisioned at 400 MiB/s or higher"
+        "text": "Place Amazon RDS Proxy between the application and the database so that the proxy keeps the results of identical product queries and returns them."
       },
       {
         "label": "D",
-        "text": "An io2 Block Express volume with IOPS provisioned to match the required throughput"
+        "text": "Scale the DB instance up to the largest instance type and let it keep handling the product reads that increase during sales."
       }
     ],
-    "explanation": "st1 is an HDD designed for large sequential workloads such as big data and log processing. Its baseline throughput is 40 MiB/s per TiB, so a 12 TiB volume sustains 480 MiB/s even without burst credits, and the per-volume maximum is 500 MiB/s, so it meets the requirement to sustain 400 MiB/s while costing less than SSD. The condition that it is not a boot volume allows HDD to be used. sc1 has a baseline throughput of 12 MiB/s per TiB and a maximum of 250 MiB/s per volume even with burst, so even at 12 TiB it reaches only 144 MiB/s and falls short. gp3 can reach up to 2,000 MiB/s, but as an SSD its unit price is higher, so it does not fit the condition of lowest cost. io2 Block Express is for workloads that need sub-millisecond latency and high IOPS, so it is excessive for sequential processing."
+    "explanation": "The correct answer is lazy loading (cache-aside) with Amazon ElastiCache and a TTL. The application checks the cache first and reads the database only on a miss, then stores the result, so repeated reads no longer reach the database, and the 5-minute TTL limits how long stale data remains. The standby in a Multi-AZ DB instance deployment exists for failover and does not serve read traffic. RDS Proxy pools and reuses connections and does not cache query results. A larger instance keeps the database doing the same reads, costs money during quiet periods, and reaches a limit again as spikes grow."
   },
   "exam-soa-c02-30": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The ALB RequestCount metric at an online ticket sales company runs to tens of thousands per minute during weekday daytime and drops to a few hundred in the early morning and on weekends. If a fixed threshold is set based on daytime, anomalies in the early morning are missed, and if it is set based on early morning, false positives are frequent during the day. This daily and weekly pattern has repeated in the same shape for several weeks. The operations team does not want to adjust thresholds by time of day by hand. The metric has already accumulated more than 5 weeks in CloudWatch, notifications can go to the existing SNS topic, and the team is interested in deviations in both directions from the normal range. Which method, among those that learn the day-of-week and time-of-day pattern and notify only when the metric leaves the normal range, has the LEAST operational overhead?",
     "choices": [
       {
@@ -17726,7 +17726,7 @@
     "explanation": "The correct answer is latency-based records per Region with health checks associated. Latency routing responds with the Region that has the lowest latency to the user when resources are in multiple Regions, and a record with an associated health check is excluded from responses when it is unhealthy, so both requirements are met. Geolocation routing sends users to a predefined place based on user location and does not guarantee the Region with the faster response. Weighted routing only splits by ratio and does not consider per-user latency. Failover routing is an active-passive configuration that uses only the primary Region, so even users in N. Virginia would go to Seoul."
   },
   "exam-soa-c02-35": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An order management company runs MySQL that it installed directly on EC2 with a 500 GiB data volume, and it consistently requires an average of 12,000 IOPS. Single-digit millisecond latency is sufficient, and sub-millisecond latency or more than 60,000 IOPS is not needed. The database runs on a single instance and does not use read replicas. The company currently uses a gp2 volume, but costs are rising because it has inflated the capacity to get the IOPS. Snapshots are taken once a day, and the instance type's EBS bandwidth fully supports the required IOPS and throughput. Which EBS volume configuration meets the performance requirements at the LOWEST cost?",
     "choices": [
       {
@@ -17799,7 +17799,7 @@
     "explanation": "The correct answers are attaching a role that includes AmazonSSMManagedInstanceCore to the instance profile and creating interface VPC endpoints for Systems Manager. The former is needed so that the instances register as managed nodes and access can be controlled with IAM, and the latter lets the SSM Agent connect privately to the service from private subnets that have no internet route. Depending on the agent version, ec2messages is also used, so create all three endpoints together. A bastion host requires port 22 and host operations, which violates the constraints. Distributing and rotating key pairs works against the goal of eliminating SSH key management. Assigning public IP addresses and opening port 22 violates both the condition that there be no internet route and the condition that inbound ports not be opened."
   },
   "exam-soa-c02-38": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "A legacy application running on a single EC2 instance at an internal business systems company occasionally stops responding because of an OS kernel problem. When this happens, only the instance status check fails and the system status check passes. The instance must be rebooted without human intervention while keeping its public IP address, instance ID, and disk data, and a configuration that replaces the instance with a new one is not allowed. The application is already configured to start automatically after a reboot. An Elastic IP address is attached to the instance, a reboot finishes in about 1 minute, and the company wants the alarm to act only after 3 consecutive failed evaluations. What is the MOST suitable method?",
     "choices": [
       {
@@ -17822,30 +17822,30 @@
     "explanation": "The correct answer is attaching a reboot alarm action to the instance status check failure metric. The problem scenario is an OS-level problem in which only the instance status check fails, the metric that watches for that signal is StatusCheckFailed_Instance, and the reboot action keeps the instance ID and EBS data as they are. The system status check metric and the recover action are for host hardware problems, and the documentation also explains that automatic recovery does not work when only the instance status check fails. Auto Scaling replacement creates a new instance, which violates the condition to keep the instance. A low CPU signal often produces false positives unrelated to a kernel problem, and stop and start can change the host so that the public IP address may change."
   },
   "exam-soa-c02-39": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "The development account of a startup repeatedly exceeds its monthly budget of $5,000. The team wants to notify the owner when forecasted cost reaches 80% of the budget, and to automatically restrict the creation of new resources when it reaches 100%. There are 15 developers and no dedicated FinOps staff, so custom-built automation must be minimized. Notifications must be delivered both to the owner's email and to an SNS topic. The development account is a separate AWS Organizations member, the budget owner is comfortable with the Budgets console, and the restriction on creating resources must not block read operations. What is the MOST appropriate method that meets these requirements?",
+    "domain": "Reliability and Business Continuity",
+    "prompt": "A mobile game company stores player progress for a newly launched game in an Amazon DynamoDB table that uses provisioned capacity mode. Whenever an event announcement or media exposure occurs, write requests jump to dozens of times the normal level within a few minutes and then subside, and the company cannot know in advance when this will happen. Auto scaling is turned on, but write throttling occurs before capacity increases, and saves fail. The partition key is the player ID, so requests are spread evenly. The team has no one to keep adjusting capacity and does not want to change the application code. Which solution has the LEAST operational overhead?",
     "choices": [
       {
         "label": "A",
-        "text": "Save a daily cost report in Cost Explorer, and have the owner check it every day and manually revoke IAM permissions if the budget is exceeded. When costs exceed the threshold, the owner directly checks and adjusts the resource creation permissions in the account."
+        "text": "Raise the auto scaling target utilization to 90% so that scaling starts only after the provisioned capacity is used as fully as possible."
       },
       {
         "label": "B",
-        "text": "Receive Trusted Advisor cost optimization check results with EventBridge and have a custom-written Lambda function stop resources in the development account."
+        "text": "Put a DynamoDB Accelerator (DAX) cluster in front of the table so that the cache absorbs the additional write requests and they do not reach the table."
       },
       {
         "label": "C",
-        "text": "Create a CloudWatch billing alarm to send a notification through SNS when the threshold is reached, and have the owner restrict permissions manually afterward."
+        "text": "Add a global secondary index with the player ID as its partition key so that write requests are divided between the table and the index."
       },
       {
         "label": "D",
-        "text": "Set up an 80% forecasted cost alert through SNS on an AWS Budgets cost budget, and configure a budget action that applies an IAM policy denying resource creation at the 100% threshold."
+        "text": "Switch the table to on-demand capacity mode."
       }
     ],
-    "explanation": "AWS Budgets can send alerts on actual and forecasted cost through SNS or email, and a budget action can automatically apply an IAM policy that blocks resource creation when a threshold is reached, so it meets both requirements without custom development. Cost Explorer is a tool for analyzing and viewing costs and has no alert thresholds or automatic actions. Connecting Trusted Advisor to Lambda does not match a budget-versus-cost criterion and requires custom development. A CloudWatch billing alarm provides only notifications and does not automatically restrict permissions, so it does not meet the automatic restriction requirement."
+    "explanation": "The correct answer is to switch to on-demand capacity mode. On-demand mode serves requests as they arrive without you specifying throughput or configuring scaling policies, which fits unpredictable spikes and a team with no one to manage capacity. Raising the target utilization to 90% leaves less headroom, so throttling happens more easily during a spike. DAX is a cache that lowers read latency, and writes still go to the table, so it does not absorb write throttling. A global secondary index does not split writes; propagating changes to it creates additional writes."
   },
   "exam-soa-c02-40": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a food delivery app company receives the web tier CPUUtilization alarm and the ALB 5xx error alarm separately through SNS, so a brief alarm on just one of them often causes a night-time page. Over the past month, most of the early-morning pages were cases in which only one metric briefly crossed its threshold. The team wants to page the on-call engineer only when both alarms are in ALARM at the same time, while keeping the existing individual alarms themselves for dashboard display. The team cannot build new code or separate servers. The evaluation periods of both alarms are 5 minutes, and the individual alarm widgets on the dashboard must remain after switching to a composite alarm. Which method is MOST suitable while minimizing changes?",
     "choices": [
       {
@@ -17868,27 +17868,27 @@
     "explanation": "The correct answer is to attach the on-call notification only to a composite alarm that combines the two alarms with AND. A composite alarm evaluates only the states of other alarms, so it can reduce alert noise while leaving the existing individual alarms as they are, and the documentation also describes composite alarms as a way to reduce alarm noise. Doubling the thresholds lowers the sensitivity for detecting a single-metric failure, which differs from the requirement. A composite alarm can perform SNS notifications and create OpsItems, but it cannot perform EC2 actions or Auto Scaling actions, so connecting those actions does not work. The EventBridge and Step Functions combination has many new components to build and operate, which does not fit the goal of minimizing changes."
   },
   "exam-soa-c02-41": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "An online bookstore company runs its web service on m5 instances in the Seoul Region, but next year it plans to move some of it to AWS Fargate and relocate some workloads to m6i and c6i in the Tokyo Region. The company wants to lower costs with a 1-year commitment, and the discount must continue to apply even with these changes. Current average monthly usage is relatively steady, and the finance team requires the freedom to change configurations even after committing. Usage fluctuates within 10% per month, and the company prefers to pay a fixed monthly amount with no upfront payment. Which purchasing option meets these requirements MOST cost-effectively?",
+    "domain": "Deployment, Provisioning, and Automation",
+    "prompt": "The platform team of a fintech company has deployed an application written with the AWS CDK to a development account in the Seoul Region for several months. To prepare for disaster recovery, the team tried to deploy the same code for the first time to the Tokyo Region of a separate production account, and cdk deploy failed with the error \"SSM parameter /cdk-bootstrap/hnb659fds/version not found\". The role used for deployment has the required permissions, and template synthesis (cdk synth) completes successfully. The code includes Lambda function assets. What is the MOST appropriate action to resolve this problem?",
     "choices": [
       {
         "label": "A",
-        "text": "Purchase a 1-year EC2 Instance Savings Plan for the m5 family in the Seoul Region to secure the highest discount rate on current usage."
+        "text": "Manually create the Parameter Store value from the Seoul development account with the same name in the Tokyo production account, and then run cdk deploy again."
       },
       {
         "label": "B",
-        "text": "Create On-Demand Capacity Reservations for the current m5 usage so that the needed capacity is always secured."
+        "text": "Upload the template file produced by cdk synth to the CloudFormation console to create the stack, and upload the Lambda code separately in the console after the functions are created."
       },
       {
         "label": "C",
-        "text": "Purchase a 1-year Compute Savings Plan so that the discount applies to EC2 even when the instance family and Region change, and also to Fargate usage."
+        "text": "Run cdk bootstrap for the production account environment in the Tokyo Region, and then deploy again."
       },
       {
         "label": "D",
-        "text": "Convert all workloads to Spot Instances to use the lowest unit price with no commitment, and have them restart to prepare for interruptions."
+        "text": "Configure cross-Region replication on the CDK asset bucket in the Seoul Region so that the assets are copied to Tokyo."
       }
     ],
-    "explanation": "Compute Savings Plans apply automatically to EC2 usage regardless of instance family, size, Region, or operating system, and also apply to Fargate and Lambda usage, so the discount is retained when you move from c5 to m5, change Regions, or migrate from EC2 to Fargate. EC2 Instance Savings Plans are tied to a specific instance family in a specific Region, so they do not apply when the Region or family changes or when you move to Fargate. A capacity reservation secures capacity but does not provide a price discount. Spot Instances can be interrupted, so they are not suitable for an entire web service, and they differ in nature from a commitment discount."
+    "explanation": "The correct answer is to bootstrap the target account and Region environment. The CDK requires each environment (a combination of account and Region) to be bootstrapped before deployment. Bootstrapping creates the S3 bucket and ECR repository that hold assets, the IAM roles used for deployment, and an SSM parameter that records the bootstrap version. The missing parameter in the error means the environment has not been bootstrapped. Creating only the parameter by hand leaves no bucket or roles, so deployment fails again. Uploading the template in the console skips asset publishing. Replicating the asset bucket does not create the roles or the parameter in the target environment."
   },
   "exam-soa-c02-42": {
     "domain": "Reliability and Business Continuity",
@@ -17914,30 +17914,30 @@
     "explanation": "The correct answer is to add a read replica and send the report queries to the replica endpoint. The standby of a Multi-AZ DB instance deployment is a synchronous replica for failover, and the documentation explicitly states that it cannot serve read traffic, so separating reads requires a read replica or a Multi-AZ DB cluster. Disabling Multi-AZ would violate the availability requirement, and the standby would not become a read instance. The standby has no separate secondary endpoint that you can connect to. Increasing the instance class does not separate the load, and contention on the same instance continues."
   },
   "exam-soa-c02-43": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A retail company purchased a 3-year Compute Savings Plan. Because it is reducing some workloads, it is worried that the committed amount may not be fully used, and it wants to be notified right away if the commitment goes underused and is wasted. The alert criterion is when daily utilization falls below 80%. A trend of declining usage is already visible a few months after the purchase. Notifications should go to the finance team's SNS topic, and the company does not want to build a separate analysis tool. The Savings Plan was purchased in the organization's management account, and the budget can be created in the same management account. What is the MOST appropriate configuration that meets these requirements?",
+    "domain": "Deployment, Provisioning, and Automation",
+    "prompt": "Four infrastructure engineers at a logistics company manage a VPC and Auto Scaling groups with Terraform. The code is shared in a Git repository, but each engineer keeps a separate state file on a laptop, and last week one engineer applied changes against an outdated state and created duplicate resources. The team wants everyone to use the same current state, to prevent two people from applying at the same time, and to be able to return to an earlier version if the state is damaged. Which configuration is MOST appropriate to meet these requirements without operating any additional servers?",
     "choices": [
       {
         "label": "A",
-        "text": "Create a daily Savings Plans coverage budget and configure it to send a notification when coverage is below 80%."
+        "text": "Commit the state file to the Git repository together with the code, and set a team rule to pull the latest content before applying and push immediately after applying."
       },
       {
         "label": "B",
-        "text": "Create a monthly cost budget with the same value as the committed amount and configure it to send a notification when forecasted cost exceeds 100%."
+        "text": "Create one shared EC2 instance, keep the state file on its disk, and have all engineers connect to it and take turns running Terraform."
       },
       {
         "label": "C",
-        "text": "Create a daily Savings Plans utilization budget and configure it to send a notification when utilization is below 80%."
+        "text": "Use an S3 bucket with versioning enabled as the backend and turn on state locking (use_lockfile)."
       },
       {
         "label": "D",
-        "text": "Create an hourly EC2 usage budget and configure it to send a notification when usage falls below the committed hours."
+        "text": "Add a script that copies the state file to an S3 bucket every night, and have each engineer download it every morning."
       }
     ],
-    "explanation": "A utilization budget tracks how much of the purchased Savings Plans commitment is being used and notifies you when it falls below a threshold, so it fits detecting wasted commitment on a daily basis. A coverage budget tracks the percentage of eligible usage that is covered by Savings Plans, so it drops when usage grows and more of it is uncovered, and it cannot tell you about a situation in which commitment is left over. The forecast alert of a cost budget looks at cases where spending grows, which is the opposite direction from an underused commitment. A usage budget tracks service usage itself rather than whether the commitment is used, so it cannot directly reflect wasted commitment."
+    "explanation": "The correct answer is an S3 backend with bucket versioning and state locking. With the state in a remote backend, everyone reads and writes the same state, the use_lockfile option of the S3 backend prevents concurrent applies with a lock file, and bucket versioning lets you recover an earlier version if the state is damaged or deleted. A Git commit rule does not prevent concurrent applies and leaves any sensitive values in the state in the repository. A shared EC2 instance is a server to operate and relies on people taking turns. A nightly copy lets the states diverge again during the day and provides no locking."
   },
   "exam-soa-c02-44": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An application at a payment services company publishes the value 1 to a PaymentErrors custom metric only when a payment error occurs. The company created an alarm on this metric with a 5-minute period, 1 data point, and a threshold of greater than or equal to 1, but during normal times with no errors the alarm remains in the INSUFFICIENT_DATA state and appears gray on the operations dashboard. This has led to complaints that it is hard to tell whether the alarm is working correctly. It is hard to add code that makes the application publish the metric when there are no errors, and the only alarm action needed is an SNS email notification. What is the MOST appropriate setting so that the alarm shows OK during normal times and goes to ALARM only when errors come in?",
     "choices": [
       {
@@ -17983,7 +17983,7 @@
     "explanation": "The correct answer is to create an S3 interface endpoint and have on premises access it through its private IP addresses. According to the documentation, gateway endpoints cannot be used by resources over VPN, VPC peering, a transit gateway, or Direct Connect, and in such scenarios you must use an interface endpoint, which has additional cost. A gateway endpoint is only a route table target, and there is no concept of attaching it to a virtual interface. Going through a NAT gateway would use the S3 public endpoint and the internet gateway path, which violates the requirement. An endpoint policy only defines the scope of permitted access and does not add reachable paths."
   },
   "exam-soa-c02-46": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a manufacturer wants to view application log files and memory and disk utilization from 40 on-premises Linux servers and 110 EC2 instances together in a single CloudWatch. The definition of what to collect must be changeable in bulk in one place, without being managed separately for each server. With as many as 150 servers, per-server manual configuration is unacceptable, and the operations team has 4 members. Assume that the on-premises servers are not covered by Systems Manager hybrid activation. The log files are under /var/log/app, memory and disk metrics are collected at 1-minute intervals, and configuration changes must be applied without redeploying servers. Which TWO actions meet these requirements with the LEAST operational overhead? (Select TWO.)",
     "choices": [
       {
@@ -18382,31 +18382,31 @@
     "explanation": "An SCP sets the maximum permissions available to IAM users and roles in member accounts, including the root user, and it can be changed only from the organization management side, so account administrators cannot lift it. Inline policies added to each account can be modified or deleted by account administrators and do not apply to the root user. A permissions boundary applies only to IAM users and roles, so it cannot block the root user, and administrators can also change the boundary. A Config rule only detects after the fact and cannot prevent the stop itself, so it does not meet the requirement to prevent it."
   },
   "exam-soa-c02-63": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A database on a 200 GiB gp2 volume at a data analytics company uses little I/O during normal times, but when the daily batch starts, it requires about 3,000 IOPS for more than an hour. When the batch runs long, response times become sharply slower and recover only after a long while. The company wants to confirm the cause and fix it with the least operational burden, without detaching the volume or interrupting the service. The database is OLTP in nature with a lot of random I/O. The current instance is an EBS-optimized type, and increasing the volume size is not preferred from a cost perspective. Which TWO actions are required? (Select TWO.)",
+    "domain": "Networking and Content Delivery",
+    "prompt": "An insurance company has two network problems. First, when an application in a VPC calls an on-premises system over AWS Direct Connect, latency sometimes rises, and agents cannot be installed on the on-premises equipment. Second, users in a particular area report that the customer portal served through Amazon CloudFront is slow, and the company needs to determine whether the cause is in the local internet service provider segment. The operations team wants to observe both situations continuously and set alarms by using managed CloudWatch features, without building its own measurement servers. Which TWO features should the team use? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Check the CloudWatch BurstBalance metric to see whether the gp2 I/O credits are being exhausted."
+        "text": "Use Network Synthetic Monitor to send probes from a VPC subnet to on-premises IP addresses and measure packet loss and latency."
       },
       {
         "label": "B",
-        "text": "Stop the instance, create a new io2 volume from a snapshot and replace the volume, and then start the instance again. Switch the service to maintenance mode while it is being replaced."
+        "text": "Send VPC Flow Logs to CloudWatch Logs, create a latency metric with a metric filter, and set an alarm on it."
       },
       {
         "label": "C",
-        "text": "Reduce the volume size so that I/O credits accumulate faster and the burst time during the batch period increases."
+        "text": "Run Reachability Analyzer analyses on a schedule to track changes in latency from the VPC to on premises."
       },
       {
         "label": "D",
-        "text": "Change the volume type to gp3 with Elastic Volumes and provision the IOPS needed for the batch."
+        "text": "Add the CloudFront distribution to an Internet Monitor monitor and review performance and health events by location and ISP."
       },
       {
         "label": "E",
-        "text": "Change the volume to st1 to increase sequential throughput and have it handle the database's random I/O as well."
+        "text": "Deploy Network Flow Monitor agents into the browsers of users to collect latency for each area."
       }
     ],
-    "explanation": "The correct answers are checking the BurstBalance metric to confirm credit exhaustion and changing to gp3 with Elastic Volumes. The baseline performance of a 200 GiB gp2 volume is 600 IOPS, and when it bursts to 3,000 IOPS the credits run out within a few tens of minutes, so performance drops in a batch that lasts more than an hour, and BurstBalance shows the remaining credit balance. gp3 consistently provides a 3,000 IOPS baseline without bursting and lets you provision more if needed, and Elastic Volumes makes the change without interrupting the instance. st1 does not suit a database with a lot of random I/O. Stopping the instance and replacing the volume with io2 interrupts the service and violates the constraint. Reducing the size would actually reduce credit accrual and baseline IOPS."
+    "explanation": "The correct answer is Network Synthetic Monitor together with Internet Monitor. Network Synthetic Monitor needs no agents: you specify a VPC subnet and on-premises IP addresses, and it publishes packet loss and latency for the hybrid path as CloudWatch metrics. Internet Monitor, with resources such as a CloudFront distribution added, shows internet performance and availability problems by user location and ISP. VPC Flow Logs do not directly measure round-trip latency to on premises, and Reachability Analyzer analyzes reachability from the configuration without sending packets. Network Flow Monitor agents are installed on compute such as EC2 and EKS, not in user browsers."
   },
   "exam-soa-c02-64": {
     "domain": "Networking and Content Delivery",

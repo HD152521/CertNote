@@ -1,241 +1,255 @@
-# Day 4 - Savings Plans와 Spot, 컴퓨팅 비용을 70% 깎는 약정과 도박의 경제학
+# Day 4 - 데이터베이스와 캐시 성능: Database Insights, DynamoDB, DAX, ElastiCache
 
-On-Demand 가격은 AWS가 매기는 정가다 — 언제든 쓰고 언제든 끄는 최대 유연성에 대한 대가다. 하지만 대부분의 워크로드는 그 유연성을 다 쓰지 않는다. 운영 서버는 24시간 365일 돌고, 패밀리를 자주 바꾸지도 않는다. 그렇다면 AWS 입장에서도 "이 고객은 확실히 1년간 이만큼 쓴다"는 보장은 가치가 있다 — 용량 계획이 쉬워지기 때문이다. 이 상호 이익을 거래로 만든 것이 **약정 할인(Savings Plans, Reserved Instances)**이다. 고객은 "1년 또는 3년간 시간당 $X를 쓰겠다"고 약속하고, AWS는 그 대가로 최대 72%를 깎아준다.
+애플리케이션이 느려지면 데이터베이스가 가장 먼저 의심받고, 억울한 경우도 많다. CPU 40% 그래프는 잠금을 기다리는 쿼리에 대해 아무것도 말해주지 않고, 평균으로는 "용량 안"인 테이블도 특정 핫 키 하나에서는 스로틀이 날 수 있다. 할 일은 **데이터베이스가 무엇을 기다리는지** 찾고, 그 대기를 해소하는 확장 수단(쿼리 개선, 용량, 복제본, 캐시)을 고르는 것이다. CloudOps 시험의 Skill 1.3.5, 2.1.2, 2.1.3에 해당한다.
 
-반대편 극단에는 **Spot**이 있다. AWS 데이터센터에는 항상 팔리지 않은 여유 용량이 있다 — 비행기의 빈 좌석 같은 것이다. AWS는 이 여유 용량을 최대 90% 할인된 Spot 가격에 내놓되, "용량이 필요해지면 2분 전 통보하고 회수한다"는 조건을 단다. 약정이 "확실성을 사는 거래"라면 Spot은 "불확실성을 감수하고 헐값을 얻는 도박"이다. 이 글은 이 두 축 — 약정의 확실성과 Spot의 변동성 — 이 어떤 경제 원리 위에 서 있는지, 그리고 둘을 어떻게 조합해 비용 구조를 설계하는지를 파고든다.
+## RDS와 Aurora: CloudWatch Database Insights
 
-## 약정 할인의 경제학 — 왜 AWS는 미래의 약속에 돈을 깎아주나
+오랫동안 쓰던 도구는 **RDS Performance Insights**였다. AWS는 그 수명 종료일을 2026년 7월 31일로 정하고 사용자를 **CloudWatch Database Insights**로 옮겼으므로, 이제 쓸 이름은 이쪽이다. 핵심 개념은 그대로다. **DB 부하(DB load)**, 즉 실제로 일하거나 대기 중인 세션 수를 **대기 이벤트, SQL 문, 호스트, 사용자**별로 쪼개 본다. 부하가 vCPU 수보다 높고 특정 대기 이벤트가 대부분이면 어디를 봐야 할지 알 수 있다.
 
-약정 할인은 자선이 아니라 **양쪽 모두 이득인 거래**다. 이걸 이해하면 SP·RI의 모든 옵션(1년 vs 3년, Upfront 정도)이 왜 그렇게 가격이 갈리는지 설명된다.
+Database Insights에는 두 가지 모드가 있다. **Standard**는 기본 모드로, 상세 메트릭 7일 보관이 추가 비용 없이 된다. **Advanced**는 긴 보존(15개월), 플릿 전체 뷰, 느린 쿼리 분석, 온디맨드 분석, 그리고 지원 엔진의 잠금·실행 계획 분석을 더한다.
 
-AWS 입장에서 가장 비싼 비용은 **불확실성**이다. 데이터센터를 짓고 서버를 들이는 건 막대한 선행 투자인데, 수요가 들쭉날쭉하면 과잉 투자(놀리는 서버)나 과소 투자(용량 부족) 위험을 진다. 고객이 "3년간 확실히 이만큼 쓴다"고 약속하면 AWS는 이 수요를 미리 알고 정확히 계획할 수 있다 — 그 가치를 할인으로 돌려준다. 그래서 **약정이 길수록(3년 > 1년), 선결제가 많을수록(All Upfront > No Upfront) 할인이 크다.** 길고 확실한 약속일수록 AWS의 불확실성을 더 많이 없애주기 때문이다.
-
-> 💡 **관련 이론**: 이 거래의 핵심은 금융의 **화폐의 시간 가치(time value of money)**다. All Upfront(전액 선결제)는 고객이 미래에 낼 돈을 지금 미리 내는 것이고, AWS는 그 현금을 지금 받아 운용할 수 있으므로(또는 그만큼 자본 조달 비용을 아끼므로) 할인을 더 준다. 반대로 No Upfront는 매달 나눠 내므로 AWS가 받는 현재가치가 작아 할인이 작다. 이는 채권의 할인율, 리스 계약의 선납 할인과 정확히 같은 원리다 — 미래의 현금흐름을 현재가치로 환산하면, 일찍 받는 돈일수록 가치가 크다. 약정 할인의 가격표는 본질적으로 "고객이 떠안는 위험(약속을 못 지킬 위험)과 AWS가 얻는 현재가치"를 가격으로 환산한 표다.
-
-## Savings Plans vs Reserved Instances — 유연성과 할인율의 줄다리기
-
-약정 할인에는 두 세대가 있다. 먼저 나온 **Reserved Instances(RI)**는 "특정 인스턴스 타입을 예약"하는 모델이고, 나중에 나온 **Savings Plans(SP)**는 "시간당 컴퓨팅 지출액을 약정"하는 더 유연한 모델이다. AWS는 SP를 권장하며, 신규 약정은 거의 SP로 간다 — 하지만 둘의 차이를 정확히 아는 게 시험의 핵심이다.
-
-**Savings Plans 3종**:
-
-| 종류 | 적용 대상 | 최대 할인 | 유연성 |
-|------|-----------|-----------|--------|
-| **Compute SP** | EC2 + Fargate + Lambda, 모든 리전·패밀리·OS | ~66% | 가장 유연 |
-| **EC2 Instance SP** | 특정 리전 + 특정 패밀리 (예: ap-northeast-2의 C 계열) | ~72% | 제한적 |
-| **SageMaker SP** | SageMaker 학습·추론 | ~64% | SageMaker 전용 |
-
-여기서 핵심 트레이드오프가 보인다 — **유연성과 할인율은 반비례한다.** Compute SP는 EC2든 Fargate든 Lambda든, 어느 리전 어느 패밀리든 약정 금액 내에서 자동 적용되는 최고의 유연성을 주지만 할인율은 ~66%다. EC2 Instance SP는 "특정 리전의 특정 패밀리"로 묶이는 대신 ~72%로 더 깎아준다. 약속을 좁고 구체적으로 할수록(=AWS의 불확실성을 더 줄여줄수록) 할인이 커지는 같은 원리다.
-
-**RI의 두 종류**도 같은 줄다리기다 — **Standard RI**는 최대 72% 할인이지만 약정 후 인스턴스 패밀리 변경이 거의 안 되고(묶임), **Convertible RI**는 패밀리·크기·OS를 교환할 수 있는 대신 할인이 ~66%로 작다.
-
-| 축 | RI | Savings Plans |
-|----|-----|----------------|
-| 적용 범위 | 특정 서비스(EC2, RDS, Redshift 등) | EC2/Fargate/Lambda |
-| 약정 단위 | 인스턴스 타입 | 시간당 지출액($/hr) |
-| 유연성 | 낮음(Convertible 제외) | 높음(자동 재배치) |
-| 추세 | 레거시·SP 미지원 서비스용 | 신규 약정 권장 |
-
-Savings Plans가 RI보다 유연한 이유는 **약정의 대상이 다르기 때문**이다. RI는 "c5.large 한 대를 예약"하므로, 워크로드를 c5에서 c7g로 옮기면 그 RI는 c5에만 적용돼 새 인스턴스엔 무용지물이 된다(Convertible은 수동 교환 필요). 반면 Compute SP는 "시간당 $10어치 컴퓨팅을 쓰겠다"는 **금액 약정**이라, c5를 쓰든 c7g를 쓰든 Fargate를 쓰든 그 $10 한도까지 자동으로 가장 비싼 On-Demand 사용분부터 할인을 적용한다. 인스턴스에 묶이지 않고 "지출액"에 묶이므로 워크로드가 바뀌어도 약정이 따라온다. 이 추상화 수준의 차이 — 구체적 자원(RI) vs 추상적 지출(SP) — 이 SP가 운영 부담을 크게 줄인 핵심이다. 단 SP·RI 모두 RDS·Redshift·ElastiCache·OpenSearch에는 SP가 없으므로 이들 서비스의 약정은 여전히 RI다.
-
-## Spot — 시장 가격이 사라진 여유 용량 경매
-
-Spot은 약정의 정반대다. 약정이 "미래를 확정해 할인받는" 거라면, Spot은 "미래를 포기하고 헐값을 얻는" 것이다. AWS 데이터센터의 팔리지 않은 여유 용량을 최대 90% 할인된 가격에 빌려주되, AWS가 그 용량이 필요해지면 **2분 전 통보 후 회수**한다.
-
-과거 Spot은 사용자가 가격을 써내는 **입찰(bidding)** 모델이었지만, 2017년 AWS는 이를 폐기하고 수요·공급에 따라 완만하게 변하는 **시장 가격 모델**로 바꿨다. 이제 사용자는 입찰가를 고민할 필요 없이, On-Demand보다 싼 현재 Spot 가격에 그냥 쓰면 된다. 가격이 급변동하던 옛 모델보다 훨씬 예측 가능해졌다.
-
-Spot의 적합성은 **상태(state)와 중단 내성(interruption tolerance)**으로 갈린다.
-
-| 적합 (Spot OK) | 부적합 (Spot 금지) |
-|----------------|--------------------|
-| 빅데이터 배치(EMR/Spark) | Stateful DB·캐시 |
-| CI/CD 빌드 | 긴 startup이 필요한 워크로드 |
-| 컨테이너(Fargate Spot, EKS) | 회수 시 작업 손실이 치명적인 것 |
-| 무상태 웹(ASG 혼합) | 단일 인스턴스 의존 서비스 |
-
-"회수돼도 다른 인스턴스가 이어받거나, 작업을 다시 돌리면 그만"인 워크로드여야 한다. 무상태이고 분산 가능하며 중단을 견디면 Spot이 90% 할인의 잭팟이고, 상태를 갖고 회수가 치명적이면 Spot은 재앙이다.
-
-Spot의 진화는 그 자체로 교훈이다. 2017년 이전 입찰 모델에서는 Spot 가격이 수요 급증 시 순간적으로 On-Demand의 몇 배까지 폭등하는 일이 있었고, 입찰가를 잘못 설정한 사용자가 예상치 못한 청구서를 받거나 대량 회수를 당했다. AWS가 입찰을 폐기하고 완만한 시장 가격으로 전환한 건 이 변동성이 Spot 채택을 가로막았기 때문이다. 전환 이후 Spot은 EMR·Kubernetes·CI 파이프라인의 표준 비용 절감 수단이 됐고, Pinterest·Lyft 같은 기업이 대규모 배치·데이터 처리를 Spot으로 돌려 수십 퍼센트 비용을 절감한 사례를 공개했다. 핵심 설계 교훈은 "할인 폭이 아무리 커도 예측 불가능하면 프로덕션이 안 쓴다"는 것 — 그래서 capacityOptimized 같은 안정성 우선 전략이 lowestPrice보다 권장된다.
-
-## 회수를 우아하게 다루기 — 2분 통보와 Allocation Strategy
-
-Spot을 프로덕션에서 쓰려면 **회수를 우아하게 처리**해야 한다. AWS는 회수 2분 전에 **EventBridge 이벤트**(`EC2 Spot Instance Interruption Warning`)와 인스턴스 메타데이터(IMDS) 신호를 보낸다. 이 2분 안에 진행 중인 작업을 마무리하거나 다른 인스턴스로 넘겨야 한다.
-
-```
-Spot 회수 2분 전 통보
-   │
-   ├──► EventBridge Rule (detail-type: EC2 Spot Instance Interruption Warning)
-   │       └──► Lambda: ALB에서 deregister → 진행 작업 체크포인트 저장 → 로그 백업
-   │
-   └──► (참고) ASG Lifecycle Hook은 2분을 늘려주지 못한다 — 회수 시점은 EC2가 정하며 Heartbeat로 연장할 수 없다
+```bash
+aws rds modify-db-instance --db-instance-identifier orders-db \
+  --database-insights-mode advanced --enable-performance-insights \
+  --performance-insights-retention-period 465
 ```
 
-더 근본적인 대응은 **회수 자체를 줄이는** 것이다 — 여기서 **Allocation Strategy**가 핵심이다. Spot 용량은 인스턴스 타입×AZ 조합마다 별도의 "풀(pool)"을 이루는데, 어떤 풀에서 인스턴스를 가져오느냐가 회수 빈도를 좌우한다.
+표준 CloudWatch 메트릭과 함께 본다.
 
-| 전략 | 동작 | 회수 위험 |
-|------|------|-----------|
-| **lowestPrice** | 가장 싼 풀에서 | 높음 (싼 풀이 곧 부족해질 수 있음) |
-| **diversified** | 여러 풀에 분산 | 중간 |
-| **capacityOptimized** | 여유 용량이 가장 많은 풀에서 | 낮음 (권장) |
-| **priceCapacityOptimized** | 가격+여유 용량 균형 | 낮음 (최신 권장) |
+| 증상과 메트릭 | 방향 |
+|---------------|------|
+| `CPUUtilization` 높음, 부하가 CPU 위주 | 상위 SQL 튜닝, 그다음 인스턴스 클래스 확장 |
+| `FreeableMemory` 부족, `ReadIOPS` 증가 | 작업 데이터가 메모리에 다 안 들어감 |
+| `DatabaseConnections` 급증, Lambda 연결 폭주 | 연결을 풀링·재사용하는 **RDS Proxy** |
+| `ReadLatency` / `DiskQueueDepth` 높음 | 스토리지 한계 |
+| 읽기 위주인데 프라이머리가 포화 | **읽기 전용 복제본**(`ReplicaLag` 감시) |
+| `FreeStorageSpace` 감소 | 스토리지 자동 확장 |
 
-직관과 달리 **lowestPrice는 위험하다.** 가장 싼 풀은 보통 여유가 적어 곧 AWS가 회수할 가능성이 높다. capacityOptimized는 "지금 여유 용량이 가장 많은 풀"을 골라 회수 확률을 낮춘다 — 약간 더 비쌀 수 있어도 안정성이 훨씬 높다. 최신 권장인 priceCapacityOptimized는 가격과 여유 용량을 함께 본다.
+RDS **스토리지 자동 확장**은 여유 공간이 10% 이하인 상태가 5분 이상 지속되면, 설정한 최대 임계값까지 스토리지를 늘린다. 늘리기만 하고, 대량 적재를 모두 따라잡지는 못하므로 여유 공간 알람은 여전히 걸어 둔다.
 
-여러 Spot 풀에 분산(diversified·capacityOptimized)하는 건 금융 **포트폴리오 분산투자**와 같은 발상이다. 한 풀(한 인스턴스 타입×AZ)에 전부 걸면 그 풀이 회수될 때 전체가 한꺼번에 날아간다(상관관계 1). 여러 풀에 나눠 담으면 한 풀이 회수돼도 나머지는 살아남아 전체 가용 용량의 변동성이 줄어든다. 분산투자가 개별 자산 위험을 상쇄하듯, Spot 풀 분산은 개별 풀의 회수 위험을 상쇄한다. 그래서 Mixed Instances ASG에서 인스턴스 타입을 여러 개 지정(m5/m5a/m6i)하는 것이 단일 타입보다 안정적이다 — 분산할 풀이 많을수록 동시 회수 확률이 낮아진다.
-
-![Spot 회수 2분 전 경고를 EventBridge 규칙이 Lambda 로 넘겨 ALB 등록 해제와 체크포인트를 하고, 수명 주기 훅은 회수 2분을 늘려주지 못하므로 정리는 2분 안에 끝내야 하는 흐름](/diagrams/soa-c02-w11-spot-interruption.svg)
-
-## 3층 비용 구조 — 약정·On-Demand·Spot의 조합 설계
-
-실전 비용 최적화는 한 가지 옵션을 고르는 게 아니라 **세 층을 쌓는** 것이다. 워크로드를 안정성·변동성으로 나눠 각 층에 맞는 가격 모델을 입힌다.
-
-```
-Layer 3 ─ Spot (최대 90% 할인) ──────── 변동·무상태·회수 견딤
-            배치, 빌드, 캐시 노드          (전체의 10~20%)
-            capacityOptimized 전략
-
-Layer 2 ─ On-Demand ─────────────────── 예측 어려운 변동분
-            정가, 즉시 가용                 (전체의 20~30%)
-
-Layer 1 ─ Savings Plans / RI (~72%) ──── 24/7 안정 baseline
-            예측 가능한 상시 운영           (전체의 60~70%)
+```bash
+aws rds modify-db-instance --db-instance-identifier orders-db --max-allocated-storage 1000
 ```
 
-![약정은 고정 baseline, On-Demand는 변동분, Spot은 회수를 견디는 작업에 쓰는 3층 구조](/diagrams/soa-c02-w11-three-layers.svg)
+Aurora는 리더를 늘리거나(Aurora Auto Scaling), 지정한 최소·최대 범위 안에서 용량을 조절하는 **Aurora Serverless v2**를 쓸 수 있다.
 
-핵심 설계 원칙은 **"약정은 baseline에만"**이다. SP·RI는 사용하든 안 하든 약정 금액을 내야 하므로(use it or lose it), 절대 줄지 않는 최소 사용량(baseline)에만 약정을 걸어야 한다. baseline 위로 출렁이는 변동분은 On-Demand로, 그중 무상태로 회수를 견디는 부분은 Spot으로 내려보낸다. **Mixed Instances ASG**가 이 On-Demand + Spot 혼합을 한 그룹에서 구현하는 표준 도구다 — `OnDemandBaseCapacity`로 최소 On-Demand를 보장하고 그 위를 Spot으로 채운다.
+## DynamoDB: 용량 모드, 스로틀, 핫 키
 
-마지막으로 **Capacity Reservation**을 약정과 혼동하면 안 된다. Capacity Reservation은 **용량 보장이지 할인이 아니다** — 특정 AZ에 인스턴스 용량을 확보해두는 것으로, 가격은 On-Demand와 같다(SP/RI와 조합하면 할인도 받는다). DR 사이트의 즉시 가용 보장, 블랙프라이데이 대비, 신규 인스턴스 타입의 가용성 부족 대응에 쓴다. "할인"이 아니라 "그 순간 반드시 인스턴스를 띄울 수 있음"을 사는 것이다.
+DynamoDB의 처리량 모드는 둘이다. **온디맨드**는 기본값이자 대부분의 워크로드에 권장된다. 용량 계획 없이 요청당 지불한다. **프로비저닝**은 용량을 예측할 수 있는 일정한 트래픽에 맞고, 보통 **Auto Scaling**과 함께 쓴다.
 
-> ⚠️ **함정**: SP·RI는 **사용하지 않아도 비용이 나간다.** 워크로드 변동성을 과소평가해 baseline보다 많이 약정하면, 안 쓰는 약정에 3년간 돈을 묶는다. 그래서 Cost Explorer의 **Utilization(약정 실제 사용률)**과 **Coverage(약정이 덮는 사용량 비율)** 리포트로 약정 적정성을 주기적으로 점검해야 한다. Utilization이 낮으면 과다 약정(돈 낭비), Coverage가 낮으면 약정을 더 걸 여지(추가 절감 기회)다. 시험에서 "워크로드 변동성이 큰데 어떤 약정?"이면 답은 거의 Compute SP(유연) 또는 On-Demand+Spot이고, Standard RI(묶임)는 오답이다.
+```bash
+aws application-autoscaling register-scalable-target --service-namespace dynamodb \
+  --resource-id table/Orders --scalable-dimension dynamodb:table:ReadCapacityUnits \
+  --min-capacity 100 --max-capacity 2000
+
+aws application-autoscaling put-scaling-policy --service-namespace dynamodb \
+  --resource-id table/Orders --scalable-dimension dynamodb:table:ReadCapacityUnits \
+  --policy-name orders-read-tracking --policy-type TargetTrackingScaling \
+  --target-tracking-scaling-policy-configuration '{"TargetValue":70,"PredefinedMetricSpecification":{"PredefinedMetricType":"DynamoDBReadCapacityUtilization"}}'
+```
+
+Auto Scaling은 **반응형**이다. 사용량이 목표를 몇 분 넘겨야 동작하고, 업데이트 자체에도 몇 분이 걸린다. 짧고 날카로운 급증은 늘어나기 전에 스로틀된다. DynamoDB는 사용하지 않은 용량을 **최대 5분치** 버스트 용량으로 남겨 작은 급증을 흡수하지만, 이것에 기대어 설계하면 안 된다.
+
+가장 중요한 문제 해결 개념은 **파티션 한도**다. 파티션 하나는 초당 최대 **읽기 3,000 단위, 쓰기 1,000 단위**를 처리한다. 적응형 용량이 바쁜 파티션으로 처리량을 자동으로 몰아주지만, 항목 하나가 이 한도를 넘게 해주지는 못한다. 그래서 전체 사용량이 프로비저닝보다 훨씬 낮아도 테이블이 스로틀될 수 있다. 원인은 스로틀 메트릭이 말해준다.
+
+| 메트릭 계열 | 의미 |
+|-------------|------|
+| `ReadThrottleEvents` / `WriteThrottleEvents` | 스로틀된 읽기·쓰기 이벤트(GSI도 확인) |
+| `...ProvisionedThroughputThrottleEvents` | 프로비저닝 용량 부족 |
+| `...KeyRangeThroughputThrottleEvents` | 파티션 한도, 즉 **핫 키** |
+| `...AccountLimitThrottleEvents` | 계정 할당량 |
+| `...MaxOnDemandThroughputThrottleEvents` | 설정한 온디맨드 최대치가 너무 낮음 |
+
+**DynamoDB Contributor Insights**는 가장 많이 접근되고 가장 많이 스로틀된 키를 보여줘서, "뭔가 뜨겁다"를 "이 고객 ID가 뜨겁다"로 바꿔준다.
+
+```bash
+aws dynamodb update-contributor-insights --table-name Orders \
+  --contributor-insights-action ENABLE
+```
+
+핫 키는 데이터 모델의 문제다. 파티션 키 값을 더 많이 분산하거나(예: 접미사 추가), 뜨거운 읽기를 캐시한다.
+
+## DAX: DynamoDB 말을 하는 캐시
+
+**DynamoDB Accelerator(DAX)**는 VPC 안에 두는 관리형 인메모리 캐시다. 애플리케이션은 DAX 클라이언트로 똑같은 DynamoDB API를 호출한다. **항목 캐시**(`GetItem`, `BatchGetItem`)와 **쿼리 캐시**(`Query`, `Scan`)를 두며, 항목 캐시 TTL 기본값은 5분이다. 쓰기는 **write-through**다.
+
+시험이 가르는 지점은 일관성이다. **최종적 일관성** 읽기는 캐시에서 응답할 수 있다. **강력한 일관성** 읽기는 DynamoDB로 그대로 전달되고 캐시되지 않으므로 DAX의 이득이 없다. DAX는 핫 키를 포함한 읽기 위주의 반복 접근에 도움이 되고, 쓰기 위주 워크로드에는 도움이 되지 않는다.
+
+## ElastiCache: 범용 캐시
+
+**ElastiCache**(Valkey, Redis OSS, Memcached)는 관계형 데이터베이스 앞이나 세션 데이터에 둔다. 무엇을 캐시할지는 애플리케이션이 정한다. **lazy loading**(cache-aside)은 캐시를 먼저 읽고, 없으면 DB에서 읽어 채운다. 데이터가 낡을 수 있어 TTL을 건다. **write-through**는 쓸 때마다 캐시도 갱신한다. 데이터는 신선하지만 쓰기 비용이 늘고, 잘 안 읽는 데이터도 메모리를 차지한다.
+
+| 메트릭 | 의미 | 대표 조치 |
+|--------|------|----------|
+| `EngineCPUUtilization` | 단일 엔진 스레드가 바쁨(Valkey/Redis OSS) | 읽기는 복제본, 쓰기는 샤드 추가 |
+| `CPUUtilization` | 호스트 전체, 작은 노드에서 감시 | 더 큰 노드 유형 |
+| `Evictions` | 메모리 한도 때문에 키가 밀려남 | 스케일 업·아웃, TTL 점검 |
+| `DatabaseMemoryUsagePercentage` | 메모리 사용 비율 | 제거가 나기 전에 증설 |
+| `CacheHitRate` | 약 80% 미만이면 키가 제거·만료됐거나 없음 | TTL과 캐시 전략 점검 |
+| `CurrConnections` | 클라이언트 연결 수 | 누수 확인, 연결 풀링 |
+| `SwapUsage`, `ReplicationLag` | 메모리 압박, 복제 상태 | 노드 조사 |
+
+Valkey와 Redis OSS는 명령을 스레드 하나에서 실행하므로, 큰 인스턴스에서는 호스트 `CPUUtilization`이 낮아 보여도 노드가 포화일 수 있다. `EngineCPUUtilization`이 따로 있는 이유다.
+
+확장 방법은 이렇다. **ElastiCache Serverless**는 노드 관리 없이 확장된다. 노드 기반 클러스터는 **수직**(큰 노드)이나 **수평**으로 늘린다. 읽기 트래픽은 복제본, 쓰기와 데이터 크기는 샤드(클러스터 모드 활성화)이며 온라인 리샤딩을 쓴다. 샤드·복제본 **Auto Scaling**은 클러스터 모드가 켜진 Valkey/Redis OSS의 지원 노드 유형에서 가능하다.
+
+## 캐시 고르기
+
+| 필요 | 답 |
+|------|----|
+| 캐시 로직 없이 DynamoDB 읽기를 마이크로초로 | DAX |
+| SQL 결과, 세션, 리더보드 캐시 | ElastiCache |
+| SQL 그대로 읽기 확장 | 읽기 전용 복제본 |
+| 엣지의 콘텐츠 | CloudFront(다음 강의) |
+
+## 진단 따라 하기: 느린 결제 화면
+
+점심시간마다 결제 페이지가 느리다. 구성은 애플리케이션 계층, ElastiCache 클러스터, Aurora 데이터베이스, 장바구니용 DynamoDB 테이블이다. 짐작으로 아무거나 확장하면 비싸다. 증거를 따라간다.
+
+1. **계층을 좁힌다.** 애플리케이션 트레이스나 로드 밸런서의 대상 응답 시간으로 지연이 애플리케이션 안인지 그 뒤인지 가른다.
+2. **캐시를 본다.** 점심에 `CacheHitRate`가 떨어지고 `Evictions`가 늘면, 오전에는 오지 않던 읽기가 데이터베이스로 가고 있다.
+3. **데이터베이스를 본다.** Database Insights에서 한가한 시간과 바쁜 시간의 대기 이벤트별 DB 부하를 비교한다. 재고 행의 잠금 대기는 큰 인스턴스가 아니라 트랜잭션 수정이 필요하다. I/O 대기와 CPU 대기는 처방이 다르다.
+4. **DynamoDB를 본다.** 테이블과 **글로벌 보조 인덱스**의 스로틀 메트릭을 함께 본다. GSI가 스로틀되면 기본 테이블의 쓰기까지 스로틀될 수 있어서, 테이블만 보던 사람이 놀란다.
+
+지연 메트릭은 주의해서 읽는다. DynamoDB `SuccessfulRequestLatency`는 서비스 안에서 걸린 시간만 재므로, 느린 클라이언트, 먼 리전, 스로틀 후 재시도는 여기에 나타나지 않는다. 메트릭은 낮은데 애플리케이션이 느리면 클라이언트 쪽을 본다.
+
+```bash
+aws cloudwatch get-metric-statistics --namespace AWS/DynamoDB \
+  --metric-name WriteThrottleEvents --dimensions Name=TableName,Value=Carts \
+  --start-time 2026-12-01T11:00:00Z --end-time 2026-12-01T14:00:00Z \
+  --period 60 --statistics Sum
+```
+
+매일 점심처럼 급증이 예측되면, 대상 추적이 반응하기를 기다리지 말고 **예약 조정**으로 트래픽이 오기 전에 최소 용량을 올려 둔다.
+
+> ⚠️ **함정**: 읽기 전용 복제본을 늘려도 쓰기 병목이나 잠금 대기는 해결되지 않으며, 복제본은 지연될 수 있다. 방금 쓴 값을 반드시 봐야 하는 읽기를 지연 중인 복제본으로 보내지 않는다.
 
 ## 정리
 
-컴퓨팅 비용 최적화는 확실성과 변동성을 가격에 매핑하는 작업이다. 확실한 baseline은 약정으로 깎고(최대 72%), 변동분은 On-Demand로 받치고, 무상태 변동분은 Spot으로 헐값에 처리한다(최대 90%).
+확장하기 전에 대기를 찾는다. Database Insights는 관계형 세션이 무엇을 기다리는지, DynamoDB 스로틀 메트릭은 용량 문제인지 핫 키 하나인지, 캐시 메트릭은 캐시가 제 일을 하는지 메모리가 부족한지를 알려준다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① 약정 할인은 양쪽 이득 거래 — 길고 선결제 많을수록(3년·All Upfront) AWS의 불확실성을 더 없애 할인이 크다. ② 유연성과 할인율은 반비례 — Compute SP(유연, ~66%) vs EC2 Instance SP/Standard RI(묶임, ~72%). SP는 인스턴스가 아니라 지출액에 약정하므로 워크로드가 바뀌어도 따라온다. ③ RDS·Redshift·ElastiCache·OpenSearch는 SP가 없어 RI를 쓴다. ④ Spot은 무상태·회수 견딤 워크로드 전용, 2분 통보를 EventBridge·IMDS로 받아 우아하게 처리하고(Lifecycle Hook은 2분을 늘려주지 못함), capacityOptimized로 회수를 줄인다(lowestPrice는 위험). ⑤ Capacity Reservation은 할인이 아니라 용량 보장이고, 약정은 baseline에만 걸며 Utilization·Coverage로 적정성을 점검한다.
-
-다음 글에선 Week 11 전체 — Compute Optimizer·Trusted Advisor·Cost Explorer·Budgets·약정·Spot — 를 실전 시나리오 문제로 묶어 "출제 키워드 → 정답 서비스" 매핑을 굳힌다.
+다음 주는 CloudFront와 Global Accelerator로 시작한다. 캐시가 엣지로 옮겨간다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 회사가 EC2·Fargate·Lambda를 모두 쓰고, 워크로드의 패밀리·리전이 자주 바뀐다. 코드/운영 변경 없이 자동으로 할인받을 약정은?
+**문제 1.** 운영자가 매일 느려지는 시간대에 RDS for PostgreSQL 인스턴스의 부하를 만드는 SQL 문과 대기 이벤트를 찾아야 한다. 출발점으로 맞는 도구는?
 
-A) Standard RI
+A) 해당 시간대의 RDS API 호출로 필터링한 AWS CloudTrail 이벤트 기록
 
-B) Compute Savings Plans — EC2/Fargate/Lambda 전부, 모든 리전·패밀리에 약정 금액 내 자동 적용
+B) 1초 해상도로 그린 CloudWatch `CPUUtilization`만
 
-C) EC2 Instance Savings Plans
+C) 데이터베이스 서브넷의 VPC Flow Logs
 
-D) Convertible RI
-
-**정답: B**
-
-해설: Compute SP는 인스턴스 타입이 아니라 "시간당 컴퓨팅 지출액"에 약정하므로, c5든 c7g든 Fargate든 Lambda든 약정 한도까지 가장 비싼 On-Demand 사용분부터 자동 할인을 적용한다. 워크로드가 바뀌어도 약정이 따라오므로 패밀리·리전이 자주 바뀌는 환경에 최적이다. EC2 Instance SP(C)·Standard RI(A)는 더 큰 할인 대신 특정 패밀리/리전에 묶인다. Convertible RI(D)는 교환 가능하나 수동 작업이 필요하다.
-
----
-
-**문제 2.** EC2 Instance Savings Plans가 Compute Savings Plans보다 할인율이 높은데도 항상 권장되지는 않는 이유는?
-
-A) 둘은 같은 것이다
-
-B) EC2 Instance SP가 더 비싸다
-
-C) EC2 Instance SP는 Lambda에도 적용된다
-
-D) 유연성과 할인율은 반비례 — EC2 Instance SP는 특정 리전·패밀리에 묶여 워크로드 변경 시 약정이 따라오지 못한다
+D) DB 부하를 대기 이벤트·SQL별로 쪼개 보는 CloudWatch Database Insights
 
 **정답: D**
 
-해설: 약정의 범위를 좁고 구체적으로 할수록 AWS의 불확실성을 더 줄여줘 할인이 커진다. EC2 Instance SP는 "특정 리전의 특정 패밀리"로 묶이는 대가로 ~72%까지 깎아주지만, 워크로드를 다른 패밀리/리전으로 옮기면 그 약정이 적용되지 않는다. Compute SP는 유연성을 위해 ~66%로 할인이 작은 대신 어디든 따라온다. 워크로드가 안정적이고 고정적이면 EC2 Instance SP가 유리하고, 변동적이면 Compute SP가 유리하다 — 유연성과 할인율의 줄다리기다.
+해설: Performance Insights의 후속인 Database Insights는 DB 부하를 대기 이벤트, SQL, 호스트, 사용자별로 보여준다. CloudTrail은 API 호출을 기록할 뿐 SQL 세션을 보지 않고, CPU만으로는 잠금·I/O 대기를 알 수 없으며, Flow Logs는 네트워크 연결 기록이다.
 
 ---
 
-**문제 3.** 매일 야간에 100대 노드로 EMR 빅데이터 배치를 돌린다. 무상태이고 회수돼도 작업을 다시 돌리면 된다. 비용 최소화 전략은?
+**문제 2.** 서버리스 애플리케이션이 트래픽 급증 때 RDS에 수명이 짧은 연결 수천 개를 열어, CPU는 보통 수준인데 데이터베이스 연결이 바닥난다. 가장 좋은 해결책은?
 
-A) On-Demand 100대
+A) 읽기 전용 복제본을 추가하고 쓰기를 포함한 모든 연결을 그쪽으로 보낸다
 
-B) Spot Fleet + capacityOptimized 전략 — 무상태·회수 내성 배치는 Spot의 최적 대상(최대 90% 할인)
+B) 애플리케이션과 데이터베이스 사이에 RDS Proxy를 둔다
 
-C) Standard RI 100대 3년 약정
+C) 할당 스토리지를 늘리고 스토리지 자동 확장을 켠다
 
-D) Compute Savings Plans
+D) Database Insights를 Standard에서 Advanced 모드로 바꾼다
 
 **정답: B**
 
-해설: 무상태이고 중단을 견디며 분산 가능한 배치 작업은 Spot의 교과서적 적합 워크로드다. 최대 90% 할인을 받으면서, capacityOptimized 전략으로 여유 용량이 많은 풀에서 인스턴스를 가져와 회수 빈도를 낮춘다. On-Demand(A)는 정가라 낭비고, RI(C)·SP(D)는 24/7 상시 워크로드용 약정이라 야간에만 도는 배치엔 부적합하다(약정 시간 대부분을 안 써 낭비).
+해설: RDS Proxy는 연결을 풀링·공유해 Lambda 같은 클라이언트의 연결 폭주를 흡수한다. 읽기 복제본은 쓰기를 받지 못하고, 스토리지는 연결 한도와 무관하며, Database Insights는 관찰만 한다.
 
 ---
 
-**문제 4.** Spot 회수 시 ALB에서 deregister하고 진행 중 작업을 체크포인트로 저장한 뒤 종료하도록 자동화하려 한다. 어떤 구성인가?
+**문제 3.** 프로비저닝 모드 DynamoDB 테이블에서 소비한 쓰기 용량 총량은 프로비저닝보다 훨씬 낮은데 쓰기가 스로틀된다. `WriteKeyRangeThroughputThrottleEvents`가 높다. 원인은?
 
-A) CloudWatch Alarm
+A) 핫 키 때문에 파티션 하나가 한도 이상의 요청을 받고 있다
 
-B) cron으로 주기적 점검
+B) 전체 트래픽에 비해 테이블의 프로비저닝 쓰기 용량이 너무 낮다
 
-C) IMDS를 1초마다 폴링하는 무한 루프만
+C) 계정 수준의 쓰기 할당량에 도달했다
 
-D) 2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 인스턴스 내부 IMDS 감시로 받아 2분 안에 정리 작업 수행
+D) Auto Scaling이 한산할 때마다 지나치게 줄여 테이블 용량이 모자란 상태로 남는다
+
+**정답: A**
+
+해설: 키 범위 스로틀 이벤트는 파티션 한도(초당 쓰기 1,000 단위)에 걸렸다는 뜻이다. 트래픽이 키 하나에 몰리면 총 용량은 의미가 없다. Contributor Insights로 키를 찾고, 쓰기를 더 많은 파티션 키 값에 분산해 해결한다.
+
+---
+
+**문제 4.** 읽기 위주의 상품 카탈로그가 DynamoDB를 쓰며 마이크로초 읽기 지연이 필요하다. 몇 분 정도의 낡은 데이터는 괜찮고, 코드 변경은 최소로 하고 싶다. 무엇을 써야 하나?
+
+A) 프로비저닝 읽기 용량을 늘린 DynamoDB 강력한 일관성 읽기
+
+B) DynamoDB Streams로 채우는 RDS 읽기 전용 복제본
+
+C) DynamoDB Accelerator(DAX)
+
+D) DynamoDB 특정 시점 복구
+
+**정답: C**
+
+해설: DAX는 DynamoDB API와 호환되어 주로 DAX 클라이언트로 바꾸면 되고, 최종적 일관성 읽기를 메모리에서 응답한다. 강력한 일관성 읽기는 캐시를 지나치고, 관계형 복제본은 다른 데이터 모델을 더하며, 특정 시점 복구는 복원용이다.
+
+---
+
+**문제 5.** DAX를 배포했는데 항상 `ConsistentRead=true`로 읽는 애플리케이션의 지연이 개선되지 않는다. 이유는?
+
+A) DAX는 쓰기 작업만 캐시하므로 읽기는 영향이 없다
+
+B) DAX는 강력한 일관성 읽기를 캐시하지 않고 DynamoDB로 전달한다
+
+C) 항목 캐시 TTL 5분이 너무 짧아 캐시 적중이 생기지 않는다
+
+D) DAX는 테이블이 온디맨드 용량 모드여야 캐시할 수 있다
+
+**정답: B**
+
+해설: 강력한 일관성 읽기는 DynamoDB로 통과되고 결과도 캐시되지 않는다. 최종적 일관성이 괜찮다면 그것을 써야 한다. DAX는 읽기를 캐시하며, 두 용량 모드 모두에서 동작한다.
+
+---
+
+**문제 6.** 큰 인스턴스 유형의 Redis OSS 노드 응답이 느리다. 호스트 `CPUUtilization`은 약 15%인데 명령이 밀린다. 어떤 메트릭을 확인해야 하나?
+
+A) `EngineCPUUtilization`
+
+B) 캐시 뒤 데이터베이스 인스턴스의 `SwapUsage`
+
+C) `FreeStorageSpace`
+
+D) CloudFront 배포의 `4xxErrorRate`
+
+**정답: A**
+
+해설: 엔진은 명령을 스레드 하나에서 실행하므로, 코어 하나가 포화여도 여러 코어의 호스트 평균은 낮게 보인다. `EngineCPUUtilization`이 엔진 스레드를 측정한다. 읽기 부하면 복제본, 쓰기 부하면 샤드를 늘린다.
+
+---
+
+**문제 7.** ElastiCache 클러스터의 `Evictions`가 꾸준히 늘고 `CacheHitRate`가 떨어지며, 뒤의 데이터베이스가 바빠지고 있다. 가장 적절한 조치는?
+
+A) 제거가 멈출 때까지 캐시를 삭제하고 모든 읽기를 데이터베이스로 보낸다
+
+B) TTL을 없애 키가 캐시에서 제거되지 않게 한다
+
+C) 프라이머리 노드의 네트워크 대역폭을 비우기 위해 복제본 수를 줄인다
+
+D) 스케일 업이나 샤드 추가로 메모리를 늘리고 키 TTL을 점검한다
 
 **정답: D**
 
-해설: AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, 인스턴스 내부에서 IMDS(`spot/instance-action`)를 감시해 처리하는 것이 표준이다. ASG Lifecycle Hook의 Heartbeat는 Spot 회수 시각을 늦추지 못하므로 시간을 벌어주지 않는다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다.
-
----
-
-**문제 5.** Spot Allocation Strategy로 lowestPrice를 골랐더니 회수가 너무 자주 일어난다. 안정성을 높이려면?
-
-A) lowestPrice 유지
-
-B) capacityOptimized(또는 priceCapacityOptimized) — 여유 용량이 가장 많은 풀에서 가져와 회수 확률을 낮춘다
-
-C) On-Demand로 전부 전환
-
-D) 인스턴스 타입을 하나로 통일
-
-**정답: B**
-
-해설: 가장 싼 풀(lowestPrice)은 보통 여유 용량이 적어 AWS가 곧 회수할 가능성이 높다 — 직관과 달리 위험하다. capacityOptimized는 지금 여유 용량이 가장 많은 풀을 골라 회수 확률을 낮추고, priceCapacityOptimized는 가격과 여유 용량을 함께 본다(최신 권장). 또한 인스턴스 타입을 하나로 통일(D)하면 분산할 풀이 줄어 동시 회수 위험이 커지므로, 오히려 여러 타입을 지정해 풀을 분산(포트폴리오 분산)하는 것이 안정적이다.
-
----
-
-**문제 6.** 신규 m7i 인스턴스를 BCP(재해 복구)용으로 특정 AZ에 항상 즉시 띄울 수 있게 보장하고 싶다. 목표는 비용 절감이 아니라 가용성이다. 무엇을 쓰나?
-
-A) Standard RI(할인은 되지만 용량 보장은 아님)
-
-B) EC2 Capacity Reservation — 특정 AZ에 용량을 확보, 할인은 별도(SP/RI와 조합 가능)
-
-C) Spot
-
-D) Compute Savings Plans
-
-**정답: B**
-
-해설: Capacity Reservation은 "그 순간 반드시 인스턴스를 띄울 수 있음"을 사는 것으로, 가격은 On-Demand와 같고 할인이 목적이 아니다. 신규 인스턴스 타입의 AZ 용량 부족, DR 즉시 가용 보장, 대형 이벤트 대비가 정확한 사용 사례다. SP/RI(A·D)는 할인일 뿐 용량을 보장하지 않으며, 필요하면 Capacity Reservation과 조합해 할인+보장을 동시에 얻는다. Spot(C)은 회수되므로 가용성 보장과 정반대다.
-
----
-
-**문제 7.** 회사가 Compute SP를 구매했는데 Cost Explorer에서 Utilization이 60%로 낮게 나온다. 이것이 의미하는 바와 조치는?
-
-A) Spot으로 전환하면 해결된다
-
-B) Utilization은 의미 없는 지표다
-
-C) 약정이 부족하다 — 더 산다
-
-D) 과다 약정 상태 — 약정한 금액의 40%를 안 쓰고 버리고 있으므로, 다음 약정 시 baseline에 맞춰 규모를 줄여야 한다
-
-**정답: D**
-
-해설: Utilization은 약정한 금액 중 실제로 사용해 할인 혜택을 본 비율이다. 60%면 약정의 40%를 안 쓰고도 비용을 내고 있다는 뜻 — 과다 약정이다. SP·RI는 use-it-or-lose-it이라 안 써도 돈이 나가므로, 변동성을 과소평가해 baseline보다 많이 약정한 것이다. 조치는 다음 약정을 절대 줄지 않는 최소 사용량(baseline)에 맞춰 규모를 줄이는 것이다. 반대로 Coverage(약정이 덮는 사용량 비율)가 낮으면 약정을 더 걸어 추가 절감할 여지를 뜻한다.
+해설: 제거는 데이터가 메모리에 다 안 들어간다는 뜻이라, 쓸모 있는 키가 밀려나고 미스가 데이터베이스로 간다. 용량을 늘리고, 죽은 데이터가 메모리를 차지하지 않게 TTL을 합리적으로 두면 해결된다. TTL 제거는 상황을 악화시키고, 캐시 제거는 DB 부하를 늘린다.
 
 ---
 
 ## 📌 오늘의 요약
 
-1. 약정 할인은 양쪽 이득 거래 — 3년·All Upfront처럼 길고 선결제 많을수록 AWS 불확실성을 줄여 할인이 큼(화폐의 시간 가치)
-2. 유연성↔할인율 반비례 — Compute SP(유연 ~66%) vs EC2 Instance SP/Standard RI(묶임 ~72%). SP는 인스턴스가 아니라 지출액에 약정
-3. RDS·Redshift·ElastiCache·OpenSearch는 SP 없이 RI만, 신규 약정은 거의 SP
-4. Spot은 무상태·회수 견딤 전용(최대 90%), 2분 통보를 EventBridge·IMDS로 처리(Lifecycle Hook은 2분을 늘려주지 못함), capacityOptimized로 회수 감소(lowestPrice 위험)
-5. Capacity Reservation은 할인 아닌 용량 보장, 약정은 baseline에만, Utilization·Coverage로 적정성 점검
+1. Performance Insights는 CloudWatch Database Insights로 대체됐다. 대기·SQL별 DB 부하, Standard는 7일 포함(1~24개월 연장은 유료), Advanced는 더 긴 기본 보존과 심층 분석
+2. RDS의 지렛대: SQL 튜닝, 클래스 확장, 연결은 RDS Proxy, 읽기는 복제본, 공간은 스토리지 자동 확장
+3. DynamoDB 스로틀: 프로비저닝 이벤트면 용량 증설, 키 범위 이벤트면 핫 키. 파티션은 초당 읽기 3,000·쓰기 1,000 단위
+4. DAX는 API 호환 write-through 캐시로 최종적 일관성 읽기용. 강력한 일관성 읽기는 지나간다
+5. ElastiCache는 `EngineCPUUtilization`, `Evictions`, 메모리, 적중률을 본다. 읽기는 복제본, 쓰기는 샤드로 확장

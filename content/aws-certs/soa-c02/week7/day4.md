@@ -1,43 +1,12 @@
-# Day 4 - OpsWorks의 EOL과 Launch Template, 그리고 Mixed Instances Policy의 진짜 가치
+# Day 4 - Launch Template, Mixed Instances Policy, 그리고 EC2·ECS·Lambda 스케일링
 
-운영 자동화 도구의 역사는 진자 운동이다. 처음엔 모두가 SSH 스크립트를 짰고, Chef·Puppet이 그 자리를 받았으며, Docker가 mutable config 자체를 거부했고, Kubernetes가 다시 declarative config를 가져왔다. AWS도 이 진자 위를 따라 움직였다. OpsWorks for Chef Automate(2017)와 OpsWorks for Puppet Enterprise는 한때 "AWS 위에서 Chef/Puppet을 매니지드로 받는" 유일한 합법 경로였지만, 2024년 5월 26일 **OpsWorks Stacks는 공식 EOL**됐고, AWS는 Systems Manager로의 마이그레이션을 권장한다.
+용량은 신뢰성과 비용이 만나는 지점이다. 모자라면 요청이 실패하고, 넘치면 청구서가 늘어난다. AWS는 서로 다른 세 가지를 서로 다른 방식으로 확장한다. EC2 인스턴스는 Auto Scaling group으로, ECS 태스크는 Service Auto Scaling으로, Lambda 실행 환경은 동시성으로 확장한다.
 
-이 글에서는 왜 OpsWorks가 시간이 흐르며 SSM에 자리를 내줬는지, Launch Configuration이 Launch Template으로 대체된 이유와 두 도구의 본질적 차이가 무엇인지, 그리고 Mixed Instances Policy + Spot이라는 비용 절감 패턴이 실제로 어떻게 작동하는지 본다. AWS Proton과 Service Catalog의 위치 차이까지 정리한다. 도구 이름 암기보다 "왜 이 진자가 SSM 쪽으로 움직였는가"라는 트렌드 인식이 목표다.
+이 글에서는 Launch Configuration이 Launch Template으로 대체된 이유, Mixed Instances Policy + Spot 비용 절감 패턴, Auto Scaling 정책과 Warm Pool·Lifecycle Hook을 본 다음 ECS와 Lambda의 스케일링을 다룬다. 마지막에 OpsWorks, Service Catalog, Proton을 짧게 정리한다.
 
-## OpsWorks가 SSM에 자리를 내준 이유
+## OpsWorks: 짧게 정리
 
-2013년 OpsWorks가 출시될 때 AWS의 인프라 자동화 도구는 CloudFormation 하나뿐이었다. CloudFormation은 인프라 프로비저닝(VPC·EC2·RDS 생성)에 강했지만 "EC2 안에서 무엇을 설치하고 어떻게 설정할 것인가"에는 약했다. OpsWorks가 그 자리를 채웠다 — Chef recipe로 OS·앱·미들웨어 설정을 코드화하는 매니지드 서비스였다.
-
-문제는 2014년 이후 AWS가 같은 책임 영역에 여러 도구를 출시했다는 점이다. Systems Manager Run Command(2015), State Manager(2017), Patch Manager(2017), Session Manager(2018)가 차례로 나왔고 모두 SSM Agent 위에서 동작했다. SSM은 **언어 불가지론(language-agnostic)** + **AWS 네이티브** + **agent 한 개로 모든 기능**이라는 장점을 가졌다. OpsWorks가 Chef DSL을 강제하고 별도 Chef Server·Puppet Server 노드를 운영해야 했던 반면, SSM은 SSM Agent만 있으면 추가 인프라 없이 동작한다.
-
-| 항목 | OpsWorks Stacks | SSM (Run + State + Patch) |
-|------|-----------------|---------------------------|
-| **언어** | Chef DSL (Ruby) | Bash/PowerShell/Python |
-| **에이전트** | Chef Client | SSM Agent (모든 AL2+ 기본 설치) |
-| **추가 인프라** | Chef Server 노드 | 없음 |
-| **AWS 통합** | 별도 작업 | native (IAM, CloudWatch Logs, S3) |
-| **Stateful 적용** | Chef Solo 주기 실행 | State Manager의 association |
-| **온프레미스 지원** | 가능 (별도 라이선스) | Hybrid Activation으로 가능 |
-| **현재 상태** | 2024.5.26 EOL | 메인 도구 |
-
-핵심 트렌드는 "도구 통합"이다. 같은 EC2에 Chef 에이전트 + SSM 에이전트 + CloudWatch 에이전트가 함께 도는 운영 환경은 복잡도가 높다. 에이전트가 줄어들고 SSM 하나로 수렴하면 디버깅·보안·업데이트 모두 단순해진다.
-
-이 통합 트렌드는 분산 시스템의 "sidecar proliferation" 문제와 정확히 같은 맥락이다. Service Mesh 초기에는 Envoy + Istio + Prometheus + Jaeger + ... 사이드카가 너무 많아 운영 부담이 폭증했다. 그 답이 eBPF 기반 통합 데이터 플레인(Cilium, Pixie)이다. AWS도 같은 답을 SSM Agent로 냈다 — 하나의 에이전트로 명령 실행·상태 관리·패치·세션 접속·인벤토리·취약점 보고를 모두 처리한다.
-
-SSM State Manager는 OpsWorks Stacks의 "Chef Solo 주기 실행" 모델과 정확히 같은 일을 한다. SSM Document(JSON/YAML)를 "association"이라는 형태로 EC2 group에 연결하면, SSM이 cron 주기(예: 30분)마다 그 인스턴스에서 document를 실행해 desired state를 유지한다. AWS가 `AWS-RunShellScript`, `AWS-ApplyAnsiblePlaybooks`, `AWS-ApplyChefRecipes` 문서를 제공하므로 **기존 Chef cookbook도 SSM Document 안에서 그대로 실행 가능**하다. OpsWorks → SSM 마이그레이션이 점진적일 수 있는 이유.
-
-## OpsWorks Stacks EOL이 시사하는 것
-
-OpsWorks Stacks의 EOL은 단순한 서비스 종료가 아니라 **mutable infrastructure 패러다임의 후퇴**를 상징한다. Chef/Puppet의 핵심 가치는 "기존 서버를 desired state로 수렴시킨다"는 것이었다. 새 패키지가 필요하면 cookbook을 수정하고 Chef Client가 그 변경을 인스턴스에 적용한다. 인스턴스는 살아 있는 상태로 변화한다.
-
-Immutable infrastructure(Day 3에서 본 Image Builder)는 정반대다. 인스턴스를 절대 수정하지 않고, 변경이 필요하면 새 AMI를 만들어 인스턴스를 통째로 교체한다. Configuration drift 자체가 발생할 여지가 없다.
-
-AWS의 권장 마이그레이션 경로는 이 패러다임 차이를 그대로 반영한다. OpsWorks Stacks 사용자에게 두 가지 path를 제시한다.
-
-1. **Run Command + State Manager + Patch Manager**: mutable infrastructure를 유지하면서 도구만 SSM으로 갈아탐. 기존 Chef cookbook 자산이 많은 팀이 선택.
-2. **EC2 Image Builder + Launch Template + ASG Instance Refresh**: immutable infrastructure로 전환. 새 인스턴스 교체로 변경 적용. 장기적으로 권장되는 path.
-
-Slack은 2014년부터 Chef로 수만 대 EC2를 관리했지만, 2020년경 Spotify가 만든 Backstage(Internal Developer Platform)와 EC2 Image Builder 기반 immutable infrastructure로 전환했다. 사후 보고에 따르면 "configuration drift 사고가 90% 감소"했고, 보안 패치 적용 시간이 평균 7일에서 1일로 단축됐다. 같은 패턴을 Lyft, Pinterest, Airbnb 모두 따라갔다.
+**OpsWorks Stacks는 2024년 5월 26일 지원이 종료됐다.** Chef recipe로 서버를 관리하던 서비스였고, AWS가 권장하는 대체 수단은 Systems Manager(Run Command, State Manager, Patch Manager)다. 이전하는 동안에는 `AWS-ApplyChefRecipes` 문서로 기존 cookbook을 재사용할 수 있다. 장기적인 대안은 immutable infrastructure다. EC2 Image Builder로 새 AMI를 만들고 Launch Template과 Instance Refresh로 교체하며, 이 글의 나머지가 그 위에 서 있다.
 
 ## Launch Configuration vs Launch Template: 왜 LC는 죽었는가
 
@@ -85,7 +54,6 @@ MixedInstancesPolicy:
     OnDemandBaseCapacity: 2              # 항상 On-demand 최소 2대 보장
     OnDemandPercentageAboveBaseCapacity: 30   # 그 위로는 30% On-demand, 70% Spot
     SpotAllocationStrategy: capacity-optimized
-    SpotInstancePools: 4
 ```
 
 `SpotAllocationStrategy`가 의외로 중요한 옵션이다.
@@ -101,7 +69,7 @@ MixedInstancesPolicy:
 
 Pinterest가 2021년 ML 학습 워크로드를 lowest-price → capacity-optimized로 전환한 후 Spot 회수율이 12%에서 1.4%로 줄었다는 보고가 있다. 같은 비용 절감을 유지하면서 학습 작업의 평균 완료 시간이 4시간에서 1.5시간으로 단축됐다. 회수가 줄어드니 재시작 비용이 사라진 효과다. ["Capacity-Optimized Allocation Strategy"](https://aws.amazon.com/blogs/compute/introducing-the-capacity-optimized-allocation-strategy-for-amazon-ec2-spot-instances/) AWS 공식 블로그.
 
-Spot 회수 2분 알림은 EC2 메타데이터 서비스(IMDS)에 `/latest/meta-data/spot/instance-action` 경로로도 노출된다. 인스턴스 내부에서 `curl http://169.254.169.254/latest/meta-data/spot/instance-action`를 1초 polling하면 회수 예정을 가장 빨리 감지할 수 있다. EventBridge는 약 10초 지연이 있어 시간이 critical한 경우 IMDS polling이 더 빠르다. 실제로 Netflix는 컨테이너 스케줄러가 IMDS polling으로 회수를 감지해 다른 노드로 Pod를 사전 마이그레이션한다.
+Spot 회수 2분 알림은 EC2 메타데이터 서비스(IMDS)에 `/latest/meta-data/spot/instance-action` 경로로도 노출된다. 인스턴스 내부에서 `curl http://169.254.169.254/latest/meta-data/spot/instance-action`를 1초 polling하면 회수 예정을 가장 빨리 감지할 수 있다. EventBridge는 약 10초 지연이 있어 시간이 critical한 경우 IMDS polling이 더 빠르다. 컨테이너 스케줄러는 이 신호를 받아 Pod를 다른 노드로 미리 옮길 수 있다.
 
 ## Auto Scaling 알고리즘: 4가지 정책의 내부 동작
 
@@ -196,60 +164,111 @@ aws autoscaling put-lifecycle-hook \
 
 Datadog Agent는 ASG Lifecycle Hook을 적극 활용한다. 종료 hook에서 Datadog Agent가 인스턴스 내 누적된 메트릭을 강제 flush한 후 종료 신호를 보낸다. Hook 없이 SIGTERM만 받으면 최근 1분 메트릭이 손실되는 문제가 있었다. AWS Well-Architected Framework의 Operational Excellence Pillar에서 "Graceful instance termination"이 명시되어 있는 이유.
 
-## Proton vs Service Catalog: 두 자가 서비스 도구의 위치
+## ECS Service Auto Scaling
 
-> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되어 더 이상 콘솔과 Proton 리소스에 접근할 수 없다(이미 배포된 CloudFormation 스택과 리소스는 그대로 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, AWS 파트너 솔루션 Harmonix on AWS(Backstage 기반)를 안내한다. 아래 내용은 SOA-C02 시험 범위의 개념 설명으로 남겨 둔다.
+ECS 서비스는 **원하는 태스크 수(desired count)** 를 유지한다. Application Auto Scaling 기반의 ECS Service Auto Scaling이 이 숫자를 대신 조정한다.
 
-AWS는 사내 자가 서비스(self-service provisioning)를 위해 두 도구를 제공한다.
+| 정책 | 쓰는 경우 |
+|------|-----------|
+| **Target tracking** | 평균 CPU, 메모리, 태스크당 ALB 요청 수 같은 메트릭을 목표값에 유지 |
+| **Step scaling** | 초과 폭이 클수록 태스크를 더 많이 늘려야 할 때 |
+| **Scheduled scaling** | 부하가 바뀌는 시각을 미리 알 때 |
+| **Predictive scaling** | 일·주 단위 패턴이 반복되고 태스크 시작이 오래 걸릴 때 |
 
-| 항목 | Service Catalog | AWS Proton |
-|------|-----------------|------------|
-| **출시** | 2014 | 2020 |
-| **주 대상** | IT 사용자 (개발자 포함) | 개발자 전용 |
-| **IaC 엔진** | CloudFormation | CloudFormation, Terraform |
-| **CI/CD 통합** | 없음 (별도) | 내장 (CodePipeline) |
-| **추상화 단위** | Product (단일 stack) | Environment + Service |
-| **사용 흐름** | "VPC 만들어주세요" 같은 일반 인프라 요청 | "내 마이크로서비스 컴파일 + 빌드 + 배포 파이프라인 받고 싶다" |
-| **롤백** | 스택 롤백 | 버전 + 자동 rollout 관리 |
+```bash
+# 서비스를 scalable target으로 등록한 뒤 평균 CPU를 추적
+aws application-autoscaling register-scalable-target \
+  --service-namespace ecs \
+  --scalable-dimension ecs:service:DesiredCount \
+  --resource-id service/prod-cluster/web-service \
+  --min-capacity 2 --max-capacity 20
 
-Service Catalog는 **인프라 요청** 도구다. "표준 VPC 한 개 만들어주세요"라는 요청을 자가 서비스로 처리한다. Proton은 **풀스택 워크플로** 도구다. 개발자가 Git push만 하면 인프라 + 빌드 + 배포 + 모니터링이 모두 자동 구성된다.
+aws application-autoscaling put-scaling-policy \
+  --service-namespace ecs \
+  --scalable-dimension ecs:service:DesiredCount \
+  --resource-id service/prod-cluster/web-service \
+  --policy-name cpu50 \
+  --policy-type TargetTrackingScaling \
+  --target-tracking-scaling-policy-configuration '{
+    "PredefinedMetricSpecification": {"PredefinedMetricType": "ECSServiceAverageCPUUtilization"},
+    "TargetValue": 50.0
+  }'
+```
 
-Proton의 추상화 핵심은 **Environment Template**과 **Service Template**의 분리다.
+큐를 처리하는 워커는 CPU가 맞는 신호가 아닌 경우가 많다. **태스크당 백로그**(대기 메시지 수 ÷ 실행 중인 태스크 수)로 확장한다. 배포가 진행되는 동안 ECS는 scale-in을 끄고 scale-out은 계속한다.
 
-- **Environment Template** (Platform Team이 작성): "표준 VPC + EKS Cluster + Aurora + 모니터링" 같은 공유 인프라. 개발팀별로 한 번 만들고 여러 서비스가 공유.
-- **Service Template** (Platform Team이 작성): "Fargate Task + ALB Target Group + CodePipeline" 같은 서비스 단위 인프라. 개발자가 Git repo만 연결하면 인스턴스화.
+서비스 스케일링은 태스크를 늘리지만, EC2 launch type에서는 태스크가 올라갈 자리도 필요하다. **managed scaling**을 켠 **capacity provider**는 클러스터를 Auto Scaling group에 연결한다. ECS가 `CapacityProviderReservation`을 발행하고, target tracking 정책이 지정한 `targetCapacity`에 맞춰 그룹을 늘리거나 줄인다. **Managed termination protection**은 태스크가 돌고 있는 인스턴스가 scale-in으로 종료되지 않게 막는다(그룹에 scale-in protection이 켜져 있어야 한다). Fargate에는 확장할 인스턴스가 없다.
 
-이 분리가 의미하는 바는 "**개발자는 Service만 인스턴스화, Environment는 안 만진다**"이다. 표준 환경에서 벗어난 별난 인프라를 못 만들게 강제해 standardization을 보장한다.
+> ⚠️ **함정**: 서비스가 태스크를 더 원하는데 `PENDING`에 머문다면 서비스 정책을 고쳐도 소용없다. 클러스터 용량, 즉 capacity provider 설정과 Auto Scaling group의 최댓값을 본다.
 
-Proton의 모델은 Spotify의 Backstage가 만든 "Internal Developer Platform(IDP)" 카테고리의 AWS 네이티브 구현이다. CNCF의 platform working group이 정의한 reference architecture와 거의 동일하다 — Platform Engineer가 golden path를 제공하고, Developer는 그 path 안에서 자가 서비스로 일한다. Humanitec, Backstage, Crossplane이 같은 카테고리의 경쟁 도구.
+## Lambda 동시성과 스케일링
+
+Lambda는 실행 환경을 더 띄워서 확장한다. 동시에 사용 중인 환경 수가 **동시성(concurrency)** 이다.
+
+`동시성 = 초당 요청 수 × 평균 실행 시간(초)`
+
+기본적으로 계정은 **리전당 동시 실행 1,000개**를 모든 함수가 함께 쓴다(quota는 상향 가능). 함수마다 10초당 최대 1,000개의 실행 환경을 늘릴 수 있다. 가용 동시성을 넘는 요청은 **스로틀**된다(HTTP 429).
+
+| 설정 | 하는 일 | 비용 |
+|------|---------|------|
+| **Reserved concurrency** | 함수에 용량을 보장하면서 동시에 상한을 건다. 나머지 함수를 위해 최소 100개는 예약 없이 남는다 | 추가 요금 없음 |
+| **Provisioned concurrency** | 실행 환경을 미리 초기화해 cold start를 없앤다. `$LATEST`가 아닌 버전·alias에 설정하며 자동 조정 가능 | 추가 요금 |
+
+```bash
+# 함수 하나의 동시성 상한과 보장
+aws lambda put-function-concurrency \
+  --function-name order-processor \
+  --reserved-concurrent-executions 200
+
+# alias의 실행 환경을 미리 초기화
+aws lambda put-provisioned-concurrency-config \
+  --function-name order-processor \
+  --qualifier live \
+  --provisioned-concurrent-executions 50
+
+# Application Auto Scaling이 provisioned concurrency를 조정
+aws application-autoscaling register-scalable-target \
+  --service-namespace lambda \
+  --scalable-dimension lambda:function:ProvisionedConcurrency \
+  --resource-id function:order-processor:live \
+  --min-capacity 10 --max-capacity 100
+```
+
+downstream 시스템(연결 수가 적은 DB 등)을 보호하거나 함수 하나가 계정 quota를 다 써 버리지 않게 하려면 reserved concurrency를, 시작 지연이 문제면 provisioned concurrency를 쓴다. CloudWatch에서는 `Throttles`와 `ConcurrentExecutions`를 본다.
+
+## 자가 서비스 프로비저닝: Service Catalog (그리고 Proton)
+
+**AWS Service Catalog**는 플랫폼 팀이 승인한 CloudFormation 기반 제품을 게시하고, 사용자가 직접 실행하게 하는 서비스다. 권한과 제약은 중앙에서 통제한다.
+
+> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되어 더 이상 콘솔과 Proton 리소스에 접근할 수 없다(이미 배포된 CloudFormation 스택과 리소스는 그대로 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, AWS 파트너 솔루션 Harmonix on AWS(Backstage 기반)를 안내한다.
 
 ## 정리
 
-오늘 본 그림은 세 가지다. 첫째, OpsWorks Stacks의 EOL은 단순 서비스 종료가 아니라 mutable infrastructure에서 immutable + SSM 통합으로 가는 패러다임 전환의 마지막 신호다. 둘째, Launch Configuration → Launch Template으로의 전환은 버전 관리·Mixed Instances·신규 기능 지원이라는 명확한 가치 차이가 만든 자연스러운 마이그레이션이다. 셋째, Mixed Instances Policy + capacity-optimized Spot은 비용 절감과 가용성 보장을 동시에 달성하는 거의 표준 패턴이 됐다.
+오늘 본 그림은 세 가지다. 첫째, Launch Template은 버전 관리·Mixed Instances·신규 기능 지원으로 Launch Configuration을 대체한다. 둘째, Mixed Instances Policy + capacity-optimized Spot은 비용 절감과 가용성을 함께 얻는 거의 표준 패턴이다. 셋째, 컴퓨팅 유형마다 확장하는 단위가 다르다. Auto Scaling group은 인스턴스, ECS 서비스는 태스크(EC2에서는 클러스터 용량까지), Lambda는 동시성이다.
 
-다음 글에서는 SOA-C02 시험 시나리오 자체에 집중한다. 이번 주 다룬 Beanstalk·CodeDeploy·Image Builder·Launch Template·ASG가 실제 시험에서 어떤 trade-off 시나리오로 출제되는지 — "어느 도구가 맞는가" "왜 그 도구가 다른 것보다 나은가"를 결정하는 감각을 다시 한 번 다진다.
+다음 글에서는 SOA-C03 시험 시나리오 자체에 집중한다. 이번 주 다룬 Beanstalk·CodeDeploy·Image Builder·Launch Template·ASG가 실제 시험에서 어떤 trade-off 시나리오로 출제되는지 — "어느 도구가 맞는가" "왜 그 도구가 다른 것보다 나은가"를 결정하는 감각을 다시 한 번 다진다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 회사가 OpsWorks Stacks로 수년간 Chef 기반 운영해왔는데 AWS가 2024년 5월 26일 EOL을 공지했다. AWS 권장 마이그레이션 경로는?
+**문제 1.** EC2 launch type의 ECS 서비스에 평균 CPU 기준 target tracking 정책이 있다. 트래픽이 몰리면 desired count는 늘지만 새 태스크가 `PENDING`에 머문다. 어떻게 해야 하나?
 
-A) 계속 OpsWorks 사용
-B) ECS로 컨테이너화만
-C) Elastic Beanstalk으로 이전
-D) AWS Systems Manager로 마이그레이션 (Run Command 일회성 명령, State Manager 지속 상태 관리, Patch Manager 패치, 필요 시 `AWS-ApplyChefRecipes` SSM 문서로 기존 cookbook 재사용)
+A) 서비스 정책의 CPU 목표값을 낮춰 ECS가 한 번에 더 많은 태스크를 요청하게 한다
+B) Auto Scaling group에 managed scaling을 켠 capacity provider를 쓰고 그룹 최댓값을 확인한다
+C) 서비스 정책을 step scaling 정책으로 바꿔, 임계값을 초과할 때마다 더 많은 태스크를 한 번에 추가하도록 단계를 정의한다
+D) 태스크를 배치할 수 없을 때 컨테이너 인스턴스를 추가해 주는 Container Insights를 켠다
 
-**정답: D**
-해설: AWS 공식 마이그레이션 가이드. SSM은 OpsWorks Stacks의 모든 기능(주기적 desired state 적용, 패치, 명령 실행)을 대체하면서 추가 인프라(Chef Server 노드) 없이 SSM Agent 하나로 동작. 함정 — 기존 Chef cookbook 자산을 즉시 버릴 필요는 없음. `AWS-ApplyChefRecipes` SSM 문서로 기존 recipe를 그대로 실행하면서 점진적으로 SSM 네이티브로 전환 가능. 장기적으로는 Image Builder 기반 immutable infrastructure가 더 권장됨.
+**정답: B**
+해설: `PENDING`은 클러스터에 자리가 없다는 뜻이다. managed scaling을 켠 capacity provider는 `CapacityProviderReservation`을 발행해 최댓값 범위 안에서 Auto Scaling group을 늘린다. 서비스 정책을 바꾸면 태스크를 더 요청할 뿐이고, Container Insights는 관측만 하며 용량을 늘리지 않는다.
 
 ---
 
 **문제 2.** Auto Scaling Group에서 항상 On-demand 2대를 보장하면서 그 위로는 30% On-demand + 70% Spot으로 비용 절감하려 한다. 어떤 설정?
 
 A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
-B) Spot Instance만 사용
-C) 별도 ASG 2개 운영 (On-demand 전용, Spot 전용)
+B) Spot Instance만으로 ASG를 구성하되, AWS가 용량을 절대 회수해 가지 않을 만큼 최대 가격을 On-demand 가격보다 훨씬 높게 정하고, 중단은 발생하지 않는다고 가정해 애플리케이션을 운영한다
+C) On-demand 전용 ASG와 Spot 전용 ASG 2개를 따로 만들어 같은 Target Group에 연결하고, 비율이 어긋날 때마다 운영자가 각 ASG의 desired capacity를 직접 조정해 맞춘다
 D) EC2 Fleet만으로 직접 관리
 
 **정답: A**
@@ -260,9 +279,9 @@ D) EC2 Fleet만으로 직접 관리
 **문제 3.** 기존 Launch Configuration 기반 ASG가 있다. 새 AMI(Golden AMI)로 인스턴스를 점진 교체하려는데 향후에도 빈번한 AMI 업데이트가 예상된다. 가장 권장되는 접근은?
 
 A) LC를 수정해서 새 AMI 적용
-B) 새 LC 생성 후 ASG 교체
-C) Launch Template(LT)로 마이그레이션 → LT는 버전 관리 가능 + SSM Parameter 참조 가능 + Mixed Instances 지원 → 이후 Instance Refresh로 점진 교체
-D) ASG 자체를 새로 만들어 모든 인스턴스를 처음부터 재생성
+B) AMI를 릴리스할 때마다 새 Launch Configuration을 만들어 ASG에 교체 연결하고, 기존 인스턴스는 운영자가 콘솔에서 한 대씩 직접 종료하며 새 인스턴스가 정상인지 확인한다
+C) Launch Template(버전 관리, SSM Parameter 참조, Mixed Instances 지원)으로 옮긴 뒤 Instance Refresh로 점진 교체
+D) 기존 ASG를 삭제한 뒤 새 ASG를 처음부터 다시 만들고, 대상 그룹 연결과 스케일링 정책, 알람을 손으로 다시 설정해 모든 인스턴스를 한꺼번에 재생성하고 그동안의 중단은 감수한다
 
 **정답: C**
 해설: LC는 수정 불가(바꾸려면 새로 만들어 교체)이고 신규 기능을 지원하지 않는다. 2023년 1월부터 새 인스턴스 타입이 지원되지 않으며, 2024년 10월 1일 이후 생성된 계정은 LC를 아예 만들 수 없다. LT는 버전 관리, SSM Parameter 참조(`resolve:ssm:...`), Mixed Instances, IMDS v2 강제 등 모든 신기능 지원. 빈번한 AMI 업데이트가 예상되면 LT의 버전 관리가 결정적 가치를 제공. 마이그레이션 후 Instance Refresh로 점진 교체 + CheckpointPercentages로 안전한 롤아웃.
@@ -271,36 +290,36 @@ D) ASG 자체를 새로 만들어 모든 인스턴스를 처음부터 재생성
 
 **문제 4.** Spot 인스턴스가 회수되기 2분 전에 ALB Target Group에서 deregister하고, 진행 중인 요청을 완료한 뒤 로그를 백업하는 graceful shutdown을 자동화하려 한다. 가장 표준적인 패턴은?
 
-A) Cron job이 5초마다 Spot 상태 체크
-B) CloudWatch Alarm만
+A) 인스턴스마다 cron job이 5초마다 Spot 상태를 확인해, 운영자가 나중에 검토하도록 로컬 로그 파일에 결과를 기록한다
+B) CPU 사용률 CloudWatch Alarm이 운영자에게 이메일을 보내면, 운영자가 콘솔에 로그인해 해당 인스턴스를 Target Group에서 deregister하고 연결이 빠지기를 기다린 다음, 인스턴스에 접속해 애플리케이션 로그를 직접 다른 곳으로 옮긴다
 C) IMDS polling만으로 충분
-D) EventBridge Rule(source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning")을 만들어 Lambda 트리거 → Lambda가 ALB deregister + SSM Run Command로 graceful shutdown 신호 전송. 또는 ASG Lifecycle Hook으로 종료 전 시간 확보.
+D) EventBridge Rule(detail-type="EC2 Spot Instance Interruption Warning")이 Lambda를 트리거해 ALB deregister와 SSM Run Command 종료 신호를 보낸다. 또는 ASG Lifecycle Hook으로 시간 확보
 
 **정답: D**
 해설: 표준 패턴은 EventBridge + Lambda 조합 또는 ASG Lifecycle Hook이다. EventBridge는 중단 2분 전 경고를 받는다(best effort). 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action`을 polling해 직접 감지할 수도 있고 AWS는 5초 간격 확인을 권장하지만, 감지만으로는 deregister·로그 백업이 되지 않는다. ASG를 쓰면 Lifecycle Hook이 더 일관된 처리를 제공하되, Spot의 2분 통지 시간을 늘려주지는 못한다.
 
 ---
 
-**문제 5.** 회사가 사내 Platform Engineering 팀을 만들어 개발자가 Git push만으로 인프라 + CI/CD가 자동 프로비저닝되는 IDP를 구축하려 한다. AWS 네이티브 도구 중 가장 적합한 것은?
+**문제 5.** API 뒤의 Lambda 함수가 데이터베이스 연결을 연다. 트래픽이 몰리면 DB의 연결 한도를 넘고, 같은 계정의 다른 함수들까지 스로틀된다. 가장 간단한 해결책은?
 
-A) Service Catalog만 — 일반 인프라 프로비저닝에 적합하지만 CI/CD 통합 없음
-B) OpsWorks — Chef 매니지드, 현대 IDP 아님
-C) Elastic Beanstalk — 단일 앱 PaaS, IDP 아님
-D) AWS Proton — Environment Template(공유 인프라) + Service Template(서비스 단위, CodePipeline 통합) + CFN/Terraform 지원
+A) 모든 실행 환경을 웜 상태로 두도록 `$LATEST`에 계정 quota만큼 provisioned concurrency를 설정한다
+B) 데이터베이스 연결이 감당할 수 있는 값으로 그 함수에 reserved concurrency를 설정한다
+C) 요청 하나가 여는 DB 연결이 줄도록 함수 메모리를 최댓값으로 올린다
+D) 모든 함수가 제한 없이 확장하도록 계정 동시성 quota 상향을 요청한다
 
-**정답: D**
-해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP)이다. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service를 인스턴스화만 하면 끝이다. CodePipeline 통합이 핵심 차별점 — Service Catalog는 인프라 프로비저닝만, CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다. 2020년 출시. 단, AWS는 2026년 10월 7일부로 Proton 지원을 종료했으므로 신규 구축은 CloudFormation Git sync, CodePipeline·CodeBuild, Backstage 기반 개발자 포털 등을 검토해야 한다.
+**정답: B**
+해설: Reserved concurrency는 함수의 상한을 걸어 DB를 보호하고, 나머지 계정 동시성을 다른 함수에 남기며, 추가 요금이 없다. Provisioned concurrency는 cold start용이고 `$LATEST`에는 설정할 수 없다. 메모리 크기는 연결 수를 제한하지 않고, quota를 올리면 연결을 더 많이 열게 된다.
 
 ---
 
 **문제 6.** ASG의 scale-out 시 콜드 스타트가 3-5분 걸려 트래픽 spike에 늦게 대응한다. 비용을 크게 늘리지 않으면서 부팅을 30-60초로 단축하려면?
 
-A) Predictive Scaling만
-B) On-demand 인스턴스를 항상 많이 띄움 (비용 폭증)
-C) Lambda로 변환
-D) ASG Warm Pool 활성화 — 미리 만든 인스턴스를 Stopped 상태로 보관, scale-out 시 boot만 진행. Stopped는 compute 비용 없음(EBS만 청구)
+A) 예상하지 못한 spike까지 모두 예측해 새 인스턴스의 부팅 시간을 아예 없애 주는 Predictive Scaling만 켜 두고 사용한다
+B) 트래픽이 몰려도 scale-out이 필요 없도록 On-demand 인스턴스를 항상 많이 띄워 둔다
+C) 초기화를 마친 인스턴스를 Stopped 상태로 보관하는 ASG Warm Pool을 켜고 scale-out 때 부팅만 한다
+D) 부팅할 인스턴스도 시작 지연도 전혀 없도록 애플리케이션 전체를 Lambda 함수로 다시 작성한다
 
-**정답: D**
+**정답: C**
 해설: Warm Pool(2021년 출시)이 정확히 이 시나리오를 위한 기능. AMI fetch + cloud-init 단계를 미리 끝낸 인스턴스를 stopped로 보관하므로 부팅이 30-60초로 단축. stopped는 compute 청구 없고 EBS만(GB·월) 청구되어 비용 효율. Predictive Scaling은 일정한 패턴에는 강력하지만 unexpected spike에는 한계. 두 도구를 함께 쓰는 게 이상적 — Predictive로 capacity 예측 + Warm Pool로 부팅 단축.
 
 ---

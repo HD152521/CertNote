@@ -8,7 +8,7 @@ KMS's core design philosophy is simple. **Never let users see the key material.*
 
 In the early days of AWS, encryption was entirely the customer's responsibility. To upload data to S3, you had to encrypt it on the client yourself and store the key on your own. The problem is that storing the key is much harder than the encryption itself. Where do you put the key? In an environment variable? Then every process that can read that variable sees the key. In a file? Then taking a disk image carries the key along with it. Encrypt the key with another key? Then where do you put that key? This infinite regress (turtles all the way down) is the fundamental difficulty of key management.
 
-KMS **cuts this regress in hardware.** The top-level master key exists only inside an HSM (Hardware Security Module) certified to FIPS 140-2, and it is physically impossible for it to leave the HSM in plaintext. The HSM has tamper-resistant circuitry that destroys the key by itself if it detects an attempt to extract it externally. The user only sends a request, "encrypt this data with this key," and receives only the encrypted result. The key bytes themselves never travel over the network.
+KMS **cuts this regress in hardware.** The top-level master key exists only inside an HSM (Hardware Security Module) validated to FIPS 140-3 Security Level 3, and it is physically impossible for it to leave the HSM in plaintext. The HSM has tamper-resistant circuitry that destroys the key by itself if it detects an attempt to extract it externally. The user only sends a request, "encrypt this data with this key," and receives only the encrypted result. The key bytes themselves never travel over the network.
 
 The name of this model is **"keys never leave the HSM unencrypted."** Before KMS launched in 2014, this level of key isolation was possible only by buying HSM equipment yourself and installing it in a data center, and a single unit cost tens of thousands of dollars. KMS turned it into an API service at $1 a month. The answer on the exam to "why use KMS, why not just encrypt directly?" is not mere convenience: **making the key impossible for people to touch is itself the core of security.**
 
@@ -96,25 +96,7 @@ But in cross-Region scenarios, this isolation becomes an obstacle. A Global Dyna
 
 The replication of a Multi-Region Key's backing material does not travel over the network in plaintext. The primary Region's HSM and the replica Region's HSM establish an authenticated secure channel with each other, transmit the key material in encrypted form, and decrypt it only inside the destination HSM. That is, the principle "keys never leave the HSM unencrypted" is maintained even in cross-Region replication. After it is created, a replica key is rotated and policy-managed independently, but it shares the backing material identification scheme. You can also promote the primary to a replica in another Region, which is used in DR scenarios.
 
-## KMS vs CloudHSM: The Fork Between Multi-Tenant HSM and Dedicated HSM
-
-If KMS also runs on HSMs in the end, why does CloudHSM exist separately? The difference is **whether you share the HSM with other customers or rent it whole.** KMS's HSMs are operated by AWS and are a multi-tenant structure that holds multiple customers' keys together (logically isolated). With CloudHSM, the customer rents the HSM device itself exclusively and directly controls everything inside it.
-
-This difference splits the certification level. KMS uses HSMs validated at FIPS 140-2 Level 3, but as a whole service, because of the multi-tenant operating model, it is usually described in a Level 2 context (the HSM module itself is Level 3), while CloudHSM, being exclusively occupied by the customer, **fully meets FIPS 140-2 Level 3**. Some regulated industries (certain financial and government contracts) explicitly require "the key must be in a dedicated HSM that only we can access," and in that case KMS can't satisfy compliance and CloudHSM is the only answer.
-
-| Item | KMS | CloudHSM |
-|------|-----|----------|
-| HSM occupancy | Multi-tenant (AWS-operated) | Dedicated (customer-rented) |
-| FIPS 140-2 | Module L3, service context L2 | L3 (dedicated) |
-| Key control | AWS operates, customer controls policy | Customer 100% (even AWS can't access) |
-| Cost | $1/month/key + API | $1.45+ per hour (always billed) |
-| Integration | Native to AWS services | Standard PKCS#11/JCE/OpenSSL |
-| AWS key recovery | Not possible (within Support limits if the customer locks it) | Not possible (permanent loss if the customer loses it) |
-| Use cases | Most encryption | Strict regulation, requirement for dedicated control |
-
-The scary thing about CloudHSM is that **even AWS can't recover the key.** If you lose the administrator credentials of a CloudHSM cluster, the keys inside are permanently gone and AWS can't help either. The price of complete control is complete responsibility. The bridge connecting the two worlds is the **KMS Custom Key Store**, a hybrid configuration that uses the convenience of the KMS API as is, but keeps the actual backing keys in the customer's CloudHSM cluster.
-
-The choice between KMS and CloudHSM is the classic case of the fundamental cloud security trade-off, "control vs operational burden." In the Shared Responsibility Model, the more control the customer takes (CloudHSM), the more responsibility for security incidents also lands on the customer. KMS delegates key availability, durability, and physical security to AWS in exchange for accepting multi-tenancy, and CloudHSM is the opposite. The question isn't "safer is unconditionally better" but "does regulation mandate a dedicated HSM, or is operational simplicity more valuable?" For most workloads KMS is the answer, and CloudHSM is a card you pull out only when regulation compels it.
+> **One-line comparison**: KMS is the managed, AWS-integrated default on HSMs that AWS operates; a dedicated single-tenant HSM that you administer yourself is AWS CloudHSM, which SOA-C03 lists as out of scope.
 
 ## Key Deletion Waiting Period: A Design That Puts a Brake on an Irreversible Operation
 
@@ -128,11 +110,37 @@ KMS's 7-30 day waiting period is a safeguard against "irreversible deletion" inc
 
 You should memorize Encryption Context as well. If you give a key-value pair at encryption time, such as `--encryption-context "Project=Web"`, decryption succeeds **only if you present exactly the same context**. It works as Additional Authenticated Data (AAD), binding the ciphertext so that it can be unlocked only in its intended context. For example, S3 SSE-KMS automatically uses the object ARN as the context, preventing attempts to move one object's ciphertext to another location and decrypt it. In an exam scenario of "decryption fails though the permissions are all correct," the hidden cause is often an Encryption Context mismatch.
 
+## Encryption in Transit: TLS Certificates with ACM
+
+KMS protects data **at rest**. Data moving between a browser and a load balancer, or between an application and a database, needs **TLS**, and TLS needs certificates. An expired certificate is a classic self-inflicted outage, which is why **AWS Certificate Manager (ACM)** matters to operators: it issues certificates, attaches them to AWS services and renews them.
+
+| Certificate | Renewal | Operator task |
+|------|------|------|
+| ACM public, **DNS validation** | Automatic while the certificate is in use and the validation CNAME record exists | Never delete the CNAME |
+| ACM public, **email validation** | Needs someone to act on the email | Prefer DNS validation |
+| **Imported** (issued elsewhere) | **Not renewed by ACM** | Watch expiry and re-import |
+
+Points that decide exam scenarios:
+
+- ACM certificates are **Regional**. A certificate for an ALB must be in the ALB's Region, and a certificate for **CloudFront must be in us-east-1**.
+- Renewal keeps the same ARN, so listeners and distributions need no change.
+- A wildcard such as `*.example.com` covers one subdomain level, not `example.com` itself.
+- ACM sends **`ACM Certificate Approaching Expiration`** events to EventBridge (by default from 45 days before expiry for private and imported certificates and 30 days for public ones). Route them to SNS.
+
+Having a certificate is not the same as **enforcing** encryption. Enforcement is configured on each service.
+
+| Where | How to require TLS |
+|------|------|
+| Application Load Balancer | HTTPS listener with a security policy; redirect HTTP to HTTPS |
+| CloudFront | Viewer protocol policy `Redirect HTTP to HTTPS` or `HTTPS Only` |
+| S3 | Bucket policy that denies requests where `aws:SecureTransport` is `false` |
+| RDS | Require SSL/TLS in the DB parameter group (for example `rds.force_ssl` for PostgreSQL, `require_secure_transport` for MySQL) |
+
 ## Summary
 
 Every KMS design decision derives from a single principle: "keep people from touching the key." There is no API to download a key because the key exists only inside the HSM; there is a 4 KB limit because Envelope Encryption is enforced to avoid exposing large data directly to the master key; the Key Policy takes precedence over IAM to limit the blast radius so that one breached key doesn't expose everything; and deletion takes 7 to 30 days as a safety device that puts a brake on irreversible data loss.
 
-The five things for an operator to remember are these. ① Envelope Encryption: encrypt large data locally with a DEK, and KMS only seals the DEK. ② Key Policy first: never casually delete the root delegation line of the default policy. ③ Automatic rotation changes only the backing key and leaves the Key ID unchanged; it is not a remedy for compromise. ④ Multi-Region Key is the only path for cross-Region decryption. ⑤ Key deletion has a 7-30 day wait; rehearse by disabling first. These five cover most KMS questions.
+The six things for an operator to remember are these. ① Envelope Encryption: encrypt large data locally with a DEK, and KMS only seals the DEK. ② Key Policy first: never casually delete the root delegation line of the default policy. ③ Automatic rotation changes only the backing key and leaves the Key ID unchanged; it is not a remedy for compromise. ④ Multi-Region Key is the only path for cross-Region decryption. ⑤ Key deletion has a 7-30 day wait; rehearse by disabling first. ⑥ In transit, use ACM with DNS validation and enforce TLS at each service; imported certificates are not renewed. These six cover most encryption questions.
 
 In the next post, we cover the trickiest thing KMS encrypts: secrets that have to change automatically. It's the 4-step dance by which Secrets Manager rotates a password with zero downtime, and how to share the same secret across multiple Regions.
 
@@ -143,9 +151,9 @@ In the next post, we cover the trickiest thing KMS encrypts: secrets that have t
 **Question 1.** You tried to encrypt a 1 GB log file with KMS and got a 4 KB limit error. What is the standard solution?
 
 A) Work around it with an S3 bucket policy
-B) Encrypt directly with CloudHSM instead of KMS
+B) Request a service quota increase so that the KMS `Encrypt` API accepts 1 GB
 C) Split the file into 4 KB pieces and encrypt each with KMS
-D) Envelope Encryption: receive a DEK with GenerateDataKey, encrypt the file locally, and store the encrypted DEK together with the data
+D) Envelope Encryption with a data key from GenerateDataKey
 
 **Answer: D**
 
@@ -169,7 +177,7 @@ Explanation: Unlike other services, KMS requires a Key Policy on every key, and 
 **Question 3.** The security team asks, "This key seems to have leaked, so can't we just turn on automatic rotation?" What is the correct judgment?
 
 A) Yes, turning on automatic rotation immediately invalidates the leaked key
-B) Automatic rotation only adds a new backing key and doesn't discard the old backing keys, so it is not a compromise remedy: you must disable the key and re-encrypt the data with a new key
+B) Rotation keeps old key material; disable the key and re-encrypt
 C) Instead of rotating, just delete the key immediately
 D) Switching to a Multi-Region Key fixes it
 
@@ -182,9 +190,9 @@ Explanation: Automatic rotation is a preventive device, not a post-incident resp
 **Question 4.** You operate a Global DynamoDB Table in the Seoul and Tokyo Regions and need to decrypt data on both sides with the same KMS key. What key type is needed?
 
 A) AWS Managed Key
-B) A dedicated CloudHSM cluster
+B) An AWS owned key shared by both Regions
 C) Create an ordinary Customer Managed Key separately in each Region
-D) Multi-Region Key: create a primary and place a replica in the other Region, and with the same key identifier and backing material, cross-Region decryption is possible
+D) A Multi-Region Key with a replica in the other Region
 
 **Answer: D**
 
@@ -192,16 +200,16 @@ Explanation: An ordinary KMS key is bound to a Region, so data encrypted in one 
 
 ---
 
-**Question 5.** A financial regulatory requirement explicitly states that "the key must be in a dedicated HSM accessible only to the company, and even AWS must not be able to access it." Which service is needed?
+**Question 5.** An ALB uses a certificate that was bought from an external certificate authority and imported into ACM. It expired last night and caused an outage, although the team believed ACM renews certificates automatically. What prevents a recurrence with the least ongoing work?
 
-A) Secrets Manager
-B) KMS Multi-Region Key
-C) KMS Customer Managed Key + automatic rotation
-D) CloudHSM: a customer-exclusive rented HSM, FIPS 140-2 Level 3, and even AWS can't access the keys
+A) Use a DNS-validated ACM public certificate instead
+B) Turn on automatic key rotation for the KMS key that protects the imported certificate
+C) Re-import the same certificate file every 30 days with a scheduled Lambda function
+D) Change the ALB listener to a newer TLS security policy so expiry is ignored
 
-**Answer: D**
+**Answer: A**
 
-Explanation: KMS's HSMs are multi-tenant (shared by multiple customers), so they can't satisfy a "dedicated HSM" requirement. With CloudHSM the customer rents the whole HSM device with 100% control, it fully meets FIPS 140-2 Level 3, and even AWS can't access the keys. However, the price is that if the customer loses the administrator credentials, even AWS can't recover the keys and they are permanently lost: complete control comes with complete responsibility. To combine KMS's convenience with CloudHSM's control, use the KMS Custom Key Store.
+Explanation: ACM does not renew imported certificates. A DNS-validated public certificate issued by ACM is renewed automatically while it is in use and the CNAME record remains, with the same ARN. B rotates KMS key material and has nothing to do with certificate validity. C re-imports the same expiry date. D changes protocols and ciphers, not certificate expiry. If an external certificate is mandatory, send the `ACM Certificate Approaching Expiration` event to SNS and re-import in time.
 
 ---
 
@@ -209,7 +217,7 @@ Explanation: KMS's HSMs are multi-tenant (shared by multiple customers), so they
 
 A) Delete only the alias attached to the key
 B) Remove all permissions from the Key Policy
-C) First disable the key and run for a few days to weeks, then schedule deletion after confirming there are no decryption attempts
+C) Disable the key, watch for use, then schedule deletion
 D) Schedule immediate deletion with `schedule-key-deletion` and be done
 
 **Answer: C**

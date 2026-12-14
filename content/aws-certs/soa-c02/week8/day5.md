@@ -334,7 +334,7 @@ RTO와 비용의 trade-off?
 
 Week 9는 **보안 운영** — KMS · Secrets Manager · GuardDuty · Security Hub. 시험 가중치 16%인 보안·컴플라이언스 영역의 핵심이다.
 
-- Day 1: KMS — Key Policy, Grant, Rotation, CloudHSM의 위치
+- Day 1: KMS 키 정책·Grant·회전, 그리고 ACM 인증서와 전송 중 암호화
 - Day 2: Secrets Manager 자동 회전, Cross-Region Replication, Parameter Store와의 비교
 - Day 3: IAM Access Analyzer와 Trusted Advisor 보안 점검
 - Day 4: GuardDuty(이상 탐지), Security Hub(통합), Inspector(취약점), Macie(데이터 분류)

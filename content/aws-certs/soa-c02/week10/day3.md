@@ -93,11 +93,41 @@ Lambda 같은 서버리스가 RDS를 만나면 고유한 문제가 터진다. La
 
 > ⚠️ **함정**: Connection Storm을 "DB 인스턴스를 키우면 해결된다"고 답하면 오답이다. 인스턴스를 키우면 최대 커넥션이 늘긴 하지만, Lambda 스케일은 그보다 훨씬 가파르게 폭증할 수 있어 근본 해결이 아니고 비용만 든다. 또 매 요청마다 커넥션을 새로 맺고 끊는 오버헤드는 인스턴스 크기와 무관하다. 정답은 커넥션을 **풀링·재사용**하는 RDS Proxy다. 시험에서 "Lambda가 RDS에 동시 수천 호출 → 커넥션 한도 초과"는 거의 항상 RDS Proxy가 답이다.
 
+## Aurora Serverless v2: 부하를 따라가는 컴퓨트
+
+프로비저닝 Aurora 인스턴스는 크기가 고정이다. **Aurora Serverless v2**(현재 AWS 문서 표기는 Aurora serverless)는 인스턴스 용량을 **ACU(Aurora capacity unit)** 단위로 늘리고 줄인다. 1 ACU는 약 2GiB 메모리와 그에 상응하는 CPU·네트워크다.
+
+- 클러스터에 **최소·최대 ACU**를 정한다. 용량은 연결을 끊지 않고 최소 0.5 ACU 단위로 움직이며, 사용한 ACU만큼 시간 기준으로 과금된다.
+- 최근 엔진 버전에서는 **최소 0 ACU**로 두면 연결이 없을 때 자동 일시 중지(auto-pause)된다.
+- 한 클러스터에 프로비저닝 인스턴스와 serverless 인스턴스를 **섞을 수 있다**. 승격 티어 0~1의 Reader는 페일오버에 대비해 Writer와 함께 확장되고, 2~15 티어는 독립적으로 확장된다.
+- `ServerlessDatabaseCapacity`와 `ACUUtilization`을 본다. 사용률이 100% 근처에 붙어 있으면 최대 ACU가 낮은 것이다.
+
+개발 환경이나 드문 배치처럼 들쭉날쭉하고 예측하기 어려운 워크로드에 맞는다. 꾸준하고 예측 가능한 부하는 대개 프로비저닝 인스턴스가 낫다.
+
+## DynamoDB 용량 모드와 Auto Scaling
+
+DynamoDB는 가용 영역 간 복제를 알아서 하므로 운영자의 주된 조절 지점은 **용량**이다.
+
+| | On-demand | Provisioned |
+|---|---|---|
+| 지정하는 것 | 없음(최대 처리량은 선택) | 읽기·쓰기 용량 단위 |
+| 과금 | 요청당 | 프로비저닝한 용량(쓰든 안 쓰든) |
+| 적합 | 신규·급변·예측 불가 트래픽 | 꾸준하고 예측 가능한 트래픽 |
+
+On-demand가 기본값이며 대부분의 워크로드에 AWS가 권장한다. Provisioned에서 On-demand로는 **24시간 창에서 최대 4번**, 반대 방향은 언제든 전환할 수 있다.
+
+Provisioned 모드의 **auto scaling**은 Application Auto Scaling의 **target tracking**을 쓴다. 최소·최대와 목표 사용률(20~90%, 콘솔 기본 70%)을 정한다. 운영에서는 한계가 중요하다.
+
+- 소비량이 목표를 연속 몇 분 넘어야 반응하고 갱신에도 몇 분이 걸린다. 갑작스러운 급증은 **스로틀링**(`ProvisionedThroughputExceededException`)을 일으킬 수 있고, 아주 짧은 피크만 burst capacity가 흡수한다.
+- 축소는 일부러 느리다. 목표 아래 데이터 포인트가 15개 연속이어야 한다.
+- **글로벌 보조 인덱스(GSI)는 용량이 별도**다. GSI에도 auto scaling을 켠다. GSI가 스로틀되면 기본 테이블 쓰기까지 스로틀된다.
+- 예정된 이벤트는 **scheduled scaling**으로 최소값을 미리 올린다.
+
 ## 정리
 
 RDS의 가용성 도구들은 전부 동기/비동기라는 하나의 축에서 갈라진다. Multi-AZ는 동기 복제로 RPO=0 가용성을 얻는 대신 같은 리전에 묶이고 Standby는 읽기를 못 받는다. Read Replica는 비동기 복제로 빠른 읽기 확장과 Cross-Region DR을 얻는 대신 복제 지연을 감수한다. Aurora는 복제를 스토리지 계층으로 내려 둘의 트레이드오프를 완화하고, Global Database로 리전 DR을 1분 안에 끝낸다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Multi-AZ = HA(동기, RPO 0, 같은 리전, Standby 읽기 불가, 자동 페일오버). ② Read Replica = 읽기 확장(비동기, 별도 endpoint, Cross-Region 가능, promote로 DR). ③ 리전 DR = Cross-Region RR 또는 Aurora Global DB(RPO 수 초, RTO 수 분). ④ Aurora는 컴퓨트/스토리지 분리 + 6벌/3AZ quorum, Reader는 공유 스토리지라 지연이 작다. ⑤ Lambda + RDS는 RDS Proxy로 Connection Storm 방어 — 인스턴스 키우기는 오답.
+운영자가 기억할 일곱 가지는 이렇다. ① Multi-AZ = HA(동기, RPO 0, 같은 리전, Standby 읽기 불가, 자동 페일오버). ② Read Replica = 읽기 확장(비동기, 별도 endpoint, Cross-Region 가능, promote로 DR). ③ 리전 DR = Cross-Region RR 또는 Aurora Global DB(RPO 수 초, RTO 수 분). ④ Aurora는 컴퓨트/스토리지 분리 + 6벌/3AZ quorum, Reader는 공유 스토리지라 지연이 작다. ⑤ Lambda + RDS는 RDS Proxy로 Connection Storm 방어 — 인스턴스 키우기는 오답. ⑥ 들쭉날쭉한 관계형 부하는 ACU 범위를 둔 Aurora Serverless v2. ⑦ DynamoDB는 예측 불가 트래픽에 On-demand, 꾸준한 트래픽에 Provisioned + auto scaling(테이블과 GSI).
 
 다음 글에선 데이터베이스를 넘어, 파일·객체·온프레미스 워크로드를 다른 리전과 AWS로 복제·페일오버하는 S3 Replication, Storage Gateway, Elastic Disaster Recovery를 다룬다.
 
@@ -107,7 +137,7 @@ RDS의 가용성 도구들은 전부 동기/비동기라는 하나의 축에서 
 
 **문제 1.** "단일 AZ 장애에서 데이터 손실 없이 자동 복구"가 목표다. 어떤 RDS 기능이 정확한가?
 
-A) Read Replica 추가
+A) 다른 AZ에 Read Replica를 추가하고, Primary 인스턴스에 장애가 날 때마다 애플리케이션이 그쪽을 보도록 수동 전환한다
 B) Multi-AZ — 다른 AZ의 Standby에 동기 복제, 자동 페일오버(60~120초), RPO 0
 C) Manual Snapshot 주기 생성
 D) Cross-Region Read Replica
@@ -118,35 +148,35 @@ D) Cross-Region Read Replica
 
 ---
 
-**문제 2.** 운영 중 DB 읽기 부하(분석·리포트)가 폭증한다. 비용 효율적으로 읽기를 분산하려면?
+**문제 2.** Provisioned 모드 DynamoDB 테이블에 auto scaling이 켜져 있다. 테이블 쓰기 용량이 최대치보다 한참 낮은데도 피크 때 쓰기가 스로틀된다. 테이블에는 작은 고정 쓰기 용량의 글로벌 보조 인덱스가 하나 있다. 어떻게 해야 하나?
 
-A) DB 인스턴스 크기를 키운다
-B) Read Replica를 추가하고 별도 endpoint로 읽기 트래픽을 분산한다
-C) Multi-AZ를 활성화한다
-D) Manual Snapshot을 더 자주 만든다
+A) 테이블에 쓰는 클라이언트 Lambda의 timeout을 늘린다
+B) 같은 리전에 테이블의 Read Replica를 추가한다
+C) DynamoDB Streams를 켜서 쓰기를 버퍼링한다
+D) 인덱스에도 auto scaling을 켠다
 
-**정답: B**
+**정답: D**
 
-해설: Read Replica는 비동기 복제로 읽기 전용 사본을 만들고 별도 endpoint로 노출해 읽기 부하를 분산하는 정확한 도구다. Multi-AZ(C)의 Standby는 클라이언트가 읽기조차 보낼 수 없어 읽기 분산에 전혀 도움이 안 된다. 인스턴스 크기 키우기(A)는 비용이 크고 읽기/쓰기를 분리하지 못한다. 분석·리포트처럼 약간의 복제 지연을 견디는 읽기에 Read Replica가 적합하다.
+해설: GSI는 자체 프로비저닝 용량을 가진다. 인덱스 쓰기가 따라가지 못하면 기본 테이블 쓰기도 스로틀되므로 인덱스에도 auto scaling이나 충분한 용량이 필요하다. A는 용량을 늘리지 않는다. B는 DynamoDB에 없는 기능이다. C는 쓰인 뒤의 변경을 기록할 뿐 들어오는 쓰기를 버퍼링하지 않는다.
 
 ---
 
-**문제 3.** Multi-AZ를 켰는데도 us-east-1 리전 전체 장애 때 DB가 함께 멈췄다. 리전 단위 장애까지 견디려면 무엇이 필요한가?
+**문제 3.** 리포트 애플리케이션이 Aurora MySQL을 쓴다. 하루 대부분은 유휴이고 무거운 쿼리가 짧고 불규칙하게 몰린다. 애플리케이션을 바꾸지 않고, 큰 인스턴스를 24시간 유지하는 비용을 없애려면?
 
-A) Manual Snapshot
-B) Multi-AZ를 두 번 적용
-C) Cross-Region Read Replica 또는 Aurora Global Database로 다른 리전에 사본을 두고 장애 시 promote
-D) 더 큰 인스턴스 타입
+A) ACU 범위를 지정한 Aurora Serverless v2
+B) 몰림이 대기하지 않도록 Multi-AZ의 더 큰 프로비저닝 인스턴스
+C) 리포트용 Secondary 리전을 둔 Aurora Global Database
+D) Aurora 클러스터 대신 DynamoDB on-demand 모드
 
-**정답: C**
+**정답: A**
 
-해설: Multi-AZ는 같은 리전 내 AZ 장애만 견딘다 — 동기 복제라 리전을 넘으면 지연이 커져 같은 리전에만 둔다. 리전 전체 장애에 대비하려면 다른 리전에 비동기 복제 사본(Cross-Region Read Replica)이나 Aurora Global Database를 두고, Primary 리전 장애 시 Secondary를 promote해야 한다. Aurora Global DB는 RPO 수 초, RTO 수 분으로 가장 빠른 리전 DR을 제공한다.
+해설: Aurora Serverless v2는 설정한 범위 안에서 수요에 따라 용량을 조절하고 사용한 ACU만 과금하므로, 연결 방식을 바꾸지 않고 간헐적 부하에 맞는다. B는 피크 크기 비용을 계속 낸다. C는 리전과 비용을 더할 뿐 가변 컴퓨트 문제를 풀지 않는다. D는 데이터 모델이 바뀌어 애플리케이션을 다시 써야 한다.
 
 ---
 
 **문제 4.** 글로벌 사용자(아시아·미국·유럽)에게 가까운 리전에서 빠른 읽기를 제공하면서 리전 단위 DR도 필요하다. 가장 적합한 도구는?
 
-A) Aurora Global Database — 1 Primary + 최대 10 Secondary 리전, 스토리지 계층 복제로 RPO 수 초·RTO 수 분
+A) Aurora Global Database
 B) RDS Multi-AZ
 C) 단일 리전 Read Replica 여러 개
 D) DynamoDB Multi-AZ
@@ -159,12 +189,12 @@ D) DynamoDB Multi-AZ
 
 **문제 5.** Lambda 함수가 트래픽 폭증 시 RDS에 동시 수천 개 커넥션을 열어 DB 최대 커넥션 한도를 초과한다. 근본 해결책은?
 
-A) RDS 인스턴스를 더 큰 타입으로 변경
-B) RDS Proxy — DB 앞에 커넥션 풀을 두고 소수의 실제 커넥션을 재사용(multiplexing)
-C) Multi-AZ 활성화
+A) RDS 인스턴스를 훨씬 큰 클래스로 바꿔 메모리와 함께 최대 커넥션 한도가 올라가도록 한다
+B) Multi-AZ 활성화
+C) RDS Proxy — DB 앞에 커넥션 풀을 두고 소수의 실제 커넥션을 재사용(multiplexing)
 D) Read Replica 추가
 
-**정답: B**
+**정답: C**
 
 해설: Lambda는 동시 요청에 따라 함수 인스턴스가 수천 개로 폭증하고 각자 DB에 직접 커넥션을 열어 Connection Storm을 일으킨다. RDS Proxy는 DB 앞에 커넥션 풀을 둬 수천 Lambda가 와도 DB가 보는 실제 커넥션을 풀 크기로 제한하고 재사용한다. 인스턴스 키우기(A)는 Lambda 스케일을 따라잡지 못하고 커넥션 생성 오버헤드도 남아 근본 해결이 아니다. Lambda+RDS는 RDS Proxy가 사실상 필수다.
 
@@ -186,11 +216,11 @@ D) Manual Snapshot 복원
 **문제 7.** Multi-AZ 구성인데 "읽기 부하도 분산하고 싶다"는 요구가 추가됐다. MySQL/PostgreSQL 환경에서 HA와 읽기 분산을 동시에 얻는 RDS 구성은?
 
 A) 일반 Multi-AZ Instance만으로 충분하다
-B) Multi-AZ DB Cluster — Primary 1 + Reader 2 구조로 Reader가 읽기 트래픽을 처리하고 페일오버도 35초 이하
+B) Snapshot을 더 자주 생성
 C) Cross-Region Read Replica만 추가
-D) Snapshot을 더 자주 생성
+D) 읽기 가능한 인스턴스 2개를 둔 Multi-AZ DB Cluster
 
-**정답: B**
+**정답: D**
 
 해설: 일반 Multi-AZ Instance(A)의 Standby는 클라이언트 접근 불가라 읽기 분산이 안 된다. Multi-AZ DB Cluster는 Primary 1개 + Reader 2개의 3노드 구조로, 두 Reader가 읽기 트래픽을 처리해 HA와 읽기 분산을 동시에 제공하고 페일오버도 35초 이하로 더 빠르다(MySQL/PostgreSQL 전용). 일반 Multi-AZ에 Read Replica를 별도로 붙여도 되지만, DB Cluster는 이를 하나의 구성으로 통합한 것이다.
 
