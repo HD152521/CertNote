@@ -3,6 +3,7 @@ import { DEFAULT_CATEGORY } from '@/lib/category';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { InlineMd } from '@/components/InlineMd';
 import { parseCorrectSet } from '@/lib/quiz/correctness';
 import { cn } from '@/lib/cn';
 import { useLanguage } from '@/lib/i18n-client';
@@ -127,7 +128,7 @@ export function NotebookList() {
                 </Link>
                 <span className={cn('rounded-full border px-2 py-0.5 text-[10px]', badge.tone)}>{badge.text}</span>
               </div>
-              <p className="font-medium leading-relaxed mb-3 text-fg whitespace-pre-wrap">{card.prompt}</p>
+              <p className="font-medium leading-relaxed mb-3 text-fg whitespace-pre-wrap"><InlineMd text={card.prompt} /></p>
               <ul className="space-y-1.5">
                 {card.choices.map((c) => {
                   const correct = correctSet.has(c.label);
@@ -139,13 +140,13 @@ export function NotebookList() {
                       )}
                     >
                       <span className="mt-0.5 font-mono text-[10px] text-fg-faint">{c.label}</span>
-                      <span className="flex-1 leading-relaxed">{c.text}</span>
+                      <span className="flex-1 leading-relaxed"><InlineMd text={c.text} /></span>
                     </li>
                   );
                 })}
               </ul>
               {card.explanation && (
-                <p className="mt-2 text-xs text-fg-muted whitespace-pre-wrap leading-relaxed">💡 {card.explanation}</p>
+                <p className="mt-2 text-xs text-fg-muted whitespace-pre-wrap leading-relaxed">💡 <InlineMd text={card.explanation} /></p>
               )}
             </li>
           );

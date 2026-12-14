@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { InlineMd } from '@/components/InlineMd';
 import { answerCount, isMultiAnswer, parseCorrectSet } from '@/lib/quiz/correctness';
 import { TutorPanel } from '@/components/tutor/TutorPanel';
 import { WrongReasonPicker } from '@/components/review/WrongReasonPicker';
@@ -167,7 +168,7 @@ export function ReviewSession() {
             <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{formatPickCount(lang, answerCount(current!.answer))}</span>
           </div>
         )}
-        <p id="review-q-prompt" className="font-medium leading-relaxed mb-4 text-fg whitespace-pre-wrap">{current!.prompt}</p>
+        <p id="review-q-prompt" className="font-medium leading-relaxed mb-4 text-fg whitespace-pre-wrap"><InlineMd text={current!.prompt} /></p>
         <ChoiceList choices={current!.choices} multi={multi} picked={new Set(picked)}
           answer={isAnswered ? [...correctSet].sort().join(',') : undefined}
           onPick={toggle} labelledBy="review-q-prompt" lang={lang} />
@@ -184,7 +185,7 @@ export function ReviewSession() {
               {result!.correct ? s.correct : formatWrong(lang, current!.answer)}
               {result!.mastered && <span className="ml-2 text-xs text-success">{s.mastered}</span>}
             </p>
-            {current!.explanation && <p className="text-fg-muted whitespace-pre-wrap leading-relaxed mb-2">{current!.explanation}</p>}
+            {current!.explanation && <p className="text-fg-muted whitespace-pre-wrap leading-relaxed mb-2"><InlineMd text={current!.explanation} /></p>}
             <p className="text-xs text-fg-faint">{fmt(s.nextDue, { due: formatDue(lang, result!.dueAt) })}</p>
             {lang !== 'en' && <QuizShellLink key={current!.questionId} question={current!} wrong={!result!.correct} />}
             {!result!.correct && (
