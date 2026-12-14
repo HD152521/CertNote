@@ -22,3 +22,37 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+// 상단바의 테두리 버튼만 36px 이고 옆 글자 버튼은 24px 라 커 보이던 문제(2026-12-14).
+for (const width of [375, 1440]) {
+  test(`${width}px 상단바 컨트롤 높이가 같다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('header nav a[href*="login"]').first()).toBeVisible();
+    const heights = await page.evaluate(() => {
+      const toggle = window.innerWidth >= 640 ? ', header [aria-label="Language"]' : '';
+      const els = document.querySelectorAll('header button' + toggle + ', header nav a[href*="login"], header nav a[href*="signup"]');
+      return [...els]
+        .filter((el) => !el.closest('[aria-label="Language"]') || el.getAttribute('aria-label') === 'Language')
+        .map((el) => Math.round(el.getBoundingClientRect().height))
+        .filter((h) => h > 0);
+    });
+    expect(new Set(heights)).toEqual(new Set([32]));
+  });
+}
+
+// 첫 화면: 대표 카드 아래가 비고, 시작 버튼이 화면 밖으로 밀리던 문제(2026-12-14).
+for (const [width, height] of [[375, 812], [768, 900], [1440, 900]]) {
+  test(`${width}px 첫 화면에 시작 버튼이 보이고 대표 카드에 빈 공간이 없다`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const cta = page.getByRole('link', { name: '무료로 시작하기' }).first();
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const gap = await page.locator('[data-hero-slot="featured"]').evaluate((card) => {
+      const list = card.querySelector('ul')!.getBoundingClientRect();
+      const action = card.querySelector('[data-hero-cta]')!.getBoundingClientRect();
+      return action.top - list.bottom;
+    });
+    expect(gap).toBeLessThanOrEqual(32);
+  });
+}

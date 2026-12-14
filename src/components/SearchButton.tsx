@@ -20,12 +20,12 @@ export function SearchButton() {
   return (
     <button type="button" onClick={open}
       className={cn(
-        'inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg',
+        'inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg',
         'sm:border sm:border-border sm:bg-bg-subtle sm:hover:border-border-strong md:w-auto md:gap-2 md:px-2.5',
       )}
       aria-label={s.searchLabel}
     >
-      <Search className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
+      <Search className="h-4 w-4" />
       <span className="hidden md:inline text-xs">{s.searchLabel}</span>
       <kbd className="hidden md:inline font-mono text-[10px] border border-border rounded px-1 py-0.5">
         {isMac ? '⌘K' : 'Ctrl+K'}
