@@ -97,6 +97,9 @@ html, body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* 한글은 어절 단위로만 줄바꿈한다("가이/드" 같은 끊김 방지). 공백 없는 긴 토큰은 넘치지 않게 끊는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .article {
