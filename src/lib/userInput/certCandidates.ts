@@ -11,8 +11,6 @@ export interface CertCandidate {
 }
 
 export const CERT_CANDIDATES: readonly CertCandidate[] = [
-  { key: 'cka', label: 'CKA · Certified Kubernetes Administrator' },
-  { key: 'ckad', label: 'CKAD · Certified Kubernetes Application Developer' },
   { key: 'terraform-associate', label: 'Terraform Associate' },
   { key: 'az-900', label: 'Azure AZ-900 · Fundamentals' },
   { key: 'gcp-ace', label: 'Google Cloud ACE · Associate Cloud Engineer' },

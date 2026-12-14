@@ -4,7 +4,7 @@
 const BASE = process.env.BASE ?? 'http://localhost:3191';
 const DAY_SAMPLE = Number(process.env.DAY_SAMPLE ?? 60);
 const DAY_RE = /\/week\d+\/day\d+$/;
-const LEGACY_IMAGE = /^https?:\/\/[^/]+\/(?:(?:aws|linux|data|en)\/[a-z0-9-]+\/)?opengraph-image$/;
+const LEGACY_IMAGE = /^https?:\/\/[^/]+\/(?:(?:aws|linux|data|kubernetes|en)\/[a-z0-9-]+\/)?opengraph-image$/;
 
 const meta = (html, attr, key) => {
   const re = new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`);

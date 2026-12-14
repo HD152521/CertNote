@@ -78,7 +78,56 @@ The Service Limits check is especially useful operationally. Many AWS resources 
 
 The key constraint is that **the scope of access differs by Support plan**. The Basic plan can see only the service-limit checks and selected security and fault tolerance checks, and the full set of 500+ checks opens only on Business Support+ (from $29/month) or higher plans. On the exam, the answer to "to use the full Trusted Advisor checks?" is always "Business Support+ or higher." (The old Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01.)
 
-Trusted Advisor goes beyond a tool you look at in the console, offering an API (`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`) and EventBridge integration. When a check result changes (for example, when a new public S3 bucket appears), it publishes an EventBridge event that can trigger an SNS notification or a Lambda automatic response. You can also recheck immediately with `refresh-trusted-advisor-check`. However, Trusted Advisor only gives "recommendations" and does not fix things automatically - automatic remediation is implemented with AWS Config remediation actions or a separate Lambda. Trusted Advisor is a diagnostic tool that tells you "what is wrong," not a treatment tool.
+Trusted Advisor goes beyond a tool you look at in the console. It offers an API (`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`), `refresh-trusted-advisor-check` for an immediate recheck, and EventBridge events.
+
+## From Finding to Fix: Trusted Advisor + EventBridge
+
+A check result that nobody reads fixes nothing. Trusted Advisor publishes an event to EventBridge when the status of a check item changes (`OK`, `INFO`, `WARN`, `ERROR`), and a Rule turns that into action.
+
+```json
+{
+  "source": ["aws.trustedadvisor"],
+  "detail": { "status": ["ERROR", "WARN"] }
+}
+```
+
+![Trusted Advisor results flowing through an EventBridge rule to SNS, Lambda, SSM and OpsCenter](/diagrams/en/soa-c02-w11-ta-eventbridge.svg)
+
+| Target | Use |
+|------|------|
+| SNS | Notify the operations team |
+| Lambda | Targeted fix, such as revoking a `0.0.0.0/0` SSH rule |
+| Systems Manager Automation | Run a standard runbook |
+| Systems Manager OpsCenter | Open an OpsItem so a person can track it |
+
+Two operational facts matter. Trusted Advisor events are emitted only in **us-east-1**, so create the Rule there, and creating these Rules requires a **Business Support+** plan or higher. Delivery is best effort, so do not treat the event stream as the only record.
+
+Trusted Advisor itself only recommends; the remediation is what **you** attach to the Rule. Automate only clear, high-risk violations whose fix is safe (a public S3 bucket, SSH open to the world). Send ambiguous ones, such as a resource that merely looks idle, to an alert and an OpsItem for a person to judge. Root MFA cannot be fixed by automation at all, so that one is an alert.
+
+## IAM Password Policy
+
+Finding risk is half of access management; the other half is preventing weak sign-in credentials. An **account password policy** applies to **IAM users' console passwords**. It does not apply to the root user or to access keys.
+
+| Setting | Range or behavior |
+|------|------|
+| Minimum length | 6 to 128 characters |
+| Required character types | Uppercase, lowercase, number, symbol |
+| Expiration | 1 to 1,095 days, optionally requiring an administrator reset |
+| Reuse prevention | Remembers 1 to 24 previous passwords |
+| Self-service | Allow users to change their own password |
+
+```bash
+aws iam update-account-password-policy \
+  --minimum-password-length 14 \
+  --require-uppercase-characters --require-lowercase-characters \
+  --require-numbers --require-symbols \
+  --max-password-age 90 --password-reuse-prevention 24 \
+  --allow-users-to-change-password
+
+aws iam get-account-password-policy
+```
+
+An expired password blocks **console** sign-in, but the user's **access keys keep working**, so key rotation has to be managed separately. A password policy also cannot lock an account after repeated failures; require **MFA** for that layer. For workforce users, prefer federation through IAM Identity Center so that the password rules live in the identity source.
 
 ## Access Analyzer vs Trusted Advisor vs Config - The Division of Labor Among the Three That Look Overlapping
 
@@ -104,7 +153,7 @@ In addition, the **AWS Health Dashboard** is of a completely different nature - 
 
 The tools in this article all automate "questions that human eyes cannot answer reliably." Access Analyzer decides the external exposure of permissions with formal proof (automated reasoning) rather than pattern matching, eliminating false negatives in principle; Unused Access and Policy Generation make the 50-year-old principle of least privilege practicable with actual usage data; Policy Validation blocks risk at authoring time through shift left; and Trusted Advisor grades the whole account with AWS's accumulated best practices.
 
-The five things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 6 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), with the full set requiring Business Support+ or higher. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues).
+The six things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 6 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), with the full set requiring Business Support+ or higher, and EventBridge (us-east-1) to turn status changes into action. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues). ⑥ An IAM password policy covers IAM users' console passwords only, never access keys or root.
 
 In the next article we move beyond static configuration checks to **real-time threats**. We look at four tools that detect whether someone is actually attacking (GuardDuty), whether the system has known vulnerabilities (Inspector), and whether sensitive information is exposed in data (Macie), and that consolidate all these findings in one place (Security Hub).
 
@@ -115,7 +164,7 @@ In the next article we move beyond static configuration checks to **real-time th
 **Question 1.** The security team demands "prove that none of our S3 buckets is exposed to an external account." What is the fundamental reason IAM Access Analyzer is better than a pattern-based scanner?
 
 A) It has a longer list of risk patterns
-B) It converts policies to formal logic and uses an SMT solver to prove that "no input allowing external access exists," so in principle there are no false negatives
+B) It proves mathematically whether external access is possible
 C) It tries every request in real time
 D) AWS staff review manually
 
@@ -130,7 +179,7 @@ Explanation: A pattern matching scanner can only say "it did not match any dange
 A) Manually handle each bucket policy as an exception
 B) Turn off Access Analyzer and use only Trusted Advisor
 C) Replace with GuardDuty
-D) Set the Analyzer's Zone of Trust at the Organization level - access within the organization is treated as normal and only access outside the organization is reported as findings
+D) Set the analyzer's Zone of Trust to the Organization
 
 **Answer: D**
 
@@ -141,8 +190,8 @@ Explanation: The Zone of Trust is the trust boundary that defines "what to treat
 **Question 3.** You are running a new IAM role with `*` permission. To automatically shrink it to a least-privilege policy matching its actual usage pattern?
 
 A) Scan with Inspector
-B) Manually trace all API calls and write the policy
-C) Access Analyzer Policy Generation - picks out only the APIs, Resources, and Conditions actually called in the last 90 days of CloudTrail activity and back-computes a least-privilege policy JSON
+B) Manually trace every API call the role makes over several weeks and then write the policy by hand
+C) Access Analyzer Policy Generation from CloudTrail activity
 D) Trusted Advisor Security checks
 
 **Answer: C**
@@ -151,23 +200,22 @@ Explanation: Policy Generation automates the realistic order "deploy broadly fir
 
 ---
 
-**Question 4.** A company wants to enforce in CI/CD the guardrail "no IAM policy change may broaden permissions compared with before." Which feature is suitable?
+**Question 4.** A company sets an IAM password policy with a 90-day expiration. An IAM user's password expired last week, yet the security team sees that the same user's scripts still call AWS APIs successfully. Why?
 
-A) Trusted Advisor
-B) Access Analyzer Custom Policy Checks - uses Zelkova's policy comparison (A ⊇ B) ability to formally prove whether a change expands permissions and blocks the merge
-C) GuardDuty
-D) Config Rule
+A) Password policy changes take 90 days to apply to existing users
+B) Expiration applies only to the root user and not to IAM users
+C) The scripts are using the expired password, which stays valid until the next console sign-in
+D) The password policy governs console passwords only, so the user's access keys are unaffected
 
-**Answer: B**
-
-Explanation: Custom Policy Checks put the company's own guardrails (forbidding specific Actions, forbidding permission expansion, and so on) into CI/CD, blocking the merge if a policy change PR violates them. "Does this change broaden permissions" is formally proving the containment relationship (A ⊇ B) of the allowed sets of two policies, which the Zelkova engine decides. In line with the shift left principle, it blocks at merge time instead of the expensive path of discovering a finding in production.
+**Answer: D**
+Explanation: A password policy does not apply to access keys. An expired password blocks console sign-in, but API calls signed with access keys keep working until the keys are deactivated or deleted. A is wrong because expiration settings take effect immediately. B is backwards: the policy applies to IAM users, not root. C is impossible because API requests are signed with access keys, not the console password.
 
 ---
 
 **Question 5.** What is needed to access the full 500+ checks of Trusted Advisor?
 
 A) A Business Support+ or higher plan (Basic gets only service limits + selected security and fault tolerance checks)
-B) The free Basic plan is enough
+B) The free Basic Support plan is enough, because every check is included in every AWS account without exception
 C) Sign up for the Free Tier
 D) Enable GuardDuty
 
@@ -190,15 +238,14 @@ Explanation: Trusted Advisor's Service Limits category warns in advance when 80%
 
 ---
 
-**Question 7.** An external auditor demands evidence that "the AWS infrastructure complies with SOC 2." Separately, you must also gather evidence and build a report that our company's own environment complies with PCI-DSS. Which tool is for each?
+**Question 7.** An operator wants any security group with SSH open to the world, as reported by Trusted Advisor, to be remediated automatically. The account has Business Support+. Which configuration works?
 
-A) Both are Trusted Advisor
-B) Evidence of AWS infrastructure compliance is AWS Artifact (free download), and collecting and reporting evidence of customer environment compliance is Audit Manager
-C) Both are Access Analyzer
-D) Both are AWS Artifact
+A) A Rule in us-east-1 for those events, targeting an Automation runbook
+B) An EventBridge Rule in each Region where the instances run, matching the same Trusted Advisor events
+C) Enable automatic remediation in the Trusted Advisor console for the security category
+D) A CloudWatch alarm on the EC2 `StatusCheckFailed` metric that triggers instance recovery
 
-**Answer: B**
-
-Explanation: In the shared responsibility model, AWS Artifact is the window to get, for free, the reports such as SOC/PCI/ISO that **AWS complies with** (evidence of AWS's area of responsibility), and Audit Manager is a tool that automatically collects evidence that **the customer's own** environment complies with a standard and builds an audit report (evidence of the customer's area of responsibility). Artifact proves "the AWS side," and Audit Manager proves "the customer side." The two deal with different responsibility boundaries, so you must distinguish them precisely depending on the scenario.
+**Answer: A**
+Explanation: Trusted Advisor emits its events only in us-east-1, and the remediation is whatever target you attach to the Rule. B would never receive events outside us-east-1. C does not exist: Trusted Advisor recommends and does not fix. D detects instance health problems, not open security group rules. A real Rule should also filter on the specific check so that only the intended findings are remediated.
 
 ---

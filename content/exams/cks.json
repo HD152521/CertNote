@@ -1,0 +1,1252 @@
+[
+  {
+    "number": 1,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "네임스페이스 `payments`에서 Pod Security Standards의 `restricted`를 위반하는 Pod 생성을 거부하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "PodSecurityPolicy 객체를 만들고 RoleBinding으로 네임스페이스에 연결"
+      },
+      {
+        "label": "B",
+        "text": "라벨 `pod-security.kubernetes.io/enforce=restricted` 추가"
+      },
+      {
+        "label": "C",
+        "text": "라벨 `pod-security.kubernetes.io/warn=restricted` 추가"
+      },
+      {
+        "label": "D",
+        "text": "라벨 `pod-security.kubernetes.io/audit=restricted` 추가"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Pod Security Admission은 네임스페이스 라벨로 동작하며 `enforce`만 위반 Pod를 거부합니다. `warn`은 사용자에게 경고, `audit`은 감사 로그 주석만 남깁니다. PodSecurityPolicy는 이미 제거된 API라 사용할 수 없습니다."
+  },
+  {
+    "number": 2,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "`restricted` 수준에서 Pod가 통과하기 위해 컨테이너에 필요한 설정에 포함되는 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`privileged: true`"
+      },
+      {
+        "label": "B",
+        "text": "`allowPrivilegeEscalation: false`"
+      },
+      {
+        "label": "C",
+        "text": "`capabilities.add: [\"SYS_ADMIN\", \"NET_ADMIN\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`hostNetwork: true`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`restricted`는 권한 상승 금지, 모든 capability 제거(`NET_BIND_SERVICE`만 추가 허용), 비root 실행, `RuntimeDefault` 또는 `Localhost` seccomp 프로파일을 요구합니다. 특권 모드, 호스트 네트워크, `SYS_ADMIN` 추가는 모두 금지됩니다."
+  },
+  {
+    "number": 3,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "Secret을 etcd에 암호화해 저장하려면 API 서버에 무엇을 지정합니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--encryption-provider-config` 파일"
+      },
+      {
+        "label": "B",
+        "text": "`--audit-policy-file` 파일"
+      },
+      {
+        "label": "C",
+        "text": "`--etcd-cafile` 인증서"
+      },
+      {
+        "label": "D",
+        "text": "모든 Secret 매니페스트에서 `data` 대신 `stringData` 필드 사용"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`EncryptionConfiguration`을 작성해 `--encryption-provider-config`로 지정하면 API 서버가 저장 전에 암호화합니다. 감사 정책은 기록용이고 etcd CA는 전송 구간 인증용입니다. `stringData`는 평문 입력 편의 필드라 암호화와 무관합니다."
+  },
+  {
+    "number": 4,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "저장 시 암호화를 새로 켠 뒤, 기존에 있던 Secret도 암호화되게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl rollout restart deployment -A`"
+      },
+      {
+        "label": "B",
+        "text": "`etcdctl snapshot save /opt/secrets.db`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl annotate secrets -A encryption.kubernetes.io/rewrite=true`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl get secrets -A -o json | kubectl replace -f -`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "암호화는 객체를 쓸 때 적용되므로 기존 Secret은 다시 써야 합니다. 모든 Secret을 읽어 그대로 replace하면 첫 번째 프로바이더로 암호화되어 저장됩니다. Pod 재시작이나 스냅샷은 저장된 데이터를 다시 쓰지 않습니다."
+  },
+  {
+    "number": 5,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "`EncryptionConfiguration`의 `providers` 목록에서 새로 쓰는 데이터를 암호화하는 데 사용되는 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "목록의 마지막 프로바이더"
+      },
+      {
+        "label": "B",
+        "text": "무작위로 선택된 프로바이더"
+      },
+      {
+        "label": "C",
+        "text": "키가 가장 긴 프로바이더"
+      },
+      {
+        "label": "D",
+        "text": "목록의 첫 번째 프로바이더"
+      }
+    ],
+    "answer": "D",
+    "explanation": "쓰기에는 첫 번째 프로바이더가 쓰이고, 읽기에는 저장 데이터와 맞는 프로바이더를 순서대로 시도합니다. 따라서 `identity`가 첫 번째면 평문으로 저장됩니다. 키 교체 시에는 새 키를 읽기용으로 먼저 배포한 뒤 맨 앞으로 옮깁니다."
+  },
+  {
+    "number": 6,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "신뢰할 수 없는 워크로드를 gVisor 같은 샌드박스 런타임으로 격리해 실행하려면 Pod에서 무엇을 지정합니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priorityClassName`"
+      },
+      {
+        "label": "B",
+        "text": "`runtimeClassName`"
+      },
+      {
+        "label": "C",
+        "text": "`schedulerName`"
+      },
+      {
+        "label": "D",
+        "text": "`serviceAccountName`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`RuntimeClass` 객체가 노드 런타임의 handler를 정의하고 Pod는 `spec.runtimeClassName`으로 선택합니다. 해당 handler는 노드의 containerd 같은 CRI에 미리 구성되어 있어야 합니다. 나머지 필드는 스케줄러, 우선순위, API 신원을 정합니다."
+  },
+  {
+    "number": 7,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "Istio 메시에서 네임스페이스 `bank`의 워크로드가 평문 트래픽을 받지 않고 상호 TLS만 받게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "모든 Service 타입을 `ExternalName`으로 변경"
+      },
+      {
+        "label": "B",
+        "text": "Ingress 리소스에 TLS Secret 지정"
+      },
+      {
+        "label": "C",
+        "text": "`PeerAuthentication`의 `mtls.mode: PERMISSIVE`"
+      },
+      {
+        "label": "D",
+        "text": "`PeerAuthentication`의 `mtls.mode: STRICT`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "`PeerAuthentication`의 `STRICT`는 사이드카 간 mTLS 트래픽만 허용합니다. `PERMISSIVE`는 평문도 함께 받는 전환기용 모드입니다. Ingress TLS는 외부에서 들어오는 구간만 보호하고, ExternalName은 암호화와 관계없는 DNS 별칭입니다."
+  },
+  {
+    "number": 8,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "Cilium을 CNI로 쓰는 클러스터에서 노드 간 Pod 트래픽을 애플리케이션 수정 없이 암호화하는 방법은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "모든 네임스페이스에 ingress 기본 거부 NetworkPolicy 적용"
+      },
+      {
+        "label": "B",
+        "text": "etcd의 저장 시 암호화를 켠다"
+      },
+      {
+        "label": "C",
+        "text": "Cilium의 투명 암호화(WireGuard 또는 IPsec) 활성화"
+      },
+      {
+        "label": "D",
+        "text": "kube-proxy를 IPVS 모드로 바꾼다"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Cilium은 WireGuard 또는 IPsec 기반 투명 암호화를 지원해 노드 간 Pod 트래픽을 커널에서 암호화합니다. NetworkPolicy는 허용 여부만 제어하고, etcd 암호화는 저장 데이터 대상이며, IPVS는 부하 분산 방식일 뿐입니다."
+  },
+  {
+    "number": 9,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "애플리케이션이 `/tmp`에만 쓰면 됩니다. 컨테이너 파일시스템 변조를 막는 적절한 구성은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true`와 `/tmp`용 `emptyDir`"
+      },
+      {
+        "label": "B",
+        "text": "`runAsUser: 0`과 `/tmp`용 `configMap`"
+      },
+      {
+        "label": "C",
+        "text": "`privileged: true`와 루트를 덮는 PVC"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyRootFilesystem: false`와 `/tmp`용 `hostPath`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "루트 파일시스템을 읽기 전용으로 만들고 쓰기가 필요한 경로만 `emptyDir`로 마운트하면 침입자가 바이너리를 바꾸거나 도구를 심기 어렵습니다. `hostPath`와 특권 모드는 호스트까지 위험하게 하고, configMap 볼륨은 쓸 수 없습니다."
+  },
+  {
+    "number": 10,
+    "domain": "마이크로서비스 취약점 최소화",
+    "prompt": "여러 팀이 한 클러스터를 네임스페이스로 나눠 씁니다. 팀 간 격리에 필요한 조합으로 가장 적절한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "CronJob, DaemonSet, PriorityClass"
+      },
+      {
+        "label": "B",
+        "text": "팀별 Service 이름 접두사와 문서화한 라벨 명명 규칙"
+      },
+      {
+        "label": "C",
+        "text": "RBAC, NetworkPolicy, ResourceQuota"
+      },
+      {
+        "label": "D",
+        "text": "네임스페이스 생성만으로 충분"
+      }
+    ],
+    "answer": "C",
+    "explanation": "네임스페이스 자체는 접근, 네트워크, 자원을 막지 않습니다. RBAC으로 API 권한을, NetworkPolicy로 트래픽을, ResourceQuota로 자원 사용을 각각 제한해야 합니다. 강한 격리가 필요하면 샌드박스 런타임이나 노드 분리, 별도 클러스터를 검토합니다."
+  },
+  {
+    "number": 11,
+    "domain": "공급망 보안",
+    "prompt": "이미지 `nginx:1.27`에서 심각도 HIGH와 CRITICAL 취약점만 확인하는 Trivy 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`trivy image --only HIGH+ nginx:1.27`"
+      },
+      {
+        "label": "B",
+        "text": "`trivy image --level HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy image --severity HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "D",
+        "text": "`trivy config --severity HIGH,CRITICAL nginx:1.27`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "`trivy image`는 이미지의 패키지 취약점을 검사하며 `--severity`로 보고할 등급을 고릅니다. `trivy config`는 매니페스트 같은 설정 파일의 오설정 검사용입니다. `--level`, `--only`는 Trivy의 옵션이 아닙니다."
+  },
+  {
+    "number": 12,
+    "domain": "공급망 보안",
+    "prompt": "배포 전에 Kubernetes 매니페스트의 보안 설정 위험을 정적 분석하는 데 쓰는 도구 조합은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco와 auditd 커널 감사 도구"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter와 KubeSec"
+      },
+      {
+        "label": "C",
+        "text": "etcdctl과 etcdutl"
+      },
+      {
+        "label": "D",
+        "text": "kubeadm과 crictl"
+      }
+    ],
+    "answer": "B",
+    "explanation": "KubeLinter와 KubeSec은 YAML을 읽어 특권 컨테이너, 비root 미설정, 리소스 제한 누락 같은 문제를 배포 전에 알려 줍니다. Falco와 auditd는 실행 중 행위를 감시하고, 나머지는 etcd와 클러스터·런타임 관리 도구입니다."
+  },
+  {
+    "number": 13,
+    "domain": "공급망 보안",
+    "prompt": "배포한 이미지가 나중에 같은 태그로 바뀌어도 검증한 내용 그대로 실행되게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "태그 대신 `image@sha256:...` 다이제스트로 지정"
+      },
+      {
+        "label": "B",
+        "text": "`imagePullPolicy: Always`와 `latest` 태그 사용"
+      },
+      {
+        "label": "C",
+        "text": "`imagePullPolicy: Never`로 설정"
+      },
+      {
+        "label": "D",
+        "text": "이미지 이름에 버전 라벨 어노테이션 추가"
+      }
+    ],
+    "answer": "A",
+    "explanation": "다이제스트는 이미지 내용의 해시라 바뀌지 않습니다. 태그는 같은 이름으로 다른 이미지를 가리키게 바꿀 수 있고, `Always`는 오히려 최신 내용을 다시 받습니다. `Never`는 노드에 있는 이미지만 쓰며 무결성을 보장하지 않습니다."
+  },
+  {
+    "number": 14,
+    "domain": "공급망 보안",
+    "prompt": "신뢰할 수 있는 레지스트리의 이미지만 허용하되 외부 웹훅 서버 없이 API 서버 안에서 CEL로 검증하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "LimitRange의 기본값"
+      },
+      {
+        "label": "B",
+        "text": "RBAC ClusterRole의 resourceNames"
+      },
+      {
+        "label": "C",
+        "text": "ValidatingAdmissionPolicy와 그 바인딩"
+      },
+      {
+        "label": "D",
+        "text": "레지스트리 호스트를 지정한 NetworkPolicy egress 규칙"
+      }
+    ],
+    "answer": "C",
+    "explanation": "`ValidatingAdmissionPolicy`는 CEL 식으로 객체를 검증하며 `ValidatingAdmissionPolicyBinding`으로 적용 범위를 정합니다. NetworkPolicy는 Pod 트래픽을, LimitRange는 자원을, RBAC은 API 권한을 다루므로 이미지 이름을 검사하지 않습니다."
+  },
+  {
+    "number": 15,
+    "domain": "공급망 보안",
+    "prompt": "ImagePolicyWebhook 어드미션 플러그인에서 웹훅 서버에 연결할 수 없을 때 이미지를 거부하게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`defaultAllow: false`"
+      },
+      {
+        "label": "B",
+        "text": "`defaultAllow: true`"
+      },
+      {
+        "label": "C",
+        "text": "`failurePolicy: Ignore`"
+      },
+      {
+        "label": "D",
+        "text": "`imagePullPolicy: Never`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`ImagePolicyWebhook` 설정의 `defaultAllow: false`는 백엔드 호출이 실패하면 거부(fail closed)합니다. 플러그인은 `--enable-admission-plugins`로 켜고 `--admission-control-config-file`로 설정 파일을 지정합니다. `failurePolicy`는 일반 어드미션 웹훅의 필드입니다."
+  },
+  {
+    "number": 16,
+    "domain": "공급망 보안",
+    "prompt": "이미지에 포함된 패키지와 구성 요소 목록을 문서화해 공급망을 추적하는 산출물은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "PDB (Pod 중단 예산)"
+      },
+      {
+        "label": "B",
+        "text": "CSR (노드와 사용자의 인증서 서명 요청)"
+      },
+      {
+        "label": "C",
+        "text": "CRD (사용자 정의 리소스 정의)"
+      },
+      {
+        "label": "D",
+        "text": "SBOM (소프트웨어 자재 명세서)"
+      }
+    ],
+    "answer": "D",
+    "explanation": "SBOM은 소프트웨어에 포함된 패키지, 버전, 라이선스 등의 목록입니다. 새 취약점이 공개되면 영향을 받는 이미지를 빠르게 찾을 수 있습니다. SPDX나 CycloneDX 형식을 쓰며 Kubernetes SIG의 `bom` 같은 도구로 생성합니다."
+  },
+  {
+    "number": 17,
+    "domain": "공급망 보안",
+    "prompt": "서명된 컨테이너 이미지를 공개 키로 검증하는 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`cosign sign --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl inspect --verify cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy verify --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "D",
+        "text": "`cosign verify --key cosign.pub registry.example/app:1.0`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "`cosign verify --key`는 이미지 서명을 공개 키로 확인합니다. `sign`은 개인 키로 서명하는 명령이고, Trivy는 취약점과 설정 검사 도구이며, `crictl inspect`에는 서명 검증 옵션이 없습니다. 배포 차단은 어드미션 정책으로 강제합니다."
+  },
+  {
+    "number": 18,
+    "domain": "공급망 보안",
+    "prompt": "공격 표면을 줄이기 위한 베이스 이미지 선택으로 가장 적절한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "SSH 서버를 함께 실행하는 이미지"
+      },
+      {
+        "label": "B",
+        "text": "쉘과 패키지 관리자가 없는 distroless 이미지"
+      },
+      {
+        "label": "C",
+        "text": "자주 쓰는 디버깅 도구를 미리 모두 설치한 전체 배포판 이미지"
+      },
+      {
+        "label": "D",
+        "text": "`latest` 태그의 범용 OS 이미지"
+      }
+    ],
+    "answer": "B",
+    "explanation": "distroless 같은 최소 이미지는 실행에 필요한 것만 담아 취약 패키지 수가 적고 침입 후 쓸 도구도 없습니다. 디버깅이 필요하면 임시 컨테이너(`kubectl debug`)를 씁니다. 도구, SSH 서버, 고정되지 않은 태그는 모두 위험을 늘립니다."
+  },
+  {
+    "number": 19,
+    "domain": "공급망 보안",
+    "prompt": "Dockerfile에서 빌드 중 사용한 비밀 토큰이 이미지 레이어에 남지 않게 하는 방법은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`COPY`한 토큰 파일을 그다음 `RUN` 단계에서 `rm`으로 삭제"
+      },
+      {
+        "label": "B",
+        "text": "BuildKit의 `RUN --mount=type=secret` 사용"
+      },
+      {
+        "label": "C",
+        "text": "`ENV`로 토큰을 설정하고 마지막에 `unset`"
+      },
+      {
+        "label": "D",
+        "text": "`ARG`로 전달하고 태그를 비공개로 지정"
+      }
+    ],
+    "answer": "B",
+    "explanation": "시크릿 마운트는 해당 `RUN` 동안만 파일을 제공하고 레이어에 저장하지 않습니다. `ENV`와 `ARG` 값은 이미지 메타데이터나 이력에서 보일 수 있고, 나중 레이어에서 삭제해도 앞 레이어에 파일이 남습니다."
+  },
+  {
+    "number": 20,
+    "domain": "공급망 보안",
+    "prompt": "`kubesec scan pod.yaml`의 결과로 얻는 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "보안 설정에 대한 점수와 개선 권고"
+      },
+      {
+        "label": "B",
+        "text": "이미지 OS 패키지의 CVE 목록"
+      },
+      {
+        "label": "C",
+        "text": "클러스터 노드의 CIS 벤치마크 결과"
+      },
+      {
+        "label": "D",
+        "text": "실행 중 컨테이너의 시스템 콜 기록"
+      }
+    ],
+    "answer": "A",
+    "explanation": "KubeSec은 매니페스트를 정적으로 분석해 위험 설정과 권장 설정을 점수와 함께 알려 줍니다. 이미지 CVE는 Trivy 같은 스캐너, 시스템 콜 감시는 Falco, 노드 CIS 점검은 kube-bench가 담당합니다."
+  },
+  {
+    "number": 21,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "컨테이너 안에서 셸이 실행되는 것 같은 의심 행위를 시스템 콜 수준에서 실시간 탐지하는 도구는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "kube-bench"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter"
+      },
+      {
+        "label": "C",
+        "text": "Trivy"
+      },
+      {
+        "label": "D",
+        "text": "Falco"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Falco는 커널 이벤트를 규칙과 비교해 컨테이너 안의 셸 실행, 민감 파일 접근 같은 행위를 경고합니다. kube-bench는 CIS 설정 점검, Trivy는 취약점 스캔, KubeLinter는 배포 전 매니페스트 검사라 실행 중 행위를 보지 않습니다."
+  },
+  {
+    "number": 22,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "배포판 기본 규칙 파일을 직접 고치지 않고 Falco 규칙을 추가·재정의하려면 어느 파일을 씁니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/falco/falco_rules.yaml`"
+      },
+      {
+        "label": "B",
+        "text": "`/etc/kubernetes/audit/policy.yaml`"
+      },
+      {
+        "label": "C",
+        "text": "`/var/log/falco/rules.log`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/falco/falco_rules.local.yaml`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "`falco_rules.local.yaml`은 사용자 규칙과 재정의를 두는 파일로 업그레이드해도 유지됩니다. `falco_rules.yaml`은 기본 규칙이라 덮어써질 수 있습니다. 나머지는 로그 경로와 Kubernetes 감사 정책 파일입니다."
+  },
+  {
+    "number": 23,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "감사 정책에서 Secret 요청의 본문(값)이 로그에 남지 않게 하면서 누가 접근했는지는 기록하려면 어떤 level을 씁니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`Metadata`"
+      },
+      {
+        "label": "B",
+        "text": "`Request`"
+      },
+      {
+        "label": "C",
+        "text": "`None`"
+      },
+      {
+        "label": "D",
+        "text": "`RequestResponse`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`Metadata`는 사용자, 시각, 리소스, 동사 같은 메타데이터만 기록합니다. `Request`는 요청 본문, `RequestResponse`는 응답 본문까지 남겨 Secret 값이 로그에 노출될 수 있습니다. `None`은 아예 기록하지 않습니다."
+  },
+  {
+    "number": 24,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "감사 정책의 `rules` 목록에서 한 요청에 여러 규칙이 일치하면 어떻게 적용됩니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "처음 일치한 규칙의 level"
+      },
+      {
+        "label": "B",
+        "text": "마지막으로 일치한 규칙의 level"
+      },
+      {
+        "label": "C",
+        "text": "일치한 규칙 중 가장 상세한 level"
+      },
+      {
+        "label": "D",
+        "text": "일치한 모든 규칙이 각각 로그를 남긴다"
+      }
+    ],
+    "answer": "A",
+    "explanation": "감사 정책은 위에서부터 평가해 처음 일치한 규칙 하나의 level을 적용합니다. 따라서 Secret처럼 특정 리소스를 다루는 구체적인 규칙을 앞에 두고, 마지막에 포괄 규칙을 둡니다. 순서가 바뀌면 의도한 규칙이 적용되지 않습니다."
+  },
+  {
+    "number": 25,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "kubeadm 클러스터의 API 서버에 `--audit-policy-file`과 `--audit-log-path`를 추가했는데 API 서버가 올라오지 않습니다. 가장 먼저 확인할 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "워커 노드의 kubelet 버전"
+      },
+      {
+        "label": "B",
+        "text": "정책 파일과 로그 경로의 `volumes`·`volumeMounts`"
+      },
+      {
+        "label": "C",
+        "text": "`kube-system`의 kube-proxy ConfigMap에 설정된 프록시 모드"
+      },
+      {
+        "label": "D",
+        "text": "CoreDNS의 Corefile 설정"
+      }
+    ],
+    "answer": "B",
+    "explanation": "API 서버는 컨테이너로 실행되므로 호스트의 정책 파일과 로그 디렉터리를 `hostPath`로 마운트해야 읽고 쓸 수 있습니다. 마운트가 없으면 파일을 찾지 못해 시작에 실패합니다. `crictl logs`나 `/var/log/pods`에서 오류를 확인합니다."
+  },
+  {
+    "number": 26,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "침해가 의심되는 Pod를 발견했습니다. 증거를 보존하면서 확산을 막는 첫 조치로 가장 적절한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "NetworkPolicy로 해당 Pod의 송수신 차단"
+      },
+      {
+        "label": "B",
+        "text": "Pod를 즉시 `--force --grace-period=0`으로 삭제"
+      },
+      {
+        "label": "C",
+        "text": "네임스페이스 전체를 삭제"
+      },
+      {
+        "label": "D",
+        "text": "이미지를 `latest`로 바꿔 재배포"
+      }
+    ],
+    "answer": "A",
+    "explanation": "라벨과 NetworkPolicy로 트래픽을 격리하면 프로세스와 파일시스템은 남아 조사할 수 있습니다. 삭제나 재배포는 메모리와 컨테이너 파일 증거를 없애고, 원인을 모른 채 같은 문제가 반복될 수 있습니다. 필요하면 노드를 cordon합니다."
+  },
+  {
+    "number": 27,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "런타임에 컨테이너 불변성(immutability)을 강화하는 설정 조합은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true`와 `privileged: false`"
+      },
+      {
+        "label": "B",
+        "text": "`privileged: true`와 호스트 루트를 여는 `hostPath` 볼륨 마운트"
+      },
+      {
+        "label": "C",
+        "text": "`imagePullPolicy: Always`와 `hostPID: true`"
+      },
+      {
+        "label": "D",
+        "text": "`stdin: true`와 `tty: true`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "루트 파일시스템을 읽기 전용으로 하고 특권을 주지 않으면 실행 중 파일 변조와 호스트 접근이 어려워집니다. 특권 모드, hostPath, hostPID는 반대로 호스트 영향 범위를 넓히며, `stdin`과 `tty`는 입출력 설정일 뿐입니다."
+  },
+  {
+    "number": 28,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "노드에서 의심 컨테이너의 ID를 찾아 상세 정보(이미지, PID 등)를 확인하는 명령 순서는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`etcdctl get` → `etcdctl del`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl images` → `crictl rmi <id>`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm token list` → `kubeadm reset`"
+      },
+      {
+        "label": "D",
+        "text": "`crictl ps` → `crictl inspect <id>`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "`crictl ps`로 노드의 컨테이너 ID를 찾고 `crictl inspect`로 이미지, 마운트, 프로세스 ID 등을 확인합니다. PID를 알면 `/proc/<pid>`에서 실행 정보를 조사할 수 있습니다. 나머지는 삭제나 클러스터 초기화 명령이라 증거를 훼손합니다."
+  },
+  {
+    "number": 29,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "Falco 규칙의 `condition`이 일치했을 때 어떤 정보를 어떤 형식으로 기록할지 정하는 항목은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priority`"
+      },
+      {
+        "label": "B",
+        "text": "`desc`"
+      },
+      {
+        "label": "C",
+        "text": "`output`"
+      },
+      {
+        "label": "D",
+        "text": "`tags`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "`output`은 `%proc.cmdline`, `%container.name` 같은 필드를 조합한 메시지 형식입니다. `desc`는 규칙 설명, `priority`는 심각도, `tags`는 분류용입니다. 시험에서는 출력 필드를 원하는 형식으로 바꾸는 작업이 나올 수 있어 필드 문법에 익숙해지면 좋습니다."
+  },
+  {
+    "number": 30,
+    "domain": "모니터링·로깅·런타임 보안",
+    "prompt": "공격자가 Pod에서 노드로 침투한 흔적을 조사합니다. 가장 큰 위험 신호인 Pod 설정은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`emptyDir` 볼륨을 쓰는 비root 컨테이너"
+      },
+      {
+        "label": "B",
+        "text": "`hostPath`로 `/`를 마운트한 특권 컨테이너"
+      },
+      {
+        "label": "C",
+        "text": "readiness probe가 있는 Deployment"
+      },
+      {
+        "label": "D",
+        "text": "CPU limit이 낮게 설정된 컨테이너"
+      }
+    ],
+    "answer": "B",
+    "explanation": "특권 컨테이너가 호스트 루트를 마운트하면 노드의 파일과 자격 증명에 접근해 사실상 노드를 장악할 수 있습니다. Pod Security Admission의 `baseline`만으로도 특권과 hostPath를 막을 수 있습니다. 다른 설정은 침투 경로가 아닙니다."
+  },
+  {
+    "number": 31,
+    "domain": "클러스터 설정",
+    "prompt": "네임스페이스의 모든 Pod에 대해 ingress와 egress를 기본 거부하는 NetworkPolicy의 핵심은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "모든 Pod를 선택하고 양방향에 빈 객체 규칙 `- {}`를 각각 추가"
+      },
+      {
+        "label": "B",
+        "text": "`action: Drop` 필드 지정"
+      },
+      {
+        "label": "C",
+        "text": "빈 `podSelector`와 두 `policyTypes`, 규칙 없음"
+      },
+      {
+        "label": "D",
+        "text": "`policyTypes`에 `Deny` 값 지정"
+      }
+    ],
+    "answer": "C",
+    "explanation": "빈 `podSelector`가 모든 Pod를 선택하고 `Ingress`, `Egress`를 지정한 뒤 허용 규칙을 두지 않으면 모두 차단됩니다. `- {}` 규칙은 반대로 전부 허용합니다. NetworkPolicy에는 `Deny` 타입이나 `action` 필드가 없습니다."
+  },
+  {
+    "number": 32,
+    "domain": "클러스터 설정",
+    "prompt": "클라우드 노드의 메타데이터 주소 `169.254.169.254`로 가는 Pod 트래픽을 막으면서 다른 외부 통신은 허용하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "ingress `ipBlock`의 `cidr`에 `169.254.169.254/32`"
+      },
+      {
+        "label": "B",
+        "text": "Service selector에서 메타데이터 라벨 제외"
+      },
+      {
+        "label": "C",
+        "text": "egress `ipBlock`의 `cidr`에 `169.254.169.254/32`"
+      },
+      {
+        "label": "D",
+        "text": "egress `ipBlock`의 `except`에 `169.254.169.254/32`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "NetworkPolicy는 허용 목록이므로 `cidr: 0.0.0.0/0`을 허용하면서 `except`로 메타데이터 주소를 빼야 합니다. 그 주소를 `cidr`에 적으면 오히려 그곳만 허용됩니다. ingress는 들어오는 트래픽이라 Pod가 보내는 요청을 막지 못합니다."
+  },
+  {
+    "number": 33,
+    "domain": "클러스터 설정",
+    "prompt": "CIS Kubernetes Benchmark 항목으로 노드 구성을 점검하는 도구는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco"
+      },
+      {
+        "label": "B",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "C",
+        "text": "kubesec"
+      },
+      {
+        "label": "D",
+        "text": "kube-bench"
+      }
+    ],
+    "answer": "D",
+    "explanation": "kube-bench는 컨트롤 플레인과 노드의 설정 파일, 프로세스 플래그, 권한을 CIS 벤치마크 항목과 비교해 PASS/FAIL과 조치 방법을 보여 줍니다. kubesec은 매니페스트 분석, Falco는 런타임 탐지, kube-proxy는 Service 트래픽 담당입니다."
+  },
+  {
+    "number": 34,
+    "domain": "클러스터 설정",
+    "prompt": "kubelet 설정 파일에서 인증되지 않은 요청을 거부하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`authorization.mode: AlwaysAllow` with `readOnlyPort: 0`"
+      },
+      {
+        "label": "B",
+        "text": "`serverTLSBootstrap: false`"
+      },
+      {
+        "label": "C",
+        "text": "`authentication.anonymous.enabled: false`"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyPort: 10255`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "`authentication.anonymous.enabled: false`는 익명 요청을 거부합니다. 인가 모드는 `Webhook`이 권장이며 `AlwaysAllow`는 위험합니다. 읽기 전용 포트를 열면 인증 없이 정보가 노출되므로 0으로 둡니다. 변경 후 kubelet을 재시작합니다."
+  },
+  {
+    "number": 35,
+    "domain": "클러스터 설정",
+    "prompt": "설치할 `kubectl` 바이너리가 변조되지 않았는지 확인하는 방법은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`chmod +x` 후 정상 실행되는지 확인"
+      },
+      {
+        "label": "B",
+        "text": "파일 크기와 수정 시각 확인"
+      },
+      {
+        "label": "C",
+        "text": "공식 `.sha256` 체크섬과 대조"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl version --client` 출력 확인"
+      }
+    ],
+    "answer": "C",
+    "explanation": "공식 배포처의 체크섬 파일과 `sha256sum --check`로 비교하면 내용이 바뀌었는지 알 수 있습니다. 버전 문자열, 크기, 시각, 실행 여부는 조작된 바이너리도 흉내 낼 수 있어 무결성 증거가 되지 않습니다."
+  },
+  {
+    "number": 36,
+    "domain": "클러스터 설정",
+    "prompt": "Ingress `web`에 HTTPS를 적용할 때 `spec.tls`에 필요한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`hosts`와 TLS Secret의 `secretName`"
+      },
+      {
+        "label": "B",
+        "text": "PEM 인증서와 개인 키 문자열 직접 입력"
+      },
+      {
+        "label": "C",
+        "text": "`hosts`와 인증서가 든 ConfigMap 이름"
+      },
+      {
+        "label": "D",
+        "text": "백엔드 Service의 `type: NodePort`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`spec.tls[]`에는 적용할 호스트와 같은 네임스페이스의 TLS Secret 이름을 지정합니다. Secret은 `tls.crt`와 `tls.key`를 담으며 `kubectl create secret tls`로 만듭니다. 인증서를 매니페스트에 직접 넣거나 ConfigMap을 참조하는 필드는 없습니다."
+  },
+  {
+    "number": 37,
+    "domain": "클러스터 설정",
+    "prompt": "kube-bench가 etcd 데이터 디렉터리의 소유권 항목을 FAIL로 보고합니다. 일반적으로 맞는 조치는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`chown nobody:nogroup /var/lib/etcd`"
+      },
+      {
+        "label": "B",
+        "text": "`rm -rf /var/lib/etcd`"
+      },
+      {
+        "label": "C",
+        "text": "`chown etcd:etcd /var/lib/etcd`"
+      },
+      {
+        "label": "D",
+        "text": "`chmod 777 /var/lib/etcd`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "CIS 벤치마크는 etcd 데이터 디렉터리 소유자를 `etcd:etcd`로, 권한은 700 이하로 권장합니다. 권한을 넓히면 누구나 클러스터 데이터를 읽을 수 있고, 디렉터리를 삭제하면 클러스터 상태가 사라집니다. 조치 후 kube-bench를 다시 실행합니다."
+  },
+  {
+    "number": 38,
+    "domain": "클러스터 설정",
+    "prompt": "기본 거부 상태에서 `app=frontend` Pod만 `app=api` Pod의 8080 포트에 접속하게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`frontend`를 선택하고 ingress `from`에 api와 8080"
+      },
+      {
+        "label": "B",
+        "text": "`api`를 선택하고 ingress `from`에 frontend와 8080"
+      },
+      {
+        "label": "C",
+        "text": "두 Pod를 같은 ServiceAccount로 실행"
+      },
+      {
+        "label": "D",
+        "text": "`api`를 선택하고 egress `to`에 frontend와 8080"
+      }
+    ],
+    "answer": "B",
+    "explanation": "수신 측 Pod를 `podSelector`로 선택하고 ingress 규칙의 `from`에 허용할 Pod와 `ports`를 적습니다. 방향을 반대로 하면 엉뚱한 Pod의 규칙이 됩니다. ServiceAccount는 API 신원이며 NetworkPolicy의 트래픽 판단과 무관합니다."
+  },
+  {
+    "number": 39,
+    "domain": "클러스터 하드닝",
+    "prompt": "RBAC 최소 권한 원칙을 가장 심하게 위반하는 규칙은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`resources: [\"configmaps\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "B",
+        "text": "`resources: [\"pods/log\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "C",
+        "text": "`resources: [\"*\"]`, `verbs: [\"*\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`resources: [\"pods\"]`, `verbs: [\"get\",\"list\"]`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "와일드카드는 현재와 앞으로 추가되는 모든 리소스에 모든 동작을 허용합니다. 필요한 리소스와 동사만 명시해야 합니다. 특히 `escalate`, `bind`, `impersonate`와 Secret 조회 권한은 권한 상승으로 이어질 수 있어 주의합니다."
+  },
+  {
+    "number": 40,
+    "domain": "클러스터 하드닝",
+    "prompt": "API 서버에서 익명 요청을 끄는 플래그는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--insecure-port=0`"
+      },
+      {
+        "label": "B",
+        "text": "`--authorization-mode=AlwaysAllow`"
+      },
+      {
+        "label": "C",
+        "text": "`--enable-anonymous=false`"
+      },
+      {
+        "label": "D",
+        "text": "`--anonymous-auth=false`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "`--anonymous-auth=false`는 인증 정보 없는 요청을 익명 사용자로 처리하지 않습니다. 헬스 체크가 익명 접근에 의존하는지 확인해야 합니다. `AlwaysAllow`는 모든 요청을 허용해 위험하고, 나머지는 현재 없는 플래그입니다."
+  },
+  {
+    "number": 41,
+    "domain": "클러스터 하드닝",
+    "prompt": "kubelet이 자기 노드 객체와 그 노드에 바인딩된 Pod만 수정할 수 있게 제한하는 어드미션 플러그인은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`AlwaysPullImages`"
+      },
+      {
+        "label": "B",
+        "text": "`LimitRanger`"
+      },
+      {
+        "label": "C",
+        "text": "`NodeRestriction`"
+      },
+      {
+        "label": "D",
+        "text": "`NamespaceLifecycle`"
+      }
+    ],
+    "answer": "C",
+    "explanation": "`NodeRestriction`은 kubelet 자격 증명이 다른 노드나 Pod의 객체를 바꾸지 못하게 합니다. 보통 `--authorization-mode=Node,RBAC`와 함께 씁니다. 나머지는 네임스페이스 수명, 기본 자원 값, 이미지 pull 강제를 담당합니다."
+  },
+  {
+    "number": 42,
+    "domain": "클러스터 하드닝",
+    "prompt": "`default` ServiceAccount의 토큰이 새 Pod에 자동 마운트되지 않게 네임스페이스 단위로 설정하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "네임스페이스에 ResourceQuota 추가"
+      },
+      {
+        "label": "B",
+        "text": "ClusterRoleBinding으로 `view` 부여"
+      },
+      {
+        "label": "C",
+        "text": "네임스페이스의 `default` ServiceAccount를 삭제한 상태로 유지"
+      },
+      {
+        "label": "D",
+        "text": "ServiceAccount에 `automountServiceAccountToken: false`"
+      }
+    ],
+    "answer": "D",
+    "explanation": "ServiceAccount에 설정하면 그 계정을 쓰는 새 Pod에 토큰이 마운트되지 않습니다. Pod spec의 설정이 우선합니다. `default`는 삭제해도 컨트롤러가 다시 만들며, ResourceQuota나 권한 부여는 마운트 여부와 관계가 없습니다."
+  },
+  {
+    "number": 43,
+    "domain": "클러스터 하드닝",
+    "prompt": "사용자에게 부여된 모든 권한을 네임스페이스 `prod` 기준으로 나열하는 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl describe user dev1 -n prod`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl auth can-i --list --as=dev1 -n prod`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get permissions --user=dev1 -n prod`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl auth list dev1 -n prod`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`kubectl auth can-i --list`는 지정 주체가 네임스페이스에서 할 수 있는 동작 목록을 보여 주며 `--as`로 다른 사용자를 가장합니다. `auth list`나 `permissions` 리소스는 없고 Kubernetes에는 조회할 User 객체가 없습니다."
+  },
+  {
+    "number": 44,
+    "domain": "클러스터 하드닝",
+    "prompt": "API 서버에 대한 네트워크 접근을 제한하는 방법으로 가장 적절한 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "API 서버를 NodePort Service로 추가 노출"
+      },
+      {
+        "label": "B",
+        "text": "`--anonymous-auth=true`로 설정"
+      },
+      {
+        "label": "C",
+        "text": "방화벽이나 보안 그룹으로 6443 접근 출처를 제한"
+      },
+      {
+        "label": "D",
+        "text": "모든 사용자에게 `cluster-admin`을 주고 감사"
+      }
+    ],
+    "answer": "C",
+    "explanation": "API 서버 포트(기본 6443)는 관리 네트워크와 노드 등 필요한 출처만 접근하도록 방화벽에서 제한합니다. 추가 노출, 익명 허용, 과도한 권한은 모두 공격 표면을 넓힙니다. 인증·인가는 네트워크 제한과 함께 유지합니다."
+  },
+  {
+    "number": 45,
+    "domain": "클러스터 하드닝",
+    "prompt": "쿠버네티스에서 보안 취약점(CVE)이 공개되었습니다. 클러스터 하드닝 관점의 올바른 대응은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "수정된 패치 버전으로 지원 절차에 따라 업그레이드"
+      },
+      {
+        "label": "B",
+        "text": "클러스터의 모든 NetworkPolicy를 삭제한 다음 하나씩 다시 적용"
+      },
+      {
+        "label": "C",
+        "text": "API 서버 로그를 삭제해 흔적 제거"
+      },
+      {
+        "label": "D",
+        "text": "etcd 스냅샷을 복원해 이전 상태로 복귀"
+      }
+    ],
+    "answer": "A",
+    "explanation": "취약점은 수정 사항이 포함된 패치 릴리스로 올려야 해소됩니다. kubeadm 클러스터는 컨트롤 플레인부터 `kubeadm upgrade`로 올린 뒤 노드를 차례로 올립니다. 정책 재적용이나 스냅샷 복원은 취약한 바이너리를 바꾸지 않습니다."
+  },
+  {
+    "number": 46,
+    "domain": "시스템 하드닝",
+    "prompt": "노드에서 열려 있는 TCP 수신 포트와 해당 프로세스를 확인하는 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`ss -a --routes`"
+      },
+      {
+        "label": "B",
+        "text": "`ss -tlnp`"
+      },
+      {
+        "label": "C",
+        "text": "`lsmod -t`"
+      },
+      {
+        "label": "D",
+        "text": "`ps -aux --ports`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`ss -tlnp`는 TCP 수신 소켓을 포트 번호와 프로세스 정보로 보여 줍니다. 불필요한 포트를 찾아 서비스를 중지해 공격 표면을 줄입니다. `lsmod`는 커널 모듈 목록이고, 나머지 두 형식은 포트 목록을 얻는 옵션이 아닙니다."
+  },
+  {
+    "number": 47,
+    "domain": "시스템 하드닝",
+    "prompt": "노드에서 필요 없는 서비스 `snapd`를 지금 중지하고 재부팅 후에도 실행되지 않게 하려면?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`systemctl disable --now snapd`"
+      },
+      {
+        "label": "B",
+        "text": "`systemctl reload snapd`"
+      },
+      {
+        "label": "C",
+        "text": "`systemctl daemon-reload snapd`"
+      },
+      {
+        "label": "D",
+        "text": "`systemctl stop snapd`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`disable --now`는 부팅 시 자동 시작을 해제하고 즉시 중지합니다. `stop`만 하면 재부팅 후 다시 시작될 수 있습니다. `reload`와 `daemon-reload`는 설정을 다시 읽을 뿐 서비스를 끄지 않습니다. 소켓 활성화가 있으면 함께 비활성화합니다."
+  },
+  {
+    "number": 48,
+    "domain": "시스템 하드닝",
+    "prompt": "컨테이너 런타임의 기본 seccomp 프로파일을 Pod에 적용하는 설정은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile.type: Unconfined` only"
+      },
+      {
+        "label": "B",
+        "text": "`seccompProfile.type: RuntimeDefault`"
+      },
+      {
+        "label": "C",
+        "text": "`procMount: Unmasked`"
+      },
+      {
+        "label": "D",
+        "text": "`seccompProfile.type: Unconfined`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`securityContext.seccompProfile.type: RuntimeDefault`는 런타임이 제공하는 기본 시스템 콜 필터를 적용합니다. `Unconfined`는 필터를 끄는 값이고 `Unmasked`는 `/proc` 가림을 해제해 오히려 완화합니다. 사용자 정의 프로파일은 `Localhost`를 씁니다."
+  },
+  {
+    "number": 49,
+    "domain": "시스템 하드닝",
+    "prompt": "`Localhost` 타입 seccomp 프로파일의 `localhostProfile` 경로는 기본적으로 어디를 기준으로 합니까?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/kubernetes/manifests`"
+      },
+      {
+        "label": "B",
+        "text": "`/var/lib/kubelet/seccomp`"
+      },
+      {
+        "label": "C",
+        "text": "`/opt/cni/seccomp`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/apparmor.d`"
+      }
+    ],
+    "answer": "B",
+    "explanation": "`localhostProfile`은 kubelet 루트 디렉터리 아래 `seccomp` 디렉터리 기준의 상대 경로이며 기본값은 `/var/lib/kubelet/seccomp`입니다. 프로파일 파일은 Pod가 배치될 노드에 있어야 합니다. `/etc/apparmor.d`는 AppArmor 프로파일 위치입니다."
+  },
+  {
+    "number": 50,
+    "domain": "시스템 하드닝",
+    "prompt": "노드에 로드한 AppArmor 프로파일 `k8s-deny-write`를 컨테이너에 적용하는 올바른 설정은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile`의 `type: Localhost`와 `localhostProfile`"
+      },
+      {
+        "label": "B",
+        "text": "`seccompProfile`의 `localhostProfile`에 AppArmor 프로파일 이름을 지정"
+      },
+      {
+        "label": "C",
+        "text": "`appArmorProfile`의 `type: RuntimeDefault`만 지정"
+      },
+      {
+        "label": "D",
+        "text": "Pod 라벨 `apparmor=k8s-deny-write`"
+      }
+    ],
+    "answer": "A",
+    "explanation": "`securityContext.appArmorProfile`에 `type: Localhost`, `localhostProfile: k8s-deny-write`를 지정합니다. 프로파일은 Pod가 실행될 노드에 `apparmor_parser` 등으로 미리 로드해야 합니다. `RuntimeDefault`는 런타임 기본값이고 라벨은 적용에 관여하지 않습니다."
+  }
+]

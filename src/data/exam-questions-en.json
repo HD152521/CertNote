@@ -1522,6 +1522,3456 @@
     ],
     "explanation": "AWS documentation explains that AWS is responsible for the security of the physical data centers, the network, and the Amazon Bedrock service itself, while the customer is responsible for preventing application-level vulnerabilities such as prompt injection. The statement that input validation is unnecessary is the opposite of the documentation's recommendation. Physical security and hardware are AWS's area of responsibility. The statement that the model provider is solely responsible for injection defense does not exist in the shared responsibility model."
   },
+  "exam-cka-1": {
+    "domain": "Troubleshooting",
+    "prompt": "Worker node `node2` is `NotReady`. You connect to it over SSH to find the cause. What is the most appropriate first check?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl rollout status deploy -A`"
+      },
+      {
+        "label": "B",
+        "text": "`etcdctl endpoint health`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm init phase preflight`"
+      },
+      {
+        "label": "D",
+        "text": "`systemctl status kubelet`"
+      }
+    ],
+    "explanation": "The kubelet reports node status to the API server, so on a NotReady node you first check whether the kubelet service is running, then read its logs with `journalctl -u kubelet`. The other commands deal with rollouts, cluster initialization and etcd health, none of which is the first step here."
+  },
+  "exam-cka-2": {
+    "domain": "Troubleshooting",
+    "prompt": "On a control plane node, `kubectl` cannot connect to the API server. In a kubeadm cluster, which command shows the state of the API server container?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubeadm token list`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl get pods -n kube-system`"
+      },
+      {
+        "label": "C",
+        "text": "`crictl ps -a`"
+      },
+      {
+        "label": "D",
+        "text": "`systemctl status kube-apiserver`"
+      }
+    ],
+    "explanation": "In a kubeadm cluster the API server runs as a static Pod, not as a systemd service. When it is down kubectl cannot help, so you query the container runtime directly with `crictl ps -a` and then read the failure with `crictl logs`."
+  },
+  "exam-cka-3": {
+    "domain": "Troubleshooting",
+    "prompt": "Every newly created Pod stays `Pending`, and the Events section of `kubectl describe pod` is empty. What is the most likely cause?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "kube-scheduler is not running"
+      },
+      {
+        "label": "B",
+        "text": "kube-proxy has stopped on the target node"
+      },
+      {
+        "label": "C",
+        "text": "The Service selector does not match the Pod labels"
+      },
+      {
+        "label": "D",
+        "text": "The container image name has a typo"
+      }
+    ],
+    "explanation": "A running scheduler records a FailedScheduling event when it cannot place a Pod. No events at all means nothing is processing the Pod, so check the scheduler Pod in `kube-system` and its manifest in `/etc/kubernetes/manifests`. An image typo only shows up after scheduling."
+  },
+  "exam-cka-4": {
+    "domain": "Troubleshooting",
+    "prompt": "Pod `web` is in `CrashLoopBackOff`. Which command shows the logs of the previously terminated container?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl logs web --since=1s`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl logs web --follow`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl describe logs web`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl logs web --previous`"
+      }
+    ],
+    "explanation": "`--previous` (`-p`) prints the logs of the container instance that terminated before the restart. During a crash loop the current container may have logged nothing yet, so the previous logs are what reveal the cause. `--follow` only streams the current logs."
+  },
+  "exam-cka-5": {
+    "domain": "Troubleshooting",
+    "prompt": "Pod `app` shows `ImagePullBackOff`. Which command is best for finding the exact reason for the failure?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl top pod app`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl describe pod app`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl logs app --previous`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl exec app -- env`"
+      }
+    ],
+    "explanation": "When the image cannot be pulled the container never starts, so there are no logs and nothing to exec into. The Events section of `describe` carries the kubelet error, such as a wrong image name, a missing tag or registry authentication failure. `top` only reports resource usage."
+  },
+  "exam-cka-6": {
+    "domain": "Troubleshooting",
+    "prompt": "Requests to Service `web` fail. `kubectl get endpointslices -l kubernetes.io/service-name=web` shows no endpoint addresses. What should you check first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The free disk space in the etcd data directory"
+      },
+      {
+        "label": "B",
+        "text": "The Service selector against the Pod labels and readiness"
+      },
+      {
+        "label": "C",
+        "text": "The default StorageClass setting of the cluster"
+      },
+      {
+        "label": "D",
+        "text": "The user certificate in the current kubeconfig context"
+      }
+    ],
+    "explanation": "For a Service with a selector, the EndpointSlices are populated from Pods whose labels match, and Pods that are not Ready receive no traffic. With no addresses, check for a selector typo, a label mismatch, a failing readiness probe, or Pods deployed in a different namespace."
+  },
+  "exam-cka-7": {
+    "domain": "Troubleshooting",
+    "prompt": "Service names fail to resolve from every Pod in the cluster, but connecting directly to a ClusterIP works. What should you check first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The replica count and rollout status of the Deployment that reported the failure"
+      },
+      {
+        "label": "B",
+        "text": "The reclaim policy of the PersistentVolumes"
+      },
+      {
+        "label": "C",
+        "text": "ResourceQuota usage and LimitRange objects in every namespace"
+      },
+      {
+        "label": "D",
+        "text": "The CoreDNS Pods and the `kube-dns` Service in `kube-system`"
+      }
+    ],
+    "explanation": "If IP access works and only name resolution fails, the problem is DNS rather than the network path. Check the CoreDNS Pods and logs and the endpoints of the `kube-dns` Service, then run `nslookup kubernetes.default` from a test Pod and inspect its `/etc/resolv.conf`."
+  },
+  "exam-cka-8": {
+    "domain": "Troubleshooting",
+    "prompt": "You need to investigate inside Pod `api` (container `api`), which runs a distroless image with no shell. Which approach does not recreate the Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl attach -it api --image=busybox`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl exec -it api -- /bin/sh`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl run api --image=busybox -it -- sh`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl debug -it api --image=busybox --target=api`"
+      }
+    ],
+    "explanation": "`kubectl debug` adds an ephemeral container to the running Pod, and `--target` lets it see the target container process namespace when the runtime supports it. A distroless image has no `/bin/sh`, and `attach` has no `--image` option."
+  },
+  "exam-cka-9": {
+    "domain": "Troubleshooting",
+    "prompt": "A node reports the `MemoryPressure` condition as `True` and some Pods were `Evicted`. Which Pod is most likely to be evicted first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A static Pod with system-node-critical priority"
+      },
+      {
+        "label": "B",
+        "text": "A BestEffort Pod with no requests or limits"
+      },
+      {
+        "label": "C",
+        "text": "A Burstable Pod that is using less than it requests"
+      },
+      {
+        "label": "D",
+        "text": "A Guaranteed Pod whose requests equal its limits"
+      }
+    ],
+    "explanation": "Under resource pressure the kubelet ranks Pods by whether usage exceeds requests, then by Pod priority, then by usage relative to requests. A BestEffort Pod has no requests, so any usage exceeds them and it tends to be evicted first."
+  },
+  "exam-cka-10": {
+    "domain": "Troubleshooting",
+    "prompt": "In a kubeadm cluster you need to fix a control plane static Pod manifest. Where is it by default?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/kubernetes/manifests`"
+      },
+      {
+        "label": "B",
+        "text": "`/var/lib/kubelet/manifests.d`"
+      },
+      {
+        "label": "C",
+        "text": "`/etc/kubernetes/pki`"
+      },
+      {
+        "label": "D",
+        "text": "`/opt/cni/bin`"
+      }
+    ],
+    "explanation": "kubeadm places the API server, controller manager, scheduler and etcd manifests in `/etc/kubernetes/manifests`. The kubelet watches this directory and recreates the Pod when a file changes. `pki` holds certificates and `/opt/cni/bin` holds CNI plugins."
+  },
+  "exam-cka-11": {
+    "domain": "Troubleshooting",
+    "prompt": "You scaled a Deployment from 3 to 5 replicas, but no new Pods appear and its `status` is not updated. Which component do you suspect first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "metrics-server"
+      },
+      {
+        "label": "B",
+        "text": "kube-controller-manager"
+      },
+      {
+        "label": "C",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "D",
+        "text": "CoreDNS"
+      }
+    ],
+    "explanation": "The controllers that reconcile Deployments and ReplicaSets run inside kube-controller-manager. When objects are stored but nothing reconciles them, check that component and its logs. kube-proxy handles Service traffic and metrics-server only collects usage."
+  },
+  "exam-cka-12": {
+    "domain": "Troubleshooting",
+    "prompt": "Pod `shop` has several containers. How do you view only the logs of the `proxy` container?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl logs shop --selector=proxy`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl logs proxy -p shop`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get logs shop/proxy`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl logs shop -c proxy`"
+      }
+    ],
+    "explanation": "In a multi-container Pod you choose the container with `-c` (`--container`); `--all-containers=true` returns all of them. `-p` means the previous instance, and `--selector` filters Pods by label rather than choosing a container."
+  },
+  "exam-cka-13": {
+    "domain": "Troubleshooting",
+    "prompt": "You want to scan recent problems in namespace `prod` in chronological order. Which command is most appropriate?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl describe namespace prod --events --sort-by=time`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl get events -n prod --sort-by=.metadata.creationTimestamp`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl top events -n prod --sort-by=time`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl logs -n prod --all-namespaces --sort-by=.metadata.creationTimestamp`"
+      }
+    ],
+    "explanation": "Event objects record scheduling failures, image pull errors, probe failures and more. `get events` with `--sort-by` orders them by creation time. Events are retained only for a short period, so look soon after the problem occurs."
+  },
+  "exam-cka-14": {
+    "domain": "Troubleshooting",
+    "prompt": "`kubectl top nodes` fails because the Metrics API is not available. What is required?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Switch kube-proxy on every node to IPVS mode"
+      },
+      {
+        "label": "B",
+        "text": "Add a readiness probe to every Pod"
+      },
+      {
+        "label": "C",
+        "text": "Install a Metrics API provider such as metrics-server"
+      },
+      {
+        "label": "D",
+        "text": "Give the API server an audit policy file and an audit log path"
+      }
+    ],
+    "explanation": "`kubectl top` queries the `metrics.k8s.io` API, which is not built in. metrics-server collects CPU and memory usage from the kubelets and serves it. If it is installed and still failing, check its Pod logs and the APIService status."
+  },
+  "exam-cka-15": {
+    "domain": "Troubleshooting",
+    "prompt": "After maintenance, no new Pods are placed on `node3`. Its status is `Ready,SchedulingDisabled`. Which command fixes this?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl uncordon node3`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl drain node3 --force`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl taint nodes node3 ready=true:NoSchedule`"
+      },
+      {
+        "label": "D",
+        "text": "`kubeadm reset`"
+      }
+    ],
+    "explanation": "`cordon` and `drain` mark the node unschedulable, and it accepts Pods again only after `uncordon`. Draining again or adding a NoSchedule taint blocks placement further, and `kubeadm reset` removes the node configuration."
+  },
+  "exam-cka-16": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "Which component stores the state of all cluster objects?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "B",
+        "text": "kubelet"
+      },
+      {
+        "label": "C",
+        "text": "kube-scheduler"
+      },
+      {
+        "label": "D",
+        "text": "etcd"
+      }
+    ],
+    "explanation": "etcd is the consistent key-value store that holds every Kubernetes API object, and only the API server talks to it directly. The scheduler assigns Pods to nodes, the kubelet runs containers and kube-proxy maintains Service rules. Backing up etcd therefore backs up cluster state."
+  },
+  "exam-cka-17": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "When initializing a control plane with kubeadm, which option sets the Pod network range to match the CNI plugin you chose?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--control-plane-endpoint`"
+      },
+      {
+        "label": "B",
+        "text": "`--apiserver-advertise-address`"
+      },
+      {
+        "label": "C",
+        "text": "`--service-cidr`"
+      },
+      {
+        "label": "D",
+        "text": "`--pod-network-cidr`"
+      }
+    ],
+    "explanation": "`kubeadm init --pod-network-cidr` defines the Pod IP range and must agree with the CNI plugin configuration. `--service-cidr` sets the virtual IP range for Services, `--apiserver-advertise-address` the address the API server announces, and `--control-plane-endpoint` the shared HA endpoint."
+  },
+  "exam-cka-18": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You want to add a worker node, but the join command printed by `kubeadm init` is lost and the token has expired. What do you run on the control plane?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubeadm init phase upload-certs --upload-certs`"
+      },
+      {
+        "label": "B",
+        "text": "`kubeadm join --discovery-token-new`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm token create --print-join-command`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl create token default --print-join-command`"
+      }
+    ],
+    "explanation": "`kubeadm token create --print-join-command` creates a new bootstrap token and prints the complete join command including the CA certificate hash. Tokens expire after 24 hours by default. `kubectl create token` is unrelated: it issues ServiceAccount tokens."
+  },
+  "exam-cka-19": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You are upgrading a kubeadm cluster by one minor version. After upgrading the kubeadm package on the first control plane node, what is the correct order?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`upgrade plan` → `upgrade apply` → drain → kubelet/kubectl → uncordon"
+      },
+      {
+        "label": "B",
+        "text": "drain → kubelet/kubectl → `upgrade apply` → `upgrade plan` → uncordon"
+      },
+      {
+        "label": "C",
+        "text": "`upgrade node` → `kubeadm init` → drain → uncordon → kubelet/kubectl"
+      },
+      {
+        "label": "D",
+        "text": "kubelet/kubectl → uncordon → drain → `upgrade plan` → `upgrade apply`"
+      }
+    ],
+    "explanation": "The documented procedure upgrades kubeadm first, checks with `kubeadm upgrade plan`, then upgrades the control plane with `kubeadm upgrade apply`. You then drain the node, upgrade kubelet and kubectl, restart the kubelet and uncordon. Other nodes use `upgrade node` instead of `upgrade apply`."
+  },
+  "exam-cka-20": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You need to drain a node that runs DaemonSet Pods. Which option keeps `kubectl drain` from aborting because of them?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--delete-emptydir-data`"
+      },
+      {
+        "label": "B",
+        "text": "`--disable-eviction`"
+      },
+      {
+        "label": "C",
+        "text": "`--skip-wait-for-delete-timeout`"
+      },
+      {
+        "label": "D",
+        "text": "`--ignore-daemonsets`"
+      }
+    ],
+    "explanation": "The DaemonSet controller keeps its Pods even on unschedulable nodes, so drain refuses to continue by default. `--ignore-daemonsets` leaves those Pods and evicts the rest. `--delete-emptydir-data` is a separate flag for Pods that use emptyDir data."
+  },
+  "exam-cka-21": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You want to restore the etcd snapshot `/opt/snap.db` into a new data directory. Which command is currently recommended?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`etcdutl snapshot restore /opt/snap.db --data-dir /var/lib/etcd-new`"
+      },
+      {
+        "label": "B",
+        "text": "`etcdctl snapshot save /opt/snap.db --data-dir /var/lib/etcd-new`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm etcd snapshot restore /opt/snap.db --data-dir /var/lib/etcd-new`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl apply -f /opt/snap.db --data-dir /var/lib/etcd-new`"
+      }
+    ],
+    "explanation": "Snapshots are restored with the offline tool `etcdutl snapshot restore`. Afterwards you point the data volume of the etcd static Pod manifest at the new directory. `snapshot save` creates backups, and kubeadm has no etcd restore command."
+  },
+  "exam-cka-22": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You want to grant user `jane` permission to view Pods only in namespace `dev`. Which setup gives the least privilege?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A ClusterRole for viewing Pods, bound to `jane` with a ClusterRoleBinding"
+      },
+      {
+        "label": "B",
+        "text": "Bind `edit` to the `default` ServiceAccount in `dev`"
+      },
+      {
+        "label": "C",
+        "text": "Bind the `cluster-admin` ClusterRole to `jane` with a RoleBinding"
+      },
+      {
+        "label": "D",
+        "text": "A Role with get, list, watch and a RoleBinding in `dev`"
+      }
+    ],
+    "explanation": "A Role is namespaced and a RoleBinding attaches it to the user. A ClusterRoleBinding would grant access in every namespace, and binding to a ServiceAccount does nothing for user `jane`. Verify with `kubectl auth can-i list pods --as=jane -n dev`."
+  },
+  "exam-cka-23": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "Which command checks whether ServiceAccount `ci` in namespace `build` can create Deployments?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl get rolebinding ci --can=create/deployments -n build`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl auth can-i create deployments --serviceaccount=ci --namespace=build --check-subject`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl auth can-i create deployments --as=system:serviceaccount:build:ci -n build`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl auth check create deployments --user=build/ci -n build --subject-type=serviceaccount`"
+      }
+    ],
+    "explanation": "`kubectl auth can-i` with `--as` impersonates the subject and checks the permission. A ServiceAccount username has the form `system:serviceaccount:<namespace>:<name>`. The flags and subcommands in the other options do not exist."
+  },
+  "exam-cka-24": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "When building a highly available control plane with kubeadm, how is access to the multiple API servers arranged?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A load balancer address given as `--control-plane-endpoint`"
+      },
+      {
+        "label": "B",
+        "text": "Register a headless Service for the API servers in CoreDNS"
+      },
+      {
+        "label": "C",
+        "text": "Requests go to a single leader API server elected by the worker kubelets"
+      },
+      {
+        "label": "D",
+        "text": "First create a NodePort Service that selects the API server Pods"
+      }
+    ],
+    "explanation": "In an HA setup you give a stable address, such as a load balancer DNS name, as `--control-plane-endpoint`, and nodes and clients connect there. API servers run active-active; leader election applies to the scheduler and controller manager."
+  },
+  "exam-cka-25": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "How many member failures can a three-member etcd cluster tolerate while still accepting writes?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "1 member"
+      },
+      {
+        "label": "B",
+        "text": "0 members"
+      },
+      {
+        "label": "C",
+        "text": "3 members"
+      },
+      {
+        "label": "D",
+        "text": "2 members"
+      }
+    ],
+    "explanation": "etcd needs a majority (quorum) of members. With three members the quorum is two, so one failure is tolerated; with five the quorum is three and two failures are tolerated. Even sizes add no fault tolerance, so odd sizes are recommended."
+  },
+  "exam-cka-26": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You want to return the Helm release `redis` to revision 2, which was known to work. Which command does this?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`helm uninstall redis --revision 2`"
+      },
+      {
+        "label": "B",
+        "text": "`helm rollback redis 2`"
+      },
+      {
+        "label": "C",
+        "text": "`helm history redis 2`"
+      },
+      {
+        "label": "D",
+        "text": "`helm upgrade redis --revision 2`"
+      }
+    ],
+    "explanation": "`helm rollback <release> <revision>` restores the configuration of that revision and records the result as a new revision. `helm history` only lists revisions, and neither `upgrade` nor `uninstall` can revert with `--revision`."
+  },
+  "exam-cka-27": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "Which command builds the `kustomization.yaml` in directory `./overlays/prod` and applies it to the cluster?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`helm install -k ./overlays/prod`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl apply -k ./overlays/prod`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl apply -f ./overlays/prod/kustomization.yaml`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl kustomize apply ./overlays/prod`"
+      }
+    ],
+    "explanation": "The `-k` option builds the kustomization in the directory and applies the output. Passing the kustomization file with `-f` fails because it is build configuration, not a cluster resource. To preview the output use `kubectl kustomize ./overlays/prod`."
+  },
+  "exam-cka-28": {
+    "domain": "Cluster Architecture, Installation and Configuration",
+    "prompt": "You want to add a new API resource type so that `kubectl get backups` works. Which object do you need?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "CustomResourceDefinition"
+      },
+      {
+        "label": "B",
+        "text": "RuntimeClass"
+      },
+      {
+        "label": "C",
+        "text": "PodTemplate"
+      },
+      {
+        "label": "D",
+        "text": "ConfigMap"
+      }
+    ],
+    "explanation": "A CustomResourceDefinition (CRD) registers a new resource type and its schema with the API. To act on those objects you normally deploy a controller, the operator pattern. A ConfigMap holds configuration data and RuntimeClass selects a container runtime."
+  },
+  "exam-cka-29": {
+    "domain": "Services and Networking",
+    "prompt": "Expose Deployment `web` inside the cluster on port 80 while the container listens on 8080. Which command is correct?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl expose deploy web --port=8080 --target-port=80`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl create service web --port=80:8080 --type=Internal`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl expose deploy web --node-port=80 --container-port=8080`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl expose deploy web --port=80 --target-port=8080`"
+      }
+    ],
+    "explanation": "`--port` is the port the Service exposes and `--target-port` is the container port on the Pods. Without `--type` you get a ClusterIP Service. Swapping the values would forward to port 80 where nothing listens, and the last two commands use flags or types that do not exist."
+  },
+  "exam-cka-30": {
+    "domain": "Services and Networking",
+    "prompt": "A Pod in another namespace needs to reach Service `db` in namespace `data`. With the default cluster domain, what is the fully qualified DNS name?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`db.data.svc.cluster.local`"
+      },
+      {
+        "label": "B",
+        "text": "`data.db.svc.cluster.local`"
+      },
+      {
+        "label": "C",
+        "text": "`db.data.pod.cluster.local`"
+      },
+      {
+        "label": "D",
+        "text": "`db.svc.data.cluster.local`"
+      }
+    ],
+    "explanation": "A Service DNS name has the form `<service>.<namespace>.svc.<cluster-domain>`. Within the same namespace `db` is enough, and from another namespace `db.data` also resolves through the search domains."
+  },
+  "exam-cka-31": {
+    "domain": "Services and Networking",
+    "prompt": "In a cluster with no NetworkPolicy at all, what is the default behavior for Pod-to-Pod traffic?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Only traffic that goes through a Service ClusterIP is allowed"
+      },
+      {
+        "label": "B",
+        "text": "All ingress is denied and only egress is allowed"
+      },
+      {
+        "label": "C",
+        "text": "Traffic is allowed only between Pods of the same namespace"
+      },
+      {
+        "label": "D",
+        "text": "All ingress and egress is allowed"
+      }
+    ],
+    "explanation": "Pods are non-isolated by default, so all traffic is allowed. Once a NetworkPolicy selects a Pod it becomes isolated for that direction and only the listed traffic is allowed. Enforcement requires a CNI plugin that supports NetworkPolicy."
+  },
+  "exam-cka-32": {
+    "domain": "Services and Networking",
+    "prompt": "What happens when you apply this policy in namespace `shop`?\n\nkind: NetworkPolicy\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress",
+    "choices": [
+      {
+        "label": "A",
+        "text": "All ingress to every Pod in `shop` is blocked"
+      },
+      {
+        "label": "B",
+        "text": "The empty selector matches no Pods, so nothing changes"
+      },
+      {
+        "label": "C",
+        "text": "All egress from every Pod in `shop` is blocked"
+      },
+      {
+        "label": "D",
+        "text": "Ingress is blocked in every namespace of the cluster"
+      }
+    ],
+    "explanation": "An empty `podSelector` selects every Pod in the namespace. With type `Ingress` and no ingress rules, all inbound traffic is denied. Egress is unaffected, and because NetworkPolicy is namespaced, other namespaces are not touched."
+  },
+  "exam-cka-33": {
+    "domain": "Services and Networking",
+    "prompt": "In the Gateway API, which resource defines rules that send HTTP requests to backend Services by hostname and path?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Gateway"
+      },
+      {
+        "label": "B",
+        "text": "GatewayClass"
+      },
+      {
+        "label": "C",
+        "text": "HTTPRoute"
+      },
+      {
+        "label": "D",
+        "text": "ReferenceGrant"
+      }
+    ],
+    "explanation": "An HTTPRoute attaches to a Gateway through `parentRefs` and defines routing with `hostnames`, `matches` and `backendRefs`. GatewayClass names the implementation, Gateway defines listeners and ports, and ReferenceGrant permits cross-namespace references."
+  },
+  "exam-cka-34": {
+    "domain": "Services and Networking",
+    "prompt": "You created an Ingress resource, but it gets no address and routes no traffic. What is required for Ingress to work?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "An API server restarted with an Ingress feature gate"
+      },
+      {
+        "label": "B",
+        "text": "Backend Pods that all use hostNetwork"
+      },
+      {
+        "label": "C",
+        "text": "An Ingress controller running in the cluster"
+      },
+      {
+        "label": "D",
+        "text": "A backend Service that is of type ExternalName"
+      }
+    ],
+    "explanation": "An Ingress object only declares rules; a separately installed Ingress controller implements them. With several controllers you choose one through `spec.ingressClassName`. A ClusterIP backend is enough and no feature gate is needed."
+  },
+  "exam-cka-35": {
+    "domain": "Services and Networking",
+    "prompt": "What is the default port range for NodePort Services?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "8000-8999"
+      },
+      {
+        "label": "B",
+        "text": "30000-32767"
+      },
+      {
+        "label": "C",
+        "text": "20000-22767"
+      },
+      {
+        "label": "D",
+        "text": "1024-65535"
+      }
+    ],
+    "explanation": "By default NodePorts are allocated from 30000-32767, configurable with the API server flag `--service-node-port-range`. A manually set `nodePort` must fall inside this range. Traffic to that port on any node is forwarded to the Service."
+  },
+  "exam-cka-36": {
+    "domain": "Services and Networking",
+    "prompt": "Which per-node component maintains the rules that forward traffic for a Service virtual IP to backend Pods?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "cloud-controller-manager"
+      },
+      {
+        "label": "B",
+        "text": "CoreDNS"
+      },
+      {
+        "label": "C",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "D",
+        "text": "kube-scheduler"
+      }
+    ],
+    "explanation": "kube-proxy watches Services and EndpointSlices and programs forwarding rules using iptables, nftables or the deprecated IPVS mode. CoreDNS resolves names and the scheduler places Pods. Some CNI plugins can replace kube-proxy."
+  },
+  "exam-cka-37": {
+    "domain": "Services and Networking",
+    "prompt": "Which kind of Service gives each Pod of a StatefulSet its own DNS name?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A headless Service with `clusterIP: None`"
+      },
+      {
+        "label": "B",
+        "text": "A Service of `type: ExternalName` pointing to an external name"
+      },
+      {
+        "label": "C",
+        "text": "A Service configured with `sessionAffinity: ClientIP`"
+      },
+      {
+        "label": "D",
+        "text": "An externally exposed Service of `type: LoadBalancer`"
+      }
+    ],
+    "explanation": "With a headless Service referenced by the StatefulSet `serviceName`, each Pod gets `<pod>.<service>.<namespace>.svc.cluster.local`. A normal Service offers a single virtual IP, and ExternalName is just an alias for an external name."
+  },
+  "exam-cka-38": {
+    "domain": "Services and Networking",
+    "prompt": "You want CoreDNS to forward queries for `example.internal` to the corporate DNS server `10.0.0.53`. What do you edit?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The `--etcd-servers` value in the API server manifest"
+      },
+      {
+        "label": "B",
+        "text": "The conntrack settings in the kube-proxy ConfigMap"
+      },
+      {
+        "label": "C",
+        "text": "The Corefile in the `coredns` ConfigMap"
+      },
+      {
+        "label": "D",
+        "text": "The `kubernetes` Service in the `default` namespace"
+      }
+    ],
+    "explanation": "CoreDNS is configured by the Corefile, stored in the `coredns` ConfigMap in `kube-system` in a kubeadm cluster. Adding a server block for that domain with `forward . 10.0.0.53` forwards only that zone. The other settings have nothing to do with DNS forwarding."
+  },
+  "exam-cka-39": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "After changing the image of Deployment `api`, errors appear. Which command returns it to the previous revision?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl rollout status deploy/api`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl rollout undo deploy/api`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl rollout restart deploy/api`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl rollout resume deploy/api`"
+      }
+    ],
+    "explanation": "`rollout undo` restores the Pod template of the previous revision; use `--to-revision` for a specific one, listed by `rollout history`. `restart` recreates Pods from the current template, `resume` continues a paused rollout and `status` only reports progress."
+  },
+  "exam-cka-40": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "A GPU node has the taint `gpu=true:NoSchedule`. What does a Pod need so that it may be scheduled onto this node?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A Pod label with the same key as the taint"
+      },
+      {
+        "label": "B",
+        "text": "A ServiceAccount named `gpu`"
+      },
+      {
+        "label": "C",
+        "text": "A toleration that matches the taint"
+      },
+      {
+        "label": "D",
+        "text": "The setting `hostNetwork: true`"
+      }
+    ],
+    "explanation": "A taint repels Pods from a node and only Pods with a matching toleration get past it. A toleration permits placement but does not attract the Pod, so to force it onto the GPU node combine it with a nodeSelector or node affinity."
+  },
+  "exam-cka-41": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "What is the simplest setting that places a Pod only on nodes labeled `disk=ssd`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`spec.priorityClassName: ssd`"
+      },
+      {
+        "label": "B",
+        "text": "`metadata.labels: {disk: ssd}`"
+      },
+      {
+        "label": "C",
+        "text": "`spec.nodeSelector: {disk: ssd}`"
+      },
+      {
+        "label": "D",
+        "text": "`spec.tolerations: {disk: ssd}`"
+      }
+    ],
+    "explanation": "`nodeSelector` restricts scheduling to nodes carrying all the listed labels; use node affinity when you need preferences or operators. Tolerations only deal with taints, and the Pod own labels do not influence node selection."
+  },
+  "exam-cka-42": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "A HorizontalPodAutoscaler targets 60% CPU utilization, but `TARGETS` shows `<unknown>`. metrics-server is healthy. What is the most likely cause?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The target containers have no readiness probe configured"
+      },
+      {
+        "label": "B",
+        "text": "The target containers have no CPU request"
+      },
+      {
+        "label": "C",
+        "text": "The Deployment `strategy` is set to `Recreate`"
+      },
+      {
+        "label": "D",
+        "text": "The Service in front is of type ClusterIP"
+      }
+    ],
+    "explanation": "A CPU utilization target is calculated as a percentage of the request, so without a CPU request on the containers no value can be computed. Set resource requests and the metric appears once the Pods are recreated. Strategy and Service type play no part."
+  },
+  "exam-cka-43": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "You want to keep an application password out of code and images and pass it to a Pod as an environment variable. Which combination is correct?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Create a Secret and use `valueFrom.secretKeyRef`"
+      },
+      {
+        "label": "B",
+        "text": "Put it in a Pod annotation and use `valueFrom.fieldRef`"
+      },
+      {
+        "label": "C",
+        "text": "Create a ConfigMap and use `valueFrom.secretKeyRef`"
+      },
+      {
+        "label": "D",
+        "text": "Create a Secret and use `valueFrom.configMapKeyRef`"
+      }
+    ],
+    "explanation": "Sensitive values belong in a Secret and are injected with `secretKeyRef`; the reference type has to match the source object. Base64 in a Secret is not encryption, so also restrict access with RBAC and enable encryption at rest."
+  },
+  "exam-cka-44": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "Which workload runs one log collector Pod on every node, including nodes added later?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "StatefulSet"
+      },
+      {
+        "label": "B",
+        "text": "CronJob"
+      },
+      {
+        "label": "C",
+        "text": "DaemonSet"
+      },
+      {
+        "label": "D",
+        "text": "Deployment"
+      }
+    ],
+    "explanation": "A DaemonSet keeps one copy of a Pod on each eligible node and adds it to new nodes automatically. A Deployment only maintains a replica count with no per-node guarantee, StatefulSet is for stable identities and CronJob runs on a schedule."
+  },
+  "exam-cka-45": {
+    "domain": "Workloads and Scheduling",
+    "prompt": "How do you automatically apply default CPU and memory requests and limits to containers that do not set them in a namespace?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "PriorityClass"
+      },
+      {
+        "label": "B",
+        "text": "PodDisruptionBudget"
+      },
+      {
+        "label": "C",
+        "text": "LimitRange"
+      },
+      {
+        "label": "D",
+        "text": "ResourceQuota"
+      }
+    ],
+    "explanation": "A LimitRange sets default requests and limits, and minimum and maximum values, for containers in a namespace at admission time. ResourceQuota caps namespace totals, PodDisruptionBudget limits voluntary disruption and PriorityClass sets priority."
+  },
+  "exam-cka-46": {
+    "domain": "Storage",
+    "prompt": "You want the data on a PV to survive deletion of its PVC. Which PV setting do you need?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`persistentVolumeReclaimPolicy: Delete`"
+      },
+      {
+        "label": "B",
+        "text": "`persistentVolumeReclaimPolicy: Retain`"
+      },
+      {
+        "label": "C",
+        "text": "`volumeBindingMode: Immediate`"
+      },
+      {
+        "label": "D",
+        "text": "`accessModes: [ReadOnlyMany]`"
+      }
+    ],
+    "explanation": "With `Retain` the PV and its data remain after the PVC is deleted; the PV becomes `Released` and an administrator cleans it up. `Delete` removes the volume. Binding mode controls when binding happens and access modes how it is mounted."
+  },
+  "exam-cka-47": {
+    "domain": "Storage",
+    "prompt": "Which access mode guarantees that only a single Pod in the cluster can read and write the volume?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "ReadWriteMany"
+      },
+      {
+        "label": "B",
+        "text": "ReadWriteOncePod"
+      },
+      {
+        "label": "C",
+        "text": "ReadWriteOnce"
+      },
+      {
+        "label": "D",
+        "text": "ReadOnlyMany"
+      }
+    ],
+    "explanation": "`ReadWriteOncePod` lets only one Pod in the whole cluster use the PVC read-write (CSI volumes). `ReadWriteOnce` is per node, so several Pods on the same node can share it. The other two modes allow sharing across nodes."
+  },
+  "exam-cka-48": {
+    "domain": "Storage",
+    "prompt": "A StorageClass has `volumeBindingMode: WaitForFirstConsumer`. What is the normal behavior right after a PVC is created?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "It is bound to a temporary emptyDir instead"
+      },
+      {
+        "label": "B",
+        "text": "A PV is provisioned at once and it becomes `Bound`"
+      },
+      {
+        "label": "C",
+        "text": "The PVC creation request is rejected at admission"
+      },
+      {
+        "label": "D",
+        "text": "It stays `Pending` until a Pod uses it"
+      }
+    ],
+    "explanation": "This mode delays binding and provisioning until a consuming Pod exists, so the volume is created where the Pod can actually run (zone, node and so on). A Pending PVC with no Pod is therefore not an error. With `Immediate` it would be handled at once."
+  },
+  "exam-cka-49": {
+    "domain": "Storage",
+    "prompt": "A static PV `pv1` has `capacity: 5Gi` and `storageClassName: manual`. A PVC requesting `10Gi` with class `manual` stays `Pending`. Why? (There is no dynamic provisioning.)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The PV and the PVC are in different namespaces"
+      },
+      {
+        "label": "B",
+        "text": "The PV is smaller than the request"
+      },
+      {
+        "label": "C",
+        "text": "The PV name does not match the PVC name"
+      },
+      {
+        "label": "D",
+        "text": "The PVC does not specify a reclaim policy"
+      }
+    ],
+    "explanation": "Binding requires a PV at least as large as the request with matching access modes and StorageClass, so a 5Gi PV cannot satisfy 10Gi. PVs are not namespaced, names need not match, and reclaim policy is not a PVC field."
+  },
+  "exam-cka-50": {
+    "domain": "Storage",
+    "prompt": "How do you make PVCs that omit `storageClassName` get dynamically provisioned by a particular StorageClass?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Annotate that StorageClass as the default"
+      },
+      {
+        "label": "B",
+        "text": "Add a storage ResourceQuota to the namespace"
+      },
+      {
+        "label": "C",
+        "text": "Label every existing PV with `default`"
+      },
+      {
+        "label": "D",
+        "text": "Set the reclaim policy of that class to `Retain`"
+      }
+    ],
+    "explanation": "The StorageClass annotated `storageclass.kubernetes.io/is-default-class: \"true\"` is applied to PVCs that do not name a class. Setting `storageClassName: \"\"` explicitly disables dynamic provisioning, which is different from omitting it."
+  },
+  "exam-ckad-1": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "Which single command creates ConfigMap `app-config` holding the literal `APP_MODE=prod`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl run configmap app-config --env=APP_MODE=prod`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl create configmap app-config --from-env-file=APP_MODE=prod`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl create configmap app-config --from-file=APP_MODE=prod`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl create configmap app-config --from-literal=APP_MODE=prod`"
+      }
+    ],
+    "explanation": "`--from-literal=key=value` turns a command line value into a ConfigMap entry. `--from-file` takes a file path and `--from-env-file` takes a file of key=value lines; there is no `--from-env` flag. `kubectl run` creates a Pod."
+  },
+  "exam-ckad-2": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "Which field loads every key of ConfigMap `app-config` into a container as environment variables at once?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`envFrom` → `configMapKeyRef`"
+      },
+      {
+        "label": "B",
+        "text": "`env` → `configMapRef`"
+      },
+      {
+        "label": "C",
+        "text": "`envFrom` → `configMapRef`"
+      },
+      {
+        "label": "D",
+        "text": "`volumes` → `configMapKeyRef`"
+      }
+    ],
+    "explanation": "`envFrom` with `configMapRef` injects all keys of the ConfigMap as environment variables. To pick individual keys you use `env[].valueFrom.configMapKeyRef`. The other combinations are not in the schema and fail validation."
+  },
+  "exam-ckad-3": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "A running Pod consumes a ConfigMap as environment variables. After you change a value in the ConfigMap, how does the container get it?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Re-read them inside the container with `source`"
+      },
+      {
+        "label": "B",
+        "text": "Recreate the Pod, for example by restarting the Deployment"
+      },
+      {
+        "label": "C",
+        "text": "Wait a while and the kubelet refreshes the variables automatically"
+      },
+      {
+        "label": "D",
+        "text": "Run `kubectl apply` on the ConfigMap one more time"
+      }
+    ],
+    "explanation": "Environment variables are fixed when the container starts, so you must create new Pods, for instance with `kubectl rollout restart deploy/<name>`. A ConfigMap mounted as a volume is updated after a delay, except when mounted through `subPath`."
+  },
+  "exam-ckad-4": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "Which setting forces a container to run as a non-root user and refuses to start it if it would run as root?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`securityContext.runAsNonRoot: true`"
+      },
+      {
+        "label": "B",
+        "text": "`securityContext.privileged: false`"
+      },
+      {
+        "label": "C",
+        "text": "`securityContext.allowPrivilegeEscalation: false`"
+      },
+      {
+        "label": "D",
+        "text": "`securityContext.readOnlyRootFilesystem: true`"
+      }
+    ],
+    "explanation": "With `runAsNonRoot: true` the kubelet checks the effective user and refuses to start a UID 0 container; add `runAsUser` if the image user is root. The other settings cover privileged mode, writing to the root filesystem and privilege escalation, not the user identity."
+  },
+  "exam-ckad-5": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "A web server must bind port 80 without extra privileges. What is the least-privilege capability configuration?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`drop: [\"ALL\"]`, `add: [\"NET_ADMIN\"]`"
+      },
+      {
+        "label": "B",
+        "text": "`drop: [\"ALL\"]`, `add: [\"NET_BIND_SERVICE\"]`"
+      },
+      {
+        "label": "C",
+        "text": "`add: [\"ALL\"]`, `drop: [\"SYS_ADMIN\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`drop: [\"NET_RAW\"]`, `add: [\"SYS_ADMIN\", \"NET_ADMIN\"]`"
+      }
+    ],
+    "explanation": "Drop every capability and add back only `NET_BIND_SERVICE`, which allows binding low ports. `NET_ADMIN` changes network configuration and `SYS_ADMIN` is extremely broad. `capabilities` is set in the container `securityContext`, not the Pod one."
+  },
+  "exam-ckad-6": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "A namespace ResourceQuota constrains `requests.cpu` and `limits.memory`. What happens when you create a Pod with no resources specified? (There is no LimitRange.)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "It runs normally as a BestEffort Pod"
+      },
+      {
+        "label": "B",
+        "text": "The quota is split evenly and filled in"
+      },
+      {
+        "label": "C",
+        "text": "The creation request is rejected"
+      },
+      {
+        "label": "D",
+        "text": "The Pod is created and stays `Pending`"
+      }
+    ],
+    "explanation": "When a quota tracks compute resources, new Pods must specify the matching requests or limits, otherwise admission in the API server rejects them. A LimitRange with defaults can fill them in so that the Pod passes."
+  },
+  "exam-ckad-7": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "What do you typically observe when a container exceeds its memory limit?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The limit is raised automatically"
+      },
+      {
+        "label": "B",
+        "text": "It is only throttled, like CPU, and keeps running"
+      },
+      {
+        "label": "C",
+        "text": "It is terminated as `OOMKilled`"
+      },
+      {
+        "label": "D",
+        "text": "The Pod is moved to another node at once"
+      }
+    ],
+    "explanation": "Memory is incompressible, so exceeding the limit gets the process killed by the kernel OOM killer and the status shows `OOMKilled` (exit code 137). CPU above the limit is only throttled. Restarting then follows `restartPolicy`."
+  },
+  "exam-ckad-8": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "A Pod never needs to call the API server. How do you stop a ServiceAccount token from being mounted into it?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`automountServiceAccountToken: false`"
+      },
+      {
+        "label": "B",
+        "text": "`hostPID: false`"
+      },
+      {
+        "label": "C",
+        "text": "`automountServiceLinks: false`, `serviceAccountName: \"\"`"
+      },
+      {
+        "label": "D",
+        "text": "`enableServiceLinks: false`"
+      }
+    ],
+    "explanation": "Setting `automountServiceAccountToken: false` in the Pod spec or on the ServiceAccount prevents the token volume. An empty `serviceAccountName` just means `default`. `enableServiceLinks` controls Service environment variables and `hostPID` the process namespace."
+  },
+  "exam-ckad-9": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "Which command shows the decoded value of the `password` key in Secret `db`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl get secret db -o jsonpath='{.stringData.password}'`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl get secret db -o jsonpath='{.data.password}' | base64 -d`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get secret db -o jsonpath='{.data.password}' | openssl enc -d`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl describe secret db --decode`"
+      }
+    ],
+    "explanation": "Values under `data` in a Secret are base64 encoded, so you extract the value and decode it with `base64 -d`. `stringData` is a write-only convenience field, and `describe` shows only sizes and has no `--decode` flag."
+  },
+  "exam-ckad-10": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "Which statement about admission control is correct?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "It runs after authentication and authorization, before persistence"
+      },
+      {
+        "label": "B",
+        "text": "It filters the responses of get and list requests"
+      },
+      {
+        "label": "C",
+        "text": "It runs before authentication and is what identifies the calling user"
+      },
+      {
+        "label": "D",
+        "text": "It checks objects asynchronously after they are stored in etcd"
+      }
+    ],
+    "explanation": "An API request passes authentication, authorization and then admission before being persisted. In admission, mutating controllers may change the object and validating ones then check it. It applies to create, update, delete and the like, not to plain reads."
+  },
+  "exam-ckad-11": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "The CRD `backups.example.com` is installed. Which command shows the structure of the `spec` fields of this resource?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl api-versions backups.spec`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl explain backups.spec`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get backups --schema`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl describe crd backups.spec`"
+      }
+    ],
+    "explanation": "`kubectl explain <resource>.<field>` documents custom resource fields too when the CRD has a structural schema; add `--recursive` for the whole tree. `api-versions` only lists API group versions."
+  },
+  "exam-ckad-12": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "You want files on a mounted volume owned by group 2000 so a non-root process can write. What do you set?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`volumeMounts[].fsGroup: 2000`"
+      },
+      {
+        "label": "B",
+        "text": "Pod `securityContext.fsGroup: 2000`"
+      },
+      {
+        "label": "C",
+        "text": "Container `securityContext.fsGroup: 2000`"
+      },
+      {
+        "label": "D",
+        "text": "Pod `securityContext.runAsUser: 2000`"
+      }
+    ],
+    "explanation": "`fsGroup` is a Pod level `securityContext` field: supported volumes get that group ownership and the GID is added to the supplementary groups. It does not exist on the container securityContext or volumeMounts, and `runAsUser` only sets the user."
+  },
+  "exam-ckad-13": {
+    "domain": "Application Environment, Configuration and Security",
+    "prompt": "A container needs its own Pod name and namespace as environment variables. What do you use?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`valueFrom.configMapKeyRef`"
+      },
+      {
+        "label": "B",
+        "text": "`valueFrom.resourceFieldRef`"
+      },
+      {
+        "label": "C",
+        "text": "`valueFrom.secretKeyRef`"
+      },
+      {
+        "label": "D",
+        "text": "`valueFrom.fieldRef` (Downward API)"
+      }
+    ],
+    "explanation": "The Downward API `fieldRef` injects Pod fields such as `metadata.name` and `metadata.namespace`. `resourceFieldRef` exposes CPU and memory requests and limits, and ConfigMap or Secret references know nothing about the Pod itself."
+  },
+  "exam-ckad-14": {
+    "domain": "Application Design and Build",
+    "prompt": "From the current directory containing a Dockerfile, which command builds an image tagged `shop/api:1.2`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`docker tag shop/api:1.2 .`"
+      },
+      {
+        "label": "B",
+        "text": "`docker run -t shop/api:1.2 .`"
+      },
+      {
+        "label": "C",
+        "text": "`docker build -t shop/api:1.2 .`"
+      },
+      {
+        "label": "D",
+        "text": "`docker build -f shop/api:1.2 .`"
+      }
+    ],
+    "explanation": "`-t` names and tags the resulting image and the final `.` is the build context. `-f` points to a Dockerfile, `docker tag` aliases an existing image and `docker run` starts a container. podman uses the same `build` form."
+  },
+  "exam-ckad-15": {
+    "domain": "Application Design and Build",
+    "prompt": "How do you keep build tools out of the final image and ship only the compiled output?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Put every command in its own `RUN` layer"
+      },
+      {
+        "label": "B",
+        "text": "Use a multi-stage build with `COPY --from`"
+      },
+      {
+        "label": "C",
+        "text": "Delete the tools with `RUN rm` in a final layer"
+      },
+      {
+        "label": "D",
+        "text": "List the build tool paths in `.dockerignore`"
+      }
+    ],
+    "explanation": "A multi-stage build separates building from running and copies only artifacts with `COPY --from=<stage>`. Deleting files in a later layer leaves them in earlier layers, and `.dockerignore` only excludes files from the build context."
+  },
+  "exam-ckad-16": {
+    "domain": "Application Design and Build",
+    "prompt": "A Job must succeed 6 times with at most 2 Pods running at once. Which settings do you use?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`completions: 6`, `parallelism: 2`"
+      },
+      {
+        "label": "B",
+        "text": "`backoffLimit: 6`, `parallelism: 2`"
+      },
+      {
+        "label": "C",
+        "text": "`replicas: 6`, `maxSurge: 2`"
+      },
+      {
+        "label": "D",
+        "text": "`completions: 2`, `parallelism: 6`"
+      }
+    ],
+    "explanation": "`completions` is the number of successful runs required and `parallelism` the number of Pods running concurrently. `backoffLimit` caps retries after failures, and `replicas` and `maxSurge` are not Job fields. A Job `restartPolicy` must be `Never` or `OnFailure`."
+  },
+  "exam-ckad-17": {
+    "domain": "Application Design and Build",
+    "prompt": "How do you make a CronJob skip a new run while the previous one is still running?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`suspend: true`"
+      },
+      {
+        "label": "B",
+        "text": "`concurrencyPolicy: Allow`"
+      },
+      {
+        "label": "C",
+        "text": "`concurrencyPolicy: Forbid`"
+      },
+      {
+        "label": "D",
+        "text": "`concurrencyPolicy: Replace`"
+      }
+    ],
+    "explanation": "`Forbid` skips the new run while the previous Job is still active. `Replace` swaps the running Job for a new one and the default `Allow` permits overlap. `suspend: true` stops all further runs, which is not what is asked."
+  },
+  "exam-ckad-18": {
+    "domain": "Application Design and Build",
+    "prompt": "Which command correctly creates a CronJob `ping` that runs every 10 minutes?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl create cronjob ping --image=busybox --schedule=\"*/10 * * * *\" -- date`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl create job ping --image=busybox --schedule=\"*/10 * * * *\" -- date`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl run ping --image=busybox --cron=\"*/10 * * * *\" -- date`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl create cronjob ping --image=busybox --every=10m -- date`"
+      }
+    ],
+    "explanation": "`kubectl create cronjob` needs `--image` and a cron format `--schedule`, with the command after `--`. There are no `--every` or `--cron` flags and `create job` has no `--schedule`. `*/10` in the minute field means every 10 minutes."
+  },
+  "exam-ckad-19": {
+    "domain": "Application Design and Build",
+    "prompt": "Where do you put a task that waits for the database to open before the application container starts?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`metadata.annotations`"
+      },
+      {
+        "label": "B",
+        "text": "`spec.containers[].command`"
+      },
+      {
+        "label": "C",
+        "text": "`spec.ephemeralContainers`"
+      },
+      {
+        "label": "D",
+        "text": "`spec.initContainers`"
+      }
+    ],
+    "explanation": "Init containers run one at a time to successful completion in order, and the app containers start only afterwards, which suits waiting tasks. Ephemeral containers are for debugging and give no start order, and annotations do not run anything."
+  },
+  "exam-ckad-20": {
+    "domain": "Application Design and Build",
+    "prompt": "How do you define a native sidecar that starts before the app and keeps running for the life of the Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "In `ephemeralContainers` with `tty: true`"
+      },
+      {
+        "label": "B",
+        "text": "As the first entry under `containers`"
+      },
+      {
+        "label": "C",
+        "text": "In `initContainers` with `restartPolicy: Always`"
+      },
+      {
+        "label": "D",
+        "text": "Under a `sidecarContainers` field"
+      }
+    ],
+    "explanation": "A native sidecar is an init container with `restartPolicy: Always`: it starts before the app containers, keeps running, and does not block Job completion. Order within `containers` gives no readiness guarantee and there is no `sidecarContainers` field."
+  },
+  "exam-ckad-21": {
+    "domain": "Application Design and Build",
+    "prompt": "Two containers in one Pod need to share scratch files that may be discarded when the Pod goes away. Which volume fits?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`persistentVolumeClaim`"
+      },
+      {
+        "label": "B",
+        "text": "`configMap`"
+      },
+      {
+        "label": "C",
+        "text": "`hostPath`"
+      },
+      {
+        "label": "D",
+        "text": "`emptyDir`"
+      }
+    ],
+    "explanation": "An `emptyDir` is created when the Pod is placed on a node, shared by its containers and removed with the Pod. `hostPath` persists on the node and is risky, a PVC is for persistent data and a `configMap` volume is read-only configuration."
+  },
+  "exam-ckad-22": {
+    "domain": "Application Design and Build",
+    "prompt": "Which combination correctly mounts PVC `data` at `/var/lib/app` in a Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Only `claimName: data` under `volumeMounts`"
+      },
+      {
+        "label": "B",
+        "text": "`mountPath` under `volumes` and `persistentVolumeClaim.claimName` under `volumeMounts`"
+      },
+      {
+        "label": "C",
+        "text": "`claimName: data` under `volumes` and a `mountPath` under `volumeMounts`"
+      },
+      {
+        "label": "D",
+        "text": "`claimName: data` under `volumeClaimTemplates`"
+      }
+    ],
+    "explanation": "Declare the PVC as a volume with `spec.volumes[].persistentVolumeClaim.claimName`, then give the same `name` and a `mountPath` in the container `volumeMounts`. `volumeClaimTemplates` is the StatefulSet field that creates one PVC per Pod."
+  },
+  "exam-ckad-23": {
+    "domain": "Application Design and Build",
+    "prompt": "Which workload suits a database cluster that needs stable network identities and a persistent volume per Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "DaemonSet"
+      },
+      {
+        "label": "B",
+        "text": "Job"
+      },
+      {
+        "label": "C",
+        "text": "StatefulSet"
+      },
+      {
+        "label": "D",
+        "text": "Deployment"
+      }
+    ],
+    "explanation": "A StatefulSet creates ordered Pods with stable names and keeps a dedicated PVC for each through `volumeClaimTemplates`. Deployment Pods are interchangeable with changing names, a DaemonSet is one per node and a Job runs to completion."
+  },
+  "exam-ckad-24": {
+    "domain": "Application Deployment",
+    "prompt": "Which command changes the image of container `nginx` in Deployment `web` to `nginx:1.27`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl set image deploy/web --image=nginx:1.27`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl set image deploy/web nginx=nginx:1.27`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl update deploy/web nginx=nginx:1.27`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl rollout image deploy/web nginx:1.27`"
+      }
+    ],
+    "explanation": "The form is `kubectl set image <resource> <container>=<image>` and it starts a rolling update at once. `set image` has no `--image` flag, and `update` and `rollout image` do not exist. Check progress with `rollout status`."
+  },
+  "exam-ckad-25": {
+    "domain": "Application Deployment",
+    "prompt": "How do you keep the number of available Pods from dropping below the desired count during a rolling update?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`maxUnavailable: 100%`, `maxSurge: 0`"
+      },
+      {
+        "label": "B",
+        "text": "`strategy.type: Recreate`"
+      },
+      {
+        "label": "C",
+        "text": "`maxUnavailable: 1`, `maxSurge: 0`"
+      },
+      {
+        "label": "D",
+        "text": "`maxUnavailable: 0`, `maxSurge: 1`"
+      }
+    ],
+    "explanation": "With `maxUnavailable: 0` old Pods are not removed until new ones are Ready, and `maxSurge` must then be at least 1 so an extra Pod can start. `Recreate` terminates all old Pods first and causes downtime."
+  },
+  "exam-ckad-26": {
+    "domain": "Application Deployment",
+    "prompt": "Which Deployment strategy fits an application whose old and new versions must never run at the same time?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`Recreate`"
+      },
+      {
+        "label": "B",
+        "text": "`BlueGreen`"
+      },
+      {
+        "label": "C",
+        "text": "`RollingUpdate`"
+      },
+      {
+        "label": "D",
+        "text": "`OnDelete`"
+      }
+    ],
+    "explanation": "`Recreate` terminates all old Pods before creating new ones, so versions never overlap at the cost of brief downtime. `RollingUpdate` runs both together, `OnDelete` belongs to StatefulSets and DaemonSets, and `BlueGreen` is not a Deployment strategy value."
+  },
+  "exam-ckad-27": {
+    "domain": "Application Deployment",
+    "prompt": "In a blue/green setup, Deployments labeled `version: blue` and `version: green` are both running. What is the simplest way to switch traffic to green?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Change the Service selector to `version: green`"
+      },
+      {
+        "label": "B",
+        "text": "Set `maxSurge` of the green Deployment to 100%"
+      },
+      {
+        "label": "C",
+        "text": "Remove the readiness probe from the blue Pods"
+      },
+      {
+        "label": "D",
+        "text": "Replace the blue Deployment image with the green image"
+      }
+    ],
+    "explanation": "A Service routes to Pods matching its selector, so changing the selector switches traffic at once and is easy to revert. Replacing the image is a rolling update rather than blue/green, and the other changes do not affect routing."
+  },
+  "exam-ckad-28": {
+    "domain": "Application Deployment",
+    "prompt": "Without extra tooling, how do you send roughly 10% of traffic to a new version using 9 stable and 1 canary Pods?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Set a `weight: 10` field on the canary Deployment"
+      },
+      {
+        "label": "B",
+        "text": "Set `maxSurge` of the stable Deployment to 10%"
+      },
+      {
+        "label": "C",
+        "text": "Create a canary-only Service and have every client alternate between the DNS names"
+      },
+      {
+        "label": "D",
+        "text": "Have the Service select a label shared by both Deployments"
+      }
+    ],
+    "explanation": "A Service balances across all selected endpoints, so give both Deployments a common label such as `app: web` and approximate the share by Pod count. Exact percentages need something like Gateway API weighted routing. Deployments have no `weight` field."
+  },
+  "exam-ckad-29": {
+    "domain": "Application Deployment",
+    "prompt": "Before installing a Helm release, how do you view the final manifests with your values without applying them?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`helm get manifest web`"
+      },
+      {
+        "label": "B",
+        "text": "`helm template web ./chart -f values.yaml`"
+      },
+      {
+        "label": "C",
+        "text": "`helm lint ./chart --apply`"
+      },
+      {
+        "label": "D",
+        "text": "`helm show values ./chart --values values.yaml`"
+      }
+    ],
+    "explanation": "`helm template` renders the chart locally and prints YAML. `show values` prints only the chart defaults, `get manifest` reads an already installed release and `lint` checks the chart and has no `--apply` option."
+  },
+  "exam-ckad-30": {
+    "domain": "Application Deployment",
+    "prompt": "Which command upgrades the release if present, installs it otherwise, and overrides `replicaCount` to 3?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`helm upgrade --install web ./chart --set replicaCount=3`"
+      },
+      {
+        "label": "B",
+        "text": "`helm install --upgrade web ./chart --set replicaCount=3`"
+      },
+      {
+        "label": "C",
+        "text": "`helm apply web ./chart --values replicaCount=3`"
+      },
+      {
+        "label": "D",
+        "text": "`helm upgrade web ./chart --create --replicas=3`"
+      }
+    ],
+    "explanation": "`helm upgrade --install` upgrades or installs depending on whether the release exists, and `--set` overrides values. `install --upgrade`, `helm apply` and `--create` do not exist, and `--values` (`-f`) takes a file path rather than key=value."
+  },
+  "exam-ckad-31": {
+    "domain": "Application Deployment",
+    "prompt": "In a Kustomize overlay, which `kustomization.yaml` field changes only the image tag without editing the base YAML?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`configMapGenerator`"
+      },
+      {
+        "label": "B",
+        "text": "`resources`"
+      },
+      {
+        "label": "C",
+        "text": "`images`"
+      },
+      {
+        "label": "D",
+        "text": "`commonAnnotations`"
+      }
+    ],
+    "explanation": "The `images` field rewrites `newName`, `newTag` or `digest` for matching container images. `resources` lists files or bases, `configMapGenerator` creates ConfigMaps and `commonAnnotations` adds annotations to all resources."
+  },
+  "exam-ckad-32": {
+    "domain": "Application Deployment",
+    "prompt": "You want to change several fields of Deployment `web` without triggering several rollouts. What do you do?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Run `rollout pause`, make the changes, then `rollout resume`"
+      },
+      {
+        "label": "B",
+        "text": "Scale to 0 replicas and then delete the object"
+      },
+      {
+        "label": "C",
+        "text": "Lock the Deployment with `kubectl cordon`"
+      },
+      {
+        "label": "D",
+        "text": "Run `rollout undo`, make all of the changes, then `rollout restart`"
+      }
+    ],
+    "explanation": "A paused Deployment records template changes without rolling out, and `resume` releases them in one rollout. `undo` restores an older revision and `cordon` marks a node unschedulable."
+  },
+  "exam-ckad-33": {
+    "domain": "Application Deployment",
+    "prompt": "Which command scales Deployment `api` to 5 replicas?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl set replicas deploy api 5`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl autoscale deploy api --replicas=5`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl rollout scale deploy api 5`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl scale deploy api --replicas=5`"
+      }
+    ],
+    "explanation": "`kubectl scale` changes the desired Pod count with `--replicas`. `autoscale` creates a HorizontalPodAutoscaler with `--min` and `--max`, and `set replicas` and `rollout scale` do not exist. Scaling does not create a new revision because the template is unchanged."
+  },
+  "exam-ckad-34": {
+    "domain": "Services and Networking",
+    "prompt": "Which command exposes the running Pod `web` (port 80) outside the cluster through a node port?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl expose pod web --type=ClusterIP --port=80`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl expose pod web --type=NodePort --port=80`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl create nodeport web --port=80 --pod=web`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl port-forward pod/web 80 --type=NodePort`"
+      }
+    ],
+    "explanation": "`kubectl expose ... --type=NodePort` creates a Service selecting the Pod labels and opens a port on every node. ClusterIP is internal only, `create nodeport` in that form does not exist, and `port-forward` is a local tunnel that creates no Service."
+  },
+  "exam-ckad-35": {
+    "domain": "Services and Networking",
+    "prompt": "A Service uses a string such as `targetPort: http`. What does it refer to?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The name of an Ingress resource"
+      },
+      {
+        "label": "B",
+        "text": "A declaration that the protocol is HTTP"
+      },
+      {
+        "label": "C",
+        "text": "The `name` given to a container port of the Pod"
+      },
+      {
+        "label": "D",
+        "text": "The `name` of an entry under the Service own `port` list"
+      }
+    ],
+    "explanation": "A string `targetPort` resolves to the container port with that `name` in the selected Pods, so different versions may use different numbers without changing the Service. It has nothing to do with the protocol."
+  },
+  "exam-ckad-36": {
+    "domain": "Services and Networking",
+    "prompt": "Which command tests HTTP access to Service `web` from a temporary Pod that is removed afterwards?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl run tmp --rm -it --image=busybox --restart=Never -- wget -qO- http://web`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl debug svc/web --rm -it --image=busybox --restart=Never -- wget -qO- http://web`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl exec tmp --rm --image=busybox -- wget -qO- http://web`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl create pod tmp --rm --image=busybox -- wget -qO- http://web`"
+      }
+    ],
+    "explanation": "`kubectl run --rm -it --restart=Never` creates a throwaway Pod, runs the command and deletes it. `exec` works only in existing Pods and has no `--rm` or `--image`, and there is no `create pod` subcommand."
+  },
+  "exam-ckad-37": {
+    "domain": "Services and Networking",
+    "prompt": "Which Ingress `pathType` sends `/api` and its subpaths such as `/api/v1` to the backend?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`Wildcard`"
+      },
+      {
+        "label": "B",
+        "text": "`Exact`"
+      },
+      {
+        "label": "C",
+        "text": "`Prefix`"
+      },
+      {
+        "label": "D",
+        "text": "`Regex`"
+      }
+    ],
+    "explanation": "`Prefix` matches by path elements split on `/`, so `/api` and `/api/v1` match while `/apis` does not. `Exact` requires an identical path. `Regex` and `Wildcard` are not pathType values; the only other one is `ImplementationSpecific`."
+  },
+  "exam-ckad-38": {
+    "domain": "Services and Networking",
+    "prompt": "You want TLS termination at an Ingress. Which command creates the object holding the certificate and key?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl create secret generic web-tls --tls=tls.crt,tls.key`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl create certificate web-tls --cert=tls.crt --key=tls.key`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl create configmap web-tls --cert=tls.crt --key=tls.key`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl create secret tls web-tls --cert=tls.crt --key=tls.key`"
+      }
+    ],
+    "explanation": "`kubectl create secret tls` creates a `kubernetes.io/tls` Secret that the Ingress references in `spec.tls[].secretName`. A ConfigMap has no such flags, and the other two forms do not exist."
+  },
+  "exam-ckad-39": {
+    "domain": "Services and Networking",
+    "prompt": "What does this NetworkPolicy ingress rule allow?\n\nfrom:\n- namespaceSelector:\n    matchLabels: {team: a}\n  podSelector:\n    matchLabels: {role: web}",
+    "choices": [
+      {
+        "label": "A",
+        "text": "All Pods in `team=a` namespaces, or any `role=web` Pod"
+      },
+      {
+        "label": "B",
+        "text": "Pods labeled `team=a` in the policy namespace"
+      },
+      {
+        "label": "C",
+        "text": "Pods labeled `role=web` in every namespace"
+      },
+      {
+        "label": "D",
+        "text": "Pods labeled `role=web` in namespaces labeled `team=a`"
+      }
+    ],
+    "explanation": "Putting `namespaceSelector` and `podSelector` in one `from` element requires both (AND). Writing `podSelector` as a separate list item with its own `-` would make it OR. A single dash changes the meaning."
+  },
+  "exam-ckad-40": {
+    "domain": "Services and Networking",
+    "prompt": "After applying a default-deny egress NetworkPolicy, Pods can no longer connect by Service name. What must you also allow?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "ICMP coming from the Service ClusterIP"
+      },
+      {
+        "label": "B",
+        "text": "Egress on UDP and TCP port 53 to cluster DNS"
+      },
+      {
+        "label": "C",
+        "text": "Ingress on port 443 from the API server"
+      },
+      {
+        "label": "D",
+        "text": "Egress to the kubelet port 10250"
+      }
+    ],
+    "explanation": "Denying all egress also blocks DNS queries, so name resolution fails. Add an egress rule for UDP and TCP 53 to the CoreDNS Pods, and allow the real destinations too. The other kinds of traffic have nothing to do with name resolution."
+  },
+  "exam-ckad-41": {
+    "domain": "Services and Networking",
+    "prompt": "Requests to Service `web` fail. The Pods are labeled `app=web` but the Service selector is `app=webapp`. What do you expect to see?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The Service gets no ClusterIP"
+      },
+      {
+        "label": "B",
+        "text": "The Service has no endpoints"
+      },
+      {
+        "label": "C",
+        "text": "The Pods go into `CrashLoopBackOff`"
+      },
+      {
+        "label": "D",
+        "text": "Creating the Service is rejected"
+      }
+    ],
+    "explanation": "A Service with no matching Pods is created normally and gets a ClusterIP, but its EndpointSlices have no addresses so connections fail. Check the Endpoints line of `kubectl describe svc`. Pod status is not affected by the Service."
+  },
+  "exam-ckad-42": {
+    "domain": "Services and Networking",
+    "prompt": "Which Service type makes the in-cluster name `db` an alias for the external host `db.corp.example`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "ExternalName"
+      },
+      {
+        "label": "B",
+        "text": "NodePort"
+      },
+      {
+        "label": "C",
+        "text": "LoadBalancer"
+      },
+      {
+        "label": "D",
+        "text": "ClusterIP"
+      }
+    ],
+    "explanation": "`type: ExternalName` with `externalName: db.corp.example` makes cluster DNS return a CNAME record; no proxying or endpoints are involved. The other types forward traffic to selected Pods or manual endpoints."
+  },
+  "exam-ckad-43": {
+    "domain": "Services and Networking",
+    "prompt": "Without creating a Service, how do you connect local port 8080 to port 80 of Pod `web` for debugging?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl port-forward pod/web 8080:80`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl proxy pod/web 8080:80`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl expose pod/web 8080:80`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl port-forward pod/web 80:8080`"
+      }
+    ],
+    "explanation": "The `port-forward` form is `local:pod`. Reversing it would connect local 80 to Pod port 8080. `kubectl proxy` proxies the API server, and `expose` creates a Service and takes no such argument."
+  },
+  "exam-ckad-44": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "A container must be restarted if it deadlocks. Which probe do you configure?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`preStop` hook"
+      },
+      {
+        "label": "B",
+        "text": "`startupProbe`"
+      },
+      {
+        "label": "C",
+        "text": "`readinessProbe`"
+      },
+      {
+        "label": "D",
+        "text": "`livenessProbe`"
+      }
+    ],
+    "explanation": "A failing liveness probe makes the kubelet restart the container. A failing readiness probe only removes the Pod from Service endpoints, a startup probe holds the other probes until startup completes, and `preStop` is a hook run before termination."
+  },
+  "exam-ckad-45": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "A Pod must receive no Service traffic until it is ready, and must not be restarted for that. Which probe do you use?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`postStart` hook"
+      },
+      {
+        "label": "B",
+        "text": "`readinessProbe`"
+      },
+      {
+        "label": "C",
+        "text": "`startupProbe`"
+      },
+      {
+        "label": "D",
+        "text": "`livenessProbe`"
+      }
+    ],
+    "explanation": "While the readiness probe fails the Pod is not Ready and is excluded from endpoints, but the container keeps running. Liveness and startup probes cause restarts when they keep failing, and `postStart` does not control traffic."
+  },
+  "exam-ckad-46": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "An app that can take 2 minutes to start keeps being restarted by its liveness probe. What is the best fix?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Change to `restartPolicy: Never`"
+      },
+      {
+        "label": "B",
+        "text": "Raise the memory limit of the container"
+      },
+      {
+        "label": "C",
+        "text": "Copy the `readinessProbe` values into the `livenessProbe`"
+      },
+      {
+        "label": "D",
+        "text": "Add a `startupProbe` with a generous `failureThreshold`"
+      }
+    ],
+    "explanation": "Liveness and readiness checks are disabled until the startup probe succeeds. Make `failureThreshold × periodSeconds` exceed the worst startup time: slow starts are tolerated and later failures are still detected quickly. Deployment Pods cannot use `Never`."
+  },
+  "exam-ckad-47": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "Applying a manifest fails with \"no matches for kind\" for its version. Which command shows the groups and versions the cluster serves?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl cluster-info dump --versions`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl api-resources`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl version --client`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl config view`"
+      }
+    ],
+    "explanation": "`kubectl api-resources` lists APIVERSION and KIND per resource, and `kubectl api-versions` lists group versions. A manifest using a removed API version has to be updated to a served one. The client version and kubeconfig do not tell you this."
+  },
+  "exam-ckad-48": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "Which command prints `/etc/nginx/nginx.conf` from inside the container of Pod `web`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl attach web -- cat /etc/nginx/nginx.conf`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl describe pod web /etc/nginx/nginx.conf`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl exec web -- cat /etc/nginx/nginx.conf`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl logs web -- cat /etc/nginx/nginx.conf`"
+      }
+    ],
+    "explanation": "`kubectl exec <pod> -- <command>` runs a command in a running container. `logs` shows only stdout and stderr, `attach` connects to the main process and `describe` shows object information, not files."
+  },
+  "exam-ckad-49": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "How do you find the Pod using the most CPU across all namespaces? (metrics-server is installed.)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl top pod -A --sort-by=cpu`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl top node --containers --sort-by=cpu`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl describe pods -A --sort-by=cpu`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl get pod -A --sort-by=.status.cpu`"
+      }
+    ],
+    "explanation": "`kubectl top pod -A --sort-by=cpu` sorts Pod usage in every namespace by CPU. Pod status holds no live usage, `describe` does not sort and `top node` reports per node."
+  },
+  "exam-ckad-50": {
+    "domain": "Application Observability and Maintenance",
+    "prompt": "A Pod stays at `0/1 Running` with no restarts. What do you suspect first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A failing liveness probe"
+      },
+      {
+        "label": "B",
+        "text": "A scheduling failure"
+      },
+      {
+        "label": "C",
+        "text": "A failing image pull"
+      },
+      {
+        "label": "D",
+        "text": "A failing readiness probe"
+      }
+    ],
+    "explanation": "A running but not Ready container usually means the readiness probe is failing; confirm in the Events of `kubectl describe pod`. A liveness failure would raise the restart count, and pull or scheduling failures never reach Running."
+  },
+  "exam-cks-1": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "You want namespace `payments` to reject Pods that violate the `restricted` Pod Security Standard. What do you do?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Create a PodSecurityPolicy object and bind it to the namespace with a RoleBinding"
+      },
+      {
+        "label": "B",
+        "text": "Add the label `pod-security.kubernetes.io/enforce=restricted`"
+      },
+      {
+        "label": "C",
+        "text": "Add the label `pod-security.kubernetes.io/warn=restricted`"
+      },
+      {
+        "label": "D",
+        "text": "Add the label `pod-security.kubernetes.io/audit=restricted`"
+      }
+    ],
+    "explanation": "Pod Security Admission is driven by namespace labels and only `enforce` rejects violating Pods. `warn` returns a warning to the user and `audit` adds an audit annotation. PodSecurityPolicy has been removed and cannot be used."
+  },
+  "exam-cks-2": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "Which is among the settings a container needs in order to pass the `restricted` level?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`privileged: true`"
+      },
+      {
+        "label": "B",
+        "text": "`allowPrivilegeEscalation: false`"
+      },
+      {
+        "label": "C",
+        "text": "`capabilities.add: [\"SYS_ADMIN\", \"NET_ADMIN\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`hostNetwork: true`"
+      }
+    ],
+    "explanation": "`restricted` requires no privilege escalation, dropping all capabilities (only `NET_BIND_SERVICE` may be added), running as non-root and a `RuntimeDefault` or `Localhost` seccomp profile. Privileged mode, host networking and adding `SYS_ADMIN` are all forbidden."
+  },
+  "exam-cks-3": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "What do you configure on the API server so that Secrets are stored encrypted in etcd?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "An `--encryption-provider-config` file"
+      },
+      {
+        "label": "B",
+        "text": "An `--audit-policy-file` file"
+      },
+      {
+        "label": "C",
+        "text": "An `--etcd-cafile` certificate"
+      },
+      {
+        "label": "D",
+        "text": "The `stringData` field instead of `data` in every Secret manifest"
+      }
+    ],
+    "explanation": "You write an `EncryptionConfiguration` and pass it with `--encryption-provider-config`, and the API server encrypts before storing. The audit policy is for logging and the etcd CA is for transport trust. `stringData` is only a plain text input convenience."
+  },
+  "exam-cks-4": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "After newly enabling encryption at rest, how do you get the existing Secrets encrypted too?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl rollout restart deployment -A`"
+      },
+      {
+        "label": "B",
+        "text": "`etcdctl snapshot save /opt/secrets.db`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl annotate secrets -A encryption.kubernetes.io/rewrite=true`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl get secrets -A -o json | kubectl replace -f -`"
+      }
+    ],
+    "explanation": "Encryption applies when an object is written, so existing Secrets must be rewritten. Reading them all and replacing them stores each with the first provider. Restarting Pods or taking a snapshot does not rewrite stored data."
+  },
+  "exam-cks-5": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "In the `providers` list of an `EncryptionConfiguration`, which one encrypts newly written data?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The last provider in the list"
+      },
+      {
+        "label": "B",
+        "text": "A randomly chosen provider"
+      },
+      {
+        "label": "C",
+        "text": "The provider with the longest key"
+      },
+      {
+        "label": "D",
+        "text": "The first provider in the list"
+      }
+    ],
+    "explanation": "The first provider is used for writes; for reads the matching provider is tried in order. So if `identity` comes first, data is stored in plain text. When rotating keys you first add the new key for reading and then move it to the front."
+  },
+  "exam-cks-6": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "You want an untrusted workload to run under a sandboxed runtime such as gVisor. What does the Pod specify?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priorityClassName`"
+      },
+      {
+        "label": "B",
+        "text": "`runtimeClassName`"
+      },
+      {
+        "label": "C",
+        "text": "`schedulerName`"
+      },
+      {
+        "label": "D",
+        "text": "`serviceAccountName`"
+      }
+    ],
+    "explanation": "A `RuntimeClass` object names a handler of the node runtime, and the Pod selects it with `spec.runtimeClassName`. The handler must already be configured in the CRI such as containerd. The other fields choose the scheduler, priority and API identity."
+  },
+  "exam-cks-7": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "In an Istio mesh, how do you make workloads in namespace `bank` accept only mutual TLS and no plain text?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Change every Service to type `ExternalName`"
+      },
+      {
+        "label": "B",
+        "text": "A TLS Secret on an Ingress resource"
+      },
+      {
+        "label": "C",
+        "text": "A `PeerAuthentication` with `mtls.mode: PERMISSIVE`"
+      },
+      {
+        "label": "D",
+        "text": "A `PeerAuthentication` with `mtls.mode: STRICT`"
+      }
+    ],
+    "explanation": "`STRICT` in a `PeerAuthentication` allows only mTLS traffic between sidecars. `PERMISSIVE` also accepts plain text and is meant for migration. Ingress TLS only protects the external leg, and ExternalName is just a DNS alias."
+  },
+  "exam-cks-8": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "With Cilium as the CNI, how do you encrypt Pod traffic between nodes without changing applications?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Apply default-deny ingress NetworkPolicies everywhere"
+      },
+      {
+        "label": "B",
+        "text": "Turn on encryption at rest for etcd"
+      },
+      {
+        "label": "C",
+        "text": "Enable Cilium transparent encryption (WireGuard or IPsec)"
+      },
+      {
+        "label": "D",
+        "text": "Switch kube-proxy to IPVS mode"
+      }
+    ],
+    "explanation": "Cilium offers transparent encryption with WireGuard or IPsec, encrypting inter-node Pod traffic in the kernel. NetworkPolicy only controls what is allowed, etcd encryption protects stored data and IPVS is merely a load-balancing mode."
+  },
+  "exam-cks-9": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "An application only needs to write to `/tmp`. Which configuration best prevents tampering with the container filesystem?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true` plus an `emptyDir` for `/tmp`"
+      },
+      {
+        "label": "B",
+        "text": "`runAsUser: 0` plus a `configMap` for `/tmp`"
+      },
+      {
+        "label": "C",
+        "text": "`privileged: true` plus a PVC mounted over the root"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyRootFilesystem: false` plus a `hostPath` for `/tmp`"
+      }
+    ],
+    "explanation": "A read-only root filesystem with an `emptyDir` only where writes are needed makes it hard to alter binaries or drop tools. `hostPath` and privileged mode expose the host, and a configMap volume is not writable."
+  },
+  "exam-cks-10": {
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "Several teams share one cluster using namespaces. Which combination best isolates them?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "CronJob, DaemonSet and PriorityClass"
+      },
+      {
+        "label": "B",
+        "text": "Service name prefixes per team plus a documented labeling convention"
+      },
+      {
+        "label": "C",
+        "text": "RBAC, NetworkPolicy and ResourceQuota"
+      },
+      {
+        "label": "D",
+        "text": "Creating the namespaces is enough on its own"
+      }
+    ],
+    "explanation": "A namespace by itself restricts neither access, network nor resources. Use RBAC for API permissions, NetworkPolicy for traffic and ResourceQuota for consumption. For strong isolation consider sandboxed runtimes, dedicated nodes or separate clusters."
+  },
+  "exam-cks-11": {
+    "domain": "Supply Chain Security",
+    "prompt": "Which Trivy command reports only HIGH and CRITICAL vulnerabilities in image `nginx:1.27`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`trivy image --only HIGH+ nginx:1.27`"
+      },
+      {
+        "label": "B",
+        "text": "`trivy image --level HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy image --severity HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "D",
+        "text": "`trivy config --severity HIGH,CRITICAL nginx:1.27`"
+      }
+    ],
+    "explanation": "`trivy image` scans image packages and `--severity` selects the levels to report. `trivy config` checks configuration files such as manifests for misconfiguration. `--level` and `--only` are not Trivy options."
+  },
+  "exam-cks-12": {
+    "domain": "Supply Chain Security",
+    "prompt": "Which pair of tools statically analyzes Kubernetes manifests for security issues before deployment?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco and auditd"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter and KubeSec"
+      },
+      {
+        "label": "C",
+        "text": "etcdctl and etcdutl"
+      },
+      {
+        "label": "D",
+        "text": "kubeadm and crictl"
+      }
+    ],
+    "explanation": "KubeLinter and KubeSec read YAML and flag problems such as privileged containers, missing non-root settings or resource limits before deployment. Falco and auditd watch runtime behavior, and the rest manage etcd, clusters and runtimes."
+  },
+  "exam-cks-13": {
+    "domain": "Supply Chain Security",
+    "prompt": "How do you make sure the image you verified is what runs, even if the tag is later re-pushed?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Reference it by digest, `image@sha256:...`"
+      },
+      {
+        "label": "B",
+        "text": "Use the `latest` tag with `imagePullPolicy: Always`"
+      },
+      {
+        "label": "C",
+        "text": "Set `imagePullPolicy: Never`"
+      },
+      {
+        "label": "D",
+        "text": "Add a version annotation next to the image name"
+      }
+    ],
+    "explanation": "A digest is a hash of the content and cannot change. A tag can be moved to different content, and `Always` then pulls the new one. `Never` uses whatever is on the node and guarantees no integrity."
+  },
+  "exam-cks-14": {
+    "domain": "Supply Chain Security",
+    "prompt": "You want to allow images only from a trusted registry, validated with CEL inside the API server without an external webhook. What do you use?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Default values in a LimitRange"
+      },
+      {
+        "label": "B",
+        "text": "The resourceNames of an RBAC ClusterRole"
+      },
+      {
+        "label": "C",
+        "text": "A ValidatingAdmissionPolicy and its binding"
+      },
+      {
+        "label": "D",
+        "text": "Egress rules in a NetworkPolicy that names the registry host"
+      }
+    ],
+    "explanation": "`ValidatingAdmissionPolicy` validates objects with CEL expressions and a `ValidatingAdmissionPolicyBinding` sets the scope. NetworkPolicy handles Pod traffic, LimitRange resources and RBAC API permissions, none of which inspects image names."
+  },
+  "exam-cks-15": {
+    "domain": "Supply Chain Security",
+    "prompt": "With the ImagePolicyWebhook admission plugin, how do you reject images when the webhook backend is unreachable?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`defaultAllow: false`"
+      },
+      {
+        "label": "B",
+        "text": "`defaultAllow: true`"
+      },
+      {
+        "label": "C",
+        "text": "`failurePolicy: Ignore`"
+      },
+      {
+        "label": "D",
+        "text": "`imagePullPolicy: Never`"
+      }
+    ],
+    "explanation": "In the `ImagePolicyWebhook` configuration `defaultAllow: false` denies when the backend call fails (fail closed). Enable the plugin with `--enable-admission-plugins` and point to its file with `--admission-control-config-file`. `failurePolicy` belongs to admission webhook objects."
+  },
+  "exam-cks-16": {
+    "domain": "Supply Chain Security",
+    "prompt": "Which artifact documents the packages and components inside an image for supply chain tracking?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A PDB (Pod disruption budget)"
+      },
+      {
+        "label": "B",
+        "text": "A CSR (certificate signing request)"
+      },
+      {
+        "label": "C",
+        "text": "A CRD (custom resource definition)"
+      },
+      {
+        "label": "D",
+        "text": "An SBOM (software bill of materials)"
+      }
+    ],
+    "explanation": "An SBOM lists the packages, versions and licenses in a piece of software, so affected images can be found quickly when a new vulnerability appears. SPDX and CycloneDX are common formats, and tools such as the Kubernetes SIG `bom` generate them."
+  },
+  "exam-cks-17": {
+    "domain": "Supply Chain Security",
+    "prompt": "Which command verifies a signed container image with a public key?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`cosign sign --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl inspect --verify cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy verify --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "D",
+        "text": "`cosign verify --key cosign.pub registry.example/app:1.0`"
+      }
+    ],
+    "explanation": "`cosign verify --key` checks the image signature against the public key. `sign` signs with a private key, Trivy scans for vulnerabilities and misconfiguration, and `crictl inspect` cannot verify signatures. Enforce it at admission to block unsigned images."
+  },
+  "exam-cks-18": {
+    "domain": "Supply Chain Security",
+    "prompt": "Which base image choice best reduces the attack surface?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "An image that also runs an SSH server"
+      },
+      {
+        "label": "B",
+        "text": "A distroless image without a shell or package manager"
+      },
+      {
+        "label": "C",
+        "text": "A full distribution image preloaded with every common debugging tool"
+      },
+      {
+        "label": "D",
+        "text": "A general purpose OS image tagged `latest`"
+      }
+    ],
+    "explanation": "Minimal images such as distroless carry only what is needed to run, so there are fewer vulnerable packages and no tools for an intruder. Debug with ephemeral containers via `kubectl debug`. Extra tools, SSH servers and floating tags all add risk."
+  },
+  "exam-cks-19": {
+    "domain": "Supply Chain Security",
+    "prompt": "How do you keep a secret token used during a Dockerfile build out of the image layers?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`COPY` the token file and delete it in a later `RUN`"
+      },
+      {
+        "label": "B",
+        "text": "Use `RUN --mount=type=secret` with BuildKit"
+      },
+      {
+        "label": "C",
+        "text": "Set the token with `ENV` and `unset` it again in the last `RUN`"
+      },
+      {
+        "label": "D",
+        "text": "Pass it with `ARG` and keep the tag private"
+      }
+    ],
+    "explanation": "A secret mount exposes the file only during that `RUN` and never stores it in a layer. `ENV` and `ARG` values can show up in image metadata or history, and deleting a file later leaves it in the earlier layer."
+  },
+  "exam-cks-20": {
+    "domain": "Supply Chain Security",
+    "prompt": "What does `kubesec scan pod.yaml` give you?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A score and advice on the security settings"
+      },
+      {
+        "label": "B",
+        "text": "A CVE list for the OS packages of the image"
+      },
+      {
+        "label": "C",
+        "text": "CIS benchmark results for the cluster nodes"
+      },
+      {
+        "label": "D",
+        "text": "A system call record of the running container"
+      }
+    ],
+    "explanation": "KubeSec statically analyzes the manifest and reports risky and recommended settings with a score. Image CVEs come from scanners such as Trivy, system call monitoring from Falco and node CIS checks from kube-bench."
+  },
+  "exam-cks-21": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which tool detects suspicious behavior, such as a shell starting in a container, in real time from system calls?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "kube-bench"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter"
+      },
+      {
+        "label": "C",
+        "text": "Trivy"
+      },
+      {
+        "label": "D",
+        "text": "Falco"
+      }
+    ],
+    "explanation": "Falco matches kernel events against rules and alerts on things like a shell in a container or access to sensitive files. kube-bench audits CIS settings, Trivy scans for vulnerabilities and KubeLinter checks manifests before deployment."
+  },
+  "exam-cks-22": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which file do you use to add or override Falco rules without editing the shipped defaults?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/falco/falco_rules.yaml`"
+      },
+      {
+        "label": "B",
+        "text": "`/etc/kubernetes/audit/policy.yaml`"
+      },
+      {
+        "label": "C",
+        "text": "`/var/log/falco/rules.log`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/falco/falco_rules.local.yaml`"
+      }
+    ],
+    "explanation": "`falco_rules.local.yaml` holds custom rules and overrides and survives upgrades, while `falco_rules.yaml` holds the defaults and may be overwritten. The others are a log path and a Kubernetes audit policy."
+  },
+  "exam-cks-23": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "In an audit policy, which level records who accessed Secrets without writing the request and response bodies?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`Metadata`"
+      },
+      {
+        "label": "B",
+        "text": "`Request`"
+      },
+      {
+        "label": "C",
+        "text": "`None`"
+      },
+      {
+        "label": "D",
+        "text": "`RequestResponse`"
+      }
+    ],
+    "explanation": "`Metadata` logs only the user, time, resource and verb. `Request` adds the request body and `RequestResponse` the response body, which would leak Secret values into the log. `None` records nothing."
+  },
+  "exam-cks-24": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "In the `rules` list of an audit policy, what applies when several rules match one request?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The level of the first matching rule"
+      },
+      {
+        "label": "B",
+        "text": "The level of the last matching rule"
+      },
+      {
+        "label": "C",
+        "text": "The most verbose level among the matches"
+      },
+      {
+        "label": "D",
+        "text": "Every matching rule writes its own entry"
+      }
+    ],
+    "explanation": "Rules are evaluated top to bottom and the first match alone sets the level. Put specific rules, for example for Secrets, before the catch-all, or the intended rule never takes effect."
+  },
+  "exam-cks-25": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "After adding `--audit-policy-file` and `--audit-log-path` to the kubeadm API server, it does not come up. What should you check first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The kubelet version on the worker nodes"
+      },
+      {
+        "label": "B",
+        "text": "The `volumes` and `volumeMounts` for the policy and log paths"
+      },
+      {
+        "label": "C",
+        "text": "The proxy mode configured in the kube-proxy ConfigMap of the cluster"
+      },
+      {
+        "label": "D",
+        "text": "The CoreDNS Corefile configuration"
+      }
+    ],
+    "explanation": "The API server runs in a container, so the host policy file and log directory must be mounted through `hostPath`. Without the mounts it cannot find the file and fails to start. Read the error with `crictl logs` or under `/var/log/pods`."
+  },
+  "exam-cks-26": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "You find a Pod that appears compromised. Which first action contains it while preserving evidence?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Block its traffic with a NetworkPolicy"
+      },
+      {
+        "label": "B",
+        "text": "Delete the Pod at once with `--force`"
+      },
+      {
+        "label": "C",
+        "text": "Delete the whole namespace"
+      },
+      {
+        "label": "D",
+        "text": "Redeploy the workload with the `latest` image tag"
+      }
+    ],
+    "explanation": "Isolating traffic with a label and NetworkPolicy leaves processes and the filesystem available for investigation. Deleting or redeploying destroys evidence and may just repeat the problem. Cordon the node if needed."
+  },
+  "exam-cks-27": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which settings strengthen container immutability at runtime?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true` and `privileged: false`"
+      },
+      {
+        "label": "B",
+        "text": "`privileged: true` with the host root mounted through `hostPath`"
+      },
+      {
+        "label": "C",
+        "text": "`imagePullPolicy: Always` and `hostPID: true`"
+      },
+      {
+        "label": "D",
+        "text": "`stdin: true` and `tty: true`"
+      }
+    ],
+    "explanation": "A read-only root filesystem without privileges makes runtime tampering and host access difficult. Privileged mode, hostPath and hostPID widen the blast radius, and `stdin` and `tty` are only I/O settings."
+  },
+  "exam-cks-28": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "On a node, which commands find a suspicious container ID and then show its details such as image and PID?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`etcdctl get` → `etcdctl del`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl images` → `crictl rmi <id>`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm token list` → `kubeadm reset`"
+      },
+      {
+        "label": "D",
+        "text": "`crictl ps` → `crictl inspect <id>`"
+      }
+    ],
+    "explanation": "`crictl ps` lists container IDs on the node and `crictl inspect` shows image, mounts and process ID; with the PID you can examine `/proc/<pid>`. The other sequences delete or reset things and destroy evidence."
+  },
+  "exam-cks-29": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which part of a Falco rule defines what information is written, and in what format, when the `condition` matches?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priority`"
+      },
+      {
+        "label": "B",
+        "text": "`desc`"
+      },
+      {
+        "label": "C",
+        "text": "`output`"
+      },
+      {
+        "label": "D",
+        "text": "`tags`"
+      }
+    ],
+    "explanation": "`output` is a message template combining fields such as `%proc.cmdline` and `%container.name`. `desc` describes the rule, `priority` sets severity and `tags` classify it. Being comfortable editing the output fields is useful."
+  },
+  "exam-cks-30": {
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "You investigate how an attacker moved from a Pod to the node. Which Pod setting is the biggest warning sign?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A non-root container sharing an `emptyDir` volume with its sidecar"
+      },
+      {
+        "label": "B",
+        "text": "A privileged container mounting `/` through `hostPath`"
+      },
+      {
+        "label": "C",
+        "text": "A Deployment with a readiness probe"
+      },
+      {
+        "label": "D",
+        "text": "A container with a low CPU limit"
+      }
+    ],
+    "explanation": "A privileged container with the host root mounted can read node files and credentials and effectively owns the node. Even the `baseline` Pod Security level blocks privileged mode and hostPath. The other settings are not escape paths."
+  },
+  "exam-cks-31": {
+    "domain": "Cluster Setup",
+    "prompt": "What is the essence of a NetworkPolicy that denies all ingress and egress by default for every Pod in a namespace?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Select all Pods and add an empty `- {}` rule for both directions"
+      },
+      {
+        "label": "B",
+        "text": "Set an `action: Drop` field"
+      },
+      {
+        "label": "C",
+        "text": "An empty `podSelector`, both `policyTypes` and no rules"
+      },
+      {
+        "label": "D",
+        "text": "Set `Deny` in `policyTypes`"
+      }
+    ],
+    "explanation": "An empty `podSelector` selects all Pods; listing `Ingress` and `Egress` with no allow rules blocks everything. A `- {}` rule does the opposite and allows all. NetworkPolicy has no `Deny` type or `action` field."
+  },
+  "exam-cks-32": {
+    "domain": "Cluster Setup",
+    "prompt": "How do you block Pod traffic to the cloud metadata address `169.254.169.254` while allowing other egress?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Put `169.254.169.254/32` as the `cidr` of an ingress rule `ipBlock`"
+      },
+      {
+        "label": "B",
+        "text": "Exclude a metadata label from the Service selector"
+      },
+      {
+        "label": "C",
+        "text": "Put `169.254.169.254/32` in an egress `ipBlock` `cidr`"
+      },
+      {
+        "label": "D",
+        "text": "List `169.254.169.254/32` under `except` of an egress `ipBlock`"
+      }
+    ],
+    "explanation": "NetworkPolicy is an allow list, so allow `cidr: 0.0.0.0/0` and carve the metadata address out with `except`. Putting it in `cidr` would allow only that address, and ingress rules do not stop requests the Pod sends."
+  },
+  "exam-cks-33": {
+    "domain": "Cluster Setup",
+    "prompt": "Which tool checks node configuration against the CIS Kubernetes Benchmark?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco"
+      },
+      {
+        "label": "B",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "C",
+        "text": "kubesec"
+      },
+      {
+        "label": "D",
+        "text": "kube-bench"
+      }
+    ],
+    "explanation": "kube-bench compares control plane and node config files, process flags and permissions with the CIS benchmark and reports PASS or FAIL with remediation. kubesec analyzes manifests, Falco detects runtime behavior and kube-proxy handles Services."
+  },
+  "exam-cks-34": {
+    "domain": "Cluster Setup",
+    "prompt": "Which kubelet configuration setting rejects unauthenticated requests?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`authorization.mode: AlwaysAllow` with `readOnlyPort: 0`"
+      },
+      {
+        "label": "B",
+        "text": "`serverTLSBootstrap: false`"
+      },
+      {
+        "label": "C",
+        "text": "`authentication.anonymous.enabled: false`"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyPort: 10255`"
+      }
+    ],
+    "explanation": "`authentication.anonymous.enabled: false` rejects anonymous requests. Use authorization mode `Webhook`; `AlwaysAllow` is dangerous, and the read-only port exposes data without authentication so keep it at 0. Restart the kubelet after changes."
+  },
+  "exam-cks-35": {
+    "domain": "Cluster Setup",
+    "prompt": "How do you verify that a downloaded `kubectl` binary has not been tampered with?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Run `chmod +x` and see that it executes"
+      },
+      {
+        "label": "B",
+        "text": "Check the file size and modification time"
+      },
+      {
+        "label": "C",
+        "text": "Compare it with the official `.sha256` checksum"
+      },
+      {
+        "label": "D",
+        "text": "Check the output of `kubectl version --client`"
+      }
+    ],
+    "explanation": "Comparing with the checksum from the official release, for example with `sha256sum --check`, reveals any change. Version strings, size, timestamps and successful execution can all be faked by a tampered binary."
+  },
+  "exam-cks-36": {
+    "domain": "Cluster Setup",
+    "prompt": "To serve HTTPS on Ingress `web`, what does `spec.tls` need?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The `hosts` and the `secretName` of a TLS Secret"
+      },
+      {
+        "label": "B",
+        "text": "The PEM certificate and private key written inline"
+      },
+      {
+        "label": "C",
+        "text": "The `hosts` and the name of a ConfigMap that holds the certificate and key"
+      },
+      {
+        "label": "D",
+        "text": "A backend Service of `type: NodePort`"
+      }
+    ],
+    "explanation": "`spec.tls[]` lists the hosts and the name of a TLS Secret in the same namespace, holding `tls.crt` and `tls.key`, created with `kubectl create secret tls`. There are no fields for inline certificates or ConfigMaps."
+  },
+  "exam-cks-37": {
+    "domain": "Cluster Setup",
+    "prompt": "kube-bench reports FAIL for the ownership of the etcd data directory. What is the usual remediation?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`chown nobody:nogroup /var/lib/etcd`"
+      },
+      {
+        "label": "B",
+        "text": "`rm -rf /var/lib/etcd`"
+      },
+      {
+        "label": "C",
+        "text": "`chown etcd:etcd /var/lib/etcd`"
+      },
+      {
+        "label": "D",
+        "text": "`chmod 777 /var/lib/etcd`"
+      }
+    ],
+    "explanation": "The CIS benchmark recommends `etcd:etcd` ownership and permissions of 700 or stricter for the etcd data directory. Opening permissions exposes cluster data and deleting the directory destroys cluster state. Re-run kube-bench afterwards."
+  },
+  "exam-cks-38": {
+    "domain": "Cluster Setup",
+    "prompt": "With default deny in place, how do you let only `app=frontend` Pods reach port 8080 of `app=api` Pods? (Egress is not restricted.)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Select `frontend`; ingress `from` api on port 8080"
+      },
+      {
+        "label": "B",
+        "text": "Select `api`; ingress `from` frontend on port 8080"
+      },
+      {
+        "label": "C",
+        "text": "Run both sets of Pods with the same ServiceAccount"
+      },
+      {
+        "label": "D",
+        "text": "Select `api`; egress `to` frontend on port 8080"
+      }
+    ],
+    "explanation": "Select the receiving Pods with `podSelector` and list the allowed peer and `ports` in the ingress rule. Reversing the direction writes a rule for the wrong Pods. A ServiceAccount is an API identity and plays no part in NetworkPolicy."
+  },
+  "exam-cks-39": {
+    "domain": "Cluster Hardening",
+    "prompt": "Which RBAC rule most seriously violates least privilege?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`resources: [\"configmaps\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "B",
+        "text": "`resources: [\"pods/log\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "C",
+        "text": "`resources: [\"*\"]`, `verbs: [\"*\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`resources: [\"pods\"]`, `verbs: [\"get\",\"list\"]`"
+      }
+    ],
+    "explanation": "Wildcards grant every verb on every resource, including ones added later. List only what is needed, and be especially careful with `escalate`, `bind`, `impersonate` and access to Secrets, which can lead to privilege escalation."
+  },
+  "exam-cks-40": {
+    "domain": "Cluster Hardening",
+    "prompt": "Which API server flag disables anonymous requests?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--insecure-port=0`"
+      },
+      {
+        "label": "B",
+        "text": "`--authorization-mode=AlwaysAllow`"
+      },
+      {
+        "label": "C",
+        "text": "`--enable-anonymous=false`"
+      },
+      {
+        "label": "D",
+        "text": "`--anonymous-auth=false`"
+      }
+    ],
+    "explanation": "`--anonymous-auth=false` stops unauthenticated requests from being treated as an anonymous user; check that health probes do not depend on it. `AlwaysAllow` permits everything, and the other two flags do not exist today."
+  },
+  "exam-cks-41": {
+    "domain": "Cluster Hardening",
+    "prompt": "Which admission plugin limits a kubelet to modifying only its own Node object and the Pods bound to it?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`AlwaysPullImages`"
+      },
+      {
+        "label": "B",
+        "text": "`LimitRanger`"
+      },
+      {
+        "label": "C",
+        "text": "`NodeRestriction`"
+      },
+      {
+        "label": "D",
+        "text": "`NamespaceLifecycle`"
+      }
+    ],
+    "explanation": "`NodeRestriction` stops kubelet credentials from changing objects of other nodes or their Pods, usually together with `--authorization-mode=Node,RBAC`. The others handle namespace lifecycle, resource defaults and forced image pulls."
+  },
+  "exam-cks-42": {
+    "domain": "Cluster Hardening",
+    "prompt": "How do you stop the `default` ServiceAccount token from being auto-mounted into new Pods of a namespace?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Add a ResourceQuota to the namespace"
+      },
+      {
+        "label": "B",
+        "text": "Grant `view` with a ClusterRoleBinding"
+      },
+      {
+        "label": "C",
+        "text": "Delete the `default` ServiceAccount from the namespace and leave it removed"
+      },
+      {
+        "label": "D",
+        "text": "Set `automountServiceAccountToken: false` on the ServiceAccount"
+      }
+    ],
+    "explanation": "Setting it on the ServiceAccount means new Pods using it get no token, though the Pod spec takes precedence. A deleted `default` account is recreated by a controller, and quotas or bindings do not affect mounting."
+  },
+  "exam-cks-43": {
+    "domain": "Cluster Hardening",
+    "prompt": "Which command lists everything user `dev1` is allowed to do in namespace `prod`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl describe user dev1 -n prod`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl auth can-i --list --as=dev1 -n prod`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get permissions --user=dev1 -n prod`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl auth list dev1 -n prod`"
+      }
+    ],
+    "explanation": "`kubectl auth can-i --list` shows what a subject may do in a namespace, and `--as` impersonates the user. There is no `auth list` or `permissions` resource, and Kubernetes has no User object to describe."
+  },
+  "exam-cks-44": {
+    "domain": "Cluster Hardening",
+    "prompt": "Which is the most appropriate way to restrict network access to the API server?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Additionally expose the API server to clients through a NodePort Service"
+      },
+      {
+        "label": "B",
+        "text": "Set `--anonymous-auth=true`"
+      },
+      {
+        "label": "C",
+        "text": "Limit sources for port 6443 with a firewall or security group"
+      },
+      {
+        "label": "D",
+        "text": "Give everyone `cluster-admin` and audit them"
+      }
+    ],
+    "explanation": "Restrict the API server port (6443 by default) to the management network, nodes and other required sources. Extra exposure, anonymous access and excessive rights all widen the attack surface. Keep authentication and authorization as well."
+  },
+  "exam-cks-45": {
+    "domain": "Cluster Hardening",
+    "prompt": "A CVE is published for Kubernetes. What is the right response from a hardening point of view?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Upgrade to the fixed patch release following the supported procedure"
+      },
+      {
+        "label": "B",
+        "text": "Delete every NetworkPolicy in the cluster and then apply each one again"
+      },
+      {
+        "label": "C",
+        "text": "Delete the API server logs"
+      },
+      {
+        "label": "D",
+        "text": "Restore an older etcd snapshot"
+      }
+    ],
+    "explanation": "A vulnerability is closed by moving to a patch release containing the fix. With kubeadm you upgrade the control plane with `kubeadm upgrade` and then the nodes. Re-applying policies or restoring snapshots leaves the vulnerable binaries in place."
+  },
+  "exam-cks-46": {
+    "domain": "System Hardening",
+    "prompt": "Which command shows the listening TCP ports on a node together with their processes?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`ss -a --routes`"
+      },
+      {
+        "label": "B",
+        "text": "`ss -tlnp`"
+      },
+      {
+        "label": "C",
+        "text": "`lsmod -t`"
+      },
+      {
+        "label": "D",
+        "text": "`ps -aux --ports`"
+      }
+    ],
+    "explanation": "`ss -tlnp` lists listening TCP sockets with port numbers and processes, so you can find unnecessary ones and stop the services. `lsmod` lists kernel modules, and the other two forms do not produce a port list."
+  },
+  "exam-cks-47": {
+    "domain": "System Hardening",
+    "prompt": "How do you stop the unneeded service `snapd` on a node now and keep it from starting after reboot?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`systemctl disable --now snapd`"
+      },
+      {
+        "label": "B",
+        "text": "`systemctl reload snapd`"
+      },
+      {
+        "label": "C",
+        "text": "`systemctl daemon-reload snapd`"
+      },
+      {
+        "label": "D",
+        "text": "`systemctl stop snapd`"
+      }
+    ],
+    "explanation": "`disable --now` removes the boot-time start and stops the service immediately. `stop` alone lets it return after reboot, and `reload` and `daemon-reload` only re-read configuration. Disable any activating socket as well."
+  },
+  "exam-cks-48": {
+    "domain": "System Hardening",
+    "prompt": "Which setting applies the container runtime default seccomp profile to a Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile.type: Unconfined` only"
+      },
+      {
+        "label": "B",
+        "text": "`seccompProfile.type: RuntimeDefault`"
+      },
+      {
+        "label": "C",
+        "text": "`procMount: Unmasked`"
+      },
+      {
+        "label": "D",
+        "text": "`seccompProfile.type: Unconfined`"
+      }
+    ],
+    "explanation": "`securityContext.seccompProfile.type: RuntimeDefault` applies the runtime default system call filter. `Unconfined` disables it and `Unmasked` removes `/proc` masking, which loosens security. Use `Localhost` for custom profiles."
+  },
+  "exam-cks-49": {
+    "domain": "System Hardening",
+    "prompt": "For a `Localhost` seccomp profile, what is the `localhostProfile` path relative to by default?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/kubernetes/manifests`"
+      },
+      {
+        "label": "B",
+        "text": "`/var/lib/kubelet/seccomp`"
+      },
+      {
+        "label": "C",
+        "text": "`/opt/cni/seccomp`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/apparmor.d`"
+      }
+    ],
+    "explanation": "`localhostProfile` is relative to the `seccomp` directory under the kubelet root, by default `/var/lib/kubelet/seccomp`, and the file must exist on the node where the Pod runs. `/etc/apparmor.d` is for AppArmor profiles."
+  },
+  "exam-cks-50": {
+    "domain": "System Hardening",
+    "prompt": "You loaded AppArmor profile `k8s-deny-write` on the node. Which setting correctly applies it to a container?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile` with `type: Localhost` and `localhostProfile`"
+      },
+      {
+        "label": "B",
+        "text": "The profile name as `localhostProfile` under the `seccompProfile` field"
+      },
+      {
+        "label": "C",
+        "text": "`appArmorProfile` with only `type: RuntimeDefault`"
+      },
+      {
+        "label": "D",
+        "text": "The Pod label `apparmor=k8s-deny-write`"
+      }
+    ],
+    "explanation": "Set `securityContext.appArmorProfile` to `type: Localhost` with `localhostProfile: k8s-deny-write`; the profile must already be loaded on the node, for example with `apparmor_parser`. `RuntimeDefault` is the runtime profile and labels apply nothing."
+  },
   "exam-clf-c02-1": {
     "domain": "Cloud Technology and Services",
     "prompt": "A startup with five employees operates a photo-sharing app. The startup must create a thumbnail each time a user uploads an image to an Amazon S3 bucket. There are several hundred uploads per day at irregular times, and sometimes there are no uploads for several hours overnight. The team has no infrastructure staff and must currently keep its bill as low as possible. Which processing method is the MOST cost-effective with the LEAST server management?",
@@ -16924,7 +20374,7 @@
     "explanation": "The correct answer is a central configuration configuration policy. The delegated administrator applies Security Hub, the FSBP standard, and the controls in one step to the home Region and linked Regions with a configuration policy. For centrally managed accounts, only the delegated administrator can change the settings, so drift is prevented, and attaching it to the root makes new accounts inherit it. Auto-enable under local configuration applies only to new accounts and the current Region, so drift arises in existing accounts or other Regions. StackSets cannot prevent member administrators from turning off the standard in the console. Manual enablement with after-the-fact checks requires human involvement and is not preventive."
   },
   "exam-soa-c02-1": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team (4 people) of an online payment processing company collects application logs from its payment API servers in a single Amazon CloudWatch Logs log group, and three weeks of logs have accumulated so far. After an incident yesterday in which errors spiked, management asked for the number of ERROR entries over the past 7 days right now, and going forward the team must be notified through an existing Amazon SNS topic when there are more than 20 ERROR entries within 5 minutes. The historical count is a one-time request, and the company does not want to build a separate pipeline to move the logs to another system. The operations team has no dedicated developers. The log group's retention period is already 30 days, so all three weeks of logs are still available, and the report to management is needed this afternoon. Which combination of steps meets both requirements with the LEAST development effort? (Select TWO.)",
     "choices": [
       {
@@ -16951,7 +20401,7 @@
     "explanation": "The correct answer is the combination that handles the historical count with a Logs Insights query and handles future notifications with a metric filter and an alarm. Logs Insights queries logs that are already stored on demand, so it fits the past-7-days count. According to the documentation, a metric filter publishes metrics only for events that occur after the filter is created, so it takes care of the forward-looking threshold alarm. The claim that a filter is applied retroactively to existing logs is not true. Increasing the retention period does not cause a filter to re-evaluate past logs. A subscription filter delivers log events in real time as they are ingested, so it is not a means of retroactively sending logs that have already accumulated, and setting up Athena as well increases the development effort."
   },
   "exam-soa-c02-2": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An internal order-processing web server (one EC2 instance with the SSM Agent and the CloudWatch agent installed) at a logistics company went down twice in the early morning last month because temporary files piled up and filled the disk. The company now wants an AWS Systems Manager Automation runbook to run without human intervention to clean up old temporary files when the disk usage alarm goes to the ALARM state. The alarm has already been created from CloudWatch agent metrics, and a standard runbook that runs without a reboot is ready for the cleanup. No one is on call overnight, and the burden of writing new code must be kept to a minimum. The cleanup path is already set as a runbook parameter, and this server's IAM instance profile has Systems Manager permissions attached. Which configuration is MOST suitable?",
     "choices": [
       {
@@ -17066,7 +20516,7 @@
     "explanation": "When you detect drift on a parent stack, CloudFormation does not detect drift on the nested stacks that belong to it, and you must initiate the detection operation directly on each nested stack. Therefore, running detection on each child stack is the correct answer. Running it repeatedly does not merge the child results into the parent result. Drift detection works across supported resource types, including security groups, not just EC2, so the claim that the support is limited to EC2 is not true. A stack policy controls only stack update operations and cannot prevent directly changing resources through the console or the API."
   },
   "exam-soa-c02-7": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The site of an e-commerce company has a core revenue path that runs from logging in to adding an item to the cart. Last month, because of a misconfiguration on the login server, users could not add items to their carts for 3 hours in the early morning, but the health checks on the target servers were all normal, so no one noticed. The company must verify every minute, even in the early morning when there is almost no traffic, that this flow works from a real user's perspective, and an alarm must fire if it fails. The check results must be kept as CloudWatch metrics, and the company must not operate servers for the checks itself. It would be good for the canary results to leave evidence such as screenshots, but this is not required, and the incident response owner receives notifications by SNS email, not SMS. Which method has the LEAST operational overhead?",
     "choices": [
       {
@@ -17089,7 +20539,7 @@
     "explanation": "The correct answer is a CloudWatch Synthetics canary. A canary is a script that runs on a schedule and follows the same paths and actions as a customer, it can run as often as every minute, it works even when there is no traffic, and you can set an alarm on its success rate metric. A Route 53 health check looks at the result of a single URL request, so it cannot verify a multistep flow from login to the cart. The number of healthy targets on an ALB only shows whether servers respond and does not tell you whether the user flow succeeds. The EC2 with cron approach violates the requirement because you would have to operate a server for the checks yourself."
   },
   "exam-soa-c02-8": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Reliability and Business Continuity",
     "prompt": "A media company processes image conversion jobs that accumulate in an Amazon SQS queue by using 40 worker instances in an Amazon EC2 Auto Scaling group. The jobs are idempotent, a job that is interrupted during processing is processed again from the queue, and it is acceptable for results to be several hours late. The workers do not store state locally, and the units of work are split into short pieces. Compute costs exceeded the budget last quarter and the finance team demanded savings, and the team wants to solve this with purchasing options and configuration alone, without changing the workload code. A single job finishes in 2 minutes on average, and the workers currently all use one single instance type and run On-Demand. Which method reduces cost the MOST while securing capacity reliably?",
     "choices": [
       {
@@ -17112,7 +20562,7 @@
     "explanation": "Spot Instances let you use spare EC2 capacity at a large discount, but the capacity can be reclaimed when it is needed again. This workload is idempotent, stateless, and delay-tolerant, and it is reprocessed through SQS, so it can tolerate interruptions. Mixing multiple instance types and Availability Zones makes the workload less sensitive to a capacity shortage in any single pool, which makes it easier to secure capacity. A 3-year All Upfront Reserved Instance commits to a long term for a batch workload that varies greatly and tolerates delay, and its discount is smaller than Spot. Dedicated Hosts are used when licensing or regulatory requirements demand them and are not a way to reduce cost. Consolidating into larger On-Demand instances gives no unit-price discount, so the cost savings are limited."
   },
   "exam-soa-c02-9": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The on-call team at an online gaming company wants to receive an SNS paging notification only when the web server CPU utilization alarm and the ALB 5xx error count alarm are both in the ALARM state at the same time. Both alarms have already been created, but a page goes out when only one of them fires, and over the past month there have been more than 20 unnecessary early-morning pages, which has greatly increased team fatigue. Pages for cases where only one alarm fires must be reduced. The team must not write new code or operate separate servers, and it must keep using the existing SNS topic for notifications. The evaluation periods of the two alarms are the same at 5 minutes each, and the PagerDuty integration for paging is already subscribed to the SNS topic. What is the MOST appropriate method?",
     "choices": [
       {
@@ -17346,7 +20796,7 @@
     "explanation": "Maintenance Windows is a tool that runs potentially risky tasks at set times by specifying a schedule and a maximum duration, and a Step Functions task can orchestrate the sequence of removing a node from the load balancer, patching it, and adding it back (only Standard state machines are supported). A State Manager association is intended for maintaining state and compliance, so it does not fit this task that requires control of the time window and ordering, and patching the instances at the same time could interrupt the service. Patch now is a manual immediate run that ignores schedules and does not guarantee the deregistration and re-registration order. The Host Management option is limited to scanning for and reporting missing patches and cannot install patches."
   },
   "exam-soa-c02-19": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "Forty CloudWatch Logs log groups used by multiple Lambda functions and Amazon ECS services at a media streaming company have never had their settings changed since creation, and they are driving up monthly costs. Under the audit policy, logs only need to be retained for 90 days and can be deleted after that. All the log group names start with /app/, and it would be good if the same policy also applied to log groups created with this prefix in the future. The operations team has no capacity to write code. Some of the log group names keep increasing as new services are added, and the company has confirmed that deleting logs older than 90 days causes no regulatory problem. What is the MOST efficient way to reduce cost without writing code?",
     "choices": [
       {
@@ -17392,7 +20842,7 @@
     "explanation": "An organization trail is created in the management account or a delegated administrator account and logs events from all member accounts of the organization to a single bucket, and it is applied automatically when a new account is added to the organization. Users in member accounts can only view the organization trail and cannot delete it, turn off logging, or change it. An organization trail created in the console is a multi-Region trail that covers all enabled Regions. Trails deployed to each account with StackSets can be modified or turned off by member account administrators. Exporting Event history is manual and limited to a 90-day range. A single-Region trail does not record activity in other Regions, so it cannot be supplemented with replication."
   },
   "exam-soa-c02-21": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "A mobile gaming company runs 60 Linux EC2 instances in an Auto Scaling group. The operations team must be notified when memory utilization exceeds 85%, but it cannot find a memory item in the default EC2 metrics in the console. Instances are replaced frequently as traffic changes, so configuring each instance by hand must be avoided, and security policy does not allow SSH access to the instances to be left open. An SNS topic for notifications already exists. All the instances run Amazon Linux, and the instance profile already has CloudWatch agent permissions attached. Which configuration has the LEAST operational overhead?",
     "choices": [
       {
@@ -17465,7 +20915,7 @@
     "explanation": "The correct answers are turning on encryption by default and creating new encrypted volumes from snapshots and swapping them in. Encryption by default makes newly created volumes, and volumes created from unencrypted snapshots, encrypted, but it does not change volumes that already exist. An existing unencrypted volume cannot be encrypted directly, and you must create a snapshot and create a new encrypted volume from it. ModifyVolume changes the type, size, and performance, so it cannot turn on the encryption attribute. An unencrypted volume has no KMS key to change, and the key of an existing volume cannot be changed. The claim that encryption by default applies retroactively to existing volumes is not true."
   },
   "exam-soa-c02-24": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An accounting software company has a group of EC2 instances whose CPU utilization is high only in the last week of each month because of quarter-end close processing. When the company turned on AWS Compute Optimizer in the middle of this month, it produced an over-provisioned finding and a recommendation for an instance type one size smaller, but the team is concerned that the month-end load may not have been reflected. If month-end processing slows down, it directly affects customers' closing schedules, so performance risk must be reduced, and simply keeping the instances large is not consistent with the cost goal. All of these instances are of recent-generation types, memory metrics are not yet being collected, and changes can be made only after month-end processing. What is the MOST appropriate action?",
     "choices": [
       {
@@ -17561,7 +21011,7 @@
     "explanation": "The correct answer is to turn on fast snapshot restore only for the needed snapshot and a single AZ. This feature fully initializes volumes created from the snapshot at creation time, which eliminates the latency on first reads of blocks and matches the symptom exactly, and because an hourly charge applies for each snapshot and AZ combination, limiting it to the one snapshot and one AZ used for recovery gives the lowest cost. The volume type and provisioned IOPS are performance factors separate from the latency of fetching snapshot blocks for the first time. Enabling it for all AZs and all snapshots only adds cost and goes beyond the requirement. Increasing instance bandwidth still leaves the first-access latency."
   },
   "exam-soa-c02-28": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a SaaS company wants to know in advance about hardware retirement and maintenance events that AWS has scheduled for the EC2 instances in its account, and wants to send automatic notifications to an Amazon SNS topic connected to the company's internal messenger. Last quarter instances restarted without warning and customer inquiries increased. The company must avoid installing an agent on every instance for the notifications, and the scope is a single account. The notification channel is already consolidated into an SNS topic, and the target instances include standalone instances outside Auto Scaling groups. Retirement notices usually arrive several weeks in advance, and when the team receives one, it responds by stopping and starting the instance itself during a maintenance window. Which configuration has the LEAST operational overhead?",
     "choices": [
       {
@@ -17584,30 +21034,30 @@
     "explanation": "The correct answer is the configuration that receives AWS Health events with an EventBridge rule and delivers them to SNS. Health emits scheduled changes to account resources as events, and the documentation also describes using SNS and other targets from an EventBridge rule, so this gives advance notification without an agent. A status check failure alarm fires after a problem has already occurred, so it cannot give advance notice of the schedule. CloudTrail is a record of API calls by users and services, not a maintenance notice that AWS has scheduled. Periodically checking the Trusted Advisor screen requires continuing manual work."
   },
   "exam-soa-c02-29": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A log analysis pipeline at a telecommunications company performs large sequential reads from a dedicated data volume (12 TiB) on EC2 and must continuously sustain a throughput of about 400 MiB/s. There is almost no random I/O, and this volume is not a boot volume. Most read operations happen in large blocks of 1 MiB or more. The company currently uses an SSD volume, so storage cost has become a burden, and latency is not important. The volume is attached to only a single instance, the instance type is a large type with sufficient EBS throughput, and the read block size is consistently 1 MiB or more. Which EBS volume type meets the required throughput at the LOWEST cost?",
+    "domain": "Reliability and Business Continuity",
+    "prompt": "On the product detail page of an online bookstore, every request reads the same product information repeatedly from Amazon RDS for MySQL. During each sale, reads surge, the CPU utilization of the database exceeds 90%, and responses slow down. Product information changes only a few times a day, and showing content that is up to 5 minutes old causes no business problem. The development team can modify part of the data access layer but cannot afford to change the database engine or redesign the schema. Order and payment writes must keep the current structure. Which method MOST effectively reduces the database load from repeated reads so that the application can handle demand spikes?",
     "choices": [
       {
         "label": "A",
-        "text": "An st1 Throughput Optimized HDD volume"
+        "text": "Add Amazon ElastiCache, read the cache first, and only on a miss read from the database and store the result with a 5-minute TTL."
       },
       {
         "label": "B",
-        "text": "An sc1 Cold HDD volume, to get the lowest cost per GiB"
+        "text": "Change RDS for MySQL to a Multi-AZ DB instance deployment and send product reads to the standby instance so that the read load of the primary instance is shared between the two instances."
       },
       {
         "label": "C",
-        "text": "A gp3 volume with throughput provisioned at 400 MiB/s or higher"
+        "text": "Place Amazon RDS Proxy between the application and the database so that the proxy keeps the results of identical product queries and returns them."
       },
       {
         "label": "D",
-        "text": "An io2 Block Express volume with IOPS provisioned to match the required throughput"
+        "text": "Scale the DB instance up to the largest instance type and let it keep handling the product reads that increase during sales."
       }
     ],
-    "explanation": "st1 is an HDD designed for large sequential workloads such as big data and log processing. Its baseline throughput is 40 MiB/s per TiB, so a 12 TiB volume sustains 480 MiB/s even without burst credits, and the per-volume maximum is 500 MiB/s, so it meets the requirement to sustain 400 MiB/s while costing less than SSD. The condition that it is not a boot volume allows HDD to be used. sc1 has a baseline throughput of 12 MiB/s per TiB and a maximum of 250 MiB/s per volume even with burst, so even at 12 TiB it reaches only 144 MiB/s and falls short. gp3 can reach up to 2,000 MiB/s, but as an SSD its unit price is higher, so it does not fit the condition of lowest cost. io2 Block Express is for workloads that need sub-millisecond latency and high IOPS, so it is excessive for sequential processing."
+    "explanation": "The correct answer is lazy loading (cache-aside) with Amazon ElastiCache and a TTL. The application checks the cache first and reads the database only on a miss, then stores the result, so repeated reads no longer reach the database, and the 5-minute TTL limits how long stale data remains. The standby in a Multi-AZ DB instance deployment exists for failover and does not serve read traffic. RDS Proxy pools and reuses connections and does not cache query results. A larger instance keeps the database doing the same reads, costs money during quiet periods, and reaches a limit again as spikes grow."
   },
   "exam-soa-c02-30": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The ALB RequestCount metric at an online ticket sales company runs to tens of thousands per minute during weekday daytime and drops to a few hundred in the early morning and on weekends. If a fixed threshold is set based on daytime, anomalies in the early morning are missed, and if it is set based on early morning, false positives are frequent during the day. This daily and weekly pattern has repeated in the same shape for several weeks. The operations team does not want to adjust thresholds by time of day by hand. The metric has already accumulated more than 5 weeks in CloudWatch, notifications can go to the existing SNS topic, and the team is interested in deviations in both directions from the normal range. Which method, among those that learn the day-of-week and time-of-day pattern and notify only when the metric leaves the normal range, has the LEAST operational overhead?",
     "choices": [
       {
@@ -17726,7 +21176,7 @@
     "explanation": "The correct answer is latency-based records per Region with health checks associated. Latency routing responds with the Region that has the lowest latency to the user when resources are in multiple Regions, and a record with an associated health check is excluded from responses when it is unhealthy, so both requirements are met. Geolocation routing sends users to a predefined place based on user location and does not guarantee the Region with the faster response. Weighted routing only splits by ratio and does not consider per-user latency. Failover routing is an active-passive configuration that uses only the primary Region, so even users in N. Virginia would go to Seoul."
   },
   "exam-soa-c02-35": {
-    "domain": "Cost and Performance Optimization",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An order management company runs MySQL that it installed directly on EC2 with a 500 GiB data volume, and it consistently requires an average of 12,000 IOPS. Single-digit millisecond latency is sufficient, and sub-millisecond latency or more than 60,000 IOPS is not needed. The database runs on a single instance and does not use read replicas. The company currently uses a gp2 volume, but costs are rising because it has inflated the capacity to get the IOPS. Snapshots are taken once a day, and the instance type's EBS bandwidth fully supports the required IOPS and throughput. Which EBS volume configuration meets the performance requirements at the LOWEST cost?",
     "choices": [
       {
@@ -17799,7 +21249,7 @@
     "explanation": "The correct answers are attaching a role that includes AmazonSSMManagedInstanceCore to the instance profile and creating interface VPC endpoints for Systems Manager. The former is needed so that the instances register as managed nodes and access can be controlled with IAM, and the latter lets the SSM Agent connect privately to the service from private subnets that have no internet route. Depending on the agent version, ec2messages is also used, so create all three endpoints together. A bastion host requires port 22 and host operations, which violates the constraints. Distributing and rotating key pairs works against the goal of eliminating SSH key management. Assigning public IP addresses and opening port 22 violates both the condition that there be no internet route and the condition that inbound ports not be opened."
   },
   "exam-soa-c02-38": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "A legacy application running on a single EC2 instance at an internal business systems company occasionally stops responding because of an OS kernel problem. When this happens, only the instance status check fails and the system status check passes. The instance must be rebooted without human intervention while keeping its public IP address, instance ID, and disk data, and a configuration that replaces the instance with a new one is not allowed. The application is already configured to start automatically after a reboot. An Elastic IP address is attached to the instance, a reboot finishes in about 1 minute, and the company wants the alarm to act only after 3 consecutive failed evaluations. What is the MOST suitable method?",
     "choices": [
       {
@@ -17822,30 +21272,30 @@
     "explanation": "The correct answer is attaching a reboot alarm action to the instance status check failure metric. The problem scenario is an OS-level problem in which only the instance status check fails, the metric that watches for that signal is StatusCheckFailed_Instance, and the reboot action keeps the instance ID and EBS data as they are. The system status check metric and the recover action are for host hardware problems, and the documentation also explains that automatic recovery does not work when only the instance status check fails. Auto Scaling replacement creates a new instance, which violates the condition to keep the instance. A low CPU signal often produces false positives unrelated to a kernel problem, and stop and start can change the host so that the public IP address may change."
   },
   "exam-soa-c02-39": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "The development account of a startup repeatedly exceeds its monthly budget of $5,000. The team wants to notify the owner when forecasted cost reaches 80% of the budget, and to automatically restrict the creation of new resources when it reaches 100%. There are 15 developers and no dedicated FinOps staff, so custom-built automation must be minimized. Notifications must be delivered both to the owner's email and to an SNS topic. The development account is a separate AWS Organizations member, the budget owner is comfortable with the Budgets console, and the restriction on creating resources must not block read operations. What is the MOST appropriate method that meets these requirements?",
+    "domain": "Reliability and Business Continuity",
+    "prompt": "A mobile game company stores player progress for a newly launched game in an Amazon DynamoDB table that uses provisioned capacity mode. Whenever an event announcement or media exposure occurs, write requests jump to dozens of times the normal level within a few minutes and then subside, and the company cannot know in advance when this will happen. Auto scaling is turned on, but write throttling occurs before capacity increases, and saves fail. The partition key is the player ID, so requests are spread evenly. The team has no one to keep adjusting capacity and does not want to change the application code. Which solution has the LEAST operational overhead?",
     "choices": [
       {
         "label": "A",
-        "text": "Save a daily cost report in Cost Explorer, and have the owner check it every day and manually revoke IAM permissions if the budget is exceeded. When costs exceed the threshold, the owner directly checks and adjusts the resource creation permissions in the account."
+        "text": "Raise the auto scaling target utilization to 90% so that scaling starts only after the provisioned capacity is used as fully as possible."
       },
       {
         "label": "B",
-        "text": "Receive Trusted Advisor cost optimization check results with EventBridge and have a custom-written Lambda function stop resources in the development account."
+        "text": "Put a DynamoDB Accelerator (DAX) cluster in front of the table so that the cache absorbs the additional write requests and they do not reach the table."
       },
       {
         "label": "C",
-        "text": "Create a CloudWatch billing alarm to send a notification through SNS when the threshold is reached, and have the owner restrict permissions manually afterward."
+        "text": "Add a global secondary index with the player ID as its partition key so that write requests are divided between the table and the index."
       },
       {
         "label": "D",
-        "text": "Set up an 80% forecasted cost alert through SNS on an AWS Budgets cost budget, and configure a budget action that applies an IAM policy denying resource creation at the 100% threshold."
+        "text": "Switch the table to on-demand capacity mode."
       }
     ],
-    "explanation": "AWS Budgets can send alerts on actual and forecasted cost through SNS or email, and a budget action can automatically apply an IAM policy that blocks resource creation when a threshold is reached, so it meets both requirements without custom development. Cost Explorer is a tool for analyzing and viewing costs and has no alert thresholds or automatic actions. Connecting Trusted Advisor to Lambda does not match a budget-versus-cost criterion and requires custom development. A CloudWatch billing alarm provides only notifications and does not automatically restrict permissions, so it does not meet the automatic restriction requirement."
+    "explanation": "The correct answer is to switch to on-demand capacity mode. On-demand mode serves requests as they arrive without you specifying throughput or configuring scaling policies, which fits unpredictable spikes and a team with no one to manage capacity. Raising the target utilization to 90% leaves less headroom, so throttling happens more easily during a spike. DAX is a cache that lowers read latency, and writes still go to the table, so it does not absorb write throttling. A global secondary index does not split writes; propagating changes to it creates additional writes."
   },
   "exam-soa-c02-40": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a food delivery app company receives the web tier CPUUtilization alarm and the ALB 5xx error alarm separately through SNS, so a brief alarm on just one of them often causes a night-time page. Over the past month, most of the early-morning pages were cases in which only one metric briefly crossed its threshold. The team wants to page the on-call engineer only when both alarms are in ALARM at the same time, while keeping the existing individual alarms themselves for dashboard display. The team cannot build new code or separate servers. The evaluation periods of both alarms are 5 minutes, and the individual alarm widgets on the dashboard must remain after switching to a composite alarm. Which method is MOST suitable while minimizing changes?",
     "choices": [
       {
@@ -17868,27 +21318,27 @@
     "explanation": "The correct answer is to attach the on-call notification only to a composite alarm that combines the two alarms with AND. A composite alarm evaluates only the states of other alarms, so it can reduce alert noise while leaving the existing individual alarms as they are, and the documentation also describes composite alarms as a way to reduce alarm noise. Doubling the thresholds lowers the sensitivity for detecting a single-metric failure, which differs from the requirement. A composite alarm can perform SNS notifications and create OpsItems, but it cannot perform EC2 actions or Auto Scaling actions, so connecting those actions does not work. The EventBridge and Step Functions combination has many new components to build and operate, which does not fit the goal of minimizing changes."
   },
   "exam-soa-c02-41": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "An online bookstore company runs its web service on m5 instances in the Seoul Region, but next year it plans to move some of it to AWS Fargate and relocate some workloads to m6i and c6i in the Tokyo Region. The company wants to lower costs with a 1-year commitment, and the discount must continue to apply even with these changes. Current average monthly usage is relatively steady, and the finance team requires the freedom to change configurations even after committing. Usage fluctuates within 10% per month, and the company prefers to pay a fixed monthly amount with no upfront payment. Which purchasing option meets these requirements MOST cost-effectively?",
+    "domain": "Deployment, Provisioning, and Automation",
+    "prompt": "The platform team of a fintech company has deployed an application written with the AWS CDK to a development account in the Seoul Region for several months. To prepare for disaster recovery, the team tried to deploy the same code for the first time to the Tokyo Region of a separate production account, and cdk deploy failed with the error \"SSM parameter /cdk-bootstrap/hnb659fds/version not found\". The role used for deployment has the required permissions, and template synthesis (cdk synth) completes successfully. The code includes Lambda function assets. What is the MOST appropriate action to resolve this problem?",
     "choices": [
       {
         "label": "A",
-        "text": "Purchase a 1-year EC2 Instance Savings Plan for the m5 family in the Seoul Region to secure the highest discount rate on current usage."
+        "text": "Manually create the Parameter Store value from the Seoul development account with the same name in the Tokyo production account, and then run cdk deploy again."
       },
       {
         "label": "B",
-        "text": "Create On-Demand Capacity Reservations for the current m5 usage so that the needed capacity is always secured."
+        "text": "Upload the template file produced by cdk synth to the CloudFormation console to create the stack, and upload the Lambda code separately in the console after the functions are created."
       },
       {
         "label": "C",
-        "text": "Purchase a 1-year Compute Savings Plan so that the discount applies to EC2 even when the instance family and Region change, and also to Fargate usage."
+        "text": "Run cdk bootstrap for the production account environment in the Tokyo Region, and then deploy again."
       },
       {
         "label": "D",
-        "text": "Convert all workloads to Spot Instances to use the lowest unit price with no commitment, and have them restart to prepare for interruptions."
+        "text": "Configure cross-Region replication on the CDK asset bucket in the Seoul Region so that the assets are copied to Tokyo."
       }
     ],
-    "explanation": "Compute Savings Plans apply automatically to EC2 usage regardless of instance family, size, Region, or operating system, and also apply to Fargate and Lambda usage, so the discount is retained when you move from c5 to m5, change Regions, or migrate from EC2 to Fargate. EC2 Instance Savings Plans are tied to a specific instance family in a specific Region, so they do not apply when the Region or family changes or when you move to Fargate. A capacity reservation secures capacity but does not provide a price discount. Spot Instances can be interrupted, so they are not suitable for an entire web service, and they differ in nature from a commitment discount."
+    "explanation": "The correct answer is to bootstrap the target account and Region environment. The CDK requires each environment (a combination of account and Region) to be bootstrapped before deployment. Bootstrapping creates the S3 bucket and ECR repository that hold assets, the IAM roles used for deployment, and an SSM parameter that records the bootstrap version. The missing parameter in the error means the environment has not been bootstrapped. Creating only the parameter by hand leaves no bucket or roles, so deployment fails again. Uploading the template in the console skips asset publishing. Replicating the asset bucket does not create the roles or the parameter in the target environment."
   },
   "exam-soa-c02-42": {
     "domain": "Reliability and Business Continuity",
@@ -17914,30 +21364,30 @@
     "explanation": "The correct answer is to add a read replica and send the report queries to the replica endpoint. The standby of a Multi-AZ DB instance deployment is a synchronous replica for failover, and the documentation explicitly states that it cannot serve read traffic, so separating reads requires a read replica or a Multi-AZ DB cluster. Disabling Multi-AZ would violate the availability requirement, and the standby would not become a read instance. The standby has no separate secondary endpoint that you can connect to. Increasing the instance class does not separate the load, and contention on the same instance continues."
   },
   "exam-soa-c02-43": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A retail company purchased a 3-year Compute Savings Plan. Because it is reducing some workloads, it is worried that the committed amount may not be fully used, and it wants to be notified right away if the commitment goes underused and is wasted. The alert criterion is when daily utilization falls below 80%. A trend of declining usage is already visible a few months after the purchase. Notifications should go to the finance team's SNS topic, and the company does not want to build a separate analysis tool. The Savings Plan was purchased in the organization's management account, and the budget can be created in the same management account. What is the MOST appropriate configuration that meets these requirements?",
+    "domain": "Deployment, Provisioning, and Automation",
+    "prompt": "Four infrastructure engineers at a logistics company manage a VPC and Auto Scaling groups with Terraform. The code is shared in a Git repository, but each engineer keeps a separate state file on a laptop, and last week one engineer applied changes against an outdated state and created duplicate resources. The team wants everyone to use the same current state, to prevent two people from applying at the same time, and to be able to return to an earlier version if the state is damaged. Which configuration is MOST appropriate to meet these requirements without operating any additional servers?",
     "choices": [
       {
         "label": "A",
-        "text": "Create a daily Savings Plans coverage budget and configure it to send a notification when coverage is below 80%."
+        "text": "Commit the state file to the Git repository together with the code, and set a team rule to pull the latest content before applying and push immediately after applying."
       },
       {
         "label": "B",
-        "text": "Create a monthly cost budget with the same value as the committed amount and configure it to send a notification when forecasted cost exceeds 100%."
+        "text": "Create one shared EC2 instance, keep the state file on its disk, and have all engineers connect to it and take turns running Terraform."
       },
       {
         "label": "C",
-        "text": "Create a daily Savings Plans utilization budget and configure it to send a notification when utilization is below 80%."
+        "text": "Use an S3 bucket with versioning enabled as the backend and turn on state locking (use_lockfile)."
       },
       {
         "label": "D",
-        "text": "Create an hourly EC2 usage budget and configure it to send a notification when usage falls below the committed hours."
+        "text": "Add a script that copies the state file to an S3 bucket every night, and have each engineer download it every morning."
       }
     ],
-    "explanation": "A utilization budget tracks how much of the purchased Savings Plans commitment is being used and notifies you when it falls below a threshold, so it fits detecting wasted commitment on a daily basis. A coverage budget tracks the percentage of eligible usage that is covered by Savings Plans, so it drops when usage grows and more of it is uncovered, and it cannot tell you about a situation in which commitment is left over. The forecast alert of a cost budget looks at cases where spending grows, which is the opposite direction from an underused commitment. A usage budget tracks service usage itself rather than whether the commitment is used, so it cannot directly reflect wasted commitment."
+    "explanation": "The correct answer is an S3 backend with bucket versioning and state locking. With the state in a remote backend, everyone reads and writes the same state, the use_lockfile option of the S3 backend prevents concurrent applies with a lock file, and bucket versioning lets you recover an earlier version if the state is damaged or deleted. A Git commit rule does not prevent concurrent applies and leaves any sensitive values in the state in the repository. A shared EC2 instance is a server to operate and relies on people taking turns. A nightly copy lets the states diverge again during the day and provides no locking."
   },
   "exam-soa-c02-44": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "An application at a payment services company publishes the value 1 to a PaymentErrors custom metric only when a payment error occurs. The company created an alarm on this metric with a 5-minute period, 1 data point, and a threshold of greater than or equal to 1, but during normal times with no errors the alarm remains in the INSUFFICIENT_DATA state and appears gray on the operations dashboard. This has led to complaints that it is hard to tell whether the alarm is working correctly. It is hard to add code that makes the application publish the metric when there are no errors, and the only alarm action needed is an SNS email notification. What is the MOST appropriate setting so that the alarm shows OK during normal times and goes to ALARM only when errors come in?",
     "choices": [
       {
@@ -17983,7 +21433,7 @@
     "explanation": "The correct answer is to create an S3 interface endpoint and have on premises access it through its private IP addresses. According to the documentation, gateway endpoints cannot be used by resources over VPN, VPC peering, a transit gateway, or Direct Connect, and in such scenarios you must use an interface endpoint, which has additional cost. A gateway endpoint is only a route table target, and there is no concept of attaching it to a virtual interface. Going through a NAT gateway would use the S3 public endpoint and the internet gateway path, which violates the requirement. An endpoint policy only defines the scope of permitted access and does not add reachable paths."
   },
   "exam-soa-c02-46": {
-    "domain": "Monitoring, Logging, and Remediation",
+    "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
     "prompt": "The operations team at a manufacturer wants to view application log files and memory and disk utilization from 40 on-premises Linux servers and 110 EC2 instances together in a single CloudWatch. The definition of what to collect must be changeable in bulk in one place, without being managed separately for each server. With as many as 150 servers, per-server manual configuration is unacceptable, and the operations team has 4 members. Assume that the on-premises servers are not covered by Systems Manager hybrid activation. The log files are under /var/log/app, memory and disk metrics are collected at 1-minute intervals, and configuration changes must be applied without redeploying servers. Which TWO actions meet these requirements with the LEAST operational overhead? (Select TWO.)",
     "choices": [
       {
@@ -18382,31 +21832,31 @@
     "explanation": "An SCP sets the maximum permissions available to IAM users and roles in member accounts, including the root user, and it can be changed only from the organization management side, so account administrators cannot lift it. Inline policies added to each account can be modified or deleted by account administrators and do not apply to the root user. A permissions boundary applies only to IAM users and roles, so it cannot block the root user, and administrators can also change the boundary. A Config rule only detects after the fact and cannot prevent the stop itself, so it does not meet the requirement to prevent it."
   },
   "exam-soa-c02-63": {
-    "domain": "Cost and Performance Optimization",
-    "prompt": "A database on a 200 GiB gp2 volume at a data analytics company uses little I/O during normal times, but when the daily batch starts, it requires about 3,000 IOPS for more than an hour. When the batch runs long, response times become sharply slower and recover only after a long while. The company wants to confirm the cause and fix it with the least operational burden, without detaching the volume or interrupting the service. The database is OLTP in nature with a lot of random I/O. The current instance is an EBS-optimized type, and increasing the volume size is not preferred from a cost perspective. Which TWO actions are required? (Select TWO.)",
+    "domain": "Networking and Content Delivery",
+    "prompt": "An insurance company has two network problems. First, when an application in a VPC calls an on-premises system over AWS Direct Connect, latency sometimes rises, and agents cannot be installed on the on-premises equipment. Second, users in a particular area report that the customer portal served through Amazon CloudFront is slow, and the company needs to determine whether the cause is in the local internet service provider segment. The operations team wants to observe both situations continuously and set alarms by using managed CloudWatch features, without building its own measurement servers. Which TWO features should the team use? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Check the CloudWatch BurstBalance metric to see whether the gp2 I/O credits are being exhausted."
+        "text": "Use Network Synthetic Monitor to send probes from a VPC subnet to on-premises IP addresses and measure packet loss and latency."
       },
       {
         "label": "B",
-        "text": "Stop the instance, create a new io2 volume from a snapshot and replace the volume, and then start the instance again. Switch the service to maintenance mode while it is being replaced."
+        "text": "Send VPC Flow Logs to CloudWatch Logs, create a latency metric with a metric filter, and set an alarm on it."
       },
       {
         "label": "C",
-        "text": "Reduce the volume size so that I/O credits accumulate faster and the burst time during the batch period increases."
+        "text": "Run Reachability Analyzer analyses on a schedule to track changes in latency from the VPC to on premises."
       },
       {
         "label": "D",
-        "text": "Change the volume type to gp3 with Elastic Volumes and provision the IOPS needed for the batch."
+        "text": "Add the CloudFront distribution to an Internet Monitor monitor and review performance and health events by location and ISP."
       },
       {
         "label": "E",
-        "text": "Change the volume to st1 to increase sequential throughput and have it handle the database's random I/O as well."
+        "text": "Deploy Network Flow Monitor agents into the browsers of users to collect latency for each area."
       }
     ],
-    "explanation": "The correct answers are checking the BurstBalance metric to confirm credit exhaustion and changing to gp3 with Elastic Volumes. The baseline performance of a 200 GiB gp2 volume is 600 IOPS, and when it bursts to 3,000 IOPS the credits run out within a few tens of minutes, so performance drops in a batch that lasts more than an hour, and BurstBalance shows the remaining credit balance. gp3 consistently provides a 3,000 IOPS baseline without bursting and lets you provision more if needed, and Elastic Volumes makes the change without interrupting the instance. st1 does not suit a database with a lot of random I/O. Stopping the instance and replacing the volume with io2 interrupts the service and violates the constraint. Reducing the size would actually reduce credit accrual and baseline IOPS."
+    "explanation": "The correct answer is Network Synthetic Monitor together with Internet Monitor. Network Synthetic Monitor needs no agents: you specify a VPC subnet and on-premises IP addresses, and it publishes packet loss and latency for the hybrid path as CloudWatch metrics. Internet Monitor, with resources such as a CloudFront distribution added, shows internet performance and availability problems by user location and ISP. VPC Flow Logs do not directly measure round-trip latency to on premises, and Reachability Analyzer analyzes reachability from the configuration without sending packets. Network Flow Monitor agents are installed on compute such as EC2 and EKS, not in user browsers."
   },
   "exam-soa-c02-64": {
     "domain": "Networking and Content Delivery",

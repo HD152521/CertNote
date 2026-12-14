@@ -1,229 +1,323 @@
-# Day 1 - Elastic Beanstalk and Five Deployment Policies: The True Cost of Zero Downtime
+# Day 1 - ECS and EKS Deployments, ECR Images, and Container Insights
 
-When first selecting "Deployment policy" in the Beanstalk console, five options appear equivalent: All at once, Rolling, Rolling with additional batch, Immutable, Blue-Green. The names sound similar, yet they determine whether you experience five minutes of downtime, whether your 30-minute deployment costs twice as much, and whether a single alarm instantly triggers rollback.
+"It works on my laptop" is the problem containers were meant to solve: build one image, run it everywhere. In operations the questions simply move. Which image is actually running? Why does the new task stop seconds after it starts? How do you roll back? And when a container uses too much memory, who tells you?
 
-This article begins with why Beanstalk as a PaaS intentionally creates EC2/ALB/ASG inside customer accounts, then examines the five policies across four trade-off axes: speed, cost, downtime, and rollback. The goal isn't memorizing tables for exams but developing the operator's instinct to judge "which policy fits this release?"
+Today follows an image from the registry to a running service: Amazon ECR stores it, Amazon ECS or Amazon EKS deploys it, and CloudWatch agents with Container Insights watch it.
 
-## Why Beanstalk Straddles PaaS and IaaS
+## Amazon ECR: Where Images Live
 
-Viewing Beanstalk merely as "Heroku for AWS" captures only half the picture. When launched January 2011, AWS already sold EC2, RDS, ELB, and SQS separately; developers complained: "Manually clicking these together in the console is exhausting." Heroku (2007) and Google App Engine (2008) dominated the PaaS market. AWS answered with Beanstalk, making an interesting choice: **infrastructure remains visible within customer accounts**.
-
-Heroku hides EC2 behind "Dynos" abstraction; customers never see it. Beanstalk reversed this. `aws ec2 describe-instances` displays EC2; ALB, ASG, RDS all remain customer account resources. This embodies the **PaaS convenience + IaaS control trade-off**. In exam scenarios choosing between Beanstalk and ECS: Beanstalk fits "automate existing EC2 workloads"; ECS/Fargate fits "rewrite with container standards."
-
-> 💡 **Related Theory**: NIST SP 800-145 defines PaaS as "customers deploy applications but don't control underlying cloud infrastructure (network, servers, OS, storage)." Beanstalk **partially violates** this definition—customers can SSH into EC2 and manually modify security groups. Some literature calls Beanstalk "Managed IaaS" or "Application Platform." For exams, PaaS is correct; understanding actual responsibility models as IaaS-like prevents trap answers.
-
-> 🔍 **Deeper Dive**: Beanstalk's internals run atop CloudFormation. Running `eb create` internally creates a CloudFormation stack (named `awseb-e-xxx-stack`), which provisions EC2, ALB, ASG, SG. Running `aws cloudformation describe-stack-events` shows Beanstalk environment creation step-by-step. Two implications: ① Beanstalk environment problems → CloudFormation events are first-order diagnosis. ② Manually modifying Beanstalk resources in console → stack drift → overwritten on next deployment.
-
-## The Real Trade-Offs Across Five Deployment Policies
-
-Everyone memorizes deployment policy comparison tables. The problem: when judging "which fits?" from scenarios, most focus on only two axes (downtime, cost). Reality encompasses **speed, capacity, cost, rollback speed, and failure impact scope**—five axes all different.
-
-| Policy | Deploy Time | Downtime | Temp Capacity | Temp Cost | Rollback Speed | Failure Impact |
-|--------|-------------|----------|---------------|-----------|---|---|
-| **All at once** | 1-2m | **Yes** | 0% (full stop) | None | Redeploy needed (5m) | 100% users |
-| **Rolling** | 5-10m | None | Temp **decrease** | None | Redeploy needed | Batch % of users |
-| **Rolling with batch** | 7-15m | None | Maintained | Batch +α | Redeploy needed | Batch % of users |
-| **Immutable** | 10-20m | None | Maintained | **2x** (temp) | Fast (old ASG alive) | 0% (post-validation switch) |
-| **Blue-Green (URL Swap)** | 15-30m + DNS TTL | None | Maintained | **2x** (parallel) | Instant (CNAME revert) | 0% (post-validation switch) |
-
-![All at once replaces everything together with downtime; Rolling replaces batch by batch and briefly shrinks capacity; Rolling with batch adds a batch first to hold capacity; Immutable and Blue-Green build a whole new fleet alongside and cut over after validation](/diagrams/en/soa-c02-w7-deploy-policies.svg)
-
-Many say "never use All at once in production," but it's actually **most rational for dev/staging**. No traffic impact, fastest deployment, failure = redeploy again. When operators choose policies, the key metric is "environment tier × failure cost."
-
-### Why Rolling's "Capacity Decrease" Is Dangerous
-
-Rolling often gets pitched as "zero downtime, no extra cost—great option." In reality, **overlapping with traffic spikes creates downtime-equivalent effects**. With 4-instance ASG and 50% batch Rolling, only 2 instances handle traffic during deployment. If traffic spikes to 1.2x normal, response time explodes; ELB health checks start failing. Failed health checks signal ASG to "replace instances," launching replacements even of deployed instances, trapping deployment in **infinite loop**.
-
-> 📚 **Case Study**: Atlassian's April 5, 2022 14-day outage—one root cause was "script error + partial capacity during deployment." Maintenance script unintentionally queued ~400 customer sites for permanent deletion; recovery required gradual deployment at 48 hours per site. Multi-stage deployment seemed safe; during disaster recovery, **throughput became the bottleneck**. [Atlassian official post-incident review](https://www.atlassian.com/engineering/post-incident-review-april-2022-outage). After that, Atlassian increased auto-recovery tool parallelism 100x.
-
-> ⚠️ **Gotcha**: Health check grace period set too short during Rolling → new instances fail health checks before warming up → deployment halts. Beanstalk default grace period: 300s. JVM apps (Spring Boot, etc.) commonly need 60-90s cold start; 600s+ is safer.
-
-### The "2x Cost" Trap of Immutable
-
-Immutable policy: "keep old ASG, create new ASG, validate, then switch traffic." New ASG spawns same instance count as old, hence "2x cost" explanation. This 2x applies **during validation only** (usually 5-15m). AWS charges per hour (t/m/c series hourly; some nano/micro second-based). A 30-minute deployment bills over 1 hour of instance time.
-
-Teams deploying 100x monthly face non-trivial costs (t3.medium 4-instance × 1 hour × 100 = ~$16/month). Operators should understand "Immutable cost scales with deployment frequency," not "Immutable is expensive."
-
-### Blue-Green URL Swap's DNS TTL Trap
-
-Beanstalk Blue-Green creates two environments, then swaps CNAMEs via `swap-environment-cnames`. CloudFront or Route 53 Alias enables relatively fast switches, but **clients and ISPs cache DNS**, so all users reaching new environment takes TTL duration.
-
-Beanstalk default CNAME TTL: 60s. Some ISPs violate RFC 2181, using longer TTL. Some Korean mobile carriers cache 5m; some corporate DNS resolvers cache 30m. Thus **Blue-Green enables instant rollback, but actual traffic shift is gradual**. Exams frequently trap: "Blue-Green = instant 100% switch." That's misleading.
-
-> 💡 **Related Theory**: DNS TTL vs. consistency trade-off defined in RFC 1035 (1987) and RFC 2181 (1997). Short TTL enables fast propagation but burdens authoritative servers; long TTL reduces load but delays changes. AWS Global Accelerator uses BGP Anycast static IPs instead of DNS specifically to bypass this trade-off. Anycast switches via BGP routing table updates (typically seconds), not waiting for DNS TTL.
-
-## Comparison with CodeDeploy and Kubernetes Rolling Updates
-
-Beanstalk deployment policies aren't AWS-only inventions. Comparing to other systems reveals essentials.
-
-| System | All at once | Rolling | Blue-Green | Canary |
-|--------|-------------|---------|------------|--------|
-| **Beanstalk** | All at once | Rolling/RWB | Immutable, URL Swap | (unsupported directly) |
-| **CodeDeploy EC2** | AllAtOnce | HalfAtATime/OneAtATime | Blue-Green via ASG | (indirect) |
-| **Kubernetes** | Recreate | RollingUpdate(maxSurge/maxUnavailable) | Two Deployments + Service switch | Argo Rollouts, Flagger |
-| **GCP App Engine** | (none, always zero-downtime) | Traffic splitting (progressive) | Version separation + 100% traffic switch | Traffic splitting (weighted) |
-| **Azure App Service** | (restart) | Slot deployment | Deployment Slot Swap | Traffic Routing(%) |
-
-GCP App Engine and Azure Deployment Slot most resemble Beanstalk Blue-Green. Azure **Slot Swap** is more elegant—it changes routing tables at IP level, bypassing DNS TTL issues. AWS achieves similar effect via ALB Target Group weights; Beanstalk avoids this mechanism to guarantee stronger environment isolation (completely separate ASG, DB, configuration).
-
-Kubernetes's `maxSurge` and `maxUnavailable` precisely generalize Rolling with additional batch. `maxSurge=25%` allows +25% temporary instances; `maxUnavailable=0%` forbids capacity decrease. Thus "K8s RollingUpdate with maxSurge=25%, maxUnavailable=0% = Beanstalk Rolling with additional batch 25%" behave identically.
-
-## Worker Tier: The Small Invention of SQS Daemon
-
-Worker Tier represents Beanstalk's underrated strength. Typical Worker pattern (EC2 directly polling SQS) embeds SQS SDK, retry logic, and DLQ handling into code. Beanstalk Worker **separates this as sidecar daemon**.
-
-```
-[SQS Queue] ──┐
-              │ poll
-              ▼
-        [SQS Daemon] ── HTTP POST localhost:80 ──→ [Web App (any language)]
-              │                                          │
-              │ ◄────────── HTTP 200 ─────────────────── │
-              ▼
-        DeleteMessage
-```
-
-SQS Daemon receives message, HTTP POSTs to local app (usually port 80); app returns 200 → auto-delete, 4xx/5xx → visibility timeout → retry. **App code needs only one HTTP handler**. This design aligns perfectly with 12-factor apps' "Process Type" (Worker and Web share code, differ in entry point).
-
-> 🔍 **Deeper Dive**: SQS Daemon includes HTTP headers: `X-Aws-Sqsd-Msgid`, `X-Aws-Sqsd-Queue`, `X-Aws-Sqsd-First-Received-At`, `X-Aws-Sqsd-Receive-Count`. Apps can examine `Receive-Count` to adapt strategy by retry count (e.g., ≥3 → static analysis → immediate DLQ move). Defining periodic tasks via `cron.yaml` internally creates lock messages for leader election (preventing concurrent runs across instances).
-
-![The SQS daemon polls the queue and POSTs each message to the local app; 200 deletes it, anything else makes it reappear after the visibility timeout](/diagrams/en/soa-c02-w7-worker-tier.svg)
-
-## RDS Externalization: Lessons Learned Only After Failure
-
-Creating Beanstalk environment with "Add DB" option generates RDS with environment. Tempting but **environment termination deletes RDS**. Common prod incident: "staging cleanup accidentally deleted prod DB backup."
-
-Recommended pattern: separate RDS into external CloudFormation/Terraform stack, inject endpoint via Beanstalk environment variables (`RDS_ENDPOINT`, `RDS_PASSWORD`). Even safer: **credentials in Secrets Manager, retrieve via IAM permission**.
+Amazon Elastic Container Registry (ECR) is a private registry per account and Region. A push looks like this:
 
 ```bash
-# Recommended: inject external RDS endpoint via environment variable
-aws elasticbeanstalk update-environment \
-  --environment-name MyApp-prod \
-  --option-settings \
-    Namespace=aws:elasticbeanstalk:application:environment,OptionName=DB_HOST,Value=mydb.xxx.rds.amazonaws.com \
-    Namespace=aws:elasticbeanstalk:application:environment,OptionName=DB_SECRET_ARN,Value=arn:aws:secretsmanager:...:secret:db-creds
+REGISTRY=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+aws ecr create-repository \
+  --repository-name orders-api \
+  --image-tag-mutability IMMUTABLE
+
+aws ecr get-login-password --region ap-northeast-2 |
+  docker login --username AWS --password-stdin $REGISTRY
+
+docker build -t orders-api:1.4.2 .
+docker tag orders-api:1.4.2 $REGISTRY/orders-api:1.4.2
+docker push $REGISTRY/orders-api:1.4.2
 ```
 
-> 📚 **Case Study**: 2017 Travis CI experienced production environment migration data loss; partial cause was "unclear DB separation by environment → staging cleanup affected prod." Subsequently, many adopted: **always separate DB from environment stack**. AWS Well-Architected Framework Reliability Pillar explicitly codifies: "data lifecycle decoupled from compute lifecycle."
+### Tags, digests, and immutability
 
-## .ebextensions and .platform/hooks
+A tag such as `latest` is a movable label. A **digest** (`sha256:...`) identifies exactly one image. With **tag immutability** on, pushing an existing tag again fails with `ImageTagAlreadyExistsException`, so `1.4.2` always means the same bytes and a rollback to `1.4.2` is trustworthy. ECR can also exclude chosen tags from immutability with filters.
 
-Beanstalk OS-level automation evolved through two mechanisms.
+### Scanning
 
-**`.ebextensions/*.config`** predates Amazon Linux 2, defining packages, environment variables, container_commands in YAML/JSON. Amazon Linux 2 (Platform v3) changed some behaviors.
+| Type | Scans | When |
+|------|------|------|
+| **Basic scanning** | Operating system vulnerabilities | On push or manually |
+| **Enhanced scanning** (Amazon Inspector) | OS and programming language packages | On push or continuously, with EventBridge events for findings |
 
-**`.platform/hooks/`** introduced with Amazon Linux 2, executing shell scripts by deployment stage based on directory structure.
+### Lifecycle policies
 
+Every build adds an image, and storage grows without limit. A lifecycle policy expires (or archives) images by age or count. Rules with a lower priority number win.
+
+```json
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "Keep the last 20 release images",
+      "selection": {
+        "tagStatus": "tagged",
+        "tagPatternList": ["1.*"],
+        "countType": "imageCountMoreThan",
+        "countNumber": 20
+      },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 2,
+      "description": "Remove untagged images after 14 days",
+      "selection": {
+        "tagStatus": "untagged",
+        "countType": "sinceImagePushed",
+        "countUnit": "days",
+        "countNumber": 14
+      },
+      "action": { "type": "expire" }
+    }
+  ]
+}
 ```
-.platform/
-  hooks/
-    prebuild/     # before app build
-    predeploy/    # before deployment
-    postdeploy/   # after deployment
-  confighooks/
-    prebuild/
-    predeploy/
-    postdeploy/
+
+Run a preview before applying it (`start-lifecycle-policy-preview`), because expired images are gone. Once applied, eligible images are processed within 24 hours.
+
+```bash
+aws ecr put-lifecycle-policy \
+  --repository-name orders-api \
+  --lifecycle-policy-text file://lifecycle.json
 ```
 
-Most common migration trap: `container_commands`. Platform v2 executed `container_commands` from staging directory; v3 requires migration to prebuild/predeploy. Not simple lift-and-shift.
+## Deploying on Amazon ECS
+
+A **task definition** describes containers (image, CPU, memory, ports, logging) and is versioned by revision. A **service** keeps a desired number of tasks running from one revision, on AWS Fargate or on EC2 instances. Deploying means pointing the service at a new revision.
+
+Two IAM roles are easy to confuse:
+
+| Role | Used by | Needed for |
+|------|------|------|
+| **Task execution role** | ECS itself, on your behalf | Pulling from ECR, writing logs with `awslogs`, reading secrets referenced in the task definition |
+| **Task role** | Your application code | Calling AWS services such as S3 or DynamoDB |
+
+### Rolling updates
+
+The default strategy replaces tasks gradually, bounded by two percentages of the desired count.
+
+- `minimumHealthyPercent`: the floor of running tasks during the deployment (rounded up)
+- `maximumPercent`: the ceiling of running tasks (rounded down)
+
+With 4 desired tasks, `100`/`200` starts 4 new tasks before stopping the old ones: no capacity loss, but temporary double capacity. With `50`/`100`, ECS stops 2 first and then starts 2: no extra capacity, but half the throughput for a while. If the values leave no room to start or stop even one task, the deployment stalls.
+
+### Circuit breaker and alarms
+
+Without protection, a broken image produces an endless cycle of failing tasks. The **deployment circuit breaker** counts tasks that fail to reach `RUNNING` or fail health checks, marks the deployment `FAILED` at a threshold, and with rollback enabled returns to the last completed deployment. **CloudWatch deployment alarms** cover the other case: tasks that run but behave badly.
+
+```bash
+aws ecs update-service \
+  --cluster prod \
+  --service orders-api \
+  --task-definition orders-api:42 \
+  --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true},minimumHealthyPercent=100,maximumPercent=200"
+```
+
+If the application is slow to start, set the service's **health check grace period** so that ECS ignores early load balancer health check failures. Its default is 0.
+
+### Other strategies
+
+| Strategy | Traffic behavior | Rollback |
+|------|------|------|
+| **ROLLING** | Tasks replaced in place | Takes minutes: previous revision is deployed again |
+| **BLUE_GREEN** | New task set is scaled up, then all production traffic shifts | Fast while the old tasks are kept for the bake time |
+| **LINEAR** | Traffic shifts in equal increments | Fast during the shift and bake time |
+| **CANARY** | A small share first, then the rest at once | Fast during the canary period |
+
+These are built into the ECS deployment controller. With a load balancer they use two target groups, and lifecycle hooks (for example Lambda functions) can validate the green revision. ECS also supports blue/green through **AWS CodeDeploy**, which Day 2 covers.
+
+### Watching a deployment
+
+A service event list and the deployment state answer "is it stuck or still working?".
+
+```bash
+# Latest service events: placement failures, health check failures, steady state
+aws ecs describe-services --cluster prod --services orders-api \
+  --query 'services[0].events[:10].message' --output table
+
+# Stopped tasks and their reasons
+aws ecs list-tasks --cluster prod --service-name orders-api --desired-status STOPPED
+aws ecs describe-tasks --cluster prod --tasks <task-id> \
+  --query 'tasks[0].[stoppedReason,containers[0].reason]'
+```
+
+To be told rather than to watch, create an EventBridge rule for the `SERVICE_DEPLOYMENT_FAILED` event of ECS deployments and send it to SNS.
+
+```json
+{
+  "source": ["aws.ecs"],
+  "detail-type": ["ECS Deployment State Change"],
+  "detail": { "eventName": ["SERVICE_DEPLOYMENT_FAILED"] }
+}
+```
+
+One subtlety causes surprises. ECS resolves an image tag to a **digest** when a deployment starts, and tasks of that deployment keep using it. Pushing a new image under the same tag does not update a running service. Register a new revision, or run `aws ecs update-service --force-new-deployment` to resolve the tag again.
+
+### Why a task will not start
+
+Read the stopped reason first (`aws ecs describe-tasks`).
+
+| Symptom | Common causes |
+|------|------|
+| `CannotPullContainerError` | No route to ECR, missing pull permission, wrong image name or tag |
+| `ResourceInitializationError` | The task cannot fetch a secret or reach a logging endpoint: permissions or network |
+| `OutOfMemoryError` | The container exceeds its memory limit |
+| Starts, then is replaced repeatedly | Load balancer health check failing, or grace period too short |
+
+A task in a private subnet without a NAT gateway needs VPC endpoints to pull from ECR: the interface endpoints `ecr.api` and `ecr.dkr` plus an **S3 gateway endpoint**, because image layers are stored in S3. With the `awslogs` driver it also needs a CloudWatch Logs endpoint. The pull permission belongs to the task execution role on Fargate, and to the container instance role on EC2.
+
+## Deploying on Amazon EKS
+
+EKS runs the Kubernetes control plane; you deploy with Kubernetes objects. A `Deployment` performs a rolling update controlled by `maxSurge` (extra Pods allowed) and `maxUnavailable` (Pods that may be missing). A **readiness probe** decides when a new Pod receives traffic, so without a good one, "successful" rollouts can send requests to an application that is not ready.
+
+```bash
+aws eks update-kubeconfig --name prod --region ap-northeast-2
+
+kubectl set image deployment/orders-api \
+  app=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/orders-api:1.4.2
+kubectl rollout status deployment/orders-api
+kubectl rollout undo deployment/orders-api     # back to the previous revision
+kubectl describe pod <pod-name>                # events: ImagePullBackOff, OOMKilled, probe failures
+```
+
+**Access** to the Kubernetes API is granted to IAM principals with **EKS access entries**, the recommended replacement for editing the legacy `aws-auth` ConfigMap. "I can see the cluster in the console but `kubectl` says unauthorized" is an access entry problem.
+
+```bash
+aws eks create-access-entry --cluster-name prod \
+  --principal-arn arn:aws:iam::123456789012:role/Developers
+
+aws eks associate-access-policy --cluster-name prod \
+  --principal-arn arn:aws:iam::123456789012:role/Developers \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy \
+  --access-scope type=cluster
+```
+
+### Upgrades
+
+- The control plane moves **one minor version at a time**. After it, upgrade the nodes, then add-ons such as VPC CNI, CoreDNS, and `kube-proxy`. An upgrade can be rolled back within 7 days.
+- A **managed node group** update launches new nodes, then cordons and drains old ones. The `default` strategy adds capacity first; the `minimal` strategy removes first, which suits scarce or expensive instance types.
+- If Pods cannot be evicted within 15 minutes, the update fails with `PodEvictionFailure`. A too strict PodDisruptionBudget is the usual cause. A force option deletes the Pods anyway.
+
+```bash
+aws eks update-cluster-version --name prod --kubernetes-version <next-minor-version>
+aws eks update-nodegroup-version --cluster-name prod --nodegroup-name general
+```
+
+## Agents, Logs, and Container Insights
+
+Basic service metrics show CPU and memory of an ECS service, but not which task or container is the problem. **CloudWatch Container Insights** collects metrics at cluster, service, task, and Pod level.
+
+### ECS
+
+```bash
+# Existing cluster: turn on Container Insights with enhanced observability
+aws ecs update-cluster-settings \
+  --cluster prod \
+  --settings name=containerInsights,value=enhanced
+
+# Make it the default for new clusters
+aws ecs put-account-setting --name containerInsights --value enhanced
+```
+
+- Performance data lands in `/aws/ecs/containerinsights/<cluster-name>/performance`.
+- To collect **instance-level** metrics on EC2-backed clusters, run the CloudWatch agent as a **daemon service**, one task per instance. Its task role needs `CloudWatchAgentServerPolicy`. Fargate does not support daemon scheduling.
+- Container logs do not appear by themselves. Configure a log driver in the task definition: `awslogs` for CloudWatch Logs, or FireLens to route elsewhere.
+
+### EKS
+
+The **Amazon CloudWatch Observability** add-on installs the CloudWatch agent for metrics and Fluent Bit for container logs.
+
+```bash
+aws eks create-addon \
+  --cluster-name prod \
+  --addon-name amazon-cloudwatch-observability \
+  --pod-identity-associations serviceAccount=cloudwatch-agent,roleArn=arn:aws:iam::123456789012:role/CloudWatchAgentEKS
+```
+
+The role needs `CloudWatchAgentServerPolicy`, and EKS Pod Identity requires the Pod Identity agent on the cluster. Application logs go to `/aws/containerinsights/<cluster-name>/application`. If no data appears after installation, check the permissions first, then whether the agent Pods are running.
 
 ## Summary
 
-Two key takeaways: First, Beanstalk compromises PaaS convenience with IaaS control, exposing EC2, ALB, RDS in customer accounts. Second, five deployment policies aren't simple "options" but coordinates across a five-axis trade-off: **speed, capacity, cost, rollback, and failure impact**.
+Keep images traceable with immutable tags, scans, and lifecycle policies. On ECS, size `minimumHealthyPercent` and `maximumPercent` deliberately and turn on the circuit breaker. On EKS, rely on readiness probes and upgrade one minor version at a time. Turn on Container Insights and log collection before the incident, not after it.
 
-Next, we'll examine CodeDeploy—unlike Beanstalk bundling environments, it focuses on "code-only deployment." AppSpec hook execution order, Lambda Canary weight mechanics, ECS Blue-Green Target Group switching—see how different compute platforms implement the same deployment abstraction.
+Next comes CodeDeploy: how to shift traffic for EC2, Lambda, and ECS, and how AppSpec hooks and alarms decide whether a deployment continues.
 
 ---
 
 ## 📝 Practice Questions
 
-**Question 1.** Production environment requires zero downtime, maintained capacity, and minimal additional cost. Which Beanstalk deployment policy fits?
+**Question 1.** A Fargate task in a private subnet with no NAT gateway stops with `CannotPullContainerError`. The image is in ECR and the task execution role has pull permissions. The VPC has interface endpoints for `ecr.api` and `ecr.dkr`. What is missing?
 
-A) All at once  
-B) Rolling  
-C) Rolling with additional batch  
-D) Immutable  
+A) A public IP address on the ECR repository  
+B) A gateway endpoint for Amazon S3 in the task's route tables  
+C) The task role permission `ecr:DescribeRepositories`  
+D) A lifecycle policy on the repository  
 
-**Answer: C**
-
-**Explanation:** Five-axis trade-off logic: no downtime (A fails), maintained capacity (B has temp decrease), minimal cost (D doubles cost). Rolling with additional batch replaces batch-by-batch + temp instances maintaining capacity while minimizing cost per batch. Immutable is safer but violates "minimal cost." If scenario adds "traffic spike expected," Immutable becomes correct (Rolling risks health check failure).
-
----
-
-**Question 2.** After deploying new version, operator wants instant 100% rollback to previous version on alarm. Fastest rollback guarantee?
-
-A) All at once + auto-rollback  
-B) Rolling with additional batch + DLM  
-C) Rolling + CloudWatch Alarm  
-D) Immutable or Blue-Green URL Swap  
-
-**Answer: D**
-
-**Explanation:** Immutable keeps old ASG alive; instant traffic revert (~minutes). Blue-Green URL Swap reverts CNAME instantly (within DNS TTL). Both key: old version instances actually alive. All at once/Rolling: old instances already gone; rollback = redeploy (5-10m). Trap: Blue-Green enables instant routing change, not instant 100% traffic transition—some users may remain on new environment within DNS TTL.
+**Answer: B**  
+Explanation: ECR stores image layers in S3, so a private task needs the S3 gateway endpoint in addition to the two ECR endpoints. A repository has no public IP setting. Pulling uses the execution role, not the task role. Lifecycle policies only remove or archive images.
 
 ---
 
-**Question 3.** Created RDS within Beanstalk environment; terminating environment also deleted DB. How to prevent data loss?
+**Question 2.** An ECS service runs 4 tasks on capacity that cannot host any additional task. Deployments stall. Which deployment configuration allows a rolling update?
 
-A) Set RDS DeletionPolicy: Retain  
-B) Enable RDS Multi-AZ  
-C) Separate RDS into external stack; inject endpoint/credentials via environment variables/Secrets Manager  
-D) Enable automated backups  
+A) `minimumHealthyPercent=100`, `maximumPercent=200`  
+B) `minimumHealthyPercent=100`, `maximumPercent=100`  
+C) `minimumHealthyPercent=100`, `maximumPercent=125`  
+D) `minimumHealthyPercent=50`, `maximumPercent=100`  
 
-**Answer: C**
-
-**Explanation:** Core principle: "decouple data lifecycle from environment lifecycle." Beanstalk-embedded RDS defaults to deletion-on-environment-termination; DeletionPolicy is CloudFormation option, not available via Beanstalk console. Multi-AZ/backups provide availability/recovery, not environment-termination protection (snapshots may also vanish per retention policy). Best practice: RDS stack → Beanstalk stack endpoint injection. Safer: Secrets Manager + IAM database authentication. AWS Well-Architected Reliability Pillar explicit requirement.
-
----
-
-**Question 4.** Beanstalk Worker Tier message processing flow?
-
-A) SNS Subscription direct processing  
-B) Lambda processes SQS trigger  
-C) SQS Queue → SQS Daemon → local app HTTP POST → 200 auto-deletes message  
-D) Kinesis Stream → KCL Worker  
-
-**Answer: C**
-
-**Explanation:** Worker Tier uses SQS Daemon sidecar receiving messages, HTTP POST to local app (port 80). App returns 200 → DeleteMessage called; 4xx/5xx → visibility timeout → retry. Key advantage: no SQS SDK in app code—unified web handlers. Trap: "Lambda processes" frequently appears but Lambda is separate service. Beanstalk Worker remains daemon-based on EC2. `cron.yaml` enables periodic tasks.
+**Answer: D**  
+Explanation: With no spare capacity ECS must stop tasks before starting new ones, which `50`/`100` allows (2 at a time). B allows neither stopping nor starting. A and C require starting a new task first, for which there is no room.
 
 ---
 
-**Question 5.** Execute database migration via `.ebextensions/*.config` once across all instances?
+**Question 3.** A bad image was deployed to an ECS service and tasks keep failing to start. The team wants ECS to stop the deployment and return to the last working one automatically. What should be enabled?
 
-A) Use BeforeInstall hook  
-B) Add to User Data  
-C) Add command simply to container_commands  
-D) Add `leader_only: true` option to container_commands  
+A) The deployment circuit breaker with rollback  
+B) Enhanced scanning on the ECR repository  
+C) A longer health check grace period on the service  
+D) Container Insights with enhanced observability  
 
-**Answer: D**
-
-**Explanation:** `container_commands` with `leader_only: true` executes once on ASG leader instance only. Standard pattern for migrations, seed data. Trap: "User Data" adds it—but User Data runs every instance, every time, causing N migrations → unique constraint errors or duplicate data. Migrating to Amazon Linux 2 Platform v3 requires moving from `container_commands` to `.platform/hooks/prebuild/` or `predeploy/`.
-
----
-
-**Question 6.** After Beanstalk Blue-Green URL Swap, some users remain on old environment >5m. Most likely cause?
-
-A) Insufficient IAM permissions  
-B) ALB Target Group configuration error  
-C) Client or ISP DNS cache ignoring or extending CNAME TTL  
-D) Beanstalk bug  
-
-**Answer: C**
-
-**Explanation:** Beanstalk CNAME default TTL: 60s. ISPs/corporate resolvers violating RFC 2181, caching longer. Korean mobile carriers cached 5m; corporate DNS cached 30m reported. Solutions: ① Route 53 Alias Records (<60s capable), ② CloudFront origin + Origin Failover, ③ ALB Weighted Target Groups bypassing DNS. Trap: "Blue-Green = instant 100% switch." Routing intent instant; traffic arrival gradual.
+**Answer: A**  
+Explanation: The circuit breaker counts failed tasks, marks the deployment as failed, and with rollback enabled redeploys the last completed deployment. Scanning finds vulnerabilities, a grace period only delays health check judgment, and Container Insights observes without rolling back.
 
 ---
 
-**Question 7.** ASG-based Rolling deployment halted by repeated health check failures. Most likely cause and fix?
+**Question 4.** An application in an ECS task receives `AccessDenied` when it writes to a DynamoDB table. The image is pulled and logs are written normally. Where should the permission be added?
 
-A) Health Check Grace Period shorter than app warmup—extend Grace Period ≥600s  
-B) Beanstalk bug—redeploy  
-C) ALB issue—switch to NLB  
-D) Corrupted AMI—rebuild AMI  
+A) The task execution role  
+B) The ECR repository policy  
+C) The task role  
+D) The CloudWatch log group resource policy  
 
-**Answer: A**
+**Answer: C**  
+Explanation: AWS API calls made by application code use the task role. The execution role covers what ECS does to start the task, such as pulling the image and sending logs, which already works. The other two control access to the repository and the log group.
 
-**Explanation:** Classic Rolling trap. JVM apps (Spring Boot, Tomcat) need 60-90s cold start; large apps 2-3m. Beanstalk default 300s may be insufficient. Grace Period suspends ELB health checks; must accommodate warmup + margin. Additionally, ELB Health Check Path should be lightweight `/health`, not deep check querying DB (do deep checks asynchronously). Tests frequently combine Rolling with "capacity decrease + health checks."
+---
 
+**Question 5.** A team rolled back to image tag `v2` but the old bug was still there, because someone had pushed a new build with the same tag. How can this be prevented?
+
+A) Turn on tag immutability for the repository  
+B) Add a lifecycle policy that keeps only the newest image with each tag  
+C) Turn on scan on push for the repository  
+D) Deploy with the `latest` tag so that the newest build is always used  
+
+**Answer: A**  
+Explanation: With immutability, pushing an existing tag is rejected, so a tag always refers to the same image. Lifecycle policies delete images and do not stop overwrites, scanning reports vulnerabilities, and `latest` makes the running version even harder to know.
+
+---
+
+**Question 6.** An operator installs the CloudWatch Observability add-on on an EKS cluster, and the agent Pods run, but no metrics or logs reach CloudWatch. What is the most likely cause?
+
+A) The cluster's Deployments do not set `maxSurge`  
+B) The ECS `containerInsights` account setting is not set to `enhanced`  
+C) The ECR repository has tag immutability turned on  
+D) The role used by the agent lacks `CloudWatchAgentServerPolicy`  
+
+**Answer: D**  
+Explanation: The agent needs IAM permission, granted through Pod Identity, a service account role, or the node role, to send data to CloudWatch. `maxSurge` affects rollouts, the ECS account setting does not apply to EKS, and tag immutability has no effect on telemetry.
+
+---
+
+**Question 7.** An EKS managed node group update fails with `PodEvictionFailure`. What should the operator check first?
+
+A) Whether the ECR lifecycle policy expired the old image  
+B) Whether a strict PodDisruptionBudget prevents Pods from being evicted  
+C) Whether the control plane can be upgraded two minor versions at once  
+D) Whether the cluster has an access entry for the node group's users  
+
+**Answer: B**  
+Explanation: During the update, nodes are drained, and if Pods do not leave within 15 minutes the update fails. An aggressive PodDisruptionBudget, or several budgets covering the same Pod, is the usual reason. The control plane moves one minor version at a time, and image expiry or user access do not block eviction.

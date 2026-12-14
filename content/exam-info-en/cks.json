@@ -1,0 +1,60 @@
+{
+  "difficulty": "Advanced · requires hands-on practice with security tools and cluster configuration",
+  "prerequisites": "You must have passed the CKA exam before attempting the CKS. Solid cluster administration and Linux security basics are recommended.",
+  "passingCriteria": "67% or higher",
+  "languages": [
+    "English",
+    "Japanese",
+    "Simplified Chinese"
+  ],
+  "phases": [
+    {
+      "name": "Performance-based exam",
+      "questionCount": "15-20 performance tasks",
+      "format": "Online, proctored, performance-based exam; you solve tasks from the command line of live clusters",
+      "eligibility": "You must have passed the CKA"
+    }
+  ],
+  "domains": [
+    {
+      "name": "Minimize Microservice Vulnerabilities"
+    },
+    {
+      "name": "Supply Chain Security"
+    },
+    {
+      "name": "Monitoring, Logging and Runtime Security"
+    },
+    {
+      "name": "Cluster Setup"
+    },
+    {
+      "name": "Cluster Hardening"
+    },
+    {
+      "name": "System Hardening"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the format of the CKS exam?",
+      "a": "It is an online, proctored, performance-based exam: you complete 15-20 tasks from the command line of live Kubernetes clusters within 2 hours. The mock exam on this site is a 50-question multiple-choice knowledge check, not the real exam format. Practice the hands-on tasks on a cluster separately."
+    },
+    {
+      "q": "What is the passing score and how long is the certification valid?",
+      "a": "You need 67% or higher to pass, and the certification is valid for 2 years."
+    },
+    {
+      "q": "How much does the exam cost, and is a retake included?",
+      "a": "The exam costs US $445 and includes 1 retake. You buy it on the Linux Foundation training site (training.linuxfoundation.org) and have 12 months to schedule and take it."
+    },
+    {
+      "q": "Do I need the CKA before taking the CKS?",
+      "a": "Yes. You must have taken and passed the CKA exam before attempting the CKS."
+    },
+    {
+      "q": "Which documentation and exam languages are available?",
+      "a": "You may use the documentation and blog on kubernetes.io, the Falco, bom, etcd, Cilium and Istio documentation, and the ingress-nginx nginx-configuration page. The exam is offered in English, Japanese and Simplified Chinese, not Korean."
+    }
+  ]
+}

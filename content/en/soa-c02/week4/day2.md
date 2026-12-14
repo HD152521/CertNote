@@ -321,6 +321,26 @@ Key fields in Insights event structure:
 - `insightDetails.insightContext.requestFrequency.average`: anomaly period average call count
 - `insightDetails.insightContext.baselineRequestFrequency.average`: normal period average
 
+### Enrichment: adding context before anyone is paged
+
+A raw event says *what* happened. The person on call also needs to know *whose* resource it is and *how serious* it is. There are three places to add that context.
+
+| Option | How it works | Fits when |
+|------|------|------|
+| Input transformer | Rearranges fields already in the event | Only the message format needs work |
+| Rule → Lambda or Step Functions | The target looks up tags, recent changes or owners, then notifies | Events on a bus need lookups or branching |
+| EventBridge Pipes | Source → optional filter → **enrichment** (Lambda, Step Functions, API Gateway, API destination) → target | One point-to-point flow, typically from an SQS queue or a DynamoDB or Kinesis stream |
+
+An event bus is for **many-to-many routing**: many sources, many Rules, many targets. A Pipe is **point-to-point**: one source, one target, with filtering and enrichment built in. For example, findings buffered in SQS can be enriched with owner data and then start a Step Functions state machine, without writing a polling Lambda.
+
+### When the auto-response pipeline stays silent
+
+1. **Is the source producing events?** CloudTrail-based events need a logging trail, and Insights events need Insights enabled and its baseline built.
+2. **Right bus, right Region?** AWS service events arrive on the **default** bus of the Region where they occur.
+3. **Does the pattern match?** Test a sample event in the Sandbox. A numeric condition on the wrong field path simply never matches.
+4. **Did delivery fail?** Check `FailedInvocations`, then the DLQ's `ERROR_CODE` message attribute. By default EventBridge retries for 24 hours and up to 185 times, then drops the event if there is no DLQ.
+5. **Is the response looping?** A remediation that changes a resource can emit a new event that matches the same Rule. Narrow the pattern, for instance by excluding the remediation role's ARN.
+
 ## Organization Trail + Lake Integration: Enterprise Audit Architecture
 
 To audit all of AWS Organizations, not single account, use Organization Trail + Organization-enabled EDS.
@@ -405,7 +425,7 @@ SOA operator's situation-based tool choice:
 | Legacy SIEM integration (Splunk, QRadar) | Trail → S3 → SIEM pull | SIEM pulls S3 directly |
 | CloudWatch alarm-based detection | Trail → CW Logs → Metric Filter | CW Alarm + SNS pipeline |
 | ML-based anomaly detection | Trail Insights | Use out-of-box, no implementation |
-| Real-time event automation | EventBridge (Trail-agnostic) | CloudTrail auto-feeds EventBridge |
+| Real-time event automation | EventBridge (needs a logging trail) | No polling; events arrive on the default bus |
 
 ![Comparison of CloudTrail Lake querying an Event Data Store directly versus the Athena path over S3 logs](/diagrams/en/soa-c02-w4-lake-vs-athena.svg)
 
@@ -415,7 +435,7 @@ SOA operator's situation-based tool choice:
 
 **Question 1.** A company wants to adopt CloudTrail Lake. What problem arises if it operates both the existing Trail (stored in S3) and Lake, and what are the selection criteria?
 
-A) Trail collection cost and Lake Ingest cost are charged separately for the same events, causing double billing. Choose one based on the use case, or if both are needed, be aware of the cost
+A) Trail and Lake ingestion are billed separately for the same events
 B) When Lake is turned on, the Trail is disabled automatically
 C) Lake and Trail collect different events, so there is no duplication
 D) Lake has lower storage cost than Trail, so the Trail must be shut down
@@ -428,7 +448,7 @@ Explanation: CloudTrail Lake and a Trail (S3) are completely independent service
 **Question 2.** CloudTrail Insights failed to detect a "100x spike in RunInstances API call volume." Both ApiCallRateInsight and ApiErrorRateInsight are enabled. What is the most likely cause?
 
 A) RunInstances is not a target of Insights detection
-B) 7 days had not passed since enabling Insights, so the baseline was not established
+B) The seven-day Insights baseline is not built yet
 C) Only ApiErrorRateInsight was enabled, and ApiCallRateInsight was not
 D) Insights analyzes only Data Events
 
@@ -452,7 +472,7 @@ Explanation: When an IAM user makes a call directly, `userIdentity.arn` contains
 **Question 4.** You want to query CloudTrail events for all 50 accounts in the Organization with a single SQL statement. What configuration is needed?
 
 A) Create an Athena table in each account and combine them with UNION ALL
-B) Create an Organization-enabled Event Data Store in the management account or a delegated administrator account
+B) Create an Organization-enabled Event Data Store
 C) If all accounts' Trails are collected into the same S3 bucket, Lake integrates them automatically
 D) Cross-account queries are possible with CloudWatch Logs Insights
 
@@ -461,15 +481,15 @@ Explanation: If you create an Organization-enabled EDS, events from all accounts
 
 ---
 
-**Question 5.** Is a separate Trail configuration needed to receive CloudTrail events in EventBridge?
+**Question 5.** Findings are written to an SQS queue. Each message must be filtered, enriched with the resource owner from an internal HTTP API, and then start a Step Functions state machine. The team wants to write as little glue code as possible. What fits best?
 
-A) You must explicitly enable the "EventBridge delivery" option on the Trail
-B) No. CloudTrail events are delivered automatically to the EventBridge default bus. You only need to create an EventBridge Rule
-C) CloudWatch Logs integration is needed first
-D) CloudTrail Lake must be enabled for EventBridge delivery to work
+A) An EventBridge scheduled Rule that runs every minute and starts the state machine directly
+B) A CloudWatch Logs subscription filter that reads the queue and forwards matches
+C) An SNS topic subscribed to the queue, with a message filter policy
+D) An EventBridge Pipe: queue, API destination enrichment, state machine
 
-**Answer: B**
-Explanation: CloudTrail events are delivered automatically to the EventBridge default event bus regardless of whether a Trail exists. You only need to create a Rule in EventBridge and match a pattern with `source: aws.cloudtrail` and a specific `eventName`. This is the key convenience of the CloudTrail + EventBridge integration. A Trail "stores" events in S3/CW Logs, while EventBridge delivery is a separate "real-time event routing" channel.
+**Answer: D**
+Explanation: EventBridge Pipes is a point-to-point integration with built-in filtering and an enrichment step, and it can call an HTTP API through an API destination before invoking the target. A does not consume or enrich queue messages. B works on log groups, not SQS queues. C is backwards: a queue can subscribe to a topic, but a topic cannot subscribe to a queue.
 
 ---
 

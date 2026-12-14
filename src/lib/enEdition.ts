@@ -11,6 +11,9 @@ export const EN_EDITION_NON_AWS: Readonly<Record<string, Section>> = {
   'linux-master-2': 'linux',
   'ccar-f': 'claude',
   'ccar-p': 'claude',
+  cka: 'kubernetes',
+  ckad: 'kubernetes',
+  cks: 'kubernetes',
 };
 
 // 섹션 아래에 자격증이 아니라 별도 라우트로 쓰는 세그먼트(/aws/reviews 후기 허브). 영어판 짝이 없다.

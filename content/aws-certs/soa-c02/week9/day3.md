@@ -78,7 +78,56 @@ Service Limits 점검이 특히 운영에 유용하다. AWS의 많은 리소스�
 
 핵심 제약은 **Support 플랜에 따라 접근 범위가 다르다**는 것이다. Basic 플랜은 서비스 한도 점검과 일부 보안·내결함성 점검만 볼 수 있고, 500개 이상의 전체 점검은 Business Support+(월 29달러부터) 이상 플랜에서만 열린다. 시험에서 "Trusted Advisor 전체 점검을 쓰려면?"의 답은 항상 "Business Support+ 이상"이다. (옛 Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다.)
 
-Trusted Advisor는 콘솔에서 눈으로 보는 도구를 넘어 API(`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`)와 EventBridge 통합을 제공한다. 점검 결과가 바뀌면(예: 새 public S3 버킷이 생기면) EventBridge 이벤트를 발행해 SNS 알림이나 Lambda 자동 대응을 트리거할 수 있다. `refresh-trusted-advisor-check`로 즉시 재점검도 가능하다. 다만 Trusted Advisor는 "권장 사항"을 줄 뿐 자동으로 고치지 않는다 — 자동 교정은 AWS Config의 remediation action이나 별도 Lambda로 구현한다. Trusted Advisor는 "무엇이 잘못됐는지" 알려주는 진단기이지 치료기가 아니다.
+Trusted Advisor는 콘솔에서 눈으로 보는 도구에 그치지 않는다. API(`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`), 즉시 재점검용 `refresh-trusted-advisor-check`, 그리고 EventBridge 이벤트를 제공한다.
+
+## 발견에서 교정까지: Trusted Advisor + EventBridge
+
+아무도 읽지 않는 점검 결과는 아무것도 고치지 않는다. Trusted Advisor는 점검 항목의 상태(`OK`, `INFO`, `WARN`, `ERROR`)가 바뀌면 EventBridge로 이벤트를 발행하고, Rule이 이를 조치로 연결한다.
+
+```json
+{
+  "source": ["aws.trustedadvisor"],
+  "detail": { "status": ["ERROR", "WARN"] }
+}
+```
+
+![Trusted Advisor 점검 결과가 EventBridge 규칙을 거쳐 SNS, Lambda, SSM, OpsCenter로 전달되는 흐름](/diagrams/soa-c02-w11-ta-eventbridge.svg)
+
+| 타겟 | 용도 |
+|------|------|
+| SNS | 운영팀 알림 |
+| Lambda | `0.0.0.0/0` SSH 규칙 회수 같은 정밀 교정 |
+| Systems Manager Automation | 표준 런북 실행 |
+| Systems Manager OpsCenter | 사람이 추적하도록 OpsItem 생성 |
+
+운영상 중요한 사실 두 가지. Trusted Advisor 이벤트는 **us-east-1**에서만 발행되므로 Rule을 그곳에 만들어야 하고, 이 Rule을 만들려면 **Business Support+** 이상 플랜이 필요하다. 전달은 best effort이므로 이벤트 스트림을 유일한 기록으로 여기지 않는다.
+
+Trusted Advisor 자체는 권장만 하며, 교정은 **운영자가** Rule에 붙이는 것이다. 위험이 분명하고 교정이 안전한 위반(퍼블릭 S3 버킷, 전체에 열린 SSH)만 자동화한다. 그냥 놀고 있는 것처럼 보이는 리소스 같은 애매한 건은 알림과 OpsItem으로 보내 사람이 판단한다. 루트 MFA는 자동화로 고칠 수 없으므로 알림 대상이다.
+
+## IAM 암호 정책
+
+위험을 찾는 것이 접근 관리의 절반이라면, 나머지 절반은 약한 로그인 자격 증명을 막는 것이다. **계정 암호 정책**은 **IAM 사용자의 콘솔 암호**에 적용된다. 루트 사용자와 액세스 키에는 적용되지 않는다.
+
+| 설정 | 범위·동작 |
+|------|------|
+| 최소 길이 | 6~128자 |
+| 필수 문자 유형 | 대문자, 소문자, 숫자, 특수문자 |
+| 만료 | 1~1,095일, 관리자 재설정 요구 선택 가능 |
+| 재사용 방지 | 이전 암호 1~24개 기억 |
+| 셀프 서비스 | 사용자가 자기 암호를 바꾸도록 허용 |
+
+```bash
+aws iam update-account-password-policy \
+  --minimum-password-length 14 \
+  --require-uppercase-characters --require-lowercase-characters \
+  --require-numbers --require-symbols \
+  --max-password-age 90 --password-reuse-prevention 24 \
+  --allow-users-to-change-password
+
+aws iam get-account-password-policy
+```
+
+암호가 만료되면 **콘솔** 로그인은 막히지만 그 사용자의 **액세스 키는 계속 동작**한다. 키 회전은 따로 관리해야 한다. 또 암호 정책으로는 로그인 실패 반복 시 계정 잠금을 설정할 수 없으므로 그 계층은 **MFA**로 보완한다. 직원 계정은 IAM Identity Center 페더레이션을 우선해 암호 규칙을 ID 소스에 두는 편이 낫다.
 
 ## Access Analyzer vs Trusted Advisor vs Config — 겹쳐 보이는 셋의 분업
 
@@ -104,7 +153,7 @@ Access Analyzer는 "이 리소스가 외부에 열려 있나"라는 권한 질�
 
 이 글의 도구들은 모두 "사람의 눈으로는 안정적으로 답할 수 없는 질문"을 자동화한다. Access Analyzer는 권한의 외부 노출을 패턴 매칭이 아닌 형식 증명(automated reasoning)으로 판정해 거짓 음성을 원리적으로 없애고, Unused Access와 Policy Generation은 50년 된 최소 권한 원칙을 실제 사용 데이터로 실천 가능하게 만들고, Policy Validation은 시프트 레프트로 위험을 작성 시점에 막고, Trusted Advisor는 AWS의 축적된 모범 사례로 계정 전반을 채점한다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 6대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), 전체는 Business Support+ 이상. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분.
+운영자가 기억할 여섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 6대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), 전체는 Business Support+ 이상이며, 상태 변화는 EventBridge(us-east-1)로 조치에 연결. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분. ⑥ IAM 암호 정책은 IAM 사용자의 콘솔 암호에만 적용되며 액세스 키와 루트에는 적용되지 않음.
 
 다음 글에선 설정의 정적 점검을 넘어 **실시간 위협**으로 넘어간다. 누군가 실제로 공격하고 있는지(GuardDuty), 시스템에 알려진 취약점이 있는지(Inspector), 데이터에 민감 정보가 노출됐는지(Macie)를 탐지하고, 이 모든 finding을 한 곳에 통합하는(Security Hub) 네 도구를 본다.
 
@@ -115,7 +164,7 @@ Access Analyzer는 "이 리소스가 외부에 열려 있나"라는 권한 질�
 **문제 1.** 보안팀이 "우리 S3 버킷 중 외부 계정에 노출된 게 하나도 없음을 증명하라"고 요구한다. 패턴 기반 스캐너보다 IAM Access Analyzer가 나은 근본적 이유는?
 
 A) 더 많은 위험 패턴 목록을 갖고 있어서
-B) 정책을 형식 논리로 변환해 SMT 솔버로 "외부 접근 가능한 입력이 존재하지 않음"을 증명하므로 거짓 음성이 원리적으로 없다
+B) 외부 접근 가능 여부를 수학적으로 증명한다
 C) 실시간으로 모든 요청을 시도해봐서
 D) AWS 직원이 수동 검토하므로
 
@@ -130,7 +179,7 @@ D) AWS 직원이 수동 검토하므로
 A) 각 버킷 정책을 수동으로 예외 처리
 B) Access Analyzer를 끄고 Trusted Advisor만 쓴다
 C) GuardDuty로 대체
-D) Analyzer의 Zone of Trust를 Organization 단위로 설정 — 조직 내 접근은 정상으로 보고 조직 밖만 finding으로 보고
+D) Analyzer의 Zone of Trust를 Organization으로 설정
 
 **정답: D**
 
@@ -141,8 +190,8 @@ D) Analyzer의 Zone of Trust를 Organization 단위로 설정 — 조직 내 접
 **문제 3.** 새 IAM 역할에 `*` 권한을 주고 운영 중이다. 실제 사용 패턴에 맞는 최소 권한 정책으로 자동 축소하려면?
 
 A) Inspector로 스캔
-B) 수동으로 모든 API 호출을 추적해 정책을 작성
-C) Access Analyzer Policy Generation — CloudTrail의 지난 90일 활동에서 실제 호출한 API·Resource·Condition만 추려 최소 권한 정책 JSON을 역산
+B) 수주 동안 역할이 호출하는 모든 API를 수동으로 추적한 뒤 정책을 직접 작성한다
+C) CloudTrail 활동 기반 Access Analyzer Policy Generation
 D) Trusted Advisor Security 점검
 
 **정답: C**
@@ -151,23 +200,23 @@ D) Trusted Advisor Security 점검
 
 ---
 
-**문제 4.** 회사가 "어떤 IAM 정책 변경도 기존보다 권한을 넓혀선 안 된다"는 가드레일을 CI/CD에 강제하려 한다. 어떤 기능이 적합한가?
+**문제 4.** 회사가 IAM 암호 정책에 90일 만료를 설정했다. 어떤 IAM 사용자의 암호가 지난주에 만료됐는데도, 보안팀은 그 사용자의 스크립트가 AWS API를 계속 성공적으로 호출하는 것을 발견했다. 이유는?
 
-A) Trusted Advisor
-B) Access Analyzer Custom Policy Checks — Zelkova의 정책 비교(A ⊇ B) 능력으로 변경이 권한을 확대하는지 형식 증명해 머지를 차단
-C) GuardDuty
-D) Config Rule
+A) 암호 정책 변경은 기존 사용자에게 90일 뒤에 적용된다
+B) 만료는 루트 사용자에게만 적용되고 IAM 사용자에게는 적용되지 않는다
+C) 스크립트가 만료된 암호를 쓰며, 그 암호는 다음 콘솔 로그인 전까지 유효하다
+D) 암호 정책은 콘솔 암호만 다루므로 사용자의 액세스 키에는 영향이 없다
 
-**정답: B**
+**정답: D**
 
-해설: Custom Policy Checks는 회사 고유의 가드레일(특정 Action 금지, 권한 확대 금지 등)을 CI/CD에 넣어, 정책 변경 PR이 위반하면 머지를 막는다. "이 변경이 권한을 넓히는가"는 두 정책의 허용 집합 포함 관계(A ⊇ B)를 형식적으로 증명하는 것으로, Zelkova 엔진이 이를 판정한다. 시프트 레프트 원칙대로 프로덕션에서 finding으로 발견하는 비싼 경로 대신 머지 시점에 차단한다.
+해설: 암호 정책은 액세스 키에 적용되지 않는다. 암호가 만료되면 콘솔 로그인은 막히지만, 액세스 키로 서명한 API 호출은 키를 비활성화하거나 삭제하기 전까지 계속 동작한다. A는 틀렸다. 만료 설정은 즉시 적용된다. B는 거꾸로다. 정책은 루트가 아니라 IAM 사용자에게 적용된다. C는 불가능하다. API 요청은 콘솔 암호가 아니라 액세스 키로 서명한다.
 
 ---
 
 **문제 5.** Trusted Advisor의 500개 이상 전체 점검에 접근하려면 무엇이 필요한가?
 
 A) Business Support+ 이상 플랜 (Basic은 서비스 한도 + 일부 보안·내결함성 점검만)
-B) 무료 Basic 플랜이면 충분
+B) 무료 Basic 플랜이면 충분하다. 모든 AWS 계정에는 예외 없이 전체 점검이 기본으로 포함되기 때문이다
 C) Free Tier 가입
 D) GuardDuty 활성화
 
@@ -190,15 +239,15 @@ D) Access Analyzer
 
 ---
 
-**문제 7.** 외부 감사관이 "AWS 인프라가 SOC 2를 준수한다"는 증빙을 요구한다. 별도로 우리 회사 환경이 PCI-DSS를 준수함도 증거로 모아 보고서를 만들어야 한다. 각각 어떤 도구인가?
+**문제 7.** 운영자가 Trusted Advisor가 보고하는 "SSH가 전체에 열린 보안 그룹"을 자동 교정하려 한다. 계정은 Business Support+ 플랜이다. 동작하는 구성은?
 
-A) 둘 다 Trusted Advisor
-B) AWS 인프라 준수 증빙은 AWS Artifact(무료 다운로드), 고객 환경 준수 증거 수집·보고는 Audit Manager
-C) 둘 다 Access Analyzer
-D) 둘 다 AWS Artifact
+A) us-east-1의 Rule로 이벤트를 받아 Automation 런북을 실행한다
+B) 인스턴스가 있는 모든 리전에 같은 Trusted Advisor 이벤트를 매칭하는 EventBridge Rule을 만든다
+C) Trusted Advisor 콘솔에서 보안 카테고리의 자동 교정을 켠다
+D) EC2 `StatusCheckFailed` 메트릭에 CloudWatch 알람을 걸어 인스턴스 복구를 실행한다
 
-**정답: B**
+**정답: A**
 
-해설: 공유 책임 모델에서 AWS Artifact는 **AWS가 준수하는** SOC/PCI/ISO 등의 보고서를 무료로 받는 창구(AWS 책임 영역 증빙)이고, Audit Manager는 **고객 자신의** 환경이 표준을 준수함을 증거로 자동 수집해 감사 보고서를 만드는 도구(고객 책임 영역 증빙)다. Artifact는 "AWS 쪽", Audit Manager는 "고객 쪽"을 증명한다. 둘은 다른 책임 경계를 다루므로 시나리오에 따라 정확히 구분해야 한다.
+해설: Trusted Advisor 이벤트는 us-east-1에서만 발행되며, 교정은 Rule에 붙인 타겟이 수행한다. B는 us-east-1 밖에서는 이벤트를 받지 못한다. C는 존재하지 않는 기능이다. Trusted Advisor는 권장만 하고 고치지 않는다. D는 인스턴스 상태 이상을 감지할 뿐 열린 보안 그룹 규칙과 무관하다. 실제 Rule은 해당 점검 항목까지 필터링해 의도한 finding만 교정해야 한다.
 
 ---

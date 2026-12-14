@@ -1,205 +1,232 @@
-# Day 3 - Cost Explorer와 Budgets, 청구서를 읽고 통제하는 법
+# Day 3 - 공유 파일 스토리지: EFS, FSx, S3 Files
 
-클라우드 비용은 월말에 도착하는 한 줄짜리 숫자가 아니다. 그 숫자 뒤에는 수백 개 서비스, 수십 개 리전, 수천 개 리소스, 시간 단위 사용량이 뒤엉켜 있다. "이번 달 왜 $50,000이 나왔나?"라는 질문에 답하려면 이 덩어리를 분해(slice & dice)할 수 있어야 한다 — 어느 서비스가, 어느 계정이, 어느 프로젝트가, 어떤 사용 유형이 비용을 끌어올렸는지. **Cost Explorer**는 이 분해를, **Budgets**는 분해 결과에 한도와 자동 차단을 거는 일을, **Cost Allocation Tag**는 애초에 비용을 팀·프로젝트별로 가를 수 있게 만드는 기반을 담당한다.
+EBS 볼륨은 보통 한 번에 인스턴스 하나의 것이다. 서버 두 대, 컨테이너 백 개, Lambda 함수 무리가 **같은 파일**을 읽고 써야 하는 순간 블록 스토리지는 답이 아니게 되고, 공유 파일 시스템이 필요해진다. AWS에는 여러 개가 있는데, 아키텍처 그림에서는 비슷해 보여도 느려졌을 때의 행동은 전혀 다르다. CloudOps 시험의 Skill 1.3.4는 이 가운데 고르고, 고른 것을 튜닝하라고 요구한다. 목록의 새 이름은 S3 버킷을 파일 시스템으로 마운트하게 해주는 **Amazon S3 Files**다.
 
-이 셋의 뒤에는 **FinOps**라는 운영 철학이 있다. 전통적으로 인프라 비용은 재무팀이 사후에 정산하는 영역이었지만, 클라우드는 개발자가 `terraform apply` 한 번으로 비용을 발생시킨다 — 비용 결정권이 엔지니어에게 넘어온 것이다. FinOps는 이 현실을 받아들여 "엔지니어가 자기가 만드는 비용을 실시간으로 보고 책임진다"는 문화를 만든다. Cost Explorer·Budgets·Tag는 그 문화를 떠받치는 도구다. 이 글은 이들의 내부 — 비용 데이터가 어떻게 차원화되는지, 태그 활성화가 왜 소급되지 않는지, Budgets Action이 어떻게 비용을 강제로 막는지 — 를 파고든다.
+## 선택: 프로토콜과 워크로드부터
 
-## 비용 데이터는 다차원 큐브다 — OLAP의 발상이 청구서에 들어온 이유
+선택지를 가장 빨리 줄이는 방법은 클라이언트가 어떤 언어를 쓰는지 묻는 것이다.
 
-Cost Explorer에서 "Group by Service", "Filter: Region = ap-northeast-2", "Group by Tag: Project"를 클릭할 때, 당신은 사실 **다차원 데이터 분석(OLAP)**을 하고 있다. AWS의 청구 데이터는 본질적으로 여러 차원(dimension)을 가진 사실(fact)들의 집합이다 — 각 비용 항목은 "언제, 어느 서비스, 어느 리전, 어느 계정, 어떤 사용 유형, 어떤 태그"라는 좌표를 갖고, 그 좌표 위에 "비용"과 "사용량"이라는 측정값(measure)이 놓인다.
+| 서비스 | 프로토콜과 클라이언트 | 이럴 때 고른다 |
+|--------|----------------------|---------------|
+| **Amazon EFS** | NFS, Linux | 다수의 Linux 인스턴스·컨테이너·Lambda가 쓰는 탄력적 공유 스토리지 |
+| **FSx for Windows File Server** | SMB, Windows(및 SMB 클라이언트) | Windows 애플리케이션, NTFS 권한, Active Directory |
+| **FSx for Lustre** | Lustre, Linux | HPC, ML 학습, S3 데이터의 고속 처리 |
+| **FSx for NetApp ONTAP** | NFS, SMB, iSCSI | NetApp 워크로드 이전, 멀티 프로토콜, 스냅샷·클론 |
+| **FSx for OpenZFS** | NFS | 스냅샷·클론에 의존하는 ZFS/Linux 파일 서버 이전 |
+| **S3 Files** | S3 버킷 위의 NFS | 이미 S3에 있는 데이터를 파일 기반 도구로 다뤄야 할 때 |
 
-이 구조를 **OLAP 큐브(cube)**라 부른다. 데이터 웨어하우스에서 매출을 "지역×시간×제품"으로 쪼개보듯, Cost Explorer는 비용을 이 차원들로 자유롭게 쪼개고(slice), 돌리고(dice), 파고든다(drill-down). "비용 spike의 원인 찾기"가 사실 OLAP의 drill-down 그 자체다.
+"Windows"에 "SMB"나 "Active Directory"가 붙으면 FSx for Windows다. "HPC", "ML 학습", "S3에서 초당 수백 GB"는 Lustre, "알아서 늘어나는 Linux 공유 스토리지"는 EFS다. "데이터는 S3에 있는데 애플리케이션은 파일밖에 모른다"면 S3 Files다.
 
+## EFS: 성능은 크기만이 아니라 설정이다
+
+EFS는 데이터에 따라 늘고 줄기 때문에 용량을 프로비저닝하지 않는다. 대신 처리량이 어떻게 움직일지를 고른다.
+
+| 처리량 모드 | 동작 | 어울리는 경우 |
+|------------|------|--------------|
+| **Elastic**(권장 기본값) | 워크로드에 따라 자동으로 늘고 줄며, 읽고 쓴 데이터만큼 지불 | 급증하거나 예측이 어려운 트래픽 |
+| **Provisioned** | 크기와 무관한 처리량을 직접 지정 | 알려진 일정한 요구량 |
+| **Bursting** | Standard 저장량 GiB당 50 KiB/s 기본 + 버스트 크레딧 | 저장량에 비례해 처리량이 필요한 경우 |
+
+Bursting 모드에는 익숙한 실패 패턴이 있다. **작은** 파일 시스템은 기본 처리량이 작고, 배치 작업이 버스트 크레딧을 써버리면 전부 느려진다. 증거는 `BurstCreditBalance`가 0으로 가고 `PermittedThroughput`이 떨어지는 것이며, 처방은 Elastic이나 Provisioned로의 전환이다.
+
+```bash
+aws efs update-file-system --file-system-id fs-0123456789abcdef0 \
+  --throughput-mode elastic
+
+aws cloudwatch get-metric-statistics --namespace AWS/EFS \
+  --metric-name PercentIOLimit --dimensions Name=FileSystemId,Value=fs-0123456789abcdef0 \
+  --start-time 2026-12-01T00:00:00Z --end-time 2026-12-01T06:00:00Z \
+  --period 300 --statistics Maximum
 ```
-비용 spike 발견 → 차원을 좁혀가며 원인 추적 (drill-down)
 
-Group by Service        → 어떤 서비스? (예: EC2-DataTransfer가 급증)
-   ↓ EC2로 좁힘
-Group by Linked Account → 어느 계정에서?
-   ↓ prod 계정으로 좁힘
-Group by Tag: Project   → 어느 프로젝트?
-   ↓ payment 프로젝트로 좁힘
-Group by Usage Type     → 무슨 사용? (전송? 저장? 컴퓨팅?)
-   → "DataTransfer-Out-Bytes" — 외부로 나가는 전송이 범인
+그 밖에 알아둘 메트릭은 다음과 같다.
+
+- `PercentIOLimit`: General Purpose 파일 시스템이 I/O 한도에 얼마나 가까운지
+- `MeteredIOBytes`와 `PermittedThroughput`의 비교: 허용된 처리량을 다 쓰고 있는지
+- `ClientConnections`: 몇 개의 클라이언트가 마운트 중인지
+
+**성능 모드**도 두 가지 있다. General Purpose가 지연이 가장 낮고 거의 모든 경우의 정답이다. **Max I/O**는 작업당 지연이 더 큰 이전 세대 모드이며, Elastic 처리량이나 One Zone 파일 시스템에서는 쓸 수 없다. 지연을 고치려고 Max I/O를 제안하는 보기는 오답이다.
+
+Provisioned로 바꾸거나 프로비저닝 값을 변경한 뒤에는, 값을 줄이거나 Provisioned 모드에서 나가려면 24시간을 기다려야 한다.
+
+**스토리지 클래스**도 지연에 영향을 준다. Standard는 SSD 기반으로 첫 바이트 지연이 1밀리초 안팎이고, Infrequent Access와 Archive는 싸지만 첫 바이트 지연이 수십 밀리초다. 수명 주기 관리가 파일을 옮긴다.
+
+EFS 문제 해결의 나머지 절반은 연결이다. 클라이언트는 VPC의 가용 영역마다 하나씩 두는 **마운트 타깃**으로 EFS에 접속하며, 마운트 타깃의 보안 그룹이 클라이언트로부터의 **NFS, TCP 2049**를 허용해야 한다. 마운트가 멈춰 있다가 타임아웃되면 성능 문제보다 보안 그룹·네트워크 문제일 때가 훨씬 많다.
+
+## FSx: 맞는 계기판 읽기
+
+**FSx for Windows File Server**의 지렛대는 **처리량 용량**이며, 파일 서버의 IOPS와 캐시 메모리도 여기에 따라 정해진다. `NetworkThroughputUtilization`, `FileServerDiskThroughputUtilization`, `FileServerDiskIopsUtilization`, `CPUUtilization`, `FreeStorageCapacity` 같은 CloudWatch 메트릭이 어느 쪽이 포화인지 알려준다. AWS는 급증과 백그라운드 작업의 여유를 위해 평균 처리량 사용률을 약 50% 아래로 유지하라고 권한다.
+
+```bash
+aws fsx update-file-system --file-system-id fs-0123456789abcdef0 \
+  --windows-configuration ThroughputCapacity=64
 ```
 
-Cost Explorer는 최대 **13개월의 과거 데이터**와 **12개월의 ML 기반 forecast**를 제공한다. 기본 분석은 무료지만, **시간별(hourly) 단위**와 리소스 단위 데이터는 별도 활성화하면 유료다(UsageRecord당 과금). 분 단위는 없다 — 비용 분석의 최소 해상도는 시간이다.
+처리량 용량을 바꾸면 밑에 있는 파일 서버가 교체된다. **Multi-AZ** 파일 시스템은 장애 조치와 복귀를 거치며 계속 사용할 수 있지만, **Single-AZ** 파일 시스템은 **몇 분 동안 사용할 수 없다**. 한산한 시간에 잡아야 한다.
 
-OLAP(Online Analytical Processing)는 1990년대 데이터 웨어하우징에서 정립된 개념으로, 트랜잭션 처리에 최적화된 OLTP와 대비된다. OLTP는 "이 주문 한 건을 빠르게 기록"하는 데 맞춰져 있고, OLAP는 "지난 3년 매출을 지역·제품별로 집계"하는 분석 쿼리에 맞춰져 있다. Cost Explorer가 미리 정의된 차원으로 빠른 집계를 보여줄 수 있는 건 AWS가 청구 데이터를 OLAP 친화적으로 사전 집계(pre-aggregation)해두기 때문이다. 반대로 임의의 차원·임의의 SQL이 필요하면 사전 집계로는 부족해, 다음에 나올 CUR(원시 데이터 + Athena)로 가야 한다. "미리 정의된 빠른 집계 vs 임의의 느린 원시 쿼리"의 트레이드오프가 Cost Explorer와 CUR을 가르는 본질이다.
+**FSx for Lustre**의 배포 유형은 두 갈래다. **Scratch**는 임시의 처리 집약 작업용으로, 데이터를 복제하지 않아 파일 서버가 고장 나면 잃을 수 있다. **Persistent**는 데이터를 복제하고(SSD·HDD 스토리지는 AZ 안에서) 고장 난 서버를 자동 교체한다. Lustre는 데이터 리포지토리 연결로 S3 버킷과 이어져, 컴퓨팅 클러스터가 S3 데이터를 파일 시스템 속도로 처리한다.
 
-## Cost Allocation Tag — 태그를 켜야 비용이 보이고, 소급은 안 되는 이유
+## S3 Files: 버킷을 파일 시스템으로 보기
 
-"프로젝트별로 비용을 보고 싶다"는 가장 흔한 FinOps 요구다. 그런데 리소스에 `Project: payment` 태그를 다는 것만으로는 부족하다. **Cost Allocation Tag로 그 태그 키를 명시적으로 활성화**해야 청구 데이터에 차원으로 들어온다. 이걸 모르면 "태그는 다 달았는데 Cost Explorer에서 Group by Tag에 안 보인다"는 함정에 빠진다.
+2026년 4월에 정식 출시된 S3 Files는 Amazon EFS를 기반으로 만들어졌으며, EC2·Lambda·EKS·ECS가 S3 버킷(또는 접두사)을 NFS 4.1/4.2 의미 체계(파일 잠금, POSIX 권한 포함)로 마운트하게 해준다. 원본 데이터는 S3에 남는다. 파일 시스템은 실제로 쓰는 데이터를 **고성능 스토리지** 계층에 둔다. 작은 파일(기본 128 KiB 미만)은 저지연용으로 올려 두고, 1 MiB 이상의 큰 읽기는 S3에서 바로 스트리밍하며, 일정 기간(기본 30일) 읽지 않은 데이터는 고속 계층에서 내린다.
 
-왜 모든 태그가 자동으로 청구 차원이 되지 않을까? 계정에는 운영용·자동화용·보안용 등 수많은 태그가 붙는데, 이걸 전부 청구 데이터에 차원으로 만들면 큐브가 폭발적으로 커지고 대부분은 비용 분석과 무관하다. 그래서 AWS는 "어떤 태그를 비용 차원으로 쓸지"를 사용자가 명시적으로 고르게 한다.
+요구 사항과 설정은 이렇다.
 
-가장 중요한 함정은 **활성화가 소급되지 않는다**는 것이다. 태그 키를 활성화하면 그 시점 **이후**의 비용 데이터에만 그 차원이 채워진다. 활성화 전에 발생한 과거 비용은 그 태그로 그룹화할 수 없다. 그래서 원칙은 "태그 표준을 정했으면 가능한 한 빨리 활성화"다 — 늦게 켜면 그만큼 과거 데이터에 구멍이 난다. 활성화 후 청구서에 반영되기까지도 보통 24~48시간이 걸린다.
+- **S3 버전 관리가 켜진** 범용 버킷, SSE-S3 또는 SSE-KMS 암호화
+- S3 Files가 버킷을 읽고 쓸 때 맡는 IAM 역할과, 컴퓨팅 역할의 권한
+- 최소 한 개의 **마운트 타깃**(AZ당 최대 하나), 보안 그룹에서 TCP 2049 허용
+- 클라이언트의 `amazon-efs-utils` 3.0.0 이상
 
-| 종류 | 예시 | 비고 |
-|------|------|------|
-| **AWS-generated** | `aws:createdBy`, `aws:cloudformation:stack-name` | AWS가 자동 부여, 접두사 `aws:` |
-| **User-defined** | `Project`, `Environment`, `Owner`, `CostCenter` | 사용자가 정의, 명시 활성화 필요 |
+```bash
+aws s3files create-file-system --region us-east-1 \
+  --bucket arn:aws:s3:::my-data-bucket --role-arn arn:aws:iam::111122223333:role/S3FilesSyncRole
+aws s3files create-mount-target --file-system-id <fs-id> --subnet-id <subnet-id>
 
-> ⚠️ **함정**: Cost Allocation Tag 활성화가 소급 안 된다는 점 외에, **태그가 누락된 리소스**도 문제다. 태그를 안 단 리소스의 비용은 "untagged"로 뭉뚱그려져 어느 프로젝트에도 귀속되지 않는다. 이 "태그 미부착 비용"이 크면 비용 분배의 정확도가 무너진다. 그래서 성숙한 조직은 Organizations의 **Tag Policy**로 태그 표준을 조직 전체에 강제하고, 필수 태그 없는 리소스 생성을 SCP나 Config Rule로 막는다. 시험에서 "프로젝트별 비용 추적 시작"이 나오면 핵심은 ① 태그 부여 ② Cost Allocation Tag 활성화 ③ 24~48시간 대기 ④ 가능하면 Tag Policy로 강제다.
+sudo mount -t s3files <fs-id>:/ /mnt/s3files
+```
 
-![리소스 태그를 비용 할당 태그로 활성화해야 Cost Explorer, Budgets, CUR 에서 쓸 수 있고 활성화는 소급되지 않는다는 흐름](/diagrams/soa-c02-w11-cost-tooling.svg)
+"파일이 아직 안 보인다"는 티켓은 대부분 동기화 동작으로 설명되므로 운영자가 알아야 한다.
 
-## AWS Budgets — 한도를 정하고, 넘으면 실제로 막는 법
+- 파일 시스템에서 쓴 변경은 **약 60초간 추가 쓰기가 없으면** 새 객체 버전으로 S3에 내보낸다
+- 버킷에 직접 가한 변경은 S3 이벤트 알림으로 받아온다
+- 양쪽에서 같은 파일을 바꾸면 **버킷이 이긴다**. 파일 시스템 쪽 버전은 `.s3files-lost+found-<파일 시스템 ID>` 디렉터리로 옮겨진다
+- S3에는 원자적 이름 변경이 없어서, 큰 디렉터리 이름 변경은 모든 객체를 복사하고 삭제하는 일이 된다
 
-Cost Explorer가 "사후에 비용을 본다"면 Budgets는 "사전에 한도를 정하고 임박·초과 시 행동한다." 네 가지 예산 유형이 있다 — Cost Budget(비용 한도), Usage Budget(사용량 한도, 예: GB·시간), Reservation Budget(RI 활용도), Savings Plans Budget(SP 활용도). 가장 흔한 건 Cost Budget이다.
+메트릭은 `AWS/S3/Files` 네임스페이스에 있다. `PendingExports`, `ExportAge`, `ImportAge`, `ExportFailures`, `ImportFailures`, `LostAndFoundFiles`다. `ExportAge`가 계속 커지면 버킷이 파일 시스템을 따라오지 못하는 것이고, 내보내기 실패는 IAM 권한 누락을 가리키는 경우가 많다.
 
-Budgets의 진짜 힘은 알림이 아니라 **Budgets Action**, 즉 임계 도달 시 **자동으로 비용을 막는** 기능이다. 알림은 사람이 봐야 행동하지만, Action은 사람 없이 강제 차단한다.
+데이터가 S3에 있어야 하고 S3 API 사용자와 파일 기반 도구가 모두 봐야 하면 EFS 대신 S3 Files를, 단순히 Linux 공유 파일 시스템이 필요하면 EFS를 고른다.
 
-| Budget Action | 동작 | 효과 |
-|---------------|------|------|
-| **IAM 정책 적용** | 특정 사용자·그룹·역할에 Deny 정책 부착 | 새 리소스 생성 권한 박탈 |
-| **SCP 적용** | OU에 서비스 제어 정책 부착 | 계정 전체 특정 액션 차단 |
-| **EC2/RDS 중지** | 대상 인스턴스 자동 stop | 즉각적 비용 발생 중단 |
+## 진단 따라 하기: "공유 폴더가 느립니다"
 
-![예산 임계값에 도달하면 IAM 정책, SCP, EC2/RDS 중지 중 하나가 자동 실행되는 Budgets Action](/diagrams/soa-c02-w11-budget-actions.svg)
+웹 서버 스무 대가 EFS 파일 시스템 하나를 공유하는데 페이지 렌더링이 느려졌다. 무엇을 바꾸기 전에 가능성부터 나눈다.
 
-여기서 또 하나의 핵심 구분이 있다 — **ACTUAL vs FORECASTED 임계**다. ACTUAL은 "실제 비용이 임계를 넘었을 때" 발동하므로 이미 돈을 쓴 뒤다. FORECASTED는 Cost Explorer의 예측 모델을 써 "이 추세면 월말에 임계를 넘을 것 같을 때" 미리 발동한다 — 사후 대응이 아닌 사전 대응이다. 운영에선 보통 둘을 함께 건다: 80% FORECASTED에서 알림, 100% ACTUAL에서 차단 Action.
+1. **처리량인가?** `MeteredIOBytes`를 초당 값으로 바꿔 `PermittedThroughput`과 비교한다. 거의 같으면 허용된 만큼 다 쓰고 있는 것이다. Bursting 모드라면 `BurstCreditBalance`도 본다.
+2. **I/O 한도인가?** General Purpose 파일 시스템에서 `PercentIOLimit`이 100에 가까우면 작업이 대기열에 쌓이고 있다.
+3. **접근 패턴인가?** 요청마다 작은 파일 수천 개를 확인하는 템플릿 엔진은 메타데이터 작업마다 네트워크 지연을 낸다. 데이터 바이트에 비해 `MetadataIOBytes`가 높으면 단서다. 처방은 애플리케이션 쪽이다. 로컬 캐시를 두거나, 정적 코드는 인스턴스에 배포하고 꼭 공유해야 하는 것만 공유한다.
+4. **클라이언트 한 대의 문제인가?** 클라이언트 하나에는 자체 처리량 상한이 있다. 작업을 더 많은 클라이언트나 스레드로 나누면 총량이 늘어난다.
 
-Budgets Action에서 SCP 자동 적용은 강력하지만 **무딘 칼**이다. SCP는 OU(조직 단위) 전체에 적용되므로, "예산 초과 시 EC2 생성 차단 SCP"를 걸면 그 OU의 **모든 계정·모든 사용자**가 영향을 받는다 — 긴급한 운영 작업까지 막힐 수 있다. 그래서 Budgets Action에는 **승인 모델(approval model)**이 있다. `AUTOMATIC`은 임계 도달 시 즉시 액션을 실행하고, `MANUAL`은 액션을 대기시키고 사람이 콘솔에서 승인해야 실행한다. 비가역적이거나 광범위한 액션(SCP)은 MANUAL로, 안전하고 국소적인 액션은 AUTOMATIC으로 두는 것이 정석이다. 자동화의 편의와 오작동 위험 사이의 균형을 승인 모델로 조절하는 셈이다.
+마운트 옵션은 속도뿐 아니라 안정성에도 영향을 준다. `amazon-efs-utils`의 마운트 헬퍼는 권장 NFS 설정을 적용하고 전송 중 암호화도 해준다.
 
-클라우드 비용 사고의 대표적인 원인은 "잊힌 리소스"와 "폭주하는 스크립트"다. 실수로 무한 루프 도는 Lambda가 NAT Gateway를 통해 외부 API를 초당 수천 번 호출하거나, 종료를 까먹은 GPU 인스턴스(시간당 수십 달러)가 주말 내내 돌거나, 잘못 설정된 S3 라이프사이클로 Glacier 복원이 폭주하는 식이다. 개인 개발자가 학습용 계정에 수천 달러 청구서를 받는 사례가 커뮤니티에 끊이지 않는다. 이런 사고의 공통 교훈은 "비용은 조용히, 빠르게, 사람 없이 쌓인다"는 것이고, 그래서 방어도 사람 없이 작동해야 한다 — Budgets Action(자동 차단)과 Cost Anomaly Detection(자동 탐지)이 그 자동 방어선이다. 신규 계정에 가장 먼저 거는 안전장치가 Free Tier 알림과 낮은 금액의 Budget이다.
+```bash
+sudo mount -t efs -o tls fs-0123456789abcdef0:/ /mnt/shared
+```
 
-## CUR — 청구의 마지막 진실, 그리고 Cost Explorer와의 경계
+재부팅 후에도 마운트가 유지되게 하려면 `/etc/fstab`에 `_netdev` 옵션과 함께 등록해, 네트워크가 올라온 뒤 마운트하게 한다. Auto Scaling 그룹이 띄우는 인스턴스라면 손으로 하지 말고 사용자 데이터나 AMI에 넣는다.
 
-Cost Explorer가 보여주는 건 사전 집계된 요약이다. "단일 리소스가 시간 단위로 정확히 얼마를 썼나"처럼 가장 세밀한 진실이 필요하면 **CUR(Cost and Usage Report)**로 가야 한다. CUR은 AWS가 제공하는 **가장 상세한 청구 데이터** — 시간 단위, 리소스 단위, 모든 차원이 포함된 원시 행(row)들의 집합이다. 이걸 S3에 Parquet로 떨어뜨리고 Athena·QuickSight로 임의 SQL 분석을 한다.
+FSx에도 같은 방법을 쓴다. 파일 서버의 네트워크, 디스크, CPU 중 어느 것이 포화인지 먼저 정하고 그에 맞는 설정을 바꾼다. 네트워크 처리량이 바닥난 파일 시스템은 저장 용량을 늘려도 나아지지 않는다.
 
-| 항목 | Cost Explorer | CUR |
-|------|---------------|-----|
-| 형태 | 콘솔 GUI, 사전 정의 차원 | S3의 원시 데이터 (Parquet) |
-| 분석 | 미리 정의된 group/filter | 임의 SQL (Athena) |
-| 해상도 | 일/시간(유료) | 시간·리소스 단위 |
-| 비용 | 무료(시간별은 유료) | 저장료만 |
-| 용도 | 일상 분석, 빠른 답 | 심층 분석, 사내 비용 도구·쇼백 |
-
-경계를 가르는 질문은 "콘솔의 미리 정의된 차원으로 충분한가?"이다. 충분하면 Cost Explorer(빠르고 무료), 임의의 복잡한 조인·커스텀 집계(예: "팀별 사용자당 비용을 환율 적용해 사내 청구서로")가 필요하면 CUR + Athena다. 멀티 계정 환경에서 사내 마진을 얹어 부서·고객에게 청구해야 하면 **Billing Conductor**까지 간다 — SI·MSP가 고객별 커스텀 청구를 만들 때 쓰는 도구다.
-
-CUR을 Parquet 컬럼형(columnar) 포맷으로 저장하는 건 분석 성능의 핵심이다. 청구 데이터는 행(row)이 수억 개에 달할 수 있는데, "전체 EC2 비용 합계" 같은 분석 쿼리는 보통 몇 개 컬럼(서비스, 비용)만 읽으면 된다. 행 기반 저장(CSV)이라면 모든 행의 모든 컬럼을 읽어야 하지만, Parquet 같은 컬럼형은 필요한 컬럼만 디스크에서 읽어 IO를 수십 배 줄인다. 게다가 같은 컬럼의 값은 비슷해 압축률도 높다. Athena가 S3의 CUR을 빠르고 싸게 스캔할 수 있는 게(스캔한 데이터량당 과금이므로) 이 컬럼형 저장 덕이다. OLAP 분석에 컬럼형 포맷이 표준이 된 것과 정확히 같은 이유다.
-
-## Forecast의 함정 — ML 예측은 이력이 있어야 작동한다
-
-Cost Explorer와 Budgets의 FORECASTED 임계 모두 **비용 예측(forecast)**에 의존한다. 이 예측은 과거 비용 패턴을 학습한 ML 모델이 미래를 외삽(extrapolate)하는 것이다. 여기에 명백한 한계가 있다 — **충분한 이력이 없으면 예측이 부정확하다.**
-
-갓 만든 계정이나 막 시작한 워크로드는 학습할 과거 패턴이 없어 forecast가 크게 빗나간다. 보통 신뢰할 만한 예측에는 최소 몇 개월(흔히 3개월 이상)의 안정적 이력이 필요하다. 또한 과거에 없던 급격한 변화(신규 대형 워크로드 투입, 프로모션)는 예측 모델이 예견하지 못한다 — forecast는 "과거가 이어진다면"을 가정하기 때문이다.
-
-> ⚠️ **함정**: 신규 워크로드에 FORECASTED 임계로만 Budget을 걸면 예측이 부정확해 오작동(잘못된 차단 또는 놓친 경보)할 수 있다. 이력이 얕을 땐 ACTUAL 임계(실제 비용 기준)를 함께 걸어 안전망을 둬야 한다. 또한 Cost Explorer의 forecast 라인을 "확정된 미래"로 읽으면 안 된다 — 신뢰 구간이 있는 통계적 추정일 뿐이다. 시험에서 "신규 서비스의 비용 예측이 부정확하다"가 나오면 원인은 "이력 데이터 부족"이고, 충분한 이력이 쌓일 때까지는 실측 기반 모니터링을 병행하는 것이 답이다.
+> ⚠️ **함정**: 공유 파일 시스템은 더 빠른 EBS 볼륨이 아니다. 서버 한 대에서 아주 많은 작은 동기 작업을 하는 워크로드는 대개 로컬 블록 스토리지가 더 빠르다. 공유 스토리지는 파일을 공유해야 하기 때문에 쓰는 것이다.
 
 ## 정리
 
-비용 운영은 분해(Cost Explorer)·통제(Budgets)·분배(Tag)의 삼각형이다. 그 밑에 FinOps라는 문화가 있다 — 비용을 발생시키는 엔지니어가 그 비용을 실시간으로 보고 책임진다는 것이다.
+먼저 프로토콜과 워크로드로 고르고, 그 서비스가 실제로 내놓는 지렛대를 조정한다. EFS는 처리량 모드, FSx for Windows는 처리량 용량, Lustre는 배포 유형, S3 Files는 동기화에 대한 이해다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Cost Explorer는 비용을 OLAP 큐브로 다루는 도구 — 서비스·계정·태그·사용 유형 차원으로 drill-down해 spike 원인을 추적한다. 13개월 과거 + 12개월 forecast. ② Cost Allocation Tag는 명시 활성화해야 청구 차원이 되고, 활성화는 소급되지 않으므로 가능한 한 빨리 켜야 한다. ③ Budgets는 Budgets Action(IAM/SCP/Stop으로 자동 차단)이 핵심 기능이고, ACTUAL은 사후·FORECASTED는 사전 발동이다. 광범위한 SCP 액션은 MANUAL 승인으로. ④ 가장 세밀한 진실은 CUR(시간·리소스 단위 원시 데이터) + Athena이고, Cost Explorer는 빠른 요약이다. ⑤ Forecast는 충분한 이력이 있어야 정확하다 — 신규 워크로드엔 ACTUAL 안전망을 병행한다.
-
-다음 글에선 비용을 분석·통제하는 데서 나아가, 약정 할인(Savings Plans·Reserved Instances)과 Spot으로 컴퓨팅 비용을 실제로 70% 이상 깎는 전략과 그 내부를 다룬다.
+다음 글은 데이터베이스와 캐시 성능: Database Insights, DynamoDB, DAX, ElastiCache다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 회사가 `Project` 태그를 모든 리소스에 달았는데도 Cost Explorer의 Group by Tag에 `Project`가 나타나지 않는다. 원인과 해결은?
+**문제 1.** 회사가 Windows 애플리케이션을 EC2로 옮긴다. 여러 인스턴스가 SMB, NTFS 권한, Active Directory 연동을 지원하는 공유 폴더를 써야 한다. 가장 적합한 서비스는?
 
-A) IAM 권한이 부족하다
+A) 오래된 파일을 Infrequent Access로 옮기는 수명 주기 정책이 있는 Amazon EFS
 
-B) Cost Explorer는 태그 그룹화를 지원하지 않는다
+B) io2 볼륨의 Amazon EBS Multi-Attach
 
-C) 태그를 다는 것만으로는 부족하고, Cost Allocation Tag로 해당 태그 키를 명시적으로 활성화해야 청구 차원이 된다(활성화 후 24~48시간 반영)
+C) Amazon FSx for Windows File Server
 
-D) 태그 값에 한글이 들어가서다
-
-**정답: C**
-
-해설: 리소스에 태그를 다는 것과 그 태그를 비용 차원으로 쓰는 것은 별개다. 모든 태그를 자동으로 청구 차원에 넣으면 데이터가 폭발하므로, AWS는 Cost Allocation Tag로 사용자가 비용 분석에 쓸 태그 키를 명시적으로 활성화하게 한다. 활성화 후 청구서 반영까지 보통 24~48시간이 걸리고, 더 중요한 건 활성화가 소급되지 않아 활성화 이후 데이터에만 차원이 채워진다는 점이다. 그래서 태그 표준을 정했으면 최대한 빨리 활성화해야 한다.
-
----
-
-**문제 2.** 월 비용이 갑자기 평소의 3배로 튀었다. Cost Explorer로 원인을 체계적으로 찾는 가장 좋은 접근은?
-
-A) CUR을 Athena로 전수 조사
-
-B) 차원을 좁혀가며 drill-down — Group by Service로 서비스 식별 → Linked Account → Tag(Project) → Usage Type 순으로 범위를 좁힌다
-
-C) 모든 인스턴스를 종료한다
-
-D) Budgets를 생성한다
-
-**정답: B**
-
-해설: Cost Explorer는 비용을 다차원 OLAP 큐브로 다루므로, spike 원인 추적은 drill-down 그 자체다. 먼저 Group by Service로 어떤 서비스가 급증했는지 보고, 그 서비스로 좁힌 뒤 Linked Account(어느 계정), Tag(어느 프로젝트), Usage Type(전송/저장/컴퓨팅 중 무엇)으로 차원을 차례로 좁혀가면 범인을 정확히 짚을 수 있다. 예를 들어 EC2-DataTransfer의 Out-Bytes가 급증했다면 외부 전송이 원인이다. CUR 전수 조사(A)는 더 무거운 심층 분석용이다.
-
----
-
-**문제 3.** 회사가 월 예산 $10,000 도달 시 자동으로 새 EC2 생성을 막고 싶다(사람 개입 없이). 어떤 도구·기능인가?
-
-A) Cost Explorer
-
-B) AWS Budgets + Budgets Action(IAM Deny 정책 부착 또는 SCP 적용)
-
-C) Cost Anomaly Detection
-
-D) Trusted Advisor
-
-**정답: B**
-
-해설: 비용을 자동으로 "막는" 것은 Budgets Action만 할 수 있다. 임계 도달 시 특정 사용자·역할에 Deny 정책을 부착하거나(IAM Action), OU에 SCP를 적용하거나, EC2/RDS를 자동 중지한다. Cost Explorer(A)는 분석만, Cost Anomaly Detection(C)은 탐지·알림만 하지 차단은 못 한다. 단 SCP는 OU 전체에 영향을 주는 무딘 칼이라, 광범위한 액션은 MANUAL 승인 모델로 두는 것이 안전하다.
-
----
-
-**문제 4.** 단일 EC2 인스턴스가 시간 단위로 정확히 얼마를 썼는지, 그리고 회사 자체 기준으로 사용자당 비용을 환산하는 커스텀 SQL 분석이 필요하다. 어떤 데이터 소스인가?
-
-A) Trusted Advisor Cost
-
-B) Budgets
-
-C) Cost and Usage Report(CUR) + S3 + Athena — 시간·리소스 단위 원시 데이터에 임의 SQL
-
-D) Cost Explorer 콘솔
+D) 각 Windows 인스턴스에 마운트한 Amazon S3 Files
 
 **정답: C**
 
-해설: Cost Explorer는 사전 정의된 차원의 빠른 요약이라 "리소스 단위 시간별 원시 데이터에 임의의 복잡한 조인·커스텀 집계"는 못 한다. 가장 상세한 진실은 CUR이다 — 시간·리소스 단위의 모든 행을 S3에 Parquet로 저장하고 Athena로 임의 SQL을 돌린다. 컬럼형 Parquet 덕에 필요한 컬럼만 스캔해 빠르고 저렴하다. 사내 비용 도구·쇼백·환율 적용 같은 커스텀 분석은 CUR의 영역이다.
+해설: SMB, NTFS, Active Directory 연동은 FSx for Windows File Server가 제공한다. EFS와 S3 Files는 Linux 계열 클라이언트를 위한 NFS 파일 시스템이다. Multi-Attach는 공유 블록 접근이라 클러스터 인식 파일 시스템이 필요하며, 관리형 SMB 공유가 아니다.
 
 ---
 
-**문제 5.** 갓 만든 신규 계정에서 새 워크로드를 시작했는데, Cost Explorer의 비용 forecast와 Budgets의 FORECASTED 임계가 자꾸 빗나간다. 원인과 보완책은?
+**문제 2.** Bursting 모드의 작은 EFS 파일 시스템이 야간 배치 작업에 쓰인다. 최근 작업이 몇 배 오래 걸리고, 도중에 `BurstCreditBalance`가 0이 된다. 운영자는 무엇을 바꿔야 하나?
 
-A) Cost Explorer 버그 — 재시작
+A) 처리량 모드를 Elastic으로 전환한다
 
-B) 예측 ML 모델이 학습할 과거 이력이 부족해서다 — 이력이 쌓일 때까지 ACTUAL(실측) 임계를 함께 걸어 안전망을 둔다
+B) 처리량을 늘리기 위해 성능 모드를 Max I/O로 바꾼다
 
-C) 리전이 잘못됐다
+C) 모든 파일을 EFS Archive 스토리지 클래스로 옮긴다
 
-D) IAM 권한 문제
-
-**정답: B**
-
-해설: 비용 forecast는 과거 패턴을 학습한 ML 모델의 외삽이라, 신규 계정·신규 워크로드처럼 학습할 이력이 없으면 크게 빗나간다(보통 신뢰할 예측엔 수개월 이력 필요). 또 과거에 없던 급변은 예측이 예견하지 못한다. 따라서 이력이 얕을 땐 FORECASTED만 믿지 말고 ACTUAL 임계를 병행해 실측 기반 안전망을 둬야 한다. forecast 라인은 확정 미래가 아니라 신뢰 구간이 있는 통계적 추정이다.
-
----
-
-**문제 6.** 회사가 예산 초과 시 SCP로 OU 전체의 EC2 생성을 차단하는 Budgets Action을 만들려 한다. 가장 신중히 고려할 설정은?
-
-A) 승인 모델(approval model) — SCP는 OU 전체에 영향을 주는 광범위한 액션이므로 MANUAL로 두어 사람이 승인 후 실행하게 한다
-
-B) 알림 이메일 주소
-
-C) 임계값을 0%로 설정
-
-D) 예산 이름
+D) 다른 가용 영역에 마운트 타깃을 추가한다
 
 **정답: A**
 
-해설: SCP 자동 적용은 강력하지만 OU의 모든 계정·모든 사용자에게 영향을 주는 무딘 칼이라, 긴급한 운영 작업까지 막을 수 있다. Budgets Action의 승인 모델에서 `AUTOMATIC`은 즉시 실행, `MANUAL`은 사람이 콘솔에서 승인해야 실행한다. 비가역적이거나 광범위한 액션(SCP)은 MANUAL로 두어 오작동 위험을 줄이고, 안전하고 국소적인 액션만 AUTOMATIC으로 두는 것이 정석이다.
+해설: Bursting 모드의 기본 처리량은 Standard 저장량에 달려 있어서, 작은 파일 시스템은 크레딧이 바닥나면 낮은 속도로 제한된다. Elastic 처리량은 워크로드에 따라 확장된다. Max I/O는 처리량을 늘려주지 않고, Archive는 기본 처리량을 낮추고 지연을 키우며, 마운트 타깃은 네트워크 접근만 제공한다.
+
+---
+
+**문제 3.** 프라이빗 서브넷의 새 EC2 인스턴스가 EFS를 마운트하려다 멈춘 뒤 타임아웃된다. 같은 가용 영역에 마운트 타깃은 있다. 가장 먼저 확인할 것은?
+
+A) Bursting 모드는 새 클라이언트를 막으므로 처리량 모드가 Elastic인지 Provisioned인지 여부
+
+B) `PercentIOLimit`이 최대치에 도달했는지 여부
+
+C) 수명 주기 정책이 데이터를 Infrequent Access로 옮겼는지 여부
+
+D) 마운트 타깃의 보안 그룹이 인스턴스로부터 TCP 2049를 허용하는지 여부
+
+**정답: D**
+
+해설: 마운트가 멈추는 것은 대개 네트워크 경로 문제다. EFS는 TCP 2049의 NFS로 접속하므로 마운트 타깃 보안 그룹이 클라이언트를 허용해야 한다. 처리량 모드, I/O 한도, 스토리지 클래스는 성능에 영향을 줄 뿐 새 클라이언트의 접속 여부를 정하지 않는다.
+
+---
+
+**문제 4.** 운영자가 업무 시간에 Single-AZ FSx for Windows File Server의 처리량 용량을 올리려 한다. 어떤 일이 일어나는가?
+
+A) FSx가 파일 서버에 그대로 처리량 변경을 적용하므로 영향이 없다
+
+B) 파일 서버가 교체되는 동안 파일 시스템을 몇 분간 사용할 수 없다
+
+C) 새 파일 시스템이 생성되어 클라이언트를 새 DNS 이름에 다시 연결해야 한다
+
+D) 최신 자동 백업에서 데이터가 다시 만들어져 그 이후 변경이 사라진다
+
+**정답: B**
+
+해설: 처리량 용량 변경은 다른 파일 서버로 갈아타는 작업이다. Single-AZ는 전환하는 몇 분 동안 사용할 수 없고, Multi-AZ는 장애 조치를 거치며 계속 사용할 수 있다. 파일 시스템, DNS 이름, 데이터는 유지된다.
+
+---
+
+**문제 5.** 연구팀이 큰 데이터셋을 S3에 두고 있다. 도구는 POSIX 파일만 읽고 쓸 수 있고, 다른 애플리케이션은 같은 버킷을 S3 API로 계속 사용한다. 별도의 복사 파이프라인은 관리하고 싶지 않다. 맞는 방법은?
+
+A) 예약 스크립트로 아침마다 데이터셋을 EBS 볼륨에 복사하고 밤에 결과를 되돌려 복사한다
+
+B) EFS 파일 시스템을 만들고 AWS DataSync를 양방향으로 매시간 실행한다
+
+C) 버킷을 백업 대상으로 하는 FSx for Windows File Server를 사용한다
+
+D) 버킷에 S3 Files 파일 시스템을 만들어 컴퓨팅 인스턴스에 마운트한다
+
+**정답: D**
+
+해설: S3 Files는 데이터를 S3에 둔 채 버킷을 파일 시스템으로 보여주고 양방향 변경을 자동 동기화한다. 나머지는 두 번째 사본을 팀이 직접 스케줄하고 맞춰야 한다. 버킷에는 버전 관리가 켜져 있어야 한다.
+
+---
+
+**문제 6.** S3 Files에서 마운트한 파일 시스템으로 파일을 수정했는데, 변경이 내보내지기 전에 다른 애플리케이션이 S3의 같은 객체를 직접 덮어썼다. 어떻게 되는가?
+
+A) 버킷 버전이 이기고 파일 시스템 쪽 버전은 lost and found 디렉터리로 옮겨진다
+
+B) 컴퓨팅 쪽이 더 최신이므로 파일 시스템 버전이 이기고 S3 업로드는 거부된다
+
+C) 두 버전이 병합되어 새 객체 하나가 된다
+
+D) 운영자가 충돌을 직접 해결할 때까지 파일 시스템이 읽기 전용이 된다
+
+**정답: A**
+
+해설: S3 Files는 버킷을 원본으로 간주한다. 충돌한 파일 시스템 사본은 `.s3files-lost+found-<파일 시스템 ID>`로 옮기고 버킷 버전을 가져온다. `LostAndFoundFiles` 메트릭으로 확인할 수 있다. 병합은 일어나지 않고 파일 시스템도 계속 쓰기 가능하다.
 
 ---
 
 ## 📌 오늘의 요약
 
-1. Cost Explorer는 비용을 OLAP 큐브로 다뤄 서비스·계정·태그·사용 유형 차원으로 drill-down — 13개월 과거 + 12개월 forecast, 시간별은 유료
-2. Cost Allocation Tag는 명시 활성화해야 청구 차원이 되고 소급되지 않음 — 가능한 한 빨리 켜고 Tag Policy로 강제
-3. Budgets의 핵심은 Budgets Action(IAM/SCP/Stop 자동 차단) — ACTUAL은 사후·FORECASTED는 사전, 광범위 SCP는 MANUAL 승인
-4. 가장 세밀한 진실은 CUR(시간·리소스 단위 원시 데이터, Parquet) + Athena, Cost Explorer는 빠른 요약
-5. Forecast는 충분한 이력이 있어야 정확 — 신규 워크로드엔 ACTUAL 안전망 병행
+1. 프로토콜부터 고른다: EFS(NFS, Linux), FSx for Windows(SMB, AD), Lustre(HPC·ML, S3 연동), ONTAP·OpenZFS(해당 파일 시스템 이전), S3 Files(S3 데이터의 파일 접근)
+2. EFS 튜닝은 주로 처리량 모드다. 작은 Bursting 파일 시스템은 크레딧이 바닥날 수 있고, 권장 기본값은 Elastic이다
+3. `PercentIOLimit`, `PermittedThroughput` 대 `MeteredIOBytes`를 보고, 멈추는 마운트는 대개 TCP 2049 차단이다
+4. FSx for Windows의 처리량 용량 변경은 파일 서버를 교체한다. Multi-AZ는 장애 조치, Single-AZ는 잠시 중단
+5. S3 Files는 버전 관리가 필요하고, 잠시 쓰기가 멈추면 내보내며, 충돌에서는 버킷이 이긴다

@@ -31,7 +31,7 @@ CloudWatch is not one coherently designed system but **federation of tools on di
 
 ## Three Major Operator Scenarios: Which Order to Check?
 
-Review essence: not individual tools but **incident response order**. SOA-C02 scenarios almost always one of these three flows.
+Review essence: not individual tools but **incident response order**. SOA-C03 scenarios almost always one of these three flows.
 
 **Scenario A — 3am alert ("service dying")**: ① Metrics plane: which metric (CPU/Memory/5xx/Latency) alarmed? Anomaly band or fixed threshold → false positive? → ② Same timestamp Log Group via Logs Insights `filter @message like /ERROR|Exception|timeout/ | stats count(*) by bin(1m)` identify error spike timing → ③ X-Ray ServiceMap: which downstream (RDS/external API/lock contention) slow?
 
@@ -92,7 +92,7 @@ Review essence: not individual tools but **incident response order**. SOA-C02 sc
 
 ## Cost Explosion Anatomy: Where It Leaks?
 
-Bill (B) most frequent SOA-C02 scenario. CloudWatch costs leak five ways: **Logs Ingestion ($0.76/GB) + Logs Storage ($0.033/GB·month) + Metrics ($0.30 each) + API ($0.01 per 1k calls) + Insights scan ($0.005/GB)**. Key: **each path unit cost differs 30x to hundreds x**.
+Bill (B) most frequent SOA-C03 scenario. CloudWatch costs leak five ways: **Logs Ingestion ($0.76/GB) + Logs Storage ($0.033/GB·month) + Metrics ($0.30 each) + API ($0.01 per 1k calls) + Insights scan ($0.005/GB)**. Key: **each path unit cost differs 30x to hundreds x**.
 
 | Data destination | Unit price | Note |
 |-----------------|-----------|------|
@@ -336,5 +336,5 @@ Week 3 monitoring deep-dive — **Alarms, Dashboards, Agent, Synthetics·RUM·X-
 - Day 4: Synthetics Canary, RUM, ServiceLens, X-Ray trace, Application Signals
 - Day 5: Week 3 review + 10 scenario problems
 
-Week 2 = "data collection"; Week 3 = "alerting, visualization." Most SOA-C02 scenarios here. Today's metrics/logs plane split, cost five paths, p99 priority become Week 3 alarm/dashboard design foundation.
+Week 2 = "data collection"; Week 3 = "alerting, visualization." Most SOA-C03 scenarios here. Today's metrics/logs plane split, cost five paths, p99 priority become Week 3 alarm/dashboard design foundation.
 

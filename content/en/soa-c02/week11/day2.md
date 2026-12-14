@@ -1,225 +1,246 @@
-# Day 2 - Trusted Advisor, the Six Eyes with Which AWS Inspects Your Account for You
+# Day 2 - EBS and S3 Performance: Finding the Real Ceiling Before Buying More
 
-There is a limit to how many best practices a single operator can hold in their head. "Is SSH open to 0.0.0.0/0 in a security group? Is RDS Multi-AZ? Has an IAM access key gone more than 90 days without rotation? Are EBS volume limits filling up?" - there are hundreds of such check items, and once accounts grow to dozens, human memory simply can't keep up. **Trusted Advisor** is where AWS does these checks for you. AWS knows better than anyone how millions of customers break on its own platform - Trusted Advisor is that collective wisdom codified as automated checks.
+"The application is slow and the disk looks busy." Most storage tickets start with a sentence like that, and most bad fixes start right after it: someone makes the volume bigger, or upgrades the instance, or retries harder. Storage performance has more than one ceiling, and you only move the needle by raising the one you are actually hitting. A volume has its own IOPS and throughput limits, the instance it is attached to has separate limits, and S3 has request-rate behavior that has nothing to do with either. This article walks through how to read the evidence for each, which is what Skill 1.3 of CloudOps Engineer (SOA-C03) asks of you.
 
-The key is that Trusted Advisor looks into your account through six lenses - cost, performance, security, fault tolerance, service limits, and operational excellence. It is no coincidence that most of them overlap the pillars of the AWS Well-Architected Framework. Trusted Advisor is in effect a tool that reduces part of Well-Architected into automatically checkable checks. This article digs into what each of those six categories looks at, why the check scope differs by Support plan, and how to connect check results to automated responses.
+## Two Numbers Per Volume, and a Third One Above It
 
-## The Six Categories Are the Shadow of Well-Architected
+Every EBS volume is described by **IOPS** (how many I/O operations per second) and **throughput** (how many MiB per second). Small random I/O, such as an OLTP database, runs out of IOPS first. Large sequential I/O, such as log processing or backups, runs out of throughput first. Knowing which pattern the workload has tells you which number to look at.
 
-If you just memorize the six Trusted Advisor categories, you'll pass the exam but miss the essence. Apart from service limits, the other five line up with pillars of the **Well-Architected Framework** (operational excellence, security, reliability, performance efficiency, and cost optimization). If Well-Architected is a qualitative framework in which "people evaluate by answering questions in a workshop," Trusted Advisor is a tool that picks out only the items that can be judged automatically by code and turns them into "real-time automated checks."
+| Volume type | Baseline and ceiling | Typical use |
+|------------|----------------------|-------------|
+| **gp3** | 3,000 IOPS and 125 MiB/s included at any size; provisionable up to 80,000 IOPS and 2,000 MiB/s; up to 64 TiB | Default for most workloads, boot volumes |
+| **gp2** | 3 IOPS per GiB (100 to 16,000), bursts to 3,000 IOPS below 1 TiB; up to 16 TiB | Legacy; migrate to gp3 |
+| **io2 (Block Express)** | Up to 256,000 IOPS and 4,000 MiB/s; average latency under 500 microseconds for 16 KiB I/O | Latency-sensitive databases |
+| **st1 / sc1** | HDD, throughput-oriented | Large sequential or cold data |
 
-| Category | What it looks at | Representative checks |
-|----------|-------------|-----------|
-| **Cost Optimization** | Where money leaks | Unused EBS, EIPs, LBs, underutilized EC2, gp2→gp3, RI/SP utilization |
-| **Performance** | Bottlenecks, overload | Overutilized EC2/EBS, bloated security groups, CloudFront cache efficiency |
-| **Security** | Exposure, violations | 0.0.0.0/0 SSH/RDP, public S3, Root without MFA, unrotated keys |
-| **Fault Tolerance** | Single points of failure | RDS without Multi-AZ, missing snapshots, single AZ, Route 53 health checks |
-| **Service Limits** | Approaching limits | Warning at 80% of each service quota |
-| **Operational Excellence** | Gaps in operating practice | Operational settings such as logging or deletion protection not enabled |
+Two details in that table drive exam questions. First, gp3 does **not** burst: it delivers what you provision, indefinitely, and you raise IOPS or throughput without adding capacity (up to 500 IOPS per GiB, and 0.25 MiB/s per provisioned IOPS). Second, gp2 ties performance to size and lives on **I/O credits**. A 100 GiB gp2 volume has a baseline of 300 IOPS and can burst to 3,000 only while credits last. The classic symptom is "fast in the morning, crawling in the afternoon", and the evidence is the `BurstBalance` metric falling to zero.
 
-Knowing this mapping resolves one confusing trap on the exam - **Compliance is not among the six categories.** Compliance is the territory not of Trusted Advisor but of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulatory clause."
+The third number is above the volume: **the instance has its own EBS limits**. You can provision 40,000 IOPS on a volume and attach it to an instance that can only push a fraction of that. The volume looks underused while the application waits. Check the instance's EBS bandwidth and IOPS specification, not just the volume's.
 
-The way Trusted Advisor works is the same idea as **static analysis and linting** in software engineering. Just as ESLint or SonarQube catch "SQL injection risk here" or "unused variable here" without running the code, Trusted Advisor scans the configuration and catches anti-patterns without running the account settings. Both are rule-based engines that match a "ruleset of known bad patterns" against the input. The only difference is whether the target is source code or cloud resource configuration. This idea extended across the cloud is Policy as Code (OPA, AWS Config Rules), and Trusted Advisor is the version that provides a ruleset pre-written by AWS as a managed service.
+## Reading the Metrics: Which Ceiling Are You Hitting?
 
-## Why Support Plans Split the Check Scope - The Boundary of the Business Model
+EBS publishes volume metrics to CloudWatch at 1-minute intervals at no charge. The useful ones, with the question each answers:
 
-The most commonly tested trap in Trusted Advisor is that "a free account can't see cost optimization checks." This is not a technical constraint but a boundary created by the **AWS Support business model**. The full set of Trusted Advisor checks is effectively a consulting service, and AWS ties this added value to paid Support plans (Business Support+ and above).
+| Metric | Question it answers |
+|--------|--------------------|
+| `VolumeReadOps` / `VolumeWriteOps` | How many IOPS are we actually driving? (Sum divided by the period in seconds) |
+| `VolumeReadBytes` / `VolumeWriteBytes` | How much throughput? |
+| `VolumeQueueLength` | How many requests are waiting? |
+| `VolumeAvgReadLatency` / `VolumeAvgWriteLatency` | How long does an operation take? (Nitro instances) |
+| `VolumeIOPSExceededCheck` / `VolumeThroughputExceededCheck` | Did the application keep asking for more than the **volume** provides? (0 or 1) |
+| `InstanceEBSIOPSExceededCheck` / `InstanceEBSThroughputExceededCheck` (`AWS/EC2`) | Did it ask for more than the **instance** provides? |
+| `BurstBalance` | How many credits are left (gp2, st1, sc1)? |
+| `VolumeStalledIOCheck` | Is the volume failing to complete I/O? |
 
-> **Old names**: The Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01 (they remain in the AWS GovCloud (US) Region). Today's plans are Basic, Business Support+, Enterprise Support, and Unified Operations.
-
-| Plan | Trusted Advisor access |
-|------|----------------------|
-| **Basic** | Core checks only (service limits + selected security and fault tolerance) |
-| **Business Support+ / Enterprise Support / Unified Operations** | All 500+ checks (all 6 categories) |
-
-The core checks visible on the free tier (Basic) are concentrated on security and service limits - these are items that "if left alone, harm the AWS platform as a whole," so AWS warns about them even for free. Public S3 buckets, specific ports open to 0.0.0.0/0, Root without MFA, public EBS/RDS snapshots, approaching service limits - left as is, these lead to security incidents or outages, which costs AWS too. Cost optimization (cleaning up unused resources, RI recommendations), on the other hand, is purely added value that saves the customer's money, so it is placed in the paid tier.
-
-Trusted Advisor checks have **different automatic refresh intervals** per category. Some refresh automatically at intervals of 5 minutes to 1 week, but some need a manual refresh (`refresh-trusted-advisor-check`) for results to show up immediately. This matters in operations because of the situation "I just fixed the security group but Trusted Advisor is still red" - the setting is changed but the check hasn't refreshed yet. Customers on Enterprise Support and above additionally get **Trusted Advisor Priority**, which is priority recommendations curated by AWS's TAM (Technical Account Manager), where a person picks "what you should look at right now" out of hundreds of checks. It is a layer of human judgment on top of automated checks.
-
-## Turning Checks into Action - Building an Automated Response Pipeline with EventBridge
-
-If Trusted Advisor stays a mere "report dashboard," you're using half its value. Real operations lie in **connecting check results to automated responses**. If someone mistakenly opens SSH to 0.0.0.0/0 in a security group, it shouldn't be discovered by an operator at the weekly review but **closed automatically within minutes**.
-
-The center of this pipeline is **EventBridge**. Trusted Advisor publishes an event with the `aws.trustedadvisor` source when a check's status changes, and an EventBridge rule receives it and triggers a response action.
+`VolumeQueueLength` is the one people misread. A queue is not bad by itself; it is pressure. A sustained high queue together with rising latency means requests are arriving faster than something can serve them. The "exceeded check" metrics then tell you **where**: volume or instance. If the volume check is 1, provision more IOPS or throughput on the volume. If the instance check is 1, move to an instance with more EBS bandwidth; changing the volume does nothing.
 
 ```
-Trusted Advisor check status change (e.g., SG with 0.0.0.0/0 SSH detected → status: ERROR)
+High latency + high VolumeQueueLength
    │
-   ▼
-EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
-   │
-   ├──► SNS          → Immediate alert to the ops team
-   ├──► Lambda       → Automatically remove the SG rule (revoke-security-group-ingress)
-   ├──► SSM Automation → Run a standard recovery runbook
-   └──► OpsCenter OpsItem → Create a trackable work item
+   ├─ VolumeIOPSExceededCheck / ThroughputExceededCheck = 1  → raise volume IOPS or throughput
+   ├─ InstanceEBS...ExceededCheck = 1                        → bigger or EBS-faster instance
+   ├─ gp2 and BurstBalance near 0                            → move to gp3
+   └─ none of the above                                      → check the app: I/O size, file system, initialization
 ```
 
-![Trusted Advisor results flowing through an EventBridge rule to SNS, Lambda, SSM and OpsCenter](/diagrams/en/soa-c02-w11-ta-eventbridge.svg)
+## Fixing Without Downtime: Elastic Volumes
 
-Here a design judgment splits - **how far to take auto-remediation.** "Automatically closing 0.0.0.0/0 SSH" seems safe, but if it was an intended temporary access, automatic blocking disrupts operations. So mature organizations usually auto-remediate only "high-risk and clear violations (public S3, no Root MFA)" and leave ambiguous items at alerts + OpsItem creation, preserving human judgment.
+EBS lets you change size, type, IOPS and throughput while the volume stays attached and in use.
 
-A common cause of many large breaches, such as the 2017 consulting firm Accenture, 2017 Verizon, and a 2019 US telecom, was an **S3 bucket misconfigured as public**. Buckets containing sensitive data were exposed to the internet, and security researchers or attackers discovered them by scanning. The lesson of these incidents is that "configuration mistakes will inevitably happen," which is why **public S3 bucket detection** is included in Trusted Advisor's free checks. Furthermore, AWS subsequently released S3 Block Public Access (account- and bucket-level blocking), Access Analyzer (external access analysis), and Macie (automatic sensitive data detection) in succession. Trusted Advisor's public S3 check is the outermost, cheapest first net of this defense layer - if you also attach automatic alerts through EventBridge, the ops team knows the moment an exposure occurs.
+```bash
+# gp2 to gp3 with explicit performance
+aws ec2 modify-volume --volume-id vol-0123456789abcdef0 \
+  --volume-type gp3 --iops 6000 --throughput 500
 
-## Service Limits - The Value of an Early Warning at 80%
+# Watch the modification: modifying -> optimizing -> completed
+aws ec2 describe-volumes-modifications --volume-ids vol-0123456789abcdef0
+```
 
-Among the six categories, the one operators underestimate most is **Service Limits** (service quotas). Every AWS service has per-account limits - number of VPCs, number of EIPs, number of security group rules, number of running instances, and so on. When you hit such a limit, creating new resources simply fails. The problem is that this blows up at the **worst possible timing** - at the very moment traffic surges and Auto Scaling tries to launch more instances, it hits the vCPU limit and scale-out is blocked.
+Three operational facts matter here. A volume can be modified **up to four times in a rolling 24-hour period**, and the previous change must be `completed` first. You can only **increase** size; to shrink, create a smaller volume and copy the data. And after growing a volume you still have to **extend the partition and file system** inside the OS, which is why "I resized the volume but `df` shows the old size" is a familiar ticket.
 
-Trusted Advisor's Service Limits check **warns in advance when 80% of a limit is reached**. This "80% early warning" is the key - a limit increase request isn't processed immediately but goes through AWS approval and can take time, so requesting after hitting 100% is already too late. Getting an alert at 80% and increasing the limit in advance is the proactive response.
+## The First-Read Penalty of Snapshot Restores
 
-> ⚠️ **Pitfall**: "Service limits increase automatically" is **wrong.** Limit increases almost always require a **manual request + AWS approval** (Service Quotas console or a Support case). Trusted Advisor only tells you when 80% is reached and does not increase it automatically. If the exam presents "scale-out failed from hitting a limit," the answer is "get an early warning at 80% with Trusted Advisor Service Limits and request an increase in advance with Service Quotas." Also, some quotas can be monitored and alarmed through CloudWatch's `AWS/Usage` namespace metrics.
+A volume created from a snapshot is usable immediately, but its blocks are downloaded from S3 as they are touched, so early reads are slow. This hurts during a restore or a scale-out from an AMI, exactly when you want speed. There are three remedies: **fast snapshot restore (FSR)**, which makes volumes fully initialized at creation in the Availability Zones where you enable it; a **provisioned rate for volume initialization** (100 to 300 MiB/s) that you specify when creating the volume, so completion time is predictable; or reading every block yourself with `fio` or `dd`.
 
-## Boundaries with Similar Tools - What Looks at What
+## S3 Performance: Request Rate, Big Objects, and Distance
 
-Trusted Advisor is broad but not a cure-all. The exam asks questions that precisely distinguish "in this situation, it's X, not Trusted Advisor." It is important to know each tool's **unique territory**.
+S3 does not have volumes to provision. It scales on its own, and your job is to use it in a shape that lets it scale. S3 supports at least **3,500 PUT/COPY/POST/DELETE** and, in the current documentation, **11,000 GET/HEAD** requests per second per partitioned prefix (older material quotes 5,500 for reads). Scaling is gradual, so a sudden jump in traffic to a new prefix can return **503 Slow Down** while S3 catches up. The answers are retries with exponential backoff (the AWS SDKs do this), and spreading keys across several prefixes so S3 can partition them in parallel. A prefix is just the leading characters of the key; creating folder-like paths alone does not raise the limit if all requests still hit one prefix.
 
-| Tool | Unique role | Difference from Trusted Advisor |
-|------|-----------|--------------------------|
-| **Trusted Advisor** | Automated checks of AWS best practices (6 categories) | Broadest, rules fixed and provided by AWS |
-| **Config** | Resource configuration change tracking + custom rule evaluation | Can define your own rules, tracks point-in-time history |
-| **Security Hub** | Consolidates findings from multiple security sources + evaluates standards (CIS, PCI) | Security-specialized, multi-source aggregation |
-| **Compute Optimizer** | ML-based right-sizing recommendations | Precise per-instance recommendations (TA is a coarse check) |
-| **Cost Explorer** | Multi-dimensional cost analysis and visualization | An analysis tool, not a check |
+| Problem | Technique |
+|---------|----------|
+| Uploading large objects is slow or fails halfway | **Multipart upload**: recommended from about 100 MB; parts of 5 MiB to 5 GiB, up to 10,000 parts; only failed parts are retried |
+| Downloading large objects is slow | **Byte-range fetches** in parallel |
+| Users far from the bucket's Region upload slowly | **S3 Transfer Acceleration**, which enters AWS at a CloudFront edge location |
+| Same objects read repeatedly worldwide | **CloudFront** in front of the bucket |
+| Very low latency for hot data in one AZ | **S3 Express One Zone** (directory buckets) |
 
-The question that draws the boundary is "do I need to define the rules?" If it's "a custom rule matching company standards (e.g., all EBS must be encrypted)," it's a Config Rule. "The point-in-time history of configuration changes and who changed it" is also Config. Trusted Advisor provides only the ruleset fixed by AWS, so it cannot be customized. On the other hand, "all AWS best practices at a glance" is where Trusted Advisor is broadest.
+Transfer Acceleration is a bucket setting with a separate endpoint, `bucketname.s3-accelerate.amazonaws.com`, and the bucket name must be DNS-compliant with **no periods**.
 
-The relationship among Trusted Advisor, Config, and Security Hub can be viewed as the **collect-evaluate-aggregate** layered structure of observability. Config collects the source data of resource configuration (point-in-time snapshots), on top of it Config Rules and Trusted Advisor perform rule evaluation, and Security Hub normalizes multiple evaluation results (GuardDuty, Inspector, Macie, Config, etc.) into a single finding format (ASFF, AWS Security Finding Format) and aggregates them. This is the same structure as an observability pipeline that collects logs, metrics, and traces and correlates them at a higher level. Rather than memorizing each tool separately, if you understand the flow "source (Config) → evaluation (TA/Rules) → aggregation (Security Hub)," which is the answer in which situation splits naturally.
+```bash
+aws s3api put-bucket-accelerate-configuration --bucket my-upload-bucket \
+  --accelerate-configuration Status=Enabled
+aws configure set default.s3.use_accelerate_endpoint true
+```
 
-## Two Side Branches That Are Often Bundled - Health Dashboard and Cost Anomaly Detection
+Do not mix up Transfer Acceleration and CloudFront: acceleration is about the **path to the bucket** (mostly uploads and large transfers over long distances), while CloudFront is about **not going back to the bucket** because a copy is already at the edge.
 
-Two services appear together with Trusted Advisor in operational check contexts. **AWS Health Dashboard** points the opposite direction from Trusted Advisor - while Trusted Advisor looks at "problems with my account's settings," Health Dashboard looks at "**what is happening on the AWS side**." The public Service Health Dashboard shows overall service outages, and the **Personal Health Dashboard (PHD)** filters only the events that actually affect my account - scheduled retirement of my EC2 host, performance degradation of my EBS volume, my RDS maintenance window. These too are received via EventBridge to automate proactive responses (migrating instances ahead of time).
+Multipart upload has a housekeeping trap. Parts of an upload that never completes stay stored, and you are billed for them. A lifecycle rule with `AbortIncompleteMultipartUpload` removes them.
 
-**Cost Anomaly Detection** is the ML version of cost checks. If Trusted Advisor's cost checks are rule-based static checks like "unused resources," Cost Anomaly Detection learns the account's cost patterns and **statistically detects spikes that differ from usual**. If data transfer cost suddenly becomes 3 times the usual, it flags "this is abnormal" even if it hasn't exceeded any fixed threshold. The key distinction is that this is **detection, not blocking** - it only alerts and doesn't prevent costs from being incurred. Blocking is the job of the next article's Budgets Action.
+```json
+{"Rules":[{"ID":"abort-mpu","Status":"Enabled","Filter":{},
+  "AbortIncompleteMultipartUpload":{"DaysAfterInitiation":7}}]}
+```
 
-> ⚠️ **Pitfall**: Don't confuse Cost Anomaly Detection with Budgets. Budgets is rule-based: you set a "fixed threshold" (monthly $5,000) and it alerts when exceeded, while Cost Anomaly Detection catches "outliers relative to the usual pattern" with ML. Anomaly doesn't catch normally rising cost, but Budgets catches it when it exceeds the threshold; conversely, Budgets can't catch a sudden spike within the threshold, but Anomaly does. The two are complementary. And both, like PHD, are "detection and alerts," and "blocking" is possible only with Budgets Action.
+To see what S3 is doing, the free daily storage metrics are not enough. Enable **CloudWatch request metrics** (billed like custom metrics), optionally filtered by prefix, to get 1-minute request counts, errors and latency. For per-request detail, use server access logs and query them with Athena.
+
+## A Worked Diagnosis
+
+A ticket says: "The order database has been slow since this morning's traffic increase." The volume is gp3 at the default 3,000 IOPS and 125 MiB/s. Work through it in order.
+
+1. **Measure what is being driven.** Sum `VolumeReadOps` and `VolumeWriteOps` over one minute and divide by 60. Do the same with the byte metrics for throughput. An average over five minutes can hide a burst, so use the 1-minute period.
+2. **Look for waiting.** Check `VolumeQueueLength` and the average latency metrics against the same graph from a normal day. A baseline is what makes "high" meaningful.
+3. **Locate the ceiling.** If `VolumeIOPSExceededCheck` is 1 and the instance check is 0, the volume is the limit.
+4. **Change one thing.** Raise IOPS with `modify-volume`, then watch the same graphs again. If latency does not improve, the bottleneck was elsewhere, for example in a query that suddenly reads far more data.
+
+On instance types that do not expose the newer latency metrics, you can calculate average latency yourself with CloudWatch metric math: total time divided by operations, multiplied by 1,000 for milliseconds. `TotalReadTime / ReadOps` gives the read side.
+
+```bash
+aws cloudwatch get-metric-statistics --namespace AWS/EBS \
+  --metric-name VolumeQueueLength --dimensions Name=VolumeId,Value=vol-0123456789abcdef0 \
+  --start-time 2026-12-01T00:00:00Z --end-time 2026-12-01T03:00:00Z \
+  --period 60 --statistics Average Maximum
+```
+
+The I/O **size** matters too. A workload that switches from small random reads to large scans can stay well under its IOPS limit while hitting the throughput limit, so always read the two pairs of metrics together. Turn the findings into alarms (queue length, exceeded checks, burst balance) so that the next occurrence pages someone before users do.
+
+> ⚠️ **Pitfall**: A volume that is "within its provisioned IOPS" is not proof that storage is fine. The instance limit and the throughput limit are separate, and either one can be the cap while the IOPS graph looks comfortable.
 
 ## Summary
 
-Trusted Advisor is a tool that codifies the best practices AWS learned from millions of customers' failures as automated checks across six categories. Once you know most of those overlap Well-Architected's pillars, the essence appears - it turns a qualitative framework into a linter that can be checked automatically.
+Storage tuning is the discipline of identifying the ceiling before paying to raise it. For EBS, separate volume limits from instance limits, and let the exceeded-check metrics, queue length and burst balance tell you which one it is. For S3, the levers are request distribution, parallelism and distance.
 
-Here are the five things an operator should remember. (1) The six categories are Cost / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence - Compliance is not here and is the territory of Config and Audit Manager. (2) The full set of checks is paid added value of Business Support+ and above, and free (Basic) sees only the core security and limit checks that would harm the platform if left alone. (3) Connect check results through EventBridge to SNS, Lambda, SSM, and OpsItem to build an automated response pipeline, but decide the scope of auto-remediation carefully. (4) For Service Limits the 80% early warning is the key - limits don't increase automatically and require a manual request and approval. (5) Health Dashboard (AWS-side events) and Cost Anomaly Detection (ML cost anomaly detection) are detection and alerts, not blocking.
-
-In the next article we cover the internals of Cost Explorer, which analyzes cost across multiple dimensions, Budgets, which sets budgets and even applies automatic blocking when exceeded, and Cost Allocation Tags, which split cost by team and project.
+Tomorrow we move from block and object storage to shared file systems: EFS, FSx and S3 Files.
 
 ---
 
 ## 📝 Practice Questions
 
-**Question 1.** An operator must pick one of the choices in a question asking about "the six categories of Trusted Advisor." Which one is **not included** in the six categories?
+**Question 1.** A database on a 100 GiB gp2 volume performs well after a quiet night but slows sharply a few hours into the business day. `BurstBalance` drops toward zero at the same time. What should the operator do?
 
-A) Compliance
+A) Enable EBS encryption to reduce the number of I/O operations the instance issues
 
-B) Cost Optimization
+B) Change the volume to gp3 and provision the IOPS the workload needs
 
-C) Service Limits
+C) Take a snapshot each morning and restore it to refill the credit bucket
 
-D) Fault Tolerance
+D) Move the volume to a different Availability Zone
 
-**Answer: A**
+**Answer: B**
 
-Explanation: The six Trusted Advisor categories are Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence. Compliance is not here - whether a specific regulatory clause is satisfied is the territory of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulation."
-
----
-
-**Question 2.** A company on the Basic Support plan wants to receive cost optimization recommendations such as "unused EBS volumes" and "underutilized EC2" in Trusted Advisor. What is needed?
-
-A) Upgrade to a Business Support+ or higher plan - the full 500+ checks (including the cost category) are exclusive to paid plans
-
-B) Just add IAM permissions
-
-C) Change the Region to us-east-1
-
-D) Install the CloudWatch Agent
-
-**Answer: A**
-
-Explanation: The core checks visible on the free tier (Basic) are limited to some security and service limits - items that would harm the whole platform if left alone. Cost optimization (unused resources, RI recommendations) is purely added value that saves the customer's money, so it is tied to paid Support plans of Business Support+ and above. This is not a technical constraint but a boundary created by the AWS Support business model. To see all 500+ checks across 6 categories, a plan upgrade is required.
+Explanation: A 100 GiB gp2 volume has a baseline of only 300 IOPS and bursts to 3,000 on I/O credits. When the credits run out it falls back to the baseline, which is exactly the pattern described. gp3 has a 3,000 IOPS baseline with no credit system, can provision more independently of size, and can be applied with `modify-volume` while the volume is in use. Restoring snapshots or changing AZ does not address the credit model.
 
 ---
 
-**Question 3.** You want to make it so that if someone mistakenly opens SSH to 0.0.0.0/0 in a security group, it is closed automatically within minutes and the ops team is notified. Which configuration is correct?
+**Question 2.** An application on an EC2 instance shows high write latency. `VolumeIOPSExceededCheck` on its io2 volume is 0, but `InstanceEBSIOPSExceededCheck` is consistently 1. What is the fix?
 
-A) Read CloudTrail logs every day
+A) Increase the provisioned IOPS on the io2 volume to the maximum the volume type allows
 
-B) Enable only Config
+B) Convert the io2 volume to st1
 
-C) Check with a weekly manual review
+C) Enable fast snapshot restore on the volume's snapshots
 
-D) Trusted Advisor check status change → EventBridge Rule (source: aws.trustedadvisor) → Lambda (remove rule) + SNS (notification)
+D) Move to an instance size or type with higher EBS IOPS limits
 
 **Answer: D**
 
-Explanation: Trusted Advisor publishes an event with the `aws.trustedadvisor` source when a check's status changes. Receiving it with an EventBridge rule and connecting it to Lambda (automatically removing the rule with `revoke-security-group-ingress`), SNS (immediate alert), SSM Automation (runbook), and OpsItem (tracking) forms an automated response pipeline. However, the scope of auto-remediation must be decided carefully - automatically blocking even intended temporary access can disrupt operations, so the mature pattern is to auto-remediate only clear high-risk violations and leave ambiguous items at alerts.
+Explanation: The two checks tell you where the ceiling is. The volume is not being exceeded, but the application is driving more IOPS than the instance can deliver. Raising volume IOPS would only increase cost. st1 is a throughput-oriented HDD type, and fast snapshot restore addresses initialization of new volumes.
 
 ---
 
-**Question 4.** Due to a traffic surge, Auto Scaling tried to add instances but hit the vCPU limit and scale-out failed. How do you prevent this in advance?
+**Question 3.** An operator grew a root volume from 50 GiB to 200 GiB with `modify-volume`, the modification completed, but `df` on the Linux instance still reports 50 GiB. What is missing?
 
-A) Get an alert at 80% with Trusted Advisor Service Limits and request an increase in advance with Service Quotas (approval takes time)
+A) Extending the partition and the file system inside the operating system
 
-B) Limits increase automatically, so just wait
+B) Stopping and starting the instance so that EBS can attach the new capacity
 
-C) Switch to Spot
+C) Creating a snapshot and a new volume
 
-D) Make the instances larger
+D) Waiting 24 hours for the change to apply
 
 **Answer: A**
 
-Explanation: Service limits don't increase automatically - they require a manual request + AWS approval and take time. So requesting after hitting 100% is already too late. Trusted Advisor's Service Limits check gives an early warning at 80%, so at that point you should request an increase in advance via the Service Quotas console or a Support case to secure headroom before hitting the limit. Some quotas can also be alarmed through the CloudWatch `AWS/Usage` namespace.
+Explanation: Elastic Volumes changes the block device, not the partition table or file system on it. After the size change takes effect, the operator has to extend the partition and then the file system. No stop/start or new volume is required.
 
 ---
 
-**Question 5.** AWS has notified you that the physical host running your EC2 instance is scheduled for retirement (replacement), and you want to migrate in advance. Which service is right?
+**Question 4.** A nightly scale-out launches instances from an AMI, and for the first several minutes each new instance has very slow disk reads. Which option makes the volumes deliver full performance as soon as they are created?
 
-A) Inspector
+A) Increase the gp3 throughput on the running instances after launch
 
-B) Trusted Advisor
+B) Enable S3 Transfer Acceleration on the snapshot
 
-C) CloudTrail
+C) Enable fast snapshot restore for the AMI's snapshots in the Availability Zones used
 
-D) AWS Personal Health Dashboard (PHD) + EventBridge
+D) Turn on EBS Multi-Attach
+
+**Answer: C**
+
+Explanation: Volumes created from snapshots load blocks from S3 on first access. With fast snapshot restore enabled for a snapshot in an AZ, volumes created there are fully initialized at creation. More provisioned throughput does not remove the initialization penalty, and Transfer Acceleration applies to S3 buckets you own, not EBS snapshots.
+
+---
+
+**Question 5.** A new analytics job suddenly sends a very high rate of GET requests to keys under a single prefix that had little traffic before, and some requests return 503 Slow Down. What is the most appropriate response?
+
+A) Delete and recreate the bucket so that S3 assigns new partitions
+
+B) Enable S3 Transfer Acceleration to raise the request limit of the bucket
+
+C) Change the storage class of the objects to S3 Standard-IA to spread the read load
+
+D) Retry with exponential backoff and spread requests across more prefixes
 
 **Answer: D**
 
-Explanation: Trusted Advisor looks at "problems with my account's settings," but "what is happening on the AWS side" (host retirement, EBS performance degradation, RDS maintenance) is covered by AWS Health Dashboard, and within it the Personal Health Dashboard (PHD), which filters only the events that actually affect my account. If you receive PHD events via EventBridge and automate the advance migration, you can move instances without downtime before retirement.
+Explanation: S3 scales per partitioned prefix, and scaling is gradual, so 503s can appear while it catches up. Backoff and retry handles the transient, and distributing keys across prefixes lets S3 partition them in parallel. Transfer Acceleration addresses network distance, not request rate, and storage class has no effect on request limits.
 
 ---
 
-**Question 6.** The company's cost hasn't exceeded any fixed budget threshold, but data transfer cost suddenly jumped to 3 times its usual pattern. How do you automatically detect such pattern-based anomalies?
+**Question 6.** Users in several continents upload multi-gigabyte files directly to one S3 bucket in us-east-1, and uploads are slow and often restart from the beginning. Which combination helps most?
 
-A) Cost Anomaly Detection - learns the usual pattern with ML and statistically detects outliers (spikes)
+A) A CloudFront cache policy with a longer TTL and versioned object names
 
-B) AWS Budgets (fixed-threshold based)
+B) S3 Transfer Acceleration together with multipart upload
 
-C) CloudWatch Alarm
+C) S3 Cross-Region Replication to buckets near each user
 
-D) Trusted Advisor Cost
+D) S3 Intelligent-Tiering with a lifecycle rule for incomplete uploads
 
-**Answer: A**
+**Answer: B**
 
-Explanation: Budgets is rule-based, alerting when a fixed threshold like "monthly $5,000" is exceeded, so it can't catch a sudden spike within the threshold. Cost Anomaly Detection learns the account's cost patterns with ML and statistically detects outliers relative to the usual, so it catches spikes that are "different from usual" even without exceeding a fixed threshold. The two are complementary. However, Anomaly Detection is detection and alerting, not blocking - it cannot prevent the cost from being incurred.
+Explanation: Transfer Acceleration takes uploads into the AWS network at a nearby edge location, and multipart upload sends parts in parallel and retries only the failed ones. Caching TTLs help downloads, not uploads. Replication copies objects after they have arrived, so it does not speed up the upload itself.
 
 ---
 
-**Question 7.** A company wants to continuously evaluate compliance with its own standard that "all EBS volumes must be encrypted" and to track violation times and change history. What should it use instead of Trusted Advisor?
+**Question 7.** A bucket's storage cost is higher than the total size of the objects listed in it. Many large uploads are started by a flaky client and never finish. What should the operator configure?
 
-A) AWS Config + a custom Config Rule (encrypted-volumes) - custom rule definition and point-in-time configuration history tracking are possible
+A) S3 Versioning so that the unfinished parts are kept as previous versions
 
-B) Trusted Advisor Security category
+B) S3 request metrics with a filter on the upload prefix
 
-C) Cost Explorer
+C) A lifecycle rule that aborts incomplete multipart uploads after a set number of days
 
-D) Compute Optimizer
+D) A bucket policy that denies the `s3:PutObject` action
 
-**Answer: A**
+**Answer: C**
 
-Explanation: Trusted Advisor provides only the ruleset fixed by AWS, so you can't define "our company's own custom rules," and it doesn't track the point-in-time change history of configuration. Custom rule evaluation and change history are AWS Config's unique territory - evaluate continuously with a managed/custom Config Rule such as `encrypted-volumes`, and use the configuration timeline to track when and who put a resource into a violating state. "Do I need to define the rules?" is the question that separates Config from Trusted Advisor.
+Explanation: Parts of incomplete multipart uploads are stored and billed but do not appear as objects. A lifecycle rule with `AbortIncompleteMultipartUpload` removes them automatically. Versioning would retain more data, metrics only observe, and denying uploads breaks the application.
 
 ---
 
 ## 📌 Today's Summary
 
-1. Trusted Advisor's six categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence) move the Well-Architected pillars into an automated check linter - Compliance is not here and is the territory of Config and Audit Manager
-2. The full 500+ checks are the paid added value of Business Support+ and above, while free sees only the core security and limit checks that would harm the platform if left alone
-3. Connect EventBridge (source: aws.trustedadvisor) to SNS, Lambda, SSM, and OpsItem to build an automated response pipeline, and be careful with the scope of auto-remediation
-4. For Service Limits the 80% early warning is the key - limits don't increase automatically and need a manual request and approval
-5. Health Dashboard (PHD) is AWS-side events, Cost Anomaly Detection is ML cost anomaly detection - both are detection and alerts, not blocking
+1. IOPS limits small random I/O, throughput limits large sequential I/O; a volume and its instance each have their own ceiling
+2. `VolumeQueueLength` and latency show pressure; `Volume...ExceededCheck` versus `InstanceEBS...ExceededCheck` shows which ceiling; `BurstBalance` explains gp2 slowdowns
+3. Elastic Volumes changes type, size and performance online (four times per 24 hours, size only increases, extend the file system afterwards); FSR or a provisioned initialization rate removes the snapshot first-read penalty
+4. S3 scales per partitioned prefix; handle 503 with backoff and spread keys, use multipart and byte-range for large objects
+5. Transfer Acceleration shortens the long path to the bucket, CloudFront avoids the trip entirely, and a lifecycle rule cleans up abandoned multipart parts

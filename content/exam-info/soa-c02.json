@@ -1,7 +1,6 @@
 {
-  "retired": {"lastExamDate":"2025-09-29","successor":"SOA-C03","note":{"ko":"AWS 안내에 따르면 SOA-C03 한국어 시험은 2026년 11월 19일 이후 종료되었습니다. 접수 전에 응시 가능한 언어를 확인하세요.","en":"AWS states that the Korean and Simplified Chinese versions of SOA-C03 are retired after November 19, 2026."},"sources":["https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-revisions.html","https://aws.amazon.com/certification/certified-cloudops-engineer-associate/"],"checkedAt":"2026-12-08"},
-  "examCode": "SOA-C02",
-  "fullName": "AWS Certified SysOps Administrator – Associate",
+  "examCode": "SOA-C03",
+  "fullName": "AWS Certified CloudOps Engineer – Associate",
   "level": "associate",
   "questionCount": 65,
   "durationMin": 130,
@@ -9,26 +8,43 @@
   "scoreMax": 1000,
   "costUsd": 150,
   "validityYears": 3,
-  "languages": ["영어", "한국어", "일본어", "중국어(간체)"],
-  "prerequisites": "AWS 배포·관리·네트워킹·보안 운영 경험 1년 이상 권장",
-  "format": "객관식 또는 복수응답형 65문항 (실습 랩 폐지)",
-  "domains": [
-    { "name": "모니터링·로깅·교정", "weight": 20 },
-    { "name": "배포·프로비저닝·자동화", "weight": 18 },
-    { "name": "네트워킹 및 콘텐츠 전송", "weight": 18 },
-    { "name": "안정성 및 비즈니스 연속성", "weight": 16 },
-    { "name": "보안 및 규정 준수", "weight": 16 },
-    { "name": "비용 및 성능 최적화", "weight": 12 }
+  "languages": [
+    "영어",
+    "일본어"
   ],
-  "officialUrl": "https://aws.amazon.com/certification/certified-sysops-admin-associate/",
+  "prerequisites": "AWS 배포·관리·트러블슈팅·네트워킹·보안 경험 1년과 시스템 관리자 등 운영 직무 경험 1년 이상 권장",
+  "format": "객관식 또는 복수응답형 65문항(채점 50 + 비채점 15)",
+  "domains": [
+    {
+      "name": "모니터링·로깅·분석·교정·성능 최적화",
+      "weight": 22
+    },
+    {
+      "name": "안정성 및 비즈니스 연속성",
+      "weight": 22
+    },
+    {
+      "name": "배포·프로비저닝·자동화",
+      "weight": 22
+    },
+    {
+      "name": "보안 및 규정 준수",
+      "weight": 16
+    },
+    {
+      "name": "네트워킹 및 콘텐츠 전송",
+      "weight": 18
+    }
+  ],
+  "officialUrl": "https://aws.amazon.com/certification/certified-cloudops-engineer-associate/",
   "registerUrl": "https://www.aws.training/certification",
   "difficulty": "중급 · 관련 실무 1~2년 권장",
-  "source": "https://aws.amazon.com/certification/certified-sysops-admin-associate/",
-  "syncedAt": "2026-07-30",
+  "source": "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.html",
+  "syncedAt": "2026-12-14",
   "faq": [
     {
-      "q": "SOA-C02 시험은 몇 문항이고 시험 시간은 얼마나 되나요?",
-      "a": "SOA-C02은 총 65문항이며, 시험 시간은 130분입니다. 문항은 객관식과 복수응답형으로 출제됩니다."
+      "q": "SOA-C03 시험은 몇 문항이고 시험 시간은 얼마나 되나요?",
+      "a": "SOA-C03은 총 65문항이며, 시험 시간은 130분입니다. 문항은 객관식과 복수응답형으로 출제됩니다."
     },
     {
       "q": "합격 점수는 몇 점인가요?",
@@ -44,7 +60,52 @@
     },
     {
       "q": "한국어로 응시할 수 있나요?",
-      "a": "네, 한국어를 포함해 총 4개 언어로 제공됩니다. 시험 등록 시 언어를 선택할 수 있습니다."
+      "a": "아니요. SOA-C03은 영어와 일본어로 응시할 수 있습니다. 한국어와 중국어(간체) 시험은 2026-11-19 이후 종료되었습니다."
     }
-  ]
+  ],
+  "revision": {
+    "previousCode": "SOA-C02",
+    "oldUntil": "2025-09-29",
+    "newSince": "2025-09-30",
+    "oldDomains": [
+      {
+        "name": "모니터링·로깅·교정",
+        "weight": 20
+      },
+      {
+        "name": "배포·프로비저닝·자동화",
+        "weight": 18
+      },
+      {
+        "name": "네트워킹 및 콘텐츠 전송",
+        "weight": 18
+      },
+      {
+        "name": "안정성 및 비즈니스 연속성",
+        "weight": 16
+      },
+      {
+        "name": "보안 및 규정 준수",
+        "weight": 16
+      },
+      {
+        "name": "비용 및 성능 최적화",
+        "weight": 12
+      }
+    ],
+    "changes": [
+      "자격 이름이 SysOps Administrator – Associate 에서 CloudOps Engineer – Associate 로 바뀌었습니다.",
+      "도메인이 6개에서 5개로 줄었습니다. 비용 및 성능 최적화(12%)가 없어지고, 해당 과제는 도메인 1의 Task 1.3 으로 옮겨졌습니다.",
+      "비중은 모니터링 20%에서 22%, 안정성 16%에서 22%, 배포·자동화 18%에서 22%로 늘었고, 보안 16%와 네트워킹 18%는 그대로입니다.",
+      "ECS·EKS 의 CloudWatch 에이전트, AWS CDK, 리전·서비스 선택 같은 규정 준수 적용, CloudWatch 네트워크 모니터링이 추가됐습니다.",
+      "S3 정적 웹 사이트 호스팅 구성이 빠졌고, VPN 은 보안 도메인에서 네트워킹 도메인으로 옮겨졌습니다.",
+      "이후 개정 이력에는 Amazon Bedrock, Kiro, AWS DevOps Agent, AWS Security Agent, AWS Health Dashboard 가 범위 내 서비스로, Amazon S3 Files 등이 과제 예시로 추가됐습니다. 버전 1.2(2026-10-29)의 변경표는 공개되지 않았습니다."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03-comparison.html",
+      "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-revisions.html",
+      "https://aws.amazon.com/certification/certified-cloudops-engineer-associate/"
+    ],
+    "checkedAt": "2026-12-14"
+  }
 }

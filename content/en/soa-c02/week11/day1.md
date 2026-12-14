@@ -101,15 +101,45 @@ The design problem of gp2 is that **IOPS are tied to volume size**. gp2 gives 3 
 
 The best part is that the conversion is **non-disruptive**. If you change the volume type to gp3 with the `modify-volume` API, it changes online without stopping the instance (a background migration runs internally, and IOPS may drop slightly for a while during the change). No snapshot or recreation is needed. So in an "account with hundreds of gp2 volumes," converting to gp3 is a typical quick win that cuts the bill immediately with no downtime.
 
-The reason gp3 can separate size from IOPS is that EBS's internal architecture changed. In the gp2 days, EBS performance was effectively a simple model proportional to the capacity of the backend storage media. gp3 redesigned the backend to provision performance as a dimension separate from capacity, so users can specify three values independently, such as "capacity 100 GB, IOPS 16,000, throughput 1,000 MB/s." This is taken even further in high-performance families such as io2 Block Express, which is based on NVMe over Fabrics and provides hundreds of thousands of IOPS and sub-millisecond latency on a single volume. From a Right Sizing perspective, the philosophy of gp3 is "do not buy performance bundled with capacity; buy exactly the performance you need."
+The reason gp3 can separate size from IOPS is that EBS's internal architecture changed. In the gp2 days, EBS performance was effectively a simple model proportional to the capacity of the backend storage media. gp3 redesigned the backend to provision performance as a dimension separate from capacity, so users can specify three values independently, such as "capacity 200 GiB, IOPS 16,000, throughput 1,000 MiB/s." The current gp3 maximums are **80,000 IOPS and 2,000 MiB/s**, reached only with enough volume size and IOPS (at most 500 IOPS per GiB and 0.25 MiB/s per IOPS; lower limits apply on Outposts). This is taken even further in high-performance families such as io2 Block Express, which is based on NVMe over Fabrics and provides hundreds of thousands of IOPS and sub-millisecond latency on a single volume. From a Right Sizing perspective, the philosophy of gp3 is "do not buy performance bundled with capacity; buy exactly the performance you need."
+
+## Where Instances Sit: Placement Groups
+
+Right sizing picks the instance. A **placement group** influences where instances are placed relative to each other.
+
+| Strategy | Placement | Scope and limit | Fits |
+|------|------|------|------|
+| **Cluster** | Packed close together for low latency and high throughput | One Availability Zone | HPC, tightly coupled nodes |
+| **Partition** | Groups of instances that do not share racks between partitions | Up to 7 partitions per AZ; can span AZs | HDFS, HBase, Cassandra |
+| **Spread** | Each instance on distinct hardware | Up to 7 running instances per AZ per group; can span AZs | A few critical instances that must not fail together |
+
+In a cluster placement group a single flow can reach up to **10 Gbps**, against 5 Gbps otherwise. Launch all instances in **one request** with the same instance type. If you get an insufficient capacity error when adding instances, **stop and start all** instances in the group and try again.
+
+## Network Performance: ENA and EFA
+
+- **ENA (Elastic Network Adapter)** provides enhanced networking: higher bandwidth, higher packet rates and lower latency on supported instances. The AMI needs the ENA driver and the instance needs ENA support enabled.
+- **EFA (Elastic Fabric Adapter)** is for **HPC and machine learning** that communicate between nodes with MPI or NCCL. It adds **OS-bypass** through Libfabric at no extra charge. OS-bypass traffic **cannot cross Availability Zones or VPCs**, so pair it with a cluster placement group. Ordinary IP traffic still uses ENA.
+
+## Cost in One Page
+
+SOA-C03 no longer treats cost and billing analysis as a task, but the services still appear in scenarios. Know which one answers which question.
+
+| Question | Service |
+|------|------|
+| Where did the money go, by service or tag? | **Cost Explorer** (activate cost allocation tags first) |
+| Tell me before or when spend crosses a threshold | **AWS Budgets** |
+| Line-item detail for analysis | **Cost and Usage Report** (delivered to S3) |
+| Spot unusual spend without setting thresholds | **Cost Anomaly Detection** |
+| Commit to steady usage for a discount | **Savings Plans** or **Reserved Instances** |
+| Cheap capacity for interruptible work | **Spot Instances** (two-minute interruption notice) |
 
 ## Wrapping Up
 
-The starting point of cost optimization is almost always Right Sizing: before going to commitment discounts (Day 4), first check whether the vessel size is right to begin with. Applying a discount to the wrong size amounts to committing to the wrong cost for 3 years.
+The starting point of cost optimization is almost always Right Sizing: before going to commitment discounts, first check whether the vessel size is right to begin with. Applying a discount to the wrong size amounts to committing to the wrong cost for 3 years.
 
-Here are the five things for operators to remember. (1) Compute Optimizer analyzes the percentile distribution of 14 days of metrics with ML to judge Over/Under/Optimized. (2) Memory metrics are not in the standard set, so you must install the **CloudWatch Agent** to get an accurate recommendation; without it, memory-bound workloads are misjudged. (3) The family letter determines the CPU:memory ratio and accelerators: M (balanced), C (CPU), R (memory), I (IO), G/P (GPU). You must choose a family that is rich in the bottleneck resource. (4) Graviton (`g`) is ARM-based and about 20% cheaper, and containers and interpreted languages are mostly compatible. (5) The T family is a CPU credit trade model: it is unsuitable for steady production load, and when credits run out it is tied to the baseline. For EBS, the non-disruptive gp2→gp3 conversion is a nearly free optimization.
+Here are the seven things for operators to remember. (1) Compute Optimizer analyzes the percentile distribution of 14 days of metrics with ML to judge Over/Under/Optimized. (2) Memory metrics are not in the standard set, so you must install the **CloudWatch Agent** to get an accurate recommendation; without it, memory-bound workloads are misjudged. (3) The family letter determines the CPU:memory ratio and accelerators: M (balanced), C (CPU), R (memory), I (IO), G/P (GPU). You must choose a family that is rich in the bottleneck resource. (4) Graviton (`g`) is ARM-based and about 20% cheaper, and containers and interpreted languages are mostly compatible. (5) The T family is a CPU credit trade model: it is unsuitable for steady production load, and when credits run out it is tied to the baseline. For EBS, the non-disruptive gp2→gp3 conversion is a nearly free optimization. (6) Cluster placement for low latency, partition for large distributed systems, spread for a few critical instances. (7) ENA is general enhanced networking; EFA is for HPC and ML node-to-node communication.
 
-In the next article, going beyond per-resource recommendations, we cover the structure of **Trusted Advisor**, which automatically checks an entire account across six categories (cost, performance, security, fault tolerance, service limits, and operational excellence), and the differences in access by Support plan.
+In the next article we move from sizing to **performance troubleshooting**, starting with EBS and S3.
 
 ---
 
@@ -123,7 +153,7 @@ B) Redis cannot be downsized
 
 C) 14 days is too short an analysis period
 
-D) EC2 standard metrics have no memory utilization, so without the CloudWatch Agent it recommends from CPU and network alone without knowing memory, and can misjudge a memory-bound workload
+D) Memory is not measured without the CloudWatch Agent
 
 **Answer: D**
 
@@ -151,21 +181,21 @@ Explanation: Choosing a family is about matching the abundant resource to the bo
 
 A) Increase the instance size by one step
 
-B) Switch to Graviton-based instances (for example, c6g/c7g) - ARM-based and about 20% cheaper, and interpreted/runtime languages such as Node mostly work without recompiling
+B) Rewrite everything in Lambda
 
 C) Switch all instances to Spot
 
-D) Rewrite everything in Lambda
+D) Switch to Graviton-based instances (for example, c6g/c7g) - ARM-based and about 20% cheaper, and interpreted/runtime languages such as Node mostly work without recompiling
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Graviton is an ARM processor AWS designed itself, about 20% cheaper than comparable x86 with higher price-performance. The price is architecture compatibility, but for runtime/interpreted languages such as Node, Java, Python, Go, and .NET, the runtime absorbs the ARM difference, so most work without recompiling. The practical pattern is to build and test with an ARM AMI in staging and then switch to production. Increasing size (A) raises cost, a full switch to Spot (C) presupposes statelessness and tolerance to reclamation, and a Lambda rewrite (D) contradicts the requirement to minimize code changes.
+Explanation: Graviton is an ARM processor AWS designed itself, about 20% cheaper than comparable x86 with higher price-performance. The price is architecture compatibility, but for runtime/interpreted languages such as Node, Java, Python, Go, and .NET, the runtime absorbs the ARM difference, so most work without recompiling. The practical pattern is to build and test with an ARM AMI in staging and then switch to production. Increasing size (A) raises cost, a full switch to Spot (C) presupposes statelessness and tolerance to reclamation, and a Lambda rewrite (B) contradicts the requirement to minimize code changes.
 
 ---
 
 **Question 4.** An API server running on a t3.medium slows sharply every afternoon and the CPU graph is flattened as if it hit a 20% ceiling. There is no AWS outage. What is the cause and the correct fix?
 
-A) Tied to the baseline (20%) by CPU credit exhaustion - since it is steady production load, changing to the M/C family is the standard
+A) CPU credits ran out; move to an M or C family
 
 B) Insufficient network bandwidth - change to an instance with a larger network option
 
@@ -183,7 +213,7 @@ Explanation: The T family is a burstable model: to use more than the baseline (2
 
 A) Take snapshots of all volumes and restore them to smaller volumes
 
-B) Convert gp2 → gp3 non-disruptively with `modify-volume` - about 20% cheaper per GB and a guaranteed baseline of 3,000 IOPS and 125 MB/s regardless of size
+B) Convert gp2 to gp3 online with `modify-volume`
 
 C) Change the volumes to io2
 
@@ -195,35 +225,29 @@ Explanation: gp3 is about 20% cheaper per GB than gp2 and guarantees IOPS and th
 
 ---
 
-**Question 6.** Compute Optimizer judged an instance as "Optimized," but traffic is scheduled to rise 5x next month because of a large promotion. How should this recommendation be handled?
+**Question 6.** A tightly coupled simulation runs MPI across 32 EC2 instances. Node-to-node latency is the bottleneck. What should the operator configure?
 
-A) Compute Optimizer recommendations are always accurate, so trust them as they are
+A) A spread placement group across three Availability Zones with ENA enabled
+B) A partition placement group with a larger gp3 volume on each node
+C) EFA instances in a cluster placement group
+D) An Application Load Balancer in front of the nodes with cross-zone load balancing
 
-B) Compute Optimizer sees only the past 14 days of data and does not know about future load growth, so the recommendation must be adjusted to account for the planned traffic surge
+**Answer: C**
 
-C) Ignore the recommendation and terminate the instance
-
-D) Reduce 14 days to 1 day and re-analyze
-
-**Answer: B**
-
-Explanation: Compute Optimizer's recommendation is a backward-looking analysis based on the measured metrics of the last 14 days. Information such as future traffic changes, features about to launch, and scheduled promotions is not in the input. Therefore an "Optimized" judgment is based only on the current workload shape, and if 5x traffic is scheduled, the operator must reflect that fact and secure more headroom. The tool's recommendation is an input to the decision, not the final answer. Re-analyzing over 1 day (D) would actually be swayed by incidental fluctuation and be less accurate.
+Explanation: MPI workloads benefit from EFA's OS-bypass path, which does not cross Availability Zones, and a cluster placement group keeps the instances close together. A spread group separates instances and is limited to 7 per AZ. A partition group is for isolating failures, and disk size does not reduce network latency. A load balancer adds a hop and does not serve node-to-node communication.
 
 ---
 
-**Question 7.** If you pool 100 independent services into a large shared instance pool (Auto Scaling Group), you can safely run at a higher average utilization than if you isolated each service on its own instance. What is the theoretical basis?
+**Question 7.** Three instances run the members of a small quorum-based cluster in one Availability Zone. A single hardware failure must not take down more than one of them. Which placement strategy should be used?
 
-A) Statistical multiplexing - the more independent workloads, the lower the probability of a simultaneous overall peak (law of large numbers), so the overall peak is smaller than the sum of the individual peaks
+A) A cluster placement group
+B) No placement group, with all three on one Dedicated Host
+C) A spread placement group
+D) A single partition of a partition placement group
 
-B) AWS automatically gives a discount when the pool is large
+**Answer: C**
 
-C) Larger instances are always faster
-
-D) Auto Scaling ignores utilization
-
-**Answer: A**
-
-Explanation: The core of statistical multiplexing is that the more independent workloads you pool, the more sharply the probability that they peak at the same time falls (law of large numbers). If 100 services each peak at different times, the chance that all peak at once is nearly zero, so the whole pool can accommodate everyone with far less capacity than the simple sum of the individual peaks. That is why a large shared pool is safe even at a high average utilization. Conversely, isolating each one alone forces each to be sized for its own peak, so utilization is bound to be low. This is the fundamental principle by which the cloud gains efficiency through resource pooling.
+Explanation: A spread placement group puts each instance on distinct hardware, which is meant for a small number of critical instances (up to 7 per AZ per group). A cluster group packs instances close together and raises correlated failure risk. One Dedicated Host is a single physical server. Instances in the same partition can share racks. To survive the loss of the Availability Zone as well, spread the members across AZs.
 
 ---
 
@@ -234,3 +258,5 @@ Explanation: The core of statistical multiplexing is that the more independent w
 3. Family letter = CPU:memory ratio + accelerators. M (balanced), C (CPU), R (memory), I (IO), G/P (GPU). Choose a family rich in the bottleneck resource
 4. Graviton (`g`) is AWS's own ARM chip, about 20% cheaper, and containers and runtime languages are mostly compatible. The T family is a CPU credit trade model, unsuitable for steady load
 5. For EBS, the non-disruptive gp2→gp3 conversion is a typical quick win: a 20% per-GB saving + better performance
+6. Placement groups: cluster (low latency, one AZ), partition (up to 7 partitions per AZ), spread (up to 7 instances per AZ on distinct hardware)
+7. ENA for general enhanced networking, EFA for HPC and ML; for cost, know which service answers which question

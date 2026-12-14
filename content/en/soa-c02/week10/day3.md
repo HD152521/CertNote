@@ -93,11 +93,41 @@ Serverless like Lambda meeting RDS triggers unique problem. Lambda's concurrent 
 
 > ⚠️ **Trap**: "Solve Connection Storm by upsizing DB instance" scores wrong. Bigger instance raises max connections but Lambda scale far outpaces, not root fix and costs more. Plus per-request connection setup overhead is independent of instance size. Answer is **pool and reuse** connections with RDS Proxy. Exam question "Lambda simultaneous thousands call RDS → connection limit exceed" almost always answers RDS Proxy.
 
+## Aurora Serverless v2: Compute That Follows the Load
+
+A provisioned Aurora instance has a fixed size. **Aurora Serverless v2** (AWS documentation now calls it Aurora serverless) scales each instance's capacity up and down in **Aurora capacity units (ACUs)**, where 1 ACU is about 2 GiB of memory with matching CPU and networking.
+
+- You set a **minimum and maximum ACU** per cluster. Capacity moves in steps as small as 0.5 ACU without dropping connections, and you pay for the ACUs used over time.
+- On recent engine versions a **minimum of 0 ACU** enables auto-pause when there are no connections.
+- A cluster can **mix** provisioned and serverless instances. Readers in promotion tiers 0 and 1 scale with the writer so they are ready for failover; tiers 2 to 15 scale independently.
+- Watch `ServerlessDatabaseCapacity` and `ACUUtilization`. A utilization stuck near 100% means the maximum ACU is too low.
+
+It fits spiky or unpredictable workloads such as development environments and infrequent batch traffic. A steady, predictable load is usually better served by provisioned instances.
+
+## DynamoDB Capacity Modes and Auto Scaling
+
+DynamoDB replicates across Availability Zones for you, so the operator's main lever is **capacity**.
+
+| | On-demand | Provisioned |
+|---|---|---|
+| You specify | Nothing (optional maximum throughput) | Read and write capacity units |
+| Billing | Per request | For provisioned capacity, used or not |
+| Fits | New, spiky or unknown traffic | Steady, predictable traffic |
+
+On-demand is the default and AWS's recommendation for most workloads. You can switch from provisioned to on-demand up to **4 times in a 24-hour window**, and back to provisioned at any time.
+
+In provisioned mode, **auto scaling** uses Application Auto Scaling with **target tracking**: you set minimum, maximum and a target utilization (20% to 90%, 70% by default in the console). Its limits matter operationally.
+
+- It reacts after consumption exceeds the target for consecutive minutes, and the update takes a few more. A sudden spike can cause **throttling** (`ProvisionedThroughputExceededException`); only burst capacity covers very short peaks.
+- Scale-in is deliberately slower, after 15 consecutive data points below target.
+- **Global secondary indexes have their own capacity.** Enable auto scaling on them too, because a throttled GSI also throttles writes to the base table.
+- For a known event, raise the minimum ahead of time with **scheduled scaling**.
+
 ## Wrapping Up
 
 All RDS availability tools diverge along one axis: sync vs async. Multi-AZ gets RPO=0 availability via sync replication at cost of same-region-only and Standby read-unable. Read Replica gets fast read scale and Cross-Region DR via async at cost of replication lag. Aurora pushes replication to storage layer, easing both tradeoffs; Global Database does region DR in 1 minute.
 
-Five key takeaways for operators: ① Multi-AZ = HA (sync, RPO 0, same region, Standby no-read, auto failover). ② Read Replica = read scale (async, separate endpoint, Cross-Region yes, promote for DR). ③ Region DR = Cross-Region RR or Aurora Global DB (RPO seconds, RTO minutes). ④ Aurora splits compute/storage + 6-way/3AZ quorum; Reader shares storage so lag small. ⑤ Lambda + RDS needs RDS Proxy to stop Connection Storm—upsizing is wrong.
+Seven key takeaways for operators: ① Multi-AZ = HA (sync, RPO 0, same region, Standby no-read, auto failover). ② Read Replica = read scale (async, separate endpoint, Cross-Region yes, promote for DR). ③ Region DR = Cross-Region RR or Aurora Global DB (RPO seconds, RTO minutes). ④ Aurora splits compute/storage + 6-way/3AZ quorum; Reader shares storage so lag small. ⑤ Lambda + RDS needs RDS Proxy to stop Connection Storm—upsizing is wrong. ⑥ Spiky relational load = Aurora Serverless v2 with a min/max ACU range. ⑦ DynamoDB: on-demand for unpredictable traffic; provisioned with auto scaling (table and GSIs) for steady traffic.
 
 In the next article, we'll transcend databases, exploring S3 Replication, Storage Gateway, and Elastic Disaster Recovery that replicate/failover files, objects, and on-premises workloads across regions and to AWS.
 
@@ -107,7 +137,7 @@ In the next article, we'll transcend databases, exploring S3 Replication, Storag
 
 **Question 1.** The goal is "automatic recovery from a single-AZ failure with no data loss." Which RDS feature is correct?
 
-A) Add a Read Replica
+A) Add a Read Replica in another Availability Zone and point the application at it manually whenever the primary instance fails
 B) Multi-AZ: synchronous replication to a Standby in another AZ, automatic failover (60 to 120 seconds), RPO 0
 C) Create manual snapshots periodically
 D) Cross-Region Read Replica
@@ -118,35 +148,35 @@ Explanation: Multi-AZ synchronously replicates every commit to a Standby in a di
 
 ---
 
-**Question 2.** Read load (analytics and reports) on a production DB is surging. How can you distribute reads cost-effectively?
+**Question 2.** A DynamoDB table in provisioned mode has auto scaling enabled. Writes are throttled during peaks even though the table's write capacity is well below its maximum. The table has one global secondary index, which has a small fixed write capacity. What should the operator do?
 
-A) Increase the DB instance size
-B) Add Read Replicas and distribute read traffic through a separate endpoint
-C) Enable Multi-AZ
-D) Take manual snapshots more often
+A) Increase the Lambda function timeout of the clients writing to the table
+B) Add a read replica of the table in the same Region
+C) Turn on DynamoDB Streams so that writes are buffered
+D) Enable auto scaling on the index as well
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A Read Replica creates a read-only copy through asynchronous replication and exposes it through a separate endpoint, making it the right tool for distributing read load. The Standby of Multi-AZ (C) cannot even receive reads from clients, so it does nothing for read distribution. Increasing the instance size (A) is expensive and does not separate reads from writes. Read Replicas suit reads that can tolerate slight replication lag, such as analytics and reports.
+Explanation: A GSI has its own provisioned capacity. When index writes cannot keep up, writes to the base table are throttled too, so the index needs its own auto scaling or enough capacity. A does not add capacity. B is not a DynamoDB feature. C records changes after they are written and does not buffer incoming writes.
 
 ---
 
-**Question 3.** Even with Multi-AZ enabled, the DB went down along with a full us-east-1 Region outage. What is needed to survive a Region-level failure?
+**Question 3.** A reporting application uses Aurora MySQL. It is idle most of the day and has short, unpredictable bursts of heavy queries. The team wants to stop paying for a large instance around the clock without changing the application. What should they choose?
 
-A) Manual Snapshot
-B) Apply Multi-AZ twice
-C) Keep a copy in another Region using a Cross-Region Read Replica or Aurora Global Database, and promote it during an outage
-D) A larger instance type
+A) Aurora Serverless v2 with a min and max ACU range
+B) A larger provisioned instance with Multi-AZ so that bursts never queue
+C) Aurora Global Database with a secondary Region for reports
+D) DynamoDB on-demand mode in place of the Aurora cluster
 
-**Answer: C**
+**Answer: A**
 
-Explanation: Multi-AZ survives only AZ failures within the same Region; because replication is synchronous, latency would grow across Regions, so it is kept within one Region. To prepare for a full Region outage, you keep an asynchronously replicated copy in another Region (a Cross-Region Read Replica) or an Aurora Global Database, and promote the Secondary when the Primary Region fails. Aurora Global DB provides the fastest Region-level DR, with RPO of seconds and RTO of minutes.
+Explanation: Aurora Serverless v2 scales capacity with demand between the configured limits and bills for the ACUs used, which suits intermittent load without changing how the application connects. B keeps paying for peak size. C adds a Region and cost and does not address variable compute. D changes the data model and requires rewriting the application.
 
 ---
 
 **Question 4.** You need to serve fast reads from Regions close to global users (Asia, US, Europe) and also need Region-level DR. Which tool is most suitable?
 
-A) Aurora Global Database: 1 Primary plus up to 10 Secondary Regions, storage-layer replication, RPO of seconds and RTO of minutes
+A) Aurora Global Database
 B) RDS Multi-AZ
 C) Multiple Read Replicas in a single Region
 D) DynamoDB Multi-AZ
@@ -159,12 +189,12 @@ Explanation: Aurora Global Database replicates changes from the Primary Region t
 
 **Question 5.** During traffic spikes, a Lambda function opens thousands of concurrent connections to RDS, exceeding the DB's maximum connection limit. What is the fundamental solution?
 
-A) Change the RDS instance to a larger type
-B) RDS Proxy: place a connection pool in front of the DB and reuse a small number of real connections (multiplexing)
-C) Enable Multi-AZ
+A) Change the RDS instance to a much larger instance class so that its maximum connection limit rises along with available memory
+B) Enable Multi-AZ
+C) RDS Proxy: place a connection pool in front of the DB and reuse a small number of real connections (multiplexing)
 D) Add a Read Replica
 
-**Answer: B**
+**Answer: C**
 
 Explanation: With concurrent requests, Lambda function instances can surge into the thousands and each opens a connection directly to the DB, causing a connection storm. RDS Proxy places a connection pool in front of the DB so that even with thousands of Lambda invocations, the number of real connections the DB sees is limited to the pool size and reused. Enlarging the instance (A) cannot keep up with Lambda scaling and still leaves the connection-creation overhead, so it is not a fundamental fix. For Lambda with RDS, RDS Proxy is practically essential.
 
@@ -186,11 +216,11 @@ Explanation: PITR (A) restores a base snapshot and replays logs to create a new 
 **Question 7.** A Multi-AZ setup now has an added requirement to "also distribute read load." Which RDS configuration provides both HA and read distribution in a MySQL/PostgreSQL environment?
 
 A) A regular Multi-AZ Instance alone is sufficient
-B) Multi-AZ DB Cluster: a structure of 1 Primary plus 2 Readers, where the Readers serve read traffic and failover takes 35 seconds or less
+B) Create snapshots more often
 C) Add only a Cross-Region Read Replica
-D) Create snapshots more often
+D) A Multi-AZ DB Cluster with two readable standbys
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The Standby of a regular Multi-AZ Instance (A) cannot be accessed by clients, so reads cannot be distributed. A Multi-AZ DB Cluster is a 3-node structure of 1 Primary plus 2 Readers; the two Readers serve read traffic, providing HA and read distribution together, and failover is faster at 35 seconds or less (MySQL/PostgreSQL only). You can also attach a Read Replica separately to a regular Multi-AZ, but the DB Cluster integrates this into a single configuration.
 

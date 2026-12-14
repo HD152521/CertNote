@@ -460,6 +460,30 @@ Resources:
 
 Modules register in CloudFormation Registry, then organizations deploy modules to all accounts via StackSets, and each team uses them. This realizes "Governance as Code."
 
+## Service Catalog: Self-Service Without Broad Permissions
+
+Modules and StackSets help the platform team deploy standards. **AWS Service Catalog** lets other people deploy them on their own. The platform team publishes a CloudFormation template as a **product**, groups products into a **portfolio**, and grants users, groups, or roles access to the portfolio. What a user launches becomes a **provisioned product**, which is an ordinary CloudFormation stack underneath.
+
+![Portfolio with products and constraints, where a developer launch makes the Launch Constraint Role create the stack](/diagrams/en/soa-c02-w6-service-catalog.svg)
+
+| Constraint | What it controls |
+|------|------|
+| **Launch** | The IAM role that Service Catalog assumes to launch, update, and terminate the product |
+| **Template** | Allowed parameter values, such as permitted instance types |
+| **Notification** | SNS topic that receives stack events |
+
+The **launch constraint** is the key idea. Users do not need permission to create the underlying resources, because the role does the work. Without it, users need those permissions themselves. The role must trust `servicecatalog.amazonaws.com`, have permissions for CloudFormation and every service in the template, and be able to read the template from S3.
+
+```bash
+aws servicecatalog create-constraint \
+  --portfolio-id port-abc123 \
+  --product-id prod-xyz789 \
+  --type LAUNCH \
+  --parameters '{"RoleArn":"arn:aws:iam::123456789012:role/SCLaunchRole"}'
+```
+
+When a launch fails with a permissions error, check the launch role first, then whether the user has access to the portfolio.
+
 ## Big Picture: When to Use What?
 
 ```
@@ -484,7 +508,7 @@ Q4: Want multiple teams to easily reuse pattern via standard type
 
 Q5: Want to provide standard infrastructure to developers via self-service
     └── Service Catalog (productize CFn templates)
-        ★ Catalog-based self-service (covered in Week 6 Day 4)
+        ★ Catalog-based self-service (see the Service Catalog section above)
 ```
 
 ## 📝 Practice Questions

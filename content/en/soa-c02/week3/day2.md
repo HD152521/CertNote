@@ -2,7 +2,7 @@
 
 Conference room TV shows rotating CloudWatch dashboard. Someone asks "shouldn't you understand service status glance at that screen?" Honest operator answers: "Theoretically yes, but even seeing something odd, don't know where to start." Dashboard existence ≠ dashboard meaning.
 
-Today covers CloudWatch Dashboard widget structure, JSON body, cross-account/region Observability, Dashboard Variables. Simultaneously, based on Google SRE **Golden Signals** and Netflix's **observability hierarchy**, design dashboards where "seeing screen → understanding."
+Today covers CloudWatch Dashboard widget structure, JSON body, cross-account/region Observability, Dashboard Variables. Simultaneously, based on the Google SRE **Golden Signals** and a layered observability hierarchy, design dashboards where "seeing screen → understanding."
 
 ## Observability's Three Pillars and CloudWatch's Position
 
@@ -230,11 +230,44 @@ Insert variables like `${InstanceId}` into metric Dimension values. SEARCH expre
 
 > 🔍 **Deeper context**: Variable `search` type leverages CloudWatch SEARCH function dynamically populating metric Dimension values current account/region. Pattern type makes metric name itself variable. E.g., `{AWS/EC2,InstanceId}` namespace MetricName pattern → dropdown selecting CPUUtilization/NetworkIn/DiskReadOps creates "universal EC2 dashboard." Caveat: SEARCH-based Variables dynamically fetch results, slightly longer dashboard load.
 
+## Amazon Managed Service for Prometheus and Amazon Managed Grafana
+
+Container teams often arrive with Prometheus exporters and Grafana dashboards already in place. The operational question is not "CloudWatch or Prometheus" but "who runs the Prometheus server and the Grafana server". AWS offers a managed version of each, and the two solve different halves of the problem: one **stores and queries** metrics, the other **visualizes** them.
+
+**Amazon Managed Service for Prometheus (AMP)** is a serverless, Prometheus-compatible metrics service. You query it with PromQL, data is replicated across three Availability Zones, and there are no servers or storage volumes to size. Metrics are retained for 150 days by default, and retention can be raised to 1,095 days. It works with Amazon EKS as well as self-managed Kubernetes.
+
+Metrics get into a workspace in one of two ways:
+
+- **Remote write**: a Prometheus server or an OpenTelemetry collector that you already run sends samples to the workspace endpoint. You keep operating the collector.
+- **AWS managed collector (scraper)**: an agentless scraper pulls metrics from an EKS cluster, so there is nothing to install or patch in the cluster. The cluster needs private endpoint access enabled, the scraper must be in the same Region, and the minimum scrape interval is 30 seconds.
+
+```bash
+# 1. Create a workspace
+aws amp create-workspace --alias prod-metrics
+
+# 2. Let the managed collector scrape an EKS cluster
+aws amp create-scraper \
+  --source eksConfiguration="{clusterArn=$CLUSTER_ARN,subnetIds=[$SUBNET_1,$SUBNET_2]}" \
+  --scrape-configuration configurationBlob="$BASE64_SCRAPE_CONFIG" \
+  --destination ampConfiguration="{workspaceArn=$WORKSPACE_ARN}"
+```
+
+**Amazon Managed Grafana (AMG)** runs Grafana workspaces for you. A workspace can read from CloudWatch, Amazon Managed Service for Prometheus, X-Ray, Amazon OpenSearch Service and third-party sources, so one panel can sit next to another even though the data lives in different systems. Users sign in through **IAM Identity Center or SAML 2.0**, and pricing is per active user.
+
+| Requirement | Choose |
+|-------------|--------|
+| AWS service metrics and alarms, little setup | CloudWatch metrics and Dashboards |
+| Existing PromQL queries and exporters, no Prometheus servers to run | Amazon Managed Service for Prometheus |
+| One view across several data sources, access through corporate SSO | Amazon Managed Grafana |
+| Both of the above | AMP as the store, AMG as the screen |
+
+> ⚠️ **Pitfall**: AMP is not a dashboard. It stores and answers PromQL queries, so a team that says "we enabled AMP but see no graphs" still needs Grafana (managed or self-hosted) pointed at the workspace. In the other direction, AMG stores no application metrics of its own; deleting the data source leaves empty panels.
+
 ## Automatic Dashboards and Container Insights
 
 Enabling service auto-creates default dashboard. EC2, Lambda, RDS, DynamoDB, API Gateway main targets. Auto-dashboard unmodifiable but useful "starting point." Add missing metrics, connections in custom dashboard.
 
-Container Insights = automatic dashboard for ECS/EKS. Cluster, service, Task, Pod-level CPU/memory/network auto-collected, pre-configured dashboard. Like EC2 needs CloudWatch Agent, Container Insights runs agent as DaemonSet (EKS) or sidecar (ECS).
+Container Insights = automatic dashboard for ECS/EKS. Cluster, service, Task, Pod-level CPU/memory/network auto-collected, pre-configured dashboard. On EKS the CloudWatch agent is deployed to the nodes (typically through the CloudWatch Observability add-on). On ECS, Container Insights is switched on with a cluster or account setting; an agent daemon is needed only when you also want EC2 instance-level metrics. Day 3 covers both installations.
 
 ## Dashboard Sharing and Security
 
@@ -253,7 +286,7 @@ Container Insights = automatic dashboard for ECS/EKS. Cluster, service, Task, Po
 
 50 teams each creating dashboard = $141/month dashboard cost. Negligible amount, but "dashboard governance" absent → often hundreds duplicate dashboards. CloudFormation JSON management → prevent duplication, cost tracking.
 
-> 💡 **Related theory**: Amazon "Two-Pizza Team" principle like (Jeff Bezos), dashboard similarly "one service dashboard + one operational dashboard per team" appropriate. Dashboard fatigue = Alert fatigue phenomenon. Too many dashboards → "which dashboard view" unknown. Netflix SRE: "dashboards answer questions, shouldn't just create."
+> 💡 **Related theory**: Amazon "Two-Pizza Team" principle like (Jeff Bezos), dashboard similarly "one service dashboard + one operational dashboard per team" appropriate. Dashboard fatigue = Alert fatigue phenomenon. Too many dashboards → "which dashboard view" unknown. A useful rule: build a dashboard to answer a question, not just to have one.
 
 ## Summary
 
@@ -265,12 +298,12 @@ Dashboard = "observability tool," not "resolution tool." Find issue in dashboard
 
 **Problem 1.** Company 5 AWS accounts (Dev/Stage/Prod/DR/Log). Operations wants single dashboard viewing Prod+DR EC2 CPU simultaneously. Correct sequence?
 
-A) OAM Sink in Monitoring Account → Link in Prod/DR → Monitoring Account dashboard widget accountId specified
-B) CloudFormation StackSet deploy identical dashboard each account
+A) CloudFormation StackSet that deploys an identical dashboard into every one of the five accounts, each reading its own metrics
+B) OAM Sink in Monitoring Account → Link in Prod/DR → dashboard widget specifies accountId
 C) Cross-Region auto-supported, no setup needed
 D) Each account separate dashboard, switch tabs
 
-**Answer: A**
+**Answer: B**
 
 Explanation: OAM (CloudWatch Cross-Account Observability) standard config. Sink = Monitoring Account receives; Link = Source Accounts send. Widget metric definition accountId = multiple-account metrics single widget. StackSet each-account same dashboard = still per-account login needed.
 
@@ -279,7 +312,7 @@ Explanation: OAM (CloudWatch Cross-Account Observability) standard config. Sink 
 **Problem 2.** Operations wants single dashboard dev/staging/production dropdown-switching. What feature?
 
 A) Create 3 dashboards, provide URL links
-B) Search Expression all-environment metrics single graph
+B) Search Expression that draws the metrics of every environment together in a single graph widget
 C) Dashboard Variables — Values environment resource IDs, widget variable reference
 D) CloudFormation parameters deploy environment-specific dashboards
 
@@ -291,12 +324,12 @@ Explanation: Dashboard Variables designed this purpose. Dropdown-type variable e
 
 **Problem 3.** Display 100 EC2 CPUs single graph, new instances auto-included?
 
-A) SEARCH expression: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
-B) Manually list 100 instance IDs widget
-C) Lambda daily dashboard update
-D) Use ASG metrics instead
+A) Manually list all 100 instance IDs in the widget and add each new ID by hand after launch
+B) Lambda function that rewrites the dashboard body once a day with the current instance list
+C) Graph the Auto Scaling group average CPU metric instead of the per-instance metrics
+D) SEARCH expression: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
 
-**Answer: A**
+**Answer: D**
 
 Explanation: SEARCH expression dynamically retrieves metrics matching namespace, Dimension pattern. New instance starts → CPUUtilization metric auto-published → auto-included SEARCH result. Manual listing → update per new instance. ASG metrics only group average, no per-instance tracking.
 
@@ -304,38 +337,37 @@ Explanation: SEARCH expression dynamically retrieves metrics matching namespace,
 
 **Problem 4.** Public Sharing dashboard URL external partner. Security risks?
 
-A) IAM policy auto-changes
+A) Instance IDs, traffic patterns, error messages exposed without auth
 B) Partner can terminate EC2 instances
-C) Instance IDs, traffic patterns, error messages exposed without auth
+C) IAM policy auto-changes
 D) AWS charges reach external partner
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Public Sharing = anyone with URL sees dashboard. Instance IDs, error patterns, traffic spike patterns = useful attacker info. Read-only so can't directly modify, but information exposure risk. External sharing needs SSO users or separate read-only IAM account.
 
 ---
 
-**Problem 5.** CloudFormation-manage dashboard JSON biggest advantage?
+**Problem 5.** A platform team runs several EKS clusters. Developers already write PromQL, but the team no longer wants to operate Prometheus servers, their storage, or collector agents inside the clusters. Which setup fits?
 
-A) Change history, team review (PR), environment auto-deploy, drift detection
-B) 3+ dashboards free
-C) Dashboard faster loads
-D) Cost reduced per dashboard
+A) Install a self-managed Prometheus on a larger EC2 instance and attach a bigger EBS volume for retention
+B) Amazon Managed Service for Prometheus workspace with the AWS managed collector scraping the EKS clusters
+C) Amazon Managed Grafana workspace alone, with the clusters added to it as the place where metrics are stored
+D) CloudWatch dashboard with a SEARCH expression over the AWS/EC2 namespace for the worker nodes
 
-**Answer: A**
+**Answer: B**
 
-Explanation: IaC management includes code review (PR), Git history "who when what widget added," environment (dev/prod) parameters auto-deploy identical template. Cost/speed unchanged. `AWS::CloudWatch::Dashboard` DashboardBody property JSON.
+Explanation: AMP stores the metrics and answers PromQL, and the managed collector scrapes EKS without an agent to run. Self-managed Prometheus keeps the operational work. AMG visualizes data but is not the metric store. EC2 namespace metrics do not include application metrics exposed in Prometheus format.
 
 ---
 
-**Problem 6.** Operations team 20 dashboards, don't know which view — "Dashboard Fatigue." Improve?
+**Problem 6.** Operators want one set of panels that combines CloudWatch metrics and Amazon Managed Service for Prometheus metrics. People must sign in with the corporate identity provider, and nobody wants to patch a Grafana server. What should they use?
 
-A) Redesign Executive → Service → Operational hierarchy, TV display Service level; drill-down Operational on anomaly
-B) Delete all, use CloudWatch console default only
-C) Consolidate all metrics single dashboard
-D) Reduce alarms, separate dashboard correlation
+A) A CloudWatch dashboard shared publicly by URL so that every operator can open it without an AWS account
+B) Grafana OSS on an Auto Scaling group behind an ALB, with local user accounts created for each operator
+C) The Prometheus workspace on its own, since it includes dashboards and user management for operators
+D) Amazon Managed Grafana with both data sources and IAM Identity Center or SAML sign-in
 
-**Answer: A**
+**Answer: D**
 
-Explanation: Hierarchical dashboard standard solution. Normally display Level 2 (Golden Signals per-service) on TV. Discover anomaly → drill-down Level 3 (Operational). Level 1 (business KPI) executive reports. Not viewing all 20, but "which level now" clear.
-
+Explanation: Amazon Managed Grafana reads from both CloudWatch and AMP and authenticates through IAM Identity Center or SAML 2.0, with no server to maintain. Public sharing removes authentication, self-hosted Grafana brings back patching, and AMP has no dashboard layer.

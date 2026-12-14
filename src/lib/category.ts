@@ -13,8 +13,8 @@ export const EN_CATEGORY = 'en';
 // (/aws, /linux)를 쓰고, 콘텐츠는 물리 이동 없이 content/aws-certs/ 안에 공존한다(meta.section 필터).
 export type Section = 'aws' | 'kubernetes' | 'terraform' | 'linux' | 'data' | 'claude';
 
-// 현재 콘텐츠가 존재해 라우팅 활성인 섹션. kubernetes·terraform은 콘텐츠 투입(Phase3) 시 추가.
-export const SECTIONS: readonly Section[] = ['aws', 'linux', 'data', 'claude'];
+// 현재 콘텐츠가 존재해 라우팅 활성인 섹션. terraform은 콘텐츠 투입(Phase3) 시 추가.
+export const SECTIONS: readonly Section[] = ['aws', 'linux', 'data', 'claude', 'kubernetes'];
 
 // 라우팅이 받아들이는 공개 category 세그먼트: 섹션들 + 영어판(en). Phase1에서 레거시 'aws-certs'는
 // 제외되어(next.config.ts에서 301) 더는 200으로 서빙되지 않는다. DEFAULT_CATEGORY는 여전히
@@ -25,11 +25,11 @@ export function isSection(x: string): x is Section {
   return (SECTIONS as readonly string[]).includes(x);
 }
 
-// 섹션+언어 → 콘텐츠 디렉터리명. Phase1 저리스크: aws·linux 모두 물리 이동 없이 'aws-certs' 폴더에
-// 공존한다(섹션 구분은 meta.section 필터). k8s/tf/claude는 자체 폴더(content/<section>/)로 투입.
+// 섹션+언어 → 콘텐츠 디렉터리명. aws·linux·data·kubernetes 는 'aws-certs' 폴더에 공존한다
+// (섹션 구분은 meta.section 필터). tf/claude는 자체 폴더(content/<section>/)를 쓴다.
 export function contentDirOfSection(section: Section, lang: Lang = 'ko'): string {
   if (lang === 'en') return EN_CATEGORY; // Phase3(D4)에서 섹션별 en 재편
-  if (section === 'aws' || section === 'linux' || section === 'data') return DEFAULT_CATEGORY;
+  if (section === 'aws' || section === 'linux' || section === 'data' || section === 'kubernetes') return DEFAULT_CATEGORY;
   return section;
 }
 

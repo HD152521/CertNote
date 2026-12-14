@@ -228,4 +228,4 @@ Week 10은 **백업·DR 운영** — Snapshot, AWS Backup, Multi-AZ, Cross-Regio
 - Day 4: S3 복제(CRR/SRR), Storage Gateway, Elastic Disaster Recovery
 - Day 5: Week 10 복습 + 시나리오 10문제
 
-> 💡 안정성·BCP(16%) 도메인의 핵심이다. RTO/RPO 시나리오가 빈출하며, "복구 목표 시간 vs 복구 목표 시점"의 트레이드오프가 단골 출제 포인트다.
+> 💡 안정성·비즈니스 연속성(22%) 도메인의 핵심이다. RTO/RPO 시나리오가 빈출하며, "복구 목표 시간 vs 복구 목표 시점"의 트레이드오프가 단골 출제 포인트다.

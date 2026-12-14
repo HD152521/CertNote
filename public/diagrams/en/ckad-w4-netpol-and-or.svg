@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 306" width="680" height="306" role="img" aria-labelledby="t d">
+<title id="t">OR and AND in a NetworkPolicy from list</title>
+<desc id="d">Two list items mean OR; two selectors in one item mean AND</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<defs><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="a-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="a-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker><marker id="a-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<rect class="bx" x="1" y="1" width="678" height="304" rx="8"/>
+<text class="h" x="24" y="30" text-anchor="start">OR: two list items</text>
+<rect x="24" y="46" width="300" height="142" rx="6" fill="none" stroke="#373e47"/>
+<text x="40" y="76" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">- from:</text>
+<text x="40" y="100" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">  - namespaceSelector: env=prod</text>
+<text x="40" y="124" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">  - podSelector: app=web</text>
+<text class="m" x="40" y="164" text-anchor="start" style="fill:#f0a35e">podSelector has its own dash</text>
+<text class="h" x="356" y="30" text-anchor="start">AND: one list item</text>
+<rect x="356" y="46" width="300" height="142" rx="6" fill="none" stroke="#373e47"/>
+<text x="372" y="76" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">- from:</text>
+<text x="372" y="100" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">  - namespaceSelector: env=prod</text>
+<text x="372" y="124" xml:space="preserve" style="fill:#adbac7;font:13px ui-monospace, Consolas, monospace">    podSelector: app=web</text>
+<text class="m" x="372" y="164" text-anchor="start" style="fill:#8ddb8c">podSelector has no dash</text>
+<rect x="24" y="208" width="300" height="76" rx="6" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-opacity=".6"/>
+<text class="h" x="174" y="231" text-anchor="middle">Either one is allowed</text>
+<text class="m" x="174" y="251" text-anchor="middle">all Pods in env=prod namespaces</text>
+<text class="m" x="174" y="271" text-anchor="middle">or app=web Pods in the local namespace</text>
+<rect x="356" y="208" width="300" height="76" rx="6" fill="#8ddb8c" fill-opacity="0.1" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="h" x="506" y="241" text-anchor="middle">Both must match</text>
+<text class="m" x="506" y="261" text-anchor="middle">app=web Pods in env=prod namespaces</text>
+
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 258" width="692" height="258" role="img" aria-labelledby="t d">
+<title id="t">How an API request is processed</title>
+<desc id="d">A write request passes authentication, authorization, mutating admission and validating admission before it is stored in etcd</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<defs><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="a-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="a-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker><marker id="a-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<rect class="bx" x="1" y="1" width="690" height="256" rx="8"/>
+<text class="h" x="24" y="30" text-anchor="start">Path of an API write request</text>
+<rect x="24" y="50" width="140" height="60" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="94" y="75" text-anchor="middle">Authentication</text>
+<text class="m" x="94" y="95" text-anchor="middle">who are you?</text>
+<path d="M166,80 H184" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<rect x="188" y="50" width="140" height="60" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="258" y="75" text-anchor="middle">Authorization</text>
+<text class="m" x="258" y="95" text-anchor="middle">may you?</text>
+<path d="M330,80 H348" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<rect x="352" y="50" width="140" height="60" rx="6" fill="#dcbdfb" fill-opacity="0.1" stroke="#dcbdfb" stroke-opacity=".6"/>
+<text class="h" x="422" y="75" text-anchor="middle">Mutating</text>
+<text class="m" x="422" y="95" text-anchor="middle">admission</text>
+<path d="M494,80 H512" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<rect x="516" y="50" width="140" height="60" rx="6" fill="#dcbdfb" fill-opacity="0.1" stroke="#dcbdfb" stroke-opacity=".6"/>
+<text class="h" x="586" y="75" text-anchor="middle">Validating</text>
+<text class="m" x="586" y="95" text-anchor="middle">admission</text>
+<path d="M94,110 V146" fill="none" stroke="#f47067" stroke-width="1.8" marker-end="url(#a-danger)"/>
+<text class="m" x="94" y="166" text-anchor="middle" style="fill:#f47067">401 Unauthorized</text>
+<path d="M258,110 V146" fill="none" stroke="#f47067" stroke-width="1.8" marker-end="url(#a-danger)"/>
+<text class="m" x="258" y="166" text-anchor="middle" style="fill:#f47067">403 Forbidden</text>
+<path d="M586,110 V146" fill="none" stroke="#f47067" stroke-width="1.8" marker-end="url(#a-danger)"/>
+<path d="M422,110 V146" fill="none" stroke="#f47067" stroke-width="1.8" marker-end="url(#a-danger)"/>
+<text class="m" x="504" y="166" text-anchor="middle" style="fill:#f47067">rejected by admission</text>
+<path d="M656,80 H668 V214 H442" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#a-ok)"/>
+<rect x="242" y="192" width="194" height="44" rx="6" fill="#8ddb8c" fill-opacity="0.1" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="h" x="339" y="219" text-anchor="middle">stored in etcd</text>
+
+</svg>

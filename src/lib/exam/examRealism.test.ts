@@ -80,17 +80,17 @@ const DOMAIN_MAP: Record<string, Record<string, string>> = {
     '보안 기반 및 거버넌스': '보안 기반 및 거버넌스',
   },
   'soa-c02': {
-    '모니터링·로깅·교정': '모니터링·로깅·교정',
-    '배포·프로비저닝·자동화': '배포·프로비저닝·자동화',
-    '네트워킹·콘텐츠 전송': '네트워킹 및 콘텐츠 전송',
+    '모니터링·교정·성능 최적화': '모니터링·로깅·분석·교정·성능 최적화',
     '안정성·비즈니스 연속성': '안정성 및 비즈니스 연속성',
+    '배포·프로비저닝·자동화': '배포·프로비저닝·자동화',
     '보안·규정 준수': '보안 및 규정 준수',
-    '비용·성능 최적화': '비용 및 성능 최적화',
+    '네트워킹·콘텐츠 전송': '네트워킹 및 콘텐츠 전송',
   },
 };
 
 // 리눅스마스터·SQLD 는 시험이 과목(phase) 단위라 아래에서 따로 검사한다.
-const AWS_SLUGS = getExamCertSlugs().filter((slug) => !slug.startsWith('linux-') && slug !== 'sqld');
+const K8S_SLUGS: readonly string[] = ['cka', 'ckad', 'cks'];
+const AWS_SLUGS = getExamCertSlugs().filter((slug) => !slug.startsWith('linux-') && slug !== 'sqld' && !K8S_SLUGS.includes(slug));
 
 function answerLabels(q: ExamBankQuestion): string[] {
   return q.answer.split(',').map((s) => s.trim()).filter(Boolean);
@@ -201,5 +201,33 @@ describe('모의고사 실전화 — SQLD 은행', () => {
     const counts = new Map<string, number>();
     for (const q of questions) counts.set(q.answer, (counts.get(q.answer) ?? 0) + 1);
     for (const [label, n] of counts) expect(n / questions.length, `${label} ${n}`).toBeLessThanOrEqual(MAX_SINGLE_LETTER_RATIO);
+  });
+});
+
+// CKA·CKAD·CKS: 실제 시험은 실기라 문항 수는 은행 자체 기준(객관식 50문항)이다. 도메인 문자열은 exam-info 이름 그대로다.
+const K8S_QUESTIONS = 50;
+const K8S_BANKS = getExamCertSlugs().filter((slug) => K8S_SLUGS.includes(slug));
+describe.skipIf(K8S_BANKS.length === 0)('모의고사 실전화 — Kubernetes 은행', () => {
+  test.each(K8S_BANKS)('%s — 50문항 단일 정답, 도메인 비중, 정답 분포·길이', (slug) => {
+    const questions = getExamQuestionsByCert(slug);
+    const info = getExamInfo(slug);
+    expect(info).not.toBeNull();
+    expect(questions.length).toBe(K8S_QUESTIONS);
+    expect(new Set(questions.map((q) => q.number)).size).toBe(questions.length);
+    for (const q of questions) {
+      expect(q.choices.map((c) => c.label).join(''), `#${q.number}`).toBe('ABCD');
+      expect(answerLabels(q), `#${q.number}`).toHaveLength(1);
+      expect(info!.domains.map((d) => d.name), `#${q.number}`).toContain(q.domain);
+    }
+    for (const d of info!.domains) {
+      const expected = (questions.length * (d.weight ?? 0)) / 100;
+      const actual = questions.filter((q) => q.domain === d.name).length;
+      expect(Math.abs(actual - expected), `${d.name}: ${actual} vs ${expected}`).toBeLessThanOrEqual(DOMAIN_TOLERANCE);
+    }
+    for (const label of 'ABCD') {
+      const n = questions.filter((q) => q.answer === label).length;
+      expect(n / questions.length, `${label} ${n}`).toBeLessThanOrEqual(MAX_SINGLE_LETTER_RATIO);
+    }
+    expect(questions.filter(isCorrectLongest).length / questions.length).toBeLessThanOrEqual(MAX_LONGEST_CORRECT_RATIO);
   });
 });

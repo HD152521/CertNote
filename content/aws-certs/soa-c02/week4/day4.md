@@ -1,350 +1,311 @@
-# Day 4 - Audit Manager, License Manager, Resource Explorer: 감사 자동화와 운영 가시성의 설계
+# Day 4 - ELB 상태 확인, 장애 진단, 액세스 로그: 로드 밸런서가 알고 있는 것 읽기
 
-어느 금융 스타트업이 처음 ISO 27001 인증을 받으려 한다. 외부 감사관이 요청 목록을 보내왔다. "지난 6개월간 MFA 없이 콘솔에 접근한 사례", "RDS 암호화 적용 현황 전수 조사", "IAM 정책 변경 이력 일체." 운영팀은 CloudTrail 로그를 뒤지고, Config 결과를 엑셀로 내보내고, 수동으로 스크린샷을 찍어 PDF로 정리했다. 두 명이 꼬박 3주를 썼다. 다음 해 다시 감사가 예고됐다. 또 3주를 써야 하나.
+새벽 2시에 당직 전화가 울린다. "일부 사용자에게 502가 뜹니다." 애플리케이션 팀은 배포한 것이 없다고 한다. EC2 상태 검사는 정상이고 CPU는 30%인데, 로드 밸런서는 에러를 돌려주고 있다. 어디부터 봐야 할까.
 
-이것이 AWS Audit Manager가 해결하려는 문제다. 감사(audit)는 본래 주기적으로 반복되고, 요구하는 증거의 형식은 Framework마다 달라지며, 같은 증거를 여러 Framework에서 중복으로 요청하는 경우도 많다. 수작업으로 이 과정을 처리하면 인적 오류가 생기고, 담당자가 바뀌면 맥락이 사라지며, 무엇보다 "운영하면서 감사를 병행"하는 것 자체가 인력 낭비다. Audit Manager는 이 반복 작업을 자동화하고, 언제 감사가 와도 증거를 즉시 꺼낼 수 있는 상태를 만드는 것을 목표로 설계됐다. 오늘은 Audit Manager의 내부 구조부터 시작해 License Manager의 BYOL 강제 메커니즘, Resource Explorer의 멀티 리전 인덱스 설계까지 "운영자가 실제로 쓰는" 방식으로 파고든다.
+로드 밸런서는 모든 클라이언트와 모든 대상 사이에 있다. 그래서 다른 곳에서는 알 수 없는 것을 알고 있다. 어떤 대상이 살아 있다고 판단하는지, 왜 특정 대상을 포기했는지, 에러를 자신이 만들었는지 애플리케이션의 것을 그대로 전달했는지, 요청의 각 단계에 시간이 얼마나 걸렸는지다. 오늘은 그 정보가 있는 세 곳, 대상 상태와 HTTP 에러 코드와 액세스 로그를 다룬다.
 
-## AWS Audit Manager: 증거 수집 자동화의 내부 구조
+## 대상이 정상(healthy)이 되는 과정
 
-> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
+로드 밸런서 노드는 등록된 모든 대상에 주기적으로 상태 확인 요청을 보낸다. 새 대상은 최초 상태 확인을 통과해야 트래픽을 받는다. 그 뒤에는 연속 실패하면 서비스에서 빠지고, 연속 성공하면 다시 들어온다.
 
-Audit Manager를 이해하려면 먼저 감사의 구조를 알아야 한다. 감사는 항상 두 가지를 묻는다. "규정이 존재하는가(policy)"와 "규정이 실제로 지켜지고 있는가(evidence)." Audit Manager는 후자, 즉 증거 수집을 자동화한다. 전자는 여전히 조직의 책임이다.
+**Application Load Balancer(ALB) 상태 확인 설정:**
 
-![Config, CloudTrail, Security Hub와 수동 증거가 Audit Manager의 프레임워크, 통제, 평가를 거쳐 보고서가 되는 흐름](/diagrams/soa-c02-w4-audit-manager-flow.svg)
+| 설정 | 기본값(`instance`/`ip` 대상) | 범위 |
+|------|------|------|
+| 프로토콜 | HTTP(HTTPS 가능) | HTTP, HTTPS |
+| 경로 | `/` | 유효한 URI |
+| 포트 | 트래픽 포트 | 임의 포트 |
+| 제한 시간 | 5초 | 2~120초 |
+| 간격 | 30초 | 5~300초 |
+| 정상 임계값 | 연속 성공 5회 | 2~10 |
+| 비정상 임계값 | 연속 실패 2회 | 2~10 |
+| 성공 코드(Matcher) | 200 | 200~499 |
 
-구성 요소는 네 단계 계층으로 이루어진다. **Framework**는 감사 표준 전체다. PCI-DSS Framework에는 수백 개의 개별 통제 항목이 포함된다. **Control**은 Framework 안의 단위 통제다. "콘솔 접근에 MFA가 강제되어야 한다"가 하나의 Control이다. 각 Control은 하나 이상의 **Data Source**를 가진다. Data Source는 증거를 어디서 가져올지 지정한다. AWS Config Rule 결과, CloudTrail API 호출, Security Hub Finding, AWS API 직접 호출 네 가지 유형이 있다. **Assessment**는 특정 Framework를 특정 계정·리전 범위에 적용한 실행 인스턴스다. Assessment를 활성화하면 Audit Manager가 지정된 Data Source에서 주기적으로 증거를 당겨와 각 Control에 연결한다. 증거가 쌓이면 감사관이 콘솔에서 검토하고, 최종적으로 PDF 또는 CSV로 보고서를 내보낸다.
+이 숫자가 실제로 무엇을 뜻하는지 계산해 보자. 기본값이라면 고장 난 대상은 약 2 x 30 = 60초 뒤에 제외되지만, 고친 대상이 돌아오려면 5 x 30 = 150초가 필요하다. 인스턴스는 정상인데 재시작 후 복귀가 느리다면 정상 임계값이나 간격을 줄인다.
 
-Audit Manager의 증거 수집은 "지속적 컴플라이언스(continuous compliance)" 개념을 구현한다. 연 1회 스냅샷을 찍는 대신, Assessment가 활성화된 동안 매일 증거를 수집한다. 감사 시점에 "지금 상태"가 아니라 "지난 6개월 내내 어땠는지"를 보여줄 수 있다. NIST SP 800-137 "Information Security Continuous Monitoring"이 이 접근법의 이론적 근거다.
+**Network Load Balancer(NLB)와의 차이:**
 
-자동 수집 증거(Automated Evidence)와 수동 증거(Manual Evidence)를 구분하는 것이 중요하다. Config Rule 평가 결과, CloudTrail로 기록된 API 호출, Security Hub Finding은 Audit Manager가 자동으로 가져온다. 반면 "임직원 보안 교육 완료 확인서", "재해복구 훈련 결과 보고서", "외부 벤더 계약서" 같은 종이 기반·시스템 외부 문서는 수동으로 콘솔에 업로드해야 한다. 시험에서 "Audit Manager가 자동 수집하지 못하는 것은?" 물으면 정책 문서나 인터뷰 기록이 정답이다.
+| 항목 | ALB | NLB |
+|------|------|------|
+| 상태 확인 프로토콜 | HTTP, HTTPS | TCP(기본), HTTP, HTTPS |
+| 기본 성공 코드 | 200 | 200-399(HTTP/HTTPS 확인) |
+| 기본 제한 시간 | 5초 | HTTP 6초, TCP·HTTPS 10초 |
 
-사전 제공 Framework 목록은 실제 시험에서 중요하다. AWS는 HIPAA, PCI-DSS, SOC 2, ISO 27001, NIST 800-53, NIST CSF, AWS Foundational Security Best Practices, GDPR, FedRAMP, CIS Benchmark 등을 내장 Framework로 제공한다. 커스텀 Framework를 직접 만들 수도 있다. 내장 Framework를 쓰면 각 통제 항목에 어떤 AWS 서비스 증거가 필요한지 이미 매핑이 돼 있어, Assessment를 만들고 활성화하기만 하면 증거 수집이 시작된다.
-
-Assessment 생성 시 Audit Manager는 IAM Service-Linked Role(`AWSServiceRoleForAuditManager`)을 자동으로 만든다. 이 Role이 Config, CloudTrail, Security Hub, 각종 AWS API에 Read 권한을 갖고 증거를 S3 버킷에 저장한다. 기본적으로 Audit Manager가 관리하는 S3 버킷을 사용하지만, 커스텀 S3 버킷과 KMS CMK를 지정할 수 있다. 증거 파일은 JSON 형식으로 저장되며, 각각 어느 Control에 매핑됐는지, 언제 수집됐는지, 평가 결과가 Pass인지 Fail인지를 담는다.
+TCP 확인은 포트가 연결을 받는다는 것만 증명한다. 모든 요청에 500을 돌려주는 웹 서버도 통과한다. 애플리케이션이 동작하는지 알아야 한다면 HTTP나 HTTPS 확인을 써야 한다.
 
 ```bash
-# Audit Manager Assessment 생성 (PCI-DSS)
-FRAMEWORK_ID=$(aws auditmanager list-available-prebuilt-frameworks \
-  --query 'frameworkMetadataList[?name==`PCI DSS v3.2.1`].id' \
-  --output text)
+# 대상 그룹의 상태 확인을 더 빠르게 조정
+aws elbv2 modify-target-group \
+  --target-group-arn "$TG_ARN" \
+  --health-check-path /health \
+  --health-check-interval-seconds 15 \
+  --health-check-timeout-seconds 5 \
+  --healthy-threshold-count 3 \
+  --unhealthy-threshold-count 2 \
+  --matcher HttpCode=200
 
-aws auditmanager create-assessment \
-  --name "2026-Q2-PCI-DSS-Audit" \
-  --description "2026년 2분기 PCI-DSS 외부 감사 준비" \
-  --framework-id "$FRAMEWORK_ID" \
-  --assessment-reports-destination '{
-    "destinationType": "S3",
-    "destination": "s3://company-audit-reports-bucket"
-  }' \
-  --roles '[{
-    "roleType": "PROCESS_OWNER",
-    "roleArn": "arn:aws:iam::123456789012:role/AuditProcessOwner"
-  }]' \
-  --scope '{
-    "awsAccounts": [
-      {"id": "123456789012", "name": "Production"},
-      {"id": "234567890123", "name": "Staging"}
-    ],
-    "awsServices": [
-      {"serviceName": "ec2"},
-      {"serviceName": "s3"},
-      {"serviceName": "rds"},
-      {"serviceName": "iam"}
-    ]
-  }'
-
-# Assessment 상태 확인
-aws auditmanager get-assessment \
-  --assessment-id "assessment-uuid-here" \
-  --query 'assessment.metadata.{name:name,status:status,complianceType:complianceType}'
-
-# 보고서 생성 요청
-aws auditmanager create-assessment-report \
-  --assessment-id "assessment-uuid-here" \
-  --name "PCI-DSS-2026-Q2-Final-Report" \
-  --description "외부 감사관 제출용 최종 보고서"
+# 로드 밸런서가 각 대상을 어떻게 판단하는지, 이유까지 조회
+aws elbv2 describe-target-health \
+  --target-group-arn "$TG_ARN" \
+  --query 'TargetHealthDescriptions[*].[Target.Id,TargetHealth.State,TargetHealth.Reason,TargetHealth.Description]' \
+  --output table
 ```
 
-**Audit Manager와 다른 서비스의 관계**를 명확히 구분해야 한다. Config는 리소스 상태를 평가하고 Rule 위반을 감지한다. Audit Manager는 Config의 평가 결과를 증거로 수집해 Framework의 특정 Control에 연결한다. Security Hub는 다양한 보안 도구의 Finding을 집계한다. Audit Manager는 Security Hub Finding도 증거로 수집할 수 있다. Trusted Advisor는 비용·성능·보안·가용성에 대한 권고를 준다. Audit Manager는 Trusted Advisor와 직접 통합되지 않는다. 이 관계를 혼동하면 시험에서 틀린다.
+> 💡 **설계 팁**: 상태 확인 경로는 얕게 만든다. `/health`가 데이터베이스를 조회하면 데이터베이스 하나가 느려졌을 때 모든 대상이 한꺼번에 실패하고, 인스턴스를 교체해도 해결되지 않는다. 상태 확인 경로에서는 "이 프로세스가 요청을 처리할 수 있는가"만 보고, 의존성은 별도 알람으로 감시한다.
 
-가상의 사례로, 2023년 국내 핀테크 A사는 연간 SOC 2 Type II 감사를 받는데, 이전에는 운영팀 2명이 3주간 수동으로 증거를 정리했다. Audit Manager 도입 후 SOC 2 Framework로 Assessment를 상시 운영했더니, 감사 직전에 "보고서 생성" 버튼 한 번으로 12개월치 증거가 정리된 PDF가 나왔다. 보고서 준비 시간이 3주에서 2시간으로 줄었다. 핵심은 "감사가 올 때 준비하는 게 아니라 항상 준비된 상태를 유지한다"는 사고방식의 전환이다.
+### Fail open: 전부 비정상인데도 트래픽이 가는 이유
 
-> ⚠️ **절대 혼동 금지**: Audit Manager는 "AWS가 대신 컴플라이언트하게 만들어주는 서비스"가 아니다. 증거 수집·정리 자동화 도구다. PCI-DSS Framework로 Assessment를 만들었다고 PCI-DSS 인증이 되는 것이 아니다. 실제 인증은 외부 QSA(Qualified Security Assessor)가 증거를 검토하고 판단한다. Audit Manager는 그 검토에 필요한 증거를 자동으로 모아주는 역할이다.
+대상 그룹에 비정상 대상만 있으면 로드 밸런서는 상태와 상관없이 모든 대상으로 요청을 보낸다. 이를 **fail open**이라고 한다. 따라서 "모든 대상이 unhealthy인데 사용자는 응답을 받는다"는 모순이 아니다. 상태 확인 경로를 잘못 설정해도 곧바로 장애가 나지 않을 수 있고, `HealthyHostCount`를 보기 전까지 문제가 숨어 있을 수 있다는 뜻이기도 하다.
 
-## AWS License Manager: BYOL의 강제 메커니즘
+## 대상 상태와 사유 코드
 
-기업이 Oracle Database 라이선스를 100개 코어 분 구매했다고 가정한다. AWS에서 EC2 인스턴스를 만들 때마다 수동으로 라이선스 사용량을 추적할 수는 없다. 인스턴스가 늘어날수록 추적이 누락되고, 어느 순간 라이선스 감사에서 "미신고 사용"이 발각돼 고액의 추가 청구를 받는다. Oracle, Microsoft, SAP 같은 벤더의 라이선스 감사는 실제로 기업에 수억 원의 추가 비용을 발생시킨 사례가 많다.
+| 상태 | 의미 | 대표 사유 코드 |
+|------|------|------|
+| `initial` | 등록 중이거나 최초 확인 중 | `Elb.RegistrationInProgress`, `Elb.InitialHealthChecking` |
+| `healthy` | 통과 | 없음 |
+| `unhealthy` | 응답이 없거나 확인 실패 | `Target.Timeout`, `Target.ResponseCodeMismatch`, `Target.FailedHealthChecks`, `Elb.InternalError` |
+| `unused` | 구성상 트래픽을 받지 않음 | `Target.NotRegistered`, `Target.NotInUse`, `Target.InvalidState`, `Target.IpUnusable` |
+| `draining` | 등록 해제 중, 진행 중인 요청 마무리 | `Target.DeregistrationInProgress` |
+| `unavailable` | 상태 확인 비활성화 | `Target.HealthCheckDisabled` |
 
-License Manager는 이 문제를 소프트웨어 수준에서 해결한다. **License Configuration**을 정의하면, 그것이 연결된 AMI로 EC2를 시작할 때 License Manager가 라이선스 카운트를 자동으로 증감시킨다. 인스턴스를 시작하면 카운트가 올라가고, 인스턴스를 종료하면 카운트가 내려간다. `LicenseCountHardLimit` 설정이 중요하다.
+사유 코드가 출발점을 알려 준다.
 
-`LicenseCountHardLimit: true`로 설정하면 라이선스 한도에 도달했을 때 EC2 RunInstances API 호출 자체가 실패한다. 인스턴스 시작이 차단된다. `false`로 설정하면 한도 초과 시 알림만 보내고 시작은 허용한다. 시험에서 "라이선스 초과 사용을 기술적으로 차단하려면?" 물으면 Hard Limit이 정답이다.
+- **`Target.Timeout`**: 제시간에 아무 응답이 없다. 대상의 보안 그룹(로드 밸런서 보안 그룹에서 상태 확인 포트를 허용해야 한다), 네트워크 ACL(대상 서브넷은 상태 확인 포트 인바운드와 임시 포트 1024-65535 아웃바운드가 필요하다), 프로세스가 수신 대기 중인지, 인스턴스가 과부하인지 확인한다.
+- **`Target.ResponseCodeMismatch`**: 응답은 했지만 성공 코드가 아니다. HTTP에서 HTTPS로 가는 `301` 리디렉션이나 인증이 필요한 페이지의 `401`이 흔한 원인이다. 인증 없는 경로로 바꾸거나 성공 코드를 조정한다.
+- **`Target.NotInUse`**: 대상 그룹이 리스너 규칙에 연결되지 않았거나, 대상의 가용 영역이 로드 밸런서에서 활성화되지 않았다. 상태 확인의 문제가 아니다.
+
+ALB의 상태 확인 요청은 `User-Agent`가 `ELB-HealthChecker/2.0`이고, `Host` 헤더에는 대상의 프라이빗 IP 주소가 들어간다(기본 포트가 아니면 포트도 붙는다). 그래서 도메인 이름에만 응답하도록 설정한 웹 서버는 브라우저에서는 잘 되는데 상태 확인은 실패할 수 있다.
+
+## ELB 상태 확인과 Auto Scaling
+
+대상을 unhealthy로 표시하면 트래픽이 끊길 뿐, 인스턴스가 교체되지는 않는다. Auto Scaling 그룹은 기본적으로 EC2 상태 검사와 예정된 이벤트만 본다. 따라서 애플리케이션이 죽은 인스턴스는 그룹에 계속 남는다. ELB 상태 확인을 켜야 한다.
 
 ```bash
-# Windows Server 2022 Datacenter BYOL License Configuration 생성
-aws license-manager create-license-configuration \
-  --name "Windows-Server-2022-Datacenter-BYOL" \
-  --description "Windows Server 2022 Datacenter BYOL 라이선스 추적" \
-  --license-counting-type Core \
-  --license-count 200 \
-  --license-count-hard-limit \
-  --license-rules "#allowedTenancy=EC2-DedicatedHost,EC2-DedicatedInstance" \
-  --tags Key=Project,Value=license-governance
+aws autoscaling update-auto-scaling-group \
+  --auto-scaling-group-name web-asg \
+  --health-check-type ELB \
+  --health-check-grace-period 300
+```
 
-# AMI에 License Configuration 연결 (이 AMI로 만든 EC2는 자동 추적)
-aws license-manager update-license-specifications-for-resource \
-  --resource-arn "arn:aws:ec2:ap-northeast-2:123456789012:image/ami-0abc12345" \
-  --add-license-specifications '[{
-    "LicenseConfigurationArn": "arn:aws:license-manager:ap-northeast-2:123456789012:license-configuration:lic-abc123"
-  }]'
+**상태 확인 유예 기간(health check grace period)**은 새 인스턴스가 상태 확인 실패로 종료되기 전까지 최소한 유지되는 시간이다. 콘솔에서 그룹을 만들면 기본값이 300초지만, AWS CLI나 SDK로 만들면 기본값이 **0초**다. 스크립트로 만든 그룹에 ELB 상태 확인만 켜고 유예 기간을 빼면, 시작 → 부팅 중 실패 → 종료 → 다시 시작의 반복에 빠질 수 있다.
 
-# 현재 라이선스 사용량 확인
-aws license-manager list-usage-for-license-configuration \
-  --license-configuration-arn "arn:aws:license-manager:ap-northeast-2:123456789012:license-configuration:lic-abc123" \
-  --query 'LicenseConfigurationUsageList[*].{Resource:ResourceArn,Status:ResourceStatus,Consumed:ConsumedLicenses}'
+> ⚠️ **함정**: "대상 그룹에서는 unhealthy인데 Auto Scaling이 교체하지 않는다"는 그룹이 아직 EC2 상태 확인만 쓴다는 뜻이다. "새 인스턴스가 시작 직후 반복해서 종료된다"는 유예 기간이 기동 시간보다 짧다는 뜻이다.
 
-# License Manager CloudWatch 알람 - 80% 사용 시 경보
+### Route 53의 위치
+
+ELB 상태 확인은 한 리전 안의 대상 중에서 고른다. 다른 리전처럼 로드 밸런서 사이에서 트래픽을 옮기려면 Route 53을 쓴다. 로드 밸런서를 가리키는 별칭 레코드에서 **Evaluate Target Health**를 켜면, Route 53이 장애 조치나 가중치 라우팅에서 로드 밸런서의 상태를 반영한다. Route 53 상태 확인은 8주차에서 자세히 다룬다.
+
+## HTTP 에러 읽기: 누가 만들었는가
+
+4xx나 5xx를 볼 때 첫 질문은 로드 밸런서가 만들었는지 대상이 만들었는지다. CloudWatch는 둘을 나눠 센다.
+
+- `HTTPCode_ELB_4XX_Count`, `HTTPCode_ELB_5XX_Count`: 로드 밸런서가 생성
+- `HTTPCode_Target_4XX_Count`, `HTTPCode_Target_5XX_Count`: 대상이 반환한 것을 전달
+
+대상 지표만 오르면 애플리케이션 로그를 본다. ELB 지표가 오르면 다음 표를 쓴다.
+
+| 코드 | ALB에서의 의미 | 확인할 것 |
+|------|------|------|
+| **460** | 유휴 제한 시간 전에 클라이언트가 연결을 닫음 | 클라이언트 제한 시간이 응답 시간보다 짧은지 |
+| **463** | `X-Forwarded-For` 헤더의 IP 주소가 너무 많음(한도 30) | 프록시 체인 |
+| **464** | 요청 프로토콜이 대상 그룹의 프로토콜 버전과 맞지 않음 | gRPC/HTTP/2 설정 |
+| **502** | Bad gateway: 대상이 연결을 리셋하거나 닫음, 잘못된 응답, TLS 핸드셰이크 실패 | 대상 keep-alive가 ALB 유휴 제한 시간보다 짧은지, 애플리케이션 비정상 종료, Lambda 오류 |
+| **503** | 등록된 대상이 없거나 모두 `unused` | 대상 등록, 리스너 규칙, 활성 가용 영역 |
+| **504** | Gateway timeout: 10초 안에 연결하지 못했거나 유휴 제한 시간 안에 응답이 없음 | 느린 쿼리, 보안 그룹·NACL, 임시 포트 |
+| **561** | 리스너 인증 중 자격 증명 공급자가 오류를 반환 | IdP 설정, 액세스 로그의 `error_reason` |
+
+두 가지는 덧붙여 둔다. 대상이 정상인데 간헐적으로 나는 **502**는 keep-alive 불일치인 경우가 많다. ALB가 재사용하려는 연결을 웹 서버가 방금 닫은 것이다. 서버의 keep-alive 시간을 ALB 유휴 제한 시간(기본 60초)보다 길게 잡는다. **503**은 상태가 아니라 등록의 문제다. 대상이 비정상이기만 하면 fail open이 되지만, 대상 그룹이 비어 있으면 요청을 보낼 곳이 없다.
+
+## 액세스 로그
+
+지표는 에러가 몇 건인지 알려 준다. **액세스 로그**는 어떤 요청이, 어떤 클라이언트에서, 어떤 대상으로 갔고, 시간이 어디서 걸렸는지 알려 준다.
+
+ALB의 핵심 사항:
+
+- **기본적으로 꺼져 있다.** 어젯밤에 꺼져 있었다면 어젯밤 장애는 분석할 수 없다.
+- 압축 파일로 S3에 전달되며, 로드 밸런서 노드마다 5분에 하나씩 만들어진다. 전달은 최종적 일관성에 best effort 방식이므로, 모든 요청의 완전한 기록으로 간주하지 않는다.
+- 버킷은 로드 밸런서와 **같은 리전**에 있어야 한다. 다른 계정 소유여도 된다.
+- 지원하는 버킷 암호화는 **SSE-S3**뿐이다. 기본 암호화가 SSE-KMS인 버킷은 액세스 거부 오류가 난다.
+- 버킷 정책에서 로그 전달 서비스 보안 주체의 쓰기를 허용해야 한다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "logdelivery.elasticloadbalancing.amazonaws.com"
+      },
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::company-alb-logs/prod/AWSLogs/123456789012/*"
+    }
+  ]
+}
+```
+
+```bash
+aws elbv2 modify-load-balancer-attributes \
+  --load-balancer-arn "$ALB_ARN" \
+  --attributes \
+      Key=access_logs.s3.enabled,Value=true \
+      Key=access_logs.s3.bucket,Value=company-alb-logs \
+      Key=access_logs.s3.prefix,Value=prod
+```
+
+### 장애를 푸는 필드
+
+| 필드 | 알 수 있는 것 |
+|------|------|
+| `target:port` | 요청을 처리한 대상(대상에 가지 못했으면 `-`) |
+| `request_processing_time` | 요청 수신부터 대상에 보낼 때까지 |
+| `target_processing_time` | 대상에 보낸 뒤 응답 헤더가 오기 시작할 때까지 |
+| `response_processing_time` | 대상의 응답 헤더를 받은 뒤 ALB가 클라이언트에 보내기 시작할 때까지 |
+| `elb_status_code` / `target_status_code` | 클라이언트가 받은 상태 / 대상이 반환한 상태 |
+| `actions_executed` | `forward`, `redirect`, `waf`, `authenticate` 등 |
+| `error_reason` | 인증, Lambda, WAF 실패의 원인 코드 |
+
+처리 시간이 **-1**이면 그 단계가 끝나지 않았다는 뜻이다. 로드 밸런서가 요청을 보내지 못했거나 응답이 오지 않은 것이다. `target_processing_time`이 크면 애플리케이션을 본다. `elb_status_code`가 502인데 `target_status_code`가 `-`이면 대상이 쓸 만한 응답을 내놓지 못한 것이다.
+
+양이 많으면 S3의 파일을 Athena로 조회한다. Athena 문서의 생성문으로 `alb_logs` 테이블을 만들었다고 하자.
+
+```sql
+SELECT target_ip,
+       elb_status_code,
+       target_status_code,
+       count(*) AS requests,
+       avg(target_processing_time) AS avg_target_seconds
+FROM alb_logs
+WHERE elb_status_code >= 500
+GROUP BY target_ip, elb_status_code, target_status_code
+ORDER BY requests DESC
+LIMIT 20;
+```
+
+특정 `target_ip`가 두드러지면 그 인스턴스가 문제다. 에러가 고르게 퍼져 있으면 공통 의존성이나 설정을 의심한다.
+
+> 🔍 **그 밖의 로그**: NLB 액세스 로그는 **TLS 리스너가 있을 때만** 생성되고 TLS 요청 정보만 담는다. 일반 TCP 리스너에서는 남지 않으므로 네트워크 수준 기록은 VPC Flow Logs를 쓴다. ALB에는 실패한 상태 확인을 진단하는 상태 확인 로그와, CloudWatch Logs를 통한 새 로그 전달 방식도 있다.
+
+## 요청을 끊지 않고 대상 빼기
+
+배포와 스케일 인에서는 상태만큼 중요한 것이 하나 더 있다. 대상을 등록 해제하면 `draining` 상태가 되어, 로드 밸런서는 새 요청을 보내지 않고 진행 중인 요청은 끝나게 둔다. 이 대기 시간이 대상 그룹의 **등록 해제 지연(deregistration delay)**이며, 기본 300초이고 0~3600초에서 조정한다.
+
+```bash
+aws elbv2 modify-target-group-attributes \
+  --target-group-arn "$TG_ARN" \
+  --attributes Key=deregistration_delay.timeout_seconds,Value=60
+```
+
+지연이 너무 길면 모든 배포와 스케일 인이 느려진다. 너무 짧으면 긴 요청이 끊겨, 인스턴스를 교체하는 바로 그 시점에 클라이언트가 5xx를 본다. 정상 요청 중 가장 긴 것보다 조금 길게 잡는다. 배포 시각과 겹쳐 에러가 몰린다면 이 값과 애플리케이션의 종료 처리를 함께 확인한다. 프로세스는 draining이 끝날 때까지 요청을 계속 처리해야 한다.
+
+## 사례로 따라가 보기
+
+가상의 사례로, 어느 온라인 상점에서 평일 오전 9시 무렵 몇 초 동안 에러가 난다.
+
+1. CloudWatch에서 `HTTPCode_ELB_5XX_Count`는 오르는데 `HTTPCode_Target_5XX_Count`는 평평하다. 에러를 만드는 쪽은 로드 밸런서다.
+2. `UnHealthyHostCount`는 0이지만 에러 직전에 `TargetResponseTime`이 치솟는다.
+3. 그 시간대의 액세스 로그에서 실패한 줄은 모두 `elb_status_code` 504, `target_status_code` `-`이고 URL이 매출 보고서 하나다.
+4. 아침 배치가 데이터베이스에 부하를 주면 보고서가 60초 유휴 제한 시간을 넘긴다.
+
+요청 하나하나가 느리므로 인스턴스를 늘려도 소용없다. 해결은 애플리케이션 쪽이다(쿼리를 빠르게 하거나 보고서를 비동기로 만든다). 유휴 제한 시간을 늘리는 것은 임시방편이다. 순서를 눈여겨보자. 지표가 시간과 방향을 좁히고, 로그가 문제의 요청을 지목했다.
+
+## 걸어 둘 만한 알람
+
+```bash
+# 비정상 대상이 계속 남아 있으면 알람
 aws cloudwatch put-metric-alarm \
-  --alarm-name "LicenseUsage-Windows-80pct" \
-  --metric-name "LicenseConfigurationConsumedLicenses" \
-  --namespace "AWS/LicenseManager" \
-  --dimensions Name=LicenseConfigurationArn,Value="arn:aws:license-manager:ap-northeast-2:123456789012:license-configuration:lic-abc123" \
+  --alarm-name "web-unhealthy-hosts" \
+  --namespace AWS/ApplicationELB \
+  --metric-name UnHealthyHostCount \
+  --dimensions Name=TargetGroup,Value=targetgroup/web/0123456789abcdef \
+               Name=LoadBalancer,Value=app/web-alb/abcdef0123456789 \
   --statistic Maximum \
-  --period 3600 \
-  --threshold 160 \
+  --period 60 \
+  --evaluation-periods 3 \
+  --threshold 1 \
   --comparison-operator GreaterThanOrEqualToThreshold \
-  --evaluation-periods 1 \
-  --alarm-actions "arn:aws:sns:ap-northeast-2:123456789012:license-alert"
+  --alarm-actions "arn:aws:sns:ap-northeast-2:123456789012:ops-alert"
 ```
 
-**카운팅 단위**는 라이선스 계약에 따라 다르게 설정한다. vCPU 기준이면 `vCPU`, 물리 소켓 기준이면 `Socket`, 코어 기준이면 `Core`, 인스턴스 수 기준이면 `Instance`를 선택한다. Oracle의 경우 Standard Edition은 소켓당 라이선스, Enterprise Edition은 코어당 라이선스라 카운팅 유형이 다르다. License Manager는 이 차이를 Configuration에서 지정한다.
+`HealthyHostCount`(남은 용량), `TargetResponseTime`(지연), 두 가지 5XX 지표를 함께 본다. fail open 때문에 사용자가 응답을 받는 동안에는 비정상 대상 알람이 유일한 신호일 수 있다.
 
-AWS Organizations를 통해 License Manager를 멤버 계정에 공유할 수 있다. 관리 계정에서 License Configuration을 만들고, Organizations를 통해 멤버 계정에 공유하면, 각 멤버 계정의 라이선스 사용량이 관리 계정에 집계된다. 멤버 계정 사용자는 공유받은 License Configuration을 자기 AMI에 연결할 수 있지만, 전체 카운트 한도는 관리 계정에서 제어한다. 이것이 엔터프라이즈 BYOL 거버넌스의 표준 구조다.
+## 진단 순서
 
-License Manager가 추적하는 라이선스 유형은 두 가지다. **BYOL(Bring Your Own License)**은 기업이 이미 구매한 라이선스를 AWS에서 쓰는 경우다. 앞서 설명한 Windows, Oracle이 이에 해당한다. **License Entitlement**는 AWS Marketplace나 다른 경로로 AWS를 통해 구매한 라이선스로, 이미 AWS 내에서 디지털 방식으로 관리된다. SOA-C02 시험에서는 주로 BYOL 추적·강제가 출제된다.
-
-> ⚠️ **운영 주의**: Hard Limit이 켜진 상태에서 라이선스 한도가 꽉 차면, Auto Scaling 그룹이 스케일 아웃을 시도할 때 새 인스턴스 시작이 차단된다. 트래픽이 폭증하는 상황에서 Auto Scaling이 막혀 서비스 장애로 이어질 수 있다. 반드시 80-90% 사용 시 CloudWatch 알람을 걸어두고, 한도 도달 전에 추가 라이선스를 확보하는 프로세스를 만들어야 한다.
-
-## AWS Resource Explorer: 멀티 리전 리소스 인덱스의 설계
-
-멀티 리전, 멀티 계정 환경에서 "지금 우리 AWS에 있는 EC2 인스턴스가 몇 개야?"라는 질문에 답하는 것이 생각보다 어렵다. 각 리전의 콘솔에 들어가 확인하거나, `describe-instances`를 리전별로 반복 호출하거나, 서드파티 CMDB를 써야 했다. Resource Explorer는 이 문제를 AWS 내장 인덱스로 해결한다.
-
-Resource Explorer의 핵심 개념은 **인덱스(Index)**다. 리전별로 로컬 인덱스를 활성화하면 해당 리전의 리소스가 인덱싱된다. 그 중 하나의 리전을 **Aggregator Index**로 지정하면 모든 다른 리전의 로컬 인덱스 데이터가 이 리전으로 모인다. 검색 시 Aggregator Index 리전에서 쿼리하면 모든 리전의 리소스를 한 번에 검색할 수 있다.
-
-Resource Explorer의 인덱스 구조는 분산 검색 시스템의 **집중형 집계(centralized aggregation)** 패턴을 따른다. Elasticsearch의 Master Node가 모든 Shard의 인덱스 메타데이터를 모으는 것과 유사하다. 리전별 로컬 인덱스가 Shard 역할을 하고, Aggregator Index가 Master 역할을 한다. 차이점은 AWS 서비스이므로 인덱스 동기화와 내결함성을 AWS가 관리한다는 것이다.
-
-```bash
-# 1. 현재 리전에 Aggregator Index 생성 (검색 허브 리전)
-aws resource-explorer-2 create-index \
-  --type AGGREGATOR \
-  --region ap-northeast-2
-
-# 2. 다른 리전에 Local Index 생성
-for region in us-east-1 us-west-2 eu-west-1 ap-southeast-1; do
-  aws resource-explorer-2 create-index \
-    --type LOCAL \
-    --region "$region"
-  echo "Local index created in $region"
-done
-
-# 3. View 생성 (검색 범위 정의)
-aws resource-explorer-2 create-view \
-  --view-name "all-resources-view" \
-  --included-properties '[{"Name":"tags"}]' \
-  --region ap-northeast-2
-
-# View ARN 확인
-VIEW_ARN=$(aws resource-explorer-2 list-views \
-  --region ap-northeast-2 \
-  --query 'Views[?contains(@, `all-resources-view`)]' \
-  --output text | head -1)
-
-# 4. 검색 쿼리 예시
-# 모든 리전의 prod 환경 EC2 중 running 상태
-aws resource-explorer-2 search \
-  --view-arn "$VIEW_ARN" \
-  --query-string "service:ec2 resourcetype:instance tag.Environment=prod" \
-  --region ap-northeast-2
-
-# 특정 리전의 Lambda 함수
-aws resource-explorer-2 search \
-  --view-arn "$VIEW_ARN" \
-  --query-string "service:lambda region:us-east-1" \
-  --region ap-northeast-2
-
-# 암호화되지 않은 EBS 볼륨 찾기 (태그 기반)
-aws resource-explorer-2 search \
-  --view-arn "$VIEW_ARN" \
-  --query-string "service:ec2 resourcetype:volume tag.Encrypted!=true" \
-  --region ap-northeast-2
-```
-
-검색 문법은 직관적이다. `service:ec2`는 EC2 리소스, `resourcetype:instance`는 EC2 인스턴스로 범위를 좁힌다. `tag.Key=Value`는 태그 필터, `region:ap-northeast-2`는 특정 리전으로 제한한다. 여러 조건을 공백으로 연결하면 AND 검색이 된다.
-
-AWS Organizations를 통해 멤버 계정의 Resource Explorer를 관리 계정에서 한 번에 활성화할 수 있다. 신규 계정이 Organizations에 추가되면 자동으로 Resource Explorer가 활성화되고 Aggregator로 데이터가 집계된다. 이것이 대규모 멀티 계정 환경에서 Resource Explorer를 운영하는 표준 방식이다.
-
-## Tag Editor와 Resource Groups: 운영 자동화의 연결 고리
-
-Resource Explorer가 "찾기" 도구라면, Tag Editor는 "정리하기" 도구다. 기업이 AWS를 수년간 쓰다 보면 태그 체계가 엉망이 된다. 어떤 팀은 `env`, 어떤 팀은 `Environment`, 어떤 팀은 `Env`를 쓴다. Tag Editor는 여러 리전·서비스의 리소스에 태그를 일괄 검색하고 수정하는 콘솔 도구다. AWS CLI로는 `aws resourcegroupstaggingapi` 명령으로 동일 작업을 자동화할 수 있다.
-
-```bash
-# 태그 일괄 적용 - 여러 리소스에 동시에
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list \
-    "arn:aws:ec2:ap-northeast-2:123456789012:instance/i-0abc123" \
-    "arn:aws:ec2:ap-northeast-2:123456789012:instance/i-0xyz456" \
-    "arn:aws:rds:ap-northeast-2:123456789012:db:production-db" \
-    "arn:aws:s3:::company-production-bucket" \
-  --tags '{
-    "Environment": "production",
-    "Project": "payment-platform",
-    "Owner": "platform-team",
-    "CostCenter": "CC-2024-PLATFORM"
-  }'
-
-# 태그 없는 리소스 찾기 (Environment 태그 없는 것)
-aws resourcegroupstaggingapi get-resources \
-  --tag-filters 'Key=Environment' \
-  --resource-type-filters ec2:instance \
-  --query 'ResourceTagMappingList[?Tags[?Key!=`Environment`] || !Tags].ResourceARN' \
-  --output text
-```
-
-**Resource Groups**는 태그 기반으로 리소스를 동적으로 그룹화한다. 그룹 정의는 태그 조건이고, 그 조건에 맞는 리소스는 자동으로 그룹에 포함된다. 새 리소스에 태그만 붙이면 자동으로 그룹에 들어온다. Resource Groups의 진짜 가치는 **SSM과의 연동**이다. SSM Run Command, State Manager, Patch Manager에서 "대상(Target)"으로 Resource Group을 지정하면, 그룹 안의 모든 인스턴스에 일괄 적용된다.
-
-```bash
-# Resource Group 생성 (payment-prod 태그 기반)
-aws resource-groups create-group \
-  --name "payment-prod-instances" \
-  --description "Payment platform 프로덕션 EC2 인스턴스 그룹" \
-  --resource-query '{
-    "Type": "TAG_FILTERS_1_0",
-    "Query": "{\"ResourceTypeFilters\":[\"AWS::EC2::Instance\"],\"TagFilters\":[{\"Key\":\"Project\",\"Values\":[\"payment-platform\"]},{\"Key\":\"Environment\",\"Values\":[\"production\"]}]}"
-  }'
-
-# SSM Run Command를 Resource Group 전체에 실행
-aws ssm send-command \
-  --document-name "AWS-RunShellScript" \
-  --targets '[{
-    "Key": "resource-groups:Name",
-    "Values": ["payment-prod-instances"]
-  }]' \
-  --parameters '{"commands":["systemctl status nginx","df -h","free -m"]}' \
-  --comment "payment-prod 전체 상태 점검"
-```
-
-태그 외에 CloudFormation Stack ID를 기준으로도 Resource Group을 만들 수 있다. 한 스택이 만든 모든 리소스를 그룹으로 묶어 SSM 명령을 실행하거나, 스택 단위로 비용을 추적하는 데 유용하다. CloudFormation은 스택 안의 모든 리소스에 자동으로 `aws:cloudformation:stack-name` 태그를 붙이기 때문에 이 태그를 Resource Group 조건으로 쓰면 된다.
-
-## 서비스 비교: 감사·가시성 도구 선택 가이드
-
-운영자가 가장 혼동하는 것은 "이 시나리오에서 Audit Manager를 써야 하는가, Config를 써야 하는가, Trusted Advisor를 써야 하는가"다. 세 도구의 역할을 명확히 구분해야 한다.
-
-| 질문 | 적합한 도구 |
-|------|-------------|
-| 특정 리소스가 Config Rule을 위반하고 있는가? | AWS Config |
-| 외부 감사관에게 제출할 컴플라이언스 보고서가 필요한가? | AWS Audit Manager |
-| AWS 비용 최적화, 보안 권고사항이 필요한가? | AWS Trusted Advisor |
-| BYOL 라이선스 초과 사용을 기술적으로 차단해야 하는가? | AWS License Manager (Hard Limit) |
-| 모든 리전에서 특정 태그를 가진 리소스를 찾아야 하는가? | AWS Resource Explorer |
-| 여러 리소스에 태그를 일괄 수정해야 하는가? | Tag Editor (resourcegroupstaggingapi) |
-| EC2 100대에 SSM 명령을 한 번에 실행해야 하는가? | Resource Groups + SSM |
-| AWS 서비스 장애나 예정 변경을 사전에 알아야 하는가? | AWS Health Dashboard |
-| 계정의 서비스 한도(Quota)를 확인하고 증가 요청해야 하는가? | AWS Service Quotas |
-
-**Audit Manager vs Config 비교**:
-
-| 관점 | AWS Config | AWS Audit Manager |
-|------|-----------|-------------------|
-| 주요 역할 | 리소스 상태 평가·Rule 위반 감지 | 컴플라이언스 증거 수집·보고서 자동화 |
-| 출력물 | Rule 평가 결과, 타임라인 | PDF/CSV 감사 보고서, Control별 증거 |
-| Framework 개념 | 없음 (Conformance Pack이 비슷) | 핵심 (HIPAA, PCI-DSS, SOC 2 등) |
-| 감사관 지원 | 직접적 지원 없음 | 감사관 계정 초대, 검토 워크플로우 |
-| 수동 증거 | 불가 | 가능 (콘솔 업로드) |
-| 상호 관계 | Config 결과가 Audit Manager 증거 원천 | Config를 Data Source로 사용 |
-
-ISO 27001의 A.12.4는 "이벤트 로그 작성, 로그 보호, 관리자·운영자 활동 로그"를 요구한다. AWS 환경에서 이를 충족하려면 CloudTrail(API 감사), Config(리소스 상태 추적), VPC Flow Logs(네트워크 로그), CloudWatch Logs(애플리케이션 로그)가 모두 활성화돼야 한다. Audit Manager의 ISO 27001 Framework는 이 각각의 통제 항목에 대한 증거 수집을 자동화한다.
-
-## 실제 운영 패턴: 거버넌스 스택의 조합
-
-대형 금융사의 거버넌스 스택이 실제로 어떻게 구성되는지 살펴본다. 국내 한 대형 금융지주는 2024년 AWS 환경의 ISMS-P 인증을 위해 다음 조합을 사용했다.
-
-**구성**: AWS Config (리소스 상태 상시 평가) + CloudTrail (모든 API 감사) + Security Hub (보안 Finding 집계) → Audit Manager (ISMS-P Custom Framework로 증거 자동 수집) + Resource Explorer (전 계정 리소스 인벤토리) + License Manager (Windows, Oracle BYOL 강제). 인증 심사 시 감사관은 Audit Manager 콘솔에서 각 통제 항목의 증거를 직접 확인했고, 보고서 생성에 걸린 시간은 30분이었다. 이전 인증 주기에는 같은 작업에 4주가 걸렸다.
-
-AWS Systems Manager Quick Setup을 사용하면 Config Recording, SSM Agent 설치, CloudWatch Agent 배포를 멀티 계정·멀티 리전에 한 번에 적용할 수 있다. 신규 계정이 Organizations에 추가될 때마다 수동으로 설정하는 대신, Quick Setup이 자동으로 기본 거버넌스 설정을 배포한다. 이것이 OU(Organizational Unit) 전체에 일관된 거버넌스 기준선을 유지하는 방법이다.
-
-이제 세 도구를 연결하면 거버넌스의 큰 그림이 보인다. Resource Explorer로 "무엇이 있는지" 파악하고, Tag Editor와 Resource Groups로 "체계적으로 정리"하며, Config와 CloudTrail로 "상태와 행위를 지속적으로 감시"하고, Audit Manager로 "감사 증거를 자동 수집"한다. License Manager는 이 과정에서 "라이선스 규정 준수"를 기술적으로 강제한다. 각 도구는 독립적으로도 가치가 있지만, 조합했을 때 비로소 "항상 감사 준비가 된 AWS 환경"이라는 목표가 달성된다.
-
-운영자 시험의 관점에서 이 날의 내용은 세 가지로 요약된다. 첫째, Audit Manager는 증거 수집 자동화 도구이지 컴플라이언스를 보장하는 도구가 아니다. 둘째, License Manager의 Hard Limit은 라이선스 초과 시 인스턴스 시작 자체를 막는 강력한 강제 메커니즘이다. 셋째, Resource Explorer는 Aggregator Index가 있어야 멀티 리전 검색이 가능하다. 이 세 가지를 시나리오 문제와 연결하면 틀리지 않는다.
+1. **누가 만든 에러인가?** ELB 지표인지 대상 지표인지 본다.
+2. **대상은 어떤 상태인가?** `describe-target-health`와 사유 코드를 본다.
+3. **어떤 요청이 실패했는가?** 액세스 로그에서 대상, 상태 코드, 처리 시간을 본다.
+4. **왜인가?** 애플리케이션 로그, 보안 그룹, NACL, keep-alive, 제한 시간을 확인한다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 외부 감사 회사가 PCI-DSS 감사를 위해 지난 6개월간의 IAM 정책 변경 이력, RDS 암호화 상태, MFA 적용 현황을 모두 요청했다. 운영팀이 최소 노력으로 이 요구사항을 충족하는 방법은?
+**문제 1.** ALB 뒤의 대상들이 `Target.ResponseCodeMismatch` 사유로 `unhealthy`다. 사용자 에러 신고는 없다. 상태 확인 경로는 `/`인데, 애플리케이션이 이제 이 경로를 302로 로그인 페이지에 리디렉션한다. 어떻게 해야 하는가?
 
-A) CloudTrail 로그를 S3에서 수동으로 다운로드해 정리한다  
-B) Config Rule 평가 결과를 엑셀로 내보낸다  
-C) Audit Manager에서 PCI-DSS Framework로 Assessment를 생성하고, 6개월치 증거 수집 후 보고서를 자동 생성한다  
-D) Security Hub에서 Finding을 PDF로 내보낸다  
+A) 로드 밸런서 서브넷의 네트워크 ACL에서 모든 출발지에 상태 확인 포트를 연다
+B) 로그인 없이 200인 경로를 지정하거나 성공 코드에 302를 넣는다
+C) 상태 확인 제한 시간을 5초에서 120초로 늘린다
+D) 대상 그룹의 교차 영역 로드 밸런싱을 켠다
 
-**정답: C**  
-해설: Audit Manager는 PCI-DSS를 포함한 주요 컴플라이언스 Framework를 내장하고 있으며, Assessment 활성화 후 CloudTrail, Config, Security Hub에서 자동으로 증거를 수집한다. 보고서는 PDF/CSV로 생성된다. A와 B는 수동 작업으로 오류 가능성이 높다. D는 Security Hub Finding만 포함되어 전체 요구사항을 충족하지 못한다.
-
----
-
-**문제 2.** 회사가 Microsoft Windows Server Enterprise 라이선스 500코어 분을 구매했다. AWS에서 EC2를 시작할 때 이 한도를 초과하면 인스턴스 시작 자체를 차단해야 한다. 어떤 서비스와 설정을 사용해야 하는가?
-
-A) AWS Config Rule로 EC2 인스턴스 수를 제한  
-B) Service Quotas로 EC2 인스턴스 수 제한  
-C) License Manager에서 License Configuration을 만들고 `LicenseCountHardLimit: true`로 설정한 후 해당 AMI에 연결  
-D) IAM Permission Boundary로 RunInstances 횟수 제한  
-
-**정답: C**  
-해설: License Manager의 `LicenseCountHardLimit: true` 설정이 라이선스 한도 초과 시 EC2 RunInstances를 직접 차단하는 유일한 방법이다. A는 Rule이 위반을 감지하지만 차단하지 않는다. B는 인스턴스 유형별 수량 한도이지 라이선스 추적이 아니다. D는 IAM으로 API 호출 자체를 막을 수 있지만 라이선스 카운팅 로직이 없다.
+**정답: B**
+해설: 사유 코드는 대상이 성공 코드 밖의 값으로 응답했다는 뜻이다. 인증 없는 전용 경로를 두는 것이 가장 깔끔하고, 성공 코드를 넓혀도 된다. A와 C는 연결성과 지연 문제에 대한 대응이며, 그런 문제라면 `Target.Timeout`으로 나타난다. D는 상태 확인 결과를 바꾸지 않는다. 사용자 에러가 없는 것은 비정상 대상만 있는 그룹이 fail open 되기 때문이다.
 
 ---
 
-**문제 3.** 기업이 20개 AWS 계정, 6개 리전에 걸쳐 `Project=payment-platform` 태그가 붙은 EC2 인스턴스 수를 빠르게 파악해야 한다. 가장 효율적인 방법은?
+**문제 2.** ALB 뒤의 Auto Scaling 그룹에 웹 프로세스가 죽은 인스턴스가 계속 남아 있다. 대상 그룹은 unhealthy로 표시하지만 교체되지 않는다. 해결책은?
 
-A) 각 계정에 로그인해 리전별로 EC2 콘솔을 확인  
-B) AWS Config 집계 보기에서 리소스 목록 확인  
-C) Resource Explorer를 Aggregator Index로 설정하고 `service:ec2 resourcetype:instance tag.Project=payment-platform` 검색  
-D) CloudTrail Lake SQL로 EC2 생성 이벤트 집계  
+A) 대상 그룹 상태 확인의 비정상 임계값과 간격을 낮춘다
+B) 시작 템플릿에서 EC2 세부 모니터링을 켠다
+C) 인스턴스 종료에 수명 주기 후크를 추가한다
+D) Auto Scaling 그룹의 ELB 상태 확인을 켠다
 
-**정답: C**  
-해설: Resource Explorer는 멀티 리전·멀티 계정 리소스 검색을 위한 도구다. Aggregator Index를 설정하면 모든 리전의 데이터가 집계되어 단일 쿼리로 검색 가능하다. A는 수작업이다. B는 Config도 리소스 목록을 볼 수 있지만 검색 기능이 Resource Explorer보다 제한적이고 실시간 태그 검색에 최적화되지 않았다. D는 현재 상태가 아닌 이벤트 기록 조회다.
-
----
-
-**문제 4.** Audit Manager Assessment를 활성화했는데 특정 Control의 증거가 수집되지 않는다. 원인으로 가장 가능성 높은 것은?
-
-A) AWS Config가 해당 리소스 타입을 기록하지 않도록 설정되어 있다  
-B) CloudTrail이 비활성화되어 있다  
-C) S3 버킷 권한이 잘못 설정되어 있다  
-D) A 또는 B, 해당 Control의 Data Source가 Config이면 A, CloudTrail이면 B  
-
-**정답: D**  
-해설: Audit Manager는 Data Source에서 증거를 가져온다. Config Rule 결과를 Data Source로 쓰는 Control은 Config가 해당 리소스를 기록하고 있어야 하고, CloudTrail 이벤트를 Data Source로 쓰는 Control은 CloudTrail이 활성화되어야 한다. C는 보고서 저장에 영향을 주지만 증거 수집 자체를 막지는 않는다. 따라서 해당 Control의 Data Source 유형에 따라 A 또는 B가 원인이다.
+**정답: D**
+해설: 그룹은 기본적으로 EC2 상태 검사와 예정된 이벤트만 보는데, 애플리케이션만 죽으면 이 검사는 정상이다. ELB 상태 확인을 켜면 그룹이 해당 인스턴스를 교체한다. A는 표시되는 속도만 바꾼다. B는 지표 주기에 관한 설정이다. C는 종료 과정에서 작업을 실행할 뿐 종료를 일으키지 않는다.
 
 ---
 
-**문제 5.** Resource Group을 SSM Patch Manager의 대상으로 사용하면 어떤 장점이 있는가?
+**문제 3.** 사용자에게 간헐적으로 502가 나타난다. 대상은 정상이고 `HTTPCode_Target_5XX_Count`는 0이다. 웹 서버의 keep-alive 제한 시간은 5초, ALB 유휴 제한 시간은 60초다. 가장 알맞은 해결책은?
 
-A) 인스턴스 ID를 일일이 나열할 필요 없이 태그 조건에 맞는 인스턴스가 자동으로 포함된다  
-B) 패치 속도가 빨라진다  
-C) 패치 실패 알림이 자동으로 생성된다  
-D) 인스턴스가 자동으로 재시작된다  
+A) 웹 서버의 keep-alive 제한 시간을 ALB 유휴 제한 시간보다 길게 늘린다
+B) 로드 밸런서가 503을 그만 내도록 대상을 더 등록한다
+C) ALB 유휴 제한 시간을 300초로 늘린다
+D) 상태 확인 간격을 5초로 줄인다
 
-**정답: A**  
-해설: Resource Groups의 핵심 가치는 동적 그룹핑이다. 태그 조건을 정의하면, 조건에 맞는 리소스가 자동으로 그룹에 포함되고 제거된다. 새 EC2를 시작할 때 태그만 붙이면 자동으로 그룹에 들어와 Patch Manager 대상이 된다. B, C, D는 Resource Groups이 아닌 Patch Manager 자체의 기능이거나 잘못된 설명이다.
+**정답: A**
+해설: ALB가 재사용하려는 유휴 연결을 서버가 먼저 닫아서, 그 연결로 보낸 요청이 502로 실패한다. 서버가 로드 밸런서보다 오래 연결을 유지해야 한다. C는 불일치를 더 키운다. B와 D는 연결 재사용 문제를 다루지 않는다.
 
 ---
 
-**문제 6.** Audit Manager가 자동으로 증거를 수집할 수 없는 항목은?
+**문제 4.** 운영자가 기본 암호화가 SSE-KMS인 버킷으로 ALB 액세스 로그를 켜려 했더니 액세스 거부 오류가 났다. 버킷 정책은 `logdelivery.elasticloadbalancing.amazonaws.com`에 쓰기 권한을 주고 있다. 원인은?
 
-A) AWS Config Rule 평가 결과  
-B) CloudTrail에 기록된 API 호출  
-C) Security Hub Finding  
-D) 외부 감사관과 나눈 인터뷰 내용 및 수기로 작성한 정책 문서  
+A) 버킷은 로드 밸런서와 다른 리전에 있어야 한다
+B) 액세스 로그는 버킷의 S3 버전 관리가 필요하다
+C) ALB 액세스 로그의 버킷 암호화는 SSE-S3만 지원한다
+D) 정책에 Auto Scaling 서비스 연결 역할을 지정해야 한다
 
-**정답: D**  
-해설: Audit Manager의 자동 증거 수집은 AWS API를 통해 접근 가능한 데이터에 한정된다. Config Rule 결과(A), CloudTrail 이벤트(B), Security Hub Finding(C)은 모두 자동 수집된다. 종이 문서, 인터뷰 기록, 외부 시스템 데이터, 수기 서명 문서 등은 수동으로 콘솔에 업로드해야 한다. 이것이 Automated Evidence와 Manual Evidence의 구분이다.
+**정답: C**
+해설: ALB 액세스 로그에서 지원하는 서버 측 암호화는 SSE-S3뿐이다. 버킷은 로드 밸런서와 같은 리전에 있어야 하므로 A는 반대다. 버전 관리는 요구 사항이 아니며, Auto Scaling 역할은 로그 전달과 관계가 없다.
+
+---
+
+**문제 5.** ALB 요청이 503을 반환한다. 팀은 최근에 Auto Scaling 그룹을 교체했다. 가장 먼저 확인할 것은?
+
+A) 애플리케이션 응답이 유휴 제한 시간보다 오래 걸리는지
+B) 클라이언트가 `X-Forwarded-For`에 30개가 넘는 주소를 보내는지
+C) 상태 확인 성공 코드가 200인지
+D) 리스너 규칙이 쓰는 대상 그룹에 대상이 등록되어 있는지
+
+**정답: D**
+해설: 대상 그룹에 등록된 대상이 없거나 모두 `unused`이면 ALB가 503을 반환한다. 새 Auto Scaling 그룹을 대상 그룹에 연결하지 않은 것이 전형적인 원인이다. A라면 504, B라면 463이 나온다. C는 대상이 비정상이 되는 원인이지만 그 경우 503이 아니라 fail open이 된다.
+
+---
+
+**문제 6.** 일부 요청이 매우 느리다. 지연이 애플리케이션에 있는지 보여 주는 ALB 액세스 로그 정보는?
+
+A) 해당 요청의 `target_processing_time`을 대상별로 묶어 본다
+B) 해당 요청의 `chosen_cert_arn`을 도메인별로 묶어 본다
+C) 해당 요청의 `matched_rule_priority`를 규칙별로 묶어 본다
+D) 해당 요청의 `received_bytes`를 클라이언트별로 묶어 본다
+
+**정답: A**
+해설: `target_processing_time`은 대상에 요청을 보낸 뒤 응답 헤더가 오기 시작할 때까지의 시간이라 사실상 애플리케이션 시간이며, 대상별로 묶으면 느린 인스턴스 하나가 드러난다. 인증서, 규칙 우선순위, 요청 크기는 참고 정보일 뿐 지연을 측정하지 않는다.

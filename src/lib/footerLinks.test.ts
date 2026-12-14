@@ -19,7 +19,7 @@ describe('footerLinks', () => {
   test('한국어: /en 링크가 없고 실습·로드맵·섹션 허브가 있다', () => {
     const hrefs = [...footerStudyLinks('ko'), ...footerInfoLinks('ko')].map((l) => l.href);
     expect(hrefs.some((h) => h === '/en' || h.startsWith('/en/'))).toBe(false);
-    for (const h of ['/aws', '/linux', '/data', '/lab', '/roadmap', '/about', '/changelog', '/contact', '/privacy', '/terms']) {
+    for (const h of ['/aws', '/linux', '/data', '/kubernetes', '/lab', '/roadmap', '/about', '/changelog', '/contact', '/privacy', '/terms']) {
       expect(hrefs).toContain(h);
     }
   });

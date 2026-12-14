@@ -24,7 +24,7 @@ export function groupOf(url) {
   const m = p.match(/\/week(\d+)\/day\d+$/);
   if (m) return l + (m[1] === '1' ? '_day_w1' : '_day_w2+');
   if (/\/lab(\/|$)/.test(p)) return l + '_lab';
-  if (/\/(aws|linux|data)(\/|$)/.test(p) || p === '/en') return l + '_hub';
+  if (/\/(aws|linux|data|kubernetes)(\/|$)/.test(p) || p === '/en') return l + '_hub';
   // 기준선 agg.mjs 규칙: /en/<slug> 한 단계(정보 페이지 제외)는 en 자격증 허브
   if (en && /^\/en\/[a-z0-9-]+$/.test(p) && !EN_INFO_NAMES.test(p)) return 'en_hub';
   return l + '_info';

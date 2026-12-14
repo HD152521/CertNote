@@ -300,7 +300,7 @@ Week 4는 "누가 무엇을 했는가"와 "지금 상태가 규정을 준수하�
 - Day 1: CloudTrail — Management Event와 Data Event의 차이, Organization Trail, 로그 무결성 검증
 - Day 2: CloudTrail Lake — SQL 분석 데이터 레이크, Insights 이상 감지, EventBridge 실시간 대응
 - Day 3: AWS Config — Rule 평가 트리거, Conformance Pack, Auto Remediation SSM 연동
-- Day 4: Audit Manager, License Manager, Resource Explorer — 감사 보고서 자동화와 리소스 가시화
+- Day 4: ELB 상태 확인, 장애 진단, 액세스 로그: 로드 밸런서가 아는 것 읽기
 - Day 5: Week 4 복습 시나리오 10문제
 
-CloudWatch가 "무슨 일이 일어나고 있나"를 보여줬다면, CloudTrail + Config는 "무슨 일이 있었고 누가 했으며 규정을 지키고 있나"를 추적한다. 두 영역 모두 SOA-C02에서 높은 출제 비중을 가진다.
+CloudWatch가 "무슨 일이 일어나고 있나"를 보여줬다면, CloudTrail + Config는 "무슨 일이 있었고 누가 했으며 규정을 지키고 있나"를 추적한다. 두 영역 모두 SOA-C03에서 높은 출제 비중을 가진다.

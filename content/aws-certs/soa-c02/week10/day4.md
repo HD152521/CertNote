@@ -72,6 +72,35 @@ S3에 올린 데이터는 시간이 지날수록 접근 빈도가 떨어진다. 
 
 **S3 Object Lock**은 Day 1의 Snapshot Lock, Day 2의 Vault Lock과 같은 WORM 모델을 객체에 입힌다. Compliance 모드는 retention 기간 동안 루트 계정조차 객체를 삭제·덮어쓸 수 없고, Governance 모드는 특정 권한자가 해제할 수 있다. Object Lock도 Versioning 활성화가 필수인데, 이유는 같다 — 불변성은 "특정 버전을 고정"하는 것이라 버전 추적이 전제다. 금융·의료 규제(SEC 17a-4, HIPAA)의 변경 불가 보관, 그리고 Ransomware·내부자가 데이터를 지우는 시나리오 방어에 쓴다. 세 가지 Lock(Snapshot/Vault/Object)이 자원만 다를 뿐 "발급자조차 못 푼다"는 동일한 신뢰 모델을 공유한다는 게 Week 10 전체를 관통하는 패턴이다.
 
+## 큰 업로드를 빠르고 안전하게: Multipart와 Transfer Acceleration
+
+업로드가 끝나지 않으면 DR 사본은 없는 것과 같다. 대용량·장거리 전송에는 S3 기능 두 가지를 쓴다.
+
+**Multipart upload**는 객체를 여러 파트로 나눠 병렬로 올리고 파트별로 재시도한다. 약 **100MB**부터 권장하며, 단일 PUT 한도인 **5GB**를 넘으면 필수다. 파트 크기는 5MiB~5GiB(마지막 파트는 더 작아도 됨), 최대 10,000개다. AWS CLI의 `aws s3 cp`는 큰 파일에 자동으로 사용한다.
+
+운영상 함정은 완료되지 않은 업로드의 파트가 객체로 보이지 않으면서도 **저장되고 과금된다**는 점이다. 수명 주기 규칙으로 정리한다.
+
+```json
+{
+  "Rules": [{
+    "ID": "abort-incomplete-uploads",
+    "Status": "Enabled",
+    "Filter": {"Prefix": ""},
+    "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}
+  }]
+}
+```
+
+**S3 Transfer Acceleration**은 데이터를 가까운 **CloudFront 엣지 로케이션**으로 보낸 뒤 AWS 네트워크를 통해 버킷 리전으로 전달한다. 버킷에서 켜고 가속 엔드포인트를 사용한다.
+
+```bash
+aws s3api put-bucket-accelerate-configuration \
+  --bucket my-dr-uploads --accelerate-configuration Status=Enabled
+# 엔드포인트: my-dr-uploads.s3-accelerate.amazonaws.com
+```
+
+버킷 이름은 DNS 규칙을 따르며 **마침표(.)가 없어야** 하고, 데이터 전송 추가 요금이 붙으며, 효과는 거리가 멀수록 크다. 도입 전에 AWS의 속도 비교 도구로 시험한다. Multipart와 함께 쓸 수 있다.
+
 ## Storage Gateway — 온프레미스 앱은 그대로, 뒤만 S3로
 
 기업의 온프레미스에는 NFS/SMB로 파일을 읽는 앱, iSCSI 블록 볼륨에 쓰는 시스템, 테이프 백업 소프트웨어가 여전히 돌아간다. 이들을 한 번에 클라우드로 옮기는 건 위험하고 비용이 크다. **Storage Gateway**의 전략은 "앱은 건드리지 않는다"이다 — 온프레미스에 가상 어플라이언스(VMware/Hyper-V/EC2)를 띄우고, 기존 앱이 그 게이트웨이에 평소처럼 NFS/SMB/iSCSI/테이프로 접근하면, 게이트웨이가 뒤에서 데이터를 S3·Glacier로 보낸다. 앱 입장에선 로컬 스토리지를 쓰는 것 같지만 실제 데이터는 클라우드에 있다.
@@ -110,19 +139,31 @@ Production Subnet
 
 ![소스 서버의 에이전트가 블록 단위로 연속 복제해 저렴한 스테이징 영역에 쌓아 두고, 페일오버 때 실제 크기의 복구 인스턴스를 띄우는 DRS 흐름](/diagrams/soa-c02-w10-drs-flow.svg)
 
-## DataSync vs Transfer Family vs Snow — 데이터를 옮기는 세 가지 결
+## DataSync vs Snow — 대량 데이터를 옮기는 두 가지 결
 
-데이터를 AWS로 들이는 도구도 문제 모양에 따라 갈린다. **DataSync**는 대용량 데이터의 **고속 전송·동기화** 엔진이다 — NFS/SMB/HDFS/S3/EFS/FSx 간을 자동 병렬·검증·암호화하며 옮긴다. 1회성 마이그레이션(온프레미스 NAS 50TB → S3)이나 정기 동기화(매일 NAS → S3)에 쓴다. **Transfer Family**는 다른 결이다 — 외부 파트너가 **SFTP/FTPS/FTP/AS2** 같은 표준 프로토콜로 S3/EFS에 접근하게 하는 관리형 게이트웨이다. 레거시 파일 전송 시스템·B2B 파일 교환을 S3 뒤에 붙일 때 쓴다. **Snow Family**(Snowball 등)는 네트워크로 옮기기엔 너무 크거나(페타바이트급) 대역폭이 부족한 환경에서 **물리 장비에 담아 트럭으로** 보낸다.
+데이터를 AWS로 들이는 도구도 문제 모양에 따라 갈린다. **DataSync**는 **고속 전송·동기화** 엔진으로, 온프레미스 NFS·SMB·HDFS 저장소와 S3·EFS·FSx 사이를 자동 병렬화·검증·암호화하며 옮긴다. 1회성 마이그레이션(온프레미스 NAS 50TB → S3)이나 정기 동기화에 쓴다. **Snow Family** 장비는 네트워크로 옮기기엔 너무 크거나 대역폭이 부족한 곳을 위한 것으로, 데이터가 **물리 장비**에 실려 이동한다.
 
-선택 기준은 단순하다 — 네트워크로 옮길 만한 대용량 전송은 DataSync, 외부와의 표준 프로토콜 파일 교환은 Transfer Family, 네트워크로는 비현실적인 초대용량은 Snow.
+주어진 시간 안에 네트워크로 옮길 수 있으면 DataSync, 그럴 수 없으면 Snow를 떠올린다.
 
 DataSync 같은 전용 전송 도구가 나오기 전엔 대용량 마이그레이션에 `aws s3 sync`나 자체 스크립트를 썼는데, 단일 스레드 전송, 중간 실패 시 처음부터, 검증 부재로 "옮겼는데 일부가 깨졌다"가 흔했다. 수십 TB를 며칠에 걸쳐 옮기다 네트워크가 끊기면 어디까지 갔는지 몰라 다시 시작하는 식이었다. DataSync는 이를 병렬 전송 + 체크섬 검증 + 증분 재시도로 해결했다 — 끊겨도 이어서, 옮긴 뒤 무결성 검증까지 자동이다. "대용량 전송은 직접 짜지 말고 전용 도구를 써라"는 교훈이 도구화된 것으로, 백업·전송 같은 인프라 작업에서 자체 구현보다 검증된 관리형 서비스를 택하는 일반 원칙의 한 사례다.
+
+## FSx의 파일 버전 관리: 전체 복원 없이 파일 하나 되살리기
+
+S3에는 객체 Versioning이 있다. 파일 시스템에는 자체 시점 사본이 있다.
+
+| | FSx for Windows File Server | FSx for NetApp ONTAP |
+|---|---|---|
+| 방식 | Windows **섀도 복사본** | **스냅샷** |
+| 기본값 | **꺼짐**. PowerShell로 활성화·일정 지정 | `default` 스냅샷 정책으로 켜짐 |
+| 사용자 복원 | 파일 탐색기의 "이전 버전 복원" | `.snapshot` 디렉터리 |
+
+Windows 파일 시스템의 섀도 복사본 한도는 기본 20개(최대 500개까지 설정)이며, 한도나 할당 저장 공간에 도달하면 오래된 것부터 지워진다. I/O 피크를 피해 일정을 잡고 여유 공간을 확보한다. 두 방식 모두 **백업을 대신하지 않는다**. 사본이 파일 시스템과 함께 있으므로, 파일 시스템 삭제에 대비하려면 FSx 백업이나 AWS Backup을 쓴다.
 
 ## 정리
 
 Day 4의 도구들은 "원본이 사라질 때 어디서 다시 시작하나"를 단위별로 답한다. S3 Replication은 객체를 다른 리전·버킷에 비동기로 한 벌 더 두고(Versioning 필수, 켠 이후 객체만), Storage Gateway는 온프레미스 앱을 건드리지 않고 캐시 뒤를 S3로 잇고, DRS는 서버 전체를 평소 싸게 흘려두다 장애 때 분 단위로 실제 크기로 켠다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① S3 Replication은 양쪽 Versioning 필수 + 켠 이후 새 객체만(기존은 Batch Replication), CRR(리전 DR)/SRR(같은 리전·계정 간 감사)/RTC(15분 SLA). ② Storage Class + Lifecycle로 나이에 따라 비용 절감, 최소 보관 기간·복원 속도 주의, 패턴 모르면 Intelligent-Tiering. ③ S3 Object Lock도 WORM(Versioning 필수) — Snapshot/Vault Lock과 같은 모델. ④ Storage Gateway 3종: File(NFS/SMB), Volume(iSCSI, Cached/Stored), Tape(VTL). ⑤ DRS는 워크로드 전체 CDP 페일오버(평소 Staging 작게), DataSync는 대용량 전송, Transfer Family는 SFTP, Snow는 물리 초대용량.
+운영자가 기억할 여섯 가지는 이렇다. ① S3 Replication은 양쪽 Versioning 필수 + 켠 이후 새 객체만(기존은 Batch Replication), CRR(리전 DR)/SRR(같은 리전·계정 간 감사)/RTC(15분 SLA). ② Storage Class + Lifecycle로 나이에 따라 비용 절감, 최소 보관 기간·복원 속도 주의, 패턴 모르면 Intelligent-Tiering. ③ S3 Object Lock도 WORM(Versioning 필수) — Snapshot/Vault Lock과 같은 모델. ④ Storage Gateway 3종: File(NFS/SMB), Volume(iSCSI, Cached/Stored), Tape(VTL). ⑤ DRS는 워크로드 전체 CDP 페일오버(평소 Staging 작게), DataSync는 대용량 전송, Snow는 물리 초대용량. ⑥ 큰 객체는 Multipart(중단 정리 수명 주기 규칙 포함), 장거리는 Transfer Acceleration, 파일 단위 복원은 FSx 섀도 복사본·스냅샷.
 
 다음 글에선 Week 10 전체 — Snapshot·AWS Backup·RDS HA·S3/DRS — 를 시나리오 문제로 묶어 복습한다.
 
@@ -133,9 +174,9 @@ Day 4의 도구들은 "원본이 사라질 때 어디서 다시 시작하나"를
 **문제 1.** 회사가 S3 데이터를 다른 리전 DR 사이트에 자동 복제하려 한다. 설정의 필수 전제와 도구는?
 
 A) DataSync를 주기적으로 실행한다
-B) S3 Cross-Region Replication(CRR) — 소스·대상 버킷 양쪽에 Versioning 활성화 + IAM Role + Replication Rule
+B) 양쪽 버킷 Versioning + S3 Cross-Region Replication
 C) Storage Gateway File Gateway를 둔다
-D) Lifecycle Policy로 다른 리전에 이동
+D) 일정 기간이 지난 객체를 다른 리전의 버킷으로 옮기는 Lifecycle Policy를 만든다
 
 **정답: B**
 
@@ -147,7 +188,7 @@ D) Lifecycle Policy로 다른 리전에 이동
 
 A) Replication 규칙은 켠 이후의 새 객체에만 적용되므로, 기존 객체는 S3 Batch Replication으로 별도 백필해야 한다
 B) 대상 버킷이 다른 계정이다
-C) IAM 권한 부족
+C) 복제에 쓰는 IAM 역할에 규칙 생성 전에 저장된 객체를 읽을 권한이 없으므로, 해당 객체의 읽기 권한을 추가로 부여한다
 D) Versioning이 꺼져 있다
 
 **정답: A**
@@ -160,7 +201,7 @@ D) Versioning이 꺼져 있다
 
 A) AWS Backup
 B) DataSync
-C) S3에 직접 업로드
+C) 백업 작업을 다시 작성해 소프트웨어가 파일을 S3 버킷에 직접 업로드하고, 보존 기간은 수명 주기 규칙으로 관리하게 한다
 D) Storage Gateway — Tape Gateway(VTL), 기존 백업 SW가 가상 테이프로 인식하고 실제론 S3→Glacier 저장
 
 **정답: D**
@@ -172,7 +213,7 @@ D) Storage Gateway — Tape Gateway(VTL), 기존 백업 SW가 가상 테이프�
 **문제 4.** 운영 데이터센터를 AWS로 DR 페일오버 가능하게 하되, 평소 비용은 최소화하고 페일오버 시 분 단위로 복구해야 한다. 어떤 도구인가?
 
 A) S3 Cross-Region Replication
-B) AWS Elastic Disaster Recovery(DRS) — 블록 레벨 CDP로 평소 작은 Staging에 복제, 페일오버 시 실제 크기 인스턴스 launch
+B) AWS Elastic Disaster Recovery(DRS)
 C) Storage Gateway Volume Gateway
 D) DataSync 정기 동기화
 
@@ -182,41 +223,41 @@ D) DataSync 정기 동기화
 
 ---
 
-**문제 5.** S3 객체에 5년간 변경·삭제를 절대 불가능하게(규제 WORM) 강제하려 한다. 어떤 기능과 전제가 필요한가?
+**문제 5.** 여러 대륙의 사용자가 ap-northeast-2의 S3 버킷 하나에 수 GB 파일을 업로드한다. 먼 지역의 업로드가 느리다. 버킷은 그 리전에 있어야 한다. 애플리케이션 변경을 최소화하며 가장 효과적인 방법은?
 
-A) IAM 정책으로 삭제 거부
-B) S3 Object Lock Compliance 모드 + 5년 retention, Versioning 활성화 필수
-C) Cross-Region Replication
-D) Lifecycle Policy로 Glacier 이동
+A) S3 Transfer Acceleration과 multipart upload를 사용한다
+B) 버킷에서 사용자와 가까운 리전으로 Cross-Region Replication을 켠다
+C) 객체를 S3 Intelligent-Tiering으로 옮긴다
+D) 버킷 리전에 Storage Gateway File Gateway를 만든다
 
-**정답: B**
+**정답: A**
 
-해설: S3 Object Lock의 Compliance 모드는 retention 기간 동안 루트 계정조차 객체를 삭제·덮어쓸 수 없는 WORM 보관을 제공해 SEC 17a-4·HIPAA 같은 규제를 만족하고 Ransomware·내부자 삭제를 방어한다. Object Lock은 특정 버전을 고정하므로 Versioning 활성화가 필수다. IAM(A)은 권한 탈취 시 우회되어 불변성을 보장하지 못한다. Snapshot Lock·Vault Lock과 같은 WORM 모델이다.
-
----
-
-**문제 6.** 온프레미스 NAS의 50TB 데이터를 S3로 1회성 마이그레이션하려 한다. 네트워크 대역폭은 충분하다. 무결성 검증과 재시도까지 자동인 도구는?
-
-A) aws s3 sync 스크립트
-B) AWS DataSync — 병렬 전송 + 체크섬 검증 + 증분 재시도로 대용량 전송 자동화
-C) Snowball
-D) Transfer Family(SFTP)
-
-**정답: B**
-
-해설: DataSync는 대용량 데이터 전송·동기화 전용 엔진으로, 자동 병렬 전송, 전송 후 체크섬 무결성 검증, 중단 시 증분 재시도, 암호화를 제공한다. `s3 sync` 스크립트(A)는 단일 스레드·검증 부재·중단 시 재시작 문제가 있다. Snowball(C)은 대역폭이 부족하거나 페타바이트급일 때, Transfer Family(D)는 외부 파트너의 SFTP 파일 교환용이다. 대역폭이 충분한 50TB 전송은 DataSync가 정석이다.
+해설: Transfer Acceleration은 가까운 CloudFront 엣지에서 데이터를 받아 AWS 네트워크로 버킷까지 전달하고, multipart upload는 병렬 전송과 파트별 재시도를 더한다. CRR은 소스 버킷에 도착한 뒤에 복사하므로 업로드를 빠르게 하지 않는다. Intelligent-Tiering은 저장 비용 문제다. 대상 리전의 게이트웨이는 사용자와의 거리를 줄이지 못한다.
 
 ---
 
-**문제 7.** 자주 바뀌는 데이터를 비용 절감하려 Standard-IA로 옮겼더니 오히려 비용이 늘었다. 그리고 접근 패턴을 예측하기 어렵다. 더 나은 선택은?
+**문제 6.** 불안정한 회선으로 대형 백업 파일을 받는 버킷의 저장 요금이 보이는 객체의 합보다 훨씬 크다. Versioning은 꺼져 있다. 가장 가능성 높은 원인과 해결은?
 
-A) Glacier Deep Archive로 이동
-B) S3 Intelligent-Tiering — 접근 패턴에 따라 자동으로 등급을 옮겨 최소 보관 기간 위반 없이 비용 최적화
-C) One Zone-IA
-D) Standard 그대로 두고 Lifecycle 비활성화
+A) 객체가 Standard 클래스에 있으므로 Standard-IA로 옮긴다
+B) 복제가 객체를 중복 저장하므로 복제를 끈다
+C) 미완료 multipart 파트, 중단 수명 주기 규칙 추가
+D) Transfer Acceleration이 엣지에 두 번째 사본을 저장하므로 끈다
 
-**정답: B**
+**정답: C**
 
-해설: Standard-IA는 30일 최소 보관 기간이 있어 자주 바뀌는(30일 전에 교체/삭제되는) 데이터를 넣으면 최소 기간만큼 과금돼 오히려 비싸진다. 접근 패턴을 예측하기 어려운 데이터는 Intelligent-Tiering이 적합하다 — 객체별 접근 빈도를 모니터링해 자동으로 Frequent/Infrequent 등급 사이를 옮기므로 최소 보관 위반 없이 비용을 최적화한다. Deep Archive(A)는 복원이 12~48시간이라 자주 접근하는 데이터에 부적합하다.
+해설: 완료되지 않은 multipart upload의 파트는 객체 목록에 나타나지 않지만 저장·과금되며, 회선이 끊기면 많이 생긴다. 수명 주기 규칙이 지정한 일수 뒤에 이를 중단·정리한다. 스토리지 클래스를 바꿔도 남은 파트는 없어지지 않는다. 복제는 대상 버킷으로 복사할 뿐 이 버킷에 더하지 않는다. Transfer Acceleration은 엣지에 사본을 보관하지 않는다.
+
+---
+
+**문제 7.** FSx for Windows File Server 공유의 사용자들이 덮어쓴 스프레드시트 하나의 어제 버전을 관리자의 백업 복원 없이 직접 되살리고 싶어 한다. 관리자가 할 일은?
+
+A) 파일 시스템에 S3 Versioning을 켠다
+B) 일일 FSx 백업에 의존해 요청 시 새 파일 시스템을 복원한다
+C) Multi-AZ를 켜서 standby가 이전 버전을 보관하게 한다
+D) 파일 시스템에서 섀도 복사본을 켜고 일정을 지정한다
+
+**정답: D**
+
+해설: 섀도 복사본은 최종 사용자가 파일 탐색기에서 복원할 수 있는 시점 사본이며 기본으로는 꺼져 있다. FSx for Windows는 S3 버킷이 아니므로 S3 Versioning이 적용되지 않는다. 백업 복원은 새 파일 시스템을 만들고 관리자가 필요하다. Multi-AZ standby는 덮어쓰기까지 복제하므로 이전 버전을 남기지 않는다.
 
 ---

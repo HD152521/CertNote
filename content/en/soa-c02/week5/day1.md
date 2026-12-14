@@ -2,7 +2,7 @@
 
 At 2 AM, an urgent Slack message arrives from the security team: "Log4Shell (CVE-2021-44228) vulnerability—patch all servers immediately." You have 300 EC2 instances. If you search for SSH keys, connect through Bastion, and log into each one individually, you'll burn through the night. You have patching scripts, but how do you push them to 300 instances simultaneously? This is when an operator reaches for AWS Systems Manager (SSM).
 
-SSM started in 2015 as "EC2 Run Command" and has evolved into a massive operations platform that now spans agent-based instance management, centralized configuration, automated patching, session auditing, and complex operational automation. On the SOA-C02 exam, SSM accounts for 15–20% of all questions. Today we map SSM's entire landscape and learn the conditions and troubleshooting methods that operators must verify daily for Managed Instances.
+SSM started in 2015 as "EC2 Run Command" and has evolved into a massive operations platform that now spans agent-based instance management, centralized configuration, automated patching, session auditing, and complex operational automation. On the SOA-C03 exam, SSM accounts for 15–20% of all questions. Today we map SSM's entire landscape and learn the conditions and troubleshooting methods that operators must verify daily for Managed Instances.
 
 ## SSM's Origins: A Brief History of Agent-Based Management
 
@@ -43,7 +43,7 @@ SSM is not a single service but a collection of capabilities. When you enter Sys
 | **Node Management** | Fleet Manager, Run Command, Session Manager, Patch Manager, State Manager, Inventory, Compliance, Distributor, Hybrid Activations | Core instance state management |
 | **Shared Resources** | SSM Documents, Quick Setup | Foundation layer for all capabilities |
 
-On SOA-C02, the Node Management category (especially Run Command, Session Manager, Patch Manager, State Manager) is heavily tested. Today we dig deep into **Managed Instances**, **SSM Agent**, Fleet Manager, and Inventory—the prerequisite conditions for all other capabilities.
+On SOA-C03, the Node Management category (especially Run Command, Session Manager, Patch Manager, State Manager) is heavily tested. Today we dig deep into **Managed Instances**, **SSM Agent**, Fleet Manager, and Inventory—the prerequisite conditions for all other capabilities.
 
 ## SSM Agent: The Bridge Between Instances and AWS
 
@@ -348,7 +348,7 @@ sudo amazon-ssm-agent -register \
 - Standard Tier: up to 1,000 instances/month free
 - Advanced Tier: $0.00695/instance/hour (large on-premises fleet or Session Manager logging needed)
 
-> 💡 **Related Theory**: Hybrid Activations' concept comes from "unified control plane" architecture. Google's Anthos (GKE + on-premises) and Azure Arc (unified management across environments) implement the same concept. Managing workloads from any environment through a single control plane is the key operations pattern for the multi-cloud/hybrid era. The CNCF (Cloud Native Computing Foundation) implements this pattern in the open-source "Crossplane." On SOA-C02, the answer to "how do I manage on-premises servers with SSM?" is always Hybrid Activations.
+> 💡 **Related Theory**: Hybrid Activations' concept comes from "unified control plane" architecture. Google's Anthos (GKE + on-premises) and Azure Arc (unified management across environments) implement the same concept. Managing workloads from any environment through a single control plane is the key operations pattern for the multi-cloud/hybrid era. The CNCF (Cloud Native Computing Foundation) implements this pattern in the open-source "Crossplane." On SOA-C03, the answer to "how do I manage on-premises servers with SSM?" is always Hybrid Activations.
 
 ## SSM vs Competing Tools
 

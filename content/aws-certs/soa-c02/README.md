@@ -1,4 +1,4 @@
-# 🏆 AWS Certified CloudOps Engineer - Associate (SOA-C02) 12주 학습 커리큘럼
+# 🏆 AWS Certified CloudOps Engineer - Associate (SOA-C03) 12주 학습 커리큘럼
 
 > **목표**: AWS Certified CloudOps Engineer - Associate (구 SysOps Administrator) 자격증 취득
 > **총 학습 기간**: 12주 × 5일 = 60일
@@ -10,25 +10,27 @@
 
 | 항목 | 내용 |
 |------|------|
-| 시험 코드 | SOA-C02 |
-| 시험 시간 | 180분 |
-| 문제 수 | 65문항 (객관식 + 다중 응답) |
+| 시험 코드 | SOA-C03 |
+| 시험 시간 | 130분 |
+| 문제 수 | 65문항 (채점 50 + 비채점 15, 객관식 + 복수 응답) |
 | 합격 점수 | 720점 / 1000점 |
 | 시험 비용 | $150 USD |
-| 비고 | 2024년부터 실습 랩(Exam Labs) 일시 제외, 시나리오형 객관식 비중 ↑ |
+| 유효 기간 | 3년 |
+| 시험 언어 | 영어, 일본어 (한국어·중국어 간체는 2026년 11월 19일 이후 종료) |
+
+> 영어가 모국어가 아니면 시험 예약 전에 ESL +30(30분 연장)을 신청할 수 있습니다. [AWS 시험 정책](https://aws.amazon.com/certification/policies/before-testing/)
 
 ## 📊 시험 도메인 및 비중
 
 | 도메인 | 내용 | 비중 |
 |--------|------|------|
-| 도메인 1 | 모니터링·로깅·수정 (Monitoring, Logging, Remediation) | 20% |
-| 도메인 2 | 안정성·BCP (Reliability & Business Continuity) | 16% |
-| 도메인 3 | 배포·프로비저닝·자동화 (Deployment, Provisioning, Automation) | 18% |
-| 도메인 4 | 보안·컴플라이언스 (Security & Compliance) | 16% |
-| 도메인 5 | 네트워킹·콘텐츠 전송 (Networking & Content Delivery) | 18% |
-| 도메인 6 | 비용·성능 최적화 (Cost & Performance Optimization) | 12% |
+| 도메인 1 | 모니터링·로깅·분석·교정·성능 최적화 | 22% |
+| 도메인 2 | 안정성·비즈니스 연속성 | 22% |
+| 도메인 3 | 배포·프로비저닝·자동화 | 22% |
+| 도메인 4 | 보안·컴플라이언스 | 16% |
+| 도메인 5 | 네트워킹·콘텐츠 전송 | 18% |
 
-> 💡 SOA-C02는 "운영자(Operator) 관점"의 시험입니다. 어떤 서비스가 무엇인지보다 **"이런 장애가 발생했을 때 어떻게 대응할 것인가"**, **"메트릭/로그를 어떻게 자동화할 것인가"**가 핵심입니다.
+> 💡 SOA-C03는 "운영자(Operator) 관점"의 시험입니다. 어떤 서비스가 무엇인지보다 **"이런 장애가 발생했을 때 어떻게 대응할 것인가"**, **"메트릭/로그를 어떻게 자동화할 것인가"**가 핵심입니다.
 
 ---
 
@@ -61,13 +63,13 @@
 | 목 | [week3/day4.md](week3/day4.md) | Synthetics Canary, RUM, ServiceLens, X-Ray |
 | 금 | [week3/day5.md](week3/day5.md) | Week 3 복습 + 시나리오 10문제 |
 
-### Week 4: 로깅·감사 (CloudTrail, Config, Audit Manager)
+### Week 4: 로깅·감사 (CloudTrail, Config, ELB 로그)
 | 일차 | 파일 | 주제 |
 |------|------|------|
 | 월 | [week4/day1.md](week4/day1.md) | CloudTrail - Management/Data Event, Organization Trail |
 | 화 | [week4/day2.md](week4/day2.md) | CloudTrail Lake, Insights, EventBridge 연동 |
 | 수 | [week4/day3.md](week4/day3.md) | AWS Config - Rule, Conformance Pack, Remediation |
-| 목 | [week4/day4.md](week4/day4.md) | Audit Manager, License Manager, Resource Explorer |
+| 목 | [week4/day4.md](week4/day4.md) | ELB 상태 확인, 장애 진단, 액세스 로그 |
 | 금 | [week4/day5.md](week4/day5.md) | Week 4 복습 + 시나리오 10문제 |
 
 ### Week 5: Systems Manager (운영 자동화의 핵심)
@@ -79,29 +81,29 @@
 | 목 | [week5/day4.md](week5/day4.md) | Parameter Store, Session Manager, Automation Runbook |
 | 금 | [week5/day5.md](week5/day5.md) | Week 5 복습 + 시나리오 10문제 |
 
-### Week 6: IaC - CloudFormation 운영
+### Week 6: IaC 운영 (CloudFormation, CDK, Terraform)
 | 일차 | 파일 | 주제 |
 |------|------|------|
 | 월 | [week6/day1.md](week6/day1.md) | CloudFormation 기초 - Stack, Template, Resource |
 | 화 | [week6/day2.md](week6/day2.md) | Change Set, Drift Detection, Rollback Trigger |
 | 수 | [week6/day3.md](week6/day3.md) | Nested Stack, Cross-Stack Reference, StackSets |
-| 목 | [week6/day4.md](week6/day4.md) | Service Catalog, AppConfig, AppRegistry |
-| 금 | [week6/day5.md](week6/day5.md) | Week 6 복습 + 시나리오 10문제 |
+| 목 | [week6/day4.md](week6/day4.md) | AWS CDK, Terraform, Git |
+| 금 | [week6/day5.md](week6/day5.md) | Week 6 복습 + 시나리오 12문제 |
 
-### Week 7: 배포·프로비저닝 (Beanstalk, OpsWorks, CodeDeploy)
+### Week 7: 배포·프로비저닝 (ECS·EKS, CodeDeploy, Image Builder, 스케일링)
 | 일차 | 파일 | 주제 |
 |------|------|------|
-| 월 | [week7/day1.md](week7/day1.md) | Elastic Beanstalk - 배포 정책(All at once/Rolling/Immutable/Blue-Green) |
+| 월 | [week7/day1.md](week7/day1.md) | ECS·EKS 배포, ECR 이미지, Container Insights |
 | 화 | [week7/day2.md](week7/day2.md) | CodeDeploy - In-place vs Blue-Green, AppSpec, Hooks |
 | 수 | [week7/day3.md](week7/day3.md) | EC2 Image Builder, AMI 수명주기, Golden Image 운영 |
-| 목 | [week7/day4.md](week7/day4.md) | OpsWorks, AWS Proton(2026-10-07 지원 종료), Launch Templates 운영 |
-| 금 | [week7/day5.md](week7/day5.md) | Week 7 복습 + 시나리오 10문제 |
+| 목 | [week7/day4.md](week7/day4.md) | Launch Template, Mixed Instances, EC2·ECS·Lambda 스케일링 |
+| 금 | [week7/day5.md](week7/day5.md) | Week 7 복습 + 시나리오 12문제 |
 
 ### Week 8: 네트워킹 운영 (VPC 트러블슈팅)
 | 일차 | 파일 | 주제 |
 |------|------|------|
 | 월 | [week8/day1.md](week8/day1.md) | VPC - 서브넷, 라우팅, NACL vs SG, IPv6 |
-| 화 | [week8/day2.md](week8/day2.md) | VPC Flow Logs, Traffic Mirroring, Reachability Analyzer |
+| 화 | [week8/day2.md](week8/day2.md) | 네트워크 트래픽 관찰 - VPC 도구, CloudWatch 네트워크 모니터링, 서비스 로그 |
 | 수 | [week8/day3.md](week8/day3.md) | NAT Gateway, VPC Endpoint, PrivateLink |
 | 목 | [week8/day4.md](week8/day4.md) | Transit Gateway, VPN, Direct Connect, Route 53 운영 |
 | 금 | [week8/day5.md](week8/day5.md) | Week 8 복습 + 시나리오 10문제 |
@@ -109,7 +111,7 @@
 ### Week 9: 보안 운영 (KMS, Secrets, GuardDuty, Security Hub)
 | 일차 | 파일 | 주제 |
 |------|------|------|
-| 월 | [week9/day1.md](week9/day1.md) | KMS - Key Policy, Grant, 회전, CloudHSM |
+| 월 | [week9/day1.md](week9/day1.md) | KMS - Key Policy, Grant, 회전, ACM과 전송 중 암호화 |
 | 화 | [week9/day2.md](week9/day2.md) | Secrets Manager 운영 - 자동 회전, Cross-Region Replication |
 | 수 | [week9/day3.md](week9/day3.md) | IAM Access Analyzer, Trusted Advisor 보안 체크 |
 | 목 | [week9/day4.md](week9/day4.md) | GuardDuty, Security Hub, Inspector, Macie |
@@ -124,23 +126,23 @@
 | 목 | [week10/day4.md](week10/day4.md) | S3 복제(CRR/SRR), Storage Gateway, Elastic Disaster Recovery |
 | 금 | [week10/day5.md](week10/day5.md) | Week 10 복습 + 시나리오 10문제 |
 
-### Week 11: 성능·비용 최적화
+### Week 11: 성능 최적화 (컴퓨트, 스토리지, DB·캐시)
 | 일차 | 파일 | 주제 |
 |------|------|------|
 | 월 | [week11/day1.md](week11/day1.md) | Compute Optimizer, Right Sizing, EC2 인스턴스 패밀리 |
-| 화 | [week11/day2.md](week11/day2.md) | Trusted Advisor - 6개 체크 카테고리 |
-| 수 | [week11/day3.md](week11/day3.md) | Cost Explorer, AWS Budgets, Cost Allocation Tag |
-| 목 | [week11/day4.md](week11/day4.md) | Savings Plans, Reserved Instances, Spot 운영 |
-| 금 | [week11/day5.md](week11/day5.md) | Week 11 복습 + 시나리오 10문제 |
+| 화 | [week11/day2.md](week11/day2.md) | EBS와 S3 성능 |
+| 수 | [week11/day3.md](week11/day3.md) | 공유 파일 스토리지 - EFS, FSx, S3 Files |
+| 목 | [week11/day4.md](week11/day4.md) | DB·캐시 성능 - Database Insights, DynamoDB, DAX, ElastiCache |
+| 금 | [week11/day5.md](week11/day5.md) | Week 11 복습 + 시나리오 12문제 |
 
-### Week 12: 최종 복습 & 시나리오 모의고사
+### Week 12: 콘텐츠 전송, 최종 복습 & 모의고사
 | 일차 | 파일 | 주제 |
 |------|------|------|
-| 월 | [week12/day1.md](week12/day1.md) | 도메인 1·2 복습 (모니터링·로깅 + 안정성·BCP) |
-| 화 | [week12/day2.md](week12/day2.md) | 도메인 3·4 복습 (배포·자동화 + 보안·컴플라이언스) |
-| 수 | [week12/day3.md](week12/day3.md) | 도메인 5·6 복습 (네트워킹 + 비용·성능) |
-| 목 | [week12/day4.md](week12/day4.md) | 트러블슈팅 케이스 모음 (실전 시나리오 20제) |
-| 금 | [week12/day5.md](week12/day5.md) | 최종 모의고사 + 약점 분석 |
+| 월 | [week12/day1.md](week12/day1.md) | CloudFront와 Global Accelerator |
+| 화 | [week12/day2.md](week12/day2.md) | 도메인 1~3 다시 읽기 |
+| 수 | [week12/day3.md](week12/day3.md) | 도메인 4·5 다시 읽기 |
+| 목 | [week12/day4.md](week12/day4.md) | 전체 모의고사 50문항 + 약점 분석 |
+| 금 | [week12/day5.md](week12/day5.md) | D-Day 점검 + 짧은 모의고사 20문항 |
 
 ---
 
@@ -154,14 +156,14 @@
 ## 🧠 CloudOps 시험 합격 팁
 
 1. **"운영자처럼 생각하기"**: 개발자 시험과 달리, 코드를 짜는 게 아니라 "이미 돌아가는 시스템을 어떻게 모니터링·자동화·복구할 것인가"가 핵심
-2. **CloudWatch + SSM 출제 비중 최고**: 두 서비스만 깊이 파도 30점은 확보
+2. **CloudWatch + SSM 출제 비중 최고**: 두 서비스는 여러 도메인에 걸쳐 반복 출제
 3. **시나리오 키워드 캐치**: "비용 효율적", "운영 부하 최소", "자동 복구", "감사 요건 충족" 같은 키워드가 정답의 단서
 4. **트러블슈팅 사고 흐름**: 메트릭 → 로그 → CloudTrail → Config 이력 순으로 점검하는 패턴 익히기
 5. **차이점 비교 강화**: SG vs NACL, Multi-AZ vs Read Replica, In-place vs Blue-Green, NAT GW vs Endpoint
 
 ## 🔗 유용한 자료
 
-- [AWS 공식 시험 가이드 PDF](https://d1.awsstatic.com/training-and-certification/docs-cloudops-engineer-associate/AWS-Certified-CloudOps-Engineer-Associate_Exam-Guide.pdf)
+- [AWS 공식 시험 가이드 (SOA-C03)](https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.html)
 - [AWS Skill Builder - CloudOps Path](https://skillbuilder.aws/)
 - [AWS Well-Architected Framework - Operational Excellence Pillar](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html)
 - [AWS Systems Manager User Guide](https://docs.aws.amazon.com/systems-manager/)

@@ -1,4 +1,4 @@
-# Day 2 - VPC 트래픽을 들여다보는 세 가지 도구, 그리고 메타데이터의 한계
+# Day 2 - 네트워크 트래픽 관찰: VPC 도구, CloudWatch 네트워크 모니터링, 서비스 로그
 
 VPC를 만들고 인스턴스를 띄우면 트래픽이 흐르기 시작한다. 그런데 "지금 무엇이 흐르고 있는지"를 보려고 하면 갑자기 막막해진다. 운영자가 가장 자주 묻는 질문은 셋이다 — ① 누가 누구와 얼마나 통신하고 있나, ② 의심스러운 패킷의 실제 내용은 무엇인가, ③ 이 인스턴스가 저 RDS에 정말로 닿을 수 있나. AWS는 이 세 질문에 각각 다른 도구를 준다. Flow Logs, Traffic Mirroring, Reachability Analyzer. 이름만 보면 비슷해 보이지만 본질이 완전히 다르다.
 
@@ -203,6 +203,57 @@ NAA는 **Access Scope**라는 쿼리를 정의한다 — "Source = IGW, Destinat
 
 Reachability Analyzer의 알고리즘은 학술계의 **Network Verification** 분야에서 발전한 기법이다. 2010년대 초 Stanford의 Header Space Analysis(HSA)와 그 후속 NetKAT(Cornell), Batfish(Princeton/Intentionet)가 같은 문제를 풀었다 — "네트워크 정책을 SMT solver나 BDD로 모델링해서 도달성 결정". AWS는 이 학술 기법을 SDN 컨트롤 플레인에 통합해 상품화했다. 이 분야 논문 한 편을 추천한다면 "A General Approach to Network Configuration Analysis"(Fogel et al., NSDI 2015) — Batfish의 원조 논문이고 Reachability Analyzer가 비슷한 방향이다.
 
+## CloudWatch 네트워크 모니터링: VPC 하나를 넘어
+
+Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 사용자가 불편을 겪는지, 데이터센터로 가는 경로에서 패킷이 유실되는지는 알려 주지 않는다. 이 질문은 **CloudWatch 네트워크 모니터링**이 맡는다.
+
+| 도구 | 관찰 대상 | 에이전트 | 대표 질문 |
+|------|-----------|----------|-----------|
+| **Internet Monitor** | AWS 애플리케이션과 인터넷 사용자 사이의 트래픽. AWS의 글로벌 연결 데이터를 사용 | 없음. 모니터에 리소스를 추가 | "그 도시 사용자의 문제는 ISP 탓인가 AWS 탓인가?" |
+| **Network Synthetic Monitor** | VPC 서브넷에서 온프레미스 IP까지의 하이브리드 경로를 probe로 측정 | 없음 | "Direct Connect나 VPN의 지연·손실이 늘고 있나?" |
+| **Network Flow Monitor** | 워크로드 사이, 그리고 S3·DynamoDB 등으로 가는 TCP 흐름: 재전송, 타임아웃, 왕복 시간, 바이트 | 인스턴스에 경량 에이전트 | "느린 원인이 내 애플리케이션인가 AWS 네트워크인가?" |
+| **Performance Monitor** | 가용 영역 간, 리전 간, AWS 서비스로 가는 네트워크 경로의 성능 저하 점수 | 없음 | "내 VPC가 쓰는 경로가 지금 저하 상태인가?" |
+
+모두 CloudWatch에 메트릭을 남기므로 알람을 걸 수 있다. Network Flow Monitor와 Network Synthetic Monitor의 **network health indicator(NHI)** 는 AWS 네트워크 문제와 내 문제를 구분하는 데 도움이 된다. 다만 synthetic probe의 NHI는 Direct Connect와 리전 간 경로에 적용되며 모든 경로에 적용되지는 않는다.
+
+## 엣지·로드 밸런서·컨테이너 로그
+
+요청 하나는 응답되기까지 CloudFront, AWS WAF, 로드 밸런서, 컨테이너를 지난다. 계층마다 기록하는 내용이 다르고, 대부분의 로깅은 **켜기 전까지 꺼져 있다**.
+
+| 원본 | 기록 내용 | 대상 |
+|------|-----------|------|
+| **ALB access log** | 모든 요청: 클라이언트 IP, 대상, 처리 시간, 상태 코드. best effort이며 노드마다 5분 주기로 파일 생성 | Amazon S3 (새 방식: CloudWatch Logs 전달 설정으로 CloudWatch Logs, Firehose, S3) |
+| **ALB connection log** | 연결 단위의 TLS handshake와 클라이언트 인증서 정보 | Amazon S3 (새 방식은 위와 같음) |
+| **AWS WAF 로그** | 평가한 요청과 일치한 규칙의 동작 | CloudWatch Logs(로그 그룹 이름은 `aws-waf-logs-`로 시작해야 함), S3, Data Firehose |
+| **CloudFront standard log** | 모든 viewer 요청 | CloudWatch Logs, Data Firehose, S3 |
+| **CloudFront real-time log** | 지정한 필드를 샘플링 또는 전량으로 수 초 안에 전달 | Kinesis Data Streams |
+
+```bash
+# ALB access log 켜기
+aws elbv2 modify-load-balancer-attributes \
+  --load-balancer-arn "$ALB_ARN" \
+  --attributes Key=access_logs.s3.enabled,Value=true \
+               Key=access_logs.s3.bucket,Value=alb-logs-111122223333
+```
+
+함께 읽을 때는 요청을 따라간다. CloudFront 로그는 엣지가 캐시로 응답했는지, WAF 로그는 규칙이 차단했는지, ALB 로그는 대상이 느렸는지(`target_processing_time`) 로드 밸런서가 직접 오류를 냈는지(`target_status_code` 없이 `elb_status_code`만 있음)를 보여 준다.
+
+**컨테이너 로그**는 런타임이 표준 출력을 보내는 곳으로 간다.
+
+- **ECS**: `awslogs` 로그 드라이버가 CloudWatch Logs로 보낸다. Fluent Bit이나 Fluentd를 쓰는 **FireLens**는 더 다양한 대상으로 라우팅한다.
+- **EKS**: CloudWatch Observability add-on이 노드에서 Fluent Bit을 실행한다. **EKS Fargate**에는 내장 Fluent Bit 로그 라우터가 있으며, `aws-observability` 네임스페이스의 `aws-logging` ConfigMap으로 설정한다.
+
+```json
+"logConfiguration": {
+  "logDriver": "awslogs",
+  "options": {
+    "awslogs-group": "/ecs/web-service",
+    "awslogs-region": "ap-northeast-2",
+    "awslogs-stream-prefix": "web"
+  }
+}
+```
+
 ## IPAM — 멀티 계정의 IP 거버넌스
 
 운영 환경이 커지면 **IP 주소 충돌**이 새로운 문제가 된다. 50개 계정에 100개 VPC를 만들다 보면 누군가 `10.5.0.0/16`을 두 군데서 쓰게 되고, 이 두 VPC를 Transit Gateway로 연결할 때 라우팅이 불가능해진다. CIDR 충돌은 한 번 생기면 한쪽 VPC를 재구성해야 풀린다 — 모든 인스턴스의 IP가 바뀌므로 다운타임 + 설정 변경 + 테스트가 따른다.
@@ -224,6 +275,8 @@ IPAM은 **사용량 추적**도 한다 — "현재 pool의 70%가 사용 중, pr
 
 VPC 트래픽을 들여다보는 세 도구 — Flow Logs, Traffic Mirroring, Reachability Analyzer — 는 각각 **메타데이터, 패킷, 시뮬레이션**이라는 다른 추상화 레벨에서 작동한다. 운영자가 어떤 질문에 답하려는지 먼저 정하고, 그에 맞는 도구를 골라야 한다. "누가 누구와 통신하나"는 Flow Logs, "무엇이 흐르는가"는 Traffic Mirroring, "닿을 수 있나"는 Reachability Analyzer.
 
+VPC 밖으로 넓히면 CloudWatch 네트워크 모니터링이 인터넷·하이브리드·워크로드 경로를 보고, 엣지·WAF·로드 밸런서·컨테이너 로그가 요청이 어디서 실패했는지 알려 준다.
+
 함정은 두 개다. ① Flow Logs는 169.254.x.x AWS 내부 트래픽을 안 본다 — 이건 ENI를 거치지 않는 hypervisor 직접 처리 때문. ② Traffic Mirroring은 Nitro 인스턴스만 지원한다 — SDN 칩이 패킷을 보고 있어야 복사도 가능하다는 아키텍처 결과.
 
 다음 글에선 VPC가 외부와 통신하는 방법들 — NAT Gateway, VPC Endpoint, PrivateLink — 를 본다. Flow Logs로 NAT GW 비용 폭증을 발견했다면, 다음 단계는 "어떤 트래픽을 NAT 우회시킬지" 결정하는 것이다.
@@ -235,7 +288,7 @@ VPC 트래픽을 들여다보는 세 도구 — Flow Logs, Traffic Mirroring, Re
 **문제 1.** Private 서브넷의 EC2가 외부 API 호출에 실패한다. 가장 먼저 사용할 도구는?
 
 A) Reachability Analyzer로 EC2 → IGW(또는 NAT GW) 경로 시뮬레이션
-B) GuardDuty 위협 분석
+B) GuardDuty 위협 분석으로 Flow Logs와 DNS 로그를 살펴 외부 API 호출이 거부되는 이유를 찾는다
 C) Inspector 취약점 스캔
 D) Wireshark로 패킷 캡처
 
@@ -247,8 +300,8 @@ D) Wireshark로 패킷 캡처
 
 **문제 2.** VPC Flow Logs를 켰는데 169.254.169.254 IMDS 호출 트래픽이 안 보인다. 원인은?
 
-A) IAM 권한 부족
-B) 트래픽 샘플링이 적용됨
+A) Flow Logs를 게시하는 IAM 역할에 대상이 link-local 주소(169.254.x.x)인 레코드를 기록할 권한이 빠져 있다
+B) Flow Logs에 트래픽 샘플링이 적용돼, 메타데이터 호출처럼 짧게 끝나는 요청은 대개 기록에서 건너뛴다
 C) Flow Logs 한계 — 169.254.x.x AWS 내부 트래픽(DNS, IMDS, Time Sync)은 ENI를 거치지 않아 미기록
 D) CloudWatch Logs 전송 지연
 
@@ -260,8 +313,8 @@ D) CloudWatch Logs 전송 지연
 
 **문제 3.** 보안팀이 의심스러운 인스턴스에서 오가는 실제 HTTP 헤더와 본문을 캡처해서 IDS로 분석하려 한다. 어떤 도구?
 
-A) Flow Logs로 5-tuple 필터링
-B) GuardDuty
+A) 각 레코드에 요청 헤더와 본문이 함께 담기도록 custom format을 지정하고 5-tuple 필터를 적용한 Flow Logs
+B) 검사한 패킷을 저장해 두어 분석가가 나중에 재생할 수 있는 GuardDuty
 C) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek 분석 인스턴스)
 D) Reachability Analyzer
 
@@ -275,10 +328,10 @@ D) Reachability Analyzer
 
 A) DynamoDB + Lambda
 B) ElastiCache + 자체 분석
-C) S3 (Parquet 포맷, Hive partitioning) + Athena
-D) CloudWatch Logs + Logs Insights
+C) 보존 기간을 만료 없음으로 둔 CloudWatch Logs에 저장하고 매달 전체 기간을 Logs Insights로 조회한다
+D) S3 (Parquet 포맷, Hive partitioning) + Athena
 
-**정답: C**
+**정답: D**
 
 해설: 비용 차이가 압도적이다. 1TB Flow Logs를 한 달 보관할 때 CloudWatch Logs는 약 $530, S3 Parquet은 약 $25 — 20배 차이. Parquet은 컬럼형 압축으로 Athena 쿼리가 스캔하는 바이트가 5-10배 작아져 쿼리 비용($5/TB)도 줄어든다. Hive-compatible partitioning(year/month/day/hour)을 켜면 시간 범위 쿼리 시 다른 파티션은 아예 스캔하지 않는다. CloudWatch Logs + Insights는 실시간 알람·짧은 보관에 적합하고, 장기 분석은 S3 + Athena가 표준이다.
 
@@ -286,7 +339,7 @@ D) CloudWatch Logs + Logs Insights
 
 **문제 5.** 회사가 운영 VPC에서 "인터넷에서 직접 도달 가능한 모든 인스턴스"를 정기적으로 자동 점검하려 한다. 가장 적합한 도구는?
 
-A) Reachability Analyzer (점 대 점 시뮬레이션)
+A) 인터넷 게이트웨이에서 인스턴스마다 점 대 점 경로를 따로 만들어 Reachability Analyzer를 실행한다
 B) Network Access Analyzer + Access Scope (광역 정책 스캔)
 C) Inspector
 D) Config Rule
@@ -297,28 +350,28 @@ D) Config Rule
 
 ---
 
-**문제 6.** 운영자가 Logs Insights로 "지난 1시간 동안 가장 거부된 dst port"를 보려 한다. 가장 적절한 쿼리는?
+**문제 6.** DynamoDB를 호출하는 EC2 애플리케이션 사용자가 응답이 느리다고 한다. 팀은 해당 TCP 흐름의 지연·재전송 데이터와 AWS 네트워크 문제인지 여부를 알고 싶다. 무엇을 써야 하나?
 
-A) `fields @timestamp | filter action="ACCEPT" | stats count(*) by srcAddr`
-B) `fields @timestamp, dstPort, action | filter action="REJECT" | stats count(*) as rejects by dstPort | sort rejects desc | limit 20`
-C) `SELECT * FROM logs WHERE port > 1024`
-D) `fields @message | parse @message`
-
-**정답: B**
-
-해설: Logs Insights 쿼리 표준 패턴. `filter`로 REJECT만 골라내고, `stats count(*) by dstPort`로 포트별 집계, `sort desc + limit`으로 상위 20개. 같은 src에서 여러 dst port로 REJECT가 분산돼 있으면 포트 스캔 시도, 단일 dst port로 집중돼 있으면 brute-force 시도일 가능성이 높다. A는 ACCEPT를 보고 있어서 거부 분석에 안 맞다. C는 SQL 문법(Athena용)이지 Logs Insights 문법이 아니다. D는 비정형 로그 파싱용으로 Flow Logs처럼 정형 데이터엔 불필요.
-
----
-
-**문제 7.** IPAM의 가장 핵심적인 가치는?
-
-A) 라우팅 자동화
-B) IP 주소를 더 빠르게 할당
-C) 인스턴스 수 늘리기
-D) 멀티 계정 환경에서 CIDR 충돌 사전 방지 + 중앙 사용량 추적
+A) 집계 간격을 1분으로 둔 VPC Flow Logs를 Logs Insights로 조회해 느린 흐름을 찾는다
+B) DynamoDB 테이블을 인터넷 노출 리소스로 모니터에 추가한 Internet Monitor를 사용한다
+C) 인스턴스와 DynamoDB gateway endpoint 사이에 Reachability Analyzer를 반복 실행한다
+D) 인스턴스에 Network Flow Monitor 에이전트를 설치하고 network health indicator를 확인한다
 
 **정답: D**
 
-해설: IPAM은 IP 할당 속도와 무관하다. 핵심 가치는 거버넌스 — 50개 계정 100개 VPC 환경에서 누군가 `10.5.0.0/16`을 두 군데서 쓰는 사고를 사전에 막는다. CIDR 충돌은 한 번 발생하면 한쪽 VPC를 재구성해야 풀리고, 그건 다운타임 + 모든 인스턴스 IP 변경 + 설정 변경 + 테스트를 의미한다. IPAM은 중앙 Pool에서 자동 할당해 충돌 가능성을 차단하고, 사용량 70%/90% 알람으로 IP 고갈도 사전에 경고한다. Organizations와 통합돼 SCP로 "IPAM 외부 VPC 생성 금지" 강제도 가능.
+해설: Network Flow Monitor 에이전트는 다른 워크로드와 AWS 서비스로 가는 흐름의 TCP 왕복 시간, 재전송, 타임아웃, 바이트를 수집하고, network health indicator로 AWS 네트워크 문제 여부를 보여 준다. Flow Logs는 지연 시간을 기록하지 않고, Internet Monitor는 인터넷 사용자를 다루며, Reachability Analyzer는 성능 측정 없이 구성만 검사한다.
+
+---
+
+**문제 7.** CloudFront, AWS WAF, ALB 뒤의 웹 애플리케이션에서 일부 요청이 403을 받는다. 운영자는 어떤 WAF 규칙이 차단했는지 알아야 하고, 기록을 CloudWatch Logs에서 검색하려 한다. 어떻게 해야 하나?
+
+A) 이름이 `aws-waf-logs-`로 시작하는 CloudWatch Logs 로그 그룹으로 AWS WAF 로깅을 켠다
+B) 차단된 HTTP 요청마다 일치한 WAF 규칙이 기록되는 ALB connection log를 켠다
+C) ALB 서브넷에 VPC Flow Logs를 켜고 규칙 이름이 담긴 REJECT 레코드를 검색한다
+D) CloudFront real-time log를 S3 버킷으로 직접 보내도록 설정한 뒤, 저장된 객체에 Logs Insights를 실행한다
+
+**정답: A**
+
+해설: WAF 로그에는 평가한 요청과 조치를 취한 규칙이 담기며, CloudWatch Logs 대상은 로그 그룹 이름이 `aws-waf-logs-`로 시작해야 한다. connection log는 TLS 연결 정보이고, Flow Logs는 WAF 규칙이 없는 네트워크 메타데이터이며, CloudFront real-time log는 S3가 아니라 Kinesis Data Streams로 간다.
 
 ---

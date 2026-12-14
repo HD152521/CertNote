@@ -193,7 +193,7 @@ EKS IRSA(IAM Roles for Service Accounts)는 같은 메커니즘이다. EKS 클�
 
 ## 정리
 
-오늘 정리한 정책 평가 알고리즘은 SOA-C02 IAM 문제의 70%를 푼다. 핵심은 단순하다.
+오늘 정리한 정책 평가 알고리즘은 SOA-C03 IAM 문제의 70%를 푼다. 핵심은 단순하다.
 
 - **Deny가 이긴다** (어디서 나오든)
 - **Allow가 한 번은 있어야 한다** (identity 또는 resource policy 어디든)

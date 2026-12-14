@@ -2,7 +2,7 @@ import type { Section } from './category';
 import type { CertLevel } from './content';
 
 // 섹션별 티어(레벨) 정의 — 정렬·라벨·하이라이트의 단일 출처.
-// AWS 4티어는 기존 유지(회귀 0). K8s/TF는 콘텐츠 투입(Phase3) 시 확정.
+// AWS 4티어는 기존 유지(회귀 0). TF는 콘텐츠 투입(Phase3) 시 확정.
 export const SECTION_TIERS: Record<Section, string[]> = {
   aws: ['foundational', 'associate', 'professional', 'specialty'],
   linux: ['grade-2', 'grade-1'],
@@ -32,6 +32,14 @@ const DATA_LABELS: Record<string, string> = {
   professional: '전문가',
 };
 
+// CNCF 자격증은 레벨이 곧 시험 코드다. 영어판 허브는 section 을 'aws' 로 넘기므로 섹션과 무관하게 적용한다.
+const K8S_LABELS: Record<string, string> = {
+  kcna: 'KCNA',
+  ckad: 'CKAD',
+  cka: 'CKA',
+  cks: 'CKS',
+};
+
 function titleCase(s: string): string {
   return s.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -47,6 +55,7 @@ const EN_TIER_LABELS: Record<string, string> = {
 // 레벨 표시 라벨. AWS 알려진 값은 기존 라벨, 그 외/미등록은 title-case 폴백(회귀 안전).
 // section 생략 시 'aws' 기본 — 기존 호출부(certLevelLabel(level))가 그대로 동작.
 export function certLevelLabel(level: CertLevel, section: Section = 'aws', lang: 'ko' | 'en' = 'ko'): string {
+  if (K8S_LABELS[level]) return K8S_LABELS[level];
   if (lang === 'en' && section !== 'aws' && EN_TIER_LABELS[level]) return EN_TIER_LABELS[level];
   if (section === 'aws' && AWS_LABELS[level]) return AWS_LABELS[level];
   if (section === 'linux' && LINUX_LABELS[level]) return LINUX_LABELS[level];

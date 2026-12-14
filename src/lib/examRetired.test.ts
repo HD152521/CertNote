@@ -16,10 +16,10 @@ describe('isExamRetired', () => {
 });
 
 describe('retired tracks in content/exam-info', () => {
-  test('MLS-C01 has no successor and SOA-C02 points to SOA-C03', () => {
+  test('MLS-C01 is retired without a successor', () => {
     expect(getExamInfo('mls-c01')?.retired?.lastExamDate).toBe('2026-03-31');
     expect(getExamInfo('mls-c01')?.retired?.successor).toBeUndefined();
-    expect(getExamInfo('soa-c02')?.retired?.successor).toBe('SOA-C03');
+    expect(getExamInfo('soa-c02')?.retired).toBeUndefined();
   });
 
   test('current tracks are not marked as retired', () => {

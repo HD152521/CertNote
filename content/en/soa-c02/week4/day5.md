@@ -1,6 +1,6 @@
-# Day 5 - Week 4 Review: CloudTrail, Config, and the Audit Stack Together
+# Day 5 - Week 4 Review: CloudTrail, Config, and Load Balancer Evidence Together
 
-The tools of Week 4 answer a different question from CloudWatch. If CloudWatch shows "what is happening right now" in real time, this week's tools handle the after-the-fact, normative questions: "who did what in the past, is the current state compliant with the rules, and how do we submit the evidence to an external auditor?" For security incident response and compliance, after-the-fact tracing and an evidence system matter as much as real-time detection. Today we re-examine what layers CloudTrail, CloudTrail Lake, AWS Config, and Audit Manager form, and wrap up with 10 exam-style scenarios.
+The tools of Week 4 answer a different question from CloudWatch. If CloudWatch shows "what is happening right now" in real time, this week's tools handle the after-the-fact, normative questions: "who did what in the past, is the current state compliant with the rules, and how do we submit the evidence to an external auditor?" For security incident response and compliance, after-the-fact tracing and an evidence system matter as much as real-time detection. Day 4 added a third kind of record from the traffic side: what the load balancer knows about target health, errors, and individual requests. Today we re-examine how CloudTrail, CloudTrail Lake, and AWS Config stack up, put ELB troubleshooting next to them, and wrap up with 10 exam-style scenarios.
 
 ## The Concept Map of Week 4
 
@@ -39,16 +39,15 @@ The tools of Week 4 answer a different question from CloudWatch. If CloudWatch s
         │
         ▼
 [Conformance Pack]  ─→  A bundle of Rules (based on HIPAA/PCI/NIST)
-        │              → Deployed across the whole Organization
-        ▼
-[AWS Audit Manager]  ─→  Framework → Control → Data Source → Assessment
-                         → Automatic evidence collection (Config/CloudTrail/Security Hub)
-                         → PDF/CSV report output
+                       → Deployed across the whole Organization
+
+[Traffic side: Elastic Load Balancing]
+[Target health checks]  ─→  healthy / unhealthy + reason code
+[CloudWatch metrics]    ─→  HTTPCode_ELB_* vs HTTPCode_Target_*, TargetResponseTime
+[Access logs → S3]      ─→  target, status codes, processing times → Athena
 ```
 
-![CloudTrail records who acted, Config records what changed, and Audit Manager collects evidence from both](/diagrams/en/soa-c02-w4-audit-stack.svg)
-
-> 💡 **Related theory**: The design of this stack implements the **Defense in Depth** principle of security engineering and the theory of **Audit Trail**. NIST SP 800-92 "Guide to Computer Security Log Management" presents as a core principle that "it must always be possible to reconstruct who did what and when (accountability)." It is a layered structure in which CloudTrail provides the raw data for this accountability, Log File Validation provides tamper-evidence, Config provides state tracking, and Audit Manager provides compliance reporting.
+> 💡 **Related theory**: The design of this stack implements the **Defense in Depth** principle of security engineering and the theory of **Audit Trail**. NIST SP 800-92 "Guide to Computer Security Log Management" presents as a core principle that "it must always be possible to reconstruct who did what and when (accountability)." It is a layered structure in which CloudTrail provides the raw data for this accountability, Log File Validation provides tamper-evidence, Config provides state tracking, and Conformance Packs package the compliance rules to apply across accounts.
 
 ## Key Comparison Tables
 
@@ -63,6 +62,8 @@ The tools of Week 4 answer a different question from CloudWatch. If CloudWatch s
 | Cost | Management free, Data $0.10/100K | $0.003 per CI + $0.001 per Rule |
 | Alarm integration | EventBridge pattern matching → SNS/Lambda | Rule evaluation → SNS or Auto Remediation |
 | Tamper detection | Log File Validation (SHA-256) | No tamper detection feature |
+
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it). CloudTrail itself, trails, and Insights are not affected.
 
 **CloudTrail Lake vs S3 Trail + Athena**
 
@@ -88,18 +89,16 @@ The columnar storage design of CloudTrail Lake is the standard approach of OLAP 
 
 The Configuration change trigger evaluates the Rule right after AWS Config consumes CloudTrail events, detects a resource change, and creates a CI (Configuration Item). Therefore, if CloudTrail is not working properly, the configuration change trigger of Config Rules is also delayed. The Periodic trigger does not have this dependency and runs on Config's internal scheduler. Rules based on external system state (Credential report, IAM user list) need checking even without a "configuration change," so Periodic is right.
 
-**Audit Manager vs Config vs Trusted Advisor**
+**ELB: which evidence answers which question (Day 4)**
 
-| Item | AWS Config | AWS Audit Manager | AWS Trusted Advisor |
-|------|-----------|-------------------|---------------------|
-| Main role | Resource state evaluation, Rule violation detection | Compliance evidence collection, report automation | AWS best-practice recommendations |
-| Output | Rule evaluation results, NON_COMPLIANT list | PDF/CSV audit reports, evidence per Control | Check results, recommendations |
-| Framework concept | Conformance Pack (similar) | Central (HIPAA, PCI-DSS, SOC 2, etc.) | None |
-| Auditor support | None | Auditor account invitation and review workflow | None |
-| Automatic remediation | Auto Remediation yes | None (reports only) | None |
-| Cost | CI + Rule billed separately | Billed per Assessment | Included in Business Support+ and higher (full checks) |
+| Question | Where to look | What to remember |
+|------|------|------|
+| Which targets does the load balancer consider alive, and why not? | `describe-target-health` | `Target.Timeout` (network or overload), `Target.ResponseCodeMismatch` (wrong status code), `Target.NotInUse` (not wired to a listener) |
+| Who produced the error? | `HTTPCode_ELB_5XX_Count` vs `HTTPCode_Target_5XX_Count` | ELB side: 502 bad response or reset, 503 no registered targets, 504 timeout |
+| Which request, which target, how long? | ALB access logs in S3 (off by default, SSE-S3 only, same Region) | `target_processing_time`, `elb_status_code`, `target_status_code` |
+| Why is a broken instance never replaced? | Auto Scaling health check type | Turn on ELB health checks and set a grace period |
 
-The "Continuous Compliance" concept that Audit Manager automates has its theoretical basis in NIST SP 800-137 "Information Security Continuous Monitoring." The key is the shift from an annual snapshot audit to continuous evidence collection. PCI-DSS v4.0 (released in 2022) changed in the direction of explicitly recommending continuous monitoring, and running Audit Manager Assessments continuously is the standard implementation that meets this requirement.
+If every target in a group is unhealthy, the load balancer **fails open** and keeps sending requests to all of them, so an alarm on `UnHealthyHostCount` may be the only warning you get.
 
 ![For one security group change, CloudTrail shows who called which API, while Config shows the state before and after and the compliance verdict](/diagrams/en/soa-c02-w4-ct-vs-config.svg)
 
@@ -111,7 +110,6 @@ The "Continuous Compliance" concept that Audit Manager automates has its theoret
 | Resource state tracking | AWS Config | Asset Inventory | Azure Resource Graph |
 | SQL audit analysis | CloudTrail Lake | BigQuery Audit | Log Analytics |
 | Compliance evaluation | Config Rules | Security Command Center | Azure Policy |
-| Audit report automation | Audit Manager | Compliance Reports Manager | Microsoft Purview Compliance Manager |
 | Organization audit | Organization Trail | Org-level Audit Logs | Management Group policy |
 | Anomaly detection | CloudTrail Insights | Security Command Center AI | Microsoft Sentinel |
 
@@ -176,10 +174,10 @@ Explanation: Downloading an S3 object (GetObject) is a Data Event. Management Ev
 A) Send CloudTrail logs to CloudWatch Logs, then send SNS with a `{ $.userIdentity.type = "Root" }` Metric Filter + CloudWatch Alarm
 B) EventBridge Rule (CloudTrail event pattern `userIdentity.type = Root`) → SNS + Lambda (Slack)
 C) Evaluate Root usage with the Config Rule `root-account-mfa-enabled` and notify via SNS on NON_COMPLIANT
-D) Add Audit Manager's Root access Control to an Assessment to collect and report logins as evidence
+D) Review the Root user's last activity in the IAM credential report once a day and email the security team
 
 **Answer: B**
-Explanation: CloudTrail automatically delivers all API calls (including console logins) to the EventBridge default bus. Matching the pattern `userIdentity.type = Root` in an EventBridge Rule filters only Root logins. Specifying SNS and Lambda (calling the Slack webhook) as Targets enables real-time multi-channel notification. The Metric Filter path in A also works, but it goes through CloudTrail→CloudWatch Logs delivery, the Metric Filter, and the Alarm, so the delay is large and multi-channel Slack integration is cumbersome; EventBridge, which matches event patterns directly, is the standard for real-time multi-channel response. A Config Rule is a tool for evaluating resource state, and Audit Manager is for evidence collection and reporting, so they are unsuitable for real-time event response.
+Explanation: CloudTrail automatically delivers all API calls (including console logins) to the EventBridge default bus. Matching the pattern `userIdentity.type = Root` in an EventBridge Rule filters only Root logins. Specifying SNS and Lambda (calling the Slack webhook) as Targets enables real-time multi-channel notification. The Metric Filter path in A also works, but it goes through CloudTrail→CloudWatch Logs delivery, the Metric Filter, and the Alarm, so the delay is large and multi-channel Slack integration is cumbersome; EventBridge, which matches event patterns directly, is the standard for real-time multi-channel response. A Config Rule is a tool for evaluating resource state, and a daily credential report is not real time, so they are unsuitable for real-time event response.
 
 ---
 
@@ -195,7 +193,7 @@ Explanation: This is the standard pattern of continuous compliance + auto remedi
 
 ---
 
-**Question 4.** You must analyze one year of CloudTrail data with SQL for an external audit. What is the most suitable tool?
+**Question 4.** A company that already uses CloudTrail Lake must analyze one year of CloudTrail data with SQL for an external audit. What is the most suitable tool?
 
 A) Filter Event History in the console: export the immutable 90-day events to CSV and analyze one year of data with an external SQL tool
 B) Without an S3 Trail, run Athena alone and query CloudTrail Event History directly as a table
@@ -212,22 +210,22 @@ Explanation: Event History provides only 90 days. Analysis beyond 90 days needs 
 A) Evaluate new instances with the Config Rule `ec2-instance-no-public-ip` and mark abnormal creation as NON_COMPLIANT
 B) CloudTrail Insights (ApiCallRateInsight: detects a spike after learning a 7-day baseline)
 C) Send CloudTrail logs to CloudWatch Logs and periodically aggregate the RunInstances surge with a Logs Insights `stats count(*) by bin(5m)` query
-D) Collect RunInstances calls as evidence with Audit Manager's EC2 Control and identify call volume anomalies in a report
+D) Review the monthly Trusted Advisor report and identify unusual instance launches from the service limit checks
 
 **Answer: B**
 Explanation: CloudTrail Insights was designed for exactly this scenario. ApiCallRateInsight generates an Insight event when the call volume of a specific API (`RunInstances`) becomes statistically significantly higher than the 7-day baseline. A Config Rule evaluates resource state and does not detect call volume spikes. However, you should be aware that a 7-day learning period is needed and meaningful detection is not possible during that period.
 
 ---
 
-**Question 6.** A company must submit HIPAA compliance evidence to an external auditor. What is the most efficient tool?
+**Question 6.** An Auto Scaling group behind an ALB keeps running instances whose web process has crashed. The target group reports them as unhealthy. What should the operator change?
 
-A) Extract HIPAA-related API calls from CloudTrail Lake with SQL, convert them to Excel, and submit as audit evidence
-B) Capture Trusted Advisor's security check results and the Security Hub score and bundle them as compliance evidence
-C) Run an Assessment with Audit Manager's prebuilt HIPAA Framework → automatic evidence collection → PDF/CSV report
-D) Export the HIPAA-related Rule evaluation results of the Config Aggregator to CSV and manually map and organize them per Control
+A) Lower the target group's healthy threshold so that the crashed instances return to service sooner  
+B) Turn on ALB access logs so that Auto Scaling can read the failed requests and replace instances  
+C) Set the group's health check type to include ELB, with a grace period longer than the startup time  
+D) Create a Config Rule that marks unhealthy targets as NON_COMPLIANT and stops the load balancer  
 
-**Answer: C**
-Explanation: This is the core use case of Audit Manager. When you select the HIPAA Framework and enable an Assessment, it automatically maps and collects Config Rule results, CloudTrail API calls, and Security Hub Findings to each Control. At audit time, just clicking the "Generate report" button produces a PDF/CSV with the evidence organized. This approach is the implementation of "continuous compliance."
+**Answer: C**  
+Explanation: By default an Auto Scaling group looks only at EC2 status checks, which stay green when just the application fails. Turning on ELB health checks lets the group replace those instances, and the grace period stops new instances from being terminated while they are still booting. Thresholds only change how fast a target is marked, access logs are read by people and queries rather than by Auto Scaling, and Config does not track target health.
 
 ---
 
@@ -255,15 +253,15 @@ Explanation: Auto Remediation = running an SSM Automation Runbook. 90% of failur
 
 ---
 
-**Question 9.** You want to automatically block EC2 launches when the 200-core limit of a Microsoft Windows BYOL license is exceeded. Which tool is needed?
+**Question 9.** Users intermittently receive errors. `HTTPCode_ELB_5XX_Count` rises while `HTTPCode_Target_5XX_Count` stays flat, and the team needs to know which target and URL were involved. What should they use?
 
-A) Periodically evaluate the total vCPUs of running Windows instances with a Config Rule and block with NON_COMPLIANT when over 200 cores
-B) License Manager Configuration + LicenseCountHardLimit = true + AMI association
-C) Monitor core usage with Trusted Advisor's license check and notify with a recommendation when nearing the limit
-D) Set the Windows core quota to 200 in Service Quotas to reject RunInstances that exceed it
+A) CloudTrail management events for the Elastic Load Balancing API during the error window  
+B) ALB access logs delivered to S3, queried with Athena by status code, target, and processing time  
+C) AWS Config resource timeline of the target group for the hours in which the errors occurred  
+D) EC2 detailed monitoring metrics of every instance, compared at one-minute resolution  
 
-**Answer: B**
-Explanation: This is the exact use case of License Manager. If you turn on the `--license-count-hard-limit` flag when creating a License Configuration, then when launching EC2 with that AMI, RunInstances itself fails once the license count reaches the limit. If Hard Limit is false, it only sends a notification when exceeded and allows the launch. A Config Rule has no such blocking capability.
+**Answer: B**  
+Explanation: The split between the two metrics says the load balancer generated the errors, and only access logs show the individual requests: target, `elb_status_code`, `target_status_code`, and processing times. CloudTrail records API calls, not viewer requests, Config shows configuration changes, and instance metrics carry no URL or status code. Access logs are off by default, so enable them before the next incident.
 
 ---
 
@@ -289,4 +287,4 @@ In Week 5, if CloudWatch and CloudTrail track "what is happening" and "who did i
 - Day 4: Parameter Store (SecureString/KMS), Session Manager (an SSH replacement without a VPN), Automation Runbook
 - Day 5: Week 5 review + 10 scenario questions
 
-SSM is, together with CloudWatch, one of the top single-weight services in SOA-C02. Auto Remediation, Patch Manager, Run Command, and Parameter Store are staple exam scenarios. CloudTrail's Auto Remediation Runbook, Config's Remediation Execution, and CloudWatch Alarm's EC2 Action are all connected to SSM, so when Week 5 ends, Weeks 3-5 connect into one complete operations automation loop.
+SSM is, together with CloudWatch, one of the top single-weight services in SOA-C03. Auto Remediation, Patch Manager, Run Command, and Parameter Store are staple exam scenarios. CloudTrail's Auto Remediation Runbook, Config's Remediation Execution, and CloudWatch Alarm's EC2 Action are all connected to SSM, so when Week 5 ends, Weeks 3-5 connect into one complete operations automation loop.

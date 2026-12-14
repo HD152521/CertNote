@@ -2,7 +2,7 @@
 
 새벽 2시, 보안팀으로부터 긴급 슬랙 메시지가 온다. "Log4Shell(CVE-2021-44228) 취약점 패치 지금 당장 전체 서버에 올려야 합니다." EC2 인스턴스가 300대다. SSH 키 다 찾고 Bastion 거쳐서 일일이 접속하면 날 샌다. 패치 스크립트는 있지만 어떻게 300대에 동시에 뿌릴 것인가. 이때 운영자가 꺼내는 도구가 AWS Systems Manager(SSM)다.
 
-SSM은 2015년에 "EC2 Run Command"라는 이름으로 시작해, 지금은 Agent 기반 인스턴스 관리부터 설정 중앙화, 패치 자동화, 세션 감사, 복잡한 운영 자동화까지 아우르는 거대한 운영 플랫폼으로 진화했다. SOA-C02 시험에서 SSM은 전체 시험 문항의 15~20%를 차지한다고 봐도 과언이 아닐 만큼 비중이 크다. 오늘은 이 SSM의 전체 지형을 그리고, 운영자가 매일 확인해야 하는 Managed Instance의 조건과 트러블슈팅 방법을 파악한다.
+SSM은 2015년에 "EC2 Run Command"라는 이름으로 시작해, 지금은 Agent 기반 인스턴스 관리부터 설정 중앙화, 패치 자동화, 세션 감사, 복잡한 운영 자동화까지 아우르는 거대한 운영 플랫폼으로 진화했다. SOA-C03 시험에서 SSM은 전체 시험 문항의 15~20%를 차지한다고 봐도 과언이 아닐 만큼 비중이 크다. 오늘은 이 SSM의 전체 지형을 그리고, 운영자가 매일 확인해야 하는 Managed Instance의 조건과 트러블슈팅 방법을 파악한다.
 
 ## SSM이 탄생한 배경: 에이전트 기반 관리의 역사
 
@@ -43,7 +43,7 @@ SSM은 단일 서비스가 아니라 여러 기능의 집합이다. AWS 콘솔�
 | **Node Management** | Fleet Manager, Run Command, Session Manager, Patch Manager, State Manager, Inventory, Compliance, Distributor, Hybrid Activations | 인스턴스 상태 관리의 핵심 |
 | **Shared Resources** | SSM Documents, Quick Setup | 모든 기능의 기반 레이어 |
 
-SOA-C02 시험에서는 Node Management 카테고리(특히 Run Command, Session Manager, Patch Manager, State Manager)가 집중 출제된다. 오늘은 이 모든 기능의 전제 조건인 **Managed Instance**와 **SSM Agent** 그리고 Fleet Manager, Inventory를 깊이 파고든다.
+SOA-C03 시험에서는 Node Management 카테고리(특히 Run Command, Session Manager, Patch Manager, State Manager)가 집중 출제된다. 오늘은 이 모든 기능의 전제 조건인 **Managed Instance**와 **SSM Agent** 그리고 Fleet Manager, Inventory를 깊이 파고든다.
 
 ## SSM Agent: 인스턴스와 AWS의 연결고리
 
@@ -345,7 +345,7 @@ sudo amazon-ssm-agent -register \
 - Standard Tier: 월 1,000개 인스턴스까지 무료
 - Advanced Tier: 시간당 $0.00695/인스턴스 (대규모 온프레미스 관리 또는 Session Manager 세션 로깅 필요 시)
 
-Hybrid Activations의 아이디어는 "unified control plane" 아키텍처에서 나온다. Google의 Anthos(GKE + 온프레미스), Azure Arc(모든 환경 통합 관리)가 같은 개념을 구현했다. 어떤 환경의 워크로드든 단일 컨트롤 플레인으로 관리하는 것은 멀티클라우드·하이브리드 시대의 핵심 운영 패턴이다. CNCF(Cloud Native Computing Foundation)에서 이 패턴을 "Crossplane"이라는 오픈소스로 구현하고 있다. SOA-C02 시험에서 "온프레미스 서버도 SSM으로 관리하려면?"이라는 질문의 정답은 항상 Hybrid Activations다.
+Hybrid Activations의 아이디어는 "unified control plane" 아키텍처에서 나온다. Google의 Anthos(GKE + 온프레미스), Azure Arc(모든 환경 통합 관리)가 같은 개념을 구현했다. 어떤 환경의 워크로드든 단일 컨트롤 플레인으로 관리하는 것은 멀티클라우드·하이브리드 시대의 핵심 운영 패턴이다. CNCF(Cloud Native Computing Foundation)에서 이 패턴을 "Crossplane"이라는 오픈소스로 구현하고 있다. SOA-C03 시험에서 "온프레미스 서버도 SSM으로 관리하려면?"이라는 질문의 정답은 항상 Hybrid Activations다.
 
 ## SSM vs 경쟁 도구 비교
 

@@ -8,7 +8,7 @@ import { SITE_URL } from './site';
 import mergedDayRedirects from '@/data/merged-day-redirects.json';
 
 // docs/growth/next-work-plan-2026-11-14.md Step 1 — 영어 URL 에는 카테고리가 없어 /en/aws 등은 존재하지 않는다.
-const CATEGORY_PATHS = ['/en/aws', '/en/linux', '/en/data'] as const;
+const CATEGORY_PATHS = ['/en/aws', '/en/linux', '/en/data', '/en/kubernetes'] as const;
 // 후기 통합(2026-11-27) — 자격증별 후기 페이지를 섹션 허브(?cert= 필터)로 합치며 추가한 리다이렉트.
 // 카테고리 리다이렉트와 목적이 다르므로 별도 상수로 두되, "/en 하위에 의도치 않은 규칙이 몰래
 // 추가되지 않았는지" 검증하는 아래 테스트에는 이 값도 더해 합집합으로 비교한다.
@@ -42,7 +42,7 @@ describe('/en/<카테고리> 리다이렉트', () => {
   });
 
   test('aws·linux·data 는 영어 자격증 슬러그가 아니다', () => {
-    for (const slug of ['aws', 'linux', 'data']) expect(EN_EDITION_NON_AWS[slug]).toBeUndefined();
+    for (const slug of ['aws', 'linux', 'data', 'kubernetes']) expect(EN_EDITION_NON_AWS[slug]).toBeUndefined();
   });
 
   test('사이트맵에 포함되지 않는다', { timeout: 30000 }, async () => {

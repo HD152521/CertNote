@@ -1,225 +1,246 @@
-# Day 2 - Trusted Advisor, AWS가 당신 계정을 대신 점검하는 여섯 개의 눈
+# Day 2 - EBS와 S3 성능, 돈을 더 쓰기 전에 진짜 한계를 찾는 법
 
-운영자 한 명이 머릿속에 담을 수 있는 모범 사례에는 한계가 있다. "보안 그룹에 0.0.0.0/0 SSH가 열려 있나? RDS가 Multi-AZ인가? IAM 액세스 키가 90일 넘게 안 돌아갔나? EBS 볼륨 한도가 차오르고 있나?" — 이런 점검 항목은 수백 개이고, 계정이 수십 개로 늘면 사람의 기억으로는 도저히 따라잡을 수 없다. **Trusted Advisor**는 이 점검을 AWS가 대신 한다. AWS는 자기 플랫폼 위에서 수백만 고객이 어떻게 망가지는지 누구보다 잘 안다 — 그 집단 지성을 자동 체크 항목으로 코드화한 것이 Trusted Advisor다.
+"애플리케이션이 느린데 디스크가 바빠 보입니다." 스토리지 장애 티켓은 대개 이런 문장으로 시작하고, 잘못된 처방도 바로 그다음에 나온다. 볼륨을 키우거나, 인스턴스를 올리거나, 재시도를 더 세게 한다. 스토리지 성능에는 한계선이 여러 개 있고, 지금 실제로 부딪히는 한계를 올려야만 효과가 난다. 볼륨에는 볼륨의 IOPS·처리량 한도가 있고, 볼륨이 붙은 인스턴스에는 별도의 한도가 있으며, S3의 요청 처리 방식은 이 둘과 전혀 다르다. 이 글은 각 한계의 증거를 읽는 법을 따라간다. CloudOps Engineer(SOA-C03)의 Skill 1.3이 요구하는 것이 바로 이것이다.
 
-핵심은 Trusted Advisor가 여섯 개의 렌즈로 계정을 들여다본다는 것이다 — 비용, 성능, 보안, 내결함성, 서비스 한도, 운영 우수성. 이 가운데 대부분이 AWS Well-Architected Framework의 기둥과 거의 포개진다는 점이 우연이 아니다. Trusted Advisor는 사실상 Well-Architected의 일부를 자동 점검 가능한 체크로 환원한 도구다. 이 글은 그 여섯 카테고리가 각각 무엇을 보는지, Support 플랜에 따라 왜 점검 범위가 갈리는지, 그리고 점검 결과를 어떻게 자동 대응으로 연결하는지를 파고든다.
+## 볼륨마다 숫자 두 개, 그 위에 하나 더
 
-## 여섯 카테고리는 Well-Architected의 그림자다
+EBS 볼륨은 **IOPS**(초당 I/O 작업 수)와 **처리량**(초당 MiB)으로 설명된다. OLTP 데이터베이스처럼 작고 무작위인 I/O는 IOPS가 먼저 바닥난다. 로그 처리나 백업처럼 크고 순차적인 I/O는 처리량이 먼저 바닥난다. 워크로드의 패턴을 알면 어느 숫자를 봐야 할지가 정해진다.
 
-Trusted Advisor의 여섯 카테고리를 그냥 외우면 시험은 통과하지만 본질을 놓친다. 서비스 한도를 뺀 다섯은 **Well-Architected Framework**의 기둥(운영 우수성, 보안, 안정성, 성능 효율성, 비용 최적화)과 맞닿아 있다. Well-Architected가 "사람이 워크숍에서 질문에 답하며 평가하는" 정성적 프레임워크라면, Trusted Advisor는 그중 코드로 자동 판정할 수 있는 항목만 뽑아 "실시간 자동 체크"로 만든 도구다.
+| 볼륨 유형 | 기본 성능과 상한 | 대표 용도 |
+|----------|------------------|----------|
+| **gp3** | 크기와 무관하게 3,000 IOPS·125 MiB/s 포함, 최대 80,000 IOPS·2,000 MiB/s까지 프로비저닝, 최대 64 TiB | 대부분의 워크로드, 부트 볼륨 |
+| **gp2** | GiB당 3 IOPS(100~16,000), 1 TiB 미만은 3,000 IOPS까지 버스트, 최대 16 TiB | 구세대, gp3로 이전 |
+| **io2 (Block Express)** | 최대 256,000 IOPS·4,000 MiB/s, 16 KiB I/O 평균 지연 500마이크로초 미만 | 지연에 민감한 DB |
+| **st1 / sc1** | HDD, 처리량 중심 | 대용량 순차 데이터, 콜드 데이터 |
 
-| 카테고리 | 무엇을 보나 | 대표 체크 |
-|----------|-------------|-----------|
-| **Cost Optimization** | 돈이 새는 곳 | 미사용 EBS·EIP·LB, 저활용 EC2, gp2→gp3, RI/SP 활용 |
-| **Performance** | 병목·과부하 | 과활용 EC2/EBS, 비대한 보안 그룹, CloudFront 캐시 효율 |
-| **Security** | 노출·위반 | 0.0.0.0/0 SSH/RDP, 공개 S3, MFA 없는 Root, 키 미회전 |
-| **Fault Tolerance** | 단일 장애점 | Multi-AZ 없는 RDS, 스냅샷 부재, 단일 AZ, Route 53 헬스체크 |
-| **Service Limits** | 한도 임박 | 각 서비스 쿼터의 80% 도달 경고 |
-| **Operational Excellence** | 운영 관행 누락 | 로깅·삭제 방지 등 운영 설정 미적용 |
+표에서 시험 문제를 만드는 부분은 두 가지다. 첫째, gp3는 **버스트하지 않는다**. 프로비저닝한 성능을 계속 내며, 용량을 늘리지 않고도 IOPS나 처리량만 올릴 수 있다(GiB당 최대 500 IOPS, 프로비저닝 IOPS당 0.25 MiB/s). 둘째, gp2는 성능이 크기에 묶여 있고 **I/O 크레딧**으로 산다. 100 GiB gp2의 기본 성능은 300 IOPS이고, 크레딧이 남아 있을 때만 3,000까지 버스트한다. "아침에는 빠른데 오후에는 기어간다"가 전형적인 증상이며, 증거는 `BurstBalance` 메트릭이 0으로 떨어지는 것이다.
 
-이 매핑을 알면 시험에서 헷갈리는 함정 하나가 풀린다 — **Compliance(규정 준수)는 여섯 카테고리에 없다.** 규정 준수는 Trusted Advisor가 아니라 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르고 있나"를 보지, "특정 규제 조항을 만족하나"를 보지 않는다.
+세 번째 숫자는 볼륨 위에 있다. **인스턴스에도 자체 EBS 한도가 있다.** 볼륨에 40,000 IOPS를 프로비저닝해 놓고 그 일부만 밀어낼 수 있는 인스턴스에 붙이면, 볼륨은 한가해 보이는데 애플리케이션은 기다린다. 볼륨 사양만 보지 말고 인스턴스의 EBS 대역폭·IOPS 사양도 확인해야 한다.
 
-Trusted Advisor가 작동하는 방식은 소프트웨어 공학의 **정적 분석(static analysis)·린팅(linting)**과 같은 발상이다. ESLint나 SonarQube가 코드를 실행하지 않고도 "여기 SQL 인젝션 위험", "여기 미사용 변수"를 잡아내듯, Trusted Advisor는 계정 설정을 실행해보지 않고도 구성(configuration)을 스캔해 안티패턴을 잡는다. 둘 다 "알려진 나쁜 패턴의 룰셋"을 입력에 대조하는 룰 기반 엔진이다. 차이는 대상이 소스 코드냐 클라우드 리소스 구성이냐일 뿐이다. 이 발상이 클라우드 전반으로 확장된 것이 Policy as Code(OPA, AWS Config Rules)이고, Trusted Advisor는 AWS가 미리 짜둔 룰셋을 관리형으로 제공하는 버전이다.
+## 메트릭 읽기: 어느 한계에 부딪혔나
 
-## Support 플랜이 점검 범위를 가르는 이유 — 비즈니스 모델의 경계선
+EBS는 볼륨 메트릭을 1분 간격으로 추가 요금 없이 CloudWatch에 게시한다. 쓸모 있는 것들과 각각이 답하는 질문은 이렇다.
 
-Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최적화 체크를 못 본다"는 것이다. 이건 기술적 제약이 아니라 **AWS Support의 비즈니스 모델**이 만든 경계다. Trusted Advisor의 전체 체크는 사실상 컨설팅 서비스이고, AWS는 이 부가가치를 유료 Support 플랜(Business Support+ 이상)에 묶어둔다.
+| 메트릭 | 답하는 질문 |
+|--------|------------|
+| `VolumeReadOps` / `VolumeWriteOps` | 실제로 몇 IOPS를 쓰는가? (Sum을 기간(초)으로 나눈다) |
+| `VolumeReadBytes` / `VolumeWriteBytes` | 처리량은 얼마인가? |
+| `VolumeQueueLength` | 대기 중인 요청이 몇 개인가? |
+| `VolumeAvgReadLatency` / `VolumeAvgWriteLatency` | 작업 하나가 얼마나 걸리는가? (Nitro 인스턴스) |
+| `VolumeIOPSExceededCheck` / `VolumeThroughputExceededCheck` | 애플리케이션이 **볼륨**이 제공하는 것보다 계속 더 요구했는가? (0 또는 1) |
+| `InstanceEBSIOPSExceededCheck` / `InstanceEBSThroughputExceededCheck` (`AWS/EC2`) | **인스턴스** 한도보다 더 요구했는가? |
+| `BurstBalance` | 크레딧이 얼마나 남았는가? (gp2, st1, sc1) |
+| `VolumeStalledIOCheck` | 볼륨이 I/O를 완료하지 못하고 있는가? |
 
-> **옛 이름**: Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다(AWS GovCloud(US) 리전에는 남는다). 지금의 플랜은 Basic·Business Support+·Enterprise Support·Unified Operations다.
-
-| 플랜 | Trusted Advisor 접근 |
-|------|----------------------|
-| **Basic** | 핵심 체크만 (서비스 한도 + 일부 보안·내결함성) |
-| **Business Support+ / Enterprise Support / Unified Operations** | 전체 500+ 체크 (6개 카테고리 전부) |
-
-무료(Basic)에서 볼 수 있는 핵심 체크는 보안과 서비스 한도에 집중돼 있다 — 이것들은 "방치하면 AWS 플랫폼 전체에 해가 되는" 항목이라 AWS가 무료로라도 경고해준다. 공개된 S3 버킷, 0.0.0.0/0으로 열린 특정 포트, MFA 없는 Root, 공개된 EBS/RDS 스냅샷, 서비스 한도 임박 — 이런 항목은 그대로 두면 보안 사고나 운영 중단으로 이어져 AWS도 손해이기 때문이다. 반면 비용 최적화(미사용 리소스 정리, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 유료 영역에 둔다.
-
-Trusted Advisor 체크는 **자동 새로고침 주기**가 카테고리마다 다르다. 일부는 자동으로 5분~1주 간격으로 갱신되지만, 일부는 수동 새로고침(`refresh-trusted-advisor-check`)을 해야 즉시 결과가 반영된다. 이게 운영에서 중요한 이유는 "방금 보안 그룹을 고쳤는데 Trusted Advisor가 아직 빨간불"인 상황 때문이다 — 설정은 바꿨지만 체크가 아직 갱신 안 된 것이다. Enterprise Support 이상 고객은 추가로 **Trusted Advisor Priority**를 받는데, 이는 AWS의 TAM(Technical Account Manager)이 큐레이션한 우선순위 권장으로, 수백 개 체크 중 "지금 당장 봐야 할 것"을 사람이 골라준다. 자동 체크 위에 사람의 판단을 얹은 계층이다.
-
-## 점검을 행동으로 — EventBridge로 자동 대응 파이프라인 만들기
-
-Trusted Advisor가 단순한 "리포트 대시보드"에 머물면 가치의 절반만 쓰는 것이다. 진짜 운영은 **점검 결과를 자동 대응으로 연결**하는 데 있다. 누군가 보안 그룹에 실수로 0.0.0.0/0 SSH를 열면, 운영자가 주간 리뷰 때 발견하는 게 아니라 **수 분 내에 자동으로 닫혀야** 한다.
-
-이 파이프라인의 중심은 **EventBridge**다. Trusted Advisor는 체크 상태가 바뀔 때 `aws.trustedadvisor` 소스로 이벤트를 발행하고, EventBridge 규칙이 이를 받아 대응 액션을 트리거한다.
+가장 많이 잘못 읽는 것이 `VolumeQueueLength`다. 큐가 있다는 것 자체는 문제가 아니라 압력의 신호다. 큐가 계속 높으면서 지연까지 늘면, 요청이 처리 속도보다 빨리 들어오고 있다는 뜻이다. 그때 "exceeded check" 메트릭이 **어디가** 문제인지 알려준다. 볼륨 쪽이 1이면 볼륨의 IOPS·처리량을 올린다. 인스턴스 쪽이 1이면 EBS 대역폭이 큰 인스턴스로 옮겨야 하고, 볼륨을 바꿔도 소용없다.
 
 ```
-Trusted Advisor 체크 상태 변경 (예: SG에 0.0.0.0/0 SSH 감지 → status: ERROR)
+지연 높음 + VolumeQueueLength 높음
    │
-   ▼
-EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
-   │
-   ├──► SNS          → 운영팀 즉시 알림
-   ├──► Lambda       → SG 규칙 자동 제거 (revoke-security-group-ingress)
-   ├──► SSM Automation → 표준 복구 런북 실행
-   └──► OpsCenter OpsItem → 추적 가능한 작업 항목 생성
+   ├─ VolumeIOPSExceededCheck / ThroughputExceededCheck = 1  → 볼륨 IOPS·처리량 증설
+   ├─ InstanceEBS...ExceededCheck = 1                        → EBS 성능이 더 큰 인스턴스
+   ├─ gp2이고 BurstBalance가 0 근처                           → gp3로 전환
+   └─ 모두 아니면                                             → 앱 점검: I/O 크기, 파일 시스템, 초기화
 ```
 
-![Trusted Advisor 점검 결과가 EventBridge 규칙을 거쳐 SNS, Lambda, SSM, OpsCenter로 이어지는 자동 대응](/diagrams/soa-c02-w11-ta-eventbridge.svg)
+## 무중단으로 고치기: Elastic Volumes
 
-여기서 한 가지 설계 판단이 갈린다 — **자동 복구(auto-remediation)를 어디까지 할 것인가.** "0.0.0.0/0 SSH를 자동으로 닫기"는 안전해 보이지만, 만약 그게 의도된 임시 접근이었다면 자동 차단이 운영을 방해한다. 그래서 성숙한 조직은 보통 "위험도 높고 명백한 위반(공개 S3, Root MFA 없음)"만 자동 복구하고, 애매한 항목은 알림 + OpsItem 생성에 그쳐 사람의 판단을 남긴다.
+EBS는 볼륨이 붙어서 사용 중인 상태로 크기·유형·IOPS·처리량을 바꿀 수 있다.
 
-2017년 컨설팅 기업 Accenture, 2017년 Verizon, 2019년 미국 통신사 등 수많은 대형 유출 사고의 공통 원인이 **공개로 잘못 설정된 S3 버킷**이었다. 민감 데이터가 담긴 버킷이 인터넷에 노출됐고, 보안 연구자나 공격자가 이를 스캔으로 발견했다. 이 사고들의 교훈은 "설정 실수는 반드시 일어난다"는 것이고, 그래서 Trusted Advisor의 무료 체크에 **공개 S3 버킷 탐지**가 포함된 것이다. 나아가 AWS는 이후 S3 Block Public Access(계정·버킷 레벨 차단), Access Analyzer(외부 접근 분석), Macie(민감 데이터 자동 탐지)를 잇따라 내놨다. Trusted Advisor의 공개 S3 체크는 이 방어 계층의 가장 바깥, 가장 저렴한 첫 그물이다 — EventBridge로 자동 알림까지 걸어두면 노출이 발생한 순간 운영팀이 안다.
+```bash
+# gp2를 gp3로, 성능을 명시해서 변경
+aws ec2 modify-volume --volume-id vol-0123456789abcdef0 \
+  --volume-type gp3 --iops 6000 --throughput 500
 
-## Service Limits — 80%에서 울리는 사전 경보의 가치
+# 변경 진행 확인: modifying -> optimizing -> completed
+aws ec2 describe-volumes-modifications --volume-ids vol-0123456789abcdef0
+```
 
-여섯 카테고리 중 운영자가 가장 과소평가하는 게 **Service Limits**(서비스 한도, 쿼터)다. 모든 AWS 서비스에는 계정당 한도가 있다 — VPC 개수, EIP 개수, 보안 그룹 규칙 수, 실행 중 인스턴스 수 등. 이 한도에 부딪히면 새 리소스 생성이 그냥 실패한다. 문제는 이게 **가장 나쁜 타이밍**에 터진다는 것이다 — 트래픽 급증으로 Auto Scaling이 인스턴스를 더 띄우려는 바로 그 순간, vCPU 한도에 걸려 스케일 아웃이 막힌다.
+운영에서 중요한 사실이 세 가지 있다. 한 볼륨은 **24시간 롤링 구간에 최대 네 번**까지 수정할 수 있고, 직전 수정이 `completed`여야 다음 수정이 가능하다. 크기는 **늘리기만** 할 수 있으며, 줄이려면 작은 볼륨을 만들어 데이터를 복사해야 한다. 그리고 볼륨을 키운 뒤에는 OS 안에서 **파티션과 파일 시스템도 확장**해야 한다. "볼륨은 키웠는데 `df`에는 그대로"라는 티켓이 여기서 나온다.
 
-Trusted Advisor의 Service Limits 체크는 한도의 **80%에 도달하면 미리 경고**한다. 이 "80% 사전 경보"가 핵심이다 — 한도 증가 요청은 즉시 처리되는 게 아니라 AWS 승인을 거쳐 시간이 걸릴 수 있으므로, 100%에 부딪히고 나서 요청하면 이미 늦다. 80%에서 알림을 받아 미리 증액해두는 것이 사전 대응이다.
+## 스냅샷 복원의 첫 읽기 페널티
 
-> ⚠️ **함정**: "서비스 한도는 자동으로 늘어난다"는 건 **틀렸다.** 한도 증가는 거의 항상 **수동 요청 + AWS 승인**이 필요하다(Service Quotas 콘솔 또는 Support 케이스). Trusted Advisor는 80% 도달을 알려줄 뿐 자동으로 늘려주지 않는다. 시험에서 "한도에 부딪혀 스케일 아웃 실패"가 나오면, 답은 "Trusted Advisor Service Limits로 80%에 사전 경보를 받고 Service Quotas로 미리 증액 요청"이다. 또한 일부 쿼터는 CloudWatch의 `AWS/Usage` 네임스페이스 메트릭으로도 모니터링·알람을 걸 수 있다.
+스냅샷에서 만든 볼륨은 바로 쓸 수 있지만, 블록은 접근할 때 S3에서 내려받기 때문에 초반 읽기가 느리다. 복원이나 AMI 기반 스케일 아웃처럼 속도가 절실한 순간에 아프게 온다. 처방은 세 가지다. 활성화한 가용 영역에서 생성 즉시 완전히 초기화된 볼륨을 주는 **빠른 스냅샷 복원(FSR)**, 볼륨 생성 시 지정해 완료 시간을 예측 가능하게 하는 **볼륨 초기화 프로비저닝 속도**(100~300 MiB/s), 그리고 `fio`나 `dd`로 모든 블록을 직접 읽어두는 방법이다.
 
-## 비슷한 도구들과의 경계 — 무엇이 어디까지 보나
+## S3 성능: 요청 속도, 큰 객체, 거리
 
-Trusted Advisor는 광범위하지만 만능이 아니다. 시험은 "이 상황엔 Trusted Advisor가 아니라 X"를 정확히 가르는 문제를 낸다. 각 도구의 **고유 영역**을 아는 것이 중요하다.
+S3에는 프로비저닝할 볼륨이 없다. 알아서 확장되며, 운영자가 할 일은 확장이 잘 되는 모양으로 사용하는 것이다. S3는 파티션된 접두사(prefix)당 초당 최소 **3,500건의 PUT/COPY/POST/DELETE**와, 현재 문서 기준 **11,000건의 GET/HEAD** 요청을 지원한다(과거 자료에는 읽기가 5,500으로 적혀 있다). 확장은 점진적이므로, 트래픽이 거의 없던 접두사에 갑자기 요청이 몰리면 S3가 따라잡는 동안 **503 Slow Down**이 날 수 있다. 답은 지수 백오프 재시도(AWS SDK가 해준다)와, S3가 병렬로 파티션할 수 있게 키를 여러 접두사로 분산하는 것이다. 접두사는 그저 키의 앞부분 문자열이므로, 폴더처럼 보이는 경로를 만들어도 요청이 한 접두사에 몰리면 한도는 그대로다.
 
-| 도구 | 고유 역할 | Trusted Advisor와의 차이 |
-|------|-----------|--------------------------|
-| **Trusted Advisor** | AWS 모범 사례 자동 점검 (6 카테고리) | 가장 광범위, 룰은 AWS가 고정 제공 |
-| **Config** | 리소스 구성 변경 추적 + 커스텀 규칙 평가 | 내 규칙 정의 가능, 시점별 이력 추적 |
-| **Security Hub** | 여러 보안 소스 finding 통합 + 표준(CIS, PCI) 평가 | 보안 전문, 다중 소스 집계 |
-| **Compute Optimizer** | ML 기반 right-sizing 권장 | 인스턴스 단위 정밀 권장 (TA는 거친 점검) |
-| **Cost Explorer** | 비용 다차원 분석·시각화 | 분석 도구, 점검 아님 |
+| 문제 | 기법 |
+|------|------|
+| 큰 객체 업로드가 느리거나 중간에 실패 | **멀티파트 업로드**: 약 100 MB부터 권장, 파트 5 MiB~5 GiB, 최대 10,000파트, 실패한 파트만 재전송 |
+| 큰 객체 다운로드가 느림 | **바이트 범위 요청**을 병렬로 |
+| 버킷 리전에서 먼 사용자의 업로드가 느림 | CloudFront 엣지에서 AWS에 진입하는 **S3 Transfer Acceleration** |
+| 같은 객체를 전 세계에서 반복 읽음 | 버킷 앞에 **CloudFront** |
+| 한 AZ의 핫 데이터에 아주 낮은 지연 필요 | **S3 Express One Zone**(디렉터리 버킷) |
 
-경계를 가르는 질문은 "규칙을 내가 정의해야 하나?"이다. "회사 표준에 맞는 커스텀 규칙(예: 모든 EBS는 암호화 필수)"이면 Config Rule이다. "구성 변경의 시점별 이력과 누가 바꿨나"도 Config다. Trusted Advisor는 AWS가 고정한 룰셋만 제공하므로 커스텀이 안 된다. 반면 "AWS 모범 사례 전반을 한눈에"는 Trusted Advisor가 가장 넓다.
+Transfer Acceleration은 버킷 설정이며 `bucketname.s3-accelerate.amazonaws.com`이라는 별도 엔드포인트를 쓴다. 버킷 이름은 DNS 규칙을 따라야 하고 **마침표가 없어야** 한다.
 
-Trusted Advisor·Config·Security Hub의 관계는 관측가능성(observability)의 **수집-평가-집계** 계층 구조로 볼 수 있다. Config가 리소스 구성의 원천 데이터(시점별 스냅샷)를 수집하고, 그 위에서 Config Rules와 Trusted Advisor가 규칙 평가를 하고, Security Hub가 여러 평가 결과(GuardDuty, Inspector, Macie, Config 등)를 하나의 finding 포맷(ASFF, AWS Security Finding Format)으로 정규화해 집계한다. 이는 로그·메트릭·트레이스를 수집해 상위에서 상관분석하는 옵저버빌리티 파이프라인과 같은 구조다. 각 도구를 따로 외우기보다 "원천(Config) → 평가(TA/Rules) → 집계(Security Hub)"의 흐름으로 이해하면 어느 상황에 무엇이 답인지 자연스럽게 갈린다.
+```bash
+aws s3api put-bucket-accelerate-configuration --bucket my-upload-bucket \
+  --accelerate-configuration Status=Enabled
+aws configure set default.s3.use_accelerate_endpoint true
+```
 
-## 곁가지지만 자주 묶여 나오는 둘 — Health Dashboard와 Cost Anomaly Detection
+Transfer Acceleration과 CloudFront를 혼동하지 말자. 가속은 **버킷까지 가는 경로**의 문제(주로 장거리 업로드와 대용량 전송)이고, CloudFront는 사본이 이미 엣지에 있어 **버킷까지 가지 않는** 문제다.
 
-Trusted Advisor와 함께 운영 점검 맥락에서 출제되는 두 서비스가 있다. **AWS Health Dashboard**는 Trusted Advisor와 방향이 반대다 — Trusted Advisor가 "내 계정 설정의 문제"를 보는 반면, Health Dashboard는 "**AWS 쪽에서 일어나는 일**"을 본다. 공개 Service Health Dashboard는 전체 서비스 장애를 보여주고, **Personal Health Dashboard(PHD)**는 내 계정에 실제로 영향을 주는 이벤트만 추린다 — 내 EC2 호스트의 retirement 예정, 내 EBS 볼륨 성능 저하, 내 RDS의 유지보수 윈도우. 이것도 EventBridge로 받아 사전 대응(미리 인스턴스 마이그레이션)을 자동화한다.
+멀티파트 업로드에는 살림 관리 함정이 있다. 끝내 완료되지 않은 업로드의 파트는 계속 저장되고 요금도 청구된다. `AbortIncompleteMultipartUpload` 수명 주기 규칙이 이를 치워준다.
 
-**Cost Anomaly Detection**은 비용 점검의 ML 버전이다. Trusted Advisor의 비용 체크가 "미사용 리소스" 같은 룰 기반 정적 점검이라면, Cost Anomaly Detection은 계정의 비용 패턴을 학습해 **평소와 다른 spike를 통계적으로 탐지**한다. 갑자기 데이터 전송 비용이 평소의 3배가 되면, 어떤 고정 임계값을 넘지 않았어도 "이건 비정상"이라고 알린다. 핵심 구분은 이것이 **탐지(detection)이지 차단(block)이 아니라는** 점이다 — 알림만 줄 뿐 비용 발생을 막지는 않는다. 차단은 다음 글의 Budgets Action 몫이다.
+```json
+{"Rules":[{"ID":"abort-mpu","Status":"Enabled","Filter":{},
+  "AbortIncompleteMultipartUpload":{"DaysAfterInitiation":7}}]}
+```
 
-> ⚠️ **함정**: Cost Anomaly Detection과 Budgets를 혼동하면 안 된다. Budgets는 "고정 임계값"(월 $5,000)을 정해두고 넘으면 알리는 룰 기반이고, Cost Anomaly Detection은 "평소 패턴 대비 이상치"를 ML로 잡는다. 정상적으로 점증하는 비용은 Anomaly가 안 잡지만 Budgets는 임계 넘으면 잡고, 반대로 임계 안에서의 갑작스러운 spike는 Budgets가 못 잡지만 Anomaly는 잡는다. 둘은 보완 관계다. 그리고 둘 다 PHD처럼 "탐지·알림"이지 "차단"은 Budgets Action에서만 된다.
+S3에서 무슨 일이 일어나는지 보려면 무료 일일 스토리지 메트릭만으로는 부족하다. **CloudWatch 요청 메트릭**(커스텀 메트릭과 같은 요금)을 켜면, 접두사로 필터를 걸 수도 있고 1분 단위의 요청 수·오류·지연을 볼 수 있다. 요청 하나하나가 필요하면 서버 액세스 로그를 Athena로 조회한다.
+
+## 진단 따라 하기
+
+티켓 내용은 이렇다. "오늘 아침 트래픽이 늘고부터 주문 데이터베이스가 느립니다." 볼륨은 기본값(3,000 IOPS, 125 MiB/s)의 gp3다. 순서대로 따라가 본다.
+
+1. **실제 사용량을 잰다.** `VolumeReadOps`와 `VolumeWriteOps`의 1분 Sum을 60으로 나눈다. 바이트 메트릭으로 처리량도 똑같이 구한다. 5분 평균은 순간 급증을 감추므로 1분 주기를 쓴다.
+2. **대기를 찾는다.** `VolumeQueueLength`와 평균 지연 메트릭을 평소 날의 같은 그래프와 비교한다. 기준선이 있어야 "높다"는 말에 뜻이 생긴다.
+3. **한계의 위치를 정한다.** `VolumeIOPSExceededCheck`가 1이고 인스턴스 쪽 check가 0이면 볼륨이 한계다.
+4. **한 가지만 바꾼다.** `modify-volume`으로 IOPS를 올린 뒤 같은 그래프를 다시 본다. 지연이 나아지지 않으면 병목은 다른 곳이었다. 예를 들어 갑자기 훨씬 많은 데이터를 읽게 된 쿼리일 수 있다.
+
+새 지연 메트릭이 나오지 않는 인스턴스 유형에서는 CloudWatch 메트릭 수식으로 직접 계산한다. 총 시간을 작업 수로 나누고 1,000을 곱하면 밀리초다. 읽기는 `TotalReadTime / ReadOps`로 구한다.
+
+```bash
+aws cloudwatch get-metric-statistics --namespace AWS/EBS \
+  --metric-name VolumeQueueLength --dimensions Name=VolumeId,Value=vol-0123456789abcdef0 \
+  --start-time 2026-12-01T00:00:00Z --end-time 2026-12-01T03:00:00Z \
+  --period 60 --statistics Average Maximum
+```
+
+I/O **크기**도 중요하다. 작은 무작위 읽기에서 큰 스캔으로 바뀐 워크로드는 IOPS 한도에는 한참 못 미치면서 처리량 한도에 걸릴 수 있으므로, 두 쌍의 메트릭은 항상 함께 읽는다. 알아낸 것은 알람(큐 길이, exceeded check, 버스트 잔고)으로 만들어, 다음번에는 사용자보다 담당자가 먼저 알게 한다.
+
+> ⚠️ **함정**: "프로비저닝한 IOPS 안에 있다"는 것이 스토리지에 문제가 없다는 증거는 아니다. 인스턴스 한도와 처리량 한도는 별개이며, IOPS 그래프가 여유로워 보여도 둘 중 하나가 상한일 수 있다.
 
 ## 정리
 
-Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사례를 여섯 카테고리의 자동 체크로 코드화한 도구다. 그 대부분이 Well-Architected의 기둥과 포개진다는 것을 알면 본질이 보인다 — 정성적 프레임워크를 자동 점검 가능한 린터로 만든 것이다.
+스토리지 튜닝은 돈을 들이기 전에 한계선부터 특정하는 일이다. EBS는 볼륨 한도와 인스턴스 한도를 분리하고, exceeded check 메트릭·큐 길이·버스트 잔고가 어느 쪽인지 말하게 한다. S3의 지렛대는 요청 분산, 병렬화, 거리다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① 여섯 카테고리는 Cost / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence — Compliance는 여기 없고 Config·Audit Manager 영역이다. ② 전체 체크는 Business Support+ 이상의 유료 부가가치이고, 무료(Basic)는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만 본다. ③ EventBridge로 체크 결과를 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인을 만들되, 자동 복구 범위는 신중히 정한다. ④ Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인이 필요하다. ⑤ Health Dashboard(AWS 쪽 이벤트)와 Cost Anomaly Detection(ML 비용 이상 탐지)은 탐지·알림이지 차단이 아니다.
-
-다음 글에선 비용을 다차원으로 분석하는 Cost Explorer, 예산을 정하고 초과 시 자동 차단까지 거는 Budgets, 그리고 팀·프로젝트별 비용을 가르는 Cost Allocation Tag의 내부를 다룬다.
+내일은 블록·객체 스토리지에서 공유 파일 시스템(EFS, FSx, S3 Files)으로 넘어간다.
 
 ---
 
 ## 📝 연습 문제
 
-**문제 1.** 한 운영자가 "Trusted Advisor의 여섯 카테고리"를 묻는 문제에서 보기 중 하나를 골라야 한다. 여섯 카테고리에 **포함되지 않는** 것은?
+**문제 1.** 100 GiB gp2 볼륨을 쓰는 데이터베이스가 조용한 밤이 지난 직후에는 잘 동작하다가 업무 시작 몇 시간 뒤 급격히 느려진다. 같은 시점에 `BurstBalance`가 0에 가까워진다. 운영자는 어떻게 해야 하나?
 
-A) Compliance(규정 준수)
+A) EBS 암호화를 켜서 인스턴스가 보내는 I/O 작업 수를 줄인다
 
-B) Cost Optimization
+B) 볼륨을 gp3로 바꾸고 워크로드에 필요한 IOPS를 프로비저닝한다
 
-C) Service Limits
+C) 매일 아침 스냅샷을 만들어 복원해 크레딧을 다시 채운다
 
-D) Fault Tolerance
+D) 볼륨을 다른 가용 영역으로 옮긴다
 
-**정답: A**
+**정답: B**
 
-해설: Trusted Advisor의 여섯 카테고리는 Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence다. Compliance(규정 준수)는 여기 없다 — 특정 규제 조항 만족 여부는 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르는가"를 보지 "특정 규제를 만족하는가"를 보지 않는다.
-
----
-
-**문제 2.** Basic Support 플랜을 쓰는 회사가 Trusted Advisor에서 "미사용 EBS 볼륨"과 "저활용 EC2" 같은 비용 최적화 권장을 받으려 한다. 무엇이 필요한가?
-
-A) Business Support+ 이상 플랜으로 업그레이드 — 전체 500+ 체크(비용 카테고리 포함)는 유료 플랜 전용
-
-B) IAM 권한만 추가하면 된다
-
-C) 리전을 us-east-1로 변경
-
-D) CloudWatch Agent 설치
-
-**정답: A**
-
-해설: 무료(Basic)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business Support+ 이상 유료 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 6개 카테고리 500+ 체크를 보려면 플랜 업그레이드가 필요하다.
+해설: 100 GiB gp2의 기본 성능은 300 IOPS뿐이고 I/O 크레딧으로 3,000까지 버스트한다. 크레딧이 소진되면 기본 성능으로 떨어지는데, 설명한 증상이 정확히 그것이다. gp3는 크레딧 없이 3,000 IOPS가 기본이고 크기와 별개로 더 프로비저닝할 수 있으며, 사용 중인 볼륨에 `modify-volume`으로 적용할 수 있다. 스냅샷 복원이나 AZ 이동은 크레딧 모델과 무관하다.
 
 ---
 
-**문제 3.** 누군가 보안 그룹에 0.0.0.0/0 SSH를 실수로 열면 수 분 내 자동으로 닫히고 운영팀에 알림이 가도록 만들려 한다. 어떤 구성이 맞나?
+**문제 2.** EC2 인스턴스의 애플리케이션 쓰기 지연이 높다. io2 볼륨의 `VolumeIOPSExceededCheck`는 0인데 `InstanceEBSIOPSExceededCheck`는 계속 1이다. 해결책은?
 
-A) CloudTrail 로그를 매일 읽는다
+A) io2 볼륨의 프로비저닝 IOPS를 볼륨 유형이 허용하는 최대치까지 올린다
 
-B) Config만 활성화
+B) io2 볼륨을 st1으로 변환한다
 
-C) 주간 수동 리뷰로 점검
+C) 볼륨 스냅샷에 빠른 스냅샷 복원을 활성화한다
 
-D) Trusted Advisor 체크 상태 변경 → EventBridge Rule(source: aws.trustedadvisor) → Lambda(규칙 제거) + SNS(알림)
+D) EBS IOPS 한도가 더 높은 인스턴스 크기나 유형으로 옮긴다
 
 **정답: D**
 
-해설: Trusted Advisor는 체크 상태가 바뀌면 `aws.trustedadvisor` 소스로 이벤트를 발행한다. EventBridge 규칙으로 이를 받아 Lambda(`revoke-security-group-ingress`로 규칙 자동 제거), SNS(즉시 알림), SSM Automation(런북), OpsItem(추적) 등에 연결하면 자동 대응 파이프라인이 된다. 단 자동 복구 범위는 신중히 정해야 한다 — 의도된 임시 접근까지 자동 차단하면 운영을 방해할 수 있어, 명백한 고위험 위반만 자동 복구하고 애매한 항목은 알림에 그치는 것이 성숙한 패턴이다.
+해설: 두 check가 한계의 위치를 알려준다. 볼륨 한도는 넘지 않았지만 애플리케이션이 인스턴스가 낼 수 있는 것보다 많은 IOPS를 요구한다. 볼륨 IOPS를 올려봐야 비용만 는다. st1은 처리량용 HDD이고, 빠른 스냅샷 복원은 새 볼륨 초기화 문제를 다룬다.
 
 ---
 
-**문제 4.** 트래픽 급증으로 Auto Scaling이 인스턴스를 추가하려다 vCPU 한도에 걸려 스케일 아웃이 실패했다. 이를 사전에 방지하려면?
+**문제 3.** 운영자가 `modify-volume`으로 루트 볼륨을 50 GiB에서 200 GiB로 키워 수정이 완료됐는데, Linux 인스턴스의 `df`는 여전히 50 GiB를 보여준다. 빠진 작업은?
 
-A) Trusted Advisor Service Limits로 80% 도달 시 경보를 받고, Service Quotas로 미리 증액을 요청한다(승인에 시간 소요)
+A) 운영 체제 안에서 파티션과 파일 시스템을 확장하기
 
-B) 한도는 자동으로 늘어나므로 기다린다
+B) EBS가 새 용량을 붙일 수 있게 인스턴스를 중지했다가 시작하기
 
-C) Spot으로 전환한다
+C) 스냅샷을 만들고 새 볼륨 생성하기
 
-D) 인스턴스를 더 크게 만든다
+D) 변경이 적용되도록 24시간 기다리기
 
 **정답: A**
 
-해설: 서비스 한도는 자동으로 늘어나지 않는다 — 수동 요청 + AWS 승인이 필요하고 시간이 걸린다. 따라서 100%에 부딪히고 나서 요청하면 이미 늦다. Trusted Advisor의 Service Limits 체크는 80% 도달 시 사전 경보를 주므로, 이 시점에 Service Quotas 콘솔이나 Support 케이스로 미리 증액을 요청해 한도에 부딪히기 전에 여유를 확보해야 한다. 일부 쿼터는 CloudWatch `AWS/Usage` 네임스페이스로도 알람을 걸 수 있다.
+해설: Elastic Volumes는 블록 디바이스를 바꿀 뿐 그 위의 파티션 테이블이나 파일 시스템은 건드리지 않는다. 크기 변경이 반영되면 파티션, 이어서 파일 시스템을 확장해야 한다. 중지·시작이나 새 볼륨은 필요 없다.
 
 ---
 
-**문제 5.** AWS가 내 EC2 인스턴스가 올라간 물리 호스트를 retirement(교체) 예정이라고 알려, 사전에 마이그레이션하고 싶다. 어떤 서비스가 맞나?
+**문제 4.** 야간 스케일 아웃이 AMI로 인스턴스를 띄우는데, 새 인스턴스마다 처음 몇 분 동안 디스크 읽기가 매우 느리다. 볼륨이 생성되자마자 전체 성능을 내게 하는 방법은?
 
-A) Inspector
+A) 인스턴스가 기동한 뒤에 실행 중인 각 인스턴스의 gp3 볼륨 처리량과 IOPS를 더 높게 올린다
 
-B) Trusted Advisor
+B) 스냅샷에 S3 Transfer Acceleration을 활성화한다
 
-C) CloudTrail
+C) 사용하는 가용 영역에서 AMI의 스냅샷에 빠른 스냅샷 복원을 활성화한다
 
-D) AWS Personal Health Dashboard(PHD) + EventBridge
+D) EBS Multi-Attach를 켠다
+
+**정답: C**
+
+해설: 스냅샷에서 만든 볼륨은 첫 접근 때 S3에서 블록을 가져온다. 특정 AZ에서 스냅샷에 빠른 스냅샷 복원을 켜면 그곳에서 만든 볼륨은 생성 시점에 초기화가 끝나 있다. 처리량을 올려도 초기화 페널티는 사라지지 않고, Transfer Acceleration은 내 S3 버킷용이지 EBS 스냅샷용이 아니다.
+
+---
+
+**문제 5.** 새 분석 작업이 그동안 트래픽이 거의 없던 접두사 하나의 키에 갑자기 매우 많은 GET 요청을 보내자 일부 요청이 503 Slow Down을 반환한다. 가장 적절한 대응은?
+
+A) 버킷을 삭제하고 다시 만들어 S3가 새 파티션을 할당하게 한다
+
+B) S3 Transfer Acceleration을 켜서 버킷의 요청 한도를 올린다
+
+C) 객체의 스토리지 클래스를 S3 Standard-IA로 바꿔 읽기 부하를 분산한다
+
+D) 지수 백오프로 재시도하고 요청을 더 많은 접두사로 분산한다
 
 **정답: D**
 
-해설: Trusted Advisor는 "내 계정 설정의 문제"를 보지만, "AWS 쪽에서 일어나는 일"(호스트 retirement, EBS 성능 저하, RDS 유지보수)은 AWS Health Dashboard, 그중에서도 내 계정에 실제로 영향을 주는 이벤트만 추리는 Personal Health Dashboard(PHD)가 본다. PHD 이벤트를 EventBridge로 받아 사전 마이그레이션을 자동화하면 retirement 전에 무중단으로 인스턴스를 옮길 수 있다.
+해설: S3는 파티션된 접두사 단위로 확장되고 확장은 점진적이어서, 따라잡는 동안 503이 날 수 있다. 백오프 재시도가 일시적 오류를 처리하고, 키를 여러 접두사에 분산하면 S3가 병렬로 파티션한다. Transfer Acceleration은 네트워크 거리 문제이지 요청 속도 문제가 아니며, 스토리지 클래스는 요청 한도에 영향이 없다.
 
 ---
 
-**문제 6.** 회사 비용이 어떤 고정 예산 임계값은 넘지 않았지만, 데이터 전송 비용이 평소 패턴 대비 갑자기 3배로 튀었다. 이런 패턴 기반 이상을 자동 탐지하려면?
+**문제 6.** 여러 대륙의 사용자가 us-east-1의 S3 버킷 하나에 수 GB 파일을 직접 업로드하는데, 업로드가 느리고 자주 처음부터 다시 시작한다. 가장 도움이 되는 조합은?
 
-A) Cost Anomaly Detection — ML로 평소 패턴을 학습해 통계적 이상치(spike) 탐지
+A) TTL을 늘린 CloudFront 캐시 정책과 버전이 붙은 객체 이름
 
-B) AWS Budgets(고정 임계값 기반)
+B) S3 Transfer Acceleration과 멀티파트 업로드
 
-C) CloudWatch Alarm
+C) 각 사용자 근처 버킷으로의 S3 교차 리전 복제
 
-D) Trusted Advisor Cost
+D) S3 Intelligent-Tiering과 미완료 업로드 수명 주기 규칙
 
-**정답: A**
+**정답: B**
 
-해설: Budgets는 "월 $5,000" 같은 고정 임계값을 넘을 때 알리는 룰 기반이라, 임계 안에서의 갑작스러운 spike는 못 잡는다. Cost Anomaly Detection은 계정의 비용 패턴을 ML로 학습해 평소 대비 이상치를 통계적으로 탐지하므로, 고정 임계를 안 넘어도 "평소와 다른" spike를 잡는다. 둘은 보완 관계다. 단 Anomaly Detection은 탐지·알림이지 차단이 아니다 — 비용 발생 자체를 막지는 못한다.
+해설: Transfer Acceleration은 가까운 엣지에서 업로드를 AWS 네트워크로 받아들이고, 멀티파트 업로드는 파트를 병렬로 보내며 실패한 파트만 다시 보낸다. 캐시 TTL은 업로드가 아니라 다운로드에 도움이 된다. 복제는 객체가 도착한 뒤에 일어나므로 업로드 자체를 빠르게 하지 않는다.
 
 ---
 
-**문제 7.** 회사가 "모든 EBS 볼륨은 반드시 암호화돼야 한다"는 자체 표준의 준수 여부를 지속 평가하고, 위반 시점과 변경 이력을 추적하려 한다. Trusted Advisor가 아니라 무엇을 써야 하나?
+**문제 7.** 버킷의 스토리지 비용이 목록에 보이는 객체 총 크기보다 훨씬 크다. 불안정한 클라이언트가 큰 업로드를 많이 시작하고 끝내지 못한다. 무엇을 설정해야 하나?
 
-A) AWS Config + 커스텀 Config Rule(encrypted-volumes) — 커스텀 규칙 정의와 시점별 구성 이력 추적 가능
+A) 끝나지 않은 파트가 이전 버전으로 보관되도록 S3 버전 관리
 
-B) Trusted Advisor Security 카테고리
+B) 업로드 접두사로 필터를 건 S3 요청 메트릭
 
-C) Cost Explorer
+C) 지정한 일수가 지난 미완료 멀티파트 업로드를 중단하는 수명 주기 규칙
 
-D) Compute Optimizer
+D) `s3:PutObject`를 거부하는 버킷 정책
 
-**정답: A**
+**정답: C**
 
-해설: Trusted Advisor는 AWS가 고정한 룰셋만 제공하므로 "우리 회사만의 커스텀 규칙"을 정의할 수 없고, 구성의 시점별 변경 이력도 추적하지 않는다. 커스텀 규칙 평가와 변경 이력은 AWS Config의 고유 영역이다 — `encrypted-volumes` 같은 관리형/커스텀 Config Rule로 지속 평가하고, 구성 타임라인으로 언제 누가 위반 상태로 만들었는지 추적한다. "내가 규칙을 정의해야 하나?"가 Config와 Trusted Advisor를 가르는 질문이다.
+해설: 완료되지 않은 멀티파트 업로드의 파트는 저장되고 과금되지만 객체 목록에는 나타나지 않는다. `AbortIncompleteMultipartUpload` 수명 주기 규칙이 자동으로 지운다. 버전 관리는 데이터를 더 쌓고, 메트릭은 관찰만 하며, 업로드를 막으면 애플리케이션이 깨진다.
 
 ---
 
 ## 📌 오늘의 요약
 
-1. Trusted Advisor의 여섯 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence)는 Well-Architected 기둥을 자동 점검 린터로 옮긴 것 — Compliance는 여기 없고 Config·Audit Manager 영역
-2. 전체 500+ 체크는 Business Support+ 이상 유료 플랜의 부가가치, 무료는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만
-3. EventBridge(source: aws.trustedadvisor)로 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인 구성, 자동 복구 범위는 신중히
-4. Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인 필요
-5. Health Dashboard(PHD)는 AWS 쪽 이벤트, Cost Anomaly Detection은 ML 비용 이상 탐지 — 둘 다 탐지·알림이지 차단 아님
+1. 작고 무작위인 I/O는 IOPS, 크고 순차적인 I/O는 처리량이 한계다. 볼륨과 인스턴스는 각자 한도를 가진다
+2. `VolumeQueueLength`와 지연은 압력, `Volume...ExceededCheck` 대 `InstanceEBS...ExceededCheck`는 위치, `BurstBalance`는 gp2 둔화의 원인
+3. Elastic Volumes는 온라인 변경(24시간에 4회, 크기는 증가만, 이후 파일 시스템 확장). FSR이나 초기화 프로비저닝 속도가 스냅샷 첫 읽기 페널티를 없앤다
+4. S3는 파티션된 접두사 단위로 확장된다. 503은 백오프와 키 분산, 큰 객체는 멀티파트와 바이트 범위
+5. Transfer Acceleration은 버킷까지의 먼 길을 줄이고, CloudFront는 아예 가지 않게 하며, 수명 주기 규칙이 버려진 파트를 치운다

@@ -2,7 +2,7 @@
 
 Week 5 covered the entire massive AWS Systems Manager operational platform. From Managed Instance registration conditions to command automation (Run Command), state management (State Manager), scheduled tasks (Maintenance Window), patch automation (Patch Manager), configuration centralization (Parameter Store), keyless access (Session Manager), and complex operational workflows (Automation Runbook). All these tools converge on one goal: **enable operators to escape from repetitive and risky manual work and focus on what matters.**
 
-Today we review the entire Week 5 using real-world scenario formats from exams. Each question doesn't simply ask "what is this tool" but trains logical reasoning about "why this tool." SOA-C02 often has all four choices as SSM tools, making precise role distinction a pass/fail factor.
+Today we review the entire Week 5 using real-world scenario formats from exams. Each question doesn't simply ask "what is this tool" but trains logical reasoning about "why this tool." SOA-C03 often has all four choices as SSM tools, making precise role distinction a pass/fail factor.
 
 ## One-Line Core Concept Summary
 
@@ -232,7 +232,7 @@ Explanation: SSH already uses strong encryption (RSA 4096, ED25519, etc.). The c
 
 ---
 
-> 📚 **Case study**: In 2023, a mid-sized logistics company, Company E, disclosed its operational metrics one year after a full SSM rollout. Zero patch-related security incidents, a 65% reduction in operators' weekly manual work time, new server onboarding time from 8 hours to 15 minutes, and compliance audit preparation time from 3 weeks to 2 days. These numbers best show the "value of operations automation" that SSM provides. This is why the SOA-C02 exam gives SSM a heavy weighting.
+> 📚 **Case study**: In 2023, a mid-sized logistics company, Company E, disclosed its operational metrics one year after a full SSM rollout. Zero patch-related security incidents, a 65% reduction in operators' weekly manual work time, new server onboarding time from 8 hours to 15 minutes, and compliance audit preparation time from 3 weeks to 2 days. These numbers best show the "value of operations automation" that SSM provides. This is why the SOA-C03 exam gives SSM a heavy weighting.
 
 ## Week 6 Preview
 
@@ -241,7 +241,7 @@ Week 6 focuses on **IaC Operations**, centered on CloudFormation.
 - Day 1: CloudFormation Fundamentals — Template structure, Stack lifecycle, cfn-signal
 - Day 2: Change Set, Drift Detection, Rollback Trigger — safe CFn operation patterns
 - Day 3: Nested Stack, Cross-Stack Reference, StackSets — large-scale multi-account IaC
-- Day 4: Service Catalog, AppConfig, AppRegistry — self-service provisioning
+- Day 4: AWS CDK, Terraform, and Git: infrastructure code beyond the template
 - Day 5: Week 6 Review + 10 scenario questions
 
-CloudFormation is the core of SOA-C02's "deployment, provisioning, automation" domain. Drift Detection, Change Set, StackSets appear frequently. If Week 5's SSM Automation is "instance-level automation," CloudFormation is "infrastructure-level automation." Combined, they form complete operational automation stack.
+CloudFormation is the core of SOA-C03's "deployment, provisioning, automation" domain. Drift Detection, Change Set, StackSets appear frequently. If Week 5's SSM Automation is "instance-level automation," CloudFormation is "infrastructure-level automation." Combined, they form complete operational automation stack.

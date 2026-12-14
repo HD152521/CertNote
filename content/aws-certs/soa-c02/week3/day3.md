@@ -189,7 +189,7 @@ def process_payment(amount):
 
 collectd는 2005년부터 개발된 시스템 통계 수집 데몬이다. 기존에 collectd로 모니터링하던 온프레미스 서버를 CloudWatch로 통합할 때 Agent의 collectd 지원이 유용하다. 마이그레이션 과정에서 기존 collectd 설정을 그대로 유지하면서 데이터만 CloudWatch로 보낼 수 있다.
 
-Embedded Metrics Format(EMF)은 StatsD/collectd와 다른 접근이다. EMF는 CloudWatch Logs에 특별한 JSON 형식으로 메트릭 데이터를 삽입하면 CloudWatch가 이를 파싱해 자동으로 메트릭으로 변환한다. Lambda나 ECS Task처럼 에이전트를 실행하기 어려운 환경에서 유용하다. `aws-embedded-metrics` 라이브러리가 이를 추상화한다. EMF는 로그와 메트릭을 동시에 남기므로 "메트릭 발생 당시의 로그 컨텍스트"를 함께 보존할 수 있다는 장점이 있다. SOA-C02에서 EMF는 서버리스 환경의 커스텀 메트릭 표준 패턴으로 나온다.
+Embedded Metrics Format(EMF)은 StatsD/collectd와 다른 접근이다. EMF는 CloudWatch Logs에 특별한 JSON 형식으로 메트릭 데이터를 삽입하면 CloudWatch가 이를 파싱해 자동으로 메트릭으로 변환한다. Lambda나 ECS Task처럼 에이전트를 실행하기 어려운 환경에서 유용하다. `aws-embedded-metrics` 라이브러리가 이를 추상화한다. EMF는 로그와 메트릭을 동시에 남기므로 "메트릭 발생 당시의 로그 컨텍스트"를 함께 보존할 수 있다는 장점이 있다. SOA-C03에서 EMF는 서버리스 환경의 커스텀 메트릭 표준 패턴으로 나온다.
 
 ## 다른 플랫폼과의 비교
 
@@ -320,9 +320,93 @@ aws cloudwatch put-metric-alarm \
 
 메모리 메트릭은 EC2가 종료되면 당연히 들어오지 않는다. `notBreaching`을 쓰면 종료된 인스턴스의 알람이 ALARM으로 전이되지 않고 OK를 유지한다. 가용성 모니터링(인스턴스가 살아 있어야 함)이 목적이라면 별도로 `StatusCheckFailed_System` 알람을 추가한다.
 
+## ECS와 EKS에서의 CloudWatch Agent
+
+컨테이너 환경에서는 에이전트가 실행되는 위치가 달라질 뿐, 필요한 이유는 같다. 플랫폼은 서비스 수준의 메트릭 몇 가지를 이미 발행하지만, 더 깊이 보려면 워크로드 가까이에 수집기가 있어야 한다.
+
+### Amazon EKS: CloudWatch Observability add-on
+
+표준 방법은 EKS add-on **`amazon-cloudwatch-observability`** 다. CloudWatch Agent와 Fluent Bit을 클러스터에 설치하고, 기본적으로 Container Insights(메트릭)와 Application Signals(애플리케이션 텔레메트리)를 켠다. EKS add-on을 쓰지 않는다면 Helm chart도 제공된다.
+
+에이전트에는 `CloudWatchAgentServerPolicy`가 필요하다. 권장 방식은 `cloudwatch-agent` 서비스 계정에 IAM 역할을 연결하는 **EKS Pod Identity**다. 노드 역할에 정책을 붙여도 동작하지만 그 노드의 모든 Pod가 권한을 갖게 된다.
+
+```bash
+aws eks create-addon \
+  --addon-name amazon-cloudwatch-observability \
+  --cluster-name prod-cluster \
+  --pod-identity-associations serviceAccount=cloudwatch-agent,roleArn=arn:aws:iam::111122223333:role/CWAgentRole
+```
+
+### Amazon ECS: 먼저 클러스터 설정, 필요하면 daemon
+
+ECS에서 **Container Insights는 설정 값**이며 계정 또는 클러스터 단위로 켠다. `enhanced` 값을 쓰면 태스크·컨테이너 수준 메트릭이 추가되고, EC2 launch type과 Fargate 모두에서 동작한다.
+
+```bash
+aws ecs update-cluster-settings \
+  --cluster prod-cluster \
+  --settings name=containerInsights,value=enhanced
+```
+
+컨테이너 호스트의 **EC2 인스턴스 수준 메트릭**까지 필요하면 CloudWatch Agent를 **`DAEMON`** 스케줄링 전략의 서비스로 실행해 모든 컨테이너 인스턴스에 에이전트 태스크를 하나씩 배치한다. 태스크 정의에는 `CloudWatchAgentServerPolicy`를 가진 태스크 역할, 이미지를 받고 설정을 읽을 수 있는 실행 역할, 인스턴스 메타데이터 접근이 필요하다. 에이전트 설정은 보통 SSM Parameter Store의 값을 `CW_CONFIG_CONTENT` secret으로 전달한다.
+
+```bash
+aws ecs create-service \
+  --cluster prod-cluster \
+  --service-name cwagent-daemon-service \
+  --task-definition ecs-cwagent-daemon-service \
+  --scheduling-strategy DAEMON
+```
+
+| 상황 | 배포할 것 |
+|------|-----------|
+| EKS 클러스터 메트릭과 컨테이너 로그 | `amazon-cloudwatch-observability` add-on |
+| ECS 태스크·컨테이너 메트릭 (EC2 또는 Fargate) | Container Insights 설정 (`enhanced`) |
+| ECS on EC2 호스트 수준 메트릭 | CloudWatch Agent `DAEMON` 서비스 |
+| Fargate | 관리하는 호스트가 없어 daemon 불가. 서비스 설정을 쓰거나 태스크에 사이드카 컨테이너를 추가 |
+
+> ⚠️ **함정**: add-on을 설치했는데 메트릭이 오지 않으면 IAM 경로부터 확인한다. Pod Identity 연결(또는 노드 역할 정책)이 빠지면 EC2에서처럼 에이전트 Pod 로그에 `AccessDenied`가 남는다.
+
+## Amazon Bedrock 워크로드 모니터링
+
+생성형 AI 애플리케이션은 CPU 그래프로는 보이지 않는 방식으로 문제가 생긴다. 토큰 quota에 따른 스로틀링, 느린 첫 응답, 프롬프트 길이에 따라 늘어나는 토큰 비용이 그것이다. SOA-C03은 이 신호가 어디에 있는지 알기를 기대한다.
+
+### `AWS/Bedrock` 네임스페이스의 런타임 메트릭
+
+| 메트릭 | 알려 주는 것 |
+|--------|--------------|
+| `Invocations` | 성공한 요청 수 |
+| `InvocationLatency` | 마지막 토큰까지 걸린 시간(밀리초) |
+| `TimeToFirstToken` | 스트리밍 호출의 체감 응답성 |
+| `InvocationClientErrors` / `InvocationServerErrors` | 4xx 계열과 5xx 계열 실패 (서비스 quota 거절은 클라이언트 오류로 집계) |
+| `InvocationThrottles` | 스로틀된 요청. `Invocations`나 오류 메트릭에 포함되지 않음 |
+| `InputTokenCount` / `OutputTokenCount` | 토큰 양, 비용의 주된 요인 |
+| `EstimatedTPMQuotaUsage` | 분당 토큰(TPM) quota 소비량의 근사치 |
+
+메트릭은 `ModelId` 차원으로 걸러 볼 수 있다. 알람은 `InvocationThrottles`(용량), `InvocationLatency` p99(사용자 경험), 토큰 수(비용)를 본다. 스로틀은 별도 메트릭이므로 에러율 알람만 걸어 두면 사용자가 거절당하는 동안에도 정상으로 보인다.
+
+### 모델 호출 로깅(Model invocation logging)
+
+메트릭은 얼마나를 말해 줄 뿐 무엇을 물었는지는 알려 주지 않는다. **모델 호출 로깅**은 요청·응답 데이터와 함께 호출자 ARN, 모델 ID, 토큰 수 같은 메타데이터를 기록한다. **기본적으로 꺼져 있고**, 계정·리전 단위로 설정하며, 대상은 CloudWatch Logs와 Amazon S3 중 하나 또는 둘 다다.
+
+```bash
+aws bedrock put-model-invocation-logging-configuration \
+  --logging-config '{
+    "cloudWatchConfig": {
+      "logGroupName": "/bedrock/invocations",
+      "roleArn": "arn:aws:iam::111122223333:role/BedrockLoggingRole",
+      "largeDataDeliveryS3Config": {"bucketName": "bedrock-logs-111122223333"}
+    },
+    "textDataDeliveryEnabled": true
+  }'
+```
+
+CloudWatch Logs를 대상으로 하려면 `bedrock.amazonaws.com`이 로그 스트림 생성과 로그 이벤트 기록을 할 수 있는 역할이 필요하다. 100 KB까지의 본문은 인라인으로 저장되고, 더 크거나 바이너리인 데이터는 S3로 간다. 전달 실패는 `ModelInvocationLogsCloudWatchDeliveryFailure` 같은 별도 메트릭으로 드러난다.
+
+> ⚠️ **함정**: 호출 로그에는 프롬프트와 모델 응답이 담기며 개인정보나 기밀 데이터가 포함될 수 있다. 로그 그룹과 버킷의 접근을 제한하고 암호화하며 보존 기간을 의도적으로 정한다.
+
 ## 정리
 
-CloudWatch Agent는 단순한 설치 후 망각하는 도구가 아니다. procstat으로 프로세스 레벨을 추적하고, StatsD/collectd로 애플리케이션 커스텀 메트릭을 통합하고, State Manager로 설정 드리프트를 방지하는 완전한 운영 자동화 파이프라인의 핵심이다. 시험에서는 "메모리가 필요하면 Agent", "IAM 권한이 먼저", "Parameter Store + State Manager가 대규모 배포 표준"이 출제 패턴이다.
+CloudWatch Agent는 단순한 설치 후 망각하는 도구가 아니다. procstat으로 프로세스 레벨을 추적하고, StatsD/collectd로 애플리케이션 커스텀 메트릭을 통합하고, State Manager로 설정 드리프트를 방지하는 완전한 운영 자동화 파이프라인의 핵심이다. 컨테이너에는 EKS add-on이나 ECS daemon으로 같은 에이전트가 들어가고, Bedrock 워크로드는 `AWS/Bedrock` 메트릭과 호출 로깅으로 본다. 시험에서는 "메모리가 필요하면 Agent", "IAM 권한이 먼저", "Parameter Store + State Manager가 대규모 배포 표준", "Bedrock 요청 내용을 보려면 기본으로 꺼져 있는 호출 로깅"이 출제 패턴이다.
 
 ---
 
@@ -330,20 +414,20 @@ CloudWatch Agent는 단순한 설치 후 망각하는 도구가 아니다. procs
 
 **문제 1.** EC2 인스턴스에서 메모리 사용률을 CloudWatch 알람으로 모니터링하려 한다. 가장 먼저 해야 할 작업은?
 
-A) CloudFormation으로 인스턴스를 재생성
-B) CloudWatch 콘솔에서 `AWS/EC2` 네임스페이스의 `MemoryUtilization` 메트릭으로 알람 생성
-C) CloudWatch Agent 설치 및 `mem` 플러그인 설정 후 Custom Namespace로 메트릭 발행
-D) EC2 Detailed Monitoring 활성화
+A) 메모리 메트릭이 발행되도록 CloudFormation 템플릿으로 인스턴스를 새로 생성한다
+B) CloudWatch Agent 설치 및 `mem` 플러그인 설정 후 Custom Namespace로 메트릭 발행
+C) CloudWatch 콘솔에서 `AWS/EC2` 네임스페이스의 `MemoryUtilization` 메트릭으로 알람 생성
+D) 메모리가 CPU와 함께 1분 간격으로 수집되도록 EC2 Detailed Monitoring을 활성화한다
 
-**정답: C**
+**정답: B**
 해설: 메모리는 EC2 기본 메트릭에 없다. 하이퍼바이저가 게스트 OS 내부 메모리 상태를 볼 수 없기 때문이다. CloudWatch Agent를 설치하고 설정 파일에 `mem` 섹션을 추가해야 `CWAgent`(또는 커스텀) 네임스페이스에 `mem_used_percent` 메트릭이 발행된다. Detailed Monitoring은 CPU 등 기본 메트릭의 수집 간격을 5분에서 1분으로 줄일 뿐이다.
 
 ---
 
 **문제 2.** 200대 EC2 인스턴스에 동일한 CloudWatch Agent 설정을 배포하고, 이후 신규 인스턴스에도 자동 적용하며, 누군가 Agent를 중지해도 자동 복구되게 하려면?
 
-A) 각 인스턴스에 SSH로 수동 설치
-B) User Data 스크립트에 설치 명령 포함
+A) 인스턴스마다 SSH로 접속해 에이전트를 직접 설치·설정하고, 신규 인스턴스가 생길 때마다 반복한다
+B) User Data 스크립트에 에이전트 설치 명령과 설정 파일을 넣고, 설정이 바뀌면 인스턴스를 교체
 C) SSM Parameter Store에 설정 저장 + State Manager Association (태그 기반 대상 + 24시간 주기)
 D) CloudFormation으로 인스턴스를 모두 재배포
 
@@ -352,26 +436,26 @@ D) CloudFormation으로 인스턴스를 모두 재배포
 
 ---
 
-**문제 3.** Node.js 애플리케이션의 커스텀 비즈니스 메트릭(주문 수, 처리 시간)을 CloudWatch에 발행하는 가장 간단한 방법은?
+**문제 3.** 운영팀이 Amazon EKS 클러스터를 운영하며, 수작업 설치를 최소화해 컨테이너 메트릭과 로그를 CloudWatch로 보내려 한다. 에이전트에는 필요한 권한만 부여해야 한다. 어떻게 해야 하나?
 
-A) CloudWatch Logs에 로그를 쓰고 Metric Filter로 추출
-B) AWS SDK PutMetricData를 코드에 직접 호출
-C) CloudWatch Agent의 StatsD 수신 기능을 사용해 UDP 8125로 메트릭 전송
-D) Lambda를 통해 CloudWatch에 중계
+A) 워커 노드마다 SSH로 접속해, EC2에서 쓰던 JSON 파일로 CloudWatch Agent 패키지를 하나씩 설치하고 시작한다
+B) EKS를 구성하는 단일 스위치인 `containerInsights` 클러스터 설정을 켠다
+C) 노드 역할에 `AdministratorAccess`를 붙이고, 직접 만든 로그 전송기를 Deployment로 모든 노드에 배포한다
+D) `amazon-cloudwatch-observability` add-on을 설치하고 EKS Pod Identity로 서비스 계정에 역할을 부여한다
 
-**정답: C**
-해설: StatsD는 UDP로 메트릭을 보내는 경량 프로토콜이다. `statsd` npm 패키지로 `c.incr('orders.created')` 한 줄이면 된다. CloudWatch Agent가 8125 포트에서 수신 대기하다가 CloudWatch로 발행한다. AWS SDK PutMetricData도 가능하지만 HTTP API 호출이므로 오버헤드가 있고 에러 처리를 별도로 해야 한다. StatsD는 UDP이므로 실패해도 애플리케이션에 영향 없다.
+**정답: D**
+해설: add-on이 CloudWatch Agent와 Fluent Bit을 설치하고 Container Insights를 켠다. Pod Identity는 `CloudWatchAgentServerPolicy`를 `cloudwatch-agent` 서비스 계정에만 부여한다. `containerInsights` 설정은 ECS의 개념이며, 노드별 SSH 설치나 관리자 역할은 자동화와 최소 권한 원칙 모두에 어긋난다.
 
 ---
 
 **문제 4.** CloudWatch Agent가 설치됐는데 메트릭이 CloudWatch에 보이지 않는다. 트러블슈팅 첫 번째 확인 사항은?
 
-A) 인스턴스 OS 종류 확인
-B) Agent 버전이 최신인지 확인
-C) EC2 인스턴스 Role에 `CloudWatchAgentServerPolicy`가 부여됐는지 확인
-D) CloudWatch 서비스 상태 확인
+A) EC2 인스턴스 Role에 `CloudWatchAgentServerPolicy`가 부여됐는지 확인
+B) Agent 버전이 최신인지 확인하고 아니라면 모든 인스턴스를 업그레이드한다
+C) Agent가 실행되는 인스턴스의 운영체제 종류와 커널 버전을 확인한다
+D) 먼저 AWS Health Dashboard에서 해당 리전의 CloudWatch 서비스 이벤트를 확인한다
 
-**정답: C**
+**정답: A**
 해설: IAM 권한 누락이 가장 흔한 원인이다. Agent가 `cloudwatch:PutMetricData`를 호출하려면 Role에 `CloudWatchAgentServerPolicy`가 필요하다. 권한이 없으면 Agent 로그에 `AccessDeniedException`이 남는다. 트러블슈팅 순서: IAM → Agent 상태(`agent-ctl -a status`) → Agent 로그(`/opt/aws/amazon-cloudwatch-agent/logs/`) → 시간 동기화 → 네트워크(VPC Endpoint 또는 NAT GW).
 
 ---
@@ -379,7 +463,7 @@ D) CloudWatch 서비스 상태 확인
 **문제 5.** procstat 플러그인으로 nginx 프로세스를 모니터링하고 파일 디스크립터 한도 초과를 예방하려면?
 
 A) EC2 기본 메트릭의 `DiskReadOps`를 모니터링
-B) CloudTrail로 nginx 프로세스 호출 추적
+B) CloudTrail 데이터 이벤트 추적을 켜고 nginx 프로세스가 호출하는 파일 관련 시스템 콜을 검색한다
 C) X-Ray로 nginx 요청 추적
 D) procstat에 `exe: nginx`로 설정하고 `num_fds` 측정값을 추가해 알람 임계값 설정
 
@@ -388,12 +472,12 @@ D) procstat에 `exe: nginx`로 설정하고 `num_fds` 측정값을 추가해 알
 
 ---
 
-**문제 6.** CloudWatch Agent 설정의 `retention_in_days: 30`을 설정했는데, 이미 존재하는 Log Group의 보존 기간이 변경되지 않았다. 이유는?
+**문제 6.** Bedrock 기반 챗 애플리케이션 사용자가 요청 실패를 신고하는데, `InvocationClientErrors`와 `InvocationServerErrors`에 건 알람은 OK 상태다. 팀은 전송된 프롬프트도 확인하고 싶다. 어떻게 해야 하나?
 
-A) `retention_in_days`는 Log Group 최초 생성 시에만 적용되며 기존 Log Group은 변경하지 않는다
-B) Agent 재시작이 필요하다
-C) 권한 부족
-D) CloudFormation으로만 변경 가능하다
+A) 애플리케이션 서버에 EC2 Detailed Monitoring을 켜고 CPU 그래프에서 스파이크를 찾는다
+B) `AWS/Bedrock`의 `InvocationThrottles`에 알람을 걸고, 프롬프트는 모델 호출 로깅을 켜서 확인한다
+C) CloudTrail 관리 이벤트에는 프롬프트와 응답 본문이 모두 담기므로 trail을 생성해 S3에서 검색한다
+D) 스로틀된 요청이 이미 포함된 두 오류 메트릭의 알람 임계값을 낮춘다
 
-**정답: A**
-해설: Agent의 `retention_in_days` 설정은 해당 Log Group이 존재하지 않을 때 새로 생성하면서 보존 기간을 설정한다. 이미 존재하는 Log Group의 보존 기간은 변경하지 않는다. 기존 Log Group의 보존 기간을 변경하려면 콘솔, CLI(`aws logs put-retention-policy`), 또는 Terraform/CloudFormation으로 별도로 업데이트해야 한다. 운영 표준으로는 Log Group 보존 기간을 Terraform에서 중앙 관리하고 Agent는 메트릭/로그 수집에만 집중시키는 것이 권장된다.
+**정답: B**
+해설: 스로틀된 요청은 호출·오류 메트릭이 아니라 `InvocationThrottles`에 집계된다. 프롬프트와 응답 내용은 기본으로 꺼져 있는 모델 호출 로깅만 기록하며 CloudWatch Logs와 S3로 보낼 수 있다. CloudTrail 관리 이벤트는 API 활동을 남길 뿐 프롬프트 본문을 담지 않는다.

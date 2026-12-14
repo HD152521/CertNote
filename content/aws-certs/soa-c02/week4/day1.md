@@ -145,7 +145,7 @@ aws cloudtrail start-logging --name "organization-trail"
 
 ## EventBridge 연동: 실시간 보안 대응
 
-CloudTrail 이벤트는 모두 EventBridge default bus로 자동 전송된다. 별도 활성화 없이 Rule만 만들면 된다.
+CloudTrail은 API 호출과 로그인 이벤트를 EventBridge **default bus**로 보낸다. Rule마다 따로 켜는 옵션은 없지만 전제가 하나 있다. **로깅이 켜진 CloudTrail Trail**이 있어야 한다. 없으면 `AWS API Call via CloudTrail`을 매칭하는 Rule은 조용히 아무 일도 하지 않는다. 또 기본 `ENABLED` 상태의 Rule은 읽기 전용 관리 이벤트(`Describe*`, `List*`, `Get*`)를 매칭하지 않는다.
 
 가장 많이 쓰는 보안 Rule 패턴들:
 
@@ -189,6 +189,55 @@ CloudTrail 이벤트는 모두 EventBridge default bus로 자동 전송된다. �
 이 Rule에 SNS, Lambda, SSM Automation을 타겟으로 연결하면 탐지 → 대응이 자동화된다.
 
 가상의 사례로, 2021년 한 국내 스타트업(익명)에서 인턴 개발자가 실수로 RDS 보안 그룹에 `0.0.0.0/0:3306`(MySQL 전체 허용) 규칙을 추가했다. EventBridge Rule이 `AuthorizeSecurityGroupIngress`를 감지하고 SSM Automation Runbook이 2분 만에 해당 규칙을 자동 제거했다. 인턴은 다음날 슬랙 알림으로 자신의 실수를 알게 됐다. CloudTrail + EventBridge의 "detect and auto-remediate" 패턴이 작동한 사례다.
+
+### 라우팅: 타겟이 받는 내용 다듬기
+
+Rule이 하는 일은 두 가지다. 이벤트 패턴으로 **거르고**, 하나 이상의 타겟으로 **보낸다**. 기본값은 이벤트 JSON 전체 전달이다. 새벽 4시에 알림을 받는 운영자에게 80줄짜리 JSON은 도움이 되지 않으므로 **input transformer**를 쓴다. *input path*로 이벤트에서 값을 뽑고 *input template*에 끼워 넣는 방식이다.
+
+```json
+{
+  "InputPathsMap": {
+    "who":  "$.detail.userIdentity.arn",
+    "what": "$.detail.eventName",
+    "from": "$.detail.sourceIPAddress"
+  },
+  "InputTemplate": "\"<who> 가 <from> 에서 <what> 을 호출했습니다\""
+}
+```
+
+`<aws.events.rule-name>`, `<aws.events.event.json>` 같은 변수는 미리 정의돼 있다. transformer는 이벤트에 이미 있는 값을 재배치할 뿐이다. 정보를 **더해야** 한다면(예: 변경된 보안 그룹의 담당자 태그 조회) Lambda·Step Functions 타겟이나 EventBridge Pipes의 enrichment 단계에서 처리한다.
+
+### Rule이 "아무것도 안 할 때" 점검 순서
+
+먼저 **어디서** 멈췄는지 가른다. `AWS/Events` 네임스페이스의 CloudWatch 메트릭이 경우를 나눠 준다.
+
+| 증상 | 의미 | 확인할 것 |
+|------|------|------|
+| `MatchedEvents` 없음 | 패턴에 맞는 이벤트가 없다 | Trail 로깅, 리전, ARN·필드명 정확 일치. 콘솔 Sandbox나 `aws events test-event-pattern`으로 시험 |
+| `TriggeredRules`는 있는데 `FailedInvocations` | Rule은 동작했으나 전달이 영구 실패 | 타겟 권한, 타겟 존재 여부 |
+| `InvocationsSentToDlq` | 실패한 이벤트가 보관됨 | 메시지 속성 `ERROR_CODE`, `ERROR_MESSAGE` |
+| `ThrottledRules` / 재시도 증가 | 타겟 또는 할당량 한계 | 재시도 설정, 타겟 용량 |
+
+권한 방식은 타겟에 따라 다르다. Lambda·SNS·SQS는 `events.amazonaws.com`을 허용하는 **리소스 기반 정책**을 쓸 수 있고, 다른 타겟은 EventBridge가 맡을 **IAM 역할**이 필요하다. 고객 관리형 KMS 키로 암호화한 SNS 토픽·SQS 큐는 키 정책에서 `events.amazonaws.com`에 `kms:GenerateDataKey`, `kms:Decrypt`도 허용해야 한다. IAM 같은 글로벌 서비스의 API 호출 이벤트는 **us-east-1**에만 나타나고, 스케줄 cron 식은 **UTC** 기준이다.
+
+**재시도와 DLQ**: 기본적으로 EventBridge는 지수 백오프로 **24시간 동안 최대 185번** 재시도한다. 그 뒤에는 타겟에 **dead-letter queue**가 없으면 이벤트를 **버린다**. DLQ는 Rule과 같은 리전의 표준 SQS 큐여야 한다(FIFO 불가). 권한 부족이나 삭제된 타겟처럼 재시도로 해결할 수 없는 오류는 곧바로 DLQ로 간다.
+
+### SNS 연동 한눈에 보기
+
+SNS는 운영 알림의 공용 허브다. 토픽 하나가 이메일·SMS·SQS·Lambda·HTTPS 구독자에게 팬아웃한다.
+
+| 발행 주체 | SNS로 보내는 방식 | 대표 용도 |
+|------|------|------|
+| CloudWatch 알람 | 알람 액션 | 임계치 초과 통보 |
+| EventBridge Rule | 타겟(+ input transformer) | 읽기 좋은 이벤트 알림 |
+| CloudTrail Trail | 로그 파일 전달 SNS 토픽 | 새 로그 파일 도착을 후속 도구에 알림 |
+| S3 | 이벤트 알림 | 객체 업로드·삭제 |
+| AWS Config | Delivery channel | 구성·준수 상태 변경 |
+| EC2 Auto Scaling | 그룹 알림 | 인스턴스 시작·종료(실패 포함) |
+| RDS | 이벤트 구독 | 페일오버, 유지 관리, 저장 공간 부족 |
+| AWS Budgets | 알림 구독자 | 비용·사용량 임계치 |
+
+알림이 오지 않으면 이 순서로 본다. 구독 **확인(confirm)** 여부, 토픽 액세스 정책의 발행 서비스 허용, KMS 키 정책(암호화 토픽인 경우), 구독의 **필터 정책**.
 
 ## S3 Data Events 활성화: 비용 최적화 패턴
 
@@ -296,7 +345,7 @@ D) CloudTrail Insights 활성화
 **문제 2.** 회사가 30개 AWS 계정을 운영한다. 모든 계정의 API 호출을 중앙에서 수집하고, 미래에 추가되는 계정도 자동으로 포함하려면?
 
 A) 각 계정에 동일한 Trail 설정을 CloudFormation StackSet으로 배포
-B) Organizations 관리 계정에서 Organization Trail 생성 → Log Archive Account의 중앙 S3로 저장
+B) 관리 계정에서 Organization Trail을 생성한다
 C) EventBridge cross-account 규칙으로 이벤트를 중앙 계정으로 전달
 D) CloudWatch Logs로 모든 계정의 로그를 통합
 
@@ -307,8 +356,8 @@ D) CloudWatch Logs로 모든 계정의 로그를 통합
 
 **문제 3.** CloudTrail Log File Validation의 목적은?
 
-A) 실시간 이벤트 스트리밍 속도 향상
-B) S3 저장 비용 절감
+A) 다른 서비스와 대시보드로 이벤트를 실시간 스트리밍하는 속도 향상
+B) 로그 파일을 압축·중복 제거해 S3 저장 비용 절감
 C) 로그 파일이 변조됐는지 SHA-256 해시 체인으로 감지하는 컴플라이언스 기능
 D) CloudWatch Logs 통합 활성화
 
@@ -319,13 +368,13 @@ D) CloudWatch Logs 통합 활성화
 
 **문제 4.** Root 사용자가 콘솔에 로그인하면 즉시 SNS 알림을 받으려 한다. 어떤 구성이 필요한가?
 
-A) Config Rule로 Root 로그인 탐지
+A) 루트 사용자의 콘솔 로그인 여부를 주기적으로 평가하는 AWS Config 규칙을 만들고 결과를 확인한다
 B) CloudTrail Insights 활성화
 C) EventBridge Rule(aws.signin source + Root userIdentity 패턴) → SNS Target
 D) CloudWatch Alarm + CloudTrail 메트릭
 
 **정답: C**
-해설: CloudTrail의 모든 이벤트는 EventBridge default bus로 자동 전달된다. EventBridge Rule에서 `source: aws.signin`, `detail.userIdentity.type: Root` 패턴을 설정하면 Root 로그인 시 즉시 Rule이 트리거된다. SNS를 타겟으로 연결하면 이메일/SMS 알림이 전송된다. CloudTrail Insights는 API 호출량 패턴 이상을 감지하는 것으로 개별 이벤트 실시간 대응에 적합하지 않다.
+해설: Trail 로깅이 켜져 있으면 CloudTrail 이벤트는 EventBridge default bus로 전달된다. EventBridge Rule에서 `source: aws.signin`, `detail.userIdentity.type: Root` 패턴을 설정하면 Root 로그인 시 즉시 Rule이 트리거된다. SNS를 타겟으로 연결하면 이메일/SMS 알림이 전송된다. CloudTrail Insights는 API 호출량 패턴 이상을 감지하는 것으로 개별 이벤트 실시간 대응에 적합하지 않다.
 
 ---
 
@@ -334,19 +383,19 @@ D) CloudWatch Alarm + CloudTrail 메트릭
 A) 리전 필터가 잘못 설정됐다
 B) 해당 이벤트는 Data Event라 별도 조회가 필요하다
 C) IAM 권한이 부족하다
-D) Event History는 90일까지만 무료 보관한다. 6개월 데이터는 Trail이 없었다면 영구 소실됐다
+D) Event History는 90일만 보관하고, 저장해 둔 Trail이 없었다
 
 **정답: D**
 해설: Event History는 계정 생성 시 자동으로 활성화되지만 90일만 보관한다. Trail을 만들어 S3에 저장하지 않았다면 90일 이후 이벤트는 조회 불가다. Trail이 있었다면 S3 객체를 직접 다운로드하거나 Athena, CloudTrail Lake로 쿼리하면 된다. "Trail을 만들지 않아 6개월 전 이벤트를 잃어버린 경우"는 실제 운영에서 보안 감사 시 자주 발생하는 상황이다.
 
 ---
 
-**문제 6.** Management Events와 Data Events의 차이를 가장 정확히 설명한 것은?
+**문제 6.** EventBridge Rule이 보안 finding을 Lambda 함수로 보낸다. `TriggeredRules` 메트릭은 증가하는데 함수는 실행되지 않고 `FailedInvocations`도 함께 증가한다. 함수는 AWS CLI로 Rule에 연결했다. 가장 먼저 확인할 것은?
 
-A) Management Events는 유료, Data Events는 무료다
-B) Management Events는 리소스 생명주기 및 설정 변경(Create/Delete/Update), Data Events는 리소스 내부 데이터 접근(S3 GetObject, Lambda Invoke, DynamoDB GetItem)이다. Management는 기본 ON 무료, Data는 기본 OFF 유료
-C) Management Events는 콘솔 작업만, Data Events는 API 호출만 기록한다
-D) 두 종류 모두 Trail 없이는 기록되지 않는다
+A) 이벤트 패턴의 `source` 값이 finding 발행 서비스와 맞는지
+B) CloudTrail Insights의 7일 기준선 학습이 끝났는지
+C) Rule의 재시도 정책이 185회보다 많은 전달 시도를 허용하는지
+D) 함수 정책이 EventBridge의 호출을 허용하는지
 
-**정답: B**
-해설: Management Events는 AWS 리소스의 생성/삭제/수정/설정 같은 컨트롤 플레인 작업이다. 기본으로 켜져 있고 무료다. Data Events는 S3 객체 접근, Lambda 호출, DynamoDB Item 수준 접근처럼 데이터 플레인 작업이다. 양이 매우 많아 기본으로 꺼져 있고 건당 비용이 발생한다. Management Events는 Event History에서 90일 무료 조회 가능하고, Trail 없이도 기록된다.
+**정답: D**
+해설: `TriggeredRules`가 늘어난다는 것은 패턴은 이미 맞았다는 뜻이므로 문제는 전달 단계다. 콘솔 밖에서 Lambda 타겟을 추가하면 권한을 직접 부여해야 한다(예: `aws lambda add-permission --principal events.amazonaws.com --source-arn <rule-arn>`). A는 Rule이 동작하고 있으므로 원인이 아니다. B는 Rule 전달과 무관하다. C의 185회는 이미 기본 최댓값이며, 권한 오류는 재시도로 해결되지 않는다.

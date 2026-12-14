@@ -1,8 +1,8 @@
-# Day 4 - Parameter Store, Session Manager, Automation Runbook: SSM 자동화 심화
+# Day 4 - SSM 심화 자동화와 이벤트 기반 운영: Parameter Store, Session Manager, Runbook, EventBridge
 
 2019년 7월 공개된 사건에서, 전직 AWS 엔지니어 Paige Thompson이 Capital One에서 1억 600만 명의 카드 신청 데이터를 탈취했다. 공격 경로는 이랬다. WAF의 SSRF 취약점으로 `http://169.254.169.254/latest/meta-data/iam/security-credentials/`에 접근해 EC2의 IAM 임시 자격증명을 탈취했다. 이 자격증명으로 S3 버킷의 데이터를 빼냈다. 문제의 근원 중 하나는 **IMDSv1(인증 없이 메타데이터 접근)** 이었다. 오늘 다루는 Session Manager는 SSH 키나 IMDSv1 없이도 인스턴스에 안전하게 접근하는 방법을 제공하고, Parameter Store는 자격증명을 코드에 하드코딩하지 않는 방법을 제공한다.
 
-오늘은 SSM의 "자동화 심화" 3종 세트를 다룬다. Parameter Store로 설정을 중앙화하고, Session Manager로 SSH/RDP를 대체하며, Automation Runbook으로 복잡한 운영 워크플로를 자동화한다.
+오늘은 SSM의 "자동화 심화" 3종 세트를 다룬다. Parameter Store로 설정을 중앙화하고, Session Manager로 SSH/RDP를 대체하며, Automation Runbook으로 복잡한 운영 워크플로를 자동화한다. 이어서 이벤트 기반 운영인 EventBridge(입력 변환, 재시도와 DLQ, 트러블슈팅)와 S3 이벤트 알림을 다루고, AWS DevOps Agent와 Kiro까지 살펴본다.
 
 ## Parameter Store: 설정과 시크릿의 중앙 저장소
 
@@ -415,80 +415,106 @@ mainSteps:
 | **수동 (콘솔/CLI)** | 임시 운영, 테스트 |
 | **EventBridge → Automation** | CloudTrail 이벤트 기반 자동 복구 |
 | **Config Auto Remediation** | 비준수 리소스 자동 수정 |
-| **CloudWatch Alarm Action** | 메트릭 이상 시 자동 조치 |
+| **CloudWatch 알람 → EventBridge** | 메트릭 이상 시 자동 조치 |
 | **Change Manager** | 승인 워크플로 포함 변경 |
 
-**EventBridge로 S3 버킷 Public 설정 자동 차단:**
+## EventBridge: 이벤트에서 조치까지
+
+EventBridge는 "무슨 일이 생겼다"와 "무언가를 실행한다"를 잇는 교환기다. **규칙(rule)** 이 이벤트 버스의 이벤트를 이벤트 패턴으로 골라내고, 일치한 이벤트를 Lambda, SNS, SQS, SSM Automation runbook 같은 **대상(target)** 으로 보낸다.
+
+**EventBridge로 S3 버킷 Public 설정 자동 차단.** `PutBucketAcl` 같은 API 이벤트는 CloudTrail을 거쳐 들어오므로, 관리 이벤트를 기록하는 trail이 있어야 한다.
 
 ```bash
-# EventBridge Rule: S3 PutBucketAcl 이벤트 → Automation
 aws events put-rule \
   --name "AutoBlockS3PublicAccess" \
   --event-pattern '{
     "source": ["aws.s3"],
     "detail-type": ["AWS API Call via CloudTrail"],
     "detail": {
-      "eventName": ["PutBucketAcl", "PutBucketPolicy"],
-      "requestParameters": {
-        "AccessControlList": {
-          "AccessControlPolicy": {
-            "Owner": [{"anything-but": ""}]
-          }
-        }
-      }
+      "eventSource": ["s3.amazonaws.com"],
+      "eventName": ["PutBucketAcl", "PutBucketPolicy"]
     }
   }' \
   --state ENABLED
 
-# Target: SSM Automation
-aws events put-targets \
-  --rule "AutoBlockS3PublicAccess" \
-  --targets '[{
-    "Id": "BlockS3Public",
-    "Arn": "arn:aws:ssm:ap-northeast-2:123456789012:automation-definition/AWS-DisableS3BucketPublicReadWrite",
-    "RoleArn": "arn:aws:iam::123456789012:role/EventBridgeSSMRole",
-    "Input": "{\"S3BucketName\":[\"detail.requestParameters.bucketName\"]}"
-  }]'
+cat > targets.json <<'JSON'
+[{
+  "Id": "BlockS3Public",
+  "Arn": "arn:aws:ssm:ap-northeast-2:123456789012:automation-definition/AWS-DisableS3BucketPublicReadWrite",
+  "RoleArn": "arn:aws:iam::123456789012:role/EventBridgeSSMRole",
+  "InputTransformer": {
+    "InputPathsMap": {"bucket": "$.detail.requestParameters.bucketName"},
+    "InputTemplate": "{\"S3BucketName\": [<bucket>], \"AutomationAssumeRole\": [\"arn:aws:iam::123456789012:role/AutomationRole\"]}"
+  },
+  "RetryPolicy": {"MaximumRetryAttempts": 8, "MaximumEventAgeInSeconds": 3600},
+  "DeadLetterConfig": {"Arn": "arn:aws:sqs:ap-northeast-2:123456789012:eventbridge-dlq"}
+}]
+JSON
+aws events put-targets --rule "AutoBlockS3PublicAccess" --targets file://targets.json
 ```
 
-## AppConfig: 런타임 설정의 안전한 배포
+### 입력 변환기(input transformer)
 
-AppConfig는 Parameter Store의 "동적 배포" 버전이다. Parameter Store가 정적 설정 저장이라면, AppConfig는 설정 변경을 Canary/Linear 전략으로 점진 배포하고 알람 기반으로 자동 롤백한다.
+기본적으로 대상은 이벤트 전체를 받는다. **입력 변환기**는 두 단계로 모양을 바꾼다. `InputPathsMap`이 JSON path로 이벤트에서 값을 꺼내 변수(최대 100개)에 담고, `InputTemplate`이 `<이름>` 형태로 적은 변수를 대상이 받을 텍스트나 JSON에 끼워 넣는다. 위 예시에서는 버킷 이름을 이벤트에서 꺼내 runbook의 `S3BucketName` 파라미터로 넘긴다.
 
-**AppConfig vs Parameter Store 비교:**
+- 고정 입력(constant input) 안에 JSON path를 문자열로 적으면 **아무것도 치환되지 않는다**. 대상은 경로 문자열 자체를 받는다.
+- 이벤트에 없는 경로는 변수가 만들어지지 않으므로, 샘플 이벤트로 패턴과 템플릿을 시험한다.
+- `<aws.events.event.ingestion-time>`, `<aws.events.rule-name>` 같은 예약 변수는 선언 없이 쓸 수 있다.
 
-| 항목 | AppConfig | Parameter Store |
-|------|-----------|-----------------|
-| 배포 전략 | Canary, Linear, AllAtOnce | 없음 (즉시 적용) |
-| 자동 롤백 | CloudWatch Alarm 연결 | 없음 |
-| 유효성 검사 | JSON Schema, Lambda | 없음 |
-| 클라이언트 캐싱 | Lambda Extension으로 자동 캐시 | 직접 구현 |
-| 사용 사례 | Feature Flag, 알고리즘 파라미터 | 앱 설정, 비밀 |
+## 규칙이 전달하지 못할 때: 재시도, DLQ, 트러블슈팅
 
-**Feature Flag 구현 예시:**
+EventBridge는 실패한 전달을 지수 백오프와 jitter로 재시도하며, 기본값은 **최대 24시간, 185회**다. 재시도를 다 쓰면 대상에 **dead-letter queue**가 없는 한 이벤트는 **버려진다**.
 
-```python
-# Lambda에서 AppConfig 사용 (Lambda Powertools 활용)
-from aws_lambda_powertools.utilities.feature_flags import FeatureFlags, AppConfigStore
+- DLQ는 규칙과 같은 리전의 **표준** SQS 큐다(FIFO는 지원하지 않는다).
+- 권한 누락이나 사라진 대상처럼 재시도로 고칠 수 없는 오류는 재시도 없이 바로 DLQ로 간다.
+- 메시지에는 `ERROR_CODE`, `ERROR_MESSAGE`, `RULE_ARN`, `TARGET_ARN`, `RETRY_ATTEMPTS` 속성이 붙어 보통 원인을 알려 준다.
+- CLI나 API로 DLQ를 붙였다면 `events.amazonaws.com`이 `sqs:SendMessage`를 호출할 수 있는 큐 리소스 정책을 직접 추가하고, `aws:SourceArn`으로 해당 규칙만 허용한다.
 
-# AppConfig Lambda Extension이 로컬 HTTP로 캐싱된 설정 제공
-store = AppConfigStore(
-    environment="prod",
-    application="OrderService",
-    name="FeatureFlags",
-    cache_seconds=30  # 30초 캐시 (실시간성과 성능 균형)
-)
-feature_flags = FeatureFlags(store=store)
+| 증상 (`AWS/Events` 메트릭) | 유력한 원인 |
+|---------------------------|-------------|
+| `MatchedEvents`가 계속 비어 있음 | 패턴 불일치, 이벤트 버스나 리전이 다름, 원본 이벤트가 발생하지 않음(예: CloudTrail trail 없음) |
+| `TriggeredRules`는 있는데 `FailedInvocations` 증가 | 대상 권한(역할 또는 리소스 정책), 삭제된 대상, 잘못된 ARN |
+| 호출은 성공하는데 대상이 엉뚱하게 동작 | 입력 변환기 결과가 대상이 기대하는 형식과 다름 |
+| `InvocationsSentToDlq` 증가 | 전달이 영구 실패 중. 메시지 속성을 확인 |
+| `InvocationsFailedToBeSentToDlq` 증가 | DLQ 자체의 설정 오류, 주로 큐 정책 |
+| `ThrottledRules` / 재시도 횟수 증가 | 대상 또는 계정 한도. 재시도가 부하를 흡수하는 중 |
 
-def handler(event, context):
-    # Feature Flag 확인
-    if feature_flags.evaluate(name="new_checkout_flow", default=False):
-        return new_checkout_handler(event)
-    else:
-        return legacy_checkout_handler(event)
+## S3 이벤트 알림
+
+S3는 CloudTrail 없이도 객체 수준 변화를 직접 알릴 수 있다. 대상은 **SNS, SQS, Lambda**, 그리고 **Amazon EventBridge**다.
+
+| 요구 | 선택 |
+|------|------|
+| prefix·suffix별 단순 반응 하나 (예: 모든 `.jpg` 썸네일 생성) | Lambda, SQS, SNS로 직접 알림 |
+| 더 많은 필드로 필터링, 여러 대상, S3가 직접 호출할 수 없는 대상 | EventBridge로 보내고 규칙 작성 |
+| 대상이 FIFO 큐 | EventBridge (S3는 SQS FIFO 큐로 직접 알릴 수 없음) |
+
+```bash
+# 버킷의 EventBridge 전달 켜기 (이 호출은 알림 구성 전체를 교체한다)
+aws s3api put-bucket-notification-configuration \
+  --bucket my-upload-bucket \
+  --notification-configuration '{"EventBridgeConfiguration": {}}'
 ```
 
-AppConfig의 점진 배포 전략은 Netflix가 2012년 설계한 "Simian Army"의 "Canary Analysis" 개념과 같다. 전체 배포 전에 일부 인스턴스/사용자에게 먼저 적용하고, 메트릭을 관찰한 뒤 확대하는 방식이다. 구글의 SRE 책(2016)에서도 같은 패턴을 "gradual rollout"이라 부르며 설정 변경의 표준 방식으로 권장한다. AppConfig가 이 산업 모범 사례를 관리형 서비스로 제공하는 것이다.
+EventBridge 전달을 켜면 버킷의 지원되는 모든 이벤트 유형이 전송되고, 필터링은 규칙이 맡는다. 직접 알림은 S3가 게시·호출할 수 있도록 대상에 리소스 정책이 필요하다. 설정 변경은 보통 적용까지 5분 정도 걸리며, 전달은 **최소 한 번(at least once)** 이므로 처리 로직은 멱등해야 한다. 트리거가 된 버킷·prefix에 다시 쓰는 함수는 자기 자신을 반복 호출할 수 있다.
+
+## AWS DevOps Agent와 Kiro
+
+SOA-C03 시험 가이드에는 AI 지원 운영이 추가됐다. 아래 두 도구는 운영자의 조사와 수정을 돕지만, 알람·runbook·최소 권한 IAM을 대신하지는 않는다.
+
+**AWS DevOps Agent**(현재 사용 설명서에는 **AWS Ops Agent**로 표기)는 장애 조사를 대신 수행한다. 알람이나 지원 티켓이 들어오면 조사를 시작해 텔레메트리, 코드, 배포 데이터를 연관 분석하고, 적용·검증·되돌리기 단계를 담은 완화 계획을 제안한다. 과거 장애를 분석해 예방 개선안을 내고, 자연어 운영 질문에도 답한다.
+
+- **Agent Space**가 에이전트가 접근하고 조사할 수 있는 범위(AWS 계정 구성, 서드파티 연동, 권한)를 정한다.
+- 관리자는 AWS 콘솔에서 설정하고, 운영자는 전용 웹 앱을 쓴다.
+- CloudWatch를 비롯해 Datadog, Splunk, Grafana, GitHub, GitLab, PagerDuty, ServiceNow, Slack, MCP 서버와 연동한다.
+
+**Kiro**는 IDE와 CLI로 제공되는 AI 개발 환경이다. 운영 업무에서는 runbook, 인프라 템플릿, 스크립트를 작성하고 고치는 데 쓴다. **Specs**는 요구사항·설계·작업을 정리하고, **Steering** 파일은 팀 표준을 담으며, **Hooks**는 파일 변경 같은 이벤트에 동작을 자동 실행하고, **MCP** 서버로 외부 도구를 연결한다(예: 메트릭·로그·알람을 읽는 CloudWatch MCP 서버). Kiro가 AWS에서 접근할 수 있는 범위는 사용하는 IAM 자격 증명에 의해 제한된다.
+
+| 요구 | 도구 |
+|------|------|
+| 운영 알람을 조사하고 완화책 제안 | AWS DevOps Agent |
+| AI 도움으로 runbook·템플릿·스크립트 작성이나 수정 | Kiro |
+| 알려진 반복 조치를 결정적으로 실행 | SSM Automation runbook |
 
 ## Change Manager: 승인 워크플로 포함 변경 제어
 
@@ -524,8 +550,7 @@ SSM 심화 자동화 통합 구조
   /myapp/prod/feature/new-search (String, Feature Flag)
        │
        ├── Lambda/EC2에서 실행 시 fetch (코드 분리)
-       ├── CloudFormation: {{resolve:ssm:/path/to/param}}
-       └── AppConfig: 동적 배포 + 자동 롤백
+       └── CloudFormation: {{resolve:ssm:/path/to/param}}
 
 [Session Manager]
   운영자 (IAM 인증) → SSM → Agent → EC2
@@ -551,22 +576,22 @@ SSM 심화 자동화 통합 구조
 
 ## 📝 연습 문제
 
-**문제 1.** Lambda 함수가 RDS 데이터베이스에 연결하기 위한 비밀번호를 안전하게 관리해야 한다. 90일마다 자동으로 비밀번호가 교체되어야 하고, Lambda 코드 재배포 없이 새 비밀번호를 사용해야 한다. 가장 적합한 도구는?
+**문제 1.** EventBridge 규칙이 Lambda 함수를 호출한다. 장애 동안 일부 이벤트가 처리되지 않았고 기록도 남지 않았다. 팀은 실패한 이벤트를 실패 사유와 함께 보관하려 한다. 어떻게 해야 하나?
 
-A) 환경변수에 암호화된 비밀번호 저장
-B) Parameter Store Advanced - NoChangeNotification Policy로 변경 알림
-C) Secrets Manager - RDS와의 자동 회전 통합으로 90일 회전 설정
-D) Parameter Store Standard - 비밀번호를 SecureString으로 저장
+A) Lambda 예약 동시성을 늘리고, 성공할 때까지 이벤트를 보관하는 기본 재시도에 맡긴다
+B) 규칙의 대상에 표준 SQS dead-letter queue를 설정하고 EventBridge가 보낼 수 있게 허용한다
+C) 실패한 이벤트의 순서가 유지되도록 이벤트 버스에 SQS FIFO dead-letter queue를 설정한다
+D) 규칙이 전달에 실패한 모든 이벤트의 본문을 자동으로 저장해 다시 보내 주는 CloudTrail 데이터 이벤트를 켠다
 
-**정답: C**
-해설: 자동 회전이 핵심 요구사항이다. Parameter Store는 자동 회전 기능이 없어 수동으로 변경해야 한다. Secrets Manager는 RDS와 통합되어 자동 회전 Lambda를 관리해주고, Lambda 함수는 SDK로 최신 값을 자동으로 가져온다. 코드 재배포 없이 새 비밀번호가 적용된다. 비용($0.40/시크릿/월)은 추가되지만 운영 안전성이 크게 향상된다.
+**정답: B**
+해설: EventBridge는 최대 24시간, 185회 재시도한 뒤 대상에 DLQ가 없으면 이벤트를 버린다. DLQ는 표준 SQS 큐여야 하고, 메시지에 오류 코드와 메시지 같은 속성이 붙는다. API나 CLI로 설정하면 큐 정책에서 `events.amazonaws.com`의 전송을 허용해야 한다.
 
 ---
 
 **문제 2.** 회사 보안 정책상 모든 EC2 접속은 감사 로그로 남아야 하고, 포트 22는 보안 그룹에서 완전히 제거해야 한다. 개발자들은 EC2에 접속하여 로그를 확인하고 디버깅해야 한다. 가장 적합한 솔루션은?
 
 A) Systems Manager Session Manager - IAM 인증, 포트 22 불필요, 자동 세션 로깅
-B) AWS VPN + 프라이빗 서브넷의 Bastion Host
+B) AWS VPN으로 VPC에 접속한 뒤, 자체 SSH 세션 로그를 남기는 프라이빗 서브넷의 Bastion Host를 경유한다
 C) EC2 Instance Connect - 일시적 SSH 키 방식
 D) AWS Direct Connect + SSH 터널
 
@@ -577,8 +602,8 @@ D) AWS Direct Connect + SSH 터널
 
 **문제 3.** SSM Automation Runbook에 "변경 전 운영팀 리더의 승인이 필요하다"는 요구사항이 있다. Runbook 실행 중 리더가 승인하기 전까지 다음 단계로 넘어가면 안 된다. 어떻게 구현하는가?
 
-A) Automation을 일시 정지하는 별도 Lambda를 만든다
-B) Change Manager를 사용하되 자동 승인 설정을 한다
+A) Automation을 일시 정지하는 별도 Lambda를 만들고, 누군가 이메일로 회신하면 다시 시작하게 한다
+B) Change Manager를 사용하되 자동 승인을 켜서 변경 요청이 누구도 기다리지 않고 통과되게 한다
 C) EventBridge를 통해 수동으로 다음 단계를 트리거한다
 D) Runbook의 해당 지점에 `aws:approve` action을 추가하고 승인자 IAM ARN과 SNS 알림을 설정한다
 
@@ -587,23 +612,23 @@ D) Runbook의 해당 지점에 `aws:approve` action을 추가하고 승인자 IA
 
 ---
 
-**문제 4.** 운영팀이 Parameter Store에 저장된 API 키가 3개월 동안 변경되지 않은 경우 알림을 받고 싶다. 또한 만료 예정일 2주 전에도 알림을 받아야 한다. 어떻게 구현하는가?
+**문제 4.** 버킷에 업로드되는 모든 객체를 SQS FIFO 큐를 읽는 소비자가 순서대로 처리해야 한다. 메시지에는 버킷 이름과 객체 키만 담겨야 한다. SysOps 관리자는 무엇을 구성해야 하나?
 
-A) Lambda를 매일 실행해 파라미터 생성일과 현재 날짜를 비교한다
-B) Parameter Store Standard에서 CloudWatch Alarm 설정
-C) Parameter Store Advanced의 NoChangeNotification Policy(90일)와 ExpirationNotification Policy(14일)를 함께 설정한다
-D) Config Rule로 파라미터 변경을 추적한다
+A) 대상이 FIFO 큐이고 키에 suffix 필터를 건 S3 이벤트 알림을 만든다
+B) S3 이벤트 알림을 SNS 표준 토픽으로 보내고 그 토픽을 FIFO 큐가 구독하게 한다
+C) 버킷의 EventBridge 전달을 켜고, 입력 변환기를 둔 규칙으로 FIFO 큐를 대상으로 지정한다
+D) `NumberOfObjects` 메트릭에 CloudWatch 알람을 걸고 알람 동작으로 FIFO 큐에 메시지를 보낸다
 
 **정답: C**
-해설: Parameter Store Advanced의 Parameter Policies가 정확한 솔루션이다. `NoChangeNotification`은 지정 기간 동안 값이 변경되지 않으면 EventBridge를 통해 알림을 보낸다. `ExpirationNotification`은 만료 N일 전에 알림을 보낸다. 두 Policy를 함께 설정할 수 있다. Lambda(A)도 동작하지만 불필요한 복잡성이 추가된다. Standard Tier(B)는 Policy 기능이 없다.
+해설: S3는 SQS FIFO 큐로 직접 알림을 보낼 수 없다. 버킷에서 EventBridge를 켜면 규칙이 FIFO 큐를 대상으로 지정하고, 입력 변환기로 이벤트를 버킷 이름과 키만 남기도록 줄일 수 있다. SNS 표준 토픽은 FIFO 큐로 전달할 수 없고, 스토리지 메트릭 알람에는 객체 정보가 없다.
 
 ---
 
 **문제 5.** Config Rule이 "암호화되지 않은 EBS 볼륨"을 발견했을 때 자동으로 스냅샷을 생성하고 암호화된 볼륨으로 교체하는 작업을 자동화하려 한다. 가장 적합한 구성은?
 
 A) Config Auto Remediation → SSM Automation Runbook(스냅샷 생성 + 암호화 볼륨 생성 + 교체 + 기존 삭제)
-B) GuardDuty → Lambda → 볼륨 암호화
-C) Inspector → Run Command
+B) 암호화되지 않은 볼륨에 대한 GuardDuty 탐지 결과 → Lambda 함수가 기존 볼륨의 암호화를 그 자리에서 켠다
+C) Amazon Inspector로 볼륨을 스캔한 뒤 Run Command로 운영체제 안에서 암호화를 켠다
 D) CloudWatch 알람 → SNS → 이메일 알림
 
 **정답: A**
@@ -611,14 +636,14 @@ D) CloudWatch 알람 → SNS → 이메일 알림
 
 ---
 
-**문제 6.** Session Manager를 통해 접속하려는데 사설 VPC에 인터넷 게이트웨이가 없다. 필요한 VPC Endpoint는?
+**문제 6.** 온콜 엔지니어가 알람이 울릴 때마다 메트릭, 로그, 최근 배포 이력을 모으느라 몇 시간을 쓰고서야 조치를 정한다. 팀은 알람이 발생하면 조사를 시작하고 완화 계획을 제안하는 AI 에이전트를 원한다. 무엇이 적합한가?
 
-A) `ssm`, `ssmmessages`, `ec2messages`가 모두 필요하다
-B) `ssm`만 필요하다
-C) `ssm`과 별도의 TLS 인증서가 필요하다
-D) `ssm`과 `ssmmessages`만 필요하다
+A) 계정의 CloudWatch 알람 상태가 바뀔 때마다 자동으로 실행되도록 설정한 Kiro Hooks
+B) 계정과 관측 도구 접근 권한을 정의한 Agent Space를 둔 AWS DevOps Agent
+C) 배포 이력을 분석해 완화 절차를 작성해 주는 CloudWatch 복합 알람
+D) 처음 겪는 장애의 근본 원인을 스스로 판단하는 SSM Automation runbook
 
-**정답: A**
-해설: Session Manager는 세 개의 별도 채널을 사용한다. `ssm`은 제어 채널(인스턴스 등록, heartbeat), `ssmmessages`는 세션 채널(실제 세션 트래픽), `ec2messages`는 EC2 메타데이터 채널(Run Command 포함)이다. 세 개 모두 없으면 Session Manager가 동작하지 않는다. S3 Gateway Endpoint도 세션 로그를 S3에 저장하는 경우 추가로 필요하다.
+**정답: B**
+해설: AWS DevOps Agent(현재 사용 설명서에는 AWS Ops Agent로 표기)는 텔레메트리, 코드, 배포 데이터를 연관 분석해 장애를 조사하고, Agent Space로 정한 접근 범위 안에서 완화 계획을 제안한다. Kiro Hooks는 개발 환경 안의 이벤트에 반응하고, 복합 알람은 알람 상태를 조합할 뿐이며, runbook은 미리 정한 단계를 실행한다.
 
 ---

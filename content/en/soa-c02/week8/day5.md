@@ -334,7 +334,7 @@ RTO vs Cost trade-off?
 
 Week 9 is **security operations** — KMS, Secrets Manager, GuardDuty, Security Hub. Core of security/compliance exam's 16% weight.
 
-- Day 1: KMS — Key Policy, Grant, Rotation, CloudHSM placement
+- Day 1: KMS key policies, grants, and rotation, plus ACM certificates and encryption in transit
 - Day 2: Secrets Manager auto-rotation, Cross-Region Replication, Parameter Store comparison
 - Day 3: IAM Access Analyzer and Trusted Advisor security checks
 - Day 4: GuardDuty (anomaly detection), Security Hub (integration), Inspector (vulnerabilities), Macie (data classification)

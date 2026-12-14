@@ -82,7 +82,7 @@ Site-to-Site VPN은 온프레미스 라우터와 AWS의 VGW(또는 TGW) 사이�
 | 측면 | VPN | Direct Connect |
 |------|-----|----------------|
 | 매체 | 인터넷 + IPsec | 전용 광케이블 |
-| 대역폭 | 터널당 약 1.25 Gbps | 1G / 10G / 100G |
+| 대역폭 | 표준 터널당 최대 1.25 Gbps (large bandwidth 터널 5 Gbps) | 전용 1G / 10G / 100G / 400G |
 | 지연 | 변동(인터넷 경로) | 일관·낮음 |
 | 설치 | 즉시(수 시간) | 수 주 ~ 수 개월 |
 | 비용 | 저렴 | 비쌈 (회선 + 포트) |
@@ -93,9 +93,41 @@ Site-to-Site VPN은 온프레미스 라우터와 AWS의 VGW(또는 TGW) 사이�
 
 ### VPN의 단일 터널 한계
 
-AWS VPN의 단일 터널은 약 1.25 Gbps가 한계다. 두 터널을 Active-Active로 쓰면 약 2.5 Gbps. 그 이상은 **Multiple VPN connections + ECMP**(Equal-Cost Multi-Path)로 늘릴 수 있는데, TGW가 ECMP를 지원하므로 TGW에 여러 VPN을 attach하면 자동 load balancing. 그래도 Direct Connect의 10/100 Gbps에는 못 미친다.
+AWS VPN의 표준 터널은 최대 1.25 Gbps, large bandwidth 터널은 최대 5 Gbps다. 표준 터널 두 개를 Active-Active로 쓰면 약 2.5 Gbps. 그 이상은 **Multiple VPN connections + ECMP**(Equal-Cost Multi-Path)로 늘릴 수 있는데, TGW가 ECMP를 지원하므로 TGW에 여러 VPN을 attach하면 자동 load balancing. 그래도 Direct Connect의 10/100 Gbps에는 못 미친다.
 
-2020년 코로나로 재택근무가 폭증할 때 많은 회사가 VPN 한계에 부딪혔다. AWS Client VPN(또는 Site-to-Site VPN 위에 얹은 SSL VPN)이 동시 연결 한계로 사용자를 못 받는 사고가 줄을 이었다. AWS의 답은 ECMP + scaling-out — 단일 VPN의 큰 한 개 대신 작은 여러 개로 분산. 이게 시험에는 깊이 안 나오지만 실무에선 VPN 설계의 핵심 결정 사항이다.
+가상 사례를 하나 보자. 어떤 회사가 재택근무자의 트래픽을 사무실로 모은 뒤 Site-to-Site VPN 연결 하나로 AWS에 보내고 있다. 직원 대부분이 재택으로 전환하자 트래픽이 터널 하나의 처리량을 넘어 AWS의 애플리케이션이 느려진다. VPN을 Transit Gateway에 연결하고, 동적(BGP) 라우팅을 쓰는 연결을 추가해 ECMP로 트래픽을 나누면 합산 처리량이 늘어난다. 다만 개별 흐름 하나는 여전히 한 터널만 쓴다. 시험에는 깊이 안 나오지만 실무에선 VPN 설계의 핵심 결정 사항이다.
+
+### 터널 모니터링과 트러블슈팅
+
+Site-to-Site VPN은 `AWS/VPN` 네임스페이스에 `VpnId`와 `TunnelIpAddress` 차원으로 메트릭을 발행한다.
+
+| 메트릭 | 의미 |
+|--------|------|
+| `TunnelState` | 1은 up, 0은 down (BGP는 1이 세션 ESTABLISHED). 터널이 여러 개일 때 0과 1 사이 값은 하나 이상이 up이 아니라는 뜻 |
+| `TunnelDataIn` / `TunnelDataOut` | AWS 측에서 받은/보낸 바이트 |
+
+```bash
+# 연결의 터널이 하나라도 up이 아니면 알림
+aws cloudwatch put-metric-alarm \
+  --alarm-name vpn-tunnel-degraded \
+  --namespace AWS/VPN --metric-name TunnelState \
+  --dimensions Name=VpnId,Value=vpn-0123456789abcdef0 \
+  --statistic Maximum --period 60 --evaluation-periods 3 \
+  --threshold 1 --comparison-operator LessThanThreshold \
+  --alarm-actions arn:aws:sns:ap-northeast-2:123456789012:network-ops
+```
+
+메트릭은 터널이 **내려갔다는 사실**을 알려 주고, CloudWatch Logs의 **Site-to-Site VPN 로그**는 **이유**를 알려 준다. IKE 1·2단계 협상, dead peer detection, BGP 상태와 경로 갱신이 기록된다.
+
+| 로그나 증상 | 확인할 것 |
+|-------------|-----------|
+| `No Proposal Match Found` | 고객 게이트웨이의 암호화·무결성·DH 그룹 설정 |
+| Pre-shared key 불일치 | 양쪽에 설정한 키 |
+| `TS_UNACCEPTABLE` | 양쪽의 traffic selector(암호화 도메인 CIDR) 일치 여부 |
+| 터널 up, BGP down | ASN 값, TCP 179, 광고 prefix 수 한도 |
+| 터널 up, 트래픽 없음 | VPC 라우트 테이블·전파, 보안 그룹, NACL, 온프레미스 라우트 |
+
+> ⚠️ **함정**: 터널 하나가 정상이면 이중화가 사라진 것이 가려진다. 고객 게이트웨이에 **두** 터널을 모두 설정하고, 연결 전체가 끊길 때만이 아니라 하나라도 내려가면 알람이 울리게 한다.
 
 ## Direct Connect — 전용 회선의 일관성
 
@@ -103,12 +135,7 @@ Direct Connect(DX)는 온프레미스와 AWS 사이에 전용 광케이블을 �
 
 ### Connection 종류
 
-| 종류 | 설명 | 대역폭 |
-|------|------|--------|
-| **Dedicated Connection** | AWS에서 직접 1개 물리 회선 제공 | 1G / 10G / 100G |
-| **Hosted Connection** | AWS Partner가 자신의 DX 회선을 분할해 고객에게 재판매 | 50M / 100M / 200M / 300M / 400M / 500M / 1G / 2G / 5G / 10G |
-
-Dedicated는 대형 기업이 직접 AWS Direct Connect Location에 회선을 설치하는 경우, Hosted는 중소 기업이 Partner(예: Equinix, KT, LG U+)를 통해 가져오는 경우다. Hosted가 설치도 빠르고 작은 대역폭부터 시작 가능해 일반적인 선택이다.
+**Dedicated Connection**은 한 고객이 쓰는 물리 포트(1G / 10G / 100G / 400G)다. **Hosted Connection**은 AWS Partner가 자신의 용량을 나눠 제공하는 것(50 Mbps부터 10G까지)으로, 주문이 빠르고 작게 시작할 수 있다.
 
 ### Virtual Interface (VIF)
 
@@ -135,7 +162,7 @@ DX 회선 위에 가상 인터페이스를 만든다. 세 종류:
 
 대부분의 운영 환경에선 High Resilience(다른 location 2개 회선)가 비용 대비 효율적이다. Maximum Resilience는 금융 등 SLA가 매우 엄격한 산업에서. Hybrid 패턴(DX + VPN backup)은 DX 회선 비용은 1개로 줄이면서도 장애 시 VPN으로 트래픽이 흘러 다운타임 자체는 피한다 — 대역폭이 줄어들 뿐.
 
-> ⚠️ **함정**: Direct Connect는 **기본적으로 암호화되지 않는다**. 전용 회선이라 외부에서 도청은 어렵지만, 컴플라이언스상 "전송 중 암호화" 요구가 있는 경우(HIPAA, PCI 일부 영역) 별도 조치가 필요하다. 두 가지 옵션 — ① **MACsec**(L2 암호화, 100G DX에서만 지원), ② **VPN over Direct Connect**(DX 위에 IPsec VPN을 또 얹음). 시험에서 "DX는 암호화돼 있다"라는 보기는 함정이다.
+> ⚠️ **함정**: Direct Connect는 **기본적으로 암호화되지 않는다**. 전용 회선이라 외부에서 도청은 어렵지만, 컴플라이언스상 "전송 중 암호화" 요구가 있는 경우(HIPAA, PCI 일부 영역) 별도 조치가 필요하다. 두 가지 옵션 — ① **MACsec**(L2 암호화, 일부 로케이션의 10G·100G·400G 전용 연결에서 지원), ② **VPN over Direct Connect**(DX 위에 IPsec VPN을 또 얹음). 시험에서 "DX는 암호화돼 있다"라는 보기는 함정이다.
 
 ## Route 53 — DNS와 라우팅 정책 8종
 
@@ -200,6 +227,36 @@ Route 53 Resolver는 내부적으로 VPC의 `.2` IP(AmazonProvidedDNS)와 같은
 
 ![Outbound 엔드포인트는 VPC 의 쿼리를 온프레미스 DNS 로, Inbound 엔드포인트는 온프레미스의 쿼리를 VPC 의 Private Hosted Zone 으로 보내는 두 방향](/diagrams/soa-c02-w8-r53-resolver.svg)
 
+## DNS 쿼리 로깅
+
+이름이 해석되지 않거나 어떤 호스트가 낯선 도메인에 계속 접속할 때는 쿼리 자체를 봐야 한다. Route 53에는 서로 다른 두 가지 쿼리 로그가 있고, 둘을 혼동하는 실수가 흔하다.
+
+| | Public DNS 쿼리 로깅 | Resolver 쿼리 로깅 |
+|---|---|---|
+| **보는 것** | **public hosted zone**에 대해 Route 53까지 도달한 쿼리 | 연결한 VPC의 쿼리, inbound endpoint를 거친 온프레미스 쿼리, outbound endpoint를 쓰는 쿼리, DNS Firewall 동작 |
+| **담기는 것** | 이름, 유형, 응답 코드, 엣지 로케이션, resolver IP, EDNS client subnet | 이름, 유형, 응답 코드와 응답 값, 원본 VPC, 인스턴스 ID와 IP |
+| **대상** | CloudWatch Logs만, 로그 그룹은 **us-east-1** | CloudWatch Logs, S3, Data Firehose |
+| **캐시 영향** | resolver 캐시로 응답한 쿼리는 Route 53에 도달하지 않음 | Resolver 캐시에서 응답한 것은 제외하고 고유 쿼리만 기록 |
+
+```bash
+# public hosted zone 쿼리 로깅 (로그 그룹은 us-east-1)
+aws route53 create-query-logging-config \
+  --hosted-zone-id Z0123456789ABCDEFGHIJ \
+  --cloud-watch-logs-log-group-arn arn:aws:logs:us-east-1:123456789012:log-group:/aws/route53/example.com
+
+# Resolver 쿼리 로깅: 구성을 만든 뒤 VPC 연결
+aws route53resolver create-resolver-query-log-config \
+  --name vpc-dns-logs \
+  --destination-arn arn:aws:s3:::dns-query-logs-123456789012 \
+  --creator-request-id dns-logs-001
+
+aws route53resolver associate-resolver-query-log-config \
+  --resolver-query-log-config-id rqlc-0123456789abcdef \
+  --resource-id vpc-0123456789abcdef0
+```
+
+CloudWatch Logs를 쓰는 public 쿼리 로깅은 Route 53이 로그 그룹에 쓸 수 있는 리소스 정책도 필요하다. 두 로그 모두 모든 조회의 집계는 아니다. public zone의 쿼리 양은 Route 53 CloudWatch 메트릭으로 본다.
+
 ## Multi-Region DR — Active-Active vs Active-Passive
 
 Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
@@ -220,11 +277,11 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
 대부분 회사는 비용 때문에 Active-Passive로 시작한다. SLA가 99.99% 이상 요구되거나 글로벌 사용자가 많으면 Active-Active로 진화. 두 전략 모두 Route 53이 라우팅 컴포넌트로 들어가고, Health Check가 페일오버 결정을 한다.
 
-2017년 AWS S3 us-east-1 장애 때 많은 회사가 영향을 받았는데, Netflix는 거의 영향이 없었다. 이유는 Netflix가 Multi-Region Active-Active로 운영하면서 Route 53과 Global Accelerator 조합으로 즉시 트래픽을 다른 리전으로 옮겼기 때문. 반면 단일 리전이거나 Active-Passive였던 회사들은 페일오버 자체에 30분-2시간이 걸려 다운타임이 길었다. 이 사건 이후 AWS는 "Region 단위 격리"를 더 강조하기 시작했고, Route 53 Application Recovery Controller(2021년 7월 출시)로 페일오버 자동화를 강화했다.
+가상 사례를 하나 보자. 두 회사가 쓰는 주 리전에 대규모 장애가 난다. 첫 번째 회사는 두 리전에서 Active-Active로 운영하고 Route 53 헬스 체크를 걸어 두어, 누가 손대지 않아도 사용자가 정상 리전으로 옮겨 간다. 두 번째 회사는 Active-Passive라서 데이터베이스를 승격하고 대기 환경을 손으로 확장해야 하며, 그 작업이 끝날 때까지 서비스가 멈춘다. 운영자가 얻을 교훈은 페일오버 판단을 자동화하고 미리 연습해 두며, 장애 때 트래픽을 의도대로 옮길 수 있도록 Amazon Application Recovery Controller(ARC)의 라우팅 컨트롤을 검토하라는 것이다.
 
 ## 정리
 
-멀티 VPC와 하이브리드의 큰 그림은 네 가지 결정으로 압축된다.
+멀티 VPC와 하이브리드의 큰 그림은 다섯 가지로 압축된다.
 
 ① **VPC 5개 이상 = Transit Gateway**. Peering의 N² 관리 부담을 피한다. RT 분리로 prod-dev 격리도 hub에서 통제.
 
@@ -232,7 +289,9 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
 ③ **Route 53 정책은 의도로 결정**. 성능은 Latency, 규제는 Geolocation, DR은 Failover. 비슷해 보여도 다른 답을 준다.
 
-④ **DR은 RTO와 비용의 trade-off**. Active-Active는 비용 2배 RTO 0, Active-Passive는 비용 절감 RTO 수 분. Route 53 + Global Accelerator + Multi-Region 데이터 복제가 핵심 빌딩 블록.
+④ **경계를 관찰한다**. 터널은 `TunnelState`와 VPN 로그, DNS는 Route 53 public·Resolver 쿼리 로그.
+
+⑤ **DR은 RTO와 비용의 trade-off**. Active-Active는 비용 2배 RTO 0, Active-Passive는 비용 절감 RTO 수 분. Route 53 + Global Accelerator + Multi-Region 데이터 복제가 핵심 빌딩 블록.
 
 다음 글은 Week 8의 모든 내용을 시나리오 문제로 종합한다. VPC 기초부터 멀티 리전 DR까지, 운영자가 실제로 마주칠 결정 트리를 12문항으로 정리한다.
 
@@ -242,8 +301,8 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
 **문제 1.** 회사가 20개 VPC + 온프레미스 데이터센터를 통합 네트워크로 운영하려 한다. 가장 효율적인 도구는?
 
-A) Direct Connect만 사용
-B) VPC Peering으로 모든 쌍 직접 연결 (190개 피어링)
+A) Direct Connect만 사용해 데이터센터에서 20개 VPC 각각으로 가상 인터페이스를 하나씩 만든다
+B) VPC Peering으로 모든 쌍을 직접 연결(190개 피어링)하고 온프레미스 연결을 따로 둔다
 C) VPN을 VPC마다 별도 설치
 D) Transit Gateway 중앙 허브 + VPN 또는 Direct Connect로 온프레미스 연결
 
@@ -255,36 +314,36 @@ D) Transit Gateway 중앙 허브 + VPN 또는 Direct Connect로 온프레미스 
 
 **문제 2.** 회사가 온프레미스 데이터센터와 AWS 간 일관된 10Gbps 대역폭과 낮은 지연(<5ms)을 요구한다. VPN으론 부족하다면?
 
-A) Multi-Region
-B) VPN을 여러 개 ECMP로 묶기
+A) 워크로드를 여러 리전에 배포하고 각 사업장이 인터넷으로 가장 가까운 리전에 접속하게 한다
+B) 인터넷을 거치는 Site-to-Site VPN 연결을 여러 개 만들어 ECMP로 묶는다
 C) Direct Connect (10G Dedicated Connection 또는 Hosted Connection)
-D) Internet Gateway 대역폭 증설
+D) Internet Gateway의 대역폭을 증설하고, 온프레미스 회선도 더 빠른 인터넷 상품으로 교체한다
 
 **정답: C**
 
-해설: VPN은 단일 터널이 약 1.25Gbps 한계이고 인터넷 경유라 지연이 변동적이다. ECMP로 여러 터널 묶어도 10Gbps 일관 대역폭과 낮은 지연 SLA를 보장하긴 어렵다. Direct Connect가 정확한 답 — 전용 광케이블이라 대역폭과 지연이 일관되고, 1G/10G/100G 옵션. 다만 설치가 수 주~수 개월 걸리고 비싸므로 즉시성 요구가 있다면 임시로 VPN을 쓰고 DX 설치를 병행하는 게 운영 패턴.
+해설: VPN 터널(표준 1.25Gbps, large bandwidth 5Gbps)은 인터넷 경유라 지연이 변동적이다. ECMP로 여러 터널 묶어도 10Gbps 일관 대역폭과 낮은 지연 SLA를 보장하긴 어렵다. Direct Connect가 정확한 답 — 전용 광케이블이라 대역폭과 지연이 일관되고, 전용 1G부터 400G까지의 옵션. 다만 설치가 수 주~수 개월 걸리고 비싸므로 즉시성 요구가 있다면 임시로 VPN을 쓰고 DX 설치를 병행하는 게 운영 패턴.
 
 ---
 
-**문제 3.** Multi-Region 환경에서 사용자에게 가장 빠른(지연 최소) 리전으로 자동 라우팅하려 한다. 어떤 Route 53 정책?
+**문제 3.** VPC의 인스턴스가 악성 도메인에 접속하는 것으로 의심된다. 보안팀은 원본 인스턴스가 포함된 DNS 쿼리 하나하나가 필요하고, 기록을 Amazon S3에 보관하려 한다. 무엇을 켜야 하나?
 
-A) Latency-based Routing
-B) Geolocation
-C) Failover
-D) Weighted
+A) hosted zone의 Route 53 public DNS 쿼리 로깅을 켜고 S3 버킷으로 전달한다
+B) VPC에 연결한 Route 53 Resolver 쿼리 로깅을 S3 버킷 대상으로 설정한다
+C) 모든 연결의 도메인 이름을 기록하는 custom format의 VPC Flow Logs를 켠다
+D) 인스턴스가 resolver에 보내는 쿼리를 기록하는 Route 53 CloudTrail 데이터 이벤트를 켠다
 
-**정답: A**
+**정답: B**
 
-해설: Latency-based는 AWS가 측정한 실제 네트워크 지연이 최소인 리전을 응답한다. 사용자가 한국에 있어도 그 시점에 우연히 도쿄 리전의 지연이 더 낮으면 도쿄로 보낸다 — **성능 최적화**가 목적. Geolocation은 사용자 국가/대륙 기준이라 지연과 무관할 수 있다(한국 사용자는 항상 한국 리전, 한국 리전이 일시 느려도 그대로). Geolocation은 규제·로컬라이제이션용(예: "EU 사용자는 무조건 EU 리전"). 비슷해 보이는 두 정책의 의도 차이를 정확히 알아야 한다.
+해설: Resolver 쿼리 로깅은 연결한 VPC의 쿼리를 원본 인스턴스 정보와 함께 기록하고 S3로 보낼 수 있다. public 쿼리 로깅은 public hosted zone 쿼리만 다루고 CloudWatch Logs로만 간다. Flow Logs에는 도메인 이름이 없고 VPC resolver로 가는 트래픽도 빠지며, CloudTrail은 DNS 조회가 아니라 API 호출을 기록한다.
 
 ---
 
 **문제 4.** Primary 리전 ALB가 다운되면 Secondary 리전 ALB로 자동 전환되게 하려면?
 
 A) Weighted Routing
-B) Simple Routing + 수동 변경
-C) Latency-based Routing
-D) Failover Routing + Health Check (Primary record에 Health Check 부착)
+B) Simple Routing + 레코드를 직접 수동 변경
+C) Latency-based Routing (Health Check 없이)
+D) Failover Routing + Health Check
 
 **정답: D**
 
@@ -294,8 +353,8 @@ D) Failover Routing + Health Check (Primary record에 Health Check 부착)
 
 **문제 5.** Route 53이 사용자의 ISP(예: KT 사용자는 A, SKT 사용자는 B)에 따라 다른 IP를 반환하게 하려면?
 
-A) Geolocation
-B) IP-based Routing (CIDR 기반)
+A) Geolocation (사용자의 국가·대륙 기준)
+B) IP-based Routing (CIDR 블록)
 C) Weighted
 D) Latency
 
@@ -305,24 +364,24 @@ D) Latency
 
 ---
 
-**문제 6.** Direct Connect를 사용 중인데 회선 장애에 대비해 가용성을 높이려 한다. AWS 권장 패턴은?
+**문제 6.** 터널 두 개짜리 Site-to-Site VPN은 연결이 유지되고 있지만, 팀은 어느 한 터널이라도 내려가면 바로 알고 원인도 확인하려 한다. 어떻게 해야 하나?
 
-A) Multi-Region
-B) DX 회선 1개 + 충분히 큰 대역폭
-C) **다른 location에 DX 회선 2개** (또는 DX + VPN backup의 Hybrid)
-D) 같은 location에 DX 회선 2개
+A) `AWS/VPN`의 `TunnelState`가 1 미만이면 알람을 걸고, Site-to-Site VPN 로그를 CloudWatch Logs로 켠다
+B) `TunnelDataOut` 바이트 수가 0이 되면 알람을 걸고, VPN을 쓰는 서브넷에 VPC Flow Logs를 켜서 원인을 찾는다
+C) Reachability Analyzer를 주기적으로 실행하고 그 결과에서 IKE 협상 메시지를 읽는다
+D) 고객 게이트웨이 주소에 Route 53 health check를 만들고 CloudTrail 이력을 읽는다
 
-**정답: C**
+**정답: A**
 
-해설: 단일 DX 회선은 SPOF. AWS 권장 HA 패턴은 4단계 — Development(1개), High Resilience(다른 location 2개), Maximum Resilience(4개), Hybrid(DX + VPN backup). **다른 location 2개**가 비용 대비 효율적으로 가장 흔한 선택. 같은 location 2개는 location 자체 장애에 견디지 못한다. Hybrid 패턴은 DX 1개로 비용은 줄이면서 장애 시 VPN으로 자동 페일오버해 다운타임은 피한다(대역폭 감소만 감수). Multi-Region은 AWS 리전 단위 장애 대비지 DX 회선 장애와 다른 문제.
+해설: `TunnelState`가 1 미만이면 다른 터널로 트래픽이 흐르더라도 하나 이상이 up이 아니라는 뜻이다. VPN 로그의 IKE, dead peer detection, BGP 메시지가 원인을 설명한다. 내려간 터널도 바이트 수가 0보다 클 수 있고, Flow Logs는 IPsec 협상을 알려 주지 않는다.
 
 ---
 
 **문제 7.** 온프레미스 서버가 VPC의 사설 ALB 도메인(`internal.example.com`)을 resolve할 수 있게 하려면?
 
 A) Route 53 Resolver Inbound Endpoint + 온프레미스 DNS의 conditional forwarder 설정
-B) Public Hosted Zone에 등록
-C) Direct Connect만 있으면 충분
+B) 어떤 resolver든 응답할 수 있도록 같은 내부 레코드를 public hosted zone에 게시하고 TTL을 낮춘다
+C) Private Hosted Zone은 VPC에 연결된 모든 네트워크에 보이므로 Direct Connect만 있으면 충분하다
 D) VPC Peering
 
 **정답: A**

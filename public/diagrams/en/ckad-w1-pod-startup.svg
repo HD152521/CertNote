@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 338" width="680" height="338" role="img" aria-labelledby="t d">
+<title id="t">Start order of init, sidecar and app containers</title>
+<desc id="d">A regular init container completes, then the sidecar starts, then the app container starts and both run together</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<defs><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="a-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="a-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker><marker id="a-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<rect class="bx" x="1" y="1" width="678" height="336" rx="8"/>
+<text class="h" x="24" y="30" text-anchor="start">Pod start-up order</text>
+<rect x="24" y="56" width="160" height="56" rx="6" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-opacity=".6"/>
+<text class="h" x="104" y="79" text-anchor="middle">Init container</text>
+<text class="m" x="104" y="99" text-anchor="middle">runs to completion</text>
+<rect x="216" y="128" width="440" height="56" rx="6" fill="#dcbdfb" fill-opacity="0.1" stroke="#dcbdfb" stroke-opacity=".6"/>
+<text class="h" x="436" y="151" text-anchor="middle">Sidecar</text>
+<text class="m" x="436" y="171" text-anchor="middle">initContainers + restartPolicy: Always</text>
+<rect x="368" y="200" width="288" height="56" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="512" y="223" text-anchor="middle">App container</text>
+<text class="m" x="512" y="243" text-anchor="middle">containers</text>
+<path d="M104,112 V156 H210" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<path d="M292,184 V228 H362" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<text class="m" x="196" y="80" text-anchor="start">must succeed before the next step</text>
+<text class="m" x="216" y="116" text-anchor="start">next step once started, no wait for exit</text>
+<text class="m" x="368" y="276" text-anchor="start">A Job completes when the app exits</text>
+<path d="M24,300 H656" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)"/>
+<text class="m" x="656" y="320" text-anchor="end">time</text>
+<text class="m" x="24" y="320" text-anchor="start">Shared network and volumes</text>
+
+</svg>

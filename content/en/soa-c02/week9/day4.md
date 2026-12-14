@@ -69,6 +69,19 @@ Macie's cost structure matters both on the exam and in practice. Macie **charges
 
 > ⚠️ **Pitfall**: Remember that Macie's billing model differs from GuardDuty's and Inspector's. GuardDuty bills by the volume of events analyzed (Flow Logs/CloudTrail event counts) and Inspector by the number of resources scanned, but **Macie bills by the bytes of data scanned**. So the scenario "Macie was turned on without filters for an S3 bucket holding tens of TB of logs" is the classic cost bomb. If the exam says "identify risky buckets while controlling the cost of sensitive data scanning," the answer is "automated sensitive data discovery (sampling), then precise scans of only the high-risk buckets."
 
+## Data Classification: From Finding Sensitive Data to Enforcing Rules on It
+
+Macie tells you *where* sensitive data is. **Data classification** decides *what to do about it*. It has four steps.
+
+| Step | Question | AWS tools |
+|---|---|---|
+| Define a scheme | Which levels exist? | A short list such as Public, Internal, Confidential, Restricted |
+| Discover | Where is sensitive data? | Macie managed and custom data identifiers |
+| Label | How is the level recorded? | Resource tags and S3 object tags such as `DataClassification=Confidential` |
+| Enforce | What may happen to each level? | IAM and bucket policies with tag conditions, SCPs, default KMS encryption, Block Public Access, AWS Config rules |
+
+A tag alone protects nothing. It becomes a control when a policy reads it, for example an S3 bucket policy that restricts reads of objects with `s3:ExistingObjectTag/DataClassification` equal to `Confidential` to one role, or a Config rule that flags buckets missing the required tag. Whoever can change the tag can change the protection, so limit tagging permissions too. A Macie finding sent through EventBridge to Lambda can apply the label automatically.
+
 ## Security Hub — How to Gather Scattered Findings in One Language
 
 The fourth tool differs in nature from the previous three. Security Hub doesn't detect threats itself. Instead, it **gathers in one place, unifies in one language, and scores against security standards** the findings that GuardDuty, Inspector, Macie, IAM Access Analyzer, Config, and third-party tools such as Palo Alto and Splunk each produced. It plays the role of cloud security's SIEM (Security Information and Event Management).
@@ -94,6 +107,28 @@ The third is **multi-account, multi-Region integration**. When integrated with O
 
 Security Hub's automated response usually goes through EventBridge. Security Hub publishes a new finding (or a finding status change) as an EventBridge event, matches it with a rule, and automates the response with Lambda or SSM Automation. For this pattern AWS provides a pre-built bundle of Runbooks called **Automated Security Response on AWS** (formerly SHARR) — standard remediations such as "if public S3 access is found, automatically turn on Block Public Access" and "automatically remove the exposed security group rule" are enabled at the push of a button. If the exam says "automatically remediate findings without people handling each one," this EventBridge → SSM/Lambda path is the skeleton of the answer.
 
+## Network Protection: WAF, Shield, Network Firewall, DNS Firewall
+
+The tools above **detect**. These four **block**, and each works at a different point. Choosing the right layer is the usual exam question.
+
+| Service | Protects | Sees | Typical use |
+|---|---|---|---|
+| **AWS WAF** | Web requests to CloudFront, ALB, API Gateway REST API, AppSync, Cognito user pools and more | HTTP(S) request content | SQL injection, XSS, bots, rate limits |
+| **AWS Shield** | Internet-facing resources against DDoS | Traffic volume and patterns | Standard is automatic and free; Advanced adds more |
+| **AWS Network Firewall** | A VPC's traffic, including between subnets | Stateful network traffic with IDS/IPS | Egress filtering and inspection of traffic through firewall endpoints |
+| **Route 53 Resolver DNS Firewall** | DNS queries from a VPC | Domain names only | Block malicious or unapproved domains, detect DNS tunneling |
+
+- **WAF**: rules live in a **web ACL** that you associate with a resource (one web ACL per resource; for CloudFront it is created in us-east-1). Start with AWS Managed Rules, test new rules in **Count** mode, then switch to Block. A **rate-based rule** limits requests from a source. Logs can go to CloudWatch Logs, S3 or Data Firehose.
+- **Shield Advanced** adds DDoS visibility, automatic application-layer mitigation, health-based detection, access to the Shield Response Team (with a Business or Enterprise Support plan) and credits for scaling costs caused by an attack. WAF charges for protected resources are included.
+- **Network Firewall**: you place **firewall endpoints** in a dedicated subnet and **change route tables** so traffic passes through them. Creating the firewall without the routes inspects nothing. It is different from security groups and network ACLs, which filter by IP, port and protocol.
+- **DNS Firewall**: rule groups are associated with VPCs and evaluated in priority order (lowest number first). Actions are Allow, Block and Alert, and a block can answer NODATA, NXDOMAIN or an override. By default it fails closed. It filters names only, so a connection made straight to an IP address is not affected.
+
+**Firewall Manager** applies WAF, Shield Advanced, security group, Network Firewall and DNS Firewall policies centrally across an AWS Organization, including to newly created resources.
+
+## AWS Security Agent: Security Review Before Release
+
+Inspector looks for **known CVEs** in resources you already have. **AWS Security Agent** (AWS documentation now presents it as part of AWS Continuum) works earlier and more like a reviewer: it checks **design documents** and **code** against security requirements your organization defines once, builds **threat models**, and runs **on-demand penetration tests**. It connects to repositories such as GitHub and GitLab and can comment on pull requests. SOA-C03 lists it as a new topic, so know which job it does: proactive application security review, not runtime threat detection like GuardDuty.
+
 ## The Picture of the Four Tools Running Together
 
 To sum up, each tool looks at a different layer, and Security Hub threads them together.
@@ -117,13 +152,13 @@ To sum up, each tool looks at a different layer, and Security Hub threads them t
    - SNS notification
 ```
 
-We add two secondary items that also appear on the exam. **Firewall Manager** is a tool that centrally enforces WAF, Shield Advanced, and security group policies across Organizations — for example, automatically attaching standard WAF rules when a new ALB is created. **WAF** is an L7 (HTTP) firewall that blocks SQL injection, XSS, and bots, and **Shield** is DDoS protection split into Standard (free, automatic L3/L4) and Advanced (paid, sophisticated L7 defense + a 24/7 response team). If GuardDuty detects "threats that have already come in," WAF and Shield are perimeter defenses that "block before they come in," a different layer.
-
 ## Wrap-Up
 
 Memorize the four tools in one sentence — **GuardDuty sees behavior (threats), Inspector sees software (vulnerabilities), Macie sees data (sensitive information), and Security Hub gathers these three in ASFF and measures them against standards.** And all automated response rides the same skeleton: "security tool → EventBridge → Lambda/SSM Automation."
 
 Remembering each tool's operating principle helps you avoid traps. GuardDuty looks at AWS-internal metadata streams without an agent, but only Runtime Monitoring needs an agent, and using external DNS creates a blind spot. Inspector v2 rides on the SSM Agent and continuously matches CVEs, so when a new CVE is published, past resources may show findings again. Macie bills by data volume, so an unfiltered full scan is a cost bomb, and you should narrow down to risky buckets first with sampling-based automated discovery. Security Hub doesn't detect on its own but only gathers and standardizes, and its standards evaluation is implemented with Config Rules, so Config is a prerequisite.
+
+Beyond detection, two things finish the day. **Classify** data so that policies can act on it, and **block** at the right layer: WAF for HTTP requests, Shield for DDoS, Network Firewall for VPC traffic, DNS Firewall for domain names.
 
 In the next post, we review all the security and encryption tools covered this week tied together as scenarios. From KMS key management to the division of detection among the four tools, we cement as practice questions which keywords point to which answers on the real exam.
 
@@ -144,23 +179,23 @@ Explanation: GuardDuty detects threats by analyzing VPC Flow Logs, CloudTrail, a
 
 ---
 
-**Question 2.** A new CVE was published to the NVD yesterday. An ECR image that received a "clean" verdict from an Inspector v2 scan a week ago suddenly shows a Critical finding today. What is the correct interpretation of this behavior?
+**Question 2.** A public web application behind an ALB is receiving thousands of login requests per minute from a small number of IP addresses, in an attempt to guess passwords. The team wants to limit this without changing application code. What should they do?
 
-A) Inspector v2 scans continuously, so when a new CVE is published it automatically re-evaluates existing resources — it's normal behavior
-B) You must push the image again for the scan to refresh
-C) It's a sign that someone tampered with the image
-D) It's an Inspector malfunction, so ignore the finding
+A) Turn on GuardDuty and wait for it to block the addresses
+B) Add a DNS Firewall rule group that blocks the attacking IP addresses
+C) Add a WAF rate-based rule on the ALB
+D) Run an Inspector scan on the instances behind the ALB
 
-**Answer: A**
+**Answer: C**
 
-Explanation: The key characteristic of Inspector v2 is continuous scanning. It doesn't end with one scan; when a new CVE is added to the NVD/vendor advisories, it automatically re-evaluates the EC2, ECR, and Lambda resources it had already scanned. So an image that was clean until yesterday showing a finding today because of a new CVE is intended behavior, not a bug. During the Log4Shell (CVE-2021-44228) incident, this continuous scanning proved its value by automatically listing "where in our environment are vulnerable versions."
+Explanation: A WAF rate-based rule counts requests per source and blocks the ones that exceed the limit, and it can be scoped to the login path. Start in Count mode to choose the threshold. GuardDuty detects but does not block requests. DNS Firewall filters outbound DNS queries by domain name, not inbound requests by IP address. Inspector looks for software vulnerabilities.
 
 ---
 
 **Question 3.** In an 80TB S3 data lake run by the data analytics team, you need to find buckets at risk of credit card number exposure while controlling scan cost. What is the most appropriate approach?
 
 A) Scan the S3 objects with Inspector
-B) Precisely scan all 80TB at once with Macie
+B) Run one precise Macie classification job over all 80 TB at once, then review every finding by hand afterwards to decide what to fix
 C) Scan the S3 buckets with GuardDuty
 D) Draw a low-cost map of risky buckets with Macie's automated sensitive data discovery (sampling), then precisely scan only the high-risk buckets
 
@@ -170,23 +205,23 @@ Explanation: Macie charges in proportion to the bytes of data scanned, so precis
 
 ---
 
-**Question 4.** A company wants to view findings from GuardDuty, Inspector, Macie, IAM Access Analyzer, and a third-party Palo Alto tool on one dashboard in the same format, and at the same time automatically score whether its accounts meet the CIS and PCI-DSS standards. Which service is it?
+**Question 4.** A company has defined the classification levels Public, Internal and Confidential. Only the finance role may read S3 objects classified as Confidential, even when other roles can read the rest of the bucket. Which approach enforces this?
 
-A) Security Hub — normalizes and integrates all findings in ASFF and automatically evaluates security standards
-B) CloudWatch Dashboard
-C) AWS Config alone
-D) Audit Manager
+A) Tag objects and deny `Confidential` reads to other roles by bucket policy
+B) Run Macie automated discovery daily, which blocks unauthorized reads of sensitive objects
+C) Put the classification level in the object's file name and document the rule for all teams
+D) Enable S3 server access logging and review unauthorized reads every week
 
 **Answer: A**
 
-Explanation: Security Hub doesn't detect threats itself but normalizes findings from multiple tools into the ASFF (AWS Security Finding Format) standard JSON schema and gathers them on one screen. At the same time, it automatically scores security standards such as FSBP, CIS, PCI-DSS, and NIST 800-53 based on Config Rules. So it is the only service that satisfies both requirements, "integration + standards evaluation," at once. Config looks at configuration compliance but is not a multi-tool findings integration hub, and Audit Manager is for collecting audit evidence.
+Explanation: A tag becomes a control when a policy evaluates it, here with the `s3:ExistingObjectTag` condition key. Also restrict who can change object tags, otherwise the protection can be removed. Macie discovers and reports sensitive data but does not block access. A naming convention and log review depend on people and act after the fact.
 
 ---
 
 **Question 5.** GuardDuty detected a suspected-compromise instance with severity 8.5. You want to configure an automated response that immediately replaces that instance's security group with an isolation security group without human intervention. What is the standard flow?
 
 A) A Lambda polls GuardDuty every minute to check for findings
-B) GuardDuty Finding → EventBridge Rule (severity 7.0 and above filter) → SSM Automation Runbook `AWS-IsolateEC2InstanceFromGuardDutyFinding` (or Lambda) swaps in the isolation SG
+B) Finding → EventBridge Rule → Automation or Lambda swaps the SG
 C) A Config Rule automatically terminates the instance
 D) Inspector patches the instance
 
@@ -196,22 +231,22 @@ Explanation: The standard skeleton for AWS security automated response is "secur
 
 ---
 
-**Question 6.** While reviewing the Inspector configuration, the security team found an old document saying "install a separate agent, create an assessment template, and run scans manually." What is the correct explanation by current exam and practice standards?
+**Question 6.** A security team wants instances in a VPC to be unable to resolve any domain on a list of known malicious domains, including domains used for DNS tunneling. Which service fits best?
 
-A) That method is the current standard, so follow it as is
-B) That is the old Inspector (v1, classic) method. The current standard, Inspector v2, rides on the SSM Agent and continuously scans EC2, ECR, and Lambda with no separate installation
-C) Inspector never needed an agent
-D) Inspector v2 scans only EC2
+A) Security group outbound rules that list each of the malicious domain names
+B) Route 53 Resolver DNS Firewall rule groups associated with the VPC
+C) An AWS WAF web ACL associated with the NAT gateway
+D) A network ACL deny rule for UDP port 53 on every subnet
 
 **Answer: B**
 
-Explanation: The old Inspector (v1, classic) was a method where the user installed a dedicated agent, created assessment templates, and ran them manually. The current standard, Inspector v2, rides on the Inventory of the already-installed SSM Agent and works without separate installation, continuously scanning not only EC2 but also ECR images and Lambda functions. A description like "install the agent separately + run manually" is a trap signal pointing to v1. However, since v2 also presupposes the SSM Agent for collecting EC2 packages, instances not registered with SSM are not scanned.
+Explanation: DNS Firewall filters the queries that go through the Route 53 VPC Resolver by domain name, supports AWS managed and custom domain lists, and its Advanced protection detects tunneling and generated domains. Security groups cannot contain domain names or deny rules. WAF cannot be associated with a NAT gateway and inspects web requests. A network ACL does not filter traffic to the Amazon-provided DNS resolver and could not tell domains apart. Also block other DNS resolvers on the network path so the control cannot be bypassed.
 
 ---
 
 **Question 7.** You enabled the CIS AWS Foundations Benchmark standard in Security Hub, but the standard check results are not populated at all. What is the most likely missing prerequisite?
 
-A) GuardDuty is disabled
+A) Amazon GuardDuty is disabled, and Security Hub cannot evaluate any security standard until GuardDuty has first delivered threat findings to it
 B) There are no WAF rules
 C) Macie is disabled
 D) AWS Config is disabled — Security Hub's security standard checks are implemented internally with Config Rules, so Config is a prerequisite

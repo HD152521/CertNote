@@ -155,7 +155,7 @@ parse @message /user_id=(?<userId>[0-9a-f-]+)/
 
 봇·스크래핑·과사용 사용자 식별. EMF 메타데이터 필드로 user_id를 남겨두면 이 쿼리가 즉시 통한다.
 
-### 9. RDS Performance Insights 스타일 — slow query 탐지
+### 9. RDS slow query 로그 분석 — slow query 탐지
 
 ```sql
 filter @message like /Query_time/
@@ -363,7 +363,7 @@ C) AWS Compute Optimizer (단, 14일 이상 데이터 필요)
 D) A와 C 모두 표준 방법
 
 **정답: D**
-해설: Insights로 즉각 분석은 A. AWS Compute Optimizer는 14일 이상 데이터 학습 후 자동 추천. 둘 다 표준이며 회사 운영 성숙도에 따라 선택. Compute Optimizer는 SOA-C02에 자주 나오는 관리형 비용 최적화 서비스.
+해설: Insights로 즉각 분석은 A. AWS Compute Optimizer는 14일 이상 데이터 학습 후 자동 추천. 둘 다 표준이며 회사 운영 성숙도에 따라 선택. Compute Optimizer는 SOA-C03에 자주 나오는 관리형 비용 최적화 서비스.
 
 ---
 

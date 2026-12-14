@@ -321,6 +321,26 @@ Insights 이벤트 구조의 주요 필드:
 - `insightDetails.insightContext.requestFrequency.average`: 이상 기간의 평균 호출량
 - `insightDetails.insightContext.baselineRequestFrequency.average`: 정상 기간 평균
 
+### Enrichment: 사람을 깨우기 전에 맥락 더하기
+
+원본 이벤트는 *무엇이* 일어났는지만 말한다. 당직자는 *누구의* 리소스이고 *얼마나 심각한지*도 알아야 한다. 맥락을 더할 자리는 세 곳이다.
+
+| 방법 | 동작 | 맞는 경우 |
+|------|------|------|
+| Input transformer | 이벤트에 이미 있는 필드를 재배치 | 메시지 형식만 다듬으면 될 때 |
+| Rule → Lambda·Step Functions | 타겟이 태그·최근 변경·담당자를 조회한 뒤 알림 | 버스의 이벤트에 조회나 분기가 필요할 때 |
+| EventBridge Pipes | 소스 → 필터(선택) → **enrichment**(Lambda, Step Functions, API Gateway, API destination) → 타겟 | SQS 큐나 DynamoDB·Kinesis 스트림에서 시작하는 일대일 흐름 |
+
+이벤트 버스는 **다대다 라우팅**이다. 소스도 Rule도 타겟도 여럿이다. Pipe는 **일대일(point-to-point)** 연결로 소스 하나와 타겟 하나 사이에 필터링과 enrichment가 내장돼 있다. 예를 들어 SQS에 쌓인 finding에 담당자 정보를 덧붙여 Step Functions 상태 머신을 시작하는 흐름을, 폴링용 Lambda 없이 만들 수 있다.
+
+### 자동 대응 파이프라인이 조용할 때
+
+1. **소스가 이벤트를 만드는가?** CloudTrail 기반 이벤트는 로깅 중인 Trail이 필요하고, Insights 이벤트는 Insights 활성화와 기준선 학습이 끝나야 한다.
+2. **버스와 리전이 맞는가?** AWS 서비스 이벤트는 발생한 리전의 **default** 버스로 온다.
+3. **패턴이 매칭되는가?** Sandbox에서 샘플 이벤트로 시험한다. 필드 경로가 틀린 숫자 조건은 영원히 매칭되지 않는다.
+4. **전달에 실패했는가?** `FailedInvocations`를 보고, DLQ 메시지 속성 `ERROR_CODE`를 확인한다. 기본 재시도는 24시간·최대 185회이며 DLQ가 없으면 이후 이벤트가 버려진다.
+5. **대응이 루프를 돌고 있는가?** 리소스를 고치는 교정 작업이 새 이벤트를 만들어 같은 Rule에 다시 걸릴 수 있다. 교정 역할의 ARN을 제외하는 식으로 패턴을 좁힌다.
+
 ## Organization Trail + Lake 통합: 전사 감사 아키텍처
 
 단일 계정이 아닌 AWS Organizations 전체를 감사하려면 Organization Trail과 Organization-enabled EDS가 필요하다.
@@ -405,7 +425,7 @@ SOA 운영자 관점에서 상황별 최적 도구 선택:
 | 기존 SIEM 연동 (Splunk, QRadar) | Trail → S3 → SIEM 에이전트 | SIEM이 S3에서 직접 Pull |
 | CloudWatch 알람 기반 탐지 | Trail → CW Logs → Metric Filter | CW Alarm + SNS 파이프라인 |
 | ML 기반 이상 탐지 | Trail Insights | 별도 구현 없이 바로 사용 |
-| 실시간 이벤트 대응 자동화 | EventBridge (Trail 무관) | CloudTrail 이벤트 자동 수신 |
+| 실시간 이벤트 대응 자동화 | EventBridge (로깅 중인 Trail 필요) | 폴링 없이 default 버스로 수신 |
 
 ![CloudTrail Lake는 이벤트 데이터 스토어를 바로 SQL로 조회하고 Athena 경로는 S3 로그를 조회한다는 비교](/diagrams/soa-c02-w4-lake-vs-athena.svg)
 
@@ -415,7 +435,7 @@ SOA 운영자 관점에서 상황별 최적 도구 선택:
 
 **문제 1.** 회사가 CloudTrail Lake를 도입하려 한다. 기존 Trail(S3 저장)과 Lake를 모두 운영할 경우 발생하는 문제와 선택 기준은?
 
-A) 동일 이벤트에 Trail 수집 비용과 Lake Ingest 비용이 별도로 발생해 이중 청구된다. 용도에 따라 하나를 선택하거나 둘 다 필요한 경우 비용을 인지한다
+A) 같은 이벤트에 Trail과 Lake 수집이 각각 과금된다
 B) Lake가 켜지면 Trail이 자동 비활성화된다
 C) Lake와 Trail은 서로 다른 이벤트를 수집해 중복이 없다
 D) Lake가 Trail보다 저장 비용이 저렴하므로 Trail을 반드시 종료해야 한다
@@ -428,7 +448,7 @@ D) Lake가 Trail보다 저장 비용이 저렴하므로 Trail을 반드시 종�
 **문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. ApiCallRateInsight와 ApiErrorRateInsight는 모두 활성화되어 있다. 가장 가능성 높은 원인은?
 
 A) RunInstances는 Insights 감지 대상이 아니다
-B) Insights 활성화 후 7일이 지나지 않아 Baseline이 구축되지 않았다
+B) Insights의 7일 Baseline이 아직 없다
 C) ApiErrorRateInsight만 활성화하고 ApiCallRateInsight는 활성화하지 않았다
 D) Insights는 Data Events만 분석한다
 
@@ -452,7 +472,7 @@ D) `WHERE userIdentity.userName = 'alice'`로만 조회한다
 **문제 4.** Organization 전체 50개 계정의 CloudTrail 이벤트를 단일 SQL로 쿼리하려 한다. 어떤 구성이 필요한가?
 
 A) 각 계정에 Athena 테이블을 만들고 UNION ALL로 조합한다
-B) Organization-enabled Event Data Store를 관리 계정 또는 위임된 관리자 계정에서 생성한다
+B) Organization-enabled Event Data Store를 생성한다
 C) 모든 계정의 Trail을 동일 S3 버킷으로 수집하면 Lake가 자동으로 통합된다
 D) CloudWatch Logs Insights로 크로스 계정 쿼리가 가능하다
 
@@ -461,15 +481,15 @@ D) CloudWatch Logs Insights로 크로스 계정 쿼리가 가능하다
 
 ---
 
-**문제 5.** CloudTrail 이벤트를 EventBridge로 받기 위해 별도 Trail 설정이 필요한가?
+**문제 5.** finding이 SQS 큐에 쌓인다. 각 메시지를 거르고, 사내 HTTP API에서 리소스 담당자를 조회해 덧붙인 뒤, Step Functions 상태 머신을 시작해야 한다. 연결용 코드는 최소화하려 한다. 가장 적합한 것은?
 
-A) Trail에서 "EventBridge 전달" 옵션을 명시적으로 활성화해야 한다
-B) 아니다. CloudTrail 이벤트는 자동으로 EventBridge default bus에 전달된다. EventBridge Rule만 만들면 된다
-C) CloudWatch Logs 통합이 먼저 필요하다
-D) CloudTrail Lake가 활성화돼야 EventBridge 전달이 가능하다
+A) 1분마다 실행되는 EventBridge 스케줄 Rule로 상태 머신을 직접 시작한다
+B) CloudWatch Logs 구독 필터로 큐를 읽어 일치 항목을 전달한다
+C) SNS 토픽이 큐를 구독하게 하고 메시지 필터 정책을 건다
+D) EventBridge Pipe(큐 → API destination → 상태 머신)
 
-**정답: B**
-해설: CloudTrail 이벤트는 Trail 유무와 관계없이 자동으로 EventBridge default event bus로 전달된다. EventBridge에서 Rule을 만들어 `source: aws.cloudtrail`과 특정 `eventName`으로 패턴을 매칭하면 된다. 이것이 CloudTrail + EventBridge 통합의 핵심 편의성이다. Trail은 이벤트를 S3/CW Logs에 "저장"하는 것이고, EventBridge 전달은 별개의 "실시간 이벤트 라우팅" 채널이다.
+**정답: D**
+해설: EventBridge Pipes는 필터링과 enrichment 단계가 내장된 일대일 연동이며, 타겟을 호출하기 전에 API destination으로 HTTP API를 부를 수 있다. A는 큐 메시지를 소비하지도 보강하지도 않는다. B는 SQS 큐가 아니라 로그 그룹이 대상이다. C는 방향이 거꾸로다. 큐가 토픽을 구독할 수는 있어도 토픽이 큐를 구독할 수는 없다.
 
 ---
 

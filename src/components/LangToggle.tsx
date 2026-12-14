@@ -24,7 +24,7 @@ function counterpart(pathname: string, to: Language, certFilter: string | null):
   if (to === 'en' && pathname === '/aws/reviews') return certFilter ? `/${EN_CATEGORY}/reviews?cert=${certFilter}` : `/${EN_CATEGORY}/reviews`;
   if (to === 'ko' && pathname === `/${EN_CATEGORY}/reviews`) return certFilter ? `/aws/reviews?cert=${certFilter}` : '/aws/reviews';
   // ko 공개 경로는 섹션 세그먼트(/aws·/linux). 섹션을 캡처해 영어판 유무를 판정한다.
-  const koMatch = pathname.match(/^\/(aws|linux|data)\/([^/]+)(?:\/week(\d+)\/day(\d+))?$/);
+  const koMatch = pathname.match(/^\/(aws|linux|data|kubernetes)\/([^/]+)(?:\/week(\d+)\/day(\d+))?$/);
   const enMatch = pathname.match(new RegExp(`^/${EN_CATEGORY}(?:/([^/]+)(?:/week(\\d+)/day(\\d+))?)?$`));
   if (to === 'en') {
     if (koMatch) {

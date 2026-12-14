@@ -70,10 +70,10 @@ describe('POST /api/cert-request', () => {
 
   it('이메일은 받지 않고, 로그인 사용자는 계정으로 중복을 거른다', async () => {
     mocks.getCurrentUser.mockResolvedValue({ sub: '7' });
-    await certPOST(req({ certKey: 'cka', email: 'someone-else@example.com' }));
+    await certPOST(req({ certKey: 'az-900', email: 'someone-else@example.com' }));
     const [sql, params] = mocks.query.mock.calls[0];
     expect(sql).toContain('NOT EXISTS');
     expect(sql).not.toContain('email');
-    expect(params).toEqual(['cka', null, '7']);
+    expect(params).toEqual(['az-900', null, '7']);
   });
 });

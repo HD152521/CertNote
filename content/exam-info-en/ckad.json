@@ -1,0 +1,57 @@
+{
+  "difficulty": "Intermediate · command speed and YAML fluency matter most",
+  "prerequisites": "There is no formal prerequisite. Comfort with containers, YAML and the Linux command line, plus experience deploying applications with kubectl, is recommended.",
+  "passingCriteria": "66% or higher",
+  "languages": [
+    "English",
+    "Japanese",
+    "Simplified Chinese"
+  ],
+  "phases": [
+    {
+      "name": "Performance-based exam",
+      "questionCount": "15-20 performance tasks",
+      "format": "Online, proctored, performance-based exam; you solve tasks from the command line of live clusters",
+      "eligibility": "No prerequisite"
+    }
+  ],
+  "domains": [
+    {
+      "name": "Application Environment, Configuration and Security"
+    },
+    {
+      "name": "Application Design and Build"
+    },
+    {
+      "name": "Application Deployment"
+    },
+    {
+      "name": "Services and Networking"
+    },
+    {
+      "name": "Application Observability and Maintenance"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the format of the CKAD exam?",
+      "a": "It is an online, proctored, performance-based exam: you complete 15-20 tasks from the command line of live Kubernetes clusters within 2 hours. The mock exam on this site is a 50-question multiple-choice knowledge check, not the real exam format. Practice the hands-on tasks on a cluster separately."
+    },
+    {
+      "q": "What is the passing score and how long is the certification valid?",
+      "a": "You need 66% or higher to pass, and the certification is valid for 2 years."
+    },
+    {
+      "q": "How much does the exam cost, and is a retake included?",
+      "a": "The exam costs US $445 and includes 1 retake. You buy it on the Linux Foundation training site (training.linuxfoundation.org) and have 12 months to schedule and take it."
+    },
+    {
+      "q": "Which documentation can I use during the exam?",
+      "a": "You may use the documentation and blog on kubernetes.io and the Helm documentation on helm.sh."
+    },
+    {
+      "q": "Can I take the exam in Korean?",
+      "a": "No. Exam tasks are offered in English, Japanese and Simplified Chinese; Korean is not available."
+    }
+  ]
+}

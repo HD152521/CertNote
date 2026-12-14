@@ -228,4 +228,4 @@ Week 10: **Backup & DR Operations**—Snapshot, AWS Backup, Multi-AZ, Cross-Regi
 - Day 4: S3 Replication (CRR/SRR), Storage Gateway, Elastic Disaster Recovery
 - Day 5: Week 10 review + 10 scenario problems
 
-> 💡 Reliability & BCP domain (16%). RTO/RPO scenarios frequent; "time to recover vs point in time" trade-off is a perennial exam point.
+> 💡 Reliability and Business Continuity domain (22%). RTO/RPO scenarios frequent; "time to recover vs point in time" trade-off is a perennial exam point.

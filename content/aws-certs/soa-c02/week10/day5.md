@@ -30,6 +30,23 @@ Week 10을 관통하는 질문은 하나였다. **"원본이 사라지는 순간
 
 ![Backup&Restore→Pilot Light→Warm Standby→Multi-Site Active-Active 순으로 비용이 오르고 RTO/RPO가 0에 가까워진다](/diagrams/soa-c02-w10-dr-spectrum.svg)
 
+## 네 가지 DR 전략: 다른 리전에 무엇이 이미 돌고 있는가
+
+위의 도구들은 부품이다. **DR 전략**은 재해 전에 복구 리전에서 워크로드가 얼마나 돌고 있는지를 정한다. 많이 돌수록 복구가 빠르고 비용이 높다.
+
+| 전략 | 페일오버 전 DR 리전에서 돌고 있는 것 | 페일오버 시 | RPO / RTO | 비용 |
+|------|------|------|------|------|
+| **Backup and restore** | 복사한 백업뿐 | 인프라를 만들고(IaC) 데이터를 복원 | 시간 / 시간 | 최저 |
+| **Pilot light** | 데이터는 복제되고 핵심 데이터 저장소는 켜짐. 애플리케이션 서버는 꺼짐 또는 미배포 | 서버를 기동·배포한 뒤 확장 | 분 / 수십 분 | 낮음 |
+| **Warm standby** | 축소했지만 **완전히 동작하는** 사본 | 확장하고 트래픽 전환 | 수 초~분 / 분 | 중상 |
+| **Multi-site active/active** | 두 리전 모두 전체 용량으로 트래픽 처리 | 장애 리전에서 트래픽을 뺀다 | 0에 가까움 / 0에 가까움 | 최고 |
+
+- **Pilot light와 warm standby**가 대표 함정이다. Pilot light는 조치를 하기 전에는 **요청을 처리할 수 없다**. Warm standby는 줄어든 용량이지만 **즉시 트래픽을 처리할 수 있다**.
+- **Hot standby**는 전체 용량의 active/passive다. 준비 상태는 active/active와 비슷하지만 페일오버 전까지 두 번째 리전은 트래픽을 받지 않는다.
+- **DRS는 pilot light 방식**이다. 데이터는 작은 스테이징 영역으로 계속 흘러가고 실제 서버는 페일오버 때만 켠다.
+- 페일오버는 위기 중에 리소스를 만드는 작업보다 Route 53 health check, Application Recovery Controller의 라우팅 컨트롤, Global Accelerator 같은 **데이터 플레인** 동작에 의존해야 한다.
+- 복제는 손상과 삭제까지 복사한다. 어떤 전략이든 **시점 백업**을 함께 둔다.
+
 ## 패턴 1: DLM vs AWS Backup — 가벼움과 통합의 갈림길
 
 같은 "자동 백업"이지만 경계가 분명하다. **DLM**은 EBS 볼륨·AMI **전용**의 경량 스케줄러로, 태그 기반으로 스냅샷을 찍고 보존·Cross-Region 복제를 자동화하며 정책 자체는 무료다. **AWS Backup**은 RDS·DynamoDB·EFS·FSx·S3까지 아우르는 멀티 서비스 통합 플랫폼으로, Backup Audit Manager로 컴플라이언스까지 검증한다. EBS만이면 DLM, 여러 서비스 + 감사면 AWS Backup이다.
@@ -90,7 +107,7 @@ Week 10 전체가 보여주는 메타 패턴은 "상태(state)와 변화(change)
 
 **문제 1.** 운영자가 사용하지 않는 골든 AMI 수십 개를 deregister했는데 스토리지 비용이 거의 줄지 않았다. 원인과 조치는?
 
-A) AMI deregister는 부팅 레시피만 제거하고 연관 EBS 스냅샷은 그대로 남으므로, 스냅샷을 별도 삭제하거나 DLM으로 정리해야 한다
+A) EBS 스냅샷이 남으므로 별도 삭제하거나 DLM으로 정리한다
 B) AMI 삭제는 비동기로 처리돼 백그라운드 정리에 며칠이 걸리므로 기다리면 스냅샷까지 자동 회수된다
 C) AMI로 띄운 EC2 인스턴스를 종료하면 연관 스냅샷이 함께 정리된다
 D) AMI 자체는 스토리지 과금이 없고 스냅샷 비용은 표준 단가라 줄지 않는 게 정상이다
@@ -117,7 +134,7 @@ D) EventBridge 스케줄로 Lambda를 띄워 각 서비스의 스냅샷 API를 �
 **문제 3.** Ransomware 공격자가 운영 계정 관리자 권한을 탈취해 백업까지 삭제하는 시나리오를 막아야 한다. 규제상 백업은 발급자조차 삭제 불가여야 한다. 가장 강력한 구조는?
 
 A) 운영 계정 IAM 정책에 백업 삭제 Deny를 명시하고 SCP로 조직 차원에서 삭제 API를 차단
-B) Cross-Account로 별도 중앙 계정 Vault에 복제하고 그 금고에 Compliance 모드 Vault Lock 적용
+B) 중앙 계정 Vault + Compliance Vault Lock
 C) 백업 빈도를 시간 단위로 높여 삭제돼도 최근 복구 지점이 항상 남도록 RPO를 줄임
 D) 모든 사용자에 MFA를 강제하고 삭제 작업에 MFA Delete 조건을 부착
 
@@ -129,7 +146,7 @@ D) 모든 사용자에 MFA를 강제하고 삭제 작업에 MFA Delete 조건을
 
 **문제 4.** 오후 2시 30분에 실행된 잘못된 DELETE 직전 상태로 RDS를 되돌려야 한다. 어제 새벽 스냅샷밖에 없으면 하루치를 잃는다. 필요한 기능은?
 
-A) Point-in-Time Recovery(PITR) — 베이스 스냅샷 + 트랜잭션 로그 재생으로 임의 초 단위 시점을 새 인스턴스로 복원
+A) Point-in-Time Recovery(PITR)
 B) 어제 새벽 Manual Snapshot을 복원하고 그 이후 변경분은 애플리케이션 로그로 수동 재입력
 C) Read Replica를 promote해 복제 지연으로 아직 DELETE가 반영 안 된 사본을 독립 인스턴스로 사용
 D) Multi-AZ 페일오버로 Standby를 승격해 DELETE 이전 상태의 사본으로 전환
@@ -153,16 +170,16 @@ D) Cross-Region Read Replica를 두어 AZ 장애 시 다른 리전 사본으로 
 
 ---
 
-**문제 6.** 운영 중 DB 읽기 부하(분석·리포트)가 폭증한다. 비용 효율적으로 읽기를 분산하려면?
+**문제 6.** 회사의 주문 시스템은 리전 장애 후 몇 분 안에 다른 리전에서 재개돼야 한다. DR 리전은 일부 실제 요청을 즉시 받을 수 있어야 하지만, 평소에 전체 용량을 이중으로 지불하지는 않으려 한다. 어떤 전략인가?
 
-A) DB 인스턴스를 더 큰 타입으로 수직 확장해 읽기·쓰기 처리량을 함께 키움
-B) Read Replica 추가, 별도 endpoint로 읽기 분산
-C) Multi-AZ를 활성화해 Standby에 분석·리포트 읽기 쿼리를 분산
-D) 자동 Snapshot 빈도를 높여 분석은 스냅샷에서 복원한 별도 인스턴스로 처리
+A) 리전 간 스냅샷 복사와 CloudFormation 템플릿을 쓰는 Backup and restore
+B) 데이터베이스는 복제하고 애플리케이션 서버는 실행하지 않는 Pilot light
+C) 두 리전 모두 전체 용량으로 트래픽을 처리하는 Multi-site active/active
+D) Warm standby
 
-**정답: B**
+**정답: D**
 
-해설: Read Replica는 비동기 복제로 읽기 전용 사본을 만들고 별도 endpoint로 읽기를 분산하는 정확한 도구다. Multi-AZ(C)의 Standby는 클라이언트가 읽기조차 못 보내 읽기 분산이 안 된다. 인스턴스 키우기(A)는 비용이 크고 읽기/쓰기를 분리하지 못한다.
+해설: 서버를 먼저 켜지 않고 DR 리전에서 요청을 처리할 수 있는 것은 warm standby와 multi-site뿐이며, 전체 용량 이중 지불은 조건상 제외된다. A는 구축과 복원에 시간이 오래 걸린다. B는 더 싸지만 서버를 기동·배포하기 전에는 요청을 처리할 수 없다. C는 복구 목표는 맞추지만 항상 전체 용량 비용을 낸다.
 
 ---
 
@@ -182,11 +199,11 @@ D) Aurora Global Database — 최대 10 Secondary 리전, 스토리지 계층 �
 **문제 8.** Lambda가 트래픽 폭증 시 RDS에 동시 수천 커넥션을 열어 DB 최대 커넥션 한도를 초과한다. 근본 해결은?
 
 A) DB 인스턴스 타입을 키워 최대 커넥션 한도(max_connections)를 함께 높임
-B) RDS Proxy — 커넥션 풀로 소수의 실제 커넥션을 재사용(multiplexing)
+B) Read Replica를 추가해 커넥션을 여러 사본으로 분산
 C) Multi-AZ를 활성화해 Standby로 커넥션 부하를 분산
-D) Read Replica를 추가해 커넥션을 여러 사본으로 분산
+D) RDS Proxy — 커넥션 풀로 소수의 실제 커넥션을 재사용(multiplexing)
 
-**정답: B**
+**정답: D**
 
 해설: Lambda는 동시 요청에 따라 함수가 수천 개로 폭증하고 각자 DB에 직접 커넥션을 열어 Connection Storm을 일으킨다. RDS Proxy는 DB 앞 커넥션 풀로 실제 커넥션을 풀 크기로 제한·재사용하고, Secrets Manager 통합과 빠른 페일오버까지 제공한다. 인스턴스 키우기(A)는 Lambda 스케일을 못 따라잡아 근본 해결이 아니다.
 
@@ -208,7 +225,7 @@ D) Storage Gateway File Gateway로 다른 리전 버킷에 객체를 캐시·업
 **문제 10.** 운영 데이터센터를 AWS로 DR 페일오버 가능하게 하되 평소 비용 최소화, 페일오버 시 분 단위 복구가 필요하다. 어떤 도구인가?
 
 A) S3 Replication으로 데이터센터 데이터를 다른 리전 버킷에 복제하고 장애 시 그 데이터로 서버 재구축
-B) AWS Elastic Disaster Recovery(DRS) — 블록 레벨 CDP, 평소 작은 Staging, 페일오버 시 실제 크기 launch
+B) AWS Elastic Disaster Recovery(DRS)
 C) Storage Gateway로 온프레미스 볼륨을 AWS에 백업하고 장애 시 EC2로 복원
 D) DataSync로 온프레미스 파일을 주기적으로 AWS로 전송해 두고 장애 시 복구에 사용
 
@@ -221,11 +238,11 @@ D) DataSync로 온프레미스 파일을 주기적으로 AWS로 전송해 두고
 **문제 11.** 규제상 S3 객체에 5년간 변경·삭제를 절대 불가능하게 강제해야 한다. 어떤 기능과 전제인가?
 
 A) 버킷 정책·IAM 정책으로 모든 주체에 DeleteObject·PutObject를 명시적으로 거부
-B) S3 Object Lock Compliance 모드 + 5년 retention, Versioning 필수
-C) Cross-Region Replication으로 다른 리전에 사본을 두어 한쪽이 변경돼도 원본 보존
+B) Cross-Region Replication으로 다른 리전에 사본을 두어 한쪽이 변경돼도 원본 보존
+C) S3 Object Lock Compliance 모드 + 5년 retention, Versioning 필수
 D) Glacier Deep Archive로 이동해 즉시 접근·수정이 어려운 콜드 계층에 5년간 보관
 
-**정답: B**
+**정답: C**
 
 해설: S3 Object Lock Compliance 모드는 retention 동안 루트 계정조차 객체를 삭제·덮어쓸 수 없는 WORM 보관으로 SEC 17a-4·HIPAA를 만족하고 Ransomware·내부자 삭제를 방어한다. 특정 버전을 고정하므로 Versioning이 필수다. IAM(A)은 권한 탈취 시 우회되어 불변성을 보장하지 못한다. Snapshot/Vault Lock과 같은 WORM 모델이다.
 
@@ -235,7 +252,7 @@ D) Glacier Deep Archive로 이동해 즉시 접근·수정이 어려운 콜드 �
 
 A) 볼륨 타입을 gp2에서 gp3로 변경해 baseline IOPS·처리량을 높임
 B) 스냅샷을 다시 만들어 모든 블록이 완전히 채워진 새 스냅샷에서 볼륨을 생성
-C) 페일오버 대상 AZ에만 Fast Snapshot Restore(FSR)를 켜 미리 hydrate
+C) 페일오버 AZ에만 Fast Snapshot Restore 활성화
 D) 복구 인스턴스 타입을 키워 더 높은 EBS 대역폭으로 초기 IO를 흡수
 
 **정답: C**
@@ -246,4 +263,4 @@ D) 복구 인스턴스 타입을 키워 더 높은 EBS 대역폭으로 초기 IO
 
 ## 🔮 다음 주 예고 (Week 11)
 
-Week 11은 **성능·비용 최적화** — 운영자의 일상 업무다. Compute Optimizer로 right-sizing, Trusted Advisor의 6개 체크 카테고리, Cost Explorer·Budgets·Cost Allocation Tag로 비용 가시화, Savings Plans·Reserved Instances·Spot으로 비용 절감을 다룬다. Week 10이 "잃지 않고 빨리 복구하는" 안정성의 주였다면, Week 11은 "같은 안정성을 더 싸게" 만드는 효율의 주다.
+Week 11은 **성능 최적화**와 간단한 비용 정리다. Compute Optimizer와 right sizing, 배치 그룹과 향상된 네트워킹, EBS·S3 성능, EFS·FSx·S3 Files, 데이터베이스·캐시 성능을 다룬다. Week 10이 "잃지 않고 빨리 복구하는" 주였다면, Week 11은 같은 시스템을 더 빠르고 낭비 없이 운영하는 주다.

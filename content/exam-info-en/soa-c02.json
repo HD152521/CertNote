@@ -1,37 +1,32 @@
 {
   "difficulty": "Intermediate · 1-2 years of relevant hands-on experience recommended",
-  "prerequisites": "1 or more years of experience deploying, managing, and operating workloads on AWS, including networking and security, recommended",
-  "format": "65 multiple-choice or multiple-response questions (hands-on labs discontinued)",
+  "prerequisites": "1 year of experience with deployment, management, troubleshooting, networking, and security on AWS, plus 1 or more years in an operations role such as system administrator, recommended",
+  "format": "65 multiple-choice or multiple-response questions (50 scored + 15 unscored)",
   "languages": [
     "English",
-    "Korean",
-    "Japanese",
-    "Simplified Chinese"
+    "Japanese"
   ],
   "domains": [
     {
-      "name": "Monitoring, Logging, and Remediation"
-    },
-    {
-      "name": "Deployment, Provisioning, and Automation"
-    },
-    {
-      "name": "Networking and Content Delivery"
+      "name": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization"
     },
     {
       "name": "Reliability and Business Continuity"
     },
     {
+      "name": "Deployment, Provisioning, and Automation"
+    },
+    {
       "name": "Security and Compliance"
     },
     {
-      "name": "Cost and Performance Optimization"
+      "name": "Networking and Content Delivery"
     }
   ],
   "faq": [
     {
-      "q": "How many questions are on the SOA-C02 exam, and how long is it?",
-      "a": "SOA-C02 has 65 questions and a time limit of 130 minutes. Questions are multiple-choice and multiple-response."
+      "q": "How many questions are on the SOA-C03 exam, and how long is it?",
+      "a": "SOA-C03 has 65 questions and a time limit of 130 minutes. Questions are multiple-choice and multiple-response."
     },
     {
       "q": "What is the passing score?",
@@ -47,7 +42,7 @@
     },
     {
       "q": "Can I take the exam in Korean?",
-      "a": "Yes. The exam is offered in 4 languages, including Korean. You can choose your language when you register for the exam."
+      "a": "No. SOA-C03 is offered in English and Japanese. The Korean and Simplified Chinese versions were retired after 2026-11-19."
     }
   ]
 }

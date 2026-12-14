@@ -82,7 +82,7 @@ Core costs: two components — $0.05 per VPN Connection per-hour, plus data tran
 | Aspect | VPN | Direct Connect |
 |------|-----|----------------|
 | Medium | Internet + IPsec | Dedicated optical cable |
-| Bandwidth | About 1.25 Gbps per tunnel | 1G / 10G / 100G |
+| Bandwidth | Up to 1.25 Gbps per standard tunnel (5 Gbps large bandwidth tunnel) | 1G / 10G / 100G / 400G dedicated |
 | Latency | Variable (Internet path) | Consistent, low |
 | Setup | Immediate (hours) | Weeks to months |
 | Cost | Cheap | Expensive (circuit + port) |
@@ -93,9 +93,41 @@ Core costs: two components — $0.05 per VPN Connection per-hour, plus data tran
 
 ### VPN's Single Tunnel Limit
 
-AWS VPN single tunnel maxes around 1.25 Gbps. Two tunnels active-active give ~2.5 Gbps. Beyond that, **Multiple VPN connections + ECMP** (Equal-Cost Multi-Path) increases throughput; TGW supports ECMP so attaching multiple VPNs to TGW enables auto load balancing. Still can't match Direct Connect's 10/100 Gbps.
+A standard AWS VPN tunnel carries up to 1.25 Gbps, and a large bandwidth tunnel up to 5 Gbps. Two standard tunnels active-active give ~2.5 Gbps. Beyond that, **Multiple VPN connections + ECMP** (Equal-Cost Multi-Path) increases throughput; TGW supports ECMP so attaching multiple VPNs to TGW enables auto load balancing. Still can't match Direct Connect's 10/100 Gbps.
 
-> 📚 **Case Study**: 2020 pandemic remote work surge hit many companies' VPN limits. AWS Client VPN (or SSL VPN layered over Site-to-Site VPN) couldn't accept users due to concurrent connection limits. AWS's answer: ECMP + scaling-out — distribute across many small connections instead of one large. Doesn't appear deep in exams but is core VPN design decision in operations.
+> 📚 **Case Study (hypothetical)**: A company sends its remote staff's traffic through the office and on to AWS over a single Site-to-Site VPN connection. When most employees start working from home, that traffic exceeds what one tunnel can carry and applications in AWS become slow. Terminating the VPN on a Transit Gateway, adding connections that use dynamic (BGP) routing, and spreading traffic across them with ECMP raises the aggregate throughput. An individual flow still stays on one tunnel. It rarely appears in depth on the exam, but it is a core VPN design decision in operations.
+
+### Monitoring and Troubleshooting the Tunnels
+
+Site-to-Site VPN publishes to the `AWS/VPN` namespace, with `VpnId` and `TunnelIpAddress` dimensions.
+
+| Metric | Meaning |
+|--------|---------|
+| `TunnelState` | 1 is up, 0 is down (for BGP, 1 means the session is established). With several tunnels, a value between 0 and 1 means at least one is not up |
+| `TunnelDataIn` / `TunnelDataOut` | Bytes received and sent on the AWS side |
+
+```bash
+# Alert when at least one tunnel of the connection is not up
+aws cloudwatch put-metric-alarm \
+  --alarm-name vpn-tunnel-degraded \
+  --namespace AWS/VPN --metric-name TunnelState \
+  --dimensions Name=VpnId,Value=vpn-0123456789abcdef0 \
+  --statistic Maximum --period 60 --evaluation-periods 3 \
+  --threshold 1 --comparison-operator LessThanThreshold \
+  --alarm-actions arn:aws:sns:ap-northeast-2:123456789012:network-ops
+```
+
+Metrics tell you **that** a tunnel is down; **Site-to-Site VPN logs** in CloudWatch Logs tell you **why**. They record IKE phase 1 and 2 negotiation, dead peer detection and BGP status and route updates.
+
+| What the logs or symptoms show | Check |
+|--------------------------------|-------|
+| `No Proposal Match Found` | Encryption, integrity and DH group settings on the customer gateway |
+| Pre-shared key mismatch | The key configured on both sides |
+| `TS_UNACCEPTABLE` | Traffic selectors (encryption domain CIDRs) match on both sides |
+| Tunnel up, BGP down | ASN values, TCP 179 and the advertised prefix count against the limit |
+| Tunnel up, no traffic | VPC route tables or propagation, security groups, NACLs, on-premises routes |
+
+> ⚠️ **Trap**: One working tunnel hides the loss of redundancy. Configure **both** tunnels on the customer gateway and alarm when either one drops, not only when the whole connection fails.
 
 ## Direct Connect — Consistency of Dedicated Circuits
 
@@ -103,12 +135,7 @@ Direct Connect (DX) lays dedicated optical cable between on-premises and AWS. By
 
 ### Connection Types
 
-| Type | Description | Bandwidth |
-|------|------|--------|
-| **Dedicated Connection** | AWS provides 1 physical circuit directly | 1G / 10G / 100G |
-| **Hosted Connection** | AWS Partner splits their DX circuit and resells to customer | 50M / 100M / 200M / 300M / 400M / 500M / 1G / 2G / 5G / 10G |
-
-Dedicated for large enterprises installing circuits directly at AWS Direct Connect Location; Hosted for SMBs through Partners (e.g., Equinix, KT, LG U+). Hosted is typical choice — faster setup and small bandwidths to start.
+A **Dedicated Connection** is a physical port for one customer (1G / 10G / 100G / 400G). A **Hosted Connection** comes from an AWS Partner that shares its own capacity (50 Mbps up to 10G), which is faster to order and lets you start small.
 
 ### Virtual Interface (VIF)
 
@@ -135,7 +162,7 @@ Single DX circuit is an obvious SPOF. Backhoe-cutting optical cable happens some
 
 Most operations use High Resilience (two circuits different locations) for cost-efficiency. Maximum Resilience for strict-SLA industries like finance. Hybrid pattern (DX + VPN backup) reduces circuit cost to one while VPN auto-failover on DX failure prevents downtime — just reduced bandwidth.
 
-> ⚠️ **Trap**: Direct Connect is **not encrypted by default**. Dedicated circuit makes external eavesdropping difficult, but compliance requiring "encryption in transit" (HIPAA, some PCI areas) needs extra steps. Two options: ① **MACsec** (L2 encryption, 100G DX only), ② **VPN over Direct Connect** (layer IPsec VPN over DX). Exam trap: "DX is encrypted" as answer option.
+> ⚠️ **Trap**: Direct Connect is **not encrypted by default**. Dedicated circuit makes external eavesdropping difficult, but compliance requiring "encryption in transit" (HIPAA, some PCI areas) needs extra steps. Two options: ① **MACsec** (L2 encryption on 10G, 100G and 400G dedicated connections at selected locations), ② **VPN over Direct Connect** (layer IPsec VPN over DX). Exam trap: "DX is encrypted" as answer option.
 
 ## Route 53 — DNS and 8 Routing Policies
 
@@ -200,6 +227,36 @@ These two concepts solve most hybrid DNS problems. Exam question "how does on-pr
 
 ![The outbound endpoint sends VPC queries to on-premises DNS, and the inbound endpoint lets on-premises servers query private hosted zones in the VPC](/diagrams/en/soa-c02-w8-r53-resolver.svg)
 
+## DNS Query Logging
+
+When a name does not resolve, or a host keeps contacting an unexpected domain, you need to see the queries themselves. Route 53 has two different query logs, and mixing them up is a common mistake.
+
+| | Public DNS query logging | Resolver query logging |
+|---|---|---|
+| **Sees** | Queries that reach Route 53 for a **public hosted zone** | Queries from the VPCs you associate, from on-premises through inbound endpoints, through outbound endpoints, and DNS Firewall actions |
+| **Includes** | Name, type, response code, edge location, resolver IP, EDNS client subnet | Name, type, response code and answer, source VPC, instance ID and IP |
+| **Destinations** | CloudWatch Logs only, log group in **us-east-1** | CloudWatch Logs, S3, Data Firehose |
+| **Cache effect** | Queries answered from a resolver's cache never reach Route 53 | Only unique queries are logged, not answers served from the Resolver cache |
+
+```bash
+# Public hosted zone query logging (log group must be in us-east-1)
+aws route53 create-query-logging-config \
+  --hosted-zone-id Z0123456789ABCDEFGHIJ \
+  --cloud-watch-logs-log-group-arn arn:aws:logs:us-east-1:123456789012:log-group:/aws/route53/example.com
+
+# Resolver query logging: create a configuration, then associate a VPC
+aws route53resolver create-resolver-query-log-config \
+  --name vpc-dns-logs \
+  --destination-arn arn:aws:s3:::dns-query-logs-123456789012 \
+  --creator-request-id dns-logs-001
+
+aws route53resolver associate-resolver-query-log-config \
+  --resolver-query-log-config-id rqlc-0123456789abcdef \
+  --resource-id vpc-0123456789abcdef0
+```
+
+For CloudWatch Logs, public query logging also needs a log group resource policy that lets Route 53 write to it. Neither log is a count of every lookup; for query volume of a public zone, use the Route 53 CloudWatch metrics.
+
 ## Multi-Region DR — Active-Active vs Active-Passive
 
 Multi-Region availability strategy splits into two patterns:
@@ -220,11 +277,11 @@ Multi-Region availability strategy splits into two patterns:
 
 Most companies start Active-Passive due to cost. Evolve to Active-Active if SLA requires 99.99%+ or many global users. Both strategies involve Route 53 as routing component, Health Check making failover decision.
 
-> 📚 **Case Study**: 2017 AWS S3 us-east-1 outage affected many, but Netflix barely impacted. Why? Netflix runs Multi-Region Active-Active with Route 53 + Global Accelerator combination, immediately shifting traffic to different region. Companies with single region or Active-Passive took 30 minutes-2 hours to failover, causing long downtime. Post-incident, AWS emphasized "Region-level isolation," strengthened failover automation with Route 53 Application Recovery Controller (launched July 2021).
+> 📚 **Case Study (hypothetical)**: Two companies run in one primary Region when that Region has a large outage. The first runs Active-Active in two Regions with Route 53 health checks, so users move to the healthy Region without anyone logging in. The second runs Active-Passive and must promote its database and scale up the standby by hand, so its downtime lasts as long as those steps take. The lesson for operators: automate the failover decision, rehearse it, and consider routing controls in Amazon Application Recovery Controller (ARC) to shift traffic deliberately during an incident.
 
 ## Summary
 
-Multi-VPC and hybrid big picture compresses to four decisions:
+Multi-VPC and hybrid big picture compresses to five points:
 
 ① **5+ VPCs = Transit Gateway**. Avoid VPC Peering's N² management burden. Route Table separation controls prod-dev isolation from hub.
 
@@ -232,7 +289,9 @@ Multi-VPC and hybrid big picture compresses to four decisions:
 
 ③ **Route 53 policy decided by intent**. Performance = Latency, regulation = Geolocation, DR = Failover. Similar-looking, different answers.
 
-④ **DR is RTO vs cost trade-off**. Active-Active: 2x cost, RTO 0; Active-Passive: cost savings, RTO minutes. Route 53 + Global Accelerator + Multi-Region data replication: core building blocks.
+④ **Observe the edges**: `TunnelState` and VPN logs for tunnels, Route 53 public and Resolver query logs for DNS.
+
+⑤ **DR is RTO vs cost trade-off**. Active-Active: 2x cost, RTO 0; Active-Passive: cost savings, RTO minutes. Route 53 + Global Accelerator + Multi-Region data replication: core building blocks.
 
 Next synthesizes all Week 8 content as scenario questions. From VPC basics through multi-region DR, operator decision trees in 12 items.
 
@@ -242,8 +301,8 @@ Next synthesizes all Week 8 content as scenario questions. From VPC basics throu
 
 **Problem 1.** Company operates 20 VPCs + on-premises datacenter as integrated network. Most efficient tool?
 
-A) Direct Connect only
-B) VPC Peering all pairs directly (190 peerings)
+A) Direct Connect only, with one virtual interface from the datacenter to each of the 20 VPCs
+B) VPC Peering between every pair of VPCs (190 peerings), plus a separate on-premises link
 C) Separate VPN per VPC
 D) Transit Gateway central hub + VPN or Direct Connect for on-premises
 
@@ -255,36 +314,36 @@ Explanation: 20×19/2 = 190 VPC Peerings is management hell. Add VPC = new peeri
 
 **Problem 2.** Company requires consistent 10Gbps bandwidth and low latency (<5ms) between on-premises datacenter and AWS. VPN insufficient?
 
-A) Multi-Region
-B) Multiple VPNs with ECMP
+A) Deploy the workload in multiple Regions and let each site connect to the nearest one over the internet
+B) Multiple VPNs with ECMP over the internet
 C) Direct Connect (10G Dedicated or Hosted Connection)
 D) Internet Gateway bandwidth upgrade
 
 **Answer: C**
 
-Explanation: Single VPN tunnel maxes ~1.25Gbps and routes via Internet so latency varies. Multiple tunnels with ECMP difficult to guarantee 10Gbps consistent bandwidth and low latency SLA. Direct Connect correct answer — dedicated optical cable guarantees consistent bandwidth and latency; 1G/10G/100G options available. Installation takes weeks-months and expensive, so immediate requirements suggest temporary VPN while DX installation runs parallel.
+Explanation: A VPN tunnel (1.25 Gbps standard, 5 Gbps large bandwidth) still routes via the Internet so latency varies. Multiple tunnels with ECMP difficult to guarantee 10Gbps consistent bandwidth and low latency SLA. Direct Connect correct answer — dedicated optical cable guarantees consistent bandwidth and latency; 1G to 400G dedicated options available. Installation takes weeks-months and expensive, so immediate requirements suggest temporary VPN while DX installation runs parallel.
 
 ---
 
-**Problem 3.** Multi-Region environment, auto-route users to fastest (minimum latency) region. Which Route 53 policy?
+**Problem 3.** An instance in a VPC is suspected of contacting a malicious domain. The security team needs each DNS query with its source instance, and wants to keep the records in Amazon S3. What should be enabled?
 
-A) Latency-based Routing
-B) Geolocation
-C) Failover
-D) Weighted
+A) Route 53 public DNS query logging for the hosted zone, delivering the records to the S3 bucket
+B) Route 53 Resolver query logging associated with the VPC, with the S3 bucket as the destination
+C) VPC Flow Logs with a custom format, which records the domain name of every connection
+D) CloudTrail data events for Route 53, which record the queries that instances send to the resolver
 
-**Answer: A**
+**Answer: B**
 
-Explanation: Latency-based answers AWS-measured minimum latency region. User from Korea, if Tokyo region's latency happens lower at that moment, sends to Tokyo — **performance optimization** purpose. Geolocation based on country/continent so latency-irrelevant (Korean user always to Korea region, even if Korea region temporarily slow) — regulation and localization use (e.g., "EU users always to EU region"). Different intent, different policies.
+Explanation: Resolver query logging captures queries from associated VPCs, including the source instance, and can deliver to S3. Public query logging only covers queries for a public hosted zone and only goes to CloudWatch Logs. Flow Logs omit domain names and the traffic to the VPC resolver, and CloudTrail records API calls rather than DNS lookups.
 
 ---
 
 **Problem 4.** Primary region ALB down, auto-switch to Secondary region ALB?
 
 A) Weighted Routing
-B) Simple Routing + manual change
+B) Simple Routing with a manual record change
 C) Latency-based Routing
-D) Failover Routing + Health Check (Health Check on Primary record)
+D) Failover Routing + Health Check
 
 **Answer: D**
 
@@ -294,8 +353,8 @@ Explanation: Failover Routing's precise use case. Health Check on Primary record
 
 **Problem 5.** Route 53 return different IP by ISP (KT users get A, SKT users get B)?
 
-A) Geolocation
-B) IP-based Routing (CIDR-based)
+A) Geolocation (country or continent of the user)
+B) IP-based Routing (CIDR blocks)
 C) Weighted
 D) Latency
 
@@ -305,24 +364,24 @@ Explanation: IP-based Routing decides response by client IP CIDR match. Differen
 
 ---
 
-**Problem 6.** Using Direct Connect, need high availability against circuit failure. AWS recommended pattern?
+**Problem 6.** A Site-to-Site VPN with two tunnels stays connected, but the team wants to know as soon as either tunnel goes down, and then find the reason. What should they do?
 
-A) Multi-Region
-B) Single DX circuit with large enough bandwidth
-C) **Two DX circuits at different locations** (or DX + VPN Hybrid backup)
-D) Two DX circuits at same location
+A) Alarm on `TunnelState` in `AWS/VPN` falling below 1, and enable Site-to-Site VPN logs to CloudWatch Logs
+B) Alarm on `TunnelDataOut` falling to zero, and enable VPC Flow Logs on the subnets that use the VPN
+C) Run Reachability Analyzer on a schedule, and read the IKE negotiation messages from its results
+D) Create a Route 53 health check for the customer gateway address, and read its CloudTrail history
 
-**Answer: C**
+**Answer: A**
 
-Explanation: Single DX circuit is obvious SPOF. AWS recommended HA pattern: 4 levels — Development (1), High Resilience (2 different locations), Maximum Resilience (4), Hybrid (DX + VPN backup). **Two different locations** is most cost-efficient common choice. Same location 2 circuits don't survive location-level failure. Hybrid pattern reduces circuit cost to one while VPN auto-failover prevents downtime on DX failure (just reduced bandwidth). Multi-Region addresses AWS region-level failure, different problem from DX circuit failure.
+Explanation: `TunnelState` below 1 means at least one tunnel is not up, even while traffic still flows on the other. VPN logs show IKE, dead peer detection and BGP messages that explain the failure. Byte counts can stay above zero on a down tunnel and Flow Logs say nothing about IPsec negotiation.
 
 ---
 
 **Problem 7.** On-premises server resolve VPC private ALB domain (`internal.example.com`)?
 
 A) Route 53 Resolver Inbound Endpoint + on-premises DNS conditional forwarder
-B) Public Hosted Zone registration
-C) Direct Connect alone sufficient
+B) Publishing the same records in a public hosted zone so that any resolver can answer them
+C) Direct Connect alone, because private hosted zones are visible to any network connected to the VPC
 D) VPC Peering
 
 **Answer: A**
