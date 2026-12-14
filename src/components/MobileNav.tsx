@@ -87,7 +87,7 @@ export function MobileNav({ certTrees, enCertTrees }: MobileNavProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={lang === 'en' ? 'Open menu' : '메뉴 열기'}
-        className="lg:hidden -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg"
+        className="lg:hidden -ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg"
       >
         <Menu className="h-5 w-5" />
       </button>

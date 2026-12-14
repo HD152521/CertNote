@@ -19,7 +19,7 @@ interface Me {
   plan: 'free' | 'pro';
 }
 
-const LINK_CLASS = 'whitespace-nowrap px-1.5 sm:px-2.5 py-1 text-xs rounded-md text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
+const LINK_CLASS = 'inline-flex h-8 items-center whitespace-nowrap px-1.5 sm:px-2.5 text-xs rounded-md text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
 const MENU_ITEM = 'block w-full rounded-md px-2 py-1.5 text-left text-sm text-fg-muted hover:bg-bg-subtle hover:text-fg transition';
 
 // 현재 로그인 사용자. 비로그인이거나 조회에 실패하면 null. 결과는 가입 권유 카드와 공유한다(useAuthState).
@@ -75,7 +75,7 @@ export function AuthNav() {
         {/* 영어 헤더는 640px 부근에서 이미 빠듯해 md(768px) 이상에서만 보인다. */}
         <SignupCta
           placement="header"
-          className="hidden whitespace-nowrap rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-fg transition hover:opacity-90 md:inline-block"
+          className="hidden h-8 items-center whitespace-nowrap rounded-md bg-accent px-2.5 text-xs font-medium text-accent-fg transition hover:opacity-90 md:inline-flex"
         >
           {t(lang, 'signup')}
         </SignupCta>
@@ -106,7 +106,7 @@ export function AuthNav() {
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={s.accountMenu}
           aria-expanded={menuOpen}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition hover:bg-bg-subtle hover:text-fg"
         >
           {menuOpen ? <X className="h-4 w-4" /> : <UserRound className="h-4 w-4" />}
         </button>

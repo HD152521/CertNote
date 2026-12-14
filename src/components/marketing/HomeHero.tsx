@@ -27,14 +27,14 @@ export function HomeHero({ lang, featured, codes, tracks, browseHref }: HomeHero
   // 시즌 장식(크리스마스): 갈랜드는 첫 화면 맨 위, 마을 그림은 좁은 화면에선 제목 바로 아래·넓은 화면에선 첫 화면 맨 아래.
   // 시즌이 아니거나 다른 모양을 고르면 두 컴포넌트 모두 null 이라 레이아웃은 원래와 같다.
   return (
-    <section className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
+    <section className="grid gap-x-8 gap-y-6 md:grid-cols-12 lg:gap-x-12 lg:gap-y-8">
       <XmasGarland />
-      <div className="space-y-5 lg:col-span-7">
+      <div className="space-y-5 md:col-span-7">
         <p data-hero-eyebrow className="flex items-center gap-3 text-xs font-medium tracking-wide text-accent">
           <span aria-hidden="true" className="h-px w-8 shrink-0 bg-accent" />
           {s.eyebrow}
         </p>
-        <h1 className="text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+        <h1 className="text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-4xl lg:text-[3.5rem]">
           {s.h1Lead}
           <br />
           <span className="text-accent">{s.h1Tail}</span>
@@ -47,11 +47,11 @@ export function HomeHero({ lang, featured, codes, tracks, browseHref }: HomeHero
 
       <XmasVillage />
 
-      <div className="order-3 lg:order-none lg:col-span-5 lg:row-span-2 lg:mt-3">
+      <div className="order-4 md:order-none md:col-span-5 md:row-span-2 md:self-center">
         <HeroSlot lang={lang} featured={featured} codes={codes} tracks={tracks} />
       </div>
 
-      <div className="order-4 space-y-4 lg:order-none lg:col-span-7">
+      <div className="order-3 space-y-4 md:order-none md:col-span-7">
         <div className="flex flex-wrap items-center gap-3">
           <SignupCta
             placement="home_hero"

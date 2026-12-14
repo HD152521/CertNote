@@ -15,7 +15,7 @@ import { useResume, type Resume } from '@/components/resume/useResume';
 // 이어서 읽기 카드는 진도 막대·오늘 분량 줄까지 채워 대표 카드와 높이를 맞춘다(모바일에서 카드 안이 비어 보이지 않게).
 // 높이를 바꾸려면 이 한 상수만 고친다 — 테스트가 두 상태 모두 이 틀 안에 있는지 확인한다.
 export const HERO_SLOT_FRAME =
-  'group relative flex min-h-[21rem] flex-col border border-border-strong border-l-[3px] border-l-accent bg-bg-elevated p-6 transition-colors hover:bg-bg-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[22rem] sm:p-7';
+  'group relative flex min-h-[18.5rem] flex-col border border-border-strong border-l-[3px] border-l-accent bg-bg-elevated p-6 transition-colors hover:bg-bg-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[19rem] sm:p-7';
 
 /** slug → 과정 길이. 이어서 읽기 카드의 진도 막대에 쓴다. */
 export type TrackLengths = Record<string, { weeks: number; dayCount: number }>;
@@ -52,7 +52,7 @@ function ariaName(lang: Language, code: string, name: string, cta: string): stri
 
 function Cta({ label }: { label: string }) {
   return (
-    <span className="mt-auto flex items-center justify-between border-t border-border pt-4 text-sm font-semibold text-accent">
+    <span data-hero-cta className="mt-auto flex items-center justify-between border-t border-border pt-4 text-sm font-semibold text-accent">
       {label}
       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
     </span>
