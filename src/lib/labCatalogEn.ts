@@ -4,6 +4,7 @@
 // (/en/<slug>/weekN/dayM). Like labCatalog.ts this file must not import any simulator engine,
 // because the sidebar (present on every page) can import it.
 import type { LabEntry, LabKind } from './labCatalog';
+import { KUBE_GROUP_EN, KUBE_INFO_EN, KUBE_KEYS_EN } from './labCatalogKubeEn';
 
 export const LAB_GROUPS_EN: { kind: LabKind; title: string; description: string }[] = [
   {
@@ -30,6 +31,7 @@ export const LAB_GROUPS_EN: { kind: LabKind; title: string; description: string 
     description:
       'Work with Regions, S3 and IAM in a virtual account that imitates AWS CLI v2. The exam does not test command spelling, but the behavior you run into while typing commands (ZoneId, versioning, deleting a user that still has a policy attached) is tested as is.',
   },
+  KUBE_GROUP_EN,
 ];
 
 type LabInfoEn = Omit<LabEntry, 'id' | 'kind' | 'code'>;
@@ -268,6 +270,7 @@ const INFO_EN: Record<LabKind, Record<string, LabInfoEn>> = {
   practical: PRACTICAL_EN,
   sql: SQL_EN,
   aws: AWS_EN,
+  k8s: KUBE_INFO_EN,
 };
 
 // [kind, id, code] in the same order as the Korean LAB_CATALOG.
@@ -289,6 +292,7 @@ const LAB_KEYS: ReadonlyArray<readonly [LabKind, string, string]> = [
   ['aws', 'regions-azs', 'LAB 01'],
   ['aws', 's3-first-bucket', 'LAB 02'],
   ['aws', 'iam-least-privilege', 'LAB 03'],
+  ...KUBE_KEYS_EN.map(([id, code]) => ['k8s', id, code] as const),
 ];
 
 export const LAB_CATALOG_EN: LabEntry[] = LAB_KEYS.map(([kind, id, code]) => ({

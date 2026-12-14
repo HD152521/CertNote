@@ -775,6 +775,2106 @@
       }
     }
   },
+  "content/aws-certs/cka/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week5/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week5/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week5/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week5/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week5/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week6/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week6/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week6/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week6/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cka/week6/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/ckad/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/aws-certs/cks/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
   "content/aws-certs/clf-c02/week1/day1.md": {
     "count": 5,
     "rawStems": 5,
@@ -30381,6 +32481,2106 @@
       },
       "9": {
         "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week5/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week5/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week5/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week5/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week5/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week6/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week6/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week6/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week6/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cka/week6/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "D",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      },
+      "6": {
+        "answer": "B",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/ckad/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "D",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week1/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week1/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week1/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week1/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week1/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "B",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week2/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week2/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week2/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week2/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week2/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      },
+      "6": {
+        "answer": "A",
+        "choices": 4
+      },
+      "7": {
+        "answer": "C",
+        "choices": 4
+      },
+      "8": {
+        "answer": "A",
+        "choices": 4
+      },
+      "9": {
+        "answer": "C",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week3/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week3/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week3/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week3/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "D",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week3/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      },
+      "6": {
+        "answer": "D",
+        "choices": 4
+      },
+      "7": {
+        "answer": "B",
+        "choices": 4
+      },
+      "8": {
+        "answer": "C",
+        "choices": 4
+      },
+      "9": {
+        "answer": "A",
+        "choices": 4
+      },
+      "10": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week4/day1.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "B",
+        "choices": 4
+      },
+      "3": {
+        "answer": "A",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week4/day2.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "A",
+        "choices": 4
+      },
+      "2": {
+        "answer": "D",
+        "choices": 4
+      },
+      "3": {
+        "answer": "C",
+        "choices": 4
+      },
+      "4": {
+        "answer": "B",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week4/day3.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "D",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "C",
+        "choices": 4
+      },
+      "5": {
+        "answer": "A",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week4/day4.md": {
+    "count": 5,
+    "rawStems": 5,
+    "byNumber": {
+      "1": {
+        "answer": "B",
+        "choices": 4
+      },
+      "2": {
+        "answer": "C",
+        "choices": 4
+      },
+      "3": {
+        "answer": "D",
+        "choices": 4
+      },
+      "4": {
+        "answer": "A",
+        "choices": 4
+      },
+      "5": {
+        "answer": "C",
+        "choices": 4
+      }
+    }
+  },
+  "content/en/cks/week4/day5.md": {
+    "count": 10,
+    "rawStems": 10,
+    "byNumber": {
+      "1": {
+        "answer": "C",
+        "choices": 4
+      },
+      "2": {
+        "answer": "A",
+        "choices": 4
+      },
+      "3": {
+        "answer": "B",
+        "choices": 4
+      },
+      "4": {
+        "answer": "D",
+        "choices": 4
+      },
+      "5": {
+        "answer": "B",
+        "choices": 4
+      },
+      "6": {
+        "answer": "C",
+        "choices": 4
+      },
+      "7": {
+        "answer": "A",
+        "choices": 4
+      },
+      "8": {
+        "answer": "D",
+        "choices": 4
+      },
+      "9": {
+        "answer": "B",
+        "choices": 4
+      },
+      "10": {
+        "answer": "A",
         "choices": 4
       }
     }

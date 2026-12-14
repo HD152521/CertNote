@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 274" width="620" height="274" role="img" aria-labelledby="t d">
+<title id="t">방어 계층</title>
+<desc id="d">노드, 커널, Pod admission, 데이터, 격리의 다섯 계층</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="618" height="272" rx="8"/>
+<rect x="20" y="14" width="580" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="36" y="41">1. 노드</text><text class="m" x="584" y="41" text-anchor="end">서비스, 사용자, 포트 최소화</text><rect x="20" y="64" width="580" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="36" y="91">2. 커널</text><text class="m" x="584" y="91" text-anchor="end">AppArmor, seccomp, capability 제거</text><rect x="20" y="114" width="580" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="36" y="141">3. Pod admission</text><text class="m" x="584" y="141" text-anchor="end">Pod Security Standards</text><rect x="20" y="164" width="580" height="44" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="36" y="191">4. 데이터</text><text class="m" x="584" y="191" text-anchor="end">Secret 암호화, 좁은 RBAC</text><rect x="20" y="214" width="580" height="44" rx="5" fill="#f47067" fill-opacity=".1" stroke="#f47067" stroke-opacity=".5"/>
+<text class="h" x="36" y="241">5. 격리</text><text class="m" x="584" y="241" text-anchor="end">샌드박스 런타임, 테넌트 제어</text>
+</svg>

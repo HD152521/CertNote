@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LABS } from './cli-lab/labs';
+import { KUBE_LABS } from './kubectl-lab/labs';
 import { LAB_CATALOG } from './labCatalog';
 import { SHELL_DRILLS } from './shell-lab/drills';
 import { SHELL_LABS } from './shell-lab/labs';
@@ -12,6 +13,7 @@ describe('lab catalog', () => {
       ...SHELL_DRILLS.map((l) => ({ id: l.id, kind: 'practical', code: l.code, title: l.title })),
       ...SQL_TASK_SETS.map((l) => ({ id: l.id, kind: 'sql', code: l.code, title: l.title })),
       ...LABS.map((l) => ({ id: l.id, kind: 'aws', code: l.code, title: l.title })),
+      ...KUBE_LABS.map((l) => ({ id: l.id, kind: 'k8s', code: l.code, title: l.title })),
     ];
     expect(LAB_CATALOG.map(({ id, kind, code, title }) => ({ id, kind, code, title }))).toEqual(engine);
   });

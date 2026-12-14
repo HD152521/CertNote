@@ -34,7 +34,9 @@ const ABSOLUTE = /항상|절대|무조건|모든 경우|어떤 경우에도/;
 const ALL_OF_ABOVE = /위의? 모두|모두 맞|모두 해당|전부 맞/;
 const MULTI_HINT = /\((\d)개 선택\)\s*$/;
 
-const AWS_SLUGS = getExamCertSlugs().filter((slug) => !slug.startsWith('linux-') && slug !== 'sqld');
+const K8S_SLUGS: readonly string[] = ['cka', 'ckad', 'cks'];
+// CKA·CKAD·CKS 는 AWS 문체 기준(상황 길이·복수 선택 비율)을 적용하지 않는다. 구조·비중은 examRealism.test.ts 가 검사한다.
+const AWS_SLUGS = getExamCertSlugs().filter((slug) => !slug.startsWith('linux-') && slug !== 'sqld' && !K8S_SLUGS.includes(slug));
 
 
 const len = (s: string): number => [...s].length;

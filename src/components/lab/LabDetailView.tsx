@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { CliLab } from '@/components/cli-lab/CliLab';
 import { JsonLd } from '@/components/JsonLd';
+import { KubeLab } from '@/components/kube-lab/KubeLab';
 import { ShellDrill } from '@/components/shell-lab/ShellDrill';
 import { ShellLab } from '@/components/shell-lab/ShellLab';
 import { SqlLab } from '@/components/sql-lab/SqlLab';
 import { cliLabsFor } from '@/lib/cli-lab/labsEn';
+import { kubeLabsFor } from '@/lib/kubectl-lab/labsEn';
 import { DEFAULT_CATEGORY, EN_CATEGORY } from '@/lib/category';
 import { certHref, listCerts } from '@/lib/content';
 import type { LabEntry } from '@/lib/labCatalog';
@@ -43,7 +45,7 @@ const COPY = {
 export function stepTitles(lab: LabEntry, lang: LabLang): string[] {
   if (lab.kind === 'practical') return shellDrillsFor(lang).find((d) => d.id === lab.id)?.items.map((i) => i.title) ?? [];
   if (lab.kind === 'sql') return sqlTaskSetsFor(lang).find((s) => s.id === lab.id)?.items.map((i) => i.title) ?? [];
-  const labs = lab.kind === 'linux' ? shellLabsFor(lang) : cliLabsFor(lang);
+  const labs = lab.kind === 'linux' ? shellLabsFor(lang) : lab.kind === 'k8s' ? kubeLabsFor(lang) : cliLabsFor(lang);
   return labs.find((l) => l.id === lab.id)?.steps.map((s) => s.title) ?? [];
 }
 
@@ -148,6 +150,8 @@ export async function LabDetailView({ id, lang }: { id: string; lang: LabLang })
           <ShellDrill drillId={lab.id} />
         ) : lab.kind === 'linux' ? (
           <ShellLab labId={lab.id} />
+        ) : lab.kind === 'k8s' ? (
+          <KubeLab labId={lab.id} />
         ) : (
           <CliLab labId={lab.id} />
         )}

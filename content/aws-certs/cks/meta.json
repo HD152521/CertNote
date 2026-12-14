@@ -1,0 +1,13 @@
+{
+  "slug": "cks",
+  "code": "CKS",
+  "level": "cks",
+  "name": "Certified Kubernetes Security Specialist",
+  "weeks": 4,
+  "accent": "#326CE5",
+  "order": 18,
+  "dayCount": 20,
+  "sourceRepo": "certnote-original",
+  "syncedAt": "2026-12-14T00:00:00.000Z",
+  "section": "kubernetes"
+}

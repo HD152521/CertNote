@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 386" width="680" height="386" role="img" aria-labelledby="t d">
+<title id="t">블루/그린과 카나리의 트래픽 전환</title>
+<desc id="d">블루/그린은 Service selector를 바꿔 전환하고, 카나리는 공통 레이블과 Pod 수 비율로 트래픽을 나눈다</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<defs><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="a-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="a-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker><marker id="a-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<rect class="bx" x="1" y="1" width="678" height="384" rx="8"/>
+<text class="h" x="24" y="30" text-anchor="start">블루/그린: selector를 바꿔 한 번에 전환</text>
+<rect x="24" y="84" width="150" height="56" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="99" y="107" text-anchor="middle">Service</text>
+<text class="m" x="99" y="127" text-anchor="middle">version=green</text>
+<rect x="246" y="50" width="170" height="48" rx="6" fill="#545d68" fill-opacity="0.1" stroke="#545d68" stroke-opacity=".6" stroke-dasharray="5 4"/>
+<text class="h" x="331" y="79" text-anchor="middle">blue Deployment</text>
+<rect x="246" y="124" width="170" height="48" rx="6" fill="#8ddb8c" fill-opacity="0.1" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="h" x="331" y="153" text-anchor="middle">green Deployment</text>
+<path d="M174,100 L240,76" fill="none" stroke="#545d68" stroke-width="1.8" marker-end="url(#a-axis)" stroke-dasharray="5 4"/>
+<path d="M174,124 L240,148" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#a-ok)"/>
+<text class="m" x="440" y="79" text-anchor="start">대기 (되돌리기용)</text>
+<text class="m" x="440" y="153" text-anchor="start" style="fill:#8ddb8c">트래픽 100%</text>
+<line x1="24" y1="196" x2="656" y2="196" stroke="#373e47"/>
+<text class="h" x="24" y="224" text-anchor="start">카나리: 공통 레이블, Pod 수로 비율 조절</text>
+<rect x="24" y="276" width="150" height="56" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="99" y="299" text-anchor="middle">Service</text>
+<text class="m" x="99" y="319" text-anchor="middle">tier=web</text>
+<rect x="316" y="244" width="200" height="48" rx="6" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="416" y="273" text-anchor="middle">stable Pod 9개</text>
+<rect x="316" y="316" width="200" height="48" rx="6" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-opacity=".6"/>
+<text class="h" x="416" y="345" text-anchor="middle">canary Pod 1개</text>
+<path d="M174,292 L310,268" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#a-accent)"/>
+<path d="M174,316 L310,340" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#a-warn)"/>
+<text class="m" x="540" y="273" text-anchor="start">약 90%</text>
+<text class="m" x="540" y="345" text-anchor="start" style="fill:#f0a35e">약 10%</text>
+
+</svg>

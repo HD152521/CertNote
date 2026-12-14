@@ -32,6 +32,7 @@ export function footerStudyLinks(lang: Language): FooterLink[] {
     { href: '/aws', label: 'AWS 자격증' },
     { href: '/linux', label: '리눅스마스터' },
     { href: '/data', label: 'SQLD' },
+    { href: '/kubernetes', label: 'Kubernetes 자격증' },
     { href: labHubHref('ko'), label: '실습' },
     { href: '/roadmap', label: '로드맵' },
   ];

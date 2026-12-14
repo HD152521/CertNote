@@ -118,7 +118,8 @@ export default async function ExamInfoPage({ params }: PageProps) {
       {examInfo.retired && <RetiredExamNotice code={meta.code} retired={examInfo.retired} lang={lang} />}
       {examInfo.updating && <UpdatingExamNotice code={meta.code} updating={examInfo.updating} lang={lang} />}
       {upcoming && <UpcomingExamNotice code={meta.code} upcoming={upcoming} />}
-      <ExamInfoCard info={examInfo} lang={lang} section={section} />
+      {/* 영어판은 category 로는 항상 aws 라, AWS 전용 팁이 새지 않게 자격증의 섹션을 넘긴다. */}
+      <ExamInfoCard info={examInfo} lang={lang} section={meta.section ?? section} />
       {/* 이전 시험 버전과의 차이. 문구가 한국어라 영어판에는 싣지 않는다(src/components/ExamRevisionSection.tsx). */}
       {lang === 'ko' && examInfo.revision && (
         <ExamRevisionSection code={meta.code} revision={examInfo.revision} domains={examInfo.domains} />

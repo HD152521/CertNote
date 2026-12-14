@@ -40,6 +40,7 @@ export type HomeKey =
   | 'groupLinux'
   | 'groupData'
   | 'groupClaude'
+  | 'groupKubernetes'
   | 'groupOther'
   | 'tracksIndexLabel';
 
@@ -73,6 +74,7 @@ export const homeStrings: Dict<HomeKey> = {
     groupLinux: '리눅스마스터',
     groupData: 'SQLD',
     groupClaude: 'Claude',
+    groupKubernetes: 'Kubernetes',
     groupOther: '기타',
     tracksIndexLabel: '전체 자격증 트랙',
   },
@@ -105,6 +107,7 @@ export const homeStrings: Dict<HomeKey> = {
     groupLinux: 'Linux Master',
     groupData: 'SQL Developer (SQLD)',
     groupClaude: 'Claude',
+    groupKubernetes: 'Kubernetes',
     groupOther: 'Other',
     tracksIndexLabel: 'All certification tracks',
   },

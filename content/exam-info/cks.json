@@ -1,0 +1,79 @@
+{
+  "examCode": "CKS",
+  "fullName": "Certified Kubernetes Security Specialist (CKS)",
+  "level": "specialty",
+  "passingCriteria": "67% 이상",
+  "validityYears": 2,
+  "phases": [
+    {
+      "name": "실기 시험",
+      "questionCount": "실기 과제 15~20개",
+      "durationMin": 120,
+      "format": "온라인 감독(프록터드) 실기 시험. 실제 클러스터의 명령줄에서 과제 수행",
+      "cost": {
+        "amount": 445,
+        "currency": "USD"
+      },
+      "eligibility": "CKA 합격 필수"
+    }
+  ],
+  "languages": [
+    "영어",
+    "일본어",
+    "중국어(간체)"
+  ],
+  "prerequisites": "CKS를 응시하려면 먼저 CKA 시험에 합격해야 합니다. 클러스터 관리와 리눅스 보안 기초를 갖추는 것을 권장합니다.",
+  "domains": [
+    {
+      "name": "마이크로서비스 취약점 최소화",
+      "weight": 20
+    },
+    {
+      "name": "공급망 보안",
+      "weight": 20
+    },
+    {
+      "name": "모니터링·로깅·런타임 보안",
+      "weight": 20
+    },
+    {
+      "name": "클러스터 설정",
+      "weight": 15
+    },
+    {
+      "name": "클러스터 하드닝",
+      "weight": 15
+    },
+    {
+      "name": "시스템 하드닝",
+      "weight": 10
+    }
+  ],
+  "officialUrl": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/",
+  "registerUrl": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/",
+  "difficulty": "상급 · 보안 도구와 클러스터 설정 실습 필요",
+  "source": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/",
+  "syncedAt": "2026-12-14",
+  "faq": [
+    {
+      "q": "CKS 시험은 어떤 방식인가요?",
+      "a": "실제 쿠버네티스 클러스터의 명령줄에서 15~20개 과제를 2시간 동안 직접 수행하는 온라인 감독 실기 시험입니다. 이 사이트의 모의고사는 객관식 50문항의 지식 점검용이며 실제 시험 형식이 아닙니다. 실기 연습은 클러스터에서 따로 해야 합니다."
+    },
+    {
+      "q": "합격 기준과 유효 기간은 어떻게 되나요?",
+      "a": "67% 이상이면 합격하며, 자격은 2년간 유효합니다."
+    },
+    {
+      "q": "응시료는 얼마이고 재응시가 가능한가요?",
+      "a": "응시료는 미화 $445이며 재응시 1회가 포함됩니다. Linux Foundation 교육 사이트(training.linuxfoundation.org)에서 구매하고, 12개월 안에 일정을 잡아 응시합니다."
+    },
+    {
+      "q": "CKS를 보려면 CKA가 있어야 하나요?",
+      "a": "네. CKS를 응시하기 전에 CKA 시험에 합격해 있어야 합니다."
+    },
+    {
+      "q": "시험 중 참고 문서와 응시 언어는 어떻게 되나요?",
+      "a": "kubernetes.io의 문서와 블로그, Falco, bom, etcd, Cilium, Istio 문서, ingress-nginx의 nginx-configuration 페이지를 볼 수 있습니다. 시험은 영어, 일본어, 중국어(간체)로 제공되며 한국어는 없습니다."
+    }
+  ]
+}

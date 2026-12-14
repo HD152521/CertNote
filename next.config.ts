@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
       { source: '/en/aws', destination: '/en', permanent: true },
       { source: '/en/linux', destination: '/en', permanent: true },
       { source: '/en/data', destination: '/en', permanent: true },
+      { source: '/en/kubernetes', destination: '/en', permanent: true },
       // ── 레거시 /aws-certs → 섹션 URL 통합(Phase1) ────────────────────────────
       // 콘텐츠는 물리 이동 없이 content/aws-certs/ 에 공존하되, 공개 URL만 섹션 세그먼트로 바꾼다.
       // 규칙 순서(첫 매치 승리)가 두 가지를 동시에 만족해야 한다:
@@ -55,6 +56,11 @@ const nextConfig: NextConfig = {
         destination: '/linux/linux-master-1/:path*',
         permanent: true,
       },
+      // Kubernetes 트랙도 content/aws-certs/ 에 있지만 공개 URL 은 /kubernetes 다. 일반 규칙보다 먼저 둔다.
+      ...['cka', 'ckad', 'cks'].flatMap((slug) => [
+        { source: `/aws-certs/${slug}`, destination: `/kubernetes/${slug}`, permanent: true },
+        { source: `/aws-certs/${slug}/:path*`, destination: `/kubernetes/${slug}/:path*`, permanent: true },
+      ]),
       {
         source: '/aws-certs',
         destination: '/aws',
@@ -72,7 +78,7 @@ const nextConfig: NextConfig = {
       // matcher가 /:a/reviews/:b도 잡지만, 레거시 /aws-certs 301과 같은 순서로 next.config
       // redirects가 proxy보다 먼저 처리된다(위 /aws-certs 규칙 주석과 동일 근거).
       {
-        source: '/:category(aws|linux|data)/reviews/:cert',
+        source: '/:category(aws|linux|data|kubernetes)/reviews/:cert',
         destination: '/:category/reviews?cert=:cert',
         permanent: true,
       },

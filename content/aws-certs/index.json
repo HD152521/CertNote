@@ -127,6 +127,33 @@
       "weeks": 8,
       "order": 13,
       "section": "data"
+    },
+    {
+      "slug": "cka",
+      "code": "CKA",
+      "level": "cka",
+      "name": "Certified Kubernetes Administrator",
+      "weeks": 6,
+      "order": 16,
+      "section": "kubernetes"
+    },
+    {
+      "slug": "ckad",
+      "code": "CKAD",
+      "level": "ckad",
+      "name": "Certified Kubernetes Application Developer",
+      "weeks": 4,
+      "order": 17,
+      "section": "kubernetes"
+    },
+    {
+      "slug": "cks",
+      "code": "CKS",
+      "level": "cks",
+      "name": "Certified Kubernetes Security Specialist",
+      "weeks": 4,
+      "order": 18,
+      "section": "kubernetes"
     }
   ]
 }

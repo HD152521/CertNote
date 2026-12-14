@@ -1,0 +1,57 @@
+{
+  "difficulty": "Intermediate · hands-on cluster practice is essential",
+  "prerequisites": "There is no formal prerequisite. Familiarity with the Linux command line, containers, networking basics and hands-on cluster administration is recommended.",
+  "passingCriteria": "66% or higher",
+  "languages": [
+    "English",
+    "Japanese",
+    "Simplified Chinese"
+  ],
+  "phases": [
+    {
+      "name": "Performance-based exam",
+      "questionCount": "15-20 performance tasks",
+      "format": "Online, proctored, performance-based exam; you solve tasks from the command line of live clusters",
+      "eligibility": "No prerequisite"
+    }
+  ],
+  "domains": [
+    {
+      "name": "Troubleshooting"
+    },
+    {
+      "name": "Cluster Architecture, Installation and Configuration"
+    },
+    {
+      "name": "Services and Networking"
+    },
+    {
+      "name": "Workloads and Scheduling"
+    },
+    {
+      "name": "Storage"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the format of the CKA exam?",
+      "a": "It is an online, proctored, performance-based exam: you complete 15-20 tasks from the command line of live Kubernetes clusters within 2 hours. The mock exam on this site is a 50-question multiple-choice knowledge check, not the real exam format. Practice the hands-on tasks on a cluster separately."
+    },
+    {
+      "q": "What is the passing score and how long is the certification valid?",
+      "a": "You need 66% or higher to pass, and the certification is valid for 2 years."
+    },
+    {
+      "q": "How much does the exam cost, and is a retake included?",
+      "a": "The exam costs US $445 and includes 1 retake. You buy it on the Linux Foundation training site (training.linuxfoundation.org) and have 12 months to schedule and take it."
+    },
+    {
+      "q": "Which documentation can I use during the exam?",
+      "a": "You may use the documentation and blog on kubernetes.io, the Helm documentation on helm.sh, and gateway-api.sigs.k8s.io."
+    },
+    {
+      "q": "Can I take the exam in Korean?",
+      "a": "No. Exam tasks are offered in English, Japanese and Simplified Chinese; Korean is not available."
+    }
+  ]
+}

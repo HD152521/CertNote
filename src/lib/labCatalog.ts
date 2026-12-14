@@ -2,7 +2,9 @@
 // 과제 내용(단계·판정)은 각 엔진의 labs.ts 에 있다. 사이드바(모든 페이지에 실림)가 시뮬레이터 엔진을
 // 끌어오지 않도록 여기서는 엔진을 import 하지 않는다 — 코드·제목이 엔진과 같은지는 labCatalog.test.ts 가 본다.
 
-export type LabKind = 'linux' | 'practical' | 'sql' | 'aws';
+import { KUBE_GROUP, KUBE_INFO, KUBE_KEYS } from './labCatalogKube';
+
+export type LabKind = 'linux' | 'practical' | 'sql' | 'aws' | 'k8s';
 
 export interface LabEntry {
   id: string;
@@ -41,6 +43,7 @@ export const LAB_GROUPS: { kind: LabKind; title: string; description: string }[]
     description:
       'AWS CLI v2 를 흉내 낸 가상 계정에서 리전·S3·IAM 을 다뤄 봅니다. 시험에 명령어 철자는 나오지 않지만, 명령을 치며 겪는 동작(ZoneId, 버전 관리, 정책이 붙은 사용자 삭제)은 그대로 출제됩니다.',
   },
+  KUBE_GROUP,
 ];
 
 const LINUX_INFO: Record<string, Omit<LabEntry, 'id' | 'kind' | 'code' | 'title'>> = {
@@ -243,6 +246,7 @@ const INFO: Record<LabKind, Record<string, Omit<LabEntry, 'id' | 'kind' | 'code'
   practical: PRACTICAL_INFO,
   sql: SQL_INFO,
   aws: AWS_INFO,
+  k8s: KUBE_INFO,
 };
 
 const entry = (kind: LabKind, id: string, code: string, title: string): LabEntry => ({
@@ -267,6 +271,7 @@ export const LAB_CATALOG: LabEntry[] = [
   entry('aws', 'regions-azs', 'LAB 01', '리전과 가용 영역 지도 그리기'),
   entry('aws', 's3-first-bucket', 'LAB 02', '서울 리전에 첫 버킷 만들기'),
   entry('aws', 'iam-least-privilege', 'LAB 03', '읽기 전용 사용자 만들고 정리하기'),
+  ...KUBE_KEYS.map(([id, code, title]) => entry('k8s', id, code, title)),
 ];
 
 export const labById = (id: string) => LAB_CATALOG.find((l) => l.id === id);

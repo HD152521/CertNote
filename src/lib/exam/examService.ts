@@ -5,6 +5,16 @@ import { DOMAIN_KEY_SEP, domainKey } from './domainKey';
 
 // AWS 시험 합격선은 1000점 만점 720점(≈72%). 모의고사도 동일 기준으로 합/불 판정.
 export const PASS_MARK = 72;
+
+// CNCF 실기 자격증의 공식 합격선. 여기 없는 자격증은 PASS_MARK 를 쓴다.
+const PASS_MARK_BY_CERT: Readonly<Record<string, number>> = { cka: 66, ckad: 66, cks: 67 };
+
+// 문항들이 한 자격증에서만 나왔으면 그 자격증의 합격선, 여러 자격증이 섞였거나 비었으면 기본값.
+export function passMarkFor(slugs: readonly string[]): number {
+  const [first, ...rest] = [...new Set(slugs)];
+  if (first === undefined || rest.length > 0) return PASS_MARK;
+  return PASS_MARK_BY_CERT[first] ?? PASS_MARK;
+}
 export const MAX_COUNT = 100;
 
 // 시험 중 클라이언트로 내려가는 문제(정답·해설 제외 — 치팅 방지).
@@ -178,5 +188,6 @@ export async function gradeExam(
   }
   const total = items.length;
   const score = total > 0 ? Math.round((correct / total) * 100) : 0;
-  return { total, answered, correct, score, passed: score >= PASS_MARK, passMark: PASS_MARK, items, domains: summarizeByDomain(items) };
+  const passMark = passMarkFor(items.map((i) => i.slug));
+  return { total, answered, correct, score, passed: score >= passMark, passMark, items, domains: summarizeByDomain(items) };
 }

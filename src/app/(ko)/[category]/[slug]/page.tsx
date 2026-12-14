@@ -24,14 +24,14 @@ import { resolveAdPlacement } from '@/lib/ads/adPlacements';
 import { certOgImage } from '@/lib/ogImages';
 
 // 허브의 실습 바로가기: 섹션 → /lab 의 그룹 앵커(src/app/lab/page.tsx 의 id="lab-<kind>")와 버튼 문구.
-// /lab 은 SQL·리눅스 셸·AWS CLI 세 그룹뿐이라, 대응할 그룹이 없는 섹션(claude 등)은 맵에서 빼고
+// /lab 은 SQL·리눅스 셸·AWS CLI·kubectl 그룹뿐이라, 대응할 그룹이 없는 섹션(claude 등)은 맵에서 빼고
 // 아래 렌더링에서 건너뛴다(없는 그룹을 가리키는 오해성 링크를 막는다).
-const LAB_KIND_OF_SECTION: Partial<Record<Section, string>> = { aws: 'aws', linux: 'linux', data: 'sql', kubernetes: 'linux', terraform: 'aws' };
+const LAB_KIND_OF_SECTION: Partial<Record<Section, string>> = { aws: 'aws', linux: 'linux', data: 'sql', terraform: 'aws', kubernetes: 'k8s' };
 const LAB_LABEL_OF_SECTION_EN: Partial<Record<Section, string>> = {
-  aws: 'AWS CLI lab', linux: 'Linux shell lab', data: 'SQL lab (no install)', kubernetes: 'Labs', terraform: 'Labs',
+  aws: 'AWS CLI lab', linux: 'Linux shell lab', data: 'SQL lab (no install)', terraform: 'Labs', kubernetes: 'kubectl lab (simulator)',
 };
 const LAB_LABEL_OF_SECTION: Partial<Record<Section, string>> = {
-  aws: 'AWS CLI 실습', linux: '리눅스 셸 실습', data: 'SQL 실습장 (설치 없이)', kubernetes: '실습', terraform: '실습',
+  aws: 'AWS CLI 실습', linux: '리눅스 셸 실습', data: 'SQL 실습장 (설치 없이)', terraform: '실습', kubernetes: 'kubectl 실습 (시뮬레이터)',
 };
 
 // 허브 상단의 시험 정보 요약 상자. "눌러야 아는" 바텍스트 링크 하나만 있으면 정보가 전혀

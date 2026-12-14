@@ -1,0 +1,1202 @@
+[
+  {
+    "number": 1,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "You want namespace `payments` to reject Pods that violate the `restricted` Pod Security Standard. What do you do?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Create a PodSecurityPolicy object and bind it to the namespace with a RoleBinding"
+      },
+      {
+        "label": "B",
+        "text": "Add the label `pod-security.kubernetes.io/enforce=restricted`"
+      },
+      {
+        "label": "C",
+        "text": "Add the label `pod-security.kubernetes.io/warn=restricted`"
+      },
+      {
+        "label": "D",
+        "text": "Add the label `pod-security.kubernetes.io/audit=restricted`"
+      }
+    ],
+    "explanation": "Pod Security Admission is driven by namespace labels and only `enforce` rejects violating Pods. `warn` returns a warning to the user and `audit` adds an audit annotation. PodSecurityPolicy has been removed and cannot be used."
+  },
+  {
+    "number": 2,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "Which is among the settings a container needs in order to pass the `restricted` level?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`privileged: true`"
+      },
+      {
+        "label": "B",
+        "text": "`allowPrivilegeEscalation: false`"
+      },
+      {
+        "label": "C",
+        "text": "`capabilities.add: [\"SYS_ADMIN\", \"NET_ADMIN\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`hostNetwork: true`"
+      }
+    ],
+    "explanation": "`restricted` requires no privilege escalation, dropping all capabilities (only `NET_BIND_SERVICE` may be added), running as non-root and a `RuntimeDefault` or `Localhost` seccomp profile. Privileged mode, host networking and adding `SYS_ADMIN` are all forbidden."
+  },
+  {
+    "number": 3,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "What do you configure on the API server so that Secrets are stored encrypted in etcd?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "An `--encryption-provider-config` file"
+      },
+      {
+        "label": "B",
+        "text": "An `--audit-policy-file` file"
+      },
+      {
+        "label": "C",
+        "text": "An `--etcd-cafile` certificate"
+      },
+      {
+        "label": "D",
+        "text": "The `stringData` field instead of `data` in every Secret manifest"
+      }
+    ],
+    "explanation": "You write an `EncryptionConfiguration` and pass it with `--encryption-provider-config`, and the API server encrypts before storing. The audit policy is for logging and the etcd CA is for transport trust. `stringData` is only a plain text input convenience."
+  },
+  {
+    "number": 4,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "After newly enabling encryption at rest, how do you get the existing Secrets encrypted too?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl rollout restart deployment -A`"
+      },
+      {
+        "label": "B",
+        "text": "`etcdctl snapshot save /opt/secrets.db`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl annotate secrets -A encryption.kubernetes.io/rewrite=true`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl get secrets -A -o json | kubectl replace -f -`"
+      }
+    ],
+    "explanation": "Encryption applies when an object is written, so existing Secrets must be rewritten. Reading them all and replacing them stores each with the first provider. Restarting Pods or taking a snapshot does not rewrite stored data."
+  },
+  {
+    "number": 5,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "In the `providers` list of an `EncryptionConfiguration`, which one encrypts newly written data?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The last provider in the list"
+      },
+      {
+        "label": "B",
+        "text": "A randomly chosen provider"
+      },
+      {
+        "label": "C",
+        "text": "The provider with the longest key"
+      },
+      {
+        "label": "D",
+        "text": "The first provider in the list"
+      }
+    ],
+    "explanation": "The first provider is used for writes; for reads the matching provider is tried in order. So if `identity` comes first, data is stored in plain text. When rotating keys you first add the new key for reading and then move it to the front."
+  },
+  {
+    "number": 6,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "You want an untrusted workload to run under a sandboxed runtime such as gVisor. What does the Pod specify?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priorityClassName`"
+      },
+      {
+        "label": "B",
+        "text": "`runtimeClassName`"
+      },
+      {
+        "label": "C",
+        "text": "`schedulerName`"
+      },
+      {
+        "label": "D",
+        "text": "`serviceAccountName`"
+      }
+    ],
+    "explanation": "A `RuntimeClass` object names a handler of the node runtime, and the Pod selects it with `spec.runtimeClassName`. The handler must already be configured in the CRI such as containerd. The other fields choose the scheduler, priority and API identity."
+  },
+  {
+    "number": 7,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "In an Istio mesh, how do you make workloads in namespace `bank` accept only mutual TLS and no plain text?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Change every Service to type `ExternalName`"
+      },
+      {
+        "label": "B",
+        "text": "A TLS Secret on an Ingress resource"
+      },
+      {
+        "label": "C",
+        "text": "A `PeerAuthentication` with `mtls.mode: PERMISSIVE`"
+      },
+      {
+        "label": "D",
+        "text": "A `PeerAuthentication` with `mtls.mode: STRICT`"
+      }
+    ],
+    "explanation": "`STRICT` in a `PeerAuthentication` allows only mTLS traffic between sidecars. `PERMISSIVE` also accepts plain text and is meant for migration. Ingress TLS only protects the external leg, and ExternalName is just a DNS alias."
+  },
+  {
+    "number": 8,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "With Cilium as the CNI, how do you encrypt Pod traffic between nodes without changing applications?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Apply default-deny ingress NetworkPolicies everywhere"
+      },
+      {
+        "label": "B",
+        "text": "Turn on encryption at rest for etcd"
+      },
+      {
+        "label": "C",
+        "text": "Enable Cilium transparent encryption (WireGuard or IPsec)"
+      },
+      {
+        "label": "D",
+        "text": "Switch kube-proxy to IPVS mode"
+      }
+    ],
+    "explanation": "Cilium offers transparent encryption with WireGuard or IPsec, encrypting inter-node Pod traffic in the kernel. NetworkPolicy only controls what is allowed, etcd encryption protects stored data and IPVS is merely a load-balancing mode."
+  },
+  {
+    "number": 9,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "An application only needs to write to `/tmp`. Which configuration best prevents tampering with the container filesystem?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true` plus an `emptyDir` for `/tmp`"
+      },
+      {
+        "label": "B",
+        "text": "`runAsUser: 0` plus a `configMap` for `/tmp`"
+      },
+      {
+        "label": "C",
+        "text": "`privileged: true` plus a PVC mounted over the root"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyRootFilesystem: false` plus a `hostPath` for `/tmp`"
+      }
+    ],
+    "explanation": "A read-only root filesystem with an `emptyDir` only where writes are needed makes it hard to alter binaries or drop tools. `hostPath` and privileged mode expose the host, and a configMap volume is not writable."
+  },
+  {
+    "number": 10,
+    "domain": "Minimize Microservice Vulnerabilities",
+    "prompt": "Several teams share one cluster using namespaces. Which combination best isolates them?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "CronJob, DaemonSet and PriorityClass"
+      },
+      {
+        "label": "B",
+        "text": "Service name prefixes per team plus a documented labeling convention"
+      },
+      {
+        "label": "C",
+        "text": "RBAC, NetworkPolicy and ResourceQuota"
+      },
+      {
+        "label": "D",
+        "text": "Creating the namespaces is enough on its own"
+      }
+    ],
+    "explanation": "A namespace by itself restricts neither access, network nor resources. Use RBAC for API permissions, NetworkPolicy for traffic and ResourceQuota for consumption. For strong isolation consider sandboxed runtimes, dedicated nodes or separate clusters."
+  },
+  {
+    "number": 11,
+    "domain": "Supply Chain Security",
+    "prompt": "Which Trivy command reports only HIGH and CRITICAL vulnerabilities in image `nginx:1.27`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`trivy image --only HIGH+ nginx:1.27`"
+      },
+      {
+        "label": "B",
+        "text": "`trivy image --level HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy image --severity HIGH,CRITICAL nginx:1.27`"
+      },
+      {
+        "label": "D",
+        "text": "`trivy config --severity HIGH,CRITICAL nginx:1.27`"
+      }
+    ],
+    "explanation": "`trivy image` scans image packages and `--severity` selects the levels to report. `trivy config` checks configuration files such as manifests for misconfiguration. `--level` and `--only` are not Trivy options."
+  },
+  {
+    "number": 12,
+    "domain": "Supply Chain Security",
+    "prompt": "Which pair of tools statically analyzes Kubernetes manifests for security issues before deployment?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco and auditd"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter and KubeSec"
+      },
+      {
+        "label": "C",
+        "text": "etcdctl and etcdutl"
+      },
+      {
+        "label": "D",
+        "text": "kubeadm and crictl"
+      }
+    ],
+    "explanation": "KubeLinter and KubeSec read YAML and flag problems such as privileged containers, missing non-root settings or resource limits before deployment. Falco and auditd watch runtime behavior, and the rest manage etcd, clusters and runtimes."
+  },
+  {
+    "number": 13,
+    "domain": "Supply Chain Security",
+    "prompt": "How do you make sure the image you verified is what runs, even if the tag is later re-pushed?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Reference it by digest, `image@sha256:...`"
+      },
+      {
+        "label": "B",
+        "text": "Use the `latest` tag with `imagePullPolicy: Always`"
+      },
+      {
+        "label": "C",
+        "text": "Set `imagePullPolicy: Never`"
+      },
+      {
+        "label": "D",
+        "text": "Add a version annotation next to the image name"
+      }
+    ],
+    "explanation": "A digest is a hash of the content and cannot change. A tag can be moved to different content, and `Always` then pulls the new one. `Never` uses whatever is on the node and guarantees no integrity."
+  },
+  {
+    "number": 14,
+    "domain": "Supply Chain Security",
+    "prompt": "You want to allow images only from a trusted registry, validated with CEL inside the API server without an external webhook. What do you use?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Default values in a LimitRange"
+      },
+      {
+        "label": "B",
+        "text": "The resourceNames of an RBAC ClusterRole"
+      },
+      {
+        "label": "C",
+        "text": "A ValidatingAdmissionPolicy and its binding"
+      },
+      {
+        "label": "D",
+        "text": "Egress rules in a NetworkPolicy that names the registry host"
+      }
+    ],
+    "explanation": "`ValidatingAdmissionPolicy` validates objects with CEL expressions and a `ValidatingAdmissionPolicyBinding` sets the scope. NetworkPolicy handles Pod traffic, LimitRange resources and RBAC API permissions, none of which inspects image names."
+  },
+  {
+    "number": 15,
+    "domain": "Supply Chain Security",
+    "prompt": "With the ImagePolicyWebhook admission plugin, how do you reject images when the webhook backend is unreachable?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`defaultAllow: false`"
+      },
+      {
+        "label": "B",
+        "text": "`defaultAllow: true`"
+      },
+      {
+        "label": "C",
+        "text": "`failurePolicy: Ignore`"
+      },
+      {
+        "label": "D",
+        "text": "`imagePullPolicy: Never`"
+      }
+    ],
+    "explanation": "In the `ImagePolicyWebhook` configuration `defaultAllow: false` denies when the backend call fails (fail closed). Enable the plugin with `--enable-admission-plugins` and point to its file with `--admission-control-config-file`. `failurePolicy` belongs to admission webhook objects."
+  },
+  {
+    "number": 16,
+    "domain": "Supply Chain Security",
+    "prompt": "Which artifact documents the packages and components inside an image for supply chain tracking?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A PDB (Pod disruption budget)"
+      },
+      {
+        "label": "B",
+        "text": "A CSR (certificate signing request)"
+      },
+      {
+        "label": "C",
+        "text": "A CRD (custom resource definition)"
+      },
+      {
+        "label": "D",
+        "text": "An SBOM (software bill of materials)"
+      }
+    ],
+    "explanation": "An SBOM lists the packages, versions and licenses in a piece of software, so affected images can be found quickly when a new vulnerability appears. SPDX and CycloneDX are common formats, and tools such as the Kubernetes SIG `bom` generate them."
+  },
+  {
+    "number": 17,
+    "domain": "Supply Chain Security",
+    "prompt": "Which command verifies a signed container image with a public key?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`cosign sign --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl inspect --verify cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "C",
+        "text": "`trivy verify --key cosign.pub registry.example/app:1.0`"
+      },
+      {
+        "label": "D",
+        "text": "`cosign verify --key cosign.pub registry.example/app:1.0`"
+      }
+    ],
+    "explanation": "`cosign verify --key` checks the image signature against the public key. `sign` signs with a private key, Trivy scans for vulnerabilities and misconfiguration, and `crictl inspect` cannot verify signatures. Enforce it at admission to block unsigned images."
+  },
+  {
+    "number": 18,
+    "domain": "Supply Chain Security",
+    "prompt": "Which base image choice best reduces the attack surface?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "An image that also runs an SSH server"
+      },
+      {
+        "label": "B",
+        "text": "A distroless image without a shell or package manager"
+      },
+      {
+        "label": "C",
+        "text": "A full distribution image preloaded with every common debugging tool"
+      },
+      {
+        "label": "D",
+        "text": "A general purpose OS image tagged `latest`"
+      }
+    ],
+    "explanation": "Minimal images such as distroless carry only what is needed to run, so there are fewer vulnerable packages and no tools for an intruder. Debug with ephemeral containers via `kubectl debug`. Extra tools, SSH servers and floating tags all add risk."
+  },
+  {
+    "number": 19,
+    "domain": "Supply Chain Security",
+    "prompt": "How do you keep a secret token used during a Dockerfile build out of the image layers?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`COPY` the token file and delete it in a later `RUN`"
+      },
+      {
+        "label": "B",
+        "text": "Use `RUN --mount=type=secret` with BuildKit"
+      },
+      {
+        "label": "C",
+        "text": "Set the token with `ENV` and `unset` it again in the last `RUN`"
+      },
+      {
+        "label": "D",
+        "text": "Pass it with `ARG` and keep the tag private"
+      }
+    ],
+    "explanation": "A secret mount exposes the file only during that `RUN` and never stores it in a layer. `ENV` and `ARG` values can show up in image metadata or history, and deleting a file later leaves it in the earlier layer."
+  },
+  {
+    "number": 20,
+    "domain": "Supply Chain Security",
+    "prompt": "What does `kubesec scan pod.yaml` give you?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A score and advice on the security settings"
+      },
+      {
+        "label": "B",
+        "text": "A CVE list for the OS packages of the image"
+      },
+      {
+        "label": "C",
+        "text": "CIS benchmark results for the cluster nodes"
+      },
+      {
+        "label": "D",
+        "text": "A system call record of the running container"
+      }
+    ],
+    "explanation": "KubeSec statically analyzes the manifest and reports risky and recommended settings with a score. Image CVEs come from scanners such as Trivy, system call monitoring from Falco and node CIS checks from kube-bench."
+  },
+  {
+    "number": 21,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which tool detects suspicious behavior, such as a shell starting in a container, in real time from system calls?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "kube-bench"
+      },
+      {
+        "label": "B",
+        "text": "KubeLinter"
+      },
+      {
+        "label": "C",
+        "text": "Trivy"
+      },
+      {
+        "label": "D",
+        "text": "Falco"
+      }
+    ],
+    "explanation": "Falco matches kernel events against rules and alerts on things like a shell in a container or access to sensitive files. kube-bench audits CIS settings, Trivy scans for vulnerabilities and KubeLinter checks manifests before deployment."
+  },
+  {
+    "number": 22,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which file do you use to add or override Falco rules without editing the shipped defaults?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/falco/falco_rules.yaml`"
+      },
+      {
+        "label": "B",
+        "text": "`/etc/kubernetes/audit/policy.yaml`"
+      },
+      {
+        "label": "C",
+        "text": "`/var/log/falco/rules.log`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/falco/falco_rules.local.yaml`"
+      }
+    ],
+    "explanation": "`falco_rules.local.yaml` holds custom rules and overrides and survives upgrades, while `falco_rules.yaml` holds the defaults and may be overwritten. The others are a log path and a Kubernetes audit policy."
+  },
+  {
+    "number": 23,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "In an audit policy, which level records who accessed Secrets without writing the request and response bodies?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`Metadata`"
+      },
+      {
+        "label": "B",
+        "text": "`Request`"
+      },
+      {
+        "label": "C",
+        "text": "`None`"
+      },
+      {
+        "label": "D",
+        "text": "`RequestResponse`"
+      }
+    ],
+    "explanation": "`Metadata` logs only the user, time, resource and verb. `Request` adds the request body and `RequestResponse` the response body, which would leak Secret values into the log. `None` records nothing."
+  },
+  {
+    "number": 24,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "In the `rules` list of an audit policy, what applies when several rules match one request?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The level of the first matching rule"
+      },
+      {
+        "label": "B",
+        "text": "The level of the last matching rule"
+      },
+      {
+        "label": "C",
+        "text": "The most verbose level among the matches"
+      },
+      {
+        "label": "D",
+        "text": "Every matching rule writes its own entry"
+      }
+    ],
+    "explanation": "Rules are evaluated top to bottom and the first match alone sets the level. Put specific rules, for example for Secrets, before the catch-all, or the intended rule never takes effect."
+  },
+  {
+    "number": 25,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "After adding `--audit-policy-file` and `--audit-log-path` to the kubeadm API server, it does not come up. What should you check first?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The kubelet version on the worker nodes"
+      },
+      {
+        "label": "B",
+        "text": "The `volumes` and `volumeMounts` for the policy and log paths"
+      },
+      {
+        "label": "C",
+        "text": "The proxy mode configured in the kube-proxy ConfigMap of the cluster"
+      },
+      {
+        "label": "D",
+        "text": "The CoreDNS Corefile configuration"
+      }
+    ],
+    "explanation": "The API server runs in a container, so the host policy file and log directory must be mounted through `hostPath`. Without the mounts it cannot find the file and fails to start. Read the error with `crictl logs` or under `/var/log/pods`."
+  },
+  {
+    "number": 26,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "You find a Pod that appears compromised. Which first action contains it while preserving evidence?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Block its traffic with a NetworkPolicy"
+      },
+      {
+        "label": "B",
+        "text": "Delete the Pod at once with `--force`"
+      },
+      {
+        "label": "C",
+        "text": "Delete the whole namespace"
+      },
+      {
+        "label": "D",
+        "text": "Redeploy the workload with the `latest` image tag"
+      }
+    ],
+    "explanation": "Isolating traffic with a label and NetworkPolicy leaves processes and the filesystem available for investigation. Deleting or redeploying destroys evidence and may just repeat the problem. Cordon the node if needed."
+  },
+  {
+    "number": 27,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which settings strengthen container immutability at runtime?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`readOnlyRootFilesystem: true` and `privileged: false`"
+      },
+      {
+        "label": "B",
+        "text": "`privileged: true` with the host root mounted through `hostPath`"
+      },
+      {
+        "label": "C",
+        "text": "`imagePullPolicy: Always` and `hostPID: true`"
+      },
+      {
+        "label": "D",
+        "text": "`stdin: true` and `tty: true`"
+      }
+    ],
+    "explanation": "A read-only root filesystem without privileges makes runtime tampering and host access difficult. Privileged mode, hostPath and hostPID widen the blast radius, and `stdin` and `tty` are only I/O settings."
+  },
+  {
+    "number": 28,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "On a node, which commands find a suspicious container ID and then show its details such as image and PID?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`etcdctl get` → `etcdctl del`"
+      },
+      {
+        "label": "B",
+        "text": "`crictl images` → `crictl rmi <id>`"
+      },
+      {
+        "label": "C",
+        "text": "`kubeadm token list` → `kubeadm reset`"
+      },
+      {
+        "label": "D",
+        "text": "`crictl ps` → `crictl inspect <id>`"
+      }
+    ],
+    "explanation": "`crictl ps` lists container IDs on the node and `crictl inspect` shows image, mounts and process ID; with the PID you can examine `/proc/<pid>`. The other sequences delete or reset things and destroy evidence."
+  },
+  {
+    "number": 29,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "Which part of a Falco rule defines what information is written, and in what format, when the `condition` matches?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`priority`"
+      },
+      {
+        "label": "B",
+        "text": "`desc`"
+      },
+      {
+        "label": "C",
+        "text": "`output`"
+      },
+      {
+        "label": "D",
+        "text": "`tags`"
+      }
+    ],
+    "explanation": "`output` is a message template combining fields such as `%proc.cmdline` and `%container.name`. `desc` describes the rule, `priority` sets severity and `tags` classify it. Being comfortable editing the output fields is useful."
+  },
+  {
+    "number": 30,
+    "domain": "Monitoring, Logging and Runtime Security",
+    "prompt": "You investigate how an attacker moved from a Pod to the node. Which Pod setting is the biggest warning sign?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "A non-root container sharing an `emptyDir` volume with its sidecar"
+      },
+      {
+        "label": "B",
+        "text": "A privileged container mounting `/` through `hostPath`"
+      },
+      {
+        "label": "C",
+        "text": "A Deployment with a readiness probe"
+      },
+      {
+        "label": "D",
+        "text": "A container with a low CPU limit"
+      }
+    ],
+    "explanation": "A privileged container with the host root mounted can read node files and credentials and effectively owns the node. Even the `baseline` Pod Security level blocks privileged mode and hostPath. The other settings are not escape paths."
+  },
+  {
+    "number": 31,
+    "domain": "Cluster Setup",
+    "prompt": "What is the essence of a NetworkPolicy that denies all ingress and egress by default for every Pod in a namespace?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Select all Pods and add an empty `- {}` rule for both directions"
+      },
+      {
+        "label": "B",
+        "text": "Set an `action: Drop` field"
+      },
+      {
+        "label": "C",
+        "text": "An empty `podSelector`, both `policyTypes` and no rules"
+      },
+      {
+        "label": "D",
+        "text": "Set `Deny` in `policyTypes`"
+      }
+    ],
+    "explanation": "An empty `podSelector` selects all Pods; listing `Ingress` and `Egress` with no allow rules blocks everything. A `- {}` rule does the opposite and allows all. NetworkPolicy has no `Deny` type or `action` field."
+  },
+  {
+    "number": 32,
+    "domain": "Cluster Setup",
+    "prompt": "How do you block Pod traffic to the cloud metadata address `169.254.169.254` while allowing other egress?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Put `169.254.169.254/32` as the `cidr` of an ingress rule `ipBlock`"
+      },
+      {
+        "label": "B",
+        "text": "Exclude a metadata label from the Service selector"
+      },
+      {
+        "label": "C",
+        "text": "Put `169.254.169.254/32` in an egress `ipBlock` `cidr`"
+      },
+      {
+        "label": "D",
+        "text": "List `169.254.169.254/32` under `except` of an egress `ipBlock`"
+      }
+    ],
+    "explanation": "NetworkPolicy is an allow list, so allow `cidr: 0.0.0.0/0` and carve the metadata address out with `except`. Putting it in `cidr` would allow only that address, and ingress rules do not stop requests the Pod sends."
+  },
+  {
+    "number": 33,
+    "domain": "Cluster Setup",
+    "prompt": "Which tool checks node configuration against the CIS Kubernetes Benchmark?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Falco"
+      },
+      {
+        "label": "B",
+        "text": "kube-proxy"
+      },
+      {
+        "label": "C",
+        "text": "kubesec"
+      },
+      {
+        "label": "D",
+        "text": "kube-bench"
+      }
+    ],
+    "explanation": "kube-bench compares control plane and node config files, process flags and permissions with the CIS benchmark and reports PASS or FAIL with remediation. kubesec analyzes manifests, Falco detects runtime behavior and kube-proxy handles Services."
+  },
+  {
+    "number": 34,
+    "domain": "Cluster Setup",
+    "prompt": "Which kubelet configuration setting rejects unauthenticated requests?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`authorization.mode: AlwaysAllow` with `readOnlyPort: 0`"
+      },
+      {
+        "label": "B",
+        "text": "`serverTLSBootstrap: false`"
+      },
+      {
+        "label": "C",
+        "text": "`authentication.anonymous.enabled: false`"
+      },
+      {
+        "label": "D",
+        "text": "`readOnlyPort: 10255`"
+      }
+    ],
+    "explanation": "`authentication.anonymous.enabled: false` rejects anonymous requests. Use authorization mode `Webhook`; `AlwaysAllow` is dangerous, and the read-only port exposes data without authentication so keep it at 0. Restart the kubelet after changes."
+  },
+  {
+    "number": 35,
+    "domain": "Cluster Setup",
+    "prompt": "How do you verify that a downloaded `kubectl` binary has not been tampered with?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Run `chmod +x` and see that it executes"
+      },
+      {
+        "label": "B",
+        "text": "Check the file size and modification time"
+      },
+      {
+        "label": "C",
+        "text": "Compare it with the official `.sha256` checksum"
+      },
+      {
+        "label": "D",
+        "text": "Check the output of `kubectl version --client`"
+      }
+    ],
+    "explanation": "Comparing with the checksum from the official release, for example with `sha256sum --check`, reveals any change. Version strings, size, timestamps and successful execution can all be faked by a tampered binary."
+  },
+  {
+    "number": 36,
+    "domain": "Cluster Setup",
+    "prompt": "To serve HTTPS on Ingress `web`, what does `spec.tls` need?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "The `hosts` and the `secretName` of a TLS Secret"
+      },
+      {
+        "label": "B",
+        "text": "The PEM certificate and private key written inline"
+      },
+      {
+        "label": "C",
+        "text": "The `hosts` and the name of a ConfigMap that holds the certificate and key"
+      },
+      {
+        "label": "D",
+        "text": "A backend Service of `type: NodePort`"
+      }
+    ],
+    "explanation": "`spec.tls[]` lists the hosts and the name of a TLS Secret in the same namespace, holding `tls.crt` and `tls.key`, created with `kubectl create secret tls`. There are no fields for inline certificates or ConfigMaps."
+  },
+  {
+    "number": 37,
+    "domain": "Cluster Setup",
+    "prompt": "kube-bench reports FAIL for the ownership of the etcd data directory. What is the usual remediation?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`chown nobody:nogroup /var/lib/etcd`"
+      },
+      {
+        "label": "B",
+        "text": "`rm -rf /var/lib/etcd`"
+      },
+      {
+        "label": "C",
+        "text": "`chown etcd:etcd /var/lib/etcd`"
+      },
+      {
+        "label": "D",
+        "text": "`chmod 777 /var/lib/etcd`"
+      }
+    ],
+    "explanation": "The CIS benchmark recommends `etcd:etcd` ownership and permissions of 700 or stricter for the etcd data directory. Opening permissions exposes cluster data and deleting the directory destroys cluster state. Re-run kube-bench afterwards."
+  },
+  {
+    "number": 38,
+    "domain": "Cluster Setup",
+    "prompt": "With default deny in place, how do you let only `app=frontend` Pods reach port 8080 of `app=api` Pods? (Egress is not restricted.)",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Select `frontend`; ingress `from` api on port 8080"
+      },
+      {
+        "label": "B",
+        "text": "Select `api`; ingress `from` frontend on port 8080"
+      },
+      {
+        "label": "C",
+        "text": "Run both sets of Pods with the same ServiceAccount"
+      },
+      {
+        "label": "D",
+        "text": "Select `api`; egress `to` frontend on port 8080"
+      }
+    ],
+    "explanation": "Select the receiving Pods with `podSelector` and list the allowed peer and `ports` in the ingress rule. Reversing the direction writes a rule for the wrong Pods. A ServiceAccount is an API identity and plays no part in NetworkPolicy."
+  },
+  {
+    "number": 39,
+    "domain": "Cluster Hardening",
+    "prompt": "Which RBAC rule most seriously violates least privilege?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`resources: [\"configmaps\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "B",
+        "text": "`resources: [\"pods/log\"]`, `verbs: [\"get\"]`"
+      },
+      {
+        "label": "C",
+        "text": "`resources: [\"*\"]`, `verbs: [\"*\"]`"
+      },
+      {
+        "label": "D",
+        "text": "`resources: [\"pods\"]`, `verbs: [\"get\",\"list\"]`"
+      }
+    ],
+    "explanation": "Wildcards grant every verb on every resource, including ones added later. List only what is needed, and be especially careful with `escalate`, `bind`, `impersonate` and access to Secrets, which can lead to privilege escalation."
+  },
+  {
+    "number": 40,
+    "domain": "Cluster Hardening",
+    "prompt": "Which API server flag disables anonymous requests?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`--insecure-port=0`"
+      },
+      {
+        "label": "B",
+        "text": "`--authorization-mode=AlwaysAllow`"
+      },
+      {
+        "label": "C",
+        "text": "`--enable-anonymous=false`"
+      },
+      {
+        "label": "D",
+        "text": "`--anonymous-auth=false`"
+      }
+    ],
+    "explanation": "`--anonymous-auth=false` stops unauthenticated requests from being treated as an anonymous user; check that health probes do not depend on it. `AlwaysAllow` permits everything, and the other two flags do not exist today."
+  },
+  {
+    "number": 41,
+    "domain": "Cluster Hardening",
+    "prompt": "Which admission plugin limits a kubelet to modifying only its own Node object and the Pods bound to it?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`AlwaysPullImages`"
+      },
+      {
+        "label": "B",
+        "text": "`LimitRanger`"
+      },
+      {
+        "label": "C",
+        "text": "`NodeRestriction`"
+      },
+      {
+        "label": "D",
+        "text": "`NamespaceLifecycle`"
+      }
+    ],
+    "explanation": "`NodeRestriction` stops kubelet credentials from changing objects of other nodes or their Pods, usually together with `--authorization-mode=Node,RBAC`. The others handle namespace lifecycle, resource defaults and forced image pulls."
+  },
+  {
+    "number": 42,
+    "domain": "Cluster Hardening",
+    "prompt": "How do you stop the `default` ServiceAccount token from being auto-mounted into new Pods of a namespace?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Add a ResourceQuota to the namespace"
+      },
+      {
+        "label": "B",
+        "text": "Grant `view` with a ClusterRoleBinding"
+      },
+      {
+        "label": "C",
+        "text": "Delete the `default` ServiceAccount from the namespace and leave it removed"
+      },
+      {
+        "label": "D",
+        "text": "Set `automountServiceAccountToken: false` on the ServiceAccount"
+      }
+    ],
+    "explanation": "Setting it on the ServiceAccount means new Pods using it get no token, though the Pod spec takes precedence. A deleted `default` account is recreated by a controller, and quotas or bindings do not affect mounting."
+  },
+  {
+    "number": 43,
+    "domain": "Cluster Hardening",
+    "prompt": "Which command lists everything user `dev1` is allowed to do in namespace `prod`?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`kubectl describe user dev1 -n prod`"
+      },
+      {
+        "label": "B",
+        "text": "`kubectl auth can-i --list --as=dev1 -n prod`"
+      },
+      {
+        "label": "C",
+        "text": "`kubectl get permissions --user=dev1 -n prod`"
+      },
+      {
+        "label": "D",
+        "text": "`kubectl auth list dev1 -n prod`"
+      }
+    ],
+    "explanation": "`kubectl auth can-i --list` shows what a subject may do in a namespace, and `--as` impersonates the user. There is no `auth list` or `permissions` resource, and Kubernetes has no User object to describe."
+  },
+  {
+    "number": 44,
+    "domain": "Cluster Hardening",
+    "prompt": "Which is the most appropriate way to restrict network access to the API server?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Additionally expose the API server to clients through a NodePort Service"
+      },
+      {
+        "label": "B",
+        "text": "Set `--anonymous-auth=true`"
+      },
+      {
+        "label": "C",
+        "text": "Limit sources for port 6443 with a firewall or security group"
+      },
+      {
+        "label": "D",
+        "text": "Give everyone `cluster-admin` and audit them"
+      }
+    ],
+    "explanation": "Restrict the API server port (6443 by default) to the management network, nodes and other required sources. Extra exposure, anonymous access and excessive rights all widen the attack surface. Keep authentication and authorization as well."
+  },
+  {
+    "number": 45,
+    "domain": "Cluster Hardening",
+    "prompt": "A CVE is published for Kubernetes. What is the right response from a hardening point of view?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "Upgrade to the fixed patch release following the supported procedure"
+      },
+      {
+        "label": "B",
+        "text": "Delete every NetworkPolicy in the cluster and then apply each one again"
+      },
+      {
+        "label": "C",
+        "text": "Delete the API server logs"
+      },
+      {
+        "label": "D",
+        "text": "Restore an older etcd snapshot"
+      }
+    ],
+    "explanation": "A vulnerability is closed by moving to a patch release containing the fix. With kubeadm you upgrade the control plane with `kubeadm upgrade` and then the nodes. Re-applying policies or restoring snapshots leaves the vulnerable binaries in place."
+  },
+  {
+    "number": 46,
+    "domain": "System Hardening",
+    "prompt": "Which command shows the listening TCP ports on a node together with their processes?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`ss -a --routes`"
+      },
+      {
+        "label": "B",
+        "text": "`ss -tlnp`"
+      },
+      {
+        "label": "C",
+        "text": "`lsmod -t`"
+      },
+      {
+        "label": "D",
+        "text": "`ps -aux --ports`"
+      }
+    ],
+    "explanation": "`ss -tlnp` lists listening TCP sockets with port numbers and processes, so you can find unnecessary ones and stop the services. `lsmod` lists kernel modules, and the other two forms do not produce a port list."
+  },
+  {
+    "number": 47,
+    "domain": "System Hardening",
+    "prompt": "How do you stop the unneeded service `snapd` on a node now and keep it from starting after reboot?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`systemctl disable --now snapd`"
+      },
+      {
+        "label": "B",
+        "text": "`systemctl reload snapd`"
+      },
+      {
+        "label": "C",
+        "text": "`systemctl daemon-reload snapd`"
+      },
+      {
+        "label": "D",
+        "text": "`systemctl stop snapd`"
+      }
+    ],
+    "explanation": "`disable --now` removes the boot-time start and stops the service immediately. `stop` alone lets it return after reboot, and `reload` and `daemon-reload` only re-read configuration. Disable any activating socket as well."
+  },
+  {
+    "number": 48,
+    "domain": "System Hardening",
+    "prompt": "Which setting applies the container runtime default seccomp profile to a Pod?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile.type: Unconfined` only"
+      },
+      {
+        "label": "B",
+        "text": "`seccompProfile.type: RuntimeDefault`"
+      },
+      {
+        "label": "C",
+        "text": "`procMount: Unmasked`"
+      },
+      {
+        "label": "D",
+        "text": "`seccompProfile.type: Unconfined`"
+      }
+    ],
+    "explanation": "`securityContext.seccompProfile.type: RuntimeDefault` applies the runtime default system call filter. `Unconfined` disables it and `Unmasked` removes `/proc` masking, which loosens security. Use `Localhost` for custom profiles."
+  },
+  {
+    "number": 49,
+    "domain": "System Hardening",
+    "prompt": "For a `Localhost` seccomp profile, what is the `localhostProfile` path relative to by default?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`/etc/kubernetes/manifests`"
+      },
+      {
+        "label": "B",
+        "text": "`/var/lib/kubelet/seccomp`"
+      },
+      {
+        "label": "C",
+        "text": "`/opt/cni/seccomp`"
+      },
+      {
+        "label": "D",
+        "text": "`/etc/apparmor.d`"
+      }
+    ],
+    "explanation": "`localhostProfile` is relative to the `seccomp` directory under the kubelet root, by default `/var/lib/kubelet/seccomp`, and the file must exist on the node where the Pod runs. `/etc/apparmor.d` is for AppArmor profiles."
+  },
+  {
+    "number": 50,
+    "domain": "System Hardening",
+    "prompt": "You loaded AppArmor profile `k8s-deny-write` on the node. Which setting correctly applies it to a container?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "`appArmorProfile` with `type: Localhost` and `localhostProfile`"
+      },
+      {
+        "label": "B",
+        "text": "The profile name as `localhostProfile` under the `seccompProfile` field"
+      },
+      {
+        "label": "C",
+        "text": "`appArmorProfile` with only `type: RuntimeDefault`"
+      },
+      {
+        "label": "D",
+        "text": "The Pod label `apparmor=k8s-deny-write`"
+      }
+    ],
+    "explanation": "Set `securityContext.appArmorProfile` to `type: Localhost` with `localhostProfile: k8s-deny-write`; the profile must already be loaded on the node, for example with `apparmor_parser`. `RuntimeDefault` is the runtime profile and labels apply nothing."
+  }
+]

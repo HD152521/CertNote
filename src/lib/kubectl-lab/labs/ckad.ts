@@ -1,0 +1,168 @@
+// CKAD 랩 3개: 설정 주입, Job·CronJob, Pod 노출.
+import { endpoints } from '../commands/get';
+import { find, ran, type KubeLab } from './shared';
+
+export const CKAD_LABS: KubeLab[] = [
+  {
+    id: 'k8s-ckad-config',
+    cert: 'CKAD',
+    code: 'LAB K4',
+    service: 'CKAD · Configuration',
+    title: 'CKAD · ConfigMap, Secret, 환경 변수',
+    source: 'CKAD Week 3 · Day 1',
+    steps: [
+      {
+        id: 'ns',
+        title: '작업용 네임스페이스 만들기',
+        task: 'dev 네임스페이스를 만드세요.',
+        hint: 'kubectl create namespace',
+        answer: 'kubectl create namespace dev',
+        takeaway: '시험 문제는 대부분 네임스페이스를 지정해요. 이후 명령마다 -n 을 붙이는 걸 잊지 마세요.',
+        isDone: ({ state }) => Boolean(find(state, 'Namespace', 'dev')),
+      },
+      {
+        id: 'configmap',
+        title: 'ConfigMap 만들기',
+        task: 'dev 에 app-config ConfigMap 을 만들고 APP_MODE=prod 를 넣으세요.',
+        hint: '--from-literal=키=값',
+        answer: 'kubectl create configmap app-config --from-literal=APP_MODE=prod -n dev',
+        takeaway: '파일로 넣을 때는 --from-file, env 파일 형식이면 --from-env-file 을 써요. 이 연습장은 --from-literal 만 흉내 내요.',
+        isDone: ({ state }) => find(state, 'ConfigMap', 'app-config', 'dev')?.data?.APP_MODE === 'prod',
+      },
+      {
+        id: 'secret',
+        title: 'Secret 만들기',
+        task: 'dev 에 db-secret 이라는 generic Secret 을 만들고 DB_PASSWORD 키를 넣으세요(값은 연습용 아무 문자열).',
+        hint: 'kubectl create secret generic <이름> --from-literal=...',
+        answer: 'kubectl create secret generic db-secret --from-literal=DB_PASSWORD=practice-only -n dev',
+        takeaway: 'Secret 의 값은 base64 로 저장될 뿐 암호화가 아니에요. 읽을 권한이 있으면 바로 되돌릴 수 있어요.',
+        isDone: ({ state }) => Boolean(find(state, 'Secret', 'db-secret', 'dev')?.data?.DB_PASSWORD),
+      },
+      {
+        id: 'run',
+        title: '환경 변수를 가진 Pod 실행',
+        task: 'dev 에 nginx:1.27 이미지의 web Pod 를 만드세요. 환경 변수 APP_MODE=prod, 라벨 tier=frontend 를 줍니다.',
+        hint: 'kubectl run 에 --env 와 --labels 를 써요.',
+        answer: 'kubectl run web --image=nginx:1.27 --env=APP_MODE=prod --labels=tier=frontend -n dev',
+        takeaway: 'ConfigMap 전체를 주입하려면 envFrom 이 필요해요. run 으로는 안 되니 --dry-run=client -o yaml 로 뼈대를 뽑아 envFrom 을 더하는 게 시험의 정석이에요.',
+        isDone: ({ state }) => {
+          const pod = find(state, 'Pod', 'web', 'dev');
+          return pod?.status === 'Running' && pod.labels.tier === 'frontend' && pod.containers?.[0].env?.APP_MODE === 'prod';
+        },
+      },
+      {
+        id: 'inspect',
+        title: '저장된 값 확인',
+        task: 'db-secret 을 YAML 로 출력해 값이 어떻게 저장돼 있는지 보세요.',
+        hint: 'get 에 -o yaml',
+        answer: 'kubectl get secret db-secret -n dev -o yaml',
+        takeaway: 'data 아래 값은 base64 예요. 시험장에서는 jsonpath 로 값만 뽑아 base64 -d 로 푸는 흐름이 자주 쓰여요.',
+        isDone: ({ record }) => ran(record, 'get') && record.kind === 'Secret' && record.flags.output?.[0] === 'yaml',
+      },
+    ],
+  },
+  {
+    id: 'k8s-ckad-jobs',
+    cert: 'CKAD',
+    code: 'LAB K5',
+    service: 'CKAD · Design and Build',
+    title: 'CKAD · Job 과 CronJob',
+    source: 'CKAD Week 1 · Day 2',
+    steps: [
+      {
+        id: 'job',
+        title: '한 번 실행하는 Job',
+        task: "busybox 이미지로 hello Job 을 만들고, 컨테이너에서 echo hello-ckad 를 실행하게 하세요.",
+        hint: '명령은 -- 뒤에 적어요.',
+        answer: 'kubectl create job hello --image=busybox -- echo hello-ckad',
+        takeaway: '-- 뒤는 컨테이너에서 실행할 명령이에요. kubectl 의 옵션은 반드시 -- 앞에 써야 해요.',
+        isDone: ({ state }) => Boolean(find(state, 'Job', 'hello', 'default')?.template?.containers[0].command?.join(' ').includes('hello-ckad')),
+      },
+      {
+        id: 'logs',
+        title: '결과 읽기',
+        task: 'hello Job 의 로그를 출력하세요.',
+        hint: 'kubectl logs job/<이름>',
+        answer: 'kubectl logs job/hello',
+        takeaway: 'job/이름 으로 logs 를 부르면 그 Job 의 Pod 를 알아서 골라 줘요. Pod 이름을 찾을 필요가 없어요.',
+        isDone: ({ record, result }) => ran(record, 'logs') && result.stdout.includes('hello-ckad'),
+      },
+      {
+        id: 'cronjob',
+        title: '5분마다 도는 CronJob',
+        task: 'report CronJob 을 만드세요. busybox 이미지, 스케줄은 */5 * * * *, 명령은 date 입니다.',
+        hint: '--schedule 값은 따옴표로 감싸야 해요.',
+        answer: 'kubectl create cronjob report --image=busybox --schedule="*/5 * * * *" -- date',
+        takeaway: '동시 실행 제어(concurrencyPolicy)나 successfulJobsHistoryLimit 는 YAML 로 고쳐야 해요. 뼈대는 --dry-run=client -o yaml 로 뽑으세요.',
+        isDone: ({ state }) => find(state, 'CronJob', 'report', 'default')?.schedule === '*/5 * * * *',
+      },
+      {
+        id: 'trigger',
+        title: '지금 바로 한 번 실행',
+        task: '다음 스케줄을 기다리지 말고, report CronJob 으로부터 report-now Job 을 만드세요.',
+        hint: 'create job 에 --from=cronjob/<이름>',
+        answer: 'kubectl create job report-now --from=cronjob/report',
+        takeaway: 'CronJob 을 시험할 때 쓰는 표준 방법이에요. 템플릿이 그대로 복사돼요.',
+        isDone: ({ state }) => Boolean(find(state, 'Job', 'report-now', 'default')),
+      },
+    ],
+  },
+  {
+    id: 'k8s-ckad-expose',
+    cert: 'CKAD',
+    code: 'LAB K6',
+    service: 'CKAD · Services',
+    title: 'CKAD · Pod 만들고 NodePort 로 노출하기',
+    source: 'CKAD Week 4 · Day 1',
+    steps: [
+      {
+        id: 'dryrun',
+        title: 'YAML 뼈대만 뽑기',
+        task: 'web Pod(nginx:1.27, 컨테이너 포트 80)를 만들지 말고 YAML 로만 출력하세요.',
+        hint: '--dry-run=client -o yaml',
+        answer: 'kubectl run web --image=nginx:1.27 --port=80 --dry-run=client -o yaml',
+        takeaway: '시험에서 가장 많이 쓰는 조합이에요. 파일로 저장해 고친 뒤 apply 하면 오타가 크게 줄어요.',
+        isDone: ({ record }) => ran(record, 'run') && record.flags['dry-run'] !== undefined && record.flags.output?.[0] === 'yaml',
+      },
+      {
+        id: 'run',
+        title: '실제로 만들기',
+        task: '같은 설정으로 web Pod 를 실제로 만드세요.',
+        hint: '앞 명령에서 --dry-run 과 -o 를 빼면 돼요.',
+        answer: 'kubectl run web --image=nginx:1.27 --port=80',
+        takeaway: 'run 은 Pod 하나를 만들어요. 복제본이 필요하면 create deployment 를 쓰세요.',
+        isDone: ({ state }) => find(state, 'Pod', 'web', 'default')?.status === 'Running',
+      },
+      {
+        id: 'expose',
+        title: 'NodePort Service 만들기',
+        task: 'web Pod 를 web-svc 라는 이름의 NodePort Service(80 포트)로 노출하세요.',
+        hint: 'kubectl expose pod web --name=... --type=NodePort --port=80',
+        answer: 'kubectl expose pod web --name=web-svc --type=NodePort --port=80',
+        takeaway: 'Pod 를 expose 하면 그 Pod 의 라벨이 selector 가 돼요. run 이 붙인 run=web 라벨이 여기서 쓰여요.',
+        isDone: ({ state }) => {
+          const svc = find(state, 'Service', 'web-svc', 'default');
+          return svc?.serviceType === 'NodePort' && endpoints(svc, state.resources).length === 1;
+        },
+      },
+      {
+        id: 'label',
+        title: '라벨 붙이기',
+        task: 'web Pod 에 tier=frontend 라벨을 붙이세요.',
+        hint: 'kubectl label pod <이름> 키=값',
+        answer: 'kubectl label pod web tier=frontend',
+        takeaway: '이미 있는 키의 값을 바꾸려면 --overwrite 가 필요하고, 키 뒤에 - 를 붙이면 지워져요.',
+        isDone: ({ state }) => find(state, 'Pod', 'web', 'default')?.labels.tier === 'frontend',
+      },
+      {
+        id: 'select',
+        title: '라벨로 골라 보기',
+        task: 'tier=frontend 라벨을 가진 Pod 만 조회하세요.',
+        hint: '-l 키=값',
+        answer: 'kubectl get pods -l tier=frontend --show-labels',
+        takeaway: 'Service, NetworkPolicy, Deployment 가 모두 라벨 selector 로 대상을 골라요. 조회할 때 -l 로 미리 맞는지 확인하세요.',
+        isDone: ({ record }) => ran(record, 'get') && record.kind === 'Pod' && Boolean(record.flags.selector?.[0]?.includes('tier')),
+      },
+    ],
+  },
+];

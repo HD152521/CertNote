@@ -112,6 +112,12 @@ export default async function CategoryHubPage({ params }: PageProps) {
     ? {
         developer: 'SQL 개발자(SQLD) — 데이터 모델링과 SQL 기본·활용. 예제 SQL 을 실습장에서 바로 실행해 볼 수 있습니다.',
       }
+    : section === 'kubernetes'
+    ? {
+        ckad: '애플리케이션 개발자 대상 — 실제 클러스터에서 푸는 2시간 실기 시험입니다.',
+        cka: '클러스터 관리자 대상 — 설치·운영·문제 해결을 다루는 2시간 실기 시험입니다.',
+        cks: '보안 심화 — CKA 를 먼저 합격해야 응시할 수 있습니다.',
+      }
     : section === 'claude'
     ? {
         foundational: '여기서 시작 — Claude·에이전트 기본 개념부터 Claude Code까지.',

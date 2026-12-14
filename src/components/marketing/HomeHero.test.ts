@@ -44,7 +44,7 @@ describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
 
   it('자격증 링크가 서버 HTML 에 14개 이상 <a href> 로 있고 두 언어의 수가 같다', async () => {
     const [ko, en] = await Promise.all([renderShared('ko'), renderShared('en')]);
-    const koCerts = hrefs(ko).filter((h) => /^\/(aws|linux|data|claude)\/[^/]+$/.test(h));
+    const koCerts = hrefs(ko).filter((h) => /^\/(aws|linux|data|claude|kubernetes)\/[^/]+$/.test(h));
     const enCerts = hrefs(en).filter((h) => /^\/en\/[^/]+$/.test(h));
     expect(new Set(koCerts).size).toBeGreaterThanOrEqual(14);
     expect(new Set(enCerts).size).toBe(new Set(koCerts).size);

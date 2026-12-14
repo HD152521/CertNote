@@ -11,7 +11,7 @@ const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 describe('English lab catalog', () => {
   it('has the same ids, kinds and order as the Korean catalog', () => {
     expect(LAB_CATALOG_EN.map((l) => [l.id, l.kind])).toEqual(LAB_CATALOG.map((l) => [l.id, l.kind]));
-    expect(LAB_CATALOG_EN).toHaveLength(17);
+    expect(LAB_CATALOG_EN).toHaveLength(26);
     expect(LAB_GROUPS_EN.map((g) => g.kind)).toEqual(LAB_GROUPS.map((g) => g.kind));
   });
 
@@ -27,13 +27,14 @@ describe('English lab catalog', () => {
       expect(
         en.related.map((r) => r.href),
         ko.id,
-      ).toEqual(ko.related.map((r) => `/en${r.href.replace(/^\/(aws|linux|data)/, '')}`));
+      ).toEqual(ko.related.map((r) => `/en${r.href.replace(/^\/(aws|linux|data|kubernetes)/, '')}`));
     }
   });
 
   it('contains no Hangul in its source file or in any exported string', () => {
     const src = readFileSync(path.join(process.cwd(), 'src/lib/labCatalogEn.ts'), 'utf8');
     expect(HANGUL.test(src)).toBe(false);
+    expect(HANGUL.test(readFileSync(path.join(process.cwd(), 'src/lib/labCatalogKubeEn.ts'), 'utf8'))).toBe(false);
     expect(HANGUL.test(JSON.stringify([LAB_CATALOG_EN, LAB_GROUPS_EN]))).toBe(false);
   });
 

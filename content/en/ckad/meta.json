@@ -1,0 +1,13 @@
+{
+  "slug": "ckad",
+  "code": "CKAD",
+  "level": "ckad",
+  "name": "Certified Kubernetes Application Developer",
+  "weeks": 4,
+  "accent": "#326CE5",
+  "order": 17,
+  "dayCount": 20,
+  "sourceRepo": "certnote-original",
+  "syncedAt": "2026-12-14T00:00:00.000Z",
+  "section": "kubernetes"
+}
