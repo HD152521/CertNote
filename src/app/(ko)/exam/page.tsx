@@ -38,9 +38,10 @@ export default async function ExamPage({ searchParams }: ExamPageProps) {
       return { slug: c.slug, code: c.code, name: c.name, domains: Object.keys(domainCounts), domainCounts, domainLabelsEn: getDomainLabelsEn(c.slug) };
     });
 
+  // 풀이 중에는 제목·설명을 숨겨 문제에 화면을 다 쓴다(ExamRunner 가 data-exam-running 을 단다).
   return (
-    <div className="mx-auto max-w-2xl space-y-6 py-10">
-      <header className="space-y-1">
+    <div className="group/exam mx-auto max-w-2xl space-y-6 py-10 has-[[data-exam-running]]:space-y-0 has-[[data-exam-running]]:py-0">
+      <header className="space-y-1 group-has-[[data-exam-running]]/exam:hidden">
         <h1 className="text-2xl font-semibold tracking-tight">{lang === 'en' ? 'Mock Exams' : '모의고사'}</h1>
         <p className="text-sm text-fg-muted">
           {lang === 'en'

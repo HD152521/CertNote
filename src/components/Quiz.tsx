@@ -71,12 +71,12 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
   }
 
   return (
-    <div className="my-5 rounded-lg border border-border bg-bg-elevated p-4 sm:p-5">
+    <div className="my-8 border-t border-border pt-5">
       <div className="mb-2 flex items-center gap-2">
         <p className="font-mono text-[11px] uppercase tracking-wider text-fg-faint">{t.question} {question.number}</p>
         {multi && <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{t.pickN(needed)}</span>}
       </div>
-      <p id={promptId} className="font-medium leading-relaxed mb-4 text-fg"><InlineMd text={question.text} /></p>
+      <p id={promptId} className="mb-4 break-keep font-medium leading-relaxed text-fg"><InlineMd text={question.text} /></p>
       <ChoiceList choices={question.choices} multi={multi} picked={new Set(picked)}
         answer={submitted ? [...correctSet].sort().join(',') : undefined}
         onPick={toggle} labelledBy={promptId} lang={lang} />
@@ -87,8 +87,8 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
         </button>
       )}
       {submitted && (
-        <div className={cn('mt-4 rounded-md border p-3 text-sm', isCorrect ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5')}>
-          <p className="font-medium mb-1.5 text-fg">{isCorrect ? t.correct : `${t.answer}: ${question.answer}`}</p>
+        <div className="pt-5 text-sm">
+          <p className={cn('mb-1.5 text-base font-semibold', isCorrect ? 'text-success-text' : 'text-danger')}>{isCorrect ? t.correct : `${t.answer}: ${question.answer}`}</p>
           {question.explanation && (<p className="text-fg-muted whitespace-pre-wrap leading-relaxed"><InlineMd text={question.explanation} /></p>)}
           {slug && lang === 'ko' && (
             <QuizShellLink

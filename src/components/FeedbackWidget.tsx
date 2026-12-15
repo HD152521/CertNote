@@ -74,7 +74,7 @@ export function FeedbackWidget() {
           onClick={() => setOpen(true)}
           aria-label={s.feedbackOpen}
           className={cn(
-            'group fixed bottom-2 right-2 z-50 inline-flex h-11 w-11 items-center justify-center focus-visible:outline-none sm:bottom-4 sm:right-4 sm:h-auto sm:w-auto',
+            'group feedback-fab fixed bottom-2 right-2 z-50 inline-flex h-11 w-11 items-center justify-center focus-visible:outline-none sm:bottom-4 sm:right-4 sm:h-auto sm:w-auto',
             overlapsAd && 'invisible pointer-events-none',
           )}
         >

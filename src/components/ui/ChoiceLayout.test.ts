@@ -40,6 +40,21 @@ describe('보기 목록 375px 폭', () => {
   });
 });
 
+describe('보기는 상자가 아니라 선으로 나눈 줄이다', () => {
+  test('줄에는 상자 테두리가 없고 높이 56px 이상이며, 선택 표시는 글자를 밀지 않는다', () => {
+    act(() => root.render(createElement(ChoiceList, {
+      choices: [{ label: 'A', text: 'a' }, { label: 'B', text: 'b' }], multi: false, picked: new Set(['A']), onPick: () => {}, lang: 'ko',
+    })));
+    const group = host.firstElementChild as HTMLElement;
+    expect(group.className).toContain('divide-y');
+    for (const b of host.querySelectorAll('button[data-choice]')) {
+      expect(b.className).toContain('min-h-14');
+      expect(b.className).not.toMatch(/rounded|border-l-4|translate/);
+    }
+    expect(host.querySelector('button[data-choice="A"]')!.className).toContain('inset');
+  });
+});
+
 describe('Quiz 는 ChoiceList 를 쓴다', () => {
   test('단일 정답: 클릭하면 즉시 채점되어 정답/오답이 같은 표시로 나온다', () => {
     act(() => root.render(createElement(Quiz, {

@@ -7,6 +7,7 @@ import type { Language } from '@/lib/i18n-client';
 import { pick } from '@/lib/strings/dict';
 import { dashboardStrings } from '@/lib/strings/dashboard';
 import { fmt, fmtRich } from '@/lib/strings/study';
+import { Section } from '@/components/ui/Section';
 import { READINESS_TONE } from './readinessTone';
 
 interface ProgressCardProps {
@@ -25,16 +26,15 @@ export function ProgressCard({ lang, focus, readiness, others }: ProgressCardPro
   const attempted = focus?.attemptedQuestions ?? 0;
 
   return (
-    <section aria-labelledby="prog-h" className="space-y-5 rounded-2xl border border-border bg-bg-elevated p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="prog-h" className="text-[13px] font-semibold text-fg-muted">
-          {focus ? fmt(s.progressHeading, { code: focus.code }) : s.progressHeadingAll}
-        </h2>
+    <Section
+      id="prog-h"
+      title={focus ? fmt(s.progressHeading, { code: focus.code }) : s.progressHeadingAll}
+      action={
         <Link href="/dashboard/stats" className="text-[13px] text-accent underline-offset-4 hover:underline">
           {s.seeStats} →
         </Link>
-      </div>
-
+      }
+    >
       {!focus || attempted === 0 ? (
         <p className="text-sm text-fg-muted">{s.emptyProgress}</p>
       ) : (
@@ -84,7 +84,7 @@ export function ProgressCard({ lang, focus, readiness, others }: ProgressCardPro
       )}
 
       {others.length > 0 && (
-        <div className="space-y-2 border-t border-border pt-4">
+        <div className="space-y-1 border-t border-border pt-4">
           <p className="text-xs text-fg-muted">{s.othersHeading}</p>
           {others.map((c) => {
             const cov = Math.round(pct(c.attemptedQuestions, c.totalQuestions));
@@ -93,7 +93,7 @@ export function ProgressCard({ lang, focus, readiness, others }: ProgressCardPro
               <Link
                 key={c.slug}
                 href={`/${DEFAULT_CATEGORY}/${c.slug}`}
-                className="flex min-h-8 items-center gap-3 text-[13px] hover:text-fg"
+                className="flex min-h-11 items-center gap-3 text-[13px] hover:text-fg"
               >
                 <span className="w-28 shrink-0 truncate font-mono text-xs text-fg-muted">{c.code}</span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-subtle">
@@ -105,7 +105,7 @@ export function ProgressCard({ lang, focus, readiness, others }: ProgressCardPro
           })}
         </div>
       )}
-    </section>
+    </Section>
   );
 }
 

@@ -142,7 +142,7 @@ export function GoalForm({ lang, today, certs, initial }: GoalFormProps) {
       </div>
 
       <div className="flex flex-wrap items-start gap-6">
-        <div className="min-w-0 flex-[999_1_480px] space-y-4">
+        <div className="min-w-0 flex-[999_1_480px]">
           <Step n={1} title={s.step1}>
             <Select
               value={certSlug}
@@ -221,7 +221,7 @@ export function GoalForm({ lang, today, certs, initial }: GoalFormProps) {
 
         <aside
           aria-labelledby="pv-h"
-          className="min-w-0 flex-[1_1_340px] space-y-4 rounded-2xl border-2 border-accent bg-bg-elevated p-5 shadow-[0_12px_32px_-18px_var(--accent)] lg:sticky lg:top-20"
+          className="min-w-0 flex-[1_1_340px] space-y-4 rounded-2xl bg-bg-subtle p-5 lg:sticky lg:top-20"
         >
           <h2 id="pv-h" className="text-[13px] font-semibold text-accent">{s.previewHeading}</h2>
           <div className="flex items-baseline justify-between gap-2">
@@ -247,7 +247,7 @@ export function GoalForm({ lang, today, certs, initial }: GoalFormProps) {
                 {preview.readyAtExam === null ? (
                   <p className="text-xs text-fg-muted">{fmt(s.readyPending, { n: MIN_ATTEMPTS_FOR_PREDICTION - 1 })}</p>
                 ) : (
-                  <div className="h-2 overflow-hidden rounded-full bg-bg-subtle">
+                  <div className="h-2 overflow-hidden rounded-full bg-border">
                     <div
                       className={`h-full rounded-full ${preview.readyAtExam >= 65 ? 'bg-accent' : preview.readyAtExam >= 40 ? 'bg-amber-500' : 'bg-orange-500'}`}
                       style={{ width: `${preview.readyAtExam}%` }}
@@ -304,7 +304,7 @@ export function GoalForm({ lang, today, certs, initial }: GoalFormProps) {
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={`goal-step-${n}`} className="space-y-3 rounded-2xl border border-border bg-bg-elevated p-5">
+    <section aria-labelledby={`goal-step-${n}`} className="space-y-3 border-t border-border py-5">
       <h2 id={`goal-step-${n}`} className="text-sm font-semibold">
         <span className="mr-1.5 font-mono text-accent">{n}</span>
         {title}
@@ -316,7 +316,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-bg-subtle p-3">
+    <div>
       <p className="text-xs text-fg-muted">{label}</p>
       <p className="mt-0.5 text-[15px] font-semibold">{value}</p>
     </div>

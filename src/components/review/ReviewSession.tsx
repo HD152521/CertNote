@@ -162,7 +162,7 @@ export function ReviewSession() {
         <span>{idx + 1} / {cards.length}</span>
         <span className="uppercase tracking-wider">{current!.week > 0 ? `${certLabel(current!.slug)} · W${current!.week} D${current!.day}` : `${certLabel(current!.slug)} · ${s.mockExam}${current!.domain ? ` · ${current!.domain}` : ''}`}</span>
       </div>
-      <div className="rounded-lg border border-border bg-bg-elevated p-4 sm:p-5">
+      <div>
         {multi && (
           <div className="mb-2">
             <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{formatPickCount(lang, answerCount(current!.answer))}</span>
@@ -180,8 +180,8 @@ export function ReviewSession() {
         )}
         {error && <p className="mt-3 text-sm text-danger">{error}</p>}
         {isAnswered && (
-          <div className={cn('mt-4 rounded-md border p-3 text-sm', result!.correct ? 'border-success/40 bg-success/5' : 'border-danger/40 bg-danger/5')}>
-            <p className="font-medium mb-1.5 text-fg">
+          <div className="pt-5 text-sm">
+            <p className={cn('mb-1.5 text-base font-semibold', result!.correct ? 'text-success-text' : 'text-danger')}>
               {result!.correct ? s.correct : formatWrong(lang, current!.answer)}
               {result!.mastered && <span className="ml-2 text-xs text-success">{s.mastered}</span>}
             </p>
