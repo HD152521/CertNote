@@ -47,7 +47,7 @@
     },
     {
       "q": "Can I take the exam in Korean?",
-      "a": "Yes, it is offered in 4 languages in total, including Korean. You can choose your language when you register for the exam."
+      "a": "Yes, until 2026-12-31. Per AWS's official page, the Korean-language version of DOP-C02 will be retired after 2026-12-31; the exam itself continues in English, Japanese, and Simplified Chinese. Book before then if you want to take it in Korean."
     }
   ]
 }

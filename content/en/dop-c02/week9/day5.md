@@ -64,13 +64,13 @@ The way of thinking that runs through Week 9 is this. When you read a problem, f
 
 **Question 1.** You want to apply OS security patches automatically to hundreds of EC2 instances only during the early hours of Saturday, and for prod, apply them only after a validation period following the patch release. What is the most appropriate configuration?
 
-A) An operator manually runs Run Command every Saturday: the time slot can be matched, but it depends on people, so omissions and human error occur, and there is no validation period (approve-after-days) or compliance reporting
+A) An operator manually runs Run Command every Saturday early morning
 
-B) A combination of Patch Baseline (approve-after-days) + Patch Group + Maintenance Window (cron)
+B) A combination of Patch Baseline + Patch Group + Maintenance Window cron
 
-C) Call a Lambda daily to run yum update: without a managed patch workflow, you must build time-slot control, the validation period, and blast radius control all yourself
+C) Call a Lambda daily on an EventBridge schedule to run yum update
 
-D) Insert a patch script into each instance's userdata: it runs only once at first boot and cannot guarantee the Saturday early-hours window or the prod validation period
+D) Insert an OS patch script into each instance's userdata to run at boot
 
 **Answer: B**
 
@@ -96,17 +96,17 @@ Explanation: Parameter Store only stores values and has no gradual deployment or
 
 **Question 3.** You want to rotate the RDS master password every 30 days, but new and in-flight connections must not fail even at the moment of rotation. There are many new connections per second. What is the most appropriate choice?
 
-A) Single User Rotation: because it replaces one user's password in place, AWSCURRENT and the actual DB value are briefly inconsistent between setSecret and finishSecret, so some high-frequency new connections fail
+A) Single User Rotation
 
 B) Multi User (Alternating Users) Rotation
 
-C) Store it in Parameter Store SecureString and rotate manually: there is no rotation automation or zero-downtime switching mechanism, so it does not satisfy the zero-downtime requirement in a high-frequency connection environment
+C) Store it in Parameter Store SecureString and rotate manually
 
-D) An operator changes the password manually every day: it depends on people, so neither 30-day-cycle automation nor zero-downtime switching of connections is guaranteed
+D) An operator changes the password manually every day
 
 **Answer: B**
 
-Explanation: With Single User, the actual DB password and the AWSCURRENT value are briefly inconsistent between setSecret and finishSecret, so some failures can occur on high-frequency new connections. Multi User never touches the user currently in use throughout the rotation; it changes the unused user and then switches over, so it is truly zero-downtime.
+Explanation: With Single User, the actual DB password and the AWSCURRENT value are briefly inconsistent between setSecret and finishSecret, so some failures can occur on high-frequency new connections. Multi User never touches the user currently in use throughout the rotation; it changes the unused user and then switches over, so it is truly zero-downtime. Why the others are wrong: A) Because it replaces one user's password in place, AWSCURRENT and the actual DB value are briefly inconsistent between setSecret and finishSecret, so some high-frequency new connections fail / C) There is no rotation automation or zero-downtime switching mechanism, so it does not satisfy the zero-downtime requirement in a high-frequency connection environment / D) It depends on people, so neither 30-day-cycle automation nor zero-downtime switching of connections is guaranteed
 
 ---
 
@@ -144,17 +144,17 @@ Explanation: Because of envelope encryption, decrypting a secret requires kms:De
 
 **Question 6.** You want to remove the burden of managing operators' SSH keys, control access to private instances with IAM, and audit all session input and output in a tamper-proof way.
 
-A) Bastion EC2 + regular SSH key rotation: it leaves an always-on attack target exposing port 22, is the opposite of the requirement to remove the SSH key management burden, and shell history can be erased by the user, so it is unsuitable as audit evidence
+A) Bastion EC2 + regular SSH key rotation
 
 B) Session Manager + session logging (CloudWatch Logs + S3 + KMS) + IAM access control
 
-C) Introduce a VPN to reach the private network: it opens the network path but provides neither removal of the SSH key burden, IAM-based access control, nor tamper-proof session auditing
+C) Introduce a VPN to reach the private network
 
-D) Attach an EC2 key pair to an IAM User: you still have to manage SSH keys and it does not satisfy the audit requirement of recording all session input and output in a tamper-proof way
+D) Attach an EC2 key pair to an IAM User
 
 **Answer: B**
 
-Explanation: Session Manager removes SSH keys, port 22, and the Bastion altogether. Access is controlled by IAM (who can StartSession), and all session input and output is recorded on the AWS side so operators cannot tamper with it. CloudTrail (when the session started) + the session log (what was run) make a complete audit. SSH shell history can be erased by the user, so it is unsuitable as audit evidence.
+Explanation: Session Manager removes SSH keys, port 22, and the Bastion altogether. Access is controlled by IAM (who can StartSession), and all session input and output is recorded on the AWS side so operators cannot tamper with it. CloudTrail (when the session started) + the session log (what was run) make a complete audit. SSH shell history can be erased by the user, so it is unsuitable as audit evidence. Why the others are wrong: A) It leaves an always-on attack target exposing port 22, is the opposite of the requirement to remove the SSH key management burden, and shell history can be erased by the user, so it is unsuitable as audit evidence / C) It opens the network path but provides neither removal of the SSH key burden, IAM-based access control, nor tamper-proof session auditing / D) You still have to manage SSH keys and it does not satisfy the audit requirement of recording all session input and output in a tamper-proof way
 
 ---
 
@@ -176,33 +176,33 @@ Explanation: State Manager does "periodically enforce the desired state + compli
 
 **Question 8.** You want to collect the software inventory of hundreds of thousands of instances and query "instances that have a specific vulnerable version of a package installed" with SQL.
 
-A) Manually load each instance's package list into DynamoDB: you would have to build the collection and refresh pipeline yourself, and SQL queries are not natural at the scale of hundreds of thousands, a large operational burden
+A) Manually load each instance's package list into DynamoDB
 
 B) SSM Inventory collection → aggregate to S3 with Resource Data Sync → query with SQL in Athena
 
-C) Query with CloudWatch Logs Insights: it is a log search tool and does not fit collecting and aggregating instance software inventory metadata across the fleet
+C) Query with CloudWatch Logs Insights
 
-D) SSH into each instance to check package versions: having people walk through hundreds of thousands of machines is unrealistic and makes central aggregation and SQL queries impossible
+D) SSH into each instance to check package versions
 
 **Answer: B**
 
-Explanation: SSM Inventory collects each instance's software and configuration metadata, and Resource Data Sync aggregates it centrally in S3. Querying the data gathered in S3 with standard SQL in Athena finds "instances with a specific version installed" in one go. It is the standard data pipeline for fleet-wide analysis.
+Explanation: SSM Inventory collects each instance's software and configuration metadata, and Resource Data Sync aggregates it centrally in S3. Querying the data gathered in S3 with standard SQL in Athena finds "instances with a specific version installed" in one go. It is the standard data pipeline for fleet-wide analysis. Why the others are wrong: A) You would have to build the collection and refresh pipeline yourself, and SQL queries are not natural at the scale of hundreds of thousands, a large operational burden / C) It is a log search tool and does not fit collecting and aggregating instance software inventory metadata across the fleet / D) Having people walk through hundreds of thousands of machines is unrealistic and makes central aggregation and SQL queries impossible
 
 ---
 
 **Question 9.** A Lambda invoked thousands of times per second calls Secrets Manager GetSecretValue directly every time, and ThrottlingException occurs intermittently. The secret changes only once every 30 days.
 
-A) Just request an increase of the Secrets Manager API limit: the wasteful structure of reading a rarely changing secret thousands of times per second remains, so neither cost nor throttle risk fundamentally decreases
+A) Just request an increase of the Secrets Manager API limit
 
 B) A TTL cache with the AWS Parameters and Secrets Lambda Extension (localhost:2773)
 
-C) Store the secret in plaintext in Lambda environment variables: calls decrease, but it is a security violation exposing the secret in plaintext and the 30-day rotation is not reflected automatically
+C) Store the secret in plaintext in Lambda environment variables
 
-D) Put a sleep before every call to avoid the throttle: it does not reduce the call volume itself and only increases latency, an anti-pattern that worsens performance
+D) Put a sleep before every call to avoid the throttle
 
 **Answer: B**
 
-Explanation: Reading a rarely changing secret thousands of times per second is wasteful. The Lambda Extension runs a cache proxy inside the function instance so that only the first call hits the real API and responses are served from the local cache for the TTL. Real API calls drop to once per TTL per instance, so the throttle disappears and cost drops sharply.
+Explanation: Reading a rarely changing secret thousands of times per second is wasteful. The Lambda Extension runs a cache proxy inside the function instance so that only the first call hits the real API and responses are served from the local cache for the TTL. Real API calls drop to once per TTL per instance, so the throttle disappears and cost drops sharply. Why the others are wrong: A) The wasteful structure of reading a rarely changing secret thousands of times per second remains, so neither cost nor throttle risk fundamentally decreases / C) Calls decrease, but it is a security violation exposing the secret in plaintext and the 30-day rotation is not reflected automatically / D) It does not reduce the call volume itself and only increases latency, an anti-pattern that worsens performance
 
 ---
 
@@ -224,17 +224,17 @@ Explanation: If you register on-premises servers as SSM managed targets (mi- pre
 
 **Question 11.** You want to deploy the same SSM Patch Baseline and IAM role to all member accounts in the organization, and it must apply automatically when a new account is added to the OU. How do you minimize operational overhead?
 
-A) An operator manually deploys a CloudFormation stack to each member account: a person must intervene every time a new account is added, which is a large operational burden and does not satisfy the automatic OU application requirement
+A) An operator manually deploys a CloudFormation stack to each member account
 
 B) CloudFormation StackSets (Service-managed permissions + Auto-deployment) deploying at the OU level
 
-C) A Lambda detects the account-added event and deploys the stack: it works, but you must build idempotency, cross-account permissions, and failure retries yourself, a larger operational burden than managed options
+C) A Lambda detects the account-added event and deploys the stack
 
-D) Manually run Terraform apply per account: a person must run apply for every new account, so there is no automatic deployment when an account is added to the OU
+D) Manually run Terraform apply per account
 
 **Answer: B**
 
-Explanation: StackSets' Service-managed permissions integrate with AWS Organizations and deploy stacks at the OU level. When Auto-deployment is on, the stack is deployed automatically when a new account enters the OU, and cleaned up when an account leaves. The answer that detects and deploys directly with Lambda (C) works but carries a large operational burden; DOP prefers managed features.
+Explanation: StackSets' Service-managed permissions integrate with AWS Organizations and deploy stacks at the OU level. When Auto-deployment is on, the stack is deployed automatically when a new account enters the OU, and cleaned up when an account leaves. The answer that detects and deploys directly with Lambda (C) works but carries a large operational burden; DOP prefers managed features. Why the others are wrong: A) A person must intervene every time a new account is added, which is a large operational burden and does not satisfy the automatic OU application requirement / D) A person must run apply for every new account, so there is no automatic deployment when an account is added to the OU
 
 ---
 

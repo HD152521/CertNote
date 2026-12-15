@@ -118,7 +118,7 @@ B) SNS
 
 C) SQS
 
-D) EventBridge — 내용 기반 패턴 매칭, 아카이브/replay, Pipes(Source-Filter-Enrich-Target)를 제공해 신호원과 대응 로직을 느슨하게 결합(EDA)한다
+D) EventBridge
 
 **정답: D**
 
@@ -134,7 +134,7 @@ B) Step Functions가 더 빠르기 때문
 
 C) Lambda는 인시던트 대응에 쓸 수 없기 때문
 
-D) 상태별 재시도·타임아웃의 선언적 정의, 감사 가능한 실행 이력, 사람 승인 게이트, 명시적 에러 처리·Escalation 분기를 얻어 중간 실패 시 부분 실행 추적이 가능하기 때문
+D) 상태별 재시도·감사 이력·승인 게이트·에러 분기를 얻어 중간 실패를 추적할 수 있기 때문
 
 **정답: D**
 
@@ -144,7 +144,7 @@ D) 상태별 재시도·타임아웃의 선언적 정의, 감사 가능한 실�
 
 **문제 4.** 감사가 필요하고 5분 이상 걸리며 사람 승인 게이트를 포함하는 Runbook에는 Step Functions Standard와 Express 중 무엇이 맞는가?
 
-A) Standard — 최대 1년 실행, exactly-once 워크플로, 완전한 실행 이력으로 감사·승인·긴 대기에 맞다
+A) Standard — 최대 1년 실행에 완전한 실행 이력
 
 B) SSM Document만
 
@@ -160,7 +160,7 @@ D) Express — 5분 한도라 충분하다
 
 **문제 5.** SQS DLQ 누적 시 자동 Re-drive를 하되 무한 루프(poison message)를 방지하려면? 그 밑의 이론은?
 
-A) 메시지 속성에 재처리 횟수(retry count)를 기록하고 임계 초과 시 자동 재처리를 멈추고 사람에게 넘긴다 — at-least-once 전달 + 멱등 처리 = effectively-once의 dedup 가드다
+A) 메시지 속성에 재처리 횟수(retry count)를 기록하고 임계 초과 시 사람에게 넘긴다
 
 B) SQS Long Polling을 켠다
 
@@ -180,7 +180,7 @@ A) 매번 무작위 값으로 설정한다
 
 B) 증분으로 설정한다(add 50씩)
 
-C) 절대값으로 설정한다(set concurrency to 200) — 몇 번 실행해도 같은 결과(f(f(x))=f(x))라 중복 실행에도 안전하다
+C) 절대값으로 설정한다(set concurrency to 200)
 
 D) 동시성을 두 배로 늘린다
 
@@ -194,7 +194,7 @@ D) 동시성을 두 배로 늘린다
 
 A) Root 계정을 자동화에 쓴다
 
-B) 분리한다 — 자동화 Role은 정의된 복구 동작만 하는 최소 권한이고 Break-glass Role(강력한 비상 권한)은 사람 전용이며 자동화에서 절대 쓰지 않는다. 자동화가 탈취·폭주할 때 강력한 권한이 무기가 되는 것을 막기 위해서다
+B) 분리한다 — 자동화는 최소 권한 Role만, Break-glass는 사람 전용으로 둔다
 
 C) Break-glass Role을 자동화에 쓰면 더 빠르다
 
