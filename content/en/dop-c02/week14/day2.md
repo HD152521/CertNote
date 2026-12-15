@@ -224,13 +224,13 @@ Explanation: Many controls in Security Hub Standards use AWS Config Rules intern
 
 **Question 4.** An operator wants to select a specific Finding in the Security Hub console and trigger a response directly (a destructive action that requires human judgment). What is the correct configuration, and which EventBridge event type is published?
 
-A) Automation Rule: `Security Hub Findings - Imported`
+A) Create an Automation Rule → it auto-applies to findings matching a filter → `Security Hub Findings - Imported` event
 
-B) Create a Custom Action → operator selects and triggers it → `Security Hub Findings - Custom Action` event → EventBridge → Lambda/SSM
+B) Create a Custom Action → the operator selects and triggers it → `Security Hub Findings - Custom Action` event → EventBridge
 
-C) Insight: `Security Hub Insight` event
+C) Create an Insight → groups findings by a saved query → `Security Hub Insight Results` event
 
-D) Enable a Standard: `Compliance Change` event
+D) Enable a Standard → evaluates compliance controls → `Security Hub Findings - Imported` event
 
 **Answer: B**
 

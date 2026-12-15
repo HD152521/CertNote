@@ -96,13 +96,13 @@ Next: Week 15 recap all four domains (multi-account, hybrid, containers, serverl
 
 **Question 1.** What is the key metric that automated incident response aims to shorten, and which stage must a well-designed automated response always close?
 
-A) RTO — only diagnosis needs to be automated
+A) RTO — the diagnosis stage
 
-B) MTTR (mean time to recovery) — it removes human cognitive delay from the detect → diagnose → recover → verify chain, and the closed loop must be closed with a verify stage that re-measures whether recovery actually happened
+B) MTTR (mean time to recovery) — the verify stage
 
-C) RPO — only the recovery stage is needed
+C) RPO — the recovery stage
 
-D) MTBF — only the detection stage is needed
+D) MTBF — the detection stage
 
 **Answer: B**
 
@@ -118,7 +118,7 @@ B) SNS
 
 C) SQS
 
-D) EventBridge — provides content-based pattern matching, archive/replay, and Pipes (Source-Filter-Enrich-Target) to loosely couple signal sources and response logic (EDA)
+D) EventBridge
 
 **Answer: D**
 
@@ -134,7 +134,7 @@ B) Because Step Functions is faster
 
 C) Because Lambda cannot be used for incident response
 
-D) Because you get declarative definition of per-state retries and timeouts, an auditable execution history, human approval gates, and explicit error handling and Escalation branches, making it possible to trace partial execution on a mid-run failure
+D) Because it gives declarative per-state retries, an audit history, approval gates, and error/escalation branching
 
 **Answer: D**
 
@@ -144,7 +144,7 @@ Explanation: Step Functions declaratively defines per-state retries and timeouts
 
 **Question 4.** For a Runbook that requires auditing, takes more than 5 minutes, and includes a human approval gate, which is right: Step Functions Standard or Express?
 
-A) Standard — up to 1 year of execution, exactly-once workflows, and a complete execution history suit auditing, approvals, and long waits
+A) Standard — up to 1 year of execution and full audit history
 
 B) SSM Document only
 
@@ -160,7 +160,7 @@ Explanation: Standard provides up to 1 year of execution, exactly-once workflows
 
 **Question 5.** How do you perform automatic Re-drive when the SQS DLQ accumulates while preventing an infinite loop (poison message)? What is the underlying theory?
 
-A) Record a retry count in the message attributes, and stop automatic reprocessing and hand off to a human when a threshold is exceeded — a dedup guard for at-least-once delivery + idempotent processing = effectively-once
+A) Record a retry count in the message attributes and stop, handing off to a human past a threshold
 
 B) Enable SQS Long Polling
 
@@ -180,7 +180,7 @@ A) Set it to a random value each time
 
 B) Set it incrementally (add 50 at a time)
 
-C) Set it to an absolute value (set concurrency to 200) — the result is the same no matter how many times it runs (f(f(x))=f(x)), so it is safe even with duplicate executions
+C) Set it to an absolute value (set concurrency to 200)
 
 D) Double the concurrency
 
@@ -194,7 +194,7 @@ Explanation: Idempotency means "applying the same operation any number of times 
 
 A) Use the Root account for automation
 
-B) Separate them — the automation Role is least-privilege and performs only defined recovery actions, while the Break-glass Role (powerful emergency permissions) is for humans only and is never used by automation. This is to prevent powerful permissions from becoming a weapon if the automation is hijacked or runs away
+B) Separate them — automation keeps a least-privilege Role, Break-glass stays human-only
 
 C) Using the Break-glass Role in automation is faster
 
