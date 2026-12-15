@@ -106,6 +106,14 @@ describe('WeakSpotsCard', () => {
     expect(html).toContain('href="/notebook"');
   });
 
+  test('한 곳은 상자가 아니라 줄 전체를 누르는 56px 줄이다', () => {
+    const html = renderToStaticMarkup(
+      WeakSpotsCard({ lang: 'ko', spots: [{ key: 'domain:복원력', kind: 'domain', domain: '복원력', accuracy: 54, attempts: 28, href: '/exam' }] }),
+    );
+    expect(html).toMatch(/<li><a [^>]*class="[^"]*min-h-14/);
+    expect(html).not.toContain('rounded-2xl');
+  });
+
   test('없으면 안내 문구', () => {
     expect(renderToStaticMarkup(WeakSpotsCard({ lang: 'ko', spots: [] }))).toContain('2문제 넘게');
   });

@@ -160,8 +160,7 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
     const total = questions.length;
     return (
       <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-xl border border-border bg-bg-elevated p-6 text-center shadow-elevated">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
+        <div className="py-4 text-center">
           <p className="text-sm text-fg-muted">{fmt(s.resultTitle, { code: certCode })}</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-fg">
             {correctCount}<span className="text-xl font-normal text-fg-faint"> / {total}</span>
@@ -203,22 +202,23 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
         </div>
       </div>
       <div key={q.questionId}
-        className="question-in relative overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-elevated sm:p-6">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
-        <p id="guest-q-prompt" className="mb-4 whitespace-pre-wrap text-[17px] font-medium leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
-        <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={pick} labelledBy="guest-q-prompt" lang={lang} />
+        className="question-in">
+        <p id="guest-q-prompt" className="mb-6 whitespace-pre-wrap break-keep text-[17px] font-medium leading-[1.6] text-fg [overflow-wrap:anywhere]"><InlineMd text={q.prompt} /></p>
+        <div className="-mx-4 lg:mx-0">
+          <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={pick} labelledBy="guest-q-prompt" lang={lang} />
+        </div>
         <PracticeFeedback result={fb} lang={lang} />
       </div>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <div className="sticky bottom-0 z-10 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
         {!fb ? (
           <button type="button" onClick={() => void check()} disabled={!picked[q.questionId] || checking}
-            className="w-full rounded-lg border border-accent/60 bg-accent/10 px-3 py-2.5 text-sm font-medium text-fg shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:bg-accent/15 enabled:hover:shadow-md disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
+            className="min-h-13 w-full rounded-xl px-4 text-base font-semibold transition border border-accent text-accent enabled:hover:bg-accent/10 disabled:border-border-strong disabled:text-fg-muted">
             {checking ? s.checking : s.check}
           </button>
         ) : (
           <button type="button" onClick={next}
-            className="w-full rounded-lg bg-gradient-to-r from-accent to-accent/80 px-4 py-2.5 text-sm font-semibold text-accent-fg shadow-md shadow-accent/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+            className="min-h-13 w-full rounded-xl px-4 text-base font-semibold transition bg-accent text-accent-fg hover:opacity-90">
             {isLast ? s.seeResult : s.next}
           </button>
         )}

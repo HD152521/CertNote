@@ -17,14 +17,15 @@ interface ChoiceListProps {
   lang: string;
 }
 
+// 상태는 옅은 배경 + 왼쪽 2px 선(inset 그림자라 글자가 밀리지 않는다).
 function toneFor(graded: boolean, isAnswer: boolean, isPicked: boolean): string {
   if (graded) {
-    if (isAnswer) return 'border-success/40 border-l-4 border-l-success bg-success/10 shadow-sm';
-    if (isPicked) return 'border-danger/40 border-l-4 border-l-danger bg-danger/10 shadow-sm';
-    return 'border-border';
+    if (isAnswer) return 'bg-success/10 shadow-[inset_2px_0_0_var(--success)]';
+    if (isPicked) return 'bg-danger/10 shadow-[inset_2px_0_0_var(--danger)]';
+    return '';
   }
-  if (isPicked) return 'border-accent/50 border-l-4 border-l-accent bg-accent/10 shadow-sm';
-  return 'border-border hover:border-border-strong hover:bg-bg-subtle/60';
+  if (isPicked) return 'bg-accent/10 shadow-[inset_2px_0_0_var(--accent)]';
+  return 'hover:bg-bg-subtle';
 }
 
 /** 채점 뒤 보기 한 줄의 상태 라벨. 색 없이도(스크린리더 포함) 정답/오답을 알 수 있게 한다. */
@@ -53,7 +54,7 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
     items[(at + step + items.length) % items.length].focus();
   }
   return (
-    <div ref={groupRef} role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} onKeyDown={onGroupKeyDown} className="min-w-0 space-y-2">
+    <div ref={groupRef} role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} onKeyDown={onGroupKeyDown} className="min-w-0 divide-y divide-border border-y border-border">
       {choices.map((c) => {
         const isPicked = picked.has(c.label);
         const isAnswer = graded && answer.toUpperCase().includes(c.label);
@@ -63,14 +64,14 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
             aria-disabled={graded || undefined} data-choice={c.label}
             tabIndex={multi || c.label === tabStop ? undefined : -1}
             onClick={() => { if (!graded) onPick(c.label); }}
-            className={cn('flex w-full min-w-0 items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99]',
-              graded ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md',
+            className={cn('flex min-h-14 w-full min-w-0 items-start gap-3 px-4 py-3.5 text-left transition-colors',
+              graded ? 'cursor-default' : 'active:bg-bg-subtle',
               toneFor(graded, isAnswer, isPicked))}>
             <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-xs font-semibold transition-shadow',
               multi ? 'rounded-md' : 'rounded-full',
               isPicked && 'choice-pop',
-              isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-            <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-fg break-words [overflow-wrap:anywhere]"><InlineMd text={c.text} /></span>
+              isPicked ? 'bg-accent text-accent-fg' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
+            <span className="min-w-0 flex-1 text-[17px] leading-[1.6] text-fg break-keep [overflow-wrap:anywhere]"><InlineMd text={c.text} /></span>
             {state && (
               <span className={cn('mt-0.5 flex shrink-0 items-center gap-1 text-xs font-medium', isAnswer ? 'text-success-text' : 'text-danger')}>
                 {isAnswer ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />}

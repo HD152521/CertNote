@@ -62,16 +62,14 @@ export default async function DashboardPage() {
   const others = data.certs.filter((c) => c.attempts > 0 && c.slug !== focusCert?.slug);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-10">
+    <div className="mx-auto max-w-3xl space-y-8 py-6 sm:py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono text-xs uppercase tracking-wider text-fg-muted">{s.eyebrow}</p>
           <h1 className="text-2xl font-bold tracking-tight">{s.title}</h1>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ${
-            streak.current > 0 ? 'bg-accent/10 text-accent' : 'bg-bg-subtle text-fg-muted'
-          }`}
+          className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${streak.current > 0 ? 'text-accent' : 'text-fg-muted'}`}
         >
           <Flame className="h-3.5 w-3.5" aria-hidden />
           {streak.current > 0 ? fmt(s.streak, { n: streak.current }) : s.noStreak}

@@ -37,7 +37,7 @@ export function TodayCard({ lang, plan, starter, reviewDue }: TodayCardProps) {
   return (
     <section
       aria-labelledby="today-h"
-      className="space-y-5 rounded-2xl border border-accent/40 bg-bg-elevated p-5 shadow-[0_12px_32px_-20px_var(--accent)] sm:p-6"
+      className="space-y-5 rounded-2xl bg-bg-subtle p-5 sm:p-6"
     >
       {plan ? <PlanBody lang={lang} plan={plan} /> : <NoPlanBody lang={lang} starter={starter} />}
 
@@ -90,7 +90,7 @@ function PlanBody({ lang, plan }: { lang: Language; plan: TodayPlanView }) {
       </div>
 
       {plan.catchUp?.isBehind && (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-[13px] text-amber-700 dark:text-amber-400">
+        <p className="text-[13px] text-amber-700 dark:text-amber-400">
           {fmtRich(s.catchUp, { behind: plan.catchUp.behindBy, from: plan.catchUp.basePerDay, to: plan.catchUp.perDay }).map((part, i) =>
             part.bold ? <b key={i}>{part.text}</b> : <Fragment key={i}>{part.text}</Fragment>,
           )}
@@ -102,12 +102,12 @@ function PlanBody({ lang, plan }: { lang: Language; plan: TodayPlanView }) {
       ) : plan.items.length === 0 ? (
         <p className="text-sm text-fg-muted">{s.nothingToday}</p>
       ) : (
-        <ol className="space-y-1.5">
+        <ol className="divide-y divide-border border-y border-border">
           {plan.items.map((it) => (
             <li key={it.href}>
               <Link
                 href={linkDayRefHref(it)}
-                className="flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 py-2 transition hover:border-border-strong"
+                className="flex min-h-14 items-center gap-3 py-2"
               >
                 <span className="font-mono text-xs text-fg-muted">W{it.week}D{it.day}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{stripDayPrefix(it.title)}</span>

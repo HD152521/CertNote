@@ -12,6 +12,7 @@ import { InlineMd } from '@/components/InlineMd';
 import { domainKey } from '@/lib/exam/domainKey';
 import { ExamDomainScores, type DomainScore } from './ExamDomainScores';
 import { ChoiceList } from './ChoiceList';
+import { Segmented } from '@/components/ui/Segmented';
 import { ExamModePicker } from './ExamModePicker';
 import { ExamProgressBar } from './ExamProgressBar';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
@@ -306,57 +307,53 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
 
   if (phase === 'setup') {
     return (
-      <div className="space-y-5 pb-4">
-        <div className="space-y-3 rounded-xl border border-border bg-bg-elevated p-4 shadow-elevated sm:p-5">
-          <div>
-            <p className="truncate font-mono text-2xl font-semibold tracking-tight text-fg">
-              {certOption?.code ?? (lang === 'en' ? 'All Certifications' : '전체 자격증')}
-            </p>
-            {certOption && <p className="truncate text-xs text-fg-muted">{certOption.name}</p>}
+      <div data-exam-setup className="pb-4">
+        <div className="divide-y divide-border border-y border-border">
+          <div className="space-y-2 py-4">
+            <p className="text-[13px] font-medium text-fg-muted">{lang === 'en' ? 'Certification' : '자격증'}</p>
+            <Select value={certSlug} onChange={(v) => { setCertSlug(v); setSelDomains([]); }}
+              options={[{ value: '', label: lang === 'en' ? 'All Certifications' : '전체 자격증' }, ...certs.map((c) => ({ value: c.slug, label: `${c.code} — ${c.name}` }))]}
+              ariaLabel={lang === 'en' ? 'Certification' : '자격증'} />
           </div>
-          <Select value={certSlug} onChange={(v) => { setCertSlug(v); setSelDomains([]); }}
-            options={[{ value: '', label: lang === 'en' ? 'All Certifications' : '전체 자격증' }, ...certs.map((c) => ({ value: c.slug, label: `${c.code} — ${c.name}` }))]}
-            ariaLabel={lang === 'en' ? 'Certification' : '자격증'} />
 
           {domainOptions.length > 0 && (
-            <div className="space-y-2 border-t border-border pt-3">
-              <label className="block text-xs text-fg-muted">
+            <div className="space-y-1 py-4">
+              <p className="text-[13px] font-medium text-fg-muted">
                 {lang === 'en' ? 'Domains' : '도메인'} <span className="text-faint-text">{lang === 'en' ? '(none selected = all)' : '(안 고르면 전체)'}</span>
-              </label>
-              <div className="flex flex-wrap gap-2">
+              </p>
+              <ul>
                 {domainOptions.map((d) => (
-                  <button key={d} type="button" onClick={() => toggleDomain(d)} aria-pressed={selDomains.includes(d)}
-                    className={cn('rounded-md border px-3 py-1.5 text-sm transition',
-                      selDomains.includes(d) ? 'border-accent bg-accent/10 text-fg' : 'border-border text-fg-muted hover:text-fg')}>
-                    {domainText(d)}
-                    {certOption?.domainCounts?.[d] !== undefined && <span className="text-fg-muted"> · {certOption.domainCounts[d]}</span>}
-                  </button>
+                  <li key={d}>
+                    <button type="button" data-domain={d} onClick={() => toggleDomain(d)} aria-pressed={selDomains.includes(d)}
+                      className="flex min-h-11 w-full items-center gap-3 py-2 text-left text-[15px] text-fg">
+                      <span aria-hidden className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border',
+                        selDomains.includes(d) ? 'border-accent bg-accent text-accent-fg' : 'border-border-strong')}>
+                        {selDomains.includes(d) && <Check className="h-3.5 w-3.5" />}
+                      </span>
+                      <span className="min-w-0 flex-1 break-keep">{domainText(d)}</span>
+                      {certOption?.domainCounts?.[d] !== undefined && <span className="shrink-0 text-[13px] text-fg-muted tabular-nums">{certOption.domainCounts[d]}</span>}
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
-        </div>
 
-        <ExamModePicker mode={mode} onChange={setMode} lang={lang} />
+          <div className="space-y-2 py-4">
+            <p className="text-[13px] font-medium text-fg-muted">{lang === 'en' ? 'Mode' : '방식'}</p>
+            <ExamModePicker mode={mode} onChange={setMode} lang={lang} />
+          </div>
 
-        <div className="space-y-3 rounded-lg bg-bg-subtle p-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm text-fg-muted">{lang === 'en' ? 'Number of Questions' : '문항 수'}</span>
-            <div className="inline-flex gap-1 rounded-lg bg-bg p-1">
-              {COUNT_OPTIONS.map((n) => (
-                <button key={n} type="button" onClick={() => setCount(n)} aria-pressed={count === n}
-                  className={cn('rounded-md px-3 py-1 text-sm font-medium transition',
-                    count === n ? 'bg-bg-elevated text-fg shadow-elevated' : 'text-fg-muted hover:text-fg')}>
-                  {n}{lang === 'en' ? 'Q' : '문항'}
-                </button>
-              ))}
-            </div>
+          <div className="space-y-2 py-4">
+            <p className="text-[13px] font-medium text-fg-muted">{lang === 'en' ? 'Number of Questions' : '문항 수'}</p>
+            <Segmented value={count} onChange={setCount} label={lang === 'en' ? 'Number of Questions' : '문항 수'}
+              options={COUNT_OPTIONS.map((n) => ({ value: n, label: `${n}${lang === 'en' ? 'Q' : '문항'}` }))} />
           </div>
 
           {mode === 'exam' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-              <label className="flex items-center gap-2 text-sm text-fg">
-                <input type="checkbox" checked={useTimer} onChange={(e) => setUseTimer(e.target.checked)} className="accent-accent" />
+            <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2">
+              <label className="flex min-h-11 items-center gap-2 text-[15px] text-fg">
+                <input type="checkbox" checked={useTimer} onChange={(e) => setUseTimer(e.target.checked)} className="h-4 w-4 accent-accent" />
                 {lang === 'en' ? 'Use Time Limit' : '제한 시간 사용'}
               </label>
               {useTimer && (
@@ -364,7 +361,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                   <input type="number" min={1} max={180} value={minutes}
                     aria-label={lang === 'en' ? 'Time limit (minutes)' : '제한 시간(분)'}
                     onChange={(e) => setMinutes(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
-                    className="w-16 rounded-md border border-border bg-bg px-2 py-1 text-sm outline-none focus:border-border-strong focus-visible:ring-2 focus-visible:ring-accent" />
+                    className="min-h-11 w-16 rounded-lg border border-border bg-bg px-2 text-base outline-none focus:border-border-strong focus-visible:ring-2 focus-visible:ring-accent" />
                   {lang === 'en' ? 'min' : '분'}
                 </div>
               )}
@@ -372,7 +369,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           )}
         </div>
 
-        <p className="text-xs text-fg-muted">
+        <p className="py-4 text-[13px] leading-relaxed text-fg-muted">
           {mode === 'practice'
             ? (lang === 'en'
               ? 'Pick an answer and press Check to see the explanation. Results are recorded when you finish, and wrong answers go to your review queue.'
@@ -386,7 +383,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           {error && <p className="text-sm text-danger" role="alert">{error}</p>}
           <p className="text-sm font-medium text-fg tabular-nums" data-testid="exam-summary">{summary}</p>
           <button type="button" onClick={() => start()} disabled={starting}
-            className="w-full rounded-xl bg-accent py-3.5 text-base font-semibold text-accent-fg shadow-elevated transition hover:opacity-90 disabled:opacity-50">
+            className="min-h-13 w-full rounded-xl bg-accent text-base font-semibold text-accent-fg transition hover:opacity-90 disabled:opacity-50">
             {starting ? (lang === 'en' ? 'Preparing…' : '준비 중…') : (lang === 'en' ? 'Start Exam' : '시험 시작')}
           </button>
         </div>
@@ -402,7 +399,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
     return (
       // 이전/다음 줄이 문항 길이와 상관없이 같은 자리(화면 아래)에 오도록 본문을 최소 한 화면 높이로 깔고
       // 버튼 묶음을 mt-auto + sticky 로 아래에 붙인다 — 위치가 문항마다 바뀌면 연타가 빈 곳에 들어간다.
-      <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4">
+      <div data-exam-running className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4">
         <ExamProgressBar
           questionIds={questions.map((qq) => qq.questionId)}
           answers={answers}
@@ -419,25 +416,25 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         />
 
         <div ref={cardRef} key={q.questionId}
-          className="question-in relative scroll-mt-32 overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-[0_1px_0_rgb(255_255_255_/_0.04)_inset,0_24px_48px_-16px_rgb(0_0_0_/_0.55)] sm:p-6">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-wider text-accent">
-              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          className="question-in scroll-mt-32">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-[13px] font-medium uppercase text-fg-muted">
               {certLabel(q.slug)} · {q.domainLabel ?? q.domain}
             </span>
             <button type="button" onClick={() => toggleMark(q.questionId)} aria-pressed={marked.has(q.questionId)}
-              className={cn('flex min-h-11 items-center gap-1 rounded-full border px-3 text-xs font-medium transition',
-                marked.has(q.questionId) ? 'border-warning/40 bg-warning/10 text-warning-text' : 'border-border text-faint-text hover:border-border-strong hover:text-fg')}>
+              className={cn('flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-medium transition',
+                marked.has(q.questionId) ? 'text-warning-text' : 'text-faint-text hover:text-fg')}>
               <Flag className="h-3 w-3" /> {marked.has(q.questionId) ? (lang === 'en' ? 'Flagged' : '마킹됨') : (lang === 'en' ? 'Review Later' : '나중에')}
             </button>
           </div>
-          <p id="exam-q-prompt" className="mb-2 text-[17px] font-medium leading-relaxed text-fg whitespace-pre-wrap"><InlineMd text={q.prompt} /></p>
+          <p id="exam-q-prompt" className="mb-6 break-keep text-[17px] font-medium leading-[1.6] text-fg whitespace-pre-wrap [overflow-wrap:anywhere]"><InlineMd text={q.prompt} /></p>
           {q.multi && <p className="mb-3 text-xs text-accent">{lang === 'en' ? 'Multiple answers — select all that apply.' : '복수 응답 — 해당하는 보기를 모두 선택하세요.'}</p>}
-          <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={(label) => pick(q, label)} labelledBy="exam-q-prompt" lang={lang} />
+          <div className="-mx-4 lg:mx-0">
+            <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={(label) => pick(q, label)} labelledBy="exam-q-prompt" lang={lang} />
+          </div>
           {runMode === 'practice' && !fb && (
             <button type="button" onClick={() => check(q)} disabled={!answers[q.questionId] || checking}
-              className="mt-3 min-h-11 w-full rounded-lg border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:bg-accent/15 enabled:hover:shadow-md disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
+              className="mt-4 min-h-13 w-full rounded-xl px-4 text-base font-semibold transition border border-accent text-accent enabled:hover:bg-accent/10 disabled:border-border-strong disabled:text-fg-muted">
               {checking ? (lang === 'en' ? 'Checking…' : '확인 중…') : (lang === 'en' ? 'Check Answer' : '정답 확인')}
             </button>
           )}
@@ -466,17 +463,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         <div className="sticky bottom-0 z-10 mt-auto flex items-center gap-2 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}
             aria-label={lang === 'en' ? 'Previous question' : '이전 문제'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-elevated text-fg-muted shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:text-fg enabled:hover:shadow-md disabled:opacity-40">
+            className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-border text-fg-muted transition enabled:hover:text-fg disabled:opacity-40">
             <ChevronLeft className="h-4 w-4" />
           </button>
           {!isLast ? (
             <button type="button" onClick={() => setIdx((i) => Math.min(questions.length - 1, i + 1))}
-              className="min-h-11 flex-1 rounded-lg border border-border bg-bg-elevated px-3 py-2.5 text-sm font-medium text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:border-border-strong hover:text-fg hover:shadow-md">
+              className="min-h-13 w-full rounded-xl px-4 text-base font-semibold transition flex-1 bg-accent text-accent-fg hover:opacity-90">
               {lang === 'en' ? 'Next →' : '다음 →'}
             </button>
           ) : (
             <button type="button" onClick={trySubmit} disabled={submitting}
-              className="min-h-11 flex-1 rounded-lg bg-gradient-to-r from-accent to-accent/80 px-4 py-2.5 text-sm font-semibold text-accent-fg shadow-md shadow-accent/20 transition enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg disabled:opacity-50">
+              className="min-h-13 w-full rounded-xl px-4 text-base font-semibold transition flex-1 bg-accent text-accent-fg hover:opacity-90 disabled:opacity-50">
               {submitting ? (lang === 'en' ? 'Grading…' : '채점 중…') : (lang === 'en' ? 'Submit & Grade' : '제출하고 채점')}
             </button>
           )}

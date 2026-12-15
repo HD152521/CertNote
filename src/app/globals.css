@@ -362,3 +362,15 @@ body:has([data-xmas-variant="gift"]) [data-xmas-piece] { display: none; }
   .xa-star-halo, .xa-topstar { animation: xa-star 2.6s ease-in-out infinite; }
   .xa-smoke { animation: xa-smoke 5s ease-out infinite; }
 }
+
+/* 모의고사 풀이 중에는 떠 있는 피드백 버튼이 아래 "다음" 버튼을 덮지 않게 숨긴다. */
+body:has([data-exam-running]) .feedback-fab {
+  display: none;
+}
+
+/* 설정 화면의 아래 고정 "시험 시작" 버튼도 좁은 화면에서는 덮이지 않게 한다. */
+@media (max-width: 639px) {
+  body:has([data-exam-setup]) .feedback-fab {
+    display: none;
+  }
+}
