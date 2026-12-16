@@ -107,6 +107,8 @@ Available -> Bound -> Released -> (삭제되거나 관리자가 정리)
 - 손으로 만든 PV의 기본값은 `Retain`이다. 동적 프로비저닝된 PV는 StorageClass의 정책을 따르며 그 기본값은 `Delete`다.
 - `Released` PV는 `spec.claimRef`에 옛 클레임이 남아 새 클레임이 바인딩할 수 없다. 데이터를 처리한 뒤 참조를 지운다.
 
+![Retain은 PV를 Released로 남기고 Delete는 PV와 저장소를 지운다.](/diagrams/cka-w3-reclaim-policy.svg)
+
 ```bash
 kubectl patch pv pv-log -p '{"spec":{"claimRef":null}}'
 ```

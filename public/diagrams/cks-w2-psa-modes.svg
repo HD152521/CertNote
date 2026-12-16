@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 222" width="720" height="222" role="img" aria-labelledby="t d">
+<title id="t">Pod Security Admission 의 세 모드</title>
+<desc id="d">단계를 위반하면 enforce 는 거절, audit 은 감사 기록, warn 은 경고를 돌려준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="220" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><rect x="22" y="18" width="676" height="46" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="360" y="39" text-anchor="middle">단계를 위반하는 Pod</text><text class="m" x="360" y="56" text-anchor="middle">네임스페이스 레이블로 모드 지정</text><line class="ln" x1="360" y1="64" x2="360" y2="88"/><line class="ln" x1="130.5" y1="88" x2="588.5" y2="88"/><line class="ln" x1="130.5" y1="88" x2="130.5" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="22" y="122" width="217" height="78" rx="6" fill="#f47067" fill-opacity=".1" stroke="#f47067" stroke-opacity=".55"/>
+<text class="t" x="130.5" y="146" text-anchor="middle" fill="#f47067">enforce</text><text class="m" x="130.5" y="164" text-anchor="middle">Pod 거절</text><line class="ln" x1="359.5" y1="88" x2="359.5" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="251" y="122" width="217" height="78" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="t" x="359.5" y="146" text-anchor="middle" fill="#dcbdfb">audit</text><text class="m" x="359.5" y="164" text-anchor="middle">감사 로그에 기록</text><text class="m" x="359.5" y="182" text-anchor="middle">(애너테이션)</text><line class="ln" x1="588.5" y1="88" x2="588.5" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="480" y="122" width="217" height="78" rx="6" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".55"/>
+<text class="t" x="588.5" y="146" text-anchor="middle" fill="#f0a35e">warn</text><text class="m" x="588.5" y="164" text-anchor="middle">클라이언트에 경고</text><text class="m" x="588.5" y="182" text-anchor="middle">반환</text>
+</svg>

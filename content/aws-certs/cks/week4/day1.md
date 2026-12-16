@@ -17,6 +17,8 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
 - Falco는 탐지하고 알릴 뿐, 스스로 차단하거나 종료하지 않는다.
 - 노드의 systemd 서비스나 DaemonSet(보통 Helm 설치)으로 실행한다.
 
+![커널 시스템 콜이 드라이버와 규칙 엔진을 거쳐 경보로 출력되는 흐름](/diagrams/cks-w4-falco-pipeline.svg)
+
 | 항목 | 위치 또는 명령 |
 |---|---|
 | 주 설정 | `/etc/falco/falco.yaml`(및 `/etc/falco/config.d`) |

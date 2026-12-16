@@ -78,6 +78,8 @@ systemctl status containerd
 
 After any fix, return to the admin host and confirm the node becomes `Ready`. A fix that is not verified is not finished.
 
+![Flow of diagnosing a NotReady node from API status to kubelet, runtime and Ready check](/diagrams/en/cka-w1-notready-path.svg)
+
 ## Self-Check Before Week 2
 
 - [ ] I can name each control plane component and what breaks without it.

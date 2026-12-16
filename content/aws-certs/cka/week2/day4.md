@@ -115,6 +115,8 @@ spec:
 | `subPath` 마운트 | 갱신되지 않는다 |
 | 환경 변수 | 갱신되지 않는다. Pod를 재시작해야 한다 |
 
+![사용 방식에 따라 ConfigMap·Secret 변경이 반영되는지 갈리는 그림](/diagrams/cka-w2-config-update.svg)
+
 ```bash
 kubectl rollout restart deployment/web
 ```

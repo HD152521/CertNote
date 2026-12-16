@@ -90,6 +90,8 @@ kubectl apply -f <cni-add-on.yaml>
 
 Until a Pod network add-on is installed, nodes are `NotReady` and CoreDNS does not start. A cluster uses one Pod network.
 
+![Diagram of the installation order: prepare nodes, kubeadm init, install CNI, join](/diagrams/en/cka-w1-kubeadm-order.svg)
+
 ### Join workers
 
 ```bash

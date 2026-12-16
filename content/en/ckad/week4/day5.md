@@ -71,6 +71,8 @@ There is no generator for NetworkPolicy, LimitRange or PersistentVolumeClaim. Kn
 - About 6-7 minutes per task is the average. Leave a task that passes 10 minutes.
 - Partial work can count, so leave correct parts in place.
 
+![Do known tasks first, then long ones by weight, then check everything.](/diagrams/en/ckad-w4-time-plan.svg)
+
 ## Before you submit a task
 
 - Right host and namespace?

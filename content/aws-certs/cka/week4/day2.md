@@ -155,6 +155,8 @@ kubectl get endpointslices -n kube-system -l kubernetes.io/service-name=kube-dns
 | 클러스터 이름은 되고 외부 이름은 실패 | `forward`의 상위 서버에 도달 불가 |
 | 짧은 이름은 실패, 전체 이름은 성공 | 호출자가 다른 네임스페이스에 있음 |
 
+![Pod의 resolv.conf, CoreDNS Pod, kube-dns Service, Corefile과 네트워크 정책 순으로 확인한다.](/diagrams/cka-w4-dns-debug-order.svg)
+
 ## kubelet과 Service IP의 일치
 
 Pod `resolv.conf`의 주소는 kubelet이 넣으므로 `kube-dns` Service의 ClusterIP와 같아야 한다. CoreDNS는 정상인데 새 Pod마다 해석에 실패하면 둘을 비교한다.

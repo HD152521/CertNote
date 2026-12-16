@@ -61,6 +61,8 @@ rules:
 - Subresources are written like `pods/exec` and `pods/log`.
 - Other selectors: `users`, `userGroups`, `verbs`, `namespaces`, `nonResourceURLs`.
 
+![Audit policy rules matched from the top with the first match applied](/diagrams/en/cks-w4-audit-first-match.svg)
+
 ## Enabling it on the API server
 
 ```yaml

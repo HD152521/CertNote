@@ -20,6 +20,8 @@
 
 단독 Pod는 노드가 죽어도 다시 스케줄되지 않는다. 문제가 일반 Pod를 요구하지 않으면 컨트롤러를 쓴다.
 
+![계속 도는 복제본, 노드마다 하나, 끝까지 실행, 일정 실행에 따라 컨트롤러를 고른다.](/diagrams/ckad-w1-controller-choice.svg)
+
 ## Deployment
 
 ```bash

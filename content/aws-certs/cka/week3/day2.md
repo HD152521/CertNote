@@ -49,6 +49,8 @@ desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValu
 
 예: replica 3개가 평균 CPU 90%, 목표 50%면 ceil(3 × 90 / 50) = ceil(5.4) = 6.
 
+![지표를 읽어 원하는 replica를 계산하고 워크로드를 바꾼 뒤 다시 측정한다.](/diagrams/cka-w3-hpa-loop.svg)
+
 - 비율이 1.0에 가까우면(기본 **tolerance** 0.1) 아무것도 바꾸지 않는다.
 - HPA별·방향별 tolerance 설정은 v1.37에서 stable이며 `behavior.scaleUp.tolerance`, `behavior.scaleDown.tolerance`에 쓴다.
 - 지표가 여러 개면 각각 계산한 뒤 **가장 큰 값**을 택한다.

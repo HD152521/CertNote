@@ -11,6 +11,8 @@
 
 Set a 110-minute timer and keep 10 minutes for review. Use only kubernetes.io/docs, falco.org/docs, kubernetes-sigs.github.io/bom, etcd.io/docs, the ingress-nginx nginx-configuration page, docs.cilium.io and istio.io/latest/docs. In the real exam, each task names the host and context: switch first.
 
+![Time plan going through familiar tasks, harder tasks, then review](/diagrams/en/cks-w4-exam-time-plan.svg)
+
 ```bash
 alias k=kubectl
 export do="--dry-run=client -o yaml"

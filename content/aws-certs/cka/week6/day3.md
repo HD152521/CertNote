@@ -92,6 +92,8 @@ helm uninstall front -n web
 - 노드 복구는 SSH 접속과 재확인이 필요하므로 끊기지 않는 시간에 둔다.
 - SSH 과제를 마치면 `kubectl`을 치기 전에 올바른 셸로 돌아왔는지 확인한다.
 
+![명령 하나짜리 과제, YAML 과제, 노드 복구 순으로 푼다.](/diagrams/cka-w6-solving-order.svg)
+
 ## 네트워크 과제 제출 전 확인
 
 - 매니페스트의 네임스페이스가 과제와 같거나 `-n`으로 적용했다.

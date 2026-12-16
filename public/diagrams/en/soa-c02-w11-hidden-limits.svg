@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 256" width="660" height="256" role="img" aria-labelledby="t d">
+<title id="t">Visible limits and hidden limits</title>
+<desc id="d">EBS, EFS, DynamoDB and Valkey or Redis OSS each have a second limit separate from the visible one.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="254" rx="8"/>
+<text class="h" x="170" y="28" text-anchor="middle" fill="#768390">What you are looking at</text><rect x="20" y="44" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="71" text-anchor="middle">EBS volume limit</text><rect x="20" y="93" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="120" text-anchor="middle">EFS throughput mode</text><rect x="20" y="142" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="169" text-anchor="middle">DynamoDB table capacity</text><rect x="20" y="191" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="218" text-anchor="middle">Redis node host CPU</text><text class="h" x="490" y="28" text-anchor="middle" fill="#768390">The other limit</text><rect x="340" y="44" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="71" text-anchor="middle">Instance's EBS limit</text><rect x="340" y="93" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="120" text-anchor="middle">EFS I/O limit</text><rect x="340" y="142" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="169" text-anchor="middle">Per partition: 3,000 R / 1,000 W</text><rect x="340" y="191" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="218" text-anchor="middle">Single engine thread</text>
+</svg>

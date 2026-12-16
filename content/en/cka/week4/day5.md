@@ -22,6 +22,8 @@ client -> Gateway/Ingress -> Service (virtual IP) -> EndpointSlice -> Pod:target
 | Policy | `kubectl describe netpol`, namespace labels |
 | Entry | `kubectl describe ingress` or `httproute`, `curl -H "Host: ..."` |
 
+![Entry point, names, Services and the Pod network, with NetworkPolicy filtering across them.](/diagrams/en/cka-w4-network-layers.svg)
+
 ## Quick Reference
 
 ### Services

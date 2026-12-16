@@ -96,6 +96,8 @@ spec:
 - PV 용량보다 작게 요청해도 바인딩할 수 있고, PV 전체가 그 PVC 몫이 된다.
 - `hostPath` PV는 단일 노드 실습용이다.
 
+![Pod 는 PVC 를 참조하고 PVC 는 조건을 만족하는 PV 에 바인딩된다.](/diagrams/ckad-w1-pvc-binding.svg)
+
 ## StorageClass와 회수 정책
 
 | 설정 | 값 | 효과 |

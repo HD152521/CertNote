@@ -39,6 +39,8 @@ Cluster **add-ons** such as CoreDNS and the CNI plugin run as ordinary workloads
 
 This chain is also your troubleshooting order: find the first link that did not happen.
 
+![Flow of a Deployment passing through the API server, controllers, scheduler and kubelet](/diagrams/en/cka-w1-deployment-chain.svg)
+
 ## kubectl That Pays Off in the Exam
 
 ### Contexts, namespaces and discovery

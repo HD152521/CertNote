@@ -57,6 +57,8 @@
 4. Verify with a command that shows the requirement.
 5. `exit` and move on.
 
+![Read the task, connect, make the change, verify it, then exit and move on.](/diagrams/en/cka-w6-exam-routine.svg)
+
 ```bash
 kubectl config current-context
 kubectl get all -n TARGET_NS

@@ -84,6 +84,8 @@ kubectl describe svc web
 
 각 노드의 kube-proxy가 Service 정의를 전달 규칙으로 바꾼다.
 
+![클라이언트 요청이 Service의 포트에서 kube-proxy 규칙을 거쳐 준비된 Pod의 targetPort로 간다.](/diagrams/cka-w4-service-path.svg)
+
 | 모드(Linux) | 비고 |
 |---|---|
 | `iptables` | v1.37의 기본값 |

@@ -11,6 +11,8 @@
 
 타이머를 110분으로 맞추고 10분은 검토에 남긴다. 참고 문서는 kubernetes.io/docs, falco.org/docs, kubernetes-sigs.github.io/bom, etcd.io/docs, ingress-nginx nginx-configuration 페이지, docs.cilium.io, istio.io/latest/docs만 사용한다. 실제 시험은 과제마다 호스트와 컨텍스트를 지정하므로 먼저 전환한다.
 
+![아는 과제, 어려운 과제, 검토 순으로 진행하는 시간 계획](/diagrams/cks-w4-exam-time-plan.svg)
+
 ```bash
 alias k=kubectl
 export do="--dry-run=client -o yaml"

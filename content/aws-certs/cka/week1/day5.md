@@ -78,6 +78,8 @@ systemctl status containerd
 
 조치 후에는 관리 호스트로 돌아와 노드가 `Ready`인지 확인한다. 확인하지 않은 수정은 끝난 것이 아니다.
 
+![NotReady 노드를 API 상태, kubelet, 런타임, Ready 확인 순으로 진단하는 흐름도](/diagrams/cka-w1-notready-path.svg)
+
 ## 2주차 전 자가 점검
 
 - [ ] 컨트롤 플레인 컴포넌트와 없을 때의 증상을 말할 수 있다.

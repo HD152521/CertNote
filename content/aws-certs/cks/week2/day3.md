@@ -43,6 +43,8 @@ kubectl label ns staging \
 | `audit` | 감사 로그 애너테이션에 기록 |
 | `warn` | 클라이언트에 경고 반환 |
 
+![Pod Security Admission의 enforce, audit, warn 모드별 결과](/diagrams/cks-w2-psa-modes.svg)
+
 적용 전에 영향을 미리 본다.
 
 ```bash

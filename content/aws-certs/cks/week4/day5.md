@@ -61,6 +61,8 @@ kubernetes.io/docs와 kubernetes.io/blog, falco.org/docs, kubernetes-sigs.github
 4. `--dry-run=client -o yaml`로 YAML을 만들고 고쳐 적용한다.
 5. 확인한 뒤 넘어가고, 오래 걸리면 표시해 둔다.
 
+![과제를 읽고 전환, 백업, 적용, 확인하는 시험 당일 루틴](/diagrams/cks-w4-exam-day-routine.svg)
+
 ```bash
 kubectl config use-context CONTEXT
 kubectl config set-context --current --namespace=NS

@@ -155,6 +155,8 @@ kubectl get endpointslices -n kube-system -l kubernetes.io/service-name=kube-dns
 | Cluster names work, external fail | Upstream in `forward` is unreachable |
 | Short name fails, full name works | Caller is in a different namespace |
 
+![Check the Pod resolv.conf, the CoreDNS Pods, the kube-dns Service, then the Corefile and network policy.](/diagrams/en/cka-w4-dns-debug-order.svg)
+
 ## Kubelet and Service IP Consistency
 
 The address in a Pod's `resolv.conf` comes from the kubelet, so it has to match the ClusterIP of the `kube-dns` Service. If every new Pod fails to resolve while CoreDNS looks healthy, compare the two.

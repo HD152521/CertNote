@@ -51,6 +51,8 @@ resources:
 - `identity`를 맨 앞에 두면 사실상 암호화가 꺼진다.
 - 과제가 `aescbc`처럼 특정 프로바이더를 지정하면 그것을 쓴다.
 
+![첫 번째 프로바이더가 쓰기를 암호화하고 identity가 예전 평문을 읽는 구조](/diagrams/cks-w2-encryption-providers.svg)
+
 API 서버에 연결한다.
 
 ```yaml

@@ -133,6 +133,8 @@ If an apply fails halfway, Terraform does **not** roll back the resources it alr
 
 Whatever you choose, do not let two tools manage the same resource. Each will try to undo the other's changes.
 
+![Diagram comparing how CDK and Terraform deploy and track resources](/diagrams/en/soa-c02-w6-cdk-terraform.svg)
+
 ## Git: The Record Behind Every Change
 
 Infrastructure code is useful only if the repository matches what is deployed. The basic discipline is:

@@ -104,6 +104,8 @@ kubectl get pod web -o jsonpath='{.status.containerStatuses[0].lastState.termina
 | `Pending` | Scheduling: resources, taints, selectors or unbound PVC |
 | `ContainerCreating` for long | Volume mount or CNI problem |
 
+![If the container started, read its logs; if it never started, read describe output and events.](/diagrams/en/cka-w5-logs-or-events.svg)
+
 | Exit code or reason | Meaning |
 |---|---|
 | `OOMKilled`, 137 | Memory limit exceeded, or node memory pressure |

@@ -51,6 +51,8 @@ kubectl get pod NAME -o yaml
 - After each task, verify with `get`, `describe` or `logs`. A created object is not necessarily a working one.
 - `kubectl explain` lists field names without leaving the terminal.
 
+![Set context and namespace, generate YAML, edit, apply, verify, then move to the next task.](/diagrams/en/ckad-w1-task-loop.svg)
+
 ### Order for a broken Pod
 
 1. `kubectl get pod` for the status column.

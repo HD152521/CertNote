@@ -118,6 +118,8 @@ Helm 값 `authentication.enabled=true`, `authentication.mutual.spire.enabled=tru
 - 네임스페이스 전체: 해당 네임스페이스에 셀렉터 없이 생성.
 - 워크로드: `spec.selector` 지정. 가장 좁게 일치하는 정책이 우선한다.
 
+![평문 요청이 PERMISSIVE에서는 허용되고 STRICT에서는 끊기는 분기](/diagrams/cks-w3-peer-auth-mode.svg)
+
 ```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication

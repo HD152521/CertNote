@@ -65,6 +65,8 @@ Under node memory pressure, the kubelet looks first at Pods using more than thei
 
 A request to the API server passes **authentication**, **authorization**, **mutating admission**, schema validation, and **validating admission** before it is stored. Resource policy lives in the admission stages.
 
+![Authentication, authorization, mutating admission, schema validation and validating admission run in order before storage.](/diagrams/en/cka-w3-admission-order.svg)
+
 | Object | Scope | What it does |
 |---|---|---|
 | `LimitRange` | Each container, Pod, or PVC | Injects default requests and limits, rejects values outside min and max |

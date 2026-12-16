@@ -127,6 +127,8 @@ A typical failed item has an ID, a description, and a remediation block at the e
 3. Find where that value is set now with `grep`, so you do not add a duplicate flag.
 4. Change it, restart or wait, and rerun only that ID with `--check`.
 
+![Loop of reading a failed kube-bench ID, fixing it and rerunning that check](/diagrams/en/cks-w1-kube-bench-loop.svg)
+
 | ID prefix in recent benchmarks | Area |
 |---|---|
 | 1.x | Control plane components |

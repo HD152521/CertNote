@@ -57,6 +57,8 @@
 4. 요구사항이 드러나는 명령으로 확인한다.
 5. `exit`하고 넘어간다.
 
+![과제를 읽고 접속해 변경하고 확인한 뒤 exit하고 넘어간다.](/diagrams/cka-w6-exam-routine.svg)
+
 ```bash
 kubectl config current-context
 kubectl get all -n TARGET_NS

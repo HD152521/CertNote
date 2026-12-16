@@ -92,6 +92,8 @@ helm uninstall front -n web
 - Leave the node repair for a block of uninterrupted time, since you must SSH and re-verify.
 - After each SSH task, confirm you are back on the right shell before typing `kubectl`.
 
+![Do one-command tasks first, then YAML tasks, then node recovery.](/diagrams/en/cka-w6-solving-order.svg)
+
 ## Before You Submit a Networking Task
 
 - The namespace in your manifest matches the task, or you applied it with `-n`.

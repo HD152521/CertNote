@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 256" width="660" height="256" role="img" aria-labelledby="t d">
+<title id="t">CDK 와 Terraform 이 배포하고 추적하는 방식</title>
+<desc id="d">CDK 는 CloudFormation 템플릿을 합성해 스택이 추적하고, Terraform 은 상태 파일로 직접 추적한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="254" rx="8"/>
+<text class="h" x="170" y="28" text-anchor="middle" fill="#768390">AWS CDK</text><rect x="20" y="44" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="71" text-anchor="middle">프로그래밍 언어 코드</text><rect x="20" y="93" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="120" text-anchor="middle">synth: CloudFormation 템플릿</text><rect x="20" y="142" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="169" text-anchor="middle">CloudFormation 스택이 추적</text><rect x="20" y="191" width="300" height="44" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="170" y="218" text-anchor="middle">배포 실패: 기본적으로 롤백</text><text class="h" x="490" y="28" text-anchor="middle" fill="#768390">Terraform</text><rect x="340" y="44" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="71" text-anchor="middle">HCL 설정</text><rect x="340" y="93" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="120" text-anchor="middle">plan 후 apply: 프로바이더 API</text><rect x="340" y="142" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="169" text-anchor="middle">상태(state) 파일이 추적</text><rect x="340" y="191" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="218" text-anchor="middle">배포 실패: 일부 변경이 남음</text>
+</svg>

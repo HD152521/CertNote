@@ -96,6 +96,8 @@ spec:
 - A PVC that requests less than the PV capacity can still bind; the whole PV is reserved for it.
 - A `hostPath` PV is for single-node practice only.
 
+![The Pod references a PVC, and the PVC binds to a PV that satisfies it.](/diagrams/en/ckad-w1-pvc-binding.svg)
+
 ## StorageClass and Reclaim Policy
 
 | Setting | Values | Effect |

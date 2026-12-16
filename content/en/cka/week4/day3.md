@@ -54,6 +54,8 @@ There is no imperative `kubectl create networkpolicy`. Copy an example from the 
 - Once isolated, only the listed rules are allowed. Replies to an allowed connection are allowed automatically.
 - Traffic from the Pod's own node is still accepted.
 
+![Both the source egress and the destination ingress must allow the connection.](/diagrams/en/cka-w4-netpol-both-sides.svg)
+
 ## AND Versus OR
 
 This is where most mistakes happen. Look at the dashes.

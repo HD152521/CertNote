@@ -108,6 +108,8 @@ kubectl create role backup-editor --verb=get,list,create,update,delete --resourc
 
 오퍼레이터는 커스텀 리소스를 관리하는 컨트롤러다. 일반적인 **컨트롤 루프**를 돈다: 객체를 감시하고, 원하는 상태와 실제 상태를 비교하고, 조치한 뒤 status를 갱신한다.
 
+![오퍼레이터가 감시, 비교, 조치, status 갱신을 반복하는 컨트롤 루프 그림](/diagrams/cka-w2-operator-loop.svg)
+
 애플리케이션 배포, 백업·복원, 스키마 변경을 동반한 업그레이드, 리더 선출 같은 운영 작업을 자동화한다.
 
 ### 설치

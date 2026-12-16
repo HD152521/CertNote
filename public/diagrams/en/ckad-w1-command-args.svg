@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 224" width="620" height="224" role="img" aria-labelledby="t d">
+<title id="t">How Pod command and args override the image</title>
+<desc id="d">What runs depends on whether the Pod spec sets command, args, both or neither.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="618" height="222" rx="8"/>
+<rect x="20" y="14" width="580" height="44" rx="5" fill="#768390" fill-opacity=".1" stroke="#768390" stroke-opacity=".5"/>
+<text class="h" x="36" y="41">Neither set</text><text class="m" x="584" y="41" text-anchor="end">ENTRYPOINT followed by CMD</text><rect x="20" y="64" width="580" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="36" y="91">args only</text><text class="m" x="584" y="91" text-anchor="end">Image ENTRYPOINT followed by args</text><rect x="20" y="114" width="580" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="36" y="141">command only</text><text class="m" x="584" y="141" text-anchor="end">Only command runs (CMD ignored)</text><rect x="20" y="164" width="580" height="44" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="36" y="191">command + args</text><text class="m" x="584" y="191" text-anchor="end">command followed by args</text>
+</svg>

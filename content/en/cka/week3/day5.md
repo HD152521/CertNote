@@ -7,6 +7,8 @@
 - Storage follows a chain: StorageClass, PV, PVC, Pod. Trace a problem along that chain.
 - In the exam, check the context and namespace first, change the smallest thing, then verify.
 
+![Admission accepts the object, the scheduler filters nodes, then the kubelet enforces limits.](/diagrams/en/cka-w3-placement-layers.svg)
+
 ## Scheduling on One Page
 
 | Goal | Tool | Hard or soft |

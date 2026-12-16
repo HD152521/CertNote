@@ -65,6 +65,8 @@ kubectl -n review get secret,configmap
 | `CrashLoopBackOff` | Command, configuration value or liveness probe |
 | `Running` but not `Ready` | Readiness probe path and port |
 
+![Flow of finding where an application is stuck from Pod creation to Ready](/diagrams/en/cka-w2-app-not-up.svg)
+
 After the fix, watch `kubectl rollout status deployment/api` and test from inside the cluster.
 
 ## Self-Check Before Week 3

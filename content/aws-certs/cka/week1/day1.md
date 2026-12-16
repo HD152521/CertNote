@@ -39,6 +39,8 @@ CoreDNS나 CNI 플러그인 같은 **애드온**은 보통 `kube-system`이나 �
 
 이 사슬이 곧 트러블슈팅 순서다. **처음으로 일어나지 않은 고리**를 찾으면 된다.
 
+![Deployment 생성이 API 서버, 컨트롤러, 스케줄러, kubelet 순으로 처리되는 흐름도](/diagrams/cka-w1-deployment-chain.svg)
+
 ## 시험에서 점수가 되는 kubectl
 
 ### 컨텍스트, 네임스페이스, 탐색

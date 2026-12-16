@@ -27,6 +27,8 @@
 - When `Ready` stays `False` or `Unknown`, the control plane adds the `node.kubernetes.io/not-ready` or `node.kubernetes.io/unreachable` taint.
 - By default, Pods tolerate those `NoExecute` taints for 300 seconds, so eviction is not instant.
 
+![Unknown means heartbeats stopped, False means the kubelet itself reports a problem.](/diagrams/en/cka-w5-node-ready-condition.svg)
+
 ### NotReady versus SchedulingDisabled
 
 - `Ready,SchedulingDisabled` is not a failure. Someone cordoned the node.

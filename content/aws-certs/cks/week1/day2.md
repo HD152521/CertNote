@@ -127,6 +127,8 @@ echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
 3. 지금 값이 설정된 곳을 `grep`으로 찾아 플래그를 중복 추가하지 않는다.
 4. 고치고 재시작하거나 기다린 뒤 `--check`로 그 ID만 다시 실행한다.
 
+![kube-bench 실패 ID를 확인하고 고친 뒤 다시 실행하는 순환](/diagrams/cks-w1-kube-bench-loop.svg)
+
 | 최근 벤치마크의 ID 접두 | 영역 |
 |---|---|
 | 1.x | 컨트롤 플레인 구성 요소 |

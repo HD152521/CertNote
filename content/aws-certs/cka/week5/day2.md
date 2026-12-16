@@ -34,6 +34,8 @@
 | API 요청이 느리거나 타임아웃 | etcd |
 | 특정 노드에서 Service IP가 안 됨 | 그 노드의 kube-proxy |
 
+![kubelet이 매니페스트 디렉터리에서 컨트롤 플레인 컴포넌트를 실행하며 컴포넌트마다 증상이 다르다.](/diagrams/cka-w5-static-pod-symptoms.svg)
+
 > ⚠️ **함정**: `FailedScheduling` 이벤트가 있는 `Pending`은 스케줄러가 동작해서 Pod를 거절한 것이다. 이벤트가 하나도 없는 `Pending`은 스케줄러가 안 돌고 있을 가능성이 높다.
 
 ## kubectl이 동작할 때

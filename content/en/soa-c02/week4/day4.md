@@ -104,6 +104,8 @@ The first question for any 4xx or 5xx is whether the load balancer generated it 
 
 If only the target metric rises, look at application logs. If the ELB metric rises, use this table.
 
+![Diagram separating load balancer errors from target errors by CloudWatch metric](/diagrams/en/soa-c02-w4-elb-error-source.svg)
+
 | Code | Meaning on an ALB | What to check |
 |------|------|------|
 | **460** | The client closed the connection before the idle timeout elapsed | Client timeout shorter than the response time |

@@ -357,8 +357,9 @@ export function branch({ title, desc, input, condition, yes, no, tail, w = 660 }
     [yes, lx, T.ok],
     [no, rx, T.danger],
   ].forEach(([s, x, c]) => {
+    // 갈래 글자는 연결선 오른쪽에 둔다(가운데에 두면 선이 글자를 가로지른다).
     body += `<line class="ln" x1="${x + bw / 2}" y1="${dY + 26}" x2="${x + bw / 2}" y2="${brY - 6}" marker-end="url(#a-${T.axis.slice(1)})"/>
-<text class="m" x="${x + bw / 2}" y="${dY + 46}" text-anchor="middle" fill="${c}">${esc(s.edge || '')}</text>
+<text class="m" x="${x + bw / 2 + 9}" y="${dY + 46}" style="fill:${c}">${esc(s.edge || '')}</text>
 <rect x="${x}" y="${brY}" width="${bw}" height="${bh}" rx="6" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-opacity=".55"/>
 <text class="t" x="${x + bw / 2}" y="${brY + 26}" text-anchor="middle" fill="${c}">${esc(s.label)}</text>`;
     if (s.sub)

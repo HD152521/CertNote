@@ -34,6 +34,8 @@
 | API requests are slow or fail with timeouts | etcd |
 | Service IPs stop working on one node | kube-proxy on that node |
 
+![The kubelet runs control plane components from the manifest directory, and each fails with its own symptom.](/diagrams/en/cka-w5-static-pod-symptoms.svg)
+
 > ⚠️ **Trap**: A `Pending` Pod with a `FailedScheduling` event means the scheduler is working and rejected the Pod. A `Pending` Pod with no event at all suggests no scheduler is running.
 
 ## When kubectl Works

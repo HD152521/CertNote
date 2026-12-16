@@ -127,6 +127,8 @@ current-context: default
 - `defaultAllow: true`면 백엔드가 죽었을 때 통과시키고, `false`면 차단한다.
 - 매니페스트 백업은 manifests 디렉터리 **바깥**에 둔다. API 서버가 올라오지 않으면 `crictl ps -a`, `crictl logs`, `/var/log/pods/`를 확인한다.
 
+![백엔드 장애 때 defaultAllow 값에 따라 통과하거나 차단되는 분기](/diagrams/cks-w3-webhook-fail-closed.svg)
+
 ## 이미지 서명과 검증
 
 ```bash

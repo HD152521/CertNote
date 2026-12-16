@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 256" width="660" height="256" role="img" aria-labelledby="t d">
+<title id="t">눈에 보이는 한계와 숨은 한계</title>
+<desc id="d">EBS, EFS, DynamoDB, Valkey·Redis OSS 마다 보이는 한계와 별개인 또 하나의 한계가 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="254" rx="8"/>
+<text class="h" x="170" y="28" text-anchor="middle" fill="#768390">지금 보고 있는 것</text><rect x="20" y="44" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="71" text-anchor="middle">EBS 볼륨 한도</text><rect x="20" y="93" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="120" text-anchor="middle">EFS 처리량 모드</text><rect x="20" y="142" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="169" text-anchor="middle">DynamoDB 테이블 용량</text><rect x="20" y="191" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="218" text-anchor="middle">Redis 노드의 호스트 CPU</text><text class="h" x="490" y="28" text-anchor="middle" fill="#768390">따로 있는 한계</text><rect x="340" y="44" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="71" text-anchor="middle">인스턴스의 EBS 한도</text><rect x="340" y="93" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="120" text-anchor="middle">EFS I/O 한도</text><rect x="340" y="142" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="169" text-anchor="middle">파티션당 읽기 3,000·쓰기 1,000</text><rect x="340" y="191" width="300" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="490" y="218" text-anchor="middle">단일 엔진 스레드</text>
+</svg>

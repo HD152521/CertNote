@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 207" width="660" height="207" role="img" aria-labelledby="t d">
+<title id="t">Helm and Kustomize flows</title>
+<desc id="d">Helm turns a chart and values into a release; Kustomize layers an overlay on a base and applies it.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="205" rx="8"/>
+<text class="h" x="170" y="28" text-anchor="middle" fill="#768390">Helm</text><rect x="20" y="44" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="71" text-anchor="middle">Chart + values</text><rect x="20" y="93" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="120" text-anchor="middle">helm install: release</text><rect x="20" y="142" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="169" text-anchor="middle">Revision history, rollback</text><text class="h" x="490" y="28" text-anchor="middle" fill="#768390">Kustomize</text><rect x="340" y="44" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="71" text-anchor="middle">base (plain YAML)</text><rect x="340" y="93" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="120" text-anchor="middle">apply an overlay on top</text><rect x="340" y="142" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="169" text-anchor="middle">kubectl apply -k</text>
+</svg>

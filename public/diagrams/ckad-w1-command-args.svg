@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 224" width="620" height="224" role="img" aria-labelledby="t d">
+<title id="t">Pod 의 command·args 가 이미지를 덮어쓰는 규칙</title>
+<desc id="d">Pod 스펙에 command 와 args 중 무엇을 적었는지에 따라 실행되는 것이 달라진다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="618" height="222" rx="8"/>
+<rect x="20" y="14" width="580" height="44" rx="5" fill="#768390" fill-opacity=".1" stroke="#768390" stroke-opacity=".5"/>
+<text class="h" x="36" y="41">둘 다 없음</text><text class="m" x="584" y="41" text-anchor="end">ENTRYPOINT 뒤에 CMD</text><rect x="20" y="64" width="580" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="36" y="91">args 만</text><text class="m" x="584" y="91" text-anchor="end">이미지 ENTRYPOINT 뒤에 args</text><rect x="20" y="114" width="580" height="44" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="36" y="141">command 만</text><text class="m" x="584" y="141" text-anchor="end">command 만 실행 (CMD 무시)</text><rect x="20" y="164" width="580" height="44" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="36" y="191">command + args</text><text class="m" x="584" y="191" text-anchor="end">command 뒤에 args</text>
+</svg>

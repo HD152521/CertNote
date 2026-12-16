@@ -27,6 +27,8 @@
 - `Ready`가 `False`나 `Unknown`으로 계속되면 컨트롤 플레인이 `node.kubernetes.io/not-ready` 또는 `node.kubernetes.io/unreachable` 테인트를 붙인다.
 - 기본적으로 Pod는 이 `NoExecute` 테인트를 300초 동안 허용하므로 즉시 축출되지는 않는다.
 
+![Ready가 Unknown이면 하트비트가 끊긴 것이고 False면 kubelet이 문제를 보고한 것이다.](/diagrams/cka-w5-node-ready-condition.svg)
+
 ### NotReady와 SchedulingDisabled
 
 - `Ready,SchedulingDisabled`는 장애가 아니다. 누군가 노드를 cordon한 것이다.

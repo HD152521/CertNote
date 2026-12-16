@@ -17,6 +17,8 @@ EBS 볼륨은 보통 한 번에 인스턴스 하나의 것이다. 서버 두 대
 
 "Windows"에 "SMB"나 "Active Directory"가 붙으면 FSx for Windows다. "HPC", "ML 학습", "S3에서 초당 수백 GB"는 Lustre, "알아서 늘어나는 Linux 공유 스토리지"는 EFS다. "데이터는 S3에 있는데 애플리케이션은 파일밖에 모른다"면 S3 Files다.
 
+![프로토콜과 워크로드에 따라 EFS, FSx, S3 Files 로 갈리는 선택 그림](/diagrams/soa-c02-w11-shared-fs-choice.svg)
+
 ## EFS: 성능은 크기만이 아니라 설정이다
 
 EFS는 데이터에 따라 늘고 줄기 때문에 용량을 프로비저닝하지 않는다. 대신 처리량이 어떻게 움직일지를 고른다.

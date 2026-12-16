@@ -115,6 +115,8 @@ spec:
 | `subPath` mount | Not updated |
 | Environment variable | Not updated; restart the Pods |
 
+![Diagram of whether ConfigMap and Secret changes apply, depending on how they are consumed](/diagrams/en/cka-w2-config-update.svg)
+
 ```bash
 kubectl rollout restart deployment/web
 ```

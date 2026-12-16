@@ -96,6 +96,8 @@ spec:
 
 - ConfigMap 볼륨은 `configMap.name`, Secret 볼륨은 `secret.secretName`을 쓴다.
 
+![개별 env, envFrom, 볼륨 마운트의 세 방법이 있고 변경 반영 여부가 다르다.](/diagrams/ckad-w3-config-consumption.svg)
+
 ## 갱신, 불변 설정, 누락 참조
 
 - ConfigMap을 바꿔도 Pod는 재시작되지 않는다. 환경 변수라면 `kubectl rollout restart deploy/NAME`을 실행한다.

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 124" width="720" height="124" role="img" aria-labelledby="t d">
+<title id="t">포트에서 패키지까지 좁혀 가기</title>
+<desc id="d">열린 포트에서 프로세스, 유닛, 패키지 순으로 추적한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="122" rx="8"/>
+<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><rect x="22" y="20" width="161" height="84" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="102.5" y="45" text-anchor="middle" fill="#6cb6ff">포트</text><text class="m" x="102.5" y="66" text-anchor="middle">리스닝 소켓</text><text class="m" x="102.5" y="85" text-anchor="middle">ss -tulpn</text><line x1="184" y1="62" x2="192" y2="62" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/><rect x="193" y="20" width="161" height="84" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="273.5" y="45" text-anchor="middle" fill="#6cb6ff">프로세스</text><text class="m" x="273.5" y="66" text-anchor="middle">PID 확인</text><text class="m" x="273.5" y="85" text-anchor="middle">ps -fp PID</text><line x1="355" y1="62" x2="363" y2="62" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/><rect x="364" y="20" width="161" height="84" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="444.5" y="45" text-anchor="middle" fill="#6cb6ff">유닛</text><text class="m" x="444.5" y="66" text-anchor="middle">소속 서비스</text><text class="m" x="444.5" y="85" text-anchor="middle">systemctl status PID</text><line x1="526" y1="62" x2="534" y2="62" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/><rect x="535" y="20" width="161" height="84" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="615.5" y="45" text-anchor="middle" fill="#f0a35e">패키지</text><text class="m" x="615.5" y="66" text-anchor="middle">바이너리 소속</text><text class="m" x="615.5" y="85" text-anchor="middle">dpkg -S PATH</text>
+</svg>

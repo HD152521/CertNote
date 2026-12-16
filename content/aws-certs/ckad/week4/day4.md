@@ -27,6 +27,8 @@ kubectl config set-context --current --namespace=NAMESPACE
 | 서비스와 네트워킹 | 20% | 10-12 |
 | 관측성과 유지보수 | 15% | 13-14 |
 
+![지문을 읽고 네임스페이스와 이름을 확인해 풀고 검증한 뒤 다음 과제로 간다.](/diagrams/ckad-w4-mock-loop.svg)
+
 ## 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs

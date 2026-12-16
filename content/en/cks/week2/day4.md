@@ -51,6 +51,8 @@ resources:
 - `identity` placed first effectively disables encryption.
 - If a task names a specific provider, such as `aescbc`, use that one.
 
+![Provider list where the first entry encrypts writes and identity reads old plaintext](/diagrams/en/cks-w2-encryption-providers.svg)
+
 Wire it into the API server:
 
 ```yaml

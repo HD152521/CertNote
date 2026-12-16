@@ -90,6 +90,8 @@ kubectl apply -f <cni-add-on.yaml>
 
 Pod 네트워크 애드온을 설치하기 전에는 노드가 `NotReady`이고 CoreDNS가 뜨지 않는다. 클러스터에는 Pod 네트워크를 하나만 둔다.
 
+![노드 준비, kubeadm init, CNI 설치, join 순의 설치 단계 그림](/diagrams/cka-w1-kubeadm-order.svg)
+
 ### 워커 조인
 
 ```bash

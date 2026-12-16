@@ -83,6 +83,8 @@ spec:                              # Pod spec (template.spec in a Deployment)
 - Most mistakes in this domain are indentation: a field placed at Pod level that belongs to the container, or the reverse.
 - `kubectl apply` reports unknown fields; read that error instead of guessing. `kubectl explain pod.spec.securityContext` shows what is allowed at that level.
 
+![Some settings live at Pod level and others at container level.](/diagrams/en/ckad-w3-field-levels.svg)
+
 ## Hands-on Tasks
 
 Allowed documentation: kubernetes.io/docs

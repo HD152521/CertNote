@@ -103,6 +103,8 @@ spec:
 | 객체는 생성, 효과 없음 | 컨트롤러 Deployment와 로그, 객체의 `status`와 이벤트 |
 | 컨트롤러의 `forbidden` | 해당 ServiceAccount의 RoleBinding |
 
+![CRD, 커스텀 리소스, 컨트롤러, RBAC 가 함께 애플리케이션 운영을 코드화한다.](/diagrams/ckad-w3-operator-parts.svg)
+
 ## status, scale, 권한
 
 ```yaml

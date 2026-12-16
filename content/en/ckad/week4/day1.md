@@ -40,6 +40,8 @@ spec:
 - With more than one port, each port needs a `name`.
 - `containerPort` in the Pod is mostly informational. The process must actually listen on that port.
 
+![External traffic enters on nodePort, passes the Service port and reaches the container targetPort.](/diagrams/en/ckad-w4-service-ports.svg)
+
 ## Creating
 
 ```bash

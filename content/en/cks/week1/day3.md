@@ -20,6 +20,8 @@
 - A RoleBinding that references a ClusterRole limits it to that namespace. This is the usual way to reuse `view` or `edit`.
 - `roleRef` cannot be changed. Delete the binding and create it again.
 
+![Comparison of ClusterRole scope through a RoleBinding and a ClusterRoleBinding](/diagrams/en/cks-w1-rbac-binding-scope.svg)
+
 ## Imperative Creation
 
 ```bash

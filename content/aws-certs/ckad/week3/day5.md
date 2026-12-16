@@ -83,6 +83,8 @@ spec:                              # Pod spec (Deployment에서는 template.spec
 - 이 도메인의 실수는 대개 들여쓰기다. 컨테이너에 속한 필드를 Pod 수준에 두거나 그 반대다.
 - `kubectl apply`는 알 수 없는 필드를 알려 준다. 추측하지 말고 그 오류를 읽는다. `kubectl explain pod.spec.securityContext`는 해당 수준에서 허용되는 필드를 보여 준다.
 
+![일부 설정은 Pod 수준에, 일부는 컨테이너 수준에 둔다.](/diagrams/ckad-w3-field-levels.svg)
+
 ## 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs

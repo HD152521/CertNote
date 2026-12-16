@@ -4,6 +4,8 @@
 
 Today follows an image from the registry to a running service: Amazon ECR stores it, Amazon ECS or Amazon EKS deploys it, and CloudWatch agents with Container Insights watch it.
 
+![Flow of an image going through ECR to ECS or EKS and being watched by CloudWatch](/diagrams/en/soa-c02-w7-image-to-service.svg)
+
 ## Amazon ECR: Where Images Live
 
 Amazon Elastic Container Registry (ECR) is a private registry per account and Region. A push looks like this:

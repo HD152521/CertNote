@@ -111,6 +111,8 @@ The checkout page is slow at lunchtime. The stack is an application tier, an Ela
 3. **Check the database.** In Database Insights, compare DB load by wait event between the quiet and busy periods. Lock waits on an inventory row need a transaction fix, not a bigger instance. I/O waits and CPU waits point to different remedies.
 4. **Check DynamoDB.** Look at the throttle metrics for the table **and its global secondary indexes**. A throttled GSI can cause writes to the base table to be throttled, which surprises people who only watch the table.
 
+![Flow of checking tier, cache, database and DynamoDB for a slow checkout page](/diagrams/en/soa-c02-w11-slow-checkout.svg)
+
 Latency metrics need care. DynamoDB `SuccessfulRequestLatency` measures time inside the service only, so a slow client, a distant Region or retries after throttling do not show in it. If the metric is low but the application is slow, look at the client side.
 
 ```bash

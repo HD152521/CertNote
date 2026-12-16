@@ -27,6 +27,8 @@ kubectl config set-context --current --namespace=NAMESPACE
 | Services and Networking | 20% | 10-12 |
 | Observability and Maintenance | 15% | 13-14 |
 
+![Read the task, confirm namespace and names, solve, verify, then go on to the next one.](/diagrams/en/ckad-w4-mock-loop.svg)
+
 ## Hands-on Tasks
 
 Allowed documentation: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs
