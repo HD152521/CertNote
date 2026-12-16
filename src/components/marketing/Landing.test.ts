@@ -37,7 +37,8 @@ const CERTS: CertMeta[] = [
   cert('linux-master-1', 'linux', 31, 4),
   cert('linux-master-2', 'linux', 3, 5),
 ];
-const PROPS = { certCount: 5, pageCount: 4321, questionCount: 7654, certs: CERTS };
+const INCIDENT = { lang: 'ko', dayHref: '/kubernetes/cka/week1/day1', moreHref: '/lab/k8s-cka-troubleshoot' } as const;
+const PROPS = { certCount: 5, pageCount: 4321, questionCount: 7654, certs: CERTS, incident: INCIDENT };
 
 function renderHtml(props = PROPS): string {
   return renderToStaticMarkup(createElement(Landing, props));
@@ -145,7 +146,7 @@ describe('Landing — 본문 분량', () => {
       .filter((d) => existsSync(join(root, d, 'meta.json')))
       .map((d) => JSON.parse(readFileSync(join(root, d, 'meta.json'), 'utf8')) as CertMeta);
     expect(real.length).toBeGreaterThanOrEqual(13);
-    const props = { certCount: real.length, pageCount: sumDayCount(real), questionCount: getAllQuestions().length, certs: real };
+    const props = { certCount: real.length, pageCount: sumDayCount(real), questionCount: getAllQuestions().length, certs: real, incident: INCIDENT };
     const len = visibleText(renderHtml(props)).length;
     expect(len).toBeGreaterThanOrEqual(2000);
   });
@@ -169,9 +170,9 @@ describe('Landing — FAQ 와 JSON-LD 1:1', () => {
 describe('Landing — 정정된 문구', () => {
   const text = visibleText(renderHtml());
 
-  it('하루 학습 시간은 단일 상수에서 온다(히어로·SAA 카드·FAQ)', () => {
+  it('하루 학습 시간은 단일 상수에서 온다(소개 문구·FAQ)', () => {
     const hits = text.split(`${DAILY_STUDY_MINUTES}분`).length - 1;
-    expect(hits).toBeGreaterThanOrEqual(3);
+    expect(hits).toBeGreaterThanOrEqual(2);
     expect(text).not.toMatch(/15분/);
   });
 
@@ -186,9 +187,8 @@ describe('Landing — 정정된 문구', () => {
     expect(text).not.toContain('재시험');
   });
 
-  it('복습·모의고사가 가입 필요임을 히어로 대표 카드와 안내 줄에서 밝힌다', () => {
+  it('복습·모의고사가 가입 필요임을 안내 줄에서 밝힌다', () => {
     expect(text).toContain('모의고사·복습·AI 설명은 무료 가입 후 이용');
-    expect(text).toContain('실전 모의고사 · 간격반복 복습 (무료 가입 후 이용)');
     expect(text).not.toContain('자동 복습');
   });
 });

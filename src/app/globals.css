@@ -374,3 +374,28 @@ body:has([data-exam-running]) .feedback-fab {
     display: none;
   }
 }
+
+/* 홈(/, /en)은 장애 대응 콘솔: 테마와 상관없이 어두운 팔레트를 쓰고 테마 버튼을 숨긴다. */
+html:has([data-home-page]) {
+  --bg: #0a0f0d;
+  --bg-subtle: #0d1412;
+  --bg-elevated: #111a17;
+  --fg: #e7f1ed;
+  --fg-muted: #a9bdb6;
+  --fg-faint: #7f958d;
+  --faint-text: #7f958d;
+  --border: #1d2a26;
+  --border-strong: #2f4a42;
+  --accent: #2dd4bf;
+  --accent-fg: #04201b;
+  --success: #4ade80;
+  --success-text: #6ee7a0;
+  --warning: #f5b544;
+  --warning-text: #f5b544;
+  --danger: #ff8a7a;
+  --code-bg: #0d1412;
+  color-scheme: dark;
+}
+html:has([data-home-page]) [data-theme-toggle] {
+  display: none;
+}
