@@ -6,7 +6,7 @@
 <path d="M98 60H160" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round"/><path d="M166 60L155.5 55.9L155.5 64.1z" fill="#539bf5"/>
 <rect x="170" y="36" width="130" height="48" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2.5"/><text x="235" y="64" font-size="11.5" font-weight="700">API Gateway</text>
 <path d="M300 60H350" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round"/><path d="M356 60L345.5 55.9L345.5 64.1z" fill="#539bf5"/><text x="325" y="50" fill="#539bf5" font-size="10.5" font-weight="700">VPC Link</text>
-<rect x="400" y="30" width="330" height="60" rx="12" fill="#57ab5a" fill-opacity=".06" stroke="#57ab5a" stroke-width="2" stroke-dasharray="6 5"/><text x="565" y="42" fill="#57ab5a" font-size="10.5" font-weight="700" text-anchor="start" x="414">VPC 내부</text>
+<rect x="400" y="30" width="330" height="60" rx="12" fill="#57ab5a" fill-opacity=".06" stroke="#57ab5a" stroke-width="2" stroke-dasharray="6 5"/><text x="414" y="46" fill="#57ab5a" font-size="10.5" font-weight="700" text-anchor="start">VPC 내부</text>
 <rect x="414" y="52" width="100" height="32" rx="6" fill="#2d333b" stroke="#57ab5a"/><text x="464" y="72" font-size="10.5" font-weight="700">NLB/ALB</text>
 <path d="M514 68H546" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round"/>
 <rect x="550" y="52" width="150" height="32" rx="6" fill="#2d333b" stroke="#57ab5a"/><text x="625" y="72" font-size="10.5" font-weight="700">ECS / EC2</text>
