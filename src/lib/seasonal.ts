@@ -3,7 +3,8 @@
 // 끄는 법: CHRISTMAS_DECOR 를 false 로 바꾸면 장식이 통째로 사라진다(마크업·CSS 모두 영향 없음).
 // 기간이 지나면 저절로 꺼지지만, 비로그인 홈(/)은 정적 프리렌더라 **다음 배포 때** 꺼진다 —
 // 날짜 판정이 빌드 시점에 한 번 일어나기 때문이다. 로그인 학습 홈(/home)은 요청마다 판정한다.
-export const CHRISTMAS_DECOR = true;
+// 2026-12-16: 눈·선물 리본이 첫 화면 글과 겹쳐 읽기를 방해해 껐다.
+export const CHRISTMAS_DECOR = false;
 
 // 한국 시간 기준 [시작, 끝) 구간. 끝은 12/26 00:00 KST(크리스마스 당일까지 켜 둔다).
 const SEASON_START = Date.parse('2026-12-01T00:00:00+09:00');

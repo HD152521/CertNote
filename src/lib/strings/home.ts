@@ -6,7 +6,7 @@ import type { Dict } from './dict';
  * 두 홈이 같은 컴포넌트(HomeHero, HeroSlot, FeaturedCerts)를 쓰므로 문구는 여기 ko/en 쌍으로만 둔다.
  * 키가 한쪽에만 있으면 타입 오류가 난다. `{name}` 자리는 `fmt` 로 채운다.
  *
- * ⚠️ h1Lead·h1Tail·introLead·introStrong 은 SEO 문구다 — 글자를 바꾸면 안 된다(한국어는 기존 Landing,
+ * ⚠️ h1Lead·h1Tail·introLead·introStrong 은 검색에 노출되는 본문이다 — 글자를 바꾸면 안 된다(한국어는 기존 Landing,
  * 영어는 기존 en/page 와 같은 글자).
  */
 export type HomeKey =
@@ -32,10 +32,12 @@ export type HomeKey =
   | 'resumeProgress'
   | 'resumeTip'
   | 'slotAria'
+  // 첫 화면 문제
+  | 'quizLabel'
+  | 'quizNext'
   // 자격증 영역
   | 'tracksHeading'
   | 'tracksLead'
-  | 'tileStart'
   | 'groupAws'
   | 'groupLinux'
   | 'groupData'
@@ -49,8 +51,7 @@ export const homeStrings: Dict<HomeKey> = {
     eyebrow: '한국어 노트 · 연습문제 · 복습으로 준비하는 AWS 자격증 독학 사이트',
     h1Lead: '한국어로 배우는',
     h1Tail: 'AWS 자격증 합격 가이드',
-    introLead:
-      '주차별 구조화된 커리큘럼 • 매일 {minutes}분 안팎 심화 노트 • 연습문제·모의고사·간격반복 복습까지. 전 과정 무료.',
+    introLead: 'AWS·Kubernetes·Claude·SQLD·리눅스마스터, 하루 {minutes}분 노트. 전부 무료.',
     introStrong: '',
     note: '✓ 전 주차 노트·연습문제 로그인 없이 열람 • ✓ 모의고사·복습·AI 설명은 무료 가입 후 이용',
     primaryCta: '무료로 시작하기',
@@ -69,7 +70,8 @@ export const homeStrings: Dict<HomeKey> = {
     slotAria: '{code} {name} — {cta}',
     tracksHeading: '자격증 트랙 {n}개',
     tracksLead: '입문용 Cloud Practitioner와 리눅스마스터 트랙도 같은 구조(주차별 노트, 하루 한 편, 연습 문제)로 열려 있습니다.',
-    tileStart: 'Week 1부터 보기',
+    quizLabel: '{code} 실전 문제 · 가입 없이 바로 풀기',
+    quizNext: '{code} 1일차 시작하기',
     groupAws: 'AWS',
     groupLinux: '리눅스마스터',
     groupData: 'SQLD',
@@ -82,9 +84,8 @@ export const homeStrings: Dict<HomeKey> = {
     eyebrow: 'Free certification study notes, fully in English',
     h1Lead: 'Certification prep, ',
     h1Tail: 'one day at a time',
-    introLead:
-      'In-depth daily study notes for 11 AWS certifications, SQL Developer (SQLD) and Linux Master Level 1 and 2 — written to be read on your commute, with practice questions after every lesson. ',
-    introStrong: 'Everything is free to read, and every track is fully available in English.',
+    introLead: 'Free daily notes for AWS, Kubernetes, Claude, SQLD and Linux exams.',
+    introStrong: '',
     note: 'Notes and practice questions need no sign-up; mock exams and spaced-repetition review are free with an account.',
     primaryCta: 'Start free',
     browseCta: 'Browse all tracks',
@@ -102,7 +103,8 @@ export const homeStrings: Dict<HomeKey> = {
     slotAria: '{code} {name} — {cta}',
     tracksHeading: 'All {n} tracks',
     tracksLead: 'Every track has the same shape: weekly notes, one lesson a day, practice questions at the end.',
-    tileStart: 'Start Week 1',
+    quizLabel: '{code} practice question · no sign-up',
+    quizNext: 'Start day 1 of {code}',
     groupAws: 'AWS',
     groupLinux: 'Linux Master',
     groupData: 'SQL Developer (SQLD)',
