@@ -15,6 +15,21 @@ const EXAM_ID_PREFIX = 'exam-';
 // 2026-10-26 PR #24: DVA·SAA 사실 정정(보기·해설), SCS '핀딩'→'결과' 표기 정리.
 const DAY_REVISION_SUFFIX = '#r2';
 const REVISED_DAY_QUESTIONS = new Set([
+  // 2026-12-15 PR #214: DOP-C02 보기 힌트 누출 수정(보기 문구 변경).
+  'dop-c02-w9-d5-q1',
+  'dop-c02-w9-d5-q3',
+  'dop-c02-w9-d5-q6',
+  'dop-c02-w9-d5-q8',
+  'dop-c02-w9-d5-q9',
+  'dop-c02-w9-d5-q11',
+  'dop-c02-w14-d2-q4',
+  'dop-c02-w15-d4-q1',
+  'dop-c02-w15-d4-q2',
+  'dop-c02-w15-d4-q3',
+  'dop-c02-w15-d4-q4',
+  'dop-c02-w15-d4-q5',
+  'dop-c02-w15-d4-q6',
+  'dop-c02-w15-d4-q7',
   'dva-c02-w11-d1-q5',
   'dva-c02-w3-d4-q6',
   'dva-c02-w5-d1-q5',
