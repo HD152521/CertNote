@@ -24,15 +24,18 @@ export function SearchDialog({ index = [], onClose }: SearchDialogProps) {
   // 작은 제목 인덱스를 먼저, 본문 포함 인덱스를 이어서 받는다(둘 다 정적 캐시).
   const [titleIndex, setTitleIndex] = useState<SearchEntry[] | null>(null);
   const [bodyIndex, setBodyIndex] = useState<SearchBodyEntry[] | null>(null);
+  // 본문 인덱스가 오기 전에는 '결과 없음'이라고 단정하지 않는다.
+  const [bodyFailed, setBodyFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    const loadIndex = <T,>(url: string, apply: (index: T[]) => void) =>
+    const loadIndex = <T,>(url: string, apply: (index: T[]) => void, fail?: () => void) =>
       fetch(url)
         .then((r) => r.json())
         .then((d) => { if (active && Array.isArray(d.index)) apply(d.index as T[]); })
-        .catch(() => {});
+        .catch(() => { if (active) fail?.(); });
     loadIndex<SearchEntry>('/api/search/titles', setTitleIndex);
-    loadIndex<SearchBodyEntry>('/api/search', setBodyIndex);
+    // 결과 순서가 바뀌므로 선택 줄도 맨 위로 되돌린다.
+    loadIndex<SearchBodyEntry>('/api/search', (next) => { setBodyIndex(next); setActive(0); }, () => setBodyFailed(true));
     return () => { active = false; };
   }, []);
 
@@ -85,7 +88,7 @@ export function SearchDialog({ index = [], onClose }: SearchDialogProps) {
         <ul className="max-h-[60vh] overflow-y-auto p-1.5">
           {results.length === 0 && (
             <li className="px-3 py-6 text-center text-sm text-fg-muted">
-              {bodyIndex === null && titleIndex === null ? s.searchLoading : s.searchNoResults}
+              {bodyIndex === null && !bodyFailed ? s.searchLoading : s.searchNoResults}
             </li>
           )}
           {results.map((r, i) => (
