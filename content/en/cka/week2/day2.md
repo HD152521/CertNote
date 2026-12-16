@@ -108,6 +108,8 @@ kubectl create role backup-editor --verb=get,list,create,update,delete --resourc
 
 An operator is a controller that manages custom resources. It runs the usual **control loop**: watch the object, compare desired and actual state, act, update status.
 
+![Diagram of an operator loop: watch, compare, act and update status](/diagrams/en/cka-w2-operator-loop.svg)
+
 Operators automate tasks such as deploying an application, taking and restoring backups, handling upgrades with schema changes, and choosing a leader.
 
 ### Installing one

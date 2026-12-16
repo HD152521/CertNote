@@ -136,6 +136,8 @@ kubectl delete -k overlays/prod
 | Adjust your own YAML per environment | Kustomize |
 | Release history and rollback | Helm |
 
+![Diagram comparing the Helm release flow with the Kustomize overlay flow](/diagrams/en/cka-w2-helm-kustomize.svg)
+
 ## Troubleshooting Releases and Patches
 
 ### Chart structure

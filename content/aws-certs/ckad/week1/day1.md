@@ -81,6 +81,8 @@ ENTRYPOINT ["/app"]
 
 `kubectl run`에서 `--` 뒤의 값은 `args`가 된다. `command`로 넣으려면 `--command`를 붙인다.
 
+![Pod 스펙에 command 와 args 중 무엇을 적었는지에 따라 실행되는 것이 달라진다.](/diagrams/ckad-w1-command-args.svg)
+
 ## 빌드, 태그, 저장, 푸시
 
 `docker`와 `podman`은 기본 하위 명령이 같다.

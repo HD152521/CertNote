@@ -43,6 +43,8 @@ kubectl label ns staging \
 | `audit` | Recorded in the audit log annotation |
 | `warn` | Warning returned to the client |
 
+![Outcomes of the enforce, audit and warn modes of Pod Security Admission](/diagrams/en/cks-w2-psa-modes.svg)
+
 Preview the impact before enforcing:
 
 ```bash

@@ -42,6 +42,8 @@ kubectl uncordon NODE
 4. Is it an RBAC refusal? Read the message for user, verb, resource, and namespace.
 5. Roll back from your backup when time is short, then retry carefully.
 
+![Flow of checking API server, kubelet, network and RBAC after a change](/diagrams/en/cks-w1-troubleshoot-order.svg)
+
 > ⚠️ **Trap**: Fixing the named item but leaving the cluster unhealthy loses marks on later tasks as well. Wait for components to return before moving on.
 
 ## Exam-Day Habits for This Domain

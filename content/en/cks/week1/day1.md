@@ -30,6 +30,8 @@ CKS is a two-hour performance-based exam with 15 to 20 tasks on live clusters (K
 - NetworkPolicy is namespaced. There is no built-in cluster-wide NetworkPolicy, so "cluster-level restriction" means applying a baseline to each namespace.
 - Traffic between a Pod and the node it runs on is always allowed.
 
+![A connection succeeds only when both source egress and destination ingress allow it](/diagrams/en/cks-w1-netpol-both-ends.svg)
+
 | Field | Role |
 |---|---|
 | `spec.podSelector` | Which Pods the policy protects |

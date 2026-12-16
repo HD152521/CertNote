@@ -36,6 +36,8 @@ USER 65532:65532
 ENTRYPOINT ["/app"]
 ```
 
+![Multi-stage build copying only the build output into a distroless image](/diagrams/en/cks-w3-multistage-build.svg)
+
 Checklist when a task says "harden this Dockerfile":
 
 - Pin a specific version or digest; never `latest`.

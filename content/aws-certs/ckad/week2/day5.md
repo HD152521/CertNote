@@ -85,6 +85,8 @@ kubectl rollout status deploy/NAME -n NS
 kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web.NS.svc.cluster.local
 ```
 
+![실패한 Pod 를 확인한 뒤 Helm 릴리스인지에 따라 되돌리는 방법을 고른다.](/diagrams/ckad-w2-broken-release.svg)
+
 ## 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Deployments", "Debug Running Pods"와 `helm.sh/docs`.

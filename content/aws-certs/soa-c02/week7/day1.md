@@ -4,6 +4,8 @@
 
 오늘은 이미지가 레지스트리에서 실행 중인 서비스가 되기까지를 따라간다. Amazon ECR이 저장하고, Amazon ECS나 Amazon EKS가 배포하고, CloudWatch 에이전트와 Container Insights가 지켜본다.
 
+![이미지가 ECR 을 거쳐 ECS·EKS 에 배포되고 CloudWatch 로 감시되는 흐름도](/diagrams/soa-c02-w7-image-to-service.svg)
+
 ## Amazon ECR: 이미지가 사는 곳
 
 Amazon Elastic Container Registry(ECR)는 계정·리전별 프라이빗 레지스트리다. 푸시 과정은 다음과 같다.

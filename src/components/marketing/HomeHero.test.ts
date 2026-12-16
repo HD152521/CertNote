@@ -7,7 +7,8 @@ import { DEFAULT_CATEGORY, EN_CATEGORY } from '@/lib/category';
 import { listAllCerts, listCerts } from '@/lib/content';
 import { DAILY_STUDY_MINUTES } from '@/lib/studyTime';
 import { homeStrings } from '@/lib/strings/home';
-import { FeaturedCerts, FEATURED_SLUGS } from './FeaturedCerts';
+import { FeaturedCerts } from './FeaturedCerts';
+import { homeQuiz } from './homeQuizData';
 import { HERO_SLOT_FRAME, HeroSlotView } from './HeroSlot';
 import { HomeHero } from './HomeHero';
 import { certCodes, heroFeatured } from './homeData';
@@ -26,7 +27,7 @@ async function renderShared(lang: 'ko' | 'en'): Promise<string> {
   const certs = lang === 'en' ? await listCerts(EN_CATEGORY) : await listAllCerts();
   return renderToStaticMarkup(
     createElement('div', null,
-      createElement(HomeHero, { lang, featured: heroFeatured(certs, lang), codes: certCodes(certs), browseHref: '#tracks' }),
+      createElement(HomeHero, { lang, featured: heroFeatured(certs, lang), codes: certCodes(certs), browseHref: '#tracks', quiz: await homeQuiz(lang) }),
       createElement(FeaturedCerts, { lang, certs }),
     ),
   );
@@ -50,11 +51,15 @@ describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
     expect(new Set(enCerts).size).toBe(new Set(koCerts).size);
   });
 
-  it('큰 타일은 FEATURED_SLUGS 만이고 나머지는 목록이다(균일 격자가 아니다)', async () => {
+  it('트랙은 큰 카드 없이 목록이고, 첫 화면 문제는 두 언어가 같은 정답이다', async () => {
     const html = await renderShared('en');
-    const tile = (slug: string) => new RegExp(`md:col-span-[^>]*href="/en/${slug}"`).test(html);
-    for (const slug of FEATURED_SLUGS) expect(tile(slug), slug).toBe(true);
-    expect(tile('sqld')).toBe(false);
+    expect(html).not.toMatch(/md:col-span-[^>]*href="\/en\//);
+    const [ko, en] = await Promise.all([homeQuiz('ko'), homeQuiz('en')]);
+    expect(ko?.question.answer).toBe(en?.question.answer);
+    expect(ko?.question.choices).toHaveLength(en?.question.choices.length ?? -1);
+    expect(ko?.dayHref).toBe('/aws/saa-c03/week1/day1');
+    expect(en?.dayHref).toBe('/en/saa-c03/week1/day1');
+    expect(HANGUL.test(JSON.stringify(en))).toBe(false);
   });
 
   it('영어 홈 전체에 한글이 없다', async () => {
@@ -71,17 +76,16 @@ describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
 });
 
 describe('홈 SEO 문구 보존', () => {
-  it('한국어 H1·첫 문단이 기존 글자 그대로다', async () => {
+  it('한국어 H1 은 그대로이고 소개에 전 분야가 있다', async () => {
     const html = await renderShared('ko');
     expect(html).toContain('한국어로 배우는<br/><span class="text-accent">AWS 자격증 합격 가이드</span>');
-    expect(html).toContain(`주차별 구조화된 커리큘럼 • 매일 ${DAILY_STUDY_MINUTES}분 안팎 심화 노트 • 연습문제·모의고사·간격반복 복습까지. 전 과정 무료.`);
+    expect(html).toContain(`AWS·Kubernetes·Claude·SQLD·리눅스마스터, 하루 ${DAILY_STUDY_MINUTES}분 노트.`);
   });
 
-  it('영어 H1·설명이 기존 글자 그대로다', async () => {
+  it('영어 H1 은 그대로이고 소개에 Kubernetes·Claude 가 있다', async () => {
     const html = await renderShared('en');
     expect(html).toContain('Certification prep, <br/><span class="text-accent">one day at a time</span>');
-    expect(html).toContain('In-depth daily study notes for 11 AWS certifications, SQL Developer (SQLD) and Linux Master Level 1 and 2 — written to be read on your commute, with practice questions after every lesson. <strong');
-    expect(html).toContain('Everything is free to read, and every track is fully available in English.');
+    expect(html).toContain('Free daily notes for AWS, Kubernetes, Claude, SQLD and Linux exams.');
   });
 });
 

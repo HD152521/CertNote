@@ -30,6 +30,8 @@ CKS는 실제 클러스터에서 15~20개 과제를 2시간 동안 푸는 실기
 - NetworkPolicy는 네임스페이스 단위 객체다. 기본 API에는 클러스터 전체용 NetworkPolicy가 없으므로 "클러스터 수준 제한"은 네임스페이스마다 기준 정책을 적용하는 것이다.
 - Pod와 그 Pod가 실행 중인 노드 사이의 트래픽은 항상 허용된다.
 
+![출발지 egress와 목적지 ingress가 모두 허용해야 연결이 성립하는 흐름](/diagrams/cks-w1-netpol-both-ends.svg)
+
 | 필드 | 역할 |
 |---|---|
 | `spec.podSelector` | 정책이 보호할 Pod |

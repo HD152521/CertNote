@@ -17,6 +17,8 @@
 | Find misconfigurations in files | `trivy config DIR` |
 | Check an SBOM | `trivy sbom FILE` |
 
+![Targets of KubeSec, KubeLinter and Trivy, followed by fixing and rerunning](/diagrams/en/cks-w3-scan-tools.svg)
+
 ## KubeSec
 
 ```bash

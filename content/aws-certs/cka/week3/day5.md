@@ -7,6 +7,8 @@
 - 스토리지는 StorageClass → PV → PVC → Pod 사슬이다. 문제는 이 사슬을 따라 추적한다.
 - 시험에서는 context와 네임스페이스를 먼저 확인하고, 최소한만 바꾼 뒤 검증한다.
 
+![어드미션이 객체를 받고 스케줄러가 노드를 거른 뒤 kubelet이 limits를 강제한다.](/diagrams/cka-w3-placement-layers.svg)
+
 ## 스케줄링 한 장 요약
 
 | 목표 | 도구 | 강제성 |

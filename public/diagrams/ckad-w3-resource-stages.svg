@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 143" width="720" height="143" role="img" aria-labelledby="t d">
+<title id="t">requests 와 limits 가 작용하는 단계</title>
+<desc id="d">어드미션에서 기본값과 쿼터를 검사하고, 스케줄러는 requests 를 보며, 실행 중에는 limits 가 강제된다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="141" rx="8"/>
+<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><rect x="22" y="20" width="218" height="103" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="131" y="45" text-anchor="middle" fill="#6cb6ff">어드미션</text><text class="m" x="131" y="66" text-anchor="middle">LimitRange 기본값 주입</text><text class="m" x="131" y="85" text-anchor="middle">LimitRange 상·하한</text><text class="m" x="131" y="104" text-anchor="middle">ResourceQuota 총량</text><line x1="241" y1="71.5" x2="249" y2="71.5" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/><rect x="250" y="20" width="218" height="103" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="359" y="45" text-anchor="middle" fill="#dcbdfb">스케줄링</text><text class="m" x="359" y="66" text-anchor="middle">requests 를 비교</text><text class="m" x="359" y="85" text-anchor="middle">실제 사용량은 안 봄</text><text class="m" x="359" y="104" text-anchor="middle">자리 없으면 Pending</text><line x1="469" y1="71.5" x2="477" y2="71.5" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/><rect x="478" y="20" width="218" height="103" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="587" y="45" text-anchor="middle" fill="#f0a35e">실행 중</text><text class="m" x="587" y="66" text-anchor="middle">limits 를 강제</text><text class="m" x="587" y="85" text-anchor="middle">CPU 초과: 스로틀</text><text class="m" x="587" y="104" text-anchor="middle">메모리 초과: OOM</text>
+</svg>

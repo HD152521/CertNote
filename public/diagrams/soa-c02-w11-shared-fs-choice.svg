@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d">
+<title id="t">프로토콜과 워크로드로 공유 파일 시스템 고르기</title>
+<desc id="d">클라이언트 프로토콜과 워크로드에 따라 EFS, FSx for Windows, FSx for Lustre, S3 Files 로 갈린다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="238" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><rect x="22" y="18" width="716" height="46" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="380" y="39" text-anchor="middle">클라이언트가 어떤 언어를 쓰는가</text><text class="m" x="380" y="56" text-anchor="middle">프로토콜과 워크로드부터</text><line class="ln" x1="380" y1="64" x2="380" y2="88"/><line class="ln" x1="107" y1="88" x2="653" y2="88"/><line class="ln" x1="107" y1="88" x2="107" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="22" y="122" width="170" height="96" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="t" x="107" y="146" text-anchor="middle" fill="#dcbdfb">Amazon EFS</text><text class="m" x="107" y="164" text-anchor="middle">NFS · Linux</text><text class="m" x="107" y="182" text-anchor="middle">늘어나는</text><text class="m" x="107" y="200" text-anchor="middle">공유 스토리지</text><line class="ln" x1="289" y1="88" x2="289" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="204" y="122" width="170" height="96" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="t" x="289" y="146" text-anchor="middle" fill="#dcbdfb">FSx for Windows</text><text class="m" x="289" y="164" text-anchor="middle">SMB · NTFS</text><text class="m" x="289" y="182" text-anchor="middle">Active Directory</text><line class="ln" x1="471" y1="88" x2="471" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="386" y="122" width="170" height="96" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="t" x="471" y="146" text-anchor="middle" fill="#dcbdfb">FSx for Lustre</text><text class="m" x="471" y="164" text-anchor="middle">HPC · ML 학습</text><text class="m" x="471" y="182" text-anchor="middle">S3 데이터 고속 처리</text><line class="ln" x1="653" y1="88" x2="653" y2="116" marker-end="url(#a-545d68)"/>
+<rect x="568" y="122" width="170" height="96" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="t" x="653" y="146" text-anchor="middle" fill="#dcbdfb">S3 Files</text><text class="m" x="653" y="164" text-anchor="middle">S3 버킷 위의 NFS</text><text class="m" x="653" y="182" text-anchor="middle">파일 기반 도구로</text><text class="m" x="653" y="200" text-anchor="middle">S3 데이터 사용</text>
+</svg>

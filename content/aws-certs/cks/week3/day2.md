@@ -36,6 +36,8 @@ USER 65532:65532
 ENTRYPOINT ["/app"]
 ```
 
+![빌드 스테이지의 결과물만 distroless 이미지로 복사하는 멀티 스테이지 빌드](/diagrams/cks-w3-multistage-build.svg)
+
 "이 Dockerfile을 강화하라"는 과제의 점검 목록은 다음과 같다.
 
 - 특정 버전이나 다이제스트로 고정하고 `latest`는 쓰지 않는다.

@@ -40,6 +40,8 @@ spec:
 - 포트가 둘 이상이면 각 포트에 `name`이 필요하다.
 - Pod의 `containerPort`는 대부분 정보용이다. 프로세스가 실제로 그 포트를 열고 있어야 한다.
 
+![외부 요청은 nodePort 로 들어와 Service 의 port 를 거쳐 컨테이너의 targetPort 에 도달한다.](/diagrams/ckad-w4-service-ports.svg)
+
 ## 생성
 
 ```bash

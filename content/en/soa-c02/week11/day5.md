@@ -34,6 +34,8 @@ Week 11 looked like four separate topics: right sizing and placement on Day 1, E
 
 The pattern that repeats all week is that a limit can belong to a different component from the one you are looking at. EBS volume limits and instance EBS limits are separate. An EFS file system has both a throughput mode and an I/O limit. A DynamoDB table has provisioned capacity and a per-partition limit of 3,000 read units and 1,000 write units per second. A Valkey or Redis OSS node has host CPU and a single engine thread (`EngineCPUUtilization`). In each case the wrong fix is the one that raises the visible number while the hidden limit stays where it is.
 
+![Side-by-side diagram of the visible limit and the separate hidden limit for each service](/diagrams/en/soa-c02-w11-hidden-limits.svg)
+
 Instance placement is the same kind of question. A **cluster** placement group lowers latency between nodes within one AZ, **partition** separates racks for distributed stores, and **spread** keeps a few critical instances on distinct hardware. **EFA** is for HPC and ML communication, **ENA** for general enhanced networking.
 
 ## Shared Storage and Data Services at a Glance

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 260" width="660" height="260" role="img" aria-labelledby="t d">
+<title id="t">로그가 있는지에 따른 점검</title>
+<desc id="d">컨테이너가 시작했으면 로그를, 시작하지 못했으면 describe와 이벤트를 본다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="258" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><rect x="24" y="18" width="612" height="52" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="330" y="40" text-anchor="middle">컨테이너 문제</text><line class="ln" x1="330" y1="70" x2="330" y2="100" marker-end="url(#a-545d68)"/>
+<text class="m" x="330" y="122" text-anchor="middle" fill="#f0a35e">컨테이너가 시작했는가?</text>
+<line class="ln" x1="158" y1="132" x2="502" y2="132"/><line class="ln" x1="158" y1="132" x2="158" y2="172" marker-end="url(#a-545d68)"/>
+<text class="m" x="167" y="152" style="fill:#8ddb8c">예</text>
+<rect x="24" y="178" width="268" height="62" rx="6" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".55"/>
+<text class="t" x="158" y="204" text-anchor="middle" fill="#8ddb8c">kubectl logs</text><text class="m" x="158" y="224" text-anchor="middle">재시작했다면 --previous</text><line class="ln" x1="502" y1="132" x2="502" y2="172" marker-end="url(#a-545d68)"/>
+<text class="m" x="511" y="152" style="fill:#f47067">아니오 (로그 없음)</text>
+<rect x="368" y="178" width="268" height="62" rx="6" fill="#f47067" fill-opacity=".1" stroke="#f47067" stroke-opacity=".55"/>
+<text class="t" x="502" y="204" text-anchor="middle" fill="#f47067">kubectl describe pod</text><text class="m" x="502" y="224" text-anchor="middle">이벤트에서 이유 확인</text>
+</svg>

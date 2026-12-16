@@ -61,6 +61,8 @@ rules:
 - 하위 리소스는 `pods/exec`, `pods/log`처럼 쓴다.
 - 그 밖의 선택자: `users`, `userGroups`, `verbs`, `namespaces`, `nonResourceURLs`.
 
+![감사 정책 규칙을 위에서부터 비교해 처음 일치를 적용하는 구조](/diagrams/cks-w4-audit-first-match.svg)
+
 ## API 서버에서 켜기
 
 ```yaml

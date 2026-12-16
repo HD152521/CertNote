@@ -51,6 +51,8 @@ helm uninstall my-web -n web
 - `rollback`은 예전 리비전을 복사한 새 리비전을 만든다.
 - 릴리스는 네임스페이스에 속한다. 안 보이면 `helm list -A`를 실행한다.
 
+![설치와 업그레이드가 리비전을 쌓고 롤백은 예전 리비전을 복사한 새 리비전을 만든다.](/diagrams/ckad-w2-helm-revisions.svg)
+
 ## Kustomize 기본
 
 ```text

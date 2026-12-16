@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 207" width="660" height="207" role="img" aria-labelledby="t d">
+<title id="t">Helm 과 Kustomize 의 흐름 비교</title>
+<desc id="d">Helm 은 차트와 values 로 릴리스를 만들고, Kustomize 는 base 에 overlay 를 덧입혀 적용한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="205" rx="8"/>
+<text class="h" x="170" y="28" text-anchor="middle" fill="#768390">Helm</text><rect x="20" y="44" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="71" text-anchor="middle">차트 + values</text><rect x="20" y="93" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="120" text-anchor="middle">helm install: 릴리스</text><rect x="20" y="142" width="300" height="44" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="170" y="169" text-anchor="middle">리비전 이력과 롤백</text><text class="h" x="490" y="28" text-anchor="middle" fill="#768390">Kustomize</text><rect x="340" y="44" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="71" text-anchor="middle">base (순수 YAML)</text><rect x="340" y="93" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="120" text-anchor="middle">overlay 덧입히기</text><rect x="340" y="142" width="300" height="44" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="490" y="169" text-anchor="middle">kubectl apply -k</text>
+</svg>

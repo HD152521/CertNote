@@ -20,6 +20,8 @@
 - readiness는 컨테이너가 살아 있는 동안 계속 돌기 때문에 Pod가 엔드포인트에서 빠졌다가 다시 들어올 수 있다.
 - DB에 의존하는 liveness 검사는 DB가 죽으면 모든 Pod를 재시작시킬 수 있다. liveness는 자기 자신만 검사한다.
 
+![startup 프로브가 성공해야 readiness 와 liveness 프로브가 돌고, 실패 효과는 서로 다르다.](/diagrams/ckad-w2-probe-roles.svg)
+
 ## 프로브 설정
 
 ```yaml

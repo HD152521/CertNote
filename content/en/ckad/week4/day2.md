@@ -57,6 +57,8 @@ spec:
               number: 8080
 ```
 
+![Requests for shop.example.com go to the api or web Service depending on the path.](/diagrams/en/ckad-w4-ingress-routing.svg)
+
 ## Path types
 
 | pathType | Matching |

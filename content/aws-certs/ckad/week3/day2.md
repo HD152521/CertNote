@@ -110,6 +110,8 @@ kubectl describe quota team -n dev
 | 쿼터가 있는 곳에서 Pod 거부 | `kubectl apply` 출력 | requests나 limits를 `must specify` |
 | Pod `Pending` | `kubectl describe pod` | `Insufficient cpu` 또는 `memory` |
 
+![어드미션에서 기본값과 쿼터를 검사하고, 스케줄러는 requests 를 보며, 실행 중에는 limits 가 강제된다.](/diagrams/ckad-w3-resource-stages.svg)
+
 ## 스케줄러의 계산 방식
 
 ```bash

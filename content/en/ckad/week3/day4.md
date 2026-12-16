@@ -103,6 +103,8 @@ spec:
 | Object created, no effect | controller Deployment, its logs, the object's `status` and events |
 | `forbidden` from the controller | its ServiceAccount's RoleBinding |
 
+![A CRD, custom resources, a controller and RBAC together encode how to run an application.](/diagrams/en/ckad-w3-operator-parts.svg)
+
 ## Status, scale and permissions
 
 ```yaml

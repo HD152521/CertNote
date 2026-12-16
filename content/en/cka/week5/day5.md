@@ -8,6 +8,8 @@
 - Applications: `logs --previous`, exit codes and Pod status names.
 - Networking: Pods, EndpointSlices, Service, DNS, kube-proxy, CNI, NetworkPolicy.
 
+![Collect evidence in the order get, describe, events, logs.](/diagrams/en/cka-w5-evidence-order.svg)
+
 ## One-Page Decision Map
 
 | You see | First command | Likely area |

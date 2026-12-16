@@ -16,6 +16,8 @@
 | Localhost 지정값 | 프로파일 **이름** | 파일의 **상대 경로** |
 | 컨테이너 안 확인 | `/proc/1/attr/current` | `/proc/1/status`의 `Seccomp:` 줄 |
 
+![AppArmor와 seccomp의 통제 대상, 위치, 지정값 비교](/diagrams/cks-w2-apparmor-seccomp.svg)
+
 ## AppArmor
 
 `appArmorProfile` 필드는 Kubernetes 1.31부터 안정 버전이다. 예전 `container.apparmor.security.beta.kubernetes.io/...` 애너테이션은 폐기 예정이다.

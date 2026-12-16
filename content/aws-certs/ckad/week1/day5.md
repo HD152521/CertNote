@@ -51,6 +51,8 @@ kubectl get pod NAME -o yaml
 - 과제마다 `get`, `describe`, `logs`로 확인한다. 만들어진 객체가 곧 동작하는 객체는 아니다.
 - `kubectl explain`은 터미널을 벗어나지 않고 필드 이름을 보여준다.
 
+![컨텍스트와 네임스페이스를 맞추고 YAML 생성, 수정, 적용, 확인을 거쳐 다음 과제로 간다.](/diagrams/ckad-w1-task-loop.svg)
+
 ### 고장 난 Pod를 보는 순서
 
 1. `kubectl get pod`로 상태 열을 본다.

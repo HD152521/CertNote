@@ -20,6 +20,8 @@
 - RoleBinding이 ClusterRole을 참조하면 그 네임스페이스로 제한된다. `view`나 `edit`을 재사용하는 일반적인 방법이다.
 - `roleRef`는 변경할 수 없다. 바인딩을 삭제하고 다시 만든다.
 
+![RoleBinding과 ClusterRoleBinding에 따른 ClusterRole 적용 범위 비교](/diagrams/cks-w1-rbac-binding-scope.svg)
+
 ## 명령형 생성
 
 ```bash

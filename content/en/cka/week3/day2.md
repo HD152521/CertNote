@@ -49,6 +49,8 @@ desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValu
 
 Example: 3 replicas at 90% average CPU with a 50% target gives ceil(3 × 90 / 50) = ceil(5.4) = 6.
 
+![The HPA reads metrics, computes the desired replicas, scales the workload and measures again.](/diagrams/en/cka-w3-hpa-loop.svg)
+
 - If the ratio is close to 1.0, within a **tolerance** of 0.1 by default, nothing changes.
 - Configuring that tolerance per HPA and per direction is stable in v1.37, under `behavior.scaleUp.tolerance` and `behavior.scaleDown.tolerance`.
 - With several metrics, the HPA computes a count for each and takes the **largest**.

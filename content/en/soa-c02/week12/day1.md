@@ -14,6 +14,8 @@ An **origin request policy** is different: it controls what CloudFront **sends t
 | Value listed only in the origin request policy | No | Yes |
 | Not listed in either | No | Usually no (CloudFront forwards a default set) |
 
+![Diagram showing a matching cache key served at the edge and a different key going to the origin](/diagrams/en/soa-c02-w12-cache-key.svg)
+
 If a marketing team adds `?utm_source=...` to every link and the whole query string is in the cache key, each campaign link becomes a separate object. The fix is to include **only the parameters that change the response**. The same applies to cookies and headers: never key on `User-Agent`, which has an enormous number of values, and do not forward all cookies on static files.
 
 Static and dynamic content want different rules, so use separate **cache behaviors** by path pattern, for example `/static/*` with a long TTL and no cookies, and `/api/*` with caching disabled and the needed headers passed through.

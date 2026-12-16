@@ -51,6 +51,8 @@ helm uninstall my-web -n web
 - `rollback` creates a new revision that copies an old one.
 - Releases are namespaced. If a release seems missing, try `helm list -A`.
 
+![Install and upgrade add revisions, and rollback creates a new revision that copies an old one.](/diagrams/en/ckad-w2-helm-revisions.svg)
+
 ## Kustomize Basics
 
 ```text

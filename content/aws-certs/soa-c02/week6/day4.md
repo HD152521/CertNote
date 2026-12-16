@@ -133,6 +133,8 @@ apply가 중간에 실패해도 Terraform은 CloudFormation 스택처럼 이미 
 
 무엇을 고르든 두 도구가 같은 리소스를 관리하게 두지 않는다. 서로의 변경을 되돌리려 하게 된다.
 
+![CDK 와 Terraform 의 배포 및 리소스 추적 방식을 비교한 그림](/diagrams/soa-c02-w6-cdk-terraform.svg)
+
 ## Git: 모든 변경의 기록
 
 인프라 코드는 리포지토리가 실제 배포와 일치할 때만 쓸모가 있다. 기본 규율은 다음과 같다.

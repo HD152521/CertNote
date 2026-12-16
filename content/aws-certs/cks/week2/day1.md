@@ -35,6 +35,8 @@ ps -fp PID
 
 포트에서 프로세스, 유닛, 패키지 순으로 좁힌다. `ss`가 PID를 보여주고, `systemctl status PID`가 소속 유닛을 알려주며, `dpkg -S /path/to/binary`가 패키지를 알려준다.
 
+![열린 포트에서 프로세스, 유닛, 패키지로 좁혀 가는 단계](/diagrams/cks-w2-port-to-package.svg)
+
 ## 커널 모듈
 
 ```bash

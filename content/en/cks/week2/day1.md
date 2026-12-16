@@ -35,6 +35,8 @@ ps -fp PID
 
 Work from the port to the process, to the unit, to the package: `ss` shows the PID, `systemctl status PID` shows which unit owns it, and `dpkg -S /path/to/binary` shows the package.
 
+![Steps tracing a listening port to its process, unit and package](/diagrams/en/cks-w2-port-to-package.svg)
+
 ## Kernel Modules
 
 ```bash

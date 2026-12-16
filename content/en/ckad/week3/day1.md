@@ -96,6 +96,8 @@ spec:
 
 - ConfigMap volumes use `configMap.name`, Secret volumes use `secret.secretName`.
 
+![Single env entries, envFrom and volume mounts differ in how changes are picked up.](/diagrams/en/ckad-w3-config-consumption.svg)
+
 ## Updates, immutability and missing references
 
 - Changing a ConfigMap does not restart any Pod. For environment variables, run `kubectl rollout restart deploy/NAME`.

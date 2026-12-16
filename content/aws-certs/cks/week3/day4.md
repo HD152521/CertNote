@@ -17,6 +17,8 @@
 | 파일의 잘못된 설정 찾기 | `trivy config DIR` |
 | SBOM 점검 | `trivy sbom FILE` |
 
+![KubeSec, KubeLinter, Trivy의 대상과 고친 뒤 재실행하는 흐름](/diagrams/cks-w3-scan-tools.svg)
+
 ## KubeSec
 
 ```bash

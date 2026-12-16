@@ -65,6 +65,8 @@ kubectl -n review get secret,configmap
 | `CrashLoopBackOff` | 명령, 설정값, liveness 프로브 |
 | `Running`인데 `Ready` 아님 | readiness 프로브의 경로와 포트 |
 
+![Pod 생성부터 Ready 까지 단계별로 막힌 원인을 찾는 흐름도](/diagrams/cka-w2-app-not-up.svg)
+
 고친 뒤에는 `kubectl rollout status deployment/api`를 보고 클러스터 안에서 접속해 확인한다.
 
 ## 3주차 전 자가 점검

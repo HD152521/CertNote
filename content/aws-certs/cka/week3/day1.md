@@ -65,6 +65,8 @@ kubectl patch pod web --subresource resize --patch \
 
 API 서버로 온 요청은 **인증** → **인가** → **변형(mutating) 어드미션** → 스키마 검증 → **검증(validating) 어드미션**을 거쳐 저장된다. 리소스 정책은 어드미션 단계에 있다.
 
+![인증, 인가, 변형 어드미션, 스키마 검증, 검증 어드미션 순서로 거쳐 저장된다.](/diagrams/cka-w3-admission-order.svg)
+
 | 객체 | 범위 | 하는 일 |
 |---|---|---|
 | `LimitRange` | 컨테이너·Pod·PVC 각각 | 기본 requests·limits 주입, min·max 밖의 값 거부 |

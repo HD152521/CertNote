@@ -71,6 +71,8 @@ NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서�
 - 과제당 평균 6-7분이다. 10분을 넘기면 일단 넘어간다.
 - 부분 점수가 있을 수 있으므로 맞게 만든 부분은 남긴다.
 
+![아는 과제를 먼저 풀고, 긴 과제를 비중 순으로 풀고, 마지막에 점검한다.](/diagrams/ckad-w4-time-plan.svg)
+
 ## 과제를 마치기 전 확인
 
 - 호스트와 네임스페이스가 맞는가

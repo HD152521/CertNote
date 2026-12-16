@@ -20,6 +20,8 @@
 - Readiness keeps running for the whole container life, so a Pod can leave and rejoin endpoints.
 - A liveness check that depends on a database can restart every Pod when the database is down. Keep liveness local.
 
+![Readiness and liveness probes run only after the startup probe succeeds, and they fail differently.](/diagrams/en/ckad-w2-probe-roles.svg)
+
 ## Probe Settings
 
 ```yaml

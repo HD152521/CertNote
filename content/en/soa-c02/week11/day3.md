@@ -17,6 +17,8 @@ The fastest way to eliminate choices is to ask what the clients speak.
 
 "Windows" plus "SMB" or "Active Directory" points to FSx for Windows. "HPC", "ML training" or "hundreds of GB per second from S3" points to Lustre. "Linux shared storage that grows on its own" points to EFS. "The data is in S3 and the application only understands files" points to S3 Files.
 
+![Diagram choosing between EFS, FSx and S3 Files by protocol and workload](/diagrams/en/soa-c02-w11-shared-fs-choice.svg)
+
 ## EFS: Performance Is a Setting, Not Just a Size
 
 EFS grows and shrinks with your data, so there is no capacity to provision. What you do choose is how throughput behaves.

@@ -56,6 +56,8 @@ sudo kubeadm init phase upload-certs --upload-certs
 
 A RoleBinding that references a ClusterRole grants it **only in the binding's namespace**. The `roleRef` of a binding cannot be changed; delete and recreate the binding.
 
+![Diagram of a binding connecting subjects to a Role to grant permissions](/diagrams/en/cka-w1-rbac-binding.svg)
+
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

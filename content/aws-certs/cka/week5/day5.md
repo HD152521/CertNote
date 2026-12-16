@@ -8,6 +8,8 @@
 - 애플리케이션: `logs --previous`, 종료 코드, Pod 상태 이름.
 - 네트워크: Pod, EndpointSlice, Service, DNS, kube-proxy, CNI, NetworkPolicy 순.
 
+![get, describe, 이벤트, 로그 순으로 증거를 모은다.](/diagrams/cka-w5-evidence-order.svg)
+
 ## 한 장 판단 지도
 
 | 보이는 것 | 첫 명령 | 의심 영역 |

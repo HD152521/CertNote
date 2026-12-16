@@ -107,6 +107,8 @@ Available -> Bound -> Released -> (deleted, or cleaned up by an administrator)
 - Manually created PVs default to `Retain`. Dynamically provisioned PVs inherit the StorageClass policy, which defaults to `Delete`.
 - A `Released` PV still records the old claim in `spec.claimRef`, so a new claim cannot bind to it. After dealing with the data, remove the reference:
 
+![Retain leaves the PV Released with its data, while Delete removes the PV and its storage.](/diagrams/en/cka-w3-reclaim-policy.svg)
+
 ```bash
 kubectl patch pv pv-log -p '{"spec":{"claimRef":null}}'
 ```

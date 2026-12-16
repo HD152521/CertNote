@@ -56,6 +56,8 @@ sudo kubeadm init phase upload-certs --upload-certs
 
 ClusterRole을 참조하는 RoleBinding은 **바인딩의 네임스페이스에서만** 권한을 준다. 바인딩의 `roleRef`는 바꿀 수 없으므로 삭제 후 다시 만든다.
 
+![바인딩이 subject 와 Role 을 연결해 권한을 부여하는 구조 그림](/diagrams/cka-w1-rbac-binding.svg)
+
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

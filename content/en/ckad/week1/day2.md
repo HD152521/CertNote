@@ -20,6 +20,8 @@
 
 Bare Pods are not rescheduled when their node fails. Use a controller unless the task asks for a plain Pod.
 
+![Long-running replicas, one per node, run to completion and scheduled work each map to a controller.](/diagrams/en/ckad-w1-controller-choice.svg)
+
 ## Deployment
 
 ```bash

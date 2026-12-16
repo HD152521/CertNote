@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 211" width="620" height="211" role="img" aria-labelledby="t d">
+<title id="t">프로바이더 순서가 암호화를 정한다</title>
+<desc id="d">첫 번째 프로바이더가 새 쓰기를 암호화하고 읽기에는 목록 전체를 시도한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="618" height="209" rx="8"/>
+<rect x="14" y="14" width="592" height="183" rx="7" fill="#6cb6ff" fill-opacity=".05" stroke="#6cb6ff" stroke-opacity=".45"/>
+<text class="h" x="30" y="38" fill="#6cb6ff">providers (위에서부터)</text><rect x="30" y="52" width="560" height="42" rx="4" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="44" y="78" fill="#8ddb8c">1. secretbox</text><text class="m" x="576" y="78" text-anchor="end">새 쓰기 암호화 + 읽기</text><rect x="30" y="99" width="560" height="42" rx="4" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="44" y="125" fill="#adbac7">2. identity: {}</text><text class="m" x="576" y="125" text-anchor="end">예전 평문 읽기용</text><rect x="30" y="146" width="560" height="42" rx="4" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="44" y="172" fill="#f0a35e">기존 Secret</text><text class="m" x="576" y="172" text-anchor="end">다시 써야 암호화됨</text>
+</svg>

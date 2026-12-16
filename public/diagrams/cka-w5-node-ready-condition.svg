@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 324" width="660" height="324" role="img" aria-labelledby="t d">
+<title id="t">Ready 컨디션 읽기</title>
+<desc id="d">Ready가 Unknown이면 하트비트가 끊긴 것이고 False면 kubelet이 문제를 보고한 것이다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="658" height="322" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><rect x="24" y="18" width="612" height="52" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="h" x="330" y="40" text-anchor="middle">노드 NotReady</text><text class="m" x="330" y="58" text-anchor="middle">kubectl describe node</text><line class="ln" x1="330" y1="70" x2="330" y2="100" marker-end="url(#a-545d68)"/>
+<text class="m" x="330" y="122" text-anchor="middle" fill="#f0a35e">Ready 컨디션 값</text>
+<line class="ln" x1="158" y1="132" x2="502" y2="132"/><line class="ln" x1="158" y1="132" x2="158" y2="172" marker-end="url(#a-545d68)"/>
+<text class="m" x="167" y="152" style="fill:#8ddb8c">Unknown</text>
+<rect x="24" y="178" width="268" height="62" rx="6" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".55"/>
+<text class="t" x="158" y="204" text-anchor="middle" fill="#8ddb8c">하트비트가 오지 않음</text><text class="m" x="158" y="224" text-anchor="middle">컨트롤 플레인이 소식을 못 받음</text><line class="ln" x1="502" y1="132" x2="502" y2="172" marker-end="url(#a-545d68)"/>
+<text class="m" x="511" y="152" style="fill:#f47067">False</text>
+<rect x="368" y="178" width="268" height="62" rx="6" fill="#f47067" fill-opacity=".1" stroke="#f47067" stroke-opacity=".55"/>
+<text class="t" x="502" y="204" text-anchor="middle" fill="#f47067">kubelet이 문제를 보고</text><text class="m" x="502" y="224" text-anchor="middle">Message 열에서 원인 확인</text><line class="ln" x1="158" y1="240" x2="158" y2="258"/>
+<line class="ln" x1="502" y1="240" x2="502" y2="258"/>
+<line class="ln" x1="158" y1="258" x2="502" y2="258"/>
+<line class="ln" x1="330" y1="258" x2="330" y2="268" marker-end="url(#a-545d68)"/>
+<rect x="24" y="270" width="612" height="40" rx="6" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="330" y="295" text-anchor="middle">노드에 SSH 접속해 kubelet과 런타임 확인</text>
+</svg>

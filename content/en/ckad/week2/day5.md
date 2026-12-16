@@ -85,6 +85,8 @@ A release is reported as broken after an update. A calm order is:
 kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web.NS.svc.cluster.local
 ```
 
+![After inspecting the failing Pod, pick the way back based on whether it is a Helm release.](/diagrams/en/ckad-w2-broken-release.svg)
+
 ## Hands-on Tasks
 
 Allowed reference: "Deployments" and "Debug Running Pods" on `kubernetes.io/docs`, plus `helm.sh/docs`.

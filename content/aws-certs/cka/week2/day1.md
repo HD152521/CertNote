@@ -136,6 +136,8 @@ kubectl delete -k overlays/prod
 | 내 YAML을 환경별로 조정 | Kustomize |
 | 릴리스 이력과 롤백 | Helm |
 
+![Helm 릴리스 흐름과 Kustomize 오버레이 흐름을 비교한 그림](/diagrams/cka-w2-helm-kustomize.svg)
+
 ## 릴리스와 패치 트러블슈팅
 
 ### 차트 구조

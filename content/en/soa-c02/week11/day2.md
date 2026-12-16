@@ -43,6 +43,8 @@ High latency + high VolumeQueueLength
    └─ none of the above                                      → check the app: I/O size, file system, initialization
 ```
 
+![Diagram of finding the EBS limit by volume check, instance check and burst balance when latency and queue are high](/diagrams/en/soa-c02-w11-ebs-limit.svg)
+
 ## Fixing Without Downtime: Elastic Volumes
 
 EBS lets you change size, type, IOPS and throughput while the volume stays attached and in use.

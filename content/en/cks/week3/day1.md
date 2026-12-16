@@ -118,6 +118,8 @@ The scope depends on where the policy lives and whether it has a selector:
 - Namespace-wide: in that namespace, no selector.
 - Workload: with `spec.selector`. The narrowest matching policy wins.
 
+![Branch showing a plaintext request accepted in PERMISSIVE and cut in STRICT](/diagrams/en/cks-w3-peer-auth-mode.svg)
+
 ```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication

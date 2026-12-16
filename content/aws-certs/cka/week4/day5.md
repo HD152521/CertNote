@@ -22,6 +22,8 @@ client -> Gateway/Ingress -> Service (virtual IP) -> EndpointSlice -> Pod:target
 | 정책 | `kubectl describe netpol`, 네임스페이스 라벨 |
 | 진입점 | `kubectl describe ingress`·`httproute`, `curl -H "Host: ..."` |
 
+![진입점, 이름, Service, Pod 네트워크 계층을 NetworkPolicy가 가로질러 거른다.](/diagrams/cka-w4-network-layers.svg)
+
 ## 빠른 참조
 
 ### Service

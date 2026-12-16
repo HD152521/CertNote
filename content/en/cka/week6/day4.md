@@ -42,6 +42,8 @@
 - Group the lines by domain and compare them with the weights above.
 - Redo only the failed tasks two days later from a clean cluster.
 
+![Solve 17 tasks, grade with verification commands, log failures and redo them two days later.](/diagrams/en/cka-w6-mock-review-loop.svg)
+
 ## During the Run
 
 - Keep a scratch list of task numbers with their state.

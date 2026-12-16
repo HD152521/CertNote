@@ -84,6 +84,8 @@ kubectl describe svc web
 
 kube-proxy on each node turns Service definitions into forwarding rules.
 
+![A client request hits the Service port, follows kube-proxy rules and reaches the targetPort of a ready Pod.](/diagrams/en/cka-w4-service-path.svg)
+
 | Mode (Linux) | Note |
 |---|---|
 | `iptables` | Default in v1.37 |

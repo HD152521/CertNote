@@ -16,6 +16,8 @@
 | Localhost reference | Profile **name** | **Relative path** of the file |
 | Check inside container | `/proc/1/attr/current` | `/proc/1/status` (`Seccomp:` line) |
 
+![Comparison of what AppArmor and seccomp control, store and reference](/diagrams/en/cks-w2-apparmor-seccomp.svg)
+
 ## AppArmor
 
 The field `appArmorProfile` is stable since Kubernetes 1.31. The older `container.apparmor.security.beta.kubernetes.io/...` annotations are deprecated.

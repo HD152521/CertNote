@@ -81,6 +81,8 @@ ENTRYPOINT ["/app"]
 
 With `kubectl run`, everything after `--` becomes `args`. Add `--command` to set `command` instead.
 
+![What runs depends on whether the Pod spec sets command, args, both or neither.](/diagrams/en/ckad-w1-command-args.svg)
+
 ## Build, Tag, Save, Push
 
 `docker` and `podman` accept the same basic subcommands.

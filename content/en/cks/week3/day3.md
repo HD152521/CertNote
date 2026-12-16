@@ -127,6 +127,8 @@ Then edit `/etc/kubernetes/manifests/kube-apiserver.yaml`:
 - `defaultAllow: true` lets images through when the backend is down; `false` blocks them.
 - Back up the manifest **outside** the manifests directory. If the API server does not come back, check `crictl ps -a`, `crictl logs` and `/var/log/pods/`.
 
+![Branch where defaultAllow decides whether images pass when the backend is down](/diagrams/en/cks-w3-webhook-fail-closed.svg)
+
 ## Signing and verifying images
 
 ```bash

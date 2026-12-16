@@ -61,6 +61,8 @@ kubernetes.io/docs and kubernetes.io/blog, falco.org/docs, kubernetes-sigs.githu
 4. Generate YAML with `--dry-run=client -o yaml`, edit, apply.
 5. Verify, then move on. Flag anything slow.
 
+![Exam day routine of reading, switching, backing up, applying and verifying](/diagrams/en/cks-w4-exam-day-routine.svg)
+
 ```bash
 kubectl config use-context CONTEXT
 kubectl config set-context --current --namespace=NS

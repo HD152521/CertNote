@@ -110,6 +110,8 @@ kubectl describe quota team -n dev
 | Pod rejected with a quota present | the `kubectl apply` output | `must specify` requests or limits |
 | Pod `Pending` | `kubectl describe pod` | `Insufficient cpu` or `memory` |
 
+![Admission applies defaults and quotas, the scheduler looks at requests, and limits are enforced at run time.](/diagrams/en/ckad-w3-resource-stages.svg)
+
 ## How the scheduler counts
 
 ```bash

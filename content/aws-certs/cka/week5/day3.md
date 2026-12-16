@@ -104,6 +104,8 @@ kubectl get pod web -o jsonpath='{.status.containerStatuses[0].lastState.termina
 | `Pending` | 스케줄 문제: 자원, 테인트, 셀렉터, 바인딩 안 된 PVC |
 | 오래 `ContainerCreating` | 볼륨 마운트나 CNI 문제 |
 
+![컨테이너가 시작했으면 로그를, 시작하지 못했으면 describe와 이벤트를 본다.](/diagrams/cka-w5-logs-or-events.svg)
+
 | 종료 코드·사유 | 뜻 |
 |---|---|
 | `OOMKilled`, 137 | 메모리 limit 초과 또는 노드 메모리 압박 |

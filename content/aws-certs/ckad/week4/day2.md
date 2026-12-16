@@ -57,6 +57,8 @@ spec:
               number: 8080
 ```
 
+![shop.example.com 으로 온 요청을 경로에 따라 api 또는 web Service 로 보낸다.](/diagrams/ckad-w4-ingress-routing.svg)
+
 ## 경로 타입
 
 | pathType | 일치 방식 |

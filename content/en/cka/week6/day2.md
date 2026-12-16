@@ -35,6 +35,8 @@ Use a practice cluster made with kubeadm, kind or a similar tool. Task 6 needs a
 
 A claim binds only when the storage class, access mode and size are compatible. A PV can be larger than the request, never smaller.
 
+![A claim binds only when storage class, access mode and size all fit.](/diagrams/en/cka-w6-pvc-binding.svg)
+
 ## Traps in This Set
 
 | Task | Trap | Guard |

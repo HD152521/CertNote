@@ -17,6 +17,8 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
 - Falco detects and alerts. It does not block or kill anything on its own.
 - It can run as a systemd service on the node or as a DaemonSet (usually installed with Helm).
 
+![Kernel syscalls passing through the driver and rule engine to alert output](/diagrams/en/cks-w4-falco-pipeline.svg)
+
 | Item | Location or command |
 |---|---|
 | Main config | `/etc/falco/falco.yaml` (plus `/etc/falco/config.d`) |

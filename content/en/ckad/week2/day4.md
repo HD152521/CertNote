@@ -111,6 +111,8 @@ kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- sh
 | 137 | Killed with SIGKILL, often out of memory |
 | 143 | Terminated with SIGTERM |
 
+![Narrow the cause by status, events, logs, dependencies and then tests from inside.](/diagrams/en/ckad-w2-debug-order.svg)
+
 ## Formatting Output
 
 ```bash

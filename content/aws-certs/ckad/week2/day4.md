@@ -111,6 +111,8 @@ kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- sh
 | 137 | SIGKILL로 종료, 메모리 부족인 경우가 많음 |
 | 143 | SIGTERM으로 종료 |
 
+![상태, 이벤트, 로그, 의존 객체, 컨테이너 안 시험의 순서로 원인을 좁힌다.](/diagrams/ckad-w2-debug-order.svg)
+
 ## 출력 다듬기
 
 ```bash
