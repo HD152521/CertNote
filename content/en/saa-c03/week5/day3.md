@@ -183,6 +183,8 @@ Conflict resolution: if two regions modify the same item differently at the same
 | RPO | ~1 second | < 1 second |
 | RTO | ~0 (other region already serving) | Minutes (after promote) |
 
+![Two-way replication in DynamoDB Global Tables compared with one-way replication in Aurora Global Database](/diagrams/en/saa-c03-w5-global-tables-vs-aurora.svg)
+
 > 🔍 **The limits of LWW conflict resolution and how to handle them** — DynamoDB Global Tables' LWW conflict resolution is simple but has limits. In a financial transaction, if "two concurrent writes that decrement an account balance" occur in two regions, LWW may treat only one decrement as valid and overwrite the other. To solve this: (1) implement optimistic locking with Conditional Write + a version attribute — use `ConditionExpression: version = :expected_version` to raise a ConditionalCheckFailedException on version mismatch and retry, or (2) operate financial data in an Active-Passive pattern that allows writes only in a specific region. Use Global Tables but restrict writes to one region and operate the others read-only.
 
 > ⚠️ **Global Tables activation requirements** — To enable DynamoDB Global Tables, the table must have DynamoDB Streams (`NEW_AND_OLD_IMAGES`) enabled. Also, the TTL (Time-To-Live) attribute name must be identical across all regions. Since the Global Tables 2019 version (Version 2019.11.21), you can enable Global Tables even on a table that already has data.

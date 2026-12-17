@@ -32,6 +32,8 @@ In the early 1990s, hubs were the LAN standard, but as hosts increased, collisio
 - To communicate on the same network, you need to know not only the other side's IP but also its **MAC address** — because actual frame delivery is done with Layer 2 MAC.
 - ARP finds it out by **broadcasting "what is the MAC of the host that has this IP?"**
 
+![ARP asks by broadcast and is answered by unicast; for another network it resolves the gateway MAC](/diagrams/en/linux-master-1-w8-arp.svg)
+
 ```bash
 # How ARP works: "Who knows the MAC of 192.168.1.1?" (broadcast)
 #          → that host replies "My MAC is aa:bb:..." (unicast reply)

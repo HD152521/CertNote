@@ -95,6 +95,8 @@ exit               # end the child and return to the parent
 | **Orphan process** | A child **whose parent died first**. **PID 1 adopts it** |
 | **Zombie process** | A state where **the child has ended but the parent has not collected its exit status** |
 
+![A child whose parent does not wait becomes a zombie; a child whose parent exits first is adopted by PID 1](/diagrams/en/linux-master-1-w6-zombie-orphan.svg)
+
 - **A zombie is a process that has already ended.** It uses neither CPU nor memory and **only occupies a slot in the process table**. In `ps` its state appears as **`Z`**.
 - A zombie **cannot be killed directly.** It is already dead. **Terminate the parent** and PID 1 cleans it up.
 

@@ -158,15 +158,11 @@ version       account   src       dst          spt  dpt p pkt byte start      en
 
 In SG inbound/outbound rules, you can specify the source/destination as **another SG ID instead of a CIDR**.
 
-```
-SG-Web (attached to ALB): inbound 80/443 from 0.0.0.0/0
-SG-App (attached to EC2): inbound 8080 from sg-web   ← SG ID reference instead of CIDR
-SG-DB  (attached to RDS): inbound 3306 from sg-app   ← chained SG reference
-```
+![The chain from the internet to SG-Web, SG-App and SG-DB, each tier referencing the previous tier's security group ID](/diagrams/en/sap-c02-w1-sg-reference-chain.svg)
 
 This pattern is **the standard for 3-tier architectures**. Even as EC2 instances scale up, every ENI belonging to SG-Web is automatically allowed access on 8080, so no IP management is needed.
 
-> 📚 **Case study**: A company operated an ALB → EC2 → RDS structure with CIDR-based SGs and had to update the SGs every time EC2 IPs changed due to Auto Scaling. Switching to SG ID references eliminated the operational burden. Note that SG ID references only work within the same region and same VPC or Peered VPCs, and do not work across a TGW (some scenarios became possible in 2022, but with constraints).
+> 📚 **Case study**: A company operated an ALB → EC2 → RDS structure with CIDR-based SGs and had to update the SGs every time EC2 IPs changed due to Auto Scaling. Switching to SG ID references eliminated the operational burden. Note that SG ID references work within the same VPC, across peered VPCs in the same Region, and across VPCs attached to the same Transit Gateway. Referencing through a TGW must be enabled on both the TGW and the VPC attachment, works in inbound rules only, and does not cross TGW peering.
 
 ## Wrapping Up
 
@@ -255,7 +251,7 @@ Explanation: Flow Logs record the 5-tuple and outcome for all ENIs. Analyze with
 A) No difference
 B) SG ID references are only possible for inbound
 C) CIDR references are faster
-D) SG ID references only work within the same VPC or Peered VPCs
+D) SG ID references work only within supported scopes such as the same VPC, peered VPCs or the same TGW
 
 **Answer: D**
-Explanation: SG ID references work within the same region in the same VPC or Peered VPCs. There are some constraints when crossing a TGW. The reason they carry less operational burden than CIDRs is that even if IPs change, the rules apply automatically as long as the SG stays the same. The standard pattern for 3-tier architectures.
+Explanation: SG ID references work within the same VPC, peered VPCs in the same Region, and VPCs on the same TGW (when enabled, inbound rules only). The reason they carry less operational burden than CIDRs is that even if IPs change, the rules apply automatically as long as the SG stays the same. The standard pattern for 3-tier architectures.

@@ -35,6 +35,8 @@ Second, **cross-AZ data transfer charges**. Traffic from AZ-b instance to AZ-a N
 
 Standard pattern: **One NAT GW per AZ, with each AZ's private route table pointing to its own AZ's NAT**. Route tables must also be created per-AZ (not shared). This is the pattern most frequently checked in both exams and operations.
 
+![One NAT Gateway shared across AZs compared with a NAT Gateway and route table in every AZ](/diagrams/en/soa-c02-w8-nat-gateway-per-az.svg)
+
 > 📚 **Case Study**: 2020 Slack partial outage post-mortem highlighted NAT GW connection tracking limits. AWS explicitly documents NAT GW has ~55,000 simultaneous connections per destination (precisely, port usage limit per source IP × dest IP × dest port combination). Slack hit this limit with too many concurrent connections to the same external service behind a single NAT GW; new connection SYNs failed with ENOTCONN or timeout. Solutions: ① NAT GW sharding across multiple instances, ② Multi-IP NAT GW (2021 introduction — multiple EIPs per NAT GW). This depth doesn't appear in exams but becomes a debugging clue in large-scale operations.
 
 > ⚠️ **Trap**: NAT GW **cannot have Security Groups attached**. NACL applies to the subnet where NAT GW exists, so NACL control is possible, but SG is not. NAT Instance is EC2, so SG is possible — this difference frequently appears in exam questions.

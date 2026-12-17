@@ -33,7 +33,9 @@
          │          │
       example    co.kr                   ← Second-level domains
          │          │
-       www       naver                   ← Hosts
+       www       naver                   ← 3rd level (www is a host; naver is a domain name under co.kr)
+                   │
+                 www                     ← 4th level (host)
 ```
 
 - A complete name that includes the trailing dot, like **`www.example.com.`**, is called an **FQDN** (Fully Qualified Domain Name).

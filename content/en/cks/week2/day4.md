@@ -92,6 +92,8 @@ The stored value begins with `k8s:enc:secretbox:v1:key1:` (or the matching provi
 
 Ordinary containers share the host kernel. A sandboxed runtime puts a user-space kernel (gVisor, handler often `runsc`) or a lightweight VM (Kata Containers) between them.
 
+![runc containers share the host kernel; gVisor and Kata put a user space kernel and a lightweight VM in between](/diagrams/en/cks-w2-runtimeclass-isolation.svg)
+
 ```yaml
 apiVersion: node.k8s.io/v1
 kind: RuntimeClass

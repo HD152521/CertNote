@@ -14,6 +14,8 @@ The stock answer is "ALB is layer 7, NLB is layer 4", but let's see exactly how 
 
 **GWLB (Gateway Load Balancer)**, launched in 2020. Built on the **L3 GENEVE protocol**, it transparently inserts security appliances (firewalls, IDS, DPI) into the traffic path. It sends VPC traffic to a third-party Palo Alto/Fortinet appliance for inspection and then returns it to its original route. It shows up on the exam occasionally, and the keyword is "transparently inserting a security appliance".
 
+![ALB routes on HTTP content and passes the client IP in X-Forwarded-For, NLB forwards the source IP unchanged, and GWLB sends traffic through an appliance and back to its original path.](/diagrams/en/dva-c02-w2-alb-nlb-gwlb-paths.svg)
+
 | Dimension | ALB | NLB | GWLB |
 |------|-----|-----|------|
 | OSI layer | L7 | L4 | L3 (GENEVE) |

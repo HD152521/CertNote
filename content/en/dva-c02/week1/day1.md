@@ -76,11 +76,13 @@ Edge locations do 4 different jobs across more than 600 PoPs (Points of Presence
 | Cache | Yes | No |
 | Anycast IP | No (DNS-based) | Yes (2 static IPs) |
 | Suitable workloads | Static and dynamic web content | Gaming, MQTT, VoIP, WebRTC |
-| Failover time | Minutes (DNS TTL) | Seconds (BGP rerouting) |
+| Failover time | Minutes (DNS TTL) | Under 1 minute (health checks, no DNS change) |
 
-The 2 static IPs that Global Accelerator provides are based on **BGP Anycast**. When the same IP is advertised by BGP from multiple edges, the client's ISP routes to the nearest edge according to the BGP best-path algorithm (RFC 4271), such as AS_PATH length and local preference. With DNS, changes propagate over minutes because of the TTL cache in the client resolver, but BGP propagates within seconds through KEEPALIVE/UPDATE between routers. This is the mechanism by which Global Accelerator guarantees "second-level failover."
+![CloudFront uses DNS to reach a nearby edge, answers from cache or goes to the origin; Global Accelerator enters an edge through static Anycast IPs and, with no cache, rides the AWS backbone to the Region.](/diagrams/en/dva-c02-w1-cloudfront-vs-ga-path.svg)
 
-CloudFront Functions and Lambda@Edge are also frequently confused. **CloudFront Functions** run directly at 600+ edges with a cold start under 100μs, but have limits of 2MB memory and 1ms execution time. They support only JavaScript ES5.1 and cannot make external API calls. Simple viewer request header modification and A/B test routing are about the limit. **Lambda@Edge** runs at 13 Regional Edge Caches and can use the full Node.js and Python runtimes, but cold starts are in the tens of ms. If you need DynamoDB lookups or external API calls, you must go with Lambda@Edge.
+The 2 static IPs that Global Accelerator provides are based on **BGP Anycast**. When the same IP is advertised by BGP from multiple edges, the client's ISP routes to the nearest edge according to the BGP best-path algorithm (RFC 4271), such as AS_PATH length and local preference. A DNS-based switch has to wait out the TTL cache in the client resolver. Global Accelerator keeps the same IPs and, using health checks, takes an unhealthy endpoint out of service in under a minute and sends traffic to a healthy one.
+
+CloudFront Functions and Lambda@Edge are also frequently confused. **CloudFront Functions** run directly at 600+ edges with a cold start under 100μs, but have limits of 2MB memory and 1ms execution time. They support only JavaScript ES5.1 and cannot make external API calls. Simple viewer request header modification and A/B test routing are about the limit. **Lambda@Edge** runs at 15 Regional Edge Caches and can use the full Node.js and Python runtimes, but cold starts are in the tens of ms. If you need DynamoDB lookups or external API calls, you must go with Lambda@Edge.
 
 ## The Shared Responsibility Model: How Far Is a Developer Responsible for Their Own Code
 

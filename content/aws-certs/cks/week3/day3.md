@@ -70,6 +70,8 @@ spec:
 
 파일 세 종류와 플래그 두 개를 다룬다. kubeconfig가 API 서버를 백엔드에 연결한다.
 
+![API 서버 플래그에서 AdmissionConfiguration, kubeconfig, HTTPS 백엔드로 이어지는 ImagePolicyWebhook 연결](/diagrams/cks-w3-imagepolicywebhook-wiring.svg)
+
 ```yaml
 # /etc/kubernetes/admission/admission.yaml
 apiVersion: apiserver.config.k8s.io/v1

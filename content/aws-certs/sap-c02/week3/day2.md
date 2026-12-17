@@ -74,7 +74,9 @@ DX Location ──────────────────────�
 
 DX Gateway(DXGW)는 AWS 글로벌 서비스로, 특정 리전에 귀속되지 않는다. 단일 DX 연결에서 DXGW를 통해 여러 리전의 TGW에 연결하면 온프레미스에서 모든 리전의 VPC에 단일 물리 회선으로 접근할 수 있다.
 
-DXGW는 AWS 내부적으로 **분산 라우팅 플레인**으로 구현된다. 물리적으로 특정 리전에 있는 것이 아니라 AWS 글로벌 백본 전체에 분산된 라우팅 상태를 유지한다. 온프레미스에서 광고된 CIDR이 DXGW에 도달하면, DXGW는 연결된 TGW들에게 이 경로를 BGP로 전달한다. 각 TGW는 이 경로를 자신에게 연결된 VPC의 라우팅 테이블에 주입한다. 이 과정이 비동기적으로 일어나므로, DXGW와 TGW를 연결한 직후 라우트가 VPC에 완전히 전파되기까지 수 분이 걸릴 수 있다.
+![온프레미스의 DX 회선 하나가 DX Gateway를 거쳐 리전별 TGW와 VPC로 갈라지는 구성](/diagrams/sap-c02-w3-dx-gateway-multi-region.svg)
+
+DXGW는 AWS 내부적으로 **분산 라우팅 플레인**으로 구현된다. 물리적으로 특정 리전에 있는 것이 아니라 AWS 글로벌 백본 전체에 분산된 라우팅 상태를 유지한다. 온프레미스에서 광고된 CIDR이 DXGW에 도달하면, DXGW는 연결된 TGW들에게 이 경로를 BGP로 전달한다. 각 TGW는 이 경로를 TGW 라우트 테이블에 전파한다. VPC 라우트 테이블에는 자동으로 들어가지 않으므로 온프레미스 CIDR을 TGW로 보내는 라우트를 직접 추가해야 한다. 이 과정이 비동기적으로 일어나므로, DXGW와 TGW를 연결한 직후 라우트가 TGW 라우트 테이블에 완전히 전파되기까지 수 분이 걸릴 수 있다.
 
 ## LAG(Link Aggregation Group): 대역폭과 이중화의 결합
 
@@ -134,23 +136,25 @@ DX 회선 1개와 Site-to-Site VPN 백업의 조합. DX가 다운되면 VPN으�
 
 ## BGP 우선순위 제어: DX vs VPN 페일오버
 
-DX와 VPN을 동시에 운영할 때 평상시 DX를 우선으로 사용하고 DX 장애 시 VPN으로 자동 전환하려면 BGP 속성 조작이 필요하다.
+DX와 VPN을 동시에 운영할 때 평상시 DX를 우선으로 사용하고 DX 장애 시 VPN으로 자동 전환하려면 BGP 광고와 속성을 맞게 구성해야 한다.
+
+![온프레미스와 AWS 사이의 DX와 VPN 두 경로에서 온프레미스는 Local Preference로, AWS는 같은 접두사의 경로 종류 우선순위로 DX를 고르는 구조](/diagrams/sap-c02-w3-bgp-dx-vpn-failover.svg)
 
 ### AWS → 온프레미스 방향 (인바운드 트래픽 제어)
 
-AWS가 온프레미스로 트래픽을 보낼 때, AWS 측에서 선호하는 경로를 제어하려면 온프레미스가 두 경로(DX, VPN)에서 광고하는 BGP 속성을 다르게 설정해야 한다.
+AWS가 온프레미스로 트래픽을 보낼 때는 먼저 가장 긴 접두사(longest prefix match)를 따른다. 접두사가 같으면 AWS는 Direct Connect에서 BGP로 받은 경로를 VPN 경로보다 우선한다. AS Path나 MED를 손대지 않아도 DX가 선택되므로, 온프레미스에서 DX와 VPN 양쪽에 **같은 접두사**를 광고하는 것이 핵심이다.
 
 ```
-DX 경로: MED (Multi-Exit Discriminator) 값을 낮게 (예: 100) → AWS가 선호
-VPN 경로: MED 값을 높게 (예: 200) → AWS가 덜 선호
+DX  광고: 10.0.0.0/16
+VPN 광고: 10.0.0.0/16      → 접두사가 같으면 AWS는 DX를 선택
 
-또는:
-
-DX 경로: AS Path 짧게 (예: 65000)
-VPN 경로: AS Path Prepending (예: 65000 65000 65000) → AS Path 길수록 덜 선호
+주의: VPN으로 10.0.1.0/24처럼 더 구체적인 접두사를 광고하면
+      DX가 살아 있어도 그 대역은 VPN으로 간다
 ```
 
-BGP 경로 선택 알고리즘(RFC 4271)은 여러 속성을 순서대로 비교한다. 가장 높은 우선순위부터: Local Preference(높을수록 선호) → AS Path 길이(짧을수록 선호) → Origin(IGP > EGP > Incomplete) → MED(낮을수록 선호) → eBGP vs iBGP → IGP 메트릭. AWS는 DX와 VPN 간의 경로 선택에서 주로 Local Preference와 AS Path Prepending을 활용한다. AWS 측 BGP의 Local Preference는 DX가 VPN보다 높게 설정되어 있어, 특별히 조작하지 않아도 DX가 기본적으로 우선된다.
+AS Path Prepending과 MED는 DX와 VPN 사이의 선택이 아니라, 같은 종류의 경로끼리(예: VPN 연결 두 개) 우선순위를 정할 때 쓴다.
+
+> 💡 **관련 이론**: 일반적인 BGP 경로 선택 알고리즘(RFC 4271)은 Local Preference(높을수록 선호) → AS Path 길이(짧을수록 선호) → Origin(IGP > EGP > Incomplete) → MED(낮을수록 선호) → eBGP vs iBGP → IGP 메트릭 순으로 비교한다. 다만 AWS가 DX와 VPN 중 하나를 고를 때는 위의 접두사·경로 종류 우선순위가 먼저 적용된다.
 
 ### 온프레미스 → AWS 방향 (아웃바운드 트래픽 제어)
 

@@ -85,6 +85,8 @@ Spectrum vs Athena의 관계가 헷갈린다. 둘 다 S3를 SQL로 직접 쿼리
 
 **Zero-ETL Integration**(2023~2024)은 다른 접근이다. Aurora(MySQL/PostgreSQL)의 변경을 **CDC(Change Data Capture)로 Redshift에 거의 실시간 복제**한다. ETL 파이프라인을 직접 구축·운영하지 않고도, Aurora의 데이터가 수 초~수십 초 지연으로 Redshift에 나타난다. 운영 DB와 분석 DB를 완전히 분리하면서도 분석 데이터의 신선도를 유지한다.
 
+![Federated Query는 Redshift가 Aurora를 직접 조회하고 Zero-ETL은 Aurora의 변경이 CDC로 Redshift에 복제되는 데이터 방향 비교](/diagrams/sap-c02-w9-federated-vs-zero-etl.svg)
+
 > 🎯 **시나리오**: "Aurora PostgreSQL OLTP 데이터를 거의 실시간으로 Redshift에서 분석해야 한다. 직접 ETL 파이프라인을 만들고 싶지 않고, 운영 DB에 분석 쿼리 부하를 주고 싶지도 않다. 가장 적합한 구성은?" — 답은 **Aurora PostgreSQL Zero-ETL Integration with Redshift**. Zero-ETL은 CDC로 Aurora 변경을 Redshift에 자동 복제하므로, ETL 코드를 작성·유지하지 않아도 되고(관리형) 운영 DB에 분석 쿼리 부하가 가지 않는다(데이터가 Redshift로 복제됨). Federated Query는 ETL은 없지만 운영 DB에 직접 쿼리해 부하를 주므로 "부하를 주고 싶지 않다"는 조건에 어긋난다. DMS CDC는 가능하지만 파이프라인을 직접 관리해야 한다. Glue 배치는 실시간이 아니다. 함정: "ETL 없이 + 실시간 + 운영 DB 부하 회피"는 Zero-ETL.
 
 (가상 사례) 한 게임 회사가 Aurora MySQL에 플레이어 행동 데이터를 저장하고, 분석팀이 실시간 대시보드를 원했다. 처음엔 DMS CDC로 S3에 복제 후 Glue로 변환해 Redshift에 적재하는 3단계 파이프라인을 운영했는데, 지연이 15~30분이고 파이프라인 장애 대응에 엔지니어 시간이 많이 들었다. Aurora MySQL Zero-ETL with Redshift로 전환하니 지연이 수십 초로 줄고 파이프라인 운영 부담이 사라졌다. 다만 Zero-ETL은 변환(transform) 로직을 넣을 수 없어, 복잡한 정제가 필요하면 Redshift에 도착한 후 Materialized View나 추가 쿼리로 처리해야 한다.

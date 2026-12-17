@@ -63,7 +63,7 @@ M of N controls "how long must the violation persist to trigger an alarm?" Treat
 | Input | State of other alarms (OK/ALARM) | Metrics + expressions |
 | Expression | `ALARM("a") AND ALARM("b")` | `e/r*100 > 5` |
 | Purpose | Reduce alarm noise, service-level aggregation | Alarm on derived metrics like error rate |
-| Actions Suppressor | Y (disable child alarm actions) | N |
+| Actions Suppressor | Y (mutes the composite's actions while the suppressor alarm is in ALARM) | N |
 | Cost | Composite Alarm + each child alarm charged | One alarm charged |
 
 > 💡 **Related Theory**: The Boolean expression design of Composite Alarm has the same structure as logic circuit theory. Just as digital circuit design combines AND/OR/NOT gates to express complex conditions, alarms are combined as logical gates to judge "is the entire service degraded?" This abstraction layer aligns with Jens Rasmussen's (1983) "Skills, Rules, Knowledge" cognitive layering model: abstracting lower signals (child alarms) into higher semantic units (service state).
@@ -189,11 +189,11 @@ Explanation: Treat Missing Data = missing ignores the missing data points and ev
 
 A) Increase EvaluationPeriods and DatapointsToAlarm on all 20 alarms to suppress multiple firings caused by a temporary simultaneous spike
 B) Group highly correlated alarms to consolidate 20 into 10, and expose the rest only on a dashboard instead of through SNS
-C) Apply an Actions Suppressor to the 20 child alarms + combine them logically with a Composite Alarm → only the parent pages PagerDuty
+C) Remove the actions from the 20 child alarms + combine them logically with a Composite Alarm → only the parent pages PagerDuty
 D) Raise the thresholds of all 20 alarms to lower the chance of simultaneous firing and reduce the number of alarms that fire at once
 
 **Answer: C**
-Explanation: This is the core use case for a Composite Alarm. The 20 child alarms each track their metric but have their actions disabled. When the Composite Alarm judges the "real service degradation" state with a logical combination such as "ALB 5xx AND (EC2 CPU OR RDS CPU)," only that one is connected to PagerDuty. Raising thresholds or increasing EvaluationPeriods creates a different problem, since detection itself becomes slower.
+Explanation: This is the core use case for a Composite Alarm. The 20 child alarms each track their metric but have no actions. When the Composite Alarm judges the "real service degradation" state with a logical combination such as "ALB 5xx AND (EC2 CPU OR RDS CPU)," only that one is connected to PagerDuty. Raising thresholds or increasing EvaluationPeriods creates a different problem, since detection itself becomes slower.
 
 ---
 

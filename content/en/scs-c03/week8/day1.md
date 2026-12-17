@@ -353,7 +353,7 @@ aws cloudwatch put-composite-alarm \
   --alarm-actions arn:aws:sns:ap-northeast-2:111122223333:sec-oncall-page
 ```
 
-Another face of the composite alarm is the **actions suppressor**. During planned deployments or maintenance windows, it suppresses actions even if the underlying alarms sound.
+Another face of the composite alarm is the **actions suppressor**. During planned deployments or maintenance windows, it suppresses **the composite alarm's own actions** even if the underlying alarms sound (actions attached to the underlying alarms are not suppressed).
 
 ```bash
 aws cloudwatch put-composite-alarm \

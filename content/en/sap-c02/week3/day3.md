@@ -76,14 +76,7 @@ Regular Site-to-Site VPN uses public internet paths from on-premises router thro
 
 **Accelerated Site-to-Site VPN** uses AWS Global Accelerator's Anycast IP as the VPN tunnel's AWS-side endpoint. When on-premises internet traffic reaches the nearest AWS edge location, it immediately enters the AWS global backbone. Subsequently, it's delivered through the AWS backbone to the TGW in the destination region.
 
-```
-[Korea On-premises] ──Internet~~ [Seoul AWS Edge] ──AWS Backbone── [us-east-1 TGW]
-                  (Few hops)  (Immediate backbone entry)  (Stable, low latency)
-
-Regular VPN:
-[Korea On-premises] ~~Internet~~ Numerous ISP hops ~~ [us-east-1 VPN Endpoint]
-                  (Many hops, high latency variation)
-```
+![Standard VPN crosses many internet hops while Accelerated VPN enters the AWS backbone at a nearby edge](/diagrams/en/sap-c02-w3-accelerated-vpn-path.svg)
 
 > 💡 **Related Theory**: Global Accelerator uses BGP Anycast. AWS advertises two identical static IPv4 addresses from multiple edge locations worldwide. Internet routers use BGP shortest path algorithm to select the nearest edge location. This differs from DNS-based routing (Route 53) in that there's no TTL cache, allowing immediate path changes. Accelerated VPN applies this mechanism to IPsec tunnel endpoints.
 

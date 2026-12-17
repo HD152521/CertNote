@@ -109,7 +109,7 @@ KMS supports both symmetric and asymmetric keys.
 
 ## Multi-Region Key and Key Deletion Safeguards
 
-By default, a CMK is region-bound. Data encrypted in ap-northeast-2 cannot be decrypted by KMS in another region. For multi-region workloads (S3 Cross-Region Replication, DynamoDB Global Tables), **Multi-Region Key** maintains the same key ID across replicas in multiple regions, allowing decryption in a different region of data encrypted in one.
+By default, a CMK is region-bound. Data encrypted in ap-northeast-2 cannot be decrypted by KMS in another region. **Multi-Region Key** maintains the same key ID across replicas in multiple regions, allowing decryption in a different region of data encrypted in one. The typical case is client-side encrypted data that moves between regions. Server-side encryption of DynamoDB Global Tables and S3 Cross-Region Replication of SSE-KMS objects use a key in the destination region, so they do not require a Multi-Region Key.
 
 Key deletion has strong safeguards. Calling `ScheduleKeyDeletion` does not delete immediately; instead, a **7–30 day waiting period** begins. During this time, the key is `PendingDeletion` (unusable) but can be cancelled via `CancelKeyDeletion`.
 

@@ -79,6 +79,8 @@ aws dynamodb update-contributor-insights --table-name Orders \
 
 **ElastiCache**(Valkey, Redis OSS, Memcached)는 관계형 데이터베이스 앞이나 세션 데이터에 둔다. 무엇을 캐시할지는 애플리케이션이 정한다. **lazy loading**(cache-aside)은 캐시를 먼저 읽고, 없으면 DB에서 읽어 채운다. 데이터가 낡을 수 있어 TTL을 건다. **write-through**는 쓸 때마다 캐시도 갱신한다. 데이터는 신선하지만 쓰기 비용이 늘고, 잘 안 읽는 데이터도 메모리를 차지한다.
 
+![lazy loading의 읽기 miss 후 채우기와 write-through의 쓰기 시 캐시 갱신 비교](/diagrams/soa-c02-w11-elasticache-lazy-vs-write-through.svg)
+
 | 메트릭 | 의미 | 대표 조치 |
 |--------|------|----------|
 | `EngineCPUUtilization` | 단일 엔진 스레드가 바쁨(Valkey/Redis OSS) | 읽기는 복제본, 쓰기는 샤드 추가 |

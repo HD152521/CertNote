@@ -76,6 +76,8 @@ Compilation is actually **two sub-steps**. (1) **Compile**: translate each `.c` 
 - The final `make install` **copies the finished executables, libraries, and documentation to the system paths specified by `--prefix`**.
 - **Usually only this step needs root privileges** (because it writes to system areas such as `/usr/local`).
 
+![The tar, configure, make, make install sequence and what each step produces](/diagrams/en/linux-master-1-w7-source-build.svg)
+
 ```bash
 sudo make install    # copy build products to the system paths (install)
 ```

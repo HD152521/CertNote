@@ -217,17 +217,7 @@ Anomaly Detection should be **applied after at least 2 days of data, and for sta
 
 **Metric Stream**, GA in 2021, streams metric changes to Kinesis Firehose in near real time (< 2 minutes). Patterns operators often run into:
 
-```
-[CloudWatch Metric Stream]
-    │ (OpenTelemetry 0.7 or JSON)
-    ▼
-[Kinesis Data Firehose]
-    │
-    ├─→ S3 (long-term retention / Athena analysis)
-    ├─→ Datadog (external monitoring integration)
-    ├─→ New Relic / Splunk
-    └─→ Lambda (custom processing)
-```
+![Metric Stream pushing metrics into Firehose compared with polling them with GetMetricData](/diagrams/en/soa-c02-w2-metric-stream.svg)
 
 Advantages:
 - More cost-efficient than polling GetMetricData every minute

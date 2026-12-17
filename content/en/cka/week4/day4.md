@@ -39,6 +39,8 @@ spec:
               number: 80
 ```
 
+![The Ingress controller terminating TLS and routing /api and / to the Pods of each Service](/diagrams/en/cka-w4-ingress-routing.svg)
+
 | pathType | Match |
 |---|---|
 | `Exact` | The URL path exactly, case sensitive |

@@ -126,6 +126,8 @@ IRSA가 처음 나왔을 때(2019)는 클러스터마다 OIDC Provider를 IAM에
 
 핵심 차이는 ASG를 건너뛴다는 점과 **인스턴스 타입을 매번 새로 고른다는 점**이다. Karpenter는 EC2 Spot Price·On-Demand Price·가용 영역을 실시간으로 평가해 그 시점에 가장 싼 적합 인스턴스를 만든다. 어제는 c6i.xlarge spot이 가장 쌌어도, 오늘은 m6a.xlarge spot이 더 쌀 수 있다. Cluster Autoscaler는 ASG에 묶여 이 유연성이 없다.
 
+![Cluster Autoscaler는 ASG를 거쳐 노드를 늘리고 Karpenter는 EC2 Fleet API를 직접 호출한 뒤 노드를 통합하는 두 흐름 비교](/diagrams/sap-c02-w7-karpenter-vs-cluster-autoscaler.svg)
+
 **Consolidation**은 또 다른 강점이다. Pod이 줄어들어 노드 4개에 띄엄띄엄 남으면, Karpenter는 이걸 노드 2개로 통합해 비용을 줄인다. 통합 시점에 PDB를 존중하고, `do-not-disrupt` annotation으로 보호된 Pod은 건드리지 않는다. 이 동작은 K8s의 graceful shutdown 표준을 그대로 사용하므로 사용자 코드 변경 없이 적용된다.
 
 ```yaml

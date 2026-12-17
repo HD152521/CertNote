@@ -107,6 +107,8 @@ etcdutl --write-out=table snapshot status /opt/etcd-backup.db
 3. Change the `etcd-data` hostPath in `etcd.yaml` to that directory.
 4. Put the manifests back and watch the containers return.
 
+![etcd restore order: move manifests, restore the snapshot into a new directory, change hostPath, move manifests back and verify](/diagrams/en/cka-w1-etcd-restore.svg)
+
 ```bash
 sudo -i
 mkdir -p /root/manifests

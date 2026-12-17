@@ -82,11 +82,7 @@ def handler(event, context):
 
 Custom Resource의 가장 미묘한 동작이 PhysicalResourceId의 의미다. CFN은 LogicalResourceId(템플릿 안의 이름)와 PhysicalResourceId(실제 외부 시스템의 ID)를 분리해 관리하는데, **Update 시 Lambda가 반환하는 PhysicalResourceId가 이전 값과 다르면 CFN은 그걸 "리소스 교체"로 해석한다**.
 
-```
-Create 호출  → Lambda가 PhysicalResourceId = "slack-CH001" 반환 → CFN이 기록
-Update 호출  → Lambda가 같은 "slack-CH001" 반환             → 정상 Update
-Update 호출  → Lambda가 다른 "slack-CH002" 반환             → CFN이 자동으로 이전 "slack-CH001"에 Delete 호출
-```
+![Create 에서 받은 ID 를 CloudFormation 이 기록하고, Update 에서 같은 ID 를 돌려주면 갱신, 다른 ID 를 돌려주면 교체로 보고 옛 ID 로 Delete 를 호출한다.](/diagrams/dop-c02-w8-physical-resource-id.svg)
 
 이 동작은 의도된 설계다. **외부 시스템의 동일한 자원을 가리키는 키가 바뀌었다는 건 자원이 교체됐다는 의미**라고 보는 것이다. RDS DB Instance의 DBInstanceIdentifier 변경이 자동 교체를 유발하는 것과 같은 모델이다. 이걸 모르면 Custom Resource Lambda를 잘못 짜서 의도치 않은 자원 삭제가 발생한다.
 

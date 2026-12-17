@@ -68,18 +68,7 @@ The four steps above have one subtle gap. From the moment the actual DB password
 
 **Multi User (Alternating Users) rotation** eliminates this gap at the source. The idea is simple and elegant. You create two users with equivalent privileges in the DB (`alpha`, `beta`), and at each rotation you **change the password of the one not currently in use and then switch to it**.
 
-```
-Alternating Users rotation
-==================================================
-Current AWSCURRENT = alpha (the app is connected as alpha)
-Rotation occurs:
-  1. Change the password of beta (currently unused) + beta credentials in AWSPENDING
-  2. Test connection as beta
-  3. finishSecret → AWSCURRENT = beta
-  → alpha is still valid with the old password (untouched)
-Next rotation:
-  → this time change alpha and switch to alpha
-```
+![Single-user rotation leaves the DB password and AWSCURRENT mismatched from setSecret to finishSecret; alternating users leaves alpha untouched, changes beta and then moves AWSCURRENT to beta.](/diagrams/en/dop-c02-w9-single-vs-alternating.svg)
 
 The key is that **the password of the user currently used by traffic (alpha) is never touched**. Throughout rotation, every connection made as alpha stays intact, and new connections move gradually to beta. It is true zero-downtime. The price is a bit of complexity: operating two users in the DB and keeping their permissions synchronized.
 

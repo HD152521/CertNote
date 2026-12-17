@@ -165,7 +165,7 @@ Origin
 
 **Signed URL**: 단일 파일에 대한 시간 제한 접근.
 - 유효 기간(Expire), IP 제한(CIDR), 특정 경로 제한 포함 가능
-- CloudFront Signer(Key Group)의 RSA 사서함으로 서명
+- CloudFront Signer(Key Group)의 RSA 개인키로 서명
 - 사용 사례: "이 리포트 PDF를 1시간 동안 다운로드"
 
 **Signed Cookie**: 여러 파일에 대한 시간 제한 접근.
@@ -183,6 +183,8 @@ Origin
 3. Signed URL = CloudFront URL + ?Policy=...&Signature=...&Key-Pair-Id=...
 4. 사용자가 Signed URL로 접근 → CloudFront가 서명 검증 → 유효하면 콘텐츠 반환
 ```
+
+![백엔드가 구독을 확인해 서명 URL 을 발급하고 CloudFront 가 공개키로 검증한 뒤 콘텐츠를 반환하는 순서도](/diagrams/saa-c03-w4-signed-url-flow.svg)
 
 **적용 예시**: 유료 구독 동영상 서비스를 CloudFront로 배포한다면, 사용자가 재생 버튼을 누를 때 백엔드가 구독 상태를 확인하고 유효 시간 내의 Signed URL(또는 Signed Cookie)을 발급한다. 이 URL로 CloudFront에서 비디오 세그먼트를 받아 재생한다. URL 공유로 다른 사람이 무료로 시청하는 것을 막는 핵심 메커니즘이다.
 

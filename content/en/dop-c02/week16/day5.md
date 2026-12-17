@@ -70,7 +70,7 @@ In a Professional exam, 2 of the 4 options are "obviously wrong" and are elimina
 | 17 | On-premises patching = EC2 | SSM Hybrid Activation + Patch Manager |
 | 18 | SQL with RTO 1 minute / RPO 1 second | Aurora Global Database |
 | 19 | Active-Active key-value | DynamoDB Global Tables (LWW) |
-| 20 | Static IP + 1-second failover | Global Accelerator |
+| 20 | Static IP + failover within 1 minute | Global Accelerator |
 | 21 | Validate resilience in advance | FIS (chaos) |
 | 22 | Multi-account observability | CloudWatch OAM (Sink/Link) |
 | 23 | Lambda high-cardinality metrics | EMF |
@@ -120,7 +120,7 @@ Explanation: Automatic inclusion of new accounts is Delegated Admin + Auto-Enabl
 
 ---
 
-**Question 3.** The payments DB needs an RTO of 1 minute and an RPO of a few seconds, the session store (key-value) needs concurrent writes from two Regions, and a partner whitelists the destination IP in their firewall so the IP cannot change, yet wants 1-second failover. Also, the failover procedure must not depend on a failure of the primary Region. What is the most appropriate combination?
+**Question 3.** The payments DB needs an RTO of 1 minute and an RPO of a few seconds, the session store (key-value) needs concurrent writes from two Regions, and a partner whitelists the destination IP in their firewall so the IP cannot change, yet wants failover within 1 minute. Also, the failover procedure must not depend on a failure of the primary Region. What is the most appropriate combination?
 
 A) RDS Read Replica + ElastiCache + CloudFront
 
@@ -132,7 +132,7 @@ D) Aurora Global + DynamoDB Global Tables + Route 53 (TTL 0)
 
 **Answer: C**
 
-Explanation: SQL with RTO 1 minute / RPO a few seconds = Aurora Global, key-value with concurrent writes from two Regions = DynamoDB Global Tables, static IP + 1-second failover = Global Accelerator (bypasses DNS TTL), and the failover automation runs in the DR Region (the lesson of the 2021 us-east-1 outage). Multi-AZ (B) is not multi-Region, and a Lambda in the primary Region is useless if that Region dies. (A) is unsuitable for SQL DR, concurrent writes, and a static IP alike, and Route 53 TTL 0 (D) cannot guarantee 1 second or a static IP because of DNS caching.
+Explanation: SQL with RTO 1 minute / RPO a few seconds = Aurora Global, key-value with concurrent writes from two Regions = DynamoDB Global Tables, static IP + failover within 1 minute = Global Accelerator (bypasses DNS TTL), and the failover automation runs in the DR Region (the lesson of the 2021 us-east-1 outage). Multi-AZ (B) is not multi-Region, and a Lambda in the primary Region is useless if that Region dies. (A) is unsuitable for SQL DR, concurrent writes, and a static IP alike, and Route 53 TTL 0 (D) cannot guarantee failover within 1 minute or a static IP because of DNS caching.
 
 ---
 

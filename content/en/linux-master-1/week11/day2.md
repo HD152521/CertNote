@@ -17,6 +17,8 @@
 - That is why NFSv3 does not work if `rpcbind` is dead.
 - NFSv4 connects straight to the fixed port **2049**, so the client does not go through `rpcbind`. The exam's "NFS needs rpcbind" describes the design up to v3.
 
+![NFSv3 asks rpcbind for the port while NFSv4 connects straight to 2049](/diagrams/en/linux-master-1-w11-nfs-rpcbind.svg)
+
 | Component | Role |
 |-----------|------|
 | `rpcbind` (port 111) | Port mapper that brokers the port information of RPC services |

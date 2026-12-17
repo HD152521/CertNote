@@ -35,32 +35,9 @@
 
 ## 통합 아키텍처: 한 주의 모든 조각이 만나는 그림
 
-```
-[ 멀티 리전 DR + 마이그레이션 통합 ]
+![Region A 운영 스택을 Region B Warm Standby 로 비동기 복제하고 온프레미스 네 갈래 이관 경로를 더한 통합 구조도](/diagrams/saa-c03-w11-integrated-architecture.svg)
 
-  ┌─ Region A (Primary, 운영) ────────────────┐
-  │  Route 53 Alias(example.com) → CloudFront  │
-  │     → ALB → ECS(Auto Scaling, 다중 AZ)     │
-  │     → Aurora Global Writer (RPO ~1초)      │
-  │  S3 (Standard, 3+ AZ) ──CRR──▶ Region B    │
-  │  AWS Backup → Vault Lock(WORM) + 별도 계정  │
-  └────────────────────────────────────────────┘
-                    │ 비동기 복제
-                    ▼
-  ┌─ Region B (DR, Warm Standby) ──────────────┐
-  │  ALB(상시) → ECS(축소, 장애 시 Scale Up)    │
-  │  Aurora Global Reader (장애 시 수 분 승격)   │
-  └────────────────────────────────────────────┘
-
-  Route 53 Failover/ARC: Primary 비정상 → Secondary
-   (Health Check + ARC Readiness로 준비 상태 상시 점검 — Readiness Check는 2026-04-30부터 신규 고객 불가)
-
-  [ 마이그레이션 유입 경로 ]
-   온프레 DB(Oracle) ─SCT+DMS(CDC)─▶ Aurora
-   온프레 VM 200대  ─MGN(블록 복제)─▶ EC2
-   온프레 파일(NFS) ─DataSync(대역폭 충분)─▶ S3
-   페타바이트 오프라인 ─Snowball Edge Cluster─▶ S3
-```
+Route 53 Failover/ARC는 Primary가 비정상이면 Secondary로 넘긴다. Health Check와 ARC Readiness로 준비 상태를 상시 점검한다(Readiness Check는 2026-04-30부터 신규 고객 불가).
 
 이 한 장에 주의 모든 개념이 들어 있다 — Multi-AZ HA(ECS 다중 AZ), Multi-Region DR(Aurora Global + CRR), Warm Standby 단계, Route 53 Alias·Failover·ARC, 불변 백업, 그리고 네 갈래 마이그레이션 경로. 시험의 복합 문제는 대개 이 그림의 한 조각을 떼어 "여기서 무엇을 골라야 하나"를 묻는다.
 

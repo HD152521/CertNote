@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 318" width="700" height="318" role="img" aria-labelledby="t d">
+<title id="t">Athena 페더레이션 쿼리</title>
+<desc id="d">Athena 가 Lambda 커넥터로 조건을 내려보내 RDS 와 DynamoDB 를 읽고, S3 데이터는 직접 읽어 Athena 에서 조인한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="316" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><rect x="200" y="16" width="300" height="54" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".6"/><text class="h" x="350" y="39" text-anchor="middle">Athena</text><text class="m" x="350" y="57" text-anchor="middle">여기서 조인</text><rect x="40" y="134" width="280" height="54" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".6"/><text class="t" x="180" y="157" text-anchor="middle">Lambda 데이터 소스 커넥터</text><text class="m" x="180" y="175" text-anchor="middle">읽기 전용</text><rect x="40" y="254" width="134" height="48" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".6"/><text class="t" x="107" y="283" text-anchor="middle">RDS</text><rect x="186" y="254" width="134" height="48" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".6"/><text class="t" x="253" y="283" text-anchor="middle">DynamoDB</text><rect x="410" y="254" width="250" height="48" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".6"/><text class="t" x="535" y="283" text-anchor="middle">S3 데이터</text><line x1="270" y1="72" x2="190" y2="130" stroke="#545d68" stroke-width="1.6" marker-end="url(#a-545d68)"/><text class="m" x="218" y="100" text-anchor="end">조건 푸시다운</text><line x1="130" y1="190" x2="110" y2="250" stroke="#545d68" stroke-width="1.6" marker-end="url(#a-545d68)"/><line x1="230" y1="190" x2="250" y2="250" stroke="#545d68" stroke-width="1.6" marker-end="url(#a-545d68)"/><text class="m" x="180" y="222" text-anchor="middle">소스에 실제 쿼리</text><line x1="535" y1="252" x2="430" y2="74" stroke="#545d68" stroke-width="1.6" marker-end="url(#a-545d68)"/><text class="m" x="498" y="160" text-anchor="start">직접 읽기</text>
+</svg>

@@ -60,6 +60,8 @@ The largest component is **Init Code**. A Java Spring Boot function can lose 2~3
 
 Lambda functions accessing RDS or ElastiCache inside VPC require VPC integration. Before 2019, Lambda VPC integration was notoriously problematic: each new concurrent execution **attached a new ENI**, and ENI creation took 10~15 seconds. With 100 concurrent executions, 100 ENIs were created, hitting VPC ENI limits (typically ~5,000 per subnet), causing function timeouts.
 
+![Before 2019 each execution environment had its own ENI; with Hyperplane many environments share a few](/diagrams/en/sap-c02-w8-lambda-hyperplane-eni.svg)
+
 In September 2019, AWS completely redesigned this with the **Hyperplane ENI** architecture. Hyperplane is an AWS internal network virtualization layer (also powering VPC, NAT GW, NLB) operating as follows:
 
 1. On first use of a function and VPC/Subnet/SG combination, a single cross-account ENI is created.

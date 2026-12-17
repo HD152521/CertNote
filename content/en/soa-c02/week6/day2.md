@@ -565,6 +565,8 @@ Post-deployment check (automatic, daily):
     └── IN_SYNC ──────────── Record as normal
 ```
 
+![Safe deployment flow from PR merge through cfn-lint, cfn-guard, change set, execution, alarm watch and rollback, plus a daily drift check](/diagrams/en/soa-c02-w6-safe-deploy-pipeline.svg)
+
 ## 📝 Practice Questions
 
 **Question 1.** An operator wants to update an RDS instance class in a CloudFormation Stack from `db.t3.medium` to `db.r5.large`. What is the best way to confirm it is safe without data loss?

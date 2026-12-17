@@ -95,7 +95,7 @@ Predicts preferences from user-item interactions.
 
 Finds rare events that deviate from normal. It is commonly approached as an unsupervised problem with almost no labels.
 
-- Candidates: **Random Cut Forest (RCF)**, **IP Insights** (entity-IP anomalies), and for streaming, Kinesis Data Analytics RCF.
+- Candidates: **Random Cut Forest (RCF)**, **IP Insights** (entity-IP anomalies), and for streaming, RCF in Amazon Managed Service for Apache Flink.
 - The imbalance is so extreme (0.1% anomalies) that it is often hard to solve as classification.
 
 There is a trap: "Can't we solve anomaly detection as classification?" If there are enough anomaly labels and the patterns are stable, supervised classification is also possible, but in reality anomalies are extremely few and keep changing into new forms. In that case, unsupervised anomaly detection (RCF and the like), which learns only normal behavior and measures deviation, is more robust. On the exam, if you see the clue "almost no labels / new forms of anomaly," the RCF family is more likely to be the right answer than classification.
@@ -154,7 +154,7 @@ Selection does not end with the problem type.
 | Data size and sparsity | Hundreds of millions of rows? Blown up by one-hot encoding? | Very large and sparse → Linear Learner/FM; medium-sized structured → XGBoost |
 | Interpretability | Is an explanation needed for regulation or review? | Linear models are favorable (coefficient interpretation) |
 | Training and inference cost | Is there a GPU and time budget? | Deep learning costs more. Avoid an overkill model for a simple problem (KISS) |
-| Online/real-time requirement | Must you decide immediately on a stream? | Real-time anomaly detection is Kinesis Data Analytics RCF |
+| Online/real-time requirement | Must you decide immediately on a stream? | Real-time anomaly detection is RCF in Managed Service for Apache Flink |
 | Cold start | Are there new items or short histories? | DeepAR, which shares learning across related time series, is favorable |
 
 ### Use the Built-in Directly, or Go with a Managed AI Service?

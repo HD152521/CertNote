@@ -149,26 +149,7 @@ day1의 크로스 계정 규칙(양쪽 AND) + day4의 AssumeRole이 결합한다
 
 이 질문이 어려운 이유는 **경로가 두 방향**이기 때문이다. day1에서 본 `aws:PrincipalOrgID`와 `aws:ResourceOrgID`의 구분이 여기서 실전 설계가 된다.
 
-```
-[ 데이터 반출의 두 방향과 각각의 통제 지점 ]
-
-── 방향 A: 밖에서 안으로 (외부 주체가 우리 리소스를 읽음) ──
-   외부 계정 ──GetObject──▶ 우리 S3 버킷
-     통제: 버킷 정책의 Deny + aws:PrincipalOrgID 조건
-           RCP (조직 차원 일괄, 지원 서비스 한정)
-           S3 Block Public Access
-     ※ SCP는 이 방향을 막지 못한다 (외부 프린시펄이므로)
-
-── 방향 B: 안에서 밖으로 (우리 직원이 외부로 복사) ──
-   우리 롤 ──PutObject──▶ 외부 계정 S3 버킷
-     통제: SCP의 Deny + aws:ResourceOrgID 조건
-           VPC 엔드포인트 정책 (경로 자체를 좁힘)
-     ※ 버킷 정책은 이 방향을 막지 못한다 (남의 버킷이므로)
-
-── 방향 C: 네트워크 우회 (엔드포인트를 안 쓰고 인터넷으로) ──
-     통제: 라우팅·보안 그룹, 그리고
-           버킷 정책의 aws:SourceVpce 조건으로 경로 강제
-```
+![외부 계정의 읽기, 우리 역할의 외부 버킷 쓰기, 인터넷 우회의 세 방향과 각각을 끊는 통제를 표시한 구조도](/diagrams/scs-c03-w2-exfiltration-directions.svg)
 
 세 방향에 대응하는 정책 문장을 실물로 보면 이렇다.
 

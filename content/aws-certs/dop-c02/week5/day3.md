@@ -145,6 +145,8 @@ Lambda의 30분 제한(시험 문항은 15분 기준일 수 있음)을 넘어서
 
 멀티 리전 배포 State Machine 예시:
 
+![파이프라인의 StepFunctions 액션이 상태 머신을 실행하면 한국 배포, 300초 대기, 알람 확인을 거쳐 정상이면 US 와 EU 를 병렬 배포하고 아니면 한국을 롤백한 뒤 실패로 끝난다.](/diagrams/dop-c02-w5-sfn-multiregion-deploy.svg)
+
 ```json
 {
   "Comment": "Deploy to multiple regions with canary validation",

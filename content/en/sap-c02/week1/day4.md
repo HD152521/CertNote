@@ -10,27 +10,10 @@ Today we lift EC2, EBS, ELB, and Auto Scaling from SAA depth back up to Pro dept
 
 A traditional virtualization stack looks like this.
 
-```
-[Guest OS - EC2 instance]
-        │
-[Xen hypervisor + dom0 driver domain]   ← occupies host CPU, 7-30% overhead
-        │
-[Host OS / Firmware]
-        │
-[Physical NIC / HBA / Disk Controller]
-```
+![Side by side: the Xen and dom0 stack versus the Nitro stack with a lightweight KVM and Nitro cards](/diagrams/en/sap-c02-w1-nitro-vs-xen-stack.svg)
 
 After Nitro, this picture changes to:
 
-```
-[Guest OS - EC2 instance]   ← near bare-metal performance
-        │
-[KVM-Lite (< 1% overhead, nearly passthrough)]
-        │
-[Nitro Cards - separate ASICs]   ← Network, Storage, Security, Hypervisor separated
-        │
-[Physical Hardware]
-```
 
 The Nitro Card is not a single card. AWS split it into the **Nitro Card for VPC** (ENA / SR-IOV), **Nitro Card for EBS** (NVMe controller), **Nitro Card for Instance Storage** (local NVMe), **Nitro Security Chip** (boot integrity, hardware root of trust), and **Nitro Hypervisor** (a KVM variant, nearly passthrough). In other words, the hypervisor functions that used to run on one physical server were scattered across **five independent cards**.
 
@@ -283,7 +266,7 @@ Explanation: io2 Block Express is about 30% cheaper than io1 at the same IOPS + 
 
 ---
 
-**Question 3.** A global IoT company receives MQTT (TCP 8883) from 1 million devices. Two static IPs hardcoded into device firmware, failover within seconds on regional failure, p99 latency within 1ms, 1 million packets per second.
+**Question 3.** A global IoT company receives MQTT (TCP 8883) from 1 million devices. Two static IPs hardcoded into device firmware, failover within 1 minute on regional failure, p99 latency within 1ms, 1 million packets per second.
 
 A) NLB + Route 53 Health Check
 B) ALB + Route 53 Failover
@@ -291,7 +274,7 @@ C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge
 
 **Answer: C**
-Explanation: The keywords are "static IP" + "MQTT (L4)" + "failover within seconds" + "1 million packets per second." GA provides 2 static IPs via BGP Anycast and fails over within seconds, bypassing DNS caches, on regional failure. NLB satisfies L4, millions of packets per second, static IP, and MQTT all at once. B and A have minute-scale failover due to DNS TTL caching. D is L7 HTTP only.
+Explanation: The keywords are "static IP" + "MQTT (L4)" + "failover within 1 minute" + "1 million packets per second." GA provides 2 static IPs via BGP Anycast and fails over within 1 minute, bypassing DNS caches, on regional failure. NLB satisfies L4, millions of packets per second, static IP, and MQTT all at once. B and A have minute-scale failover due to DNS TTL caching. D is L7 HTTP only.
 
 ---
 

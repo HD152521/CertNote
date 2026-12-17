@@ -64,6 +64,8 @@ Shared VPC    │ Shared RT     │ Prod RT, Dev RT, Shared RT
 
 Interpretation: Prod VPC sees only Prod RT routes (Shared VPC routes propagate there, Dev VPC routes absent so isolated). Shared VPC propagates to all RTs, communicating with both Prod and Dev. Dev and Prod have separate RTs with no routes to each other, so direct communication impossible.
 
+![Association and propagation from the Prod, Shared and Dev attachments to TGW route tables: Prod and Dev are isolated and both reach Shared](/diagrams/en/soa-c02-w8-tgw-association-propagation.svg)
+
 This pattern is the most common multi-account configuration — all access Shared Services VPC (auth servers, package mirrors, monitoring), prod and dev remain isolated.
 
 > 🔍 **Deeper Dive**: TGW uses **BGP** to exchange routing info. VPC attachment is static, but VPN/DXGW attachments receive dynamic routes via BGP. AWS-side BGP ASN defaults to 64512 (2-byte private ASN); to use 32-bit ASN, choose from 4200000000-4294967294 range. Establish BGP peer with on-premises router; both advertise their routes. One BGP operations trap: **AS path prepending** manipulates route preference — when same prefix arrives via two circuits, deliberately lengthen one to prioritize the other. Standard technique for DX-two-circuits active-active load balancing.
@@ -196,7 +198,7 @@ Problem: **DNS TTL cache** prevents immediate failover. If TTL is 300 seconds, c
 
 Plus, some ISPs **violate RFC 2181 and ignore TTL**, caching longer (to reduce DNS resolver load). So "Failover is immediate" becomes "Failover is TTL + some users extra delay" model.
 
-> 💡 **Related Theory**: DNS TTL and availability trade-off defined in RFC 1035 (1987) and RFC 2181 (1997). Short TTL gives fast propagation but increases authoritative server load; long TTL reduces load but slow change reflection. AWS circumvented this with **Global Accelerator** — advertises static IP via BGP Anycast instead of DNS, so routing change propagates in BGP updates (seconds) not DNS TTL (minutes). Failover completes in 1-2 seconds, not waiting 5 minutes. For strict DR requirements, consider Global Accelerator over Route 53 Failover.
+> 💡 **Related Theory**: DNS TTL and availability trade-off defined in RFC 1035 (1987) and RFC 2181 (1997). Short TTL gives fast propagation but increases authoritative server load; long TTL reduces load but slow change reflection. AWS circumvented this with **Global Accelerator** — advertises static IP via BGP Anycast instead of DNS, so the IPs clients see never change; failed health checks take an endpoint out of service and traffic goes to a healthy one. Failover typically takes under a minute, not a 5-minute TTL wait. For strict DR requirements, consider Global Accelerator over Route 53 Failover.
 
 ### Three Types of Health Check
 
@@ -347,7 +349,7 @@ D) Failover Routing + Health Check
 
 **Answer: D**
 
-Explanation: Failover Routing's precise use case. Health Check on Primary record — if healthy, answer Primary; if unhealthy, answer Secondary. Set TTL to 60 seconds or less for fast failover (default 300 = 5 minutes cache). Some ISPs violate RFC 2181, ignoring TTL and caching longer, so "instant 100% failover" isn't guaranteed — for stricter RTO, Global Accelerator (BGP Anycast 1-2s failover) is the answer.
+Explanation: Failover Routing's precise use case. Health Check on Primary record — if healthy, answer Primary; if unhealthy, answer Secondary. Set TTL to 60 seconds or less for fast failover (default 300 = 5 minutes cache). Some ISPs violate RFC 2181, ignoring TTL and caching longer, so "instant 100% failover" isn't guaranteed — for stricter RTO, Global Accelerator (BGP Anycast, failover in under a minute) is the answer.
 
 ---
 

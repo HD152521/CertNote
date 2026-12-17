@@ -133,11 +133,13 @@ The client encrypts the data before uploading. AWS only sees the encrypted data 
 
 The biggest downside of SSE-KMS is that it calls the KMS GenerateDataKey API on every object encryption/decryption. If 10,000 requests per second come into the bucket, 10,000 API calls per second are generated to KMS as well. The KMS API has a per-region limit, so throttling occurs and costs surge.
 
-**S3 Bucket Key** solves this problem. It generates a bucket-level key once from KMS and uses this bucket key to encrypt individual objects. The KMS calls are reduced to one per bucket. According to AWS's announcement, enabling Bucket Key cuts KMS costs by **up to 99%**.
+**S3 Bucket Key** solves this problem. S3 obtains a short-lived bucket-level key from KMS, keeps it for a while and uses it to create the data keys for individual objects, so the per-object KMS calls drop sharply. According to AWS's announcement, enabling Bucket Key cuts KMS costs by **up to 99%**.
+
+![Without a bucket key S3 asks KMS per object; with one, S3 derives per-object keys from a single bucket-level key and KMS requests drop](/diagrams/en/dea-c01-w9-s3-bucket-key.svg)
 
 Exam scenario: "While using SSE-KMS, S3 requests fail because the KMS API limit is exceeded" → the answer is to enable the S3 Bucket Key or to request a KMS service quota increase. Bucket Key is the better solution that both reduces cost and resolves throttling.
 
-> 🔍 **Going deeper**: The operating principle of S3 Bucket Key leverages the key hierarchy. The KMS CMK (Customer Master Key) generates a DEK (Data Encryption Key); regular SSE-KMS receives a new DEK from KMS for each object. In Bucket Key mode, a bucket-level key is created once from the CMK, and this bucket key generates individual DEKs within the S3 infrastructure. KMS is called only when creating/rotating the bucket key. Note, however, that an object's ETag changes after enabling Bucket Key, so a workflow that uses the ETag for integrity verification requires caution.
+> 🔍 **Going deeper**: The operating principle of S3 Bucket Key leverages the key hierarchy. The KMS CMK (Customer Master Key) generates a DEK (Data Encryption Key); regular SSE-KMS receives a new DEK from KMS for each object. In Bucket Key mode, a short-lived bucket-level key is created from the CMK, and this bucket key generates individual DEKs within the S3 infrastructure. KMS is called only when creating/rotating the bucket key. Note, however, that with a Bucket Key the KMS encryption context is the bucket ARN rather than the object ARN, so IAM or key policies that rely on the object ARN must be updated first.
 
 ## VPC Endpoint — Accessing S3 Without the Internet
 
@@ -231,7 +233,7 @@ C) Change the encryption method to SSE-S3
 D) Distribute the bucket across multiple regions
 
 **Answer: A**
-Explanation: Enabling the S3 Bucket Key generates a bucket-level key once and reuses it for individual object encryption, dramatically reducing KMS API calls (up to 99% reduction). Changing to SSE-S3 (C) means giving up KMS audit logs and fine-grained key control. Region distribution (D) does not solve the KMS limit. A quota increase request (B) alone will hit the same problem again when traffic grows over the long term. Bucket Key resolves the root cause while keeping the encryption method.
+Explanation: Enabling the S3 Bucket Key uses a short-lived bucket-level key to create the per-object data keys, dramatically reducing KMS API calls (up to 99% reduction). Changing to SSE-S3 (C) means giving up KMS audit logs and fine-grained key control. Region distribution (D) does not solve the KMS limit. A quota increase request (B) alone will hit the same problem again when traffic grows over the long term. Bucket Key resolves the root cause while keeping the encryption method.
 
 ---
 

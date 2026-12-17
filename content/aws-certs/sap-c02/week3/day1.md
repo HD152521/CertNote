@@ -99,7 +99,9 @@ NAT Gateway는 AZ당 생성되고 비용이 발생한다. 50개 VPC가 각자 NA
 NAT Gateway → Internet Gateway → 인터넷
 ```
 
-> ⚠️ **함정**: 중앙화 Egress 패턴을 구현할 때 헤어피닝(Hairpinning) 문제가 발생할 수 있다. 스포크 VPC에서 Egress VPC로 트래픽이 TGW를 통해 도달했을 때, Egress VPC의 라우팅 테이블에서 리턴 트래픽이 올바르게 TGW를 통해 원래 VPC로 돌아가야 한다. 이를 위해 Egress VPC의 프라이빗 서브넷 라우팅 테이블에 각 스포크 VPC의 CIDR에 대한 TGW 라우트를 명시적으로 추가해야 한다. 이 라우트를 빠뜨리면 비대칭 라우팅으로 연결이 실패한다.
+> ⚠️ **함정**: 중앙화 Egress 패턴을 구현할 때 헤어피닝(Hairpinning) 문제가 발생할 수 있다. 스포크 VPC에서 Egress VPC로 트래픽이 TGW를 통해 도달했을 때, Egress VPC의 라우팅 테이블에서 리턴 트래픽이 올바르게 TGW를 통해 원래 VPC로 돌아가야 한다. 이를 위해 Egress VPC에서 **NAT Gateway가 있는 퍼블릭 서브넷**의 라우팅 테이블에 각 스포크 VPC의 CIDR → TGW 라우트를 명시적으로 추가해야 하고, Egress 첨부가 조회하는 TGW 라우트 테이블에도 스포크 CIDR로 가는 경로가 있어야 한다. 이 라우트를 빠뜨리면 응답이 돌아가지 못해 연결이 실패한다.
+
+![스포크 VPC의 트래픽이 TGW를 거쳐 Egress VPC의 NAT Gateway와 IGW로 나가고, NAT 서브넷의 스포크 CIDR 라우트를 따라 되돌아오는 구조](/diagrams/sap-c02-w3-centralized-egress.svg)
 
 ### 패턴 3: Blackhole 라우트를 이용한 명시적 차단
 
@@ -128,6 +130,8 @@ VPC-Dev(10.1.0.0/16)의 EC2 인스턴스가 VPC-Shared(10.99.0.0/16)의 DNS 서�
 6. 리턴 패킷: Shared의 DNS 서버가 응답할 때, Shared VPC 라우팅 테이블에 `10.1.0.0/16 → tgw-xxx`가 있어야 한다.
 7. 리턴 패킷이 TGW에 도달하고, Shared VPC Attachment가 Association된 RT-Shared를 조회한다.
 8. RT-Shared에 `10.1.0.0/16 → Dev Attachment`가 있으면 Dev VPC로 전달된다.
+
+![Dev에서 Shared로 가는 요청은 RT-Workload를, 돌아오는 응답은 RT-Shared를 조회하는 TGW 패킷 왕복 순서](/diagrams/sap-c02-w3-tgw-packet-journey.svg)
 
 TGW의 라우팅 결정은 **Association 기반**이다. 즉, 패킷이 들어온 Attachment의 Association된 Route Table이 라우팅 결정권을 갖는다. 반면 Propagation은 자신의 CIDR을 다른 Route Table에 광고하는 것이다. 이 비대칭성을 이해하지 못하면 라우팅 구성이 복잡해질수록 디버깅이 불가능해진다. VPC Flow Logs와 TGW Flow Logs를 조합해 패킷 경로를 추적할 수 있다.
 

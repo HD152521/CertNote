@@ -84,6 +84,8 @@ ORDER BY skew_rows DESC;
 
 정렬 키는 디스크에 행을 정렬해 저장한다. Redshift 는 컬럼 데이터를 **1MB 블록**에 담고 블록마다 최소·최대값을 메타데이터로 둔다(**zone map**). 범위 조건이 걸리면 최소·최대 범위가 조건과 겹치지 않는 블록을 통째로 건너뛴다.
 
+![날짜로 정렬하면 조건과 겹치는 블록만 읽고, 정렬하지 않으면 블록마다 범위가 넓어 모두 읽는다](/diagrams/dea-c01-w7-zone-map.svg)
+
 ```sql
 CREATE TABLE sales (
   sale_date  DATE,
@@ -126,6 +128,8 @@ COMPOUND SORTKEY (sale_date, region);
 ## Redshift Spectrum
 
 데이터를 Redshift 에 적재하지 않고 **S3 의 파일을 외부 테이블로 직접 조회**한다.
+
+![Spectrum 계층이 S3 외부 테이블을 필터·집계하고 클러스터가 내부 테이블과 조인한다](/diagrams/dea-c01-w7-spectrum.svg)
 
 ```sql
 -- Spectrum 외부 스키마 + S3 데이터와 내부 테이블 조인

@@ -72,9 +72,11 @@ Edge locations are not just CDN cache points. AWS uses more than 600 edge PoPs (
 
 CloudFront and Global Accelerator are often confused, but they operate at fundamentally different layers. CloudFront is **OSI L7 (understands HTTP semantics and caches)**, while Global Accelerator is **OSI L4 (accelerates the TCP/UDP packets themselves)**. So whenever you see non-HTTP traffic such as game servers, MQTT, VoIP, or WebRTC signaling, it is almost always Global Accelerator.
 
-CloudFront Functions and Lambda@Edge both run at the edge, but in different places. **CloudFront Functions** run directly on the 600+ edge PoPs and respond with a cold start under 100 μs, but have limits of 2 MB memory and 1 ms execution time. **Lambda@Edge** runs on the 13 Regional Edge Caches and can use the full Node.js and Python runtimes, but cold starts are in the tens of ms. The difference between the two shows the trade-off of "how heavy a logic can you run at the edge."
+![CloudFront going to the origin only on a cache miss versus Global Accelerator carrying every request over the AWS backbone](/diagrams/en/saa-c03-w1-cloudfront-vs-ga.svg)
 
-The static Anycast IPs that Global Accelerator provides are based on BGP Anycast. When the same IP is advertised from multiple edges, the client's ISP routes to the nearest edge according to BGP's best-path algorithm (AS_PATH length, local preference, etc.). Thanks to this structure, **traffic can be rerouted within seconds** without waiting for DNS TTLs. This contrasts with Route 53-based failover, which takes minutes because of DNS cache TTLs.
+CloudFront Functions and Lambda@Edge both run at the edge, but in different places. **CloudFront Functions** run directly on the 750+ edge PoPs (1,140+ embedded PoPs are separate) and respond with a cold start under 100 μs, but have limits of 2 MB memory and 1 ms execution time. **Lambda@Edge** runs on the 15 Regional Edge Caches and can use the full Node.js and Python runtimes, but cold starts are in the tens of ms. The difference between the two shows the trade-off of "how heavy a logic can you run at the edge."
+
+The static Anycast IPs that Global Accelerator provides are based on BGP Anycast. When the same IP is advertised from multiple edges, the client's ISP routes to the nearest edge according to BGP's best-path algorithm (AS_PATH length, local preference, etc.). Thanks to this structure, **traffic can typically be rerouted in under a minute** without waiting for DNS TTLs. This contrasts with Route 53-based failover, which takes minutes because of DNS cache TTLs.
 
 ## Special Infrastructure: What Outposts, Local Zones, and Wavelength Are For
 

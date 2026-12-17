@@ -33,6 +33,8 @@ Results stored in S3, alerted via CloudWatch.
 
 ML's most elusive bug: **train-serve skew**. Training-time feature calculation code subtly differs from inference-time code, so models receive "input never seen in training" and silently fail. Example: training batched "7-day average purchase" differently than real-time code's hour-handling, values diverge. No errors, clean logs, accuracy drops alone.
 
+![Features computed once and synced to online and offline stores, contrasted with train-serve skew from two code paths](/diagrams/en/sap-c02-w10-feature-store-skew.svg)
+
 **Feature Store** prevents this structurally. Define/compute features once, store centrally, ensure training and inference **read identical features from synchronized stores**.
 
 | Store | Backend | Traits | Use |

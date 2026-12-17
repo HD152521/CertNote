@@ -57,20 +57,7 @@ Cross-Account Copy에서 가장 자주 막히는 지점이 **KMS 키 권한**이
 
 수십~수백 개 계정에서 "모든 계정이 동일한 백업 표준을 따르게" 하려면 계정마다 수동 설정하는 것은 불가능하다. **AWS Organizations의 Backup Policy**가 이를 해결한다. 관리 계정(또는 위임 관리자)이 Backup Policy를 정의하고 OU(Organizational Unit)에 부착하면, 그 아래 모든 계정이 해당 백업 정책을 강제로 상속한다.
 
-```
-[Management Account / 위임 관리자]
-        │ Backup Policy 정의·부착
-        ▼
-   [Root → OU: Production]
-        ├── [App Account 1] EBS·RDS·DDB ──┐
-        ├── [App Account 2] EBS·RDS·DDB ──┤ 각 계정 Backup Plan 자동 상속
-        └── [App Account N] ...           │
-                                          ▼ Cross-Account Copy
-                          [Backup Account (격리)]
-                                          │ Cross-Region Copy
-                                          ▼
-                          [DR Region Vault + Compliance Lock]
-```
+![관리 계정의 Backup Policy가 OU 아래 계정에 상속되고 백업 계정과 DR 리전 볼트로 복사되는 흐름](/diagrams/sap-c02-w14-org-backup-policy.svg)
 
 Organizations Backup Policy는 **SCP(Service Control Policy)**와 같은 정책 상속(policy inheritance) 메커니즘 위에 서 있다. SCP가 "무엇을 할 수 없는가(권한 경계)"를 OU 계층으로 내려보낸다면, Backup Policy는 "무엇을 백업해야 하는가(운영 표준)"를 같은 계층으로 내려보낸다. 둘 다 상위 OU의 정책이 하위에 상속·결합되는 구조라, 멀티 계정 거버넌스의 **중앙 통제 + 분산 실행** 패턴을 따른다. Control Tower로 Landing Zone을 구성하면 이 백업 정책을 가드레일로 자동 배포할 수 있다. 시험에서 "수백 계정에 백업 표준을 일괄 강제"가 보이면 Organizations Backup Policy가 정답이다.
 

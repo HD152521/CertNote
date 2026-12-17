@@ -26,6 +26,8 @@
 
 암기법 "**A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing"(7→1: Application, Presentation, Session, Transport, Network, Data link, Physical). 반대로 1→7은 "**P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way". 시험에서 계층 순서를 묻는 문제가 있다.
 
+![캡슐화와 역캡슐화: 보내는 쪽은 계층을 내려가며 TCP, IP, MAC 머리말을 붙여 세그먼트, 패킷, 프레임, 비트가 되고 받는 쪽은 올라가며 벗긴다](/diagrams/linux-master-2-w9-encapsulation.svg)
+
 **핵심 구분**: 계층 번호와 그 계층의 **주소·장비**를 짝을 이룬다. 2계층=MAC 주소·스위치, 3계층=IP 주소·라우터, 4계층=포트 번호·TCP/UDP. "MAC 주소는 몇 계층?" → 2계층, "라우터는 몇 계층?" → 3계층. 이 매핑이 Day 4 장비 문제의 뿌리다.
 
 ## TCP/IP 4계층 — 실제 인터넷이 쓰는 모델
@@ -45,6 +47,8 @@ TCP/IP는 1970년대 미국 ARPANET에서 실제 구현되며 발전한 "실전 
 ## TCP vs UDP — 4계층의 두 얼굴
 
 - 전송 계층에는 **성격이 정반대인 두 프로토콜**이 있다.
+
+![TCP 의 3-way 연결과 4-way 종료, 연결 없이 보내는 UDP](/diagrams/linux-master-1-w8-tcp-handshake.svg)
 
 | 구분 | TCP | UDP |
 |------|-----|-----|

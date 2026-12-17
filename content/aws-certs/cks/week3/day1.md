@@ -22,6 +22,8 @@
 
 ## Cilium 투명 암호화
 
+![Cilium이 암호화하는 노드 사이 구간과 Istio 사이드카 mTLS가 암호화하는 프록시 사이 구간 비교](/diagrams/cks-w3-cilium-vs-istio-encryption.svg)
+
 ### WireGuard
 
 WireGuard는 노드 키 쌍을 자동으로 만들기 때문에 가장 빠르게 적용할 수 있다.

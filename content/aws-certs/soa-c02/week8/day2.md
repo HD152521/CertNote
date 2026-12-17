@@ -220,6 +220,8 @@ Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 
 
 요청 하나는 응답되기까지 CloudFront, AWS WAF, 로드 밸런서, 컨테이너를 지난다. 계층마다 기록하는 내용이 다르고, 대부분의 로깅은 **켜기 전까지 꺼져 있다**.
 
+![CloudFront, WAF, ALB, 컨테이너 각 계층에서 남는 로그와 저장 대상](/diagrams/soa-c02-w8-edge-to-container-logs.svg)
+
 | 원본 | 기록 내용 | 대상 |
 |------|-----------|------|
 | **ALB access log** | 모든 요청: 클라이언트 IP, 대상, 처리 시간, 상태 코드. best effort이며 노드마다 5분 주기로 파일 생성 | Amazon S3 (새 방식: CloudWatch Logs 전달 설정으로 CloudWatch Logs, Firehose, S3) |

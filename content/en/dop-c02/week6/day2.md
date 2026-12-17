@@ -266,8 +266,8 @@ How to calculate:
 - FARGATE with `base: 2` → the first 2 Tasks are always On-Demand FARGATE
 - Additional Tasks after that: distributed by weight ratio
   - FARGATE weight=1, FARGATE_SPOT weight=4 → out of 5 total units, On-Demand is 1/5 (20%) and Spot is 4/5 (80%)
-- Result: with 10 Tasks → 2 On-Demand (base) + 6.4 On-Demand (by ratio) + 1.6... no, that's not right
-- **Exact calculation**: the 2 base Tasks are On-Demand. For the remaining 8, the weight ratio is 1:4 → 1.6 On-Demand → rounded = 2, 6.4 Spot → 6. In practice, Tasks are allocated one by one to match the ratio.
+- Example: with 10 Tasks, the 2 base Tasks go to On-Demand first and the remaining 8 are split 1:4. The exact ratio is 1.6 On-Demand and 6.4 Spot, and since Tasks are whole numbers this comes to about 2 and 6.
+- In total that is about 4 On-Demand (2 base + 2) and about 6 Spot.
 
 ```bash
 # Apply a Capacity Provider Strategy to an ECS Service

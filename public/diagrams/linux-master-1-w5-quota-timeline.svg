@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 272" width="700" height="272" role="img" aria-labelledby="t d">
+<title id="t">soft·hard 한계와 유예기간</title>
+<desc id="d">soft 를 넘으면 유예기간 동안 경고만 하고, 만료되면 soft 가 hard 처럼 차단한다. hard 는 즉시 차단한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="270" rx="8"/>
+<marker id="a-545d68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker><line class="ln" x1="70" y1="30" x2="70" y2="240"/><line class="ln" x1="70" y1="240" x2="680" y2="240"/><rect x="260" y="30" width="270" height="210" fill="#f0a35e" fill-opacity=".08"/><rect x="530" y="30" width="140" height="210" fill="#f47067" fill-opacity=".1"/><line x1="70" y1="80" x2="670" y2="80" stroke="#f47067" stroke-width="1.6" stroke-dasharray="6 4"/><text class="t" x="62" y="84" text-anchor="end" style="fill:#f47067">hard</text><line x1="70" y1="170" x2="670" y2="170" stroke="#f0a35e" stroke-width="1.6" stroke-dasharray="6 4"/><text class="t" x="62" y="174" text-anchor="end" style="fill:#f0a35e">soft</text><path d="M70,225 L260,170 L360,130 L440,142 L530,125 L670,125" fill="none" stroke="#6cb6ff" stroke-width="2.4"/><text class="t" x="395" y="50" text-anchor="middle" style="fill:#f0a35e">유예기간(grace)</text><text class="m" x="395" y="68" text-anchor="middle">경고, 쓰기 가능</text><text class="t" x="600" y="50" text-anchor="middle" style="fill:#f47067">유예 만료</text><text class="m" x="600" y="68" text-anchor="middle">쓰기 차단</text><text class="m" x="78" y="72" text-anchor="start" style="fill:#f47067">hard: 유예 없이 즉시 차단</text><text class="m" x="70" y="22" text-anchor="middle">사용량</text><text class="m" x="680" y="260" text-anchor="end">시간 →</text>
+</svg>

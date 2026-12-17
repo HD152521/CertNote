@@ -23,9 +23,7 @@ kubectl scale deployment web --replicas=5
 
 ## 메트릭 파이프라인
 
-```text
-cAdvisor (kubelet 내장) -> kubelet -> metrics-server -> API server (metrics.k8s.io) -> HPA, kubectl top
-```
+![cAdvisor에서 kubelet, metrics-server, API 서버를 거쳐 HPA와 kubectl top에 이르는 메트릭 흐름](/diagrams/cka-w3-metrics-pipeline.svg)
 
 - metrics-server는 애드온이다. kubeadm으로 갓 만든 클러스터에는 없다.
 - `kubectl get apiservices | grep metrics.k8s.io`와 `kubectl get pods -n kube-system`으로 확인한다.

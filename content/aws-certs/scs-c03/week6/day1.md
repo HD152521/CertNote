@@ -136,21 +136,7 @@ alternating-users가 항상 우월한 것은 아니다. 마스터(슈퍼유저) 
 
 ### 회전 네트워크 경로: 실패의 대부분은 여기서 난다
 
-```
-[ 회전 Lambda가 필요로 하는 두 갈래 경로 ]
-
-               ┌─────────────── VPC (프라이빗 서브넷) ────────────────┐
-               │                                                     │
-               │   Rotation Lambda ──(1) SQL: ALTER USER ...──→ RDS  │
-  Secrets      │        │                                            │
-  Manager ←────┼────────┘ (2) GetSecretValue / PutSecretValue        │
-   API         │        └─→ Interface VPC Endpoint (secretsmanager)  │
-               │             또는 NAT Gateway → 인터넷 경유           │
-               └─────────────────────────────────────────────────────┘
-
-  (1)만 되고 (2)가 안 되면 → createSecret/finishSecret에서 타임아웃
-  (2)만 되고 (1)이 안 되면 → setSecret/testSecret에서 DB 연결 실패
-```
+![프라이빗 서브넷의 회전 Lambda 에서 RDS 로 가는 SQL 경로와 엔드포인트 또는 NAT 를 거쳐 Secrets Manager 로 가는 경로를 표시한 구조도](/diagrams/scs-c03-w6-rotation-network.svg)
 
 Lambda를 VPC에 붙이는 순간 퍼블릭 인터넷으로의 기본 경로가 사라진다. 그래서 두 번째 경로(Secrets Manager API)를 잊는 것이 가장 흔한 실패 원인이다. 인터페이스 엔드포인트를 쓸 때는 엔드포인트의 보안 그룹이 Lambda ENI로부터의 443을 허용해야 하고, 프라이빗 DNS가 켜져 있어야 `secretsmanager.<region>.amazonaws.com`이 엔드포인트로 해석된다.
 

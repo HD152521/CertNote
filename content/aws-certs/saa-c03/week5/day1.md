@@ -105,16 +105,7 @@ RDS Proxy는 이 문제를 연결 풀링으로 해결한다. Lambda 수천 개�
 - **IAM 인증 통합**: Proxy가 Secrets Manager에서 DB 자격증명을 관리하므로, Lambda는 IAM Role로만 Proxy에 인증하면 된다. DB 패스워드가 Lambda 환경 변수에 없어도 된다.
 - **페일오버 시 연결 전환**: Multi-AZ 페일오버 시 Proxy가 새 Primary로 연결을 자동 전환해줘서 애플리케이션 연결 중단 시간이 단축된다(일반적으로 66% 단축).
 
-```
-[Lambda 1000개 동시]
-       │
-       ▼
-[RDS Proxy]  ←── Secrets Manager (자격증명 자동 로테이션)
-       │
-       │ 소수의 연결만 유지 (예: 50개)
-       ▼
-[RDS Primary]  ──────── Standby (Multi-AZ)
-```
+![다수의 Lambda 연결을 RDS Proxy 가 풀링해 Primary 에 소수 연결만 두고 페일오버 때 전환하는 구조도](/diagrams/saa-c03-w5-rds-proxy.svg)
 
 RDS Proxy는 프로토콜 수준(MySQL 프로토콜, PostgreSQL 프로토콜)에서 연결을 풀링하고 멀티플렉싱한다. 다만 SELECT는 Replica로, 쓰기는 Primary로 보내는 식의 쿼리 수준 읽기/쓰기 분리는 하지 않는다. RDS DB 인스턴스는 복제 구성에서 쓰기 인스턴스에만 프록시를 연결할 수 있다. Aurora에서 읽기를 분산하려면 Reader 엔드포인트(또는 프록시의 읽기 전용 엔드포인트)를 애플리케이션에서 명시적으로 사용한다.
 

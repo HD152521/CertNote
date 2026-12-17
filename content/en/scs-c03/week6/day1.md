@@ -136,21 +136,7 @@ alternating-users is not always superior. Because the master (superuser) credent
 
 ### Rotation Network Path: Most Failures Happen Here
 
-```
-[ Two paths the rotation Lambda needs ]
-
-               ┌─────────────── VPC (private subnet) ────────────────┐
-               │                                                     │
-               │   Rotation Lambda ──(1) SQL: ALTER USER ...──→ RDS  │
-  Secrets      │        │                                            │
-  Manager ←────┼────────┘ (2) GetSecretValue / PutSecretValue        │
-   API         │        └─→ Interface VPC Endpoint (secretsmanager)  │
-               │             or NAT Gateway → via the internet       │
-               └─────────────────────────────────────────────────────┘
-
-  Only (1) works and (2) does not → timeout in createSecret/finishSecret
-  Only (2) works and (1) does not → DB connection failure in setSecret/testSecret
-```
+![Rotation Lambda in a private subnet with a SQL path to RDS and a path through an endpoint or NAT to Secrets Manager](/diagrams/en/scs-c03-w6-rotation-network.svg)
 
 The moment you attach a Lambda to a VPC, its default path to the public internet disappears. That is why forgetting the second path (the Secrets Manager API) is the most common cause of failure. When you use an interface endpoint, the endpoint's security group must allow port 443 from the Lambda ENI, and private DNS must be enabled so that `secretsmanager.<region>.amazonaws.com` resolves to the endpoint.
 

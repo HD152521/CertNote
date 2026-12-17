@@ -149,21 +149,11 @@ The last three lines are the key device of this procedure. **Flow Logs split the
 
 This finding comes up because of TGW's default behavior. If you put every attachment into a single route table, it becomes a flat network where everything can talk to everything, and the account boundary exists only in IAM, not in the network.
 
-```
-[ Wrong configuration ]            [ Configuration with routing domains split ]
-
-   prod-vpc ─┐                       prod-vpc ─┐
-   dev-vpc  ─┼─ TGW (one RT)         dev-vpc  ─┤   TGW
-   shared   ─┘   all talk to all     shared   ─┘
-                                     · prod RT   : prod ↔ shared only
-   If dev is compromised,            · dev RT    : dev  ↔ shared only
-   it reaches the prod DB            · shared RT : both sides
-   over the network                  → there is no path at all between dev and prod
-```
+![Comparison of one TGW route table, where prod, dev and shared all talk, with three tables where only shared is reachable and dev and prod have no path](/diagrams/en/scs-c03-w3-tgw-route-domains.svg)
 
 The key is **separating "connected" from "can communicate."** Attaching to the TGW doesn't mean there is any reason for two attachments to talk to each other; if you split route tables by purpose and state explicitly which table each attachment is associated with and where it propagates to, only the necessary pairs can communicate. This is nothing more than Day 1's "no route, no trip" scaled up to multiple accounts.
 
-> ⚠️ **Pitfall**: Another thing often missed in multi-account environments is the **boundary of security group references**. Within the same VPC, or across a Peering in the same Region, you can reference an SG as a source, but **SG references do not apply to traffic that goes through a Transit Gateway.** That is, the moment you introduce TGW, the rules between tiers get unpacked from SG references into CIDRs, and whether you made the "contiguous per-tier address plan" mentioned on Day 1 determines the number of rules. This is where it shows that address planning is not about saving IPs but about **deciding the future number of rules**.
+> ⚠️ **Pitfall**: Another thing often missed in multi-account environments is the **boundary of security group references**. Within the same VPC, or across a Peering in the same Region, you can reference an SG as a source, but **SG referencing across a Transit Gateway comes with conditions.** It has to be enabled on both the TGW and the VPC attachment, it works only in inbound rules, and it does not cross TGW peering (between Regions). Where those conditions are not met, the rules between tiers get unpacked from SG references into CIDRs, and whether you made the "contiguous per-tier address plan" mentioned on Day 1 determines the number of rules. This is where it shows that address planning is not about saving IPs but about **deciding the future number of rules**.
 
 The fundamental reason that keeping network isolation intact as accounts grow is hard is that a connection is **a one-time decision**, whereas isolation is **a continuing discipline**. Adding one connection takes five minutes, and at that moment no problem occurs. The problem shows up after thirty such decisions have piled up, and by then whatever you cut breaks something somewhere. That is why mature organizations do not leave connections to human judgment but **enforce them through structure** — define the TGW routing domains in advance, let a new account attach only to its designated domain, and watch those rules with SCPs and Config rules. "We connect when needed" is not the shape of scalable isolation; "things connect only in the prescribed shape" is.
 

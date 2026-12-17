@@ -39,6 +39,8 @@ spec:
               number: 80
 ```
 
+![Ingress 컨트롤러가 TLS를 종료하고 /api와 / 경로를 각 Service의 Pod로 보내는 구조](/diagrams/cka-w4-ingress-routing.svg)
+
 | pathType | 매칭 |
 |---|---|
 | `Exact` | URL 경로가 정확히 일치(대소문자 구분) |

@@ -180,6 +180,8 @@ logger -p authpriv.notice "test message"
 - **`logrotate`**는 로그 파일을 주기적으로 잘라(rotate) 보관하고, 오래된 것은 삭제하거나 압축한다. 보통 cron으로 매일 실행된다.
 - 설정은 `/etc/logrotate.conf`(전역)와 `/etc/logrotate.d/`(서비스별)에 있다.
 
+![logrotate 가 로그를 번호순으로 밀어내고 압축·삭제한 뒤 새 파일을 만든다](/diagrams/linux-master-1-w11-logrotate.svg)
+
 ```bash
 # /etc/logrotate.d/myapp 예시
 /var/log/myapp/*.log {

@@ -213,13 +213,15 @@ Fargate Profiles run Pods that match a specific Kubernetes Namespace and Label S
 
 ## Deployment Strategies — Rolling, Blue/Green, Canary
 
-**Rolling update (default)**: The default deployment method for an ECS Service. It starts new tasks one at a time while terminating old ones. `minimumHealthyPercent` (the minimum percentage of existing tasks to keep) and `maximumPercent` (the maximum percentage of total tasks) control how many tasks exist at the same time.
+**Rolling update (default)**: The default deployment method for an ECS Service. It starts new tasks in batches while terminating old ones. `minimumHealthyPercent` (the minimum percentage of existing tasks to keep) and `maximumPercent` (the maximum percentage of total tasks) control how many tasks exist at the same time.
 
 Example: with `desiredCount=4`, `minimumHealthyPercent=50`, and `maximumPercent=200`, between 2 and 8 tasks can exist at the same time during deployment.
 
 **Blue/Green (CodeDeploy integration)**: Deploy the new version (Green) fully in parallel with the existing version (Blue), then switch traffic with an ALB Listener Rule. After verification, terminate Blue, or roll back with one click if a problem is found.
 
-**Canary**: A variant of Blue/Green. Traffic is shifted gradually (10% → 25% → 50% → 100%). CodeDeploy monitors CloudWatch Alarms and automatically rolls back if the error rate exceeds a threshold. This allows testing the new version in the real environment.
+**Canary**: A variant of Blue/Green. A small share of traffic (for example 10%) goes to the new version first, and the rest is shifted after a set time. Shifting equal increments (for example 10%) repeatedly is called Linear. CodeDeploy monitors CloudWatch Alarms and automatically rolls back if the error rate exceeds a threshold. This allows testing the new version in the real environment.
+
+![Timeline of Rolling replacing tasks in batches, Blue/Green deploying in parallel then switching, and Canary going 10% then 100% with alarm rollback](/diagrams/en/saa-c03-w6-deploy-strategies.svg)
 
 **Going deeper — comparing ECS deployment strategies**:
 

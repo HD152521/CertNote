@@ -23,33 +23,11 @@
 
 "롤을 만들어 관리자 정책을 붙인다"는 것은 여러 경로 중 하나일 뿐이다. 방어를 설계하려면 **경로의 유형**을 알아야 하는데, 크게 세 갈래로 정리된다.
 
-```
-[ 권한 상승 경로의 세 갈래 ]
+![개발자가 자기 권한 확대, 신원 생성·전환, PassRole 세 갈래로 관리자 권한에 도달하며 각 갈래를 권한 경계와 PassedToService 제한이 막는 흐름도](/diagrams/scs-c03-w2-escalation-paths.svg)
 
-① 자기 자신의 권한을 직접 넓힌다
-   iam:AttachUserPolicy / iam:PutUserPolicy
-   iam:AttachRolePolicy / iam:PutRolePolicy
-   iam:CreatePolicyVersion + iam:SetDefaultPolicyVersion
-     └ 이미 붙어 있는 정책 문서의 "내용"을 바꿔치기한다.
-       정책 부착 관계는 그대로라 감사 로그가 조용하다.
-
-② 더 강한 신원을 새로 만들어 갈아탄다
-   iam:CreateRole + iam:AttachRolePolicy + sts:AssumeRole
-   iam:UpdateAssumeRolePolicy
-     └ 기존 관리자 롤의 "신뢰 정책"에 자기를 추가한다.
-       롤도 정책도 새로 안 만들어 눈에 잘 안 띈다.
-   iam:CreateAccessKey (다른 사용자에게)
-   iam:CreateLoginProfile / iam:UpdateLoginProfile (다른 사용자에게)
-     └ 남의 신원으로 로그인할 수단을 만든다.
-
-③ 강한 롤을 컴퓨트에 넘겨 대신 실행시킨다  ← iam:PassRole 계열
-   iam:PassRole + lambda:CreateFunction + lambda:InvokeFunction
-   iam:PassRole + ec2:RunInstances
-   iam:PassRole + cloudformation:CreateStack
-   iam:PassRole + glue:CreateDevEndpoint
-     └ 자기가 그 롤이 되는 게 아니라, 그 롤로 도는 코드를 만든다.
-       결과는 같다 — 그 롤의 모든 권한을 행사한다.
-```
+- ①의 `iam:CreatePolicyVersion`은 이미 붙어 있는 정책 문서의 **내용**을 바꿔치기한다. 부착 관계가 그대로라 감사 로그가 조용하다.
+- ②의 `iam:UpdateAssumeRolePolicy`는 기존 관리자 롤의 **신뢰 정책**에 자기를 추가한다. 롤도 정책도 새로 만들지 않아 눈에 잘 안 띈다. `iam:CreateAccessKey`·`iam:CreateLoginProfile`/`iam:UpdateLoginProfile`(다른 사용자 대상)은 남의 신원으로 로그인할 수단을 만든다.
+- ③은 자기가 그 롤이 되는 것이 아니라 **그 롤로 도는 코드**를 만든다(`lambda:CreateFunction`+`InvokeFunction`, `ec2:RunInstances`, `cloudformation:CreateStack`, `glue:CreateDevEndpoint`). 결과는 같다. 그 롤의 모든 권한을 행사한다.
 
 세 갈래를 관통하는 성질은 **"권한을 주는 권한"과 "권한을 쓰는 권한"이 IAM에서는 구분되지 않는다**는 것이다. `iam:AttachRolePolicy` 하나는 그 자체로 아무 데이터도 읽지 않지만, 실질적으로는 계정의 모든 데이터를 읽을 수 있는 권한과 같다. 그래서 IAM 위임을 설계할 때는 액션 목록을 보는 것이 아니라 **"이 조합으로 도달 가능한 최종 상태가 무엇인가"**를 봐야 한다.
 

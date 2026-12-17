@@ -107,18 +107,9 @@ Additional benefits:
 - **IAM authentication integration**: The Proxy manages DB credentials in Secrets Manager, so Lambda only needs to authenticate to the Proxy with its IAM Role. The DB password doesn't have to live in Lambda environment variables.
 - **Connection failover switching**: During a Multi-AZ failover, the Proxy automatically switches connections to the new Primary, shortening the application's connection-outage time (typically a 66% reduction).
 
-```
-[1000 concurrent Lambdas]
-       │
-       ▼
-[RDS Proxy]  ←── Secrets Manager (automatic credential rotation)
-       │
-       │ maintains only a few connections (e.g., 50)
-       ▼
-[RDS Primary]  ──────── Standby (Multi-AZ)
-```
+![RDS Proxy pooling many Lambda connections into a few to the primary and moving them on failover](/diagrams/en/saa-c03-w5-rds-proxy.svg)
 
-> 🔍 **Going deeper**: The internals of RDS Proxy play a role similar to HAProxy. Because it parses at the protocol level (the MySQL protocol, the PostgreSQL protocol), query-level routing is also possible. For example, you can configure it to send SELECT statements to a Read Replica and everything else to the Primary. This capability separates reads and writes automatically without any application code changes. That said, this feature is more effective when used with the Proxy on an Aurora cluster.
+RDS Proxy pools and multiplexes connections at the protocol level (MySQL, PostgreSQL). It does not, however, do query-level read/write splitting such as sending SELECTs to a replica and writes to the primary. For an RDS DB instance in a replication setup, a proxy can attach only to the writer. To spread reads on Aurora, the application must explicitly use the reader endpoint (or the proxy's read-only endpoint).
 
 > 📚 **Case study**: In 2020, the fintech startup Mable (a US wholesale grocery platform) kept exceeding RDS max_connections at peak times on its Lambda-based serverless architecture. After adopting RDS Proxy, it reported that DB connection counts dropped by 95% and the "Too many connections" errors disappeared. (AWS official customer case study)
 

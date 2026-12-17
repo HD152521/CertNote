@@ -118,22 +118,13 @@ Because GSI is in separate partitions:
 
 Cascading problems when GSI WCU is lower than base table WCU:
 
-```
-[Scenario]
-Base table WCU: 1,000
-GSI WCU: 100 (too low)
+![800 writes per second fit the base table’s 1,000 WCU, but GSI replication is capped at 100 WCU and throttles, and the back-pressure throttles base table writes too.](/diagrams/en/dva-c02-w6-gsi-backpressure.svg)
 
-Base table write speed: 800 WCU/s
-  → Base table: Normal (800 < 1000)
-  → GSI replication: Needs 800 WCU but only 100 possible
-  → GSI throttling occurs
-  → Cascading effect: Base table writes also throttle!
+Fixes:
 
-Solution:
-1. Set GSI WCU equal to base table
-2. Switch to on-demand mode (auto-scaling)
-3. Remove unnecessary GSI
-```
+1. Set the GSI WCU equal to the base table
+2. Switch to on-demand mode (auto scaling)
+3. Remove unnecessary GSIs
 
 When switching table to on-demand mode, GSI automatically becomes on-demand too, solving the WCU mismatch problem. In provisioning mode, GSI WCU must always be kept ≥ base table WCU.
 

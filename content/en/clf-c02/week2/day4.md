@@ -182,6 +182,8 @@ One more name that appears in the edge story is **AWS Global Accelerator**. It's
 
 If CloudFront works by **copying content to the edge**, Global Accelerator works by **improving only the path, without copying**. Users enter through a nearby edge and then travel over AWS's global network to the origin Region. It's closer to **taking a dedicated highway** instead of the crowded regular internet.
 
+![CloudFront answering from an edge copy versus Global Accelerator carrying traffic over the AWS network to the origin](/diagrams/en/clf-c02-w2-cloudfront-vs-ga.svg)
+
 | Aspect | CloudFront | Global Accelerator |
 |------|-----------|-------------------|
 | What it does | **Caches** content at the edge | **Optimizes the path** (no caching) |

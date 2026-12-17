@@ -37,6 +37,8 @@
 | Batch | Large volumes of work that need no real-time response | Receives results later, all at once | Per-item failures are handled separately from the whole job |
 | Event-driven | Calls triggered by events inside the system (such as order creation) | The user does not wait directly | Plan for event redelivery and duplicate receipt |
 
+![Call paths and failure handling for synchronous, queued, batch and event-driven integration](/diagrams/en/ccar-p-w2-four-integration-patterns.svg)
+
 - A synchronous call is simple to implement, but LLM response latency becomes the user's wait time as is. The more erratic the response time of a task (long reasoning, many tool calls), the stronger the reason to move it to async or batch.
 
 ### Three Things to Get Right at the Boundary

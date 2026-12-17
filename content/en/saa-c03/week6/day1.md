@@ -145,20 +145,7 @@ A Lambda function runs by default outside a VPC managed by AWS. In this state it
 
 When you connect Lambda to the customer's VPC (VPC Configuration), the Lambda execution environment is assigned an ENI (Elastic Network Interface) and gets a private IP in the designated subnet. Now it can reach resources inside the VPC. In this state, however, internet access follows the subnet's routing rules.
 
-```
-[Default Lambda (outside the VPC — AWS Managed VPC)]
-Lambda → internet O (direct)
-Lambda → RDS in customer VPC X
-
-[Lambda + VPC connection (private subnet)]
-Lambda → RDS O (same VPC, private communication)
-Lambda → internet X (no IGW in the private subnet)
-
-[Lambda + VPC connection + NAT Gateway]
-Lambda (private subnet)
-    → NAT GW (public subnet) → IGW → internet O
-    → RDS O (direct within the VPC)
-```
+![Three placements: outside the VPC reaches only the internet, a private subnet only RDS, and adding a NAT Gateway reaches both](/diagrams/en/saa-c03-w6-lambda-network.svg)
 
 An important pitfall: even if you place Lambda in a public subnet, the ENI does not get a public IP. A Lambda ENI always has only a private IP. Even with a public subnet + IGW routing, Lambda cannot get out to the internet. It must go through a NAT Gateway.
 

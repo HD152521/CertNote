@@ -161,7 +161,7 @@ How does the data arrive?
    ├─ It flows in continuously (streaming)
    │    ├─ Just pile it into S3 with no code → Firehose
    │    ├─ Sub-second processing + multiple apps consume → Kinesis Data Streams
-   │    ├─ SQL aggregation needed on the stream → Kinesis Data Analytics
+   │    ├─ SQL aggregation needed on the stream → Managed Service for Apache Flink (Flink SQL)
    │    └─ Video stream → Kinesis Video Streams
    │
    └─ It arrives periodically in chunks (batch)

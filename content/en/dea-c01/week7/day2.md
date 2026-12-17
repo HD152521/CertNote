@@ -153,6 +153,8 @@ WHERE dt BETWEEN '2026-06-01' AND '2026-06-30';
 
 Through a **data source connector**, you query and join sources outside S3 (RDS and Aurora, DynamoDB, Redshift, CloudWatch Logs, OpenSearch, other JDBC sources, and so on) with the same SQL.
 
+![Athena reads RDS and DynamoDB through a Lambda connector and joins them with S3 data](/diagrams/en/dea-c01-w7-federated-query.svg)
+
 ```sql
 -- Join order data on S3 with the customer master in RDS
 SELECT o.order_id, c.customer_name, o.amount

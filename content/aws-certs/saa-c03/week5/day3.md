@@ -181,6 +181,8 @@ DynamoDB Global Tables는 여러 AWS 리전에 걸쳐 동일한 테이블을 멀
 | RPO | ~1초 | < 1초 |
 | RTO | ~0 (다른 리전 이미 서빙) | 수 분 (Promote 후) |
 
+![DynamoDB Global Tables 의 양방향 복제와 Aurora Global Database 의 단방향 복제를 비교한 그림](/diagrams/saa-c03-w5-global-tables-vs-aurora.svg)
+
 **LWW 충돌 해결의 한계와 대응** — DynamoDB Global Tables의 LWW 충돌 해결은 단순하지만 한계가 있다. 금융 트랜잭션에서 "계좌 잔액을 감소시키는 두 개의 동시 쓰기"가 두 리전에서 발생하면, LWW는 하나의 감소만 유효하게 처리하고 다른 하나를 덮어쓸 수 있다. 이 문제를 해결하려면: (1) Conditional Write + Version Attribute로 낙관적 잠금 구현 — `ConditionExpression: version = :expected_version`으로 버전 불일치 시 ConditionalCheckFailedException을 발생시켜 재시도, (2) 금융 데이터는 특정 리전에서만 쓰기를 허용하는 Active-Passive 패턴으로 운영. Global Tables를 사용하되 쓰기 리전을 한 곳으로 제한하고 다른 리전은 읽기 전용으로 운영한다.
 
 **Global Tables 활성화 요건** — DynamoDB Global Tables를 활성화하려면 테이블에 DynamoDB Streams(`NEW_AND_OLD_IMAGES`)가 반드시 활성화되어 있어야 한다. 또한 TTL(Time-To-Live) 속성 이름이 모든 리전에서 동일해야 한다. Global Tables 2019 버전(Version 2019.11.21)부터는 이미 데이터가 있는 테이블에도 Global Tables를 활성화할 수 있다.

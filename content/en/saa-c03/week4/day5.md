@@ -125,7 +125,7 @@ Layer 3: enable Origin Shield
 | Image transformation (Sharp, etc.) | ❌ (insufficient memory/time) | ✅ |
 | Origin response transformation | ❌ (no Origin events) | ✅ |
 
-> 🔍 **Going deeper**: The reason CloudFront Functions "can't make external calls" is not only a network constraint but also the **execution-time constraint (1ms)**. Since the RTT of an external HTTP call is at least tens of ms, it can't complete within the 1ms limit. Lambda@Edge can run up to 30 seconds, so external API calls are possible. But Lambda@Edge runs at Regional Edge Caches (13 locations), so it's geographically farther from the user than CloudFront Functions (400+ PoPs). This is the technical basis for the principle "light, fast logic → Functions; heavy logic → Lambda@Edge."
+> 🔍 **Going deeper**: The reason CloudFront Functions "can't make external calls" is not only a network constraint but also the **execution-time constraint (1ms)**. Since the RTT of an external HTTP call is at least tens of ms, it can't complete within the 1ms limit. Lambda@Edge can run up to 30 seconds, so external API calls are possible. But Lambda@Edge runs at Regional Edge Caches (currently 15 locations), so it's geographically farther from the user than CloudFront Functions (750+ PoPs). This is the technical basis for the principle "light, fast logic → Functions; heavy logic → Lambda@Edge."
 
 ## Choosing a Hybrid Storage Tool: The Decisive Differences of the Three Services
 

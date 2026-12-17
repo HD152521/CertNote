@@ -26,6 +26,8 @@ AWS의 개발자 도구 — CodeCommit, CodeBuild, CodeDeploy, CodePipeline — 
 | Canary | 카나리 비율(예: 10%)만 | 약간 | 자동(알람) | 소수 → 다수 2단계 |
 | Linear | 증분 비율씩 점증 | 약간 | 자동(알람) | N%씩 N분마다 |
 
+![시간에 따른 새 버전 트래픽 비율은 All-at-once 가 즉시 100%, Rolling 이 배치씩, Blue/Green 이 한 번에 전환, Canary 가 10% 뒤 100%, Linear 가 균등 증분이며 나쁜 배포의 영향 범위가 여기서 갈린다.](/diagrams/dop-c02-w16-traffic-curves.svg)
+
 > 카나리 배포라는 이름은 **탄광의 카나리아(canary in a coal mine)**에서 왔다. 19세기 광부들이 일산화탄소·메탄을 감지하려고 카나리아 새를 갱도에 데려갔는데, 새가 사람보다 먼저 쓰러져 위험을 경고했다. 카나리 배포의 카나리 그룹(소수 트래픽)은 바로 그 새다 — 전체 사용자가 영향받기 전에 소수가 먼저 새 버전의 문제를 드러낸다. 수학적으로 이는 **순차적 가설 검정(sequential hypothesis testing)**이다. "새 버전이 정상이다"라는 귀무가설을 소량 트래픽으로 검증하고, 에러율·지연 시간 지표(CloudWatch Alarm)가 임계를 넘으면 가설을 기각하고 자동 롤백한다. 핵심 통찰: 카나리는 **나쁜 배포의 기댓값 손실(expected loss) = 영향 사용자 비율 × 노출 시간**을 최소화한다. 10% 카나리를 5분만 노출하면, 최악의 경우 손실이 "전체의 10% × 5분"으로 제한된다. Blue/Green이 "스위치 후 100% 즉시 노출되지만 롤백도 즉시"인 것과 대비된다.
 
 > 같은 "Blue/Green"이라도 플랫폼마다 메커니즘이 완전히 다르다. **Lambda**의 Blue/Green은 **Alias + 가중 라우팅**이다 — `prod` Alias가 버전 1에 90%, 버전 2에 10%를 분배하고, CodeDeploy가 이 가중치를 시간에 따라 옮긴다(Canary/Linear). **ECS**의 Blue/Green은 **ALB의 두 Target Group + 두 Listener(프로덕션/테스트)**다 — CodeDeploy가 새 Task Set을 테스트 리스너에 띄워 검증한 뒤 프로덕션 리스너를 새 Target Group으로 전환한다. **EC2**의 Blue/Green은 **새 Auto Scaling Group을 띄우고 ELB 등록을 교체**한다. 시험에서 "ECS Blue/Green"이라는 단서가 나오면 거의 항상 답에 "CodeDeploy + ALB Test/Prod Listener"가 들어가고, "Lambda 5분마다 50% 두 단계"는 `Canary50Percent5Minutes`, "10분마다 10%씩"은 `Linear10PercentEvery10Minutes`다. Canary는 **2단계(소수→전체)**, Linear는 **N단계 균등 증분**이라는 구조 차이를 반드시 구분해야 한다.

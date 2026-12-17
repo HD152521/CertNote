@@ -153,6 +153,8 @@ WHERE dt BETWEEN '2026-06-01' AND '2026-06-30';
 
 **데이터 소스 커넥터**를 통해 S3 밖의 소스(RDS·Aurora, DynamoDB, Redshift, CloudWatch Logs, OpenSearch, 그 밖의 JDBC 소스 등)를 같은 SQL 로 조회·조인한다.
 
+![Athena 가 Lambda 커넥터로 RDS 와 DynamoDB 를 읽고 S3 데이터와 조인한다](/diagrams/dea-c01-w7-federated-query.svg)
+
 ```sql
 -- S3 의 주문 데이터와 RDS 의 고객 마스터를 조인
 SELECT o.order_id, c.customer_name, o.amount

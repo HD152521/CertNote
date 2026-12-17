@@ -213,13 +213,15 @@ Fargate Profiles는 특정 Kubernetes Namespace와 Label Selector와 매칭되�
 
 ## 배포 전략 — Rolling, Blue/Green, Canary
 
-**Rolling 업데이트 (기본)**: ECS Service의 기본 배포 방식. 새 태스크를 하나씩 시작하면서 구 태스크를 종료한다. `minimumHealthyPercent`(기존 태스크 최소 유지 비율)와 `maximumPercent`(최대 총 태스크 비율)로 동시에 존재하는 태스크 수를 제어.
+**Rolling 업데이트 (기본)**: ECS Service의 기본 배포 방식. 새 태스크를 나눠서 시작하고 구 태스크를 종료한다. `minimumHealthyPercent`(기존 태스크 최소 유지 비율)와 `maximumPercent`(최대 총 태스크 비율)로 동시에 존재하는 태스크 수를 제어.
 
 예: `desiredCount=4`, `minimumHealthyPercent=50`, `maximumPercent=200`이면 배포 중 2~8개 태스크가 동시 존재 가능.
 
 **Blue/Green (CodeDeploy 통합)**: 새 버전(Green)을 기존 버전(Blue)과 병렬로 완전히 배포한 뒤, ALB Listener Rule로 트래픽을 전환한다. 검증 후 Blue를 종료하거나, 문제 발견 시 원클릭 롤백.
 
-**Canary**: Blue/Green의 변형. 트래픽을 점진적으로 전환(10% → 25% → 50% → 100%). CodeDeploy가 CloudWatch Alarm을 모니터링하여 에러율이 임계치를 넘으면 자동 롤백. 새 버전의 실환경 테스트가 가능하다.
+**Canary**: Blue/Green의 변형. 트래픽의 일부(예: 10%)를 먼저 새 버전에 보내고, 정해진 시간 뒤 나머지를 전환한다. 같은 크기(예: 10%)씩 여러 번 올리는 방식은 Linear다. CodeDeploy가 CloudWatch Alarm을 모니터링하여 에러율이 임계치를 넘으면 자동 롤백. 새 버전의 실환경 테스트가 가능하다.
+
+![Rolling 은 태스크를 나눠 교체, Blue/Green 은 병렬 배포 후 트래픽 전환, Canary 는 10% 다음 100% 로 넘기며 알람 시 롤백하는 시간 흐름 비교](/diagrams/saa-c03-w6-deploy-strategies.svg)
 
 **더 깊이 — ECS 배포 전략 비교**:
 

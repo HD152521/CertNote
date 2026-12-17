@@ -66,6 +66,8 @@ An SSH server exposed to the internet is constantly hit by botnet brute-force at
 - The crown jewel of SSH is **public key authentication**, which lets you log in safely without a password.
 - Principle: create a key pair, **leave the public key on the server, and prove your identity with the private key**.
 
+![The client checks known_hosts, then answers a challenge for its authorized_keys entry with the private key](/diagrams/en/linux-master-1-w10-ssh-pubkey-auth.svg)
+
 ```bash
 # 1. Generate a key pair on the client
 ssh-keygen -t ed25519 -C "alice@laptop"

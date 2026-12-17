@@ -23,33 +23,11 @@ This attack is a representative case of the **21 AWS IAM privilege escalation pa
 
 "Create a role and attach an admin policy" is only one of several paths. To design a defense you need to know the **types of paths**, which fall roughly into three branches.
 
-```
-[ Three branches of privilege escalation paths ]
+![Flow of three escalation paths (widening own access, creating or switching identity, PassRole) reaching administrator access, with the permissions boundary and PassedToService limits that block each](/diagrams/en/scs-c03-w2-escalation-paths.svg)
 
-(1) Directly widen your own permissions
-   iam:AttachUserPolicy / iam:PutUserPolicy
-   iam:AttachRolePolicy / iam:PutRolePolicy
-   iam:CreatePolicyVersion + iam:SetDefaultPolicyVersion
-     └ Swap out the "contents" of a policy document that is already attached.
-       The attachment relationship is unchanged, so the audit log stays quiet.
-
-(2) Create a stronger identity and switch to it
-   iam:CreateRole + iam:AttachRolePolicy + sts:AssumeRole
-   iam:UpdateAssumeRolePolicy
-     └ Add yourself to the "trust policy" of an existing admin role.
-       No new role or policy is created, so it is hard to notice.
-   iam:CreateAccessKey (for another user)
-   iam:CreateLoginProfile / iam:UpdateLoginProfile (for another user)
-     └ Create a means of logging in as someone else's identity.
-
-(3) Hand a strong role to compute and have it run on your behalf  ← the iam:PassRole family
-   iam:PassRole + lambda:CreateFunction + lambda:InvokeFunction
-   iam:PassRole + ec2:RunInstances
-   iam:PassRole + cloudformation:CreateStack
-   iam:PassRole + glue:CreateDevEndpoint
-     └ You do not become that role yourself; you create code that runs as that role.
-       The result is the same: you exercise all of that role's permissions.
-```
+- In (1), `iam:CreatePolicyVersion` swaps out the **contents** of an already attached policy document. The attachment is unchanged, so the audit log stays quiet.
+- In (2), `iam:UpdateAssumeRolePolicy` adds yourself to the **trust policy** of an existing admin role. No new role or policy is created, so it is hard to notice. `iam:CreateAccessKey` and `iam:CreateLoginProfile`/`iam:UpdateLoginProfile` (on another user) create a way to log in as someone else.
+- In (3), you do not become the role yourself; you create **code that runs as that role** (`lambda:CreateFunction`+`InvokeFunction`, `ec2:RunInstances`, `cloudformation:CreateStack`, `glue:CreateDevEndpoint`). The result is the same: you exercise all of its permissions.
 
 The property that runs through all three branches is that **in IAM, the "permission to grant permissions" and the "permission to use permissions" are not distinguished**. `iam:AttachRolePolicy` by itself reads no data, but in practice it is equivalent to the permission to read all data in the account. So when designing IAM delegation, you must look not at the list of actions but at **"what final state is reachable through this combination."**
 

@@ -41,7 +41,9 @@ Envelope encryption에서는 마스터 키로 모든 데이터를 직접 암호�
 
 전통적인 DB 인증은 user/password 쌍을 애플리케이션에 박는다. 그런데 이 비밀번호가 ① 코드 저장소에 커밋되거나 ② 환경변수에 노출되거나 ③ 로그에 찍히는 사고가 반복됐다. RDS IAM Authentication은 그 비밀번호를 아예 없애는 것이 목표다.
 
-흐름은 이렇다. ① 애플리케이션이 IAM 역할(EC2 인스턴스 프로필, Lambda 실행 역할, EKS IRSA 등)을 통해 임시 자격증명을 얻는다 ② 그 자격증명으로 `rds:GenerateDBAuthToken` API를 호출해 **SigV4 서명된 토큰**을 만든다 ③ 그 토큰을 DB 패스워드 자리에 넣어 연결한다. 토큰의 유효 시간은 정확히 **15분**이고, 한 번 발급된 토큰은 그 시간 안에 여러 번 connection을 만들 수 있다.
+흐름은 이렇다. ① 애플리케이션이 IAM 역할(EC2 인스턴스 프로필, Lambda 실행 역할, EKS IRSA 등)을 통해 임시 자격증명을 얻는다 ② 그 자격증명으로 SDK나 CLI(`aws rds generate-db-auth-token`)로 **SigV4 서명된 토큰**을 로컬에서 만든다 ③ 그 토큰을 DB 패스워드 자리에 넣어 연결한다. 토큰의 유효 시간은 정확히 **15분**이고, 한 번 발급된 토큰은 그 시간 안에 여러 번 connection을 만들 수 있다.
+
+![앱이 IAM 역할의 임시 자격 증명으로 15분짜리 SigV4 토큰을 로컬에서 만들어 TLS 연결의 비밀번호로 내면, RDS 가 만료와 서명, rds-db:connect 권한을 검증한다.](/diagrams/dva-c02-w7-iam-db-auth-sequence.svg)
 
 IAM 토큰의 실체는 `aws rds generate-db-auth-token` CLI가 출력하는 **AWS Signature Version 4로 서명된 presigned URL의 query string**이다. URL 형식은 다음과 같다(개념).
 

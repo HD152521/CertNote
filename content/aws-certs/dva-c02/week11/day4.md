@@ -96,6 +96,8 @@ Task 상태가 외부 서비스를 호출할 때 "언제 다음으로 넘어가�
 
 Step Functions가 *작업의 흐름*을 선언적으로 만들었다면, AppSync는 *데이터 수집의 흐름*을 선언적으로 만든다. 모바일 화면 하나가 "사용자 정보 + 최근 주문 + 추천 상품"을 보여 줘야 하는 경우를 생각한다. REST라면 클라이언트가 세 엔드포인트를 각각 호출하고(over-fetching/under-fetching, 여러 왕복) 결과를 조합해야 한다. GraphQL은 클라이언트가 **필요한 데이터의 모양을 한 쿼리로 선언**하면, 서버가 여러 데이터 소스에서 모아 정확히 그 모양으로 돌려준다.
 
+![REST 는 클라이언트가 엔드포인트 세 곳을 각각 호출해 조합하고, AppSync 는 쿼리 한 번을 받아 필드별 리졸버가 여러 데이터 소스에서 모아 그 모양대로 응답한다.](/diagrams/dva-c02-w11-rest-vs-appsync.svg)
+
 ```graphql
 type Query {
   getOrder(orderId: ID!): Order      # → DynamoDB 리졸버

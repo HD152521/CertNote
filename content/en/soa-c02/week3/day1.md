@@ -91,13 +91,15 @@ aws cloudwatch put-metric-alarm \
 
 Composite Alarm combines multiple child alarm states via Boolean expression. Available operators: `ALARM()`, `OK()`, `INSUFFICIENT_DATA()`, `AND`, `OR`, `NOT`.
 
+![Child alarms without actions combined by a Boolean rule that excludes a maintenance window, so only the composite sends one notice](/diagrams/en/soa-c02-w3-composite-alarm.svg)
+
 ```
 ALARM("EC2-CPU-High") AND ALARM("ALB-5xx-High")
 ALARM("RDS-CPU-High") OR ALARM("RDS-Connections-High")
 (ALARM("a") OR ALARM("b")) AND NOT ALARM("maintenance-window")
 ```
 
-Most important feature: **Actions Suppressor**. Disables child alarm actions (SNS, PagerDuty), fires only Composite alarm actions. Enables "15 child alarms simultaneously → 1 PagerDuty alert."
+The basic way to cut noise is to **give child alarms no actions and put the action only on the Composite Alarm**, which enables "15 child alarms simultaneously → 1 PagerDuty alert." You can also add an **Actions Suppressor**: while the suppressor alarm (for example a maintenance window) is in ALARM, **the Composite Alarm's own actions** are suppressed. It does not disable child alarm actions.
 
 > 💡 **Related theory**: Composite Alarm design follows systems engineering's **information abstraction hierarchy** principle. Like Jens Rasmussen's 1983 "Skills, Rules, and Knowledge" cognitive model, abstracts low-level signals (child alarms) to high-level semantic unit (Composite Alarm). Operators receive single signal "service X degraded," not "which metric violated?" Netflix SRE's "Symptom-based alerting" philosophy: wake people on symptoms, not causes.
 
@@ -207,7 +209,7 @@ Frequent wrong design patterns in exam and operations.
 
 **Antipattern 1: M=1, N=1 (immediate trigger)** — all alarms "any violation → instant." Reacts to every spike. Fix: adjust M of N per workload.
 
-**Antipattern 2: PagerDuty action per child alarm** — one incident → dozens alerts. Fix: suppress child actions, Composite Alarm only.
+**Antipattern 2: PagerDuty action per child alarm** — one incident → dozens alerts. Fix: remove child actions, page from the Composite Alarm only.
 
 **Antipattern 3: All alarms TreatMissingData=breaching** — brief CloudWatch collection delay → ALARM. Fix: selectively apply per service.
 
@@ -253,12 +255,12 @@ Explanation: missing ignores missing data, evals by others. 5 of 10 missing → 
 
 A) Raise thresholds all
 B) Extend EvaluationPeriods all
-C) Composite Alarm group children, Actions Suppressor, parent to PagerDuty only
+C) Composite Alarm group children, remove child actions, parent to PagerDuty only
 D) Standardize Period 5min all
 
 **Answer: C**
 
-Explanation: Core Composite Alarm design purpose. Suppress child actions via Suppressor, AND/OR express "real service degradation," parent alarm alone to PagerDuty. Raising thresholds/Period slows detection, different problem.
+Explanation: Core Composite Alarm design purpose. Give children no actions, AND/OR express "real service degradation," parent alarm alone to PagerDuty. Raising thresholds/Period slows detection, different problem.
 
 ---
 

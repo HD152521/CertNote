@@ -36,6 +36,8 @@ We'll look at how the "everything is a file" philosophy we met in Day 1 is actua
 | `/mnt`, `/media` | Mount points | Temporary mounts (/mnt), automatic mounts (/media) |
 | `/opt` | Optional packages | Large third-party applications |
 
+![FHS directory tree: /bin, /sbin, /etc, /home, /var, /usr, /dev and /proc under / with their roles](/diagrams/en/linux-master-2-w4-fhs-tree.svg)
+
 `/bin` and `/sbin` have different uses. `/bin` holds general commands used by all users (ls, cp), while `/sbin` holds system administration commands mainly used by the administrator (root), such as fdisk and reboot. The "s" stands for system or superuser. Likewise, `/usr/bin` and `/usr/sbin` follow the same distinction. Recent distributions are trending toward merging `/bin` into `/usr/bin` as a symbolic link (usrmerge).
 
 ## Virtual Filesystems — /proc and /sys

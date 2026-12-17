@@ -57,6 +57,8 @@ WebSocket:    Client ←──────── persistent connection (connecti
                         → client→server message (route-based)
 ```
 
+![WebSocket sequence of connect, message, server push and disconnect across API Gateway, Lambda and DynamoDB](/diagrams/en/saa-c03-w6-websocket-flow.svg)
+
 | Aspect | REST API | HTTP API | WebSocket API |
 |--------|----------|----------|---------------|
 | Cost | Most expensive | ~30% of REST | Connection time + message count |
@@ -66,7 +68,7 @@ WebSocket:    Client ←──────── persistent connection (connecti
 | JWT Authorizer | Cognito only (rest via Lambda) | O (all OIDC) | X |
 | Request/response transformation | O (VTL) | X | X |
 | Direct AWS service integration | O | Some (SQS, EventBridge, etc.) | O |
-| VPC Link support | NLB only | NLB/ALB | X |
+| VPC Link support | NLB (internal ALB too since Nov 2025) | NLB/ALB | X |
 | mTLS | O | O | X |
 
 > 💡 **API Gateway pattern theory: the Gateway pattern and the Facade pattern** — API Gateway's role matches the "Gateway" or "Facade" pattern in software architecture. Among the Gang of Four (GoF) design patterns, Facade provides a simplified interface in front of a complex subsystem. API Gateway consolidates multiple microservices (Lambda, ECS services, EC2 apps) into a single entry point and handles the cross-cutting concerns of authentication/throttling/monitoring centrally. In the microservice patterns defined by Chris Richardson, API Gateway is also an implementation of the "Backend for Frontend (BFF)" pattern — you can separate distinct BFFs for the mobile app, the web, and partners at the API Gateway level.

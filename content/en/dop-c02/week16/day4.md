@@ -250,13 +250,13 @@ Explanation: DynamoDB Global Tables is Active-Active multi-Region key-value (LWW
 
 ---
 
-**Question 23.** Provide global users with failover within 1 second and a fixed IP that does not change.
+**Question 23.** Provide global users with failover within 1 minute and a fixed IP that does not change.
 
 A) Route 53 Failover  B) AWS Global Accelerator  C) CloudFront  D) NLB
 
 **Answer: B**
 
-Explanation: Global Accelerator provides 2 fixed Anycast IPs and ~1-second failover over the AWS backbone (bypassing DNS TTL caching). Route 53 (A) is slow because of DNS caching and the IP changes.
+Explanation: Global Accelerator provides 2 fixed Anycast IPs and failover in under a minute over the AWS backbone (bypassing DNS TTL caching). Route 53 (A) is slow because of DNS caching and the IP changes.
 
 ---
 

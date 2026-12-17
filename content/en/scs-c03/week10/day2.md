@@ -114,20 +114,9 @@ A complete block is clean, but from that moment neither memory dumps nor command
 
 The solution is to **cut the internet path and leave only the investigation path through VPC interface endpoints (PrivateLink).**
 
-```
-         ┌──────────────── Isolated instance (i-0deadbeef) ────────────────┐
-         │  Isolation SG: no inbound / outbound = only 443 to SSM endpoints │
-         └───────────────┬───────────────────────────────┬──────────────┘
-                         │ Blocked                       │ Allowed
-                         ▼                               ▼
-                  Internet / NAT GW             VPC interface endpoints
-                  (C2, exfiltration path)        com.amazonaws.<region>.ssm
-                        ✗                          ...ssmmessages
-                                                   ...ec2messages
-                                                          │
-                                                          ▼
-                                          SSM Run Command → memory dump → S3 (Object Lock)
-```
+![Isolated instance with the internet path cut, keeping only SSM and S3 endpoints to dump memory into an Object Lock bucket](/diagrams/en/scs-c03-w10-isolation-channel.svg)
+
+Uploading the dump to S3 also needs a VPC endpoint for S3, and the isolation SG must allow outbound 443 to the S3 prefix list (for a gateway endpoint).
 
 This structure is **the standard answer to the dilemma "if you isolate, you can't investigate,"** and it is infrastructure you must build in advance in the Preparation phase. If you create the endpoints after an incident, the time in between becomes exfiltration time as is.
 

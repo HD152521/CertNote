@@ -55,6 +55,8 @@ After rotation:   AWSCURRENT → app_user_clone (new fetches now use the clone)
                   → at the next rotation, update app_user (this time the clone is in use)
 ```
 
+![Single user rotation has a failure gap between setSecret and finishSecret; alternating users changes the idle account and has none](/diagrams/en/soa-c02-w9-rotation-single-vs-alternating.svg)
+
 The old account's (`app_user`) password remains valid for a while, so even apps that haven't yet refreshed their cache keep working normally for a time right after rotation. Then they naturally move to the new secret. **This is real zero downtime**: at the moment of rotation, no app meets a "just invalidated secret." The price is the operational complexity of managing two DB accounts.
 
 Why zero-downtime rotation is hard is testified by the major outages that secret rotation caused. In 2020, Microsoft Teams went down worldwide for several hours when a TLS certificate used for authentication expired: it was a failure of lifecycle management of a secret (a certificate). Certificates and passwords are assets that "must be changed someday, and the moment of change is the riskiest." The Alternating Users pattern absorbs the risk of this transition by providing "a grace period in which the old secret and the new secret coexist for a while." The same idea is used in certificate rotation: deploy the new certificate first to have a period when both are valid, then retire the old certificate afterward.
@@ -94,6 +96,8 @@ The single write point + multiple Read Replicas pattern is the Primary-Replica (
 ## Cross-Account Sharing: Why All Three Policies Must Be Right
 
 For a role in another AWS account to read a secret in our account, three policies must be right at the same time: the Resource Policy (the policy attached to the secret), the Destination account's IAM Policy, and the Key Policy of the KMS key that encrypted the secret. If even one is missing, access is denied. This looks cumbersome, but each answers a different question.
+
+![A role in another account must pass the IAM policy, resource policy and KMS key policy to read the secret](/diagrams/en/soa-c02-w9-cross-account-secret-gates.svg)
 
 The Resource Policy answers "does this secret allow external account X?" It is the gate by which the secret owner explicitly opens external access. The Destination IAM Policy answers "within account X, does this role have permission to read the secret?", which is permission control inside the external account. The KMS Key Policy answers "can that external role use the key to decrypt the secret?" Since reading the secret value requires decrypting it, permission to read the secret alone is not enough, and permission to use the key is additionally needed.
 

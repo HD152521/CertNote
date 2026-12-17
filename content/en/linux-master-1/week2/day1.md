@@ -16,6 +16,8 @@
 - **Absolute path**: spells out everything from the root `/`. `/home/user/docs/report.txt` is always the same file no matter where you type it.
 - **Relative path**: based on the current working directory.
 
+![Where ../photos and ./report.txt lead from /home/user/docs](/diagrams/en/linux-master-1-w2-path-walk.svg)
+
 | Symbol | Meaning |
 |------|------|
 | `.` | The current directory |

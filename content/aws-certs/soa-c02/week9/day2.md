@@ -55,6 +55,8 @@ RDS, Aurora, DocumentDB, Redshift는 AWS가 회전 Lambda를 기성품으로 제
           → 다음 회전 때는 app_user를 갱신 (이번엔 clone이 사용 중)
 ```
 
+![Single User 회전은 setSecret과 finishSecret 사이에 인증 실패 틈이 있고 Alternating Users는 쓰지 않는 계정을 바꿔 틈이 없는 시간 흐름](/diagrams/soa-c02-w9-rotation-single-vs-alternating.svg)
+
 옛 계정(`app_user`)의 비밀번호는 한동안 유효한 채로 남아 있어, 아직 캐시를 갱신하지 못한 앱들도 회전 직후 한동안 정상 작동한다. 그러다 자연스럽게 새 비밀로 넘어간다. **이게 진짜 무중단**이다 — 회전 순간에 어느 앱도 "막 무효화된 비밀"을 만나지 않는다. 대가는 DB 계정을 두 개 관리해야 한다는 운영 복잡도다.
 
 무중단 회전이 왜 어려운지는 비밀 회전이 일으킨 대형 장애들이 증언한다. 2020년 마이크로소프트 Teams는 인증에 쓰던 TLS 인증서가 만료되면서 전 세계적으로 몇 시간 다운됐다 — 비밀(인증서)의 라이프사이클 관리 실패였다. 인증서나 비밀번호는 "언젠가 반드시 바뀌어야 하는데, 바뀌는 순간이 가장 위험한" 자산이다. Alternating Users 패턴은 "옛 비밀과 새 비밀이 한동안 공존하는 유예 기간"을 둬서 이 전환의 위험을 흡수한다. 같은 발상이 인증서 회전에서도 쓰인다 — 새 인증서를 먼저 배포해 양쪽이 유효한 기간을 두고, 그 후에 옛 인증서를 폐기한다.
@@ -94,6 +96,8 @@ Secrets Manager는 이 문제를 **단일 진실 원천(Single Source of Truth)*
 ## Cross-Account 공유 — 세 개의 정책이 모두 맞아야 하는 이유
 
 다른 AWS 계정의 역할이 우리 계정의 시크릿을 읽게 하려면 정책 세 개가 동시에 맞아야 한다. Resource Policy(시크릿에 붙은 정책), Destination 계정의 IAM Policy, 그리고 시크릿을 암호화한 KMS 키의 Key Policy. 하나라도 빠지면 거부된다. 이게 번거로워 보이지만 각각이 다른 질문에 답한다.
+
+![외부 계정 역할이 IAM 정책, Resource Policy, KMS Key Policy 세 관문을 모두 통과해야 시크릿을 읽는 구조](/diagrams/soa-c02-w9-cross-account-secret-gates.svg)
 
 Resource Policy는 "이 시크릿이 외부 계정 X를 허용하는가"에 답한다. 시크릿 소유자가 명시적으로 외부 접근을 열어주는 관문이다. Destination IAM Policy는 "X 계정 안에서 이 역할이 시크릿을 읽을 권한이 있는가"에 답한다 — 외부 계정 내부의 권한 통제다. KMS Key Policy는 "그 외부 역할이 시크릿을 복호화할 키를 쓸 수 있는가"에 답한다. 시크릿 값을 읽으려면 반드시 복호화해야 하므로, 시크릿 읽기 권한만으로는 부족하고 키 사용 권한이 추가로 필요하다.
 

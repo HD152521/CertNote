@@ -118,6 +118,8 @@ aws ssm-incidents create-response-plan \
 
 The flow is this. CloudWatch Alarm (Critical) → EventBridge → the Incident Manager Response Plan fires → the incident opens → the on-call team is paged (engaged) via SMS/Voice/Email → a Slack/Chime incident channel is created automatically → an SSM Automation Runbook is attached → automatic Timeline recording begins. If there is no response, the Escalation Plan pages the next group.
 
+![A CloudWatch alarm goes through EventBridge to a Response Plan, which engages on-call, opens a chat channel, attaches a runbook and records a timeline; with no response an Escalation Plan calls the next group.](/diagrams/en/dop-c02-w12-incident-manager-flow.svg)
+
 > The structure of Incident Manager (chain of command, roles, staged escalation, timeline) is the **ICS** (Incident Command System), established in US wildfire response in the 1970s, transplanted into software operations. The principles of ICS are: (1) a **single commander** (Incident Commander) is responsible for coordination, (2) roles are predefined so there is no ambiguity about who does what, (3) when the **span of control** (the number of people one person directly manages, 3 to 7) is exceeded, layers are added, and (4) all activity is recorded. Both Google SRE's incident management and PagerDuty's Incident Response guide explicitly borrow from ICS. The Escalation Plan implements ICS's "an unresponsive resource is automatically succeeded by the next resource," and the Timeline implements ICS's activity log. In other words, Incident Manager codifies, through cloud APIs, an emergency response organization theory that has been validated for 50 years.
 
 ## External SaaS Integration - PagerDuty, OpsGenie

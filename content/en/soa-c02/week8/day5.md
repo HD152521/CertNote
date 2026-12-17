@@ -228,7 +228,7 @@ Explanation: Endpoint Policy adds extra constraints to endpoint API calls. `aws:
 
 ### 2 Additional Scenario Problems
 
-**Problem 13.** Company set up Multi-Region Active-Passive DR. Route 53 Failover on Primary ALB failure works, but due to **DNS TTL 300s + some ISPs additional caching**, RTO exceeds 7 minutes. Reduce RTO to 1-2 seconds?
+**Problem 13.** Company set up Multi-Region Active-Passive DR. Route 53 Failover on Primary ALB failure works, but due to **DNS TTL 300s + some ISPs additional caching**, RTO exceeds 7 minutes. Reduce RTO to about 1 minute?
 
 A) Add NAT GW to Secondary region, reduce failover path outbound latency
 B) Set Route 53 record TTL to 0, eliminate resolver caching, propagate failover instantly
@@ -237,7 +237,7 @@ D) Replace ALB with NLB for static IP, shorten health check intervals to acceler
 
 **Answer: C**
 
-Explanation: DNS TTL is RFC 1035/2181 caching period; setting to 0 doesn't stop some resolvers (ISP DNS) enforcing minimum caching (usually 30-60s) by their own policy. Route 53 Failover's fundamental limit. Global Accelerator is different model — AWS BGP Anycast advertises 2 static IPs globally, routing to per-region endpoints. Primary region fails; AWS backbone BGP routing table update redirects traffic in 1-2 seconds, TTL-independent. Strict RTO requirement: standard for finance, gaming.
+Explanation: DNS TTL is RFC 1035/2181 caching period; setting to 0 doesn't stop some resolvers (ISP DNS) enforcing minimum caching (usually 30-60s) by their own policy. Route 53 Failover's fundamental limit. Global Accelerator is different model — AWS BGP Anycast advertises 2 static IPs globally, routing to per-region endpoints. When the Primary region fails, health checks detect it and traffic moves to the Secondary over the AWS backbone, typically in under a minute, TTL-independent. Strict RTO requirement: standard for finance, gaming.
 
 ---
 
@@ -325,7 +325,7 @@ RTO vs Cost trade-off?
 │   └── Active-Passive (Pilot Light/Warm Standby) + Failover Routing
 │       + Health Check + short TTL (60s)
 └── Sub-second failover regardless of DNS TTL
-    └── Global Accelerator (BGP Anycast, 1-2s failover)
+    └── Global Accelerator (BGP Anycast, failover < 1 min)
 ```
 
 ---

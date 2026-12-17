@@ -133,11 +133,13 @@ AWS KMS에서 고객이 키를 관리한다. 헤더: `x-amz-server-side-encrypti
 
 SSE-KMS의 가장 큰 단점은 매 객체 암호화/복호화마다 KMS GenerateDataKey API를 호출한다는 것이다. 버킷에 초당 1만 개의 요청이 들어온다면 KMS에도 초당 1만 개의 API 호출이 발생한다. KMS API는 리전당 한도가 있어 throttling이 발생하고, 비용도 급증한다.
 
-**S3 Bucket Key**는 이 문제를 해결한다. KMS에서 버킷 레벨의 키를 한 번 생성하고, 이 버킷 키를 사용해 개별 객체를 암호화한다. KMS 호출이 버킷당 1회로 줄어드는 것이다. AWS 발표에 따르면 Bucket Key 활성화 시 KMS 비용이 **최대 99% 절감**된다.
+**S3 Bucket Key**는 이 문제를 해결한다. S3가 KMS에서 수명이 짧은 버킷 레벨 키를 받아 잠시 보관하고, 이 버킷 키로 객체별 데이터 키를 만든다. 객체마다 하던 KMS 호출이 크게 줄어드는 것이다. AWS 발표에 따르면 Bucket Key 활성화 시 KMS 비용이 **최대 99% 절감**된다.
+
+![버킷 키가 없으면 객체마다 KMS 에 키를 요청하고, 켜면 S3 가 버킷 수준 키 하나로 객체별 키를 직접 만들어 KMS 요청이 줄어든다](/diagrams/dea-c01-w9-s3-bucket-key.svg)
 
 시험 시나리오: "SSE-KMS 사용 중 KMS API 한도를 초과해 S3 요청이 실패한다" → S3 Bucket Key 활성화 또는 KMS 서비스 할당량 증가 요청이 정답이다. Bucket Key가 비용도 절감하고 throttling도 해결하는 더 나은 해법이다.
 
-S3 Bucket Key의 동작 원리는 암호화 계층 구조(Key Hierarchy)를 활용한다. KMS CMK(Customer Master Key)가 DEK(Data Encryption Key)를 생성하는데, 일반 SSE-KMS는 객체마다 새 DEK를 KMS에서 받는다. Bucket Key 모드에서는 CMK로 버킷 수준 키를 한 번 만들고, 이 버킷 키가 S3 인프라 내에서 개별 DEK를 생성한다. KMS는 버킷 키 생성/갱신 시에만 호출된다. 단, Bucket Key 활성화 후 객체의 ETag가 변경되므로 ETag를 무결성 검증에 사용하는 워크플로는 주의해야 한다.
+S3 Bucket Key의 동작 원리는 암호화 계층 구조(Key Hierarchy)를 활용한다. KMS CMK(Customer Master Key)가 DEK(Data Encryption Key)를 생성하는데, 일반 SSE-KMS는 객체마다 새 DEK를 KMS에서 받는다. Bucket Key 모드에서는 CMK로 수명이 짧은 버킷 수준 키를 만들고, 이 버킷 키가 S3 인프라 내에서 개별 DEK를 생성한다. KMS는 버킷 키 생성/갱신 시에만 호출된다. 단, Bucket Key를 켜면 KMS 암호화 컨텍스트가 객체 ARN이 아니라 버킷 ARN이 되므로, 객체 ARN을 조건으로 쓰는 IAM·키 정책은 먼저 고쳐야 한다.
 
 ## VPC Endpoint — S3에 인터넷 없이 접근하기
 
@@ -231,7 +233,7 @@ C) SSE-S3로 암호화 방식 변경
 D) 여러 리전에 버킷을 분산
 
 **정답: A**
-해설: S3 Bucket Key를 활성화하면 버킷 레벨의 키를 한 번 생성한 후 개별 객체 암호화에 재사용하므로 KMS API 호출이 극적으로 줄어든다(최대 99% 절감). SSE-S3로 변경하면(C) KMS 감사 로그와 세밀한 키 제어를 포기해야 한다. 리전 분산(D)은 KMS 한도를 해결하지 못한다. 할당량 증가 요청(B)만으로는 장기적으로 트래픽이 늘어날 때 다시 같은 문제가 발생한다. Bucket Key는 암호화 방식을 유지하면서 근본 원인을 해결한다.
+해설: S3 Bucket Key를 활성화하면 수명이 짧은 버킷 레벨 키로 객체별 데이터 키를 만들므로 KMS API 호출이 극적으로 줄어든다(최대 99% 절감). SSE-S3로 변경하면(C) KMS 감사 로그와 세밀한 키 제어를 포기해야 한다. 리전 분산(D)은 KMS 한도를 해결하지 못한다. 할당량 증가 요청(B)만으로는 장기적으로 트래픽이 늘어날 때 다시 같은 문제가 발생한다. Bucket Key는 암호화 방식을 유지하면서 근본 원인을 해결한다.
 
 ---
 

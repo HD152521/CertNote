@@ -69,6 +69,8 @@ lsblk                         # Disk-md relationship tree
 - A **quota** is a mechanism that places an upper limit on the disk space (blocks) and number of files (inodes) a user or group can use.
 - It prevents one user from monopolizing the disk on a shared server.
 
+![Past soft, writes continue during the grace period and then stop; hard blocks immediately](/diagrams/en/linux-master-1-w5-quota-timeline.svg)
+
 | Limit | Meaning |
 |-------|---------|
 | **soft limit** | Exceeding it does not block immediately; it gives a **warning**. Allowed during the grace period |

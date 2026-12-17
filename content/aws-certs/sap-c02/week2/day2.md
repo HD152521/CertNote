@@ -323,6 +323,8 @@ SCP는 IAM 정책과 문법이 같아 보이지만 **의도적으로 좁혀진 �
 
 이미 수십 개 계정이 돌아가는 조직에 SCP를 처음 도입할 때, 곧바로 Root에 붙이면 반드시 사고가 난다. 표준은 5단계다.
 
+![관측, Deny 초안, PolicyStaging OU, Non-Prod와 Prod, Root 승격으로 SCP 부착 범위를 넓히는 5단계](/diagrams/sap-c02-w2-scp-rollout-stages.svg)
+
 ```
 1단계  관측(Observe) — 차단하지 않고 데이터부터
    ├── Organization Trail로 전 계정 CloudTrail을 Log Archive에 집결

@@ -124,6 +124,8 @@ SNS is non-retaining, but it doesn't give up on the first failure. The **retry p
 
 > ⚠️ **Pitfall**: Don't confuse SNS's "no message retention" with the "subscription DLQ." SNS itself doesn't store messages, but the subscription DLQ is the safety net that holds failed messages when delivery to a particular subscription fails. "SNS DLQ" and "Lambda DLQ" are different layers. The SNS DLQ catches cases where "SNS fails to deliver to a subscriber," and the Lambda DLQ catches cases where "Lambda fails to process an asynchronous invocation." The exam may swap the two in questions.
 
+![If SNS cannot deliver to a subscriber, after retries the message goes to the SNS subscription DLQ; if Lambda receives it but fails the async processing, it goes to the Lambda DLQ.](/diagrams/en/dva-c02-w11-sns-dlq-vs-lambda-dlq.svg)
+
 SNS is also used as a backend for mobile push notifications. It pushes to iOS through **APNs**, Android through **FCM** (formerly GCM), and Amazon devices through **ADM**, and SNS abstracts the protocol differences among these platforms and unifies them into a single `publish`. When you register a device token with SNS, a platform endpoint ARN is created, and afterward you can send notifications without being aware of the platform. SNS Mobile Push is the answer to scenarios like "unified push notifications to several mobile platforms."
 
 ## Summary

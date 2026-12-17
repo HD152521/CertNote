@@ -38,6 +38,8 @@ X-Ray SDK doesn't send generated spans directly to X-Ray API. Instead it shoots 
 
 On EC2, ECS, EKS, users must launch this daemon themselves (as a process or ECS sidecar container). **Lambda already has this daemon built into the execution environment**. So Lambda needs only an `Active Tracing` toggle; AWS handles the daemon role — with serverless there's no infrastructure to run a daemon, so AWS includes it.
 
+![On EC2 and ECS the SDK sends over UDP 2000 to a daemon you run, which forwards to X-Ray; Lambda has a built-in daemon; with no daemon the traces vanish without any error.](/diagrams/en/dva-c02-w10-xray-who-sends.svg)
+
 | Service | Activation | Daemon |
 |--------|--------|------|
 | Lambda | Active Tracing toggle | Built-in by AWS (not needed) |

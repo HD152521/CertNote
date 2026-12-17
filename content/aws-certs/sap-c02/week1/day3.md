@@ -158,15 +158,11 @@ Flow Logs는 **샘플링이 아니라 모든 트래픽**을 기록한다. 단 �
 
 SG의 inbound·outbound 규칙에서 source/destination을 **CIDR이 아니라 다른 SG ID**로 지정할 수 있다.
 
-```
-SG-Web (ALB가 붙음): inbound 80/443 from 0.0.0.0/0
-SG-App (EC2가 붙음): inbound 8080 from sg-web   ← CIDR 대신 SG ID 참조
-SG-DB  (RDS가 붙음): inbound 3306 from sg-app   ← chained SG reference
-```
+![인터넷에서 SG-Web, SG-App, SG-DB로 이어지며 각 계층이 앞 계층의 SG ID를 출발지로 참조하는 구조](/diagrams/sap-c02-w1-sg-reference-chain.svg)
 
 이 패턴이 **3-tier 아키텍처의 표준**이다. EC2가 늘어나도 SG-Web에 속한 모든 ENI가 자동으로 8080 접근 허용되므로 IP 관리가 필요 없다.
 
-(가상 사례) 한 회사가 ALB → EC2 → RDS 구조를 CIDR 기반 SG로 운영하다가, Auto Scaling으로 EC2 IP가 바뀔 때마다 SG를 업데이트해야 했다. SG ID 참조로 바꾸자 운영 부담이 사라졌다. 단 SG ID 참조는 같은 리전·같은 VPC 또는 Peered VPC 안에서만 작동하고, TGW를 거치는 경우 동작하지 않는다(2022년 일부 시나리오에서 가능해졌지만 제약 있음).
+(가상 사례) 한 회사가 ALB → EC2 → RDS 구조를 CIDR 기반 SG로 운영하다가, Auto Scaling으로 EC2 IP가 바뀔 때마다 SG를 업데이트해야 했다. SG ID 참조로 바꾸자 운영 부담이 사라졌다. 단 SG ID 참조가 되는 범위는 같은 VPC, 같은 리전의 피어링된 VPC, 그리고 같은 Transit Gateway에 연결된 VPC다. TGW 경유 참조는 TGW와 VPC 연결(attachment) 양쪽에서 기능을 켜야 하고, 인바운드 규칙에서만 되며, TGW 피어링을 건너서는 안 된다.
 
 ## 정리
 
@@ -255,7 +251,7 @@ D) VPC Flow Logs를 S3로 보내고 Athena 분석
 A) 차이 없음
 B) SG ID 참조는 inbound에만 가능
 C) CIDR 참조가 더 빠르다
-D) SG ID 참조는 같은 VPC·Peered VPC 안에서만 작동
+D) SG ID 참조는 같은 VPC·Peered VPC·같은 TGW 등 지원 범위 안에서만 작동
 
 **정답: D**
-해설: SG ID 참조는 같은 리전 같은 VPC 또는 Peered VPC 안에서 작동. TGW를 거치는 경우 일부 제약 있음. CIDR보다 운영 부담이 적은 이유는 IP가 바뀌어도 SG가 동일하면 규칙이 자동 적용되기 때문. 3-tier 아키텍처의 표준 패턴.
+해설: SG ID 참조는 같은 VPC, 같은 리전의 피어링 VPC, 같은 TGW에 연결된 VPC(기능을 켠 경우, 인바운드 규칙만)에서 작동. CIDR보다 운영 부담이 적은 이유는 IP가 바뀌어도 SG가 동일하면 규칙이 자동 적용되기 때문. 3-tier 아키텍처의 표준 패턴.

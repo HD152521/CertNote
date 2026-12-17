@@ -90,7 +90,7 @@ The advantage of this design is that **the application doesn't need to care abou
 
 Ordinary KMS keys are strictly bound to a Region. Data encrypted with a key created in the Seoul Region can never be decrypted by KMS in the Tokyo Region. This is because the Region is embedded in the key ARN, and the key's backing material exists only in that Region's HSM. This is intentional: Regional isolation is the foundation of AWS availability and regulatory compliance, and if keys crossed Regions that isolation would break.
 
-But in cross-Region scenarios, this isolation becomes an obstacle. A Global DynamoDB Table replicates data across several Regions, and to read data encrypted with Region A's key in Region B, the same key is needed in Region B too. When S3 Cross-Region Replication replicates SSE-KMS-encrypted objects to another Region, there must be a key to decrypt them in the destination Region.
+But in cross-Region scenarios, this isolation becomes an obstacle. For example, if an application encrypts items client-side with a Region A key and a Global DynamoDB Table replicates them, reading them in Region B needs the same key material. In contrast, DynamoDB encryption at rest uses a key in each replica's own Region, and S3 Cross-Region Replication re-encrypts SSE-KMS objects with a destination-Region key, so neither requires a Multi-Region Key.
 
 **Multi-Region Key** creates this exception. When you create a primary key and create a replica in another Region, the two keys share **the same Key ID (more precisely, a common key identifier starting with `mrk-`) and the same backing material**. Data encrypted in one Region can be decrypted as is with the replica key in another Region. However, this is strictly an exceptional tool: because key material is replicated across Regions, isolation weakens, and if the key is compromised in one Region, all replicas are affected. That is why it is recommended to use it "only when cross-Region decryption is truly needed."
 
@@ -187,7 +187,7 @@ Explanation: Automatic rotation is a preventive device, not a post-incident resp
 
 ---
 
-**Question 4.** You operate a Global DynamoDB Table in the Seoul and Tokyo Regions and need to decrypt data on both sides with the same KMS key. What key type is needed?
+**Question 4.** You operate a Global DynamoDB Table in the Seoul and Tokyo Regions and encrypt items client-side with a KMS key before storing them. Both Regions must decrypt them with the same key material. What key type is needed?
 
 A) AWS Managed Key
 B) An AWS owned key shared by both Regions
@@ -196,7 +196,7 @@ D) A Multi-Region Key with a replica in the other Region
 
 **Answer: D**
 
-Explanation: An ordinary KMS key is bound to a Region, so data encrypted in one Region can't be decrypted with a key in another Region. This is because the Region is embedded in the key ARN and the backing material exists only in that Region's HSM. Multi-Region Key is the exception to this isolation: the primary key and replica key share the same key identifier (`mrk-`) and backing material, enabling cross-Region decryption. The replication of backing material also happens over an encrypted channel between HSMs, so no plaintext travels over the network. Global Tables, S3 CRR (SSE-KMS), and Multi-Region backups are representative use cases.
+Explanation: An ordinary KMS key is bound to a Region, so data encrypted in one Region can't be decrypted with a key in another Region. This is because the Region is embedded in the key ARN and the backing material exists only in that Region's HSM. Multi-Region Key is the exception to this isolation: the primary key and replica key share the same key identifier (`mrk-`) and backing material, enabling cross-Region decryption. The replication of backing material also happens over an encrypted channel between HSMs, so no plaintext travels over the network. Representative use cases are Global Table or DR designs where client-side encrypted data is used across Regions. If you rely only on the table's encryption at rest (SSE), a Multi-Region Key is not needed.
 
 ---
 

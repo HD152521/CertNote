@@ -135,7 +135,7 @@ CDK: 프로그래밍 언어 → CloudFormation 변환
 | "S3 PII 자동 탐지" | **Macie** |
 | "EBS 1억 객체 일괄" | S3 Batch Operations |
 | "오래된 S3 객체 정리" | Lifecycle Policy |
-| "CRR + KMS" | **Multi-Region Key** |
+| "여러 리전에서 같은 키로 복호화(클라이언트 측 암호화)" | **Multi-Region Key** |
 | "원본은 한 번, 다양한 뷰" | **S3 Object Lambda** |
 | "여러 팀에 다른 권한" | **S3 Access Points** |
 

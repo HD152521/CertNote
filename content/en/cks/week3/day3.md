@@ -70,6 +70,8 @@ Things that commonly go wrong:
 
 Three files and two flags. The kubeconfig points the API server at the backend.
 
+![ImagePolicyWebhook wiring from API server flags to AdmissionConfiguration, kubeconfig and the HTTPS backend](/diagrams/en/cks-w3-imagepolicywebhook-wiring.svg)
+
 ```yaml
 # /etc/kubernetes/admission/admission.yaml
 apiVersion: apiserver.config.k8s.io/v1

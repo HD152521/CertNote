@@ -42,23 +42,27 @@ Netflix는 자체 배포 도구 Spinnaker(Asgard의 후속)를 만들면서 정�
 EC2/On-Premises 배포의 lifecycle hook 13개는 단순 나열이 아니라 **상태 머신**이다. 각 단계가 끝나야 다음으로 넘어가고, 어느 단계에서 실패하든 그 즉시 배포가 중단되어 롤백 절차로 들어간다.
 
 ```
-[1] ApplicationStop          ← 현재 버전 중지 (graceful shutdown)
-[2] DownloadBundle           ← AWS 자동 (Agent가 S3에서 revision pull)
-[3] BeforeInstall            ← 설치 전 (백업, DB 마이그레이션 dry-run 등)
-[4] Install                  ← AWS 자동 (파일 복사)
-[5] AfterInstall             ← 설치 후 (권한, 심볼릭 링크, 설정 파일 치환)
-[6] ApplicationStart         ← 새 버전 시작 (systemctl start app)
-[7] ValidateService          ← 새 인스턴스 자체 검증 (포트 listen 등)
 ─── 로드 밸런서가 붙어 있을 때만(In-place + Blue/Green 둘 다) ───
-[8]  BeforeBlockTraffic      ← 인스턴스 트래픽 차단 직전
-[9]  BlockTraffic            ← AWS 자동 (Target Group deregister)
-[10] AfterBlockTraffic       ← 인스턴스 트래픽 차단 직후 (drain 확인)
+[1]  BeforeBlockTraffic      ← 인스턴스 트래픽 차단 직전
+[2]  BlockTraffic            ← AWS 자동 (Target Group deregister)
+[3]  AfterBlockTraffic       ← 인스턴스 트래픽 차단 직후 (drain 확인)
+─── 애플리케이션 교체 ───
+[4]  ApplicationStop         ← 현재 버전 중지 (graceful shutdown)
+[5]  DownloadBundle          ← AWS 자동 (Agent가 S3에서 revision pull)
+[6]  BeforeInstall           ← 설치 전 (백업, DB 마이그레이션 dry-run 등)
+[7]  Install                 ← AWS 자동 (파일 복사)
+[8]  AfterInstall            ← 설치 후 (권한, 심볼릭 링크, 설정 파일 치환)
+[9]  ApplicationStart        ← 새 버전 시작 (systemctl start app)
+[10] ValidateService         ← 새 인스턴스 자체 검증 (포트 listen 등)
+─── 로드 밸런서가 붙어 있을 때만 ───
 [11] BeforeAllowTraffic      ← 인스턴스 트래픽 허용 직전 (warm-up)
 [12] AllowTraffic            ← AWS 자동 (Target Group register)
 [13] AfterAllowTraffic       ← 인스턴스 트래픽 허용 직후 (smoke test)
 ```
 
 > Block/AllowTraffic 6종은 "Blue/Green 전용"이 아니다. **In-place 배포도 배포 그룹에 로드 밸런서(ELB/ALB/NLB)가 연결돼 있으면 같은 6단계를 그대로 거친다** — 배포 전에 해당 인스턴스를 타깃 그룹에서 빼고(deregister), 배포 후 다시 넣는다(register). 로드 밸런서가 없는 In-place 배포에서만 이 6단계가 빠지고 7단계로 끝난다.
+
+![로드 밸런서가 있는 In-place 배포의 13개 hook이 트래픽 차단, 중지·설치·검증, 트래픽 허용 순으로 이어지는 순서](/diagrams/soa-c02-w7-appspec-hook-order.svg)
 
 순서가 흥미로운 이유는 **BeforeInstall과 AfterInstall이 분리된 까닭**에 있다. 한 단계로 합칠 수 있었지만 굳이 나눈 건 "파일 복사 전에 해야 하는 일"과 "파일 복사 후에 해야 하는 일"이 본질적으로 다르기 때문이다. BeforeInstall은 보통 `/var/www/html` 같은 기존 디렉터리를 백업하거나, 새 버전이 의존하는 시스템 패키지를 설치한다(`yum install nginx`). AfterInstall은 복사된 파일에 권한을 부여하고(`chown -R nginx:nginx`) 환경별 설정 파일을 치환한다(`sed -i 's/PLACEHOLDER/prod-value/'`).
 
@@ -68,7 +72,7 @@ AppSpec hook은 root로 실행되는 게 기본이지만 `runas: ec2-user` 같�
 
 ## DownloadBundle과 Install이 "AWS 자동"인 이유
 
-13개 hook 중 5개는 사용자가 못 건드린다 — DownloadBundle, Install, BlockTraffic, AllowTraffic, 그리고 hook 외부의 deployment lifecycle 전환 자체다. 왜 이들은 사용자에게 열어주지 않을까?
+13개 hook 중 4개는 사용자가 못 건드린다 — DownloadBundle, Install, BlockTraffic, AllowTraffic이다. 왜 이들은 사용자에게 열어주지 않을까?
 
 답은 **idempotency와 atomicity 보장**에 있다. DownloadBundle은 S3에서 zip을 풀어 staging directory에 놓는 동작인데, 사용자가 이 단계에 개입하면 "파일이 정확히 어디에 있는지"라는 invariant가 깨진다. 이후 단계의 모든 스크립트가 staging path를 가정하고 작성되어 있어서 이 가정이 깨지면 전체 배포 모델이 무너진다. Install은 staging → destination 파일 복사인데, 이 단계에서 권한·소유자·심볼릭 링크 처리를 AWS가 표준화해야 다양한 OS·파일 시스템에서 일관 동작한다.
 
@@ -125,6 +129,8 @@ ALB
   ⑤ AfterAllowTraffic hook: 운영 트래픽으로 검증
   ⑥ 일정 시간 후 TargetGroup-Blue의 Task Set 종료
 ```
+
+![ALB의 80·8080 리스너가 전환 전에는 Blue와 Green을 향하고 검증 뒤 Production 리스너가 Green으로 바뀌는 전후 비교와 hook 위치](/diagrams/soa-c02-w7-ecs-bluegreen-listeners.svg)
 
 ECS Blue/Green의 강력함은 **AfterAllowTestTraffic 단계**에 있다. Production 트래픽이 가기 전에 별도 포트로 합성 트래픽(synthetic test traffic)을 보낼 수 있다. 운영팀이 미리 만들어둔 smoke test suite를 이 단계에서 자동 실행하면 "사용자에게 노출되기 전에 회귀 발견" 가능하다. EC2 Blue/Green에도 BeforeAllowTraffic이 있지만, ECS는 별도 listener까지 분리해 더 명확하게 test traffic을 격리한다.
 
@@ -193,7 +199,7 @@ C) BeforeInstall
 D) AfterInstall
 
 **정답: D**
-해설: 13단계 순서 ApplicationStop → DownloadBundle(자동) → BeforeInstall → Install(자동) → AfterInstall → ApplicationStart → ValidateService. 파일이 복사된 직후가 정확히 AfterInstall이다. BeforeInstall은 "파일 복사 전"에 백업하거나 시스템 패키지 설치를 하는 단계. 두 hook이 분리된 이유는 "파일이 없는 상태에서 해야 할 일"과 "파일이 있어야 가능한 일"이 본질적으로 다르기 때문 — 권한 설정은 파일이 있어야 가능하므로 AfterInstall이다.
+해설: 설치 구간의 순서는 ApplicationStop → DownloadBundle(자동) → BeforeInstall → Install(자동) → AfterInstall → ApplicationStart → ValidateService. 파일이 복사된 직후가 정확히 AfterInstall이다. BeforeInstall은 "파일 복사 전"에 백업하거나 시스템 패키지 설치를 하는 단계. 두 hook이 분리된 이유는 "파일이 없는 상태에서 해야 할 일"과 "파일이 있어야 가능한 일"이 본질적으로 다르기 때문 — 권한 설정은 파일이 있어야 가능하므로 AfterInstall이다.
 
 ---
 

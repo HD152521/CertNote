@@ -56,6 +56,8 @@ WebSocket:    클라이언트 ←──────── 영구 연결 (connect
                           → 클라→서버 메시지 (라우트 기반)
 ```
 
+![연결, 메시지, 서버 푸시, 연결 해제가 API Gateway, Lambda, DynamoDB 를 거치는 WebSocket 순서도](/diagrams/saa-c03-w6-websocket-flow.svg)
+
 | 항목 | REST API | HTTP API | WebSocket API |
 |------|----------|----------|---------------|
 | 비용 | 가장 비쌈 | REST의 약 30% | 연결 시간+메시지 수 |

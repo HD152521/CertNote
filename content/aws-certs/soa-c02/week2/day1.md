@@ -217,17 +217,7 @@ Anomaly Detection은 **최소 2일치, 안정적으로는 2주치 데이터가 �
 
 2021년 GA된 **Metric Stream**은 메트릭 변경 사항을 거의 실시간(< 2분)으로 Kinesis Firehose에 흘려준다. 운영자가 자주 만나는 패턴:
 
-```
-[CloudWatch Metric Stream]
-    │ (OpenTelemetry 0.7 or JSON)
-    ▼
-[Kinesis Data Firehose]
-    │
-    ├─→ S3 (장기 보존 / Athena 분석)
-    ├─→ Datadog (외부 모니터링 통합)
-    ├─→ New Relic / Splunk
-    └─→ Lambda (커스텀 처리)
-```
+![Metric Stream이 메트릭을 Firehose로 밀어내는 방식과 GetMetricData로 당겨 오는 폴링 방식 비교](/diagrams/soa-c02-w2-metric-stream.svg)
 
 장점:
 - GetMetricData를 매분 폴링하는 것보다 비용 효율적

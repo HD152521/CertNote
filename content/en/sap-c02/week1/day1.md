@@ -190,7 +190,7 @@ Explanation: The keywords are "cost efficiency" + "flexibility (3-year burden)" 
 
 ---
 
-**Question 3.** A media company provides a real-time game matchmaking service (WebSocket-based) to global users. Users must automatically connect to the nearest region, and on a regional failure, failover to another region must occur **within seconds**. Which combination is most suitable?
+**Question 3.** A media company provides a real-time game matchmaking service (WebSocket-based) to global users. Users must automatically connect to the nearest region, and on a regional failure, failover to another region must occur **within 1 minute**. Which combination is most suitable?
 
 A) API Gateway Regional + Custom Domain
 B) Route 53 Latency-Based Routing + Health Check
@@ -198,7 +198,7 @@ C) Global Accelerator + Application Load Balancer
 D) CloudFront + Lambda@Edge
 
 **Answer: C**
-Explanation: The keywords are "WebSocket (L4)" + "failover within seconds" + "global routing." Route 53 LBR (B) takes minutes to fail over due to DNS TTL caching. CloudFront (D) handles only L7 HTTP/HTTPS, so WebSocket is possible, but matchmaking's bidirectional traffic is unsuitable for Lambda@Edge. Global Accelerator (C) is based on BGP Anycast, provides 2 static IPs, bypasses DNS caching to enable regional failover **within seconds**, and can accelerate both TCP and UDP. A is a single-region API lacking global routing and failover capability. Trade-off: Global Accelerator adds $0.025 per hour plus data processing costs, so if a failover SLA of minutes is sufficient, Route 53 can be cheaper.
+Explanation: The keywords are "WebSocket (L4)" + "failover within 1 minute" + "global routing." Route 53 LBR (B) takes minutes to fail over due to DNS TTL caching. CloudFront (D) handles only L7 HTTP/HTTPS, so WebSocket is possible, but matchmaking's bidirectional traffic is unsuitable for Lambda@Edge. Global Accelerator (C) is based on BGP Anycast, provides 2 static IPs, bypasses DNS caching to enable regional failover **within 1 minute**, and can accelerate both TCP and UDP. A is a single-region API lacking global routing and failover capability. Trade-off: Global Accelerator adds $0.025 per hour plus data processing costs, so if a failover SLA of minutes is sufficient, Route 53 can be cheaper.
 
 ---
 

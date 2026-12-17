@@ -88,6 +88,8 @@ We rebuild what we learned by day of the week as **the life of a single request*
 | ⑤ | Check that the answer matches the source documents and contains no harmful or sensitive content | Day 4 | Guardrail checks |
 | ⑥ | A person confirms high-impact items such as refunds or disciplinary actions | Day 4 | People's time |
 
+![A question goes through embedding and vector search, prompt assembly, the context window, token generation, guardrails and human review, each with its own cost or limit.](/diagrams/en/aif-c01-w3-request-lifecycle.svg)
+
 - Without ①, the model doesn't know the policy and **makes up a plausible number** at ④. This is the typical path of hallucination.
 - If you attach too many documents at ②, you hit the limit at ③ and the cost rises. That is why RAG inserts "only the relevant fragments," not "everything."
 - A chatbot re-inserts the previous conversation into ② on every turn. The longer the conversation, the larger the input tokens on every turn.
@@ -111,6 +113,8 @@ We rebuild what we learned by day of the week as **the life of a single request*
 | Top-K | Keeps only the top **K** by probability as candidates | With K=2, only horse and zebra are candidates |
 | Top-P | Keeps candidates only **until the cumulative probability reaches P** | With P=0.7, only horse; with 0.9, horse and zebra |
 | Max tokens (response length) | Limits the length of the answer | Unrelated to diversity; directly tied to cost and latency |
+
+![With horse 0.7, zebra 0.2 and unicorn 0.1, temperature sharpens or flattens the distribution, Top-K 2 keeps horse and zebra, Top-P 0.7 keeps only horse and 0.9 keeps horse and zebra.](/diagrams/en/aif-c01-w3-temperature-topk-topp.svg)
 
 - Lowering any of the three makes output consistent, and raising it makes it diverse. Since the direction is the same, on the exam you answer "consistency needed → lower it, creativity needed → raise it."
 - None of the parameters **makes the model know a fact it doesn't know.** Even with temperature at 0, knowledge it lacks does not appear.

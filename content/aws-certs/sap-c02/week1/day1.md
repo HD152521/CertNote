@@ -190,7 +190,7 @@ D) 모두 Spot 인스턴스로 전환
 
 ---
 
-**문제 3.** 한 미디어 회사가 글로벌 사용자에게 실시간 게임 매치메이킹 서비스(WebSocket 기반)를 제공한다. 사용자가 가장 가까운 리전에 자동으로 연결되어야 하고, 리전 장애 시 **수 초 내** 다른 리전으로 페일오버되어야 한다. 어느 조합이 가장 적합한가?
+**문제 3.** 한 미디어 회사가 글로벌 사용자에게 실시간 게임 매치메이킹 서비스(WebSocket 기반)를 제공한다. 사용자가 가장 가까운 리전에 자동으로 연결되어야 하고, 리전 장애 시 **1분 내** 다른 리전으로 페일오버되어야 한다. 어느 조합이 가장 적합한가?
 
 A) API Gateway Regional + Custom Domain
 B) Route 53 Latency-Based Routing + Health Check
@@ -198,7 +198,7 @@ C) Global Accelerator + Application Load Balancer
 D) CloudFront + Lambda@Edge
 
 **정답: C**
-해설: 키워드는 "WebSocket(L4)" + "수 초 내 페일오버" + "글로벌 라우팅". Route 53 LBR(B)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(D)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **수 초 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. A는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다.
+해설: 키워드는 "WebSocket(L4)" + "1분 내 페일오버" + "글로벌 라우팅". Route 53 LBR(B)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(D)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **1분 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. A는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다.
 
 ---
 

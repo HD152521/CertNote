@@ -272,11 +272,7 @@ When creating an Interface Endpoint, **which subnets you put the ENIs in** decid
 
 The generalization of the Interface Endpoint is **PrivateLink**. You can connect privately not only to AWS services but also to **custom services provided by other accounts**.
 
-```
-[Consumer VPC]                          [Provider VPC]
- Interface Endpoint (ENI) ──private──→ Endpoint Service ──→ NLB ──→ backend
-   (connects via a private IP)         (another account/organization)
-```
+![Side-by-side comparison of one-way single-service exposure with PrivateLink and two-way full exposure with VPC Peering](/diagrams/en/scs-c03-w3-privatelink-vs-peering.svg)
 
 - The provider places the service behind an NLB and exposes it as an **Endpoint Service**.
 - The consumer connects with an Interface Endpoint. **Unaffected by IP overlap**, no Peering needed.

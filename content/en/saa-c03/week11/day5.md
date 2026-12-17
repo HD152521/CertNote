@@ -35,35 +35,9 @@ Every decision this week ultimately sits on three axes.
 
 ## Integrated Architecture: The Picture Where Every Piece of the Week Meets
 
-```
-[ Multi-Region DR + Migration, Integrated ]
+![Integrated diagram of the Region A production stack replicating asynchronously to a Region B warm standby, plus four migration paths from on-premises](/diagrams/en/saa-c03-w11-integrated-architecture.svg)
 
-  ┌─ Region A (Primary, production) ───────────┐
-  │  Route 53 Alias(example.com) → CloudFront  │
-  │     → ALB → ECS(Auto Scaling, multi-AZ)    │
-  │     → Aurora Global Writer (RPO ~1s)       │
-  │  S3 (Standard, 3+ AZ) ──CRR──▶ Region B    │
-  │  AWS Backup → Vault Lock(WORM) + separate  │
-  │               account                       │
-  └────────────────────────────────────────────┘
-                    │ asynchronous replication
-                    ▼
-  ┌─ Region B (DR, Warm Standby) ──────────────┐
-  │  ALB(always on) → ECS(scaled down,         │
-  │                   scale up on failure)      │
-  │  Aurora Global Reader (minutes to promote  │
-  │                        on failure)          │
-  └────────────────────────────────────────────┘
-
-  Route 53 Failover/ARC: Primary unhealthy → Secondary
-   (Health Check + ARC Readiness continuously verify readiness)
-
-  [ Migration inbound paths ]
-   On-prem DB(Oracle) ─SCT+DMS(CDC)─▶ Aurora
-   On-prem 200 VMs  ─MGN(block replication)─▶ EC2
-   On-prem files(NFS) ─DataSync(ample bandwidth)─▶ S3
-   Petabytes offline ─Snowball Edge Cluster─▶ S3
-```
+Route 53 Failover/ARC moves to the secondary when the primary is unhealthy. Health checks and ARC Readiness continuously verify readiness (Readiness Check is no longer open to new customers).
 
 This single diagram contains every concept of the week — Multi-AZ HA (multi-AZ ECS), Multi-Region DR (Aurora Global + CRR), the Warm Standby tier, Route 53 Alias/Failover/ARC, immutable backups, and the four migration paths. The exam's compound questions usually peel off one piece of this picture and ask "what should you choose here."
 

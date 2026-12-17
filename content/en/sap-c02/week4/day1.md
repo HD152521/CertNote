@@ -31,21 +31,11 @@ EC2 instances on Outposts are placed in subnets of an AWS VPC. These subnets are
 
 If traffic goes through the parent region's VPC, it must go through Service Link to the region and back, increasing latency. Local Gateway (LGW) is a local routing gateway that directly connects Outposts and the customer's on-premises network.
 
-```
-Outposts EC2 (10.0.100.10)
-      │ Packet: destination 10.1.50.5 (on-premises manufacturing equipment)
-      ▼
-VPC Subnet Route Table:
-  10.1.0.0/16 → Local Gateway (lgw-xxx)
-      │
-      ▼
-Local Gateway ──── BGP ──── On-premises router ──── Manufacturing equipment (10.1.50.5)
-                             (Latency: ~microseconds)
-```
+![Outposts EC2 reaching on-premises gear through the Local Gateway versus detouring to the Region over the service link](/diagrams/en/sap-c02-w4-outposts-local-gateway.svg)
 
 LGW communicates with the on-premises router using BGP or static routing. Because traffic does not pass through the AWS region, true LAN-level latency (sub-millisecond) is achieved.
 
-> 🔍 **Deeper Dive**: Outposts' LGW advertises only IP prefixes allowed by VPC (Allowed Prefixes) to on-premises. These allowed prefixes must be explicitly configured in the Outposts management console. This is a security-by-design approach. If all VPC CIDRs were automatically advertised to on-premises, unintended routes could be created. By explicitly specifying Allowed Prefixes, administrators ensure only intended routes are exposed to on-premises.
+> 🔍 **Deeper Dive**: A local gateway route table is associated with a VPC and a VIF group, and has one of two modes. The default, **direct VPC routing**, uses the instances' private IPs and advertises over BGP only the addresses of Outposts subnets that have a route targeting the LGW. **CoIP** (customer-owned IP pool) mode advertises your address pool, the LGW performs NAT, and overlapping CIDRs are supported. The two modes are mutually exclusive.
 
 ### Service Link Connection Requirements
 
@@ -86,18 +76,7 @@ The services supported in Local Zones are more limited than the parent region. E
 
 Wavelength deploys AWS services at the 5G network edge of telecom operators, specifically near base station clusters. Data originating from 5G devices (smartphones, IoT sensors, autonomous vehicles) reaches AWS infrastructure in Wavelength Zones without traversing the 5G core network.
 
-```
-5G Device (autonomous vehicle)
-    │ 5G wireless connection
-    ▼
-5G Base Station (gNB)
-    │ Backhaul: 5G core bypass
-    ▼
-Wavelength Zone (telecom operator MEC facility)
-    │ AWS EC2, ECS, EKS running
-    ▼
-Processing result → transmitted back to 5G device
-```
+![The short path from base station to Wavelength Zone versus the usual path through the 5G core and internet](/diagrams/en/sap-c02-w4-wavelength-path.svg)
 
 Typically, data from a 5G device travels: base station → 5G core network (central data center hundreds of kilometers away) → internet → cloud. Wavelength shortens this path to: base station → telecom operator MEC facility's Wavelength Zone.
 

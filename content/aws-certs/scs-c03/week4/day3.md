@@ -97,46 +97,16 @@ Network Firewall의 도메인 필터링은 *방화벽 통과 트래픽*에만 �
 
 ## 라우팅: 트래픽을 검사기로 강제 통과
 
-검사가 일어나려면 *대칭(symmetric) 라우팅*으로 인바운드·아웃바운드 트래픽이 모두 firewall endpoint를 지나야 한다. 단일 VPC의 전형적 배치(distributed deployment):
-
-```
-[Workload subnet] --(0.0.0.0/0 → firewall endpoint)--> [Firewall subnet]
-                                                              │
-                                                       [IGW route table]
-                                                  (subnet CIDR → firewall endpoint)
-IGW의 edge association(ingress routing)으로
-인바운드도 firewall을 거치게 함
-```
+검사가 일어나려면 *대칭(symmetric) 라우팅*으로 인바운드·아웃바운드 트래픽이 모두 firewall endpoint를 지나야 한다. 단일 VPC의 전형적 배치(distributed deployment).
 
 핵심: workload subnet의 기본 라우트를 firewall endpoint로, IGW(또는 NAT)로 향하는 경로 사이에 firewall subnet을 끼워 넣는다. IGW 쪽에는 **ingress routing(edge association)**으로 반환·인바운드 트래픽도 검사기로 보낸다. 비대칭 라우팅이면 stateful 검사가 깨진다.
 
 라우팅 테이블을 실제 항목 단위로 펼치면 이렇게 된다. 세 개의 테이블이 서로를 가리키며 트래픽을 "ㄹ" 자로 접는 구조다.
 
-```
-[ 단일 VPC 분산 배치 — 라우트 테이블 3종 세트 ]
+![Workload 서브넷에서 방화벽 엔드포인트와 IGW 를 거쳐 나가고 RT-Ingress 로 같은 길을 되돌아오는 대칭 라우팅과 라우팅 테이블 3개](/diagrams/scs-c03-w4-firewall-routing.svg)
 
-VPC 10.0.0.0/16
-├─ Workload subnet 10.0.1.0/24 ── RT-Workload
-│     0.0.0.0/0        → vpce-fw-az-a   (firewall endpoint)
-│     10.0.0.0/16      → local
-│
-├─ Firewall subnet 10.0.2.0/24 ── RT-Firewall
-│     0.0.0.0/0        → igw-xxxx
-│     10.0.0.0/16      → local
-│
-└─ IGW edge association ──────── RT-Ingress   ※ IGW에 붙이는 라우트 테이블
-      10.0.1.0/24      → vpce-fw-az-a   (돌아오는 트래픽도 검사기로)
-
-[ 패킷의 여정 — 나갈 때와 들어올 때가 대칭이어야 한다 ]
-
-  아웃바운드:  EC2 → RT-Workload → 방화벽 검사 → RT-Firewall → IGW → 인터넷
-  인바운드:    인터넷 → IGW → RT-Ingress → 방화벽 검사 → EC2
-
-  ※ RT-Ingress를 빼먹으면 나갈 때만 검사되고 돌아올 때는 검사기를 건너뛴다.
-    stateful 엔진은 흐름의 절반만 보게 되어 연결 추적이 깨진다.
-  ※ AZ마다 firewall endpoint가 따로 있다. AZ-a의 워크로드는 반드시
-    AZ-a의 endpoint를 가리켜야 한다 — AZ를 교차하면 비대칭 + 교차 AZ 요금.
-```
+- RT-Ingress 를 빼먹으면 나갈 때만 검사되고 돌아올 때는 검사기를 건너뛴다. stateful 엔진은 흐름의 절반만 보게 되어 연결 추적이 깨진다.
+- AZ마다 firewall endpoint가 따로 있다. AZ-a의 워크로드는 반드시 AZ-a의 endpoint를 가리켜야 한다 — AZ를 교차하면 비대칭 + 교차 AZ 요금.
 
 firewall subnet에는 **워크로드를 배치하면 안 된다.** 이 서브넷은 방화벽 엔드포인트 전용이며, 여기에 EC2를 두면 그 트래픽은 검사를 받지 않고 나간다(자기 서브넷의 라우트가 곧장 IGW를 향하므로). 또한 방화벽을 삭제할 때 **삭제 보호(delete protection)와 서브넷 변경 보호**가 켜져 있으면 실패한다 — 이는 실수로 방화벽을 지워 통제가 사라지는 사고를 막는 안전장치이므로, 운영 환경에서는 켜 두는 것이 정석이다.
 

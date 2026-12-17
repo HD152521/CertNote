@@ -88,13 +88,13 @@ DR's final puzzle: "detect failure and route traffic to DR." AWS standard is **R
 - **Weighted Routing**: Distribute by weight (gradual switchover, canary).
 - **Geolocation**: Based on user location (data sovereignty).
 
-> ⚠️ **Pitfall**: DNS Failover has hidden **TTL delay** trap. Even if Route 53 changes record, clients and intermediate resolvers cache the old IP for TTL duration—switching isn't instant. RTO requiring seconds needs more than DNS Failover alone; **Global Accelerator** (anycast IP, fixed endpoint bypassing DNS cache) or Active-Active needed. In exams, "RTO 0–seconds + bypass DNS cache" signals Global Accelerator; "RTO minutes acceptable" signals Route 53 Failover.
+> ⚠️ **Pitfall**: DNS Failover has hidden **TTL delay** trap. Even if Route 53 changes record, clients and intermediate resolvers cache the old IP for TTL duration—switching isn't instant. An RTO of about a minute needs more than DNS Failover alone; **Global Accelerator** (anycast IP, fixed endpoint bypassing DNS cache) or Active-Active needed. In exams, "RTO under 1 minute + bypass DNS cache" signals Global Accelerator; "RTO minutes acceptable" signals Route 53 Failover.
 
 ## Summary
 
 DR is **business defines RTO/RPO → choose one of four strategies meeting both at lowest cost → implement via Route 53 and replication**. Four strategies (Backup & Restore, Pilot Light, Warm Standby, Multi-Site) spectrum is "how much infrastructure stays on"; capacity and RTO inversely proportional, cost proportional. RPO determined by sync (within-AZ, RPO 0) or async (cross-region, RPO>0) replication, rooted in light-speed physics and CAP/PACELC.
 
-SAP exam frequent mappings: (1) "RTO 24hrs, minimize cost" → **Backup & Restore**, (2) "DB always replicate, apps stopped" → **Pilot Light**, (3) "Reduced stack always, minutes RTO" → **Warm Standby**, (4) "99.99% SLA, dual-region traffic" → **Multi-Site Active-Active**, (5) "RPO 0 + dual-region writes" → **DDB Global Tables**, (6) "Global SQL, RPO 1 second" → **Aurora Global**, (7) "Auto-switch DR traffic" → **Route 53 Failover + Health Check**, (8) "RTO seconds, bypass DNS cache" → **Global Accelerator**. Next day digs into backup infrastructure (AWS Backup, Vault Lock, Cross-Region Copy) to tool level.
+SAP exam frequent mappings: (1) "RTO 24hrs, minimize cost" → **Backup & Restore**, (2) "DB always replicate, apps stopped" → **Pilot Light**, (3) "Reduced stack always, minutes RTO" → **Warm Standby**, (4) "99.99% SLA, dual-region traffic" → **Multi-Site Active-Active**, (5) "RPO 0 + dual-region writes" → **DDB Global Tables**, (6) "Global SQL, RPO 1 second" → **Aurora Global**, (7) "Auto-switch DR traffic" → **Route 53 Failover + Health Check**, (8) "RTO under 1 minute, bypass DNS cache" → **Global Accelerator**. Next day digs into backup infrastructure (AWS Backup, Vault Lock, Cross-Region Copy) to tool level.
 
 ---
 
@@ -164,7 +164,7 @@ Explanation: A 99.99% SLA (about 53 minutes of downtime per year) is practically
 
 ---
 
-**Question 5.** A company configured DR failover with Route 53 Failover Routing, but during an actual failure some users still connected to the dead primary for several minutes. What is the most accurate cause and the solution that reduces RTO to seconds?
+**Question 5.** A company configured DR failover with Route 53 Failover Routing, but during an actual failure some users still connected to the dead primary for several minutes. What is the most accurate cause and the solution that reduces RTO to about a minute?
 
 A) Increase the Health Check interval
 
@@ -176,7 +176,7 @@ D) Delete the Secondary record
 
 **Answer: C**
 
-Explanation: Even if Route 53 switches the record to the Secondary, if clients and intermediate DNS resolvers cache the previous IP for the TTL, the failover is delayed by that amount of time — this is the inherent limitation of DNS-based failover. If RTO must be in seconds, use Global Accelerator's anycast static IPs. Clients always see the same IP, and endpoints are switched instantly inside the AWS network, so they are unaffected by DNS caching. A actually slows detection, and D and B are unrelated. Trap: "failover delay caused by DNS caching + RTO in seconds" is the signal for Global Accelerator.
+Explanation: Even if Route 53 switches the record to the Secondary, if clients and intermediate DNS resolvers cache the previous IP for the TTL, the failover is delayed by that amount of time — this is the inherent limitation of DNS-based failover. If RTO must be about a minute, use Global Accelerator's anycast static IPs. Clients always see the same IP, and endpoints are switched inside the AWS network, typically in under a minute,, so they are unaffected by DNS caching. A actually slows detection, and D and B are unrelated. Trap: "failover delay caused by DNS caching + RTO of about a minute" is the signal for Global Accelerator.
 
 ---
 

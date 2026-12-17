@@ -66,6 +66,8 @@ systemctl restart sshd           # 데몬 재시작
 - SSH의 백미는 비밀번호 없이도 안전하게 로그인하는 **공개키 인증**이다.
 - 원리: 키 쌍을 만들어 **공개키를 서버에 두고, 개인키로 신원을 증명**한다.
 
+![known_hosts 로 서버를 확인하고 authorized_keys 의 공개키로 낸 도전에 개인키로 답해 로그인한다](/diagrams/linux-master-1-w10-ssh-pubkey-auth.svg)
+
 ```bash
 # 1. 클라이언트에서 키 쌍 생성
 ssh-keygen -t ed25519 -C "alice@laptop"

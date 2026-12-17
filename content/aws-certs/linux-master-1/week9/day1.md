@@ -89,6 +89,8 @@ FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 �
 - SOA가 정하는 것: 이 영역의 권한 서버, 그리고 보조(secondary) 서버가 **언제 갱신할지**.
 - **다섯 개의 타이머 필드**를 외우는 것이 실기 핵심이다.
 
+![보조 서버가 Refresh, Retry, Expire 에 따라 Serial 을 확인하고 영역을 갱신한다](/diagrams/linux-master-1-w9-soa-refresh.svg)
+
 ```dns
 $TTL 86400
 @   IN  SOA  ns1.example.com. admin.example.com. (

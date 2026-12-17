@@ -1,5 +1,17 @@
 # Day 1 - 클러스터 아키텍처, kubectl, 시험 환경
 
+## Kubernetes가 처음이라면
+
+**컨테이너**는 앱을 실행에 필요한 것과 함께 묶은 상자입니다. 상자가 몇 개면 손으로 관리할 수 있지만, 수십 개가 여러 서버에 흩어지면 죽은 것을 찾아 다시 켜는 일만으로 하루가 갑니다. **Kubernetes**는 "이 앱은 항상 3개"처럼 원하는 상태를 적어 두면, 그 상태를 알아서 유지해 주는 도구입니다.
+
+![Kubernetes가 없으면 죽은 앱을 사람이 다시 켜고, 있으면 적어 둔 개수에 맞춰 자동으로 다시 만든다](/diagrams/k8s-intro-why-narrow.svg)
+
+서버 여러 대를 묶은 것이 **클러스터**입니다. 결정하는 쪽(컨트롤 플레인)과 실제로 앱을 돌리는 쪽(노드)으로 나뉘고, 앱은 **Pod**라는 가장 작은 단위에 담겨 노드에서 실행됩니다.
+
+![kubectl 명령이 API 서버를 거쳐 컨트롤 플레인에 전달되고, 각 노드의 kubelet이 Pod를 실행하는 클러스터 구조도](/diagrams/k8s-intro-cluster-narrow.svg)
+
+이 그림 한 장이 머릿속에 있으면 아래 내용은 각 상자를 자세히 보는 것입니다.
+
 ## 📌 핵심 정리
 
 - **컨트롤 플레인**(kube-apiserver, etcd, kube-scheduler, kube-controller-manager)이 결정하고, **노드**(kubelet, 컨테이너 런타임, kube-proxy)가 Pod를 실행한다.

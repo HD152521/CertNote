@@ -178,6 +178,8 @@ logger -p authpriv.notice "test message"
 - **`logrotate`** periodically cuts (rotates) log files and keeps them, deleting or compressing old ones. It usually runs daily from cron.
 - Configuration is in `/etc/logrotate.conf` (global) and `/etc/logrotate.d/` (per service).
 
+![logrotate shifts logs to higher numbers, compresses and deletes them, and creates a new file](/diagrams/en/linux-master-1-w11-logrotate.svg)
+
 ```bash
 # /etc/logrotate.d/myapp example
 /var/log/myapp/*.log {

@@ -82,14 +82,14 @@ In the operator exam, edge infrastructure usually appears in the form "how do yo
 | Infrastructure | Location | Main services | When operators use it |
 |--------|------|-------------|------------------|
 | **Edge Location** | 600+ PoPs | CloudFront, Route 53, WAF, Shield, Global Accelerator | Caching static and dynamic content, DNS, DDoS defense |
-| **Regional Edge Cache** | 13 | CloudFront second-tier cache, Lambda@Edge | Reducing origin load |
+| **Regional Edge Cache** | 15 | CloudFront second-tier cache, Lambda@Edge | Reducing origin load |
 | **Local Zones** | 30+ cities | EC2, EBS, ECS, RDS (some) | Ultra-low-latency workloads under 10 ms (gaming, VFX, AR/VR) |
 | **Wavelength** | Carrier 5G | EC2, EBS | Direct connection to mobile 5G devices (autonomous driving, industrial IoT) |
 | **Outposts** | Customer DC | EC2, EBS, S3, RDS, EKS | Data sovereignty and hybrid (finance, healthcare, government) |
 
 During the COVID traffic surge of 2020, thanks to the **Open Connect Appliances (OCAs)** installed directly inside ISP networks, Netflix's traffic barely rode the ISP backbone. AWS has a similar concept: **CloudFront edges peer directly with ISP networks** (in Seoul, directly connected to KT, LG U+, and SKB alike). That is why simply turning on CloudFront makes user ↔ origin traffic bypass the ISP backbone. At the same time, origin shield (GA in 2020) funnels all edge cache misses into a single Regional Edge Cache, reducing origin load another step.
 
-CloudFront Functions and Lambda@Edge both run at the edge but in different locations. **CloudFront Functions** run directly at the 600+ edge PoPs and respond with a cold start under 100 μs, but have the constraints of 2 MB memory, 1 ms execution time, and JavaScript ES5 only. **Lambda@Edge** runs at the 13 Regional Edge Caches and can use the full Node.js and Python runtimes, but has cold starts on the order of tens of ms. In SOA-C03, answering "URL rewrite, header manipulation?" → CloudFront Functions and "image resize, token verification?" → Lambda@Edge is almost always right.
+CloudFront Functions and Lambda@Edge both run at the edge but in different locations. **CloudFront Functions** run directly at the 600+ edge PoPs and respond with a cold start under 100 μs, but have the constraints of 2 MB memory, 1 ms execution time, and JavaScript ES5 only. **Lambda@Edge** runs at the 15 Regional Edge Caches and can use the full Node.js and Python runtimes, but has cold starts on the order of tens of ms. In SOA-C03, answering "URL rewrite, header manipulation?" → CloudFront Functions and "image resize, token verification?" → Lambda@Edge is almost always right.
 
 ## The Shared Responsibility Model: Redrawn from the Operator's Viewpoint
 

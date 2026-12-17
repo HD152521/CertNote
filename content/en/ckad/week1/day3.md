@@ -121,6 +121,8 @@ kubectl exec app -c app -- cat /logs/app.log
 | Same configuration | Mount the same ConfigMap in both |
 | See each other's processes | `shareProcessNamespace: true` in the Pod spec |
 
+![Two containers in a Pod sharing over localhost, emptyDir and ConfigMap](/diagrams/en/ckad-w1-container-sharing.svg)
+
 - `volumeMounts.readOnly: true` stops a helper from modifying files it only reads.
 - Resource requests of the app containers and sidecars add up for scheduling. Regular init containers run alone, so only the largest of them (plus any sidecars declared before it) is compared with that sum.
 - Each sidecar needs its own image and command; a sidecar that exits is restarted regardless of the Pod's `restartPolicy`.

@@ -96,6 +96,8 @@ The **Map** state for large-scale parallel processing is also worth knowing.
 
 If Step Functions made the *flow of work* declarative, AppSync makes the *flow of data gathering* declarative. Consider a case where a single mobile screen has to show "user info + recent orders + recommended products." With REST, the client has to call three endpoints separately (over-fetching/under-fetching, multiple round trips) and combine the results. With GraphQL, when the client **declares the shape of the data it needs in a single query**, the server gathers it from multiple data sources and returns exactly that shape.
 
+![With REST the client calls three endpoints and combines the results; AppSync takes one query, and per-field resolvers gather from several data sources and answer in the requested shape.](/diagrams/en/dva-c02-w11-rest-vs-appsync.svg)
+
 ```graphql
 type Query {
   getOrder(orderId: ID!): Order      # → DynamoDB resolver

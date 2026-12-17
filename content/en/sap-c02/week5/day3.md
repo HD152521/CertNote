@@ -70,6 +70,8 @@ Why is restricting S3 bucket access to CloudFront only important? If S3 bucket i
 
 CloudFront Origin Group bundles Primary and Secondary Origins providing automatic failover. Difference from Route 53 Failover is operating layer.
 
+![On a primary 5xx CloudFront retries the same request on the secondary, and the next request starts at the primary again](/diagrams/en/sap-c02-w5-cloudfront-origin-failover.svg)
+
 | Item | CloudFront Origin Failover | Route 53 Failover |
 |-----|-------------------------|-----------------|
 | Operating Location | CDN edge (HTTP response code-based) | DNS layer |
@@ -195,6 +197,8 @@ User → HTTPS → CloudFront Edge
   Origin (ALB) → receive encrypted card_number
            │ only payment service decrypts with private key
 ```
+
+![card_number is encrypted at the CloudFront edge, passes the ALB and app as ciphertext, and only the payment service decrypts it](/diagrams/en/sap-c02-w5-field-level-encryption.svg)
 
 Application targets: maximum 10 specific fields in POST requests.
 Standard: RSA with OAEP (SHA-256).

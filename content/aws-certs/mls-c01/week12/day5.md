@@ -58,7 +58,7 @@
 |------|------|
 | "밀리초 지연, 다중 소비자, 재처리" | Kinesis Data Streams |
 | "운영 최소화하며 S3로 적재" | Kinesis Data Firehose |
-| "스트림에 실시간 SQL 집계" | Kinesis Data Analytics |
+| "스트림에 실시간 SQL 집계" | Managed Service for Apache Flink(Flink SQL) |
 | "카메라·영상 스트림 수집" | Kinesis Video Streams |
 | "온프레미스 DB를 AWS로 이관" | DMS |
 | "대용량 파일 동기화 전송" | DataSync |

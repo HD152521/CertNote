@@ -76,14 +76,7 @@ ECMP의 트래픽 분산은 **플로우 해시(Flow Hash)** 기반이다. 소스
 
 **Accelerated Site-to-Site VPN**은 AWS Global Accelerator의 Anycast IP를 VPN 터널의 AWS 측 엔드포인트로 사용한다. 온프레미스에서 인터넷으로 나가는 트래픽이 가장 가까운 AWS 에지 로케이션에 도달하는 순간 AWS 글로벌 백본으로 진입한다. 이후 AWS 백본을 통해 목적지 리전의 TGW로 전달된다.
 
-```
-[한국 온프레미스] ──인터넷~~ [서울 AWS 엣지] ──AWS 백본── [us-east-1 TGW]
-                  (홉 적음)  (바로 백본 진입)  (안정적 저지연)
-
-일반 VPN:
-[한국 온프레미스] ~~인터넷~~ 수많은 ISP 홉 ~~ [us-east-1 VPN 엔드포인트]
-                  (홉 많고 지연 변동 큼)
-```
+![일반 VPN은 인터넷의 여러 홉을 지나고 Accelerated VPN은 가까운 엣지에서 AWS 백본을 타는 경로 비교](/diagrams/sap-c02-w3-accelerated-vpn-path.svg)
 
 Global Accelerator는 BGP Anycast를 사용한다. AWS는 전 세계 여러 에지 로케이션에서 동일한 두 개의 정적 IPv4 주소를 광고한다. 인터넷 라우터는 BGP의 최단 경로 알고리즘으로 가장 가까운 에지 로케이션을 선택한다. 이는 DNS 기반 라우팅(Route 53)과 달리 TTL 캐시가 없어 즉각적인 경로 변경이 가능하다. Accelerated VPN은 이 메커니즘을 IPsec 터널 엔드포인트에 적용한 것이다.
 

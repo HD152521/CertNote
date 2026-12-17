@@ -69,7 +69,7 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 소프트웨어 온콜도 구조가 같다. Composite Alarm의 가치는 단지 "AND/OR 조합"이라는 기능이 아니라, **개별 알람을 통보에서 분리해 노이즈를 죽이는 설계 패턴**에 있다. 개별 알람 10개가 각각 SNS를 때리면 장애 한 건에 페이지가 10번 온다. 대신 개별 알람은 무음(통보 없음)으로 두고 신호로만 쓰고, Composite Alarm 한 개에 "이것들이 이렇게 조합될 때만 사람을 부른다"를 부울 대수로 정의해 통보를 거기에만 건다. 장애 한 건에 페이지 한 번.
 
-> 이것은 신뢰성 공학의 **신호 대 잡음(signal-to-noise)** 문제이자, 분산 알람을 부울 대수로 합성하는 일이다. 알람 하나하나가 명제 변수이고, Composite Alarm은 그 변수들의 논리식이다 — `(highErrorRate AND highLatency) OR diskFull`처럼. "M out of N" 평가는 각 명제에 시간적 디바운싱(temporal debouncing)을 더하는 것으로, 회로 설계의 스위치 채터링 제거(debounce)와 정확히 같은 발상이다. 또한 Composite Alarm의 **알람 억제(suppression)** 는 "상위 의존성 알람이 울리는 동안 하위 알람을 묻는다"로, 단일 근본 원인이 수십 개 하위 알람을 터뜨리는 "alert storm"을 막는다 — PagerDuty·Opsgenie의 alert correlation/deduplication을 AWS 네이티브로 구현한 것이다.
+> 이것은 신뢰성 공학의 **신호 대 잡음(signal-to-noise)** 문제이자, 분산 알람을 부울 대수로 합성하는 일이다. 알람 하나하나가 명제 변수이고, Composite Alarm은 그 변수들의 논리식이다 — `(highErrorRate AND highLatency) OR diskFull`처럼. "M out of N" 평가는 각 명제에 시간적 디바운싱(temporal debouncing)을 더하는 것으로, 회로 설계의 스위치 채터링 제거(debounce)와 정확히 같은 발상이다. 또한 Composite Alarm의 **액션 억제(actions suppressor)** 는 "억제용 알람(예: 상위 의존성 알람)이 ALARM인 동안 Composite Alarm 자신의 액션을 보류한다"이다. 자식 알람의 액션은 끄지 않으므로, 액션을 Composite Alarm에만 두어야 단일 근본 원인이 수십 개 알림을 터뜨리는 "alert storm"을 막는다 — PagerDuty·Opsgenie의 alert correlation/deduplication을 AWS 네이티브로 구현한 것이다.
 
 ## 비용 통제의 세 손잡이 — 신호별로 조절하는 곳이 다르다
 
@@ -85,11 +85,13 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 마지막 이음새는 CloudWatch를 외부 도구(Datadog, Splunk, Grafana, OpenSearch)와 잇는 방식이다. 여기서 반복되는 안티패턴이 **폴링(polling)** 이다. 외부 도구가 `GetMetricData`/`ListMetrics`를 주기적으로 호출해 메트릭을 끌어오면(pull), 메트릭 수가 많아질수록 API 호출 한도(throttling)에 걸리고 폴링 주기만큼 지연이 누적된다. 메트릭이 수십만 개면 한 번 다 끌어오는 데 분 단위가 걸리고, 그 사이 데이터는 이미 낡는다.
 
-해법은 **푸시(push) 스트리밍** 이다. CloudWatch Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 거의 실시간(수 초 지연) 푸시하고, Firehose가 이를 외부 대상으로 흘린다. 폴링이 사라지므로 API throttling이 근본적으로 없어지고 지연이 분에서 초로 떨어진다. 로그도 같은 구조다 — Subscription Filter가 로그를 실시간으로 Lambda/Kinesis/Firehose로 푸시한다.
+해법은 **푸시(push) 스트리밍** 이다. CloudWatch Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 거의 실시간으로(Firehose 버퍼 설정에 따라 보통 몇 분 이내) 푸시하고, Firehose가 이를 외부 대상으로 흘린다. 폴링이 사라지므로 API throttling이 근본적으로 없어지고 폴링 주기에 묶인 지연이 사라진다. 로그도 같은 구조다 — Subscription Filter가 로그를 실시간으로 Lambda/Kinesis/Firehose로 푸시한다.
+
+![폴링은 외부 도구가 계정마다 GetMetricData 를 호출해 한도와 지연에 걸리고, 스트리밍은 각 계정의 Metric Streams 가 Firehose 를 거쳐 대상으로 거의 실시간 푸시한다.](/diagrams/dop-c02-w10-polling-vs-streams.svg)
 
 > pull 대 push는 모니터링 아키텍처의 근본 대립이다. Prometheus의 pull(스크레이프)은 "타깃 생존 자체가 헬스 신호"라는 장점과 "타깃 폭증 시 스크레이프 부하 폭증"이라는 단점을, push(StatsD, Metric Streams, OTLP)는 "수집기 확장이 쉽지만 침묵한 타깃이 죽은 건지 조용한 건지 구분이 어렵다"는 절충을 가진다. CloudWatch 외부 통합이 pull(GetMetricData)에서 push(Metric Streams)로 진화한 동인이 "대규모에서 pull은 API 한도에 막힌다"는 제약이다.
 
-> 🎯 **시나리오**: 한 기업이 멀티 계정·멀티 리전 환경의 모든 CloudWatch 메트릭을 중앙 관측 계정의 Grafana 대시보드로 모으려 한다. 각 계정에서 cross-account `GetMetricData`로 폴링하자 계정이 늘수록 한도에 걸리고 대시보드가 1~2분 늦게 갱신된다. 해법은 각 소스 계정·리전에서 **Metric Streams → 중앙 Firehose → 중앙 저장소(또는 Grafana 데이터소스)** 로 푸시하는 구조다. 폴링 N개를 스트림 N개로 바꾸면 API 한도가 사라지고 지연이 초 단위로 떨어진다. "멀티 계정 관측 통합 + 폴링 지연/throttling" 조합이 보이면 Metric Streams를 떠올린다.
+> 🎯 **시나리오**: 한 기업이 멀티 계정·멀티 리전 환경의 모든 CloudWatch 메트릭을 중앙 관측 계정의 Grafana 대시보드로 모으려 한다. 각 계정에서 cross-account `GetMetricData`로 폴링하자 계정이 늘수록 한도에 걸리고 대시보드가 1~2분 늦게 갱신된다. 해법은 각 소스 계정·리전에서 **Metric Streams → Firehose → 중앙 저장소(또는 Grafana 데이터소스)** 로 푸시하는 구조다. 폴링 N개를 스트림 N개로 바꾸면 API 한도가 사라지고 거의 실시간으로 들어온다. "멀티 계정 관측 통합 + 폴링 지연/throttling" 조합이 보이면 Metric Streams를 떠올린다.
 
 ---
 
@@ -283,7 +285,7 @@ D) 멀티 리전 메트릭을 단일 리전으로 통합해 cross-region 폴링 
 
 **정답: B**
 
-해설: 폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 지연이 분 단위에서 수 초로 줄며, API throttling이 근본적으로 없어진다. "폴링→푸시 스트리밍" 전환이 핵심이다. 주기 증가(C)는 지연 악화, 메트릭 축소(A)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다.
+해설: 폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 폴링 주기에 묶인 지연 없이 거의 실시간으로 전달되며, API throttling이 근본적으로 없어진다. "폴링→푸시 스트리밍" 전환이 핵심이다. 주기 증가(C)는 지연 악화, 메트릭 축소(A)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다.
 
 ---
 

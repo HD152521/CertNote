@@ -231,7 +231,7 @@ D) 충돌 시 Lambda로 자동 merge한다
 
 ---
 
-**문제 7.** 한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 수초 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?
+**문제 7.** 한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 1분 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?
 
 A) Global Accelerator + NLB
 B) API Gateway Regional 엔드포인트
@@ -239,6 +239,6 @@ C) CloudFront + Lambda@Edge
 D) Route 53 Latency-Based Routing
 
 **정답: A**
-해설: UDP 프로토콜 지원 + 수초 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용.
+해설: UDP 프로토콜 지원 + 1분 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용.
 
 ---

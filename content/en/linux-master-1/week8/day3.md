@@ -32,6 +32,8 @@ If `ping 8.8.8.8` (IP) works but `ping google.com` (domain) fails, the network i
 - `traceroute` shows the **routers (hops) along the way to the destination, in order**.
 - How it works: it **increases the TTL by 1 each time** and draws the path from the "time exceeded" replies each router sends.
 
+![Each TTL increase makes the next router report Time Exceeded, revealing the hops](/diagrams/en/linux-master-1-w8-traceroute-ttl.svg)
+
 ```bash
 traceroute google.com
 traceroute -n 8.8.8.8      # IPs only, no name resolution (faster)

@@ -59,6 +59,8 @@ Now we shift to real-time streams. **Amazon MSK (Managed Streaming for Apache Ka
 - **Consumer Group**: Multiple consumers form a group to split reading partitions and scale throughput horizontally. One partition per group is read by only one consumer.
 - **Offset**: Each consumer's position of "how far we've read." Consumers manage offsets themselves, so replay and rewind are flexible.
 
+![Consumer groups A and B each read three partitions spread across brokers, with one consumer per partition inside a group](/diagrams/en/sap-c02-w9-msk-partitions-consumer-groups.svg)
+
 Kafka's defining trait is **log-based storage**. Messages, once consumed, are not immediately deleted; they remain on disk for a retention period. This lets multiple consumer groups read the same stream independently multiple times (pub/sub + replay), and new consumers can re-read past data from the beginning. This makes Kafka not just a message queue but the "source of truth of events."
 
 > 💡 **Related Theory**: Kafka's design philosophy centers on Jay Kreps' **"The Log"** concept — if all system state changes are expressed as an ordered immutable log (append-only log), replaying that log can restore any point-in-time state and synchronize multiple systems. This shares roots with database WAL (Write-Ahead Log), event sourcing, and CDC (Change Data Capture). From CAP theorem perspective, Kafka balances consistency and availability through partition order and replication (tunable with acks, ISR). This "immutable log + offset replay" model is the common foundation of streaming architectures (including Day 42's Zero-ETL CDC).

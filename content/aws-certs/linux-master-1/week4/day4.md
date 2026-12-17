@@ -130,6 +130,8 @@ ACL의 **mask**가 까다로운 포인트다. mask는 "named user/group(이름�
 
 ACL이 있어도 표준 owner/group/other 권한은 그대로 존재하며, 접근 판정 순서가 있다. ① 사용자가 소유자면 owner 권한 적용 → ② named user ACL에 있으면 그 항목 적용 → ③ 소유 그룹이거나 named group ACL에 있으면 그 중 적용(mask로 제한) → ④ 아무에도 안 맞으면 other 적용. "ACL을 줬는데 권한이 안 먹는다" 류 문제는 대개 mask가 깎고 있거나, 소유자라서 owner 권한이 먼저 적용되는 경우다.
 
+![ACL 접근 판정 순서: 소유자, named user, 소유 그룹·named group, other 순서이며 named 항목과 그룹 권한은 mask 로 제한된다](/diagrams/linux-master-1-w4-acl-order.svg)
+
 한 회사의 감사팀(audit 그룹)이 특정 로그 디렉터리를 "읽기만" 할 수 있어야 했다. 그런데 그 디렉터리는 이미 ops 그룹 소유였고 표준 권한의 group 칸은 ops가 차지하고 있었다. 두 번째 그룹을 표준 권한으로는 넣을 수 없어, `setfacl -m g:audit:rX -R /var/log/app`으로 audit 그룹에 읽기+디렉터리진입 ACL을 추가했다. 표준 권한 모델로는 불가능했던 "두 그룹에 서로 다른 권한"을 ACL이 해결한 전형적 사례다. (`X` 대문자는 Day 3에서 본 대로 디렉터리/실행파일에만 x 부여.)
 
 ```bash

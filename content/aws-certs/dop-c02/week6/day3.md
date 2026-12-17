@@ -388,7 +388,9 @@ EKS에서 Blue/Green과 유사한 배포를 구현하려면 세 가지 방법이
 
 일반적인 GitOps 흐름에서 이미지 태그 업데이트는 수동 단계가 포함된다. CI가 이미지를 ECR에 푸시한 후, 누군가(또는 CI의 다른 단계)가 manifests 저장소의 YAML을 업데이트하고 커밋해야 한다. ArgoCD Image Updater는 이 단계를 자동화한다.
 
-Image Updater는 `ImageUpdatePolicy` CRD를 통해 ArgoCD Application에 연결된다. ECR, Docker Hub, GitHub Container Registry 등을 주기적으로 폴링하여 새 이미지 태그를 감지한다. 감지 방식은 여러 가지다 — 최신 semver, 특정 regex 패턴, 특정 prefix 등. 새 태그를 감지하면 Git 저장소에 직접 commit을 생성하거나, ArgoCD Application의 parameter를 업데이트한다. ArgoCD가 이 변경을 감지하고 sync를 수행한다.
+Image Updater v1.0부터는 `ImageUpdater` CR로 대상 Application과 이미지를 지정한다(아래 예시의 어노테이션 방식은 v0.x의 설정이다). ECR, Docker Hub, GitHub Container Registry 등을 주기적으로 폴링하여 새 이미지 태그를 감지한다. 감지 방식은 여러 가지다 — 최신 semver, 특정 regex 패턴, 특정 prefix 등. 새 태그를 감지하면 Git 저장소에 직접 commit을 생성하거나, ArgoCD Application의 parameter를 업데이트한다. ArgoCD가 이 변경을 감지하고 sync를 수행한다.
+
+![커밋이 CodeBuild 를 거쳐 ECR 에 푸시되면 Image Updater 가 ECR 을 폴링해 manifests 저장소에 커밋하고, Argo CD 가 그 변경을 sync 해 Pod 를 갱신한다.](/diagrams/dop-c02-w6-image-updater-loop.svg)
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1

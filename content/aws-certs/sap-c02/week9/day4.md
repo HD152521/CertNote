@@ -59,6 +59,8 @@ Lake Formation이 "누가 무엇을 볼 수 있나(권한)"라면, **DataZone**�
 - **Consumer Group**: 여러 소비자가 그룹을 이뤄 파티션을 나눠 읽어 처리량을 수평 확장한다. 그룹 내 한 파티션은 한 소비자만 읽는다.
 - **Offset**: 각 소비자가 "어디까지 읽었는지"의 위치. 소비자가 직접 커밋·관리하므로, 재처리·되감기가 자유롭다.
 
+![브로커에 분산된 파티션 3개를 컨슈머 그룹 A와 B가 각자 읽고, 그룹 안에서는 파티션마다 소비자가 하나인 구조](/diagrams/sap-c02-w9-msk-partitions-consumer-groups.svg)
+
 Kafka의 결정적 특성은 **로그 기반 저장**이다. 메시지를 소비해도 즉시 삭제하지 않고 보존 기간(retention) 동안 디스크에 남긴다. 그래서 여러 소비자 그룹이 같은 스트림을 독립적으로 여러 번 읽을 수 있고(pub/sub + replay), 새 소비자가 과거 데이터를 처음부터 다시 읽을 수도 있다. 이것이 Kafka를 단순 메시지 큐가 아니라 "이벤트의 진실의 원천(source of truth)"으로 만든다.
 
 Kafka의 설계 철학은 Jay Kreps가 정리한 **"The Log"** 개념이다 — 모든 시스템 상태 변화를 순서 있는 불변 로그(append-only log)로 표현하면, 그 로그를 재생(replay)해 어떤 시점의 상태도 복원하고 여러 시스템을 동기화할 수 있다는 것이다. 이는 데이터베이스의 WAL(Write-Ahead Log), 이벤트 소싱(event sourcing), CDC(Change Data Capture)와 같은 뿌리를 가진다. CAP 정리 관점에서 Kafka는 파티션 내 순서·복제를 통해 일관성과 가용성의 균형을 튜닝(acks 설정, ISR)할 수 있게 설계됐다. 이 "불변 로그 + 오프셋 재생" 모델이 스트리밍 아키텍처(Day 42의 Zero-ETL CDC 포함)의 공통 기반이다.

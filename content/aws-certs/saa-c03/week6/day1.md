@@ -145,20 +145,7 @@ Lambda 함수는 기본적으로 AWS가 관리하는 VPC 외부에서 실행된�
 
 Lambda를 고객 VPC에 연결하면(VPC Configuration), Lambda 실행 환경에 ENI(Elastic Network Interface)가 할당되고 지정된 서브넷의 프라이빗 IP를 갖는다. 이제 VPC 안의 리소스에 접근할 수 있다. 그러나 이 상태에서 인터넷 접근은 서브넷의 라우팅 규칙을 따른다.
 
-```
-[기본 Lambda (VPC 외부 — AWS Managed VPC)]
-Lambda → 인터넷 O (직접)
-Lambda → 고객 VPC 내 RDS X
-
-[Lambda + VPC 연결 (프라이빗 서브넷)]
-Lambda → RDS O (같은 VPC, 프라이빗 통신)
-Lambda → 인터넷 X (프라이빗 서브넷에 IGW 없음)
-
-[Lambda + VPC 연결 + NAT Gateway]
-Lambda (프라이빗 서브넷)
-    → NAT GW (퍼블릭 서브넷) → IGW → 인터넷 O
-    → RDS O (VPC 내부 직접)
-```
+![VPC 밖 Lambda 는 인터넷만, 프라이빗 서브넷 연결은 RDS 만, NAT Gateway 를 더하면 둘 다 닿는 세 배치 비교](/diagrams/saa-c03-w6-lambda-network.svg)
 
 중요한 함정: Lambda를 퍼블릭 서브넷에 배치해도 ENI는 퍼블릭 IP를 받지 않는다. Lambda ENI는 항상 프라이빗 IP만 가진다. 퍼블릭 서브넷 + IGW 라우팅이 있어도 Lambda는 인터넷으로 나갈 수 없다. 반드시 NAT Gateway를 거쳐야 한다.
 

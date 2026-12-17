@@ -135,7 +135,7 @@ Pattern 5: Full CI/CD
 | "Automatically detect PII in S3" | **Macie** |
 | "Bulk operation on 100 million objects" | S3 Batch Operations |
 | "Clean up old S3 objects" | Lifecycle Policy |
-| "CRR + KMS" | **Multi-Region Key** |
+| "Decrypt in another Region with the same key (client-side encryption)" | **Multi-Region Key** |
 | "One original, various views" | **S3 Object Lambda** |
 | "Different permissions for multiple teams" | **S3 Access Points** |
 

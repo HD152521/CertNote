@@ -211,6 +211,8 @@ Variables such as `<aws.events.rule-name>` and `<aws.events.event.json>` are pre
 
 First decide **where** it stopped. CloudWatch metrics in the `AWS/Events` namespace separate the cases.
 
+![EventBridge metrics to check at each stage: pattern match, target invocation, retry and DLQ](/diagrams/en/soa-c02-w4-eventbridge-rule-troubleshooting.svg)
+
 | Symptom | What it means | Check |
 |------|------|------|
 | No `MatchedEvents` | The pattern matched nothing | Trail logging, Region, exact ARNs and field names; test with the console Sandbox or `aws events test-event-pattern` |

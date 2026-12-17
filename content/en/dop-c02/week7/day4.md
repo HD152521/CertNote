@@ -344,6 +344,10 @@ Key features:
 
 A representative Step Functions scenario on the DOP exam.
 
+![State machine that deploys, waits and checks alarms in us-east-1 then eu-west-1, and on an eu-west-1 alarm redeploys the previous revision to eu-west-1 then us-east-1](/diagrams/en/dop-c02-w7-multiregion-rollback.svg)
+
+There is a reason the rollback states call `createDeployment` rather than `stopDeployment`. `StopDeployment` can only stop a deployment that is **still in progress**, and after a 30-minute wait the deployment may already be complete (`DeploymentAlreadyCompletedException`). A CodeDeploy rollback redeploys the previous revision as a **new deployment**, so the execution input also carries `previousRevision`.
+
 ```json
 {
   "Comment": "Multi-region progressive deployment with auto-rollback",
@@ -391,7 +395,8 @@ A representative Step Functions scenario on the DOP exam.
       "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
         "ApplicationName": "MyApp",
-        "DeploymentGroupName": "euw1-prod"
+        "DeploymentGroupName": "euw1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.revision"}
       },
       "ResultPath": "$.euw1Deploy",
       "Next": "WaitEUW1"
@@ -416,20 +421,24 @@ A representative Step Functions scenario on the DOP exam.
     },
     "RollbackEUW1": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::aws-sdk:codedeploy:stopDeployment",
+      "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
-        "DeploymentId.$": "$.euw1Deploy.DeploymentId",
-        "AutoRollbackEnabled": true
+        "ApplicationName": "MyApp",
+        "DeploymentGroupName": "euw1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.previousRevision"}
       },
+      "ResultPath": "$.euw1Rollback",
       "Next": "RollbackUSE1"
     },
     "RollbackUSE1": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::aws-sdk:codedeploy:stopDeployment",
+      "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
-        "DeploymentId.$": "$.use1Deploy.DeploymentId",
-        "AutoRollbackEnabled": true
+        "ApplicationName": "MyApp",
+        "DeploymentGroupName": "use1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.previousRevision"}
       },
+      "ResultPath": "$.use1Rollback",
       "Next": "FailureEnd"
     },
     "Success": {"Type": "Succeed"},
@@ -440,7 +449,7 @@ A representative Step Functions scenario on the DOP exam.
 
 The value of this structure is that every branch, wait, and rollback is **explicitly expressed in a single JSON**. Writing the same logic in Lambda would need 200+ lines for a DynamoDB state table + step tracking + error handling + guaranteed rollback ordering, and debugging would be nearly impossible.
 
-> 🎯 **Scenario**: "Deploy in the order us-east-1 → eu-west-1 → ap-northeast-2, monitor 30 minutes in each Region, and if an alarm fires, roll back all Regions deployed so far in reverse order." The answer is the structure above + the AP Region added. The components are (1) the Wait + Choice pattern, (2) accumulating each Region's deploymentId with ResultPath, and (3) triggering the reverse-order rollback with Catch. Similar scenarios can appear on the exam.
+> 🎯 **Scenario**: "Deploy in the order us-east-1 → eu-west-1 → ap-northeast-2, monitor 30 minutes in each Region, and if an alarm fires, roll back all Regions deployed so far in reverse order." The answer is the structure above + the AP Region added. The components are (1) the Wait + Choice pattern, (2) keeping the previous revision in the execution input and accumulating each Region's deployment result with ResultPath, and (3) triggering the reverse-order rollback with Catch. Similar scenarios can appear on the exam.
 
 ## CDK + Step Functions: Type-Safe Workflows
 
@@ -479,12 +488,14 @@ const checkUSE1 = new tasks.LambdaInvoke(this, 'CheckUSE1Alarm', {
 
 const rollbackUSE1 = new tasks.CallAwsService(this, 'RollbackUSE1', {
   service: 'codedeploy',
-  action: 'stopDeployment',
+  action: 'createDeployment',
   parameters: {
-    DeploymentId: sfn.JsonPath.stringAt('$.use1Deploy.DeploymentId'),
-    AutoRollbackEnabled: true,
+    ApplicationName: 'MyApp',
+    DeploymentGroupName: 'use1-prod',
+    Revision: sfn.JsonPath.objectAt('$.previousRevision'),
   },
   iamResources: ['*'],
+  iamAction: 'codedeploy:CreateDeployment',
 });
 
 const decision = new sfn.Choice(this, 'USE1Decision')
@@ -637,7 +648,7 @@ C) Use Map
 D) Use Parallel
 
 **Answer: B**
-Explanation: Multi-Region sequential deployment with reverse-order rollback is a classic Step Functions pattern. Accumulate the deploymentId with something like `ResultPath: $.use1Deploy` on each DeployTask, and in Choice branch to the Rollback chain when an alarm fires. Rollback is a reverse-order chain (`Next: RollbackUSE1`). Parallel (D) runs concurrently, so sequencing isn't guaranteed; Map (C) is for repeating the same work and is unsuitable; Retry (A) retries a single task. It is one of the SF patterns that appears most often on the exam.
+Explanation: Multi-Region sequential deployment with reverse-order rollback is a classic Step Functions pattern. Accumulate the deployment result with something like `ResultPath: $.use1Deploy` on each DeployTask, and in Choice branch to the Rollback chain when an alarm fires. Rollback is a reverse-order chain (`Next: RollbackUSE1`). Parallel (D) runs concurrently, so sequencing isn't guaranteed; Map (C) is for repeating the same work and is unsuitable; Retry (A) retries a single task. It is one of the SF patterns that appears most often on the exam. The rollback itself redeploys the previous revision.
 
 ---
 

@@ -226,6 +226,8 @@ aws iam simulate-principal-policy \
 
 **Definition**: Amazon Verified Permissions is a scalable, fine-grained permissions management and authorization service for custom applications you build. It externalizes authorization and centralizes policy management. Permissions are expressed in the open source policy language **Cedar**, and the application calls an authorization API to get an allow or deny decision for whether a principal may perform an action on a resource. It is a service newly added by the official comparison page and should be read together with Task 2.1, "design application authentication and authorization solutions (for example, Amazon Cognito user pools, OAuth 2.0)".
 
+![The user authenticates with Cognito, the application calls the authorization API, and Cedar policies in the tenant store return allow or deny](/diagrams/en/sap-c02-w1-verified-permissions-flow.svg)
+
 **Key concepts**
 - **Policy store**: a container for policies and templates. Each store has a schema used to validate policies. In a multi-tenant application you can keep a separate store per tenant to isolate policies
 - **RBAC**: Cedar supports role-based decisions through principal groups. **ABAC**: policy conditions that reference attributes of the principal or resource support attribute-based decisions. Both can be combined in one policy

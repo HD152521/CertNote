@@ -68,18 +68,7 @@ Secrets Manager 회전의 핵심을 이해하려면 라벨(staging label) 세 �
 
 **Multi User(Alternating Users) 회전**은 이 빈틈을 원천 제거한다. 발상은 단순하면서도 우아하다. DB에 동등한 권한의 사용자를 둘(`alpha`, `beta`) 만들어두고, 회전할 때마다 **현재 사용 중이지 않은 쪽의 비밀번호를 바꾼 뒤 그쪽으로 전환**한다.
 
-```
-Alternating Users 회전
-==================================================
-현재 AWSCURRENT = alpha (앱이 alpha로 접속 중)
-회전 발생:
-  1. beta(현재 미사용)의 비밀번호를 새로 변경 + AWSPENDING에 beta 자격
-  2. beta로 테스트 접속
-  3. finishSecret → AWSCURRENT = beta
-  → alpha는 여전히 옛 비밀번호로 유효 (건드리지 않음)
-다음 회전:
-  → 이번엔 alpha를 바꾸고 alpha로 전환
-```
+![단일 사용자 회전은 setSecret 부터 finishSecret 까지 DB 비밀번호와 AWSCURRENT 가 어긋나지만, 교대 사용자 회전은 alpha 를 그대로 둔 채 beta 를 바꾸고 마지막에 AWSCURRENT 를 beta 로 옮긴다.](/diagrams/dop-c02-w9-single-vs-alternating.svg)
 
 핵심은 **현재 트래픽이 쓰는 사용자(alpha)의 비밀번호를 절대 건드리지 않는다**는 것이다. 회전 내내 alpha로 접속 중인 모든 연결은 멀쩡하고, 새 연결이 점진적으로 beta로 옮겨간다. 진정한 zero-downtime이다. 대가는 DB에 사용자를 둘 운영하고 권한을 동기화해야 하는 약간의 복잡성이다.
 

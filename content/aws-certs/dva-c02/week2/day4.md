@@ -14,6 +14,8 @@
 
 **GWLB(Gateway Load Balancer)**, 2020년 출시. **L3 GENEVE 프로토콜** 기반으로 보안 어플라이언스(방화벽, IDS, DPI)를 투명하게 traffic path에 삽입한다. VPC traffic을 third-party Palo Alto/Fortinet 어플라이언스로 inspection한 뒤 원래 경로로 돌려보낸다. 키워드는 "투명한 보안 어플라이언스 inserting".
 
+![ALB 는 HTTP 내용을 읽어 라우팅하고 클라이언트 IP 를 X-Forwarded-For 로 넘기며, NLB 는 원본 IP 를 그대로 전달하고, GWLB 는 어플라이언스를 거친 트래픽을 원래 경로로 돌려보낸다.](/diagrams/dva-c02-w2-alb-nlb-gwlb-paths.svg)
+
 | 차원 | ALB | NLB | GWLB |
 |------|-----|-----|------|
 | OSI layer | L7 | L4 | L3 (GENEVE) |

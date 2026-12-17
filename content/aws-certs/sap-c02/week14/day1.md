@@ -88,13 +88,13 @@ DR의 마지막 퍼즐은 "장애를 감지하고 트래픽을 DR로 돌리는" 
 - **Weighted Routing**: 가중치로 트래픽 분배(점진적 전환·카나리).
 - **Geolocation**: 사용자 위치 기반(데이터 주권 요구 시).
 
-> ⚠️ **함정**: DNS Failover에는 **TTL 지연**이라는 숨은 함정이 있다. Route 53가 레코드를 바꿔도 클라이언트·중간 리졸버가 이전 IP를 TTL 동안 캐싱하면 즉시 전환되지 않는다. RTO를 초 단위로 요구한다면 DNS Failover만으로는 부족하고, **Global Accelerator**(애니캐스트 IP·고정 엔드포인트로 DNS 캐싱 우회) 또는 Active-Active 구성이 필요하다. 시험에서 "RTO 0~수 초 + DNS 캐싱 우회"가 보이면 Global Accelerator, "RTO 수 분 허용"이면 Route 53 Failover로 갈린다.
+> ⚠️ **함정**: DNS Failover에는 **TTL 지연**이라는 숨은 함정이 있다. Route 53가 레코드를 바꿔도 클라이언트·중간 리졸버가 이전 IP를 TTL 동안 캐싱하면 즉시 전환되지 않는다. RTO를 1분 안팎으로 요구한다면 DNS Failover만으로는 부족하고, **Global Accelerator**(애니캐스트 IP·고정 엔드포인트로 DNS 캐싱 우회) 또는 Active-Active 구성이 필요하다. 시험에서 "RTO 1분 이내 + DNS 캐싱 우회"가 보이면 Global Accelerator, "RTO 수 분 허용"이면 Route 53 Failover로 갈린다.
 
 ## 정리
 
 DR은 **비즈니스가 RTO/RPO를 정의 → 4전략 중 비용 최저로 충족하는 것을 선택 → Route 53·복제로 구현**하는 워크플로다. 4전략(Backup & Restore·Pilot Light·Warm Standby·Multi-Site)은 "DR 리전에 평소 얼마나 켜두느냐"의 스펙트럼이며, capacity와 RTO는 반비례·비용은 비례한다. RPO는 동기(AZ 간·RPO 0)·비동기(리전 간·RPO>0) 복제가 결정하고, 이는 빛의 속도라는 물리 한계와 CAP/PACELC 트레이드오프에 뿌리를 둔다.
 
-SAP 시험 매핑: (1) "RTO 24시간·비용 최소" → **Backup & Restore**, (2) "DB만 항시 복제·앱은 정지" → **Pilot Light**, (3) "축소 스택 상시·수 분 RTO" → **Warm Standby**, (4) "99.99% SLA·양 리전 트래픽" → **Multi-Site Active-Active**, (5) "RPO 0 + 양 리전 쓰기" → **DDB Global Tables**, (6) "글로벌 SQL·RPO 1초" → **Aurora Global**, (7) "DR 트래픽 자동 전환" → **Route 53 Failover + Health Check**, (8) "RTO 초 단위·DNS 캐싱 우회" → **Global Accelerator**. 다음 day는 이 DR을 떠받치는 백업 인프라(AWS Backup·Vault Lock·Cross-Region Copy)를 도구 레벨까지 파고든다.
+SAP 시험 매핑: (1) "RTO 24시간·비용 최소" → **Backup & Restore**, (2) "DB만 항시 복제·앱은 정지" → **Pilot Light**, (3) "축소 스택 상시·수 분 RTO" → **Warm Standby**, (4) "99.99% SLA·양 리전 트래픽" → **Multi-Site Active-Active**, (5) "RPO 0 + 양 리전 쓰기" → **DDB Global Tables**, (6) "글로벌 SQL·RPO 1초" → **Aurora Global**, (7) "DR 트래픽 자동 전환" → **Route 53 Failover + Health Check**, (8) "RTO 1분 이내·DNS 캐싱 우회" → **Global Accelerator**. 다음 day는 이 DR을 떠받치는 백업 인프라(AWS Backup·Vault Lock·Cross-Region Copy)를 도구 레벨까지 파고든다.
 
 ---
 
@@ -164,7 +164,7 @@ D) Multi-Site Active-Active + DynamoDB Global Tables
 
 ---
 
-**문제 5.** 한 회사가 Route 53 Failover Routing으로 DR 전환을 구성했으나, 실제 장애 시 일부 사용자가 수 분간 여전히 죽은 primary로 접속했다. 원인과 RTO를 초 단위로 줄이는 해법으로 가장 정확한 것은?
+**문제 5.** 한 회사가 Route 53 Failover Routing으로 DR 전환을 구성했으나, 실제 장애 시 일부 사용자가 수 분간 여전히 죽은 primary로 접속했다. 원인과 RTO를 1분 안팎으로 줄이는 해법으로 가장 정확한 것은?
 
 A) Health Check 간격을 늘린다
 
@@ -176,7 +176,7 @@ D) Secondary 레코드를 삭제한다
 
 **정답: C**
 
-해설: Route 53가 레코드를 Secondary로 바꿔도 클라이언트·중간 DNS 리졸버가 이전 IP를 TTL 동안 캐싱하면 그 시간만큼 전환이 지연된다 — 이것이 DNS 기반 Failover의 본질적 한계다. RTO를 초 단위로 요구하면 Global Accelerator의 애니캐스트 고정 IP를 쓰면 된다. 클라이언트는 항상 같은 IP를 보고, AWS 네트워크 내부에서 엔드포인트를 즉시 전환하므로 DNS 캐싱 영향을 받지 않는다. A는 오히려 감지를 느리게 하고, D·B는 무관하다. 함정: "DNS 캐싱으로 인한 전환 지연 + 초 단위 RTO"는 Global Accelerator의 시그널이다.
+해설: Route 53가 레코드를 Secondary로 바꿔도 클라이언트·중간 DNS 리졸버가 이전 IP를 TTL 동안 캐싱하면 그 시간만큼 전환이 지연된다 — 이것이 DNS 기반 Failover의 본질적 한계다. RTO를 1분 안팎으로 요구하면 Global Accelerator의 애니캐스트 고정 IP를 쓰면 된다. 클라이언트는 항상 같은 IP를 보고, AWS 네트워크 내부에서 보통 1분 안에 엔드포인트를 전환하므로 DNS 캐싱 영향을 받지 않는다. A는 오히려 감지를 느리게 하고, D·B는 무관하다. 함정: "DNS 캐싱으로 인한 전환 지연 + 1분 안팎의 RTO"는 Global Accelerator의 시그널이다.
 
 ---
 

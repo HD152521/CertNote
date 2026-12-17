@@ -82,11 +82,7 @@ def handler(event, context):
 
 The most subtle behavior in Custom Resource is PhysicalResourceId meaning. CFN manages LogicalResourceId (name in template) and PhysicalResourceId (ID in external system) separately, but **when Lambda returns PhysicalResourceId changed during Update, CFN interprets that as "resource replacement."**
 
-```
-Create call   → Lambda returns PhysicalResourceId = "slack-CH001" → CFN records
-Update call   → Lambda returns same "slack-CH001"              → Normal Update
-Update call   → Lambda returns different "slack-CH002"         → CFN auto-calls Delete on previous "slack-CH001"
-```
+![CloudFormation records the ID returned on Create; the same ID on Update is a normal update, while a different ID means replacement and CloudFormation calls Delete with the old ID.](/diagrams/en/dop-c02-w8-physical-resource-id.svg)
 
 This is intentional design. **When the key to the same external resource changes, the resource itself replaced**, like RDS DBInstanceIdentifier change triggering replacement. Ignoring this causes accidents — unintended resource deletion via Custom Resource logic errors.
 

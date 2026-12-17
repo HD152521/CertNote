@@ -42,23 +42,27 @@ Interesting: **Blue-Green isn't always safer**. Workloads with local disk cache,
 EC2/On-Premises lifecycle's 13 hooks aren't mere list—they're **state machine**. Each stage must complete before next; failure at any triggers deployment halt and rollback.
 
 ```
-[1] ApplicationStop          ← Stop current version (graceful shutdown)
-[2] DownloadBundle           ← AWS automatic (Agent S3 fetch revision)
-[3] BeforeInstall            ← Pre-install (backup, DB migration dry-run)
-[4] Install                  ← AWS automatic (file copy)
-[5] AfterInstall             ← Post-install (permissions, symlinks, config substitution)
-[6] ApplicationStart         ← Start new version (systemctl start app)
-[7] ValidateService          ← Instance self-validation (port listen check)
-─── Only when a load balancer is attached (both In-place and Blue/Green) ───
-[8]  BeforeBlockTraffic      ← Before the instance's traffic is blocked
-[9]  BlockTraffic            ← AWS automatic (Target Group deregister)
-[10] AfterBlockTraffic       ← After blockage (drain confirmation)
+─── Only with a load balancer attached (both In-place and Blue/Green) ───
+[1]  BeforeBlockTraffic      ← Before the instance's traffic is blocked
+[2]  BlockTraffic            ← AWS automatic (Target Group deregister)
+[3]  AfterBlockTraffic       ← After blockage (drain confirmation)
+─── Replacing the application ───
+[4]  ApplicationStop         ← Stop the current version (graceful shutdown)
+[5]  DownloadBundle          ← AWS automatic (Agent pulls revision from S3)
+[6]  BeforeInstall           ← Before install (backup, DB migration dry-run, etc.)
+[7]  Install                 ← AWS automatic (file copy)
+[8]  AfterInstall            ← After install (permissions, symlinks, config substitution)
+[9]  ApplicationStart        ← Start the new version (systemctl start app)
+[10] ValidateService         ← The new instance checks itself (port listening, etc.)
+─── Only with a load balancer attached ───
 [11] BeforeAllowTraffic      ← Before the instance's traffic is enabled (warm-up)
 [12] AllowTraffic            ← AWS automatic (Target Group register)
 [13] AfterAllowTraffic       ← After enable (smoke test)
 ```
 
 > The six Block/AllowTraffic hooks are not "Blue/Green only." **An in-place deployment goes through the same six steps whenever its deployment group has a load balancer (ELB/ALB/NLB) attached** — the instance is deregistered from the target group before deployment and re-registered after. Only an in-place deployment with no load balancer skips these six steps and ends at step 7.
+
+![The 13 hooks of an in-place deployment with a load balancer: block traffic, then stop, install and verify, then allow traffic](/diagrams/en/soa-c02-w7-appspec-hook-order.svg)
 
 Order fascinates because **BeforeInstall and AfterInstall split**. Could merge into single stage but didn't—"pre-copy tasks" and "post-copy tasks" fundamentally differ. BeforeInstall typically backs up existing directories (`/var/www/html`) or installs system packages the new version needs (`yum install nginx`). AfterInstall grants permissions on copied files (`chown -R nginx:nginx`) and substitutes environment-specific configs (`sed -i 's/PLACEHOLDER/prod-value/'`).
 
@@ -68,7 +72,7 @@ ValidateService and AfterAllowTraffic embody similar split. **ValidateService ch
 
 ## DownloadBundle and Install Remain "AWS Automatic"
 
-Of 13 hooks, 5 users can't touch: DownloadBundle, Install, BlockTraffic, AllowTraffic, plus lifecycle transitions outside hooks. Why not expose them?
+Of the 13 hooks, users cannot script 4: DownloadBundle, Install, BlockTraffic and AllowTraffic. Why not expose them?
 
 Answer: **idempotency and atomicity guarantee**. DownloadBundle extracts S3 zip to staging directory; user involvement breaks the invariant "files live here." All downstream scripts assume staging path—broken invariant collapses entire model. Install copies staging → destination with AWS-standardized permission/owner/symlink handling, ensuring consistent OS/filesystem operation.
 
@@ -125,6 +129,8 @@ Deployment flow:
   ⑤ AfterAllowTraffic hook: validate with production traffic
   ⑥ After wait: TargetGroup-Blue Task Set terminates
 ```
+
+![ALB listeners 80 and 8080 point to blue and green before the switch; after validation the production listener moves to green, with hook positions](/diagrams/en/soa-c02-w7-ecs-bluegreen-listeners.svg)
 
 ECS Blue-Green's power: **AfterAllowTestTraffic hook**. Before production traffic, send synthetic test traffic on separate port. Ops pre-built smoke test suite runs auto—regression caught before user exposure. EC2 Blue-Green has BeforeAllowTraffic, but ECS separates listener further, clarifying test traffic isolation.
 
@@ -194,7 +200,7 @@ D) AfterInstall
 
 **Answer: D**
 
-**Explanation:** 13-stage order: ApplicationStop → DownloadBundle(auto) → BeforeInstall → Install(auto) → AfterInstall → ApplicationStart → ValidateService. Post-copy exactly AfterInstall. BeforeInstall happens "pre-copy" (backup, install system packages). Separation: "pre-file tasks" vs "post-file tasks" fundamentally differ—permission-setting requires files present.
+**Explanation:** The install-phase order is ApplicationStop → DownloadBundle(auto) → BeforeInstall → Install(auto) → AfterInstall → ApplicationStart → ValidateService. Post-copy exactly AfterInstall. BeforeInstall happens "pre-copy" (backup, install system packages). Separation: "pre-file tasks" vs "post-file tasks" fundamentally differ—permission-setting requires files present.
 
 ---
 

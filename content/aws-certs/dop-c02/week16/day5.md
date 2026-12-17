@@ -70,7 +70,7 @@ Professional 시험의 보기는 4개 중 2개가 "명백히 틀림"이라 빠�
 | 17 | 온프레 패치 = EC2 | SSM Hybrid Activation + Patch Manager |
 | 18 | RTO 1분/RPO 1초 SQL | Aurora Global Database |
 | 19 | Active-Active 키-값 | DynamoDB Global Tables(LWW) |
-| 20 | 고정 IP + 1초 페일오버 | Global Accelerator |
+| 20 | 고정 IP + 1분 이내 페일오버 | Global Accelerator |
 | 21 | 복원력 사전 검증 | FIS(카오스) |
 | 22 | 멀티 계정 관찰성 | CloudWatch OAM(Sink/Link) |
 | 23 | Lambda 고카디널리티 메트릭 | EMF |
@@ -120,7 +120,7 @@ D) Audit 계정 Delegated Admin + Org Auto-Enable / Config Rule + SSM Automation
 
 ---
 
-**문제 3.** 결제 DB는 RTO 1분·RPO 수 초가 필요하고, 세션 저장소(키-값)는 두 리전 동시 쓰기가 필요하며, 파트너가 목적지 IP를 방화벽에 화이트리스트해 IP를 바꿀 수 없는데 1초 페일오버를 원한다. 또 페일오버 절차가 주 리전 장애에 의존하면 안 된다. 가장 적절한 조합은?
+**문제 3.** 결제 DB는 RTO 1분·RPO 수 초가 필요하고, 세션 저장소(키-값)는 두 리전 동시 쓰기가 필요하며, 파트너가 목적지 IP를 방화벽에 화이트리스트해 IP를 바꿀 수 없는데 1분 이내 페일오버를 원한다. 또 페일오버 절차가 주 리전 장애에 의존하면 안 된다. 가장 적절한 조합은?
 
 A) RDS Read Replica + ElastiCache + CloudFront
 
@@ -132,7 +132,7 @@ D) Aurora Global + DynamoDB Global Tables + Route 53(TTL 0)
 
 **정답: C**
 
-해설: RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1초 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(B)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (A)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1초·고정 IP를 보장 못 한다.
+해설: RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1분 이내 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(B)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (A)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1분 이내 전환·고정 IP를 보장 못 한다.
 
 ---
 

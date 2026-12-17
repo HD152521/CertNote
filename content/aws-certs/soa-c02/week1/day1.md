@@ -82,14 +82,14 @@ aws ec2 describe-availability-zones --region ap-northeast-2 \
 | 인프라 | 위치 | 주요 서비스 | 운영자 사용 시점 |
 |--------|------|-------------|------------------|
 | **Edge Location** | 600+ PoP | CloudFront, Route 53, WAF, Shield, Global Accelerator | 정적·동적 콘텐츠 캐싱, DNS, DDoS 방어 |
-| **Regional Edge Cache** | 13개 | CloudFront 2차 캐시, Lambda@Edge | 오리진 부하 감소 |
+| **Regional Edge Cache** | 15개 | CloudFront 2차 캐시, Lambda@Edge | 오리진 부하 감소 |
 | **Local Zones** | 30+ 도시 | EC2, EBS, ECS, RDS(일부) | 10ms 미만 초저지연 워크로드(게임, VFX, AR/VR) |
 | **Wavelength** | 통신사 5G | EC2, EBS | 모바일 5G 단말 직결(자율주행, 산업 IoT) |
 | **Outposts** | 고객 DC | EC2, EBS, S3, RDS, EKS | 데이터 주권·하이브리드(금융, 의료, 정부) |
 
 2020년 코로나로 인한 트래픽 폭증 당시, Netflix는 ISP 망 안에 직접 설치된 **Open Connect Appliance(OCA)** 덕분에 트래픽이 ISP backbone을 거의 타지 않았다. AWS도 비슷한 개념으로 **CloudFront 엣지가 ISP 망과 직접 peering**한다(서울에는 KT, LG U+, SKB 모두 직결). 운영자가 CloudFront를 켜는 것만으로 사용자 ↔ origin 트래픽이 ISP backbone을 우회하게 되는 이유다. 동시에 origin shield(2020년 GA)는 모든 엣지 캐시 미스를 단일 Regional Edge Cache로 집결시켜 origin 부하를 또 한 단계 줄인다.
 
-CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위치가 다르다. **CloudFront Functions**는 600+ 엣지 PoP에서 직접 실행되고 100μs 미만의 콜드 스타트로 응답하지만, 메모리 2MB·실행 시간 1ms·JavaScript ES5만이라는 제약이 있다. **Lambda@Edge**는 13개 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. SOA-C03에서 "URL rewrite, header manipulation은?" → CloudFront Functions, "이미지 리사이즈, 토큰 검증은?" → Lambda@Edge로 답하면 거의 맞는다.
+CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위치가 다르다. **CloudFront Functions**는 600+ 엣지 PoP에서 직접 실행되고 100μs 미만의 콜드 스타트로 응답하지만, 메모리 2MB·실행 시간 1ms·JavaScript ES5만이라는 제약이 있다. **Lambda@Edge**는 15개 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. SOA-C03에서 "URL rewrite, header manipulation은?" → CloudFront Functions, "이미지 리사이즈, 토큰 검증은?" → Lambda@Edge로 답하면 거의 맞는다.
 
 ## 공동 책임 모델: 운영자 시점에서 다시 그리기
 

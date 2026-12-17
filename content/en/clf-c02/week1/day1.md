@@ -82,6 +82,8 @@ Let's start with the basic classification that appears on the exam.
 - **Private Cloud**: a cloud used exclusively by a single organization. Chosen when security or regulatory requirements are strict.
 - **Hybrid Cloud**: public + private (or on-premises) connected and used together. For example, keeping some data internal while placing the rest in the public cloud.
 
+![Public, private and hybrid deployment models compared in three panels](/diagrams/en/clf-c02-w1-deployment-models.svg)
+
 The cloud is also divided by service level into IaaS / PaaS / SaaS. IaaS (provides basic infrastructure such as servers and networking, e.g., EC2), PaaS (also provides the application runtime environment, e.g., managed databases), and SaaS (provides finished software, e.g., webmail). The higher up you go, the less the user has to manage.
 
 ### Which Deployment Model Should You Choose?

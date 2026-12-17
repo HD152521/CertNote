@@ -111,6 +111,8 @@ Security Hub's automated response usually goes through EventBridge. Security Hub
 
 The tools above **detect**. These four **block**, and each works at a different point. Choosing the right layer is the usual exam question.
 
+![Where Shield, WAF and Network Firewall act on inbound traffic and DNS Firewall on outbound queries](/diagrams/en/soa-c02-w9-network-protection-layers.svg)
+
 | Service | Protects | Sees | Typical use |
 |---|---|---|---|
 | **AWS WAF** | Web requests to CloudFront, ALB, API Gateway REST API, AppSync, Cognito user pools and more | HTTP(S) request content | SQL injection, XSS, bots, rate limits |

@@ -51,6 +51,8 @@ The enemy when moving large data is the **network**. There's inescapable arithme
 
 Here it's easy to confuse **DRS (Elastic Disaster Recovery)**. The two share the same CloudEndure-lineage block-level real-time replication technology but their **purposes are opposite** — MGN is for **migration**, discarding the source once moved (one-time, cutover). DRS is for **disaster recovery**, keeping the source running while maintaining replication around the clock and failing over only on failure (continuous, standby in normal times). "Permanently relocate a data center to AWS" is MGN; "keep operations running and prepare for DR" is DRS.
 
+![MGN cutting over and retiring the source versus DRS replicating continuously and launching EC2 only on failure](/diagrams/en/saa-c03-w11-mgn-vs-drs.svg)
+
 > ⚠️ **Pitfall**: Don't mix up the roles of MGN, DRS, and DMS. **DMS moves database data** (schema/table level, CDC), while **MGN moves the whole server** (OS/disk-block level). To move only the DB, DMS is right; to move the whole server the DB sits on, it's MGN. Also, mistaking Storage Gateway for a migration tool is a common error — **Storage Gateway is permanent hybrid storage (using the cloud like an extended disk from on-prem)**, not a one-time migration tool. If you'll move and be done, it's DataSync; if it's a permanent on-prem-to-cloud cache, it's Storage Gateway.
 
 ## Comparing Other Clouds' Migration Tools

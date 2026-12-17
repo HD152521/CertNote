@@ -13,6 +13,8 @@ Route 53 acts as **Authoritative DNS**. When a user enters `app.example.com`:
 3. Route 53 evaluates routing policy → returns IP
 4. Recursive Resolver → caches result during TTL → returns to user
 
+![The recursive resolver caches the Route 53 answer for the TTL and can return the old IP after a failover](/diagrams/en/sap-c02-w5-route53-dns-resolution-ttl.svg)
+
 The critical point here: **Route 53's routing policies aren't real-time due to Recursive Resolver caching.** With 300-second TTL, the same IP gets cached for 5 minutes. Even if you switch failover policies, clients continue using the old IP until TTL expires. This is the fundamental limitation of DNS-based failover.
 
 > 💡 **Related Theory**: DNS TTL optimization is a "stability vs speed of change" trade-off. Long TTL (3600 seconds) reduces query volume and improves cache efficiency, but record changes propagate slowly. Short TTL (10 seconds) allows fast changes but causes frequent queries from all clients, increasing cost and latency. If failover is anticipated, maintain low TTL during normal operation (60~120 seconds) or use RFC 8767's recommended two-step strategy: "lower TTL before urgent changes, then raise it back afterward."

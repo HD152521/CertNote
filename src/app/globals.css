@@ -149,6 +149,8 @@ html, body {
   @media (max-width: 640px) {
     .article p:has(> img[src^="/diagrams/"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
     .article p > img[src^="/diagrams/"] { max-width: none; width: 600px; margin: 0.5rem 0; }
+    /* 폭 360 으로 그린 세로형(-narrow)은 늘리지 않고 화면에 맞춘다. */
+    .article p > img[src$="-narrow.svg"] { max-width: 100%; width: 100%; }
   }
 }
 .article pre [data-line] { display: block; }

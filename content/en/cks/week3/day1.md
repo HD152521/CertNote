@@ -22,6 +22,8 @@
 
 ## Cilium transparent encryption
 
+![The inter-node leg Cilium encrypts versus the proxy-to-proxy leg Istio sidecar mTLS encrypts](/diagrams/en/cks-w3-cilium-vs-istio-encryption.svg)
+
 ### WireGuard
 
 WireGuard generates node key pairs automatically, so it is the quickest option.

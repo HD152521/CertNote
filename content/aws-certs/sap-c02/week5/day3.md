@@ -70,6 +70,8 @@ OAC의 SigV4 지원이 중요한 이유. S3는 SSE-KMS 버킷에 대한 `GetObje
 
 CloudFront Origin Group은 Primary와 Secondary Origin을 묶어 자동 페일오버를 제공한다. Route 53 Failover와의 차이는 작동 계층이다.
 
+![Primary 오리진이 5xx를 반환하면 같은 요청을 Secondary로 재시도하고 다음 요청은 다시 Primary부터 시작하는 순서](/diagrams/sap-c02-w5-cloudfront-origin-failover.svg)
+
 | 항목 | CloudFront Origin Failover | Route 53 Failover |
 |-----|-------------------------|-----------------|
 | 작동 위치 | CDN 엣지 (HTTP 응답 코드 기반) | DNS 레이어 |
@@ -195,6 +197,8 @@ Field-Level Encryption(FLE)은 특정 폼 필드를 **CloudFront Edge에서 비�
      Origin (ALB) → 암호화된 card_number 수신
               │ 결제 서비스만 개인키로 복호화
 ```
+
+![CloudFront 엣지에서 card_number만 공개키로 암호화되어 ALB와 앱을 암호문으로 지나고 결제 서비스만 개인키로 복호화하는 흐름](/diagrams/sap-c02-w5-field-level-encryption.svg)
 
 적용 대상: POST 요청의 특정 필드 최대 10개.
 표준: RSA with OAEP (SHA-256).
