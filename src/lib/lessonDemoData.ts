@@ -103,4 +103,41 @@ export const PICKS: Record<string, PickData> = {
       { label: '실제 권한', on: [0], note: '둘의 교집합인 S3 읽기만 됩니다. 경계에만 있는 권한은 생기지 않습니다.' },
     ],
   },
+  'org-tree': {
+    boxes: [
+      { name: 'Management 계정', sub: '조직 관리·결제' },
+      { name: 'Security OU', sub: 'Log Archive, Audit' },
+      { name: 'Prod OU', sub: '운영 워크로드' },
+      { name: 'Sandbox OU', sub: '자유 실험' },
+    ],
+    options: [
+      { label: 'Root에 SCP', on: [1, 2, 3], note: 'Root에 붙인 SCP는 아래 모든 OU와 계정에 상속됩니다. Management 계정에는 적용되지 않습니다.' },
+      { label: 'Prod OU에 SCP', on: [2], note: 'Prod OU에 붙인 SCP는 그 아래 계정에만 적용됩니다.' },
+      { label: 'Sandbox OU에 SCP', on: [3], note: '실험 계정에만 리전·비용 제한을 걸 수 있습니다.' },
+    ],
+  },
+  controls: {
+    boxes: [
+      { name: '요청 전 템플릿', sub: 'CloudFormation' },
+      { name: 'API 호출', sub: '계정 안의 작업' },
+      { name: '만들어진 리소스', sub: '설정 상태' },
+    ],
+    options: [
+      { label: 'Proactive', on: [0], note: 'Proactive: CloudFormation Hook이 만들기 전에 템플릿을 검사합니다.' },
+      { label: 'Preventive', on: [1], note: 'Preventive: SCP 등이 위반하는 API 호출을 막습니다.' },
+      { label: 'Detective', on: [2], note: 'Detective: Config Rule이 이미 만든 리소스의 위반을 찾아 알립니다.' },
+    ],
+  },
+  'ram-share': {
+    boxes: [
+      { name: '서브넷 소유', sub: '네트워킹 계정' },
+      { name: '라우팅·NACL', sub: '네트워크 설정' },
+      { name: 'EC2·ENI 생성', sub: '서브넷 안의 리소스' },
+      { name: 'NAT·TGW 비용', sub: '공용 인프라' },
+    ],
+    options: [
+      { label: '네트워킹 계정', on: [0, 1, 3], note: '서브넷을 RAM으로 공유합니다. 라우팅과 NACL은 계속 이 계정이 관리합니다.' },
+      { label: '워크로드 계정', on: [2], note: '공유받은 서브넷에 EC2와 ENI를 만들 수 있지만, 서브넷 설정은 바꾸지 못합니다.' },
+    ],
+  },
 };
