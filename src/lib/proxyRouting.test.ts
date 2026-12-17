@@ -59,6 +59,7 @@ describe('proxy — 무관한 실제 라우트는 가로채지 않는다(proxy �
     '/api/account/password/setup', // 4세그먼트 실제 API(구글 가입자 비밀번호 설정)
     '/api/auth/me',
     '/api/search',
+    '/api/search/titles',
     '/_next/static/chunks/abc.js',
     '/_next/image',
     '/_next/static/media/font.woff2',

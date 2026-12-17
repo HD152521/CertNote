@@ -16,6 +16,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
+      data-theme-toggle
       aria-label={s.themeToggleLabel}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       className={cn(

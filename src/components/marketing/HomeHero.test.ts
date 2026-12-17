@@ -8,10 +8,10 @@ import { listAllCerts, listCerts } from '@/lib/content';
 import { DAILY_STUDY_MINUTES } from '@/lib/studyTime';
 import { homeStrings } from '@/lib/strings/home';
 import { FeaturedCerts } from './FeaturedCerts';
-import { homeQuiz } from './homeQuizData';
+import { homeIncident } from './homeIncidentData';
 import { HERO_SLOT_FRAME, HeroSlotView } from './HeroSlot';
 import { HomeHero } from './HomeHero';
-import { certCodes, heroFeatured } from './homeData';
+import { certCodes } from './homeData';
 import { Landing } from './Landing';
 import { buildHomeStats } from '@/lib/homeStats';
 import EnHomePage from '@/app/(en)/en/page';
@@ -27,17 +27,18 @@ async function renderShared(lang: 'ko' | 'en'): Promise<string> {
   const certs = lang === 'en' ? await listCerts(EN_CATEGORY) : await listAllCerts();
   return renderToStaticMarkup(
     createElement('div', null,
-      createElement(HomeHero, { lang, featured: heroFeatured(certs, lang), codes: certCodes(certs), browseHref: '#tracks', quiz: await homeQuiz(lang) }),
+      createElement(HomeHero, { lang, codes: certCodes(certs), browseHref: '#tracks', incident: await homeIncident(lang) }),
       createElement(FeaturedCerts, { lang, certs }),
     ),
   );
 }
 
 describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
-  it('두 언어가 같은 자리(히어로 대표 카드, 트랙 목록)를 렌더한다', async () => {
+  it('두 언어가 같은 자리(장애 터미널, 트랙 목록)를 렌더한다', async () => {
     const [ko, en] = await Promise.all([renderShared('ko'), renderShared('en')]);
     for (const html of [ko, en]) {
-      expect(html).toContain('data-hero-slot="featured"');
+      expect(html).toContain('data-home-incident');
+      expect(html).not.toContain('data-hero-slot="featured"');
       expect(html).toContain('id="tracks"');
       expect(html).toContain('<h1');
     }
@@ -51,15 +52,14 @@ describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
     expect(new Set(enCerts).size).toBe(new Set(koCerts).size);
   });
 
-  it('트랙은 큰 카드 없이 목록이고, 첫 화면 문제는 두 언어가 같은 정답이다', async () => {
+  it('트랙은 큰 카드 없이 목록이고, 첫 화면에 장애 터미널과 실습 입구가 있다', async () => {
     const html = await renderShared('en');
     expect(html).not.toMatch(/md:col-span-[^>]*href="\/en\//);
-    const [ko, en] = await Promise.all([homeQuiz('ko'), homeQuiz('en')]);
-    expect(ko?.question.answer).toBe(en?.question.answer);
-    expect(ko?.question.choices).toHaveLength(en?.question.choices.length ?? -1);
-    expect(ko?.dayHref).toBe('/aws/saa-c03/week1/day1');
-    expect(en?.dayHref).toBe('/en/saa-c03/week1/day1');
-    expect(HANGUL.test(JSON.stringify(en))).toBe(false);
+    expect(html).toContain('data-home-incident');
+    expect(html).toContain('ImagePullBackOff');
+    expect(hrefs(html)).toContain('/en/lab/k8s-cka-rollout');
+    await expect(homeIncident('ko')).resolves.toMatchObject({ dayHref: '/kubernetes/cka/week1/day1' });
+    await expect(homeIncident('en')).resolves.toMatchObject({ dayHref: '/en/cka/week1/day1' });
   });
 
   it('영어 홈 전체에 한글이 없다', async () => {
@@ -128,17 +128,13 @@ describe('사이드바 중복 제거는 CSS 로만 한다', () => {
 
   it('한국어·영어 홈 본문이 같은 표식을 단다', async () => {
     const certs = await listCerts(DEFAULT_CATEGORY);
-    const ko = renderToStaticMarkup(createElement(Landing, { ...buildHomeStats(certs), certs }));
+    const ko = renderToStaticMarkup(createElement(Landing, { ...buildHomeStats(certs), certs, incident: await homeIncident('ko') }));
     expect(ko).toContain('data-home-page');
     expect(root('src/app/(en)/en/page.tsx')).toContain('data-home-page');
   });
 });
 
 describe('접근성·표식 위치', () => {
-  it('히어로 카드 링크에 코드+이름+행동의 aria-label 이 있다', async () => {
-    const html = await renderShared('en');
-    expect(html).toMatch(/data-hero-slot="featured"[^>]*aria-label="[A-Z0-9-]+ [^"]+ — Start with Week 1"/);
-  });
 
   it('data-home-page 는 Landing.tsx 와 en/page.tsx 두 곳에만 있다', () => {
     const hits: string[] = [];

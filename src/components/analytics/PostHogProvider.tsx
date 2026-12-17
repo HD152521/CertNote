@@ -2,27 +2,9 @@
 
 import { Suspense, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import posthog from 'posthog-js';
-import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import * as Sentry from '@sentry/nextjs';
 import { onAuthChange } from '@/lib/auth/authEvents';
-
-const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
-// 프로덕션 + 키가 있을 때만 활성화(개발 중 데이터 오염 방지, 미설정 시 완전 no-op).
-// 렌더 분기에 쓰는 값이라 서버와 브라우저에서 같아야 한다. 예전엔 `typeof window` 를 섞어서
-// 서버는 children 만, 브라우저는 Provider+Suspense 를 그려 모든 페이지에서 하이드레이션이
-// 어긋났다(React #418, 운영에서만 재현). 브라우저 전용인 것은 init 하나뿐이다.
-const ENABLED = !!KEY && process.env.NODE_ENV === 'production';
-
-if (ENABLED && typeof window !== 'undefined' && !posthog.__loaded) {
-  posthog.init(KEY as string, {
-    api_host: HOST,
-    person_profiles: 'identified_only', // 로그인(식별)된 사용자만 person으로 집계 → 비용 절감
-    capture_pageview: false, // App Router는 SPA 전환이라 수동 캡처
-    capture_pageleave: true, // 이탈(체류시간) 측정
-  });
-}
+import { ANALYTICS_ENABLED as ENABLED, withPosthog } from '@/lib/posthogClient';
 
 // 라우트 전환마다 $pageview 캡처 (App Router는 자동 안 됨).
 function PageviewTracker() {
@@ -33,7 +15,7 @@ function PageviewTracker() {
     let url = window.origin + pathname;
     const qs = searchParams?.toString();
     if (qs) url += `?${qs}`;
-    posthog.capture('$pageview', { $current_url: url });
+    withPosthog((posthog) => posthog.capture('$pageview', { $current_url: url }));
   }, [pathname, searchParams]);
   return null;
 }
@@ -53,18 +35,19 @@ function IdentifyUser() {
         const id = d?.user?.id ? String(d.user.id) : null;
         if (id) {
           // 다른 사용자로 전환될 때만 reset(첫 로그인은 익명→가입 연결 보존).
-          if (lastId.current && lastId.current !== id) posthog.reset();
-          if (posthog.get_distinct_id() !== id) {
-            posthog.identify(id, { plan: d.user.plan, role: d.user.role });
-          }
-          // 운영자 계정은 PostHog 기본 '내부/테스트 사용자' 코호트 조건($internal_or_test_user)에 걸리게 해서
-          // '내부·테스트 사용자 제외'를 켠 통계에서 빠지게 한다(데이터는 지우지 않음).
-          if (d.user.role === 'admin') posthog.setPersonProperties({ $internal_or_test_user: true });
+          const switched = Boolean(lastId.current && lastId.current !== id);
+          withPosthog((posthog) => {
+            if (switched) posthog.reset();
+            if (posthog.get_distinct_id() !== id) posthog.identify(id, { plan: d.user.plan, role: d.user.role });
+            // 운영자 계정은 PostHog 기본 '내부/테스트 사용자' 코호트 조건($internal_or_test_user)에 걸리게 해서
+            // '내부·테스트 사용자 제외'를 켠 통계에서 빠지게 한다(데이터는 지우지 않음).
+            if (d.user.role === 'admin') posthog.setPersonProperties({ $internal_or_test_user: true });
+          });
           // Sentry 에러도 같은 유저로 묶는다(DSN 미설정이면 no-op).
           Sentry.setUser({ id });
           lastId.current = id;
         } else {
-          if (lastId.current) posthog.reset(); // 로그아웃 → 익명으로 초기화
+          if (lastId.current) withPosthog((posthog) => posthog.reset()); // 로그아웃 → 익명으로 초기화
           Sentry.setUser(null);
           lastId.current = null;
         }
@@ -82,15 +65,19 @@ function IdentifyUser() {
   return null;
 }
 
+// 서버와 브라우저가 같은 구조를 그려야 하이드레이션이 맞으므로, 켜짐 여부는 빌드 시점 값으로만 가른다.
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-  if (!ENABLED) return <>{children}</>;
   return (
-    <PHProvider client={posthog}>
-      <Suspense fallback={null}>
-        <PageviewTracker />
-      </Suspense>
-      <IdentifyUser />
+    <>
+      {ENABLED && (
+        <>
+          <Suspense fallback={null}>
+            <PageviewTracker />
+          </Suspense>
+          <IdentifyUser />
+        </>
+      )}
       {children}
-    </PHProvider>
+    </>
   );
 }

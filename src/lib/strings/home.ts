@@ -6,16 +6,14 @@ import type { Dict } from './dict';
  * 두 홈이 같은 컴포넌트(HomeHero, HeroSlot, FeaturedCerts)를 쓰므로 문구는 여기 ko/en 쌍으로만 둔다.
  * 키가 한쪽에만 있으면 타입 오류가 난다. `{name}` 자리는 `fmt` 로 채운다.
  *
- * ⚠️ h1Lead·h1Tail·introLead·introStrong 은 검색에 노출되는 본문이다 — 글자를 바꾸면 안 된다(한국어는 기존 Landing,
+ * ⚠️ h1Lead·h1Tail·introLead 는 검색에 노출되는 본문이다 — 글자를 바꾸면 안 된다(한국어는 기존 Landing,
  * 영어는 기존 en/page 와 같은 글자).
  */
 export type HomeKey =
   // 히어로 본문
-  | 'eyebrow'
   | 'h1Lead'
   | 'h1Tail'
   | 'introLead'
-  | 'introStrong'
   | 'note'
   | 'primaryCta'
   | 'browseCta'
@@ -32,9 +30,29 @@ export type HomeKey =
   | 'resumeProgress'
   | 'resumeTip'
   | 'slotAria'
-  // 첫 화면 문제
-  | 'quizLabel'
-  | 'quizNext'
+  // 첫 화면 장애 터미널
+  | 'stateDown'
+  | 'stateUp'
+  | 'headlineDown'
+  | 'headlineUp'
+  | 'alert'
+  | 'howTo'
+  | 'noSignup'
+  | 'terminalLabel'
+  | 'inputLabel'
+  | 'inputHint'
+  | 'run'
+  | 'stepLook'
+  | 'stepCause'
+  | 'stepFix'
+  | 'stepDone'
+  | 'loadFailed'
+  | 'solved'
+  | 'lesson'
+  | 'startCka'
+  | 'nextIncident'
+  | 'again'
+  | 'labsHeading'
   // 자격증 영역
   | 'tracksHeading'
   | 'tracksLead'
@@ -48,11 +66,9 @@ export type HomeKey =
 
 export const homeStrings: Dict<HomeKey> = {
   ko: {
-    eyebrow: '한국어 노트 · 연습문제 · 복습으로 준비하는 AWS 자격증 독학 사이트',
     h1Lead: '한국어로 배우는',
     h1Tail: 'AWS 자격증 합격 가이드',
     introLead: 'AWS·Kubernetes·Claude·SQLD·리눅스마스터, 하루 {minutes}분 노트. 전부 무료.',
-    introStrong: '',
     note: '✓ 전 주차 노트·연습문제 로그인 없이 열람 • ✓ 모의고사·복습·AI 설명은 무료 가입 후 이용',
     primaryCta: '무료로 시작하기',
     browseCta: '자격증 둘러보기',
@@ -70,8 +86,28 @@ export const homeStrings: Dict<HomeKey> = {
     slotAria: '{code} {name} — {cta}',
     tracksHeading: '자격증 트랙 {n}개',
     tracksLead: '입문용 Cloud Practitioner와 리눅스마스터 트랙도 같은 구조(주차별 노트, 하루 한 편, 연습 문제)로 열려 있습니다.',
-    quizLabel: '{code} 실전 문제 · 가입 없이 바로 풀기',
-    quizNext: '{code} 1일차 시작하기',
+    stateDown: '장애 발생 · 서비스 중단',
+    stateUp: '서비스 정상',
+    headlineDown: '서버가 죽었습니다. 직접 살려 보세요.',
+    headlineUp: '살렸습니다.',
+    alert: '[alert] web 서비스 응답 없음. 무슨 일인지 확인하세요.',
+    howTo: '아래 명령을 누르거나 직접 입력합니다.',
+    noSignup: '가입 없이 실행',
+    terminalLabel: '실습 터미널 출력',
+    inputLabel: '명령 입력',
+    inputHint: '직접 쳐도 됩니다',
+    run: '실행',
+    stepLook: '무슨 일인지 확인',
+    stepCause: '원인 찾기',
+    stepFix: '고치기',
+    stepDone: '(완료)',
+    loadFailed: '실습기를 불러오지 못했습니다. 연결을 확인하고 페이지를 새로고침해 주세요.',
+    solved: '복구 완료 — {time}, 명령 {n}번',
+    lesson: 'ImagePullBackOff 는 describe pod 의 Events 부터 봅니다. 여기서는 이미지 태그 오타(alpne)였습니다.',
+    startCka: 'CKA 1일차 시작',
+    nextIncident: '다음 장애 풀기',
+    again: '다시 해보기',
+    labsHeading: '브라우저에서 바로 치는 실습',
     groupAws: 'AWS',
     groupLinux: '리눅스마스터',
     groupData: 'SQLD',
@@ -81,11 +117,9 @@ export const homeStrings: Dict<HomeKey> = {
     tracksIndexLabel: '전체 자격증 트랙',
   },
   en: {
-    eyebrow: 'Free certification study notes, fully in English',
     h1Lead: 'Certification prep, ',
     h1Tail: 'one day at a time',
     introLead: 'Free daily notes for AWS, Kubernetes, Claude, SQLD and Linux exams.',
-    introStrong: '',
     note: 'Notes and practice questions need no sign-up; mock exams and spaced-repetition review are free with an account.',
     primaryCta: 'Start free',
     browseCta: 'Browse all tracks',
@@ -103,8 +137,28 @@ export const homeStrings: Dict<HomeKey> = {
     slotAria: '{code} {name} — {cta}',
     tracksHeading: 'All {n} tracks',
     tracksLead: 'Every track has the same shape: weekly notes, one lesson a day, practice questions at the end.',
-    quizLabel: '{code} practice question · no sign-up',
-    quizNext: 'Start day 1 of {code}',
+    stateDown: 'INCIDENT · SERVICE DOWN',
+    stateUp: 'SERVICE HEALTHY',
+    headlineDown: 'The server is down. Bring it back yourself.',
+    headlineUp: 'You brought it back.',
+    alert: '[alert] the web service is not responding. Find out why.',
+    howTo: 'Tap a command below or type your own.',
+    noSignup: 'no sign-up',
+    terminalLabel: 'Practice terminal output',
+    inputLabel: 'Type a command',
+    inputHint: 'or type it yourself',
+    run: 'Run',
+    stepLook: 'See what is wrong',
+    stepCause: 'Find the cause',
+    stepFix: 'Fix it',
+    stepDone: '(done)',
+    loadFailed: 'Could not load the practice terminal. Check your connection and reload the page.',
+    solved: 'Recovered — {time}, {n} commands',
+    lesson: 'With ImagePullBackOff, start at the Events section of describe pod. Here it was a typo in the image tag (alpne).',
+    startCka: 'Start CKA day 1',
+    nextIncident: 'Try another incident',
+    again: 'Play again',
+    labsHeading: 'Labs you type in your browser',
     groupAws: 'AWS',
     groupLinux: 'Linux Master',
     groupData: 'SQL Developer (SQLD)',
