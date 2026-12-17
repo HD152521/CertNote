@@ -21,7 +21,8 @@ const NOTICE_MS = 6000;
 const HEADING_SELECTOR = '.article h2[id], .article h3[id]';
 
 function headingLayout(): { id: string; text: string; top: number }[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).map((el) => ({
+  // 개념별 강의는 현재 단계만 그려진다. 숨은 제목은 위치가 0 으로 읽히므로 뺀다.
+  return Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).filter((el) => !el.closest('[hidden]')).map((el) => ({
     id: el.id,
     text: (el.textContent ?? '').trim(),
     top: el.getBoundingClientRect().top + window.scrollY,
