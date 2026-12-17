@@ -63,7 +63,7 @@ M of N은 "얼마나 지속돼야 알람인가"를 제어한다. Treat Missing D
 | 입력 | 다른 알람들의 상태(OK/ALARM) | 메트릭 + 수식 |
 | 표현식 | `ALARM("a") AND ALARM("b")` | `e/r*100 > 5` |
 | 목적 | 알람 노이즈 감소, 서비스 단위 집약 | 에러율 등 파생 지표 알람 |
-| Actions Suppressor | O (자식 알람 액션 비활성화) | X |
+| Actions Suppressor | O (억제 알람이 ALARM일 때 Composite 액션 억제) | X |
 | 비용 | Composite Alarm + 자식 알람 각각 과금 | 알람 1개 과금 |
 
 Composite Alarm의 Boolean 표현식 설계는 논리 회로(Logic Circuit) 이론과 동일한 구조를 가진다. AND/OR/NOT 게이트를 조합해 복합 조건을 표현하는 것이 디지털 회로 설계의 기본이듯, 알람을 논리 게이트로 조합해 "서비스 전체가 저하됐는가"를 판단한다. 이 추상화 계층은 Jens Rasmussen(1983)의 "Skills, Rules, Knowledge" 모델에서 설명하는 인지적 계층화와 일치한다: 하위 신호(자식 알람)를 상위 의미 단위(서비스 상태)로 추상화한다.
@@ -189,11 +189,11 @@ D) DISABLED
 
 A) 20개 알람의 EvaluationPeriods·DatapointsToAlarm을 모두 늘려 일시적 동시 spike에 의한 다중 발화를 억제한다
 B) 상관관계 높은 알람을 묶어 20개를 10개로 통합하고, 나머지는 SNS 대신 대시보드로만 노출한다
-C) 자식 알람 20개에 Actions Suppressor 적용 + Composite Alarm으로 논리 조합 → 부모만 PagerDuty
+C) 자식 알람 20개의 액션을 제거 + Composite Alarm으로 논리 조합 → 부모만 PagerDuty
 D) 20개 알람의 임계값을 모두 높여 동시 발화 가능성을 낮추고, 한 번에 울리는 알람 수를 줄인다
 
 **정답: C**
-해설: Composite Alarm의 핵심 사용 사례다. 자식 알람 20개는 각각 메트릭을 추적하되 액션을 비활성화한다. Composite Alarm이 "ALB 5xx AND (EC2 CPU OR RDS CPU)" 같은 논리 조합으로 "실제 서비스 저하" 상태를 판단하면, 그 하나만 PagerDuty에 연결한다. 임계값을 높이거나 EvaluationPeriods를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다.
+해설: Composite Alarm의 핵심 사용 사례다. 자식 알람 20개는 각각 메트릭을 추적하되 액션을 두지 않는다. Composite Alarm이 "ALB 5xx AND (EC2 CPU OR RDS CPU)" 같은 논리 조합으로 "실제 서비스 저하" 상태를 판단하면, 그 하나만 PagerDuty에 연결한다. 임계값을 높이거나 EvaluationPeriods를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다.
 
 ---
 

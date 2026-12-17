@@ -58,7 +58,7 @@ Streaming questions almost always come down to distinguishing the roles of the f
 |------|------|------|
 | Kinesis Data Streams | Real-time ingestion, custom consumers, shard management | Millisecond latency, multiple consumers, reprocessing |
 | Kinesis Data Firehose | Fully managed delivery (S3/Redshift/OpenSearch) | Serverless, buffered delivery, transformation |
-| Kinesis Data Analytics | Real-time analysis on streams with SQL/Flink | Real-time aggregation, window queries |
+| Managed Service for Apache Flink (formerly Kinesis Data Analytics) | Real-time analysis on streams with Flink (including Flink SQL) | Real-time aggregation, window queries |
 | Kinesis Video Streams | Video stream ingestion | Camera, video |
 
 > 💡 **Related Theory**: Streams vs Firehose is decided by "who bears the management burden." Streams manages shard capacity, consumers, and retention directly, making it the most flexible but with a heavy operational burden. Firehose has no shard concept: you only set the buffer size and time, and it delivers automatically to S3/Redshift, so it is the answer when words like "fully managed / serverless / minimal operations" appear. Answer instantly: "custom processing / milliseconds / reprocessing" is Streams, and "just drop it into S3" is Firehose.
@@ -121,7 +121,7 @@ The purpose of EDA is not "a nice-looking picture" but "gathering the basis for 
 |---|---|---|
 | "Millisecond latency, multiple consumers each read and reprocess" | **Kinesis Data Streams** | Direct control of shards and retention, supports multiple consumers |
 | "Minimal operational burden, buffered delivery to S3/Redshift" | **Kinesis Data Firehose** | Fully managed delivery, only buffer size and time to set |
-| "Real-time aggregation and window queries on a stream" | **Kinesis Data Analytics** | Applies SQL/Flink to the stream |
+| "Real-time aggregation and window queries on a stream" | **Managed Service for Apache Flink** | Applies Flink (Flink SQL) to the stream |
 | "Ingest and play back camera video" | **Kinesis Video Streams** | Video-specific ingestion |
 | "Ad hoc query of S3 with standard SQL without provisioning a cluster" | **Athena** | Serverless query, billed only for data scanned |
 | "Complex joins and BI reports on large-scale structured data" | **Redshift** | Columnar warehouse |

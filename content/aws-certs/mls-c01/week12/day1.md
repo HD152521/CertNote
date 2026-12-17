@@ -58,7 +58,7 @@
 |------|------|------|
 | Kinesis Data Streams | 실시간 수집, 커스텀 소비자, 샤드 관리 | 밀리초 지연, 다중 소비자, 재처리 |
 | Kinesis Data Firehose | 완전관리 적재(S3/Redshift/OpenSearch) | 서버리스, 버퍼링 후 적재, 변환 |
-| Kinesis Data Analytics | 스트림에 SQL/Flink로 실시간 분석 | 실시간 집계, 윈도우 쿼리 |
+| Managed Service for Apache Flink(구 Kinesis Data Analytics) | 스트림에 Flink(Flink SQL 포함)로 실시간 분석 | 실시간 집계, 윈도우 쿼리 |
 | Kinesis Video Streams | 비디오 스트림 수집 | 카메라, 영상 |
 
 > 💡 **관련 이론**: Streams vs Firehose는 "관리 부담을 누가 지는가"로 갈린다. Streams는 샤드 용량·소비자·보존기간을 직접 관리해 가장 유연하지만 운영 부담이 크다. Firehose는 샤드 개념 없이 버퍼 크기·시간만 정하면 S3/Redshift로 자동 적재되어 "완전관리/서버리스/최소 운영" 단어와 함께 나오면 정답이다. "커스텀 처리·밀리초·재처리"는 Streams, "그냥 S3로 떨궈줘"는 Firehose로 즉답한다.
@@ -121,7 +121,7 @@ EDA의 목적은 "보기 좋은 그림"이 아니라 "전처리·모델링 의�
 |---|---|---|
 | "밀리초 지연, 여러 소비자가 각자 읽고 재처리" | **Kinesis Data Streams** | 샤드·보존기간을 직접 제어, 다중 소비자 지원 |
 | "운영 부담 최소, 버퍼링 후 S3/Redshift 적재" | **Kinesis Data Firehose** | 완전관리 적재, 버퍼 크기·시간만 설정 |
-| "스트림 위에서 실시간 집계·윈도우 쿼리" | **Kinesis Data Analytics** | 스트림에 SQL/Flink 적용 |
+| "스트림 위에서 실시간 집계·윈도우 쿼리" | **Managed Service for Apache Flink** | 스트림에 Flink(Flink SQL) 적용 |
 | "카메라 영상을 수집·재생" | **Kinesis Video Streams** | 비디오 전용 수집 |
 | "클러스터 프로비저닝 없이 S3를 표준 SQL로 애드혹 조회" | **Athena** | 서버리스 쿼리, 스캔한 데이터만 과금 |
 | "대규모 정형 데이터에 복잡한 조인·BI 리포트" | **Redshift** | 열 지향 웨어하우스 |

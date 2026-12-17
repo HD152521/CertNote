@@ -60,6 +60,8 @@ Java 관리형 런타임에서 SnapStart에 추가 비용이 없는 이유는 AW
 
 VPC 안의 RDS·ElastiCache에 접속하는 Lambda는 VPC 통합이 필수다. 그런데 2019년 이전의 Lambda VPC 통합은 악명 높은 함정이었다. 함수가 새 동시 실행을 만들 때마다 **ENI(Elastic Network Interface)를 새로 attach**했고, ENI 생성에 10~15초가 걸렸다. 함수가 100개 동시 실행되면 ENI 100개가 만들어졌고, VPC ENI 한도(서브넷당 보통 ~5,000)에 부딪혀 함수가 timeout나는 사고가 빈번했다.
 
+![2019년 전에는 실행 환경마다 ENI를 만들고 이후에는 여러 환경이 적은 수의 Hyperplane ENI를 공유하는 비교](/diagrams/sap-c02-w8-lambda-hyperplane-eni.svg)
+
 AWS는 2019년 9월 **Hyperplane ENI** 아키텍처로 이를 완전히 재설계했다. Hyperplane은 AWS 내부 네트워크 가상화 레이어(VPC, NAT GW, NLB도 같은 기반)이고, 다음과 같이 동작한다:
 
 1. 함수와 VPC/Subnet/SG 조합을 처음 사용할 때 한 번의 cross-account ENI를 만든다.

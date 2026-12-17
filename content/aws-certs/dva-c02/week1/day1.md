@@ -76,11 +76,13 @@ aws ec2 describe-availability-zones \
 | 캐시 | O | X |
 | Anycast IP | X (DNS 기반) | O (정적 2개 IP) |
 | 적합한 워크로드 | 정적·동적 웹 콘텐츠 | 게임, MQTT, VoIP, WebRTC |
-| 페일오버 시간 | 수 분 (DNS TTL) | 수 초 (BGP 재라우팅) |
+| 페일오버 시간 | 수 분 (DNS TTL) | 1분 미만 (헬스 체크, DNS 변경 불필요) |
 
-Global Accelerator가 제공하는 정적 IP 2개는 **BGP Anycast** 기반이다. 같은 IP를 여러 엣지에서 BGP로 광고하면, 클라이언트의 ISP가 AS_PATH 길이와 local preference 등 BGP best-path 알고리즘(RFC 4271)에 따라 가장 가까운 엣지로 라우팅한다. DNS는 클라이언트 resolver의 TTL 캐시 때문에 변경이 분 단위로 전파되지만, BGP는 router 간 KEEPALIVE/UPDATE로 수 초 안에 전파된다. 이게 Global Accelerator가 "초 단위 페일오버"를 보장하는 메커니즘이다.
+![CloudFront 는 DNS 로 가까운 엣지를 찾아 캐시에 있으면 바로 응답하고 없으면 오리진으로 가며, Global Accelerator 는 고정 Anycast IP 로 엣지에 들어와 캐시 없이 AWS 백본을 거쳐 리전으로 간다.](/diagrams/dva-c02-w1-cloudfront-vs-ga-path.svg)
 
-CloudFront Functions와 Lambda@Edge도 자주 헷갈린다. **CloudFront Functions**는 600+ 엣지에서 직접 실행되고 콜드 스타트 100μs 미만이지만 메모리 2MB·실행 시간 1ms 제한이 있다. JavaScript ES5.1만 지원하고 외부 API 호출도 못 한다. 단순 viewer request 헤더 수정, A/B 테스트 라우팅 정도가 한계다. **Lambda@Edge**는 13개의 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. DynamoDB 조회나 외부 API 호출이 필요하면 Lambda@Edge로 가야 한다.
+Global Accelerator가 제공하는 정적 IP 2개는 **BGP Anycast** 기반이다. 같은 IP를 여러 엣지에서 BGP로 광고하면, 클라이언트의 ISP가 AS_PATH 길이와 local preference 등 BGP best-path 알고리즘(RFC 4271)에 따라 가장 가까운 엣지로 라우팅한다. DNS 기반 전환은 클라이언트 resolver의 TTL 캐시를 기다려야 한다. Global Accelerator는 IP가 그대로인 채 헬스 체크로 비정상 엔드포인트를 1분 안에 빼고 정상 엔드포인트로 보낸다.
+
+CloudFront Functions와 Lambda@Edge도 자주 헷갈린다. **CloudFront Functions**는 600+ 엣지에서 직접 실행되고 콜드 스타트 100μs 미만이지만 메모리 2MB·실행 시간 1ms 제한이 있다. JavaScript ES5.1만 지원하고 외부 API 호출도 못 한다. 단순 viewer request 헤더 수정, A/B 테스트 라우팅 정도가 한계다. **Lambda@Edge**는 15개의 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. DynamoDB 조회나 외부 API 호출이 필요하면 Lambda@Edge로 가야 한다.
 
 ## 공동 책임 모델: 개발자가 자기 코드를 어디까지 책임지는가
 

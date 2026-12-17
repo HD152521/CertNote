@@ -353,7 +353,7 @@ aws cloudwatch put-composite-alarm \
   --alarm-actions arn:aws:sns:ap-northeast-2:111122223333:sec-oncall-page
 ```
 
-복합 알람의 또 다른 얼굴이 **액션 억제기(actions suppressor)**다. 계획된 배포나 점검 창 동안 하위 알람이 울려도 액션을 억제한다.
+복합 알람의 또 다른 얼굴이 **액션 억제기(actions suppressor)**다. 계획된 배포나 점검 창 동안 하위 알람이 울려도 **복합 알람 자신의 액션**을 억제한다(하위 알람에 따로 붙인 액션은 억제하지 않는다).
 
 ```bash
 aws cloudwatch put-composite-alarm \

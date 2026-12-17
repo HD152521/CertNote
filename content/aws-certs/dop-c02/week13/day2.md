@@ -95,6 +95,10 @@ S3 CRR(Cross-Region Replication)은 한 버킷의 객체를 다른 리전의 버
 
 **Multi-Region Key(MRK)**가 이 문제를 푼다. 한 리전에 Primary MRK를 만들고 다른 리전에 Replica MRK를 복제하면, 이들은 **같은 키 머티리얼과 같은 키 ID(mrk- 접두사)를 공유**한다. 그래서 리전 A에서 MRK로 암호화한 데이터를 리전 B의 Replica MRK로 복호화할 수 있다. 암호문이 리전 경계를 넘어서도 유효하다.
 
+다만 S3 CRR처럼 KMS와 통합된 AWS 서비스 대부분은 MRK를 단일 리전 키처럼 다뤄, 대상 리전에서 데이터 키를 다시 암호화한다. 암호문을 그대로 옮겨 복호화하는 이점은 주로 클라이언트 측 암호화처럼 KMS를 직접 호출하는 경우에 해당한다.
+
+![Multi-Region Key는 Primary 키의 키 재료를 다른 리전의 Replica 키로 동기화해 같은 키 ID를 쓰며, 키 정책은 리전별로 독립이라 복제된 데이터를 B 리전에서 바로 복호화할 수 있다.](/diagrams/saa-c03-w8-multi-region-keys.svg)
+
 ```bash
 aws kms create-key --multi-region   # Create Primary MRK
 aws kms replicate-key --key-id mrk-abc --replica-region us-east-1  # Replicate

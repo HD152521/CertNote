@@ -67,7 +67,7 @@ Actions fire when the alarm *enters* the `ALARM` state (at the state transition 
 
 > ⚠️ **Trap**: "Auto-scale out when CPU exceeds 80%" — the correct answer is "CloudWatch Alarm → Auto Scaling Policy connection." Choices to connect directly via EventBridge or implement directly with Lambda are marked wrong — technically possible but not the AWS-intended standard path. The exam asks for "the most appropriate way."
 
-> 🔍 **Going deeper**: **Composite Alarms** bundle single alarms together to prevent "alarm storms." When a single database failure triggers 50 dependent service alarms simultaneously, operators must find the real root cause buried in 50 notifications. Composite alarms apply AND/OR logic like "if DB alarm is in ALARM, suppress downstream service alarms" to ensure only the root cause reaches operators. This is SRE's correlation-based alert suppression pattern built into CloudWatch.
+> 🔍 **Going deeper**: **Composite Alarms** bundle single alarms together to prevent "alarm storms." When a single database failure triggers 50 dependent service alarms simultaneously, operators must find the real root cause buried in 50 notifications. Give the child alarms no actions and put the action only on a composite alarm that applies AND/OR/NOT logic, so operators receive one notification. A composite alarm does not turn off its child alarms' actions, and its actions suppressor mutes only the composite alarm's own actions. This is SRE's correlation-based noise-reduction pattern built into CloudWatch.
 
 ![An alarm cycles between OK, ALARM, and INSUFFICIENT_DATA, firing actions at the moment of a state transition (Auto Scaling actions repeat while the state lasts)](/diagrams/en/dva-c02-w10-alarm-states.svg)
 
@@ -209,7 +209,7 @@ Explanation: In CloudWatch, logs are raw material for metrics. **Metric Filter**
 
 **Question 7.** To prevent "alarm storms" where a single database failure triggers dozens of dependent service alarms simultaneously, and notify only the root cause, the appropriate feature is:
 
-A) Composite Alarm — combine alarms with AND/OR logic to suppress downstream alarms when upstream root cause is ALARM
+A) Composite Alarm — combine alarms with AND/OR logic and notify only the root cause from the composite alarm
 
 B) Enable Detailed Monitoring
 
@@ -219,4 +219,4 @@ D) Raise each alarm's threshold
 
 **Answer: A**
 
-Explanation: **Composite Alarms** combine multiple alarms with logical conditions to implement correlation-based alert suppression — "if DB alarm is ALARM, suppress child service alarms" — so only the root cause reaches operators instead of 50 child notifications burying it. D) Threshold adjustment doesn't stop the storm itself. C) Disabling all will miss real failures. B) Detailed Monitoring is collection frequency, unrelated to alert suppression.
+Explanation: **Composite Alarms** combine multiple alarms with logical conditions. Remove the actions from the child alarms and put the action only on the composite alarm, so one notification reaches operators instead of 50 (a composite alarm does not mute its child alarms' actions for you). D) Threshold adjustment doesn't stop the storm itself. C) Disabling all will miss real failures. B) Detailed Monitoring is collection frequency, unrelated to alert suppression.

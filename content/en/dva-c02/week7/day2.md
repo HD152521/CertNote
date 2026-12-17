@@ -41,7 +41,9 @@ In scenarios where "SSL handshake suddenly fails," suspect CA certificate expira
 
 Traditional DB authentication hardcodes a user/password pair into the application. But incidents kept recurring where this password was ① committed to a code repository ② exposed in environment variables ③ printed in logs. RDS IAM Authentication aims to eliminate that password entirely.
 
-The flow is as follows. ① The application obtains temporary credentials through an IAM role (EC2 instance profile, Lambda execution role, EKS IRSA, etc.) ② Using those credentials, it calls the `rds:GenerateDBAuthToken` API to create a **SigV4-signed token** ③ It puts that token in the DB password field to connect. The token's validity is exactly **15 minutes**, and once a token is issued, it can be used to create multiple connections within that time.
+The flow is as follows. ① The application obtains temporary credentials through an IAM role (EC2 instance profile, Lambda execution role, EKS IRSA, etc.) ② Using those credentials, it uses the SDK or CLI (`aws rds generate-db-auth-token`) to sign a **SigV4 token** locally ③ It puts that token in the DB password field to connect. The token's validity is exactly **15 minutes**, and once a token is issued, it can be used to create multiple connections within that time.
+
+![The app signs a 15-minute SigV4 token locally with IAM role credentials and sends it as the password over TLS; RDS checks expiry, signature and the rds-db:connect permission.](/diagrams/en/dva-c02-w7-iam-db-auth-sequence.svg)
 
 The token is actually the **query string of a presigned URL signed with AWS Signature Version 4**, which the `aws rds generate-db-auth-token` CLI outputs. The URL format is as follows (conceptual).
 

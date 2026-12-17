@@ -61,6 +61,8 @@ kubectl logs -l app=web --tail=20
 
 A container that logs to a file produces nothing on `kubectl logs`. A streaming sidecar fixes this:
 
+![A native sidecar tailing the app's emptyDir log file to stdout for kubectl logs](/diagrams/en/cka-w5-streaming-sidecar-logging.svg)
+
 ```yaml
 apiVersion: v1
 kind: Pod

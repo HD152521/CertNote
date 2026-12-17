@@ -67,6 +67,8 @@ EKS pods calling AWS APIs (e.g., billing pod → DynamoDB) need pod-level IAM cr
 
 Problem: OIDC setup complexity per cluster, accumulated burden. **EKS Pod Identity** (2023) simplifies — no OIDC setup, just Pod Identity Agent add-on, direct `create-pod-identity-association` wiring namespace·ServiceAccount·Role.
 
+![IRSA goes through an OIDC provider, trust policy and ServiceAccount annotation to call AssumeRoleWithWebIdentity, while Pod Identity uses an association and a node agent to hand out credentials](/diagrams/en/dop-c02-w6-irsa-vs-pod-identity.svg)
+
 ```bash
 aws eks create-pod-identity-association \
   --cluster-name prod \

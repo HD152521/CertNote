@@ -91,22 +91,7 @@ aws ecs update-service \
 
 이 설정 후 같은 namespace의 다른 ECS Service에서 `http://myapp/...`로 호출하면, Envoy 사이드카가 자동으로 service-a → service-b로 로드밸런싱한다. ALB 없이도 마이크로서비스 통신이 끝난다.
 
-```
-[Service A Task]
-   │
-   ├─ App Container (localhost:80 호출)
-   │     ↓
-   └─ Envoy Sidecar (자동 주입)
-         │
-         ├─ Cloud Map 자동 조회 (Service B의 Task IP 목록)
-         ├─ 클라이언트 사이드 로드밸런싱
-         ├─ 재시도·타임아웃
-         └─ CloudWatch 메트릭 자동 emit
-              │
-              ▼
-        [Service B Tasks (다수)]
-              │ Cloud Map 자동 등록·deregister
-```
+![Service A의 Envoy 사이드카가 Cloud Map으로 Service B 태스크를 찾아 1홉으로 분산하는 구조와 ALB 2홉 비교](/diagrams/sap-c02-w7-ecs-service-connect.svg)
 
 Service Connect의 장점은 **운영 부담이 작다**는 점이다. App Mesh처럼 Virtual Service·Virtual Router·Virtual Node를 매니페스트로 작성할 필요 없이, ECS Service 옵션 한 블록으로 끝난다. CloudWatch에 자동으로 흘러가는 메트릭(트래픽량·에러율·지연시간)도 기본 대시보드로 제공된다.
 

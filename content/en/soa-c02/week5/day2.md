@@ -229,19 +229,7 @@ Maintenance Window is a tool that turns the operational policy "we decided to do
 
 **Relationship among the 3 components:**
 
-```
-Maintenance Window (defines the time slot)
-    │
-    ├── Targets (target group)
-    │      tag:PatchGroup=prod-web
-    │
-    └── Tasks (tasks to run, in priority order)
-           1. Create snapshot (Automation)  - Priority 1
-           2. ELB deregister (Automation)   - Priority 2
-           3. Apply patch (Run Command)     - Priority 3
-           4. Health check (Automation)     - Priority 4
-           5. ELB register (Automation)     - Priority 5
-```
+![Maintenance window targets, prioritized tasks and a timeline where no new task starts after the cutoff](/diagrams/en/soa-c02-w5-maintenance-window-cutoff.svg)
 
 **Window time parameters:**
 

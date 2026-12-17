@@ -388,7 +388,9 @@ There are three ways to implement Blue/Green-like deployment on EKS. First, Argo
 
 In a typical GitOps flow, updating the image tag includes a manual step. After CI pushes the image to ECR, someone (or another CI stage) must update the YAML in the manifests repository and commit it. ArgoCD Image Updater automates this step.
 
-Image Updater connects to an ArgoCD Application through the `ImageUpdatePolicy` CRD. It periodically polls ECR, Docker Hub, GitHub Container Registry, and others to detect new image tags. There are several detection methods: the latest semver, a specific regex pattern, a specific prefix, and so on. When it detects a new tag, it either creates a commit directly in the Git repository or updates the ArgoCD Application's parameters. ArgoCD detects this change and performs the sync.
+Since v1.0, Image Updater is configured with an `ImageUpdater` CR that names the target Applications and images (the annotation style in the example below is the v0.x configuration). It periodically polls ECR, Docker Hub, GitHub Container Registry, and others to detect new image tags. There are several detection methods: the latest semver, a specific regex pattern, a specific prefix, and so on. When it detects a new tag, it either creates a commit directly in the Git repository or updates the ArgoCD Application's parameters. ArgoCD detects this change and performs the sync.
+
+![A commit is built by CodeBuild and pushed to ECR; Image Updater polls ECR and commits to the manifests repository, and Argo CD syncs that change to update the Pods.](/diagrams/en/dop-c02-w6-image-updater-loop.svg)
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1

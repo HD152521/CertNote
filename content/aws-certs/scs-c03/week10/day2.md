@@ -114,20 +114,9 @@ aws elbv2 deregister-targets \
 
 해법은 **인터넷 경로는 끊고 조사 경로만 VPC 인터페이스 엔드포인트(PrivateLink)로 남기는 것**이다.
 
-```
-         ┌──────────────── 격리된 인스턴스 (i-0deadbeef) ────────────────┐
-         │  격리 SG: 인바운드 없음 / 아웃바운드 = SSM 엔드포인트 443 만    │
-         └───────────────┬───────────────────────────────┬──────────────┘
-                         │ 차단                          │ 허용
-                         ▼                               ▼
-                  인터넷 / NAT GW                VPC 인터페이스 엔드포인트
-                  (C2·유출 경로)                  com.amazonaws.<region>.ssm
-                        ✗                          ...ssmmessages
-                                                   ...ec2messages
-                                                          │
-                                                          ▼
-                                          SSM Run Command → 메모리 덤프 → S3(Object Lock)
-```
+![격리 인스턴스의 인터넷 경로는 차단하고 SSM 엔드포인트와 S3 엔드포인트만 남겨 덤프를 Object Lock 버킷에 보관하는 구조도](/diagrams/scs-c03-w10-isolation-channel.svg)
+
+덤프를 S3에 올리려면 S3용 VPC 엔드포인트도 있어야 하고, 격리 SG의 아웃바운드에 S3 prefix list 443을 함께 허용해야 한다(Gateway 엔드포인트 기준).
 
 이 구조가 **"격리하면 조사도 못 한다"는 딜레마의 표준 해답**이며, 준비(Preparation) 단계에서 미리 만들어 둬야 하는 인프라다. 사고가 난 뒤에 엔드포인트를 만들면 그 사이의 시간이 그대로 유출 시간이 된다.
 

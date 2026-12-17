@@ -130,6 +130,8 @@ The ACL **mask** is the tricky point. The mask is "the upper bound of the permis
 
 Even with an ACL, the standard owner/group/other permissions still exist, and there is an access decision order. ① If the user is the owner, the owner permissions apply → ② if they are in a named user ACL, that entry applies → ③ if they are in the owning group or a named group ACL, one of those applies (limited by the mask) → ④ if none match, other applies. Problems of the "I gave an ACL but the permission doesn't take effect" type are usually cases where the mask is trimming it, or where the user is the owner so the owner permissions apply first.
 
+![ACL check order: owner, named user, owning and named groups, then other, with the mask capping named and group entries](/diagrams/en/linux-master-1-w4-acl-order.svg)
+
 A company's audit team (the audit group) needed to be able to "only read" a specific log directory. But that directory was already owned by the ops group and the group slot of the standard permissions was occupied by ops. A second group could not be put in with standard permissions, so they added a read + directory-entry ACL for the audit group with `setfacl -m g:audit:rX -R /var/log/app`. It is a typical case where an ACL solved "different permissions for two groups," which was impossible with the standard permission model. (Uppercase `X` grants x only to directories/executable files, as seen in Day 3.)
 
 ```bash

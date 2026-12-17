@@ -17,6 +17,8 @@
 | Stacked (kubeadm default) | On each control plane node | 3 | Simpler; losing a node loses an API server and an etcd member together |
 | External | On separate hosts | 3 control plane + 3 etcd | Failures are decoupled; twice the hosts |
 
+![Stacked etcd versus external etcd topologies with three control plane nodes behind a load balancer](/diagrams/en/cka-w1-ha-etcd-topologies.svg)
+
 etcd needs a majority (quorum) to work, so use an odd number of members: 3 members tolerate 1 failure, 5 tolerate 2.
 
 ### Load balancer

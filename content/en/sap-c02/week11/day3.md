@@ -100,6 +100,8 @@ Config and CloudTrail are fundamentally different in "what they record." **Confi
 
 **Definition**: Amazon Security Lake is a fully managed security data lake service that automatically centralizes security data from AWS environments, SaaS providers, on premises, other cloud, and third-party sources into a purpose-built data lake in your own account. The data lives in Amazon S3 buckets and you keep ownership. Ingested data is converted to Apache Parquet and to a standard open-source schema called the **Open Cybersecurity Schema Framework (OCSF)**. It is a newly added service on the official comparison page.
 
+![Security log sources converted to OCSF Parquet, stored per Region and rolled up, then used by data and query access subscribers](/diagrams/en/sap-c02-w11-security-lake-ocsf.svg)
+
 **Native AWS sources**: CloudTrail management events and data events (S3, Lambda), EKS audit logs, Route 53 Resolver query logs, Security Hub findings, VPC Flow Logs, and WAFv2 logs. You can add custom sources as well.
 
 **Two subscriber access types**

@@ -120,6 +120,8 @@ These five work at different points, which people often confuse. **DeletionPolic
 
 `UpdatePolicy` is easily confused due to similar naming. Completely different from UpdateReplacePolicy (acts during replacement), it **controls how to proceed when a resource is updated in-place**. It's most known with AutoScalingGroup.
 
+![RollingUpdate replaces instances in batches inside the same ASG while waiting for cfn-signal; ReplacingUpdate creates a new ASG, moves the target group to it and then deletes the old one.](/diagrams/en/dop-c02-w8-rolling-vs-replacing.svg)
+
 ```yaml
 WebAsg:
   Type: AWS::AutoScaling::AutoScalingGroup

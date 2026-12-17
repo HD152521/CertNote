@@ -58,7 +58,7 @@ Today we add no new knowledge. We only build an **operating manual you can use a
 |------|------|
 | "millisecond latency, multiple consumers, reprocessing" | Kinesis Data Streams |
 | "load into S3 with minimal operational overhead" | Kinesis Data Firehose |
-| "real-time SQL aggregation over a stream" | Kinesis Data Analytics |
+| "real-time SQL aggregation over a stream" | Managed Service for Apache Flink (Flink SQL) |
 | "ingest camera/video streams" | Kinesis Video Streams |
 | "migrate an on-premises DB to AWS" | DMS |
 | "synchronized transfer of large files" | DataSync |

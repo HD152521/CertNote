@@ -92,6 +92,8 @@ route -n
 # 0.0.0.0    192.168.0.1   0.0.0.0   UG   ...
 ```
 
+![A destination on the same network is sent directly; anything else goes to the default gateway](/diagrams/en/linux-master-2-w9-default-gateway.svg)
+
 - **The line starting with `default` (or `0.0.0.0`) is the default gateway.** All traffic leaving the internal network goes through it.
 
 ```text

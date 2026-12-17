@@ -118,6 +118,8 @@ aws ssm-incidents create-response-plan \
 
 흐름은 이렇다. CloudWatch Alarm(Critical) → EventBridge → Incident Manager Response Plan이 발동 → 인시던트 오픈 → on-call 팀을 SMS/Voice/Email로 호출(engage) → Slack/Chime 인시던트 채널 자동 생성 → SSM Automation Runbook 첨부 → Timeline 자동 기록 시작. 응답이 없으면 Escalation Plan이 다음 그룹을 부른다.
 
+![CloudWatch 알람이 EventBridge 를 거쳐 Response Plan 을 발동하면 당직 호출, 채팅 채널, 런북, 타임라인이 시작되고 응답이 없으면 Escalation Plan 이 다음 그룹을 부른다.](/diagrams/dop-c02-w12-incident-manager-flow.svg)
+
 > Incident Manager의 구조(명령 체계·역할·단계적 에스컬레이션·타임라인)는 1970년대 미국 산불 대응에서 정립된 **ICS**(Incident Command System, 사건 지휘 체계)를 소프트웨어 운영에 옮긴 것이다. ICS의 원리는 (1) **단일 지휘관**(Incident Commander)이 조정을 책임지고, (2) 역할이 사전 정의돼 누가 무엇을 하는지 모호하지 않으며, (3) **통제 범위**(span of control, 한 사람이 직접 관리하는 인원 3~7명)를 넘으면 계층을 늘리고, (4) 모든 활동이 기록된다는 것이다. Google SRE의 인시던트 관리와 PagerDuty의 Incident Response 가이드 모두 ICS를 명시적으로 차용한다. Escalation Plan은 ICS의 "응답 없는 자원은 다음 자원으로 자동 승계"를, Timeline은 ICS의 활동 일지(activity log)를 구현한 것이다. 즉 Incident Manager는 50년간 검증된 비상 대응 조직론을 클라우드 API로 코드화한 셈이다.
 
 ## 외부 SaaS 통합 — PagerDuty, OpsGenie

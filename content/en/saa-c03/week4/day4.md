@@ -130,7 +130,7 @@ Origin
 - Supported events: Viewer Request, Viewer Response only
 
 **Lambda@Edge**:
-- Run on 13 Regional Edge Caches
+- Run on Regional Edge Caches (currently 15)
 - Runtime: Node.js 16.x, Python 3.11 (full runtime)
 - Memory: up to 10GB, execution time: up to 30 seconds (Origin events)
 - Cold start: tens to hundreds of ms
@@ -184,7 +184,9 @@ For paid video, user-only files, and time-limited downloads, use Signed URLs and
 4. User accesses via the Signed URL → CloudFront verifies the signature → returns content if valid
 ```
 
-> 📚 **Case study**: Netflix's content distribution is based on CloudFront Signed URLs. When a user hits the play button, the Netflix backend checks that user's subscription status and issues a Signed URL valid within a time window. The video segments are fetched from CloudFront via this URL and played. It's the core mechanism preventing others from watching for free by sharing a URL.
+![Sequence in which the backend issues a signed URL and CloudFront verifies it with the public key before returning content](/diagrams/en/saa-c03-w4-signed-url-flow.svg)
+
+**Example**: if you distribute a paid subscription video service with CloudFront, the backend checks the user's subscription status when they press play and issues a Signed URL (or Signed Cookie) valid for a limited time. The player fetches video segments from CloudFront with it. It is the core mechanism that stops others from watching for free by sharing a URL.
 
 ## CloudFront + WAF: Integrated Edge Security
 

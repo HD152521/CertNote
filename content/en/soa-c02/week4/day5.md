@@ -147,6 +147,8 @@ The ML algorithm of CloudTrail Insights is not public, but the algorithms suited
 
 Auto Remediation automatically runs an SSM Automation Runbook when a Config Rule detects NON_COMPLIANT. In practice, 90% of "it does not work" cases come from one of three causes.
 
+![The path from Config rule to SSM Automation with the failure points: parameters, role permissions and deleted resources](/diagrams/en/soa-c02-w4-config-auto-remediation-failures.svg)
+
 1. **Insufficient AutomationAssumeRole permissions**: the IAM Role used when the Runbook runs lacks permission to modify the target resource
 2. **Runbook parameter mapping error**: the resource ARN from the Config Rule is not passed correctly as an input parameter of the Runbook
 3. **The resource was already deleted**: the resource disappeared between the time the Rule evaluated it and the time the Runbook ran

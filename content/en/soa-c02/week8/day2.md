@@ -220,6 +220,8 @@ All of them publish to CloudWatch, so you can alarm on them. The **network healt
 
 A request passes CloudFront, AWS WAF, a load balancer and a container before it is answered. Each layer logs different things, and most logging is **off until you turn it on**.
 
+![Logs produced at CloudFront, WAF, ALB and containers and where each can be sent](/diagrams/en/soa-c02-w8-edge-to-container-logs.svg)
+
 | Source | What it records | Destinations |
 |--------|-----------------|--------------|
 | **ALB access logs** | Every request: client IP, target, processing times, status codes. Best effort, a file per node every 5 minutes | Amazon S3 (newer option: CloudWatch Logs delivery to CloudWatch Logs, Firehose or S3) |

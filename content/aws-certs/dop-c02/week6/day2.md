@@ -266,8 +266,8 @@ Capacity Provider는 ECS Task가 실행될 인프라(Fargate On-Demand, Fargate 
 - `base: 2`의 FARGATE → 처음 2개 Task는 무조건 On-Demand FARGATE
 - 이후 추가 Task: weight 비율로 분배
   - FARGATE weight=1, FARGATE_SPOT weight=4 → 총 5 unit 중 On-Demand 1/5(20%), Spot 4/5(80%)
-- 결과: Task가 10개면 → 2개 On-Demand(base) + 6.4개 On-Demand(비율) + 1.6개... 아니라
-- **정확한 계산**: base 2개는 On-Demand. 나머지 8개는 weight 비율 = 1:4 → On-Demand 1.6개 → 반올림 = 2개, Spot 6.4개 → 6개. 실제로는 Task별로 비율에 맞게 배분.
+- 예: Task가 10개면 base 2개가 먼저 On-Demand에 놓이고, 남은 8개를 1:4로 나눈다. 비율대로면 On-Demand 1.6개, Spot 6.4개인데 Task는 정수이므로 대략 2개와 6개가 된다.
+- 합계는 On-Demand 약 4개(base 2 + 2), Spot 약 6개다.
 
 ```bash
 # ECS Service에 Capacity Provider Strategy 적용

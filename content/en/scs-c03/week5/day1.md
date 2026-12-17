@@ -152,32 +152,9 @@ This statement is the delegation that says "allow IAM policies in this account t
 
 Evaluation flow: a KMS request passes when (1) the key policy explicitly allows it, or delegates to IAM and IAM allows it, and (2) there is no explicit Deny in any policy. An explicit Deny always takes precedence.
 
-```
-[ KMS request permission evaluation order ]
+![KMS request evaluation flow: SCP deny, key policy deny, direct allow or delegation plus IAM allow, then condition check](/diagrams/en/scs-c03-w5-kms-evaluation.svg)
 
-  kms:Decrypt request (Principal = role/app)
-        │
-        ▼
-  ① Deny in an SCP (Organizations)?  ──── yes ──→ denied
-        │ no
-        ▼
-  ② Explicit Deny in the key policy?  ──── yes ──→ denied
-        │ no
-        ▼
-  ③ Does the key policy directly Allow the principal? ─── yes ──→ go to ⑥
-        │ no
-        ▼
-  ④ Does the key policy delegate to the account root (kms:*)? ─ no ─→ denied (no matter how open IAM is, it is useless)
-        │ yes
-        ▼
-  ⑤ Does an IAM identity-based policy Allow? ── no ─→ denied
-        │ yes
-        ▼
-  ⑥ Does it pass the grant or Condition check? ─ no ─→ denied
-        │ yes
-        ▼
-       allowed → decrypt in the HSM → recorded in CloudTrail
-```
+A grant is a separate path that gives permission to a grantee outside this flow (see the comparison of the three mechanisms below).
 
 Step ④ is the unique point of KMS. In other services, "if IAM is open, access works" is the norm, but in KMS **the resource side must open the door first** for IAM to matter. An S3 bucket policy is also resource-based, but S3 access can be established with IAM alone within the same account - KMS is the exception.
 
@@ -335,13 +312,15 @@ With XKS (External Key Store), KMS does not perform cryptographic operations its
 
 ## Multi-Region Keys
 
-By default, a KMS key is tied to a *single Region*, and data encrypted with a key in one Region cannot be decrypted in another Region (because the key cannot leave that Region). A multi-Region key is a primary/replica key set that replicates *the same key material and key ID* across multiple Regions, so data encrypted in one Region can be decrypted with the identical key in another Region. It is used for DynamoDB global tables and cross-Region DR scenarios. Note, however, that key policies are managed independently per Region.
+By default, a KMS key is tied to a *single Region*, and data encrypted with a key in one Region cannot be decrypted in another Region (because the key cannot leave that Region). A multi-Region key is a primary/replica key set that replicates *the same key material and key ID* across multiple Regions, so data encrypted in one Region can be decrypted with the identical key in another Region. It is used when client-side encrypted data is replicated across Regions (for example in DynamoDB global tables) and in cross-Region DR scenarios. Note, however, that key policies are managed independently per Region.
 
 To copy an EBS snapshot encrypted with an ordinary (single-Region) KMS key to another Region, *re-encryption* with a key in the destination Region is required. Unless it is a multi-Region key, the key itself cannot cross Regions.
 
 A multi-Region key is not a "global key." The primary and replica share *the same key material and the same key ID*, but **the key policy, grants, alias, and tags are completely independent per Region.** Opening the key policy of the Seoul Region replica does not open the Virginia primary, and the reverse is also true. "I used a multi-Region key but got AccessDenied in the other Region" is a typical scenario caused by not replicating the policy. Also, you turn on automatic rotation only on the primary, and the rotated key material propagates to the replicas.
 
-> 🎯 **Scenario**: "We run a DynamoDB global table in two Regions, Seoul and Tokyo, encrypt at rest with customer managed keys in both Regions, and must be able to read the data from either side in a DR situation." → Create a multi-Region key as the primary in Seoul, create a replica in Tokyo, and then **configure the key policies of both Regions identically.** Creating two separate single-Region keys fails, because the ciphertext of items replicated between Regions cannot be decrypted in the other Region. Conversely, if "data never moves between Regions at all," a multi-Region key actually widens the exposure surface of the key material, so a single-Region key is right.
+![A primary multi-Region key replicated to another Region with the same key ID and material, each Region keeping its own key policy](/diagrams/en/saa-c03-w8-multi-region-keys.svg)
+
+> 🎯 **Scenario**: "We run a DynamoDB global table in two Regions, Seoul and Tokyo, encrypt items client-side with customer managed KMS keys before storing them, and must be able to read the data from either side in a DR situation." → Create a multi-Region key as the primary in Seoul, create a replica in Tokyo, and then **configure the key policies of both Regions identically.** Creating two separate single-Region keys fails, because the ciphertext of items replicated between Regions cannot be decrypted with the other Region's key. (With DynamoDB server-side encryption alone, each replica uses its own Regional key, so a multi-Region key is not required.) Conversely, if "data never moves between Regions at all," a multi-Region key actually widens the exposure surface of the key material, so a single-Region key is right.
 
 ## Reading KMS Usage in CloudTrail
 

@@ -36,6 +36,8 @@ Day 1에서 만난 "모든 것은 파일이다"라는 철학이 실제로 어떻
 | `/mnt`, `/media` | 마운트 지점 | 임시 마운트(/mnt), 자동 마운트(/media) |
 | `/opt` | 선택 패키지 | 서드파티 대형 응용 프로그램 |
 
+![FHS 디렉터리 트리: 루트 / 아래의 /bin, /sbin, /etc, /home, /var, /usr, /dev, /proc 와 각 역할](/diagrams/linux-master-2-w4-fhs-tree.svg)
+
 `/bin`과 `/sbin`은 쓰임이 다르다. `/bin`은 모든 사용자가 쓰는 일반 명령(ls, cp), `/sbin`은 주로 관리자(root)가 쓰는 시스템 관리 명령(fdisk, reboot)이다. "s"는 system 또는 superuser를 뜻한다. 마찬가지로 `/usr/bin`, `/usr/sbin`도 같은 구분을 따른다. 최근 배포판은 `/bin`을 `/usr/bin`의 심볼릭링크로 통합(usrmerge)하는 추세다.
 
 ## 가상 파일시스템 — /proc와 /sys

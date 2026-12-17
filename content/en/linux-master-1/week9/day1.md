@@ -89,6 +89,8 @@ Memory anchors:
 - What SOA defines: the authoritative server for this zone, and **when** secondary servers should refresh.
 - Memorizing the **five timer fields** is the key to the practical exam.
 
+![The secondary checks the Serial and refreshes the zone according to Refresh, Retry and Expire](/diagrams/en/linux-master-1-w9-soa-refresh.svg)
+
 ```dns
 $TTL 86400
 @   IN  SOA  ns1.example.com. admin.example.com. (

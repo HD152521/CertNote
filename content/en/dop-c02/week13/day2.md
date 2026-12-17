@@ -95,6 +95,10 @@ A hidden pitfall in multi-region data is encryption. When S3 CRR replicates encr
 
 **Multi-Region Key (MRK)** solves this. Create a Primary MRK in one region, replicate Replica MRKs to others, and they **share the same key material and key ID (mrk- prefix)**. So data encrypted with an MRK in region A can be decrypted with the replica MRK in region B—ciphertext is valid across region boundaries.
 
+Note, however, that most AWS services integrated with KMS, S3 CRR among them, treat an MRK like a single-Region key and re-encrypt the data key in the destination Region. Moving ciphertext as is and decrypting it applies mainly where you call KMS yourself, as in client-side encryption.
+
+![A multi-Region key synchronizes the primary key material to a replica key in another Region with the same key ID but its own key policy, so copied data can be decrypted locally in Region B.](/diagrams/en/saa-c03-w8-multi-region-keys.svg)
+
 ```bash
 aws kms create-key --multi-region   # Create Primary MRK
 aws kms replicate-key --key-id mrk-abc --replica-region us-east-1  # Replicate

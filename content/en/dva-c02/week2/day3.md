@@ -158,18 +158,13 @@ ec2.modify_snapshot_tier(
 
 To the user, EBS encryption looks like a single toggle, but internally it uses KMS's envelope encryption.
 
-```
-1. When creating an EBS volume, send a "GenerateDataKey" request to KMS
-2. KMS returns a plaintext data key (DEK) + an encrypted DEK
-3. The Nitro Card on the EC2 host keeps the plaintext DEK in memory (memory only)
-4. Encrypt every block of the volume with the DEK using AES-256-XTS and write to disk
-5. The encrypted DEK is stored together in the volume metadata
-6. Each time the instance reboots or moves, the encrypted DEK is decrypted again via a KMS Decrypt call
-```
+![At volume creation KMS returns an encrypted DEK that is stored in volume metadata; on attach KMS decrypts it and the plaintext DEK lives only in Nitro memory to encrypt blocks.](/diagrams/en/dva-c02-w2-ebs-encryption-keys.svg)
+
+At volume creation KMS returns only the encrypted DEK, without plaintext (`GenerateDataKeyWithoutPlaintext`); the plaintext DEK is obtained with `Decrypt` when the volume is attached. Every block on the volume is encrypted with AES-256-XTS.
 
 The key points are ① the plaintext DEK exists only inside KMS and in EC2 host memory (never written to disk), ② all IO is transparently encrypted/decrypted (invisible to the application), and ③ the performance impact is < 1% (using AES-NI hardware acceleration).
 
-KMS Multi-Region Keys launched in 2021. Since the same key material can be used in multiple Regions, an EBS snapshot copied cross-region can be decrypted with the same key. Previously you had to create a new key in each Region and re-encrypt on snapshot copy. Note, though, that Multi-Region Keys are possible only for customer-managed CMKs, not for KMS's fully-managed CMKs.
+KMS Multi-Region Keys launched in 2021. The same key material can be used in multiple Regions. However, most AWS services, EBS included, treat a Multi-Region Key like a single-Region key, so a cross-Region snapshot copy is re-encrypted under the KMS key in the destination Region. Note, though, that Multi-Region Keys are possible only for customer-managed CMKs, not for KMS's fully-managed CMKs.
 
 **The 5 steps to encrypt an unencrypted volume**: ① create a snapshot (unencrypted) → ② make an encrypted copy with `copy-snapshot --encrypted --kms-key-id` → ③ create a new volume from the encrypted snapshot → ④ detach the original volume and attach the new volume → ⑤ delete the original after verification. This order is the encryption-conversion procedure.
 

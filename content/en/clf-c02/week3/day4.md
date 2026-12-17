@@ -95,6 +95,8 @@ Elastic Beanstalk takes this whole list away. The developer just uploads the cod
 
 What's important is that **Beanstalk isn't doing magic**. Behind the scenes, the very EC2 and ELB we know are created, and what actually creates them is CloudFormation. In other words, Beanstalk is closer to "an automatic assembly recipe layered on top of CloudFormation." If needed, you can look into the created resources directly and adjust them.
 
+![A developer uploads code and Beanstalk uses CloudFormation to create a load balancer, EC2 and Auto Scaling](/diagrams/en/clf-c02-w3-beanstalk-flow.svg)
+
 > 📚 **Case study**: A startup with only three developers launched its first service. With no room to hire an infrastructure person, they started by uploading code to Beanstalk and spent the first few months on feature development alone, without worrying about infrastructure. Only after users grew and the setup got complex did the team move toward defining the infrastructure directly with CloudFormation. They chose **convenience at first and control later**. On the exam, if "quickly, without infrastructure knowledge" is emphasized, it leans Beanstalk.
 
 > ⚠️ **Pitfall**: Beanstalk and CloudFormation are not rivals. The split isn't "which is better" but **"do you need fine-grained control, or fast deployment?"** And Beanstalk focuses on deploying web applications, so if a question is about "defining the entire infrastructure including the VPC and network," the answer is CloudFormation.

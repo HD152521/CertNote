@@ -126,6 +126,8 @@ Traditional K8s node autoscaling uses **Cluster Autoscaler (CA)**. Pending Pods 
 
 Core difference: bypasses ASG, and **selects instance types dynamically each time**. Karpenter evaluates EC2 Spot Price, On-Demand Price, and availability zones in real-time, choosing the cheapest fit for that moment. c6i.xlarge Spot was cheapest yesterday; today m6a.xlarge Spot might be. Cluster Autoscaler bound to ASG lacks this flexibility.
 
+![Cluster Autoscaler adds nodes through an ASG, while Karpenter calls the EC2 Fleet API directly and later consolidates nodes](/diagrams/en/sap-c02-w7-karpenter-vs-cluster-autoscaler.svg)
+
 **Consolidation** is another strength. Pods decrease, spread across 4 nodes—Karpenter consolidates to 2, cutting costs. Consolidation respects PDB, leaving `do-not-disrupt` annotated Pods untouched. This behavior uses K8s' graceful shutdown standard, applying without code changes.
 
 ```yaml

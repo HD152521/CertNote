@@ -53,6 +53,8 @@
 - In programmatic tool calling, the model **bundles several tool calls into code**, hands it to an execution environment in one go, and receives only the final result it needs.
 - For example, a task like "look up 100 items one by one and compute the total" can be handled with one run of code containing a loop instead of 100 separate round trips.
 
+![Basic tool calls piling results into context versus programmatic calling that returns only the final result](/diagrams/en/ccar-f-w2-programmatic-tool-calling.svg)
+
 | Approach | Number of round trips | How much intermediate result stays in the context |
 |---|---|---|
 | Repeating basic tool calls | One per task step | The result of every step piles up |

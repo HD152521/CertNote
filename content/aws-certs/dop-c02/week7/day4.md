@@ -344,6 +344,10 @@ Catch는 Retry가 모두 실패한 후 매칭. `States.ALL`은 모든 에러, `L
 
 DOP 시험에 나오는 대표적인 Step Functions 시나리오.
 
+![us-east-1 배포·대기·알람 확인 뒤 eu-west-1 로 이어지고, eu-west-1 알람이면 eu-west-1, us-east-1 순으로 이전 리비전을 다시 배포하는 상태 머신](/diagrams/dop-c02-w7-multiregion-rollback.svg)
+
+롤백 상태가 `stopDeployment` 가 아니라 `createDeployment` 인 이유가 있다. `StopDeployment` 는 **진행 중인** 배포만 멈출 수 있고, 30분을 기다린 뒤에는 배포가 이미 끝나 있을 수 있다(`DeploymentAlreadyCompletedException`). CodeDeploy 의 롤백은 이전 리비전을 **새 배포**로 다시 내보내는 것이므로, 실행 입력에 `previousRevision` 을 함께 받아 둔다.
+
 ```json
 {
   "Comment": "Multi-region progressive deployment with auto-rollback",
@@ -391,7 +395,8 @@ DOP 시험에 나오는 대표적인 Step Functions 시나리오.
       "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
         "ApplicationName": "MyApp",
-        "DeploymentGroupName": "euw1-prod"
+        "DeploymentGroupName": "euw1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.revision"}
       },
       "ResultPath": "$.euw1Deploy",
       "Next": "WaitEUW1"
@@ -416,20 +421,24 @@ DOP 시험에 나오는 대표적인 Step Functions 시나리오.
     },
     "RollbackEUW1": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::aws-sdk:codedeploy:stopDeployment",
+      "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
-        "DeploymentId.$": "$.euw1Deploy.DeploymentId",
-        "AutoRollbackEnabled": true
+        "ApplicationName": "MyApp",
+        "DeploymentGroupName": "euw1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.previousRevision"}
       },
+      "ResultPath": "$.euw1Rollback",
       "Next": "RollbackUSE1"
     },
     "RollbackUSE1": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::aws-sdk:codedeploy:stopDeployment",
+      "Resource": "arn:aws:states:::aws-sdk:codedeploy:createDeployment",
       "Parameters": {
-        "DeploymentId.$": "$.use1Deploy.DeploymentId",
-        "AutoRollbackEnabled": true
+        "ApplicationName": "MyApp",
+        "DeploymentGroupName": "use1-prod",
+        "Revision": {"RevisionType": "S3", "S3Location.$": "$.previousRevision"}
       },
+      "ResultPath": "$.use1Rollback",
       "Next": "FailureEnd"
     },
     "Success": {"Type": "Succeed"},
@@ -440,7 +449,7 @@ DOP 시험에 나오는 대표적인 Step Functions 시나리오.
 
 이 구조의 가치는 모든 분기·대기·롤백이 **한 JSON에 명시적으로 표현**된다는 점. Lambda로 같은 로직을 짜면 DynamoDB 상태 테이블 + Step 추적 + 에러 처리 + 롤백 순서 보장에 200줄 이상 필요하고 디버깅이 거의 불가능하다.
 
-> 🎯 **시나리오**: "us-east-1 → eu-west-1 → ap-northeast-2 순서로 배포하되, 각 리전에서 30분 모니터링 후 알람 발동 시 그때까지 배포된 모든 리전을 역순으로 롤백." — 답은 위 구조 + AP 리전 추가. 구성 요소는 (1) Wait + Choice 패턴, (2) ResultPath로 각 리전의 deploymentId 누적, (3) Catch로 역순 롤백 트리거다. 비슷한 시나리오가 출제될 수 있다.
+> 🎯 **시나리오**: "us-east-1 → eu-west-1 → ap-northeast-2 순서로 배포하되, 각 리전에서 30분 모니터링 후 알람 발동 시 그때까지 배포된 모든 리전을 역순으로 롤백." — 답은 위 구조 + AP 리전 추가. 구성 요소는 (1) Wait + Choice 패턴, (2) 되돌릴 이전 리비전을 실행 입력에 보관하고 ResultPath로 각 리전의 배포 결과 누적, (3) Catch로 역순 롤백 트리거다. 비슷한 시나리오가 출제될 수 있다.
 
 ## CDK + Step Functions: 타입 안전한 워크플로
 
@@ -479,12 +488,14 @@ const checkUSE1 = new tasks.LambdaInvoke(this, 'CheckUSE1Alarm', {
 
 const rollbackUSE1 = new tasks.CallAwsService(this, 'RollbackUSE1', {
   service: 'codedeploy',
-  action: 'stopDeployment',
+  action: 'createDeployment',
   parameters: {
-    DeploymentId: sfn.JsonPath.stringAt('$.use1Deploy.DeploymentId'),
-    AutoRollbackEnabled: true,
+    ApplicationName: 'MyApp',
+    DeploymentGroupName: 'use1-prod',
+    Revision: sfn.JsonPath.objectAt('$.previousRevision'),
   },
   iamResources: ['*'],
+  iamAction: 'codedeploy:CreateDeployment',
 });
 
 const decision = new sfn.Choice(this, 'USE1Decision')
@@ -637,7 +648,7 @@ C) Map 사용
 D) Parallel 사용
 
 **정답: B**
-해설: 멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 deploymentId를 누적하고, Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(D)은 동시 실행이라 순차 보장 안 됨, Map(C)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나.
+해설: 멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 배포 결과를 누적하고(롤백은 이전 리비전을 새로 배포), Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(D)은 동시 실행이라 순차 보장 안 됨, Map(C)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나.
 
 ---
 

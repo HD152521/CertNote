@@ -127,7 +127,7 @@
 | "대규모 코퍼스를 매우 빠르게 문서 분류" | BlazingText supervised | fastText 기반, GPU 가속 |
 | "정형 + 결측치 + 비선형 + 고정확도" | XGBoost | 결측 자체 처리, 비선형 포착 |
 | "수억 행 + 빠름 + 계수 해석" | Linear Learner | 대규모 선형 |
-| "실시간 스트림에서 이상" | Kinesis Data Analytics RCF | 스트림 내 SQL 함수 |
+| "실시간 스트림에서 이상" | Managed Service for Apache Flink의 RCF | Flink 애플리케이션에서 실행(KDA for SQL은 종료) |
 | "ML 인력 없이 빠르게 출시" | Comprehend / Rekognition / Forecast / Personalize | 관리형 AI 서비스 |
 
 ## 지표와 튜닝 방향 요약

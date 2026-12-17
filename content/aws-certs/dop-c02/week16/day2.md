@@ -25,11 +25,13 @@ DR 전략을 구현하는 도구들은 각각 **다른 계층(데이터/라우�
 | DynamoDB Global Tables | 키-값 DB | Active-Active, LWW 충돌 해소 | "두 리전 동시 쓰기 키-값" |
 | S3 CRR / RTC | 객체 스토리지 | CRR 비동기, RTC 15분 SLA | "S3 객체 15분 내 복제 보장" |
 | Route 53 | DNS 라우팅 | Failover/Latency/Weighted + Health Check | "DNS 기반 페일오버" |
-| Global Accelerator | 네트워크(L4) | Anycast IP, ~1초 페일오버, 고정 IP | "고정 IP + 빠른 페일오버" |
+| Global Accelerator | 네트워크(L4) | Anycast IP, 1분 미만 페일오버, 고정 IP | "고정 IP + 빠른 페일오버" |
 | AWS Backup | 백업 오케스트레이션 | Cross-Region/Account 복사 | "중앙 백업 정책 + 리전 복제" |
 | CloudFormation StackSets | 인프라 | 멀티 리전/계정 템플릿 배포 | "DR 리전에 동일 인프라" |
 
-> **Route 53과 Global Accelerator는 둘 다 "페일오버"를 하지만 작동 계층이 완전히 다르다.** Route 53은 **DNS 계층(L7 이름 해석)**에서 동작한다 — Health Check가 실패하면 DNS 응답을 대체 엔드포인트로 바꾼다. 문제는 **DNS 캐싱(TTL)**이다. 클라이언트·리졸버가 이전 IP를 TTL 동안 캐시하므로, TTL을 짧게(예: 60초) 줘도 페일오버에 수십 초~수 분이 걸리고, 일부 클라이언트는 TTL을 무시한다. Global Accelerator는 **네트워크 계층(Anycast IP)**에서 동작한다 — 사용자에게 변하지 않는 고정 IP 2개를 주고, 그 IP로 들어온 트래픽을 AWS 백본에서 건강한 엔드포인트로 라우팅한다. 엔드포인트가 죽으면 **DNS를 거치지 않고** 백본 레벨에서 ~1초 내 다른 리전으로 돌린다. 그래서 "IP를 바꿀 수 없는 클라이언트(방화벽 화이트리스트·IoT)" 또는 "1초급 빠른 페일오버"가 단서면 Global Accelerator, "표준적·저비용 DNS 페일오버"면 Route 53이다. 핵심: DNS 페일오버의 한계(TTL 캐싱)를 Global Accelerator가 우회한다는 인과를 알아야 한다.
+> **Route 53과 Global Accelerator는 둘 다 "페일오버"를 하지만 작동 계층이 완전히 다르다.** Route 53은 **DNS 계층(L7 이름 해석)**에서 동작한다 — Health Check가 실패하면 DNS 응답을 대체 엔드포인트로 바꾼다. 문제는 **DNS 캐싱(TTL)**이다. 클라이언트·리졸버가 이전 IP를 TTL 동안 캐시하므로, TTL을 짧게(예: 60초) 줘도 페일오버에 수십 초~수 분이 걸리고, 일부 클라이언트는 TTL을 무시한다. Global Accelerator는 **네트워크 계층(Anycast IP)**에서 동작한다 — 사용자에게 변하지 않는 고정 IP 2개를 주고, 그 IP로 들어온 트래픽을 AWS 백본에서 건강한 엔드포인트로 라우팅한다. 엔드포인트가 죽으면 **DNS를 거치지 않고** 백본 레벨에서 1분 안에 다른 리전으로 돌린다. 그래서 "IP를 바꿀 수 없는 클라이언트(방화벽 화이트리스트·IoT)" 또는 "DNS TTL에 좌우되지 않는 빠른 페일오버"가 단서면 Global Accelerator, "표준적·저비용 DNS 페일오버"면 Route 53이다. 핵심: DNS 페일오버의 한계(TTL 캐싱)를 Global Accelerator가 우회한다는 인과를 알아야 한다.
+
+![Route 53 는 헬스 체크 실패 시 DNS 응답을 바꾸지만 클라이언트가 TTL 동안 옛 IP 를 쓰고, Global Accelerator 는 고정 Anycast IP 를 그대로 둔 채 AWS 백본에서 건강한 리전으로 돌린다.](/diagrams/dop-c02-w16-route53-vs-ga-failover.svg)
 
 > ⚠️ **함정**: DynamoDB Global Tables는 **Active-Active이고 충돌을 "마지막 쓰기 승리(Last Writer Wins, LWW)"로 해소**한다. 이것은 강한 일관성이 아니다 — 두 리전에서 같은 키를 거의 동시에 다르게 쓰면, 타임스탬프가 늦은 쓰기가 이긴다(앞선 쓰기는 조용히 사라진다). "두 리전에서 동일 레코드를 동시 수정해도 둘 다 보존돼야 한다"는 요건이면 LWW로는 안 되고 애플리케이션 레벨 충돌 해소(예: CRDT, 벡터 클록)나 단일 라이터 설계가 필요하다. 시험에서 "Active-Active 키-값"은 거의 항상 DynamoDB Global Tables가 정답이지만, "동시 충돌 데이터 손실 없음"이라는 추가 조건이 붙으면 LWW의 한계를 떠올려야 한다. 또 하나: Aurora Global Database의 secondary 리전은 기본적으로 **읽기 전용**이며, 쓰기를 받으려면 명시적 **페일오버(promote)**가 일어나야 한다 — Active-Active 쓰기 DB가 아니다.
 
@@ -89,11 +91,11 @@ DR 전략을 구현하는 도구들은 각각 **다른 계층(데이터/라우�
 
 ![소스 계정의 Link 가 모니터링 계정의 Sink 로 연결되어 메트릭·로그·트레이스를 읽는 구조](/diagrams/dop-c02-w16-oam-sink-link.svg)
 
-> 🎯 **시나리오**: "글로벌 전자상거래가 ap-northeast-2(주)·us-east-1(DR)로 운영된다. 요구사항: ① SQL DB는 RTO 1분·RPO 수 초 ② 장바구니(키-값)는 양 리전 동시 처리 ③ 클라이언트가 IP를 화이트리스트해 IP 변경 불가, 페일오버 1초 ④ 40개 계정의 관찰성을 단일 대시보드로 ⑤ 페일오버 절차가 주 리전 장애에 의존하면 안 됨." → ① **Aurora Global Database**(secondary promote). ② **DynamoDB Global Tables**(LWW 한계 인지). ③ **Global Accelerator**(고정 Anycast IP, DNS TTL 우회). ④ **CloudWatch OAM**(Sink/Link). ⑤ 페일오버 자동화(Route 53/GA Health Check + EventBridge + Step Functions)를 **DR 리전에서** 구동 — 2021 us-east-1 장애의 교훈. 다섯 단서가 도메인 3·3·3·4·3을 가로지른다.
+> 🎯 **시나리오**: "글로벌 전자상거래가 ap-northeast-2(주)·us-east-1(DR)로 운영된다. 요구사항: ① SQL DB는 RTO 1분·RPO 수 초 ② 장바구니(키-값)는 양 리전 동시 처리 ③ 클라이언트가 IP를 화이트리스트해 IP 변경 불가, 1분 안에 페일오버 ④ 40개 계정의 관찰성을 단일 대시보드로 ⑤ 페일오버 절차가 주 리전 장애에 의존하면 안 됨." → ① **Aurora Global Database**(secondary promote). ② **DynamoDB Global Tables**(LWW 한계 인지). ③ **Global Accelerator**(고정 Anycast IP, DNS TTL 우회). ④ **CloudWatch OAM**(Sink/Link). ⑤ 페일오버 자동화(Route 53/GA Health Check + EventBridge + Step Functions)를 **DR 리전에서** 구동 — 2021 us-east-1 장애의 교훈. 다섯 단서가 도메인 3·3·3·4·3을 가로지른다.
 
 ## 정리
 
-오늘 도메인 3+4의 30%를 다섯 줄기로 묶었다. 첫째, **RTO(시간축)와 RPO(데이터축)는 별개**이며 CAP 정리가 RPO=0과 가용성의 교환을 강제하고, Aurora Global의 "1초 미만 RPO"는 비동기 복제 타협이다. 둘째, **DR 4종은 콜드↔핫 스펙트럼의 네 점**으로 비용과 RTO/RPO가 반비례하며, 단서별(최저비용/핵심만/수분/RTO0) 매핑이 즉답이다. 셋째, **Route 53(DNS, TTL 한계)과 Global Accelerator(Anycast, 고정 IP·1초)는 작동 계층이 다르고**, DynamoDB Global Tables의 LWW, Aurora secondary의 읽기 전용이 함정이다. 넷째, **FIS는 카오스 엔지니어링으로 복원력을 증명**하며 Synthetics/Inspector와 역할이 다르다. 다섯째, **관찰성은 로그·메트릭·트레이스 세 기둥의 상관**이고, X-Ray 샘플링·EMF·Logs Insights 비용·Subscription Filter 분기·OAM 중앙 집계가 비용 효율 관찰성의 핵심이며, 2021 us-east-1 교훈처럼 페일오버 자동화는 DR 리전에서 구동해야 한다.
+오늘 도메인 3+4의 30%를 다섯 줄기로 묶었다. 첫째, **RTO(시간축)와 RPO(데이터축)는 별개**이며 CAP 정리가 RPO=0과 가용성의 교환을 강제하고, Aurora Global의 "1초 미만 RPO"는 비동기 복제 타협이다. 둘째, **DR 4종은 콜드↔핫 스펙트럼의 네 점**으로 비용과 RTO/RPO가 반비례하며, 단서별(최저비용/핵심만/수분/RTO0) 매핑이 즉답이다. 셋째, **Route 53(DNS, TTL 한계)과 Global Accelerator(Anycast, 고정 IP·1분 미만)는 작동 계층이 다르고**, DynamoDB Global Tables의 LWW, Aurora secondary의 읽기 전용이 함정이다. 넷째, **FIS는 카오스 엔지니어링으로 복원력을 증명**하며 Synthetics/Inspector와 역할이 다르다. 다섯째, **관찰성은 로그·메트릭·트레이스 세 기둥의 상관**이고, X-Ray 샘플링·EMF·Logs Insights 비용·Subscription Filter 분기·OAM 중앙 집계가 비용 효율 관찰성의 핵심이며, 2021 us-east-1 교훈처럼 페일오버 자동화는 DR 리전에서 구동해야 한다.
 
 다음 글에서는 도메인 5(인시던트)와 6(보안·컴플라이언스)를 통제(control) 이론과 자동 대응의 관점으로 다시 꿴다.
 
@@ -117,7 +119,7 @@ D) RDS Multi-AZ — RPO가 0이다
 
 ---
 
-**문제 2.** 클라이언트(파트너 방화벽)가 목적지 IP를 화이트리스트로 고정해 IP를 바꿀 수 없고, 리전 장애 시 1초 내 페일오버가 필요하다. Route 53 Failover만으로 부족한 이유와 올바른 선택은?
+**문제 2.** 클라이언트(파트너 방화벽)가 목적지 IP를 화이트리스트로 고정해 IP를 바꿀 수 없고, 리전 장애 시 1분 안에 페일오버해야 한다. Route 53 Failover만으로 부족한 이유와 올바른 선택은?
 
 A) NLB를 멀티 리전에 두면 된다
 
@@ -125,11 +127,11 @@ B) CloudFront를 쓰면 된다
 
 C) Route 53로 충분하다 — TTL을 0으로 하면 된다
 
-D) Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 ~1초 내 페일오버하므로 이 요건에 맞다
+D) Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 1분 안에 페일오버하므로 이 요건에 맞다
 
 **정답: D**
 
-해설: Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 ~1초 내 전환한다. TTL 0(C)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(B)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(A)는 멀티 리전 페일오버를 자체 제공하지 않는다.
+해설: Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 1분 안에 전환한다. TTL 0(C)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(B)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(A)는 멀티 리전 페일오버를 자체 제공하지 않는다.
 
 ---
 
@@ -217,6 +219,6 @@ D) `PutMetricData`를 매 호출마다 동기 실행
 
 1. RTO(시간축)와 RPO(데이터축)는 별개이며, CAP 정리가 RPO=0과 가용성을 교환시킨다(Aurora Global의 1초 미만은 비동기 타협).
 2. DR 4종은 콜드↔핫 스펙트럼이고 비용과 RTO/RPO가 반비례 — 단서별 즉답 매핑.
-3. Route 53(DNS·TTL 한계)과 Global Accelerator(Anycast·고정 IP·1초)는 계층이 다르고, DynamoDB LWW·Aurora secondary 읽기 전용이 함정.
+3. Route 53(DNS·TTL 한계)과 Global Accelerator(Anycast·고정 IP·1분 미만)는 계층이 다르고, DynamoDB LWW·Aurora secondary 읽기 전용이 함정.
 4. FIS는 카오스 엔지니어링으로 복원력을 증명하며 Synthetics/Inspector와 역할이 다르다.
 5. 관찰성은 로그·메트릭·트레이스의 상관이고, EMF·샘플링·Subscription Filter·OAM이 비용 효율 핵심, 페일오버 자동화는 DR 리전에서 구동(2021 us-east-1 교훈).

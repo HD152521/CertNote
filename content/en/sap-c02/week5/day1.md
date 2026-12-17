@@ -231,7 +231,7 @@ Explanation: Financial system, no conflicts = single write point required. Auror
 
 ---
 
-**Question 7.** A game company serves global users with UDP-based matchmaking servers. us-east-1 failure must failover to ap-northeast-2 within seconds. Which service to choose?
+**Question 7.** A game company serves global users with UDP-based matchmaking servers. us-east-1 failure must failover to ap-northeast-2 within 1 minute. Which service to choose?
 
 A) Global Accelerator + NLB
 B) API Gateway Regional endpoint
@@ -239,6 +239,6 @@ C) CloudFront + Lambda@Edge
 D) Route 53 Latency-Based Routing
 
 **Answer: A**
-Explanation: UDP protocol support + seconds-level failover (bypassing DNS cache) = Global Accelerator. Route 53 LBR has minutes failover due to DNS TTL. CloudFront doesn't support UDP. API Gateway HTTP-only.
+Explanation: UDP protocol support + failover in under a minute (bypassing DNS cache) = Global Accelerator. Route 53 LBR has minutes failover due to DNS TTL. CloudFront doesn't support UDP. API Gateway HTTP-only.
 
 ---

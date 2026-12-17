@@ -140,6 +140,8 @@ batch:
         compute-type: BUILD_GENERAL1_LARGE
 ```
 
+![lint 와 unit_test→integration_test 두 갈래가 합류한 뒤 package_x86·package_arm 으로 갈라지고 가장 긴 경로가 주황색으로 표시된 의존 그래프](/diagrams/dop-c02-w3-build-batch-graph.svg)
+
 이 그래프의 실행 시간은 "가장 긴 경로(Critical Path)"다:
 - `lint` 병렬 → 완료 후 대기
 - `unit_test` → `integration_test` → `package_x86` + `package_arm` 병렬

@@ -138,6 +138,10 @@ IDC가 IdP의 사용자 속성(예: Department, CostCenter)을 SAML Attribute로
       aws:ResourceTag/Project: ${aws:PrincipalTag/Project}
 ```
 
+S3 범용 버킷에서 `aws:ResourceTag` 조건은 버킷 태그를 보며, 해당 버킷에 ABAC를 켜야 평가된다.
+
+![IdP 사용자 속성이 SAML로 IDC에 전달되어 세션 태그가 되고, PrincipalTag와 ResourceTag의 Project가 일치할 때만 s3:GetObject가 허용되는 흐름](/diagrams/sap-c02-w2-abac-session-tags.svg)
+
 신규 사용자 추가나 신규 프로젝트 생성 시 IAM 정책 수정 불필요 — IdP에서 속성만 부여하면 끝.
 
 ABAC(Attribute-Based Access Control)은 NIST SP 800-162 (2014)에서 형식화된 모델. RBAC(Role-Based)은 "역할이 권한을 가진다", ABAC은 "주체·자원·환경 속성의 조합이 권한을 결정". RBAC은 N개 역할 × M개 권한의 곱셈 폭발이 발생하지만, ABAC은 속성 조합으로 동적 계산. 100+ 프로젝트가 있는 조직에서 ABAC이 결정적으로 우월하다.

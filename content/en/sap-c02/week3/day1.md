@@ -99,7 +99,9 @@ NAT Gateways are created per AZ and incur costs. If 50 VPCs each have NAT Gatewa
 NAT Gateway → Internet Gateway → Internet
 ```
 
-> ⚠️ **Pitfall**: When implementing the centralized Egress pattern, hairpinning issues can occur. When traffic from a spoke VPC reaches the Egress VPC through TGW, return traffic must correctly route back to the original VPC through TGW from the Egress VPC's routing table. For this to work, you must explicitly add TGW routes for each spoke VPC's CIDR in the Egress VPC's private subnet route table. Omitting this route causes asymmetric routing and connection failure.
+> ⚠️ **Pitfall**: When implementing the centralized Egress pattern, hairpinning issues can occur. When traffic from a spoke VPC reaches the Egress VPC through TGW, return traffic must correctly route back to the original VPC through TGW from the Egress VPC's routing table. For this to work, you must explicitly add a spoke CIDR → TGW route for each spoke VPC to the route table of **the public subnet that holds the NAT Gateway** in the Egress VPC, and the TGW route table used by the Egress attachment also needs routes to the spoke CIDRs. Omitting these routes means replies never get back and the connection fails.
+
+![Spoke VPC traffic leaves through TGW, the Egress VPC NAT Gateway and IGW, and returns via spoke CIDR routes in the NAT subnet](/diagrams/en/sap-c02-w3-centralized-egress.svg)
 
 ### Pattern 3: Explicit Blocking Using Blackhole Routes
 
@@ -128,6 +130,8 @@ Assume an EC2 instance in VPC-Dev (10.1.0.0/16) sends a packet to a DNS server i
 6. Return Packet: When the Shared DNS server responds, the Shared VPC route table must have 10.1.0.0/16 → tgw-xxx.
 7. The return packet reaches TGW and queries RT-Shared to which the Shared VPC Attachment is associated.
 8. If RT-Shared has a route 10.1.0.0/16 → Dev Attachment, it forwards to the Dev VPC.
+
+![TGW packet round trip: the request from Dev to Shared consults RT-Workload and the reply consults RT-Shared](/diagrams/en/sap-c02-w3-tgw-packet-journey.svg)
 
 > 🔍 **Deep Dive**: TGW's routing decisions are **Association-based**. That is, the Route Table associated with the Attachment on which the packet arrived has routing decision authority. In contrast, Propagation is advertising its CIDR to other Route Tables. Failing to understand this asymmetry makes debugging impossible as routing configurations become complex. You can track packet paths by combining VPC Flow Logs and TGW Flow Logs.
 

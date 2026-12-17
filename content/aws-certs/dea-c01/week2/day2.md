@@ -212,6 +212,8 @@ Lambda 이벤트 소스 매핑은 샤드마다 배치를 순서대로 넘긴다.
 | `DestinationConfig` | 없음 | 포기한 배치의 정보를 SQS·SNS 로 보냄 |
 | `StartingPosition` | 필수 | `TRIM_HORIZON`(가장 오래된 것부터) / `LATEST` / `AT_TIMESTAMP` |
 
+![Lambda 컨슈머의 실패 처리 흐름: 실패한 배치를 재시도하는 동안 뒤 레코드는 대기하고, 배치를 반분할하며, 한도를 넘으면 SQS·SNS 로 정보를 보내고 다음 배치로 넘어간다](/diagrams/dea-c01-w2-kds-lambda-failure.svg)
+
 - 함수가 오류를 반환하면 Lambda 는 그 샤드의 **다음 레코드로 넘어가지 않고** 같은 배치를 재시도한다. 기본값(무한 재시도)에서는 해석할 수 없는 레코드 하나가 보존 기간이 끝날 때까지 샤드를 막는다.
 - 표준 조합은 `BisectBatchOnFunctionError=true` + 재시도 횟수 제한 + 실패 대상(SQS/SNS) 지정이다. 문제 레코드만 격리하고 나머지는 흘려보낸다.
 - 재시도가 있으므로 같은 레코드를 두 번 받을 수 있다. 함수는 멱등하게 짠다.

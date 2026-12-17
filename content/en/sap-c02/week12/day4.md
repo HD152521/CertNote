@@ -102,43 +102,7 @@ NAT Instances are still considered in small environments for the reason of "no p
 
 Once there are dozens of accounts, the "NAT Gateway per AZ in every VPC" structure becomes the main cost culprit. 20 VPCs x 3 AZs = the hourly charge of 60 NATs goes out as a fixed cost regardless of traffic. So the centralized egress pattern appears.
 
-```
- ┌──────────────────────────────────────────────────────────────┐
- │  Network account (Infrastructure OU)                          │
- │                                                              │
- │   ┌────────────────── Egress VPC ────────────────────┐       │
- │   │  AZ-a: NAT GW ──┐                                │       │
- │   │  AZ-b: NAT GW ──┼──► Internet Gateway ──► Internet│       │
- │   │  AZ-c: NAT GW ──┘                                │       │
- │   │                                                  │       │
- │   │  ┌── Central Interface Endpoints (PrivateLink) ─┐ │       │
- │   │  │   KMS · SQS · SNS · ECR · Logs · SSM         │ │       │
- │   │  │   + shared Route 53 Private Hosted Zone      │ │       │
- │   │  └───────────────────────────────────────────┘    │       │
- │   └──────────────────────┬───────────────────────────┘       │
- │                          │                                   │
- │                  ┌───────▼────────┐                          │
- │                  │ Transit Gateway│  (shared to other accounts via RAM) │
- │                  └───┬────────┬───┘                          │
- └──────────────────────┼────────┼──────────────────────────────┘
-                        │        │
-      ┌─────────────────▼──┐  ┌──▼──────────────────┐
-      │ Workload account A  │  │ Workload account B   │
-      │  Spoke VPC          │  │  Spoke VPC           │
-      │  ┌───────────────┐  │  │  ┌───────────────┐  │
-      │  │ S3 Gateway EP │  │  │  │ S3 Gateway EP │  │  ◄── Free, each VPC
-      │  │ (free, a must)│  │  │  │ (free, a must)│  │      must have its own
-      │  └───────────────┘  │  │  └───────────────┘  │
-      │  Default route → TGW│  │  Default route → TGW│
-      └─────────────────────┘  └─────────────────────┘
-
-  ▼ Points where charges apply (watch for stacking)
-  Spoke → TGW            : TGW attachment hourly + processing per GB
-  TGW → Egress VPC       : (inside the same TGW)
-  Egress VPC NAT → Internet : NAT hourly + NAT processing per GB + internet egress
-  Note: S3 and DynamoDB traffic must never be put on this path.
-     Place a free Gateway Endpoint in each Spoke VPC so it bypasses both TGW and NAT.
-```
+![Workload VPCs egress through a shared TGW to NAT and IGW in the Network account, with the points where charges apply](/diagrams/en/sap-c02-w12-centralized-egress-multi-account.svg)
 
 Centralized egress is **not unconditionally cheaper**. A per-GB processing charge applies to all traffic passing through TGW, and the NAT processing charge applies on top of that. So the traffic unit price actually goes up. The point where this pattern pays off is on the **fixed charge side**: the hourly charge of 20 VPCs x 3 AZs = 60 NATs shrinks to 3 NATs. So the decision criterion is clear. **If there are many VPCs and each VPC has little traffic, centralization is advantageous; if there are few VPCs and very large traffic, distributed NAT is advantageous.** On top of this comes the non-cost benefit that "centralization lets you do security inspection (firewall, IDS) in one place," so in regulated environments it is adopted even while accepting the traffic charges.
 

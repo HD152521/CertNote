@@ -100,15 +100,9 @@ Policy의 Condition 절은 IAM 평가의 가장 강력한 부분이다. AWS는 �
 
 EKS(Kubernetes on AWS)에서 Pod에 IAM 권한을 주는 표준 방법이 IRSA(IAM Roles for Service Accounts)다. 핵심 아이디어는 Kubernetes Service Account를 OIDC 토큰의 issuer로 만들고, AWS가 그 OIDC provider를 신뢰해서 AssumeRoleWithWebIdentity를 허용하는 것이다.
 
-```
-1. Pod 시작 → Service Account의 OIDC 토큰을 자동 주입 (kube-apiserver가 sign)
-2. AWS SDK가 환경변수 AWS_ROLE_ARN, AWS_WEB_IDENTITY_TOKEN_FILE 확인
-3. SDK가 STS AssumeRoleWithWebIdentity 호출 (OIDC 토큰 함께)
-4. STS가 OIDC JWKS endpoint에서 EKS 클러스터 공개키 조회 → 토큰 서명 검증
-5. STS가 임시 자격증명 발급 (15분 ~ Role MaxSessionDuration)
-6. SDK가 만료 5분 전에 자동 재호출로 갱신
-7. Pod 안의 코드가 그 자격증명으로 AWS API 호출
-```
+![Pod 에 주입된 서비스 어카운트 토큰을 SDK 가 STS 에 보내면 STS 가 EKS 클러스터 OIDC 의 공개키로 서명을 검증해 임시 자격 증명을 주고, Pod 는 그것으로 AWS API 를 호출한다.](/diagrams/dva-c02-w1-irsa-sequence.svg)
+
+임시 자격 증명의 유효 시간은 15분부터 Role의 MaxSessionDuration까지이고, SDK가 만료 5분 전에 다시 호출해 갱신한다.
 
 이 메커니즘 덕분에 노드 단위가 아닌 **Pod 단위 권한 분리**가 가능해진다. 같은 워커 노드 위에 있는 두 Pod이 완전히 다른 IAM Role을 가질 수 있다. 2023년 출시된 **EKS Pod Identity**는 OIDC를 거치지 않는 더 단순한 대안으로, eks-pod-identity-agent라는 데몬셋이 메타데이터 endpoint를 노출해 SDK가 직접 받아간다. 차이가 중요한데, IRSA는 클러스터 외부 OIDC provider 설정이 필요하고 multi-cluster 환경에서 관리가 복잡한 반면, Pod Identity는 EKS 콘솔에서 클릭으로 끝난다. 단 Pod Identity는 IRSA보다 늦게 나와서 일부 third-party 운영자(Karpenter, Cluster Autoscaler 구버전)와 호환되지 않는다.
 

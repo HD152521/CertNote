@@ -97,47 +97,16 @@ Network Firewall's domain filtering applies *only to traffic that passes through
 
 ## Routing: Forcing Traffic Through the Inspector
 
-For inspection to happen, both inbound and outbound traffic must pass the firewall endpoint through *symmetric* routing. The typical placement in a single VPC (distributed deployment):
-
-```
-[Workload subnet] --(0.0.0.0/0 → firewall endpoint)--> [Firewall subnet]
-                                                              │
-                                                       [IGW route table]
-                                                  (subnet CIDR → firewall endpoint)
-Through the IGW's edge association (ingress routing),
-inbound traffic is also made to go through the firewall
-```
+For inspection to happen, both inbound and outbound traffic must pass the firewall endpoint through *symmetric* routing. The typical placement in a single VPC (distributed deployment).
 
 The key: point the workload subnet's default route at the firewall endpoint, and sandwich the firewall subnet into the path toward the IGW (or NAT). On the IGW side, **ingress routing (edge association)** sends return and inbound traffic to the inspector as well. With asymmetric routing, stateful inspection breaks.
 
 If you lay out the route tables entry by entry, it looks like this. Three tables point at each other and fold the traffic into an S shape.
 
-```
-[ Single-VPC distributed deployment — a set of three route tables ]
+![Symmetric routing out through the firewall endpoint and IGW and back through RT-Ingress, with the three route tables](/diagrams/en/scs-c03-w4-firewall-routing.svg)
 
-VPC 10.0.0.0/16
-├─ Workload subnet 10.0.1.0/24 ── RT-Workload
-│     0.0.0.0/0        → vpce-fw-az-a   (firewall endpoint)
-│     10.0.0.0/16      → local
-│
-├─ Firewall subnet 10.0.2.0/24 ── RT-Firewall
-│     0.0.0.0/0        → igw-xxxx
-│     10.0.0.0/16      → local
-│
-└─ IGW edge association ──────── RT-Ingress   ※ the route table attached to the IGW
-      10.0.1.0/24      → vpce-fw-az-a   (return traffic also goes to the inspector)
-
-[ The packet's journey — going out and coming in must be symmetric ]
-
-  Outbound:  EC2 → RT-Workload → firewall inspection → RT-Firewall → IGW → Internet
-  Inbound:   Internet → IGW → RT-Ingress → firewall inspection → EC2
-
-  ※ If you omit RT-Ingress, inspection happens only on the way out, and the return
-    skips the inspector. The stateful engine sees only half of the flow,
-    and connection tracking breaks.
-  ※ Each AZ has its own firewall endpoint. A workload in AZ-a must always
-    point at AZ-a's endpoint — crossing AZs means asymmetry + cross-AZ charges.
-```
+- If you omit RT-Ingress, inspection happens only on the way out, and the return skips the inspector. The stateful engine sees only half of the flow, and connection tracking breaks.
+- Each AZ has its own firewall endpoint. A workload in AZ-a must always point at AZ-a's endpoint — crossing AZs means asymmetry + cross-AZ charges.
 
 **You must not place workloads** in the firewall subnet. This subnet is dedicated to the firewall endpoint, and if you put an EC2 here, its traffic leaves without being inspected (because its own subnet's route points straight at the IGW). Also, when deleting a firewall, the deletion fails if **delete protection and subnet change protection** are turned on — these are safeguards that prevent the accident of deleting the firewall by mistake and losing the control, so turning them on in production is the standard practice.
 

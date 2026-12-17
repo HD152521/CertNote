@@ -11,7 +11,7 @@
 3. **Key Policy가 1순위** — IAM에 `kms:*`가 있어도 Key Policy가 위임하지 않으면 거부. 기본 정책의 `root` 위임 줄을 지우면 키가 잠긴다.
 4. **키 회전** — 자동 회전은 backing key만 추가하고 Key ID는 불변. 손상 대응책이 아니라 사전 예방이다.
 5. **키 삭제** — 7~30일 대기 강제. 영구 복호화 불가 위험. 먼저 disable로 리허설.
-6. **Multi-Region Key** — Cross-Region 복호화의 유일한 길. Global Table·S3 CRR(SSE-KMS)에 필요.
+6. **Multi-Region Key** — Cross-Region 복호화의 유일한 길. 클라이언트 측 암호화 데이터를 리전 간에 쓸 때 사용(Global Table의 저장 암호화나 S3 CRR에는 필수 아님).
 7. **Encryption Context** — AAD로 작동. 암복호화 시 정확히 일치해야 함. 권한 맞는데 복호화 실패 시 1순위 의심.
 8. **Secrets Manager vs Parameter Store** — 자동 회전 + Cross-Region은 Secrets Manager만. Parameter Store는 일반 설정·무료.
 9. **IAM Access Analyzer** — Zone of Trust 외부 노출 자동 탐지 + CloudTrail 90일로 최소 권한 정책 생성.
@@ -123,7 +123,7 @@ D) Multi-Region Key — Primary(서울)와 replica(도쿄)가 같은 키 식별�
 
 **정답: D**
 
-해설: 일반 KMS 키는 리전 종속이라 서울 키로 암호화한 객체를 도쿄 키로 복호화할 수 없다(키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있음). Multi-Region Key는 이 격리의 유일한 예외로, Primary와 replica가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. Global DynamoDB Table, S3 CRR(SSE-KMS)이 대표 사용 사례다.
+해설: 일반 KMS 키는 리전 종속이라 서울 키로 암호화한 객체를 도쿄 키로 복호화할 수 없다(키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있음). Multi-Region Key는 이 격리의 유일한 예외로, Primary와 replica가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. 다만 S3 CRR 자체는 복제 규칙에 지정한 도착지 리전 키로 객체를 다시 암호화하므로 Multi-Region Key가 필수는 아니며, 보기 중에서 도착지 복호화가 되는 구성이 D뿐이다.
 
 ---
 

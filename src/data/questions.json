@@ -31737,7 +31737,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 지연이 분 단위에서 수 초로 줄며, API throttling이 근본적으로 없어진다. \"폴링→푸시 스트리밍\" 전환이 핵심이다. 주기 증가(C)는 지연 악화, 메트릭 축소(A)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다."
+    "explanation": "폴링 기반 통합(GetMetricData/ListMetrics)은 메트릭 수가 많으면 API 한도에 걸리고 지연이 누적된다 — pull 모델의 근본 한계로, Prometheus 스크레이프가 타깃 폭증 시 겪는 문제와 동형이다. Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 푸시하므로 폴링이 사라지고, 폴링 주기에 묶인 지연 없이 거의 실시간으로 전달되며, API throttling이 근본적으로 없어진다. \"폴링→푸시 스트리밍\" 전환이 핵심이다. 주기 증가(C)는 지연 악화, 메트릭 축소(A)는 가시성 손실, 리전 통합(D)은 무관하다. 같은 패턴이 멀티 계정·멀티 리전 중앙 관측 통합에도 그대로 적용된다."
   },
   {
     "id": "dop-c02-w11-d1-q1",
@@ -37987,7 +37987,7 @@
     "week": 16,
     "day": 2,
     "number": 2,
-    "prompt": "클라이언트(파트너 방화벽)가 목적지 IP를 화이트리스트로 고정해 IP를 바꿀 수 없고, 리전 장애 시 1초 내 페일오버가 필요하다. Route 53 Failover만으로 부족한 이유와 올바른 선택은?",
+    "prompt": "클라이언트(파트너 방화벽)가 목적지 IP를 화이트리스트로 고정해 IP를 바꿀 수 없고, 리전 장애 시 1분 안에 페일오버해야 한다. Route 53 Failover만으로 부족한 이유와 올바른 선택은?",
     "choices": [
       {
         "label": "A",
@@ -38003,11 +38003,11 @@
       },
       {
         "label": "D",
-        "text": "Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 ~1초 내 페일오버하므로 이 요건에 맞다"
+        "text": "Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 1분 안에 페일오버하므로 이 요건에 맞다"
       }
     ],
     "answer": "D",
-    "explanation": "Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 ~1초 내 전환한다. TTL 0(C)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(B)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(A)는 멀티 리전 페일오버를 자체 제공하지 않는다."
+    "explanation": "Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 1분 안에 전환한다. TTL 0(C)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(B)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(A)는 멀티 리전 페일오버를 자체 제공하지 않는다."
   },
   {
     "id": "dop-c02-w16-d2-q3",
@@ -39037,7 +39037,7 @@
     "week": 16,
     "day": 4,
     "number": 23,
-    "prompt": "글로벌 사용자에게 1초 이내 페일오버와 변하지 않는 고정 IP를 제공한다.",
+    "prompt": "글로벌 사용자에게 1분 이내 페일오버와 변하지 않는 고정 IP를 제공한다.",
     "choices": [
       {
         "label": "A",
@@ -39057,7 +39057,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "Global Accelerator는 고정 Anycast IP 2개와 AWS 백본 기반 ~1초 페일오버를 제공한다(DNS TTL 캐싱 우회). Route 53(A)은 DNS 캐싱으로 느리고 IP가 바뀐다."
+    "explanation": "Global Accelerator는 고정 Anycast IP 2개와 AWS 백본 기반 1분 안의 페일오버를 제공한다(DNS TTL 캐싱 우회). Route 53(A)은 DNS 캐싱으로 느리고 IP가 바뀐다."
   },
   {
     "id": "dop-c02-w16-d4-q24",
@@ -39937,7 +39937,7 @@
     "week": 16,
     "day": 5,
     "number": 3,
-    "prompt": "결제 DB는 RTO 1분·RPO 수 초가 필요하고, 세션 저장소(키-값)는 두 리전 동시 쓰기가 필요하며, 파트너가 목적지 IP를 방화벽에 화이트리스트해 IP를 바꿀 수 없는데 1초 페일오버를 원한다. 또 페일오버 절차가 주 리전 장애에 의존하면 안 된다. 가장 적절한 조합은?",
+    "prompt": "결제 DB는 RTO 1분·RPO 수 초가 필요하고, 세션 저장소(키-값)는 두 리전 동시 쓰기가 필요하며, 파트너가 목적지 IP를 방화벽에 화이트리스트해 IP를 바꿀 수 없는데 1분 이내 페일오버를 원한다. 또 페일오버 절차가 주 리전 장애에 의존하면 안 된다. 가장 적절한 조합은?",
     "choices": [
       {
         "label": "A",
@@ -39957,7 +39957,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1초 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(B)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (A)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1초·고정 IP를 보장 못 한다."
+    "explanation": "RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1분 이내 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(B)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (A)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1분 이내 전환·고정 IP를 보장 못 한다."
   },
   {
     "id": "dop-c02-w16-d5-q4",
@@ -47757,7 +47757,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 deploymentId를 누적하고, Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(D)은 동시 실행이라 순차 보장 안 됨, Map(C)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나."
+    "explanation": "멀티 리전 순차 + 역순 롤백은 Step Functions의 전형적 패턴. 각 DeployTask의 `ResultPath: $.use1Deploy` 식으로 배포 결과를 누적하고(롤백은 이전 리비전을 새로 배포), Choice에서 알람 발동 시 Rollback 체인으로 분기. Rollback은 역순 chain(`Next: RollbackUSE1`). Parallel(D)은 동시 실행이라 순차 보장 안 됨, Map(C)은 같은 작업 반복용으로 부적합, Retry(A)는 단일 작업 재시도. 시험에서 가장 자주 나오는 SF 패턴 중 하나."
   },
   {
     "id": "dop-c02-w7-d5-q1",
@@ -51987,7 +51987,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "**복합 알람(Composite Alarm)** 은 여러 알람을 논리 조건으로 결합해, \"DB 알람이 ALARM이면 하위 서비스 알람은 억제\" 같은 상관관계 기반 알림 억제를 구현한다. 50개 하위 알림 더미가 아니라 근본 원인 하나만 운영자에게 도달하게 한다. D) 임계값 조정은 폭풍 자체를 못 막는다. C) 전부 끄면 진짜 장애도 놓친다. B) Detailed Monitoring은 수집 주기 설정이지 알림 억제와 무관하다."
+    "explanation": "**복합 알람(Composite Alarm)** 은 여러 알람을 논리 조건으로 결합한다. 자식 알람의 액션을 제거하고 복합 알람에만 액션을 두면 상관관계 기반으로 알림을 하나로 모을 수 있다(복합 알람이 자식 알람의 액션을 대신 억제하지는 않는다). 50개 하위 알림 더미가 아니라 근본 원인 하나만 운영자에게 도달하게 한다. D) 임계값 조정은 폭풍 자체를 못 막는다. C) 전부 끄면 진짜 장애도 놓친다. B) Detailed Monitoring은 수집 주기 설정이지 알림 억제와 무관하다."
   },
   {
     "id": "dva-c02-w10-d2-q1",
@@ -61197,7 +61197,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "S3 Bucket Key를 활성화하면 버킷 레벨의 키를 한 번 생성한 후 개별 객체 암호화에 재사용하므로 KMS API 호출이 극적으로 줄어든다(최대 99% 절감). SSE-S3로 변경하면(C) KMS 감사 로그와 세밀한 키 제어를 포기해야 한다. 리전 분산(D)은 KMS 한도를 해결하지 못한다. 할당량 증가 요청(B)만으로는 장기적으로 트래픽이 늘어날 때 다시 같은 문제가 발생한다. Bucket Key는 암호화 방식을 유지하면서 근본 원인을 해결한다."
+    "explanation": "S3 Bucket Key를 활성화하면 수명이 짧은 버킷 레벨 키로 객체별 데이터 키를 만들므로 KMS API 호출이 극적으로 줄어든다(최대 99% 절감). SSE-S3로 변경하면(C) KMS 감사 로그와 세밀한 키 제어를 포기해야 한다. 리전 분산(D)은 KMS 한도를 해결하지 못한다. 할당량 증가 요청(B)만으로는 장기적으로 트래픽이 늘어날 때 다시 같은 문제가 발생한다. Bucket Key는 암호화 방식을 유지하면서 근본 원인을 해결한다."
   },
   {
     "id": "dva-c02-w5-d3-q3",
@@ -108279,7 +108279,7 @@
       },
       {
         "label": "B",
-        "text": "Kinesis Data Analytics의 Random Cut Forest"
+        "text": "Amazon Managed Service for Apache Flink의 Random Cut Forest"
       },
       {
         "label": "C",
@@ -108291,7 +108291,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "레이블 없는 수치 스트림의 실시간 이상 탐지는 Kinesis Data Analytics에 내장된 RANDOM_CUT_FOREST 함수가 시험의 정석 답이다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다. 단, Kinesis Data Analytics for SQL은 단종되어(신규 생성 불가) 실제 설계에는 Managed Service for Apache Flink를 쓴다. 시험 문항은 옛 서술 기준일 수 있다."
+    "explanation": "레이블 없는 수치 스트림의 실시간 이상 탐지는 Managed Service for Apache Flink에서 Random Cut Forest를 돌리는 구성이 맞다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다. Kinesis Data Analytics for SQL은 종료되어 실제 설계에 쓸 수 없지만, 시험 문항은 옛 서술(RANDOM_CUT_FOREST 함수) 기준일 수 있다."
   },
   {
     "id": "mls-c01-w6-d4-q2",
@@ -124959,7 +124959,7 @@
     "week": 1,
     "day": 1,
     "number": 3,
-    "prompt": "한 미디어 회사가 글로벌 사용자에게 실시간 게임 매치메이킹 서비스(WebSocket 기반)를 제공한다. 사용자가 가장 가까운 리전에 자동으로 연결되어야 하고, 리전 장애 시 **수 초 내** 다른 리전으로 페일오버되어야 한다. 어느 조합이 가장 적합한가?",
+    "prompt": "한 미디어 회사가 글로벌 사용자에게 실시간 게임 매치메이킹 서비스(WebSocket 기반)를 제공한다. 사용자가 가장 가까운 리전에 자동으로 연결되어야 하고, 리전 장애 시 **1분 내** 다른 리전으로 페일오버되어야 한다. 어느 조합이 가장 적합한가?",
     "choices": [
       {
         "label": "A",
@@ -124979,7 +124979,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "키워드는 \"WebSocket(L4)\" + \"수 초 내 페일오버\" + \"글로벌 라우팅\". Route 53 LBR(B)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(D)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **수 초 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. A는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다."
+    "explanation": "키워드는 \"WebSocket(L4)\" + \"1분 내 페일오버\" + \"글로벌 라우팅\". Route 53 LBR(B)은 DNS TTL 캐시 때문에 페일오버에 분 단위가 걸린다. CloudFront(D)는 L7 HTTP/HTTPS만 다루므로 WebSocket은 가능하지만 매치메이킹의 양방향 트래픽은 Lambda@Edge에 부적합. Global Accelerator(C)는 BGP Anycast 기반으로 정적 IP 2개를 제공하며 DNS 캐시를 우회해 **1분 내** 리전 페일오버가 가능하고 TCP/UDP 모두 가속 가능. A는 단일 리전 API라 글로벌 라우팅·페일오버 기능 부족. 트레이드오프: Global Accelerator는 시간당 $0.025 + 데이터 처리 비용이 추가되므로, 페일오버 SLA가 분 단위로 충분하다면 Route 53이 더 저렴할 수 있다."
   },
   {
     "id": "sap-c02-w1-d1-q4",
@@ -125639,11 +125639,11 @@
       },
       {
         "label": "D",
-        "text": "SG ID 참조는 같은 VPC·Peered VPC 안에서만 작동"
+        "text": "SG ID 참조는 같은 VPC·Peered VPC·같은 TGW 등 지원 범위 안에서만 작동"
       }
     ],
     "answer": "D",
-    "explanation": "SG ID 참조는 같은 리전 같은 VPC 또는 Peered VPC 안에서 작동. TGW를 거치는 경우 일부 제약 있음. CIDR보다 운영 부담이 적은 이유는 IP가 바뀌어도 SG가 동일하면 규칙이 자동 적용되기 때문. 3-tier 아키텍처의 표준 패턴."
+    "explanation": "SG ID 참조는 같은 VPC, 같은 리전의 피어링 VPC, 같은 TGW에 연결된 VPC(기능을 켠 경우, 인바운드 규칙만)에서 작동. CIDR보다 운영 부담이 적은 이유는 IP가 바뀌어도 SG가 동일하면 규칙이 자동 적용되기 때문. 3-tier 아키텍처의 표준 패턴."
   },
   {
     "id": "sap-c02-w1-d4-q1",
@@ -125713,7 +125713,7 @@
     "week": 1,
     "day": 4,
     "number": 3,
-    "prompt": "한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 수 초 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.",
+    "prompt": "한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 1분 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.",
     "choices": [
       {
         "label": "A",
@@ -125733,7 +125733,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "키워드는 \"정적 IP\" + \"MQTT(L4)\" + \"수 초 내 페일오버\" + \"초당 100만 패킷\". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only."
+    "explanation": "키워드는 \"정적 IP\" + \"MQTT(L4)\" + \"1분 내 페일오버\" + \"초당 100만 패킷\". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 1분 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only."
   },
   {
     "id": "sap-c02-w1-d4-q4",
@@ -126017,7 +126017,7 @@
     "week": 1,
     "day": 5,
     "number": 5,
-    "prompt": "한 미디어 회사가 글로벌 게임 매치메이킹(WebSocket)을 운영한다. 정적 IP를 외부에 노출, 리전 장애 시 수 초 내 페일오버, 초당 100만 패킷 처리. 적합한 조합은?",
+    "prompt": "한 미디어 회사가 글로벌 게임 매치메이킹(WebSocket)을 운영한다. 정적 IP를 외부에 노출, 리전 장애 시 1분 내 페일오버, 초당 100만 패킷 처리. 적합한 조합은?",
     "choices": [
       {
         "label": "A",
@@ -126037,7 +126037,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "GA는 BGP Anycast 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·WebSocket 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP만."
+    "explanation": "GA는 BGP Anycast 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 1분 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·WebSocket 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP만."
   },
   {
     "id": "sap-c02-w1-d5-q6",
@@ -131369,7 +131369,7 @@
     "week": 14,
     "day": 1,
     "number": 5,
-    "prompt": "한 회사가 Route 53 Failover Routing으로 DR 전환을 구성했으나, 실제 장애 시 일부 사용자가 수 분간 여전히 죽은 primary로 접속했다. 원인과 RTO를 초 단위로 줄이는 해법으로 가장 정확한 것은?",
+    "prompt": "한 회사가 Route 53 Failover Routing으로 DR 전환을 구성했으나, 실제 장애 시 일부 사용자가 수 분간 여전히 죽은 primary로 접속했다. 원인과 RTO를 1분 안팎으로 줄이는 해법으로 가장 정확한 것은?",
     "choices": [
       {
         "label": "A",
@@ -131389,7 +131389,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "Route 53가 레코드를 Secondary로 바꿔도 클라이언트·중간 DNS 리졸버가 이전 IP를 TTL 동안 캐싱하면 그 시간만큼 전환이 지연된다 — 이것이 DNS 기반 Failover의 본질적 한계다. RTO를 초 단위로 요구하면 Global Accelerator의 애니캐스트 고정 IP를 쓰면 된다. 클라이언트는 항상 같은 IP를 보고, AWS 네트워크 내부에서 엔드포인트를 즉시 전환하므로 DNS 캐싱 영향을 받지 않는다. A는 오히려 감지를 느리게 하고, D·B는 무관하다. 함정: \"DNS 캐싱으로 인한 전환 지연 + 초 단위 RTO\"는 Global Accelerator의 시그널이다."
+    "explanation": "Route 53가 레코드를 Secondary로 바꿔도 클라이언트·중간 DNS 리졸버가 이전 IP를 TTL 동안 캐싱하면 그 시간만큼 전환이 지연된다 — 이것이 DNS 기반 Failover의 본질적 한계다. RTO를 1분 안팎으로 요구하면 Global Accelerator의 애니캐스트 고정 IP를 쓰면 된다. 클라이언트는 항상 같은 IP를 보고, AWS 네트워크 내부에서 보통 1분 안에 엔드포인트를 전환하므로 DNS 캐싱 영향을 받지 않는다. A는 오히려 감지를 느리게 하고, D·B는 무관하다. 함정: \"DNS 캐싱으로 인한 전환 지연 + 1분 안팎의 RTO\"는 Global Accelerator의 시그널이다."
   },
   {
     "id": "sap-c02-w14-d1-q6",
@@ -138783,7 +138783,7 @@
     "week": 5,
     "day": 1,
     "number": 7,
-    "prompt": "한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 수초 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?",
+    "prompt": "한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 1분 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?",
     "choices": [
       {
         "label": "A",
@@ -138803,7 +138803,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "UDP 프로토콜 지원 + 수초 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용."
+    "explanation": "UDP 프로토콜 지원 + 1분 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용."
   },
   {
     "id": "sap-c02-w5-d2-q1",
@@ -161877,7 +161877,7 @@
       },
       {
         "label": "C",
-        "text": "Composite Alarm으로 자식 알람들을 묶고 Actions Suppressor를 적용해 부모 알람만 PagerDuty로 전송"
+        "text": "Composite Alarm으로 자식 알람들을 묶고, 자식 알람의 액션은 제거해 부모 알람만 PagerDuty로 전송"
       },
       {
         "label": "D",
@@ -161885,7 +161885,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "이것이 Composite Alarm의 핵심 설계 목적이다. 자식 알람들은 Actions Suppressor로 액션을 비활성화하고, AND/OR 표현식으로 \"진짜 서비스 저하\" 상태를 나타내는 Composite Alarm 하나만 PagerDuty로 연결한다. 임계값을 높이거나 Period를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다."
+    "explanation": "이것이 Composite Alarm의 핵심 설계 목적이다. 자식 알람들에는 액션을 두지 않고, AND/OR 표현식으로 \"진짜 서비스 저하\" 상태를 나타내는 Composite Alarm 하나만 PagerDuty로 연결한다. 임계값을 높이거나 Period를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다."
   },
   {
     "id": "soa-c02-w3-d1-q4",
@@ -162597,7 +162597,7 @@
       },
       {
         "label": "C",
-        "text": "자식 알람 20개에 Actions Suppressor 적용 + Composite Alarm으로 논리 조합 → 부모만 PagerDuty"
+        "text": "자식 알람 20개의 액션을 제거 + Composite Alarm으로 논리 조합 → 부모만 PagerDuty"
       },
       {
         "label": "D",
@@ -162605,7 +162605,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "Composite Alarm의 핵심 사용 사례다. 자식 알람 20개는 각각 메트릭을 추적하되 액션을 비활성화한다. Composite Alarm이 \"ALB 5xx AND (EC2 CPU OR RDS CPU)\" 같은 논리 조합으로 \"실제 서비스 저하\" 상태를 판단하면, 그 하나만 PagerDuty에 연결한다. 임계값을 높이거나 EvaluationPeriods를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다."
+    "explanation": "Composite Alarm의 핵심 사용 사례다. 자식 알람 20개는 각각 메트릭을 추적하되 액션을 두지 않는다. Composite Alarm이 \"ALB 5xx AND (EC2 CPU OR RDS CPU)\" 같은 논리 조합으로 \"실제 서비스 저하\" 상태를 판단하면, 그 하나만 PagerDuty에 연결한다. 임계값을 높이거나 EvaluationPeriods를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다."
   },
   {
     "id": "soa-c02-w3-d5-q3",
@@ -166385,7 +166385,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "13단계 순서 ApplicationStop → DownloadBundle(자동) → BeforeInstall → Install(자동) → AfterInstall → ApplicationStart → ValidateService. 파일이 복사된 직후가 정확히 AfterInstall이다. BeforeInstall은 \"파일 복사 전\"에 백업하거나 시스템 패키지 설치를 하는 단계. 두 hook이 분리된 이유는 \"파일이 없는 상태에서 해야 할 일\"과 \"파일이 있어야 가능한 일\"이 본질적으로 다르기 때문 — 권한 설정은 파일이 있어야 가능하므로 AfterInstall이다."
+    "explanation": "설치 구간의 순서는 ApplicationStop → DownloadBundle(자동) → BeforeInstall → Install(자동) → AfterInstall → ApplicationStart → ValidateService. 파일이 복사된 직후가 정확히 AfterInstall이다. BeforeInstall은 \"파일 복사 전\"에 백업하거나 시스템 패키지 설치를 하는 단계. 두 hook이 분리된 이유는 \"파일이 없는 상태에서 해야 할 일\"과 \"파일이 있어야 가능한 일\"이 본질적으로 다르기 때문 — 권한 설정은 파일이 있어야 가능하므로 AfterInstall이다."
   },
   {
     "id": "soa-c02-w7-d2-q2",
@@ -168095,7 +168095,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Failover Routing의 정확한 사용 사례. Primary record에 Health Check를 붙이면 Health가 정상일 때 Primary 응답, 비정상이면 Secondary 응답. TTL을 60초 이하로 짧게 설정해야 빠른 페일오버(기본 300초면 5분 캐싱). 일부 ISP가 RFC 2181을 위반해 TTL을 무시하고 더 캐싱하는 함정도 있어서 \"즉시 100% 페일오버\"는 아니라는 점도 알아둬야 — 더 엄격한 RTO엔 Global Accelerator(BGP Anycast로 1-2초 페일오버)가 답."
+    "explanation": "Failover Routing의 정확한 사용 사례. Primary record에 Health Check를 붙이면 Health가 정상일 때 Primary 응답, 비정상이면 Secondary 응답. TTL을 60초 이하로 짧게 설정해야 빠른 페일오버(기본 300초면 5분 캐싱). 일부 ISP가 RFC 2181을 위반해 TTL을 무시하고 더 캐싱하는 함정도 있어서 \"즉시 100% 페일오버\"는 아니라는 점도 알아둬야 — 더 엄격한 RTO엔 Global Accelerator(BGP Anycast, 1분 안에 페일오버)가 답."
   },
   {
     "id": "soa-c02-w8-d4-q5",
@@ -168555,7 +168555,7 @@
     "week": 8,
     "day": 5,
     "number": 13,
-    "prompt": "회사가 Multi-Region Active-Passive DR을 구성했다. Primary 리전 ALB 장애 시 Route 53 Failover가 동작하는데, **DNS TTL 300초 + 일부 ISP의 추가 캐싱**으로 RTO가 7분 이상 걸린다. RTO를 1-2초로 줄이려면?",
+    "prompt": "회사가 Multi-Region Active-Passive DR을 구성했다. Primary 리전 ALB 장애 시 Route 53 Failover가 동작하는데, **DNS TTL 300초 + 일부 ISP의 추가 캐싱**으로 RTO가 7분 이상 걸린다. RTO를 1분 안팎으로 줄이려면?",
     "choices": [
       {
         "label": "A",
@@ -168575,7 +168575,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "DNS TTL은 RFC 1035/2181에 정의된 캐싱 기간이고, 0으로 설정해도 일부 resolver(ISP DNS)가 자체 정책으로 최소 캐싱(보통 30-60초)을 강제하는 경우가 많다. Route 53 Failover의 본질적 한계. Global Accelerator는 다른 모델 — AWS가 BGP Anycast로 2개 정적 IP를 전 세계에 광고하고, 그 IP가 리전별 endpoint로 라우팅된다. Primary 리전이 죽으면 AWS 백본에서 BGP 라우팅 테이블 업데이트로 1-2초 안에 트래픽이 Secondary로 전환되므로 DNS TTL 무관. 엄격한 RTO가 필요한 금융·게임 산업의 표준 패턴."
+    "explanation": "DNS TTL은 RFC 1035/2181에 정의된 캐싱 기간이고, 0으로 설정해도 일부 resolver(ISP DNS)가 자체 정책으로 최소 캐싱(보통 30-60초)을 강제하는 경우가 많다. Route 53 Failover의 본질적 한계. Global Accelerator는 다른 모델 — AWS가 BGP Anycast로 2개 정적 IP를 전 세계에 광고하고, 그 IP가 리전별 endpoint로 라우팅된다. Primary 리전이 죽으면 헬스 체크가 이를 감지해 보통 1분 안에 AWS 백본을 통해 트래픽을 Secondary로 보내므로 DNS TTL 무관. 엄격한 RTO가 필요한 금융·게임 산업의 표준 패턴."
   },
   {
     "id": "soa-c02-w8-d5-q14",
@@ -168705,7 +168705,7 @@
     "week": 9,
     "day": 1,
     "number": 4,
-    "prompt": "Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며 같은 KMS 키로 양쪽 데이터를 복호화해야 한다. 어떤 키 유형이 필요한가?",
+    "prompt": "Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며, 항목을 KMS 키로 클라이언트 측 암호화해 저장한다. 같은 키 재료로 양쪽 리전에서 복호화해야 한다. 어떤 키 유형이 필요한가?",
     "choices": [
       {
         "label": "A",
@@ -168725,7 +168725,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "일반 KMS 키는 리전에 종속돼 한 리전에서 암호화한 데이터를 다른 리전 키로 복호화할 수 없다. 키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있기 때문이다. Multi-Region Key는 이 격리의 예외로, Primary 키와 replica 키가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. backing material 복제도 HSM 간 암호화 채널로 이뤄져 평문이 네트워크를 타지 않는다. Global Table, S3 CRR(SSE-KMS), Multi-Region 백업이 대표 사용 사례다."
+    "explanation": "일반 KMS 키는 리전에 종속돼 한 리전에서 암호화한 데이터를 다른 리전 키로 복호화할 수 없다. 키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있기 때문이다. Multi-Region Key는 이 격리의 예외로, Primary 키와 replica 키가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. backing material 복제도 HSM 간 암호화 채널로 이뤄져 평문이 네트워크를 타지 않는다. 클라이언트 측 암호화한 데이터를 리전 간에 쓰는 Global Table·DR 구성이 대표 사용 사례다. Global Table의 저장 암호화(SSE)만 쓴다면 Multi-Region Key는 필요 없다."
   },
   {
     "id": "soa-c02-w9-d1-q5",
@@ -169595,7 +169595,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "일반 KMS 키는 리전 종속이라 서울 키로 암호화한 객체를 도쿄 키로 복호화할 수 없다(키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있음). Multi-Region Key는 이 격리의 유일한 예외로, Primary와 replica가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. Global DynamoDB Table, S3 CRR(SSE-KMS)이 대표 사용 사례다."
+    "explanation": "일반 KMS 키는 리전 종속이라 서울 키로 암호화한 객체를 도쿄 키로 복호화할 수 없다(키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있음). Multi-Region Key는 이 격리의 유일한 예외로, Primary와 replica가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. 다만 S3 CRR 자체는 복제 규칙에 지정한 도착지 리전 키로 객체를 다시 암호화하므로 Multi-Region Key가 필수는 아니며, 보기 중에서 도착지 복호화가 되는 구성이 D뿐이다."
   },
   {
     "id": "soa-c02-w9-d5-q6",

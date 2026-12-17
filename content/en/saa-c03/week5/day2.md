@@ -79,6 +79,8 @@ Replication happens directly at the Aurora storage layer. Because it's storage-l
 
 Secondary regions can be used read-only. If the Primary region goes completely down in a disaster, promoting a Secondary region to the new Primary the RTO is, per the documentation, **on the order of minutes**.
 
+![Primary Region storage replicating to secondary Region storage in under a second, with read-only instances that are promoted on failure](/diagrams/en/saa-c03-w5-aurora-global.svg)
+
 | Aspect | Aurora Global DB | RDS Cross-Region Read Replica |
 |--------|------------------|-------------------------------|
 | Replication location | Storage layer | DB engine layer (binlog/WAL) |
@@ -89,7 +91,7 @@ Secondary regions can be used read-only. If the Primary region goes completely d
 | Cost | Higher | Moderate |
 | Engine | Aurora MySQL / Aurora PG | MySQL / PG / MariaDB / Oracle, etc. |
 
-> 🔍 **Going deeper**: Aurora Global Database's Planned Failover and Unplanned Failover are different. **Planned Failover (Managed Planned Failover)** is used for maintenance or region migration; it first promotes the Secondary to the new Primary, then demotes the original Primary to Secondary. Data loss (RPO) in this process is nearly 0. **Unplanned Failover** is when you manually promote a Secondary on a Primary-region failure, and data corresponding to the replication lag may be lost (RPO is typically measured in seconds).
+> 🔍 **Going deeper**: Aurora Global Database's switchover and failover are different. **Switchover** (previously called managed planned failover) is for planned work such as maintenance or Region migration; it fully synchronizes the Secondary with the Primary before swapping roles, so no data is lost (RPO 0). **Failover** promotes a Secondary after an unplanned Primary-Region outage, and data corresponding to the replication lag may be lost (RPO is typically measured in seconds). Managed failover is the recommended method for disaster recovery; manual failover is used when it is not an option.
 
 > 📚 **Case study**: Samsung Electronics' B2B SaaS platform SmartThings processes hundreds of millions of IoT device events worldwide. In a domestic AWS customer case-study session (AWS Summit Seoul), the SmartThings team described a structure where users in the US, Europe, and Asia read device state from the nearest region's Aurora Secondary via Aurora Global Database. Because replication lag is under 1 second, users worldwide see almost identical, up-to-date state.
 

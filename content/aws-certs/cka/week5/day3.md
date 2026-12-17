@@ -61,6 +61,8 @@ kubectl logs -l app=web --tail=20
 
 파일에만 로그를 쓰는 컨테이너는 `kubectl logs`에 아무것도 안 나온다. 스트리밍 사이드카로 해결한다.
 
+![app 컨테이너의 emptyDir 로그 파일을 네이티브 사이드카가 stdout으로 내보내 kubectl logs로 읽는 구조](/diagrams/cka-w5-streaming-sidecar-logging.svg)
+
 ```yaml
 apiVersion: v1
 kind: Pod

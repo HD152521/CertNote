@@ -325,6 +325,8 @@ What matters in the figure above is the direction: **"a door that has been close
 
 When you introduce SCPs for the first time to an organization where dozens of accounts are already running, attaching straight to the Root will certainly cause an incident. The standard is 5 steps.
 
+![Five stages that widen SCP scope: observe, draft, PolicyStaging OU, Non-Prod then Prod, and Root](/diagrams/en/sap-c02-w2-scp-rollout-stages.svg)
+
 ```
 Step 1  Observe — data first, without blocking
    ├── Collect every account's CloudTrail into Log Archive with an Organization Trail

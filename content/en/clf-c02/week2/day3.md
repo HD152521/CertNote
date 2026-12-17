@@ -108,11 +108,7 @@ Consider a DB server in a private subnet. Inbound connections from outside must 
 
 A NAT gateway resolves this dilemma. Traffic from the private subnet goes out to the internet through a NAT gateway placed in a public subnet and the responses come back, but **the internet side cannot initiate contact first.** In company terms, it is a back door where "employees can go out and buy things, but outsiders cannot come in through that passage."
 
-```
-[ Private subnet ]         [ Public subnet ]
-   DB server  ──────────►  NAT gateway ──► IGW ──► Internet
-   ✗ Attempt to connect first from the internet to the DB server → impossible
-```
+![A private-subnet DB server going out through a NAT gateway and IGW while the internet cannot initiate a connection](/diagrams/en/clf-c02-w2-nat-gateway.svg)
 
 **Pitfall**: A NAT gateway must be **placed in a public subnet**. It can send others out only if it can itself go out to the internet. An option that "puts the NAT gateway in a private subnet" is wrong.
 
@@ -190,6 +186,8 @@ The internet gateway is not the VPC's only entrance. CLF-C02 does not go deep on
 | Site-to-Site VPN | Company data center | Quickly set up an encrypted tunnel over the existing internet line |
 | AWS Direct Connect | Company data center | A stable, high-bandwidth connection over a dedicated physical line |
 | VPC peering | Another VPC | A private 1:1 connection between two VPCs |
+
+![One VPC connected to the internet via IGW and NAT, to S3 and DynamoDB via an endpoint, to the data center via VPN and Direct Connect, and to another VPC via peering](/diagrams/en/clf-c02-w2-vpc-passageways.svg)
 
 Let us pick out two.
 

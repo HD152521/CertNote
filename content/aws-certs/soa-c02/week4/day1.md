@@ -211,6 +211,8 @@ Rule이 하는 일은 두 가지다. 이벤트 패턴으로 **거르고**, 하�
 
 먼저 **어디서** 멈췄는지 가른다. `AWS/Events` 네임스페이스의 CloudWatch 메트릭이 경우를 나눠 준다.
 
+![패턴 매칭, 타겟 호출, 재시도, DLQ 단계마다 확인할 EventBridge 메트릭](/diagrams/soa-c02-w4-eventbridge-rule-troubleshooting.svg)
+
 | 증상 | 의미 | 확인할 것 |
 |------|------|------|
 | `MatchedEvents` 없음 | 패턴에 맞는 이벤트가 없다 | Trail 로깅, 리전, ARN·필드명 정확 일치. 콘솔 Sandbox나 `aws events test-event-pattern`으로 시험 |

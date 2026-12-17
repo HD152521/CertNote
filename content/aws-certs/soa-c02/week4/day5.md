@@ -147,6 +147,8 @@ CloudTrail Insights의 ML 알고리즘은 공개되지 않지만, API 호출량 
 
 Auto Remediation은 Config Rule이 NON_COMPLIANT를 감지했을 때 SSM Automation Runbook을 자동으로 실행한다. 실무에서 "작동 안 한다"는 사례의 90%는 세 가지 원인 중 하나다.
 
+![Config Rule에서 SSM Automation까지의 복구 흐름과 파라미터, 역할 권한, 삭제된 리소스의 실패 지점](/diagrams/soa-c02-w4-config-auto-remediation-failures.svg)
+
 1. **AutomationAssumeRole 권한 부족**: Runbook이 실행될 때 사용하는 IAM Role에 대상 리소스 수정 권한이 없음
 2. **Runbook 파라미터 매핑 오류**: Config Rule의 리소스 ARN이 Runbook의 입력 파라미터로 올바르게 전달되지 않음
 3. **리소스가 이미 삭제됨**: Rule이 평가한 시점과 Runbook이 실행된 시점 사이에 리소스가 없어짐

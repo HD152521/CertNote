@@ -91,13 +91,15 @@ aws cloudwatch put-metric-alarm \
 
 Composite Alarm은 여러 자식 알람의 상태를 Boolean 표현식으로 조합해 상위 알람을 만든다. 표현식에서 사용할 수 있는 연산자는 `ALARM()`, `OK()`, `INSUFFICIENT_DATA()`, `AND`, `OR`, `NOT`이다.
 
+![액션 없는 자식 알람을 Boolean 식으로 묶고 점검 창을 제외해 Composite Alarm만 알림 1건을 보내는 구조](/diagrams/soa-c02-w3-composite-alarm.svg)
+
 ```
 ALARM("EC2-CPU-High") AND ALARM("ALB-5xx-High")
 ALARM("RDS-CPU-High") OR ALARM("RDS-Connections-High")
 (ALARM("a") OR ALARM("b")) AND NOT ALARM("maintenance-window")
 ```
 
-가장 중요한 기능은 **Actions Suppressor**다. 자식 알람의 액션(SNS, PagerDuty 등)을 비활성화하고 Composite Alarm의 액션만 발화하게 한다. 이 기능 덕분에 "15개 자식 알람이 동시에 울릴 때 PagerDuty 알림 1개"가 가능하다.
+알림을 줄이는 기본 방법은 **자식 알람에는 액션을 두지 않고 Composite Alarm에만 액션을 두는 것**이다. 이렇게 하면 "15개 자식 알람이 동시에 울릴 때 PagerDuty 알림 1개"가 가능하다. 여기에 **Actions Suppressor**를 더할 수 있는데, 억제용 알람(예: 점검 창)이 ALARM인 동안 **Composite Alarm 자신의 액션**을 억제하는 설정이다. 자식 알람의 액션을 끄는 기능은 아니다.
 
 Composite Alarm의 설계는 시스템 공학의 **정보 추상화 계층(abstraction hierarchy)** 원칙을 따른다. Jens Rasmussen의 1983년 논문 "Skills, Rules, and Knowledge"에서 제안한 인지 구조 모델처럼, 하위 세부 신호(자식 알람)를 상위 의미 단위(Composite Alarm)로 추상화한다. 운영자는 "어떤 메트릭이 위반됐나"가 아니라 "서비스 X가 저하됐다"는 단일 신호를 받는다. Netflix의 SRE 팀이 사용하는 "Symptom-based alerting" 철학과 동일하다: 원인(cause)이 아닌 증상(symptom) 기준으로 사람을 깨운다.
 
@@ -207,7 +209,7 @@ SOA-C03 시험과 실무에서 자주 보이는 잘못된 설계 패턴이다.
 
 **안티패턴 1: M=1, N=1 (즉각 트리거)** — 모든 알람을 "한 번이라도 위반하면 즉시"로 설정. 일시적 spike에 모두 반응한다. 수정: 워크로드 특성에 맞게 M of N 조정.
 
-**안티패턴 2: 자식 알람마다 PagerDuty 액션** — 한 사고에 수십 개 알림. 수정: 자식 알람은 Actions Suppressor, Composite Alarm만 PagerDuty.
+**안티패턴 2: 자식 알람마다 PagerDuty 액션** — 한 사고에 수십 개 알림. 수정: 자식 알람에서는 액션을 제거하고 Composite Alarm만 PagerDuty.
 
 **안티패턴 3: 모든 알람 Treat Missing Data = breaching** — 잠깐의 CloudWatch 수집 지연에도 ALARM 전이. 수정: 서비스 성격에 따라 선택적으로 적용.
 
@@ -251,11 +253,11 @@ D) OK — missing은 정상으로 간주
 
 A) 알람 임계값을 모두 높인다
 B) 모든 알람의 EvaluationPeriods를 늘린다
-C) Composite Alarm으로 자식 알람들을 묶고 Actions Suppressor를 적용해 부모 알람만 PagerDuty로 전송
+C) Composite Alarm으로 자식 알람들을 묶고, 자식 알람의 액션은 제거해 부모 알람만 PagerDuty로 전송
 D) Period를 모두 5분으로 통일한다
 
 **정답: C**
-해설: 이것이 Composite Alarm의 핵심 설계 목적이다. 자식 알람들은 Actions Suppressor로 액션을 비활성화하고, AND/OR 표현식으로 "진짜 서비스 저하" 상태를 나타내는 Composite Alarm 하나만 PagerDuty로 연결한다. 임계값을 높이거나 Period를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다.
+해설: 이것이 Composite Alarm의 핵심 설계 목적이다. 자식 알람들에는 액션을 두지 않고, AND/OR 표현식으로 "진짜 서비스 저하" 상태를 나타내는 Composite Alarm 하나만 PagerDuty로 연결한다. 임계값을 높이거나 Period를 늘리면 탐지 자체가 느려지는 다른 문제가 생긴다.
 
 ---
 

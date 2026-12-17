@@ -77,6 +77,8 @@ Aurora Global Database는 단일 Aurora 클러스터를 여러 리전으로 확�
 
 Secondary 리전에서는 읽기 전용으로 사용할 수 있다. 만약 Primary 리전이 재해로 완전히 다운되면, Secondary 리전을 새 Primary로 Promote하는 데 걸리는 RTO는 문서상 **수 분(minutes) 수준**이다.
 
+![Primary 리전 Writer 의 스토리지가 Secondary 리전 스토리지로 1초 미만에 복제되고, Secondary 는 읽기 전용이며 장애 시 승격되는 구조](/diagrams/saa-c03-w5-aurora-global.svg)
+
 | 항목 | Aurora Global DB | RDS Cross-Region Read Replica |
 |------|-----------------|-------------------------------|
 | 복제 위치 | 스토리지 레이어 | DB 엔진 레이어(binlog/WAL) |
@@ -87,7 +89,7 @@ Secondary 리전에서는 읽기 전용으로 사용할 수 있다. 만약 Prima
 | 비용 | 높음 | 보통 |
 | 엔진 | Aurora MySQL / Aurora PG | MySQL / PG / MariaDB / Oracle 등 |
 
-Aurora Global Database의 Planned Failover와 Unplanned Failover는 다르다. **Planned Failover(Managed Planned Failover)**는 유지보수나 리전 마이그레이션을 위해 사용하며, Secondary를 새 Primary로 먼저 승격한 다음 원래 Primary를 Secondary로 강등한다. 이 과정에서 데이터 손실(RPO)이 거의 0이다. **Unplanned Failover**는 Primary 리전 장애 시 Secondary를 수동으로 Promote하는 것으로, 복제 Lag에 해당하는 데이터가 손실될 수 있다(RPO는 보통 수 초 단위).
+Aurora Global Database의 Switchover와 Failover는 다르다. **Switchover**(이전 이름 Managed Planned Failover)는 유지보수나 리전 마이그레이션 같은 계획된 작업에 쓰며, Secondary를 Primary와 완전히 동기화한 뒤 역할을 바꾸므로 데이터 손실이 없다(RPO 0). **Failover**는 Primary 리전의 예기치 않은 장애에서 Secondary를 승격하는 것으로, 복제 Lag만큼의 데이터가 손실될 수 있다(RPO는 보통 수 초 단위). 장애 복구에는 Managed failover가 권장되고, 쓸 수 없는 경우 수동 Failover를 한다.
 
 **사례(일반 시나리오)**: 전 세계에 흩어진 IoT 디바이스 이벤트를 처리하는 서비스는 Aurora Global Database로 미국·유럽·아시아 사용자가 가장 가까운 리전의 Aurora Secondary에서 디바이스 상태를 읽도록 구성할 수 있다. 복제 지연이 보통 1초 미만이므로 전 세계 사용자가 거의 동일한 최신 상태를 볼 수 있다.
 

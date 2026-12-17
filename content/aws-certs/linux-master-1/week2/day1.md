@@ -16,6 +16,8 @@
 - **절대 경로(absolute path)**: 루트 `/`부터 전체를 명시. `/home/user/docs/report.txt`는 어디에서 입력하든 항상 같은 파일이다.
 - **상대 경로(relative path)**: 현재 작업 디렉터리(current working directory)를 기준으로 한다.
 
+![/home/user/docs 기준으로 ../photos 와 ./report.txt 가 가리키는 위치](/diagrams/linux-master-1-w2-path-walk.svg)
+
 | 기호 | 의미 |
 |------|------|
 | `.` | 현재 디렉터리 |

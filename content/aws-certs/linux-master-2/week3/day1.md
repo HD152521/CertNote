@@ -165,11 +165,7 @@ type cp      # cp is /usr/bin/cp
 | `~` | 현재 사용자의 홈 디렉터리 |
 | `-` | 직전에 있던 디렉터리 (`cd -`) |
 
-```text
-   절대 경로   /home/user/docs/a.txt     ← / 로 시작. 어디서 실행하든 같은 곳
-   상대 경로   docs/a.txt                ← 현재 위치 기준
-              ../user2/b.txt            ← 위로 한 칸 갔다가 내려감
-```
+![절대 경로, 아래로 내려가는 상대 경로, 올라갔다 내려가는 ../user2/b.txt](/diagrams/linux-master-2-w3-path-walk.svg)
 
 - **`/`로 시작하는가**만 보면 절대·상대가 갈린다. 이 한 줄이 시험 포인트다.
 

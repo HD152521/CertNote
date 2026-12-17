@@ -97,24 +97,15 @@ NLB의 Connection Tracking은 5-tuple(소스 IP, 소스 포트, 목적지 IP, �
 
 기업 네트워크에서 방화벽, IDS/IPS, DPI 장비는 물리적으로 트래픽 경로 중간에 삽입된다(Bump-in-the-Wire). 클라우드에서 이 패턴을 재현하는 것이 GLB(Gateway Load Balancer)다.
 
-GLB는 GENEVE(Generic Network Virtualization Encapsulation, RFC 8926) 프로토콜로 패킷을 캡슐화해서 어플라이언스로 보내고, 어플라이언스가 검사 후 반환하면 원래 경로로 전달한다. 클라이언트와 서버는 어플라이언스의 존재를 모른다(투명한 체이닝).
+GLB는 GENEVE(Generic Network Virtualization Encapsulation, RFC 8926) 프로토콜로 패킷을 캡슐화해서 어플라이언스로 보내고, 어플라이언스가 검사 후 반환하면 원래 경로로 전달한다. GLB와 어플라이언스는 보안 VPC에, GLB 엔드포인트는 트래픽을 검사받을 앱 VPC에 둔다. 클라이언트와 서버는 어플라이언스의 존재를 모른다(투명한 체이닝).
 
-```
-[ GLB 트래픽 흐름 ]
+![앱 VPC 의 GWLB 엔드포인트에서 보안 VPC 의 GWLB 와 방화벽을 거쳐 되돌아오는 요청·응답 왕복 구조도](/diagrams/saa-c03-w3-gwlb-chaining.svg)
 
-인터넷 트래픽
-    ↓
-GLB Endpoint (VPC B: 보안 VPC)
-    ↓  (GENEVE 캡슐화)
-Palo Alto / Checkpoint NGFW 클러스터
-    ↓  (검사 통과 후)
-GLB Endpoint → 원래 목적지 (VPC A: 앱 VPC)
+**GLB의 가치**
 
-[ GLB의 가치 ]
 - 3rd-party 어플라이언스 Auto Scaling (트래픽 증가 시 자동 추가)
 - HA (어플라이언스 장애 시 자동 페일오버)
 - 어플라이언스 벤더 교체 가능 (구조 변경 불필요)
-```
 
 GENEVE는 VXLAN의 진화형으로, 헤더에 TLV(Type-Length-Value) 형식의 메타데이터를 담을 수 있어 어플라이언스가 원래 패킷 컨텍스트를 유지한 채 처리할 수 있다. RFC 8926(2020년 확정)은 SDN(Software-Defined Networking) 환경에서 가상화된 네트워크 기능(VNF)을 체이닝하는 표준을 정의한다.
 

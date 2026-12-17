@@ -111,6 +111,8 @@ Security Hub의 자동 대응은 보통 EventBridge를 통한다. Security Hub�
 
 앞의 도구들은 **탐지**한다. 이 네 가지는 **차단**하며 각자 막는 지점이 다르다. 시험은 보통 어느 계층을 고를지를 묻는다.
 
+![Shield, WAF, Network Firewall이 들어오는 트래픽을, DNS Firewall이 나가는 DNS 질의를 막는 위치](/diagrams/soa-c02-w9-network-protection-layers.svg)
+
 | 서비스 | 보호 대상 | 보는 것 | 대표 용도 |
 |---|---|---|---|
 | **AWS WAF** | CloudFront, ALB, API Gateway REST API, AppSync, Cognito 사용자 풀 등으로 오는 웹 요청 | HTTP(S) 요청 내용 | SQL 인젝션, XSS, 봇, 속도 제한 |

@@ -149,26 +149,7 @@ The **confused deputy problem** is a security vulnerability named by Norm Hardy 
 
 This question is hard because **the paths run in two directions**. The distinction between `aws:PrincipalOrgID` and `aws:ResourceOrgID` from day1 becomes a practical design here.
 
-```
-[ Two directions of data exfiltration and the control point for each ]
-
-── Direction A: outside in (an external principal reads our resource) ──
-   External account ──GetObject──▶ our S3 bucket
-     Controls: bucket policy Deny + aws:PrincipalOrgID condition
-               RCP (organization-wide in one shot, supported services only)
-               S3 Block Public Access
-     * An SCP cannot block this direction (the principal is external)
-
-── Direction B: inside out (our employee copies data externally) ──
-   Our role ──PutObject──▶ external account's S3 bucket
-     Controls: SCP Deny + aws:ResourceOrgID condition
-               VPC endpoint policy (narrows the path itself)
-     * A bucket policy cannot block this direction (it's someone else's bucket)
-
-── Direction C: network bypass (using the internet instead of the endpoint) ──
-     Controls: routing and security groups, plus
-               forcing the path with the bucket policy's aws:SourceVpce condition
-```
+![Diagram of three exfiltration directions (external read, writing to an external bucket, internet bypass) and the control that cuts each](/diagrams/en/scs-c03-w2-exfiltration-directions.svg)
 
 Here are the policy statements for the three directions in concrete form.
 

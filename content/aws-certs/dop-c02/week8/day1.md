@@ -120,6 +120,8 @@ Resources:
 
 이름이 비슷해서 자주 헷갈리는 게 `UpdatePolicy`다. UpdateReplacePolicy(교체 시 동작)와 완전히 다른 속성이고, **리소스가 인-플레이스 업데이트될 때 어떻게 진행할지를 통제**한다. AutoScalingGroup에서 가장 잘 알려져 있다.
 
+![RollingUpdate 는 같은 ASG 안에서 배치 단위로 인스턴스를 바꾸며 cfn-signal 을 기다리고, ReplacingUpdate 는 새 ASG 를 만들어 대상 그룹이 새 ASG 만 가리키게 한 뒤 옛 ASG 를 삭제한다.](/diagrams/dop-c02-w8-rolling-vs-replacing.svg)
+
 ```yaml
 WebAsg:
   Type: AWS::AutoScaling::AutoScalingGroup

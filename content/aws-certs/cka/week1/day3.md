@@ -107,6 +107,8 @@ etcdutl --write-out=table snapshot status /opt/etcd-backup.db
 3. `etcd.yaml`의 `etcd-data` hostPath를 그 디렉터리로 바꾼다.
 4. 매니페스트를 되돌리고 컨테이너가 올라오는지 본다.
 
+![매니페스트를 옮겨 멈추고 새 디렉터리에 스냅샷을 복원한 뒤 hostPath를 바꾸고 매니페스트를 되돌리는 etcd 복원 순서](/diagrams/cka-w1-etcd-restore.svg)
+
 ```bash
 sudo -i
 mkdir -p /root/manifests

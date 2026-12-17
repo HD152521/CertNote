@@ -4,7 +4,7 @@
 
 - All four builtins today work with structure, anomalies, dimensions, and topics **without labels**. The signals in a question are "there are no labels / rare events / too many dimensions / discover topics."
 - **RCF is for anomaly detection on general numeric data**, and **IP Insights is dedicated to "entity-IP" relationship anomalies.** Do not mix the two.
-- For **real-time stream anomaly detection**, think of the `RANDOM_CUT_FOREST` function in Kinesis Data Analytics.
+- For **real-time stream anomaly detection**, think of Random Cut Forest (RCF) in Amazon Managed Service for Apache Flink. The old `RANDOM_CUT_FOREST` function in Kinesis Data Analytics for SQL is gone with that service.
 - **PCA compresses many correlated features while preserving variance.** For very large dimensions, use `algorithm_mode=randomized`.
 - **LDA in SageMaker is a topic model (Latent Dirichlet Allocation)** and shares only a name with Linear Discriminant Analysis, the dimensionality reduction technique. Choose NTM for large scale/GPU, and LDA for simplicity/interpretability.
 
@@ -44,7 +44,7 @@ It builds trees by cutting the data at random and assigns a high **anomaly score
 - **Use**: Anomaly detection (unsupervised). Time series spikes, rare patterns
 - **Input**: CSV, RecordIO-protobuf
 - **Output**: Per-record anomaly score (higher means more anomalous)
-- **Streaming**: Kinesis Data Analytics **for SQL Applications** had a built-in `RANDOM_CUT_FOREST` function for real-time anomaly detection. ⚠️ That SQL-based service itself is being discontinued — new applications can no longer be created, and existing applications are being deleted (AWS points customers to Managed Service for Apache Flink). The SageMaker RCF built-in algorithm itself is not discontinued — only the legacy streaming service hosting this SQL function is.
+- **Streaming**: real-time anomaly detection on a stream is implemented with RCF in an **Amazon Managed Service for Apache Flink** application. ⚠️ It used to be done with the built-in `RANDOM_CUT_FOREST` function of Kinesis Data Analytics **for SQL Applications**, but new applications have been blocked since October 15, 2025, and AWS began deleting applications on January 27, 2026. The SageMaker RCF built-in algorithm is not discontinued.
 
 ```text
 Key hyperparameters:
@@ -53,7 +53,7 @@ Key hyperparameters:
   feature_dim            feature dimension
 ```
 
-The intuition behind RCF is that "anomalies get isolated faster than normal points." Normal points sit in dense regions and need many cuts to be separated, but a rare point is isolated with just a few random cuts. This isolation depth becomes the score. It needs no labels and reacts even to new kinds of anomalies, so it represents the "there are almost no labels / the anomalies keep changing" problem mentioned on Day 1. If the requirement is real-time, think of the RCF SQL function in Kinesis Data Analytics.
+The intuition behind RCF is that "anomalies get isolated faster than normal points." Normal points sit in dense regions and need many cuts to be separated, but a rare point is isolated with just a few random cuts. This isolation depth becomes the score. It needs no labels and reacts even to new kinds of anomalies, so it represents the "there are almost no labels / the anomalies keep changing" problem mentioned on Day 1. If the requirement is real-time on a stream, think of RCF in Managed Service for Apache Flink.
 
 ```
 [Normal point]  Dense region → many cuts needed to separate → deep isolation depth → low score
@@ -136,17 +136,17 @@ The fork between RCF and IP Insights: both are anomaly detection, but **RCF is f
 | Learning method | Isolation depth of random-cut trees | Embeddings + contrast with random negative samples |
 | Output interpretation | Anomaly score (higher means more anomalous) | Usage likelihood (lower means more anomalous) |
 | Typical scenario | Server metric spikes, transaction anomalies | Account takeover, bots, logins from unfamiliar regions |
-| Real-time path | Kinesis Data Analytics RCF | Endpoint inference |
+| Real-time path | RCF in Managed Service for Apache Flink | Endpoint inference |
 
 ### Real-Time vs Batch Anomaly Detection Paths
 
 | Requirement | Path | Rationale |
 |---|---|---|
-| Detect immediately in the stream | The `RANDOM_CUT_FOREST` SQL function in Kinesis Data Analytics | Computes scores inside the stream without model training or an endpoint |
+| Detect immediately in the stream | RCF in a Managed Service for Apache Flink application | Computes scores inside stream processing without calling an endpoint |
 | Score each online request | SageMaker RCF model → real-time endpoint | The application queries per request |
 | Score a large volume of logs in a nightly batch | Batch Transform | No need to keep an endpoint running at all times |
 
-If you see only the word "real-time" and always choose a SageMaker real-time endpoint, you will be wrong on a question that says to process within the streaming pipeline. If there is a **clue that the data arrives through a Kinesis stream**, Kinesis Data Analytics RCF is the more direct answer.
+If you see only the word "real-time" and always choose a SageMaker real-time endpoint, you will be wrong on a question that says to process within the streaming pipeline. If there is a **clue that the data arrives through a Kinesis stream**, RCF in Managed Service for Apache Flink is the more direct answer.
 
 ## Topic Models: LDA and NTM
 
@@ -204,7 +204,7 @@ An option that says to evaluate unsupervised results by "accuracy" is wrong, bec
 
 | Question clue | Answer direction | What gets pushed to wrong answers |
 |---|---|---|
-| "Rare anomalies without labels / real-time on a stream" | RCF (real-time = Kinesis Data Analytics RCF) | Supervised classification |
+| "Rare anomalies without labels / real-time on a stream" | RCF (real-time = Managed Service for Apache Flink) | Supervised classification |
 | "A user/account from an IP unlike usual" | IP Insights | RCF |
 | "Reduce hundreds to thousands of features as model input" | PCA (`randomized` mode if huge) | K-Means, FM |
 | "Discover topics in a pile of documents" | LDA / NTM | BlazingText supervised (needs labels) |
@@ -235,12 +235,12 @@ Tomorrow we synthesize all of Week 6 from an algorithm-selection decision-making
 **Question 1.** You want to detect abnormal sudden changes (spikes) in a server metric stream in real time and without labels. Which combination is MOST suitable?
 
 A) Dimensionality reduction with PCA followed by K-Means  
-B) Random Cut Forest in Kinesis Data Analytics  
+B) Random Cut Forest in Amazon Managed Service for Apache Flink  
 C) IP Insights  
 D) BlazingText supervised  
 
 **Answer: B**  
-Explanation: For real-time anomaly detection on an unlabeled numeric stream, the RANDOM_CUT_FOREST function built into Kinesis Data Analytics is the standard exam answer. PCA + K-Means (A) is not dedicated to anomaly detection, IP Insights (C) specializes in entity-IP relationships, and BlazingText (D) is for text classification. Note that Kinesis Data Analytics for SQL has been discontinued (no new applications), so real designs use Managed Service for Apache Flink; exam items may still assume the old wording.
+Explanation: For real-time anomaly detection on an unlabeled numeric stream, running Random Cut Forest in Managed Service for Apache Flink is the right design. PCA + K-Means (A) is not dedicated to anomaly detection, IP Insights (C) specializes in entity-IP relationships, and BlazingText (D) is for text classification. Kinesis Data Analytics for SQL has been discontinued and cannot be used in real designs, but exam items may still assume the old wording (the RANDOM_CUT_FOREST function).
 
 ---
 

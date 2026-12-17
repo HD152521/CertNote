@@ -92,6 +92,8 @@ sudo ETCDCTL_API=3 etcdctl \
 
 일반 컨테이너는 호스트 커널을 공유한다. 샌드박스 런타임은 그 사이에 사용자 공간 커널(gVisor, 핸들러는 흔히 `runsc`)이나 경량 VM(Kata Containers)을 둔다.
 
+![runc는 컨테이너가 호스트 커널을 공유하고 gVisor와 Kata는 사용자 공간 커널과 경량 VM을 사이에 두는 계층 비교](/diagrams/cks-w2-runtimeclass-isolation.svg)
+
 ```yaml
 apiVersion: node.k8s.io/v1
 kind: RuntimeClass

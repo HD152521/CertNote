@@ -13,6 +13,8 @@ Route 53은 **Authoritative DNS** 역할을 한다. 사용자가 `app.example.co
 3. Route 53이 라우팅 정책 평가 → 응답 IP 반환
 4. Recursive Resolver → 결과를 TTL 동안 캐시 → 사용자에게 반환
 
+![Recursive Resolver가 Route 53 응답을 TTL 동안 캐시해 페일오버 뒤에도 옛 IP를 돌려주는 순서](/diagrams/sap-c02-w5-route53-dns-resolution-ttl.svg)
+
 여기서 중요한 점: **Route 53의 라우팅 정책은 Recursive Resolver의 캐싱에 의해 실시간이 아니다.** TTL이 300초면 5분 동안 같은 IP를 캐시한다. 페일오버 정책으로 전환하더라도 클라이언트가 TTL 만료 전까지는 구 IP로 계속 간다. 이것이 DNS 기반 페일오버의 근본적인 한계다.
 
 DNS TTL 최적화는 "안정성 vs 변경 속도"의 트레이드오프다. TTL이 길면(3600초) 쿼리 수가 줄고 캐시 효율이 높지만, 레코드 변경 시 전파가 느리다. TTL이 짧으면(10초) 변경이 빠르지만 모든 클라이언트가 자주 쿼리해 비용·지연이 증가한다. 페일오버를 예상한다면 평소 TTL을 낮게 유지(60~120초)하거나, RFC 8767이 권장하는 "급박한 변경 전 TTL을 낮추고 변경 후 다시 올리는" 2단계 전략을 쓴다.

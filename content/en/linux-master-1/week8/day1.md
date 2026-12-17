@@ -26,6 +26,8 @@
 
 Mnemonic: "**A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing" (7→1: Application, Presentation, Session, Transport, Network, Data link, Physical). For 1→7, use "**P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way". The exam has questions that ask about layer order.
 
+![Encapsulation and decapsulation: TCP, IP and MAC headers are added going down and removed going up](/diagrams/en/linux-master-2-w9-encapsulation.svg)
+
 **Key distinction**: pair each layer number with that layer's **address and device**. Layer 2 = MAC address / switch, Layer 3 = IP address / router, Layer 4 = port number / TCP and UDP. "Which layer is a MAC address?" → Layer 2. "Which layer is a router?" → Layer 3. This mapping is the root of the Day 4 device questions.
 
 ## The TCP/IP 4 Layers — The Model the Real Internet Uses
@@ -45,6 +47,8 @@ TCP/IP is the "practical model" that developed through real implementation on th
 ## TCP vs UDP — The Two Faces of Layer 4
 
 - The transport layer has **two protocols with opposite personalities**.
+
+![TCP 3-way setup and 4-way teardown, and UDP sending without a connection](/diagrams/en/linux-master-1-w8-tcp-handshake.svg)
 
 | Item | TCP | UDP |
 |------|-----|-----|

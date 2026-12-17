@@ -140,6 +140,8 @@ batch:
         compute-type: BUILD_GENERAL1_LARGE
 ```
 
+![Dependency graph where lint and the unit_test to integration_test branch join before package_x86 and package_arm, with the longest path in orange](/diagrams/en/dop-c02-w3-build-batch-graph.svg)
+
 The execution time of this graph is the "longest path (Critical Path)":
 - `lint` runs in parallel → waits after completion
 - `unit_test` → `integration_test` → `package_x86` + `package_arm` in parallel

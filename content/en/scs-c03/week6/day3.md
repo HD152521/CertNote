@@ -189,7 +189,9 @@ What you must understand alongside introducing Access Points is the **delegation
 }
 ```
 
-The second statement is the heart of this pattern. `s3:DataAccessPointArn` being `Null` (absent from the request) means "the bucket was accessed **directly** by its name." If you leave only one administrator role as an exception and Deny all other direct access, you can make **all data access necessarily pass through an Access Point**. Then each Access Point policy becomes the real boundary, and the bucket policy stays thin.
+The second statement is the heart of this pattern. `s3:DataAccessPointArn` being `Null` (absent from the request) means "the bucket was accessed **directly** by its name." If you leave only one administrator role as an exception and Deny all other direct reads (`s3:GetObject`), you can make **every object read necessarily pass through an Access Point**. Then each Access Point policy becomes the real boundary, and the bucket policy stays thin.
+
+![Applications reaching a bucket through their own Access Points while direct reads by bucket name are denied](/diagrams/en/scs-c03-w6-s3-access-points.svg)
 
 | Condition key | Meaning | Used for |
 |---------|------|-----------|

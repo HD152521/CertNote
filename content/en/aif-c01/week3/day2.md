@@ -37,6 +37,8 @@ Even though we've cut text into tokens, they're still letters. Now we convert ea
 
 The key insight is that **words with similar meanings are positioned close together in vector space**. "king" and "queen" are close, while "king" and "apple" are far apart. The model calculates relationships between words in this numeric space. A famous example is the vector arithmetic "king - man + woman ≈ queen."
 
+![In a two-dimensional sketch of vector space, king and queen sit close and apple sits far away, and the item nearest to the query vector is what search returns.](/diagrams/en/aif-c01-w3-embedding-space.svg)
+
 The primary applications using this "semantic distance" are **semantic search** and **RAG (Retrieval-Augmented Generation)**. By converting questions to embeddings and pre-embedding documents, you can find documents that are semantically similar, not just keyword-matching.
 
 > 🔍 **Going deeper**: The main models for creating embeddings at AWS are **Amazon Titan Embeddings** or Cohere Embeddings, called through Bedrock. The created embedding vectors are stored in a **vector database** (e.g., Amazon OpenSearch's vector search, Aurora pgvector, Amazon Kendra) to perform similarity searches. How close two vectors are is usually measured by **cosine similarity**. On the AIF exam, when you see "a chatbot that answers based on internal documents," think of the embedding + vector DB + RAG combination.

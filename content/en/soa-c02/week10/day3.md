@@ -63,9 +63,11 @@ Multiple endpoints exist for this architecture. **Cluster Endpoint** always poin
 
 ![The Aurora writer and readers share one cluster volume that keeps six copies of the data across three Availability Zones](/diagrams/en/soa-c02-w10-aurora-storage.svg)
 
-## Aurora Global Database—Surviving Region Failure in Under 1 Minute
+## Aurora Global Database—Surviving Region Failure in Minutes
 
 Cross-Region Read Replica provides region DR but with instance-level async replication, large lag and sluggish failover. **Aurora Global Database** solves this via storage-layer replication. With 1 Primary Region + up to 10 Secondary Regions, Primary changes flow via **dedicated replication infra** to Secondary regions' storage. Since storage replicates across regions (not instances), typically achieves **RPO of seconds, RTO of minutes**.
+
+![The primary cluster volume replicating asynchronously at the storage layer to a secondary Region that is promoted on failure](/diagrams/en/soa-c02-w10-aurora-global-database.svg)
 
 Secondary regions are read-only, seeing latest data with tens-of-ms lag—providing fast reads to globe-local region users. Whole Primary region fails and **promote** Secondary within minutes to new Primary. Faster than RDS Cross-Region RR's manual promote, far less data loss.
 

@@ -33,7 +33,9 @@
          │          │
       example    co.kr                   ← 2차 도메인
          │          │
-       www       naver                   ← 호스트
+       www       naver                   ← 3단계 (www 는 호스트, naver 는 co.kr 아래의 도메인 이름)
+                   │
+                 www                     ← 4단계 (호스트)
 ```
 
 - **`www.example.com.`** 처럼 맨 뒤의 점까지 붙인 완전한 이름을 **FQDN**(Fully Qualified Domain Name)이라 한다.

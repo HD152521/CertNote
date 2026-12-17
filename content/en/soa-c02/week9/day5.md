@@ -11,7 +11,7 @@ The core of review is not memorization, but **grasping why each answer is correc
 3. **Key Policy Takes Precedence** — Even with `kms:*` in IAM, Key Policy must delegate or deny. Remove the `root` delegation line from default policy and the key locks.
 4. **Key Rotation** — Auto-rotation adds backing keys only; Key ID unchanged. Preventive, not breach response.
 5. **Key Deletion** — 7–30 day wait mandatory. Permanent decryption loss risk. Pre-test with disable first.
-6. **Multi-Region Key** — Only path for cross-region decryption. Required for Global Table, S3 CRR (SSE-KMS).
+6. **Multi-Region Key** — Only path for cross-region decryption. Used when client-side encrypted data crosses Regions (not required for Global Table encryption at rest or S3 CRR).
 7. **Encryption Context** — Works as AAD. Decrypt requires exact match. First suspect when permissions are correct but decryption fails.
 8. **Secrets Manager vs Parameter Store** — Auto-rotation + Cross-Region: Secrets Manager only. Parameter Store: plain settings, free.
 9. **IAM Access Analyzer** — Auto-detects exposure outside Zone of Trust + CloudTrail 90-day data for least-privilege policy generation.
@@ -123,7 +123,7 @@ D) Multi-Region Key—primary (Seoul) and replica (Tokyo) share key ID and backi
 
 **Answer: D**
 
-Explanation: Regular KMS keys are region-locked (ARN contains region; backing material in that region's HSM only). Seoul key's ciphertext can't decrypt with Tokyo key. Multi-Region Key is the sole exception: primary and replica share key ID (mrk-*) and backing material, enabling cross-region decryption. Use case: Global DynamoDB, S3 CRR (SSE-KMS).
+Explanation: Regular KMS keys are region-locked (ARN contains region; backing material in that region's HSM only). Seoul key's ciphertext can't decrypt with Tokyo key. Multi-Region Key is the sole exception: primary and replica share key ID (mrk-*) and backing material, enabling cross-region decryption. Note that S3 CRR itself re-encrypts objects with the destination-Region key set in the replication rule, so a Multi-Region Key is not strictly required; D is simply the only option listed that allows decryption at the destination.
 
 ---
 

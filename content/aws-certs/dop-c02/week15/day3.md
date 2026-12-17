@@ -67,6 +67,8 @@ EKS에서 파드가 AWS API(예: 결제 파드가 DynamoDB)를 호출하려면 �
 
 문제는 IRSA의 셋업 복잡성이다 — 클러스터마다 OIDC Provider를 만들고 IAM에 신뢰 관계를 등록해야 하며, 클러스터가 많으면 이 작업이 누적된다. **EKS Pod Identity**(2023년 출시)가 이를 단순화한다 — OIDC 셋업 없이 EKS Add-on(Pod Identity Agent)을 깔고, `create-pod-identity-association`으로 namespace·ServiceAccount·Role을 **직접 연결**한다.
 
+![IRSA 는 OIDC provider 등록과 trust policy 와 ServiceAccount 어노테이션을 거쳐 AssumeRoleWithWebIdentity 를 호출하고, Pod Identity 는 association 과 노드의 Pod Identity Agent 가 자격 증명을 주는 두 경로](/diagrams/dop-c02-w6-irsa-vs-pod-identity.svg)
+
 ```bash
 aws eks create-pod-identity-association \
   --cluster-name prod \

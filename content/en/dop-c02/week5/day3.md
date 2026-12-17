@@ -145,6 +145,8 @@ For work exceeding Lambda's 30-minute limit (exam questions may still assume 15)
 
 Multi-region deployment State Machine example:
 
+![A StepFunctions pipeline action runs a state machine that deploys Korea, waits 300 seconds and checks alarms, then deploys US and EU in parallel if OK, or otherwise rolls Korea back and fails.](/diagrams/en/dop-c02-w5-sfn-multiregion-deploy.svg)
+
 ```json
 {
   "Comment": "Deploy to multiple regions with canary validation",

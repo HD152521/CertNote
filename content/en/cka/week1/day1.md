@@ -1,5 +1,17 @@
 # Day 1 - Cluster Architecture, kubectl, and the Exam Environment
 
+## New to Kubernetes?
+
+A **container** is a box holding an app together with what it needs to run. A few boxes can be managed by hand, but with dozens spread over several servers, finding and restarting the dead ones takes all day. With **Kubernetes** you write down the state you want, such as "always 3 of this app", and it keeps things that way.
+
+![Without Kubernetes a person restarts a crashed app; with it the declared number of copies is restored automatically](/diagrams/en/k8s-intro-why-narrow.svg)
+
+A group of servers is a **cluster**. It is split into the part that decides (control plane) and the part that runs your apps (nodes). Apps run on nodes inside **Pods**, the smallest unit.
+
+![Cluster layout: kubectl reaches the API server in the control plane, and the kubelet on each node runs Pods](/diagrams/en/k8s-intro-cluster-narrow.svg)
+
+With this picture in mind, the rest of the lesson looks at each box in detail.
+
 ## 📌 Key Takeaways
 
 - The **control plane** (kube-apiserver, etcd, kube-scheduler, kube-controller-manager) decides; **nodes** (kubelet, container runtime, kube-proxy) run the Pods.

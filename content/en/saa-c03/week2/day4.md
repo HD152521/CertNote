@@ -137,6 +137,8 @@ Connects on-premises ↔ AWS with an IPsec VPN. Two IPsec tunnels are configured
 
 Fast configuration and low cost are the advantages. The downsides are latency variability and throughput limits because it goes over the public internet.
 
+![VPN path over two IPsec tunnels to the VGW or TGW compared with the dedicated line through a DX Location, with VPN as backup when combined](/diagrams/en/saa-c03-w2-vpn-vs-dx.svg)
+
 > 🔍 **Going deeper**: AWS VPN uses *IPsec/IKEv2* and supports the cipher suites recommended by NIST SP 800-77 (AES-256-GCM, SHA-2, DH Group 14+). *Accelerated Site-to-Site VPN* (released in 2020) sends VPN traffic to the nearest Global Accelerator edge and then delivers it over the AWS backbone to improve throughput and jitter. When large throughput is needed, you can bundle multiple tunnels with *ECMP* (the TGW + multiple tunnels pattern).
 
 > 💡 **Related theory**: IPsec (RFC 4301, 2005) has a *transport mode* (host-to-host) and a *tunnel mode* (gateway-to-gateway), and AWS VPN uses tunnel mode. IKEv2 (RFC 7296) provides modern features compared to IKEv1 — fast rekey, NAT-T (NAT traversal), MOBIKE (mobile/multihoming). The same standard is compatible across nearly all firewall vendors — Cisco ASA, Palo Alto, FortiGate, OPNsense.
@@ -161,7 +163,9 @@ A physical dedicated line (1/10/100 Gbps) directly connected to AWS. You place r
 
 > 💡 **Related theory**: The two models of hybrid cloud — VPN (a logical tunnel) and Direct Connect (a physical circuit) — have clear trade-offs. NIST SP 800-77 (IPsec VPN) and ITU-T G.694.1 (WDM) are the standards for each technology. Large financial and telecom companies use a triple pattern of DX 1Gbps × 2 (HA) + VPN backup as their standard. *MACsec* (IEEE 802.1AE) is L2 encryption that protects the DX physical circuit, and it's been offered as an option on AWS DX since 2022.
 
-> 🔍 **Going deeper**: DX is divided into a *Public VIF* and a *Private VIF*. A Private VIF connects directly to a VPC; a Public VIF connects directly to AWS Public Services (S3, DynamoDB Public Endpoint). A *Transit VIF* (released in 2019) connects to a TGW so that a single DX circuit can reach dozens of VPCs at once. A *Direct Connect Gateway* is a global routing entity that lets a single DX circuit connect to VPCs in multiple regions.
+> 🔍 **Going deeper**: DX is divided into a *Public VIF* and a *Private VIF*. A Private VIF connects directly to a VPC; a Public VIF connects directly to AWS Public Services (S3, DynamoDB Public Endpoint). A *Transit VIF* (released in 2019) connects through a Direct Connect Gateway to a TGW so that a single DX circuit can reach dozens of VPCs at once. A *Direct Connect Gateway* is a global routing entity that lets a single DX circuit connect to VPCs in multiple regions.
+
+![One DX line split into Public, Private and Transit VIFs reaching public services, a VPC, and a Transit Gateway through a DX Gateway](/diagrams/en/saa-c03-w2-dx-virtual-interfaces.svg)
 
 > 📚 **Case study**: In 2019, a Korean financial group published a case where it made two 10Gbps DX circuits between headquarters ↔ the AWS Seoul region redundant with different carriers and configured a triple layer on top of it with a VPN backup. The cost was hundreds of millions of won per month, but it satisfied the financial regulatory requirement that not even a single outage should impact the business. An ordinary SaaS doesn't need to go this far, and something like *1 DX + VPN backup* is the standard.
 

@@ -57,20 +57,7 @@ If backups live in same region or account, region-wide failure or account breach
 
 Forcing dozens/hundreds of accounts to follow identical backup standards via manual per-account setup is impossible. **AWS Organizations Backup Policy** solves this. Management account (or delegated admin) defines Backup Policy, attaches to OU (Organizational Unit)—all accounts below inherit that backup policy.
 
-```
-[Management Account / Delegated Admin]
-        │ Define and attach Backup Policy
-        ▼
-   [Root → OU: Production]
-        ├── [App Account 1] EBS, RDS, DDB ──┐
-        ├── [App Account 2] EBS, RDS, DDB ──┤ Each account auto-inherits Plan
-        └── [App Account N] ...             │
-                                            ▼ Cross-Account Copy
-                          [Backup Account (isolated)]
-                                            │ Cross-Region Copy
-                                            ▼
-                          [DR Region Vault + Compliance Lock]
-```
+![A management account Backup Policy inherited by OU accounts, with copies to a backup account and a DR Region vault](/diagrams/en/sap-c02-w14-org-backup-policy.svg)
 
 > 💡 **Related Theory**: Organizations Backup Policy sits on same **policy inheritance** mechanism as **SCP (Service Control Policy)**. Where SCP pushes "what you cannot do (permission boundary)" down OU hierarchy, Backup Policy pushes "what you must backup (operational standard)" same way. Both inherit/combine from parent OU—following **centralized control + distributed execution** pattern for multi-account governance. With Control Tower Landing Zone, auto-deploy this backup policy as guardrail. In exams, "enforce backup standard across hundreds of accounts at once" signals Organizations Backup Policy.
 

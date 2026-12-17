@@ -229,19 +229,7 @@ Maintenance Window는 "패치 일요일 새벽 2시에 하기로 했다"는 운�
 
 **3개 구성 요소의 관계:**
 
-```
-Maintenance Window (시간대 정의)
-    │
-    ├── Targets (대상 그룹)
-    │      tag:PatchGroup=prod-web
-    │
-    └── Tasks (실행할 작업, 우선순위 순서)
-           1. Snapshot 생성 (Automation) - Priority 1
-           2. ELB deregister (Automation)  - Priority 2
-           3. Patch 적용 (Run Command)     - Priority 3
-           4. Health check (Automation)   - Priority 4
-           5. ELB register (Automation)   - Priority 5
-```
+![Maintenance Window의 대상과 우선순위 작업, Cutoff 이후에는 새 작업이 시작되지 않는 시간축](/diagrams/soa-c02-w5-maintenance-window-cutoff.svg)
 
 **Window의 시간 파라미터:**
 

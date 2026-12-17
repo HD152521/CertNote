@@ -56,6 +56,8 @@ A system call is not a simple function call. It is a hardware event in which the
 
 There are two main philosophies of kernel design, and both are in scope for the Level 1 exam.
 
+![A monolithic kernel uses function calls inside kernel space; a microkernel passes IPC messages between services](/diagrams/en/linux-master-1-w1-kernel-kinds.svg)
+
 | Category | Monolithic kernel | Microkernel |
 |------|--------------|-------------|
 | Structure | Puts the filesystem, drivers, network stack, and scheduler all in one kernel space (a single address space) | The kernel keeps only the minimum (IPC, basic scheduling, memory management). Filesystems and drivers are separate services in user space |

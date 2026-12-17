@@ -121,6 +121,8 @@ kubectl exec app -c app -- cat /logs/app.log
 | 같은 설정 사용 | 같은 ConfigMap을 양쪽에 마운트 |
 | 서로의 프로세스 보기 | Pod 스펙의 `shareProcessNamespace: true` |
 
+![Pod 안 두 컨테이너가 localhost, emptyDir, ConfigMap으로 공유하는 구조](/diagrams/ckad-w1-container-sharing.svg)
+
 - `volumeMounts.readOnly: true`로 읽기만 하는 도우미가 파일을 바꾸지 못하게 한다.
 - 스케줄링에서는 앱 컨테이너와 사이드카의 요청량이 합산된다. 일반 init 컨테이너는 혼자 실행되므로 그중 가장 큰 값(그보다 앞에 선언한 사이드카의 요청량 포함)만 그 합과 비교된다.
 - 사이드카는 각자 이미지와 명령이 필요하며, 종료되면 Pod의 `restartPolicy`와 상관없이 다시 시작한다.

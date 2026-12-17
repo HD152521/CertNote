@@ -127,7 +127,7 @@ When a parameter name appears in an option, simply knowing which algorithm it be
 | "Classify documents very fast on a large corpus" | BlazingText supervised | Based on fastText, GPU acceleration |
 | "Tabular + missing values + nonlinear + high accuracy" | XGBoost | Handles missing values natively, captures nonlinearity |
 | "Hundreds of millions of rows + fast + interpret coefficients" | Linear Learner | Large-scale linear |
-| "Anomalies on a real-time stream" | Kinesis Data Analytics RCF | SQL function inside the stream |
+| "Anomalies on a real-time stream" | RCF in Managed Service for Apache Flink | Runs in a Flink application (KDA for SQL is discontinued) |
 | "Launch quickly without ML staff" | Comprehend / Rekognition / Forecast / Personalize | Managed AI services |
 
 ## Metrics and Tuning Direction Summary

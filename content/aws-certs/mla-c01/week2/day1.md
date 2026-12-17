@@ -161,7 +161,7 @@ df.to_parquet("curated/transactions.parquet", compression="snappy", index=False)
    ├─ 끊임없이 흘러온다(스트리밍)
    │    ├─ 코드 없이 S3에 쌓기만 → Firehose
    │    ├─ 1초 미만 처리 + 여러 앱이 소비 → Kinesis Data Streams
-   │    ├─ 스트림에 SQL 집계 필요 → Kinesis Data Analytics
+   │    ├─ 스트림에 SQL 집계 필요 → Managed Service for Apache Flink(Flink SQL)
    │    └─ 영상 스트림 → Kinesis Video Streams
    │
    └─ 주기적으로 덩어리로 온다(배치)

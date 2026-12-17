@@ -49,21 +49,7 @@ The closer to the top-left (0,1), the better the model
 Diagonal y=x : random-guess level
 ```
 
-```text
-TPR
-1.0 ┤        ╭──────────────●(1,1)  t=0
-    │      ╭─╯          ╱
-    │    ╭─╯          ╱
-0.8 ┤   ╱           ╱      ← diagonal (y=x): AUC 0.5, random
-    │  ╱          ╱
-    │ ╱         ╱          ← bold curve: good model (bulges to top-left)
-0.4 ┤╱        ╱
-    ││      ╱
-    ││    ╱      top-left (0,1) = perfect: detects every positive with no FP
-0.0 ●────╱────────────────→ FPR
-   (0,0) 0.0            1.0
-    t=1
-```
+![ROC curve: lowering the threshold moves from (0,0) to (1,1); the diagonal is random guessing](/diagrams/en/mls-c01-w9-roc-threshold.svg)
 
 - The better the model, the more the curve shoots toward the top-left corner. The shape raises TPR quickly while barely increasing FPR.
 - Lowering the threshold moves you along the curve from (0,0) toward (1,1). One point on the curve = one threshold.

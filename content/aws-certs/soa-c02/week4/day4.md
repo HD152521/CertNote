@@ -89,6 +89,8 @@ aws autoscaling update-auto-scaling-group \
 
 **상태 확인 유예 기간(health check grace period)**은 새 인스턴스가 상태 확인 실패로 종료되기 전까지 최소한 유지되는 시간이다. 콘솔에서 그룹을 만들면 기본값이 300초지만, AWS CLI나 SDK로 만들면 기본값이 **0초**다. 스크립트로 만든 그룹에 ELB 상태 확인만 켜고 유예 기간을 빼면, 시작 → 부팅 중 실패 → 종료 → 다시 시작의 반복에 빠질 수 있다.
 
+![ALB가 unhealthy로 판정한 인스턴스를 Auto Scaling이 ELB 상태 확인일 때만 교체하고 EC2 상태 확인이면 그대로 두는 분기](/diagrams/soa-c02-w4-elb-vs-ec2-health-check.svg)
+
 > ⚠️ **함정**: "대상 그룹에서는 unhealthy인데 Auto Scaling이 교체하지 않는다"는 그룹이 아직 EC2 상태 확인만 쓴다는 뜻이다. "새 인스턴스가 시작 직후 반복해서 종료된다"는 유예 기간이 기동 시간보다 짧다는 뜻이다.
 
 ### Route 53의 위치

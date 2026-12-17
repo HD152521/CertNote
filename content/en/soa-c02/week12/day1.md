@@ -79,6 +79,8 @@ Two related checks: if the origin is S3, keep the bucket private and use **origi
 
 **AWS Global Accelerator** does not cache anything. It gives you **two static anycast IPv4 addresses** (four for dual-stack), takes traffic into the AWS network at the nearest edge, and routes it over that network to healthy endpoints: ALBs, NLBs, EC2 instances or Elastic IP addresses, in one or more Regions.
 
+![CloudFront answering from edge cache versus Global Accelerator carrying traffic from anycast IPs over the AWS network](/diagrams/en/soa-c02-w12-cloudfront-vs-global-accelerator.svg)
+
 - **Traffic dial** (per endpoint group, that is, per Region): how much of the traffic directed at that Region it accepts, useful for gradual shifts
 - **Endpoint weights** (within a group): proportion among endpoints, default 128, maximum 255
 - **Health checks**: new connections move away from unhealthy endpoints without waiting for DNS caches

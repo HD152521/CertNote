@@ -32,6 +32,8 @@ ping -W 2 8.8.8.8          # 응답 대기 2초
 - `traceroute`는 목적지까지 거치는 **라우터(홉)들을 순서대로** 보여준다.
 - 원리: **TTL을 1씩 늘려가며** 각 라우터가 보내는 "시간 초과" 응답으로 경로를 그린다.
 
+![TTL 을 1씩 늘릴 때마다 다음 라우터가 시간 초과를 알려 홉이 드러난다](/diagrams/linux-master-1-w8-traceroute-ttl.svg)
+
 ```bash
 traceroute google.com
 traceroute -n 8.8.8.8      # 이름 해석 없이 IP로만 (더 빠름)

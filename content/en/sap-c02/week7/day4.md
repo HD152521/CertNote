@@ -91,22 +91,7 @@ aws ecs update-service \
 
 After, other ECS Services in same namespace call `http://myapp/...`, Envoy automatically load-balances service-a → service-b. Microservice comms work without ALB.
 
-```
-[Service A Task]
-   │
-   ├─ App Container (calls localhost:80)
-   │     ↓
-   └─ Envoy Sidecar (auto-injected)
-         │
-         ├─ Auto Cloud Map query (Service B Task IPs)
-         ├─ Client-side load-balancing
-         ├─ Retries, timeouts
-         └─ CloudWatch metrics auto-emit
-              │
-              ▼
-        [Service B Tasks (multiple)]
-              │ Auto Cloud Map register/deregister
-```
+![The Envoy sidecar in Service A finds Service B tasks via Cloud Map and balances in one hop, compared with two hops through an ALB](/diagrams/en/sap-c02-w7-ecs-service-connect.svg)
 
 Service Connect advantage: **low operational burden**. No need writing Virtual Service, Router, Node manifests like App Mesh; ECS Service option block suffices. Metrics auto-flowing to CloudWatch (traffic, error rate, latency) come as default dashboard.
 

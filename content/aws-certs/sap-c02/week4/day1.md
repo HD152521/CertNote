@@ -31,21 +31,11 @@ Outposts의 EC2 인스턴스는 AWS VPC의 서브넷에 배치된다. 이 서브
 
 AWS 리전 VPC를 경유하면 Service Link를 통해 리전까지 갔다 돌아와야 하므로 지연이 증가한다. Local Gateway(LGW)는 Outposts와 고객 온프레미스 네트워크를 직접 연결하는 로컬 라우팅 게이트웨이다.
 
-```
-Outposts EC2 (10.0.100.10)
-      │ 패킷: 목적지 10.1.50.5 (온프레미스 제조 장비)
-      ▼
-VPC Subnet 라우트 테이블:
-  10.1.0.0/16 → Local Gateway (lgw-xxx)
-      │
-      ▼
-Local Gateway ──── BGP ──── 온프레미스 라우터 ──── 제조 장비 (10.1.50.5)
-                             (지연: ~마이크로초)
-```
+![Outposts EC2가 Local Gateway로 온프레미스 장비와 직접 통신하는 경로와 Service Link로 리전을 경유하는 경로 비교](/diagrams/sap-c02-w4-outposts-local-gateway.svg)
 
 LGW는 BGP 또는 정적 라우팅으로 온프레미스 라우터와 통신한다. 트래픽이 AWS 리전을 거치지 않으므로 실질적인 LAN 수준 지연(서브밀리초)이 달성된다.
 
-> 🔍 **더 깊이**: Outposts의 LGW는 VPC에서 허용된 IP 프리픽스(Allowed Prefixes)만 온프레미스로 광고한다. 이 허용 프리픽스는 Outposts 관리 콘솔에서 명시적으로 설정해야 한다. 이는 보안을 위한 설계다. VPC의 모든 CIDR이 온프레미스에 자동으로 광고되면 의도치 않은 경로가 생길 수 있다. Allowed Prefixes를 명시함으로써 관리자가 의도한 경로만 온프레미스에 노출된다.
+> 🔍 **더 깊이**: LGW 라우트 테이블은 VPC와 VIF 그룹에 연결해서 쓰며, 온프레미스 통신 모드는 두 가지다. 기본값인 **direct VPC routing**은 인스턴스의 프라이빗 IP를 그대로 쓰고, LGW를 대상으로 하는 라우트가 있는 Outposts 서브넷의 주소만 BGP로 온프레미스에 광고한다. **CoIP**(고객 소유 IP 풀) 모드는 고객 주소 풀을 광고하고 LGW가 NAT를 수행하며, CIDR이 겹치는 환경도 지원한다. 두 모드는 동시에 쓸 수 없다.
 
 ### Service Link의 연결 요구사항
 
@@ -86,18 +76,7 @@ Electronic Arts(EA Games)는 2022년 us-west-2-lax-1 Local Zone에 실시간 게
 
 Wavelength는 AWS 서비스를 통신사의 5G 네트워크 에지, 즉 기지국 클러스터 가까이에 배치한다. 5G 디바이스(스마트폰, IoT 센서, 자율주행 차량)에서 발생한 데이터가 5G 코어 네트워크를 거치지 않고 직접 Wavelength Zone의 AWS 인프라에 도달한다.
 
-```
-5G 디바이스 (자율주행 차량)
-    │ 5G 무선 연결
-    ▼
-5G 기지국 (gNB)
-    │ 백홀: 5G 코어 우회
-    ▼
-Wavelength Zone (통신사 MEC 시설)
-    │ AWS EC2, ECS, EKS 실행
-    ▼
-처리 결과 → 다시 5G 디바이스로 전달
-```
+![기지국에서 Wavelength Zone으로 바로 가는 경로와 5G 코어·인터넷을 거쳐 리전으로 가는 일반 경로 비교](/diagrams/sap-c02-w4-wavelength-path.svg)
 
 일반적으로 5G 디바이스의 데이터는 기지국 → 5G 코어 네트워크(수백 킬로미터 거리의 중앙 데이터센터) → 인터넷 → 클라우드 순으로 이동한다. Wavelength는 이 경로를 기지국 → 통신사 MEC 시설의 Wavelength Zone으로 단축한다.
 

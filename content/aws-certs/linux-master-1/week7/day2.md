@@ -76,6 +76,8 @@ make clean      # 컴파일 산출물 제거(다시 빌드 전)
 - 마지막 `make install`은 **완성된 실행 파일·라이브러리·문서를 `--prefix`로 지정한 시스템 경로에 복사**한다.
 - **이 단계만 보통 root 권한이 필요**하다(`/usr/local` 등 시스템 영역에 쓰기 때문).
 
+![tar, configure, make, make install 의 순서와 단계별 산출물](/diagrams/linux-master-1-w7-source-build.svg)
+
 ```bash
 sudo make install    # 빌드 산출물을 시스템 경로로 복사(설치)
 ```

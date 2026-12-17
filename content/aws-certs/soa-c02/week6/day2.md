@@ -565,6 +565,8 @@ CFn 안전 배포 파이프라인 (3대 기둥 통합)
     └── IN_SYNC ──────────── 정상 기록
 ```
 
+![PR 병합부터 cfn-lint, cfn-guard, Change Set, 실행, 알람 감시와 롤백, 일일 Drift 점검까지의 안전 배포 흐름](/diagrams/soa-c02-w6-safe-deploy-pipeline.svg)
+
 ## 📝 연습 문제
 
 **문제 1.** 운영자가 CloudFormation Stack에서 RDS 인스턴스 클래스를 `db.t3.medium`에서 `db.r5.large`로 업데이트하려 한다. 데이터 손실 없이 안전한지 확인하는 가장 좋은 방법은?

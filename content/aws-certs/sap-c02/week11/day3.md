@@ -107,6 +107,8 @@ SAP 시험 매핑: (1) "멀티 계정 CIS·PCI 자동 점검 + 통합 대시보�
 
 **정의**: Amazon Security Lake는 AWS 환경, SaaS 공급자, 온프레미스, 클라우드, 서드파티 소스의 보안 데이터를 내 계정에 있는 목적형 데이터 레이크로 자동 중앙화하는 완전관리형 서비스다. 데이터는 Amazon S3 버킷에 저장되고 소유권은 고객에게 있다. 유입 데이터는 Apache Parquet 형식과 **OCSF**(Open Cybersecurity Schema Framework)라는 표준 오픈 소스 스키마로 변환된다. 공식 비교표에서 새로 들어온 서비스다.
 
+![보안 로그 소스가 OCSF·Parquet로 변환되어 리전별 S3와 롤업 리전에 쌓이고 데이터·쿼리 접근 구독자가 사용하는 구조](/diagrams/sap-c02-w11-security-lake-ocsf.svg)
+
 **지원 소스(AWS 네이티브)**: CloudTrail 관리 이벤트·데이터 이벤트(S3, Lambda), EKS 감사 로그, Route 53 Resolver 쿼리 로그, Security Hub 조사 결과, VPC 흐름 로그, WAFv2 로그. 이 밖에 커스텀 소스를 추가할 수 있다.
 
 **구독자(subscriber) 접근 방식 2가지**

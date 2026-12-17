@@ -158,18 +158,13 @@ ec2.modify_snapshot_tier(
 
 EBS encryption은 사용자가 보기엔 토글 하나지만 내부적으로는 KMS의 envelope encryption을 쓴다.
 
-```
-1. EBS volume 생성 시 KMS에 "GenerateDataKey" 요청
-2. KMS가 plaintext data key(DEK) + encrypted DEK를 반환
-3. EC2 호스트의 Nitro Card가 plaintext DEK를 메모리에 보관 (memory only)
-4. volume의 모든 block을 AES-256-XTS로 DEK로 암호화 후 디스크에 기록
-5. encrypted DEK는 volume metadata에 함께 저장
-6. 인스턴스 재부팅·옮겨갈 때마다 encrypted DEK를 다시 KMS Decrypt 호출로 복호화
-```
+![볼륨을 만들 때 KMS 에서 받은 암호화된 DEK 는 볼륨 메타데이터에 저장되고, 연결할 때 KMS 가 복호화한 평문 DEK 를 Nitro 메모리에만 두고 블록을 암호화한다.](/diagrams/dva-c02-w2-ebs-encryption-keys.svg)
+
+볼륨을 만들 때 KMS는 평문 없이 암호화된 DEK만 돌려주고(`GenerateDataKeyWithoutPlaintext`), 평문 DEK는 인스턴스에 연결할 때 `Decrypt`로 받는다. 볼륨의 모든 블록은 AES-256-XTS로 암호화된다.
 
 핵심은 ① plaintext DEK는 KMS 안과 EC2 host 메모리에만 존재(디스크에 절대 안 적힘), ② 모든 IO는 transparent encrypt/decrypt(애플리케이션 입장에선 보이지 않음), ③ 성능 영향은 < 1% (AES-NI 하드웨어 가속 활용).
 
-KMS Multi-Region Key는 2021년 출시. 같은 key material을 여러 리전에서 사용 가능하므로 EBS snapshot을 cross-region copy해도 같은 키로 복호화 가능. 이전엔 각 리전마다 새 키를 만들어 snapshot copy 시 re-encrypt해야 했다. 단 Multi-Region Key는 KMS의 fully-managed CMK가 아닌 customer-managed CMK(CMK)에서만 가능하다.
+KMS Multi-Region Key는 2021년 출시. 같은 key material을 여러 리전에서 쓸 수 있다. 다만 EBS 같은 AWS 서비스 대부분은 Multi-Region Key를 단일 리전 키처럼 다루므로, 스냅샷을 cross-region copy할 때는 대상 리전의 KMS 키로 다시 암호화한다. 단 Multi-Region Key는 KMS의 fully-managed CMK가 아닌 customer-managed CMK(CMK)에서만 가능하다.
 
 **미암호화 volume을 암호화하는 5단계**: ① snapshot 생성(미암호화) → ② `copy-snapshot --encrypted --kms-key-id` 로 암호화 복사 → ③ 암호화된 snapshot에서 새 volume 생성 → ④ 원래 volume detach, 새 volume attach → ⑤ 검증 후 원본 삭제. 이 순서가 암호화 전환 절차다.
 

@@ -109,7 +109,7 @@ ECC(타원곡선) 키는 **서명·검증만 되고 암호화는 안 된다**. E
 
 ## Multi-Region Key와 키 삭제의 안전장치
 
-기본 CMK는 리전에 종속된다. ap-northeast-2에서 암호화한 데이터는 다른 리전의 KMS로는 복호화할 수 없다. 멀티 리전 워크로드(S3 Cross-Region Replication, DynamoDB Global Tables)에서 이게 걸림돌이 되므로, **Multi-Region Key**는 같은 키 ID를 가진 복제본을 여러 리전에 두어 한 리전에서 암호화한 것을 다른 리전에서 복호화할 수 있게 한다.
+기본 CMK는 리전에 종속된다. ap-northeast-2에서 암호화한 데이터는 다른 리전의 KMS로는 복호화할 수 없다. **Multi-Region Key**는 같은 키 ID를 가진 복제본을 여러 리전에 두어 한 리전에서 암호화한 것을 다른 리전에서 복호화할 수 있게 한다. 클라이언트 측 암호화한 데이터를 리전 간에 주고받을 때가 대표적이다. DynamoDB Global Tables의 저장 암호화(SSE)나 S3 Cross-Region Replication(SSE-KMS)은 대상 리전의 키로 처리하므로 Multi-Region Key가 필수는 아니다.
 
 키 삭제에는 강력한 안전장치가 있다. `ScheduleKeyDeletion`을 호출하면 즉시 삭제되지 않고 **7~30일의 대기 기간(waiting period)** 이 시작된다. 이 기간 동안 키는 `PendingDeletion` 상태로 사용 불가지만 취소(`CancelKeyDeletion`)는 가능하다.
 

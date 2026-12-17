@@ -89,6 +89,8 @@ aws autoscaling update-auto-scaling-group \
 
 The **health check grace period** is the minimum time a new instance is kept before it can be terminated for failing a health check. The console sets 300 seconds by default when you create a group, but the default is **0 seconds** with the AWS CLI or an SDK. A group created by script with ELB health checks and no grace period can get stuck in a loop: launch, fail while still booting, terminate, launch again.
 
+![Auto Scaling replaces an instance the ALB marks unhealthy only with ELB health checks; with EC2 checks it stays](/diagrams/en/soa-c02-w4-elb-vs-ec2-health-check.svg)
+
 > ⚠️ **Trap**: "Instances show unhealthy in the target group but Auto Scaling does not replace them" means the group still uses EC2 health checks only. "New instances are terminated repeatedly right after launch" means the grace period is shorter than the startup time.
 
 ### Where Route 53 fits

@@ -74,7 +74,9 @@ DX Location ──────────────────────�
 
 DX Gateway (DXGW) is an AWS global service not tied to any specific region. When a single DX connection connects to DXGW and then to TGWs in multiple regions, you can access on-premises to all regional VPCs via a single physical circuit.
 
-> 💡 **Related Theory**: DXGW is internally implemented as a **distributed routing plane**. It's not physically located in a specific region but maintains routing state across AWS's entire global backbone. When a CIDR advertised from on-premises reaches DXGW, DXGW forwards this route via BGP to connected TGWs. Each TGW injects this route into its connected VPC route tables. This happens asynchronously, so it can take several minutes for routes to fully propagate to VPCs after connecting DXGW to TGW.
+![One on-premises DX connection fanning out through DX Gateway to per-Region TGWs and VPCs](/diagrams/en/sap-c02-w3-dx-gateway-multi-region.svg)
+
+> 💡 **Related Theory**: DXGW is internally implemented as a **distributed routing plane**. It's not physically located in a specific region but maintains routing state across AWS's entire global backbone. When a CIDR advertised from on-premises reaches DXGW, DXGW forwards this route via BGP to connected TGWs. Each TGW propagates this route into its TGW route tables. It is not added to VPC route tables automatically, so you must add a route there that sends the on-premises CIDR to the TGW. This happens asynchronously, so it can take several minutes for routes to fully propagate to the TGW route tables after connecting DXGW to TGW.
 
 ## LAG (Link Aggregation Group): Combining Bandwidth and Redundancy
 
@@ -134,23 +136,25 @@ A combination of one DX circuit and Site-to-Site VPN backup. When DX goes down, 
 
 ## BGP Priority Control: DX vs VPN Failover
 
-When running DX and VPN simultaneously, to prefer DX during normal operation and auto-switch to VPN on DX failure, BGP attribute manipulation is necessary.
+When running DX and VPN simultaneously, to prefer DX during normal operation and auto-switch to VPN on DX failure, BGP advertisements and attributes must be configured correctly.
+
+![DX and VPN paths between on premises and AWS: on premises picks DX by Local Preference, and AWS prefers DX for the same prefix](/diagrams/en/sap-c02-w3-bgp-dx-vpn-failover.svg)
 
 ### AWS → On-Premises Direction (Inbound Traffic Control)
 
-When AWS sends traffic to on-premises, to control which path AWS prefers, the on-premises side must set different BGP attributes for the two advertised paths (DX, VPN).
+When AWS sends traffic to on-premises, it first applies longest prefix match. For an identical prefix, AWS prefers the BGP route learned over Direct Connect to the VPN route. DX wins without touching AS Path or MED, so the key is to advertise **the same prefix** over both DX and VPN from on-premises.
 
 ```
-DX Path: Low MED (Multi-Exit Discriminator) value (e.g., 100) → AWS prefers
-VPN Path: High MED value (e.g., 200) → AWS less prefers
+DX  advertises: 10.0.0.0/16
+VPN advertises: 10.0.0.0/16      → same prefix, so AWS picks DX
 
-Or:
-
-DX Path: Short AS Path (e.g., 65000)
-VPN Path: AS Path Prepending (e.g., 65000 65000 65000) → Longer AS Path = less preferred
+Caution: if VPN advertises a more specific prefix such as 10.0.1.0/24,
+         that range goes over VPN even while DX is up
 ```
 
-> 💡 **Related Theory**: BGP path selection algorithm (RFC 4271) compares multiple attributes in order. Highest priority first: Local Preference (higher = preferred) → AS Path length (shorter = preferred) → Origin (IGP > EGP > Incomplete) → MED (lower = preferred) → eBGP vs iBGP → IGP metric. AWS uses Local Preference and AS Path Prepending primarily for path selection between DX and VPN. AWS's BGP Local Preference is set higher for DX than VPN, so DX is basically preferred even without special manipulation.
+AS Path Prepending and MED are not how you choose between DX and VPN; they rank routes of the same type (for example, two VPN connections).
+
+> 💡 **Related Theory**: The general BGP path selection algorithm (RFC 4271) compares Local Preference (higher = preferred) → AS Path length (shorter = preferred) → Origin (IGP > EGP > Incomplete) → MED (lower = preferred) → eBGP vs iBGP → IGP metric. When AWS chooses between DX and VPN, however, the prefix and route-type priority above applies first.
 
 ### On-Premises → AWS Direction (Outbound Traffic Control)
 

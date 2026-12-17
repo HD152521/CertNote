@@ -31,6 +31,8 @@ A directory is not "a folder that contains files"; it is **a special file whose 
 
 The data block pointers in an inode traditionally used a structure of **12 direct blocks + single indirect + double indirect + triple indirect** (ext2/3). Small files are fine with the 12 direct pointers, but large files are represented by stacking up "pointers to blocks that hold pointers" in stages. Instead of this scheme, ext4 introduced **extents** — expressing a range at once as "start block + contiguous length" — so contiguous large files are handled with far less metadata. Performance improves significantly for large, low-fragmentation files.
 
+![A directory entry points to an inode, which reaches data blocks through 12 direct and single, double and triple indirect pointers](/diagrams/en/linux-master-1-w5-inode-pointers.svg)
+
 > ⚠️ **Pitfall**: A situation where "there is free disk space but I can't create a file" is **inode exhaustion**. `df -h` shows block (capacity) usage, while `df -i` shows inode usage separately. When huge numbers of small files (mail queues, session files, etc.) pile up, capacity is fine but inodes hit 100% and `No space left on device` appears. On the exam, "free space available but file creation fails → cause?" The answer is inode exhaustion.
 
 ```bash

@@ -272,11 +272,7 @@ Interface Endpoint를 만들 때 **어느 서브넷에 ENI를 둘지**가 가용
 
 Interface Endpoint의 일반화가 **PrivateLink**다. AWS 서비스뿐 아니라 **다른 계정이 제공하는 사용자 정의 서비스**에도 사설 연결할 수 있다.
 
-```
-[소비자 VPC]                          [제공자 VPC]
- Interface Endpoint (ENI) ──사설──→ Endpoint Service ──→ NLB ──→ 백엔드
-   (사설 IP로 연결)                  (다른 계정/조직)
-```
+![PrivateLink 의 단방향 단일 서비스 노출과 VPC Peering 의 양방향 전체 노출을 나란히 비교한 그림](/diagrams/scs-c03-w3-privatelink-vs-peering.svg)
 
 - 제공자는 NLB 뒤에 서비스를 두고 **Endpoint Service**로 노출.
 - 소비자는 Interface Endpoint로 연결. **IP 겹침과 무관**, Peering 불필요.

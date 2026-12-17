@@ -42,7 +42,7 @@ Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 �
 20. NACL ephemeral port: Linux 32768-60999, Windows 49152-65535, 안전한 범위는 1024-65535.
 21. S3·DynamoDB는 **Gateway Endpoint** (무료, Route Table에 prefix list), 나머지는 **Interface Endpoint** (시간당 $0.01 + 데이터).
 22. **PrivateLink**: SaaS가 자기 NLB 뒤 서비스를 Endpoint Service로 노출, 양방향 라우팅 없음.
-23. SG ID 참조는 같은 VPC·Peered VPC에서만 작동, Transit Gateway는 IP CIDR 참조만.
+23. SG ID 참조는 같은 VPC·같은 리전 Peered VPC·같은 Transit Gateway에 연결된 VPC에서 작동(TGW는 TGW와 VPC 연결 양쪽에서 켜야 하고 인바운드 규칙만, TGW 피어링 너머는 불가).
 24. VPC Flow Logs는 ENI 5-tuple + 결과 기록, payload 없음. Traffic Mirroring은 payload 캡처.
 25. Transit Gateway는 BGP 기반 hub-and-spoke, 5000 VPC까지, 라우팅 테이블별 segmentation.
 26. Direct Connect는 dedicated(전용 회선) vs hosted(파트너 공유), VIF 3종(Private/Public/Transit).
@@ -167,7 +167,7 @@ D) S3용 Interface Endpoint(PrivateLink)를 AZ마다 추가
 
 ---
 
-**문제 5.** 한 미디어 회사가 글로벌 게임 매치메이킹(WebSocket)을 운영한다. 정적 IP를 외부에 노출, 리전 장애 시 수 초 내 페일오버, 초당 100만 패킷 처리. 적합한 조합은?
+**문제 5.** 한 미디어 회사가 글로벌 게임 매치메이킹(WebSocket)을 운영한다. 정적 IP를 외부에 노출, 리전 장애 시 1분 내 페일오버, 초당 100만 패킷 처리. 적합한 조합은?
 
 A) NLB + Route 53 Health Check (latency 라우팅으로 최근접 리전 선택)
 B) ALB + Route 53 Failover 라우팅 (Health Check 기반 DNS 페일오버)
@@ -175,7 +175,7 @@ C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge (엣지에서 WebSocket 종단 처리)
 
 **정답: C**
-해설: GA는 BGP Anycast 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·WebSocket 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP만.
+해설: GA는 BGP Anycast 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 1분 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·WebSocket 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP만.
 
 ---
 

@@ -122,6 +122,8 @@ The central question of Domain 3 is "What do you use to adapt the model to our w
 - Amazon Bedrock Knowledge Bases bundles this flow (chunking, embedding, storing, searching) as a managed service.
 - RAG does not change the model. If you edit a document, it is reflected from the very next question. This is why RAG suits frequently changing knowledge.
 
+![In the pre-collection phase, documents are chunked, embedded, and stored in a vector store; at query time, the question is embedded, nearby chunks are retrieved and attached to the prompt, then the FM generates the answer](/diagrams/en/aif-c01-w4-rag-two-phase.svg)
+
 ## Prompt Engineering: Techniques and Risks
 
 | Technique | Description | Suitable situation |

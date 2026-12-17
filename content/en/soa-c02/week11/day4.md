@@ -79,6 +79,8 @@ The exam distinction is consistency. **Eventually consistent** reads can be serv
 
 **ElastiCache** (Valkey, Redis OSS or Memcached) is what you put in front of a relational database or for session data. Your application controls what is cached. In **lazy loading** (cache-aside), the app reads the cache, and on a miss reads the database and fills the cache; data can be stale, so use a TTL. In **write-through**, every write updates the cache too; data is fresh, but writes cost more and rarely read data fills memory.
 
+![Lazy loading filling the cache on a read miss versus write-through updating it on every write](/diagrams/en/soa-c02-w11-elasticache-lazy-vs-write-through.svg)
+
 | Metric | What it tells you | Typical action |
 |--------|------------------|----------------|
 | `EngineCPUUtilization` | The single engine thread (Valkey/Redis OSS) is busy | Replicas for reads, more shards for writes |

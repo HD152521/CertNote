@@ -84,6 +84,8 @@ ORDER BY skew_rows DESC;
 
 A sort key stores rows on disk in sorted order. Redshift holds column data in **1 MB blocks** and keeps the minimum and maximum values of each block as metadata (the **zone map**). When a range condition is applied, blocks whose min–max range does not overlap the condition are skipped entirely.
 
+![Sorted by date, only blocks overlapping the filter are read; unsorted, every block has a wide range and is read](/diagrams/en/dea-c01-w7-zone-map.svg)
+
 ```sql
 CREATE TABLE sales (
   sale_date  DATE,
@@ -126,6 +128,8 @@ COMPOUND SORTKEY (sale_date, region);
 ## Redshift Spectrum
 
 You query **files on S3 directly as external tables** without loading the data into Redshift.
+
+![The Spectrum layer filters and aggregates the S3 external table and the cluster joins it with internal tables](/diagrams/en/dea-c01-w7-spectrum.svg)
 
 ```sql
 -- Spectrum external schema + join S3 data with an internal table

@@ -228,7 +228,7 @@ D) NACL에 S3 deny
 
 ### 추가 시나리오 2문제
 
-**문제 13.** 회사가 Multi-Region Active-Passive DR을 구성했다. Primary 리전 ALB 장애 시 Route 53 Failover가 동작하는데, **DNS TTL 300초 + 일부 ISP의 추가 캐싱**으로 RTO가 7분 이상 걸린다. RTO를 1-2초로 줄이려면?
+**문제 13.** 회사가 Multi-Region Active-Passive DR을 구성했다. Primary 리전 ALB 장애 시 Route 53 Failover가 동작하는데, **DNS TTL 300초 + 일부 ISP의 추가 캐싱**으로 RTO가 7분 이상 걸린다. RTO를 1분 안팎으로 줄이려면?
 
 A) Secondary 리전에 NAT GW를 추가해 페일오버 경로의 아웃바운드 지연을 줄임
 B) Route 53 레코드의 TTL을 0으로 낮춰 resolver 캐싱을 없애고 페일오버를 즉시 전파
@@ -237,7 +237,7 @@ D) ALB를 NLB로 교체해 L4 고정 IP를 확보하고 헬스체크 간격을 �
 
 **정답: C**
 
-해설: DNS TTL은 RFC 1035/2181에 정의된 캐싱 기간이고, 0으로 설정해도 일부 resolver(ISP DNS)가 자체 정책으로 최소 캐싱(보통 30-60초)을 강제하는 경우가 많다. Route 53 Failover의 본질적 한계. Global Accelerator는 다른 모델 — AWS가 BGP Anycast로 2개 정적 IP를 전 세계에 광고하고, 그 IP가 리전별 endpoint로 라우팅된다. Primary 리전이 죽으면 AWS 백본에서 BGP 라우팅 테이블 업데이트로 1-2초 안에 트래픽이 Secondary로 전환되므로 DNS TTL 무관. 엄격한 RTO가 필요한 금융·게임 산업의 표준 패턴.
+해설: DNS TTL은 RFC 1035/2181에 정의된 캐싱 기간이고, 0으로 설정해도 일부 resolver(ISP DNS)가 자체 정책으로 최소 캐싱(보통 30-60초)을 강제하는 경우가 많다. Route 53 Failover의 본질적 한계. Global Accelerator는 다른 모델 — AWS가 BGP Anycast로 2개 정적 IP를 전 세계에 광고하고, 그 IP가 리전별 endpoint로 라우팅된다. Primary 리전이 죽으면 헬스 체크가 이를 감지해 보통 1분 안에 AWS 백본을 통해 트래픽을 Secondary로 보내므로 DNS TTL 무관. 엄격한 RTO가 필요한 금융·게임 산업의 표준 패턴.
 
 ---
 
@@ -325,7 +325,7 @@ RTO와 비용의 trade-off?
 │   └── Active-Passive (Pilot Light/Warm Standby) + Failover Routing
 │       + Health Check + 짧은 TTL(60s)
 └── DNS TTL 영향 없는 빠른 페일오버 필요
-    └── Global Accelerator (BGP Anycast, 1-2초 페일오버)
+    └── Global Accelerator (BGP Anycast, 1분 내 페일오버)
 ```
 
 ---

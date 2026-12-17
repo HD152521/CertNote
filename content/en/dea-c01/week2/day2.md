@@ -212,6 +212,8 @@ A Lambda event source mapping hands over batches in order for each shard. If you
 | `DestinationConfig` | None | Sends information about the abandoned batch to SQS or SNS |
 | `StartingPosition` | Required | `TRIM_HORIZON` (from the oldest) / `LATEST` / `AT_TIMESTAMP` |
 
+![Failure handling with Lambda as consumer: later records wait while the failed batch is retried, the batch is bisected, and past the limit its info goes to SQS or SNS before the next batch proceeds](/diagrams/en/dea-c01-w2-kds-lambda-failure.svg)
+
 - If the function returns an error, Lambda **does not move on to the next record** of that shard but retries the same batch. With the default (infinite retries), one uninterpretable record blocks the shard until the retention period ends.
 - The standard combination is `BisectBatchOnFunctionError=true` + a retry count limit + a failure destination (SQS/SNS). It isolates only the problem record and lets the rest flow.
 - Because of retries, the same record can be received twice. Write the function to be idempotent.

@@ -42,7 +42,7 @@ Practice these three as one bundle, and when you meet a scenario in the exam roo
 20. NACL ephemeral ports: Linux 32768-60999, Windows 49152-65535; the safe range is 1024-65535.
 21. S3 and DynamoDB use **Gateway Endpoints** (free, prefix list in the Route Table); everything else uses **Interface Endpoints** ($0.01/hour + data).
 22. **PrivateLink**: a SaaS exposes its service behind an NLB as an Endpoint Service, no bidirectional routing.
-23. SG ID references only work within the same VPC and Peered VPCs; Transit Gateway allows IP CIDR references only.
+23. SG ID references work within the same VPC, peered VPCs in the same Region, and VPCs attached to the same Transit Gateway (TGW: enable on both the TGW and the VPC attachment, inbound rules only, not across TGW peering).
 24. VPC Flow Logs record ENI 5-tuples + outcomes, no payload. Traffic Mirroring captures payload.
 25. Transit Gateway is BGP-based hub-and-spoke, up to 5000 VPCs, segmentation per route table.
 26. Direct Connect is dedicated (dedicated line) vs hosted (partner-shared), with 3 VIF types (Private/Public/Transit).
@@ -167,7 +167,7 @@ Explanation: For S3 and DynamoDB, a Gateway Endpoint is free + auto-registers a 
 
 ---
 
-**Question 5.** A media company runs global game matchmaking (WebSocket). It exposes static IPs externally, needs failover within seconds on regional failure, and handles 1 million packets per second. The suitable combination?
+**Question 5.** A media company runs global game matchmaking (WebSocket). It exposes static IPs externally, needs failover within 1 minute on regional failure, and handles 1 million packets per second. The suitable combination?
 
 A) NLB + Route 53 Health Check (latency routing to select the nearest region)
 B) ALB + Route 53 Failover routing (Health Check-based DNS failover)
@@ -175,7 +175,7 @@ C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge (WebSocket termination at the edge)
 
 **Answer: C**
-Explanation: GA provides 2 static IPs via BGP Anycast, failing over within seconds on regional failure by bypassing DNS caches. NLB satisfies L4, millions of packets per second, static IP, and WebSocket all at once. B and A fail over on a minute scale due to DNS TTL caching. D is L7 HTTP only.
+Explanation: GA provides 2 static IPs via BGP Anycast, failing over within 1 minute on regional failure by bypassing DNS caches. NLB satisfies L4, millions of packets per second, static IP, and WebSocket all at once. B and A fail over on a minute scale due to DNS TTL caching. D is L7 HTTP only.
 
 ---
 

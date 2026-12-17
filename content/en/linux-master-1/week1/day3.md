@@ -34,6 +34,8 @@ There are two traditional reasons to split `/boot` into a separate partition. Fi
 
 Partition information is recorded somewhere on the disk as a "partition table." There are two kinds, and it is a comparison topic on the Level 1 exam.
 
+![MBR primary, extended and logical partitions versus GPT tables stored at both ends of the disk](/diagrams/en/linux-master-1-w1-mbr-vs-gpt.svg)
+
 - **MBR (Master Boot Record)**: The traditional scheme used since 1983. It holds the boot code and partition table in the first sector of the disk (512 bytes).
   - Recognizes up to only **2TB** (32-bit sector address limit)
   - **Up to 4 primary partitions**. If you need more, you create 1 extended partition and place logical partitions inside it.

@@ -165,11 +165,7 @@ type cp      # cp is /usr/bin/cp
 | `~` | The current user's home directory |
 | `-` | The directory you were in just before (`cd -`) |
 
-```text
-   Absolute path   /home/user/docs/a.txt     ← starts with /. Same place wherever you run it
-   Relative path   docs/a.txt                ← relative to the current location
-                   ../user2/b.txt            ← go up one level, then down
-```
+![Absolute path, relative path downward, and ../user2/b.txt going up then down](/diagrams/en/linux-master-2-w3-path-walk.svg)
 
 - Whether a path is absolute or relative depends only on **whether it starts with `/`**. This one line is an exam point.
 

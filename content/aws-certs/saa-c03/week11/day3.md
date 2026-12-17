@@ -50,7 +50,9 @@ Route 53의 **Alias 레코드**가 이 제약을 우회한다. Alias는 AWS 전�
 
 Route 53은 공개 인터넷뿐 아니라 **VPC 내부 전용 DNS**도 제공한다. **Private Hosted Zone(PHZ)**은 특정 VPC들 안에서만 해석되는 이름 공간으로, 내부 서비스에 `db.internal.example.com` 같은 사설 이름을 붙인다 — 같은 이름이 인터넷에는 노출되지 않는다. 여러 VPC를 한 PHZ에 연결할 수 있어 멀티 VPC 환경의 내부 서비스 디스커버리에 쓴다.
 
-온프레미스와 AWS의 DNS를 잇는 건 **Route 53 Resolver Endpoint**다. **Inbound Endpoint**는 온프레미스가 AWS의 사설 이름을 해석하게 해 주고(온프레→AWS 방향 질의), **Outbound Endpoint**는 AWS의 리소스가 온프레미스 DNS 이름을 해석하게 해 준다(AWS→온프레 방향, 조건부 포워딩 규칙 사용). 이 두 엔드포인트가 하이브리드 환경의 양방향 이름 해석을 완성한다.
+온프레미스와 AWS의 DNS를 잇는 건 **Route 53 Resolver Endpoint**다. **Inbound Endpoint**는 온프레미스가 AWS의 사설 이름을 해석하게 해 주고(온프레→AWS 방향 질의), **Outbound Endpoint**는 AWS의 리소스가 온프레미스 DNS 이름을 해석하게 해 준다(AWS→온프레 방향, 조건부 포워딩 규칙 사용). 이 두 엔드포인트가 하이브리드 환경의 양방향 이름 해석을 완성한다(온프레미스와 VPC 사이는 VPN이나 Direct Connect로 연결되어 있어야 한다).
+
+![온프레미스 DNS 는 Inbound Endpoint 로 Private Hosted Zone 이름을 해석하고, VPC 리소스는 Outbound Endpoint 로 온프레미스 DNS 에 질의하는 양방향 구조](/diagrams/saa-c03-w11-resolver-hybrid.svg)
 
 마지막으로 **DNSSEC**는 DNS 응답의 **무결성**을 지킨다. 본래 DNS는 응답이 진짜 권한 서버에서 왔는지 검증할 수단이 없어 **캐시 포이즈닝(DNS 스푸핑)** 공격 — 가짜 응답을 캐시에 심어 사용자를 악성 사이트로 보내는 — 에 취약했다. DNSSEC는 각 응답에 공개키 암호화 서명을 붙여 리졸버가 "이 응답이 변조되지 않았고 진짜 권한 서버 것"임을 검증하게 한다. Route 53에서 DNSSEC를 쓰려면 **Hosted Zone의 서명 활성화**와 **도메인 등록자(Registrar) 측 DS 레코드 등록**이 둘 다 필요하다 — 한쪽만 하면 신뢰 체인이 끊긴다.
 

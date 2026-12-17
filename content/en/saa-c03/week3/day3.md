@@ -97,24 +97,15 @@ Internet → 1.2.3.4 or 5.6.7.8 → NLB → TG (TCP 8080 → EC2)
 
 In enterprise networks, firewalls, IDS/IPS, and DPI appliances are physically inserted in the middle of the traffic path (Bump-in-the-Wire). GLB (Gateway Load Balancer) reproduces this pattern in the cloud.
 
-GLB encapsulates packets with the GENEVE (Generic Network Virtualization Encapsulation, RFC 8926) protocol and sends them to the appliance; after the appliance inspects and returns them, GLB forwards them along their original path. The client and server are unaware that the appliance exists (transparent chaining).
+GLB encapsulates packets with the GENEVE (Generic Network Virtualization Encapsulation, RFC 8926) protocol and sends them to the appliance; after the appliance inspects and returns them, GLB forwards them along their original path. GLB and the appliances live in the security VPC, while the GLB endpoint sits in the application VPC whose traffic is inspected. The client and server are unaware that the appliance exists (transparent chaining).
 
-```
-[ GLB traffic flow ]
+![Round trip from the GWLB endpoint in the app VPC through the GWLB and firewalls in the security VPC and back](/diagrams/en/saa-c03-w3-gwlb-chaining.svg)
 
-Internet traffic
-    ↓
-GLB Endpoint (VPC B: security VPC)
-    ↓  (GENEVE encapsulation)
-Palo Alto / Checkpoint NGFW cluster
-    ↓  (after passing inspection)
-GLB Endpoint → original destination (VPC A: app VPC)
+**The value of GLB**
 
-[ The value of GLB ]
 - Auto Scaling of 3rd-party appliances (add automatically as traffic grows)
 - HA (automatic failover on appliance failure)
 - Swap appliance vendors (no structural change required)
-```
 
 > 💡 **Related theory**: GENEVE is an evolution of VXLAN. Its header can carry metadata in TLV (Type-Length-Value) format, so the appliance can process packets while retaining the original packet context. RFC 8926 (finalized in 2020) defines the standard for chaining virtualized network functions (VNFs) in SDN (Software-Defined Networking) environments.
 

@@ -64,6 +64,8 @@ Shared VPC    │ Shared RT     │ Prod RT, Dev RT, Shared RT
 
 해석: Prod VPC는 Prod RT의 경로만 본다(Shared VPC 경로가 propagate돼서 도달 가능, Dev VPC 경로는 없어서 격리). Shared VPC는 모든 RT에 propagate돼서 Prod·Dev 둘 다와 통신할 수 있다. Dev와 Prod는 RT가 분리돼 있고 서로의 경로가 없으니 직접 통신 불가.
 
+![Prod·Shared·Dev 첨부의 Association과 Propagation이 향하는 TGW 라우트 테이블, Prod와 Dev는 격리되고 Shared에는 도달](/diagrams/soa-c02-w8-tgw-association-propagation.svg)
+
 이 패턴이 멀티 계정 환경에서 가장 흔한 구성이다 — Shared Services VPC(인증 서버, 패키지 미러, 모니터링)에는 모두 접근, prod와 dev는 서로 격리.
 
 TGW는 **BGP**로 라우팅 정보를 교환한다. VPC attachment는 정적이지만 VPN/DXGW attachment는 BGP로 동적 경로를 받는다. AWS 측 BGP ASN은 기본 64512(2-byte private ASN)고, 32-bit ASN을 쓰려면 4200000000-4294967294 범위에서 선택. 온프레미스 라우터와 BGP peer 관계를 맺고, 양쪽이 자기 경로를 광고한다. BGP 운영의 함정 중 하나는 "AS path prepending"으로 경로 선호도를 조작하는 것 — 같은 prefix를 두 회선으로 받을 때 한쪽을 일부러 길게 만들어 다른 쪽을 우선시한다. DX 두 회선의 Active-Active load balancing을 위한 표준 기법.
@@ -196,7 +198,7 @@ Failover 라우팅의 동작은 단순하다. Primary record에 Health Check를 
 
 게다가 일부 ISP는 **RFC 2181을 위반하고 TTL을 무시**하고 더 오래 캐싱한다(자기 DNS resolver 부하를 줄이려고). 그래서 "Failover는 즉시"가 아니라 "Failover는 TTL + 일부 사용자에게 추가 지연" 모델로 이해해야 한다.
 
-DNS TTL과 가용성의 trade-off는 RFC 1035(1987)와 RFC 2181(1997)에서 정의된다. 짧은 TTL은 빠른 변경 전파를 주지만 권위 서버 부하가 늘고, 긴 TTL은 부하가 적지만 변경 반영이 느리다. AWS는 이 한계를 우회하려고 **Global Accelerator**를 만들었다 — DNS 대신 BGP Anycast로 정적 IP를 광고하므로 라우팅 변경이 BGP 업데이트(수 초)로 전파된다. TTL 5분을 기다릴 필요 없이 1-2초 안에 페일오버 완료. DR 요구가 엄격하다면 Route 53 Failover 대신 Global Accelerator를 고려할 가치가 있다.
+DNS TTL과 가용성의 trade-off는 RFC 1035(1987)와 RFC 2181(1997)에서 정의된다. 짧은 TTL은 빠른 변경 전파를 주지만 권위 서버 부하가 늘고, 긴 TTL은 부하가 적지만 변경 반영이 느리다. AWS는 이 한계를 우회하려고 **Global Accelerator**를 만들었다 — DNS 대신 BGP Anycast로 정적 IP를 광고하므로 클라이언트가 보는 IP는 바뀌지 않고, 헬스 체크에 실패한 엔드포인트를 빼고 정상 엔드포인트로 보낸다. TTL 5분을 기다릴 필요 없이 보통 1분 안에 페일오버한다. DR 요구가 엄격하다면 Route 53 Failover 대신 Global Accelerator를 고려할 가치가 있다.
 
 ### Health Check의 세 종류
 
@@ -347,7 +349,7 @@ D) Failover Routing + Health Check
 
 **정답: D**
 
-해설: Failover Routing의 정확한 사용 사례. Primary record에 Health Check를 붙이면 Health가 정상일 때 Primary 응답, 비정상이면 Secondary 응답. TTL을 60초 이하로 짧게 설정해야 빠른 페일오버(기본 300초면 5분 캐싱). 일부 ISP가 RFC 2181을 위반해 TTL을 무시하고 더 캐싱하는 함정도 있어서 "즉시 100% 페일오버"는 아니라는 점도 알아둬야 — 더 엄격한 RTO엔 Global Accelerator(BGP Anycast로 1-2초 페일오버)가 답.
+해설: Failover Routing의 정확한 사용 사례. Primary record에 Health Check를 붙이면 Health가 정상일 때 Primary 응답, 비정상이면 Secondary 응답. TTL을 60초 이하로 짧게 설정해야 빠른 페일오버(기본 300초면 5분 캐싱). 일부 ISP가 RFC 2181을 위반해 TTL을 무시하고 더 캐싱하는 함정도 있어서 "즉시 100% 페일오버"는 아니라는 점도 알아둬야 — 더 엄격한 RTO엔 Global Accelerator(BGP Anycast, 1분 안에 페일오버)가 답.
 
 ---
 

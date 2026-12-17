@@ -17,6 +17,8 @@
 - 그래서 NFSv3에서는 `rpcbind`가 죽어 있으면 NFS가 동작하지 않는다.
 - NFSv4는 고정 포트 **2049**로 바로 접속하므로 클라이언트가 `rpcbind`를 거치지 않는다. 시험의 "NFS = rpcbind 필요"는 v3까지의 구조를 말한다.
 
+![NFSv3 는 rpcbind 에 포트를 묻고 NFSv4 는 2049 번으로 바로 접속한다](/diagrams/linux-master-1-w11-nfs-rpcbind.svg)
+
 | 구성 요소 | 역할 |
 |-----------|------|
 | `rpcbind` (포트 111) | RPC 서비스의 포트 정보를 중개하는 포트 매퍼 |

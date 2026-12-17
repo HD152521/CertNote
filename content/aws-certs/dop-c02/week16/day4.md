@@ -250,13 +250,13 @@ A) RDS Multi-AZ  B) DynamoDB Global Tables  C) Aurora  D) ElastiCache
 
 ---
 
-**문제 23.** 글로벌 사용자에게 1초 이내 페일오버와 변하지 않는 고정 IP를 제공한다.
+**문제 23.** 글로벌 사용자에게 1분 이내 페일오버와 변하지 않는 고정 IP를 제공한다.
 
 A) Route 53 Failover  B) AWS Global Accelerator  C) CloudFront  D) NLB
 
 **정답: B**
 
-해설: Global Accelerator는 고정 Anycast IP 2개와 AWS 백본 기반 ~1초 페일오버를 제공한다(DNS TTL 캐싱 우회). Route 53(A)은 DNS 캐싱으로 느리고 IP가 바뀐다.
+해설: Global Accelerator는 고정 Anycast IP 2개와 AWS 백본 기반 1분 안의 페일오버를 제공한다(DNS TTL 캐싱 우회). Route 53(A)은 DNS 캐싱으로 느리고 IP가 바뀐다.
 
 ---
 

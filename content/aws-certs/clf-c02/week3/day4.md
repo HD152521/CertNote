@@ -95,6 +95,8 @@ Elastic Beanstalk은 이 목록을 통째로 가져간다. 개발자는 코드 �
 
 중요한 것은 **Beanstalk이 마법을 부리는 게 아니라는 점**이다. 뒤에서는 우리가 아는 그 EC2와 ELB가 만들어지고, 실제로 그것들을 만드는 일은 CloudFormation이 한다. 즉 Beanstalk은 "CloudFormation 위에 얹은 자동 조립 레시피"에 가깝다. 필요하면 만들어진 리소스를 직접 들여다보고 조정할 수도 있다.
 
+![개발자가 코드를 올리면 Beanstalk 이 CloudFormation 으로 로드 밸런서, EC2, Auto Scaling 을 만드는 흐름도](/diagrams/clf-c02-w3-beanstalk-flow.svg)
+
 개발자 세 명뿐인 스타트업이 첫 서비스를 출시했다. 인프라 담당자를 뽑을 여유가 없어 Beanstalk에 코드를 올려 시작했고, 초기 몇 달을 인프라 고민 없이 기능 개발에만 썼다. 사용자가 늘고 구성이 복잡해진 뒤에야 팀은 CloudFormation으로 인프라를 직접 정의하는 방향으로 옮겨 갔다. **처음에는 편의를, 나중에는 통제권을** 선택한 셈이다. 시험에서 "빠르게, 인프라 지식 없이"가 강조되면 Beanstalk 쪽이다.
 
 > ⚠️ **함정**: Beanstalk과 CloudFormation은 경쟁 관계가 아니다. "둘 중 무엇이 더 좋은가"가 아니라 **"세밀한 통제가 필요한가, 빠른 배포가 필요한가"**로 갈린다. 그리고 Beanstalk은 웹 애플리케이션 배포에 초점이 있어서 "VPC와 네트워크까지 포함한 인프라 전체를 정의"하는 문항이면 답은 CloudFormation이다.

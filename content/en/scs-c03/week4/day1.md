@@ -238,6 +238,8 @@ The most practical device in WAFv2's design is the **label**. When a rule matche
 
 Here is what these two rules do together. Only the `SizeRestrictions_BODY` rule in the managed group is dropped to `Count`, so that **this one rule attaches its label without blocking** (the other rules still Block), and the own rule right after it blocks only when "the `SizeRestrictions_BODY` label is attached **and** the request is *not* on the `/admin/upload` path." As a result, only the one legitimate admin path where large uploads are valid becomes an exception, and the managed rule's protection stays intact on all other paths.
 
+![Flow where the managed rule labels the request in Count mode and the next rule decides to block based on the label and path](/diagrams/en/scs-c03-w4-waf-label-flow.svg)
+
 Labels introduced *message passing between stateless pipeline stages* into the rule engine. Each rule still judges the request independently, but once later stages can read the annotations that earlier stages left, "detection (what did it trip on)" and "policy decision (so what should we do about it)" get separated. This separation matters because detection logic is an asset that AWS keeps improving as a managed service, while policy decisions differ by organization. Without labels, one exception would force you to turn off the entire managed group, and at that moment you would lose the benefit of the continuous threat intelligence AWS provides, all at once. **An answer that turns off a managed group wholesale is usually wrong on the exam.**
 
 ## False-Positive Response Procedure: Count → Observe → Exception → Block

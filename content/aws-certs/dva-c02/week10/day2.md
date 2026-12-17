@@ -47,6 +47,8 @@ X-Ray SDK는 생성한 span을 곧장 X-Ray API로 보내지 않고 **로컬 UDP
 
 EC2·ECS·EKS에서는 이 데몬을 사용자가 직접 띄워야 한다(프로세스로 또는 ECS 사이드카 컨테이너로). 반면 **Lambda는 이 데몬이 실행 환경에 이미 내장**돼 있다. 그래서 Lambda는 `Active Tracing` 토글 하나만 켜면 AWS가 데몬 역할을 대신한다. 사용자가 데몬을 띄울 인프라 자체가 없는 서버리스 환경이라 AWS가 대신 품고 있는 것이다.
 
+![EC2 와 ECS 는 SDK 가 UDP 2000 으로 직접 띄운 데몬에 보내 X-Ray 로 전달하고, Lambda 는 내장 데몬이 맡으며, 데몬이 없으면 추적이 에러 없이 사라진다.](/diagrams/dva-c02-w10-xray-who-sends.svg)
+
 | 서비스 | 활성화 | 데몬 |
 |--------|--------|------|
 | Lambda | Active Tracing 토글 | AWS가 내장 (불필요) |

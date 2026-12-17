@@ -23,9 +23,7 @@ kubectl scale deployment web --replicas=5
 
 ## The Metrics Pipeline
 
-```text
-cAdvisor (inside kubelet) -> kubelet -> metrics-server -> API server (metrics.k8s.io) -> HPA, kubectl top
-```
+![Metrics flowing from cAdvisor through kubelet, metrics-server and the API server to HPA and kubectl top](/diagrams/en/cka-w3-metrics-pipeline.svg)
 
 - metrics-server is an add-on. A fresh kubeadm cluster does not include it.
 - Check it with `kubectl get apiservices | grep metrics.k8s.io` and `kubectl get pods -n kube-system`.

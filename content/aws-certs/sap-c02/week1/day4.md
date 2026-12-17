@@ -10,27 +10,10 @@ EC2를 "가상 머신"이라 부르는 건 절반의 진실이다. 그 절반의
 
 전통적인 가상화 스택은 이렇게 생겼다.
 
-```
-[Guest OS - EC2 instance]
-        │
-[Xen hypervisor + dom0 driver domain]   ← 호스트 CPU 점유, 7-30% 오버헤드
-        │
-[Host OS / Firmware]
-        │
-[Physical NIC / HBA / Disk Controller]
-```
+![Xen 하이퍼바이저와 dom0를 둔 기존 스택과 경량 KVM·Nitro 카드로 나눈 Nitro 스택의 좌우 비교](/diagrams/sap-c02-w1-nitro-vs-xen-stack.svg)
 
 Nitro 이후 이 그림은 이렇게 바뀐다.
 
-```
-[Guest OS - EC2 instance]   ← bare metal에 가까운 성능
-        │
-[KVM-Lite (< 1% 오버헤드, 거의 패스스루)]
-        │
-[Nitro Cards - 별도 ASIC]   ← Network, Storage, Security, Hypervisor 분리
-        │
-[Physical Hardware]
-```
 
 Nitro Card는 단일 카드가 아니다. AWS는 **Nitro Card for VPC**(ENA / SR-IOV), **Nitro Card for EBS**(NVMe 컨트롤러), **Nitro Card for Instance Storage**(로컬 NVMe), **Nitro Security Chip**(부팅 무결성·하드웨어 root of trust), **Nitro Hypervisor**(KVM 변형, 거의 패스스루)로 분리했다. 즉 한 물리 서버에서 동작하던 하이퍼바이저 기능들이 **5개의 독립된 카드**로 흩어진 것이다.
 
@@ -283,7 +266,7 @@ D) gp3로 다운그레이드
 
 ---
 
-**문제 3.** 한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 수 초 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.
+**문제 3.** 한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 1분 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.
 
 A) NLB + Route 53 Health Check
 B) ALB + Route 53 Failover
@@ -291,7 +274,7 @@ C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge
 
 **정답: C**
-해설: 키워드는 "정적 IP" + "MQTT(L4)" + "수 초 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
+해설: 키워드는 "정적 IP" + "MQTT(L4)" + "1분 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 1분 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
 
 ---
 

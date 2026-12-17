@@ -140,6 +140,10 @@ IDC propagates the IdP's user attributes (e.g., Department, CostCenter) as SAML 
       aws:ResourceTag/Project: ${aws:PrincipalTag/Project}
 ```
 
+For S3 general purpose buckets, an `aws:ResourceTag` condition reads the bucket's tags and is evaluated only after ABAC is enabled on that bucket.
+
+![IdP user attributes reach IDC over SAML and become session tags; s3:GetObject is allowed only when the Project values of PrincipalTag and ResourceTag match](/diagrams/en/sap-c02-w2-abac-session-tags.svg)
+
 No IAM policy changes are needed when adding a new user or creating a new project — just assign the attribute in the IdP and you are done.
 
 ABAC (Attribute-Based Access Control) is a model formalized in NIST SP 800-162 (2014). In RBAC (Role-Based), "a role holds permissions"; in ABAC, "the combination of subject, resource, and environment attributes decides permissions." RBAC suffers a multiplicative explosion of N roles × M permissions, while ABAC computes dynamically from attribute combinations. In an organization with 100+ projects, ABAC is decisively superior.

@@ -4,7 +4,7 @@
 
 - 오늘의 네 빌트인은 모두 **레이블 없이** 구조·이상·차원·주제를 다룬다. 지문의 "레이블이 없다 / 희귀 사건 / 차원이 너무 많다 / 주제를 발견"이 신호다.
 - **RCF는 일반 수치 데이터의 이상 탐지**, **IP Insights는 "엔티티-IP" 관계 이상** 전용이다. 이 둘은 섞어 쓰지 않는다.
-- **실시간 스트림 이상 탐지**는 Kinesis Data Analytics의 `RANDOM_CUT_FOREST` 함수를 떠올린다.
+- **실시간 스트림 이상 탐지**는 Amazon Managed Service for Apache Flink 에서 Random Cut Forest(RCF)를 떠올린다. 옛 Kinesis Data Analytics for SQL 의 `RANDOM_CUT_FOREST` 함수는 서비스가 종료됐다.
 - **PCA는 상관된 다수 피처를 분산 보존하며 압축**한다. 차원이 매우 크면 `algorithm_mode=randomized`.
 - **SageMaker의 LDA는 토픽 모델(Latent Dirichlet Allocation)**이며 차원 축소의 선형판별분석(Linear Discriminant Analysis)과 이름만 같다. 대규모·GPU면 NTM, 단순·해석 중시면 LDA.
 
@@ -44,7 +44,7 @@
 - **용도**: 이상 탐지(비지도). 시계열 스파이크, 희귀 패턴
 - **입력**: CSV, RecordIO-protobuf
 - **출력**: 레코드별 이상 점수(높을수록 이상)
-- **스트리밍**: Kinesis Data Analytics **for SQL Applications**에 `RANDOM_CUT_FOREST` 함수가 내장되어 있어 실시간 이상 탐지가 가능했다. ⚠️ 단, 이 SQL 기반 서비스 자체가 단종 절차에 들어가 신규 애플리케이션 생성이 막혔고 기존 애플리케이션도 삭제가 진행 중이다(AWS는 Managed Service for Apache Flink로의 이전을 안내한다). SageMaker의 RCF 빌트인 알고리즘 자체는 단종이 아니다 — 단종된 건 이 SQL 함수를 품고 있던 레거시 스트리밍 서비스 쪽이다.
+- **스트리밍**: 실시간 스트림의 이상 탐지는 **Amazon Managed Service for Apache Flink** 애플리케이션에서 RCF 로 구현한다. ⚠️ 예전에는 Kinesis Data Analytics **for SQL Applications** 의 내장 함수 `RANDOM_CUT_FOREST` 를 썼지만, 이 서비스는 2025년 10월 15일부터 신규 생성이 막혔고 2026년 1월 27일부터 애플리케이션이 삭제됐다. SageMaker 의 RCF 빌트인 알고리즘은 단종이 아니다.
 
 ```text
 핵심 하이퍼파라미터:
@@ -53,7 +53,7 @@
   feature_dim            피처 차원
 ```
 
-RCF의 직관은 "이상치는 정상보다 빨리 고립된다"이다. 정상 점은 밀집 영역에 있어 분리하려면 많이 잘라야 하지만, 드문 점은 무작위 절단 몇 번으로 고립된다. 이 고립 깊이가 점수가 된다. 레이블이 필요 없고 새로운 형태의 이상에도 반응하므로 Day 1에서 말한 "레이블이 거의 없다 / 이상이 계속 변한다" 문제를 대표한다. 실시간이면 Kinesis Data Analytics의 RCF SQL 함수가 떠오르면 된다.
+RCF의 직관은 "이상치는 정상보다 빨리 고립된다"이다. 정상 점은 밀집 영역에 있어 분리하려면 많이 잘라야 하지만, 드문 점은 무작위 절단 몇 번으로 고립된다. 이 고립 깊이가 점수가 된다. 레이블이 필요 없고 새로운 형태의 이상에도 반응하므로 Day 1에서 말한 "레이블이 거의 없다 / 이상이 계속 변한다" 문제를 대표한다. 실시간 스트림이면 Managed Service for Apache Flink 의 RCF 가 떠오르면 된다.
 
 ```
 [정상 점]  밀집 영역 → 분리에 절단이 많이 필요 → 고립 깊이 깊음 → 낮은 점수
@@ -136,17 +136,17 @@ RCF와 IP Insights의 갈림길: 둘 다 이상 탐지지만 **RCF는 일반 수
 | 학습 방식 | 무작위 절단 트리의 고립 깊이 | 임베딩 + 무작위 음성 샘플 대조 |
 | 출력 해석 | 이상 점수(높을수록 이상) | 사용 개연성(낮을수록 이상) |
 | 대표 시나리오 | 서버 메트릭 스파이크, 거래 이상 | 계정 탈취, 봇, 낯선 지역 로그인 |
-| 실시간 경로 | Kinesis Data Analytics RCF | 엔드포인트 추론 |
+| 실시간 경로 | Managed Service for Apache Flink 의 RCF | 엔드포인트 추론 |
 
 ### 실시간 vs 배치 이상 탐지 경로
 
 | 요구 | 경로 | 판단 근거 |
 |---|---|---|
-| 스트림에서 즉시 탐지 | Kinesis Data Analytics의 `RANDOM_CUT_FOREST` SQL 함수 | 모델 학습·엔드포인트 없이 스트림 안에서 점수 계산 |
+| 스트림에서 즉시 탐지 | Managed Service for Apache Flink 애플리케이션의 RCF | 엔드포인트 호출 없이 스트림 처리 안에서 점수 계산 |
 | 온라인 요청마다 점수 | SageMaker RCF 모델 → 실시간 엔드포인트 | 애플리케이션이 건별로 조회 |
 | 대량 로그를 야간 일괄 채점 | 배치 변환(Batch Transform) | 엔드포인트를 상시 유지할 필요 없음 |
 
-"실시간"이라는 단어만 보고 무조건 SageMaker 실시간 엔드포인트를 고르면, 스트리밍 파이프라인 안에서 처리하라는 지문에서 틀린다. **데이터가 Kinesis 스트림으로 들어온다는 단서**가 있으면 Kinesis Data Analytics RCF가 더 직접적인 정답이다.
+"실시간"이라는 단어만 보고 무조건 SageMaker 실시간 엔드포인트를 고르면, 스트리밍 파이프라인 안에서 처리하라는 지문에서 틀린다. **데이터가 Kinesis 스트림으로 들어온다는 단서**가 있으면 Managed Service for Apache Flink 의 RCF 가 더 직접적인 정답이다.
 
 ## 토픽 모델: LDA와 NTM
 
@@ -204,7 +204,7 @@ RCF와 IP Insights의 갈림길: 둘 다 이상 탐지지만 **RCF는 일반 수
 
 | 지문 단서 | 정답 방향 | 오답으로 밀리는 것 |
 |---|---|---|
-| "레이블 없는 희귀 이상 / 스트림 실시간" | RCF (실시간 = Kinesis Data Analytics RCF) | 지도 분류 |
+| "레이블 없는 희귀 이상 / 스트림 실시간" | RCF (실시간 = Managed Service for Apache Flink) | 지도 분류 |
 | "사용자·계정이 평소와 다른 IP에서" | IP Insights | RCF |
 | "수백~수천 피처를 모델 입력으로 줄여라" | PCA (초대형이면 `randomized` 모드) | K-Means, FM |
 | "문서 더미에서 주제를 발견" | LDA / NTM | BlazingText supervised(레이블 필요) |
@@ -235,12 +235,12 @@ RCF와 IP Insights의 갈림길: 둘 다 이상 탐지지만 **RCF는 일반 수
 **문제 1.** 서버 메트릭 스트림에서 평소와 다른 급변(스파이크)을 실시간으로, 레이블 없이 탐지하려 한다. 가장 적합한 조합은?
 
 A) PCA로 차원 축소 후 K-Means  
-B) Kinesis Data Analytics의 Random Cut Forest  
+B) Amazon Managed Service for Apache Flink의 Random Cut Forest  
 C) IP Insights  
 D) BlazingText supervised  
 
 **정답: B**  
-해설: 레이블 없는 수치 스트림의 실시간 이상 탐지는 Kinesis Data Analytics에 내장된 RANDOM_CUT_FOREST 함수가 시험의 정석 답이다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다. 단, Kinesis Data Analytics for SQL은 단종되어(신규 생성 불가) 실제 설계에는 Managed Service for Apache Flink를 쓴다. 시험 문항은 옛 서술 기준일 수 있다.
+해설: 레이블 없는 수치 스트림의 실시간 이상 탐지는 Managed Service for Apache Flink에서 Random Cut Forest를 돌리는 구성이 맞다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다. Kinesis Data Analytics for SQL은 종료되어 실제 설계에 쓸 수 없지만, 시험 문항은 옛 서술(RANDOM_CUT_FOREST 함수) 기준일 수 있다.
 
 ---
 

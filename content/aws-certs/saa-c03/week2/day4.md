@@ -137,6 +137,8 @@ Endpoint Policy + IAM Identity Policy + S3 Bucket Policy + (Org SCP) 네 정책�
 
 빠른 구성·저비용이 장점. 단점은 공용 인터넷 경유라 latency 변동·throughput 제한.
 
+![온프레미스에서 인터넷 위 IPsec 터널 2개로 VGW/TGW 에 닿는 VPN 경로와 DX Location 을 거치는 전용선 경로 비교, 함께 쓰면 VPN 이 백업](/diagrams/saa-c03-w2-vpn-vs-dx.svg)
+
 AWS VPN은 *IPsec/IKEv2*를 사용하고 NIST SP 800-77이 권장하는 암호 스위트(AES-256-GCM, SHA-2, DH Group 14+)를 지원한다. *Accelerated Site-to-Site VPN*(2020 출시)은 VPN 트래픽을 가장 가까운 Global Accelerator 엣지로 보낸 후 AWS 백본망으로 전달해 throughput과 jitter를 개선한다. 대규모 throughput이 필요한 경우 *ECMP*로 여러 터널을 묶어 사용 가능(TGW + multiple tunnels 패턴).
 
 IPsec(RFC 4301, 2005)은 *transport mode*(host-to-host)와 *tunnel mode*(gateway-to-gateway)가 있고, AWS VPN은 tunnel mode를 쓴다. IKEv2(RFC 7296)는 IKEv1 대비 빠른 rekey, NAT-T(NAT traversal), MOBIKE(mobile/multihoming) 같은 현대 기능을 제공한다. 같은 표준이 Cisco ASA, Palo Alto, FortiGate, OPNsense 등 거의 모든 방화벽 벤더에서 호환된다.
@@ -161,7 +163,9 @@ IPsec(RFC 4301, 2005)은 *transport mode*(host-to-host)와 *tunnel mode*(gateway
 
 하이브리드 클라우드의 두 모델 — VPN(논리적 터널)과 Direct Connect(물리적 회선)는 trade-off가 명확하다. NIST SP 800-77(IPsec VPN)과 ITU-T G.694.1(WDM)이 각 기술의 표준. 큰 금융·통신 회사는 DX 1Gbps × 2(HA) + VPN backup의 3중 패턴을 표준으로 쓴다. *MACsec*(IEEE 802.1AE)은 L2 암호화로 DX의 물리 회선을 보호하는데, 2022년부터 AWS DX에서도 옵션으로 제공한다.
 
-DX는 *Public VIF*와 *Private VIF*로 나뉜다. Private VIF는 VPC와 직접 연결, Public VIF는 AWS Public Service(S3, DynamoDB Public Endpoint)에 직접 연결. *Transit VIF*(2019 출시)는 TGW와 연결되어 한 DX 회선이 수십 VPC에 동시 접근 가능. *Direct Connect Gateway*는 한 DX 회선을 여러 리전의 VPC에 연결할 수 있게 해주는 글로벌 라우팅 엔티티다.
+DX는 *Public VIF*와 *Private VIF*로 나뉜다. Private VIF는 VPC와 직접 연결, Public VIF는 AWS Public Service(S3, DynamoDB Public Endpoint)에 직접 연결. *Transit VIF*(2019 출시)는 Direct Connect Gateway를 거쳐 TGW와 연결되어 한 DX 회선이 수십 VPC에 동시 접근 가능. *Direct Connect Gateway*는 한 DX 회선을 여러 리전의 VPC에 연결할 수 있게 해주는 글로벌 라우팅 엔티티다.
+
+![DX 회선 하나를 Public VIF, Private VIF, Transit VIF 로 나눠 퍼블릭 서비스, VPC, DX Gateway 와 Transit Gateway 로 잇는 구조도](/diagrams/saa-c03-w2-dx-virtual-interfaces.svg)
 
 **사례(가상)**: 2019년 한 한국 금융 그룹이 본사 ↔ AWS 서울 리전 사이 10Gbps DX 회선 2개를 다른 통신사로 이중화하고 그 위에 VPN backup까지 3중으로 구성한 사례를 공개했다. 비용은 월 수억 원이었지만, 단 한 번의 장애도 사업에 영향을 주지 않아야 한다는 금융 규제 요구를 충족시켰다. 일반 SaaS는 이렇게까지 안 가도 되고, *DX 1개 + VPN backup* 정도가 표준이다.
 

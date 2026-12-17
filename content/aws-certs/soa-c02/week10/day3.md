@@ -63,9 +63,11 @@ Aurora의 quorum 복제는 분산 합의 이론의 **quorum 시스템**을 그�
 
 ![Writer 와 Reader 가 3개 AZ 에 6개 사본을 두는 하나의 공유 클러스터 볼륨을 함께 쓰는 Aurora 구조](/diagrams/soa-c02-w10-aurora-storage.svg)
 
-## Aurora Global Database — 리전 장애를 1분 안에 넘기는 구조
+## Aurora Global Database — 리전 장애를 수 분 안에 넘기는 구조
 
 Cross-Region Read Replica가 리전 DR을 주지만, RDS의 인스턴스 단위 비동기 복제라 지연이 크고 페일오버가 굼뜨다. **Aurora Global Database**는 이걸 스토리지 계층 복제로 다시 푼다. 1개 Primary Region + 최대 10개 Secondary Region 구조에서, Primary의 변경이 **전용 복제 인프라**를 통해 Secondary 리전의 스토리지로 전송된다. 인스턴스가 아니라 스토리지가 리전을 넘어 복제되므로 일반적으로 **RPO 수 초, RTO 수 분**을 달성한다.
+
+![Primary 리전의 클러스터 볼륨이 Secondary 리전으로 스토리지 계층 비동기 복제되고 장애 시 promote하는 구조](/diagrams/soa-c02-w10-aurora-global-database.svg)
 
 Secondary 리전은 읽기 전용이며 수십 ms 지연으로 최신 데이터를 본다 — 글로벌 사용자에게 가까운 리전에서 빠른 읽기를 제공한다. Primary 리전 전체가 장애 나면 Secondary를 **promote**해 수 분 안에 새 Primary로 전환한다. RDS Cross-Region RR의 수동 promote보다 빠르고, 데이터 손실도 훨씬 작다.
 

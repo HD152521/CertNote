@@ -90,7 +90,7 @@ KMS 권한 평가는 Key Policy가 먼저 결정권을 쥔다 — Key Policy가 
 
 일반 KMS 키는 철저히 리전에 종속된다. 서울 리전에서 만든 키로 암호화한 데이터는 도쿄 리전의 KMS로는 절대 복호화할 수 없다. 키 ARN에 리전이 박혀 있고, 그 키의 backing material이 그 리전의 HSM에만 존재하기 때문이다. 이건 의도적이다 — 리전 격리는 AWS의 가용성·규제 준수의 근간이고, 키가 리전을 넘나들면 그 격리가 깨진다.
 
-그런데 Cross-Region 시나리오에서는 이 격리가 걸림돌이 된다. Global DynamoDB Table은 여러 리전에 데이터를 복제하는데, A 리전 키로 암호화된 데이터를 B 리전에서 읽으려면 B 리전에서도 같은 키가 필요하다. S3 Cross-Region Replication에서 SSE-KMS로 암호화된 객체를 다른 리전으로 복제하면 도착지 리전에서 복호화할 키가 있어야 한다.
+그런데 Cross-Region 시나리오에서는 이 격리가 걸림돌이 된다. 예를 들어 애플리케이션이 A 리전 키로 클라이언트 측 암호화한 항목을 Global DynamoDB Table로 복제하면, B 리전에서 읽을 때 같은 키 재료가 필요하다. 반면 DynamoDB의 저장 암호화(SSE)는 복제본마다 해당 리전의 키를 쓰고, S3 Cross-Region Replication도 SSE-KMS 객체를 도착지 리전 키로 다시 암호화하므로 이 둘에는 Multi-Region Key가 필수가 아니다.
 
 **Multi-Region Key**가 이 예외를 만든다. Primary 키를 만들고 다른 리전에 replica를 만들면, 두 키는 **같은 Key ID(정확히는 `mrk-`로 시작하는 공통 키 식별자)와 같은 backing material**을 공유한다. 한 리전에서 암호화한 데이터를 다른 리전의 replica 키로 그대로 복호화할 수 있다. 단, 이건 어디까지나 예외적 도구다 — 키 재료가 리전을 넘어 복제되므로 격리가 약해지고, 한 리전에서 키가 손상되면 모든 replica가 영향받는다. 그래서 "정말 Cross-Region 복호화가 필요한 경우에만" 쓰라고 권장한다.
 
@@ -187,7 +187,7 @@ D) Multi-Region Key로 전환하면 해결된다
 
 ---
 
-**문제 4.** Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며 같은 KMS 키로 양쪽 데이터를 복호화해야 한다. 어떤 키 유형이 필요한가?
+**문제 4.** Global DynamoDB Table을 서울·도쿄 두 리전에서 운영하며, 항목을 KMS 키로 클라이언트 측 암호화해 저장한다. 같은 키 재료로 양쪽 리전에서 복호화해야 한다. 어떤 키 유형이 필요한가?
 
 A) AWS Managed Key
 B) 두 리전이 함께 쓰는 AWS 소유 키
@@ -196,7 +196,7 @@ D) 다른 리전에 replica를 둔 Multi-Region Key
 
 **정답: D**
 
-해설: 일반 KMS 키는 리전에 종속돼 한 리전에서 암호화한 데이터를 다른 리전 키로 복호화할 수 없다. 키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있기 때문이다. Multi-Region Key는 이 격리의 예외로, Primary 키와 replica 키가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. backing material 복제도 HSM 간 암호화 채널로 이뤄져 평문이 네트워크를 타지 않는다. Global Table, S3 CRR(SSE-KMS), Multi-Region 백업이 대표 사용 사례다.
+해설: 일반 KMS 키는 리전에 종속돼 한 리전에서 암호화한 데이터를 다른 리전 키로 복호화할 수 없다. 키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있기 때문이다. Multi-Region Key는 이 격리의 예외로, Primary 키와 replica 키가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. backing material 복제도 HSM 간 암호화 채널로 이뤄져 평문이 네트워크를 타지 않는다. 클라이언트 측 암호화한 데이터를 리전 간에 쓰는 Global Table·DR 구성이 대표 사용 사례다. Global Table의 저장 암호화(SSE)만 쓴다면 Multi-Region Key는 필요 없다.
 
 ---
 

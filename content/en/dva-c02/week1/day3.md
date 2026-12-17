@@ -106,15 +106,9 @@ The Condition clause of a policy is the most powerful part of IAM evaluation. AW
 
 In EKS (Kubernetes on AWS), the standard way to give a Pod IAM permissions is IRSA (IAM Roles for Service Accounts). The core idea is to make the Kubernetes Service Account the issuer of an OIDC token, and have AWS trust that OIDC provider to allow AssumeRoleWithWebIdentity.
 
-```
-1. Pod starts → the Service Account's OIDC token is auto-injected (signed by the kube-apiserver)
-2. AWS SDK checks the AWS_ROLE_ARN, AWS_WEB_IDENTITY_TOKEN_FILE environment variables
-3. SDK calls STS AssumeRoleWithWebIdentity (with the OIDC token)
-4. STS looks up the EKS cluster's public key from the OIDC JWKS endpoint → verifies the token signature
-5. STS issues temporary credentials (15 min ~ the Role's MaxSessionDuration)
-6. SDK automatically re-calls to refresh 5 minutes before expiration
-7. The code inside the Pod calls AWS APIs with those credentials
-```
+![The SDK sends the injected service account token to STS, which verifies its signature with the EKS cluster OIDC public key and returns temporary credentials that the Pod uses to call AWS APIs.](/diagrams/en/dva-c02-w1-irsa-sequence.svg)
+
+The temporary credentials last from 15 minutes up to the Role's MaxSessionDuration, and the SDK calls again 5 minutes before expiry to refresh them.
 
 Thanks to this mechanism, **per-Pod permission separation** becomes possible, rather than per-node. Two Pods on the same worker node can have completely different IAM Roles. **EKS Pod Identity**, released in 2023, is a simpler alternative that bypasses OIDC: a daemonset called eks-pod-identity-agent exposes a metadata endpoint from which the SDK fetches credentials directly. The difference matters: IRSA requires configuring an OIDC provider outside the cluster and is complex to manage in multi-cluster environments, while Pod Identity is done with a click in the EKS console. However, Pod Identity came out later than IRSA and is not compatible with some third-party operators (Karpenter, older versions of Cluster Autoscaler).
 
