@@ -7,11 +7,19 @@ import { QuickCheck } from './QuickCheck';
 import { RegionMapDemo } from './RegionMapDemo';
 import { EdgePathsDemo } from './EdgePathsDemo';
 import { ResponsibilityDemo } from './ResponsibilityDemo';
+import { PolicyEvalDemo } from './PolicyEvalDemo';
+import { FlowDemo } from './FlowDemo';
+import { PickDemo } from './PickDemo';
+import { FLOWS, PICKS } from '@/lib/lessonDemoData';
 
 const DEMOS: Record<string, () => ReactNode> = {
   'region-map': () => <RegionMapDemo />,
   'edge-paths': () => <EdgePathsDemo />,
   responsibility: () => <ResponsibilityDemo />,
+  'policy-eval': () => <PolicyEvalDemo />,
+  // 내용만 다른 그림은 데이터(lessonDemoData)로 늘린다.
+  ...Object.fromEntries(Object.entries(FLOWS).map(([name, data]) => [name, () => <FlowDemo data={data} />])),
+  ...Object.fromEntries(Object.entries(PICKS).map(([name, data]) => [name, () => <PickDemo data={data} />])),
 };
 
 interface Props {

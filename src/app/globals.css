@@ -468,3 +468,17 @@ html:has([data-home-page]) [data-theme-toggle] {
 .rs-layer.is-aws { background: color-mix(in srgb, var(--color-warning) 18%, transparent); }
 .rs-layer.is-none { border: 1px dashed var(--color-border-strong); color: var(--color-fg-muted); }
 @media (prefers-reduced-motion: reduce) { .rm-pipe.is-live i, .ep-track i { animation: none; } .rs-layer { transition: none; } }
+.lesson-viz-tabs.is-wrap { flex-wrap: wrap; }
+.lesson-viz .lesson-viz-switches button { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; margin-top: 0.375rem; padding: 0.25rem 0.75rem; text-align: left; }
+.lesson-viz-verdict { display: flex; flex-direction: column; margin-top: 0.75rem; padding: 0.5rem 0.75rem; min-height: 4.5rem; border: 2px solid; border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.5; }
+.lesson-viz-verdict strong { font-size: 1.25rem; }
+.lesson-viz-verdict.is-ok { border-color: var(--color-success-text); color: var(--color-success-text); }
+.lesson-viz-verdict.is-bad { border-color: var(--color-danger); color: var(--color-danger); }
+.lf-nodes { display: flex; flex-direction: column; gap: 0.5rem; }
+.lf-node, .lp-box { display: flex; flex-direction: column; justify-content: center; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border-strong); border-radius: 0.5rem; background: var(--color-bg-elevated); font-size: 0.875rem; line-height: 1.4; transition: opacity 250ms, transform 250ms; }
+.lf-node span, .lp-box span { font-size: 0.75rem; color: var(--color-fg-muted); }
+.lf-node.is-active { border: 2px solid var(--color-accent); transform: translateX(0.5rem); }
+.lp-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.lp-box.is-on { border: 2px solid var(--color-accent); }
+.lp-box.is-off { opacity: 0.35; border-style: dashed; }
+@media (prefers-reduced-motion: reduce) { .lf-node, .lp-box { transition: none; } }
