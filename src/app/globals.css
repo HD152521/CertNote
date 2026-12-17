@@ -482,3 +482,4 @@ html:has([data-home-page]) [data-theme-toggle] {
 .lp-box.is-on { border: 2px solid var(--color-accent); }
 .lp-box.is-off { opacity: 0.35; border-style: dashed; }
 @media (prefers-reduced-motion: reduce) { .lf-node, .lp-box { transition: none; } }
+.article .lesson-steps td code { white-space: nowrap; }

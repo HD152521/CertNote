@@ -140,4 +140,18 @@ export const PICKS: Record<string, PickData> = {
       { label: '워크로드 계정', on: [2], note: '공유받은 서브넷에 EC2와 ENI를 만들 수 있지만, 서브넷 설정은 바꾸지 못합니다.' },
     ],
   },
+  'week1-map': {
+    boxes: [
+      { name: '리전·AZ·엣지', sub: '어디에 두는가' },
+      { name: 'IAM', sub: '누가 무엇을 하는가' },
+      { name: 'Organizations', sub: '계정을 어떻게 묶는가' },
+      { name: '공동 책임', sub: '누가 챙기는가' },
+    ],
+    options: [
+      { label: '1일차', on: [0, 3], note: '리전 > AZ > 데이터센터, 그리고 AWS와 고객의 책임 경계를 봤습니다.' },
+      { label: '2·3일차', on: [1], note: 'User·Group·Role·Policy, STS, 신뢰 정책, Permissions Boundary를 봤습니다.' },
+      { label: '4일차', on: [2], note: 'OU, SCP, Control Tower, RAM, StackSets를 봤습니다.' },
+      { label: '함께 쓰면', on: [0, 1, 2], note: '어느 계정의 어느 리전 리소스에, 누가 무엇을 할 수 있는가를 묻는 문제가 나옵니다.' },
+    ],
+  },
 };
