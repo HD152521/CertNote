@@ -1,26 +1,23 @@
+<!-- layout: steps -->
 # Day 1 - 클러스터 아키텍처, kubectl, 시험 환경
 
-## Kubernetes가 처음이라면
+오늘은 클러스터가 어떻게 맞물리는지 보고, 시험에서 점수가 되는 kubectl과 시험 환경을 익힌다.
+
+## 1. Kubernetes가 처음이라면
 
 **컨테이너**는 앱을 실행에 필요한 것과 함께 묶은 상자입니다. 상자가 몇 개면 손으로 관리할 수 있지만, 수십 개가 여러 서버에 흩어지면 죽은 것을 찾아 다시 켜는 일만으로 하루가 갑니다. **Kubernetes**는 "이 앱은 항상 3개"처럼 원하는 상태를 적어 두면, 그 상태를 알아서 유지해 주는 도구입니다.
 
-![Kubernetes가 없으면 죽은 앱을 사람이 다시 켜고, 있으면 적어 둔 개수에 맞춰 자동으로 다시 만든다](/diagrams/k8s-intro-why-narrow.svg)
-
 서버 여러 대를 묶은 것이 **클러스터**입니다. 결정하는 쪽(컨트롤 플레인)과 실제로 앱을 돌리는 쪽(노드)으로 나뉘고, 앱은 **Pod**라는 가장 작은 단위에 담겨 노드에서 실행됩니다.
 
-![kubectl 명령이 API 서버를 거쳐 컨트롤 플레인에 전달되고, 각 노드의 kubelet이 Pod를 실행하는 클러스터 구조도](/diagrams/k8s-intro-cluster-narrow.svg)
+```demo
+why-k8s-cka
+```
 
+<!-- more -->
 이 그림 한 장이 머릿속에 있으면 아래 내용은 각 상자를 자세히 보는 것입니다.
+<!-- /more -->
 
-## 📌 핵심 정리
-
-- **컨트롤 플레인**(kube-apiserver, etcd, kube-scheduler, kube-controller-manager)이 결정하고, **노드**(kubelet, 컨테이너 런타임, kube-proxy)가 Pod를 실행한다.
-- 모든 컴포넌트는 **API 서버**를 거쳐 통신하고, **etcd**를 직접 읽고 쓰는 것은 API 서버뿐이다.
-- kubeadm 클러스터의 컨트롤 플레인은 `/etc/kubernetes/manifests`의 **스태틱 Pod**로 돌고, kubelet만 systemd 서비스다.
-- 매니페스트는 외워 쓰지 말고 `--dry-run=client -o yaml`로 만들고, 필드는 `kubectl explain`으로 찾는다.
-- CKA는 Kubernetes v1.37 실습형 시험이다. 2시간, 15~20개 작업, 합격선 66%다.
-
-## 클러스터가 맞물리는 방식
+## 2. 클러스터의 두 쪽
 
 ### 컨트롤 플레인 컴포넌트
 
@@ -40,9 +37,23 @@
 | 컨테이너 런타임 | CRI(컨테이너 런타임 인터페이스)로 컨테이너를 실행한다(containerd, CRI-O) |
 | kube-proxy | Service를 구현하는 노드 네트워크 규칙 관리. 네트워크 플러그인이 대신하면 없어도 된다 |
 
-CoreDNS나 CNI 플러그인 같은 **애드온**은 보통 `kube-system`이나 전용 네임스페이스에서 일반 워크로드로 돈다.
+```demo
+components-cka
+```
 
-### Deployment를 만들면 벌어지는 일
+```check
+q: 스케줄러가 멈추면 새 Pod는?
+- 바로 실행된다
++ Pending에 머문다
+- 삭제된다
+why: 노드를 정해 주는 컴포넌트가 없습니다.
+```
+
+<!-- more -->
+CoreDNS나 CNI 플러그인 같은 **애드온**은 보통 `kube-system`이나 전용 네임스페이스에서 일반 워크로드로 돈다.
+<!-- /more -->
+
+## 3. Deployment를 만들면 벌어지는 일
 
 1. `kubectl`이 객체를 API 서버에 보내고, 서버는 인증·인가·어드미션을 거쳐 etcd에 저장한다.
 2. Deployment 컨트롤러가 ReplicaSet을, ReplicaSet 컨트롤러가 Pod를 만든다.
@@ -51,9 +62,11 @@ CoreDNS나 CNI 플러그인 같은 **애드온**은 보통 `kube-system`이나 �
 
 이 사슬이 곧 트러블슈팅 순서다. **처음으로 일어나지 않은 고리**를 찾으면 된다.
 
-![Deployment 생성이 API 서버, 컨트롤러, 스케줄러, kubelet 순으로 처리되는 흐름도](/diagrams/cka-w1-deployment-chain.svg)
+```demo
+deploy-chain-cka
+```
 
-## 시험에서 점수가 되는 kubectl
+## 4. 시험에서 점수가 되는 kubectl
 
 ### 컨텍스트, 네임스페이스, 탐색
 
@@ -85,6 +98,7 @@ kubectl expose deployment web --port=80 --target-port=80
 | 정렬·필드 추출 | `kubectl get pods --sort-by=.metadata.name -o jsonpath='{.items[*].metadata.name}'` |
 | 직전 컨테이너 로그 | `kubectl logs <pod> --previous` |
 
+<!-- more -->
 ### kubeadm 노드 살펴보기
 
 ```bash
@@ -93,8 +107,68 @@ systemctl status kubelet
 journalctl -u kubelet -f
 sudo crictl ps -a                 # API 서버가 죽어도 컨테이너를 볼 수 있다
 ```
+<!-- /more -->
 
-## 시험 환경
+## 5. 빠르게 작업하기
+
+### 간단한 셸 설정
+
+시험 호스트에는 `k` 별칭과 자동완성이 이미 설정돼 있다. dry-run 플래그를 변수로 두면 반복 입력이 줄며, SSH할 때마다 다시 설정한다.
+
+```bash
+export do='--dry-run=client -o yaml'
+k run web --image=nginx $do > pod.yaml
+k create job hello --image=busybox $do -- echo hello > job.yaml
+k create cronjob tick --image=busybox --schedule='*/5 * * * *' $do -- date > cron.yaml
+```
+
+<!-- more -->
+vim에 YAML을 붙여 넣기 전에는 `:set paste`로 들여쓰기 깨짐을 막고, 단계당 공백 두 칸을 쓴다.
+
+### 레이블, 셀렉터, 커스텀 컬럼
+
+```bash
+kubectl get pods --show-labels
+kubectl get pods -l app=web,tier!=cache
+kubectl get pods -A --field-selector status.phase!=Running
+kubectl label pod web env=prod --overwrite
+kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,IMAGE:.spec.containers[*].image
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.nodeInfo.kubeletVersion}{"\n"}{end}'
+```
+<!-- /more -->
+
+## 6. 요청이 거부되는 단계
+
+| 단계 | 확인하는 것 | 대표 오류 |
+|---|---|---|
+| 인증(Authentication) | 누가 호출했는가 | `Unauthorized` |
+| 인가(Authorization) | 이 사용자가 해도 되는가 | `Forbidden` |
+| 어드미션(Admission) | 객체를 바꾸거나 거부해야 하는가 | 웹훅·쿼터 오류 메시지 |
+| 검증·저장 | 객체 형식이 올바른가 | 필드 경로가 붙은 `Invalid` |
+
+오류 문구가 거부한 단계를 알려 주므로, 무언가를 바꾸기 전에 먼저 읽는다.
+
+```demo
+request-stages-cka
+```
+
+```check
+q: Forbidden은 어느 단계의 거부인가?
+- 인증
++ 인가
+- 검증
+why: 누구인지는 확인됐고 권한이 없습니다.
+```
+
+<!-- more -->
+### 문제 읽기
+
+- **호스트**, **네임스페이스**, 정확한 **객체 이름**, 결과를 쓸 파일 경로를 표시한다.
+- 요구한 것만 한다. 추가 객체는 채점을 깨뜨릴 수 있다.
+- 마지막에는 항상 결과를 보여 주는 명령을 실행한다.
+<!-- /more -->
+
+## 7. 시험 환경
 
 - PSI Secure Browser 안의 원격 데스크톱에서 작업한다. 작업마다 **SSH로 접속할 호스트**가 지정되고, 끝나면 `exit`로 베이스 시스템에 돌아온다. 중첩 SSH는 지원하지 않는다.
 - 작업 호스트에는 `k` 별칭과 Bash 자동완성이 설정된 `kubectl`, `yq`, `curl`, `wget`, man 페이지가 있다. root는 `sudo -i`.
@@ -110,53 +184,19 @@ sudo crictl ps -a                 # API 서버가 죽어도 컨테이너를 볼 
 | 워크로드와 스케줄링 | 15% |
 | 스토리지 | 10% |
 
+<!-- more -->
 응시료는 US$445(재시험 1회 포함)이고 자격 유효기간은 2년이다.
+<!-- /more -->
 
-## 빠르게 작업하고 출력 읽기
+## 정리와 직접 해보기
 
-### 간단한 셸 설정
+- **컨트롤 플레인**(kube-apiserver, etcd, kube-scheduler, kube-controller-manager)이 결정하고, **노드**(kubelet, 컨테이너 런타임, kube-proxy)가 Pod를 실행한다.
+- 모든 컴포넌트는 **API 서버**를 거쳐 통신하고, **etcd**를 직접 읽고 쓰는 것은 API 서버뿐이다.
+- kubeadm 클러스터의 컨트롤 플레인은 `/etc/kubernetes/manifests`의 **스태틱 Pod**로 돌고, kubelet만 systemd 서비스다.
+- 매니페스트는 외워 쓰지 말고 `--dry-run=client -o yaml`로 만들고, 필드는 `kubectl explain`으로 찾는다.
+- CKA는 Kubernetes v1.37 실습형 시험이다. 2시간, 15~20개 작업, 합격선 66%다.
 
-시험 호스트에는 `k` 별칭과 자동완성이 이미 설정돼 있다. dry-run 플래그를 변수로 두면 반복 입력이 줄며, SSH할 때마다 다시 설정한다.
-
-```bash
-export do='--dry-run=client -o yaml'
-k run web --image=nginx $do > pod.yaml
-k create job hello --image=busybox $do -- echo hello > job.yaml
-k create cronjob tick --image=busybox --schedule='*/5 * * * *' $do -- date > cron.yaml
-```
-
-vim에 YAML을 붙여 넣기 전에는 `:set paste`로 들여쓰기 깨짐을 막고, 단계당 공백 두 칸을 쓴다.
-
-### 레이블, 셀렉터, 커스텀 컬럼
-
-```bash
-kubectl get pods --show-labels
-kubectl get pods -l app=web,tier!=cache
-kubectl get pods -A --field-selector status.phase!=Running
-kubectl label pod web env=prod --overwrite
-kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,IMAGE:.spec.containers[*].image
-kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.nodeInfo.kubeletVersion}{"\n"}{end}'
-```
-
-### 요청 하나가 처리되는 순서
-
-| 단계 | 확인하는 것 | 대표 오류 |
-|---|---|---|
-| 인증(Authentication) | 누가 호출했는가 | `Unauthorized` |
-| 인가(Authorization) | 이 사용자가 해도 되는가 | `Forbidden` |
-| 어드미션(Admission) | 객체를 바꾸거나 거부해야 하는가 | 웹훅·쿼터 오류 메시지 |
-| 검증·저장 | 객체 형식이 올바른가 | 필드 경로가 붙은 `Invalid` |
-
-오류 문구가 거부한 단계를 알려 주므로, 무언가를 바꾸기 전에 먼저 읽는다.
-
-### 문제 읽기
-
-- **호스트**, **네임스페이스**, 정확한 **객체 이름**, 결과를 쓸 파일 경로를 표시한다.
-- 요구한 것만 한다. 추가 객체는 채점을 깨뜨릴 수 있다.
-- 마지막에는 항상 결과를 보여 주는 명령을 실행한다.
-
-## 실습 과제
-
+<!-- more -->
 참고 문서: Concepts > Cluster Architecture, Reference > kubectl Quick Reference.
 
 ### 과제 1: Deployment 생성
@@ -206,8 +246,6 @@ kubectl get pods -A | grep static-web
 
 워커 노드에는 `kubectl` 자격 증명이 없을 수 있다. 그때는 `kubectl`이 되는 곳에서 YAML을 만들어 복사한다.
 
-## 📖 용어
-
 - **컨트롤 플레인** : 클러스터 상태를 보관하고 결정을 내리는 컴포넌트 묶음.
 - **kubelet** : 노드에서 Pod의 컨테이너를 띄우고 지켜보는 에이전트.
 - **스태틱 Pod** : 스케줄러 없이 kubelet이 매니페스트 파일로 직접 실행하는 Pod.
@@ -215,6 +253,7 @@ kubectl get pods -A | grep static-web
 - **컨텍스트** : kubeconfig에 저장한 클러스터·사용자·네임스페이스 조합.
 - **CRI** : kubelet과 컨테이너 런타임 사이의 표준 인터페이스.
 - **애드온** : DNS처럼 일반 워크로드로 배포되는 클러스터 부가 기능.
+<!-- /more -->
 
 ## 📝 연습 문제
 
