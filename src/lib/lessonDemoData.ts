@@ -1,3 +1,6 @@
+import * as clfC02 from './lessonDemoSets/clf-c02';
+import * as aifC01 from './lessonDemoSets/aif-c01';
+
 // 개념별 강의의 움직이는 그림 내용. 이름은 마크다운의 ```demo 블록에 적는 값이다.
 
 export interface Box {
@@ -17,7 +20,7 @@ export interface PickData {
   options: { label: string; on: number[]; note: string }[];
 }
 
-export const FLOWS: Record<string, FlowData> = {
+const SAA_FLOWS: Record<string, FlowData> = {
   'instance-profile': {
     nodes: [
       { name: 'EC2의 애플리케이션', sub: 'AWS SDK, 저장한 키 없음' },
@@ -1105,7 +1108,7 @@ export const FLOWS: Record<string, FlowData> = {
   },
 };
 
-export const PICKS: Record<string, PickData> = {
+const SAA_PICKS: Record<string, PickData> = {
   'iam-entities': {
     boxes: [
       { name: 'User', sub: '사람·앱의 영구 신원' },
@@ -2586,3 +2589,9 @@ export const PICKS: Record<string, PickData> = {
     ],
   },
 };
+
+/** 자격증마다 파일을 나눠, 동시에 작업해도 같은 파일을 고치지 않는다. */
+export const DEMO_SETS = [{ FLOWS: SAA_FLOWS, PICKS: SAA_PICKS }, clfC02, aifC01];
+
+export const FLOWS: Record<string, FlowData> = Object.assign({}, ...DEMO_SETS.map((set) => set.FLOWS));
+export const PICKS: Record<string, PickData> = Object.assign({}, ...DEMO_SETS.map((set) => set.PICKS));
