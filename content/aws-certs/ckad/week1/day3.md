@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 멀티 컨테이너 Pod: init 컨테이너와 사이드카
 
-## 📌 핵심 정리
+오늘은 한 Pod에 컨테이너를 함께 두는 이유와, init 컨테이너·사이드카의 시작 순서를 본다.
 
-- 한 Pod의 컨테이너는 네트워크 네임스페이스를 공유하고 볼륨을 나눌 수 있으며, 같은 노드에 함께 스케줄된다.
-- init 컨테이너는 하나씩 순서대로 실행되고, 각각 성공해야 앱 컨테이너가 시작한다.
-- 네이티브 사이드카는 `restartPolicy: Always`를 가진 init 컨테이너다. 앱보다 먼저 시작해 계속 실행된다.
-- 사이드카는 Job의 완료를 막지 않고, 메인 컨테이너가 끝난 뒤에 종료된다.
-- 어느 컨테이너가 실패하는지는 `kubectl logs POD -c 이름`과 `kubectl describe pod`로 찾는다.
-
-## 컨테이너를 함께 두는 이유
+## 1. 컨테이너를 함께 두는 이유
 
 | 공유 대상 | 효과 |
 |---|---|
@@ -18,7 +13,11 @@
 
 컨테이너마다 이미지, 파일 시스템, 리소스 요청, 프로브는 따로 가진다.
 
-## 자주 쓰는 패턴
+```demo
+pod-sharing-ckad
+```
+
+## 2. 자주 쓰는 패턴
 
 | 패턴 | 도우미의 역할 | 예 |
 |---|---|---|
@@ -29,7 +28,7 @@
 
 Adapter와 Ambassador는 설계상의 역할이며, YAML에서는 보통 사이드카로 작성한다.
 
-## init 컨테이너
+## 3. init 컨테이너
 
 ```yaml
 apiVersion: v1
@@ -60,9 +59,15 @@ spec:
 - 일반 init 컨테이너는 `livenessProbe`, `readinessProbe`, `startupProbe`를 지원하지 않는다.
 - 상태 `Init:0/2`는 init 컨테이너가 2개이고 아직 끝난 것이 없다는 뜻이다.
 
-## 네이티브 사이드카 컨테이너
+```check
+q: 상태 Init:1/2의 뜻은?
++ init 하나 성공, 둘째는 아직
+- -앱 컨테이너 절반 준비
+- -init 둘 다 실패
+why: 숫자는 완료한 init 컨테이너 수입니다.
+```
 
-![init 컨테이너·사이드카·앱 컨테이너의 시작 순서](/diagrams/ckad-w1-pod-startup.svg)
+## 4. 네이티브 사이드카 컨테이너
 
 사이드카는 `initContainers` 아래에 `restartPolicy: Always`를 붙여 선언한다. Kubernetes v1.33부터 stable이다.
 
@@ -99,7 +104,19 @@ spec:
 - Pod를 종료할 때 사이드카는 앱 컨테이너 뒤에, 시작의 역순으로 종료된다.
 - 예전 방식은 도우미를 `containers`에 바로 넣는다. 동작은 하지만 시작 순서가 보장되지 않고 Job이 끝나지 않는다.
 
-## 멀티 컨테이너 Pod 디버깅
+```demo
+pod-startup-ckad
+```
+
+```check
+q: 사이드카를 선언하는 방법은?
+- -containers에 sidecar: true
++ initContainers에 restartPolicy: Always
+- -Pod에 sidecars 목록
+why: Job 완료도 막지 않습니다.
+```
+
+## 5. 멀티 컨테이너 Pod 디버깅
 
 ```bash
 kubectl get pod app                      # READY 1/2, Init:Error, CrashLoopBackOff
@@ -112,7 +129,7 @@ kubectl exec app -c app -- cat /logs/app.log
 - `READY 2/2`는 앱 컨테이너와 사이드카를 센 값이다.
 - `-c`가 없으면 `kubectl logs`가 기본 컨테이너를 골라 원하지 않는 로그를 보여줄 수 있다. `--all-containers`는 전부 보여준다.
 
-## 컨테이너 사이의 데이터와 설정 공유
+## 6. 컨테이너 사이의 데이터와 설정 공유
 
 | 필요한 것 | 방법 |
 |---|---|
@@ -121,13 +138,11 @@ kubectl exec app -c app -- cat /logs/app.log
 | 같은 설정 사용 | 같은 ConfigMap을 양쪽에 마운트 |
 | 서로의 프로세스 보기 | Pod 스펙의 `shareProcessNamespace: true` |
 
-![Pod 안 두 컨테이너가 localhost, emptyDir, ConfigMap으로 공유하는 구조](/diagrams/ckad-w1-container-sharing.svg)
-
 - `volumeMounts.readOnly: true`로 읽기만 하는 도우미가 파일을 바꾸지 못하게 한다.
 - 스케줄링에서는 앱 컨테이너와 사이드카의 요청량이 합산된다. 일반 init 컨테이너는 혼자 실행되므로 그중 가장 큰 값(그보다 앞에 선언한 사이드카의 요청량 포함)만 그 합과 비교된다.
 - 사이드카는 각자 이미지와 명령이 필요하며, 종료되면 Pod의 `restartPolicy`와 상관없이 다시 시작한다.
 
-## 기존 Deployment에 사이드카 붙이기
+## 7. 기존 Deployment에 사이드카 붙이기
 
 "실행 중인 Deployment에 사이드카를 추가하라"는 과제가 흔하다. 순서는 다음과 같다.
 
@@ -143,7 +158,20 @@ kubectl exec app -c app -- cat /logs/app.log
 | Pod가 `Init:0/1`에 머묾 | 일반 init 컨테이너가 끝나지 않음. `restartPolicy: Always` 추가 |
 | `address already in use` | 두 컨테이너가 같은 포트를 사용 |
 
-## 실습 과제
+```demo
+sidecar-symptom-ckad
+```
+
+## 정리와 직접 해보기
+
+- 한 Pod의 컨테이너는 네트워크 네임스페이스를 공유하고 볼륨을 나눌 수 있으며, 같은 노드에 함께 스케줄된다.
+- init 컨테이너는 하나씩 순서대로 실행되고, 각각 성공해야 앱 컨테이너가 시작한다.
+- 네이티브 사이드카는 `restartPolicy: Always`를 가진 init 컨테이너다. 앱보다 먼저 시작해 계속 실행된다.
+- 사이드카는 Job의 완료를 막지 않고, 메인 컨테이너가 끝난 뒤에 종료된다.
+- 어느 컨테이너가 실패하는지는 `kubectl logs POD -c 이름`과 `kubectl describe pod`로 찾는다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs/concepts/workloads/pods` 아래 "Init Containers", "Sidecar Containers".
 
@@ -213,7 +241,7 @@ kubectl describe pod logger | grep -A3 Requests
 
 - 상태는 순서대로 읽는다. init 컨테이너가 먼저, 그다음 앱이다.
 
-## 📖 용어
+### 📖 용어
 
 - **init 컨테이너** : 앱 컨테이너가 시작하기 전에 실행을 마치는 컨테이너.
 - **사이드카** : Pod가 살아 있는 동안 앱 옆에서 돕는 컨테이너.
@@ -222,6 +250,7 @@ kubectl describe pod logger | grep -A3 Requests
 - **Adapter** : 출력을 다른 쪽이 기대하는 형식으로 바꾸는 도우미.
 - **Ambassador** : 앱을 대신해 연결을 중계하는 도우미.
 - **CrashLoopBackOff** : 컨테이너가 계속 종료되어 kubelet이 재시작 간격을 점점 늘리는 상태.
+<!-- /more -->
 
 ## 📝 연습 문제
 

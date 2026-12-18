@@ -1,17 +1,11 @@
+<!-- layout: steps -->
 # Day 4 - 전체 실전 과제 세트
 
-## 📌 핵심 정리
+오늘은 전 범위를 16개 과제로 풀어 본다. 타이머를 맞추고 검증 명령까지 직접 쳐 본다.
 
-- 시험처럼 연습한다. **2시간**, 실제 클러스터에서 수행하는 실기 과제, 합격선 **67%**.
-- 아는 과제를 먼저 풀고 길거나 낯선 것은 두 번째 순회로 남긴다.
-- 정적 Pod 매니페스트는 편집 전에 `/etc/kubernetes/manifests` **바깥**에 백업한다.
-- 과제마다 명령으로 확인한다. 저장만 하고 적용하지 않은 파일은 점수가 없다.
-
-## 사용 방법
+## 1. 사용 방법
 
 타이머를 110분으로 맞추고 10분은 검토에 남긴다. 참고 문서는 kubernetes.io/docs, falco.org/docs, kubernetes-sigs.github.io/bom, etcd.io/docs, ingress-nginx nginx-configuration 페이지, docs.cilium.io, istio.io/latest/docs만 사용한다. 실제 시험은 과제마다 호스트와 컨텍스트를 지정하므로 먼저 전환한다.
-
-![아는 과제, 어려운 과제, 검토 순으로 진행하는 시간 계획](/diagrams/cks-w4-exam-time-plan.svg)
 
 ```bash
 alias k=kubectl
@@ -19,7 +13,7 @@ export do="--dry-run=client -o yaml"
 kubectl config use-context CONTEXT
 ```
 
-## 검증 요약표
+## 2. 검증 요약표
 
 | 영역 | 증명하는 명령 하나 |
 |---|---|
@@ -30,7 +24,11 @@ kubectl config use-context CONTEXT
 | 감사 | 감사 로그에 `tail -1` |
 | Falco | `falco -V FILE` |
 
-## 실습 과제
+```demo
+prove-one-cks
+```
+
+## 3. 실습 과제
 
 ### 클러스터 설정과 강화
 
@@ -237,7 +235,7 @@ rules:
 
 **풀이:** YAML을 내보내 `readOnlyRootFilesystem: true`를 설정하고 `/tmp`에 `emptyDir`를 마운트한 뒤 `kubectl replace --force -f ro.yaml`.
 
-## 자가 채점
+## 4. 자가 채점
 
 | 결과 | 다음 단계 |
 |---|---|
@@ -245,13 +243,30 @@ rules:
 | 9~12개 | 1~4주차의 틀린 영역 다시 풀기 |
 | 9개 미만 | 일자별 실습 과제 반복 |
 
-## 📖 용어
+```check
+q: 9~12개를 맞혔다면?
+- -바로 시험 접수
++ 틀린 영역을 다시 푼다
+- -처음부터 다시 읽기만 한다
+why: 일자별 틀린 영역을 다시 풉니다.
+```
+
+## 정리와 직접 해보기
+
+- 시험처럼 연습한다. **2시간**, 실제 클러스터에서 수행하는 실기 과제, 합격선 **67%**.
+- 아는 과제를 먼저 풀고 길거나 낯선 것은 두 번째 순회로 남긴다.
+- 정적 Pod 매니페스트는 편집 전에 `/etc/kubernetes/manifests` **바깥**에 백업한다.
+- 과제마다 명령으로 확인한다. 저장만 하고 적용하지 않은 파일은 점수가 없다.
+
+<!-- more -->
+### 📖 용어
 
 - **컨텍스트** : 명령이 사용할 클러스터와 사용자를 고르는 kubeconfig 항목.
 - **정적 Pod** : kubelet이 노드의 매니페스트 파일로 직접 실행하는 Pod.
 - **RuntimeClass** : Pod에 다른 컨테이너 런타임 핸들러를 지정하는 객체.
 - **저장 시 암호화** : etcd에 저장되는 데이터를 암호화하는 것.
 - **서버 측 dry run** : 어드미션은 거치지만 저장되지 않는 요청.
+<!-- /more -->
 
 ## 📝 연습 문제
 

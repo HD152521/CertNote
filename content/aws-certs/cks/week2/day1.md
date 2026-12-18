@@ -1,17 +1,13 @@
+<!-- layout: steps -->
 # Day 1 - 호스트 OS 최소화, IAM, 네트워크 노출
 
-## 📌 핵심 정리
+오늘은 노드에서 필요 없는 서비스·포트·계정을 걷어 내고, Pod가 호스트로 뚫는 구멍을 찾는다.
 
-- System Hardening(10%)은 노드에 필요 없는 패키지, 서비스, 커널 모듈, 계정, 열린 포트를 없애는 영역이다.
-- 리스닝 소켓은 `ss -tulpn`, 실행 중인 서비스는 `systemctl`로 찾아 쓰지 않는 것을 끈다.
-- 최소 권한은 Linux 사용자, 그룹, sudo 규칙, 노드에 붙은 클라우드 IAM 역할에 모두 적용한다.
-- 필요한 Kubernetes 포트만, 필요한 네트워크에서만 접근할 수 있어야 한다.
-
-## 호스트가 중요한 이유
+## 1. 호스트가 중요한 이유
 
 컨테이너는 호스트 커널을 공유한다. 노드에 남은 서비스, 패키지, setuid 도구 하나하나가 컨테이너를 벗어난 공격자의 재료가 된다. 최소 운영체제 이미지를 쓰고 패치를 유지한다.
 
-## 서비스와 패키지
+## 2. 서비스와 패키지
 
 ```bash
 systemctl list-units --type=service --state=running
@@ -25,7 +21,15 @@ sudo apt-get purge -y NAME
 - `disable --now`는 서비스를 멈추고 부팅 시 시작을 막는다. `mask`는 수동 시작과 의존성에 의한 시작까지 막는다.
 - 강화 작업 중에 `kubelet`이나 컨테이너 런타임을 끄지 않는다.
 
-## 리스닝 포트
+```check
+q: disable --now와 mask의 차이는?
++ mask는 수동·의존성 시작까지 막는다
+- -mask는 패키지를 지운다
+- -둘은 같다
+why: disable은 부팅 시 시작만 막습니다.
+```
+
+## 3. 리스닝 포트
 
 ```bash
 sudo ss -tulpn
@@ -35,9 +39,11 @@ ps -fp PID
 
 포트에서 프로세스, 유닛, 패키지 순으로 좁힌다. `ss`가 PID를 보여주고, `systemctl status PID`가 소속 유닛을 알려주며, `dpkg -S /path/to/binary`가 패키지를 알려준다.
 
-![열린 포트에서 프로세스, 유닛, 패키지로 좁혀 가는 단계](/diagrams/cks-w2-port-to-package.svg)
+```demo
+port-trace-cks
+```
 
-## 커널 모듈
+## 4. 커널 모듈
 
 ```bash
 lsmod
@@ -49,7 +55,7 @@ echo "install sctp /bin/false" | sudo tee -a /etc/modprobe.d/blacklist-sctp.conf
 - `blacklist`는 별칭을 통한 자동 로드를 막고, `install` 줄은 modprobe를 통한 명시적 로드까지 무력화한다.
 - 모듈을 제거하기 전에 필요한 워크로드가 없는지 확인한다.
 
-## 사용자, 그룹, SSH
+## 5. 사용자, 그룹, SSH
 
 ```bash
 getent passwd | grep -v nologin
@@ -63,13 +69,21 @@ sudo gpasswd -d devuser docker
 - 키 인증이 준비되면 `/etc/ssh/sshd_config`에 `PermitRootLogin no`, `PasswordAuthentication no`를 설정하고 SSH 서비스를 다시 읽는다.
 - `/etc/sudoers.d/`의 파일을 점검하고 수정은 `visudo`로 한다.
 
-## 노드의 IAM
+```check
+q: 런타임 소켓 그룹의 사용자는 사실상?
++ 노드의 root
+- -읽기 전용 사용자
+- -Pod 관리자만
+why: 컨테이너를 마음대로 띄울 수 있습니다.
+```
+
+## 6. 노드의 IAM
 
 - 노드에 붙은 클라우드 역할은 메타데이터 서비스에 닿는 모든 것이 쓸 수 있다. kubelet과 클라우드 연동에 필요한 것만 준다.
 - 애플리케이션에는 노드 역할을 넓히지 말고 공급자의 워크로드 신원 기능으로 전용 신원을 준다.
 - Pod의 메타데이터 주소 접근은 egress NetworkPolicy로 막는다(1주차 Day 1).
 
-## 네트워크 노출 줄이기
+## 7. 네트워크 노출 줄이기
 
 | 포트 | 구성 요소 | 접근해야 하는 대상 |
 |---|---|---|
@@ -91,7 +105,19 @@ sudo ufw status numbered
 - 컨테이너 네트워킹은 자체 패킷 필터 규칙을 추가한다. 규칙 목록을 믿지 말고 다른 머신에서 시험한다.
 - ClusterIP Service를 우선하고 NodePort나 LoadBalancer는 필요할 때만 쓴다.
 
-## Pod에서 호스트로 열리는 구멍
+```demo
+node-port-map-cks
+```
+
+```check
+q: 기본 거부 방화벽을 켜기 전에 할 일은?
++ SSH 허용
+- -etcd 중지
+- -kubelet 삭제
+why: 안 하면 스스로 잠깁니다.
+```
+
+## 8. Pod에서 호스트로 열리는 구멍
 
 `hostNetwork`, `hostPID`, `hostIPC`, `privileged`, `hostPath` 볼륨은 모두 컨테이너에 노드를 열어 준다. 사용 중인 곳을 찾는다.
 
@@ -101,7 +127,7 @@ kubectl get pods -A -o json | grep -nE '"(hostNetwork|hostPID|privileged)": true
 
 앞으로의 생성은 Pod Security Admission(Day 3)이 막는다.
 
-## 노드 점검 순서
+## 9. 노드 점검 순서
 
 빠뜨리지 않도록 매번 같은 목록을 따른다.
 
@@ -122,7 +148,15 @@ kubectl get pods -A -o json | grep -nE '"(hostNetwork|hostPID|privileged)": true
 - socket 유닛(`NAME.socket`)은 서비스와 함께 비활성화해야 할 수 있다.
 - 운영 중인 노드는 한 번에 하나씩 바꿔야 무엇이 깨졌는지 알 수 있다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- System Hardening(10%)은 노드에 필요 없는 패키지, 서비스, 커널 모듈, 계정, 열린 포트를 없애는 영역이다.
+- 리스닝 소켓은 `ss -tulpn`, 실행 중인 서비스는 `systemctl`로 찾아 쓰지 않는 것을 끈다.
+- 최소 권한은 Linux 사용자, 그룹, sudo 규칙, 노드에 붙은 클라우드 IAM 역할에 모두 적용한다.
+- 필요한 Kubernetes 포트만, 필요한 네트워크에서만 접근할 수 있어야 한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Ports and Protocols". Linux 명령 도움말은 터미널의 man 페이지를 쓴다.
 
@@ -198,7 +232,7 @@ sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication'
 
 내일은 AppArmor와 seccomp를 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **공격 표면** : 공격자가 시도해 볼 수 있는 모든 지점.
 - **Footprint** : 호스트에 있는 소프트웨어와 서비스의 총량.
@@ -208,6 +242,7 @@ sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication'
 - **워크로드 신원** : 노드가 아니라 애플리케이션에 부여하는 클라우드 신원.
 - **호스트 방화벽** : 노드 자체에 설정하는 패킷 필터.
 - **Mask** : 유닛이 시작되지 못하게 하는 systemd 설정.
+<!-- /more -->
 
 ## 📝 연습 문제
 

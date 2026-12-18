@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 1주차 복습: 설계와 빌드
 
-## 📌 핵심 정리
+1주차를 한 번에 되짚는다. 어떤 요구에 어떤 리소스를 쓰는지와 고장 난 Pod를 보는 순서가 중심이다.
 
-- 이미지: Pod의 `command`/`args`가 `ENTRYPOINT`/`CMD`를 덮어쓴다. 빌드·태그·저장은 `docker`나 `podman`으로 한다.
-- 워크로드: Deployment, DaemonSet, Job, CronJob은 작업이 어떻게 돌고 끝나는지로 고른다.
-- Pod: init 컨테이너는 준비, 사이드카(`initContainers`의 `restartPolicy: Always`)는 보조를 맡는다.
-- 저장소: `emptyDir`은 Pod를 따라가고, PVC는 Pod보다 오래 남는다.
-- 시험 습관: `--dry-run=client -o yaml`로 YAML 생성, 수정, 적용, 확인 순서로 한다.
-
-## 한 장 정리
+## 1. 한 장 정리
 
 ### 이미지와 명령
 
@@ -37,7 +32,11 @@
 | 파일 공유 | 두 컨테이너에 `emptyDir` 마운트 |
 | 보존 데이터 | `claimName`으로 PVC 참조 |
 
-## 시험 속도 습관
+```demo
+week1-map-ckad
+```
+
+## 2. 시험 속도 습관
 
 ```bash
 export do="--dry-run=client -o yaml"
@@ -51,9 +50,7 @@ kubectl get pod NAME -o yaml
 - 과제마다 `get`, `describe`, `logs`로 확인한다. 만들어진 객체가 곧 동작하는 객체는 아니다.
 - `kubectl explain`은 터미널을 벗어나지 않고 필드 이름을 보여준다.
 
-![컨텍스트와 네임스페이스를 맞추고 YAML 생성, 수정, 적용, 확인을 거쳐 다음 과제로 간다.](/diagrams/ckad-w1-task-loop.svg)
-
-### 고장 난 Pod를 보는 순서
+## 3. 고장 난 Pod를 보는 순서
 
 1. `kubectl get pod`로 상태 열을 본다.
 2. `kubectl describe pod`로 이벤트와 컨테이너 상태를 본다.
@@ -68,7 +65,19 @@ kubectl get pod NAME -o yaml
 | `CreateContainerConfigError` | 참조한 ConfigMap·Secret 존재 여부 |
 | `Init:Error` | init 컨테이너 로그 |
 
-## 다시 볼 만한 함정
+```demo
+pod-debug-ckad
+```
+
+```check
+q: CreateContainerConfigError에서 먼저 볼 것은?
++ 참조한 ConfigMap·Secret
+- -이미지 태그
+- -노드 CPU
+why: 설정을 만들 객체나 키가 없을 때 납니다.
+```
+
+## 4. 다시 볼 만한 함정
 
 | 함정 | 사실 |
 |---|---|
@@ -79,7 +88,15 @@ kubectl get pod NAME -o yaml
 | "Pod에 PV 이름을 적는다" | Pod는 PVC 이름만 지정한다 |
 | "스케일하면 새 ReplicaSet이 생긴다" | 템플릿을 바꿀 때만 생긴다 |
 
-## 작은 훈련: 외워서 치기
+```check
+q: kubectl run이 만드는 것은?
+- -Deployment
++ Pod 하나
+- -ReplicaSet
+why: Deployment는 create deployment로 만듭니다.
+```
+
+## 5. 작은 훈련: 외워서 치기
 
 ```bash
 kubectl run p --image=nginx:1.29 --port=80 $do
@@ -93,7 +110,16 @@ kubectl create cronjob c --image=busybox:1.37 --schedule="*/5 * * * *" $do -- da
 - DaemonSet이나 사이드카는 생성한 YAML을 고쳐 만드므로, 터미널 편집기 조작을 연습한다.
 - 들여쓰기는 공백 두 칸으로 하고 탭을 쓰지 않는다. 탭이 있으면 YAML이 잘못된다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- 이미지: Pod의 `command`/`args`가 `ENTRYPOINT`/`CMD`를 덮어쓴다. 빌드·태그·저장은 `docker`나 `podman`으로 한다.
+- 워크로드: Deployment, DaemonSet, Job, CronJob은 작업이 어떻게 돌고 끝나는지로 고른다.
+- Pod: init 컨테이너는 준비, 사이드카(`initContainers`의 `restartPolicy: Always`)는 보조를 맡는다.
+- 저장소: `emptyDir`은 Pod를 따라가고, PVC는 Pod보다 오래 남는다.
+- 시험 습관: `--dry-run=client -o yaml`로 YAML 생성, 수정, 적용, 확인 순서로 한다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs/concepts/workloads`와 `kubernetes.io/docs/concepts/storage` 아래 문서.
 
@@ -160,7 +186,7 @@ kubectl get ds logger -n week1          # DESIRED equals the number of eligible 
 - `READY`가 다 찼고 `RESTARTS`가 늘지 않는가.
 - 문제에서 요구한 파일이 지정한 경로에 내용과 함께 있는가.
 
-## 📖 용어
+### 📖 용어
 
 - **선언형** : 원하는 상태를 매니페스트에 적고 컨트롤러가 맞추게 하는 방식.
 - **명령형** : 명령으로 객체를 직접 만들거나 바꾸는 방식.
@@ -168,6 +194,7 @@ kubectl get ds logger -n week1          # DESIRED equals the number of eligible 
 - **사이드카** : 앱 옆에서 도는 재시작 가능한 init 컨테이너.
 - **PVC** : 사용자가 만드는 영구 저장 공간 요청.
 - **컨텍스트** : 클러스터, 사용자, 네임스페이스의 저장된 조합.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Service
 
-## 📌 핵심 정리
+오늘은 Pod 앞에 고정된 주소를 두는 Service의 타입과 포트, 그리고 연결이 안 될 때 보는 곳을 익힌다.
 
-- Service는 셀렉터에 맞는 Pod들에 고정 IP와 DNS 이름을 준다.
-- `port`는 Service의 포트, `targetPort`는 컨테이너 포트, `nodePort`는 각 노드에 열리는 포트다.
-- ClusterIP는 내부용, NodePort와 LoadBalancer는 외부 노출용, ExternalName은 DNS 별칭이다.
-- 응답 없는 Service는 대개 셀렉터, 포트, readiness 문제다. EndpointSlice를 확인한다.
-- `kubectl expose`는 기존 워크로드의 셀렉터로 Service를 만든다.
-
-## 타입
+## 1. 타입
 
 | 타입 | 접근 위치 | 비고 |
 |---|---|---|
@@ -18,7 +13,11 @@
 | ExternalName | 외부 이름을 가리키는 DNS CNAME | 셀렉터와 프록시 없음 |
 | Headless(`clusterIP: None`) | DNS가 Pod IP를 반환 | StatefulSet과 함께 쓴다 |
 
-## 세 가지 포트
+```demo
+svc-type-ckad
+```
+
+## 2. 세 가지 포트
 
 ```yaml
 apiVersion: v1
@@ -40,9 +39,19 @@ spec:
 - 포트가 둘 이상이면 각 포트에 `name`이 필요하다.
 - Pod의 `containerPort`는 대부분 정보용이다. 프로세스가 실제로 그 포트를 열고 있어야 한다.
 
-![외부 요청은 nodePort 로 들어와 Service 의 port 를 거쳐 컨테이너의 targetPort 에 도달한다.](/diagrams/ckad-w4-service-ports.svg)
+```demo
+svc-ports-ckad
+```
 
-## 생성
+```check
+q: targetPort를 생략하면?
++ port와 같은 값
+- -80
+- -containerPort를 자동 탐색
+why: 기본값은 port입니다.
+```
+
+## 3. 생성
 
 ```bash
 kubectl expose deployment web --port=80 --target-port=8080
@@ -55,7 +64,7 @@ kubectl create service clusterip web --tcp=80:8080
 - `expose`는 워크로드의 셀렉터를 복사한다. `create service`는 셀렉터를 `app=<서비스 이름>`으로 둔다.
 - `kubectl expose`에는 `--node-port` 플래그가 없다. YAML에 `nodePort`를 추가한다.
 
-## DNS
+## 4. DNS
 
 | 이름 | 사용 위치 |
 |---|---|
@@ -65,7 +74,15 @@ kubectl create service clusterip web --tcp=80:8080
 
 - 이름 있는 포트에는 SRV 레코드 `_http._tcp.web.shop.svc.cluster.local`도 생긴다.
 
-## EndpointSlice와 문제 해결
+```check
+q: 다른 네임스페이스의 Service web(shop)을 부르려면?
+- -web
++ web.shop
+- -shop.web
+why: 서비스.네임스페이스 순서입니다.
+```
+
+## 5. EndpointSlice와 문제 해결
 
 ```bash
 kubectl get svc web -o wide
@@ -86,7 +103,11 @@ kubectl run tmp --rm -it --restart=Never --image=busybox:1.36 -- wget -qO- -T 3 
 - 기존 Endpoints API는 v1.33부터 deprecated다. EndpointSlice를 본다.
 - `kubectl port-forward svc/web 8080:80`은 외부 노출 없이 터미널에서 시험한다.
 
-## 여러 포트와 특수한 경우
+```demo
+svc-symptom-ckad
+```
+
+## 6. 여러 포트와 특수한 경우
 
 ```yaml
 spec:
@@ -106,7 +127,7 @@ spec:
 - NodePort·LoadBalancer의 `externalTrafficPolicy: Local`은 클라이언트 출발지 IP를 보존하며, 로컬 엔드포인트가 있는 노드만 트래픽을 처리한다.
 - 셀렉터 레이블을 `version: blue`에서 `version: green`으로 바꾸면 트래픽 전체가 한 번에 옮겨 간다. 이것이 Blue/Green 기법이다.
 
-## 셀렉터 없는 Service
+## 7. 셀렉터 없는 Service
 
 셀렉터가 없는 Service는 외부 데이터베이스처럼 직접 관리하는 주소를 가리킨다.
 
@@ -126,7 +147,16 @@ endpoints:
 
 `kubernetes.io/service-name` 레이블이 슬라이스를 Service `ext-db`에 연결한다. Service 포트에 이름이 있으면 슬라이스 포트에도 같은 이름을 준다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- Service는 셀렉터에 맞는 Pod들에 고정 IP와 DNS 이름을 준다.
+- `port`는 Service의 포트, `targetPort`는 컨테이너 포트, `nodePort`는 각 노드에 열리는 포트다.
+- ClusterIP는 내부용, NodePort와 LoadBalancer는 외부 노출용, ExternalName은 DNS 별칭이다.
+- 응답 없는 Service는 대개 셀렉터, 포트, readiness 문제다. EndpointSlice를 확인한다.
+- `kubectl expose`는 기존 워크로드의 셀렉터로 Service를 만든다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/concepts/services-networking/service/
 
@@ -205,7 +235,7 @@ kubectl get pods -l app=shop,version=green -o wide
 
 EndpointSlice의 주소가 green Pod의 주소여야 한다. 되돌릴 때는 같은 패치에 `blue`를 쓴다.
 
-## 📖 용어
+### 📖 용어
 
 - **Service** : 바뀌는 Pod 집합 앞에 두는 고정 네트워크 창구.
 - **셀렉터** : Service 뒤에 둘 Pod를 고르는 레이블 조건.
@@ -215,6 +245,7 @@ EndpointSlice의 주소가 green Pod의 주소여야 한다. 되돌릴 때는 �
 - **Headless Service** : 클러스터 IP 없이 DNS가 Pod IP를 돌려주는 Service.
 - **kube-proxy** : Service 라우팅을 흔히 담당하는 노드 구성 요소.
 - **readiness** : Pod가 트래픽을 받을 수 있는 상태인지 여부.
+<!-- /more -->
 
 ## 📝 연습 문제
 

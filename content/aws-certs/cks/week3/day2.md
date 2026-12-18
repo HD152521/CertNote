@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 최소 베이스 이미지와 SBOM
 
-## 📌 핵심 정리
+오늘은 베이스 이미지를 줄여 공격 표면을 낮추고, SBOM으로 무엇이 들었는지 아는 법을 본다.
 
-- 이미지의 패키지 하나하나가 취약하거나 악용될 수 있는 대상이다. **이미지가 작을수록 공격 표면이 작다.**
-- **멀티 스테이지 빌드**는 컴파일러와 빌드 도구를 최종 이미지에서 빼고, **distroless** 이미지는 셸과 패키지 관리자가 없다.
-- **SBOM**은 소프트웨어 구성 요소 목록이며 보통 **SPDX** 또는 **CycloneDX** 형식이다.
-- `bom`(Kubernetes SIGs)과 `trivy`로 SBOM을 만들고, 검색하거나 스캔한다.
-
-## 베이스 이미지가 중요한 이유
+## 1. 베이스 이미지가 중요한 이유
 
 공급망 보안은 CKS의 20%다. 베이스 이미지는 OS 사용자 공간을 함께 가져오고, 그 전부가 운영 환경에 배포된다.
 
@@ -20,7 +16,19 @@
 
 distroless 이미지는 `gcr.io/distroless/static-debian13`처럼 Debian 접미사를 붙여 배포되고 `nonroot`, `debug` 태그를 제공한다. `debug` 변형은 busybox 셸이 추가되므로 문제 해결용이며 운영용이 아니다.
 
-## 더 안전한 Dockerfile 작성
+```demo
+base-image-cks
+```
+
+```check
+q: 셸 없는 distroless Pod를 디버깅하려면?
++ 임시 컨테이너(kubectl debug)
+- -이미지에 셸을 추가
+- -노드 재부팅
+why: --target으로 대상을 지정합니다.
+```
+
+## 2. 더 안전한 Dockerfile 작성
 
 ```dockerfile
 FROM golang:1.25 AS build
@@ -35,8 +43,6 @@ COPY --from=build /out/app /app
 USER 65532:65532
 ENTRYPOINT ["/app"]
 ```
-
-![빌드 스테이지의 결과물만 distroless 이미지로 복사하는 멀티 스테이지 빌드](/diagrams/cks-w3-multistage-build.svg)
 
 "이 Dockerfile을 강화하라"는 과제의 점검 목록은 다음과 같다.
 
@@ -54,7 +60,7 @@ distroless Pod는 이미지에 셸을 넣는 대신 임시 컨테이너로 디�
 kubectl debug -it mypod --image=busybox:1.36 --target=app
 ```
 
-## SBOM(소프트웨어 자재 명세서)
+## 3. SBOM(소프트웨어 자재 명세서)
 
 SBOM은 패키지, 버전, 흔히 라이선스까지 나열한다. 새 CVE가 나오면 전부 다시 스캔하지 않고 SBOM을 검색해 영향받는 이미지를 찾을 수 있다.
 
@@ -106,7 +112,19 @@ jq '.components[] | select(.name=="openssl") | .version' app.cdx.json
 
 패키지 이름은 배포판마다 다르므로(`libssl3`, `openssl`, `libcrypto3`) 먼저 `grep -i ssl`처럼 넓게 찾는다.
 
-## 기존 이미지 살펴보기
+```demo
+sbom-flow-cks
+```
+
+```check
+q: bom generate의 출력 형식은?
++ SPDX
+- -CycloneDX
+- -HTML
+why: CycloneDX는 trivy 등으로 만듭니다.
+```
+
+## 4. 기존 이미지 살펴보기
 
 바꾸기 전에 이미지가 실제로 무엇을 실행하는지 확인한다.
 
@@ -119,7 +137,23 @@ docker history --no-trunc nginx:1.29-alpine
 - `history`는 레이어를 만든 명령을 보여주며, 명령줄에 넘긴 값도 드러난다.
 - Pod의 `runAsNonRoot: true`는 이미지가 UID 0으로 실행되거나, 사용자가 이름이라 kubelet이 확인할 수 없으면 컨테이너를 실패시킨다. `USER 10001`처럼 숫자로 쓰면 피할 수 있다.
 
-## 실습 과제
+```check
+q: runAsNonRoot와 문제 없이 쓰려면 USER는?
+- -USER appuser
++ USER 10001
+- -USER root
+why: 이름은 kubelet이 UID를 확인할 수 없습니다.
+```
+
+## 정리와 직접 해보기
+
+- 이미지의 패키지 하나하나가 취약하거나 악용될 수 있는 대상이다. **이미지가 작을수록 공격 표면이 작다.**
+- **멀티 스테이지 빌드**는 컴파일러와 빌드 도구를 최종 이미지에서 빼고, **distroless** 이미지는 셸과 패키지 관리자가 없다.
+- **SBOM**은 소프트웨어 구성 요소 목록이며 보통 **SPDX** 또는 **CycloneDX** 형식이다.
+- `bom`(Kubernetes SIGs)과 `trivy`로 SBOM을 만들고, 검색하거나 스캔한다.
+
+<!-- more -->
+### 실습 과제
 
 허용 문서: kubernetes.io/docs, kubernetes-sigs.github.io/bom. Trivy는 `trivy image --help`를 활용한다.
 
@@ -178,7 +212,7 @@ kubectl -n team-a get deploy web -o jsonpath='{.spec.template.spec.containers[*]
 
 내일은 어떤 이미지가 클러스터에 들어올 수 있는지를 결정한다.
 
-## 📖 용어
+### 📖 용어
 
 - **공격 표면** : 공격자가 이용을 시도할 수 있는 모든 것. 패키지가 적을수록 틈도 적다.
 - **멀티 스테이지 빌드** : `FROM`이 여러 개인 Dockerfile로, 골라 담은 파일만 최종 이미지에 들어간다.
@@ -187,6 +221,7 @@ kubectl -n team-a get deploy web -o jsonpath='{.spec.template.spec.containers[*]
 - **SPDX** : SBOM 표준 형식의 하나. `bom`이 이 형식으로 출력한다.
 - **CycloneDX** : OWASP에서 관리하는 또 다른 SBOM 형식.
 - **다이제스트** : 이미지 내용을 정확히 식별하는 해시. 태그와 달리 가리키는 대상이 바뀌지 않는다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

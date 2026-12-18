@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 최종 점검
 
-## 📌 핵심 정리
+마지막 날이다. 시험 형식과 환경을 확인하고, 시간을 아끼는 도구와 점검표를 정리한다.
 
-- CKAD는 2시간 동안 15-20개 과제를 수행하는 실기 시험이며 합격선은 66%다.
-- 응시료는 재응시 1회를 포함해 US$445이고 자격 유효 기간은 2년이다.
-- 시험 과제 언어는 영어, 일본어, 중국어 간체다. 한국어는 제공되지 않는다.
-- 열 수 있는 문서: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs.
-- 속도는 생성기, `-n`, 과제마다 한 번의 검증에서 나온다.
-
-## 시험 정보
+## 1. 시험 정보
 
 | 항목 | 값 |
 |---|---|
@@ -20,7 +15,7 @@
 | 유효 기간 | 2년 |
 | 언어 | 영어, 일본어, 중국어 간체 |
 
-## 도메인
+## 2. 도메인
 
 | 도메인 | 비중 |
 |---|---|
@@ -30,14 +25,18 @@
 | Services and Networking | 20% |
 | Application Observability and Maintenance | 15% |
 
-## 시험 환경
+```demo
+domain-weight-ckad
+```
+
+## 3. 시험 환경
 
 - 과제마다 지정 호스트에 `ssh`하라는 안내로 시작한다. 과제를 마치면 `exit`한다. 중첩 SSH는 지원되지 않는다.
 - 그 호스트에는 `k` 별칭과 Bash 자동완성이 설정된 `kubectl`, 그리고 `yq`, `curl`, `wget`, `man`이 설치되어 있다.
 - 리눅스 터미널의 복사·붙여넣기는 Ctrl+Shift+C, Ctrl+Shift+V다.
 - 세부 사항은 바뀔 수 있으므로 시험 직전에 Linux Foundation 안내를 다시 확인한다.
 
-## 속도 도구
+## 4. 속도 도구
 
 ```bash
 export do="--dry-run=client -o yaml"
@@ -62,7 +61,15 @@ set expandtab tabstop=2 shiftwidth=2
 
 NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서에서 예제 위치를 알아 둔다.
 
-## 시간 계획
+```check
+q: 생성기가 없어 문서 예제를 써야 하는 것은?
++ NetworkPolicy
+- -Deployment
+- -ConfigMap
+why: LimitRange, PVC도 마찬가지입니다.
+```
+
+## 5. 시간 계획
 
 1. 1차: 아는 과제를 풀고 어려운 과제를 표시해 둔다.
 2. 2차: 긴 과제를 비중이 큰 것부터 푼다.
@@ -71,9 +78,19 @@ NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서�
 - 과제당 평균 6-7분이다. 10분을 넘기면 일단 넘어간다.
 - 부분 점수가 있을 수 있으므로 맞게 만든 부분은 남긴다.
 
-![아는 과제를 먼저 풀고, 긴 과제를 비중 순으로 풀고, 마지막에 점검한다.](/diagrams/ckad-w4-time-plan.svg)
+```demo
+time-plan-ckad
+```
 
-## 과제를 마치기 전 확인
+```check
+q: 한 과제에 10분을 넘기면?
++ 일단 넘어간다
+- -끝까지 붙든다
+- -시험을 다시 시작한다
+why: 평균 6~7분입니다.
+```
+
+## 6. 과제를 마치기 전 확인
 
 - 호스트와 네임스페이스가 맞는가
 - 이름, 레이블, 포트, 이미지 태그가 지문과 정확히 같은가
@@ -81,7 +98,7 @@ NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서�
 - 요청한 파일을 지정 경로에 썼는가
 - 지문이 요구한 곳에 매니페스트를 저장했는가
 
-## 흔한 함정
+## 7. 흔한 함정
 
 | 함정 | 요점 |
 |---|---|
@@ -92,7 +109,7 @@ NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서�
 | ConfigMap 환경 변수 | 변경 후 새 Pod 필요 |
 | 옛 API 버전 | `kubectl api-resources`와 `explain`으로 확인 |
 
-## 도메인별 자가 점검
+## 8. 도메인별 자가 점검
 
 명령이나 YAML 필드를 기억으로 말해 본다. 막히면 해당 날짜로 돌아간다.
 
@@ -104,13 +121,22 @@ NetworkPolicy, LimitRange, PersistentVolumeClaim은 생성기가 없다. 문서�
 | 서비스와 네트워킹 | 워크로드 노출, 빈 엔드포인트 고치기, Ingress 작성, default-deny와 허용 정책 작성 |
 | 관측성과 유지보수 | 세 종류의 probe 추가, `-c`와 `--previous`로 로그 읽기, `kubectl top` 사용, deprecated `apiVersion` 교체 |
 
-## 시험 전날
+## 9. 시험 전날
 
 - 시험에 쓸 컴퓨터에서 시험 제공사의 시스템 점검을 실행한다.
 - 최신 응시자 안내에 따라 유효한 신분증과 정돈된 책상을 준비한다.
 - 새 내용을 익히기보다 짧은 시간제한 세트를 하나 푼다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- CKAD는 2시간 동안 15-20개 과제를 수행하는 실기 시험이며 합격선은 66%다.
+- 응시료는 재응시 1회를 포함해 US$445이고 자격 유효 기간은 2년이다.
+- 시험 과제 언어는 영어, 일본어, 중국어 간체다. 한국어는 제공되지 않는다.
+- 열 수 있는 문서: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs.
+- 속도는 생성기, `-n`, 과제마다 한 번의 검증에서 나온다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs
 
@@ -153,7 +179,7 @@ k replace --force -f p.yaml
 k get pod p -o jsonpath='{.spec.containers[0].command}'
 ```
 
-## 📖 용어
+### 📖 용어
 
 - **실기 시험** : 객관식이 아니라 클러스터에 남긴 상태로 채점하는 방식.
 - **재응시** : 시험 구매에 포함된 두 번째 기회.
@@ -161,6 +187,7 @@ k get pod p -o jsonpath='{.spec.containers[0].command}'
 - **컨텍스트** : 클러스터, 사용자, 네임스페이스를 고르는 kubeconfig 항목.
 - **불변 필드** : 생성 후 바꿀 수 없는 필드.
 - **부분 점수** : 과제에서 맞게 수행한 부분에 주는 점수.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - Secret 저장 암호화와 워크로드 격리
 
-## 📌 핵심 정리
+오늘은 etcd에 저장되는 Secret을 암호화하고, 런타임과 네임스페이스로 워크로드를 격리한다.
 
-- Secret은 base64로 인코딩될 뿐이며, 설정하지 않으면 etcd에 암호화 없이 저장된다.
-- `--encryption-provider-config`로 넘긴 `EncryptionConfiguration`은 목록의 **첫 번째** 프로바이더로 새 쓰기를 암호화한다.
-- 기존 Secret은 다시 쓰기 전까지 그대로 남는다.
-- RuntimeClass는 gVisor나 Kata Containers 같은 샌드박스 런타임을 골라 격리를 강화한다.
-- 멀티테넌시는 네임스페이스, RBAC, 쿼터, NetworkPolicy, Pod Security를 함께 써야 한다.
-
-## Secret이 새는 경로
+## 1. Secret이 새는 경로
 
 - 암호화가 꺼져 있으면 etcd 데이터나 백업을 읽는 사람이 값을 그대로 본다.
 - Secret에 `get`이나 `list` 권한이 있거나 네임스페이스에 Pod를 만들 수 있으면 값을 얻을 수 있다.
@@ -19,7 +14,7 @@ kubectl create secret generic db --from-literal=password=change-me
 kubectl get secret db -o jsonpath='{.data.password}' | base64 -d
 ```
 
-## 저장 시 암호화
+## 2. 저장 시 암호화
 
 ```bash
 head -c 32 /dev/urandom | base64
@@ -51,8 +46,6 @@ resources:
 - `identity`를 맨 앞에 두면 사실상 암호화가 꺼진다.
 - 과제가 `aescbc`처럼 특정 프로바이더를 지정하면 그것을 쓴다.
 
-![첫 번째 프로바이더가 쓰기를 암호화하고 identity가 예전 평문을 읽는 구조](/diagrams/cks-w2-encryption-providers.svg)
-
 API 서버에 연결한다.
 
 ```yaml
@@ -70,7 +63,19 @@ API 서버에 연결한다.
 
 파일에 키가 들어 있으므로 `chmod 600`으로 보호한다.
 
-## 다시 쓰고 증명하기
+```demo
+encrypt-order-cks
+```
+
+```check
+q: 첫 번째 프로바이더의 역할은?
++ 쓰기를 암호화한다
+- -읽기만 한다
+- -키를 백업한다
+why: 읽기는 목록 전체를 시도합니다.
+```
+
+## 3. 다시 쓰고 증명하기
 
 ```bash
 kubectl get secrets --all-namespaces -o json | kubectl replace -f -
@@ -88,11 +93,13 @@ sudo ETCDCTL_API=3 etcdctl \
 
 **키 교체** 순서: 새 키를 두 번째에 추가, API 서버 재시작, 맨 앞으로 이동, 재시작, Secret 다시 쓰기, 옛 키 제거.
 
-## RuntimeClass로 격리하기
+```demo
+rewrite-cks
+```
+
+## 4. RuntimeClass로 격리하기
 
 일반 컨테이너는 호스트 커널을 공유한다. 샌드박스 런타임은 그 사이에 사용자 공간 커널(gVisor, 핸들러는 흔히 `runsc`)이나 경량 VM(Kata Containers)을 둔다.
-
-![runc는 컨테이너가 호스트 커널을 공유하고 gVisor와 Kata는 사용자 공간 커널과 경량 VM을 사이에 두는 계층 비교](/diagrams/cks-w2-runtimeclass-isolation.svg)
 
 ```yaml
 apiVersion: node.k8s.io/v1
@@ -116,7 +123,15 @@ spec:
 - RuntimeClass의 `scheduling.nodeSelector`로 런타임이 있는 노드에만 Pod를 배치한다.
 - RuntimeClass는 클러스터 범위 객체다.
 
-## 멀티테넌시
+```check
+q: RuntimeClass의 handler는 무엇과 맞아야 하나?
++ 노드 런타임에 설정된 런타임
+- -네임스페이스 이름
+- -Pod 이름
+why: gVisor의 핸들러는 흔히 runsc입니다.
+```
+
+## 5. 멀티테넌시
 
 | 통제 | 목적 |
 |---|---|
@@ -129,7 +144,7 @@ spec:
 
 네임스페이스만으로는 보안 경계가 되지 않는다.
 
-## API 서버가 시작하지 않을 때
+## 6. API 서버가 시작하지 않을 때
 
 암호화 과제는 static Pod 수정에서 가장 자주 실패한다. 순서대로 확인한다.
 
@@ -144,7 +159,20 @@ spec:
 - `--encryption-provider-config-automatic-reload=true`면 이후의 파일 수정을 재시작 없이 읽는다.
 - 저장 시 암호화는 저장된 데이터를 보호한다. 권한이 있는 API 클라이언트가 Secret을 읽는 것은 막지 못하므로 RBAC은 여전히 중요하다.
 
-## 실습 과제
+```demo
+apiserver-down-cks
+```
+
+## 정리와 직접 해보기
+
+- Secret은 base64로 인코딩될 뿐이며, 설정하지 않으면 etcd에 암호화 없이 저장된다.
+- `--encryption-provider-config`로 넘긴 `EncryptionConfiguration`은 목록의 **첫 번째** 프로바이더로 새 쓰기를 암호화한다.
+- 기존 Secret은 다시 쓰기 전까지 그대로 남는다.
+- RuntimeClass는 gVisor나 Kata Containers 같은 샌드박스 런타임을 골라 격리를 강화한다.
+- 멀티테넌시는 네임스페이스, RBAC, 쿼터, NetworkPolicy, Pod Security를 함께 써야 한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Encrypting Confidential Data at Rest", "Runtime Class"와 `etcdctl`은 etcd.io/docs.
 
@@ -214,7 +242,7 @@ spec:
 
 내일은 2주차를 복습한다.
 
-## 📖 용어
+### 📖 용어
 
 - **저장 시 암호화** : 디스크에 저장할 때 데이터를 암호화하는 것.
 - **EncryptionConfiguration** : API 서버에 암호화 방법을 알려 주는 파일.
@@ -224,6 +252,7 @@ spec:
 - **샌드박스** : 워크로드와 호스트 사이의 추가 격리 층.
 - **멀티테넌시** : 여러 사용자나 팀이 클러스터 하나를 안전하게 나눠 쓰는 것.
 - **base64** : 되돌릴 수 있는 인코딩으로 비밀성이 없다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

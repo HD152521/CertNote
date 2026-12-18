@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Falco와 행위 기반 탐지
 
-## 📌 핵심 정리
+오늘은 시스템 콜을 보고 수상한 행위를 알리는 Falco의 구조와, 규칙을 바꾸는 법을 본다.
 
-- 스캔은 배포 전에 알려진 약점을 찾고, **Falco**는 **실행 중의 행위**를 감시한다.
-- Falco는 커널 이벤트(시스템 콜)를 읽어 조건, 출력 문구, 우선순위로 이뤄진 **규칙**과 비교한다.
-- 변경 사항은 기본 규칙 파일이 아니라 `falco_rules.local.yaml`이나 `rules.d`에 둔다.
-- 대표 과제: 경보 **출력 형식** 변경, 규칙 작성, 경보를 **Pod**로 역추적.
-
-## Falco 동작 방식
+## 1. Falco 동작 방식
 
 ```text
 kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdout, file, JSON
@@ -16,8 +12,6 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
 
 - Falco는 탐지하고 알릴 뿐, 스스로 차단하거나 종료하지 않는다.
 - 노드의 systemd 서비스나 DaemonSet(보통 Helm 설치)으로 실행한다.
-
-![커널 시스템 콜이 드라이버와 규칙 엔진을 거쳐 경보로 출력되는 흐름](/diagrams/cks-w4-falco-pipeline.svg)
 
 | 항목 | 위치 또는 명령 |
 |---|---|
@@ -29,7 +23,19 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
 
 `falco.yaml`의 `rules_files`는 로드 순서를 나열하며, 뒤의 항목이 앞을 재정의할 수 있다. `watch_config_files`가 기본으로 켜져 있어 변경하면 다시 읽는다.
 
-## 규칙의 구조
+```demo
+falco-flow-cks
+```
+
+```check
+q: Falco가 스스로 하는 일은?
+- -컨테이너 종료
++ 탐지와 알림
+- -네트워크 차단
+why: 조치는 운영자가 합니다.
+```
+
+## 2. 규칙의 구조
 
 ```yaml
 - list: admin_tools
@@ -72,7 +78,19 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
     items: append
 ```
 
-## 자주 쓰는 필드
+```demo
+falco-parts-cks
+```
+
+```check
+q: 기존 규칙의 일부 키만 바꾸려면?
+- -append: true
++ override로 방식 지정
+- -기본 파일 직접 수정
+why: append 키는 사용 중단되었습니다.
+```
+
+## 3. 자주 쓰는 필드
 
 | 필드 | 의미 |
 |---|---|
@@ -86,7 +104,7 @@ kernel syscalls -> driver (modern eBPF or kernel module) -> rule engine -> stdou
 
 전체 필드는 `falco --list`로 본다.
 
-## 직접 실행하기
+## 4. 직접 실행하기
 
 ```bash
 falco -V /etc/falco/falco_rules.local.yaml      # 규칙 파일 검증
@@ -97,7 +115,7 @@ falco -M 30 > /opt/course/alerts.log            # 30초 동안 수집
 
 `-r`은 설정된 규칙 파일을 대체하므로 규칙이 의존하는 macro도 포함해야 한다. `-M`은 지정한 초가 지나면 Falco를 멈춘다.
 
-## 경보에서 Pod 찾기
+## 5. 경보에서 Pod 찾기
 
 ```bash
 crictl ps --id CONTAINER_ID
@@ -107,7 +125,11 @@ kubectl -n NAMESPACE get pod POD -o wide
 
 경보는 Pod가 실행 중인 노드에서 발생하므로 먼저 해당 노드에 SSH로 접속한다.
 
-## 출력 형식과 채널
+```demo
+alert-to-pod-cks
+```
+
+## 6. 출력 형식과 채널
 
 경보를 어디에 어떻게 기록할지 묻는 과제는 `falco.yaml`에서 설정한다.
 
@@ -126,14 +148,30 @@ file_output:
 - `falco.yaml`의 `priority`는 로드할 최소 수준이다. 기본값 `debug`는 전부 로드한다.
 - 편집한 뒤에는 서비스 상태를 확인한다. 규칙 파일의 YAML 오류는 Falco가 규칙을 읽지 못하게 한다.
 
-## 경보 분류 순서
+## 7. 경보 분류 순서
 
 1. 규칙 이름과 우선순위를 적는다.
 2. 컨테이너 ID를 찾고 `crictl`로 Pod와 네임스페이스를 알아낸다.
 3. `kubectl get pod POD -o jsonpath='{.metadata.ownerReferences[0].kind}'`로 소유자를 확인한다.
 4. 과제대로 소유자에 조치한다. 예를 들어 Deployment를 0으로 줄인다.
 
-## 실습 과제
+```check
+q: 경보의 Pod를 지웠는데 다시 생긴다면?
++ 소유자(Deployment 등)를 조치한다
+- -Falco를 끈다
+- -노드를 재부팅한다
+why: 컨트롤러가 다시 만듭니다.
+```
+
+## 정리와 직접 해보기
+
+- 스캔은 배포 전에 알려진 약점을 찾고, **Falco**는 **실행 중의 행위**를 감시한다.
+- Falco는 커널 이벤트(시스템 콜)를 읽어 조건, 출력 문구, 우선순위로 이뤄진 **규칙**과 비교한다.
+- 변경 사항은 기본 규칙 파일이 아니라 `falco_rules.local.yaml`이나 `rules.d`에 둔다.
+- 대표 과제: 경보 **출력 형식** 변경, 규칙 작성, 경보를 **Pod**로 역추적.
+
+<!-- more -->
+### 실습 과제
 
 허용 문서: falco.org/docs(rules, supported fields).
 
@@ -199,7 +237,7 @@ journalctl -u 'falco*' --since "1 min ago"
 
 내일은 침해를 단계별로 추적하고 컨테이너를 잠근다.
 
-## 📖 용어
+### 📖 용어
 
 - **런타임 보안** : 워크로드가 실행되는 동안 의심스러운 행위를 탐지하는 것.
 - **시스템 콜** : 프로그램이 파일 열기처럼 커널에 요청하는 호출.
@@ -207,6 +245,7 @@ journalctl -u 'falco*' --since "1 min ago"
 - **macro** : 이름을 붙여 재사용하는 Falco 조건 조각.
 - **priority** : 규칙 경보에 붙는 심각도.
 - **override** : 내 항목이 기존 정의에 덧붙이는지 대체하는지 지정하는 키.
+<!-- /more -->
 
 ## 📝 연습 문제
 

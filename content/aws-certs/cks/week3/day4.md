@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 정적 분석과 스캔 (KubeSec, KubeLinter, Trivy)
 
-## 📌 핵심 정리
+오늘은 배포 전에 매니페스트와 이미지를 도구로 검사하고, 지적 사항을 고치는 법을 본다.
 
-- **정적 분석**은 매니페스트와 Dockerfile을 실행하지 않고 읽는다. **취약점 스캔**은 설치된 패키지를 CVE 데이터와 비교한다.
-- **KubeSec**은 매니페스트에 점수를 매기고 심각 항목과 권고를 보여준다. **KubeLinter**는 이름 있는 검사로 매니페스트와 차트를 점검한다.
-- **Trivy**는 이미지, 파일 시스템, SBOM, 설정 파일을 스캔한다.
-- 도구는 보고만 한다. 시험 과제는 보통 **지적 사항을 고치고** 다시 실행하는 것이다.
-
-## 작업별 도구
+## 1. 작업별 도구
 
 | 목표 | 도구와 명령 |
 |---|---|
@@ -17,9 +13,11 @@
 | 파일의 잘못된 설정 찾기 | `trivy config DIR` |
 | SBOM 점검 | `trivy sbom FILE` |
 
-![KubeSec, KubeLinter, Trivy의 대상과 고친 뒤 재실행하는 흐름](/diagrams/cks-w3-scan-tools.svg)
+```demo
+scan-tool-cks
+```
 
-## KubeSec
+## 2. KubeSec
 
 ```bash
 kubesec scan pod.yaml
@@ -33,7 +31,15 @@ docker run -i kubesec/kubesec:v2 scan /dev/stdin < pod.yaml
 - `scoring.critical`: 특권 컨테이너처럼 점수를 깎는 설정.
 - `scoring.advise`: 점수를 올릴 강화 설정. 각 항목에 `selector`와 `reason`이 있다.
 
-## KubeLinter
+```check
+q: KubeSec score가 음수라면?
++ 심각한 문제가 있다
+- -완벽하다
+- -검사 실패
+why: 점수는 높을수록 좋습니다.
+```
+
+## 3. KubeLinter
 
 ```bash
 kube-linter lint deployment.yaml
@@ -52,7 +58,7 @@ checks:
 
 객체에 `ignore-check.kube-linter.io/CHECK-NAME` 애너테이션을 달고 값에 이유를 적으면 해당 검사만 제외한다. 시험에서는 과제가 따로 말하지 않는 한 검사를 끄지 말고 매니페스트를 고친다.
 
-## Trivy
+## 4. Trivy
 
 ```bash
 # 심각도 필터 이미지 스캔
@@ -81,7 +87,7 @@ done
 
 Pod에 `initContainers`가 있으면 함께 확인한다.
 
-## 눈으로 매니페스트 읽기
+## 5. 눈으로 매니페스트 읽기
 
 도구가 도와주지만 지적 사항 대부분은 몇 개 필드로 모인다.
 
@@ -122,7 +128,11 @@ spec:
         limits: {cpu: 200m, memory: 128Mi}
 ```
 
-## Dockerfile 정적 검토
+```demo
+harden-fields-cks
+```
+
+## 6. Dockerfile 정적 검토
 
 | 지적 사항 | 수정 |
 |---|---|
@@ -136,7 +146,23 @@ spec:
 
 매니페스트도 같다. `runAsUser: 0`과 `privileged: true` 두 필드를 고치라는 과제라면 그 둘만 편집하고 워크로드의 나머지는 그대로 둔다.
 
-## 실습 과제
+```check
+q: "문제 두 가지를 고쳐라"라는 과제에서는?
+- -파일 전체를 다시 쓴다
++ 지적된 줄만 고친다
+- -검사를 끈다
+why: 요구한 것만 바꿉니다.
+```
+
+## 정리와 직접 해보기
+
+- **정적 분석**은 매니페스트와 Dockerfile을 실행하지 않고 읽는다. **취약점 스캔**은 설치된 패키지를 CVE 데이터와 비교한다.
+- **KubeSec**은 매니페스트에 점수를 매기고 심각 항목과 권고를 보여준다. **KubeLinter**는 이름 있는 검사로 매니페스트와 차트를 점검한다.
+- **Trivy**는 이미지, 파일 시스템, SBOM, 설정 파일을 스캔한다.
+- 도구는 보고만 한다. 시험 과제는 보통 **지적 사항을 고치고** 다시 실행하는 것이다.
+
+<!-- more -->
+### 실습 과제
 
 KubeSec, KubeLinter, Trivy 문서는 CKS 허용 목록에 없으므로 `--help`를 연습한다: `kubesec scan --help`, `kube-linter lint --help`, `trivy image --help`. 필드는 kubernetes.io/docs(Configure a Security Context)를 본다.
 
@@ -193,7 +219,7 @@ grep -E '^(FROM|USER)' /opt/course/4/Dockerfile
 
 내일은 3주차 전체를 복습한다.
 
-## 📖 용어
+### 📖 용어
 
 - **정적 분석** : 아무것도 실행하지 않고 파일에서 문제를 찾는 검사.
 - **CVE** : 알려진 취약점에 붙는 공개 식별자.
@@ -201,6 +227,7 @@ grep -E '^(FROM|USER)' /opt/course/4/Dockerfile
 - **린터** : 정해진 규칙이나 모범 사례를 어긴 구성을 알려주는 도구.
 - **잘못된 설정** : 문법상 유효하지만 안전하지 않은 설정. 특권 컨테이너가 대표적이다.
 - **capability** : 리눅스 root 권한을 쪼갠 조각. 하나씩 주거나 뺄 수 있다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

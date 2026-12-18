@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - AppArmor와 seccomp
 
-## 📌 핵심 정리
+오늘은 컨테이너가 할 수 있는 일을 커널에서 막는 AppArmor와 seccomp를 본다.
 
-- AppArmor는 프로그램이 접근할 수 있는 대상(파일, capability, 네트워크)을, seccomp는 호출할 수 있는 시스템 콜을 제한한다.
-- `securityContext.appArmorProfile`과 `securityContext.seccompProfile`로 설정하며 유형은 `RuntimeDefault`, `Localhost`, `Unconfined`다.
-- `Localhost` 프로파일은 노드에 미리 있어야 한다. AppArmor는 커널에 로드돼 있어야 하고, seccomp는 `/var/lib/kubelet/seccomp` 아래 파일이어야 한다.
-- 프로파일이 없으면 컨테이너가 시작하지 못하므로 `kubectl describe pod`부터 확인한다.
-
-## 서로 다른 두 층
+## 1. 서로 다른 두 층
 
 | | AppArmor | seccomp |
 |---|---|---|
@@ -16,9 +12,19 @@
 | Localhost 지정값 | 프로파일 **이름** | 파일의 **상대 경로** |
 | 컨테이너 안 확인 | `/proc/1/attr/current` | `/proc/1/status`의 `Seccomp:` 줄 |
 
-![AppArmor와 seccomp의 통제 대상, 위치, 지정값 비교](/diagrams/cks-w2-apparmor-seccomp.svg)
+```demo
+two-layers-cks
+```
 
-## AppArmor
+```check
+q: seccomp의 localhostProfile에 적는 값은?
+- -프로파일 이름
++ seccomp 디렉터리 기준 상대 경로
+- -절대 경로
+why: AppArmor는 이름을 씁니다.
+```
+
+## 2. AppArmor
 
 `appArmorProfile` 필드는 Kubernetes 1.31부터 안정 버전이다. 예전 `container.apparmor.security.beta.kubernetes.io/...` 애너테이션은 폐기 예정이다.
 
@@ -60,7 +66,19 @@ spec:
 - 컨테이너 수준 설정이 Pod 수준보다 우선한다.
 - `apparmor_parser -R`은 프로파일을 제거하고 `-r`은 교체한다.
 
-## seccomp
+```demo
+apparmor-load-cks
+```
+
+```check
+q: Localhost AppArmor에 적는 이름은?
++ profile 키워드 뒤의 이름
+- -파일 이름
+- -Pod 이름
+why: 파일 이름과 다를 수 있습니다.
+```
+
+## 3. seccomp
 
 - 프로파일을 지정하지 않으면 kubelet에 `seccompDefault: true`가 없는 한 `Unconfined`로 실행된다.
 - `RuntimeDefault`는 컨테이너 런타임의 필터를 적용하며 대부분의 워크로드에 맞는다.
@@ -106,7 +124,11 @@ spec:
 
 노드 전체의 기본값을 `RuntimeDefault`로 하려면 kubelet 설정에 `seccompDefault: true`를 넣고 kubelet을 재시작한다.
 
-## 장애 점검 순서
+```demo
+seccomp-action-cks
+```
+
+## 4. 장애 점검 순서
 
 1. `kubectl describe pod NAME`의 Events를 읽는다.
 2. 어느 노드에 스케줄됐는가. 그 노드에 프로파일이 있는가.
@@ -116,7 +138,15 @@ spec:
 
 > ⚠️ **함정**: privileged 컨테이너는 seccomp로 제한되지 않는다. `privileged: true`부터 제거한다.
 
-## 프로파일을 단계적으로 만들기
+```check
+q: privileged 컨테이너의 seccomp 제한은?
++ 적용되지 않는다
+- -두 배로 적용된다
+- -RuntimeDefault로 고정
+why: privileged: true부터 제거합니다.
+```
+
+## 5. 프로파일을 단계적으로 만들기
 
 프로그램에 필요한 호출이나 파일을 미리 다 알기는 어려우므로 막기 전에 관찰한다.
 
@@ -138,7 +168,15 @@ sudo journalctl -k | grep -iE 'apparmor|seccomp|type=1326'
 | 명령이 `Permission denied`로 실패 | AppArmor 규칙이나 파일 권한 |
 | 명령이 `Operation not permitted`로 실패 | seccomp나 제거한 capability |
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- AppArmor는 프로그램이 접근할 수 있는 대상(파일, capability, 네트워크)을, seccomp는 호출할 수 있는 시스템 콜을 제한한다.
+- `securityContext.appArmorProfile`과 `securityContext.seccompProfile`로 설정하며 유형은 `RuntimeDefault`, `Localhost`, `Unconfined`다.
+- `Localhost` 프로파일은 노드에 미리 있어야 한다. AppArmor는 커널에 로드돼 있어야 하고, seccomp는 `/var/lib/kubelet/seccomp` 아래 파일이어야 한다.
+- 프로파일이 없으면 컨테이너가 시작하지 못하므로 `kubectl describe pod`부터 확인한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 튜토리얼 "Restrict a Container's Access to Resources with AppArmor", "Restrict a Container's Syscalls with seccomp".
 
@@ -210,7 +248,7 @@ ssh NODE 'sudo ls /var/lib/kubelet/seccomp/profiles'
 
 내일은 Pod Security Standards와 securityContext를 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **AppArmor** : 프로파일로 프로그램을 가두는 Linux 보안 모듈.
 - **seccomp** : 시스템 콜을 걸러내는 커널 기능.
@@ -220,6 +258,7 @@ ssh NODE 'sudo ls /var/lib/kubelet/seccomp/profiles'
 - **Unconfined** : 해당 제한 없이 실행하는 상태.
 - **apparmor_parser** : 프로파일을 커널에 로드하는 도구.
 - **seccompDefault** : 프로파일 없는 Pod에 `RuntimeDefault`를 적용하는 kubelet 설정.
+<!-- /more -->
 
 ## 📝 연습 문제
 

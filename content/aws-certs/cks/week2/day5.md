@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 2주차 복습: 시스템과 마이크로서비스 강화
 
-## 📌 핵심 정리
+2주차를 되짚는다. 노드, 커널, admission, 데이터, 격리의 다섯 층을 과제의 위험에 짝짓는다.
 
-- 노드부터 줄인다: 쓰지 않는 서비스, 패키지, 모듈, 계정, 포트.
-- AppArmor와 seccomp는 프로세스를 가둔다. `Localhost` 프로파일은 노드에 있어야 한다.
-- Pod Security Admission은 네임스페이스마다 표준을 적용하며 `restricted`는 securityContext 필드를 명시해야 한다.
-- Secret은 저장 시 암호화하고 기존 것을 다시 쓴 뒤 etcd에서 증명한다.
-- 워크로드를 똑같이 신뢰할 수 없으면 RuntimeClass와 겹겹의 통제를 쓴다.
-
-## 복습 지도
+## 1. 복습 지도
 
 | 주제 | 설정 위치 | 검증 |
 |---|---|---|
@@ -21,9 +16,7 @@
 | Secret 암호화 | `EncryptionConfiguration` | `etcdctl get`에 `k8s:enc:` |
 | 샌드박스 | RuntimeClass `handler` | `runtimeClassName`, `dmesg` |
 
-## 방어의 층
-
-![노드부터 격리까지 다섯 방어 계층](/diagrams/cks-w2-defense-layers.svg)
+## 2. 방어의 층
 
 1. **노드**: 서비스, 사용자, 포트를 줄인다.
 2. **커널**: AppArmor, seccomp, capability 제거.
@@ -33,7 +26,19 @@
 
 한 층만으로는 완전하지 않다. 시험 과제는 보통 한 층을 겨냥하므로 그것만 바꾸고 다른 것이 깨지지 않았는지 확인한다.
 
-## 빠른 틀
+```demo
+defense-layers-cks
+```
+
+```check
+q: 한 층만 강화하면?
+- -완전하다
++ 완전하지 않다
+- -다른 층이 꺼진다
+why: 시험 과제는 한 층을 겨냥하지만 방어는 겹쳐야 합니다.
+```
+
+## 3. 빠른 틀
 
 ```bash
 kubectl label ns NS pod-security.kubernetes.io/enforce=restricted
@@ -44,7 +49,7 @@ kubectl explain runtimeclass
 
 시험 중 필드 이름을 떠올리는 가장 빠른 방법은 `kubectl explain`이다.
 
-## 흔한 실수
+## 4. 흔한 실수
 
 | 실수 | 올바른 형태 |
 |---|---|
@@ -55,7 +60,7 @@ kubectl explain runtimeclass
 | 암호화 파일을 static Pod에 마운트하지 않음 | `volumes`와 `volumeMounts` 추가 |
 | SSH 허용 전에 방화벽 활성화 | SSH부터 허용 |
 
-## 어떤 위험에 어떤 통제인가
+## 5. 어떤 위험에 어떤 통제인가
 
 | 과제의 위험 | 먼저 꺼낼 통제 |
 |---|---|
@@ -70,7 +75,28 @@ kubectl explain runtimeclass
 - Deployment를 수정한 뒤에는 `rollout status`를 기다린다. 멈춘 롤아웃은 강화되지 않은 옛 Pod를 계속 실행한다.
 - 노드 과제는 바꾸기 전에 `hostname`으로 올바른 호스트인지 확인한다.
 
-## 종합 실습 과제
+```demo
+risk-control-cks
+```
+
+```check
+q: Deployment를 고친 뒤 확인할 것은?
++ rollout status
+- -kubectl version
+- -etcd 백업
+why: 멈춘 롤아웃은 옛 Pod를 계속 돌립니다.
+```
+
+## 정리와 직접 해보기
+
+- 노드부터 줄인다: 쓰지 않는 서비스, 패키지, 모듈, 계정, 포트.
+- AppArmor와 seccomp는 프로세스를 가둔다. `Localhost` 프로파일은 노드에 있어야 한다.
+- Pod Security Admission은 네임스페이스마다 표준을 적용하며 `restricted`는 securityContext 필드를 명시해야 한다.
+- Secret은 저장 시 암호화하고 기존 것을 다시 쓴 뒤 etcd에서 증명한다.
+- 워크로드를 똑같이 신뢰할 수 없으면 RuntimeClass와 겹겹의 통제를 쓴다.
+
+<!-- more -->
+### 종합 실습 과제
 
 ### 과제 1. restricted를 통과하는 Pod
 
@@ -133,7 +159,7 @@ kubectl rollout status deployment untrusted
 
 다음 주는 네트워크 암호화와 소프트웨어 공급망을 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **심층 방어** : 서로 독립된 여러 겹의 보호.
 - **가두기(confinement)** : 프로세스가 접근하고 호출할 수 있는 범위를 제한하는 것.
@@ -142,6 +168,7 @@ kubectl rollout status deployment untrusted
 - **키 교체** : 정해진 순서로 암호화 키를 바꾸는 작업.
 - **샌드박스 런타임** : 컨테이너 주위에 경계를 더하는 런타임.
 - **공격 표면** : 공격자가 이용할 수 있는 모든 지점.
+<!-- /more -->
 
 ## 📝 연습 문제
 

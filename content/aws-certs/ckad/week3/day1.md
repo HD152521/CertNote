@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - ConfigMap과 Secret
 
-## 📌 핵심 정리
+오늘은 설정과 비밀값을 만드는 법, 그리고 Pod가 그것을 환경 변수와 파일로 받는 방식을 본다.
 
-- ConfigMap은 비밀이 아닌 설정을, Secret은 민감한 값을 담는다. 둘 다 네임스페이스 리소스이고 1 MiB 제한이 있다.
-- 사용 방법은 세 가지다: 개별 `env`, 전체 키를 가져오는 `envFrom`, 볼륨 마운트.
-- 환경 변수는 컨테이너 시작 시점에 고정된다. 마운트한 파일은 지연 후 갱신되지만 `subPath` 마운트는 갱신되지 않는다.
-- Secret의 `data`는 base64 인코딩일 뿐 암호화가 아니다. `stringData`에는 평문을 쓸 수 있다.
-- 객체는 명령형으로 만들고 Pod YAML은 `--dry-run=client -o yaml`로 뽑는다.
-
-## ConfigMap 만들기
+## 1. ConfigMap 만들기
 
 | 원본 | 플래그 | 생기는 키 |
 |---|---|---|
@@ -25,7 +20,19 @@ kubectl get cm app-cfg -o yaml
 
 - `--from-file`과 `--from-env-file`은 비슷해 보이지만 결과 객체가 전혀 다르다. 지문이 "파일을 담은 키"인지 "파일 안의 변수들"인지 확인한다.
 
-## Secret 만들기
+```demo
+cm-source-ckad
+```
+
+```check
+q: 파일 안의 변수들이 각각 키가 되어야 할 때는?
+- -from-file
++ from-env-file
+- -from-literal
+why: from-file은 파일 전체를 키 하나에 담습니다.
+```
+
+## 2. Secret 만들기
 
 | 종류 | 명령 | 타입과 키 |
 |---|---|---|
@@ -49,7 +56,15 @@ stringData:          # 평문으로 쓰면 data에 base64로 저장된다
 - 레지스트리 Secret은 환경 변수가 아니라 `spec.imagePullSecrets`로 사용한다.
 - Secret은 기본적으로 etcd에 암호화 없이 저장된다. 저장 시 암호화와 RBAC가 보호 수단이다.
 
-## Pod에서 사용하기
+```check
+q: data를 직접 쓸 때 echo에 -n을 붙이는 이유는?
+- -대문자로 바꾸려고
++ 개행이 값에 들어가지 않게
+- -암호화하려고
+why: base64는 인코딩일 뿐이고 개행도 값이 됩니다.
+```
+
+## 3. Pod에서 사용하기
 
 ```yaml
 apiVersion: v1
@@ -96,9 +111,11 @@ spec:
 
 - ConfigMap 볼륨은 `configMap.name`, Secret 볼륨은 `secret.secretName`을 쓴다.
 
-![개별 env, envFrom, 볼륨 마운트의 세 방법이 있고 변경 반영 여부가 다르다.](/diagrams/ckad-w3-config-consumption.svg)
+```demo
+config-mount-ckad
+```
 
-## 갱신, 불변 설정, 누락 참조
+## 4. 갱신, 불변 설정, 누락 참조
 
 - ConfigMap을 바꿔도 Pod는 재시작되지 않는다. 환경 변수라면 `kubectl rollout restart deploy/NAME`을 실행한다.
 - `immutable: true`는 데이터 변경을 막는다. 바꾸려면 삭제 후 다시 만든다.
@@ -109,7 +126,11 @@ spec:
 | `CreateContainerConfigError` | env가 없는 객체나 키를 참조 | `kubectl describe pod` 이벤트 |
 | `ContainerCreating`에 멈춤 | 볼륨이 없는 객체를 참조 | `FailedMount` 이벤트 |
 
-## 만든 객체 확인하고 고치기
+```demo
+missing-ref-ckad
+```
+
+## 5. 만든 객체 확인하고 고치기
 
 | 작업 | 명령 |
 |---|---|
@@ -134,7 +155,16 @@ volumes:
 - `items`에 없는 키를 적으면 원본이 `optional`이 아닌 한 Pod가 시작되지 않는다.
 - ConfigMap과 Secret은 다른 네임스페이스에서 참조할 수 없다. Pod의 네임스페이스에 복사한다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- ConfigMap은 비밀이 아닌 설정을, Secret은 민감한 값을 담는다. 둘 다 네임스페이스 리소스이고 1 MiB 제한이 있다.
+- 사용 방법은 세 가지다: 개별 `env`, 전체 키를 가져오는 `envFrom`, 볼륨 마운트.
+- 환경 변수는 컨테이너 시작 시점에 고정된다. 마운트한 파일은 지연 후 갱신되지만 `subPath` 마운트는 갱신되지 않는다.
+- Secret의 `data`는 base64 인코딩일 뿐 암호화가 아니다. `stringData`에는 평문을 쓸 수 있다.
+- 객체는 명령형으로 만들고 Pod YAML은 `--dry-run=client -o yaml`로 뽑는다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/
 
@@ -215,7 +245,7 @@ kubectl -n shop rollout status deployment/api
 kubectl -n shop set env deployment/api --list
 ```
 
-## 📖 용어
+### 📖 용어
 
 - **ConfigMap** : 비밀이 아닌 키-값 설정을 담는 네임스페이스 객체.
 - **Secret** : 비밀번호, 토큰, 키 같은 민감한 값을 담는 네임스페이스 객체.
@@ -225,6 +255,7 @@ kubectl -n shop set env deployment/api --list
 - **프로젝션 파일** : 마운트한 ConfigMap이나 Secret 키가 컨테이너에 파일로 나타난 것.
 - **immutable** : 객체 데이터의 추가 변경을 금지하는 설정.
 - **imagePullSecrets** : 레지스트리 인증 정보를 지정하는 Pod 필드.
+<!-- /more -->
 
 ## 📝 연습 문제
 

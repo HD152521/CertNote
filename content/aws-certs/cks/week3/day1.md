@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Cilium과 Istio를 이용한 Pod 간 암호화
 
-## 📌 핵심 정리
+오늘은 Pod 사이의 평문 트래픽을 Cilium과 Istio로 암호화하는 방법과, 켜졌는지 증명하는 법을 본다.
 
-- NetworkPolicy는 **누가 통신할 수 있는지**만 정한다. 암호화는 하지 않으므로 별도 계층이 필요하다.
-- Cilium은 **WireGuard** 또는 **IPsec** 기반의 투명 암호화를 제공하며, 애플리케이션 변경 없이 Cilium 설정으로 켠다.
-- Istio는 **mTLS(상호 TLS)**로 암호화하고, `STRICT` 모드의 `PeerAuthentication`은 평문을 거부한다.
-- 암호화는 항상 **증명**한다: 에이전트 상태 확인, 패킷 캡처, 또는 실패해야 하는 평문 요청 보내기.
-
-## 클러스터 내부 암호화가 필요한 이유
+## 1. 클러스터 내부 암호화가 필요한 이유
 
 - 애플리케이션이 직접 TLS를 쓰지 않으면 Pod 트래픽은 기본적으로 평문으로 노드 네트워크를 지난다.
 - 노드나 노드 사이 회선에서 패킷을 캡처할 수 있는 사람은 내용을 읽을 수 있다.
@@ -20,9 +16,19 @@
 | Istio ambient mTLS | 노드마다 있는 `ztunnel` | 없음, 사이드카 없음 | 워크로드별 인증서 |
 | 애플리케이션 TLS | 앱 내부 | 필요 | 앱이 구현한 만큼 |
 
-## Cilium 투명 암호화
+```demo
+encrypt-where-cks
+```
 
-![Cilium이 암호화하는 노드 사이 구간과 Istio 사이드카 mTLS가 암호화하는 프록시 사이 구간 비교](/diagrams/cks-w3-cilium-vs-istio-encryption.svg)
+```check
+q: 앱을 고치지 않고 노드 수준에서 암호화하는 것은?
++ Cilium WireGuard
+- -애플리케이션 TLS
+- -ConfigMap
+why: 리눅스 커널에서 동작합니다.
+```
+
+## 2. Cilium 투명 암호화
 
 ### WireGuard
 
@@ -96,7 +102,19 @@ spec:
 
 Helm 값 `authentication.enabled=true`, `authentication.mutual.spire.enabled=true`가 필요하다(내장 SPIRE를 쓰면 `authentication.mutual.spire.install.enabled=true`도 설정).
 
-## Istio 상호 TLS
+```demo
+wireguard-cks
+```
+
+```check
+q: IPsec을 켜는 올바른 순서는?
+- -켠 뒤 Secret 생성
++ 키 Secret을 먼저 만들고 켠다
+- -순서는 상관없다
+why: 순서가 바뀌면 에이전트가 키를 못 읽습니다.
+```
+
+## 3. Istio 상호 TLS
 
 ### 메시에 참여시키기
 
@@ -120,8 +138,6 @@ Helm 값 `authentication.enabled=true`, `authentication.mutual.spire.enabled=tru
 - 네임스페이스 전체: 해당 네임스페이스에 셀렉터 없이 생성.
 - 워크로드: `spec.selector` 지정. 가장 좁게 일치하는 정책이 우선한다.
 
-![평문 요청이 PERMISSIVE에서는 허용되고 STRICT에서는 끊기는 분기](/diagrams/cks-w3-peer-auth-mode.svg)
-
 ```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
@@ -141,7 +157,27 @@ spec:
 - ambient 모드에서는 `istioctl ztunnel-config workloads`의 프로토콜 열에 메시 워크로드가 `HBONE`으로 표시된다.
 - 컨테이너 하나짜리 앱에 사이드카가 붙으면 `kubectl get pod -n payments`에서 `2/2`로 보인다.
 
-## 실습 과제
+```demo
+mtls-mode-cks
+```
+
+```check
+q: STRICT가 걸렸는지 확인하는 방법은?
++ 메시 밖 Pod에서 curl한다
+- -Pod를 삭제한다
+- -DNS를 조회한다
+why: 연결이 끊기면 강제되고 있습니다.
+```
+
+## 정리와 직접 해보기
+
+- NetworkPolicy는 **누가 통신할 수 있는지**만 정한다. 암호화는 하지 않으므로 별도 계층이 필요하다.
+- Cilium은 **WireGuard** 또는 **IPsec** 기반의 투명 암호화를 제공하며, 애플리케이션 변경 없이 Cilium 설정으로 켠다.
+- Istio는 **mTLS(상호 TLS)**로 암호화하고, `STRICT` 모드의 `PeerAuthentication`은 평문을 거부한다.
+- 암호화는 항상 **증명**한다: 에이전트 상태 확인, 패킷 캡처, 또는 실패해야 하는 평문 요청 보내기.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 참고할 수 있는 문서: docs.cilium.io, istio.io/latest/docs.
 
@@ -208,7 +244,7 @@ kubectl -n shop exec deploy/web -- curl -sS -m 5 http://api:8080
 
 내일은 컨테이너 안에 들어가는 것 자체를 줄인다. 최소 베이스 이미지와 SBOM을 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **투명 암호화** : 네트워크 계층이 알아서 암호화해 애플리케이션을 고칠 필요가 없는 방식.
 - **WireGuard** : 리눅스 커널에 내장된 간결한 VPN 프로토콜. Cilium이 키를 대신 관리한다.
@@ -217,6 +253,7 @@ kubectl -n shop exec deploy/web -- curl -sS -m 5 http://api:8080
 - **PeerAuthentication** : 워크로드가 평문·mTLS 중 무엇을 받을지 정하는 Istio 리소스.
 - **ztunnel** : Istio ambient 모드에서 노드마다 떠서 트래픽을 mTLS로 실어 나르는 프록시.
 - **SPIFFE/SPIRE** : 워크로드에 검증 가능한 신원을 부여하는 표준과 그 구현체.
+<!-- /more -->
 
 ## 📝 연습 문제
 

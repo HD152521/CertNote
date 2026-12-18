@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 클러스터 제한용 NetworkPolicy와 노드 메타데이터 보호
 
-## 📌 핵심 정리
+오늘은 NetworkPolicy가 격리를 만드는 방식을 보고, 노드 메타데이터 주소를 막는 법을 익힌다.
 
-- 기본 상태에서는 모든 Pod가 서로 통신한다. NetworkPolicy는 선택한 Pod만, `policyTypes`에 적은 방향만 격리한다.
-- 정책은 허용 목록이고 서로 더해진다. 거부 규칙이 없으므로 기본 거부를 먼저 깔고 예외를 추가한다.
-- 같은 `from`/`to` 항목 안의 조건은 AND, 대시로 나뉜 항목끼리는 OR다.
-- 클라우드 메타데이터 주소 `169.254.169.254`는 egress `ipBlock`과 `except`로 막는다.
-- CNI 플러그인이 적용하지 않으면 정책은 아무 효과가 없으므로 실제 연결로 확인한다.
-
-## CKS의 출발점
+## 1. CKS의 출발점
 
 CKS는 실제 클러스터에서 15~20개 과제를 2시간 동안 푸는 실기 시험이다(Kubernetes v1.37). 합격선은 67%이고 CKA에 먼저 합격해야 응시할 수 있다. 첫 영역인 Cluster Setup(15%)은 네트워크 접근 제한, 설정 벤치마크, Ingress TLS, 노드 메타데이터 보호, 바이너리 검증을 다룬다.
 
@@ -21,7 +16,7 @@ CKS는 실제 클러스터에서 15~20개 과제를 2시간 동안 푸는 실기
 | Cluster Hardening | 15% |
 | System Hardening | 10% |
 
-## NetworkPolicy 격리가 동작하는 방식
+## 2. NetworkPolicy 격리가 동작하는 방식
 
 - 어떤 정책도 특정 방향에 대해 선택하지 않은 Pod는 그 방향에서 **비격리** 상태다.
 - `Ingress` 격리와 `Egress` 격리는 별개다. 수신만 선택하면 송신은 그대로 열려 있다.
@@ -30,8 +25,6 @@ CKS는 실제 클러스터에서 15~20개 과제를 2시간 동안 푸는 실기
 - NetworkPolicy는 네임스페이스 단위 객체다. 기본 API에는 클러스터 전체용 NetworkPolicy가 없으므로 "클러스터 수준 제한"은 네임스페이스마다 기준 정책을 적용하는 것이다.
 - Pod와 그 Pod가 실행 중인 노드 사이의 트래픽은 항상 허용된다.
 
-![출발지 egress와 목적지 ingress가 모두 허용해야 연결이 성립하는 흐름](/diagrams/cks-w1-netpol-both-ends.svg)
-
 | 필드 | 역할 |
 |---|---|
 | `spec.podSelector` | 정책이 보호할 Pod |
@@ -39,7 +32,19 @@ CKS는 실제 클러스터에서 15~20개 과제를 2시간 동안 푸는 실기
 | `ingress[].from` / `egress[].to` | 상대: `podSelector`, `namespaceSelector`, `ipBlock` |
 | `ports[]` | `protocol`, `port`, 선택 항목 `endPort` |
 
-## 기본 거부부터
+```demo
+isolation-cks
+```
+
+```check
+q: A의 egress는 허용, B의 ingress는 거부면?
+- -연결된다
++ 연결되지 않는다
+- -DNS만 연결된다
+why: 양쪽이 모두 허용해야 합니다.
+```
+
+## 3. 기본 거부부터
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -81,7 +86,19 @@ spec:
 
 `kubernetes.io/metadata.name` 레이블은 모든 네임스페이스에 자동으로 붙는다. 직접 레이블을 달지 않고도 이름으로 네임스페이스를 고를 수 있다.
 
-## AND와 OR
+```demo
+default-deny-cks
+```
+
+```check
+q: egress를 거부한 뒤 DNS를 열려면?
+- -UDP 53만
++ UDP와 TCP 53 모두
+- -TCP 443
+why: DNS는 두 프로토콜을 모두 씁니다.
+```
+
+## 4. AND와 OR
 
 ```yaml
 # AND: team=a 네임스페이스 안에 있으면서 role=client 인 Pod
@@ -109,7 +126,11 @@ ingress:
 
 > ⚠️ **함정**: 대시 하나가 늘면 좁은 규칙이 넓은 규칙으로 바뀐다. `kubectl describe netpol`로 해석된 상대를 확인한다.
 
-## 노드 메타데이터 보호
+```demo
+and-or-cks
+```
+
+## 5. 노드 메타데이터 보호
 
 - 클라우드 인스턴스는 보통 `169.254.169.254`에서 메타데이터 서비스를 제공한다. 노드 자격 증명이 나올 수 있어, 침해된 Pod가 클라우드 API에 접근하는 통로가 될 수 있다.
 - Kubernetes는 기본으로 이 주소를 막지 않는다.
@@ -137,7 +158,28 @@ spec:
 - 이 정책은 나머지 송신을 전부 연다. 송신을 좁게 관리해야 하는 네임스페이스에는 넣지 않고, 그 주소를 허용하지 않는 것으로 충분하다.
 - 메타데이터가 정말 필요한 Pod에는 레이블을 달고 별도의 좁은 허용 정책을 둔 뒤 넓은 정책 대상에서 뺀다.
 
-## 실습 과제
+```demo
+metadata-block-cks
+```
+
+```check
+q: NetworkPolicy로 메타데이터 주소만 막는 방법은?
+- -deny 규칙을 쓴다
++ ipBlock.except를 쓴다
+- -port를 0으로 둔다
+why: 정책에는 허용 규칙만 있습니다.
+```
+
+## 정리와 직접 해보기
+
+- 기본 상태에서는 모든 Pod가 서로 통신한다. NetworkPolicy는 선택한 Pod만, `policyTypes`에 적은 방향만 격리한다.
+- 정책은 허용 목록이고 서로 더해진다. 거부 규칙이 없으므로 기본 거부를 먼저 깔고 예외를 추가한다.
+- 같은 `from`/`to` 항목 안의 조건은 AND, 대시로 나뉜 항목끼리는 OR다.
+- 클라우드 메타데이터 주소 `169.254.169.254`는 egress `ipBlock`과 `except`로 막는다.
+- CNI 플러그인이 적용하지 않으면 정책은 아무 효과가 없으므로 실제 연결로 확인한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Network Policies"(Concepts, Services, Load Balancing, and Networking).
 
@@ -215,7 +257,7 @@ kubectl -n prod run m --rm -it --restart=Never --image=busybox:1.36 -- wget -T 3
 
 내일은 CIS 벤치마크, Ingress TLS, 바이너리 검증을 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **NetworkPolicy** : 선택한 Pod로 들어오고 나가는 특정 트래픽을 허용하는 네임스페이스 객체.
 - **격리(isolation)** : 정책이 허용한 트래픽만 통하는 Pod의 상태.
@@ -225,6 +267,7 @@ kubectl -n prod run m --rm -it --restart=Never --image=busybox:1.36 -- wget -T 3
 - **메타데이터 서비스** : 인스턴스 정보와 자격 증명을 주는 클라우드의 노드 로컬 엔드포인트.
 - **CNI 플러그인** : 정책을 실제로 적용하는 네트워크 구성 요소.
 - **Egress** : Pod에서 밖으로 나가는 트래픽.
+<!-- /more -->
 
 ## 📝 연습 문제
 

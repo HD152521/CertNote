@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - Ingress
 
-## 📌 핵심 정리
+오늘은 HTTP 요청을 호스트와 경로로 나눠 Service에 보내는 Ingress를 본다.
 
-- Ingress는 외부의 HTTP·HTTPS를 호스트와 경로에 따라 Service로 보낸다.
-- Ingress 객체는 Ingress 컨트롤러가 없으면 아무 동작도 하지 않는다.
-- `ingressClassName`이 컨트롤러를 고른다. 모든 경로에 `pathType`이 필수다.
-- TLS에는 Ingress와 같은 네임스페이스의 `kubernetes.io/tls` Secret이 필요하다.
-- Ingress API는 GA 상태로 동결되었고, 프로젝트는 신규 작업에 Gateway API를 권장한다.
-
-## 구성 요소
+## 1. 구성 요소
 
 | 구성 | 역할 |
 |---|---|
@@ -21,7 +16,19 @@
 - 시험 클러스터에는 컨트롤러가 준비되어 있다. 클래스는 `kubectl get ingressclass`로 확인한다.
 - 기본 클래스는 `ingressclass.kubernetes.io/is-default-class: "true"` annotation으로 표시한다.
 
-## 생성
+```demo
+ingress-path-ckad
+```
+
+```check
+q: Ingress 객체만 만들고 컨트롤러가 없으면?
++ 트래픽이 처리되지 않는다
+- -API 서버가 처리한다
+- -kube-proxy가 처리한다
+why: 실제 트래픽은 컨트롤러가 처리합니다.
+```
+
+## 2. 생성
 
 ```bash
 kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80"
@@ -57,9 +64,7 @@ spec:
               number: 8080
 ```
 
-![shop.example.com 으로 온 요청을 경로에 따라 api 또는 web Service 로 보낸다.](/diagrams/ckad-w4-ingress-routing.svg)
-
-## 경로 타입
+## 3. 경로 타입
 
 | pathType | 일치 방식 |
 |---|---|
@@ -71,7 +76,19 @@ spec:
 - `defaultBackend`는 어떤 규칙에도 맞지 않는 요청을 받는다.
 - rewrite 같은 컨트롤러 고유 동작은 annotation으로 설정하며 컨트롤러마다 다르다.
 
-## TLS
+```demo
+path-type-ckad
+```
+
+```check
+q: 길이가 같은 Exact와 Prefix가 모두 맞으면?
++ Exact
+- -Prefix
+- -먼저 적은 것
+why: 긴 경로가 우선, 같으면 Exact입니다.
+```
+
+## 4. TLS
 
 ```bash
 kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
@@ -80,7 +97,7 @@ kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
 - Ingress는 443 포트에서 TLS를 종료한다. 컨트롤러를 따로 설정하지 않으면 백엔드 구간은 평문이다.
 - `tls`의 호스트는 `rules`의 호스트와 일치해야 한다.
 
-## 문제 해결 순서
+## 5. 문제 해결 순서
 
 1. `kubectl get ingress` — 클래스와 주소가 있는가
 2. `kubectl describe ingress` — 백엔드와 이벤트
@@ -94,7 +111,11 @@ kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
 | 502 또는 503 | Service에 ready 엔드포인트가 없거나 포트 오류 |
 | 주소 없음 | 클래스 오류·누락, 컨트롤러 부재 |
 
-## 여러 호스트와 기본 백엔드
+```demo
+ingress-code-ckad
+```
+
+## 6. 여러 호스트와 기본 백엔드
 
 ```yaml
 spec:
@@ -119,7 +140,15 @@ spec:
 - 백엔드 Service는 Ingress와 같은 네임스페이스에 있어야 한다.
 - `*.example.com` 같은 와일드카드 호스트는 레이블 하나만 대신한다.
 
-## Ingress와 Gateway API
+```check
+q: Ingress의 백엔드 Service는 어디에 있어야 하나?
+- -default 네임스페이스
++ Ingress와 같은 네임스페이스
+- -어디든
+why: 다른 네임스페이스는 참조할 수 없습니다.
+```
+
+## 7. Ingress와 Gateway API
 
 | Ingress | Gateway API 대응 |
 |---|---|
@@ -129,7 +158,16 @@ spec:
 
 - Gateway API 리소스는 `gateway.networking.k8s.io` 그룹이며 CRD로 설치된다. 클러스터에 있는지는 `kubectl get crd`로 확인한다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- Ingress는 외부의 HTTP·HTTPS를 호스트와 경로에 따라 Service로 보낸다.
+- Ingress 객체는 Ingress 컨트롤러가 없으면 아무 동작도 하지 않는다.
+- `ingressClassName`이 컨트롤러를 고른다. 모든 경로에 `pathType`이 필수다.
+- TLS에는 Ingress와 같은 네임스페이스의 `kubernetes.io/tls` Secret이 필요하다.
+- Ingress API는 GA 상태로 동결되었고, 프로젝트는 신규 작업에 Gateway API를 권장한다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/concepts/services-networking/ingress/
 
@@ -215,7 +253,7 @@ kubectl get ingress plain -o jsonpath='{.spec.ingressClassName}'
 
 기본 클래스는 하나만 둔다. 둘 이상이면 클래스 없는 Ingress 생성이 거부된다.
 
-## 📖 용어
+### 📖 용어
 
 - **Ingress** : 클러스터 밖에서 Service로 가는 HTTP 라우팅 규칙 객체.
 - **Ingress 컨트롤러** : 그 규칙을 실제로 구현하는 프로그램.
@@ -225,6 +263,7 @@ kubectl get ingress plain -o jsonpath='{.spec.ingressClassName}'
 - **TLS 종료** : 가장자리에서 HTTPS를 복호화한 뒤 전달하는 것.
 - **Gateway API** : Ingress 대신 권장되는 새 라우팅 리소스 모음.
 - **SNI** : 호스트 이름을 보내 알맞은 인증서를 고르게 하는 TLS 확장.
+<!-- /more -->
 
 ## 📝 연습 문제
 
