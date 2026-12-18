@@ -300,6 +300,153 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3, 0, 2], text: 'ASG가 트래픽에 따라 인스턴스를 늘리고 줄이며 ELB의 헬스 체크로 교체합니다' },
     ],
   },
+  versioning: {
+    nodes: [
+      { name: 'v1', sub: '처음 업로드, 1MB' },
+      { name: 'v2', sub: '재업로드, 1.5MB' },
+      { name: 'Delete Marker', sub: '내용 없는 최신 버전' },
+      { name: 'GetObject', sub: '키로 읽기' },
+    ],
+    steps: [
+      { active: [0, 3], text: '버전 관리를 켠 뒤 처음 올리면 v1이 최신이고 GetObject는 v1을 돌려줍니다' },
+      { active: [0, 1, 3], text: '같은 키에 다시 올리면 v2가 최신이 되고 v1은 이전 버전으로 남아 둘 다 과금됩니다' },
+      { active: [1, 2, 3], text: 'DELETE는 데이터를 지우지 않고 Delete Marker를 최신으로 올립니다. 이때 GetObject는 404입니다' },
+      { active: [0, 1, 3], text: 'Delete Marker를 지우면 v2가 최신으로 복구됩니다. 버전 ID를 지정하면 이전 버전도 읽습니다' },
+    ],
+  },
+  'presigned-flow': {
+    nodes: [
+      { name: '클라이언트', sub: '브라우저, 앱' },
+      { name: 'API 서버', sub: '파일은 건드리지 않음' },
+      { name: 'S3 버킷', sub: 'CORS 설정 필요' },
+      { name: '처리 파이프라인', sub: '이벤트 알림으로 시작' },
+    ],
+    steps: [
+      { active: [0, 1], text: '클라이언트가 API 서버에 업로드를 요청합니다' },
+      { active: [1], text: 'API 서버가 자기 자격 증명으로 서명한 Presigned PUT URL만 돌려줍니다' },
+      { active: [0, 2], text: '클라이언트가 그 URL로 S3에 직접 올립니다. 서버 비용과 대역폭이 줄어듭니다' },
+      { active: [2, 3], text: '업로드가 끝나면 S3 이벤트 알림이 처리 파이프라인을 깨웁니다' },
+    ],
+  },
+  'class-ladder': {
+    nodes: [
+      { name: 'Standard', sub: '저장 비쌈, 검색 무료' },
+      { name: 'Standard-IA', sub: '30일 최소, 검색비' },
+      { name: 'Glacier Instant', sub: '90일 최소, ms 검색' },
+      { name: 'Glacier Flexible', sub: '90일 최소, 분~시간' },
+      { name: 'Deep Archive', sub: '180일 최소, 12시간~' },
+    ],
+    steps: [
+      { active: [0], text: 'Standard는 저장 단가가 가장 높지만 검색비와 최소 기간이 없습니다' },
+      { active: [0, 1], text: 'IA로 내려가면 저장 단가가 약 55%로 줄지만 GB당 검색비와 30일 최소 과금이 붙습니다' },
+      { active: [2, 3], text: 'Glacier는 저장이 더 싸지고 대신 최소 90일과 더 비싼 검색을 받아들입니다' },
+      { active: [4], text: 'Deep Archive는 가장 싸고 가장 느립니다. 장기 규제 보관용입니다' },
+    ],
+  },
+  'it-tiers': {
+    nodes: [
+      { name: 'Frequent', sub: '기본 티어' },
+      { name: 'Infrequent', sub: '30일 미접근' },
+      { name: 'Archive Instant', sub: '90일 미접근' },
+      { name: 'Archive Access', sub: '옵션, 3~5시간' },
+      { name: 'Deep Archive Access', sub: '옵션, 12시간' },
+    ],
+    steps: [
+      { active: [0], text: '새 객체는 Frequent Access에서 시작합니다' },
+      { active: [0, 1], text: '30일 연속으로 접근이 없으면 Infrequent로 자동 이동하고 검색비는 없습니다' },
+      { active: [1, 2], text: '90일 연속 미접근이면 Archive Instant Access로 이동하고 ms로 검색합니다' },
+      { active: [3, 4], text: '옵션을 켜면 더 깊은 티어로 내려가지만 검색에 시간이 걸립니다' },
+      { active: [0], text: '접근이 생기면 즉시 Frequent로 돌아오고 추가 비용이 없습니다' },
+    ],
+  },
+  'lifecycle-oneway': {
+    nodes: [
+      { name: 'Standard', sub: '시작점' },
+      { name: 'IA 계열', sub: 'Standard-IA, One Zone-IA' },
+      { name: 'Glacier', sub: 'Instant, Flexible' },
+      { name: 'Deep Archive', sub: '가장 깊은 곳' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'Standard에서 IA로 내려가는 규칙을 둘 수 있습니다' },
+      { active: [1, 2], text: 'IA에서 Glacier로 더 내려갈 수 있습니다' },
+      { active: [2, 3], text: '더 차가운 방향으로만 흐르고 Deep Archive가 끝입니다' },
+      { active: [3, 0], text: '반대 방향은 수명 주기로 안 됩니다. 복원한 뒤 CopyObject로 직접 옮겨야 합니다' },
+    ],
+  },
+  'kms-envelope': {
+    nodes: [
+      { name: 'S3', sub: '데이터를 암호화하는 쪽' },
+      { name: 'KMS', sub: '마스터 키는 밖으로 안 나옴' },
+      { name: '평문 DEK', sub: '메모리에서만 사용' },
+      { name: '암호화된 DEK', sub: '데이터와 함께 저장' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'PutObject 때 S3가 KMS의 GenerateDataKey를 호출합니다' },
+      { active: [1, 2, 3], text: 'KMS가 평문 DEK와 암호화된 DEK를 함께 돌려줍니다' },
+      { active: [0, 2], text: 'S3가 평문 DEK로 데이터를 암호화하고 메모리에서 평문 DEK를 지웁니다' },
+      { active: [3], text: '암호화된 DEK는 암호화된 데이터와 함께 저장됩니다' },
+      { active: [0, 1, 3], text: 'GetObject 때는 KMS Decrypt로 DEK를 풀고 그 DEK로 데이터를 복호화합니다. 이 호출이 CloudTrail에 남습니다' },
+    ],
+  },
+  'oac-flow': {
+    nodes: [
+      { name: '사용자', sub: 'HTTPS' },
+      { name: 'CloudFront', sub: '캐시' },
+      { name: 'OAC', sub: 'SigV4 서명' },
+      { name: 'S3 버킷', sub: 'Private, BPA 켬' },
+    ],
+    steps: [
+      { active: [0, 1], text: '사용자는 HTTPS로 CloudFront에만 접속합니다' },
+      { active: [1], text: '캐시에 있으면 CloudFront가 바로 응답합니다' },
+      { active: [1, 2, 3], text: '캐시에 없으면 OAC로 서명한 요청을 S3에 보냅니다' },
+      { active: [3], text: '버킷 정책은 이 CloudFront의 OAC만 허용하고, 외부 직접 접근은 BPA가 막습니다' },
+    ],
+  },
+  'cf-tiers': {
+    nodes: [
+      { name: '뷰어', sub: '서울 사용자' },
+      { name: 'PoP', sub: '가장 가까운 엣지' },
+      { name: 'Regional Edge Cache', sub: '더 큰 캐시' },
+      { name: 'Origin Shield', sub: '선택 계층' },
+      { name: 'Origin', sub: 'S3, ALB, EC2' },
+    ],
+    steps: [
+      { active: [0, 1], text: '요청은 먼저 가장 가까운 PoP로 갑니다. 캐시에 있으면 여기서 응답합니다' },
+      { active: [1, 2], text: 'PoP가 미스하면 더 큰 Regional Edge Cache를 확인합니다' },
+      { active: [2, 3], text: 'Origin Shield를 켰다면 모든 REC의 미스가 한 곳에 모입니다' },
+      { active: [3, 4], text: '마지막에야 오리진으로 갑니다. 계층이 많을수록 오리진 부하가 줄어듭니다' },
+    ],
+  },
+  'signed-url-flow': {
+    nodes: [
+      { name: '사용자', sub: '재생 버튼' },
+      { name: '백엔드', sub: '구독 확인, RSA 개인키' },
+      { name: 'CloudFront', sub: '공개키로 검증' },
+      { name: '콘텐츠', sub: '비디오 세그먼트' },
+    ],
+    steps: [
+      { active: [0, 1], text: '사용자가 재생하면 백엔드가 구독 상태를 확인합니다' },
+      { active: [1], text: '유효하면 개인키로 서명한 Signed URL을 만들어 줍니다. 만료 시간이나 IP 제한을 넣을 수 있습니다' },
+      { active: [0, 2], text: '사용자가 그 URL로 CloudFront에 요청합니다' },
+      { active: [2, 3], text: 'CloudFront가 Key Group의 공개키로 서명을 검증하고 맞으면 콘텐츠를 돌려줍니다' },
+    ],
+  },
+  'week4-hub': {
+    nodes: [
+      { name: '온프레미스', sub: 'Storage Gateway로 연결' },
+      { name: 'S3', sub: '객체 스토리지의 중심' },
+      { name: 'CloudFront', sub: '글로벌 사용자에게 배포' },
+      { name: '보안', sub: 'BPA, 버킷 정책, KMS, OAC' },
+      { name: '비용', sub: '수명 주기, Intelligent-Tiering' },
+    ],
+    steps: [
+      { active: [1], text: '데이터는 S3를 중심으로 흐르고 원본은 하나로 유지됩니다' },
+      { active: [0, 1], text: '온프레미스는 Storage Gateway를 하이브리드 다리로 삼아 S3와 이어집니다' },
+      { active: [1, 2], text: '글로벌 사용자는 CloudFront의 PoP, REC, Origin Shield를 거쳐 S3를 읽습니다' },
+      { active: [1, 3], text: '보안은 BPA, 정책, 암호화, OAC로 S3를 감쌉니다' },
+      { active: [1, 4], text: '비용은 수명 주기와 클래스 선택으로 통제합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -761,6 +908,148 @@ export const PICKS: Record<string, PickData> = {
       { label: 'Windows SMB + AD', on: [4], note: 'EFS가 아니라 FSx for Windows입니다.' },
       { label: 'HPC·ML 학습 + S3', on: [5], note: '병렬 I/O와 S3 연동은 FSx for Lustre입니다.' },
       { label: 'NetApp 이전·멀티 프로토콜', on: [6], note: 'NFS, SMB, iSCSI를 모두 쓰는 ONTAP 기능을 그대로 씁니다.' },
+    ],
+  },
+  'consistency-pick': {
+    boxes: [
+      { name: 'PUT 직후 GET이 구버전일 수 있음', sub: '' },
+      { name: 'DELETE 직후 LIST에 남을 수 있음', sub: '' },
+      { name: '항상 최신', sub: 'GET, LIST 모두' },
+    ],
+    options: [
+      { label: '2020년 12월 이전', on: [0, 1], note: '최종 일관성이라 쓰기 직후 읽기가 구버전을 줄 수 있었고, 개발자가 잠깐 기다리는 코드를 짜야 했습니다.' },
+      { label: '지금', on: [2], note: '모든 작업이 강한 일관성입니다. 내부 인덱스를 재설계해 추가 지연 없이 보장합니다.' },
+    ],
+  },
+  'object-lock': {
+    boxes: [
+      { name: '권한 있는 IAM이 해제', sub: 's3:BypassGovernanceRetention' },
+      { name: 'root도 해제 불가', sub: '기간이 지나야 삭제' },
+      { name: '날짜까지 잠금', sub: 'Retention Period' },
+      { name: '날짜 없이 무기한', sub: 'Legal Hold' },
+    ],
+    options: [
+      { label: 'Governance 모드', on: [0], note: '특별 권한이 있으면 잠금을 풀 수 있습니다.' },
+      { label: 'Compliance 모드', on: [1], note: '규정 준수용입니다. root 계정을 포함해 누구도 보유 기간 동안 삭제하지 못합니다.' },
+      { label: 'Retention Period', on: [2], note: '날짜나 기간을 정해 그때까지 잠급니다.' },
+      { label: 'Legal Hold', on: [3], note: '소송 홀드처럼 기간 없이 잠그고 별도 권한으로 해제합니다.' },
+    ],
+  },
+  'glacier-pick': {
+    boxes: [
+      { name: 'Glacier Instant', sub: 'ms, 90일 최소' },
+      { name: 'Glacier Flexible', sub: '분~12시간, 90일 최소' },
+      { name: 'Deep Archive', sub: '12~48시간, 180일 최소' },
+    ],
+    options: [
+      { label: '분기에 한 번, 열면 바로 필요', on: [0], note: '의료 영상이나 뉴스 아카이브처럼 드물지만 즉시 필요한 데이터입니다.' },
+      { label: '백업·DR, 미리 계획해 꺼냄', on: [1], note: 'Expedited 1~5분, Standard 3~5시간, Bulk 5~12시간 중에서 고릅니다.' },
+      { label: '7~10년 규제 보관', on: [2], note: 'S3에서 가장 싸고 검색에 반나절 이상 걸려도 되는 경우입니다.' },
+    ],
+  },
+  'class-pick': {
+    boxes: [
+      { name: 'Standard', sub: '자주 접근' },
+      { name: 'Standard-IA', sub: '월 단위, 즉시 필요' },
+      { name: 'One Zone-IA', sub: '재생성 가능한 데이터' },
+      { name: 'Glacier Instant', sub: '분기 단위, 즉시 필요' },
+      { name: 'Glacier Flexible', sub: '연 1~2회' },
+      { name: 'Deep Archive', sub: '연 1회 미만, 규제' },
+      { name: 'Intelligent-Tiering', sub: '패턴을 모름' },
+    ],
+    options: [
+      { label: '일·주 단위로 읽는다', on: [0], note: '검색비가 없고 접근 제약이 없는 기본값입니다.' },
+      { label: '월 1회쯤, 열면 바로', on: [1], note: '30일 최소 과금과 128KB 최소 크기를 확인하세요.' },
+      { label: '잃어도 다시 만들 수 있다', on: [2], note: 'AZ 하나에만 저장되므로 재생성 가능이 명시될 때만 고릅니다.' },
+      { label: '분기에 한 번, 바로 필요', on: [3], note: 'IA보다 싸고 ms로 열립니다.' },
+      { label: '연 1~2회, 기다릴 수 있다', on: [4], note: '분에서 시간 단위로 복원합니다.' },
+      { label: '7년 이상 규제 보관', on: [5], note: '가장 싸고 반나절 이상 걸립니다.' },
+      { label: '접근 패턴을 모른다', on: [6], note: '자동으로 티어를 옮기고 검색비가 없습니다.' },
+    ],
+  },
+  'access-pick': {
+    boxes: [
+      { name: '명시적 Deny', sub: '어느 계층이든' },
+      { name: 'IAM 정책 Allow', sub: '요청자 쪽' },
+      { name: '버킷 정책 Allow', sub: '리소스 쪽' },
+      { name: '두 계정 모두 Allow', sub: '교차 계정' },
+      { name: '상한만 정함', sub: 'SCP, VPCE 정책, BPA' },
+    ],
+    options: [
+      { label: '어느 한 계층에 명시적 Deny', on: [0], note: '다른 곳에 Allow가 있어도 즉시 거부됩니다.' },
+      { label: '같은 계정, IAM Allow만 있음', on: [1], note: '같은 계정에서는 IAM이나 리소스 정책 중 하나의 Allow면 충분합니다.' },
+      { label: '같은 계정, 버킷 정책 Allow만 있음', on: [2], note: '마찬가지로 허용됩니다.' },
+      { label: '다른 계정의 버킷에 접근', on: [1, 2, 3], note: '요청자 계정의 IAM과 버킷 계정의 버킷 정책이 모두 허용해야 합니다.' },
+      { label: 'SCP나 VPC Endpoint 정책이 좁혀 둠', on: [4], note: '이들은 Allow를 주지 못하고 허용 범위의 상한만 정합니다.' },
+    ],
+  },
+  'sse-pick': {
+    boxes: [
+      { name: 'SSE-S3', sub: 'AWS가 키 관리' },
+      { name: 'SSE-KMS', sub: 'KMS 키 정책, 감사' },
+      { name: 'SSE-C', sub: '요청마다 고객 키 전달' },
+      { name: 'CSE', sub: '클라이언트에서 암호화' },
+      { name: 'DSSE-KMS', sub: 'KMS 키로 두 번' },
+    ],
+    options: [
+      { label: '설정 없이 기본 암호화면 충분', on: [0], note: '신규 객체에 기본 적용되고 키 감사 로그는 없습니다.' },
+      { label: '누가 키를 썼는지 감사하고 싶다', on: [1], note: 'KMS API 호출이 CloudTrail에 남고 키 정책으로 접근을 세밀하게 제어합니다.' },
+      { label: '키를 AWS에 두면 안 된다', on: [2], note: 'AWS는 키를 저장하지 않습니다. 키를 잃으면 데이터도 잃고 HTTPS가 필수입니다.' },
+      { label: 'AWS도 평문을 볼 수 없어야 한다', on: [3], note: '가장 강력하지만 앱이 복잡해지고 서버 측 기능을 쓰기 어렵습니다.' },
+      { label: '이중 암호화를 요구하는 규정', on: [4], note: '일반 기업에는 과합니다.' },
+    ],
+  },
+  'behavior-pick': {
+    boxes: [
+      { name: '/api/*', sub: 'ALB, TTL 0' },
+      { name: '/static/*', sub: 'S3, TTL 1일' },
+      { name: '/images/*.jpg', sub: 'S3, TTL 7일' },
+      { name: '기본 /', sub: 'S3 SPA, TTL 1시간' },
+    ],
+    options: [
+      { label: '동적 API 응답', on: [0], note: '캐시하지 않고 모든 헤더와 쿠키를 오리진에 전달합니다.' },
+      { label: '자주 안 바뀌는 정적 파일', on: [1], note: '헤더와 쿠키를 무시해 캐시 키를 단순하게 만듭니다.' },
+      { label: '크기와 포맷을 쿼리로 받는 이미지', on: [2], note: 'width와 format 쿼리 파라미터를 캐시 키에 넣습니다.' },
+      { label: '어디에도 안 맞는 요청', on: [3], note: '기본 Behavior가 받습니다.' },
+    ],
+  },
+  'edge-fn-pick': {
+    boxes: [
+      { name: 'CloudFront Functions', sub: 'PoP, JS ES5, 1ms 이내' },
+      { name: 'Lambda@Edge', sub: 'REC, 전체 런타임, 최대 30초' },
+    ],
+    options: [
+      { label: 'URL 재작성과 리다이렉트', on: [0], note: '가볍고 빨라야 하는 작업입니다. 비용은 Lambda@Edge의 약 1/6입니다.' },
+      { label: '헤더 추가와 쿼리 정규화', on: [0], note: '캐시 키 최적화에 쓰기 좋습니다.' },
+      { label: 'JWT 검증을 위해 외부 서버 호출', on: [1], note: '네트워크 호출이 필요하면 Lambda@Edge입니다.' },
+      { label: '오리진 요청과 응답을 바꾼다', on: [1], note: 'Origin Request와 Origin Response 이벤트는 Lambda@Edge만 지원합니다.' },
+      { label: '이미지 최적화', on: [1], note: '무거운 라이브러리가 필요합니다.' },
+    ],
+  },
+  'gateway-pick': {
+    boxes: [
+      { name: 'S3 File Gateway', sub: 'NFS, SMB 에서 S3' },
+      { name: 'FSx File Gateway', sub: 'SMB 에서 FSx, 신규 불가' },
+      { name: 'Volume Gateway', sub: 'iSCSI 에서 S3와 EBS 스냅샷' },
+      { name: 'Tape Gateway', sub: 'VTL 에서 S3와 Glacier' },
+    ],
+    options: [
+      { label: '파일 서버를 S3에 자동 백업', on: [0], note: '파일이 S3 객체로 저장되고 자주 쓰는 파일은 로컬 캐시에 둡니다.' },
+      { label: '지사에서 본사 FSx에 빠르게 접근', on: [1], note: 'SMB와 AD 통합을 유지합니다. 신규 고객에게는 제공되지 않습니다.' },
+      { label: '온프레미스 DB의 블록 볼륨 백업', on: [2], note: 'Cached는 S3가 주 저장소이고 Stored는 로컬이 주 저장소입니다.' },
+      { label: '기존 테이프 백업 소프트웨어 유지', on: [3], note: '백업 소프트웨어는 테이프 라이브러리로 인식합니다.' },
+    ],
+  },
+  'move-pick': {
+    boxes: [
+      { name: 'DataSync', sub: '마이그레이션, 동기화' },
+      { name: 'Storage Gateway', sub: '영구 하이브리드 접근' },
+      { name: 'Snow Family', sub: '오프라인 물리 전송' },
+    ],
+    options: [
+      { label: '파일 서버를 S3로 일괄 이전', on: [0], note: '이전(migration)이 핵심이면 DataSync입니다.' },
+      { label: '온프레미스 앱이 계속 로컬처럼 사용', on: [1], note: '영구 하이브리드 운영이 핵심입니다.' },
+      { label: '대역폭이 좁고 페타바이트급', on: [2], note: '1Gbps로 1PB는 약 93일이 걸립니다. 물리 장치로 옮깁니다.' },
     ],
   },
 };
