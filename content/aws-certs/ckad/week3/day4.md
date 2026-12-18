@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 커스텀 리소스와 Operator
 
-## 📌 핵심 정리
+오늘은 클러스터에 새 리소스 타입을 더하는 CRD와, 그것을 움직이는 Operator를 본다.
 
-- CustomResourceDefinition(CRD)은 API에 새 리소스 타입을 추가한다. 그 타입의 객체가 커스텀 리소스다.
-- CRD는 데이터만 저장한다. 동작은 그 객체를 감시하는 컨트롤러가 만든다.
-- Operator는 커스텀 리소스와 컨트롤러로 애플리케이션 운영 방법을 코드화한 것이다.
-- CKAD는 컨트롤러 작성보다 기존 CRD를 찾고 읽고 사용하는 능력을 본다.
-- 모르는 타입은 `kubectl api-resources`와 `kubectl explain`으로 가장 빨리 파악한다.
-
-## 설치된 것 확인하기
+## 1. 설치된 것 확인하기
 
 ```bash
 kubectl get crd
@@ -21,7 +16,7 @@ kubectl describe crd crontabs.stable.example.com
 - `kubectl explain`은 CRD의 스키마를 읽으므로 설정 가능한 필드가 나온다.
 - 이후 커스텀 리소스는 내장 리소스처럼 `get`, `describe`, `edit`, `delete`, RBAC를 적용한다.
 
-## CRD 구조
+## 2. CRD 구조
 
 ```yaml
 apiVersion: apiextensions.k8s.io/v1
@@ -69,7 +64,15 @@ spec:
 | `additionalPrinterColumns` | `kubectl get`에 추가되는 열 |
 | `subresources` | 버전별 선택 항목인 `status`, `scale` 엔드포인트 |
 
-## 커스텀 리소스
+```check
+q: storage: true인 버전은 몇 개여야 하나?
++ 정확히 하나
+- -served 버전 모두
+- -0개도 된다
+why: etcd에 저장되는 버전은 하나입니다.
+```
+
+## 3. 커스텀 리소스
 
 ```yaml
 apiVersion: stable.example.com/v1     # CRD의 group/version
@@ -84,7 +87,7 @@ spec:
 - `replicas: 0`처럼 스키마를 어기면 API 서버가 거부한다.
 - 스키마의 `default`는 필드를 생략했을 때 채워진다.
 
-## Operator
+## 4. Operator
 
 | 구성 | 역할 |
 |---|---|
@@ -103,9 +106,19 @@ spec:
 | 객체는 생성, 효과 없음 | 컨트롤러 Deployment와 로그, 객체의 `status`와 이벤트 |
 | 컨트롤러의 `forbidden` | 해당 ServiceAccount의 RoleBinding |
 
-![CRD, 커스텀 리소스, 컨트롤러, RBAC 가 함께 애플리케이션 운영을 코드화한다.](/diagrams/ckad-w3-operator-parts.svg)
+```demo
+operator-loop-ckad
+```
 
-## status, scale, 권한
+```check
+q: CRD를 삭제하면 그 타입의 커스텀 리소스는?
+- -남는다
++ 모두 삭제된다
+- -ConfigMap이 된다
+why: 파괴적 작업으로 다룹니다.
+```
+
+## 5. status, scale, 권한
 
 ```yaml
     subresources:
@@ -125,12 +138,25 @@ kubectl create role cron-view --verb=get,list --resource=crontabs.stable.example
 kubectl get crd crontabs.stable.example.com -o jsonpath='{.spec.versions[*].name}'
 ```
 
-## Terminating에 멈춘 객체
+## 6. Terminating에 멈춘 객체
 
 - 커스텀 리소스는 `metadata.finalizers`에 finalizer를 가질 수 있다. 컨트롤러가 정리를 마친 뒤 제거한다.
 - 컨트롤러가 사라졌다면 삭제가 끝없이 대기한다. finalizer를 손으로 지우면 정리 작업이 생략되므로 컨트롤러부터 확인한다.
 
-## 실습 과제
+```demo
+finalizer-ckad
+```
+
+## 정리와 직접 해보기
+
+- CustomResourceDefinition(CRD)은 API에 새 리소스 타입을 추가한다. 그 타입의 객체가 커스텀 리소스다.
+- CRD는 데이터만 저장한다. 동작은 그 객체를 감시하는 컨트롤러가 만든다.
+- Operator는 커스텀 리소스와 컨트롤러로 애플리케이션 운영 방법을 코드화한 것이다.
+- CKAD는 컨트롤러 작성보다 기존 CRD를 찾고 읽고 사용하는 능력을 본다.
+- 모르는 타입은 `kubectl api-resources`와 `kubectl explain`으로 가장 빨리 파악한다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/
 
@@ -232,7 +258,7 @@ kubectl get backup db-nightly -o jsonpath='{.spec.source}'
 
 커스텀 리소스에는 strategic merge patch가 지원되지 않으므로 `kubectl patch`에 `--type=merge`나 `--type=json`이 필요하다.
 
-## 📖 용어
+### 📖 용어
 
 - **CRD** : 새 리소스 타입을 API 서버에 등록하는 객체.
 - **커스텀 리소스** : CRD가 추가한 타입의 인스턴스.
@@ -242,6 +268,7 @@ kubectl get backup db-nightly -o jsonpath='{.spec.source}'
 - **구조적 스키마** : 커스텀 객체를 검증하는 OpenAPI v3 정의.
 - **served / storage** : 버전을 API가 제공하는지, 어느 버전으로 저장하는지.
 - **printer column** : `kubectl get`에 추가로 보이는 열.
+<!-- /more -->
 
 ## 📝 연습 문제
 

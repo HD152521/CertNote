@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 3주차 복습: 환경·구성·보안
 
-## 📌 핵심 정리
+3주차를 되짚는다. 요구에 맞는 객체를 고르고, 필드가 들어갈 위치를 틀리지 않는 것이 중심이다.
 
-- Application Environment, Configuration and Security는 CKAD의 25%로 비중이 가장 크다.
-- ConfigMap과 Secret은 명령형으로 만들고 `env`, `envFrom`, 볼륨으로 사용한다.
-- 자원: requests는 배치, limits는 강제, LimitRange는 빈칸 채우기, ResourceQuota는 총량 제한이다.
-- 보안: API 접근은 ServiceAccount와 RBAC가, 프로세스의 권한은 `securityContext`가 정한다.
-- CRD는 API를 확장하고, 동작은 컨트롤러가 만든다.
-
-## 요구에 맞는 객체
+## 1. 요구에 맞는 객체
 
 | 요구 | 객체 또는 필드 |
 |---|---|
@@ -21,7 +16,11 @@
 | 사용자 ID, capability, 루트 읽기 전용 | `securityContext` |
 | 새 리소스 타입 | CustomResourceDefinition |
 
-## 손에 익힐 명령
+```demo
+week3-map-ckad
+```
+
+## 2. 손에 익힐 명령
 
 ```bash
 kubectl create cm cfg --from-literal=k=v
@@ -39,7 +38,7 @@ kubectl api-resources --api-group=example.com
 
 LimitRange와 `securityContext`는 명령형 생성 방법이 없다. 문서의 예제를 복사해 고친다.
 
-## 문제 해결 순서
+## 3. 문제 해결 순서
 
 1. `kubectl get pod`로 상태 단어를 본다.
 2. `kubectl describe pod`로 이벤트를 본다.
@@ -55,7 +54,19 @@ LimitRange와 `securityContext`는 명령형 생성 방법이 없다. 문서의 
 | 애플리케이션 로그의 `forbidden` | ServiceAccount의 RoleBinding |
 | `Read-only file system` | `readOnlyRootFilesystem`, `emptyDir` 마운트 |
 
-## 설정이 들어가는 위치
+```demo
+week3-symptom-ckad
+```
+
+```check
+q: Pod가 아예 없으면 먼저 볼 것은?
+- -kubectl logs
++ describe rs와 events
+- -kubectl exec
+why: Pod가 없으면 로그도 없습니다.
+```
+
+## 4. 설정이 들어가는 위치
 
 ```yaml
 spec:                              # Pod spec (Deployment에서는 template.spec)
@@ -83,9 +94,24 @@ spec:                              # Pod spec (Deployment에서는 template.spec
 - 이 도메인의 실수는 대개 들여쓰기다. 컨테이너에 속한 필드를 Pod 수준에 두거나 그 반대다.
 - `kubectl apply`는 알 수 없는 필드를 알려 준다. 추측하지 말고 그 오류를 읽는다. `kubectl explain pod.spec.securityContext`는 해당 수준에서 허용되는 필드를 보여 준다.
 
-![일부 설정은 Pod 수준에, 일부는 컨테이너 수준에 둔다.](/diagrams/ckad-w3-field-levels.svg)
+```check
+q: LimitRange의 명령형 생성 방법은?
+- -kubectl create limitrange
++ 없다. 문서 예제를 고친다
+- -kubectl set limits
+why: securityContext도 마찬가지입니다.
+```
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- Application Environment, Configuration and Security는 CKAD의 25%로 비중이 가장 크다.
+- ConfigMap과 Secret은 명령형으로 만들고 `env`, `envFrom`, 볼륨으로 사용한다.
+- 자원: requests는 배치, limits는 강제, LimitRange는 빈칸 채우기, ResourceQuota는 총량 제한이다.
+- 보안: API 접근은 ServiceAccount와 RBAC가, 프로세스의 권한은 `securityContext`가 정한다.
+- CRD는 API를 확장하고, 동작은 컨트롤러가 만든다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs
 
@@ -149,7 +175,7 @@ kubectl -n team set resources deploy web --requests=cpu=100m,memory=64Mi --limit
 kubectl -n team rollout status deploy/web
 ```
 
-## 📖 용어
+### 📖 용어
 
 - **네임스페이스** : 이름, 정책, 쿼터를 구분하는 범위.
 - **어드미션** : 객체가 저장되기 전에 적용되는 검사나 변경.
@@ -157,6 +183,7 @@ kubectl -n team rollout status deploy/web
 - **RBAC** : 역할과 바인딩으로 구성하는 역할 기반 접근 제어.
 - **최소 권한** : 필요한 권한만 부여하는 원칙.
 - **Operator** : 커스텀 리소스로 애플리케이션을 관리하는 컨트롤러.
+<!-- /more -->
 
 ## 📝 연습 문제
 

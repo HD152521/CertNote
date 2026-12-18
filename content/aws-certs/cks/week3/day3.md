@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 레지스트리 제한, 이미지 서명, 어드미션 컨트롤
 
-## 📌 핵심 정리
+오늘은 어드미션 단계에서 이미지 출처를 제한하고, 서명을 확인하는 방법을 본다.
 
-- 어드미션 컨트롤은 Pod가 저장되기 전에 클러스터가 **이미지를 거부**할 수 있는 지점이다.
-- **ValidatingAdmissionPolicy**(CEL, 내장)는 웹훅 서버 없이 레지스트리를 제한한다.
-- **ImagePolicyWebhook**은 외부 서비스에 이미지를 묻는다. `defaultAllow: false`면 장애 시 차단(fail closed)한다.
-- **서명**(예: `cosign`)은 게시자를 증명하지만, 강제하려면 어드미션 구성 요소가 필요하다.
-
-## 결정이 일어나는 위치
+## 1. 결정이 일어나는 위치
 
 ```text
 request -> authentication -> authorization -> mutating admission
@@ -21,7 +17,11 @@ request -> authentication -> authorization -> mutating admission
 | 검증 웹훅(Kyverno, Gatekeeper, policy-controller) | 서명 검사를 포함한 사용자 규칙 | 필요(클러스터 안팎에서 실행) |
 | AlwaysPullImages 플러그인 | `imagePullPolicy: Always` 강제 | 불필요 |
 
-## ValidatingAdmissionPolicy로 레지스트리 제한
+```demo
+admission-chain-cks
+```
+
+## 2. ValidatingAdmissionPolicy로 레지스트리 제한
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -66,11 +66,21 @@ spec:
 - `validationActions`는 `Deny`, `Warn`, `Audit`이며 `Deny`와 `Warn`은 함께 쓸 수 없다.
 - 다이제스트를 강제하려면 `c.image.contains('@sha256:')`를 쓴다.
 
-## ImagePolicyWebhook
+```demo
+registry-rule-cks
+```
+
+```check
+q: 바인딩이 없는 ValidatingAdmissionPolicy는?
++ 아무 일도 하지 않는다
+- -모든 Pod를 거부
+- -경고만 남긴다
+why: 바인딩이 있어야 적용됩니다.
+```
+
+## 3. ImagePolicyWebhook
 
 파일 세 종류와 플래그 두 개를 다룬다. kubeconfig가 API 서버를 백엔드에 연결한다.
-
-![API 서버 플래그에서 AdmissionConfiguration, kubeconfig, HTTPS 백엔드로 이어지는 ImagePolicyWebhook 연결](/diagrams/cks-w3-imagepolicywebhook-wiring.svg)
 
 ```yaml
 # /etc/kubernetes/admission/admission.yaml
@@ -129,9 +139,19 @@ current-context: default
 - `defaultAllow: true`면 백엔드가 죽었을 때 통과시키고, `false`면 차단한다.
 - 매니페스트 백업은 manifests 디렉터리 **바깥**에 둔다. API 서버가 올라오지 않으면 `crictl ps -a`, `crictl logs`, `/var/log/pods/`를 확인한다.
 
-![백엔드 장애 때 defaultAllow 값에 따라 통과하거나 차단되는 분기](/diagrams/cks-w3-webhook-fail-closed.svg)
+```demo
+image-webhook-cks
+```
 
-## 이미지 서명과 검증
+```check
+q: 백엔드가 죽었을 때 차단하려면?
+- -defaultAllow: true
++ defaultAllow: false
+- -플러그인 제거
+why: fail closed입니다.
+```
+
+## 4. 이미지 서명과 검증
 
 ```bash
 cosign generate-key-pair
@@ -151,7 +171,23 @@ cosign verify registry.k8s.io/kube-apiserver-amd64:v1.37.0 \
 
 배포 때 손으로 검증하는 것만으로는 클러스터가 보호되지 않는다. 강제하려면 서명을 검사하는 어드미션 구성 요소가 필요하다.
 
-## 실습 과제
+```check
+q: 서명은 무엇에 하나?
++ 다이제스트
+- -latest 태그
+- -저장소 이름
+why: 태그는 나중에 다른 이미지를 가리킬 수 있습니다.
+```
+
+## 정리와 직접 해보기
+
+- 어드미션 컨트롤은 Pod가 저장되기 전에 클러스터가 **이미지를 거부**할 수 있는 지점이다.
+- **ValidatingAdmissionPolicy**(CEL, 내장)는 웹훅 서버 없이 레지스트리를 제한한다.
+- **ImagePolicyWebhook**은 외부 서비스에 이미지를 묻는다. `defaultAllow: false`면 장애 시 차단(fail closed)한다.
+- **서명**(예: `cosign`)은 게시자를 증명하지만, 강제하려면 어드미션 구성 요소가 필요하다.
+
+<!-- more -->
+### 실습 과제
 
 허용 문서: kubernetes.io/docs(Admission Controllers, Validating Admission Policy).
 
@@ -207,7 +243,7 @@ kubectl -n prod rollout status deploy/api
 
 내일은 정적 분석과 스캔으로 배포 전에 약점을 찾는다.
 
-## 📖 용어
+### 📖 용어
 
 - **어드미션 컨트롤러** : 인가 이후, 저장 이전에 API 서버가 요청에 적용하는 검사.
 - **CEL** : Kubernetes 객체 안에 정책 규칙을 적는 작은 표현식 언어.
@@ -215,6 +251,7 @@ kubectl -n prod rollout status deploy/api
 - **fail closed** : 검사 구성 요소가 답하지 못하면 요청을 거부하는 동작.
 - **ImageReview** : API 서버가 이미지 정책 백엔드에 보내는 객체.
 - **키 없는 서명** : 장기 개인 키 대신 신원에 발급한 단기 인증서로 서명하는 방식.
+<!-- /more -->
 
 ## 📝 연습 문제
 

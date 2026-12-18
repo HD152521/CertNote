@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 워크로드 리소스: Deployment, DaemonSet, Job, CronJob
 
-## 📌 핵심 정리
+오늘은 작업의 모양에 맞는 컨트롤러를 고르고, 명령으로 만들어 바꾸는 법을 본다.
 
-- 작업의 모양으로 컨트롤러를 고른다. 계속 도는 복제본(Deployment), 노드마다 하나(DaemonSet), 끝까지 실행(Job), 일정 실행(CronJob).
-- Deployment는 ReplicaSet을 관리하고, ReplicaSet은 요청한 Pod 수를 유지한다.
-- Job의 Pod 템플릿에는 `restartPolicy: Never` 또는 `OnFailure`만 쓸 수 있다.
-- `kubectl create`로 Deployment·Job·CronJob은 생성할 수 있지만, DaemonSet은 생성한 Deployment 매니페스트를 고쳐 만든다.
-- `kubectl create job 이름 --from=cronjob/이름`은 CronJob을 즉시 실행한다. 가장 빠른 테스트 방법이다.
-
-## 컨트롤러 고르기
+## 1. 컨트롤러 고르기
 
 | 리소스 | 용도 | Pod 수 |
 |---|---|---|
@@ -20,9 +15,19 @@
 
 단독 Pod는 노드가 죽어도 다시 스케줄되지 않는다. 문제가 일반 Pod를 요구하지 않으면 컨트롤러를 쓴다.
 
-![계속 도는 복제본, 노드마다 하나, 끝까지 실행, 일정 실행에 따라 컨트롤러를 고른다.](/diagrams/ckad-w1-controller-choice.svg)
+```demo
+controller-choice-ckad
+```
 
-## Deployment
+```check
+q: 단독 Pod가 있던 노드가 죽으면?
+- -다른 노드에 다시 생긴다
++ 다시 스케줄되지 않는다
+- -Job으로 바뀐다
+why: 다시 만들어 주는 컨트롤러가 없습니다.
+```
+
+## 2. Deployment
 
 ```bash
 kubectl create deployment web --image=nginx:1.29 --replicas=3 --dry-run=client -o yaml > web.yaml
@@ -54,7 +59,7 @@ spec:
 - `spec.template`이 바뀔 때만 새 ReplicaSet이 생긴다. `replicas`만 바꾸면 생기지 않는다.
 - Deployment의 Pod는 `restartPolicy: Always`를 쓴다.
 
-## DaemonSet
+## 3. DaemonSet
 
 `kubectl create daemonset`은 없다. Deployment를 생성한 뒤 `kind`를 바꾸고 DaemonSet에 없는 필드(`replicas`, `strategy`, `status`)를 지운다.
 
@@ -86,7 +91,7 @@ spec:
 - 대상 노드는 `nodeSelector`나 노드 어피니티로 제한한다.
 - `updateStrategy`는 `RollingUpdate`(기본) 또는 `OnDelete`다.
 
-## Job
+## 4. Job
 
 ```bash
 kubectl create job pi --image=perl:5.34 -- perl -Mbignum=bpi -wle "print bpi(200)"
@@ -103,7 +108,19 @@ kubectl create job pi --image=perl:5.34 -- perl -Mbignum=bpi -wle "print bpi(200
 - `activeDeadlineSeconds`가 `backoffLimit`보다 우선한다. 기한이 지나면 Job은 실패한다.
 - `OnFailure`는 같은 Pod 안에서 컨테이너를 다시 시작한다. `Never`는 시도마다 새 Pod를 만들어 실패한 Pod와 로그가 남는다.
 
-## CronJob
+```demo
+job-retry-ckad
+```
+
+```check
+q: 실패한 시도의 Pod와 로그를 남기려면 restartPolicy는?
+- -Always
+- -OnFailure
++ Never
+why: Never는 시도마다 새 Pod를 만듭니다.
+```
+
+## 5. CronJob
 
 ```bash
 kubectl create cronjob backup --image=busybox:1.37 --schedule="0 2 * * *" -- sh -c "date"
@@ -138,7 +155,11 @@ spec:
 - `suspend: true`는 이후 실행을 멈춘다. `startingDeadlineSeconds`는 놓친 실행이 얼마나 늦게 시작할 수 있는지 제한한다.
 - 중첩에 주의한다. Job 설정은 `jobTemplate.spec`, Pod 설정은 `jobTemplate.spec.template.spec`에 둔다.
 
-## 실행 중인 워크로드 읽고 바꾸기
+```demo
+cron-overlap-ckad
+```
+
+## 6. 실행 중인 워크로드 읽고 바꾸기
 
 ```bash
 kubectl get deploy,rs,ds,job,cronjob -n NS
@@ -152,7 +173,7 @@ kubectl edit deploy web
 - `edit`와 `set`은 살아 있는 객체를 바꾼다. 문제에서 파일을 요구하면 먼저 `kubectl get deploy web -o yaml > web.yaml`로 저장한다.
 - 소유 관계는 레이블이 정한다. 떠도는 Pod에 일치하는 레이블을 붙이면 ReplicaSet이 수를 맞추려고 Pod를 지울 수 있다.
 
-## Job·CronJob 함정
+## 7. Job·CronJob 함정
 
 | 증상 | 원인 | 해결 |
 |---|---|---|
@@ -170,7 +191,24 @@ kubectl logs -l job-name=count
 - Job의 Pod에는 `job-name` 레이블이 붙어 로그를 고르기 쉽다.
 - Job을 삭제하면 기본적으로 Pod도 함께 삭제된다.
 
-## 실습 과제
+```check
+q: Job 템플릿에 쓸 수 없는 restartPolicy는?
++ Always
+- -Never
+- -OnFailure
+why: Job의 Pod는 끝날 수 있어야 합니다.
+```
+
+## 정리와 직접 해보기
+
+- 작업의 모양으로 컨트롤러를 고른다. 계속 도는 복제본(Deployment), 노드마다 하나(DaemonSet), 끝까지 실행(Job), 일정 실행(CronJob).
+- Deployment는 ReplicaSet을 관리하고, ReplicaSet은 요청한 Pod 수를 유지한다.
+- Job의 Pod 템플릿에는 `restartPolicy: Never` 또는 `OnFailure`만 쓸 수 있다.
+- `kubectl create`로 Deployment·Job·CronJob은 생성할 수 있지만, DaemonSet은 생성한 Deployment 매니페스트를 고쳐 만든다.
+- `kubectl create job 이름 --from=cronjob/이름`은 CronJob을 즉시 실행한다. 가장 빠른 테스트 방법이다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs/concepts/workloads` 아래 "Deployments", "Jobs", "CronJob".
 
@@ -241,7 +279,7 @@ kubectl get cronjob clean -o yaml | grep -E 'HistoryLimit|activeDeadline'
 
 - `timeZone`이 없으면 kube-controller-manager의 시간대를 따른다.
 
-## 📖 용어
+### 📖 용어
 
 - **컨트롤러** : 실제 상태를 선언한 상태로 맞춰 가는 반복 루프.
 - **ReplicaSet** : 같은 Pod를 정해진 수만큼 유지한다. 보통 Deployment가 관리한다.
@@ -250,6 +288,7 @@ kubectl get cronjob clean -o yaml | grep -E 'HistoryLimit|activeDeadline'
 - **CronJob** : cron 일정에 따라 Job을 만든다.
 - **backoffLimit** : Job이 실패로 표시되기 전까지 허용하는 실패 횟수.
 - **toleration** : 일치하는 테인트가 있는 노드에도 Pod가 스케줄되게 한다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
