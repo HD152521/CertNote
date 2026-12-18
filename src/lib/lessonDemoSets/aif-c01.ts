@@ -160,6 +160,62 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: "가드레일과 사람 확인을 거쳐 내보냅니다" },
     ],
   },
+  "kb-flow-aif-c01": {
+    nodes: [
+      { name: "문서", sub: "S3 등" },
+      { name: "벡터 저장소", sub: "조각의 임베딩" },
+      { name: "질문", sub: "임베딩으로 검색" },
+      { name: "FM", sub: "근거로 답변" },
+    ],
+    steps: [
+      { active: [0, 1], text: "미리: 문서를 잘게 쪼개 임베딩으로 저장합니다. 문서가 바뀌면 다시 동기화합니다" },
+      { active: [2, 1], text: "질문할 때: 질문을 임베딩해 가까운 조각을 찾습니다" },
+      { active: [1, 3], text: "찾은 조각을 프롬프트에 첨부합니다" },
+      { active: [3], text: "FM이 그 근거로 답하고 인용을 붙일 수 있습니다" },
+    ],
+  },
+  "voice-pipeline-aif-c01": {
+    nodes: [
+      { name: "음성", sub: "통화 녹음" },
+      { name: "Transcribe", sub: "음성 → 텍스트" },
+      { name: "Comprehend·Translate", sub: "분석·번역" },
+      { name: "Polly", sub: "텍스트 → 음성" },
+    ],
+    steps: [
+      { active: [0, 1], text: "Transcribe가 음성을 글로 받아씁니다" },
+      { active: [1, 2], text: "콜센터 분석: 그 글을 Comprehend에 넣어 감정을 봅니다" },
+      { active: [1, 2], text: "통역: 그 글을 Translate로 번역합니다" },
+      { active: [2, 3], text: "Polly가 번역된 글을 다시 음성으로 읽습니다" },
+    ],
+  },
+  "lex-slots-aif-c01": {
+    nodes: [
+      { name: "사용자 발화", sub: "\"부산 가는 비행기\"" },
+      { name: "인텐트", sub: "하려는 일" },
+      { name: "슬롯", sub: "필요한 정보" },
+      { name: "Lambda", sub: "실제 처리" },
+    ],
+    steps: [
+      { active: [0, 1], text: "말에서 인텐트를 판별합니다. 항공편 예약입니다" },
+      { active: [1, 2], text: "도착지와 날짜는 채워지고 출발지는 비어 있습니다" },
+      { active: [0, 2], text: "빈 슬롯을 되묻습니다. \"어디에서 출발하시나요?\"" },
+      { active: [2, 3], text: "모두 채워지면 Lambda를 호출해 예약합니다" },
+    ],
+  },
+  "service-order-aif-c01": {
+    nodes: [
+      { name: "① 정해진 작업인가", sub: "예면 완성형" },
+      { name: "② 입력이 무엇인가", sub: "사진, 문서, 글, 음성" },
+      { name: "③ 생성·개방형인가", sub: "Bedrock 또는 Q" },
+      { name: "④ 커스텀 예측인가", sub: "SageMaker" },
+    ],
+    steps: [
+      { active: [0], text: "먼저 정해진 한 가지 작업인지 봅니다" },
+      { active: [0, 1], text: "예라면 입력 종류로 완성형 서비스를 고릅니다" },
+      { active: [2], text: "아니라면 생성이나 개방형 질문인지 봅니다. 직접 조립은 Bedrock, 바로 쓰기는 Q입니다" },
+      { active: [3], text: "커스텀 예측 모델이면 SageMaker입니다" },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -389,6 +445,110 @@ export const PICKS: Record<string, PickData> = {
       { label: "Top-P 0.7", on: [0], note: "누적 확률 0.7까지라 말만 남습니다." },
       { label: "Top-P 0.9", on: [0, 1], note: "누적 확률 0.9까지라 말과 얼룩말이 남습니다." },
       { label: "temperature 높임", on: [0, 1, 2], note: "분포가 평평해져 유니콘도 뽑힐 수 있습니다." },
+    ],
+  },
+  "bedrock-api-aif-c01": {
+    boxes: [
+      { name: "내 앱", sub: "API 하나" },
+      { name: "Bedrock", sub: "완전관리형" },
+      { name: "여러 제공사의 FM", sub: "Anthropic, Amazon, Meta 등" },
+    ],
+    options: [
+      { label: "호출하기", on: [0, 1, 2], note: "API 호출만으로 모델을 씁니다. GPU나 호스팅이 필요 없습니다." },
+      { label: "모델 바꾸기", on: [1, 2], note: "같은 API에서 용도에 맞는 모델을 고릅니다." },
+      { label: "인프라 관리", on: [1], note: "관리는 Bedrock이 합니다." },
+    ],
+  },
+  "bedrock-features-aif-c01": {
+    boxes: [
+      { name: "Knowledge Bases", sub: "읽기" },
+      { name: "Agents", sub: "실행" },
+      { name: "Guardrails", sub: "막기" },
+      { name: "커스터마이징", sub: "모델 바꾸기" },
+    ],
+    options: [
+      { label: "환불 규정을 알려 줘", on: [0], note: "모델이 모르는 사내 지식을 읽어 옵니다." },
+      { label: "예약을 변경해 줘", on: [1], note: "외부 API를 호출해 실행합니다." },
+      { label: "개인정보가 새지 않게", on: [2], note: "대화 전체에 안전 규칙을 겁니다." },
+      { label: "특정 작업 성능을 올리자", on: [3], note: "예시 데이터로 추가 학습하거나 증류합니다." },
+    ],
+  },
+  "inference-choose-aif-c01": {
+    boxes: [
+      { name: "실시간", sub: "바로 응답, 항상 켜짐" },
+      { name: "서버리스", sub: "간헐적 트래픽" },
+      { name: "배치 변환", sub: "쌓인 데이터를 한꺼번에" },
+      { name: "비동기", sub: "크고 오래 걸림" },
+    ],
+    options: [
+      { label: "지금 답이 필요 + 트래픽 꾸준", on: [0], note: "지연이 중요하면 실시간입니다. 트래픽이 없어도 비용이 듭니다." },
+      { label: "지금 답이 필요 + 가끔 불규칙", on: [1], note: "쉬다가 첫 요청을 받을 때 준비 시간이 있습니다." },
+      { label: "쌓인 데이터를 정해진 때에", on: [2], note: "매일 밤처럼 모아서 처리합니다." },
+      { label: "하나씩 오고 크고 오래 걸림", on: [3], note: "대용량 페이로드와 긴 처리에 맞습니다." },
+    ],
+  },
+  "bedrock-vs-sagemaker-aif-c01": {
+    boxes: [
+      { name: "Bedrock", sub: "완성된 요리를 주문" },
+      { name: "SageMaker", sub: "공유 주방" },
+    ],
+    options: [
+      { label: "기존 FM으로 충분하다", on: [0], note: "빠르게 생성형 기능을 붙입니다." },
+      { label: "내 데이터로 내 모델을 통제해야 한다", on: [1], note: "알고리즘, 하이퍼파라미터, 데이터를 내가 정합니다." },
+      { label: "둘 다 필요하다", on: [0, 1], note: "생성형은 Bedrock, 전통 ML은 SageMaker로 함께 운영합니다." },
+    ],
+  },
+  "ai-services-aif-c01": {
+    boxes: [
+      { name: "Rekognition", sub: "이미지·영상" },
+      { name: "Textract", sub: "문서" },
+      { name: "Comprehend·Translate", sub: "글" },
+      { name: "Transcribe", sub: "음성 → 글" },
+      { name: "Polly", sub: "글 → 음성" },
+    ],
+    options: [
+      { label: "사진·영상", on: [0], note: "객체, 얼굴, 부적절 콘텐츠를 찾습니다." },
+      { label: "서류", on: [1], note: "표와 양식의 구조까지 읽습니다." },
+      { label: "글", on: [2], note: "의미 분석은 Comprehend, 번역은 Translate입니다." },
+      { label: "말소리", on: [3], note: "받아씁니다." },
+      { label: "글을 읽어 주기", on: [4], note: "음성으로 합성합니다." },
+    ],
+  },
+  "personalize-forecast-aif-c01": {
+    boxes: [
+      { name: "상호작용 기록", sub: "클릭, 구매, 시청" },
+      { name: "날짜 붙은 과거 수치", sub: "시계열" },
+      { name: "사용자별 아이템 목록", sub: "추천" },
+      { name: "미래 숫자", sub: "예측" },
+    ],
+    options: [
+      { label: "Personalize", on: [0, 2], note: "\"이 사람이 좋아할 만한 것\"을 내놓습니다." },
+      { label: "Forecast", on: [1, 3], note: "수요처럼 앞으로의 숫자를 내놓습니다." },
+    ],
+  },
+  "three-layers-aif-c01": {
+    boxes: [
+      { name: "완성형 AI 서비스", sub: "쉽고 통제 적음" },
+      { name: "Bedrock·Amazon Q", sub: "중간" },
+      { name: "SageMaker", sub: "어렵고 통제 큼" },
+    ],
+    options: [
+      { label: "기능만 빨리 붙이기", on: [0], note: "모델을 신경 쓰지 않고 호출합니다." },
+      { label: "생성형 앱·비서", on: [1], note: "빌딩 블록이나 완성형 비서를 씁니다." },
+      { label: "커스텀 모델 만들기", on: [2], note: "데이터와 알고리즘을 내가 통제합니다." },
+    ],
+  },
+  "pipelines-aif-c01": {
+    boxes: [
+      { name: "Transcribe", sub: "음성 → 글" },
+      { name: "Textract", sub: "문서 → 글" },
+      { name: "Comprehend", sub: "분석" },
+      { name: "Translate·Polly", sub: "번역·읽기" },
+    ],
+    options: [
+      { label: "콜센터 분석", on: [0, 2], note: "통화를 글로 바꿔 감정과 개체를 분석합니다." },
+      { label: "간이 통역", on: [0, 3], note: "받아쓰고 번역해 다시 읽어 줍니다." },
+      { label: "문서 자동화", on: [1, 2], note: "양식을 뽑고 민감정보를 식별합니다." },
     ],
   },
 };
