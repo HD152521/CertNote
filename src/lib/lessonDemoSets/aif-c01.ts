@@ -258,6 +258,50 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: "기록과 절차로 지켰음을 증명합니다" },
     ],
   },
+  "r-token-loop-aif-c01": {
+    nodes: [
+      { name: "지금까지의 토큰", sub: "입력" },
+      { name: "확률 예측", sub: "LLM" },
+      { name: "토큰 하나 선택", sub: "샘플링" },
+      { name: "이어 붙이기", sub: "출력" },
+    ],
+    steps: [
+      { active: [0], text: "모델은 지금까지의 토큰을 봅니다" },
+      { active: [1], text: "다음에 올 토큰의 확률을 예측합니다" },
+      { active: [2], text: "그럴듯한 토큰 하나를 고릅니다. 그래서 답이 조금씩 달라집니다" },
+      { active: [3, 0], text: "붙인 뒤 다시 반복합니다. 입력과 출력 토큰이 모두 요금이 됩니다" },
+    ],
+  },
+  "r-rag-aif-c01": {
+    nodes: [
+      { name: "문서", sub: "청크로 나눔" },
+      { name: "임베딩", sub: "벡터로 변환" },
+      { name: "벡터 DB", sub: "저장·검색" },
+      { name: "FM", sub: "답 생성" },
+    ],
+    steps: [
+      { active: [0], text: "미리: 문서를 청크로 나눕니다" },
+      { active: [1, 2], text: "미리: 청크를 벡터로 바꿔 저장합니다" },
+      { active: [1, 2], text: "질문할 때: 질문도 벡터로 바꿔 가까운 청크를 찾습니다" },
+      { active: [3], text: "질문할 때: 찾은 청크를 프롬프트에 붙여 답을 만듭니다" },
+    ],
+  },
+  "r-eliminate-aif-c01": {
+    nodes: [
+      { name: "읽기", sub: "질문 문장부터" },
+      { name: "종류 판정", sub: "무엇을 묻나" },
+      { name: "소거", sub: "조건 위반 제거" },
+      { name: "남은 둘 비교", sub: "조건 충족" },
+      { name: "답", sub: "선택" },
+    ],
+    steps: [
+      { active: [0], text: "질문 문장을 먼저 읽습니다" },
+      { active: [1], text: "어떤 종류의 문제인지 정합니다" },
+      { active: [2], text: "조건을 어기는 보기를 지웁니다" },
+      { active: [3], text: "둘 다 가능하면 조건을 더 많이 채우는 쪽을 봅니다" },
+      { active: [4], text: "답을 고르고 넘어갑니다" },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -673,6 +717,148 @@ export const PICKS: Record<string, PickData> = {
       { label: "누가 호출했나", on: [0], note: "API 활동은 CloudTrail에 남습니다." },
       { label: "무엇을 묻고 답했나", on: [1], note: "직접 켜야 남습니다. 입력 내용이 그대로 담깁니다." },
       { label: "감사에 둘 다 필요", on: [0, 1], note: "행위와 내용을 함께 증명합니다." },
+    ],
+  },
+  "r-learning-aif-c01": {
+    boxes: [
+      { name: "지도학습", sub: "정답 있음" },
+      { name: "비지도학습", sub: "정답 없음" },
+      { name: "강화학습", sub: "보상 신호" },
+    ],
+    options: [
+      { label: "사기/정상 표시가 있는 거래", on: [0], note: "레이블이 있으니 지도학습(분류)입니다." },
+      { label: "비슷한 고객끼리 묶기", on: [1], note: "정답 없이 구조를 찾는 군집화입니다." },
+      { label: "시행착오로 점수 올리기", on: [2], note: "행동의 보상을 보고 배웁니다." },
+    ],
+  },
+  "r-params-aif-c01": {
+    boxes: [
+      { name: "temperature 낮춤", sub: "일관" },
+      { name: "temperature 높임", sub: "다양" },
+      { name: "새 지식 넣기", sub: "RAG 등" },
+    ],
+    options: [
+      { label: "분류·추출", on: [0], note: "정답이 하나인 작업은 낮춥니다." },
+      { label: "광고 문구 후보", on: [1], note: "다양한 후보가 필요하면 높입니다." },
+      { label: "모델이 모르는 사내 정보", on: [2], note: "파라미터로는 지식이 생기지 않습니다." },
+    ],
+  },
+  "r-pipeline-aif-c01": {
+    boxes: [
+      { name: "Transcribe", sub: "음성→글" },
+      { name: "Textract", sub: "문서→글" },
+      { name: "Translate", sub: "번역" },
+      { name: "Comprehend", sub: "뜻 분석" },
+    ],
+    options: [
+      { label: "통화 녹음의 감정", on: [0, 3], note: "글로 바꾼 뒤 감정을 분석합니다." },
+      { label: "스캔 문서의 엔터티", on: [1, 3], note: "글자를 꺼낸 뒤 뜻을 분석합니다." },
+      { label: "외국어 음성 번역", on: [0, 2], note: "받아쓴 뒤 번역합니다." },
+    ],
+  },
+  "r-customize-aif-c01": {
+    boxes: [
+      { name: "프롬프트", sub: "가중치 그대로" },
+      { name: "RAG", sub: "가중치 그대로" },
+      { name: "파인튜닝", sub: "가중치 변경" },
+      { name: "증류", sub: "작은 모델 학습" },
+    ],
+    options: [
+      { label: "어제 바뀐 규정으로 답하기", on: [1], note: "문서만 갱신하면 됩니다." },
+      { label: "예시 몇 개로 형식 맞추기", on: [0], note: "가장 싸고 빠른 방법부터 씁니다." },
+      { label: "말투·형식을 일관되게 학습", on: [2], note: "가중치를 바꿔 행동을 익히게 합니다." },
+      { label: "비용과 지연 줄이기", on: [3], note: "큰 모델의 응답으로 작은 모델을 가르칩니다." },
+    ],
+  },
+  "r-layer-aif-c01": {
+    boxes: [
+      { name: "층 1", sub: "AI 서비스 API" },
+      { name: "층 3", sub: "Bedrock · Q" },
+      { name: "층 2", sub: "SageMaker" },
+    ],
+    options: [
+      { label: "정해진 한 기능으로 충분", on: [0], note: "받아쓰기, 번역, OCR 같은 일입니다." },
+      { label: "새 콘텐츠나 자유 대화", on: [1], note: "생성형 AI 층을 봅니다." },
+      { label: "직접 학습·통제 필요", on: [2], note: "운영 부담이 가장 커 마지막에 고릅니다." },
+    ],
+  },
+  "r-risk-aif-c01": {
+    boxes: [
+      { name: "RAG·출처·그라운딩", sub: "근거 확인" },
+      { name: "데이터 점검·Clarify", sub: "편향 측정" },
+      { name: "Guardrails", sub: "차단·마스킹" },
+    ],
+    options: [
+      { label: "없는 사실을 지어냄", on: [0], note: "근거 문서를 주고 확인합니다." },
+      { label: "특정 집단에 불리함", on: [1], note: "원인인 데이터를 살피고 편향을 잽니다." },
+      { label: "유해한 말이 나옴", on: [2], note: "정책으로 걸러 냅니다." },
+    ],
+  },
+  "r-records-aif-c01": {
+    boxes: [
+      { name: "CloudTrail", sub: "API 호출" },
+      { name: "CloudWatch", sub: "지표·로그" },
+      { name: "Config", sub: "리소스 설정" },
+      { name: "Artifact", sub: "AWS 규정 보고서" },
+    ],
+    options: [
+      { label: "누가 모델을 호출했나", on: [0], note: "행위의 기록입니다." },
+      { label: "지연이 늘면 알림", on: [1], note: "지표를 보고 경보를 냅니다." },
+      { label: "설정이 규칙에 맞나", on: [2], note: "구성 상태와 변경을 봅니다." },
+      { label: "AWS의 감사 보고서 받기", on: [3], note: "AWS 쪽 증빙을 내려받습니다." },
+    ],
+  },
+  "r-duty-aif-c01": {
+    boxes: [
+      { name: "AWS", sub: "클라우드 자체" },
+      { name: "고객", sub: "클라우드 안" },
+    ],
+    options: [
+      { label: "데이터센터 출입 통제", on: [0], note: "물리 인프라는 AWS 몫입니다." },
+      { label: "IAM 권한 설정", on: [1], note: "누구에게 무엇을 허용할지는 고객이 정합니다." },
+      { label: "데이터 암호화 설정", on: [1], note: "어떤 데이터를 어떻게 보호할지는 고객 몫입니다." },
+    ],
+  },
+  "r-pace-aif-c01": {
+    boxes: [
+      { name: "25분", sub: "22번 근처" },
+      { name: "50분", sub: "43번 근처" },
+      { name: "75분", sub: "1차 통과 끝" },
+      { name: "90분", sub: "검토 마침" },
+    ],
+    options: [
+      { label: "첫 구간", on: [0], note: "막히면 표시하고 넘어갑니다." },
+      { label: "둘째 구간", on: [1], note: "여기가 밀리면 속도를 올립니다." },
+      { label: "1차 통과", on: [2], note: "모든 문항에 잠정 답이 있어야 합니다." },
+      { label: "2차 검토", on: [2, 3], note: "표시해 둔 문항을 다시 봅니다." },
+    ],
+  },
+  "r-translate-aif-c01": {
+    boxes: [
+      { name: "Textract", sub: "추출" },
+      { name: "Comprehend", sub: "분석" },
+      { name: "Transcribe", sub: "음성→글" },
+      { name: "Polly", sub: "글→음성" },
+      { name: "Rekognition", sub: "이미지·영상" },
+    ],
+    options: [
+      { label: "영수증의 표 꺼내기", on: [0], note: "동사가 추출입니다." },
+      { label: "리뷰의 긍정·부정", on: [1], note: "뜻을 분석합니다." },
+      { label: "회의 녹음을 글로", on: [2], note: "음성을 받아씁니다." },
+      { label: "안내문을 읽어 주기", on: [3], note: "글을 음성으로 만듭니다." },
+      { label: "사진 속 객체 찾기", on: [4], note: "이미지를 분석합니다." },
+    ],
+  },
+  "r-qualifier-aif-c01": {
+    boxes: [
+      { name: "관리형 서비스", sub: "API·Bedrock·Q" },
+      { name: "직접 구축", sub: "SageMaker" },
+      { name: "RAG", sub: "재학습 없음" },
+    ],
+    options: [
+      { label: "최소한의 ML 전문 지식으로", on: [0], note: "이미 만들어진 것을 씁니다." },
+      { label: "모델을 완전히 통제", on: [1], note: "직접 학습·배포합니다." },
+      { label: "재학습 없이 최신 정보", on: [2], note: "문서를 검색해 붙입니다." },
     ],
   },
 };
