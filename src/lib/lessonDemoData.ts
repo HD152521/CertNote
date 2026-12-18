@@ -949,6 +949,62 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '같은 Trace ID의 조각을 모으면 3초 중 외부 API가 2.8초라는 식으로 병목이 보입니다' },
     ],
   },
+  'spot-reclaim-w10': {
+    nodes: [
+      { name: 'AWS', sub: 'On-Demand 수요가 늘어 회수 결정' },
+      { name: 'IMDS 신호', sub: 'spot/instance-action' },
+      { name: '앱', sub: '체크포인트, graceful shutdown' },
+      { name: 'ASG', sub: '다른 타입으로 대체' },
+    ],
+    steps: [
+      { active: [0], text: '회수는 가격이 입찰가를 넘어서가 아니라 정가 고객에게 용량을 돌려줘야 할 때 일어납니다' },
+      { active: [1], text: '메타데이터 경로에 회수 시각이 찍히고 EventBridge로도 받을 수 있습니다. 2분 예고입니다' },
+      { active: [2], text: '2분 안에 작업을 체크포인트로 저장하고 로드 밸런서에서 빠집니다' },
+      { active: [3], text: 'Mixed Instances Policy라면 ASG가 다른 타입의 Spot이나 On-Demand로 채웁니다' },
+    ],
+  },
+  'it-tiering-w10': {
+    nodes: [
+      { name: 'Frequent Access', sub: '기본 계층' },
+      { name: 'Infrequent Access', sub: '30일 미접근' },
+      { name: 'Archive Instant', sub: '90일 미접근' },
+      { name: '다시 접근', sub: '즉시 Frequent로 복귀' },
+    ],
+    steps: [
+      { active: [0], text: '객체별로 마지막 접근 시각을 추적합니다. 처음에는 Frequent Access입니다' },
+      { active: [1], text: '30일 연속 접근이 없으면 자동으로 Infrequent Access로 내려갑니다' },
+      { active: [2], text: '90일 미접근이면 Archive Instant Access까지 내려갑니다' },
+      { active: [3, 0], text: '접근하면 Frequent로 올라옵니다. 검색 비용과 최소 보관 위약금이 없는 대신 객체당 소액의 모니터링 수수료가 있습니다' },
+    ],
+  },
+  'nat-vs-gw-w10': {
+    nodes: [
+      { name: '프라이빗 EC2', sub: 'S3로 대량 읽기와 쓰기' },
+      { name: 'NAT Gateway', sub: '시간당 + GB당 처리 요금' },
+      { name: '라우팅 테이블', sub: 'S3 prefix list 경로' },
+      { name: 'S3', sub: 'AWS 백본으로 직접' },
+    ],
+    steps: [
+      { active: [0, 1, 3], text: 'NAT를 거치면 시간당 요금과 GB당 처리 요금이 모두 붙습니다. 대량 전송이면 폭증합니다' },
+      { active: [2], text: 'Gateway Endpoint를 만들면 라우팅 테이블에 S3로 가는 특수 경로가 추가됩니다' },
+      { active: [0, 2, 3], text: 'S3 트래픽이 NAT와 인터넷 게이트웨이를 거치지 않고 AWS 백본으로 직접 흐릅니다' },
+      { active: [3], text: 'Gateway Endpoint는 완전 무료입니다. S3와 DynamoDB만 제공합니다' },
+    ],
+  },
+  'budget-action-w10': {
+    nodes: [
+      { name: '청구 데이터', sub: '사용량과 비용' },
+      { name: 'Budgets', sub: '사전 한도와 임계값' },
+      { name: '알림', sub: 'SNS, 이메일, Chatbot' },
+      { name: 'Budgets Actions', sub: 'IAM, SCP, 인스턴스 중지' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'Budgets가 비용, 사용량, SP와 RI의 적용률과 활용률까지 예산으로 감시합니다' },
+      { active: [1, 2], text: '임계값에 도달하면 SNS, 이메일, Chatbot으로 알립니다' },
+      { active: [1, 3], text: '임계 도달 시 IAM 정책을 붙이거나 SCP를 적용하거나 EC2와 RDS를 중지합니다' },
+      { active: [3], text: '사람이 깨어나길 기다리지 않고 시스템이 지출을 자동으로 멈춥니다. 빌 쇼크의 방어막입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2096,6 +2152,114 @@ export const PICKS: Record<string, PickData> = {
       { label: '열린 포트와 저활용 자원 같은 계정 점검', on: [1], note: '여섯 카테고리로 점검합니다.' },
       { label: '내 인스턴스가 도는 하드웨어의 예정된 점검', on: [2], note: 'Health API와 EventBridge로 자동 대응합니다.' },
       { label: 'm5.2xlarge를 줄여도 되는지', on: [3], note: 'ML이 구체적인 타입을 권장합니다.' },
+    ],
+  },
+  'sp-pick-w10': {
+    boxes: [
+      { name: 'Compute SP', sub: '~66%, 가장 유연' },
+      { name: 'EC2 Instance SP', sub: '~72%, 패밀리와 리전 고정' },
+      { name: 'Reserved Instance', sub: 'RDS 등 매니지드 DB' },
+    ],
+    options: [
+      { label: 'EC2, Fargate, Lambda를 한 약정으로 덮고 싶다', on: [0], note: '인스턴스 타입과 리전이 바뀌어도 할인이 따라옵니다.' },
+      { label: '패밀리와 리전을 고정하는 대신 더 깎고 싶다', on: [1], note: '크기와 OS는 자유롭습니다.' },
+      { label: 'RDS 비용을 1년 약정으로 줄인다', on: [2], note: '시험 키워드는 RDS, Redshift, ElastiCache에 RI입니다.' },
+    ],
+  },
+  'cost-layer-pick-w10': {
+    boxes: [
+      { name: 'Savings Plans', sub: '24/7 안정 베이스라인' },
+      { name: 'Spot', sub: '내결함성 배치와 실험' },
+      { name: 'On-Demand', sub: '예측 불가능한 짧은 스파이크' },
+      { name: 'Compute Optimizer', sub: '크기를 정밀화' },
+    ],
+    options: [
+      { label: '항상 켜 둔 서비스의 기본 사용량', on: [0], note: '3년 약정이 가장 깊게 할인됩니다.' },
+      { label: '중단돼도 체크포인트로 이어지는 배치 작업', on: [1], note: '최대 90% 절감하지만 2분 예고로 회수됩니다.' },
+      { label: '예측할 수 없는 짧은 급증', on: [2], note: '약정하지 않고 쓴 만큼 냅니다.' },
+      { label: 'CPU 5%만 쓰는 m5.4xlarge', on: [3], note: 'ML로 right-sizing 권장을 냅니다.' },
+    ],
+  },
+  's3-class-pick-w10': {
+    boxes: [
+      { name: 'Standard', sub: '자주 접근, 최소 보관 없음' },
+      { name: 'Standard-IA', sub: '30일, 검색료 있음' },
+      { name: 'Intelligent-Tiering', sub: '패턴을 모를 때' },
+      { name: 'Glacier, Deep Archive', sub: '90일, 180일 최소 보관' },
+    ],
+    options: [
+      { label: '30일 안에 자주 바뀌거나 삭제되는 데이터', on: [0], note: 'IA로 옮기면 최소 과금 때문에 오히려 비쌉니다.' },
+      { label: '자주 안 쓰지만 가끔 꺼내고 한 달 이상 둘 데이터', on: [1], note: '확실히 드물게 접근하는 데이터에 맞습니다.' },
+      { label: '접근 패턴을 모르거나 변덕스럽다', on: [2], note: '불확실성을 S3에 맡기고 소액 수수료를 냅니다.' },
+      { label: '규제 때문에 보관만 하고 거의 꺼내지 않는다', on: [3], note: '꺼낼 때 몇 시간을 기다릴 수 있어야 합니다.' },
+    ],
+  },
+  'storage-cost-pick-w10': {
+    boxes: [
+      { name: 'Lifecycle', sub: '시간 기반 전환과 만료' },
+      { name: 'Bucket Keys', sub: 'KMS 호출 99% 절감' },
+      { name: 'gp3', sub: 'EBS 용량과 IOPS 분리' },
+      { name: 'Storage Lens', sub: '사용량과 비용 가시화' },
+    ],
+    options: [
+      { label: '로그를 30일 후 IA, 90일 후 Glacier로', on: [0], note: '온도 곡선이 뻔한 데이터에 맞습니다.' },
+      { label: 'SSE-KMS 비용이 너무 높다', on: [1], note: '보안은 유지하고 KMS 호출만 줄입니다.' },
+      { label: 'gp2에서 더 높은 IOPS를 얻으려 용량을 늘리는 중', on: [2], note: 'gp3는 용량과 IOPS를 독립 설정합니다.' },
+      { label: '어떤 버킷에 미완료 멀티파트가 쌓였는지 찾기', on: [3], note: '유료 고급 메트릭이 권장까지 냅니다.' },
+    ],
+  },
+  'transfer-path-pick-w10': {
+    boxes: [
+      { name: '같은 AZ', sub: '무료' },
+      { name: '다른 AZ', sub: '양방향 GB당 요금' },
+      { name: '다른 리전', sub: 'inter-region 전송료' },
+      { name: '인터넷', sub: 'egress 요금' },
+    ],
+    options: [
+      { label: '같은 AZ의 두 인스턴스가 통신', on: [0], note: '물리적으로 가장 가까워 요금이 없습니다.' },
+      { label: 'Multi-AZ 복제와 NLB cross-zone', on: [1], note: '고가용성의 대가로 AZ 간 전송료가 붙습니다.' },
+      { label: '리전 간 복제(CRR)', on: [2], note: '정말 필요한 데이터만 복제합니다.' },
+      { label: '사용자에게 직접 내려받게 한다', on: [3], note: '나가는 데이터는 유료입니다. inbound는 대체로 무료입니다.' },
+    ],
+  },
+  'transfer-fix-pick-w10': {
+    boxes: [
+      { name: 'Gateway Endpoint', sub: 'S3, DynamoDB 무료' },
+      { name: 'CloudFront', sub: '캐시와 낮은 egress 단가' },
+      { name: 'Interface Endpoint', sub: 'ENI와 GB 요금' },
+      { name: 'Transit Gateway', sub: '처리 요금, 확장 편의' },
+    ],
+    options: [
+      { label: 'NAT Gateway로 S3 트래픽이 폭증한다', on: [0], note: 'NAT와 인터넷을 우회하는 무료 경로입니다.' },
+      { label: '글로벌 사용자에게 정적 콘텐츠를 배포', on: [1], note: 'origin에서 edge로 가는 구간이 무료입니다.' },
+      { label: '인터넷에 노출하지 않고 다른 서비스에 사설 접근', on: [2], note: '트래픽이 적으면 NAT보다 비쌀 수 있습니다.' },
+      { label: '수십 개의 VPC를 허브와 스포크로 연결', on: [3], note: '두 VPC만 잇는다면 Peering이 더 쌉니다.' },
+    ],
+  },
+  'cost-tool-pick-w10': {
+    boxes: [
+      { name: 'Cost Explorer', sub: '빠른 그래프, 예측' },
+      { name: 'CUR', sub: 'S3로 내보내 Athena 분석' },
+      { name: 'Budgets', sub: '고정 임계값' },
+      { name: 'Anomaly Detection', sub: 'ML 패턴 기반' },
+    ],
+    options: [
+      { label: '지난달 EC2 비용이 왜 늘었는지 몇 번의 클릭으로', on: [0], note: '사전 집계된 데이터를 빠르게 탐색합니다.' },
+      { label: '세분화된 청구 데이터를 Athena로 분석', on: [1], note: '시간과 리소스 단위 원본을 S3로 내보냅니다.' },
+      { label: '이번 달 비용이 1000달러를 넘으면 알림', on: [2], note: '고정 한도를 넘으면 알립니다.' },
+      { label: '평소와 다른 갑작스러운 급증을 잡고 싶다', on: [3], note: '시기마다 변동이 크면 고정 임계값은 무용합니다.' },
+    ],
+  },
+  'advisor-tool-pick-w10': {
+    boxes: [
+      { name: 'Trusted Advisor', sub: '규칙 기반 임계값' },
+      { name: 'Compute Optimizer', sub: 'ML right-sizing' },
+      { name: 'Storage Lens', sub: 'S3 전용 대시보드' },
+    ],
+    options: [
+      { label: '유휴 EIP와 미연결 EBS 같은 명백한 낭비', on: [0], note: '서비스 한도와 보안까지 폭넓게 점검합니다.' },
+      { label: 'EC2의 최적 타입과 크기 추천', on: [1], note: '비용 가시화 도구가 아닙니다.' },
+      { label: 'S3 클래스 분포와 미완료 멀티파트', on: [2], note: 'S3라는 특정 도메인을 깊게 봅니다.' },
     ],
   },
 };

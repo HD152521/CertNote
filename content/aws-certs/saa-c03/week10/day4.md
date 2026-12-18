@@ -1,14 +1,11 @@
+<!-- layout: steps -->
 # Day 4 - 비용 거버넌스는 왜 "측정·책임·자동화" 세 단계로 나뉘나
 
-지금까지 컴퓨팅(Day 1)·스토리지(Day 2)·네트워크(Day 3)에서 개별 비용을 줄이는 방법을 봤다. 그런데 조직이 커지면 더 근본적인 문제가 생긴다 — **누가, 무엇에, 얼마를 쓰는지 아무도 모른다.** 엔지니어 수백 명이 각자 리소스를 띄우는 환경에서, 어느 날 청구서가 두 배가 되면 그 원인을 추적하는 데만 며칠이 걸린다. 비용 거버넌스는 이 혼돈을 다스리는 운영 체계이고, 그 핵심은 **측정 없이는 관리할 수 없다(you can't manage what you can't measure)**는 경영학의 오래된 격언이다. 비용을 보이게 만들고(가시화), 누가 책임지는지 정하고(책임), 한도를 넘으면 자동으로 막는(자동화) 세 단계가 AWS 거버넌스 도구의 뼈대다.
+비용 거버넌스를 측정, 책임, 자동화로 본다.
 
-이 세 단계가 모인 운영 방법론이 **FinOps**다. 2018년 무렵 클라우드 비용 폭증을 겪은 기업들이 "비용은 인프라팀만의 일이 아니라 리소스를 만드는 엔지니어 모두의 책임"이라는 문화 전환을 공유하며 FinOps Foundation을 만들었다. FinOps의 표준 라이프사이클은 Inform(측정·가시화) → Optimize(최적화) → Operate(운영·자동화)의 반복인데, AWS의 Cost Explorer·Budgets·CUR·Cost Allocation Tags·Anomaly Detection은 정확히 이 라이프사이클을 구현하는 도구들이다. 이 글은 도구를 나열하는 대신, "Cost Explorer와 CUR이 왜 따로 있는지", "Budgets Actions가 어떻게 비용을 강제로 막는지", "태그 기반 비용 분리가 왜 조직 설계 문제인지"를 따라가며 SAA 비용 도메인의 거버넌스 축을 짚는다.
-
-## Cost Explorer와 CUR은 왜 둘 다 필요한가
+## 1. Cost Explorer와 CUR
 
 비용 데이터를 보는 도구가 둘 있다는 게 처음엔 헷갈린다. **Cost Explorer**와 **CUR(Cost and Usage Report)**는 같은 청구 데이터를 다루지만 목적이 정반대다.
-
-![청구 데이터는 Cost Explorer(빠른 그래프)와 CUR(Athena 분석)로 가고 Budgets Actions가 한도를 강제한다](/diagrams/saa-c03-w10-cost-tools-flow.svg)
 
 **Cost Explorer**는 **대화형 시각화 콘솔**이다. 서비스별·리전별·계정별·태그별로 비용을 그래프로 즉시 보고, 향후 12개월을 **예측(forecast)**하고, ML 기반 **이상 탐지**까지 한 화면에서 한다. 미리 집계된 데이터를 빠르게 탐색하는 데 최적화돼 있어 "지난달 EC2 비용이 왜 늘었지?"를 몇 번의 클릭으로 답한다. 대신 집계 단위가 정해져 있어 "특정 리소스 ID의 시간 단위 원가"처럼 극도로 세밀한 분석은 못 한다.
 
@@ -18,19 +15,47 @@
 
 > ⚠️ **함정**: "세분화된 청구 데이터를 Athena로 분석하라"는 시나리오의 정답은 항상 **CUR → S3 → Athena**다. Cost Explorer를 Athena로 쿼리한다거나 Cost Explorer에서 리소스 단위 SQL을 돌린다는 보기는 오답이다. 반대로 "비용을 빠르게 그래프로 보고 예측"이면 Cost Explorer다. 두 도구의 역할(빠른 시각화 vs 세밀 원본 분석)을 거꾸로 매핑하지 않는 게 핵심이다.
 
-## Budgets와 Budgets Actions: 측정에서 강제로
+```demo
+cost-tool-pick-w10
+```
+
+```check
+q: 세분화된 청구 데이터를 Athena로 분석하는 경로는?
+- Cost Explorer에서 SQL 실행
++ CUR에서 S3로 내보내 Athena로 쿼리
+why: 빠른 시각화는 Cost Explorer, 세밀한 원본 분석은 CUR입니다.
+```
+
+<!-- more -->
+지금까지 컴퓨팅(Day 1)·스토리지(Day 2)·네트워크(Day 3)에서 개별 비용을 줄이는 방법을 봤다. 그런데 조직이 커지면 더 근본적인 문제가 생긴다 — **누가, 무엇에, 얼마를 쓰는지 아무도 모른다.** 엔지니어 수백 명이 각자 리소스를 띄우는 환경에서, 어느 날 청구서가 두 배가 되면 그 원인을 추적하는 데만 며칠이 걸린다. 비용 거버넌스는 이 혼돈을 다스리는 운영 체계이고, 그 핵심은 **측정 없이는 관리할 수 없다(you can't manage what you can't measure)**는 경영학의 오래된 격언이다. 비용을 보이게 만들고(가시화), 누가 책임지는지 정하고(책임), 한도를 넘으면 자동으로 막는(자동화) 세 단계가 AWS 거버넌스 도구의 뼈대다.
+
+이 세 단계가 모인 운영 방법론이 **FinOps**다. 2018년 무렵 클라우드 비용 폭증을 겪은 기업들이 "비용은 인프라팀만의 일이 아니라 리소스를 만드는 엔지니어 모두의 책임"이라는 문화 전환을 공유하며 FinOps Foundation을 만들었다. FinOps의 표준 라이프사이클은 Inform(측정·가시화) → Optimize(최적화) → Operate(운영·자동화)의 반복인데, AWS의 Cost Explorer·Budgets·CUR·Cost Allocation Tags·Anomaly Detection은 정확히 이 라이프사이클을 구현하는 도구들이다. 이 글은 도구를 나열하는 대신, "Cost Explorer와 CUR이 왜 따로 있는지", "Budgets Actions가 어떻게 비용을 강제로 막는지", "태그 기반 비용 분리가 왜 조직 설계 문제인지"를 따라가며 SAA 비용 도메인의 거버넌스 축을 짚는다.
+<!-- /more -->
+
+## 2. Budgets와 Budgets Actions
 
 가시화는 사후적이다 — 비용이 이미 발생한 뒤에 본다. **AWS Budgets**는 여기서 한 걸음 나아가 **사전에 한도를 정하고 임계 도달 시 알림·행동**을 건다. 비용(Cost) 예산뿐 아니라 사용량(Usage), RI/SP의 적용률(Coverage)·활용률(Utilization)까지 예산으로 설정해, "이번 달 비용이 1000달러를 넘으면" 또는 "구매한 Savings Plan의 활용률이 80% 밑으로 떨어지면" 알린다. 알림은 SNS·이메일·Chatbot(Slack)으로 간다.
 
 진짜 강력한 건 **Budgets Actions**다. 단순 알림을 넘어, 예산 임계(예: 100%)에 도달하면 **자동으로 행동을 취한다** — 특정 IAM 정책을 사용자/그룹에 attach해 비싼 리소스 생성을 차단하거나, SCP를 적용하거나, EC2/RDS 인스턴스를 중지한다. 즉 "비용이 예산을 넘으면 사람이 깨어나 손쓰기를 기다리는" 대신, 시스템이 자동으로 지출을 멈춘다. 개발·실험 계정에서 폭주를 막는 안전장치로 특히 유용하다.
 
-![AWS Budgets는 고정 임계값에 도달하면 SNS·이메일 알림과 IAM 정책 연결, SCP 적용, EC2·RDS 중지 같은 예산 액션을 실행하고, Cost Anomaly Detection은 평소 패턴에서 벗어난 급증을 ML로 잡는다.](/diagrams/saa-c03-w10-budget-actions.svg)
-
-**사례**: 클라우드에서 가장 무서운 사고 중 하나가 **"빌 쇼크(bill shock)"**다 — 잘못된 설정이나 실수, 또는 노출된 자격증명을 악용한 공격자가 비싼 리소스(대형 GPU 인스턴스, 무한 Lambda 재귀 호출 등)를 대량으로 띄워 하룻밤에 수만 달러가 청구되는 사례다. 개인 개발자가 S3 버킷을 잘못 공개했다가 대량 다운로드 트래픽으로 수천 달러를 청구받거나, 노출된 AWS 키로 공격자가 암호화폐 채굴 인스턴스를 띄운 사고가 반복적으로 보고됐다. Budgets Actions는 이런 폭주에 대한 자동 차단막이고, 여기에 Anomaly Detection·Service Quotas·CloudTrail 모니터링을 결합하는 게 표준 방어다.
-
 Budgets와 별개로 **AWS Cost Anomaly Detection**은 ML로 평소 지출 패턴을 학습해 "갑작스러운 비정상 증가"를 자동 감지한다. Budgets가 "고정 한도(1000달러)를 넘으면" 같은 **임계값 기반**이라면, Anomaly Detection은 "평소 대비 통계적으로 이상한가"를 보는 **패턴 기반**이다. CloudWatch의 고정 임계 Alarm vs Anomaly Detection 관계와 똑같다 — 트래픽·비용이 시기마다 크게 변하면 고정 임계값은 무용지물이라 ML 기반 이상 탐지가 필요하다. 둘은 보완적이며, 보통 Anomaly Detection으로 "예상 못 한 급증"을, Budgets로 "정해둔 한도 초과"를 동시에 잡는다.
 
-## 태그 기반 비용 분리는 왜 조직 설계 문제인가
+```demo
+budget-action-w10
+```
+
+```check
+q: 비용이 시기마다 크게 변할 때 급증을 잡는 방법은?
+- 고정 임계 Budgets만 쓴다
++ Cost Anomaly Detection을 함께 쓴다
+why: Anomaly Detection은 평소 대비 통계적으로 이상한지를 봅니다.
+```
+
+<!-- more -->
+**사례**: 클라우드에서 가장 무서운 사고 중 하나가 **"빌 쇼크(bill shock)"**다 — 잘못된 설정이나 실수, 또는 노출된 자격증명을 악용한 공격자가 비싼 리소스(대형 GPU 인스턴스, 무한 Lambda 재귀 호출 등)를 대량으로 띄워 하룻밤에 수만 달러가 청구되는 사례다. 개인 개발자가 S3 버킷을 잘못 공개했다가 대량 다운로드 트래픽으로 수천 달러를 청구받거나, 노출된 AWS 키로 공격자가 암호화폐 채굴 인스턴스를 띄운 사고가 반복적으로 보고됐다. Budgets Actions는 이런 폭주에 대한 자동 차단막이고, 여기에 Anomaly Detection·Service Quotas·CloudTrail 모니터링을 결합하는 게 표준 방어다.
+<!-- /more -->
+
+## 3. 태그 기반 비용 분리
 
 "마케팅팀이 이번 달 얼마 썼나?"에 답하려면, 모든 리소스에 **누구의 것인지** 표시가 있어야 한다. **Cost Allocation Tags**가 이 역할을 한다 — 리소스에 `Project`, `Environment`, `Owner`, `CostCenter` 같은 태그를 달고, 관리 계정에서 이 태그를 **활성화**하면, 그 시점 이후의 비용이 태그 값별로 그룹화되어 Cost Explorer·CUR·청구서에 나타난다.
 
@@ -40,7 +65,14 @@ Budgets와 별개로 **AWS Cost Anomaly Detection**은 ML로 평소 지출 패�
 
 **Cost Categories**는 태그보다 한 단계 위의 추상화다. 여러 태그·계정·서비스를 회사가 정의한 비즈니스 카테고리(예: "프로덕트 A", "공유 인프라", "보안")로 자동 분류하는 규칙 엔진이다. 태그가 누락되거나 일관되지 않은 현실에서, Cost Categories로 "계정 X와 태그 Y는 프로덕트 A로 친다" 같은 규칙을 걸어 사후적으로 비용을 비즈니스 단위로 재조직한다.
 
-## 멀티 계정 거버넌스: Consolidated Billing의 경제학
+```check
+q: Cost Allocation Tags를 활성화하면 과거 비용도 분류되는가? (시험 기본 전제)
+- 과거 비용도 자동으로 분류된다
++ 활성화한 시점부터 집계된다
+why: 그래서 리소스를 만들기 전에 태그 전략을 정해야 합니다.
+```
+
+## 4. Consolidated Billing
 
 Organizations 환경에서 여러 계정을 쓰면 **Consolidated Billing**(통합 결제)이 비용에 직접 영향을 준다. 모든 멤버 계정의 사용량이 관리 계정에서 합산되는데, 이게 단순 편의를 넘어 실제 할인을 만든다.
 
@@ -48,7 +80,14 @@ Organizations 환경에서 여러 계정을 쓰면 **Consolidated Billing**(통�
 
 **Billing Conductor**는 통합 결제 위에 "사용자 정의 청구"를 올리는 도구다. 리셀러(MSP)가 고객에게 마진을 붙여 청구하거나, 대기업이 내부 부서에 공유 인프라 비용을 특정 규칙으로 배분할 때 쓴다. 실제 AWS 청구와 별개로 "보여주는 청구서(pro forma)"를 만들어, 내부 차지백을 회사의 회계 규칙에 맞게 조정한다. SAA에서 깊이 묻진 않지만 "멀티 계정 환경에서 부서·고객별 커스텀 청구"라는 키워드가 보이면 Billing Conductor가 신호다.
 
-## 운영 추천 도구의 협업
+```check
+q: 계정 A가 산 Savings Plan을 다 못 쓰면 남는 할인은?
+- 소멸한다
++ 다른 계정의 사용량에 자동 적용된다
+why: Consolidated Billing이 SP와 RI를 공유합니다.
+```
+
+## 5. 추천 도구의 협업
 
 비용 거버넌스의 마지막 조각은 **무엇을 줄일지 추천받는 것**이다. 세 도구가 보완 관계로 협업한다.
 
@@ -62,7 +101,18 @@ Organizations 환경에서 여러 계정을 쓰면 **Consolidated Billing**(통�
 
 > ⚠️ **함정**: 시험은 이 세 도구의 역할을 자주 섞어 묻는다. "ML 기반 EC2 right-sizing"이면 Compute Optimizer, "사용 안 하는 리소스·서비스 한도·보안까지 폭넓은 점검"이면 Trusted Advisor, "S3 스토리지 클래스 분포·비용 가시화"면 Storage Lens다. Compute Optimizer가 비용 가시화 도구가 아니고, Trusted Advisor가 ML right-sizing 도구가 아니라는 경계를 정확히 잡아야 한다.
 
-## CLI로 직접 만져보기
+```demo
+advisor-tool-pick-w10
+```
+
+```check
+q: ML 기반 EC2 right-sizing에 맞는 도구는?
+- Trusted Advisor
++ Compute Optimizer
+why: Trusted Advisor는 규칙 기반이라 ML right-sizing 도구가 아닙니다.
+```
+
+## 6. 명령어로 확인
 
 ```bash
 # 월 1000 USD 비용 예산 생성
@@ -103,8 +153,6 @@ aws cur put-report-definition --report-definition '{
 비용 거버넌스는 측정·책임·자동화 세 단계로 FinOps 라이프사이클을 구현한다. ① **Cost Explorer**(빠른 시각화·예측·이상 탐지)와 **CUR**(세분화 원본을 S3로 내보내 Athena 분석)는 OLAP vs raw warehouse처럼 역할이 갈린다 — "Athena 세밀 분석"이면 CUR, "빠른 그래프·예측"이면 Cost Explorer. ② **Budgets**는 사전 한도와 임계 알림을, **Budgets Actions**는 임계 도달 시 IAM·SCP·인스턴스 중지로 강제 차단을 제공하고, **Anomaly Detection**은 ML로 비정상 급증을 패턴 기반으로 잡는다(빌 쇼크 방어). ③ **Cost Allocation Tags**는 비용을 부서·프로젝트로 분리하되 활성화 시점부터 (기본적으로) 소급 없이 집계되므로 사전 태그 전략과 강제가 필요하고, 이는 showback/chargeback이라는 조직 설계 결정이다. ④ **Consolidated Billing**은 볼륨 할인 합산·SP/RI 공유·SCP 가드레일로 멀티 계정 경제성을 만든다. ⑤ Trusted Advisor·Compute Optimizer·Storage Lens는 거친 청소→정밀 조정→도메인 특화로 협업한다.
 
 다음 글에서는 한 주 동안 본 컴퓨팅·스토리지·네트워크·거버넌스 네 축을 종합해, 실제 SAA 시험에 나오는 비용 시나리오를 키워드로 빠르게 매핑하는 통합 복습을 한다.
-
----
 
 ## 📝 연습 문제
 
