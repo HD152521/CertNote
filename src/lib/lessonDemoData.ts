@@ -73,6 +73,107 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '경계와 세션 정책 안에 들면 허용, 벗어나면 거부합니다' },
     ],
   },
+  'create-vpc': {
+    nodes: [
+      { name: 'VPC', sub: '10.0.0.0/16' },
+      { name: '서브넷', sub: '10.0.0.0/24, AZ-a' },
+      { name: '인터넷 게이트웨이', sub: 'igw-xxx' },
+      { name: '라우팅 테이블', sub: '0.0.0.0/0 → igw' },
+    ],
+    steps: [
+      { active: [0], text: '1) create-vpc: 격리된 네트워크가 생깁니다. 아직 어디로도 나가지 못합니다' },
+      { active: [0, 1], text: '2) create-subnet: VPC 안에 AZ 하나에 묶인 조각을 만듭니다' },
+      { active: [0, 2], text: '3) IGW를 만들어 VPC에 attach합니다. 문만 달린 상태입니다' },
+      { active: [2, 3], text: '4) 라우팅 테이블에 0.0.0.0/0 → igw 경로를 넣습니다' },
+      { active: [1, 3], text: '5) 서브넷을 이 라우팅 테이블에 연결하면 비로소 Public 서브넷이 됩니다' },
+    ],
+  },
+  'nat-path': {
+    nodes: [
+      { name: '프라이빗 EC2', sub: '10.0.10.5' },
+      { name: 'NAT Gateway', sub: '퍼블릭 서브넷, EIP 보유' },
+      { name: '인터넷 게이트웨이', sub: '0.0.0.0/0 → igw' },
+      { name: '외부 API', sub: '인터넷' },
+    ],
+    steps: [
+      { active: [0, 1], text: '프라이빗 서브넷의 라우팅 테이블이 0.0.0.0/0을 NAT GW로 보냅니다' },
+      { active: [1, 2], text: 'NAT GW가 출발지 주소를 자기 EIP로 바꿔 IGW로 내보냅니다' },
+      { active: [2, 3], text: '패킷이 인터넷을 지나 외부 API에 닿습니다' },
+      { active: [3, 1, 0], text: '응답은 NAT GW의 연결 기록을 따라 같은 길로 돌아옵니다. 밖에서 먼저 거는 요청은 막힙니다' },
+    ],
+  },
+  'ssm-flow': {
+    nodes: [
+      { name: 'SSM Agent', sub: '프라이빗 EC2 안' },
+      { name: 'SSM 엔드포인트', sub: 'HTTPS 443' },
+      { name: '운영자', sub: 'IAM 인증, 콘솔 또는 CLI' },
+      { name: '인바운드 22', sub: '열지 않아도 됨' },
+    ],
+    steps: [
+      { active: [0, 1], text: '에이전트가 먼저 바깥쪽으로 HTTPS 연결을 걸어 대기합니다' },
+      { active: [2, 1], text: '운영자가 IAM 권한으로 세션을 요청합니다' },
+      { active: [0, 1, 2], text: '이미 열려 있는 그 연결 위에 양방향 채널이 만들어집니다' },
+      { active: [3], text: '들어오는 포트가 없으니 SSH 키도 22번 포트도 필요 없습니다' },
+    ],
+  },
+  'fw-order': {
+    nodes: [
+      { name: '들어오는 패킷', sub: '인터넷 또는 다른 인스턴스' },
+      { name: 'NACL', sub: '서브넷 경계, stateless' },
+      { name: '보안 그룹', sub: 'ENI 경계, stateful' },
+      { name: 'EC2', sub: '인스턴스' },
+    ],
+    steps: [
+      { active: [0, 1], text: '패킷이 서브넷에 들어오면 NACL이 먼저 규칙을 번호 순서대로 봅니다' },
+      { active: [1, 2], text: 'NACL을 통과하면 ENI 경계의 보안 그룹이 허용 규칙을 확인합니다' },
+      { active: [2, 3], text: '둘 다 허용해야 EC2에 닿습니다. 하나라도 거부하면 패킷이 떨어집니다' },
+      { active: [3, 2, 1], text: '나가는 패킷은 역순입니다. SG는 응답을 자동 통과시키지만 NACL은 응답 규칙도 필요합니다' },
+    ],
+  },
+  'nacl-reply': {
+    nodes: [
+      { name: '클라이언트 요청', sub: '목적지 443' },
+      { name: 'NACL inbound', sub: '443 허용' },
+      { name: '서버 응답', sub: '임시 포트 32768~' },
+      { name: 'NACL outbound', sub: '임시 포트 허용이 있어야' },
+    ],
+    steps: [
+      { active: [0, 1], text: '요청은 inbound 443 허용 규칙을 통과합니다' },
+      { active: [2], text: '서버는 요청이 온 포트가 아니라 임시(ephemeral) 포트로 응답을 보냅니다' },
+      { active: [2, 3], text: 'NACL은 stateless라 이 응답도 outbound 규칙으로 따로 허용해야 합니다' },
+      { active: [3], text: '표준은 임시 포트 1024-65535를 모두 허용하는 것입니다. 빠뜨리면 응답이 나가지 못합니다' },
+    ],
+  },
+  'db-to-s3': {
+    nodes: [
+      { name: 'DB 서브넷 인스턴스', sub: 'S3에 백업을 쓰려는 패킷' },
+      { name: 'local 라우팅', sub: 'VPC 안에서만 유효' },
+      { name: 'Gateway Endpoint', sub: 'S3 prefix list' },
+      { name: 'S3', sub: 'AWS 백본 안' },
+    ],
+    steps: [
+      { active: [0, 1], text: '목적지가 VPC 밖이라 local 경로로는 갈 수 없습니다' },
+      { active: [0], text: 'IGW로 보내면 인터넷에 노출됩니다. DB 서브넷에는 그 경로를 두지 않습니다' },
+      { active: [0], text: 'NAT GW로 보내면 나가고 돌아오는 데이터에 처리 비용이 붙습니다' },
+      { active: [0, 2, 3], text: 'S3 prefix list를 Gateway Endpoint로 보내면 인터넷 없이 백본으로 직행합니다. 무료입니다' },
+    ],
+  },
+  'trace-5': {
+    nodes: [
+      { name: '1. 라우팅 테이블', sub: '목적지 경로가 있는가' },
+      { name: '2. Public IP·NAT', sub: '주소 변환이 되는가' },
+      { name: '3. NACL', sub: '서브넷 규칙, 임시 포트' },
+      { name: '4. 보안 그룹', sub: 'ENI 규칙' },
+      { name: '5. OS 방화벽·앱', sub: 'listen 포트, DNS' },
+    ],
+    steps: [
+      { active: [0], text: '경로가 없으면 패킷은 블랙홀로 갑니다. 가장 먼저 봅니다' },
+      { active: [1], text: '밖으로 나갈 주소가 있는지, NAT가 붙어 있는지 확인합니다' },
+      { active: [2], text: 'stateless라서 들어오는 방향과 응답 방향, 임시 포트까지 봅니다' },
+      { active: [3], text: '인스턴스 단위 허용 규칙과 SG 참조를 확인합니다' },
+      { active: [4], text: '여기까지 모두 맞는데도 안 되면 인스턴스 안의 방화벽과 앱을 봅니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -152,6 +253,166 @@ export const PICKS: Record<string, PickData> = {
       { label: '2·3일차', on: [1], note: 'User·Group·Role·Policy, STS, 신뢰 정책, Permissions Boundary를 봤습니다.' },
       { label: '4일차', on: [2], note: 'OU, SCP, Control Tower, RAM, StackSets를 봤습니다.' },
       { label: '함께 쓰면', on: [0, 1, 2], note: '어느 계정의 어느 리전 리소스에, 누가 무엇을 할 수 있는가를 묻는 문제가 나옵니다.' },
+    ],
+  },
+  'public-check': {
+    boxes: [
+      { name: '라우팅 테이블', sub: '0.0.0.0/0 → IGW' },
+      { name: 'Public IP', sub: '또는 EIP' },
+      { name: 'SG·NACL', sub: '트래픽 허용' },
+      { name: '인터넷과 통신', sub: '세 가지가 모두 있어야' },
+    ],
+    options: [
+      { label: '셋 모두 있음', on: [0, 1, 2, 3], note: '세 조건이 모두 맞아 외부와 통신합니다.' },
+      { label: 'IGW 경로 없음', on: [1, 2], note: '패킷이 나갈 길이 없습니다. 가장 먼저 의심할 곳입니다.' },
+      { label: 'Public IP 없음', on: [0, 2], note: '길은 있지만 인터넷에서 이 인스턴스를 가리킬 주소가 없습니다.' },
+      { label: 'SG가 막음', on: [0, 1], note: '길과 주소가 있어도 보안 그룹이 막으면 통신하지 못합니다.' },
+    ],
+  },
+  'prefix-match': {
+    boxes: [
+      { name: '10.0.0.0/8', sub: '→ Transit Gateway' },
+      { name: '10.0.5.0/24', sub: '→ NAT Gateway' },
+      { name: '0.0.0.0/0', sub: '→ 인터넷 게이트웨이' },
+    ],
+    options: [
+      { label: '목적지 10.0.5.9', on: [1], note: '세 경로 중 /8, /24, /0이 모두 맞지만 가장 긴 prefix인 /24가 이깁니다.' },
+      { label: '목적지 10.2.3.4', on: [0], note: '/8과 /0이 맞고, 더 긴 /8이 이깁니다.' },
+      { label: '목적지 8.8.8.8', on: [2], note: '기본 경로 /0만 맞으므로 IGW로 나갑니다.' },
+    ],
+  },
+  'nat-az': {
+    boxes: [
+      { name: 'AZ-a 프라이빗', sub: '앱 서버' },
+      { name: 'AZ-b 프라이빗', sub: '앱 서버' },
+      { name: 'AZ-a NAT GW', sub: '퍼블릭 서브넷' },
+      { name: 'AZ-b NAT GW', sub: '퍼블릭 서브넷' },
+    ],
+    options: [
+      { label: 'AZ마다 NAT GW', on: [0, 1, 2, 3], note: '각 AZ가 자기 NAT GW를 씁니다. AZ-a가 죽어도 AZ-b의 outbound는 유지됩니다.' },
+      { label: 'NAT GW 하나 (AZ-a)', on: [0, 1, 2], note: '비용은 줄지만 AZ-a가 죽으면 AZ-b 프라이빗까지 outbound가 막히고, AZ를 건너는 트래픽 비용도 듭니다.' },
+    ],
+  },
+  'access-compare': {
+    boxes: [
+      { name: '22번 포트 열기', sub: '인바운드 SSH' },
+      { name: 'SSH 키 관리', sub: '운영자 부담' },
+      { name: '자동 감사 기록', sub: 'CloudTrail, CloudWatch Logs' },
+      { name: '프라이빗에 직접 접근', sub: 'Bastion 없이' },
+    ],
+    options: [
+      { label: 'Bastion + SSH', on: [0, 1], note: '22번 포트와 영구 키 관리가 필요하고, Bastion 자체가 공격 대상이 됩니다.' },
+      { label: 'Session Manager', on: [2, 3], note: '포트도 키도 필요 없고 감사 기록이 자동으로 남습니다. 시험의 가장 안전한 접근 방법입니다.' },
+      { label: 'EIC Endpoint', on: [3], note: 'Bastion 없이 프라이빗 인스턴스에 SSH 도구로 접근합니다. IAM으로 통제합니다.' },
+    ],
+  },
+  'sg-chain': {
+    boxes: [
+      { name: '인터넷', sub: '0.0.0.0/0' },
+      { name: 'ALB SG', sub: '443 허용' },
+      { name: 'App SG', sub: '8080, ALB SG에서만' },
+      { name: 'DB SG', sub: '5432, App SG에서만' },
+    ],
+    options: [
+      { label: '인터넷 → ALB', on: [0, 1], note: '인터넷에서는 ALB의 443만 열려 있습니다.' },
+      { label: 'ALB → App', on: [1, 2], note: 'App SG는 IP가 아니라 ALB SG에 속한 ENI를 source로 허용합니다.' },
+      { label: 'App → DB', on: [2, 3], note: 'DB SG는 App SG에 속한 인스턴스만 5432로 받습니다.' },
+      { label: '인터넷 → DB', on: [0], note: '허용 규칙이 없어서 닿지 못합니다. SG는 허용만 적기 때문에 나머지는 기본 거부입니다.' },
+    ],
+  },
+  'sg-vs-nacl': {
+    boxes: [
+      { name: 'ENI 단위', sub: '변경 영향이 작음' },
+      { name: '서브넷 단위', sub: '변경 영향이 큼' },
+      { name: '응답 자동 허용', sub: 'stateful' },
+      { name: 'Deny 규칙', sub: '특정 IP 차단 가능' },
+    ],
+    options: [
+      { label: '보안 그룹', on: [0, 2], note: '인스턴스 단위로 걸고, 허용 규칙만 적고, 응답은 자동 통과합니다. 보안 규칙의 중심입니다.' },
+      { label: 'NACL', on: [1, 3], note: '서브넷 전체에 걸리고 Deny가 됩니다. 의심 IP 대역 차단 같은 광역 정책에 씁니다.' },
+    ],
+  },
+  'peering-mesh': {
+    boxes: [
+      { name: 'VPC A', sub: '10.0.0.0/16' },
+      { name: 'VPC B', sub: '10.1.0.0/16' },
+      { name: 'VPC C', sub: '10.2.0.0/16' },
+    ],
+    options: [
+      { label: 'A와 B 피어링', on: [0, 1], note: '두 VPC가 서로의 라우팅 테이블에 pcx 경로를 넣으면 통신합니다. CIDR이 겹치면 안 됩니다.' },
+      { label: 'B와 C 피어링', on: [1, 2], note: 'B와 C도 따로 연결해야 합니다.' },
+      { label: 'A에서 C로', on: [0], note: 'A와 C 사이에는 피어링이 없습니다. 피어링은 전이되지 않아서 B를 거쳐 가지 못합니다.' },
+    ],
+  },
+  'tgw-domains': {
+    boxes: [
+      { name: 'prod VPC', sub: 'prod 라우팅 테이블' },
+      { name: 'dev VPC', sub: 'dev 라우팅 테이블' },
+      { name: '공용 서비스 VPC', sub: 'AD, 로그 수집' },
+      { name: '온프레미스', sub: 'VPN 또는 DX' },
+    ],
+    options: [
+      { label: 'prod ↔ dev', on: [0], note: '두 attachment가 서로 다른 라우팅 테이블에 있어 서로 가는 경로가 없습니다. 자동으로 차단됩니다.' },
+      { label: 'prod → 공용', on: [0, 2], note: '공용 VPC는 양쪽 도메인에 경로를 열어 두므로 도구는 공유하면서 워크로드는 격리됩니다.' },
+      { label: 'dev → 공용', on: [1, 2], note: 'dev도 같은 공용 VPC를 씁니다.' },
+      { label: 'prod → 온프레미스', on: [0, 3], note: 'VPN과 DX도 attachment로 붙어 같은 허브에서 전이 라우팅됩니다.' },
+    ],
+  },
+  'endpoint-pick': {
+    boxes: [
+      { name: 'S3·DynamoDB', sub: '두 서비스만' },
+      { name: '다른 AWS 서비스·SaaS', sub: '100개 이상' },
+      { name: '무료', sub: '시간·GB 과금 없음' },
+      { name: '라우팅 테이블 경로', sub: 'prefix list' },
+      { name: 'ENI와 보안 그룹', sub: 'PrivateLink' },
+    ],
+    options: [
+      { label: 'Gateway Endpoint', on: [0, 2, 3], note: 'S3와 DynamoDB 전용입니다. 라우팅 테이블에 경로를 넣고 무료입니다.' },
+      { label: 'Interface Endpoint', on: [1, 4], note: '서브넷에 ENI를 만들어 거의 모든 서비스와 SaaS에 비공개로 닿습니다. 시간당·GB당 과금이고 SG를 붙일 수 있습니다.' },
+    ],
+  },
+  'hybrid-pick': {
+    boxes: [
+      { name: 'IPsec 암호화', sub: '기본 제공' },
+      { name: '빠른 설치', sub: '시간 단위' },
+      { name: '일관된 latency', sub: '변동 작음' },
+      { name: '대용량', sub: '1~100 Gbps' },
+    ],
+    options: [
+      { label: 'Site-to-Site VPN', on: [0, 1], note: '공용 인터넷 위의 IPsec 터널이라 금방 만들지만 latency가 흔들리고 터널당 약 1.25 Gbps입니다.' },
+      { label: 'Direct Connect', on: [2, 3], note: '물리 전용선이라 안정적이고 큽니다. 대신 설치에 주~월 단위가 걸리고 암호화는 별도입니다.' },
+      { label: 'DX + VPN 백업', on: [0, 1, 2, 3], note: '평소엔 DX를 쓰고 장애 때 VPN으로 넘어가는 하이브리드 표준 구성입니다.' },
+    ],
+  },
+  'conn-pick': {
+    boxes: [
+      { name: 'Peering', sub: '1:1' },
+      { name: 'Transit Gateway', sub: '허브' },
+      { name: 'Gateway Endpoint', sub: 'S3, DynamoDB' },
+      { name: 'Interface Endpoint', sub: 'PrivateLink' },
+      { name: 'Site-to-Site VPN', sub: 'IPsec' },
+      { name: 'Direct Connect', sub: '전용선' },
+    ],
+    options: [
+      { label: 'VPC 2개 직접 연결', on: [0], note: '두세 개면 Peering이 단순하고 무료입니다.' },
+      { label: '다수 VPC와 온프레미스', on: [1], note: '허브-스포크와 전이 라우팅은 Transit Gateway입니다.' },
+      { label: 'S3 비공개 접근', on: [2], note: '무료인 Gateway Endpoint를 먼저 떠올립니다.' },
+      { label: 'SaaS 비공개 접근', on: [3], note: '다른 AWS 서비스와 SaaS는 PrivateLink입니다.' },
+      { label: '빠른 온프레미스 연결', on: [4], note: '며칠이 아니라 몇 시간 안에 쓰려면 VPN입니다.' },
+      { label: '대용량·저지연 하이브리드', on: [5], note: '일관된 대역과 지연이 핵심이면 Direct Connect입니다.' },
+    ],
+  },
+  'week2-axes': {
+    boxes: [
+      { name: '라우팅 축', sub: '어디로 보낼까' },
+      { name: '방화벽 축', sub: '통과시킬까' },
+      { name: 'IGW·NAT·VGW·TGW', sub: '목적지 후보' },
+      { name: 'SG·NACL', sub: '정책 엔진' },
+    ],
+    options: [
+      { label: '패킷이 아예 안 나감', on: [0, 2], note: '보통 라우팅 경로 누락입니다. 라우팅 테이블과 게이트웨이를 봅니다.' },
+      { label: '응답이 안 돌아옴', on: [1, 3], note: '보통 방화벽입니다. NACL이 stateless라 응답 방향이 열려 있는지 봅니다.' },
+      { label: 'Endpoint', on: [0, 1], note: '라우팅 쪽으로는 AWS 서비스로 직행하는 경로이고, 방화벽 쪽으로는 Endpoint Policy가 걸립니다.' },
     ],
   },
 };
