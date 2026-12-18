@@ -1,12 +1,16 @@
+<!-- layout: steps -->
 # Day 3 - EC2 Image Builder, Golden AMI라는 운영 미덕
 
+오늘은 이미지를 만들고 교체하는 흐름을 본다. Image Builder, AMI 배포, Instance Refresh, DLM이다.
+
+## 1. 고쳐 쓰기와 새로 만들기
+
+전통적 서버 운영은 **mutable infrastructure**다. 한 번 만든 서버에 SSH로 들어가 패치하고, 설정을 바꾸고, 새 라이브러리를 설치한다. 시간이 지나면 같은 역할인 서버들이 미묘하게 다른 상태가 된다 — 누군가는 6개월 전 패치를 깜빡했고, 누군가는 디버깅 중 임시로 켰던 디버그 플래그를 끄지 않았다. 이 현상이 "snowflake server" 또는 "configuration drift"다.
+
+<!-- more -->
 운영팀이 한 번쯤 겪는 사건이 있다. 새벽에 보안팀이 "log4shell 패치를 모든 EC2에 즉시 적용하라"는 요청을 보낸다. SSM Patch Manager로 돌리려고 보니 일부 인스턴스는 Patch Manager Agent가 없고, 일부는 패치 후 부팅 안 되는 의존성이 있고, 일부는 패치 도중 워크로드가 멈춘다. 운영자는 "다음에는 새 AMI를 만들어 ASG에 통째로 갈아끼우자"고 다짐한다. 그게 Golden AMI 패턴이고, 그 다짐을 자동화한 게 **EC2 Image Builder**다.
 
 이 글에서는 Image Builder가 왜 단순한 Packer 대체품이 아니라 "AWS 네이티브 immutable infrastructure 파이프라인"으로 설계됐는지, Recipe·Component·Pipeline이라는 세 레이어가 어떤 책임 분리를 따르는지, 그리고 Golden AMI를 운영 ASG에 흘려보내는 정석 패턴(SSM Parameter Store + Launch Template `{{resolve:ssm:...}}`)이 어떻게 동작하는지 본다. 시험 표 암기가 아니라 "왜 Image Builder가 EC2 콘솔이 아닌 별도 서비스로 분리됐는가"라는 설계 의도를 따라가는 게 목표다.
-
-## Mutable vs Immutable: 인프라가 데이터인가 코드인가
-
-전통적 서버 운영은 **mutable infrastructure**다. 한 번 만든 서버에 SSH로 들어가 패치하고, 설정을 바꾸고, 새 라이브러리를 설치한다. 시간이 지나면 같은 역할인 서버들이 미묘하게 다른 상태가 된다 — 누군가는 6개월 전 패치를 깜빡했고, 누군가는 디버깅 중 임시로 켰던 디버그 플래그를 끄지 않았다. 이 현상이 "snowflake server" 또는 "configuration drift"다.
 
 **Immutable infrastructure**는 이 문제를 정반대 접근으로 푼다. 서버를 절대 수정하지 않는다. 패치가 필요하면 새 AMI를 만들고, 그 AMI로 새 인스턴스를 띄우고, 구 인스턴스를 종료한다. 서버는 데이터(state)가 아니라 코드(artifact)다.
 
@@ -15,8 +19,9 @@
 Immutable infrastructure는 함수형 프로그래밍의 immutable data structure와 정확히 같은 개념이다. Clojure의 persistent vector, Rust의 ownership system, React의 immutable state 업데이트가 모두 같은 원리다 — "수정하지 말고 새로 만들어라". 분산 시스템에서는 이 원칙이 더 강력하다. 같은 AMI ID에서 만들어진 100대의 EC2가 (User Data를 제외하면) 비트 단위로 동일하다는 보장은 운영 사고 추적을 극단적으로 단순화한다.
 
 Image Builder는 내부적으로 SSM Automation Document와 SSM Run Command를 활용한다. 빌드 인스턴스에 SSM Agent가 미리 설치돼 있어서, Image Builder는 빌드 인스턴스에 SSH 키를 심지 않고 SSM Session으로 명령을 실행한다. 그래서 빌드 인스턴스는 **인터넷 in-bound가 전혀 필요 없다** — SSM endpoint만 도달 가능하면 된다. Packer가 빌드 인스턴스에 SSH로 접속하는 모델보다 보안적으로 우수한 이유가 여기 있다. CloudTrail에 모든 빌드 명령이 SSM 호출로 기록되는 부가 효과도 있다.
+<!-- /more -->
 
-## Recipe·Component·Pipeline: 세 레이어의 책임 분리
+## 2. Image Builder의 구성
 
 Image Builder의 추상화는 단순해 보이지만 의도적인 분리다.
 
@@ -29,8 +34,13 @@ Image Builder의 추상화는 단순해 보이지만 의도적인 분리다.
 | **Pipeline** | 위 넷 + 실행 스케줄 | 가끔 |
 | **Image** | 빌드 결과물 (불변 artifact) | 매 실행 |
 
-![Component들이 Recipe로 묶이고, Infrastructure Configuration이 띄운 빌드 인스턴스가 Build→Test Component를 실행해 불변 AMI를 만들며, Distribution Configuration이 다른 리전·계정으로 복제한다](/diagrams/soa-c02-w7-image-pipeline.svg)
+> ⚠️ **함정**: Component YAML의 `action: ExecuteBash`는 SSM Run Command로 실행되는데, 기본 타임아웃이 7200초(2시간)다. 긴 패키지 빌드(예: GCC 컴파일)가 이 한도를 넘으면 조용히 timeout으로 실패한다. `timeoutSeconds`를 명시적으로 설정하지 않으면 디버깅이 어렵다. 또 ExecuteBash는 비대화형(non-interactive) bash라 `.bashrc`의 alias나 함수를 못 쓴다 — 명시적 PATH와 full path command 사용이 안전.
 
+```demo
+w7d3-1-soa-c02
+```
+
+<!-- more -->
 이 분리가 왜 중요한지는 "여러 OS용 Golden AMI를 운영한다"는 시나리오에서 드러난다. Amazon Linux 2, RHEL 8, Ubuntu 22.04 세 종류의 Golden AMI를 만들 때, 같은 "사내 CloudWatch Agent 설치" Component는 셋 모두에서 재사용된다. Recipe만 셋이고 Component는 공유된다. 만약 Image Builder가 Recipe와 Component를 합쳤다면 같은 코드를 세 번 복사해야 했다.
 
 Component YAML의 phase 구조도 의도가 있다.
@@ -43,13 +53,13 @@ phases:
 ```
 
 `validate`와 `test`가 분리된 이유는 **빌드 인스턴스와 실제 사용 인스턴스의 상태가 다를 수 있기 때문**이다. 빌드 인스턴스에서는 정상이지만 새 인스턴스로 띄울 때 cloud-init 단계에서 깨지는 경우가 있다. 예를 들어 빌드 중 hostname을 하드코딩했다면 새 인스턴스도 같은 hostname을 가져 ARP 충돌이 난다. test phase는 AMI를 실제로 띄워 같은 시나리오를 검증한다.
+<!-- /more -->
 
-> ⚠️ **함정**: Component YAML의 `action: ExecuteBash`는 SSM Run Command로 실행되는데, 기본 타임아웃이 7200초(2시간)다. 긴 패키지 빌드(예: GCC 컴파일)가 이 한도를 넘으면 조용히 timeout으로 실패한다. `timeoutSeconds`를 명시적으로 설정하지 않으면 디버깅이 어렵다. 또 ExecuteBash는 비대화형(non-interactive) bash라 `.bashrc`의 alias나 함수를 못 쓴다 — 명시적 PATH와 full path command 사용이 안전.
-
-## SSM Parameter Store + Launch Template의 우아함
+## 3. SSM 파라미터와 Launch Template
 
 Golden AMI를 만들고 끝이 아니다. 만들어진 AMI를 운영 ASG가 사용하게 만드는 메커니즘이 필요하다. AWS 권장 패턴은 다음과 같다.
 
+<!-- more -->
 ```
 [Image Builder Pipeline] → 새 AMI 생성
         ↓ (EventBridge rule)
@@ -70,11 +80,25 @@ Golden AMI를 만들고 끝이 아니다. 만들어진 AMI를 운영 ASG가 사�
 이 간접화 패턴은 OS의 동적 링킹(dynamic linking)과 정확히 같다. 실행 파일이 라이브러리 함수를 직접 참조하지 않고 PLT/GOT를 거쳐 참조하면 라이브러리 버전 업그레이드가 가능하다. SSM Parameter가 AMI에 대한 PLT 역할을 한다. Kubernetes의 Service → Pod 간 간접 참조도 같은 원리다. 분산 시스템에서 "이름을 통한 참조"가 거의 항상 "주소를 통한 참조"를 이긴다.
 
 Netflix는 자체 도구 Aminator로 매일 수천 개의 AMI를 빌드했다. 한 사건에서 새 AMI에 버그가 포함된 채 ASG에 흘러 들어가 약 30분 동안 서비스 일부가 죽었다. 사후 조치로 "AMI promotion gate"를 도입했다 — Image Builder가 만든 AMI는 먼저 `staging-latest` SSM Parameter로만 들어가고, 24시간 staging 환경에서 검증된 후에야 별도 Lambda가 `prod-latest`로 promote한다. 이 패턴은 이제 Spinnaker의 표준 워크플로다.
+<!-- /more -->
 
-## EC2 Instance Refresh: ASG가 AMI를 교체하는 방식
+## 4. Instance Refresh
 
 Launch Template이 새 AMI를 가리키게 됐다고 기존 ASG 인스턴스가 자동으로 갈아끼워지지 않는다. 두 가지 방법이 있다.
 
+```demo
+w7d3-2-soa-c02
+```
+
+```check
+q: Launch Template만 바꾸면 기존 인스턴스는?
++ 그대로다, Instance Refresh가 필요하다
+- 즉시 새 AMI로 바뀐다
+- 자동으로 종료된다
+why: 새 설정은 새로 뜨는 인스턴스에 적용됩니다.
+```
+
+<!-- more -->
 **자연 교체**: ASG가 scale-out 할 때, scale-in 할 때, 또는 헬스 체크 실패로 인스턴스를 교체할 때 새 인스턴스는 최신 Launch Template으로 만들어진다. 시간이 지나면 자연스럽게 새 AMI로 수렴하지만 강제할 수 없다.
 
 **Instance Refresh**: ASG의 `start-instance-refresh` API를 호출하면 모든 인스턴스를 점진적으로 새 Launch Template으로 교체한다. `MinHealthyPercentage`로 최소 가용 비율을, `InstanceWarmup`으로 새 인스턴스 워밍업 시간을 지정한다.
@@ -89,13 +113,15 @@ aws autoscaling start-instance-refresh \
 `CheckpointPercentages`가 흥미로운 기능이다. 20% 교체 후 10분 대기, 50%까지 교체 후 10분 대기, 마지막으로 100%까지 — 같은 ASG 안에서 자체 canary 배포가 된다. Preferences에 `AutoRollback: true`를 켜면 Instance Refresh가 실패하거나 지정한 CloudWatch Alarm(`AlarmSpecification`)이 ALARM이 될 때 자동 롤백된다(시작 전에 ASG에 저장돼 있던 구성으로 되돌림). 롤백은 시작 시 `DesiredConfiguration`을 지정했고 이전 구성이 번호가 있는 특정 Launch Template 버전일 때만 가능하다(`$Latest`·`$Default`는 불가). 알람만 지정하고 AutoRollback을 켜지 않으면 롤백 없이 실패로 끝난다.
 
 Instance Refresh는 내부적으로 Lifecycle Hook을 활용한다. 기존 인스턴스를 종료할 때 `Terminating:Wait` 상태로 잠시 멈추고, 새 인스턴스를 띄울 때 `Pending:Wait`로 멈춘다. 이 hook 동안 운영팀이 CodeDeploy로 코드 배포를 동시에 진행하거나, ALB Target Group 전환을 정확히 동기화할 수 있다. AWS re:Invent 2020 COM301 세션에서 자세히 다루는 패턴이다.
+<!-- /more -->
 
-![새 AMI 로 Launch Template 새 버전을 만든 뒤 start-instance-refresh 가 최소 정상 비율을 지키며 인스턴스를 배치로 교체하고 체크포인트에서 멈출 수 있는 흐름](/diagrams/soa-c02-w7-instance-refresh.svg)
-
-## DLM: 백업이 아니라 EBS Snapshot 라이프사이클
+## 5. DLM
 
 Data Lifecycle Manager(DLM)는 이름이 모호해서 "AWS Backup의 옛날 버전"으로 오해된다. 사실은 **EBS Snapshot과 EBS-backed AMI 전용 자동 생성·정리 도구**다. AWS Backup이 RDS·DynamoDB·EFS·FSx·S3·Storage Gateway까지 폭넓게 다루는 반면, DLM은 좁고 가벼우며 EBS에 특화돼 있다.
 
+> ⚠️ **함정**: DLM의 `RetainRule` 개수는 "성공한 스냅샷"만 센다. 스냅샷 생성이 실패하면 카운트되지 않으므로 retention=7이라도 실제 보관 스냅샷이 4-5개일 수 있다. 운영 알람으로 `dlm-policy-execution-failed` 메트릭을 모니터링하는 게 필수다.
+
+<!-- more -->
 DLM의 핵심 동작은 두 가지다.
 
 **Snapshot Lifecycle Policy**: 태그가 일치하는 EBS Volume에서 정기적으로 스냅샷을 만들고, retention 정책에 따라 오래된 스냅샷을 자동 삭제한다.
@@ -122,13 +148,13 @@ aws dlm create-lifecycle-policy \
 ```
 
 `FastRestoreRule`이 잘 알려지지 않은 옵션이다. 일반적인 EBS Snapshot은 lazy load 방식이라 새 볼륨으로 복원 후 첫 read에서 S3에서 블록을 가져오는 시간이 추가된다. Fast Snapshot Restore(FSR)는 미리 데이터를 EBS 백엔드에 pre-warm해두는 옵션으로, 복원 즉시 full performance를 낸다. 단 시간당 추가 비용이 발생한다(스냅샷 GB당).
+<!-- /more -->
 
-> ⚠️ **함정**: DLM의 `RetainRule` 개수는 "성공한 스냅샷"만 센다. 스냅샷 생성이 실패하면 카운트되지 않으므로 retention=7이라도 실제 보관 스냅샷이 4-5개일 수 있다. 운영 알람으로 `dlm-policy-execution-failed` 메트릭을 모니터링하는 게 필수다.
-
-## AMI 공유: 같은 EBS Snapshot을 가리키는 포인터
+## 6. AMI 공유
 
 다중 계정 환경에서 표준 Golden AMI를 공유하는 두 가지 방법이 있다.
 
+<!-- more -->
 **Account-level AMI Sharing** (`modify-image-attribute`): AMI에 다른 계정 ID를 launch permission으로 추가한다. 공유된 계정에서는 콘솔에 "Private images" 탭의 "Shared with me"로 보인다.
 
 **AWS Resource Access Manager (RAM)**: AMI를 Resource Share로 묶어 OU 또는 Organization 전체와 공유한다. 새 계정이 OU에 추가되면 자동으로 공유된다.
@@ -156,8 +182,9 @@ aws kms put-key-policy \
 ```
 
 가상의 사례로, 한 핀테크 회사가 PCI-DSS 컴플라이언스를 위해 운영 AMI를 분기마다 deprecate하는 정책을 도입했다. 자동화 스크립트가 90일 지난 AMI를 일괄 deregister하기 시작하자, 다른 계정에서 사용 중이던 ASG가 갑자기 scale-out 실패를 일으켰다 — Launch Template이 deprecated AMI를 참조하고 있었던 것. 사후 조치로 `aws ec2 enable-image-deprecation`을 먼저 적용하고(이건 새 launch는 막지만 기존 참조는 유지), 30일 grace period 후 deregister하는 단계를 추가했다. AWS는 2022년 EC2 Image Deprecation 기능을 정식 지원하기 시작했다.
+<!-- /more -->
 
-## Image Builder vs Packer: 언제 무엇을 쓸까
+## 7. Packer와 비교
 
 | 항목 | EC2 Image Builder | HashiCorp Packer |
 |------|-------------------|------------------|
@@ -171,12 +198,15 @@ aws kms put-key-policy \
 
 AWS 단일 클라우드 환경이라면 Image Builder가 더 매끄럽다. 멀티 클라우드라면 Packer가 강제 선택이다. 흥미로운 패턴은 **둘을 조합**하는 것 — Packer로 베이스 AMI를 만들어 멀티 클라우드 호환성을 확보하고, Image Builder로 그 위에 AWS 전용 에이전트(SSM, CloudWatch, Inspector)를 얹는 2단계 빌드. 실제로 Lyft·HashiCorp 자체가 이 패턴을 쓴다.
 
+<!-- more -->
 이 2단계 빌드는 Docker의 multi-stage build와 정확히 같은 패턴이다. base stage(공통 의존성) → application stage(앱 특화)의 layering으로 캐시 재사용과 보안 격리를 동시에 얻는다. Image Builder의 Recipe도 Parent Image + Components의 layered 구조로 같은 효과를 낸다.
+<!-- /more -->
 
-## Image Builder + Inspector 통합: 빌드 시 취약점 스캔
+## 8. Inspector 연동
 
 Image Builder는 빌드 파이프라인에 Amazon Inspector 스캔을 통합할 수 있다. Component yaml에 `aws-inspector` 액션이 있어 빌드 단계에서 자동으로 취약점 평가를 돌린다.
 
+<!-- more -->
 이 통합이 가져오는 효과는 **shift-left security**다. 운영에 배포된 후 Inspector가 취약점을 찾으면 이미 영향 범위가 크지만, 빌드 단계에서 찾으면 그 AMI는 distribute 안 된다. CVSS 점수 임계값을 정해 "Critical 또는 High 취약점 발견 시 파이프라인 실패"로 강제할 수 있다.
 
 ```yaml
@@ -191,14 +221,15 @@ phases:
 ```
 
 이 단계가 통과해야만 Distribution Configuration이 실행돼 다른 리전·계정에 AMI가 복제된다. 컴플라이언스 감사 관점에서도 강력하다 — "운영 환경의 모든 AMI는 빌드 시 Inspector 통과"라는 attestation을 자동으로 만들 수 있다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 두 가지다. 첫째, Image Builder는 단순한 AMI 자동화가 아니라 immutable infrastructure 철학의 AWS 네이티브 구현이다. Recipe·Component·Pipeline의 분리는 재사용성과 변경 빈도 차이를 반영한 의도적 설계다. 둘째, SSM Parameter + Launch Template의 `{{resolve:ssm:...}}` 간접 참조는 "AMI를 만들었다"와 "운영 ASG가 사용한다" 사이의 시간 간격을 자연스럽게 풀어준다.
 
+<!-- more -->
 다음 글에서는 시작 템플릿, Mixed Instances Policy, 그리고 ECS·Lambda까지의 확장을 보고 OpsWorks가 어디로 갔는지 짧게 짚는다. 오늘 만든 AMI가 실제 용량에 도달하는 과정이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

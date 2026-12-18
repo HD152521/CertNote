@@ -1,22 +1,25 @@
+<!-- layout: steps -->
 # Day 1 - CloudWatch Alarms: M of N 평가 모델과 Composite Alarm의 설계 철학
 
-새벽 2시 43분, 온콜 엔지니어의 폰이 세 번 연속 울린다. PagerDuty 알림 15개. EC2 CPU High, RDS Connections High, ALB 5xx High, ElastiCache CPU High, SQS Queue Depth High... 전부 같은 사고에서 파생됐다. 실제 근본 원인은 하나였는데, 엔지니어는 15개 알림에 압도돼 어디부터 봐야 할지 모른다. 이 상황이 **alert fatigue**의 교과서적 형태다.
+오늘은 CloudWatch Alarm을 본다. 세 상태, M of N, 빠진 데이터 처리, 복구 동작, 복합 알람까지다.
 
-CloudWatch Alarm은 AWS 운영의 가장 기본적인 자동화 트리거다. 그러나 "임계값 넘으면 알림"이라는 단순한 이해로 설계하면 새벽 온콜 엔지니어를 지치게 만드는 시스템이 된다. 오늘은 알람의 상태 머신, M of N 평가 알고리즘, Treat Missing Data, Composite Alarm, 그리고 Anomaly Detection 알람이 어떻게 설계됐는지 내부까지 들어간다.
-
-## CloudWatch Alarm의 3가지 상태와 유한 상태 머신 구조
+## 1. 세 가지 상태
 
 CloudWatch Alarm은 정확히 세 가지 상태만 가진다. **OK**: 메트릭이 임계값 안에 있다. **ALARM**: 임계값을 위반했다. **INSUFFICIENT_DATA**: 데이터가 부족해 판단을 내릴 수 없다. 이 세 상태 사이의 전이는 컴퓨터 과학의 유한 상태 머신(FSM, Finite State Machine) 개념의 직접 구현이다.
 
-![OK·ALARM·INSUFFICIENT_DATA 세 상태 사이를 M of N 위반·데이터 누락으로 오가며, 모든 전이가 EventBridge 이벤트를 발행하고, 알람 액션이 SNS·Auto Scaling·EC2 복구를 직접 실행한다](/diagrams/soa-c02-w3-alarm-states.svg)
+<!-- more -->
+새벽 2시 43분, 온콜 엔지니어의 폰이 세 번 연속 울린다. PagerDuty 알림 15개. EC2 CPU High, RDS Connections High, ALB 5xx High, ElastiCache CPU High, SQS Queue Depth High... 전부 같은 사고에서 파생됐다. 실제 근본 원인은 하나였는데, 엔지니어는 15개 알림에 압도돼 어디부터 봐야 할지 모른다. 이 상황이 **alert fatigue**의 교과서적 형태다.
+
+CloudWatch Alarm은 AWS 운영의 가장 기본적인 자동화 트리거다. 그러나 "임계값 넘으면 알림"이라는 단순한 이해로 설계하면 새벽 온콜 엔지니어를 지치게 만드는 시스템이 된다. 오늘은 알람의 상태 머신, M of N 평가 알고리즘, Treat Missing Data, Composite Alarm, 그리고 Anomaly Detection 알람이 어떻게 설계됐는지 내부까지 들어간다.
 
 > 💡 **관련 이론**: FSM은 1950년대 Mealy(1955)와 Moore(1956)가 각각 정형화한 이론이다. 상태의 집합 Q, 입력의 집합 Σ, 전이 함수 δ: Q×Σ→Q, 초기 상태 q₀, 수락 상태의 집합 F로 정의된다. CloudWatch Alarm의 경우 Q={OK, ALARM, INSUFFICIENT_DATA}, 입력은 각 평가 주기의 메트릭 값, 전이 함수는 M of N 평가 알고리즘이다. 상태 전이가 발생할 때마다 EventBridge 이벤트가 발행되는 구조는 Mealy 머신(출력이 상태 전이에 의존)에 가깝다.
 
 상태 전이가 일어나면 두 갈래로 대응이 붙는다. 하나는 **알람 액션**으로, 알람이 직접 SNS 알림, EC2 액션(Stop/Terminate/Reboot/Recover), Auto Scaling 액션, Systems Manager OpsItem·Incident 생성을 실행한다. 다른 하나는 **EventBridge**로, 알람 상태 변경 시 자동 발행되는 `CloudWatch Alarm State Change` 이벤트에 규칙을 걸어 Lambda, SSM Automation 등 알람 액션으로 직접 지정할 수 없는 타겟을 연결한다. 알람 자체는 "판단기"이고, 실제 대응 로직은 알람 액션이나 이벤트 타겟이 담당한다는 분리 원칙이 핵심이다.
 
 초기 상태는 INSUFFICIENT_DATA다. 알람을 생성한 직후 첫 번째 평가 주기가 지나야 OK 또는 ALARM으로 전이된다. 이 점을 모르고 알람을 만들자마자 "동작 안 한다"고 판단하는 신입 운영자가 많다.
+<!-- /more -->
 
-## M of N 평가 알고리즘: 왜 이렇게 설계됐나
+## 2. M of N
 
 "최근 N개 데이터 포인트 중 M개가 임계값을 위반하면 ALARM"이라는 규칙이 M of N 평가다. 파라미터는 세 개다.
 
@@ -24,17 +27,29 @@ CloudWatch Alarm은 정확히 세 가지 상태만 가진다. **OK**: 메트릭�
 - `EvaluationPeriods`: 관찰할 데이터 포인트 수 (= N)
 - `DatapointsToAlarm`: 그 중 몇 개가 위반해야 ALARM (= M)
 
-Period=60, EvaluationPeriods=5, DatapointsToAlarm=3이면 "최근 5분 중 3분이 임계값을 위반하면 ALARM"이다. M=N이면 연속 N회 위반이 필요하다. M=1이면 첫 번째 위반에 즉시 트리거된다.
+```demo
+w3d1-1-soa-c02
+```
 
-![최근 5개 데이터 포인트로 된 슬라이딩 윈도우에서 3개가 임계값을 위반하면 ALARM — 1개뿐인 일시적 위반은 M of N이 흡수해 OK를 유지한다](/diagrams/soa-c02-w3-m-of-n.svg)
+```check
+q: 5개 중 3개가 위반해야 울리는 설정은?
++ Evaluation Periods 5, Datapoints 3
+- Period 3, Evaluation 5
+- Evaluation Periods 3, Datapoints 5
+why: N이 평가 기간 수, M이 위반 개수입니다.
+```
+
+<!-- more -->
+Period=60, EvaluationPeriods=5, DatapointsToAlarm=3이면 "최근 5분 중 3분이 임계값을 위반하면 ALARM"이다. M=N이면 연속 N회 위반이 필요하다. M=1이면 첫 번째 위반에 즉시 트리거된다.
 
 이 설계의 배경에는 **hysteresis**(히스테리시스) 원칙이 있다. 전기공학에서 히스테리시스는 시스템의 이전 상태가 현재 출력에 영향을 미치는 현상이다. 온도 조절기가 설정 온도 정확히 20도에서 켜고 끄면 짧은 주기로 계속 토글된다. 그래서 실제 온도 조절기는 "19도 이하면 켜고, 21도 이상이면 끄는" 이중 임계값을 쓴다. M of N의 M<N 설계가 정확히 같은 목적이다. 일시적 spike는 무시하고 지속적인 위반만 알람으로 만든다.
 
 시계열 이상 탐지 분야에서 M of N과 유사한 개념을 "windowed threshold"라고 한다. 슬라이딩 윈도우(sliding window) 위에서 임계값 위반 비율을 계산한다. Holt-Winters 예측 모델(CloudWatch Anomaly Detection의 기반)이나 CUSUM(Cumulative Sum) 알고리즘은 더 정교하지만 해석이 어렵다. M of N은 단순하지만 운영자가 직관적으로 이해하고 튜닝할 수 있어 CloudWatch가 선택한 방식이다. 참고: Chandola et al., "Anomaly Detection: A Survey", ACM Computing Surveys (2009).
 
 시험에서 M of N 패턴은 세 가지 형태로 나온다. "일시적 spike에 알람이 자주 울린다" → M<N으로 설정한다. "알람 반응이 느리다, 사고 발생 후 몇 분 뒤에야 알람이 울린다" → N(EvaluationPeriods)이 너무 크거나 Period가 너무 길다. "5분에 한 번씩 spike가 있는 워크로드에서 정상 트래픽인데도 알람이 울린다" → M of N으로 그 spike를 포용하도록 설계한다.
+<!-- /more -->
 
-## Treat Missing Data: 데이터가 없을 때 알람은 무엇을 해야 하나
+## 3. 빠진 데이터
 
 메트릭 데이터가 오지 않을 때 어떻게 처리할지 결정하는 옵션이다. 네 가지가 있다.
 
@@ -47,12 +62,31 @@ Period=60, EvaluationPeriods=5, DatapointsToAlarm=3이면 "최근 5분 중 3분�
 
 > ⚠️ **함정**: 기본값 `missing`은 생각보다 위험하다. EC2 인스턴스가 종료되면 CloudWatch 메트릭 스트림이 끊긴다. 이 경우 알람은 INSUFFICIENT_DATA로 전이되고 영원히 그 상태에 머문다. 종료된 인스턴스에 대한 알람이 ALARM이나 OK가 아닌 INSUFFICIENT_DATA인 것이 맞는가? 설계 의도에 따라 다르다. "인스턴스가 살아 있는 동안 모니터링"이 목적이라면 `notBreaching`이 낫다. "항상 살아 있어야 하는 인스턴스"라면 `breaching`이 맞다.
 
-가상의 사례로, 2022년 한 한국 핀테크 스타트업(공개되지 않음)에서 결제 서버 EC2가 OOM으로 강제 종료됐다. 알람의 Treat Missing Data가 기본값 `missing`이었고 EvaluationPeriods=5 중 아직 3개만 누락이었기 때문에 ALARM으로 전이되지 않았다. 결제 서버는 15분 동안 죽어 있었는데 알람은 INSUFFICIENT_DATA로 조용히 있었다. 사고를 발견한 건 알람이 아니라 사용자 민원이었다. 이후 팀은 해당 인스턴스의 알람을 `breaching`으로 변경했다.
+```demo
+w3d1-2-soa-c02
+```
 
-## EC2 Auto Recovery: StatusCheckFailed_System vs Instance
+```check
+q: 하트비트가 끊기면 알람이 울려야 합니다. 설정은?
+- notBreaching
++ breaching
+- ignore
+why: 없는 데이터를 위반으로 취급합니다.
+```
+
+<!-- more -->
+가상의 사례로, 2022년 한 한국 핀테크 스타트업(공개되지 않음)에서 결제 서버 EC2가 OOM으로 강제 종료됐다. 알람의 Treat Missing Data가 기본값 `missing`이었고 EvaluationPeriods=5 중 아직 3개만 누락이었기 때문에 ALARM으로 전이되지 않았다. 결제 서버는 15분 동안 죽어 있었는데 알람은 INSUFFICIENT_DATA로 조용히 있었다. 사고를 발견한 건 알람이 아니라 사용자 민원이었다. 이후 팀은 해당 인스턴스의 알람을 `breaching`으로 변경했다.
+<!-- /more -->
+
+## 4. EC2 Auto Recovery
 
 EC2의 상태 점검은 두 종류다. `StatusCheckFailed_System`은 AWS 인프라(호스트 머신, 네트워크, 전원) 문제다. `StatusCheckFailed_Instance`는 게스트 OS, 커널 패닉, 네트워크 설정 등 소프트웨어 문제다.
 
+```demo
+w3d1-3-soa-c02
+```
+
+<!-- more -->
 Auto Recovery 알람 액션은 `StatusCheckFailed_System`에만 의미가 있다. AWS가 새 물리 호스트로 인스턴스를 마이그레이션한다. Private IP, Elastic IP, EBS 볼륨, 인스턴스 ID는 보존된다. 단, 인스턴스 스토어(ephemeral storage) 데이터는 소실된다.
 
 `StatusCheckFailed_Instance` 알람에는 Auto Recovery 대신 `reboot` 액션이 적합하다. OS 레벨 문제는 재부팅으로 해결되는 경우가 많다. 더 복잡한 대응(SSM Run Command로 메모리 덤프 수집 → 재부팅 → 분석)은 EventBridge → Lambda → SSM 패턴으로 구성한다.
@@ -86,13 +120,17 @@ aws cloudwatch put-metric-alarm \
   --datapoints-to-alarm 3 \
   --alarm-actions "arn:aws:automate:ap-northeast-2:ec2:reboot"
 ```
+<!-- /more -->
 
-## Composite Alarm: 알람 노이즈 감소의 구조적 해법
+## 5. Composite Alarm
 
 Composite Alarm은 여러 자식 알람의 상태를 Boolean 표현식으로 조합해 상위 알람을 만든다. 표현식에서 사용할 수 있는 연산자는 `ALARM()`, `OK()`, `INSUFFICIENT_DATA()`, `AND`, `OR`, `NOT`이다.
 
-![액션 없는 자식 알람을 Boolean 식으로 묶고 점검 창을 제외해 Composite Alarm만 알림 1건을 보내는 구조](/diagrams/soa-c02-w3-composite-alarm.svg)
+```demo
+w3d1-4-soa-c02
+```
 
+<!-- more -->
 ```
 ALARM("EC2-CPU-High") AND ALARM("ALB-5xx-High")
 ALARM("RDS-CPU-High") OR ALARM("RDS-Connections-High")
@@ -104,11 +142,13 @@ ALARM("RDS-CPU-High") OR ALARM("RDS-Connections-High")
 Composite Alarm의 설계는 시스템 공학의 **정보 추상화 계층(abstraction hierarchy)** 원칙을 따른다. Jens Rasmussen의 1983년 논문 "Skills, Rules, and Knowledge"에서 제안한 인지 구조 모델처럼, 하위 세부 신호(자식 알람)를 상위 의미 단위(Composite Alarm)로 추상화한다. 운영자는 "어떤 메트릭이 위반됐나"가 아니라 "서비스 X가 저하됐다"는 단일 신호를 받는다. Netflix의 SRE 팀이 사용하는 "Symptom-based alerting" 철학과 동일하다: 원인(cause)이 아닌 증상(symptom) 기준으로 사람을 깨운다.
 
 Shopify는 2021년 블랙프라이데이 준비 과정에서 수천 개 알람의 노이즈 문제를 Composite Alarm과 유사한 구조로 해결했다고 SRECon 2022에서 발표했다. 핵심은 "사람을 깨우는 알람(paging alert)"과 "로그에만 남기는 알람(logging alert)"을 명확히 분리하는 것이었다. Composite Alarm이 paging 계층, 자식 알람이 logging 계층을 담당했다.
+<!-- /more -->
 
-## Metric Math Alarm: 비율 기반 알람의 표준 패턴
+## 6. Metric Math 알람
 
 단일 메트릭이 아닌 수식으로 알람을 만들 수 있다. 에러율 알람이 대표적 사례다.
 
+<!-- more -->
 ```bash
 aws cloudwatch put-metric-alarm \
   --alarm-name "ALB-ErrorRate-High" \
@@ -133,11 +173,13 @@ aws cloudwatch put-metric-alarm \
 `e/r*100`은 5xx 에러 수를 전체 요청 수로 나눠 백분율로 만든다. 이 방식은 절대 수치 알람보다 훨씬 강건하다. 트래픽이 100배 증가해도 에러율 5%는 여전히 5%다. 절대 수치로 "5xx 100개 이상이면 알람"이면 트래픽 폭증 시 정상 상태에서도 알람이 울린다.
 
 Metric Math에서 사용 가능한 함수는 AWS 문서 기준 40개 이상이다. `SEARCH()` 함수로 특정 패턴의 모든 메트릭을 가져와 `SUM()`할 수 있다. 예를 들어 `SUM(SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60))`는 계정 내 모든 EC2의 평균 CPU를 합산한다. 알람 하나로 전체 함대의 CPU 부하를 모니터링하는 패턴이다. 단, SEARCH 결과는 알람 메트릭으로 직접 사용할 수 없고 (ReturnData:false 강제) 반드시 다른 표현식이 소비해야 한다.
+<!-- /more -->
 
-## Anomaly Detection Alarm: ML 기반 동적 임계값
+## 7. 이상 탐지 알람
 
 `ANOMALY_DETECTION_BAND()` 함수는 CloudWatch가 내부 ML 모델로 해당 메트릭의 "정상 범위 밴드"를 자동 산출한다. 고정 임계값 대신 "이 시간대, 이 요일의 정상 범위"를 동적으로 계산한다.
 
+<!-- more -->
 내부 알고리즘은 AWS가 공개하지 않지만, 발표된 아키텍처에 따르면 **STL 분해(Seasonal-Trend decomposition using LOESS)**와 유사한 접근으로 시계열을 추세(trend) + 계절성(seasonality) + 잔차(residual)로 분리한 뒤, 잔차의 분포를 기반으로 신뢰 밴드를 구성한다.
 
 ```bash
@@ -160,8 +202,9 @@ aws cloudwatch put-metric-alarm \
 Anomaly Detection의 ML 모델은 최소 2주, 권장 6주 이상의 데이터로 학습한다. 신규 서비스에 즉시 켜면 2주간은 밴드가 불안정하다. 이 학습 기간은 시험 범위 문제다. "Anomaly Detection 알람을 켰는데 첫 주에 알람이 안 울렸다. 문제인가?" → 정상이다. 학습 중이다. 주간 계절성(월-금 패턴)을 캡처하려면 최소 2주가 필요하고, 월간 패턴까지 잡으려면 6주가 필요하다.
 
 `GreaterThanUpperThreshold`는 밴드 상단을 초과했을 때만 알람이다. "응답 시간이 평소보다 빠른 건 문제가 아니므로" 단방향 체크가 적합하다. 반면 `LessThanLowerOrGreaterThanUpperThreshold`는 양방향이다. Lambda 호출 수가 갑자기 줄어든 것도 이상(배포 후 트래픽이 안 들어오는 경우)이라면 양방향을 쓴다. `GreaterThanUpperThreshold`, `LessThanLowerThreshold`, `LessThanLowerOrGreaterThanUpperThreshold` 세 가지 연산자를 혼동하지 않는 것이 시험 포인트다.
+<!-- /more -->
 
-## 다른 모니터링 플랫폼과의 비교
+## 8. 다른 플랫폼과 비용
 
 CloudWatch Alarm 설계 철학을 다른 플랫폼과 비교하면 선택의 배경이 명확해진다.
 
@@ -174,16 +217,21 @@ CloudWatch Alarm 설계 철학을 다른 플랫폼과 비교하면 선택의 배
 | 알람 상태 | 3가지(OK/ALARM/INSUFFICIENT) | 2가지(OK/ALERTING) | 3가지(OK/Fired/Resolved) |
 | 메트릭 저장 | 기본 15개월 | 기본 6주 | 기본 93일 |
 
-GCP의 Alerting Policy는 조건 창(condition window)에서 집계 후 임계값과 비교하는 방식으로 M of N과 유사하지만 직관성이 떨어진다. Azure의 Dynamic Threshold는 CloudWatch Anomaly Detection과 가장 유사하며 동일하게 ML 기반이다.
-
-단일 메트릭 알람만 쌓으면 알람 노이즈가 커지기 쉽다. 여러 신호를 묶은 상위 수준 알람(Composite Alarm 등)으로 사용자 영향이 있을 때만 호출하도록 설계하는 것이 알람 피로를 줄이는 일반적인 방법이다.
-
-## High Resolution Alarm과 비용 모델
+### High Resolution Alarm과 비용 모델
 
 표준 알람은 최소 Period=60초다. 10초 또는 30초 주기의 High Resolution 메트릭을 사용하면 High Resolution Alarm이 가능하다. 단 비용이 다르다.
 
 - 표준 알람(60초 이상 Period): 알람당 월 $0.10
 - High Resolution 알람(10초, 30초): 알람당 월 $0.30
+
+<!-- more -->
+### 다른 모니터링 플랫폼과의 비교
+
+GCP의 Alerting Policy는 조건 창(condition window)에서 집계 후 임계값과 비교하는 방식으로 M of N과 유사하지만 직관성이 떨어진다. Azure의 Dynamic Threshold는 CloudWatch Anomaly Detection과 가장 유사하며 동일하게 ML 기반이다.
+
+단일 메트릭 알람만 쌓으면 알람 노이즈가 커지기 쉽다. 여러 신호를 묶은 상위 수준 알람(Composite Alarm 등)으로 사용자 영향이 있을 때만 호출하도록 설계하는 것이 알람 피로를 줄이는 일반적인 방법이다.
+
+### High Resolution Alarm과 비용 모델
 
 High Resolution이 필요한 경우는 "5분 안에 치명적 장애가 확산되는" 시나리오다. 결제 처리 서버, 실시간 경매, 게임 매칭 서버 같은 곳이다. 일반 웹 서비스에서 60초 해상도로 충분한 경우가 대부분이다.
 
@@ -202,11 +250,13 @@ aws cloudwatch put-metric-alarm \
   --datapoints-to-alarm 3 \
   --alarm-actions arn:aws:sns:ap-northeast-2:123456789012:critical-alerts
 ```
+<!-- /more -->
 
-## 운영자 안티패턴 목록
+## 9. 안티패턴
 
 SOA-C03 시험과 실무에서 자주 보이는 잘못된 설계 패턴이다.
 
+<!-- more -->
 **안티패턴 1: M=1, N=1 (즉각 트리거)** — 모든 알람을 "한 번이라도 위반하면 즉시"로 설정. 일시적 spike에 모두 반응한다. 수정: 워크로드 특성에 맞게 M of N 조정.
 
 **안티패턴 2: 자식 알람마다 PagerDuty 액션** — 한 사고에 수십 개 알림. 수정: 자식 알람에서는 액션을 제거하고 Composite Alarm만 PagerDuty.
@@ -216,12 +266,11 @@ SOA-C03 시험과 실무에서 자주 보이는 잘못된 설계 패턴이다.
 **안티패턴 4: Period가 짧고 EvaluationPeriods가 적은 알람** — 반응은 빠르지만 노이즈가 많다. 수정: 반응 속도(Period×EvaluationPeriods)와 노이즈 허용(M/N 비율) 사이 트레이드오프 인식.
 
 **안티패턴 5: Cross-Region 메트릭에 직접 알람** — CloudWatch 알람은 같은 리전 메트릭만 평가 가능. 다른 리전 메트릭을 보려면 Metric Stream으로 중앙 계정에 복사 후 알람. 이 제약을 모르고 설계하면 멀티 리전 모니터링에 구멍이 생긴다.
+<!-- /more -->
 
 ## 정리
 
 CloudWatch Alarm은 단순해 보이지만 M of N, Treat Missing Data, Composite Alarm, Anomaly Detection의 조합이 설계의 품질을 결정한다. 새벽 온콜 엔지니어가 15개 알림에 압도되는 시스템과 1개의 의미 있는 알림을 받는 시스템의 차이는 바로 이 설계 철학의 차이다. 시험에서는 각 파라미터의 의미와 시나리오별 올바른 설정을 묻는다.
-
----
 
 ## 📝 연습 문제
 

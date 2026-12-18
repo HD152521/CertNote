@@ -1,10 +1,20 @@
+<!-- layout: steps -->
 # Day 5 - Week 3 복습: CloudWatch 관측 가능성 스택 종합
 
+3주차를 복습한다. 알람, 대시보드, Agent, 추적을 장애 대응 순서로 잇는다.
+
+## 1. 연결 지도
+
+> 💡 **관련 이론**: 이 파이프라인은 제어 이론의 **관측 가능성(Observability)** 개념을 현대 분산 시스템에 적용한 것이다. Rudolf Kalman이 1960년 "On the General Theory of Control Systems"에서 처음 정형화한 개념으로, "시스템의 외부 출력만으로 내부 상태를 완전히 추정할 수 있는가"를 묻는다. Metrics(숫자), Logs(텍스트), Traces(경로)라는 세 신호가 현대 운영에서의 "외부 출력"이다. CloudWatch는 세 신호를 하나의 플랫폼으로 통합하고 X-Ray가 Trace를 담당하며, ServiceLens가 이 셋을 하나의 화면에서 연결한다.
+
+```demo
+w3d5-1-soa-c02
+```
+
+<!-- more -->
 Week 3에서 다룬 CloudWatch 도구들은 각각 독립적이지만, 실제 운영에서는 하나의 관측 가능성 파이프라인을 이룬다. Alarm이 "무언가 잘못됐다"를 감지하면, Dashboard가 "어느 범위에서 얼마나"를 보여주고, Agent가 "게스트 OS 내부"를 들여다보게 하고, Synthetics가 "사용자 관점"을 유지하고, X-Ray가 "어떤 서비스의 어떤 호출"이 원인인지 추적한다. 이 파이프라인이 모두 맞물려야 장애 탐지에서 원인 분석까지의 MTTD·MTTK(Mean Time To Know)가 줄어든다.
 
 오늘은 이 다섯 도구가 실제로 어떻게 연결되는지 구조를 재조명하고, 각 도구의 내부 설계 원칙을 비교표로 정리한 뒤, 시험에서 다루는 시나리오 10개를 풀어본다.
-
-## Week 3 핵심 개념 연결 지도
 
 ```
 [Synthetics Canary]            [실 사용자 + RUM]
@@ -26,14 +36,11 @@ Week 3에서 다룬 CloudWatch 도구들은 각각 독립적이지만, 실제 �
                                분산 추적 → Logs 점프
                                Service Map → Trace → Log
 ```
+<!-- /more -->
 
-> 💡 **관련 이론**: 이 파이프라인은 제어 이론의 **관측 가능성(Observability)** 개념을 현대 분산 시스템에 적용한 것이다. Rudolf Kalman이 1960년 "On the General Theory of Control Systems"에서 처음 정형화한 개념으로, "시스템의 외부 출력만으로 내부 상태를 완전히 추정할 수 있는가"를 묻는다. Metrics(숫자), Logs(텍스트), Traces(경로)라는 세 신호가 현대 운영에서의 "외부 출력"이다. CloudWatch는 세 신호를 하나의 플랫폼으로 통합하고 X-Ray가 Trace를 담당하며, ServiceLens가 이 셋을 하나의 화면에서 연결한다.
-
-## 헷갈리기 쉬운 핵심 비교
+## 2. 헷갈리는 비교
 
 **M of N vs Treat Missing Data**
-
-M of N은 "얼마나 지속돼야 알람인가"를 제어한다. Treat Missing Data는 "데이터가 없을 때 어떻게 판단하나"를 제어한다. 두 설정을 혼동하는 경우가 많다.
 
 | 설정 | 제어 대상 | 핵심 사용 사례 |
 |------|-----------|----------------|
@@ -42,6 +49,17 @@ M of N은 "얼마나 지속돼야 알람인가"를 제어한다. Treat Missing D
 | Treat Missing Data: notBreaching | 데이터 없음 = 정상 | idle 워크로드, 종료된 인스턴스 |
 | Treat Missing Data: missing (기본) | 누락 무시, 다른 데이터로 평가 | 일반적 경우 |
 | Treat Missing Data: ignore | 현재 상태 유지 | 유지보수 창 동안 상태 고정 |
+
+```check
+q: 데이터가 없을 때의 처리를 정하는 설정은?
+- Datapoints to Alarm
++ Treat Missing Data
+- Period
+why: M of N은 위반 개수, 이 설정은 빈 데이터 처리입니다.
+```
+
+<!-- more -->
+M of N은 "얼마나 지속돼야 알람인가"를 제어한다. Treat Missing Data는 "데이터가 없을 때 어떻게 판단하나"를 제어한다. 두 설정을 혼동하는 경우가 많다.
 
 **Synthetics vs RUM vs X-Ray**
 
@@ -97,11 +115,15 @@ CloudWatch Agent가 Linux에서 `/proc/meminfo`를 읽는 방식과 Windows에�
 ```
 
 X-Ray의 Reservoir + Fixed Rate 설계는 네트워크 트래픽 제어의 **토큰 버킷(Token Bucket)** 알고리즘과 구조적으로 동일하다. Reservoir가 버킷 크기(burst capacity)이고, Fixed Rate가 지속 처리율(sustained rate)이다. RFC 2697(srTCM, Single Rate Three Color Marker)과 RFC 2698(trTCM)이 이 패턴을 표준화한다. 저트래픽 구간(새벽)에는 Reservoir만으로 충분히 샘플링되고, 고트래픽 구간(점심)에는 Fixed Rate로 비용을 통제하는 자동 조절 메커니즘이다.
+<!-- /more -->
 
-## 실무 운영 안티패턴 종합
+## 3. 안티패턴
 
 Week 3에서 배운 각 도구의 안티패턴을 한 번에 정리한다.
 
+> ⚠️ **함정**: ServiceLens는 CloudWatch, X-Ray, Synthetics Canary 데이터를 통합하는 뷰지만, 세 서비스가 각각 정상 동작 중이어야 한다. Lambda Active Tracing이 꺼져 있으면 ServiceLens Service Map에 Lambda가 나타나지 않는다. X-Ray SDK로 AWS SDK를 wrap하지 않으면 DynamoDB, SQS 등 하위 서비스가 Map에서 사라진다. ServiceLens 화면이 비어 보이면 X-Ray SDK 설정과 Active Tracing 여부를 먼저 확인한다.
+
+<!-- more -->
 **알람 안티패턴**
 - 모든 알람 DatapointsToAlarm=1 → 모든 spike에 PagerDuty 폭격
 - Treat Missing Data 기본값(missing) + 핵심 서비스 → 인스턴스 죽어도 알람 안 울림
@@ -128,10 +150,9 @@ Week 3에서 배운 각 도구의 안티패턴을 한 번에 정리한다.
 - Fault vs Error 혼동 → Fault(5xx, AWS 책임 가능성)와 Error(4xx, 클라이언트 문제) 구분이 근본 원인 분석에서 중요
 
 가상의 사례로, 2023년 대형 이커머스 A사는 블랙프라이데이 준비 과정에서 X-Ray 100% 샘플링을 켜두다 하루 $8,000의 예상치 못한 X-Ray 청구를 받았다. 트래픽 폭증 구간에 고정된 Reservoir + 낮은 Fixed Rate(1%)로 전환하자 비용이 $40/일로 감소하면서도 에러 추적은 별도 Priority 1 Rule로 100% 유지했다. Sampling Rule 설계의 ROI가 매우 높은 최적화 포인트다.
+<!-- /more -->
 
-> ⚠️ **함정**: ServiceLens는 CloudWatch, X-Ray, Synthetics Canary 데이터를 통합하는 뷰지만, 세 서비스가 각각 정상 동작 중이어야 한다. Lambda Active Tracing이 꺼져 있으면 ServiceLens Service Map에 Lambda가 나타나지 않는다. X-Ray SDK로 AWS SDK를 wrap하지 않으면 DynamoDB, SQS 등 하위 서비스가 Map에서 사라진다. ServiceLens 화면이 비어 보이면 X-Ray SDK 설정과 Active Tracing 여부를 먼저 확인한다.
-
-## 다른 클라우드 플랫폼과의 비교
+## 4. 다른 클라우드
 
 | 기능 | AWS CloudWatch | GCP Cloud Operations | Azure Monitor |
 |------|---------------|---------------------|---------------|
@@ -146,10 +167,11 @@ Week 3에서 배운 각 도구의 안티패턴을 한 번에 정리한다.
 
 GCP의 Ops Agent는 CloudWatch Agent와 구조적으로 유사하지만, 내부 파이프라인으로 OpenTelemetry Collector를 사용한다. CloudWatch Agent는 자체 Go 바이너리로 동작한다. Azure Monitor Agent는 DCR(Data Collection Rules)로 수집 정책을 중앙에서 정의한다는 점이 다르다. CloudWatch Agent는 SSM Parameter Store로 설정을 중앙화하는 방식이 이에 대응한다. 세 플랫폼 모두 에이전트 없이 수집 가능한 메트릭(하이퍼바이저 레이어)과 에이전트가 필요한 메트릭(OS 레이어)이 명확히 나뉜다는 점은 동일하다.
 
-## 장애 대응 흐름: 도구 연결 순서
+## 5. 장애 대응 흐름
 
 실제 장애 발생 시 CloudWatch 도구들을 어떤 순서로 사용하는지 시나리오별로 정리한다.
 
+<!-- more -->
 **시나리오: API 응답 시간 급증**
 
 ```
@@ -165,11 +187,8 @@ GCP의 Ops Agent는 CloudWatch Agent와 구조적으로 유사하지만, 내부 
 6. Synthetics Canary 결과 → 사용자 엔드포인트 가용성 현황 확인
 ```
 
-![Composite Alarm에서 Dashboard, ServiceLens, X-Ray, 로그, Canary 순으로 넓게 보다 좁혀 가는 장애 대응 순서](/diagrams/soa-c02-w3-incident-flow.svg)
-
 이 대응 순서는 "Breadth-First Search → Depth-First" 전략이다. 처음에는 넓게(대시보드, 전체 서비스 맵) 보다가, 범위를 좁혀(특정 서비스 Trace) 깊이 파고든다(Subsegment, 로그). 이것이 Google SRE가 권고하는 "structured troubleshooting"의 핵심: 증상에서 원인으로, 넓은 가설에서 좁은 가설로.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

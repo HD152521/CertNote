@@ -1,12 +1,20 @@
+<!-- layout: steps -->
 # Day 5 - Week 8 종합 복습과 시나리오 12문제
 
+8주차를 복습한다. 네트워크의 기본 사실과 비교표를 다시 본다.
+
+## 1. 한 줄 요약
+
+지난 네 글에서 등장한 사실 12가지를 한 줄씩 정리한다.
+
+```demo
+w8d5-1-soa-c02
+```
+
+<!-- more -->
 Week 8은 VPC라는 가상 데이터센터의 모든 레이어를 따라 내려왔다. 첫 글에선 VPC가 EC2-Classic을 대체하면서 등장한 배경과 SG·NACL의 stateful/stateless 분리를 봤고, 둘째 글에선 Flow Logs·Traffic Mirroring·Reachability Analyzer의 세 추상화로 트래픽을 들여다보는 방법을 봤다. 셋째 글에선 NAT GW·VPC Endpoint·PrivateLink로 외부와 만나는 세 가지 방식, 넷째 글에선 Transit Gateway·VPN·Direct Connect·Route 53으로 여러 VPC와 온프레미스를 묶는 큰 그림이었다.
 
 이 글은 그 네 글을 다시 회상하는 게 아니라, **시험에서 등장하는 시나리오 결정 트리를 12문항으로 정리**한다. 운영자가 실제로 마주치는 결정 — "지금 SG를 늘릴 것인가 NACL을 손볼 것인가", "NAT GW 비용이 폭증했는데 어디부터 끊을 것인가", "DR을 Active-Active로 갈 것인가 Pilot Light로 갈 것인가" — 이 결정들의 트리를 익히는 게 시험 합격과 실무 모두에 도움이 된다.
-
-## Week 8 핵심 한 줄 요약
-
-지난 네 글에서 등장한 사실 12가지를 한 줄씩 정리한다.
 
 1. **SG = Stateful, NACL = Stateless** — NACL은 ephemeral port(1024-65535) 양방향 명시
 2. **각 서브넷 5개 예약 IP** (/28은 사용 가능 11개)
@@ -20,12 +28,11 @@ Week 8은 VPC라는 가상 데이터센터의 모든 레이어를 따라 내려�
 10. **VPN = 즉시·저렴**, **DX = 일관·고대역폭**(DX 자체 암호화 X)
 11. **Route 53 정책 8종** — Latency(성능), Geolocation(규제), Failover(DR)
 12. **Resolver Inbound = 온프레→VPC**, Outbound = VPC→온프레
+<!-- /more -->
 
-## 4개 핵심 비교표
+## 2. 비교표
 
 운영자가 시험에서 가장 자주 마주치는 비교 네 개를 다시 펼쳐둔다.
-
-**관측 도구 3종**
 
 | 항목 | Flow Logs | Traffic Mirroring | Reachability Analyzer |
 |------|-----------|-------------------|-----------------------|
@@ -34,6 +41,17 @@ Week 8은 VPC라는 가상 데이터센터의 모든 레이어를 따라 내려�
 | 비용 | 저장량 | 트래픽 복제 | 분석당 |
 | 대상 | ENI/Subnet/VPC | Nitro ENI만 | 두 리소스 간 |
 | 답하는 질문 | 누가 누구와 얼마 | 무엇이 흐르는가 | 닿을 수 있나 |
+
+```check
+q: 연결이 안 될 때 상태를 기억하지 않는 쪽은?
+- Security Group
++ NACL
+- IAM 정책
+why: NACL은 양방향을 따로 허용해야 합니다.
+```
+
+<!-- more -->
+**관측 도구 3종**
 
 **멀티 VPC 연결**
 
@@ -65,8 +83,7 @@ Week 8은 VPC라는 가상 데이터센터의 모든 레이어를 따라 내려�
 | 설치 | 즉시 (수 시간) | 수 주~수 개월 |
 | 암호화 | 내장 (IPsec) | 없음 (MACsec 별도) |
 | 비용 | 저렴 | 비쌈 |
-
----
+<!-- /more -->
 
 ## 📝 시나리오 12문제
 

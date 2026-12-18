@@ -1,12 +1,24 @@
+<!-- layout: steps -->
 # Day 4 - SSM 심화 자동화와 이벤트 기반 운영: Parameter Store, Session Manager, Runbook, EventBridge
 
+오늘은 SSM의 자동화 심화와 이벤트 연결을 본다. 파라미터, 세션, Runbook, EventBridge까지다.
+
+## 1. Parameter Store
+
+Parameter Store는 단순한 키-값 저장소처럼 보이지만, 운영 관점에서 매우 중요한 역할을 한다. "코드와 설정의 분리"(12-Factor App, Factor III)는 현대 애플리케이션의 기본 원칙이다. 환경변수나 설정 파일에 DB 패스워드나 API 키를 넣는 것은 버전 컨트롤에 비밀번호를 노출시키는 위험이 있다. Parameter Store는 이 문제를 해결한다.
+
+| 항목 | Standard | Advanced |
+|------|----------|----------|
+| 최대 파라미터 수 | 10,000개/계정/리전 | 100,000개 |
+| 최대 값 크기 | 4KB | 8KB |
+| Parameter Policies | 불가 | Expiration, 변경 알림, NoChange 알림 |
+| 처리량(TPS) | 40 TPS (기본) | 1,000 TPS (추가 요금) |
+| 비용 | 무료 | $0.05/파라미터/월 + API 요금 |
+
+<!-- more -->
 2019년 7월 공개된 사건에서, 전직 AWS 엔지니어 Paige Thompson이 Capital One에서 1억 600만 명의 카드 신청 데이터를 탈취했다. 공격 경로는 이랬다. WAF의 SSRF 취약점으로 `http://169.254.169.254/latest/meta-data/iam/security-credentials/`에 접근해 EC2의 IAM 임시 자격증명을 탈취했다. 이 자격증명으로 S3 버킷의 데이터를 빼냈다. 문제의 근원 중 하나는 **IMDSv1(인증 없이 메타데이터 접근)** 이었다. 오늘 다루는 Session Manager는 SSH 키나 IMDSv1 없이도 인스턴스에 안전하게 접근하는 방법을 제공하고, Parameter Store는 자격증명을 코드에 하드코딩하지 않는 방법을 제공한다.
 
 오늘은 SSM의 "자동화 심화" 3종 세트를 다룬다. Parameter Store로 설정을 중앙화하고, Session Manager로 SSH/RDP를 대체하며, Automation Runbook으로 복잡한 운영 워크플로를 자동화한다. 이어서 이벤트 기반 운영인 EventBridge(입력 변환, 재시도와 DLQ, 트러블슈팅)와 S3 이벤트 알림을 다루고, AWS DevOps Agent와 Kiro까지 살펴본다.
-
-## Parameter Store: 설정과 시크릿의 중앙 저장소
-
-Parameter Store는 단순한 키-값 저장소처럼 보이지만, 운영 관점에서 매우 중요한 역할을 한다. "코드와 설정의 분리"(12-Factor App, Factor III)는 현대 애플리케이션의 기본 원칙이다. 환경변수나 설정 파일에 DB 패스워드나 API 키를 넣는 것은 버전 컨트롤에 비밀번호를 노출시키는 위험이 있다. Parameter Store는 이 문제를 해결한다.
 
 **파라미터 계층 구조의 설계 원칙:**
 
@@ -25,14 +37,6 @@ Parameter Store는 단순한 키-값 저장소처럼 보이지만, 운영 관점
 계층 구조를 사용하면 `GetParametersByPath`로 한 경로 아래 모든 파라미터를 한 번에 가져올 수 있다. Lambda 함수나 EC2 User Data에서 `/myapp/prod/` 하위 전체를 한 번의 API 호출로 로드하는 것이 가능해진다.
 
 **Standard vs Advanced 비교:**
-
-| 항목 | Standard | Advanced |
-|------|----------|----------|
-| 최대 파라미터 수 | 10,000개/계정/리전 | 100,000개 |
-| 최대 값 크기 | 4KB | 8KB |
-| Parameter Policies | 불가 | Expiration, 변경 알림, NoChange 알림 |
-| 처리량(TPS) | 40 TPS (기본) | 1,000 TPS (추가 요금) |
-| 비용 | 무료 | $0.05/파라미터/월 + API 요금 |
 
 **Parameter Policies (Advanced 전용):**
 
@@ -112,8 +116,9 @@ def get_config(path):
 config = get_config('/myapp/prod/')
 db_password = config['password']  # 코드에 하드코딩 없이
 ```
+<!-- /more -->
 
-## Parameter Store vs Secrets Manager: 언제 무엇을?
+## 2. Secrets Manager와 비교
 
 이 두 서비스는 자주 혼동된다. 결정 기준은 명확하다.
 
@@ -126,6 +131,19 @@ db_password = config['password']  # 코드에 하드코딩 없이
 | **값 크기** | 4KB/8KB | 64KB |
 | **주요 사용 사례** | 앱 설정, Feature Flag, 정적 비밀 | DB 패스워드 자동 회전, OAuth 토큰 |
 
+```demo
+w5d4-1-soa-c02
+```
+
+```check
+q: DB 비밀번호 자동 회전이 필요하면?
+- Parameter Store String
++ Secrets Manager
+- 환경 변수
+why: 회전은 Secrets Manager의 기본 기능입니다.
+```
+
+<!-- more -->
 **의사결정 흐름:**
 
 ```
@@ -143,11 +161,20 @@ db_password = config['password']  # 코드에 하드코딩 없이
 ```
 
 > 📚 **사례**: 가상의 사례로, 스타트업 D사가 초기에 Parameter Store SecureString에 RDS 패스워드를 저장했다. 3개월 후 보안 감사에서 "DB 패스워드 90일 회전" 요구사항이 나왔다. Parameter Store는 자동 회전 기능이 없어, 매 90일마다 수동으로 패스워드를 변경하고 Parameter를 업데이트해야 했다. 결국 Secrets Manager로 마이그레이션했고, 이후 RDS와 Lambda 통합으로 자동 회전이 구성됐다. 초기 아키텍처 선택이 중요한 이유다.
+<!-- /more -->
 
-## Session Manager: 포트 22 없이 인스턴스 접속
+## 3. Session Manager
 
 Session Manager는 SSH와 RDP를 완전히 대체하는 AWS 관리형 접속 도구다. 내부적으로는 SSM Agent가 WebSocket 기반의 Session Channel을 생성해 운영자 CLI와 인스턴스 사이에 암호화된 터널을 형성한다.
 
+1. **IAM 인증**: `ssm:StartSession` 권한이 있는 IAM User/Role만 접속 가능
+2. **리소스 조건**: IAM 정책에서 특정 인스턴스 태그로 접속 범위 제한
+3. **MFA 강제**: IAM 조건에 `aws:MultiFactorAuthPresent: true` 추가
+4. **자동 로깅**: 모든 세션 입출력을 S3/CloudWatch Logs에 자동 저장
+5. **세션 시간 제한**: `idleSessionTimeout`, `maxSessionDuration`
+6. **KMS 암호화**: 세션 로그 KMS 암호화
+
+<!-- more -->
 **전통적 Bastion vs Session Manager 아키텍처:**
 
 ```
@@ -161,13 +188,6 @@ Session Manager 방식:
 ```
 
 **Session Manager의 보안 계층:**
-
-1. **IAM 인증**: `ssm:StartSession` 권한이 있는 IAM User/Role만 접속 가능
-2. **리소스 조건**: IAM 정책에서 특정 인스턴스 태그로 접속 범위 제한
-3. **MFA 강제**: IAM 조건에 `aws:MultiFactorAuthPresent: true` 추가
-4. **자동 로깅**: 모든 세션 입출력을 S3/CloudWatch Logs에 자동 저장
-5. **세션 시간 제한**: `idleSessionTimeout`, `maxSessionDuration`
-6. **KMS 암호화**: 세션 로그 KMS 암호화
 
 **세밀한 접속 제어 (IAM 정책):**
 
@@ -280,13 +300,25 @@ for service in ssm ssmmessages ec2messages; do
 done
 # 이후 포트 22/3389 보안 그룹 규칙 완전 제거 가능
 ```
+<!-- /more -->
 
-## Automation Runbook: 복잡한 운영 작업의 코드화
+## 4. Automation Runbook
 
 Automation Runbook(SSM Document Type: Automation)은 여러 단계의 작업을 순서·조건·반복으로 묶어 자동화하는 워크플로 엔진이다. "EC2 패치 후 재부팅, 재부팅 후 헬스체크, 헬스체크 실패 시 롤백"처럼 사람이 수동으로 해야 했던 복잡한 작업을 코드로 표현한다.
 
-![여러 트리거가 SSM Automation 런북을 시작하고 런북이 단계별로 실행되는 구조](/diagrams/soa-c02-w5-automation-runbook.svg)
+| 트리거 | 사용 사례 |
+|--------|-----------|
+| **수동 (콘솔/CLI)** | 임시 운영, 테스트 |
+| **EventBridge → Automation** | CloudTrail 이벤트 기반 자동 복구 |
+| **Config Auto Remediation** | 비준수 리소스 자동 수정 |
+| **CloudWatch 알람 → EventBridge** | 메트릭 이상 시 자동 조치 |
+| **Change Manager** | 승인 워크플로 포함 변경 |
 
+```demo
+w5d4-2-soa-c02
+```
+
+<!-- more -->
 **Runbook Action 종류:**
 
 | Action | 용도 |
@@ -409,19 +441,21 @@ mainSteps:
 ```
 
 **Automation 트리거 패턴:**
+<!-- /more -->
 
-| 트리거 | 사용 사례 |
-|--------|-----------|
-| **수동 (콘솔/CLI)** | 임시 운영, 테스트 |
-| **EventBridge → Automation** | CloudTrail 이벤트 기반 자동 복구 |
-| **Config Auto Remediation** | 비준수 리소스 자동 수정 |
-| **CloudWatch 알람 → EventBridge** | 메트릭 이상 시 자동 조치 |
-| **Change Manager** | 승인 워크플로 포함 변경 |
-
-## EventBridge: 이벤트에서 조치까지
+## 5. EventBridge
 
 EventBridge는 "무슨 일이 생겼다"와 "무언가를 실행한다"를 잇는 교환기다. **규칙(rule)** 이 이벤트 버스의 이벤트를 이벤트 패턴으로 골라내고, 일치한 이벤트를 Lambda, SNS, SQS, SSM Automation runbook 같은 **대상(target)** 으로 보낸다.
 
+- 고정 입력(constant input) 안에 JSON path를 문자열로 적으면 **아무것도 치환되지 않는다**. 대상은 경로 문자열 자체를 받는다.
+- 이벤트에 없는 경로는 변수가 만들어지지 않으므로, 샘플 이벤트로 패턴과 템플릿을 시험한다.
+- `<aws.events.event.ingestion-time>`, `<aws.events.rule-name>` 같은 예약 변수는 선언 없이 쓸 수 있다.
+
+```demo
+w5d4-3-soa-c02
+```
+
+<!-- more -->
 **EventBridge로 S3 버킷 Public 설정 자동 차단.** `PutBucketAcl` 같은 API 이벤트는 CloudTrail을 거쳐 들어오므로, 관리 이벤트를 기록하는 trail이 있어야 한다.
 
 ```bash
@@ -456,12 +490,9 @@ aws events put-targets --rule "AutoBlockS3PublicAccess" --targets file://targets
 ### 입력 변환기(input transformer)
 
 기본적으로 대상은 이벤트 전체를 받는다. **입력 변환기**는 두 단계로 모양을 바꾼다. `InputPathsMap`이 JSON path로 이벤트에서 값을 꺼내 변수(최대 100개)에 담고, `InputTemplate`이 `<이름>` 형태로 적은 변수를 대상이 받을 텍스트나 JSON에 끼워 넣는다. 위 예시에서는 버킷 이름을 이벤트에서 꺼내 runbook의 `S3BucketName` 파라미터로 넘긴다.
+<!-- /more -->
 
-- 고정 입력(constant input) 안에 JSON path를 문자열로 적으면 **아무것도 치환되지 않는다**. 대상은 경로 문자열 자체를 받는다.
-- 이벤트에 없는 경로는 변수가 만들어지지 않으므로, 샘플 이벤트로 패턴과 템플릿을 시험한다.
-- `<aws.events.event.ingestion-time>`, `<aws.events.rule-name>` 같은 예약 변수는 선언 없이 쓸 수 있다.
-
-## 규칙이 전달하지 못할 때: 재시도, DLQ, 트러블슈팅
+## 6. 전달 실패와 DLQ
 
 EventBridge는 실패한 전달을 지수 백오프와 jitter로 재시도하며, 기본값은 **최대 24시간, 185회**다. 재시도를 다 쓰면 대상에 **dead-letter queue**가 없는 한 이벤트는 **버려진다**.
 
@@ -470,6 +501,15 @@ EventBridge는 실패한 전달을 지수 백오프와 jitter로 재시도하며
 - 메시지에는 `ERROR_CODE`, `ERROR_MESSAGE`, `RULE_ARN`, `TARGET_ARN`, `RETRY_ATTEMPTS` 속성이 붙어 보통 원인을 알려 준다.
 - CLI나 API로 DLQ를 붙였다면 `events.amazonaws.com`이 `sqs:SendMessage`를 호출할 수 있는 큐 리소스 정책을 직접 추가하고, `aws:SourceArn`으로 해당 규칙만 허용한다.
 
+```check
+q: EventBridge가 대상에 끝내 전달하지 못한 이벤트를 남기려면?
+- 규칙 이름 변경
++ DLQ(SQS) 설정
+- CloudTrail 끄기
+why: 재시도가 끝나면 DLQ로 보낼 수 있습니다.
+```
+
+<!-- more -->
 | 증상 (`AWS/Events` 메트릭) | 유력한 원인 |
 |---------------------------|-------------|
 | `MatchedEvents`가 계속 비어 있음 | 패턴 불일치, 이벤트 버스나 리전이 다름, 원본 이벤트가 발생하지 않음(예: CloudTrail trail 없음) |
@@ -478,8 +518,9 @@ EventBridge는 실패한 전달을 지수 백오프와 jitter로 재시도하며
 | `InvocationsSentToDlq` 증가 | 전달이 영구 실패 중. 메시지 속성을 확인 |
 | `InvocationsFailedToBeSentToDlq` 증가 | DLQ 자체의 설정 오류, 주로 큐 정책 |
 | `ThrottledRules` / 재시도 횟수 증가 | 대상 또는 계정 한도. 재시도가 부하를 흡수하는 중 |
+<!-- /more -->
 
-## S3 이벤트 알림
+## 7. S3 이벤트 알림
 
 S3는 CloudTrail 없이도 객체 수준 변화를 직접 알릴 수 있다. 대상은 **SNS, SQS, Lambda**, 그리고 **Amazon EventBridge**다.
 
@@ -489,6 +530,7 @@ S3는 CloudTrail 없이도 객체 수준 변화를 직접 알릴 수 있다. 대
 | 더 많은 필드로 필터링, 여러 대상, S3가 직접 호출할 수 없는 대상 | EventBridge로 보내고 규칙 작성 |
 | 대상이 FIFO 큐 | EventBridge (S3는 SQS FIFO 큐로 직접 알릴 수 없음) |
 
+<!-- more -->
 ```bash
 # 버킷의 EventBridge 전달 켜기 (이 호출은 알림 구성 전체를 교체한다)
 aws s3api put-bucket-notification-configuration \
@@ -497,16 +539,18 @@ aws s3api put-bucket-notification-configuration \
 ```
 
 EventBridge 전달을 켜면 버킷의 지원되는 모든 이벤트 유형이 전송되고, 필터링은 규칙이 맡는다. 직접 알림은 S3가 게시·호출할 수 있도록 대상에 리소스 정책이 필요하다. 설정 변경은 보통 적용까지 5분 정도 걸리며, 전달은 **최소 한 번(at least once)** 이므로 처리 로직은 멱등해야 한다. 트리거가 된 버킷·prefix에 다시 쓰는 함수는 자기 자신을 반복 호출할 수 있다.
+<!-- /more -->
 
-## AWS DevOps Agent와 Kiro
+## 8. AI 지원 도구
 
 SOA-C03 시험 가이드에는 AI 지원 운영이 추가됐다. 아래 두 도구는 운영자의 조사와 수정을 돕지만, 알람·runbook·최소 권한 IAM을 대신하지는 않는다.
-
-**AWS DevOps Agent**(현재 사용 설명서에는 **AWS Ops Agent**로 표기)는 장애 조사를 대신 수행한다. 알람이나 지원 티켓이 들어오면 조사를 시작해 텔레메트리, 코드, 배포 데이터를 연관 분석하고, 적용·검증·되돌리기 단계를 담은 완화 계획을 제안한다. 과거 장애를 분석해 예방 개선안을 내고, 자연어 운영 질문에도 답한다.
 
 - **Agent Space**가 에이전트가 접근하고 조사할 수 있는 범위(AWS 계정 구성, 서드파티 연동, 권한)를 정한다.
 - 관리자는 AWS 콘솔에서 설정하고, 운영자는 전용 웹 앱을 쓴다.
 - CloudWatch를 비롯해 Datadog, Splunk, Grafana, GitHub, GitLab, PagerDuty, ServiceNow, Slack, MCP 서버와 연동한다.
+
+<!-- more -->
+**AWS DevOps Agent**(현재 사용 설명서에는 **AWS Ops Agent**로 표기)는 장애 조사를 대신 수행한다. 알람이나 지원 티켓이 들어오면 조사를 시작해 텔레메트리, 코드, 배포 데이터를 연관 분석하고, 적용·검증·되돌리기 단계를 담은 완화 계획을 제안한다. 과거 장애를 분석해 예방 개선안을 내고, 자연어 운영 질문에도 답한다.
 
 **Kiro**는 IDE와 CLI로 제공되는 AI 개발 환경이다. 운영 업무에서는 runbook, 인프라 템플릿, 스크립트를 작성하고 고치는 데 쓴다. **Specs**는 요구사항·설계·작업을 정리하고, **Steering** 파일은 팀 표준을 담으며, **Hooks**는 파일 변경 같은 이벤트에 동작을 자동 실행하고, **MCP** 서버로 외부 도구를 연결한다(예: 메트릭·로그·알람을 읽는 CloudWatch MCP 서버). Kiro가 AWS에서 접근할 수 있는 범위는 사용하는 IAM 자격 증명에 의해 제한된다.
 
@@ -515,12 +559,14 @@ SOA-C03 시험 가이드에는 AI 지원 운영이 추가됐다. 아래 두 도�
 | 운영 알람을 조사하고 완화책 제안 | AWS DevOps Agent |
 | AI 도움으로 runbook·템플릿·스크립트 작성이나 수정 | Kiro |
 | 알려진 반복 조치를 결정적으로 실행 | SSM Automation runbook |
+<!-- /more -->
 
-## Change Manager: 승인 워크플로 포함 변경 제어
-
-> **참고: 신규 고객 불가(2025-11-07)** - AWS Systems Manager Change Manager는 2025-11-07부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용). AWS는 엔터프라이즈급 변경 관리 대안으로 AWS Partner Network의 ITSM 솔루션을 권고한다. Automation의 `aws:approve` 승인 단계는 별개 기능이다.
+## 9. Change Manager
 
 Change Manager는 Automation Runbook에 RFC(Request for Change) 승인 워크플로를 추가한다. ITIL(IT Infrastructure Library) 변경 관리 프로세스의 AWS 구현이다.
+
+<!-- more -->
+> **참고: 신규 고객 불가(2025-11-07)** - AWS Systems Manager Change Manager는 2025-11-07부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용). AWS는 엔터프라이즈급 변경 관리 대안으로 AWS Partner Network의 ITSM 솔루션을 권고한다. Automation의 `aws:approve` 승인 단계는 별개 기능이다.
 
 ```bash
 # Change Manager로 변경 요청 생성
@@ -538,8 +584,9 @@ aws ssm start-change-request-execution \
 ```
 
 승인자는 슬랙이나 이메일(SNS → 외부 알림)로 변경 요청 알림을 받고, Change Manager 콘솔에서 승인/거부한다. 승인 후 예약된 시간에 자동으로 실행된다.
+<!-- /more -->
 
-## 전체 통합 그림
+## 10. 전체 통합 그림
 
 ```
 SSM 심화 자동화 통합 구조

@@ -1,10 +1,14 @@
+<!-- layout: steps -->
 # Day 3 - AWS Config 심화: Rule 평가 트리거, Custom Rule Lambda, Conformance Pack, Auto Remediation
 
-CloudTrail이 "누가 무엇을 했나(행위)"를 기록한다면, AWS Config는 "지금 어떤 상태인가(상태)"를 지속적으로 추적한다. 이 둘은 경쟁하지 않고 보완한다. CloudTrail이 "누가 S3 버킷 정책을 바꿨는가"를 알려주고, Config가 "그 버킷이 지금 퍼블릭인가, 암호화가 켜져 있는가"를 알려준다. 오늘은 SOA 운영자 관점에서 Config의 Configuration Item 구조, Rule 평가 트리거의 차이, Custom Rule Lambda의 실제 구현, Conformance Pack, Auto Remediation, 그리고 Aggregator로 전사 컴플라이언스 현황을 파악하는 방법까지 깊이 다룬다.
+오늘은 AWS Config를 본다. 상태 기록, 규칙 평가, 자동 교정, 여러 계정 집계까지다.
 
-## Configuration Item(CI): 상태 스냅샷의 단위
+## 1. Configuration Item
 
 Config의 기본 데이터 단위는 **Configuration Item(CI)**다. 리소스 변경이 감지될 때마다 새 CI가 생성된다. CI는 그 시점 리소스의 완전한 상태 스냅샷이다.
+
+<!-- more -->
+CloudTrail이 "누가 무엇을 했나(행위)"를 기록한다면, AWS Config는 "지금 어떤 상태인가(상태)"를 지속적으로 추적한다. 이 둘은 경쟁하지 않고 보완한다. CloudTrail이 "누가 S3 버킷 정책을 바꿨는가"를 알려주고, Config가 "그 버킷이 지금 퍼블릭인가, 암호화가 켜져 있는가"를 알려준다. 오늘은 SOA 운영자 관점에서 Config의 Configuration Item 구조, Rule 평가 트리거의 차이, Custom Rule Lambda의 실제 구현, Conformance Pack, Auto Remediation, 그리고 Aggregator로 전사 컴플라이언스 현황을 파악하는 방법까지 깊이 다룬다.
 
 ```json
 {
@@ -50,14 +54,16 @@ Config의 기본 데이터 단위는 **Configuration Item(CI)**다. 리소스 �
 - `ResourceDeleted`: 리소스 삭제됨
 - `ResourceDeletedNotRecorded`: 기록 안 되는 리소스 삭제
 
-![Config Recorder가 리소스 변경을 감지해 Configuration Item을 만들고, Config Rule이 그 CI를 평가해 COMPLIANT/NON_COMPLIANT를 판정하며, NON_COMPLIANT는 SSM Automation 기반 Auto Remediation을 트리거할 수 있다](/diagrams/soa-c02-w4-config-flow.svg)
-
 CI의 설계는 **Event Sourcing** 패턴과 **Snapshot-based State Tracking**이 결합된 구조다. Martin Fowler(2005)가 정리한 Event Sourcing은 현재 상태 대신 상태 변경 이벤트 시퀀스를 저장한다. Config는 각 변경 시점의 전체 상태(Snapshot)를 저장하므로 엄밀히 Event Sourcing이 아니지만, 타임라인 기반 변경 추적이라는 목적은 동일하다. CI 타임라인은 "3개월 전 이 리소스의 정확한 설정"을 재현하는 감사 증거로 사용된다. 이것이 PCI-DSS나 SOC 2 감사에서 Config가 필수 도구가 된 이유다.
+<!-- /more -->
 
-## Configuration Recorder와 비용 구조
+## 2. Recorder와 비용
 
 Config의 이벤트 수집은 **Configuration Recorder**가 담당한다. 계정+리전당 1개 존재한다.
 
+> ⚠️ **함정**: `includeGlobalResourceTypes: true`는 IAM 사용자, IAM 역할, IAM 정책 등 글로벌 리소스를 기록한다. IAM은 보안의 핵심이므로 반드시 포함해야 하지만, **멀티 리전 설정에서 각 리전이 동일한 IAM 리소스를 중복 기록**한다. 예를 들어 10개 리전에 Config를 켜면 IAM 변경 하나에 CI가 10개 생성된다. 비용을 줄이려면 특정 리전(예: ap-northeast-2)에서만 `includeGlobalResourceTypes: true`로 설정하고 나머지는 false로 한다.
+
+<!-- more -->
 ```bash
 # 모든 리소스 유형 + 글로벌 리소스(IAM) 포함 설정
 aws configservice put-configuration-recorder \
@@ -111,13 +117,25 @@ Periodic Rule (24h 주기, 10개 Rule):
 
 합계: ~$3.66/월 (소규모 환경)
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: `includeGlobalResourceTypes: true`는 IAM 사용자, IAM 역할, IAM 정책 등 글로벌 리소스를 기록한다. IAM은 보안의 핵심이므로 반드시 포함해야 하지만, **멀티 리전 설정에서 각 리전이 동일한 IAM 리소스를 중복 기록**한다. 예를 들어 10개 리전에 Config를 켜면 IAM 변경 하나에 CI가 10개 생성된다. 비용을 줄이려면 특정 리전(예: ap-northeast-2)에서만 `includeGlobalResourceTypes: true`로 설정하고 나머지는 false로 한다.
-
-## Config Rule 평가 트리거: 두 가지 유형의 완전한 이해
+## 3. 평가 트리거
 
 Config Rule이 리소스를 평가하는 시점은 두 가지다. 이 차이를 명확히 이해해야 Rule을 올바르게 설계할 수 있다.
 
+```demo
+w4d3-1-soa-c02
+```
+
+```check
+q: 보안 그룹이 바뀌는 즉시 검사하려면?
++ Configuration change 트리거
+- Periodic 24시간
+- CloudTrail Lake 쿼리
+why: 변경 트리거는 바뀔 때 평가합니다.
+```
+
+<!-- more -->
 ### Configuration Change 트리거
 
 리소스의 CI가 새로 생성될 때(= 리소스가 변경됐을 때) 즉시 Rule을 평가한다.
@@ -164,13 +182,13 @@ Root 계정의 MFA 디바이스 등록/해제는 콘솔에서 이루어지고,
 ```
 
 Config Rule 평가 트리거와 범위(Scope) 설정. Configuration Change 트리거에서 `scope`를 지정하면 특정 리소스 유형 변경 시에만 Rule이 실행된다. 예를 들어 `restricted-ssh` Rule의 scope를 `AWS::EC2::SecurityGroup`으로 지정하면, 다른 리소스(EC2 인스턴스 등) 변경 시에는 Rule이 불필요하게 실행되지 않는다. Scope 미지정 시 모든 리소스 변경에 Rule이 실행돼 평가 비용이 증가할 수 있다.
+<!-- /more -->
 
-![Configuration change 트리거는 변경으로 새 Configuration Item 이 생길 때 평가하고, Periodic 트리거는 1·3·6·12·24시간 주기로 변경과 무관하게 평가한다는 비교](/diagrams/soa-c02-w4-config-triggers.svg)
-
-## Custom Rule: Lambda로 맞춤 평가 로직 구현
+## 4. Custom Rule
 
 AWS Managed Rule이 커버하지 않는 비즈니스 특화 컴플라이언스는 Custom Rule로 구현한다. Custom Rule은 Lambda 함수를 평가 엔진으로 사용한다.
 
+<!-- more -->
 ### Custom Rule Lambda의 입력 구조
 
 Config가 Lambda를 호출할 때 `invokingEvent`와 `ruleParameters`를 전달한다.
@@ -314,12 +332,11 @@ def parse_ci(configuration_item):
         'status': status
     }
 ```
+<!-- /more -->
 
-## Conformance Pack: 산업 컴플라이언스 번들 배포
+## 5. Conformance Pack
 
 Conformance Pack은 관련 Config Rule과 Remediation을 묶어 하나의 CloudFormation 템플릿으로 배포한다.
-
-### 사전 제공 Conformance Pack 목록
 
 | Pack 이름 | 대상 |
 |-----------|------|
@@ -331,6 +348,9 @@ Conformance Pack은 관련 Config Rule과 Remediation을 묶어 하나의 CloudF
 | `Operational-Best-Practices-for-K-ISMS` | 한국 정보보호 관리체계 |
 | `Operational-Best-Practices-for-ISO-27001` | ISO 27001 |
 | `Operational-Best-Practices-for-SOC2` | SOC 2 Type II |
+
+<!-- more -->
+### 사전 제공 Conformance Pack 목록
 
 ### Conformance Pack YAML 구조
 
@@ -405,11 +425,38 @@ aws configservice put-organization-conformance-pack \
 ```
 
 Conformance Pack은 **Policy as Code**의 구현이다. 컴플라이언스 요구사항을 코드(YAML)로 정의하고 버전 관리(Git), 테스트, 배포 파이프라인을 적용하는 것이 현대 클라우드 거버넌스의 표준이다. HashiCorp의 Sentinel, OPA(Open Policy Agent)도 같은 패러다임이다. AWS Config Conformance Pack이 다른 점은 AWS 서비스와 네이티브 통합돼 별도 에이전트나 사이드카 없이 모든 AWS 리소스에 적용된다는 것이다.
+<!-- /more -->
 
-## Auto Remediation: SSM Automation으로 자동 교정
+## 6. 자동 교정
 
 Config Rule이 NON_COMPLIANT를 감지하면 SSM Automation Runbook을 자동 실행해 리소스를 교정한다.
 
+| Config Rule | SSM Automation Runbook | 교정 내용 |
+|-------------|----------------------|----------|
+| `s3-bucket-public-read-prohibited` | `AWS-DisableS3BucketPublicReadWrite` | S3 퍼블릭 액세스 차단 |
+| `restricted-ssh` | `AWS-DisablePublicAccessForSecurityGroup` | 0.0.0.0/0:22 규칙 삭제 |
+| `encrypted-volumes` | `AWSConfigRemediation-EnableEbsEncryptionByDefault` | EBS 기본 암호화 활성화 |
+| `iam-access-keys-rotated` (90일 초과) | `AWSConfigRemediation-DisableIamAccessKey` | 오래된 Access Key 비활성화 |
+| `ec2-instance-no-public-ip` | `AWSConfigRemediation-ReleaseElasticIpAddress` | EIP 해제 |
+| `cloudtrail-enabled` | `AWSConfigRemediation-CreateCloudTrailMultiRegionTrail` | Trail 자동 생성 |
+
+> ⚠️ **함정**: Auto Remediation 실패의 가장 흔한 원인 두 가지.
+> 1. **IAM 권한 부족**: `AutomationAssumeRole`에 Runbook이 필요한 권한이 없으면 AccessDenied. S3 퍼블릭 차단 Runbook이라면 `s3:PutBucketPublicAccessBlock` 권한 필요. Config 콘솔 > Rule > Remediation Execution Status에서 오류 확인.
+> 2. **Resource Lock**: 이미 삭제됐거나 특정 서비스에 의해 관리되는 리소스는 교정이 실패한다. 예: AWS Control Tower가 관리하는 특정 버킷은 퍼블릭 설정 변경 자체가 차단된다.
+
+```demo
+w4d3-2-soa-c02
+```
+
+```check
+q: 자동 교정이 실패할 때 먼저 볼 것은?
+- Config 대시보드 색
++ Automation 역할의 IAM 권한
+- 리전의 AZ 수
+why: Runbook은 지정한 역할의 권한으로 동작합니다.
+```
+
+<!-- more -->
 ### Auto Remediation 전체 흐름
 
 ```
@@ -432,15 +479,6 @@ SNS 알림 (선택적): "Rule X에서 리소스 Y가 자동 교정됨"
 ```
 
 ### 자주 사용하는 Auto Remediation 매핑
-
-| Config Rule | SSM Automation Runbook | 교정 내용 |
-|-------------|----------------------|----------|
-| `s3-bucket-public-read-prohibited` | `AWS-DisableS3BucketPublicReadWrite` | S3 퍼블릭 액세스 차단 |
-| `restricted-ssh` | `AWS-DisablePublicAccessForSecurityGroup` | 0.0.0.0/0:22 규칙 삭제 |
-| `encrypted-volumes` | `AWSConfigRemediation-EnableEbsEncryptionByDefault` | EBS 기본 암호화 활성화 |
-| `iam-access-keys-rotated` (90일 초과) | `AWSConfigRemediation-DisableIamAccessKey` | 오래된 Access Key 비활성화 |
-| `ec2-instance-no-public-ip` | `AWSConfigRemediation-ReleaseElasticIpAddress` | EIP 해제 |
-| `cloudtrail-enabled` | `AWSConfigRemediation-CreateCloudTrailMultiRegionTrail` | Trail 자동 생성 |
 
 ### Auto Remediation 상세 설정
 
@@ -485,10 +523,6 @@ aws configservice put-remediation-configurations \
 | `ConcurrentExecutionRatePercentage` | 1~100 | 대량 NON_COMPLIANT 시 동시 교정 비율 |
 | `ErrorPercentage` | 1~100 | 이 비율 초과 실패 시 나머지 교정 중단 |
 
-> ⚠️ **함정**: Auto Remediation 실패의 가장 흔한 원인 두 가지.
-> 1. **IAM 권한 부족**: `AutomationAssumeRole`에 Runbook이 필요한 권한이 없으면 AccessDenied. S3 퍼블릭 차단 Runbook이라면 `s3:PutBucketPublicAccessBlock` 권한 필요. Config 콘솔 > Rule > Remediation Execution Status에서 오류 확인.
-> 2. **Resource Lock**: 이미 삭제됐거나 특정 서비스에 의해 관리되는 리소스는 교정이 실패한다. 예: AWS Control Tower가 관리하는 특정 버킷은 퍼블릭 설정 변경 자체가 차단된다.
-
 ### AutomationAssumeRole 최소 권한 설정
 
 ```json
@@ -519,11 +553,13 @@ aws configservice put-remediation-configurations \
   ]
 }
 ```
+<!-- /more -->
 
-## Multi-Account Aggregator: 전사 컴플라이언스 현황
+## 7. 여러 계정 집계
 
 Aggregator는 여러 계정과 리전의 Config 데이터를 하나의 뷰로 집약한다. **Audit Account에 Aggregator를 배치하는 것**이 Landing Zone 표준이다.
 
+<!-- more -->
 ### Organization Aggregator 구성
 
 ```bash
@@ -581,8 +617,9 @@ Security Hub 콘솔 → GuardDuty 위협 + Config 비준수 + Inspector 취약�
 ```
 
 가상의 사례로, 2022년 국내 한 금융 기업의 "Continuous Compliance" 도입 사례. 이 기업은 분기 1회 수동 컴플라이언스 점검을 Config + Auto Remediation으로 대체했다. 도입 전: S3 퍼블릭 노출 평균 탐지-교정 시간 4시간. 도입 후: 3분 이내로 단축. 동시에 6개월간 S3 퍼블릭 노출 사고 0건. SOC 2 감사 시 Config Resource Timeline을 감사 증거로 제출해 "어느 시점에 어느 리소스가 어떤 상태였는가"를 분 단위로 증명했다.
+<!-- /more -->
 
-## CloudTrail vs Config: 정확한 상호 보완 관계
+## 8. CloudTrail과 Config
 
 | 질문 | 도구 |
 |------|------|
@@ -596,7 +633,9 @@ Security Hub 콘솔 → GuardDuty 위협 + Config 비준수 + Inspector 취약�
 
 둘 중 하나만 활성화하면 완전한 감사 능력을 갖출 수 없다. "CloudTrail이 있으면 Config가 필요 없다"거나 반대로 생각하는 것이 시험과 실무에서 나오는 오류다.
 
----
+```demo
+w4d3-3-soa-c02
+```
 
 ## 📝 연습 문제
 

@@ -1,8 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 공유 파일 스토리지: EFS, FSx, S3 Files
 
-EBS 볼륨은 보통 한 번에 인스턴스 하나의 것이다. 서버 두 대, 컨테이너 백 개, Lambda 함수 무리가 **같은 파일**을 읽고 써야 하는 순간 블록 스토리지는 답이 아니게 되고, 공유 파일 시스템이 필요해진다. AWS에는 여러 개가 있는데, 아키텍처 그림에서는 비슷해 보여도 느려졌을 때의 행동은 전혀 다르다. CloudOps 시험의 Skill 1.3.4는 이 가운데 고르고, 고른 것을 튜닝하라고 요구한다. 목록의 새 이름은 S3 버킷을 파일 시스템으로 마운트하게 해주는 **Amazon S3 Files**다.
+오늘은 공유 스토리지를 본다. 고르는 기준, EFS와 FSx의 설정, S3 Files, 진단이다.
 
-## 선택: 프로토콜과 워크로드부터
+## 1. 프로토콜로 고르기
 
 선택지를 가장 빨리 줄이는 방법은 클라이언트가 어떤 언어를 쓰는지 묻는 것이다.
 
@@ -15,11 +16,25 @@ EBS 볼륨은 보통 한 번에 인스턴스 하나의 것이다. 서버 두 대
 | **FSx for OpenZFS** | NFS | 스냅샷·클론에 의존하는 ZFS/Linux 파일 서버 이전 |
 | **S3 Files** | S3 버킷 위의 NFS | 이미 S3에 있는 데이터를 파일 기반 도구로 다뤄야 할 때 |
 
+```demo
+w11d3-1-soa-c02
+```
+
+```check
+q: Windows 서버들이 SMB 공유를 써야 한다면?
+- Amazon EFS
++ FSx for Windows File Server
+- S3 버킷
+why: EFS는 NFS입니다.
+```
+
+<!-- more -->
+EBS 볼륨은 보통 한 번에 인스턴스 하나의 것이다. 서버 두 대, 컨테이너 백 개, Lambda 함수 무리가 **같은 파일**을 읽고 써야 하는 순간 블록 스토리지는 답이 아니게 되고, 공유 파일 시스템이 필요해진다. AWS에는 여러 개가 있는데, 아키텍처 그림에서는 비슷해 보여도 느려졌을 때의 행동은 전혀 다르다. CloudOps 시험의 Skill 1.3.4는 이 가운데 고르고, 고른 것을 튜닝하라고 요구한다. 목록의 새 이름은 S3 버킷을 파일 시스템으로 마운트하게 해주는 **Amazon S3 Files**다.
+
 "Windows"에 "SMB"나 "Active Directory"가 붙으면 FSx for Windows다. "HPC", "ML 학습", "S3에서 초당 수백 GB"는 Lustre, "알아서 늘어나는 Linux 공유 스토리지"는 EFS다. "데이터는 S3에 있는데 애플리케이션은 파일밖에 모른다"면 S3 Files다.
+<!-- /more -->
 
-![프로토콜과 워크로드에 따라 EFS, FSx, S3 Files 로 갈리는 선택 그림](/diagrams/soa-c02-w11-shared-fs-choice.svg)
-
-## EFS: 성능은 크기만이 아니라 설정이다
+## 2. EFS 설정
 
 EFS는 데이터에 따라 늘고 줄기 때문에 용량을 프로비저닝하지 않는다. 대신 처리량이 어떻게 움직일지를 고른다.
 
@@ -29,6 +44,7 @@ EFS는 데이터에 따라 늘고 줄기 때문에 용량을 프로비저닝하�
 | **Provisioned** | 크기와 무관한 처리량을 직접 지정 | 알려진 일정한 요구량 |
 | **Bursting** | Standard 저장량 GiB당 50 KiB/s 기본 + 버스트 크레딧 | 저장량에 비례해 처리량이 필요한 경우 |
 
+<!-- more -->
 Bursting 모드에는 익숙한 실패 패턴이 있다. **작은** 파일 시스템은 기본 처리량이 작고, 배치 작업이 버스트 크레딧을 써버리면 전부 느려진다. 증거는 `BurstCreditBalance`가 0으로 가고 `PermittedThroughput`이 떨어지는 것이며, 처방은 Elastic이나 Provisioned로의 전환이다.
 
 ```bash
@@ -54,11 +70,13 @@ Provisioned로 바꾸거나 프로비저닝 값을 변경한 뒤에는, 값을 �
 **스토리지 클래스**도 지연에 영향을 준다. Standard는 SSD 기반으로 첫 바이트 지연이 1밀리초 안팎이고, Infrequent Access와 Archive는 싸지만 첫 바이트 지연이 수십 밀리초다. 수명 주기 관리가 파일을 옮긴다.
 
 EFS 문제 해결의 나머지 절반은 연결이다. 클라이언트는 VPC의 가용 영역마다 하나씩 두는 **마운트 타깃**으로 EFS에 접속하며, 마운트 타깃의 보안 그룹이 클라이언트로부터의 **NFS, TCP 2049**를 허용해야 한다. 마운트가 멈춰 있다가 타임아웃되면 성능 문제보다 보안 그룹·네트워크 문제일 때가 훨씬 많다.
+<!-- /more -->
 
-## FSx: 맞는 계기판 읽기
+## 3. FSx 지표
 
 **FSx for Windows File Server**의 지렛대는 **처리량 용량**이며, 파일 서버의 IOPS와 캐시 메모리도 여기에 따라 정해진다. `NetworkThroughputUtilization`, `FileServerDiskThroughputUtilization`, `FileServerDiskIopsUtilization`, `CPUUtilization`, `FreeStorageCapacity` 같은 CloudWatch 메트릭이 어느 쪽이 포화인지 알려준다. AWS는 급증과 백그라운드 작업의 여유를 위해 평균 처리량 사용률을 약 50% 아래로 유지하라고 권한다.
 
+<!-- more -->
 ```bash
 aws fsx update-file-system --file-system-id fs-0123456789abcdef0 \
   --windows-configuration ThroughputCapacity=64
@@ -67,17 +85,19 @@ aws fsx update-file-system --file-system-id fs-0123456789abcdef0 \
 처리량 용량을 바꾸면 밑에 있는 파일 서버가 교체된다. **Multi-AZ** 파일 시스템은 장애 조치와 복귀를 거치며 계속 사용할 수 있지만, **Single-AZ** 파일 시스템은 **몇 분 동안 사용할 수 없다**. 한산한 시간에 잡아야 한다.
 
 **FSx for Lustre**의 배포 유형은 두 갈래다. **Scratch**는 임시의 처리 집약 작업용으로, 데이터를 복제하지 않아 파일 서버가 고장 나면 잃을 수 있다. **Persistent**는 데이터를 복제하고(SSD·HDD 스토리지는 AZ 안에서) 고장 난 서버를 자동 교체한다. Lustre는 데이터 리포지토리 연결로 S3 버킷과 이어져, 컴퓨팅 클러스터가 S3 데이터를 파일 시스템 속도로 처리한다.
+<!-- /more -->
 
-## S3 Files: 버킷을 파일 시스템으로 보기
+## 4. S3 Files
 
 2026년 4월에 정식 출시된 S3 Files는 Amazon EFS를 기반으로 만들어졌으며, EC2·Lambda·EKS·ECS가 S3 버킷(또는 접두사)을 NFS 4.1/4.2 의미 체계(파일 잠금, POSIX 권한 포함)로 마운트하게 해준다. 원본 데이터는 S3에 남는다. 파일 시스템은 실제로 쓰는 데이터를 **고성능 스토리지** 계층에 둔다. 작은 파일(기본 128 KiB 미만)은 저지연용으로 올려 두고, 1 MiB 이상의 큰 읽기는 S3에서 바로 스트리밍하며, 일정 기간(기본 30일) 읽지 않은 데이터는 고속 계층에서 내린다.
-
-요구 사항과 설정은 이렇다.
 
 - **S3 버전 관리가 켜진** 범용 버킷, SSE-S3 또는 SSE-KMS 암호화
 - S3 Files가 버킷을 읽고 쓸 때 맡는 IAM 역할과, 컴퓨팅 역할의 권한
 - 최소 한 개의 **마운트 타깃**(AZ당 최대 하나), 보안 그룹에서 TCP 2049 허용
 - 클라이언트의 `amazon-efs-utils` 3.0.0 이상
+
+<!-- more -->
+요구 사항과 설정은 이렇다.
 
 ```bash
 aws s3files create-file-system --region us-east-1 \
@@ -97,8 +117,9 @@ sudo mount -t s3files <fs-id>:/ /mnt/s3files
 메트릭은 `AWS/S3/Files` 네임스페이스에 있다. `PendingExports`, `ExportAge`, `ImportAge`, `ExportFailures`, `ImportFailures`, `LostAndFoundFiles`다. `ExportAge`가 계속 커지면 버킷이 파일 시스템을 따라오지 못하는 것이고, 내보내기 실패는 IAM 권한 누락을 가리키는 경우가 많다.
 
 데이터가 S3에 있어야 하고 S3 API 사용자와 파일 기반 도구가 모두 봐야 하면 EFS 대신 S3 Files를, 단순히 Linux 공유 파일 시스템이 필요하면 EFS를 고른다.
+<!-- /more -->
 
-## 진단 따라 하기: "공유 폴더가 느립니다"
+## 5. 진단 따라 하기
 
 웹 서버 스무 대가 EFS 파일 시스템 하나를 공유하는데 페이지 렌더링이 느려졌다. 무엇을 바꾸기 전에 가능성부터 나눈다.
 
@@ -107,6 +128,9 @@ sudo mount -t s3files <fs-id>:/ /mnt/s3files
 3. **접근 패턴인가?** 요청마다 작은 파일 수천 개를 확인하는 템플릿 엔진은 메타데이터 작업마다 네트워크 지연을 낸다. 데이터 바이트에 비해 `MetadataIOBytes`가 높으면 단서다. 처방은 애플리케이션 쪽이다. 로컬 캐시를 두거나, 정적 코드는 인스턴스에 배포하고 꼭 공유해야 하는 것만 공유한다.
 4. **클라이언트 한 대의 문제인가?** 클라이언트 하나에는 자체 처리량 상한이 있다. 작업을 더 많은 클라이언트나 스레드로 나누면 총량이 늘어난다.
 
+> ⚠️ **함정**: 공유 파일 시스템은 더 빠른 EBS 볼륨이 아니다. 서버 한 대에서 아주 많은 작은 동기 작업을 하는 워크로드는 대개 로컬 블록 스토리지가 더 빠르다. 공유 스토리지는 파일을 공유해야 하기 때문에 쓰는 것이다.
+
+<!-- more -->
 마운트 옵션은 속도뿐 아니라 안정성에도 영향을 준다. `amazon-efs-utils`의 마운트 헬퍼는 권장 NFS 설정을 적용하고 전송 중 암호화도 해준다.
 
 ```bash
@@ -116,16 +140,15 @@ sudo mount -t efs -o tls fs-0123456789abcdef0:/ /mnt/shared
 재부팅 후에도 마운트가 유지되게 하려면 `/etc/fstab`에 `_netdev` 옵션과 함께 등록해, 네트워크가 올라온 뒤 마운트하게 한다. Auto Scaling 그룹이 띄우는 인스턴스라면 손으로 하지 말고 사용자 데이터나 AMI에 넣는다.
 
 FSx에도 같은 방법을 쓴다. 파일 서버의 네트워크, 디스크, CPU 중 어느 것이 포화인지 먼저 정하고 그에 맞는 설정을 바꾼다. 네트워크 처리량이 바닥난 파일 시스템은 저장 용량을 늘려도 나아지지 않는다.
-
-> ⚠️ **함정**: 공유 파일 시스템은 더 빠른 EBS 볼륨이 아니다. 서버 한 대에서 아주 많은 작은 동기 작업을 하는 워크로드는 대개 로컬 블록 스토리지가 더 빠르다. 공유 스토리지는 파일을 공유해야 하기 때문에 쓰는 것이다.
+<!-- /more -->
 
 ## 정리
 
 먼저 프로토콜과 워크로드로 고르고, 그 서비스가 실제로 내놓는 지렛대를 조정한다. EFS는 처리량 모드, FSx for Windows는 처리량 용량, Lustre는 배포 유형, S3 Files는 동기화에 대한 이해다.
 
+<!-- more -->
 다음 글은 데이터베이스와 캐시 성능: Database Insights, DynamoDB, DAX, ElastiCache다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

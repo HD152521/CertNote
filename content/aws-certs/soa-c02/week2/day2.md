@@ -1,10 +1,22 @@
+<!-- layout: steps -->
 # Day 2 - CloudWatch Logs: Log Group의 내부 구조와 Subscription 패턴
 
+오늘은 CloudWatch Logs를 본다. 구조와 보존, 비용, 실시간 전달, S3 보관까지다.
+
+## 1. Log Group과 Stream
+
+- **Log Group**: 정책의 단위. 보존 기간·KMS 암호화·메트릭 필터·구독·IAM 권한이 모두 Log Group 레벨
+- **Log Stream**: 단일 소스(인스턴스 ID, Lambda 실행 환경 ID, ECS Task ID)의 시간순 로그 시퀀스
+- **Log Event**: 한 줄의 로그. timestamp(ms) + message(최대 1MB) + ingestionTime
+
+Lambda는 함수당 1개 Log Group(`/aws/lambda/<funcName>`), 실행 환경(컨테이너) 인스턴스마다 1개 Stream. EC2의 CloudWatch Agent는 보통 인스턴스 ID로 Stream 분리. ECS Fargate는 task ID, EKS는 pod name으로 stream을 만드는 게 표준.
+
+> ⚠️ **함정**: 로그 이벤트 하나의 최대 크기는 1MB(1,024KB)다. 과거 한도는 256KB여서 옛 자료에는 256KB로 나온다. JSON 객체가 너무 크면 잘리거나 거부. 운영자가 큰 응답 본문을 통째로 로그에 찍으면 truncation으로 디버깅 정보를 잃는다. 큰 페이로드는 S3에 저장하고 로그에는 S3 key만 남기는 패턴이 표준.
+
+<!-- more -->
 운영자가 장애 디버깅을 시작하는 곳은 결국 로그다. 메트릭이 "지표 하나가 비정상"을 알려준다면, 로그는 "정확히 어떤 요청에서 어떤 예외가 났는가"를 알려준다. 그래서 운영자의 일상 도구 No.1이 CloudWatch Logs다. 동시에 운영자의 청구서를 가장 많이 폭증시키는 서비스 중 하나도 CloudWatch Logs다. 보존 정책을 안 정하고 VPC Flow Logs를 그대로 흘려보내면, 한 달 뒤에 \$10,000 청구서가 도착한다.
 
 오늘은 Logs의 내부 구조, 비용 구조, 보존·검색·구독 패턴, 그리고 VPC Flow Logs의 destination 선택까지 운영자 관점에서 깊이 본다.
-
-## CloudWatch Logs의 데이터 모델
 
 ```
 Log Group           ← 동일 애플리케이션의 로그 컨테이너 (정책·KMS·보존의 단위)
@@ -19,19 +31,10 @@ Log Group           ← 동일 애플리케이션의 로그 컨테이너 (정책
    └─ Log Stream
 ```
 
-- **Log Group**: 정책의 단위. 보존 기간·KMS 암호화·메트릭 필터·구독·IAM 권한이 모두 Log Group 레벨
-- **Log Stream**: 단일 소스(인스턴스 ID, Lambda 실행 환경 ID, ECS Task ID)의 시간순 로그 시퀀스
-- **Log Event**: 한 줄의 로그. timestamp(ms) + message(최대 1MB) + ingestionTime
-
-Lambda는 함수당 1개 Log Group(`/aws/lambda/<funcName>`), 실행 환경(컨테이너) 인스턴스마다 1개 Stream. EC2의 CloudWatch Agent는 보통 인스턴스 ID로 Stream 분리. ECS Fargate는 task ID, EKS는 pod name으로 stream을 만드는 게 표준.
-
 Log Stream은 과거에 **Sequence Token**이라는 단조 증가 토큰으로 동시성을 제어했다. 한 Stream에 동시에 `PutLogEvents`를 호출하면 한 쪽은 `InvalidSequenceTokenException`으로 실패하고 새 토큰으로 재시도해야 했다. **2023년 1월(공식 발표 기준) 이 요구사항이 완전히 사라졌다** — 같은 API지만 `sequenceToken` 파라미터 자체가 무시되고, 잘못되거나 없는 토큰을 보내도 더 이상 `InvalidSequenceTokenException`이 나지 않는다(응답의 `nextSequenceToken`도 지금은 쓸모없는 값, deprecated). 동시에 호출해도 전부 성공한다. 단 한 Stream에 여러 소스가 쓰면 timestamp ordering이 깨질 수 있어 "한 Stream = 한 소스" 원칙은 여전히 표준.
+<!-- /more -->
 
-> ⚠️ **함정**: 로그 이벤트 하나의 최대 크기는 1MB(1,024KB)다. 과거 한도는 256KB여서 옛 자료에는 256KB로 나온다. JSON 객체가 너무 크면 잘리거나 거부. 운영자가 큰 응답 본문을 통째로 로그에 찍으면 truncation으로 디버깅 정보를 잃는다. 큰 페이로드는 S3에 저장하고 로그에는 S3 key만 남기는 패턴이 표준.
-
-![Log Group 안에 소스별 Log Stream 이 있고 각 Stream 이 timestamp 와 message 로 된 Log Event 의 순서열이라는 데이터 모델](/diagrams/soa-c02-w2-logs-model.svg)
-
-## 보존 정책: 디폴트의 함정 (Never Expire)
+## 2. 보존 기간의 기본값
 
 **Log Group의 기본 보존 = "Never Expire"** (영구 보존). 운영자가 명시적으로 설정하지 않으면 비용이 무한 증가한다. SOA-C03에서 나오는 비용 시나리오 중 하나가 이것.
 
@@ -46,6 +49,15 @@ Log Stream은 과거에 **Sequence Token**이라는 단조 증가 토큰으로 �
 | 10년 | 일부 정부·의료 규제 |
 | Never Expire | 거의 안 씀 (비용 폭증) |
 
+```check
+q: Log Group의 기본 보존 기간은?
+- 7일
++ 만료 없음
+- 30일
+why: 직접 정하지 않으면 계속 저장되어 비용이 쌓입니다.
+```
+
+<!-- more -->
 ```bash
 # 보존 기간 일괄 설정 — 운영자 First-Day Action
 aws logs put-retention-policy \
@@ -64,8 +76,9 @@ aws logs describe-log-groups --query 'logGroups[?retentionInDays==`null`].logGro
 1. **EventBridge 룰**: CloudTrail의 `CreateLogGroup` API 이벤트 감지 → Lambda 자동 호출 → `put-retention-policy` 실행. 신규 생성 시점에 즉시 적용.
 2. **Config Rule**: 관리형 룰 `cloudwatch-log-group-retention-period-check`(파라미터 `MinRetentionTime`)로 비준수 탐지 + Remediation Action으로 자동 수정.
 3. **CloudFormation / Terraform**: IaC에서 Log Group 정의 시 `RetentionInDays`를 필수로. 단 Lambda는 함수 첫 실행 시 자동 생성이라 IaC로 미리 만들어 두지 않으면 빠진다.
+<!-- /more -->
 
-## 비용 구조: 운영자가 폭증하기 쉬운 4가지 항목
+## 3. 비용 네 가지
 
 CloudWatch Logs 비용은 4가지로 구성(서울 ap-northeast-2 기준).
 
@@ -76,9 +89,14 @@ CloudWatch Logs 비용은 4가지로 구성(서울 ap-northeast-2 기준).
 | **Insights Query** | 스캔된 GB당 \$0.0076 | 쿼리 실행 비용 | ★★ |
 | **Data Transfer** | 표준 요율 | 다른 리전·인터넷으로 | ★ |
 
-**Ingestion이 압도적으로 크다**. 즉 "로그 양을 줄이는 것"이 비용 절감의 1순위.
-
 > ⚠️ **함정**: VPC Flow Logs를 CloudWatch Logs로 보내면 Ingestion 비용이 폭증한다. 큰 VPC는 일평균 수십 GB ~ 수 TB. 한 달 \$10,000~\$50,000은 흔하다. **VPC Flow Logs는 S3로** 보내는 게 비용·분석 양면의 정석. CloudWatch Logs는 실시간 알림이 필요한 일부 패턴만.
+
+```demo
+w2d2-1-soa-c02
+```
+
+<!-- more -->
+**Ingestion이 압도적으로 크다**. 즉 "로그 양을 줄이는 것"이 비용 절감의 1순위.
 
 ### VPC Flow Logs Destination 비교
 
@@ -89,8 +107,9 @@ CloudWatch Logs 비용은 4가지로 구성(서울 ap-northeast-2 기준).
 | **Kinesis Data Firehose** | Firehose 요율 | 목적지 따라 | Splunk·OpenSearch | 외부 SIEM |
 
 표면 가격은 비슷해 보이지만 **분석 시 Logs Insights는 스캔 GB당 \$0.0076, Athena는 \$5/TB(즉 GB당 \$0.005)**. 대량 분석에서 Athena가 압도적으로 싸다.
+<!-- /more -->
 
-## Log Subscription Filter: 실시간 로그 처리 파이프라인
+## 4. Subscription Filter
 
 Subscription은 Log Group의 신규 로그를 실시간으로 다른 서비스에 전달한다. 운영자가 자주 쓰는 4가지 대상.
 
@@ -101,6 +120,11 @@ Subscription은 Log Group의 신규 로그를 실시간으로 다른 서비스�
 | **Kinesis Data Firehose** | S3 / Redshift / OpenSearch로 배치 적재 |
 | **OpenSearch Service** | 검색·대시보드 (구 ElasticSearch) |
 
+```demo
+w2d2-2-soa-c02
+```
+
+<!-- more -->
 ```
 [Log Group]
     │ (실시간 스트리밍)
@@ -131,11 +155,10 @@ Subscription Filter는 push 기반이라 latency가 수 초. 단 한 Log Group�
 
 다른 계정의 Log Group을 자기 계정 Kinesis로 받으려면 **Log Destination** 리소스를 만들고 cross-account IAM Trust를 설정.
 
-![소스 계정과 분석 계정의 로그가 Kinesis 로 모여 Lambda·OpenSearch 로 흐르는 구조](/diagrams/cross-account-subscription.svg)
-
 Account B에 `logs:PutSubscriptionFilter`를 허용하는 Resource Policy를 Destination에 붙여야 한다. 이 패턴이 시험에 나오는 "여러 계정 로그를 중앙 보안 계정에서 실시간 분석" 시나리오의 답.
+<!-- /more -->
 
-## CloudWatch Logs와 EventBridge의 차이
+## 5. EventBridge와의 차이
 
 운영자가 자주 헷갈리는 두 도구.
 
@@ -145,12 +168,23 @@ Account B에 `logs:PutSubscriptionFilter`를 허용하는 Resource Policy를 Des
 | **EventBridge (CloudWatch Events)** | AWS API 호출 이벤트(CloudTrail 기반) 또는 사용자 정의 이벤트 | "S3 객체 생성", "EC2 상태 변경" 등 구조화된 이벤트 |
 | **CloudWatch Alarm** | 메트릭 임계값 초과 | "CPU 80% 초과" 같은 임계값 기반 |
 
-"S3 객체가 생성됐을 때 Lambda 실행"은 S3 Event Notification 또는 EventBridge. "Lambda 로그에 ERROR가 떴을 때 알림"은 Logs Subscription Filter 또는 Metric Filter → Alarm. "EC2 CPU 80% 초과"는 CloudWatch Alarm. 셋의 경계가 명확해야 시험에서 헷갈리지 않는다.
+```check
+q: 로그 내용을 실시간으로 Lambda에 보내려면?
++ Subscription Filter
+- CloudWatch Alarm
+- CreateExportTask
+why: Export는 일괄 작업이라 실시간이 아닙니다.
+```
 
-## Log Insights: 운영자의 SQL
+<!-- more -->
+"S3 객체가 생성됐을 때 Lambda 실행"은 S3 Event Notification 또는 EventBridge. "Lambda 로그에 ERROR가 떴을 때 알림"은 Logs Subscription Filter 또는 Metric Filter → Alarm. "EC2 CPU 80% 초과"는 CloudWatch Alarm. 셋의 경계가 명확해야 시험에서 헷갈리지 않는다.
+<!-- /more -->
+
+## 6. Log Insights
 
 CloudWatch Logs Insights는 SQL과 유사한 쿼리 언어로 로그를 검색·집계한다. 운영자가 매일 쓰는 패턴 몇 개를 미리 본다.
 
+<!-- more -->
 ```sql
 -- 1) 최근 10분 ERROR 로그 상위 100건
 fields @timestamp, @message, @logStream
@@ -198,11 +232,13 @@ Logs Insights는 내부적으로 쿼리를 **여러 워커로 병렬 분산**한
 MapReduce(Dean & Ghemawat, 2004 OSDI)의 분산 처리 패러다임과 같은 계열. 쿼리 = 여러 mapper가 부분 결과 산출 → reducer가 머지. Apache Spark, Presto, BigQuery도 같은 구조. Logs Insights의 한계는 로그가 행 지향(line) 저장이라 컬럼 프루닝이 안 된다는 점. 대량 분석은 Athena(Parquet 컬럼 저장)가 압도적으로 빠르고 싸다.
 
 시간 범위를 "1주일"로 잡으면 1주일치 모든 로그를 스캔한다. 비용·속도 양면에서 손해. 운영자는 항상 가능한 좁은 시간 범위부터 시작하고 점점 넓힌다. 1시간 → 6시간 → 24시간 순.
+<!-- /more -->
 
-## VPC Flow Logs와 Logs 통합 패턴
+## 7. VPC Flow Logs
 
 VPC 트래픽 로그를 실시간 분석하려면 CloudWatch Logs 또는 S3 중 선택. 운영자의 의사결정 트리.
 
+<!-- more -->
 ```
                   VPC Flow Logs
                        │
@@ -234,11 +270,17 @@ LIMIT 30;
 ```
 
 이 쿼리 하나로 "어떤 IP가 어떤 IP에게 차단당하고 있는가"를 즉시 확인. SG·NACL 디버깅의 표준.
+<!-- /more -->
 
-## Logs를 S3로 export 하기: 두 가지 방법
+## 8. S3로 내보내기
 
 장기 보관과 비용 절감을 위해 Logs를 S3로 보내는 두 가지 방법.
 
+```demo
+w2d2-3-soa-c02
+```
+
+<!-- more -->
 ### 1. Manual Export (`CreateExportTask` API)
 
 ```bash
@@ -268,12 +310,18 @@ aws logs create-export-task \
 비용 비교: CloudWatch Logs Storage(\$0.033/GB) → S3 Standard(\$0.025/GB) → S3 Glacier Deep Archive(\$0.00099/GB)로 비용을 1/33까지 절감.
 
 가상의 사례로, 한 금융 회사가 7년 보존 의무가 있는 감사 로그를 CloudWatch Logs에 두고 있어 월 \$15,000를 내고 있었다. Subscription → Firehose → S3 Standard 1년 → Glacier Deep Archive 6년 lifecycle로 전환 후 월 비용 \$400. 38배 절감. 운영자가 보존 비용을 줄이는 가장 큰 단일 변경이다.
+<!-- /more -->
 
-![CreateExportTask 는 일회성 배치 내보내기이고, Subscription Filter 에서 Firehose 를 거쳐 S3 로 가는 경로는 연속 스트리밍이라는 두 경로 비교](/diagrams/soa-c02-w2-logs-export-paths.svg)
-
-## Logs Anomaly Detection (2023 출시)
+## 9. 이상 탐지와 교차 계정
 
 2023년 12월 출시된 **Log Anomaly Detection**은 Log 패턴 자체를 ML로 학습해 비정상 패턴을 자동 탐지. 메트릭의 Anomaly Detection이 "수치의 이상"을 본다면, 이건 "로그 패턴의 이상"을 본다.
+
+### CloudWatch Logs Cross-Account Observability (2022 출시)
+
+여러 계정의 로그·메트릭·X-Ray를 한 콘솔에서 보려면 **CloudWatch Observability Access Manager**.
+
+<!-- more -->
+### Logs Anomaly Detection (2023 출시)
 
 ```
 [정상 학습된 패턴]
@@ -288,9 +336,7 @@ aws logs create-export-task \
 
 운영자가 수동 Metric Filter를 안 만들어도 ML이 자동으로 베이스라인을 학습한다. 단 학습에 최소 며칠~수 주가 필요해 신규 워크로드 즉시 적용은 안 된다.
 
-## CloudWatch Logs Cross-Account Observability (2022 출시)
-
-여러 계정의 로그·메트릭·X-Ray를 한 콘솔에서 보려면 **CloudWatch Observability Access Manager**.
+### CloudWatch Logs Cross-Account Observability (2022 출시)
 
 ```
 [Monitoring Account] ← 운영팀이 보는 계정
@@ -302,6 +348,7 @@ aws logs create-export-task \
 ```
 
 운영자 패턴: 별도 Monitoring Account를 만들고 모든 워크로드 계정에서 sink를 연결. 운영자는 한 콘솔에서 전 계정 메트릭·로그·X-Ray trace를 통합 조회. Organization 전체를 자동 enrollment하는 옵션도 있다.
+<!-- /more -->
 
 ## 정리
 
@@ -314,9 +361,9 @@ CloudWatch Logs의 운영자 체크리스트:
 5. **장기 보관은 S3 + Athena + Glacier lifecycle**: 비용 1/33
 6. **Cross-Account는 Observability Access Manager**: 별도 Monitoring Account 패턴
 
+<!-- more -->
 내일은 Logs Insights 쿼리 언어를 더 깊이 — 운영자가 매일 쓰는 트러블슈팅 패턴 라이브러리를 만든다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

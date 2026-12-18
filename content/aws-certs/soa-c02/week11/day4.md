@@ -1,10 +1,23 @@
+<!-- layout: steps -->
 # Day 4 - 데이터베이스와 캐시 성능: Database Insights, DynamoDB, DAX, ElastiCache
 
-애플리케이션이 느려지면 데이터베이스가 가장 먼저 의심받고, 억울한 경우도 많다. CPU 40% 그래프는 잠금을 기다리는 쿼리에 대해 아무것도 말해주지 않고, 평균으로는 "용량 안"인 테이블도 특정 핫 키 하나에서는 스로틀이 날 수 있다. 할 일은 **데이터베이스가 무엇을 기다리는지** 찾고, 그 대기를 해소하는 확장 수단(쿼리 개선, 용량, 복제본, 캐시)을 고르는 것이다. CloudOps 시험의 Skill 1.3.5, 2.1.2, 2.1.3에 해당한다.
+오늘은 데이터베이스와 캐시의 병목을 본다. Database Insights, DynamoDB, DAX, ElastiCache다.
 
-## RDS와 Aurora: CloudWatch Database Insights
+## 1. Database Insights
 
 오랫동안 쓰던 도구는 **RDS Performance Insights**였다. AWS는 그 수명 종료일을 2026년 7월 31일로 정하고 사용자를 **CloudWatch Database Insights**로 옮겼으므로, 이제 쓸 이름은 이쪽이다. 핵심 개념은 그대로다. **DB 부하(DB load)**, 즉 실제로 일하거나 대기 중인 세션 수를 **대기 이벤트, SQL 문, 호스트, 사용자**별로 쪼개 본다. 부하가 vCPU 수보다 높고 특정 대기 이벤트가 대부분이면 어디를 봐야 할지 알 수 있다.
+
+| 증상과 메트릭 | 방향 |
+|---------------|------|
+| `CPUUtilization` 높음, 부하가 CPU 위주 | 상위 SQL 튜닝, 그다음 인스턴스 클래스 확장 |
+| `FreeableMemory` 부족, `ReadIOPS` 증가 | 작업 데이터가 메모리에 다 안 들어감 |
+| `DatabaseConnections` 급증, Lambda 연결 폭주 | 연결을 풀링·재사용하는 **RDS Proxy** |
+| `ReadLatency` / `DiskQueueDepth` 높음 | 스토리지 한계 |
+| 읽기 위주인데 프라이머리가 포화 | **읽기 전용 복제본**(`ReplicaLag` 감시) |
+| `FreeStorageSpace` 감소 | 스토리지 자동 확장 |
+
+<!-- more -->
+애플리케이션이 느려지면 데이터베이스가 가장 먼저 의심받고, 억울한 경우도 많다. CPU 40% 그래프는 잠금을 기다리는 쿼리에 대해 아무것도 말해주지 않고, 평균으로는 "용량 안"인 테이블도 특정 핫 키 하나에서는 스로틀이 날 수 있다. 할 일은 **데이터베이스가 무엇을 기다리는지** 찾고, 그 대기를 해소하는 확장 수단(쿼리 개선, 용량, 복제본, 캐시)을 고르는 것이다. CloudOps 시험의 Skill 1.3.5, 2.1.2, 2.1.3에 해당한다.
 
 Database Insights에는 두 가지 모드가 있다. **Standard**는 기본 모드로, 상세 메트릭 7일 보관이 추가 비용 없이 된다. **Advanced**는 긴 보존(15개월), 플릿 전체 뷰, 느린 쿼리 분석, 온디맨드 분석, 그리고 지원 엔진의 잠금·실행 계획 분석을 더한다.
 
@@ -16,15 +29,6 @@ aws rds modify-db-instance --db-instance-identifier orders-db \
 
 표준 CloudWatch 메트릭과 함께 본다.
 
-| 증상과 메트릭 | 방향 |
-|---------------|------|
-| `CPUUtilization` 높음, 부하가 CPU 위주 | 상위 SQL 튜닝, 그다음 인스턴스 클래스 확장 |
-| `FreeableMemory` 부족, `ReadIOPS` 증가 | 작업 데이터가 메모리에 다 안 들어감 |
-| `DatabaseConnections` 급증, Lambda 연결 폭주 | 연결을 풀링·재사용하는 **RDS Proxy** |
-| `ReadLatency` / `DiskQueueDepth` 높음 | 스토리지 한계 |
-| 읽기 위주인데 프라이머리가 포화 | **읽기 전용 복제본**(`ReplicaLag` 감시) |
-| `FreeStorageSpace` 감소 | 스토리지 자동 확장 |
-
 RDS **스토리지 자동 확장**은 여유 공간이 10% 이하인 상태가 5분 이상 지속되면, 설정한 최대 임계값까지 스토리지를 늘린다. 늘리기만 하고, 대량 적재를 모두 따라잡지는 못하므로 여유 공간 알람은 여전히 걸어 둔다.
 
 ```bash
@@ -32,11 +36,25 @@ aws rds modify-db-instance --db-instance-identifier orders-db --max-allocated-st
 ```
 
 Aurora는 리더를 늘리거나(Aurora Auto Scaling), 지정한 최소·최대 범위 안에서 용량을 조절하는 **Aurora Serverless v2**를 쓸 수 있다.
+<!-- /more -->
 
-## DynamoDB: 용량 모드, 스로틀, 핫 키
+## 2. DynamoDB와 핫 키
 
 DynamoDB의 처리량 모드는 둘이다. **온디맨드**는 기본값이자 대부분의 워크로드에 권장된다. 용량 계획 없이 요청당 지불한다. **프로비저닝**은 용량을 예측할 수 있는 일정한 트래픽에 맞고, 보통 **Auto Scaling**과 함께 쓴다.
 
+| 메트릭 계열 | 의미 |
+|-------------|------|
+| `ReadThrottleEvents` / `WriteThrottleEvents` | 스로틀된 읽기·쓰기 이벤트(GSI도 확인) |
+| `...ProvisionedThroughputThrottleEvents` | 프로비저닝 용량 부족 |
+| `...KeyRangeThroughputThrottleEvents` | 파티션 한도, 즉 **핫 키** |
+| `...AccountLimitThrottleEvents` | 계정 할당량 |
+| `...MaxOnDemandThroughputThrottleEvents` | 설정한 온디맨드 최대치가 너무 낮음 |
+
+```demo
+w11d4-1-soa-c02
+```
+
+<!-- more -->
 ```bash
 aws application-autoscaling register-scalable-target --service-namespace dynamodb \
   --resource-id table/Orders --scalable-dimension dynamodb:table:ReadCapacityUnits \
@@ -52,14 +70,6 @@ Auto Scaling은 **반응형**이다. 사용량이 목표를 몇 분 넘겨야 �
 
 가장 중요한 문제 해결 개념은 **파티션 한도**다. 파티션 하나는 초당 최대 **읽기 3,000 단위, 쓰기 1,000 단위**를 처리한다. 적응형 용량이 바쁜 파티션으로 처리량을 자동으로 몰아주지만, 항목 하나가 이 한도를 넘게 해주지는 못한다. 그래서 전체 사용량이 프로비저닝보다 훨씬 낮아도 테이블이 스로틀될 수 있다. 원인은 스로틀 메트릭이 말해준다.
 
-| 메트릭 계열 | 의미 |
-|-------------|------|
-| `ReadThrottleEvents` / `WriteThrottleEvents` | 스로틀된 읽기·쓰기 이벤트(GSI도 확인) |
-| `...ProvisionedThroughputThrottleEvents` | 프로비저닝 용량 부족 |
-| `...KeyRangeThroughputThrottleEvents` | 파티션 한도, 즉 **핫 키** |
-| `...AccountLimitThrottleEvents` | 계정 할당량 |
-| `...MaxOnDemandThroughputThrottleEvents` | 설정한 온디맨드 최대치가 너무 낮음 |
-
 **DynamoDB Contributor Insights**는 가장 많이 접근되고 가장 많이 스로틀된 키를 보여줘서, "뭔가 뜨겁다"를 "이 고객 ID가 뜨겁다"로 바꿔준다.
 
 ```bash
@@ -68,18 +78,31 @@ aws dynamodb update-contributor-insights --table-name Orders \
 ```
 
 핫 키는 데이터 모델의 문제다. 파티션 키 값을 더 많이 분산하거나(예: 접미사 추가), 뜨거운 읽기를 캐시한다.
+<!-- /more -->
 
-## DAX: DynamoDB 말을 하는 캐시
+## 3. DAX
 
 **DynamoDB Accelerator(DAX)**는 VPC 안에 두는 관리형 인메모리 캐시다. 애플리케이션은 DAX 클라이언트로 똑같은 DynamoDB API를 호출한다. **항목 캐시**(`GetItem`, `BatchGetItem`)와 **쿼리 캐시**(`Query`, `Scan`)를 두며, 항목 캐시 TTL 기본값은 5분이다. 쓰기는 **write-through**다.
 
-시험이 가르는 지점은 일관성이다. **최종적 일관성** 읽기는 캐시에서 응답할 수 있다. **강력한 일관성** 읽기는 DynamoDB로 그대로 전달되고 캐시되지 않으므로 DAX의 이득이 없다. DAX는 핫 키를 포함한 읽기 위주의 반복 접근에 도움이 되고, 쓰기 위주 워크로드에는 도움이 되지 않는다.
+```demo
+w11d4-2-soa-c02
+```
 
-## ElastiCache: 범용 캐시
+```check
+q: DynamoDB 읽기를 마이크로초로 줄이려면?
+- RDS Proxy
++ DAX
+- 읽기 전용 복제본
+why: DAX는 DynamoDB용 캐시입니다.
+```
+
+<!-- more -->
+시험이 가르는 지점은 일관성이다. **최종적 일관성** 읽기는 캐시에서 응답할 수 있다. **강력한 일관성** 읽기는 DynamoDB로 그대로 전달되고 캐시되지 않으므로 DAX의 이득이 없다. DAX는 핫 키를 포함한 읽기 위주의 반복 접근에 도움이 되고, 쓰기 위주 워크로드에는 도움이 되지 않는다.
+<!-- /more -->
+
+## 4. ElastiCache
 
 **ElastiCache**(Valkey, Redis OSS, Memcached)는 관계형 데이터베이스 앞이나 세션 데이터에 둔다. 무엇을 캐시할지는 애플리케이션이 정한다. **lazy loading**(cache-aside)은 캐시를 먼저 읽고, 없으면 DB에서 읽어 채운다. 데이터가 낡을 수 있어 TTL을 건다. **write-through**는 쓸 때마다 캐시도 갱신한다. 데이터는 신선하지만 쓰기 비용이 늘고, 잘 안 읽는 데이터도 메모리를 차지한다.
-
-![lazy loading의 읽기 miss 후 채우기와 write-through의 쓰기 시 캐시 갱신 비교](/diagrams/soa-c02-w11-elasticache-lazy-vs-write-through.svg)
 
 | 메트릭 | 의미 | 대표 조치 |
 |--------|------|----------|
@@ -91,11 +114,13 @@ aws dynamodb update-contributor-insights --table-name Orders \
 | `CurrConnections` | 클라이언트 연결 수 | 누수 확인, 연결 풀링 |
 | `SwapUsage`, `ReplicationLag` | 메모리 압박, 복제 상태 | 노드 조사 |
 
+<!-- more -->
 Valkey와 Redis OSS는 명령을 스레드 하나에서 실행하므로, 큰 인스턴스에서는 호스트 `CPUUtilization`이 낮아 보여도 노드가 포화일 수 있다. `EngineCPUUtilization`이 따로 있는 이유다.
 
 확장 방법은 이렇다. **ElastiCache Serverless**는 노드 관리 없이 확장된다. 노드 기반 클러스터는 **수직**(큰 노드)이나 **수평**으로 늘린다. 읽기 트래픽은 복제본, 쓰기와 데이터 크기는 샤드(클러스터 모드 활성화)이며 온라인 리샤딩을 쓴다. 샤드·복제본 **Auto Scaling**은 클러스터 모드가 켜진 Valkey/Redis OSS의 지원 노드 유형에서 가능하다.
+<!-- /more -->
 
-## 캐시 고르기
+## 5. 캐시 고르기
 
 | 필요 | 답 |
 |------|----|
@@ -104,7 +129,7 @@ Valkey와 Redis OSS는 명령을 스레드 하나에서 실행하므로, 큰 인
 | SQL 그대로 읽기 확장 | 읽기 전용 복제본 |
 | 엣지의 콘텐츠 | CloudFront(다음 강의) |
 
-## 진단 따라 하기: 느린 결제 화면
+## 6. 진단 따라 하기
 
 점심시간마다 결제 페이지가 느리다. 구성은 애플리케이션 계층, ElastiCache 클러스터, Aurora 데이터베이스, 장바구니용 DynamoDB 테이블이다. 짐작으로 아무거나 확장하면 비싸다. 증거를 따라간다.
 
@@ -113,8 +138,9 @@ Valkey와 Redis OSS는 명령을 스레드 하나에서 실행하므로, 큰 인
 3. **데이터베이스를 본다.** Database Insights에서 한가한 시간과 바쁜 시간의 대기 이벤트별 DB 부하를 비교한다. 재고 행의 잠금 대기는 큰 인스턴스가 아니라 트랜잭션 수정이 필요하다. I/O 대기와 CPU 대기는 처방이 다르다.
 4. **DynamoDB를 본다.** 테이블과 **글로벌 보조 인덱스**의 스로틀 메트릭을 함께 본다. GSI가 스로틀되면 기본 테이블의 쓰기까지 스로틀될 수 있어서, 테이블만 보던 사람이 놀란다.
 
-![느린 결제 화면을 계층, 캐시, 데이터베이스, DynamoDB 순으로 점검하는 흐름도](/diagrams/soa-c02-w11-slow-checkout.svg)
+> ⚠️ **함정**: 읽기 전용 복제본을 늘려도 쓰기 병목이나 잠금 대기는 해결되지 않으며, 복제본은 지연될 수 있다. 방금 쓴 값을 반드시 봐야 하는 읽기를 지연 중인 복제본으로 보내지 않는다.
 
+<!-- more -->
 지연 메트릭은 주의해서 읽는다. DynamoDB `SuccessfulRequestLatency`는 서비스 안에서 걸린 시간만 재므로, 느린 클라이언트, 먼 리전, 스로틀 후 재시도는 여기에 나타나지 않는다. 메트릭은 낮은데 애플리케이션이 느리면 클라이언트 쪽을 본다.
 
 ```bash
@@ -125,16 +151,15 @@ aws cloudwatch get-metric-statistics --namespace AWS/DynamoDB \
 ```
 
 매일 점심처럼 급증이 예측되면, 대상 추적이 반응하기를 기다리지 말고 **예약 조정**으로 트래픽이 오기 전에 최소 용량을 올려 둔다.
-
-> ⚠️ **함정**: 읽기 전용 복제본을 늘려도 쓰기 병목이나 잠금 대기는 해결되지 않으며, 복제본은 지연될 수 있다. 방금 쓴 값을 반드시 봐야 하는 읽기를 지연 중인 복제본으로 보내지 않는다.
+<!-- /more -->
 
 ## 정리
 
 확장하기 전에 대기를 찾는다. Database Insights는 관계형 세션이 무엇을 기다리는지, DynamoDB 스로틀 메트릭은 용량 문제인지 핫 키 하나인지, 캐시 메트릭은 캐시가 제 일을 하는지 메모리가 부족한지를 알려준다.
 
+<!-- more -->
 다음 주는 CloudFront와 Global Accelerator로 시작한다. 캐시가 엣지로 옮겨간다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

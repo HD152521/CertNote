@@ -1,19 +1,29 @@
+<!-- layout: steps -->
 # Day 3 - CloudWatch Agent: 내부 동작, StatsD/collectd 통합, procstat 플러그인
 
-EC2 콘솔의 Monitoring 탭을 열면 CPU, 네트워크 I/O, 디스크 I/O가 보인다. 그런데 정작 운영자가 제일 많이 보고 싶은 메모리 사용률과 디스크 여유 공간은 없다. 이유는 간단하다. 이 메트릭들은 게스트 OS 안에서만 알 수 있고, AWS 하이퍼바이저는 게스트 OS 내부를 들여다볼 수 없기 때문이다. 공동 책임 모델의 경계가 바로 여기서 나타난다. CloudWatch Agent는 그 경계 안쪽, 즉 게스트 OS 내부에서 실행되면서 메트릭과 로그를 CloudWatch로 내보내는 소프트웨어다.
+오늘은 CloudWatch Agent를 본다. 왜 필요한지, 설정, 배포 자동화, 컨테이너와 Bedrock까지다.
 
-## 왜 Agent가 필요한가: 하이퍼바이저 경계와 측정 가능성
+## 1. 하이퍼바이저의 경계
 
 AWS EC2는 Nitro 하이퍼바이저 위에서 동작한다. Nitro는 CPU 사이클, 네트워크 패킷, 블록 I/O 같은 하드웨어 레벨 지표는 볼 수 있다. 하지만 게스트 OS가 메모리를 어떻게 쓰고 있는지, 파일시스템 마운트 포인트별로 디스크가 얼마나 찼는지, 어떤 프로세스가 CPU를 얼마나 쓰는지는 게스트 OS 커널만이 알고 있다.
+
+```demo
+w3d3-1-soa-c02
+```
+
+<!-- more -->
+EC2 콘솔의 Monitoring 탭을 열면 CPU, 네트워크 I/O, 디스크 I/O가 보인다. 그런데 정작 운영자가 제일 많이 보고 싶은 메모리 사용률과 디스크 여유 공간은 없다. 이유는 간단하다. 이 메트릭들은 게스트 OS 안에서만 알 수 있고, AWS 하이퍼바이저는 게스트 OS 내부를 들여다볼 수 없기 때문이다. 공동 책임 모델의 경계가 바로 여기서 나타난다. CloudWatch Agent는 그 경계 안쪽, 즉 게스트 OS 내부에서 실행되면서 메트릭과 로그를 CloudWatch로 내보내는 소프트웨어다.
 
 이것이 EC2 기본 메트릭에 `mem_used_percent`가 없는 이유다. 이 제약은 EC2만의 것이 아니다. GCP Compute Engine도 동일하게 게스트 OS 내부 메트릭은 Ops Agent(구 Stackdriver Agent)를 설치해야 한다. Azure VM도 Azure Monitor Agent가 필요하다.
 
 모니터링 방식은 크게 에이전트 기반(agent-based)과 에이전트리스(agentless)로 나뉜다. 에이전트리스는 SNMP, IPMI, 하이퍼바이저 API처럼 외부에서 관찰하는 방식이다. 에이전트 기반은 측정 대상 내부에 소프트웨어를 설치해 더 풍부한 데이터를 수집한다. 클라우드 환경에서는 보통 둘을 혼용한다. 플랫폼 레벨(CPU, 네트워크)은 에이전트리스, OS 레벨(메모리, 디스크, 프로세스)은 에이전트. 이 혼용 구조를 이해해야 "어떤 메트릭이 자동으로 오고 어떤 것은 Agent가 필요한가"를 즉각 답할 수 있다.
+<!-- /more -->
 
-## CloudWatch Agent의 내부 구조
+## 2. Agent의 구조
 
 CloudWatch Agent는 Go 언어로 작성된 단일 바이너리다. 내부적으로 세 가지 역할을 동시에 수행한다.
 
+<!-- more -->
 **메트릭 수집기**: procfs(/proc), sysfs(/sys), Windows WMI/Performance Counter에서 OS 메트릭을 읽는다. Linux에서 `mem_used_percent`는 `/proc/meminfo`를 파싱한다. `disk/used_percent`는 `statfs()` 시스템 콜로 각 마운트 포인트의 블록 사용량을 계산한다.
 
 **로그 수집기**: 지정된 파일 경로를 tail -f 방식으로 모니터링하다가 새 줄이 추가되면 CloudWatch Logs API(`PutLogEvents`)로 전송한다. 멀티라인 패턴을 지정하면 Java 스택 트레이스처럼 여러 줄이 하나의 로그 이벤트로 묶인다.
@@ -30,13 +40,13 @@ CloudWatch Agent는 Go 언어로 작성된 단일 바이너리다. 내부적으�
                                               [CloudWatch API]
                                               PutMetricData / PutLogEvents
 ```
+<!-- /more -->
 
-![하나의 Go 바이너리가 메트릭 수집기·로그 수집기·프로토콜 서버 세 역할을 동시에 수행하며 모두 CloudWatch API로 보낸다](/diagrams/soa-c02-w3-agent-internals.svg)
-
-## 설정 파일 구조: 전체 예시
+## 3. 설정 파일
 
 설정 마법사(`amazon-cloudwatch-agent-config-wizard`)가 생성하는 JSON의 구조를 이해하면 수동 편집과 자동화가 쉬워진다.
 
+<!-- more -->
 ```json
 {
   "agent": {
@@ -131,11 +141,13 @@ CloudWatch Agent는 Go 언어로 작성된 단일 바이너리다. 내부적으�
 ```
 
 `aggregation_dimensions`는 중요한 고급 기능이다. `[["AutoScalingGroupName"]]`으로 설정하면 ASG 내 모든 인스턴스의 메트릭이 ASG 이름 Dimension으로 집계된다. 인스턴스별 메트릭 외에 "ASG 전체" 메트릭이 추가로 발행된다. Auto Scaling 환경에서 "함대 전체의 평균 메모리"를 보는 데 유용하다.
+<!-- /more -->
 
-## procstat 플러그인: 프로세스 레벨 모니터링
+## 4. procstat
 
 `procstat`은 특정 프로세스를 추적하는 플러그인이다. `exe`(실행 파일 이름), `pid_file`(PID 파일 경로), `pattern`(정규표현식)으로 대상 프로세스를 지정한다.
 
+<!-- more -->
 ```json
 "procstat": [
   {
@@ -156,11 +168,21 @@ CloudWatch Agent는 Go 언어로 작성된 단일 바이너리다. 내부적으�
 `memory_rss`는 Resident Set Size(실제 물리 메모리 점유량)이고, `memory_vms`는 Virtual Memory Size(가상 주소 공간 크기)다. 메모리 누수 탐지에는 RSS가 더 의미 있다. `num_fds`(파일 디스크립터 수)가 OS 한도에 근접하면 `Too many open files` 에러가 발생한다. 이를 procstat으로 미리 추적하는 것이 예방적 모니터링이다.
 
 가상의 사례로, 2020년 한 SaaS 회사(익명)의 API 서버가 매주 토요일 새벽에 응답 불능이 됐다. EC2 CPU와 메모리는 정상이었다. 원인은 nginx의 `num_fds`가 65535(Linux 기본 ulimit)에 도달한 것이었다. procstat으로 `num_fds`를 모니터링하고 80% 임계값 알람을 걸었더라면 토요일 새벽 장애를 예방할 수 있었다. 이 사례 이후 팀은 모든 서버에 procstat의 `num_fds` + `num_threads` 모니터링을 표준으로 추가했다.
+<!-- /more -->
 
-## StatsD와 collectd: 애플리케이션 커스텀 메트릭 통합
+## 5. StatsD와 collectd
 
 StatsD는 2011년 Etsy가 개발해 오픈소스로 공개한 경량 메트릭 집계 프로토콜이다. UDP 패킷으로 메트릭을 전송하므로 애플리케이션 성능에 거의 영향을 주지 않는다.
 
+```check
+q: CloudWatch Agent가 메모리 메트릭을 올리는 기본 Namespace는?
+- AWS/EC2
++ CWAgent
+- AWS/Memory
+why: AWS/EC2 에는 메모리 지표가 없습니다.
+```
+
+<!-- more -->
 ```
 # StatsD 메트릭 포맷
 order.count:1|c           # 카운터 (누적)
@@ -190,8 +212,9 @@ def process_payment(amount):
 collectd는 2005년부터 개발된 시스템 통계 수집 데몬이다. 기존에 collectd로 모니터링하던 온프레미스 서버를 CloudWatch로 통합할 때 Agent의 collectd 지원이 유용하다. 마이그레이션 과정에서 기존 collectd 설정을 그대로 유지하면서 데이터만 CloudWatch로 보낼 수 있다.
 
 Embedded Metrics Format(EMF)은 StatsD/collectd와 다른 접근이다. EMF는 CloudWatch Logs에 특별한 JSON 형식으로 메트릭 데이터를 삽입하면 CloudWatch가 이를 파싱해 자동으로 메트릭으로 변환한다. Lambda나 ECS Task처럼 에이전트를 실행하기 어려운 환경에서 유용하다. `aws-embedded-metrics` 라이브러리가 이를 추상화한다. EMF는 로그와 메트릭을 동시에 남기므로 "메트릭 발생 당시의 로그 컨텍스트"를 함께 보존할 수 있다는 장점이 있다. SOA-C03에서 EMF는 서버리스 환경의 커스텀 메트릭 표준 패턴으로 나온다.
+<!-- /more -->
 
-## 다른 플랫폼과의 비교
+## 6. 다른 플랫폼
 
 | 항목 | CloudWatch Agent | GCP Ops Agent | Azure Monitor Agent |
 |------|-----------------|---------------|---------------------|
@@ -204,10 +227,15 @@ Embedded Metrics Format(EMF)은 StatsD/collectd와 다른 접근이다. EMF는 C
 | 자동 배포 | SSM State Manager | VM Manager | Azure Policy |
 | OS | Linux, Windows | Linux, Windows | Linux, Windows |
 
-## SSM Parameter Store 연동과 State Manager 자동화
+## 7. 대량 배포
 
 100대 EC2에 동일한 Agent 설정을 배포하고 유지하는 것이 운영 자동화의 핵심이다. 표준 패턴은 세 단계다.
 
+```demo
+w3d3-2-soa-c02
+```
+
+<!-- more -->
 ```bash
 # 1단계: 설정을 SSM Parameter Store에 저장
 aws ssm put-parameter \
@@ -255,11 +283,15 @@ aws ssm create-association \
 State Manager Association의 핵심은 **주기적 강제 적용(desired state enforcement)**이다. 누군가 실수로 인스턴스에서 Agent를 중지하거나 설정을 변경해도, 24시간 이내에 원래 설정으로 자동 복구된다. 신규 인스턴스가 `Role=web-prod` 태그를 달고 시작되면 다음 Association 실행 주기에 자동으로 설정이 적용된다.
 
 SSM State Manager가 구현하는 개념은 **Infrastructure as Desired State**다. Puppet, Chef, Ansible의 "멱등성(idempotent) 실행" 철학과 동일하다. 원하는 상태(desired state)를 선언하면 에이전트가 현재 상태(actual state)를 계속 맞춰간다. 단순히 "한 번 배포"와 "지속적으로 유지"의 차이가 운영 안정성을 결정한다.
+<!-- /more -->
 
-## IAM 권한과 트러블슈팅
+## 8. IAM과 문제 해결
 
 Agent 실행에 필요한 IAM 정책은 두 가지다.
 
+> ⚠️ **함정**: CloudWatch Agent가 메모리 메트릭을 발행하면 `CWAgent` 네임스페이스(또는 설정의 `namespace` 값)로 들어간다. EC2 콘솔 Monitoring 탭에는 보이지 않는다. 알람을 만들 때 네임스페이스를 `AWS/EC2`가 아닌 `CWAgent`(또는 커스텀 값)로 선택해야 한다. 이 점을 모르고 `AWS/EC2` 네임스페이스에서 `mem_used_percent`를 찾다가 없다고 혼란스러워하는 경우가 많다.
+
+<!-- more -->
 ```bash
 # EC2 IAM Role에 부여할 관리형 정책
 arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
@@ -293,12 +325,14 @@ aws cloudwatch put-metric-data \
   --region ap-northeast-2
 ```
 
-> ⚠️ **함정**: CloudWatch Agent가 메모리 메트릭을 발행하면 `CWAgent` 네임스페이스(또는 설정의 `namespace` 값)로 들어간다. EC2 콘솔 Monitoring 탭에는 보이지 않는다. 알람을 만들 때 네임스페이스를 `AWS/EC2`가 아닌 `CWAgent`(또는 커스텀 값)로 선택해야 한다. 이 점을 모르고 `AWS/EC2` 네임스페이스에서 `mem_used_percent`를 찾다가 없다고 혼란스러워하는 경우가 많다.
-
 > ⚠️ **함정**: `retention_in_days`를 설정 파일에 넣으면 Agent가 Log Group의 보존 기간을 자동 설정한다. 처음 Log Group 생성 시에만 적용되며, 이미 존재하는 Log Group의 보존 기간은 변경하지 않는다. 보존 기간 관리를 Lambda나 Terraform으로 중앙화하는 것이 더 안정적이다.
+<!-- /more -->
 
-## 메모리 메트릭 알람까지 완성하는 전체 흐름
+## 9. 알람까지 연결
 
+메모리 메트릭은 EC2가 종료되면 당연히 들어오지 않는다. `notBreaching`을 쓰면 종료된 인스턴스의 알람이 ALARM으로 전이되지 않고 OK를 유지한다. 가용성 모니터링(인스턴스가 살아 있어야 함)이 목적이라면 별도로 `StatusCheckFailed_System` 알람을 추가한다.
+
+<!-- more -->
 ```bash
 # 메모리 85% 초과 3 of 5 알람
 aws cloudwatch put-metric-alarm \
@@ -317,13 +351,22 @@ aws cloudwatch put-metric-alarm \
   --treat-missing-data notBreaching \
   --alarm-actions arn:aws:sns:ap-northeast-2:123456789012:ops-critical
 ```
+<!-- /more -->
 
-메모리 메트릭은 EC2가 종료되면 당연히 들어오지 않는다. `notBreaching`을 쓰면 종료된 인스턴스의 알람이 ALARM으로 전이되지 않고 OK를 유지한다. 가용성 모니터링(인스턴스가 살아 있어야 함)이 목적이라면 별도로 `StatusCheckFailed_System` 알람을 추가한다.
-
-## ECS와 EKS에서의 CloudWatch Agent
+## 10. ECS와 EKS
 
 컨테이너 환경에서는 에이전트가 실행되는 위치가 달라질 뿐, 필요한 이유는 같다. 플랫폼은 서비스 수준의 메트릭 몇 가지를 이미 발행하지만, 더 깊이 보려면 워크로드 가까이에 수집기가 있어야 한다.
 
+| 상황 | 배포할 것 |
+|------|-----------|
+| EKS 클러스터 메트릭과 컨테이너 로그 | `amazon-cloudwatch-observability` add-on |
+| ECS 태스크·컨테이너 메트릭 (EC2 또는 Fargate) | Container Insights 설정 (`enhanced`) |
+| ECS on EC2 호스트 수준 메트릭 | CloudWatch Agent `DAEMON` 서비스 |
+| Fargate | 관리하는 호스트가 없어 daemon 불가. 서비스 설정을 쓰거나 태스크에 사이드카 컨테이너를 추가 |
+
+> ⚠️ **함정**: add-on을 설치했는데 메트릭이 오지 않으면 IAM 경로부터 확인한다. Pod Identity 연결(또는 노드 역할 정책)이 빠지면 EC2에서처럼 에이전트 Pod 로그에 `AccessDenied`가 남는다.
+
+<!-- more -->
 ### Amazon EKS: CloudWatch Observability add-on
 
 표준 방법은 EKS add-on **`amazon-cloudwatch-observability`** 다. CloudWatch Agent와 Fluent Bit을 클러스터에 설치하고, 기본적으로 Container Insights(메트릭)와 Application Signals(애플리케이션 텔레메트리)를 켠다. EKS add-on을 쓰지 않는다면 Helm chart도 제공된다.
@@ -356,21 +399,11 @@ aws ecs create-service \
   --task-definition ecs-cwagent-daemon-service \
   --scheduling-strategy DAEMON
 ```
+<!-- /more -->
 
-| 상황 | 배포할 것 |
-|------|-----------|
-| EKS 클러스터 메트릭과 컨테이너 로그 | `amazon-cloudwatch-observability` add-on |
-| ECS 태스크·컨테이너 메트릭 (EC2 또는 Fargate) | Container Insights 설정 (`enhanced`) |
-| ECS on EC2 호스트 수준 메트릭 | CloudWatch Agent `DAEMON` 서비스 |
-| Fargate | 관리하는 호스트가 없어 daemon 불가. 서비스 설정을 쓰거나 태스크에 사이드카 컨테이너를 추가 |
-
-> ⚠️ **함정**: add-on을 설치했는데 메트릭이 오지 않으면 IAM 경로부터 확인한다. Pod Identity 연결(또는 노드 역할 정책)이 빠지면 EC2에서처럼 에이전트 Pod 로그에 `AccessDenied`가 남는다.
-
-## Amazon Bedrock 워크로드 모니터링
+## 11. Bedrock 모니터링
 
 생성형 AI 애플리케이션은 CPU 그래프로는 보이지 않는 방식으로 문제가 생긴다. 토큰 quota에 따른 스로틀링, 느린 첫 응답, 프롬프트 길이에 따라 늘어나는 토큰 비용이 그것이다. SOA-C03은 이 신호가 어디에 있는지 알기를 기대한다.
-
-### `AWS/Bedrock` 네임스페이스의 런타임 메트릭
 
 | 메트릭 | 알려 주는 것 |
 |--------|--------------|
@@ -381,6 +414,11 @@ aws ecs create-service \
 | `InvocationThrottles` | 스로틀된 요청. `Invocations`나 오류 메트릭에 포함되지 않음 |
 | `InputTokenCount` / `OutputTokenCount` | 토큰 양, 비용의 주된 요인 |
 | `EstimatedTPMQuotaUsage` | 분당 토큰(TPM) quota 소비량의 근사치 |
+
+> ⚠️ **함정**: 호출 로그에는 프롬프트와 모델 응답이 담기며 개인정보나 기밀 데이터가 포함될 수 있다. 로그 그룹과 버킷의 접근을 제한하고 암호화하며 보존 기간을 의도적으로 정한다.
+
+<!-- more -->
+### `AWS/Bedrock` 네임스페이스의 런타임 메트릭
 
 메트릭은 `ModelId` 차원으로 걸러 볼 수 있다. 알람은 `InvocationThrottles`(용량), `InvocationLatency` p99(사용자 경험), 토큰 수(비용)를 본다. 스로틀은 별도 메트릭이므로 에러율 알람만 걸어 두면 사용자가 거절당하는 동안에도 정상으로 보인다.
 
@@ -401,14 +439,11 @@ aws bedrock put-model-invocation-logging-configuration \
 ```
 
 CloudWatch Logs를 대상으로 하려면 `bedrock.amazonaws.com`이 로그 스트림 생성과 로그 이벤트 기록을 할 수 있는 역할이 필요하다. 100 KB까지의 본문은 인라인으로 저장되고, 더 크거나 바이너리인 데이터는 S3로 간다. 전달 실패는 `ModelInvocationLogsCloudWatchDeliveryFailure` 같은 별도 메트릭으로 드러난다.
-
-> ⚠️ **함정**: 호출 로그에는 프롬프트와 모델 응답이 담기며 개인정보나 기밀 데이터가 포함될 수 있다. 로그 그룹과 버킷의 접근을 제한하고 암호화하며 보존 기간을 의도적으로 정한다.
+<!-- /more -->
 
 ## 정리
 
 CloudWatch Agent는 단순한 설치 후 망각하는 도구가 아니다. procstat으로 프로세스 레벨을 추적하고, StatsD/collectd로 애플리케이션 커스텀 메트릭을 통합하고, State Manager로 설정 드리프트를 방지하는 완전한 운영 자동화 파이프라인의 핵심이다. 컨테이너에는 EKS add-on이나 ECS daemon으로 같은 에이전트가 들어가고, Bedrock 워크로드는 `AWS/Bedrock` 메트릭과 호출 로깅으로 본다. 시험에서는 "메모리가 필요하면 Agent", "IAM 권한이 먼저", "Parameter Store + State Manager가 대규모 배포 표준", "Bedrock 요청 내용을 보려면 기본으로 꺼져 있는 호출 로깅"이 출제 패턴이다.
-
----
 
 ## 📝 연습 문제
 
