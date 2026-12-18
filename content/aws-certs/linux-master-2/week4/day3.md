@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 특수 권한: SetUID · SetGID · Sticky bit
 
-## 📌 핵심 정리
+오늘은 SetUID, SetGID, Sticky bit가 무엇을 바꾸는지 보고, 표시를 읽고 찾는 법을 익힌다.
 
-- rwx 아홉 칸 앞에 **네 번째 자리**가 하나 더 있다. 이것이 **특수 권한**이다.
-- **SetUID(4) · SetGID(2) · Sticky bit(1)** — 값과 순서를 그대로 외운다.
-- 표시는 **`s`와 `t`** 로 나타난다. SetUID는 소유자의 x 자리, SetGID는 그룹의 x 자리, Sticky는 기타의 x 자리다.
-- 대표 예시가 정해져 있다 — **SetUID는 `/usr/bin/passwd`, Sticky bit는 `/tmp`**.
-- **Sticky bit가 걸린 디렉터리에서는 자기 파일만 지울 수 있다.**
-
-## 네 번째 자리
-
-![SetUID, SetGID, Sticky bit의 값과 표시 위치, 대표 예](/diagrams/linux-master-2-w4-special-bits.svg)
+## 1. 네 번째 자리
 
 지금까지 본 `755`는 사실 **뒤 세 자리**다. 앞에 한 자리가 더 있다.
 
@@ -32,7 +25,7 @@
 - 평소에는 이 자리가 0이라 생략한다. `chmod 755`와 `chmod 0755`는 같다.
 - 값이 **4-2-1 순서**로 rwx와 똑같다. 헷갈리면 "위에서부터 4, 2, 1"로 기억한다.
 
-## SetUID — 실행하는 동안 소유자가 된다
+## 2. SetUID
 
 ```bash
 chmod 4755 program       # 8진수 방식
@@ -68,7 +61,19 @@ $ ls -l /etc/shadow /usr/bin/passwd
 - SetUID 프로그램은 `passwd` 외에 `su`, `sudo`처럼 **일반 사용자가 실행하지만 관리자 권한이 있어야 일할 수 있는 명령**들이다.
 - SetUID는 **실행 파일에 거는 권한**이다. 디렉터리에 걸어도 리눅스에서는 효과가 없고, 셸 스크립트에 걸어도 보안상 무시된다.
 
-## SetGID — 그룹 권한으로, 그리고 그룹을 물려준다
+```demo
+w4d3-suid-linux-master-2
+```
+
+```check
+q: SetUID 파일이 실행될 때 적용되는 권한은?
+- 실행한 사람
++ 파일 소유자
+- 언제나 root
+why: 소유자가 root일 때 root 권한이 됩니다.
+```
+
+## 3. SetGID
 
 ```bash
 chmod 2755 program       # 파일에
@@ -116,7 +121,15 @@ drwxr-sr-x. 2 alice dev 6 Sep  3 09:06 docs
 - 걸기 **전에 이미 있던 파일**의 그룹은 바뀌지 않는다. 그것들은 `chgrp -R dev /project`로 따로 맞춘다.
 - 그룹은 맞춰지지만 **권한까지 열어 주지는 않는다.** 위 `plan.txt`는 그룹에 `w`가 없다. 구성원이 서로 고치게 하려면 umask를 002로 하거나 `chmod g+w`를 더한다.
 
-## Sticky bit — 남의 파일은 못 지운다
+```check
+q: 디렉터리에 SetGID를 걸면?
++ 새 파일이 디렉터리 그룹을 물려받는다
+- 남의 파일을 못 지운다
+- 소유자가 바뀐다
+why: 협업 디렉터리에 씁니다.
+```
+
+## 4. Sticky bit
 
 ```bash
 chmod 1777 /shared
@@ -155,7 +168,11 @@ mv: cannot move '/tmp/a.txt' to '/tmp/b.txt': Operation not permitted
 | `1777` (`rwxrwxrwt`) | O | **X** |
 | `755` (`rwxr-xr-x`) | X (소유자만) | X |
 
-## 세 가지 한눈에
+```demo
+w4d3-sticky-linux-master-2
+```
+
+## 5. 세 가지 한눈에
 
 | 구분 | 값 | 표시 | 위치 | 대표 예 | 하는 일 |
 |------|-----|------|------|--------|--------|
@@ -190,6 +207,15 @@ $ chmod u+x a.sh ; ls -l a.sh
 -rwsr--r--. 1 user user 0 Sep  3 09:00 a.sh       ← x 가 생기자 소문자 s
 ```
 
+```check
+q: -rwSr--r-- 의 대문자 S는?
+- SetUID 없음
++ SetUID는 있고 실행 권한은 없음
+- 더 강한 SetUID
+why: x 를 주면 소문자 s 가 됩니다.
+```
+
+<!-- more -->
 ### 표기를 숫자로, 숫자를 표기로
 
 네 자리 값은 **맨 앞 한 자리(특수) + 뒤 세 자리(일반)** 로 나눠 읽는다. 표기를 숫자로 바꿀 때는 `s`·`t`를 일단 `x`로 보고 세 자리를 구한 뒤 앞자리를 붙인다.
@@ -220,8 +246,9 @@ $ chmod u+x a.sh ; ls -l a.sh
 
 - 기호 방식에서 **`s`는 `u`나 `g`에, `t`는 `o`에** 붙인다. `chmod u+t`나 `chmod o+s`는 뜻이 통하지 않는 조합이다.
 - 기호 방식은 다른 권한을 건드리지 않고 특수 권한 **하나만** 걸고 풀 수 있어, 해제할 때는 이쪽이 확실하다.
+<!-- /more -->
 
-## 찾아보기
+## 6. 찾아보기
 
 ```bash
 find / -perm -4000 -type f      # SetUID 가 걸린 파일 전부
@@ -250,9 +277,18 @@ $ stat -c '%a %A %n' /tmp /usr/bin/passwd
 4755 -rwsr-xr-x /usr/bin/passwd
 ```
 
+## 7. 정리와 용어
+
+- rwx 아홉 칸 앞에 **네 번째 자리**가 하나 더 있다. 이것이 **특수 권한**이다.
+- **SetUID(4) · SetGID(2) · Sticky bit(1)** — 값과 순서를 그대로 외운다.
+- 표시는 **`s`와 `t`** 로 나타난다. SetUID는 소유자의 x 자리, SetGID는 그룹의 x 자리, Sticky는 기타의 x 자리다.
+- 대표 예시가 정해져 있다 — **SetUID는 `/usr/bin/passwd`, Sticky bit는 `/tmp`**.
+- **Sticky bit가 걸린 디렉터리에서는 자기 파일만 지울 수 있다.**
+
 > 내일은 파일이 실제로 저장되는 공간 — 파일 시스템을 붙이고 떼고 점검하는 명령을 다룬다.
 
-## 📖 용어
+<!-- more -->
+### 용어
 
 - **특수 권한** : rwx 세 부류 앞의 네 번째 자리에 놓이는 권한. SetUID·SetGID·Sticky bit.
 - **SetUID** : 값 4. 실행하는 동안 파일 소유자의 권한으로 동작하게 하는 권한.
@@ -261,6 +297,7 @@ $ stat -c '%a %A %n' /tmp /usr/bin/passwd
 - **`/tmp`** : Sticky bit가 걸린 대표적인 공유 임시 디렉터리. 권한은 1777이다.
 - **`/usr/bin/passwd`** : SetUID가 걸린 대표적인 명령. 일반 사용자가 `/etc/shadow`를 고칠 수 있게 해 준다.
 - **그룹 상속** : SetGID가 걸린 디렉터리에서 새 파일이 디렉터리의 그룹을 따르는 동작.
+<!-- /more -->
 
 ## 📝 연습 문제
 

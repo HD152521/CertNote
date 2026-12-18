@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 내용 보기와 찾기
 
-## 📌 핵심 정리
+오늘은 파일 내용을 보는 명령과, 파일을 찾는 find, 내용을 찾는 grep, 파이프를 본다.
 
-- 내용을 보는 네 가지: **`cat`(통째로) · `less`(넘겨가며) · `head`(앞) · `tail`(뒤)**.
-- **`tail -f`** 는 파일에 새로 붙는 내용을 **실시간으로 따라간다.** 로그를 볼 때 쓴다.
-- **`find`는 파일을 찾고, `grep`은 파일 안의 문자열을 찾는다.** 이 구분이 시험 포인트다.
-- `find`는 **경로부터** 쓴다 — `find /etc -name "*.conf"`.
-- `wc`는 줄·단어·글자 수를 센다. **`wc -l`이 줄 수**다.
-
-## 파일 내용 보기
+## 1. 파일 내용 보기
 
 | 명령 | 하는 일 | 언제 |
 |------|--------|------|
@@ -48,6 +43,15 @@ tail -f -n 50 /var/log/messages  # 뒤 50줄을 보여 준 뒤 계속 따라간�
 - 파일 **가운데 구간**을 뽑을 때는 `head`와 `tail`을 파이프로 잇는다. 위 첫 줄이 그 전형이다.
 - `tail -f`는 **파일을 고치는 명령이 아니다.** 읽기만 하면서 끝에 새로 붙는 줄을 화면에 내보낼 뿐이다.
 
+```check
+q: 로그에 새로 붙는 줄을 실시간으로 보려면?
+- head -f
++ tail -f
+- cat -f
+why: f 는 follow 입니다.
+```
+
+<!-- more -->
 ### more 와 less 의 차이
 
 | 구분 | `more` | `less` |
@@ -111,8 +115,9 @@ cat -b a.txt             # 빈 줄을 뺀 줄에만 번호
 
 - **`>`는 덮어쓰고 `>>`는 뒤에 덧붙인다.** `cat a.txt > a.txt`처럼 같은 파일을 입력과 출력에 동시에 쓰면 내용이 비워지므로 주의한다.
 - 인자 없이 `cat`만 치면 키보드 입력을 기다린다. 멈춘 것이 아니니 `Ctrl+D`(입력 끝)로 빠져나온다.
+<!-- /more -->
 
-## 파일 찾기 — find
+## 2. 파일 찾기 find
 
 ```text
    find  /etc  -name "*.conf"
@@ -143,8 +148,6 @@ find /var -mtime -1             # 하루 안에 바뀐 것
 
 ### 숫자 앞의 `+` 와 `-`
 
-![find -mtime에서 -7, 7, +7이 고르는 기간](/diagrams/linux-master-2-w3-find-time-signs.svg)
-
 `-size`, `-mtime`처럼 숫자를 받는 조건은 **부호가 뜻을 바꾼다.**
 
 | 표기 | 뜻 | 예 |
@@ -164,6 +167,19 @@ find /var -mtime -1             # 하루 안에 바뀐 것
 
 - `-size`의 단위는 **`c` 바이트 · `k` KB · `M` MB · `G` GB** 다. 대소문자를 구분하므로 `-size +10m`은 오류다.
 
+```demo
+w3d3-mtime-linux-master-2
+```
+
+```check
+q: find 에서 가장 먼저 적는 것은?
+- 조건
++ 찾기 시작할 경로
+- 실행할 명령
+why: find 경로 조건 순서입니다.
+```
+
+<!-- more -->
 ### 조건을 엮고, 찾은 것에 명령 실행하기
 
 ```bash
@@ -218,8 +234,9 @@ $ locate newfile.txt
 $ whereis ls
 ls: /usr/bin/ls /usr/share/man/man1/ls.1.gz
 ```
+<!-- /more -->
 
-## 내용 찾기 — grep
+## 3. 내용 찾기 grep
 
 ```bash
 grep "root" /etc/passwd          # 그 단어가 든 줄을 출력
@@ -240,20 +257,6 @@ grep -c "root" /etc/passwd       # 개수만
 | `-w` | 단어 단위로 일치 |
 | `-l` | 일치한 줄 대신 **파일 이름만** |
 | `-E` | 확장 정규 표현식 사용 (`egrep`과 같다) |
-
-```text
-$ grep -n "root" /etc/passwd
-1:root:x:0:0:root:/root:/bin/bash
-10:operator:x:11:0:operator:/root:/sbin/nologin
-$ grep -c "root" /etc/passwd
-2
-$ grep -w "root" /etc/passwd | wc -l
-2
-$ grep "root" /etc/passwd /etc/group
-/etc/passwd:root:x:0:0:root:/root:/bin/bash
-/etc/passwd:operator:x:11:0:operator:/root:/sbin/nologin
-/etc/group:root:x:0:
-```
 
 - `grep`은 **줄 단위**로 일한다. 일치하는 글자만이 아니라 그 글자가 든 **줄 전체**를 출력한다.
 - **`-c`는 일치한 "줄"의 수**다. 한 줄에 `root`가 세 번 나와도 1로 센다.
@@ -282,7 +285,27 @@ grep -E "error|fail" app.log         # error 또는 fail 이 든 줄
 
 > **`find` vs `grep`** — 이름으로 **파일을 찾으면 `find`**, 파일 **안의 내용을 찾으면 `grep`** 이다. 문항에서 "특정 문자열이 포함된 줄"이라고 하면 `grep`이다.
 
-## 이어 붙이기 — 파이프
+```demo
+w3d3-grep-linux-master-2
+```
+
+<!-- more -->
+```text
+$ grep -n "root" /etc/passwd
+1:root:x:0:0:root:/root:/bin/bash
+10:operator:x:11:0:operator:/root:/sbin/nologin
+$ grep -c "root" /etc/passwd
+2
+$ grep -w "root" /etc/passwd | wc -l
+2
+$ grep "root" /etc/passwd /etc/group
+/etc/passwd:root:x:0:0:root:/root:/bin/bash
+/etc/passwd:operator:x:11:0:operator:/root:/sbin/nologin
+/etc/group:root:x:0:
+```
+<!-- /more -->
+
+## 4. 파이프
 
 ```bash
 ls -l | grep ".txt"          # ls 결과에서 .txt 만
@@ -305,9 +328,26 @@ $ cat /etc/passwd | wc -l
 
 - 파일을 인자로 주면 이름이 함께 나오고, 파이프로 받으면 **숫자만** 나온다. `wc`가 파일 이름을 모른 채 내용만 넘겨받았기 때문이다.
 
+```check
+q: ls | wc 와 ls > wc 의 차이는?
++ 앞은 명령에, 뒤는 파일에 보낸다
+- 같은 동작이다
+- 앞은 파일에 보낸다
+why: | 는 명령으로, > 는 파일로 보냅니다.
+```
+
+## 5. 정리와 용어
+
+- 내용을 보는 네 가지: **`cat`(통째로) · `less`(넘겨가며) · `head`(앞) · `tail`(뒤)**.
+- **`tail -f`** 는 파일에 새로 붙는 내용을 **실시간으로 따라간다.** 로그를 볼 때 쓴다.
+- **`find`는 파일을 찾고, `grep`은 파일 안의 문자열을 찾는다.** 이 구분이 시험 포인트다.
+- `find`는 **경로부터** 쓴다 — `find /etc -name "*.conf"`.
+- `wc`는 줄·단어·글자 수를 센다. **`wc -l`이 줄 수**다.
+
 > 내일은 시스템을 쓰는 사람, 즉 사용자와 계정을 다루는 명령을 익힌다.
 
-## 📖 용어
+<!-- more -->
+### 용어
 
 - **`cat`** : 파일 내용을 이어서 출력하는 명령. concatenate의 줄임말.
 - **`less`** : 긴 파일을 한 화면씩 넘겨가며 보는 페이저. `man`도 이것으로 표시된다.
@@ -317,6 +357,7 @@ $ cat /etc/passwd | wc -l
 - **`locate`** : 미리 만들어 둔 색인에서 파일 이름을 빠르게 찾는 명령.
 - **파이프(`|`)** : 앞 명령의 출력을 뒤 명령의 입력으로 연결하는 기호.
 - **`wc`** : 줄·단어·문자 수를 세는 명령. `-l`은 줄 수.
+<!-- /more -->
 
 ## 📝 연습 문제
 
