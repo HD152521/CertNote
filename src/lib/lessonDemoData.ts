@@ -713,6 +713,75 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [4], text: '배송 상태는 AppSync 구독으로 모바일 앱에 실시간 푸시합니다' },
     ],
   },
+  'sqs-visibility': {
+    nodes: [
+      { name: '큐', sub: 'SQS' },
+      { name: '컨슈머 A', sub: '메시지 수신' },
+      { name: '컨슈머 B', sub: '타임아웃 뒤 수신' },
+      { name: 'DLQ', sub: 'maxReceiveCount 초과' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'ReceiveMessage로 받으면 가시성 타임아웃(기본 30초) 동안 메시지가 숨겨집니다' },
+      { active: [1], text: 'A가 시간 안에 DeleteMessage를 부르면 메시지가 삭제되고 끝납니다' },
+      { active: [0, 2], text: '못 부르면 타임아웃 뒤 다시 보여서 B가 같은 메시지를 받습니다. 중복 처리 위험입니다' },
+      { active: [0, 3], text: '받은 횟수가 maxReceiveCount를 넘으면 poison message로 보고 DLQ로 보냅니다' },
+    ],
+  },
+  'fanout-flow': {
+    nodes: [
+      { name: '주문 서비스', sub: '한 번만 발행' },
+      { name: 'SNS 토픽', sub: 'order-events' },
+      { name: 'SQS 큐들', sub: '결제, 재고, 배송, 알림' },
+      { name: '컨슈머들', sub: '각자 속도로 처리' },
+    ],
+    steps: [
+      { active: [0, 1], text: '생산자는 토픽에 한 번만 발행하고 구독자가 누군지 모릅니다' },
+      { active: [1, 2], text: 'SNS가 모든 구독으로 병렬 fanout하고 각 큐가 버퍼가 됩니다' },
+      { active: [2, 3], text: '컨슈머는 자기 속도로 pull하고 큐마다 독립 DLQ와 가시성 타임아웃을 가집니다' },
+      { active: [1, 2], text: '새 시스템은 큐를 만들어 구독만 추가하면 됩니다. 기존 코드 변경은 없습니다' },
+    ],
+  },
+  'eb-flow': {
+    nodes: [
+      { name: 'AWS, SaaS, 내 앱', sub: '이벤트 발생' },
+      { name: 'Bus', sub: 'Default, Partner, Custom' },
+      { name: 'Rule', sub: '이벤트 패턴 매치' },
+      { name: 'Target', sub: 'Lambda, SQS, SNS 등' },
+    ],
+    steps: [
+      { active: [0, 1], text: '이벤트는 모두 같은 JSON envelope으로 표준화되어 bus에 들어옵니다' },
+      { active: [1, 2], text: 'Rule의 패턴과 맞는 이벤트에만 반응합니다. source와 detail-type은 배열로 정확히 씁니다' },
+      { active: [2, 3], text: '매치되면 rule당 최대 5개 Target으로 보냅니다' },
+      { active: [3], text: 'Lambda 없이도 대부분의 AWS 동작을 Target으로 직접 실행합니다' },
+    ],
+  },
+  'pipes-flow': {
+    nodes: [
+      { name: 'Source', sub: 'SQS, Kinesis, DynamoDB Streams' },
+      { name: 'Filter', sub: 'JSON 패턴' },
+      { name: 'Enrich', sub: 'Lambda, API Destination' },
+      { name: 'Target', sub: 'Step Functions, SNS 등' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'Pipes는 소스에서 가져온 이벤트를 먼저 필터링합니다' },
+      { active: [1, 2], text: '부족한 데이터는 Enrichment 단계에서 Lambda나 API로 보강합니다' },
+      { active: [2, 3], text: '결과를 타깃에 보냅니다. 1:1 연결이라 fanout은 SNS나 bus가 필요합니다' },
+    ],
+  },
+  'kds-hotshard': {
+    nodes: [
+      { name: '프로듀서', sub: 'PartitionKey 지정' },
+      { name: 'MD5 해시', sub: '키로 샤드 결정' },
+      { name: '샤드 1', sub: '쓰기 1MB/s' },
+      { name: '샤드 2, 3', sub: '여유 있음' },
+    ],
+    steps: [
+      { active: [0, 1], text: '레코드마다 PartitionKey를 주면 KDS가 MD5로 해시해 샤드를 정합니다' },
+      { active: [1, 2], text: '같은 키는 항상 같은 샤드로 가고 그 안에서는 엄격한 순서가 보장됩니다' },
+      { active: [2], text: '한 대형 고객이 트래픽 절반이면 그 샤드만 1MB/s를 넘어 ProvisionedThroughputExceeded가 납니다' },
+      { active: [3], text: '다른 샤드는 놀고 있습니다. 키를 더 잘게 쪼개거나 split-shard로 재분배합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1566,6 +1635,127 @@ export const PICKS: Record<string, PickData> = {
       { label: '노드 관리 부담 최소, 단순한 서비스', on: [2], note: '가장 단순한 서버리스 컨테이너 조합입니다.' },
       { label: '강한 커널 격리가 필요한 규제 산업', on: [2], note: '태스크마다 Firecracker MicroVM입니다.' },
       { label: 'EKS에서 일부 워크로드만 서버리스', on: [3], note: 'DaemonSet은 Fargate에서 쓸 수 없습니다.' },
+    ],
+  },
+  'sqs-type-pick': {
+    boxes: [
+      { name: '표준 큐', sub: '무제한, 최소 한 번' },
+      { name: 'FIFO 큐', sub: '순서 보장, 중복 제거' },
+    ],
+    options: [
+      { label: '처리량이 매우 높고 순서는 상관없다', on: [0], note: '무제한 처리량이 강점입니다. 중복은 멱등성으로 막습니다.' },
+      { label: '같은 고객 결제를 정확히 한 번, 순서대로', on: [1], note: 'MessageGroupId 단위로 순서를 지키고 5분 dedup window로 중복을 제거합니다.' },
+      { label: '큐 이름이 .fifo로 끝난다', on: [1], note: 'FIFO는 .fifo 접미사가 필수입니다.' },
+      { label: '요청 100만 건당 0.40달러', on: [0], note: 'FIFO는 약 25% 비쌉니다.' },
+    ],
+  },
+  'sqs-scale-pick': {
+    boxes: [
+      { name: 'EC2 Auto Scaling', sub: 'Backlog Per Instance' },
+      { name: 'Lambda ESM', sub: '자동으로 폴링과 확장' },
+    ],
+    options: [
+      { label: '인스턴스당 백로그로 목표 추적', on: [0], note: '메시지 수를 인스턴스 수로 나눈 사용자 지정 지표를 씁니다.' },
+      { label: '큐가 차면 동시 실행을 점진적으로 늘림', on: [1], note: '무한히 늘지는 않아서 스파이크에서는 지연이 생깁니다.' },
+      { label: 'RDS 연결을 보호하려고 동시성 상한', on: [1], note: 'Maximum Concurrency 옵션을 ESM에 겁니다.' },
+      { label: '배치 중 일부만 실패했을 때 실패 건만 재시도', on: [1], note: 'Partial Batch Response를 씁니다.' },
+    ],
+  },
+  'sns-sqs-pick': {
+    boxes: [
+      { name: 'SQS', sub: '1:1 작업 분배, pull' },
+      { name: 'SNS', sub: '1:N 브로드캐스트, push' },
+      { name: 'SNS + SQS', sub: '팬아웃과 버퍼' },
+    ],
+    options: [
+      { label: '한 메시지를 한 컨슈머가 처리', on: [0], note: '소비되면 사라지는 큐 모델입니다.' },
+      { label: '같은 이벤트를 여러 시스템이 각자 알아야 함', on: [1, 2], note: '토픽에 한 번 발행해 fanout합니다.' },
+      { label: '컨슈머가 느려져도 메시지를 잃지 않게', on: [2], note: 'SQS가 push와 처리 속도 사이의 충격 흡수재입니다.' },
+      { label: '이메일과 모바일 푸시를 동시에', on: [1], note: 'SNS는 다양한 프로토콜로 push합니다.' },
+    ],
+  },
+  'sns-filter-pick': {
+    boxes: [
+      { name: '구독 A', sub: 'order_placed + premium' },
+      { name: '구독 B', sub: 'amount 100000 이상' },
+      { name: '구독 C', sub: 'refund 제외 전부' },
+    ],
+    options: [
+      { label: '프리미엄 고객, 15만원, order_placed', on: [0, 1, 2], note: '세 구독 모두 조건에 맞습니다.' },
+      { label: '일반 고객, 15만원, order_placed', on: [1, 2], note: 'premium이 아니라 A는 받지 않습니다.' },
+      { label: '일반 고객, 2만원, order_placed', on: [2], note: '금액 조건과 premium 조건이 모두 안 맞습니다.' },
+    ],
+  },
+  'eb-pick': {
+    boxes: [
+      { name: 'SQS', sub: '작업 큐' },
+      { name: 'SNS', sub: '단순 fanout' },
+      { name: 'EventBridge', sub: '라우팅, SaaS, 스케줄' },
+      { name: 'Pipes', sub: '점대점 통합' },
+      { name: 'Kinesis', sub: '고처리량 스트림' },
+    ],
+    options: [
+      { label: '컨슈머가 자기 속도로 작업을 가져간다', on: [0], note: '한 메시지를 한 컨슈머가 처리합니다.' },
+      { label: '매우 높은 TPS의 단순 알림 fanout', on: [1], note: '처리량과 지연은 SNS가 낫습니다.' },
+      { label: 'Zendesk, Auth0 같은 SaaS 이벤트로 자동화', on: [2], note: 'Partner Bus와 rule로 통합합니다.' },
+      { label: '수백만 개 스케줄을 정확한 시간에 발화', on: [2], note: 'EventBridge Scheduler를 씁니다.' },
+      { label: 'DynamoDB Streams를 코드 없이 Step Functions로', on: [3], note: 'Source, Filter, Enrich, Target을 설정으로 만듭니다.' },
+      { label: '초당 수십만 건 스트림과 replay', on: [4], note: 'EventBridge는 처리량이 약점입니다.' },
+    ],
+  },
+  'kinesis-pick': {
+    boxes: [
+      { name: 'Data Streams', sub: '원시 스트림, replay' },
+      { name: 'Firehose', sub: '자동 적재, 분 단위' },
+      { name: 'Managed Flink', sub: '스트림 처리' },
+      { name: 'MSK', sub: 'Kafka 호환' },
+    ],
+    options: [
+      { label: '다중 컨슈머와 replay가 필요한 실시간 ingest', on: [0], note: '직접 컨슈머를 짜는 대신 유연합니다.' },
+      { label: 'S3, Redshift, OpenSearch에 분 단위로 적재', on: [1], note: '샤드도 컨슈머 코드도 없습니다. near-real-time입니다.' },
+      { label: '윈도우 집계와 실시간 이상 탐지', on: [2], note: 'event time과 watermark를 다룹니다.' },
+      { label: '기존 Kafka 자산을 그대로 옮긴다', on: [3], note: 'Kafka API와 생태계를 유지합니다.' },
+    ],
+  },
+  'efo-pick': {
+    boxes: [
+      { name: 'Standard Consumer', sub: '샤드당 2MB/s 공유, polling' },
+      { name: 'Enhanced Fan-out', sub: '컨슈머마다 2MB/s, push' },
+    ],
+    options: [
+      { label: '컨슈머가 1~2개이고 지연이 덜 중요', on: [0], note: '추가 비용이 거의 없습니다.' },
+      { label: '한 스트림을 3개 이상이 동시에 처리', on: [1], note: '컨슈머가 늘어도 처리량이 나뉘지 않습니다.' },
+      { label: '실시간 부정거래 탐지처럼 지연이 중요', on: [1], note: 'push로 평균 약 70ms입니다.' },
+      { label: '비용을 최소화', on: [0], note: 'EFO는 컨슈머와 샤드 시간당 추가 비용이 듭니다.' },
+    ],
+  },
+  'sqs-kinesis-pick': {
+    boxes: [
+      { name: 'SQS', sub: '작업 큐, 한 번 소비' },
+      { name: 'Kinesis', sub: '로그, 다중 소비, replay' },
+      { name: 'Firehose', sub: '분 단위 적재' },
+    ],
+    options: [
+      { label: '디커플링, 작업 큐, 비동기 처리', on: [0], note: '한 메시지를 한 컨슈머가 처리합니다.' },
+      { label: '여러 시스템이 같은 데이터를 독립 소비', on: [1], note: 'SNS fanout도 가능하지만 replay는 Kinesis입니다.' },
+      { label: '과거 데이터를 다시 처리', on: [1], note: '최대 365일 보존합니다.' },
+      { label: '엄격한 순서와 높은 TPS', on: [1], note: 'FIFO SQS는 처리량 한계가 있습니다.' },
+      { label: '분 단위로 S3에 적재', on: [2], note: '초 단위 실시간은 KDS입니다.' },
+    ],
+  },
+  'msg-decision': {
+    boxes: [
+      { name: 'SQS', sub: '점대점 큐' },
+      { name: 'SNS', sub: '토픽 팬아웃' },
+      { name: 'EventBridge', sub: '규칙 기반 라우팅' },
+      { name: 'Kinesis', sub: '재생 가능한 로그' },
+    ],
+    options: [
+      { label: '한 명이 처리하고 끝', on: [0], note: '가시성 타임아웃이 단일 소유권을 보장합니다.' },
+      { label: '여러 시스템에 같은 이벤트를 배달', on: [1, 2], note: '단순 fanout은 SNS, 이벤트 모양으로 나누려면 EventBridge입니다.' },
+      { label: 'SaaS나 AWS 서비스 이벤트로 자동화', on: [2], note: '스케줄과 패턴 필터링도 EventBridge입니다.' },
+      { label: '과거 이벤트를 다시 읽어야 함', on: [3], note: '보관 기간 안이면 새 컨슈머도 처음부터 재생합니다.' },
+      { label: '수억 건의 단순 fanout, 비용이 중요', on: [1], note: 'EventBridge는 이벤트당 비용이 훨씬 큽니다.' },
     ],
   },
 };

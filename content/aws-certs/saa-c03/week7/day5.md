@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 7 복습: 메시징의 네 가지 모델과 분산 시스템의 의사결정
 
-Week 7 내내 우리가 본 네 가지 서비스 — SQS, SNS, EventBridge, Kinesis — 는 콘솔의 카테고리로 보면 모두 "Application Integration"에 묶여 있지만, 그 안에서 푸는 문제는 사실 서로 다른 종류다. 같은 화면에 나란히 놓여 있다고 해서 같은 결을 가진 서비스라고 오해하면 시험은 물론 실무에서도 잘못된 도구를 고른다.
+7주차 메시징 서비스를 결정 축으로 묶어 다시 정리한다.
 
-이 글에서는 다섯째 날답게 새로운 서비스를 더 얹지 않는다. 대신 지난 4일 동안 본 모델들을 분산 시스템 이론과 시나리오 키워드의 관점에서 다시 한 번 정리하고, 시험에서 자주 헷갈리는 결정 축들을 한 번에 풀어본다. 마지막으로 12문항의 시나리오 문제로 그동안 쌓아둔 사고를 점검한다.
-
-## 네 가지 서비스, 네 가지 문제 정의
+## 1. 네 가지 서비스, 네 가지 문제
 
 각 서비스가 풀려는 문제부터 다시 짚는다. 외울 정의가 아니라 "이 서비스가 없으면 어떤 고통이 있는가"의 관점이다.
 
@@ -16,13 +15,29 @@ Week 7 내내 우리가 본 네 가지 서비스 — SQS, SNS, EventBridge, Kine
 
 **Kinesis (Day 34)** — 시간 순서대로 정렬된 이벤트의 강(stream). 핵심 추상화는 "*같은 데이터를 여러 소비자가 자기 페이스로 재생할 수 있다*". 메시지를 가져가도 사라지지 않고, 보관 기간 동안 누구나 다시 읽을 수 있다. 분석·머신러닝 학습·재처리에 결정적이다.
 
+```demo
+msg-decision
+```
+
+```check
+q: "한 번 전달되고 사라지는" 모델이 아닌 서비스는?
+- SQS
+- SNS
++ Kinesis
+why: Kinesis는 보관 기간 동안 메시지가 남아 누구나 다시 읽을 수 있습니다.
+```
+
+<!-- more -->
+Week 7 내내 우리가 본 네 가지 서비스 — SQS, SNS, EventBridge, Kinesis — 는 콘솔의 카테고리로 보면 모두 "Application Integration"에 묶여 있지만, 그 안에서 푸는 문제는 사실 서로 다른 종류다. 같은 화면에 나란히 놓여 있다고 해서 같은 결을 가진 서비스라고 오해하면 시험은 물론 실무에서도 잘못된 도구를 고른다.
+
+이 글에서는 다섯째 날답게 새로운 서비스를 더 얹지 않는다. 대신 지난 4일 동안 본 모델들을 분산 시스템 이론과 시나리오 키워드의 관점에서 다시 한 번 정리하고, 시험에서 자주 헷갈리는 결정 축들을 한 번에 풀어본다. 마지막으로 12문항의 시나리오 문제로 그동안 쌓아둔 사고를 점검한다.
+
 메시징 시스템의 네 모델은 Enterprise Integration Patterns(EIP, Hohpe & Woolf, 2003)에서 정리한 4가지 핵심 패턴과 거의 1:1 대응된다. SQS = **Point-to-Point Channel**, SNS = **Publish-Subscribe Channel**, EventBridge = **Content-Based Router**, Kinesis = **Event Sourcing / Replayable Log**. 즉 AWS는 EIP를 매니지드 서비스로 구현한 셈이다. 시험에서 "어느 서비스" 문제는 결국 "어느 패턴" 문제로 환원되며, 이 매핑이 머리에 있으면 시나리오에서 키워드만 잡아도 답이 나온다.
 
 같은 "메시징"이라도 **at-least-once vs exactly-once**, **순서 보장 vs 무관**, **메시지 영속성 vs 일회성**, **fanout 1:N vs point-to-point** 네 축으로 분류하면 모든 메시징 시스템이 그 좌표 위 한 점이다. Kafka는 (at-least-once, partition 내 순서, replayable, 1:N), SQS Standard는 (at-least-once, 순서 없음, consume 후 삭제, 1:1), SNS는 (best-effort, 순서 없음, 일회성, 1:N), SQS FIFO는 (exactly-once-ish, group 내 순서, 1:1), EventBridge는 (at-least-once, 순서 없음, rule 기반 fanout). 이 좌표를 그리면 시험 시나리오 키워드가 어디로 가는지 보인다.
+<!-- /more -->
 
-![한 명이 처리하면 SQS, 여러 시스템에 배달하면 SNS, 이벤트를 다시 읽어야 하면 Kinesis, 이벤트 모양으로 라우팅하면 EventBridge를 고른다.](/diagrams/saa-c03-w7-messaging-decision.svg)
-
-## 첫째 축: "한 명이 처리"인가 "여러 명에게 배달"인가
+## 2. 첫째 축: 한 명인가 여러 명인가
 
 가장 먼저 묻는 질문이다. 메시지가 들어왔을 때 단 하나의 소비자가 처리해서 끝나는 일인지(점대점), 아니면 여러 시스템이 같은 사건을 듣고 각자 다른 행동을 해야 하는지(팬아웃).
 
@@ -39,17 +54,19 @@ Week 7 내내 우리가 본 네 가지 서비스 — SQS, SNS, EventBridge, Kine
 | 백프레셔 | 큐 길이로 ASG 스케일 | 없음 (발행 즉시) | 없음 | 소비자 페이스로 재생 |
 | 통합 | Lambda, EC2, ECS | Lambda, SQS, HTTP, Email, SMS | 100+ SaaS / AWS / 자체 | Lambda, Firehose, KCL |
 
-## 둘째 축: "이벤트를 다시 읽을 수 있어야 하나"
+## 3. 둘째 축: 다시 읽을 수 있는가
 
 이 질문 하나로 Kinesis가 다른 셋과 갈린다. SQS·SNS·EventBridge는 모두 메시지가 "한 번 전달되고 사라지는" 모델이다. 소비자가 처리에 실패하면 DLQ로 가거나(SQS) 재시도 큐로 가거나(SNS/EventBridge target에 따라) 사라진다. 어쨌든 그 시점이 지나면 다시 그 이벤트를 볼 수 없다.
 
 Kinesis는 다르다. 메시지는 보관 기간(기본 24시간, 최대 365일) 동안 스트림에 남아 있고, 소비자가 이미 가져갔어도 그 자리에 그대로 있다. 다른 소비자가 같은 시점부터 다시 읽을 수 있고, 어제의 데이터를 오늘 모델 학습에 다시 쓸 수 있다.
 
+<!-- more -->
 이 차이는 분산 시스템에서 **immutable log 패턴**의 가치와 직결된다. Jay Kreps의 "*The Log: What every software engineer should know about real-time data's unifying abstraction*"(2013, LinkedIn Engineering)이 정리한 핵심이다. 데이터를 가변 상태(mutable state)가 아니라 변하지 않는 이벤트의 시퀀스로 보면, 새로운 소비자가 생겼을 때 처음부터 다시 재생해서 동일한 상태를 재구성할 수 있다. Event Sourcing 패턴, CDC(Change Data Capture), Lambda Architecture(batch + streaming) 모두 이 가정 위에서 동작한다. SQS는 가변 상태(메시지를 가져가면 사라짐)이고 Kinesis는 불변 로그라는 점이 두 서비스를 완전히 다른 도구로 만든다.
 
 **일반론**: 대규모 이벤트 파이프라인(예: Netflix의 Keystone은 Kafka 같은 로그형 스트림 기반으로 알려져 있다)이 큐가 아닌 로그를 택하는 이유가 곧 이 축이다 — A/B 테스트, 추천 모델 학습, 실시간 대시보드 등 같은 이벤트를 여러 소비자가 다른 목적으로 사용하기 때문. SQS는 한 소비자가 가져가면 끝이라 같은 데이터를 여러 시스템이 분석하려면 fanout(SNS→SQS) 패턴이 필요한데, 새 소비자가 생기면 그 시점부터의 이벤트만 받을 수 있다(이전 이벤트 재생 불가). Kinesis는 보관 기간 안이면 새 소비자도 처음부터 재생 가능.
+<!-- /more -->
 
-## 셋째 축: "이벤트 모양으로 라우팅해야 하나"
+## 4. 셋째 축: 이벤트 모양으로 라우팅
 
 SNS와 EventBridge가 자주 헷갈리는 지점이다. 둘 다 1:N 팬아웃처럼 보이지만, 결정 모델이 다르다.
 
@@ -59,11 +76,20 @@ SNS와 EventBridge가 자주 헷갈리는 지점이다. 둘 다 1:N 팬아웃처
 
 또 EventBridge는 SaaS 이벤트(Zendesk, Datadog, Stripe, Auth0, MongoDB 등)와 AWS 서비스 이벤트(EC2 상태 변화, S3 PutObject, CodePipeline 단계 등)를 같은 버스에서 받을 수 있다는 점에서 SNS보다 위쪽 추상화에 있다. SNS가 "내가 만든 토픽에 내가 발행"이라면, EventBridge는 "온갖 곳에서 오는 이벤트를 내가 받아서 라우팅"이다.
 
-EventBridge의 라우팅은 내부적으로 finite state automaton 기반의 패턴 매처로, 규칙 패턴을 컴파일해서 들어오는 이벤트와 빠르게 매칭한다. 수천 개 규칙이 있어도 단일 이벤트의 라우팅 결정은 마이크로초 단위로 끝나기 때문에 표현력이 SNS Message Filtering(단순 string 비교)과 다른 차원이다 — 숫자 비교, IP 매칭, 존재 여부, 접두사 등이 가능. 다만 EventBridge는 PutEvents 이벤트당 평균 0.5초 지연(p99 < 1.5초)이 있어, 1초 미만 SLA가 필요한 hot path에서는 SNS 또는 SQS 직접 호출이 더 낫다.
-
 > ⚠️ **함정**: "SaaS 통합", "스케줄링", "이벤트 패턴 필터링", "AWS 서비스 이벤트 라우팅" 키워드가 보이면 EventBridge가 답이다. "단순 fanout SQS + Lambda + 이메일"이면 SNS가 답이다. EventBridge로 모든 fanout을 하면 latency가 누적되고 비용도 SNS의 ~10배. 반대로 단순 SNS만 쓰면 SaaS 통합이 어려워서 매번 Lambda를 끼워야 한다.
 
-## 넷째 축: "정확히 한 번"이라는 함정
+```check
+q: SaaS 통합과 스케줄링 키워드가 보인다. 답은?
+- SNS
++ EventBridge
+why: SaaS 통합, 스케줄, 패턴 필터링은 EventBridge입니다.
+```
+
+<!-- more -->
+EventBridge의 라우팅은 내부적으로 finite state automaton 기반의 패턴 매처로, 규칙 패턴을 컴파일해서 들어오는 이벤트와 빠르게 매칭한다. 수천 개 규칙이 있어도 단일 이벤트의 라우팅 결정은 마이크로초 단위로 끝나기 때문에 표현력이 SNS Message Filtering(단순 string 비교)과 다른 차원이다 — 숫자 비교, IP 매칭, 존재 여부, 접두사 등이 가능. 다만 EventBridge는 PutEvents 이벤트당 평균 0.5초 지연(p99 < 1.5초)이 있어, 1초 미만 SLA가 필요한 hot path에서는 SNS 또는 SQS 직접 호출이 더 낫다.
+<!-- /more -->
+
+## 5. 넷째 축: 정확히 한 번의 함정
 
 분산 시스템에서 가장 자주 오해받는 단어가 "exactly-once delivery"다. SQS FIFO와 Kafka(EOS)와 SNS가 각자 다른 의미로 이 단어를 쓴다.
 
@@ -73,9 +99,18 @@ EventBridge의 라우팅은 내부적으로 finite state automaton 기반의 패
 
 **Kinesis** — at-least-once. KCL이 consumer side에서 sequence number를 DynamoDB에 checkpoint하지만, 한 record가 두 워커에 동시에 보일 짧은 순간이 있다. consumer 코드에서 idempotency 보장 필수.
 
-Two Generals' Problem(1975)이 증명한 것 — 두 노드 간 안정적인 합의는 비동기 네트워크에서 불가능하다. 즉 발행자와 소비자 사이의 "정확히 한 번"은 메시징 시스템 단독으로는 절대 보장할 수 없고, 소비자 측의 멱등성(idempotency)이나 트랜잭션 outbox 패턴 같은 애플리케이션 협력이 반드시 필요하다. Confluent의 EOS(Exactly Once Semantics, KIP-98)도 transactional producer + read-process-write가 모두 같은 Kafka 클러스터 안에서 끝나야 가능한 좁은 의미의 보장이다. AWS 메시징을 설계할 때 "FIFO 쓰면 중복 없어"라고 외우면 함정에 빠진다.
+```check
+q: SQS FIFO의 중복 방지는 어느 범위인가?
+- 영구
++ 5분 deduplication window 안
+why: 5분을 넘겨 다시 보내면 중복 발행될 수 있어 소비자 멱등성이 필요합니다.
+```
 
-## 다섯째 축: 비용과 운영 부담
+<!-- more -->
+Two Generals' Problem(1975)이 증명한 것 — 두 노드 간 안정적인 합의는 비동기 네트워크에서 불가능하다. 즉 발행자와 소비자 사이의 "정확히 한 번"은 메시징 시스템 단독으로는 절대 보장할 수 없고, 소비자 측의 멱등성(idempotency)이나 트랜잭션 outbox 패턴 같은 애플리케이션 협력이 반드시 필요하다. Confluent의 EOS(Exactly Once Semantics, KIP-98)도 transactional producer + read-process-write가 모두 같은 Kafka 클러스터 안에서 끝나야 가능한 좁은 의미의 보장이다. AWS 메시징을 설계할 때 "FIFO 쓰면 중복 없어"라고 외우면 함정에 빠진다.
+<!-- /more -->
+
+## 6. 다섯째 축: 비용
 
 같은 워크로드라도 어떤 도구를 쓰느냐에 따라 한 달 청구서가 10배 차이날 수 있다. 시험에서도 비용 키워드가 분명한 시나리오는 답이 거의 정해진다.
 
@@ -88,9 +123,11 @@ Two Generals' Problem(1975)이 증명한 것 — 두 노드 간 안정적인 합
 | 단순 비동기 워커 | SQS | Step Functions |
 | 1 MiB 초과 메시지 | S3 + SQS Extended Client | base64로 잘라 보내기 |
 
+<!-- more -->
 **사례(가상)**: 2020년 한 핀테크 스타트업이 모든 비동기 처리를 EventBridge로 통일했다가 월 청구서가 SNS+SQS 조합 대비 12배 폭증한 사례가 회자된다. 원인은 EventBridge가 이벤트당 $1/M USD(처음 100M까지)인 데 비해 SNS는 publish가 $0.50/M USD + 구독자 전달은 SQS면 무료에 가까웠던 것. EventBridge의 가치는 "라우팅 표현력 + SaaS 통합"이고, 단순 fanout이라면 SNS가 비용 효율적이다. 시험에서도 "수억 건의 단순 fanout"이라면 비용 키워드가 SNS 쪽을 가리킨다.
+<!-- /more -->
 
-## 처리량(Throughput) 한도와 partition/shard
+## 7. 처리량 한도
 
 시험에서 "갑자기 트래픽이 10배 늘어났다, 무엇이 부족한가" 류 문제가 나온다. 이때 각 서비스의 처리량 모델이 판단 기준이 된다.
 
@@ -106,7 +143,14 @@ Two Generals' Problem(1975)이 증명한 것 — 두 노드 간 안정적인 합
 
 > ⚠️ **함정**: Kinesis "shard"를 SQS와 같은 큐로 오해하지 말 것. shard는 partition key 해시로 결정되며, 한 partition key는 항상 같은 shard로 간다(순서 보장의 기반). hot partition key가 있으면 그 shard가 한도(in 1MB/s)에 막혀서 throttling이 일어나는데, 다른 shard는 한가해도 도움이 안 된다. 시험 시나리오에 "특정 키만 처리량이 막힌다"가 나오면 partition key 설계 문제 답.
 
-## 여섯째 축: 보안과 멱등성 키 설계
+```check
+q: 특정 키만 처리량이 막힌다. 원인은?
+- 샤드가 너무 많다
++ partition key 설계(Hot Shard)
+why: 한 키는 항상 같은 샤드로 가서 그 샤드 한도에 막힙니다.
+```
+
+## 8. 여섯째 축: 보안과 멱등성
 
 메시징을 잘못 다루면 데이터 유출이나 중복 처리로 이어진다. 핵심 패턴 3개만 기억하면 안전하다.
 
@@ -118,11 +162,9 @@ Two Generals' Problem(1975)이 증명한 것 — 두 노드 간 안정적인 합
 
 멱등성 키(idempotency key) 설계는 분산 시스템의 핵심 디펜스 라인이다. Stripe의 idempotency-key 헤더 패턴이 사실상 업계 표준 — 클라이언트가 UUID를 생성해서 보내면 서버는 그 키로 처리 결과를 캐싱하고, 동일 키 재요청은 캐시된 결과만 반환한다. SQS/SNS의 at-least-once를 다루는 워커도 같은 원리로 메시지 ID + 처리 결과를 DynamoDB(TTL)에 저장하면 중복 처리를 차단할 수 있다. RFC draft "*The Idempotency-Key HTTP Header Field*"(Sanyal & Vyas, IETF 2021)가 이 패턴을 표준화하려 한다.
 
-## 다음 주 예고
+## 9. 다음 주 예고
 
 Week 8은 데이터베이스의 깊이로 들어간다. RDS · Aurora · DynamoDB · ElastiCache가 각각 어떤 워크로드를 풀고, 같은 "데이터 저장" 문제를 어떤 분산 모델로 접근하는지를 본다. Week 7에서 본 "메시징은 시간을 분리한다"는 결의 그림이, Week 8의 "데이터베이스는 일관성과 가용성을 분리한다"는 그림과 같은 분산 시스템의 두 얼굴이라는 것을 알게 될 것이다.
-
----
 
 ## 📝 연습 문제
 

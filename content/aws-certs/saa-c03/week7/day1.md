@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - SQS: 메시지 큐가 분산 시스템에 답하는 방식
 
-분산 시스템을 처음 설계할 때 가장 흔하게 마주치는 함정은 "API가 동기적으로 다른 API를 호출하면 된다"는 단순함의 유혹이다. 주문 API가 결제 API를 부르고, 결제 API가 재고 API를 부르고, 재고 API가 배송 API를 부른다. 코드는 깔끔하지만 결제 API가 100ms 느려지는 순간 주문 API의 응답 시간도 100ms 늘어나고, 재고 API가 다운되면 주문 자체가 안 받아진다. 시간적·공간적 결합(temporal/spatial coupling)이 시스템 전체의 가용성을 곱셈으로 떨어뜨린다.
+오늘은 SQS의 큐 종류, 가시성 타임아웃, DLQ, 확장 방식을 다룬다.
 
-메시지 큐는 이 곱셈을 덧셈으로 바꾸기 위한 가장 오래된 도구다. 1980년대 IBM MQSeries부터 1990년대 RabbitMQ의 전신인 AMQP 표준, 2000년대 ActiveMQ를 거쳐 2006년 7월 AWS가 EC2와 S3보다 먼저 출시한 첫 번째 서비스 중 하나가 바로 **SQS(Simple Queue Service)**다. 이 글에서는 SQS가 어떤 분산 시스템 트레이드오프를 명시적으로 선택했는지, 그리고 그 선택이 시험과 실무 양쪽에서 어떤 시나리오를 만드는지를 본다.
-
-## SQS의 메시지 모델: 두 가지 큐와 분산 시스템의 trade-off
+## 1. 표준 큐와 FIFO 큐
 
 SQS는 표준(Standard)과 FIFO 두 가지 큐 타입을 제공하는데, 이 둘의 차이는 단순한 "옵션 두 개"가 아니라 분산 시스템 이론에서 가장 유명한 trade-off의 양 끝단을 그대로 노출한 결과다. 표준 큐는 **at-least-once delivery + best-effort ordering**을 선택한 대신 **무제한 처리량**을 얻었고, FIFO 큐는 **exactly-once processing + strict ordering**을 선택한 대신 **per-API 처리량 제한**을 받아들였다.
 
@@ -17,7 +16,22 @@ SQS는 표준(Standard)과 FIFO 두 가지 큐 타입을 제공하는데, 이 �
 | 가격(요청 100만 건당, us-east-1 기준) | $0.40 | $0.50(약 25% 비쌈) |
 | 출시 | 2006년 7월 | 2016년 11월 |
 
-![표준 큐는 순서가 보장되지 않고 중복 전달될 수 있지만(최소 한 번), FIFO 큐는 MessageGroupId 안에서 순서를 지키고 중복을 제거한다.](/diagrams/saa-c03-w7-standard-vs-fifo.svg)
+```demo
+sqs-type-pick
+```
+
+```check
+q: 같은 고객의 결제를 정확히 한 번, 순서대로 처리해야 한다. 알맞은 큐는?
+- 표준 큐
++ FIFO 큐(MessageGroupId)
+- 표준 큐와 긴 가시성 타임아웃
+why: FIFO는 그룹 단위로 순서를 지키고 5분 동안 중복을 제거합니다.
+```
+
+<!-- more -->
+분산 시스템을 처음 설계할 때 가장 흔하게 마주치는 함정은 "API가 동기적으로 다른 API를 호출하면 된다"는 단순함의 유혹이다. 주문 API가 결제 API를 부르고, 결제 API가 재고 API를 부르고, 재고 API가 배송 API를 부른다. 코드는 깔끔하지만 결제 API가 100ms 느려지는 순간 주문 API의 응답 시간도 100ms 늘어나고, 재고 API가 다운되면 주문 자체가 안 받아진다. 시간적·공간적 결합(temporal/spatial coupling)이 시스템 전체의 가용성을 곱셈으로 떨어뜨린다.
+
+메시지 큐는 이 곱셈을 덧셈으로 바꾸기 위한 가장 오래된 도구다. 1980년대 IBM MQSeries부터 1990년대 RabbitMQ의 전신인 AMQP 표준, 2000년대 ActiveMQ를 거쳐 2006년 7월 AWS가 EC2와 S3보다 먼저 출시한 첫 번째 서비스 중 하나가 바로 **SQS(Simple Queue Service)**다. 이 글에서는 SQS가 어떤 분산 시스템 트레이드오프를 명시적으로 선택했는지, 그리고 그 선택이 시험과 실무 양쪽에서 어떤 시나리오를 만드는지를 본다.
 
 표준 큐가 2006년부터 10년이나 단독으로 존재했다는 사실이 중요하다. AWS는 처음부터 "정확한 한 번 + 순서 보장"을 약속할 수 없다는 걸 알았다. 분산 큐 시스템에서 exactly-once는 본질적으로 **two generals problem**의 변형이고, 컨슈머가 메시지를 처리하고 나서 ack를 보내기 전에 죽으면 큐는 그 메시지가 처리됐는지 알 수 없기 때문이다. 그래서 표준 큐는 "처리됐을지 모르니 한 번 더 보낸다"는 at-least-once를 택했고, 클라이언트에게 **멱등성(idempotency)을 구현할 책임**을 떠넘겼다.
 
@@ -26,34 +40,35 @@ at-most-once / at-least-once / exactly-once 세 가지 delivery semantics는 분
 > 🔍 **더 깊이**: FIFO 큐의 300 msg/s 제한은 어디서 온 숫자일까. SQS 내부적으로 FIFO는 MessageGroupId를 키로 메시지를 **단일 파티션에 직렬화**한다. 한 그룹 안의 메시지는 반드시 순서대로 처리돼야 하므로 동시 처리가 불가능하고, 따라서 그룹 단위 처리량이 단일 파티션의 한계에 묶인다. 2021년 출시된 **High Throughput FIFO**는 이 제약을 우회하기 위해 "그룹 자체를 여러 파티션에 분산"하는 방식으로 동작하고, 그래서 그룹 수가 충분히 많아야 효과가 나온다(소수의 그룹으로 활성화하면 효과 미미). 리전에 따라 한계가 다른데, us-east-1·us-west-2·eu-west-1은 최대 70,000 TPS(배치 시 최대 700,000 msg/s), 그 외 리전은 최대 24,000 msg/s까지 가능하다.
 
 **사례**: 2021년 12월 7일, AWS us-east-1에서 약 7시간 동안 내부 네트워크 장치 장애가 발생해 EC2·ELB·Route 53 API, STS, API Gateway, EventBridge, Fargate 등이 영향을 받았다(AWS 공식 회고에는 SQS 언급이 없다). 이런 리전 단위 장애는 한 리전에 큐를 두는 설계가 그 리전과 운명을 같이한다는 점을 보여주고, 그래서 멀티 리전 SQS 패턴(active-active queue + Route 53 health check)이 논의된다. [AWS 공식 회고](https://aws.amazon.com/message/12721/).
+<!-- /more -->
 
-## 가시성 타임아웃: SQS가 "한 번 이상" 뒤에 숨긴 메커니즘
+## 2. 가시성 타임아웃
 
 SQS의 가시성 타임아웃(Visibility Timeout)을 단순히 "메시지를 다른 컨슈머에게 숨기는 시간"으로만 이해하면, 시험의 절반과 운영 사고의 80%를 놓친다. 이건 SQS가 **분산 lock 없이 한 메시지를 한 컨슈머에게만 보내는** 방식 자체다.
 
 컨슈머가 `ReceiveMessage` API를 호출하면 SQS는 메시지를 주면서 동시에 그 메시지에 가시성 타임아웃(기본 30초, 최대 12시간) 동안 "invisible" 플래그를 단다. 그동안 같은 메시지를 다른 `ReceiveMessage` 호출자에게 주지 않는다. 컨슈머가 처리를 끝내고 `DeleteMessage`를 부르면 메시지는 사라지고, 못 부르고 타임아웃이 지나면 다시 visible로 돌아와 다른 컨슈머가 받는다. 즉 가시성 타임아웃은 **leasing(임대) 모델**이지 lock이 아니다.
 
-```
-[ Visibility Timeout 타임라인 ]
-
-t=0   : Worker-A가 ReceiveMessage → 메시지 받음, invisible 시작 (30s)
-t=10  : Worker-A 처리 중...
-t=30  : Worker-A가 아직 DeleteMessage 못 보냄 → 메시지 visible 복귀
-t=31  : Worker-B가 ReceiveMessage → 같은 메시지 또 받음
-t=45  : Worker-A 처리 완료, DeleteMessage 시도
-        → 하지만 이미 Worker-B도 처리 중! (이중 처리)
-        → DB에 중복 결제 / 중복 메일 발송
-```
-
-![메시지는 ReceiveMessage로 받으면 가시성 타임아웃 동안 숨겨지고, DeleteMessage를 부르면 삭제되며 못 부르면 다시 보이고, 받은 횟수가 maxReceiveCount를 넘으면 DLQ로 이동한다.](/diagrams/saa-c03-w7-visibility-timeout.svg)
-
 이 시나리오가 시험에서 "Lambda 처리 60초인데 visibility 30초면 어떻게 되나"로 출제되는 이유다. 답은 "중복 처리"이고, 해결책은 세 가지 중 하나다. ① 가시성 타임아웃을 처리 시간보다 길게 설정. ② 처리 중간에 `ChangeMessageVisibility`로 동적 연장(긴 작업은 heartbeat 패턴). ③ 컨슈머 측 멱등성 구현(예: 메시지 ID를 DB에 unique key로 기록).
 
+```demo
+sqs-visibility
+```
+
+```check
+q: Lambda 처리가 60초인데 가시성 타임아웃이 30초면?
+- 메시지가 사라진다
++ 중복 처리된다
+- DLQ로 바로 간다
+why: 타임아웃이 지나 메시지가 다시 보여 다른 컨슈머가 받습니다. 타임아웃을 늘리거나 동적 연장, 멱등성으로 막습니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: "가시성 타임아웃을 길게(예: 12시간) 잡으면 안전하다"고 생각하기 쉬운데 반대 함정이 있다. 컨슈머가 처리 도중 죽었을 때 메시지가 12시간 동안 "보이지 않게" 잠겨버리므로 retry가 12시간 뒤에야 일어난다. 일반적으로 "예상 처리 시간 × 2-3배" 정도가 적정선이고, 그 이상 걸릴 가능성이 있으면 차라리 `ChangeMessageVisibility`로 동적 연장하는 패턴이 안전하다.
 
 SQS는 내부적으로 메시지를 여러 서버에 분산 저장하는데, 가시성 타임아웃 정보 역시 분산된다. 그래서 매우 드물게 "분산 시스템의 일시적 비일관성"으로 인해 가시성 타임아웃이 만료되지 않았는데도 다른 컨슈머가 같은 메시지를 받는 경우가 있다(공식 문서 명시). 이게 SQS가 표준 큐를 at-least-once로 분류하는 이유 중 하나다. FIFO 큐는 이 문제를 강한 일관성 메커니즘으로 해결하지만 그 대가로 처리량을 잃었다.
+<!-- /more -->
 
-## DLQ와 maxReceiveCount: 실패를 격리하는 방식
+## 3. DLQ
 
 가시성 타임아웃이 만료될 때마다 메시지는 다시 큐로 돌아와 재시도된다. 그런데 메시지 자체가 망가져서(poison message) 어떤 컨슈머도 처리할 수 없으면 이 재시도가 영원히 계속된다. 컨슈머는 매번 그 메시지에 막혀 다른 메시지 처리도 못 하게 되고, 결국 큐 전체가 정체한다. 이게 1990년대 RabbitMQ 시절부터 알려진 **poison message** 문제다.
 
@@ -61,11 +76,20 @@ SQS는 내부적으로 메시지를 여러 서버에 분산 저장하는데, 가
 
 DLQ 설계의 비대칭 규칙: 표준 큐의 DLQ는 표준이어야 하고, FIFO 큐의 DLQ는 FIFO여야 한다. 이건 메시지 ID 형식이 다르기 때문이고, 시험에 "FIFO 큐의 DLQ로 표준 큐를 쓸 수 있나"가 함정으로 나온다.
 
+```check
+q: FIFO 큐의 DLQ로 쓸 수 있는 큐는?
+- 표준 큐
++ FIFO 큐
+why: 표준은 표준, FIFO는 FIFO여야 합니다.
+```
+
+<!-- more -->
 **가상 시나리오**: 결제 처리 큐에서 외부 결제 게이트웨이가 일부 거래에 대해 계속 500을 반환하고, 컨슈머가 재시도하다 maxReceiveCount를 소진하면 해당 거래가 전부 DLQ로 빠진다. 이때 "DLQ에 메시지가 일정 수치 이상 쌓이면 CloudWatch Alarm으로 알림"이 없으면 아무도 모른 채 DLQ만 쌓인다. 그래서 "모든 큐에 DLQ가 있고, 모든 DLQ에 알람이 있는가"를 운영 체크리스트로 삼는다.
 
 Circuit Breaker 패턴(Netflix Hystrix, 2012)과 DLQ는 다른 레벨의 실패 격리다. Circuit Breaker는 "다운스트림이 망가졌으니 잠시 호출을 끊자"는 클라이언트 쪽 보호이고, DLQ는 "이미 받은 메시지가 망가졌으니 격리하자"는 큐 쪽 보호다. 잘 설계된 시스템은 두 가지를 다 갖는다 — Circuit Breaker로 외부 의존성 장애를 빠르게 차단하고, 그래도 흘러들어온 poison message는 DLQ로 격리.
+<!-- /more -->
 
-## Long Polling, 배치, KMS — SQS의 비용·성능·보안 옵션들
+## 4. Long Polling과 배치
 
 표준 SQS API 호출은 1.5M까지는 무료지만 그 이상은 요청 100만 건당 $0.40다. 컨슈머가 `ReceiveMessage`를 1초에 한 번씩 부르면 한 컨슈머만으로도 월 260만 호출이 나오고, 100개 컨슈머면 2.6억 호출이 되어 SQS 비용이 메시지 비용보다 더 커지는 역설이 생긴다. AWS는 이걸 막기 위해 **Long Polling**을 만들었다.
 
@@ -73,36 +97,25 @@ Long Polling은 `ReceiveMessage` 호출 시 `WaitTimeSeconds`(0-20초)를 지정
 
 배치 API(`SendMessageBatch`, `DeleteMessageBatch`)는 한 번에 10개 메시지를 처리하는 옵션이다. 메시지 크기 제한(현재 1 MiB)은 배치 전체에 적용되므로 메시지가 작을수록 효과가 크다. 10배 호출이 1배가 되니 비용이 1/10로 줄어든다.
 
-메시지 크기 제한(현재 최대 1 MiB = 1,048,576바이트, 과거 256KB였고 시험 문항·옛 자료에는 "256KB"로 나올 수 있다)은 처음 보면 작아 보이지만, "메시지 큐는 큰 데이터를 옮기는 도구가 아니라 작은 시그널을 전달하는 도구"라는 AWS의 의도가 담겨 있다. 실제로 큰 파일을 보내야 하면 **SQS Extended Client Library**를 쓴다. 클라이언트가 페이로드를 S3에 업로드하고 SQS 메시지에는 S3 객체 reference만 넣는 패턴이다. 이걸 직접 구현해도 되지만 라이브러리가 download/cleanup까지 다 해준다.
+```check
+q: SQS 호출 비용을 줄이는 AWS 권장 방식은?
+- 1초마다 short polling
++ WaitTimeSeconds 20초 long polling
+- 메시지를 늘린다
+why: 빈 큐 폴링을 없애고 메시지가 오면 즉시 응답합니다.
+```
 
-Extended Client 패턴은 큐뿐 아니라 Kafka 진영에도 같은 이름(KIP-405)으로 존재하는 표준 기법이다. 메시징 시스템의 비용 모델이 "메시지 수 + 메시지 크기"인 반면 객체 스토리지(S3)는 GB·요청당 매우 저렴하므로, 큰 페이로드를 객체 스토리지로 우회시키는 게 거의 항상 경제적이다. 다만 트레이드오프가 있다: 컨슈머가 S3 GET까지 해야 하므로 latency가 늘고, S3 권한과 SQS 권한 두 가지를 IAM에서 관리해야 한다.
+## 5. 메시지 크기와 암호화
+
+메시지 크기 제한(현재 최대 1 MiB = 1,048,576바이트, 과거 256KB였고 시험 문항·옛 자료에는 "256KB"로 나올 수 있다)은 처음 보면 작아 보이지만, "메시지 큐는 큰 데이터를 옮기는 도구가 아니라 작은 시그널을 전달하는 도구"라는 AWS의 의도가 담겨 있다. 실제로 큰 파일을 보내야 하면 **SQS Extended Client Library**를 쓴다. 클라이언트가 페이로드를 S3에 업로드하고 SQS 메시지에는 S3 객체 reference만 넣는 패턴이다. 이걸 직접 구현해도 되지만 라이브러리가 download/cleanup까지 다 해준다.
 
 암호화는 SSE-SQS(AWS 관리 키, 2019년 출시)와 SSE-KMS(고객 관리 KMS 키) 두 옵션이 있다. SSE-KMS를 쓰면 키 사용 권한이 IAM 정책으로 통제되므로 "특정 그룹만 큐 메시지를 복호화"하는 식의 세밀한 보안이 가능하지만, KMS GenerateDataKey 호출이 메시지마다 일어나면 KMS API 한도와 비용을 잡아먹는다. SQS는 이를 완화하기 위해 **data key reuse** 옵션(기본 5분, 최대 24시간)을 제공한다.
 
-```
-[ SQS + SNS + Lambda 디커플링 패턴 ]
+<!-- more -->
+Extended Client 패턴은 큐뿐 아니라 Kafka 진영에도 같은 이름(KIP-405)으로 존재하는 표준 기법이다. 메시징 시스템의 비용 모델이 "메시지 수 + 메시지 크기"인 반면 객체 스토리지(S3)는 GB·요청당 매우 저렴하므로, 큰 페이로드를 객체 스토리지로 우회시키는 게 거의 항상 경제적이다. 다만 트레이드오프가 있다: 컨슈머가 S3 GET까지 해야 하므로 latency가 늘고, S3 권한과 SQS 권한 두 가지를 IAM에서 관리해야 한다.
+<!-- /more -->
 
-API Gateway
-   │
-   ▼
-Lambda (생산자)
-   │ SendMessage
-   ▼
-SQS Standard Queue ── Long Polling 20s
-   │ Event Source Mapping (batch=10)
-   ▼
-Lambda (소비자, 멱등성 보장)
-   │
-   ├─ DynamoDB write
-   ├─ SES email
-   └─ 실패 → 재시도 → maxReceiveCount 초과
-                       ▼
-                    DLQ (CloudWatch Alarm)
-                       ▼
-                    Redrive API로 분석 후 재처리
-```
-
-## ASG와 Lambda — 컨슈머를 스케일하는 두 가지 모델
+## 6. 컨슈머 확장
 
 SQS의 큐 길이는 시스템 부하의 가장 직접적인 신호다. CloudWatch는 `ApproximateNumberOfMessagesVisible`을 1분 단위로 자동 발행하고, 이걸 보고 컨슈머 수를 조절하는 게 SQS 기반 워크로드의 표준 패턴이다.
 
@@ -110,13 +123,17 @@ EC2 Auto Scaling Group을 쓸 때는 **Backlog Per Instance** 메트릭을 만�
 
 Lambda는 EC2와 모델이 완전히 다르다. Lambda + SQS는 **Event Source Mapping**(ESM)이라는 SQS poller가 Lambda 서비스 내부에서 동작하며 자동으로 컨슈머 수를 늘린다. 큐가 차면 ESM이 동시 실행 Lambda 수를 점진적으로 늘리는데(처음엔 동시 호출 5개, 메시지가 남아 있으면 분당 최대 300개씩 추가, 표준 큐 기준 ESM 하나당 최대 1,250 — 2023년 11월 이전에는 분당 60개씩, 최대 1,000이었다), 이걸 모르고 "Lambda는 무한히 스케일하니 안전하다"고 가정하면 큰 스파이크에서 처리 지연이 생긴다. 2023년 1월 출시된 **Maximum Concurrency** 옵션으로 ESM 자체에 Lambda 동시성 상한을 걸 수 있게 됐는데, 다운스트림(예: RDS connection pool)을 보호하는 데 필수다.
 
+```demo
+sqs-scale-pick
+```
+
+<!-- more -->
 Little's Law(L = λW)는 큐잉 이론의 기본 법칙으로, "큐의 평균 길이 L = 도착률 λ × 평균 대기시간 W"이다. SQS 운영에서 이 식이 의미하는 바는 "큐 길이를 줄이려면 도착률을 줄이거나(rate limit) 처리시간을 줄이거나(컨슈머 추가) 둘 중 하나"라는 것이다. ASG의 target tracking은 사실상 W를 일정하게 유지하기 위해 컨슈머 수를 조절하는 동작이다.
 
 Lambda + SQS의 ESM은 **Batch Window**(0-5분, 2020년 11월 출시)와 **Partial Batch Response**(2021년 11월 출시) 기능이 운영성을 크게 바꿨다. Batch Window는 "메시지가 모일 때까지 기다린 뒤 배치 처리"를 가능하게 해서 비용을 낮춘다(짧은 호출 여러 번 → 긴 호출 한 번). Partial Batch Response는 배치 10개 중 일부만 실패했을 때 실패한 메시지만 가시성 복원하고 성공한 건 자동 삭제하는 기능으로, 그 전엔 배치 안에 1개라도 실패하면 전체 10개가 재시도돼 중복 처리가 심했다.
+<!-- /more -->
 
-## 다른 메시징 시스템과의 비교
-
-SQS의 설계를 다른 메시징 시스템과 나란히 놓으면 그 trade-off가 더 선명해진다.
+## 7. 다른 메시징 시스템과 비교
 
 | 시스템 | 모델 | 보존 | 순서 | 처리량 | 운영 부담 |
 |--------|------|------|------|--------|----------|
@@ -130,9 +147,13 @@ SQS의 설계를 다른 메시징 시스템과 나란히 놓으면 그 trade-off
 
 SQS의 강점은 **운영 부담이 거의 0**이라는 점이다. 브로커도 없고 노드도 없고 클러스터도 없다. 단점은 "한 번 소비되면 사라진다"는 큐 모델이므로 같은 메시지를 여러 시스템이 독립적으로 처리해야 하면 SNS fanout(다음 글) 또는 Kinesis(Day 4)로 가야 한다.
 
-**일반론**: Kafka는 처리량과 보존(재처리)이 필요할 때 가치 있지만, 단순한 디커플링에는 SQS가 운영 부담이 훨씬 적다. 모든 메시징 워크로드를 Kafka로 통일하기보다 워크로드 특성에 맞게 골라 쓰는 게 보통의 정답이다.
+<!-- more -->
+SQS의 설계를 다른 메시징 시스템과 나란히 놓으면 그 trade-off가 더 선명해진다.
 
-## CLI로 직접 만져보기
+**일반론**: Kafka는 처리량과 보존(재처리)이 필요할 때 가치 있지만, 단순한 디커플링에는 SQS가 운영 부담이 훨씬 적다. 모든 메시징 워크로드를 Kafka로 통일하기보다 워크로드 특성에 맞게 골라 쓰는 게 보통의 정답이다.
+<!-- /more -->
+
+## 8. 명령어로 확인
 
 ```bash
 # FIFO 큐 + DLQ 세트 생성
@@ -170,8 +191,6 @@ aws cloudwatch get-metric-statistics --namespace AWS/SQS \
 SQS는 분산 시스템의 가장 오래된 문제 — "두 컴포넌트를 시간적으로 분리하면서도 신뢰성 있게 메시지를 주고받기" — 에 대한 AWS의 답이다. 표준 큐는 무제한 처리량과 at-least-once를, FIFO 큐는 엄격한 순서와 exactly-once-processing을 택했다. 가시성 타임아웃은 분산 lock 없이 "한 메시지 = 한 컨슈머"를 보장하는 leasing 메커니즘이고, DLQ는 poison message 격리, Long Polling은 비용·지연 최적화, Extended Client는 메시지 크기 한계(1 MiB, 과거 256KB)를 우회하는 표준 패턴이다.
 
 다음 글에서는 SQS가 답하지 못하는 "같은 이벤트를 N개 컨슈머가 각자 처리"라는 시나리오에 대한 답, SNS와 fanout 패턴을 본다. SQS + SNS 조합은 AWS에서 가장 자주 보이는 디커플링 아키텍처이고, 이 둘의 분업을 이해하면 EventBridge와 Kinesis로의 확장도 자연스럽게 따라온다.
-
----
 
 ## 📝 연습 문제
 

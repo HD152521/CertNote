@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - SNS: 토픽, 팬아웃, 그리고 1:N 알림이 만들어지는 방식
 
-Day 1에서 본 SQS는 "두 컴포넌트를 시간적으로 떼어내되 메시지는 한 번 소비되고 사라진다"는 큐 모델이었다. 그런데 실제 시스템에서는 "주문이 들어왔다"는 한 사건을 결제·재고·배송·메일·검색 인덱스·데이터 웨어하우스 여섯 군데가 **각자 독립적으로** 알아야 하는 경우가 훨씬 흔하다. 큐는 한 메시지를 한 컨슈머가 가져가면 다른 컨슈머는 못 보므로, 이 시나리오를 큐로 풀려면 큐를 여섯 개 만들고 생산자가 여섯 번 send 해야 한다. 새 컨슈머가 추가될 때마다 생산자 코드를 고쳐야 하고, 이건 1968년 Edsger Dijkstra가 지적한 "tightly coupled module"의 정의 그 자체다.
+오늘은 SNS의 토픽, 팬아웃, 필터링, FIFO를 다룬다.
 
-**Publish/Subscribe**(Pub/Sub) 패턴은 이 문제에 대한 1987년 ISIS 시스템 시절부터의 답이다. 생산자는 "토픽"에 한 번만 발행하고, 누가 그걸 구독하는지는 모른다. 구독자는 자유롭게 추가·제거되며, 토픽이 둘 사이의 indirection 레이어다. AWS의 **SNS(Simple Notification Service)**는 2010년 4월 출시된 이 모델의 매니지드 구현이고, 2006년 출시된 SQS와 짝을 이뤄 거의 모든 AWS 이벤트 기반 아키텍처의 척추 역할을 한다. 이 글은 SNS가 왜 그렇게 설계됐고, 어떤 트레이드오프를 SQS와 분담했으며, 시험과 운영에서 무엇이 함정인지 본다.
-
-## 토픽과 구독: indirection이 만드는 자유
+## 1. 토픽과 구독
 
 SNS의 모델은 단순하다. **Topic**이 indirection point, **Subscription**이 그 토픽을 듣는 엔드포인트, **Publish**가 토픽에 메시지를 던지는 행위다. 한 번 publish하면 SNS가 그 토픽의 모든 구독을 fan-out해서 각자에게 push한다. push가 핵심인데, 이게 SQS의 pull(컨슈머가 ReceiveMessage를 부름)과 정반대 모델이고, 두 시스템의 설계 선택을 가르는 분기점이다.
 
@@ -19,53 +18,79 @@ SNS의 모델은 단순하다. **Topic**이 indirection point, **Subscription**�
 | 메시지 크기 | 256KB 기본값 (토픽의 MaximumMessageSize 설정으로 최대 1 MiB, 2026년 9월 발표 — 설정 시 SQS·Lambda·Firehose 구독만 가능; 그 이상은 Extended Library) | 256KB 기본값 |
 | 출시 | 2010년 4월 | 2020년 10월 |
 
+```demo
+sns-sqs-pick
+```
+
+```check
+q: SNS FIFO 토픽을 구독할 수 있는 것은?
+- 이메일
+- HTTP
++ SQS 큐
+why: FIFO 의미가 깨지는 채널은 구독할 수 없고 Lambda도 SQS를 거칩니다.
+```
+
+<!-- more -->
+Day 1에서 본 SQS는 "두 컴포넌트를 시간적으로 떼어내되 메시지는 한 번 소비되고 사라진다"는 큐 모델이었다. 그런데 실제 시스템에서는 "주문이 들어왔다"는 한 사건을 결제·재고·배송·메일·검색 인덱스·데이터 웨어하우스 여섯 군데가 **각자 독립적으로** 알아야 하는 경우가 훨씬 흔하다. 큐는 한 메시지를 한 컨슈머가 가져가면 다른 컨슈머는 못 보므로, 이 시나리오를 큐로 풀려면 큐를 여섯 개 만들고 생산자가 여섯 번 send 해야 한다. 새 컨슈머가 추가될 때마다 생산자 코드를 고쳐야 하고, 이건 1968년 Edsger Dijkstra가 지적한 "tightly coupled module"의 정의 그 자체다.
+
+**Publish/Subscribe**(Pub/Sub) 패턴은 이 문제에 대한 1987년 ISIS 시스템 시절부터의 답이다. 생산자는 "토픽"에 한 번만 발행하고, 누가 그걸 구독하는지는 모른다. 구독자는 자유롭게 추가·제거되며, 토픽이 둘 사이의 indirection 레이어다. AWS의 **SNS(Simple Notification Service)**는 2010년 4월 출시된 이 모델의 매니지드 구현이고, 2006년 출시된 SQS와 짝을 이뤄 거의 모든 AWS 이벤트 기반 아키텍처의 척추 역할을 한다. 이 글은 SNS가 왜 그렇게 설계됐고, 어떤 트레이드오프를 SQS와 분담했으며, 시험과 운영에서 무엇이 함정인지 본다.
+
 표준 SNS는 SQS Standard와 비슷한 at-least-once + best-effort ordering이고, FIFO는 SQS FIFO와 짝이 되도록 2020년에 뒤늦게 출시됐다. SNS FIFO가 SQS 큐(FIFO, 2023년 9월부터는 Standard도)만 구독으로 받을 수 있다는 점이 시험 함정인데, 이메일이나 HTTP는 본질적으로 순서·중복 보장이 불가능한 채널이라(이메일은 SMTP relay가 재정렬할 수 있고, HTTP는 4xx/5xx로 재시도) FIFO 의미가 깨지기 때문이다.
 
 Pub/Sub와 Message Queue의 차이는 1996년 Gregor Hohpe와 Bobby Woolf의 *Enterprise Integration Patterns*에서 명확히 정리됐다. **Point-to-Point Channel**(큐)은 한 메시지 = 한 컨슈머, **Publish-Subscribe Channel**(토픽)은 한 메시지 = N 컨슈머. SNS+SQS의 fanout 패턴은 이 책에 나오는 "Publish-Subscribe Channel + Message Endpoint"의 정확한 매니지드 구현이다. 이 패턴은 Kafka의 consumer group, Google Pub/Sub의 subscription, Azure Service Bus의 topic+subscription에 모두 같은 형태로 존재한다.
 
 > 🔍 **더 깊이**: SNS는 내부적으로 어떻게 fanout을 구현할까. 공식적으로 공개되진 않았지만 거동을 보면 **subscription registry + per-protocol delivery worker** 구조다. publish 한 번 → SNS가 subscription 목록을 lookup → 각 프로토콜별 worker(SQS sender, Lambda invoker, HTTP poster 등)가 병렬로 push. 각 worker는 자체 retry policy를 가지므로 한 구독이 느려도 다른 구독에 영향을 안 준다. HTTP/HTTPS 구독은 4xx면 즉시 포기, 5xx면 지수 백오프로 최대 100,015회 재시도(약 23일 동안)하는데, 이게 RFC 7807 권장 동작이고 다른 클라우드도 비슷하다.
+<!-- /more -->
 
-## 팬아웃 패턴: SNS + SQS가 AWS 디커플링의 사실상 표준이 된 이유
+## 2. 팬아웃 패턴
 
 이론적으로 SNS는 직접 Lambda나 HTTP에 push할 수 있다. 그런데 실제 운영 시스템 대부분은 **SNS → 여러 SQS → 각자 컨슈머**라는 한 단계가 더 추가된 형태로 설계된다. 왜일까.
 
 답은 **buffer**다. SNS는 push 모델이라 구독자가 못 받으면 SNS의 retry에 의존해야 하는데, Lambda 구독이 처리 못 한 메시지가 너무 많아지면 throttle이 걸리고 SNS의 retry queue에 적체된다. 반면 SQS는 컨슈머가 자기 속도로 pull하므로 백로그가 큐에 안전하게 쌓이고, 컨슈머가 죽었다 살아나도 큐의 메시지를 그대로 처리한다. 즉 **SQS가 SNS의 push와 컨슈머의 처리 속도 사이의 충격 흡수재** 역할을 한다.
 
-```
-[ 주문 이벤트 팬아웃 ]
-
-Order Service
-   │ Publish (orderId, customerId, amount, items)
-   ▼
-SNS Topic: order-events
-   │ fanout (병렬)
-   ├─→ SQS-Payment       → Lambda payment-handler
-   ├─→ SQS-Inventory     → ECS inventory-worker
-   ├─→ SQS-Shipping      → Lambda shipping-handler
-   ├─→ SQS-Notification  → Lambda email-sender
-   ├─→ SQS-Analytics     → Lambda → Firehose → S3 → Athena
-   └─→ SQS-Search-Index  → Lambda → OpenSearch
-
-각 SQS는 독립 DLQ, 독립 가시성 타임아웃, 독립 컨슈머 수
-한 컨슈머가 다운돼도 다른 컨슈머는 영향 없음
+```demo
+fanout-flow
 ```
 
-![주문 서비스가 SNS 토픽에 한 번 발행하면 토픽이 여러 SQS 큐로 팬아웃하고 각 큐를 Lambda, ECS 같은 컨슈머가 따로 읽는다(분석 큐는 Lambda를 거쳐 Firehose로 보낸다).](/diagrams/saa-c03-w7-sns-sqs-fanout.svg)
+```check
+q: SNS에서 Lambda로 직접 구독하는 것보다 SQS를 끼우는 이유는?
+- 비용이 항상 싸다
++ 큐가 버퍼가 되어 Lambda를 보호한다
+- 순서가 보장된다
+why: 큐가 스파이크를 흡수하고 처리 속도를 조절할 수 있게 합니다.
+```
 
+<!-- more -->
 이 패턴의 두 번째 효용은 **DLQ 분리**다. SNS도 DLQ를 가질 수 있지만(2019년 출시) "SNS가 SQS로 push 실패"하는 경우만 잡는다. 정작 운영에서 중요한 건 "메시지는 받았는데 처리에 실패한" 케이스이고, 그건 각 SQS의 DLQ가 잡아야 한다. SNS DLQ에 의존하면 어떤 컨슈머가 실패했는지 구분이 안 돼서 사후 분석이 어렵다.
 
 세 번째 효용은 **신규 구독자 추가 비용 0**이다. 새 시스템이 주문 이벤트를 들어야 하면 새 SQS 큐를 만들고 SNS에 구독만 추가하면 끝. 기존 생산자도 다른 컨슈머도 코드 변경 없음. 이게 마이크로서비스 아키텍처에서 가장 자주 보이는 evolution 패턴이다.
 
 > ⚠️ **함정**: "SNS → Lambda 직접 구독이 더 간단하지 않나"라고 생각하기 쉬운데, 큐라는 버퍼가 없어 Lambda 동시성 제한과 트래픽 스파이크에 약하다. 직접 구독에도 SNS 구독 DLQ와 Lambda 비동기 DLQ·Destinations를 붙일 수는 있지만, 배치 크기나 처리 속도를 조절할 수는 없다. SNS → SQS → Lambda(Event Source Mapping) 패턴은 SQS가 자연스러운 버퍼가 되어 Lambda를 보호한다. 실무에서는 단순한 ad-hoc 알림(예: CloudWatch Alarm → SNS → Email)을 제외하면 거의 항상 SQS를 한 단계 끼우는 것이 표준이다.
+<!-- /more -->
 
-## 메시지 필터링: 토픽 하나에 여러 이벤트 종류를 섞는 법
+## 3. 메시지 필터링
 
 이론대로라면 이벤트 종류마다 토픽을 분리해야 한다. 주문 이벤트, 결제 이벤트, 환불 이벤트, 배송 상태 변경 이벤트 각각 별도 토픽. 그런데 실제 회사에서는 토픽이 30개가 넘으면 관리가 폭주한다. IAM 정책, 알람, 구독 그래프가 다 늘어나고, "이 이벤트가 어느 토픽으로 가지?"를 찾는 데 시간이 든다.
 
 **Subscription Filter Policy**(2018년 출시)는 이 문제를 푼다. 한 토픽에 여러 종류 이벤트를 publish하되, 각 구독이 JSON 정책으로 "내가 받을 메시지의 조건"을 선언한다. SNS가 publish 시점에 필터링해서 매치되는 구독에만 push한다. 구독자는 자기 관심 이벤트만 받으니 처리 비용이 줄고, 토픽 수도 줄어 관리가 단순해진다.
 
-![세 개의 메시지를 세 구독의 필터 정책(A는 order_placed와 premium, B는 amount 100000 이상, C는 refund 제외)과 대조해 맞는 구독에만 전달되는 모습이다.](/diagrams/saa-c03-w7-sns-filter.svg)
+2023년 출시된 **Payload-Based Filtering**은 한 단계 더 나아가 메시지 속성이 아닌 본문(JSON body)의 필드로 필터링한다. 기존엔 publisher가 굳이 본문 데이터를 message attribute로 복제해서 넣어야 했는데, 이제 본문을 그대로 두고 필터링할 수 있다. 다만 본문이 반드시 JSON이어야 한다.
 
+SNS 필터 정책 매치는 SNS 측에서 일어나므로 "필터에 안 맞는 메시지"는 구독자 비용이 0이다. SQS로 가는 메시지 비용, Lambda 호출 비용 둘 다 안 든다. 만약 필터링을 구독자 측(Lambda 내부 if-else)에서 하면 모든 메시지가 일단 Lambda를 호출해서 콜드 스타트·요청 비용이 다 나간다. 트래픽이 큰 토픽에서는 server-side filter가 비용 차이가 10배 이상 나는 경우가 흔하다.
+
+```demo
+sns-filter-pick
+```
+
+```check
+q: 필터링을 SNS 쪽에서 하면 좋은 점은?
+- 구독자 코드가 쉬워진다
++ 맞지 않는 메시지는 구독자 비용이 0이다
+- 순서가 보장된다
+why: SQS와 Lambda 호출 비용이 모두 들지 않습니다.
+```
+
+<!-- more -->
 ```json
 // Publisher가 보내는 메시지 속성
 "MessageAttributes": {
@@ -91,13 +116,10 @@ SNS Topic: order-events
 }
 ```
 
-2023년 출시된 **Payload-Based Filtering**은 한 단계 더 나아가 메시지 속성이 아닌 본문(JSON body)의 필드로 필터링한다. 기존엔 publisher가 굳이 본문 데이터를 message attribute로 복제해서 넣어야 했는데, 이제 본문을 그대로 두고 필터링할 수 있다. 다만 본문이 반드시 JSON이어야 한다.
-
-SNS 필터 정책 매치는 SNS 측에서 일어나므로 "필터에 안 맞는 메시지"는 구독자 비용이 0이다. SQS로 가는 메시지 비용, Lambda 호출 비용 둘 다 안 든다. 만약 필터링을 구독자 측(Lambda 내부 if-else)에서 하면 모든 메시지가 일단 Lambda를 호출해서 콜드 스타트·요청 비용이 다 나간다. 트래픽이 큰 토픽에서는 server-side filter가 비용 차이가 10배 이상 나는 경우가 흔하다.
-
 **사례**: 2022년 Netflix Tech Blog는 자체 이벤트 버스를 SNS 필터링 기반으로 재설계한 이야기를 공개했다. 이전엔 마이크로서비스마다 자체 Kafka 토픽을 운영해 토픽 수가 수천 개에 달했는데, "domain 단위로 하나의 SNS 토픽 + 필터 정책으로 구독자별 분기" 패턴으로 옮긴 뒤 토픽 수가 1/10로 줄고 신규 컨슈머 추가 시간이 일 단위에서 분 단위로 단축됐다. 다만 Netflix는 처리량 한계 때문에 Kafka를 완전히 대체하진 않았고, "낮은 처리량 + 다양한 구독자" 워크로드만 SNS로 옮겼다.
+<!-- /more -->
 
-## SNS FIFO와 순서 보장의 본질
+## 4. SNS FIFO
 
 Day 1에서 SQS FIFO의 300 msg/s 제한이 "MessageGroupId 단위 단일 파티션 직렬화" 때문이라고 했는데, SNS FIFO도 정확히 같은 메커니즘이다. 토픽 자체가 FIFO 토픽이고, publish 시 MessageGroupId를 지정하면 그 그룹 안에서 발행 순서가 모든 SQS FIFO 구독에 그대로 전파된다. ContentBasedDeduplication을 켜면 본문 SHA-256 해시가 자동 dedup ID가 되어 5분 window 내 중복 publish가 무시된다.
 
@@ -108,9 +130,11 @@ SNS FIFO의 진짜 가치는 "여러 구독자가 같은 순서로 같은 메시
 - 처리량: 토픽당 기본 3,000 msg/s(2023년 11월 이전엔 300 TPS), 메시지 그룹당 300 msg/s.
 - 가격: 표준 SNS의 ~10배 정도 단가.
 
+<!-- more -->
 분산 시스템에서 "total order broadcast"(모든 노드가 같은 순서로 메시지를 봄)는 합의(consensus)와 등가라는 게 1996년 Tushar Chandra와 Sam Toueg의 유명한 정리다. Paxos/Raft 같은 합의 알고리즘으로 구현 가능하지만 latency와 처리량을 희생한다. SNS FIFO도 메시지 그룹 단위로는 300 msg/s에 묶이는 것도 이 fundamental 비용을 우회할 방법이 없기 때문이다. exactly-once + total order가 필요하면 "정말로 필요한가, MessageGroupId로 partition할 방법은 없나"를 먼저 물어봐야 한다.
+<!-- /more -->
 
-## 다른 Pub/Sub 시스템과의 비교
+## 5. 다른 Pub/Sub와 비교
 
 | 시스템 | 모델 | 순서 보장 | Push/Pull | 보존 | 운영 부담 |
 |--------|------|----------|-----------|------|----------|
@@ -124,21 +148,41 @@ SNS FIFO의 진짜 가치는 "여러 구독자가 같은 순서로 같은 메시
 
 이 표에서 가장 큰 분기점은 **보존 여부**다. SNS는 보존이 없어서 "publish 시점에 구독자가 없거나 구독자가 다운돼 있으면 그 메시지는 손실"이다(SNS DLQ가 없으면). Kafka·Google Pub/Sub·Service Bus는 보존이 있어서 컨슈머가 며칠 뒤에 lag을 따라잡을 수 있다. AWS에서 이 "replay 가능한 로그"가 필요하면 Kinesis(Day 4)나 MSK로 가야 한다.
 
+```check
+q: SNS와 Kafka의 가장 큰 분기점은?
+- 가격
++ 메시지 보존과 replay
+- 프로토콜 수
+why: SNS는 보존이 없고 replay 가능한 로그가 필요하면 Kinesis나 MSK로 갑니다.
+```
+
+<!-- more -->
 EventBridge(Day 3)는 SNS와 비슷해 보이지만 다른 도구다. EventBridge는 SaaS·AWS 서비스 이벤트·custom 이벤트를 한 bus로 모으고 rule로 라우팅하는 데 특화돼 있고, SNS는 단순 pub/sub에 특화돼 있다. 처리량은 SNS가 압도적으로 높고, 통합성은 EventBridge가 압도적으로 풍부하다.
 
 **사례**: 2017년 2월 28일 AWS S3 us-east-1 대규모 장애 때 많은 회사들이 "S3 이벤트 알림 → SNS → 다운스트림" 체인이 모두 끊겨 알람이 안 왔다. 사후 분석에서 "단일 region SNS에 모든 알림을 의존하지 말고, 멀티 region SNS publish + Route 53 페일오버로 알림 자체의 가용성을 분리하라"는 권장이 나왔다. 이후 PagerDuty, Datadog 같은 모니터링 회사들은 자체 multi-region notification fabric을 구축했다.
+<!-- /more -->
 
-## DLQ, 암호화, 그리고 운영의 세부
+## 6. DLQ와 암호화
 
 SNS Subscription DLQ는 2019년에 출시됐다. 한 구독이 push에 반복 실패하면(예: HTTP 엔드포인트가 영구히 5xx) 그 메시지를 지정된 SQS DLQ로 보낸다. 주의할 점은 **SNS DLQ는 구독 단위**라는 것이다. 토픽 단위가 아니라. 그래서 같은 토픽의 구독 A는 DLQ가 있고 구독 B는 없을 수 있고, 운영 표준화를 위해 모든 구독에 DLQ를 강제하는 SCP를 두는 회사가 많다.
 
 암호화는 SSE-SNS(AWS 관리 키, 기본 무료)와 SSE-KMS(고객 관리 KMS, IAM으로 키 사용 권한 통제). SSE-KMS를 쓰면 publish/subscribe 양쪽에 KMS Decrypt 권한이 필요한데, Lambda 구독이 KMS 권한이 없어 메시지 복호화 실패로 push 실패가 발생하는 사고가 흔하다. 토픽 정책뿐 아니라 KMS 키 정책에도 구독자 principal을 추가해야 한다.
 
+```check
+q: SNS의 DLQ는 어느 단위로 설정하나?
+- 토픽
++ 구독
+- 리전
+why: 구독 단위라서 같은 토픽의 구독마다 다를 수 있습니다.
+```
+
+<!-- more -->
 Cross-account 구독은 토픽 정책(resource-based policy)에 다른 계정의 ARN을 명시적으로 허용해야 한다. 큰 조직에서는 중앙 이벤트 계정에 토픽을 두고 워크로드 계정들이 cross-account로 구독하는 hub-and-spoke 패턴이 표준이다.
 
 VPC Endpoint(Interface, AWS PrivateLink 기반)를 쓰면 publish 트래픽이 인터넷을 거치지 않고 AWS 백본으로 흐른다. 금융·헬스케어 같은 컴플라이언스 요구가 있는 도메인에서 거의 필수이고, NIST SP 800-53 SC-7 (boundary protection) 통제와 직접 매핑된다.
+<!-- /more -->
 
-## 메시지 아카이브와 Replay
+## 7. 아카이브와 명령어
 
 SNS FIFO는 2023년 출시된 **Message Archive and Replay** 기능으로 토픽에 publish된 메시지를 최대 365일 보관하고, 새 구독자가 과거 메시지를 replay받을 수 있다. 표준 토픽은 아직 미지원. 이 기능이 나오기 전엔 SNS → SQS로 받아 SQS의 14일 보존을 활용하거나, SNS → Firehose → S3로 archive해야 했다.
 
@@ -180,8 +224,6 @@ aws sns set-topic-attributes --topic-arn arn:... \
 SNS는 SQS의 "1:1 작업 분배" 모델이 풀 수 없는 "1:N 이벤트 브로드캐스트"를 위해 존재한다. 그리고 SNS + SQS fanout 패턴은 두 서비스의 강점(SNS의 다양한 push 프로토콜 + SQS의 안전한 buffer)을 합쳐서 AWS에서 가장 자주 보이는 디커플링 아키텍처가 됐다. 메시지 필터링은 토픽 폭증을 막고, FIFO는 순서가 필요한 도메인을 위한 옵션이며, 구독 DLQ와 cross-account 구독은 대규모 조직에서 필수 운영 기능이다.
 
 다음 글에서는 SNS와 비슷하지만 다른 차원의 문제 — AWS 서비스 이벤트·SaaS 이벤트·custom 이벤트를 한 곳에 모아 rule로 라우팅하는 **EventBridge**를 본다. SNS가 "내가 publish하는 이벤트를 N명에게 알린다"라면 EventBridge는 "온갖 곳에서 발생하는 이벤트를 받아서 조건에 맞게 어디로 보낸다"는 한 단계 위 추상화이고, 둘이 어떻게 분업하는지가 시험과 실무 모두의 핵심이다.
-
----
 
 ## 📝 연습 문제
 
