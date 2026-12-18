@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 패키지 관리 (2): DEB·APT와 소스 설치
 
-## 📌 핵심 정리
+오늘은 데비안 계열의 dpkg와 apt, 압축과 묶기, 소스 설치를 본다.
 
-- 데비안 계열의 저수준 도구는 **`dpkg`**, 고수준 도구는 **`apt`** 다.
-- **`apt update`는 목록 갱신, `apt upgrade`는 실제 업그레이드**다. 이름이 헷갈리지만 다른 일을 한다.
-- 소스 설치는 **압축 해제 → `./configure` → `make` → `make install`** 네 단계다.
-- **`tar`는 묶기만 하고 압축은 안 한다.** 압축은 **`-z`(gzip) · `-j`(bzip2) · `-J`(xz)** 옵션이 맡는다.
-- 압축률은 대체로 **`xz` > `bzip2` > `gzip`**, 속도는 그 반대다.
-
-## dpkg — 저수준 도구
+## 1. dpkg
 
 ```bash
 dpkg -i 패키지.deb        # 설치
@@ -49,6 +44,15 @@ rc  vsftpd         3.0.5-0ubuntu1     amd64    lightweight, efficient FTP server
 - **`rc`가 바로 `-r`과 `-P`의 차이가 눈에 보이는 자리**다. `dpkg -r vsftpd` 뒤에는 `rc`로 남고, `dpkg -P vsftpd` 를 하면 목록에서 사라진다.
 - 설정을 남기는 이유는 **다시 설치했을 때 예전 설정을 그대로 쓰기 위해서**다. 깨끗이 새로 시작하려면 purge 한다.
 
+```check
+q: 설정 파일까지 지우는 옵션은?
+- -r
++ -P
+- -e
+why: -r 은 설정을 남깁니다.
+```
+
+<!-- more -->
 ### 패키지 파일 이름 — RPM과 다른 점
 
 ```text
@@ -73,8 +77,9 @@ rc  vsftpd         3.0.5-0ubuntu1     amd64    lightweight, efficient FTP server
 |------|------|
 | 설치하다 멈춘 것을 `apt`로 수습 | `apt install -f` (`--fix-broken`) — 모자란 의존 패키지를 받아 마무리한다 |
 | 처음부터 `apt`로 파일을 설치 | `apt install ./패키지.deb` — 앞에 **`./`** 를 붙여 파일임을 알린다 |
+<!-- /more -->
 
-## apt — 고수준 도구
+## 2. apt
 
 ```bash
 apt update                 # 패키지 목록 갱신 (설치는 안 한다!)
@@ -122,6 +127,19 @@ apt list --installed       # 설치 목록
 | `yum check-update` | 필요하면 자동으로 | 안 한다 |
 | `yum update` | 필요하면 자동으로 | **한다** |
 
+```demo
+w7d2-apt-linux-master-2
+```
+
+```check
+q: apt update 가 하는 일은?
++ 목록만 갱신
+- 패키지 업그레이드
+- 패키지 삭제
+why: 실제 업그레이드는 apt upgrade 입니다.
+```
+
+<!-- more -->
 ### 나머지 apt 명령
 
 | 명령 | 하는 일 |
@@ -159,8 +177,9 @@ apt list --installed       # 설치 목록
 | 고수준 설치 | `yum install` | `apt install` |
 | 고수준 삭제 | `yum remove` | `apt remove` |
 | 저장소 설정 | `/etc/yum.repos.d/` | `/etc/apt/sources.list` |
+<!-- /more -->
 
-## 압축과 묶기
+## 3. 압축과 묶기
 
 **묶는 것(archive)과 압축(compress)은 다른 일**이다.
 
@@ -206,6 +225,15 @@ access.log  error.log
 - **해제는 셋 다 `-d`(decompress)** 로도 된다. `gunzip`은 `gzip -d`와 같은 일을 한다.
 - **`zip`·`unzip`** 은 계열이 다르다. **묶기와 압축을 한 번에** 하며 윈도와 주고받을 때 쓴다(`.zip`).
 
+```check
+q: .tar.xz 를 푸는 옵션은?
+- -zxvf
+- -jxvf
++ -Jxvf
+why: xz 는 대문자 J 입니다.
+```
+
+<!-- more -->
 ### tar 옵션
 
 ```bash
@@ -261,10 +289,9 @@ tar -ztvf backup.tar.gz                # 풀지 않고 안에 무엇이 있는�
 
 - 최근의 GNU `tar`는 **풀 때** 압축 형식을 스스로 알아내기도 한다. 하지만 **묶을 때는 옵션을 주지 않으면 압축되지 않으며**, 시험에서는 **확장자에 맞는 옵션을 붙인 것**을 정답으로 고른다.
 - `-t`로 **먼저 목록을 보는 습관**이 안전하다. 최상위 디렉터리 없이 묶인 아카이브를 풀면 파일 수백 개가 현재 디렉터리에 쏟아진다.
+<!-- /more -->
 
-## 소스로 설치하기
-
-![소스 설치 단계와 각 단계에서 나는 대표 오류](/diagrams/linux-master-2-w7-source-install.svg)
+## 4. 소스로 설치하기
 
 패키지가 없거나 옵션을 직접 정해야 할 때는 소스를 컴파일한다.
 
@@ -308,9 +335,22 @@ tar -ztvf backup.tar.gz                # 풀지 않고 안에 무엇이 있는�
 | 목록에 보이나 | `rpm -qa` · `dpkg -l`에 보인다 | **보이지 않는다** |
 | 고를 이유 | 대부분의 경우 | 패키지가 없거나, **최신 버전·특정 컴파일 옵션**이 필요할 때 |
 
+```demo
+w7d2-src-linux-master-2
+```
+
+## 5. 정리와 용어
+
+- 데비안 계열의 저수준 도구는 **`dpkg`**, 고수준 도구는 **`apt`** 다.
+- **`apt update`는 목록 갱신, `apt upgrade`는 실제 업그레이드**다. 이름이 헷갈리지만 다른 일을 한다.
+- 소스 설치는 **압축 해제 → `./configure` → `make` → `make install`** 네 단계다.
+- **`tar`는 묶기만 하고 압축은 안 한다.** 압축은 **`-z`(gzip) · `-j`(bzip2) · `-J`(xz)** 옵션이 맡는다.
+- 압축률은 대체로 **`xz` > `bzip2` > `gzip`**, 속도는 그 반대다.
+
 > 내일은 장치 파일과 `/dev` 디렉터리를 다룬다.
 
-## 📖 용어
+<!-- more -->
+### 용어
 
 - **`dpkg`** : 데비안 계열의 저수준 패키지 도구. 의존성을 해결하지 않는다.
 - **`apt`** : 데비안 계열의 고수준 도구. 저장소를 이용해 의존성까지 처리한다.
@@ -320,6 +360,7 @@ tar -ztvf backup.tar.gz                # 풀지 않고 안에 무엇이 있는�
 - **`gzip` / `bzip2` / `xz`** : 압축 도구. 확장자는 각각 `.gz`, `.bz2`, `.xz`다.
 - **`./configure`** : 소스 설치에서 시스템을 검사하고 Makefile을 생성하는 단계.
 - **`make install`** : 컴파일 결과물을 시스템에 설치하는 단계.
+<!-- /more -->
 
 ## 📝 연습 문제
 

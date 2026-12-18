@@ -1,30 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 부트 매니저: 전원을 켠 순간부터 로그인까지
 
-## 📌 핵심 정리
+오늘은 전원을 켠 순간부터 로그인 화면까지 부팅 순서, GRUB2 설정, 런레벨과 target을 따라간다.
 
-- 부팅 순서는 **펌웨어(BIOS/UEFI) → 부트로더 → 커널 → initramfs → init(systemd) → 로그인**이다.
-- **BIOS는 MBR**을, **UEFI는 GPT와 ESP**를 짝으로 쓴다.
-- 리눅스의 표준 부트로더는 **GRUB2**이며, 그 이전에는 **LILO**를 썼다.
-- GRUB2에서 사람이 고치는 파일은 **`/etc/default/grub`** 이고, `grub.cfg`는 **직접 편집하지 않는다.**
-- 옛 **런레벨**은 systemd에서 **target**으로 바뀌었다. `3`=텍스트, `5`=GUI에 해당한다.
-
-## 부팅의 여섯 단계
-
-![펌웨어, GRUB2, 커널, initramfs, systemd로 이어지는 부팅 6단계](/diagrams/linux-master-2-w2-boot-sequence.svg)
-
-```text
- 1. 전원 인가
-        ▼
- 2. 펌웨어 (BIOS 또는 UEFI)     POST — 하드웨어 자체 점검
-        ▼                       부팅할 장치 선택
- 3. 부트로더 (GRUB2)            커널을 찾아 메모리에 올린다
-        ▼
- 4. 커널 로드                   하드웨어 초기화
-        ▼
- 5. initramfs                  루트 파일 시스템을 마운트할 임시 도구 모음
-        ▼
- 6. init / systemd (PID 1)      서비스 시작 → 로그인 화면
-```
+## 1. 부팅의 여섯 단계
 
 - **PID 1** 은 커널이 띄우는 **첫 번째 프로세스**다. 예전엔 `init`, 지금은 대부분 `systemd`다.
 - **initramfs**가 필요한 이유: 루트 파일 시스템이 담긴 디스크의 드라이버가 아직 없을 수 있다. 그 드라이버를 담은 임시 파일 시스템을 먼저 메모리에 올린다.
@@ -51,7 +30,35 @@ vmlinuz-5.14.0-362.8.1.el9_3.x86_64
 - 커널을 업데이트하면 이 파일들이 **버전별로 한 벌씩 더** 생긴다. GRUB 메뉴에 옛 커널 항목이 남아 있어, 새 커널로 부팅이 안 될 때 이전 것을 골라 들어갈 수 있다.
 - 부팅 중 커널이 출력한 메시지는 지나가 버리지만 `dmesg` 명령으로 다시 볼 수 있다. systemd 환경에서는 `journalctl -b`가 이번 부팅의 기록 전체를 보여준다.
 
-## BIOS와 UEFI
+```demo
+w2d4-boot-linux-master-2
+```
+
+```check
+q: POST를 수행하는 것은?
++ 펌웨어(BIOS/UEFI)
+- 커널
+- systemd
+why: 커널은 아직 올라오기 전입니다.
+```
+
+<!-- more -->
+```text
+ 1. 전원 인가
+        ▼
+ 2. 펌웨어 (BIOS 또는 UEFI)     POST — 하드웨어 자체 점검
+        ▼                       부팅할 장치 선택
+ 3. 부트로더 (GRUB2)            커널을 찾아 메모리에 올린다
+        ▼
+ 4. 커널 로드                   하드웨어 초기화
+        ▼
+ 5. initramfs                  루트 파일 시스템을 마운트할 임시 도구 모음
+        ▼
+ 6. init / systemd (PID 1)      서비스 시작 → 로그인 화면
+```
+<!-- /more -->
+
+## 2. BIOS와 UEFI
 
 | 구분 | BIOS | UEFI |
 |------|------|------|
@@ -65,7 +72,7 @@ vmlinuz-5.14.0-362.8.1.el9_3.x86_64
 - **POST(Power-On Self-Test)** 는 펌웨어가 하는 하드웨어 자체 점검이다. 메모리·키보드·디스크가 정상인지 본다.
 - **Secure Boot**는 서명되지 않은 부트로더의 실행을 막는 기능이다. 리눅스 설치 시 이것 때문에 막히는 경우가 있다.
 
-## 부트로더
+## 3. 부트로더와 GRUB2 설정
 
 | 이름 | 설명 |
 |------|------|
@@ -111,6 +118,19 @@ GRUB_DISABLE_RECOVERY="true"
 - 부팅이 어디서 막히는지 보고 싶으면 `rhgb quiet`를 지우고 `grub.cfg`를 다시 만든다. 그러면 메시지가 화면에 그대로 흐른다.
 - `grub.cfg`의 위치는 배포판과 펌웨어에 따라 다르다. 데비안 계열은 `/boot/grub/grub.cfg`이고, UEFI로 부팅하는 레드햇 계열은 버전에 따라 `/boot/efi/EFI/` 아래에 두기도 한다. **경로는 달라도 "직접 고치지 않는다"는 원칙은 같다.**
 
+```demo
+w2d4-grub-linux-master-2
+```
+
+```check
+q: GRUB2에서 사람이 고치는 파일은?
+- grub.cfg
++ /etc/default/grub
+- /etc/lilo.conf
+why: 고친 뒤 grub2-mkconfig 로 grub.cfg 를 다시 만듭니다.
+```
+
+<!-- more -->
 ### 부팅 메뉴에서 한 번만 바꾸기
 
 GRUB 메뉴가 떠 있을 때 누르는 키가 있다.
@@ -146,8 +166,9 @@ title CentOS (2.6.32-754.el6.x86_64)
 | LILO | `/etc/lilo.conf` | `lilo` 명령 실행 |
 | GRUB legacy | `/boot/grub/grub.conf` | 없음(파일을 직접 고친다) |
 | GRUB2 | `/etc/default/grub` | `grub2-mkconfig` 또는 `update-grub` |
+<!-- /more -->
 
-## 런레벨과 systemd target
+## 4. 런레벨과 target
 
 옛 System V 방식의 **런레벨**은 시스템의 동작 모드를 숫자로 나타냈다.
 
@@ -188,6 +209,19 @@ Created symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/m
 
 - 출력이 말해 주듯 `set-default`가 하는 일은 **심볼릭 링크 하나를 바꿔 다는 것**이 전부다.
 
+```demo
+w2d4-level-linux-master-2
+```
+
+```check
+q: 런레벨 6은?
+- 종료
++ 재시작
+- GUI
+why: 0은 종료, 6은 재시작입니다.
+```
+
+<!-- more -->
 ### 지금 모드 확인하고 바꾸기
 
 | 하려는 일 | init 방식 | systemd 방식 |
@@ -217,8 +251,9 @@ N 5
 | `poweroff`, `halt` | 종료 |
 | `reboot` | 재시작 |
 | `init 0` / `init 6` | 런레벨을 바꾸는 방식으로 종료 / 재시작 |
+<!-- /more -->
 
-## 자주 틀리는 지점
+## 5. 자주 틀리는 지점
 
 1. **"커널이 부트로더를 불러온다"** → 반대다. 부트로더가 커널을 메모리에 올린다.
 2. **"POST는 커널이 수행한다"** → 펌웨어(BIOS/UEFI)가 한다. 커널은 아직 올라오지도 않았다.
@@ -234,9 +269,18 @@ systemctl set-default multi-user.target   # 텍스트 모드로 부팅하게 변
 systemctl isolate graphical.target        # 지금 즉시 GUI 모드로 전환
 ```
 
+## 6. 정리와 용어
+
+- 부팅 순서는 **펌웨어(BIOS/UEFI) → 부트로더 → 커널 → initramfs → init(systemd) → 로그인**이다.
+- **BIOS는 MBR**을, **UEFI는 GPT와 ESP**를 짝으로 쓴다.
+- 리눅스의 표준 부트로더는 **GRUB2**이며, 그 이전에는 **LILO**를 썼다.
+- GRUB2에서 사람이 고치는 파일은 **`/etc/default/grub`** 이고, `grub.cfg`는 **직접 편집하지 않는다.**
+- 옛 **런레벨**은 systemd에서 **target**으로 바뀌었다. `3`=텍스트, `5`=GUI에 해당한다.
+
 > 내일은 이번 주에 다룬 설치·파티션·파일 시스템·부팅을 한 장으로 묶는다.
 
-## 📖 용어
+<!-- more -->
+### 용어
 
 - **POST** : 전원을 켰을 때 펌웨어가 수행하는 하드웨어 자체 점검.
 - **BIOS** : 전통적인 펌웨어. MBR 파티션과 짝을 이룬다.
@@ -247,6 +291,7 @@ systemctl isolate graphical.target        # 지금 즉시 GUI 모드로 전환
 - **PID 1** : 커널이 띄우는 첫 프로세스. init 또는 systemd가 여기 해당한다.
 - **런레벨(Runlevel)** : 시스템의 동작 모드를 나타내는 숫자. 0=종료, 3=텍스트, 5=GUI, 6=재시작.
 - **target** : systemd에서 런레벨을 대체하는 개념.
+<!-- /more -->
 
 ## 📝 연습 문제
 
