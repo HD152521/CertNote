@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - CoreDNS와 클러스터 DNS
 
-## 📌 핵심 정리
+오늘은 CoreDNS가 이름을 어떻게 풀어 주는지, 그리고 해석이 안 될 때 확인할 순서를 본다.
 
-- **CoreDNS**는 `kube-system`의 Deployment로 돌고, **`kube-dns`** 라는 Service 뒤에 있다.
-- Service는 `service.namespace.svc.cluster.local`로 해석된다. 같은 네임스페이스라면 짧은 이름으로 충분하다.
-- CoreDNS 동작은 `coredns` ConfigMap의 **Corefile**이 정한다.
-- 이름 해석이 안 되면 Pod의 `/etc/resolv.conf` → CoreDNS Pod → `kube-dns` Service와 EndpointSlice → Corefile과 네트워크 정책 순으로 본다.
-
-## 구성 요소
+## 1. 구성 요소
 
 | 객체 | 이름 | 역할 |
 |---|---|---|
@@ -23,7 +19,7 @@ kubectl get pods -n kube-system -l k8s-app=kube-dns -o wide
 
 kubelet이 `clusterDNS`·`clusterDomain` 설정으로 각 Pod에 DNS 서버를 알려 준다. kubeadm 노드에서는 `/var/lib/kubelet/config.yaml`에 있다.
 
-## 레코드 형식
+## 2. 레코드 형식
 
 | 대상 | 이름 | 해석 결과 |
 |---|---|---|
@@ -35,6 +31,7 @@ kubelet이 `clusterDNS`·`clusterDomain` 설정으로 각 Pod에 DNS 서버를 �
 
 마지막 형식은 `subdomain`과 이름이 같은 headless Service가 필요하다. StatefulSet이 이를 이용해 `db-0.db.prod.svc.cluster.local`을 만든다.
 
+<!-- more -->
 ```yaml
 apiVersion: v1
 kind: Service
@@ -48,8 +45,9 @@ spec:
   - name: pg
     port: 5432
 ```
+<!-- /more -->
 
-## search 도메인과 ndots
+## 3. search 도메인과 ndots
 
 Pod의 리졸버 파일은 보통 이렇게 생겼다.
 
@@ -63,7 +61,19 @@ options ndots:5
 - 다른 네임스페이스에서는 `web.prod`나 전체 이름을 쓴다.
 - 점이 5개 미만인 이름은 search 목록을 먼저 거친다. 그래서 외부 이름은 성공하기 전에 실패 조회가 여러 번 생길 수 있다. 끝에 점을 찍으면(`example.com.`) search를 건너뛴다.
 
-## dnsPolicy
+```demo
+dns-names-cka
+```
+
+```check
+q: default의 Pod에서 prod의 web을 부르는 이름은?
+- web
++ web.prod
+- prod.web
+why: 순서는 service.namespace입니다.
+```
+
+## 4. dnsPolicy
 
 | 값 | 동작 |
 |---|---|
@@ -72,6 +82,9 @@ options ndots:5
 | `ClusterFirstWithHostNet` | `hostNetwork` Pod에서 클러스터 DNS 사용 |
 | `None` | `dnsConfig`에 준 값만 사용 |
 
+이름과 달리 `Default`는 기본값이 아니다.
+
+<!-- more -->
 ```yaml
 spec:
   dnsPolicy: None
@@ -82,10 +95,9 @@ spec:
     - name: ndots
       value: "2"
 ```
+<!-- /more -->
 
-이름과 달리 `Default`는 기본값이 아니다.
-
-## Corefile
+## 5. Corefile
 
 ```text
 .:53 {
@@ -117,8 +129,7 @@ spec:
 | `loop` | 전달 루프를 감지하면 중단 |
 | `errors`, `health`, `ready` | 로그와 상태 검사 |
 
-### stub domain 추가
-
+<!-- more -->
 특정 접미사를 지정 서버로 보내려면 블록을 하나 더 추가한다.
 
 ```text
@@ -135,8 +146,9 @@ kubectl rollout restart deployment coredns -n kube-system   # 선택. reload로�
 ```
 
 ConfigMap을 먼저 백업한다. 자동 reload는 최대 2분가량 걸릴 수 있다.
+<!-- /more -->
 
-## DNS 문제 해결
+## 6. DNS 문제 해결
 
 ```bash
 kubectl run dnstest --image=busybox:1.28 --restart=Never -- sleep 3600
@@ -155,9 +167,30 @@ kubectl get endpointslices -n kube-system -l kubernetes.io/service-name=kube-dns
 | 클러스터 이름은 되고 외부 이름은 실패 | `forward`의 상위 서버에 도달 불가 |
 | 짧은 이름은 실패, 전체 이름은 성공 | 호출자가 다른 네임스페이스에 있음 |
 
-![Pod의 resolv.conf, CoreDNS Pod, kube-dns Service, Corefile과 네트워크 정책 순으로 확인한다.](/diagrams/cka-w4-dns-debug-order.svg)
+```demo
+dns-debug-cka
+```
 
-## kubelet과 Service IP의 일치
+```check
+q: 특정 네임스페이스만 DNS가 타임아웃되면?
++ egress 정책이 53을 막았다
+- CoreDNS가 삭제됐다
+- etcd가 멈췄다
+why: 그 네임스페이스의 정책을 먼저 의심합니다.
+```
+
+<!-- more -->
+- CoreDNS는 평범한 Deployment라 `kubectl scale`과 리소스 설정이 그대로 적용된다.
+- replica를 최소 2개, 서로 다른 노드에 두어 노드 하나가 죽어도 이름 해석이 끊기지 않게 한다.
+- Service가 많은 클러스터에서는 `OOMKilled` 재시작을 확인하고, 있으면 메모리 limit을 올린다.
+
+```bash
+kubectl get pods -n kube-system -l k8s-app=kube-dns -o wide
+kubectl describe deploy coredns -n kube-system
+```
+<!-- /more -->
+
+## 7. kubelet과 Service IP의 일치
 
 Pod `resolv.conf`의 주소는 kubelet이 넣으므로 `kube-dns` Service의 ClusterIP와 같아야 한다. CoreDNS는 정상인데 새 Pod마다 해석에 실패하면 둘을 비교한다.
 
@@ -168,19 +201,14 @@ grep -A2 clusterDNS /var/lib/kubelet/config.yaml
 
 노드의 kubelet 설정을 고친 뒤에는 `systemctl restart kubelet`으로 재시작하고 영향받은 Pod를 다시 만든다. 기존 Pod는 처음 받은 리졸버 파일을 계속 쓴다.
 
-## CoreDNS 확장
+## 정리와 직접 해보기
 
-- CoreDNS는 평범한 Deployment라 `kubectl scale`과 리소스 설정이 그대로 적용된다.
-- replica를 최소 2개, 서로 다른 노드에 두어 노드 하나가 죽어도 이름 해석이 끊기지 않게 한다.
-- Service가 많은 클러스터에서는 `OOMKilled` 재시작을 확인하고, 있으면 메모리 limit을 올린다.
+- **CoreDNS**는 `kube-system`의 Deployment로 돌고, **`kube-dns`** 라는 Service 뒤에 있다.
+- Service는 `service.namespace.svc.cluster.local`로 해석된다. 같은 네임스페이스라면 짧은 이름으로 충분하다.
+- CoreDNS 동작은 `coredns` ConfigMap의 **Corefile**이 정한다.
+- 이름 해석이 안 되면 Pod의 `/etc/resolv.conf` → CoreDNS Pod → `kube-dns` Service와 EndpointSlice → Corefile과 네트워크 정책 순으로 본다.
 
-```bash
-kubectl get pods -n kube-system -l k8s-app=kube-dns -o wide
-kubectl describe deploy coredns -n kube-system
-```
-
-## 실습 과제
-
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "DNS for Services and Pods", "Debugging DNS Resolution", "Customizing DNS Service".
 
 ### 과제 1: Service와 Pod 조회 기록
@@ -228,8 +256,6 @@ kubectl exec dnstest -- nslookup kubernetes.default
 
 클러스터 DNS 서버만 쓰고 `prod.svc.cluster.local`을 검색하며 `ndots`가 2인 Pod `custom-dns`를 만들어라. `kubectl run custom-dns --image=busybox:1.28 --dry-run=client -o yaml -- sleep 3600`에서 시작해, 위의 `dnsPolicy`·`dnsConfig` 블록을 자기 `kube-dns` ClusterIP로 채워 넣고 적용한 뒤 `kubectl exec custom-dns -- cat /etc/resolv.conf`로 확인한다.
 
-## 📖 용어
-
 - **CoreDNS** : 클러스터 안의 질의에 답하는 DNS 서버.
 - **Corefile** : CoreDNS의 설정 파일.
 - **search 도메인** : 짧은 이름에 자동으로 붙는 접미사.
@@ -237,6 +263,7 @@ kubectl exec dnstest -- nslookup kubernetes.default
 - **SRV 레코드** : 대상과 함께 포트를 담는 DNS 레코드.
 - **stub domain** : 전용 DNS 서버로 전달하는 접미사.
 - **headless Service** : DNS 이름이 Pod IP를 반환하는 Service.
+<!-- /more -->
 
 ## 📝 연습 문제
 

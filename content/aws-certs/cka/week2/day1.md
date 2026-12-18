@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Helm과 Kustomize로 클러스터 컴포넌트 설치하기
 
-## 📌 핵심 정리
+오늘은 Helm으로 차트를 설치·롤백하고, Kustomize로 내 YAML을 환경별로 바꾸는 법을 본다.
 
-- **Helm**은 값을 바꿀 수 있는 **차트**를 이름 있는 **릴리스**로 설치하고, 리비전 이력으로 롤백한다.
-- **Kustomize**는 템플릿 없이 순수 YAML 위에 **오버레이**를 덧입히며 kubectl에 내장돼 있다(`-k`).
-- 값을 덮어쓰기 전에 `helm show values`로 차트 설정을 읽고, `-f`나 `--set`으로 바꾼다.
-- 적용 전에 미리 본다: `helm template`, `kubectl kustomize`, `kubectl diff -k`.
-- 시험에서 `helm.sh/docs`와 `kubernetes.io/docs`를 열 수 있다.
-
-## Helm
-
-### 용어 정리
+## 1. Helm 용어
 
 | 용어 | 뜻 |
 |---|---|
@@ -19,7 +12,9 @@
 | 릴리스 | 네임스페이스에 설치한 차트 하나 |
 | 리비전 | 릴리스의 버전 번호. 업그레이드·롤백마다 증가 |
 
-### 명령
+![Helm 릴리스 흐름과 Kustomize 오버레이 흐름을 비교한 그림](/diagrams/cka-w2-helm-kustomize.svg)
+
+## 2. Helm 명령과 값
 
 ```bash
 helm repo add podinfo https://stefanprodan.github.io/podinfo
@@ -44,19 +39,74 @@ helm uninstall web -n web
 - 새 값을 주면서 업그레이드할 때 `--reuse-values`를 쓰지 않으면 기존 덮어쓰기 값을 다시 넘긴다.
 - `--version`은 앱 버전이 아니라 **차트** 버전이다.
 
-### 설치 없이 매니페스트 만들기
-
 ```bash
 helm template web podinfo/podinfo -n web -f values.yaml > web.yaml
 ```
 
 `helm template`은 로컬에서 렌더링하며 서버 검증을 하지 않는다. "CRD는 설치하지 마라" 같은 작업은 차트 값의 CRD 스위치를 확인하거나 `helm install --skip-crds`를 쓴다.
 
+```demo
+helm-values-cka
+```
+
+```check
+q: 같은 키를 -f 파일과 --set에 다르게 주면?
+- 파일 값
++ --set 값
+- 오류
+why: --set의 우선순위가 가장 높습니다.
+```
+
+<!-- more -->
 실패한 변경을 자동으로 되돌리려면 Helm 4는 `--rollback-on-failure`(Helm 3의 `--atomic`)를 쓴다. 시험 호스트에서는 `helm version`부터 확인한다.
 
-## Kustomize
+```text
+mychart/
+  Chart.yaml        # 이름, 차트 버전, appVersion
+  values.yaml       # 기본값
+  templates/        # 템플릿 식이 들어간 매니페스트
+  crds/             # 템플릿보다 먼저 설치되는 CRD
+```
 
-### 디렉터리 구조
+| 출처 | 우선순위 |
+|---|---|
+| 차트 `values.yaml` | 가장 낮음 |
+| `-f first.yaml` | 차트 기본값을 덮어씀 |
+| `-f second.yaml` | 첫 파일을 덮어씀 |
+| `--set key=value` | 가장 높음 |
+
+중첩 키는 점으로 쓴다. 예: `--set resources.limits.cpu=200m`.
+
+```bash
+helm get values web -n web -o yaml > current-values.yaml
+```
+<!-- /more -->
+
+## 3. 실패한 릴리스 확인
+
+```bash
+helm list -n web                    # STATUS 열 확인(failed, pending)
+helm status web -n web
+helm history web -n web
+kubectl -n web get events --sort-by=.metadata.creationTimestamp
+helm upgrade web podinfo/podinfo -n web --dry-run=client
+```
+
+"release not found"는 대개 네임스페이스가 틀린 것이다. `helm list -A`로 확인한다.
+
+```demo
+helm-release-cka
+```
+
+```check
+q: "release not found"가 나오면 먼저?
++ helm list -A로 네임스페이스 확인
+- 저장소 삭제
+- kubelet 재시작
+why: 대개 네임스페이스가 틀린 것입니다.
+```
+
+## 4. Kustomize 구조
 
 ```text
 app/
@@ -107,74 +157,11 @@ patches:
         value: production
 ```
 
-### 알아둘 필드
-
-| 필드 | 효과 |
-|---|---|
-| `resources` | 포함할 파일·디렉터리 |
-| `namespace`, `namePrefix`, `nameSuffix` | 전체 이름 변경·네임스페이스 지정 |
-| `labels`의 `pairs` | 레이블 추가. `includeSelectors: true`일 때만 셀렉터에도 적용 |
-| `images` | 이미지 이름·태그·다이제스트 변경 |
-| `replicas` | 리소스 이름으로 복제본 수 변경 |
-| `patches` | 전략적 병합 또는 JSON 6902 패치 |
-| `configMapGenerator`, `secretGenerator` | 내용 해시 접미사가 붙은 객체 생성 |
-
-해시 접미사 덕분에 내용이 바뀐 ConfigMap은 새 객체가 되고, 이를 참조하는 Deployment가 롤아웃된다. `generatorOptions.disableNameSuffixHash: true`로 끌 수 있다.
-
-```bash
-kubectl kustomize overlays/prod
-kubectl diff -k overlays/prod
-kubectl apply -k overlays/prod
-kubectl delete -k overlays/prod
+```demo
+kustomize-overlay-cka
 ```
 
-### 무엇을 고를까
-
-| 필요 | 도구 |
-|---|---|
-| 옵션이 많은 외부 소프트웨어 설치 | Helm |
-| 내 YAML을 환경별로 조정 | Kustomize |
-| 릴리스 이력과 롤백 | Helm |
-
-![Helm 릴리스 흐름과 Kustomize 오버레이 흐름을 비교한 그림](/diagrams/cka-w2-helm-kustomize.svg)
-
-## 릴리스와 패치 트러블슈팅
-
-### 차트 구조
-
-```text
-mychart/
-  Chart.yaml        # 이름, 차트 버전, appVersion
-  values.yaml       # 기본값
-  templates/        # 템플릿 식이 들어간 매니페스트
-  crds/             # 템플릿보다 먼저 설치되는 CRD
-```
-
-### 값의 우선순위
-
-| 출처 | 우선순위 |
-|---|---|
-| 차트 `values.yaml` | 가장 낮음 |
-| `-f first.yaml` | 차트 기본값을 덮어씀 |
-| `-f second.yaml` | 첫 파일을 덮어씀 |
-| `--set key=value` | 가장 높음 |
-
-중첩 키는 점으로 쓴다. 예: `--set resources.limits.cpu=200m`.
-
-### 실패한 릴리스
-
-```bash
-helm list -n web                    # STATUS 열 확인(failed, pending)
-helm status web -n web
-helm history web -n web
-kubectl -n web get events --sort-by=.metadata.creationTimestamp
-helm upgrade web podinfo/podinfo -n web --dry-run=client
-```
-
-"release not found"는 대개 네임스페이스가 틀린 것이다. `helm list -A`로 확인한다.
-
-### 전략적 병합 패치
-
+<!-- more -->
 JSON 6902 연산 외에 부분 매니페스트도 패치가 된다. Kustomize는 컨테이너를 이름으로 병합한다.
 
 ```yaml
@@ -199,8 +186,36 @@ patches:
 ```
 
 패치는 **base**의 이름을 가리키고, `namePrefix`는 결과에 적용된다.
+<!-- /more -->
 
-## 시험 출제 유형
+## 5. 알아둘 필드
+
+| 필드 | 효과 |
+|---|---|
+| `resources` | 포함할 파일·디렉터리 |
+| `namespace`, `namePrefix`, `nameSuffix` | 전체 이름 변경·네임스페이스 지정 |
+| `labels`의 `pairs` | 레이블 추가. `includeSelectors: true`일 때만 셀렉터에도 적용 |
+| `images` | 이미지 이름·태그·다이제스트 변경 |
+| `replicas` | 리소스 이름으로 복제본 수 변경 |
+| `patches` | 전략적 병합 또는 JSON 6902 패치 |
+| `configMapGenerator`, `secretGenerator` | 내용 해시 접미사가 붙은 객체 생성 |
+
+해시 접미사 덕분에 내용이 바뀐 ConfigMap은 새 객체가 되고, 이를 참조하는 Deployment가 롤아웃된다. `generatorOptions.disableNameSuffixHash: true`로 끌 수 있다.
+
+```bash
+kubectl kustomize overlays/prod
+kubectl diff -k overlays/prod
+kubectl apply -k overlays/prod
+kubectl delete -k overlays/prod
+```
+
+## 6. 무엇을 고를까
+
+| 필요 | 도구 |
+|---|---|
+| 옵션이 많은 외부 소프트웨어 설치 | Helm |
+| 내 YAML을 환경별로 조정 | Kustomize |
+| 릴리스 이력과 롤백 | Helm |
 
 | 문제 표현 | 접근 |
 |---|---|
@@ -212,12 +227,15 @@ patches:
 
 문제의 네임스페이스를 항상 확인한다. 다른 네임스페이스에 설치하면 채점에서 찾지 못한다.
 
-```bash
-helm get values web -n web -o yaml > current-values.yaml
+```check
+q: 템플릿 없이 내 YAML을 환경별로 조정하려면?
+- Helm
++ Kustomize
+- kubeadm
+why: Kustomize는 순수 YAML에 오버레이를 덧입힙니다.
 ```
 
-## 문서에서 찾는 법
-
+<!-- more -->
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
 | 필요 | 검색어·페이지 |
@@ -229,9 +247,17 @@ helm get values web -n web -o yaml > current-values.yaml
 | Deployment 패치 | kustomize patches |
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
+<!-- /more -->
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- **Helm**은 값을 바꿀 수 있는 **차트**를 이름 있는 **릴리스**로 설치하고, 리비전 이력으로 롤백한다.
+- **Kustomize**는 템플릿 없이 순수 YAML 위에 **오버레이**를 덧입히며 kubectl에 내장돼 있다(`-k`).
+- 값을 덮어쓰기 전에 `helm show values`로 차트 설정을 읽고, `-f`나 `--set`으로 바꾼다.
+- 적용 전에 미리 본다: `helm template`, `kubectl kustomize`, `kubectl diff -k`.
+- 시험에서 `helm.sh/docs`와 `kubernetes.io/docs`를 열 수 있다.
+
+<!-- more -->
 참고 문서: `helm.sh/docs`(Using Helm), "Declarative Management of Kubernetes Objects Using Kustomize".
 
 ### 과제 1: 값을 덮어써서 차트 설치
@@ -278,14 +304,13 @@ kubectl apply -k app/overlays/prod
 kubectl -n prod get deploy prod-web -o jsonpath='{.spec.template.spec.containers[0].image}'
 ```
 
-## 📖 용어
-
 - **차트** : Kubernetes 템플릿 묶음 패키지.
 - **릴리스** : 차트를 설치해 실행 중인 단위.
 - **values** : 차트 템플릿을 채우는 설정값.
 - **base** : 오버레이의 바탕이 되는 공통 YAML.
 - **overlay** : 환경별로 base를 바꾸는 디렉터리.
 - **patch** : 기존 객체 정의에 적용하는 부분 변경.
+<!-- /more -->
 
 ## 📝 연습 문제
 

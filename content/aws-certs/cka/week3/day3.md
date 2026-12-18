@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 볼륨, 액세스 모드, 회수 정책
 
-## 📌 핵심 정리
+오늘은 볼륨의 수명, PV의 액세스 모드와 회수 정책, 마운트 문제 해결을 본다.
 
-- 컨테이너 자체 파일시스템은 컨테이너가 교체되면 사라진다. **볼륨**은 컨테이너보다 오래 살고, Pod보다 오래 사는지는 종류에 따라 다르다.
-- `emptyDir`은 Pod 수명, `hostPath`는 한 노드에 묶인다. **PersistentVolume(PV)** 은 Pod와 무관하게 존재한다.
-- 액세스 모드는 `ReadWriteOnce`, `ReadOnlyMany`, `ReadWriteMany`, `ReadWriteOncePod`다. `ReadWriteOnce`는 Pod 하나가 아니라 **노드** 하나다.
-- 회수 정책 `Retain`은 클레임을 지워도 데이터를 남기고, `Delete`는 볼륨과 실제 저장소를 지운다.
-
-## 볼륨 기본
+## 1. 볼륨 기본
 
 볼륨은 `spec.volumes`에 한 번 선언하고 컨테이너마다 `volumeMounts`로 마운트한다. 둘은 `name`으로 연결된다.
 
@@ -36,7 +32,7 @@ spec:
     emptyDir: {}
 ```
 
-## 자주 쓰는 볼륨 종류
+## 2. 자주 쓰는 볼륨 종류
 
 | 종류 | 수명 | 주 용도 |
 |---|---|---|
@@ -47,6 +43,19 @@ spec:
 | `projected` | 원본들 | 위 여러 개를 한 디렉터리로 합치기 |
 | `persistentVolumeClaim` | 클레임과 볼륨 | Pod가 사라져도 남아야 하는 데이터 |
 
+```demo
+volume-life-cka
+```
+
+```check
+q: emptyDir은 언제 삭제되나?
+- 컨테이너 재시작 때
++ Pod가 노드에서 제거될 때
+- PVC 삭제 때
+why: 수명은 Pod와 같습니다.
+```
+
+<!-- more -->
 기억할 점:
 
 - `emptyDir`은 컨테이너가 재시작해도 남지만, Pod가 노드에서 제거되면 삭제된다.
@@ -54,8 +63,9 @@ spec:
 - `hostPath`의 `type`에는 `Directory`, `DirectoryOrCreate`, `File`, `Socket` 등이 있다. 노드 파일시스템을 노출하므로 보안 위험이 있고, 다른 노드로 옮겨간 Pod를 데이터가 따라가지 않는다.
 - ConfigMap·Secret 볼륨의 파일은 객체가 바뀌면 시간차를 두고 갱신된다. `subPath`로 마운트한 파일은 **갱신되지 않는다.**
 - 디렉터리에 볼륨을 마운트하면 이미지에 있던 내용이 가려진다. 파일 하나만 넣으려면 `subPath`를 쓴다.
+<!-- /more -->
 
-## PersistentVolume
+## 3. PV와 PVC
 
 PV는 저장소 한 덩어리를 나타내는 클러스터 범위 객체이고, PersistentVolumeClaim(PVC)은 네임스페이스에 속한 요청서다. 실제 저장소는 대부분 **CSI 드라이버**가 제공한다.
 
@@ -76,7 +86,7 @@ spec:
 
 `kubectl create pv`는 없다. 문서 "Configure a Pod to Use a PersistentVolume for Storage"의 예제를 복사해 고친다.
 
-### 액세스 모드
+## 4. 액세스 모드
 
 | 모드 | 약자 | 의미 |
 |---|---|---|
@@ -88,11 +98,19 @@ spec:
 - 액세스 모드는 바인딩·연결 조건이지 파일 권한이 아니다.
 - 지원 범위는 드라이버에 달렸다. 블록 스토리지는 보통 RWO, 공유 파일시스템은 보통 RWX를 제공한다.
 
-### volumeMode
+```check
+q: ReadWriteOnce의 "Once"는 무엇 하나인가?
+- Pod
++ 노드
+- 컨테이너
+why: Pod 하나만은 ReadWriteOncePod입니다.
+```
 
+<!-- more -->
 `Filesystem`(기본)은 디렉터리로 마운트한다. `Block`은 원시 장치를 넘기며 `volumeMounts` 대신 `volumeDevices`로 선언한다.
+<!-- /more -->
 
-## 수명 주기와 회수
+## 5. 수명 주기와 회수
 
 ```text
 Available -> Bound -> Released -> (삭제되거나 관리자가 정리)
@@ -107,7 +125,11 @@ Available -> Bound -> Released -> (삭제되거나 관리자가 정리)
 - 손으로 만든 PV의 기본값은 `Retain`이다. 동적 프로비저닝된 PV는 StorageClass의 정책을 따르며 그 기본값은 `Delete`다.
 - `Released` PV는 `spec.claimRef`에 옛 클레임이 남아 새 클레임이 바인딩할 수 없다. 데이터를 처리한 뒤 참조를 지운다.
 
-![Retain은 PV를 Released로 남기고 Delete는 PV와 저장소를 지운다.](/diagrams/cka-w3-reclaim-policy.svg)
+```demo
+reclaim-cka
+```
+
+## 6. 보호와 바꾸기
 
 ```bash
 kubectl patch pv pv-log -p '{"spec":{"claimRef":null}}'
@@ -119,12 +141,10 @@ kubectl patch pv pv-log -p '{"spec":{"claimRef":null}}'
 kubectl patch pv pv-log -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
 ```
 
-## 조기 삭제 보호
-
 - Pod가 쓰고 있는 PVC는 즉시 지워지지 않는다. 사용하는 Pod가 없어질 때까지 `Terminating`이다.
 - 클레임에 바인딩된 PV도 마찬가지로 보류된다. 클러스터가 멈춘 것이 아니라 finalizer가 제 일을 하는 것이다.
 
-## 마운트 문제 해결
+## 7. 마운트 문제 해결
 
 1. `kubectl describe pod`로 이벤트를 읽는다(`FailedMount`, `FailedAttachVolume`).
 2. `kubectl get pvc -n <namespace>`로 `Bound`인지 본다.
@@ -132,8 +152,7 @@ kubectl patch pv pv-log -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
 4. `hostPath`는 Pod가 배치된 노드에서 경로와 `type`을 확인한다.
 5. CSI는 드라이버 Pod가 실행 중인지, `kubectl get volumeattachments`를 확인한다.
 
-## 설정을 볼륨으로 주입하기
-
+<!-- more -->
 `projected` 볼륨은 여러 원본을 한 디렉터리로 합치며, `items`로 특정 키와 파일 이름을 고른다.
 
 ```yaml
@@ -159,8 +178,6 @@ volumes:
 - `defaultMode`는 projected 파일의 권한을 정한다. 예를 들어 키 파일은 `0400`.
 - API의 Secret 데이터는 base64 인코딩일 뿐이다. RBAC으로 접근을 제한한다.
 
-### 볼륨 빠르게 확인하기
-
 ```bash
 kubectl explain pod.spec.volumes
 kubectl get pod web -o jsonpath='{.spec.volumes}'
@@ -169,9 +186,16 @@ kubectl exec web -- mount | grep /data
 ```
 
 마지막 명령은 실제로 무엇이 마운트됐는지 보여 주므로 `mountPath` 실수를 대부분 가려낸다.
+<!-- /more -->
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- 컨테이너 자체 파일시스템은 컨테이너가 교체되면 사라진다. **볼륨**은 컨테이너보다 오래 살고, Pod보다 오래 사는지는 종류에 따라 다르다.
+- `emptyDir`은 Pod 수명, `hostPath`는 한 노드에 묶인다. **PersistentVolume(PV)** 은 Pod와 무관하게 존재한다.
+- 액세스 모드는 `ReadWriteOnce`, `ReadOnlyMany`, `ReadWriteMany`, `ReadWriteOncePod`다. `ReadWriteOnce`는 Pod 하나가 아니라 **노드** 하나다.
+- 회수 정책 `Retain`은 클레임을 지워도 데이터를 남기고, `Delete`는 볼륨과 실제 저장소를 지운다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Volumes", "Persistent Volumes", "Configure a Pod to Use a PersistentVolume for Storage".
 
 ### 과제 1: 컨테이너 간 데이터 공유
@@ -219,8 +243,6 @@ kubectl get pv pv-data
 
 상태가 `Available`로 돌아와야 한다. 옛 파일은 디스크에 그대로 남아 있다.
 
-## 📖 용어
-
 - **볼륨** : Pod의 컨테이너가 쓸 수 있도록 제공되는 디렉터리.
 - **emptyDir** : 빈 상태로 시작해 Pod와 수명을 같이하는 볼륨.
 - **hostPath** : 노드의 경로를 마운트하는 볼륨.
@@ -229,6 +251,7 @@ kubectl get pv pv-data
 - **회수 정책** : 클레임이 삭제된 뒤 PV를 어떻게 할지.
 - **CSI** : 저장소 업체가 드라이버를 쿠버네티스에 꽂을 수 있게 하는 표준 인터페이스.
 - **finalizer** : 조건이 충족될 때까지 삭제를 미루는 표시.
+<!-- /more -->
 
 ## 📝 연습 문제
 

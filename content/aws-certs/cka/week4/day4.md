@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - Ingress와 Gateway API
 
-## 📌 핵심 정리
+오늘은 클러스터 밖의 HTTP 요청을 안으로 들이는 Ingress와 Gateway API를 본다.
 
-- **Ingress**는 호스트와 경로에 따라 HTTP·HTTPS를 Service로 라우팅한다. **인그레스 컨트롤러**가 없으면 아무 일도 하지 않는다.
-- Ingress API는 안정 버전이지만 **동결(frozen)** 상태이며, 프로젝트는 새 작업에 **Gateway API**를 권장한다.
-- Gateway API는 역할을 나눈다. **GatewayClass**(구현), **Gateway**(리스너), **HTTPRoute**(라우팅 규칙).
-- Gateway API 객체는 커스텀 리소스다. CRD와 컨트롤러를 설치해야 동작한다.
-
-## Ingress
+## 1. Ingress
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -39,8 +35,6 @@ spec:
               number: 80
 ```
 
-![Ingress 컨트롤러가 TLS를 종료하고 /api와 / 경로를 각 Service의 Pod로 보내는 구조](/diagrams/cka-w4-ingress-routing.svg)
-
 | pathType | 매칭 |
 |---|---|
 | `Exact` | URL 경로가 정확히 일치(대소문자 구분) |
@@ -52,6 +46,19 @@ spec:
 - 백엔드 Service와 TLS Secret은 Ingress와 **같은 네임스페이스**에 있어야 한다.
 - 애노테이션은 컨트롤러마다 다르다. 널리 쓰이던 커뮤니티 `ingress-nginx` 컨트롤러는 2026년 3월에 은퇴했으므로 새 클러스터에는 고르지 않는다.
 
+```demo
+ingress-route-cka
+```
+
+```check
+q: 인그레스 컨트롤러 없이 Ingress만 만들면?
++ 아무 일도 하지 않는다
+- kube-proxy가 처리한다
+- CoreDNS가 처리한다
+why: 규칙을 구현하는 것이 컨트롤러입니다.
+```
+
+<!-- more -->
 ```bash
 kubectl get ingressclass
 kubectl create ingress shop --class=example --rule="shop.example.com/api*=api:80" --rule="shop.example.com/*=web:80"
@@ -59,8 +66,9 @@ kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
 ```
 
 `--rule`에서 끝의 `*`는 `pathType: Prefix`를 만들고, 없으면 `Exact`다. TLS는 규칙에 `,tls=shop-tls`를 덧붙인다.
+<!-- /more -->
 
-## Gateway API
+## 2. Gateway API의 세 객체
 
 | 객체 | 담당 | 기술하는 것 |
 |---|---|---|
@@ -68,6 +76,19 @@ kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
 | `Gateway` | 클러스터 운영자 | 리스너: 포트·프로토콜·TLS·연결 허용 범위 |
 | `HTTPRoute` | 애플리케이션 개발자 | 호스트·매칭·필터·백엔드 |
 
+```demo
+gateway-roles-cka
+```
+
+```check
+q: 리스너의 포트와 TLS를 정하는 객체는?
+- GatewayClass
++ Gateway
+- HTTPRoute
+why: Gateway가 트래픽 진입점입니다.
+```
+
+<!-- more -->
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -117,22 +138,14 @@ spec:
       port: 80
       weight: 10
 ```
+<!-- /more -->
+
+## 3. 라우팅 규칙과 상태
 
 - `allowedRoutes.namespaces.from`은 `Same`(기본), `All`, `Selector` 중 하나다.
 - `weight`로 트래픽을 나눈다. 카나리를 표현하는 방법이다.
 - 다른 네임스페이스의 Service를 참조하는 라우트는 Service 쪽 네임스페이스에 `ReferenceGrant`가 필요하다.
 - `RequestRedirect`, `RequestHeaderModifier` 같은 필터가 Ingress에서 애노테이션에 맡기던 일을 담당한다.
-
-![Gateway API 요청 경로: Gateway, HTTPRoute, Service, Pod](/diagrams/cka-w4-gateway-path.svg)
-
-### 상태 확인
-
-```bash
-kubectl get gatewayclass
-kubectl get gateway -A
-kubectl describe gateway web-gw -n infra
-kubectl describe httproute shop -n app
-```
 
 | 조건 | 대상 | False일 때 |
 |---|---|---|
@@ -140,25 +153,13 @@ kubectl describe httproute shop -n app
 | `Programmed` | Gateway | 설정이 아직 데이터 플레인에 반영되지 않음 |
 | `ResolvedRefs` | 라우트 | 백엔드나 인증서 참조를 해석하지 못함 |
 
-## Ingress와 Gateway 대응
-
-| Ingress | Gateway API |
-|---|---|
-| `ingressClassName` | `gatewayClassName` |
-| `tls` 절 | 리스너의 `tls.certificateRefs` |
-| `rules[].host` | `hostnames`와 리스너 `hostname` |
-| `paths[].pathType: Prefix` | `matches[].path.type: PathPrefix` |
-| `backend.service` | `backendRefs` |
-
-## 문제 해결
-
-1. 컨트롤러가 실행 중이고 클래스 이름이 일치하는가?
-2. 객체에 주소와 정상 조건이 있는가?
-3. 백엔드 Service에 준비된 엔드포인트가 있는가?
-4. 테스트가 올바른 `Host` 헤더를 보내는가? `curl -H "Host: shop.example.com" http://<address>/api`
-5. 404는 대개 일치하는 규칙 없음, 503은 대개 준비된 백엔드 없음이다.
-
-## 라우트의 필터
+<!-- more -->
+```bash
+kubectl get gatewayclass
+kubectl get gateway -A
+kubectl describe gateway web-gw -n infra
+kubectl describe httproute shop -n app
+```
 
 ```yaml
 rules:
@@ -188,18 +189,55 @@ rules:
 
 - 리디렉트 규칙은 gateway가 직접 응답하므로 `backendRefs`가 필요 없다.
 - 헤더·쿼리 파라미터·메서드 조건은 경로 조건 옆에 쓴다. 한 `matches` 항목 안의 조건은 AND, 항목끼리는 OR다.
+<!-- /more -->
 
-### TLS Secret 만들기
+## 4. Ingress와의 대응
 
+| Ingress | Gateway API |
+|---|---|
+| `ingressClassName` | `gatewayClassName` |
+| `tls` 절 | 리스너의 `tls.certificateRefs` |
+| `rules[].host` | `hostnames`와 리스너 `hostname` |
+| `paths[].pathType: Prefix` | `matches[].path.type: PathPrefix` |
+| `backend.service` | `backendRefs` |
+
+<!-- more -->
 ```bash
 openssl req -x509 -nodes -newkey rsa:2048 -days 30 -keyout tls.key -out tls.crt -subj "/CN=shop.example.com"
 kubectl create secret tls shop-tls -n infra --cert=tls.crt --key=tls.key
 ```
 
 Secret은 Gateway의 네임스페이스에 둔다. 다른 네임스페이스의 Secret을 쓰려면 그곳에 `ReferenceGrant`가 있어야 하며, 없으면 리스너가 참조를 해석하지 못했다고 보고한다.
+<!-- /more -->
 
-## 실습 과제
+## 5. 문제 해결
 
+1. 컨트롤러가 실행 중이고 클래스 이름이 일치하는가?
+2. 객체에 주소와 정상 조건이 있는가?
+3. 백엔드 Service에 준비된 엔드포인트가 있는가?
+4. 테스트가 올바른 `Host` 헤더를 보내는가? `curl -H "Host: shop.example.com" http://<address>/api`
+5. 404는 대개 일치하는 규칙 없음, 503은 대개 준비된 백엔드 없음이다.
+
+```demo
+gateway-debug-cka
+```
+
+```check
+q: 진입점에서 503이 나오면 대개?
+- 규칙 없음
++ 준비된 백엔드 없음
+- DNS 오타
+why: 404는 규칙, 503은 백엔드를 봅니다.
+```
+
+## 정리와 직접 해보기
+
+- **Ingress**는 호스트와 경로에 따라 HTTP·HTTPS를 Service로 라우팅한다. **인그레스 컨트롤러**가 없으면 아무 일도 하지 않는다.
+- Ingress API는 안정 버전이지만 **동결(frozen)** 상태이며, 프로젝트는 새 작업에 **Gateway API**를 권장한다.
+- Gateway API는 역할을 나눈다. **GatewayClass**(구현), **Gateway**(리스너), **HTTPRoute**(라우팅 규칙).
+- Gateway API 객체는 커스텀 리소스다. CRD와 컨트롤러를 설치해야 동작한다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Ingress", gateway-api.sigs.k8s.io의 "HTTP routing"·"TLS" 가이드.
 
 ### 과제 1: 경로 기반 Ingress
@@ -265,8 +303,6 @@ curl -k --resolve secure.local:443:<address> https://secure.local/
 
 `describe` 출력의 TLS 항목에 Secret이 보여야 한다. `--resolve`를 쓰면 DNS를 바꾸지 않고 호스트 이름을 시험할 수 있다.
 
-## 📖 용어
-
 - **인그레스 컨트롤러** : Ingress 규칙을 실제로 구현하는 소프트웨어.
 - **GatewayClass** : Gateway 뒤의 컨트롤러를 지정하는 틀.
 - **Gateway** : 리스너를 가진 트래픽 진입점.
@@ -274,6 +310,7 @@ curl -k --resolve secure.local:443:<address> https://secure.local/
 - **리스너** : Gateway가 트래픽을 받는 포트와 프로토콜.
 - **TLS 종료** : 진입점에서 HTTPS를 복호화하는 것.
 - **ReferenceGrant** : 네임스페이스를 넘는 참조를 허락하는 객체.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 1주차 복습: 아키텍처, 설치, 업그레이드, 접근 제어
 
-## 📌 핵심 정리
+오늘은 1주차의 아키텍처, 설치, 업그레이드, 접근 제어를 증상과 명령 중심으로 묶어 본다.
 
-- 모든 상태는 **API 서버** 뒤의 **etcd**에 있고, kubeadm은 컨트롤 플레인을 스태틱 Pod로 실행한다.
-- 설치 순서: 호스트 준비 → 런타임 → 패키지 → `kubeadm init` → CNI → `kubeadm join`.
-- 업그레이드는 마이너 한 단계씩, 컨트롤 플레인 먼저, kubelet을 올리기 전에 drain한다.
-- 백업은 `etcdctl snapshot save`, 복원은 `etcdutl`, 그다음 etcd 매니페스트의 경로를 바꾼다.
-- RBAC는 Role 또는 ClusterRole에 바인딩을 더한다. 확인은 `kubectl auth can-i`.
-
-## 한 장 복습
-
-### 증상별 첫 확인 지점
+## 1. 증상별 첫 확인 지점
 
 | 증상 | 첫 확인 |
 |---|---|
@@ -21,7 +14,11 @@
 | 운영 중 노드 `NotReady` | `systemctl status kubelet`, 런타임 서비스 |
 | `Forbidden` 오류 | `kubectl auth can-i`, 해당 네임스페이스의 바인딩 |
 
-### 손에 익혀야 할 명령
+```demo
+first-check-cka
+```
+
+## 2. 손에 익힐 명령
 
 ```bash
 kubeadm token create --print-join-command
@@ -35,8 +32,15 @@ etcdutl --data-dir <new-dir> snapshot restore <file>
 kubectl auth can-i <verb> <resource> -n <ns> --as=<user>
 ```
 
-### 숫자와 위치
+```check
+q: 첫 컨트롤 플레인이 아닌 노드의 업그레이드 명령은?
+- kubeadm upgrade apply
++ kubeadm upgrade node
+- kubeadm upgrade plan
+why: apply는 첫 컨트롤 플레인에서만 씁니다.
+```
 
+<!-- more -->
 | 항목 | 값 |
 |---|---|
 | API 서버 포트 | 6443 |
@@ -49,13 +53,12 @@ kubectl auth can-i <verb> <resource> -n <ns> --as=<user>
 | 부트스트랩 토큰 수명 | 기본 24시간 |
 | 업로드한 인증서 키 수명 | 2시간 |
 
-### 시험 습관
-
 - 문제 읽기 → 지정 호스트로 SSH → 네임스페이스 설정 → 풀기 → 확인 → 빠져나오기.
 - 막히면 표시해 두고 다음 문제로 간다.
 - YAML을 처음부터 쓰지 말고 `kubectl create`와 `--dry-run=client -o yaml`을 쓴다.
+<!-- /more -->
 
-## 시나리오: 노드가 보고를 멈췄다
+## 3. 시나리오: 노드가 보고를 멈췄다
 
 워커가 `NotReady`다. API에서 시작해 노드 안으로 들어간다.
 
@@ -78,17 +81,19 @@ systemctl status containerd
 
 조치 후에는 관리 호스트로 돌아와 노드가 `Ready`인지 확인한다. 확인하지 않은 수정은 끝난 것이 아니다.
 
-![NotReady 노드를 API 상태, kubelet, 런타임, Ready 확인 순으로 진단하는 흐름도](/diagrams/cka-w1-notready-path.svg)
+```demo
+notready-path-cka
+```
 
-## 2주차 전 자가 점검
+```check
+q: 조치를 마친 뒤 해야 할 일은?
++ 관리 호스트에서 Ready를 확인한다
+- 노드를 삭제한다
+- etcd를 복원한다
+why: 확인하지 않은 수정은 끝난 것이 아닙니다.
+```
 
-- [ ] 컨트롤 플레인 컴포넌트와 없을 때의 증상을 말할 수 있다.
-- [ ] 컨트롤 플레인과 워커의 업그레이드 순서를 외워 쓸 수 있다.
-- [ ] 매니페스트 변경까지 포함해 etcd를 백업·복원할 수 있다.
-- [ ] Role과 RoleBinding을 명령형으로 만들고 확인할 수 있다.
-- [ ] 필요한 문서 페이지를 1분 안에 찾을 수 있다.
-
-## 섞어서 떠올리기
+## 4. 섞어서 떠올리기
 
 | 스스로에게 묻기 | 답 |
 |---|---|
@@ -101,7 +106,15 @@ systemctl status containerd
 
 먼저 종이에 답을 적고 확인한다. 틀린 항목이 클러스터에서 연습할 항목이다.
 
-## 문서에서 찾는 법
+<!-- more -->
+- [ ] 컨트롤 플레인 컴포넌트와 없을 때의 증상을 말할 수 있다.
+- [ ] 컨트롤 플레인과 워커의 업그레이드 순서를 외워 쓸 수 있다.
+- [ ] 매니페스트 변경까지 포함해 etcd를 백업·복원할 수 있다.
+- [ ] Role과 RoleBinding을 명령형으로 만들고 확인할 수 있다.
+- [ ] 필요한 문서 페이지를 1분 안에 찾을 수 있다.
+<!-- /more -->
+
+## 5. 문서에서 찾는 법
 
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
@@ -116,8 +129,15 @@ systemctl status containerd
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- 모든 상태는 **API 서버** 뒤의 **etcd**에 있고, kubeadm은 컨트롤 플레인을 스태틱 Pod로 실행한다.
+- 설치 순서: 호스트 준비 → 런타임 → 패키지 → `kubeadm init` → CNI → `kubeadm join`.
+- 업그레이드는 마이너 한 단계씩, 컨트롤 플레인 먼저, kubelet을 올리기 전에 drain한다.
+- 백업은 `etcdctl snapshot save`, 복원은 `etcdutl`, 그다음 etcd 매니페스트의 경로를 바꾼다.
+- RBAC는 Role 또는 ClusterRole에 바인딩을 더한다. 확인은 `kubectl auth can-i`.
+
+<!-- more -->
 참고 문서: "Upgrading kubeadm clusters", "Operating etcd clusters", "Using RBAC Authorization".
 
 ### 과제 1: etcd를 백업하고 파일이 정상인지 확인
@@ -169,13 +189,12 @@ sudo journalctl -u kubelet | grep -i apiserver | tail
 kubectl get --raw=/readyz
 ```
 
-## 📖 용어
-
 - **스태틱 Pod** : kubelet이 로컬 매니페스트로 실행하는 Pod.
 - **스택형 etcd** : 컨트롤 플레인 노드에서 함께 도는 etcd 구성.
 - **버전 스큐** : 컴포넌트 사이에 허용되는 버전 차이.
 - **drain** : 유지 보수 전에 노드의 Pod를 축출하는 작업.
 - **RoleBinding** : 한 네임스페이스 안에서 권한을 부여하는 객체.
+<!-- /more -->
 
 ## 📝 연습 문제
 

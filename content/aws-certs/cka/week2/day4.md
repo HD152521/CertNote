@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - ConfigMap과 Secret
 
-## 📌 핵심 정리
+오늘은 ConfigMap과 Secret을 만들고 Pod에 넣는 방법, 그리고 갱신과 보호를 본다.
 
-- **ConfigMap**은 민감하지 않은 설정, **Secret**은 민감한 값을 담는다. 둘 다 1MiB 제한이 있고 네임스페이스에 속한다.
-- 환경 변수, 명령 인자, 마운트한 파일로 사용한다.
-- 마운트한 볼륨은 결국 갱신되지만 **환경 변수와 `subPath` 마운트는 갱신되지 않는다**.
-- Secret 값은 **암호화가 아니라 base64 인코딩**이다. 저장 시 암호화를 설정하지 않으면 etcd에 평문으로 저장된다.
-- 필수(optional이 아닌) ConfigMap·Secret이 없으면 컨테이너가 시작하지 않는다.
-
-## 만들기
-
-### ConfigMap
+## 1. ConfigMap과 Secret 만들기
 
 ```bash
 kubectl create configmap app-config --from-literal=LOG_LEVEL=info --from-literal=MODE=prod
@@ -20,8 +13,6 @@ kubectl create configmap app-env --from-env-file=app.env
 
 - `--from-file`은 파일 이름을 키로 파일당 키 하나를 만든다.
 - `--from-env-file`은 줄마다 키를 만든다.
-
-### Secret
 
 ```bash
 kubectl create secret generic db --from-literal=username=app --from-literal=password='S3cr3t!'
@@ -37,6 +28,7 @@ kubectl create secret docker-registry regcred --docker-server=registry.example.c
 | `kubernetes.io/dockerconfigjson` | `imagePullSecrets`용 레지스트리 자격 증명 |
 | `kubernetes.io/basic-auth`, `kubernetes.io/ssh-auth` | 로그인·SSH 자격 증명 |
 
+<!-- more -->
 YAML에서 `data`는 base64가 필요하고 `stringData`는 평문을 받는다.
 
 ```yaml
@@ -53,10 +45,9 @@ stringData:
 echo -n 'S3cr3t!' | base64            # -n이 없으면 개행까지 인코딩된다
 kubectl get secret db -o jsonpath='{.data.password}' | base64 -d
 ```
+<!-- /more -->
 
-## 사용하기
-
-### 환경 변수
+## 2. 환경 변수로 쓰기
 
 ```yaml
 spec:
@@ -79,7 +70,23 @@ spec:
         name: app-config
 ```
 
-### 볼륨
+<!-- more -->
+```yaml
+containers:
+- name: app
+  image: busybox
+  command: ["sh", "-c"]
+  args: ["echo level=$(LOG_LEVEL); sleep 3600"]
+  env:
+  - name: LOG_LEVEL
+    valueFrom:
+      configMapKeyRef:
+        name: app-config
+        key: LOG_LEVEL
+```
+<!-- /more -->
+
+## 3. 볼륨으로 쓰기
 
 ```yaml
 spec:
@@ -107,56 +114,15 @@ spec:
 - Secret 볼륨은 노드에서 메모리(`tmpfs`)에 보관된다.
 - `items`로 키와 파일 경로를 고르고, `optional: true`로 객체가 없어도 허용한다.
 
-### 갱신과 불변 설정
-
-| 사용 방식 | 객체가 바뀐 뒤 |
-|---|---|
-| 볼륨(`subPath` 없음) | 파일이 결국 갱신된다 |
-| `subPath` 마운트 | 갱신되지 않는다 |
-| 환경 변수 | 갱신되지 않는다. Pod를 재시작해야 한다 |
-
-![사용 방식에 따라 ConfigMap·Secret 변경이 반영되는지 갈리는 그림](/diagrams/cka-w2-config-update.svg)
-
-```bash
-kubectl rollout restart deployment/web
+```check
+q: Secret 볼륨에서 객체 이름을 적는 필드는?
+- secret.name
++ secret.secretName
+- configMap.name
+why: configMap.name과 이름이 다릅니다.
 ```
 
-`immutable: true`는 이후 변경을 막고 API 서버 부하를 줄인다. 되돌릴 수 없으므로 객체를 삭제 후 다시 만들고 Pod도 다시 만든다.
-
-### Secret 보호
-
-- 저장 시 암호화를 켠다.
-- Secret의 `get`, `list`, `watch`를 RBAC로 제한한다.
-- 네임스페이스에 Pod를 만들 수 있는 사람은 그곳의 Secret을 읽을 수 있다.
-- 비공개 이미지는 Pod나 ServiceAccount의 `imagePullSecrets`로 받는다.
-
-### 트러블슈팅
-
-| 상태 | 가능한 원인 |
-|---|---|
-| `CreateContainerConfigError` | 환경 변수가 참조하는 키나 객체가 없음 |
-| `ContainerCreating`이 오래 지속 | 볼륨의 ConfigMap·Secret이 없음. 이벤트 확인 |
-
-## 사용·보호 방법 더 보기
-
-### 명령 안에서 변수 쓰기
-
-```yaml
-containers:
-- name: app
-  image: busybox
-  command: ["sh", "-c"]
-  args: ["echo level=$(LOG_LEVEL); sleep 3600"]
-  env:
-  - name: LOG_LEVEL
-    valueFrom:
-      configMapKeyRef:
-        name: app-config
-        key: LOG_LEVEL
-```
-
-### 키를 골라 경로 지정
-
+<!-- more -->
 ```yaml
 volumes:
 - name: conf
@@ -168,26 +134,54 @@ volumes:
 ```
 
 지정한 키만 투영되며 여기서는 마운트 경로 아래 `settings/mode`가 된다.
+<!-- /more -->
 
-### 비공개 레지스트리
+## 4. 바꾸면 반영될까
 
-```yaml
-spec:
-  imagePullSecrets:
-  - name: regcred
-  containers:
-  - name: app
-    image: registry.example.com/team/app:1.0
-```
+| 사용 방식 | 객체가 바뀐 뒤 |
+|---|---|
+| 볼륨(`subPath` 없음) | 파일이 결국 갱신된다 |
+| `subPath` 마운트 | 갱신되지 않는다 |
+| 환경 변수 | 갱신되지 않는다. Pod를 재시작해야 한다 |
 
 ```bash
-kubectl patch serviceaccount default -p '{"imagePullSecrets":[{"name":"regcred"}]}'
+kubectl rollout restart deployment/web
 ```
 
-Secret은 Pod와 같은 네임스페이스에 있어야 한다.
+`immutable: true`는 이후 변경을 막고 API 서버 부하를 줄인다. 되돌릴 수 없으므로 객체를 삭제 후 다시 만들고 Pod도 다시 만든다.
 
-### 저장 시 암호화
+```demo
+config-update-cka
+```
 
+```check
+q: 환경 변수로 받은 ConfigMap 값을 바꾸면?
+- 곧 갱신된다
++ Pod를 재시작해야 반영된다
+- Pod가 삭제된다
+why: 환경 변수는 시작할 때 한 번 읽습니다.
+```
+
+## 5. Secret 보호
+
+- 저장 시 암호화를 켠다.
+- Secret의 `get`, `list`, `watch`를 RBAC로 제한한다.
+- 네임스페이스에 Pod를 만들 수 있는 사람은 그곳의 Secret을 읽을 수 있다.
+- 비공개 이미지는 Pod나 ServiceAccount의 `imagePullSecrets`로 받는다.
+
+```demo
+secret-storage-cka
+```
+
+```check
+q: Secret의 base64는?
+- 암호화다
++ 인코딩일 뿐이다
+- 해시다
+why: 누구나 디코딩할 수 있습니다.
+```
+
+<!-- more -->
 API 서버는 `--encryption-provider-config`로 `EncryptionConfiguration` 파일을 읽는다. 첫 번째 provider가 새 쓰기를 암호화하고, 끝의 `identity`는 예전 평문 데이터를 읽게 해 준다.
 
 ```yaml
@@ -208,8 +202,31 @@ resources:
 ```bash
 kubectl get secrets -A -o json | kubectl replace -f -
 ```
+<!-- /more -->
 
-## 빠른 확인 명령
+## 6. 비공개 레지스트리
+
+```yaml
+spec:
+  imagePullSecrets:
+  - name: regcred
+  containers:
+  - name: app
+    image: registry.example.com/team/app:1.0
+```
+
+```bash
+kubectl patch serviceaccount default -p '{"imagePullSecrets":[{"name":"regcred"}]}'
+```
+
+Secret은 Pod와 같은 네임스페이스에 있어야 한다.
+
+## 7. 트러블슈팅
+
+| 상태 | 가능한 원인 |
+|---|---|
+| `CreateContainerConfigError` | 환경 변수가 참조하는 키나 객체가 없음 |
+| `ContainerCreating`이 오래 지속 | 볼륨의 ConfigMap·Secret이 없음. 이벤트 확인 |
 
 ```bash
 kubectl describe configmap app-config
@@ -224,8 +241,7 @@ kubectl get events --field-selector involvedObject.name=<pod>
 - Pod의 환경 변수 정의는 그 자리에서 수정할 수 없다. Deployment 템플릿을 바꾸거나 단독 Pod는 삭제 후 다시 만든다.
 - Secret 매니페스트를 버전 관리에 올리지 않는다. base64는 누구에게나 값을 드러낸다.
 
-## 문서에서 찾는 법
-
+<!-- more -->
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
 | 필요 | 검색어·페이지 |
@@ -237,9 +253,17 @@ kubectl get events --field-selector involvedObject.name=<pod>
 | etcd의 Secret 암호화 | encrypt data at rest |
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
+<!-- /more -->
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- **ConfigMap**은 민감하지 않은 설정, **Secret**은 민감한 값을 담는다. 둘 다 1MiB 제한이 있고 네임스페이스에 속한다.
+- 환경 변수, 명령 인자, 마운트한 파일로 사용한다.
+- 마운트한 볼륨은 결국 갱신되지만 **환경 변수와 `subPath` 마운트는 갱신되지 않는다**.
+- Secret 값은 **암호화가 아니라 base64 인코딩**이다. 저장 시 암호화를 설정하지 않으면 etcd에 평문으로 저장된다.
+- 필수(optional이 아닌) ConfigMap·Secret이 없으면 컨테이너가 시작하지 않는다.
+
+<!-- more -->
 참고 문서: "ConfigMaps", "Secrets", "Configure a Pod to Use a ConfigMap".
 
 ### 과제 1: ConfigMap을 환경 변수로 주입
@@ -285,14 +309,13 @@ kubectl create secret tls web-tls --cert=tls.crt --key=tls.key
 kubectl get secret web-tls -o jsonpath='{.type}'
 ```
 
-## 📖 용어
-
 - **ConfigMap** : 민감하지 않은 키-값 설정을 담는 객체.
 - **Secret** : 비밀번호·키 같은 민감한 데이터를 담는 객체.
 - **base64** : 누구나 되돌릴 수 있는 문자 인코딩.
 - **subPath** : 볼륨의 파일이나 하위 디렉터리 하나만 마운트하는 방식.
 - **immutable** : 데이터를 더는 바꿀 수 없게 한 상태.
 - **저장 시 암호화** : etcd에 저장하기 전에 데이터를 암호화하는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 

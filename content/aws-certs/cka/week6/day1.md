@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 시간 관리와 kubectl 속도
 
-## 📌 핵심 정리
+오늘은 2시간을 나눠 쓰는 법과, kubectl을 빠르게 쓰는 습관을 익힌다.
 
-- 시험은 2시간에 실기 과제 15~20개이므로 과제당 약 6~8분으로 잡는다.
-- 막히는 과제는 번호를 적고 넘어갔다가 돌아온다. 점수는 노력이 아니라 끝낸 작업에서 나온다.
-- YAML은 직접 치지 말고 `--dry-run=client -o yaml`로 생성한다.
-- 시험 호스트에는 `k` 별칭과 bash 자동완성이 이미 설정돼 있다.
-- 항상 과제에 적힌 호스트로 이동하고, 넘어가기 전에 결과를 검증한다.
-
-## 시험 환경
+## 1. 시험 환경
 
 - 과제마다 정보 상자에 호스트가 적혀 있다. `ssh`로 접속하고 `exit`으로 돌아온다. 중첩 SSH는 지원되지 않는다.
 - base 시스템에는 시험 도구가 없으므로 과제 호스트에서 작업한다.
@@ -18,7 +13,7 @@
 - 허용 문서는 `kubernetes.io/docs`와 `/blog`, `helm.sh/docs`, `gateway-api.sigs.k8s.io`를 포함한다.
 - 합격선은 66%이고 시험 언어는 영어, 일본어, 중국어(간체)다. 한국어는 없다.
 
-## 시간 계획
+## 2. 시간 계획
 
 | 단계 | 시간 | 목표 |
 |---|---|---|
@@ -29,9 +24,19 @@
 - 타이핑 전에 과제를 끝까지 읽는다. 필요한 네임스페이스, 이름, 출력 파일이 마지막 줄에 있는 경우가 많다.
 - 몇 분째 막히면 안전한 중간 상태로 두고 넘어간다.
 
-![2시간 시험 시간 배분: 1차 80분, 2차 30분, 확인 10분](/diagrams/cka-w6-time-plan.svg)
+```demo
+time-plan-cka
+```
 
-## 첫 1분 셸 설정
+```check
+q: 몇 분째 막힌 과제는?
++ 안전한 상태로 두고 넘어간다
+- 끝까지 붙잡는다
+- 클러스터를 초기화한다
+why: 점수는 끝낸 작업에서 나옵니다.
+```
+
+## 3. 첫 1분 셸 설정
 
 ```bash
 export do="--dry-run=client -o yaml"
@@ -48,7 +53,7 @@ set expandtab
 
 변수는 설정한 셸에만 있으므로 새 SSH 세션에는 없다. 플래그를 직접 치는 것이 그만큼 빠를 때도 많다.
 
-## 외워 둘 명령형 명령
+## 4. 외워 둘 명령형 명령
 
 ```bash
 k run web --image=nginx --labels=app=web --port=80 $do > pod.yaml
@@ -65,8 +70,6 @@ k create ingress web --class=example --rule="shop.example.com/*=web-svc:80"
 k autoscale deploy web --min=2 --max=5 --cpu=70%
 ```
 
-### 플래그가 없는 필드
-
 기본 객체를 만든 뒤 필드를 추가한다. `kubectl explain`은 브라우저 없이 구조를 보여준다.
 
 ```bash
@@ -74,7 +77,15 @@ k explain pod.spec.affinity.nodeAffinity
 k explain deploy.spec.strategy --recursive
 ```
 
-## 빠르게 편집하고 조회하기
+```check
+q: 플래그가 없는 필드의 구조를 터미널에서 보려면?
++ kubectl explain
+- kubectl top
+- kubectl drain
+why: 브라우저 없이 필드를 보여 줍니다.
+```
+
+## 5. 빠르게 편집하고 조회하기
 
 ```bash
 k edit deploy web
@@ -96,7 +107,7 @@ k get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName
 
 > ⚠️ **함정**: 올바른 YAML이라도 네임스페이스나 클러스터가 틀리면 0점이다. 컨텍스트부터 확인한다.
 
-## 문서를 효율적으로 쓰기
+## 6. 문서 쓰기와 시간 낭비
 
 | 필요한 것 | kubernetes.io에서 검색할 말 |
 |---|---|
@@ -110,15 +121,26 @@ k get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName
 - 예제 블록을 통째로 복사해 이름, 레이블, 포트만 고친다. 들여쓰기 오류는 다시 칠 때 생긴다.
 - 과제가 막히지 않는 한 시험 중에 개념 설명은 읽지 않는다.
 
-## 시간을 새게 하는 것
-
 - `kubectl create`로 생성할 수 있는 YAML을 직접 쓰기.
 - 답이 이미 보이는데 `--watch` 출력을 기다리기.
 - 과제에 없는 두 번째 문제 고치기.
 - 다음 과제를 읽기 전에 root 셸이나 SSH 세션에서 나오는 것을 잊기.
 
-## 속도 훈련
+## 7. 과제 읽기와 확인
 
+- 이름이 있는 명사를 모두 표시해 둔다. 네임스페이스, 객체, 레이블, 이미지, 파일이다.
+- "없이", "만", "기존" 같은 말에 주의한다. 풀이가 달라진다.
+- 객체를 유지하라고 하면 다시 만들지 말고 편집한다.
+
+- `kubectl apply --dry-run=server -f file.yaml`은 저장하지 않고 API 검증과 어드미션을 거친다.
+- `kubectl diff -f file.yaml`은 파일을 적용하면 무엇이 바뀌는지 보여준다.
+- 둘 다 과제를 날리기 전에 잘못된 필드 이름을 잡는 값싼 방법이다.
+
+```demo
+verify-nochange-cka
+```
+
+<!-- more -->
 아래 목록의 시간을 재고 5분 안에 끝날 때까지 반복한다.
 
 1. 네임스페이스 `drill`을 만든다.
@@ -130,21 +152,17 @@ k get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName
 
 - 느린 단계가 다음에 연습할 명령 문법을 알려 준다.
 - 플래그는 `kubectl create TYPE --help`로 떠올리고, 위쪽 예제를 복사해 쓴다.
+<!-- /more -->
 
-## 과제 읽는 법
+## 정리와 직접 해보기
 
-- 이름이 있는 명사를 모두 표시해 둔다. 네임스페이스, 객체, 레이블, 이미지, 파일이다.
-- "없이", "만", "기존" 같은 말에 주의한다. 풀이가 달라진다.
-- 객체를 유지하라고 하면 다시 만들지 말고 편집한다.
+- 시험은 2시간에 실기 과제 15~20개이므로 과제당 약 6~8분으로 잡는다.
+- 막히는 과제는 번호를 적고 넘어갔다가 돌아온다. 점수는 노력이 아니라 끝낸 작업에서 나온다.
+- YAML은 직접 치지 말고 `--dry-run=client -o yaml`로 생성한다.
+- 시험 호스트에는 `k` 별칭과 bash 자동완성이 이미 설정돼 있다.
+- 항상 과제에 적힌 호스트로 이동하고, 넘어가기 전에 결과를 검증한다.
 
-## 클러스터를 바꾸지 않고 확인하기
-
-- `kubectl apply --dry-run=server -f file.yaml`은 저장하지 않고 API 검증과 어드미션을 거친다.
-- `kubectl diff -f file.yaml`은 파일을 적용하면 무엇이 바뀌는지 보여준다.
-- 둘 다 과제를 날리기 전에 잘못된 필드 이름을 잡는 값싼 방법이다.
-
-## 실습 과제
-
+<!-- more -->
 허용 문서: `kubernetes.io/docs/reference/kubectl/quick-reference/`.
 
 ### 과제 1. 3분 안에 Deployment와 Service
@@ -210,14 +228,13 @@ k get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' > /tmp/no
 cat /tmp/nodes.txt
 ```
 
-## 📖 용어
-
 - **명령형 명령** : 객체를 바로 만들거나 바꾸는 명령.
 - **드라이 런** : 아무것도 저장하지 않고 처리만 해 보는 요청.
 - **별칭(alias)** : 긴 명령을 줄여 부르는 이름.
 - **jsonpath** : JSON 출력에서 필드를 뽑는 질의 문법.
 - **컨텍스트** : `kubectl`이 지금 쓰는 클러스터, 사용자, 네임스페이스.
 - **kubectl explain** : 리소스 필드를 터미널에서 설명해 주는 명령.
+<!-- /more -->
 
 ## 📝 연습 문제
 

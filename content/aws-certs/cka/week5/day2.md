@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 컨트롤 플레인 컴포넌트 트러블슈팅
 
-## 📌 핵심 정리
+오늘은 API 서버, 스케줄러, 컨트롤러 매니저, etcd가 고장 났을 때 찾는 법을 본다.
 
-- kubeadm 클러스터에서 API 서버, 스케줄러, 컨트롤러 매니저, etcd는 `/etc/kubernetes/manifests`의 정적 Pod로 실행된다.
-- 컨트롤 플레인 노드의 kubelet이 이 디렉터리를 감시하므로, 매니페스트를 고치면 `kubectl` 없이도 컴포넌트가 다시 뜬다.
-- `kubectl`이 안 될 때는 `crictl ps -a`, `crictl logs`, `/var/log/pods`, `journalctl -u kubelet`을 쓴다.
-- 증상이 컴포넌트를 가리킨다. Pending Pod는 스케줄러, 생기지 않는 레플리카는 컨트롤러 매니저를 의심한다.
-- 매니페스트를 고치기 전에는 항상 manifests 디렉터리 밖에 백업한다.
-
-## 컨트롤 플레인이 실행되는 방식
-
-### 정적 Pod
+## 1. 정적 Pod
 
 - kubelet은 `/var/lib/kubelet/config.yaml`의 `staticPodPath`를 읽고, kubeadm은 이를 `/etc/kubernetes/manifests`로 설정한다.
 - 그 안의 파일 하나가 Pod 하나가 된다. API 서버에는 `component-nodename` 이름의 읽기 전용 미러 Pod가 보인다.
@@ -24,7 +17,15 @@
 | `kube-scheduler.yaml` | Pod를 노드에 배정 |
 | `kube-controller-manager.yaml` | Deployment, ReplicaSet 같은 컨트롤러 실행 |
 
-### 증상과 컴포넌트
+```check
+q: kubectl로 미러 Pod를 지우면 정적 Pod는?
+- 영구 삭제된다
++ 멈추지 않는다
+- 노드를 옮긴다
+why: 파일이 디렉터리에 있으면 계속 실행됩니다.
+```
+
+## 2. 증상과 컴포넌트
 
 | 증상 | 먼저 볼 곳 |
 |---|---|
@@ -34,11 +35,21 @@
 | API 요청이 느리거나 타임아웃 | etcd |
 | 특정 노드에서 Service IP가 안 됨 | 그 노드의 kube-proxy |
 
-![kubelet이 매니페스트 디렉터리에서 컨트롤 플레인 컴포넌트를 실행하며 컴포넌트마다 증상이 다르다.](/diagrams/cka-w5-static-pod-symptoms.svg)
-
 > ⚠️ **함정**: `FailedScheduling` 이벤트가 있는 `Pending`은 스케줄러가 동작해서 Pod를 거절한 것이다. 이벤트가 하나도 없는 `Pending`은 스케줄러가 안 돌고 있을 가능성이 높다.
 
-## kubectl이 동작할 때
+```demo
+cp-symptoms-cka
+```
+
+```check
+q: FailedScheduling 이벤트가 있는 Pending은?
++ 스케줄러가 동작해 거절했다
+- 스케줄러가 죽었다
+- etcd가 죽었다
+why: 이벤트를 남긴 것이 스케줄러입니다.
+```
+
+## 3. kubectl이 동작할 때
 
 ```bash
 kubectl get pods -n kube-system -o wide
@@ -51,7 +62,7 @@ kubectl get --raw='/readyz?verbose'
 - `/readyz?verbose`는 etcd를 포함한 API 서버의 개별 점검 항목을 보여준다.
 - `kubectl get componentstatuses`는 deprecated이므로 의존하지 않는다.
 
-## kubectl이 동작하지 않을 때
+## 4. kubectl이 동작하지 않을 때
 
 ```bash
 ssh controlplane
@@ -70,7 +81,11 @@ journalctl -u kubelet --no-pager | tail -n 40
 | 해당 컨테이너가 아예 없음 | kubelet이 만들지 못했다. kubelet 저널을 읽는다 |
 | 컨테이너는 `Running`인데 API 거절 | 포트, 주소, 인증서를 확인한다 |
 
-## 흔한 매니페스트 오류
+```demo
+no-kubectl-cka
+```
+
+## 5. 흔한 매니페스트 오류
 
 | 오류 | 보이는 것 | 조치 |
 |---|---|---|
@@ -81,8 +96,6 @@ journalctl -u kubelet --no-pager | tail -n 40
 | YAML 문법 오류 | Pod가 나타나지 않고 kubelet이 디코드 오류 기록 | 들여쓰기 수정 |
 | `resources.requests` 과다 | 자원 부족으로 정적 Pod 거절 | 요청량 낮추기 |
 
-### 안전하게 편집하기
-
 ```bash
 cp /etc/kubernetes/manifests/kube-apiserver.yaml /root/kube-apiserver.yaml.bak
 vi /etc/kubernetes/manifests/kube-apiserver.yaml
@@ -92,7 +105,7 @@ watch crictl ps
 - 백업은 manifests 디렉터리 밖에 둔다. 안에 두면 kubelet이 실행하려 할 수 있다.
 - 변경 후 API 서버가 돌아오기까지 1~2분 걸릴 수 있다.
 
-## 인증서와 kubeconfig
+## 6. 인증서와 etcd
 
 ```bash
 kubeadm certs check-expiration
@@ -104,8 +117,7 @@ kubeadm certs renew all
 - 로그의 `x509: certificate has expired`가 이 문제의 특징이다.
 - `kubectl`이 엉뚱한 서버를 보면 `kubectl config view`와 kubeconfig의 `server:` 값을 확인한다.
 
-## etcd 건강 확인
-
+<!-- more -->
 ```bash
 ETCDCTL_API=3 etcdctl \
   --endpoints=https://127.0.0.1:2379 \
@@ -117,8 +129,9 @@ ETCDCTL_API=3 etcdctl \
 
 - 상태 확인, 스냅샷 저장 같은 네트워크 작업은 `etcdctl`이다.
 - 복원처럼 스냅샷 파일을 다루는 오프라인 작업은 `etcdutl`이다.
+<!-- /more -->
 
-## 빠른 트리아지 순서
+## 7. 빠른 트리아지 순서
 
 클러스터가 이상한데 어느 컴포넌트인지 모를 때 이 순서로 실행한다.
 
@@ -131,8 +144,15 @@ ETCDCTL_API=3 etcdctl \
 - 고친 뒤에는 컴포넌트가 `Running`이 되고 재시작 횟수가 더 늘지 않을 때까지 지켜본다.
 - 몇 초 동안만 Running이었다가 종료되는 컴포넌트는 아직 고장이다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- kubeadm 클러스터에서 API 서버, 스케줄러, 컨트롤러 매니저, etcd는 `/etc/kubernetes/manifests`의 정적 Pod로 실행된다.
+- 컨트롤 플레인 노드의 kubelet이 이 디렉터리를 감시하므로, 매니페스트를 고치면 `kubectl` 없이도 컴포넌트가 다시 뜬다.
+- `kubectl`이 안 될 때는 `crictl ps -a`, `crictl logs`, `/var/log/pods`, `journalctl -u kubelet`을 쓴다.
+- 증상이 컴포넌트를 가리킨다. Pending Pod는 스케줄러, 생기지 않는 레플리카는 컨트롤러 매니저를 의심한다.
+- 매니페스트를 고치기 전에는 항상 manifests 디렉터리 밖에 백업한다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/tasks/debug/debug-cluster/`, `kubernetes.io/docs/tasks/configure-pod-container/static-pod/`, `kubernetes.io/docs/tasks/debug/debug-cluster/crictl/`.
 
 ### 과제 1. 실행되지 않는 스케줄러 고치기
@@ -201,8 +221,6 @@ sudo kubeadm certs check-expiration | sudo tee /root/certs.txt
 sudo grep apiserver /root/certs.txt
 ```
 
-## 📖 용어
-
 - **컨트롤 플레인** : 클러스터에 대한 결정을 내리는 컴포넌트 묶음.
 - **정적 Pod** : API 서버 없이 kubelet이 로컬 파일로 실행하는 Pod.
 - **미러 Pod** : 정적 Pod를 대표하는 읽기 전용 API 객체.
@@ -211,6 +229,7 @@ sudo grep apiserver /root/certs.txt
 - **kube-controller-manager** : 내장 제어 루프를 실행하는 프로세스.
 - **x509 인증서** : 컴포넌트 간 TLS에 쓰는 인증서 형식.
 - **readyz** : 준비 상태 점검을 알려주는 API 서버 엔드포인트.
+<!-- /more -->
 
 ## 📝 연습 문제
 

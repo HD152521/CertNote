@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 노드 트러블슈팅
 
-## 📌 핵심 정리
+오늘은 NotReady 노드를 바깥에서 안으로 좁혀 가며 고치는 법을 본다.
 
-- Troubleshooting은 CKA에서 배점이 가장 큰 도메인(30%)이고, `NotReady` 노드는 그중 대표 과제다.
-- 바깥에서 안으로 좁힌다. `kubectl get nodes`, `kubectl describe node`, 그다음 노드에 SSH로 들어가 kubelet과 컨테이너 런타임을 본다.
-- 노드에서는 `systemctl status kubelet`과 `journalctl -u kubelet`이 가장 빠른 답을 준다.
-- 컨디션이 `Unknown`이면 컨트롤 플레인이 kubelet의 소식을 못 받는 것이고, `Ready`가 `False`면 kubelet이 스스로 문제를 보고하는 것이다.
-- `cordon`은 새 스케줄만 막고, `drain`은 Pod까지 내보내며, `uncordon`은 다시 받게 한다.
-
-## 노드 상태가 말해 주는 것
-
-### 컨디션
+## 1. 노드 컨디션
 
 `kubectl describe node NAME`의 Conditions 표부터 읽고 나서 노드에 손을 댄다.
 
@@ -27,17 +20,25 @@
 - `Ready`가 `False`나 `Unknown`으로 계속되면 컨트롤 플레인이 `node.kubernetes.io/not-ready` 또는 `node.kubernetes.io/unreachable` 테인트를 붙인다.
 - 기본적으로 Pod는 이 `NoExecute` 테인트를 300초 동안 허용하므로 즉시 축출되지는 않는다.
 
-![Ready가 Unknown이면 하트비트가 끊긴 것이고 False면 kubelet이 문제를 보고한 것이다.](/diagrams/cka-w5-node-ready-condition.svg)
+```demo
+node-status-cka
+```
 
-### NotReady와 SchedulingDisabled
+```check
+q: Ready가 Unknown이라는 것은?
++ 하트비트가 오지 않는다
+- kubelet이 문제를 보고했다
+- cordon됐다
+why: False는 kubelet이 보고한 상태입니다.
+```
+
+## 2. NotReady와 SchedulingDisabled
 
 - `Ready,SchedulingDisabled`는 장애가 아니다. 누군가 노드를 cordon한 것이다.
 - `NotReady`는 건강 문제이므로 노드에서 조사해야 한다.
 - `NotReady,SchedulingDisabled`는 둘 다이므로 건강 문제를 고친 뒤 `uncordon`한다.
 
-## 조사 순서
-
-### 1. 컨트롤 플레인에서
+## 3. 조사 순서
 
 ```bash
 kubectl get nodes -o wide
@@ -45,8 +46,6 @@ kubectl describe node worker1
 kubectl get events -A --field-selector involvedObject.kind=Node
 kubectl get pods -A -o wide --field-selector spec.nodeName=worker1
 ```
-
-### 2. 노드에서
 
 ```bash
 ssh worker1
@@ -63,8 +62,6 @@ free -m
 - kubelet이 계속 재시작(`activating`)한다면 죽고 있는 것이다. 이유는 저널에 있다.
 - 저널이 길면 검색한다. `journalctl -u kubelet | grep -i error | tail`.
 
-### 3. 고치고 확인
-
 ```bash
 systemctl daemon-reload      # 유닛 파일이나 drop-in을 바꿨을 때만
 systemctl restart kubelet
@@ -72,9 +69,11 @@ exit
 kubectl get nodes -w
 ```
 
-## 자주 만나는 kubelet 장애
+```demo
+node-triage-cka
+```
 
-### 설정 파일 위치 (kubeadm 클러스터)
+## 4. 자주 만나는 kubelet 장애
 
 | 항목 | 경로 |
 |---|---|
@@ -83,8 +82,6 @@ kubectl get nodes -w
 | kubelet kubeconfig | `/etc/kubernetes/kubelet.conf` |
 | CA 인증서 | `/etc/kubernetes/pki/ca.crt` |
 | 유닛 파일과 drop-in | `systemctl cat kubelet`으로 확인 |
-
-### 증상과 원인
 
 | 저널 메시지 유형 | 유력한 원인 | 조치 |
 |---|---|---|
@@ -96,7 +93,15 @@ kubectl get nodes -w
 
 > ⚠️ **함정**: 파일을 고치지 않고 kubelet만 재시작하면 몇 초 뒤 똑같이 죽는다. 재시작 뒤에는 저널을 다시 읽는다.
 
-### 컨테이너 런타임
+```check
+q: 설정 파일을 고치지 않고 kubelet만 재시작하면?
++ 다시 똑같이 죽는다
+- 저절로 고쳐진다
+- 노드가 삭제된다
+why: 원인은 저널에 있습니다.
+```
+
+## 5. 컨테이너 런타임
 
 ```bash
 systemctl status containerd
@@ -108,7 +113,7 @@ crictl ps -a
 - `crictl`은 런타임과 직접 통신하므로 API 서버가 없어도 동작한다.
 - `crictl`이 쓰는 엔드포인트는 `/etc/crictl.yaml`에 설정한다.
 
-## 유지보수 작업
+## 6. 유지보수 작업
 
 ```bash
 kubectl cordon worker1
@@ -121,7 +126,15 @@ kubectl uncordon worker1
 - 컨트롤러가 없는 Pod에는 `--force`가 필요하며 다시 생성되지 않는다.
 - PodDisruptionBudget이 축출을 막을 수 있다. `kubectl get pdb -A`로 확인한다.
 
-## SSH를 쓸 수 없을 때
+```check
+q: emptyDir를 쓰는 Pod가 있는 노드의 drain에 필요한 것은?
+- 없다
++ --delete-emptydir-data
+- etcd 백업
+why: 데이터가 사라지므로 명시해야 합니다.
+```
+
+## 7. SSH를 쓸 수 없을 때
 
 ```bash
 kubectl debug node/worker1 -it --image=busybox:1.28 --profile=sysadmin
@@ -132,8 +145,15 @@ chroot /host
 - kubelet이 살아 있어야만 동작한다. kubelet이 죽었으면 SSH가 필요하다.
 - 끝나면 `node-debugger-...` Pod를 삭제한다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- Troubleshooting은 CKA에서 배점이 가장 큰 도메인(30%)이고, `NotReady` 노드는 그중 대표 과제다.
+- 바깥에서 안으로 좁힌다. `kubectl get nodes`, `kubectl describe node`, 그다음 노드에 SSH로 들어가 kubelet과 컨테이너 런타임을 본다.
+- 노드에서는 `systemctl status kubelet`과 `journalctl -u kubelet`이 가장 빠른 답을 준다.
+- 컨디션이 `Unknown`이면 컨트롤 플레인이 kubelet의 소식을 못 받는 것이고, `Ready`가 `False`면 kubelet이 스스로 문제를 보고하는 것이다.
+- `cordon`은 새 스케줄만 막고, `drain`은 Pod까지 내보내며, `uncordon`은 다시 받게 한다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/tasks/debug/debug-cluster/`, `kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/`.
 
 ### 과제 1. NotReady 노드 복구
@@ -209,8 +229,6 @@ kubectl get pods -A -o wide --field-selector spec.nodeName=worker1
 kubectl get node worker1
 ```
 
-## 📖 용어
-
 - **kubelet** : 각 노드에서 Pod를 실행하고 노드 상태를 보고하는 에이전트.
 - **노드 컨디션** : `Ready`, `DiskPressure`처럼 Node 객체에 있는 건강 신호.
 - **Lease** : kubelet이 가벼운 하트비트로 갱신하는 작은 객체.
@@ -219,6 +237,7 @@ kubectl get node worker1
 - **drain** : 노드를 cordon하고 그 위의 Pod를 내보내는 것.
 - **crictl** : CRI 호환 컨테이너 런타임용 명령줄 클라이언트.
 - **drop-in 파일** : 유닛의 일부를 덮어쓰는 systemd 추가 파일.
+<!-- /more -->
 
 ## 📝 연습 문제
 
