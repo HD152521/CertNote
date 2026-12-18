@@ -1,18 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - Service와 네트워크 트러블슈팅
 
-## 📌 핵심 정리
+오늘은 Service와 네트워크 장애를 Pod부터 한 계층씩 올라가며 찾는다.
 
-- Service는 계층별로 디버깅한다. Pod, EndpointSlice, Service, DNS, kube-proxy와 네트워크 플러그인 순이다.
-- 엔드포인트가 비었다면 거의 항상 셀렉터 불일치이거나 Pod가 Ready가 아니다.
-- `targetPort`가 틀리면 엔드포인트는 있는데 연결이 거절된다.
-- 클러스터 안의 임시 Pod로 Pod IP, Service IP, 이름을 각각 따로 시험한다.
-- NetworkPolicy 차단은 타임아웃으로 나타나고, egress 규칙은 53번 DNS를 자주 빠뜨린다.
-
-## 디버깅 경로
-
-![Service 장애 진단 순서](/diagrams/cka-w5-service-debug-order.svg)
-
-### 1. Pod가 정상인가
+## 1. Pod가 정상인가
 
 ```bash
 kubectl get pods -n shop -l app=web -o wide
@@ -22,7 +13,7 @@ kubectl get pods -n shop --show-labels
 - `Ready`인 Pod만 Service 트래픽을 받는다.
 - readiness 프로브가 실패하면 Pod는 재시작 없이 엔드포인트에서 빠진다.
 
-### 2. Service가 그 Pod를 고르는가
+## 2. Service가 그 Pod를 고르는가
 
 ```bash
 kubectl describe svc web -n shop
@@ -53,7 +44,19 @@ spec:
     targetPort: 8080   # 컨테이너 포트
 ```
 
-### 3. 안에서 시험하기
+```demo
+svc-faults-cka
+```
+
+```check
+q: 엔드포인트는 있는데 connection refused라면?
+- 셀렉터 불일치
++ targetPort 오류
+- CoreDNS 중지
+why: 주소는 잡혔지만 포트가 틀렸습니다.
+```
+
+## 3. 안에서 시험하기
 
 ```bash
 kubectl run tmp -n shop --rm -it --restart=Never --image=busybox:1.28 -- sh
@@ -67,7 +70,19 @@ nslookup web
 - Pod IP는 되고 Service IP가 안 되면 Service 정의나 kube-proxy를 본다.
 - Service IP는 되고 이름이 안 되면 DNS를 본다.
 
-## DNS 장애
+```demo
+svc-debug-order-cka
+```
+
+```check
+q: Service IP는 되는데 이름이 안 되면?
++ DNS
+- 애플리케이션
+- targetPort
+why: 계층을 하나씩 분리하면 보입니다.
+```
+
+## 4. DNS 장애
 
 ```bash
 kubectl -n kube-system get pods -l k8s-app=kube-dns
@@ -87,7 +102,7 @@ kubectl exec tmp -- cat /etc/resolv.conf
 - CoreDNS의 Service와 Deployment 레이블은 옛 이름 `kube-dns`를 유지한다.
 - ConfigMap을 고친 뒤에는 `kubectl -n kube-system rollout restart deployment coredns`로 반영한다.
 
-## kube-proxy와 Pod 네트워크
+## 5. kube-proxy와 Pod 네트워크
 
 ```bash
 kubectl -n kube-system get pods -l k8s-app=kube-proxy -o wide
@@ -101,7 +116,7 @@ kubectl -n kube-system get ds
 - 노드 간 Pod 통신이 안 되면 CNI 플러그인을 본다. DaemonSet Pod와 `/etc/cni/net.d/`를 확인한다.
 - 네트워크 플러그인 메시지와 함께 `NotReady`인 노드는 대개 동작하는 CNI가 없다.
 
-## NetworkPolicy 문제
+## 6. NetworkPolicy 문제
 
 ```bash
 kubectl get networkpolicy -n shop
@@ -134,12 +149,10 @@ spec:
 
 - 실제 적용에는 NetworkPolicy를 지원하는 네트워크 플러그인이 필요하다.
 
-## Ingress와 Gateway 점검
+## 7. 진입점과 노출 유형
 
 - Ingress: 컨트롤러가 설치되어 있고 `ingressClassName`이 맞으며 백엔드 Service와 포트가 존재하는지 확인한다. `kubectl describe ingress`를 본다.
 - Gateway API: `kubectl describe`로 Gateway의 `Accepted`·`Programmed`, HTTPRoute의 `Accepted`·`ResolvedRefs` 컨디션을 확인한다.
-
-## 노출 유형 한눈에
 
 | 타입 | 접근 범위 | 흔한 장애 |
 |---|---|---|
@@ -151,8 +164,15 @@ spec:
 - NodePort 문제는 ClusterIP를 먼저 시험한다. 되면 노드 경로가 문제다.
 - 공급자가 없는 순수 kubeadm 클러스터에서 `LoadBalancer`가 `<pending>`인 것은 정상이다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- Service는 계층별로 디버깅한다. Pod, EndpointSlice, Service, DNS, kube-proxy와 네트워크 플러그인 순이다.
+- 엔드포인트가 비었다면 거의 항상 셀렉터 불일치이거나 Pod가 Ready가 아니다.
+- `targetPort`가 틀리면 엔드포인트는 있는데 연결이 거절된다.
+- 클러스터 안의 임시 Pod로 Pod IP, Service IP, 이름을 각각 따로 시험한다.
+- NetworkPolicy 차단은 타임아웃으로 나타나고, egress 규칙은 53번 DNS를 자주 빠뜨린다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/tasks/debug/debug-application/debug-service/`, `kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/`, `kubernetes.io/docs/concepts/services-networking/network-policies/`.
 
 ### 과제 1. 엔드포인트 없는 Service 고치기
@@ -206,8 +226,6 @@ kubectl -n kube-system rollout status deploy coredns
 kubectl run d --rm -it --restart=Never --image=busybox:1.28 -- nslookup kubernetes.default
 ```
 
-## 📖 용어
-
 - **EndpointSlice** : Service 뒤의 네트워크 엔드포인트 목록 객체.
 - **셀렉터** : Service나 정책이 Pod를 고르는 레이블 조건.
 - **targetPort** : 트래픽을 받는 Pod 쪽 포트.
@@ -216,6 +234,7 @@ kubectl run d --rm -it --restart=Never --image=busybox:1.28 -- nslookup kubernet
 - **kube-proxy** : Service 가상 IP를 구현하는 노드 컴포넌트.
 - **CNI** : Pod 네트워크를 제공하는 플러그인 인터페이스.
 - **Egress** : Pod에서 나가는 트래픽.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -329,6 +329,73 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: 'Pod의 targetPort에 닿습니다. NetworkPolicy가 거를 수 있습니다' },
     ],
   },
+  'node-triage-cka': {
+    nodes: [
+      { name: 'get·describe', sub: '컨트롤 플레인' },
+      { name: 'kubelet', sub: 'status·journal' },
+      { name: '런타임', sub: 'containerd' },
+      { name: '고치고 확인', sub: 'get nodes -w' },
+    ],
+    steps: [
+      { active: [0], text: 'Conditions와 이벤트를 먼저 읽습니다' },
+      { active: [1], text: '노드에 들어가 kubelet 상태와 저널을 봅니다' },
+      { active: [2], text: '런타임, 디스크, 메모리를 확인합니다' },
+      { active: [3], text: '고친 뒤 재시작하고 Ready를 지켜봅니다' },
+    ],
+  },
+  'no-kubectl-cka': {
+    nodes: [
+      { name: 'crictl ps -a', sub: '컨테이너 유무' },
+      { name: 'crictl logs', sub: '종료 이유' },
+      { name: 'kubelet 저널', sub: '생성 실패' },
+      { name: '매니페스트', sub: '수정' },
+    ],
+    steps: [
+      { active: [0], text: '컨테이너가 있는지, 계속 Exited인지 봅니다' },
+      { active: [1], text: 'Exited가 반복되면 로그를 읽습니다' },
+      { active: [2], text: '컨테이너가 아예 없으면 kubelet 저널을 읽습니다' },
+      { active: [3], text: '매니페스트를 고치면 kubelet이 다시 띄웁니다' },
+    ],
+  },
+  'log-sidecar-cka': {
+    nodes: [
+      { name: 'app', sub: '파일에 기록' },
+      { name: 'emptyDir', sub: '공유 볼륨' },
+      { name: '사이드카', sub: 'tail -F' },
+      { name: 'kubectl logs', sub: 'stdout' },
+    ],
+    steps: [
+      { active: [0, 1], text: '앱이 로그를 공유 볼륨의 파일에 씁니다' },
+      { active: [1, 2], text: '네이티브 사이드카가 그 파일을 읽습니다' },
+      { active: [2, 3], text: 'stdout으로 내보내 kubectl logs로 볼 수 있습니다' },
+    ],
+  },
+  'svc-debug-order-cka': {
+    nodes: [
+      { name: 'Pod IP', sub: '앱·Pod 네트워크' },
+      { name: 'Service IP', sub: 'kube-proxy' },
+      { name: '이름', sub: 'DNS' },
+    ],
+    steps: [
+      { active: [0], text: 'Pod IP로 먼저 접속합니다. 실패하면 앱이나 Pod 네트워크입니다' },
+      { active: [1], text: 'Pod IP는 되고 Service IP가 안 되면 Service나 kube-proxy입니다' },
+      { active: [2], text: 'Service IP는 되고 이름이 안 되면 DNS입니다' },
+    ],
+  },
+  'evidence-order-cka': {
+    nodes: [
+      { name: 'get', sub: '상태' },
+      { name: 'describe', sub: '조건' },
+      { name: '이벤트', sub: '기록' },
+      { name: '로그', sub: '원인' },
+    ],
+    steps: [
+      { active: [0], text: 'get으로 어느 객체가 이상한지 봅니다' },
+      { active: [1], text: 'describe로 조건과 메시지를 읽습니다' },
+      { active: [2], text: '이벤트에서 무슨 일이 있었는지 봅니다' },
+      { active: [3], text: '컨테이너가 시작했다면 로그를 봅니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -624,6 +691,71 @@ export const PICKS: Record<string, PickData> = {
       { label: '특정 클라이언트만 타임아웃', on: [1], note: '양쪽의 NetworkPolicy를 봅니다' },
       { label: 'could not resolve host', on: [2], note: 'CoreDNS와 53 포트 egress를 봅니다' },
       { label: 'EndpointSlice가 빔', on: [3], note: 'selector 라벨과 readiness를 봅니다' },
+    ],
+  },
+  'node-status-cka': {
+    boxes: [
+      { name: 'kubelet 하트비트', sub: 'Lease·status' },
+      { name: 'kubelet 보고', sub: 'Ready 값' },
+      { name: '스케줄', sub: 'cordon 표시' },
+    ],
+    options: [
+      { label: 'Unknown', on: [0], note: '컨트롤 플레인이 kubelet의 소식을 받지 못합니다' },
+      { label: 'False', on: [1], note: 'kubelet이 스스로 Pod를 돌릴 수 없다고 보고합니다' },
+      { label: 'SchedulingDisabled', on: [2], note: '장애가 아니라 누군가 cordon한 것입니다' },
+    ],
+  },
+  'cp-symptoms-cka': {
+    boxes: [
+      { name: 'API 서버', sub: '6443' },
+      { name: 'kube-scheduler', sub: '배정' },
+      { name: 'controller-manager', sub: '복제본' },
+      { name: 'etcd', sub: '저장소' },
+    ],
+    options: [
+      { label: 'connection refused', on: [0, 3], note: 'API 서버, 그다음 etcd와 kubelet을 봅니다' },
+      { label: '이벤트 없는 Pending', on: [1], note: '스케줄러가 돌지 않을 가능성이 큽니다' },
+      { label: 'scale해도 Pod 없음', on: [2], note: '컨트롤러 매니저를 봅니다' },
+      { label: '요청이 느리거나 타임아웃', on: [3], note: 'etcd를 봅니다' },
+    ],
+  },
+  'logs-or-events-cka': {
+    boxes: [
+      { name: 'describe·이벤트', sub: '시작 못 함' },
+      { name: 'kubectl logs', sub: '시작한 뒤' },
+      { name: '종료 코드', sub: 'lastState' },
+    ],
+    options: [
+      { label: 'ImagePullBackOff', on: [0], note: '시작하지 못했으므로 로그가 없습니다. 이벤트를 봅니다' },
+      { label: 'CrashLoopBackOff', on: [1, 2], note: '--previous 로그와 종료 코드를 봅니다' },
+      { label: 'OOMKilled', on: [2], note: '메모리 limit 초과나 노드 메모리 압박입니다. 137' },
+    ],
+  },
+  'svc-faults-cka': {
+    boxes: [
+      { name: '셀렉터', sub: '레이블 일치' },
+      { name: 'EndpointSlice', sub: '주소' },
+      { name: 'targetPort', sub: '컨테이너 포트' },
+      { name: '네트워크', sub: '정책·CNI' },
+    ],
+    options: [
+      { label: '엔드포인트 없음', on: [0, 1], note: '셀렉터가 안 맞거나 Ready Pod가 없습니다' },
+      { label: 'connection refused', on: [2], note: '앱이 듣는 포트와 targetPort가 다릅니다' },
+      { label: '타임아웃', on: [3], note: 'NetworkPolicy나 노드·CNI를 봅니다' },
+    ],
+  },
+  'fix-patterns-cka': {
+    boxes: [
+      { name: '서비스', sub: 'systemd' },
+      { name: '매니페스트', sub: '정적 Pod' },
+      { name: '객체', sub: 'kubectl' },
+      { name: '컨트롤러', sub: 'Deployment' },
+    ],
+    options: [
+      { label: 'kubelet 중지', on: [0], note: 'systemctl enable --now로 켜고 유지되게 합니다' },
+      { label: '잘못된 플래그', on: [1], note: '매니페스트를 고치고 컨테이너 복귀를 기다립니다' },
+      { label: '셀렉터 불일치', on: [2], note: 'kubectl set selector나 edit svc를 씁니다' },
+      { label: '잘못된 이미지', on: [3], note: 'Pod가 아니라 컨트롤러에 set image를 합니다' },
     ],
   },
 };

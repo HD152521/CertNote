@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 모니터링과 컨테이너 로그
 
-## 📌 핵심 정리
+오늘은 kubectl top과 로그, 그리고 로그가 없을 때 이유를 찾는 법을 본다.
 
-- `kubectl top`은 metrics-server가 필요하다. `metrics.k8s.io` API는 현재 CPU·메모리만 주고 이력은 없다.
-- `kubectl logs`는 stdout·stderr를 읽는다. `--previous`는 죽은 직전 인스턴스의 로그를 보여준다.
-- 컨테이너가 시작조차 못 해 로그가 없으면 `kubectl describe pod`와 이벤트가 이유를 알려준다.
-- 종료 사유와 종료 코드로 애플리케이션 오류인지 시스템이 죽였는지 구분한다.
-- 시험은 결과를 파일에 쓰라고 자주 하므로 정렬과 필터를 연습한다.
-
-## 리소스 모니터링
-
-### 메트릭 파이프라인
+## 1. 리소스 모니터링
 
 - metrics-server가 각 kubelet에서 사용량을 모아 집계 API `metrics.k8s.io`로 노출한다.
 - Horizontal Pod Autoscaler와 `kubectl top`이 모두 여기에 의존한다.
@@ -31,18 +24,18 @@ kubectl top pods -A -l app=web
 | metrics-server Pod가 준비 안 됨 | `kubectl logs -n kube-system deploy/metrics-server` |
 | kubelet 대상 인증서 오류 | kubelet 서빙 인증서 설정 |
 
+<!-- more -->
 > 💡 버려도 되는 실습 환경이라면 metrics-server의 `--kubelet-insecure-tls`로 kubelet 인증서 검증을 건너뛸 수 있다. 운영 해법으로 쓰지 않는다.
+<!-- /more -->
 
-## 컨테이너 로그
-
-### 로그는 어디서 오는가
+## 2. 로그는 어디서 오는가
 
 - 런타임이 컨테이너의 stdout·stderr를 노드 파일에 저장한다. `/var/log/pods`에 있고 `/var/log/containers`에 링크된다.
 - kubelet이 로테이션한다. 기본값은 `containerLogMaxSize` 10Mi, `containerLogMaxFiles` 5다.
 - `kubectl logs`는 최신 로그 파일만 반환하므로 로테이션된 과거 데이터는 안 보인다.
 - Pod를 지우면 로그도 사라지므로 중앙 수집에는 노드 에이전트나 사이드카가 필요하다.
 
-### 외워 둘 플래그
+## 3. 외워 둘 플래그
 
 ```bash
 kubectl logs web                          # 단일 컨테이너
@@ -57,12 +50,25 @@ kubectl logs -l app=web --tail=20
 - 컨테이너가 여러 개인데 `-c`를 안 주면 기본 컨테이너가 선택되어 원하는 것이 아닐 수 있다.
 - init 컨테이너도 `-c`로 고른다.
 
-### 파일에 로그를 쓰는 애플리케이션
+```check
+q: 죽은 직전 컨테이너의 로그를 보는 플래그는?
+- f
++ --previous
+- -tail
+why: 직전 인스턴스의 로그를 보여 줍니다.
+```
+
+## 4. 파일에 로그를 쓰는 앱
 
 파일에만 로그를 쓰는 컨테이너는 `kubectl logs`에 아무것도 안 나온다. 스트리밍 사이드카로 해결한다.
 
-![app 컨테이너의 emptyDir 로그 파일을 네이티브 사이드카가 stdout으로 내보내 kubectl logs로 읽는 구조](/diagrams/cka-w5-streaming-sidecar-logging.svg)
+`restartPolicy: Always`를 가진 init 컨테이너가 네이티브 사이드카다. 앱보다 먼저 시작해 계속 실행된다.
 
+```demo
+log-sidecar-cka
+```
+
+<!-- more -->
 ```yaml
 apiVersion: v1
 kind: Pod
@@ -86,10 +92,9 @@ spec:
   - name: logs
     emptyDir: {}
 ```
+<!-- /more -->
 
-`restartPolicy: Always`를 가진 init 컨테이너가 네이티브 사이드카다. 앱보다 먼저 시작해 계속 실행된다.
-
-## 로그가 없을 때
+## 5. 로그가 없을 때
 
 ```bash
 kubectl describe pod web
@@ -106,8 +111,6 @@ kubectl get pod web -o jsonpath='{.status.containerStatuses[0].lastState.termina
 | `Pending` | 스케줄 문제: 자원, 테인트, 셀렉터, 바인딩 안 된 PVC |
 | 오래 `ContainerCreating` | 볼륨 마운트나 CNI 문제 |
 
-![컨테이너가 시작했으면 로그를, 시작하지 못했으면 describe와 이벤트를 본다.](/diagrams/cka-w5-logs-or-events.svg)
-
 | 종료 코드·사유 | 뜻 |
 |---|---|
 | `OOMKilled`, 137 | 메모리 limit 초과 또는 노드 메모리 압박 |
@@ -116,7 +119,19 @@ kubectl get pod web -o jsonpath='{.status.containerStatuses[0].lastState.termina
 | 127 | 명령을 찾을 수 없음 |
 | 1 | 애플리케이션 오류. 로그를 읽는다 |
 
-## 실행 중인 Pod 들여다보기
+```demo
+logs-or-events-cka
+```
+
+```check
+q: 종료 코드 127의 뜻은?
+- 메모리 초과
++ 명령을 찾을 수 없음
+- SIGTERM
+why: 143이 SIGTERM, 137이 SIGKILL입니다.
+```
+
+## 6. 실행 중인 Pod 들여다보기
 
 ```bash
 kubectl exec -it web -c app -- sh
@@ -128,7 +143,7 @@ kubectl cp web:/var/log/app.log ./app.log
 - 이미지에 셸이 없으면 임시(ephemeral) 디버그 컨테이너를 쓴다.
 - `--copy-to`는 원본을 건드리지 않고 바꿔 볼 수 있는 복사본을 만든다.
 
-## 채점용 결과 파일 만들기
+## 7. 채점용 결과 파일
 
 출력 결과를 파일로 요구하는 과제가 많고, 여기서 작은 실수로 점수를 잃는다.
 
@@ -143,8 +158,15 @@ kubectl cp web:/var/log/app.log ./app.log
 - `>`로 파일을 만들고, `>>`는 과제가 이어쓰기를 요구할 때만 쓴다.
 - 과제를 떠나기 전에 `cat`으로 파일을 연다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- `kubectl top`은 metrics-server가 필요하다. `metrics.k8s.io` API는 현재 CPU·메모리만 주고 이력은 없다.
+- `kubectl logs`는 stdout·stderr를 읽는다. `--previous`는 죽은 직전 인스턴스의 로그를 보여준다.
+- 컨테이너가 시작조차 못 해 로그가 없으면 `kubectl describe pod`와 이벤트가 이유를 알려준다.
+- 종료 사유와 종료 코드로 애플리케이션 오류인지 시스템이 죽였는지 구분한다.
+- 시험은 결과를 파일에 쓰라고 자주 하므로 정렬과 필터를 연습한다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/concepts/cluster-administration/logging/`, `kubernetes.io/docs/tasks/debug/debug-cluster/resource-usage-monitoring/`, `kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/`.
 
 ### 과제 1. 가장 무거운 Pod 찾기
@@ -197,8 +219,6 @@ kubectl describe pod cart
 tail -n 5 /tmp/cart-prev.log
 ```
 
-## 📖 용어
-
 - **metrics-server** : 현재 리소스 사용량을 메모리에 모으는 가벼운 수집기.
 - **집계 API** : 메인 API 서버 뒤의 확장 서버가 제공하는 API.
 - **stdout/stderr** : 컨테이너 로그가 담는 두 출력 스트림.
@@ -207,6 +227,7 @@ tail -n 5 /tmp/cart-prev.log
 - **임시 컨테이너** : 디버깅하려고 실행 중인 Pod에 추가하는 일시적 컨테이너.
 - **종료 코드** : 프로세스가 끝날 때 돌려주는 숫자.
 - **CrashLoopBackOff** : 반복 재시작 사이에 대기하는 상태.
+<!-- /more -->
 
 ## 📝 연습 문제
 
