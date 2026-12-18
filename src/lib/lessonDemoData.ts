@@ -1061,6 +1061,48 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '애플리케이션 연결만 대상으로 전환하면 다운타임이 수 분 이내입니다' },
     ],
   },
+  'imds-w12': {
+    nodes: [
+      { name: '공격자', sub: '잘못 구성된 WAF로 SSRF' },
+      { name: 'EC2 앱', sub: '대신 요청을 보내 줌' },
+      { name: 'IMDS', sub: '169.254.169.254' },
+      { name: 'IAM Role 키', sub: 'STS 임시 자격증명' },
+    ],
+    steps: [
+      { active: [0, 1], text: '공격자가 SSRF로 서버가 내부 주소를 대신 호출하게 만듭니다' },
+      { active: [1, 2], text: 'IMDSv1은 토큰 없는 단순 GET이라 그대로 응답합니다' },
+      { active: [2, 3], text: '임시 자격증명이 새어 나가고, 권한이 넓으면 S3 전체를 읽습니다. Capital One 사고입니다' },
+      { active: [2], text: 'IMDSv2는 PUT으로 세션 토큰을 먼저 받아야 조회되어 SSRF로 우회하기 어렵습니다' },
+    ],
+  },
+  'asg-health-w12': {
+    nodes: [
+      { name: 'EC2 상태 체크', sub: '호스트와 OS만 봄' },
+      { name: '앱 프로세스', sub: '행이 걸리거나 포트 무응답' },
+      { name: 'ELB 헬스 체크', sub: '실제 HTTP 경로를 찔러 봄' },
+      { name: 'ASG', sub: '비정상 인스턴스를 교체' },
+    ],
+    steps: [
+      { active: [0, 1], text: '앱이 멈춰도 OS가 살아 있으면 EC2 체크는 정상으로 봅니다. 사용자는 503을 받는 침묵 장애입니다' },
+      { active: [2, 1], text: 'ELB 헬스 체크가 실제 경로를 찔러 애플리케이션 장애를 비정상으로 판정합니다' },
+      { active: [2, 3], text: 'ASG의 헬스 체크 유형을 ELB로 바꾸고 이 판정을 기준으로 삼습니다' },
+      { active: [3], text: '비정상 인스턴스가 교체됩니다. 명시적으로 활성화하지 않으면 이 일은 일어나지 않습니다' },
+    ],
+  },
+  'lustre-w12': {
+    nodes: [
+      { name: 'S3 데이터셋', sub: 'lazy load로 끌어옴' },
+      { name: 'Lustre 메타데이터', sub: '파일을 잘게 스트라이핑' },
+      { name: 'OST 여러 개', sub: '분산 저장, 병렬 읽기' },
+      { name: '컴퓨트 노드 수백 개', sub: '동시에 읽음' },
+    ],
+    steps: [
+      { active: [0], text: 'S3를 백엔드로 직접 연결해 학습 시점에 대용량 데이터셋을 가져옵니다' },
+      { active: [1, 2], text: '파일을 여러 OST에 스트라이핑해 단일 디스크 대역폭에 막히지 않습니다' },
+      { active: [2, 3], text: '수백 노드가 한 데이터셋을 동시에 읽어 수백 GB/s의 집계 처리량을 냅니다' },
+      { active: [3], text: '일반 NFS인 EFS는 단일 마운트 타깃을 거쳐 이런 극한 병렬에는 못 미칩니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2439,6 +2481,108 @@ export const PICKS: Record<string, PickData> = {
       { label: 'Oracle에서 Aurora PostgreSQL로, 다운타임 최소', on: [0], note: 'SCT로 스키마를 변환하고 Full Load + CDC를 씁니다.' },
       { label: '데이터센터의 서버를 코드 변경 없이 EC2로 영구 이전', on: [1], note: '컷오버 후 소스를 폐기합니다.' },
       { label: '운영은 그대로 두고 DR만 대비', on: [2], note: '평소 복제를 유지하다 장애 시에만 페일오버합니다.' },
+    ],
+  },
+  'iam-eval-pick-w12': {
+    boxes: [
+      { name: '명시적 Deny', sub: '모든 Allow보다 우선' },
+      { name: 'SCP', sub: '조직 전체의 천장' },
+      { name: 'Permission Boundary', sub: '개별 주체의 천장' },
+      { name: 'Block Public Access', sub: '정책 위의 최종 차단막' },
+    ],
+    options: [
+      { label: '한 정책은 Allow, 다른 정책은 Deny', on: [0], note: '결과는 무조건 Deny입니다.' },
+      { label: '계정 관리자가 Allow를 줬는데도 막힌다', on: [1], note: 'SCP가 막으면 Allow가 소용없습니다.' },
+      { label: '위임받은 관리자가 자기 권한 이상을 못 주게', on: [2], note: '안전장치로 쓰입니다.' },
+      { label: '버킷 정책으로 public을 허용했는데 접근이 안 된다', on: [3], note: 'BPA는 정책 평가 위에 덮입니다.' },
+    ],
+  },
+  'net-detect-pick-w12': {
+    boxes: [
+      { name: 'Security Group', sub: 'stateful, Allow만' },
+      { name: 'NACL', sub: 'stateless, Deny 가능' },
+      { name: 'GuardDuty', sub: '위협 행동' },
+      { name: 'Inspector', sub: 'CVE 취약점' },
+      { name: 'Macie', sub: 'S3의 PII' },
+    ],
+    options: [
+      { label: '특정 악성 IP를 차단하라', on: [1], note: 'SG에는 Deny 규칙이 없습니다.' },
+      { label: '응답 트래픽이 규칙 없이도 자동 허용된다', on: [0], note: '연결 추적 테이블을 유지하기 때문입니다.' },
+      { label: '암호화폐 채굴과 악성 IP 통신', on: [2], note: 'VPC Flow, DNS, CloudTrail 로그를 ML로 분석합니다.' },
+      { label: '패치 안 된 EC2 소프트웨어', on: [3], note: 'OS와 소프트웨어 취약점을 스캔합니다.' },
+      { label: 'S3에 주민번호가 있는지', on: [4], note: '개인정보를 자동 분류합니다. 셋 다 자동 차단은 하지 않습니다.' },
+    ],
+  },
+  'repl-pick-w12': {
+    boxes: [
+      { name: 'RDS Multi-AZ', sub: '동기, RPO 0, 읽기 불가' },
+      { name: 'Read Replica', sub: '비동기, 읽기 확장' },
+      { name: 'Aurora Global', sub: '단일 라이터, 승격 필요' },
+      { name: 'DynamoDB Global Tables', sub: '모든 리전에서 쓰기' },
+    ],
+    options: [
+      { label: 'AZ 장애에도 데이터를 잃으면 안 된다', on: [0], note: '스탠바이로 자동 전환되며 약 60~120초 걸립니다.' },
+      { label: '읽기를 분산하되 방금 쓴 값은 안 읽어도 된다', on: [1], note: '복제 지연이 있어 강한 일관성에는 부적합합니다.' },
+      { label: '관계형 DB의 리전 장애 대비', on: [2], note: '복제 지연은 보통 1초 미만입니다.' },
+      { label: '여러 리전에서 동시에 읽고 쓰는 NoSQL', on: [3], note: '충돌은 last-writer-wins로 해소합니다.' },
+    ],
+  },
+  'decouple-pick-w12': {
+    boxes: [
+      { name: 'SQS', sub: '큐로 폭증 흡수, DLQ' },
+      { name: 'SNS Fanout', sub: '한 이벤트를 여러 구독자에' },
+      { name: 'EventBridge', sub: '규칙 기반 라우팅' },
+      { name: 'Step Functions', sub: '워크플로 오케스트레이션' },
+      { name: 'FIFO 큐', sub: '엄격한 순서 보장' },
+    ],
+    options: [
+      { label: '생산자와 소비자를 분리하고 폭증을 흡수', on: [0], note: 'visibility timeout은 처리 시간보다 넉넉히 둡니다.' },
+      { label: '한 이벤트를 여러 시스템에 뿌린다', on: [1], note: 'SNS에서 여러 SQS로 보냅니다.' },
+      { label: '이벤트 패턴에 따라 대상을 고른다', on: [2], note: '규칙 기반으로 라우팅합니다.' },
+      { label: '여러 단계의 작업 흐름을 관리', on: [3], note: '상태를 가진 워크플로를 오케스트레이션합니다.' },
+      { label: '순서가 반드시 보장돼야 한다', on: [4], note: '표준 SNS와 SQS는 순서를 보장하지 않습니다.' },
+    ],
+  },
+  'compute-pick-w12': {
+    boxes: [
+      { name: 'Cluster 배치', sub: '노드 간 최저 지연' },
+      { name: 'Spread 배치', sub: '장애 격리' },
+      { name: 'Provisioned Concurrency', sub: '콜드 스타트 제거' },
+      { name: 'Reserved Concurrency', sub: '동시 실행 상한 예약' },
+    ],
+    options: [
+      { label: 'HPC와 분산 학습, 노드 간 통신이 잦다', on: [0], note: '같은 랙과 AZ에 모읍니다.' },
+      { label: '서로 다른 하드웨어에 흩어 고가용성', on: [1], note: '그룹당 AZ별 7개 제한이 있습니다.' },
+      { label: 'Lambda 콜드 스타트를 없애고 싶다', on: [2], note: '실행 환경을 미리 띄워 따뜻하게 유지합니다.' },
+      { label: '다른 함수가 계정 한도를 다 쓰는 것을 막는다', on: [3], note: '콜드 스타트 제거가 아니라 상한 예약입니다.' },
+    ],
+  },
+  'db-cache-pick-w12': {
+    boxes: [
+      { name: 'Read Replica', sub: '읽기 분산' },
+      { name: 'DAX', sub: 'DynamoDB 전용, μs' },
+      { name: 'ElastiCache', sub: '휘발성 캐시, ms' },
+      { name: 'MemoryDB', sub: '영속성 있는 인메모리 DB' },
+    ],
+    options: [
+      { label: '읽기 트래픽을 프라이머리에서 떼어 낸다', on: [0], note: '복제 지연이 있어 강한 일관성 읽기는 안 됩니다.' },
+      { label: 'DynamoDB를 마이크로초로 읽는다', on: [1], note: '캐시 히트 시 DynamoDB까지 가지 않습니다.' },
+      { label: 'RDS 앞에서 세션과 리더보드를 캐싱', on: [2], note: 'DAX는 DynamoDB 전용입니다.' },
+      { label: '인메모리 속도에 데이터 유실도 안 된다', on: [3], note: '다중 AZ 트랜잭션 로그로 primary 저장소가 됩니다.' },
+    ],
+  },
+  'global-pick-w12': {
+    boxes: [
+      { name: 'CloudFront', sub: 'HTTP 캐시' },
+      { name: 'Global Accelerator', sub: 'TCP/UDP 백본 가속' },
+      { name: 'SQS', sub: '한 번 처리하고 삭제' },
+      { name: 'Kinesis', sub: '다중 컨슈머와 재생' },
+    ],
+    options: [
+      { label: '정적 파일과 동영상을 사용자 근처에서', on: [0], note: '왕복 거리를 물리적으로 줄입니다.' },
+      { label: '게임과 VoIP, 고정 IP가 필요하다', on: [1], note: '캐시하지 못하는 비-HTTP 트래픽입니다.' },
+      { label: '작업을 한 번씩만 처리하고 폭증을 흡수', on: [2], note: '메시지를 가져가면 삭제되어 재생할 수 없습니다.' },
+      { label: '분석팀과 추천팀이 같은 스트림을 각자 처리', on: [3], note: 'fan-out과 replay 시나리오의 정답입니다.' },
     ],
   },
 };
