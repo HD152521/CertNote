@@ -1,17 +1,14 @@
+<!-- layout: steps -->
 # Day 4 - DynamoDB: 트랜잭션, 조건부 쓰기, TTL의 내부 동작
 
-DynamoDB가 "NoSQL은 트랜잭션이 없다"는 편견을 깬 것은 2018년 11월이었다. 그 이전까지는 금융 시스템이나 재고 관리처럼 ACID가 필요한 워크로드에 DynamoDB를 쓰려면 애플리케이션 레이어에서 복잡한 분산 락을 직접 구현해야 했다. TransactWriteItems API 출시로 여러 테이블에 걸친 원자적 쓰기가 가능해지면서 그 벽이 사라졌다. 그러나 트랜잭션을 무작정 쓰면 비용이 정확히 2배가 되고, 조건부 쓰기의 멱등성 특성을 모르면 네트워크 재시도가 데이터 중복을 만든다. 이 day에서는 DynamoDB 트랜잭션의 2단계 커밋 내부 동작, 조건부 쓰기로 경쟁 조건을 방지하는 패턴, TTL이 비동기로 삭제하는 이유와 그 함의를 깊이 파고든다.
+오늘은 동시에 쓰는 요청을 안전하게 다룬다. 트랜잭션, 조건부 쓰기, TTL, 분산 락이다.
 
-## DynamoDB 트랜잭션의 2PC 내부 동작
-
-DynamoDB 트랜잭션은 분산 데이터베이스 이론의 **2단계 커밋(2-Phase Commit, 2PC)** 프로토콜을 기반으로 구현된다. 2PC는 짐 그레이(Jim Gray)가 1970년대에 형식화한 알고리즘으로, 분산 시스템에서 원자적 커밋을 보장하는 표준 방법이다.
+## 1. 트랜잭션은 2단계
 
 1단계(Prepare): 트랜잭션에 포함된 모든 항목의 조건을 검사하고 변경을 준비한다. 하나라도 실패하면 전체 롤백. (DynamoDB는 전통적인 2단계 잠금(2PL)과 달리 항목에 락을 걸지 않는다 — 충돌하는 트랜잭션은 잠금 대기가 아니라 실패·재시도로 처리된다.)
 2단계(Commit): 모든 항목의 조건이 만족됐을 때 실제 변경을 적용한다.
 
 이 2단계 과정 때문에 트랜잭션은 일반 쓰기의 **2배 WCU**를 소비한다 — Prepare 단계와 Commit 단계 각각 용량이 필요하다.
-
-![Prepare 에서 모든 항목의 조건을 검사하고 모두 통과하면 Commit, 하나라도 실패하면 전체 취소하는 DynamoDB 트랜잭션](/diagrams/dva-c02-w6-transaction-2pc.svg)
 
 ```python
 import boto3
@@ -72,13 +69,21 @@ response = dynamodb.transact_write_items(
 | BatchWriteItem | ❌ 원자성 없음 | 25개 | 16MB | 1× WCU |
 | BatchGetItem | ❌ 원자성 없음 | 100개 | 16MB | 1× RCU |
 
-2PC는 코디네이터(Coordinator)와 참여자(Participant) 모델을 사용한다. DynamoDB 내부에서 코디네이터는 트랜잭션 요청을 받아 각 파티션 스토리지(참여자)에게 Prepare 메시지를 보낸다. 모든 참여자가 "준비됐다"고 응답하면 Commit을 전파한다. 하나라도 실패하면 Abort를 전파한다. 전통적인 2PC의 고전적 약점은 코디네이터 장애 시 참여자들이 락을 보유한 채로 블로킹되는 것인데, DynamoDB는 참여자가 애초에 락을 걸지 않는 방식으로 이 문제를 피한다(AWS 발표 논문, USENIX ATC 2023).
-
 > ⚠️ **함정**: BatchWriteItem은 원자적이지 않다. 25개 중 일부는 성공하고 일부는 실패할 수 있다. 실패한 항목은 `UnprocessedItems`에 담겨 반환된다. 개발자가 직접 `UnprocessedItems`를 처리하는 재시도 로직을 구현해야 한다. 원자성이 필요하면 반드시 TransactWriteItems를 사용해야 한다.
 
-## 트랜잭션 격리 수준 — Serializable
+```demo
+w6-2pc-dva-c02
+```
 
-DynamoDB 트랜잭션은 ANSI SQL의 격리 수준 중 가장 강한 **Serializable**을 보장한다. 트랜잭션이 실행되는 동안 다른 트랜잭션이나 개별 쓰기가 해당 항목을 변경할 수 없다.
+<!-- more -->
+DynamoDB가 "NoSQL은 트랜잭션이 없다"는 편견을 깬 것은 2018년 11월이었다. 그 이전까지는 금융 시스템이나 재고 관리처럼 ACID가 필요한 워크로드에 DynamoDB를 쓰려면 애플리케이션 레이어에서 복잡한 분산 락을 직접 구현해야 했다. TransactWriteItems API 출시로 여러 테이블에 걸친 원자적 쓰기가 가능해지면서 그 벽이 사라졌다. 그러나 트랜잭션을 무작정 쓰면 비용이 정확히 2배가 되고, 조건부 쓰기의 멱등성 특성을 모르면 네트워크 재시도가 데이터 중복을 만든다. 이 day에서는 DynamoDB 트랜잭션의 2단계 커밋 내부 동작, 조건부 쓰기로 경쟁 조건을 방지하는 패턴, TTL이 비동기로 삭제하는 이유와 그 함의를 깊이 파고든다.
+
+DynamoDB 트랜잭션은 분산 데이터베이스 이론의 **2단계 커밋(2-Phase Commit, 2PC)** 프로토콜을 기반으로 구현된다. 2PC는 짐 그레이(Jim Gray)가 1970년대에 형식화한 알고리즘으로, 분산 시스템에서 원자적 커밋을 보장하는 표준 방법이다.
+
+2PC는 코디네이터(Coordinator)와 참여자(Participant) 모델을 사용한다. DynamoDB 내부에서 코디네이터는 트랜잭션 요청을 받아 각 파티션 스토리지(참여자)에게 Prepare 메시지를 보낸다. 모든 참여자가 "준비됐다"고 응답하면 Commit을 전파한다. 하나라도 실패하면 Abort를 전파한다. 전통적인 2PC의 고전적 약점은 코디네이터 장애 시 참여자들이 락을 보유한 채로 블로킹되는 것인데, DynamoDB는 참여자가 애초에 락을 걸지 않는 방식으로 이 문제를 피한다(AWS 발표 논문, USENIX ATC 2023).
+<!-- /more -->
+
+## 2. 격리 수준
 
 ```
 격리 수준 비교 (약 → 강):
@@ -91,13 +96,15 @@ DynamoDB Batch: 원자성 없음
 
 트랜잭션 충돌 시 `TransactionConflictException`이 발생한다. 동일한 항목에 대해 두 트랜잭션이 동시에 Prepare 단계에 들어가면 하나가 양보하고 재시도해야 한다.
 
-Serializable 격리는 모든 트랜잭션이 순차적으로 실행된 것과 같은 결과를 보장한다(직렬화 가능성, Serializability). 실제로는 병렬로 실행하되 충돌 감지와 롤백으로 이 속성을 유지한다.
+<!-- more -->
+DynamoDB 트랜잭션은 ANSI SQL의 격리 수준 중 가장 강한 **Serializable**을 보장한다. 트랜잭션이 실행되는 동안 다른 트랜잭션이나 개별 쓰기가 해당 항목을 변경할 수 없다.
 
-## 조건부 쓰기 패턴 — 경쟁 조건 방지의 핵심
+Serializable 격리는 모든 트랜잭션이 순차적으로 실행된 것과 같은 결과를 보장한다(직렬화 가능성, Serializability). 실제로는 병렬로 실행하되 충돌 감지와 롤백으로 이 속성을 유지한다.
+<!-- /more -->
+
+## 3. 조건부 쓰기
 
 조건부 쓰기는 ConditionExpression이 true일 때만 쓰기를 실행한다. 조건 불만족 시 `ConditionalCheckFailedException`이 발생하고 아무것도 변경되지 않는다.
-
-![같은 orderId를 두 클라이언트가 조건부로 쓰면 첫 요청은 성공하고 둘째는 ConditionalCheckFailedException으로 거절되는 흐름](/diagrams/dva-c02-w6-conditional-write-race.svg)
 
 **패턴 1: 중복 방지 (Upsert Guard)**
 ```python
@@ -143,8 +150,6 @@ def update_with_optimistic_lock(table, product_id, new_price, current_version):
         raise
 ```
 
-Optimistic Locking은 비관적 잠금(Pessimistic Locking)과 대조된다. 비관적 잠금은 읽기 시점에 잠금을 획득하고(SELECT FOR UPDATE), 다른 접근을 차단한다. 낙관적 잠금은 "충돌이 거의 없을 것"이라 가정하고 잠금 없이 진행하다가 커밋 시점에 충돌을 감지한다. DynamoDB는 분산 환경에서 전통적인 행 잠금을 지원하지 않으므로, 버전 번호 기반 낙관적 잠금이 유일한 다중 클라이언트 동시성 제어 메커니즘이다. MVCC(Multi-Version Concurrency Control)와 개념적으로 유사하다.
-
 **패턴 4: 선착순 처리 (First-Write-Wins)**
 ```python
 # 쿠폰을 가장 먼저 클레임한 사용자만 성공
@@ -159,11 +164,25 @@ table.update_item(
 )
 ```
 
+```demo
+w6-race-dva-c02
+```
+
+```check
+q: 남은 재고가 음수가 되지 않게 하려면?
+- 먼저 읽고 나서 쓰기
++ ConditionExpression으로 조건부 업데이트
+- Scan 후 삭제
+why: 검사와 쓰기가 한 번에 일어나야 합니다.
+```
+
+<!-- more -->
+Optimistic Locking은 비관적 잠금(Pessimistic Locking)과 대조된다. 비관적 잠금은 읽기 시점에 잠금을 획득하고(SELECT FOR UPDATE), 다른 접근을 차단한다. 낙관적 잠금은 "충돌이 거의 없을 것"이라 가정하고 잠금 없이 진행하다가 커밋 시점에 충돌을 감지한다. DynamoDB는 분산 환경에서 전통적인 행 잠금을 지원하지 않으므로, 버전 번호 기반 낙관적 잠금이 유일한 다중 클라이언트 동시성 제어 메커니즘이다. MVCC(Multi-Version Concurrency Control)와 개념적으로 유사하다.
+
 2021년 항공사 좌석 예약 시스템의 이중 예약 사고. 동시에 두 명이 같은 좌석을 예약하는 요청이 들어왔을 때, 애플리케이션이 먼저 좌석 가용 여부를 읽고(GetItem) 그 다음 예약을 쓰는(PutItem) 구조였다. 두 요청이 같은 빈 좌석을 읽은 후 각자 PutItem을 실행하면 마지막에 실행된 쓰기가 이기면서 이중 예약이 발생했다. 해결책은 `attribute_not_exists(bookedBy)` 조건부 쓰기로 하나의 요청만 성공하게 하는 것이다. 이 패턴은 TOCTOU(Time-Of-Check-To-Time-Of-Use) 버그라고 불린다.
+<!-- /more -->
 
-## Atomic Counter vs Conditional Increment
-
-Atomic Counter는 조건 없이 항상 값을 증가/감소시키는 패턴이다.
+## 4. Atomic Counter
 
 ```python
 # Atomic Counter — 항상 증가 (멱등성 없음)
@@ -191,11 +210,13 @@ table.update_item(
 
 멱등성이 중요한 경우 — 결제 처리에서 네트워크 오류로 재시도가 발생할 때 카운터가 두 번 증가하면 안 된다. 이럴 때는 `ClientRequestToken`으로 트랜잭션 멱등성을 보장하거나, DynamoDB에 별도 idempotency key 테이블을 만들어 중복 처리를 방지한다.
 
+<!-- more -->
+Atomic Counter는 조건 없이 항상 값을 증가/감소시키는 패턴이다.
+
 `ADD` 연산자는 숫자와 집합(Set) 타입에만 적용된다. 숫자 속성이 없으면 0에서 시작하고, Set 속성이 없으면 빈 집합에서 시작한다. Atomic Counter를 Lambda에서 사용할 때 Lambda가 재시도되면 카운터가 두 번 증가할 수 있다는 사실을 명심해야 한다. Lambda는 at-least-once 실행 보장이므로, 멱등해야 하는 연산에 Atomic Counter를 쓰면 안 된다.
+<!-- /more -->
 
-## TTL의 내부 동작 — 비동기 삭제의 함의
-
-TTL(Time-To-Live)은 Unix epoch 초 단위의 타임스탬프 속성을 가진 항목을 자동으로 삭제한다.
+## 5. TTL
 
 ```python
 import time
@@ -213,9 +234,24 @@ table.put_item(
 )
 ```
 
-TTL의 중요한 동작 특성들:
-
 **비동기 삭제**: TTL이 만료됐다고 즉시 삭제되지 않는다. AWS 백그라운드 프로세스가 **보통 만료 후 며칠 이내**(언제든 가능)에 비동기로 삭제한다. 이 기간 동안 만료된 항목이 조회될 수 있다.
+
+**Streams에 기록**: TTL 삭제는 DynamoDB Streams에 REMOVE 이벤트로 기록된다. 이때 `userIdentity`가 `{"type": "Service", "principalId": "dynamodb.amazonaws.com"}`로 표시돼 TTL에 의한 삭제임을 식별할 수 있다.
+
+> ⚠️ **함정**: TTL 만료 후에도 삭제되기 전까지(보통 며칠 이내) 항목이 조회될 수 있다. "TTL이 지났으면 데이터가 없을 것"이라고 가정하는 코드는 잘못된 동작을 한다. 특히 TTL을 보안 세션 만료에 사용할 때 위험하다 — 세션이 "만료됐다"고 TTL을 설정해도 삭제되기 전까지 해당 세션이 여전히 유효한 것처럼 조회될 수 있다. 애플리케이션에서 TTL 속성 값을 직접 확인하는 필터링 로직이 반드시 필요하다.
+
+```check
+q: TTL이 지난 항목이 조회 결과에 보일 수 있나?
++ 그렇다. 삭제는 뒤에서 이뤄진다
+- 아니다. 즉시 사라진다
+- Scan에서만 보인다
+why: 필터로 만료 항목을 걸러야 합니다.
+```
+
+<!-- more -->
+TTL(Time-To-Live)은 Unix epoch 초 단위의 타임스탬프 속성을 가진 항목을 자동으로 삭제한다.
+
+TTL의 중요한 동작 특성들:
 
 ```python
 # 만료된 항목 필터링이 필요한 경우
@@ -230,15 +266,10 @@ response = table.query(
 
 **WCU 소비 없음**: TTL로 인한 삭제는 WCU를 소비하지 않는다. 대규모 세션 데이터 정리에 비용 효율적이다.
 
-**Streams에 기록**: TTL 삭제는 DynamoDB Streams에 REMOVE 이벤트로 기록된다. 이때 `userIdentity`가 `{"type": "Service", "principalId": "dynamodb.amazonaws.com"}`로 표시돼 TTL에 의한 삭제임을 식별할 수 있다.
-
 **epoch 초 단위만 지원**: 문자열 날짜나 밀리초 타임스탬프는 TTL로 동작하지 않는다. 반드시 Unix epoch 초 단위의 숫자여야 한다.
+<!-- /more -->
 
-> ⚠️ **함정**: TTL 만료 후에도 삭제되기 전까지(보통 며칠 이내) 항목이 조회될 수 있다. "TTL이 지났으면 데이터가 없을 것"이라고 가정하는 코드는 잘못된 동작을 한다. 특히 TTL을 보안 세션 만료에 사용할 때 위험하다 — 세션이 "만료됐다"고 TTL을 설정해도 삭제되기 전까지 해당 세션이 여전히 유효한 것처럼 조회될 수 있다. 애플리케이션에서 TTL 속성 값을 직접 확인하는 필터링 로직이 반드시 필요하다.
-
-## 분산 락 구현 패턴 — DynamoDB로 Redis 없이
-
-DynamoDB의 조건부 쓰기와 TTL을 조합하면 분산 락을 구현할 수 있다.
+## 6. 분산 락
 
 ```python
 import time
@@ -285,7 +316,15 @@ def release_lock(resource_id: str, owner_id: str) -> bool:
 
 Lambda는 at-least-once로 실행되므로 같은 주문 ID의 이벤트가 두 번 처리될 수 있다. DynamoDB 분산 락을 주문 ID로 걸어 두면 두 번째 Lambda가 `ConditionalCheckFailedException`을 받고 처리를 포기한다.
 
-## 실무 동시성 패턴 모음
+```demo
+w6-lock-dva-c02
+```
+
+<!-- more -->
+DynamoDB의 조건부 쓰기와 TTL을 조합하면 분산 락을 구현할 수 있다.
+<!-- /more -->
+
+## 정리
 
 | 시나리오 | 해결책 |
 |---------|--------|
@@ -298,10 +337,6 @@ Lambda는 at-least-once로 실행되므로 같은 주문 ID의 이벤트가 두 
 | 세션 자동 만료 | TTL 속성 설정 |
 | 분산 락 구현 | Conditional Put + TTL (잠금 만료) |
 
-DynamoDB 조건부 표현식에서 사용할 수 있는 함수들: `attribute_exists(path)`, `attribute_not_exists(path)`, `attribute_type(path, type)`, `begins_with(path, substr)`, `contains(path, operand)`, `size(path)`. 이 함수들을 AND/OR/NOT으로 조합할 수 있다. 예를 들어 `attribute_exists(userId) AND size(tags) < :maxTags`처럼 복합 조건을 만들 수 있다. 시험에서는 이 함수 중 어느 것이 올바른 조건인지를 고르는 문제가 종종 나온다.
-
-## 다른 클라우드 비교 — 트랜잭션 지원 현황
-
 | 서비스 | 트랜잭션 지원 | 격리 수준 | 최대 항목 |
 |--------|------------|---------|---------|
 | DynamoDB TransactWrite | ✅ (2018.11~) | Serializable | 100개, 4MB |
@@ -310,7 +345,13 @@ DynamoDB 조건부 표현식에서 사용할 수 있는 함수들: `attribute_ex
 | Google Firestore | ✅ | Serializable | 500개 |
 | MongoDB | ✅ (4.0~) | Snapshot | 제한 없음 (실용적 한도 존재) |
 
+<!-- more -->
+DynamoDB 조건부 표현식에서 사용할 수 있는 함수들: `attribute_exists(path)`, `attribute_not_exists(path)`, `attribute_type(path, type)`, `begins_with(path, substr)`, `contains(path, operand)`, `size(path)`. 이 함수들을 AND/OR/NOT으로 조합할 수 있다. 예를 들어 `attribute_exists(userId) AND size(tags) < :maxTags`처럼 복합 조건을 만들 수 있다. 시험에서는 이 함수 중 어느 것이 올바른 조건인지를 고르는 문제가 종종 나온다.
+
+### 다른 클라우드 비교 — 트랜잭션 지원 현황
+
 CAP 정리(Brewer, 2000) 관점에서 DynamoDB 트랜잭션은 흥미롭다. 일반 DynamoDB 연산은 AP(Availability + Partition tolerance)를 선택하고 Consistency를 희생한다(최종 일관성). 그러나 트랜잭션은 CP(Consistency + Partition tolerance)에 가깝게 동작하며, 충돌 시 Availability를 희생한다(TransactionConflictException). 같은 시스템에서 두 모드를 선택적으로 사용할 수 있다는 점이 DynamoDB의 설계 유연성을 보여준다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

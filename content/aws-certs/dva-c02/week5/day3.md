@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - S3 보안: 버킷 정책, 암호화, 그리고 접근 제어의 계층 구조
 
-S3 보안 사고는 대개 서비스 결함이 아니라 버킷 설정 실수에서 시작된다. 이 day에서는 S3 보안 모델의 계층 구조를 이해하고, 암호화 방식의 기술적 차이를 파고들며, 실무에서 흔히 발생하는 함정을 짚는다.
+오늘은 버킷을 지키는 법을 본다. 평가 순서, 공개 차단, 정책, 암호화, 네트워크 경로다.
 
-## S3 접근 제어의 계층 구조 — 어떤 순서로 평가되는가
-
-S3에 대한 요청은 다음 순서로 평가된다. 하나라도 Deny가 있으면 최종 거부다.
+## 1. 평가 계층과 Block Public Access
 
 ```
 요청 도착
@@ -25,12 +24,6 @@ S3에 대한 요청은 다음 순서로 평가된다. 하나라도 Deny가 있�
 
 이 구조에서 가장 강력한 것은 Block Public Access다. 버킷 정책에서 `"Principal": "*"` (퍼블릭)로 허용했더라도 Block Public Access가 활성화되어 있으면 퍼블릭 접근이 차단된다.
 
-S3의 정책 평가 로직은 AWS IAM의 일반적인 정책 평가 모델에 기반한다(명시적 Deny > 명시적 Allow > 암묵적 Deny). S3는 여기에 Block Public Access라는 추가 레이어를 더했다. 이 계층 구조는 컴퓨터 보안의 **Defense in Depth** 원칙과 일치한다 — 단일 실수로 전체 보안이 무너지지 않도록 여러 독립적인 보안 레이어를 겹친다.
-
-## Block Public Access의 4가지 옵션
-
-Block Public Access는 4개의 독립적인 설정으로 구성된다. 2023년부터 모든 신규 버킷에 기본적으로 4개 모두 활성화된다.
-
 | 옵션 | 차단하는 것 |
 |------|------------|
 | BlockPublicAcls | 새 ACL에서 퍼블릭 허용 차단 |
@@ -40,9 +33,25 @@ Block Public Access는 4개의 독립적인 설정으로 구성된다. 2023년�
 
 계정 수준에서도 설정할 수 있으며, 계정 수준 설정이 버킷 수준보다 우선한다. AWS Organizations의 SCP로 "절대 Block Public Access를 끄지 못하게" 강제할 수도 있다 — 대기업 보안팀이 선호하는 방식이다.
 
-2019년 Capital One 데이터 유출 사건에서 공격자는 WAF의 SSRF 취약점으로 EC2 메타데이터를 읽어 IAM 자격증명을 탈취한 후 S3 버킷의 데이터를 읽었다. 당시 버킷은 퍼블릭이 아니었지만, 탈취한 IAM 역할이 과도한 S3 읽기 권한을 가지고 있었다. 1억 600만 명의 카드 신청 데이터가 유출됐다. 이 사건은 Block Public Access만으로는 충분하지 않고, **최소 권한 원칙(Least Privilege)**과 IMDSv2 설정이 함께 필요함을 보여준다.
+```demo
+w5-eval-dva-c02
+```
 
-## 버킷 정책 — 리소스 기반 정책의 강력함
+<!-- more -->
+S3 보안 사고는 대개 서비스 결함이 아니라 버킷 설정 실수에서 시작된다. 이 day에서는 S3 보안 모델의 계층 구조를 이해하고, 암호화 방식의 기술적 차이를 파고들며, 실무에서 흔히 발생하는 함정을 짚는다.
+
+S3에 대한 요청은 다음 순서로 평가된다. 하나라도 Deny가 있으면 최종 거부다.
+
+S3의 정책 평가 로직은 AWS IAM의 일반적인 정책 평가 모델에 기반한다(명시적 Deny > 명시적 Allow > 암묵적 Deny). S3는 여기에 Block Public Access라는 추가 레이어를 더했다. 이 계층 구조는 컴퓨터 보안의 **Defense in Depth** 원칙과 일치한다 — 단일 실수로 전체 보안이 무너지지 않도록 여러 독립적인 보안 레이어를 겹친다.
+
+### Block Public Access의 4가지 옵션
+
+Block Public Access는 4개의 독립적인 설정으로 구성된다. 2023년부터 모든 신규 버킷에 기본적으로 4개 모두 활성화된다.
+
+2019년 Capital One 데이터 유출 사건에서 공격자는 WAF의 SSRF 취약점으로 EC2 메타데이터를 읽어 IAM 자격증명을 탈취한 후 S3 버킷의 데이터를 읽었다. 당시 버킷은 퍼블릭이 아니었지만, 탈취한 IAM 역할이 과도한 S3 읽기 권한을 가지고 있었다. 1억 600만 명의 카드 신청 데이터가 유출됐다. 이 사건은 Block Public Access만으로는 충분하지 않고, **최소 권한 원칙(Least Privilege)**과 IMDSv2 설정이 함께 필요함을 보여준다.
+<!-- /more -->
+
+## 2. 버킷 정책과 ACL
 
 버킷 정책은 IAM 정책과 달리 **리소스에 붙는 정책**이다. IAM 사용자가 없는 다른 AWS 계정이나 공용 인터넷 사용자에게도 권한을 부여할 수 있다. 교차 계정 접근의 핵심 도구다.
 
@@ -87,31 +96,28 @@ Block Public Access는 4개의 독립적인 설정으로 구성된다. 2023년�
 
 > ⚠️ **함정**: `aws:SecureTransport: false`에 Deny를 거는 것과 `aws:SecureTransport: true`에 Allow를 거는 것은 다르다. Deny를 거는 방식이 올바르다. Allow만 걸면 HTTP는 기본 거부로 빠지는 것이 아니라, 다른 Allow 규칙이 있을 때 함께 허용될 수 있다. HTTPS 강제는 반드시 `false` 조건에 Deny로 설정해야 한다.
 
-## ACL — 레거시가 된 이유와 현재 권장 설정
-
-ACL(Access Control List)은 S3의 초기 설계부터 존재했던 접근 제어 방식이다. 버킷과 객체 각각에 부여할 수 있으며, 다른 AWS 계정에게 특정 권한을 부여하는 간단한 방법이었다. 그러나 2021년 AWS는 Object Ownership 설정을 통해 ACL을 사실상 폐기하는 방향으로 전환했다.
-
 현재 3가지 Object Ownership 옵션:
 - **Bucket Owner Enforced(권장)**: ACL 완전 비활성화. IAM 및 버킷 정책만으로 제어. 2023년부터 신규 버킷 기본값.
 - **Bucket Owner Preferred**: ACL 가능하지만 bucket-owner-full-control 헤더가 있는 PUT은 버킷 소유자 소유.
 - **Object Writer(레거시)**: PUT한 주체가 객체 소유자. 교차 계정 업로드 시 소유권 분쟁 발생 가능.
 
-ACL이 문제를 일으켰던 대표적 패턴은 교차 계정 업로드였다. 계정 A가 계정 B의 버킷에 객체를 업로드하면, Object Writer 모드에서는 계정 A가 그 객체의 소유자가 된다. 계정 B는 자신의 버킷에 있는 객체지만 삭제도, 태그 변경도 마음대로 할 수 없는 상황이 됐다. Bucket Owner Enforced로 설정하면 버킷 소유자가 항상 모든 객체의 소유자가 되어 이 문제가 해결된다.
+<!-- more -->
+### ACL — 레거시가 된 이유와 현재 권장 설정
 
-## S3 암호화의 4가지 방식 — 키 관리 주체의 차이
+ACL(Access Control List)은 S3의 초기 설계부터 존재했던 접근 제어 방식이다. 버킷과 객체 각각에 부여할 수 있으며, 다른 AWS 계정에게 특정 권한을 부여하는 간단한 방법이었다. 그러나 2021년 AWS는 Object Ownership 설정을 통해 ACL을 사실상 폐기하는 방향으로 전환했다.
+
+ACL이 문제를 일으켰던 대표적 패턴은 교차 계정 업로드였다. 계정 A가 계정 B의 버킷에 객체를 업로드하면, Object Writer 모드에서는 계정 A가 그 객체의 소유자가 된다. 계정 B는 자신의 버킷에 있는 객체지만 삭제도, 태그 변경도 마음대로 할 수 없는 상황이 됐다. Bucket Owner Enforced로 설정하면 버킷 소유자가 항상 모든 객체의 소유자가 되어 이 문제가 해결된다.
+<!-- /more -->
+
+## 3. 암호화 방식
 
 S3 암호화를 이해하는 핵심은 **"누가 암호화 키를 관리하는가"** 다.
-
-![SSE-S3, SSE-KMS, SSE-C, 클라이언트 측 암호화에서 누가 암호화하고 누가 키를 쥐는지 비교](/diagrams/dva-c02-w5-sse-modes.svg)
 
 **SSE-S3(Server-Side Encryption with S3 Managed Keys)**:
 AWS가 키를 완전 관리한다. 키 생성, 로테이션, 보관까지 모두 AWS의 책임이다. 헤더: `x-amz-server-side-encryption: AES256`. 추가 비용 없음. 2023년부터 모든 신규 객체의 기본값이다.
 
 **SSE-KMS(Server-Side Encryption with KMS Keys)**:
 AWS KMS에서 고객이 키를 관리한다. 헤더: `x-amz-server-side-encryption: aws:kms`. KMS의 키 정책으로 세밀한 접근 제어가 가능하고, 모든 키 사용이 CloudTrail에 로그된다. 단점은 암호화/복호화마다 KMS API를 호출한다는 것 — 초당 5,500~30,000 요청 한도가 있어 고성능 환경에서 병목이 된다.
-
-**DSSE-KMS(Dual-layer SSE with KMS)**:
-두 개의 독립적인 암호화 레이어를 적용한다. 다층 암호화를 의무화하는 규정(주로 국방·정부)을 따라야 할 때 쓰는 옵션이다.
 
 **SSE-C(Server-Side Encryption with Customer Keys)**:
 고객이 키를 제공하고 AWS가 암호화를 수행한다. AWS는 키를 저장하지 않는다. 매 요청마다 키를 헤더로 전달해야 한다. **HTTPS 필수** — HTTP로 키를 전송하면 키가 네트워크에 노출된다. 키는 SHA-256 해시로 검증되며 암호화 후 즉시 폐기된다.
@@ -127,27 +133,38 @@ AWS KMS에서 고객이 키를 관리한다. 헤더: `x-amz-server-side-encrypti
 | SSE-C | 고객 제공 | ❌ | **✅ 필수** | ❌ | 키 관리 필요 |
 | CSE | 고객 직접 | ❌ | 권장 | ❌ | 암호화 코드 |
 
+```demo
+w5-sse-dva-c02
+```
+
+```check
+q: 키 사용 기록을 남기고 키 정책으로 통제하려면?
+- SSE-S3
++ SSE-KMS
+- SSE-C
+why: KMS 키는 CloudTrail에 사용 기록이 남습니다.
+```
+
+<!-- more -->
+**DSSE-KMS(Dual-layer SSE with KMS)**:
+두 개의 독립적인 암호화 레이어를 적용한다. 다층 암호화를 의무화하는 규정(주로 국방·정부)을 따라야 할 때 쓰는 옵션이다.
+
 현대 암호화 시스템의 설계 원칙 중 "키 분리(Key Separation)"는 암호화 키와 암호화된 데이터를 물리적으로 다른 시스템에 저장하는 것이다. SSE-KMS는 이 원칙을 구현한다 — 데이터는 S3에, 키는 KMS에 분리 저장되며 KMS가 독립적인 키 감사와 접근 제어를 제공한다. SSE-S3는 키와 데이터가 동일한 시스템(S3 서비스) 내에 있어 이 분리가 완전하지 않다.
+<!-- /more -->
 
-## S3 Bucket Key — KMS 비용을 99% 절감하는 방법
-
-SSE-KMS의 가장 큰 단점은 매 객체 암호화/복호화마다 KMS GenerateDataKey API를 호출한다는 것이다. 버킷에 초당 1만 개의 요청이 들어온다면 KMS에도 초당 1만 개의 API 호출이 발생한다. KMS API는 리전당 한도가 있어 throttling이 발생하고, 비용도 급증한다.
+## 4. Bucket Key
 
 **S3 Bucket Key**는 이 문제를 해결한다. S3가 KMS에서 수명이 짧은 버킷 레벨 키를 받아 잠시 보관하고, 이 버킷 키로 객체별 데이터 키를 만든다. 객체마다 하던 KMS 호출이 크게 줄어드는 것이다. AWS 발표에 따르면 Bucket Key 활성화 시 KMS 비용이 **최대 99% 절감**된다.
 
-![버킷 키가 없으면 객체마다 KMS 에 키를 요청하고, 켜면 S3 가 버킷 수준 키 하나로 객체별 키를 직접 만들어 KMS 요청이 줄어든다](/diagrams/dea-c01-w9-s3-bucket-key.svg)
-
 시험 시나리오: "SSE-KMS 사용 중 KMS API 한도를 초과해 S3 요청이 실패한다" → S3 Bucket Key 활성화 또는 KMS 서비스 할당량 증가 요청이 정답이다. Bucket Key가 비용도 절감하고 throttling도 해결하는 더 나은 해법이다.
 
+<!-- more -->
+SSE-KMS의 가장 큰 단점은 매 객체 암호화/복호화마다 KMS GenerateDataKey API를 호출한다는 것이다. 버킷에 초당 1만 개의 요청이 들어온다면 KMS에도 초당 1만 개의 API 호출이 발생한다. KMS API는 리전당 한도가 있어 throttling이 발생하고, 비용도 급증한다.
+
 S3 Bucket Key의 동작 원리는 암호화 계층 구조(Key Hierarchy)를 활용한다. KMS CMK(Customer Master Key)가 DEK(Data Encryption Key)를 생성하는데, 일반 SSE-KMS는 객체마다 새 DEK를 KMS에서 받는다. Bucket Key 모드에서는 CMK로 수명이 짧은 버킷 수준 키를 만들고, 이 버킷 키가 S3 인프라 내에서 개별 DEK를 생성한다. KMS는 버킷 키 생성/갱신 시에만 호출된다. 단, Bucket Key를 켜면 KMS 암호화 컨텍스트가 객체 ARN이 아니라 버킷 ARN이 되므로, 객체 ARN을 조건으로 쓰는 IAM·키 정책은 먼저 고쳐야 한다.
+<!-- /more -->
 
-## VPC Endpoint — S3에 인터넷 없이 접근하기
-
-EC2 인스턴스나 Lambda 함수가 S3에 접근하는 방법은 두 가지다.
-
-**인터넷 게이트웨이 경유**: VPC에서 인터넷으로 나갔다가 S3 퍼블릭 엔드포인트에 접근. NAT Gateway 비용 + 데이터 전송 비용 발생.
-
-**VPC Endpoint 경유**: AWS 내부 네트워크로 S3에 접근. 인터넷에 나가지 않는다.
+## 5. VPC Endpoint
 
 VPC Endpoint는 두 종류다.
 
@@ -158,11 +175,19 @@ VPC Endpoint는 두 종류다.
 
 시험 시나리오: "EC2에서 NAT Gateway 없이 S3에 접근" → Gateway Endpoint(무료). "온프레미스에서 Private IP로 S3에 접근" → Interface Endpoint.
 
-![라우팅 테이블 방식의 Gateway 엔드포인트와 ENI 방식의 Interface 엔드포인트를 비용과 온프레미스 접근 기준으로 비교](/diagrams/dva-c02-w5-s3-endpoint-types.svg)
+```demo
+w5-endpoint-dva-c02
+```
 
-## Cross-Account KMS 암호화의 숨은 함정
+<!-- more -->
+EC2 인스턴스나 Lambda 함수가 S3에 접근하는 방법은 두 가지다.
 
-다른 계정에서 SSE-KMS로 암호화된 객체를 업로드하거나 다운로드할 때는 추가적인 권한 설정이 필요하다.
+**인터넷 게이트웨이 경유**: VPC에서 인터넷으로 나갔다가 S3 퍼블릭 엔드포인트에 접근. NAT Gateway 비용 + 데이터 전송 비용 발생.
+
+**VPC Endpoint 경유**: AWS 내부 네트워크로 S3에 접근. 인터넷에 나가지 않는다.
+<!-- /more -->
+
+## 6. 계정을 넘는 KMS
 
 시나리오: 계정 A의 KMS 키로 암호화된 객체를 계정 B의 S3 버킷에 업로드하고, 계정 B의 사용자가 이를 다운로드하려 한다.
 
@@ -171,13 +196,15 @@ VPC Endpoint는 두 종류다.
 2. 계정 B의 IAM 정책에 `kms:Decrypt` 권한 추가
 3. CRR 복제 시: 대상 리전 KMS 키에 복제 역할의 `kms:Encrypt` 권한 추가
 
-이 3가지를 모두 설정하지 않으면 "AccessDenied" 또는 "KMS key access denied" 에러가 발생한다. 시험에서 "교차 계정 KMS 암호화 문제" 시나리오가 나오면 이 두 레이어(버킷 정책 + KMS 키 정책)를 모두 확인해야 한다.
-
 > ⚠️ **함정**: KMS 키 정책과 IAM 정책은 **모두** Allow가 있어야 한다. 키 정책에서만 허용하고 IAM 정책에서 허용이 없으면 접근이 거부된다(KMS는 두 정책의 교집합을 요구한다). 반대로 IAM 정책에서만 허용하고 키 정책에서 허용이 없어도 거부된다.
 
-## S3 Access Point — 복잡한 버킷 정책의 단순화
+<!-- more -->
+다른 계정에서 SSE-KMS로 암호화된 객체를 업로드하거나 다운로드할 때는 추가적인 권한 설정이 필요하다.
 
-하나의 S3 버킷을 여러 팀이 서로 다른 권한으로 접근할 때, 단일 버킷 정책으로 이를 관리하면 정책이 수천 줄로 복잡해진다. S3 Access Point는 버킷에 여러 개의 가상 입구를 만들어 팀별로 독립적인 접근 정책을 관리하게 해준다.
+이 3가지를 모두 설정하지 않으면 "AccessDenied" 또는 "KMS key access denied" 에러가 발생한다. 시험에서 "교차 계정 KMS 암호화 문제" 시나리오가 나오면 이 두 레이어(버킷 정책 + KMS 키 정책)를 모두 확인해야 한다.
+<!-- /more -->
+
+## 7. Access Point와 CORS
 
 ```
 [버킷: company-data]
@@ -187,13 +214,7 @@ VPC Endpoint는 두 종류다.
     └── [Access Point: engineering-ap] → 엔지니어링팀 (engineering/ prefix)
 ```
 
-각 Access Point는 자체 DNS 이름과 정책을 가진다. VPC 한정 Access Point를 만들면 해당 VPC 내에서만 접근 가능하며, 인터넷 접근이 원천 차단된다.
-
 시험 시나리오: "한 버킷에 여러 팀이 각자 다른 권한으로 접근해야 한다" → S3 Access Points가 정답.
-
-Access Point 패턴은 소프트웨어 설계에서 **Facade Pattern**과 유사하다. 복잡한 내부 구조(버킷 정책, 수천 개의 객체)를 단순한 인터페이스(Access Point)로 감싸서 사용자에게 노출한다. 각 팀은 자신의 Access Point만 알면 되며, 버킷 전체 구조를 알 필요가 없다.
-
-## CORS — 브라우저에서 직접 S3 접근 시 필요한 설정
 
 웹 브라우저가 자바스크립트로 S3에 직접 요청을 보낼 때(예: Pre-signed URL로 파일 업로드), 브라우저의 Same-Origin Policy가 요청을 차단한다. S3 버킷에 CORS 설정을 추가해야 한다.
 
@@ -210,6 +231,14 @@ Access Point 패턴은 소프트웨어 설계에서 **Facade Pattern**과 유사
 시험 시나리오: "클라이언트 측 JavaScript로 S3에 직접 업로드 시 CORS 오류" → 버킷에 CORS 설정 추가.
 
 오늘 살펴본 S3 보안 계층 — Block Public Access, 버킷 정책, ACL, 암호화 방식, Access Point — 은 모두 독립적이면서 서로 협력하는 방어 레이어다. 다음 day에서는 대용량 데이터를 S3에 빠르게 올리고 내리는 성능 최적화 기법들을 살펴본다.
+
+<!-- more -->
+하나의 S3 버킷을 여러 팀이 서로 다른 권한으로 접근할 때, 단일 버킷 정책으로 이를 관리하면 정책이 수천 줄로 복잡해진다. S3 Access Point는 버킷에 여러 개의 가상 입구를 만들어 팀별로 독립적인 접근 정책을 관리하게 해준다.
+
+각 Access Point는 자체 DNS 이름과 정책을 가진다. VPC 한정 Access Point를 만들면 해당 VPC 내에서만 접근 가능하며, 인터넷 접근이 원천 차단된다.
+
+Access Point 패턴은 소프트웨어 설계에서 **Facade Pattern**과 유사하다. 복잡한 내부 구조(버킷 정책, 수천 개의 객체)를 단순한 인터페이스(Access Point)로 감싸서 사용자에게 노출한다. 각 팀은 자신의 Access Point만 알면 되며, 버킷 전체 구조를 알 필요가 없다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

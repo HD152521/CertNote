@@ -1,20 +1,25 @@
+<!-- layout: steps -->
 # Day 2 - IAM의 4대 엔터티: User, Group, Role, Policy
 
+오늘은 IAM의 네 부품을 본다. 누가 요청하고, 무엇이 허용하고, 어디까지가 상한인지 가른다.
+
+## 1. IAM이 답하는 질문
+
+클라우드가 등장하며 이 모델들이 깨졌다. 첫째, 자원이 **API로 동적으로 생기고 사라진다**. RBAC의 정적 role assignment로는 "방금 만든 S3 버킷에 접근할 권한"을 표현하기 어렵다. 둘째, 자원이 **여러 계정·서비스 간을 넘나든다**. AD의 도메인 경계로 묶을 수 없다. 셋째, **머신이 머신을 호출하는 빈도**가 사람의 로그인보다 압도적으로 많아졌다(Lambda → DynamoDB, EC2 → S3, ECS → Secrets Manager 등). 사람용 자격증명을 그대로 머신에 쓰면 키 유출 위험이 폭증한다.
+
+RBAC vs ABAC의 trade-off는 분명하다. **RBAC**는 단순하고 감사가 쉽지만 자원 수가 늘면 role 폭발(role explosion) 문제가 생긴다(예: 100개 프로젝트 × 5개 역할 = 500개 role). **ABAC**는 정책 개수가 적게 유지되지만 디버깅이 어려워진다("왜 이 사용자가 거부됐는지"가 여러 속성의 조합에 달려 있다). 실무에서는 **상위 권한 구조는 RBAC(Group), 세부 자원 제어는 ABAC(Tag)**로 혼합하는 것이 일반적이다.
+
+<!-- more -->
 콘솔에서 처음 IAM 메뉴를 열면 사용자·그룹·역할·정책이라는 네 가지 항목이 나란히 보인다. 신규 개발자에게 이걸 설명할 때 "User는 사람, Role은 서버"라고 단순화하기 쉽다. 틀린 말은 아니지만, 이 모델로는 "왜 Lambda에 사용자 access key를 박으면 안 되는지", "왜 EC2 인스턴스에 attach한 Role이 SSO 사용자보다 안전한지"를 설명할 수 없다.
 
 IAM은 클라우드에서 **누가(Principal) 무엇을(Action) 어떤 자원에(Resource) 어떤 조건에서(Condition) 할 수 있는지**를 결정하는 권한 부여(authorization) 엔진이다. 이 한 줄이 IAM 전체의 설계 철학을 압축한다. 오늘 우리가 볼 것은 그 엔진의 네 부품 — User, Group, Role, Policy — 이 어떻게 맞물려 동작하는지다.
 
-## 왜 클라우드는 새로운 권한 모델이 필요했을까
-
 전통적인 인증·인가 모델은 두 가지 패턴이 지배했다. **DAC**(Discretionary Access Control, 1970년대 Unix file permission)은 소유자가 권한을 줬다 뺐다 한다. **MAC**(Mandatory Access Control, 1973년 Bell-LaPadula model)은 시스템이 분류 레이블에 따라 강제로 통제한다. 그 위에 1992년 Ferraiolo & Kuhn의 **RBAC**(Role-Based Access Control)가 산업 표준이 되며 LDAP·Active Directory의 토대가 됐다.
 
-클라우드가 등장하며 이 모델들이 깨졌다. 첫째, 자원이 **API로 동적으로 생기고 사라진다**. RBAC의 정적 role assignment로는 "방금 만든 S3 버킷에 접근할 권한"을 표현하기 어렵다. 둘째, 자원이 **여러 계정·서비스 간을 넘나든다**. AD의 도메인 경계로 묶을 수 없다. 셋째, **머신이 머신을 호출하는 빈도**가 사람의 로그인보다 압도적으로 많아졌다(Lambda → DynamoDB, EC2 → S3, ECS → Secrets Manager 등). 사람용 자격증명을 그대로 머신에 쓰면 키 유출 위험이 폭증한다.
-
 AWS는 이 세 압력에 대응하며 IAM을 **ABAC**(Attribute-Based Access Control, 2014년 NIST SP 800-162로 표준화) 기반으로 진화시켰다. Condition key로 `aws:RequestTag`, `aws:PrincipalTag` 같은 속성을 검사하면 "Engineering 부서 태그가 붙은 사용자는 Engineering 태그가 붙은 자원에만 접근"이라는 동적 규칙이 가능해진다.
+<!-- /more -->
 
-RBAC vs ABAC의 trade-off는 분명하다. **RBAC**는 단순하고 감사가 쉽지만 자원 수가 늘면 role 폭발(role explosion) 문제가 생긴다(예: 100개 프로젝트 × 5개 역할 = 500개 role). **ABAC**는 정책 개수가 적게 유지되지만 디버깅이 어려워진다("왜 이 사용자가 거부됐는지"가 여러 속성의 조합에 달려 있다). 실무에서는 **상위 권한 구조는 RBAC(Group), 세부 자원 제어는 ABAC(Tag)**로 혼합하는 것이 일반적이다.
-
-## User: 사람이거나, 사람처럼 행동하는 시스템
+## 2. User와 Group
 
 IAM User는 **장기 자격증명**(long-term credential)을 가진 엔터티다. 로그인 비밀번호로 콘솔에 들어오거나, Access Key ID + Secret Access Key로 CLI/SDK에 인증한다. 자격증명이 만료되지 않는다는 점이 가장 큰 위험이자 IAM Role과 갈리는 결정적 지점이다.
 
@@ -25,11 +30,12 @@ IAM User는 **장기 자격증명**(long-term credential)을 가진 엔터티다
 | MFA token | 30초 (TOTP) | 자동 | 추가 인증 |
 | STS 임시 자격증명 | 15분 ~ 12시간 | 자동 | Role assume, Federation |
 
+IAM Group은 사람을 묶는 컨테이너지, 권한의 주체가 아니다. Group에 정책을 attach하면 그 그룹의 모든 User에게 권한이 전파된다. Group 자체는 자원을 호출하지 못한다(Group은 Principal이 될 수 없다).
+
+<!-- more -->
 IAM User의 access key는 IAM Access Analyzer가 "last used" 정보를 추적한다. `aws iam get-access-key-last-used --access-key-id AKIA...`로 마지막 사용 시간을 확인하고, 90일 이상 미사용 키는 비활성화하는 것이 보안 모범 사례다. AWS 자체 보안 가이드(`IAM Best Practices`)는 **사람용 자격증명을 IAM User 대신 AWS IAM Identity Center(구 SSO)**로 옮기라고 강력히 권장한다. SSO는 ID Provider(Okta, Azure AD 등)와 SAML 2.0 또는 OIDC로 연동하며, 최종적으로는 STS로 임시 자격증명을 발급하므로 장기 키가 아예 존재하지 않는다.
 
-## Group: 권한 묶음의 단위
-
-IAM Group은 사람을 묶는 컨테이너지, 권한의 주체가 아니다. Group에 정책을 attach하면 그 그룹의 모든 User에게 권한이 전파된다. Group 자체는 자원을 호출하지 못한다(Group은 Principal이 될 수 없다).
+### Group: 권한 묶음의 단위
 
 ```
 [ Engineering Group ]
@@ -41,8 +47,9 @@ IAM Group은 사람을 묶는 컨테이너지, 권한의 주체가 아니다. Gr
 ```
 
 Group의 핵심 가치는 **권한의 재사용**과 **감사 가능성**이다. 50명 엔지니어에게 일일이 정책을 붙이면 누가 무슨 권한이 있는지 추적이 불가능하다. Group으로 묶으면 "Engineering Group이 가진 권한 = Alice의 권한"이 되어 변경 추적이 쉬워진다. 다만 Group은 nested(중첩)될 수 없고, User는 최대 10개 Group에 속할 수 있다. 단순한 구조가 의도다.
+<!-- /more -->
 
-## Role: 임시 자격증명의 생산자
+## 3. Role: 임시 자격증명
 
 IAM Role은 IAM의 가장 강력한 무기이자 시험에서도 핵심이 되는 개념이다. **Role은 누구도 소유하지 않은 권한 묶음이고, 누군가가 그 Role을 "assume"하면 STS가 임시 자격증명을 발급**해준다. 임시 자격증명은 ① Access Key ID, ② Secret Access Key, ③ **Session Token**(이게 핵심) 3종 세트로 구성되며, 기본 1시간 후 자동 만료된다.
 
@@ -54,10 +61,6 @@ IAM Role은 IAM의 가장 강력한 무기이자 시험에서도 핵심이 되�
 5. 1시간 후 만료되면 SDK가 자동으로 재발급
 ```
 
-EC2 인스턴스에 attach한 Role은 더 미묘하게 동작한다. EC2는 IMDS(인스턴스 메타데이터 서비스)를 통해 자격증명을 노출한다. SDK가 `169.254.169.254/latest/meta-data/iam/security-credentials/<RoleName>`을 GET하면 임시 자격증명이 JSON으로 반환된다. 이 자격증명은 약 6시간 유효하지만 SDK는 만료 15분 전에 자동 갱신한다.
-
-AssumeRole의 내부 동작은 다음과 같다. (1) Principal이 `sts:AssumeRole` API를 호출하며 `RoleArn`을 지정한다. (2) STS는 Role의 **Trust Policy**(누가 이 Role을 assume할 수 있는지 정의)를 평가한다. (3) 통과하면 Role의 **Permission Policy**(이 Role이 무엇을 할 수 있는지)를 부여한다. (4) STS가 임시 자격증명을 발급하며 JWT-like 구조의 Session Token에 권한·만료 시간을 서명해 담는다. (5) 이후 API 호출은 Signature V4로 서명되고, AWS는 Session Token을 디코드해 권한을 확인한다. **Trust Policy와 Permission Policy 둘 다 통과해야 한다는 점**이 자주 헷갈리는 부분이다.
-
 | Role 사용 시나리오 | Trust Policy의 Principal |
 |------|------|
 | EC2 인스턴스 프로파일 | `ec2.amazonaws.com` (Service) |
@@ -68,7 +71,25 @@ AssumeRole의 내부 동작은 다음과 같다. (1) Principal이 `sts:AssumeRol
 
 User는 "장기 자격증명을 가진 사람", Role은 "임시 자격증명을 발급해주는 권한 묶음". 시험 시나리오에 **"EC2 인스턴스가 S3에 접근"**이 보이면 Role이 답이다. **"키를 코드에 하드코딩"**이 보이면 절대 정답이 아니다.
 
-## Policy: JSON으로 표현된 권한의 명세서
+```demo
+w1-role-dva-c02
+```
+
+```check
+q: EC2의 코드가 S3를 읽게 하는 가장 좋은 방법은?
+- 액세스 키를 코드에 저장
++ 인스턴스에 IAM Role 연결
+- 루트 계정 키 사용
+why: Role은 만료되는 임시 자격증명을 자동으로 줍니다.
+```
+
+<!-- more -->
+EC2 인스턴스에 attach한 Role은 더 미묘하게 동작한다. EC2는 IMDS(인스턴스 메타데이터 서비스)를 통해 자격증명을 노출한다. SDK가 `169.254.169.254/latest/meta-data/iam/security-credentials/<RoleName>`을 GET하면 임시 자격증명이 JSON으로 반환된다. 이 자격증명은 약 6시간 유효하지만 SDK는 만료 15분 전에 자동 갱신한다.
+
+AssumeRole의 내부 동작은 다음과 같다. (1) Principal이 `sts:AssumeRole` API를 호출하며 `RoleArn`을 지정한다. (2) STS는 Role의 **Trust Policy**(누가 이 Role을 assume할 수 있는지 정의)를 평가한다. (3) 통과하면 Role의 **Permission Policy**(이 Role이 무엇을 할 수 있는지)를 부여한다. (4) STS가 임시 자격증명을 발급하며 JWT-like 구조의 Session Token에 권한·만료 시간을 서명해 담는다. (5) 이후 API 호출은 Signature V4로 서명되고, AWS는 Session Token을 디코드해 권한을 확인한다. **Trust Policy와 Permission Policy 둘 다 통과해야 한다는 점**이 자주 헷갈리는 부분이다.
+<!-- /more -->
+
+## 4. Policy 읽기
 
 Policy는 권한을 JSON으로 적은 문서다. Effect / Action / Resource / Condition / Principal 5개 필드가 핵심이다.
 
@@ -93,8 +114,6 @@ Policy는 권한을 JSON으로 적은 문서다. Effect / Action / Resource / Co
 }
 ```
 
-이 정책은 "MFA 인증되고 서울 리전 요청일 때만, 자기 사용자명에 해당하는 S3 prefix에서 GET/PUT 허용"이라는 의미다. `${aws:username}`은 **policy variable**로, 평가 시점에 호출자의 사용자명으로 치환된다. 이게 ABAC의 핵심 메커니즘이다.
-
 | Policy 종류 | 어디에 붙는가 | 평가 우선순위 |
 |------|------|------|
 | Identity-based | User / Group / Role | 표준 평가 |
@@ -103,14 +122,33 @@ Policy는 권한을 JSON으로 적은 문서다. Effect / Action / Resource / Co
 | SCP (Service Control Policy) | OU / Account (Organizations) | 절대 상한선 |
 | Session Policy | AssumeRole 시점 | 그 세션에만 적용 |
 
-> 🔍 **더 깊이**: AWS IAM 평가 로직은 명확한 우선순위가 있다. (1) **Explicit Deny**가 있으면 무조건 거부(가장 강력). (2) **SCP**(Organizations 수준)에 Allow가 없으면 거부. (3) **Permission Boundary**가 있고 그 안에 Allow가 없으면 거부. (4) **Identity-based 또는 Resource-based 정책**에 Allow가 있어야 허용. 즉 **"Allow는 합집합으로 추가되지만, Deny는 어느 한 곳이라도 있으면 즉시 차단"**이라는 비대칭성이 핵심이다. 이 비대칭 때문에 SCP는 "절대 못 하게 만들기"에 적합하다(예: root user의 액션 차단, 특정 리전 사용 금지).
-
-![SCP, Permission Boundary, Identity/Resource Policy 세 겹이 모두 Allow해야 유효 권한이 된다](/diagrams/dva-c02-w1-permission-ceiling.svg)
-
 > ⚠️ **함정**: `"Resource": "*"`와 `"Action": "*"`가 같이 있는 정책은 사실상 `AdministratorAccess` 수준이다. CloudFormation 템플릿이나 SAM 정의에서 개발자가 "권한 문제 빨리 해결하려고" 이런 정책을 박는 경우가 흔한데, IAM Access Analyzer가 이걸 감지하고 알림을 보낸다. 시험에서도 "least privilege" 키워드가 보이면 `*` 정책은 오답 보기로 쓰이기 쉽다.
 
-## Identity-based vs Resource-based: 같은 권한을 두 방향에서
+```demo
+w1-ceiling-dva-c02
+```
 
+<!-- more -->
+이 정책은 "MFA 인증되고 서울 리전 요청일 때만, 자기 사용자명에 해당하는 S3 prefix에서 GET/PUT 허용"이라는 의미다. `${aws:username}`은 **policy variable**로, 평가 시점에 호출자의 사용자명으로 치환된다. 이게 ABAC의 핵심 메커니즘이다.
+
+> 🔍 **더 깊이**: AWS IAM 평가 로직은 명확한 우선순위가 있다. (1) **Explicit Deny**가 있으면 무조건 거부(가장 강력). (2) **SCP**(Organizations 수준)에 Allow가 없으면 거부. (3) **Permission Boundary**가 있고 그 안에 Allow가 없으면 거부. (4) **Identity-based 또는 Resource-based 정책**에 Allow가 있어야 허용. 즉 **"Allow는 합집합으로 추가되지만, Deny는 어느 한 곳이라도 있으면 즉시 차단"**이라는 비대칭성이 핵심이다. 이 비대칭 때문에 SCP는 "절대 못 하게 만들기"에 적합하다(예: root user의 액션 차단, 특정 리전 사용 금지).
+<!-- /more -->
+
+## 5. 자격 증명 기반과 리소스 기반
+
+차이는 **cross-account 시나리오**에서 드러난다. 같은 계정 안이라면 둘 중 하나만 있으면 충분하지만, 다른 계정의 Alice에게 권한을 줄 때는 **양쪽 모두 있어야 한다**. 우리 계정의 bucket policy로 Alice를 허용하고, Alice의 계정에서도 Alice의 User에 우리 버킷 접근을 허용해야 한다. 한쪽만 있으면 cross-account에선 거부된다.
+
+S3·KMS·SQS·SNS·Lambda·Secrets Manager·ECR 등이 Resource-based policy를 지원한다. DynamoDB·EBS·CloudWatch 같은 서비스는 지원하지 않으므로 cross-account 접근을 위해선 항상 IAM Role을 거쳐야 한다.
+
+```check
+q: 다른 계정 사용자가 내 버킷에 올리려면?
+- 버킷 정책만 있으면 된다
+- 그쪽 IAM 정책만 있으면 된다
++ 양쪽 모두 허용해야 한다
+why: 계정을 넘는 요청은 자격 증명 쪽과 리소스 쪽이 모두 허용해야 합니다.
+```
+
+<!-- more -->
 같은 "Alice가 my-bucket에 PutObject 가능"을 두 방법으로 표현할 수 있다.
 
 ```json
@@ -129,22 +167,19 @@ Policy는 권한을 JSON으로 적은 문서다. Effect / Action / Resource / Co
   "Resource": "arn:aws:s3:::my-bucket/*"
 }
 ```
+<!-- /more -->
 
-차이는 **cross-account 시나리오**에서 드러난다. 같은 계정 안이라면 둘 중 하나만 있으면 충분하지만, 다른 계정의 Alice에게 권한을 줄 때는 **양쪽 모두 있어야 한다**. 우리 계정의 bucket policy로 Alice를 허용하고, Alice의 계정에서도 Alice의 User에 우리 버킷 접근을 허용해야 한다. 한쪽만 있으면 cross-account에선 거부된다.
-
-S3·KMS·SQS·SNS·Lambda·Secrets Manager·ECR 등이 Resource-based policy를 지원한다. DynamoDB·EBS·CloudWatch 같은 서비스는 지원하지 않으므로 cross-account 접근을 위해선 항상 IAM Role을 거쳐야 한다.
-
-## Permission Boundary와 SCP: 권한의 상한선
+## 6. 상한선: Boundary와 SCP
 
 큰 조직에서 자주 쓰는 두 가지 안전장치다. **Permission Boundary**는 IAM User/Role의 권한 상한선을 정한다. Identity-based policy로 AdministratorAccess가 붙어도, Permission Boundary가 ReadOnlyAccess라면 실제 효과는 ReadOnly다.
 
-**SCP**(Service Control Policy)는 AWS Organizations의 OU/Account 수준에서 절대 상한선을 정한다. SCP가 "us-east-1, us-west-2 외 리전 거부"라면, 그 OU 안의 어떤 사용자/역할도 다른 리전에서 동작할 수 없다. SCP는 **권한을 부여하지 않고 제한만 한다**(deny-only filter라고 생각하면 정확).
-
 SCP는 회사 차원의 헌법, Permission Boundary는 개인의 신분증, Identity-based policy는 실제 활동 권한. 어느 하나가 차단하면 활동 불가.
 
-## CLI로 권한 시뮬레이션
+<!-- more -->
+**SCP**(Service Control Policy)는 AWS Organizations의 OU/Account 수준에서 절대 상한선을 정한다. SCP가 "us-east-1, us-west-2 외 리전 거부"라면, 그 OU 안의 어떤 사용자/역할도 다른 리전에서 동작할 수 없다. SCP는 **권한을 부여하지 않고 제한만 한다**(deny-only filter라고 생각하면 정확).
+<!-- /more -->
 
-`aws iam simulate-principal-policy`는 시험엔 잘 안 나오지만 실무에서 디버깅에 황금이다.
+## 정리와 직접 해보기
 
 ```bash
 aws iam simulate-principal-policy \
@@ -153,15 +188,17 @@ aws iam simulate-principal-policy \
   --resource-arns arn:aws:s3:::my-bucket/path/to/file.txt
 ```
 
-응답에 `EvalDecision: allowed | explicitDeny | implicitDeny`가 나온다. `implicitDeny`는 "어디서도 명시적으로 Allow를 안 줬다"는 뜻이고, `explicitDeny`는 "어딘가에 Deny가 있다"는 뜻이다. 후자는 SCP나 Permission Boundary나 Resource Policy를 살펴야 한다.
-
-## 정리
-
 오늘 본 네 부품은 클라우드 권한 모델의 ABC다. **User**는 사람의 장기 자격증명, **Group**은 권한 묶음의 단위, **Role**은 누구든 assume해서 임시 자격증명을 받는 권한 보관소, **Policy**는 JSON으로 표현된 권한의 명세서. 이 네 가지가 IAM 평가 엔진의 입력이 되고, 엔진은 SCP → Permission Boundary → Identity-based → Resource-based → Session Policy 순서로 평가해 결과를 낸다.
 
-다음 글에서는 이 위에 올라가는 STS(임시 자격증명 발급소), 정책 조건(Condition), Resource-based policy의 cross-account 패턴을 깊이 본다. Capital One 사고가 IMDSv1에서 IAM Role 자격증명이 새어나간 사건이었다는 점을 떠올리면, IAM 심화가 단지 이론이 아니라 실제 사고 방지의 핵심임이 분명해진다.
+<!-- more -->
+`aws iam simulate-principal-policy`는 시험엔 잘 안 나오지만 실무에서 디버깅에 황금이다.
 
----
+응답에 `EvalDecision: allowed | explicitDeny | implicitDeny`가 나온다. `implicitDeny`는 "어디서도 명시적으로 Allow를 안 줬다"는 뜻이고, `explicitDeny`는 "어딘가에 Deny가 있다"는 뜻이다. 후자는 SCP나 Permission Boundary나 Resource Policy를 살펴야 한다.
+
+### 정리
+
+다음 글에서는 이 위에 올라가는 STS(임시 자격증명 발급소), 정책 조건(Condition), Resource-based policy의 cross-account 패턴을 깊이 본다. Capital One 사고가 IMDSv1에서 IAM Role 자격증명이 새어나간 사건이었다는 점을 떠올리면, IAM 심화가 단지 이론이 아니라 실제 사고 방지의 핵심임이 분명해진다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - S3 고급 기능 + Week 5 종합 복습
 
-Week 5의 마지막 날이다. S3 이벤트 알림, Presigned URL, 정적 웹사이트 호스팅이라는 세 가지 고급 기능을 마저 살펴보고, 그 다음 지난 4일간 배운 S3 전체를 시험 관점에서 정리한다. S3는 DVA-C03에서 가장 많은 문제가 나오는 서비스 중 하나다. 단순 암기가 아니라 "왜 그렇게 동작하는가"를 이해하면 변형 문제에서도 흔들리지 않는다.
+5주차의 마지막 날이다. 이벤트 알림, presigned URL, 서명된 쿠키, 정적 웹을 보고 한 주를 묶는다.
 
-## S3 이벤트 알림 — 파일이 도착할 때 무슨 일이 일어나는가
-
-S3 이벤트 알림은 "버킷에서 특정 일이 발생했을 때 누군가에게 알려라"는 패턴이다. 이 패턴은 서버리스 아키텍처의 핵심이다 — S3에 파일이 올라오면 Lambda가 자동으로 실행되고, 이미지 리사이징, 문서 변환, 데이터 검증이 일어난다.
+## 1. 이벤트 알림
 
 지원하는 이벤트 유형:
 - `s3:ObjectCreated:*` — PUT, POST, COPY, 멀티파트 완료 모두 포함
@@ -17,13 +16,23 @@ S3 이벤트 알림은 "버킷에서 특정 일이 발생했을 때 누군가에
 
 **Amazon EventBridge를 경유하는 방법**이 2021년 추가됐고, 이 방식이 현재 권장된다. 이벤트 아카이빙과 재생(replay)이 가능하고, 대상이 18개 이상(Step Functions, Kinesis, API Gateway, CodePipeline 등)이며, 세밀한 이벤트 패턴 필터링(접두사, 접미사, 크기 조건 등)을 지원하기 때문이다.
 
+> ⚠️ **함정**: S3 이벤트 알림은 "최소 한 번(at-least-once)" 전달이지 "정확히 한 번(exactly-once)"이 아니다. 같은 PUT에 대해 Lambda가 두 번 호출될 수 있다. Lambda 내에서 멱등 처리(이미 처리된 파일인지 확인하는 DynamoDB 항목 등)를 구현해야 한다.
+
+```demo
+w5-event-dva-c02
+```
+
+<!-- more -->
+Week 5의 마지막 날이다. S3 이벤트 알림, Presigned URL, 정적 웹사이트 호스팅이라는 세 가지 고급 기능을 마저 살펴보고, 그 다음 지난 4일간 배운 S3 전체를 시험 관점에서 정리한다. S3는 DVA-C03에서 가장 많은 문제가 나오는 서비스 중 하나다. 단순 암기가 아니라 "왜 그렇게 동작하는가"를 이해하면 변형 문제에서도 흔들리지 않는다.
+
+S3 이벤트 알림은 "버킷에서 특정 일이 발생했을 때 누군가에게 알려라"는 패턴이다. 이 패턴은 서버리스 아키텍처의 핵심이다 — S3에 파일이 올라오면 Lambda가 자동으로 실행되고, 이미지 리사이징, 문서 변환, 데이터 검증이 일어난다.
+
 직접 연결(Lambda/SQS/SNS)은 대상이 이미 명확하고 간단한 경우, EventBridge는 유연성이 필요한 경우를 선택 기준으로 삼으면 된다.
 
 S3 이벤트 알림은 이벤트 기반 아키텍처(EDA, Event-Driven Architecture)의 전형적인 구현이다. 2003년 Amazon의 내부 SOA(Service-Oriented Architecture) 전환 이후, AWS 서비스들은 이벤트로 소통하는 것을 기본 설계 원칙으로 삼는다. S3 이벤트는 최소 한 번 전달(at-least-once)을 보장하지만 중복 전달이 가능하다 — Lambda나 SQS 컨슈머에서 멱등성(Idempotency)을 보장해야 하는 이유다.
+<!-- /more -->
 
-> ⚠️ **함정**: S3 이벤트 알림은 "최소 한 번(at-least-once)" 전달이지 "정확히 한 번(exactly-once)"이 아니다. 같은 PUT에 대해 Lambda가 두 번 호출될 수 있다. Lambda 내에서 멱등 처리(이미 처리된 파일인지 확인하는 DynamoDB 항목 등)를 구현해야 한다.
-
-## Presigned URL — IAM 권한을 URL에 담는 방법
+## 2. Presigned URL
 
 Presigned URL은 생성자의 IAM 자격증명을 사용해 서명된 임시 URL이다. URL을 받은 사람은 해당 URL이 유효한 동안 생성자의 권한으로 S3 작업을 수행할 수 있다.
 
@@ -66,24 +75,26 @@ response = s3.generate_presigned_post(
 )
 ```
 
-**Presigned URL의 핵심 특성들:**
-
 만료 시간: IAM 사용자 장기 자격증명(SigV4)이면 최대 7일이다. 콘솔에서 만들면 1분~12시간 사이로 정한다. **임시 자격증명(IAM 역할, STS)으로 만들면 그 자격증명이 만료될 때 URL도 함께 만료된다**. 더 긴 만료 시간을 지정해도 마찬가지다. AssumeRole 세션은 기본 1시간, EC2 인스턴스 프로파일 자격증명은 보통 최대 6시간 정도라, Lambda나 EC2에서 만든 URL이 지정한 시간보다 일찍 끊기는 원인이 된다.
-
-생성자 권한: URL을 생성한 시점에 생성자가 해당 작업 권한을 가지고 있어야 한다. 생성 시점에 권한이 있었더라도, 이후 IAM 정책 변경으로 권한이 제거되면 URL도 작동을 멈춘다.
 
 PUT Presigned URL 패턴: 서버가 URL을 생성해서 클라이언트에게 전달하고, 클라이언트가 직접 S3에 파일을 업로드한다. 서버는 파일 데이터를 처리하지 않아 대역폭 부하가 없다. 파일 업로드가 완료되면 클라이언트가 서버에 완료 알림을 보내고, 서버는 S3 이벤트나 DynamoDB 메타데이터를 확인한다.
 
+```demo
+w5-upload-dva-c02
+```
+
+<!-- more -->
+**Presigned URL의 핵심 특성들:**
+
+생성자 권한: URL을 생성한 시점에 생성자가 해당 작업 권한을 가지고 있어야 한다. 생성 시점에 권한이 있었더라도, 이후 IAM 정책 변경으로 권한이 제거되면 URL도 작동을 멈춘다.
+
 Presigned URL의 서명은 AWS SigV4(Signature Version 4) 알고리즘으로 생성된다. SigV4는 HMAC-SHA256을 사용하며 요청의 HTTP 메서드, 버킷/키, 만료 시간, 허용된 헤더 등이 서명에 포함된다. URL을 변조하면 서명 검증에서 실패한다. SDK의 `generate_presigned_url`이 이 복잡한 과정을 추상화해준다.
+<!-- /more -->
 
-## CloudFront 서명된 URL·서명된 쿠키 — S3 Presigned URL과는 다른 문제
-
-S3 Presigned URL은 "S3 객체 하나에 임시로 접근 권한을 준다"는 문제를 푼다. CloudFront 앞에 S3를 두고 캐싱·전 세계 배포까지 받으면서 같은 "일부만 접근 허용"을 하고 싶을 때는 S3 Presigned URL이 아니라 **CloudFront 서명된 URL(Signed URL)**이나 **서명된 쿠키(Signed Cookie)**를 쓴다.
+## 3. CloudFront 서명 URL과 쿠키
 
 - **서명된 URL**: 파일 하나하나에 서명을 건다. 다른 도메인에서 거는 링크(비디오 스트리밍의 세그먼트 파일 등)나, 쿠키를 지원하지 않는 클라이언트에 적합하다.
 - **서명된 쿠키**: 여러 파일(예: 같은 폴더 아래 영상 전체)에 접근 권한을 한 번에 준다. 사용자가 로그인하면 쿠키를 발급하고, 이후 그 경로 아래 모든 요청에 쿠키가 자동으로 붙어 URL 자체는 바꾸지 않아도 된다.
-
-두 방식 모두 CloudFront 전용 **키 그룹(key group)**에 등록된 공개 키로 서명을 검증한다 — IAM 자격증명이 아니라 CloudFront에 별도로 등록한 키 페어를 쓴다는 점이 S3 Presigned URL(IAM/SigV4 기반)과의 핵심 차이다. 오리진 접근 제어(OAC)로 "CloudFront를 거치지 않은 S3 직접 접근"을 막아 둔 상태에서, 서명된 URL·쿠키로 "CloudFront를 거친 요청 중에서도 승인된 것만" 다시 한번 거르는 조합이 흔한 패턴이다.
 
 | 구분 | S3 Presigned URL | CloudFront 서명된 URL/쿠키 |
 |---|---|---|
@@ -91,17 +102,23 @@ S3 Presigned URL은 "S3 객체 하나에 임시로 접근 권한을 준다"는 �
 | 대상 | S3 객체 하나 | CloudFront가 서빙하는 파일(여러 개 가능, 쿠키는 경로 전체) |
 | 캐싱·전 세계 배포 | 없음(S3 리전에 직접 접근) | CloudFront 엣지 캐싱 혜택 그대로 |
 
-## 정적 웹사이트 호스팅 — HTTP만 지원하는 근본 이유
+```check
+q: 유료 회원에게 영상 파일 수백 개를 열어 주려면?
+- S3 presigned URL 수백 개
++ CloudFront 서명된 쿠키
+- 버킷 공개
+why: 서명된 쿠키는 여러 파일에 한 번에 적용됩니다.
+```
 
-S3 정적 웹사이트는 비용 효율적이지만 중요한 제약이 있다: **HTTP만 지원한다**. S3 자체에 TLS 인증서를 설치할 수 없다. HTTPS를 제공하려면 CloudFront + ACM(AWS Certificate Manager) 조합이 필수다.
+<!-- more -->
+S3 Presigned URL은 "S3 객체 하나에 임시로 접근 권한을 준다"는 문제를 푼다. CloudFront 앞에 S3를 두고 캐싱·전 세계 배포까지 받으면서 같은 "일부만 접근 허용"을 하고 싶을 때는 S3 Presigned URL이 아니라 **CloudFront 서명된 URL(Signed URL)**이나 **서명된 쿠키(Signed Cookie)**를 쓴다.
+
+두 방식 모두 CloudFront 전용 **키 그룹(key group)**에 등록된 공개 키로 서명을 검증한다 — IAM 자격증명이 아니라 CloudFront에 별도로 등록한 키 페어를 쓴다는 점이 S3 Presigned URL(IAM/SigV4 기반)과의 핵심 차이다. 오리진 접근 제어(OAC)로 "CloudFront를 거치지 않은 S3 직접 접근"을 막아 둔 상태에서, 서명된 URL·쿠키로 "CloudFront를 거친 요청 중에서도 승인된 것만" 다시 한번 거르는 조합이 흔한 패턴이다.
+<!-- /more -->
+
+## 4. 정적 웹사이트
 
 왜 HTTP만인가? S3는 웹 서버가 아니라 오브젝트 스토리지다. TLS handshake, 인증서 관리, SNI(Server Name Indication) 같은 HTTPS의 복잡한 요소들은 CloudFront나 ALB 같은 Layer 7 서비스의 역할이다. AWS는 이를 서비스별 역할 분리 원칙으로 유지한다.
-
-정적 웹사이트 URL 형식(두 가지 모두 시험에 나옴):
-```
-http://bucket-name.s3-website-region.amazonaws.com
-http://bucket-name.s3-website.region.amazonaws.com
-```
 
 정적 웹사이트 + HTTPS 아키텍처:
 ```
@@ -114,11 +131,21 @@ http://bucket-name.s3-website.region.amazonaws.com
 [S3 버킷]
 ```
 
-CloudFront + OAC 방식(권장)에서는 버킷을 퍼블릭으로 열지 않아도 된다. CloudFront만 버킷에 접근하고 사용자에게 HTTPS로 서빙한다.
-
 > ⚠️ **함정**: S3 정적 웹사이트 호스팅과 일반 S3 버킷의 퍼블릭 URL은 다르다. 웹사이트 호스팅을 활성화한 버킷의 웹사이트 엔드포인트(`s3-website`)는 HTML 파일을 브라우저로 렌더링한다. 일반 S3 URL(`s3.amazonaws.com`)은 파일을 다운로드(Content-Disposition: attachment)로 처리할 수 있다. 정적 웹사이트 기능을 켜야 index.html을 기본 문서로 서빙하고 에러 페이지를 설정할 수 있다.
 
-## Week 5 전체 복습 — DVA-C03 핵심 정리
+<!-- more -->
+S3 정적 웹사이트는 비용 효율적이지만 중요한 제약이 있다: **HTTP만 지원한다**. S3 자체에 TLS 인증서를 설치할 수 없다. HTTPS를 제공하려면 CloudFront + ACM(AWS Certificate Manager) 조합이 필수다.
+
+정적 웹사이트 URL 형식(두 가지 모두 시험에 나옴):
+```
+http://bucket-name.s3-website-region.amazonaws.com
+http://bucket-name.s3-website.region.amazonaws.com
+```
+
+CloudFront + OAC 방식(권장)에서는 버킷을 퍼블릭으로 열지 않아도 된다. CloudFront만 버킷에 접근하고 사용자에게 HTTPS로 서빙한다.
+<!-- /more -->
+
+## 5. Week 5 핵심 비교
 
 ### S3 기본 스펙 (반드시 암기)
 ```
@@ -135,6 +162,15 @@ One Zone-IA 가용성: 99.5%
 
 ### 스토리지 클래스 핵심 비교
 
+### 버전 관리 핵심 포인트
+
+### 암호화 방식 요약
+
+### 복제 핵심
+
+### 보안 계층 우선순위
+
+<!-- more -->
 | 클래스 | 최소 보관 | 즉시 검색 | AZ | 핵심 사용 사례 |
 |--------|----------|----------|-----|-------------|
 | Standard | 없음 | ✅ | 3+ | 자주 접근 |
@@ -147,8 +183,6 @@ One Zone-IA 가용성: 99.5%
 
 *Intelligent-Tiering에서 Archive Access 티어 활성화 시 복구 지연 발생.
 
-### 버전 관리 핵심 포인트
-
 ```
 상태: Unversioned → Enabled → Suspended (비활성화 불가)
 삭제 = 삭제 마커 추가 (진짜 삭제 아님)
@@ -157,8 +191,6 @@ MFA Delete: 루트 계정만 설정/해제 가능
 비용 함정: 이전 버전도 전부 저장 비용 발생
 해결: NoncurrentVersionExpiration 수명 주기 규칙
 ```
-
-### 암호화 방식 요약
 
 ```
 SSE-S3:    AWS 완전 관리, 기본값, 무료, 감사 로그 없음
@@ -169,8 +201,6 @@ SSE-C:     고객이 키 제공, HTTPS 필수, AWS에 키 미저장
 CSE:       클라이언트가 직접 암호화, 최고 보안
 ```
 
-### 복제 핵심
-
 ```
 CRR: 다른 리전 → 재해 복구, 지연 시간 최적화
 SRR: 같은 리전 → 개발/스테이징 분리, 로그 집계
@@ -179,8 +209,6 @@ SRR: 같은 리전 → 개발/스테이징 분리, 로그 집계
 삭제 마커: 기본 미복제 (선택 활성화)
 RTC: 99.99%를 15분 내 복제 보장 (유료 SLA)
 ```
-
-### 보안 계층 우선순위
 
 ```
 ① 계정/버킷 수준 Block Public Access (최우선)
@@ -196,10 +224,9 @@ RTC: 99.99%를 15분 내 복제 보장 (유료 SLA)
 EventBridge 경유: 유연, 18개+ 대상, 아카이빙, 재생, 세밀한 필터
 현재 권장: EventBridge 경유
 ```
+<!-- /more -->
 
-![S3 이벤트를 Lambda·SQS·SNS로 직접 보내는 방식과 EventBridge를 거치는 방식의 비교](/diagrams/dva-c02-w5-event-notification-targets.svg)
-
-## Week 5 시험 함정 20가지
+## 6. 함정 20가지와 약어
 
 1. **버킷 이름 글로벌 유일** — 같은 리전 내가 아니라 전 세계 유일
 2. **점 포함 버킷 이름** — 기술적 유효하지만 HTTPS 인증서 와일드카드 깨짐
@@ -222,7 +249,8 @@ EventBridge 경유: 유연, 18개+ 대상, 아카이빙, 재생, 세밀한 필�
 19. **EventBridge가 이벤트 알림에서 가장 유연** — 18개+ 대상, 아카이빙, 재생
 20. **S3 Select는 단일 파일, 간단한 SQL만** — 복잡한 쿼리는 Athena
 
-## Week 5 약어 정리
+<!-- more -->
+### Week 5 약어 정리
 
 | 약어 | 풀네임 | 핵심 포인트 |
 |------|--------|-----------|
@@ -241,6 +269,7 @@ EventBridge 경유: 유연, 18개+ 대상, 아카이빙, 재생, 세밀한 필�
 | ETag | Entity Tag | 객체 무결성 해시 |
 | CORS | Cross-Origin Resource Sharing | 브라우저 직접 S3 접근 시 필요 |
 | ACM | AWS Certificate Manager | HTTPS 인증서 관리 |
+<!-- /more -->
 
 ## 📝 Week 5 종합 연습 문제
 

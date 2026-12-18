@@ -1,12 +1,20 @@
+<!-- layout: steps -->
 # Day 3 - API Gateway 보안·캐싱·스로틀링: SigV4부터 Token Bucket까지 요청이 통제되는 방법
 
+오늘은 API를 지키는 층이다. 인증, 리소스 정책, 사용량 플랜, 캐시, 스로틀링, 로그를 본다.
+
+## 1. IAM 인증
+
+IAM 인증 방식은 AWS Signature Version 4(SigV4)를 기반으로 한다. SigV4는 2012년 AWS가 공식화한 HMAC-SHA256 기반 요청 서명 프로토콜로, 현재 모든 AWS SDK가 자동으로 구현한다. 핵심 아이디어는 요청 내용 전체(URL, 헤더, 바디)의 해시를 포함한 "CanonicalRequest"를 만들고, 이를 Access Key Secret으로 서명해 `Authorization` 헤더에 담는 것이다.
+
+IAM 인증은 **AWS 내부 서비스 간 통신**에 최적화되어 있다. Lambda 함수가 다른 AWS 계정의 API Gateway를 호출하거나, EC2 인스턴스의 Instance Role로 API를 호출하는 시나리오가 전형적이다. 반면 외부 사용자(모바일 앱, 서드파티 파트너)에게 SigV4를 강요하는 것은 비현실적이다 — AWS SDK 없이 SigV4를 직접 구현하는 것은 매우 번거롭다.
+
+> ⚠️ **함정**: `aws:SourceIp` 조건은 IP 기반 접근 제한에 쓸 수 있지만, 클라이언트가 CloudFront나 NAT Gateway를 경유한다면 **원본 IP가 아닌 CloudFront/NAT IP가 `aws:SourceIp`에 찍힌다**. 진짜 클라이언트 IP로 제한하려면 `aws:VpcSourceIp`(VPC 내부) 또는 X-Forwarded-For 헤더 기반의 WAF Rule을 사용해야 한다.
+
+<!-- more -->
 API Gateway를 "그냥 HTTP 프록시"로 이해하면 보안 설계에서 반드시 실수한다. 실제로 API Gateway는 요청이 백엔드에 도달하기 전에 최소 다섯 개의 독립적인 통제 레이어를 통과시킨다: WAF, Resource Policy, Authorizer, Throttle, Cache. 각 레이어는 서로 다른 문제를 해결하며, 어떤 레이어를 언제 써야 하는지 잘못 판단하면 429가 쏟아지거나 인증 우회 취약점이 생긴다. 이 파일에서는 각 통제 레이어의 내부 동작 원리를 해부하고, DVA-C03이 반복해서 출제하는 경계 케이스들을 짚는다.
 
 ---
-
-## SigV4와 IAM 인증: AWS 내부 서비스가 API를 호출하는 방법
-
-IAM 인증 방식은 AWS Signature Version 4(SigV4)를 기반으로 한다. SigV4는 2012년 AWS가 공식화한 HMAC-SHA256 기반 요청 서명 프로토콜로, 현재 모든 AWS SDK가 자동으로 구현한다. 핵심 아이디어는 요청 내용 전체(URL, 헤더, 바디)의 해시를 포함한 "CanonicalRequest"를 만들고, 이를 Access Key Secret으로 서명해 `Authorization` 헤더에 담는 것이다.
 
 ```
 Authorization: AWS4-HMAC-SHA256
@@ -18,20 +26,34 @@ Authorization: AWS4-HMAC-SHA256
 API Gateway는 이 헤더를 받아 IAM에 서명 검증을 요청한다. 검증이 통과되면 요청자의 IAM 자격을 확인하고, `execute-api:Invoke` 권한이 있는지 평가한다. 서명에는 날짜가 포함되어 있어 **5분 이상 지난 요청은 자동 거부**된다 — 리플레이 공격 방지다.
 
 SigV4는 서명 범위에 날짜·리전·서비스를 포함시켜 서명 값이 다른 서비스나 리전에서 재사용되는 것을 막는다(scoped signing).
+<!-- /more -->
 
-IAM 인증은 **AWS 내부 서비스 간 통신**에 최적화되어 있다. Lambda 함수가 다른 AWS 계정의 API Gateway를 호출하거나, EC2 인스턴스의 Instance Role로 API를 호출하는 시나리오가 전형적이다. 반면 외부 사용자(모바일 앱, 서드파티 파트너)에게 SigV4를 강요하는 것은 비현실적이다 — AWS SDK 없이 SigV4를 직접 구현하는 것은 매우 번거롭다.
-
-> ⚠️ **함정**: `aws:SourceIp` 조건은 IP 기반 접근 제한에 쓸 수 있지만, 클라이언트가 CloudFront나 NAT Gateway를 경유한다면 **원본 IP가 아닌 CloudFront/NAT IP가 `aws:SourceIp`에 찍힌다**. 진짜 클라이언트 IP로 제한하려면 `aws:VpcSourceIp`(VPC 내부) 또는 X-Forwarded-For 헤더 기반의 WAF Rule을 사용해야 한다.
-
----
-
-## Lambda Authorizer의 내부 메커니즘: TOKEN vs REQUEST 타입
-
-Lambda Authorizer는 API Gateway가 백엔드를 호출하기 전, 별도의 Lambda 함수를 실행해 IAM 정책을 동적으로 생성하는 방식이다. 이를 통해 OAuth, JWT, API 토큰, LDAP 등 AWS가 기본 제공하지 않는 모든 인증 방식을 구현할 수 있다.
+## 2. Lambda Authorizer
 
 Lambda Authorizer는 두 가지 타입이 있으며, 이 차이를 묻는 문제가 시험 범위에 든다.
 
 **TOKEN 타입**: `Authorization` 헤더(또는 설정한 헤더) 하나만 Lambda에 전달된다. 단순 Bearer 토큰 검증에 적합하다.
+
+**REQUEST 타입**: 헤더, 쿼리 파라미터, 경로 파라미터, 스테이지 변수 전체가 Lambda에 전달된다. 여러 파라미터 조합으로 인증을 결정해야 할 때 사용한다.
+
+**Authorizer 결과 캐싱**은 비용 최적화의 핵심이다. API Gateway는 캐시 키(TOKEN 타입: 토큰 값, REQUEST 타입: 지정한 파라미터 조합)를 기준으로 IAM 정책 응답을 메모리에 보관한다. TTL은 0~3600초(기본 300초)로 설정 가능하다.
+
+> ⚠️ **함정**: REQUEST 타입에서 캐시 키를 명시적으로 지정하지 않으면 캐싱이 아예 작동하지 않는다. 콘솔에서 "Cache key" 설정란을 반드시 채워야 한다. 빈 상태로 두면 매 요청마다 Authorizer Lambda가 호출된다.
+
+```demo
+w4-authz-dva-c02
+```
+
+```check
+q: 사내 자체 토큰 형식을 검사해야 합니다. 무엇을 쓸까?
+- Cognito Authorizer
++ Lambda Authorizer
+- API 키
+why: 검증 로직을 직접 짤 수 있는 것은 Lambda Authorizer입니다.
+```
+
+<!-- more -->
+Lambda Authorizer는 API Gateway가 백엔드를 호출하기 전, 별도의 Lambda 함수를 실행해 IAM 정책을 동적으로 생성하는 방식이다. 이를 통해 OAuth, JWT, API 토큰, LDAP 등 AWS가 기본 제공하지 않는 모든 인증 방식을 구현할 수 있다.
 
 ```python
 # TOKEN 타입 event 구조
@@ -41,8 +63,6 @@ Lambda Authorizer는 두 가지 타입이 있으며, 이 차이를 묻는 문제
     "methodArn": "arn:aws:execute-api:ap-northeast-2:123456789:abc123/prod/GET/orders"
 }
 ```
-
-**REQUEST 타입**: 헤더, 쿼리 파라미터, 경로 파라미터, 스테이지 변수 전체가 Lambda에 전달된다. 여러 파라미터 조합으로 인증을 결정해야 할 때 사용한다.
 
 ```python
 # REQUEST 타입 event 구조 (간략)
@@ -94,27 +114,17 @@ def lambda_handler(event, context):
 
 Lambda Authorizer가 `raise Exception("Unauthorized")`처럼 정확히 "Unauthorized" 메시지로 실패하면 API Gateway는 **401 Unauthorized**를 반환한다. 다른 메시지로 실패하면 500이 된다. Deny 정책을 반환하면 API Gateway가 그 정책을 평가해 **403 Forbidden**을 반환한다. 401·403 응답 본문은 Gateway Response로 커스터마이즈한다 — 이 과정에서 Authorizer Lambda의 실행 비용은 이미 발생한다.
 
-**Authorizer 결과 캐싱**은 비용 최적화의 핵심이다. API Gateway는 캐시 키(TOKEN 타입: 토큰 값, REQUEST 타입: 지정한 파라미터 조합)를 기준으로 IAM 정책 응답을 메모리에 보관한다. TTL은 0~3600초(기본 300초)로 설정 가능하다.
-
 | 항목 | TOKEN 타입 | REQUEST 타입 |
 |------|-----------|-------------|
 | 캐시 키 | 토큰 값 (Authorization 헤더) | 명시적으로 지정한 헤더/쿼리 조합 |
 | 주요 사용 사례 | JWT Bearer 토큰 | 멀티 헤더 인증, 테넌트 기반 |
 | event 크기 | 작음 | 큼 (전체 요청 컨텍스트) |
 | Lambda timeout 제한 | 최대 29초 (API GW 타임아웃 내) | 동일 |
+<!-- /more -->
 
-> ⚠️ **함정**: REQUEST 타입에서 캐시 키를 명시적으로 지정하지 않으면 캐싱이 아예 작동하지 않는다. 콘솔에서 "Cache key" 설정란을 반드시 채워야 한다. 빈 상태로 두면 매 요청마다 Authorizer Lambda가 호출된다.
-
----
-
-## Cognito User Pool Authorizer: Lambda 없이 JWT를 검증하는 방법
+## 3. Cognito Authorizer
 
 Cognito User Pool Authorizer는 Lambda 코드 없이 Cognito가 발급한 JWT(ID Token 또는 Access Token)를 API Gateway가 직접 검증하는 방식이다. 내부적으로 API Gateway는 Cognito User Pool의 JWKS(JSON Web Key Set) 엔드포인트에서 공개 키를 가져와 JWT 서명을 검증한다.
-
-```
-Cognito User Pool JWKS 엔드포인트:
-https://cognito-idp.{region}.amazonaws.com/{userPoolId}/.well-known/jwks.json
-```
 
 인증 흐름:
 1. 클라이언트가 Cognito에 로그인 → ID Token(JWT) 발급
@@ -123,10 +133,6 @@ https://cognito-idp.{region}.amazonaws.com/{userPoolId}/.well-known/jwks.json
 4. 토큰이 Authorizer에 지정한 User Pool이 발급한 것인지 확인
 5. 토큰 만료 여부(`exp` 클레임) 확인
 6. 모두 통과 → 백엔드 Lambda 호출
-
-JWT(JSON Web Token, RFC 7519)는 Header.Payload.Signature 세 부분으로 구성된다. Cognito는 RS256(RSA + SHA-256) 알고리즘으로 서명한다. API Gateway가 JWKS에서 가져온 공개 키로 서명을 검증하기 때문에 Cognito 서버에 토큰 검증 요청을 보내지 않아도 된다 — 이를 "오프라인 검증(offline verification)"이라 한다.
-
-![Lambda Authorizer는 토큰을 Lambda로 보내 검증 후 IAM 정책을 캐시하고, Cognito Authorizer는 Lambda 없이 JWKS 공개키로 서명을 바로 검증한다](/diagrams/dva-c02-w4-authorizer-flows.svg)
 
 **Cognito Authorizer vs Lambda Authorizer 선택 기준**:
 
@@ -138,14 +144,34 @@ JWT(JSON Web Token, RFC 7519)는 Header.Payload.Signature 세 부분으로 구�
 | 비용 | Cognito 비용만 | Lambda + Cognito/외부 IdP |
 | 소셜 로그인 지원 | Cognito Identity Pool 경유 | 직접 구현 |
 
----
+<!-- more -->
+```
+Cognito User Pool JWKS 엔드포인트:
+https://cognito-idp.{region}.amazonaws.com/{userPoolId}/.well-known/jwks.json
+```
 
-## Resource Policy: 네트워크 레벨의 접근 제어
+JWT(JSON Web Token, RFC 7519)는 Header.Payload.Signature 세 부분으로 구성된다. Cognito는 RS256(RSA + SHA-256) 알고리즘으로 서명한다. API Gateway가 JWKS에서 가져온 공개 키로 서명을 검증하기 때문에 Cognito 서버에 토큰 검증 요청을 보내지 않아도 된다 — 이를 "오프라인 검증(offline verification)"이라 한다.
+<!-- /more -->
+
+## 4. 리소스 정책, mTLS, WAF
 
 Resource Policy는 API Gateway에 IAM 기반 접근 제어 정책을 직접 부착하는 방식이다. Lambda의 Resource-based Policy와 개념이 같다. REST API에서만 지원되며, HTTP API는 지원하지 않는다.
 
 주요 사용 사례 세 가지:
 
+**mTLS(Mutual TLS)**는 일반 TLS의 단방향 서버 인증과 달리, 클라이언트도 인증서를 제시해 서버가 클라이언트를 검증한다. IoT 디바이스, B2B 파트너 API에서 사용한다.
+
+**WAF(Web Application Firewall)** 통합은 REST API(Edge-Optimized, Regional)에서만 직접 지원된다. HTTP API는 WAF Web ACL을 직접 연결할 수 없고, 앞단에 CloudFront를 두어 CloudFront에 WAF를 붙이는 우회 방식을 써야 한다.
+
+| WAF 규칙 유형 | 용도 |
+|--------------|------|
+| AWS Managed Rules (AWSManagedRulesCommonRuleSet) | SQL 인젝션, XSS, 알려진 악성 봇 차단 |
+| Rate-based Rule | IP당 5분 내 요청 수 초과 시 차단 |
+| IP Set Rule | 특정 IP/CIDR 허용 또는 차단 |
+| Geographic Match Rule | 특정 국가 트래픽 차단 |
+| Custom Rule (Regex) | 헤더·바디 패턴 매칭 |
+
+<!-- more -->
 **1. IP 화이트리스트**
 ```json
 {
@@ -206,11 +232,7 @@ Resource Policy는 API Gateway에 IAM 기반 접근 제어 정책을 직접 부�
 
 Private API(VPC Endpoint 전용)를 만들 때, Resource Policy에서 VPC Endpoint를 Allow해야 할 뿐만 아니라 **VPC Endpoint의 "Enable Private DNS" 설정**도 확인해야 한다. Private DNS가 활성화되면 `{api-id}.execute-api.{region}.amazonaws.com`이 VPC 내에서 Endpoint의 ENI IP로 해석된다. 비활성화 상태에서는 Endpoint DNS 이름을 직접 써야 한다.
 
----
-
-## mTLS와 WAF: 기업 B2B와 웹 공격 방어
-
-**mTLS(Mutual TLS)**는 일반 TLS의 단방향 서버 인증과 달리, 클라이언트도 인증서를 제시해 서버가 클라이언트를 검증한다. IoT 디바이스, B2B 파트너 API에서 사용한다.
+### mTLS와 WAF: 기업 B2B와 웹 공격 방어
 
 API Gateway에서 mTLS를 활성화하려면:
 1. 신뢰할 CA(Certificate Authority)의 인증서를 번들로 만든다
@@ -223,20 +245,9 @@ aws apigateway create-domain-name \
   --mutual-tls-authentication truststoreUri=s3://my-bucket/truststore.pem \
   --regional-certificate-arn arn:aws:acm:...
 ```
+<!-- /more -->
 
-**WAF(Web Application Firewall)** 통합은 REST API(Edge-Optimized, Regional)에서만 직접 지원된다. HTTP API는 WAF Web ACL을 직접 연결할 수 없고, 앞단에 CloudFront를 두어 CloudFront에 WAF를 붙이는 우회 방식을 써야 한다.
-
-| WAF 규칙 유형 | 용도 |
-|--------------|------|
-| AWS Managed Rules (AWSManagedRulesCommonRuleSet) | SQL 인젝션, XSS, 알려진 악성 봇 차단 |
-| Rate-based Rule | IP당 5분 내 요청 수 초과 시 차단 |
-| IP Set Rule | 특정 IP/CIDR 허용 또는 차단 |
-| Geographic Match Rule | 특정 국가 트래픽 차단 |
-| Custom Rule (Regex) | 헤더·바디 패턴 매칭 |
-
----
-
-## API 키와 사용량 플랜: 식별과 할당량의 메커니즘
+## 5. API 키와 사용량 플랜
 
 API 키(API Key)는 `x-api-key` 헤더로 전달되는 문자열 식별자다. 공식 AWS 문서는 API 키를 "인증(authentication) 수단이 아닌 사용량 추적 수단"으로 명시한다. 이 구분은 오답 보기로 쓰이기 쉽다.
 
@@ -244,6 +255,15 @@ API 키가 인증 수단이 아닌 이유: API 키는 암호화되지 않은 상
 
 사용량 플랜(Usage Plan)은 API 키와 API 스테이지를 연결해 세 가지 제한을 적용한다:
 
+```check
+q: API 키만 검사하는 API의 문제는?
++ 키는 인증 수단이 아니다
+- 호출 수를 셀 수 없다
+- HTTPS를 못 쓴다
+why: API 키는 식별과 할당량용입니다.
+```
+
+<!-- more -->
 ```
 사용량 플랜 = {
     스로틀링: {
@@ -281,13 +301,25 @@ aws apigateway create-usage-plan-key \
   --key-id $KEY_ID \
   --key-type API_KEY
 ```
+<!-- /more -->
 
----
-
-## 응답 캐싱: TTL·캐시 키·무효화의 정확한 작동 방식
+## 6. 응답 캐싱
 
 API Gateway 캐싱은 스테이지 레벨에서 활성화하고, 메서드 레벨에서 오버라이드할 수 있다. 캐시 클러스터는 별도의 전용 인프라로, 크기에 따라 비용이 발생한다.
 
+캐시 키는 기본적으로 **메서드 + 경로**가 된다. 쿼리 파라미터와 헤더를 추가 캐시 키로 지정할 수 있다:
+
+**캐시 무효화 메커니즘**은 두 가지다:
+
+**1. 클라이언트 주도 무효화**: `Cache-Control: max-age=0` 헤더를 요청에 포함한다. 이를 아무 클라이언트나 할 수 있으면 캐시가 무력화되므로, `execute-api:InvalidateCache` IAM 권한이 있는 클라이언트만 허용하도록 설정해야 한다.
+
+권한 없이 `max-age=0`을 보내면 API Gateway는 **403 Forbidden**을 반환한다 (무효화 시도를 차단).
+
+```demo
+w4-cache-dva-c02
+```
+
+<!-- more -->
 | 캐시 크기 | 비용 참고 |
 |-----------|-----------|
 | 0.5 GB | 소규모 API |
@@ -299,17 +331,11 @@ API Gateway 캐싱은 스테이지 레벨에서 활성화하고, 메서드 레�
 | 118 GB | 초대형 |
 | 237 GB | 최대 |
 
-캐시 키는 기본적으로 **메서드 + 경로**가 된다. 쿼리 파라미터와 헤더를 추가 캐시 키로 지정할 수 있다:
-
 ```
 GET /products?category=electronics&page=1
 → 캐시 키: GET /products + category=electronics + page=1
 → category 또는 page가 다르면 캐시 MISS
 ```
-
-**캐시 무효화 메커니즘**은 두 가지다:
-
-**1. 클라이언트 주도 무효화**: `Cache-Control: max-age=0` 헤더를 요청에 포함한다. 이를 아무 클라이언트나 할 수 있으면 캐시가 무력화되므로, `execute-api:InvalidateCache` IAM 권한이 있는 클라이언트만 허용하도록 설정해야 한다.
 
 ```json
 // 스테이지 설정에서 캐시 무효화 IAM 권한 강제
@@ -318,19 +344,14 @@ GET /products?category=electronics&page=1
 }
 ```
 
-권한 없이 `max-age=0`을 보내면 API Gateway는 **403 Forbidden**을 반환한다 (무효화 시도를 차단).
-
 **2. 콘솔/API에서 전체 캐시 플러시**: CloudFormation 배포나 새 스테이지 배포 후 수동으로 캐시를 비울 수 있다.
 
 캐시는 스테이지 레벨에서 활성화하지만 실제 응답이 캐시되는 것은 **GET 요청**만이다. POST, PUT, DELETE는 캐시되지 않는다. 또한 Lambda Authorizer의 결과 캐시와 API 응답 캐시는 완전히 독립적이다 — 하나를 무효화해도 다른 하나에 영향이 없다.
+<!-- /more -->
 
----
-
-## 스로틀링의 계층 구조: 네 개 레이어와 Token Bucket
+## 7. 스로틀링 네 층
 
 API Gateway의 스로틀링은 네 개의 레이어로 구성되고, 어느 하나라도 걸리면 429가 반환된다. 공식 문서가 서술하는 우선순위는 **더 구체적인 설정이 더 넓은 기본값보다 먼저 적용**되는 방향이다 — 즉 "사용량 플랜에 달린 메서드/클라이언트별 한도 → 스테이지의 기본 메서드 스로틀링 → 계정(리전) 수준 한도" 순으로, 좁은 범위의 한도가 넓은 범위의 기본값에 우선한다.
-
-![좁은 한도가 먼저 적용되고 넘치면 429 가 나며 Token Bucket 이 버스트를 허용하는 구조](/diagrams/dva-c02-w4-throttle-token-bucket.svg)
 
 ```
 사용량 플랜 수준 (API 키별 메서드 한도, 설정돼 있으면 우선)
@@ -352,13 +373,15 @@ AWS 계정(리전) 수준 (리전당 기본 10,000 RPS / 버스트 5,000)
 | ap-northeast-2 (서울) | 10,000 | 5,000 |
 | ap-southeast-1 | 10,000 | 5,000 |
 
+```demo
+w4-bucket-dva-c02
+```
+
+<!-- more -->
 API Gateway의 스로틀링은 **Token Bucket** 알고리즘의 변형이다. 버킷은 `burstLimit`만큼의 토큰을 담을 수 있고, `rateLimit`의 속도로 토큰이 채워진다. 요청이 들어올 때마다 토큰 하나를 소비한다. 버킷이 비어있으면 429가 반환된다. 이와 달리 **Leaky Bucket**은 일정한 속도로 요청을 처리하고 큐가 가득 차면 거부한다. Token Bucket은 버스트를 허용하고 Leaky Bucket은 허용하지 않는다는 점이 핵심 차이다.
+<!-- /more -->
 
----
-
-## CloudWatch 로깅과 메트릭: 문제를 진단하는 방법
-
-API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
+## 8. 로그와 지표
 
 **액세스 로그(Access Log)**: 요청/응답의 구조화된 로그. 커스텀 형식으로 설정 가능하다.
 ```json
@@ -380,8 +403,6 @@ API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
 
 **실행 로그(Execution Log)**: 요청 처리의 상세 단계. INFO 또는 ERROR 레벨 선택 가능. INFO는 모든 단계를 로깅해 디버깅에 유용하지만 비용이 증가한다.
 
-주요 CloudWatch 메트릭:
-
 | 메트릭 | 설명 | 활용 |
 |--------|------|------|
 | `Count` | 총 API 호출 수 | 트래픽 모니터링 |
@@ -396,9 +417,13 @@ API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
 
 **504 Gateway Timeout**은 통합 타임아웃(최대 29초) 초과 시 발생한다. 이는 클라이언트에게 `5XXError`로 잡힌다. Lambda 함수가 29초 내에 응답하지 않으면 무조건 504가 발생한다. Lambda의 최대 실행 시간(30분, 시험 문항은 15분 기준일 수 있음)과 무관하게 API Gateway 타임아웃이 먼저 끊는다.
 
----
+<!-- more -->
+API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
 
-## 모든 인증 방식 비교: 시험 대비 매핑 테이블
+주요 CloudWatch 메트릭:
+<!-- /more -->
+
+## 정리: 인증 방식 비교
 
 | 인증 방식 | 작동 원리 | 주요 사용 사례 | REST API | HTTP API |
 |----------|-----------|---------------|----------|----------|
@@ -413,8 +438,6 @@ API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
 | WAF Web ACL | 패턴 기반 차단 | 웹 공격 방어 | ✅ | ❌(CloudFront 경유) |
 
 API 키만으로 접근을 통제하면 키가 유출됐을 때 사용량 한도를 소진당할 수 있다. 모범 사례는 API 키(식별)와 Lambda Authorizer(인증)를 분리해 함께 쓰는 것이다.
-
----
 
 ## 📝 연습 문제
 

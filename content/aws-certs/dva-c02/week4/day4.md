@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - WebSocket API와 HTTP API: 실시간 연결과 경량 프록시의 내부 동작
 
-API Gateway의 세 가지 API 유형(REST, HTTP, WebSocket)은 단순히 기능 차이가 아니라 근본적으로 다른 네트워킹 패러다임을 구현한다. REST API와 HTTP API는 HTTP/1.1의 요청-응답 모델 위에 구축되고, WebSocket API는 RFC 6455(WebSocket Protocol)의 지속적 양방향 연결을 구현한다. 어떤 API 유형을 선택하느냐는 아키텍처 설계 결정이며, 잘못 선택하면 비용을 낭비하거나 실시간 기능이 근본적으로 불가능해진다. 이 파일에서는 WebSocket API의 연결 생명주기와 HTTP API가 REST API와 어떻게 다른지를 내부 동작 수준에서 해부한다.
+오늘은 REST 밖의 API를 본다. WebSocket, HTTP API, VPC Link, Function URL이다.
 
----
-
-## WebSocket 프로토콜의 원리: 왜 HTTP와 근본적으로 다른가
+## 1. WebSocket 프로토콜
 
 HTTP는 Stateless 프로토콜이다. 각 요청은 독립적이며, 서버는 이전 요청을 기억하지 않는다. 이 설계는 1991년 팀 버너스리가 HTML 문서를 전달하기 위해 HTTP를 설계할 때부터의 것이다. 각 요청마다 TCP 연결을 새로 맺고(또는 HTTP Keep-Alive로 재사용하고) 헤더를 반복 전송한다. 폴링(Polling) 방식으로 실시간을 흉내 낼 수 있지만, 클라이언트가 서버에 변경사항을 물어봐야 한다는 근본적 한계가 있다.
 
@@ -28,17 +27,19 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
 
 이 핸드셰이크 이후 TCP 연결은 WebSocket 프레임을 주고받는 양방향 채널이 된다. HTTP 헤더 오버헤드 없이 수 바이트짜리 프레임으로 메시지를 교환할 수 있다.
 
-`Sec-WebSocket-Accept` 값은 `Sec-WebSocket-Key`에 GUID `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`을 붙여 SHA-1 해시한 Base64 인코딩이다. 이는 WebSocket을 인식하지 못하는 프록시/캐시가 WebSocket 연결을 일반 HTTP 요청으로 착각해 캐싱하는 것을 방지하는 보안 메커니즘이다. 일반 HTTP 캐시는 이 특수한 응답을 해석할 수 없다.
-
-API Gateway WebSocket API는 이 프로토콜을 완전 관리형으로 구현한다. 클라이언트는 `wss://` (TLS over WebSocket) 엔드포인트에 연결하고, API Gateway는 각 연결에 고유한 `connectionId`를 부여한다.
+<!-- more -->
+API Gateway의 세 가지 API 유형(REST, HTTP, WebSocket)은 단순히 기능 차이가 아니라 근본적으로 다른 네트워킹 패러다임을 구현한다. REST API와 HTTP API는 HTTP/1.1의 요청-응답 모델 위에 구축되고, WebSocket API는 RFC 6455(WebSocket Protocol)의 지속적 양방향 연결을 구현한다. 어떤 API 유형을 선택하느냐는 아키텍처 설계 결정이며, 잘못 선택하면 비용을 낭비하거나 실시간 기능이 근본적으로 불가능해진다. 이 파일에서는 WebSocket API의 연결 생명주기와 HTTP API가 REST API와 어떻게 다른지를 내부 동작 수준에서 해부한다.
 
 ---
 
-## WebSocket API의 연결 생명주기: $connect부터 GoneException까지
+`Sec-WebSocket-Accept` 값은 `Sec-WebSocket-Key`에 GUID `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`을 붙여 SHA-1 해시한 Base64 인코딩이다. 이는 WebSocket을 인식하지 못하는 프록시/캐시가 WebSocket 연결을 일반 HTTP 요청으로 착각해 캐싱하는 것을 방지하는 보안 메커니즘이다. 일반 HTTP 캐시는 이 특수한 응답을 해석할 수 없다.
+
+API Gateway WebSocket API는 이 프로토콜을 완전 관리형으로 구현한다. 클라이언트는 `wss://` (TLS over WebSocket) 엔드포인트에 연결하고, API Gateway는 각 연결에 고유한 `connectionId`를 부여한다.
+<!-- /more -->
+
+## 2. 연결 생명주기
 
 WebSocket API의 모든 이벤트는 세 가지 시스템 라우트와 사용자 정의 라우트로 처리된다.
-
-![WebSocket API의 연결, 메시지, 종료 세 단계에서 $connect·라우트·$disconnect와 Lambda가 하는 일](/diagrams/dva-c02-w4-websocket-lifecycle.svg)
 
 ```
 연결 수립:
@@ -77,6 +78,13 @@ WebSocket API의 모든 이벤트는 세 가지 시스템 라우트와 사용자
 
 **Route Selection Expression**은 메시지 내용을 기반으로 라우트를 결정한다:
 
+> ⚠️ **함정**: Route Selection Expression이 참조하는 필드가 메시지에 없으면 무조건 `$default`로 라우팅된다. 클라이언트가 JSON이 아닌 일반 텍스트를 보내도 `$default`로 간다. `$default` 라우트가 없으면 API Gateway가 오류를 반환한다.
+
+```demo
+w4-ws-dva-c02
+```
+
+<!-- more -->
 ```python
 # API Gateway 설정
 routeSelectionExpression = "$request.body.action"
@@ -92,9 +100,13 @@ routeSelectionExpression = "$request.body.action"
 # 매칭되는 라우트가 없으면
 # → "$default" 라우트 Lambda 실행
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: Route Selection Expression이 참조하는 필드가 메시지에 없으면 무조건 `$default`로 라우팅된다. 클라이언트가 JSON이 아닌 일반 텍스트를 보내도 `$default`로 간다. `$default` 라우트가 없으면 API Gateway가 오류를 반환한다.
+## 3. 서버에서 보내기
 
+
+
+<!-- more -->
 **서버에서 클라이언트로 메시지 전송**은 API Gateway Management API의 `post_to_connection`을 사용한다. 이 API는 Lambda 함수가 `connectionId`를 알고 있는 한 언제든 호출할 수 있다 — WebSocket Lambda 핸들러 외부에서도, SNS나 SQS 이벤트를 트리거로 받은 다른 Lambda에서도 가능하다.
 
 ```python
@@ -185,13 +197,24 @@ def lambda_handler(event, context):
 | 프레임 누적 최대 크기 | 128 KB (연속 프레임은 별도 처리 필요) |
 
 연결 ID를 DynamoDB에 저장하는 연결 레지스트리 패턴에서는 `TTL`로 비정상 종료된 stale 연결을 자동 정리하는 것이 필수다.
+<!-- /more -->
 
----
-
-## DynamoDB를 이용한 연결 레지스트리 패턴
+## 4. 연결 ID 저장
 
 WebSocket 연결 관리의 핵심 패턴은 DynamoDB를 연결 레지스트리로 사용하는 것이다. 채팅룸 시나리오를 예로 들면:
 
+특정 채팅룸에 메시지를 브로드캐스트할 때:
+1. GSI로 `roomId = "room-001"` 쿼리 → `conn_abc123`, `conn_def456` 반환
+2. 두 connectionId에 `post_to_connection` 호출
+3. `GoneException` 받은 connectionId는 즉시 삭제
+
+> ⚠️ **함정**: `table.scan()`을 사용해 전체 연결을 조회하면 연결 수가 증가할수록 비용과 시간이 선형으로 늘어난다. 채팅룸처럼 범위 조회가 필요하면 반드시 GSI를 설계해야 한다. Scan은 전체 브로드캐스트(공지 알림 등)에만 적합하다.
+
+```demo
+w4-broadcast-dva-c02
+```
+
+<!-- more -->
 ```
 DynamoDB 테이블: WebSocketConnections
 ────────────────────────────────────────
@@ -204,11 +227,6 @@ conn_ghi789       | room-002        | user-3 | 1703000200  | 1703007400
 GSI: roomId-index (roomId → 해당 룸의 모든 연결 조회)
 TTL: 연결 후 2시간, $disconnect로 먼저 삭제
 ```
-
-특정 채팅룸에 메시지를 브로드캐스트할 때:
-1. GSI로 `roomId = "room-001"` 쿼리 → `conn_abc123`, `conn_def456` 반환
-2. 두 connectionId에 `post_to_connection` 호출
-3. `GoneException` 받은 connectionId는 즉시 삭제
 
 ```python
 def send_to_room(room_id: str, message: dict, apigw_client, table):
@@ -230,17 +248,55 @@ def send_to_room(room_id: str, message: dict, apigw_client, table):
         except apigw_client.exceptions.GoneException:
             table.delete_item(Key={"connectionId": conn_id})
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: `table.scan()`을 사용해 전체 연결을 조회하면 연결 수가 증가할수록 비용과 시간이 선형으로 늘어난다. 채팅룸처럼 범위 조회가 필요하면 반드시 GSI를 설계해야 한다. Scan은 전체 브로드캐스트(공지 알림 등)에만 적합하다.
-
----
-
-## HTTP API: REST API와의 내부 차이를 이해하는 법
+## 5. HTTP API
 
 HTTP API는 2019년 re:Invent에서 "API Gateway v2"로 발표됐다. REST API(v1)의 많은 기능을 제거하는 대신 속도와 비용을 크게 개선했다. 단순히 "REST API의 저가형"이 아니라 다른 사용 사례를 위한 별도 제품이다.
 
 **페이로드 버전(Payload Format Version)**은 HTTP API에서 가장 중요한 함정이다. REST API를 HTTP API로 마이그레이션할 때 문제가 가장 많이 생기는 지점이다.
 
+주요 차이:
+- v2.0에는 `resource`, `path`, `httpMethod` 필드가 없다
+- v2.0에는 `routeKey` 필드가 있다
+- v2.0에서 `requestContext.identity` 대신 `requestContext.http`를 사용한다
+- v2.0에서 헤더 이름이 소문자로 정규화된다
+
+**HTTP API vs REST API 완전 비교**:
+
+| 기능 | REST API | HTTP API | WebSocket API |
+|------|----------|----------|---------------|
+| Lambda Proxy 통합 | ✅ | ✅ | ✅ |
+| Lambda Non-Proxy (VTL) | ✅ | ❌ | ✅ |
+| HTTP 통합 | ✅ | ✅ | ✅ |
+| AWS Service 직접 통합 | ✅ | 일부 (SQS·EventBridge 등) | ✅ |
+| MOCK 통합 | ✅ | ❌ | ✅ |
+| IAM 인증 | ✅ | ✅ | ✅ |
+| Lambda Authorizer | ✅ | ✅ | ✅ |
+| Cognito User Pool Authorizer | ✅ | ❌ | ❌ |
+| JWT Authorizer (OIDC) | ❌ | ✅ | ❌ |
+| API Key + Usage Plan | ✅ | ❌ | ❌ |
+| Resource Policy | ✅ | ❌ | ❌ |
+| mTLS | ✅ | ✅ | ❌ |
+| WAF | ✅ | ❌(CF 경유) | ❌ |
+| Response Caching | ✅ | ❌ | ❌ |
+| Request Validation | ✅ | ❌ | ❌ |
+| Gateway Response 커스터마이즈 | ✅ | ❌ | ❌ |
+| X-Ray Tracing | ✅ | ❌ | ❌ |
+| Canary Deployment | ✅ | ❌ | ❌ |
+| VPC Link (Private 통합) | NLB(v1)/ALB(v2, 2025-11~) | ALB/NLB/CloudMap | ❌ |
+| 비용 (100만 호출) | ~$3.50 | ~$1.00 | 연결 시간·메시지 수 |
+| CORS 자동 설정 | ❌(수동) | ✅ | N/A |
+
+```check
+q: REST용 Lambda를 HTTP API에 붙였더니 event 필드가 비어 있습니다. 원인은?
++ 페이로드 형식 2.0의 구조가 다르다
+- 메모리가 부족하다
+- 리전이 다르다
+why: 2.0은 필드 위치가 다릅니다. 1.0을 고르거나 코드를 바꿉니다.
+```
+
+<!-- more -->
 ```python
 # REST API Lambda Proxy 이벤트 구조 (= HTTP API Payload v1.0)
 {
@@ -290,48 +346,27 @@ HTTP API는 2019년 re:Invent에서 "API Gateway v2"로 발표됐다. REST API(v
 }
 ```
 
-주요 차이:
-- v2.0에는 `resource`, `path`, `httpMethod` 필드가 없다
-- v2.0에는 `routeKey` 필드가 있다
-- v2.0에서 `requestContext.identity` 대신 `requestContext.http`를 사용한다
-- v2.0에서 헤더 이름이 소문자로 정규화된다
-
 기존 REST API Lambda를 HTTP API v2.0에 붙이면 `event["httpMethod"]` 같은 코드가 `KeyError`를 일으킨다. 마이그레이션 시 `payload_format_version: "1.0"`으로 설정하거나 Lambda 코드를 수정해야 한다.
 
-**HTTP API vs REST API 완전 비교**:
-
-| 기능 | REST API | HTTP API | WebSocket API |
-|------|----------|----------|---------------|
-| Lambda Proxy 통합 | ✅ | ✅ | ✅ |
-| Lambda Non-Proxy (VTL) | ✅ | ❌ | ✅ |
-| HTTP 통합 | ✅ | ✅ | ✅ |
-| AWS Service 직접 통합 | ✅ | 일부 (SQS·EventBridge 등) | ✅ |
-| MOCK 통합 | ✅ | ❌ | ✅ |
-| IAM 인증 | ✅ | ✅ | ✅ |
-| Lambda Authorizer | ✅ | ✅ | ✅ |
-| Cognito User Pool Authorizer | ✅ | ❌ | ❌ |
-| JWT Authorizer (OIDC) | ❌ | ✅ | ❌ |
-| API Key + Usage Plan | ✅ | ❌ | ❌ |
-| Resource Policy | ✅ | ❌ | ❌ |
-| mTLS | ✅ | ✅ | ❌ |
-| WAF | ✅ | ❌(CF 경유) | ❌ |
-| Response Caching | ✅ | ❌ | ❌ |
-| Request Validation | ✅ | ❌ | ❌ |
-| Gateway Response 커스터마이즈 | ✅ | ❌ | ❌ |
-| X-Ray Tracing | ✅ | ❌ | ❌ |
-| Canary Deployment | ✅ | ❌ | ❌ |
-| VPC Link (Private 통합) | NLB(v1)/ALB(v2, 2025-11~) | ALB/NLB/CloudMap | ❌ |
-| 비용 (100만 호출) | ~$3.50 | ~$1.00 | 연결 시간·메시지 수 |
-| CORS 자동 설정 | ❌(수동) | ✅ | N/A |
-
 HTTP API가 REST API보다 빠른 이유는 처리 파이프라인이 단순하기 때문이다. REST API는 VTL 매핑, 요청 검증, 사용량 플랜 평가, 캐시 조회 등 많은 미들웨어 레이어를 통과하지만, HTTP API는 이 레이어들을 제거해 지연 시간을 줄이고 비용을 낮췄다.
+<!-- /more -->
 
----
-
-## HTTP API JWT Authorizer: 코드 없는 OIDC 검증
+## 6. JWT Authorizer
 
 HTTP API는 OIDC(OpenID Connect) 표준을 따르는 JWT Authorizer를 네이티브로 지원한다. Lambda 코드 없이 JSON 설정만으로 Cognito, Auth0, Okta 등의 JWT를 검증할 수 있다.
 
+JWT Authorizer의 검증 흐름:
+1. 클라이언트의 `Authorization` 헤더에서 Bearer 토큰 추출
+2. JWT의 `iss`(issuer) 클레임이 설정된 issuer URL과 일치하는지 확인
+3. issuer의 JWKS 엔드포인트에서 공개 키 조회(캐시됨)
+4. JWT 서명 검증
+5. JWT의 `aud`(audience) 클레임이 설정된 audience 목록에 포함되는지 확인(`aud`가 없으면 `client_id`로 확인)
+6. JWT 만료(`exp`) 확인
+7. 모두 통과 → 백엔드 통합 호출
+
+Cognito에서 Access Token과 ID Token은 클레임 구성이 다르다. ID Token은 `aud`에 앱 클라이언트 ID를 담는다. Access Token은 앱 클라이언트 ID를 `client_id` 클레임에 담고, `aud`는 기본적으로 없다(리소스 바인딩을 요청한 경우에만 API URL이 들어간다). 그래서 JWT Authorizer의 `audience`에 앱 클라이언트 ID를 넣으면 ID Token은 `aud`로, Access Token은 `client_id`로 통과한다. 두 토큰을 구분하려면 `token_use` 클레임(`id`/`access`)을 보거나, 라우트에 scope를 요구한다. ID Token에는 scope가 없어 scope를 요구하는 라우트를 통과하지 못한다.
+
+<!-- more -->
 ```yaml
 # SAM 템플릿으로 HTTP API + JWT Authorizer
 AWSTemplateFormatVersion: '2010-09-09'
@@ -374,21 +409,9 @@ Resources:
             Auth:
               Authorizer: NONE  # 이 라우트만 인증 제외
 ```
+<!-- /more -->
 
-JWT Authorizer의 검증 흐름:
-1. 클라이언트의 `Authorization` 헤더에서 Bearer 토큰 추출
-2. JWT의 `iss`(issuer) 클레임이 설정된 issuer URL과 일치하는지 확인
-3. issuer의 JWKS 엔드포인트에서 공개 키 조회(캐시됨)
-4. JWT 서명 검증
-5. JWT의 `aud`(audience) 클레임이 설정된 audience 목록에 포함되는지 확인(`aud`가 없으면 `client_id`로 확인)
-6. JWT 만료(`exp`) 확인
-7. 모두 통과 → 백엔드 통합 호출
-
-Cognito에서 Access Token과 ID Token은 클레임 구성이 다르다. ID Token은 `aud`에 앱 클라이언트 ID를 담는다. Access Token은 앱 클라이언트 ID를 `client_id` 클레임에 담고, `aud`는 기본적으로 없다(리소스 바인딩을 요청한 경우에만 API URL이 들어간다). 그래서 JWT Authorizer의 `audience`에 앱 클라이언트 ID를 넣으면 ID Token은 `aud`로, Access Token은 `client_id`로 통과한다. 두 토큰을 구분하려면 `token_use` 클레임(`id`/`access`)을 보거나, 라우트에 scope를 요구한다. ID Token에는 scope가 없어 scope를 요구하는 라우트를 통과하지 못한다.
-
----
-
-## VPC Link: 프라이빗 서브넷 백엔드를 API Gateway에 연결
+## 7. VPC Link
 
 VPC Link는 API Gateway가 인터넷을 거치지 않고 VPC 내부 리소스(EC2, ECS, ALB, NLB)를 직접 호출하는 프라이빗 통합 메커니즘이다.
 
@@ -399,14 +422,15 @@ VPC Link는 API Gateway가 인터넷을 거치지 않고 VPC 내부 리소스(EC
                                         └── Cloud Map (HTTP API만)
 ```
 
-REST API와 HTTP API의 VPC Link 지원 차이:
-
 | | REST API VPC Link | HTTP API VPC Link |
 |---|---|---|
 | 지원 백엔드 | NLB(VPC Link v1). 2025-11부터 VPC Link v2로 ALB도 직접 지원 | ALB, NLB, Cloud Map |
 | 생성 시간 | ~20분 | ~20분 |
 | 동일 계정만 | ✅ | ✅ |
 | 교차 계정 | ❌ | ❌ |
+
+<!-- more -->
+REST API와 HTTP API의 VPC Link 지원 차이:
 
 ```bash
 # HTTP API VPC Link 생성 및 통합 설정
@@ -427,12 +451,9 @@ aws apigatewayv2 create-integration \
   --integration-method GET \
   --payload-format-version "1.0"
 ```
+<!-- /more -->
 
----
-
-## Server-Sent Events vs WebSocket: 실시간 통신 방식 선택
-
-실시간 기능이 필요할 때 WebSocket만이 선택지는 아니다. 트래픽 방향과 복잡도에 따라 SSE(Server-Sent Events)가 더 적합할 수 있다.
+## 8. SSE와 Function URL
 
 | 항목 | WebSocket | SSE | Long Polling |
 |------|-----------|-----|-------------|
@@ -443,16 +464,6 @@ aws apigatewayv2 create-integration \
 | 방화벽 친화성 | 낮음(비표준 포트) | 높음(HTTP) | 높음 |
 | AWS 구현 | WebSocket API | Lambda Response Streaming + Function URL | REST API |
 | 적합한 사용 사례 | 채팅, 게임, 협업 도구 | AI 응답 스트리밍, 알림 | 단순 폴링 |
-
-SSE는 HTTP/1.1의 `text/event-stream` Content-Type을 사용한 청크 전송(chunked transfer encoding)으로 구현된다. HTTP 연결이 열린 채로 서버가 데이터를 스트리밍한다. Lambda의 Response Streaming과 조합하면 LLM API 응답처럼 긴 텍스트를 점진적으로 클라이언트에 전달할 수 있다. Lambda Function URL은 SSE 패턴을 직접 지원하지만 API Gateway WebSocket은 지원하지 않는다.
-
----
-
-## Lambda Function URL vs HTTP API: 언제 무엇을 쓸까
-
-Lambda Function URL은 2022년 출시됐다. 별도의 API Gateway 없이 Lambda에 직접 HTTPS 엔드포인트를 부여하는 기능이다.
-
-![Function URL, HTTP API, REST API, WebSocket API 를 고르는 신호를 비교한 그림](/diagrams/dva-c02-w4-exposure-options-guide.svg)
 
 | 항목 | Lambda Function URL | HTTP API | REST API |
 |------|---------------------|----------|----------|
@@ -471,9 +482,21 @@ Lambda Function URL은 2022년 출시됐다. 별도의 API Gateway 없이 Lambda
 - API 키 + 사용량 플랜, VTL 변환, 캐싱, WAF, X-Ray → **REST API**
 - 채팅/실시간 양방향 통신 → **WebSocket API**
 
-Next.js를 서버리스로 배포할 때 API Route마다 Lambda를 두고 Function URL로 노출할 수 있다. 복잡한 프로덕션 환경에서는 API Gateway HTTP API를 앞에 두는 구성을 쓴다.
+```demo
+w4-realtime-dva-c02
+```
 
----
+<!-- more -->
+실시간 기능이 필요할 때 WebSocket만이 선택지는 아니다. 트래픽 방향과 복잡도에 따라 SSE(Server-Sent Events)가 더 적합할 수 있다.
+
+SSE는 HTTP/1.1의 `text/event-stream` Content-Type을 사용한 청크 전송(chunked transfer encoding)으로 구현된다. HTTP 연결이 열린 채로 서버가 데이터를 스트리밍한다. Lambda의 Response Streaming과 조합하면 LLM API 응답처럼 긴 텍스트를 점진적으로 클라이언트에 전달할 수 있다. Lambda Function URL은 SSE 패턴을 직접 지원하지만 API Gateway WebSocket은 지원하지 않는다.
+
+### Lambda Function URL vs HTTP API: 언제 무엇을 쓸까
+
+Lambda Function URL은 2022년 출시됐다. 별도의 API Gateway 없이 Lambda에 직접 HTTPS 엔드포인트를 부여하는 기능이다.
+
+Next.js를 서버리스로 배포할 때 API Route마다 Lambda를 두고 Function URL로 노출할 수 있다. 복잡한 프로덕션 환경에서는 API Gateway HTTP API를 앞에 두는 구성을 쓴다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

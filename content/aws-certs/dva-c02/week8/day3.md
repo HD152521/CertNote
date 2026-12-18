@@ -1,16 +1,11 @@
+<!-- layout: steps -->
 # Day 3 - CodePipeline: CI/CD 흐름의 지휘자
 
-빌드 도구, 테스트 도구, 배포 도구를 따로 만들었으면 그 다음 문제는 "이걸 어떻게 자동으로 이어 붙일까"다. 한 사람이 매번 손으로 "빌드 끝났으니 테스트 시작", "테스트 통과했으니 배포 시작"을 누르는 건 출시 직전 새벽 3시까지 누군가가 깨어 있어야 하는 비극을 만든다. CodePipeline은 그 비극을 끝내는 도구다. "소스 변경 감지 → 빌드 → 테스트 → 승인 → 배포"라는 흐름을 한 번 정의해두면, 그 다음부터는 코드를 push할 때마다 자동으로 production까지 흘러간다.
+오늘은 앞의 도구들을 잇는 CodePipeline이다. 단계, 아티팩트, 트리거, 승인, 계정 간 배포를 본다.
 
-DVA-C03 시험에서는 CodePipeline 자체의 문법보다 **다른 Code* 서비스들과 어떻게 조합되는지**, **수동 승인이 언제 필요한지**, **artifact가 어떻게 단계 간에 흐르는지**, 그리고 2023년 등장한 **V2 파이프라인의 변수와 트리거 필터링**이 중요하다. 이번 글에서는 CodePipeline의 내부 동작 모델, 아티팩트 시스템의 본질, 그리고 크로스 계정/리전 패턴까지 짚는다.
-
-## CodePipeline의 본질: workflow engine, not build tool
+## 1. 파이프라인의 구조
 
 CodePipeline은 build tool이 아니다. 빌드 자체는 CodeBuild가 하고, 배포는 CodeDeploy/CloudFormation/ECS가 한다. CodePipeline의 역할은 그것들을 **순서대로**, **조건부로**, **병렬로** 실행하는 워크플로우 엔진이다. AWS Step Functions가 일반 비즈니스 워크플로우용이라면, CodePipeline은 CI/CD 워크플로우에 특화된 형태다.
-
-CodePipeline은 Stage(단계) → Action(액션) → Transition(전이)의 3층 구조이고, 각 Action은 외부 서비스 호출이다. GitHub Actions의 jobs → steps, GitLab CI의 stages → jobs, Jenkins의 stages → steps도 같은 추상화다.
-
-CodePipeline의 데이터 모델:
 
 ```
 Pipeline (전체 워크플로우)
@@ -47,9 +42,21 @@ Pipeline (전체 워크플로우)
 }
 ```
 
-## 액션 카테고리 6종: 각각 무엇을 하나
+```demo
+w8-pipeline-dva-c02
+```
 
-CodePipeline은 액션을 6가지 카테고리로 분류한다. "다음 중 Source 카테고리에 속하지 않는 것은?"처럼 카테고리 분류를 직접 묻는 유형이 있다.
+<!-- more -->
+빌드 도구, 테스트 도구, 배포 도구를 따로 만들었으면 그 다음 문제는 "이걸 어떻게 자동으로 이어 붙일까"다. 한 사람이 매번 손으로 "빌드 끝났으니 테스트 시작", "테스트 통과했으니 배포 시작"을 누르는 건 출시 직전 새벽 3시까지 누군가가 깨어 있어야 하는 비극을 만든다. CodePipeline은 그 비극을 끝내는 도구다. "소스 변경 감지 → 빌드 → 테스트 → 승인 → 배포"라는 흐름을 한 번 정의해두면, 그 다음부터는 코드를 push할 때마다 자동으로 production까지 흘러간다.
+
+DVA-C03 시험에서는 CodePipeline 자체의 문법보다 **다른 Code* 서비스들과 어떻게 조합되는지**, **수동 승인이 언제 필요한지**, **artifact가 어떻게 단계 간에 흐르는지**, 그리고 2023년 등장한 **V2 파이프라인의 변수와 트리거 필터링**이 중요하다. 이번 글에서는 CodePipeline의 내부 동작 모델, 아티팩트 시스템의 본질, 그리고 크로스 계정/리전 패턴까지 짚는다.
+
+CodePipeline은 Stage(단계) → Action(액션) → Transition(전이)의 3층 구조이고, 각 Action은 외부 서비스 호출이다. GitHub Actions의 jobs → steps, GitLab CI의 stages → jobs, Jenkins의 stages → steps도 같은 추상화다.
+
+CodePipeline의 데이터 모델:
+<!-- /more -->
+
+## 2. 액션 카테고리
 
 | 카테고리 | 역할 | 대표 Provider |
 |----------|------|--------------|
@@ -60,13 +67,13 @@ CodePipeline은 액션을 6가지 카테고리로 분류한다. "다음 중 Sour
 | **Deploy** | 배포 실행 | CodeDeploy, CloudFormation, Elastic Beanstalk, ECS, S3, AppConfig, Service Catalog, AWS OpsWorks |
 | **Invoke** | 임의 함수 호출 | Lambda, Step Functions |
 
+<!-- more -->
+CodePipeline은 액션을 6가지 카테고리로 분류한다. "다음 중 Source 카테고리에 속하지 않는 것은?"처럼 카테고리 분류를 직접 묻는 유형이 있다.
+
 "Invoke" 카테고리는 비교적 새로 추가됐는데(2018년 Lambda, 2022년 Step Functions), "임의 검증 로직을 파이프라인 중간에 넣고 싶다"는 시나리오의 정답은 Lambda Invoke다. 단순한 검증은 Manual Approval로 사람이 누르지만, "외부 API에서 컴플라이언스 체크 가져오기" 같은 자동화된 검증은 Lambda Invoke를 쓴다.
+<!-- /more -->
 
-## 아티팩트: 단계 간 데이터를 어떻게 흘리는가
-
-CodePipeline의 가장 중요한 개념 중 하나가 아티팩트다. Stage A의 출력이 Stage B의 입력이 되는 메커니즘이고, 이것이 S3 기반이라는 점이 시험에서 구분해야 할 포인트다.
-
-![각 단계가 출력 아티팩트를 S3 아티팩트 버킷에 올리고 다음 단계가 내려받아 입력으로 쓰는 흐름](/diagrams/dva-c02-w8-pipeline-artifacts.svg)
+## 3. 아티팩트
 
 ```
 [Source Stage]
@@ -87,6 +94,13 @@ CodePipeline의 가장 중요한 개념 중 하나가 아티팩트다. Stage A�
 
 > ⚠️ **함정**: 아티팩트 bucket은 **반드시 파이프라인과 같은 리전**에 있어야 한다. Cross-Region 배포를 하려면 각 리전마다 별도의 artifact bucket이 필요하고, CodePipeline이 자동으로 복제한다. 이를 모르고 "us-east-1 artifact를 ap-northeast-2 deploy에 직접 참조"하려고 하면 실패한다.
 
+```demo
+w8-artifact-dva-c02
+```
+
+<!-- more -->
+CodePipeline의 가장 중요한 개념 중 하나가 아티팩트다. Stage A의 출력이 Stage B의 입력이 되는 메커니즘이고, 이것이 S3 기반이라는 점이 시험에서 구분해야 할 포인트다.
+
 ```yaml
 # Cross-Region 배포의 artifact bucket 설정 (CloudFormation 발췌)
 Pipeline:
@@ -102,10 +116,9 @@ Pipeline:
           Type: S3
           Location: !Ref SeoulArtifactBucket   # 서울 리전 별도 bucket
 ```
+<!-- /more -->
 
-## 트리거: 파이프라인이 시작되는 4가지 방법
-
-CodePipeline이 어떻게 trigger되는지는 헷갈리기 쉬운 영역이다. 4가지 방식이 있는데, 권장도와 latency가 다르다.
+## 4. 트리거
 
 | 방식 | Latency | 권장 사용처 | 시험 키워드 |
 |------|---------|-------------|-------------|
@@ -116,9 +129,19 @@ CodePipeline이 어떻게 trigger되는지는 헷갈리기 쉬운 영역이다. 
 
 2019년 이전에는 CodePipeline이 기본적으로 polling 모델(매 분마다 S3/GitHub 변경 확인)을 썼다. AWS가 EventBridge 기반 push 모델로 전환한 이유는 ① latency 단축 ② API 호출 비용 절감 ③ GitHub rate limit 회피. Polling은 여전히 가능하지만 비권장으로 명시돼 있고, 시험에서 "가장 효율적인 트리거"가 보이면 EventBridge가 답.
 
-## CodePipeline V2: 변수, 트리거 필터, 실행 모드
+```check
+q: 소스 변경을 거의 즉시 파이프라인에 반영하려면?
++ EventBridge 이벤트 기반 트리거
+- 주기적 폴링
+- 수동 시작
+why: 이벤트 방식이 권장됩니다.
+```
 
-2023년 10월 출시된 V2는 V1의 한계를 정면 해결했다. V1에서 가장 큰 불편이 ① 단계 간 동적 변수 전달 불가 ② 모든 push마다 파이프라인 실행 ③ 동시 실행 제어 부족이었는데, V2가 모두 풀었다.
+<!-- more -->
+CodePipeline이 어떻게 trigger되는지는 헷갈리기 쉬운 영역이다. 4가지 방식이 있는데, 권장도와 latency가 다르다.
+<!-- /more -->
+
+## 5. V2: 변수, 필터, 실행 모드
 
 ### 1. 변수 (Pipeline Variables)
 
@@ -138,18 +161,7 @@ configuration:
     [{"name":"ENV","value":"#{variables.Environment}","type":"PLAINTEXT"}]
 ```
 
-또 stage의 **action variable**을 다른 stage에서 참조 가능하다:
-
-```
-Source action output: #{SourceVariables.CommitId}
-Build action output:  #{BuildVariables.IMAGE_TAG}     (CodeBuild의 exported-variables)
-```
-
-`#{SourceVariables.CommitId}`는 V1에서도 가능했지만 일부 source에서만 노출됐다. V2는 모든 액션이 일관된 변수 모델을 갖는다. 빌드의 exported-variables가 deploy 단계로 자동으로 흐르는 것이 대표적인 패턴이다. 빌드 시 결정된 image tag를 deploy의 ECS task definition에 동적으로 주입.
-
 ### 2. 트리거 필터링
-
-V1에서는 push만 일어나면 무조건 파이프라인이 실행됐다. V2는 브랜치·파일 패턴으로 필터 가능.
 
 ```yaml
 triggers:
@@ -179,11 +191,24 @@ executionMode: QUEUED        # 들어온 순서대로 하나씩 실행
 executionMode: PARALLEL      # 여러 실행 동시 진행
 ```
 
+<!-- more -->
+2023년 10월 출시된 V2는 V1의 한계를 정면 해결했다. V1에서 가장 큰 불편이 ① 단계 간 동적 변수 전달 불가 ② 모든 push마다 파이프라인 실행 ③ 동시 실행 제어 부족이었는데, V2가 모두 풀었다.
+
+또 stage의 **action variable**을 다른 stage에서 참조 가능하다:
+
+```
+Source action output: #{SourceVariables.CommitId}
+Build action output:  #{BuildVariables.IMAGE_TAG}     (CodeBuild의 exported-variables)
+```
+
+`#{SourceVariables.CommitId}`는 V1에서도 가능했지만 일부 source에서만 노출됐다. V2는 모든 액션이 일관된 변수 모델을 갖는다. 빌드의 exported-variables가 deploy 단계로 자동으로 흐르는 것이 대표적인 패턴이다. 빌드 시 결정된 image tag를 deploy의 ECS task definition에 동적으로 주입.
+
+V1에서는 push만 일어나면 무조건 파이프라인이 실행됐다. V2는 브랜치·파일 패턴으로 필터 가능.
+
 PARALLEL 모드는 2024년 발표된 새 기능이다. 여러 PR을 동시에 검증해야 하는 monorepo 환경에서 유용. 단 deploy 단계가 같은 리소스(예: 동일 ECS service)를 만지면 race condition이 발생한다. 그래서 Source/Build/Test까지만 PARALLEL로 두고, Deploy는 SUPERSEDED나 QUEUED로 별도 파이프라인을 분리하는 것이 안전한 패턴이다.
+<!-- /more -->
 
-## Manual Approval: 사람이 마지막 게이트가 되는 경우
-
-자동화는 위대하지만, production 배포 직전에는 사람의 눈이 필요할 때가 있다. 컴플라이언스 요구사항이거나, 정책상 변경 관리 위원회 승인이 필요하거나, 단순히 비즈니스 시간에만 배포하고 싶거나.
+## 6. 수동 승인
 
 ```yaml
 - name: ProductionApproval
@@ -208,11 +233,17 @@ PARALLEL 모드는 2024년 발표된 새 기능이다. 여러 PR을 동시에 �
 
 Manual Approval의 timeout은 기본 7일이지만, 2024년 3월부터 액션별로 5분~60일 사이에서 직접 설정할 수 있다(`timeoutInMinutes`). 그 범위 밖으로 더 짧거나 길게 하고 싶으면 EventBridge로 "STARTED" 상태 모니터링 → Lambda로 N시간 후 자동 reject 호출하는 패턴을 쓴다. 또는 Approval action 대신 Lambda Invoke에서 외부 시스템(JIRA, ServiceNow)의 승인 상태를 polling하는 패턴.
 
+```demo
+w8-approval-dva-c02
+```
+
+<!-- more -->
+자동화는 위대하지만, production 배포 직전에는 사람의 눈이 필요할 때가 있다. 컴플라이언스 요구사항이거나, 정책상 변경 관리 위원회 승인이 필요하거나, 단순히 비즈니스 시간에만 배포하고 싶거나.
+
 Manual Approval에 권한이 있는 IAM 사용자가 본인이 만든 변경을 본인이 승인할 수 있는가? **기본적으로는 가능**하지만, IAM Condition `aws:userId`로 "변경한 사람과 승인자가 달라야 한다"는 분리(separation of duties)를 강제하려면 추가 IAM 정책이 필요하다. 컴플라이언스가 중요한 환경에서는 별도 그룹(release manager)에만 승인 권한을 부여한다.
+<!-- /more -->
 
-## Cross-Account/Region 패턴: 멀티 계정 조직의 표준
-
-기업이 성장하면 보통 dev/staging/prod 계정을 분리하고, 각 계정의 권한을 분리한다. CodePipeline이 cross-account로 자원을 만지려면 권한 chain을 명시적으로 설정해야 한다.
+## 7. 계정·리전 간 배포
 
 ```
 [Source Account: 111111111111]
@@ -229,18 +260,18 @@ Manual Approval에 권한이 있는 IAM 사용자가 본인이 만든 변경을 
    [Target 계정에서 배포 실행]
 ```
 
-필요한 구성:
-
 1. **Source 계정**: Pipeline 서비스 역할에 `sts:AssumeRole` for Target 계정 role 권한
 2. **Target 계정**: CrossAccountDeployRole의 trust policy에 Source 계정 명시
 3. **KMS CMK**: 양쪽 계정에서 사용 가능하도록 Key Policy 설정 (artifact는 KMS로 암호화돼야 cross-account 전달 가능)
 4. **S3 Artifact Bucket**: Bucket policy에 Target 계정 read 권한
 
-![소스 계정의 파이프라인이 대상 계정의 배포 역할을 맡고 아티팩트 버킷 정책과 KMS 키 정책이 대상 계정을 허용해야 하는 권한 사슬](/diagrams/dva-c02-w8-cross-account-deploy.svg)
+<!-- more -->
+기업이 성장하면 보통 dev/staging/prod 계정을 분리하고, 각 계정의 권한을 분리한다. CodePipeline이 cross-account로 자원을 만지려면 권한 chain을 명시적으로 설정해야 한다.
 
-## EventBridge 통합: 파이프라인 상태를 외부로 흘리는 표준
+필요한 구성:
+<!-- /more -->
 
-CodePipeline의 모든 상태 변경(시작, 단계 진행, 성공, 실패)은 EventBridge로 자동 발행된다. 알림·메트릭·자동화의 표준 hook.
+## 8. 이벤트와 코드로 관리
 
 ```json
 {
@@ -262,12 +293,6 @@ CodePipeline의 모든 상태 변경(시작, 단계 진행, 성공, 실패)은 E
 - 실패 시 자동 JIRA 티켓 생성 (→ Lambda → JIRA API)
 - 모든 prod 배포를 보안팀 audit S3 bucket에 기록 (→ Kinesis Firehose)
 - 일별 파이프라인 성공률 메트릭 (→ CloudWatch Custom Metric)
-
-CodeStar Notifications는 EventBridge 위에 더 친화적 UI를 얹은 것이다. "이메일/Slack/Chime으로 알림"이 목적이라면 CodeStar Notifications가 빠르고, "복잡한 자동화 분기"가 필요하면 EventBridge rule을 직접 쓰는 게 유연하다. 시험에서 "Slack 알림 + 최소 구성"이면 CodeStar Notifications, "조건부 자동 응답"이면 EventBridge.
-
-## Pipeline-as-Code: CloudFormation/CDK로 관리하기
-
-파이프라인 자체도 코드로 관리하는 게 best practice다. 콘솔로 클릭해 만든 파이프라인은 다른 환경에 복제하기 어렵고, 변경 이력이 안 남는다.
 
 ```python
 # AWS CDK 예시 (Python)
@@ -318,13 +343,23 @@ class PipelineStack(Stack):
         )
 ```
 
+<!-- more -->
+CodePipeline의 모든 상태 변경(시작, 단계 진행, 성공, 실패)은 EventBridge로 자동 발행된다. 알림·메트릭·자동화의 표준 hook.
+
+CodeStar Notifications는 EventBridge 위에 더 친화적 UI를 얹은 것이다. "이메일/Slack/Chime으로 알림"이 목적이라면 CodeStar Notifications가 빠르고, "복잡한 자동화 분기"가 필요하면 EventBridge rule을 직접 쓰는 게 유연하다. 시험에서 "Slack 알림 + 최소 구성"이면 CodeStar Notifications, "조건부 자동 응답"이면 EventBridge.
+
+### Pipeline-as-Code: CloudFormation/CDK로 관리하기
+
+파이프라인 자체도 코드로 관리하는 게 best practice다. 콘솔로 클릭해 만든 파이프라인은 다른 환경에 복제하기 어렵고, 변경 이력이 안 남는다.
+<!-- /more -->
+
 ## 정리
 
 CodePipeline은 빌드도 배포도 직접 하지 않는다. 그저 다른 도구들을 정해진 순서와 조건으로 호출하는 지휘자다. 그 단순한 역할이 중요한 이유는 "수동으로 하던 모든 release 절차를 한 번 정의해두면 그 다음부터는 사람 없이 동작한다"는 약속을 가능하게 하기 때문이다. CodePipeline V2의 변수와 트리거 필터링은 그 약속을 더 정교한 워크플로우까지 확장한다. Manual Approval 단계의 일부(환경 프로비저닝, 배포 후 검증)를 AI가 보조하는 흐름도 1주차 4일차의 AI 개발 도구 절에서 다룬다.
 
+<!-- more -->
 다음 글에서는 이 자동 파이프라인의 마지막 안전망 — **CloudFormation의 변경 세트(Change Set)와 drift detection** — 을 본다. 인프라가 코드와 일치하는지, 그리고 코드 변경이 production에 어떤 영향을 줄지를 어떻게 사전에 검증하는지를 짚는다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,12 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 8 종합 복습: CI/CD 파이프라인을 머릿속에서 끝까지 돌려보기
 
-이번 주를 시작할 때만 해도 "Code* 시리즈가 다섯 개나 있다"는 게 부담이었을 텐데, 한 주를 지나고 보면 다섯 서비스가 사실은 한 흐름의 다섯 단계라는 게 보인다. CodeCommit이 코드를 받고, CodeBuild가 빌드하고, CodeDeploy가 배포하고, CodePipeline이 그 전체를 이어 붙이고, Elastic Beanstalk가 모든 걸 한 번에 추상화한다. 이 흐름을 머릿속에서 막힘없이 그릴 수 있으면 DVA-C03의 CI/CD 영역은 사실상 끝난다.
+8주차 CI/CD를 한 흐름으로 잇고 헷갈리는 쌍과 함정을 다시 본다.
 
-이번 글은 단순 요약이 아니다. **각 서비스를 다시 한 번 깊이 비교**하고, **이번 주에 헷갈리기 쉬운 함정들을 일렬로 정리**하고, **실전 시험 유형의 시나리오 문제 12개**로 점검한다. 마지막 점검은 "정답을 맞히는 것"이 아니라 "왜 다른 보기는 틀렸는지를 설명할 수 있는가"의 자체 채점이다.
-
-## 5개 서비스의 본질을 한 줄로
-
-다섯 서비스가 각각 어떤 문제를 풀려고 만들어졌는지를 한 줄로 정리하면 다음과 같다.
+## 1. 다섯 서비스 한 줄
 
 | 서비스 | 풀려는 문제 | 핵심 추상화 |
 |--------|-------------|------------|
@@ -18,92 +15,15 @@
 
 > 💡 **관련 이론**: 이 다섯 서비스의 분리는 "Single Responsibility Principle"의 시스템 레벨 적용이다. 한 서비스가 모든 걸 하는 monolith를 만드는 대신, 각 서비스가 하나의 책임만 갖고 잘 정의된 인터페이스(IAM, S3 artifact, EventBridge)로 연결되도록 설계했다. 그래서 어느 한 서비스만 별도로 쓰는 것도 가능하다(예: CodeBuild만 쓰고 다른 CI는 Jenkins, 배포는 GitHub Actions). "Code* 시리즈는 반드시 함께 써야 한다"는 보기는 오답이다.
 
-## 헷갈리기 쉬운 비교 25쌍
+<!-- more -->
+이번 주를 시작할 때만 해도 "Code* 시리즈가 다섯 개나 있다"는 게 부담이었을 텐데, 한 주를 지나고 보면 다섯 서비스가 사실은 한 흐름의 다섯 단계라는 게 보인다. CodeCommit이 코드를 받고, CodeBuild가 빌드하고, CodeDeploy가 배포하고, CodePipeline이 그 전체를 이어 붙이고, Elastic Beanstalk가 모든 걸 한 번에 추상화한다. 이 흐름을 머릿속에서 막힘없이 그릴 수 있으면 DVA-C03의 CI/CD 영역은 사실상 끝난다.
 
-이번 주 학습 중 혼동하기 쉬운 개념 쌍을 모두 정리한다. 시험 직전 마지막 점검용.
+이번 글은 단순 요약이 아니다. **각 서비스를 다시 한 번 깊이 비교**하고, **이번 주에 헷갈리기 쉬운 함정들을 일렬로 정리**하고, **실전 시험 유형의 시나리오 문제 12개**로 점검한다. 마지막 점검은 "정답을 맞히는 것"이 아니라 "왜 다른 보기는 틀렸는지를 설명할 수 있는가"의 자체 채점이다.
 
-| A | B | 핵심 차이 |
-|---|---|----------|
-| CodeCommit | GitHub | IAM 통합 vs OAuth/PAT |
-| CodeCommit Triggers | Notifications | SNS/Lambda vs AWS Chatbot(Slack/Chime) |
-| buildspec.yml | appspec.yml | CodeBuild 빌드 정의 vs CodeDeploy 배포 정의 |
-| install | pre_build | 런타임/의존성 설치 vs 빌드 직전 작업(테스트, 인증) |
-| build | post_build | 메인 빌드 vs 빌드 후 정리/푸시 |
-| `variables` | `parameter-store` | 평문 vs SSM SecureString(KMS) |
-| `parameter-store` | `secrets-manager` | 수동 회전 vs 자동 회전 |
-| BUILD_GENERAL1_* | BUILD_LAMBDA_* | EC2 컨테이너 vs Firecracker microVM |
-| Cache LOCAL | Cache S3 | 호스트 재사용 한정 vs 영구 공유 |
-| In-Place | Blue/Green | 같은 인스턴스 파일 교체 vs 새 환경 |
-| AllAtOnce | OneAtATime | 빠름/위험 vs 느림/안전 |
-| Canary | Linear | 10% 두고 100%로 점프 vs 균등 증가 |
-| ApplicationStop | ApplicationStart | 이전 revision 스크립트 vs 현재 revision 스크립트 |
-| ValidateService | AfterAllowTraffic | In-Place 검증 vs Blue/Green 트래픽 전환 후 검증 |
-| EC2 CodeDeploy | ECS CodeDeploy | In-Place 또는 B/G vs Blue/Green only |
-| ECS rolling | ECS CodeDeploy B/G | ECS service 자체 vs CodeDeploy 사용 |
-| Pipeline V1 | V2 | 단순 stage/action vs 변수+필터+실행모드 |
-| Pipeline SUPERSEDED | QUEUED | 새 실행이 옛것 취소 vs 순서대로 |
-| Action runOrder 같음 | 다름 | 병렬 vs 순차 |
-| Source 카테고리 | Invoke 카테고리 | 코드 가져오기 vs 임의 함수 실행 |
-| Manual Approval | Lambda Invoke 검증 | 사람의 결정 vs 자동 검증 |
-| Beanstalk Rolling | Immutable | 같은 ASG 순차 vs 새 ASG 통째 |
-| Beanstalk Web | Worker | ALB+HTTP vs SQS Daemon+백그라운드 |
-| .ebextensions | .platform | AL1 전통 vs AL2/AL2023 권장 |
-| Beanstalk Blue/Green | Traffic Splitting | 수동 URL swap vs ALB weighted 자동 |
+다섯 서비스가 각각 어떤 문제를 풀려고 만들어졌는지를 한 줄로 정리하면 다음과 같다.
+<!-- /more -->
 
-## 이번 주의 함정 20가지
-
-시험에서 구분해야 하는 미세한 함정을 정리한다. 하나하나가 단독 문항이 될 수 있다.
-
-1. **CodeCommit은 2024년 7월 신규 가입 중단 후 2025년 11월 재개** — 시험엔 여전히 출제.
-2. **HTTPS Git Credentials는 IAM 콘솔 로그인 비밀번호와 별개** — 별도 발급 필요.
-3. **Credential Helper는 매 git operation마다 SigV4로 새 password 생성** — EC2 인스턴스 프로파일 자동 인증.
-4. **CodeBuild는 매 빌드마다 fresh container** — startup 10-30s, LOCAL 캐시는 호스트 재사용 시만 동작.
-5. **CodeBuild 환경변수 `variables`는 평문** — 비밀은 parameter-store(SecureString) 또는 secrets-manager.
-6. **CodeBuild에서 Docker 빌드 시 privileged: true 필수** — DinD 패턴.
-7. **CodeBuild VPC 모드는 ENI 프로비저닝으로 startup +30s** — 인터넷 outbound 사라짐, 각종 endpoint 필요.
-8. **buildspec.yml의 post_build는 build 실패 시에도 실행** — `CODEBUILD_BUILD_SUCCEEDING` 변수로 분기.
-9. **buildspec.yml의 exported-variables가 후속 stage로 전달** — CodePipeline에서 `#{BuildVariables.X}`.
-10. **CodeDeploy EC2 배포는 Agent 필수** — Lambda/ECS는 Agent 없음.
-11. **ECS는 CodeDeploy로 Blue/Green만 가능** — In-Place는 ECS service의 자체 rolling.
-12. **EC2 ApplicationStop은 이전 revision의 스크립트가 실행** — 새 스크립트는 다음 배포 때.
-13. **AllAtOnce 배포는 1개 인스턴스만 성공해도 deployment success** — 서비스 가용성은 별개.
-14. **Lambda Canary와 Linear의 결정적 차이는 "한 번에 100%로 vs 균등 증가"**.
-15. **Lambda BeforeAllowTraffic/AfterAllowTraffic 훅은 PutLifecycleEventHookExecutionStatus 호출 필수** — 안 하면 1시간 timeout.
-16. **CodePipeline V2의 트리거 필터는 CodeStar Source Connection만 지원** — CodeCommit은 EventBridge rule로.
-17. **CodePipeline artifact bucket은 파이프라인과 같은 리전 필수** — Cross-Region 시 각 리전에 별도.
-18. **Manual Approval은 7일 응답 없으면 자동 거부**.
-19. **Beanstalk 환경 안에 RDS를 만들면 환경 삭제 시 함께 삭제** — production은 외부에.
-20. **Beanstalk Worker는 ALB가 없고 SQS Daemon이 HTTP로 변환** — application은 일반 HTTP 서버.
-
-## DVA-C03 특화 주제: 5가지 깊이 포인트
-
-### 1. Lambda Firecracker와 CodeBuild Lambda compute
-
-CodeBuild BUILD_LAMBDA compute type(2023년 말 출시)은 내부적으로 Firecracker microVM 위에서 빌드 컨테이너를 띄운다. Firecracker는 AWS가 2018년 오픈소스화한 KVM 기반 microVM 모니터로, 100ms 이내 부팅과 5MB 메모리 풋프린트를 자랑한다. Lambda와 Fargate가 내부적으로 사용하는 격리 기술이고, "초경량 VM과 컨테이너의 중간"을 노린 설계.
-
-> 🔍 **더 깊이**: Firecracker가 일반 Docker 컨테이너와 다른 점은 **하드웨어 가상화(KVM) 레벨 격리**다. Docker는 리눅스 namespace + cgroup으로 격리하므로 커널을 공유하지만, Firecracker는 각 VM이 자기 커널을 갖는다. 그래서 multi-tenant 환경(여러 고객의 코드를 같은 호스트에서 실행)에서 보안 boundary가 훨씬 강하다. Lambda가 처음부터 다른 고객 함수 코드를 같은 호스트에서 돌리면서도 안전했던 비결이 여기 있다.
-
-### 2. DynamoDB 파티션과 hot partition (간접적으로 시험)
-
-CodeBuild가 결과를 DynamoDB에 저장하는 패턴, 또는 Lambda + DynamoDB의 흔한 조합에서 hot partition 문제가 시험에 나온다. DynamoDB는 partition key의 hash 값으로 데이터를 분산하는데, 모든 쓰기가 한 partition key로 몰리면 그 파티션만 throttle된다. 해결책은 ① write sharding (suffix 추가) ② Adaptive Capacity 활성화(default) ③ partition key 설계 재검토.
-
-### 3. API Gateway와 SigV4
-
-API Gateway에 IAM 인증을 설정하면 클라이언트가 모든 요청을 SigV4로 서명해야 한다. CodeBuild에서 API Gateway 호출 시 자동으로 SigV4 서명 가능(boto3/aws-sdk가 처리). "Lambda → API Gateway 호출 시 IAM 인증" 시나리오가 있다.
-
-### 4. SQS at-least-once와 Beanstalk Worker
-
-Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 그대로 application에 노출한다. 즉 같은 메시지가 두 번 처리될 수 있고, application은 idempotency를 보장해야 한다. message ID나 deduplication ID를 DynamoDB에 기록해 중복 처리 방지하는 패턴이 표준.
-
-### 5. X-Ray sampling과 CI/CD 파이프라인
-
-빌드 중인 application에 X-Ray instrumentation을 추가하면 production에서 trace가 수집되는데, 모든 요청을 sampling하면 비용 폭증. X-Ray의 기본 sampling rule은 "처음 1초당 1개 요청 + 추가 5% sampling"이다. 시험에서 "X-Ray 비용 절감"이 나오면 sampling rule 조정이 답.
-
-## CI/CD 전체 흐름 한 번에 그리기
-
-이번 주의 모든 서비스가 함께 동작하는 production-grade CI/CD를 한 번에 그리면 다음과 같다.
-
-![커밋부터 EventBridge, CodePipeline의 일곱 단계, 프로덕션 배포까지 이어지는 CI/CD 흐름](/diagrams/dva-c02-w8-cicd-end-to-end.svg)
+## 2. 전체 흐름
 
 ```
 [개발자] git push origin feature/new-api
@@ -154,7 +74,114 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
                  - CloudWatch Alarm 위반 시 자동 롤백
 ```
 
-## 다른 클라우드의 동등 서비스 매핑
+```demo
+w8-e2e-dva-c02
+```
+
+<!-- more -->
+이번 주의 모든 서비스가 함께 동작하는 production-grade CI/CD를 한 번에 그리면 다음과 같다.
+<!-- /more -->
+
+## 3. 헷갈리는 비교
+
+| A | B | 핵심 차이 |
+|---|---|----------|
+| CodeCommit | GitHub | IAM 통합 vs OAuth/PAT |
+| CodeCommit Triggers | Notifications | SNS/Lambda vs AWS Chatbot(Slack/Chime) |
+| buildspec.yml | appspec.yml | CodeBuild 빌드 정의 vs CodeDeploy 배포 정의 |
+| install | pre_build | 런타임/의존성 설치 vs 빌드 직전 작업(테스트, 인증) |
+| build | post_build | 메인 빌드 vs 빌드 후 정리/푸시 |
+| `variables` | `parameter-store` | 평문 vs SSM SecureString(KMS) |
+| `parameter-store` | `secrets-manager` | 수동 회전 vs 자동 회전 |
+| BUILD_GENERAL1_* | BUILD_LAMBDA_* | EC2 컨테이너 vs Firecracker microVM |
+| Cache LOCAL | Cache S3 | 호스트 재사용 한정 vs 영구 공유 |
+| In-Place | Blue/Green | 같은 인스턴스 파일 교체 vs 새 환경 |
+| AllAtOnce | OneAtATime | 빠름/위험 vs 느림/안전 |
+| Canary | Linear | 10% 두고 100%로 점프 vs 균등 증가 |
+| ApplicationStop | ApplicationStart | 이전 revision 스크립트 vs 현재 revision 스크립트 |
+| ValidateService | AfterAllowTraffic | In-Place 검증 vs Blue/Green 트래픽 전환 후 검증 |
+| EC2 CodeDeploy | ECS CodeDeploy | In-Place 또는 B/G vs Blue/Green only |
+| ECS rolling | ECS CodeDeploy B/G | ECS service 자체 vs CodeDeploy 사용 |
+| Pipeline V1 | V2 | 단순 stage/action vs 변수+필터+실행모드 |
+| Pipeline SUPERSEDED | QUEUED | 새 실행이 옛것 취소 vs 순서대로 |
+| Action runOrder 같음 | 다름 | 병렬 vs 순차 |
+| Source 카테고리 | Invoke 카테고리 | 코드 가져오기 vs 임의 함수 실행 |
+| Manual Approval | Lambda Invoke 검증 | 사람의 결정 vs 자동 검증 |
+| Beanstalk Rolling | Immutable | 같은 ASG 순차 vs 새 ASG 통째 |
+| Beanstalk Web | Worker | ALB+HTTP vs SQS Daemon+백그라운드 |
+| .ebextensions | .platform | AL1 전통 vs AL2/AL2023 권장 |
+| Beanstalk Blue/Green | Traffic Splitting | 수동 URL swap vs ALB weighted 자동 |
+
+```demo
+w8-pick-dva-c02
+```
+
+<!-- more -->
+이번 주 학습 중 혼동하기 쉬운 개념 쌍을 모두 정리한다. 시험 직전 마지막 점검용.
+<!-- /more -->
+
+## 4. 함정 스무 가지
+
+1. **CodeCommit은 2024년 7월 신규 가입 중단 후 2025년 11월 재개** — 시험엔 여전히 출제.
+2. **HTTPS Git Credentials는 IAM 콘솔 로그인 비밀번호와 별개** — 별도 발급 필요.
+3. **Credential Helper는 매 git operation마다 SigV4로 새 password 생성** — EC2 인스턴스 프로파일 자동 인증.
+4. **CodeBuild는 매 빌드마다 fresh container** — startup 10-30s, LOCAL 캐시는 호스트 재사용 시만 동작.
+5. **CodeBuild 환경변수 `variables`는 평문** — 비밀은 parameter-store(SecureString) 또는 secrets-manager.
+6. **CodeBuild에서 Docker 빌드 시 privileged: true 필수** — DinD 패턴.
+7. **CodeBuild VPC 모드는 ENI 프로비저닝으로 startup +30s** — 인터넷 outbound 사라짐, 각종 endpoint 필요.
+8. **buildspec.yml의 post_build는 build 실패 시에도 실행** — `CODEBUILD_BUILD_SUCCEEDING` 변수로 분기.
+9. **buildspec.yml의 exported-variables가 후속 stage로 전달** — CodePipeline에서 `#{BuildVariables.X}`.
+10. **CodeDeploy EC2 배포는 Agent 필수** — Lambda/ECS는 Agent 없음.
+11. **ECS는 CodeDeploy로 Blue/Green만 가능** — In-Place는 ECS service의 자체 rolling.
+12. **EC2 ApplicationStop은 이전 revision의 스크립트가 실행** — 새 스크립트는 다음 배포 때.
+13. **AllAtOnce 배포는 1개 인스턴스만 성공해도 deployment success** — 서비스 가용성은 별개.
+14. **Lambda Canary와 Linear의 결정적 차이는 "한 번에 100%로 vs 균등 증가"**.
+15. **Lambda BeforeAllowTraffic/AfterAllowTraffic 훅은 PutLifecycleEventHookExecutionStatus 호출 필수** — 안 하면 1시간 timeout.
+16. **CodePipeline V2의 트리거 필터는 CodeStar Source Connection만 지원** — CodeCommit은 EventBridge rule로.
+17. **CodePipeline artifact bucket은 파이프라인과 같은 리전 필수** — Cross-Region 시 각 리전에 별도.
+18. **Manual Approval은 7일 응답 없으면 자동 거부**.
+19. **Beanstalk 환경 안에 RDS를 만들면 환경 삭제 시 함께 삭제** — production은 외부에.
+20. **Beanstalk Worker는 ALB가 없고 SQS Daemon이 HTTP로 변환** — application은 일반 HTTP 서버.
+
+```check
+q: 파이프라인 아티팩트가 저장되는 곳은?
++ S3 버킷
+- DynamoDB
+- CodeCommit
+why: 단계 사이의 파일은 S3로 주고받습니다.
+```
+
+<!-- more -->
+시험에서 구분해야 하는 미세한 함정을 정리한다. 하나하나가 단독 문항이 될 수 있다.
+<!-- /more -->
+
+## 5. 깊이 포인트
+
+### 1. Lambda Firecracker와 CodeBuild Lambda compute
+
+### 2. DynamoDB 파티션과 hot partition (간접적으로 시험)
+
+### 3. API Gateway와 SigV4
+
+### 4. SQS at-least-once와 Beanstalk Worker
+
+### 5. X-Ray sampling과 CI/CD 파이프라인
+
+<!-- more -->
+CodeBuild BUILD_LAMBDA compute type(2023년 말 출시)은 내부적으로 Firecracker microVM 위에서 빌드 컨테이너를 띄운다. Firecracker는 AWS가 2018년 오픈소스화한 KVM 기반 microVM 모니터로, 100ms 이내 부팅과 5MB 메모리 풋프린트를 자랑한다. Lambda와 Fargate가 내부적으로 사용하는 격리 기술이고, "초경량 VM과 컨테이너의 중간"을 노린 설계.
+
+> 🔍 **더 깊이**: Firecracker가 일반 Docker 컨테이너와 다른 점은 **하드웨어 가상화(KVM) 레벨 격리**다. Docker는 리눅스 namespace + cgroup으로 격리하므로 커널을 공유하지만, Firecracker는 각 VM이 자기 커널을 갖는다. 그래서 multi-tenant 환경(여러 고객의 코드를 같은 호스트에서 실행)에서 보안 boundary가 훨씬 강하다. Lambda가 처음부터 다른 고객 함수 코드를 같은 호스트에서 돌리면서도 안전했던 비결이 여기 있다.
+
+CodeBuild가 결과를 DynamoDB에 저장하는 패턴, 또는 Lambda + DynamoDB의 흔한 조합에서 hot partition 문제가 시험에 나온다. DynamoDB는 partition key의 hash 값으로 데이터를 분산하는데, 모든 쓰기가 한 partition key로 몰리면 그 파티션만 throttle된다. 해결책은 ① write sharding (suffix 추가) ② Adaptive Capacity 활성화(default) ③ partition key 설계 재검토.
+
+API Gateway에 IAM 인증을 설정하면 클라이언트가 모든 요청을 SigV4로 서명해야 한다. CodeBuild에서 API Gateway 호출 시 자동으로 SigV4 서명 가능(boto3/aws-sdk가 처리). "Lambda → API Gateway 호출 시 IAM 인증" 시나리오가 있다.
+
+Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 그대로 application에 노출한다. 즉 같은 메시지가 두 번 처리될 수 있고, application은 idempotency를 보장해야 한다. message ID나 deduplication ID를 DynamoDB에 기록해 중복 처리 방지하는 패턴이 표준.
+
+빌드 중인 application에 X-Ray instrumentation을 추가하면 production에서 trace가 수집되는데, 모든 요청을 sampling하면 비용 폭증. X-Ray의 기본 sampling rule은 "처음 1초당 1개 요청 + 추가 5% sampling"이다. 시험에서 "X-Ray 비용 절감"이 나오면 sampling rule 조정이 답.
+<!-- /more -->
+
+## 정리
 
 | AWS | GCP | Azure |
 |-----|-----|-------|
@@ -165,15 +192,15 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
 | Elastic Beanstalk | App Engine / Cloud Run | Azure App Service |
 | CodeArtifact | Artifact Registry | Azure Artifacts |
 
-## 정리
-
 CI/CD의 핵심은 "사람이 매번 수동으로 하던 release 절차를, 한 번 정의해두면 그 다음부터는 자동으로 흘러간다"는 한 가지 약속이다. 그 약속의 구체적 구현이 이번 주의 5개 서비스이고, 각 서비스는 자기 자리에서 한 가지 역할만 잘 한다.
 
 DVA-C03 시험 직전 점검 포인트: ① 5개 서비스의 역할 1줄 매핑 ② CodeDeploy 배포 전략별 trade-off ③ Lambda 배포 9가지 사전 정의 구성 ④ Beanstalk 6가지 배포 전략 ⑤ CodePipeline V2 신기능. 이 5가지를 자기 언어로 30초 안에 설명할 수 있어야 한다.
 
-다음 주에는 데이터 보안, IAM, KMS, Secrets Manager — DVA-C03의 또 다른 핵심 축인 보안 영역을 본다.
+<!-- more -->
+### 정리
 
----
+다음 주에는 데이터 보안, IAM, KMS, Secrets Manager — DVA-C03의 또 다른 핵심 축인 보안 영역을 본다.
+<!-- /more -->
 
 ## 📝 종합 시나리오 연습 문제 (12문항)
 
