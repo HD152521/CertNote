@@ -893,6 +893,62 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: 'Lambda로 의심 EC2를 격리하고 IAM 키를 비활성화하는 식으로 자동 대응합니다' },
     ],
   },
+  'cw-alarm-states-w9': {
+    nodes: [
+      { name: 'OK', sub: '임계값 안' },
+      { name: 'ALARM', sub: '임계값 초과' },
+      { name: 'INSUFFICIENT_DATA', sub: '데이터포인트 없음' },
+      { name: '액션', sub: 'SNS, Auto Recovery, ASG' },
+    ],
+    steps: [
+      { active: [0], text: '평가 기간 동안 데이터포인트가 임계값을 넘지 않으면 OK입니다' },
+      { active: [1, 3], text: '정해진 개수 이상이 임계값을 넘으면 ALARM이 되고 연결된 액션이 실행됩니다' },
+      { active: [2], text: '트래픽이 0이라 메트릭이 보고되지 않으면 INSUFFICIENT_DATA입니다. 죽은 서비스가 조용히 넘어갈 수 있습니다' },
+      { active: [2, 1], text: '가용성 알람은 missing data를 breaching으로 처리해야 트래픽 단절도 장애로 잡힙니다' },
+    ],
+  },
+  'ct-digest-chain-w9': {
+    nodes: [
+      { name: '로그 파일', sub: '파일마다 SHA-256' },
+      { name: '다이제스트', sub: '매시간 해시 모음' },
+      { name: '서명', sub: 'AWS 개인키 RSA' },
+      { name: '해시 체인', sub: '직전 다이제스트 해시 포함' },
+    ],
+    steps: [
+      { active: [0, 1], text: '로그 파일마다 해시를 계산해 매시간 다이제스트 파일에 모읍니다' },
+      { active: [2], text: '다이제스트는 AWS 개인키로 서명되어 위조할 수 없습니다' },
+      { active: [3], text: '각 다이제스트가 직전 다이제스트의 해시를 담아 체인이 됩니다' },
+      { active: [0, 3], text: '로그를 고치면 해시 불일치, 다이제스트를 지우면 체인 단절로 드러납니다. 탐지일 뿐 방지는 아닙니다' },
+    ],
+  },
+  'config-remediation-w9': {
+    nodes: [
+      { name: '리소스 변경', sub: '예: 평문 EBS 생성' },
+      { name: 'Config Rule', sub: 'NON_COMPLIANT 판정' },
+      { name: 'EventBridge', sub: '또는 Remediation 설정' },
+      { name: 'SSM Automation', sub: 'Runbook으로 교정' },
+    ],
+    steps: [
+      { active: [0], text: '누군가 규칙을 어기는 리소스를 만듭니다. CloudTrail이 행위를 기록합니다' },
+      { active: [1], text: 'Config가 변경을 기록하고 Rule로 평가해 위반을 찾습니다' },
+      { active: [2, 3], text: '위반 이벤트가 SSM Automation Runbook을 실행합니다' },
+      { active: [0, 1], text: '리소스가 desired state로 돌아오고 Config가 재평가해 COMPLIANT가 됩니다. 감지, 평가, 교정, 재감지의 닫힌 루프입니다' },
+    ],
+  },
+  'xray-trace-w9': {
+    nodes: [
+      { name: '진입점', sub: 'Trace ID 발급, 샘플링 결정' },
+      { name: 'API Gateway', sub: 'Segment' },
+      { name: 'Lambda', sub: 'Segment' },
+      { name: 'DynamoDB, 외부 API', sub: 'Subsegment' },
+    ],
+    steps: [
+      { active: [0], text: '첫 진입점에서 Trace ID를 발급하고 추적할지 여부(Sampled)를 정합니다' },
+      { active: [0, 1, 2], text: 'X-Amzn-Trace-Id 헤더로 모든 다운스트림에 전달되어 같은 결정이 일관되게 적용됩니다' },
+      { active: [2, 3], text: '각 서비스는 자기 구간을 Segment로, 외부 호출을 Subsegment로 기록합니다' },
+      { active: [3], text: '같은 Trace ID의 조각을 모으면 3초 중 외부 API가 2.8초라는 식으로 병목이 보입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1938,6 +1994,108 @@ export const PICKS: Record<string, PickData> = {
       { label: 'EC2와 컨테이너 이미지의 CVE 스캔', on: [3], note: '정적 취약점 스캔입니다.' },
       { label: 'S3 안의 주민번호와 카드번호 탐지', on: [4], note: '객체 콘텐츠를 ML로 분류합니다.' },
       { label: '여러 서비스 결과를 모아 컴플라이언스 점수', on: [5], note: '근본 원인 분석은 Detective입니다.' },
+    ],
+  },
+  'cw-metric-log-pick-w9': {
+    boxes: [
+      { name: '메트릭', sub: '사전 집계된 시계열' },
+      { name: '로그', sub: 'raw 이벤트 텍스트' },
+      { name: 'CloudWatch Agent', sub: '게스트 OS 안쪽 정보' },
+    ],
+    options: [
+      { label: '6개월 전 CPU 추세를 빠르고 싸게 보기', on: [0], note: '자동 다운샘플링되어 장기 추세에 충분합니다.' },
+      { label: '그 1초에 정확히 무슨 일이 있었는지', on: [1], note: '집계되지 않은 raw 맥락이 남아 있습니다.' },
+      { label: 'EC2의 메모리와 디스크 여유 공간 알람', on: [2], note: '하이퍼바이저는 게스트 안쪽을 볼 수 없어 Agent를 설치합니다.' },
+    ],
+  },
+  'cw-subfilter-pick-w9': {
+    boxes: [
+      { name: 'Lambda', sub: '이벤트당 즉시 호출' },
+      { name: 'Kinesis Data Streams', sub: '순서, 다중 컨슈머' },
+      { name: 'Firehose', sub: '버퍼링 후 배치 적재' },
+    ],
+    options: [
+      { label: '루트 로그인 로그를 보고 즉시 알림', on: [0], note: '저지연, 소량 처리입니다.' },
+      { label: '여러 컨슈머가 같은 로그 스트림을 동시에 처리', on: [1], note: '순서 보장과 다중 읽기입니다.' },
+      { label: 'S3에 모아 분석하거나 OpenSearch로 적재', on: [2], note: '배치 적재 대상입니다.' },
+    ],
+  },
+  'ct-event-pick-w9': {
+    boxes: [
+      { name: '관리 이벤트', sub: '제어 평면, 90일 무료' },
+      { name: '데이터 이벤트', sub: '데이터 평면, 별도 과금' },
+      { name: 'Organization Trail', sub: '멤버 계정이 끌 수 없음' },
+    ],
+    options: [
+      { label: 'IAM 사용자 생성과 보안 그룹 수정 추적', on: [0], note: '리소스의 구성과 권한을 바꾸는 행위입니다.' },
+      { label: '누가 이 S3 객체를 GetObject 했는가', on: [1], note: '기본으로 꺼져 있어 켜야 합니다.' },
+      { label: '수백 개 계정을 빠짐없이 감사', on: [2], note: '새 계정도 자동으로 합류합니다.' },
+    ],
+  },
+  'ct-three-logs-w9': {
+    boxes: [
+      { name: 'CloudTrail', sub: '누가 무엇을 했나' },
+      { name: 'Config', sub: '지금 상태와 규칙 준수' },
+      { name: 'VPC Flow Logs', sub: '어떤 트래픽이 흘렀나' },
+    ],
+    options: [
+      { label: '누가 보안 그룹을 0.0.0.0/0으로 열었나', on: [0], note: 'API 호출 행위자를 묻는 질문입니다.' },
+      { label: '지금 어떤 SG들이 0.0.0.0/0을 가지고 있나', on: [1], note: '현재 구성 상태와 규칙 평가입니다.' },
+      { label: '그 열린 포트로 어떤 IP가 접속을 시도했나', on: [2], note: '패킷 메타데이터입니다.' },
+    ],
+  },
+  'config-rule-pick-w9': {
+    boxes: [
+      { name: 'Managed Rule', sub: 'AWS가 만든 규칙' },
+      { name: 'Custom Rule', sub: 'Lambda나 Guard' },
+      { name: 'Conformance Pack', sub: '규제 단위 묶음' },
+      { name: 'Aggregator', sub: '멀티 계정, 리전 통합' },
+    ],
+    options: [
+      { label: '암호화되지 않은 EBS 볼륨 탐지', on: [0], note: 'encrypted-volumes 같은 관리형 규칙이 있습니다.' },
+      { label: '회사 고유의 태그 규칙을 코드로 검사', on: [1], note: 'Lambda나 Guard로 직접 작성합니다.' },
+      { label: 'PCI DSS에 필요한 규칙 50개를 한 번에 배포', on: [2], note: '규제 프레임워크 단위 템플릿입니다.' },
+      { label: '조직 전체의 컴플라이언스를 한 계정에서 조회', on: [3], note: '멀티 계정과 멀티 리전 데이터를 통합합니다.' },
+    ],
+  },
+  'ssm-tool-pick-w9': {
+    boxes: [
+      { name: 'Session Manager', sub: '키 없는 셸 접속' },
+      { name: 'Run Command', sub: '다수 인스턴스 일괄 실행' },
+      { name: 'Patch Manager', sub: '패치 기준과 점검 시간' },
+      { name: 'Automation', sub: 'Runbook 자동 교정' },
+    ],
+    options: [
+      { label: '프라이빗 EC2에 SSH 키와 22번 포트 없이 접속', on: [0], note: '인바운드 포트 0개로 IAM 권한만 씁니다.' },
+      { label: '태그가 production인 서버 전체에 명령 실행', on: [1], note: '동시성과 오류 임계값을 설정합니다.' },
+      { label: '일요일 새벽에만 보안 패치를 점진적으로 적용', on: [2], note: 'Maintenance Windows와 함께 씁니다.' },
+      { label: 'Config 위반을 자동으로 고치기', on: [3], note: 'Config Rule과 연결된 교정 단계입니다.' },
+    ],
+  },
+  'xray-path-pick-w9': {
+    boxes: [
+      { name: 'Lambda', sub: 'Active Tracing만 켜기' },
+      { name: 'ECS, EKS, EC2', sub: '데몬을 직접 실행' },
+      { name: 'ADOT', sub: 'OpenTelemetry 배포판' },
+    ],
+    options: [
+      { label: '별도 설치 없이 트레이싱 시작', on: [0], note: '데몬 상당 기능이 실행 환경에 내장되어 있습니다.' },
+      { label: '컨테이너나 서버에서 X-Ray SDK 사용', on: [1], note: '사이드카나 호스트 프로세스로 데몬을 띄웁니다.' },
+      { label: '벤더 중립으로 X-Ray와 Jaeger에 모두 보내기', on: [2], note: '한 번 OTel로 계측하면 락인을 줄입니다.' },
+    ],
+  },
+  'ops-tool-pick-w9': {
+    boxes: [
+      { name: 'X-Ray', sub: '내 코드와 호출의 지연' },
+      { name: 'Trusted Advisor', sub: '모범 사례 권고' },
+      { name: 'Health Dashboard', sub: 'AWS 측 사고' },
+      { name: 'Compute Optimizer', sub: '적정 크기 산정' },
+    ],
+    options: [
+      { label: '느린 Lambda의 원인이 다운스트림 호출인지', on: [0], note: '트레이싱 고유의 능력입니다.' },
+      { label: '열린 포트와 저활용 자원 같은 계정 점검', on: [1], note: '여섯 카테고리로 점검합니다.' },
+      { label: '내 인스턴스가 도는 하드웨어의 예정된 점검', on: [2], note: 'Health API와 EventBridge로 자동 대응합니다.' },
+      { label: 'm5.2xlarge를 줄여도 되는지', on: [3], note: 'ML이 구체적인 타입을 권장합니다.' },
     ],
   },
 };
