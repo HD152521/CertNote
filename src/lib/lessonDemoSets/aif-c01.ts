@@ -104,6 +104,62 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3, 0], text: "사람이 틀린 사례를 모아 다시 라벨링하고 재학습합니다" },
     ],
   },
+  "fm-reuse-aif-c01": {
+    nodes: [
+      { name: "방대한 데이터", sub: "인터넷 규모" },
+      { name: "사전학습", sub: "한 번, 큰 비용" },
+      { name: "파운데이션 모델", sub: "범용 토대" },
+      { name: "여러 작업", sub: "번역, 요약, 분류, 챗봇" },
+    ],
+    steps: [
+      { active: [0, 1], text: "방대한 데이터로 거대한 모델을 한 번 학습시킵니다" },
+      { active: [1, 2], text: "특정 문제 하나가 아닌 범용 능력을 가진 모델이 나옵니다" },
+      { active: [2, 3], text: "프롬프트나 파인튜닝으로 여러 작업에 다시 씁니다" },
+    ],
+  },
+  "token-pipeline-aif-c01": {
+    nodes: [
+      { name: "토큰화", sub: "글을 조각으로" },
+      { name: "임베딩", sub: "의미 있는 숫자로" },
+      { name: "컨텍스트 윈도우", sub: "관계를 계산" },
+      { name: "샘플링", sub: "temperature 적용" },
+    ],
+    steps: [
+      { active: [0], text: "입력 문장을 토큰으로 자릅니다" },
+      { active: [1], text: "각 토큰을 숫자 벡터로 바꿉니다" },
+      { active: [2], text: "윈도우 안에서 Transformer가 토큰 사이의 관계를 계산합니다" },
+      { active: [3], text: "다음 토큰 하나를 고릅니다" },
+      { active: [3, 2], text: "고른 토큰을 붙여 다시 예측하기를 반복해 출력을 만듭니다" },
+    ],
+  },
+  "week-map-aif-c01": {
+    nodes: [
+      { name: "생성형 AI와 FM", sub: "월요일" },
+      { name: "작동 원리", sub: "화요일" },
+      { name: "프롬프트", sub: "수요일" },
+      { name: "한계와 위험", sub: "목요일" },
+    ],
+    steps: [
+      { active: [0], text: "새 콘텐츠를 만드는 FM과 LLM을 잡았습니다" },
+      { active: [1], text: "토큰, 임베딩, 컨텍스트 윈도우, 추론을 봤습니다" },
+      { active: [2], text: "모델을 다시 학습시키지 않고 답을 끌어내는 법을 배웠습니다" },
+      { active: [3], text: "환각, 편향, 비결정성과 사용처를 가렸습니다" },
+    ],
+  },
+  "request-life-aif-c01": {
+    nodes: [
+      { name: "임베딩과 검색", sub: "가까운 규정 조각" },
+      { name: "프롬프트 조립", sub: "컨텍스트 한도" },
+      { name: "토큰 생성", sub: "비용" },
+      { name: "가드레일과 사람", sub: "확인" },
+    ],
+    steps: [
+      { active: [0], text: "질문을 임베딩으로 바꿔 가까운 규정 조각을 찾습니다" },
+      { active: [1], text: "찾은 조각을 붙여 프롬프트를 만듭니다. 너무 많이 붙이면 한도에 걸립니다" },
+      { active: [2], text: "모델이 토큰을 하나씩 만들어 답합니다" },
+      { active: [3], text: "가드레일과 사람 확인을 거쳐 내보냅니다" },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -241,6 +297,98 @@ export const PICKS: Record<string, PickData> = {
       { label: "잘 되다가 서서히 나빠진다", on: [1], note: "\"점점\"이 단서입니다." },
       { label: "학습 점수 높고 테스트 점수 낮다", on: [2], note: "학습 점수가 높은 쪽입니다." },
       { label: "학습과 테스트 점수가 둘 다 낮다", on: [3], note: "패턴을 아직 못 잡았습니다." },
+    ],
+  },
+  "trad-vs-gen-aif-c01": {
+    boxes: [
+      { name: "판단과 예측", sub: "숫자, 분류 라벨" },
+      { name: "새 콘텐츠", sub: "문장, 이미지 등" },
+    ],
+    options: [
+      { label: "전통 ML: 이메일이 스팸인가", on: [0], note: "있는 것을 가리고 예측합니다." },
+      { label: "생성형 AI: 답장을 써 준다", on: [1], note: "없던 콘텐츠를 만듭니다." },
+    ],
+  },
+  "embedding-near-aif-c01": {
+    boxes: [
+      { name: "왕", sub: "기준" },
+      { name: "여왕", sub: "가까움" },
+      { name: "사과", sub: "멂" },
+    ],
+    options: [
+      { label: "왕과 여왕", on: [0, 1], note: "의미가 비슷해 벡터 공간에서 가깝습니다." },
+      { label: "왕과 사과", on: [0, 2], note: "의미가 달라 멉니다." },
+    ],
+  },
+  "context-window-aif-c01": {
+    boxes: [
+      { name: "입력 토큰", sub: "프롬프트와 이전 대화" },
+      { name: "출력 토큰", sub: "응답" },
+      { name: "잘려 나감", sub: "넘친 오래된 내용" },
+    ],
+    options: [
+      { label: "한도 안", on: [0, 1], note: "입력과 출력을 합친 토큰이 한도 안이면 문제없습니다." },
+      { label: "한도 초과", on: [0, 1, 2], note: "오래된 내용이 잘려 모델이 \"까먹습니다\"." },
+    ],
+  },
+  "prompt-parts-aif-c01": {
+    boxes: [
+      { name: "지시", sub: "무엇을 할지" },
+      { name: "맥락", sub: "배경과 상황" },
+      { name: "입력 데이터", sub: "처리할 대상" },
+      { name: "출력 형식", sub: "어떤 모양으로" },
+    ],
+    options: [
+      { label: "지시만 있는 막연한 요청", on: [0], note: "\"이거 분석해줘\"는 결과가 들쭉날쭉합니다." },
+      { label: "배경까지 준다", on: [0, 1, 2], note: "상황과 대상을 알려 주면 답이 좁혀집니다." },
+      { label: "네 요소를 모두 채운다", on: [0, 1, 2, 3], note: "훨씬 안정적인 결과가 나옵니다." },
+    ],
+  },
+  "shots-aif-c01": {
+    boxes: [
+      { name: "지시", sub: "해야 할 일" },
+      { name: "예시", sub: "입력과 바람직한 출력" },
+      { name: "진짜 질문", sub: "풀 대상" },
+    ],
+    options: [
+      { label: "Zero-shot", on: [0, 2], note: "예시 없이 지시만 줍니다." },
+      { label: "One-shot", on: [0, 1, 2], note: "예시를 정확히 1개 줍니다." },
+      { label: "Few-shot", on: [0, 1, 2], note: "본보기 몇 개를 먼저 보여 줍니다. 예시는 고르게 줍니다." },
+    ],
+  },
+  "ladder-aif-c01": {
+    boxes: [
+      { name: "프롬프트", sub: "지시서" },
+      { name: "RAG", sub: "참고 자료철" },
+      { name: "파인튜닝", sub: "연수" },
+    ],
+    options: [
+      { label: "형식·톤만 바꾸기", on: [0], note: "가장 싸고 빠릅니다." },
+      { label: "모델이 모르는 정보가 필요", on: [1], note: "가중치를 바꾸지 않고 외부 지식을 붙입니다." },
+      { label: "모델 자체의 행동을 바꾸기", on: [2], note: "비용이 가장 높고 가중치를 바꿉니다." },
+    ],
+  },
+  "temperature-aif-c01": {
+    boxes: [
+      { name: "1등 토큰", sub: "확률이 가장 높음" },
+      { name: "2등 이하 토큰", sub: "확률이 낮음" },
+    ],
+    options: [
+      { label: "temperature 낮음", on: [0], note: "분포가 뾰족해 거의 1등만 뽑힙니다. 분류·추출에 맞습니다." },
+      { label: "temperature 높음", on: [0, 1], note: "분포가 평평해 덜 유력한 토큰도 뽑힙니다. 브레인스토밍에 맞습니다." },
+    ],
+  },
+  "sampling-aif-c01": {
+    boxes: [
+      { name: "말", sub: "0.7" },
+      { name: "얼룩말", sub: "0.2" },
+      { name: "유니콘", sub: "0.1" },
+    ],
+    options: [
+      { label: "Top-K 2", on: [0, 1], note: "확률이 높은 두 후보만 남깁니다." },
+      { label: "Top-P 0.7", on: [0], note: "누적 확률 0.7까지라 말만 남습니다." },
+      { label: "Top-P 0.9", on: [0, 1], note: "누적 확률 0.9까지라 말과 얼룩말이 남습니다." },
+      { label: "temperature 높임", on: [0, 1, 2], note: "분포가 평평해져 유니콘도 뽑힐 수 있습니다." },
     ],
   },
 };
