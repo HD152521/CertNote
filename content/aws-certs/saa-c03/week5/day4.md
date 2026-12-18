@@ -1,25 +1,13 @@
+<!-- layout: steps -->
 # Day 4 - ElastiCache와 인메모리 데이터 스토어: 속도의 물리학
 
-데이터베이스가 디스크에서 데이터를 읽는 시간과 메모리에서 읽는 시간의 차이는 수천 배에서 수만 배에 달한다. NVMe SSD의 순차 읽기 지연이 50-100μs인 반면, DRAM의 접근 지연은 50-100ns다. 1000배 차이다. 이 물리적 격차가 캐시의 존재 이유다. ElastiCache Redis, Memcached, DAX, MemoryDB — 이 서비스들은 모두 이 물리학적 사실 위에 세워져 있다.
+오늘은 캐시 패턴과 Redis, Memcached, MemoryDB, DAX를 구분하고 특수 목적 DB를 키워드로 잇는다.
 
-인메모리 데이터 스토어가 단순한 성능 옵션이 아님을 보여주는 수치가 있다. AWS에 따르면 ElastiCache를 활용한 아키텍처는 RDS 단독 구성 대비 읽기 지연을 90% 이상 줄이고, DB RCU 비용을 60-80% 절감할 수 있다. 그래서 ElastiCache는 SAA-C03 시험의 대표적인 "성능 개선" 답안이다.
-
-## 캐싱 패턴 — 어떻게 캐시를 채우고 비울 것인가
+## 1. 캐싱 패턴
 
 캐시를 도입하기 전에 어떤 패턴으로 운영할지 결정해야 한다. 패턴마다 장단점이 다르고, 시험에서도 "어떤 상황에 어떤 패턴이 맞는가"를 묻는다.
 
 **Cache-Aside(Lazy Loading)**: 가장 널리 쓰이는 패턴이다. 읽기 요청이 왔을 때 캐시를 먼저 확인하고, 없으면(Cache Miss) DB에서 읽어서 캐시에 저장한 뒤 반환한다. 캐시에 있으면(Cache Hit) DB를 보지 않고 바로 반환한다.
-
-```
-앱 → 캐시 확인
-     │
-     ├─ Cache Hit → 캐시에서 반환 (빠름, DB 접근 없음)
-     │
-     └─ Cache Miss → DB 조회 → 결과를 캐시에 저장 + 반환
-                                 (다음 동일 요청은 Cache Hit)
-```
-
-![Cache-Aside 는 캐시를 먼저 확인해 hit 면 끝나고 miss 면 DB 를 읽어 캐시에 넣으며, Write-Through 는 쓸 때 캐시와 DB 를 함께 갱신한다.](/diagrams/saa-c03-w5-caching-patterns.svg)
 
 장점: 실제로 읽힌 데이터만 캐시에 있다. DB 장애 시에도 캐시에 있는 데이터는 서빙 가능. 캐시 장애 시에는 DB로 폴백.
 단점: 최초 요청은 항상 Cache Miss(Cold Start 지연). DB 데이터가 변경됐을 때 캐시가 오래된 데이터를 제공할 수 있다(Stale Data).
@@ -37,15 +25,40 @@
 | Write-Behind | 높음 | 높음 | 없음 | 있음 (캐시 장애 시) |
 | Read-Through | 높음 | - | 있음 | 없음 |
 
+```demo
+cache-pick
+```
+
+```check
+q: 캐시 장애 때 DB로 폴백하고 읽힌 데이터만 캐시에 두는 패턴은?
++ Cache-Aside
+- Write-Behind
+- Write-Through
+why: Cache-Aside는 미스일 때만 DB에서 읽어 캐시를 채웁니다.
+```
+
+<!-- more -->
+데이터베이스가 디스크에서 데이터를 읽는 시간과 메모리에서 읽는 시간의 차이는 수천 배에서 수만 배에 달한다. NVMe SSD의 순차 읽기 지연이 50-100μs인 반면, DRAM의 접근 지연은 50-100ns다. 1000배 차이다. 이 물리적 격차가 캐시의 존재 이유다. ElastiCache Redis, Memcached, DAX, MemoryDB — 이 서비스들은 모두 이 물리학적 사실 위에 세워져 있다.
+
+인메모리 데이터 스토어가 단순한 성능 옵션이 아님을 보여주는 수치가 있다. AWS에 따르면 ElastiCache를 활용한 아키텍처는 RDS 단독 구성 대비 읽기 지연을 90% 이상 줄이고, DB RCU 비용을 60-80% 절감할 수 있다. 그래서 ElastiCache는 SAA-C03 시험의 대표적인 "성능 개선" 답안이다.
+
+```
+앱 → 캐시 확인
+     │
+     ├─ Cache Hit → 캐시에서 반환 (빠름, DB 접근 없음)
+     │
+     └─ Cache Miss → DB 조회 → 결과를 캐시에 저장 + 반환
+                                 (다음 동일 요청은 Cache Hit)
+```
+
 **캐시 교체 알고리즘과 Eviction 정책** — 캐시 교체(Cache Eviction) 알고리즘의 대표는 LRU(Least Recently Used)다. Jim Gray와 Franco Putzolu의 1976년 IBM 연구에서 시작된 개념으로, 가장 오래 사용되지 않은 항목을 제거한다. Redis는 기본 LRU 외에도 LFU(Least Frequently Used — 가장 적게 사용된 항목 제거), Random(무작위 제거), allkeys-lru(TTL 없는 키도 포함해서 LRU), volatile-lru(TTL 있는 키만 LRU) 등 8가지 정책을 지원한다. 일반적으로 "인기도가 고르게 분포된" 워크로드에는 LFU가, "최근에 접근한 것이 다시 접근될 확률이 높은" 워크로드(시계열, 세션)에는 LRU가 적합하다. ElastiCache Redis에서는 `maxmemory-policy` 파라미터로 설정한다.
 
 **Thundering Herd(Cache Stampede) 문제** — 대규모 캐시에서 자주 발생하는 문제다. 인기 있는 캐시 항목의 TTL이 만료되는 순간, 수십~수백 개의 동시 요청이 모두 Cache Miss를 받고 DB로 몰려가서 DB를 과부하시킨다. 대응 방법: (1) TTL에 무작위 지터(jitter)를 더해서 만료 시점 분산, (2) Mutex Lock — 첫 번째 요청만 DB를 조회하고 나머지는 대기, (3) Probabilistic Early Expiration — TTL 만료 직전부터 확률적으로 미리 갱신. Redis의 원자적 연산(`SET NX`)으로 Mutex Lock을 구현할 수 있다.
+<!-- /more -->
 
-## ElastiCache Redis — 데이터 구조 서버
+## 2. ElastiCache Redis
 
 Redis(Remote Dictionary Server)는 2009년 Salvatore Sanfilippo가 이탈리아에서 개발한 오픈 소스 인메모리 데이터 구조 서버다. "캐시"라고 부르지만 그 안에는 String, List, Set, Sorted Set(ZSet), Hash, Bitmap, HyperLogLog, Stream, Geospatial Index라는 풍부한 데이터 구조가 있다. 이 다양성이 Redis를 단순 캐시를 넘어 세션 스토어, 리더보드, 실시간 카운터, Pub/Sub 브로커, 작업 큐로 만든다.
-
-ElastiCache Redis는 이 Redis를 관리형으로 제공한다. 운영자가 Redis 바이너리 설치, 백업(RDB 스냅샷) 설정, Cluster Mode 구성, 복제 설정을 직접 할 필요 없이, AWS 콘솔과 CLI로 제어한다. ElastiCache는 Redis OSS(이 글의 'Redis')와 Valkey 엔진을 지원하며(Valkey는 Redis OSS 라이선스 변경 이후 등장한 Redis 호환 오픈소스, 시험 키워드는 여전히 'ElastiCache for Redis'), Cluster Mode Enabled/Disabled 구성과 복제 그룹 기반 자동 페일오버를 제공한다.
 
 **Redis 데이터 구조와 사용 사례:**
 
@@ -60,7 +73,11 @@ ElastiCache Redis는 이 Redis를 관리형으로 제공한다. 운영자가 Red
 | Stream | XADD/XREAD | 메시지 브로커, 이벤트 로그 |
 | Geospatial | GEOADD/GEODIST | 위치 기반 서비스 |
 
-### 영속성(Persistence) — AOF와 RDB
+<!-- more -->
+ElastiCache Redis는 이 Redis를 관리형으로 제공한다. 운영자가 Redis 바이너리 설치, 백업(RDB 스냅샷) 설정, Cluster Mode 구성, 복제 설정을 직접 할 필요 없이, AWS 콘솔과 CLI로 제어한다. ElastiCache는 Redis OSS(이 글의 'Redis')와 Valkey 엔진을 지원하며(Valkey는 Redis OSS 라이선스 변경 이후 등장한 Redis 호환 오픈소스, 시험 키워드는 여전히 'ElastiCache for Redis'), Cluster Mode Enabled/Disabled 구성과 복제 그룹 기반 자동 페일오버를 제공한다.
+<!-- /more -->
+
+## 3. 영속성: RDB와 AOF
 
 Redis는 인메모리지만 데이터를 디스크에 영속화하는 두 가지 방법을 제공한다.
 
@@ -75,9 +92,19 @@ Redis는 인메모리지만 데이터를 디스크에 영속화하는 두 가지
 
 ElastiCache Redis에서는 RDB 기반 백업/스냅샷만 사용할 수 있다. 또 ElastiCache는 멀티 AZ 복제가 있어서 영속성 자체보다는 "백업/복구"와 "HA" 관점에서 설정을 선택한다.
 
-**Redis 단일 스레드 모델과 원자성** — Redis 6.0(2020)부터 Redis는 Multi-threaded I/O를 도입했다. 이전까지 Redis는 단일 스레드로 명령을 처리해서 CPU 코어를 하나밖에 사용하지 못했다. Redis 6.0에서는 네트워크 I/O는 멀티스레드로 처리하고, 명령 실행은 여전히 단일 스레드로 유지해서 원자성(Atomicity)을 보장한다. Redis의 단일 스레드 명령 처리가 만들어내는 원자성 덕분에 `INCR` 명령은 Race Condition 없이 카운터 증가를 보장한다. ElastiCache Redis는 이 버전을 지원한다. 성능 병목이 CPU 단독이라면 Cluster Mode를 통한 샤딩이 더 효과적이다.
+```check
+q: ElastiCache for Redis에서 쓸 수 있는 영속성 방식은?
++ RDB 스냅샷 백업
+- AOF
+- 둘 다
+why: ElastiCache는 AOF를 지원하지 않고 RDB 기반 백업만 씁니다.
+```
 
-### Redis Cluster Mode — 샤딩으로 수평 확장
+<!-- more -->
+**Redis 단일 스레드 모델과 원자성** — Redis 6.0(2020)부터 Redis는 Multi-threaded I/O를 도입했다. 이전까지 Redis는 단일 스레드로 명령을 처리해서 CPU 코어를 하나밖에 사용하지 못했다. Redis 6.0에서는 네트워크 I/O는 멀티스레드로 처리하고, 명령 실행은 여전히 단일 스레드로 유지해서 원자성(Atomicity)을 보장한다. Redis의 단일 스레드 명령 처리가 만들어내는 원자성 덕분에 `INCR` 명령은 Race Condition 없이 카운터 증가를 보장한다. ElastiCache Redis는 이 버전을 지원한다. 성능 병목이 CPU 단독이라면 Cluster Mode를 통한 샤딩이 더 효과적이다.
+<!-- /more -->
+
+## 4. Cluster Mode와 슬롯
 
 Redis Cluster Mode(ElastiCache에서는 "Cluster Mode Enabled")는 데이터를 여러 샤드로 나누어 여러 노드에 분산 저장한다. 16384개의 슬롯을 샤드 수로 나누어 각 샤드에 배정한다. 키의 CRC16 해시 값을 16384로 나눈 나머지가 슬롯 번호가 된다.
 
@@ -85,26 +112,27 @@ Cluster Mode Disabled(기본): 하나의 샤드. 데이터 전체가 Primary 노
 
 Cluster Mode Enabled: 여러 샤드. 각 샤드마다 Primary + Replica. 수 TB까지 확장 가능. Multi-key 작업에 제약(같은 슬롯에 있는 키만 트랜잭션으로 처리).
 
-```
-[Cluster Mode Enabled - 3 샤드]
-
-샤드 1 (슬롯 0-5460)        샤드 2 (슬롯 5461-10922)    샤드 3 (슬롯 10923-16383)
-Primary (AZ-a)              Primary (AZ-b)              Primary (AZ-c)
-Replica (AZ-b)              Replica (AZ-c)              Replica (AZ-a)
-
-Key "user:1" → CRC16 → 슬롯 2345 → 샤드 1
-Key "product:A" → CRC16 → 슬롯 7890 → 샤드 2
-```
-
 Hash Tags(`{user}:sessions`, `{user}:profile`): 중괄호 `{}` 안의 문자열만 해시에 사용해서 여러 키를 같은 슬롯에 강제 배치. MGET/MSET이나 트랜잭션을 이 키들에 사용 가능하게 한다.
 
-![키를 CRC16으로 해시해 16384로 나눈 나머지가 슬롯 번호가 되고, 슬롯 범위가 세 샤드에 나뉘며 각 샤드는 서로 다른 AZ에 Primary와 Replica를 둔다.](/diagrams/saa-c03-w5-redis-cluster-slots.svg)
+```demo
+redis-slots
+```
 
+```check
+q: 수 TB까지 수평 확장하려면?
+- Cluster Mode Disabled에서 노드를 키운다
++ Cluster Mode Enabled로 샤딩한다
+- Memcached를 쓴다
+why: Disabled는 노드 메모리에 묶이므로 샤딩이 필요합니다.
+```
+
+<!-- more -->
 **Redis Cluster의 Consistent Hashing이 아닌 이유** — Redis Cluster는 Consistent Hashing 대신 Hash Slot 방식을 사용한다. 이유는 슬롯 재배치(Resharding)의 단순성이다. 노드를 추가할 때 슬롯 단위로 이동하면 되므로, 어떤 키가 어떤 노드로 가는지 명확하게 추적할 수 있다. Consistent Hashing은 이론적으로 우아하지만, 실제 Redis처럼 핫 슬롯 재배치나 수동 슬롯 할당이 필요한 경우 디버깅이 어렵다. 16384개의 슬롯은 1000개 노드에도 충분히 세밀하게 분배할 수 있는 숫자로 설계됐다.
 
 **Redis 활용 사례(일반 예)** — 소셜 서비스의 타임라인 캐싱, 트렌드 실시간 카운터, API 속도 제한 같은 곳에서 Redis가 흔히 쓰인다. 특히 타임라인 조회에서 Redis Sorted Set을 활용하면 사용자별 최근 트윗 목록을 인메모리에 유지하고, DB 조회 없이 타임라인을 제공한다. `ZADD timeline:{userId} {timestamp} {tweetId}`로 타임라인에 추가하고, `ZREVRANGE timeline:{userId} 0 49`로 최신 50개 트윗을 O(log N + K) 시간에 반환한다. 이것이 Redis ZSet(Sorted Set)의 전형적인 사용 사례다.
+<!-- /more -->
 
-## Memcached — 단순함의 미학
+## 5. Memcached
 
 Memcached는 2003년 Brad Fitzpatrick이 LiveJournal의 DB 부하를 줄이기 위해 개발했다. Redis보다 훨씬 단순하다. String 타입만 지원하고, 영속성이 없고, 복제가 없고, Pub/Sub이 없다. 대신 진정한 멀티스레드로 여러 CPU 코어를 완전히 활용할 수 있고, 메모리 효율이 좋다.
 
@@ -130,7 +158,7 @@ ElastiCache Memcached가 적합한 경우:
 | Geospatial | 지원 | 미지원 |
 | TTL | 항목별 설정 가능 | 항목별 설정 가능 |
 
-## MemoryDB for Redis — 캐시와 DB의 경계를 허문다
+## 6. MemoryDB
 
 ElastiCache Redis가 "DB 앞의 캐시"라면, MemoryDB for Redis는 "Redis가 메인 DB"인 서비스다. 이 차이는 내구성(Durability) 보장에서 온다.
 
@@ -138,26 +166,31 @@ ElastiCache Redis의 영속성은 베스트 에포트다. Multi-AZ 복제가 있
 
 MemoryDB for Redis는 Multi-AZ 트랜잭션 로그(WAL 기반)로 모든 쓰기를 영속화한다. 트랜잭션 로그는 여러 AZ에 동기적으로 분산 저장된다. 이 덕분에 MemoryDB는 데이터 손실 없이 내구성을 보장하면서 Redis API를 그대로 사용한다.
 
-![ElastiCache Redis는 DB 앞단 캐시이고 복제가 비동기라 장애 시 최근 쓰기가 일부 손실될 수 있으며, MemoryDB는 쓰기를 Multi-AZ 트랜잭션 로그에 동기로 남겨 그 자체가 원본 데이터베이스다.](/diagrams/saa-c03-w5-memorydb-vs-elasticache.svg)
-
-```
-[ElastiCache Redis]                [MemoryDB for Redis]
-Primary ─비동기─► Replica          Writer ─동기─► Multi-AZ 트랜잭션 로그
-                                              └── Reader (Redis API)
-캐시: DB 장애 시 DB에서 복구        메인 DB: 이 자체가 신뢰할 수 있는 소스(SoR)
-```
-
 적합한 사용 사례:
 - 마이크로초 읽기 + 한 자릿수 ms 쓰기가 필요한 메인 DB
 - Redis 호환 애플리케이션을 별도 캐시 레이어 없이 운영하고 싶을 때
 - 세션 데이터처럼 빠른 접근이 중요하지만 손실되면 안 되는 경우
 - 리더보드, 실시간 카운터처럼 높은 쓰기 처리량 + 내구성이 모두 필요할 때
 
-**MemoryDB WAL 메커니즘** — MemoryDB의 내구성 보장 메커니즘은 전통적 RDBMS의 WAL(Write-Ahead Logging)과 유사하다. 쓰기가 들어오면 먼저 트랜잭션 로그에 기록하고(복수의 AZ에 동기적으로), 그 다음 메모리에 적용한다. 장애 시 트랜잭션 로그를 재실행해서 메모리 상태를 복구한다. Redis의 기존 AOF(fsync=always)와 다른 점은 MemoryDB의 로그가 Multi-AZ에 분산 저장되어 AZ 하나가 완전히 손실돼도 데이터가 보존된다는 것이다. ElastiCache Redis는 AOF 자체를 지원하지 않으며, 스냅샷(RDB) 백업만으로는 마지막 백업 이후의 쓰기가 손실될 수 있다.
-
 > ⚠️ **ElastiCache Redis vs MemoryDB 선택 기준** — 시험 함정: "Redis API를 사용하고 고가용성이 필요하면 MemoryDB를 선택한다"는 식의 단순화를 피해야 한다. ElastiCache Redis Multi-AZ도 고가용성을 제공한다. 차이는 **내구성 보장 수준**이다. 캐시 데이터 손실이 허용되고(DB에서 다시 채울 수 있으면) → ElastiCache Redis. 데이터 손실이 절대 허용되지 않고 Redis가 데이터의 진실 소스여야 하면 → MemoryDB. 비용: MemoryDB가 ElastiCache Redis보다 약 2-3배 비싸다.
 
-## DAX — DynamoDB 전용 캐시의 특수성
+```demo
+memorydb-flow
+```
+
+```check
+q: 데이터 손실이 절대 허용되지 않고 Redis가 원본 DB여야 한다. 선택은?
+- ElastiCache Redis
++ MemoryDB
+- Memcached
+why: MemoryDB는 Multi-AZ 트랜잭션 로그로 내구성을 보장합니다.
+```
+
+<!-- more -->
+**MemoryDB WAL 메커니즘** — MemoryDB의 내구성 보장 메커니즘은 전통적 RDBMS의 WAL(Write-Ahead Logging)과 유사하다. 쓰기가 들어오면 먼저 트랜잭션 로그에 기록하고(복수의 AZ에 동기적으로), 그 다음 메모리에 적용한다. 장애 시 트랜잭션 로그를 재실행해서 메모리 상태를 복구한다. Redis의 기존 AOF(fsync=always)와 다른 점은 MemoryDB의 로그가 Multi-AZ에 분산 저장되어 AZ 하나가 완전히 손실돼도 데이터가 보존된다는 것이다. ElastiCache Redis는 AOF 자체를 지원하지 않으며, 스냅샷(RDB) 백업만으로는 마지막 백업 이후의 쓰기가 손실될 수 있다.
+<!-- /more -->
+
+## 7. DAX와 캐시 엔진 고르기
 
 DAX(DynamoDB Accelerator)는 범용 캐시가 아니다. DynamoDB 앞에서만 동작하는 특화 캐시다. DAX를 쓰면 애플리케이션 코드가 거의 변경되지 않는다. DynamoDB SDK 대신 DAX SDK로 바꾸면 캐시 적중/미스 로직을 직접 구현하지 않아도 된다.
 
@@ -184,7 +217,11 @@ DAX가 ElastiCache보다 못한 점:
 | 사용 사례 | DDB 읽기 집약 | 세션, 리더보드, 일반 캐시 |
 | 비용 | DDB 비용 절감 효과 | 별도 ElastiCache 비용 |
 
-## OpenSearch — 검색과 로그 분석의 엔진
+```demo
+cache-engine-pick
+```
+
+## 8. OpenSearch
 
 Amazon OpenSearch Service는 Elasticsearch의 fork인 OpenSearch 프로젝트를 관리형으로 제공한다. 2021년 Amazon은 Elasticsearch 7.10을 기반으로 OpenSearch를 오픈 소스로 분리했다. 기존 Elasticsearch 기반 OpenSearch Service 도메인은 OpenSearch 2.x로 업그레이드 가능하다.
 
@@ -215,11 +252,21 @@ EC2/ECS → CloudWatch Logs
     └── UltraWarm → Cold (장기 보관 + 비용 절감)
 ```
 
+```check
+q: 특정 단어가 포함된 문서를 빠르게 찾는 전문 검색에 맞는 서비스는?
+- RDS
++ OpenSearch Service
+- DAX
+why: 역인덱스 기반이라 전문 검색에 월등합니다.
+```
+
+<!-- more -->
 **역인덱스의 알고리즘적 우위** — OpenSearch(Elasticsearch)의 역인덱스는 텍스트를 단어 단위로 분석해서 각 단어가 어느 문서에 나오는지를 매핑한다. 이 구조 덕분에 "특정 단어를 포함한 모든 문서"를 O(log N) 시간에 찾을 수 있다. 반면 RDBMS는 `LIKE '%keyword%'` 쿼리를 처리하려면 Full Table Scan이 필요해서 O(N)이다. 이 알고리즘적 차이가 "왜 전문 검색은 OpenSearch를 쓰는가"의 근본 이유다. 역인덱스는 1950년대 정보 검색 분야에서 개발됐으며, Google 검색 엔진의 핵심이기도 하다. Lucene(OpenSearch의 기반 라이브러리)은 2000년 Doug Cutting이 개발했다.
 
 **OpenSearch 로그 분석 패턴(일반 예)** — 수천 개의 마이크로서비스에서 발생하는 로그를 OpenSearch(이전 Elasticsearch)로 실시간 분석하는 구성이 흔하다. 장애를 주입하는 카오스 엔지니어링 중에는 OpenSearch Dashboards로 어떤 서비스가 어떻게 반응하는지 관찰할 수 있고, 대량 로그를 Kinesis → Firehose → OpenSearch 파이프라인으로 처리하며 UltraWarm으로 오래된 로그를 저비용 보관할 수 있다.
+<!-- /more -->
 
-## 특수 목적 데이터베이스 — 시나리오 키워드 매핑
+## 9. 특수 목적 DB 키워드
 
 시험에서 이 서비스들은 "시나리오 키워드 → 서비스" 매핑으로 빠르게 답해야 한다.
 
@@ -241,6 +288,17 @@ EC2/ECS → CloudWatch Logs
 | Keyspaces | Cassandra, CQL, Wide-Column | Wide-Column Store | DynamoDB와 다른 쿼리 모델 |
 | QLDB (2025-07-31 지원 종료) | 불변 원장, 감사 로그 | Ledger (Immutable) | 블록체인(탈중앙화)과 다름 |
 
+> ⚠️ **ElastiCache Redis를 메시지 큐로 쓸 수 있는가** — 기술적으로 가능하다. Redis의 List와 Pub/Sub을 큐처럼 쓸 수 있다. 그러나 SQS처럼 메시지 보존 보장, Dead Letter Queue, 가시성 타임아웃, Fan-out, At-Least-Once 전달 보증 같은 기능이 없다. Redis 5.0에서 도입된 Streams 자료 구조는 Kafka와 비슷한 소비자 그룹 기반 메시지 처리를 지원하지만, SQS/SNS의 무한 확장성과 완전 관리형 특성을 따라가지 못한다. 시험에서 "내구성 있는 메시지 전달"이 필요하면 SQS, "실시간 분산 스트리밍"이면 Kinesis, "일반 캐시/세션"이면 ElastiCache Redis다.
+
+```check
+q: 소셜 그래프에서 친구 추천처럼 관계 탐색이 핵심이다. 서비스는?
+- DocumentDB
++ Neptune
+- Timestream
+why: 그래프 관계 탐색은 Neptune입니다.
+```
+
+<!-- more -->
 다른 클라우드와의 비교:
 
 | AWS | GCP | Azure | 용도 |
@@ -252,10 +310,9 @@ EC2/ECS → CloudWatch Logs
 | Neptune | - | Azure Cosmos DB (Gremlin) | 그래프 DB |
 | Timestream | BigQuery (시계열 쿼리) | Azure Time Series Insights | 시계열 |
 | QLDB (지원 종료) | - | Azure Confidential Ledger | 불변 원장 |
+<!-- /more -->
 
-> ⚠️ **ElastiCache Redis를 메시지 큐로 쓸 수 있는가** — 기술적으로 가능하다. Redis의 List와 Pub/Sub을 큐처럼 쓸 수 있다. 그러나 SQS처럼 메시지 보존 보장, Dead Letter Queue, 가시성 타임아웃, Fan-out, At-Least-Once 전달 보증 같은 기능이 없다. Redis 5.0에서 도입된 Streams 자료 구조는 Kafka와 비슷한 소비자 그룹 기반 메시지 처리를 지원하지만, SQS/SNS의 무한 확장성과 완전 관리형 특성을 따라가지 못한다. 시험에서 "내구성 있는 메시지 전달"이 필요하면 SQS, "실시간 분산 스트리밍"이면 Kinesis, "일반 캐시/세션"이면 ElastiCache Redis다.
-
-## CLI로 ElastiCache Redis 설정하기
+## 10. 명령어로 확인
 
 ```bash
 # ElastiCache Redis (Multi-AZ, Cluster Mode Disabled - 세션/캐시 용도)
@@ -348,8 +405,6 @@ aws cloudwatch get-metric-statistics \
 인메모리 데이터 스토어는 물리학적 속도 한계에서 시작됐다. DRAM이 NVMe SSD보다 1000배 빠르다는 사실이 캐시의 존재 이유다. ElastiCache Redis는 풍부한 데이터 구조와 Multi-AZ HA로 거의 모든 캐싱 시나리오의 정답이다. Memcached는 단순 캐시가 필요하고 멀티스레드 CPU 효율을 극대화할 때만 선택한다. DAX는 DynamoDB 전용이고 코드 변경을 최소화한다. MemoryDB는 Redis API를 유지하면서 손실 없는 내구성이 필요할 때 선택한다. OpenSearch는 전문 검색과 로그 분석의 표준 답이다.
 
 내일은 5주차 전체를 복습하는 날이다. RDS Multi-AZ vs Read Replica, Aurora Global DB vs RDS Cross-Region Replica, DAX vs ElastiCache, GSI vs LSI — 이 헷갈리는 비교들을 시나리오 문제로 확실히 굳혀본다.
-
----
 
 ## 📝 연습 문제
 

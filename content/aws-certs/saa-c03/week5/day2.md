@@ -1,8 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - Aurora: AWS가 다시 설계한 관계형 데이터베이스
 
-2014년 AWS re:Invent에서 Aurora가 발표됐을 때 많은 DBA들이 의심했다. "MySQL을 그냥 관리형으로 올린 게 아니냐"는 것이었다. 아니다. Aurora의 내부를 들여다보면 이야기가 완전히 다르다. Amazon은 전통적인 관계형 DB 아키텍처의 근본적 제약 — 스토리지가 단일 서버에 붙어있다는 것 — 을 공유 분산 스토리지로 해체했다. 이 결정이 만드는 차이가 "왜 Aurora는 같은 MySQL이면서 더 빠르고 더 안전한가"를 설명한다.
+오늘은 Aurora가 스토리지를 어떻게 다시 설계했는지와 엔드포인트, Global DB를 다룬다.
 
-## Aurora 탄생의 배경 — 전통적 DB 아키텍처의 한계
+## 1. 전통 DB의 한계와 Aurora의 해법
 
 전통적인 MySQL RDS(Multi-AZ 포함)는 이렇게 생겼다. Primary 인스턴스 하나가 EBS 볼륨 하나에 데이터를 쓴다. Multi-AZ를 쓰면 그 EBS 데이터 전체를 Standby 인스턴스의 EBS로 블록 단위로 복제한다. Read Replica를 추가하면 binlog를 통해 각 Replica의 EBS에 데이터를 다시 쓴다. 결국 데이터가 N개의 EBS 볼륨에 N벌 존재한다.
 
@@ -10,14 +11,35 @@
 
 Aurora의 해결책은 스토리지 레이어를 완전히 분리하는 것이었다. 컴퓨팅(인스턴스)과 스토리지를 분리하고, 스토리지는 여러 AZ에 걸친 분산 스토리지 클러스터가 담당한다. 인스턴스는 이 공유 스토리지에서 데이터를 읽고 쓰기만 한다. 2014년 Amazon 내부 논문 "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases"(SIGMOD 2017)에서 이 아키텍처가 공식 발표됐다.
 
-Aurora의 Compute-Storage 분리 아키텍처는 클라우드 데이터베이스의 새로운 패러다임을 열었다. 이 설계는 Snowflake의 "Virtual Warehouse + Cloud Storage" 분리, Google Spanner의 "Tablet server + Colossus storage" 분리와 같은 맥락이다. 컴퓨팅을 stateless에 가깝게 만들면 컴퓨팅 노드 추가/제거/교체가 스토리지와 독립적으로 빠르게 이루어질 수 있다. 전통적인 "Shared-Nothing 아키텍처"(각 노드가 자체 스토리지)와 반대되는 "Shared-Storage 아키텍처"다.
+<!-- more -->
+2014년 AWS re:Invent에서 Aurora가 발표됐을 때 많은 DBA들이 의심했다. "MySQL을 그냥 관리형으로 올린 게 아니냐"는 것이었다. 아니다. Aurora의 내부를 들여다보면 이야기가 완전히 다르다. Amazon은 전통적인 관계형 DB 아키텍처의 근본적 제약 — 스토리지가 단일 서버에 붙어있다는 것 — 을 공유 분산 스토리지로 해체했다. 이 결정이 만드는 차이가 "왜 Aurora는 같은 MySQL이면서 더 빠르고 더 안전한가"를 설명한다.
 
-## 공유 분산 스토리지 — 6 카피와 Quorum의 의미
+Aurora의 Compute-Storage 분리 아키텍처는 클라우드 데이터베이스의 새로운 패러다임을 열었다. 이 설계는 Snowflake의 "Virtual Warehouse + Cloud Storage" 분리, Google Spanner의 "Tablet server + Colossus storage" 분리와 같은 맥락이다. 컴퓨팅을 stateless에 가깝게 만들면 컴퓨팅 노드 추가/제거/교체가 스토리지와 독립적으로 빠르게 이루어질 수 있다. 전통적인 "Shared-Nothing 아키텍처"(각 노드가 자체 스토리지)와 반대되는 "Shared-Storage 아키텍처"다.
+<!-- /more -->
+
+## 2. 6 카피와 Quorum
 
 Aurora 스토리지는 하나의 AZ에 집중되지 않는다. 3개의 AZ에 걸쳐서 총 6개의 복사본(Copy)을 유지한다. 정확히는 각 AZ에 2개씩, 총 6개다.
 
 쓰기가 발생할 때 이 6개 카피 중 4개에 쓰기가 성공하면 커밋 완료로 인정한다. 이것이 "4/6 Quorum Write"다. 읽기는 3/6 Quorum으로 동작한다. 이 Quorum 시스템의 의미를 이해하면 왜 Aurora가 AZ 하나가 완전히 날아가도 데이터 손실 없이 동작하는지 알 수 있다.
 
+이 설계의 핵심 이점: Aurora 인스턴스(컴퓨팅)가 장애가 나도 스토리지는 멀쩡히 살아 있다. 새 인스턴스를 스토리지에 붙이면 된다. 스토리지 복제가 이미 되어 있으므로 "Redo Log 재실행" 없이 즉시 최신 상태에서 시작할 수 있다. 이것이 Aurora 페일오버가 보통 60초 미만(종종 30초 미만)으로 빠른 근본적 이유다.
+
+Aurora 스토리지 노드들 사이의 통신은 데이터 페이지 전체가 아니라 Redo Log만 전송한다. Writer 인스턴스는 변경된 데이터를 Redo Log 형태로 스토리지 노드에 보내고, 스토리지 노드들이 자체적으로 Redo를 실행해서 데이터 페이지를 업데이트한다. 이 "Log Applicator" 설계 덕분에 네트워크 트래픽이 크게 감소한다. 전통적 MySQL Multi-AZ가 전체 데이터 블록을 복제하는 것과 대비된다. SIGMOD 2017 논문에서 Aurora 팀은 이 최적화가 네트워크 I/O를 7.7배 감소시켰다고 보고했다.
+
+```demo
+aurora-quorum
+```
+
+```check
+q: Aurora의 쓰기가 커밋되려면 6개 복사본 중 몇 개가 응답해야 하는가?
+- 3개
++ 4개
+- 6개
+why: 쓰기는 4/6, 읽기는 3/6 Quorum입니다.
+```
+
+<!-- more -->
 ```
 AZ-a                AZ-b                AZ-c
 [Copy 1] [Copy 2]  [Copy 3] [Copy 4]  [Copy 5] [Copy 6]
@@ -33,16 +55,9 @@ AZ-a                AZ-b                AZ-c
 읽기: 6개 중 3개 응답 필요 (3/6 Quorum)
       → AZ 하나 전체 손실해도 나머지 4개에서 3개 확보 → 정상
 ```
+<!-- /more -->
 
-![Aurora 의 Writer 와 Reader 는 3개 AZ 에 걸쳐 6개 복사본을 둔 하나의 공유 스토리지를 쓰며, 쓰기는 6개 중 4개, 읽기는 6개 중 3개 응답이 필요하다.](/diagrams/saa-c03-w5-aurora-shared-storage.svg)
-
-이 설계의 핵심 이점: Aurora 인스턴스(컴퓨팅)가 장애가 나도 스토리지는 멀쩡히 살아 있다. 새 인스턴스를 스토리지에 붙이면 된다. 스토리지 복제가 이미 되어 있으므로 "Redo Log 재실행" 없이 즉시 최신 상태에서 시작할 수 있다. 이것이 Aurora 페일오버가 보통 60초 미만(종종 30초 미만)으로 빠른 근본적 이유다.
-
-Aurora 스토리지 노드들 사이의 통신은 데이터 페이지 전체가 아니라 Redo Log만 전송한다. Writer 인스턴스는 변경된 데이터를 Redo Log 형태로 스토리지 노드에 보내고, 스토리지 노드들이 자체적으로 Redo를 실행해서 데이터 페이지를 업데이트한다. 이 "Log Applicator" 설계 덕분에 네트워크 트래픽이 크게 감소한다. 전통적 MySQL Multi-AZ가 전체 데이터 블록을 복제하는 것과 대비된다. SIGMOD 2017 논문에서 Aurora 팀은 이 최적화가 네트워크 I/O를 7.7배 감소시켰다고 보고했다.
-
-## Aurora 엔드포인트 — 4종류의 역할
-
-Aurora 클러스터에는 여러 종류의 엔드포인트가 있으며, 각각 다른 목적으로 사용된다. 시험에서 "어떤 엔드포인트를 써야 하는가"를 묻는다.
+## 3. 엔드포인트 4종
 
 **Cluster Endpoint(Writer Endpoint)**: 항상 현재 Writer 인스턴스를 가리킨다. 쓰기 및 트랜잭션 처리에 사용. 페일오버가 발생하면 자동으로 새 Writer를 가리킨다.
 
@@ -51,6 +66,23 @@ Aurora 클러스터에는 여러 종류의 엔드포인트가 있으며, 각각 
 **Custom Endpoint**: DBA가 특정 Reader 집합을 지정해서 만드는 엔드포인트. "분석 쿼리는 r5.8xlarge Reader 2대로만", "OLTP 읽기는 r5.2xlarge Reader 3대로만" 같은 분리가 가능.
 
 **Instance Endpoint**: 특정 인스턴스 하나를 직접 가리키는 엔드포인트. 디버깅이나 특수한 쿼리 라우팅에 사용. 일반 운영에서는 권장하지 않는다.
+
+> ⚠️ **함정**: Reader Endpoint는 연결 수준에서 로드밸런싱한다. 즉, 새 연결이 열릴 때마다 라우팅 결정이 이루어진다. 이미 열린 연결은 페일오버가 발생해도 같은 Reader를 유지한다. 따라서 "연결 풀링 라이브러리가 연결을 오래 유지"하면 Reader 간 불균형이 생길 수 있다. RDS Proxy + Aurora 조합에서 Proxy가 이 문제도 완화한다.
+
+```demo
+aurora-endpoint
+```
+
+```check
+q: 분석 쿼리를 큰 Reader 두 대에만 보내려면?
+- Reader Endpoint
++ Custom Endpoint
+- Cluster Endpoint
+why: Custom Endpoint로 특정 Reader 집합을 지정합니다.
+```
+
+<!-- more -->
+Aurora 클러스터에는 여러 종류의 엔드포인트가 있으며, 각각 다른 목적으로 사용된다. 시험에서 "어떤 엔드포인트를 써야 하는가"를 묻는다.
 
 ```
 앱 (쓰기) ──────────────► Cluster Endpoint ──► Writer (AZ-a)
@@ -64,20 +96,15 @@ Aurora 클러스터에는 여러 종류의 엔드포인트가 있으며, 각각 
                               ↑
                    공유 분산 스토리지 (6 카피, 3 AZ)
 ```
+<!-- /more -->
 
-![Cluster 엔드포인트는 현재 Writer, Reader 엔드포인트는 모든 Reader 로 분산, Custom 엔드포인트는 지정한 Reader 집합, Instance 엔드포인트는 특정 인스턴스 하나를 가리킨다.](/diagrams/saa-c03-w5-aurora-endpoints.svg)
-
-> ⚠️ **함정**: Reader Endpoint는 연결 수준에서 로드밸런싱한다. 즉, 새 연결이 열릴 때마다 라우팅 결정이 이루어진다. 이미 열린 연결은 페일오버가 발생해도 같은 Reader를 유지한다. 따라서 "연결 풀링 라이브러리가 연결을 오래 유지"하면 Reader 간 불균형이 생길 수 있다. RDS Proxy + Aurora 조합에서 Proxy가 이 문제도 완화한다.
-
-## Aurora Global Database — 리전을 넘는 실시간 복제
+## 4. Global Database
 
 Aurora Global Database는 단일 Aurora 클러스터를 여러 리전으로 확장하는 기능이다. 1개 Primary 리전과 최대 10개 Secondary 리전으로 구성된다.
 
 복제는 Aurora 스토리지 레이어에서 직접 이루어진다. DB 엔진 레벨(binlog 등)이 아닌 스토리지 레이어 복제이기 때문에 DB 인스턴스의 CPU를 사용하지 않고, 복제 지연이 매우 짧다. 일반적으로 **1초 미만의 복제 지연(RPO < 1초)**이 달성된다.
 
 Secondary 리전에서는 읽기 전용으로 사용할 수 있다. 만약 Primary 리전이 재해로 완전히 다운되면, Secondary 리전을 새 Primary로 Promote하는 데 걸리는 RTO는 문서상 **수 분(minutes) 수준**이다.
-
-![Primary 리전 Writer 의 스토리지가 Secondary 리전 스토리지로 1초 미만에 복제되고, Secondary 는 읽기 전용이며 장애 시 승격되는 구조](/diagrams/saa-c03-w5-aurora-global.svg)
 
 | 항목 | Aurora Global DB | RDS Cross-Region Read Replica |
 |------|-----------------|-------------------------------|
@@ -91,9 +118,23 @@ Secondary 리전에서는 읽기 전용으로 사용할 수 있다. 만약 Prima
 
 Aurora Global Database의 Switchover와 Failover는 다르다. **Switchover**(이전 이름 Managed Planned Failover)는 유지보수나 리전 마이그레이션 같은 계획된 작업에 쓰며, Secondary를 Primary와 완전히 동기화한 뒤 역할을 바꾸므로 데이터 손실이 없다(RPO 0). **Failover**는 Primary 리전의 예기치 않은 장애에서 Secondary를 승격하는 것으로, 복제 Lag만큼의 데이터가 손실될 수 있다(RPO는 보통 수 초 단위). 장애 복구에는 Managed failover가 권장되고, 쓸 수 없는 경우 수동 Failover를 한다.
 
-**사례(일반 시나리오)**: 전 세계에 흩어진 IoT 디바이스 이벤트를 처리하는 서비스는 Aurora Global Database로 미국·유럽·아시아 사용자가 가장 가까운 리전의 Aurora Secondary에서 디바이스 상태를 읽도록 구성할 수 있다. 복제 지연이 보통 1초 미만이므로 전 세계 사용자가 거의 동일한 최신 상태를 볼 수 있다.
+```demo
+aurora-global
+```
 
-## Aurora Serverless v2 — 자동 스케일링의 의미
+```check
+q: 리전 간 복제 지연이 1초 미만이어야 하는 요구에 맞는 것은?
+- Cross-Region Read Replica
++ Aurora Global Database
+- Multi-AZ
+why: 스토리지 계층 복제라 보통 1초 미만입니다.
+```
+
+<!-- more -->
+**사례(일반 시나리오)**: 전 세계에 흩어진 IoT 디바이스 이벤트를 처리하는 서비스는 Aurora Global Database로 미국·유럽·아시아 사용자가 가장 가까운 리전의 Aurora Secondary에서 디바이스 상태를 읽도록 구성할 수 있다. 복제 지연이 보통 1초 미만이므로 전 세계 사용자가 거의 동일한 최신 상태를 볼 수 있다.
+<!-- /more -->
+
+## 5. Serverless v2
 
 Aurora Serverless v2는 기존 Serverless v1의 완전한 재설계 버전이다. v1은 현재 deprecated 상태다. v2는 설계 자체를 바꿨다.
 
@@ -110,14 +151,29 @@ v2의 또 다른 특징: 최소 0.5 ACU를 유지하는 것이 기본이다. 최
 - 항상 높은 처리량을 유지해야 하는 안정적 워크로드 (Provisioned가 더 저렴)
 - 특정 ACU 수준에서 최대 성능이 필요한 경우 (스케일링 중 일시적 지연 발생 가능)
 
+<!-- more -->
 Serverless v2의 스케일링 메커니즘은 "Resource Sharing on Multi-Tenant Infrastructure" 원칙을 따른다. 물리적으로는 대형 서버에서 여러 Aurora Serverless v2 클러스터들이 CPU와 메모리를 공유하지만, 각 클러스터는 완전히 격리된다. 이 방식은 Google의 Borg/Kubernetes 클러스터와 유사하게, 물리 자원 활용률을 높이면서 논리적 격리를 유지한다.
+<!-- /more -->
 
-## Backtrack과 Fast Clone — 빠른 복구의 두 가지 방법
+## 6. Backtrack과 Fast Clone
 
 Backtrack은 Aurora MySQL에만 있는 기능이고, Fast Clone은 Aurora MySQL/PostgreSQL 모두 지원하는 빠른 복구·복제 방법이다.
 
 **Backtrack**: 마치 비디오를 되감듯이 클러스터를 과거의 특정 시점으로 되돌린다. PITR과 다른 점은, PITR은 새 클러스터를 만들지만 Backtrack은 현재 클러스터 자체를 되돌린다. 몇 분 안에 완료된다. 단, MySQL 호환 Aurora에서만 지원한다. PostgreSQL 호환 Aurora는 Backtrack이 없다 — PITR을 써야 한다. Backtrack 가능 범위는 최대 72시간 전까지다.
 
+**Fast Database Cloning**: Copy-on-Write(COW) 방식으로 Aurora 클러스터를 즉시 복제한다. 처음에는 원본 스토리지를 공유하고, 변경이 생길 때만 새 페이지를 만든다. 결과적으로 수 TB 데이터베이스를 수 분 만에 클론할 수 있다. 개발/테스트 환경, 스테이징, 대규모 마이그레이션 전 검증에 활용된다.
+
+> ⚠️ **함정**: 시험에서 "Aurora PostgreSQL 클러스터에서 실수로 데이터를 삭제했다. 빠르게 원상복구하는 방법은?"이라는 문제에서 Backtrack을 고르면 틀린다. PostgreSQL은 Backtrack을 지원하지 않으며 PITR이 답이다. "Aurora MySQL"이라는 명시가 있을 때만 Backtrack이 선택지가 된다.
+
+```check
+q: Aurora PostgreSQL에서 실수로 데이터를 지웠다. 복구 방법은?
+- Backtrack
++ PITR
+- Fast Clone
+why: Backtrack은 Aurora MySQL만 지원하고 PostgreSQL은 PITR입니다.
+```
+
+<!-- more -->
 ```
 PITR:      ────────────────────────────────►
                                            새 클러스터 생성 (몇십 분)
@@ -125,12 +181,9 @@ PITR:      ───────────────────────
 Backtrack: ◄────────────────────────────────
            현재 클러스터를 과거로 되돌림 (몇 분)
 ```
+<!-- /more -->
 
-**Fast Database Cloning**: Copy-on-Write(COW) 방식으로 Aurora 클러스터를 즉시 복제한다. 처음에는 원본 스토리지를 공유하고, 변경이 생길 때만 새 페이지를 만든다. 결과적으로 수 TB 데이터베이스를 수 분 만에 클론할 수 있다. 개발/테스트 환경, 스테이징, 대규모 마이그레이션 전 검증에 활용된다.
-
-> ⚠️ **함정**: 시험에서 "Aurora PostgreSQL 클러스터에서 실수로 데이터를 삭제했다. 빠르게 원상복구하는 방법은?"이라는 문제에서 Backtrack을 고르면 틀린다. PostgreSQL은 Backtrack을 지원하지 않으며 PITR이 답이다. "Aurora MySQL"이라는 명시가 있을 때만 Backtrack이 선택지가 된다.
-
-## Aurora vs RDS — 언제 Aurora를 선택하는가
+## 7. Aurora와 RDS 고르기
 
 Aurora는 RDS MySQL/PostgreSQL보다 약 20% 비싸다. 이 추가 비용이 정당화되는 시나리오가 있고, 그렇지 않은 시나리오가 있다.
 
@@ -159,9 +212,19 @@ Aurora는 RDS MySQL/PostgreSQL보다 약 20% 비싸다. 이 추가 비용이 정
 | Fast Clone | 없음 | 있음 (COW) |
 | 비용 | 기준 | 약 20% 높음 |
 
-**사례(일반 시나리오)**: 글로벌 스트리밍 같은 서비스에서 사용자 프로필·구독 정보처럼 읽기가 많은 데이터를 여러 리전에 복제해 두면, Aurora Global Database의 Secondary 리전에서 읽기를 분산해 지연을 줄이고 리전 장애에 대비할 수 있다.
+```check
+q: Oracle 엔진이 필요하다. 선택은?
+- Aurora
++ RDS Oracle
+- DynamoDB
+why: Aurora는 MySQL과 PostgreSQL 호환만 지원합니다.
+```
 
-## CLI로 Aurora 클러스터 실제로 설정하기
+<!-- more -->
+**사례(일반 시나리오)**: 글로벌 스트리밍 같은 서비스에서 사용자 프로필·구독 정보처럼 읽기가 많은 데이터를 여러 리전에 복제해 두면, Aurora Global Database의 Secondary 리전에서 읽기를 분산해 지연을 줄이고 리전 장애에 대비할 수 있다.
+<!-- /more -->
+
+## 8. 명령어로 확인
 
 ```bash
 # Aurora MySQL 클러스터 생성
@@ -225,8 +288,6 @@ Aurora는 관계형 DB의 외관을 유지하면서 내부 스토리지 아키�
 시험 관점에서: "많은 수의 Read Replica", "빠른 페일오버(보통 60초 미만)", "리전 간 < 1초 복제", "변동 트래픽 자동 스케일링"이 보이면 Aurora 계열이 정답이다. "Backtrack"은 Aurora MySQL만, "PostgreSQL은 PITR"만이 가능하다는 점에 유의한다.
 
 다음 날은 스키마가 없는 세계, DynamoDB를 다룬다. 파티션 키가 왜 그렇게 중요한지, Hot Partition이 어떻게 시스템을 죽이는지, 그리고 1 RCU = 4KB가 무엇을 의미하는지를 볼 것이다.
-
----
 
 ## 📝 연습 문제
 

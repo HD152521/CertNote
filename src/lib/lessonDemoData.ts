@@ -447,6 +447,120 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [1, 4], text: '비용은 수명 주기와 클래스 선택으로 통제합니다' },
     ],
   },
+  'multi-az-failover': {
+    nodes: [
+      { name: '애플리케이션', sub: '엔드포인트 이름 사용' },
+      { name: 'CNAME', sub: 'RDS 엔드포인트' },
+      { name: 'Primary', sub: 'AZ-a, 읽기와 쓰기' },
+      { name: 'Standby', sub: 'AZ-b, 복제만 받음' },
+    ],
+    steps: [
+      { active: [0, 1, 2], text: '평소에는 CNAME이 Primary를 가리키고 모든 읽기와 쓰기를 Primary가 처리합니다' },
+      { active: [2, 3], text: 'Primary는 Standby의 수신 확인을 받아야 커밋합니다. 동기 복제라 RPO가 사실상 0입니다' },
+      { active: [2], text: 'Primary에 장애가 나면 RDS가 감지합니다' },
+      { active: [3, 1], text: 'Standby가 새 Primary로 승격되고 CNAME이 그쪽을 가리킵니다. 보통 60~120초입니다' },
+      { active: [0, 1, 3], text: 'IP를 하드코딩했다면 죽은 서버로 계속 연결합니다. 엔드포인트 이름을 써야 자동 전환됩니다' },
+    ],
+  },
+  'rds-proxy': {
+    nodes: [
+      { name: 'Lambda 수천 개', sub: '동시 실행' },
+      { name: 'RDS Proxy', sub: '연결 풀링' },
+      { name: 'Primary DB', sub: 'max_connections 한계' },
+      { name: 'Secrets Manager', sub: 'DB 자격 증명' },
+    ],
+    steps: [
+      { active: [0, 2], text: '프록시가 없으면 Lambda마다 DB 연결을 열어 Too many connections로 DB가 무너집니다' },
+      { active: [0, 1], text: 'Lambda는 프록시에만 연결합니다' },
+      { active: [1, 2], text: '프록시는 DB에 소수의 연결만 유지하고 쿼리가 끝나면 연결을 돌려받습니다' },
+      { active: [1, 3], text: '자격 증명은 Secrets Manager에서 관리해 Lambda 환경 변수에 비밀번호가 필요 없습니다' },
+      { active: [1, 2], text: '페일오버 때 프록시가 새 Primary로 연결을 옮겨 중단 시간을 줄입니다' },
+    ],
+  },
+  'aurora-quorum': {
+    nodes: [
+      { name: 'Writer', sub: 'Redo Log만 전송' },
+      { name: 'AZ-a', sub: '복사본 2개' },
+      { name: 'AZ-b', sub: '복사본 2개' },
+      { name: 'AZ-c', sub: '복사본 2개' },
+    ],
+    steps: [
+      { active: [0, 1, 2, 3], text: 'Writer는 3개 AZ의 공유 스토리지에 쓰고 총 6개의 복사본이 유지됩니다' },
+      { active: [1, 2, 3], text: '쓰기는 6개 중 4개가 응답하면 커밋됩니다 (4/6 Quorum)' },
+      { active: [2, 3], text: 'AZ-a 전체가 사라져도 나머지 4개가 응답하므로 쓰기가 계속됩니다' },
+      { active: [2, 3], text: '읽기는 6개 중 3개면 충분해서 AZ 하나를 잃어도 읽을 수 있습니다' },
+      { active: [0], text: '스토리지가 그대로라 새 인스턴스를 붙이면 바로 시작합니다. 그래서 페일오버가 빠릅니다' },
+    ],
+  },
+  'aurora-global': {
+    nodes: [
+      { name: 'Primary 리전', sub: 'Writer' },
+      { name: '스토리지 복제', sub: '엔진이 아니라 스토리지 계층' },
+      { name: 'Secondary 리전', sub: '읽기 전용, 최대 10개' },
+    ],
+    steps: [
+      { active: [0, 1], text: '복제는 스토리지 계층에서 일어나 DB 인스턴스 CPU를 쓰지 않습니다' },
+      { active: [1, 2], text: '복제 지연은 보통 1초 미만이라 Secondary에서 최신에 가까운 읽기를 합니다' },
+      { active: [0, 2], text: 'Switchover는 계획된 전환이라 완전히 동기화한 뒤 바꿔 데이터 손실이 없습니다' },
+      { active: [2], text: 'Failover는 장애 때 Secondary를 승격하며 복제 지연만큼 잃을 수 있고 RTO는 수 분입니다' },
+    ],
+  },
+  'ddb-streams': {
+    nodes: [
+      { name: '주문 테이블', sub: 'INSERT, MODIFY, REMOVE' },
+      { name: 'DynamoDB Streams', sub: '24시간 보존, 키별 순서 보장' },
+      { name: 'Lambda', sub: '이벤트 소스 매핑' },
+      { name: '소비처', sub: 'OpenSearch, SNS, 집계, S3' },
+    ],
+    steps: [
+      { active: [0], text: '테이블의 모든 변경이 일어납니다' },
+      { active: [0, 1], text: 'Streams가 변경을 시간순으로 캡처합니다. 같은 파티션 키는 같은 샤드에 순서대로 들어갑니다' },
+      { active: [1, 2], text: 'Lambda가 샤드를 폴링해 배치로 처리합니다' },
+      { active: [2, 3], text: '검색 색인, 알림, 집계 테이블, 데이터 레이크로 이어집니다' },
+    ],
+  },
+  'ddb-global': {
+    nodes: [
+      { name: '서울 리전', sub: '읽기와 쓰기' },
+      { name: 'Streams 기반 복제', sub: '보통 1초 이내' },
+      { name: '버지니아 리전', sub: '읽기와 쓰기' },
+    ],
+    steps: [
+      { active: [0, 1], text: '한 리전에서 쓰면 Streams를 통해 다른 리전으로 복제됩니다' },
+      { active: [1, 2], text: '모든 리전이 쓰기를 받는 Active-Active입니다. Aurora Global은 Primary만 씁니다' },
+      { active: [0, 2], text: '같은 항목을 동시에 다르게 쓰면 타임스탬프가 최신인 쓰기가 이깁니다 (LWW)' },
+      { active: [2], text: '장애 시 다른 리전이 이미 서비스 중이라 RTO가 거의 0입니다' },
+    ],
+  },
+  'redis-slots': {
+    nodes: [
+      { name: '키', sub: 'user:1' },
+      { name: 'CRC16 해시', sub: '16384로 나눈 나머지' },
+      { name: '슬롯', sub: '0 ~ 16383' },
+      { name: '샤드', sub: 'Primary와 Replica' },
+    ],
+    steps: [
+      { active: [0, 1], text: '키를 CRC16으로 해시합니다' },
+      { active: [1, 2], text: '16384로 나눈 나머지가 슬롯 번호가 됩니다' },
+      { active: [2, 3], text: '슬롯 범위가 샤드마다 나뉘어 배정됩니다. 3샤드면 약 5461개씩입니다' },
+      { active: [3], text: '각 샤드는 서로 다른 AZ에 Primary와 Replica를 둡니다' },
+      { active: [0, 3], text: '해시 태그 {user}를 쓰면 여러 키를 같은 슬롯에 두어 MGET과 트랜잭션이 가능합니다' },
+    ],
+  },
+  'memorydb-flow': {
+    nodes: [
+      { name: '쓰기', sub: 'Redis API' },
+      { name: 'Multi-AZ 트랜잭션 로그', sub: '동기로 영속화' },
+      { name: '메모리', sub: '로그 다음에 적용' },
+      { name: 'ElastiCache Redis', sub: '비동기 복제' },
+    ],
+    steps: [
+      { active: [3], text: 'ElastiCache Redis는 DB 앞의 캐시입니다. 복제가 비동기라 장애 시 최근 쓰기를 잃을 수 있습니다' },
+      { active: [0, 1], text: 'MemoryDB는 쓰기를 먼저 여러 AZ의 트랜잭션 로그에 동기로 남깁니다' },
+      { active: [1, 2], text: '그다음 메모리에 적용하므로 장애가 나도 로그를 재실행해 복구합니다' },
+      { active: [1], text: '그래서 MemoryDB 자체가 원본 데이터베이스입니다. 비용은 약 2~3배입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1050,6 +1164,107 @@ export const PICKS: Record<string, PickData> = {
       { label: '파일 서버를 S3로 일괄 이전', on: [0], note: '이전(migration)이 핵심이면 DataSync입니다.' },
       { label: '온프레미스 앱이 계속 로컬처럼 사용', on: [1], note: '영구 하이브리드 운영이 핵심입니다.' },
       { label: '대역폭이 좁고 페타바이트급', on: [2], note: '1Gbps로 1PB는 약 93일이 걸립니다. 물리 장치로 옮깁니다.' },
+    ],
+  },
+  'rr-vs-maz': {
+    boxes: [
+      { name: 'Multi-AZ', sub: '동기, 자동 페일오버' },
+      { name: 'Read Replica', sub: '비동기, 수동 승격' },
+      { name: 'Multi-AZ Cluster', sub: 'Readable Standby 2개' },
+    ],
+    options: [
+      { label: 'AZ 장애에도 자동으로 살아남기', on: [0], note: 'Standby가 자동 승격되며 60~120초가 걸립니다.' },
+      { label: '읽기 트래픽을 나누고 싶다', on: [1, 2], note: '일반 Multi-AZ의 Standby는 읽기를 받지 않습니다. Replica나 Multi-AZ Cluster를 씁니다.' },
+      { label: '다른 리전으로 DR', on: [1], note: 'Cross-Region Read Replica를 수동으로 Promote합니다. RPO는 0이 아닙니다.' },
+      { label: 'RPO를 0에 가깝게', on: [0], note: 'Standby 확인 없이는 커밋하지 않기 때문입니다.' },
+      { label: '읽기도 받고 페일오버도 빠르게', on: [2], note: '1 Writer와 2 Readable Standby이며 페일오버가 35초 이내로 줄어듭니다.' },
+    ],
+  },
+  'aurora-endpoint': {
+    boxes: [
+      { name: 'Cluster Endpoint', sub: '현재 Writer' },
+      { name: 'Reader Endpoint', sub: '모든 Reader에 분산' },
+      { name: 'Custom Endpoint', sub: '지정한 Reader 집합' },
+      { name: 'Instance Endpoint', sub: '특정 인스턴스' },
+    ],
+    options: [
+      { label: '쓰기와 트랜잭션', on: [0], note: '페일오버가 나면 자동으로 새 Writer를 가리킵니다.' },
+      { label: '읽기를 고르게 분산', on: [1], note: '연결을 맺을 때 Round-Robin으로 고릅니다. 이미 열린 연결은 그대로입니다.' },
+      { label: '분석 쿼리는 큰 Reader에만', on: [2], note: '특정 Reader 묶음을 지정해 워크로드를 분리합니다.' },
+      { label: '디버깅으로 한 인스턴스만', on: [3], note: '일반 운영에서는 권장하지 않습니다.' },
+    ],
+  },
+  'ddb-partition': {
+    boxes: [
+      { name: 'userId, orderId', sub: '값이 다양' },
+      { name: '날짜', sub: '오늘 값에 쓰기 집중' },
+      { name: 'status, boolean', sub: '값이 몇 개뿐' },
+      { name: 'Write Sharding', sub: '키#1 ~ 키#N' },
+    ],
+    options: [
+      { label: '카디널리티가 높고 고르게 분포', on: [0], note: '해시로 파티션에 고르게 퍼져 좋은 키입니다.' },
+      { label: '파티션 키를 현재 날짜로 둔다', on: [1], note: '오늘 파티션에 쓰기가 몰려 파티션당 1000 WCU에서 스로틀링됩니다.' },
+      { label: '값이 둘뿐인 status', on: [2], note: '두 파티션에만 몰립니다.' },
+      { label: '인기 상품 하나에 쓰기가 몰린다', on: [3], note: '랜덤 접미사로 N개에 분산하되 읽을 때 N개를 모아야 합니다.' },
+    ],
+  },
+  'lsi-gsi-pick': {
+    boxes: [
+      { name: 'LSI', sub: '같은 파티션 키, 다른 정렬 키' },
+      { name: 'GSI', sub: '완전히 다른 키' },
+    ],
+    options: [
+      { label: '강한 일관성 읽기가 필요', on: [0], note: 'GSI에서 ConsistentRead를 요청하면 오류가 납니다.' },
+      { label: '테이블을 만든 뒤에 추가', on: [1], note: 'LSI는 테이블 생성 시에만 만들 수 있습니다.' },
+      { label: '다른 속성으로 조회 (예: status)', on: [1], note: '새 파티션 키와 정렬 키로 정의합니다. 결과적 일관성만 됩니다.' },
+      { label: '별도 용량과 비용', on: [1], note: 'GSI는 자체 WCU와 RCU를 가집니다. 최대 20개입니다.' },
+      { label: '파티션당 10GB를 테이블과 공유', on: [0], note: '최대 5개입니다.' },
+    ],
+  },
+  'cache-pick': {
+    boxes: [
+      { name: 'Cache-Aside', sub: '미스일 때 채움' },
+      { name: 'Write-Through', sub: '쓸 때 캐시와 DB 함께' },
+      { name: 'Write-Behind', sub: '캐시에 먼저, DB는 나중' },
+      { name: 'TTL', sub: '만료 시간' },
+    ],
+    options: [
+      { label: '읽힌 데이터만 캐시에 두고 싶다', on: [0], note: '캐시 장애 시 DB로 폴백합니다. 처음 요청은 항상 미스입니다.' },
+      { label: '캐시를 항상 최신으로 유지', on: [1], note: '쓰기가 느려지고 읽히지 않는 데이터도 채워집니다.' },
+      { label: '쓰기 성능이 최우선', on: [2], note: '캐시 장애 때 DB에 반영되지 않은 데이터를 잃을 수 있습니다.' },
+      { label: '오래된 데이터를 시간으로 제한', on: [3], note: '짧으면 효율이 낮고 길면 Stale Data가 오래갑니다.' },
+    ],
+  },
+  'cache-engine-pick': {
+    boxes: [
+      { name: 'ElastiCache Redis', sub: '범용, 풍부한 구조' },
+      { name: 'Memcached', sub: '단순, 멀티스레드' },
+      { name: 'MemoryDB', sub: '내구성 있는 원본 DB' },
+      { name: 'DAX', sub: 'DynamoDB 전용' },
+    ],
+    options: [
+      { label: '세션, 리더보드, 일반 캐시', on: [0], note: '시험에서 Redis와 Memcached 중 대부분은 Redis가 정답입니다.' },
+      { label: '영속성과 복제가 필요 없고 멀티스레드 효율이 중요', on: [1], note: '이런 키워드가 명시될 때만 Memcached입니다.' },
+      { label: '캐시가 아니라 Redis를 주 DB로, 손실 불가', on: [2], note: '트랜잭션 로그로 내구성을 보장합니다.' },
+      { label: 'DynamoDB 읽기를 코드 변경 없이 가속', on: [3], note: 'SDK만 바꾸면 되지만 강한 일관성 읽기는 지원하지 않습니다.' },
+    ],
+  },
+  'db-pick': {
+    boxes: [
+      { name: 'RDS Multi-AZ', sub: '동기, 자동 페일오버' },
+      { name: 'Read Replica', sub: '비동기, 읽기 분산' },
+      { name: 'Aurora', sub: '공유 스토리지, Replica 15개' },
+      { name: 'DynamoDB', sub: 'Key-Value, 파티션 키' },
+      { name: 'DAX', sub: 'DynamoDB 전용 캐시' },
+      { name: 'MemoryDB', sub: '내구성 있는 Redis' },
+    ],
+    options: [
+      { label: '가용성, 장애 자동 복구, 다운타임 최소', on: [0], note: 'HA가 목적이면 Multi-AZ입니다.' },
+      { label: '읽기 부하, 지역별 읽기', on: [1], note: '읽기 확장이 목적이면 Read Replica입니다.' },
+      { label: '빠른 페일오버, Replica 15개, 리전 간 1초 미만', on: [2], note: '변동 트래픽에는 Serverless v2도 맞습니다.' },
+      { label: '모든 리전에서 쓰기, NoSQL', on: [3], note: 'Global Tables가 Active-Active를 제공합니다.' },
+      { label: 'DynamoDB 읽기를 코드 변경 없이 마이크로초로', on: [4], note: 'SDK만 바꿉니다.' },
+      { label: '데이터 손실 불가인 Redis 메인 DB', on: [5], note: '캐시 용도로 손실을 감내할 수 있으면 ElastiCache Redis입니다.' },
     ],
   },
 };

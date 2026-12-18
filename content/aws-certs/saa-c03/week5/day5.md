@@ -1,16 +1,11 @@
+<!-- layout: steps -->
 # Day 5 - Week 5 복습: 데이터베이스 선택의 기술
 
-5주차에서 다룬 데이터베이스 서비스들은 각각 다른 문제를 풀기 위해 만들어졌다. RDS는 전통적 관계형 DB를 관리 부담 없이, Aurora는 관계형 DB의 한계를 스토리지 재설계로, DynamoDB는 스키마 없이 수억 개의 항목을 밀리초로, ElastiCache는 메모리 속도로 반복 읽기를. 이 서비스들이 시험에서 어떻게 출제되는지 확실히 정리하는 날이다.
+5주차를 데이터베이스 선택 기준으로 묶는다. 시나리오 키워드로 서비스를 고르는 연습이다.
 
-시험 문제는 대부분 "이 시나리오에서 무엇을 선택하겠는가"의 형태로 나온다. 여러 선택지 중 하나가 기술적으로 가능해 보이지만 나머지보다 더 나은 이유를 찾는 것이 핵심이다. 그 "더 나은 이유"를 찾으려면 각 서비스의 설계 목적과 제약을 내부에서 이해해야 한다. 기술을 외우는 것이 아니라 왜 그렇게 설계됐는지를 이해해야 하는 이유가 여기에 있다.
-
-## 한 주 핵심 정리
-
-### RDS — 관리형 관계형 DB의 두 축
+## 1. RDS 복습
 
 RDS의 시험 핵심은 Multi-AZ와 Read Replica의 차이다. 이 두 기능은 완전히 다른 목적으로 만들어졌는데도 자주 혼동된다. Multi-AZ는 **동기 복제**로 Standby를 유지하며, 장애 시 자동으로 Standby를 Primary로 승격하는 **HA(고가용성)** 도구다. Read Replica는 **비동기 복제**로 읽기 전용 복사본을 만들어 **읽기 트래픽을 분산**하는 도구다.
-
-![Multi-AZ는 장애 조치를 위한 동기 복제 Standby이고 Read Replica는 읽기 확장을 위한 비동기 복제다](/diagrams/saa-c03-w5-readreplica-vs-multiaz.svg)
 
 두 기능이 다른 목적이라는 증거: Standby는 평상시 트래픽을 처리하지 않는다. Primary 장애 시 자동 페일오버(60-120초)를 위해서만 존재한다. Read Replica는 별도 엔드포인트로 읽기 트래픽을 받는다. 페일오버는 수동 Promote가 필요하고 수 분~수십 분이 걸린다.
 
@@ -22,9 +17,23 @@ RDS Proxy는 두 문제를 각각 다른 방식으로 해결한다. Lambda처럼
 | Read Replica | 읽기 확장 | 비동기 (Async) | 수동 Promote | 가능 (별도 엔드포인트) | Replica당 추가 |
 | RDS Proxy | 연결 풀링 | N/A | 페일오버 가속 | N/A | 인스턴스 비용의 일부 |
 
-**RDS Multi-AZ 동기 복제가 1-2ms 지연에도 동작하는 이유** — RDS Multi-AZ의 동기 복제가 AZ 간 1-2ms 지연에도 불구하고 잘 동작하는 이유는 데이터베이스 트랜잭션의 commit 패턴에 있다. OLTP 시스템에서 대부분의 트랜잭션은 ms 단위로 완료된다. 1-2ms의 AZ 간 RTT가 추가되더라도 전체 트랜잭션 완료 시간은 수 ms 수준이므로 사용자 체감 지연이 크지 않다. 반면 리전 간 RTT(예: 서울~도쿄 약 35ms)는 OLTP 트랜잭션에 심각한 영향을 준다. 이것이 "리전 간 동기 복제는 불가능하다"는 설계 결정의 근거이고, Aurora Global Database가 스토리지 레이어에서 비동기 복제를 선택한 이유다.
+```check
+q: 읽기 부하를 나누고 싶다. 알맞은 것은?
+- Multi-AZ Standby
++ Read Replica
+- RDS Proxy
+why: Read Replica는 비동기 복제로 읽기를 받고, 일반 Multi-AZ Standby는 읽기를 받지 않습니다.
+```
 
-### Aurora — 공유 스토리지가 만드는 차이
+<!-- more -->
+5주차에서 다룬 데이터베이스 서비스들은 각각 다른 문제를 풀기 위해 만들어졌다. RDS는 전통적 관계형 DB를 관리 부담 없이, Aurora는 관계형 DB의 한계를 스토리지 재설계로, DynamoDB는 스키마 없이 수억 개의 항목을 밀리초로, ElastiCache는 메모리 속도로 반복 읽기를. 이 서비스들이 시험에서 어떻게 출제되는지 확실히 정리하는 날이다.
+
+시험 문제는 대부분 "이 시나리오에서 무엇을 선택하겠는가"의 형태로 나온다. 여러 선택지 중 하나가 기술적으로 가능해 보이지만 나머지보다 더 나은 이유를 찾는 것이 핵심이다. 그 "더 나은 이유"를 찾으려면 각 서비스의 설계 목적과 제약을 내부에서 이해해야 한다. 기술을 외우는 것이 아니라 왜 그렇게 설계됐는지를 이해해야 하는 이유가 여기에 있다.
+
+**RDS Multi-AZ 동기 복제가 1-2ms 지연에도 동작하는 이유** — RDS Multi-AZ의 동기 복제가 AZ 간 1-2ms 지연에도 불구하고 잘 동작하는 이유는 데이터베이스 트랜잭션의 commit 패턴에 있다. OLTP 시스템에서 대부분의 트랜잭션은 ms 단위로 완료된다. 1-2ms의 AZ 간 RTT가 추가되더라도 전체 트랜잭션 완료 시간은 수 ms 수준이므로 사용자 체감 지연이 크지 않다. 반면 리전 간 RTT(예: 서울~도쿄 약 35ms)는 OLTP 트랜잭션에 심각한 영향을 준다. 이것이 "리전 간 동기 복제는 불가능하다"는 설계 결정의 근거이고, Aurora Global Database가 스토리지 레이어에서 비동기 복제를 선택한 이유다.
+<!-- /more -->
+
+## 2. Aurora 복습
 
 Aurora의 차별점은 공유 분산 스토리지다. 6 카피, 3 AZ, 4/6 Quorum 쓰기. 이 구조가 만드는 실질적 차이:
 
@@ -34,21 +43,7 @@ Aurora의 차별점은 공유 분산 스토리지다. 6 카피, 3 AZ, 4/6 Quorum
 
 Aurora Global Database는 스토리지 레이어에서 리전 간 복제를 해서 < 1초 지연을 달성한다. RDS Cross-Region Read Replica는 DB 엔진 레이어(binlog/WAL)에서 복제하므로 지연이 더 길다.
 
-```
-[Aurora 공유 스토리지 구조]
-Writer EC2 (AZ-a)    Reader EC2 (AZ-b)    Reader EC2 (AZ-c)
-     │                     │                     │
-     └─────────────────────┴─────────────────────┘
-                           │
-                    공유 분산 스토리지
-               (6 copies / 3 AZ / 자동 복구)
-                AZ-a: Copy 1, Copy 2
-                AZ-b: Copy 3, Copy 4
-                AZ-c: Copy 5, Copy 6
-              4/6 Quorum 쓰기 / 3/6 Quorum 읽기
-```
-
-### DynamoDB — 파티션 설계가 성능의 전부
+## 3. DynamoDB 복습
 
 DynamoDB에서 가장 중요한 단일 개념은 파티션 키 설계다. Hot Partition이 발생하면 Adaptive Capacity로 완화할 수 있지만 근본적으로는 파티션 키를 재설계해야 한다.
 
@@ -66,9 +61,19 @@ DynamoDB에서 가장 중요한 단일 개념은 파티션 키 설계다. Hot Pa
 | Provisioned+AS | 안정적 트래픽 시. 비용 최적화 |
 | PITR | 35일 이내 초 단위 복구. 새 테이블로만 복구 |
 
-**CAP 정리로 보는 5주차 서비스 선택** — 데이터베이스 선택은 CAP 정리(Brewer, 2000)의 실제 적용이다. RDS Multi-AZ는 같은 리전 내에서 CP(Consistency + Partition Tolerance)를 선택한다. DynamoDB 결과적 일관성은 AP(Availability + Partition Tolerance)를 선택한다. Aurora Global Database의 Primary 리전은 CP, Secondary 리전은 eventual consistency로 AP에 가깝다. MemoryDB for Redis는 내구성 보장(Multi-AZ WAL)으로 C를 강하게 보장한다. 비즈니스 요구에 따라 어떤 트레이드오프를 선택할지가 아키텍처 결정의 핵심이다. "항상 CA"를 만족하는 분산 시스템은 CAP 정리에 의해 불가능하다.
+```check
+q: DynamoDB 성능 문제의 가장 근본적인 해결책은?
+- Adaptive Capacity에 맡긴다
++ 파티션 키를 균등하게 다시 설계한다
+- 인스턴스를 키운다
+why: Adaptive Capacity는 완화일 뿐이고 키 재설계가 근본 해결입니다.
+```
 
-### 캐시 선택 — 4가지 도구의 포지셔닝
+<!-- more -->
+**CAP 정리로 보는 5주차 서비스 선택** — 데이터베이스 선택은 CAP 정리(Brewer, 2000)의 실제 적용이다. RDS Multi-AZ는 같은 리전 내에서 CP(Consistency + Partition Tolerance)를 선택한다. DynamoDB 결과적 일관성은 AP(Availability + Partition Tolerance)를 선택한다. Aurora Global Database의 Primary 리전은 CP, Secondary 리전은 eventual consistency로 AP에 가깝다. MemoryDB for Redis는 내구성 보장(Multi-AZ WAL)으로 C를 강하게 보장한다. 비즈니스 요구에 따라 어떤 트레이드오프를 선택할지가 아키텍처 결정의 핵심이다. "항상 CA"를 만족하는 분산 시스템은 CAP 정리에 의해 불가능하다.
+<!-- /more -->
+
+## 4. 캐시 4가지
 
 ElastiCache Redis, Memcached, DAX, MemoryDB가 각각 다른 문제를 푼다.
 
@@ -79,7 +84,7 @@ ElastiCache Redis, Memcached, DAX, MemoryDB가 각각 다른 문제를 푼다.
 | DAX | DynamoDB 읽기 마이크로초 가속 | DynamoDB 전용, SDK만 변경 |
 | MemoryDB for Redis | 손실 없는 영속성 + Redis API | 내구성, 메인 DB로 Redis |
 
-## 헷갈리기 쉬운 비교 — 완전 정리
+## 5. 헷갈리는 쌍 정리
 
 시험에서 혼동되기 쉬운 쌍들을 한번에 정리한다.
 
@@ -112,46 +117,17 @@ ElastiCache Redis, Memcached, DAX, MemoryDB가 각각 다른 문제를 푼다.
 - 모든 리전에서 쓰기 필요(액티브-액티브), NoSQL → DynamoDB Global Tables
 - 관계형 + 쓰기는 Primary 리전만, 읽기 분산 → Aurora Global DB
 
-**Capital One 보안 사고와 클라우드 보안 교훈** — 2019년 Capital One 데이터 유출 사건(1억 600만 명 개인정보 노출)은 데이터베이스 설계보다 WAF 설정 오류(SSRF), 과도한 IAM 역할 권한, EC2 메타데이터 서비스(IMDSv1) 문제였고, 유출된 데이터는 S3에 있었다. 이 사건은 암호화, KMS 키 관리, 프라이빗 서브넷 배치, 최소 권한 원칙이 얼마나 중요한지를 상기시킨다. SAA-C03 시험에서도 "DB는 프라이빗 서브넷에, 암호화 활성화, 최소 권한 IAM"이 항상 올바른 보안 답안이다.
+```demo
+db-pick
+```
 
-## 통합 아키텍처 — 실제로는 이렇게 쓴다
+<!-- more -->
+**Capital One 보안 사고와 클라우드 보안 교훈** — 2019년 Capital One 데이터 유출 사건(1억 600만 명 개인정보 노출)은 데이터베이스 설계보다 WAF 설정 오류(SSRF), 과도한 IAM 역할 권한, EC2 메타데이터 서비스(IMDSv1) 문제였고, 유출된 데이터는 S3에 있었다. 이 사건은 암호화, KMS 키 관리, 프라이빗 서브넷 배치, 최소 권한 원칙이 얼마나 중요한지를 상기시킨다. SAA-C03 시험에서도 "DB는 프라이빗 서브넷에, 암호화 활성화, 최소 권한 IAM"이 항상 올바른 보안 답안이다.
+<!-- /more -->
+
+## 6. 통합 아키텍처
 
 현실에서는 이 서비스들이 단독으로 쓰이지 않고 레이어를 이루어 함께 작동한다.
-
-```
-[ 이커머스 플랫폼의 다층 데이터 아키텍처 ]
-
-Mobile/Web
-     │
-     ▼
-CloudFront (엣지 캐시 — 정적 콘텐츠, API 응답 일부)
-     │
-     ▼
-API Gateway (HTTP API) → Lambda
-                              │
-     ┌────────────────────────┤
-     │                        │
-     ▼                        ▼
-DAX → DynamoDB          ElastiCache Redis
-(주문/재고 이벤트)       (세션/실시간 재고)
-     │                        │
-     │ Streams                │ Cache-Aside
-     ▼                        │
-Lambda → OpenSearch      RDS Proxy
-(검색 인덱싱)                 │
-                             ▼
-                      Aurora Multi-AZ
-                      (사용자/상품 관계형 데이터)
-                             │ Global DB (<1s 복제)
-                             ▼
-                      Aurora Secondary (us-east-1)
-                      (해외 사용자 읽기 분산)
-
-[ 분석 파이프라인 ]
-Aurora → DMS → Redshift (야간 OLAP 분석)
-DDB → S3 Export → Athena (서버리스 쿼리)
-CloudWatch Logs → Firehose → OpenSearch (실시간 로그 분석)
-```
 
 이 아키텍처에서 각 서비스의 역할:
 - **CloudFront**: 정적 콘텐츠, API 응답 일부 캐시
@@ -164,7 +140,7 @@ CloudWatch Logs → Firehose → OpenSearch (실시간 로그 분석)
 
 > 🔍 **데이터 액세스 패턴 분석이 먼저다** — 아키텍처를 설계하기 전에 반드시 답해야 할 질문들: (1) 읽기와 쓰기의 비율은? (2) 트래픽 패턴이 예측 가능한가? (3) 응답 지연 요구사항은? (4) 데이터 모델이 관계형인가 Key-Value인가? (5) 글로벌 사용자가 있는가? (6) 데이터 손실 허용 수준(RPO)은? (7) 다운타임 허용 수준(RTO)은? 이 7가지 질문에 답하면 서비스 선택이 거의 자동으로 결정된다. SAA-C03 시험 문제도 이 7가지 차원 중 하나 이상을 강조해서 정답을 유도한다.
 
-## 비용 최적화 관점의 선택
+## 7. 비용 최적화
 
 SAA-C03는 비용 최적화 Pillar(20%)도 다룬다. 데이터베이스 선택에서 비용 관점:
 
@@ -180,7 +156,15 @@ SAA-C03는 비용 최적화 Pillar(20%)도 다룬다. 데이터베이스 선택�
 
 > ⚠️ **인스턴스 업사이징이 마지막 수단인 이유** — "더 큰 인스턴스로 업그레이드"가 항상 옳지 않다. 읽기 부하는 Read Replica가, 연결 수 문제는 RDS Proxy가, 반복 읽기는 ElastiCache가, DynamoDB 읽기는 DAX가 더 비용 효율적으로 해결한다. 인스턴스 업사이징은 마지막 수단이다. 시험에서 "인스턴스 크기를 늘린다"는 선택지가 나오면, 그보다 더 정확한 솔루션(Proxy, Read Replica, Cache)이 있는지 먼저 확인한다.
 
-## DR 관점의 서비스 비교
+```check
+q: 읽기 부하가 늘었다. "더 큰 인스턴스"보다 먼저 볼 것은?
+- 업사이징
++ Read Replica나 캐시
+- 스냅샷
+why: 업사이징은 마지막 수단이고 Replica, Proxy, 캐시가 더 정확합니다.
+```
+
+## 8. DR 관점 비교
 
 재해 복구(DR)에서 5주차 서비스들이 어떻게 역할을 하는지 정리한다.
 
@@ -193,8 +177,6 @@ SAA-C03는 비용 최적화 Pillar(20%)도 다룬다. 데이터베이스 선택�
 | DynamoDB Global Tables | ~1초 | ~0 (다른 리전 이미 서빙) | 엔드포인트 전환 |
 | ElastiCache Redis Multi-AZ | 수 초 (비동기) | 수 초 (자동 Failover) | Read Replica 승격 |
 | MemoryDB for Redis | ~0 (WAL 동기) | 수 초 | 자동 복구 |
-
----
 
 ## 📝 시나리오 연습 문제
 
