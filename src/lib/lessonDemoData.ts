@@ -561,6 +561,158 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [1], text: '그래서 MemoryDB 자체가 원본 데이터베이스입니다. 비용은 약 2~3배입니다' },
     ],
   },
+  'lambda-cold': {
+    nodes: [
+      { name: '요청', sub: '이벤트 도착' },
+      { name: 'MicroVM', sub: 'Firecracker 슬롯 할당' },
+      { name: '코드와 런타임', sub: '다운로드, 초기화' },
+      { name: '초기화 코드', sub: 'import, DB 연결' },
+      { name: '핸들러', sub: '실제 로직' },
+    ],
+    steps: [
+      { active: [0, 1], text: '콜드 스타트: 새 실행 환경이 필요해 MicroVM을 할당합니다' },
+      { active: [2], text: '코드 패키지를 내려받고 런타임을 초기화합니다. Java는 1~3초가 걸릴 수 있습니다' },
+      { active: [3], text: '핸들러 밖의 초기화 코드가 실행됩니다. 여기까지가 콜드 스타트 지연입니다' },
+      { active: [4], text: '그다음에야 핸들러가 호출됩니다' },
+      { active: [0, 4], text: '웜 스타트: 실행 환경을 재사용하면 준비 단계를 건너뛰고 바로 핸들러가 실행됩니다' },
+    ],
+  },
+  'apigw-path': {
+    nodes: [
+      { name: '클라이언트', sub: '웹, 모바일, 파트너' },
+      { name: 'API Gateway', sub: '인증, 스로틀링, 캐시' },
+      { name: 'Lambda', sub: '서버리스 백엔드' },
+      { name: 'VPC Link', sub: 'NLB나 ALB 너머' },
+      { name: 'AWS 서비스', sub: 'DynamoDB, SQS 직접 통합' },
+    ],
+    steps: [
+      { active: [0, 1], text: '요청이 단일 진입점인 API Gateway에 도착합니다' },
+      { active: [1], text: '인증, 스로틀링, 스테이지 선택, 캐시(REST 전용)를 백엔드 코드 밖에서 처리합니다' },
+      { active: [1, 2], text: '가장 흔한 경로는 Lambda 통합입니다' },
+      { active: [1, 3], text: 'VPC 안의 ECS나 EC2는 VPC Link로 인터넷을 거치지 않고 호출합니다' },
+      { active: [1, 4], text: 'REST API는 Lambda 없이 AWS 서비스를 직접 호출할 수도 있습니다' },
+    ],
+  },
+  'ws-flow': {
+    nodes: [
+      { name: '클라이언트', sub: '영구 연결' },
+      { name: 'API Gateway', sub: '$connect, $default, $disconnect' },
+      { name: 'Lambda', sub: '라우트 처리' },
+      { name: 'DynamoDB', sub: '연결 ID 저장' },
+    ],
+    steps: [
+      { active: [0, 1, 2, 3], text: '연결: $connect 라우트가 실행되고 연결 ID를 DynamoDB에 저장합니다' },
+      { active: [0, 1, 2], text: '메시지: 클라이언트가 보내면 $default나 커스텀 라우트가 실행됩니다' },
+      { active: [2, 3, 1, 0], text: '푸시: 저장해 둔 연결 ID로 POST /@connections/{id}를 호출해 서버가 먼저 보냅니다' },
+      { active: [0, 1, 2, 3], text: '해제: $disconnect 라우트에서 연결 ID를 지웁니다' },
+    ],
+  },
+  'vpc-link-flow': {
+    nodes: [
+      { name: '인터넷 클라이언트', sub: '공개 API' },
+      { name: 'API Gateway', sub: 'REST 또는 HTTP API' },
+      { name: 'VPC Link', sub: '프라이빗 연결' },
+      { name: 'NLB 또는 ALB', sub: 'VPC 안' },
+      { name: 'ECS 또는 EC2', sub: '프라이빗 서브넷' },
+    ],
+    steps: [
+      { active: [0, 1], text: '공개 API는 인터넷에서 API Gateway로 들어옵니다' },
+      { active: [1, 2], text: 'VPC Link가 AWS 프라이빗 네트워크로 VPC에 연결합니다' },
+      { active: [2, 3], text: 'REST는 NLB(2025-11부터 내부 ALB도), HTTP API는 ALB나 NLB에 연결합니다' },
+      { active: [3, 4], text: '비즈니스 로직은 프라이빗 서비스에서 실행되고 인증은 API Gateway가 맡습니다' },
+    ],
+  },
+  'sfn-flow': {
+    nodes: [
+      { name: 'Task', sub: '실제 작업 수행' },
+      { name: 'Retry', sub: '지수 백오프 재시도' },
+      { name: 'Catch', sub: '보상 경로로 라우팅' },
+      { name: 'Choice', sub: '조건 분기' },
+      { name: 'Parallel 또는 Map', sub: '동시 처리' },
+    ],
+    steps: [
+      { active: [0], text: 'Task 상태가 Lambda, ECS, DynamoDB 등 실제 작업을 합니다' },
+      { active: [0, 1], text: '일시적 오류는 Retry가 2초, 4초, 8초 간격으로 다시 시도합니다' },
+      { active: [1, 2], text: '모두 실패하면 Catch가 오류를 잡아 보상 트랜잭션(Saga)으로 넘깁니다' },
+      { active: [3], text: 'Choice가 값에 따라 다음 상태를 고릅니다' },
+      { active: [3, 4], text: 'Parallel은 브랜치를 동시에, Map은 배열 항목마다 같은 처리를 합니다' },
+    ],
+  },
+  'appsync-flow': {
+    nodes: [
+      { name: '클라이언트', sub: '쿼리, 뮤테이션, 구독' },
+      { name: 'AppSync', sub: '스키마와 Resolver' },
+      { name: 'DynamoDB', sub: 'Lambda 없이 직접' },
+      { name: 'Lambda', sub: '복잡한 로직' },
+      { name: 'OpenSearch, HTTP 등', sub: '다른 데이터 소스' },
+    ],
+    steps: [
+      { active: [0, 1], text: '클라이언트가 필요한 필드만 골라 한 번에 요청합니다' },
+      { active: [1, 2], text: 'Resolver가 DynamoDB를 직접 호출합니다' },
+      { active: [1, 3], text: '복잡한 비즈니스 로직은 Lambda Resolver가 맡습니다' },
+      { active: [1, 4], text: '한 쿼리에서 여러 데이터 소스를 합쳐 반환합니다' },
+      { active: [1, 0], text: '구독은 WebSocket으로 변경 사항을 클라이언트에 푸시합니다' },
+    ],
+  },
+  'ecr-pull': {
+    nodes: [
+      { name: '프라이빗 서브넷 태스크', sub: 'Fargate' },
+      { name: 'ecr.api 엔드포인트', sub: 'ECR API 호출' },
+      { name: 'ecr.dkr 엔드포인트', sub: '이미지 레이어 전송' },
+      { name: 'S3 Gateway 엔드포인트', sub: '레이어 실제 저장소' },
+    ],
+    steps: [
+      { active: [0, 1], text: '인증과 이미지 정보 조회는 ecr.api 엔드포인트로 갑니다' },
+      { active: [0, 2], text: '이미지 레이어 전송은 ecr.dkr 엔드포인트로 갑니다' },
+      { active: [0, 3], text: '레이어는 실제로 S3에 있어서 S3 Gateway 엔드포인트도 필요합니다' },
+      { active: [0, 1, 2, 3], text: '셋 중 하나라도 빠지면 프라이빗 서브넷에서 이미지 pull이 실패합니다' },
+    ],
+  },
+  'irsa-flow': {
+    nodes: [
+      { name: 'Pod', sub: 'Service Account 할당' },
+      { name: 'Webhook', sub: 'OIDC 토큰 자동 주입' },
+      { name: 'AWS SDK', sub: 'AssumeRoleWithWebIdentity' },
+      { name: 'STS', sub: '임시 자격증명 발급' },
+      { name: 'AWS 서비스', sub: '지정된 Role 권한' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'Pod에 Service Account를 할당하면 Webhook이 OIDC 토큰을 주입합니다' },
+      { active: [1, 2], text: 'SDK가 그 토큰으로 STS를 호출합니다' },
+      { active: [2, 3], text: 'STS가 신뢰 정책을 확인하고 임시 자격증명을 발급합니다' },
+      { active: [0, 4], text: '그 Pod만 지정한 IAM Role의 권한으로 서비스를 호출합니다' },
+    ],
+  },
+  'ops-spectrum': {
+    nodes: [
+      { name: 'EC2', sub: '서버와 OS까지 직접' },
+      { name: 'ECS/EKS + EC2', sub: '노드 관리' },
+      { name: 'ECS/EKS + Fargate', sub: '오케스트레이션만' },
+      { name: 'Lambda', sub: '함수만' },
+    ],
+    steps: [
+      { active: [0], text: 'EC2는 운영 부담이 가장 크지만 통제권도 가장 큽니다' },
+      { active: [1], text: '컨테이너를 쓰되 노드는 직접 관리합니다' },
+      { active: [2], text: 'Fargate는 서버를 없애고 오케스트레이션만 남깁니다' },
+      { active: [3], text: 'Lambda는 함수 코드만 신경 씁니다. 다만 트래픽이 일정하고 높으면 EC2나 컨테이너가 더 쌀 수 있습니다' },
+    ],
+  },
+  'order-flow': {
+    nodes: [
+      { name: 'API Gateway + Lambda', sub: '주문 생성, DynamoDB' },
+      { name: 'Step Functions Standard', sub: '결제, Saga, exactly-once' },
+      { name: 'Lambda + DynamoDB', sub: '재고 차감' },
+      { name: 'SQS + ECS Fargate', sub: '배송 요청 배치' },
+      { name: 'AppSync Subscription', sub: '실시간 배송 추적' },
+    ],
+    steps: [
+      { active: [0], text: '주문은 API Gateway와 Lambda로 받아 DynamoDB에 저장합니다' },
+      { active: [1], text: '결제는 중복이 치명적이라 Standard Step Functions와 Saga 패턴을 씁니다' },
+      { active: [2], text: '재고는 Lambda가 DynamoDB에서 차감합니다' },
+      { active: [3], text: '배송 요청은 배치 특성이 있어 SQS를 거쳐 Fargate가 처리합니다' },
+      { active: [4], text: '배송 상태는 AppSync 구독으로 모바일 앱에 실시간 푸시합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1265,6 +1417,155 @@ export const PICKS: Record<string, PickData> = {
       { label: '모든 리전에서 쓰기, NoSQL', on: [3], note: 'Global Tables가 Active-Active를 제공합니다.' },
       { label: 'DynamoDB 읽기를 코드 변경 없이 마이크로초로', on: [4], note: 'SDK만 바꿉니다.' },
       { label: '데이터 손실 불가인 Redis 메인 DB', on: [5], note: '캐시 용도로 손실을 감내할 수 있으면 ElastiCache Redis입니다.' },
+    ],
+  },
+  'invoke-pick': {
+    boxes: [
+      { name: '동기', sub: '호출자가 결과를 기다림' },
+      { name: '비동기', sub: '즉시 ACK, 자동 재시도 2회' },
+      { name: '이벤트 소스 매핑', sub: 'Lambda가 소스를 폴링' },
+    ],
+    options: [
+      { label: 'API Gateway나 ALB가 호출', on: [0], note: '재시도는 호출자의 책임이고 Lambda가 재시도하지 않습니다.' },
+      { label: 'S3 이벤트 알림이 호출', on: [1], note: 'S3는 응답을 기다리지 않습니다. 실패하면 Lambda가 2회 재시도하고 DLQ나 Destinations로 보냅니다.' },
+      { label: 'SNS, EventBridge가 호출', on: [1], note: '비동기 호출입니다.' },
+      { label: 'SQS를 소비', on: [2], note: '실패한 메시지는 가시성 타임아웃 후 큐로 돌아가고 ReportBatchItemFailures로 실패 항목만 다시 처리합니다.' },
+      { label: 'Kinesis나 DynamoDB Streams를 소비', on: [2], note: '샤드당 순서대로 처리하고 실패한 배치를 계속 재시도합니다. bisect로 문제 항목을 가릅니다.' },
+    ],
+  },
+  'concurrency-pick': {
+    boxes: [
+      { name: 'Reserved', sub: '전용 몫 확보와 상한' },
+      { name: 'Provisioned', sub: '미리 데워 둔 실행 환경' },
+    ],
+    options: [
+      { label: '다른 함수의 폭증이 내 몫을 빼앗지 못하게', on: [0], note: '중요 함수를 보호합니다. 예약 자체는 무료입니다.' },
+      { label: 'DB 과부하를 막으려 동시 실행을 제한', on: [0], note: '상한을 넘으면 429로 스로틀링합니다.' },
+      { label: '콜드 스타트를 없애고 싶다', on: [1], note: '지정한 수만큼 항상 워밍업하고 요청이 없어도 과금됩니다.' },
+      { label: 'P99 지연 SLA를 지켜야 한다', on: [1], note: '피크 시간만 늘리려면 Application Auto Scaling을 연동합니다.' },
+      { label: 'Reserved는 콜드 스타트를 줄이는가', on: [0], note: '줄이지 않습니다. 격리와 상한만 담당합니다.' },
+    ],
+  },
+  'lambda-net': {
+    boxes: [
+      { name: 'VPC 밖', sub: '기본 상태' },
+      { name: 'VPC 프라이빗 서브넷', sub: 'ENI에 프라이빗 IP' },
+      { name: 'NAT Gateway 추가', sub: '인터넷으로 나감' },
+    ],
+    options: [
+      { label: '인터넷 API만 호출', on: [0], note: '기본 상태에서는 인터넷에 닿지만 VPC 안의 RDS에는 닿지 못합니다.' },
+      { label: 'VPC 안의 RDS만 접근', on: [1], note: 'ENI를 통해 프라이빗 리소스에 접근합니다.' },
+      { label: 'RDS와 외부 API를 모두 호출', on: [1, 2], note: '퍼블릭 서브넷에 둬도 퍼블릭 IP를 받지 못하므로 NAT Gateway가 필요합니다.' },
+      { label: 'DynamoDB와 S3만 호출', on: [1], note: 'Gateway Endpoint를 쓰면 NAT 없이 접근하고 비용도 줄입니다.' },
+    ],
+  },
+  'apigw-type-pick': {
+    boxes: [
+      { name: 'REST API', sub: '기능 최다, 가장 비쌈' },
+      { name: 'HTTP API', sub: '단순, 약 70% 저렴' },
+      { name: 'WebSocket API', sub: '영구 양방향 연결' },
+    ],
+    options: [
+      { label: 'API Key와 Usage Plan으로 파트너 관리', on: [0], note: 'REST에서만 가능합니다.' },
+      { label: '응답 캐싱이나 VTL 변환이 필요', on: [0], note: '캐싱과 매핑 템플릿은 REST 전용입니다.' },
+      { label: 'Auth0, Okta 같은 외부 OIDC 토큰 검증', on: [1], note: 'JWT Authorizer는 HTTP API에서 선언적으로 설정합니다.' },
+      { label: '새 마이크로서비스 API를 싸고 단순하게', on: [1], note: '기본은 HTTP API, 필요할 때만 REST로 갑니다.' },
+      { label: '채팅, 알림, 실시간 시세', on: [2], note: '서버가 먼저 메시지를 푸시합니다.' },
+    ],
+  },
+  'apigw-auth-pick': {
+    boxes: [
+      { name: 'IAM SigV4', sub: '서비스 간 통신' },
+      { name: 'Cognito 토큰', sub: '웹, 모바일 사용자' },
+      { name: 'Lambda Authorizer', sub: '커스텀 로직' },
+      { name: 'API Key + Usage Plan', sub: '사용량 제어' },
+      { name: 'JWT Authorizer', sub: '외부 OIDC, HTTP API' },
+    ],
+    options: [
+      { label: '내부 서비스끼리 호출', on: [0], note: 'AWS Signature V4 서명을 씁니다.' },
+      { label: '앱 사용자가 Cognito로 로그인', on: [1], note: 'HTTP API는 JWT Authorizer의 issuer를 Cognito로 지정해도 됩니다.' },
+      { label: '레거시 SSO와 통합', on: [2], note: '결과를 TTL 동안 캐싱할 수 있습니다. 길면 취소가 늦게 반영됩니다.' },
+      { label: '월별 호출 한도를 제한', on: [3], note: '인증이 아니라 사용량 관리 수단이며 REST만 지원합니다.' },
+      { label: 'Okta 토큰을 코드 없이 검증', on: [4], note: 'Lambda 없이 선언적으로 설정합니다.' },
+    ],
+  },
+  'sfn-pick': {
+    boxes: [
+      { name: 'Standard', sub: '최대 1년, exactly-once' },
+      { name: 'Express', sub: '최대 5분, 초당 10만 이상' },
+    ],
+    options: [
+      { label: '결제 처리처럼 중복 실행이 치명적', on: [0], note: '각 상태 전환이 exactly-once입니다.' },
+      { label: '사람 승인을 며칠 기다리는 프로세스', on: [0], note: 'waitForTaskToken으로 최대 1년까지 무비용 대기합니다.' },
+      { label: 'IoT 이벤트를 대량으로 짧게 처리', on: [1], note: '처리량이 높고 실행 수와 시간으로 과금됩니다.' },
+      { label: '실행 이력을 콘솔에서 상세 추적', on: [0], note: 'Express는 CloudWatch Logs에 따로 남겨야 합니다.' },
+    ],
+  },
+  'appsync-pick': {
+    boxes: [
+      { name: 'AppSync', sub: 'GraphQL, 구독' },
+      { name: 'API Gateway', sub: 'REST, HTTP' },
+    ],
+    options: [
+      { label: '모바일과 웹이 같은 API에서 다른 필드를 원함', on: [0], note: '클라이언트가 필드를 결정합니다.' },
+      { label: '한 화면에서 여러 서비스 데이터를 합침', on: [0], note: '한 쿼리에서 여러 소스를 조합합니다.' },
+      { label: '오프라인 동기화가 필요한 모바일 앱', on: [0], note: 'Amplify DataStore를 씁니다.' },
+      { label: '파트너에게 API Key와 Usage Plan 제공', on: [1], note: 'REST API의 기능입니다.' },
+      { label: '단순한 REST CRUD API', on: [1], note: '기존 REST 클라이언트와 호환됩니다.' },
+    ],
+  },
+  'ecs-launch-pick': {
+    boxes: [
+      { name: 'EC2 Launch Type', sub: '인스턴스를 직접 관리' },
+      { name: 'Fargate', sub: '서버 관리 없음' },
+    ],
+    options: [
+      { label: 'GPU가 필요한 워크로드', on: [0], note: 'Fargate는 GPU를 지원하지 않습니다.' },
+      { label: '운영을 단순화하고 싶다', on: [1], note: '인프라 관리를 AWS가 맡습니다.' },
+      { label: '태스크별 전용 커널로 보안 격리', on: [1], note: '태스크마다 Firecracker MicroVM을 씁니다.' },
+      { label: '대형 클러스터에서 높은 밀도', on: [0], note: '인스턴스 단가로 효율을 높입니다.' },
+      { label: '배치 워커 비용을 더 줄이고 싶다', on: [1], note: 'Fargate Spot은 최대 70% 절감합니다.' },
+    ],
+  },
+  'ecs-roles': {
+    boxes: [
+      { name: 'Task Execution Role', sub: 'ECS 에이전트가 사용' },
+      { name: 'Task Role', sub: '컨테이너 안 코드가 사용' },
+    ],
+    options: [
+      { label: 'ECR에서 이미지 pull', on: [0], note: '태스크 시작에 필요한 권한입니다.' },
+      { label: 'CloudWatch Logs에 로그 전송', on: [0], note: '에이전트가 씁니다.' },
+      { label: 'Secrets Manager 값을 환경변수로 주입', on: [0], note: '컨테이너 시작 전에 에이전트가 읽습니다.' },
+      { label: '앱 코드가 S3와 DynamoDB를 호출', on: [1], note: '애플리케이션 권한은 Task Role에 둡니다.' },
+      { label: '앱이 SQS에 메시지 전송', on: [1], note: 'Task Role을 서비스별로 최소 권한으로 설정합니다.' },
+    ],
+  },
+  'deploy-pick': {
+    boxes: [
+      { name: 'Rolling', sub: '기본, 나눠서 교체' },
+      { name: 'Blue/Green', sub: '병렬 배포 후 전환' },
+      { name: 'Canary', sub: '일부만 먼저' },
+    ],
+    options: [
+      { label: '일반적인 서비스 업데이트', on: [0], note: '추가 비용이 없고 복잡도가 낮습니다.' },
+      { label: '결제처럼 즉시 롤백이 중요', on: [1], note: '트래픽 전환으로 빠르게 되돌립니다.' },
+      { label: '새 기능의 영향이 불확실', on: [2], note: '일부 트래픽으로 실환경 검증 후 확대합니다.' },
+      { label: '알람이 울리면 자동 롤백', on: [2], note: 'CodeDeploy가 CloudWatch Alarm을 감시합니다.' },
+    ],
+  },
+  'container-pick': {
+    boxes: [
+      { name: 'EKS', sub: 'Kubernetes 표준' },
+      { name: 'ECS + EC2', sub: 'GPU, 높은 밀도' },
+      { name: 'ECS + Fargate', sub: '노드 관리 없음' },
+      { name: 'EKS + Fargate Profiles', sub: '일부만 서버리스' },
+    ],
+    options: [
+      { label: '멀티 클라우드, CRD, Operator, Helm', on: [0], note: '벤더 독립적인 Kubernetes 생태계가 필요할 때입니다.' },
+      { label: 'GPU나 특수 인스턴스', on: [1], note: 'Fargate는 GPU를 지원하지 않습니다. EKS의 EC2 노드도 가능합니다.' },
+      { label: '노드 관리 부담 최소, 단순한 서비스', on: [2], note: '가장 단순한 서버리스 컨테이너 조합입니다.' },
+      { label: '강한 커널 격리가 필요한 규제 산업', on: [2], note: '태스크마다 Firecracker MicroVM입니다.' },
+      { label: 'EKS에서 일부 워크로드만 서버리스', on: [3], note: 'DaemonSet은 Fargate에서 쓸 수 없습니다.' },
     ],
   },
 };

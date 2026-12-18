@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 복습: 서버리스 + 컨테이너 종합
 
-6주차의 주제는 "관리형 컴퓨팅"이었다. 서버를 직접 운영하는 부담을 AWS가 점점 더 흡수해가는 방향 — Lambda(완전 서버리스)에서 Fargate(서버리스 컨테이너), ECS/EKS(오케스트레이션)까지 스펙트럼을 따라 각 서비스의 위치와 트레이드오프를 정리한다. SAA-C03 시험에서 이 주제는 "어떤 서비스를 선택하느냐"와 "어떻게 연결하느냐" 두 축으로 출제된다.
+6주차 서버리스와 컨테이너 서비스를 선택 기준으로 묶는다.
 
-**운영 부담의 스펙트럼**: EC2(완전 관리) → ECS/EKS + EC2(노드 관리) → ECS/EKS + Fargate(오케스트레이션만) → Lambda(함수만). 오른쪽으로 갈수록 운영 부담은 줄고 AWS 추상화 레이어가 두꺼워진다. 비용 최적화 관점에서는 반드시 오른쪽이 유리하지 않다 — 트래픽이 일정하고 높을수록 EC2나 컨테이너가 Lambda보다 저렴할 수 있다. 선택 기준은 "트래픽 패턴"과 "팀의 운영 역량"이다.
-
-## 6주차 핵심 서비스 한눈에 보기
+## 1. 운영 부담의 스펙트럼
 
 | 서비스 | 핵심 역할 | 시험 포인트 |
 |--------|---------|-----------|
@@ -20,7 +19,25 @@
 | EKS | 관리형 Kubernetes | IRSA, Managed/Self-Managed/Fargate Profiles |
 | Fargate | 서버리스 컨테이너 실행 | Firecracker MicroVM 격리, Spot 70% 절감 |
 
-## Lambda 핵심 복습
+```demo
+ops-spectrum
+```
+
+```check
+q: 트래픽이 일정하고 매우 높다. 비용 면에서 유리할 수 있는 것은?
+- 무조건 Lambda
++ EC2나 컨테이너
+- API Gateway
+why: 서버리스가 항상 싸지는 않습니다. 트래픽 패턴과 팀 역량이 기준입니다.
+```
+
+<!-- more -->
+6주차의 주제는 "관리형 컴퓨팅"이었다. 서버를 직접 운영하는 부담을 AWS가 점점 더 흡수해가는 방향 — Lambda(완전 서버리스)에서 Fargate(서버리스 컨테이너), ECS/EKS(오케스트레이션)까지 스펙트럼을 따라 각 서비스의 위치와 트레이드오프를 정리한다. SAA-C03 시험에서 이 주제는 "어떤 서비스를 선택하느냐"와 "어떻게 연결하느냐" 두 축으로 출제된다.
+
+**운영 부담의 스펙트럼**: EC2(완전 관리) → ECS/EKS + EC2(노드 관리) → ECS/EKS + Fargate(오케스트레이션만) → Lambda(함수만). 오른쪽으로 갈수록 운영 부담은 줄고 AWS 추상화 레이어가 두꺼워진다. 비용 최적화 관점에서는 반드시 오른쪽이 유리하지 않다 — 트래픽이 일정하고 높을수록 EC2나 컨테이너가 Lambda보다 저렴할 수 있다. 선택 기준은 "트래픽 패턴"과 "팀의 운영 역량"이다.
+<!-- /more -->
+
+## 2. Lambda 복습
 
 **Lambda 사양 빠른 참조**:
 
@@ -44,7 +61,19 @@
 
 > ⚠️ **함정 — Lambda VPC와 인터넷 접근**: Lambda를 VPC에 연결하면 기본적으로 인터넷 접근이 불가능하다. VPC 내부 자원(RDS, ElastiCache)에는 접근 가능하지만, 외부 API나 AWS Public Endpoints(DynamoDB, S3 기본 엔드포인트)는 접근이 차단된다. 해결책: 프라이빗 서브넷 + NAT Gateway(인터넷 접근), 또는 VPC Gateway/Interface Endpoint(AWS 서비스 접근). Lambda의 Hyperplane ENI는 2019년 이후 ENI 생성 지연 문제를 해결했지만 NAT Gateway 비용은 여전히 존재한다.
 
-## API Gateway 유형 선택 기준
+```demo
+concurrency-pick
+```
+
+```check
+q: VPC에 연결한 Lambda가 외부 API도 호출해야 한다. 구성은?
+- 퍼블릭 서브넷에 배치
++ 프라이빗 서브넷과 NAT Gateway
+- Reserved Concurrency
+why: Lambda ENI는 퍼블릭 IP를 받지 못해 NAT Gateway가 필요합니다.
+```
+
+## 3. API Gateway 선택 기준
 
 **API Gateway 3종 비교**:
 
@@ -67,6 +96,19 @@
 
 **더 깊이 — REST API vs HTTP API 선택 트리**:
 
+```demo
+apigw-type-pick
+```
+
+```check
+q: Auth0 JWT를 코드 없이 검증하려면?
+- REST API
++ HTTP API의 JWT Authorizer
+- WebSocket API
+why: JWT Authorizer는 HTTP API의 선언적 기능입니다.
+```
+
+<!-- more -->
 ```
 외부 파트너에게 API Key + 사용량 제한 필요?
   → REST API (Usage Plan)
@@ -83,8 +125,9 @@ AWS 서비스(DynamoDB, SQS)를 Lambda 없이 직접 통합?
 실시간 양방향 통신?
   → WebSocket API
 ```
+<!-- /more -->
 
-## Step Functions 선택 기준
+## 4. Step Functions 선택 기준
 
 **Standard vs Express 결정 기준**:
 - 실행 시간이 5분을 넘는가? → Standard 필수
@@ -105,7 +148,19 @@ AWS 서비스(DynamoDB, SQS)를 Lambda 없이 직접 통합?
 
 **더 깊이 — Saga 패턴과 보상 트랜잭션**: 마이크로서비스 환경에서 여러 서비스에 걸친 분산 트랜잭션은 2PC(2-Phase Commit)를 사용할 수 없다 — 서비스 간 강한 결합이 생기고 가용성이 저하된다. 1987년 Garcia-Molina가 제안한 Saga 패턴은 각 단계가 로컬 트랜잭션으로 처리되고, 실패 시 이미 완료된 단계를 역순으로 보상 트랜잭션으로 취소한다. Step Functions에서는 `Retry`(지수 백오프 재시도)와 `Catch` + `States.ALL`(모든 오류 유형 포착)로 Saga를 구현한다. 보상 트랜잭션 자체도 실패할 수 있으므로 멱등성(idempotency)이 중요하다.
 
-## 컨테이너 서비스 선택 기준
+```demo
+sfn-pick
+```
+
+```check
+q: 상태 데이터 256KB 제한을 우회하는 방법은?
+- Express로 바꾼다
++ 결과를 S3에 저장하고 ResultWriter 등을 쓴다
+- Retry를 늘린다
+why: 큰 데이터는 S3에 두고 참조만 넘깁니다.
+```
+
+## 5. 컨테이너 서비스 선택
 
 **ECS vs EKS vs Fargate 결정 트리**:
 
@@ -137,6 +192,20 @@ EKS에서 일부 워크로드만 서버리스 실행?
 
 두 패턴 모두 "인스턴스/노드 수준이 아닌 워크로드 단위로 IAM 권한을 부여"한다는 원칙이 동일하다.
 
+```demo
+container-pick
+```
+
+```check
+q: EKS에서 Pod 단위로 IAM 권한을 주는 방식은?
+- Task Role
++ IRSA
+- Instance Profile
+why: ECS는 Task Role, EKS는 IRSA입니다.
+```
+
+## 6. 자주 틀리는 함정
+
 > ⚠️ **함정 모음 — 자주 틀리는 개념들**:
 >
 > 1. **Task Role vs Task Execution Role**: Execution Role은 ECS 에이전트가 ECR pull + CW 로그 전송. Task Role은 컨테이너 코드가 S3/DDB 호출. 둘을 바꾸면 권한 오류.
@@ -149,46 +218,25 @@ EKS에서 일부 워크로드만 서버리스 실행?
 >
 > 5. **Standard vs Express**: 결제 처리(exactly-once, 5분 이상) = Standard. 주문 상태 조회(고처리량, 5분 이하) = Express.
 
-![프라이빗 서브넷의 태스크는 ecr.api, ecr.dkr 인터페이스 엔드포인트와 S3 게이트웨이 엔드포인트로 ECR 이미지를 받는다](/diagrams/saa-c03-w6-ecr-private-endpoints.svg)
-
-## 통합 아키텍처 — 서버리스 + 컨테이너 혼합
-
+```check
+q: Fargate가 지원하는 ECS 네트워킹 모드는?
+- bridge
+- host
++ awsvpc
+why: Fargate는 awsvpc만 지원합니다.
 ```
-[ 사용자 요청 흐름 ]
 
-Mobile/Web Client
-      │
-      ├─ REST/JSON ──→ API Gateway (REST) ──→ Lambda ──→ DynamoDB / S3
-      │                                             └──→ SQS → Lambda (비동기 처리)
-      │
-      ├─ GraphQL ───→ AppSync ──→ DynamoDB / Lambda / OpenSearch
-      │              (Subscription으로 실시간 Push ↓ Client)
-      │
-      └─ WebSocket → API Gateway (WS) ──→ Lambda ($connect, $default)
-                                              └──→ DynamoDB (connectionId 저장)
-                                              └──→ 다른 클라이언트로 Push
-
-[ 백엔드 컨테이너 서비스 ]
-
-ALB → ECS Fargate (awsvpc 모드)
-        │ Task Role (S3, DynamoDB 권한)
-        └──→ RDS Proxy → Aurora Multi-AZ
-
-[ 오케스트레이션 ]
-
-EventBridge (스케줄 / 이벤트)
-      └──→ Step Functions (Standard)
-              ├─ Lambda (각 단계)
-              ├─ ECS Fargate Task (배치 처리)
-              ├─ waitForTaskToken (사람 승인)
-              └─ Distributed Map (S3 대용량 병렬 처리)
-```
+## 7. 통합 아키텍처
 
 **사례 — 전자상거래 주문 처리 시스템**: 전형적인 시험 시나리오다. 주문 생성(API GW → Lambda → DDB) → 결제 처리(Step Functions Standard, Saga 패턴, exactly-once) → 재고 차감(Lambda → DDB) → 배송 요청(SQS → ECS Fargate) → 배송 추적 실시간 업데이트(AppSync Subscription → Mobile App). 각 단계마다 다른 서비스가 최적인 이유가 있다 — 결제는 exactly-once가 필수라 Standard Step Functions, 배송 처리는 배치 특성이 있어 Fargate, 실시간 상태 알림은 AppSync Subscription.
 
 **사례 — 미디어 처리 파이프라인**: S3에 영상 업로드 → EventBridge → Step Functions Distributed Map (10,000개 청크 병렬 처리, 각 청크를 Lambda로 트랜스코딩) → 처리 완료 결과를 S3에 ResultWriter로 저장 → CloudFront로 CDN 배포. 이 아키텍처에서 Standard Step Functions의 Distributed Map은 AWS Batch나 EMR 없이 대용량 병렬 처리가 가능하고, 처리 실패 시 ToleratedFailurePercentage로 일부 실패를 허용한 뒤 재처리할 수 있다.
 
-## DR 관점 — 6주차 서비스들의 가용성 설계
+```demo
+order-flow
+```
+
+## 8. DR 관점
 
 | 서비스 | 내장 HA | 추가 DR 고려사항 |
 |--------|---------|----------------|
@@ -201,8 +249,6 @@ EventBridge (스케줄 / 이벤트)
 | ECR | 자동 (S3 기반 내구성) | Cross-Region 복제로 DR 리전에도 이미지 보관 |
 
 **더 깊이 — Lambda Destinations vs DLQ**: 둘 다 Lambda 실패 처리 메커니즘이지만 목적이 다르다. DLQ(Dead Letter Queue)는 비동기 호출 실패 시 실패 이벤트를 SQS나 SNS로 보낸다. Lambda Destinations는 더 강력하다 — 성공과 실패 모두를 처리할 수 있고(DLQ는 실패만), 4가지 대상(SQS, SNS, Lambda, EventBridge)을 지원하며, 원본 이벤트 외에 함수 응답과 컨텍스트 정보도 포함된다. 일반적으로 Lambda Destinations를 DLQ보다 권장한다. Event Source Mapping(SQS, Kinesis, DDB Streams)의 실패 처리는 별도로 설정해야 하며, `ReportBatchItemFailures`로 부분 배치 성공을 지원한다.
-
----
 
 ## 📝 연습 문제
 
