@@ -396,6 +396,74 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '컨테이너가 시작했다면 로그를 봅니다' },
     ],
   },
+  'time-plan-cka': {
+    nodes: [
+      { name: '1차', sub: '약 80분' },
+      { name: '2차', sub: '약 30분' },
+      { name: '최종 점검', sub: '약 10분' },
+    ],
+    steps: [
+      { active: [0], text: '확실히 아는 과제를 모두 끝냅니다' },
+      { active: [1], text: '건너뛴 과제로 돌아갑니다. 배점 큰 것부터입니다' },
+      { active: [2], text: '이름, 네임스페이스, 파일을 다시 확인합니다' },
+    ],
+  },
+  'pvc-match-cka': {
+    nodes: [
+      { name: '클래스', sub: 'storageClassName' },
+      { name: '접근 모드', sub: 'accessModes' },
+      { name: '크기', sub: 'PV ≥ 요청' },
+      { name: 'Bound', sub: '1:1' },
+    ],
+    steps: [
+      { active: [0], text: '클래스가 같아야 합니다' },
+      { active: [1], text: '요청한 접근 모드를 PV가 제공해야 합니다' },
+      { active: [2], text: 'PV는 요청보다 클 수는 있어도 작을 수는 없습니다' },
+      { active: [3], text: '모두 맞으면 바인딩됩니다' },
+    ],
+  },
+  'solving-order-cka': {
+    nodes: [
+      { name: '명령 하나 과제', sub: 'drain·HPA' },
+      { name: 'YAML 과제', sub: '정책·라우트' },
+      { name: '노드 복구', sub: 'SSH' },
+    ],
+    steps: [
+      { active: [0], text: '명령 하나로 끝나는 과제부터 합니다' },
+      { active: [1], text: '머리가 맑을 때 YAML 과제를 풉니다' },
+      { active: [2], text: 'SSH가 필요한 복구는 끊기지 않는 시간에 둡니다' },
+    ],
+  },
+  'mock-review-cka': {
+    nodes: [
+      { name: '17과제', sub: '2시간' },
+      { name: '확인 명령', sub: '채점' },
+      { name: '실패 정리', sub: '한 줄씩' },
+      { name: '이틀 뒤', sub: '다시 풀기' },
+    ],
+    steps: [
+      { active: [0], text: '타이머를 켜고 멈추지 않습니다' },
+      { active: [1], text: '기억이 아니라 확인 명령으로 채점합니다' },
+      { active: [2], text: '실패마다 증상, 확인 명령, 해결책을 적습니다' },
+      { active: [3], text: '깨끗한 클러스터에서 실패한 과제만 다시 풉니다' },
+    ],
+  },
+  'exam-routine-cka': {
+    nodes: [
+      { name: '과제 읽기', sub: '호스트 확인' },
+      { name: 'ssh', sub: '접속' },
+      { name: '변경', sub: '하나씩' },
+      { name: '확인', sub: '명령' },
+      { name: 'exit', sub: '다음 과제' },
+    ],
+    steps: [
+      { active: [0], text: '과제를 끝까지 읽고 호스트를 적습니다' },
+      { active: [1], text: 'ssh로 접속하고 컨텍스트를 확인합니다' },
+      { active: [2], text: '요구한 변경만 합니다' },
+      { active: [3], text: '요구사항이 드러나는 명령으로 확인합니다' },
+      { active: [4], text: 'exit하고 다음 과제로 갑니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -756,6 +824,69 @@ export const PICKS: Record<string, PickData> = {
       { label: '잘못된 플래그', on: [1], note: '매니페스트를 고치고 컨테이너 복귀를 기다립니다' },
       { label: '셀렉터 불일치', on: [2], note: 'kubectl set selector나 edit svc를 씁니다' },
       { label: '잘못된 이미지', on: [3], note: 'Pod가 아니라 컨트롤러에 set image를 합니다' },
+    ],
+  },
+  'verify-nochange-cka': {
+    boxes: [
+      { name: 'API 검증·어드미션', sub: '서버' },
+      { name: '현재 객체와 비교', sub: '서버' },
+      { name: '저장', sub: 'etcd' },
+    ],
+    options: [
+      { label: 'apply --dry-run=server', on: [0], note: '검증과 어드미션을 거치지만 저장하지 않습니다' },
+      { label: 'kubectl diff', on: [1], note: '적용하면 무엇이 바뀌는지 보여 줍니다' },
+      { label: 'kubectl apply', on: [0, 2], note: '검증 후 실제로 저장합니다' },
+    ],
+  },
+  'rbac-scope-cka': {
+    boxes: [
+      { name: 'Role', sub: '네임스페이스' },
+      { name: 'ClusterRole', sub: '클러스터' },
+      { name: 'RoleBinding', sub: '네임스페이스' },
+      { name: 'ClusterRoleBinding', sub: '클러스터' },
+    ],
+    options: [
+      { label: '한 네임스페이스 권한', on: [0, 2], note: 'Role과 RoleBinding을 씁니다' },
+      { label: '전체 권한', on: [1, 3], note: 'ClusterRole과 ClusterRoleBinding을 씁니다' },
+      { label: 'ClusterRole 재사용', on: [1, 2], note: 'RoleBinding이 참조하면 그 네임스페이스 안에만 적용됩니다' },
+    ],
+  },
+  'verify-traffic-cka': {
+    boxes: [
+      { name: 'role=api Pod', sub: '허용 대상' },
+      { name: '다른 Pod', sub: '거부 대상' },
+      { name: 'db:5432', sub: 'Service' },
+    ],
+    options: [
+      { label: 'role=api에서 접속', on: [0, 2], note: '연결되어야 합니다' },
+      { label: '라벨 없이 접속', on: [1, 2], note: '타임아웃되어야 합니다. 플러그인이 정책을 적용할 때입니다' },
+    ],
+  },
+  'mock-domains-cka': {
+    boxes: [
+      { name: '트러블슈팅', sub: '1~5번' },
+      { name: '아키텍처', sub: '6~10번' },
+      { name: '네트워킹', sub: '11~13번' },
+      { name: '워크로드', sub: '14~15번' },
+      { name: '스토리지', sub: '16~17번' },
+    ],
+    options: [
+      { label: '먼저 풀 것', on: [1, 2], note: '함정이 많은 6, 8, 10, 13번이 풀이 앞쪽에 있습니다' },
+      { label: '배점이 큰 도메인', on: [0, 1], note: '트러블슈팅과 클러스터 아키텍처 과제가 많습니다' },
+      { label: '명령 한두 줄', on: [3, 4], note: '롤백, StorageClass, 확장은 짧게 끝납니다' },
+    ],
+  },
+  'final-domains-cka': {
+    boxes: [
+      { name: '트러블슈팅', sub: '30%' },
+      { name: '아키텍처', sub: '25%' },
+      { name: '네트워킹', sub: '20%' },
+      { name: '워크로드', sub: '15%' },
+      { name: '스토리지', sub: '10%' },
+    ],
+    options: [
+      { label: '가장 큰 두 영역', on: [0, 1], note: '합쳐 55%입니다. 여기부터 점검합니다' },
+      { label: '나머지 세 영역', on: [2, 3, 4], note: '네트워킹, 워크로드, 스토리지입니다' },
     ],
   },
 };
