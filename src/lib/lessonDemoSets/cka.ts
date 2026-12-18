@@ -246,6 +246,89 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [2], text: '배치된 노드에서 kubelet과 커널이 limits를 강제합니다' },
     ],
   },
+  'service-path-cka': {
+    nodes: [
+      { name: '클라이언트', sub: '이름·IP' },
+      { name: 'Service', sub: 'port' },
+      { name: 'kube-proxy 규칙', sub: '노드' },
+      { name: '준비된 Pod', sub: 'targetPort' },
+    ],
+    steps: [
+      { active: [0, 1], text: '클라이언트가 Service의 이름이나 ClusterIP로 요청합니다' },
+      { active: [1, 2], text: '노드의 전달 규칙이 요청을 받습니다' },
+      { active: [2, 3], text: 'EndpointSlice의 준비된 Pod 한 곳의 targetPort로 보냅니다' },
+    ],
+  },
+  'dns-debug-cka': {
+    nodes: [
+      { name: 'Pod', sub: 'resolv.conf' },
+      { name: 'CoreDNS Pod', sub: 'k8s-app=kube-dns' },
+      { name: 'kube-dns Service', sub: 'EndpointSlice' },
+      { name: 'Corefile·정책', sub: '53 포트' },
+    ],
+    steps: [
+      { active: [0], text: 'Pod의 resolv.conf에 올바른 서버가 있는지 봅니다' },
+      { active: [1], text: 'CoreDNS Pod가 실행 중인지, 로그를 봅니다' },
+      { active: [2], text: 'Service 뒤에 엔드포인트가 있는지 봅니다' },
+      { active: [3], text: 'Corefile과 NetworkPolicy를 확인합니다' },
+    ],
+  },
+  'netpol-both-cka': {
+    nodes: [
+      { name: '출발지 Pod', sub: 'web' },
+      { name: 'egress 정책', sub: '출발지 쪽' },
+      { name: 'ingress 정책', sub: '목적지 쪽' },
+      { name: '목적지 Pod', sub: 'api' },
+    ],
+    steps: [
+      { active: [0], text: '정책이 없으면 모든 트래픽이 허용됩니다' },
+      { active: [0, 1], text: 'egress가 격리돼 있으면 나가는 규칙이 있어야 합니다' },
+      { active: [2, 3], text: '목적지의 ingress도 허용해야 합니다' },
+      { active: [0, 1, 2, 3], text: '둘 다 허용해야 연결됩니다. 응답은 자동 허용됩니다' },
+    ],
+  },
+  'ingress-route-cka': {
+    nodes: [
+      { name: '클라이언트', sub: 'HTTPS' },
+      { name: '컨트롤러', sub: 'TLS 종료' },
+      { name: '/api → api', sub: 'Service' },
+      { name: '/ → web', sub: 'Service' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'shop.example.com으로 요청이 컨트롤러에 옵니다' },
+      { active: [1], text: '컨트롤러가 TLS를 종료하고 호스트와 경로를 봅니다' },
+      { active: [1, 2], text: '/api로 시작하면 api Service로 보냅니다' },
+      { active: [1, 3], text: '나머지는 web Service로 보냅니다' },
+    ],
+  },
+  'gateway-debug-cka': {
+    nodes: [
+      { name: '컨트롤러', sub: '클래스 일치' },
+      { name: '객체 상태', sub: '주소·조건' },
+      { name: '백엔드', sub: '엔드포인트' },
+      { name: '요청', sub: 'Host 헤더' },
+    ],
+    steps: [
+      { active: [0], text: '컨트롤러가 실행 중이고 클래스 이름이 맞는지 봅니다' },
+      { active: [1], text: '객체에 주소와 정상 조건이 있는지 봅니다' },
+      { active: [2], text: '백엔드 Service에 준비된 Pod가 있는지 봅니다' },
+      { active: [3], text: '올바른 Host 헤더로 시험합니다' },
+    ],
+  },
+  'net-layers-cka': {
+    nodes: [
+      { name: '진입점', sub: 'Gateway/Ingress' },
+      { name: 'Service', sub: '가상 IP' },
+      { name: 'EndpointSlice', sub: '주소 목록' },
+      { name: 'Pod', sub: 'targetPort' },
+    ],
+    steps: [
+      { active: [0], text: '바깥 요청이 진입점에 옵니다' },
+      { active: [1], text: 'Service의 가상 IP로 전달됩니다. 이름은 CoreDNS가 풉니다' },
+      { active: [2], text: '준비된 Pod 주소를 고릅니다' },
+      { active: [3], text: 'Pod의 targetPort에 닿습니다. NetworkPolicy가 거를 수 있습니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -480,6 +563,67 @@ export const PICKS: Record<string, PickData> = {
       { label: 'untolerated taint', on: [1], note: '톨러레이션을 추가하거나 테인트를 지웁니다' },
       { label: 'didn\'t match selector', on: [2], note: '라벨이나 규칙을 고칩니다' },
       { label: 'unbound PVC', on: [3], note: 'PVC를 먼저 해결합니다' },
+    ],
+  },
+  'svc-types-cka': {
+    boxes: [
+      { name: 'Pod', sub: 'targetPort' },
+      { name: 'ClusterIP', sub: '내부 가상 IP' },
+      { name: 'NodePort', sub: '노드 포트' },
+      { name: '외부 LB', sub: '외부 주소' },
+    ],
+    options: [
+      { label: 'ClusterIP', on: [0, 1], note: '클러스터 안에서만 접근합니다. 기본값입니다' },
+      { label: 'NodePort', on: [0, 1, 2], note: '모든 노드의 IP와 30000-32767 포트로 접근합니다' },
+      { label: 'LoadBalancer', on: [0, 1, 2, 3], note: '외부 구현이 주소를 줍니다. 없으면 pending입니다' },
+    ],
+  },
+  'dns-names-cka': {
+    boxes: [
+      { name: 'default', sub: '호출한 네임스페이스' },
+      { name: 'prod', sub: '다른 네임스페이스' },
+      { name: '외부 DNS', sub: '상위 서버' },
+    ],
+    options: [
+      { label: 'web', on: [0], note: 'search 접미사를 붙여 같은 네임스페이스의 Service만 찾습니다' },
+      { label: 'web.prod', on: [1], note: '다른 네임스페이스의 Service를 찾습니다' },
+      { label: 'example.com.', on: [2], note: '끝의 점이 search 목록을 건너뛰게 합니다' },
+    ],
+  },
+  'netpol-and-or-cka': {
+    boxes: [
+      { name: 'team=a 네임스페이스', sub: 'namespaceSelector' },
+      { name: 'role=client Pod', sub: 'podSelector' },
+    ],
+    options: [
+      { label: '항목 두 개(OR)', on: [0, 1], note: '둘 중 하나만 맞아도 허용합니다. podSelector 단독은 정책의 네임스페이스만 봅니다' },
+      { label: '항목 하나(AND)', on: [0, 1], note: 'team=a 네임스페이스에 있는 role=client Pod만 허용합니다' },
+    ],
+  },
+  'gateway-roles-cka': {
+    boxes: [
+      { name: 'GatewayClass', sub: '인프라 제공자' },
+      { name: 'Gateway', sub: '클러스터 운영자' },
+      { name: 'HTTPRoute', sub: '개발자' },
+    ],
+    options: [
+      { label: '어떤 컨트롤러', on: [0], note: '처리할 구현을 고릅니다. 클러스터 범위입니다' },
+      { label: '포트·TLS', on: [1], note: '리스너와 연결 허용 범위를 정합니다' },
+      { label: '경로·백엔드', on: [2], note: '호스트, 매칭, 필터, 백엔드를 적습니다' },
+    ],
+  },
+  'net-symptoms-cka': {
+    boxes: [
+      { name: '포트', sub: 'targetPort' },
+      { name: '정책', sub: 'NetworkPolicy' },
+      { name: 'DNS', sub: 'CoreDNS' },
+      { name: '백엔드', sub: 'selector·readiness' },
+    ],
+    options: [
+      { label: 'connection refused', on: [0], note: 'targetPort와 프로세스가 듣는 포트를 봅니다' },
+      { label: '특정 클라이언트만 타임아웃', on: [1], note: '양쪽의 NetworkPolicy를 봅니다' },
+      { label: 'could not resolve host', on: [2], note: 'CoreDNS와 53 포트 egress를 봅니다' },
+      { label: 'EndpointSlice가 빔', on: [3], note: 'selector 라벨과 readiness를 봅니다' },
     ],
   },
 };

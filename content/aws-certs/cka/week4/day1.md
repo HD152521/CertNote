@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Pod 연결성과 Service
 
-## 📌 핵심 정리
+오늘은 Pod끼리 통신하는 모델과, 그 앞에 고정 주소를 두는 Service를 본다.
 
-- Pod는 각자 IP를 갖고, 노드가 달라도 **NAT 없이** 서로 통신한다. 이를 구현하는 것이 **CNI 플러그인**이다.
-- **Service**는 바뀌는 Pod 묶음 앞에 고정된 이름과 IP를 둔다. **selector**로 Pod를 고르고, 준비된 Pod 주소는 **EndpointSlice**에 담긴다.
-- `ClusterIP`는 내부용, `NodePort`는 모든 노드에 포트를 열고, `LoadBalancer`는 외부 구현에 주소를 요청한다.
-- Service가 안 될 때는 대개 **selector** 오류, **targetPort** 오류, 또는 Pod가 **Ready가 아니다**.
-
-## Pod 네트워크 모델
+## 1. Pod 네트워크 모델
 
 - 한 Pod의 컨테이너들은 네트워크 네임스페이스를 공유한다. IP와 포트 공간이 같고 `localhost`로 통신한다.
 - NetworkPolicy가 막지 않는 한 어느 노드의 Pod든 IP로 다른 Pod에 닿는다.
@@ -22,7 +18,15 @@ kubectl run tmp --image=busybox:1.36 --rm -it --restart=Never -- wget -qO- http:
 
 노드 네트워크, **Pod CIDR**, **Service CIDR** 세 주소 대역은 겹치면 안 된다.
 
-## Service가 필요한 이유
+```check
+q: CNI 플러그인이 동작하지 않으면?
++ 노드가 NotReady, CoreDNS가 Pending
+- Service만 삭제된다
+- 아무 영향 없다
+why: Pod 연결을 구현하는 것이 CNI입니다.
+```
+
+## 2. Service가 필요한 이유
 
 Pod가 교체될 때마다 IP가 바뀐다. Service는 그 앞에 가상 IP와 DNS 이름 하나를 유지한다.
 
@@ -45,7 +49,7 @@ spec:
 | `targetPort` | Pod의 포트. 숫자나 컨테이너 포트 이름. 생략하면 `port`와 같다 |
 | `nodePort` | 각 노드에 여는 포트(NodePort·LoadBalancer) |
 
-## Service 종류
+## 3. Service 종류
 
 | 종류 | 접근 범위 | 비고 |
 |---|---|---|
@@ -56,8 +60,11 @@ spec:
 
 **headless** Service(`clusterIP: None`)는 가상 IP가 없다. DNS가 Pod IP를 직접 반환하며 StatefulSet이 이를 쓴다.
 
-### 빠르게 만들기
+```demo
+svc-types-cka
+```
 
+<!-- more -->
 ```bash
 kubectl expose deployment web --port=80 --target-port=8080
 kubectl expose deployment web --name=web-np --type=NodePort --port=80
@@ -66,8 +73,9 @@ kubectl create service nodeport web --tcp=80:8080 --node-port=30080
 
 - `expose`는 대상 객체의 selector를 가져온다. 노드 포트를 지정하는 플래그가 없으니 객체를 편집하거나 `create service nodeport`를 쓴다.
 - `create service`는 selector를 `app=<service 이름>`으로 설정한다. Pod 라벨과 맞는지 확인한다.
+<!-- /more -->
 
-## EndpointSlice
+## 4. EndpointSlice
 
 selector가 있는 Service마다 컨트롤 플레인이 일치하는 Pod 주소·포트를 담은 EndpointSlice를 관리한다.
 
@@ -80,11 +88,17 @@ kubectl describe svc web
 - 옛 `Endpoints` API는 v1.33부터 deprecated다. EndpointSlice를 쓴다.
 - selector가 **없는** Service에는 슬라이스가 자동 생성되지 않는다. 외부 백엔드를 가리킬 때 직접 만든다.
 
-## kube-proxy와 트래픽 처리
+```check
+q: readiness probe에 실패한 Pod는?
+- 삭제된다
++ 트래픽을 받지 않는다
+- 재시작된다
+why: 준비 안 됨으로 표시됩니다.
+```
+
+## 5. kube-proxy와 요청의 길
 
 각 노드의 kube-proxy가 Service 정의를 전달 규칙으로 바꾼다.
-
-![클라이언트 요청이 Service의 포트에서 kube-proxy 규칙을 거쳐 준비된 Pod의 targetPort로 간다.](/diagrams/cka-w4-service-path.svg)
 
 | 모드(Linux) | 비고 |
 |---|---|
@@ -94,12 +108,18 @@ kubectl describe svc web
 
 일부 CNI 플러그인은 kube-proxy를 아예 대체한다.
 
+```demo
+service-path-cka
+```
+
+<!-- more -->
 알아둘 Service 필드:
 
 - `externalTrafficPolicy: Local`은 클라이언트 출발지 IP를 보존하지만, 로컬에 준비된 Pod가 있는 노드만 트래픽을 처리한다.
 - `sessionAffinity: ClientIP`는 같은 클라이언트를 같은 Pod로 보낸다.
+<!-- /more -->
 
-## 문제 해결 순서
+## 6. 문제 해결 순서
 
 1. Pod가 `Running`이고 **Ready**인가? `kubectl get pods -l app=web`
 2. 라벨이 selector와 맞는가? `kubectl get pods --show-labels`와 `kubectl describe svc web`
@@ -108,10 +128,25 @@ kubectl describe svc web
 5. 테스트 Pod에서 Pod IP → Service IP → 이름 순으로 접속한다. 실패하는 단계가 계층(Pod, Service 프록시, DNS)을 알려 준다.
 6. NetworkPolicy를 확인하고, Service IP가 어디서도 안 되면 kube-proxy Pod를 본다.
 
-## 다중 포트와 외부 백엔드
+```check
+q: Service가 안 될 때 흔한 원인이 아닌 것은?
+- selector 오류
+- targetPort 오류
++ etcd 스냅샷 없음
+why: selector, targetPort, Ready를 먼저 봅니다.
+```
+
+## 7. 다중 포트와 외부 백엔드
 
 포트가 둘 이상인 Service는 포트마다 이름을 붙여야 한다.
 
+`targetPort: http-web`은 그 `name`을 가진 `containerPort`를 가리키므로, Service를 고치지 않고 Pod의 포트 번호를 바꿀 수 있다.
+
+클러스터 밖의 백엔드는 selector 없는 Service와, 그곳을 가리키는 EndpointSlice를 만든다.
+
+`kubernetes.io/service-name` 라벨이 슬라이스를 Service에 연결한다.
+
+<!-- more -->
 ```yaml
 spec:
   selector:
@@ -124,10 +159,6 @@ spec:
     port: 9100
     targetPort: 9100
 ```
-
-`targetPort: http-web`은 그 `name`을 가진 `containerPort`를 가리키므로, Service를 고치지 않고 Pod의 포트 번호를 바꿀 수 있다.
-
-클러스터 밖의 백엔드는 selector 없는 Service와, 그곳을 가리키는 EndpointSlice를 만든다.
 
 ```yaml
 apiVersion: v1
@@ -152,11 +183,16 @@ ports:
 endpoints:
 - addresses: ["192.0.2.10"]
 ```
+<!-- /more -->
 
-`kubernetes.io/service-name` 라벨이 슬라이스를 Service에 연결한다.
+## 정리와 직접 해보기
 
-## 실습 과제
+- Pod는 각자 IP를 갖고, 노드가 달라도 **NAT 없이** 서로 통신한다. 이를 구현하는 것이 **CNI 플러그인**이다.
+- **Service**는 바뀌는 Pod 묶음 앞에 고정된 이름과 IP를 둔다. **selector**로 Pod를 고르고, 준비된 Pod 주소는 **EndpointSlice**에 담긴다.
+- `ClusterIP`는 내부용, `NodePort`는 모든 노드에 포트를 열고, `LoadBalancer`는 외부 구현에 주소를 요청한다.
+- Service가 안 될 때는 대개 **selector** 오류, **targetPort** 오류, 또는 Pod가 **Ready가 아니다**.
 
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Service", "Connecting Applications with Services", "Debug Services".
 
 ### 과제 1: Deployment 노출
@@ -207,8 +243,6 @@ kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup db
 
 첫 출력은 `None`이고, 조회 결과에는 준비된 Pod마다 주소가 하나씩 나온다. 생성된 selector가 `app=db`라서 여기서는 라벨이 맞는다.
 
-## 📖 용어
-
 - **CNI** : 네트워크 플러그인이 Pod를 연결하는 데 쓰는 인터페이스.
 - **Service** : Pod 묶음에 주는 고정된 주소와 이름.
 - **selector** : 어떤 Pod가 Service의 뒤가 될지 정하는 라벨 조건.
@@ -217,6 +251,7 @@ kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup db
 - **headless Service** : 가상 IP 없이 Pod IP로 해석되는 Service.
 - **kube-proxy** : Service 전달 규칙을 설정하는 노드 구성 요소.
 - **readiness probe** : Pod가 트래픽을 받아도 되는지 판단하는 검사.
+<!-- /more -->
 
 ## 📝 연습 문제
 

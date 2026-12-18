@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 4주차 복습: Service와 네트워킹
 
-## 📌 핵심 정리
+오늘은 4주차의 네트워크를 계층으로 나눠, 증상에서 원인을 찾는 순서로 다시 본다.
 
-- 계층으로 생각한다. **Pod 네트워크(CNI)**, **Service(kube-proxy)**, **이름(CoreDNS)**, **진입점(Ingress·Gateway)**, 그리고 이를 가로질러 거르는 **NetworkPolicy**.
-- 안에서 바깥으로 시험한다. Pod IP → Service IP → DNS 이름 → 외부 주소.
-- EndpointSlice가 비면 라벨이나 readiness, DNS 실패는 CoreDNS나 차단된 53 포트를 의심한다.
-- NetworkPolicy는 허용만 하며 누적된다. Gateway API는 GatewayClass, Gateway, Route를 분리한다.
-
-## 요청 경로
+## 1. 요청 경로
 
 ```text
 client -> Gateway/Ingress -> Service (virtual IP) -> EndpointSlice -> Pod:targetPort
@@ -22,9 +18,19 @@ client -> Gateway/Ingress -> Service (virtual IP) -> EndpointSlice -> Pod:target
 | 정책 | `kubectl describe netpol`, 네임스페이스 라벨 |
 | 진입점 | `kubectl describe ingress`·`httproute`, `curl -H "Host: ..."` |
 
-![진입점, 이름, Service, Pod 네트워크 계층을 NetworkPolicy가 가로질러 거른다.](/diagrams/cka-w4-network-layers.svg)
+```demo
+net-layers-cka
+```
 
-## 빠른 참조
+```check
+q: 안에서 바깥으로 시험할 때 첫 단계는?
++ Pod IP
+- 외부 주소
+- DNS 이름
+why: Pod IP, Service IP, 이름, 외부 주소 순입니다.
+```
+
+## 2. 빠른 참조
 
 ### Service
 
@@ -54,7 +60,7 @@ client -> Gateway/Ingress -> Service (virtual IP) -> EndpointSlice -> Pod:target
 - HTTPRoute 경로 타입에는 `Exact`, `PathPrefix`가 있다.
 - 리스너의 `allowedRoutes` 기본값은 같은 네임스페이스다.
 
-## 손에 익혀야 할 명령
+## 3. 손에 익힐 명령
 
 ```bash
 kubectl expose deployment web --port=80 --target-port=8080
@@ -65,7 +71,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=web
 kubectl logs -n kube-system -l k8s-app=kube-dns
 ```
 
-## 증상에서 원인으로
+## 4. 증상에서 원인으로
 
 | 증상 | 먼저 볼 곳 |
 |---|---|
@@ -78,7 +84,19 @@ kubectl logs -n kube-system -l k8s-app=kube-dns
 | 진입점 503 | 백엔드와 엔드포인트 |
 | 설치 후 노드 `NotReady` | CNI 플러그인 |
 
-## 시험에서의 작업 순서
+```demo
+net-symptoms-cka
+```
+
+```check
+q: EndpointSlice가 비어 있으면 먼저?
++ selector 라벨과 readiness
+- etcd 인증서
+- HPA 설정
+why: 고를 Pod가 없거나 준비되지 않았습니다.
+```
+
+## 5. 시험에서의 작업 순서
 
 1. 과제를 끝까지 읽고 네임스페이스, 이름, 포트, 출력을 저장할 파일을 적는다.
 2. `kubectl get all,netpol,ingress -n NAMESPACE`로 이미 있는 것을 본다.
@@ -86,8 +104,21 @@ kubectl logs -n kube-system -l k8s-app=kube-dns
 4. 적용한 뒤 요구사항을 증명하는 접속 시험을 한 번 한다.
 5. 시험이 실패하면 객체를 다시 쓰기보다 한 계층 안쪽으로 들어가 다시 시험한다.
 
-## 실습 과제
+<!-- more -->
+- 과제마다 네임스페이스를 읽고 매번 `-n`을 붙인다.
+- 라벨을 짐작하지 말고 `--show-labels`로 출력한다.
+- 정책 과제는 허용·차단 출발지를 모두 시험한다.
+- 임시 테스트 Pod는 지우거나 `--rm`을 쓴다.
+<!-- /more -->
 
+## 정리와 직접 해보기
+
+- 계층으로 생각한다. **Pod 네트워크(CNI)**, **Service(kube-proxy)**, **이름(CoreDNS)**, **진입점(Ingress·Gateway)**, 그리고 이를 가로질러 거르는 **NetworkPolicy**.
+- 안에서 바깥으로 시험한다. Pod IP → Service IP → DNS 이름 → 외부 주소.
+- EndpointSlice가 비면 라벨이나 readiness, DNS 실패는 CoreDNS나 차단된 53 포트를 의심한다.
+- NetworkPolicy는 허용만 하며 누적된다. Gateway API는 GatewayClass, Gateway, Route를 분리한다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Debug Services", "Debugging DNS Resolution", "Network Policies"와 gateway-api.sigs.k8s.io의 라우팅 가이드.
 
 ### 과제 1: Service의 버그 두 개
@@ -173,21 +204,13 @@ kubectl rollout status deployment coredns -n kube-system
 kubectl run t --image=busybox:1.28 --rm -it --restart=Never -- nslookup kubernetes.default
 ```
 
-## 이 영역의 시험 습관
-
-- 과제마다 네임스페이스를 읽고 매번 `-n`을 붙인다.
-- 라벨을 짐작하지 말고 `--show-labels`로 출력한다.
-- 정책 과제는 허용·차단 출발지를 모두 시험한다.
-- 임시 테스트 Pod는 지우거나 `--rm`을 쓴다.
-
-## 📖 용어
-
 - **데이터 플레인** : 트래픽을 실제로 전달하는 부분.
 - **가상 IP** : 어떤 네트워크 인터페이스도 갖지 않는 Service 주소.
 - **엔드포인트** : 트래픽을 받을 수 있는 백엔드 주소와 포트.
 - **리스너** : Gateway가 받는 포트와 프로토콜.
 - **upstream** : 요청을 전달받는 서버.
 - **카나리** : 적은 비율의 트래픽을 새 버전에 먼저 보내는 방식.
+<!-- /more -->
 
 ## 📝 연습 문제
 
