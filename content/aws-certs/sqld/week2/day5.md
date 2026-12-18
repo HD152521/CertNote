@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 5 - Null 속성과 본질식별자 vs 인조식별자
 
-## 📌 핵심 정리
+오늘은 NULL의 연산·비교·집계와, 본질식별자·인조식별자의 차이를 본다.
+
+## 1. 핵심 정리
 
 - NULL은 **아직 정해지지 않았거나 모르는 값**이다. 0이나 공백과 다르다.
 - NULL이 들어간 **산술 연산의 결과는 NULL**이다. `=`·`<>` 비교의 결과는 참도 거짓도 아닌 **UNKNOWN**이라 행이 걸러진다.
@@ -8,7 +12,7 @@
 - 집계 함수는 **NULL을 빼고** 계산한다. `COUNT(*)`만 행 자체를 센다. 그래서 `AVG(COMM)`과 `AVG(NVL(COMM, 0))`은 값이 다르다.
 - 인조식별자는 키를 단순하게 만들지만, 본질식별자에 유일 제약을 따로 걸지 않으면 **중복 데이터**가 생기고, 걸면 **인덱스가 하나 더** 필요하다.
 
-## NULL이란
+## 2. NULL이란
 
 모델링 단계에서 속성마다 "값이 비어도 되는가"를 정한다. 이것이 **Null 허용 여부**다.
 
@@ -23,7 +27,7 @@
 
 - Oracle은 길이 0인 문자열 `''`을 NULL로 취급한다. SQL Server는 `''`과 NULL을 구분한다. 2과목 DBMS 차이에서 다시 나온다.
 
-## NULL과 산술 연산
+## 3. NULL과 산술 연산
 
 NULL에 무엇을 더하거나 곱해도 결과는 NULL이다. 30번 부서로 확인했다.
 
@@ -47,7 +51,11 @@ JAMES             950                              950
 - TURNER는 `COMM`이 0이라 정상적으로 1500이 나왔다. 0과 NULL의 차이가 결과에 그대로 드러난다.
 - NULL을 0으로 바꿔 계산하려면 `NVL(COMM, 0)`을 쓴다. NULL 관련 함수는 3주차에서 다룬다.
 
-## NULL과 비교 연산
+```demo
+null-arith-sqld
+```
+
+## 4. NULL과 비교 연산
 
 NULL은 어떤 값과도 같거나 다르다고 말할 수 없다. 비교 결과는 **UNKNOWN**이고, WHERE 절은 참인 행만 남기므로 UNKNOWN 행은 빠진다.
 
@@ -85,7 +93,19 @@ MARTIN           1400
 
 > ⚠️ **함정**: `WHERE 칼럼 = NULL`은 문법 오류가 아니다. 실행은 되고 **결과가 0건**이다. "오류가 발생한다"는 보기와 "NULL인 행이 조회된다"는 보기 모두 틀린다.
 
-## NULL과 집계 함수
+```demo
+null-compare-sqld
+```
+
+```check
+q: WHERE COMM = NULL 을 실행하면?
+- 문법 오류
+- NULL인 행이 조회된다
++ 실행되고 결과는 0건
+why: 비교 결과가 UNKNOWN이라 모든 행이 걸러집니다.
+```
+
+## 5. NULL과 집계 함수
 
 집계 함수(`COUNT`, `SUM`, `AVG`, `MAX`, `MIN`)는 NULL을 **계산에서 제외**한다.
 
@@ -127,6 +147,19 @@ FROM EMP GROUP BY DEPTNO ORDER BY DEPTNO;
         30          6           4       2200        550
 ```
 
+```demo
+null-agg-sqld
+```
+
+```check
+q: COMM이 4명만 값이 있고 합이 2200, 전체 14명이면 AVG(COMM)은?
++ 550
+- 157.14
+- NULL
+why: AVG의 분모는 NULL이 아닌 행 수 4입니다.
+```
+
+<!-- more -->
 - 10번·20번 부서는 `COMM`이 전부 NULL이다. `COUNT(COMM)`은 0이지만 `SUM`·`AVG`는 NULL로 비어 있다.
 - 모델링에서 이런 칼럼에 기본값 0을 둘지 정하는 이유다. 기본값을 두면 "정해지지 않음"과 "0원"을 구분할 수 없게 되니 업무 의미를 보고 고른다.
 
@@ -148,8 +181,9 @@ JAMES
 ```
 
 - Oracle은 NULL을 **가장 큰 값**처럼 취급해 오름차순에서 맨 뒤에 둔다. SQL Server는 가장 작은 값처럼 취급해 맨 앞에 둔다.
+<!-- /more -->
 
-## 본질식별자와 인조식별자
+## 6. 본질식별자와 인조식별자
 
 Day 1의 분류 중 "대체 여부"를 깊게 본다.
 
@@ -185,6 +219,11 @@ SELECT * FROM T_ITEM_SURR ORDER BY ITEM_ID;
 - 같은 주문의 같은 상품이 두 행으로 들어갔다. PK `ITEM_ID`가 다르므로 DBMS는 막지 않는다.
 - 같은 데이터를 본질식별자 `(ORDER_NO, PROD_NO)`를 PK로 둔 테이블에 넣으면 두 번째 INSERT가 거부된다.
 
+```demo
+surrogate-sqld
+```
+
+<!-- more -->
 ```sql
 CREATE TABLE T_ITEM_NAT (ORDER_NO NUMBER(4), PROD_NO VARCHAR2(4), QTY NUMBER(3),
   CONSTRAINT T_ITEM_NAT_PK PRIMARY KEY (ORDER_NO, PROD_NO));
@@ -212,14 +251,16 @@ ORA-00001: unique constraint (SCOTT.T_ITEM_NAT_PK) violated on table SCOTT.T_ITE
 | 인덱스 | PK 인덱스 하나 | PK + 본질 칼럼 UNIQUE, **둘이 될 수 있다** |
 | 자식으로 상속 | 칼럼이 여러 개 내려간다 | 칼럼 하나만 내려간다 |
 
-![인조식별자 테이블은 같은 행이 두 번 들어가고 본질식별자 PK 테이블은 두 번째 INSERT 가 거부된다](/diagrams/sqld-w2-surrogate-vs-natural.svg)
-
 - 그래서 교재는 본질식별자가 복잡하지 않다면 본질식별자를 쓰고, 속성 수가 지나치게 많을 때 인조식별자를 검토하라고 정리한다.
 
 > 다음 주부터는 2과목 SQL로 넘어가 SELECT 문과 함수를 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **NULL** : 값이 정해지지 않았거나 모르는 상태. 0이나 공백 문자와 다르다.
 - **UNKNOWN** : NULL을 `=`·`<>`로 비교했을 때의 결과. WHERE 절에서는 거짓처럼 걸러진다.
 - **IS NULL** : NULL 여부를 확인하는 비교 연산자. 부정형은 `IS NOT NULL`이다.
@@ -228,6 +269,7 @@ ORA-00001: unique constraint (SCOTT.T_ITEM_NAT_PK) violated on table SCOTT.T_ITE
 - **본질식별자** : 업무에 의해 만들어진 식별자. 원조식별자라고도 한다.
 - **인조식별자** : 업무에는 없지만 키를 단순하게 하려고 만든 식별자. 일련번호가 대표적이다.
 - **UNIQUE 인덱스** : 칼럼 값의 중복을 막는 인덱스. 인조식별자를 쓸 때 본질 칼럼에 추가로 필요하다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
