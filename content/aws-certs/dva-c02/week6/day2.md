@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - DynamoDB: 파티션 키 설계의 수학, LSI/GSI 내부 동작, Single-Table Design
 
-DynamoDB를 처음 배울 때 "파티션 키를 잘 골라야 한다"는 말을 듣지만, "잘 고른다"의 수학적 의미는 잘 가르쳐주지 않는다. 이 day에서는 세 가지를 다룬다. 파티션 키 설계가 왜 수학적 문제인지, LSI와 GSI가 내부적으로 어떻게 다르게 저장되는지, 그리고 여러 테이블을 하나로 합치는 Single-Table Design이 왜 DynamoDB의 표준 패턴인지를 짚는다.
+오늘은 키와 인덱스를 설계한다. 샤딩, LSI와 GSI, 단일 테이블, Query와 Scan까지다.
 
-## 파티션 키 카디널리티의 수학
-
-파티션 키의 "좋은 선택"을 수학으로 정의하면 이렇다: **모든 파티션에 걸쳐 읽기/쓰기 부하가 균등하게 분산되도록 해야 한다**.
+## 1. 카디널리티와 Write Sharding
 
 이 균등 분산을 측정하는 지표가 카디널리티(Cardinality)와 편향도(Skewness)다.
 
@@ -50,11 +49,19 @@ def query_all_shards(date: str, shard_count: int = 10):
 
 Write Sharding의 단점은 읽기 시 **Scatter-Gather** 패턴이 필요하다는 것이다 — 모든 샤드를 쿼리한 후 결과를 합쳐야 한다. 읽기 복잡도가 증가하므로 "핫 파티션이 심각한 쓰기 집중 시나리오"에서만 사용한다.
 
+```demo
+w6-shard-dva-c02
+```
+
+<!-- more -->
+DynamoDB를 처음 배울 때 "파티션 키를 잘 골라야 한다"는 말을 듣지만, "잘 고른다"의 수학적 의미는 잘 가르쳐주지 않는다. 이 day에서는 세 가지를 다룬다. 파티션 키 설계가 왜 수학적 문제인지, LSI와 GSI가 내부적으로 어떻게 다르게 저장되는지, 그리고 여러 테이블을 하나로 합치는 Single-Table Design이 왜 DynamoDB의 표준 패턴인지를 짚는다.
+
+파티션 키의 "좋은 선택"을 수학으로 정의하면 이렇다: **모든 파티션에 걸쳐 읽기/쓰기 부하가 균등하게 분산되도록 해야 한다**.
+
 Write Sharding은 분산 데이터베이스 이론에서 "horizontal partitioning"의 응용이다. Cassandra의 "wide partitions" 문제를 해결하는 방법과 동일한 원리다. 샤드 수(Fan-out Factor)는 예상 피크 WCU / 파티션당 WCU 한도(1,000)로 계산한다. 피크 WCU가 8,000이면 최소 8개 샤드가 필요하다. 10개로 잡으면 여유분이 생긴다.
+<!-- /more -->
 
-## LSI vs GSI — 내부 저장 방식의 근본적 차이
-
-LSI와 GSI는 둘 다 "보조 인덱스"지만 내부 구현이 완전히 다르다.
+## 2. LSI와 GSI
 
 **LSI(Local Secondary Index)**: "로컬"이라는 이름이 의미하듯, 기본 테이블의 **같은 파티션 안에** 인덱스 데이터가 저장된다. 기본 테이블의 파티션 키를 그대로 사용하면서 정렬 키만 바꾸는 것이다.
 
@@ -72,13 +79,39 @@ LSI(PK=userId, SK=orderDate 대신):
   └── Item(orderDate=2026-02, orderId=O002, ...)
 ```
 
+**GSI(Global Secondary Index)**: "글로벌"이라는 이름이 의미하듯, 기본 테이블과 **완전히 별도의 파티션에** 인덱스 데이터가 저장된다. 기본 테이블의 파티션 키와 다른 속성을 GSI 파티션 키로 사용할 수 있다.
+
+| 특성 | LSI | GSI |
+|------|-----|-----|
+| 파티션 키 | 기본 테이블과 동일 | 다른 속성 가능 |
+| 정렬 키 | 다른 속성 | 다른 속성 |
+| 저장 위치 | 기본 파티션 내부 | 별도 파티션 |
+| 생성 시점 | 테이블 생성 시만 | 언제든 |
+| 일관성 | 강력한 일관성 지원 | 최종 일관성만 |
+| 용량 | 기본 테이블 공유 | 별도 설정 |
+| 최대 개수 | 5개 | 20개 |
+| 항목 컬렉션 한도 | 10GB (PK 기준) | 해당 없음 |
+
+```demo
+w6-index-dva-c02
+```
+
+```check
+q: 테이블을 만든 뒤에 추가할 수 있는 인덱스는?
++ GSI
+- LSI
+- 둘 다 불가
+why: LSI는 테이블을 만들 때만 정의합니다.
+```
+
+<!-- more -->
+LSI와 GSI는 둘 다 "보조 인덱스"지만 내부 구현이 완전히 다르다.
+
 LSI는 기본 테이블과 같은 파티션에 있으므로:
 - **강력한 일관성 읽기 지원** (같은 노드에서 읽기 가능)
 - **별도 RCU/WCU 불필요** (기본 테이블 용량 공유)
 - **테이블 생성 시에만 정의 가능** (이후 추가/삭제 불가)
 - **단일 파티션 항목 컬렉션 10GB 제한** (PK 기준으로 합산)
-
-**GSI(Global Secondary Index)**: "글로벌"이라는 이름이 의미하듯, 기본 테이블과 **완전히 별도의 파티션에** 인덱스 데이터가 저장된다. 기본 테이블의 파티션 키와 다른 속성을 GSI 파티션 키로 사용할 수 있다.
 
 ```
 기본 테이블:
@@ -99,40 +132,30 @@ GSI는 별도 파티션이므로:
 - **언제든 추가/삭제 가능**
 - **Projection 설정** (KEYS_ONLY, INCLUDE, ALL)
 
-| 특성 | LSI | GSI |
-|------|-----|-----|
-| 파티션 키 | 기본 테이블과 동일 | 다른 속성 가능 |
-| 정렬 키 | 다른 속성 | 다른 속성 |
-| 저장 위치 | 기본 파티션 내부 | 별도 파티션 |
-| 생성 시점 | 테이블 생성 시만 | 언제든 |
-| 일관성 | 강력한 일관성 지원 | 최종 일관성만 |
-| 용량 | 기본 테이블 공유 | 별도 설정 |
-| 최대 개수 | 5개 | 20개 |
-| 항목 컬렉션 한도 | 10GB (PK 기준) | 해당 없음 |
-
 GSI의 비동기 복제 지연은 일반적으로 밀리초 수준이지만, 테이블에 쓰기 부하가 높거나 GSI WCU가 부족하면 수 초까지 늘어날 수 있다. 특히 GSI WCU가 기본 테이블 WCU보다 낮으면 GSI가 쓰기를 따라가지 못해 지연이 증가한다. 심각한 경우 기본 테이블 쓰기 자체가 throttling된다 — 이것이 "GSI WCU ≥ 기본 테이블 WCU"를 유지해야 하는 이유다.
+<!-- /more -->
 
-![LSI는 기본 테이블과 같은 파티션 안에 저장되어 강한 일관성을 지원하고, GSI는 별도 파티션에 비동기 복제되어 최종 일관성만 지원한다](/diagrams/dva-c02-w6-lsi-vs-gsi.svg)
-
-## GSI Throttling — DynamoDB의 대표적인 함정
+## 3. GSI 스로틀링
 
 GSI WCU가 기본 테이블 WCU보다 낮을 때 발생하는 연쇄 문제:
 
-![초당 800 쓰기는 기본 테이블 1,000 WCU 안이지만 GSI 복제가 100 WCU 에 막혀 스로틀되고, 그 역압으로 기본 테이블 쓰기까지 스로틀된다.](/diagrams/dva-c02-w6-gsi-backpressure.svg)
-
 해결책:
 
+> ⚠️ **함정**: 기본 테이블 WCU는 충분히 잡지만 GSI WCU를 기본 테이블의 절반 정도로 설정한다. 이것이 "무작위로 발생하는" throttling의 원인인 경우가 많다.
+
+```demo
+w6-backpressure-dva-c02
+```
+
+<!-- more -->
 1. GSI WCU를 기본 테이블과 동일하게 설정
 2. 온디맨드 모드로 변경 (자동 확장)
 3. 불필요한 GSI 제거
 
 온디맨드 모드로 테이블을 설정하면 GSI도 자동으로 온디맨드가 되므로 WCU 불일치 문제가 해결된다. 프로비저닝 모드에서는 GSI WCU를 항상 기본 테이블 WCU 이상으로 유지해야 한다.
+<!-- /more -->
 
-> ⚠️ **함정**: 기본 테이블 WCU는 충분히 잡지만 GSI WCU를 기본 테이블의 절반 정도로 설정한다. 이것이 "무작위로 발생하는" throttling의 원인인 경우가 많다.
-
-## GSI Projection — 인덱스에 어떤 속성을 저장할까
-
-GSI를 만들 때 기본 테이블의 어떤 속성을 인덱스에 포함할지(Projection) 결정해야 한다.
+## 4. Projection
 
 | Projection 유형 | 인덱스에 저장 | 스토리지 비용 | 추가 조회 필요 |
 |---------------|-------------|------------|-------------|
@@ -167,15 +190,17 @@ def get_pending_orders(status: str) -> list:
     return response['Responses']['OrdersTable']
 ```
 
-## Single-Table Design — DynamoDB의 표준 패턴
+<!-- more -->
+GSI를 만들 때 기본 테이블의 어떤 속성을 인덱스에 포함할지(Projection) 결정해야 한다.
+<!-- /more -->
+
+## 5. Single-Table Design
 
 관계형 DB에서 개발자는 보통 엔티티별로 테이블을 만든다 — Users 테이블, Orders 테이블, Products 테이블. DynamoDB에서 이 방식을 그대로 따르면 성능 문제가 생긴다.
 
 예를 들어 "특정 사용자의 최근 주문 10개와 사용자 프로필"을 한 화면에 보여줄 때:
 - 멀티테이블 방식: GetItem(Users) + Query(Orders) = 2번의 네트워크 왕복
 - 단일 테이블 방식: Query(단일 테이블) = 1번의 네트워크 왕복
-
-DynamoDB 내부의 Werner Vogels팀과 Rick Houlihan이 수년에 걸쳐 정립한 것이 Single-Table Design이다.
 
 ```
 [Single-Table Design 예시: 전자상거래]
@@ -207,14 +232,19 @@ ORDER#O001    | STATUS          | status, updatedAt
    Query(PK=PRODUCT#P001, SK begins_with("REVIEW#"))
 ```
 
-![한 테이블에 PK 와 SK 로 섞인 항목을 PK=USER#U001 로 Query 하면 프로필과 주문과 리뷰를 한 번에 읽는다](/diagrams/dva-c02-w6-single-table-design.svg)
+<!-- more -->
+DynamoDB 내부의 Werner Vogels팀과 Rick Houlihan이 수년에 걸쳐 정립한 것이 Single-Table Design이다.
 
 Single-Table Design은 RDBMS의 정규화(Normalization)와 반대되는 역정규화(Denormalization) 전략이다. 정규화는 데이터 중복을 줄이고 일관성을 높이지만 JOIN이 필요하다. 역정규화는 데이터 중복을 허용하지만 JOIN 없이 빠른 조회가 가능하다. DynamoDB는 JOIN 자체가 없으므로 역정규화가 필수다. 이 설계 철학은 Google의 Bigtable 논문(2006)에서도 동일하게 나타나며, "store data how you use it"이라는 원칙으로 요약된다.
+<!-- /more -->
 
-## Sparse Index — 조건부 GSI 인덱싱
+## 6. Sparse Index
 
 Sparse Index는 특정 속성을 가진 항목만 GSI에 포함되게 하는 고급 패턴이다.
 
+실용 사례: 처리되지 않은 메시지만 인덱싱하기. `processedAt` 속성이 없는 항목만 GSI에 포함 → 처리 대기 메시지만 효율적으로 조회.
+
+<!-- more -->
 ```
 User 항목들:
   User#001: {isAdmin: true, email: "admin@example.com"}
@@ -230,12 +260,9 @@ GSI에 포함되는 항목:
   Query(GSI, PK=isAdmin, value=true) → User#001, User#003만 반환
   → 수백만 일반 사용자를 모두 스캔할 필요 없음
 ```
+<!-- /more -->
 
-실용 사례: 처리되지 않은 메시지만 인덱싱하기. `processedAt` 속성이 없는 항목만 GSI에 포함 → 처리 대기 메시지만 효율적으로 조회.
-
-## Query vs Scan의 비용 차이 수학
-
-Query와 Scan의 비용 차이를 실제 수치로 보면 직관적으로 이해된다.
+## 7. Query와 Scan
 
 ```
 [시나리오] 
@@ -258,10 +285,6 @@ FilterExpression 함정:
   Query(userId=U001) + FilterExpression(status=COMPLETED)
   10,000개 읽고 8,000개 필터링 → 1,250 RCU 소비 (필터 무관)
 ```
-
-가상의 사례로, Lambda 함수가 매분 Scan으로 미처리 트랜잭션을 찾게 하면 RCU 소비와 청구 비용이 급증한다. Query + GSI 패턴으로 바꾸면 RCU 소비가 크게 줄어든다. Scan은 "절대 사용 금지"가 아니라 테이블 마이그레이션이나 데이터 백업처럼 명확한 이유가 있을 때만 쓴다.
-
-## Query의 페이지네이션 처리
 
 DynamoDB의 Query는 한 번에 최대 1MB 데이터를 반환한다. 결과가 1MB를 초과하면 `LastEvaluatedKey`가 반환되고, 다음 페이지를 요청하려면 이 키를 `ExclusiveStartKey`로 전달해야 한다.
 
@@ -287,11 +310,30 @@ def query_all_orders(user_id: str) -> list:
     return all_items
 ```
 
+Scan은 일반적으로 피해야 하지만, 데이터 마이그레이션이나 전체 테이블 처리가 필요할 때는 **Parallel Scan**으로 성능을 높일 수 있다.
+
+Parallel Scan에서 세그먼트 수는 보통 테이블 파티션 수 이하로 설정한다. 너무 많은 세그먼트는 오히려 overhead가 생긴다.
+
+오늘 살펴본 파티션 키 카디널리티의 수학, LSI/GSI의 내부 차이, Single-Table Design 패턴은 DynamoDB를 "제대로" 사용하는 핵심이다. 다음 day에서는 읽기/쓰기 용량 단위를 계산하는 수학과 DynamoDB Streams의 내부 동작을 살펴본다.
+
+```check
+q: Query 결과가 1MB를 넘으면?
+- 오류가 난다
++ LastEvaluatedKey로 이어서 요청한다
+- 자동으로 전부 온다
+why: 페이지를 이어 받지 않으면 데이터가 빠집니다.
+```
+
+<!-- more -->
+Query와 Scan의 비용 차이를 실제 수치로 보면 직관적으로 이해된다.
+
+가상의 사례로, Lambda 함수가 매분 Scan으로 미처리 트랜잭션을 찾게 하면 RCU 소비와 청구 비용이 급증한다. Query + GSI 패턴으로 바꾸면 RCU 소비가 크게 줄어든다. Scan은 "절대 사용 금지"가 아니라 테이블 마이그레이션이나 데이터 백업처럼 명확한 이유가 있을 때만 쓴다.
+
+### Query의 페이지네이션 처리
+
 페이지네이션을 무시하고 첫 페이지만 처리하면 데이터 누락이 발생한다. 특히 Lambda 함수에서 DynamoDB를 호출할 때 이 실수가 자주 발생한다.
 
-## Parallel Scan — 대규모 데이터 마이그레이션
-
-Scan은 일반적으로 피해야 하지만, 데이터 마이그레이션이나 전체 테이블 처리가 필요할 때는 **Parallel Scan**으로 성능을 높일 수 있다.
+### Parallel Scan — 대규모 데이터 마이그레이션
 
 ```python
 import threading
@@ -321,10 +363,7 @@ def parallel_scan(table, num_threads: int = 10) -> list:
     
     return results
 ```
-
-Parallel Scan에서 세그먼트 수는 보통 테이블 파티션 수 이하로 설정한다. 너무 많은 세그먼트는 오히려 overhead가 생긴다.
-
-오늘 살펴본 파티션 키 카디널리티의 수학, LSI/GSI의 내부 차이, Single-Table Design 패턴은 DynamoDB를 "제대로" 사용하는 핵심이다. 다음 day에서는 읽기/쓰기 용량 단위를 계산하는 수학과 DynamoDB Streams의 내부 동작을 살펴본다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

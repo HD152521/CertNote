@@ -1,16 +1,11 @@
+<!-- layout: steps -->
 # Day 3 - STS와 정책 조건: 임시 자격증명의 깊은 세계
 
-어제 Role을 보며 "STS가 임시 자격증명을 발급한다"고 한 줄로 넘어갔다. 그런데 그 임시 자격증명이 정확히 어떤 구조이고, 어떻게 검증되고, 어떻게 만료되는지를 모르면 실무에서 만나는 IAM 문제들 — "왜 SDK가 갑자기 401을 던지지?", "왜 federation 토큰이 1시간 후에 죽지?", "왜 Lambda가 자기 함수 ARN을 모르지?" — 를 풀 수 없다.
+어제의 Role을 한 단계 더 파고든다. 임시 자격증명, 신뢰 정책, 조건, 그리고 평가 순서를 본다.
 
-오늘은 STS의 4개 API를 깊이 보고, 정책의 Condition 키들을 ABAC 관점에서 분석하고, 리소스 기반 정책의 cross-account 패턴 — 특히 confused deputy 문제와 External ID — 를 본다. 시험 범위에 들고, 실무에서 IAM이 깨질 때 가장 먼저 확인하는 영역이기도 하다.
-
-## STS: Security Token Service의 정체
+## 1. STS와 API 다섯 가지
 
 STS는 **임시 자격증명을 발급하는 글로벌 서비스**다. 2011년 출시됐고, 처음엔 `sts.amazonaws.com`(글로벌)만 있었지만 2018년부터 리전별 endpoint(`sts.ap-northeast-2.amazonaws.com`)가 권장된다. 이유는 latency와 신뢰성. 글로벌 endpoint는 us-east-1에 물리적으로 위치하므로, us-east-1 장애 시 글로벌 endpoint도 죽는다. 리전 endpoint를 쓰면 그 리전 안에서만 의존성이 닫힌다.
-
-STS가 왜 별도의 서비스로 분리됐는지를 보면 클라우드 자격증명 모델의 본질이 보인다. 전통적인 시스템에서는 인증(authentication)과 인가(authorization)가 한 곳에 묶여 있었다(LDAP, AD, Kerberos KDC). 그런데 AWS처럼 수백 개 서비스에 수억 개 자원이 흩어진 환경에서는 그 모델이 안 통한다. 그래서 AWS는 인증의 결과를 **검증 가능한 토큰**으로 만들어 흘려보내고, 각 서비스가 그 토큰만 보고 권한 평가를 한다. STS가 토큰 발급자(token issuer)이고, IAM은 권한 정책 저장소이고, 각 서비스(S3, DynamoDB...)는 token verifier 역할을 한다. 이게 OAuth2/OIDC 모델과 정확히 같은 구조다.
-
-STS의 핵심 API는 다섯 가지다.
 
 | API | 입력 | 출력 | 용도 |
 |------|------|------|------|
@@ -21,11 +16,21 @@ STS의 핵심 API는 다섯 가지다.
 | `GetFederationToken` | Name, Policy | 임시 자격증명 (15분~36시간) | 커스텀 federation broker |
 | `GetCallerIdentity` | (none) | 현재 호출자의 ARN | 디버깅 |
 
-AssumeRole이 반환하는 자격증명은 ① AccessKeyId(시작이 `ASIA`로 다름, 영구 키는 `AKIA`), ② SecretAccessKey, ③ **SessionToken**(JWT 비슷한 구조의 base64 문자열) 3종 세트다. SDK가 API를 호출할 때 SigV4 서명에 모든 3개를 사용한다. AWS 서비스는 받은 SessionToken을 STS 공개키로 검증해 만료 여부와 권한을 확인한다. 영구 키와 달리 임시 키는 STS 측에서 즉시 revoke가 가능하다(`aws sts revoke-credentials` 또는 `revoke older sessions` 액션). 더 흥미로운 점은 SessionToken 안에 원래 Role의 권한 스냅샷이 박혀 있어, 발급 이후 Role의 Permission Policy를 바꿔도 그 세션엔 반영되지 않는다. AWS가 검증을 분산할 수 있는 이유다.
-
 AccessKeyId의 prefix가 자격증명 종류를 알려준다. `AKIA`는 영구 IAM User key, `ASIA`는 STS 임시 키, `AROA`는 Role 식별자, `AGPA`는 Group, `AIDA`는 User. 보안 도구가 GitHub에 키가 노출됐는지 검사할 때 이 prefix로 정규식을 짠다. truffleHog, GitGuardian 같은 도구가 정확히 이 패턴을 본다. `ASIA`로 시작하는 키가 노출되면 정상적으론 곧 만료되지만, 발급 후 12시간 이내라면 여전히 위험하다.
 
-## AssumeRole의 Trust Policy: 누가 이 Role을 빌릴 수 있는가
+<!-- more -->
+어제 Role을 보며 "STS가 임시 자격증명을 발급한다"고 한 줄로 넘어갔다. 그런데 그 임시 자격증명이 정확히 어떤 구조이고, 어떻게 검증되고, 어떻게 만료되는지를 모르면 실무에서 만나는 IAM 문제들 — "왜 SDK가 갑자기 401을 던지지?", "왜 federation 토큰이 1시간 후에 죽지?", "왜 Lambda가 자기 함수 ARN을 모르지?" — 를 풀 수 없다.
+
+오늘은 STS의 4개 API를 깊이 보고, 정책의 Condition 키들을 ABAC 관점에서 분석하고, 리소스 기반 정책의 cross-account 패턴 — 특히 confused deputy 문제와 External ID — 를 본다. 시험 범위에 들고, 실무에서 IAM이 깨질 때 가장 먼저 확인하는 영역이기도 하다.
+
+STS가 왜 별도의 서비스로 분리됐는지를 보면 클라우드 자격증명 모델의 본질이 보인다. 전통적인 시스템에서는 인증(authentication)과 인가(authorization)가 한 곳에 묶여 있었다(LDAP, AD, Kerberos KDC). 그런데 AWS처럼 수백 개 서비스에 수억 개 자원이 흩어진 환경에서는 그 모델이 안 통한다. 그래서 AWS는 인증의 결과를 **검증 가능한 토큰**으로 만들어 흘려보내고, 각 서비스가 그 토큰만 보고 권한 평가를 한다. STS가 토큰 발급자(token issuer)이고, IAM은 권한 정책 저장소이고, 각 서비스(S3, DynamoDB...)는 token verifier 역할을 한다. 이게 OAuth2/OIDC 모델과 정확히 같은 구조다.
+
+STS의 핵심 API는 다섯 가지다.
+
+AssumeRole이 반환하는 자격증명은 ① AccessKeyId(시작이 `ASIA`로 다름, 영구 키는 `AKIA`), ② SecretAccessKey, ③ **SessionToken**(JWT 비슷한 구조의 base64 문자열) 3종 세트다. SDK가 API를 호출할 때 SigV4 서명에 모든 3개를 사용한다. AWS 서비스는 받은 SessionToken을 STS 공개키로 검증해 만료 여부와 권한을 확인한다. 영구 키와 달리 임시 키는 STS 측에서 즉시 revoke가 가능하다(`aws sts revoke-credentials` 또는 `revoke older sessions` 액션). 더 흥미로운 점은 SessionToken 안에 원래 Role의 권한 스냅샷이 박혀 있어, 발급 이후 Role의 Permission Policy를 바꿔도 그 세션엔 반영되지 않는다. AWS가 검증을 분산할 수 있는 이유다.
+<!-- /more -->
+
+## 2. 신뢰 정책
 
 Role을 만들 때 함께 정의하는 Trust Policy는 "**누가** 이 Role을 assume할 수 있는가"를 결정한다. 이건 일반 Permission Policy와 다른 종류의 정책이다. Permission Policy가 "이 Role을 쓰는 사람이 무엇을 할 수 있나"를 정한다면, Trust Policy는 그 한 단계 위의 게이트키퍼다.
 
@@ -52,15 +57,19 @@ Role을 만들 때 함께 정의하는 Trust Policy는 "**누가** 이 Role을 a
 }
 ```
 
-![Caller가 STS에 AssumeRole을 요청하면 Trust Policy를 검사한 뒤 임시 자격증명을 발급해 Target Resource에 접근한다](/diagrams/dva-c02-w1-assumerole-flow.svg)
-
 `Principal`이 누구를 허용할지를 결정한다. `Service`는 AWS 서비스(예: `ec2.amazonaws.com`, `lambda.amazonaws.com`), `AWS`는 같은 또는 다른 계정의 IAM 엔터티, `Federated`는 SAML/OIDC provider다. Trust Policy가 막으면 Permission Policy가 아무리 넓어도 assume이 안 된다.
 
+```demo
+w1-assume-dva-c02
+```
+
+<!-- more -->
 서비스 principal의 이름이 직관과 다르게 잡힌 경우가 있다. 예를 들어 ECS Task Role의 Trust Principal은 `ecs.amazonaws.com`이 아니라 `ecs-tasks.amazonaws.com`이다. Lambda는 `lambda.amazonaws.com`이지만 Lambda@Edge용 Role은 `lambda.amazonaws.com`과 `edgelambda.amazonaws.com` 두 개를 동시에 trust해야 한다. RDS Enhanced Monitoring은 `monitoring.rds.amazonaws.com`이라는 이상한 이름을 쓴다. 이런 비대칭은 AWS의 서비스 진화 역사에서 비롯됐고, 함정 보기로 쓰이기 쉽다.
 
 > ⚠️ **함정**: Trust Policy의 Principal에 `"AWS": "arn:aws:iam::123456789012:root"`을 적었다고 해서 "그 계정의 root user만" 허용하는 게 아니다. **그 계정 안의 모든 IAM 엔터티가 잠재적 허용 대상**이라는 뜻이다. 실제 assume이 일어나려면 그 엔터티가 자기 계정 안에서 `sts:AssumeRole` 권한도 가져야 한다(양쪽 평가). 그래서 cross-account는 항상 양쪽 정책이 모두 허용해야 동작한다.
+<!-- /more -->
 
-## Confused Deputy 문제와 External ID
+## 3. 혼동된 대리인과 External ID
 
 시험 시나리오로 나오고 실무에서도 사고가 나는 부분이다. 시나리오는 이렇다. SaaS 백업 회사 SaaS-Backup이 우리 S3에 백업 데이터를 쓰기 위해 우리 계정에 Role을 만든다. Trust Policy의 Principal은 SaaS-Backup의 계정 ID로 잡는다.
 
@@ -68,9 +77,23 @@ Role을 만들 때 함께 정의하는 Trust Policy는 "**누가** 이 Role을 a
 
 해결책이 **External ID**다. 우리 Role의 Trust Policy에 `sts:ExternalId` Condition을 추가해 우리만 아는 비밀 문자열을 강제한다. SaaS-Backup이 우리 Role을 assume하려면 우리가 알려준 External ID를 같이 보내야 한다. X는 우리 External ID를 모르므로 SaaS-Backup이 X의 요청을 처리하려 해도 우리 Role 검증에 실패한다.
 
-External ID는 흔히 "비밀번호"로 오해되지만, 실은 "**고객 식별자**"에 가깝다. 강력한 무작위성보다 "각 고객마다 다른 값"이 핵심이다. SaaS 측에서는 고객별 External ID를 DB에 저장해 매번 다르게 사용한다. AWS는 모든 third-party SaaS Role 설정 시 External ID를 강제로 사용하라고 권장한다. Datadog, New Relic, Splunk, Snowflake 모두 가입 시 External ID를 자동 생성해서 보여준다.
+```demo
+confused-deputy
+```
 
-## Condition: ABAC의 엔진
+```check
+q: 여러 고객의 Role을 빌리는 SaaS를 안전하게 신뢰하려면?
++ 신뢰 정책에 sts:ExternalId 조건
+- Role 이름을 길게 짓기
+- 세션 시간을 늘리기
+why: 고객마다 다른 External ID가 대리인의 혼동을 막습니다.
+```
+
+<!-- more -->
+External ID는 흔히 "비밀번호"로 오해되지만, 실은 "**고객 식별자**"에 가깝다. 강력한 무작위성보다 "각 고객마다 다른 값"이 핵심이다. SaaS 측에서는 고객별 External ID를 DB에 저장해 매번 다르게 사용한다. AWS는 모든 third-party SaaS Role 설정 시 External ID를 강제로 사용하라고 권장한다. Datadog, New Relic, Splunk, Snowflake 모두 가입 시 External ID를 자동 생성해서 보여준다.
+<!-- /more -->
+
+## 4. Condition과 ABAC
 
 Policy의 Condition 절은 IAM 평가의 가장 강력한 부분이다. AWS는 수백 개의 condition key를 제공하는데, 시험에서 알아야 할 것들을 분류해 두면 빠르다.
 
@@ -92,23 +115,29 @@ Policy의 Condition 절은 IAM 평가의 가장 강력한 부분이다. AWS는 �
 | EC2 서비스 | `ec2:InstanceType` | "t3 패밀리만 허용" |
 |  | `ec2:ResourceTag/Owner` | 인스턴스 태그 기준 |
 
-`aws:PrincipalTag`와 `aws:RequestTag`의 조합은 ABAC의 핵심이다. Engineering 부서 사용자는 `Dept=Engineering` 태그를 갖고, Engineering이 만드는 자원도 `Dept=Engineering` 태그를 가져야 한다고 강제하면, 단일 정책으로 부서별 자원 분리를 구현할 수 있다. Identity와 자원에 같은 태그가 붙어 있을 때만 액션을 허용하는 패턴: `"Condition": {"StringEquals": {"aws:RequestTag/Dept": "${aws:PrincipalTag/Dept}"}}`. RBAC라면 부서마다 Group과 Policy를 만들어야 하는데, ABAC로는 정책 하나로 끝난다.
-
 > ⚠️ **함정**: `aws:SourceIp`는 **AWS 서비스를 경유하면 동작하지 않는다**. 예를 들어 Lambda가 S3를 호출할 때 `aws:SourceIp`로 사내 IP만 허용하는 정책은 막혀 버린다. Lambda → S3는 AWS 내부망에서 호출되므로 SourceIp가 사내 IP가 아닌 AWS 내부 IP다. 이런 경우 `aws:SourceVpc`나 `aws:SourceVpce`(VPC Endpoint) 키를 써야 한다.
 
-## IRSA: EKS의 IAM 통합
+<!-- more -->
+`aws:PrincipalTag`와 `aws:RequestTag`의 조합은 ABAC의 핵심이다. Engineering 부서 사용자는 `Dept=Engineering` 태그를 갖고, Engineering이 만드는 자원도 `Dept=Engineering` 태그를 가져야 한다고 강제하면, 단일 정책으로 부서별 자원 분리를 구현할 수 있다. Identity와 자원에 같은 태그가 붙어 있을 때만 액션을 허용하는 패턴: `"Condition": {"StringEquals": {"aws:RequestTag/Dept": "${aws:PrincipalTag/Dept}"}}`. RBAC라면 부서마다 Group과 Policy를 만들어야 하는데, ABAC로는 정책 하나로 끝난다.
+<!-- /more -->
+
+## 5. IRSA: Pod 단위 권한
 
 EKS(Kubernetes on AWS)에서 Pod에 IAM 권한을 주는 표준 방법이 IRSA(IAM Roles for Service Accounts)다. 핵심 아이디어는 Kubernetes Service Account를 OIDC 토큰의 issuer로 만들고, AWS가 그 OIDC provider를 신뢰해서 AssumeRoleWithWebIdentity를 허용하는 것이다.
 
-![Pod 에 주입된 서비스 어카운트 토큰을 SDK 가 STS 에 보내면 STS 가 EKS 클러스터 OIDC 의 공개키로 서명을 검증해 임시 자격 증명을 주고, Pod 는 그것으로 AWS API 를 호출한다.](/diagrams/dva-c02-w1-irsa-sequence.svg)
-
 임시 자격 증명의 유효 시간은 15분부터 Role의 MaxSessionDuration까지이고, SDK가 만료 5분 전에 다시 호출해 갱신한다.
 
+```demo
+w1-irsa-dva-c02
+```
+
+<!-- more -->
 이 메커니즘 덕분에 노드 단위가 아닌 **Pod 단위 권한 분리**가 가능해진다. 같은 워커 노드 위에 있는 두 Pod이 완전히 다른 IAM Role을 가질 수 있다. 2023년 출시된 **EKS Pod Identity**는 OIDC를 거치지 않는 더 단순한 대안으로, eks-pod-identity-agent라는 데몬셋이 메타데이터 endpoint를 노출해 SDK가 직접 받아간다. 차이가 중요한데, IRSA는 클러스터 외부 OIDC provider 설정이 필요하고 multi-cluster 환경에서 관리가 복잡한 반면, Pod Identity는 EKS 콘솔에서 클릭으로 끝난다. 단 Pod Identity는 IRSA보다 늦게 나와서 일부 third-party 운영자(Karpenter, Cluster Autoscaler 구버전)와 호환되지 않는다.
 
 IRSA의 OIDC 검증 흐름은 standard JWT 검증이다. STS는 EKS 클러스터의 OIDC issuer URL(예: `oidc.eks.ap-northeast-2.amazonaws.com/id/ABCDEF1234`)에서 JWKS를 가져와 캐싱하고, 토큰의 서명을 검증한다. 토큰의 `sub` 클레임이 `system:serviceaccount:default:my-sa` 형태라서, IAM Role의 Trust Policy에서 `oidc.eks...:sub` Condition으로 특정 Service Account만 허용할 수 있다. 만약 Condition을 빼면 클러스터의 모든 Pod이 그 Role을 빌릴 수 있어 큰 보안 구멍이 된다. 함정이 되기 쉬운 부분이다.
+<!-- /more -->
 
-## Cross-Account의 4가지 패턴
+## 6. 계정을 넘는 패턴
 
 | 패턴 | 메커니즘 | 적합한 경우 |
 |------|------|------|
@@ -119,12 +148,29 @@ IRSA의 OIDC 검증 흐름은 standard JWT 검증이다. STS는 EKS 클러스터
 
 Role chaining에는 숨은 제약이 있다. **체이닝된 세션은 최대 1시간**이다. A 계정에서 B Role을 assume할 때 `DurationSeconds=12*3600`을 줘도, B Role을 통해 C Role을 다시 assume하면 그 세션은 자동으로 1시간 제한이다. AWS가 무한 chaining 공격을 막기 위해 둔 제약인데, 장기 배치 워크로드에서 갑자기 토큰이 만료되는 원인이 되곤 한다. 해결: chaining 대신 처음부터 가장 깊은 Role을 직접 assume하거나, SDK의 자동 refresh 로직을 신뢰한다.
 
+<!-- more -->
 Resource-based policy는 두 방향에서 평가된다는 점이 중요하다. A 계정의 사용자가 B 계정의 S3 버킷에 접근하려면 ① A 계정의 IAM 정책이 S3 접근을 허용하고, ② B 계정의 버킷 정책이 A 계정을 허용해야 한다. **OR가 아니라 AND**다. 단 같은 계정 안의 resource-based policy는 OR로 평가되는데(IAM Policy가 허용하지 않아도 Bucket Policy가 허용하면 OK), cross-account는 AND다. 이 비대칭이 종종 정답을 가른다.
+<!-- /more -->
 
-## 권한 평가 알고리즘의 정확한 순서
+## 7. 권한 평가 순서
 
 IAM 평가 순서는 시험에서 헷갈리기 쉬운 부분이다. AWS는 [공식 문서](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)에서 명시적으로 정의한다.
 
+Explicit Deny는 **맨 마지막이 아니라 가장 먼저**, 여섯 가지 정책 유형을 통틀어 확인되고 모든 Allow를 이긴다는 점이 핵심이다. 그리고 SCP·RCP·Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)도 핵심이다. 다만 "상한을 정한다"가 "Deny만 본다"는 뜻은 아니다 — SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 것인데, 반대로 "SCP는 Deny 문장만 영향을 준다"도 똑같이 틀린 오해다. SCP·RCP도 적용 범위 안에 해당 액션을 허용하는 Allow가 없으면 그 자체로(Deny 문장 없이도) 거부된다.
+
+```demo
+eval-order
+```
+
+```check
+q: 정책 하나에 Deny, 다른 정책에 Allow가 있으면?
+- 나중에 적힌 것이 이긴다
+- Allow가 이긴다
++ 거부된다
+why: 명시적 Deny는 모든 Allow보다 먼저 확인됩니다.
+```
+
+<!-- more -->
 ```
 0. Explicit Deny — SCP·RCP·리소스 기반·자격 증명 기반·권한 경계·세션 정책을
    통틀어 Deny가 하나라도 있으면 그 즉시 최종 결과는 Deny(가장 먼저 확인).
@@ -137,18 +183,15 @@ IAM 평가 순서는 시험에서 헷갈리기 쉬운 부분이다. AWS는 [공�
    적용 범위 밖이면 거부).
 4. Session policy — AssumeRole 시 inline으로 좁힌 범위(필터).
 ```
-
-![Explicit Deny가 여섯 종류 정책 전체를 통틀어 가장 먼저 확인되고, 그다음에야 SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy 순서로 상한 필터가 적용된다 — Resource/Identity Policy만이 실제로 Allow를 부여한다](/diagrams/dva-c02-w1-policy-eval-order.svg)
-
-Explicit Deny는 **맨 마지막이 아니라 가장 먼저**, 여섯 가지 정책 유형을 통틀어 확인되고 모든 Allow를 이긴다는 점이 핵심이다. 그리고 SCP·RCP·Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)도 핵심이다. 다만 "상한을 정한다"가 "Deny만 본다"는 뜻은 아니다 — SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 것인데, 반대로 "SCP는 Deny 문장만 영향을 준다"도 똑같이 틀린 오해다. SCP·RCP도 적용 범위 안에 해당 액션을 허용하는 Allow가 없으면 그 자체로(Deny 문장 없이도) 거부된다.
+<!-- /more -->
 
 ## 정리
 
 오늘의 핵심은 네 가지다. 첫째, STS는 임시 자격증명의 공장이고 AssumeRole·AssumeRoleWithSAML·AssumeRoleWithWebIdentity가 그 3대 주력 API다. 둘째, Condition 절은 IAM이 ABAC로 진화한 엔진이고, `aws:PrincipalTag`와 `aws:RequestTag`의 조합으로 정책 폭발 없이 부서별 자원 분리가 가능하다. 셋째, cross-account 시나리오의 confused deputy 문제는 External ID로 해결한다. 넷째, Explicit Deny는 SCP·RCP·Resource-based·Identity-based·Boundary·Session policy 중 어디서든 가장 먼저 확인되어 모든 Allow를 이기고, 그 다음에야 SCP/RCP → Resource/Identity-based → Boundary → Session policy 순으로 상한 필터가 적용된다.
 
+<!-- more -->
 다음 글에서는 이 위에 올라가는 AWS CLI, SDK, CloudShell의 실전 사용 — 자격증명 체이닝, 프로필 관리, 서명 디버깅 — 을 본다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

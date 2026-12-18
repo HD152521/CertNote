@@ -1,14 +1,11 @@
+<!-- layout: steps -->
 # Day 5 - Week 2 종합: EC2 layer가 한 시스템 안에서 맞물리는 방식
 
-Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Security Group·Key Pair·User Data·EBS·Instance Store·ALB·NLB·ASG — 는 따로 외워두면 잘 안 풀리는 시험이다. 시험 문제는 시나리오로 나오고, 그 시나리오에서 "SG는 다 열려 있는데 왜 안 되지?", "왜 새 인스턴스가 ALB에서 안 보이지?", "왜 cross-AZ traffic 비용이 폭발했지?" 같은 질문이 던져진다. 이 질문들은 각 layer를 따로 보면 답이 안 나오고, **layer들이 어떻게 맞물려 동작하는지**를 봐야 풀린다.
+2주차를 한 시스템 안에 넣어 본다. 요청 하나를 따라가며 어디가 고장 날 수 있는지 찾는다.
 
-오늘은 Week 2의 모든 개념을 한 production-grade 아키텍처 안에 묶고, 그 위에서 헷갈리기 쉬운 함정과 시험 시나리오를 정리한다. 마지막엔 시나리오 기반 종합 연습 문제 12문항으로 실전 감각을 점검한다.
-
-## 한 시스템 안에서 Week 2 전체가 어떻게 맞물리는가
+## 1. 한 시스템에 모두 놓기
 
 전형적인 3-tier 웹 서비스를 EC2 위에 짓는다고 가정한다. 사용자 → CloudFront → ALB → ASG(EC2) → RDS Multi-AZ + ElastiCache 구조다. 이 구조 안에서 Week 2의 각 개념이 어디에 위치하는지를 본다.
-
-![Route 53, CloudFront, ALB, 여러 AZ의 ASG, RDS Multi-AZ와 ElastiCache가 맞물리는 Week 2 전체 시스템 구조](/diagrams/dva-c02-w2-system-overview.svg)
 
 ```
                           [Route 53 (DNS, alias to CloudFront)]
@@ -82,9 +79,19 @@ Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Sec
 5. ALB의 deregistration delay 300초 동안 in-flight 요청 완료
 6. `complete-lifecycle-action` 후 인스턴스 종료, EBS volume은 DeleteOnTermination=true면 같이 삭제
 
-이 시퀀스에 등장한 모든 개념이 Week 2의 시험 범위다. 시험 문제는 이 시퀀스 어딘가에서 한 단계가 망가졌을 때를 시나리오로 묻는다.
+```demo
+w2-journey-dva-c02
+```
 
-## 헷갈리기 쉬운 함정 정리
+<!-- more -->
+Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Security Group·Key Pair·User Data·EBS·Instance Store·ALB·NLB·ASG — 는 따로 외워두면 잘 안 풀리는 시험이다. 시험 문제는 시나리오로 나오고, 그 시나리오에서 "SG는 다 열려 있는데 왜 안 되지?", "왜 새 인스턴스가 ALB에서 안 보이지?", "왜 cross-AZ traffic 비용이 폭발했지?" 같은 질문이 던져진다. 이 질문들은 각 layer를 따로 보면 답이 안 나오고, **layer들이 어떻게 맞물려 동작하는지**를 봐야 풀린다.
+
+오늘은 Week 2의 모든 개념을 한 production-grade 아키텍처 안에 묶고, 그 위에서 헷갈리기 쉬운 함정과 시험 시나리오를 정리한다. 마지막엔 시나리오 기반 종합 연습 문제 12문항으로 실전 감각을 점검한다.
+
+이 시퀀스에 등장한 모든 개념이 Week 2의 시험 범위다. 시험 문제는 이 시퀀스 어딘가에서 한 단계가 망가졌을 때를 시나리오로 묻는다.
+<!-- /more -->
+
+## 2. 함정: 연결과 트래픽
 
 ### 함정 1: SG는 다 열려 있는데 connection이 안 된다
 보통 ① NACL의 ephemeral port outbound 누락, ② Endpoint SG(PrivateLink) inbound 누락, ③ conntrack 한도 초과(인스턴스 타입별), ④ Route Table에 IGW/NAT route 누락 중 하나. SG만 보지 말고 패킷 경로 전체를 따라가야 한다.
@@ -95,12 +102,29 @@ Health check가 통과하는 시점과 application이 fully ready되는 시점�
 ### 함정 3: cross-AZ 비용이 폭발한다
 NLB cross-zone을 켜두고 AZ별 target 수가 다르거나, 두 AWS 계정의 ZoneName 매핑이 달라 PrivateLink가 cross-AZ로 흐를 때. ZoneId 기준으로 align해야 함.
 
+```check
+q: 새 인스턴스가 ALB에서 5xx를 냅니다. 먼저 볼 것은?
++ 앱이 준비되기 전에 health check가 통과했는지
+- 리전이 맞는지
+- IAM 사용자 비밀번호
+why: 검사 경로와 앱 준비 시점이 어긋나면 이런 일이 생깁니다.
+```
+
+## 3. 함정: 저장과 보안
+
 ### 함정 4: EBS snapshot 복원 후 응답이 느리다
 Lazy load 때문이다. Fast Snapshot Restore를 켜거나 `dd`로 모든 block을 한 번 read.
 
 ### 함정 5: User Data에 비밀번호를 박았다가 보안 감사 지적
 IMDS에서 누구나 읽을 수 있다. Secrets Manager + 인스턴스 프로파일로 변경.
 
+### 함정 9: Instance store에 중요 데이터 저장 후 stop
+영구 데이터 소멸. 영구 저장이 필요하면 EBS, 공유가 필요하면 EFS·S3.
+
+### 함정 10: IMDSv1 사용 중 SSRF 공격
+IMDSv2 강제 (`HttpTokens=required`, `HttpPutResponseHopLimit=1`). Capital One 사고의 원인.
+
+<!-- more -->
 ### 함정 6: Spot 회수율이 높아 production이 자주 다운
 `lowest-price` strategy → `capacity-optimized` 또는 `price-capacity-optimized`로 변경. 여러 instance type을 Override에 등록.
 
@@ -110,19 +134,16 @@ st1·sc1은 부팅 불가. SSD(gp2/gp3/io1/io2)만 부팅 가능.
 ### 함정 8: 두 EC2가 같은 EBS volume에 동시 access
 일반 gp3로는 불가. io1/io2 + Nitro + 같은 AZ + Multi-Attach + cluster file system 필요. 보통 EFS가 더 맞는 답.
 
-### 함정 9: Instance store에 중요 데이터 저장 후 stop
-영구 데이터 소멸. 영구 저장이 필요하면 EBS, 공유가 필요하면 EFS·S3.
-
-### 함정 10: IMDSv1 사용 중 SSRF 공격
-IMDSv2 강제 (`HttpTokens=required`, `HttpPutResponseHopLimit=1`). Capital One 사고의 원인.
+### 헷갈리기 쉬운 함정 정리
 
 ### 함정 11: ALB target group의 `target-type=ip`인데 보안 그룹이 매치 안 됨
 IP 타입은 SG 참조가 인스턴스 단위 target과 다르게 동작. ENI의 SG를 정확히 inbound로 허용해야 함.
 
 ### 함정 12: ASG의 desired capacity를 수동으로 바꿔도 scaling policy가 다시 되돌림
 Target Tracking이 켜져 있으면 매번 metric을 보고 desired를 다시 조정. 수동 조정이 필요하면 정책 일시 정지 또는 `suspend-processes`.
+<!-- /more -->
 
-## Week 2 헷갈리는 비교 정리
+## 4. 비교와 약어
 
 | A | B | 핵심 차이 |
 |---|---|---------|
@@ -151,7 +172,8 @@ Target Tracking이 켜져 있으면 매번 metric을 보고 desired를 다시 �
 | Lifecycle Hook (Launching) | Lifecycle Hook (Terminating) | warmup 동안 InService 지연 vs graceful shutdown 동안 종료 지연 |
 | capacity-optimized | lowest-price | 회수율 낮음(production) vs 비용 낮음(batch) |
 
-## Week 2 약어 정리
+<!-- more -->
+### Week 2 약어 정리
 
 | 약어 | 풀네임 |
 |------|--------|
@@ -185,8 +207,9 @@ Target Tracking이 켜져 있으면 매번 metric을 보고 desired를 다시 �
 | **CMK** | Customer Master Key (KMS) |
 | **LCU/NLCU/GLCU** | Load Balancer Capacity Unit (ALB/NLB/GWLB) |
 | **MRK** | Multi-Region Key (KMS) |
+<!-- /more -->
 
-## DVA 특화 시험 포인트 (SAA와 다른 부분)
+## 5. DVA의 시점
 
 DVA는 SAA와 같은 EC2 범위를 다루지만 시험 문제의 시점이 다르다. 같은 ASG라도 DVA는 ① IMDSv2 토큰을 어떻게 boto3에서 다루는지, ② CodeDeploy의 Blue/Green이 ALB target group을 어떻게 조작하는지, ③ Lambda에서 EFS를 어떻게 마운트하는지, ④ User Data 안에서 Secrets Manager 호출 시 인스턴스 프로파일 권한 attach 시점이 언제인지 같은 코드·SDK·옵션 이름 레벨까지 묻는다.
 
@@ -204,9 +227,9 @@ DVA는 SAA와 같은 EC2 범위를 다루지만 시험 문제의 시점이 다�
 
 Week 2는 EC2 layer 전체를 봤다. EC2 자체의 가상화·인스턴스 패밀리·AMI에서 시작해, 그 위의 네트워크 통제(SG, Key Pair, User Data), 디스크 layer(EBS, Instance Store, EFS/FSx), 그리고 트래픽 분산 layer(ALB/NLB, ASG)까지 한 production 아키텍처가 어떻게 짜이는지를 따라왔다. 이 전체가 시험에선 한 시나리오 안에 묶여서 나오므로, 각 layer를 따로 외우는 것보다 "한 인스턴스가 트래픽을 받기까지의 전체 경로"를 머릿속에 그릴 수 있어야 한다.
 
+<!-- more -->
 Week 3부터는 이 EC2 layer 위에 IAM·Lambda·DynamoDB·API Gateway·CodePipeline 같은 DVA-특화 layer가 쌓인다. EC2 layer가 단단히 정리돼 있어야 그 위의 개발자-시점 layer가 잘 올라간다.
-
----
+<!-- /more -->
 
 ## 📝 Week 2 종합 연습 문제 (시나리오 12문항)
 

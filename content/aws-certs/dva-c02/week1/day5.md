@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 1 종합: 인프라와 IAM이 만드는 신뢰의 사슬
 
-지난 4일간 본 것들을 한 줄로 묶으면 "AWS에서 무언가가 동작하려면 ① 어디서(Region/AZ) ② 누가(Principal) ③ 무엇을(Action) ④ 어디에(Resource) ⑤ 어떤 조건(Condition)에서 할 수 있는지가 모두 맞아야 한다"는 문장이 된다. 이 문장이 DVA 시험에서 보안·문제 해결 도메인(합치면 44%) 문제를 푸는 기본 틀이 된다.
+1주차를 하나의 사슬로 묶는다. 호출이 실패할 때 어느 고리가 끊겼는지 찾는 연습이다.
 
-오늘은 1주차의 키 개념들을 시나리오 기반으로 다시 묶고, 시험에서 헷갈리기 쉬운 함정 패턴들을 분류한다. 진도가 아니라 정리 회차이므로 문제와 해설을 더 깊게 둔다. 실제 시험 직전에 다시 한 번 훑기 좋은 형태로 정리한다.
-
-## 1주차의 큰 그림
+## 1. 신뢰의 사슬
 
 ```
 [ AWS Global Infrastructure ]
@@ -23,13 +22,15 @@
 
 AWS의 모든 보안 모델은 **deny-by-default**다. 어떤 자원에 대해서도 명시적 Allow가 없으면 거부된다. SCP 같은 상위 가드레일이 추가로 차단할 수는 있지만 권한을 생성하지는 못한다. 이 모델을 받아들이고 나면 "왜 권한이 안 되지?"라는 질문은 항상 "어디서 Allow가 누락됐나?"의 검색으로 풀린다.
 
-## 헷갈리기 쉬운 함정 패턴
+<!-- more -->
+지난 4일간 본 것들을 한 줄로 묶으면 "AWS에서 무언가가 동작하려면 ① 어디서(Region/AZ) ② 누가(Principal) ③ 무엇을(Action) ④ 어디에(Resource) ⑤ 어떤 조건(Condition)에서 할 수 있는지가 모두 맞아야 한다"는 문장이 된다. 이 문장이 DVA 시험에서 보안·문제 해결 도메인(합치면 44%) 문제를 푸는 기본 틀이 된다.
 
-### 1. "EC2가 S3에 접근 못 함"의 5가지 원인
+오늘은 1주차의 키 개념들을 시나리오 기반으로 다시 묶고, 시험에서 헷갈리기 쉬운 함정 패턴들을 분류한다. 진도가 아니라 정리 회차이므로 문제와 해설을 더 깊게 둔다. 실제 시험 직전에 다시 한 번 훑기 좋은 형태로 정리한다.
+<!-- /more -->
+
+## 2. EC2가 S3에 못 갈 때
 
 대표적인 시나리오다. 단순히 "IAM Role을 attach해라"가 항상 답은 아니다. 가능한 원인은 다음과 같다.
-
-![EC2에서 S3 접근이 실패하는 지점을 순서대로 보여 주는 점검표: 인스턴스 프로파일, 역할 정책, 버킷 쪽 Deny, KMS 권한과 각 증상, 그리고 NAT/엔드포인트가 없을 때의 타임아웃](/diagrams/dva-c02-w1-ec2-s3-checks.svg)
 
 | 원인 | 증상 | 해결 |
 |------|------|------|
@@ -41,9 +42,25 @@ AWS의 모든 보안 모델은 **deny-by-default**다. 어떤 자원에 대해�
 
 > ⚠️ **함정**: SSE-KMS로 암호화된 S3 객체는 IAM의 `s3:GetObject`만으로는 못 읽는다. 같은 Principal에 `kms:Decrypt`도 있어야 하고, KMS Key Policy의 grant 항목에도 그 Principal이 있어야 한다. 시험에서 "S3 권한은 있는데 GetObject가 실패"라는 시나리오에서는 KMS 권한을 먼저 의심한다.
 
-VPC Endpoint 시나리오는 네트워크 레이어의 문제라 IAM 디버깅으로는 안 풀린다. 프라이빗 서브넷의 EC2가 S3에 접근할 때 (1) NAT Gateway 경유로 인터넷 통해 가거나, (2) S3 Gateway Endpoint(라우팅 테이블에 prefix-list 추가) 또는 Interface Endpoint(PrivateLink)로 AWS 내부망에서 가야 한다. NAT를 안 쓰고 Endpoint도 없으면 timeout이 난다. AccessDenied가 아니라 timeout이라는 점이 진단의 단서.
+```demo
+w1-ec2s3-dva-c02
+```
 
-### 2. "Lambda가 다른 계정 자원 접근 못 함"
+```check
+q: SSE-KMS 객체를 읽는데 s3:GetObject를 줬는데도 AccessDenied입니다. 무엇이 더 필요할까?
++ kms:Decrypt
+- s3:ListAllMyBuckets
+- ec2:DescribeInstances
+why: 암호를 풀 KMS 권한이 따로 필요합니다.
+```
+
+<!-- more -->
+### 1. "EC2가 S3에 접근 못 함"의 5가지 원인
+
+VPC Endpoint 시나리오는 네트워크 레이어의 문제라 IAM 디버깅으로는 안 풀린다. 프라이빗 서브넷의 EC2가 S3에 접근할 때 (1) NAT Gateway 경유로 인터넷 통해 가거나, (2) S3 Gateway Endpoint(라우팅 테이블에 prefix-list 추가) 또는 Interface Endpoint(PrivateLink)로 AWS 내부망에서 가야 한다. NAT를 안 쓰고 Endpoint도 없으면 timeout이 난다. AccessDenied가 아니라 timeout이라는 점이 진단의 단서.
+<!-- /more -->
+
+## 3. 계정을 넘는 호출
 
 Cross-account는 "양쪽 합의"가 원칙. Lambda 함수의 실행 역할에 ① `sts:AssumeRole` 권한 + 대상 계정 Role ARN 명시, ② 대상 계정 Role의 Trust Policy에 우리 Role을 Principal로 명시, 둘 다 필요하다.
 
@@ -66,17 +83,29 @@ s3.list_objects_v2(Bucket='other-account-bucket')
 
 이 코드의 함정: 받은 임시 자격증명은 1시간 후 만료되는데, Lambda가 워크플로 안에서 보관하다가 재사용하면 만료 후 호출에 실패한다. 매 호출마다 새로 assume하거나, SDK의 `RefreshableCredentials`를 활용해 자동 갱신을 맡기는 것이 깔끔하다.
 
-### 3. "STS endpoint" 함정
+```demo
+w1-cross-dva-c02
+```
+
+<!-- more -->
+### 2. "Lambda가 다른 계정 자원 접근 못 함"
+<!-- /more -->
+
+## 4. STS endpoint와 Boundary
 
 `sts.amazonaws.com`(글로벌) vs `sts.ap-northeast-2.amazonaws.com`(리전). 시험에서 "us-east-1 장애 시 다른 리전의 워크로드가 자격증명 발급에 실패"라는 시나리오가 나오면 글로벌 STS endpoint를 의심한다. `AWS_STS_REGIONAL_ENDPOINTS=regional`로 전환.
-
-### 4. "Permission Boundary"의 이해
 
 Permission Boundary는 IAM User/Role의 효과적 최대 권한을 정의하는 메커니즘이다. **Boundary에 없는 액션은 Identity Policy에 있어도 차단된다**. 흔히 "관리자가 개발자에게 IAM 관리 권한을 위임하면서 너무 큰 권한이 새어 나가지 않도록" 사용한다. 예: 개발자가 만들 수 있는 모든 Role에 Boundary를 강제하면, 그 Role들이 IAM 자체를 건드릴 수 없게 막을 수 있다.
 
 > ⚠️ **함정**: SCP, Permission Boundary, Session Policy의 차이는 시험에서 헷갈리기 쉬운 짝이다. **SCP**는 계정 전체에 적용되는 Organizations 가드레일, **Permission Boundary**는 특정 IAM Entity의 최대 권한 상한, **Session Policy**는 AssumeRole 호출 시 inline으로 한 번만 좁히는 일회성 가드레일. 셋 다 "권한을 부여하지 않고 차감만 한다"는 공통점이 있다.
 
-## 도메인별 시험 출제 비중과 1주차 매핑
+<!-- more -->
+### 3. "STS endpoint" 함정
+
+### 4. "Permission Boundary"의 이해
+<!-- /more -->
+
+## 5. 시험 비중과 ARN
 
 | 도메인 | 비중 | 1주차에서 다룬 영역 |
 |--------|------|------|
@@ -84,10 +113,6 @@ Permission Boundary는 IAM User/Role의 효과적 최대 권한을 정의하는 
 | 보안 (Security) | 26% | IAM 전체, STS, SigV4 |
 | 테스트 및 배포 (Testing and Deployment) | 22% | (아직 안 다룸) |
 | 문제 해결 (Troubleshooting) | 22% | IAM 정책 시뮬레이션, `--debug`, get-caller-identity |
-
-1주차의 IAM 내용은 보안 26%와 문제 해결 22% 도메인의 바탕이 된다. IAM은 보안과 문제 해결 도메인 문제를 푸는 바탕이 된다.
-
-## 알아둬야 할 ARN 패턴
 
 ARN(Amazon Resource Name)은 `arn:partition:service:region:account-id:resource` 형식이다. 시험에서 알아야 할 패턴은 다음과 같다.
 
@@ -108,13 +133,15 @@ ARN(Amazon Resource Name)은 `arn:partition:service:region:account-id:resource` 
 
 S3와 IAM은 글로벌 서비스라 ARN에 region이 비어 있다(`arn:aws:s3:::`). 다른 서비스는 region이 채워진다. 또 IAM은 account-id가 들어가지만 S3는 안 들어간다(버킷 이름 자체가 글로벌 unique). 그리고 partition은 일반 AWS는 `aws`, GovCloud는 `aws-us-gov`, 중국 리전은 `aws-cn`이다. 정책을 cross-partition으로 복사하면 partition prefix를 바꾸지 않아 fail하는 경우가 있다.
 
+<!-- more -->
+1주차의 IAM 내용은 보안 26%와 문제 해결 22% 도메인의 바탕이 된다. IAM은 보안과 문제 해결 도메인 문제를 푸는 바탕이 된다.
+<!-- /more -->
+
 ## 정리
 
 1주차는 AWS의 "기반"을 깐다. 인프라 지도 위에 IAM이라는 신뢰의 사슬이 얹혀 있고, 그 사슬에 코드의 SDK 호출이 묶인다. 다음 주부터는 이 위에 진짜 컴퓨트(EC2, Lambda, ECS), 데이터(S3, DynamoDB, RDS), 통합(API Gateway, SQS, EventBridge), 배포(CodePipeline 등)가 올라간다.
 
 기억해야 할 핵심 마인드셋: AWS에서 "이게 왜 안 되지?"라는 질문은 대개 "어떤 IAM 평가 단계에서 막혔나?"로 좁혀진다. SCP, Resource Policy, Identity Policy, Permission Boundary, Session Policy, Explicit Deny — 이 6개 레이어 중 하나가 답이다. 그리고 그 답을 찾는 출발점은 `aws sts get-caller-identity`와 IAM Policy Simulator다.
-
----
 
 ## 📝 연습 문제
 

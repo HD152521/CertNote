@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - Lambda 동시성 제어: Token Bucket 알고리즘과 에러 처리 계층
 
-Lambda의 동시성 모델은 처음 보면 단순해 보인다. "함수가 동시에 몇 개 실행되느냐"의 문제처럼 보인다. 하지만 실제로는 계정 전체 한도, 함수별 Reserved 동시성, Provisioned 동시성, 버스트 한도라는 네 개의 다른 메커니즘이 중첩되어 있고, 이 계층 구조를 이해하지 못하면 "내 Lambda가 왜 429를 뱉는지", "왜 다른 팀 함수 때문에 내 함수가 느려지는지"를 설명할 수 없다.
+오늘은 동시에 몇 개가 도는지, 실패하면 어디로 가는지를 정리한다.
 
-에러 처리도 마찬가지다. 동기, 비동기, ESM 세 가지 호출 방식은 에러가 발생했을 때 완전히 다르게 반응한다. 이걸 모르면 Kinesis 샤드가 통째로 막히거나, SQS 메시지가 영원히 재처리되는 사고로 이어진다.
-
-## 동시성의 정의와 계산
+## 1. 동시성 계산
 
 Lambda 동시성은 **특정 시점에 동시에 실행 중인 함수 인스턴스 수**다. 공식은 간단하다.
 
@@ -21,7 +20,25 @@ Lambda 동시성은 **특정 시점에 동시에 실행 중인 함수 인스턴�
 
 이 공식에서 보이는 것처럼, 실행 시간이 길수록 동시성 소비가 크다. 실행에 15분(900초)이 걸리는 작업이 초당 2건씩 들어오면 동시성은 2 × 900 = 1,800이 필요하다 — 계정 기본 한도(1,000)를 초과한다.
 
-## 동시성 네 계층의 완전한 그림
+```demo
+w3-math-dva-c02
+```
+
+```check
+q: 초당 200건, 실행 시간 3초면 필요한 동시성은?
+- 200
++ 600
+- 67
+why: 동시성 = 초당 요청 수 × 실행 시간입니다.
+```
+
+<!-- more -->
+Lambda의 동시성 모델은 처음 보면 단순해 보인다. "함수가 동시에 몇 개 실행되느냐"의 문제처럼 보인다. 하지만 실제로는 계정 전체 한도, 함수별 Reserved 동시성, Provisioned 동시성, 버스트 한도라는 네 개의 다른 메커니즘이 중첩되어 있고, 이 계층 구조를 이해하지 못하면 "내 Lambda가 왜 429를 뱉는지", "왜 다른 팀 함수 때문에 내 함수가 느려지는지"를 설명할 수 없다.
+
+에러 처리도 마찬가지다. 동기, 비동기, ESM 세 가지 호출 방식은 에러가 발생했을 때 완전히 다르게 반응한다. 이걸 모르면 Kinesis 샤드가 통째로 막히거나, SQS 메시지가 영원히 재처리되는 사고로 이어진다.
+<!-- /more -->
+
+## 2. 동시성 네 계층
 
 ```
 계정/리전 전체 한도: 1,000 (기본, 증가 요청 가능)
@@ -35,8 +52,6 @@ Lambda 동시성은 **특정 시점에 동시에 실행 중인 함수 인스턴�
     └── Reserved 없는 모든 함수가 이 500을 두고 경쟁
 ```
 
-![계정 동시성 한도가 함수별 Reserved, Provisioned, 공유 풀로 나뉘는 구조(예: 1,000 중 300·200 예약, 500 공유)](/diagrams/dva-c02-w3-concurrency-layers.svg)
-
 **Reserved Concurrency(예약 동시성):**
 - 함수의 동시성 **상한선**이자 **전용 할당**
 - 이 함수는 최대 N개까지만 실행되고, 다른 함수가 이 N개를 쓸 수 없다
@@ -49,6 +64,13 @@ Lambda 동시성은 **특정 시점에 동시에 실행 중인 함수 인스턴�
 - 반드시 버전 또는 별칭에만 설정 가능 (`$LATEST` 불가)
 - 비용: 초기화된 인스턴스 수 × 시간 × 메모리(GB) × $0.0000097222/GB-초
 
+> ⚠️ **함정**: Reserved Concurrency를 설정하면 계정 전체 풀에서 그만큼이 차감된다. 함수 A에 Reserved=500을 설정하면 나머지 함수들은 500만 공유한다. 함수들이 많이 동시에 실행되는 피크타임에 "왜 갑자기 다른 함수들이 스로틀링 되지?"라는 상황이 Reserved 설정 때문에 발생하는 경우가 있다.
+
+```demo
+w3-pool-dva-c02
+```
+
+<!-- more -->
 ```bash
 # Reserved Concurrency 설정
 aws lambda put-function-concurrency \
@@ -66,22 +88,23 @@ aws lambda put-provisioned-concurrency-config \
   --qualifier prod \
   --provisioned-concurrent-executions 20
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: Reserved Concurrency를 설정하면 계정 전체 풀에서 그만큼이 차감된다. 함수 A에 Reserved=500을 설정하면 나머지 함수들은 500만 공유한다. 함수들이 많이 동시에 실행되는 피크타임에 "왜 갑자기 다른 함수들이 스로틀링 되지?"라는 상황이 Reserved 설정 때문에 발생하는 경우가 있다.
-
-## 버스트 동시성 한도: 스케일아웃의 속도 제한
-
-Lambda는 트래픽 급증 시 자동으로 동시성을 늘린다. 하지만 무한정 빠르게 늘릴 수는 없다.
+## 3. 늘어나는 속도
 
 **스케일링 속도:** 함수마다, 리전마다 10초에 실행 환경 1,000개까지 늘어난다(초당 요청 기준으로는 10초마다 10,000 RPS). 2023년 말 이 방식으로 바뀌었다.
 
 **이전 방식:** 계정 단위로 첫 1분에 리전별 500~3,000개를 늘리고, 그 뒤 분당 500개씩 늘렸다. 오래된 자료와 문제집에 이 수치가 남아 있으니 구분한다.
 
-이 의미는: 갑자기 5,000 동시성이 필요한 트래픽이 들어오면, 계정 한도가 5,000 이상일 때 약 50초(10초마다 +1,000)에 걸쳐 늘어난다. 계정 한도가 기본값 1,000이면 1,000에서 멈춘다. 속도 한도는 함수 단위라 함수마다 따로 적용된다. 쓰지 않은 속도 여유분은 다음 10초로 이월되지 않는다.
-
 이 속도나 한도를 넘는 요청은 **스로틀링 에러(429)**를 받는다.
 
-## CloudWatch 메트릭으로 동시성 문제 진단
+<!-- more -->
+Lambda는 트래픽 급증 시 자동으로 동시성을 늘린다. 하지만 무한정 빠르게 늘릴 수는 없다.
+
+이 의미는: 갑자기 5,000 동시성이 필요한 트래픽이 들어오면, 계정 한도가 5,000 이상일 때 약 50초(10초마다 +1,000)에 걸쳐 늘어난다. 계정 한도가 기본값 1,000이면 1,000에서 멈춘다. 속도 한도는 함수 단위라 함수마다 따로 적용된다. 쓰지 않은 속도 여유분은 다음 10초로 이월되지 않는다.
+<!-- /more -->
+
+## 4. 지표로 진단
 
 | 메트릭 | 네임스페이스 | 의미 | 높으면 조치 |
 |--------|------------|------|------------|
@@ -91,6 +114,9 @@ Lambda는 트래픽 급증 시 자동으로 동시성을 늘린다. 하지만 �
 | `IteratorAge` | AWS/Lambda | Kinesis/DDB Streams 처리 지연 | 계속 증가 → ParallelizationFactor 늘리기 |
 | `DeadLetterErrors` | AWS/Lambda | DLQ 전송 실패 | DLQ 권한(IAM) 확인 |
 
+> 💡 **관련 이론**: `IteratorAge`는 현재 시간과 Kinesis/DynamoDB Streams에서 처리 중인 레코드의 Put 시간 차이다. 이 값이 계속 증가하면 Lambda가 스트림 속도를 따라잡지 못하는 것이다. 해결책은 Kinesis 샤드 수 증가(처리량 분산), Lambda `ParallelizationFactor` 증가(샤드당 병렬 Lambda 수), 또는 Lambda 실행 시간 최적화다.
+
+<!-- more -->
 ```bash
 # CloudWatch에서 동시성 메트릭 조회
 aws cloudwatch get-metric-statistics \
@@ -102,12 +128,9 @@ aws cloudwatch get-metric-statistics \
   --period 300 \
   --statistics Maximum
 ```
+<!-- /more -->
 
-> 💡 **관련 이론**: `IteratorAge`는 현재 시간과 Kinesis/DynamoDB Streams에서 처리 중인 레코드의 Put 시간 차이다. 이 값이 계속 증가하면 Lambda가 스트림 속도를 따라잡지 못하는 것이다. 해결책은 Kinesis 샤드 수 증가(처리량 분산), Lambda `ParallelizationFactor` 증가(샤드당 병렬 Lambda 수), 또는 Lambda 실행 시간 최적화다.
-
-## 에러 처리 계층: 호출 방식별 완전 비교
-
-에러가 발생했을 때 "누가 재시도하는가", "어디로 실패 이벤트가 가는가"가 호출 방식마다 완전히 다르다.
+## 5. 호출 방식별 에러 처리
 
 **동기 호출 (API Gateway, ALB, 직접 invoke):**
 - Lambda가 에러를 던지면 HTTP 200 + `FunctionError` 헤더로 응답
@@ -154,7 +177,15 @@ S3 업로드 → Lambda 내부 큐 → Lambda 실행 → 에러 발생
                      → SQS DLQ (함수 DLQ 아님!)
 ```
 
-## DLQ vs Lambda Destinations: 정확한 선택 기준
+```demo
+w3-errors-dva-c02
+```
+
+<!-- more -->
+에러가 발생했을 때 "누가 재시도하는가", "어디로 실패 이벤트가 가는가"가 호출 방식마다 완전히 다르다.
+<!-- /more -->
+
+## 6. DLQ와 Destinations
 
 | 상황 | 권장 |
 |------|------|
@@ -169,6 +200,36 @@ Destinations가 DLQ보다 나은 이유:
 3. **풍부한 컨텍스트**: 원본 이벤트 + 요청 컨텍스트 + 응답/에러 정보를 모두 포함한 JSON
 4. **표준 비동기 패턴**: 이벤트 기반 아키텍처의 팬아웃과 더 잘 맞음
 
+**SQS DLQ(Dead Letter Queue):**
+- SQS 큐의 **속성**이다
+- SQS 메시지가 `maxReceiveCount` 횟수를 초과해 소비됐을 때 SQS DLQ로 이동
+- SQS-Lambda ESM에서 Lambda가 반복 실패하면 → 메시지가 가시성 타임아웃마다 재시도 → `maxReceiveCount` 초과 → SQS DLQ
+
+**Lambda DLQ:**
+- Lambda 함수의 **설정**이다
+- **비동기 호출**이 최종 실패(원본 + 2회 재시도 모두 실패)할 때 이벤트를 전송
+- SQS-Lambda ESM에서는 Lambda DLQ가 적용되지 않는다. ESM 실패는 SQS DLQ가 담당
+
+```
+시나리오: SQS → Lambda ESM에서 Lambda가 계속 실패
+
+Lambda DLQ 설정 여부와 무관!
+  → 메시지가 가시성 타임아웃 후 SQS 큐로 복귀
+  → maxReceiveCount(기본 3) 초과 후
+  → SQS 큐에 설정된 DLQ로 이동
+
+Lambda DLQ는 S3/SNS 등 비동기 호출에서 동작
+```
+
+```check
+q: SQS를 소스로 쓰는 함수가 계속 실패할 때 메시지를 보존하려면?
+- 함수에 Lambda DLQ 설정
++ 원본 SQS 큐에 DLQ 설정
+- Reserved Concurrency 설정
+why: Lambda DLQ는 비동기 호출용입니다.
+```
+
+<!-- more -->
 ```python
 # Destinations OnFailure가 전달하는 이벤트 구조 (예시)
 {
@@ -196,32 +257,12 @@ Destinations가 DLQ보다 나은 이유:
 }
 ```
 
-## SQS DLQ vs Lambda DLQ: 같은 이름 다른 개념
+### SQS DLQ vs Lambda DLQ: 같은 이름 다른 개념
 
 시험에서 헷갈리기 쉬운 부분이다.
+<!-- /more -->
 
-**SQS DLQ(Dead Letter Queue):**
-- SQS 큐의 **속성**이다
-- SQS 메시지가 `maxReceiveCount` 횟수를 초과해 소비됐을 때 SQS DLQ로 이동
-- SQS-Lambda ESM에서 Lambda가 반복 실패하면 → 메시지가 가시성 타임아웃마다 재시도 → `maxReceiveCount` 초과 → SQS DLQ
-
-**Lambda DLQ:**
-- Lambda 함수의 **설정**이다
-- **비동기 호출**이 최종 실패(원본 + 2회 재시도 모두 실패)할 때 이벤트를 전송
-- SQS-Lambda ESM에서는 Lambda DLQ가 적용되지 않는다. ESM 실패는 SQS DLQ가 담당
-
-```
-시나리오: SQS → Lambda ESM에서 Lambda가 계속 실패
-
-Lambda DLQ 설정 여부와 무관!
-  → 메시지가 가시성 타임아웃 후 SQS 큐로 복귀
-  → maxReceiveCount(기본 3) 초과 후
-  → SQS 큐에 설정된 DLQ로 이동
-
-Lambda DLQ는 S3/SNS 등 비동기 호출에서 동작
-```
-
-## Reserved + Provisioned 동시성을 함께 쓰는 실전 패턴
+## 7. 실전 패턴
 
 ```
 시나리오: 금융 API (결제 처리)
@@ -243,6 +284,18 @@ Auto Scaling 설정:
 PC를 80% 사용 시 자동으로 PC 추가
 ```
 
+**시스템 에러(재시도 가능)**: DB 연결 실패, HTTP 타임아웃, 일시적 503. 예외를 던져서 Lambda 재시도 메커니즘을 활용한다.
+
+**비즈니스 에러(재시도 불필요)**: 유효하지 않은 데이터, 권한 없음, 도메인 규칙 위반. 재시도해도 결과가 같으므로 예외를 던지지 말고 성공 응답을 반환하거나 에러 이벤트를 다른 큐로 라우팅한다.
+
+**SQS를 완충재로 사용:**
+급격한 트래픽 급증이 예상된다면, 호출자가 직접 Lambda를 호출하는 대신 SQS에 넣고, Lambda ESM이 처리 속도를 조절하도록 한다. SQS가 완충재(buffer) 역할을 한다.
+
+```demo
+w3-buffer-dva-c02
+```
+
+<!-- more -->
 ```bash
 # Application Auto Scaling으로 Provisioned Concurrency 자동 조절
 aws application-autoscaling register-scalable-target \
@@ -266,13 +319,9 @@ aws application-autoscaling put-scaling-policy \
   }'
 ```
 
-## 비동기 에러 처리 패턴: 비즈니스 에러 vs 시스템 에러
+### 비동기 에러 처리 패턴: 비즈니스 에러 vs 시스템 에러
 
 Lambda에서 에러를 모두 같은 방식으로 처리하면 안 된다.
-
-**시스템 에러(재시도 가능)**: DB 연결 실패, HTTP 타임아웃, 일시적 503. 예외를 던져서 Lambda 재시도 메커니즘을 활용한다.
-
-**비즈니스 에러(재시도 불필요)**: 유효하지 않은 데이터, 권한 없음, 도메인 규칙 위반. 재시도해도 결과가 같으므로 예외를 던지지 말고 성공 응답을 반환하거나 에러 이벤트를 다른 큐로 라우팅한다.
 
 ```python
 import logging
@@ -313,7 +362,7 @@ def lambda_handler(event, context):
         raise
 ```
 
-## 스로틀링 대응 패턴
+### 스로틀링 대응 패턴
 
 **동기 호출에서 429를 받는 클라이언트:**
 ```python
@@ -342,22 +391,20 @@ def invoke_with_retry(function_name, payload, max_retries=3):
     raise Exception("최대 재시도 횟수 초과")
 ```
 
-**SQS를 완충재로 사용:**
-급격한 트래픽 급증이 예상된다면, 호출자가 직접 Lambda를 호출하는 대신 SQS에 넣고, Lambda ESM이 처리 속도를 조절하도록 한다. SQS가 완충재(buffer) 역할을 한다.
-
 ```
 [트래픽 급증] → [직접 Lambda 호출] → 429 스로틀링
                                          ↓
 [트래픽 급증] → [SQS 큐] → [Lambda ESM] → 처리 속도 자동 조절
 ```
+<!-- /more -->
 
 ## 정리
 
 Lambda 동시성 제어는 네 개의 다른 메커니즘이 중첩된 시스템이다. Reserved는 함수별 격리와 상한선을 제공하고, Provisioned는 콜드 스타트를 제거하며, 버스트 한도는 스케일아웃 속도를 제한하고, 계정 한도는 전체 상한을 정한다. 에러 처리는 호출 방식마다 완전히 다른 계층에서 일어나며, "어디서 재시도하고 어디로 실패 이벤트가 가는지"를 호출 방식별로 정확히 알아야 한다.
 
+<!-- more -->
 다음 글에서는 이 Week 3 전체를 복습하면서 Lambda의 모든 개념을 시나리오 기반 문제로 점검한다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

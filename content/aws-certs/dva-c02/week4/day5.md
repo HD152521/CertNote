@@ -1,12 +1,24 @@
+<!-- layout: steps -->
 # Day 5 - Week 4 복습: API Gateway 종합 시나리오로 실전 감각 다지기
 
+4주차 API Gateway를 표와 함정으로 다시 정리한다.
+
+## 1. 유형·인증·통합 고르기
+
+### API Gateway 세 가지 유형 완전 비교
+
+### 인증 방식 선택 매핑
+
+### 통합 유형 선택 매핑
+
+```demo
+w4-choose-dva-c02
+```
+
+<!-- more -->
 Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST API, HTTP API, WebSocket API라는 세 가지 독립적인 제품군이 서로 다른 패러다임을 구현하며, 각각 다른 인증 방식, 통합 유형, 성능 특성을 가진다. 이번 복습에서는 개별 개념의 재확인보다 **경계 케이스와 선택 판단**에 집중한다. DVA-C03은 "어떤 서비스를 쓸까"보다 "왜 이 설정이 틀렸는가", "이 오류가 발생하는 근본 원인은 무엇인가"를 묻는다. 아래 시나리오 문제들은 실제 시험에서 출제되는 방식과 같은 복합 조건 형태로 구성했다.
 
 ---
-
-## Week 4 전체 스펙 레퍼런스
-
-### API Gateway 세 가지 유형 완전 비교
 
 | 기능 | REST API | HTTP API | WebSocket API |
 |------|----------|----------|---------------|
@@ -34,8 +46,6 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | **CORS 자동 설정** | ❌(수동) | ✅ | N/A |
 | **Payload Format** | Lambda Proxy 형식 | v1.0 또는 v2.0(기본) | 별도 |
 
-### 인증 방식 선택 매핑
-
 | 시나리오 | 권장 인증 방식 |
 |----------|---------------|
 | AWS Lambda/EC2가 다른 계정 API 호출 | IAM + SigV4 |
@@ -50,8 +60,6 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | IoT 디바이스, B2B 파트너 인증 | mTLS |
 | SQL 인젝션·XSS 방어 | WAF (REST API만 직접) |
 
-### 통합 유형 선택 매핑
-
 | 시나리오 | 통합 유형 |
 |----------|----------|
 | Lambda를 가장 단순하게 연결 | AWS_PROXY (Lambda Proxy) |
@@ -60,7 +68,17 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | 외부 HTTP 서버 프록시 | HTTP_PROXY |
 | 외부 HTTP 서버 + 응답 변환 | HTTP + 응답 매핑 |
 | 개발/테스트용 하드코딩 응답 | MOCK |
+<!-- /more -->
 
+## 2. 지표 읽기
+
+
+
+```demo
+w4-latency-dva-c02
+```
+
+<!-- more -->
 ### 주요 CloudWatch 메트릭 정리
 
 | 메트릭 | 측정 대상 | 활용 |
@@ -73,18 +91,26 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | `CacheHitCount` | 캐시에서 응답한 횟수 | 캐시 효율성 |
 | `CacheMissCount` | 백엔드 호출이 필요했던 횟수 | 캐시 효율성 |
 
-![Latency는 API Gateway 수신부터 응답까지 전체이고 IntegrationLatency는 백엔드 호출 구간만이라는 비교](/diagrams/dva-c02-w4-latency-vs-integration.svg)
-
 `Latency - IntegrationLatency`가 크면 API GW 내부 처리(인증·VTL·캐시 조회)가 병목. `IntegrationLatency` 자체가 크면 백엔드가 느린 것.
+<!-- /more -->
 
----
-
-## Week 4 핵심 함정 목록
+## 3. 함정 목록
 
 1. **배포(Deploy) 없으면 변경이 적용되지 않는다**: REST API에서 리소스, 메서드, 통합, Authorizer를 변경해도 스테이지에 재배포하지 않으면 반영되지 않는다. HTTP API는 자동 배포된다.
 
 2. **API 키는 인증이 아니다**: `x-api-key` 헤더는 클라이언트 식별과 사용량 추적 목적이다. 보안 수단으로 오해하면 안 된다. API 키 단독으로는 인가(authorization)를 제공하지 않는다.
 
+7. **Lambda Proxy 응답의 body는 반드시 문자열이어야 한다**: `json.dumps()`를 호출해야 하며, dict 객체를 직접 넣으면 API Gateway가 직렬화하지 못한다.
+
+```check
+q: WAF를 직접 연결할 수 있는 것은?
++ REST API
+- HTTP API
+- WebSocket API
+why: 함정 목록대로 REST API입니다.
+```
+
+<!-- more -->
 3. **Edge-Optimized API의 ACM 인증서는 반드시 us-east-1**: Edge-Optimized 엔드포인트는 CloudFront를 통해 트래픽이 흐르므로, 커스텀 도메인의 SSL/TLS 인증서를 us-east-1 ACM에서 생성해야 한다. Regional/Private는 해당 리전 ACM.
 
 4. **WAF는 REST API에만 직접 연결 가능**: HTTP API에는 WAF Web ACL을 직접 연결할 수 없다. CloudFront를 앞에 두고 CloudFront에 WAF를 연결하는 우회 방법을 써야 한다.
@@ -92,8 +118,6 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 5. **HTTP API Payload v2.0의 이벤트 구조가 다르다**: `httpMethod`, `resource`, `path` 필드가 없다. 기존 REST API Lambda를 그대로 붙이면 KeyError 발생. `payloadFormatVersion: "1.0"`으로 설정하거나 코드를 수정해야 한다.
 
 6. **Lambda Authorizer REQUEST 타입의 캐시 키를 명시해야 한다**: 캐시 키를 지정하지 않으면 캐싱이 작동하지 않아 매 요청마다 Authorizer Lambda가 호출된다.
-
-7. **Lambda Proxy 응답의 body는 반드시 문자열이어야 한다**: `json.dumps()`를 호출해야 하며, dict 객체를 직접 넣으면 API Gateway가 직렬화하지 못한다.
 
 8. **WebSocket $disconnect 실행이 보장되지 않는다**: 네트워크 강제 종료 시 `$disconnect`가 실행되지 않을 수 있다. DynamoDB TTL로 stale 연결을 자동 정리해야 한다.
 
@@ -104,10 +128,9 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 11. **CORS는 통합 유형에 따라 처리 주체가 다르다**: Lambda Proxy에서는 Lambda가 직접 CORS 헤더를 반환해야 한다. AWS_PROXY에서 API Gateway는 자동으로 CORS 헤더를 추가하지 않는다. Gateway Response를 사용하면 API Gateway 자체 오류(4XX 포함)에도 CORS 헤더를 추가할 수 있다.
 
 12. **DynamoDB 직접 통합 VTL에서 DynamoDB 타입 시스템을 처리해야 한다**: DynamoDB 응답은 `{"S": "value"}`, `{"N": "123"}` 형식이다. VTL에서 이를 파싱해 클린 JSON으로 변환하지 않으면 클라이언트가 DynamoDB 내부 형식을 그대로 받는다.
+<!-- /more -->
 
----
-
-## DVA-C03 도메인 매핑
+## 정리: 시험 도메인
 
 | 도메인 | 관련 Week 4 주제 | 비중 |
 |--------|----------------|------|
@@ -115,8 +138,6 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | **Domain 2: Security** | SigV4, Lambda Authorizer, Cognito Authorizer, Resource Policy, WAF, mTLS | 26% |
 | **Domain 3: Testing and Deployment** | 스테이지, 카나리 배포, SAM 통합, Stage Variables | 22% |
 | **Domain 4: Troubleshooting** | Latency vs IntegrationLatency, 429/504/502 오류 원인, Authorizer 캐시 | 22% |
-
----
 
 ## 📝 시나리오 연습 문제 (10문제)
 

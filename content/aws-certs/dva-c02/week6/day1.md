@@ -1,18 +1,13 @@
+<!-- layout: steps -->
 # Day 1 - DynamoDB: NoSQL의 철학과 파티션 설계의 수학
 
-관계형 데이터베이스를 오래 써온 개발자가 DynamoDB를 처음 배울 때 가장 충격을 받는 부분은 두 가지다. 첫째, JOIN이 없다. 둘째, 어떻게 데이터를 조회할지를 먼저 결정한 다음 테이블을 설계해야 한다 — RDBMS와는 정반대 순서다. 이 day에서는 왜 Amazon이 2007년 DynamoDB의 전신인 Dynamo를 만들었는지, 그 핵심 아이디어인 파티셔닝과 일관성 모델이 어떻게 동작하는지를 이해한다. 이 원리를 이해하면 DVA-C03의 DynamoDB 문제는 외우지 않아도 풀린다.
+오늘은 DynamoDB의 바탕을 본다. 파티션, 핫 파티션, 데이터 유형, 읽기 일관성, 표현식이다.
 
-## Dynamo 논문의 배경 — 2007년 Amazon의 고민
-
-2007년 10월, Amazon의 수석 엔지니어들이 ACM SOSP 학술회의에서 "Dynamo: Amazon's Highly Available Key-value Store"라는 논문을 발표했다. 이 논문은 분산 시스템 역사에서 가장 영향력 있는 논문 중 하나가 됐다.
+## 1. Dynamo 논문과 패러다임
 
 당시 Amazon의 문제는 이랬다. MySQL 같은 관계형 DB는 트랜잭션을 위해 락(lock)을 사용하고, 분산 확장이 어려우며, 특히 피크 트래픽(블랙 프라이데이, 크리스마스)에서 수십만 TPS를 처리하기 어렵다. Amazon 내부 서비스 대부분이 기본 키 조회로 충분하고 복잡한 JOIN이 거의 필요하지 않다는 분석이 있었다. 그렇다면 JOIN을 포기하고 수평 확장에 최적화된 스토리지를 만들면 어떨까?
 
-Dynamo 논문은 일관적인 해싱(Consistent Hashing), 벡터 클록(Vector Clock), 가십 프로토콜(Gossip Protocol), 최종 일관성(Eventual Consistency) 같은 분산 시스템 개념을 조합한 Key-Value 스토리지를 설계했다. 이것이 DynamoDB의 이론적 토대다.
-
 CAP 정리에 따르면 분산 시스템은 일관성(Consistency), 가용성(Availability), 파티션 내성(Partition Tolerance) 중 두 개만 보장할 수 있다. Amazon의 Dynamo는 AP(가용성 + 파티션 내성)를 선택하고 일관성을 희생해 "eventual consistency"를 채택했다. DynamoDB는 이 기반 위에서 선택적으로 Strong Consistency를 추가 제공한다.
-
-## DynamoDB vs RDBMS — 패러다임의 차이
 
 | 개념 | RDBMS | DynamoDB |
 |------|-------|----------|
@@ -28,9 +23,19 @@ CAP 정리에 따르면 분산 시스템은 일관성(Consistency), 가용성(Av
 
 RDBMS는 "데이터를 어떻게 저장할까"를 먼저 생각하고, 나중에 다양한 쿼리로 데이터를 뽑는다. DynamoDB는 반대다 — "어떻게 조회할까"를 먼저 결정하고 그에 맞춰 PK와 인덱스를 설계한다. 이 패러다임 전환이 DynamoDB 학습의 첫 번째 관문이다.
 
-키-값 패턴(검색 결과 캐싱, 사용자별 선호 저장)에서 RDBMS의 락 경합이 병목이 되면 DynamoDB로 옮기는 선택이 있다. 반면 검색 필터와 정렬 같은 복잡한 쿼리는 DynamoDB의 한계가 있어 Elasticsearch 같은 별도 검색 엔진을 함께 쓴다. DynamoDB의 한계를 알고 적재적소에 쓰는 것이 요점이다.
+<!-- more -->
+관계형 데이터베이스를 오래 써온 개발자가 DynamoDB를 처음 배울 때 가장 충격을 받는 부분은 두 가지다. 첫째, JOIN이 없다. 둘째, 어떻게 데이터를 조회할지를 먼저 결정한 다음 테이블을 설계해야 한다 — RDBMS와는 정반대 순서다. 이 day에서는 왜 Amazon이 2007년 DynamoDB의 전신인 Dynamo를 만들었는지, 그 핵심 아이디어인 파티셔닝과 일관성 모델이 어떻게 동작하는지를 이해한다. 이 원리를 이해하면 DVA-C03의 DynamoDB 문제는 외우지 않아도 풀린다.
 
-## 파티셔닝 메커니즘 — 내부 해시 함수와 파티션 결정
+2007년 10월, Amazon의 수석 엔지니어들이 ACM SOSP 학술회의에서 "Dynamo: Amazon's Highly Available Key-value Store"라는 논문을 발표했다. 이 논문은 분산 시스템 역사에서 가장 영향력 있는 논문 중 하나가 됐다.
+
+Dynamo 논문은 일관적인 해싱(Consistent Hashing), 벡터 클록(Vector Clock), 가십 프로토콜(Gossip Protocol), 최종 일관성(Eventual Consistency) 같은 분산 시스템 개념을 조합한 Key-Value 스토리지를 설계했다. 이것이 DynamoDB의 이론적 토대다.
+
+### DynamoDB vs RDBMS — 패러다임의 차이
+
+키-값 패턴(검색 결과 캐싱, 사용자별 선호 저장)에서 RDBMS의 락 경합이 병목이 되면 DynamoDB로 옮기는 선택이 있다. 반면 검색 필터와 정렬 같은 복잡한 쿼리는 DynamoDB의 한계가 있어 Elasticsearch 같은 별도 검색 엔진을 함께 쓴다. DynamoDB의 한계를 알고 적재적소에 쓰는 것이 요점이다.
+<!-- /more -->
+
+## 2. 파티션 키가 자리를 정한다
 
 DynamoDB가 PK 값을 받으면 내부 해시 함수(알고리즘은 공식 문서에 공개돼 있지 않다)를 계산하고, 해시 값으로 데이터가 저장될 파티션을 결정한다. 같은 PK 값은 항상 같은 파티션에 저장된다.
 
@@ -50,13 +55,17 @@ DynamoDB가 PK 값을 받으면 내부 해시 함수(알고리즘은 공식 문�
 
 파티션이 가득 차거나 프로비저닝한 처리량이 기존 파티션이 감당할 수 있는 범위를 넘으면 DynamoDB가 파티션을 추가 할당한다. 파티션 관리는 백그라운드에서 자동으로 이루어지며 애플리케이션에는 투명하다.
 
-DynamoDB의 파티셔닝은 일관적 해싱(Consistent Hashing)의 변형을 사용한다. 일관적 해싱의 핵심 특성은 노드(파티션)가 추가/제거될 때 재배치되는 데이터의 양이 최소화된다는 것이다. 일반 해시(`key % N`)는 N이 변할 때 거의 모든 데이터를 재배치해야 하지만, 일관적 해싱은 1/N의 데이터만 이동한다. DynamoDB가 PB 규모에서도 파티션 추가를 원활하게 처리할 수 있는 이유다.
+```demo
+w6-partition-dva-c02
+```
 
-## 핫 파티션 문제 — 잘못된 PK 설계의 대가
+<!-- more -->
+DynamoDB의 파티셔닝은 일관적 해싱(Consistent Hashing)의 변형을 사용한다. 일관적 해싱의 핵심 특성은 노드(파티션)가 추가/제거될 때 재배치되는 데이터의 양이 최소화된다는 것이다. 일반 해시(`key % N`)는 N이 변할 때 거의 모든 데이터를 재배치해야 하지만, 일관적 해싱은 1/N의 데이터만 이동한다. DynamoDB가 PB 규모에서도 파티션 추가를 원활하게 처리할 수 있는 이유다.
+<!-- /more -->
+
+## 3. 핫 파티션
 
 DynamoDB 설계에서 흔히 하는 실수가 낮은 카디널리티(cardinality) 값을 파티션 키로 사용하는 것이다. 카디널리티란 고유 값의 수다.
-
-![파티션 키를 해시해 파티션을 정하므로 카디널리티가 높은 키는 쓰기가 분산되고 날짜 같은 키는 한 파티션에 몰리며 샤드 번호로 분산할 수 있다](/diagrams/dva-c02-w6-partition-hot-key.svg)
 
 ```
 나쁜 PK 예시들:
@@ -71,8 +80,6 @@ DynamoDB 설계에서 흔히 하는 실수가 낮은 카디널리티(cardinality
   deviceId: 디바이스 시리얼번호              → 균등 분산
 ```
 
-날짜를 PK로 사용하는 패턴이 특히 위험하다. 오늘 날짜("2026-06-26")를 PK로 쓰면 오늘의 모든 쓰기가 하나의 파티션에 집중된다. 이 파티션은 1,000 WCU 한도를 초과하면 `ProvisionedThroughputExceededException`이 발생한다.
-
 | 안티패턴 | 문제 | 개선 방법 |
 |---------|------|---------|
 | PK = 날짜 | 오늘 쓰기가 한 파티션 집중 | PK = `날짜#샤드번호` (예: `2026-06-26#3`) |
@@ -82,9 +89,23 @@ DynamoDB 설계에서 흔히 하는 실수가 낮은 카디널리티(cardinality
 
 > ⚠️ **함정**: "DynamoDB가 Adaptive Capacity로 핫 파티션을 자동 처리한다"고 알고 있는 수험생이 많다. Adaptive Capacity는 다른 파티션의 여유 용량을 핫 파티션에 재분배하는 기능이다. 하지만 이것은 임시 완충제일 뿐이다. 테이블 전체 WCU를 초과하면 Adaptive Capacity도 도움이 안 된다. 근본 해결책은 항상 PK 설계다.
 
-## DynamoDB의 데이터 유형 전체
+```demo
+w6-hot-dva-c02
+```
 
-DynamoDB는 세 범주의 데이터 유형을 지원한다.
+```check
+q: 주문 테이블의 파티션 키로 가장 나쁜 것은?
+- orderId
+- userId
++ status ("PENDING" 등)
+why: 값의 종류가 적으면 한 파티션에 몰립니다.
+```
+
+<!-- more -->
+날짜를 PK로 사용하는 패턴이 특히 위험하다. 오늘 날짜("2026-06-26")를 PK로 쓰면 오늘의 모든 쓰기가 하나의 파티션에 집중된다. 이 파티션은 1,000 WCU 한도를 초과하면 `ProvisionedThroughputExceededException`이 발생한다.
+<!-- /more -->
+
+## 4. 데이터 유형
 
 **스칼라(Scalar) 유형**: 단일 값
 - `S` - String: `"hello"`, `"2026-06-26T00:00:00Z"` (날짜는 ISO 8601 문자열로 저장)
@@ -104,22 +125,19 @@ DynamoDB는 세 범주의 데이터 유형을 지원한다.
 
 항목 최대 크기는 **400KB**다. 이미지, 동영상 같은 큰 데이터는 S3에 저장하고 DynamoDB에는 S3 URL 또는 키만 저장하는 것이 표준 패턴이다.
 
+<!-- more -->
+DynamoDB는 세 범주의 데이터 유형을 지원한다.
+
 DynamoDB의 Map(`M`) 타입은 JSON과 개념적으로 동일하다. 사실 DynamoDB의 데이터 모델은 JSON을 이진 형식으로 인코딩한 것이다(내부적으로 CBOR과 유사한 형식). `aws dynamodb get-item --output json`을 실행하면 DynamoDB가 반환하는 응답이 타입 어노테이션이 포함된 JSON임을 볼 수 있다. Map 타입의 중첩 깊이에는 이론적 제한이 없지만, 전체 항목 크기 400KB 안에 들어야 한다.
+<!-- /more -->
 
-## 읽기 일관성 모델 — 분산 시스템의 트레이드오프
-
-DynamoDB는 데이터를 **최소 3개의 AZ에 걸쳐** 동기적으로 복제한다. 쓰기가 완료됐다는 응답은 3개 AZ 중 최소 2개(quorum)에 쓰기가 성공했을 때 돌아온다.
-
-이 분산 복제 때문에 읽기 시점에 따라 최신 데이터를 보장할 수 없는 상황이 생긴다.
+## 5. 읽기 일관성
 
 **최종 일관성 읽기(Eventually Consistent Read)**:
 DynamoDB가 임의의 노드 중 하나에서 읽는다. 방금 쓴 데이터가 아직 다른 노드에 전파되지 않았다면 이전 버전 데이터를 반환할 수 있다. 소비: 4KB당 0.5 RCU. 기본값.
 
 **강력한 일관성 읽기(Strongly Consistent Read)**:
 DynamoDB가 최신 데이터를 보장하는 "주 노드(leader)"에서 읽는다. 항상 최신 쓰기 후의 데이터를 반환한다. 소비: 4KB당 1 RCU (최종 일관성의 2배). `ConsistentRead: true` 파라미터 필요.
-
-**트랜잭션 읽기(Transactional Read)**:
-여러 항목을 원자적으로 읽는다. 소비: 4KB당 2 RCU. `TransactGetItems` API 사용.
 
 | 읽기 유형 | 비용 | 최신 데이터 보장 | GSI 지원 |
 |----------|------|---------------|---------|
@@ -129,9 +147,28 @@ DynamoDB가 최신 데이터를 보장하는 "주 노드(leader)"에서 읽는�
 
 > ⚠️ **함정**: **GSI는 강력한 일관성 읽기를 지원하지 않는다.** 항상 최종 일관성만 가능하다. 이는 GSI가 비동기적으로 복제되기 때문이다 — 기본 테이블에 쓰기가 완료돼도 GSI에 반영되기까지 짧은 지연이 있다. 강력한 일관성이 필요하면 기본 테이블이나 LSI를 사용해야 한다.
 
-![강력한 일관성 읽기는 리더로, 최종 일관성 읽기는 아무 복제본으로 가며 읽기 유형별 RCU 비용이 다르다](/diagrams/dva-c02-w6-read-consistency-paths.svg)
+```demo
+w6-read-dva-c02
+```
 
-## DynamoDB 표현식 시스템 — 5가지 표현식의 역할
+```check
+q: GSI에서 지원하지 않는 것은?
+- Query
++ 강력한 일관성 읽기
+- 최종 일관성 읽기
+why: GSI는 비동기로 복제됩니다.
+```
+
+<!-- more -->
+DynamoDB는 데이터를 **최소 3개의 AZ에 걸쳐** 동기적으로 복제한다. 쓰기가 완료됐다는 응답은 3개 AZ 중 최소 2개(quorum)에 쓰기가 성공했을 때 돌아온다.
+
+이 분산 복제 때문에 읽기 시점에 따라 최신 데이터를 보장할 수 없는 상황이 생긴다.
+
+**트랜잭션 읽기(Transactional Read)**:
+여러 항목을 원자적으로 읽는다. 소비: 4KB당 2 RCU. `TransactGetItems` API 사용.
+<!-- /more -->
+
+## 6. 표현식
 
 DynamoDB는 조건, 업데이트, 필터를 SQL 대신 표현식(Expression)으로 처리한다. 5가지 표현식을 혼동하지 않는 것이 중요하다.
 
@@ -177,9 +214,7 @@ response = table.get_item(
 
 `FilterExpression`은 항목을 읽은 **후에** 필터링한다. 즉, DynamoDB는 먼저 파티션 키 조건에 맞는 모든 항목을 읽고(RCU 소비), 그 다음 FilterExpression을 적용해서 일부를 제거한다. 결과 항목이 10개여도 읽은 항목이 1,000개면 1,000개 기준으로 RCU가 청구된다. RCU를 절감하려면 FilterExpression이 아니라 GSI를 설계해 KeyConditionExpression으로 검색해야 한다.
 
-## Adaptive Capacity와 Burst Capacity
-
-두 기능 모두 단기 처리량 초과를 처리하지만 방식이 다르다.
+## 7. Burst와 Adaptive
 
 **Burst Capacity**: 미사용된 RCU/WCU를 최대 5분치 누적했다가 갑작스러운 트래픽 급증 시 사용. 자동 동작, 설정 불필요.
 
@@ -189,9 +224,11 @@ response = table.get_item(
 - Burst: 짧은 피크는 처리하지만 지속적 초과는 throttling
 - Adaptive Capacity: 핫 파티션은 완화하지만 전체 테이블 처리량 한도 초과는 처리 불가
 
-## DynamoDB Local — 로컬 개발 환경
+<!-- more -->
+두 기능 모두 단기 처리량 초과를 처리하지만 방식이 다르다.
+<!-- /more -->
 
-DynamoDB Local은 Java로 작성된 DynamoDB 에뮬레이터로, Docker나 JAR 파일로 로컬에서 실행할 수 있다. 실제 AWS 계정 없이 DynamoDB를 개발하고 통합 테스트할 수 있다.
+## 정리와 직접 해보기
 
 ```bash
 # Docker로 DynamoDB Local 실행
@@ -211,6 +248,10 @@ dynamodb = boto3.resource(
 주의: DynamoDB Local은 실제 DynamoDB와 동일하지 않다. 성능 특성, 처리량 제한, 일부 신규 기능은 시뮬레이션되지 않는다. 통합 테스트에는 적합하지만 성능 테스트에는 실제 DynamoDB를 사용해야 한다.
 
 오늘 살펴본 DynamoDB의 철학 — 파티션 해싱, 일관성 모델, 표현식 시스템 — 은 나머지 DynamoDB 주제 전반의 기반이다. 다음 day에서는 이 기반 위에서 LSI/GSI를 어떻게 설계하고, 단일 테이블 설계(Single-Table Design) 패턴이 왜 DynamoDB의 표준이 됐는지를 살펴본다.
+
+<!-- more -->
+DynamoDB Local은 Java로 작성된 DynamoDB 에뮬레이터로, Docker나 JAR 파일로 로컬에서 실행할 수 있다. 실제 AWS 계정 없이 DynamoDB를 개발하고 통합 테스트할 수 있다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

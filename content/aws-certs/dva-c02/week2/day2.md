@@ -1,14 +1,11 @@
+<!-- layout: steps -->
 # Day 2 - 개발자가 만져야 하는 네트워크 경계: Security Group, Key Pair, User Data
 
-EC2 인스턴스를 만들고 나서 흔히 받는 질문은 두 가지다. "왜 SSH가 안 붙어요?"와 "왜 코드는 떴는데 80번 포트가 안 열려요?". 둘 다 답은 같다. 네트워크 통제와 부트스트랩 메커니즘을 잘못 이해해서다. SAA는 "어떤 SG를 어디에 둘 것인가"라는 아키텍처 시점에서 묻는다면, DVA는 "그 SG를 SDK·CLI로 어떻게 만들고, User Data 안에서 Secrets Manager를 어떻게 부르고, IMDSv2를 어떻게 강제하는가"까지 묻는다. 같은 보안 그룹이지만 코드 한 줄, ARN 하나의 차이가 시험 정답을 가른다.
+오늘은 개발자가 직접 만지는 네트워크 경계를 본다. SG, 키 페어, user data, IMDSv2, NACL이다.
 
-오늘은 Security Group의 stateful 메커니즘이 정확히 어떻게 동작하는지, SSH 키 페어 인증의 TLS 핸드셰이크 단계까지 파헤치고, User Data가 cloud-init 위에서 어떤 순서로 돌아가는지를 본다. 개발자가 시험에서 만나는 "왜 권한이 없다는데 SG는 다 열려 있어요?" 같은 디버깅 시나리오는 결국 이 메커니즘을 끝까지 따라가 본 사람만 풀 수 있다.
-
-## Security Group은 단순한 방화벽이 아니다 — connection tracking의 내부
+## 1. SG는 연결을 기억한다
 
 대부분의 입문서가 "SG는 stateful이라 응답이 자동 허용된다"고 적고 끝낸다. 실제 동작은 다음과 같다. 클라이언트 `203.0.113.10:53241`이 EC2 `10.0.1.5:443`으로 TCP SYN을 보낸다. SG는 `Allow TCP 443 from 0.0.0.0/0` 규칙에 매치되면 패킷을 통과시킨다. 이때 SG는 단순히 패킷을 보내는 데 그치지 않고 **conntrack 테이블에 (src_ip=203.0.113.10, src_port=53241, dst_ip=10.0.1.5, dst_port=443, proto=TCP) 5-tuple을 등록**한다. 서버가 SYN-ACK로 응답할 때, 그 패킷의 5-tuple은 (src=10.0.1.5:443, dst=203.0.113.10:53241)이라 outbound 규칙을 본다. 그런데 conntrack에 매칭되는 inbound 흐름이 있으므로 SG는 outbound rule을 평가하지 않고 통과시킨다. 이것이 "stateful"의 의미다.
-
-이 메커니즘은 Linux 커널의 `nf_conntrack`(netfilter connection tracking)과 동일한 발상이다. AWS는 Nitro Card에 이 logic을 하드웨어로 구현해 호스트 OS의 부담 없이 ENI 단위로 stateful filtering을 한다. 그래서 SG 변경이 **즉시(수 초 이내) 적용**되고, 기존 진행 중인 TCP 연결도 새 규칙에 의해 끊긴다. NACL은 stateless라 conntrack을 안 쓰고, 패킷 하나하나 규칙을 평가한다. 그래서 NACL에는 ephemeral port(1024-65535) 범위를 outbound로 명시적으로 열어야 응답이 돌아온다.
 
 | 차원 | Security Group | NACL |
 |------|---------------|------|
@@ -21,8 +18,6 @@ EC2 인스턴스를 만들고 나서 흔히 받는 질문은 두 가지다. "왜
 | 기본 outbound | 모두 허용 | 기본 NACL은 모두 허용 |
 | 자기 자신 참조 | 가능 (`sg-xxx ← sg-xxx`) | 불가 (CIDR만) |
 | 한도 | 인스턴스당 5 SG, SG당 60 in + 60 out | 서브넷당 1 NACL, NACL당 20 in + 20 out (확장 가능) |
-
-SG의 conntrack 테이블 크기는 인스턴스 타입에 따라 다르다. 기본 c5.large는 수십만 connection, c5n 같은 enhanced networking 인스턴스는 수백만 connection을 추적할 수 있다. 이 한도를 넘으면 새 연결이 drop된다. CloudWatch의 `conntrack_allowance_exceeded` 지표로 확인 가능. 만약 백엔드 API가 RPS는 충분한데 sporadic하게 connection refused가 난다면 conntrack 한도부터 의심해야 한다. m5.large 기준 약 350K, c5n.large는 약 1M 정도가 알려진 수치.
 
 ```python
 import boto3
@@ -53,7 +48,29 @@ ec2.authorize_security_group_ingress(
 
 > ⚠️ **함정**: 시험에 "SG에서 deny 규칙으로 특정 IP 차단" 같은 보기가 나오면 오답이다. SG는 deny가 없다. 차단이 필요하면 NACL에 명시적 deny 규칙을 추가하거나, AWS Network Firewall이나 WAF로 처리한다. 또 "SG는 outbound도 stateful이므로 outbound 규칙만 닫으면 inbound 응답도 차단된다"도 자주 헷갈리는데, outbound와 inbound는 별개의 평가 차원이다. inbound로 들어온 요청의 응답은 outbound 규칙 무관 통과, outbound로 나간 요청의 응답은 inbound 규칙 무관 통과다.
 
-## Security Group과 함께 보는 함정: PrivateLink, VPC Endpoint에서의 SG
+```demo
+w2-sg-dva-c02
+```
+
+```check
+q: 특정 IP 하나를 차단하려면?
+- SG에 deny 규칙
++ NACL에 deny 규칙
+- SG 규칙을 비우고 다시 만들기
+why: SG에는 allow 규칙만 있습니다.
+```
+
+<!-- more -->
+EC2 인스턴스를 만들고 나서 흔히 받는 질문은 두 가지다. "왜 SSH가 안 붙어요?"와 "왜 코드는 떴는데 80번 포트가 안 열려요?". 둘 다 답은 같다. 네트워크 통제와 부트스트랩 메커니즘을 잘못 이해해서다. SAA는 "어떤 SG를 어디에 둘 것인가"라는 아키텍처 시점에서 묻는다면, DVA는 "그 SG를 SDK·CLI로 어떻게 만들고, User Data 안에서 Secrets Manager를 어떻게 부르고, IMDSv2를 어떻게 강제하는가"까지 묻는다. 같은 보안 그룹이지만 코드 한 줄, ARN 하나의 차이가 시험 정답을 가른다.
+
+오늘은 Security Group의 stateful 메커니즘이 정확히 어떻게 동작하는지, SSH 키 페어 인증의 TLS 핸드셰이크 단계까지 파헤치고, User Data가 cloud-init 위에서 어떤 순서로 돌아가는지를 본다. 개발자가 시험에서 만나는 "왜 권한이 없다는데 SG는 다 열려 있어요?" 같은 디버깅 시나리오는 결국 이 메커니즘을 끝까지 따라가 본 사람만 풀 수 있다.
+
+이 메커니즘은 Linux 커널의 `nf_conntrack`(netfilter connection tracking)과 동일한 발상이다. AWS는 Nitro Card에 이 logic을 하드웨어로 구현해 호스트 OS의 부담 없이 ENI 단위로 stateful filtering을 한다. 그래서 SG 변경이 **즉시(수 초 이내) 적용**되고, 기존 진행 중인 TCP 연결도 새 규칙에 의해 끊긴다. NACL은 stateless라 conntrack을 안 쓰고, 패킷 하나하나 규칙을 평가한다. 그래서 NACL에는 ephemeral port(1024-65535) 범위를 outbound로 명시적으로 열어야 응답이 돌아온다.
+
+SG의 conntrack 테이블 크기는 인스턴스 타입에 따라 다르다. 기본 c5.large는 수십만 connection, c5n 같은 enhanced networking 인스턴스는 수백만 connection을 추적할 수 있다. 이 한도를 넘으면 새 연결이 drop된다. CloudWatch의 `conntrack_allowance_exceeded` 지표로 확인 가능. 만약 백엔드 API가 RPS는 충분한데 sporadic하게 connection refused가 난다면 conntrack 한도부터 의심해야 한다. m5.large 기준 약 350K, c5n.large는 약 1M 정도가 알려진 수치.
+<!-- /more -->
+
+## 2. VPC Endpoint의 SG
 
 VPC Endpoint(특히 Interface Endpoint, PrivateLink 기반)에도 SG를 붙인다. 여기서 생기는 함정이 "Endpoint SG가 호출자(클라이언트)의 IP 또는 SG를 inbound로 허용하지 않아서 호출 실패"다. 예를 들어 Lambda를 VPC에 연결하고 Secrets Manager Interface Endpoint를 통해 GetSecretValue를 호출하려는데 `ConnectTimeoutError`가 난다. 콘솔에선 Lambda SG의 outbound는 0.0.0.0/0 다 열려 있다. 그런데 Endpoint SG의 inbound가 닫혀 있으면 Endpoint ENI까지 패킷이 도달했지만 거기서 drop된다.
 
@@ -70,9 +87,7 @@ ec2.authorize_security_group_ingress(
 )
 ```
 
-## Key Pair: SSH 인증의 단계
-
-키 페어 인증을 "공개키로 챌린지, 개인키로 서명"이라고 한 줄로 끝내는 자료가 많은데, 실제 단계는 더 세밀하다. SSH 프로토콜(RFC 4252, public key authentication)의 흐름은 다음과 같다.
+## 3. 키 페어와 더 나은 접속
 
 ```
 1. Client → Server: SSH-2.0 banner 교환
@@ -86,8 +101,6 @@ ec2.authorize_security_group_ingress(
 ```
 
 여기서 핵심은 **session_id가 매번 다르다**는 점이다. 같은 키로 100번 접속하면 100번 다른 데이터에 서명한다. 그래서 키 한 번 만든 걸로 replay attack이 불가능하다. EC2에서 AWS는 인스턴스 시작 시 cloud-init이 IMDS의 `public-keys/0/openssh-key`를 읽어 `~/.ssh/authorized_keys`에 자동 추가한다. 즉 키 페어를 "EC2에 등록"하면 실제로 일어나는 일은 "AMI에 cloud-init이 들어 있고, 그 cloud-init이 IMDS에서 public key를 가져와 OS 안에 심는다"이다.
-
-AWS Key Pair는 기본적으로 RSA 2048-bit이지만 2021년부터 **ED25519**도 지원한다. ED25519는 elliptic curve 기반(Curve25519, DJB Bernstein 2011)으로 RSA 2048보다 키 길이가 짧고(256-bit), 서명 생성/검증이 빠르고, side-channel 공격에 더 강하다. 새 키를 만든다면 `KeyType=ed25519`를 명시한다. 또 EC2는 키를 분실해도 복구할 방법이 있다: ① 인스턴스 stop → ② EBS 루트 볼륨 detach → ③ 다른 인스턴스에 attach → ④ `/home/ec2-user/.ssh/authorized_keys`를 새 public key로 교체 → ⑤ 원래 인스턴스에 재attach → ⑥ start.
 
 키 페어보다 더 안전한 대안이 있다. **EC2 Instance Connect**(2019년 출시)는 SSH 키를 IAM 권한으로 발급하고 60초간만 유효한 임시 키를 IMDS를 거치지 않고 EC2 안에 push한다. **Session Manager**(SSM Agent 기반)는 SSH 자체를 안 쓰고 HTTPS over WebSocket으로 shell session을 연다. 키도, 22번 포트 inbound도 필요 없다. 시험에 "프로덕션 EC2에 22번 포트를 절대 열고 싶지 않다"는 시나리오가 나오면 답은 Session Manager다.
 
@@ -103,11 +116,15 @@ aws ec2-instance-connect send-ssh-public-key \
   --ssh-public-key file://~/.ssh/id_ed25519.pub
 ```
 
+<!-- more -->
+키 페어 인증을 "공개키로 챌린지, 개인키로 서명"이라고 한 줄로 끝내는 자료가 많은데, 실제 단계는 더 세밀하다. SSH 프로토콜(RFC 4252, public key authentication)의 흐름은 다음과 같다.
+
+AWS Key Pair는 기본적으로 RSA 2048-bit이지만 2021년부터 **ED25519**도 지원한다. ED25519는 elliptic curve 기반(Curve25519, DJB Bernstein 2011)으로 RSA 2048보다 키 길이가 짧고(256-bit), 서명 생성/검증이 빠르고, side-channel 공격에 더 강하다. 새 키를 만든다면 `KeyType=ed25519`를 명시한다. 또 EC2는 키를 분실해도 복구할 방법이 있다: ① 인스턴스 stop → ② EBS 루트 볼륨 detach → ③ 다른 인스턴스에 attach → ④ `/home/ec2-user/.ssh/authorized_keys`를 새 public key로 교체 → ⑤ 원래 인스턴스에 재attach → ⑥ start.
+
 "SSH 키를 GitHub에 실수로 push했다" → 키 회전 절차는 ① 새 키 페어 생성 → ② EBS root에 새 public key 주입(또는 SSM `aws ssm send-command`로 `authorized_keys` 교체) → ③ 인스턴스 재부팅 → ④ 노출된 키 페어 AWS에서 삭제 → ⑤ CloudTrail에서 그 키로 발생한 RunInstances·StartInstances 등 호출 감사. 키 페어 자체는 IAM 자격증명이 아니라 OS 레벨 인증이라 IAM 관점의 "compromised credential" 처리와 다르다는 점이 시험에 나온다.
+<!-- /more -->
 
-## User Data와 cloud-init: 부팅 시퀀스의 끝단
-
-User Data 16KB 제한, 1회 실행, 루트 권한은 다 외운다. 그런데 실제로 cloud-init 안에서 무슨 일이 일어나는지를 보면 시험 함정이 더 잘 보인다.
+## 4. User Data와 비밀 값
 
 ```
 0. Nitro hypervisor가 인스턴스 슬롯 할당, EBS attach
@@ -149,6 +166,21 @@ systemctl restart app.service
 
 이 패턴이 시험의 "user-data에 DB 비밀번호를 박았다 → 어떻게 바꿔야 하나" 시나리오의 정답이다. 구성은 ① 비밀번호 자체는 Secrets Manager에 있고, ② User Data 안에는 fetch 명령만 있고, ③ 권한은 IAM 인스턴스 프로파일이 부여한다. User Data 자체는 IMDS에서 누구나 읽을 수 있어 비밀번호 저장에 부적합하다.
 
+```demo
+w2-secret-dva-c02
+```
+
+```check
+q: user data에 DB 비밀번호를 적어 두었습니다. 어떻게 고칠까?
+- base64로 인코딩
++ 부팅 때 Secrets Manager에서 가져오기
+- 파일 권한만 바꾸기
+why: user data는 비밀을 두는 곳이 아닙니다. 역할 권한으로 실행 시점에 읽습니다.
+```
+
+<!-- more -->
+User Data 16KB 제한, 1회 실행, 루트 권한은 다 외운다. 그런데 실제로 cloud-init 안에서 무슨 일이 일어나는지를 보면 시험 함정이 더 잘 보인다.
+
 User Data를 매 부팅마다 재실행하려면 cloud-init의 `scripts_per_boot` 모듈을 쓰거나, User Data를 mime-multipart로 구성해 `cloud-init-per` 디렉티브를 사용한다. 또 EC2 console의 "Stop → Edit user data → Start" 시퀀스로 User Data 변경 후 첫 부팅에 새 스크립트를 실행시키는 패턴도 있다. CloudFormation의 `cfn-init`은 User Data보다 더 정교한 metadata-driven 초기화를 제공한다. SSM State Manager는 인스턴스의 desired state를 지속적으로 유지하는 도구로, "한 번 실행"의 User Data보다 운영 측면에서 우월하다.
 
 ```yaml
@@ -174,8 +206,9 @@ runcmd:
   - tar xzf /opt/app.tar.gz -C /opt/
   - systemctl restart app
 ```
+<!-- /more -->
 
-## IMDSv2 강제: 보안 강화
+## 5. IMDSv2 강제
 
 Capital One 사고(2019)는 SSRF로 IMDSv1을 노출시켜 IAM 역할 자격증명을 탈취한 사건이다. AWS는 그 직접적 결과로 2019년 11월 IMDSv2(session token 기반)를 도입했다. 2023년 3월 출시된 Amazon Linux 2023은 기본으로 IMDSv2만 허용하고, 2023년 11월에는 2024년 중반 이후 새로 출시되는 인스턴스 유형은 기본으로 IMDSv2만 쓰도록 하겠다고 발표했다. 기존 인스턴스 유형과 다른 AMI는 여전히 `HttpTokens=required`를 직접 설정해 강제한다.
 
@@ -190,6 +223,7 @@ aws ec2 run-instances \
 
 `HttpTokens=required`로 IMDSv1 비활성화, `HttpPutResponseHopLimit=1`로 Docker 컨테이너 안에서의 IMDS 접근을 차단(컨테이너 네트워크는 추가 hop을 거치므로). `InstanceMetadataTags=enabled`(2022년 추가)는 인스턴스의 태그를 IMDS에서 읽을 수 있게 하는 옵션이다. 코드 안에서 `aws ec2 describe-tags` API 호출 없이 태그를 읽을 수 있어 startup latency가 줄어든다.
 
+<!-- more -->
 ```bash
 # IMDSv2로 자격증명 가져오기 (PUT으로 토큰 받고 GET에 헤더 첨부)
 TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
@@ -200,12 +234,9 @@ curl -H "X-aws-ec2-metadata-token: $TOKEN" \
 ```
 
 > ⚠️ **함정**: 시험에 "boto3·AWS SDK가 IMDSv2를 지원하느냐"는 시나리오가 나오면 답은 "지원함(2019년 11월 이후 SDK 자동)"이다. 하지만 SDK 버전이 너무 오래된 경우 IMDSv1만 시도하다 실패할 수 있다. AWS SDK for Python(botocore) 1.13.0 이상, AWS SDK for Java 2.x 이상이 안전한 기준. EKS의 IRSA(IAM Roles for Service Accounts)는 IMDS를 안 쓰고 OIDC + STS AssumeRoleWithWebIdentity로 자격증명을 받으므로 IMDS 옵션과 무관하다.
+<!-- /more -->
 
-## VPC 안에서 본 SG와 NACL의 평가 순서
-
-패킷이 EC2까지 도달하기까지 SG와 NACL이 어떻게 함께 일하는지를 보면 디버깅이 훨씬 빨라진다.
-
-![인바운드 경로에서 서브넷 경계의 NACL(stateless)과 ENI의 Security Group(stateful)이 놓이는 위치](/diagrams/dva-c02-w2-sg-vs-nacl.svg)
+## 6. SG와 NACL의 평가 순서
 
 ```
 Inbound (외부 → EC2):
@@ -219,13 +250,21 @@ Outbound (EC2 → 외부):
 
 SG는 stateful이라 응답에 outbound rule을 다시 안 보지만, NACL은 stateless라 응답 방향(보통 ephemeral port 1024-65535)도 명시적으로 열어야 한다. 그래서 "SG는 다 열려 있는데 통신이 안 된다"는 시나리오에서는 NACL의 ephemeral port 미허용을 먼저 의심한다.
 
+```demo
+w2-path-dva-c02
+```
+
+<!-- more -->
+패킷이 EC2까지 도달하기까지 SG와 NACL이 어떻게 함께 일하는지를 보면 디버깅이 훨씬 빨라진다.
+<!-- /more -->
+
 ## 정리
 
 오늘 본 그림은 세 가지다. 첫째, Security Group은 conntrack 기반 stateful firewall이고 SG를 자기 자신으로 참조하는 패턴이 클러스터 내부 통신의 표준이다. 둘째, Key Pair는 SSH 표준 위에서 동작하는 OS-level 인증이지 IAM이 아니며, 프로덕션에선 Session Manager나 EC2 Instance Connect로 22번 포트를 닫는 것이 현대적이다. 셋째, User Data는 cloud-init의 마지막 단계에서 1회 실행되고, 비밀번호는 박지 않고 Secrets Manager + 인스턴스 프로파일 패턴으로 가져온다.
 
+<!-- more -->
 다음 글에서는 EC2가 디스크에 접근하는 layer — EBS, 인스턴스 스토어, 그리고 그 위의 EFS·FSx를 본다. 같은 "스토리지"라는 단어 안에 IOPS·throughput·durability·multi-attach가 어떻게 trade-off되는지가 시험의 핵심이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 
