@@ -1,3 +1,19 @@
+import * as cka from './lessonDemoSets/cka';
+import * as ckad from './lessonDemoSets/ckad';
+import * as cks from './lessonDemoSets/cks';
+import * as deaC01 from './lessonDemoSets/dea-c01';
+import * as dopC02 from './lessonDemoSets/dop-c02';
+import * as dvaC02 from './lessonDemoSets/dva-c02';
+import * as linuxMaster1 from './lessonDemoSets/linux-master-1';
+import * as linuxMaster2 from './lessonDemoSets/linux-master-2';
+import * as mlaC01 from './lessonDemoSets/mla-c01';
+import * as mlsC01 from './lessonDemoSets/mls-c01';
+import * as sapC02 from './lessonDemoSets/sap-c02';
+import * as scsC03 from './lessonDemoSets/scs-c03';
+import * as soaC02 from './lessonDemoSets/soa-c02';
+import * as sqld from './lessonDemoSets/sqld';
+import * as ccarF from './lessonDemoSets/ccar-f';
+import * as ccarP from './lessonDemoSets/ccar-p';
 import * as clfC02 from './lessonDemoSets/clf-c02';
 import * as aifC01 from './lessonDemoSets/aif-c01';
 
@@ -2591,7 +2607,7 @@ const SAA_PICKS: Record<string, PickData> = {
 };
 
 /** 자격증마다 파일을 나눠, 동시에 작업해도 같은 파일을 고치지 않는다. */
-export const DEMO_SETS = [{ FLOWS: SAA_FLOWS, PICKS: SAA_PICKS }, clfC02, aifC01];
+export const DEMO_SETS = [{ FLOWS: SAA_FLOWS, PICKS: SAA_PICKS }, clfC02, aifC01, cka, ckad, cks, deaC01, dopC02, dvaC02, linuxMaster1, linuxMaster2, mlaC01, mlsC01, sapC02, scsC03, soaC02, sqld, ccarF, ccarP];
 
 export const FLOWS: Record<string, FlowData> = Object.assign({}, ...DEMO_SETS.map((set) => set.FLOWS));
 export const PICKS: Record<string, PickData> = Object.assign({}, ...DEMO_SETS.map((set) => set.PICKS));
