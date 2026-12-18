@@ -1705,4 +1705,80 @@ export const PICKS: Record<string, PickData> = {
       { label: "남은 시간", on: [2], note: "빈 답이 없는지 확인합니다." },
     ],
   },
+  'fix-chain-w4d5-soa-c02': {
+    boxes: [
+      { name: 'Config Rule', sub: '비준수 판정' },
+      { name: 'Remediation', sub: 'SSM Automation 문서 연결' },
+      { name: '파라미터·역할', sub: '대상 ID 와 실행 권한' },
+      { name: '대상 리소스', sub: '실제 수정 대상' },
+    ],
+    options: [
+      { label: '판정이 시작점', on: [0, 1], note: 'Config Rule 의 비준수 결과가 Remediation 을 부릅니다.' },
+      { label: '권한이 모자람', on: [2], note: '실행 역할에 권한이 없으면 문서는 시작돼도 수정에 실패합니다.' },
+      { label: '리소스가 이미 삭제됨', on: [3], note: '고칠 대상이 없으면 실행이 실패합니다.' },
+    ],
+  },
+  'ecs-listener-w7d2-soa-c02': {
+    boxes: [
+      { name: '운영 리스너 80', sub: '사용자 트래픽' },
+      { name: '테스트 리스너 8080', sub: '검증 트래픽' },
+      { name: 'Blue 태스크', sub: '현재 버전' },
+      { name: 'Green 태스크', sub: '새 버전' },
+    ],
+    options: [
+      { label: '전환 전 운영', on: [0, 2], note: '사용자는 계속 Blue 를 씁니다.' },
+      { label: '전환 전 검증', on: [1, 3], note: '테스트 리스너로 Green 을 먼저 확인합니다.' },
+      { label: '전환 후', on: [0, 3], note: '운영 리스너가 Green 으로 바뀝니다.' },
+    ],
+  },
+  'edge-logs-w8d2-soa-c02': {
+    boxes: [
+      { name: 'CloudFront', sub: '엣지' },
+      { name: 'WAF', sub: '웹 방화벽' },
+      { name: 'ALB', sub: '로드 밸런서' },
+      { name: '컨테이너', sub: '애플리케이션' },
+    ],
+    options: [
+      { label: '엣지에서 무슨 요청이 왔나', on: [0], note: 'CloudFront 액세스 로그를 봅니다.' },
+      { label: '어떤 규칙이 막았나', on: [1], note: 'WAF 로그에서 일치한 규칙을 확인합니다.' },
+      { label: '백엔드 응답 시간과 상태 코드', on: [2], note: 'ALB 액세스 로그를 봅니다.' },
+      { label: '앱 내부 오류', on: [3], note: '컨테이너가 남긴 로그를 봅니다.' },
+    ],
+  },
+  'privatelink-w8d3-soa-c02': {
+    boxes: [
+      { name: '소비자 VPC', sub: '인터페이스 엔드포인트' },
+      { name: 'AWS 백본', sub: '사설 연결' },
+      { name: 'Endpoint Service', sub: '허용 주체 지정' },
+      { name: 'NLB', sub: '제공자 서비스 앞단' },
+    ],
+    options: [
+      { label: '제공자가 준비', on: [2, 3], note: 'NLB 앞에 Endpoint Service 를 등록하고 허용할 주체를 지정합니다.' },
+      { label: '소비자가 연결', on: [0, 1, 2], note: '소비자 VPC 는 인터페이스 엔드포인트의 사설 IP 로 접속합니다.' },
+    ],
+  },
+  'tgw-route-w8d4-soa-c02': {
+    boxes: [
+      { name: 'Prod 첨부', sub: '운영 VPC' },
+      { name: 'Dev 첨부', sub: '개발 VPC' },
+      { name: 'Shared 첨부', sub: '공용 서비스' },
+    ],
+    options: [
+      { label: 'Prod 에서 갈 수 있는 곳', on: [0, 2], note: 'Prod 는 Shared 에만 닿고 Dev 와는 격리됩니다.' },
+      { label: 'Dev 에서 갈 수 있는 곳', on: [1, 2], note: 'Dev 도 Shared 에만 닿습니다.' },
+      { label: 'Shared 에서 갈 수 있는 곳', on: [0, 1, 2], note: 'Shared 는 양쪽 모두에 도달합니다.' },
+    ],
+  },
+  'cross-secret-w9d2-soa-c02': {
+    boxes: [
+      { name: 'IAM 정책', sub: '요청 계정의 역할' },
+      { name: 'Resource Policy', sub: '시크릿에 붙는 정책' },
+      { name: 'KMS Key Policy', sub: '암호화 키의 정책' },
+    ],
+    options: [
+      { label: '세 곳 모두 허용', on: [0, 1, 2], note: '세 관문을 모두 통과해야 시크릿을 읽습니다.' },
+      { label: '키 정책이 빠짐', on: [0, 1], note: '복호화할 수 없어 실패합니다.' },
+      { label: '리소스 정책이 빠짐', on: [0, 2], note: '다른 계정의 역할이 시크릿에 접근하지 못합니다.' },
+    ],
+  },
 };

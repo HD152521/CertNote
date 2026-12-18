@@ -255,6 +255,10 @@ Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 
 | **CloudFront standard log** | 모든 viewer 요청 | CloudWatch Logs, Data Firehose, S3 |
 | **CloudFront real-time log** | 지정한 필드를 샘플링 또는 전량으로 수 초 안에 전달 | Kinesis Data Streams |
 
+```demo
+edge-logs-w8d2-soa-c02
+```
+
 <!-- more -->
 ```bash
 # ALB access log 켜기

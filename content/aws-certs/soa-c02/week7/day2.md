@@ -141,6 +141,10 @@ Lambda Canary가 가장 빛났던 사례는 Coca-Cola Freestyle 음료 디스펜
 
 ECS Blue/Green은 ALB의 **두 Target Group + 두 Listener** 구조를 활용한다. 트래픽 전환이 ALB 리스너 규칙 변경 한 번으로 끝나므로 DNS TTL 같은 외부 지연이 없다.
 
+```demo
+ecs-listener-w7d2-soa-c02
+```
+
 <!-- more -->
 ```
 ALB

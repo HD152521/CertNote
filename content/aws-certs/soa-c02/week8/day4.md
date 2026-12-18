@@ -63,6 +63,10 @@ TGW Route Table 구성 예
 
 TGW를 처음 보는 운영자가 헷갈리는 게 "왜 Route Table이 여러 개고, Association과 Propagation이 뭐가 다른지"다.
 
+```demo
+tgw-route-w8d4-soa-c02
+```
+
 <!-- more -->
 **Attachment**: VPC, VPN, Direct Connect Gateway, 다른 TGW를 TGW에 연결. 각 attachment는 정확히 하나의 Route Table에 **associate**된다(어느 RT의 경로를 볼지 결정).
 

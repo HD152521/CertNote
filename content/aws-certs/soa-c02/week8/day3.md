@@ -135,6 +135,10 @@ PrivateLink는 같은 메커니즘(Interface Endpoint)을 **자사 서비스 노
 3. **Allowed Principals**: 어느 AWS 계정/IAM 사용자가 이 endpoint에 연결할 수 있는지 화이트리스트.
 4. **Consumer VPC Endpoint**: 고객 계정에서 Interface Endpoint 생성, `service-name`을 `vpce-svc-xxx`로 지정. NLB와 사설 IP로 직접 통신.
 
+```demo
+privatelink-w8d3-soa-c02
+```
+
 ```check
 q: CIDR이 겹치는 다른 계정에 서비스 하나만 노출하려면?
 + PrivateLink

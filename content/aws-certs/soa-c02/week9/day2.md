@@ -122,6 +122,10 @@ Secrets Manager는 이 문제를 **단일 진실 원천(Single Source of Truth)*
 
 다른 AWS 계정의 역할이 우리 계정의 시크릿을 읽게 하려면 정책 세 개가 동시에 맞아야 한다. Resource Policy(시크릿에 붙은 정책), Destination 계정의 IAM Policy, 그리고 시크릿을 암호화한 KMS 키의 Key Policy. 하나라도 빠지면 거부된다. 이게 번거로워 보이지만 각각이 다른 질문에 답한다.
 
+```demo
+cross-secret-w9d2-soa-c02
+```
+
 ```check
 q: 다른 계정이 시크릿을 읽으려면?
 + 시크릿 리소스 정책·KMS 키 정책·상대 IAM 정책

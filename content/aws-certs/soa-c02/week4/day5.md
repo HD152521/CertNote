@@ -172,6 +172,10 @@ Auto Remediation은 Config Rule이 NON_COMPLIANT를 감지했을 때 SSM Automat
 2. **Runbook 파라미터 매핑 오류**: Config Rule의 리소스 ARN이 Runbook의 입력 파라미터로 올바르게 전달되지 않음
 3. **리소스가 이미 삭제됨**: Rule이 평가한 시점과 Runbook이 실행된 시점 사이에 리소스가 없어짐
 
+```demo
+fix-chain-w4d5-soa-c02
+```
+
 <!-- more -->
 가상의 사례로, 2023년 금융권 C사는 `s3-bucket-public-read-prohibited` Rule에 Auto Remediation을 연결했다. 테스트 환경에서는 잘 동작했는데 프로덕션에서 작동하지 않았다. 조사 결과 AutomationAssumeRole의 S3 버킷 정책 수정 권한(`s3:PutBucketPublicAccessBlock`)이 테스트 환경 버킷에는 있었지만 프로덕션 버킷에는 Resource ARN 패턴이 달라 권한이 없었다. Config 콘솔의 "Remediation Execution Status" 탭에서 "AutomationExecution failed: Access Denied" 메시지로 원인을 특정했다. AutomationAssumeRole에 `Resource: "*"`를 쓰는 것은 최소 권한 원칙에 어긋나지만, ARN 패턴 실수를 방지하기 위해 규칙별 역할을 분리하는 것이 더 안전하다.
 <!-- /more -->
