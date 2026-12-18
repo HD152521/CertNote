@@ -782,6 +782,117 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '다른 샤드는 놀고 있습니다. 키를 더 잘게 쪼개거나 split-shard로 재분배합니다' },
     ],
   },
+  'kms-envelope-w8': {
+    nodes: [
+      { name: '앱', sub: '데이터를 직접 암호화' },
+      { name: 'KMS', sub: 'CMK는 밖으로 안 나옴' },
+      { name: '평문 DEK', sub: '메모리에서만 사용' },
+      { name: '저장소', sub: '암호문 + 암호화된 DEK' },
+    ],
+    steps: [
+      { active: [0, 1], text: '앱이 GenerateDataKey를 호출해 평문 DEK와 암호화된 DEK를 한 번에 받습니다' },
+      { active: [0, 2], text: '평문 DEK로 데이터를 직접 암호화하고 즉시 메모리에서 지웁니다' },
+      { active: [3], text: '암호문과 암호화된 DEK만 함께 저장합니다. 평문 DEK는 디스크에 없습니다' },
+      { active: [1, 3], text: '복호화는 KMS Decrypt로 DEK를 풀고 데이터를 복호화합니다. 권한이 없으면 디스크가 유출돼도 못 엽니다' },
+    ],
+  },
+  'kms-access': {
+    nodes: [
+      { name: '요청자', sub: 'IAM Role이 Decrypt 호출' },
+      { name: '키 정책', sub: '1순위로 평가' },
+      { name: 'IAM 정책', sub: 'root 위임 시에만' },
+      { name: 'Grant', sub: '서비스의 임시 위임' },
+    ],
+    steps: [
+      { active: [0, 1], text: '먼저 키 정책을 봅니다. 다른 서비스와 달리 IAM 정책만으로는 키를 쓸 수 없습니다' },
+      { active: [1], text: '키 정책이 호출자를 직접 허용하면 그 자리에서 ALLOW이고 IAM Allow는 필요 없습니다' },
+      { active: [1, 2], text: '키 정책이 계정 root에 위임한 경우만 IAM 정책에도 Allow가 있어야 합니다' },
+      { active: [3], text: 'RDS 같은 서비스는 grant를 만들어 임시로 권한을 받습니다. CreateGrant 이벤트를 점검합니다' },
+    ],
+  },
+  'secret-rotation-w8': {
+    nodes: [
+      { name: 'createSecret', sub: '새 비밀을 AWSPENDING으로' },
+      { name: 'setSecret', sub: 'DB에 새 비밀번호 적용' },
+      { name: 'testSecret', sub: '새 비밀번호로 접속 시험' },
+      { name: 'finishSecret', sub: 'AWSCURRENT로 승격' },
+    ],
+    steps: [
+      { active: [0], text: '랜덤한 새 비밀번호를 만들어 AWSPENDING 버전으로 저장합니다. AWSCURRENT는 아직 옛 값입니다' },
+      { active: [1], text: '새 비밀번호를 DB 계정에 적용합니다' },
+      { active: [2], text: '새 비밀번호로 접속을 시험합니다. 실패하면 회전이 멈추고 AWSCURRENT가 유지됩니다' },
+      { active: [3], text: '성공했을 때만 AWSPENDING이 AWSCURRENT가 되고 옛 값은 AWSPREVIOUS가 됩니다' },
+    ],
+  },
+  'secret-access-w8': {
+    nodes: [
+      { name: 'Lambda', sub: '환경 변수에 ARN만' },
+      { name: 'ECS 태스크', sub: '태스크 정의 secrets' },
+      { name: 'EC2', sub: '인스턴스 프로파일' },
+      { name: '시크릿 저장소', sub: 'Secrets Manager, Parameter Store' },
+    ],
+    steps: [
+      { active: [0, 3], text: 'Lambda는 환경 변수에 ARN만 두고 SDK나 확장으로 값을 가져옵니다. 평문을 넣지 않습니다' },
+      { active: [1, 3], text: 'ECS는 태스크 정의의 secrets에 ARN을 쓰면 시작할 때 환경 변수로 주입됩니다. 실행 역할이 필요합니다' },
+      { active: [2, 3], text: 'EC2는 인스턴스 프로파일로 권한을 받아 가져옵니다' },
+    ],
+  },
+  'jwt-verify-w8': {
+    nodes: [
+      { name: '요청', sub: 'Authorization: Bearer' },
+      { name: 'JWKS 캐시', sub: 'kid로 공개키 조회' },
+      { name: '서명 검증', sub: 'RS256' },
+      { name: 'claims 확인', sub: 'iss, exp, aud, token_use' },
+    ],
+    steps: [
+      { active: [0], text: '헤더에서 토큰을 꺼내 kid를 읽습니다' },
+      { active: [1], text: 'JWKS는 한 번 가져와 캐시합니다. kid를 못 찾을 때만 한 번 재조회합니다' },
+      { active: [2], text: '공개키로 서명을 검증합니다' },
+      { active: [3], text: 'issuer, 만료, App Client ID, token_use까지 확인해야 통과입니다' },
+    ],
+  },
+  'cognito-triggers-w8': {
+    nodes: [
+      { name: 'PreSignUp', sub: '도메인 검증, 자동 confirm' },
+      { name: 'PostConfirmation', sub: '사용자 DB 복제' },
+      { name: 'PreAuthentication', sub: 'IP 차단 등' },
+      { name: 'PreTokenGeneration', sub: 'custom claim 추가' },
+    ],
+    steps: [
+      { active: [0], text: '가입 직전에 호출해 회사 도메인 이메일만 허용하는 식으로 막습니다' },
+      { active: [1], text: '이메일이나 SMS 검증이 끝난 뒤 DynamoDB에 복제하고 환영 메일을 보냅니다' },
+      { active: [2], text: '로그인 직전에 IP 차단 같은 검증을 합니다' },
+      { active: [3], text: 'JWT 발급 직전에 tenant_id 같은 claim을 넣습니다. 너무 많이 넣으면 헤더 한도에 걸립니다' },
+    ],
+  },
+  'waf-eval-w8': {
+    nodes: [
+      { name: '요청', sub: 'CloudFront나 ALB 앞' },
+      { name: '허용 규칙', sub: '우선순위 낮은 숫자 먼저' },
+      { name: '관리형 규칙', sub: 'SQLi, XSS 등 OWASP' },
+      { name: 'Rate-based', sub: 'IP당 5분 임계값' },
+    ],
+    steps: [
+      { active: [0, 1], text: '규칙은 priority 순서로 평가되고 먼저 매치된 규칙의 action이 최종 결정입니다' },
+      { active: [1], text: '사내 IP 같은 allowlist는 차단 규칙보다 앞에 둡니다. 순서를 잘못 잡으면 반대로 동작합니다' },
+      { active: [2], text: 'AWS 관리형 규칙만 켜도 표준적인 OWASP 공격 대부분을 막습니다' },
+      { active: [3], text: 'IP당 5분 요청 수가 임계값을 넘으면 차단합니다. brute force와 스크래핑의 1차 방어선입니다' },
+    ],
+  },
+  'guardduty-auto-w8': {
+    nodes: [
+      { name: '로그', sub: 'CloudTrail, VPC Flow, DNS' },
+      { name: 'GuardDuty', sub: 'ML로 finding 생성' },
+      { name: 'EventBridge', sub: 'severity로 필터' },
+      { name: '자동 대응', sub: 'SNS, Lambda, Step Functions' },
+    ],
+    steps: [
+      { active: [0, 1], text: '로그를 직접 켜지 않아도 GuardDuty가 내부 스트림으로 받아 행위를 분석합니다' },
+      { active: [1], text: '이상 행동이 보이면 severity가 붙은 finding을 만듭니다' },
+      { active: [2], text: 'finding은 EventBridge로 즉시 발행되어 high만 걸러 낼 수 있습니다' },
+      { active: [3], text: 'Lambda로 의심 EC2를 격리하고 IAM 키를 비활성화하는 식으로 자동 대응합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1756,6 +1867,77 @@ export const PICKS: Record<string, PickData> = {
       { label: 'SaaS나 AWS 서비스 이벤트로 자동화', on: [2], note: '스케줄과 패턴 필터링도 EventBridge입니다.' },
       { label: '과거 이벤트를 다시 읽어야 함', on: [3], note: '보관 기간 안이면 새 컨슈머도 처음부터 재생합니다.' },
       { label: '수억 건의 단순 fanout, 비용이 중요', on: [1], note: 'EventBridge는 이벤트당 비용이 훨씬 큽니다.' },
+    ],
+  },
+  'kms-key-pick': {
+    boxes: [
+      { name: 'AWS Owned', sub: '무료, 노출 없음' },
+      { name: 'AWS Managed', sub: 'aws/서비스, 정책 고정' },
+      { name: 'Customer Managed', sub: '정책 자유, 감사 추적' },
+      { name: 'CloudHSM', sub: '전용 HSM, 단일 테넌트' },
+    ],
+    options: [
+      { label: '특정 IAM Role만 복호화하도록 세밀하게 통제', on: [2], note: '키 정책을 직접 쓸 수 있는 것은 Customer Managed부터입니다.' },
+      { label: '키 생성과 사용을 CloudTrail로 감사', on: [2, 3], note: 'Owned와 Managed는 감사 요구에 답하기 어렵습니다.' },
+      { label: '기본 암호화만 켜면 충분하고 비용은 0', on: [0, 1], note: '통제권이 거의 없는 대신 운영 부담도 없습니다.' },
+      { label: '다른 고객과 같은 HSM에 두면 안 된다는 규제', on: [3], note: '단일 테넌트 HSM이 필요할 때만 CloudHSM입니다.' },
+    ],
+  },
+  'secret-store-pick-w8': {
+    boxes: [
+      { name: 'Secrets Manager', sub: '자동 회전, 멀티 리전' },
+      { name: 'Parameter Store', sub: '무료 구성 저장소' },
+    ],
+    options: [
+      { label: '30일마다 RDS 비밀번호를 자동으로 바꾼다', on: [0], note: '회전은 Secrets Manager만 깔끔하게 처리합니다.' },
+      { label: '비용 0으로 DB 호스트명과 기능 플래그 저장', on: [1], note: 'Standard tier는 무료입니다.' },
+      { label: '/prod/app 아래 전체를 한 번에 로드', on: [1], note: '계층 경로와 GetParametersByPath를 씁니다.' },
+      { label: '다른 리전으로 자동 복제하고 다른 계정과 공유', on: [0], note: '멀티 리전 복제와 리소스 정책이 있습니다.' },
+      { label: 'SecureString이면 회전도 된다', on: [], note: '아닙니다. SecureString은 KMS 암호화만 제공합니다.' },
+    ],
+  },
+  'hsm-pick-w8': {
+    boxes: [
+      { name: 'KMS CMK', sub: '다중 테넌트, 운영 부담 없음' },
+      { name: 'CloudHSM', sub: '단일 테넌트, 직접 운영' },
+      { name: 'KMS XKS', sub: '외부 HSM을 KMS에 연결' },
+    ],
+    options: [
+      { label: '대부분의 암호화와 컴플라이언스', on: [0], note: 'KMS와 CMK 정책으로 충분합니다.' },
+      { label: '규제가 고객 전용 단일 테넌트 HSM을 요구', on: [1], note: 'HSM과 키를 고객이 독점 제어합니다.' },
+      { label: '온프레미스 HSM에서 이전, 웹 서버 SSL 키 보호', on: [1], note: 'PKCS#11, JCE로 직접 통신합니다.' },
+      { label: '키는 우리 HSM에 두고 AWS 서비스 통합은 그대로', on: [2], note: '외부 HSM이 다운되면 그 키는 쓸 수 없습니다.' },
+    ],
+  },
+  'cognito-pool-pick-w8': {
+    boxes: [
+      { name: 'User Pool', sub: '누구인지, JWT 발급' },
+      { name: 'Identity Pool', sub: 'AWS 임시 자격증명' },
+      { name: 'IAM Identity Center', sub: '직원의 AWS 콘솔 SSO' },
+    ],
+    options: [
+      { label: '회원 가입, 로그인, MFA, 소셜 로그인', on: [0], note: '사용자 디렉터리와 JWT는 User Pool입니다.' },
+      { label: '모바일 앱이 S3에 직접 업로드', on: [0, 1], note: '로그인은 User Pool, 자격증명은 Identity Pool이 맡아 둘을 조합합니다.' },
+      { label: '직원이 우리가 만든 SaaS에 SSO', on: [0], note: 'User Pool과 SAML IdP입니다.' },
+      { label: '직원이 AWS 콘솔과 CLI에 SSO', on: [2], note: '직원용 AWS 접근은 IAM Identity Center입니다.' },
+    ],
+  },
+  'sec-service-pick-w8': {
+    boxes: [
+      { name: 'WAF', sub: 'L7 웹 공격' },
+      { name: 'Shield', sub: 'L3/L4 DDoS' },
+      { name: 'GuardDuty', sub: '행위 기반 위협' },
+      { name: 'Inspector', sub: '취약점 스캔' },
+      { name: 'Macie', sub: 'S3의 PII' },
+      { name: 'Security Hub', sub: '통합과 점수' },
+    ],
+    options: [
+      { label: 'SQL injection과 XSS 차단', on: [0], note: '응용 계층 공격은 WAF입니다.' },
+      { label: '대규모 DDoS와 비용 보호', on: [1], note: 'Shield Advanced의 cost protection입니다.' },
+      { label: '비정상 API 호출과 악성 IP 통신 탐지', on: [2], note: '행위 기반이라 CloudTrail과 Flow Logs를 분석합니다.' },
+      { label: 'EC2와 컨테이너 이미지의 CVE 스캔', on: [3], note: '정적 취약점 스캔입니다.' },
+      { label: 'S3 안의 주민번호와 카드번호 탐지', on: [4], note: '객체 콘텐츠를 ML로 분류합니다.' },
+      { label: '여러 서비스 결과를 모아 컴플라이언스 점수', on: [5], note: '근본 원인 분석은 Detective입니다.' },
     ],
   },
 };
