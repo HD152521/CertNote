@@ -216,6 +216,48 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: "커스텀 예측 모델이면 SageMaker입니다" },
     ],
   },
+  "guardrail-path-aif-c01": {
+    nodes: [
+      { name: "사용자 입력", sub: "프롬프트" },
+      { name: "입력 필터", sub: "Guardrails" },
+      { name: "FM", sub: "어떤 모델이든" },
+      { name: "출력 필터", sub: "Guardrails" },
+    ],
+    steps: [
+      { active: [0, 1], text: "입력이 먼저 Guardrails를 거칩니다. 유해 내용과 프롬프트 공격을 막습니다" },
+      { active: [1, 2], text: "통과한 입력만 모델에 전달됩니다" },
+      { active: [2, 3], text: "모델의 응답도 다시 검사합니다. 개인정보는 마스킹할 수 있습니다" },
+      { active: [3, 0], text: "걸러진 응답이 사용자에게 돌아갑니다" },
+    ],
+  },
+  "model-gov-aif-c01": {
+    nodes: [
+      { name: "개발·검증", sub: "Model Cards" },
+      { name: "승인 게이트", sub: "Model Registry" },
+      { name: "배포", sub: "IAM 접근 제어" },
+      { name: "운영", sub: "Model Monitor" },
+    ],
+    steps: [
+      { active: [0], text: "학습 데이터, 성능, 한계, 의도된 용도를 문서화합니다" },
+      { active: [1], text: "Model Registry로 버전과 승인 상태를 관리합니다" },
+      { active: [2], text: "승인된 모델만, 권한이 있는 사람이 배포합니다" },
+      { active: [3], text: "운영 중에는 드리프트를 감시하고 필요하면 다시 개발로 돌아갑니다" },
+    ],
+  },
+  "week-stack-aif-c01": {
+    nodes: [
+      { name: "원칙", sub: "무엇을 지키나" },
+      { name: "도구", sub: "어떻게 실천하나" },
+      { name: "보안", sub: "누가 건드리나" },
+      { name: "거버넌스", sub: "어떻게 증명하나" },
+    ],
+    steps: [
+      { active: [0], text: "공정성, 설명가능성, 프라이버시 같은 원칙을 세웁니다" },
+      { active: [1], text: "Clarify, Guardrails 같은 도구로 실천합니다" },
+      { active: [2], text: "권한, 암호화, 사설 연결로 막습니다" },
+      { active: [3], text: "기록과 절차로 지켰음을 증명합니다" },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -549,6 +591,88 @@ export const PICKS: Record<string, PickData> = {
       { label: "콜센터 분석", on: [0, 2], note: "통화를 글로 바꿔 감정과 개체를 분석합니다." },
       { label: "간이 통역", on: [0, 3], note: "받아쓰고 번역해 다시 읽어 줍니다." },
       { label: "문서 자동화", on: [1, 2], note: "양식을 뽑고 민감정보를 식별합니다." },
+    ],
+  },
+  "bias-two-aif-c01": {
+    boxes: [
+      { name: "사회적 편향", sub: "집단 간 결과 차이" },
+      { name: "통계적 편향", sub: "모델이 너무 단순함" },
+    ],
+    options: [
+      { label: "특정 성별에 불리한 대출 결과", on: [0], note: "공정성 맥락의 편향입니다." },
+      { label: "학습·테스트 점수가 둘 다 낮음", on: [1], note: "편향-분산 맥락의 편향, 곧 과소적합입니다." },
+    ],
+  },
+  "explain-spectrum-aif-c01": {
+    boxes: [
+      { name: "단순한 모델", sub: "선형 회귀, 의사결정 나무" },
+      { name: "복잡한 모델", sub: "심층 신경망, LLM" },
+    ],
+    options: [
+      { label: "설명이 중요하다", on: [0], note: "결정 과정을 사람이 따라갈 수 있습니다." },
+      { label: "복잡한 패턴이 중요하다", on: [1], note: "패턴은 잘 잡지만 사후 설명이 필요합니다." },
+    ],
+  },
+  "tool-stage-aif-c01": {
+    boxes: [
+      { name: "AI Service Cards", sub: "선택 단계" },
+      { name: "Clarify", sub: "학습 전후" },
+      { name: "Model Cards", sub: "배포 전 문서" },
+      { name: "Model Monitor", sub: "운영 중 전통 ML" },
+      { name: "Guardrails", sub: "운영 중 생성형" },
+    ],
+    options: [
+      { label: "서비스의 용도와 한계 확인", on: [0], note: "AWS가 공개하는 문서입니다." },
+      { label: "편향 측정과 설명", on: [1], note: "데이터와 모델 양쪽을 봅니다." },
+      { label: "내 모델의 용도와 위험 등급 기록", on: [2], note: "모델을 만든 고객이 씁니다." },
+      { label: "배포 후 성능 저하 감시", on: [3], note: "기준선에서 벗어나면 알립니다." },
+      { label: "유해 응답과 PII 차단", on: [4], note: "입력과 출력 양쪽에 적용합니다." },
+    ],
+  },
+  "bedrock-duty-aif-c01": {
+    boxes: [
+      { name: "AWS", sub: "클라우드 자체" },
+      { name: "고객", sub: "클라우드 안" },
+    ],
+    options: [
+      { label: "서버·GPU·데이터센터", on: [0], note: "기반 인프라는 AWS가 책임집니다." },
+      { label: "IAM 정책 설정", on: [1], note: "누구에게 무엇을 허용할지는 고객이 정합니다." },
+      { label: "프롬프트에 넣을 데이터", on: [1], note: "어떤 데이터를 넣을지는 고객 몫입니다." },
+    ],
+  },
+  "pii-tools-aif-c01": {
+    boxes: [
+      { name: "Macie", sub: "S3에 저장된 데이터" },
+      { name: "Comprehend", sub: "자연어 텍스트" },
+      { name: "Guardrails", sub: "모델과의 대화" },
+    ],
+    options: [
+      { label: "버킷 속 카드번호 찾기", on: [0], note: "저장된 데이터를 스캔해 알려 줍니다." },
+      { label: "텍스트에서 PII 식별", on: [1], note: "글을 분석해 개인정보를 찾습니다." },
+      { label: "챗봇 입력·응답의 PII 가리기", on: [2], note: "대화에서 차단하거나 마스킹합니다." },
+    ],
+  },
+  "private-path-aif-c01": {
+    boxes: [
+      { name: "내 VPC", sub: "앱" },
+      { name: "공용 인터넷", sub: "퍼블릭 엔드포인트" },
+      { name: "인터페이스 엔드포인트", sub: "PrivateLink" },
+      { name: "Bedrock", sub: "AWS 서비스" },
+    ],
+    options: [
+      { label: "기본 경로", on: [0, 1, 3], note: "공용 인터넷을 거쳐 퍼블릭 엔드포인트로 갑니다." },
+      { label: "PrivateLink", on: [0, 2, 3], note: "인터넷을 거치지 않고 연결합니다." },
+    ],
+  },
+  "trail-vs-log-aif-c01": {
+    boxes: [
+      { name: "CloudTrail", sub: "누가, 언제, 어떤 모델" },
+      { name: "모델 호출 로깅", sub: "요청과 응답 내용" },
+    ],
+    options: [
+      { label: "누가 호출했나", on: [0], note: "API 활동은 CloudTrail에 남습니다." },
+      { label: "무엇을 묻고 답했나", on: [1], note: "직접 켜야 남습니다. 입력 내용이 그대로 담깁니다." },
+      { label: "감사에 둘 다 필요", on: [0, 1], note: "행위와 내용을 함께 증명합니다." },
     ],
   },
 };
