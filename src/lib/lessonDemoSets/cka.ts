@@ -178,6 +178,74 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: 'Running인데 Ready가 아니면 프로브를 봅니다' },
     ],
   },
+  'admission-order-cka': {
+    nodes: [
+      { name: '인증·인가', sub: '누구, 권한' },
+      { name: '변형 어드미션', sub: '기본값 주입' },
+      { name: '스키마 검증', sub: '형식' },
+      { name: '검증 어드미션', sub: '정책·쿼터' },
+    ],
+    steps: [
+      { active: [0], text: '먼저 누구인지와 권한을 확인합니다' },
+      { active: [1], text: 'LimitRange의 기본 requests·limits가 채워집니다' },
+      { active: [2], text: '객체 형식을 검사합니다' },
+      { active: [3], text: '범위를 벗어나거나 쿼터를 넘으면 거부합니다' },
+    ],
+  },
+  'metrics-pipeline-cka': {
+    nodes: [
+      { name: 'kubelet', sub: 'cAdvisor' },
+      { name: 'metrics-server', sub: '애드온' },
+      { name: 'API 서버', sub: 'Metrics API' },
+      { name: 'HPA·kubectl top', sub: '사용자' },
+    ],
+    steps: [
+      { active: [0], text: 'kubelet이 컨테이너의 CPU·메모리를 측정합니다' },
+      { active: [0, 1], text: 'metrics-server가 값을 모읍니다' },
+      { active: [1, 2], text: 'Metrics API로 제공됩니다' },
+      { active: [2, 3], text: 'HPA와 kubectl top이 그 값을 읽습니다' },
+    ],
+  },
+  'reclaim-cka': {
+    nodes: [
+      { name: 'Available', sub: 'PV' },
+      { name: 'Bound', sub: 'PVC 연결' },
+      { name: 'Released', sub: 'PVC 삭제' },
+      { name: '정리 후', sub: 'claimRef 제거' },
+    ],
+    steps: [
+      { active: [0], text: 'PV가 만들어지면 Available입니다' },
+      { active: [1], text: 'PVC가 바인딩되면 Bound입니다' },
+      { active: [2], text: 'Retain이면 PVC를 지워도 Released로 데이터가 남습니다' },
+      { active: [3, 0], text: 'claimRef를 지우면 다시 Available이 됩니다' },
+    ],
+  },
+  'wffc-cka': {
+    nodes: [
+      { name: 'PVC 생성', sub: 'Pending' },
+      { name: 'Pod 생성', sub: '클레임 사용' },
+      { name: '스케줄러', sub: '노드 선택' },
+      { name: '프로비저너', sub: 'PV 생성' },
+    ],
+    steps: [
+      { active: [0], text: '클레임을 만들어도 바로 프로비저닝하지 않습니다' },
+      { active: [1], text: '클레임을 쓰는 Pod가 생깁니다' },
+      { active: [2], text: '스케줄러가 노드를 고릅니다' },
+      { active: [3, 0], text: '그 노드에서 쓸 수 있는 PV를 만들어 바인딩합니다' },
+    ],
+  },
+  'placement-layers-cka': {
+    nodes: [
+      { name: '어드미션', sub: '객체 수용' },
+      { name: '스케줄러', sub: '노드 거르기' },
+      { name: 'kubelet', sub: 'limits 강제' },
+    ],
+    steps: [
+      { active: [0], text: 'LimitRange와 ResourceQuota를 통과해야 저장됩니다' },
+      { active: [1], text: 'requests, 셀렉터, 어피니티, 테인트로 노드를 고릅니다' },
+      { active: [2], text: '배치된 노드에서 kubelet과 커널이 limits를 강제합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -338,6 +406,80 @@ export const PICKS: Record<string, PickData> = {
       { label: 'CrashLoopBackOff', on: [1], note: 'kubectl logs --previous로 왜 끝났는지 봅니다' },
       { label: 'CreateContainerConfigError', on: [2], note: '참조하는 키나 객체가 없습니다' },
       { label: 'Running, Ready 아님', on: [3], note: 'readiness 프로브가 실패하고 있습니다' },
+    ],
+  },
+  'over-limit-cka': {
+    boxes: [
+      { name: 'CPU limit', sub: '코어' },
+      { name: '메모리 limit', sub: '바이트' },
+      { name: '노드 여유', sub: 'requests 기준' },
+    ],
+    options: [
+      { label: 'CPU 초과', on: [0], note: '스로틀링됩니다. 죽지 않습니다' },
+      { label: '메모리 초과', on: [1], note: 'OOM 종료됩니다. OOMKilled, 종료 코드 137' },
+      { label: 'request가 여유보다 큼', on: [2], note: '배치되지 못하고 Pending입니다' },
+    ],
+  },
+  'taint-effect-cka': {
+    boxes: [
+      { name: '새 Pod', sub: '톨러레이션 없음' },
+      { name: '실행 중 Pod', sub: '톨러레이션 없음' },
+    ],
+    options: [
+      { label: 'NoSchedule', on: [1], note: '새 Pod는 배치되지 않고 실행 중인 Pod는 남습니다' },
+      { label: 'PreferNoSchedule', on: [0, 1], note: '가능하면 피할 뿐, 새 Pod도 올 수 있습니다' },
+      { label: 'NoExecute', on: [], note: '새 Pod는 못 오고 실행 중인 Pod도 축출됩니다' },
+    ],
+  },
+  'hpa-math-cka': {
+    boxes: [
+      { name: '현재 replica', sub: '3개' },
+      { name: '평균 CPU', sub: '측정값' },
+      { name: '원하는 replica', sub: '목표 50%' },
+    ],
+    options: [
+      { label: 'CPU 90%', on: [0, 1, 2], note: 'ceil(3 × 90 / 50) = 6개로 늘립니다' },
+      { label: 'CPU 52%', on: [0, 1], note: '비율이 1.0에 가까워(tolerance 0.1) 그대로 둡니다' },
+      { label: 'CPU 20%', on: [0, 1, 2], note: 'ceil(3 × 20 / 50) = 2개. 축소는 안정화 창(300초)을 거칩니다' },
+    ],
+  },
+  'volume-life-cka': {
+    boxes: [
+      { name: '컨테이너', sub: '파일시스템' },
+      { name: 'Pod', sub: 'emptyDir' },
+      { name: '노드', sub: 'hostPath' },
+      { name: 'PV', sub: '별도 저장소' },
+    ],
+    options: [
+      { label: '컨테이너 재시작', on: [1, 2, 3], note: '컨테이너 자체 파일만 사라집니다' },
+      { label: 'Pod 삭제', on: [2, 3], note: 'emptyDir도 함께 삭제됩니다' },
+      { label: '다른 노드로 이동', on: [3], note: 'hostPath의 데이터는 따라가지 않습니다' },
+    ],
+  },
+  'sc-name-cka': {
+    boxes: [
+      { name: '기본 클래스', sub: '(default)' },
+      { name: '지정한 클래스', sub: '이름' },
+      { name: '정적 PV', sub: '클래스 없음' },
+    ],
+    options: [
+      { label: '필드 생략', on: [0], note: '기본 클래스를 받습니다' },
+      { label: 'storageClassName: fast', on: [1], note: '그 클래스의 프로비저너가 만듭니다' },
+      { label: 'storageClassName: ""', on: [2], note: '기본 클래스를 받지 않고 클래스 없는 정적 PV를 요청합니다' },
+    ],
+  },
+  'failed-scheduling-cka': {
+    boxes: [
+      { name: 'requests', sub: '용량' },
+      { name: '테인트', sub: '톨러레이션' },
+      { name: '라벨', sub: '어피니티·셀렉터' },
+      { name: 'PVC', sub: '바인딩' },
+    ],
+    options: [
+      { label: 'Insufficient cpu', on: [0], note: 'requests를 줄이거나 용량을 확보합니다' },
+      { label: 'untolerated taint', on: [1], note: '톨러레이션을 추가하거나 테인트를 지웁니다' },
+      { label: 'didn\'t match selector', on: [2], note: '라벨이나 규칙을 고칩니다' },
+      { label: 'unbound PVC', on: [3], note: 'PVC를 먼저 해결합니다' },
     ],
   },
 };

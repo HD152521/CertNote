@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - PVC, StorageClass, 동적 프로비저닝
 
-## 📌 핵심 정리
+오늘은 PVC가 PV에 바인딩되는 조건과, StorageClass로 볼륨을 자동으로 만드는 방법을 본다.
 
-- **PVC**는 네임스페이스에 속한 저장소 요청이다. 클래스·크기·액세스 모드·볼륨 모드가 맞는 PV와 1:1로 바인딩된다.
-- **StorageClass**는 필요할 때 PV를 만들어 주는 프로비저너를 지정한다. 이것이 **동적 프로비저닝**이다.
-- `volumeBindingMode: WaitForFirstConsumer`는 클레임을 쓰는 Pod가 스케줄될 때까지 바인딩을 미루므로 PVC `Pending`이 정상일 수 있다.
-- `storageClassName`을 생략하면 기본 클래스를 쓰고, `""`로 쓰면 클래스 없는 정적 PV를 요청한다.
-
-## 정적 프로비저닝과 동적 프로비저닝
+## 1. 정적과 동적 프로비저닝
 
 | | 정적 | 동적 |
 |---|---|---|
@@ -15,9 +11,7 @@
 | StorageClass 필요 | 아니오 | 예 |
 | 크기 | PV 크기 그대로, 요청보다 클 수 있다 | 클레임 요청대로(드라이버 제약 범위) |
 
-![WaitForFirstConsumer 동적 프로비저닝 흐름](/diagrams/cka-w3-dynamic-provisioning.svg)
-
-## PVC 작성
+## 2. PVC와 바인딩 조건
 
 ```yaml
 apiVersion: v1
@@ -62,7 +56,15 @@ spec:
 
 바인딩은 배타적이다. 500Mi 클레임에 10Gi PV가 맞으면 PV 전체를 가져간다. 특정 PV를 지정하려면 클레임에 `spec.volumeName`을 쓴다.
 
-## StorageClass
+```check
+q: 500Mi 클레임이 10Gi PV에 바인딩되면?
+- 500Mi만 쓴다
++ PV 전체를 가져간다
+- 바인딩이 거부된다
+why: 바인딩은 1:1로 배타적입니다.
+```
+
+## 3. StorageClass
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -91,8 +93,11 @@ parameters:
 - `kubernetes.io/no-provisioner`는 아무것도 만들지 않는다. `local` 볼륨에서 바인딩을 스케줄링까지 미루는 데 쓴다.
 - `local` PV는 디스크가 있는 노드를 `nodeAffinity`로 반드시 선언해야 한다.
 
-### 기본 클래스
+```demo
+sc-name-cka
+```
 
+<!-- more -->
 ```bash
 kubectl get storageclass
 kubectl patch storageclass fast -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
@@ -102,14 +107,27 @@ kubectl patch storageclass fast -p '{"metadata":{"annotations":{"storageclass.ku
 - 하나만 두는 것이 좋다. 여러 개면 가장 최근에 만든 것이 쓰인다.
 - `storageClassName` 필드가 **없는** 클레임은 기본값을 받는다. `storageClassName: ""`인 클레임은 받지 않는다.
 - 기본 클래스가 나중에 생기면 클래스 없는 기존 클레임이 그 클래스로 갱신된다.
+<!-- /more -->
 
-### 바인딩 모드
+## 4. 바인딩 모드
 
 - `Immediate`는 클레임 생성 즉시 프로비저닝한다. Pod가 실행될 수 없는 존·노드에 만들어질 수 있다.
 - `WaitForFirstConsumer`는 Pod를 기다렸다가 스케줄 가능한 곳에 만든다. `kubectl describe pvc`에 첫 소비자를 기다린다는 메시지가 나온다.
 - 이런 Pod에 `spec.nodeName`을 쓰지 않는다. 스케줄러를 건너뛰어 클레임이 `Pending`에 머문다. `nodeSelector`를 쓴다.
 
-## 클레임 확장
+```demo
+wffc-cka
+```
+
+```check
+q: WaitForFirstConsumer 클래스의 PVC가 Pod 없이 Pending이면?
++ 정상이다
+- 드라이버가 고장이다
+- 용량이 부족하다
+why: Pod가 생길 때까지 바인딩을 미룹니다.
+```
+
+## 5. 클레임 확장
 
 ```bash
 kubectl patch pvc data -n app -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'
@@ -121,19 +139,11 @@ kubectl describe pvc data -n app
 - 늘릴 수만 있고 줄일 수 없다.
 - `FileSystemResizePending` 조건은 볼륨은 커졌고 파일시스템 확장이 대기 중이라는 뜻이다. 보통 Pod가 마운트할 때 처리된다.
 
-## StatefulSet과 클레임
-
+<!-- more -->
 StatefulSet의 `volumeClaimTemplates`는 replica마다 PVC를 하나씩 만든다. 이름은 `data-db-0`처럼 템플릿과 Pod 이름으로 정해진다. 기본적으로 StatefulSet을 지우거나 줄여도 클레임은 남는다.
+<!-- /more -->
 
-## Pending 클레임 진단
-
-1. `kubectl describe pvc <name>`의 이벤트를 읽는다.
-2. `kubectl get sc`: 지정한 클래스가 있는가, 지정하지 않았다면 기본 클래스가 있는가?
-3. 정적: `kubectl get pv`와 클래스·용량·액세스 모드·`volumeMode`를 비교한다.
-4. `WaitForFirstConsumer`: 클레임을 쓰는 Pod가 있고 스케줄 가능한가?
-5. 동적: 프로비저너 Pod가 실행 중인가? 로그를 확인한다.
-
-## 컨트롤러에서 클레임 쓰기
+## 6. 컨트롤러에서 클레임 쓰기
 
 replica가 여럿인 Deployment가 모두 같은 `claimName`을 지정하면 볼륨 하나를 공유한다. `ReadWriteOnce`라면 다른 노드의 replica는 연결하지 못해 attach 오류와 함께 `ContainerCreating`에 머문다. 다음 중 하나를 고른다.
 
@@ -155,8 +165,7 @@ volumeClaimTemplates:
         storage: 1Gi
 ```
 
-### 유용한 조회
-
+<!-- more -->
 ```bash
 kubectl get pv,pvc -A
 kubectl get pv --sort-by=.spec.capacity.storage
@@ -165,9 +174,24 @@ kubectl get events -A --field-selector involvedObject.kind=PersistentVolumeClaim
 ```
 
 용량순 정렬은 자주 나오는 작은 과제다. 과제가 지정한 파일에 출력을 저장하고 순서를 눈으로 확인한다.
+<!-- /more -->
 
-## 실습 과제
+## 7. Pending 클레임 진단
 
+1. `kubectl describe pvc <name>`의 이벤트를 읽는다.
+2. `kubectl get sc`: 지정한 클래스가 있는가, 지정하지 않았다면 기본 클래스가 있는가?
+3. 정적: `kubectl get pv`와 클래스·용량·액세스 모드·`volumeMode`를 비교한다.
+4. `WaitForFirstConsumer`: 클레임을 쓰는 Pod가 있고 스케줄 가능한가?
+5. 동적: 프로비저너 Pod가 실행 중인가? 로그를 확인한다.
+
+## 정리와 직접 해보기
+
+- **PVC**는 네임스페이스에 속한 저장소 요청이다. 클래스·크기·액세스 모드·볼륨 모드가 맞는 PV와 1:1로 바인딩된다.
+- **StorageClass**는 필요할 때 PV를 만들어 주는 프로비저너를 지정한다. 이것이 **동적 프로비저닝**이다.
+- `volumeBindingMode: WaitForFirstConsumer`는 클레임을 쓰는 Pod가 스케줄될 때까지 바인딩을 미루므로 PVC `Pending`이 정상일 수 있다.
+- `storageClassName`을 생략하면 기본 클래스를 쓰고, `""`로 쓰면 클래스 없는 정적 PV를 요청한다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Persistent Volumes", "Storage Classes", "Change the default StorageClass".
 
 ### 과제 1: 정적 PV·PVC·Pod
@@ -241,8 +265,6 @@ kubectl apply -f reports-claim.yaml
 kubectl get pvc -o custom-columns=NAME:.metadata.name,VOLUME:.spec.volumeName,STATUS:.status.phase
 ```
 
-## 📖 용어
-
 - **PVC** : 네임스페이스 안에서 만드는 저장소 요청.
 - **바인딩** : 클레임 하나와 볼륨 하나를 짝짓는 것.
 - **StorageClass** : 저장소 종류와 만드는 방법을 적은 정의.
@@ -250,6 +272,7 @@ kubectl get pvc -o custom-columns=NAME:.metadata.name,VOLUME:.spec.volumeName,ST
 - **동적 프로비저닝** : 클레임이 요청하면 PV를 자동으로 만드는 것.
 - **WaitForFirstConsumer** : Pod가 생길 때까지 프로비저닝을 미루는 바인딩 모드.
 - **볼륨 확장** : 기존 클레임의 크기를 늘리는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 
