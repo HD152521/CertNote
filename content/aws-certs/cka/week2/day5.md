@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 2주차 복습: 확장, 워크로드, 설정
 
-## 📌 핵심 정리
+오늘은 2주차의 Helm, Kustomize, CRD, Deployment, 설정 객체를 작업과 증상 중심으로 묶어 본다.
 
-- Helm은 차트의 **릴리스**를 관리하고, Kustomize는 `kubectl -k`로 순수 YAML에 **오버레이**를 적용한다.
-- CRD는 타입을 추가하고, 오퍼레이터의 컨트롤러가 동작을 부여한다.
-- Deployment 리비전은 Pod 템플릿 변경으로만 생기고, `rollout undo`로 되돌린다.
-- 프로브, 컨트롤러, 재시작 정책이 함께 자가 치유를 만든다.
-- 환경 변수는 갱신되지 않는다. Secret은 암호화가 아니라 인코딩이다.
-
-## 한 장 복습
-
-### 작업별 명령
+## 1. 작업별 명령
 
 | 작업 | 명령 |
 |---|---|
@@ -25,7 +18,7 @@
 | Deployment 롤백 | `kubectl rollout undo deploy/<name>` |
 | Secret 생성 | `kubectl create secret generic <name> --from-literal=k=v` |
 
-### 증상별 원인
+## 2. 증상별 원인
 
 | 증상 | 가능한 원인 |
 |---|---|
@@ -36,7 +29,19 @@
 | 커스텀 리소스가 반응 없음 | 컨트롤러가 없거나 권한 부족 |
 | 롤아웃이 끝나지 않음 | 새 Pod가 사용 가능해지지 않음 |
 
-### 헷갈리는 짝
+```demo
+pod-symptoms-cka
+```
+
+```check
+q: CrashLoopBackOff일 때 먼저 볼 것은?
++ kubectl logs --previous
+- helm repo update
+- etcd 스냅샷
+why: 직전 컨테이너가 왜 끝났는지 로그에 남습니다.
+```
+
+## 3. 헷갈리는 짝
 
 | 짝 | 차이 |
 |---|---|
@@ -46,7 +51,15 @@
 | `configMap.name` / `secret.secretName` | 볼륨 필드 이름이 다르다 |
 | liveness / readiness | 재시작 / 트래픽 차단 |
 
-## 시나리오: 올라오지 않는 애플리케이션
+```check
+q: rollout restart와 undo의 차이는?
++ restart는 같은 템플릿, undo는 이전 템플릿
+- 둘은 같다
+- undo는 Pod만 지운다
+why: restart는 재배포, undo는 되돌리기입니다.
+```
+
+## 4. 시나리오: 올라오지 않는 애플리케이션
 
 Deployment `api`가 `0/2`다. 추측하지 말고 사슬을 따라간다.
 
@@ -65,19 +78,13 @@ kubectl -n review get secret,configmap
 | `CrashLoopBackOff` | 명령, 설정값, liveness 프로브 |
 | `Running`인데 `Ready` 아님 | readiness 프로브의 경로와 포트 |
 
-![Pod 생성부터 Ready 까지 단계별로 막힌 원인을 찾는 흐름도](/diagrams/cka-w2-app-not-up.svg)
-
 고친 뒤에는 `kubectl rollout status deployment/api`를 보고 클러스터 안에서 접속해 확인한다.
 
-## 3주차 전 자가 점검
+```demo
+app-not-up-cka
+```
 
-- [ ] 릴리스를 설치·업그레이드·롤백하고 값을 확인할 수 있다.
-- [ ] 필드를 일일이 찾지 않고 base와 overlay를 쓸 수 있다.
-- [ ] CRD 문제가 스키마, 컨트롤러, RBAC 중 어디인지 가를 수 있다.
-- [ ] 가용성 요구에 맞춰 surge와 unavailable을 정할 수 있다.
-- [ ] ConfigMap과 Secret을 변수로도 파일로도 주입할 수 있다.
-
-## 섞어서 떠올리기
+## 5. 섞어서 떠올리기
 
 | 스스로에게 묻기 | 답 |
 |---|---|
@@ -90,7 +97,15 @@ kubectl -n review get secret,configmap
 
 각 작업은 직접 쳐서 한 번씩 해 본다. 명령을 알아보는 것보다 시간에 쫓기며 떠올리는 것이 훨씬 어렵고, 시험은 떠올리기를 요구한다.
 
-## 문서에서 찾는 법
+<!-- more -->
+- [ ] 릴리스를 설치·업그레이드·롤백하고 값을 확인할 수 있다.
+- [ ] 필드를 일일이 찾지 않고 base와 overlay를 쓸 수 있다.
+- [ ] CRD 문제가 스키마, 컨트롤러, RBAC 중 어디인지 가를 수 있다.
+- [ ] 가용성 요구에 맞춰 surge와 unavailable을 정할 수 있다.
+- [ ] ConfigMap과 Secret을 변수로도 파일로도 주입할 수 있다.
+<!-- /more -->
+
+## 6. 문서에서 찾는 법
 
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
@@ -105,8 +120,15 @@ kubectl -n review get secret,configmap
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- Helm은 차트의 **릴리스**를 관리하고, Kustomize는 `kubectl -k`로 순수 YAML에 **오버레이**를 적용한다.
+- CRD는 타입을 추가하고, 오퍼레이터의 컨트롤러가 동작을 부여한다.
+- Deployment 리비전은 Pod 템플릿 변경으로만 생기고, `rollout undo`로 되돌린다.
+- 프로브, 컨트롤러, 재시작 정책이 함께 자가 치유를 만든다.
+- 환경 변수는 갱신되지 않는다. Secret은 암호화가 아니라 인코딩이다.
+
+<!-- more -->
 참고 문서: "Deployments", "Secrets", `helm.sh/docs`.
 
 ### 과제 1: 설정을 받는 Deployment
@@ -171,13 +193,12 @@ replicas:
 kubectl apply -k . && kubectl -n review get deploy api
 ```
 
-## 📖 용어
-
 - **릴리스** : 설치된 Helm 차트의 인스턴스.
 - **오버레이** : base 위에 얹는 환경별 변경.
 - **오퍼레이터** : 커스텀 리소스를 관리하는 컨트롤러.
 - **리비전** : Pod 템플릿이나 릴리스의 기록된 버전.
 - **readiness** : Pod가 트래픽을 받을 수 있는 상태인지의 판단.
+<!-- /more -->
 
 ## 📝 연습 문제
 

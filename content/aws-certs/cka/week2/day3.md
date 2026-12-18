@@ -1,18 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - Deployment, 롤링 업데이트·롤백, 자가 치유
 
-## 📌 핵심 정리
+오늘은 Deployment의 롤링 업데이트와 롤백, 그리고 자가 치유가 어떻게 만들어지는지 본다.
 
-- **Deployment**는 **ReplicaSet**을, ReplicaSet은 Pod를 관리한다. `.spec.template`이 바뀌면 새 리비전이 생긴다.
-- 기본 전략은 `maxSurge`, `maxUnavailable`이 모두 25%인 **RollingUpdate**이고, `Recreate`는 이전 Pod를 먼저 모두 내린다.
-- `kubectl rollout status | history | undo`로 배포를 보고 되돌린다.
-- **자가 치유**는 컨트롤러(Pod 교체), kubelet(컨테이너 재시작), 프로브(정상 판단)가 함께 만든다.
-- 단독 Pod는 노드가 죽으면 다시 생기지 않는다. 컨트롤러를 써라.
-
-## Deployment와 롤아웃
-
-![Deployment가 리비전별 ReplicaSet을 관리하는 구조](/diagrams/cka-w2-rollout-replicasets.svg)
-
-### 만들고 바꾸기
+## 1. 리비전과 ReplicaSet
 
 ```bash
 kubectl create deployment web --image=nginx:1.28 --replicas=4
@@ -23,7 +14,23 @@ kubectl rollout status deployment/web
 
 스케일은 `.spec.replicas`만 바꾸므로 리비전을 만들지 **않는다**.
 
-### 전략
+- 리비전마다 ReplicaSet이 따로 있고 `pod-template-hash` 레이블로 구분한다.
+- 이전 ReplicaSet은 복제본 0으로 남아 `undo`에 쓰인다.
+- `revisionHistoryLimit: 0`이면 이력이 없어 되돌릴 수 없다.
+
+```demo
+rollout-rs-cka
+```
+
+```check
+q: 새 리비전을 만들지 않는 것은?
+- 이미지 변경
++ kubectl scale
+- 리소스 limit 변경
+why: 스케일은 .spec.replicas만 바꿉니다.
+```
+
+## 2. 업데이트 전략
 
 ```yaml
 spec:
@@ -48,7 +55,40 @@ spec:
 
 `maxSurge`와 `maxUnavailable`은 동시에 0일 수 없다.
 
-### 이력과 롤백
+| 복제본 | maxSurge / maxUnavailable | 최대 Pod | 최소 사용 가능 |
+|---|---|---|---|
+| 4 | 25% / 25% | 5 | 3 |
+| 10 | 25% / 25% | 13 | 8 |
+| 4 | 1 / 0 | 5 | 4 |
+| 4 | 0 / 1 | 4 | 3 |
+
+```demo
+rollout-strategy-cka
+```
+
+## 3. 요구 사항에 맞게 설정하기
+
+| 요구 사항 | 설정 |
+|---|---|
+| 두 버전이 동시에 돌면 안 된다 | `strategy.type: Recreate` |
+| 용량 감소 없음 | `maxUnavailable: 0`, `maxSurge` 1 이상 |
+| 여유 자원 없음 | `maxSurge: 0`, `maxUnavailable` 1 이상 |
+| 시작 직후 죽는 문제를 잡고 싶다 | `minReadySeconds` |
+| 새 Pod 하나를 보고 계속하고 싶다 | 이미지 변경 직후 `rollout pause` |
+
+`Recreate`를 쓸 때는 `rollingUpdate` 블록을 지운다. 남아 있으면 API 서버가 객체를 거부한다.
+
+readiness 프로브가 없으면 컨테이너가 실행되기만 해도 Ready로 쳐서, 고장 난 애플리케이션이 롤링 업데이트를 통과할 수 있다.
+
+```check
+q: 두 버전이 동시에 돌면 안 될 때는?
++ Recreate
+- maxSurge 1
+- minReadySeconds
+why: Recreate는 이전 Pod를 먼저 모두 내립니다.
+```
+
+## 4. 이력, 롤백, 일시 정지
 
 ```bash
 kubectl annotate deployment/web kubernetes.io/change-cause="nginx 1.29"
@@ -60,8 +100,6 @@ kubectl rollout undo deployment/web --to-revision=1
 
 `--record` 플래그는 사용 중단됐다. 어노테이션을 직접 단다.
 
-### 일시 정지, 재개, 재시작
-
 ```bash
 kubectl rollout pause deployment/web
 kubectl set image deployment/web nginx=nginx:1.29
@@ -70,16 +108,20 @@ kubectl rollout resume deployment/web      # 두 변경을 한 번의 롤아웃�
 kubectl rollout restart deployment/web     # spec 변경 없이 Pod 교체
 ```
 
-### 멈춘 롤아웃 확인
-
 1. `kubectl rollout status deployment/web`
 2. `kubectl get rs`로 이전·새 ReplicaSet 확인
 3. `kubectl describe pod <new-pod>`에서 `ImagePullBackOff`, 프로브 실패, 리소스 부족 확인
 4. 템플릿을 고치거나 `rollout undo`
 
-## 자가 치유 구성 요소
+<!-- more -->
+```bash
+kubectl get rs -l app=web -o wide
+kubectl describe deployment web
+kubectl get deployment web -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{"\n"}{end}'
+```
+<!-- /more -->
 
-### 컨트롤러 선택
+## 5. 컨트롤러 선택
 
 | 컨트롤러 | 용도 |
 |---|---|
@@ -91,7 +133,23 @@ kubectl rollout restart deployment/web     # spec 변경 없이 Pod 교체
 
 ReplicaSet은 셀렉터와 일치하는 주인 없는 Pod를 **입양**하기도 하므로 레이블을 정확히 구분한다.
 
-### 재시작 정책과 프로브
+| 사건 | 처리 주체 | 결과 |
+|---|---|---|
+| 컨테이너 프로세스 종료 | kubelet | 같은 Pod, 재시작 횟수 증가, 대기 시간이 점점 늘어남 |
+| Pod 삭제 | ReplicaSet | 새 이름의 새 Pod |
+| 노드 손실 | 축출 후 컨트롤러 | 정상 노드에 새 Pod |
+
+<!-- more -->
+```bash
+kubectl create job once --image=busybox -- echo done
+kubectl create cronjob tick --image=busybox --schedule='*/5 * * * *' -- date
+kubectl create job manual --from=cronjob/tick
+```
+
+Job의 Pod 템플릿은 `restartPolicy: Never`나 `OnFailure`를 쓴다.
+<!-- /more -->
+
+## 6. 재시작 정책과 프로브
 
 - `restartPolicy`: `Always`(기본), `OnFailure`, `Never`. Deployment는 `Always`만 허용한다.
 
@@ -117,72 +175,30 @@ containers:
     failureThreshold: 3
 ```
 
+```demo
+probes-cka
+```
+
+<!-- more -->
 **PodDisruptionBudget**은 drain 같은 자발적 중단 중에 가용성을 지킨다.
 
 ```bash
 kubectl create poddisruptionbudget web-pdb --selector=app=web --min-available=2
 ```
+<!-- /more -->
 
-## 롤아웃 읽기
+## 정리와 직접 해보기
 
-### 숫자
+- **Deployment**는 **ReplicaSet**을, ReplicaSet은 Pod를 관리한다. `.spec.template`이 바뀌면 새 리비전이 생긴다.
+- 기본 전략은 `maxSurge`, `maxUnavailable`이 모두 25%인 **RollingUpdate**이고, `Recreate`는 이전 Pod를 먼저 모두 내린다.
+- `kubectl rollout status | history | undo`로 배포를 보고 되돌린다.
+- **자가 치유**는 컨트롤러(Pod 교체), kubelet(컨테이너 재시작), 프로브(정상 판단)가 함께 만든다.
+- 단독 Pod는 노드가 죽으면 다시 생기지 않는다. 컨트롤러를 써라.
 
-| 복제본 | maxSurge / maxUnavailable | 최대 Pod | 최소 사용 가능 |
-|---|---|---|---|
-| 4 | 25% / 25% | 5 | 3 |
-| 10 | 25% / 25% | 13 | 8 |
-| 4 | 1 / 0 | 5 | 4 |
-| 4 | 0 / 1 | 4 | 3 |
-
-### ReplicaSet과 상태 조건
-
-```bash
-kubectl get rs -l app=web -o wide
-kubectl describe deployment web
-kubectl get deployment web -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{"\n"}{end}'
-```
-
-- 리비전마다 ReplicaSet이 따로 있고 `pod-template-hash` 레이블로 구분한다.
-- 이전 ReplicaSet은 복제본 0으로 남아 `undo`에 쓰인다.
-- `revisionHistoryLimit: 0`이면 이력이 없어 되돌릴 수 없다.
-
-### 다른 워크로드 명령
-
-```bash
-kubectl create job once --image=busybox -- echo done
-kubectl create cronjob tick --image=busybox --schedule='*/5 * * * *' -- date
-kubectl create job manual --from=cronjob/tick
-```
-
-Job의 Pod 템플릿은 `restartPolicy: Never`나 `OnFailure`를 쓴다.
-
-### 재시작과 교체
-
-| 사건 | 처리 주체 | 결과 |
-|---|---|---|
-| 컨테이너 프로세스 종료 | kubelet | 같은 Pod, 재시작 횟수 증가, 대기 시간이 점점 늘어남 |
-| Pod 삭제 | ReplicaSet | 새 이름의 새 Pod |
-| 노드 손실 | 축출 후 컨트롤러 | 정상 노드에 새 Pod |
-
-## 요구 사항에 맞는 업데이트 설정
-
-| 요구 사항 | 설정 |
-|---|---|
-| 두 버전이 동시에 돌면 안 된다 | `strategy.type: Recreate` |
-| 용량 감소 없음 | `maxUnavailable: 0`, `maxSurge` 1 이상 |
-| 여유 자원 없음 | `maxSurge: 0`, `maxUnavailable` 1 이상 |
-| 시작 직후 죽는 문제를 잡고 싶다 | `minReadySeconds` |
-| 새 Pod 하나를 보고 계속하고 싶다 | 이미지 변경 직후 `rollout pause` |
-
-`Recreate`를 쓸 때는 `rollingUpdate` 블록을 지운다. 남아 있으면 API 서버가 객체를 거부한다.
-
+<!-- more -->
 ```bash
 kubectl explain deployment.spec.strategy
 ```
-
-readiness 프로브가 없으면 컨테이너가 실행되기만 해도 Ready로 쳐서, 고장 난 애플리케이션이 롤링 업데이트를 통과할 수 있다.
-
-## 문서에서 찾는 법
 
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
@@ -195,8 +211,6 @@ readiness 프로브가 없으면 컨테이너가 실행되기만 해도 Ready로
 | drain 대비 보호 | pod disruption budget |
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
-
-## 실습 과제
 
 참고 문서: "Deployments", "Configure Liveness, Readiness and Startup Probes".
 
@@ -247,14 +261,13 @@ kubectl apply -f ds.yaml
 kubectl get ds agent
 ```
 
-## 📖 용어
-
 - **ReplicaSet** : 조건에 맞는 Pod를 지정한 수만큼 유지하는 객체.
 - **리비전** : Deployment Pod 템플릿의 기록된 버전.
 - **surge** : 원하는 수를 넘겨 잠시 만드는 Pod.
 - **readiness** : Pod가 트래픽을 받아도 되는지의 판단.
 - **liveness** : 컨테이너를 재시작해야 하는지의 판단.
 - **DaemonSet** : 대상 노드마다 Pod를 실행하는 컨트롤러.
+<!-- /more -->
 
 ## 📝 연습 문제
 

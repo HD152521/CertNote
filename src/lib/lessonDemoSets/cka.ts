@@ -98,6 +98,86 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '고친 뒤 관리 호스트에서 Ready인지 확인합니다' },
     ],
   },
+  'helm-release-cka': {
+    nodes: [
+      { name: 'install', sub: '리비전 1' },
+      { name: 'upgrade', sub: '리비전 2' },
+      { name: 'rollback 1', sub: '리비전 3' },
+    ],
+    steps: [
+      { active: [0], text: 'install로 릴리스가 생깁니다' },
+      { active: [1], text: 'upgrade하면 리비전이 올라갑니다' },
+      { active: [2], text: 'rollback 1은 1번의 내용을 새 리비전 3으로 만듭니다' },
+    ],
+  },
+  'kustomize-overlay-cka': {
+    nodes: [
+      { name: 'base', sub: '공통 YAML' },
+      { name: 'overlays/prod', sub: '바꿀 것만' },
+      { name: 'kubectl kustomize', sub: '합친 결과' },
+      { name: 'kubectl apply -k', sub: '클러스터' },
+    ],
+    steps: [
+      { active: [0], text: 'base에 공통 매니페스트를 둡니다' },
+      { active: [0, 1], text: 'overlay가 base를 가리키고 네임스페이스·이미지·복제본을 바꿉니다' },
+      { active: [1, 2], text: 'kustomize로 결과를 미리 봅니다' },
+      { active: [2, 3], text: 'diff -k로 확인한 뒤 apply -k 합니다' },
+    ],
+  },
+  'operator-loop-cka': {
+    nodes: [
+      { name: '감시', sub: '커스텀 리소스' },
+      { name: '비교', sub: '원하는·실제 상태' },
+      { name: '조치', sub: '생성·수정' },
+      { name: 'status 갱신', sub: '진행 상황' },
+    ],
+    steps: [
+      { active: [0], text: '컨트롤러가 객체의 변화를 감시합니다' },
+      { active: [1], text: '원하는 상태와 실제 상태를 비교합니다' },
+      { active: [2], text: '차이를 없애는 조치를 합니다' },
+      { active: [3, 0], text: 'status를 갱신하고 다시 감시합니다' },
+    ],
+  },
+  'rollout-rs-cka': {
+    nodes: [
+      { name: 'Deployment', sub: 'web' },
+      { name: '이전 ReplicaSet', sub: 'nginx:1.28' },
+      { name: '새 ReplicaSet', sub: 'nginx:1.29' },
+    ],
+    steps: [
+      { active: [0, 1], text: '처음에는 이전 ReplicaSet이 Pod를 모두 가집니다' },
+      { active: [0, 2], text: '템플릿이 바뀌면 새 ReplicaSet이 생깁니다' },
+      { active: [1, 2], text: '새 쪽을 늘리고 이전 쪽을 줄입니다' },
+      { active: [0, 1], text: 'undo하면 0으로 남아 있던 이전 ReplicaSet을 다시 키웁니다' },
+    ],
+  },
+  'secret-storage-cka': {
+    nodes: [
+      { name: 'YAML', sub: 'stringData' },
+      { name: 'API 서버', sub: '수신' },
+      { name: 'etcd', sub: '저장' },
+      { name: 'Pod', sub: 'tmpfs 볼륨' },
+    ],
+    steps: [
+      { active: [0, 1], text: '값을 API 서버에 보냅니다. base64는 누구나 되돌릴 수 있습니다' },
+      { active: [1, 2], text: '저장 시 암호화를 켜지 않으면 etcd에 평문으로 남습니다' },
+      { active: [1, 3], text: 'Pod에 마운트하면 노드의 메모리에 보관됩니다' },
+    ],
+  },
+  'app-not-up-cka': {
+    nodes: [
+      { name: 'ReplicaSet', sub: 'Pod 생성' },
+      { name: '이미지', sub: 'pull' },
+      { name: '컨테이너', sub: '시작' },
+      { name: 'readiness', sub: 'Ready' },
+    ],
+    steps: [
+      { active: [0], text: 'Pod가 아예 없으면 쿼터·어드미션 오류를 이벤트에서 봅니다' },
+      { active: [1], text: 'pull에서 막히면 이미지 이름과 자격 증명을 봅니다' },
+      { active: [2], text: '시작 직후 죽으면 logs --previous를 봅니다' },
+      { active: [3], text: 'Running인데 Ready가 아니면 프로브를 봅니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -182,6 +262,82 @@ export const PICKS: Record<string, PickData> = {
       { label: '복제본이 안 채워짐', on: [2], note: 'kube-controller-manager를 봅니다' },
       { label: '설치 직후 NotReady', on: [3], note: 'CNI 설정이 있는지 봅니다' },
       { label: '운영 중 NotReady', on: [4], note: 'kubelet과 런타임 서비스를 봅니다' },
+    ],
+  },
+  'helm-values-cka': {
+    boxes: [
+      { name: '차트 values.yaml', sub: '기본값' },
+      { name: '-f first.yaml', sub: '첫 파일' },
+      { name: '-f second.yaml', sub: '둘째 파일' },
+      { name: '--set', sub: '명령줄' },
+    ],
+    options: [
+      { label: '아무것도 안 줌', on: [0], note: '차트의 기본값이 그대로 쓰입니다' },
+      { label: '-f 두 개', on: [2], note: '뒤의 파일이 앞의 파일을 덮어씁니다' },
+      { label: '--set 추가', on: [3], note: '--set이 가장 우선합니다' },
+    ],
+  },
+  'operator-debug-cka': {
+    boxes: [
+      { name: 'CRD', sub: '타입 등록' },
+      { name: '컨트롤러 Pod', sub: 'Deployment' },
+      { name: 'RBAC', sub: 'ServiceAccount' },
+      { name: 'status·이벤트', sub: '객체' },
+    ],
+    options: [
+      { label: '타입을 모른다는 오류', on: [0], note: 'kubectl get crd로 CRD가 있는지 봅니다' },
+      { label: '객체가 그대로', on: [1], note: '컨트롤러 Pod가 실행 중인지, 로그를 봅니다' },
+      { label: '로그에 forbidden', on: [2], note: 'auth can-i로 ServiceAccount 권한을 확인합니다' },
+      { label: '진행이 궁금함', on: [3], note: '커스텀 리소스의 status와 이벤트를 읽습니다' },
+    ],
+  },
+  'rollout-strategy-cka': {
+    boxes: [
+      { name: '이전 Pod', sub: '먼저 유지' },
+      { name: '추가 Pod', sub: 'maxSurge' },
+      { name: '빠지는 Pod', sub: 'maxUnavailable' },
+    ],
+    options: [
+      { label: '1 / 0', on: [0, 1], note: '하나 더 만든 뒤 이전 것을 내립니다. 용량이 줄지 않습니다' },
+      { label: '0 / 1', on: [0, 2], note: '여유 자원 없이 하나씩 내리고 다시 만듭니다' },
+      { label: 'Recreate', on: [2], note: '이전 Pod를 모두 내린 뒤 새 Pod를 만듭니다. 두 버전이 겹치지 않습니다' },
+    ],
+  },
+  'probes-cka': {
+    boxes: [
+      { name: 'startup', sub: '시작 확인' },
+      { name: 'liveness', sub: '재시작 판단' },
+      { name: 'readiness', sub: '트래픽 판단' },
+    ],
+    options: [
+      { label: '시작이 느린 앱', on: [0], note: '성공하기 전까지 다른 프로브는 기다립니다' },
+      { label: '멈춰 버린 프로세스', on: [1], note: '컨테이너를 종료하고 재시작 정책을 적용합니다' },
+      { label: '아직 준비 안 됨', on: [2], note: 'Service 엔드포인트에서 뺍니다. 재시작하지 않습니다' },
+    ],
+  },
+  'config-update-cka': {
+    boxes: [
+      { name: '볼륨 마운트', sub: '파일' },
+      { name: 'subPath 마운트', sub: '파일 하나' },
+      { name: '환경 변수', sub: '프로세스' },
+    ],
+    options: [
+      { label: '객체를 수정한 뒤', on: [0], note: 'subPath 없는 볼륨의 파일만 결국 갱신됩니다' },
+      { label: 'rollout restart', on: [0, 1, 2], note: 'Pod를 다시 만들면 세 방식 모두 새 값을 읽습니다' },
+    ],
+  },
+  'pod-symptoms-cka': {
+    boxes: [
+      { name: '이미지', sub: '이름·태그·자격 증명' },
+      { name: '프로세스', sub: '명령·설정' },
+      { name: '참조', sub: 'ConfigMap·Secret' },
+      { name: 'readiness', sub: '경로·포트' },
+    ],
+    options: [
+      { label: 'ImagePullBackOff', on: [0], note: '이미지 이름과 태그, imagePullSecrets를 봅니다' },
+      { label: 'CrashLoopBackOff', on: [1], note: 'kubectl logs --previous로 왜 끝났는지 봅니다' },
+      { label: 'CreateContainerConfigError', on: [2], note: '참조하는 키나 객체가 없습니다' },
+      { label: 'Running, Ready 아님', on: [3], note: 'readiness 프로브가 실패하고 있습니다' },
     ],
   },
 };
