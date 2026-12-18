@@ -174,6 +174,132 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [4], text: '여기까지 모두 맞는데도 안 되면 인스턴스 안의 방화벽과 앱을 봅니다' },
     ],
   },
+  'nitro-io': {
+    nodes: [
+      { name: '게스트 VM', sub: '내 EC2 인스턴스' },
+      { name: 'Nitro Card', sub: '네트워크·EBS I/O 전용 칩' },
+      { name: '물리 하드웨어', sub: 'NIC, 스토리지' },
+      { name: 'KVM 마이크로 하이퍼바이저', sub: '메모리 보호, vCPU 스케줄링만' },
+    ],
+    steps: [
+      { active: [0, 2], text: '예전 Xen에서는 I/O마다 소프트웨어 하이퍼바이저(Dom0)가 끼어 CPU를 5~30% 썼습니다' },
+      { active: [0, 1], text: 'Nitro는 네트워크와 EBS I/O를 전용 하드웨어 칩이 직접 처리합니다' },
+      { active: [1, 2], text: 'VM의 CPU는 I/O 처리에서 풀려나 오버헤드가 거의 0에 가까워집니다' },
+      { active: [0, 3], text: '남은 하이퍼바이저는 아주 작아서 공격 면적이 작고 검증이 쉽습니다' },
+    ],
+  },
+  'spot-timeline': {
+    nodes: [
+      { name: 'AWS 용량 회수 결정', sub: 'On-Demand 수요 증가' },
+      { name: '2분 전 통지', sub: 'IMDS 폴링 + EventBridge' },
+      { name: '내 인스턴스', sub: '체크포인트, 메시지 반환, 드레인' },
+      { name: '회수', sub: 'T-0, 인스턴스 종료' },
+    ],
+    steps: [
+      { active: [0], text: 'AWS가 그 용량이 필요해지면 회수를 결정합니다. 종료 권한은 AWS에 있습니다' },
+      { active: [0, 1], text: '회수 2분 전에 IMDS의 spot/termination-time과 EventBridge 이벤트로 알립니다' },
+      { active: [1, 2], text: '인스턴스는 2분 안에 작업을 S3에 저장하고 SQS 메시지를 돌려보내고 드레인합니다' },
+      { active: [2, 3], text: '2분 뒤 회수됩니다. 2분 안에 못 끝나는 일은 애초에 Spot에 올리지 않습니다' },
+    ],
+  },
+  'imds-v2': {
+    nodes: [
+      { name: 'SSRF 공격자', sub: '보통 GET만 보낼 수 있음' },
+      { name: 'IMDSv2', sub: '169.254.169.254' },
+      { name: '세션 토큰', sub: 'PUT으로만 발급' },
+      { name: 'IAM 임시 자격 증명', sub: '지키려는 대상' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'IMDSv1은 GET 한 번으로 자격 증명을 내어 줘서 Capital One 사고가 났습니다' },
+      { active: [1, 2], text: 'IMDSv2는 먼저 PUT으로 토큰을 받아야 합니다. SSRF 공격자는 보통 PUT을 못 보냅니다' },
+      { active: [0, 1], text: '토큰 없이 요청하면 401로 거부됩니다' },
+      { active: [2, 3], text: '정상 SDK는 토큰을 헤더에 담아 자격 증명을 받습니다. TTL이 1이라 라우터를 넘어가면 응답도 닿지 않습니다' },
+    ],
+  },
+  'snapshot-chain': {
+    nodes: [
+      { name: 'snap-001', sub: '전체 복사 A B C D E' },
+      { name: 'snap-002', sub: 'B, E만 변경 저장' },
+      { name: 'snap-003', sub: 'C만 변경 저장' },
+      { name: '복원', sub: 'snap-003 하나로' },
+    ],
+    steps: [
+      { active: [0], text: '첫 스냅샷은 볼륨 전체를 복사합니다' },
+      { active: [0, 1], text: '두 번째부터는 바뀐 블록(B와 E)만 저장합니다' },
+      { active: [1, 2], text: '세 번째도 바뀐 블록(C)만 저장해서 용량이 적게 듭니다' },
+      { active: [0, 1, 2, 3], text: 'snap-003 하나만 골라도 AWS가 이전 스냅샷의 블록을 모아 전체를 복원합니다. 가운데 것을 지워도 안전합니다' },
+    ],
+  },
+  'glb-chain': {
+    nodes: [
+      { name: '앱 VPC', sub: '검사받을 트래픽' },
+      { name: 'GWLB 엔드포인트', sub: '앱 VPC 안' },
+      { name: '보안 VPC의 GWLB', sub: 'GENEVE로 캡슐화' },
+      { name: '방화벽 어플라이언스', sub: 'IDS/IPS, DPI' },
+    ],
+    steps: [
+      { active: [0, 1], text: '라우팅이 앱 VPC의 트래픽을 GWLB 엔드포인트로 보냅니다' },
+      { active: [1, 2], text: 'GWLB가 GENEVE 터널로 패킷을 감싸 어플라이언스에 전달합니다' },
+      { active: [2, 3], text: '어플라이언스가 검사하고 통과시킨 패킷을 GWLB로 되돌립니다' },
+      { active: [3, 2, 1, 0], text: '원래 경로로 전달됩니다. 클라이언트와 서버는 어플라이언스가 있는 줄 모릅니다' },
+    ],
+  },
+  'health-check': {
+    nodes: [
+      { name: 'ELB', sub: '30초마다 호출' },
+      { name: '타겟 인스턴스', sub: 'HTTP 200이면 정상' },
+      { name: '트래픽 분배', sub: '정상 타겟에만' },
+      { name: '자동 복구', sub: '연속 3회 성공' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'ELB가 주기적으로 타겟의 엔드포인트를 호출합니다. 5초 안에 응답이 없으면 실패입니다' },
+      { active: [1], text: '연속 2회 실패하면 Unhealthy가 됩니다' },
+      { active: [2], text: 'Unhealthy 타겟은 분배 대상에서 빠지고 정상 타겟만 요청을 받습니다' },
+      { active: [1, 3], text: '연속 3회 성공하면 다시 Healthy가 되어 자동으로 복귀합니다' },
+    ],
+  },
+  lifecycle: {
+    nodes: [
+      { name: 'Pending', sub: '인스턴스 시작 중' },
+      { name: 'Pending:Wait', sub: '시작 훅이 개입' },
+      { name: 'InService', sub: '트래픽 수신' },
+      { name: 'Terminating:Wait', sub: '종료 훅이 개입' },
+    ],
+    steps: [
+      { active: [0, 1], text: '스케일아웃으로 인스턴스가 시작되면 Pending:Wait에서 훅이 기다립니다' },
+      { active: [1], text: '이 사이에 소프트웨어 설치, 설정 로드, 캐시 워밍업을 하고 CONTINUE 신호를 보냅니다' },
+      { active: [1, 2], text: '완료되거나 타임아웃이 나면 InService가 되어 트래픽을 받습니다. 타임아웃 기본값은 ABANDON이라 종료됩니다' },
+      { active: [2, 3], text: '스케일인 때는 Terminating:Wait에서 요청 마무리, 체크포인트 저장, 로그 업로드를 하고 종료됩니다' },
+    ],
+  },
+  'warm-pool': {
+    nodes: [
+      { name: '스케일아웃 신호', sub: '트래픽 급증' },
+      { name: 'Warm Pool', sub: '미리 초기화한 인스턴스' },
+      { name: '새 인스턴스(콜드)', sub: '부팅부터 시작' },
+      { name: 'InService', sub: '트래픽 수신' },
+    ],
+    steps: [
+      { active: [0, 2, 3], text: 'Warm Pool이 없으면 부팅, User Data, 앱 시작, 헬스 체크까지 5~10분이 걸립니다' },
+      { active: [1], text: 'Warm Pool은 이 초기화를 미리 끝낸 인스턴스를 Stopped, Running, Hibernated 상태로 대기시킵니다' },
+      { active: [0, 1, 3], text: '신호가 오면 풀에서 꺼내 바로 투입하므로 30~60초로 줄어듭니다' },
+      { active: [1], text: 'Stopped로 두면 EC2 비용은 없고 EBS 비용만 듭니다. 무거운 초기화는 풀에서, 훅은 짧게 둡니다' },
+    ],
+  },
+  'week3-flow': {
+    nodes: [
+      { name: 'EC2', sub: '패밀리와 구매 옵션' },
+      { name: '스토리지', sub: 'EBS, Instance Store, EFS, FSx' },
+      { name: 'ELB', sub: 'ALB, NLB, GLB' },
+      { name: 'ASG', sub: '인스턴스 수 자동 조절' },
+    ],
+    steps: [
+      { active: [0], text: '병목 자원에 맞춰 패밀리를 고르고, 예측 가능성에 맞춰 구매 옵션을 고릅니다' },
+      { active: [0, 1], text: '그 인스턴스에 붙일 스토리지를 영속성과 공유 여부로 정합니다' },
+      { active: [2, 0], text: '여러 인스턴스로 트래픽을 나누려면 앞에 ELB를 둡니다' },
+      { active: [3, 0, 2], text: 'ASG가 트래픽에 따라 인스턴스를 늘리고 줄이며 ELB의 헬스 체크로 교체합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -413,6 +539,228 @@ export const PICKS: Record<string, PickData> = {
       { label: '패킷이 아예 안 나감', on: [0, 2], note: '보통 라우팅 경로 누락입니다. 라우팅 테이블과 게이트웨이를 봅니다.' },
       { label: '응답이 안 돌아옴', on: [1, 3], note: '보통 방화벽입니다. NACL이 stateless라 응답 방향이 열려 있는지 봅니다.' },
       { label: 'Endpoint', on: [0, 1], note: '라우팅 쪽으로는 AWS 서비스로 직행하는 경로이고, 방화벽 쪽으로는 Endpoint Policy가 걸립니다.' },
+    ],
+  },
+  'ec2-family': {
+    boxes: [
+      { name: 'CPU', sub: 'C 패밀리' },
+      { name: '메모리', sub: 'R·X 패밀리' },
+      { name: '로컬 NVMe I/O', sub: 'I 패밀리' },
+      { name: 'GPU', sub: 'G·P 패밀리' },
+    ],
+    options: [
+      { label: '인코딩·ML 추론', on: [0], note: 'CPU 바운드라 vCPU 대비 RAM이 적은 C 패밀리가 맞습니다.' },
+      { label: 'SAP HANA·인메모리 DB', on: [1], note: '메모리 바운드라 vCPU:RAM이 1:8 이상인 R, 더 크면 X 패밀리입니다.' },
+      { label: 'NoSQL·스트리밍', on: [2], note: '로컬 NVMe의 높은 IOPS가 필요해 I 패밀리입니다.' },
+      { label: 'LLM 학습', on: [3], note: 'GPU 학습은 P 패밀리, 추론이나 그래픽은 G 패밀리입니다.' },
+      { label: '병목이 불분명', on: [0, 1], note: 'CPU와 메모리의 균형을 잡은 M 패밀리에서 시작합니다.' },
+    ],
+  },
+  'purchase-flex': {
+    boxes: [
+      { name: '가장 큰 할인', sub: '3년 Standard RI 약 72%' },
+      { name: '패밀리 변경', sub: '약정 중에도' },
+      { name: '리전·OS 변경', sub: '약정 중에도' },
+      { name: '시간당 지출 약정', sub: '인스턴스가 아니라 금액' },
+    ],
+    options: [
+      { label: 'Standard RI', on: [0], note: '할인은 가장 크지만 타입·리전을 약정 내내 유지해야 합니다.' },
+      { label: 'EC2 Instance SP', on: [3], note: '리전과 패밀리는 고정하고 크기만 자유롭게 바꿉니다.' },
+      { label: 'Compute SP', on: [1, 2, 3], note: '패밀리·리전·OS까지 바꿀 수 있어 유연성이 가장 높습니다. 할인은 조금 낮습니다(약 66%).' },
+    ],
+  },
+  dedicated: {
+    boxes: [
+      { name: '다른 계정과 하드웨어 공유 안 함', sub: '' },
+      { name: '물리 서버가 보임', sub: '소켓·코어 수' },
+      { name: 'BYOL 라이선스', sub: '소켓·코어 기준 계산' },
+      { name: '용량만 확보', sub: '할인 없음' },
+    ],
+    options: [
+      { label: 'Dedicated Instance', on: [0], note: '다른 계정과는 하드웨어를 나누지 않지만 어떤 서버인지는 보이지 않습니다.' },
+      { label: 'Dedicated Host', on: [0, 1, 2], note: '서버 한 대를 점유하고 소켓·코어까지 보여서 Oracle·SQL Server BYOL에 씁니다.' },
+      { label: 'Capacity Reservation', on: [3], note: '자리만 맡아 두는 것이라 할인이 없습니다. Savings Plans와 함께 쓰면 할인도 받습니다.' },
+    ],
+  },
+  placement: {
+    boxes: [
+      { name: '네트워크 지연 최소', sub: '수십 μs, 100Gbps' },
+      { name: '랙 장애 격리', sub: '한 랙이 죽어도 일부만' },
+      { name: 'Rack Awareness', sub: '복제본을 다른 랙 그룹에' },
+    ],
+    options: [
+      { label: 'Cluster', on: [0], note: '한 랙 근처에 모읍니다. HPC·MPI에 맞지만 하드웨어 장애가 전체에 번집니다.' },
+      { label: 'Spread', on: [1], note: '인스턴스마다 다른 랙에 둡니다. AZ당 최대 7개라 소수의 핵심 인스턴스에 씁니다.' },
+      { label: 'Partition', on: [1, 2], note: '파티션마다 다른 랙 집합을 씁니다. HDFS, Cassandra, HBase처럼 복제본을 랙 그룹으로 나누는 시스템에 맞습니다.' },
+    ],
+  },
+  'gp-iops': {
+    boxes: [
+      { name: 'IOPS가 크기에 연동', sub: 'GB당 3 IOPS, 최대 16,000' },
+      { name: 'IOPS를 따로 설정', sub: '최대 80,000' },
+      { name: '기본 3,000 IOPS', sub: '크기와 무관' },
+      { name: 'gp2보다 20% 저렴', sub: '' },
+    ],
+    options: [
+      { label: 'gp2', on: [0], note: '5,000 IOPS가 필요하면 1,667GB를 사야 합니다. IOPS 때문에 볼륨이 커지는 낭비가 생깁니다.' },
+      { label: 'gp3', on: [1, 2, 3], note: '10GB 볼륨에도 5,000 IOPS를 설정할 수 있고 더 쌉니다. 기존 gp2는 modify-volume으로 직접 바꿔야 하고 다운타임은 없습니다.' },
+    ],
+  },
+  'persist-pick': {
+    boxes: [
+      { name: '재부팅 후', sub: 'reboot' },
+      { name: '중지 후', sub: 'stop' },
+      { name: '종료 후', sub: 'terminate' },
+      { name: '호스트 장애 후', sub: '' },
+    ],
+    options: [
+      { label: 'Instance Store', on: [0], note: '재부팅만 버팁니다. 중지·종료·호스트 장애·하이버네이션에서는 데이터가 사라집니다.' },
+      { label: 'EBS', on: [0, 1, 2, 3], note: '인스턴스와 분리된 네트워크 스토리지라 모두 버팁니다. 종료 때 삭제하도록 설정한 루트 볼륨만 예외입니다.' },
+    ],
+  },
+  'fsx-pick': {
+    boxes: [
+      { name: 'FSx for Windows', sub: 'SMB, AD, NTFS' },
+      { name: 'FSx for Lustre', sub: '병렬, S3 연동' },
+      { name: 'FSx for NetApp ONTAP', sub: 'NFS, SMB, iSCSI' },
+      { name: 'FSx for OpenZFS', sub: '무결성, 스냅샷' },
+    ],
+    options: [
+      { label: 'Windows 파일 서버 + AD', on: [0], note: 'SMB와 Active Directory가 보이면 EFS가 아니라 FSx for Windows입니다.' },
+      { label: 'HPC·ML 학습', on: [1], note: '수백 GB/s 병렬 처리와 S3 연동이 필요하면 Lustre입니다.' },
+      { label: '온프레미스 NetApp 이전', on: [2], note: '같은 ONTAP 기능과 SnapMirror로 동기화하고 멀티 프로토콜을 지원합니다.' },
+      { label: 'ZFS 기반 이전', on: [3], note: '체크섬 무결성과 스냅샷이 중요한 Linux NFS 워크로드에 맞습니다.' },
+    ],
+  },
+  'hybrid-sync': {
+    boxes: [
+      { name: '지속적인 하이브리드', sub: '온프레미스에서 계속 사용' },
+      { name: '일회성·주기적 이전', sub: '마이그레이션, 동기화' },
+      { name: '로컬 캐시', sub: '자주 쓰는 파일' },
+    ],
+    options: [
+      { label: 'Storage Gateway', on: [0, 2], note: '온프레미스에 가상 어플라이언스를 두고 계속 AWS 스토리지를 씁니다. File, Volume, Tape 세 가지입니다.' },
+      { label: 'DataSync', on: [1], note: '병렬 전송으로 데이터를 옮기거나 주기적으로 동기화합니다. 마이그레이션에 적합합니다.' },
+    ],
+  },
+  'elb-layers': {
+    boxes: [
+      { name: 'L7 응용 계층', sub: 'HTTP 헤더, 경로, 쿠키' },
+      { name: 'L4 전송 계층', sub: 'IP, 포트, TCP/UDP' },
+      { name: 'L3 네트워크 계층', sub: 'IP 패킷 통째로' },
+    ],
+    options: [
+      { label: '경로·호스트 라우팅, WAF', on: [0], note: 'HTTP의 의미를 이해하는 ALB입니다.' },
+      { label: '게임·UDP·고정 IP', on: [1], note: '헤더만 보고 수십 μs로 처리하는 NLB입니다.' },
+      { label: 'NGFW·IPS 체이닝', on: [2], note: '패킷을 어플라이언스로 투명하게 넘기는 Gateway LB입니다.' },
+    ],
+  },
+  'alb-rules': {
+    boxes: [
+      { name: 'TG-API', sub: 'ECS Fargate' },
+      { name: 'TG-WEB', sub: 'EC2 ASG' },
+      { name: 'TG-v1', sub: '현재 버전' },
+      { name: 'TG-v2', sub: '새 버전' },
+    ],
+    options: [
+      { label: '경로 /api/*', on: [0], note: '경로 규칙으로 API 요청만 TG-API로 보냅니다.' },
+      { label: '그 밖의 요청', on: [1], note: '기본 규칙이 TG-WEB으로 보냅니다.' },
+      { label: 'Weighted 90 : 10', on: [2, 3], note: '새 버전에 10%만 보내다가 문제가 없으면 100%로 올리는 카나리 배포입니다.' },
+    ],
+  },
+  'nlb-vs-alb': {
+    boxes: [
+      { name: '수십 μs 지연', sub: '헤더만 처리' },
+      { name: 'AZ별 고정 IP', sub: 'EIP 할당 가능' },
+      { name: '소스 IP 보존', sub: 'TCP 레벨까지' },
+      { name: '경로 라우팅과 WAF', sub: 'HTTP를 이해' },
+    ],
+    options: [
+      { label: 'NLB', on: [0, 1, 2], note: '게임·금융·파트너 화이트리스트처럼 지연과 고정 IP가 중요할 때 씁니다. 경로 라우팅은 못 합니다.' },
+      { label: 'ALB', on: [3], note: 'DNS 이름만 있고 IP가 바뀝니다. 클라이언트 IP는 X-Forwarded-For 헤더로 받습니다.' },
+    ],
+  },
+  'cross-zone': {
+    boxes: [
+      { name: 'AZ-a의 타겟 2개', sub: '' },
+      { name: 'AZ-b의 타겟 8개', sub: '' },
+      { name: '10개 모두 균등', sub: '각 10%' },
+    ],
+    options: [
+      { label: 'Cross-Zone 끔', on: [0, 1], note: '각 AZ 노드가 자기 AZ 타겟에만 나눕니다. AZ-a 타겟은 각 25%, AZ-b 타겟은 각 6.25%로 불균등합니다.' },
+      { label: 'Cross-Zone 켬', on: [0, 1, 2], note: '모든 타겟이 같은 몫을 받습니다. NLB·GLB는 켜면 AZ 간 데이터 전송 비용이 듭니다.' },
+    ],
+  },
+  'elb-pick': {
+    boxes: [
+      { name: 'ALB', sub: 'HTTP, WAF' },
+      { name: 'NLB', sub: 'TCP/UDP, 고정 IP' },
+      { name: 'GLB', sub: '보안 어플라이언스' },
+      { name: 'Global Accelerator', sub: 'Anycast, 글로벌' },
+    ],
+    options: [
+      { label: '웹 + 경로 라우팅', on: [0], note: 'HTTP 경로·호스트·헤더가 나오면 ALB입니다.' },
+      { label: '파트너 B2B, 고정 IP', on: [1], note: 'EIP를 화이트리스트에 등록해야 하면 NLB입니다.' },
+      { label: '검사 장비 체인', on: [2], note: 'NGFW, IPS, DPI가 나오면 GLB입니다.' },
+      { label: '글로벌 게임 서버(UDP)', on: [1, 3], note: 'Global Accelerator가 가까운 엣지로 끌어오고 리전의 NLB가 분배합니다.' },
+    ],
+  },
+  'asg-health': {
+    boxes: [
+      { name: '물리 호스트·인스턴스 상태', sub: 'StatusCheckFailed' },
+      { name: '앱 레벨 응답', sub: 'HTTP 200, 500 에러' },
+    ],
+    options: [
+      { label: 'EC2 Health Check', on: [0], note: '기본값입니다. 인스턴스는 살아 있는데 앱이 죽은 경우는 Healthy로 봅니다.' },
+      { label: 'ELB Health Check', on: [1], note: 'ALB·NLB의 앱 레벨 체크 결과를 반영해 500 에러를 내는 인스턴스도 교체합니다.' },
+      { label: 'EC2 + ELB (권장)', on: [0, 1], note: '둘 다 켭니다. 새 인스턴스는 Grace Period(기본 300초) 동안 Unhealthy로 보지 않습니다.' },
+    ],
+  },
+  'scaling-pick': {
+    boxes: [
+      { name: '목표값 유지', sub: 'CPU 50% 같은 목표' },
+      { name: '알람 단계별', sub: '심각도에 따라 다른 크기' },
+      { name: '시간 예약', sub: 'cron' },
+      { name: '과거 패턴 예측', sub: 'ML, 사전 확장' },
+    ],
+    options: [
+      { label: 'Target Tracking', on: [0], note: '기본 선택입니다. 목표를 정하면 ASG가 알아서 맞춥니다. 요청 수(ALBRequestCountPerTarget)가 가장 실용적인 메트릭입니다.' },
+      { label: 'Step Scaling', on: [1], note: 'CPU 60~70%는 +1, 80% 이상은 +5처럼 구간별로 다르게 반응시킵니다.' },
+      { label: 'Scheduled', on: [2], note: '매일 오전 8시 30분처럼 시간이 정해진 패턴에 맞춥니다.' },
+      { label: 'Predictive', on: [3], note: '과거 2주 패턴을 학습해 부하가 오기 전에 미리 늘립니다.' },
+    ],
+  },
+  'mixed-pick': {
+    boxes: [
+      { name: 'On-Demand 기본 2대', sub: 'OnDemandBaseCapacity' },
+      { name: '나머지의 20%', sub: 'On-Demand' },
+      { name: '나머지의 80%', sub: 'Spot' },
+      { name: '타입 3종에 분산', sub: 'capacity-optimized' },
+    ],
+    options: [
+      { label: '안정성 기반', on: [0], note: '최소 2대는 On-Demand로 항상 유지합니다.' },
+      { label: '그 위의 On-Demand', on: [1], note: '기반 용량을 넘는 부분 중 20%만 On-Demand입니다.' },
+      { label: 'Spot 비중', on: [2, 3], note: '나머지 80%는 Spot이고 여러 타입에 분산해 인터럽션이 몰리는 것을 줄입니다.' },
+    ],
+  },
+  'storage-pick': {
+    boxes: [
+      { name: 'Instance Store', sub: '휘발성, 최고 성능' },
+      { name: 'EBS gp3', sub: '기본 선택' },
+      { name: 'EBS io2', sub: 'OLTP, 미션 크리티컬' },
+      { name: 'EFS', sub: 'Linux NFS' },
+      { name: 'FSx for Windows', sub: 'SMB, AD' },
+      { name: 'FSx for Lustre', sub: 'HPC, S3 연동' },
+      { name: 'FSx for ONTAP', sub: 'NetApp' },
+    ],
+    options: [
+      { label: 'EC2 한 대, 영속성 불필요', on: [0], note: '캐시나 복제로 감내되는 분산 DB 노드처럼 데이터를 잃어도 되는 경우입니다.' },
+      { label: 'EC2 한 대, 영속성 필요', on: [1], note: '기본은 gp3입니다. IOPS와 처리량을 따로 설정하고 gp2보다 20% 저렴합니다.' },
+      { label: '미션 크리티컬 OLTP', on: [2], note: '수십만 IOPS와 1ms 미만 지연이 필요하면 io2입니다.' },
+      { label: '여러 EC2가 Linux로 공유', on: [3], note: '자동으로 늘고 줄며 여러 AZ에서 마운트합니다.' },
+      { label: 'Windows SMB + AD', on: [4], note: 'EFS가 아니라 FSx for Windows입니다.' },
+      { label: 'HPC·ML 학습 + S3', on: [5], note: '병렬 I/O와 S3 연동은 FSx for Lustre입니다.' },
+      { label: 'NetApp 이전·멀티 프로토콜', on: [6], note: 'NFS, SMB, iSCSI를 모두 쓰는 ONTAP 기능을 그대로 씁니다.' },
     ],
   },
 };
