@@ -1005,6 +1005,62 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '사람이 깨어나길 기다리지 않고 시스템이 지출을 자동으로 멈춥니다. 빌 쇼크의 방어막입니다' },
     ],
   },
+  'rds-failover-w11': {
+    nodes: [
+      { name: '프라이머리', sub: '모든 쓰기를 동기 복제' },
+      { name: '헬스 체크', sub: '연속 실패로 감지' },
+      { name: '스탠바이', sub: '새 프라이머리로 승격' },
+      { name: '엔드포인트', sub: 'CNAME이 새 IP를 가리킴' },
+    ],
+    steps: [
+      { active: [0], text: '프라이머리의 쓰기가 다른 AZ의 스탠바이에 동기 복제되어 RPO는 0입니다' },
+      { active: [1], text: '깜빡임에 불필요하게 페일오버하지 않도록 연속 실패를 확인한 뒤 시작합니다' },
+      { active: [2], text: '스탠바이를 새 프라이머리로 승격합니다. 평소 읽기 트래픽은 받지 않던 대기 사본입니다' },
+      { active: [3], text: '엔드포인트가 새 인스턴스를 가리킵니다. 클라이언트 DNS 캐시가 길면 죽은 쪽에 계속 접속하므로 TTL을 짧게 둡니다' },
+    ],
+  },
+  'arc-failover-w11': {
+    nodes: [
+      { name: 'Region A', sub: '평소 100% 트래픽' },
+      { name: 'ARC 라우팅 컨트롤', sub: '5개 리전 고가용 클러스터' },
+      { name: 'Readiness Check', sub: '용량, 쿼터, 설정 일치' },
+      { name: 'Region B', sub: '보조 리전' },
+    ],
+    steps: [
+      { active: [0], text: 'Region A에 장애가 납니다. 헬스 체크 기반 DNS 전환은 수십 초에서 수 분이 걸립니다' },
+      { active: [2, 3], text: '평소에 보조 리전이 트래픽을 받을 준비가 됐는지 지속 점검해 둡니다' },
+      { active: [1], text: '운영자가 이 리전은 0%, 저 리전은 100%라고 명시적으로 전환합니다' },
+      { active: [1, 3], text: '제어판 자체가 장애와 운명을 공유하지 않도록 여러 리전에 걸쳐 동작합니다' },
+    ],
+  },
+  'health-flow-w11': {
+    nodes: [
+      { name: '헬스 체커', sub: '전 세계 여러 위치에서 30초마다' },
+      { name: 'Primary', sub: '엔드포인트' },
+      { name: 'Route 53', sub: '다수결로 판정' },
+      { name: 'Secondary', sub: 'DNS 응답에 대신 포함' },
+    ],
+    steps: [
+      { active: [0, 1], text: '여러 위치의 헬스 체커가 동시에 엔드포인트를 찔러 봅니다' },
+      { active: [2], text: '정해진 비율 이상이 성공해야 정상입니다. 한 경로의 깜빡임은 무시됩니다' },
+      { active: [1, 2], text: 'Primary가 비정상으로 판정되면 해당 레코드를 DNS 응답에서 뺍니다' },
+      { active: [2, 3], text: 'Secondary 레코드를 돌려주어 사용자는 죽은 엔드포인트를 받지 않습니다' },
+    ],
+  },
+  'dms-cdc-w11': {
+    nodes: [
+      { name: '원본 DB', sub: '계속 가동 중' },
+      { name: 'Full Load', sub: '현재 데이터를 통째로 복사' },
+      { name: 'CDC', sub: '트랜잭션 로그로 변경분 적용' },
+      { name: '대상 DB', sub: '거의 실시간 동기화' },
+    ],
+    steps: [
+      { active: [0, 1, 3], text: '운영을 멈추지 않고 현재 데이터를 대상으로 복사합니다' },
+      { active: [0, 2], text: '복사하는 동안 쌓인 변경을 redo log, binlog, WAL에서 읽어 따라잡습니다' },
+      { active: [2, 3], text: '원본과 대상이 거의 같은 상태가 되면 변경이 지속적으로 흘러갑니다' },
+      { active: [3], text: '애플리케이션 연결만 대상으로 전환하면 다운타임이 수 분 이내입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2260,6 +2316,129 @@ export const PICKS: Record<string, PickData> = {
       { label: '유휴 EIP와 미연결 EBS 같은 명백한 낭비', on: [0], note: '서비스 한도와 보안까지 폭넓게 점검합니다.' },
       { label: 'EC2의 최적 타입과 크기 추천', on: [1], note: '비용 가시화 도구가 아닙니다.' },
       { label: 'S3 클래스 분포와 미완료 멀티파트', on: [2], note: 'S3라는 특정 도메인을 깊게 봅니다.' },
+    ],
+  },
+  'rto-rpo-pick-w11': {
+    boxes: [
+      { name: 'RPO', sub: '잃어도 되는 데이터의 시간 폭' },
+      { name: 'RTO', sub: '허용되는 다운타임의 상한' },
+    ],
+    options: [
+      { label: '복제 방식이 동기인가 비동기인가', on: [0], note: '동기 복제는 RPO를 0에 가깝게 만듭니다.' },
+      { label: '복구 절차가 얼마나 자동화되어 있는가', on: [1], note: '스탠바이로 트래픽만 전환하면 수 분 이내입니다.' },
+      { label: '데이터는 1시간치 잃어도 되지만 5분 안에 복구', on: [0, 1], note: '비동기 복제와 빠른 자동 페일오버가 정답입니다.' },
+    ],
+  },
+  'multi-region-pick-w11': {
+    boxes: [
+      { name: 'Multi-AZ', sub: '같은 리전, 동기 복제' },
+      { name: 'S3 CRR', sub: '비동기 객체 복제' },
+      { name: 'DynamoDB Global Tables', sub: 'Active-Active 쓰기' },
+      { name: 'Aurora Global', sub: '단일 라이터와 읽기 사본' },
+    ],
+    options: [
+      { label: '단일 AZ 장애에도 RPO 0', on: [0], note: '리전 전체 장애에는 무력합니다.' },
+      { label: '다른 리전 버킷으로 객체 복제', on: [1], note: '대부분 수 분 내이며 RTC를 켜면 15분 SLA입니다.' },
+      { label: '여러 리전에서 모두 읽고 쓰는 NoSQL', on: [2], note: '충돌은 last-writer-wins로 해소합니다.' },
+      { label: '관계형 DB의 리전 장애 대비', on: [3], note: '보조 리전을 보통 수 분 안에 쓰기로 승격합니다.' },
+    ],
+  },
+  'dr-spectrum-pick-w11': {
+    boxes: [
+      { name: 'Backup & Restore', sub: '백업만, 컴퓨팅은 장애 후 생성' },
+      { name: 'Pilot Light', sub: 'DB 복제, 앱은 꺼짐' },
+      { name: 'Warm Standby', sub: '축소 풀스택 항상 켬' },
+      { name: 'Active-Active', sub: '양쪽이 동시에 트래픽' },
+    ],
+    options: [
+      { label: 'RTO가 시간 단위여도 되고 비용이 최우선', on: [0], note: '평소 비용은 백업 스토리지 값뿐입니다.' },
+      { label: 'DB는 복제 중이지만 앱은 꺼져 있다', on: [1], note: '장애 시 앱을 켜고 스케일하는 시간이 듭니다.' },
+      { label: '축소된 환경이 항상 트래픽을 받을 수 있게 떠 있다', on: [2], note: '스케일 업만 하면 되어 RTO가 수 분입니다.' },
+      { label: 'RTO와 RPO가 거의 0이어야 한다', on: [3], note: '두 배 비용과 양방향 정합성을 감수합니다.' },
+    ],
+  },
+  'backup-trust-w11': {
+    boxes: [
+      { name: '같은 계정의 백업', sub: '탈취되면 함께 삭제' },
+      { name: 'Cross-Account', sub: '운영 계정이 뚫려도 생존' },
+      { name: 'Cross-Region', sub: '리전 장애 대비' },
+      { name: 'Vault Lock', sub: 'WORM, 루트도 삭제 불가' },
+    ],
+    options: [
+      { label: '운영 계정과 같은 곳에 백업', on: [0], note: '운영을 지운 손이 백업도 지웁니다.' },
+      { label: '자격 증명 탈취에 대비', on: [1], note: '백업을 별도 계정에 둡니다.' },
+      { label: '리전 전체 재해에 대비', on: [2], note: '다른 리전으로 복사해 둡니다.' },
+      { label: '규제 준수를 위한 변조 불가 백업', on: [3], note: 'Compliance 모드는 보존 기간 내 삭제를 막습니다.' },
+    ],
+  },
+  'routing-pick-w11': {
+    boxes: [
+      { name: 'Latency', sub: '지연이 가장 낮은 리전' },
+      { name: 'Geolocation', sub: '사용자의 나라와 대륙' },
+      { name: 'Weighted', sub: '가중치 분배' },
+      { name: 'Failover', sub: 'Health Check 결과' },
+    ],
+    options: [
+      { label: '전 세계 사용자에게 가장 빠른 응답', on: [0], note: '네트워크 지연을 기준으로 리전을 고릅니다.' },
+      { label: 'GDPR이나 언어별로 이 나라에는 이 콘텐츠', on: [1], note: 'default 레코드가 없으면 일부 사용자가 접속에 실패합니다.' },
+      { label: '새 버전에 10%만 보내는 카나리', on: [2], note: 'TTL 캐싱 때문에 굵은 분배에만 맞습니다.' },
+      { label: 'Active-Passive DR', on: [3], note: '주 리전이 비정상이면 보조 리전으로 돌립니다.' },
+    ],
+  },
+  'resolver-pick-w11': {
+    boxes: [
+      { name: 'Alias', sub: 'zone apex를 AWS 리소스에' },
+      { name: 'Private Hosted Zone', sub: 'VPC 내부 전용 이름' },
+      { name: 'Inbound Endpoint', sub: '온프레미스에서 AWS로 질의' },
+      { name: 'Outbound Endpoint', sub: 'AWS에서 온프레미스로 질의' },
+      { name: 'DNSSEC', sub: '응답 무결성 서명' },
+    ],
+    options: [
+      { label: 'example.com 루트를 ALB에 연결', on: [0], note: 'CNAME은 zone apex에 둘 수 없습니다.' },
+      { label: 'db.internal.example.com 같은 사설 이름', on: [1], note: '인터넷에는 노출되지 않습니다.' },
+      { label: '온프레미스가 AWS의 사설 이름을 해석', on: [2], note: 'VPN이나 Direct Connect가 먼저 필요합니다.' },
+      { label: 'AWS 리소스가 온프레미스 DNS 이름을 해석', on: [3], note: '조건부 포워딩 규칙을 씁니다.' },
+      { label: '캐시 포이즈닝을 막고 싶다', on: [4], note: '서명만 하며 질의를 암호화하지는 않습니다.' },
+    ],
+  },
+  'sevenr-pick-w11': {
+    boxes: [
+      { name: 'Retire, Retain', sub: '옮기지 않는 선택' },
+      { name: 'Rehost', sub: 'lift-and-shift' },
+      { name: 'Replatform', sub: '약간 손봐서, 예: 관리형 RDS' },
+      { name: 'Refactor', sub: '전면 재설계' },
+    ],
+    options: [
+      { label: '더 이상 쓰지 않는 시스템', on: [0], note: '가장 좋은 마이그레이션은 옮기지 않는 것일 수 있습니다.' },
+      { label: '다운타임과 노력을 최소로 데이터센터를 빠르게 비운다', on: [1], note: '부채를 그대로 옮기는 대신 속도를 얻습니다.' },
+      { label: 'DB만 관리형 서비스로 바꾼다', on: [2], note: '노력과 위험이 중간입니다.' },
+      { label: '서버리스와 관리형으로 클라우드 네이티브 이점을 얻는다', on: [3], note: '가장 비싸고 위험하지만 이점이 큽니다.' },
+    ],
+  },
+  'snow-pick-w11': {
+    boxes: [
+      { name: 'DataSync', sub: '온라인, 네트워크가 충분할 때' },
+      { name: 'Snowball Edge', sub: '오프라인 물리 장비' },
+      { name: 'Snowball Compute', sub: '엣지에서 처리까지' },
+      { name: 'Storage Gateway', sub: '영구 하이브리드 스토리지' },
+    ],
+    options: [
+      { label: '10TB를 고대역폭 전용선으로 옮긴다', on: [0], note: '데이터가 크다고 무조건 Snow는 아닙니다.' },
+      { label: '10TB인데 원격지라 회선이 부족하다', on: [1], note: '시간 안에 못 보내면 장비를 배송합니다.' },
+      { label: '인터넷이 끊긴 선박에서 센서 데이터를 처리', on: [2], note: 'EC2, Lambda, GPU를 품고 있습니다.' },
+      { label: '온프레미스와 클라우드를 영구히 잇는 캐시', on: [3], note: '일회성 마이그레이션 도구가 아닙니다.' },
+    ],
+  },
+  'mgn-pick-w11': {
+    boxes: [
+      { name: 'DMS + SCT', sub: 'DB 데이터와 스키마' },
+      { name: 'MGN', sub: '서버 통째로, 일회성' },
+      { name: 'DRS', sub: 'DR, 상시 복제' },
+    ],
+    options: [
+      { label: 'Oracle에서 Aurora PostgreSQL로, 다운타임 최소', on: [0], note: 'SCT로 스키마를 변환하고 Full Load + CDC를 씁니다.' },
+      { label: '데이터센터의 서버를 코드 변경 없이 EC2로 영구 이전', on: [1], note: '컷오버 후 소스를 폐기합니다.' },
+      { label: '운영은 그대로 두고 DR만 대비', on: [2], note: '평소 복제를 유지하다 장애 시에만 페일오버합니다.' },
     ],
   },
 };
