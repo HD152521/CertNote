@@ -1,19 +1,35 @@
+<!-- layout: steps -->
 # Day 2 - Change Set, Drift Detection, Rollback Trigger: 안전한 CFn 운영의 3대 기둥
 
-2021년 1월, Fastly CDN의 대규모 장애가 발생했다. 원인은 소프트웨어 배포 중 설정 변경이 예상치 못한 방식으로 상호작용해 CDN 서비스가 전체적으로 응답을 멈췄기 때문이다. GitHub, Twitch, Amazon, The Guardian, Financial Times 등 수만 개의 사이트가 약 49분간 다운됐다. Fastly의 CEO는 사후 보고서에서 "배포 전 변경 사항을 충분히 검증하지 않았다"고 밝혔다.
+오늘은 안전하게 바꾸는 법을 본다. Change Set, Drift, Rollback Trigger, 보호 장치, Import, Guard다.
 
-CloudFormation에서 이런 사고를 방지하는 3가지 도구가 있다. **Change Set**은 배포 전 변경 사항을 dry-run으로 확인하고, **Drift Detection**은 수동 변경으로 생긴 현실과 코드의 괴리를 감지하며, **Rollback Trigger**는 배포 후 서비스 이상이 감지되면 자동으로 이전 상태로 되돌린다. 세 도구는 각각 배포 전(Change Set), 상시 운영(Drift Detection), 배포 후(Rollback Trigger)라는 시간대를 담당한다.
-
-## Change Set: "먼저 보고 실행한다"
+## 1. Change Set
 
 Terraform을 써본 운영자라면 `terraform plan`에 익숙할 것이다. Change Set은 CloudFormation의 `terraform plan`이다. `update-stack`은 즉시 변경을 시작하지만, Change Set은 "어떤 리소스가 어떻게 바뀔지"를 미리 보여준다.
-
-**Change Set의 내부 동작:**
 
 1. 현재 스택의 템플릿과 새 템플릿을 비교
 2. 각 리소스에 대해 필요한 Action(Add/Modify/Remove)을 계산
 3. Modify인 경우 해당 변경이 Replacement(재생성)를 유발하는지 분석
 4. 실제 리소스는 건드리지 않고 계획만 반환
+
+```demo
+w6d2-1-soa-c02
+```
+
+```check
+q: 업데이트 전에 리소스가 교체되는지 확인하려면?
+- Drift Detection
++ Change Set
+- Stack Policy
+why: Change Set의 Replacement 값을 봅니다.
+```
+
+<!-- more -->
+2021년 1월, Fastly CDN의 대규모 장애가 발생했다. 원인은 소프트웨어 배포 중 설정 변경이 예상치 못한 방식으로 상호작용해 CDN 서비스가 전체적으로 응답을 멈췄기 때문이다. GitHub, Twitch, Amazon, The Guardian, Financial Times 등 수만 개의 사이트가 약 49분간 다운됐다. Fastly의 CEO는 사후 보고서에서 "배포 전 변경 사항을 충분히 검증하지 않았다"고 밝혔다.
+
+CloudFormation에서 이런 사고를 방지하는 3가지 도구가 있다. **Change Set**은 배포 전 변경 사항을 dry-run으로 확인하고, **Drift Detection**은 수동 변경으로 생긴 현실과 코드의 괴리를 감지하며, **Rollback Trigger**는 배포 후 서비스 이상이 감지되면 자동으로 이전 상태로 되돌린다. 세 도구는 각각 배포 전(Change Set), 상시 운영(Drift Detection), 배포 후(Rollback Trigger)라는 시간대를 담당한다.
+
+**Change Set의 내부 동작:**
 
 **Replacement 판단 기준:**
 
@@ -25,8 +41,6 @@ AWS는 각 리소스 속성마다 변경 가능 여부를 문서화한다. 속�
 | `False` | 인플레이스 업데이트. 기존 리소스에 속성만 변경 | 안전. 즉시 실행 가능 |
 | `Conditional` | 다른 속성 값에 따라 런타임에 결정 | 추가 확인 필요, 보수적으로 접근 |
 | `N/A` | Add/Remove 작업에는 적용 없음 | 추가 리소스면 새로 생성, Remove면 삭제됨 주의 |
-
-![Change Set 생성은 리소스를 건드리지 않고 Add/Modify/Remove와 Replacement 여부를 보여주며, Execute Change Set을 눌러야 비로소 실제로 적용된다](/diagrams/soa-c02-w6-changeset-flow.svg)
 
 **자주 Replacement를 유발하는 속성 변경:**
 
@@ -139,14 +153,11 @@ echo "배포 완료"
 ```
 
 Change Set의 설계는 소프트웨어 공학의 "Preview Before Commit" 원칙을 인프라에 적용한 것이다. Git의 `git diff --staged`가 commit 전 변경 내용을 보여주는 것처럼, Change Set은 인프라 변경의 diff를 보여준다. 두 방식 모두 "인간이 검토할 기회를 제공한 후 실행"한다는 점에서 동일하다. 분산 시스템 이론에서는 이를 "Two-Phase Commit의 단순화"로 볼 수 있다: Phase 1(Prepare = Change Set 생성)에서 변경 계획을 수립하고, Phase 2(Commit = execute-change-set)에서 실제 반영한다. CloudFormation의 Change Set은 중간에 인간 검토를 삽입한 "Human-in-the-loop 2PC"이다.
+<!-- /more -->
 
-## Drift Detection: "코드와 현실의 괴리를 찾아라"
+## 2. Drift Detection
 
 운영 중에는 반드시 코드와 현실이 벗어나는 경우가 생긴다. 긴급 장애 대응으로 보안 그룹에 직접 규칙을 추가했거나, 누군가 콘솔에서 인스턴스 타입을 바꿨거나, CloudFormation 외부에서 태그를 추가했을 수 있다. Drift Detection은 이런 괴리를 감지한다.
-
-**Drift Detection 동작 원리:**
-
-CloudFormation이 각 스택 리소스에 대해 현재 실제 리소스 설정을 AWS API로 조회하고, 템플릿에 정의된 원하는 상태(Expected)와 비교한다.
 
 | Drift 상태 | 의미 | 운영자 조치 |
 |------------|------|-------------|
@@ -154,6 +165,15 @@ CloudFormation이 각 스택 리소스에 대해 현재 실제 리소스 설정�
 | `MODIFIED` | 템플릿에는 있지만 일부 속성이 변경됨 | 변경된 속성 확인 후 CFn으로 교정 또는 템플릿 업데이트 |
 | `DELETED` | 템플릿에는 있지만 실제 리소스가 삭제됨 | 스택 재배포로 리소스 복원 |
 | `NOT_CHECKED` | Drift Detection이 해당 리소스 타입을 지원하지 않음 | 수동 확인 필요 |
+
+```demo
+w6d2-2-soa-c02
+```
+
+<!-- more -->
+**Drift Detection 동작 원리:**
+
+CloudFormation이 각 스택 리소스에 대해 현재 실제 리소스 설정을 AWS API로 조회하고, 템플릿에 정의된 원하는 상태(Expected)와 비교한다.
 
 **Drift Detection 실행:**
 
@@ -278,11 +298,27 @@ def handler(event, context):
 ```
 
 Drift Detection의 근본 문제는 "코드 → 현실"이 아니라 "현실 → 코드"로의 방향 역전이 필요하다는 것이다. Drift가 감지됐을 때 두 가지 전략이 있다: (1) **Revert**: 실제 리소스를 템플릿 상태로 되돌린다(재배포). 긴급 수동 변경이 잘못된 경우, (2) **Adopt**: 템플릿을 실제 상태로 업데이트한다. 수동 변경이 의도적이고 옳은 경우. 어떤 전략을 선택할지는 비즈니스 판단이 필요하다. AWS Config와 Drift Detection을 함께 사용하면 "누가 언제 바꿨는가(CloudTrail 연계)"와 "무엇이 어떻게 바뀌었는가(Drift)"를 모두 파악할 수 있다.
+<!-- /more -->
 
-## Rollback Trigger: "배포 후 10분이 안전 기준"
+## 3. Rollback Trigger
 
 Rollback Trigger는 스택 생성·업데이트 작업 중, 그리고 모든 리소스 배포가 끝난 뒤 지정한 모니터링 시간(0~180분) 동안 CloudWatch Alarm을 모니터링하다가 알람이 ALARM이 되면 자동으로 이전 상태로 롤백하는 기능이다.
 
+| 알람 유형 | 추천 이유 | 설정 팁 |
+|-----------|-----------|---------|
+| `HTTPCode_Target_5XX_Count` | 배포 직후 즉각 반응, 직접적인 장애 지표 | threshold: 10-50/분, period: 60초 |
+| `TargetResponseTime` P99 | 성능 저하 조기 감지 | threshold: 2-5초, evaluation: 3회 |
+| `UnhealthyHostCount` | 인스턴스 이상 직접 감지 | threshold: 0 초과, treat-missing-data: missing |
+| `Lambda Errors` | Lambda 기반 앱의 에러 감지 | threshold: 1-5%, period: 60초 |
+| Custom Metric | 비즈니스 KPI (주문 성공률 등) | 고급 패턴, 별도 메트릭 퍼블리시 필요 |
+
+> ⚠️ **함정**: Rollback Trigger는 업데이트 **진행 중**에도 알람을 모니터링하며, 모든 리소스 배포가 끝난 뒤 `MonitoringTimeInMinutes`(0~180분) 동안 추가로 모니터링한다. 단 롤백 자체가 진행되는 동안에는 트리거를 모니터링하지 않는다. `MonitoringTimeInMinutes`가 지나면 그 이후의 알람 발생은 자동 롤백을 트리거하지 않는다. 최대 5개 트리거를 설정할 수 있으며, 하나라도 ALARM 상태가 되면 롤백이 시작된다. 알람의 `treat-missing-data`를 `breaching`으로 설정하면 배포 직후 메트릭 데이터가 없을 때도 롤백이 시작될 수 있다. 반드시 `notBreaching`으로 설정한다.
+
+```demo
+w6d2-3-soa-c02
+```
+
+<!-- more -->
 **설계 배경:**
 
 Netflix의 "Fail Fast, Recover Faster" 원칙에서 영감을 받은 패턴이다. Martin Fowler가 2010년 정의한 "Canary Release"에서 "새 버전이 문제를 일으키면 즉시 되돌린다"는 개념을 CloudFormation 레벨에서 구현한 것이다. Blue/Green 배포와 다른 점은 인프라를 두 벌 유지하지 않는다는 것이고, 대신 "변경 후 모니터링 기간"으로 안전을 확보한다.
@@ -360,22 +396,14 @@ Time 0:15 → MonitoringTime 10분 완료, 알람 발생 없음
 
 **Rollback 알람 선택 원칙:**
 
-| 알람 유형 | 추천 이유 | 설정 팁 |
-|-----------|-----------|---------|
-| `HTTPCode_Target_5XX_Count` | 배포 직후 즉각 반응, 직접적인 장애 지표 | threshold: 10-50/분, period: 60초 |
-| `TargetResponseTime` P99 | 성능 저하 조기 감지 | threshold: 2-5초, evaluation: 3회 |
-| `UnhealthyHostCount` | 인스턴스 이상 직접 감지 | threshold: 0 초과, treat-missing-data: missing |
-| `Lambda Errors` | Lambda 기반 앱의 에러 감지 | threshold: 1-5%, period: 60초 |
-| Custom Metric | 비즈니스 KPI (주문 성공률 등) | 고급 패턴, 별도 메트릭 퍼블리시 필요 |
-
-> ⚠️ **함정**: Rollback Trigger는 업데이트 **진행 중**에도 알람을 모니터링하며, 모든 리소스 배포가 끝난 뒤 `MonitoringTimeInMinutes`(0~180분) 동안 추가로 모니터링한다. 단 롤백 자체가 진행되는 동안에는 트리거를 모니터링하지 않는다. `MonitoringTimeInMinutes`가 지나면 그 이후의 알람 발생은 자동 롤백을 트리거하지 않는다. 최대 5개 트리거를 설정할 수 있으며, 하나라도 ALARM 상태가 되면 롤백이 시작된다. 알람의 `treat-missing-data`를 `breaching`으로 설정하면 배포 직후 메트릭 데이터가 없을 때도 롤백이 시작될 수 있다. 반드시 `notBreaching`으로 설정한다.
-
 Rollback Trigger의 "모니터링 후 확정" 패턴은 제어 이론의 **피드백 제어 루프(Feedback Control Loop)**와 동일하다. 시스템 출력(서비스 지표)을 측정하고, 원하는 상태(정상 에러율)와 비교해, 벗어나면 교정 액션(롤백)을 취한다. 이 패턴은 1940년대 Norbert Wiener의 사이버네틱스(Cybernetics) 이론에 뿌리를 둔다. 현대 소프트웨어에서 동일한 패턴을 Kubernetes HPA(Horizontal Pod Autoscaler), AWS Auto Scaling의 Step Scaling Policy에서도 볼 수 있다.
+<!-- /more -->
 
-![스택 업데이트 중과 모니터링 시간 동안 지정한 알람이 ALARM 이 되면 이전 상태로 롤백하고, 아니면 UPDATE_COMPLETE 가 되는 흐름](/diagrams/soa-c02-w6-rollback-trigger.svg)
+## 4. Termination Protection
 
-## Termination Protection: 실수 삭제 방지
+**생성 시 즉시 활성화 (권장):**
 
+<!-- more -->
 ```bash
 # Termination Protection 활성화 (prod Stack 필수)
 aws cloudformation update-termination-protection \
@@ -395,8 +423,6 @@ aws cloudformation update-termination-protection \
 aws cloudformation delete-stack --stack-name my-prod-app
 ```
 
-**생성 시 즉시 활성화 (권장):**
-
 ```bash
 # Stack 생성 시점에 Termination Protection 활성화
 aws cloudformation create-stack \
@@ -405,8 +431,9 @@ aws cloudformation create-stack \
   --enable-termination-protection \
   --capabilities CAPABILITY_NAMED_IAM
 ```
+<!-- /more -->
 
-## Stack Policy vs Termination Protection vs IAM 정책 비교
+## 5. 보호 장치 비교
 
 | 보호 메커니즘 | 보호 대상 | 보호 범위 | 우회 방법 | 주요 사용 목적 |
 |---------------|-----------|-----------|-----------|----------------|
@@ -417,10 +444,19 @@ aws cloudformation create-stack \
 
 세 가지를 계층적으로 함께 사용하면 더 강력한 보호가 된다.
 
-## Resource Import: 기존 리소스를 IaC 관리하에
+```check
+q: 업데이트 중 특정 DB 리소스의 교체를 막는 것은?
++ Stack Policy
+- Termination Protection
+- Drift Detection
+why: Termination Protection은 스택 삭제만 막습니다.
+```
+
+## 6. Resource Import
 
 콘솔에서 수동으로 만든 리소스를 삭제하지 않고 CloudFormation Stack에 가져오는 기능이다. "Shadow IT를 IaC로 흡수"하는 데 사용한다.
 
+<!-- more -->
 ```bash
 # Import용 Template 준비 (DeletionPolicy: Retain 필수!)
 cat > import-template.yaml << 'EOF'
@@ -469,11 +505,13 @@ aws cloudformation execute-change-set \
 - Import된 리소스의 실제 속성과 템플릿 속성이 다르면 Drift Detection에서 MODIFIED로 표시
 
 가상의 사례로, 2024년 제조업체 H사는 3년간 콘솔에서 수동으로 구성한 인프라(EC2 50대, RDS 12개, VPC 3개)를 IaC로 전환하는 프로젝트를 시작했다. 전환 전략으로 "삭제 후 재생성" 대신 Resource Import를 선택했다. 총 7주에 걸쳐 단계적으로 Import를 수행했고, Import 후 Drift Detection으로 템플릿 정확도를 검증했다. 전환 후 EC2 교체 시간이 수 시간(수동)에서 15분(CFn 자동)으로 단축됐다. 핵심 교훈: Import 전 반드시 `cfn-schema validate`로 각 리소스의 필수 속성을 파악해야 한다.
+<!-- /more -->
 
-## CFn Guard: 템플릿 정책 검증 (Policy as Code)
+## 7. CFn Guard
 
 CFn Guard(AWS CloudFormation Guard)는 템플릿이 조직의 정책을 준수하는지 배포 전에 검증하는 DSL 기반 도구다. "퍼블릭 S3 버킷 차단", "암호화되지 않은 EBS 차단" 같은 정책을 자동으로 검증한다.
 
+<!-- more -->
 ```bash
 # Guard 설치
 brew install cloudformation-guard  # macOS
@@ -528,8 +566,9 @@ fi
 ```
 
 CFn Guard는 "Policy as Code" 패턴의 구현이다. Open Policy Agent(OPA), HashiCorp Sentinel, Kubernetes OPA Gatekeeper가 같은 개념의 도구들이다. 이 패턴의 핵심은 정책을 사람이 읽는 문서나 절차가 아니라 기계가 실행할 수 있는 코드로 표현하는 것이다. SOC2, PCI-DSS, ISO 27001 같은 컴플라이언스 요구사항을 CFn Guard 규칙으로 표현하면 배포 파이프라인에서 자동으로 검증할 수 있다. AWS는 PCI-DSS, HIPAA, NIST SP 800-53 등에 대한 공식 Guard 규칙 세트를 GitHub에 공개하고 있다.
+<!-- /more -->
 
-## 전체 안전 배포 패턴
+## 8. 안전 배포 패턴
 
 ```
 CFn 안전 배포 파이프라인 (3대 기둥 통합)
@@ -564,8 +603,6 @@ CFn 안전 배포 파이프라인 (3대 기둥 통합)
     │                        (Revert 또는 Template 업데이트)
     └── IN_SYNC ──────────── 정상 기록
 ```
-
-![PR 병합부터 cfn-lint, cfn-guard, Change Set, 실행, 알람 감시와 롤백, 일일 Drift 점검까지의 안전 배포 흐름](/diagrams/soa-c02-w6-safe-deploy-pipeline.svg)
 
 ## 📝 연습 문제
 

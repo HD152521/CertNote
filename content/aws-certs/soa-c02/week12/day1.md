@@ -1,12 +1,11 @@
+<!-- layout: steps -->
 # Day 1 - CloudFront와 Global Accelerator: 캐시 키, 적중률, 무효화, 로그
 
-"캐시가 안 되는" CloudFront 배포는 운영자가 가장 자주 받는 티켓 중 하나인데, 원인이 CloudFront 자체인 경우는 드물다. 대개는 **캐시 키**(너무 많은 값이 요청마다 다르게 보이게 함), **TTL**(오리진이 캐시하지 말라고 함), 또는 사라졌어야 한다고 여기는 낡은 사본이다. 이 글은 무엇이 캐시되는지 제어하는 법, 동작을 확인하는 법, 콘텐츠를 지우는 법, 로그 위치, 그리고 답이 캐시가 아니라 **AWS Global Accelerator**인 경우를 다룬다. Skill 2.1.2, 5.2.3, 5.3.2, 5.3.3에 해당한다.
+오늘은 콘텐츠 전송의 튜닝을 본다. 캐시 키, TTL, 적중률, 무효화, Global Accelerator, 점검 순서다.
 
-## 캐시 키가 모든 것을 정한다
+## 1. 캐시 키
 
 CloudFront의 **캐시 키**는 캐시된 객체의 식별자다. 키가 같은 두 요청은 사본 하나를 나눠 쓰고, 키가 다르면 별도 사본이 되어 오리진까지 간다. 기본 키는 사실상 배포의 URL 경로다. **캐시 정책**(cache policy)은 여기에 헤더·쿠키·쿼리 문자열을 더하고 TTL을 정한다.
-
-**오리진 요청 정책**(origin request policy)은 다르다. 캐시 키에 넣지 않고 **오리진으로 무엇을 보낼지**만 정한다. 이 분리가 주된 튜닝 수단이다.
 
 | 설정 | 캐시 키가 바뀌나 | 오리진에 전달되나 |
 |------|------------------|------------------|
@@ -14,13 +13,29 @@ CloudFront의 **캐시 키**는 캐시된 객체의 식별자다. 키가 같은 
 | 오리진 요청 정책에만 넣은 값 | 아니오 | 예 |
 | 어느 쪽에도 없는 값 | 아니오 | 보통 아니오(CloudFront 기본 값 집합은 전달) |
 
-![캐시 키가 같으면 엣지에서 응답하고 다르면 오리진까지 가는 분기 그림](/diagrams/soa-c02-w12-cache-key.svg)
+```demo
+w12d1-1-soa-c02
+```
+
+```check
+q: 쿼리 값을 오리진에 보내되 캐시는 나누지 않으려면?
+- 캐시 정책에 넣는다
++ 오리진 요청 정책에만 넣는다
+- TTL을 0으로 둔다
+why: 캐시 키를 작게 유지해야 적중률이 오릅니다.
+```
+
+<!-- more -->
+"캐시가 안 되는" CloudFront 배포는 운영자가 가장 자주 받는 티켓 중 하나인데, 원인이 CloudFront 자체인 경우는 드물다. 대개는 **캐시 키**(너무 많은 값이 요청마다 다르게 보이게 함), **TTL**(오리진이 캐시하지 말라고 함), 또는 사라졌어야 한다고 여기는 낡은 사본이다. 이 글은 무엇이 캐시되는지 제어하는 법, 동작을 확인하는 법, 콘텐츠를 지우는 법, 로그 위치, 그리고 답이 캐시가 아니라 **AWS Global Accelerator**인 경우를 다룬다. Skill 2.1.2, 5.2.3, 5.3.2, 5.3.3에 해당한다.
+
+**오리진 요청 정책**(origin request policy)은 다르다. 캐시 키에 넣지 않고 **오리진으로 무엇을 보낼지**만 정한다. 이 분리가 주된 튜닝 수단이다.
 
 마케팅팀이 모든 링크에 `?utm_source=...`를 붙이고 쿼리 문자열 전체가 캐시 키에 들어가 있으면, 캠페인 링크마다 별도 객체가 된다. 처방은 **응답을 바꾸는 매개변수만** 넣는 것이다. 쿠키와 헤더도 마찬가지다. 값의 종류가 엄청난 `User-Agent`를 키에 넣지 말고, 정적 파일에 모든 쿠키를 전달하지 않는다.
 
 정적 콘텐츠와 동적 콘텐츠는 규칙이 다르므로 경로 패턴으로 **캐시 동작**(cache behavior)을 나눈다. 예를 들어 `/static/*`는 긴 TTL에 쿠키 없이, `/api/*`는 캐싱을 끄고 필요한 헤더만 통과시킨다.
+<!-- /more -->
 
-## TTL: 오리진과 CloudFront 중 누가 이기나
+## 2. TTL
 
 캐시 정책에는 **최소·기본·최대 TTL**이 있고, 오리진은 `Cache-Control`(또는 `Expires`)을 보낸다.
 
@@ -30,28 +45,37 @@ CloudFront의 **캐시 키**는 캐시된 객체의 식별자다. 키가 같은 
 - **최소 TTL이 0보다 크면** `no-cache`, `no-store`, `private`가 붙은 응답도 최소 시간만큼 캐시한다. "사용자가 남의 옛 데이터를 본다"의 고전적 원인이다
 - `stale-while-revalidate`와 `stale-if-error`는 갱신 중이거나 오리진 장애일 때 만료된 사본을 내주게 한다
 
+<!-- more -->
 오류도 캐시된다. 기본적으로 CloudFront는 오류 응답을 **오류 캐싱 최소 TTL 10초** 동안 캐시하므로, 오리진을 고쳐도 잠깐 옛 오류가 돌아올 수 있다. 사용자 정의 오류 페이지에서 이 값을 바꿀 수 있다.
+<!-- /more -->
 
-## 캐시 적중률을 재고 올리기
+## 3. 적중률
 
 CloudFront는 `Requests`, `4xxErrorRate`, `5xxErrorRate` 같은 기본 메트릭을 추가 비용 없이 게시한다. **`CacheHitRate`**와 `OriginLatency`는 따로 켜야 하는 **추가 메트릭**이다. CloudFront 메트릭은 **us-east-1**에서 조회한다.
-
-```bash
-aws cloudfront create-monitoring-subscription --distribution-id E1ABCDEF2GHIJK \
-  --monitoring-subscription "RealtimeMetricsSubscriptionConfig={RealtimeMetricsSubscriptionStatus=Enabled}"
-```
-
-요청 하나를 확인하려면 **`x-cache`** 응답 헤더(`Hit from cloudfront`, `Miss from cloudfront`)를 본다. 적중률을 올리는 방법은 이렇다.
 
 1. 캐시 키를 줄인다: 쿼리 문자열·쿠키·헤더를 최소로
 2. 오리진의 `Cache-Control`로 TTL을 늘린다
 3. 매개변수의 순서와 대소문자를 일관되게 쓴다
 4. 모든 엣지의 오리진 요청이 거쳐 가는 추가 캐시 계층인 **Origin Shield**를 켜서 오리진의 중복 요청을 줄인다
 
-## 무효화와 버전 관리
+<!-- more -->
+```bash
+aws cloudfront create-monitoring-subscription --distribution-id E1ABCDEF2GHIJK \
+  --monitoring-subscription "RealtimeMetricsSubscriptionConfig={RealtimeMetricsSubscriptionStatus=Enabled}"
+```
+
+요청 하나를 확인하려면 **`x-cache`** 응답 헤더(`Hit from cloudfront`, `Miss from cloudfront`)를 본다. 적중률을 올리는 방법은 이렇다.
+<!-- /more -->
+
+## 4. 무효화와 버전
 
 무효화(invalidation)는 TTL이 끝나기 전에 객체를 지운다.
 
+```demo
+w12d1-2-soa-c02
+```
+
+<!-- more -->
 ```bash
 aws cloudfront create-invalidation --distribution-id E1ABCDEF2GHIJK \
   --paths "/index.html" "/images/*"
@@ -62,8 +86,9 @@ aws cloudfront create-invalidation --distribution-id E1ABCDEF2GHIJK \
 CloudFront는 **캐시 태그 무효화**(2026년 추가)도 지원한다. 배포에 태그를 담는 응답 헤더 이름을 설정하고, 오리진이 쉼표로 구분한 태그를 보내면, `--paths "#product:1234"`처럼 `#` 접두어로 무효화한다. URL과 상관없이 그 태그가 붙은 모든 객체가 지워진다.
 
 TTL을 바꿔도 **이미 캐시된** 객체는 저장될 때의 수명을 유지한다는 점을 기억하자.
+<!-- /more -->
 
-## 로그와 오리진 보호
+## 5. 로그와 오리진 보호
 
 | 로그 | 내용 | 전달 대상 |
 |------|------|----------|
@@ -73,19 +98,20 @@ TTL을 바꿔도 **이미 캐시된** 객체는 저장될 때의 수명을 유�
 
 표준 로그는 도착까지 몇 분에서 몇 시간이 걸리므로 실시간 경보가 아니라 분석용이다. 알아둘 필드는 **`x-edge-result-type`**(`Hit`, `Miss`, `RefreshHit`, `Error`, `LimitExceeded`, `CapacityExceeded`), `x-edge-detailed-result-type`(예: `OriginShieldHit`, `OriginDnsError`, `OriginConnectError`), `x-edge-location`, `sc-status`, `time-taken`이다. Athena에서 미스를 `cs-uri-query`별로 묶으면 어떤 매개변수가 캐시를 쪼개는지 금방 보인다.
 
+<!-- more -->
 함께 확인할 것 두 가지. 오리진이 S3이면 버킷을 비공개로 두고 **오리진 액세스 제어(OAC)**를 써서 사용자가 CloudFront를 우회하지 못하게 하고, 두 번째 오리진으로의 장애 조치가 필요하면 **오리진 그룹**을 쓴다.
+<!-- /more -->
 
-## Global Accelerator: 답이 캐시가 아닐 때
+## 6. Global Accelerator
 
 **AWS Global Accelerator**는 아무것도 캐시하지 않는다. **고정 애니캐스트 IPv4 주소 2개**(듀얼 스택은 4개)를 주고, 가장 가까운 엣지에서 트래픽을 AWS 네트워크로 받아, 하나 이상의 리전에 있는 정상 엔드포인트(ALB, NLB, EC2, 탄력적 IP)까지 그 네트워크로 보낸다.
-
-![CloudFront의 엣지 캐시 응답과 Global Accelerator의 애니캐스트 IP·AWS 네트워크 전달 비교](/diagrams/soa-c02-w12-cloudfront-vs-global-accelerator.svg)
 
 - **트래픽 다이얼**(엔드포인트 그룹, 즉 리전 단위): 그 리전으로 향한 트래픽 중 얼마를 받을지. 점진 전환에 쓴다
 - **엔드포인트 가중치**(그룹 안): 엔드포인트 간 비율, 기본 128, 최대 255
 - **상태 확인**: DNS 캐시를 기다리지 않고 새 연결을 비정상 엔드포인트에서 옮긴다
 - TCP와 UDP를 지원하고, 지원되는 엔드포인트에서는 클라이언트 IP를 보존할 수 있다
 
+<!-- more -->
 ```bash
 aws globalaccelerator update-endpoint-group --region us-west-2 \
   --endpoint-group-arn <endpoint-group-arn> --traffic-dial-percentage 20
@@ -97,8 +123,9 @@ aws globalaccelerator update-endpoint-group --region us-west-2 \
 | 허용 목록용 고정 IP | 기본으로는 아니오 | 예 |
 | 게임·VoIP 같은 비HTTP(TCP, UDP) | 아니오 | 예 |
 | DNS TTL 지연 없는 빠른 리전 장애 조치 | HTTP용 오리진 장애 조치 | 예 |
+<!-- /more -->
 
-## 캐시·전송 문제의 점검 순서
+## 7. 점검 순서
 
 사용자가 CloudFront를 거친 낡은 콘텐츠, 느린 페이지, 오류를 신고하면 뷰어 쪽부터 안으로 들어간다.
 
@@ -108,17 +135,19 @@ aws globalaccelerator update-endpoint-group --region us-west-2 \
 4. **5xx 오류인가?** 로그의 `x-edge-detailed-result-type`을 본다. `OriginDnsError`와 `OriginConnectError`는 CloudFront가 오리진에 닿지 못했다는 뜻이니 DNS, 보안 그룹, 오리진의 TLS 인증서를 확인한다. 용량·한도 결과 유형의 503은 배포나 엣지 쪽을 가리킨다.
 5. **S3 오리진의 403인가?** 오리진 액세스 제어를 허용하는 버킷 정책을 확인한다. 버킷 목록 권한이 없으면 없는 객체도 403으로 보일 수 있다는 점을 기억한다.
 
-`5xxErrorRate`에 알람을 걸고, 추가 메트릭을 켰다면 `CacheHitRate`가 평소 수준 아래로 떨어지는 것에도 건다. 배포 직후 적중률이 갑자기 떨어졌다면 대개 캐시 키나 오리진 헤더가 바뀐 것이고, 사용자가 불평하기 전에 오리진 부하 증가로 먼저 나타난다.
-
 > ⚠️ **함정**: 낡은 콘텐츠에 `/*` 무효화를 반사적으로 던지기 쉽다. 캐시 전체가 비워져 오리진에 미스가 몰리고, 브라우저 사본은 지워지지 않는다. 어느 사본이 낡았는지부터 확인한다.
+
+<!-- more -->
+`5xxErrorRate`에 알람을 걸고, 추가 메트릭을 켰다면 `CacheHitRate`가 평소 수준 아래로 떨어지는 것에도 건다. 배포 직후 적중률이 갑자기 떨어졌다면 대개 캐시 키나 오리진 헤더가 바뀐 것이고, 사용자가 불평하기 전에 오리진 부하 증가로 먼저 나타난다.
+<!-- /more -->
 
 ## 정리
 
 캐시 문제는 캐시 키와 TTL 문제다. 키를 작게 유지하고, 신선도는 오리진이 말하게 하고, 무효화보다 버전 이름을 선호하며, 로그와 `x-cache`로 실제 동작을 확인한다. 고정 IP, 비HTTP 트래픽, 빠른 멀티 리전 장애 조치가 필요하면 Global Accelerator다.
 
+<!-- more -->
 이번 주의 남은 날은 복습과 문제 풀이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

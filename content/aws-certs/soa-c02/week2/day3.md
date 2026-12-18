@@ -1,10 +1,28 @@
+<!-- layout: steps -->
 # Day 3 - Logs Insights 쿼리 언어: 운영자의 디버깅 SQL
 
+오늘은 Logs Insights를 본다. 쿼리 구조, 자주 쓰는 패턴, 비용, 그리고 EMF다.
+
+## 1. 쿼리의 기본 구조
+
+이 5개 명령(`fields`, `filter`, `stats`, `sort`, `limit`) + `parse`(정규식 / glob으로 메시지에서 필드 추출) + `display`(특정 필드만 표시) + `dedup`(중복 제거)이 운영자 사용의 95%를 차지. SQL과 다른 점은 **파이프 방식**이라 단계별 변환이 명확하고, 자동 발견되는 필드(예: `@duration`, `@type`, `@billedDuration`)와 사용자 필드를 동시에 다룬다는 것.
+
+```demo
+w2d3-1-soa-c02
+```
+
+```check
+q: 5분 단위로 에러 수를 세는 명령은?
+- sort bin(5m)
++ stats count() by bin(5m)
+- fields count
+why: stats 와 bin 으로 시간대별로 묶습니다.
+```
+
+<!-- more -->
 Logs Insights는 CloudWatch Logs 위에 얹힌 분산 쿼리 엔진이다. 1TB 로그를 30초 안에 스캔하는 이 도구를 운영자가 능숙하게 다루지 못하면, 장애 디버깅에 1시간이 걸리는 일이 5분으로 단축되지 않는다. 새벽 3시 PagerDuty 알람을 받았을 때 "어떤 path의 어떤 user_id에서 어떤 예외가 났는가"를 다섯 줄 쿼리로 끝내는 운영자와, 콘솔에서 텍스트 검색을 30분 돌리는 운영자의 차이는 결국 Insights를 얼마나 손에 익혔는가다.
 
 오늘은 Insights의 쿼리 문법, 비용·성능 최적화, Live Tail, Logs Anomaly Detection, EMF의 통합까지 운영자가 매일 쓰는 패턴 라이브러리를 만든다.
-
-## Insights 쿼리의 기본 구조
 
 ```
 fields    @timestamp, @message    ← 출력할 필드 선택
@@ -13,10 +31,6 @@ fields    @timestamp, @message    ← 출력할 필드 선택
 | sort    count desc               ← 정렬
 | limit   20                       ← 결과 제한
 ```
-
-이 5개 명령(`fields`, `filter`, `stats`, `sort`, `limit`) + `parse`(정규식 / glob으로 메시지에서 필드 추출) + `display`(특정 필드만 표시) + `dedup`(중복 제거)이 운영자 사용의 95%를 차지. SQL과 다른 점은 **파이프 방식**이라 단계별 변환이 명확하고, 자동 발견되는 필드(예: `@duration`, `@type`, `@billedDuration`)와 사용자 필드를 동시에 다룬다는 것.
-
-![fields, filter, stats, sort, limit 다섯 단계가 파이프로 이어지는 Logs Insights 쿼리](/diagrams/soa-c02-w2-insights-pipeline.svg)
 
 ### 자동 발견 필드(`@`-prefixed)
 
@@ -36,8 +50,9 @@ fields    @timestamp, @message    ← 출력할 필드 선택
 | `@requestId` | Lambda | 요청 추적 |
 
 이 필드들을 알면 Lambda 디버깅 쿼리의 90%가 풀린다.
+<!-- /more -->
 
-## 운영자 트러블슈팅 패턴 라이브러리
+## 2. 트러블슈팅 패턴
 
 ### 1. ALB/NLB 5xx 폭증 시 어떤 path가 원인인가
 
@@ -54,6 +69,7 @@ fields @timestamp, @message
 
 이 쿼리 하나로 "어느 URL에서 어떤 상태 코드가 몇 건, 몇 개 인스턴스에서 났는가"를 즉시 본다. 한 인스턴스만 에러를 내고 있다면 그 인스턴스 문제, 모든 인스턴스에서 균등하게 나면 백엔드(DB·다운스트림) 문제다.
 
+<!-- more -->
 ### 2. Lambda 함수의 Cold Start 비율 추이
 
 ```sql
@@ -173,8 +189,9 @@ filter @message like /Query_time/
 RDS slow query log를 CloudWatch Logs로 받았을 때 1초 이상 걸린 쿼리를 빈도순 정렬.
 
 > 🔍 **더 깊이**: `parse` 명령은 정규식(named capture `(?<name>...)`) 또는 glob 패턴(`*` wildcard)으로 메시지에서 필드 추출. 정규식이 정확하지 않으면 매치 실패 → 후속 stats가 빈 결과. 운영자 디버깅 팁: 먼저 `parse` 결과를 `display` 또는 `fields`로 확인한 후 `stats` 추가. 또 `parse` 후 `filter`에서 추출된 필드가 인식 안 되면 `parse @message ... as ...` 문법을 다시 확인 — 자주 하는 실수가 `parse`의 결과 필드 이름이 자동으로 사용 가능하지 않은 컨텍스트에서 호출되는 경우다.
+<!-- /more -->
 
-## Insights 쿼리의 성능과 비용 최적화
+## 3. 성능과 비용
 
 Insights는 스캔된 GB로 청구(\$0.0076/GB 서울). 운영자 비용 절감 패턴 5가지:
 
@@ -184,6 +201,15 @@ Insights는 스캔된 GB로 청구(\$0.0076/GB 서울). 운영자 비용 절감 
 4. **인덱스된 필드 우선 활용**: `@timestamp`, `@logStream`, `@log`는 인덱싱돼 빠름
 5. **Log Group 좁히기**: 여러 Log Group 한 번에 쿼리 가능하지만 좁힐수록 빠름
 
+```check
+q: Insights 비용을 줄이는 방법은?
+- limit 를 늘린다
+- 필드를 더 고른다
++ 시간 범위와 Log Group을 좁힌다
+why: 스캔한 GB만큼 청구됩니다.
+```
+
+<!-- more -->
 ```sql
 -- 비효율: 모든 필드 로딩, 전체 메시지 스캔
 fields @timestamp, @message, @logStream, @ingestionTime, @log
@@ -195,11 +221,13 @@ fields @timestamp, @message
 ```
 
 > 💡 **관련 이론**: Insights는 분산 쿼리 엔진 패턴이다. 여러 워커가 부분 Log Stream을 스캔하고 결과를 머지(MapReduce). 단 컬럼 지향 저장(Parquet)이 아니라 행 지향(Log line) 저장이라 컬럼 프루닝 효과는 제한적. 시간 분할이 가장 큰 최적화. 대량 분석(TB 이상)은 Athena(Parquet 컬럼 저장 + Glue Catalog 파티션)가 압도적으로 빠르고 싸다. 운영자는 "실시간 디버깅 = Insights / 대량 분석 = Athena" 분업이 표준.
+<!-- /more -->
 
-## Live Tail: 실시간 모니터링 (2023 출시)
+## 4. Live Tail
 
 2023년 출시된 **Live Tail**은 Logs Insights와 달리 실시간 스트리밍. `tail -f` 같은 사용감.
 
+<!-- more -->
 ```bash
 aws logs start-live-tail \
   --log-group-identifiers arn:aws:logs:ap-northeast-2:111:log-group:/aws/lambda/myfn \
@@ -207,11 +235,13 @@ aws logs start-live-tail \
 ```
 
 운영자가 배포 직후 실시간 로그를 보거나, 장애 중에 새로 발생하는 에러를 즉시 보고 싶을 때 표준 도구. 콘솔에도 "Live Tail" 탭이 있어 GUI로 가능. 단 분당 비용이 발생하므로 (\$0.01/세션·분) 디버깅 후 닫는 게 표준.
+<!-- /more -->
 
-## CloudWatch Logs Anomaly Detection (2023 출시)
+## 5. 로그 이상 탐지
 
 메트릭의 Anomaly Detection과 다르게 **로그 패턴 자체의 이상**을 ML로 탐지. 처음 보는 패턴, 빈도가 갑자기 변한 패턴을 자동 알림.
 
+<!-- more -->
 ```
 [정상 학습된 패턴]
 "INFO Started processing order=*"
@@ -227,11 +257,22 @@ aws logs start-live-tail \
 운영자가 수동 Metric Filter를 안 만들어도 ML이 자동 처리. 단 학습에 최소 며칠~수 주가 필요해 신규 워크로드 즉시 적용은 안 된다. 활성화 후 안정적 베이스라인이 잡힐 때까지 false positive가 있을 수 있다.
 
 Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알고리즘 계열로 추정)으로 비슷한 로그를 하나의 패턴으로 묶은 후, 그 패턴의 빈도·timing의 이상을 STL/ARIMA로 탐지하는 2단 ML 파이프라인. 운영자가 직접 정규식을 안 짜도 ML이 자동으로 "이 로그와 이 로그는 같은 종류"라고 묶어준다.
+<!-- /more -->
 
-## Embedded Metric Format (EMF): 메트릭과 로그의 통합
+## 6. EMF
 
 운영자가 자주 만나는 패턴: 애플리케이션이 `PutMetricData`로 메트릭 발행하니 API 비용 폭증. 해결책이 EMF.
 
+- CloudWatch Logs에 로그로 저장 (검색 가능)
+- ProcessingLatency, OrderValue, ErrorCount가 메트릭으로 자동 추출
+- user_id, order_id, trace_id는 메트릭이 아닌 로그 필드(고 카디널리티 문제 회피)
+- `PutMetricData` API 호출 0
+
+```demo
+w2d3-2-soa-c02
+```
+
+<!-- more -->
 EMF는 로그 메시지 안에 JSON으로 메트릭을 임베드하면 CloudWatch가 자동으로 메트릭으로 추출.
 
 ```json
@@ -261,19 +302,16 @@ EMF는 로그 메시지 안에 JSON으로 메트릭을 임베드하면 CloudWatc
 
 이 JSON을 `console.log`(JavaScript) 또는 `print`(Python)로 한 줄 찍으면:
 
-- CloudWatch Logs에 로그로 저장 (검색 가능)
-- ProcessingLatency, OrderValue, ErrorCount가 메트릭으로 자동 추출
-- user_id, order_id, trace_id는 메트릭이 아닌 로그 필드(고 카디널리티 문제 회피)
-- `PutMetricData` API 호출 0
-
 가상의 사례로, 한 회사가 모든 HTTP 요청마다 `PutMetricData`를 3번 호출하니(latency, error_count, order_value) API 비용 월 \$8,000. EMF로 전환 후 API 비용 zero. 로그 비용은 약간 늘었지만(50% 정도) 메트릭 비용 절감이 압도적. 운영자가 시험에서 "비용 효율적 메트릭 발행"이라는 키워드를 만나면 거의 항상 EMF.
 
 EMF는 AWS SDK의 **PowerTools**(Python, Java, TypeScript, .NET)에 통합돼 있다. Python의 경우 `from aws_lambda_powertools import Metrics`로 사용. CloudWatch가 EMF JSON을 파싱해 메트릭 발행하는 건 비동기·무료. 단 메트릭이 추출되는 latency는 분 단위(보통 1~2분). 즉각적인 메트릭 반응이 필요한 알람에는 직접 PutMetricData가 더 적합하지만, 그런 경우는 드물다.
+<!-- /more -->
 
-## CloudWatch Logs Cross-Account Observability (2022)
+## 7. 교차 계정 보기
 
 여러 계정의 메트릭과 로그를 한 콘솔에서 보려면 **CloudWatch Observability Access Manager**.
 
+<!-- more -->
 ```
 [Monitoring Account] ← 운영팀이 보는 계정
    │ Sink 활성화
@@ -284,14 +322,15 @@ EMF는 AWS SDK의 **PowerTools**(Python, Java, TypeScript, .NET)에 통합돼 �
 ```
 
 운영자 패턴: 별도 모니터링 계정을 만들고 모든 워크로드 계정에서 sink 연결. 운영자는 한 콘솔에서 전 계정 메트릭·로그·X-Ray trace를 통합 조회. Organization 전체를 자동 enrollment하는 옵션도 있어 새 계정이 추가되면 자동 연결된다.
+<!-- /more -->
 
 ## 정리
 
 Logs Insights는 운영자의 SQL이다. `parse + filter + stats` 3개 명령으로 90%의 디버깅을 푼다. 시간 범위를 좁게 시작, filter를 앞쪽에 두는 게 비용·속도 핵심. EMF로 메트릭·로그를 통합하면 비용·관찰성 양쪽 다 잡힌다. 새벽 3시 알람을 받았을 때 위 9개 패턴 라이브러리가 머리에 박혀 있으면 10분 안에 원인을 좁힐 수 있다.
 
+<!-- more -->
 내일은 Metric Filter, EMF 심화 + Anomaly Detection 운영 패턴.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

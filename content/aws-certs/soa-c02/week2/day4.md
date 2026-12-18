@@ -1,14 +1,37 @@
+<!-- layout: steps -->
 # Day 4 - Metric Filter, EMF 심화, Anomaly Detection: 메트릭과 로그를 잇는 세 다리
 
-운영자가 매일 만나는 의사결정 중 하나는 "이 정보를 메트릭으로 발행할까, 로그로 남길까". 둘은 동전의 양면이다. 메트릭은 시계열 + 통계로 빠르게 알람·자동 스케일링이 가능하고, 로그는 원본 상세로 디버깅이 가능하다. 메트릭은 분 단위·달러 단위로 비싸고, 로그는 카디널리티에 자유롭지만 검색이 느리다. 두 세계를 잇는 다리가 세 개 있다 — **Metric Filter, EMF, Anomaly Detection**. 오늘은 이 세 도구의 내부 구조를 파고든다.
+오늘은 로그를 메트릭과 알람 재료로 바꾸는 세 가지를 본다. Metric Filter, EMF, Anomaly Detection이다.
 
-세 도구를 적재적소에 쓰면 다음이 가능해진다. 코드 수정 없이 기존 로그를 메트릭으로 변환(Metric Filter), 코드 한 줄로 메트릭·로그·trace 통합(EMF), 사람 손 없이 시간대별 정상 패턴 학습 후 이상만 알림(Anomaly Detection). 시험에서 이 세 가지를 시나리오로 헷갈리게 묻는 문제가 나온다.
-
-## Metric Filter: 로그를 메트릭으로 변환
+## 1. Metric Filter
 
 Metric Filter는 Log Group의 로그 패턴을 매치해 CloudWatch 메트릭으로 변환한다. 예: ALB 액세스 로그에서 5xx 응답을 카운트해 메트릭으로 발행, syslog에서 OOM 이벤트를 카운트.
 
-![Metric Filter는 평문 로그를 패턴 매치로 forward-only(과거 로그 백필 없음) 변환하고, EMF는 메트릭 정의를 담은 구조화 JSON 로그 한 번의 쓰기로 로그와 메트릭을 동시에 남긴다](/diagrams/soa-c02-w2-log-to-metric.svg)
+> ⚠️ **함정**: `DefaultValue`를 안 넣으면 매치가 없을 때 메트릭이 발행 안 됨. 알람의 `TreatMissingData=notBreaching`(기본)이면 데이터 없음 = 정상으로 처리해 false negative 발생. 시험에서 "Metric Filter로 만든 메트릭이 알람을 안 울린다" 또는 "TreatMissingData 영향" 시나리오는 거의 항상 이 함정.
+
+| 한계 | 대안 |
+|------|------|
+| 과거 로그 retroactive 처리 불가 | Logs Insights로 별도 집계 |
+| 한 Log Group당 metric filter 100개 한도 | EMF 직접 발행 |
+| 카디널리티 폭증 위험 (Dimension에 user_id 등) | EMF에서 메타데이터 필드로 |
+| 평가 latency 분 단위 | Subscription Filter + Lambda → PutMetricData |
+
+```demo
+w2d4-1-soa-c02
+```
+
+```check
+q: 필터를 만들기 전의 로그도 메트릭이 될까?
++ 아니다
+- 24시간 전까지 된다
+- 보존 기간 전체가 된다
+why: Metric Filter는 새로 들어오는 로그에만 적용됩니다.
+```
+
+<!-- more -->
+운영자가 매일 만나는 의사결정 중 하나는 "이 정보를 메트릭으로 발행할까, 로그로 남길까". 둘은 동전의 양면이다. 메트릭은 시계열 + 통계로 빠르게 알람·자동 스케일링이 가능하고, 로그는 원본 상세로 디버깅이 가능하다. 메트릭은 분 단위·달러 단위로 비싸고, 로그는 카디널리티에 자유롭지만 검색이 느리다. 두 세계를 잇는 다리가 세 개 있다 — **Metric Filter, EMF, Anomaly Detection**. 오늘은 이 세 도구의 내부 구조를 파고든다.
+
+세 도구를 적재적소에 쓰면 다음이 가능해진다. 코드 수정 없이 기존 로그를 메트릭으로 변환(Metric Filter), 코드 한 줄로 메트릭·로그·trace 통합(EMF), 사람 손 없이 시간대별 정상 패턴 학습 후 이상만 알림(Anomaly Detection). 시험에서 이 세 가지를 시나리오로 헷갈리게 묻는 문제가 나온다.
 
 ```
 [Log Group: /aws/elb/access]
@@ -71,25 +94,23 @@ MyErrorFilter:
 
 `DefaultValue: 0`이 중요. 매치가 없을 때 0을 발행해야 "데이터 없음"과 "0건 발생"이 구별되며, 알람의 `TreatMissingData` 처리에서 false negative를 피한다.
 
-> ⚠️ **함정**: `DefaultValue`를 안 넣으면 매치가 없을 때 메트릭이 발행 안 됨. 알람의 `TreatMissingData=notBreaching`(기본)이면 데이터 없음 = 정상으로 처리해 false negative 발생. 시험에서 "Metric Filter로 만든 메트릭이 알람을 안 울린다" 또는 "TreatMissingData 영향" 시나리오는 거의 항상 이 함정.
-
 Metric Filter는 **로그 ingestion 시점에 평가**된다(stream에 들어올 때). 즉 새 로그가 도착할 때만 메트릭 발행. **과거 로그를 retroactive로 다시 평가하지 않음** — 새 Filter를 만든 시점부터의 신규 로그만 카운트. 운영자가 이 사실을 모르고 "어제 ERROR 로그가 많았는데 새로 Filter 만들었으니 어제 메트릭도 보이겠지" 했다가 빈 그래프를 보고 당황하는 일이 흔하다. 과거 로그를 메트릭화하려면 Insights로 별도 분석.
 
 Metric Filter는 **stream processing의 stateless transformation** 패턴. Apache Kafka Streams, Apache Flink, AWS Kinesis Data Analytics 모두 같은 패러다임. "in-flight" 데이터에만 적용 가능하고 historical batch는 별도 처리.
 
 ### Metric Filter의 한계와 대안
+<!-- /more -->
 
-| 한계 | 대안 |
-|------|------|
-| 과거 로그 retroactive 처리 불가 | Logs Insights로 별도 집계 |
-| 한 Log Group당 metric filter 100개 한도 | EMF 직접 발행 |
-| 카디널리티 폭증 위험 (Dimension에 user_id 등) | EMF에서 메타데이터 필드로 |
-| 평가 latency 분 단위 | Subscription Filter + Lambda → PutMetricData |
-
-## EMF의 깊이: 운영자가 알아야 할 사실
+## 2. EMF 더 깊이
 
 어제 본 EMF는 메트릭 + 로그 통합의 표준. 오늘은 그 깊이.
 
+1. **`Dimensions` 배열의 각 원소가 별도 dimension 조합**. 위 예는 `(Service)` / `(Service, Operation)` / `(Service, Operation, Env)` — 세 개의 별도 메트릭 발행. 한 EMF JSON에서 여러 dimension 집합을 동시에 만들 수 있어 카디널리티 trade-off 조절 용이.
+2. **EMF JSON의 모든 필드가 로그에 저장**되지만, `CloudWatchMetrics`에 선언된 것만 메트릭이 됨. 나머지는 로그 검색에만 사용.
+3. **카디널리티 높은 필드(RequestId, UserId, TraceId)는 로그 필드로만, dimension에 안 넣음**. 메트릭 카디널리티 폭증 방지.
+4. **메트릭당 `StorageResolution=1`로 1초 해상도 가능**.
+
+<!-- more -->
 ### EMF JSON 스펙 상세
 
 ```json
@@ -125,11 +146,6 @@ Metric Filter는 **stream processing의 stateless transformation** 패턴. Apach
 ```
 
 핵심 4가지:
-
-1. **`Dimensions` 배열의 각 원소가 별도 dimension 조합**. 위 예는 `(Service)` / `(Service, Operation)` / `(Service, Operation, Env)` — 세 개의 별도 메트릭 발행. 한 EMF JSON에서 여러 dimension 집합을 동시에 만들 수 있어 카디널리티 trade-off 조절 용이.
-2. **EMF JSON의 모든 필드가 로그에 저장**되지만, `CloudWatchMetrics`에 선언된 것만 메트릭이 됨. 나머지는 로그 검색에만 사용.
-3. **카디널리티 높은 필드(RequestId, UserId, TraceId)는 로그 필드로만, dimension에 안 넣음**. 메트릭 카디널리티 폭증 방지.
-4. **메트릭당 `StorageResolution=1`로 1초 해상도 가능**.
 
 ### EMF의 PowerTools 라이브러리
 
@@ -187,11 +203,36 @@ EMF는 OpenTelemetry(OTel)의 metrics + logs + traces 통합 모델과 같은 �
 | 로그 ingestion 비용 발생 | 메트릭 비용은 아끼지만 로그 비용은 늘어남 |
 | Log Group이 있어야 함 | 로그 비활성화된 환경에선 사용 불가 |
 | 메트릭 정확도가 로그 정확도에 의존 | 로그가 누락되면 메트릭도 누락 |
+<!-- /more -->
 
-## Anomaly Detection: ML 기반 동적 베이스라인
+## 3. 메트릭 이상 탐지
 
 고정 임계값(예: CPU > 80%) 알람의 단점: 시간대·요일별로 정상 패턴이 다른 워크로드에서 false positive 폭증. **Anomaly Detection**은 최근 2주의 패턴을 ML로 학습해 동적 베이스라인 생성.
 
+| 시나리오 | Anomaly Detection 효과 | 적합도 |
+|----------|------------------------|--------|
+| 매일 같은 시간 트래픽 피크 | 평소 피크는 알람 안 울리고 비정상 시점만 | ★★★★★ |
+| 주말 트래픽 패턴이 다른 서비스 | 요일별 학습으로 정확한 베이스라인 | ★★★★★ |
+| 점진적 증가 추세(트래픽 성장) | trend 학습으로 절대값 임계값 대체 | ★★★★ |
+| 갑작스러운 트래픽 변화가 잦음 | false positive 가능, 표준편차 배수 증가 | ★★ |
+| 첫 출시 직후 (학습 데이터 부족) | 부적합 (최소 2일~2주 데이터 필요) | ★ |
+| 24/7 균일 워크로드 | 고정 임계값으로 충분 | ★ |
+
+> ⚠️ **함정**: Anomaly Detection은 **최소 2주치 데이터로 학습**. 신규 메트릭에 바로 적용하면 학습 부족으로 거의 모든 데이터 포인트가 anomaly. 시험에서 "신규 서비스에 즉시 anomaly detection 적용 → 잘못된 알람" 시나리오의 답은 "최소 2일~2주 데이터 누적 후 활성화". 학습 중에도 알람은 평가되지만 정확도가 낮다.
+
+```demo
+w2d4-2-soa-c02
+```
+
+```check
+q: 시간대마다 트래픽이 크게 다른 서비스의 알람에 좋은 것은?
+- 고정 임계값 하나
++ Anomaly Detection
+- Metric Stream
+why: 패턴을 학습해 기준이 함께 움직입니다.
+```
+
+<!-- more -->
 ### 작동 원리
 
 ```
@@ -216,15 +257,6 @@ STL(Seasonal-Trend Decomposition using LOESS)은 시계열을 trend(장기 추�
 
 ### 운영자 적용 시나리오
 
-| 시나리오 | Anomaly Detection 효과 | 적합도 |
-|----------|------------------------|--------|
-| 매일 같은 시간 트래픽 피크 | 평소 피크는 알람 안 울리고 비정상 시점만 | ★★★★★ |
-| 주말 트래픽 패턴이 다른 서비스 | 요일별 학습으로 정확한 베이스라인 | ★★★★★ |
-| 점진적 증가 추세(트래픽 성장) | trend 학습으로 절대값 임계값 대체 | ★★★★ |
-| 갑작스러운 트래픽 변화가 잦음 | false positive 가능, 표준편차 배수 증가 | ★★ |
-| 첫 출시 직후 (학습 데이터 부족) | 부적합 (최소 2일~2주 데이터 필요) | ★ |
-| 24/7 균일 워크로드 | 고정 임계값으로 충분 | ★ |
-
 가상의 사례로, 한 e-commerce 회사가 매일 점심 12시·저녁 7시 트래픽 피크 + 주말 평일 다른 패턴. 고정 임계값으로 알람 만들 때 매일 false positive 30건이 새벽 호출로 이어졌다. Anomaly Detection 도입 후 false positive 90% 감소. 운영자 야간 호출 대폭 감소.
 
 ### Math Expression과 Anomaly Detection 결합
@@ -243,13 +275,13 @@ e1 > 5%  AND  e1 > e2.upper   # 5% 초과 + 평소보다도 비정상
 ```
 
 이렇게 "절대값 + 상대값" 두 조건을 AND로 묶으면 트래픽 적은 시간대(평소 0%) false positive를 막을 수 있다.
+<!-- /more -->
 
-> ⚠️ **함정**: Anomaly Detection은 **최소 2주치 데이터로 학습**. 신규 메트릭에 바로 적용하면 학습 부족으로 거의 모든 데이터 포인트가 anomaly. 시험에서 "신규 서비스에 즉시 anomaly detection 적용 → 잘못된 알람" 시나리오의 답은 "최소 2일~2주 데이터 누적 후 활성화". 학습 중에도 알람은 평가되지만 정확도가 낮다.
-
-## Logs Anomaly Detection (2023 출시)
+## 4. 로그 이상 탐지
 
 메트릭의 Anomaly Detection과 비슷하게 **로그 패턴 자체**의 이상을 ML로 탐지. 처음 보는 패턴, 빈도가 갑자기 변한 패턴을 자동 알림.
 
+<!-- more -->
 ```
 [정상 학습된 패턴]
 "INFO Started processing order=*"
@@ -265,11 +297,13 @@ e1 > 5%  AND  e1 > e2.upper   # 5% 초과 + 평소보다도 비정상
 운영자가 수동 Metric Filter 안 만들어도 ML이 자동 처리. 메트릭 Anomaly와 마찬가지로 학습에 며칠~수 주가 필요. 활성화 후 안정적 베이스라인이 잡힐 때까지 false positive가 있을 수 있다.
 
 Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알고리즘 계열로 추정)으로 비슷한 로그를 하나의 패턴으로 묶은 후, 그 패턴의 빈도·timing의 이상을 STL/ARIMA로 탐지하는 2단 ML 파이프라인. 운영자가 직접 정규식·Metric Filter를 안 짜도 ML이 자동으로 "이 로그와 이 로그는 같은 종류"라고 묶어준다.
+<!-- /more -->
 
-## Cross-Account Metric/Log View
+## 5. 교차 계정 보기
 
 여러 계정의 메트릭과 로그를 한 콘솔에서 보려면 **CloudWatch Observability Access Manager** (2022 출시).
 
+<!-- more -->
 ```
 [Monitoring Account] ← 운영팀이 보는 계정
    │ Sink 활성화
@@ -280,8 +314,9 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
 ```
 
 운영자 패턴: 별도 모니터링 계정을 만들고 모든 워크로드 계정의 sink를 연결. 운영자는 한 콘솔에서 전 계정 메트릭/로그/X-Ray trace 통합 조회. Organization 전체 자동 enrollment 옵션으로 새 계정도 자동 연결된다.
+<!-- /more -->
 
-## 세 도구 비교: 언제 무엇을 쓸까
+## 6. 무엇을 언제 쓸까
 
 | 도구 | 사용 시점 | 비용 | 학습 필요 |
 |------|-----------|------|-----------|
@@ -293,6 +328,11 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
 
 운영자의 의사결정 트리:
 
+```demo
+w2d4-3-soa-c02
+```
+
+<!-- more -->
 ```
 "이 정보를 어떻게 발행할까?"
    ├─ 새 코드 작성 가능? ──── YES ──→ EMF (메트릭+로그+trace 통합)
@@ -309,6 +349,7 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
    ├─ 두 메트릭 비율? ────── YES ──→ Math Expression + threshold
    └─ 여러 조건 AND/OR? ──── YES ──→ Composite Alarm
 ```
+<!-- /more -->
 
 ## 정리
 
@@ -318,6 +359,7 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
 - **EMF**: 한 줄 로그에 메트릭 임베드 (API 비용 zero, 메트릭+로그+trace 통합, 가장 비용 효율적)
 - **Anomaly Detection**: ML 기반 동적 임계값 (false positive 감소, 단 학습 데이터 누적 후)
 
+<!-- more -->
 운영자는 신규 워크로드 시작 시 다음 순서로 관찰성을 구성한다.
 
 1. EMF로 애플리케이션 메트릭·로그 통합 발행 (PowerTools 사용)
@@ -329,8 +371,7 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
 7. Cross-Account는 Observability Access Manager로 통합
 
 내일은 Week 2 복습 + 시나리오 10문제.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

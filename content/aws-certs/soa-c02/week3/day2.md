@@ -1,21 +1,31 @@
+<!-- layout: steps -->
 # Day 2 - CloudWatch Dashboards: 크로스 계정 집계, 변수, 그리고 관측 가능성의 설계 철학
 
+오늘은 대시보드를 본다. 위젯, 코드 관리, 여러 계정 보기, 공유와 비용까지다.
+
+## 1. 관측 가능성
+
+관측 가능성(Observability)은 제어 이론에서 온 개념이다. Kalman(1960)이 "시스템 외부 출력만으로 내부 상태를 완전히 추정할 수 있는가"를 가리키는 제어 이론 용어로 처음 사용했다. 현대 운영 공학에서는 Logs, Metrics, Traces 세 가지 신호로 시스템 내부 상태를 추정하는 능력이다.
+
+<!-- more -->
 운영팀 회의실 벽면에 TV 한 대가 걸려 있다. 화면에는 CloudWatch 대시보드가 자동으로 돌아간다. 누군가 "저 화면 보면 서비스 상태를 한눈에 알 수 있어야 하는 거 아닌가요?" 라고 물었을 때, 솔직한 운영자라면 이렇게 대답할 것이다. "이론상 그래야 하는데, 실제로는 저 화면에서 뭔가 이상한 걸 발견해도 어디부터 봐야 할지 모르겠어요." 대시보드가 있다는 것과 대시보드가 의미 있다는 것은 다른 문제다.
 
 오늘은 CloudWatch Dashboard의 위젯 구조, JSON 본문, 크로스 계정/리전 Observability 설정, 그리고 Variables(동적 대시보드)를 다룬다. 동시에 Google SRE가 정리한 **Golden Signals**와 계층적인 **관측 가능성 구조**를 기반으로, 실제로 "저 화면을 보면 무엇인지 알 수 있는" 대시보드를 어떻게 설계하는지까지 이야기한다.
 
-## 관측 가능성(Observability)의 세 기둥과 CloudWatch의 위치
-
-관측 가능성(Observability)은 제어 이론에서 온 개념이다. Kalman(1960)이 "시스템 외부 출력만으로 내부 상태를 완전히 추정할 수 있는가"를 가리키는 제어 이론 용어로 처음 사용했다. 현대 운영 공학에서는 Logs, Metrics, Traces 세 가지 신호로 시스템 내부 상태를 추정하는 능력이다.
-
 CloudWatch는 이 세 기둥을 모두 다룬다. CloudWatch Metrics(계량 가능한 숫자), CloudWatch Logs(구조화/비구조화 텍스트), X-Ray Traces(요청 경로)가 대시보드 위젯으로 통합된다. 대시보드는 이 세 신호를 하나의 화면에서 상호 참조할 수 있는 "관측의 진입점"이다.
 
 > 💡 **관련 이론**: Cindy Sridharan의 책 *Distributed Systems Observability* (O'Reilly, 2018)는 현대 관측 가능성을 "알 수 없는 알 수 없는 것(unknown unknowns)"을 탐색하는 능력으로 정의한다. 전통적 모니터링이 알려진 장애 패턴을 임계값으로 감지하는 것이라면, 관측 가능성은 처음 보는 장애 유형을 단서를 통해 추적하는 것이다. CloudWatch 대시보드는 이 탐색의 시각적 출발점이어야 한다.
+<!-- /more -->
 
-## 위젯 타입: 언제 무엇을 쓰나
+## 2. 위젯 고르기
 
 대시보드는 24열 그리드 위에 위젯을 배치한다. 위젯 타입마다 적합한 사용 시나리오가 다르다.
 
+```demo
+w3d2-1-soa-c02
+```
+
+<!-- more -->
 | 위젯 | 최적 용도 | 안티패턴 |
 |------|-----------|----------|
 | **Line** | 시계열 추세, 비교 | 순간 값 표시에 쓰면 가독성 낮음 |
@@ -30,11 +40,13 @@ CloudWatch는 이 세 기둥을 모두 다룬다. CloudWatch Metrics(계량 가�
 | **Custom (iframe)** | Grafana 패널, 외부 시각화 | CORS, 보안 정책 제약 주의 |
 
 Edward Tufte의 *The Visual Display of Quantitative Information* (1983)은 데이터 시각화의 고전이다. Tufte의 "데이터-잉크 비율(data-ink ratio)" 원칙: 잉크의 최대 비율이 실제 데이터를 나타내야 한다. 불필요한 격자선, 과도한 3D 효과, 장식은 데이터 전달을 방해한다. CloudWatch 대시보드 설계에도 동일하게 적용된다. 위젯마다 제목, 단위, Y축 범위를 명확히 표시하는 것이 기본.
+<!-- /more -->
 
-## 대시보드 JSON 구조와 IaC 관리
+## 3. JSON과 IaC
 
 대시보드는 JSON 본문으로 완전히 표현된다. 이 JSON을 CloudFormation `AWS::CloudWatch::Dashboard` 리소스로 관리하면 대시보드도 코드로 버전 관리된다.
 
+<!-- more -->
 ```json
 {
   "widgets": [
@@ -83,11 +95,25 @@ Edward Tufte의 *The Visual Display of Quantitative Information* (1983)은 데�
 ```
 
 이중 Y축(에러율 % + 요청 수 절대값)은 서로 다른 스케일의 메트릭을 한 그래프에서 상관 관계로 볼 때 유용하다. 트래픽이 증가할 때 에러율도 같이 오르는지, 아니면 에러율은 고정인데 에러 수만 증가하는지를 구분할 수 있다.
+<!-- /more -->
 
-## 크로스 계정/크로스 리전 Observability: 내부 구조
+## 4. 여러 계정 보기
 
 멀티 계정 환경에서 계정마다 CloudWatch 콘솔에 들어가는 것은 운영 비효율이다. AWS는 2022년 **CloudWatch Cross-Account Observability (OAM)**를 GA했다. OAM은 **Observability Access Manager**의 약자다.
 
+```demo
+w3d2-2-soa-c02
+```
+
+```check
+q: 여러 계정의 메트릭을 한 곳에서 보려면?
+- 계정마다 IAM User 만들기
++ CloudWatch cross-account observability(OAM)
+- VPC Peering
+why: 모니터링 계정과 소스 계정을 링크합니다.
+```
+
+<!-- more -->
 아키텍처는 단순하다. Monitoring Account에 **Sink**를 만들고, Source Account들이 그 Sink를 향해 **Link**를 만든다. Link가 연결되면 Source Account의 Metrics, Logs, Traces가 Monitoring Account의 CloudWatch 콘솔에 투명하게 보인다.
 
 ```bash
@@ -123,8 +149,6 @@ aws oam create-link \
   --sink-identifier "$SINK_ARN"
 ```
 
-![소스 계정들이 각자 Link를 만들어 모니터링 계정의 Sink를 가리키면, 연결된 뒤로는 소스 계정의 메트릭·로그·트레이스가 모니터링 계정의 CloudWatch 콘솔에 읽기 전용으로 보인다](/diagrams/soa-c02-w3-cross-account-obs.svg)
-
 대시보드 위젯에서 다른 계정 메트릭을 참조하려면 `accountId`와 `region`을 명시한다.
 
 ```json
@@ -143,8 +167,9 @@ aws oam create-link \
 OAM의 내부 구현은 IAM 역할 기반 위임이다. Monitoring Account의 CloudWatch 서비스가 Source Account에 미리 생성된 서비스 연결 역할(service-linked role)을 Assume해 데이터를 읽는다. 이 때 실제 데이터 이동(replication)은 없다. 대신 Monitoring Account의 CloudWatch 콘솔이 Source Account의 CloudWatch API를 직접 호출한다. 따라서 Source Account의 데이터는 Source Account에만 저장되고, Monitoring Account는 "읽기 전용 투명 뷰"를 제공한다. 이 차이가 Metrics Stream(데이터를 물리적으로 복사)과 OAM(읽기 위임)의 근본 차이다.
 
 가상의 사례로, 한국의 한 대형 커머스 플랫폼은 30개 이상의 AWS 계정을 운영한다. 운영팀이 각 계정에 별도로 로그인해 모니터링하다가 2021년에 통합 Monitoring Account로 마이그레이션했다. OAM 도입 후 장애 탐지 시간(MTTD)이 평균 8분에서 3분으로 줄었다고 사내 발표에서 공유했다. 단일 대시보드에서 전 계정 알람을 볼 수 있게 되면서, 한 계정에서 시작된 장애가 다른 계정으로 전파되는 패턴을 훨씬 빨리 포착하게 됐다.
+<!-- /more -->
 
-## 다른 플랫폼과의 비교
+## 5. 다른 플랫폼
 
 | 항목 | CloudWatch Dashboard | Grafana (OSS) | Datadog |
 |------|---------------------|---------------|---------|
@@ -157,10 +182,11 @@ OAM의 내부 구현은 IAM 역할 기반 위임이다. Monitoring Account의 Cl
 
 GCP Cloud Monitoring은 MQL(Monitoring Query Language)이라는 자체 쿼리 언어를 사용하며 대시보드 구성이 CloudWatch보다 유연하지만 학습 곡선이 높다. Azure Monitor는 Workbooks라는 인터랙티브 리포트 개념을 도입해 대시보드보다 분석에 가깝다. CloudWatch는 AWS 네이티브 통합이 강점이다.
 
-## Golden Signals와 계층적 대시보드 설계
+## 6. Golden Signals
 
 Google SRE Book(2016)의 4장은 **Four Golden Signals**를 제안한다: Latency(지연), Traffic(처리량), Errors(에러율), Saturation(포화도). 이 네 가지만 잘 보이면 서비스 상태의 90%를 파악할 수 있다.
 
+<!-- more -->
 현실적 대시보드 설계는 세 계층 구조가 효과적이다.
 
 **1계층 — Executive Dashboard (비즈니스 KPI)**
@@ -179,11 +205,13 @@ Google SRE Book(2016)의 4장은 **Four Golden Signals**를 제안한다: Latenc
 - 사고 분석 시 열어보는 대시보드
 
 대부분의 운영팀은 2계층 대시보드를 TV에 띄운다. 1계층은 경영진 보고용, 3계층은 장애 대응 시 개별 열람용이다.
+<!-- /more -->
 
-## Dashboard Variables: 하나의 대시보드, 여러 환경
+## 7. 대시보드 변수
 
 Variables는 대시보드를 동적으로 만드는 기능이다. 드롭다운으로 환경(dev/stage/prod)이나 인스턴스를 선택하면 모든 위젯이 동시에 바뀐다.
 
+<!-- more -->
 ```json
 {
   "variables": [
@@ -229,17 +257,29 @@ Variables는 대시보드를 동적으로 만드는 기능이다. 드롭다운�
 `${InstanceId}`처럼 변수를 메트릭 Dimension 값에 삽입한다. SEARCH 표현식으로 Variables를 자동 채우면 새 인스턴스가 생겨도 대시보드 수정 없이 드롭다운에 자동 추가된다.
 
 Variables의 `search` 타입은 CloudWatch SEARCH 함수를 활용해 현재 계정/리전의 메트릭 Dimension 값을 동적으로 채운다. Pattern 타입을 쓰면 메트릭 이름 자체를 변수로 만들 수도 있다. 예를 들어 `{AWS/EC2,InstanceId}` 네임스페이스에서 `MetricName`을 패턴으로 잡으면 CPUUtilization/NetworkIn/DiskReadOps 등을 드롭다운으로 선택할 수 있는 "만능 EC2 대시보드"가 만들어진다. 단, SEARCH 기반 Variables는 결과를 동적으로 가져오므로 대시보드 로드 시간이 약간 늘 수 있다.
+<!-- /more -->
 
-## Amazon Managed Service for Prometheus와 Amazon Managed Grafana
+## 8. AMP와 Managed Grafana
 
 컨테이너를 운영하는 팀은 이미 Prometheus exporter와 Grafana 대시보드를 갖추고 있는 경우가 많다. 운영 관점의 질문은 "CloudWatch냐 Prometheus냐"가 아니라 "Prometheus 서버와 Grafana 서버를 누가 운영할 것인가"다. AWS는 둘 다 관리형으로 제공하며, 두 서비스는 문제의 서로 다른 절반을 맡는다. 하나는 메트릭을 **저장하고 조회**하고, 다른 하나는 **시각화**한다.
 
+- **Remote write**: 이미 운영 중인 Prometheus 서버나 OpenTelemetry collector가 워크스페이스 엔드포인트로 샘플을 보낸다. collector 운영은 계속 직접 한다.
+- **AWS 관리형 수집기(scraper)**: 에이전트 없는 scraper가 EKS 클러스터에서 메트릭을 가져오므로 클러스터에 설치하거나 패치할 것이 없다. 클러스터에 프라이빗 엔드포인트 액세스가 켜져 있어야 하고, scraper는 같은 리전에 있어야 하며, 최소 수집 간격은 30초다.
+
+> ⚠️ **함정**: AMP는 대시보드가 아니다. 저장하고 PromQL 질의에 응답할 뿐이므로, "AMP를 켰는데 그래프가 안 보인다"는 팀은 워크스페이스를 바라보는 Grafana(관리형 또는 자체 호스팅)가 아직 필요하다. 반대로 AMG는 애플리케이션 메트릭을 자체 저장하지 않으므로, 데이터 소스를 지우면 패널은 비게 된다.
+
+```check
+q: Amazon Managed Prometheus가 하는 일은?
++ 저장하고 PromQL 질의에 응답
+- 대시보드 화면 제공
+- 로그 수집
+why: 화면은 Grafana 같은 도구가 담당합니다.
+```
+
+<!-- more -->
 **Amazon Managed Service for Prometheus(AMP)** 는 서버리스 Prometheus 호환 메트릭 서비스다. PromQL로 조회하고, 데이터는 3개 가용 영역에 복제되며, 크기를 산정할 서버나 스토리지 볼륨이 없다. 메트릭 보존 기간은 기본 150일이고 최대 1,095일까지 늘릴 수 있다. Amazon EKS뿐 아니라 자체 관리형 Kubernetes에도 쓸 수 있다.
 
 워크스페이스에 메트릭을 넣는 방법은 두 가지다.
-
-- **Remote write**: 이미 운영 중인 Prometheus 서버나 OpenTelemetry collector가 워크스페이스 엔드포인트로 샘플을 보낸다. collector 운영은 계속 직접 한다.
-- **AWS 관리형 수집기(scraper)**: 에이전트 없는 scraper가 EKS 클러스터에서 메트릭을 가져오므로 클러스터에 설치하거나 패치할 것이 없다. 클러스터에 프라이빗 엔드포인트 액세스가 켜져 있어야 하고, scraper는 같은 리전에 있어야 하며, 최소 수집 간격은 30초다.
 
 ```bash
 # 1. 워크스페이스 생성
@@ -260,16 +300,17 @@ aws amp create-scraper \
 | 기존 PromQL 쿼리와 exporter 유지, Prometheus 서버는 운영하지 않음 | Amazon Managed Service for Prometheus |
 | 여러 데이터 소스를 한 화면에, 회사 SSO로 접근 | Amazon Managed Grafana |
 | 위 두 가지 모두 | 저장은 AMP, 화면은 AMG |
+<!-- /more -->
 
-> ⚠️ **함정**: AMP는 대시보드가 아니다. 저장하고 PromQL 질의에 응답할 뿐이므로, "AMP를 켰는데 그래프가 안 보인다"는 팀은 워크스페이스를 바라보는 Grafana(관리형 또는 자체 호스팅)가 아직 필요하다. 반대로 AMG는 애플리케이션 메트릭을 자체 저장하지 않으므로, 데이터 소스를 지우면 패널은 비게 된다.
-
-## Automatic Dashboards와 Container Insights
+## 9. 자동 대시보드
 
 서비스를 활성화하면 AWS가 자동으로 기본 대시보드를 만들어준다. EC2, Lambda, RDS, DynamoDB, API Gateway 등 주요 서비스가 대상이다. 이 자동 대시보드는 수정할 수 없지만 "시작점"으로 유용하다. 자동 대시보드에 없는 메트릭, 없는 연관성을 커스텀 대시보드에서 추가한다.
 
+<!-- more -->
 Container Insights는 ECS/EKS 환경의 자동 대시보드다. 클러스터, 서비스, Task, Pod 단위의 CPU/메모리/네트워크를 자동으로 수집하고 사전 구성된 대시보드에 보여준다. EKS에서는 CloudWatch 에이전트를 노드에 배포한다(보통 CloudWatch Observability add-on 사용). ECS에서는 클러스터 또는 계정 설정으로 Container Insights를 켜며, EC2 인스턴스 수준 메트릭까지 필요할 때만 에이전트 daemon을 추가한다. 두 설치 방법은 Day 3에서 다룬다.
+<!-- /more -->
 
-## 대시보드 공유와 보안
+## 10. 공유와 비용
 
 - **IAM 사용자 공유**: 계정 내 IAM 사용자에게 대시보드 읽기 권한 부여
 - **SSO/Identity Center 공유**: 조직 내 페더레이션 사용자
@@ -277,7 +318,7 @@ Container Insights는 ECS/EKS 환경의 자동 대시보드다. 클러스터, �
 
 > ⚠️ **함정**: Public Sharing은 편리하지만 위험하다. 대시보드에 표시되는 EC2 인스턴스 ID, 트래픽 패턴, 에러 메시지, IP 주소 등이 외부에 노출된다. 인스턴스 ID 하나로도 공격자가 "어떤 인스턴스가 외부에 노출됐는지", "피크 트래픽이 언제인지" 같은 정보를 얻을 수 있다. Public Sharing은 "데모용" 또는 "완전히 비민감한 데이터만 있는 경우"에 한정해야 한다.
 
-## 비용 구조
+### 비용 구조
 
 - 대시보드 3개까지 무료
 - 4번째 대시보드부터 월 $3/개
@@ -286,13 +327,15 @@ Container Insights는 ECS/EKS 환경의 자동 대시보드다. 클러스터, �
 
 50개 팀이 각각 대시보드를 만들면 월 $141의 대시보드 비용이 발생한다. 무시할 수 있는 금액이지만 "대시보드 거버넌스" 없이 운영하다 보면 수백 개의 중복 대시보드가 생기는 경우가 많다. CloudFormation으로 대시보드를 코드로 관리하면 중복 방지와 비용 추적이 된다.
 
+<!-- more -->
+### 비용 구조
+
 Amazon의 "Two-Pizza Team" 원칙(Jeff Bezos)처럼, 대시보드도 "팀당 하나의 서비스 대시보드 + 하나의 운영 대시보드"가 적정 수준이다. Dashboard fatigue는 Alert fatigue와 같은 현상이다. 너무 많은 대시보드가 있으면 "어느 대시보드를 봐야 하는지 모르는" 상황이 된다. "대시보드는 질문에 답하기 위해 만든다, 그냥 만들지 않는다"는 원칙으로 대시보드 수를 관리한다.
+<!-- /more -->
 
 ## 정리
 
 대시보드는 "관측의 도구"이지 "해결의 도구"가 아니다. 대시보드에서 이상을 발견하면 알람과 자동화가 대응하고, 대시보드는 그 맥락을 추가로 보여주는 역할이다. 운영자가 새벽에 일어나 TV 대시보드를 직접 보며 판단하는 구조는 지속 가능하지 않다. 알람이 "무언가 잘못됐다"를 탐지하고, 대시보드는 "얼마나 잘못됐고 다른 무엇과 연관됐는지"를 보여주는 분업이 올바른 설계다.
-
----
 
 ## 📝 연습 문제
 

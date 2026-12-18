@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 7 종합, 시나리오로 다시 보는 배포·프로비저닝 선택의 감각
 
-Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤다. ECR 이미지를 쓰는 ECS·EKS 컨테이너 배포, 코드와 트래픽만 맡는 CodeDeploy, immutable infrastructure를 강제하는 EC2 Image Builder, 시작 템플릿·ECS·Lambda의 확장, 그리고 가볍게 본 PaaS형·셀프 서비스 프로비저닝이다. 다룬 도구는 달라도 공통 질문은 하나다. **"이 워크로드에 어떤 trade-off가 맞는가"**.
+7주차를 복습한다. 배포 도구의 책임과 되돌리는 속도를 기준으로 다시 묶는다.
 
-이 글에서는 다섯 결정 축을 다시 모으고 12개의 시나리오 문제로 확인한다. 표 암기가 아니라 "왜 이것이 정답이고 저것은 함정인가"를 가르는 감각이 목표다.
-
-## Week 7 결정 축 5개로 다시 정리
+## 1. 다섯 가지 결정 축
 
 | 결정 축 | 질문 | Week 7 도구 매핑 |
 |---------|------|------------------|
@@ -14,9 +13,15 @@ Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤�
 | **인프라 소유?** | 누가 컴퓨트를 만들고 관리하나 | CloudFormation, CodeDeploy, 관리형 서비스 |
 | **변경 단위?** | 이미지, 코드, AMI, 용량 중 무엇인가 | ECR/ECS, CodeDeploy, Image Builder, 확장 정책 |
 
-> 💡 **관련 이론**: 이 결정 축 접근은 Architecture Decision Record(ADR)의 표준 양식과 정확히 같다. Michael Nygard가 2011년 제안한 ADR 템플릿은 Context → Decision → Consequences 구조인데, 각 결정에 대한 trade-off를 명시한다. 시험 시나리오를 ADR처럼 분해하는 습관이 클라우드 아키텍트의 핵심 사고 패턴이다.
+<!-- more -->
+Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤다. ECR 이미지를 쓰는 ECS·EKS 컨테이너 배포, 코드와 트래픽만 맡는 CodeDeploy, immutable infrastructure를 강제하는 EC2 Image Builder, 시작 템플릿·ECS·Lambda의 확장, 그리고 가볍게 본 PaaS형·셀프 서비스 프로비저닝이다. 다룬 도구는 달라도 공통 질문은 하나다. **"이 워크로드에 어떤 trade-off가 맞는가"**.
 
-## 누가 무엇을 책임지는가
+이 글에서는 다섯 결정 축을 다시 모으고 12개의 시나리오 문제로 확인한다. 표 암기가 아니라 "왜 이것이 정답이고 저것은 함정인가"를 가르는 감각이 목표다.
+
+> 💡 **관련 이론**: 이 결정 축 접근은 Architecture Decision Record(ADR)의 표준 양식과 정확히 같다. Michael Nygard가 2011년 제안한 ADR 템플릿은 Context → Decision → Consequences 구조인데, 각 결정에 대한 trade-off를 명시한다. 시험 시나리오를 ADR처럼 분해하는 습관이 클라우드 아키텍트의 핵심 사고 패턴이다.
+<!-- /more -->
+
+## 2. 책임 경계
 
 | 결정 기준 | CloudFormation | CodeDeploy | ECS 배포 컨트롤러 |
 |----------|----------------|------------|---------------------------|
@@ -25,7 +30,15 @@ Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤�
 | **실패 감지** | 스택 이벤트, Rollback Trigger | hook 실패, 알람 | 서킷 브레이커, 배포 알람 |
 | **주 용도** | 인프라 코드 | EC2·온프레미스·Lambda·ECS | 컨테이너 서비스 |
 
-## ECS 배포 전략과 ECR (Day 1)
+```check
+q: 인프라와 리소스 생성을 담당하는 것은?
++ CloudFormation
+- CodeDeploy
+- DLM
+why: CodeDeploy는 코드 배포만 합니다.
+```
+
+## 3. ECS와 ECR
 
 | 전략 | 트래픽 동작 | 롤백 |
 |------|------|------|
@@ -36,7 +49,7 @@ Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤�
 
 운영의 기준점: 이미지를 받고 로그를 쓰는 것은 **태스크 실행 역할**, 애플리케이션 코드가 쓰는 것은 **태스크 역할**이다. **태그 불변성**은 태그가 항상 같은 이미지를 가리키게 한다. NAT 없는 프라이빗 태스크에는 `ecr.api`, `ecr.dkr`, S3 gateway endpoint가 필요하고, EKS에서는 **readiness probe**가 Pod에 트래픽을 보낼 시점을 정한다.
 
-## Elastic Beanstalk 배포 정책 요약
+## 4. Beanstalk
 
 현재 시험 범위에서 Beanstalk의 비중은 작지만 trade-off 용어는 여전히 유용하다.
 
@@ -48,9 +61,7 @@ Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤�
 | **Immutable** | 없음 | 유지(최대 2배) | 빠름(구 인스턴스 유지) |
 | **Blue/Green (URL Swap)** | 없음 | 유지(2배) | URL 재교체(DNS TTL 영향) |
 
-![All at once부터 Blue/Green까지 배포 정책이 인스턴스를 교체하는 방식 비교](/diagrams/soa-c02-w7-deploy-policies.svg)
-
-## CodeDeploy 핵심 정리
+## 5. CodeDeploy
 
 EC2 in-place hook 순서:
 ```
@@ -59,6 +70,11 @@ AfterInstall → ApplicationStart → ValidateService
 ```
 로드 밸런서를 쓰면 `BeforeBlockTraffic → BlockTraffic(auto) → AfterBlockTraffic`이 이 hook들 앞에, `BeforeAllowTraffic → AllowTraffic(auto) → AfterAllowTraffic`이 뒤에 실행된다.
 
+```demo
+w7d5-1-soa-c02
+```
+
+<!-- more -->
 Compute platform별 배포 방식:
 - **EC2/온프레미스**: In-place 또는 Blue/Green
 - **Lambda**: 별칭 트래픽 전환(Canary, Linear, AllAtOnce)
@@ -67,9 +83,13 @@ Compute platform별 배포 방식:
 자동 롤백을 일으키는 조건:
 - **DEPLOYMENT_FAILURE**: 배포 실패·타임아웃
 - **DEPLOYMENT_STOP_ON_ALARM**: CloudWatch Alarm(지표 평가를 거치므로 더 느림)
+<!-- /more -->
 
-## Image Builder + Golden AMI + SSM Parameter 패턴
+## 6. Golden AMI 패턴
 
+이 패턴의 우아함은 **참조의 간접화**다. Launch Template이 AMI ID를 직접 가리키지 않고 SSM Parameter를 거쳐 가리키면, AMI가 바뀔 때마다 Launch Template 새 버전을 만들 필요가 없다. SSM Parameter만 업데이트하면 다음 인스턴스 생성 시 자동으로 새 AMI가 사용된다.
+
+<!-- more -->
 ```
 [Image Builder Pipeline] (매월 cron)
         ↓
@@ -84,10 +104,9 @@ Compute platform별 배포 방식:
 [Auto Scaling Group]
    다음 Instance Refresh 또는 scale-out 시 새 AMI 사용
 ```
+<!-- /more -->
 
-이 패턴의 우아함은 **참조의 간접화**다. Launch Template이 AMI ID를 직접 가리키지 않고 SSM Parameter를 거쳐 가리키면, AMI가 바뀔 때마다 Launch Template 새 버전을 만들 필요가 없다. SSM Parameter만 업데이트하면 다음 인스턴스 생성 시 자동으로 새 AMI가 사용된다.
-
-## Launch Configuration → Launch Template 마이그레이션
+## 7. Launch Template 옮기기
 
 | 항목 | LC (deprecated) | LT (표준) |
 |------|-----------------|-----------|
@@ -98,8 +117,14 @@ Compute platform별 배포 방식:
 | 신규 EC2 기능 | 미지원 (동결) | 지원 |
 | Console 신규 생성 | 2022.12 이후 불가 | 표준 |
 
-## Mixed Instances Policy + Spot 전략
+## 8. Spot 전략
 
+Spot Allocation Strategy 권장 순위:
+1. **capacity-optimized** — 회수 가능성 최소 (대부분의 워크로드)
+2. **price-capacity-optimized** — 비용 + capacity 균형 (2022년 추가)
+3. ~~lowest-price~~ — 회수 위험 높음 (사용 비권장)
+
+<!-- more -->
 ```yaml
 MixedInstancesPolicy:
   LaunchTemplate:
@@ -116,30 +141,26 @@ MixedInstancesPolicy:
     SpotAllocationStrategy: capacity-optimized   # 또는 price-capacity-optimized
 ```
 
-Spot Allocation Strategy 권장 순위:
-1. **capacity-optimized** — 회수 가능성 최소 (대부분의 워크로드)
-2. **price-capacity-optimized** — 비용 + capacity 균형 (2022년 추가)
-3. ~~lowest-price~~ — 회수 위험 높음 (사용 비권장)
-
 Spot 회수 graceful shutdown:
 - EventBridge Rule (`EC2 Spot Instance Interruption Warning`) → Lambda → ALB deregister + SSM Run Command로 graceful shutdown 신호
 - 또는 ASG Lifecycle Hook으로 종료 전 시간 확보
 - IMDS `/latest/meta-data/spot/instance-action`은 EventBridge보다 빠르게(약 10초) 감지
+<!-- /more -->
 
-## EC2를 넘어선 확장 (Day 4)
+## 9. EC2 밖의 확장
 
 | 워크로드 | 무엇이 늘어나는가 | 운영 함정 |
 |------|------|------|
 | ECS 서비스 | 원하는 태스크 수(target tracking, step, scheduled, predictive) | `PENDING` 태스크는 클러스터 용량 부족: capacity provider 확인 |
 | Lambda | 동시성 = 초당 요청 수 x 실행 시간 | 한도에 닿으면 스로틀(429). 예약 동시성은 상한이자 보장, 프로비저닝 동시성은 콜드 스타트 방지 |
 
-## 비중이 줄어든 프로비저닝 도구
+## 10. 비중이 준 도구
 
 OpsWorks Stacks는 2024년에 수명이 끝났고, Systems Manager(Run Command, State Manager, Patch Manager)와 불변 이미지가 대체한다. 셀프 서비스에는 **Service Catalog**가 승인된 CloudFormation 제품을 제공한다.
 
+<!-- more -->
 > **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되었다(배포된 CloudFormation 스택과 리소스는 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, Harmonix on AWS를 안내한다.
-
----
+<!-- /more -->
 
 ## 📝 시나리오 12문제
 

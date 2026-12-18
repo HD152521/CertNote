@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 네트워크 트래픽 관찰: VPC 도구, CloudWatch 네트워크 모니터링, 서비스 로그
 
-VPC를 만들고 인스턴스를 띄우면 트래픽이 흐르기 시작한다. 그런데 "지금 무엇이 흐르고 있는지"를 보려고 하면 갑자기 막막해진다. 운영자가 가장 자주 묻는 질문은 셋이다 — ① 누가 누구와 얼마나 통신하고 있나, ② 의심스러운 패킷의 실제 내용은 무엇인가, ③ 이 인스턴스가 저 RDS에 정말로 닿을 수 있나. AWS는 이 세 질문에 각각 다른 도구를 준다. Flow Logs, Traffic Mirroring, Reachability Analyzer. 이름만 보면 비슷해 보이지만 본질이 완전히 다르다.
+오늘은 네트워크를 들여다보는 도구를 본다. Flow Logs, Mirroring, Reachability Analyzer, IPAM이다.
 
-이 글에선 세 도구가 왜 따로 만들어졌는지, 각자 어떤 데이터 추상화 레벨에서 작동하는지, 그리고 운영자가 "어느 도구를 먼저 켜야 하는지" 결정하는 기준을 따라간다. 시험 관점에선 Flow Logs의 미기록 트래픽(169.254.x.x 함정)이 가장 출제이지만, 실무에선 세 도구를 언제 같이 쓰는지가 더 중요하다.
-
-## 메타데이터 vs 패킷 vs 시뮬레이션 — 세 가지 추상화
+## 1. 세 가지 추상화
 
 세 도구를 한 줄로 정리하면 다음과 같다.
 
@@ -14,16 +13,45 @@ VPC를 만들고 인스턴스를 띄우면 트래픽이 흐르기 시작한다. 
 | Traffic Mirroring | 실제 패킷 (payload 포함) | 비쌈 (트래픽 복제) | 무엇이 흐르는가 |
 | Reachability Analyzer | 시뮬레이션 (정책·라우팅 평가) | 분석당 과금 | 닿을 수 있는가 |
 
-![Flow Logs, Traffic Mirroring, Reachability Analyzer가 보는 데이터, 답하는 질문, 깊이, 비용 비교](/diagrams/soa-c02-w8-flowlogs-vs-mirror.svg)
+```demo
+w8d2-1-soa-c02
+```
+
+```check
+q: 트래픽을 보내지 않고 연결 불가 원인을 찾으려면?
++ Reachability Analyzer
+- Flow Logs
+- Traffic Mirroring
+why: 설정을 분석해 막히는 지점을 알려 줍니다.
+```
+
+<!-- more -->
+VPC를 만들고 인스턴스를 띄우면 트래픽이 흐르기 시작한다. 그런데 "지금 무엇이 흐르고 있는지"를 보려고 하면 갑자기 막막해진다. 운영자가 가장 자주 묻는 질문은 셋이다 — ① 누가 누구와 얼마나 통신하고 있나, ② 의심스러운 패킷의 실제 내용은 무엇인가, ③ 이 인스턴스가 저 RDS에 정말로 닿을 수 있나. AWS는 이 세 질문에 각각 다른 도구를 준다. Flow Logs, Traffic Mirroring, Reachability Analyzer. 이름만 보면 비슷해 보이지만 본질이 완전히 다르다.
+
+이 글에선 세 도구가 왜 따로 만들어졌는지, 각자 어떤 데이터 추상화 레벨에서 작동하는지, 그리고 운영자가 "어느 도구를 먼저 켜야 하는지" 결정하는 기준을 따라간다. 시험 관점에선 Flow Logs의 미기록 트래픽(169.254.x.x 함정)이 가장 출제이지만, 실무에선 세 도구를 언제 같이 쓰는지가 더 중요하다.
 
 이 세 가지가 OSI 모델의 다른 레이어를 본다. Flow Logs는 L3/L4까지(IP, 포트, 프로토콜), Traffic Mirroring은 L7까지 다 본다(HTTP 헤더, 본문), Reachability Analyzer는 패킷 자체를 보지 않고 **정책 그래프**를 본다(SG, NACL, Route Table, IGW의 연결 관계). 도구를 고를 땐 "어느 추상화 레벨의 답이 필요한가"를 먼저 물어야 한다.
 
 > 💡 **관련 이론**: 네트워크 관측의 세 추상화는 1990년대 NetFlow(Cisco, 1996)와 sFlow(InMon, 2001)의 등장에서 시작됐다. NetFlow는 flow-level 메타데이터(AWS Flow Logs의 직계 조상)를, sFlow는 패킷 샘플링을 표준화했다. 그 후 IETF가 IPFIX(RFC 7011, 2008)로 NetFlow를 정식 표준화했고, AWS Flow Logs는 IPFIX와 매우 유사한 필드 구조를 갖는다. Traffic Mirroring은 Cisco SPAN/RSPAN(원격 스위치 포트 미러링)과 같은 모델이고, Reachability Analyzer는 학술계의 "Network Verification"(NetKAT, Batfish 등) 흐름의 AWS 구현이다.
+<!-- /more -->
 
-## Flow Logs — 5-tuple 시대의 표준
+## 2. Flow Logs
 
 Flow Logs는 ENI를 통과하는 모든 트래픽 흐름의 **요약**을 기록한다. 한 줄의 형식은 다음과 같다.
 
+- AWS DNS resolver (`169.254.169.253`) — VPC가 제공하는 DNS 트래픽
+- Instance Metadata Service (`169.254.169.254`) — IMDS v1/v2
+- Time Sync Service (`169.254.169.123`) — NTP
+- Windows 라이선스 활성화 (`169.254.169.250`, `.251`)
+- Default VPC router로 가는 DHCP
+
+> ⚠️ **함정**: 169.254.x.x 트래픽이 안 보인다는 사실은 시험 범위에 드는 내용이지만, **TCP RST와 SYN-only 패킷도 보이지 않는 경우가 있다**. 정확히는 ENI에서 hypervisor가 즉시 거부한 패킷(예: 매칭되는 listening socket이 없어서 OS가 RST를 보내기 전에 hypervisor가 차단한 경우)은 일부 누락된다. 이건 시험 범위는 아니지만 실무에서 디버깅 시 알아두면 시간 절약된다.
+
+```demo
+w8d2-2-soa-c02
+```
+
+<!-- more -->
 ```
 2 123456789012 eni-abc 10.0.1.5 8.8.8.8 51234 53 17 1 76 1748000000 1748000060 ACCEPT OK
 ```
@@ -36,15 +64,7 @@ Flow Logs는 ENI를 통과하는 모든 트래픽 흐름의 **요약**을 기록
 
 시험에서 다루는 함정이 "Flow Logs에 안 기록되는 트래픽". 정확히 다섯 종류다.
 
-- AWS DNS resolver (`169.254.169.253`) — VPC가 제공하는 DNS 트래픽
-- Instance Metadata Service (`169.254.169.254`) — IMDS v1/v2
-- Time Sync Service (`169.254.169.123`) — NTP
-- Windows 라이선스 활성화 (`169.254.169.250`, `.251`)
-- Default VPC router로 가는 DHCP
-
 이게 왜 빠져 있나? **AWS 인프라 내부 트래픽**이라 hypervisor가 ENI 큐로 보내지 않고 mapping service에서 직접 처리한다. ENI를 통과하지 않으니 ENI 단위로 캡처하는 Flow Logs도 못 본다. 운영자가 "왜 IMDS 호출이 안 보이지"를 디버깅하다가 한참 헤매는 케이스가 흔한데, 이건 버그가 아니라 설계다.
-
-> ⚠️ **함정**: 169.254.x.x 트래픽이 안 보인다는 사실은 시험 범위에 드는 내용이지만, **TCP RST와 SYN-only 패킷도 보이지 않는 경우가 있다**. 정확히는 ENI에서 hypervisor가 즉시 거부한 패킷(예: 매칭되는 listening socket이 없어서 OS가 RST를 보내기 전에 hypervisor가 차단한 경우)은 일부 누락된다. 이건 시험 범위는 아니지만 실무에서 디버깅 시 알아두면 시간 절약된다.
 
 ### 저장소 — CloudWatch Logs vs S3
 
@@ -88,13 +108,13 @@ GROUP BY instance_id
 ORDER BY gb DESC
 LIMIT 10;
 ```
+<!-- /more -->
 
-![Flow Log 를 VPC, 서브넷, ENI 단위로 만들고 CloudWatch Logs, S3, Data Firehose 로 메타데이터를 보내는 구조](/diagrams/soa-c02-w8-flowlogs-attach.svg)
-
-## Logs Insights 쿼리 패턴 — 운영자가 매일 쓰는 5개
+## 3. 자주 쓰는 쿼리
 
 운영 환경에서 반복적으로 쓰는 쿼리가 있다. 대부분 다음 다섯 패턴 안에 들어간다.
 
+<!-- more -->
 **① 거부 트래픽 Top — 공격 탐지**
 
 ```
@@ -146,14 +166,11 @@ fields srcAddr, pktSrcAddr, dstAddr, dstPort
 ```
 
 2019년 Capital One의 데이터 유출 사고에서 공격자가 잘못 구성된 WAF를 통한 SSRF로 IMDS의 IAM 역할 자격증명을 탈취해 S3 데이터를 외부로 빼냈고, 회사가 이를 안 것은 약 4개월 뒤 외부 제보를 통해서였다. 이런 대량 반출은 평소 대비 비정상적으로 큰 outbound 트래픽으로 Flow Logs에 드러나는 유형이라, Flow Logs + GuardDuty 결합이 표준 권장 사항으로 꼽힌다. Logs Insights + Metric Filter + CloudWatch Alarm으로 "한 ENI에서 outbound bytes가 baseline의 5배 이상" 같은 알람을 깔아두는 게 첫 단계다.
+<!-- /more -->
 
-## Traffic Mirroring — Nitro 칩이 만든 새 가능성
+## 4. Traffic Mirroring
 
 Flow Logs로 부족할 때 — 즉 "패킷 자체를 봐야 할 때" — Traffic Mirroring을 쓴다. ENI를 통과하는 실제 패킷을 다른 ENI나 NLB로 복사한다. 받는 쪽에 Suricata나 Zeek 같은 IDS를 두면 HTTP 헤더부터 TLS handshake까지 깊이 분석할 수 있다.
-
-핵심 제약은 **Nitro 기반 인스턴스만 지원**한다. 왜 그런지가 Day 1에서 이야기한 SDN 아키텍처와 연결된다 — Nitro Card가 패킷을 보고 있어야 복사도 가능하다. Xen hypervisor 시절(2017 이전)의 인스턴스 타입(c4, m4, r4 등 이전 세대)은 hypervisor가 패킷을 보지만 Traffic Mirroring API가 노출돼 있지 않았다. Nitro 이후엔 SDN 칩이 표준 API로 노출돼서 가능해졌다.
-
-### 구성 요소 4개
 
 | 컴포넌트 | 역할 |
 |----------|------|
@@ -161,6 +178,11 @@ Flow Logs로 부족할 때 — 즉 "패킷 자체를 봐야 할 때" — Traffic
 | Mirror Target | 복사본 받는 ENI 또는 NLB |
 | Mirror Filter | 어떤 트래픽을 복사할지 (5-tuple 기반) |
 | Mirror Session | Source + Target + Filter 묶음 |
+
+<!-- more -->
+핵심 제약은 **Nitro 기반 인스턴스만 지원**한다. 왜 그런지가 Day 1에서 이야기한 SDN 아키텍처와 연결된다 — Nitro Card가 패킷을 보고 있어야 복사도 가능하다. Xen hypervisor 시절(2017 이전)의 인스턴스 타입(c4, m4, r4 등 이전 세대)은 hypervisor가 패킷을 보지만 Traffic Mirroring API가 노출돼 있지 않았다. Nitro 이후엔 SDN 칩이 표준 API로 노출돼서 가능해졌다.
+
+### 구성 요소 4개
 
 Mirror Filter가 5-tuple 기반이라는 게 중요한데, Filter Rule도 NACL처럼 **번호 순으로 평가되고 첫 매칭이 적용된다**. 그래서 100, 110, 120 컨벤션을 또 만나게 된다(Day 1에서 본 BASIC 줄 번호 매기기 패턴이 여기서도 등장).
 
@@ -173,11 +195,18 @@ Traffic Mirroring은 **트래픽을 복제해서 보내는 비용**이 따로 �
 운영 권장 패턴: ① Mirror Filter로 의심스러운 프로토콜만(예: TCP/445 SMB) 좁히기, ② 단기간만 활성화 후 비활성화, ③ 분석 인스턴스에 처리 한계가 있으므로 source 트래픽 양 사전 측정.
 
 Traffic Mirroring이 패킷을 복사할 때 **VXLAN 캡슐화**를 한다. 원본 패킷이 그대로 가는 게 아니라 VXLAN 헤더(8 bytes) + UDP 헤더(8 bytes) + IP 헤더(20 bytes) = 36 bytes 오버헤드가 추가된다. 그래서 MTU가 작은 환경에선 미러링된 패킷이 fragmentation을 겪을 수 있다. 분석 인스턴스의 OS가 VXLAN을 decap해야 원본 패킷을 볼 수 있는데, 보통 Suricata/Zeek는 이걸 자동으로 처리하지만, 직접 만든 캡처 도구는 명시적 구성이 필요하다.
+<!-- /more -->
 
-## Reachability Analyzer — 패킷 없이 답을 얻는다
+## 5. Reachability Analyzer
 
 "왜 이 EC2가 RDS에 접근 못 하지"는 운영자가 매일 마주치는 질문이다. 점검 항목이 많다 — SG, NACL, Route Table, IGW/NAT 라우팅, Transit Gateway 라우팅, VPC Peering 활성 여부, DNS resolve, 인스턴스 OS 방화벽. 사람이 일일이 체크하면 30분, 잘못 짚으면 1시간. Reachability Analyzer는 이걸 **정책 그래프 분석으로 30초에 끝낸다**.
 
+| 도구 | 질문 형태 | 사용 시나리오 |
+|------|-----------|---------------|
+| Reachability Analyzer | "A에서 B로 닿나?" | 트러블슈팅 (1:1) |
+| Network Access Analyzer | "외부에서 들어올 수 있는 모든 경로는?" | 보안 감사 (광역) |
+
+<!-- more -->
 원리는 패킷을 실제로 보내지 않는다. AWS 내부적으로 source와 destination 사이의 모든 hop을 그래프로 모델링하고, 각 hop에서 정책이 통과/차단을 결정하는지 평가한다. 결과는 다음 형태로 나온다.
 
 ```
@@ -194,16 +223,12 @@ Reachability Analyzer는 **두 리소스 간(point-to-point)** 분석이다. "�
 
 NAA는 **Access Scope**라는 쿼리를 정의한다 — "Source = IGW, Destination = 모든 EC2 인스턴스, Protocol = TCP/22"같은 형태. 그러면 AWS가 모든 가능한 경로를 스캔해서 매칭되는 경우를 리스트로 돌려준다.
 
-| 도구 | 질문 형태 | 사용 시나리오 |
-|------|-----------|---------------|
-| Reachability Analyzer | "A에서 B로 닿나?" | 트러블슈팅 (1:1) |
-| Network Access Analyzer | "외부에서 들어올 수 있는 모든 경로는?" | 보안 감사 (광역) |
-
 대형 환경에서 NAA를 정기 실행하면 "어제까지 안전했는데 오늘 새 SG 추가로 IGW 노출된 인스턴스"가 자동으로 탐지된다. Config Rule이나 Lambda 정기 실행과 결합하는 게 일반적이다.
 
 Reachability Analyzer의 알고리즘은 학술계의 **Network Verification** 분야에서 발전한 기법이다. 2010년대 초 Stanford의 Header Space Analysis(HSA)와 그 후속 NetKAT(Cornell), Batfish(Princeton/Intentionet)가 같은 문제를 풀었다 — "네트워크 정책을 SMT solver나 BDD로 모델링해서 도달성 결정". AWS는 이 학술 기법을 SDN 컨트롤 플레인에 통합해 상품화했다. 이 분야 논문 한 편을 추천한다면 "A General Approach to Network Configuration Analysis"(Fogel et al., NSDI 2015) — Batfish의 원조 논문이고 Reachability Analyzer가 비슷한 방향이다.
+<!-- /more -->
 
-## CloudWatch 네트워크 모니터링: VPC 하나를 넘어
+## 6. 네트워크 모니터링
 
 Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 사용자가 불편을 겪는지, 데이터센터로 가는 경로에서 패킷이 유실되는지는 알려 주지 않는다. 이 질문은 **CloudWatch 네트워크 모니터링**이 맡는다.
 
@@ -214,13 +239,13 @@ Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 
 | **Network Flow Monitor** | 워크로드 사이, 그리고 S3·DynamoDB 등으로 가는 TCP 흐름: 재전송, 타임아웃, 왕복 시간, 바이트 | 인스턴스에 경량 에이전트 | "느린 원인이 내 애플리케이션인가 AWS 네트워크인가?" |
 | **Performance Monitor** | 가용 영역 간, 리전 간, AWS 서비스로 가는 네트워크 경로의 성능 저하 점수 | 없음 | "내 VPC가 쓰는 경로가 지금 저하 상태인가?" |
 
+<!-- more -->
 모두 CloudWatch에 메트릭을 남기므로 알람을 걸 수 있다. Network Flow Monitor와 Network Synthetic Monitor의 **network health indicator(NHI)** 는 AWS 네트워크 문제와 내 문제를 구분하는 데 도움이 된다. 다만 synthetic probe의 NHI는 Direct Connect와 리전 간 경로에 적용되며 모든 경로에 적용되지는 않는다.
+<!-- /more -->
 
-## 엣지·로드 밸런서·컨테이너 로그
+## 7. 엣지·LB·컨테이너 로그
 
 요청 하나는 응답되기까지 CloudFront, AWS WAF, 로드 밸런서, 컨테이너를 지난다. 계층마다 기록하는 내용이 다르고, 대부분의 로깅은 **켜기 전까지 꺼져 있다**.
-
-![CloudFront, WAF, ALB, 컨테이너 각 계층에서 남는 로그와 저장 대상](/diagrams/soa-c02-w8-edge-to-container-logs.svg)
 
 | 원본 | 기록 내용 | 대상 |
 |------|-----------|------|
@@ -230,6 +255,7 @@ Flow Logs는 VPC 안에서 무슨 일이 있었는지 알려 준다. 특정 ISP 
 | **CloudFront standard log** | 모든 viewer 요청 | CloudWatch Logs, Data Firehose, S3 |
 | **CloudFront real-time log** | 지정한 필드를 샘플링 또는 전량으로 수 초 안에 전달 | Kinesis Data Streams |
 
+<!-- more -->
 ```bash
 # ALB access log 켜기
 aws elbv2 modify-load-balancer-attributes \
@@ -255,11 +281,13 @@ aws elbv2 modify-load-balancer-attributes \
   }
 }
 ```
+<!-- /more -->
 
-## IPAM — 멀티 계정의 IP 거버넌스
+## 8. IPAM
 
 운영 환경이 커지면 **IP 주소 충돌**이 새로운 문제가 된다. 50개 계정에 100개 VPC를 만들다 보면 누군가 `10.5.0.0/16`을 두 군데서 쓰게 되고, 이 두 VPC를 Transit Gateway로 연결할 때 라우팅이 불가능해진다. CIDR 충돌은 한 번 생기면 한쪽 VPC를 재구성해야 풀린다 — 모든 인스턴스의 IP가 바뀌므로 다운타임 + 설정 변경 + 테스트가 따른다.
 
+<!-- more -->
 IPAM(IP Address Manager)이 이 문제를 푼다. 중앙에서 IP Pool을 정의하고("`10.0.0.0/8`을 prod에, `172.16.0.0/12`를 dev에"), 각 계정/리전이 그 pool에서 자동 할당받게 강제한다. AWS Organizations와 통합돼서 SCP로 "IPAM 외부에서 VPC 생성 금지" 같은 거버넌스도 가능하다.
 
 ```
@@ -272,18 +300,19 @@ IPAM Top Pool: 10.0.0.0/8
 ```
 
 IPAM은 **사용량 추적**도 한다 — "현재 pool의 70%가 사용 중, prod region의 다음 VPC는 자동 거부될 예정". 이건 IP 고갈을 사전에 알려준다. Slack의 2020년 NAT 사고처럼, IP 한계 문제는 보통 사고가 터진 후에 알게 되는데 IPAM은 사전 알람을 가능하게 한다.
+<!-- /more -->
 
 ## 정리
 
 VPC 트래픽을 들여다보는 세 도구 — Flow Logs, Traffic Mirroring, Reachability Analyzer — 는 각각 **메타데이터, 패킷, 시뮬레이션**이라는 다른 추상화 레벨에서 작동한다. 운영자가 어떤 질문에 답하려는지 먼저 정하고, 그에 맞는 도구를 골라야 한다. "누가 누구와 통신하나"는 Flow Logs, "무엇이 흐르는가"는 Traffic Mirroring, "닿을 수 있나"는 Reachability Analyzer.
 
+<!-- more -->
 VPC 밖으로 넓히면 CloudWatch 네트워크 모니터링이 인터넷·하이브리드·워크로드 경로를 보고, 엣지·WAF·로드 밸런서·컨테이너 로그가 요청이 어디서 실패했는지 알려 준다.
 
 함정은 두 개다. ① Flow Logs는 169.254.x.x AWS 내부 트래픽을 안 본다 — 이건 ENI를 거치지 않는 hypervisor 직접 처리 때문. ② Traffic Mirroring은 Nitro 인스턴스만 지원한다 — SDN 칩이 패킷을 보고 있어야 복사도 가능하다는 아키텍처 결과.
 
 다음 글에선 VPC가 외부와 통신하는 방법들 — NAT Gateway, VPC Endpoint, PrivateLink — 를 본다. Flow Logs로 NAT GW 비용 폭증을 발견했다면, 다음 단계는 "어떤 트래픽을 NAT 우회시킬지" 결정하는 것이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

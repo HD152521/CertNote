@@ -1,10 +1,20 @@
+<!-- layout: steps -->
 # Day 5 - Week 5 복습: Systems Manager 종합 시나리오
 
+5주차를 복습한다. SSM 도구들을 고르는 기준과 패치 실수를 다시 본다.
+
+## 1. 한 줄 요약
+
+> 💡 **관련 이론**: SSM은 분산 시스템의 "Control Plane vs Data Plane" 분리 아키텍처를 정확히 구현한다. SSM API 계층(명령 등록, 상태 조회)이 Control Plane이고, SSM Agent(실제 명령 실행, heartbeat)가 Data Plane이다. Control Plane 장애(SSM 서비스 이슈)는 이미 진행 중인 Agent 작업에 영향을 주지 않는다. Werner Vogels(AWS CTO)가 re:Invent에서 반복하는 "control plane/data plane separation"의 실제 구현 사례다.
+
+```demo
+w5d5-1-soa-c02
+```
+
+<!-- more -->
 Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었다. Managed Instance의 등록 조건에서 시작해, 명령 자동화(Run Command), 상태 관리(State Manager), 예약 작업(Maintenance Window), 패치 자동화(Patch Manager), 설정 중앙화(Parameter Store), 키 없는 접속(Session Manager), 그리고 복잡한 운영 워크플로(Automation Runbook)까지. 이 모든 도구들은 하나의 목표로 수렴한다: **운영자가 반복적이고 위험한 수동 작업에서 벗어나 중요한 것에 집중할 수 있게 하는 것.**
 
 오늘은 실제 시험에서 나오는 시나리오 형식으로 Week 5 전체를 복습한다. 각 문제는 단순히 "어떤 도구인가"를 묻는 것이 아니라 "왜 이 도구인가"를 논리적으로 추론하는 훈련이다. SOA-C03는 선택지 네 개 모두가 SSM 도구인 경우가 많아, 정확한 역할 구분이 합격을 가른다.
-
-## 핵심 개념 한 줄 요약
 
 1. **Managed Instance 조건 3가지**: SSM Agent 실행 + IAM Role(`AmazonSSMManagedInstanceCore`) + 네트워크 도달
 2. **사설 VPC 필수 3개 Endpoint**: ssm / ssmmessages / ec2messages (모두 Interface, HTTPS 443)
@@ -16,12 +26,9 @@ Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었�
 8. **Parameter Store SecureString = KMS 암호화** — 자동 회전은 Secrets Manager가 담당
 9. **Session Manager = SSH/RDP 키 없이, 포트 22 닫고, IAM 기반, 세션 자동 감사**
 10. **Automation Runbook = 멀티 스텝 워크플로** — Config Auto Remediation, EventBridge 트리거
+<!-- /more -->
 
-![인스턴스가 SSM 관리 대상이 되려면 에이전트, IAM 역할, 네트워크 도달이 모두 필요하다는 조건](/diagrams/soa-c02-w5-ssm-agent-path.svg)
-
-> 💡 **관련 이론**: SSM은 분산 시스템의 "Control Plane vs Data Plane" 분리 아키텍처를 정확히 구현한다. SSM API 계층(명령 등록, 상태 조회)이 Control Plane이고, SSM Agent(실제 명령 실행, heartbeat)가 Data Plane이다. Control Plane 장애(SSM 서비스 이슈)는 이미 진행 중인 Agent 작업에 영향을 주지 않는다. Werner Vogels(AWS CTO)가 re:Invent에서 반복하는 "control plane/data plane separation"의 실제 구현 사례다.
-
-## 비교표: 헷갈리는 개념 정리
+## 2. 헷갈리는 비교
 
 **명령 실행 도구 비교:**
 
@@ -34,6 +41,15 @@ Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었�
 | 즉시 실행 가능 | O | O (start-associations-once) | 수동 트리거 가능 |
 | 주 사용 시나리오 | 긴급 일괄 명령 | 설정 표준화 유지 | 패치/백업/유지보수 |
 
+```check
+q: 설정이 바뀌어도 원래대로 유지해야 합니다.
+- Run Command
++ State Manager
+- Session Manager
+why: State Manager는 주기적으로 다시 적용합니다.
+```
+
+<!-- more -->
 **시크릿 관리 도구 비교:**
 
 | 특성 | Parameter Store Standard | Parameter Store Advanced | Secrets Manager |
@@ -70,8 +86,9 @@ Session Manager의 IAM 기반 접근 제어는 단순히 "누가 접속할 수 �
 | 멀티 OS | 각 OS별 별도 기본 Baseline | OS별 별도 생성 필요 |
 
 Patch Manager의 "Approval Rules → Maintenance Window → Compliance" 파이프라인은 ISO 27001 A.12.6.1(기술적 취약점 관리) 요건을 자동으로 충족하는 구조다. ISO 27001 인증 감사에서 "취약점 패치 프로세스 자동화 증빙"으로 Patch Compliance 보고서를 직접 제출할 수 있다. CIS Controls v8의 Control 7(취약점 관리)도 같은 맥락이다. AWS Audit Manager의 ISO 27001 및 NIST 800-53 프레임워크가 Patch Manager 데이터를 자동으로 증빙으로 수집한다.
+<!-- /more -->
 
-## 패치 관련 실수 사례 모음
+## 3. 패치 실수 사례
 
 운영 현장에서 반복되는 실수들을 알아두면 시험 함정 문제를 쉽게 피한다.
 

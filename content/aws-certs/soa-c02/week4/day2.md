@@ -1,12 +1,22 @@
+<!-- layout: steps -->
 # Day 2 - CloudTrail Lake 심화: SQL 감사 분석, Insights 이상 탐지, 크로스 계정 쿼리
 
+오늘은 CloudTrail Lake와 Insights를 본다. 저장소, SQL 조사, 이상 탐지, 도구 선택이다.
+
+## 1. Lake와 Trail
+
+기존 Trail(S3 저장)은 "저장과 분석을 분리"하는 구조다. 이벤트가 S3에 JSON.gz로 쌓이면, Athena가 그것을 읽어 쿼리한다. 이 분리가 유연성을 주지만, Athena 테이블·파티션 관리라는 운영 부담이 생긴다.
+
+> ⚠️ **함정**: Lake와 Trail은 독립 청구된다. 같은 이벤트를 Trail(S3)에도 저장하고 Lake에도 수집하면 이중 비용이다. 보안 감사가 주목적이면 Lake, 장기 아카이브 + SIEM 연동이 목적이면 Trail+S3, 둘 다 필요하면 비용을 인지하고 운영한다. Organization Trail로 중앙화하면 Trail 자체 비용은 낮아지지만 Lake Ingest 비용은 별도다.
+
+```demo
+w4d2-1-soa-c02
+```
+
+<!-- more -->
 CloudTrail의 S3 + Athena 패턴은 강력하지만 마찰이 있다. Athena 테이블을 만들고, 파티션을 설정하고, 쿼리를 작성하고, 결과를 해석하는 과정이 감사가 급할 때 시간을 잡아먹는다. CloudTrail Lake는 이 마찰을 제거한다. 이벤트 데이터를 전용 레이크에 직접 저장하고, 콘솔에서 SQL을 바로 실행한다. 오늘은 SOA 운영자 시각에서 CloudTrail Lake의 Event Data Store 설계, SQL 쿼리 패턴, Insights의 ML 기반 이상 탐지 원리, 그리고 Organization 규모의 크로스 계정 활용까지 실무 중심으로 깊이 다룬다.
 
 > **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
-
-## CloudTrail Lake 설계 철학: 저장과 분석의 통합
-
-기존 Trail(S3 저장)은 "저장과 분석을 분리"하는 구조다. 이벤트가 S3에 JSON.gz로 쌓이면, Athena가 그것을 읽어 쿼리한다. 이 분리가 유연성을 주지만, Athena 테이블·파티션 관리라는 운영 부담이 생긴다.
 
 CloudTrail Lake는 이벤트를 **컬럼형 저장소(Columnar Storage)**에 직접 수집한다. 컬럼형은 특정 필드만 스캔할 때 I/O가 훨씬 적다. `eventName = 'ConsoleLogin'`만 조건으로 걸면 다른 컬럼은 읽지 않아 쿼리가 빠르고 비용이 낮다.
 
@@ -21,13 +31,21 @@ CloudTrail Lake는 이벤트를 **컬럼형 저장소(Columnar Storage)**에 직
 | 멀티 계정 통합 | Organization Trail (별도 설정) | Organization-enabled EDS |
 | 크로스 계정 쿼리 | 불가 | ✅ 계정 간 EDS 쿼리 가능 |
 | Insights | Trail 설정 필요 | EDS에 직접 활성화 가능 |
+<!-- /more -->
 
-> ⚠️ **함정**: Lake와 Trail은 독립 청구된다. 같은 이벤트를 Trail(S3)에도 저장하고 Lake에도 수집하면 이중 비용이다. 보안 감사가 주목적이면 Lake, 장기 아카이브 + SIEM 연동이 목적이면 Trail+S3, 둘 다 필요하면 비용을 인지하고 운영한다. Organization Trail로 중앙화하면 Trail 자체 비용은 낮아지지만 Lake Ingest 비용은 별도다.
-
-## Event Data Store(EDS): Lake의 핵심 컨테이너
+## 2. Event Data Store
 
 Lake 안에서 실제 이벤트를 저장하는 단위가 **Event Data Store(EDS)**다. 하나의 EDS는 한 종류의 이벤트 스트림을 담는다. 여러 EDS를 만들어 Management Events·Data Events·Insights Events를 분리 저장하는 것이 설계 모범 사례다.
 
+| 파라미터 | 값 | 의미 |
+|---------|---|------|
+| `retention-period` | 90~2555일 | 90일: 최소, 2555일(7년): 최대 (규제 요건별 선택) |
+| `multi-region-enabled` | true | 모든 리전 이벤트 수집 (false면 EDS 생성 리전만) |
+| `organization-enabled` | true | Organization 전체 계정 이벤트 수집 |
+| `termination-protection-enabled` | true | 실수로 EDS 삭제 방지 (감사 데이터 보호) |
+| `kms-key-id` | CMK ARN | EDS 저장 데이터 암호화 (규제 컴플라이언스) |
+
+<!-- more -->
 ### EDS 설정 핵심 파라미터
 
 ```bash
@@ -47,14 +65,6 @@ aws cloudtrail create-event-data-store \
   --termination-protection-enabled \
   --kms-key-id arn:aws:kms:ap-northeast-2:111122223333:key/mrk-abc123
 ```
-
-| 파라미터 | 값 | 의미 |
-|---------|---|------|
-| `retention-period` | 90~2555일 | 90일: 최소, 2555일(7년): 최대 (규제 요건별 선택) |
-| `multi-region-enabled` | true | 모든 리전 이벤트 수집 (false면 EDS 생성 리전만) |
-| `organization-enabled` | true | Organization 전체 계정 이벤트 수집 |
-| `termination-protection-enabled` | true | 실수로 EDS 삭제 방지 (감사 데이터 보호) |
-| `kms-key-id` | CMK ARN | EDS 저장 데이터 암호화 (규제 컴플라이언스) |
 
 EDS의 `termination-protection`은 데이터베이스의 **Delete Protection** 기능과 동일한 패턴이다. RDS의 `DeletionProtection`, S3의 Object Lock, DynamoDB의 `DeletionProtection`이 모두 같은 원칙을 따른다. 감사 데이터는 "실수로 삭제할 수 없어야 한다"는 요구사항이 규제(PCI-DSS 10.7: 감사 로그 1년 이상 보관, HIPAA §164.312: 최소 6년 보관)에서 나온다. `termination-protection`을 끄려면 별도 비활성화 API를 먼저 호출해야 해 "2단계 삭제"를 강제한다.
 
@@ -99,11 +109,29 @@ aws cloudtrail create-event-data-store \
 | `errorCode` | 오류 코드 | AccessDenied, ThrottlingException |
 
 Data Events는 기본적으로 비활성화돼 있고, 활성화하면 비용이 크게 늘어난다. S3 Object 레벨 로깅은 대규모 버킷에서 하루 수억 건의 이벤트가 발생할 수 있다. Advanced Event Selector로 "민감 버킷만", "쓰기만", "특정 prefix만"으로 좁히는 것이 비용 제어의 핵심이다. 무분별하게 모든 S3 Data Events를 Lake에 수집하면 월 수천 달러의 Ingest 비용이 발생할 수 있다.
+<!-- /more -->
 
-## SQL 쿼리 심화: 실전 감사 시나리오
+## 3. SQL로 조사하기
 
 CloudTrail Lake의 SQL은 Presto/Trino 기반이다. 표준 ANSI SQL에 가깝고, JSON 파싱, Window Function, 집계 함수를 지원한다.
 
+| 상황 | 추천 | 이유 |
+|------|------|------|
+| 빠른 보안 조사 (지금 당장 쿼리) | Lake 직접 | 준비 시간 없음 |
+| S3에 있는 오래된 로그 분석 | Athena | S3 데이터는 Lake에 없음 |
+| 외부 BI 도구 연동 (Tableau 등) | Athena | JDBC/ODBC 드라이버 지원 |
+| Lake → Athena 데이터 내보내기 | Lake Export → S3 → Athena | Lake 데이터를 외부 분석에 |
+| 실시간 대시보드 (OpenSearch) | Trail → CW Logs → OpenSearch | Lake는 실시간 스트리밍 불가 |
+
+```check
+q: CloudTrail Lake에서 이벤트를 조회하는 방법은?
++ SQL
+- Logs Insights 문법
+- JMESPath
+why: Lake는 SQL로 질의합니다.
+```
+
+<!-- more -->
 ### 쿼리 기본 구조
 
 ```sql
@@ -221,24 +249,38 @@ LIMIT 500;
 
 ### Lake 직접 쿼리 vs Athena 경유: 선택 기준
 
-| 상황 | 추천 | 이유 |
-|------|------|------|
-| 빠른 보안 조사 (지금 당장 쿼리) | Lake 직접 | 준비 시간 없음 |
-| S3에 있는 오래된 로그 분석 | Athena | S3 데이터는 Lake에 없음 |
-| 외부 BI 도구 연동 (Tableau 등) | Athena | JDBC/ODBC 드라이버 지원 |
-| Lake → Athena 데이터 내보내기 | Lake Export → S3 → Athena | Lake 데이터를 외부 분석에 |
-| 실시간 대시보드 (OpenSearch) | Trail → CW Logs → OpenSearch | Lake는 실시간 스트리밍 불가 |
-
 CloudTrail Lake의 쿼리 엔진은 Presto/Trino 기반이지만, 쿼리 결과 최대 1,000행 제한이 있다. 더 많은 결과가 필요하면 `LIMIT`을 나눠 페이지네이션하거나, Lake의 "쿼리 결과를 S3로 내보내기" 기능을 사용한다. 쿼리 비용은 스캔된 데이터 양 기준(TB당 $5)이므로 `eventTime` 범위를 좁히고 필요한 컬럼만 SELECT하는 것이 비용 절감의 핵심이다. `SELECT *`보다 필요한 컬럼만 명시하면 컬럼형 저장소의 장점을 최대한 활용한다.
+<!-- /more -->
 
-## CloudTrail Insights: ML 기반 이상 탐지 내부 동작
-
-### 두 가지 Insights 유형
+## 4. CloudTrail Insights
 
 **ApiCallRateInsight**: 특정 API의 호출 *속도(Rate)*가 비정상적으로 증가할 때 감지한다.
 - 예: `RunInstances`가 평소 시간당 5회이던 것이 갑자기 500회로 증가 → 크립토 마이닝 공격 또는 자격증명 탈취
 
-![Insights 가 7일간 기준선을 학습하고 매 분 비교해 이탈하면 이벤트를 내는 순서와 두 유형](/diagrams/soa-c02-w4-insights-baseline.svg)
+> ⚠️ **함정 두 가지**:
+> 1. Insights는 활성화 후 **7일이 지나야** baseline이 구축된다. 신규 Trail에 바로 켜면 첫 7일간 이상 탐지가 작동하지 않는다. 중요 환경은 7일 이상 전에 미리 활성화해 두어야 한다.
+> 2. Insights는 **관리 이벤트(Management Events)**만 분석한다. S3 Data Events의 이상 호출(예: 갑자기 대량 GetObject)은 Insights로 감지되지 않는다. 이런 케이스는 CloudWatch Metric Filter + Alarm 또는 Lambda로 직접 탐지 로직을 구현해야 한다.
+
+| 방법 | 동작 | 맞는 경우 |
+|------|------|------|
+| Input transformer | 이벤트에 이미 있는 필드를 재배치 | 메시지 형식만 다듬으면 될 때 |
+| Rule → Lambda·Step Functions | 타겟이 태그·최근 변경·담당자를 조회한 뒤 알림 | 버스의 이벤트에 조회나 분기가 필요할 때 |
+| EventBridge Pipes | 소스 → 필터(선택) → **enrichment**(Lambda, Step Functions, API Gateway, API destination) → 타겟 | SQS 큐나 DynamoDB·Kinesis 스트림에서 시작하는 일대일 흐름 |
+
+```demo
+w4d2-2-soa-c02
+```
+
+```check
+q: Insights를 켠 직후 이상이 안 잡히는 이유는?
+- Data Events가 꺼져서
++ 기준선 학습 기간이 필요해서
+- S3 권한이 없어서
+why: baseline을 만드는 데 시간이 걸립니다.
+```
+
+<!-- more -->
+### 두 가지 Insights 유형
 
 **ApiErrorRateInsight**: 특정 API의 오류율이 비정상적으로 증가할 때 감지한다.
 - 예: `GetObject` AccessDenied 오류가 평소 분당 1건이던 것이 분당 1,000건으로 증가 → IAM 정책 오류 또는 무차별 접근 시도
@@ -291,10 +333,6 @@ aws cloudtrail create-event-data-store \
 **Insights 비용**: 분석 대상 Management Events **100,000건당 $0.35**.
 대형 계정에서 하루 Management Events 100만 건이면 Insights 비용 = $3.50/일 = $105/월.
 
-> ⚠️ **함정 두 가지**:
-> 1. Insights는 활성화 후 **7일이 지나야** baseline이 구축된다. 신규 Trail에 바로 켜면 첫 7일간 이상 탐지가 작동하지 않는다. 중요 환경은 7일 이상 전에 미리 활성화해 두어야 한다.
-> 2. Insights는 **관리 이벤트(Management Events)**만 분석한다. S3 Data Events의 이상 호출(예: 갑자기 대량 GetObject)은 Insights로 감지되지 않는다. 이런 케이스는 CloudWatch Metric Filter + Alarm 또는 Lambda로 직접 탐지 로직을 구현해야 한다.
-
 ### EventBridge + Insights: 자동 대응 파이프라인
 
 ```json
@@ -325,12 +363,6 @@ Insights 이벤트 구조의 주요 필드:
 
 원본 이벤트는 *무엇이* 일어났는지만 말한다. 당직자는 *누구의* 리소스이고 *얼마나 심각한지*도 알아야 한다. 맥락을 더할 자리는 세 곳이다.
 
-| 방법 | 동작 | 맞는 경우 |
-|------|------|------|
-| Input transformer | 이벤트에 이미 있는 필드를 재배치 | 메시지 형식만 다듬으면 될 때 |
-| Rule → Lambda·Step Functions | 타겟이 태그·최근 변경·담당자를 조회한 뒤 알림 | 버스의 이벤트에 조회나 분기가 필요할 때 |
-| EventBridge Pipes | 소스 → 필터(선택) → **enrichment**(Lambda, Step Functions, API Gateway, API destination) → 타겟 | SQS 큐나 DynamoDB·Kinesis 스트림에서 시작하는 일대일 흐름 |
-
 이벤트 버스는 **다대다 라우팅**이다. 소스도 Rule도 타겟도 여럿이다. Pipe는 **일대일(point-to-point)** 연결로 소스 하나와 타겟 하나 사이에 필터링과 enrichment가 내장돼 있다. 예를 들어 SQS에 쌓인 finding에 담당자 정보를 덧붙여 Step Functions 상태 머신을 시작하는 흐름을, 폴링용 Lambda 없이 만들 수 있다.
 
 ### 자동 대응 파이프라인이 조용할 때
@@ -340,11 +372,13 @@ Insights 이벤트 구조의 주요 필드:
 3. **패턴이 매칭되는가?** Sandbox에서 샘플 이벤트로 시험한다. 필드 경로가 틀린 숫자 조건은 영원히 매칭되지 않는다.
 4. **전달에 실패했는가?** `FailedInvocations`를 보고, DLQ 메시지 속성 `ERROR_CODE`를 확인한다. 기본 재시도는 24시간·최대 185회이며 DLQ가 없으면 이후 이벤트가 버려진다.
 5. **대응이 루프를 돌고 있는가?** 리소스를 고치는 교정 작업이 새 이벤트를 만들어 같은 Rule에 다시 걸릴 수 있다. 교정 역할의 ARN을 제외하는 식으로 패턴을 좁힌다.
+<!-- /more -->
 
-## Organization Trail + Lake 통합: 전사 감사 아키텍처
+## 5. 조직 전체 감사
 
 단일 계정이 아닌 AWS Organizations 전체를 감사하려면 Organization Trail과 Organization-enabled EDS가 필요하다.
 
+<!-- more -->
 ### Organization Trail 구성
 
 ```bash
@@ -412,8 +446,9 @@ ORDER BY iam_changes DESC;
 `recipientAccountId` 필드가 어느 계정의 이벤트인지 구분한다.
 
 2023년 AWS re:Invent에서 발표된 한 글로벌 금융기관 사례. 50개 AWS 계정을 운영하는 이 기관은 기존에 계정별 S3+Athena로 감사 로그를 분석했다. 보안 사고 조사 시 50개 계정의 Athena를 순차적으로 쿼리하는 데 하루가 걸렸다. Organization-enabled CloudTrail Lake를 도입한 후, 동일한 조사를 단일 SQL 쿼리로 10분 내에 완료할 수 있게 됐다. 평균 사고 조사 시간(MTTR) 75% 단축.
+<!-- /more -->
 
-## CloudTrail Lake vs Athena: 언제 무엇을 쓰나
+## 6. Lake와 Athena
 
 SOA 운영자 관점에서 상황별 최적 도구 선택:
 
@@ -426,10 +461,6 @@ SOA 운영자 관점에서 상황별 최적 도구 선택:
 | CloudWatch 알람 기반 탐지 | Trail → CW Logs → Metric Filter | CW Alarm + SNS 파이프라인 |
 | ML 기반 이상 탐지 | Trail Insights | 별도 구현 없이 바로 사용 |
 | 실시간 이벤트 대응 자동화 | EventBridge (로깅 중인 Trail 필요) | 폴링 없이 default 버스로 수신 |
-
-![CloudTrail Lake는 이벤트 데이터 스토어를 바로 SQL로 조회하고 Athena 경로는 S3 로그를 조회한다는 비교](/diagrams/soa-c02-w4-lake-vs-athena.svg)
-
----
 
 ## 📝 연습 문제
 

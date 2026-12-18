@@ -1,10 +1,26 @@
+<!-- layout: steps -->
 # Day 4 - Synthetics Canary, X-Ray Sampling, ServiceLens: 사용자 관점 모니터링의 설계
 
-장애는 항상 "사용자가 먼저 안다"는 말이 있다. 내부 메트릭이 정상인데 사용자 경험은 망가져 있는 경우가 실제로 많다. 반대도 있다. 메트릭이 빨간데 사용자는 아무 문제 없이 사용 중인 경우. 운영자가 시스템 내부만 본다면 이 두 상황을 제대로 처리하기 어렵다. 오늘 다루는 Synthetics Canary, RUM, X-Ray, ServiceLens는 "시스템 안"이 아닌 "사용자 관점"에서 모니터링을 구성하는 도구들이다.
+오늘은 밖에서 보는 모니터링과 추적을 본다. Synthetics, RUM, X-Ray, ServiceLens, Container Insights다.
 
-## Synthetics Canary: 합성 모니터링의 역사와 설계 철학
+## 1. Synthetics Canary
 
 "합성(Synthetic)" 모니터링은 실제 사용자가 없어도 가상 사용자(봇)가 정해진 시나리오를 실행해 가용성과 성능을 측정하는 방식이다. 개념 자체는 2000년대 초 Gomez, Keynote 같은 회사들이 "인터넷 측정" 사업으로 시작했다. 브라우저를 프로그래밍으로 제어하는 Puppeteer(Google, 2017)의 등장으로 현실적인 브라우저 자동화 합성 모니터링이 가능해졌다.
+
+```demo
+w3d4-1-soa-c02
+```
+
+```check
+q: 실제 사용자가 없는 새벽에도 장애를 알아야 합니다.
+- CloudWatch RUM
++ Synthetics Canary
+- CloudTrail
+why: RUM은 실제 방문이 있어야 데이터가 생깁니다.
+```
+
+<!-- more -->
+장애는 항상 "사용자가 먼저 안다"는 말이 있다. 내부 메트릭이 정상인데 사용자 경험은 망가져 있는 경우가 실제로 많다. 반대도 있다. 메트릭이 빨간데 사용자는 아무 문제 없이 사용 중인 경우. 운영자가 시스템 내부만 본다면 이 두 상황을 제대로 처리하기 어렵다. 오늘 다루는 Synthetics Canary, RUM, X-Ray, ServiceLens는 "시스템 안"이 아닌 "사용자 관점"에서 모니터링을 구성하는 도구들이다.
 
 CloudWatch Synthetics Canary는 내부적으로 **Lambda 함수**가 **Chromium(Puppeteer 기반)** 또는 Python 스크립트를 실행한다. 사용자가 작성한 canary 스크립트는 Lambda 실행 환경에서 동작하며, 실행 결과(스크린샷, HAR 파일, 로그)를 S3에 저장하고, 성공/실패 메트릭을 `CloudWatchSynthetics` 네임스페이스에 발행한다.
 
@@ -21,8 +37,9 @@ CloudWatch Synthetics Canary는 내부적으로 **Lambda 함수**가 **Chromium(
       ├─→ [CloudWatch Logs] 상세 실행 로그
       └─→ [CloudWatch Metrics] SuccessPercent, Duration, Failed
 ```
+<!-- /more -->
 
-## Canary 런타임과 Blueprint
+## 2. 런타임과 Blueprint
 
 Canary 런타임은 Node.js(Puppeteer 기반)와 Python 두 계열이 있다. 실무에서 선택 기준은 팀의 언어 친숙도가 주된 요소다.
 
@@ -31,6 +48,7 @@ Canary 런타임은 Node.js(Puppeteer 기반)와 Python 두 계열이 있다. �
 | `syn-nodejs-puppeteer-7.0` | 최신 Node.js | Chromium, Puppeteer, @aws-sdk/client-* |
 | `syn-python-selenium-4.1` | Python 3.x | Selenium WebDriver, Chromium |
 
+<!-- more -->
 AWS가 제공하는 Blueprint로 빠르게 시작할 수 있다.
 
 | Blueprint | 용도 | 내부 동작 |
@@ -78,8 +96,9 @@ exports.handler = async () => {
   return await synthetics.executeStep('heartbeat', heartbeat);
 };
 ```
+<!-- /more -->
 
-## Synthetics와 RUM의 비교: 두 관점의 상호 보완
+## 3. Synthetics와 RUM
 
 | 항목 | Synthetics Canary | CloudWatch RUM |
 |------|------------------|----------------|
@@ -93,12 +112,23 @@ exports.handler = async () => {
 
 RUM의 Core Web Vitals는 Google이 2020년 제안한 사용자 경험 메트릭이다. LCP(Largest Contentful Paint, 최대 콘텐츠 렌더링 시간), FID(First Input Delay, 첫 입력 지연), CLS(Cumulative Layout Shift, 누적 레이아웃 이동)가 핵심 세 가지다. Google 검색 순위에도 영향을 주므로 SEO와 직결된다.
 
-> 📚 **사례**: 2006년경 Amazon 내부 실험(전 직원 Greg Linden 소개)으로 알려진 바에 따르면 페이지 로딩이 100ms 늘어날 때 매출이 1% 감소한다고 알려졌다. Walmart는 페이지 속도를 1초 개선할 때 전환율이 2% 향상됐다고 공개했다. RUM은 이런 비즈니스 지표와 기술 지표를 연결하는 데이터 소스다. Synthetics만으로는 "평균적인 봇의 경험"을 측정하지만, RUM은 "서울에서 LTE로 접속한 모바일 사용자"의 실제 경험을 측정한다.
+```demo
+w3d4-2-soa-c02
+```
 
-## X-Ray: 분산 추적의 내부 구조와 Sampling 알고리즘
+<!-- more -->
+> 📚 **사례**: 2006년경 Amazon 내부 실험(전 직원 Greg Linden 소개)으로 알려진 바에 따르면 페이지 로딩이 100ms 늘어날 때 매출이 1% 감소한다고 알려졌다. Walmart는 페이지 속도를 1초 개선할 때 전환율이 2% 향상됐다고 공개했다. RUM은 이런 비즈니스 지표와 기술 지표를 연결하는 데이터 소스다. Synthetics만으로는 "평균적인 봇의 경험"을 측정하지만, RUM은 "서울에서 LTE로 접속한 모바일 사용자"의 실제 경험을 측정한다.
+<!-- /more -->
+
+## 4. X-Ray
 
 AWS X-Ray는 분산 시스템에서 요청이 여러 서비스를 거치는 흐름을 추적한다. 기반이 되는 개념은 Google의 Dapper 논문(Sigelman et al., 2010)이다. Dapper는 `trace_id`와 `span_id`로 계층적 요청 추적 구조를 처음 제안했고, 이후 Zipkin(Twitter), Jaeger(Uber), OpenTelemetry의 근간이 됐다. X-Ray도 동일한 개념을 AWS 환경에 맞게 구현한다.
 
+```demo
+w3d4-3-soa-c02
+```
+
+<!-- more -->
 **Trace**: 하나의 요청이 생성부터 완료까지의 전체 경로. `X-Amzn-Trace-Id` HTTP 헤더로 서비스 간 전파된다.
 
 **Segment**: 한 서비스(Lambda, EC2, ECS)가 처리한 구간. 시작 시각, 종료 시각, 에러 여부, HTTP 메타데이터가 포함된다.
@@ -116,14 +146,14 @@ Trace (전체 요청)
                   └─ Subsegment: RDS Query (230ms)  ← 근본 원인
 ```
 
-![Trace 안에 서비스별 Segment와 호출별 Subsegment가 중첩된 구조와 병목 위치](/diagrams/soa-c02-w3-xray-trace.svg)
-
 이 트리 구조를 Service Map으로 시각화하면 어느 서비스에서 지연이 발생하는지 즉각 파악된다.
+<!-- /more -->
 
-## X-Ray Sampling Rule: 비용과 정밀도의 균형
+## 5. Sampling
 
 X-Ray가 모든 요청을 추적하면 대용량 트래픽에서 비용이 폭발한다. 100만 trace당 $5이므로, 초당 1000 RPS 서비스에서 100% 샘플링하면 하루 4,320만 trace = 월 $6,480 X-Ray 비용만 발생한다. 실용적이지 않다.
 
+<!-- more -->
 X-Ray Sampling은 **Reservoir + Fixed Rate** 모델로 작동한다. Reservoir는 "초당 최소 N개 trace는 반드시 수집"하는 버킷이다. Fixed Rate는 Reservoir가 채워진 후 추가 요청에 적용하는 백분율이다.
 
 ```
@@ -175,10 +205,9 @@ aws xray create-sampling-rule \
 Priority 1이 먼저 매칭된다. `/health` 엔드포인트는 Priority 2 룰로 0% 샘플링(전혀 추적하지 않음)이 된다. 기본 룰은 Priority 10000으로 모든 사용자 정의 룰보다 낮다.
 
 Reservoir 크기는 X-Ray 중앙 샘플링 서비스가 관리한다. 하나의 서비스가 여러 인스턴스로 실행될 때, 각 인스턴스가 독립적으로 "초당 1개"를 수집하면 전체적으로 과잉 수집이 된다. X-Ray SDK는 중앙 샘플링 서비스와 통신해 Reservoir를 분배한다. 인스턴스가 10개면 각각 Reservoir의 1/10씩 배정받는다. 네트워크 분리 등으로 중앙 서비스에 접근 불가한 경우 "fallback 샘플링(고정 5%)"이 적용된다.
+<!-- /more -->
 
-![요청은 우선순위가 높은 규칙에 매칭되어 Reservoir 만큼 먼저 추적되고 나머지는 Fixed Rate 비율로 추적된다. 기본 규칙에서 초당 100 요청이면 약 6개가 추적된다.](/diagrams/soa-c02-w3-xray-sampling.svg)
-
-## X-Ray 활성화 방법별 차이
+## 6. 서비스별 활성화
 
 | 환경 | 활성화 방법 | 비고 |
 |------|-------------|------|
@@ -191,6 +220,7 @@ Reservoir 크기는 X-Ray 중앙 샘플링 서비스가 관리한다. 하나의 
 
 Lambda에서 `Mode=Active`로 설정하면 Lambda 자체 실행 시간은 자동 추적된다. 그러나 Lambda 안에서 DynamoDB를 호출할 때 Subsegment로 추적하려면 SDK 통합이 필요하다.
 
+<!-- more -->
 ```javascript
 const AWSXRay = require('aws-xray-sdk-core');
 const AWS = AWSXRay.captureAWS(require('aws-sdk'));  // 모든 AWS SDK 호출 자동 캡처
@@ -213,11 +243,13 @@ try {
   throw e;
 }
 ```
+<!-- /more -->
 
-## ServiceLens: 세 신호의 통합 뷰
+## 7. ServiceLens
 
 ServiceLens는 X-Ray Service Map 위에 CloudWatch Metrics와 Logs를 오버레이하는 통합 운영 화면이다. 독립적인 서비스가 아니라 CloudWatch 콘솔 내의 뷰다.
 
+<!-- more -->
 ServiceLens에서 가능한 작업:
 - Service Map 노드 클릭 → 해당 서비스의 p50/p95/p99 지연 시간 및 에러율
 - 노드의 "View traces" → 해당 서비스를 거친 실제 trace 목록
@@ -228,11 +260,15 @@ ServiceLens에서 가능한 작업:
 이 "Trace ID → Logs 점프" 기능이 가장 강력하다. 5xx 에러가 발생한 특정 요청의 trace를 찾아, 해당 Lambda 함수의 실행 로그를 1초 안에 열 수 있다. 없으면 CloudWatch Logs에서 request_id로 수동 검색해야 하는 과정이다.
 
 ServiceLens가 구현하는 개념은 **Correlated telemetry(상관 원격 측정)**다. 각 신호(Metrics, Logs, Traces)를 독립적으로 보는 것이 아니라, 같은 요청/사건을 서로 다른 신호로 바라보며 상호 참조하는 방식이다. OpenTelemetry(CNCF, 2019)는 이 상관을 표준화하기 위해 탄생했다. Trace에 log_group_name과 request_id를 correlation attribute로 삽입하면 서로 다른 저장소의 데이터를 하나의 사건으로 연결할 수 있다. AWS는 X-Ray와 CloudWatch Logs를 자체 통합으로 이 상관을 제공한다.
+<!-- /more -->
 
-## Container Insights: ECS/EKS 전용 모니터링
+## 8. Container Insights
 
 Container Insights는 컨테이너 환경 전용 자동 모니터링이다. EKS는 DaemonSet 형태의 CloudWatch Agent + Fluent Bit으로, ECS는 awslogs 드라이버 또는 Fluent Bit 사이드카로 구성된다.
 
+> ⚠️ **함정**: Container Insights는 추가 비용이 발생한다. 수집되는 메트릭 수와 로그 양에 따라 청구된다. EKS 클러스터 규모에 따라 월 수십~수백 달러가 추가될 수 있다. 모든 컨테이너 메트릭이 필요한지 검토하고, 필요한 네임스페이스만 수집하도록 설정을 최적화하는 것이 권장된다.
+
+<!-- more -->
 ```bash
 # EKS: Container Insights 활성화
 aws eks update-addon \
@@ -248,10 +284,9 @@ aws eks update-addon \
 - 컨테이너 레벨: 컨테이너별 CPU/메모리
 
 자동 생성되는 Performance Dashboards는 클러스터 → 노드 → Pod → 컨테이너를 계층적으로 드릴다운해서 볼 수 있다.
+<!-- /more -->
 
-> ⚠️ **함정**: Container Insights는 추가 비용이 발생한다. 수집되는 메트릭 수와 로그 양에 따라 청구된다. EKS 클러스터 규모에 따라 월 수십~수백 달러가 추가될 수 있다. 모든 컨테이너 메트릭이 필요한지 검토하고, 필요한 네임스페이스만 수집하도록 설정을 최적화하는 것이 권장된다.
-
-## 실무 아키텍처: Synthetics + X-Ray + ServiceLens 조합
+## 9. 조합 아키텍처
 
 ```
 [Synthetics Canary]         [실 사용자]
@@ -277,11 +312,17 @@ aws eks update-addon \
      에러 노드 발견 → Trace → Logs 즉시 점프
 ```
 
+```check
+q: 요청이 여러 서비스를 지날 때 느린 구간을 찾는 도구는?
++ X-Ray
+- Synthetics
+- AWS Config
+why: 분산 추적이 구간별 시간을 보여 줍니다.
+```
+
 ## 정리
 
 Synthetics는 "서비스가 살아있는가"를 24시간 검증한다. RUM은 "실제 사용자가 경험하는 성능이 어떤가"를 측정한다. X-Ray는 "어떤 서비스가 느리게 만드는가"를 분산 추적으로 찾는다. ServiceLens는 이 세 신호를 통합해 "이 에러 trace의 Lambda 로그"를 한 번에 열어준다. 네 도구는 각자의 영역이 있고, 함께 쓸 때 가장 강력하다.
-
----
 
 ## 📝 연습 문제
 
