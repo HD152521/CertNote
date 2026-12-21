@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 5 - Week 7 종합: MLOps 복습
+
+오늘은 7주차 MLOps를 묶어 복습한다. Pipelines, Registry, CI/CD, IaC·오케스트레이션을 한 사슬로 잇는다.
 
 ## 📌 핵심 정리
 
@@ -23,8 +26,6 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
    프로덕션 엔드포인트 배포
 ```
 
-![코드 푸시가 CI를 거쳐 모델을 Registry에 등록하고 승인이 EventBridge를 통해 스테이징, 수동 승인, 프로덕션 배포로 이어지는 CI/CD 사슬이다.](/diagrams/mla-c01-w7-mlops-cicd.svg)
-
 이 한 장이 이번 주 전체다. 각 화살표가 어떤 서비스로 구현되는지 떠올릴 수 있으면 시험 대비가 된 것이다.
 
 | 사슬의 마디 | 담당 서비스 | 이 마디가 없으면 |
@@ -38,6 +39,11 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 | 배포 실행 | CodePipeline + CloudFormation | 엔드포인트를 손으로 갱신 |
 | 프로덕션 통제 | ManualApproval 액션 | 결함이 바로 사용자에게 도달 |
 
+```demo
+w7d5-chain-mla-c01
+```
+
+<!-- more -->
 > 💡 **관련 이론**: MLOps의 3대 원칙은 자동화(automation), 재현성(reproducibility), 거버넌스(governance)다. 자동화는 사람의 수동 개입을 트리거와 파이프라인으로 대체하고, 재현성은 코드·데이터·인프라를 버전 관리해 같은 결과를 보장하며, 거버넌스는 누가 무엇을 승인·배포했는지 추적·통제한다. 이번 주의 모든 서비스는 이 셋 중 하나 이상을 구현하는 도구다.
 
 | MLOps 원칙 | 구현 도구 | 이번 주 어디서 |
@@ -45,6 +51,7 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 | **자동화** | EventBridge, CodePipeline, CodeBuild, SageMaker Projects | Day 3·4 |
 | **재현성** | SageMaker Pipelines(파라미터·DAG), CloudFormation/CDK | Day 1·4 |
 | **거버넌스** | Model Registry(승인 상태·Lineage), ManualApproval 액션 | Day 2·3 |
+<!-- /more -->
 
 ## Day별 핵심 복습
 
@@ -62,6 +69,7 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 - 승인 상태 변경은 EventBridge 이벤트를 발생 → 배포 트리거로 연결.
 - SageMaker Lineage와 연결해 데이터→학습→모델→배포 추적성(감사) 제공. 롤백은 이전 승인 버전 재배포.
 
+<!-- more -->
 ### Day 3 - CI/CD for ML
 - **SageMaker Projects**: Service Catalog 템플릿으로 저장소·CodePipeline·CodeBuild·Registry·EventBridge를 한 번에 프로비저닝.
 - **Build 파이프라인**(코드 푸시 트리거) vs **Deploy 파이프라인**(모델 승인 트리거).
@@ -74,6 +82,7 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 - **Step Functions**: 여러 AWS 서비스를 잇는 상태 머신(Choice·Parallel·Retry·Catch). SageMaker는 `.sync`로 완료 대기.
 - **EventBridge**: 스케줄(cron)·이벤트 기반 트리거 — 워크플로 시작 신호.
 - **MWAA**: 관리형 Airflow — 기존 Airflow 자산·하이브리드·복잡한 DAG.
+<!-- /more -->
 
 ## 시험에서 도구를 가르는 결정 기준
 
@@ -104,6 +113,15 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 | 정의 방식 | SageMaker Python SDK | 상태 머신(JSON/ASL) | 파이썬 DAG + 연산자 |
 | 고르는 결정타 | "SageMaker만으로 끝난다" | "SageMaker 밖 단계가 많다" | "이미 Airflow를 쓴다" |
 
+```check
+q: "SageMaker 작업만"이면 Pipelines, "여러 AWS 서비스 전반"이면 무엇인가?
+- EventBridge
++ Step Functions
+- CodeBuild
+why: 둘 다 DAG지만 통합 범위가 다릅니다.
+```
+
+<!-- more -->
 ```python
 # 종합 개념 코드: 파이프라인 끝에서 조건 통과 시 등록 → 승인 시 배포 트리거
 # 1) Pipelines: ConditionStep(if_steps=[RegisterModel])  → 품질 게이트
@@ -111,6 +129,7 @@ Pipelines로 워크플로를 코드화하고(Day 1), Registry로 버전과 승�
 # 3) EventBridge: ModelApprovalStatus=["Approved"] 패턴   → CD 트리거
 # 4) CodePipeline + CloudFormation: 스테이징→승인→프로덕션 → 안전 배포
 ```
+<!-- /more -->
 
 ## 사슬을 거꾸로 추적하기
 
@@ -174,10 +193,15 @@ S3 원본 데이터셋 · Git 커밋 해시
 
 > 💡 **개념**: 이번 주 문제를 푸는 가장 빠른 방법은 **층을 먼저 정하는 것**이다. "무엇이 존재하는가(IaC) / 무엇을 어떤 순서로(워크플로) / 언제 시작하는가(트리거) / 누가 책임지는가(거버넌스)" 넷 중 어느 층을 묻는지 정하면, 보기 네 개 중 둘은 대개 다른 층 도구라 바로 지워진다.
 
+<!-- more -->
 다음 주에는 배포된 모델을 지켜보는 모니터링과 관측성으로 넘어간다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **MLOps** : 모델을 만들고 배포하고 지켜보는 과정을 사람 손이 아니라 자동화된 파이프라인으로 굴리는 방식.
 - **자동화·재현성·거버넌스** : MLOps 3원칙. 사람 개입 줄이기 / 같은 결과 보장하기 / 누가 승인했는지 남기기.
 - **품질 게이트** : 성능 기준을 통과한 모델만 다음 단계로 넘기는 자동 검문소. Pipelines에서는 ConditionStep이 맡는다.
@@ -188,6 +212,7 @@ S3 원본 데이터셋 · Git 커밋 해시
 - **Lineage(계보)** : 이 모델이 어떤 데이터·코드·작업에서 나왔는지 거슬러 올라갈 수 있게 남긴 연결 기록.
 - **ManualApproval 게이트** : 자동 배포 흐름 한가운데 두는 사람 확인 지점. 영향 반경을 줄이는 장치.
 - **롤백** : 새 배포가 잘못됐을 때 직전 정상 버전으로 되돌리는 것. Registry에 버전이 남아 있어 가능하다.
+<!-- /more -->
 
 ---
 

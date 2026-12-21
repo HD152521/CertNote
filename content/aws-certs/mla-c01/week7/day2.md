@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - Model Registry & 모델 거버넌스: 모델 패키지 그룹, 승인 워크플로, 버전 관리
+
+오늘은 모델을 보관하고 승인하는 Model Registry와 거버넌스를 본다. 모델 패키지 그룹, 버전, 승인 상태, 수동·자동 승인이다.
 
 ## 📌 핵심 정리
 
@@ -24,8 +27,7 @@
 - 하나의 그룹 안에 모델을 등록할 때마다 **버전이 1씩 자동 증가**한다. 사용자가 번호를 붙이지 않는다.
 - 각 버전이 담는 것: 모델 아티팩트(S3의 `model.tar.gz`), 추론 컨테이너 이미지 URI, 평가 메트릭, 승인 상태, 설명.
 
-![한 모델 패키지 그룹 안에서 버전 1, 2, 3 이 자동으로 늘어나고 각각 메트릭과 승인 상태를 가진다.](/diagrams/mla-c01-w7-model-package-group.svg)
-
+<!-- more -->
 | 비교 축 | 그냥 S3에 모델 저장 | Model Registry |
 |---------|---------------------|----------------|
 | 버전 | 파일명·경로 규칙에 의존(사람 실수) | 시스템이 자동 부여 |
@@ -35,6 +37,7 @@
 | 감사 | 추적 어려움 | Lineage와 연결해 역추적 |
 
 > 💡 **관련 이론**: Model Registry의 핵심 가치는 추적성(traceability)과 거버넌스다. 규제 산업(금융·의료)에서는 "프로덕션에 배포된 모델이 정확히 무엇이고 누가 승인했는가"를 감사(audit)할 수 있어야 한다. Registry는 모델 버전과 SageMaker 계보(lineage)를 연결해 데이터→학습→모델→배포의 전 과정을 기록으로 남긴다. 시험에서 "모델 버전 추적·승인·감사"라는 키워드가 보이면 Model Registry다.
+<!-- /more -->
 
 ## 모델 패키지 그룹 만들기
 
@@ -85,6 +88,7 @@ response = sm.create_model_package(
 model_package_arn = response["ModelPackageArn"]
 ```
 
+<!-- more -->
 SageMaker Pipelines의 `RegisterModel` 단계도 내부적으로 이 API를 호출한다. 즉 파이프라인 끝에서 자동으로 버전이 등록되는 구조다.
 
 ```python
@@ -107,6 +111,7 @@ step_register = RegisterModel(
 
 - `inference_instances` / `transform_instances`는 "이 모델 버전을 어떤 인스턴스 타입으로 배포·변환할 수 있는가"를 선언하는 값이다.
 - `model_metrics`를 붙여 두면 검토자가 Studio에서 버전별 성능을 나란히 비교할 수 있다. 붙이지 않으면 승인 판단 근거가 사라진다.
+<!-- /more -->
 
 ## 승인 상태(Approval Status) 워크플로
 
@@ -139,12 +144,25 @@ step_register = RegisterModel(
    CodePipeline(Deploy) → 스테이징 → 수동 승인 → 프로덕션
 ```
 
-![등록된 모델은 PendingManualApproval에서 시작해 Approved가 되면 EventBridge 이벤트로 배포가 시작되고 Rejected면 배포 없이 재학습 후 새 버전을 등록한다.](/diagrams/mla-c01-w7-approval-states.svg)
-
 - 전형적 흐름: 파이프라인이 `PendingManualApproval`로 등록 → 검토자(또는 자동 검증)가 메트릭 확인 → `Approved`로 변경 → 그 이벤트가 배포를 트리거.
 - 즉 **승인 상태 변경 자체가 배포의 게이트**다.
 - `Rejected`는 되돌리는 상태가 아니라 "이 버전은 안 쓴다"는 기록이다. 고쳤다면 **새 버전을 등록**하는 것이 정석이다.
 
+> ⚠️ **함정**: 등록 단계에서 `approval_status="Approved"`로 바로 박아 버리면 사람 검토 없이 곧장 배포가 굴러간다. "품질 게이트는 통과했지만 사람이 한 번 더 확인해야 한다"는 요구가 있으면 반드시 `PendingManualApproval`로 등록해야 한다. 반대로 완전 자동 재학습 루프를 원하면 자동 승인이 답이다 — 요구사항의 방향을 먼저 읽어야 한다.
+
+```demo
+w7d2-approval-mla-c01
+```
+
+```check
+q: 등록 단계에서 approval_status="Approved"로 바로 지정하면?
+- 품질이 보장된다
++ 사람 검토 없이 곧장 배포가 굴러간다
+- 등록이 거부된다
+why: 사람이 한 번 더 확인해야 한다면 PendingManualApproval로 등록합니다.
+```
+
+<!-- more -->
 ```python
 # 검토 후 모델 버전을 승인 처리
 sm.update_model_package(
@@ -157,8 +175,7 @@ sm.update_model_package(
 승인 상태 변경은 **EventBridge 이벤트**를 발생시킨다. 이를 받아 CodePipeline이나 Lambda가 자동으로 엔드포인트 배포를 수행하도록 연결하는 것이 내일 다룰 CI/CD의 핵심 트리거다.
 
 승인 워크플로는 "누가 책임지고 프로덕션에 내보내는가"를 명시화한다. 자동 평가가 통과해도 사람이 최종 `Approved`를 누르게 하면 책임 소재와 통제권이 명확해진다(human-in-the-loop). 반대로 신뢰가 쌓이면 ConditionStep으로 자동 승인까지 갈 수 있다. 시험에서 "모델 승인 시 자동 배포"라는 흐름이 나오면 Model Registry 승인 → EventBridge → CodePipeline 연결이 답이다.
-
-> ⚠️ **함정**: 등록 단계에서 `approval_status="Approved"`로 바로 박아 버리면 사람 검토 없이 곧장 배포가 굴러간다. "품질 게이트는 통과했지만 사람이 한 번 더 확인해야 한다"는 요구가 있으면 반드시 `PendingManualApproval`로 등록해야 한다. 반대로 완전 자동 재학습 루프를 원하면 자동 승인이 답이다 — 요구사항의 방향을 먼저 읽어야 한다.
+<!-- /more -->
 
 ## 버전 관리와 모델 조회
 
@@ -186,7 +203,13 @@ print(detail["ModelPackageVersion"])        # 버전 번호
 print(detail["InferenceSpecification"])     # 추론 이미지·아티팩트
 ```
 
+```demo
+w7d2-version-mla-c01
+```
+
+<!-- more -->
 롤백은 별도 기능이 아니라 **이전 버전 ARN으로 다시 배포**하는 것이다. 버전이 남아 있기 때문에 가능한 일이고, 이것이 Registry를 쓰는 실질적 이유 중 하나다.
+<!-- /more -->
 
 ## 수동 승인과 자동 승인 사이
 
@@ -204,6 +227,7 @@ print(detail["InferenceSpecification"])     # 추론 이미지·아티팩트
 - 두 방식은 배타적이지 않다. Registry 승인은 자동으로 두고, **프로덕션 직전에 CodePipeline 수동 승인**을 남기는 절충이 흔하다.
 - 자동 승인을 쓰더라도 `ApprovalDescription`에 근거(어떤 지표가 얼마였는지)를 남겨 두면 나중에 감사에 대응할 수 있다.
 
+<!-- more -->
 ```python
 # 평가 결과를 근거로 남기며 승인 상태를 바꾸는 형태
 sm.update_model_package(
@@ -212,6 +236,7 @@ sm.update_model_package(
     ApprovalDescription="AUC 0.91 (기준 0.88 초과), 야간 자동 검증 통과",
 )
 ```
+<!-- /more -->
 
 ## 거버넌스가 꼬일 때: 증상 → 원인 → 조치
 
@@ -227,10 +252,15 @@ sm.update_model_package(
 
 Registry는 "모델을 저장하는 곳"이 아니라 **"모델의 상태를 선언하는 곳"** 이다. 아티팩트 자체는 여전히 S3에 있고, Registry가 관리하는 건 그 아티팩트에 붙은 버전·메트릭·승인이라는 메타데이터다. 그래서 승인 상태 하나만 바꿔도 배포 파이프라인 전체가 움직인다.
 
+<!-- more -->
 내일은 이 승인 이벤트를 받아 실제로 배포를 굴리는 CI/CD — SageMaker Projects와 CodePipeline/CodeBuild를 다룬다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Model Registry** : 학습된 모델을 버전·메트릭·승인 상태와 함께 정리해 두는 모델 카탈로그.
 - **Model Package Group** : 같은 목적의 모델 버전들을 담는 상자. 보통 "문제 하나"에 하나씩 만든다.
 - **Model Package (버전)** : 그룹 안의 개별 모델 버전. 등록할 때마다 번호가 자동으로 하나씩 올라간다.
@@ -241,6 +271,7 @@ Registry는 "모델을 저장하는 곳"이 아니라 **"모델의 상태를 선
 - **계보(Lineage)** : 어떤 데이터·학습 작업·코드에서 이 모델이 나왔는지 거슬러 올라갈 수 있게 남긴 연결 기록.
 - **거버넌스(Governance)** : 누가 무엇을 승인해 프로덕션에 내보냈는지 통제하고 증명할 수 있게 하는 체계.
 - **롤백** : 문제가 생겼을 때 이전에 승인된 버전 ARN으로 다시 배포해 되돌리는 것.
+<!-- /more -->
 
 ---
 

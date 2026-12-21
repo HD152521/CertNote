@@ -1075,6 +1075,248 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w7d1-dag-mla-c01": {
+    "nodes": [
+      {
+        "name": "전처리",
+        "sub": "ProcessingStep"
+      },
+      {
+        "name": "학습",
+        "sub": "TrainingStep"
+      },
+      {
+        "name": "평가",
+        "sub": "ProcessingStep"
+      },
+      {
+        "name": "조건 → 등록",
+        "sub": "ConditionStep"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "데이터를 전처리합니다"
+      },
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "앞 단계의 properties를 입력으로 참조하면 DAG 엣지가 추론됩니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "학습한 모델을 평가합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "조건을 통과하면 모델을 등록합니다"
+      }
+    ]
+  },
+  "w7d2-approval-mla-c01": {
+    "nodes": [
+      {
+        "name": "파이프라인",
+        "sub": "모델 등록"
+      },
+      {
+        "name": "Model Registry",
+        "sub": "버전 · 메트릭 · 승인"
+      },
+      {
+        "name": "검토자",
+        "sub": "수동 승인"
+      },
+      {
+        "name": "배포",
+        "sub": "승인된 버전"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "파이프라인이 새 모델 버전(Model Package)을 그룹에 등록합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "승인 상태가 메타데이터로 붙습니다. 아티팩트는 S3에 그대로 있습니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "검토자가 승인 상태를 바꿉니다"
+      },
+      {
+        "active": [
+          1,
+          3
+        ],
+        "text": "승인된 버전이 배포 대상이 됩니다"
+      }
+    ]
+  },
+  "w7d2-version-mla-c01": {
+    "nodes": [
+      {
+        "name": "모델 패키지 그룹",
+        "sub": "한 문제의 모델 계열"
+      },
+      {
+        "name": "v1·v2·v3",
+        "sub": "누적되는 버전"
+      },
+      {
+        "name": "Approved 조회",
+        "sub": "최근 승인 버전"
+      },
+      {
+        "name": "엔드포인트",
+        "sub": "배포 대상"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "그룹은 한 가지 문제를 푸는 모델 계열입니다"
+      },
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "등록을 반복하면 버전이 쌓입니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "가장 최근 또는 승인된 버전을 조회합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "조회한 버전을 배포 대상으로 고릅니다"
+      }
+    ]
+  },
+  "w7d3-chain-mla-c01": {
+    "nodes": [
+      {
+        "name": "코드 푸시",
+        "sub": "개발자"
+      },
+      {
+        "name": "Build 파이프라인",
+        "sub": "CodePipeline → CodeBuild"
+      },
+      {
+        "name": "Model Registry",
+        "sub": "승인"
+      },
+      {
+        "name": "Deploy 파이프라인",
+        "sub": "EventBridge가 시작"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "코드를 푸시하면 CodePipeline이 CodeBuild로 SageMaker Pipeline을 실행합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "학습·평가를 통과한 모델이 Registry에 등록됩니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "승인 상태가 바뀌면 EventBridge가 잡아 Deploy 파이프라인을 시작합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "위는 코드 푸시, 아래는 모델 승인으로 트리거가 서로 다릅니다"
+      }
+    ]
+  },
+  "w7d5-chain-mla-c01": {
+    "nodes": [
+      {
+        "name": "Pipelines",
+        "sub": "워크플로를 코드로"
+      },
+      {
+        "name": "Registry",
+        "sub": "버전·승인"
+      },
+      {
+        "name": "CI/CD",
+        "sub": "커밋에서 배포까지"
+      },
+      {
+        "name": "IaC·오케스트레이터",
+        "sub": "표준화"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "Pipelines로 워크플로를 DAG 코드로 정의합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "Registry로 버전과 승인을 관리합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "CI/CD로 커밋부터 배포까지 자동화합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "IaC와 오케스트레이터로 표준화합니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2506,6 +2748,98 @@ export const PICKS: Record<string, PickData> = {
           4
         ],
         "note": "멀티모델 엔드포인트입니다"
+      }
+    ]
+  },
+  "w7d1-gate-mla-c01": {
+    "boxes": [
+      {
+        "name": "ConditionStep",
+        "sub": "품질 게이트"
+      },
+      {
+        "name": "if_steps",
+        "sub": "통과 시"
+      },
+      {
+        "name": "else_steps",
+        "sub": "미달 시"
+      }
+    ],
+    "options": [
+      {
+        "label": "정확도가 임계값을 넘는다",
+        "on": [
+          0,
+          1
+        ],
+        "note": "모델을 등록하는 단계로 진행합니다"
+      },
+      {
+        "label": "임계값 미달, 등록만 건너뛰기",
+        "on": [
+          0,
+          2
+        ],
+        "note": "else_steps를 비워 두면 됩니다"
+      },
+      {
+        "label": "미달이면 파이프라인을 실패로 표시",
+        "on": [
+          0,
+          2
+        ],
+        "note": "else_steps에 실패 단계를 명시해야 합니다"
+      }
+    ]
+  },
+  "w7d4-layer-mla-c01": {
+    "boxes": [
+      {
+        "name": "CloudFormation·CDK",
+        "sub": "무엇이 존재하는가"
+      },
+      {
+        "name": "Step Functions",
+        "sub": "여러 AWS 서비스 워크플로"
+      },
+      {
+        "name": "MWAA",
+        "sub": "파이썬 DAG(Airflow)"
+      },
+      {
+        "name": "EventBridge",
+        "sub": "언제 시작하는가"
+      }
+    ],
+    "options": [
+      {
+        "label": "인프라를 코드로 재현 가능하게",
+        "on": [
+          0
+        ],
+        "note": "콘솔 클릭 대신 IaC로 환경 간 드리프트를 막습니다"
+      },
+      {
+        "label": "Lambda·Glue·SageMaker를 분기·재시도와 함께 엮기",
+        "on": [
+          1
+        ],
+        "note": "상태 머신으로 여러 서비스를 오케스트레이션합니다"
+      },
+      {
+        "label": "기존 Airflow DAG와 연산자를 그대로",
+        "on": [
+          2
+        ],
+        "note": "관리형 Airflow입니다"
+      },
+      {
+        "label": "모델 승인 이벤트나 스케줄로 시작",
+        "on": [
+          3
+        ],
+        "note": "이벤트를 규칙으로 타깃에 라우팅할 뿐입니다"
       }
     ]
   },
