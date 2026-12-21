@@ -87,6 +87,83 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: '보기 4개 중 3개는 방향·옵션·철자가 틀린 함정이니 틀린 곳을 지웁니다' },
     ],
   },
+  'w14d1-boot-linux-master-1': {
+    nodes: [
+      { name: 'BIOS/UEFI', sub: '펌웨어' },
+      { name: 'GRUB', sub: '부트로더' },
+      { name: '커널', sub: '로드' },
+      { name: 'initramfs', sub: '초기 램 파일시스템' },
+      { name: 'systemd', sub: 'PID 1' },
+      { name: '타깃', sub: 'multi-user · graphical' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'BIOS/UEFI 가 부트로더 GRUB 을 불러옵니다' },
+      { active: [1, 2], text: 'GRUB 이 커널을 로드합니다' },
+      { active: [2, 3], text: '커널이 initramfs 를 이용해 초기 준비를 합니다' },
+      { active: [3, 4], text: 'init/systemd 가 PID 1 로 시작합니다' },
+      { active: [4, 5], text: '타깃에 도달합니다 (런레벨 3=multi-user, 5=graphical)' },
+    ],
+  },
+  'w14d3-dora-linux-master-1': {
+    nodes: [
+      { name: 'Discover', sub: '탐색' },
+      { name: 'Offer', sub: '제안' },
+      { name: 'Request', sub: '요청' },
+      { name: 'Ack', sub: '확인' },
+    ],
+    steps: [
+      { active: [0], text: '클라이언트가 브로드캐스트로 DHCP 서버를 찾습니다 (Discover)' },
+      { active: [0, 1], text: '서버가 빌려줄 IP 를 제안합니다 (Offer)' },
+      { active: [1, 2], text: '클라이언트가 그 IP 를 쓰겠다고 요청합니다 (Request)' },
+      { active: [2, 3], text: '서버가 확인해 주면 IP 임대(lease)가 시작됩니다 (Ack)' },
+    ],
+  },
+  'w14d4-mount-linux-master-1': {
+    nodes: [
+      { name: 'fdisk', sub: '파티션 생성' },
+      { name: 'mkfs.ext4', sub: '파일시스템 생성' },
+      { name: 'mkdir', sub: '마운트 포인트' },
+      { name: 'mount', sub: '임시 마운트' },
+      { name: '/etc/fstab', sub: '영구 등록' },
+    ],
+    steps: [
+      { active: [0], text: 'fdisk /dev/sdb 로 파티션을 만듭니다' },
+      { active: [0, 1], text: 'mkfs.ext4 /dev/sdb1 로 파일시스템을 만듭니다' },
+      { active: [2], text: 'mkdir /data 로 마운트 포인트를 만듭니다' },
+      { active: [3], text: 'mount 로 붙이면 임시라서 재부팅하면 사라집니다' },
+      { active: [3, 4], text: '/etc/fstab 에 6필드를 정확히 써야 영구 마운트가 됩니다' },
+    ],
+  },
+  'w14d4-rootreset-linux-master-1': {
+    nodes: [
+      { name: 'rd.break', sub: 'GRUB 커널 라인에 추가' },
+      { name: 'remount,rw', sub: 'mount -o remount,rw /sysroot' },
+      { name: 'chroot', sub: 'chroot /sysroot' },
+      { name: 'passwd', sub: '새 root 암호' },
+      { name: 'autorelabel', sub: 'touch /.autorelabel' },
+    ],
+    steps: [
+      { active: [0], text: '커널 라인에 rd.break 를 추가해 initramfs 셸로 들어갑니다' },
+      { active: [0, 1], text: '/sysroot 를 읽기·쓰기로 다시 마운트합니다' },
+      { active: [1, 2], text: 'chroot /sysroot 로 실제 시스템 루트로 들어갑니다' },
+      { active: [2, 3], text: 'passwd 로 root 암호를 새로 정합니다' },
+      { active: [3, 4], text: 'touch /.autorelabel 로 SELinux 재라벨을 예약합니다' },
+    ],
+  },
+  'w14d5-twopass-linux-master-1': {
+    nodes: [
+      { name: '여백 정리', sub: '포트표 · 시그널 · 런레벨' },
+      { name: '1차 통과', sub: '아는 것 빠르게' },
+      { name: '별표', sub: '1분 넘으면 표시하고 넘어감' },
+      { name: '2차 통과', sub: '별표 문제 집중' },
+    ],
+    steps: [
+      { active: [0], text: '시험이 시작되면 포트표·시그널·런레벨을 먼저 여백에 적습니다' },
+      { active: [1], text: '1차 통과에서는 아는 문제를 빠르게 풉니다' },
+      { active: [1, 2], text: '모르는 문제에 매달리지 않고 별표를 치고 넘어갑니다' },
+      { active: [2, 3], text: '한 바퀴를 돈 뒤 별표 문제로 돌아와 집중합니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -147,6 +224,84 @@ export const PICKS: Record<string, PickData> = {
       { label: 'DocumentRoot · SOA Serial · PermitRootLogin', on: [1], note: '서비스별 설정 파일의 핵심 지시어입니다.' },
       { label: 'esac · while read ... done < 파일', on: [2], note: '종료 키워드와 파일을 읽는 관용구입니다.' },
       { label: '--permanent 후 --reload · restorecon', on: [3], note: '방화벽 저장·적용과 SELinux 컨텍스트 복원입니다.' },
+    ],
+  },
+  'w14d1-license-linux-master-1': {
+    boxes: [
+      { name: 'GPL', sub: '카피레프트 강함' },
+      { name: 'LGPL', sub: '카피레프트 약함' },
+      { name: 'BSD · Apache · MIT', sub: '카피레프트 없음' },
+    ],
+    options: [
+      { label: '2차 저작물도 소스 공개 강제', on: [0], note: 'GPL 은 내 코드를 쓰면 너도 공개하라는 쪽입니다.' },
+      { label: '라이브러리 링크 시 자기 소스 비공개 가능', on: [1], note: 'LGPL 은 라이브러리로 갖다 쓰는 건 봐줍니다.' },
+      { label: '출처만 표기하면 상용 폐쇄 가능', on: [2], note: 'BSD 가 대표적입니다.' },
+      { label: 'BSD류 + 특허 조항 명시', on: [2], note: 'Apache 라이선스의 특징입니다.' },
+    ],
+  },
+  'w14d2-special-linux-master-1': {
+    boxes: [
+      { name: 'SetUID', sub: '4000 · 소유자 x 자리 s' },
+      { name: 'SetGID', sub: '2000 · 그룹 x 자리 s' },
+      { name: 'Sticky Bit', sub: '1000 · 기타 x 자리 t' },
+    ],
+    options: [
+      { label: '/usr/bin/passwd', on: [0], note: '일반 사용자가 /etc/shadow 를 수정할 수 있게 소유자 권한으로 실행됩니다.' },
+      { label: '디렉터리에서 그룹 상속', on: [1], note: 'SetGID 는 실행 시 그룹 권한과 디렉터리 그룹 상속을 뜻합니다.' },
+      { label: '/tmp', on: [2], note: '누구나 쓰지만 자기 파일만 삭제할 수 있습니다.' },
+      { label: 'ls -l 에서 기타 x 자리에 t', on: [2], note: 'Sticky Bit 의 표기입니다.' },
+    ],
+  },
+  'w14d2-signal-linux-master-1': {
+    boxes: [
+      { name: '1 SIGHUP', sub: '재시작 · 설정 재로드' },
+      { name: '2 SIGINT', sub: 'Ctrl+C' },
+      { name: '9 SIGKILL', sub: '강제 종료' },
+      { name: '15 SIGTERM', sub: '정상 종료' },
+      { name: '18/19 SIGCONT/SIGSTOP', sub: '재개/정지' },
+    ],
+    options: [
+      { label: '설정을 다시 읽게 하고 싶다', on: [0], note: 'SIGHUP 은 재시작·설정 재로드에 씁니다.' },
+      { label: 'Ctrl+C 를 눌렀다', on: [1], note: '인터럽트 시그널 SIGINT 가 갑니다.' },
+      { label: '프로세스가 무시할 수 없게 죽이고 싶다', on: [2], note: '9번은 무시·차단할 수 없습니다.' },
+      { label: 'kill PID 만 입력했다', on: [3], note: '기본으로 15번 SIGTERM 을 보냅니다.' },
+      { label: '멈췄다가 다시 이어 가고 싶다', on: [4], note: 'SIGSTOP 으로 정지, SIGCONT 로 재개합니다.' },
+    ],
+  },
+  'w14d3-port-linux-master-1': {
+    boxes: [
+      { name: '20 · 21', sub: 'FTP 데이터 · 제어' },
+      { name: '22', sub: 'SSH' },
+      { name: '25', sub: 'SMTP' },
+      { name: '53', sub: 'DNS' },
+      { name: '80 · 443', sub: 'HTTP · HTTPS' },
+      { name: '110 · 143', sub: 'POP3 · IMAP' },
+    ],
+    options: [
+      { label: '파일 전송 (FTP)', on: [0], note: '제어는 21, 데이터는 20(액티브 모드)입니다.' },
+      { label: '암호화된 원격 접속', on: [1], note: 'SSH 는 22번이고, 평문인 Telnet 은 23번입니다.' },
+      { label: '메일 보내기', on: [2], note: '전송은 SMTP 25번입니다.' },
+      { label: '이름 해석', on: [3], note: 'DNS 는 53번 UDP/TCP 를 씁니다.' },
+      { label: '웹 접속', on: [4], note: 'HTTP 80, HTTPS 443 입니다.' },
+      { label: '메일 받기', on: [5], note: 'POP3 110, IMAP 143 입니다.' },
+    ],
+  },
+  'w14d5-pairs-linux-master-1': {
+    boxes: [
+      { name: 'df · du', sub: '사용량' },
+      { name: 'rpm · yum', sub: '패키지' },
+      { name: 'start · enable', sub: '서비스' },
+      { name: 'POP3 · IMAP', sub: '메일' },
+      { name: '액티브 · 패시브', sub: 'FTP' },
+      { name: 's · S', sub: '권한 표시' },
+    ],
+    options: [
+      { label: '파일시스템 단위 vs 디렉터리 단위', on: [0], note: 'df 는 파일시스템, du 는 디렉터리의 사용량입니다.' },
+      { label: '의존성 수동 vs 자동 해결', on: [1], note: 'rpm 은 수동, yum 은 자동으로 해결합니다.' },
+      { label: '지금 vs 부팅 시', on: [2], note: 'start 는 지금, enable 은 부팅 시 시작입니다.' },
+      { label: '내려받음 vs 동기화', on: [3], note: 'POP3 는 내려받고 IMAP 은 서버와 동기화합니다.' },
+      { label: '서버→클라이언트 vs 클라이언트→서버', on: [4], note: '액티브는 서버→클라, 패시브는 클라→서버입니다.' },
+      { label: 'x 있음 vs x 없음', on: [5], note: '소문자 s 는 x 가 있고 대문자 S 는 x 가 없습니다.' },
     ],
   },
 };
