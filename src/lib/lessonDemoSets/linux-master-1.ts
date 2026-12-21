@@ -88,6 +88,98 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [2, 3], text: 'KVM 은 CPU, QEMU 는 장치. 경쟁이 아니라 분업입니다' },
     ],
   },
+  'w8d1-encap-linux-master-1': {
+    nodes: [
+      { name: '데이터', sub: '7·6·5계층' },
+      { name: '세그먼트', sub: '4계층 · TCP 머리말' },
+      { name: '패킷', sub: '3계층 · IP 머리말' },
+      { name: '프레임', sub: '2계층 · MAC 머리말' },
+      { name: '비트', sub: '1계층 · 전기 신호' },
+    ],
+    steps: [
+      { active: [0], text: '보내는 쪽은 응용 계층의 데이터에서 출발합니다' },
+      { active: [0, 1], text: '4계층에서 TCP 머리말이 붙어 세그먼트가 됩니다' },
+      { active: [1, 2], text: '3계층에서 IP 머리말이 붙어 패킷이 됩니다' },
+      { active: [2, 3], text: '2계층에서 MAC 머리말이 붙어 프레임이 됩니다' },
+      { active: [3, 4], text: '1계층에서 비트로 전송되고, 받는 쪽은 거꾸로 올라가며 머리말을 벗깁니다' },
+    ],
+  },
+  'w8d1-tcp-linux-master-1': {
+    nodes: [
+      { name: 'SYN', sub: '연결 요청' },
+      { name: 'SYN/ACK', sub: '요청 수락' },
+      { name: 'ACK', sub: '확인 · 연결 성립' },
+      { name: 'FIN/ACK 두 쌍', sub: '4-way 종료' },
+      { name: 'UDP', sub: '절차 없이 전송' },
+    ],
+    steps: [
+      { active: [0], text: 'TCP 는 SYN 으로 연결을 요청합니다' },
+      { active: [0, 1], text: '상대가 SYN/ACK 으로 응답합니다' },
+      { active: [1, 2], text: 'ACK 로 확인하면 3-way handshake 가 끝나 연결이 맺어집니다' },
+      { active: [3], text: '연결 종료는 FIN/ACK 두 쌍(4-way)입니다' },
+      { active: [4], text: 'UDP 는 이런 절차 없이 그냥 보내서 빠르지만 도착 보장이 없습니다' },
+    ],
+  },
+  'w8d2-route-linux-master-1': {
+    nodes: [
+      { name: '이름', sub: 'google.com 같은 도메인' },
+      { name: '/etc/hosts', sub: 'files — 먼저 매칭' },
+      { name: 'DNS', sub: 'resolv.conf 의 nameserver' },
+      { name: '같은 서브넷', sub: '직접 통신' },
+      { name: '기본 게이트웨이', sub: 'default 경로' },
+    ],
+    steps: [
+      { active: [0, 1], text: '이름은 nsswitch.conf 순서에 따라 /etc/hosts 에서 먼저 찾습니다' },
+      { active: [1, 2], text: 'hosts 에 없으면 DNS 서버에 질의해 IP 를 얻습니다' },
+      { active: [2, 3], text: '얻은 IP 가 같은 서브넷이면 게이트웨이 없이 직접 통신합니다' },
+      { active: [2, 4], text: '다른 네트워크면 default 경로, 곧 기본 게이트웨이로 보냅니다' },
+      { active: [4], text: 'default 가 없으면 내부 ping 은 되어도 인터넷은 안 됩니다' },
+    ],
+  },
+  'w8d3-trace-linux-master-1': {
+    nodes: [
+      { name: '출발지', sub: 'traceroute 실행' },
+      { name: '1번 라우터', sub: '홉 1' },
+      { name: '2번 라우터', sub: '홉 2' },
+      { name: '목적지', sub: '최종 도착' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'TTL 1 로 보내면 첫 라우터가 "시간 초과"를 돌려 줍니다' },
+      { active: [0, 2], text: 'TTL 을 2 로 늘리면 두 번째 라우터가 시간 초과를 알립니다' },
+      { active: [0, 3], text: '이렇게 TTL 을 1씩 늘려 경로의 홉이 하나씩 드러납니다' },
+      { active: [2], text: '특정 홉부터 * * * 가 나오면 그 지점 이후가 문제입니다' },
+    ],
+  },
+  'w8d3-ladder-linux-master-1': {
+    nodes: [
+      { name: '127.0.0.1', sub: 'TCP/IP 스택' },
+      { name: '게이트웨이', sub: 'L2/L3' },
+      { name: '외부 IP 8.8.8.8', sub: '라우팅 · 방화벽' },
+      { name: '도메인', sub: 'DNS' },
+      { name: 'ss -tlnp', sub: '로컬 서비스 포트' },
+    ],
+    steps: [
+      { active: [0], text: '자기 자신에게 ping 해 TCP/IP 스택이 정상인지 봅니다' },
+      { active: [1], text: '게이트웨이까지 되는지 봅니다' },
+      { active: [2], text: '외부 IP 로 되는지 보아 라우팅·방화벽을 확인합니다' },
+      { active: [3], text: '3번까지 되는데 도메인이 안 되면 DNS 문제입니다' },
+      { active: [4], text: '마지막으로 로컬 서비스 포트가 LISTEN 인지 확인합니다' },
+    ],
+  },
+  'w8d4-arp-linux-master-1': {
+    nodes: [
+      { name: '호스트 A', sub: '통신하려는 쪽' },
+      { name: '브로드캐스트', sub: '이 IP 의 MAC 을 아는 사람?' },
+      { name: '같은 네트워크의 호스트', sub: '유니캐스트로 응답' },
+      { name: '게이트웨이', sub: '다른 네트워크용 MAC' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'ARP 는 상대 IP 의 MAC 을 브로드캐스트로 묻습니다' },
+      { active: [1, 2], text: '해당 호스트가 자기 MAC 을 유니캐스트로 알려 줍니다' },
+      { active: [0, 2], text: '알아낸 IP↔MAC 은 ARP 캐시에 남습니다' },
+      { active: [0, 3], text: '다른 네트워크면 상대의 MAC 이 아니라 게이트웨이의 MAC 을 알아냅니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -181,6 +273,47 @@ export const PICKS: Record<string, PickData> = {
       { label: '하드웨어 수준의 강한 격리', on: [0], note: '컨테이너는 커널을 공유해 상대적으로 격리가 약합니다.' },
       { label: 'Docker · Podman · LXC', on: [1], note: '컨테이너의 대표 도구입니다.' },
       { label: 'KVM · VirtualBox', on: [0], note: '가상 머신의 대표 도구입니다.' },
+    ],
+  },
+  'w8d1-subnet-linux-master-1': {
+    boxes: [
+      { name: '192.168.1.0/26', sub: '네트워크 .0 · 브로드캐스트 .63' },
+      { name: '192.168.1.64/26', sub: '네트워크 .64 · 브로드캐스트 .127' },
+      { name: '192.168.1.128/26', sub: '네트워크 .128 · 브로드캐스트 .191' },
+      { name: '192.168.1.192/26', sub: '네트워크 .192 · 브로드캐스트 .255' },
+    ],
+    options: [
+      { label: '192.168.1.10', on: [0], note: '64 의 배수 중 10 이하 최대는 0 입니다.' },
+      { label: '192.168.1.100', on: [1], note: '64 의 배수 중 100 이하 최대는 64 라 네트워크 192.168.1.64, 브로드캐스트 192.168.1.127 입니다.' },
+      { label: '192.168.1.130', on: [2], note: '64 의 배수 중 130 이하 최대는 128 입니다.' },
+      { label: '192.168.1.200', on: [3], note: '64 의 배수 중 200 이하 최대는 192 입니다.' },
+    ],
+  },
+  'w8d4-domain-linux-master-1': {
+    boxes: [
+      { name: '허브', sub: '1계층' },
+      { name: '스위치', sub: '2계층 · MAC' },
+      { name: '라우터', sub: '3계층 · IP' },
+    ],
+    options: [
+      { label: '받은 신호를 모든 포트로, 충돌 도메인 공유', on: [0], note: '허브는 대역폭을 공유하고 충돌이 발생합니다.' },
+      { label: 'MAC 주소 테이블을 학습해 목적지 포트로만 전송', on: [1], note: '스위치는 포트마다 충돌 도메인을 나눕니다.' },
+      { label: 'IP 기반으로 네트워크 간 경로 결정', on: [2], note: '라우터는 다른 네트워크를 연결합니다.' },
+      { label: '브로드캐스트 도메인 분리', on: [2], note: '라우터(또는 VLAN)만 브로드캐스트 도메인을 나눕니다.' },
+    ],
+  },
+  'w8d5-layer-linux-master-1': {
+    boxes: [
+      { name: 'arp · ip neigh', sub: '2계층 · MAC' },
+      { name: 'ping · traceroute', sub: '3계층 · IP' },
+      { name: 'ss · netstat', sub: '4계층 · 포트' },
+      { name: 'dig · nslookup', sub: '7계층 · 이름' },
+    ],
+    options: [
+      { label: 'MAC 이 안 풀린다', on: [0], note: '2계층 문제는 arp 로 봅니다.' },
+      { label: '상대에게 도달이 안 된다', on: [1], note: '3계층 문제는 ping, 경로는 traceroute 입니다.' },
+      { label: '포트가 안 열린다', on: [2], note: '4계층 문제는 ss 로 봅니다.' },
+      { label: '이름이 안 풀린다', on: [3], note: '7계층 DNS 문제는 dig 로 봅니다.' },
     ],
   },
 };
