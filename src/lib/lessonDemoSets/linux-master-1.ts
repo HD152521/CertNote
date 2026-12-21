@@ -30,6 +30,51 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [0, 2], text: 'source script.sh 는 현재 셸 안에서 실행하므로 변수와 함수가 그대로 남습니다' },
     ],
   },
+  'w4d2-susudo-linux-master-1': {
+    nodes: [
+      { name: '사용자', sub: '명령을 치는 사람' },
+      { name: '대상 사용자 암호', sub: 'su 가 묻는 것' },
+      { name: '자기 암호', sub: 'sudo 가 묻는 것' },
+      { name: '/etc/sudoers', sub: '위임된 명령 목록' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'su 는 전환할 대상 사용자의 암호를 묻고, 통과하면 그 사람이 됩니다' },
+      { active: [0, 2], text: 'sudo 는 실행하는 사람 자신의 암호를 묻습니다' },
+      { active: [2, 3], text: 'sudoers 에 위임된 명령인지 확인합니다' },
+      { active: [0, 3], text: '허용된 명령만 빌려 실행하므로 root 암호를 공유하지 않아도 됩니다' },
+    ],
+  },
+  'w4d3-umask-linux-master-1': {
+    nodes: [
+      { name: '파일 최대 666', sub: 'rw-rw-rw- · x 는 기본 부여 안 함' },
+      { name: '디렉터리 최대 777', sub: 'rwxrwxrwx · 진입에 x 필요' },
+      { name: 'umask 027', sub: '켜진 비트가 끌 권한' },
+      { name: '파일 결과 640', sub: 'rw-r-----' },
+      { name: '디렉터리 결과 750', sub: 'rwxr-x---' },
+    ],
+    steps: [
+      { active: [2], text: 'umask 는 권한을 부여하는 것이 아니라 제거(마스킹)합니다' },
+      { active: [0], text: '파일은 실행 권한이 빠진 666 에서 출발합니다' },
+      { active: [1], text: '디렉터리는 진입에 x 가 필요해 777 에서 출발합니다' },
+      { active: [0, 2, 3], text: '파일은 666 & ~027 = 640 이 됩니다' },
+      { active: [1, 2, 4], text: '디렉터리는 777 & ~027 = 750 이 됩니다' },
+    ],
+  },
+  'w4d4-acl-linux-master-1': {
+    nodes: [
+      { name: '소유자', sub: 'owner 권한' },
+      { name: 'named user ACL', sub: '이름이 붙은 사용자 항목' },
+      { name: '소유 그룹 · named group', sub: '그중 해당하는 권한' },
+      { name: 'other', sub: '아무에도 안 맞을 때' },
+      { name: 'mask', sub: 'named 항목과 그룹 권한의 상한선' },
+    ],
+    steps: [
+      { active: [0], text: '사용자가 소유자면 owner 권한이 먼저 적용됩니다' },
+      { active: [1, 4], text: 'named user ACL 에 있으면 그 항목을 적용하되 mask 로 제한됩니다' },
+      { active: [2, 4], text: '소유 그룹이거나 named group ACL 에 있으면 그중 적용하며 mask 로 제한됩니다' },
+      { active: [3], text: '아무에도 안 맞으면 other 권한이 적용됩니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -75,6 +120,68 @@ export const PICKS: Record<string, PickData> = {
       { label: '터미널을 닫아도 작업 유지 (nohup cmd &)', on: [2], note: 'SIGHUP 을 무시하게 하고 &로 백그라운드에서 실행합니다.' },
       { label: '스크립트를 현재 셸에서 실행 (source)', on: [0, 3], note: 'source 는 현재 셸 안에서 읽어 변수와 함수를 그대로 남깁니다.' },
       { label: '직전 명령의 성패 확인 ($?)', on: [3], note: '종료 코드 0 이 성공이고 조건문이 이 값을 보고 분기합니다.' },
+    ],
+  },
+  'w4d1-files-linux-master-1': {
+    boxes: [
+      { name: '/etc/passwd', sub: '7필드 · 644 · 신원' },
+      { name: '/etc/shadow', sub: '9필드 · 000/400 · 해시와 수명' },
+      { name: '/etc/group', sub: '4필드 · 644 · 보조 멤버' },
+      { name: '/etc/gshadow', sub: '4필드 · 400 · 그룹 암호와 관리자' },
+    ],
+    options: [
+      { label: '로그인 셸과 홈 디렉터리', on: [0], note: 'passwd 의 6번째(홈)와 7번째(셸) 필드입니다.' },
+      { label: '암호 해시($6$ ...)', on: [1], note: '해시는 passwd 가 아닌 shadow 의 2번째 필드에 있습니다.' },
+      { label: '암호 수명 Min · Max · Warn', on: [1], note: 'shadow 의 4~6번째 필드입니다. 날짜는 1970-01-01 부터의 경과 일수입니다.' },
+      { label: '사용자의 기본 그룹 번호(GID)', on: [0, 2], note: 'passwd 4번째 필드의 GID 가 group 의 GID 와 매칭됩니다.' },
+      { label: '보조 그룹 멤버 목록', on: [2], note: 'group 의 4번째 필드는 보조 그룹 멤버만 나열합니다.' },
+      { label: '그룹 암호와 그룹 관리자', on: [3], note: '실제 그룹 암호 해시와 관리자 목록은 gshadow 에 있습니다.' },
+      { label: '짝 파일 정합성 검사 (pwck, grpck)', on: [0, 1, 2, 3], note: 'passwd↔shadow 는 pwck, group↔gshadow 는 grpck 로 검사합니다.' },
+    ],
+  },
+  'w4d2-pamflag-linux-master-1': {
+    boxes: [
+      { name: 'required', sub: '실패해도 끝까지 실행' },
+      { name: 'requisite', sub: '실패하면 즉시 중단' },
+      { name: 'sufficient', sub: '성공하면 즉시 성공' },
+      { name: 'optional', sub: '영향 없음' },
+    ],
+    options: [
+      { label: '실패 시 최종 실패가 확정되지만 나머지 모듈은 끝까지 실행', on: [0], note: 'required 는 어느 단계에서 틀렸는지 드러내지 않고 뒤 모듈을 마저 실행합니다.' },
+      { label: '실패 시 즉시 중단하고 실패 반환', on: [1], note: 'requisite 는 실패하면 바로 끊습니다.' },
+      { label: '성공하면 아래 같은 타입 모듈을 실행하지 않고 성공 반환', on: [2], note: '앞선 required 실패가 없을 때만 해당합니다. 아래 검증이 무력화되므로 스택 순서가 곧 정책입니다.' },
+      { label: '성공해도 실패해도 결과에 영향 없음', on: [3], note: '그 타입에 하나뿐일 때만 결과에 반영됩니다.' },
+      { label: '성공하면 계속 진행', on: [0, 1], note: 'required 와 requisite 모두 성공하면 다음 모듈로 넘어갑니다.' },
+    ],
+  },
+  'w4d4-special-linux-master-1': {
+    boxes: [
+      { name: 'SetUID (4)', sub: 'owner x 자리 → s' },
+      { name: 'SetGID (2)', sub: 'group x 자리 → s' },
+      { name: 'Sticky (1)', sub: 'other x 자리 → t' },
+    ],
+    options: [
+      { label: '/usr/bin/passwd (-rwsr-xr-x)', on: [0], note: '누가 실행하든 소유자(root) 권한으로 동작해 shadow 를 수정할 수 있습니다.' },
+      { label: '/tmp (drwxrwxrwt, 1777)', on: [2], note: '모두 쓸 수 있지만 남의 파일은 삭제할 수 없습니다.' },
+      { label: 'chmod 2775 /project 로 협업 디렉터리', on: [1], note: '그 안에 만든 파일의 그룹이 디렉터리의 그룹으로 상속됩니다.' },
+      { label: 'chmod 6755 program', on: [0, 1], note: 'SetUID(4)와 SetGID(2)를 함께 거는 값입니다.' },
+      { label: '대문자 S 또는 T 로 보일 때', on: [0, 1, 2], note: '특수 권한은 켜졌지만 그 자리에 실행 권한이 없다는 경고 신호입니다.' },
+    ],
+  },
+  'w4d5-week-linux-master-1': {
+    boxes: [
+      { name: '계정 파일', sub: 'passwd · shadow · group · gshadow' },
+      { name: '관리 명령', sub: 'useradd · usermod · chage · su · sudo' },
+      { name: '권한 산수', sub: 'rwx · 8진수 · chmod · umask' },
+      { name: '특수 권한 · ACL', sub: 'SetUID · SetGID · Sticky · setfacl' },
+    ],
+    options: [
+      { label: 'UID 0 계정 점검', on: [0], note: 'awk 로 passwd 의 3번 필드가 0 인 계정을 찾습니다. root 만 나와야 정상입니다.' },
+      { label: 'usermod -aG 로 보조 그룹 추가', on: [1], note: '-a 를 빠뜨리면 기존 보조 그룹이 통째로 교체됩니다.' },
+      { label: 'umask 022 → 파일 644, 디렉터리 755', on: [2], note: '파일은 666, 디렉터리는 777에서 출발해 umask 비트를 끕니다.' },
+      { label: 'find / -perm -4000 으로 SetUID 점검', on: [3], note: '의도치 않은 SetUID 바이너리를 찾는 보안 감사 명령입니다.' },
+      { label: '신규 직원 첫 로그인 때 암호 강제 변경', on: [0, 1], note: 'chage -d 0 으로 shadow 의 마지막 변경일을 0 으로 만듭니다.' },
+      { label: 'SetGID 협업 디렉터리 구축', on: [1, 2, 3], note: '그룹 생성(Day 2)과 권한(Day 3), SetGID 2775(Day 4)가 함께 쓰입니다.' },
     ],
   },
 };

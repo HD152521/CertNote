@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 계정 관리 명령과 권한 상승: useradd부터 sudo까지
 
-## 📌 핵심 정리
+오늘은 계정을 만들고 고치는 명령부터 su, sudo, PAM, LDAP 까지 권한과 인증의 도구를 본다.
+
+## 먼저 한눈에 보기
 
 - 계정 명령이 하는 일은 결국 하나다 — **네 파일을 짝 맞춰 빠짐없이 갱신하기**. 옵션마다 건드리는 필드가 정해져 있다.
 - `-g`는 기본 그룹 **하나**, `-G`는 보조 그룹 **여럿**. `usermod -G`만 쓰면 기존 보조 그룹이 **전부 교체**되니 `-aG`.
@@ -8,7 +11,7 @@
 - **`su`는 대상 암호로 "되기", `sudo`는 자기 암호로 "빌리기"**. sudoers는 반드시 `visudo`로 편집한다.
 - **PAM**은 인증을 모듈 스택으로 분리한 틀(`auth`·`account`·`password`·`session`), **LDAP**은 계정을 서버 한 곳에 모으는 프로토콜이다.
 
-## useradd — 계정 생성과 옵션이 건드리는 필드
+## useradd 와 옵션이 건드리는 필드
 
 계정 레코드를 vi로 직접 편집해도 동작은 하지만, 짝 파일 동기화와 홈 생성·스켈레톤 복사 같은 부수 작업을 빠뜨리기 쉽다. 그래서 전용 명령 세트를 쓴다.
 
@@ -31,12 +34,23 @@ useradd -u 1500 -g developers -G wheel,docker -d /home/alice -s /bin/bash -m -c 
 | `-e` | 계정 만료일(YYYY-MM-DD) | shadow 8번 |
 | `-r` | 시스템 계정으로 생성(UID 낮게) | passwd 3번 |
 
+## -g 와 -G, 그리고 -m
+
 `-g`(소문자)와 `-G`(대문자)의 차이가 시험 핵심이다. `-g`는 **기본 그룹 하나**(passwd의 GID)를, `-G`는 **보조 그룹 여럿**(group 파일 멤버 목록)을 지정한다. 소문자 g = 기본(하나), 대문자 G = 보조(여럿)로 외운다. 새로 만드는 파일의 소유 그룹은 `-g`로 정한 기본 그룹이 된다.
 
 `-m` 옵션은 단순히 빈 홈 디렉터리만 만드는 게 아니라 `/etc/skel`의 내용을 새 홈으로 복사한다. `.bashrc`, `.profile`, `.bash_logout` 같은 기본 설정 파일이 여기서 온다. 따라서 모든 신규 사용자에게 공통 설정을 배포하고 싶으면 `/etc/skel`에 파일을 넣어두면 된다. Red Hat 계열은 `useradd`가 기본으로 홈을 만들지만, Debian 계열의 `useradd`는 `-m`이 없으면 홈을 안 만들 수 있어 `-m`을 명시하는 습관이 안전하다.
 
 > ⚠️ **함정**: `useradd`와 `adduser`를 같은 것으로 보는 보기가 있다. `useradd`는 모든 배포판의 **저수준 표준 명령**이고, `adduser`는 Debian/Ubuntu 계열의 **대화형 래퍼 스크립트**(Perl)로 홈 생성·암호 설정까지 묻는다. 시험에서 "표준 계정 생성 명령"은 `useradd`다. Red Hat에서 `adduser`는 `useradd`의 심볼릭 링크일 뿐이다.
 
+```check
+q: `useradd -g developers -G wheel,docker alice` 에서 각 그룹은 어떤 그룹인가?
+- developers 는 보조 그룹, wheel·docker 는 기본 그룹
++ developers 는 기본 그룹, wheel·docker 는 보조 그룹
+- 셋 모두 보조 그룹
+why: 소문자 -g 는 기본 그룹 하나(passwd 의 GID), 대문자 -G 는 보조 그룹 여럿(group 파일 멤버 목록)입니다.
+```
+
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 계정 생성과 기본값 확인
 sudo useradd -m -s /bin/bash -c "Test User" testuser
@@ -44,8 +58,9 @@ sudo cat /etc/default/useradd      # useradd 기본값
 grep -E '^(UID_MIN|UID_MAX|PASS_MAX_DAYS)' /etc/login.defs
 getent passwd testuser
 ```
+<!-- /more -->
 
-## usermod / userdel — 계정 수정과 삭제
+## usermod: -aG 와 -G
 
 `usermod`는 기존 계정을 고친다. 옵션 다수가 `useradd`와 같지만, 보조 그룹 처리에 함정이 있다.
 
@@ -59,6 +74,16 @@ usermod -s /sbin/nologin alice     # 셸 변경(로그인 차단)
 
 > ⚠️ **함정**: **`usermod -G`만 쓰면 기존 보조 그룹이 모두 사라지고 지정한 그룹으로 교체**된다. 기존 그룹을 유지하며 추가하려면 반드시 `-a`(append)를 함께 써서 `usermod -aG`로 해야 한다. 시험에서 "alice를 docker 그룹에 추가하되 기존 그룹 유지" 보기의 정답은 `-aG`다. `-a`를 빠뜨린 `-G`는 위험한 오답이 된다.
 
+```check
+q: alice 를 docker 보조 그룹에 추가하되 기존 보조 그룹은 유지하는 명령은?
+- `usermod -G docker alice`
+- `usermod -g docker alice`
++ `usermod -aG docker alice`
+why: -a(append) 없이 -G 만 쓰면 기존 보조 그룹이 모두 지정한 그룹으로 교체됩니다.
+```
+
+## userdel 과 -r
+
 `userdel`은 계정을 지운다.
 
 ```bash
@@ -70,7 +95,7 @@ userdel -r alice                   # 홈 디렉터리와 메일 스풀까지 삭
 
 로그인 중이거나 프로세스가 떠 있는 사용자는 `userdel`이 거부될 수 있다(`user X is currently used by process`). `-f`(force)로 강제할 수 있으나 위험하다. 시험에서 "삭제가 안 되는 이유"로 "사용자가 현재 로그인/프로세스 실행 중"이 정답으로 나온다.
 
-## passwd / chage — 암호와 수명 정책 관리
+## passwd 와 chage 명령
 
 `passwd`는 암호를 설정·변경하고 잠금/해제도 한다. `chage`는 shadow의 수명 필드(3~8번)를 전담한다.
 
@@ -89,20 +114,24 @@ chage -E 2026-12-31 alice          # 계정 만료일 → shadow 8번
 chage -d 0 alice                   # 마지막 변경일 0 → 다음 로그인 시 강제 변경
 ```
 
+## chage 옵션은 shadow 필드와 1:1
+
 `chage`의 대문자/소문자 옵션이 shadow 필드와 1:1 대응한다. `-M`(대문자)=Max=최대 유효일, `-m`(소문자)=Min=최소 변경 간격, `-W`=Warn, `-E`=Expire(계정 만료), `-d`=마지막 변경일, `-I`=Inactive. Day 1의 shadow 9개 필드를 떠올리면 옵션이 어느 필드를 건드리는지 즉시 매칭된다.
 
 `passwd -e alice`(암호 만료)와 `chage -d 0 alice`(마지막 변경일을 1970-01-01로)는 결과가 같다 — 둘 다 다음 로그인 때 암호를 강제로 바꾸게 한다. 신규 직원 첫 로그인 시 초기 암호를 본인이 직접 재설정하게 만드는 표준 운영 기법이다.
 
 `passwd -d`(암호 삭제)와 `passwd -l`(잠금)을 혼동시키는 보기가 있다. `-d`는 암호를 **없애** 무암호 로그인이 가능해지는(위험) 상태고, `-l`은 해시 앞에 `!`를 붙여 로그인을 **차단**하는 상태다. 정반대 효과다.
 
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 수명 정책 적용 후 확인
 sudo chage -M 60 -W 7 testuser
 sudo chage -l testuser
 sudo passwd -S testuser            # 한 줄 요약(상태/최종변경/Min/Max/Warn/Inactive)
 ```
+<!-- /more -->
 
-## groupadd / gpasswd — 그룹 생성과 멤버 관리
+## groupadd 와 gpasswd
 
 ```bash
 groupadd -g 2000 webteam           # GID 2000으로 그룹 생성
@@ -119,9 +148,11 @@ gpasswd webteam                    # 그룹 암호 설정(newgrp용)
 
 `groupdel`은 그 그룹이 **어떤 사용자의 기본(primary) 그룹이면 삭제를 거부**한다. 먼저 그 사용자의 기본 그룹을 다른 것으로 바꾸거나 사용자를 지운 뒤 그룹을 삭제해야 한다. 보조 그룹인 경우엔 바로 삭제된다.
 
+<!-- more -->
 `newgrp` 명령은 그룹 암호를 입력해 현재 세션의 기본 그룹을 임시 변경한다. 1970~80년대에는 한 사용자가 여러 그룹을 동시에 가질 수 없었기에(당시 유닉스는 한 번에 하나의 그룹만 활성), 작업할 그룹을 `newgrp`로 갈아끼웠다. 지금은 보조 그룹을 동시에 여러 개 가질 수 있어 `newgrp`는 거의 안 쓰지만, 시험에서는 "그룹 암호(gshadow 2번)의 용도"로 그 흔적이 출제된다.
+<!-- /more -->
 
-## su — 다른 사용자로 전환
+## su: 다른 사용자로 전환
 
 `su`(substitute user)는 다른 사용자의 셸로 전환한다. 대상의 암호를 알아야 한다.
 
@@ -136,11 +167,9 @@ su -c "id" alice                   # alice 권한으로 단일 명령만 실행
 
 `su`로 root가 되려면 **root의 암호**를 알아야 한다. Ubuntu는 기본적으로 root 암호가 잠겨(`!`) 있어 `su -`가 막히고 `sudo`를 쓰도록 유도한다. "Ubuntu에서 `su -`가 안 되는 이유"의 정답은 "root 계정 암호가 설정/활성화되어 있지 않음"이다.
 
-## sudo와 /etc/sudoers — 권한의 위임
+## sudo: 자기 암호로 권한 빌리기
 
 `sudo`(superuser do)는 `su`와 철학이 다르다. `su`는 **대상의 암호**로 그 사람이 "되는" 것이고, `sudo`는 **자기 암호**로 미리 위임받은 권한만 빌려 단일 명령을 실행하는 것이다.
-
-![su 는 대상 사용자의 암호를, sudo 는 자기 암호를 묻고 sudoers 에 위임된 명령만 실행한다](/diagrams/linux-master-1-w4-su-vs-sudo.svg)
 
 ```bash
 sudo systemctl restart nginx       # 자기 암호로 인증 후 root 권한 명령 실행
@@ -148,6 +177,20 @@ sudo -u alice whoami               # alice 권한으로 실행(→ alice 출력)
 sudo -i                            # root의 로그인 셸 진입(su - 유사)
 sudo -l                            # 내가 sudo로 할 수 있는 명령 목록 확인
 ```
+
+```demo
+w4d2-susudo-linux-master-1
+```
+
+```check
+q: `sudo systemctl restart nginx` 를 실행할 때 sudo 가 묻는 암호는?
++ 명령을 실행하는 사용자 자신의 암호
+- root 의 암호
+- 대상 서비스(nginx)의 암호
+why: su 는 대상 사용자의 암호를, sudo 는 자기 자신의 암호를 묻습니다. 이 차이를 뒤바꾼 보기가 오답입니다.
+```
+
+## /etc/sudoers 와 visudo
 
 권한 정의는 `/etc/sudoers`(반드시 `visudo`로 편집)에 있다. 한 줄의 문법:
 
@@ -173,6 +216,7 @@ sudoers는 반드시 **`visudo`로 편집**해야 한다. `visudo`는 저장 시
 
 `su`는 **대상 사용자의 암호**를, `sudo`는 **자기 자신의 암호**를 묻는다. 이 차이를 뒤바꾼 보기가 오답이다. 그래서 sudo는 root 암호를 팀원에게 공유하지 않고도 특정 명령만 위임할 수 있어 감사·최소권한 원칙에 부합한다. 또 `NOPASSWD:`는 편하지만 자동화/CI에서만 제한적으로 쓰고, 사람 계정에 남발하면 보안 위협이다.
 
+<!-- more -->
 한 회사가 운영 서버 root 암호를 팀원 전원에게 공유했다가 퇴사자가 생길 때마다 root 암호를 전부 바꿔야 하는 운영 지옥에 빠졌다. `sudo` 기반으로 전환하자 각자 자기 암호로 인증하고, sudoers에 "누가 어떤 명령을 할 수 있는지"가 기록되며, `/var/log/secure`(또는 `auth.log`)에 모든 sudo 사용이 감사 로그로 남았다. 퇴사자는 그 계정만 비활성화하면 끝이었다. 이것이 "su 공유 모델 → sudo 위임 모델"로 넘어가는 표준 보안 진화다.
 
 ```bash
@@ -181,10 +225,9 @@ sudo -l                            # 내가 가진 sudo 권한 목록
 sudo visudo -c                     # sudoers 문법 검사만(편집 안 함)
 groups                             # 내가 sudo/wheel 그룹에 속했는지
 ```
+<!-- /more -->
 
-## PAM — 인증을 모듈로 분리하는 틀
-
-![PAM 제어 플래그 required, requisite, sufficient, optional 의 성공과 실패 처리](/diagrams/linux-master-1-w4-pam-flags.svg)
+## PAM: 인증을 모듈로 분리
 
 - `login`·`sshd`·`su`·`sudo`·`passwd`는 모두 "이 사람이 맞는가"를 확인한다. 프로그램마다 shadow를 직접 읽도록 짜면 인증 방식 하나 바꿀 때 전부를 고쳐야 한다.
 - **PAM**(Pluggable Authentication Modules, 착탈식 인증 모듈)은 **인증 로직을 공유 라이브러리(`.so` 모듈)로 떼어내고 프로그램은 "인증해 달라"고 요청만 하게** 만든 구조다.
@@ -205,6 +248,8 @@ session    required     pam_limits.so
   - `session` — 세션 준비·정리(자원 제한·기록)
 - 같은 타입의 모듈은 순서대로 쌓여(stack) 실행되고, **제어 플래그**가 각 모듈의 성패를 최종 판정에 반영하는 방식을 정한다.
 
+## PAM 제어 플래그
+
 | 제어 플래그 | 성공 시 | 실패 시 |
 |-------------|---------|---------|
 | `required` | 계속 진행 | **최종 실패 확정**, 나머지 모듈은 끝까지 실행 |
@@ -222,6 +267,12 @@ session    required     pam_limits.so
 
 `sufficient`가 성공하면 **그 아래 같은 타입 모듈은 아예 실행되지 않는다**. 밑에 놓은 실패 횟수 카운터나 추가 검증이 통째로 무력화되므로 스택의 순서가 곧 정책이다. `required`와 `requisite`는 실패 시 결과는 같지만, `required`는 뒤 모듈을 마저 실행해 **어느 단계에서 틀렸는지 노출하지 않고** `requisite`는 즉시 끊는다.
 
+```demo
+w4d2-pamflag-linux-master-1
+```
+
+## limits.conf: 자원 제한
+
 - **`/etc/security/limits.conf`**는 `pam_limits.so`가 읽어 적용하는 자원 제한 파일이다.
 - 한 줄은 `대상 종류 항목 값` 네 칸으로 구성된다.
   - 대상: 사용자명 · `@그룹명` · `*`(전체)
@@ -236,7 +287,7 @@ alice        soft   nproc    200
 
 현재 셸에 걸린 값은 `ulimit -a`(soft)·`ulimit -Ha`(hard)로 본다. `limits.conf`는 **PAM을 거치는 로그인 세션**에만 적용되므로 systemd가 직접 띄우는 데몬에는 먹지 않는다. 그런 서비스는 유닛 파일의 `LimitNOFILE=` 같은 지시어로 따로 지정해야 한다.
 
-## LDAP — 계정을 서버 한 곳에 모으기
+## LDAP: 계정을 서버 한 곳에
 
 - 지금까지의 계정은 모두 **그 서버 안의 `/etc/passwd`**에 있었다. 서버가 100대면 계정도 100벌이다.
 - **LDAP**(Lightweight Directory Access Protocol)은 사용자·그룹·조직 정보를 **디렉터리 서버 한 곳에 모아 두고** 여러 시스템이 조회해 쓰게 하는 프로토콜이다.
@@ -252,6 +303,8 @@ dn: cn=alice,ou=people,dc=example,dc=com
 - `ou`(Organizational Unit) — 조직 단위·컨테이너(`ou=people`)
 - `cn`(Common Name) — 항목의 이름(사람·그룹 이름)
 - `dn`(Distinguished Name) — 이들을 뿌리까지 이어 붙인 전체 경로
+
+## OpenLDAP, NSS, PAM, SSSD
 
 - 리눅스의 표준 구현은 **OpenLDAP**, 데몬은 **`slapd`**(평문 389/tcp, TLS 전용 LDAPS 636/tcp)다.
 - 서버 설정은 예전의 `/etc/openldap/slapd.conf`에서 지금은 동적 설정 디렉터리 `/etc/openldap/slapd.d/`(`cn=config`)로 옮겨졌다.
@@ -281,7 +334,7 @@ ldapsearch -x -H ldap://ldap.example.com -b "dc=example,dc=com" "(uid=alice)"
 
 - `su`는 대상 암호로 "되기", `sudo`는 자기 암호로 "빌리기". 이 한 문장이 권한 상승의 핵심이다.
 
-## 📖 용어
+## 용어 정리
 
 - **`/etc/skel`** : 새 계정의 홈에 복사되는 기본 설정 파일 모음. `useradd -m`이 이걸 퍼온다.
 - **`-g` vs `-G`** : 기본 그룹 하나를 정하는 옵션과 보조 그룹 여럿을 정하는 옵션.
