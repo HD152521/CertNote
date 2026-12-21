@@ -134,6 +134,38 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "권한 차단", "sub": "역할 세션·키 비활성화"}, {"name": "시크릿 회전", "sub": "유출 가능 값 교체"}, {"name": "범위 조사", "sub": "CloudTrail·Macie"}, {"name": "복구·강화", "sub": "원인 제거"}],
     steps: [{"active": [0], "text": "먼저 의심 자격 증명의 권한을 끊습니다"}, {"active": [1], "text": "접근 가능했던 시크릿을 모두 회전합니다"}, {"active": [2], "text": "CloudTrail로 실제로 무엇을 읽었는지 범위를 조사합니다"}, {"active": [3], "text": "원인을 제거하고 재발 방지 통제를 추가합니다"}],
   },
+  "w7d1-9-scs-c03": {
+    nodes: [{"name": "로그 파일", "sub": "매 시간 SHA-256 해시"}, {"name": "digest 파일", "sub": "해시 목록에 서명"}, {"name": "이전 digest", "sub": "해시 체인으로 연결"}, {"name": "validate-logs", "sub": "변조·삭제 검출"}],
+    steps: [{"active": [0], "text": "CloudTrail이 로그 파일마다 해시를 계산합니다"}, {"active": [1], "text": "매 시간 해시를 모아 서명한 digest 파일을 별도 위치에 씁니다"}, {"active": [2], "text": "각 digest가 직전 digest의 해시를 담아 체인이 됩니다"}, {"active": [3], "text": "validate-logs가 서명과 체인을 검증해 변조나 삭제를 알립니다"}],
+  },
+  "w7d2-4-scs-c03": {
+    nodes: [{"name": "NON_COMPLIANT", "sub": "규칙이 위반 탐지"}, {"name": "교정 액션", "sub": "SSM Automation"}, {"name": "리소스", "sub": "원하는 상태로 수정"}, {"name": "재평가", "sub": "COMPLIANT 확인"}],
+    steps: [{"active": [0], "text": "규칙이 퍼블릭 읽기 버킷 같은 위반을 탐지합니다"}, {"active": [1], "text": "자동 교정이 켜져 있으면 SSM Automation 문서가 실행됩니다"}, {"active": [2], "text": "리소스가 안전한 상태로 바뀝니다"}, {"active": [3], "text": "다시 평가해 COMPLIANT를 확인합니다. 교정 로직은 멱등해야 루프가 생기지 않습니다"}],
+  },
+  "w7d3-3-scs-c03": {
+    nodes: [{"name": "EC2 인스턴스", "sub": "평소와 다른 외부 대량 전송"}, {"name": "Flow Log", "sub": "ACCEPT 대용량 egress"}, {"name": "Resolver Query Log", "sub": "의심 도메인 질의"}, {"name": "조치", "sub": "격리·증거 보존"}],
+    steps: [{"active": [0], "text": "EC2가 평소와 달리 외부 미상 IP로 대량 데이터를 보냅니다"}, {"active": [1], "text": "Flow Log의 egress ACCEPT에서 목적지 IP와 바이트 수로 규모를 가늠합니다"}, {"active": [2], "text": "DNS 쿼리 로그에서 같은 시간대의 의심 도메인 조회를 대조합니다"}, {"active": [3], "text": "인스턴스를 격리하고 증거를 보존합니다"}],
+  },
+  "w7d4-5-scs-c03": {
+    nodes: [{"name": "워크로드 계정", "sub": "로그를 쓰기만"}, {"name": "로깅 계정", "sub": "S3 + Object Lock + KMS"}, {"name": "SCP", "sub": "로깅 끄기 금지"}, {"name": "검증", "sub": "digest·validate-logs"}],
+    steps: [{"active": [0], "text": "워크로드 계정은 로그를 쓰기만 할 수 있습니다"}, {"active": [1], "text": "로깅 계정이 Object Lock과 자기 소유 KMS 키로 보관합니다"}, {"active": [2], "text": "SCP가 StopLogging과 구성 변경을 막습니다"}, {"active": [3], "text": "validate-logs로 정기적으로 무결성을 증명합니다"}],
+  },
+  "w7d5-4-scs-c03": {
+    nodes: [{"name": "데이터 이벤트", "sub": "누가 객체에 접근"}, {"name": "Flow Logs", "sub": "어디로 나갔나"}, {"name": "Config", "sub": "버킷 정책 변경"}, {"name": "Macie·GuardDuty", "sub": "무엇이 유출됐나"}],
+    steps: [{"active": [0], "text": "데이터 이벤트로 접근 주체와 객체를 확인합니다"}, {"active": [1], "text": "Flow Logs로 외부 목적지를 확인합니다"}, {"active": [2], "text": "Config로 버킷 정책이 언제 바뀌었는지 확인합니다"}, {"active": [3], "text": "유출 데이터의 민감도를 평가합니다"}],
+  },
+  "w7d5-5-scs-c03": {
+    nodes: [{"name": "Config", "sub": "언제 열렸나"}, {"name": "CloudTrail", "sub": "누가 호출했나"}, {"name": "Flow Logs", "sub": "실제 접근이 있었나"}, {"name": "복구", "sub": "규칙 제거·자동 교정"}],
+    steps: [{"active": [0], "text": "Config 타임라인으로 규칙이 열린 시각을 찾습니다"}, {"active": [1], "text": "AuthorizeSecurityGroupIngress 호출자와 소스 IP를 확인합니다"}, {"active": [2], "text": "열려 있던 동안 실제 접속이 있었는지 확인합니다"}, {"active": [3], "text": "규칙을 닫고 재발 방지 규칙을 둡니다"}],
+  },
+  "w7d5-6-scs-c03": {
+    nodes: [{"name": "조직 트레일", "sub": "전 계정 멀티리전"}, {"name": "로깅 계정", "sub": "S3 + Object Lock"}, {"name": "SCP", "sub": "StopLogging 금지"}, {"name": "검증", "sub": "digest validate"}],
+    steps: [{"active": [0], "text": "관리 계정의 조직 트레일이 모든 계정을 기록합니다"}, {"active": [1], "text": "별도 로깅 계정에 Compliance 모드로 보관합니다"}, {"active": [2], "text": "SCP로 누구도 로깅을 끌 수 없게 합니다"}, {"active": [3], "text": "로그 파일 무결성 검증을 정기적으로 돌립니다"}],
+  },
+  "w7d5-7-scs-c03": {
+    nodes: [{"name": "봉쇄", "sub": "키 비활성화"}, {"name": "범위 파악", "sub": "CloudTrail 조회"}, {"name": "제거", "sub": "생성된 리소스 정리"}, {"name": "재발 방지", "sub": "키 교체·탐지"}],
+    steps: [{"active": [0], "text": "키는 삭제가 아니라 비활성화합니다"}, {"active": [1], "text": "키 ID로 호출 이력을 조회해 피해 범위를 파악합니다"}, {"active": [2], "text": "공격자가 만든 리소스와 세션을 제거합니다"}, {"active": [3], "text": "키 교체와 시크릿 스캔, 경보를 설정합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -436,5 +468,61 @@ export const PICKS: Record<string, PickData> = {
   "w6d5-13-scs-c03": {
     boxes: [{"name": "Secrets Manager", "sub": "자동 회전"}, {"name": "SSE-KMS", "sub": "키 접근 분리·감사"}, {"name": "DSSE-KMS", "sub": "이중 암호화"}, {"name": "SSE-C", "sub": "AWS에 키 안 맡김"}],
     options: [{"label": "DB 비밀번호를 자동 회전", "on": [0], "note": "Lambda 회전을 씁니다"}, {"label": "키 접근을 분리하고 감사한다", "on": [1], "note": "키 정책과 CloudTrail 기록이 따라옵니다"}, {"label": "이중 암호화 규제", "on": [2], "note": "DSSE-KMS입니다"}, {"label": "AWS가 키를 저장하지 않게", "on": [3], "note": "요청마다 고객이 키를 제공합니다"}],
+  },
+  "w7d1-1-scs-c03": {
+    boxes: [{"name": "관리 이벤트", "sub": "제어 평면, 기본 켜짐"}, {"name": "데이터 이벤트", "sub": "데이터 평면, 기본 꺼짐"}, {"name": "Insights", "sub": "이상 호출량 분석, 기본 꺼짐"}],
+    options: [{"label": "누가 정책을 바꾸고 리소스를 만들었나", "on": [0], "note": "침해 경로를 재구성합니다"}, {"label": "누가 S3 객체를 내려받았나", "on": [1], "note": "피해 범위를 확정하려면 미리 켜 두어야 합니다"}, {"label": "평소와 다른 API 호출 폭증", "on": [2], "note": "침해를 발견하는 단서입니다"}],
+  },
+  "w7d1-2-scs-c03": {
+    boxes: [{"name": "Root", "sub": "루트 직접 사용"}, {"name": "IAMUser", "sub": "장기 키·콘솔 비밀번호"}, {"name": "AssumedRole", "sub": "임시 세션"}, {"name": "AWSService", "sub": "서비스가 대신 호출"}],
+    options: [{"label": "type이 Root", "on": [0], "note": "거의 항상 즉시 경보입니다. 왜 루트를 썼는지 묻습니다"}, {"label": "type이 IAMUser", "on": [1], "note": "accessKeyId가 유출·공유된 것은 아닌지 봅니다"}, {"label": "type이 AssumedRole", "on": [2], "note": "sessionContext에서 누가 그 역할을 맡았는지 추적합니다"}, {"label": "type이 AWSService", "on": [3], "note": "invokedBy로 정상 자동화인지 확인합니다"}],
+  },
+  "w7d2-1-scs-c03": {
+    boxes: [{"name": "CloudTrail", "sub": "사건: 누가 무엇을"}, {"name": "AWS Config", "sub": "상태: 그때 어떤 모습이었나"}, {"name": "VPC Flow Logs", "sub": "트래픽: 어떤 흐름이"}],
+    options: [{"label": "누가 버킷을 공개로 바꿨나", "on": [0], "note": "API 호출 1건의 행위자를 특정합니다"}, {"label": "그 버킷이 언제부터 얼마나 공개였나", "on": [1], "note": "상태가 구간으로 남아 노출 지속 기간을 산정합니다"}, {"label": "얼마나 많은 데이터가 나갔나", "on": [2], "note": "흐름의 바이트 수로 규모를 추정합니다"}],
+  },
+  "w7d2-2-scs-c03": {
+    boxes: [{"name": "COMPLIANT", "sub": "기준 만족"}, {"name": "NON_COMPLIANT", "sub": "기준 위반"}, {"name": "NOT_APPLICABLE", "sub": "평가 대상 아님"}, {"name": "INSUFFICIENT_DATA", "sub": "평가하지 못함"}],
+    options: [{"label": "규칙 결과가 초록", "on": [0], "note": "기준을 만족합니다"}, {"label": "규칙 결과가 빨강", "on": [1], "note": "위반입니다. 교정이 필요합니다"}, {"label": "규칙이 해당 리소스를 보지 않는다", "on": [2], "note": "정상입니다"}, {"label": "회색 결과가 계속된다", "on": [3], "note": "평가 자체가 실패한 것이라 실질적으로 위험입니다. 원인을 찾습니다"}],
+  },
+  "w7d2-5-scs-c03": {
+    boxes: [{"name": "Aggregator", "sub": "모으기만 함"}, {"name": "Recorder", "sub": "각 계정·리전에서 켜져 있어야 함"}],
+    options: [{"label": "집계했는데 일부 계정이 비어 있다", "on": [1], "note": "그 계정·리전의 recorder가 꺼져 있습니다"}, {"label": "40개 계정이 조직에 합류했다", "on": [0, 1], "note": "aggregator로 보되 recorder 활성화를 별도로 확인합니다"}],
+  },
+  "w7d3-1-scs-c03": {
+    boxes: [{"name": "SYN만 다수", "sub": "포트 스캔"}, {"name": "ICMP 대량", "sub": "스캔·터널링 의심"}, {"name": "UDP 53 대량", "sub": "DNS 터널링"}, {"name": "GRE·ESP·AH", "sub": "예상 못한 VPN·터널"}],
+    options: [{"label": "한 출발지에서 SYN만 수천 건", "on": [0], "note": "연결이 완성되지 않는 포트 스캔 패턴입니다"}, {"label": "ICMP가 갑자기 많다", "on": [1], "note": "스캔이나 터널링을 의심합니다"}, {"label": "UDP 53 트래픽이 비정상적으로 크다", "on": [2], "note": "데이터를 DNS에 실어 나르는 터널링일 수 있습니다"}, {"label": "프로토콜 47·50·51이 나타난다", "on": [3], "note": "승인되지 않은 터널이 서 있다는 신호입니다"}],
+  },
+  "w7d3-5-scs-c03": {
+    boxes: [{"name": "VPC Flow Logs", "sub": "메타데이터, 차단 안 함"}, {"name": "Traffic Mirroring", "sub": "전체 패킷, 분석용"}, {"name": "Resolver Query Log", "sub": "DNS 기록"}, {"name": "DNS Firewall", "sub": "도메인 차단"}, {"name": "Network Firewall", "sub": "L3~L7 검사·차단"}],
+    options: [{"label": "트래픽 메타데이터로 이상 탐지", "on": [0], "note": "페이로드는 보지 않습니다"}, {"label": "페이로드까지 봐야 한다", "on": [1], "note": "전체 패킷을 복제해 분석합니다"}, {"label": "감염 호스트가 어떤 도메인을 조회했나", "on": [2], "note": "DNS 쿼리 로그가 답합니다"}, {"label": "악성 도메인 조회를 막는다", "on": [3, 4], "note": "DNS Firewall이나 Network Firewall이 막을 수 있습니다"}],
+  },
+  "w7d4-1-scs-c03": {
+    boxes: [{"name": "별도 로깅 계정", "sub": "운영 계정 침해 대비"}, {"name": "Object Lock Compliance", "sub": "로깅 계정 권한 탈취 대비"}, {"name": "무결성 검증", "sub": "변조 검출"}, {"name": "SSE-KMS + 키 정책", "sub": "열람 통제"}, {"name": "조직 트레일 + SCP + 경보", "sub": "로깅 끄기 대비"}],
+    options: [{"label": "공격자가 운영 계정에서 로그 버킷을 지운다", "on": [0], "note": "로그를 다른 계정에 두면 운영 계정 권한으로 지울 수 없습니다"}, {"label": "로깅 계정 루트로 삭제를 시도한다", "on": [1], "note": "Compliance 모드는 루트도 우회할 수 없습니다"}, {"label": "한 줄을 조용히 수정한다", "on": [2], "note": "막지는 못하고 변조를 검출합니다"}, {"label": "로그에서 내부 구조를 파악한다", "on": [3], "note": "키 정책으로 복호화를 통제합니다"}, {"label": "침해 직후 StopLogging을 호출한다", "on": [4], "note": "SCP로 막고 즉시 경보를 겁니다"}],
+  },
+  "w7d4-2-scs-c03": {
+    boxes: [{"name": "Governance", "sub": "우회 권한자 가능"}, {"name": "Compliance", "sub": "누구도 불가"}, {"name": "Legal Hold", "sub": "기간 없음"}],
+    options: [{"label": "사내 정책, 랜섬웨어 완화", "on": [0], "note": "BypassGovernanceRetention 권한으로 풀 수 있습니다"}, {"label": "7년 규제 보존", "on": [1], "note": "기간 단축도 삭제도 불가합니다. 실수하면 되돌릴 수 없습니다"}, {"label": "소송 대응", "on": [2], "note": "해제할 때까지 보존합니다"}],
+  },
+  "w7d4-4-scs-c03": {
+    boxes: [{"name": "S3 집계", "sub": "증거 보관, Object Lock"}, {"name": "CloudWatch Logs 구독", "sub": "실시간 탐지·SIEM"}],
+    options: [{"label": "규제 대응과 증거 보관", "on": [0], "note": "사실상 무제한 보존과 불변성이 가능합니다"}, {"label": "거의 실시간 탐지와 SIEM 연동", "on": [1], "note": "스트림으로 소비합니다. 불변성은 안 됩니다"}],
+  },
+  "w7d5-1-scs-c03": {
+    boxes: [{"name": "CloudTrail 관리 이벤트", "sub": "누가 제어 평면 API를"}, {"name": "CloudTrail 데이터 이벤트", "sub": "누가 객체·함수에"}, {"name": "AWS Config", "sub": "리소스 상태 이력"}, {"name": "VPC Flow Logs", "sub": "IP 트래픽 메타데이터"}, {"name": "Resolver 쿼리 로그", "sub": "DNS 조회"}],
+    options: [{"label": "누가 보안 그룹을 바꿨나", "on": [0], "note": "제어 평면 API 호출이므로 관리 이벤트입니다"}, {"label": "누가 S3 객체를 내려받았나", "on": [1], "note": "기본으로 꺼져 있어 미리 켜 두어야 합니다"}, {"label": "언제부터 포트가 열려 있었나", "on": [2], "note": "구성 타임라인으로 답합니다"}, {"label": "어느 IP로 데이터가 나갔나", "on": [3], "note": "payload는 없고 메타데이터만 있습니다"}, {"label": "인스턴스가 어떤 도메인을 조회했나", "on": [4], "note": "Resolver를 거친 질의만 기록됩니다"}],
+  },
+  "w7d5-2-scs-c03": {
+    boxes: [{"name": "관리 이벤트", "sub": "기본 기록"}, {"name": "데이터 이벤트", "sub": "기본 꺼짐"}],
+    options: [{"label": "RunInstances, CreateBucket, AttachRolePolicy", "on": [0], "note": "관리 이벤트이고 기본으로 기록됩니다"}, {"label": "S3 GetObject, Lambda Invoke, DynamoDB PutItem", "on": [1], "note": "데이터 이벤트이고 selector로 켜야 합니다"}],
+  },
+  "w7d5-3-scs-c03": {
+    boxes: [{"name": "예방", "sub": "SCP, Object Lock, KMS 키 정책"}, {"name": "탐지", "sub": "CloudTrail, Config, GuardDuty"}, {"name": "대응", "sub": "EventBridge, SSM 자동화"}],
+    options: [{"label": "애초에 못 하게 막는다", "on": [0], "note": "SCP와 Object Lock이 대표적입니다"}, {"label": "일어난 일을 발견한다", "on": [1], "note": "이번 주 도구 대부분이 여기에 속합니다"}, {"label": "발견 즉시 조치한다", "on": [2], "note": "경보를 자동 조치로 연결합니다"}],
+  },
+  "w7d5-8-scs-c03": {
+    boxes: [{"name": "완전성", "sub": "조직 트레일 구성"}, {"name": "불변성", "sub": "Object Lock Compliance"}, {"name": "무결성", "sub": "validate-logs 결과"}],
+    options: [{"label": "빠짐없이 기록됐는가", "on": [0], "note": "멀티리전·전 계정 트레일 구성을 보여 줍니다"}, {"label": "아무도 지우지 못하는가", "on": [1], "note": "Compliance 설정과 버킷 정책을 보여 줍니다"}, {"label": "내용이 바뀌지 않았는가", "on": [2], "note": "검증 결과를 제시합니다"}],
   },
 };
