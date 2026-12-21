@@ -1,12 +1,19 @@
+<!-- layout: steps -->
 # Day 2 - 파티션과 마운트: fdisk · gdisk · parted · mkfs · mount/umount · /etc/fstab 6필드
 
-## 📌 핵심 정리
+오늘은 디스크가 쓰이기까지의 길을 따라간다. 장치 이름과 파티션 테이블, 파티션 도구, mkfs, mount, 그리고 /etc/fstab 의 6필드까지 이어진다.
+
+## 오늘의 큰 그림
 
 - 디스크가 쓰이기까지의 파이프라인은 **파티션 → 포맷(mkfs) → 마운트 → 영구화(fstab)**. 순서가 바뀌면 안 된다.
 - **MBR**은 2TB·주 파티션 4개 한계(논리는 5번부터), **GPT**는 사실상 무제한·128개·GUID 식별.
 - 도구 분담: **fdisk**(MBR 중심) · **gdisk**(GPT 전용) · **parted**(둘 다·스크립트 가능). fdisk는 **`w`를 눌러야 반영**된다.
 - fstab 6필드 = **장치(UUID) · 마운트포인트 · 타입 · 옵션 · dump · pass**. pass는 **루트 1, 나머지 2, 안 함 0**.
 - fstab을 고쳤으면 **재부팅 전에 `mount -a`로 검증**한다. 안 그러면 emergency mode로 떨어진다.
+
+```demo
+w5d2-pipeline-linux-master-1
+```
 
 ## 디스크 장치 이름과 파티션 명명 규칙
 
@@ -22,6 +29,7 @@
 
 숫자가 디스크 뒤에 바로 붙는지(`sda1`), `p`를 사이에 두는지(`nvme0n1p1`)가 헷갈리기 쉬운 포인트다. 이름이 숫자로 끝나는 장치(nvme, mmcblk 등)는 파티션 번호와 구분하려고 `p`를 넣는다. `sda`는 문자로 끝나니 바로 `1`을 붙여도 모호하지 않다.
 
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 디스크와 파티션 전체 조망
 lsblk                  # 트리 형태로 디스크-파티션-마운트 한눈에
@@ -29,6 +37,7 @@ lsblk -f               # + 파일시스템 타입, UUID, 마운트포인트
 fdisk -l               # 모든 디스크의 파티션 테이블 (root 필요)
 cat /proc/partitions   # 커널이 인식한 파티션 목록
 ```
+<!-- /more -->
 
 ## MBR vs GPT — 두 가지 파티션 테이블 방식
 
@@ -47,7 +56,21 @@ MBR의 "주 파티션 4개 제한"은 파티션 테이블 공간이 64바이트(
 
 > ⚠️ **함정**: 2TB가 넘는 디스크는 MBR로는 전체를 쓸 수 없다 — 2TB 이후 공간이 주소 표현 범위를 벗어난다. 대용량 디스크는 반드시 GPT여야 한다. 그리고 GPT는 UEFI 펌웨어와 짝을 이루는 게 정석이다.
 
+```demo
+w5d2-table-linux-master-1
+```
+
+```check
+q: MBR 디스크에서 5번째 파티션(`sda5`)의 정체는?
+- 다섯 번째 주 파티션
+- 확장 파티션
++ 첫 번째 논리 파티션
+why: 주 파티션은 최대 4개라 번호가 1~4번까지이고, 논리 파티션은 항상 5번부터 시작합니다.
+```
+
+<!-- more -->
 MBR(Master Boot Record)은 디스크 첫 512바이트에 부트로더 코드 + 파티션 테이블 + 시그니처를 욱여넣은 1983년의 설계다. 40년 전 PC의 제약이 오늘날 "주 파티션 4개" 같은 화석 규칙으로 남았다. GPT는 이 한계를 걷어내며 각 파티션에 고유 GUID를 부여해, 디스크 순서가 바뀌어도 파티션을 안정적으로 식별한다.
+<!-- /more -->
 
 ## 파티션 도구 3종: fdisk · gdisk · parted
 
@@ -75,6 +98,15 @@ fdisk /dev/sdb
 
 fdisk에서 `w`를 누르기 전까지는 **디스크에 아무것도 쓰이지 않는다.** 모든 편집은 메모리상에서만 일어나고, `w`가 커밋, `q`가 롤백이다. 실수했다면 `q`로 빠져나오면 원상복구된다. 시험에서 "fdisk 변경사항을 디스크에 반영하는 명령은?" → `w`.
 
+```check
+q: fdisk 에서 편집한 파티션 테이블을 실제 디스크에 반영하는 명령은?
++ w
+- p
+- q
+why: `w` 가 커밋이고 `q` 는 저장 없이 종료(롤백)입니다. `p` 는 출력만 합니다.
+```
+
+<!-- more -->
 parted는 비대화형으로 한 줄에 끝낼 수 있어 자동화에 유리하다. 예: `parted /dev/sdb --script mklabel gpt mkpart primary ext4 0% 100%`. 또 parted는 파티션 타입 라벨(`mklabel msdos` / `mklabel gpt`)로 MBR/GPT를 선택한다. fdisk가 단위를 섹터·실린더로 다루는 반면 parted는 `%`나 `GB` 같은 사람 친화적 단위를 쓴다.
 
 > ⚠️ **함정**: 파티션 타입 코드를 헷갈리지 말 것. `83`=Linux 일반, `82`=Linux swap, `8e`=Linux LVM, `fd`=Linux RAID autodetect. swap 파티션을 만들 때 타입을 `82`로 바꾸지 않아도 동작은 하지만, 시스템이 swap임을 자동 인식하는 데 도움을 준다. "LVM용 파티션 타입 코드는?" → `8e`.
@@ -85,6 +117,7 @@ fdisk /dev/sdb          # n→p→번호→크기 지정→w
 partprobe /dev/sdb      # 커널에 파티션 테이블 재읽기 요청
 lsblk /dev/sdb          # 새 파티션 확인
 ```
+<!-- /more -->
 
 ## mkfs — 파티션을 파일시스템으로 포맷
 
@@ -102,12 +135,14 @@ mke2fs -t ext4 /dev/sdb1   # ext 계열 저수준 도구
 
 `mkfs`를 **마운트된 파티션**이나 **사용 중인 파티션**에 실행하면 큰 사고다. 또 디스크 전체(`/dev/sdb`)에 포맷하면 파티션 테이블째 날아간다 — 반드시 파티션(`/dev/sdb1`)을 지정한다. "이미 데이터가 있는 파티션에 mkfs 하면?" → 전부 삭제된다.
 
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 포맷 후 확인
 mkfs.ext4 /dev/sdb1
 blkid /dev/sdb1          # 새로 생긴 UUID와 TYPE 확인
 tune2fs -L data /dev/sdb1   # 볼륨 라벨 부여 (선택)
 ```
+<!-- /more -->
 
 ## mount와 umount — 파일시스템을 트리에 붙이고 떼기
 
@@ -127,6 +162,7 @@ umount /dev/sdb1
 
 어떤 프로세스가 그 파일시스템 안의 파일을 쓰고 있으면 `umount`가 **"target is busy"** 로 거부된다. 누가 쓰는지는 `lsof /mnt/data` 또는 `fuser -m /mnt/data`로 찾는다. 정 안 되면 `umount -l`(lazy, 새 접근 차단 후 마지막 사용 끝나면 해제)을 쓴다. "마운트 중인 파티션 umount 거부 원인은?" → 사용 중인 프로세스 존재.
 
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 마운트 진단
 mount | grep sdb1            # sdb1이 어디 붙었나
@@ -134,10 +170,9 @@ findmnt /mnt/data           # 마운트 정보 트리 형태로
 fuser -m /mnt/data          # 사용 중인 프로세스 PID
 umount /mnt/data
 ```
+<!-- /more -->
 
 ## /etc/fstab — 부팅 시 자동 마운트의 6필드
-
-![/etc/fstab 6필드와 일반 파일시스템, 루트, 스왑의 예](/diagrams/linux-master-1-w5-fstab-fields.svg)
 
 - `mount` 명령은 **일시적**이다. 재부팅하면 사라진다.
 - 부팅 때마다 자동으로, 또는 `mount -a`로 일괄 재현하려면 **`/etc/fstab`**에 등록해야 한다.
@@ -159,6 +194,19 @@ UUID=abc-123  /mnt/data  ext4  defaults  0  2
 
 6번째 필드(pass/순서)가 함정이 되기 쉽다. **루트 파일시스템(`/`)은 1**, 그 외 검사할 파일시스템은 **2**, 검사 안 할 것(swap, 네트워크 FS 등)은 **0**이다. 1번을 먼저 검사하고 2번들을 병렬로 검사한다. "fstab 6번째 필드에서 루트 파일시스템 값은?" → 1.
 
+```demo
+w5d2-fstab-linux-master-1
+```
+
+```check
+q: fstab 의 6번째 필드(pass)에서 루트 파일시스템(`/`)에 쓰는 값은?
+- 0
+- 2
++ 1
+why: 루트는 1, 그 밖에 검사할 파일시스템은 2, 검사하지 않을 것은 0 입니다.
+```
+
+<!-- more -->
 1번 필드에 `/dev/sdb1` 같은 장치명을 쓰면 위험하다. 디스크를 추가/제거하면 커널이 부여하는 이름(`sdb` → `sdc`)이 바뀌어 엉뚱한 디스크가 마운트될 수 있다. **UUID**는 파일시스템에 고정된 고유 식별자라 순서가 바뀌어도 안전하다. `blkid`로 UUID를 확인해 `UUID=...` 형태로 적는 게 정석이다.
 
 5번(dump)과 6번(pass)을 헷갈리지 말 것. 5번은 백업 도구 `dump`용 플래그(거의 0), 6번은 부팅 시 `fsck` 검사 순서. 또 4번 옵션의 **`noauto`** 는 "부팅 시 자동 마운트 안 함, 수동 `mount`만 허용"이고, **`defaults`** 는 `rw,suid,dev,exec,auto,nouser,async`의 묶음이다.
@@ -187,7 +235,7 @@ systemctl daemon-reload            # systemd가 fstab 변경 인식
 
 다음 Day 3에서는 파티션을 유연하게 늘리는 LVM과 가상메모리 스왑을 다룬다.
 
-## 📖 용어
+### 용어
 
 - **파티션(partition)** : 물리 디스크를 논리적으로 나눈 구획. 이름은 `/dev/sda1`, `/dev/nvme0n1p1` 식이다.
 - **MBR** : 디스크 첫 512바이트에 부트코드와 파티션 테이블을 넣는 옛 방식. 2TB·주 파티션 4개 한계.
@@ -206,6 +254,7 @@ systemctl daemon-reload            # systemd가 fstab 변경 인식
 - **pass 필드(6번)** : 부팅 시 `fsck` 검사 순서. 루트는 1, 나머지는 2, 검사 안 하면 0.
 - **`noexec` / `nosuid`** : 그 파일시스템의 실행 파일 실행을 막거나 SUID 비트를 무시하는 보안 옵션.
 - **`mount -a`** : fstab에 적힌 것을 전부 마운트해 보는 명령. 재부팅 전 검증용 필수 절차다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
