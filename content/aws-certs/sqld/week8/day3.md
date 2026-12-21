@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - Oracle 과 SQL Server 차이
 
-## 📌 핵심 정리
+오늘은 Oracle과 SQL Server의 문법 차이를 정리한다.
+
+## 1. 오늘의 요점
 
 - 문자열 연결은 Oracle `||`, SQL Server `+` 다. Oracle `||` 는 NULL 을 건너뛰고, SQL Server `+` 는 NULL 을 만나면 NULL 이다.
 - NULL 대체는 Oracle `NVL`, SQL Server `ISNULL` 이다. `COALESCE`·`NULLIF`·`CASE` 는 두 DB 모두 쓴다. `DECODE`·`NVL2` 는 Oracle 에만 있다.
@@ -8,12 +12,13 @@
 - Top N 은 Oracle `ROWNUM`·`FETCH FIRST`, SQL Server `TOP(n)` 이다. 외부 조인 `(+)`, 계층형 질의 `CONNECT BY`, 차집합 `MINUS` 는 Oracle 표기이고 SQL Server 는 ANSI 조인·재귀 CTE·`EXCEPT` 를 쓴다.
 - Oracle 은 DML 뒤에 COMMIT 을 직접 하고 DDL 은 자동 커밋된다. SQL Server 는 기본이 AUTO COMMIT 이고, `BEGIN TRAN` 안에서는 DDL 도 ROLLBACK 된다.
 
-## 보기에 다른 DB 문법이 섞일 때
+## 2. 보기에 다른 DB 문법이 섞일 때
 
 이 트랙의 노트와 실습장은 Oracle 기준이지만, 시험 지문에는 "SQL Server 에서" 라고 적힌 문항도 있다. 이때 보기에는 두 DB 의 문법이 섞여 나온다. 같은 일을 하는 짝을 알고 있으면 "이 DB 에는 없는 함수" 를 고른 보기를 바로 지울 수 있다.
 
 앞 주차에서 그때그때 한 줄씩 짚은 차이를 여기서 한곳에 모은다. 실습장은 Oracle 이므로 Oracle 쪽은 실행 결과를 붙이고, SQL Server 쪽은 문법만 적는다.
 
+<!-- more -->
 | 구분 | Oracle | SQL Server | 처음 나온 노트 |
 |------|--------|-----------|------------|
 | 문자열 연결 | `\|\|`, `CONCAT(a, b)` | `+`, `CONCAT(a, b, …)` | W3 Day 1·2 |
@@ -32,8 +37,9 @@
 | 열 정의 변경 | `ALTER TABLE … MODIFY` | `ALTER TABLE … ALTER COLUMN` | W7 Day 5 |
 | 이름 변경 | `RENAME`, `ALTER TABLE … RENAME` | `sp_rename` | W7 Day 5 |
 | 자동 번호 | `SEQUENCE` | `IDENTITY` | 이 노트 |
+<!-- /more -->
 
-## 잇기와 NULL 바꾸기
+## 3. 잇기와 NULL 바꾸기
 
 Oracle 의 `||` 는 문자열 전용 연산자다. NULL 은 빈 문자열처럼 건너뛴다.
 
@@ -74,6 +80,11 @@ ORA-03302: (ORA-01722 details) invalid string value: KING
 
 NULL 을 다른 값으로 바꾸는 함수는 이름이 갈린다. COALESCE 는 표준 함수라 두 DB 에서 같다.
 
+```demo
+db-func-sqld
+```
+
+<!-- more -->
 ```sql
 SELECT EMPNO, ENAME, NVL(COMM, 0) AS NVL_COMM, COALESCE(COMM, MGR, 0) AS COAL FROM EMP WHERE EMPNO IN (7499, 7566, 7839) ORDER BY EMPNO;
 ```
@@ -99,8 +110,9 @@ SELECT ISNULL(COMM, 0) FROM EMP
 ERROR at line 1:
 ORA-00904: "ISNULL": invalid identifier
 ```
+<!-- /more -->
 
-## 이름만 다른 함수
+## 4. 이름만 다른 함수
 
 하는 일은 같고 이름이나 인자 모양만 다른 함수들이다.
 
@@ -134,7 +146,7 @@ SELECT SUBSTRING('DATABASE', 1, 4),                 -- DATA (SQL Server 2022 까
 - `CAST(값 AS 타입)` 은 표준 문법이라 두 DB 에 모두 있다. 타입 이름만 각 DB 의 것을 쓴다.
 - SYSDATE 에는 괄호가 없고 GETDATE 에는 괄호가 있다. `SYSDATE()` 나 `GETDATE` 로 쓴 보기는 둘 다 틀린 형태다.
 
-## '' 와 NULL, 그리고 정렬 위치
+## 5. '' 와 NULL, 그리고 정렬 위치
 
 Oracle 은 길이 0 인 문자열을 따로 두지 않는다. `''` 를 쓰면 곧 NULL 이다.
 
@@ -173,9 +185,19 @@ JAMES
 
 > ⚠️ **문항에 적힌 DBMS 를 먼저 본다.** NULL 정렬 위치와 `''` 처리는 두 DB 가 정반대다. "SQL Server 에서" 라고 적혀 있으면 위 결과를 뒤집어 읽는다.
 
-![NULL 연결·빈 문자열·정렬·치환에서 Oracle 과 SQL Server 의 차이](/diagrams/sqld-w8-oracle-vs-sqlserver-null.svg)
+```demo
+db-null-sqld
+```
 
-## 상위 N 행 자르기
+```check
+q: SQL Server의 오름차순에서 NULL 위치는?
++ 맨 앞
+- 맨 뒤
+- 제외
+why: Oracle과 반대입니다.
+```
+
+## 6. 상위 N 행 자르기
 
 Oracle 12c 부터는 ORDER BY 뒤에 행 제한 절을 붙인다. `WITH TIES` 를 주면 마지막 행과 값이 같은 행까지 남는다.
 
@@ -202,9 +224,7 @@ SELECT TOP(2) WITH TIES ENAME, SAL FROM EMP ORDER BY SAL DESC;
 - `TOP … WITH TIES` 는 ORDER BY 가 없으면 SQL Server 에서 오류다.
 - Oracle 의 ROWNUM 은 정렬 전에 번호가 붙어, 정렬 후 자르려면 인라인 뷰가 필요하다(W6 Day 3). TOP 과 FETCH FIRST 에는 이 함정이 없다.
 
-![SAL 내림차순 상위 2행은 SCOTT 과 FORD 가 동점이라 3행이 남고 Oracle 은 FETCH FIRST 2 ROWS WITH TIES, SQL Server 는 TOP(2) WITH TIES 를 쓴다](/diagrams/sqld-w8-top-n-with-ties.svg)
-
-## 조인·집합·분기
+## 7. 조인·집합·분기
 
 외부 조인을 WHERE 절의 `(+)` 로 쓰는 것은 Oracle 만의 표기다. SQL Server 는 ANSI 조인만 받는다.
 
@@ -252,7 +272,7 @@ ALLEN              30 ETC  ETC
 KING               10 ACCT ACCT
 ```
 
-## 계층형 질의와 재귀 CTE
+## 8. 계층형 질의와 재귀 CTE
 
 `START WITH … CONNECT BY PRIOR` 는 Oracle 의 계층형 질의 문법이다. KING 아래 2단계까지 펼친다.
 
@@ -285,7 +305,7 @@ SELECT LVL, ENAME, MGR FROM ORG WHERE LVL <= 2;
 - LEVEL 같은 의사 열은 없다. 깊이는 LVL 처럼 직접 열을 만들어 센다.
 - Oracle 도 11g R2 부터 재귀 WITH 를 지원한다. SQLD 에서 Oracle 의 계층형 질의라고 하면 CONNECT BY 를 가리킨다.
 
-## 트랜잭션과 DDL
+## 9. 트랜잭션과 DDL
 
 W7 Day 4 의 비교를 다시 짚는다. 같은 UPDATE 한 문장이라도 끝난 뒤의 상태가 다르다.
 
@@ -306,7 +326,19 @@ ROLLBACK TRAN;          -- SQL Server: T_TEMP 는 사라지고 ORDERS 의 행은
 - Oracle 에서 같은 흐름을 밟으면 CREATE 시점에 커밋이 일어나 ROLLBACK 으로 되돌릴 것이 남지 않는다.
 - SQL Server 도 `SET IMPLICIT_TRANSACTIONS ON` 이면 Oracle 처럼 COMMIT 을 직접 해야 한다. 문항이 따로 말하지 않으면 기본값 AUTO COMMIT 으로 본다.
 
-## 데이터 타입과 DDL 문법
+```demo
+db-ddl-sqld
+```
+
+```check
+q: SQL Server에서 BEGIN TRAN 안의 DDL은?
+- 자동 커밋된다
++ ROLLBACK된다
+- 실행할 수 없다
+why: Oracle의 DDL은 자동 커밋됩니다.
+```
+
+## 10. 데이터 타입과 DDL 문법
 
 | 용도 | Oracle | SQL Server |
 |------|--------|-----------|
@@ -346,6 +378,7 @@ Rollback complete.
 Table dropped.
 ```
 
+<!-- more -->
 - 열 길이를 20 으로 늘려 두었기 때문에 15자 이름과 18자 직무가 들어갔다. 늘리기 전의 VARCHAR2(10)·VARCHAR2(9) 였다면 둘 다 너무 길다.
 - 테이블 이름은 `RENAME 옛이름 TO 새이름` 외에 `ALTER TABLE 옛이름 RENAME TO 새이름` 으로도 바꾼다.
 
@@ -364,8 +397,9 @@ EXEC sp_rename 'T8D3_EMP', 'T8D3_STAFF';
 | 여러 열 변경 | 한 문장의 괄호 안에 나열 | 열마다 한 문장 |
 | 열 이름 변경 | `ALTER TABLE t RENAME COLUMN a TO b` | `sp_rename 't.a', 'b', 'COLUMN'` |
 | 테이블 이름 변경 | `RENAME a TO b`, `ALTER TABLE a RENAME TO b` | `sp_rename 'a', 'b'` |
+<!-- /more -->
 
-## 자동 번호: SEQUENCE 와 IDENTITY
+## 11. 자동 번호: SEQUENCE 와 IDENTITY
 
 주문 번호처럼 1, 2, 3 … 으로 늘어나는 키를 만들 때 Oracle 은 시퀀스 객체를 따로 만든다. 실습장은 시퀀스 생성을 지원하지 않아 문법만 본다.
 
@@ -386,8 +420,11 @@ INSERT INTO ORDERS (ITEM) VALUES ('PEN');     -- ORDER_ID 는 적지 않는다
 
 > 내일은 1과목 데이터 모델링 전체를 헷갈리는 개념 짝 위주로 다시 묶는다.
 
-## 📖 용어
+## 12. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **ISNULL** : 첫 인자가 NULL 이면 두 번째 인자를 돌려주는 SQL Server 함수. Oracle 의 NVL 에 해당한다.
 - **GETDATE()** : SQL Server 에서 현재 날짜와 시각을 돌려주는 함수. Oracle 의 SYSDATE 에 해당한다.
 - **CONVERT** : 값을 다른 타입으로 바꾸는 SQL Server 함수. 날짜를 문자로 바꿀 때 스타일 번호로 형식을 고른다.
@@ -398,6 +435,7 @@ INSERT INTO ORDERS (ITEM) VALUES ('PEN');     -- ORDER_ID 는 적지 않는다
 - **sp_rename** : SQL Server 에서 테이블·열 이름을 바꾸는 시스템 저장 프로시저.
 - **SEQUENCE** : 차례로 늘어나는 번호를 내주는 Oracle 의 독립 객체. NEXTVAL·CURRVAL 로 값을 얻는다.
 - **IDENTITY** : SQL Server 에서 열에 붙여 INSERT 때 번호를 자동으로 채우는 속성.
+<!-- /more -->
 
 ## 📝 연습 문제
 

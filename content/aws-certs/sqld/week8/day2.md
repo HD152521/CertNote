@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 2 - 함정 정리 2 (실행 순서와 조인)
 
-## 📌 핵심 정리
+오늘은 실행 순서와 자주 틀리는 함정을 정리한다.
+
+## 1. 오늘의 요점
 
 - SELECT 문은 적힌 순서가 아니라 **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY** 순서로 처리된다. SELECT 별칭은 그 뒤에 오는 ORDER BY 에서만 쓸 수 있다.
 - WHERE 는 묶기 전이라 집계 함수를 쓸 수 없고(ORA-00934), GROUP BY 뒤의 SELECT 에는 묶음 기준 열과 집계만 올 수 있다(ORA-00979).
@@ -8,7 +12,7 @@
 - 테이블 n 개를 이으면 조인 조건은 최소 n−1 개다. 하나라도 빠지면 그만큼 카티션 곱이 생긴다. `(+)` 는 **NULL 로 채워질 쪽**(모자란 쪽)에 붙인다.
 - 외부 조인의 안쪽 테이블 조건을 WHERE 에 두면 NULL 행이 떨어져 내부 조인처럼 된다. 단일행 서브쿼리가 두 행 이상을 돌려주면 ORA-01427, BETWEEN 은 양 끝을 포함한다.
 
-## 적힌 순서와 처리 순서
+## 2. 적힌 순서와 처리 순서
 
 SELECT 문은 SELECT 로 시작하지만, Oracle 이 처리하는 순서는 다르다. 실행 순서 문제는 "이 절에서 저 이름이 보이는가"로 바꿔 생각하면 풀린다.
 
@@ -20,8 +24,6 @@ SELECT 문은 SELECT 로 시작하지만, Oracle 이 처리하는 순서는 다�
 | 4 GROUP BY | 3 | 행을 묶는다 | 테이블의 열 |
 | 5 HAVING | 4 | 묶음을 거른다 | 묶음 기준 열, 집계 |
 | 6 ORDER BY | 6 | 결과를 정렬한다 | SELECT 별칭, 테이블의 열 |
-
-![SELECT 문의 적힌 순서와 처리 순서 — SELECT 만 다섯 번째로 밀린다](/diagrams/sqld-w8-execution-order.svg)
 
 이 표 하나로 아래 네 가지 오류와 동작이 설명된다.
 
@@ -54,6 +56,19 @@ ERROR at line 1:
 ORA-00904: "ANNUAL": invalid identifier
 ```
 
+```demo
+order-trap-sqld
+```
+
+```check
+q: SELECT 별칭을 쓸 수 있는 절은?
++ ORDER BY
+- WHERE
+- GROUP BY
+why: ORDER BY만 SELECT 뒤에 처리됩니다.
+```
+
+<!-- more -->
 - WHERE 에서는 별칭 대신 식을 그대로 다시 쓴다(`WHERE SAL * 12 > 30000`).
 - 시험은 GROUP BY·HAVING 에서도 SELECT 별칭을 쓸 수 없다는 규칙으로 판단한다. 실습장의 Oracle 23ai 는 `GROUP BY 별칭`·`HAVING 별칭`을 허용해 오류 없이 실행된다(W4 Day 2). 23ai 이전 버전에서는 ORA-00904 다.
 
@@ -127,8 +142,9 @@ SELECT DEPTNO, COUNT(*) AS CNT FROM EMP GROUP BY DEPTNO HAVING DEPTNO > 10 ORDER
 | 집계 함수 | 쓸 수 없다 (ORA-00934) | 쓸 수 있다 |
 | 집계 아닌 조건 | 쓸 수 있다 | 묶음 기준 열이면 쓸 수 있다 |
 | GROUP BY 없이 | 쓸 수 있다 | 쓸 수 있다. 전체가 한 묶음이 된다 |
+<!-- /more -->
 
-## ROWNUM 은 정렬보다 먼저 붙는다
+## 3. ROWNUM 은 정렬보다 먼저 붙는다
 
 ROWNUM 은 WHERE 를 통과하는 행에 붙는 번호다. ORDER BY 는 처리 순서의 마지막이니, 같은 SELECT 안에서는 **번호를 붙이고 자른 다음에** 정렬한다.
 
@@ -146,8 +162,6 @@ SELECT ROWNUM, ENAME, SAL FROM EMP WHERE ROWNUM <= 3 ORDER BY SAL DESC;
 
 - 먼저 읽힌 3행(실습 컨테이너에서는 SMITH·ALLEN·WARD)을 자른 뒤 그 3행만 정렬했다. 급여 상위 3명이 아니다. 어느 3행이 먼저 읽힐지도 보장되지 않는다.
 - 번호 순서가 2, 3, 1 로 뒤섞인 것이 "정렬 전에 번호가 붙었다"는 증거다.
-
-![WHERE ROWNUM<=3 ORDER BY SAL DESC 는 먼저 읽힌 3행에 번호를 매긴 뒤 정렬해 번호가 2,3,1로 뒤섞이고, 인라인 뷰에서 먼저 정렬하면 1,2,3 순서로 진짜 상위 3명이 나온다](/diagrams/sqld-w8-rownum-before-sort.svg)
 
 정렬을 인라인 뷰 안으로 넣으면 정렬된 결과에 번호가 붙는다.
 
@@ -177,7 +191,7 @@ SELECT COUNT(*) FROM EMP WHERE ROWNUM = 2;
 
 - `ROWNUM > 1` 도 같은 이유로 0행이다. 오류가 나지 않는다는 점이 보기에서 갈린다.
 
-## 조인 조건이 모자랄 때
+## 4. 조인 조건이 모자랄 때
 
 ### 카티션 곱과 n−1 개의 조건
 
@@ -232,6 +246,21 @@ SELECT COUNT(*) FROM EMP E, DEPT D, SALGRADE S WHERE E.DEPTNO = D.DEPTNO AND E.S
 | 모든 부서 | `D.DEPTNO = E.DEPTNO(+)` | `DEPT D LEFT JOIN EMP E` |
 | 모든 사원 | `E.DEPTNO = D.DEPTNO(+)` | `EMP E LEFT JOIN DEPT D` |
 
+> ⚠️ **함정**: 외부 조인 문제에서 WHERE 에 **NULL 로 채워질 쪽 테이블의 열** 조건이 `(+)` 없이 있으면, 외부 조인을 썼어도 결과 행 수는 내부 조인과 같다. 보기의 행 수를 셀 때 NULL 행을 먼저 지운다.
+
+```demo
+join-trap-sqld
+```
+
+```check
+q: 외부 조인의 안쪽 테이블 조건을 (+) 없이 WHERE에 두면?
+- 행이 늘어난다
++ 내부 조인과 행 수가 같아진다
+- 오류가 난다
+why: NULL로 채운 행이 조건에서 떨어집니다.
+```
+
+<!-- more -->
 - "남길 쪽에 붙인다"로 외우면 반대가 된다. 기호가 붙은 쪽이 부족해서 보충되는 쪽이다.
 
 ### 외부 조인 뒤의 WHERE
@@ -274,8 +303,6 @@ SALES          JAMES
 |------------------------|--------|-----------|
 | `(+)` 를 붙인 WHERE 조건, 또는 ON | 짝을 지을 때 | NULL 로 남는다 |
 | `(+)` 없는 WHERE 조건 | 외부 조인이 끝난 뒤 | 떨어진다 (내부 조인과 같아진다) |
-
-> ⚠️ **함정**: 외부 조인 문제에서 WHERE 에 **NULL 로 채워질 쪽 테이블의 열** 조건이 `(+)` 없이 있으면, 외부 조인을 썼어도 결과 행 수는 내부 조인과 같다. 보기의 행 수를 셀 때 NULL 행을 먼저 지운다.
 
 ### NATURAL JOIN·USING 의 공통 열에는 별칭을 붙이지 않는다
 
@@ -320,8 +347,9 @@ SELECT DEPTNO, DNAME FROM EMP E JOIN DEPT D USING (DEPTNO) WHERE E.ENAME = 'KING
 | `JOIN … ON` | 붙여야 한다 | 빼면 ORA-00918 |
 | `JOIN … USING (열)` | 붙이면 안 된다 | ORA-25154 |
 | `NATURAL JOIN` | 붙이면 안 된다 | ORA-25155 |
+<!-- /more -->
 
-## 서브쿼리와 집합 연산자
+## 5. 서브쿼리와 집합 연산자
 
 ### 단일행 연산자에 여러 행
 
@@ -382,10 +410,12 @@ PRESIDENT
 | 행 수 | 3 + 5 보다 적을 수 있다 (여기서 4) | 항상 3 + 5 = 8 |
 | 같은 쪽 안의 중복 | 함께 제거된다 | 그대로 둔다 |
 
+<!-- more -->
 - UNION 은 두 결과 사이의 중복만이 아니라 **한쪽 안의 중복**도 없앤다. 20번 부서의 CLERK 2개도 하나가 된다.
 - ORDER BY 는 집합 연산 전체 뒤에 한 번만 쓴다. 첫 SELECT 뒤에 넣으면 실습 컨테이너에서 ORA-03048 이 났다. 교재는 ORA-00933 으로 적는다.
+<!-- /more -->
 
-## 조건식의 경계
+## 6. 조건식의 경계
 
 ### BETWEEN 은 양 끝을 포함한다
 
@@ -453,12 +483,17 @@ A_B
 | `'A\_B' ESCAPE '\'` | O | X | X | `\_` 는 밑줄 문자 그 자체 |
 | `'A%B'` | O | O | O | `%` 는 0글자도 된다 |
 
+<!-- more -->
 - ESCAPE 문자는 `\` 로 정해져 있지 않다. `ESCAPE '#'` 이면 `'A#_B'` 로 쓴다. ESCAPE 절이 없으면 `\` 도 그냥 한 글자다.
 
 > 내일은 같은 SQL 이 Oracle 과 SQL Server 에서 어떻게 달라지는지(문자열 연결, Top N, 날짜 함수 등)를 짝지어 정리한다.
+<!-- /more -->
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **논리적 실행 순서** : SELECT 문의 절이 처리되는 순서. FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 다.
 - **ORA-00934** : WHERE 처럼 집계 함수를 쓸 수 없는 곳에 집계 함수를 썼을 때의 오류.
 - **ORA-00979** : GROUP BY 에 없는 열을 집계 없이 SELECT·HAVING 에 썼을 때의 오류.
@@ -466,6 +501,7 @@ A_B
 - **(+)** : Oracle 외부 조인 표기. 짝이 없을 때 NULL 로 채워질 쪽의 열에 붙인다.
 - **ORA-01427** : 단일행 연산자 뒤의 서브쿼리가 두 행 이상을 돌려줬을 때의 오류.
 - **ESCAPE** : LIKE 패턴에서 `%`·`_` 를 문자 그대로 찾게 할 표시 문자를 정하는 절.
+<!-- /more -->
 
 ## 📝 연습 문제
 
