@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 4 - NULL 함수와 CASE·DECODE
 
-## 📌 핵심 정리
+오늘은 NULL 처리 함수와 CASE, DECODE를 본다.
+
+## 1. 오늘의 요점
 
 - `NVL(a, b)` 는 a 가 NULL 이면 b, `NVL2(a, b, c)` 는 a 가 NULL 이 **아니면 b, NULL 이면 c** 다.
 - `NULLIF(a, b)` 는 두 값이 같으면 NULL, 다르면 a 다. `COALESCE` 는 NULL 이 아닌 **첫 번째** 인자를 돌려준다.
@@ -8,7 +12,7 @@
 - `CASE 컬럼 WHEN NULL` 은 NULL 을 못 잡는다. `DECODE` 는 NULL 끼리를 같다고 본다.
 - Oracle 은 빈 문자열 `''` 을 NULL 로 다룬다.
 
-## NULL 을 다루는 함수
+## 2. NULL 을 다루는 함수
 
 어제까지 NULL 이 산술을 NULL 로 만든다는 것을 봤다. 오늘의 함수들은 NULL 을 다른 값으로 바꾸거나, 반대로 값을 NULL 로 만든다.
 
@@ -19,8 +23,6 @@
 | `NULLIF(a, b)` | a = b 면 NULL, 아니면 a | `NULLIF(10, 10)` → NULL |
 | `COALESCE(a, b, c, …)` | 처음으로 NULL 이 아닌 값 | `COALESCE(NULL, NULL, 3)` → 3 |
 | `ISNULL(a, b)` | SQL Server 의 NVL | Oracle 에는 없다 |
-
-![NVL, NVL2, NULLIF, COALESCE 가 NULL 을 처리하는 규칙과 예](/diagrams/sqld-w3-null-functions.svg)
 
 ### NVL — NULL 을 기본값으로
 
@@ -39,6 +41,19 @@ TURNER              0          0       1500       1500
 JAMES                          0                   950
 ```
 
+```demo
+null-func-sqld
+```
+
+```check
+q: NULLIF(10, 10) 의 결과는?
++ NULL
+- 10
+- 0
+why: 두 값이 같으면 NULL입니다.
+```
+
+<!-- more -->
 - BLAKE 와 JAMES 는 `SAL + COMM` 이 NULL 이지만 `SAL + NVL(COMM, 0)` 은 급여가 그대로 나온다.
 - NULL 이 아닌 값(TURNER 의 0 포함)은 바뀌지 않는다.
 
@@ -137,8 +152,9 @@ SELECT COUNT(COMM) A, COUNT(NVL(COMM, 0)) B, SUM(COMM) C, AVG(COMM) D, AVG(NVL(C
 ```
 
 - `AVG(COMM)` 은 COMM 이 있는 4명으로 나눈 값(2200 / 4)이다. 14명 전체 평균을 원하면 `NVL` 로 0 을 채워야 한다(2200 / 14).
+<!-- /more -->
 
-## CASE — 조건에 따라 값 고르기
+## 3. CASE — 조건에 따라 값 고르기
 
 CASE 는 두 가지 모양이 있다.
 
@@ -177,6 +193,19 @@ FORD             3000 HIGH
 
 > ⚠️ **WHEN 의 순서가 결과를 바꾼다.** CASE 는 처음 참이 된 WHEN 에서 멈춘다. 아래처럼 넓은 조건(`>= 1500`)을 먼저 쓰면 SAL 3000 도 거기서 걸려 `HIGH` 가 한 명도 안 나온다.
 
+```demo
+case-order-sqld
+```
+
+```check
+q: CASE에서 ELSE를 빼고 해당 조건이 없으면?
+- 0
++ NULL
+- 오류
+why: ELSE가 없으면 NULL입니다.
+```
+
+<!-- more -->
 ```sql
 SELECT ENAME, SAL, CASE WHEN SAL >= 1500 THEN 'MID' WHEN SAL >= 3000 THEN 'HIGH' ELSE 'LOW' END GRADE FROM EMP WHERE DEPTNO = 20;
 ```
@@ -217,8 +246,9 @@ SELECT CASE 1 WHEN 1 THEN 'A' WHEN 2 THEN 2 END FROM DUAL
 ERROR at line 1:
 ORA-00932: expression (2) is of data type NUMBER, which is incompatible with expected data type CHAR
 ```
+<!-- /more -->
 
-## DECODE — Oracle 전용 simple CASE
+## 4. DECODE — Oracle 전용 simple CASE
 
 `DECODE(식, 값1, 결과1, 값2, 결과2, …, 기본값)` 은 simple CASE 를 함수 하나로 쓴 것이다.
 
@@ -255,11 +285,16 @@ TURNER              0 값있음    값있음
 JAMES                 NULL임    값있음
 ```
 
+> ⚠️ **Oracle 에서 `''` 는 NULL 이다.** 길이 0 인 문자열을 따로 두지 않는다. 그래서 `'' IS NULL` 은 참이고 `NVL('', 'EMPTY')` 는 `EMPTY` 다. SQL Server 는 `''` 와 NULL 을 다른 값으로 본다.
+
+```demo
+decode-null-sqld
+```
+
+<!-- more -->
 - simple CASE 는 `COMM = NULL` 로 비교한다. NULL 과의 `=` 는 참이 되지 않으므로 BLAKE·JAMES 도 `값있음` 으로 빠진다.
 - `DECODE` 는 NULL 과 NULL 을 같다고 본다. 그래서 NULL 을 제대로 골라낸다.
 - CASE 로 NULL 을 잡으려면 searched CASE 로 `CASE WHEN COMM IS NULL THEN …` 이라고 쓴다.
-
-> ⚠️ **Oracle 에서 `''` 는 NULL 이다.** 길이 0 인 문자열을 따로 두지 않는다. 그래서 `'' IS NULL` 은 참이고 `NVL('', 'EMPTY')` 는 `EMPTY` 다. SQL Server 는 `''` 와 NULL 을 다른 값으로 본다.
 
 ```sql
 SELECT CASE WHEN '' IS NULL THEN 'NULL' ELSE 'NOT NULL' END E, NVL('', 'EMPTY') N FROM DUAL;
@@ -278,9 +313,13 @@ NULL     EMPTY
 | 조건 분기 | `CASE`, `DECODE` | `CASE` |
 
 내일은 WHERE 절로 행을 골라내는 비교·논리 연산자와, NULL 이 낀 조건의 함정을 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 5. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **NVL** : 첫 인자가 NULL 이면 두 번째 인자로 바꿔 주는 Oracle 함수.
 - **NVL2** : NULL 여부에 따라 두 값 중 하나를 고르는 함수. NULL 이 아니면 두 번째, NULL 이면 세 번째.
 - **NULLIF** : 두 값이 같으면 NULL 을, 다르면 첫 값을 돌려주는 함수.
@@ -288,6 +327,7 @@ NULL     EMPTY
 - **simple CASE** : 하나의 식을 여러 값과 같은지 비교하는 CASE 형식.
 - **searched CASE** : WHEN 마다 조건식을 자유롭게 쓰는 CASE 형식.
 - **DECODE** : simple CASE 와 같은 일을 하는 Oracle 전용 함수. NULL 끼리를 같다고 본다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

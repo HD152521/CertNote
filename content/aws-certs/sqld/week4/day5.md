@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 5 - 표준 조인 (ANSI)
 
-## 📌 핵심 정리
+오늘은 ANSI 조인 문법과 ON·WHERE의 차이를 본다.
+
+## 1. 오늘의 요점
 
 - ANSI 표기는 조인 조건을 **FROM 절의 `ON`** 에 쓰고, WHERE 에는 행을 거르는 조건만 남긴다.
 - **NATURAL JOIN** 은 이름이 같은 열 **전부**로, **USING** 은 지정한 열로 EQUI 조인한다. 두 경우 모두 그 열에 **접두사를 붙이면 오류**다(ORA-25155, ORA-25154).
@@ -8,7 +12,7 @@
 - `LEFT`·`RIGHT`·`FULL OUTER JOIN` 은 이름의 방향 쪽 테이블을 모두 남긴다. FULL 은 Oracle `(+)`로는 쓸 수 없다.
 - 외부 조인에서 안쪽 테이블 조건을 **ON 에 두면 짝짓기 조건**, **WHERE 에 두면 결과 필터**다. 결과 행 수가 달라진다.
 
-## INNER JOIN ... ON
+## 2. INNER JOIN ... ON
 
 어제의 EQUI 조인을 ANSI 표기로 옮기면 쉼표 대신 `JOIN`을, WHERE 대신 `ON`을 쓴다.
 
@@ -44,7 +48,7 @@ ERROR at line 1:
 ORA-02000: missing ON or USING keyword
 ```
 
-## NATURAL JOIN
+## 3. NATURAL JOIN
 
 NATURAL JOIN 은 두 테이블에서 **이름이 같은 열을 모두 찾아** 그 열들의 값이 같은 행끼리 잇는다. 조건을 따로 쓰지 않는다.
 
@@ -85,6 +89,7 @@ SELECT * FROM DEPT D JOIN EMP E ON D.DEPTNO = E.DEPTNO WHERE EMPNO = 7839;
         10 ACCOUNTING     NEW YORK            7839 KING       PRESIDENT            1981-11-17       5000                    10
 ```
 
+<!-- more -->
 - NATURAL JOIN: 공통 열 DEPTNO 가 **맨 앞에 한 번**만 나오고 나머지 열이 이어진다. 10열이다.
 - ON 조인: 양쪽 DEPTNO 가 **둘 다** 나온다. 11열이다.
 
@@ -119,8 +124,9 @@ SELECT COUNT(*) FROM EMP NATURAL JOIN SALGRADE;
 
 - EMP 와 SALGRADE 에는 이름이 같은 열이 없다. 14 × 5 = 70 행이다.
 - 반대로 의도하지 않은 같은 이름 열(예: 두 테이블 모두에 있는 `NAME`)이 있으면 그 열까지 조건에 들어간다. NATURAL JOIN 은 열 이름에 결과가 좌우된다.
+<!-- /more -->
 
-## USING
+## 4. USING
 
 USING 은 같은 이름 열 중 **조인에 쓸 열을 직접 고른다**. 괄호 안에 열 이름을 쓴다.
 
@@ -157,7 +163,19 @@ ORA-25154: column part of USING clause cannot have qualifier
 
 - NATURAL JOIN 과 USING 은 같은 이름 열의 EQUI 조인만 된다. 이름이 다른 열이나 Non-EQUI 조건은 ON 으로만 쓴다.
 
-## CROSS JOIN
+```demo
+using-natural-sqld
+```
+
+```check
+q: USING 으로 지정한 열에 테이블 접두사를 붙이면?
++ 오류
+- 정상 실행
+- NULL
+why: ORA-25154가 납니다.
+```
+
+## 5. CROSS JOIN
 
 CROSS JOIN 은 카테시안 곱을 **일부러** 만들 때 쓴다.
 
@@ -186,11 +204,9 @@ ORA-03048: SQL reserved word 'ON' is not syntactically valid following '...(*) F
 
 - CROSS JOIN 뒤 WHERE 에 조건을 쓰는 것은 가능하다. 그러면 결과는 EQUI 조인과 같아진다.
 
-## OUTER JOIN — LEFT·RIGHT·FULL
+## 6. OUTER JOIN — LEFT·RIGHT·FULL
 
 방향은 `JOIN` 키워드를 기준으로 왼쪽 테이블·오른쪽 테이블을 가리킨다. 그 방향 쪽의 행이 짝이 없어도 모두 남는다.
-
-![INNER·LEFT OUTER·RIGHT OUTER·FULL OUTER JOIN 네 가지를 겹치는 두 원으로 비교](/diagrams/sqld-w4-ansi-joins.svg)
 
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
@@ -237,6 +253,11 @@ SELECT COUNT(*) FROM EMP E FULL OUTER JOIN DEPT D ON E.DEPTNO = D.DEPTNO;
         15
 ```
 
+```demo
+outer-dir-sqld
+```
+
+<!-- more -->
 - LEFT 와 RIGHT 는 테이블 순서를 바꾸면 서로 같다. `A LEFT JOIN B`는 `B RIGHT JOIN A`다.
 - FULL 은 "양쪽 짝 있는 행 + 왼쪽만 있는 행 + 오른쪽만 있는 행"이다. 이 데이터에서는 부서 없는 사원이 없어, DEPT 40 하나만 더해진 15행이다.
 
@@ -264,8 +285,9 @@ SELECT COUNT(*) FROM EMP E JOIN DEPT D ON E.DEPTNO = D.DEPTNO WHERE E.DEPTNO(+) 
 ERROR at line 1:
 ORA-25156: old style outer join (+) cannot be used with ANSI joins
 ```
+<!-- /more -->
 
-## ON 에 둘까, WHERE 에 둘까
+## 7. ON 에 둘까, WHERE 에 둘까
 
 INNER JOIN 에서는 조건을 ON 에 두든 WHERE 에 두든 결과가 같다. 외부 조인에서는 다르다. 부서별로 급여 3000 이상인 사원을 붙이되 모든 부서를 보이고 싶은 상황이다.
 
@@ -305,11 +327,22 @@ RESEARCH       SCOTT            3000
 | ON | **짝지을 때**. 조건에 맞는 사원만 짝으로 인정한다 | 짝이 없는 SALES·OPERATIONS 도 NULL 로 남는다 (5행) |
 | WHERE | **외부 조인이 끝난 뒤** 결과 행을 거른다 | NULL 행은 `NULL >= 3000`이 참이 아니라 떨어진다 (3행) |
 
-- WHERE 에 안쪽 테이블(EMP) 조건을 두면 NULL 로 채운 행이 사라져 사실상 INNER JOIN 이 된다. 어제 본 `E.SAL > 2900`에 `(+)`를 빠뜨린 경우와 같은 현상이다.
-
-![안쪽 테이블 조건을 ON에 두면 짝짓기 기준이라 짝 없는 부서도 NULL로 남고, WHERE에 두면 외부 조인이 끝난 뒤 결과를 걸러 NULL 행이 사라진다](/diagrams/sqld-w4-on-vs-where-outer.svg)
-
 > ⚠️ **함정**: 반대로 **남기는 쪽(DEPT) 조건을 ON 에 두면 행이 줄지 않는다.** `ON D.DEPTNO = E.DEPTNO AND D.DEPTNO = 10`은 "10번 부서만 사원과 짝지어라"는 뜻이다. 나머지 부서도 모두 결과에 남고 사원 열만 NULL 이 된다. 남기는 쪽의 행을 거르려면 WHERE 에 쓴다.
+
+```demo
+on-where-sqld
+```
+
+```check
+q: 남기는 쪽(DEPT) 조건을 LEFT JOIN의 ON에 두면?
+- DEPT 행이 걸러진다
++ DEPT 행은 줄지 않는다
+- 오류가 난다
+why: 거르려면 WHERE에 써야 합니다.
+```
+
+<!-- more -->
+- WHERE 에 안쪽 테이블(EMP) 조건을 두면 NULL 로 채운 행이 사라져 사실상 INNER JOIN 이 된다. 어제 본 `E.SAL > 2900`에 `(+)`를 빠뜨린 경우와 같은 현상이다.
 
 ```sql
 SELECT D.DNAME, E.ENAME
@@ -366,9 +399,13 @@ SALES                   6
 - Day 1 에서 EMP 만으로 GROUP BY 했을 때는 40번이 나오지 않았다. DEPT 를 기준으로 외부 조인하면 OPERATIONS 0 이 보인다.
 
 > 다음 주에는 쿼리 안에 쿼리를 넣는 서브쿼리를 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **ANSI 조인** : 조인 조건을 FROM 절의 `JOIN ... ON`으로 쓰는 표준 표기.
 - **INNER JOIN** : 조건에 맞는 짝이 있는 행만 남기는 조인. `INNER`는 생략할 수 있다.
 - **NATURAL JOIN** : 이름이 같은 열 전부로 자동 EQUI 조인한다. 공통 열이 없으면 카테시안 곱이다.
@@ -377,6 +414,7 @@ SALES                   6
 - **LEFT / RIGHT OUTER JOIN** : 왼쪽 / 오른쪽 테이블의 행을 짝이 없어도 모두 남기는 조인.
 - **FULL OUTER JOIN** : 양쪽 테이블의 행을 모두 남기는 조인. Oracle `(+)`로는 쓸 수 없다.
 - **ORA-25155 / ORA-25154** : NATURAL JOIN 공통 열 / USING 열에 접두사를 붙였을 때의 오류.
+<!-- /more -->
 
 ## 📝 연습 문제
 

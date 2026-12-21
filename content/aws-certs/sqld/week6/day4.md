@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 4 - 계층형 질의
 
-## 📌 핵심 정리
+오늘은 계층형 질의의 방향과 조건 위치를 본다.
+
+## 1. 오늘의 요점
 
 - `START WITH` 는 출발점(루트) 행을, `CONNECT BY` 는 부모와 자식을 잇는 조건을 정한다. EMP 에서 루트는 `MGR IS NULL` 인 KING 이다.
 - `PRIOR` 가 붙은 쪽이 이미 찾은 행이다. `PRIOR EMPNO = MGR` 은 부모 → 자식(순방향, 위에서 아래), `PRIOR MGR = EMPNO` 는 자식 → 부모(역방향, 아래에서 위)다.
@@ -8,7 +12,7 @@
 - 형제끼리 정렬하려면 `ORDER SIBLINGS BY` 를 쓴다. 일반 ORDER BY 는 트리 순서를 무너뜨린다.
 - WHERE 조건은 트리를 다 만든 뒤 **그 행만** 뺀다. CONNECT BY 의 조건은 그 행과 **아래 가지 전체**를 잘라 낸다.
 
-## 한 테이블 안의 나무 구조
+## 2. 한 테이블 안의 나무 구조
 
 EMP 의 MGR 열에는 관리자의 EMPNO 가 들어 있다. 같은 테이블 안에서 행이 다른 행을 가리키니, 따라가면 조직도가 된다.
 
@@ -20,12 +24,10 @@ KING (7839, MGR 없음)
                  └ SCOTT (7788) ── ADAMS
 ```
 
-![CONNECT BY PRIOR가 한 가지(KING→JONES→FORD→SMITH)를 타고 내려가며 LEVEL을 매기는 방식](/diagrams/sqld-w6-connect-by-tree.svg)
-
 - 이 구조를 한 번의 SELECT 로 위에서 아래로 훑는 문법이 계층형 질의다. Oracle 전용 문법이다.
 - 내일 볼 셀프 조인은 한 단계씩만 잇는다. 계층형 질의는 깊이와 관계없이 끝까지 따라간다.
 
-## 기본 문법
+## 3. 기본 문법
 
 ```text
 SELECT LEVEL, 열 …
@@ -47,7 +49,7 @@ CONNECT BY [NOCYCLE] PRIOR 부모쪽 열 = 자식쪽 열 [AND 가지치기 조�
 - 실행 순서는 START WITH → CONNECT BY → WHERE 다. WHERE 가 앞에 적혀 있어도 트리를 만든 뒤 적용된다.
 - `START WITH` 를 생략하면 모든 행이 각자 루트가 된다. `SELECT COUNT(*) FROM EMP CONNECT BY PRIOR EMPNO = MGR` 은 실습 컨테이너에서 39 를 돌려줬다. 14명 각자의 아래 가지를 모두 더한 수다.
 
-## 순방향 — 위에서 아래로
+## 4. 순방향 — 위에서 아래로
 
 KING 에서 출발해 부하 쪽으로 내려간다. `PRIOR EMPNO = MGR` 은 "직전 행의 EMPNO 를 MGR 로 가진 행이 다음"이라는 뜻이다.
 
@@ -74,6 +76,11 @@ SELECT LEVEL, RPAD(LPAD(' ', 2 * (LEVEL - 1)) || ENAME, 16) AS TREE, EMPNO, MGR 
          4       ADAMS                                                            7876       7788
 ```
 
+```demo
+hier-down-sqld
+```
+
+<!-- more -->
 - `LPAD(' ', 2 * (LEVEL - 1))` 는 LEVEL 1 에서 0칸, 2 에서 2칸, 3 에서 4칸의 공백을 만든다. 이름 앞에 붙이면 들여쓰기가 된다.
 - 바깥 `RPAD(…, 16)` 은 결과 열의 폭을 줄이려고 붙였다. 빼도 내용은 같다. TREE 열의 긴 구분선은 SQL*Plus 가 열의 최대 바이트 수만큼 그린 것이다.
 - 결과는 **깊이 우선**으로 나온다. BLAKE 의 부하를 다 보여 준 뒤에야 CLARK 으로 넘어간다.
@@ -105,8 +112,9 @@ SELECT LEVEL, RPAD(LPAD(' ', 2 * (LEVEL - 1)) || ENAME, 16) AS TREE FROM EMP STA
 ```
 
 - LEVEL 은 테이블 전체 기준이 아니라 **START WITH 로 정한 루트** 기준이다. JONES 가 1 이 된다.
+<!-- /more -->
 
-## 역방향 — 아래에서 위로
+## 5. 역방향 — 아래에서 위로
 
 PRIOR 의 위치를 바꾸면 방향이 뒤집힌다. `PRIOR MGR = EMPNO` 는 "직전 행의 MGR 을 EMPNO 로 가진 행", 즉 관리자가 다음이다.
 
@@ -133,14 +141,22 @@ SELECT LEVEL, ENAME, MGR FROM EMP START WITH ENAME = 'SMITH' CONNECT BY PRIOR MG
 | `PRIOR MGR = EMPNO` | 자식의 MGR | 역방향 (자식 → 부모) | 내 관리자를 찾는다 |
 | `EMPNO = PRIOR MGR` | 위와 같다 | 역방향 | |
 
-![PRIOR EMPNO = MGR는 부모의 EMPNO에 PRIOR가 붙어 부모에서 자식으로 내려가는 순방향이고, PRIOR MGR = EMPNO는 자식의 MGR에 PRIOR가 붙어 자식에서 부모로 올라가는 역방향이다](/diagrams/sqld-w6-prior-direction.svg)
-
 - 방향을 정하는 것은 등호의 좌우가 아니라 **PRIOR 가 어느 열에 붙었는가**다. "PRIOR 자식 열 = 부모 열"이면 역방향, "PRIOR 부모 열 = 자식 열"이면 순방향이다.
 - START WITH 와 방향이 맞지 않으면 트리가 자라지 않는다. `START WITH MGR IS NULL CONNECT BY PRIOR MGR = EMPNO` 는 KING 의 MGR 이 NULL 이라 KING 1행만 나온다.
 
-> ⚠️ **함정**: `PRIOR EMPNO = MGR` 과 `EMPNO = PRIOR MGR` 은 등호 왼쪽이 둘 다 EMPNO 처럼 보이지만 방향이 반대다. PRIOR 가 붙은 열이 EMPNO 면 순방향, MGR 이면 역방향이다.
+```check
+q: PRIOR MGR = EMPNO 의 전개 방향은?
++ 자식에서 부모로(역방향)
+- 부모에서 자식으로(순방향)
+- 형제 방향
+why: PRIOR가 MGR에 붙으면 위로 올라갑니다.
+```
 
-## ORDER SIBLINGS BY
+<!-- more -->
+> ⚠️ **함정**: `PRIOR EMPNO = MGR` 과 `EMPNO = PRIOR MGR` 은 등호 왼쪽이 둘 다 EMPNO 처럼 보이지만 방향이 반대다. PRIOR 가 붙은 열이 EMPNO 면 순방향, MGR 이면 역방향이다.
+<!-- /more -->
+
+## 6. ORDER SIBLINGS BY
 
 계층형 질의에 일반 ORDER BY 를 쓰면 정렬은 되지만 부모 아래 자식이 오는 모양이 깨진다.
 
@@ -160,7 +176,7 @@ BLAKE               2
 - `ORDER SIBLINGS BY ENAME` 은 트리 모양을 지킨 채 **같은 부모를 둔 형제끼리만** 정렬한다. 위 순방향 예제에서 BLAKE·CLARK·JONES 와 ALLEN·JAMES·MARTIN·TURNER·WARD 가 각각 이름순인 이유다.
 - ORDER SIBLINGS BY 가 없으면 형제의 순서는 보장되지 않는다. 이 노트의 트리 예제에 모두 붙인 이유다.
 
-## 경로와 루트, 잎 노드
+## 7. 경로와 루트, 잎 노드
 
 | 이름 | 돌려주는 값 |
 |------|----------|
@@ -191,6 +207,7 @@ SCOTT      KING                0 /KING/JONES/SCOTT
 ADAMS      KING                1 /KING/JONES/SCOTT/ADAMS
 ```
 
+<!-- more -->
 - 경로는 구분자로 **시작**한다. `/KING/JONES/SCOTT/ADAMS` 이지 `KING/JONES/…` 가 아니다.
 - SUBSTR 는 열 폭을 줄이려고 붙였다. 경로 내용은 그대로다.
 - LEAF 가 1 인 사원은 8명이다. 부하가 없는 사원이다.
@@ -215,8 +232,9 @@ ADAMS      JONES
 ```
 
 - 트리 셋의 루트 순서도 ORDER SIBLINGS BY 가 정한다. 루트끼리도 형제로 본다.
+<!-- /more -->
 
-## WHERE 와 CONNECT BY — 조건 위치가 결과를 바꾼다
+## 8. WHERE 와 CONNECT BY — 조건 위치가 결과를 바꾼다
 
 JONES 를 빼는 조건을 두 곳에 넣어 비교한다. 먼저 WHERE 에 넣는다.
 
@@ -267,12 +285,26 @@ SELECT LEVEL, RPAD(LPAD(' ', 2 * (LEVEL - 1)) || ENAME, 16) AS TREE FROM EMP STA
 | WHERE | 트리를 다 만든 뒤 | 남는다 (LEVEL 도 그대로 3, 4) | 13 |
 | CONNECT BY | 트리를 만드는 중 | JONES 로 내려가는 길이 끊겨 함께 빠진다 | 9 |
 
+```demo
+where-connect-sqld
+```
+
+```check
+q: CONNECT BY의 조건에 걸린 행은?
+- 그 행만 빠진다
++ 그 행과 아래 가지 전체가 빠진다
+- 영향이 없다
+why: WHERE는 그 행만 뺍니다.
+```
+
+<!-- more -->
 - WHERE 는 **결과 거르기**다. JONES 한 행만 화면에서 빠지고, 그 부하의 LEVEL 은 바뀌지 않는다.
 - CONNECT BY 의 조건은 **가지치기**다. JONES 로 이어지지 않으니 그 아래 가지 전체가 사라진다.
 - `LEVEL <= 2` 처럼 깊이를 제한할 때도 같다. WHERE 에 두면 끝까지 만든 뒤 거르고, CONNECT BY 에 두면 3단계로 내려가지 않는다. 결과는 둘 다 KING·BLAKE·CLARK·JONES 4행이다.
 - START WITH 의 조건은 루트를 고르는 데만 쓴다. 자식 행에는 적용되지 않는다.
+<!-- /more -->
 
-## 순환 — NOCYCLE · CONNECT_BY_ISCYCLE
+## 9. 순환 — NOCYCLE · CONNECT_BY_ISCYCLE
 
 EMP 에는 없지만, KING 의 MGR 에 SMITH 의 번호가 들어 있다고 가정하면 SMITH → FORD → JONES → KING → SMITH … 로 끝없이 돈다.
 
@@ -282,8 +314,11 @@ EMP 에는 없지만, KING 의 MGR 에 SMITH 의 번호가 들어 있다고 가�
 
 > 내일은 같은 EMP 를 별칭 둘로 조인해 사원과 관리자를 한 행에 놓는 셀프 조인을 다룬다.
 
-## 📖 용어
+## 10. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **계층형 질의** : `START WITH … CONNECT BY` 로 한 테이블 안의 부모-자식 관계를 따라가며 행을 뽑는 Oracle 문법.
 - **루트 노드** : 트리의 출발점. START WITH 조건에 맞는 행이고 LEVEL 이 1 이다.
 - **잎 노드(leaf)** : 자식이 없는 행. CONNECT_BY_ISLEAF 가 1 이다.
@@ -292,6 +327,7 @@ EMP 에는 없지만, KING 의 MGR 에 SMITH 의 번호가 들어 있다고 가�
 - **LEVEL** : 계층형 질의에서 루트를 1 로 하는 깊이 값을 주는 의사 열.
 - **ORDER SIBLINGS BY** : 트리 모양을 유지하고 같은 부모의 형제끼리만 정렬하는 절.
 - **가지치기** : CONNECT BY 조건으로 특정 행과 그 아래 가지를 트리에서 빼는 것. WHERE 의 결과 거르기와 다르다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

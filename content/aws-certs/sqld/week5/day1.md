@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 1 - 서브쿼리 기본
 
-## 📌 핵심 정리
+오늘은 서브쿼리의 자리와 단일행·다중행 연산자, NOT IN의 함정을 본다.
+
+## 1. 오늘의 요점
 
 - 서브쿼리는 괄호로 감싼 SELECT 다. SELECT·FROM·WHERE·HAVING 절에 들어갈 수 있고, 자리마다 부르는 이름이 다르다.
 - **단일행 서브쿼리**에는 `=`·`>`·`<` 같은 단일행 연산자를, **다중행 서브쿼리**에는 `IN`·`ANY`·`ALL`·`EXISTS`를 쓴다. 섞으면 ORA-01427 이다.
@@ -8,7 +12,7 @@
 - `NOT IN` 목록에 NULL 이 하나라도 있으면 결과는 **0행**이다. `NOT EXISTS`나 `IS NOT NULL` 조건으로 피한다.
 - WHERE 절 서브쿼리 안에는 ORDER BY 를 쓸 수 없다(ORA-00907). FROM 절의 인라인 뷰에는 쓸 수 있다.
 
-## 쿼리 안에 쿼리를 넣는 이유
+## 2. 쿼리 안에 쿼리를 넣는 이유
 
 "JONES 보다 급여가 많은 사원"을 구하려면 JONES 의 급여부터 알아야 한다. 값을 먼저 찾아 손으로 옮겨 적는 대신, 그 값을 구하는 SELECT 를 괄호에 넣어 조건 자리에 그대로 쓴다.
 
@@ -28,7 +32,7 @@ SCOTT            3000
 - 서브쿼리 `SELECT SAL FROM EMP WHERE ENAME = 'JONES'`가 2975 를 돌려주고, 메인쿼리는 `SAL > 2975`로 실행된 것과 같다.
 - 서브쿼리는 반드시 괄호로 감싼다.
 
-## 서브쿼리가 들어가는 자리
+## 3. 서브쿼리가 들어가는 자리
 
 | 위치 | 이름 | 돌려줘야 하는 모양 | 예 |
 |------|------|-----------------|----|
@@ -36,8 +40,6 @@ SCOTT            3000
 | FROM 절 | 인라인 뷰 | 표(여러 행·여러 열) | `FROM (SELECT DEPTNO, COUNT(*) ...) D` |
 | WHERE 절 | 중첩 서브쿼리 | 연산자에 맞는 모양 | `SAL > (SELECT ...)` |
 | HAVING 절 | 중첩 서브쿼리 | 연산자에 맞는 모양 | `HAVING AVG(SAL) > (SELECT ...)` |
-
-![SELECT 절에 넣으면 스칼라 서브쿼리, FROM 절에 넣으면 인라인 뷰, WHERE·HAVING 절에 넣으면 중첩 서브쿼리라 부른다](/diagrams/sqld-w5-subquery-positions.svg)
 
 SELECT 절에 넣으면 모든 행에 같은 값이 붙고, FROM 절에 넣으면 결과가 테이블처럼 쓰인다. HAVING 절에 넣으면 그룹을 전체 값과 비교할 수 있다. 전체 평균 급여(2073.21…)보다 부서 평균이 높은 부서다.
 
@@ -55,7 +57,11 @@ SELECT DEPTNO, AVG(SAL) FROM EMP GROUP BY DEPTNO HAVING AVG(SAL) > (SELECT AVG(S
 - 30번 부서 평균은 1566.66… 이라 빠졌다.
 - 스칼라 서브쿼리와 인라인 뷰는 Day 2 에서 자세히 다룬다. 오늘은 WHERE·HAVING 의 비교 규칙이 중심이다.
 
-## 단일행 서브쿼리와 다중행 서브쿼리
+```demo
+sub-place-sqld
+```
+
+## 4. 단일행 서브쿼리와 다중행 서브쿼리
 
 서브쿼리는 **돌려주는 행 수**로도 나눈다. 행 수에 따라 쓸 수 있는 연산자가 정해진다.
 
@@ -96,6 +102,19 @@ ORA-01427: single-row subquery returns more than one row
 - 서브쿼리가 **0행**이면 오류가 아니다. 비교 값이 NULL 이 되어 조건이 참이 되지 않고, 결과는 0행이다.
 - `IN`은 서브쿼리가 1행만 돌려줘도 문제없다. 결과가 몇 행일지 모르면 다중행 연산자가 안전하다.
 
+```demo
+any-all-sqld
+```
+
+```check
+q: 단일행 연산자 = 뒤의 서브쿼리가 여러 행을 내면?
++ ORA-01427 오류
+- 첫 행만 비교
+- 0행
+why: 다중행에는 IN·ANY·ALL·EXISTS를 씁니다.
+```
+
+<!-- more -->
 ### IN — 목록 중 하나와 같으면
 
 - `IN`은 `= OR = OR =`를 줄인 것이다. `SAL IN (SELECT MIN(SAL) FROM EMP GROUP BY DEPTNO)`는 부서별 최저 급여 800·950·1300 중 하나와 같은 사원을 고른다.
@@ -104,8 +123,6 @@ ORA-01427: single-row subquery returns more than one row
 ### ANY 와 ALL
 
 `ANY`는 목록 중 **하나라도** 조건을 만족하면 참이고, `ALL`은 **모두** 만족해야 참이다. 30번 부서 급여는 950·1250·1250·1500·1600·2850 이다.
-
-![서브쿼리 결과값들을 수직선에 놓으면 ANY는 그중 가장 작은 값, ALL은 가장 큰 값이 비교 기준이 된다](/diagrams/sqld-w5-any-all.svg)
 
 ```sql
 SELECT ENAME, SAL FROM EMP WHERE SAL > ALL (SELECT SAL FROM EMP WHERE DEPTNO = 30) ORDER BY SAL DESC, ENAME;
@@ -169,8 +186,9 @@ RESEARCH
 
 - 서브쿼리 안의 `D.DEPTNO`는 메인쿼리의 열이다. 바깥 행마다 서브쿼리를 다시 확인하는 이 형태가 Day 2 의 상관 서브쿼리다.
 - EXISTS 는 조건을 만족하는 행을 하나 찾으면 더 찾지 않고 참으로 끝낼 수 있다.
+<!-- /more -->
 
-## 다중 컬럼 서브쿼리
+## 5. 다중 컬럼 서브쿼리
 
 비교할 열이 둘 이상이면 괄호로 묶어 **쌍**으로 비교한다. 부서별 최고 급여자를 구하는 문장이다.
 
@@ -223,6 +241,7 @@ TURNER             30 SALESMAN
 WARD               30 SALESMAN
 ```
 
+<!-- more -->
 - 따로 비교하면 부서는 {20, 30}, 직무는 {CLERK, SALESMAN} 안에만 들면 된다. 그래서 (30, CLERK)인 JAMES 가 끼어든다.
 - 쌍 비교는 (20, CLERK)와 (30, SALESMAN) 두 조합만 인정한다. 6행 대 7행이다.
 
@@ -240,8 +259,9 @@ ORA-00913: too many values
 ```
 
 - **ORA-01427** 은 행이 많을 때, **ORA-00913** 은 열이 많을 때다.
+<!-- /more -->
 
-## NOT IN 과 NULL
+## 6. NOT IN 과 NULL
 
 관리자가 아닌 사원, 즉 누구의 MGR 로도 등장하지 않는 사원을 `NOT IN`으로 구해 본 결과다.
 
@@ -285,7 +305,19 @@ SELECT COUNT(*) FROM EMP E WHERE NOT EXISTS (SELECT 1 FROM EMP M WHERE M.MGR = E
 
 - `NOT EXISTS`는 "짝이 되는 행이 없는가"만 본다. NULL 비교가 끼어들 자리가 없어 결과가 8명으로 맞는다.
 
-## 서브쿼리 안의 ORDER BY
+```demo
+not-in-sqld
+```
+
+```check
+q: NOT IN 서브쿼리 결과에 NULL이 있으면?
+- NULL 행만 제외
++ 0행
+- 오류
+why: NOT EXISTS나 IS NOT NULL로 피합니다.
+```
+
+## 7. 서브쿼리 안의 ORDER BY
 
 WHERE 절 서브쿼리는 값의 목록을 넘길 뿐이라 순서가 의미가 없다. Oracle 은 여기에 ORDER BY 를 쓰면 문법 오류를 낸다.
 
@@ -313,8 +345,11 @@ ORA-00907: missing right parenthesis
 
 > 내일은 바깥 행을 참조하는 상관 서브쿼리, SELECT 절의 스칼라 서브쿼리, FROM 절의 인라인 뷰와 뷰를 다룬다.
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **서브쿼리** : 다른 SQL 문 안에 괄호로 넣은 SELECT 문. 바깥 문장은 메인쿼리라 부른다.
 - **단일행 서브쿼리** : 결과가 0행 또는 1행인 서브쿼리. `=`·`>` 같은 단일행 연산자와 쓴다.
 - **다중행 서브쿼리** : 결과가 여러 행일 수 있는 서브쿼리. `IN`·`ANY`·`ALL`·`EXISTS`와 쓴다.
@@ -323,6 +358,7 @@ ORA-00907: missing right parenthesis
 - **EXISTS** : 서브쿼리 결과가 1행 이상이면 참. 돌려주는 값은 보지 않는다.
 - **ORA-01427** : 단일행 연산자 뒤 서브쿼리가 2행 이상을 돌려줬을 때의 오류.
 - **ORA-00913** : 비교할 자리보다 서브쿼리가 돌려준 열이 많을 때의 오류(too many values).
+<!-- /more -->
 
 ## 📝 연습 문제
 

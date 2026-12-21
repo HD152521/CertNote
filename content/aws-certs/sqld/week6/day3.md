@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - Top N 쿼리
 
-## 📌 핵심 정리
+오늘은 ROWNUM의 동작과 Top N 문법을 본다.
+
+## 1. 오늘의 요점
 
 - ROWNUM 은 WHERE 조건을 **통과한 행**에 1부터 차례로 붙는 번호다. 정렬(ORDER BY)보다 먼저 붙는다.
 - `ROWNUM = 2`, `ROWNUM > 1` 은 0행이다. 첫 행이 1번을 받아야 다음 행이 2번을 받는데, 첫 행이 조건에서 떨어지기 때문이다.
@@ -8,11 +12,11 @@
 - 12c 부터는 `ORDER BY … FETCH FIRST n ROWS ONLY` 를 쓴다. `OFFSET` 으로 건너뛰고, `WITH TIES` 로 마지막 동점까지 포함한다.
 - SQL Server 는 `SELECT TOP(n)` 을 쓴다. `TOP(n) WITH TIES` 는 ORDER BY 가 있어야 한다.
 
-## 상위 n 행만 필요할 때
+## 2. 상위 n 행만 필요할 때
 
 "급여 상위 3명"은 순위 함수로도 구할 수 있지만, 모든 행에 순위를 매긴 뒤 거르는 방식이다. Oracle 에는 행 수 자체를 잘라 내는 장치가 두 가지 있다. 오래된 방식인 **ROWNUM** 과 12c 에 들어온 **FETCH FIRST** 다.
 
-## ROWNUM 은 언제 붙는가
+## 3. ROWNUM 은 언제 붙는가
 
 ROWNUM 은 테이블에 저장된 열이 아니다. 쿼리가 행을 하나 내보낼 때마다 Oracle 이 붙이는 일련번호다.
 
@@ -41,7 +45,11 @@ SELECT ROWNUM, ENAME, SAL FROM EMP WHERE ROWNUM <= 3;
 - 다른 조건과 같이 쓰면 그 조건을 통과한 행끼리 번호를 받는다. `WHERE DEPTNO = 30 AND ROWNUM <= 3` 은 30번 사원 중 3명이다.
 - 번호는 결과로 나간 행에만 쓰인다. 떨어진 행은 번호를 가져가지 않는다.
 
-## ROWNUM = 2 가 0행인 이유
+```demo
+rownum-sqld
+```
+
+## 4. ROWNUM = 2 가 0행인 이유
 
 `ROWNUM = 1` 은 한 행을 돌려준다. 그런데 `ROWNUM = 2` 는 아무 행도 없다.
 
@@ -58,8 +66,6 @@ SELECT COUNT(*) AS CNT FROM EMP WHERE ROWNUM = 2;
 1. 첫 행에 후보 번호 1 이 붙는다. `1 = 2` 는 거짓이라 떨어진다.
 2. 첫 행이 떨어졌으니 번호는 늘지 않는다. 두 번째 행도 후보 번호 1 을 받고 떨어진다.
 3. 14행 모두 1 을 받고 떨어진다. 2번은 끝내 나오지 않는다.
-
-![ROWNUM = 2 는 모든 행이 후보 번호 1 을 받고 탈락해 0행이고, ROWNUM <= 3 은 행 1~3 이 통과해 3행이다](/diagrams/sqld-w6-rownum-eq2.svg)
 
 같은 이유로 1을 포함하지 않는 조건은 모두 0행이다.
 
@@ -86,7 +92,15 @@ SELECT COUNT(*) AS CNT FROM EMP WHERE ROWNUM > 1;
 
 > ⚠️ **함정**: ROWNUM 조건은 `=` 1, `<`, `<=` 만 기대대로 동작한다. `ROWNUM = 2`, `ROWNUM > n`, `ROWNUM BETWEEN 2 AND …` 는 오류가 아니라 0행이다. 보기의 "오류가 난다"는 오답이다.
 
-## ORDER BY 와 같이 쓰면 — 정렬 전에 잘린다
+```check
+q: WHERE ROWNUM = 2 의 결과는?
++ 0행
+- 둘째 행 1건
+- 오류
+why: 첫 행이 떨어지면 2번을 받을 행이 없습니다.
+```
+
+## 5. ORDER BY 와 같이 쓰면 — 정렬 전에 잘린다
 
 상위 3명을 구하려고 ROWNUM 과 ORDER BY 를 한 SELECT 에 쓰면 원하는 결과가 나오지 않는다.
 
@@ -123,8 +137,11 @@ SELECT ROWNUM, ENAME, SAL FROM (SELECT ENAME, SAL FROM EMP ORDER BY SAL DESC, EN
 - 안쪽 `ORDER BY SAL DESC, ENAME` 에서 ENAME 은 동점 FORD·SCOTT 의 순서를 고정한다. 빼면 3번이 둘 중 누구일지 정해지지 않는다.
 - 인라인 뷰 안 ORDER BY 는 W5 Day 1 에서 본 대로 허용된다. WHERE 절 서브쿼리 안에는 쓸 수 없다.
 
-![ROWNUM이 정렬보다 먼저 아무 3행을 자르고 그 3행만 정렬하면 상위 3명이 아닌 결과가 나오며, 인라인 뷰로 먼저 정렬한 뒤 바깥에서 ROWNUM을 걸면 올바른 상위 3명이 나온다](/diagrams/sqld-w6-rownum-before-orderby.svg)
+```demo
+rownum-order-sqld
+```
 
+<!-- more -->
 ### 페이징 — n 번째부터 m 번째까지
 
 4~6위를 뽑으려면 인라인 뷰를 한 겹 더 쓴다. 가운데 단계에서 ROWNUM 에 별칭(RN)을 줘 보통 열로 만든다.
@@ -146,8 +163,9 @@ CLARK            2450
 | 가장 안쪽 | 급여 내림차순 정렬 |
 | 가운데 | 정렬된 순서로 ROWNUM 을 붙이고 6번까지 남긴다. RN 열로 굳힌다 |
 | 바깥 | RN 이 4 이상인 행만 남긴다. RN 은 이제 평범한 숫자 열이다 |
+<!-- /more -->
 
-## FETCH FIRST — 12c 이후의 표준 문법
+## 6. FETCH FIRST — 12c 이후의 표준 문법
 
 Oracle 12c 부터는 ANSI 표준의 행 제한 절을 쓸 수 있다. ORDER BY 뒤에 붙고, 정렬이 끝난 결과를 자른다.
 
@@ -195,6 +213,19 @@ CLARK            2450
 
 `FETCH FIRST 2 ROWS WITH TIES` 는 2번째 행과 정렬 값이 같은 행을 모두 더 가져온다. 바깥 ORDER BY 는 화면 순서를 고정하려고 붙였다.
 
+```demo
+topn-sqld
+```
+
+```check
+q: 마지막 순위의 동점까지 포함하는 옵션은?
+- ONLY
++ WITH TIES
+- OFFSET
+why: FETCH FIRST와 TOP(n)에서 씁니다.
+```
+
+<!-- more -->
 ```sql
 SELECT * FROM (SELECT ENAME, SAL FROM EMP ORDER BY SAL DESC FETCH FIRST 2 ROWS WITH TIES) ORDER BY SAL DESC, ENAME;
 ```
@@ -218,8 +249,9 @@ SCOTT            3000
 | `RANK() OVER` + 인라인 뷰 | SELECT 단계 → 바깥 WHERE | 동점 포함 | 8i 이후 |
 | `FETCH FIRST n ROWS ONLY` | ORDER BY 다음 | 정확히 n 행 | 12c 이후 |
 | `FETCH FIRST n ROWS WITH TIES` | ORDER BY 다음 | 마지막 동점 포함 | 12c 이후 |
+<!-- /more -->
 
-## ROW_NUMBER 로 Top N
+## 7. ROW_NUMBER 로 Top N
 
 Day 1 의 방식도 Top N 이다. ROW_NUMBER 로 번호를 열로 만들면 BETWEEN 으로 바로 범위를 고를 수 있다.
 
@@ -238,7 +270,7 @@ CLARK            2450
 - ROWNUM 은 `BETWEEN 4 AND 6` 이 0행이었다. RN 은 인라인 뷰에서 이미 계산된 값이라 그 문제가 없다.
 - `PARTITION BY` 를 더하면 "부서별 상위 n 명"이 된다. ROWNUM 과 FETCH FIRST 는 결과 전체에서만 자르므로 그룹별 Top N 은 윈도우 함수가 맡는다.
 
-## SQL Server 의 TOP
+## 8. SQL Server 의 TOP
 
 SQL Server 는 ROWNUM·FETCH FIRST 대신 SELECT 바로 뒤에 TOP 을 쓴다. 실습장은 Oracle 이라 아래는 문법만 본다.
 
@@ -261,8 +293,11 @@ SELECT TOP(20) PERCENT ENAME, SAL FROM EMP ORDER BY SAL DESC;     -- 비율
 
 > 내일은 관리자-부하 관계를 따라 내려가는 계층형 질의(START WITH·CONNECT BY)를 다룬다.
 
-## 📖 용어
+## 9. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **Top N 쿼리** : 정렬 기준으로 상위(또는 하위) n 행만 돌려주는 쿼리.
 - **ROWNUM** : 결과로 나가는 행에 1부터 붙는 Oracle 의 가상 열. WHERE 를 통과할 때 붙고 정렬보다 먼저다.
 - **의사 열(pseudo column)** : 테이블에 저장되지 않았지만 열처럼 쓰는 값. ROWNUM, LEVEL 이 그 예다.
@@ -270,6 +305,7 @@ SELECT TOP(20) PERCENT ENAME, SAL FROM EMP ORDER BY SAL DESC;     -- 비율
 - **WITH TIES** : 마지막으로 잘린 행과 정렬 값이 같은 행까지 함께 돌려주는 옵션.
 - **페이징** : 결과를 일정 행 수씩 나눠 n 번째 묶음만 보여 주는 것. OFFSET 이나 이중 인라인 뷰로 만든다.
 - **TOP** : SQL Server 의 행 제한 키워드. `SELECT TOP(n)` 처럼 SELECT 바로 뒤에 쓴다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

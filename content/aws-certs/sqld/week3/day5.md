@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 5 - WHERE 절
 
-## 📌 핵심 정리
+오늘은 WHERE의 조건식과 연산자 우선순위, NOT IN의 함정을 본다.
+
+## 1. 오늘의 요점
 
 - `BETWEEN a AND b` 는 **a 와 b 를 포함**한다. a 가 b 보다 크면 한 행도 안 나온다.
 - `LIKE` 의 `%` 는 0글자 이상, `_` 는 정확히 한 글자다. 이 기호 자체를 찾을 때는 `ESCAPE` 로 표시 문자를 정한다.
@@ -8,7 +12,7 @@
 - 논리 연산자 우선순위는 **NOT > AND > OR** 다. 헷갈리면 괄호를 친다.
 - `NOT IN (…)` 목록에 NULL 이 하나라도 있으면 결과는 **0행**이다.
 
-## WHERE 는 행을 고른다
+## 2. WHERE 는 행을 고른다
 
 `SELECT` 가 열을 고른다면 `WHERE` 는 행을 고른다. 조건이 **참(TRUE)** 인 행만 결과에 남는다.
 
@@ -43,7 +47,7 @@ SELECT COUNT(*) FROM EMP WHERE JOB = 'clerk';
          0
 ```
 
-## 범위와 목록 — BETWEEN, IN
+## 3. 범위와 목록 — BETWEEN, IN
 
 ### BETWEEN a AND b
 
@@ -98,6 +102,11 @@ MILLER             10
 
 여러 컬럼을 묶어 짝으로 비교할 수도 있다. (직무, 부서) 짝이 목록 안의 짝과 똑같아야 한다.
 
+```demo
+range-in-sqld
+```
+
+<!-- more -->
 ```sql
 SELECT ENAME, JOB, DEPTNO FROM EMP WHERE (JOB, DEPTNO) IN (('MANAGER', 20), ('CLERK', 30));
 ```
@@ -108,8 +117,9 @@ ENAME      JOB           DEPTNO
 JONES      MANAGER           20
 JAMES      CLERK             30
 ```
+<!-- /more -->
 
-## 패턴 검색 — LIKE
+## 4. 패턴 검색 — LIKE
 
 | 기호 | 뜻 | 예 | 걸리는 이름 |
 |------|------|------|------|
@@ -160,7 +170,11 @@ SELECT COUNT(*) FROM DUAL WHERE 'SALES2026' LIKE '%\_%' ESCAPE '\';
 - 밑줄이 없는 `SALES2026` 은 걸리지 않는다. ESCAPE 없이 `'%_%'` 로 썼다면 걸렸을 값이다.
 - 표시 문자는 아무 글자나 정할 수 있다. `'50%' LIKE '%#%' ESCAPE '#'` 는 `%` 로 끝나는 문자열을 찾는다.
 
-## NULL 은 IS NULL 로만 찾는다
+```demo
+like-sqld
+```
+
+## 5. NULL 은 IS NULL 로만 찾는다
 
 NULL 과 무엇을 비교하든 결과는 참도 거짓도 아닌 **UNKNOWN** 이다. WHERE 는 참인 행만 남기므로 UNKNOWN 인 행은 빠진다.
 
@@ -203,7 +217,15 @@ MARTIN           1400
 TURNER              0
 ```
 
-## 논리 연산자와 우선순위
+```check
+q: 커미션이 NULL인 사원을 찾는 조건은?
++ COMM IS NULL
+- COMM = NULL
+- COMM = ''
+why: NULL은 IS NULL로만 찾습니다.
+```
+
+## 6. 논리 연산자와 우선순위
 
 | 연산자 | 참이 되는 때 | 우선순위 |
 |------|------|------|
@@ -229,8 +251,6 @@ TURNER     SALESMAN        1500
 
 - 실제로는 `JOB = 'SALESMAN' OR (JOB = 'MANAGER' AND SAL > 2900)` 으로 읽힌다. 그래서 급여가 낮은 SALESMAN 네 명이 모두 나왔다.
 
-![괄호가 없으면 AND 가 먼저 묶여 SALESMAN 네 명과 JONES 가 나오고, 괄호로 OR 을 먼저 묶으면 JONES 한 명만 나온다](/diagrams/sqld-w3-operator-precedence.svg)
-
 "SALESMAN 이나 MANAGER 중 급여가 2900 초과"를 원했다면 괄호로 OR 을 먼저 묶는다.
 
 ```sql
@@ -251,7 +271,11 @@ JONES      MANAGER         2975
 | `FALSE OR UNKNOWN` | UNKNOWN |
 | `NOT UNKNOWN` | UNKNOWN |
 
-## 부정 연산자와 NOT IN 의 함정
+```demo
+precedence-sqld
+```
+
+## 7. 부정 연산자와 NOT IN 의 함정
 
 | 긍정 | 부정 |
 |------|------|
@@ -272,8 +296,6 @@ SELECT COUNT(*) FROM EMP WHERE MGR NOT IN (7698, 7839, NULL);
 ----------
          0
 ```
-
-![NOT IN은 AND로 풀리는데 그중 하나가 NULL과의 비교라 UNKNOWN이 되고, AND로 묶인 조건에 UNKNOWN이 섞이면 전체가 TRUE가 될 수 없어 결과가 0행이 된다](/diagrams/sqld-w3-not-in-null.svg)
 
 반대로 `IN` 은 OR 로 이어지므로 NULL 이 섞여도 나머지 값으로 정상 검색된다.
 
@@ -312,12 +334,25 @@ SELECT COUNT(*) FROM EMP WHERE EMPNO NOT IN (SELECT MGR FROM EMP WHERE MGR IS NO
          8
 ```
 
+```check
+q: NOT IN 목록에 NULL이 하나 있으면?
+- NULL만 제외
++ 0행
+- 전체 행
+why: 비교가 UNKNOWN이 되어 참인 행이 없습니다.
+```
+
+<!-- more -->
 - 상위 N개 행만 고르는 `ROWNUM` 도 WHERE 절에 쓰지만, 동작이 독특해 6주차 Top N 쿼리에서 다룬다.
 
 다음 주에는 행을 묶어 집계하는 GROUP BY 와 집계 함수로 넘어간다.
+<!-- /more -->
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **WHERE 절** : 조건이 참인 행만 결과에 남기는 절.
 - **BETWEEN** : 두 값 사이의 범위 조건. 양 끝값을 포함한다.
 - **IN** : 목록 중 하나와 같은지 보는 조건. `=` 를 OR 로 이은 것과 같다.
@@ -325,6 +360,7 @@ SELECT COUNT(*) FROM EMP WHERE EMPNO NOT IN (SELECT MGR FROM EMP WHERE MGR IS NO
 - **ESCAPE** : LIKE 에서 `%`·`_` 를 일반 글자로 읽게 하는 표시 문자를 정하는 구문.
 - **UNKNOWN** : NULL 과 비교했을 때 나오는 세 번째 논리값. WHERE 에서는 거짓처럼 걸러진다.
 - **연산자 우선순위** : 괄호가 없을 때 먼저 계산되는 순서. NOT, AND, OR 순이다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
