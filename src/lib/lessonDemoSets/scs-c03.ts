@@ -98,6 +98,26 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "뷰어", "sub": "CloudFront 경유"}, {"name": "CloudFront", "sub": "SigV4로 서명(OAC)"}, {"name": "S3 버킷 정책", "sub": "CloudFront 서비스 주체 + SourceArn"}, {"name": "S3 직접 접근", "sub": "Block Public Access로 차단"}],
     steps: [{"active": [0, 1], "text": "뷰어는 CloudFront를 통해서만 접근합니다"}, {"active": [1, 2], "text": "OAC가 SigV4로 서명해 오리진에 요청합니다"}, {"active": [2], "text": "버킷 정책이 해당 배포의 SourceArn만 허용해야 합니다. 정책을 갱신하지 않으면 403입니다"}, {"active": [3], "text": "버킷 URL로 직접 접근하는 경로는 닫혀 있어야 WAF와 서명 URL을 우회하지 못합니다"}],
   },
+  "w5d1-1-scs-c03": {
+    nodes: [{"name": "KMS 키(CMK)", "sub": "HSM 안에서만 존재"}, {"name": "데이터 키(DEK)", "sub": "데이터를 암호화"}, {"name": "암호화된 데이터", "sub": "데이터 + 암호화된 DEK"}, {"name": "키 정책·IAM", "sub": "누가 키를 쓰나"}],
+    steps: [{"active": [0], "text": "KMS 키는 HSM 밖으로 나오지 않고 연산만 제공합니다"}, {"active": [0, 1], "text": "KMS가 데이터 키를 만들어 평문과 암호화된 사본을 돌려줍니다"}, {"active": [1, 2], "text": "평문 데이터 키로 데이터를 암호화하고 평문 키는 버립니다"}, {"active": [3], "text": "복호화하려면 KMS에 암호화된 키를 보내야 하고 그때 권한이 검사됩니다"}],
+  },
+  "w5d2-2-scs-c03": {
+    nodes: [{"name": "앱", "sub": "데이터 암호화 주체"}, {"name": "KMS", "sub": "GenerateDataKey"}, {"name": "평문 데이터 키", "sub": "메모리에서만 사용"}, {"name": "암호화된 데이터 + 암호화된 키", "sub": "함께 저장"}],
+    steps: [{"active": [0, 1], "text": "앱이 KMS에 GenerateDataKey를 호출합니다"}, {"active": [1, 2], "text": "KMS가 평문 키와 암호화된 키를 함께 돌려줍니다"}, {"active": [2, 3], "text": "평문 키로 데이터를 로컬에서 암호화한 뒤 평문 키를 메모리에서 지웁니다"}, {"active": [3, 1], "text": "복호화할 때는 암호화된 키를 KMS에 보내 평문 키를 다시 받습니다"}],
+  },
+  "w5d2-8-scs-c03": {
+    nodes: [{"name": "고객별 키", "sub": "데이터를 암호화"}, {"name": "백업·아카이브", "sub": "암호문이 여러 곳에"}, {"name": "키 삭제 예약", "sub": "7~30일 대기"}, {"name": "결과", "sub": "복호화 불가 = 사실상 파기"}],
+    steps: [{"active": [0], "text": "고객별로 데이터 키나 KMS 키를 따로 둡니다"}, {"active": [1], "text": "암호문은 백업과 아카이브에 퍼져 있어 일일이 지우기 어렵습니다"}, {"active": [2], "text": "키만 삭제 예약하면 대기 기간 뒤 키가 사라집니다"}, {"active": [3], "text": "암호문은 남아도 읽을 수 없어 파기와 같습니다. 되돌릴 수 없으므로 대기 기간이 있습니다"}],
+  },
+  "w5d3-3-scs-c03": {
+    nodes: [{"name": "역할", "sub": "S3·RDS를 쓰는 주체"}, {"name": "AWS 서비스", "sub": "S3 등 대신 호출"}, {"name": "KMS", "sub": "ViaService 조건 확인"}, {"name": "직접 호출", "sub": "사람이 KMS를 부름"}],
+    steps: [{"active": [0, 1], "text": "역할이 S3를 통해 객체를 읽습니다"}, {"active": [1, 2], "text": "S3가 대신 KMS를 호출하고 ViaService가 s3.<region>.amazonaws.com과 일치합니다"}, {"active": [2], "text": "조건이 맞아 키 사용이 허용됩니다"}, {"active": [0, 3], "text": "같은 역할이 KMS를 직접 호출하면 ViaService가 달라 거부됩니다"}],
+  },
+  "w5d5-5-scs-c03": {
+    nodes: [{"name": "의심 신호", "sub": "노트북 침해, 키 유출 정황"}, {"name": "즉시 차단", "sub": "DisableKey·Grant 회수·정책 축소"}, {"name": "CloudTrail 조사", "sub": "실제로 쓰였는가"}, {"name": "후속 조치", "sub": "회전·재암호화"}],
+    steps: [{"active": [0], "text": "개발자 노트북이 침해되어 키 유출이 의심됩니다"}, {"active": [1], "text": "삭제가 아니라 비활성화나 정책 축소로 즉시 막습니다. 되돌릴 수 있어야 합니다"}, {"active": [2], "text": "CloudTrail에서 Decrypt의 출처와 건수로 실제 사용을 판정합니다"}, {"active": [3], "text": "범위를 확인한 뒤 키 회전과 필요한 재암호화를 합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -296,5 +316,61 @@ export const PICKS: Record<string, PickData> = {
   "w4d5-2-scs-c03": {
     boxes: [{"name": "WAF", "sub": "리소스에 연결"}, {"name": "Shield", "sub": "자동 / 보호 등록"}, {"name": "Network Firewall", "sub": "라우팅으로 통과"}, {"name": "보안 그룹", "sub": "ENI에 부착"}],
     options: [{"label": "리소스를 우회하면 무력해진다", "on": [0], "note": "오리진을 직접 노출하지 않아야 합니다"}, {"label": "미등록이면 Advanced 혜택이 없다", "on": [1], "note": "보호 대상을 명시적으로 등록해야 합니다"}, {"label": "라우팅이 누락되면 검사가 일어나지 않는다", "on": [2], "note": "방화벽 서브넷을 거치도록 경로를 구성해야 합니다"}, {"label": "우회 불가능하게 강제되는 통제", "on": [3], "note": "ENI에 붙어 있어 지나치지 않을 수 없습니다"}],
+  },
+  "w5d1-2-scs-c03": {
+    boxes: [{"name": "AWS managed key", "sub": "aws/서비스명, 정책 편집 불가"}, {"name": "Customer managed key", "sub": "고객이 완전 통제"}, {"name": "AWS owned key", "sub": "AWS 공용, 보이지 않음"}],
+    options: [{"label": "키 정책을 편집하고 회전 주기를 통제하고 교차 계정 공유", "on": [1], "note": "고객 관리형 키만 가능합니다"}, {"label": "서비스가 자동으로 만든 aws/s3 같은 키", "on": [0], "note": "정책은 읽기만 가능하고 교차 계정 공유가 안 됩니다"}, {"label": "DynamoDB 기본 암호화처럼 보이지 않는 키", "on": [2], "note": "무료이고 사용자가 볼 수 없습니다"}],
+  },
+  "w5d1-3-scs-c03": {
+    boxes: [{"name": "키 정책", "sub": "모든 키에 필수"}, {"name": "IAM 정책", "sub": "키 정책이 위임해야 의미 있음"}, {"name": "Grant", "sub": "임시·프로그래밍 권한"}],
+    options: [{"label": "키 정책에 계정 root 위임 문장이 있다", "on": [0, 1], "note": "IAM 정책이 키 접근을 평가할 수 있습니다"}, {"label": "위임 문장이 없다", "on": [0], "note": "IAM 정책이 아무리 넓어도 키 정책이 허용한 주체만 씁니다"}, {"label": "서비스가 일시적으로 키를 쓰게 한다", "on": [2], "note": "CreateGrant로 만들고 RetireGrant로 거둡니다"}],
+  },
+  "w5d1-4-scs-c03": {
+    boxes: [{"name": "SYMMETRIC_DEFAULT", "sub": "AES-256, 암복호화"}, {"name": "RSA", "sub": "암복호화 또는 서명"}, {"name": "ECC", "sub": "서명 전용"}, {"name": "HMAC", "sub": "MAC 생성·검증"}],
+    options: [{"label": "기본 암호화와 봉투 암호화", "on": [0], "note": "대칭 키가 기본값입니다"}, {"label": "KMS 밖의 당사자가 퍼블릭 키로 암호화한다", "on": [1], "note": "GetPublicKey로 공개 키를 내려받아 암호화합니다"}, {"label": "코드 서명", "on": [2], "note": "개인 키는 KMS 밖으로 나가지 않고 Sign/Verify만 호출합니다"}, {"label": "메시지 무결성 검증", "on": [3], "note": "대칭 MAC입니다. 암복호화가 아닙니다"}],
+  },
+  "w5d1-5-scs-c03": {
+    boxes: [{"name": "AWS_KMS", "sub": "기본, 가장 단순"}, {"name": "EXTERNAL", "sub": "BYOK"}, {"name": "AWS_CLOUDHSM", "sub": "전용 HSM"}, {"name": "EXTERNAL_KEY_STORE", "sub": "키가 AWS 밖"}],
+    options: [{"label": "운영 부담 없이 표준 암호화", "on": [0], "note": "자동 회전도 가능합니다"}, {"label": "키 자료를 우리가 생성해 반입", "on": [1], "note": "생성과 백업 책임이 고객에게 있습니다"}, {"label": "전용 single-tenant HSM", "on": [2], "note": "CloudHSM 커스텀 키 스토어를 씁니다"}, {"label": "키가 온프레미스 HSM에 있어야 한다", "on": [3], "note": "KMS는 프록시이고 실제 키는 외부에 있습니다"}],
+  },
+  "w5d1-6-scs-c03": {
+    boxes: [{"name": "단일 리전 키", "sub": "리전에 묶임"}, {"name": "멀티 리전 키", "sub": "같은 키 ID·자료를 복제"}],
+    options: [{"label": "다른 리전으로 스냅샷을 복사한다", "on": [0], "note": "대상 리전의 키로 재암호화가 필요합니다"}, {"label": "DynamoDB 글로벌 테이블 클라이언트 암호화", "on": [1], "note": "두 리전에서 같은 키 자료로 복호화할 수 있습니다"}],
+  },
+  "w5d2-3-scs-c03": {
+    boxes: [{"name": "Encrypt", "sub": "4KB까지 직접 암호화"}, {"name": "GenerateDataKey", "sub": "평문 + 암호문 키"}, {"name": "WithoutPlaintext", "sub": "암호문 키만"}, {"name": "ReEncrypt", "sub": "평문 노출 없이 키 교체"}, {"name": "GenerateRandom", "sub": "키가 아닌 난수"}],
+    options: [{"label": "작은 비밀 하나를 직접 암호화", "on": [0], "note": "4,096바이트 이하일 때만 씁니다"}, {"label": "지금 바로 큰 데이터를 암호화", "on": [1], "note": "기본 선택입니다"}, {"label": "키 생성 주체와 암호화 주체가 다르다", "on": [2], "note": "사전 발급할 때 암호문 키만 받아 둡니다"}, {"label": "키를 갈아끼우되 평문을 노출하지 않는다", "on": [3], "note": "KMS 안에서 재암호화합니다"}, {"label": "솔트나 토큰이 필요하다", "on": [4], "note": "데이터 키 생성에 쓰면 오답입니다"}],
+  },
+  "w5d2-4-scs-c03": {
+    boxes: [{"name": "암호화 컨텍스트", "sub": "AAD, 키-값 쌍"}, {"name": "복호화", "sub": "같은 컨텍스트 필요"}, {"name": "키 정책 조건", "sub": "컨텍스트로 통제"}, {"name": "CloudTrail", "sub": "평문으로 기록됨"}],
+    options: [{"label": "암호화할 때와 다른 컨텍스트로 복호화", "on": [1], "note": "복호화가 실패합니다"}, {"label": "테넌트 A의 워크로드가 테넌트 B 데이터를 못 열게", "on": [0, 2], "note": "컨텍스트에 테넌트 ID를 넣고 정책 조건으로 매칭합니다"}, {"label": "감사 로그에서 어느 객체인지 본다", "on": [3], "note": "컨텍스트는 로그에 남으므로 비밀 값을 넣지 않습니다"}],
+  },
+  "w5d3-1-scs-c03": {
+    boxes: [{"name": "키 정책", "sub": "필수, 영구, 1차 권한"}, {"name": "IAM 정책", "sub": "키 정책이 위임해야 유효"}, {"name": "Grant", "sub": "임시·동적·취소 가능"}, {"name": "SCP", "sub": "상한선(Deny)"}],
+    options: [{"label": "같은 계정 IAM에 키 권한을 맡긴다", "on": [0, 1], "note": "키 정책의 root 위임 문장이 있어야 IAM 정책이 의미를 갖습니다"}, {"label": "AWS 서비스가 키를 일시적으로 쓴다", "on": [2], "note": "Grant를 만들고 용도가 끝나면 거둡니다"}, {"label": "조직에서 키 삭제를 금지한다", "on": [3], "note": "SCP로 kms:ScheduleKeyDeletion을 Deny합니다"}],
+  },
+  "w5d3-4-scs-c03": {
+    boxes: [{"name": "계정 A의 키 정책", "sub": "외부 계정을 허용"}, {"name": "계정 B의 IAM 정책", "sub": "자기 주체에 허용"}, {"name": "멀티 리전 키", "sub": "리전 간 같은 키 자료"}],
+    options: [{"label": "A의 키 정책만 허용했다", "on": [0], "note": "B의 주체에게 IAM 정책이 없으면 사용할 수 없습니다"}, {"label": "B의 IAM 정책만 허용했다", "on": [1], "note": "키 정책이 B를 허용하지 않으면 거부됩니다"}, {"label": "양쪽 모두 허용했다", "on": [0, 1], "note": "교차 계정 키 사용이 성립합니다"}, {"label": "서울의 암호문을 도쿄에서 복호화", "on": [2], "note": "멀티 리전 키는 키 자료가 같아 가능합니다"}],
+  },
+  "w5d3-7-scs-c03": {
+    boxes: [{"name": "DisableKey", "sub": "즉시, 가역"}, {"name": "Grant 회수·정책 축소", "sub": "해당 주체만"}, {"name": "ScheduleKeyDeletion", "sub": "7~30일 후 영구"}, {"name": "별칭 삭제", "sub": "통제 수단 아님"}],
+    options: [{"label": "유출이 의심되어 즉시 무력화", "on": [0], "note": "삭제가 아니라 비활성화를 합니다. 다시 켜면 복구됩니다"}, {"label": "특정 워크로드만 막는다", "on": [1], "note": "Grant 회수나 정책 축소로 좁게 차단합니다"}, {"label": "GDPR 파기처럼 확정된 폐기", "on": [2], "note": "대기 기간 후 영구적으로 복호화할 수 없게 됩니다"}, {"label": "별칭을 지운다", "on": [3], "note": "키는 그대로 동작합니다"}],
+  },
+  "w5d4-1-scs-c03": {
+    boxes: [{"name": "S3", "sub": "SecureTransport false를 Deny"}, {"name": "ALB", "sub": "80 → 443 리다이렉트 + TLS 정책"}, {"name": "RDS PostgreSQL", "sub": "rds.force_ssl=1"}, {"name": "RDS MySQL", "sub": "require_secure_transport=ON"}],
+    options: [{"label": "S3에서 HTTP 요청을 거부", "on": [0], "note": "버킷 정책에서 aws:SecureTransport가 false이면 Deny합니다"}, {"label": "ALB가 HTTPS 리스너만 있다", "on": [1], "note": "HTTP 리스너를 리다이렉트로 바꾸고 최소 TLS 버전을 정해야 평문이 막힙니다"}, {"label": "PostgreSQL 클라이언트가 평문으로 붙는다", "on": [2], "note": "파라미터 그룹에서 SSL을 강제합니다"}, {"label": "MySQL·MariaDB", "on": [3], "note": "파라미터 그룹이나 사용자별 REQUIRE SSL로 강제합니다"}],
+  },
+  "w5d4-2-scs-c03": {
+    boxes: [{"name": "EBS", "sub": "볼륨은 사후 변경 불가"}, {"name": "RDS/Aurora", "sub": "인스턴스 토글 불가"}, {"name": "DynamoDB", "sub": "항상 켜짐"}, {"name": "EFS", "sub": "생성 후 변경 불가"}],
+    options: [{"label": "미암호화 EBS를 암호화로 전환", "on": [0], "note": "스냅샷을 복사하면서 암호화하고 새 볼륨을 만듭니다"}, {"label": "미암호화 RDS를 암호화로 전환", "on": [1], "note": "스냅샷 복사로 암호화한 뒤 복원합니다"}, {"label": "DynamoDB 암호화를 끄고 싶다", "on": [2], "note": "항상 켜져 있고 키 종류만 바꿀 수 있습니다"}, {"label": "EFS를 나중에 암호화", "on": [3], "note": "새 암호화 파일 시스템을 만들어 데이터를 옮겨야 합니다"}],
+  },
+  "w5d4-3-scs-c03": {
+    boxes: [{"name": "자동 회전", "sub": "키 자료만 갱신, ID 유지"}, {"name": "수동 회전", "sub": "새 키로 교체, 별칭 이동"}, {"name": "ReEncrypt", "sub": "데이터 키를 새 키로 감쌈"}],
+    options: [{"label": "운영 부담 없이 정기 회전", "on": [0], "note": "대칭 CMK만 지원하고 옛 데이터는 옛 키 자료로 복호화됩니다"}, {"label": "비대칭·BYOK 키를 교체", "on": [1], "note": "새 키를 만들고 별칭을 새 키로 옮깁니다. 옛 키는 복호화용으로 유지합니다"}, {"label": "옛 키 자체를 폐기하고 싶다", "on": [2], "note": "암호문을 새 키로 이전해야 옛 키를 지울 수 있습니다"}],
+  },
+  "w5d5-2-scs-c03": {
+    boxes: [{"name": "Customer managed key", "sub": "정책·회전·교차 계정"}, {"name": "봉투 암호화", "sub": "대용량 데이터"}, {"name": "비대칭 키", "sub": "외부 암호화·서명"}, {"name": "Grant", "sub": "임시·취소 가능"}],
+    options: [{"label": "키 정책을 편집하고 교차 계정으로 공유", "on": [0], "note": "AWS managed key는 정책이 고정입니다"}, {"label": "수 GB 파일이나 볼륨 전체를 암호화", "on": [1], "note": "KMS Encrypt는 4KB 한계라 GenerateDataKey로 로컬에서 암호화합니다"}, {"label": "KMS 권한이 없는 파트너가 암호화하고 서명을 검증", "on": [2], "note": "퍼블릭 키를 배포하고 SIGN_VERIFY로 서명합니다"}, {"label": "정책을 수정하지 않고 임시로 허용", "on": [3], "note": "취소 가능한 Grant를 씁니다"}],
   },
 };
