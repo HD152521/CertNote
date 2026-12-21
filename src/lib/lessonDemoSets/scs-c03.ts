@@ -198,6 +198,50 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "로그 소스", "sub": "CloudWatch·S3"}, {"name": "Firehose", "sub": "전달"}, {"name": "OpenSearch", "sub": "인덱싱"}, {"name": "Dashboards", "sub": "검색·시각화"}],
     steps: [{"active": [0], "text": "로그가 여러 소스에서 나옵니다"}, {"active": [1], "text": "Firehose나 구독 필터로 전달합니다"}, {"active": [2], "text": "인덱싱해 빠른 검색을 가능하게 합니다"}, {"active": [3], "text": "대시보드로 상시 관제합니다"}],
   },
+  "w9d1-3-scs-c03": {
+    nodes: [{"name": "ThreatPurpose", "sub": "Recon·Exfiltration 등"}, {"name": "Resource Type", "sub": "EC2·IAMUser·S3"}, {"name": "Name", "sub": "구체적 행위"}, {"name": "Severity", "sub": "숫자 0.1~8.9"}],
+    steps: [{"active": [0], "text": "위협의 목적이 먼저 나옵니다"}, {"active": [1], "text": "영향받는 리소스 종류가 이어집니다"}, {"active": [2], "text": "구체적 행위 이름이 붙습니다"}, {"active": [3], "text": "심각도는 숫자이며 라벨과는 다릅니다"}],
+  },
+  "w9d1-5-scs-c03": {
+    nodes: [{"name": "관리 계정", "sub": "위임 관리자 지정"}, {"name": "Security Tooling 계정", "sub": "위임 관리자"}, {"name": "멤버 계정", "sub": "자동 활성화"}, {"name": "결과", "sub": "한곳으로 집계"}],
+    steps: [{"active": [0], "text": "관리 계정이 위임 관리자를 지정합니다"}, {"active": [1], "text": "별도의 보안 도구 계정을 위임 관리자로 둡니다"}, {"active": [2], "text": "조직 멤버를 자동으로 활성화합니다"}, {"active": [3], "text": "모든 계정의 결과를 한곳에서 봅니다"}],
+  },
+  "w9d1-6-scs-c03": {
+    nodes: [{"name": "GuardDuty 결과", "sub": "SSHBruteForce"}, {"name": "EventBridge", "sub": "패턴 매칭"}, {"name": "Lambda", "sub": "격리 SG 적용"}, {"name": "알림", "sub": "SNS"}],
+    steps: [{"active": [0], "text": "결과가 EventBridge로 전달됩니다"}, {"active": [1], "text": "규칙이 결과 유형으로 매칭합니다"}, {"active": [2], "text": "Lambda가 인스턴스를 격리 보안 그룹으로 옮깁니다"}, {"active": [3], "text": "사람에게 알립니다"}],
+  },
+  "w9d2-2-scs-c03": {
+    nodes: [{"name": "GuardDuty 결과", "sub": "탐지"}, {"name": "Investigate", "sub": "Detective로 이동"}, {"name": "프로파일", "sub": "엔티티 활동"}, {"name": "판단", "sub": "정상/침해"}],
+    steps: [{"active": [0], "text": "GuardDuty나 Security Hub 결과에서 시작합니다"}, {"active": [1], "text": "콘솔에서 Detective로 바로 이동합니다"}, {"active": [2], "text": "엔티티 프로파일로 평소와의 차이를 봅니다"}, {"active": [3], "text": "정상 운영인지 탈취인지 판단합니다"}],
+  },
+  "w9d2-4-scs-c03": {
+    nodes: [{"name": "멤버 계정", "sub": "데이터 제공"}, {"name": "위임 관리자", "sub": "그래프 소유"}, {"name": "단일 그래프", "sub": "계정 경계 초월"}, {"name": "횡이동 추적", "sub": "계정 간 흐름"}],
+    steps: [{"active": [0], "text": "멤버 계정의 데이터가 모입니다"}, {"active": [1], "text": "위임 관리자가 그래프를 관리합니다"}, {"active": [2], "text": "하나의 동작 그래프로 합쳐집니다"}, {"active": [3], "text": "계정 경계를 넘는 횡이동을 추적합니다"}],
+  },
+  "w9d3-4-scs-c03": {
+    nodes: [{"name": "새 리소스", "sub": "EC2·ECR·Lambda"}, {"name": "자동 스캔", "sub": "Inspector"}, {"name": "결과", "sub": "Security Hub"}, {"name": "게이트", "sub": "CI/CD 차단"}],
+    steps: [{"active": [0], "text": "새 리소스가 생기면"}, {"active": [1], "text": "자동으로 스캔이 시작됩니다"}, {"active": [2], "text": "결과가 Security Hub로 집계됩니다"}, {"active": [3], "text": "critical CVE면 배포를 막습니다"}],
+  },
+  "w9d4-1-scs-c03": {
+    nodes: [{"name": "GuardDuty", "sub": "위협"}, {"name": "Inspector", "sub": "취약점"}, {"name": "Macie·Access Analyzer", "sub": "데이터·권한"}, {"name": "ASFF", "sub": "공통 스키마"}, {"name": "Security Hub", "sub": "단일 창"}],
+    steps: [{"active": [0], "text": "GuardDuty가 위협 결과를 냅니다"}, {"active": [1], "text": "Inspector가 취약점 결과를 냅니다"}, {"active": [2], "text": "Macie와 Access Analyzer도 결과를 냅니다"}, {"active": [3], "text": "모두 ASFF로 정규화됩니다"}, {"active": [4], "text": "Security Hub에서 한 화면으로 봅니다"}],
+  },
+  "w9d4-2-scs-c03": {
+    nodes: [{"name": "Inspector", "sub": "약점 사전 표시"}, {"name": "GuardDuty", "sub": "침해 탐지"}, {"name": "Detective", "sub": "근본원인 조사"}, {"name": "Security Hub", "sub": "집계·대응 트리거"}],
+    steps: [{"active": [0], "text": "Inspector가 노출 약점을 미리 표시합니다"}, {"active": [1], "text": "GuardDuty가 침해 징후를 탐지합니다"}, {"active": [2], "text": "Detective가 근본원인과 범위를 조사합니다"}, {"active": [3], "text": "Security Hub가 집계해 자동 대응을 일으킵니다"}],
+  },
+  "w9d4-5-scs-c03": {
+    nodes: [{"name": "Security Hub 결과", "sub": "통합"}, {"name": "EventBridge", "sub": "단일 스트림"}, {"name": "Lambda", "sub": "격리·교정"}, {"name": "티켓·알림", "sub": "사람"}],
+    steps: [{"active": [0], "text": "모든 결과가 Security Hub에 모입니다"}, {"active": [1], "text": "EventBridge 단일 스트림으로 발행됩니다"}, {"active": [2], "text": "Lambda가 자동으로 조치합니다"}, {"active": [3], "text": "티켓이나 알림으로 사람에게 전달합니다"}],
+  },
+  "w9d5-5-scs-c03": {
+    nodes: [{"name": "Inspector", "sub": "노출 CVE 사전 식별"}, {"name": "GuardDuty", "sub": "SSH 무차별 대입 탐지"}, {"name": "Detective", "sub": "횡이동 조사"}, {"name": "Hub → EventBridge", "sub": "격리 자동화"}],
+    steps: [{"active": [0], "text": "지속 스캔으로 노출 취약점을 미리 식별합니다"}, {"active": [1], "text": "무차별 대입과 비정상 아웃바운드를 탐지합니다"}, {"active": [2], "text": "침해 역할의 정찰 행위와 범위를 조사합니다"}, {"active": [3], "text": "ASFF로 집계해 Lambda로 격리합니다"}],
+  },
+  "w9d5-8-scs-c03": {
+    nodes: [{"name": "워크로드 계정", "sub": "탐지를 끄려 시도"}, {"name": "SCP", "sub": "DeleteDetector 등 거부"}, {"name": "위임 관리자", "sub": "중앙 관리"}, {"name": "Log Archive", "sub": "불변 증거"}],
+    steps: [{"active": [0], "text": "계정 관리자가 탐지를 끄려고 합니다"}, {"active": [1], "text": "SCP가 DeleteDetector, StopLogging을 거부합니다"}, {"active": [2], "text": "중앙 위임 관리자가 설정을 통제합니다"}, {"active": [3], "text": "증거는 별도 계정에 남습니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -612,5 +656,69 @@ export const PICKS: Record<string, PickData> = {
   "w8d3-3-scs-c03": {
     boxes: [{"name": "S3 + Parquet", "sub": "Athena로 대량 분석"}, {"name": "CloudWatch Logs", "sub": "Logs Insights로 즉시"}],
     options: [{"label": "몇 주 치 흐름에서 유출 정황을 찾는다", "on": [0], "note": "컬럼형이라 스캔 비용이 줄어듭니다"}, {"label": "지금 진행 중인 이상을 확인", "on": [1], "note": "이미 있는 로그를 바로 질의합니다"}],
+  },
+  "w9d1-1-scs-c03": {
+    boxes: [{"name": "CloudTrail 관리·S3 이벤트", "sub": "API 호출"}, {"name": "VPC Flow Logs", "sub": "네트워크 흐름"}, {"name": "DNS 로그", "sub": "도메인 조회"}],
+    options: [{"label": "탈취된 키로 이상한 API 호출", "on": [0], "note": "CloudTrail 이벤트를 분석합니다"}, {"label": "인스턴스가 외부 C2 IP와 통신", "on": [1], "note": "흐름 패턴과 위협 인텔을 대조합니다"}, {"label": "채굴 풀 도메인 조회", "on": [2], "note": "DNS 질의를 분석합니다"}],
+  },
+  "w9d1-2-scs-c03": {
+    boxes: [{"name": "S3 Protection", "sub": "S3 데이터 이벤트"}, {"name": "EKS·Runtime Monitoring", "sub": "컨테이너·호스트 런타임"}, {"name": "Malware Protection", "sub": "EBS·S3 악성코드"}],
+    options: [{"label": "S3 객체에 대한 의심스러운 접근", "on": [0], "note": "데이터 이벤트를 분석합니다"}, {"label": "호스트 내부의 악성 프로세스", "on": [1], "note": "런타임 에이전트가 있어야 보입니다"}, {"label": "감염된 볼륨이나 업로드 파일", "on": [2], "note": "스캔으로 악성코드를 찾습니다"}],
+  },
+  "w9d2-1-scs-c03": {
+    boxes: [{"name": "엔티티", "sub": "IAM·EC2·IP·계정"}, {"name": "동작 그래프", "sub": "관계와 시계열"}, {"name": "프로파일", "sub": "평소 대비 변화"}],
+    options: [{"label": "이 역할이 지난 주에 뭘 했나", "on": [0], "note": "엔티티별 활동이 모입니다"}, {"label": "이 IP가 어느 계정과 통신했나", "on": [1], "note": "관계를 그래프로 봅니다"}, {"label": "정상 급증인가 탈취인가", "on": [2], "note": "평소 기준선과 비교합니다"}],
+  },
+  "w9d2-3-scs-c03": {
+    boxes: [{"name": "GuardDuty", "sub": "결과 생성"}, {"name": "Detective", "sub": "결과 설명"}],
+    options: [{"label": "새 위협을 알려라", "on": [0], "note": "탐지는 GuardDuty의 일입니다"}, {"label": "이 결과의 근본원인을 알려라", "on": [1], "note": "조사는 Detective의 일입니다"}],
+  },
+  "w9d2-5-scs-c03": {
+    boxes: [{"name": "수동 조사", "sub": "분석가가 그래프 탐색"}, {"name": "자동 조사", "sub": "IAM 대상 자동 분석"}],
+    options: [{"label": "깊은 맥락 파악", "on": [0], "note": "사람이 질문을 바꾸며 파고듭니다"}, {"label": "대량 IAM 의심 건 선별", "on": [1], "note": "자동으로 지표를 모아 요약합니다"}],
+  },
+  "w9d3-1-scs-c03": {
+    boxes: [{"name": "EC2", "sub": "OS·패키지 CVE, 네트워크 도달성"}, {"name": "ECR", "sub": "이미지 on-push·continuous"}, {"name": "Lambda", "sub": "함수 코드·의존성"}],
+    options: [{"label": "인스턴스 패키지의 알려진 취약점", "on": [0], "note": "CVE를 찾습니다"}, {"label": "푸시된 컨테이너 이미지", "on": [1], "note": "푸시 시와 지속적으로 스캔합니다"}, {"label": "서버리스 함수 라이브러리", "on": [2], "note": "의존성 취약점을 찾습니다"}],
+  },
+  "w9d3-2-scs-c03": {
+    boxes: [{"name": "SSM Agent 기반", "sub": "인스턴스 내부 패키지"}, {"name": "Agentless", "sub": "EBS 스냅샷 기반"}],
+    options: [{"label": "SSM이 설치되어 관리 중인 인스턴스", "on": [0], "note": "내부 패키지를 정밀하게 봅니다"}, {"label": "SSM이 없는 인스턴스", "on": [1], "note": "스냅샷으로 에이전트 없이 스캔합니다"}],
+  },
+  "w9d3-3-scs-c03": {
+    boxes: [{"name": "CVSS 기본 점수", "sub": "취약점 자체 심각도"}, {"name": "Inspector score", "sub": "환경 반영"}, {"name": "노출·exploit 여부", "sub": "실제 위험"}],
+    options: [{"label": "같은 CVSS 9.0, 인터넷 노출 + exploit", "on": [1, 2], "note": "환경 조건이 더해져 가장 먼저 패치해야 합니다"}, {"label": "같은 CVSS 9.0, 내부망 + exploit 없음", "on": [0], "note": "환경을 반영하면 우선순위가 낮아집니다"}],
+  },
+  "w9d3-6-scs-c03": {
+    boxes: [{"name": "Inspector", "sub": "무엇이 취약한가"}, {"name": "Patch Manager", "sub": "패치 적용"}],
+    options: [{"label": "취약한 패키지 목록을 찾는다", "on": [0], "note": "발견이 목적입니다"}, {"label": "찾은 취약점을 고친다", "on": [1], "note": "적용이 목적입니다"}],
+  },
+  "w9d4-3-scs-c03": {
+    boxes: [{"name": "Insights", "sub": "그룹핑한 저장 뷰"}, {"name": "Automation rules", "sub": "심각도 조정·억제"}],
+    options: [{"label": "가장 위험한 계정과 리소스를 한눈에", "on": [0], "note": "그룹화 축을 바꿔 질문으로 만듭니다"}, {"label": "하루 수천 건의 노이즈 줄이기", "on": [1], "note": "특정 결과의 심각도를 낮추거나 억제합니다"}],
+  },
+  "w9d4-4-scs-c03": {
+    boxes: [{"name": "Security Tooling 계정", "sub": "위임 관리자"}, {"name": "Log Archive 계정", "sub": "불변 로그 보관"}, {"name": "auto-enable", "sub": "신규 계정 자동 포함"}, {"name": "aggregation Region", "sub": "멀티리전 집계"}],
+    options: [{"label": "탐지 서비스 관리를 한곳에서", "on": [0], "note": "모든 탐지 서비스의 위임 관리자로 둡니다"}, {"label": "로그를 아무도 못 지우게", "on": [1], "note": "별도 계정에 write-once로 보관합니다"}, {"label": "새 계정이 빠지지 않게", "on": [2], "note": "멤버는 끌 수 없게 합니다"}, {"label": "리전마다 보지 않게", "on": [3], "note": "한 리전에서 결과를 집계합니다"}],
+  },
+  "w9d5-1-scs-c03": {
+    boxes: [{"name": "GuardDuty", "sub": "악성 행위 탐지"}, {"name": "Inspector", "sub": "취약점 스캔"}, {"name": "Detective", "sub": "결과 조사"}, {"name": "Security Hub", "sub": "집계·표준 점검"}],
+    options: [{"label": "지금 일어나는 위협을 탐지", "on": [0], "note": "행위를 분석해 결과를 생성합니다"}, {"label": "악용 가능한 약점을 사전에 찾기", "on": [1], "note": "CVE를 스캔합니다"}, {"label": "결과의 근본원인을 조사", "on": [2], "note": "그래프로 설명합니다. 탐지는 안 합니다"}, {"label": "여러 서비스 결과를 한 화면에", "on": [3], "note": "정규화하고 표준을 점검합니다"}],
+  },
+  "w9d5-2-scs-c03": {
+    boxes: [{"name": "VPC Flow Logs 소비", "sub": "GuardDuty·Detective"}, {"name": "DNS 로그", "sub": "GuardDuty"}, {"name": "SSM 관리", "sub": "Inspector 에이전트 스캔"}, {"name": "Detective 그래프", "sub": "과거 데이터 소급 불가"}],
+    options: [{"label": "네트워크 이상이 안 보임", "on": [0], "note": "흐름 데이터를 소비하는 서비스가 꺼져 있습니다"}, {"label": "채굴 도메인 조회가 안 보임", "on": [1], "note": "기본 resolver를 쓰지 않으면 결과가 안 나옵니다"}, {"label": "EC2가 스캔되지 않음", "on": [2], "note": "SSM 관리가 안 되어 있습니다"}, {"label": "켜기 전 사건을 조사할 수 없음", "on": [3], "note": "Detective는 활성화 이후만 쌓입니다"}],
+  },
+  "w9d5-3-scs-c03": {
+    boxes: [{"name": "탐지하라", "sub": "GuardDuty·Inspector"}, {"name": "조사하라", "sub": "Detective"}, {"name": "집계하라", "sub": "Security Hub"}, {"name": "막아라", "sub": "SCP·보안 그룹·자동화"}],
+    options: [{"label": "악성 행위를 찾아라", "on": [0], "note": "결과를 생성합니다"}, {"label": "원인과 범위를 파악하라", "on": [1], "note": "결과를 만들지 않고 설명합니다"}, {"label": "흩어진 결과를 모아라", "on": [2], "note": "탐지기가 아닙니다"}, {"label": "재발하지 못하게 하라", "on": [3], "note": "탐지 서비스는 차단하지 않습니다"}],
+  },
+  "w9d5-6-scs-c03": {
+    boxes: [{"name": "Security Tooling 계정", "sub": "위임 관리자"}, {"name": "Log Archive 계정", "sub": "불변 로그"}, {"name": "조직 모드 + auto-enable", "sub": "신규 계정 자동"}, {"name": "중앙 EventBridge", "sub": "대응 단일화"}],
+    options: [{"label": "도구 관리를 한곳에서", "on": [0], "note": "모든 탐지 서비스를 위임합니다"}, {"label": "로그 보호", "on": [1], "note": "별도 계정에 write-once로 둡니다"}, {"label": "신규 계정 누락 방지", "on": [2], "note": "멤버가 끌 수 없습니다"}, {"label": "대응 통일", "on": [3], "note": "결과를 하나의 버스로 모읍니다"}],
+  },
+  "w9d5-7-scs-c03": {
+    boxes: [{"name": "Inspector ECR 스캔", "sub": "이미지 취약점"}, {"name": "EKS 감사 로그 탐지", "sub": "클러스터 API 남용"}, {"name": "Runtime Monitoring", "sub": "파드·노드 내부 행위"}],
+    options: [{"label": "이미지에 critical CVE가 있다", "on": [0], "note": "on-push와 continuous로 스캔하고 CI에서 막습니다"}, {"label": "권한 있는 컨테이너·익명 접근", "on": [1], "note": "클러스터 API 활동을 탐지합니다"}, {"label": "파드 안의 악성 프로세스", "on": [2], "note": "에이전트 기반 런타임 모니터링이 필요합니다"}],
   },
 };
