@@ -242,6 +242,46 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "워크로드 계정", "sub": "탐지를 끄려 시도"}, {"name": "SCP", "sub": "DeleteDetector 등 거부"}, {"name": "위임 관리자", "sub": "중앙 관리"}, {"name": "Log Archive", "sub": "불변 증거"}],
     steps: [{"active": [0], "text": "계정 관리자가 탐지를 끄려고 합니다"}, {"active": [1], "text": "SCP가 DeleteDetector, StopLogging을 거부합니다"}, {"active": [2], "text": "중앙 위임 관리자가 설정을 통제합니다"}, {"active": [3], "text": "증거는 별도 계정에 남습니다"}],
   },
+  "w10d1-2-scs-c03": {
+    nodes: [{"name": "결과 이벤트", "sub": "Hub·GuardDuty"}, {"name": "EventBridge 규칙", "sub": "패턴 매칭"}, {"name": "타깃", "sub": "SSM·Lambda·SNS"}, {"name": "중앙 허브", "sub": "다계정·다리전"}],
+    steps: [{"active": [0], "text": "결과가 이벤트로 발행됩니다"}, {"active": [1], "text": "규칙이 패턴에 맞는 이벤트를 고릅니다"}, {"active": [2], "text": "하나 이상의 타깃으로 라우팅합니다"}, {"active": [3], "text": "멤버 계정·리전 이벤트를 중앙 허브로 모읍니다"}],
+  },
+  "w10d1-7-scs-c03": {
+    nodes: [{"name": "신호원 확인", "sub": "탐지 활성화"}, {"name": "알림", "sub": "사람 먼저"}, {"name": "수동 런북", "sub": "검증"}, {"name": "자동 실행", "sub": "신뢰 등급별"}],
+    steps: [{"active": [0], "text": "신호원이 제대로 나오는지 확인합니다"}, {"active": [1], "text": "알림부터 연결해 사람이 봅니다"}, {"active": [2], "text": "런북을 수동으로 실행해 검증합니다"}, {"active": [3], "text": "확신이 쌓이면 자동 실행으로 전환합니다"}],
+  },
+  "w10d2-2-scs-c03": {
+    nodes: [{"name": "인스턴스 침해", "sub": "프로파일 자격증명 노출"}, {"name": "역할 거부 정책", "sub": "TokenIssueTime 이전 Deny"}, {"name": "기존 세션 무력화", "sub": "임시 키 사용 불가"}, {"name": "새 세션", "sub": "신뢰 회복 후 발급"}],
+    steps: [{"active": [0], "text": "인스턴스 프로파일의 임시 자격증명이 위험합니다"}, {"active": [1], "text": "폐기 API가 없어 역할에 시각 조건 Deny를 붙입니다"}, {"active": [2], "text": "그 시각 이전에 발급된 세션이 거부됩니다"}, {"active": [3], "text": "안전해진 뒤 새 세션만 허용합니다"}],
+  },
+  "w10d2-4-scs-c03": {
+    nodes: [{"name": "스냅샷 공유", "sub": "포렌식 계정"}, {"name": "볼륨 생성", "sub": "분석 VPC"}, {"name": "분석 EC2", "sub": "읽기 전용 연결"}, {"name": "결과", "sub": "타임라인"}],
+    steps: [{"active": [0], "text": "스냅샷을 포렌식 계정으로 공유합니다"}, {"active": [1], "text": "분석용 볼륨을 만듭니다"}, {"active": [2], "text": "격리된 분석 인스턴스에 읽기 전용으로 붙입니다"}, {"active": [3], "text": "침해 시점과 행위를 재구성합니다"}],
+  },
+  "w10d2-5-scs-c03": {
+    nodes: [{"name": "탐지", "sub": "GuardDuty 결과"}, {"name": "증거 보존", "sub": "스냅샷·메모리"}, {"name": "격리", "sub": "보안 그룹 교체"}, {"name": "자격증명 회수", "sub": "TokenIssueTime Deny"}, {"name": "복구", "sub": "재구축"}],
+    steps: [{"active": [0], "text": "결과를 확인하고 대응을 시작합니다"}, {"active": [1], "text": "종료 전에 증거를 보존합니다"}, {"active": [2], "text": "ASG 분리 후 네트워크를 차단합니다"}, {"active": [3], "text": "인스턴스 역할 세션을 무력화합니다"}, {"active": [4], "text": "깨끗한 이미지로 다시 만듭니다"}],
+  },
+  "w10d3-2-scs-c03": {
+    nodes: [{"name": "비활성화", "sub": "봉쇄"}, {"name": "CloudTrail 추적", "sub": "영향 범위"}, {"name": "백도어 제거", "sub": "생성된 사용자·키"}, {"name": "회전", "sub": "새 키 발급"}, {"name": "삭제", "sub": "마지막에"}],
+    steps: [{"active": [0], "text": "먼저 키를 비활성화해 출혈을 멈춥니다"}, {"active": [1], "text": "accessKeyId로 CloudTrail을 추적합니다"}, {"active": [2], "text": "공격자가 만든 사용자·키·역할을 찾아 제거합니다"}, {"active": [3], "text": "정상 사용처의 키를 회전합니다"}, {"active": [4], "text": "조사가 끝난 뒤에 삭제합니다"}],
+  },
+  "w10d3-4-scs-c03": {
+    nodes: [{"name": "토큰 탈취", "sub": "역할 세션"}, {"name": "Deny 정책", "sub": "TokenIssueTime 조건"}, {"name": "기존 세션 거부", "sub": "공격자 차단"}, {"name": "정상 재로그인", "sub": "새 세션"}],
+    steps: [{"active": [0], "text": "역할 세션 토큰이 탈취됩니다"}, {"active": [1], "text": "발급 시각 조건의 Deny를 역할에 붙입니다"}, {"active": [2], "text": "그 이전 세션은 모두 거부됩니다"}, {"active": [3], "text": "정상 사용자는 다시 세션을 받습니다"}],
+  },
+  "w10d4-1-scs-c03": {
+    nodes: [{"name": "준비", "sub": "로깅·역할·런북"}, {"name": "탐지·분석", "sub": "GuardDuty·Detective"}, {"name": "봉쇄·근절·복구", "sub": "격리·제거·재구축"}, {"name": "사후 활동", "sub": "교훈 반영"}],
+    steps: [{"active": [0], "text": "사고 전에 대응 능력을 구축합니다"}, {"active": [1], "text": "탐지하고 범위와 원인을 분석합니다"}, {"active": [2], "text": "봉쇄하고 근절한 뒤 복구합니다"}, {"active": [3], "text": "교훈을 정리해 준비 단계로 되먹임합니다"}],
+  },
+  "w10d4-5-scs-c03": {
+    nodes: [{"name": "워크로드 계정", "sub": "침해 가능"}, {"name": "보안 계정", "sub": "탐지·대응"}, {"name": "Log Archive", "sub": "불변 증거"}, {"name": "포렌식 계정", "sub": "분석"}],
+    steps: [{"active": [0], "text": "워크로드 계정은 완전히 장악될 수 있습니다"}, {"active": [1], "text": "보안 계정이 별도로 탐지하고 대응합니다"}, {"active": [2], "text": "로그는 별도 계정에 불변으로 둡니다"}, {"active": [3], "text": "증거는 포렌식 계정에서 분석합니다"}],
+  },
+  "w10d5-2-scs-c03": {
+    nodes: [{"name": "탐지", "sub": "GuardDuty"}, {"name": "자동 봉쇄", "sub": "SG 격리·증거 보존"}, {"name": "분석", "sub": "Detective"}, {"name": "근절·복구", "sub": "재구축"}, {"name": "사후", "sub": "런북 개선"}],
+    steps: [{"active": [0], "text": "결과가 EventBridge로 흐릅니다"}, {"active": [1], "text": "자동화가 시간을 법니다"}, {"active": [2], "text": "사람이 원인과 범위를 판단합니다"}, {"active": [3], "text": "원인을 제거하고 복구합니다"}, {"active": [4], "text": "교훈을 런북에 반영합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -720,5 +760,69 @@ export const PICKS: Record<string, PickData> = {
   "w9d5-7-scs-c03": {
     boxes: [{"name": "Inspector ECR 스캔", "sub": "이미지 취약점"}, {"name": "EKS 감사 로그 탐지", "sub": "클러스터 API 남용"}, {"name": "Runtime Monitoring", "sub": "파드·노드 내부 행위"}],
     options: [{"label": "이미지에 critical CVE가 있다", "on": [0], "note": "on-push와 continuous로 스캔하고 CI에서 막습니다"}, {"label": "권한 있는 컨테이너·익명 접근", "on": [1], "note": "클러스터 API 활동을 탐지합니다"}, {"label": "파드 안의 악성 프로세스", "on": [2], "note": "에이전트 기반 런타임 모니터링이 필요합니다"}],
+  },
+  "w10d1-1-scs-c03": {
+    boxes: [{"name": "GuardDuty", "sub": "위협 결과"}, {"name": "Security Hub", "sub": "ASFF 단일 진입점"}, {"name": "Config", "sub": "규칙 위반"}],
+    options: [{"label": "특정 위협 유형에만 반응", "on": [0], "note": "source와 type, severity로 패턴을 좁힙니다"}, {"label": "여러 서비스 결과를 한 번에", "on": [1], "note": "ASFF로 통일되어 규칙 하나로 처리합니다"}, {"label": "구성 위반 교정", "on": [2], "note": "비준수 리소스를 교정합니다"}],
+  },
+  "w10d1-3-scs-c03": {
+    boxes: [{"name": "SSM Automation", "sub": "멱등적 다단계 교정"}, {"name": "Lambda", "sub": "조건 분기·외부 API"}, {"name": "Step Functions", "sub": "승인 포함 오케스트레이션"}],
+    options: [{"label": "보안 그룹 교체 같은 정형 교정", "on": [0], "note": "런북으로 재시도와 순서를 관리합니다"}, {"label": "외부 티켓 시스템 호출", "on": [1], "note": "복잡한 로직을 코드로 처리합니다"}, {"label": "중간에 사람 승인이 필요", "on": [2], "note": "상태 머신으로 대기합니다"}],
+  },
+  "w10d1-5-scs-c03": {
+    boxes: [{"name": "호출 역할", "sub": "EventBridge가 타깃을 호출"}, {"name": "실행 역할", "sub": "런북·Lambda가 실제 조치"}],
+    options: [{"label": "StartAutomationExecution 허용", "on": [0], "note": "EventBridge가 실행을 시작할 권한입니다"}, {"label": "ModifyInstanceAttribute 등 교정 권한", "on": [1], "note": "최소 권한으로 좁혀야 합니다"}],
+  },
+  "w10d2-1-scs-c03": {
+    boxes: [{"name": "보안 그룹 교체", "sub": "연결 차단, 인스턴스 유지"}, {"name": "NACL 차단", "sub": "서브넷 단위"}, {"name": "인스턴스 종료", "sub": "증거 소실"}],
+    options: [{"label": "인스턴스 하나만 빠르게 막는다", "on": [0], "note": "격리 보안 그룹으로 교체합니다"}, {"label": "서브넷 전체 차단", "on": [1], "note": "정상 워크로드도 영향받습니다"}, {"label": "종료해서 끝낸다", "on": [2], "note": "휘발성 증거가 사라집니다"}],
+  },
+  "w10d2-3-scs-c03": {
+    boxes: [{"name": "EBS 스냅샷", "sub": "디스크 증거"}, {"name": "메모리 덤프", "sub": "휘발성 증거"}],
+    options: [{"label": "디스크 상태를 그대로 보존", "on": [0], "note": "모든 볼륨의 스냅샷을 만듭니다"}, {"label": "실행 중인 프로세스와 연결", "on": [1], "note": "종료하면 사라지므로 먼저 확보합니다"}],
+  },
+  "w10d3-1-scs-c03": {
+    boxes: [{"name": "IAM 사용자 키 AKIA", "sub": "Inactive로 비활성화"}, {"name": "임시 키 ASIA", "sub": "TokenIssueTime Deny"}, {"name": "루트", "sub": "MFA·키 삭제·복구"}, {"name": "페더레이션 세션", "sub": "역할 세션 Deny"}],
+    options: [{"label": "장기 키가 노출됐다", "on": [0], "note": "비활성화하고 삭제하지 않아 추적 축을 남깁니다"}, {"label": "역할 임시 자격증명이 탈취됐다", "on": [1], "note": "폐기 API가 없어 시각 조건으로 무력화합니다"}, {"label": "루트가 침해됐다", "on": [2], "note": "IAM 정책으로 못 막아 별도 절차가 필요합니다"}, {"label": "SSO 세션이 유출됐다", "on": [3], "note": "세션을 거부하고 IdP도 정리합니다"}],
+  },
+  "w10d3-3-scs-c03": {
+    boxes: [{"name": "예방", "sub": "일상 사용 금지, 키 없음, MFA"}, {"name": "탐지", "sub": "루트 사용 알람"}, {"name": "대응", "sub": "복구 절차·연락 정보 확인"}],
+    options: [{"label": "루트 침해를 막는다", "on": [0], "note": "루트는 IAM 정책이나 SCP로 제한되지 않습니다"}, {"label": "루트 사용을 즉시 안다", "on": [1], "note": "어떤 사용도 비정상으로 알립니다"}, {"label": "이미 침해됐다", "on": [2], "note": "계정 복구와 모든 변경 점검을 합니다"}],
+  },
+  "w10d3-5-scs-c03": {
+    boxes: [{"name": "활동 추적", "sub": "CloudTrail·Athena"}, {"name": "백도어 헌팅", "sub": "새 사용자·키·역할·신뢰 정책"}],
+    options: [{"label": "유출된 키가 한 호출 전체", "on": [0], "note": "accessKeyId로 조회합니다"}, {"label": "공격자가 남긴 지속 수단", "on": [1], "note": "무엇을 찾아야 하는지 알아야 찾습니다"}],
+  },
+  "w10d4-2-scs-c03": {
+    boxes: [{"name": "런북", "sub": "특정 작업의 단계별 절차"}, {"name": "플레이북", "sub": "시나리오 전체의 의사결정 흐름"}],
+    options: [{"label": "EC2 격리 절차", "on": [0], "note": "정해진 단계를 순서대로 실행합니다"}, {"label": "랜섬웨어 대응 전체", "on": [1], "note": "상황에 따라 분기하는 의사결정입니다"}],
+  },
+  "w10d4-3-scs-c03": {
+    boxes: [{"name": "자동", "sub": "가역적·명백한 위협"}, {"name": "승인 게이트", "sub": "영향이 큰 조치"}, {"name": "사람 판단", "sub": "모호하거나 비가역"}],
+    options: [{"label": "보안 그룹 격리", "on": [0], "note": "되돌릴 수 있어 자동으로 돌려도 됩니다"}, {"label": "운영 중 인스턴스 중지", "on": [1], "note": "사람이 한 번 승인합니다"}, {"label": "데이터 삭제·계정 정지", "on": [2], "note": "사람이 판단합니다"}],
+  },
+  "w10d4-4-scs-c03": {
+    boxes: [{"name": "준비", "sub": "CloudTrail·Config·IAM 역할"}, {"name": "탐지·분석", "sub": "GuardDuty·Detective·Security Hub"}, {"name": "봉쇄·복구", "sub": "SSM·Lambda·Step Functions"}],
+    options: [{"label": "로깅과 대응 역할을 미리 둔다", "on": [0], "note": "없으면 사고 후에는 소급할 수 없습니다"}, {"label": "결과를 찾고 설명한다", "on": [1], "note": "탐지와 조사 서비스가 이 단계입니다"}, {"label": "격리와 교정을 실행한다", "on": [2], "note": "자동화 도구가 담당합니다"}],
+  },
+  "w10d5-1-scs-c03": {
+    boxes: [{"name": "격리", "sub": "보안 그룹 교체"}, {"name": "증거 보존", "sub": "스냅샷·메모리"}, {"name": "자격증명 무력화", "sub": "키 비활성·세션 Deny"}, {"name": "근절·복구", "sub": "재구축"}],
+    options: [{"label": "인스턴스가 C2와 통신한다", "on": [0, 1], "note": "증거 보존 후 격리합니다"}, {"label": "액세스 키가 노출됐다", "on": [2], "note": "비활성화하고 추적합니다"}, {"label": "루트 침해", "on": [2], "note": "계정 복구 절차를 따릅니다"}, {"label": "원인 제거 후 정상화", "on": [3], "note": "깨끗한 이미지로 다시 만듭니다"}],
+  },
+  "w10d5-3-scs-c03": {
+    boxes: [{"name": "증거를 없애는 조치", "sub": "뒤로"}, {"name": "출혈을 멈추는 조치", "sub": "먼저"}, {"name": "삭제", "sub": "마지막"}],
+    options: [{"label": "종료·삭제는 언제 하나", "on": [0], "note": "증거 보존이 끝난 뒤에 합니다"}, {"label": "키 비활성화·격리는 언제 하나", "on": [1], "note": "즉시 해서 피해를 멈춥니다"}, {"label": "노출 키 삭제", "on": [2], "note": "추적이 끝난 뒤 마지막입니다"}],
+  },
+  "w10d5-4-scs-c03": {
+    boxes: [{"name": "격리", "sub": "네트워크 차단, 실행 유지"}, {"name": "종료", "sub": "증거 소실"}, {"name": "키 비활성화", "sub": "update-access-key Inactive"}, {"name": "STS 무력화", "sub": "TokenIssueTime Deny"}],
+    options: [{"label": "증거를 지키며 막는다", "on": [0], "note": "휘발성 증거가 남습니다"}, {"label": "끝내 버린다", "on": [1], "note": "메모리 증거가 사라집니다"}, {"label": "AKIA 키가 노출됐다", "on": [2], "note": "키를 비활성화합니다"}, {"label": "ASIA 토큰이 탈취됐다", "on": [3], "note": "세션을 거부합니다"}],
+  },
+  "w10d5-5-scs-c03": {
+    boxes: [{"name": "① 격리 방법", "sub": "새 SG의 아웃바운드 기본 허용에 주의"}, {"name": "② 자격증명 무력화", "sub": "키는 끄고 세션은 거부, 루트는 되찾기"}, {"name": "③ 실행 방식", "sub": "자동 vs 승인 게이트"}],
+    options: [{"label": "새 SG로 교체했는데 통신이 남는다", "on": [0], "note": "아웃바운드 규칙을 제거해야 합니다"}, {"label": "유형별로 다른 API", "on": [1], "note": "유형을 먼저 구분합니다"}, {"label": "가역적이면 자동, 아니면 승인", "on": [2], "note": "영향도로 경계를 긋습니다"}],
+  },
+  "w10d5-6-scs-c03": {
+    boxes: [{"name": "Config", "sub": "리소스 구성 변경 이력"}, {"name": "CloudTrail", "sub": "누가 API를 호출했나"}, {"name": "Detective", "sub": "관계·맥락 조사"}],
+    options: [{"label": "이 보안 그룹이 언제 어떻게 바뀌었나", "on": [0], "note": "구성 타임라인입니다"}, {"label": "누가 바꿨나", "on": [1], "note": "호출자와 소스 IP를 보여 줍니다"}, {"label": "이 역할의 평소 행동과 비교", "on": [2], "note": "동작 그래프로 설명합니다"}],
   },
 };
