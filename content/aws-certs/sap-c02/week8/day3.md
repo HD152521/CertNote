@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - EventBridge: Event Bus, Pipes, Scheduler의 통합 모델
 
 마이크로서비스가 다섯 개를 넘어가는 순간, 시스템의 가장 큰 비용은 코드가 아니라 **결합(coupling)**이 된다. A 서비스가 B를 직접 호출하고 B는 C를 호출하는 식의 체인은 처음엔 단순해 보이지만, B의 장애가 A에게 전파되고 D 같은 새 서비스를 끼워 넣을 때마다 양쪽 코드를 모두 수정해야 한다. 이 문제를 푸는 패턴이 **Event-Driven Architecture(EDA)**다. 서비스는 이벤트를 발행하고, 다른 서비스가 그 이벤트를 구독한다. 발행자는 누가 듣는지 모르고, 구독자는 누가 보냈는지 모른다.
@@ -17,7 +18,9 @@ EDA의 핵심 아이디어:
 
 EDA의 고전적 모델은 1980년대 Linda Tuple Space와 1990년대 Publish/Subscribe(Eugster, "The many faces of publish/subscribe", ACM Computing Surveys 2003)에서 발전했다. 핵심 분류는 **Topic-based**(주제 기반, SNS·Kafka), **Content-based**(내용 기반 필터링, EventBridge), **Type-based**(타입 기반)다. EventBridge는 content-based 필터링을 매니지드로 제공하면서 200+ AWS 서비스를 target으로 묶었다는 점에서 독특한 위치다.
 
+<!-- more -->
 EventBridge 내부는 분산 라우팅 시스템으로 구성되어 있다. 이벤트가 도착하면 (1) Schema validation (옵션) (2) Rule pattern matching (3) Target dispatch가 순차로 일어난다. Pattern matching은 효율을 위해 **trie 자료구조**로 인덱싱되어 있어 수천 개 룰에서도 일정한 latency. SNS와 달리 EventBridge는 JSON 깊은 필드 기반 매칭(`detail.amount.value > 1000` 같은)을 지원하는 게 가장 큰 차이.
+<!-- /more -->
 
 ## Event Bus 3종 — 누가 발행하는가의 분류
 
@@ -37,6 +40,10 @@ EventBridge는 이벤트를 **Bus** 위에 라우팅한다. Bus는 종류가 셋
 각 Bus는 **Cross-account 정책**으로 다른 계정의 발행/구독을 허용할 수 있어, 멀티 계정 환경에서 자연스러운 이벤트 메시 구성이 가능하다.
 
 Liberty Mutual은 사보험 청구 처리 시스템을 100+ 마이크로서비스로 운영하면서 도메인별 Custom Bus 12개를 사용한다. 각 Bus는 그 도메인의 소유 팀이 관리하고, 다른 도메인은 cross-account subscription으로 필요한 이벤트만 구독한다. 이 모델 덕분에 새 팀이 합류해도 기존 Bus에 영향 없이 자체 Bus를 만들고 발행/구독 정책으로 통신할 수 있다. AWS re:Invent 2022 발표.
+
+```demo
+w8d3-2-sap-c02
+```
 
 ## Rule = Pattern + Targets
 
@@ -64,13 +71,25 @@ Bus 위의 이벤트는 **Rule**이 매칭해서 **Target**으로 보낸다. 한
 - **IP address**: CIDR 매칭
 - **Equals-ignore-case**(2023): 대소문자 무시
 
-Target은 200+ AWS 서비스 + API Destination(외부 HTTPS) + 다른 Bus 등이 가능(Pipes는 Rule의 Target이 아니라, SQS·Kinesis·DynamoDB Streams 같은 소스를 직접 읽는 별도 기능이다). Target별로 IAM Role을 지정해 최소 권한.
+```demo
+w8d3-3-sap-c02
+```
 
-![Default·Custom·Partner 세 종류의 Bus에서 들어온 이벤트를 Rule의 패턴이 매칭하고, 매칭된 이벤트는 한 Rule당 최대 5개 Target으로 전달된다](/diagrams/sap-c02-w8-eventbridge-bus-rule-target.svg)
+```check
+q: 한 Rule의 Target 최대 개수는?
+- 1개
++ 5개
+- 무제한
+why: 더 많은 대상이 필요하면 Step Functions 등으로 확장합니다.
+```
+
+<!-- more -->
+Target은 200+ AWS 서비스 + API Destination(외부 HTTPS) + 다른 Bus 등이 가능(Pipes는 Rule의 Target이 아니라, SQS·Kinesis·DynamoDB Streams 같은 소스를 직접 읽는 별도 기능이다). Target별로 IAM Role을 지정해 최소 권한.
 
 > ⚠️ **함정**: "한 룰은 최대 5개 Target"이 시험에 가끔 나온다. 더 많은 target이 필요하면 Step Functions를 target으로 두고 그 안에서 fan-out하거나, 동일 패턴의 룰을 여러 개 만든다. SNS와 다른 점: SNS는 한 Topic에 무제한 구독이 가능하지만 그것은 fan-out 패턴이지 EventBridge의 "rule-based routing"과는 다른 추상화.
 
 API Destination(2021)은 매우 강력한 기능이다. 외부 SaaS의 HTTPS 엔드포인트를 target으로 등록하면, EventBridge가 자동으로 인증(API Key, OAuth, Basic), throttle, retry, DLQ를 처리한다. Slack 메시지 전송, Salesforce 업데이트, 자체 SaaS의 webhook receiver로 보내기 등에 쓴다. Lambda를 거치지 않아 운영 부담과 비용이 줄고, 표준 HTTP 헤더 + body 변환을 InputTransformer로 처리.
+<!-- /more -->
 
 ## EventBridge Pipes — 1:1 통합의 새 표준
 
@@ -101,6 +120,11 @@ Pipes(2022)는 EDA의 대표적인 패턴인 **"queue/stream → filter → enri
 
 **Target 종류**: SQS, SNS, EventBridge Bus, Step Functions, Lambda, ECS, Firehose, API Destination, API GW, Kinesis, CloudWatch Logs, Redshift Data, SageMaker Pipeline 등 20+.
 
+```demo
+w8d3-4-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "DynamoDB Streams의 변경 이벤트를 필터링해 특정 패턴만 Step Functions로 보내고 싶다. Lambda 코드 작성 없이." — 답은 **EventBridge Pipes (Source=DDB Stream, Filter=패턴, Target=Step Functions)**. 이전에는 DDB Streams → Lambda(filter 로직) → Step Functions 패턴이 표준이었고, Lambda 운영(코드 배포, 에러 처리, 로깅)이 추가됐다. Pipes는 이를 매니지드로 대체하면서 비용도 Lambda보다 저렴.
 
 ### Pipes vs Step Functions — 헷갈리는 분기
@@ -113,8 +137,7 @@ Pipes(2022)는 EDA의 대표적인 패턴인 **"queue/stream → filter → enri
 흔한 패턴: **Pipes의 Target이 Step Functions**. SQS → Pipes(필터) → Step Functions(워크플로우)로 입구는 가볍게, 흐름은 풍부하게.
 
 2023년 Doordash는 주문 처리 파이프라인의 입구를 SQS + Lambda(필터 로직) → Step Functions에서 SQS + Pipes(필터) → Step Functions로 전환해 Lambda 운영 부담 제거와 함께 약 30% 비용 절감을 발표. 같은 처리량에 Pipes가 Lambda보다 단가가 낮고, 코드가 사라져서 장애 표면적도 줄었다.
-
-![EventBridge Pipes는 소스에서 읽어 (선택) 필터와 보강을 거쳐 하나의 타깃으로 전달하며, 필터와 보강은 생략할 수 있다](/diagrams/sap-c02-w8-eventbridge-pipes-flow.svg)
+<!-- /more -->
 
 ## EventBridge Scheduler — 100만 cron의 시대
 
@@ -132,6 +155,14 @@ Scheduler가 EventBridge Rule의 cron을 대체한 이유는 **scale + per-sched
 > 🎯 **시나리오**: "한 SaaS가 100만 사용자에게 각자 선호 시간에 일일 요약 이메일을 보낸다. 각 사용자의 시간대와 시간이 다르다." — 답은 **EventBridge Scheduler**. 사용자별로 cron 표현식을 가진 스케줄을 100만 개 생성하고, target으로 SNS Topic 또는 Lambda를 지정. Flexible time window를 15분으로 두면 같은 시각에 몰리는 부하도 분산.
 
 > ⚠️ **함정**: "EventBridge Rule로 cron을 100만 개 만든다"는 보기는 함정이다. Rule은 한도(계정당 수천)에 막힌다. Scheduler가 정답.
+
+```check
+q: 사용자 100만 명에게 각자 시간에 알림을 보내려면?
+- EventBridge Rule cron 100만 개
++ EventBridge Scheduler
+- SNS Topic 100만 개
+why: Rule은 한도가 있고 Scheduler는 대규모 일정을 위한 서비스입니다.
+```
 
 ## Schema Registry — 이벤트 진화 관리
 
@@ -185,9 +216,15 @@ aws events start-replay \
 - "SaaS partner 이벤트 수신" → **EventBridge Partner Bus**
 - "모바일 푸시·SMS·이메일 직접" → **SNS**
 
+```demo
+w8d3-8-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "한 e-commerce가 '결제 완료' 이벤트를 5개 다운스트림(분석, 배송, CRM, 알림, audit log)에 fan-out한다. 모든 다운스트림은 같은 이벤트를 받고, 처리량은 초당 5,000건이다." — 답은 **SNS Topic + 5개 SQS 구독**. 단순 fan-out + 높은 처리량의 정확한 SNS sweet spot. EventBridge도 가능하지만 5개 룰이 같은 패턴을 매칭해야 하고 비용도 더 비쌈.
 
 > 🎯 **시나리오 2**: "한 글로벌 SaaS가 Stripe webhook + Shopify webhook + 자체 도메인 이벤트를 모두 받아 amount > $1,000 이벤트만 Step Functions로, 나머지는 Lambda로 보낸다." — 답은 **EventBridge (Partner Bus + Custom Bus + 풍부한 패턴 매칭 + Step Functions/Lambda target)**. Partner Bus가 Stripe/Shopify에 직접 통합되고, content-based routing이 정답.
+<!-- /more -->
 
 ## DLQ와 Retry — EventBridge 자체의 실패 처리
 
@@ -216,6 +253,10 @@ EventBridge는 "이벤트 한 건씩 라우팅"에 최적화되어 있고, Kines
 
 2023년 Capital One의 결제 사기 탐지 시스템은 거래 이벤트를 Kinesis Data Streams로 받고, 그중 의심 거래만 EventBridge Pipes로 필터링해 Step Functions(다단계 검증 + 인간 승인)로 보낸다. Kinesis가 raw stream의 순서·재처리를 담당, EventBridge가 라우팅·필터링을 담당하는 분담 패턴.
 
+```demo
+w8d3-10-sap-c02
+```
+
 ## 정리
 
 EventBridge는 단순한 "이벤트 라우터"를 넘어 Bus(분류), Rule(매칭), Pipes(통합), Scheduler(시간), Schema Registry(진화), Archive(시간 여행)까지 묶은 **이벤트 플랫폼**이 됐다. 시험 시나리오의 키워드 매핑:
@@ -229,8 +270,6 @@ EventBridge는 단순한 "이벤트 라우터"를 넘어 Bus(분류), Rule(매�
 - "단순 fan-out + 매우 높은 처리량" → **SNS** (EventBridge가 아님)
 
 다음 day에서는 AppSync(GraphQL)와 SQS/SNS 메시징 패턴을 더 깊이 본다. EventBridge가 "이벤트 분배"라면 SQS/SNS는 "메시징 기본기"고, AppSync는 "실시간 API"다. 셋이 어떻게 협력해 EDA를 완성하는지가 다음 글의 주제다.
-
----
 
 ## 📝 연습 문제
 

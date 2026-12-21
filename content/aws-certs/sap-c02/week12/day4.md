@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 숨은 비용의 해부학 — S3 스토리지 계층, 데이터 전송 요금 구조, NAT Gateway의 함정
 
 엔지니어가 클라우드 비용을 추정할 때 거의 항상 틀리는 부분이 있다. EC2·RDS 같은 "컴퓨팅" 비용은 잘 예측하지만, 그 사이를 흐르는 **데이터 전송**과 **스토리지 계층**의 비용은 보이지 않아 누락한다. 그런데 실제 청구서를 열어보면 NAT Gateway 하나가 RDS보다 비싸거나, Cross-AZ 트래픽이 전체의 20%를 차지하는 일이 흔하다. 이 "보이지 않는 비용(hidden cost)"이야말로 SAP-C03이 집요하게 묻는 영역이다 — 컴퓨팅 최적화는 누구나 하지만, 데이터 흐름의 비용을 설계하는 건 아키텍트의 일이기 때문이다.
@@ -18,6 +19,19 @@ S3 비용의 핵심은 "얼마나 자주, 얼마나 빨리 꺼내느냐"에 따�
 | Glacier Flexible Retrieval | 90일 | GB당(분~시간) | 다중 AZ | 연 1회, 대기 OK |
 | Glacier Deep Archive | 180일 | GB당(Standard 12시간 이내 · Bulk 48시간 이내) | 다중 AZ | 장기 규제 보관 |
 
+```demo
+w12d4-1-sap-c02
+```
+
+```check
+q: Standard-IA에 넣고 10일 만에 삭제하면?
+- 10일치만 과금
++ 최소 보관 30일치가 과금된다
+- 무료
+why: 최소 보관 기간이 비용의 함정입니다.
+```
+
+<!-- more -->
 가장 중요한 함정은 **최소 보관 기간(minimum storage duration)**이다. Standard-IA에 넣고 10일 만에 지우면, 30일치 저장료를 내야 한다(조기 삭제 요금). 그래서 수명이 짧고 자주 바뀌는 데이터를 IA로 옮기는 건 오히려 손해다.
 
 이 구조는 컴퓨터 아키텍처의 **메모리 계층(memory hierarchy)**과 정확히 같은 원리다. CPU 캐시(빠르고 비쌈) → RAM → SSD → 테이프(느리고 쌈)처럼, S3도 Standard(빠르고 비쌈) → IA → Glacier(느리고 쌈)의 계층을 이룬다. 두 경우 모두 "접근 지역성(locality of reference)"이 핵심이다 — 곧 다시 쓸 데이터는 빠른 계층에, 거의 안 쓸 데이터는 느린 계층에. 메모리 계층의 캐시 미스 페널티가 S3에서는 retrieval 비용과 지연으로 나타난다. Intelligent-Tiering은 이 계층 이동을 자동화한 "하드웨어 캐시 컨트롤러"의 소프트웨어 버전인 셈이다.
@@ -25,14 +39,17 @@ S3 비용의 핵심은 "얼마나 자주, 얼마나 빨리 꺼내느냐"에 따�
 **Intelligent-Tiering의 경제학**에는 미묘한 손익분기점이 있다. 객체당 월 모니터링 fee(1,000 객체당 약 $0.0025)가 붙고, **128KB 미만 객체는 자동 계층 이동 대상이 아니다**(모니터링 fee도 면제되지만 IA 절감도 못 받음). 따라서 수억 개의 작은 객체(예: 썸네일, 로그 조각)에 Intelligent-Tiering을 걸면 모니터링 fee가 저장 절감을 상쇄할 수 있다. 반대로 크고 접근 패턴이 들쭉날쭉한 객체(미디어 파일 등)에는 거의 항상 이득이다. 시험에서 "패턴 불명 + 큰 객체"는 Intelligent-Tiering이 정답이지만, "수많은 작은 객체"라면 함정일 수 있다.
 
 > ⚠️ **함정**: One Zone-IA는 단일 AZ 저장이라 그 AZ가 소실되면 데이터가 사라진다. "비용을 줄이려고 모든 백업을 One Zone-IA로"는 안티패턴이다 — 재생성 불가능한 원본을 One Zone에 두면 안 된다. One Zone-IA는 "원본이 다른 곳에 있어 재생성 가능한 사본"(예: 다른 리전 복제본의 캐시, 트랜스코딩 중간 산출물)에만 쓴다.
-
-![S3 스토리지 클래스별 최소 보관 기간(30·90·180일)과 검색 지연을 위(자주 접근)에서 아래(보관)로 나열한 그림](/diagrams/sap-c02-w12-s3-class-min-duration.svg)
+<!-- /more -->
 
 ## Lifecycle·Storage Lens — 계층 이동의 자동화와 가시성
 
 수동으로 객체를 옮길 수는 없다. **Lifecycle 정책**이 "생성 후 N일 → IA, M일 → Glacier, K일 → 만료"를 자동 실행한다. 여기에 자주 잊는 항목 하나 — **Incomplete Multipart Upload Cleanup**이다. 멀티파트 업로드가 중간에 실패하면 partial chunk가 계속 저장돼 보이지 않게 비용이 쌓인다. Lifecycle에 "7일 후 미완료 멀티파트 정리" 규칙을 넣는 게 표준이다.
 
 **S3 Storage Lens**는 조직 차원에서 버킷·prefix 단위 저장 패턴을 분석해 "미사용·중복·작은 객체·비최적 클래스"를 식별한다. CUR이 비용을, Storage Lens가 스토리지 효율을 본다.
+
+```demo
+w12d4-2-sap-c02
+```
 
 ## 데이터 전송 요금 — 방향과 경계가 가격을 정한다
 
@@ -50,13 +67,17 @@ AWS 네트워크 요금의 첫 번째 원칙: **들어오는 것(ingress)은 대
 
 "egress는 과금, ingress는 무료"라는 비대칭은 단순 가격 정책이 아니라 **클라우드 종속(lock-in)의 경제학**과 맞물린다. 데이터를 클라우드로 넣는 건 공짜지만 빼내는 건 비싸게 만들면, 데이터가 클라우드 안에 머물수록 유리해진다(중력처럼 데이터가 클라우드로 끌려 들어가 머문다 — "data gravity"). 규제 당국이 이 egress 비용을 종속 수단으로 보고 문제 삼자, 2024년 AWS는 "AWS를 완전히 떠나는 경우 egress 무료"(free data transfer out to internet when leaving AWS) 정책을 도입했다. 시험 맥락에서는 "정상 운영 중 egress는 과금"이 여전히 핵심이다.
 
+```demo
+w12d4-3-sap-c02
+```
+
+<!-- more -->
 **Cross-AZ 트래픽이 양방향 과금**이라는 점이 가장 자주 누락된다. 같은 리전 다른 AZ로 1GB를 보내면 보내는 쪽과 받는 쪽 양쪽에 GB당 요금이 붙는다(통상 합산 $0.02/GB 수준). 멀티 AZ RDS의 동기 복제, ALB에서 다른 AZ의 타겟으로 가는 트래픽, 분산 캐시(예: Cross-AZ Redis replication)가 의외로 큰 비용을 만든다. 이를 줄이려면 가능한 한 같은 AZ 안에서 통신하도록 배치하되(예: ALB의 Cross-Zone Load Balancing 트레이드오프 고려), 가용성과 비용을 저울질해야 한다 — 무조건 같은 AZ에 몰면 AZ 장애에 취약해지므로 정답은 워크로드의 가용성 요구에 달려 있다.
+<!-- /more -->
 
 ## NAT Gateway — 가장 흔한 숨은 비용의 챔피언
 
 NAT Gateway는 프라이빗 서브넷의 리소스가 인터넷으로 outbound 통신할 때 쓰인다. 문제는 **이중 과금** — 시간당 요금(가동만 해도 부과) + 처리량 요금(GB당)이 함께 붙는다는 점이다.
-
-![프라이빗 서브넷의 outbound 경로 3가지: S3·DynamoDB는 무료 Gateway Endpoint, 다른 AWS 서비스는 Interface Endpoint, 진짜 외부 통신만 NAT Gateway](/diagrams/sap-c02-w12-nat-cost-paths.svg)
 
 - 시간당: 약 $0.045/시간 → 한 달 약 $32 (AZ마다 1개면 ×AZ 수)
 - 처리량: 약 $0.045/GB
@@ -73,7 +94,21 @@ NAT Gateway는 프라이빗 서브넷의 리소스가 인터넷으로 outbound �
 
 **Gateway Endpoint vs Interface Endpoint**의 차이는 내부 동작이 다르다. Gateway Endpoint(S3·DynamoDB 전용)는 **라우팅 테이블에 prefix list를 추가**하는 방식 — 패킷이 NAT/IGW 대신 AWS 백본으로 직접 라우팅된다. 추가 인프라가 없어 **완전 무료**다. Interface Endpoint(나머지 대부분의 서비스)는 **서브넷에 ENI(PrivateLink)를 심는** 방식 — ENI마다 시간당 요금 + 처리 데이터 요금이 붙지만, 대량 트래픽에선 NAT 처리량 요금보다 보통 싸다. 시험에서 "S3/DynamoDB"면 Gateway(무료), "그 외 AWS 서비스"면 Interface가 정답이다.
 
+```demo
+w12d4-4-sap-c02
+```
+
+```check
+q: 프라이빗 서브넷에서 S3로 가는 트래픽의 NAT 비용을 없애는 방법은?
+- NAT를 더 늘린다
++ S3 Gateway Endpoint
+- CloudFront
+why: Gateway Endpoint는 시간당도 GB당도 비용이 없습니다.
+```
+
+<!-- more -->
 (가상 사례) 한 SaaS 기업은 ECS Task가 매일 100GB의 데이터를 S3로 업로드하는데 모든 트래픽이 NAT Gateway를 경유했다. NAT 처리량 요금만 월 약 $4,500이 나왔다. 원인을 추적해 **S3 Gateway Endpoint**를 추가하자, S3 트래픽이 NAT를 우회해 AWS 백본으로 직접 가면서 그 비용이 **$0**으로 떨어졌다 — 라우팅 한 줄 추가로 연 약 $54,000 절감. 교훈: 프라이빗 서브넷에서 AWS 서비스(특히 S3·DynamoDB) 호출량이 크면, NAT를 의심하기 전에 먼저 Gateway Endpoint가 있는지 확인하는 게 FinOps의 1번 점검 항목이다.
+<!-- /more -->
 
 ## 전송 비용 절감 패턴 — CloudFront·Direct Connect
 
@@ -94,15 +129,19 @@ NAT Gateway는 프라이빗 서브넷의 리소스가 인터넷으로 outbound �
 | **Egress-only IGW** (IPv6 전용) | **없음** | 데이터 전송 요금만 | 관리형 | — | IPv6 아웃바운드 전용 |
 | **중앙 집중 egress**(TGW + NAT) | TGW 어태치먼트 + NAT 시간당 | TGW 처리 + NAT 처리 (**중첩**) | 높음 | 가능 | 요금이 두 번 붙는다 |
 
+```demo
+w12d4-6-sap-c02
+```
+
+<!-- more -->
 > ⚠️ **함정**: 표에서 가장 시험에 잘 나오는 칸은 **"Gateway Endpoint는 온프레미스에서 사용 불가"**다. Gateway Endpoint는 VPC 라우팅 테이블에 prefix list를 넣는 방식이라, Direct Connect나 VPN을 타고 들어온 온프레미스 트래픽은 그 라우팅을 쓸 수 없다. 그래서 "온프레미스에서 사설 경로로 S3에 접근하라"는 요구가 나오면 무료인 Gateway Endpoint가 아니라 **S3용 Interface Endpoint**가 정답이다. "S3면 무조건 Gateway"라고 외운 사람이 정확히 여기서 틀린다.
 
 NAT Instance는 "처리 요금이 없다"는 이유로 소규모 환경에서 여전히 검토된다. 그러나 트레이드오프가 명확하다. (1) 인스턴스 타입이 대역폭 상한을 결정하므로 트래픽이 늘면 수직 확장이 필요하고, (2) 소스/대상 확인(source/destination check)을 꺼야 하며, (3) 장애 시 자동 대체가 없어 Auto Scaling·라우팅 전환 스크립트를 직접 만들어야 한다. 즉 **처리 요금을 절약하는 대가로 운영 부담을 산다**. 시험에서 "LEAST operational overhead"가 붙으면 NAT Instance는 오답이고, "MOST cost-effective + 트래픽이 매우 큼 + 운영 인력 있음"이라는 조건이 겹칠 때만 후보가 된다.
+<!-- /more -->
 
 ## 아키텍처 다이어그램: 멀티 계정 환경에서 egress를 모으는 구조
 
 계정이 수십 개가 되면 "VPC마다 NAT Gateway를 AZ마다"라는 구조가 비용의 주범이 된다. VPC 20개 × AZ 3개 = NAT 60개의 시간당 요금이 트래픽과 무관하게 고정으로 나간다. 그래서 중앙 집중 egress 패턴이 등장한다.
-
-![Workload 계정의 VPC가 공유 TGW를 거쳐 Network 계정 Egress VPC의 NAT와 IGW로 나가는 중앙 집중 구조와 요금 지점](/diagrams/sap-c02-w12-centralized-egress-multi-account.svg)
 
 중앙 집중 egress는 **무조건 싸지 않다**. TGW를 통과하는 모든 트래픽에 GB당 처리 요금이 붙고, 그 위에 NAT 처리 요금이 또 붙는다. 즉 트래픽 단가는 오히려 올라간다. 이 패턴이 이득인 지점은 **고정 요금 쪽**이다 — VPC 20개 × AZ 3개 = NAT 60개의 시간당 요금이 NAT 3개로 줄어든다. 따라서 판단 기준은 명확하다. **VPC 수가 많고 각 VPC의 트래픽은 적으면 중앙 집중이 유리하고, VPC 수가 적고 트래픽이 매우 크면 분산 NAT가 유리하다.** 여기에 "중앙 집중은 보안 검사(방화벽·IDS)를 한 곳에서 할 수 있다"는 비용 외 이점이 더해져 규제 환경에서는 트래픽 요금을 감수하고도 채택한다.
 
@@ -145,6 +184,10 @@ NAT Instance는 "처리 요금이 없다"는 이유로 소규모 환경에서 �
 
 **"측정 → 무료(Gateway EP) → 선별 유료(Interface EP) → 배치 → 구조."** 순서가 곧 위험 대비 효과의 순서다. 시험에서 "즉시·최소 변경으로 비용을 줄여라"는 요구가 나오면 2단계에 해당하는 Gateway Endpoint가 정답 후보다.
 
+```demo
+w12d4-8-sap-c02
+```
+
 ## 실물: Lifecycle 정책과 엔드포인트 정책
 
 ### S3 Lifecycle — 계층 이동과 미완료 멀티파트 정리를 한 정책에
@@ -177,6 +220,7 @@ NAT Instance는 "처리 요금이 없다"는 이유로 소규모 환경에서 �
 }
 ```
 
+<!-- more -->
 두 번째 규칙의 **비현행 버전(noncurrent version) 정리**가 빠져 있는 버킷이 대단히 흔하다. Versioning을 켜두면 덮어쓰기·삭제된 객체의 옛 버전이 그대로 남아 계속 과금된다. 콘솔의 객체 목록에는 보이지 않으므로 "객체 수는 그대로인데 저장 비용만 계속 오르는" 현상으로 나타난다. Versioning을 켰다면 비현행 버전 만료 규칙은 세트로 넣어야 한다.
 
 Lifecycle **전환 자체에 요청 요금이 붙는다**(전환 1,000건당 과금). 그래서 수억 개의 작은 객체를 IA로 옮기면 전환 요청 요금이 저장 절감액을 넘어설 수 있다. 여기에 Standard-IA·One Zone-IA의 **최소 청구 객체 크기 128KB** 규칙까지 겹친다 — 10KB짜리 객체를 IA에 넣어도 128KB로 청구된다. 결론은 하나다. **작은 객체는 계층을 내리는 게 아니라 합쳐야 한다.** 로그 조각은 압축·병합해 큰 객체로 만든 뒤 계층을 내리는 게 정석이고, 이 판단 근거는 S3 Storage Lens의 평균 객체 크기 지표에서 나온다.
@@ -226,6 +270,7 @@ aws ec2 describe-vpc-endpoints \
 ```
 
 엔드포인트 정책은 비용이 아니라 **데이터 반출 차단**에서 진가를 발휘한다. Gateway Endpoint에 위와 같은 정책을 걸어두면, 침해된 인스턴스가 사내 데이터를 공격자 소유의 외부 S3 버킷으로 복사하려 해도 그 요청이 엔드포인트에서 거부된다. NAT를 막아 인터넷 경로를 닫고, 남은 유일한 S3 경로인 엔드포인트에 조직 조건을 걸면 반출 경로가 구조적으로 사라진다. 비용 최적화로 도입한 Gateway Endpoint가 보안 통제 지점으로도 쓰이는, 드물게 양쪽이 다 이득인 설계다.
+<!-- /more -->
 
 ## 한정어가 바뀌면 답이 달라진다
 
@@ -241,17 +286,21 @@ aws ec2 describe-vpc-endpoints \
 | **다른 리전의 워크로드가 자주 읽음** | CRR 또는 **CloudFront** 검토 | Cross-Region 반복 전송보다 한 번 복제·캐시가 싸질 수 있다 |
 | **대용량 데이터셋을 외부에 공개 공유** | **Requester Pays** | 다운로드 egress 비용을 요청자가 부담하게 전환 |
 
+```demo
+w12d4-10-sap-c02
+```
+
+<!-- more -->
 **"VPC 안이면 Gateway, 온프레미스면 Interface, 인터넷이면 CloudFront."** 출발지가 어디인지만 지문에서 찾으면 세 갈래가 즉시 갈린다.
 
 > 🎯 **시나리오**: "여러 계정의 워크로드가 각자 CloudWatch Logs와 ECR을 대량으로 호출한다. NAT 처리 요금이 급증했다. MOST cost-effective한 개선은?" — 답: **호출량 상위 서비스에 대해서만 Interface Endpoint를 도입**하고, 계정·VPC가 많다면 Network 계정에 중앙 Interface Endpoint를 두고 Private Hosted Zone으로 공유한다. 여기서 "모든 AWS 서비스에 Interface Endpoint를 만든다"는 보기가 함정이다 — ENI 시간당 요금이 AZ 수만큼 곱해져 트래픽이 적은 서비스에서는 NAT보다 비싸진다. 비용 한정어가 붙은 문항에서 **"전부 다"는 오답 쪽**이다.
+<!-- /more -->
 
 ## 정리
 
 숨은 비용의 3대 축은 **S3 스토리지 계층(접근 빈도 vs 검색 비용), 데이터 전송(방향·경계), NAT Gateway(이중 과금)**이다. S3는 메모리 계층처럼 자주 쓰는 건 빠른 계층에·드문 건 느린 계층에 두되 최소 보관 기간을 지키고, 패턴 불명·큰 객체는 Intelligent-Tiering으로 자동화한다. 데이터 전송은 같은 AZ 무료·Cross-AZ 양방향 과금·인터넷 egress가 가장 비싸며, NAT Gateway는 S3/DynamoDB Gateway Endpoint(무료)와 Interface Endpoint로 우회하고, 인터넷 배포는 CloudFront로 절감한다.
 
 SAP 시험 매핑: (1) "패턴 불명 + 자동 최적화 + 큰 객체" → **Intelligent-Tiering**, (2) "사설 Lambda → S3 비용 0" → **S3 Gateway Endpoint**, (3) "그 외 AWS 서비스 사설 접근" → **Interface Endpoint(PrivateLink)**, (4) "글로벌 정적 콘텐츠 + 비용↓" → **CloudFront + S3**, (5) "재생성 가능 사본 저비용 저장" → **One Zone-IA**, (6) "미완료 멀티파트 누적 비용" → **Lifecycle Cleanup 규칙**, (7) "재생성 불가 백업을 One Zone에" → 안티패턴(오답). 다음 day는 Week 12 비용 최적화 전체를 종합 복습한다.
-
----
 
 ## 📝 연습 문제
 

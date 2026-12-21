@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - AWS Organizations: 멀티 계정이라는 새로운 사고 단위
 
 처음 AWS를 쓰는 회사가 거의 모두 거치는 길이 있다. 시작할 때는 **계정 하나**다. 개발자 몇 명이 같은 root 계정으로 콘솔에 들어가서 EC2를 만들고 RDS를 띄운다. 점점 사람이 늘면 IAM User를 만들고, IAM Group을 만든다. 그러다 보안팀이 "운영 환경과 개발 환경을 같은 계정에 두면 안 됩니다"라고 말한다. 그래서 개발용 계정과 운영용 계정을 따로 만든다. 시간이 흐르면 그 둘이 다섯이 되고, 마흔이 되고, 백이 된다. 그리고 어느 순간 IAM 정책 충돌, 부서별 비용 분리 불가, 보안 사고가 한 계정에서 다른 계정으로 번지는 문제가 동시에 터진다.
@@ -19,11 +20,25 @@
 
 **Blast Radius**는 Netflix의 Chaos Engineering 팀이 정착시킨 용어다. Netflix Chaos Monkey가 인스턴스를 무작위로 죽일 때, "한 인스턴스 죽음이 얼마나 많은 사용자에게 영향을 미치는가"를 측정하는 게 blast radius다. 계정은 이 반경의 가장 강한 차단막이다 — AWS는 계정 경계에서 IAM, 네트워크, API 호출이 모두 차단된다. 같은 사상이 Michael Nygard의 『Release It!』(2007)에서 **Bulkhead 패턴**으로 정리됐다. 선박의 격벽처럼 한 칸이 침수돼도 다른 칸은 살아남게 하는 설계.
 
+```demo
+w2d1-1-sap-c02
+```
+
+```check
+q: Dev와 Prod 격리를 가장 단단하게 강제하는 방법은?
+- IAM 정책으로만 구분
++ 계정을 분리
+- 태그로 구분
+why: 계정 경계에서 IAM·네트워크·API 호출이 모두 차단됩니다.
+```
+
+<!-- more -->
 **Bounded Context**는 Eric Evans의 *Domain-Driven Design*(2003) 핵심 개념. 서로 다른 도메인 모델이 같은 코드베이스에 섞이면 의미 충돌(Order는 결제팀에서는 청구서지만, 물류팀에서는 배송 단위)이 일어난다. 도메인별로 코드와 데이터를 격리하라는 게 BC의 핵심. AWS 계정은 **인프라 레벨의 Bounded Context**다. 결제 도메인과 물류 도메인이 같은 계정에 살면 IAM 정책이 두 도메인 모두를 고려해 비대해진다. 계정을 나누면 각 계정 안의 IAM은 단순해진다.
 
 AWS 계정 경계의 강력함은 API 레벨에서 명시적으로 구현돼 있다. 한 계정의 IAM User는 다른 계정의 리소스를 **기본적으로 절대 못 본다**. 보려면 (1) Cross-Account Role + (2) Resource Policy + (3) STS AssumeRole이라는 세 게이트를 모두 통과해야 한다. 반면 같은 계정 안에서는 IAM 정책 하나만 잘못 쓰면 다른 팀 리소스에 접근 가능. 그래서 "Dev/Prod 분리" 같은 격리는 IAM이 아니라 **계정 분리**로 강제하는 게 표준.
 
 2019년 Capital One 사고에서는 잘못 구성된 WAF를 통한 SSRF로 탈취된 EC2 IAM Role 하나의 권한으로 많은 S3 버킷의 데이터를 읽을 수 있었다. 데이터가 별도 계정에 격리되고 그 역할의 권한이 좁았다면 폭발 반경은 훨씬 작았을 것이다. 이처럼 워크로드와 데이터를 계정 단위로 격리하는 사상이 AWS Control Tower의 Account Factory에 반영돼 있다.
+<!-- /more -->
 
 ## AWS Organizations 구조: Root, OU, Account의 3층
 
@@ -44,17 +59,29 @@ Root
  └── OU: Suspended (폐쇄 예정 계정)
 ```
 
-![Root 아래에 Management 계정과 Security·Infrastructure·Workloads·Sandbox·PolicyStaging·Suspended OU가 놓인 Organizations 구조](/diagrams/sap-c02-w2-org-ou-structure.svg)
-
 - **Management Account**: Organizations 생성한 결제 계정. 워크로드 배포 금지 (보안·격리).
 - **Member Account**: OU 안에 들어가는 일반 계정.
 - **OU (Organizational Unit)**: 계정의 컨테이너. 최대 5단계 중첩.
 
+```demo
+w2d1-2-sap-c02
+```
+
+```check
+q: SCP로 막을 수 없는 계정은?
+- 멤버 계정
+- Sandbox OU의 계정
++ Management 계정
+why: SCP는 Management 계정에 적용되지 않습니다.
+```
+
+<!-- more -->
 OU의 최대 깊이는 5단계지만 실무에서 3단계 이상 가는 경우는 거의 없다. AWS SRA(Security Reference Architecture) 권장은 2-3단계다. 예: Root → Workloads → Prod → App-A-Prod 계정 (3단계). 깊어질수록 SCP 평가 비용이 늘고 운영 복잡도가 폭증한다.
 
 Organizations의 백엔드는 **Eventually Consistent**다. SCP 변경이 모든 계정에 전파되는 데 수 분이 걸릴 수 있다. CloudTrail의 OrganizationsAggregator에서 `attachPolicy` 이벤트를 본 후 즉시 효과를 기대하면 안 된다. Pro 시험에서 "SCP를 부착한 직후 Lambda가 즉시 차단해야 한다" 같은 보기가 함정인 이유.
 
 > ⚠️ **함정**: Management 계정에는 SCP가 적용되지 않는다(의도된 동작). 조직 삭제(`organizations:DeleteOrganization`)는 root 전용이 아니라 Management 계정의 IAM 사용자·역할도 해당 권한만 있으면 수행할 수 있다 — 다만 Management 계정에 SCP가 안 걸리므로 이 권한도 SCP로는 막을 수 없다(IAM 정책으로 좁혀야 한다). 그래서 Management의 root는 (1) MFA 하드웨어 토큰 강제, (2) 이메일 주소를 root 전용 별도 alias로, (3) 평시 비밀번호 복구 불가능하게 설정한 후 봉인하는 게 표준.
+<!-- /more -->
 
 ## OU 설계 표준: AWS SRA의 5가지 핵심 OU
 
@@ -71,6 +98,14 @@ AWS 공식 SRA가 권장하는 OU 구조는 다음 5개를 기본으로 한다.
 OU는 "조직도"가 아니라 **"공통 정책 단위"**로 묶는다. 같은 SCP가 적용될 계정끼리 묶는 게 OU의 본질. 회사 조직도(영업팀·개발팀·인사팀)를 그대로 OU로 만들면 OU 간에 공통 정책이 거의 없어 SCP가 무의미해진다.
 
 > 🎯 **시나리오**: "한 글로벌 금융사가 미국·유럽·아시아 3개 지역에서 동시 운영한다. 각 지역마다 별도 규제(SOX, GDPR, PCI-K)가 적용된다. OU를 어떻게 설계?" — 답: **지역별 OU(US/EU/APAC) + 각 안에 Prod/Non-Prod 중첩**. 같은 SCP(예: GDPR 데이터 주권)는 EU OU에만 적용. PCI-DSS는 모든 지역의 결제 워크로드에 공통이므로 별도 PCI OU로 또 분리 가능. 핵심: SCP가 공통으로 적용될 단위로 묶는 것.
+
+```check
+q: OU를 나누는 기준으로 가장 알맞은 것은?
+- 회사 조직도(영업·개발·인사)
++ 같은 SCP를 적용할 계정끼리
+- 계정 생성 날짜
+why: OU의 본질은 공통 정책 단위입니다.
+```
 
 ## 계정 분리 단위 결정: 언제 나누고 언제 합칠까
 
@@ -115,6 +150,10 @@ Management 계정은 Organizations의 본부다. 침해되면 모든 멤버 계�
 | **API: `CreateAccount`** | 사용자 정의 자동화 | 자체 vending machine |
 
 `CreateAccount` API는 비동기다. 호출하면 `CreateAccountRequestId`만 반환되고, 실제 계정 생성은 백엔드에서 수 분~수 시간 걸린다. `DescribeCreateAccountStatus`로 polling 필요. 일괄 100개를 만들면 quota throttling이 발생할 수 있어 SQS + Step Functions로 직렬화하는 게 표준 패턴.
+
+```demo
+w2d1-6-sap-c02
+```
 
 ## Consolidated Billing: 결제 통합의 효과
 
@@ -171,8 +210,6 @@ aws organizations list-accounts-for-parent --parent-id ou-yyyy
 오늘 본 그림은 셋이다. 첫째, 멀티 계정은 **격리·청구·규제·운영** 네 가지 별개 차원을 동시에 푸는 도구다. 둘째, Organizations는 **Root → OU → Account**의 3층 위에서 동작하며 OU는 조직도가 아니라 공통 정책 단위로 묶는다. 셋째, Management 계정은 결제·Org 관리만 두고 워크로드는 절대 배포하지 않으며, 신규 계정은 Account Factory(또는 AFT)로 자동화한다.
 
 이 세 그림이 거버넌스 도메인(C03 도메인 2)의 출발점이다. 다음 글에서는 OU 위에 부착되는 **Service Control Policy(SCP)**를 본다. SCP는 Pro 시험 범위의 핵심 주제이고, "ceiling일 뿐 권한 부여는 아니다"라는 한 줄을 정확히 이해하는 게 합격선의 절반이다.
-
----
 
 ## 📝 연습 문제
 

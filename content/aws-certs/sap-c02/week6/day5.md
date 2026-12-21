@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 복습: 마이그레이션 전략 통합 시나리오
 
 Week 6은 클라우드 마이그레이션의 전 과정을 다뤘다. 의사결정 프레임워크인 7R(Day 31), 서버 이전의 표준 도구 MGN과 DRS(Day 32), DB 이전의 과학 DMS+SCT(Day 33), 생태계를 완성하는 가속 도구들(Day 34). 이 네 일자의 내용이 SAP-C03 도메인 4(복원력·마이그레이션·비즈니스 연속성, 15%) 중 마이그레이션·현대화 영역의 핵심이다.
@@ -37,12 +38,14 @@ Week 6은 클라우드 마이그레이션의 전 과정을 다뤘다. 의사결�
   YES → Refactor/Re-architect (A2C, Refactor Spaces, Lambda 재개발)
 ```
 
-![일곱 개 질문을 차례로 던져 Retire부터 Refactor까지 R을 고르는 결정 트리](/diagrams/sap-c02-w6-7r-decision-tree.svg)
-
 > ⚠️ **핵심 구분**: Replatform과 Refactor의 경계.
 > - Replatform: **코드는 그대로**, 인프라 레이어 일부만 교체. "Oracle → Aurora(코드 미수정)", "EC2 기반 앱 → ECS(Dockerize만)"
 > - Refactor: **코드도 변경**, 아키텍처 재설계. "모놀리식 → Lambda+DynamoDB", "REST API → 이벤트 드리븐 아키텍처"
 > 경계 사례: "Oracle → Aurora PostgreSQL로 이전 시 PL/SQL 일부를 PostgreSQL 함수로 변환" → SCT가 자동 변환하더라도 코드 변환이 일어나므로 엄밀히는 Replatform(인프라+일부 코드). SAP 시험은 주로 코드 변경 여부로 구분한다.
+
+```demo
+w6d5-1-sap-c02
+```
 
 ## 도구 매핑 최종 테이블
 
@@ -63,7 +66,13 @@ Week 6은 클라우드 마이그레이션의 전 과정을 다뤘다. 의사결�
 | 대용량 데이터 오프라인 이전 | **Snow Family** | 인터넷 대역폭 부족 시 |
 | 파일/오브젝트 스토리지 이전 | **DataSync** | NFS, SMB, S3, EFS |
 
+```demo
+w6d5-2-sap-c02
+```
+
+<!-- more -->
 마이그레이션에서 데이터 정합성(Consistency)은 선택이 아니라 필수다. ACID(Atomicity, Consistency, Isolation, Durability) 특성을 가진 OLTP DB에서는 마이그레이션 중 열린 트랜잭션이 어떻게 처리되는지가 핵심이다. DMS는 DB 엔진의 트랜잭션 로그(Oracle Redo Log, MySQL binlog, SQL Server CDC, PostgreSQL WAL)를 읽어 트랜잭션 단위로 변경을 캡처한다. MGN의 블록 레벨 복제는 트랜잭션 경계를 인식하지 못하기 때문에 DB는 DMS로 이전하는 것이 Best Practice다.
+<!-- /more -->
 
 ## 동종 vs 이종 마이그레이션 결정 기준
 
@@ -100,7 +109,17 @@ SCT Assessment Report 예시:
 - 사전 SCT Assessment 실행으로 공수 예측
 ```
 
+```check
+q: MySQL → Aurora MySQL 이전에서 SCT는?
+- 필수다
++ 필요 없다. DMS만 쓴다
+- 대신 MGN을 쓴다
+why: 동종 엔진은 스키마 변환이 필요 없습니다.
+```
+
+<!-- more -->
 > 🔍 **더 깊이**: DMS CDC의 최소 다운타임 마이그레이션 패턴. Full Load만 쓰면 대용량 DB에서 다운타임이 길어진다. Full Load + CDC를 조합하면: (1) Full Load로 기존 데이터를 이전(원본 운영 중), (2) Full Load 완료 후 CDC로 변경분만 계속 적용, (3) Lag이 수 초로 줄어들면 앱 중단 → 마지막 CDC 반영 → 전환. 이 패턴으로 수 TB DB도 다운타임 수분 이내로 이전 가능하다. SAP 시험에서 "최소 다운타임 DB 마이그레이션"은 항상 DMS Full Load + CDC 패턴이다.
+<!-- /more -->
 
 ## MGN vs DMS 선택 기준 최종 정리
 
@@ -120,6 +139,10 @@ DB 서버를 MGN으로 이전해도 되는가?
   앱 서버 700대 → MGN (병렬)
   Oracle DB 100대 → SCT+DMS (병렬)
   → Migration Hub Orchestrator로 Wave 조율
+```
+
+```demo
+w6d5-4-sap-c02
 ```
 
 ## A2C (App2Container) 심화: 컨테이너화 자동화
@@ -150,6 +173,14 @@ A2C는 Java, .NET(IIS) 기반 앱을 분석해 Docker 이미지와 ECS/EKS 배�
 
 A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)을 A2C로 컨테이너화했을 때, JBoss 4.2의 특정 JMX 설정과 EJB 원격 호출이 컨테이너 환경에서 동작하지 않았다. A2C는 앱을 "그대로" 컨테이너에 넣는 것이지, 컨테이너 친화적으로 만들어주지는 않는다. 서버 상태를 파일에 저장하는 레거시 앱, JVM 힙 설정이 컨테이너 메모리와 충돌하는 케이스가 대표적 A2C 이후 추가 작업 대상이다.
 
+```check
+q: A2C 결과물로 알맞은 것은?
+- 소스 코드 재작성본
++ Docker 이미지와 ECS/EKS 배포 아티팩트
+- DB 스키마 변환본
+why: A2C는 앱을 분석해 이미지와 배포 정의를 생성합니다.
+```
+
 ## EKS Anywhere vs AWS Outposts: 하이브리드 쿠버네티스
 
 마이그레이션 도구 Day 34에서 다룬 컨테이너화 이후 "어디에 배포하는가"의 선택이다.
@@ -167,6 +198,10 @@ A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)�
 > - "기존 온프레미스 서버에 쿠버네티스를 배포하고 AWS 콘솔에서 통합 관리하고 싶다" → EKS Anywhere
 > - "병원 내부에서 환자 데이터가 절대 외부로 나가면 안 되지만 RDS를 쓰고 싶다" → Outposts
 > - "규제상 데이터를 국내 데이터센터에서만 처리해야 하는 금융권" → Outposts 또는 EKS Anywhere (규제 상세에 따라)
+
+```demo
+w6d5-6-sap-c02
+```
 
 ## 마이그레이션 파이프라인 전체 흐름
 
@@ -225,7 +260,9 @@ A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)�
   Well-Architected Tool (6 Pillar 검토)
 ```
 
-![Discover·Plan·Migrate·Modernize·Optimize 다섯 단계와 단계별 마이그레이션 도구](/diagrams/sap-c02-w6-migration-pipeline-tools.svg)
+```demo
+w6d5-7-sap-c02
+```
 
 ## 핵심 비교표: 시험 직전 체크
 
@@ -243,8 +280,6 @@ A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)�
 | DRS vs MGN | 지속 DR (RPO 수초) | 1회 마이그레이션 | 마이그 vs 상시 DR |
 | Babelfish vs SCT+DMS | T-SQL 호환 레이어 | 완전 변환 후 이식성 | 변경 최소 vs 완전 이식 |
 | EKS Anywhere vs Outposts | 고객 하드웨어 재사용 | AWS 관리형 하드웨어 | 하드웨어 소유 |
-
----
 
 ## 📝 시나리오 12문항
 

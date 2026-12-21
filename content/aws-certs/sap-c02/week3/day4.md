@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - PrivateLink와 VPC Endpoint: 서비스 추상화 네트워킹
 
 전통적인 네트워크에서 두 시스템이 통신하려면 IP 라우팅이 필요하다. 라우팅 테이블에 경로가 있어야 하고, CIDR이 겹치지 않아야 하며, 방화벽 규칙이 허용해야 한다. AWS PrivateLink는 이 패러다임을 근본적으로 바꾼다. IP 라우팅 대신 **서비스 이름**으로 통신하고, CIDR이 겹쳐도 동작하며, 단방향이기 때문에 서비스를 소비하는 쪽이 서비스를 제공하는 쪽의 내부 네트워크 구조를 전혀 알 수 없다. 오늘은 PrivateLink의 내부 동작 원리부터 Gateway/Interface/GWLB Endpoint의 차이, DNS 해석 메커니즘, 보안 어플라이언스 체인 패턴까지 SAP-C03 수준으로 깊이 다룬다.
@@ -22,11 +23,25 @@ PrivateLink는 세 번째 길을 제시한다. **서비스를 네트워크 레�
                                                       App Server
 ```
 
+```demo
+w3d4-1-sap-c02
+```
+
+```check
+q: 양쪽 VPC의 CIDR이 같은 10.0.0.0/8이다. 한 서비스만 사설로 노출하려면?
+- VPC Peering
+- Transit Gateway
++ PrivateLink
+why: PrivateLink는 CIDR 겹침을 허용하고 서비스 단위로 노출합니다.
+```
+
+<!-- more -->
 PrivateLink의 내부 구현은 **서비스 메시(Service Mesh)** 패턴의 AWS 구현이다. 마이크로서비스 아키텍처에서 서비스 디스커버리와 서비스 간 통신을 추상화하는 것처럼, PrivateLink는 VPC 간 서비스 통신을 IP 라우팅에서 분리한다. Consumer가 Producer의 내부 IP 구조를 알 필요가 없고, Producer의 IP가 변경되어도 Consumer는 영향을 받지 않는다. 이는 Martin Fowler가 정의한 "Strangler Fig" 패턴과 결합하면 레거시 시스템을 점진적으로 서비스화하는 데 활용된다.
 
 핵심 특성 세 가지: **단방향**(Consumer → Producer만 가능), **CIDR 겹침 허용**, **서비스 단위 접근 제어**.
 
 Snowflake는 2019년부터 AWS PrivateLink를 통해 고객이 인터넷을 경유하지 않고 Snowflake 데이터 웨어하우스에 접근할 수 있게 했다. 금융 규제기관이 "데이터가 인터넷을 통과하지 않아야 한다"고 요구하는 환경에서, PrivateLink는 Snowflake SaaS를 사설망에서 사용하는 유일한 방법이다. MongoDB Atlas, Datadog, Elastic Cloud도 동일한 방식으로 PrivateLink 접근을 제공한다.
+<!-- /more -->
 
 ## VPC Endpoint 3종: 선택 기준
 
@@ -45,6 +60,19 @@ EC2 → S3 패킷 → 라우트 테이블 조회 → S3 프리픽스 리스트 �
 
 Gateway Endpoint는 내부적으로 **Managed Prefix List**를 사용한다. AWS가 S3 IP 범위를 관리하는 프리픽스 리스트를 자동으로 유지하고, VPC 라우팅 테이블의 Gateway Endpoint 항목이 이 프리픽스 리스트를 참조한다. S3 IP가 변경되면 AWS가 자동으로 프리픽스 리스트를 업데이트하고 라우팅이 자동으로 반영된다. 사용자가 직접 S3 IP 목록을 관리할 필요가 없다. 이 메커니즘 덕분에 추가 비용 없이 운영할 수 있다.
 
+```demo
+w3d4-2-sap-c02
+```
+
+```check
+q: S3 Gateway Endpoint를 만들면 DX로 연결된 온프레미스 트래픽도 사설로 갈까?
+- 간다
++ 아니다. 온프레미스는 Gateway Endpoint를 쓸 수 없다
+- VPN일 때만 간다
+why: 온프레미스에서 사설로 S3에 접근하려면 Interface Endpoint 등 다른 방법이 필요합니다.
+```
+
+<!-- more -->
 **Gateway Endpoint의 한계**: S3와 DynamoDB만 지원한다. 온프레미스에서는 사용할 수 없다(라우트 테이블 기반이므로 VPC 내부에서만 동작). 다른 리전의 S3에는 동작하지 않는다.
 
 > ⚠️ **함정**: S3 Gateway Endpoint를 생성해도 온프레미스에서 DX 또는 VPN으로 연결된 경우 온프레미스 트래픽은 Gateway Endpoint를 사용할 수 없다. 온프레미스에서 S3에 사설로 접근하려면 S3 **Interface Endpoint**가 필요하다. 이 차이를 모르면 "온프레미스에서 인터넷 없이 S3 접근"이 주제인 시험 문제에서 오답을 선택한다.
@@ -96,8 +124,7 @@ GENEVE(RFC 8926)는 VXLAN(RFC 7348)의 후계 프로토콜로 설계됐다. VXLA
 **GLB Endpoint의 핵심 가치**: 중앙화된 보안 검사. 수십 개의 Spoke VPC가 단일 Security VPC의 어플라이언스를 공유한다. 어플라이언스를 교체하거나 업그레이드해도 Spoke VPC의 구성을 변경할 필요가 없다.
 
 > 🎯 **시나리오**: 대형 금융 지주사가 AWS Organizations로 15개 자회사의 계정을 관리한다. 각 자회사 VPC의 모든 인터넷 인바운드·아웃바운드 트래픽을 보안팀이 운영하는 Palo Alto Networks 방화벽으로 검사해야 한다. 방화벽을 각 VPC에 배포하면 15세트의 방화벽 라이선스와 운영 비용이 필요하다. 대신 Security VPC에 GLB + Palo Alto Networks를 배포하고, 각 자회사 VPC에 GLB Endpoint를 생성해 모든 트래픽을 Security VPC로 우회시킨다. 방화벽 업그레이드는 Security VPC에서만 이루어지고 자회사 VPC는 변경 없다.
-
-![Gateway(라우트 테이블 기반, S3·DynamoDB 전용), Interface(ENI와 PrivateLink), GWLB(GENEVE로 보안 어플라이언스에 우회) 엔드포인트 비교](/diagrams/sap-c02-w3-endpoint-three-types.svg)
+<!-- /more -->
 
 ## DNS 동작: Private DNS 활성화의 의미
 
@@ -124,15 +151,23 @@ Private DNS가 동작하려면 VPC의 두 설정이 모두 활성화되어 있�
 - `enableDnsSupport`: VPC에서 DNS 해석 활성화
 - `enableDnsHostnames`: VPC 내 EC2에 DNS 호스트명 할당
 
+```check
+q: Interface Endpoint의 Private DNS 활성화 시 주의할 점은?
+- 항상 안전하다
++ 같은 도메인의 커스텀 Private Hosted Zone과 충돌할 수 있다
+- ENI가 사라진다
+why: amazonaws.com 같은 도메인에 대한 Private Hosted Zone과 충돌할 수 있습니다.
+```
+
+<!-- more -->
 Private DNS 활성화는 내부적으로 **Route 53 Private Hosted Zone**을 자동으로 생성하고 VPC에 연결한다. 이 Private Hosted Zone이 서비스 도메인(`*.amazonaws.com`)의 VPC 내 DNS 조회를 ENI IP로 오버라이드한다. VPC DNS 해석기(169.254.169.253)가 이 Private Hosted Zone을 먼저 조회하므로 공인 DNS보다 ENI IP가 우선된다. 이 메커니즘은 VPC 외부에서는 영향을 미치지 않아, 동일한 엔드포인트 URL이 VPC 내부에서는 사설 IP로, 인터넷에서는 공인 IP로 해석된다.
 
 > ⚠️ **함정**: 같은 도메인에 대해 이미 커스텀 Route 53 Private Hosted Zone이 있으면 Interface Endpoint의 Private DNS와 충돌할 수 있다. 예를 들어 `amazonaws.com`에 대한 PHZ가 이미 있으면 Endpoint의 Private DNS가 올바르게 동작하지 않을 수 있다. 이를 분리하기 위해 서비스별 세부 도메인(예: `secretsmanager.ap-northeast-2.amazonaws.com`)에만 PHZ를 적용하는 방식이 권장된다.
+<!-- /more -->
 
 ## Producer 측 구성: Endpoint Service 생성
 
 자체 서비스를 다른 VPC 또는 다른 계정의 Consumer에게 PrivateLink로 노출하려면 **Endpoint Service**를 생성해야 한다.
-
-![소비자 VPC의 Interface Endpoint(ENI)가 제공자 VPC의 Endpoint Service와 NLB 뒤 서비스로 사설 연결되는 PrivateLink 구조](/diagrams/sap-c02-w3-privatelink-producer-consumer.svg)
 
 ```bash
 # 1. 서비스 앞에 NLB 생성 (TCP 레벨 로드밸런싱)
@@ -194,6 +229,10 @@ Endpoint Policy는 VPC Endpoint를 통해 허용되는 API 액션과 리소스�
 
 Endpoint Policy는 IAM 정책의 **자원 기반 정책(Resource-based Policy)** 의 특수 형태다. IAM의 평가 논리에서 Endpoint Policy는 VPC Endpoint를 통과하는 요청에 추가적인 제한을 가하는 필터 역할을 한다. IAM 사용자 정책이 허용하더라도 Endpoint Policy가 거부하면 접근이 차단된다(AND 논리). S3 버킷 정책에서 `aws:sourceVpce` 조건을 사용하면 특정 Endpoint를 통한 접근만 허용하는 데이터 격리가 가능하다.
 
+```demo
+w3d4-5-sap-c02
+```
+
 ## PrivateLink vs Peering vs TGW: 언제 무엇을 쓰는가
 
 | 기준 | PrivateLink | VPC Peering | TGW |
@@ -208,6 +247,18 @@ Endpoint Policy는 IAM 정책의 **자원 기반 정책(Resource-based Policy)**
 | 확장성 | 서비스 수만큼 독립 | O(N²) Peering 수 | O(N) Attachment |
 
 > 🎯 **시나리오**: 보험사 A가 재보험사 B에게 보험료 계산 API를 제공한다. 두 회사의 VPC CIDR이 동일한 10.0.0.0/8을 사용한다. Peering은 CIDR 충돌로 불가능하다. TGW를 통한 네트워크 연결은 재보험사 B가 보험사 A의 내부 네트워크 전체에 접근 가능해져 보안 우려가 있다. PrivateLink로 계산 API NLB만 노출하면 재보험사 B는 오직 API 엔드포인트에만 접근하고, CIDR 충돌도 없으며, 보험사 A의 내부 구조도 노출되지 않는다.
+
+```demo
+w3d4-6-sap-c02
+```
+
+```check
+q: PrivateLink의 통신 방향은?
+- 양방향
++ 단방향(Consumer → Producer)
+- 방향 없음
+why: Consumer가 Producer의 지정된 서비스에만 접근합니다.
+```
 
 ## Cross-Account, Cross-Region PrivateLink
 
@@ -267,13 +318,13 @@ aws ec2 modify-vpc-endpoint \
   }'
 ```
 
+<!-- more -->
 Security Group은 Interface Endpoint의 ENI에 적용된다. EC2 인스턴스가 KMS Endpoint ENI에 접근하려면 해당 Security Group의 인바운드 규칙이 EC2 Security Group 또는 EC2 IP를 허용해야 한다(포트 443).
 
 Interface Endpoint를 생성할 때 Security Group을 지정하지 않으면 **VPC 기본 Security Group**이 자동으로 연결된다. 기본 SG는 동일 SG 내 모든 트래픽을 허용하므로, VPC 기본 SG가 모든 EC2에 적용되어 있다면 Endpoint에 대한 접근이 과도하게 허용될 수 있다. 항상 명시적인 Security Group을 생성하고 필요한 소스만 443 포트를 허용하도록 구성해야 한다.
 
 PrivateLink는 AWS 서비스 접근, 내부 서비스 공유, 서드파티 SaaS 통합, 보안 어플라이언스 체인 모두에서 핵심 패턴이다. SAP-C03에서 "CIDR 겹침", "단방향 서비스 노출", "인터넷 없이 SaaS 접근" 키워드가 나오면 PrivateLink가 정답이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

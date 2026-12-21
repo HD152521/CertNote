@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - 안정성·성능 효율성 기둥 심화 — CAP 정리, 멱등성과 재시도의 수학, HPC 네트워킹의 물리
 
 분산 시스템에는 피할 수 없는 진실이 하나 있다. **네트워크는 반드시 끊기고, 노드는 반드시 죽으며, 메시지는 반드시 중복되거나 사라진다.** Reliability(안정성)는 이 진실을 부정하는 게 아니라 받아들이고 설계하는 기둥이고, Performance Efficiency(성능 효율성)는 같은 자원으로 더 빠르고 효율적으로 처리하는 기둥이다. 두 기둥은 자주 충돌한다 — 강한 일관성을 위해 모든 리전에 동기 복제하면 안정성은 오르지만 지연(성능)이 나빠진다. 이 trade-off를 어디서 끊을지 판단하는 게 Pro 아키텍트의 일이다.
@@ -19,6 +20,19 @@ Reliability의 5대 설계 원칙은 "장애는 일어난다"는 한 가정에�
 | 백업·DR | AWS Backup·MGN·DRS | 데이터·시스템 복구 |
 | 카오스 테스트 | FIS | 복구 절차 검증 |
 
+```demo
+w13d3-1-sap-c02
+```
+
+```check
+q: "소비자보다 빠르게 메시지가 유입된다"의 해결은?
+- 동기 호출
++ SQS로 디커플링하고 소비자를 확장
+- 재시도를 늘린다
+why: 큐가 버퍼가 됩니다.
+```
+
+<!-- more -->
 Multi-AZ vs Multi-Region 선택의 근저에는 **CAP 정리(Brewer, 2000)**가 있다. CAP은 "네트워크 분할(Partition)이 발생하면 일관성(Consistency)과 가용성(Availability) 중 하나만 선택할 수 있다"는 정리다. RDS Multi-AZ는 동기 복제로 **강한 일관성(CP)**을 택해 standby가 항상 최신이지만, 한 AZ가 끊기면 페일오버 동안 잠깐 불가용하다. DynamoDB Global Table은 **가용성(AP)**을 택해 모든 리전이 쓰기를 받지만 마지막-쓰기-승리(last-writer-wins)로 일시적 불일치를 허용한다. 시험에서 "전 리전 동시 쓰기 + 항상 가용"은 AP(DynamoDB Global), "항상 최신 데이터 보장"은 CP(동기 복제) 신호다.
 
 > 🔍 **더 깊이**: CAP은 "분할이 없을 때"는 말이 없어서 불완전하다. **PACELC 정리(Abadi, 2012)**가 이를 보강한다 — "분할(P)이면 A/C 중 택, **그렇지 않으면(Else) 지연(L)과 일관성(C) 중 택**"이다. 즉 정상 상황에서도 강한 일관성을 원하면 동기 복제로 지연을 감수해야 한다. Aurora Global Database가 "1초 미만 RPO + 1분 미만 복구"를 광고하면서도 **비동기 복제**를 쓰는 이유가 PACELC의 EL 트레이드오프다 — 동기로 전 리전을 묶으면 지연이 폭증하므로, 비동기로 지연을 줄이는 대신 1초 미만의 데이터 손실 창을 허용한다. 시험에서 RPO가 "0이 아니라 1초 미만"으로 표현되면 비동기 복제(Aurora Global)임을 알아챈다.
@@ -28,6 +42,7 @@ Multi-AZ vs Multi-Region 선택의 근저에는 **CAP 정리(Brewer, 2000)**가 
 2012년 10월 AWS EBS us-east-1 장애 때 **Netflix는 거의 영향을 받지 않아** 주목받았다. 비결은 같은 해 구축한 카오스 엔지니어링 문화였다 — Chaos Monkey로 평소에 인스턴스를 무작위로 죽이며 단일 장애점을 없앴고, 여러 AZ에 무상태(stateless)로 분산해 한 AZ·한 컴포넌트가 죽어도 자동 우회되게 설계했다. 교훈: Reliability는 장애가 터진 뒤 대응하는 게 아니라 **평소에 장애를 주입해 검증**해야 확보된다. 이 철학을 AWS가 관리형으로 흡수한 것이 FIS다. "백업 존재"가 아니라 "복구 검증"이 Reliability의 본질이라는 점을 보여준다.
 
 DR 전략 4종은 RTO/RPO와 비용의 trade-off 스펙트럼이다 — **Backup/Restore**(RTO 수 시간, 최저 비용) → **Pilot Light**(핵심만 켜둠) → **Warm Standby**(축소판 상시 가동) → **Multi-Site Active-Active**(완전 이중화, RTO 거의 0, 최고 비용). RTO/RPO가 짧을수록 상시 가동 자원이 많아 비용이 오른다. 시험에서 "RTO 분 단위"는 Warm Standby 이상, "RTO 수 시간 허용 + 최저 비용"은 Backup/Restore 신호다. 이 스펙트럼은 Reliability와 Cost 두 기둥이 충돌하는 대표 지점이다.
+<!-- /more -->
 
 ## 멱등성과 재시도 — 안정성의 수학
 
@@ -39,9 +54,21 @@ DR 전략 4종은 RTO/RPO와 비용의 trade-off 스펙트럼이다 — **Backup
 
 지터의 효과는 확률론으로 설명된다. 지터 없이 백오프만 쓰면 모든 클라이언트의 재시도 시각이 동기화돼 1s, 2s, 4s 지점에 부하 스파이크가 생긴다. 지터를 넣으면 재시도 시각이 [0, backoff] 구간에 균등 분포되어 부하가 시간축에 평탄화된다. AWS Architecture Blog의 "Exponential Backoff And Jitter"는 full jitter(`random(0, base*2^n)`)가 재시도 횟수와 서버 부하를 동시에 최소화함을 시뮬레이션으로 보였다. 이것이 AWS SDK 기본 재시도 전략에 지터가 내장된 이유다. 시험에서 "동시 재시도로 서버 과부하"가 보이면 backoff + jitter가 정답 방향이다.
 
-> ⚠️ **함정**: "메시지가 소비자보다 빠르게 유입된다"는 시나리오에서 동기 호출(Lambda 직접 호출 등)을 고르면 오답이다. 생산자-소비자 속도 불일치는 **큐(SQS)로 버퍼링(backpressure 흡수)**해야 한다 — 소비자는 자기 속도로 폴링하고, 처리 실패 메시지는 **DLQ(Dead Letter Queue)**로 격리해 정상 흐름을 막지 않는다. SNS 직접 팬아웃이나 동기 호출은 소비자가 못 따라가면 메시지 유실·타임아웃이 난다. 시험에서 "유입 폭주 흡수·디커플링"은 SQS + DLQ가 직답이다.
+```demo
+w13d3-2-sap-c02
+```
 
-![지터 없는 백오프는 재시도가 같은 순간에 몰려 부하 스파이크를 만들지만, 지터를 넣으면 재시도가 시간에 분산된다](/diagrams/sap-c02-w13-retry-backoff-jitter.svg)
+```check
+q: 재시도가 안전하려면 필요한 성질은?
+- 원자성
++ 멱등성
+- 순서 보장
+why: 같은 요청을 여러 번 실행해도 결과가 같아야 합니다.
+```
+
+<!-- more -->
+> ⚠️ **함정**: "메시지가 소비자보다 빠르게 유입된다"는 시나리오에서 동기 호출(Lambda 직접 호출 등)을 고르면 오답이다. 생산자-소비자 속도 불일치는 **큐(SQS)로 버퍼링(backpressure 흡수)**해야 한다 — 소비자는 자기 속도로 폴링하고, 처리 실패 메시지는 **DLQ(Dead Letter Queue)**로 격리해 정상 흐름을 막지 않는다. SNS 직접 팬아웃이나 동기 호출은 소비자가 못 따라가면 메시지 유실·타임아웃이 난다. 시험에서 "유입 폭주 흡수·디커플링"은 SQS + DLQ가 직답이다.
+<!-- /more -->
 
 ## Performance Efficiency — 적합한 서비스를 고르는 기둥
 
@@ -58,13 +85,15 @@ Performance의 5대 원칙은 "최신 기술 민주화(managed), 글로벌 도�
 Client → CloudFront(엣지) → API GW Cache → ElastiCache/DAX(앱) → DB(원본)
 ```
 
-![클라이언트에서 CloudFront, API Gateway 캐시, ElastiCache/DAX를 거쳐 DB에 이르는 캐싱 계층 — 앞단에서 응답할수록 원본 요청이 줄어든다](/diagrams/sap-c02-w13-caching-layers.svg)
-
 각 계층은 더 빠르고 싼 저장소에 자주 쓰이는 데이터를 둬서, 느리고 비싼 원본(DB)에 도달하는 요청 수를 줄인다. 이것이 **캐시의 본질 — 지역성(locality)을 활용한 계층화**다.
 
 캐싱은 컴퓨터 구조의 **메모리 계층(memory hierarchy)**과 **지역성 원리(principle of locality)**를 분산 시스템에 그대로 옮긴 것이다. CPU의 L1/L2/L3 캐시 → RAM → 디스크 계층처럼, CloudFront → ElastiCache → DB도 "가까울수록 빠르고 작고 비싸다"는 동일 구조다. 캐시 효율은 **시간 지역성**(최근 쓴 데이터를 또 쓴다)과 **공간 지역성**(가까운 데이터를 함께 쓴다)에 의존한다. 캐시 전략(write-through·write-back·cache-aside)과 무효화(invalidation)는 OS·DB 캐시 이론과 동일하다. "캐시 무효화는 컴퓨터 과학의 두 가지 어려운 문제 중 하나"라는 농담이 분산 캐시에도 적용된다 — DAX·ElastiCache의 TTL·무효화 설계가 정합성의 핵심이다.
 
 > 🎯 **시나리오**: "한 읽기 집약 애플리케이션이 DynamoDB에서 같은 항목을 초당 수만 번 읽어 비용과 지연이 모두 높다. 코드 변경을 최소화하며 마이크로초 단위 응답을 원한다. 무엇을 추가하나?" — 답: **DAX(DynamoDB Accelerator)**. DAX는 DynamoDB 전용 인메모리 캐시로 API가 DynamoDB와 호환돼 코드 변경이 거의 없고, 캐시 적중 시 마이크로초 응답·읽기 비용 절감을 동시에 준다. ElastiCache(Redis/Memcached)는 범용 캐시지만 cache-aside 로직을 직접 짜야 한다. "DynamoDB 전용 + 코드 최소 변경 + 마이크로초"는 DAX의 직답이다.
+
+```demo
+w13d3-4-sap-c02
+```
 
 ## HPC 네트워킹 — 물리가 지배하는 영역
 
@@ -76,13 +105,15 @@ HPC(고성능 컴퓨팅)·분산 ML 학습은 수백 노드가 매 스텝마다 
 
 EFA의 "OS-bypass"가 왜 결정적인가? 일반 TCP/IP 통신은 패킷마다 커널 모드 전환·복사·인터럽트가 발생해 마이크로초 단위 오버헤드가 쌓인다. 수백 노드가 매 스텝 통신하는 분산 학습에서는 이 오버헤드가 GPU를 놀게 만든다. EFA는 SRD(Scalable Reliable Datagram) 프로토콜로 커널을 건너뛰고 사용자 공간에서 직접 NIC와 통신해 지연을 수십분의 일로 줄인다. 이것이 Cluster PG(물리 밀집) + EFA(스택 우회) + Lustre(데이터 공급)가 HPC·대규모 ML 학습의 표준 3종 세트인 이유다. 시험에서 "노드 간 초저지연 + MPI/분산 학습"이 보이면 이 조합이 정답이다.
 
+```demo
+w13d3-5-sap-c02
+```
+
 ## 정리
 
 Reliability는 "장애는 일어난다"를 전제로 Multi-AZ(CP·동기) → Multi-Region(AP/비동기)로 확장하며, 멱등성·지수 백오프+지터로 재시도를 안전하게 하고, FIS로 복구 절차를 검증한다. Performance Efficiency는 Compute·Storage·DB·Network 4영역에서 워크로드에 맞는 서비스를 고르고, 메모리 계층 원리를 따른 캐싱(CloudFront·ElastiCache·DAX)으로 지연·비용을 동시에 줄이며, HPC는 Cluster PG + EFA + Lustre로 물리적 한계를 돌파한다.
 
 SAP 시험 매핑: (1) "RTO·RPO 분 단위 + 글로벌" → **Aurora Global**(비동기, RPO 1초 미만)·**DynamoDB Global Table**, (2) "전 리전 동시 쓰기 + 항상 가용" → **DynamoDB Global(AP)**, (3) "노드 간 초저지연 HPC/분산 학습" → **Cluster PG + EFA + FSx Lustre**, (4) "DynamoDB 전용 마이크로초 캐시 + 코드 최소 변경" → **DAX**, (5) "유입 폭주 흡수·디커플링" → **SQS + DLQ**, (6) "복구 절차 정기 검증" → **FIS**, (7) "동시 재시도 폭풍" → **지수 백오프 + 지터**, (8) "ARM 비용·성능·전력" → **Graviton**. 다음 day는 Cost·Sustainability 두 기둥을 단위 경제학과 탄소 회계까지 파고든다.
-
----
 
 ## 📝 연습 문제
 

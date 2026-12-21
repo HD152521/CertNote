@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - 대기업 글로벌 ERP 마이그레이션 — 멀티 계정 거버넌스의 역사, 7R 마이그레이션의 해부학, 데이터 주권의 법적·기술적 뿌리
 
 2017년, 거대 제조사 GE는 "9,000개의 워크로드를 클라우드로 옮긴다"는 야심찬 목표를 세웠지만 몇 년 뒤 상당수를 다시 온프레로 되돌렸다. 실패의 핵심 원인은 기술이 아니라 **거버넌스의 부재**였다 — 수백 개의 계정이 표준 없이 난립했고, 누가 어떤 리전에 무엇을 띄울 수 있는지에 대한 통제가 없었다. 반면 비슷한 시기 Capital One은 Organizations·SCP·표준화된 계정 팩토리를 먼저 깔고 마이그레이션을 시작해, 결국 자체 데이터센터를 전부 닫는 데 성공했다. 이 대비가 SAP-C03 Pro가 묻는 핵심을 압축한다 — **대규모 마이그레이션은 서버를 옮기는 작업이 아니라, 옮길 수 있는 통제된 착륙장(landing zone)을 먼저 짓는 작업**이다.
@@ -12,6 +13,19 @@
 
 이 구조는 정보보안의 고전 원칙인 **최소 권한(Principle of Least Privilege)**과 **권한 분리(Separation of Duties)**를 인프라 계층에 구현한 것이다. NIST SP 800-53의 AC-5(직무 분리)·AC-6(최소 권한) 통제가 요구하는 바를 "계정 = 신뢰 경계"로 물리화한 셈이다. Security·Logging 계정을 워크로드 계정과 분리하는 이유가 바로 이것 — 워크로드 운영자가 자기 행위의 감사 로그를 지우지 못하게 해야 감사 무결성(audit integrity)이 성립한다. CloudTrail 로그를 별도 Log Archive 계정의 Object Lock S3에 보내는 설계는 SOX의 "기록은 생성자가 변경할 수 없어야 한다"는 요구의 직접 구현이다. 시험에서 "운영자가 로그를 못 지우게"가 보이면 별도 계정 + Object Lock이 정답 신호다.
 
+```demo
+w15d1-1-sap-c02
+```
+
+```check
+q: SCP가 적용되지 않는 계정은?
+- 멤버 계정
++ 관리(management) 계정
+- 모든 계정에 적용
+why: 그래서 관리 계정에는 워크로드를 두지 않습니다.
+```
+
+<!-- more -->
 SCP는 **권한을 부여하지 않는다 — 오직 상한선(permission ceiling)을 정할 뿐이다.** 이것이 흔한 오해다. SCP에서 `Allow`를 써도 사용자에게 권한이 생기지 않는다. 실제 권한은 IAM 정책이 부여하고, SCP는 그 위에 "여기까지만"이라는 천장을 씌운다. 즉 최종 유효 권한 = (IAM이 허용한 것) ∩ (SCP가 허용한 것)이다. `DenyRegions` SCP로 EU 외 리전을 막으면, 그 계정의 root 사용자조차 us-east-1에 리소스를 못 만든다 — root도 SCP 위에 있지 못하기 때문이다(관리 계정 자체는 예외). 시험에서 "root 사용자도 막아야 한다"가 보이면 IAM Policy(C)가 아니라 SCP(B)가 정답인 이유가 이것이다.
 
 > ⚠️ **함정**: SCP는 **관리 계정(management account)에는 적용되지 않는다.** 그래서 보안 모범 사례는 관리 계정에서 워크로드를 절대 운영하지 않고, 오직 Organizations 관리에만 쓰는 것이다. 또 SCP는 서비스 연결 역할(service-linked role)과 일부 글로벌 서비스에 예외가 있다. "SCP로 모든 것을 막을 수 있다"고 외우면 함정에 빠진다 — SCP는 IAM 주체(principal)의 행위만 제한하지, 리소스 기반 정책으로 들어오는 크로스 계정 접근까지 다 막지는 못한다.
@@ -21,12 +35,11 @@ SCP는 **권한을 부여하지 않는다 — 오직 상한선(permission ceilin
 Control Tower는 이 모든 것(Organizations·SCP·IAM Identity Center·CloudTrail·Config·Log Archive·Audit 계정)을 **버튼 하나로 표준 착륙장으로 구축**해주는 오케스트레이션 서비스다. 핵심은 **가드레일(guardrail)** — Control Tower가 제공하는 사전 정의된 통제로, 예방적(Preventive, SCP 기반)과 탐지적(Detective, Config 기반)으로 나뉜다. Account Factory로 새 계정을 표준 템플릿에서 찍어내면, 모든 신규 계정이 자동으로 같은 보안 베이스라인을 상속한다.
 
 2019년 **Capital One 데이터 유출**(약 1억 600만 명의 신용카드 신청 정보)은 잘못 설정된 WAF와 과도한 권한의 IAM 역할이 결합해 발생했다 — 한 침입자가 SSRF로 EC2의 인스턴스 메타데이터에서 자격증명을 탈취해 S3를 읽었다. 이 사건의 교훈 중 하나가 **계정·권한 격리와 IMDSv2의 중요성**이다. 만약 데이터가 별도의 강하게 격리된 계정에 있고 권한 경계(Permission Boundary)가 채워졌다면 폭발 반경이 줄었을 것이다. 이후 AWS는 IMDSv2(토큰 기반)를 기본값으로 밀고, SCP로 IMDSv1을 강제 차단하는 패턴이 모범 사례가 됐다. 시험에서 "탈취된 자격증명의 횡적 이동 차단"이 보이면 계정 격리 + Permission Boundary + SCP를 떠올린다.
+<!-- /more -->
 
 ## 7R 마이그레이션 전략 — 워크로드마다 다른 길
 
 AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 **각 워크로드를 어떻게 처리할지 결정하는 의사결정 트리**다. 원래 Gartner가 5R(2011)을 제시했고, AWS가 2016년 이를 바탕으로 6R(Rehost·Replatform·Repurchase·Refactor·Retire·Retain)를 정리한 뒤 Relocate를 더해 7R가 됐다.
-
-![7R 마이그레이션 전략: 옮기지 않는 것(Retire·Retain), 그대로 옮기는 것(Rehost·Relocate), 바꾸며 옮기는 것(Repurchase·Replatform·Refactor)](/diagrams/sap-c02-w15-7r-strategies.svg)
 
 | 전략 | 의미 | 노력 | 클라우드 이점 | 대표 도구 |
 |------|------|------|--------------|-----------|
@@ -38,6 +51,11 @@ AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 *
 | **Replatform** | 약간 수정 (lift-tinker-shift) | 중간 | 관리형 활용 | DMS (Oracle→RDS) |
 | **Refactor** | 클라우드 네이티브 재설계 | 최대 | 최대 이점 | DMS+SCT (Oracle→Aurora) |
 
+```demo
+w15d1-2-sap-c02
+```
+
+<!-- more -->
 7R 선택은 **"비즈니스 가치 ÷ 노력"**의 최적화 문제다. Refactor는 클라우드의 이점(서버리스·관리형 DB·오토스케일)을 가장 크게 누리지만 가장 비싸고 위험하다. Rehost는 그 반대 — 빠르지만 온프레의 비효율을 그대로 가져온다. Pro 시험의 핵심 통찰은 **"6개월 데드라인" 같은 시간 제약이 있으면 우선 Rehost(MGN)로 옮긴 뒤, 클라우드 위에서 점진적으로 Replatform/Refactor한다**는 것이다. 이것이 "lift-and-shift then optimize" 패턴이다. 100TB Oracle을 처음부터 Aurora로 Refactor하려면 스키마 변환·앱 코드 수정·테스트에 수개월이 걸려 데드라인을 못 맞춘다. 그래서 시나리오에서 Oracle은 Rehost(RDS Oracle)로 빠르게 옮기고, 핵심 앱 DB만 골라 Refactor(Aurora PostgreSQL)하는 혼합 전략이 정답이 된다.
 
 ### MGN — 블록 레벨 복제의 마법
@@ -47,6 +65,7 @@ AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 *
 MGN의 블록 레벨 연속 복제는 본질적으로 **비동기 복제 + CDP(Continuous Data Protection)**의 결합이다. 원리상 DR 서비스인 **AWS Elastic Disaster Recovery(DRS)**와 동일한 엔진(CloudEndure 기반)을 쓴다 — MGN은 "한 번 옮기고 끝"이고, DRS는 "계속 복제하며 대기"한다는 목적만 다를 뿐 기술은 형제다. 그래서 시험에서 "최소 다운타임 + OS 통째 이전"은 MGN, "지속 복제하며 DR 대기"는 DRS로 갈린다. DataSync(파일/객체)·DMS(DB 스키마/데이터)와 혼동하면 안 된다 — MGN은 **서버 전체(OS+앱+데이터)**를 옮긴다.
 
 > ⚠️ **함정**: 100TB를 네트워크로 옮길 때 **대역폭이 곧 시간**이다. 10Gbps DX로 100TB를 전송해도 이론상 약 22시간(실효는 더 길다)이 걸린다. 초기 대량 데이터는 **Snowball Edge**로 물리 운송하고, 이후 델타만 MGN/DataSync로 온라인 동기화하는 하이브리드가 현실적이다. "단일 도구로 100TB를 6개월 안에"라고 단순화하면 대역폭 함정에 빠진다. 시험에서 "수십~수백 TB + 제한된 대역폭"이 보이면 Snow 패밀리 + 온라인 델타 조합을 먼저 떠올린다.
+<!-- /more -->
 
 ## 데이터 주권 — SCP 한 줄 뒤의 법
 
@@ -60,6 +79,18 @@ MGN의 블록 레벨 연속 복제는 본질적으로 **비동기 복제 + CDP(C
 | **Data Sovereignty** | 어느 법이 지배하나 | Sovereign Cloud, 별도 파티션 |
 | **Data Localization** | 특정 국가 내 필수 보관 | 해당국 리전, GovCloud |
 
+```demo
+w15d1-3-sap-c02
+```
+
+```check
+q: "EU 데이터 비EU 이동 차단, root도"의 통제는?
+- IAM 정책
++ SCP DenyRegions
+- Security Group
+why: SCP는 root 사용자에게도 적용됩니다.
+```
+
 ## 하이브리드 네트워크 — DX·TGW의 이중화 설계
 
 온프레 SAP/Oracle과 AWS를 잇는 것은 **Direct Connect(DX)**다. DX는 전용 광케이블로 인터넷을 거치지 않아 일관된 낮은 지연과 높은 대역폭을 준다. 그러나 단일 DX 회선은 단일 장애점(SPOF)이다 — 그래서 Pro 설계는 항상 **DX 2회선(서로 다른 DX 로케이션) + VPN 백업**으로 이중화하고, BGP로 자동 페일오버한다.
@@ -68,7 +99,13 @@ MGN의 블록 레벨 연속 복제는 본질적으로 **비동기 복제 + CDP(C
 
 **Transit Gateway(TGW)**는 다수의 VPC와 온프레를 허브-스포크로 묶는 라우팅 허브다. 과거엔 VPC를 일일이 Peering(메시 구조, N² 복잡도)으로 연결했지만, TGW는 중앙 허브로 O(N) 복잡도로 단순화한다. 다중 리전은 **DX Gateway**로 여러 리전의 TGW를 하나의 DX에 연결하고, **TGW Peering**으로 리전 간 TGW를 잇는다.
 
+```demo
+w15d1-4-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "글로벌 제조사가 미주·EU·APAC 3개 리전에 각각 여러 VPC를 두고, 온프레 데이터센터 2곳과 모두 연결하되 EU↔미주 간 직접 트래픽은 차단해야 한다. 어떤 설계인가?" — 답: **리전별 TGW + TGW Peering + TGW 라우팅 테이블 분리**. 각 리전에 TGW를 두고 DX Gateway로 온프레를 연결한 뒤, TGW의 **여러 라우팅 테이블을 써서 어떤 어태치먼트가 어디로 갈 수 있는지를 세분 제어**한다(EU 라우트 테이블에서 미주 어태치먼트로의 경로를 빼면 격리된다). 단일 라우팅 테이블로는 이 격리가 안 된다. 시험에서 "TGW로 연결하되 일부 VPC 간 통신은 차단"이 보이면 다중 라우팅 테이블 분리가 핵심이다.
+<!-- /more -->
 
 ## DR과 감사 — 시나리오의 마지막 두 기둥
 
@@ -76,13 +113,15 @@ DR 요구는 RTO 2시간·RPO 5분이다. 다중 리전 SQL에서 RPO 5분(실�
 
 "7년 변경 불가"는 SOX(Sarbanes-Oxley Act, 2002)와 SEC Rule 17a-4가 요구하는 **WORM(Write Once Read Many)** 보존의 직접 구현이다. S3 Object Lock의 **Compliance 모드**는 root 사용자조차 보존 기간 내 객체를 삭제·변경할 수 없게 만든다(Governance 모드는 특정 권한자가 우회 가능). SEC 17a-4는 명시적으로 WORM 저장을 요구했고, AWS는 Object Lock Compliance 모드가 이 규정을 충족함을 공식 문서화했다. 시험에서 "규제기관 요구·변경 절대 불가·7년"이 보이면 Object Lock **Compliance**(Governance 아님)가 정답이다.
 
+```demo
+w15d1-5-sap-c02
+```
+
 ## 정리
 
 대규모 글로벌 마이그레이션은 **착륙장(Organizations·Control Tower·SCP) → 네트워크(DX 이중화·TGW·DX Gateway) → 마이그레이션(7R 의사결정·MGN·DMS+SCT) → 데이터 주권(SCP DenyRegions) → DR(Aurora Global) → 감사(Org Trail·Object Lock 7년)**가 한 덩어리로 맞물리는 설계다. 핵심 통찰은 (1) 계정은 가장 강한 격리 경계이고, (2) SCP는 권한을 주지 않고 천장만 씌우며 root도 막고, (3) 시간 제약이 있으면 Rehost 먼저 후 점진 최적화, (4) 데이터 주권은 GDPR/CLOUD Act라는 법에 뿌리를 둔다는 것이다.
 
 SAP 시험 매핑: (1) "EU 데이터 비EU 이동 차단·root도" → **SCP DenyRegions**, (2) "100여 대 서버 최소 다운타임" → **MGN(블록 레벨 연속 복제)**, (3) "Oracle→Aurora PostgreSQL" → **DMS + SCT(Refactor)**, (4) "7년 변경 불가 감사 로그" → **Object Lock Compliance**, (5) "다중 리전 SQL·RPO 분 단위" → **Aurora Global Database**, (6) "DX 장애 시 빠른 VPN 전환" → **DX 2회선 + VPN + BGP/BFD**, (7) "수십 TB + 제한 대역폭" → **Snowball + 온라인 델타**, (8) "TGW로 연결하되 일부 VPC 격리" → **다중 라우팅 테이블**. 다음 day는 정반대 극단 — 3명짜리 스타트업이 비용 0에서 100배 확장을 노리는 서버리스 우선 설계를 파고든다.
-
----
 
 ## 📝 연습 문제
 

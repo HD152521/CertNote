@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - Step Functions: 분산 워크플로우의 상태 모델과 Saga 패턴
 
 Lambda 함수를 처음 한두 개 만들어 쓰다 보면, 어느 순간 "이걸 순서대로 묶고, 실패하면 보상하고, 외부 승인을 기다리고 싶다"는 요구가 생긴다. 처음에는 한 Lambda가 다른 Lambda를 호출하는 방식으로 풀고 싶어진다. 그러나 그 순간부터 함수 chain의 timeout(30분, 시험 문항은 15분 기준일 수 있음), 실패 시 어느 단계에서 멈췄는지 모르는 가시성 문제, 재시도와 보상 로직이 코드 안에 흩어지는 유지보수 문제가 한꺼번에 생긴다.
@@ -17,7 +18,13 @@ Saga는 ACID가 아니라 **eventual consistency**를 받아들이는 대신, �
 
 Saga의 변형으로 **Orchestration 기반**(중앙 조정자가 단계를 순차 호출)과 **Choreography 기반**(서비스가 이벤트로 자율 협력) 두 가지가 있다. Step Functions는 전형적 Orchestration 모델이고, EventBridge 기반은 Choreography 모델이다. 일반적으로 5단계 이하 단순 흐름은 Choreography가 가볍고, 그 이상 또는 인간 승인이 끼는 흐름은 Orchestration이 가시성과 디버깅에서 우월하다. Chris Richardson의 *Microservices Patterns* 책 4장이 가장 권장되는 참고 자료.
 
+```demo
+w8d2-1-sap-c02
+```
+
+<!-- more -->
 Step Functions 내부는 **distributed durable state machine**으로 구현되어 있다. 모든 state transition은 AWS 내부 분산 KV에 기록되고, 복원 가능하다. 즉 워크플로우 실행 중에 AZ 하나가 다운돼도 다른 AZ에서 정확히 멈춘 지점부터 재개된다. 사용자는 이 영속성을 무료로 얻는다. 이 모델은 Microsoft의 Durable Functions, Temporal.io(Uber Cadence 후속), Netflix Conductor와 같은 카테고리에 속한다. 차이는 Step Functions가 AWS 서비스 통합(200+ 직접 호출)과 IAM 통합에서 압도적이라는 점.
+<!-- /more -->
 
 ## Standard vs Express — 같은 추상화의 다른 가격 모델
 
@@ -32,13 +39,25 @@ Step Functions는 같은 ASL 언어를 쓰지만 두 가지 실행 모드로 갈
 | 사용 사례 | 주문 처리, ETL, 머신러닝 파이프라인, 사람 승인 | IoT 이벤트 처리, 마이크로서비스 oneshot, API backend |
 | 가시성 | 콘솔에 전체 실행 그래프 + 상태 시각화 | CloudWatch Logs 기반 (실행 그래프 없음) |
 
-![Standard는 저장된 상태에서 이어 가며 정확히 1회 실행하고(실패한 상태의 재실행은 직접 정의한 Retry가 있을 때만), Express Async는 최소 1회라 중복 실행이 가능해 멱등해야 하며, Express Sync는 최대 1회라 자동으로 다시 실행하지 않는다](/diagrams/sap-c02-w8-sf-standard-vs-express.svg)
-
 Express는 2019년 출시됐다. 두 모드는 과금 단위 자체가 달라 "몇 분의 1"이라는 단일 비율로 요약하기 어렵다 — Standard는 상태 전이 100만 건당 $25, Express는 호출 100만 건당 $1에 실행 시간·메모리(GB-초) 요금이 더해진다. 그래서 짧고 빠른 워크플로우를 매우 자주 실행하는 패턴일수록 Express가 유리해지고, 워크플로우가 길어지거나 호출이 드물면 그 격차가 줄거나 역전될 수 있다. 한 번에 1000건 이상의 동시 실행이 정상이라면 Express, 며칠짜리 장기 워크플로우라면 Standard.
 
+```demo
+w8d2-2-sap-c02
+```
+
+```check
+q: "비용 효율은 항상 Express가 좋다"는?
+- 맞다
++ 오답이다. 장시간·적은 전이에는 Standard가 나을 수 있다
+- 정답이다
+why: 과금 단위가 달라 워크로드에 따라 갈립니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: "한 워크플로우의 비용 효율은 항상 Express가 좋다"는 보기는 오답이다. Express는 호출당·시간당 과금이므로 **드물게 실행되지만 긴 워크플로우**에서는 오히려 Standard보다 비싸진다. 시험 시나리오의 두 축은 (1) 실행 시간이 5분 안에 끝나는가, (2) 호출 빈도가 매우 높은가다. 둘 다 yes면 Express, 그 외엔 Standard.
 
 2021년 Coca-Cola의 IoT 파이프라인은 자판기에서 초당 수천 건의 이벤트(판매, 재고 변화, 온도 알림)를 처리한다. 처음엔 Standard로 시작했다가 상태 전이 비용이 월 수만 달러로 치솟아 Express로 전환해 90% 이상 절감했다. AWS re:Invent 2022 발표. 핵심 교훈은 "고빈도·짧음"이 Express의 정확한 sweet spot이라는 것.
+<!-- /more -->
 
 ## State 종류와 ASL 모델
 
@@ -61,6 +80,10 @@ ASL은 7개 핵심 state로 워크플로우를 표현한다.
 
 > 🎯 **시나리오**: "한 미디어 회사가 S3에 저장된 100만 개의 동영상 파일을 일괄 트랜스코딩한다. 각 파일당 ECS Fargate Task로 처리한다. 어떤 패턴이 가장 적합한가?" — 답은 **Step Functions Distributed Map + ECS RunTask(.sync)**. S3 source를 직접 읽어 1만 병렬 child execution을 띄우고, 각 execution이 ECS Task를 동기 대기. 표준 Map은 동시 40개 제한이라 100만 개를 처리하는 데 너무 느림. Lambda 함수로 직접 loop를 도는 건 페이로드 한도와 가시성 부족 문제로 부적합.
 
+```demo
+w8d2-3-sap-c02
+```
+
 ## 서비스 통합 패턴 3종
 
 Step Functions는 200+개의 AWS 서비스 API를 직접 호출할 수 있다. 호출 방식은 3가지로 갈린다.
@@ -80,6 +103,19 @@ Step Functions는 200+개의 AWS 서비스 API를 직접 호출할 수 있다. �
 
 `arn:aws:states:::ecs:runTask.sync`처럼 `.sync` suffix를 붙이면 Step Functions가 내부적으로 polling하면서 Job 완료까지 기다린다. ECS RunTask, EMR Step, Glue Job, SageMaker Training/Transform 등 "오래 걸리는 작업"에 쓴다. 사용자는 polling 코드를 안 짜도 된다.
 
+```demo
+w8d2-4-sap-c02
+```
+
+```check
+q: 사람 승인을 기다리는 통합 패턴은?
+- Request-Response
+- .sync
++ .waitForTaskToken
+why: 토큰을 외부에 전달하고 SendTaskSuccess를 기다립니다.
+```
+
+<!-- more -->
 내부 동작은 IAM Role에 `iam:PassRole` + 추가로 `events:PutTargets`·`events:PutRule` 권한이 필요한데, Step Functions가 ECS Task의 완료 이벤트를 EventBridge로 받기 위함이다. 시험에서 "Step Functions이 ECS RunTask.sync로 실행이 안 된다"는 시나리오의 원인은 거의 IAM 권한 누락이다.
 
 ### .waitForTaskToken — 외부 콜백 대기
@@ -108,6 +144,7 @@ Step Functions는 200+개의 AWS 서비스 API를 직접 호출할 수 있다. �
 `.waitForTaskToken`이 Standard에서만 동작하는 이유는 Express의 단일 실행 시간 한도(5분) 때문이다. Standard는 1년까지 기다릴 수 있어 며칠짜리 승인 워크플로우도 자연스럽게 구현된다. token은 64KB의 opaque 문자열이고, AWS가 워크플로우 인스턴스를 영속 저장하는 분산 KV에 매핑되어 있다. 즉 Step Functions의 워크플로우 인스턴스 자체가 **first-class object**라는 점이 이 패턴을 가능하게 한다.
 
 2020년 Capital One은 신용카드 발급 워크플로우를 Step Functions로 전환하면서 "수동 신용 심사 단계"를 `.waitForTaskToken`으로 구현했다. 시스템이 자동 심사를 시도하다 임계치 미만이면 사람 검토자에게 token을 발송하고, 검토자가 결정을 입력하면 워크플로우가 재개된다. 평균 대기 시간은 며칠. 이전에는 별도 큐 + 폴링 서비스를 직접 운영했지만, Step Functions로 단순화하면서 코드 80% 감소를 보고했다.
+<!-- /more -->
 
 ## Error Handling — Retry와 Catch의 협업
 
@@ -139,7 +176,9 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 
 지수 백오프 + jitter는 분산 시스템의 표준 패턴이다. AWS 블로그 "Exponential Backoff And Jitter"(2015)가 가장 짧고 명확한 설명. 핵심 통찰은 "재시도하는 클라이언트가 많으면 모두 같은 시간에 다시 몰려와 thundering herd가 생기므로, jitter로 분산해야 한다"는 것. Step Functions의 JitterStrategy는 이를 매니지드로 구현. 2023년 추가된 기능.
 
-![Task가 에러를 내면 Retry가 2초·4초·8초 간격으로 재시도하고, 횟수를 소진하면 Catch가 보상 상태로 분기하는 흐름](/diagrams/sap-c02-w8-sf-retry-then-catch.svg)
+```demo
+w8d2-5-sap-c02
+```
 
 ## Saga의 실전 구현 — 주문 처리 예시
 
@@ -155,8 +194,6 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
        ▼
 [NotifyCustomer]
 ```
-
-![어느 단계에서 실패해도 보상 체인(RefundPayment, RestoreInventory, CancelOrder)이 완료된 단계를 되돌리는 주문 Saga](/diagrams/sap-c02-w8-saga-compensation-flow.svg)
 
 각 단계의 Catch가 보상 체인을 호출하는 구조. ASL로 표현하면:
 
@@ -180,9 +217,19 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 }
 ```
 
+```check
+q: Saga의 보상 트랜잭션이 갖춰야 할 성질은?
+- ACID 보장
++ idempotent
+- 동기 실행
+why: 같은 보상이 두 번 들어와도 결과가 같아야 합니다.
+```
+
+<!-- more -->
 핵심은 **보상 트랜잭션이 idempotent**해야 한다는 점. 같은 보상 호출이 두 번 들어와도 결과가 동일해야 한다. `idempotencyKey`를 입력에 포함시키는 패턴이 보통.
 
 > ⚠️ **함정**: "Step Functions가 ACID 트랜잭션을 보장한다"는 보기는 오답. Saga는 BASE(Basically Available, Soft state, Eventual consistency) 모델이다. 보상 트랜잭션 자체가 실패할 가능성도 있어 모니터링·알람·수동 개입 절차가 필요하다. 시험에서는 보통 "Saga로 보상을 구현"이라는 표현이 정답 키워드.
+<!-- /more -->
 
 ## Distributed Map — 대규모 데이터 처리
 
@@ -216,6 +263,11 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 }
 ```
 
+```demo
+w8d2-7-sap-c02
+```
+
+<!-- more -->
 특징:
 - **ItemReader**: S3 list, CSV, JSON Lines를 직접 source로
 - **Child execution**: Standard 또는 Express. Express 추천(가격·속도)
@@ -223,6 +275,7 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 - **MaxConcurrency**: 동시 실행 한도 (10,000까지)
 
 > 🎯 **시나리오**: "한 데이터팀이 매일 100만 개의 CSV 행을 처리하는 ETL을 운영한다. 각 행은 독립적이고 Lambda 1회 호출로 처리된다. 가장 비용 효율적이고 운영 부담이 적은 구성은?" — 답은 **Distributed Map + Lambda(Express 모드 child)**. ECS Batch를 쓰면 컨테이너 부팅 비용이 크고, Lambda loop는 페이로드 한도와 가시성 부족 문제. Distributed Map은 100만 행을 자동으로 chunk(예: 100 rows/chunk)로 나누고 Lambda를 1만 개 병렬로 호출. 비용은 상태 전이 비용 + Lambda 호출 비용으로 매우 낮음.
+<!-- /more -->
 
 ## Step Functions vs Glue Workflows vs EventBridge Pipes — 비슷해 보이는 셋의 진짜 차이
 
@@ -237,6 +290,10 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 Pipes는 다음 day의 주제다. 핵심만 미리 보면, "SQS 큐 → 필터 → Step Functions" 같은 단일 연결을 Lambda 코드 없이 구성하는 도구. 복잡한 흐름이 아니라면 Pipes가 더 가볍다.
 
 2023년 Airbnb는 결제 환불 워크플로우(7단계 + 4개의 외부 시스템 + 인간 승인)를 자체 워크플로우 엔진에서 Step Functions Standard로 마이그레이션했다. 가장 큰 효과는 가시성(전체 실행이 콘솔에서 시각화)과 IAM 통합(단계별 최소 권한)이라고 발표. 자체 엔진 유지보수에 들어가던 SRE 인력 2명을 다른 업무로 재배치할 수 있었다.
+
+```demo
+w8d2-8-sap-c02
+```
 
 ## ASL 입력/출력 가공 — InputPath, ResultPath, OutputPath
 
@@ -272,8 +329,6 @@ Step Functions는 단순한 "Lambda 호출 체인"이 아니다. 분산 시스�
 
 다음 day에서는 EventBridge로 이벤트 라우팅을 본다. Step Functions가 "흐름"의 도구라면 EventBridge는 "분배"의 도구다. 두 도구가 함께 쓰이는 패턴이 SAP 시험에 등장한다.
 
----
-
 ## Lambda durable functions — 코드로 쓰는 장기 실행 워크플로우 (SAP-C03 신규)
 
 **정의**: Lambda durable functions는 최대 1년까지 실행될 수 있는 복원력 있는 다단계 애플리케이션과 AI 워크플로우를 만든다. 일반 Lambda 함수에 **체크포인트와 리플레이** 메커니즘을 얹은 것으로, 중단이 생기면 처음부터 다시 실행하되 이미 끝난 작업은 저장된 결과로 건너뛴다. 공식 비교표는 Task 1.1에 "내구성 있는 실행 패턴이 있는 다단계 워크플로우 설계(예: Step Functions, 내구성 Lambda 함수)"를 추가했다.
@@ -291,6 +346,11 @@ Step Functions는 단순한 "Lambda 호출 체인"이 아니다. 분산 시스�
 | 여러 AWS 서비스를 네이티브 통합으로 엮고 시각적 설계와 비기술 이해관계자의 검토가 필요, 운영 부담 0 | Step Functions |
 | 둘을 함께 | durable functions가 앱 로직, Step Functions가 여러 서비스에 걸친 상위 워크플로우 |
 
+```demo
+w8d2-12-sap-c02
+```
+
+<!-- more -->
 **결정론(determinism) 규칙**: 리플레이 때 핸들러가 처음부터 다시 실행되므로, 스텝 밖의 코드는 입력과 완료된 연산 결과만으로 결정되는 순수 함수여야 한다. 현재 시각, UUID, 난수, HTTP·DB·AWS SDK 호출은 모두 스텝 안에서 실행해 결과를 체크포인트에 고정한다. 분기 조건이 비결정적이면 리플레이 때 다른 갈래로 가서 `NonDeterministicExecutionError`로 실행이 실패한다. 스텝 안에서 바깥 변수에 값을 쓰는 방식도 리플레이 때 본문이 건너뛰어져 값이 사라지므로, 스텝의 반환값으로 데이터를 전달한다.
 
 **스텝 의미론**: 기본은 **최소 한 번(at-least-once)**이라 중단되면 리플레이 때 다시 실행될 수 있어 멱등한 작업에만 안전하다. 카드 결제처럼 외부 부수 효과가 있는 호출은 **최대 한 번(at-most-once)**을 쓰고, 이 의미론은 재시도 단위로 적용되므로 엔드투엔드로 한 번만 하려면 재시도 없음 전략과 함께 쓴다. 멱등 키를 지원하는 외부 서비스에는 키를 **스텝 안에서** 한 번 생성해 모든 시도에 넘긴다.
@@ -301,6 +361,7 @@ Step Functions는 단순한 "Lambda 호출 체인"이 아니다. 분산 시스�
 - 대기(wait) 동안은 컴퓨팅 요금이 없다. "Lambda는 장기 대기에 부적합하다"는 옛 상식은 durable functions에는 맞지 않는다
 - durable functions는 Step Functions의 대체가 아니다. 여러 AWS 서비스 오케스트레이션·시각적 설계가 핵심이면 Step Functions다
 - 스텝 밖에서 시간·난수·외부 호출을 직접 쓰면 리플레이가 깨진다
+<!-- /more -->
 
 ## 📝 연습 문제
 

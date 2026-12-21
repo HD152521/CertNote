@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - CloudFront 심화: CDN이 단순 캐시가 아닌 이유
 
 인터넷 사용자가 서울에서 미국 동부 서버에 요청을 보내면 약 180ms의 왕복 지연이 생긴다. 광속 한계다. CDN(Content Delivery Network)의 출발점은 이 물리 법칙을 우회하는 것이었다. 1998년 Akamai가 처음 상용 CDN을 시작했을 때 아이디어는 단순했다. "콘텐츠를 사용자 가까이 복사해두면 된다." 그런데 2024년의 CloudFront는 단순 캐시를 훨씬 넘어섰다. **보안 계층(WAF, Shield, OAC), 컴퓨팅 계층(Lambda@Edge, CloudFront Functions), 접근 제어(Signed URL/Cookie, Field-Level Encryption)**를 통합한 엣지 플랫폼이다.
@@ -24,13 +25,15 @@ Origin Shield — 선택적 추가 캐시 계층 (특정 AWS 리전 1곳)
 Origin (S3, ALB, API Gateway, Custom HTTP 등)
 ```
 
-![사용자 요청이 Edge Location, Regional Edge Cache, (선택) Origin Shield를 거쳐 Origin까지 가는 캐시 계층](/diagrams/sap-c02-w5-cloudfront-cache-layers.svg)
-
 **왜 이 계층이 중요한가?** Origin Shield 없이 400개 PoP가 모두 직접 Origin을 호출하면, 동시 Cache Miss 시 Origin에 400개 요청이 쏟아진다. Origin Shield가 추가 캐싱 레이어로 동작해 Origin 부하를 최대 99% 감소시킬 수 있다. 이것이 글로벌 서비스에서 Origin Shield를 쓰는 이유다.
 
 Cache Stampede(Thundering Herd) 문제. 인기 있는 캐시 항목이 동시에 만료되면, 수많은 요청이 동시에 Origin으로 몰리는 현상이다. 해결책: (1) Cache-Control stale-while-revalidate: 만료 후에도 stale 응답을 제공하면서 백그라운드에서 갱신. (2) Request Collapsing: CloudFront는 동시 Cache Miss를 "하나의 Origin 요청"으로 합친다(기본 동작). (3) Origin Shield로 지역별 Cache Miss를 한 층에서 흡수.
 
 2022년 월드컵 결승전 중계. 아르헨티나 vs 프랑스 경기 당시 전 세계 수천만 동시 시청자가 발생했다. AWS CloudFront를 사용한 스트리밍 서비스들은 Origin Shield를 통해 Origin 서버 부하를 관리하고 Cache Hit Ratio 99% 이상을 유지했다. Edge Location에서 HLS 세그먼트(10초짜리 .ts 파일)를 캐시하면 동시 시청자가 많아도 Origin 부하는 캐시 만료 주기마다만 발생한다.
+
+```demo
+w5d3-1-sap-c02
+```
 
 ## Origin Access Control (OAC): S3 보안의 표준
 
@@ -47,6 +50,15 @@ S3 버킷에 CloudFront만 접근하도록 제한하는 것이 왜 중요한가?
 - SSE-KMS 암호화 버킷 완전 지원
 - 버킷 정책: `Principal: { "Service": "cloudfront.amazonaws.com" }` + `Condition: { "ArnLike": { "aws:SourceArn": "arn:aws:cloudfront::ACCOUNT:distribution/DIST_ID" } }`
 
+```check
+q: S3 Origin을 CloudFront로만 접근시키는 현재 표준 방법은?
+- OAI
++ OAC
+- 버킷 퍼블릭 공개
+why: OAC가 OAI를 대체하는 표준입니다.
+```
+
+<!-- more -->
 OAC의 SigV4 지원이 중요한 이유. S3는 SSE-KMS 버킷에 대한 `GetObject` 요청을 KMS로 복호화할 때, 요청 헤더에 SigV4 서명이 있어야 한다. OAI는 SigV4를 지원하지 않아 KMS 버킷에 접근 시 `AccessDenied`가 발생한다. OAC는 CloudFront가 SigV4로 S3 요청에 서명하므로 SSE-KMS 버킷에 완전히 동작한다.
 
 ```
@@ -65,12 +77,11 @@ OAC의 SigV4 지원이 중요한 이유. S3는 SSE-KMS 버킷에 대한 `GetObje
   }]
 }
 ```
+<!-- /more -->
 
 ## Origin Failover: CloudFront 레벨 고가용성
 
 CloudFront Origin Group은 Primary와 Secondary Origin을 묶어 자동 페일오버를 제공한다. Route 53 Failover와의 차이는 작동 계층이다.
-
-![Primary 오리진이 5xx를 반환하면 같은 요청을 Secondary로 재시도하고 다음 요청은 다시 Primary부터 시작하는 순서](/diagrams/sap-c02-w5-cloudfront-origin-failover.svg)
 
 | 항목 | CloudFront Origin Failover | Route 53 Failover |
 |-----|-------------------------|-----------------|
@@ -86,6 +97,18 @@ Origin Failover의 실제 동작:
 4. 사용자는 지연 없이 Secondary 응답 받음
 
 > ⚠️ **함정**: Origin Failover는 "요청 단위"다. CloudFront는 상태를 기억하지 않아서, 다음 요청에서 다시 Primary를 시도한다. Primary가 계속 실패하면 모든 요청이 Primary 시도 → 실패 → Secondary 전환의 2홉을 거친다. 이 지연이 문제가 되면 Route 53 Failover와 조합해 DNS 레벨에서 Primary를 완전히 비활성화해야 한다.
+
+```demo
+w5d3-3-sap-c02
+```
+
+```check
+q: Origin Failover의 트리거는?
+- DNS Health Check 실패
++ HTTP 4xx/5xx 응답
+- 사용자의 수동 전환
+why: 요청 단위로 응답 코드를 보고 즉시 전환합니다.
+```
 
 ## Lambda@Edge vs CloudFront Functions: 엣지 컴퓨팅
 
@@ -112,6 +135,11 @@ CloudFront는 요청/응답 처리 흐름의 4개 지점에 코드를 실행할 
 | 비용 (100만 호출) | $0.10 | $0.60+ |
 | 사용 케이스 | URL 재작성, 헤더 조작, 간단 인증 | A/B 테스트, 동적 렌더링, 외부 API 호출 |
 
+```demo
+w5d3-4-sap-c02
+```
+
+<!-- more -->
 V8 Isolates (Cloudflare Workers, CloudFront Functions의 기반). 전통 서버리스(Lambda)는 VM 또는 컨테이너를 시작하는 "콜드 스타트"가 수백 ms 걸린다. CloudFront Functions는 Chromium의 V8 JavaScript 엔진에서 Isolate로 코드를 실행한다. Isolate는 같은 프로세스 내에서 메모리 공간만 격리하는 방식으로 시작 오버헤드가 1ms 미만이다. 네트워크 호출이 불가능한 이유는 Isolate 환경이 극도로 제한적이기 때문이다.
 
 CloudFront Functions 사용 예시 (URL 재작성):
@@ -150,8 +178,7 @@ exports.handler = async (event) => {
 ```
 
 Lambda@Edge의 Region 제약. Lambda@Edge 함수는 반드시 **us-east-1 리전에서 배포**해야 한다. CloudFront가 전 세계 Regional Edge Cache에 함수를 복제한다. 이 제약은 Lambda@Edge 함수의 환경 변수를 사용하기 어렵게 만든다(함수 코드 내에 직접 값을 포함하거나, SSM Parameter Store를 us-east-1에서 읽는 패턴 필요). 2023년부터 Lambda@Edge Functions URL을 통한 일부 개선이 있었지만 근본적 제약은 동일하다.
-
-![CloudFront의 네 코드 실행 지점: Viewer 요청·응답, Origin 요청·응답(Origin 훅은 캐시 미스에서만 실행)](/diagrams/sap-c02-w5-lambda-edge-four-hooks.svg)
+<!-- /more -->
 
 ## 콘텐츠 보호: Signed URL vs Signed Cookies
 
@@ -184,6 +211,10 @@ CloudFront-Key-Pair-Id: 키 ID
 
 > ⚠️ **함정**: Signed URL/Cookie는 Origin이 S3인 경우 OAC 또는 OAI와 함께 써야 의미가 있다. CloudFront에서 Signed URL을 요구해도, S3 버킷이 퍼블릭이면 직접 S3 URL로 접근하면 우회된다. 반드시 S3 버킷을 비공개로 하고 OAC로 CloudFront만 접근하도록 해야 완전한 보호가 된다.
 
+```demo
+w5d3-5-sap-c02
+```
+
 ## Field-Level Encryption: 필드 단위 보호
 
 HTTPS는 전송 중 데이터를 암호화하지만, CloudFront Edge → Origin 구간에서 복호화된다. 신용카드 번호, 주민번호 같은 민감 데이터가 잠시 CloudFront의 메모리에 평문으로 존재한다.
@@ -198,12 +229,18 @@ Field-Level Encryption(FLE)은 특정 폼 필드를 **CloudFront Edge에서 비�
               │ 결제 서비스만 개인키로 복호화
 ```
 
-![CloudFront 엣지에서 card_number만 공개키로 암호화되어 ALB와 앱을 암호문으로 지나고 결제 서비스만 개인키로 복호화하는 흐름](/diagrams/sap-c02-w5-field-level-encryption.svg)
-
 적용 대상: POST 요청의 특정 필드 최대 10개.
 표준: RSA with OAEP (SHA-256).
 
 End-to-End Encryption(E2EE) vs Point-to-Point Encryption. HTTPS는 각 홉(클라이언트→CloudFront, CloudFront→Origin)에서 암호화-복호화가 일어나는 Point-to-Point다. FLE는 클라이언트에서 최종 복호화 서비스까지 중간에 누구도 볼 수 없는 E2EE다. PCI-DSS는 카드 데이터에 E2EE를 권장하며, FLE가 이 요건을 충족하는 AWS 표준 패턴이다.
+
+```check
+q: Origin까지 민감 필드를 암호화된 채로 전달하는 기능은?
+- HTTPS 강제
++ Field-Level Encryption
+- Geo Restriction
+why: Edge에서 RSA 공개키로 필드를 추가 암호화합니다.
+```
 
 ## 지역 제한 (Geo Restriction)
 

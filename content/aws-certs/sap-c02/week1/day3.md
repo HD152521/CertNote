@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - VPC의 해부학: 라우팅 테이블이 진짜로 결정하는 것
 
 VPC가 SAA에서는 "박스 안에 박스"였다면, Pro에서는 **6개의 결정점이 동시에 작동하는 분산 시스템**이다. 패킷 하나가 EC2에서 S3까지 흘러갈 때 통과하는 결정점을 모두 적으면 다음과 같다.
@@ -25,11 +26,21 @@ VPC의 첫 결정은 CIDR 블록이다. AWS는 `/16` ~ `/28`을 지원하고, RF
 
 AWS VPC에서 각 서브넷은 5개의 IP를 예약한다. 예를 들어 `10.0.1.0/24` 서브넷에서 사용 가능한 IP는 256 - 5 = 251개. 예약 IP: `10.0.1.0`(네트워크), `10.0.1.1`(VPC 라우터), `10.0.1.2`(VPC DNS), `10.0.1.3`(미래용 예약), `10.0.1.255`(브로드캐스트). 이걸 모르고 "/28 서브넷에 16개 EC2 띄울 수 있다"고 계산하면 실제로는 11개만 가능해서 의외의 실패가 난다.
 
+```check
+q: 본사와 해외 지사 VPC가 같은 10.0.0.0/16을 쓴다. Transit Gateway로 합치려 하면?
++ CIDR이 겹쳐 연결 자체가 거부된다
+- 더 긴 prefix가 이겨서 정상 동작한다
+- 자동으로 NAT 변환된다
+why: CIDR이 겹치면 Peering·TGW 연결이 거부됩니다. 처음부터 IPAM으로 전사 CIDR 풀을 관리합니다.
+```
+
+<!-- more -->
 ### Secondary CIDR과 Egress-Only IGW
 
 VPC는 추가로 **secondary CIDR**을 최대 4개까지 붙일 수 있다(2017년 추가). 단 secondary는 primary와 같은 RFC 1918 범위에서만 가능하고, 보통 부족해진 IP를 늘릴 때 쓴다.
 
 IPv6는 별도 트랙이다. AWS는 모든 VPC에 `/56` IPv6 블록을 무료 할당하지만, IPv6 트래픽은 NAT Gateway를 거치지 않고 **Egress-Only Internet Gateway**를 거친다(NAT가 본래 IPv4 주소 부족 해결 메커니즘이므로 IPv6에서는 불필요).
+<!-- /more -->
 
 ## 서브넷의 진짜 정체: AZ 종속과 라우팅 테이블 1:1 매핑
 
@@ -48,8 +59,6 @@ VPC (10.0.0.0/16)
     └── Private Subnet 10.0.13.0/24 → Route Table: PrivateRT-C
 ```
 
-![VPC의 세 AZ에 퍼블릭·프라이빗 서브넷이 놓이고 서브넷마다 라우팅 테이블 하나가 붙는 구조](/diagrams/sap-c02-w1-vpc-az-subnet-routetable.svg)
-
 퍼블릭 서브넷과 프라이빗 서브넷의 구별은 콘솔에 별도 토글이 있는 게 아니라 **라우팅 테이블이 IGW로 가는지 NAT GW로 가는지**의 차이일 뿐이다.
 
 | 종류 | 정의 | 사용처 |
@@ -58,6 +67,19 @@ VPC (10.0.0.0/16)
 | Private | `0.0.0.0/0 → NAT GW` 또는 라우트 없음 | EC2 App, DB |
 | Isolated | 외부 라우트 없음 (VPC 내부만) | 더 엄격한 DB, ML training |
 
+```demo
+w1d3-2-sap-c02
+```
+
+```check
+q: NAT Gateway를 가장 안전하게 두는 방법은?
+- 하나만 두고 모든 서브넷이 공유
+- 퍼블릭 서브넷마다 Elastic IP만 붙임
++ AZ마다 하나씩 두고 같은 AZ의 프라이빗 서브넷이 사용
+why: NAT Gateway는 AZ-local 리소스라서 AZ마다 하나씩 둡니다.
+```
+
+<!-- more -->
 라우팅 테이블은 **longest prefix match** 알고리즘으로 동작한다. 같은 패킷의 목적지에 두 라우트가 있으면, 더 구체적인 prefix(긴 마스크)가 이긴다. 예: `10.0.0.0/16 → VPC local` + `10.0.5.0/24 → TGW`가 있으면 `10.0.5.10`은 TGW로 간다. 이게 BGP·IS-IS 같은 인터넷 라우팅 프로토콜의 기본 원리이고, AWS 라우팅 테이블도 같은 원칙을 따른다.
 
 ### 가용 영역 단위 분리: NAT Gateway는 AZ-local
@@ -77,6 +99,7 @@ VPC (10.0.0.0/16)
 ```
 
 2017년 한 핀테크 스타트업이 production에서 단일 AZ NAT Gateway만 두고 운영하다가, 새벽에 AZ-a 정전으로 NAT Gateway가 죽으면서 모든 프라이빗 서브넷의 외부 API 호출(Stripe·Twilio 등)이 끊겼다. 같은 AZ의 EC2들도 자동 페일오버되지 못해 30분 다운타임. 이후 AZ별 NAT Gateway + Multi-AZ ASG로 전환. 운영 비용은 시간당 $0.045 × 3 AZ = $97.2/월 추가됐지만, 다운타임 비용 대비 무시할 수준.
+<!-- /more -->
 
 ## Security Group vs NACL: 헷갈리기 쉬운 두 가지
 
@@ -96,13 +119,25 @@ VPC (10.0.0.0/16)
 [Client] → TCP ACK  → [EC2:80]
 ```
 
+```demo
+w1d3-3-sap-c02
+```
+
+```check
+q: SG는 허용인데 응답이 안 돌아온다. 커스텀 NACL의 outbound가 80·443만 허용이라면?
+- SG 규칙을 늘리면 해결된다
++ 응답은 ephemeral 포트라 NACL이 막는다
+- 라우팅 테이블 문제다
+why: NACL은 stateless라 응답 트래픽(1024-65535)도 명시적으로 허용해야 합니다.
+```
+
+<!-- more -->
 NACL의 return port range는 **ephemeral port** 범위다. Linux는 32768~60999, Windows는 49152~65535이지만 AWS는 안전하게 **1024-65535** 전체를 권장한다. 만약 NACL outbound가 80·443만 허용되어 있다면, return SYN-ACK가 ephemeral port로 오므로 차단된다 — 이게 "SG는 멀쩡한데 패킷이 안 가는" 현상의 흔한 원인.
 
 stateful 방화벽은 1992년 Check Point가 FireWall-1에서 처음 상용화한 개념이다. 기존 stateless packet filter는 모든 패킷을 개별로 검사해야 했지만, stateful은 TCP 5-tuple(src IP, src port, dst IP, dst port, protocol)로 connection table을 유지해 return 패킷을 자동 매칭한다. AWS SG도 같은 원리. 단 connection table은 메모리를 쓰므로 한 EC2가 동시에 유지할 수 있는 연결 수에 한계가 있다(보통 수십만).
 
 > 🎯 **시나리오**: "Custom AMI로 만든 EC2가 외부에서 ping이 안 된다. SG에는 ICMP All Allow가 있다. 무엇이 문제인가?" — 답은 보통 (1) NACL이 ICMP 차단, (2) OS 방화벽(iptables/firewalld)이 차단, (3) 퍼블릭 IP가 없거나 서브넷 라우트 테이블에 IGW 경로가 없음. VPC의 기본 NACL은 모두 허용하므로, NACL은 커스텀 NACL을 연결했거나 규칙을 바꾼 경우에 의심한다.
-
-![NACL은 stateless라 응답 포트 1024-65535를 outbound에서 허용해야 하고 SG는 stateful이라 응답이 자동 허용되는 요청·응답 경로](/diagrams/sap-c02-w1-sg-nacl-return-path.svg)
+<!-- /more -->
 
 ## VPC Endpoint: 사설 트래픽의 두 갈래
 
@@ -116,6 +151,11 @@ EC2에서 S3로 갈 때 기본적으로 인터넷(IGW)을 거친다. 같은 리�
 
 Gateway Endpoint는 **prefix list**라는 특수 라우팅 항목을 라우팅 테이블에 추가한다. `pl-12345`처럼 표현되며, 내부적으로 S3·DynamoDB의 모든 IP 범위를 자동 추적·업데이트한다. Interface Endpoint는 그와 달리 **PrivateLink** 메커니즘으로 ENI를 VPC에 직접 생성하고, AWS가 Route 53 Private Hosted Zone으로 DNS를 자동 hijack한다(`s3.ap-northeast-2.amazonaws.com`을 ENI IP로 응답).
 
+```demo
+w1d3-4-sap-c02
+```
+
+<!-- more -->
 (가상 사례) 한 금융사가 EC2 → S3 트래픽이 모두 IGW를 통해 나가는 걸 발견했다. 월 데이터 전송 비용이 $30,000을 넘었다. Gateway Endpoint를 추가한 후 같은 트래픽이 무료가 됐다. 또한 보안팀이 "S3 트래픽이 인터넷을 거쳤다"는 이유로 PCI-DSS 감사에서 지적받던 문제도 해소됐다. 트레이드오프: Interface Endpoint(100+ 서비스)는 시간당 비용이 있어, 트래픽이 적으면 IGW + NAT가 더 저렴할 수 있다. 손익분기점은 보통 월 100-200GB.
 
 ### PrivateLink와 VPC Endpoint Service
@@ -130,6 +170,7 @@ PrivateLink는 "내가 만든 서비스를 다른 VPC에 노출"하는 기능이
 ```
 
 Snowflake, Datadog, MongoDB Atlas가 모두 PrivateLink로 고객 VPC에 연결한다.
+<!-- /more -->
 
 ## DNS와 hostname: VPC 내부의 이름 해석
 
@@ -139,6 +180,14 @@ VPC는 두 가지 DNS 옵션이 있다.
 - `enableDnsHostnames` (기본 true for default VPC): EC2에 `ec2-1-2-3-4.ap-northeast-2.compute.amazonaws.com` 같은 public DNS 부여
 
 > ⚠️ **함정**: Custom VPC를 만들 때 `enableDnsHostnames`가 기본 false다. 이걸 안 켜면 Private Hosted Zone(Route 53)이 작동하지 않거나, Interface Endpoint의 자동 DNS hijack이 작동하지 않는다. Pro 시나리오에서 "Endpoint를 만들었는데 EC2가 여전히 public DNS로 응답받는다"는 문제에서는 이 토글이 원인일 수 있다.
+
+```check
+q: Endpoint를 만들었는데 EC2가 여전히 public DNS 주소로 응답받는다. 먼저 볼 것은?
+- NACL ephemeral 포트
+- NAT Gateway 개수
++ VPC의 enableDnsHostnames·enableDnsSupport
+why: DNS 옵션이 꺼져 있으면 Interface Endpoint의 자동 DNS 전환이 동작하지 않습니다.
+```
 
 ## Flow Logs: 보이지 않는 패킷을 보이게
 
@@ -158,19 +207,19 @@ Flow Logs는 **샘플링이 아니라 모든 트래픽**을 기록한다. 단 �
 
 SG의 inbound·outbound 규칙에서 source/destination을 **CIDR이 아니라 다른 SG ID**로 지정할 수 있다.
 
-![인터넷에서 SG-Web, SG-App, SG-DB로 이어지며 각 계층이 앞 계층의 SG ID를 출발지로 참조하는 구조](/diagrams/sap-c02-w1-sg-reference-chain.svg)
-
 이 패턴이 **3-tier 아키텍처의 표준**이다. EC2가 늘어나도 SG-Web에 속한 모든 ENI가 자동으로 8080 접근 허용되므로 IP 관리가 필요 없다.
 
 (가상 사례) 한 회사가 ALB → EC2 → RDS 구조를 CIDR 기반 SG로 운영하다가, Auto Scaling으로 EC2 IP가 바뀔 때마다 SG를 업데이트해야 했다. SG ID 참조로 바꾸자 운영 부담이 사라졌다. 단 SG ID 참조가 되는 범위는 같은 VPC, 같은 리전의 피어링된 VPC, 그리고 같은 Transit Gateway에 연결된 VPC다. TGW 경유 참조는 TGW와 VPC 연결(attachment) 양쪽에서 기능을 켜야 하고, 인바운드 규칙에서만 되며, TGW 피어링을 건너서는 안 된다.
+
+```demo
+w1d3-7-sap-c02
+```
 
 ## 정리
 
 VPC는 "박스 안에 박스"가 아니라 **8개 결정점의 협력**이다. 패킷 한 통이 흐르려면 SG·NACL·Route Table·IGW/NAT/Endpoint·DNS가 모두 동의해야 한다. CIDR을 처음 그을 때 IPAM으로 전사 관리, NAT GW는 AZ별로, S3·DynamoDB는 Gateway Endpoint로, 그 외 100+ 서비스는 Interface Endpoint로, SG는 ID 참조로 — 이 다섯 가지 원칙이 Pro 시험의 VPC 시나리오 80%를 커버한다.
 
 다음 글에서는 이 네트워크 위에서 실제로 컴퓨팅을 하는 EC2·EBS·ELB·Auto Scaling을 Pro 깊이로 본다. 특히 Auto Scaling의 스케일링 정책 4종을 함께 다룬다.
-
----
 
 ## 📝 연습 문제
 

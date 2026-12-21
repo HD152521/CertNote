@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 서비스 메시의 해부 — App Mesh, Service Connect, Cloud Map이 갈리는 지점
 
 마이크로서비스를 10개 띄우는 순간, 새로운 종류의 문제가 시작된다. service-a가 service-b의 IP를 어떻게 알 것인가, service-b가 갑자기 5xx를 뱉으면 service-a는 얼마나 빨리 재시도해야 하는가, 통신을 모두 mTLS로 암호화하려면 인증서는 누가 발급·회전하는가, 새 버전을 10%만 트래픽 받게 하려면 어디서 라우팅을 갈라야 하는가. 이 모든 문제를 애플리케이션 코드 안에서 풀면 코드가 비즈니스 로직보다 인프라 코드로 더 두꺼워진다. 서비스 메시는 이 문제를 코드 밖 사이드카 프록시로 옮긴 답이다. SAP 시험은 AWS의 세 가지 옵션 — Cloud Map·ECS Service Connect·App Mesh — 의 차이를 시나리오로 묻는다.
@@ -22,9 +23,11 @@
    언어 무관, 사이드카가 모든 정책 처리
 ```
 
+<!-- more -->
 사이드카 패턴은 **분리(separation of concerns)** 원칙의 인프라 적용이다. 비즈니스 로직(애플리케이션)과 횡단 관심사(인증·재시도·관찰)를 분리하면, 횡단 관심사를 한 번 잘 만들어 모든 서비스에 적용할 수 있다. 같은 발상이 Spring의 AOP, K8s의 Init Container, 자바스크립트의 미들웨어에도 있다. 학술적으로는 Gregor Hohpe의 *Enterprise Integration Patterns* (2003)에서 "Channel Adapter" 패턴으로 정리됐다.
 
 Envoy가 표준이 된 이유는 **xDS API**(Envoy Data Service)가 표준화되어 있기 때문이다. 컨트롤 플레인(Istio·App Mesh·Consul)이 xDS gRPC API로 라우팅 규칙·인증서·서비스 디스커버리 정보를 Envoy에 푸시한다. 컨트롤 플레인을 바꿔도 데이터 플레인(Envoy)은 그대로 쓸 수 있는 구조라, 멀티 컨트롤 플레인 환경에서도 마이그레이션이 가능하다. xDS는 CNCF 표준이 되어가는 중이다.
+<!-- /more -->
 
 ## 세 서비스의 책임 지도
 
@@ -41,8 +44,6 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
                                               브레이커·관찰성 전부
 ```
 
-![단순 레지스트리인 Cloud Map에서 가벼운 Service Connect, 풀 메시 App Mesh로 기능이 커지는 구도](/diagrams/sap-c02-w7-mesh-responsibility-ladder.svg)
-
 | 항목 | Cloud Map | Service Connect | App Mesh |
 |------|-----------|-----------------|----------|
 | 본질 | Service Registry | ECS 통합 메시 (가벼움) | Full Service Mesh |
@@ -57,6 +58,10 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
 
 세 서비스의 관계는 "Cloud Map은 가장 단순한 레지스트리, Service Connect는 그 위에 Envoy를 자동으로 얹은 가벼운 메시, App Mesh는 풀 기능 메시"로 요약할 수 있다.
 
+```demo
+w7d4-2-sap-c02
+```
+
 ## AWS Cloud Map — 모든 디스커버리의 토대
 
 Cloud Map(2018)은 **서비스 이름 → 리소스 매핑**의 가장 기본 레이어다. 두 종류의 네임스페이스를 가진다.
@@ -69,6 +74,14 @@ ECS Service를 만들 때 `serviceRegistries` 옵션으로 Cloud Map에 자동 �
 Cloud Map의 한계는 **그 위 기능이 전혀 없다**는 점이다. 단순 이름 → IP만 알려주고, 로드밸런싱은 클라이언트의 DNS 캐시·랜덤 선택에 맡긴다. 재시도·서킷 브레이커·mTLS 같은 메시 기능은 없다.
 
 > ⚠️ **함정**: Cloud Map의 Private DNS Namespace를 만들면 내부적으로 Route 53 Private Hosted Zone이 생성된다. 이걸 VPC에 직접 연결해야 조회가 가능한데, VPC를 자주 깜빡한다. 또 TTL이 기본 10초라 IP 변경이 빠르게 전파되지만, 클라이언트가 DNS 캐싱을 길게 잡아두면 stale IP로 호출하는 함정이 있다. SDK 레벨에서 DNS TTL을 짧게 설정하는 게 표준.
+
+```check
+q: Cloud Map의 Private DNS Namespace를 만들면 내부적으로 생기는 것은?
+- NLB
++ Route 53 Private Hosted Zone
+- API Gateway
+why: Route 53 Private Hosted Zone과 통합되어 생성됩니다.
+```
 
 ## ECS Service Connect — ECS가 표준화한 가벼운 메시
 
@@ -91,13 +104,17 @@ aws ecs update-service \
 
 이 설정 후 같은 namespace의 다른 ECS Service에서 `http://myapp/...`로 호출하면, Envoy 사이드카가 자동으로 service-a → service-b로 로드밸런싱한다. ALB 없이도 마이크로서비스 통신이 끝난다.
 
-![Service A의 Envoy 사이드카가 Cloud Map으로 Service B 태스크를 찾아 1홉으로 분산하는 구조와 ALB 2홉 비교](/diagrams/sap-c02-w7-ecs-service-connect.svg)
-
 Service Connect의 장점은 **운영 부담이 작다**는 점이다. App Mesh처럼 Virtual Service·Virtual Router·Virtual Node를 매니페스트로 작성할 필요 없이, ECS Service 옵션 한 블록으로 끝난다. CloudWatch에 자동으로 흘러가는 메트릭(트래픽량·에러율·지연시간)도 기본 대시보드로 제공된다.
 
+```demo
+w7d4-4-sap-c02
+```
+
+<!-- more -->
 단점은 풀 메시 기능이 없다는 점이다. **라우트 가중치 직접 선언·App Mesh식 서킷 브레이커 정책·mTLS는 없다.** 다만 ECS 내장 canary·linear·blue/green 배포, outlier detection, TLS 암호화(2024년 1월~)는 지원한다. 풀 메시 기능이 필요하면 예전에는 App Mesh였고, 지원이 종료된 지금은 EKS + Istio를 쓰는 게 패턴이다.
 
 클라이언트 사이드 로드밸런싱은 서버 사이드(ALB)와 비교하면 **추가 hop이 없다**는 장점이 있다. ALB를 거치면 client → ALB → server로 2 hop이고, 클라이언트 사이드는 client → server 1 hop이다. 마이크로서비스 호출 체인이 깊을수록(5~10 서비스) 누적 지연 시간 차이가 커진다. 같은 발상이 gRPC의 Round Robin·xDS resolver에도 있다. 단점은 클라이언트가 서버 목록을 직접 알아야 한다는 점인데, 이걸 Cloud Map이 자동 갱신해서 해결한다.
+<!-- /more -->
 
 ## AWS App Mesh — 풀 기능 메시와 그 EOL
 
@@ -126,6 +143,15 @@ App Mesh(2019)는 Envoy를 데이터 플레인으로 쓰는 풀 서비스 메시
 - **mTLS**: ACM Private CA에서 단명 인증서 발급·자동 회전, Envoy가 모든 통신에 적용
 - **X-Ray 통합**: 사이드카가 trace 자동 emit
 
+```check
+q: App Mesh의 현재 상태는?
+- 신규 기능이 계속 추가된다
++ 지원이 종료되어 Service Connect 등으로 옮긴다
+- ECS 전용으로 바뀌었다
+why: 소스 본문이 지원 종료를 명시합니다.
+```
+
+<!-- more -->
 ```yaml
 # Virtual Router 가중치 라우팅 (간략)
 {
@@ -148,6 +174,7 @@ App Mesh(2019)는 Envoy를 데이터 플레인으로 쓰는 풀 서비스 메시
 App Mesh EOL의 배경은 두 가지다. 첫째, AWS 내부에서도 ECS Service Connect가 ECS 사용자 70% 이상의 needs를 커버한다는 데이터가 모였다. 둘째, EKS 사용자는 사실상 Istio/Linkerd를 표준으로 채택하고 있었다. App Mesh가 ECS와 EKS의 중간에서 모호한 위치를 가졌고, 신규 기능 투자도 정체됐다. 같은 패턴이 2023년 발표된 AWS X-Ray와 OpenTelemetry의 통합 흐름에서도 보인다. AWS는 자체 표준을 고집하기보다 CNCF 표준에 합류하는 방향으로 선회 중이다.
 
 Istio는 컨트롤 플레인(istiod)이 K8s에 깊이 통합되어 ECS와는 잘 안 맞는다. EKS 사용자라면 Istio Add-on(2024년 EKS Marketplace)으로 가볍게 도입 가능하다. Linkerd는 Istio보다 가볍지만 기능이 일부 적다. 멀티 클라우드 표준화가 우선이면 Istio, 단순함이 우선이면 Linkerd가 일반적 권장이다.
+<!-- /more -->
 
 ## mTLS와 ACM Private CA — Zero Trust의 핵심
 
@@ -172,9 +199,15 @@ App Mesh는 ACM Private CA와 통합해 mTLS를 거의 자동으로 구현한다
 2. **서비스 ID 검증**: 인증서의 SAN(Subject Alternative Name)에 서비스 식별자를 넣어, "결제 서비스만 주문 서비스를 호출 가능" 같은 정책 구현.
 3. **애플리케이션 코드 무수정**: TLS 처리는 Envoy 사이드카가 전담. 애플리케이션은 평문 HTTP로 호출하고 사이드카가 암호화.
 
+```demo
+w7d4-6-sap-c02
+```
+
+<!-- more -->
 mTLS의 신뢰 모델은 **PKI(Public Key Infrastructure)**의 X.509 인증서 체인 검증이다. CA가 최상위에서 신뢰의 뿌리(root of trust)가 되고, 그 아래 발급된 인증서들은 CA의 서명으로 진위성이 보장된다. 회사 내부에서만 쓰는 사설 CA는 ACM Private CA(AWS), HashiCorp Vault, GoogleCA(GCP) 등이 제공한다. 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트(CNCF)에서도 같은 방향이고, 만료 회전이 자동이라 키 회전 운영 부담이 0에 가깝다.
 
 > 🎯 **시나리오**: "한 금융사가 마이크로서비스 50개 사이의 모든 통신을 mTLS로 암호화하려 한다. 인증서 수동 회전은 운영 부담이 크다. 어떤 조합이 적합한가?" — 이 노트의 답은 **App Mesh + ACM Private CA**다. 풀 메시 기능을 한 번에 보여 주는 조합이라 개념 학습용으로 남겨 두었다. 다만 App Mesh는 2026-09-30에 지원이 종료됐고 SAP-C03 서비스 목록에도 없으므로, 실제 시험에서 App Mesh가 정답으로 나온다고 기대하지는 말자. 지금 새로 만든다면 EKS에서는 Istio + cert-manager + ACM Private CA, ECS에서는 Service Connect(TLS 지원)가 흔한 선택이다.
+<!-- /more -->
 
 ## 카나리 배포 — 가중치 라우팅과 CodeDeploy Blue/Green
 
@@ -190,6 +223,11 @@ App Mesh는 가장 세밀한 제어가 가능하다. 헤더 기반 라우팅까�
 
 ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지는 않지만, ECS 내장 배포 전략(배포 컨트롤러 `ECS`)의 blue/green·linear·canary에서 트래픽 전환 수단으로 쓸 수 있다. 반대로 CodeDeploy 기반 blue/green 배포를 쓰는 서비스는 Service Connect를 지원하지 않는다. 옛 자료와 시험 문항은 "Service Connect는 카나리 미지원"을 전제할 수 있다. 아래는 Service Connect 없이 ALB를 쓰는 CodeDeploy Blue/Green 흐름이다.
 
+```demo
+w7d4-7-sap-c02
+```
+
+<!-- more -->
 ```
 [CodeDeploy Blue/Green + ALB]
    │
@@ -202,6 +240,7 @@ ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지
 ```
 
 2022년 Airbnb는 결제 서비스 카나리 배포에 Istio 가중치 라우팅 + Prometheus 메트릭 기반 자동 롤백을 결합한 시스템을 사내 표준으로 만들었다. 새 버전의 5xx 비율이 baseline 대비 2배 초과하면 가중치를 즉시 0으로 되돌리는 정책. 이 패턴이 **Progressive Delivery**로 불리며, Flagger·Argo Rollouts 같은 K8s 도구가 표준화하는 중이다.
+<!-- /more -->
 
 ## ALB·NLB·API Gateway와 메시의 책임 분담
 
@@ -237,6 +276,10 @@ ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지
 
 > ⚠️ **함정**: "마이크로서비스 통신에 ALB Target Group을 쓰겠다"는 보기는 small scale에서 가능하지만 풀 mTLS·카나리·서킷 브레이커가 필요하면 부족하다. ALB는 N-S 우수, 메시는 E-W 우수로 책임 분담을 기억하면 정답이 보인다.
 
+```demo
+w7d4-8-sap-c02
+```
+
 ## 다른 클라우드의 서비스 메시와 비교
 
 | 차원 | AWS | GCP | Azure |
@@ -256,8 +299,6 @@ Service Mesh Interface(SMI)는 K8s SIG가 만들려 한 메시 표준 API였는�
 
 내일은 Week 7 전체를 종합한 시나리오 12문항을 본다. ECS·EKS·Fargate·Karpenter·IRSA·Service Connect까지 한 주 동안 쌓은 지식이 SAP 시험 시나리오에서 어떻게 분기되는지를 연습한다. 멀티 계정·하이브리드·비용 최적화 같은 SAP 특화 관점이 컨테이너 영역에 어떻게 결합하는지를 보는 시간이다.
 
----
-
 ## VPC Lattice — 계정·VPC 경계를 넘는 서비스 간 통신을 서비스 네트워크로 묶기 (SAP-C03 신규)
 
 **정의**: Amazon VPC Lattice는 애플리케이션의 서비스와 리소스를 연결·보호·모니터링하는 완전관리형 애플리케이션 네트워킹 서비스다. 단일 VPC는 물론 여러 계정의 여러 VPC에 걸쳐 쓸 수 있다. 공식 비교표에서 Task 1.1의 "서비스 메시 아키텍처 설계(예: VPC Lattice, ECS Service Connect)"로 새로 들어왔다.
@@ -274,6 +315,11 @@ Service Mesh Interface(SMI)는 K8s SIG가 만들려 한 메시 표준 API였는�
 
 **시험 시나리오**: 여러 팀이 서로 다른 계정·VPC에서 마이크로서비스(EC2·ECS·EKS·Lambda 혼합)를 운영하는데, VPC마다 CIDR이 겹치고 서비스 간 호출을 IAM 기반으로 인가하고 싶다. 피어링 풀메시나 Transit Gateway 라우팅을 짜지 않고 해결하는 답이 VPC Lattice다. 공식 문서는 VPC Lattice가 겹치는 CIDR을 지원한다고 명시한다.
 
+```demo
+w7d4-11-sap-c02
+```
+
+<!-- more -->
 **선택 기준**
 - 서비스 간(L7) 호출의 디스커버리·인가·관측을 한곳에서 하고 싶다 → 서비스 네트워크 + 인증 정책
 - 인증 정책은 서비스 네트워크(넓은 범위, 네트워크 관리자)와 서비스(좁은 범위, 서비스 소유자) 두 층에 따로 붙인다. 보안 그룹은 VPC와 서비스 네트워크의 연결(association)에 붙인다
@@ -285,6 +331,7 @@ Service Mesh Interface(SMI)는 K8s SIG가 만들려 한 메시 표준 API였는�
 - 인증 정책은 리소스 구성(resource configuration)에는 지원되지 않는다. 서비스 네트워크의 인증 정책도 리소스 구성에는 적용되지 않는다. RDS 같은 리소스를 공유할 때 IAM 인증 정책으로 막으려 하면 틀린 답이다
 - VPC Lattice의 대상 그룹은 Elastic Load Balancing의 대상 그룹과 비슷하지만 서로 바꿔 쓸 수 없다
 - 서비스 간 통신 전체를 대체하는 만능이 아니다. 네트워크 간 L3/L4 전체 연결이 목적이면 Transit Gateway·피어링 같은 네트워크 연결 서비스를 고른다
+<!-- /more -->
 
 ## 📝 연습 문제
 

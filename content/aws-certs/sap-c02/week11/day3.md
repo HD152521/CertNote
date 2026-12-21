@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - 통합 관제: Security Hub·Detective·Audit Manager의 역할 분담
 
 탐지 서비스(Macie·GuardDuty·Inspector)를 다 켜고 나면 새로운 문제가 생긴다. "Finding이 하루에 수천 건씩 쏟아지는데, 이걸 누가 어떻게 보나?" 그리고 한 단계 더 — "보안 사고가 났을 때 무슨 일이 있었는지 어떻게 추적하나?", "감사관이 PCI DSS 증거를 요구하면 어떻게 모으나?" 이 세 가지 운영 질문에 답하는 게 **Security Hub(통합·자세 평가)**, **Detective(사건 조사)**, **Audit Manager(감사 증거)**다.
@@ -17,7 +18,13 @@ Security Hub의 역할은 두 가지다. 첫째 **CSPM(Cloud Security Posture Ma
 
 CSPM은 보안 업계에서 정의된 제품 카테고리다. 핵심 임무는 **configuration drift(설정 일탈) 탐지 + 표준 위반 식별** — 클라우드 리소스가 시간이 지나며 안전한 기준선에서 벗어나는 것을 자동으로 잡는다. Security Hub는 AWS 네이티브 CSPM이고, 같은 카테고리의 서드파티로 Wiz, Prisma Cloud, Lacework, Orca가 있다. 멀티클라우드 환경(AWS+Azure+GCP)은 보통 서드파티 CSPM을 함께 쓴다 — 한 콘솔에서 여러 클라우드의 자세를 통합 평가하기 위해서다. 시험에서 "AWS 단일 클라우드 + CIS/PCI 자동 점검 + 통합 대시보드"는 Security Hub가 정답이다.
 
+```demo
+w11d3-1-sap-c02
+```
+
+<!-- more -->
 Security Hub의 표준 점검 대부분은 내부적으로 **AWS Config Rule**을 실행한다. 예를 들어 "S3 버킷 퍼블릭 액세스 차단 여부" 점검은 Config의 `s3-bucket-public-read-prohibited` 룰로 평가된다. 그래서 Security Hub의 보안 표준을 켜면 연관된 Config Rule들이 자동 배포되고, **Config가 비활성이면 Security Hub의 많은 점검이 작동하지 않는다**. 이 의존성이 시험에 종종 나온다 — "Security Hub 점검이 'No data'로 나온다"의 원인은 보통 Config 미활성화다. Config가 리소스 변경을 기록·평가하는 엔진이고, Security Hub는 그 결과를 보안 관점으로 집계·표준화하는 상위 레이어다.
+<!-- /more -->
 
 ## Detective — 그래프로 사건의 인과를 추적한다
 
@@ -32,7 +39,21 @@ Detective는 VPC Flow Logs·CloudTrail·GuardDuty Finding·EKS 감사 로그를 
 
 Detective의 그래프 분석은 **그래프 이론(graph theory)**을 보안 조사에 적용한 것이다. 보안 사건은 본질적으로 "엔티티 간 관계의 비정상 패턴"이다 — 평소 연결이 없던 노드(외부 IP)와 갑자기 강하게 연결된 노드(내부 인스턴스), 짧은 시간에 폭증한 엣지(대량 API 호출). 그래프로 모델링하면 이런 이상 연결이 시각적으로 드러난다. 이는 사기 탐지(fraud detection)·소셜 네트워크 분석과 같은 기법 — 개별 이벤트가 아니라 **연결의 구조**를 본다. 단순 로그 나열로는 안 보이는 "공격 경로(attack path)"가 그래프에서는 한눈에 보인다.
 
+```demo
+w11d3-2-sap-c02
+```
+
+```check
+q: Security Hub와 Detective의 차이는?
+- 같은 서비스
++ Hub는 무엇이 잘못됐나(집계·점검), Detective는 왜·어떻게(원인 추적)
+- Detective가 집계
+why: 현재 상태와 과거 인과의 차이입니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: Security Hub와 Detective의 경계. Security Hub는 "무엇이 잘못됐나"(Finding 집계·표준 점검)를 보여주지만 "왜·어떻게 일어났나"의 깊은 조사는 하지 못한다. 그 조사가 Detective다. 시험에서 "특정 IAM 사용자의 활동을 시계열로 시각화해 사건의 근본 원인을 조사"는 Detective, "모든 계정의 보안 표준 준수 현황 대시보드"는 Security Hub다. 둘은 대체재가 아니라 보완(탐지·집계 → 조사) 관계다.
+<!-- /more -->
 
 ## Audit Manager — 컴플라이언스 증거를 자동으로 모은다
 
@@ -45,11 +66,13 @@ Detective의 그래프 분석은 **그래프 이론(graph theory)**을 보안 �
 - **감사 보고서 생성**: 감사관 제출용 보고서를 자동 패키징
 - **커스텀 프레임워크**: 자사 내부 통제 기준도 정의 가능
 
+<!-- more -->
 Audit Manager가 Security Hub와 다른 결정적 지점은 **시점(point-in-time) vs 지속(continuous)**이다. Security Hub는 "지금 이 순간 표준을 지키나"를 실시간으로 본다. Audit Manager는 "감사 기간 동안 지속적으로 지켰음을 증명하는 증거를 시간에 걸쳐 축적"한다. 감사는 "현재 상태"가 아니라 "기간 내 지속 준수"를 요구하기 때문이다 — 감사 전날만 설정을 고쳐선 안 되고, 분기 내내 통제가 작동했다는 타임스탬프 증거가 필요하다. 그래서 Audit Manager는 CloudTrail(누가 언제 무엇을)과 Config(설정이 시간에 따라 어떻게 변했나)를 증거 소스로 삼는다. 시험에서 "감사관 제출용 증거 자동 수집·보고서"는 Audit Manager, "실시간 표준 점검"은 Security Hub다.
 
 (가상 사례) 한 헬스케어 SaaS는 HIPAA 감사를 매년 받았는데, 통제별 증거(접근 로그, 암호화 설정, 백업 정책 등 수백 항목)를 엔지니어들이 수동으로 캡처·정리하느라 매번 3~4주를 소모했다. Audit Manager의 HIPAA 프레임워크를 활성화하니, 각 통제에 매핑된 CloudTrail·Config·Security Hub 증거가 **자동으로 수집·타임스탬프와 함께 축적**됐고, 감사 시점에 보고서를 버튼 한 번으로 생성했다. 준비 기간이 3~4주에서 며칠로 줄었다. 교훈: 감사의 비용은 "통제를 지키는 것"보다 "지켰음을 증명하는 증거 수집"에 있고, Audit Manager는 그 증거 파이프라인을 자동화한다.
 
 (가상 사례) 한 보안 스타트업이 Security Hub만 켜두고 Detective 없이 운영하다 침해를 겪었다. Security Hub는 "GuardDuty가 의심 IAM 활동을 탐지함"이라는 Finding을 보여줬지만, "그래서 그 자격 증명이 정확히 무엇을 했고 어디까지 번졌나"를 알려면 CloudTrail·VPC Flow Log를 며칠간 수동으로 조인해야 했다. 조사가 늦어지는 사이 공격자는 추가 리소스로 횡이동(lateral movement)했다. 이후 Detective를 도입하니 Finding 클릭 한 번으로 자격 증명의 시간축 활동 그래프가 떠 횡이동 경로를 즉시 파악했다. 교훈: Security Hub(탐지·집계)와 Detective(조사)는 대체재가 아니라 순차적 보완이다 — 탐지는 "무엇이"를, 조사는 "어떻게·어디까지"를 답한다.
+<!-- /more -->
 
 ## 데이터 근간 — Config와 CloudTrail Lake
 
@@ -61,6 +84,11 @@ Audit Manager가 Security Hub와 다른 결정적 지점은 **시점(point-in-ti
 
 **CloudTrail Lake**는 CloudTrail 이벤트를 **SQL로 쿼리 가능한 데이터 저장소**로 만든 기능이다. "지난 90일간 특정 IAM 역할이 호출한 모든 `DeleteBucket`을 찾아라" 같은 임의 조사를 SQL로 직접 한다. Detective(그래프 시각화)와 보완 관계 — Lake는 쿼리, Detective는 시각화에 강하다.
 
+```demo
+w11d3-4-sap-c02
+```
+
+<!-- more -->
 Config와 CloudTrail은 "무엇을 기록하나"가 근본적으로 다르다. **Config는 리소스의 상태(state)**를 본다 — "이 S3 버킷이 지금 퍼블릭인가, 어제와 비교해 설정이 어떻게 바뀌었나"(설정 스냅샷의 시계열). **CloudTrail은 행위(action)**를 본다 — "누가 언제 어떤 API를 호출했나"(이벤트의 흐름). 보안 조사에는 둘 다 필요하다 — Config로 "지금 잘못된 설정"을 찾고, CloudTrail로 "누가 그 설정을 언제 바꿨나"를 추적한다. 예: S3가 갑자기 퍼블릭이 됐다면, Config가 "퍼블릭 상태 변화"를 플래그하고 CloudTrail이 "누가 `PutBucketAcl`을 호출했나"를 알려준다. 이 상태(Config) + 행위(CloudTrail)의 조합이 모든 상위 보안 서비스의 데이터 토대다.
 
 > ⚠️ **함정**: CloudTrail Lake vs Athena over S3 logs vs CloudWatch Logs Insights를 혼동하기 쉽다. 셋 다 로그를 쿼리하지만 — **CloudTrail Lake**는 CloudTrail 이벤트 전용 관리형 SQL 저장소(설정 0, 즉시 쿼리)다. **Athena**는 S3에 쌓인 CloudTrail 로그를 쿼리할 수 있지만 테이블·파티션을 직접 구성하는 ETL 부담이 있다. **CloudWatch Logs Insights**는 CloudWatch Logs(애플리케이션·시스템 로그)용이지 CloudTrail 이벤트 저장소가 아니다. 시험에서 "CloudTrail 이벤트를 임의 SQL로 조사"는 가장 직접적인 CloudTrail Lake가 정답이다.
@@ -72,6 +100,7 @@ Config와 CloudTrail은 "무엇을 기록하나"가 근본적으로 다르다. *
 | **CloudTrail Lake** | CloudTrail 이벤트 SQL 쿼리 | 분석 가능 저장소 |
 
 > 🎯 **시나리오**: "여러 계정의 보안을 운영한다. (1) 모든 계정의 CIS·PCI 표준 준수 현황을 단일 대시보드로 보고, (2) GuardDuty가 의심 Finding을 내면 관련 리소스의 행동을 시계열로 깊이 조사하며, (3) 연 1회 HIPAA 감사용 증거를 자동 수집해야 한다. 어떻게 구성하나?" → (1) **Security Hub**(표준 점검·Finding 통합, Org 위임 관리자), (2) **Detective**(GuardDuty 연동 그래프 조사), (3) **Audit Manager**(HIPAA 프레임워크 증거 자동 수집). 세 서비스가 각각 "현재 자세 · 과거 사건 · 준수 증명"을 담당하고, 그 아래 Config·CloudTrail이 데이터를 공급한다. 함정: 셋을 하나로 묶으려 하면 안 된다 — 역할이 다르므로 조합한다.
+<!-- /more -->
 
 ## 통합 SOC 아키텍처
 
@@ -93,21 +122,15 @@ Config와 CloudTrail은 "무엇을 기록하나"가 근본적으로 다르다. *
    기반 데이터: Config(설정 변경) + CloudTrail/Lake(API 로그)
 ```
 
-![GuardDuty·Inspector·Macie·IAM Access Analyzer 결과가 Security Hub로 모이고, Detective·EventBridge·Audit Manager가 조사·대응·증거 수집을 맡으며 Config와 CloudTrail이 기반 데이터를 제공](/diagrams/sap-c02-w11-soc-architecture.svg)
-
 ## 정리
 
 통합 관제는 "현재 · 과거 · 증명"의 세 시제다 — **Security Hub**는 **현재** 보안 자세를 표준(CIS·PCI·NIST)으로 점검하고 모든 Finding을 ASFF로 통합하며, **Detective**는 **과거** 사건을 그래프로 추적해 근본 원인을 조사하고, **Audit Manager**는 컴플라이언스 준수를 **증명**할 증거를 자동 수집한다. 이 모두의 데이터 근간은 Config(설정 평가)와 CloudTrail(API 로그)이며, Security Hub의 표준 점검 다수가 Config Rule로 구현된다.
 
 SAP 시험 매핑: (1) "멀티 계정 CIS·PCI 자동 점검 + 통합 대시보드" → **Security Hub**, (2) "IAM 사용자 활동 시계열 시각화·사건 근본 원인 조사" → **Detective**, (3) "HIPAA·PCI 감사 증거 자동 수집·보고서" → **Audit Manager**, (4) "리소스 비준수 자동 평가" → **Config Rule**, (5) "CloudTrail 이벤트 SQL 쿼리" → **CloudTrail Lake**, (6) "Security Hub 점검이 No data" → Config 미활성화, (7) "Finding을 외부 SIEM으로" → EventBridge → Kinesis/Lambda. 다음 day는 엣지 보안(WAF·Shield·Firewall Manager)을 본다.
 
----
-
 ## Amazon Security Lake — 보안 로그를 OCSF로 정규화해 내 계정의 S3에 모으기 (SAP-C03 신규)
 
 **정의**: Amazon Security Lake는 AWS 환경, SaaS 공급자, 온프레미스, 클라우드, 서드파티 소스의 보안 데이터를 내 계정에 있는 목적형 데이터 레이크로 자동 중앙화하는 완전관리형 서비스다. 데이터는 Amazon S3 버킷에 저장되고 소유권은 고객에게 있다. 유입 데이터는 Apache Parquet 형식과 **OCSF**(Open Cybersecurity Schema Framework)라는 표준 오픈 소스 스키마로 변환된다. 공식 비교표에서 새로 들어온 서비스다.
-
-![보안 로그 소스가 OCSF·Parquet로 변환되어 리전별 S3와 롤업 리전에 쌓이고 데이터·쿼리 접근 구독자가 사용하는 구조](/diagrams/sap-c02-w11-security-lake-ocsf.svg)
 
 **지원 소스(AWS 네이티브)**: CloudTrail 관리 이벤트·데이터 이벤트(S3, Lambda), EKS 감사 로그, Route 53 Resolver 쿼리 로그, Security Hub 조사 결과, VPC 흐름 로그, WAFv2 로그. 이 밖에 커스텀 소스를 추가할 수 있다.
 
@@ -120,6 +143,11 @@ SAP 시험 매핑: (1) "멀티 계정 CIS·PCI 자동 점검 + 통합 대시보�
 
 **멀티 계정·멀티 리전**: 여러 계정과 Region에 걸쳐 중앙에서 활성화할 수 있다. Region마다 데이터는 별도의 S3 버킷에 저장되며, **롤업 Region**을 지정하면 여러 Region(기여 Region)의 데이터를 한 Region으로 통합해 데이터 거주 요건을 맞추는 데 도움이 된다. 보존 기간과 스토리지 클래스 전환(티어링)도 설정한다.
 
+```demo
+w11d3-7-sap-c02
+```
+
+<!-- more -->
 **시험 시나리오**: 수십 개 계정의 CloudTrail·VPC 흐름 로그·Route 53 쿼리 로그를 제각각의 형식 그대로 쌓아 두어 SIEM 연동과 분석이 어렵다. 정규화된 단일 스키마로 모으고, 외부 SIEM에는 새 데이터를 알림으로, 분석가에게는 Athena 쿼리로 제공하려면 Security Lake다.
 
 **선택 기준**
@@ -132,6 +160,7 @@ SAP 시험 매핑: (1) "멀티 계정 CIS·PCI 자동 점검 + 통합 대시보�
 - 구독자가 볼 수 있는 데이터는 구독자를 만든 Region 기준이다. 여러 Region 데이터를 보려면 롤업 Region 구성이 필요하다
 - Security Lake는 탐지 서비스가 아니다. GuardDuty·Security Hub가 만든 조사 결과를 소스로 받아 보관·분석하는 저장·정규화 계층이다
 - Security Lake는 Amazon S3 Select를 지원하지 않는다
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 5 복습: 글로벌 아키텍처 통합 시나리오
 
 Week 5의 5일을 돌아보면 하나의 축이 관통한다. **글로벌 사용자를 어떻게 올바른 리전·엔드포인트로 보내고, 장애 시 어떻게 자동 또는 수동으로 전환하며, 그 모든 것을 비용 안에서 설계하는가.** DR 전략(Day 21), Route 53 라우팅 7종(Day 22), CloudFront 심화(Day 23), Global Accelerator(Day 24), Route 53 Health Check·DNSSEC·Resolver(Day 28). 이 다섯 레이어는 독립적으로 배웠지만 시험장에서는 하나의 시나리오 안에 섞여서 나온다.
@@ -23,6 +24,19 @@ Aurora Global Database는 Pilot Light과 Warm Standby 사이에 위치하는 DR 
 
 **RPO**: Aurora Global은 **비동기 복제**, Replication Lag은 일반적으로 **1초 미만**이다. 따라서 RPO ~ 1초. 다만 대규모 쓰기 폭풍(예: 배치 인서트 수백만 건)이 발생하면 Lag이 수초~수십초로 늘어날 수 있다.
 
+```demo
+w5d5-1-sap-c02
+```
+
+```check
+q: R53 ARC SafetyRule이 직접 평가하는 것은?
+- CloudWatch 지표
++ Routing Control의 ON/OFF 상태
+- Aurora Replica Lag
+why: SafetyRule은 CloudWatch 지표를 직접 조건으로 걸 수 없고 Routing Control 상태만 봅니다.
+```
+
+<!-- more -->
 **RTO**: Switchover(계획된 전환)와 Failover(비계획 전환)의 차이가 있다. 둘 다 2023년부터는 같은 `failover-global-cluster` API로 수행하고, **데이터 손실 허용 여부(`--allow-data-loss`)로 어느 쪽인지가 갈린다.**
 - **Switchover** (계획된 전환, `--allow-data-loss` 없음): Secondary를 승격 전 Primary와 완전 동기화를 시도. 데이터 손실 없음. RTO는 보통 수십 초~1분대.
 - **Failover** (비계획 전환, `--allow-data-loss` 지정): Primary 리전 장애로 동기화를 기다릴 수 없을 때, Replication Lag만큼의 데이터 손실을 감수하고 즉시 승격. RTO 보통 몇 분(DB 승격) + 앱 재연결 시간.
@@ -63,6 +77,7 @@ GATING RULE: "replication-healthy" Routing Control이 ON이어야만
 SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
 - Assertion Rule: 하나의 Routing Control 집합이 항상 특정 수량 조건(예: 최소 1개 ON)을 만족하도록 보장
 - Gating Rule: 게이트 역할의 Routing Control이 ON일 때만 대상 Routing Control들을 켤 수 있게 허용(선제 조건)
+<!-- /more -->
 
 ## CloudFront + Global Accelerator 선택 공식
 
@@ -89,18 +104,22 @@ SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
    → Route 53 LBR이 가장 저렴
 ```
 
-![UDP·고정 IP·DNS 캐시 우회는 Global Accelerator, 캐싱·WAF·서명 URL은 CloudFront, 단순 HTTP는 Route 53로 가르는 선택 그림](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
-
 **비용 비교 (월 100GB 트래픽 기준)**:
 - Route 53 LBR: 100만 쿼리당 $0.60 (일반 쿼리는 $0.40, AWS 리소스를 가리키는 Alias 쿼리는 무료)
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (캐시 없으면 Origin 요금 추가)
 - AGA: 고정 $18/월 + $0.015~0.035/GB × 100GB = $20~$21.50
 
+```demo
+w5d5-2-sap-c02
+```
+
+<!-- more -->
 소량 트래픽에서 AGA 고정비 $18이 부담될 수 있지만, 고정 IP와 패킷 레벨 전환이 필요하면 선택의 여지가 없다.
 
 > ⚠️ **참고**: CloudFront도 Anycast 고정 IP 목록(Anycast static IPs)을 요청해 배포에 연결할 수 있다. HTTP(S) 콘텐츠에서 허용 목록용 고정 IP만 필요하다면 이것도 선택지다. UDP·임의 TCP는 여전히 AGA의 영역이다.
 
 > 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. **AGA의 엔드포인트는 ALB·NLB·EC2·EIP뿐이라 CloudFront 배포를 AGA 뒤에 둘 수 없다**(AGA → CloudFront로 트래픽을 포워딩하는 구성은 불가능하다). 고정 IP(AGA)와 HTTP 캐싱(CloudFront)이 둘 다 필요하면, 같은 ALB를 **두 개의 병렬 입구**로 쓴다 — 기업 고객처럼 고정 IP 화이트리스트가 필요한 트래픽은 AGA를 거쳐 그 ALB로, 일반 공개 웹 트래픽은 CloudFront(오리진이 같은 ALB)를 거쳐 캐싱·WAF·Lambda@Edge를 받는다. 즉 AGA와 CloudFront는 같은 오리진을 공유하는 두 갈래 경로이지, 한쪽이 다른 쪽의 앞단이 되는 구조가 아니다.
+<!-- /more -->
 
 ## Route 53 Health Check 종합 정리
 
@@ -113,6 +132,10 @@ SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
 Failover 라우팅에서 Primary Health Check가 Unhealthy가 되면 모든 쿼리가 Secondary로 전환된다. 이때 "Secondary도 Healthy인가"를 보장해야 한다. Secondary에도 Health Check를 붙이고, Secondary가 Unhealthy면 Route 53은 Primary가 Unhealthy여도 Secondary로 전환하지 않고 Primary를 반환한다(덜 나쁜 선택).
 
 > ⚠️ **함정 교훈**: Route 53이 DNS 캐시 문제로 느리게 전환된다고 느끼면, Health Check 감지 시간(기본 30초 간격, 3번 연속 실패 = 90초)과 DNS TTL을 합산해야 한다. 기본 설정에서 장애 감지 + TTL만 합산해도 90초 + 300초 = 390초(6.5분)가 될 수 있다. 빠른 전환이 필요하면 Health Check 간격을 10초(Fast)로 줄이고 TTL도 60초 이하로 낮춘다.
+
+```demo
+w5d5-3-sap-c02
+```
 
 ## Savings Plans 비용 계산 통합 복습
 
@@ -198,8 +221,6 @@ RTO ~0, 동시 서빙?
   Health Check 기반 리전 전환 → Route 53 / AGA
   수동 안전 전환 → R53 ARC Routing Control
 ```
-
----
 
 ## 📝 시나리오 12문항
 

@@ -1,10 +1,11 @@
+<!-- layout: steps -->
 # Day 5 - Week 8 종합 — 서버리스·이벤트 아키텍처 시나리오 12선
 
 Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하는지를 깊이 봤다. Lambda(콜드 스타트·동시성·VPC ENI), Step Functions(상태 머신·Saga·Distributed Map), EventBridge(Bus·Pipes·Scheduler), AppSync(GraphQL + Subscription), SQS/SNS/Kinesis/MSK(메시징·스트리밍) — 여섯 도메인은 각자 독립적으로 보이지만, 실제 production에서는 거의 항상 두세 개가 함께 쓰인다. SAP-C03 시험이 노리는 것도 정확히 이 부분이다. "Lambda만 알아도 안 되고", "Step Functions만 알아도 안 되고", 시나리오의 키워드를 보고 어느 도구의 조합이 가장 적합한지 판단하는 능력이 필요하다.
 
 오늘은 week 8 전체를 종합 시나리오 12문항으로 정리한다. 각 문항은 단일 도구가 아니라 복합 패턴을 묻고, 해설에서 왜 그 답이 맞고 왜 다른 보기가 틀린지를 SAP 시험의 결정 기준으로 풀어낸다. 시험 직전에 이 시나리오들을 다시 읽으면 도메인 전체의 결정 트리가 머릿속에 다시 그려진다.
 
-## Week 8 핵심 정리
+## Week 8 요약
 
 ### Lambda (Day 1)
 - **Firecracker micro VM** 위 실행, **Slot 풀**에서 워밍업, 콜드 스타트는 다운로드/런타임/Init/JIT 4단계
@@ -23,6 +24,11 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 - **Retry + Catch**: 지수 백오프 + JitterStrategy(2023)
 - Workflow Studio로 시각 작성 + IAM 자동 생성
 
+```demo
+w8d5-1-sap-c02
+```
+
+<!-- more -->
 ### EventBridge (Day 3)
 - **Bus 3종**: Default(AWS) / Custom(도메인) / Partner(SaaS)
 - **Rule = Pattern + 최대 5 Targets**, JSON 깊은 필드 매칭 + **API Destination** 외부 HTTPS
@@ -39,6 +45,7 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 - **Kinesis Data Streams**: 재처리·다중 consumer, **Shard + Partition Key**, **EFO**
 - **Firehose**(0~900초 buffer + Lambda 변환), **MSK**(Kafka 이식성)
 - **Lambda ESM**: BatchSize, **ReportBatchItemFailures** partial batch
+<!-- /more -->
 
 ## 결정 트리 — 시나리오 키워드 → 도구 매핑
 
@@ -72,8 +79,6 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 "배치 처리 부분 실패만 재시도"        → Lambda ESM ReportBatchItemFailures
 ```
 
-![Week 8 서버리스·이벤트 구성요소 지도: 이벤트 소스가 EventBridge·SNS·SQS·Kinesis 중 하나를 거쳐 Lambda·Step Functions 등 소비자로 전달된다](/diagrams/sap-c02-w8-messaging-roles-map.svg)
-
 ## SAP 시험 함정 정리
 
 1. **Task Role vs Task Execution Role** (ECS/Fargate) — 앱 권한은 Task Role, 인프라(ECR Pull, Logs) 권한은 Execution Role
@@ -84,8 +89,6 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 6. **SNS는 메시지 보존 안 함** — 보존 필요하면 → SQS subscription 또는 EventBridge Archive
 7. **Pipes vs Step Functions** — 1:1 라우팅은 Pipes, 복잡 워크플로우는 Step Functions, 자주 Pipes→SF 조합
 8. **SnapStart의 uniqueness 함정** — init에서 만든 난수·UUID·DB connection state가 모든 복원본에 복사됨
-
----
 
 ## 📝 시나리오 12문항
 

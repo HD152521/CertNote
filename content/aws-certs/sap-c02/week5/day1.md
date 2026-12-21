@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - Multi-Region 아키텍처: 왜 글로벌 분산은 어려운가
 
 분산 시스템을 처음 설계하는 엔지니어에게 가장 낭만적으로 들리는 말이 "멀티 리전"이다. 그런데 실제로 해보면 곧 깨닫는다. **데이터가 여러 곳에 동시에 존재하는 순간, 모든 것이 어려워진다.** 시계가 맞지 않고, 네트워크가 끊기고, 트랜잭션이 분리된다. 1980년대 Leslie Lamport가 "분산 시스템이란 당신이 존재조차 몰랐던 컴퓨터 한 대의 고장이 당신의 컴퓨터를 망가뜨리는 시스템이다"라고 했던 말이 현실이 된다.
@@ -19,6 +20,10 @@ CAP Theorem(Brewer, 2000)은 분산 시스템이 일관성(Consistency), 가용�
 
 > 🔍 **더 깊이**: 실제로는 CAP의 C(강한 일관성)와 A(가용성)의 이분법보다, PACELC(Abadi, 2012)가 더 현실적이다. PACELC는 Partition 시에는 A vs C, 정상 시에는 Latency vs Consistency의 트레이드오프가 있음을 설명한다. Aurora Global의 복제 지연(1초 미만)은 "Latency 희생으로 Consistency를 높인" PACELC 관점의 선택이다.
 
+```demo
+w5d1-1-sap-c02
+```
+
 ## DR 전략 4종: 수학으로 이해하는 RTO/RPO
 
 DR 전략 4종을 "외우는" 것과 "이해하는" 것의 차이는 시나리오 변형 문제에서 드러난다. 각 전략의 비용·RTO·RPO는 트레이드오프 곡선으로 생각해야 한다.
@@ -32,6 +37,19 @@ DR 전략 4종을 "외우는" 것과 "이해하는" 것의 차이는 시나리�
 
 > 위 비용 수치는 AWS가 공식적으로 발표한 고정값이 아니라, 전략 간 상대적인 크기를 감각적으로 비교하기 위한 근사치다(아키텍처마다 실제 비용은 크게 달라진다). 정확한 값을 외우려 하지 말고 "오른쪽으로 갈수록 대기 리전을 더 많이 켜 두므로 비용도 늘어난다"는 방향성만 기억한다.
 
+```demo
+w5d1-2-sap-c02
+```
+
+```check
+q: Pilot Light에서 DNS만 전환하면 복구가 끝나는가?
+- 끝난다
++ 아니다. 앱 서버가 없으면 Auto Scaling 등으로 인스턴스를 먼저 띄워야 한다
+- 끝난다. 이미 앱 서버가 켜져 있다
+why: Pilot Light는 앱 서버가 꺼져 있어 확장 시간이 RTO에 포함됩니다.
+```
+
+<!-- more -->
 2017년 Amazon S3 us-east-1 장애. AWS 엔지니어가 점검 스크립트를 실수로 더 큰 서브시스템에 적용해 서버 수가 급격히 감소하며 S3 인덱싱 서비스가 멈췄다. 당시 S3를 Origin으로 쓰던 수많은 서비스가 같이 다운됐다. 이 사고 이후 AWS는 Control Plane 분리와 Pilot Light 패턴의 중요성을 재강조했다. 교훈: 단일 리전에 모든 것을 두면, 예상치 못한 운영 실수가 전체 장애로 이어진다.
 
 ### Backup & Restore 내부 동작
@@ -63,6 +81,7 @@ Active-Active는 두 리전이 동시에 실제 트래픽을 처리한다. 이�
 - **세션·상태**: Redis ElastiCache Global Datastore 또는 DynamoDB 세션 저장
 
 Active-Active에서 마스터-마스터 쓰기 충돌 문제. DynamoDB Global Tables는 Last-Write-Wins(LWW) 전략을 쓴다. 두 리전에서 동시에 같은 아이템을 수정하면 타임스탬프가 더 늦은 쓰기가 이긴다. 이것이 문제가 되는 케이스: 사용자가 서울에서 잔액 $100 → $80을 쓰고, 도쿄에서 거의 동시에 $100 → $90으로 쓰면, 두 쓰기가 1ms 차이로 충돌할 때 최종값이 $80 또는 $90이 되지만 "어떤 것이 옳은지" 알 수 없다. 금융 시스템이 Global Tables를 직접 쓰지 못하는 이유가 이것이다. 해결책: Aurora Global Database로 단일 Primary 리전에서만 쓰고, Secondary는 읽기만.
+<!-- /more -->
 
 ## 데이터 복제 서비스별 내부 메커니즘
 
@@ -79,6 +98,18 @@ Active-Active에서 마스터-마스터 쓰기 충돌 문제. DynamoDB Global Ta
 
 Aurora Global Database의 혁신적인 점은 **스토리지 레벨 복제**다. 기존 RDS는 binlog를 Primary에서 Replica로 전송하는 방식(논리적 복제)이라 쿼리 처리 + 로그 생성 + 전송 + 재실행의 4단계를 거쳐 수초의 지연이 생겼다. Aurora Global은 스토리지 노드가 직접 Redo log를 네트워크로 흘려보내 Primary 컴퓨팅 오버헤드를 거의 없애고 전용 복제 네트워크(< 1초)로 전달한다. 이것이 "RPO < 1초"를 가능하게 하는 물리적 이유다.
 
+```demo
+w5d1-3-sap-c02
+```
+
+```check
+q: 양 리전에서 동시에 쓰기를 받는 NoSQL은?
+- Aurora Global Database
++ DynamoDB Global Tables
+- RDS 교차 리전 복제본
+why: Aurora는 단일 Primary에만 씁니다. DynamoDB Global Tables는 마스터-마스터입니다.
+```
+
 ## Route 53 ARC (Application Recovery Controller)
 
 Route 53 ARC는 멀티 리전 페일오버를 안전하게 제어하기 위한 "스위치보드"다. 일반 Route 53 Failover 라우팅은 Health Check 실패 시 자동 전환이지만, ARC의 Routing Control은 엔지니어가 **의도적으로** 트래픽을 전환한다.
@@ -92,6 +123,14 @@ ARC의 내부 구조:
 
 > 🎯 **시나리오**: 글로벌 결제 플랫폼이 us-east-1과 eu-west-1을 Active-Active로 운영 중이다. us-east-1에서 장애 징후가 보일 때 "자동으로" 전환되면 오탐(false positive) 가능성이 있다. SRE 팀이 판단해서 수동으로 스위치를 눌러 전환하고, Safety Rule로 "최소 한 리전은 항상 트래픽 받도록" 강제한다. 이것이 ARC Routing Control의 사용 시나리오다.
 
+```check
+q: 자동 페일오버가 항상 좋지 않은 이유는?
+- 비용이 크다
++ 순간 지연을 장애로 오판해 flapping이 생길 수 있다
+- DNS를 못 바꾼다
+why: ARC는 사람이 안전하게 전환을 제어하는 스위치보드입니다.
+```
+
 ## 트래픽 분배: Route 53 vs CloudFront vs Global Accelerator
 
 세 서비스는 모두 글로벌 라우팅에 관련되지만 동작 계층이 완전히 다르다.
@@ -103,6 +142,10 @@ ARC의 내부 구조:
 | **Global Accelerator** | BGP Anycast (L4) | 패킷 수준 최단 경로 | 수십 초 | ❌ |
 
 BGP Anycast는 인터넷의 라우팅 프로토콜인 BGP(Border Gateway Protocol, RFC 4271)를 이용해 같은 IP 주소를 여러 위치에서 광고한다. 인터넷 라우터는 "가장 짧은 AS path"로 라우팅하므로, 사용자 가까이 있는 AWS PoP로 트래픽이 자동 흘러간다. Global Accelerator는 이 원리로 동작한다. 반면 Route 53은 DNS 응답에 특정 IP를 넣어주는 것이므로, 한 번 IP를 캐시한 클라이언트는 TTL 동안 그 IP로 계속 간다.
+
+```demo
+w5d1-5-sap-c02
+```
 
 ## 글로벌 아키텍처 다이어그램: Active-Active
 
@@ -127,13 +170,13 @@ BGP Anycast는 인터넷의 라우팅 프로토콜인 BGP(Border Gateway Protoco
            (페일오버 스위치)
 ```
 
-![Route 53 지연 기반 라우팅 아래 두 리전이 ALB·컨테이너·Aurora·DynamoDB 글로벌 테이블로 동시에 서비스하는 Active-Active 구조](/diagrams/sap-c02-w5-multiregion-active-active.svg)
-
 장애 시: Route 53 Health Check가 ap-northeast-2 ALB를 실패 감지 → 해당 레코드 제외 → 모든 트래픽 eu-west-1로. Aurora는 Secondary를 Primary로 Promote(보통 수 분). ARC Safety Rule이 "eu-west-1이 살아있을 때만 ap-northeast-2 비활성화" 강제.
 
+<!-- more -->
 Netflix의 멀티 리전 전략 (Chaos Engineering, 2011~). Netflix는 Chaos Monkey를 이용해 프로덕션 환경에서 무작위로 인스턴스를 끄는 실험을 했다. 이후 Chaos Kong으로 리전 전체를 끄는 훈련도 진행했다. 이 과정에서 Active-Active의 취약점(DynamoDB 충돌, 세션 스티키 문제, Cassandra 복제 지연)을 발견하고 수정했다. 교훈: 멀티 리전은 설계만으로 완성되지 않는다. 실제 장애 훈련이 있어야 RTO/RPO 수치가 현실이 된다.
 
 Aurora Global Database의 Managed Planned Failover vs Unplanned Failover. Planned(계획 페일오버): Secondary를 Primary로 승격하기 전에 Primary의 모든 쓰기를 Secondary에 플러시해 RPO=0으로 완료. Unplanned(비계획): Primary가 갑자기 다운 시 Secondary가 약 1초 미만의 Redo log 지연만큼을 잃고 승격. 시험에서 "RPO < 1초"는 Unplanned 기준, "RPO = 0"은 Planned 기준이다.
+<!-- /more -->
 
 ## Stateful vs Stateless 설계 원칙
 
