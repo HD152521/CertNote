@@ -27,7 +27,7 @@ def day(path,lead,demos={},checks={},flows={},picks={},budgets={}):
         kept+=bs
         if title.startswith('📖'): vis,more=[],bs; title='용어 정리'; vis=['헷갈리는 말은 펼쳐서 다시 확인하세요.']
         else: vis,more=partition(bs,budgets.get(i,99999 if title.startswith('📌') else BUDGET))
-        out.append('## %d. %s'%(i+1,title.replace('📌 ','')))
+        out.append('## %d. %s'%(i+1,title.replace('📌 핵심 정리','오늘의 요점')))
         out+=vis
         if i in demos: out.append('```demo\n%s-sqld\n```'%demos[i])
         if i in checks:
@@ -40,7 +40,7 @@ def day(path,lead,demos={},checks={},flows={},picks={},budgets={}):
     write(f,res,crlf)
     used={v for v in demos.values()}
     assert used==set(flows)|set(picks),(path,used)
-    def boxes(x): return [dict(zip(('name','sub'),s.split(':',1))) for s in x]
+    def boxes(x): return [dict(zip(('name','sub'),(s.split(':',1)+[''])[:2])) for s in x]
     fl=''.join('  %s: %s,\n'%(json.dumps(k+'-sqld'),json.dumps({'nodes':boxes(n),'steps':[{'active':a,'text':t} for a,t in s]},ensure_ascii=False)) for k,(n,s) in flows.items())
     pk=''.join('  %s: %s,\n'%(json.dumps(k+'-sqld'),json.dumps({'boxes':boxes(n),'options':[{'label':l,'on':o,'note':t} for l,o,t in s]},ensure_ascii=False)) for k,(n,s) in picks.items())
     for n,s in list(flows.values()): assert all(i<len(n) for a,_ in s for i in a),path
