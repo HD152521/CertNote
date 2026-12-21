@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 5 - GROUPING SETS 와 GROUPING 함수
 
-## 📌 핵심 정리
+오늘은 GROUPING SETS와 GROUPING 함수를 본다.
+
+## 1. 오늘의 요점
 
 - `GROUPING SETS (묶음1, 묶음2, …)`는 적은 묶음만 집계해 합친다. 계층도 모든 조합도 아니고, **고른 것만** 나온다.
 - 묶음 안에 열이 여럿이면 괄호로 감싼다. `(DEPTNO, JOB)`은 한 묶음, `()`는 총계 묶음이다.
@@ -8,7 +12,7 @@
 - CASE·DECODE 와 GROUPING 을 함께 써서 소계 행에 '소계'·'총계' 라벨을 붙인다.
 - ROLLUP 과 CUBE 는 GROUPING SETS 로 모두 바꿔 쓸 수 있다. `ROLLUP(A, B)` = `GROUPING SETS ((A, B), A, ())`다.
 
-## GROUPING SETS — 필요한 묶음만
+## 2. GROUPING SETS — 필요한 묶음만
 
 어제의 CUBE(DEPTNO, JOB)는 상세 9행까지 18행을 냈다. 부서 소계와 직무 소계만 보고 싶다면 상세와 총계는 군더더기다. GROUPING SETS 는 묶음을 직접 나열한다.
 
@@ -28,8 +32,6 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY GROUPING SETS (DEPTNO,
            PRESIDENT       5000
            SALESMAN        5600
 ```
-
-![GROUPING SETS 가 나열한 묶음의 행 수를 더해 8행과 13행이 되는 계산](/diagrams/sqld-w5-grouping-sets-rows.svg)
 
 - (DEPTNO) 묶음 3행과 (JOB) 묶음 5행을 합친 8행이다.
 - `GROUP BY DEPTNO`의 결과와 `GROUP BY JOB`의 결과를 UNION ALL 로 이은 것과 같다. 각 묶음에서 쓰지 않은 열은 NULL 이다.
@@ -61,6 +63,11 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY GROUPING SETS ((DEPTNO
                           29025
 ```
 
+```demo
+gsets-sqld
+```
+
+<!-- more -->
 - 묶음은 (DEPTNO, JOB), (DEPTNO), () 셋이다. 어제의 `ROLLUP(DEPTNO, JOB)`과 같은 13행이다.
 
 | 표기 | 묶음 | 행 수 |
@@ -108,8 +115,9 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY GROUPING SETS (DEPTNO,
 ERROR at line 1:
 ORA-00979: "JOB": must appear in the GROUP BY clause or be used in an aggregate function
 ```
+<!-- /more -->
 
-## GROUPING 함수 — 이 NULL 은 소계인가
+## 3. GROUPING 함수 — 이 NULL 은 소계인가
 
 소계 행의 NULL 과 원래 데이터의 NULL 이 섞이면 화면만으로는 둘을 가를 수 없다. 10번 부서를 `ROLLUP(JOB, MGR)`로 집계하면 PRESIDENT 가 두 줄 나온다.
 
@@ -133,8 +141,6 @@ PRESIDENT                  5000          1
 - 둘째 줄은 G_M 이 **1** 이다. MGR 을 접은 직무 소계라 NULL 이 표시됐다.
 - `MGR IS NULL`로는 두 줄을 가를 수 없다. 둘 다 MGR 이 NULL 이기 때문이다.
 
-![ROLLUP 결과의 PRESIDENT 두 줄은 MGR 이 모두 NULL 이지만 GROUPING(MGR) 이 0 이면 데이터 NULL, 1 이면 소계다](/diagrams/sqld-w5-grouping-flag.svg)
-
 | GROUPING(열) | 뜻 | 그 열에 보이는 값 |
 |------------|----|---------------|
 | 0 | 그 열의 실제 값으로 묶은 행 | 데이터 값(원래 NULL 이면 NULL) |
@@ -142,6 +148,19 @@ PRESIDENT                  5000          1
 
 ROLLUP(DEPTNO, JOB) 결과에 두 열의 GROUPING 을 함께 보면 행의 종류가 드러난다.
 
+```demo
+grouping-sqld
+```
+
+```check
+q: GROUPING(JOB)이 1인 행의 뜻은?
++ JOB이 소계로 접혀 NULL이 됐다
+- JOB 값이 원래 NULL이다
+- JOB이 1건이다
+why: 원래 NULL이면 0입니다.
+```
+
+<!-- more -->
 ```sql
 SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL, GROUPING(DEPTNO) AS G_D, GROUPING(JOB) AS G_J FROM EMP GROUP BY ROLLUP(DEPTNO, JOB) ORDER BY DEPTNO, JOB;
 ```
@@ -172,8 +191,9 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL, GROUPING(DEPTNO) AS G_D, GROUPING(JOB) 
 
 - ROLLUP(DEPTNO, JOB)에는 (1, 0) 조합이 없다. 직무 소계를 만들지 않기 때문이다. CUBE 라면 (1, 0)인 직무 소계 행이 생긴다.
 - GROUPING 은 GROUP BY 가 있는 쿼리에서만 쓴다. 없으면 ORA-30481 이다. 일반 GROUP BY 에서는 모든 행이 0 이다.
+<!-- /more -->
 
-## 소계·총계 라벨 붙이기
+## 4. 소계·총계 라벨 붙이기
 
 GROUPING 값으로 CASE 를 분기하면 빈칸 대신 글자를 넣을 수 있다.
 
@@ -199,6 +219,9 @@ DEPT_L                                   JOB_L        SUM_SAL
 총계                                                    29025
 ```
 
+> ⚠️ **함정**: 라벨 열의 별칭을 원래 열 이름과 같게 두면 ORDER BY 가 그 이름을 별칭으로 읽는다. `AS JOB`으로 짓고 `ORDER BY GROUPING(JOB)`을 쓰면 GROUPING 안의 JOB 이 집계식이 든 별칭을 가리켜 ORA-00934 가 난다(이 노트의 실습 환경인 Oracle 23ai 기준). 라벨 별칭은 다른 이름으로 짓는다.
+
+<!-- more -->
 - DEPTNO 는 숫자라 문자 라벨과 한 열에 담으려고 `TO_CHAR`로 바꿨다. CASE 의 THEN 값들은 자료형이 맞아야 한다.
 - ORDER BY 에도 GROUPING 을 써서 상세 → 소계 → 총계 순서를 고정했다. NULL 의 정렬 위치에 기대지 않는다.
 
@@ -234,8 +257,6 @@ DEPT_L                                   JOB_L        SUM_SAL
 - `DECODE(GROUPING(DEPTNO), 1, '전체', DEPTNO)`는 첫 결과값이 문자라 DEPTNO 숫자를 문자로 바꿔 돌려준다.
 - 두 열이 모두 '전체'인 마지막 행이 총계, 한쪽만 '전체'인 행이 소계다.
 
-> ⚠️ **함정**: 라벨 열의 별칭을 원래 열 이름과 같게 두면 ORDER BY 가 그 이름을 별칭으로 읽는다. `AS JOB`으로 짓고 `ORDER BY GROUPING(JOB)`을 쓰면 GROUPING 안의 JOB 이 집계식이 든 별칭을 가리켜 ORA-00934 가 난다(이 노트의 실습 환경인 Oracle 23ai 기준). 라벨 별칭은 다른 이름으로 짓는다.
-
 ```sql
 SELECT DECODE(GROUPING(JOB), 1, '합계', JOB) AS JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY ROLLUP(JOB) ORDER BY GROUPING(JOB), JOB;
 ```
@@ -261,8 +282,9 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP GROUP BY GROUPING SETS ((DEPTNO, JOB), DEP
         30                 9400
                           29025
 ```
+<!-- /more -->
 
-## ROLLUP·CUBE 를 GROUPING SETS 로 바꿔 쓰기
+## 5. ROLLUP·CUBE 를 GROUPING SETS 로 바꿔 쓰기
 
 ROLLUP 과 CUBE 는 자주 쓰는 묶음 목록에 붙인 줄임말이다. 모두 GROUPING SETS 로 펼칠 수 있다.
 
@@ -305,19 +327,33 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP GROUP BY GROUPING SETS ((DEPTNO, JOB), (DE
                           29025
 ```
 
+```check
+q: ROLLUP(A, B)와 같은 것은?
+- GROUPING SETS (A, B)
++ GROUPING SETS ((A, B), A, ())
+- GROUPING SETS ((A, B), B, ())
+why: 오른쪽부터 접은 묶음들입니다.
+```
+
+<!-- more -->
 - `(DEPTNO)`처럼 열 하나짜리 묶음은 괄호를 써도 되고 빼도 된다.
 - 반대로 GROUPING SETS 로만 표현되는 목록도 있다. `GROUPING SETS (DEPTNO, JOB)`처럼 상세와 총계 없이 소계만 원하면 ROLLUP·CUBE 로는 쓸 수 없다.
 
 > 다음 주에는 행을 줄이지 않고 순위와 누적값을 붙이는 윈도우 함수를 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 6. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **GROUPING SETS** : 집계할 그룹 묶음을 직접 나열하는 GROUP BY 확장. 나열한 묶음의 결과를 합친다.
 - **() 빈 묶음** : 아무 열로도 묶지 않은 묶음. 총계 한 행을 만든다.
 - **GROUPING(열)** : 그 행에서 열이 집계로 접혔으면 1, 실제 값으로 묶였으면 0 을 돌려주는 함수.
 - **소계 라벨** : CASE·DECODE 로 GROUPING 이 1 인 자리에 '소계'·'총계' 같은 글자를 넣는 것.
 - **ORA-30481** : GROUP BY 없는 쿼리에서 GROUPING 함수를 썼을 때의 오류.
 - **ORA-00934** : 그룹 함수를 쓸 수 없는 자리에 썼을 때의 오류. 별칭이 열 이름을 가릴 때도 난다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

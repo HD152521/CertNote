@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 4 - 그룹 함수 ROLLUP·CUBE
 
-## 📌 핵심 정리
+오늘은 ROLLUP과 CUBE가 만드는 소계 행을 본다.
+
+## 1. 오늘의 요점
 
 - `GROUP BY ROLLUP(A, B)`는 (A, B) 그룹에 **A 별 소계**와 **총계** 행을 더한다. 인자 n 개면 그룹 묶음은 **n + 1** 개다.
 - ROLLUP 은 인자 순서가 계층이다. `ROLLUP(A, B)`와 `ROLLUP(B, A)`는 소계 기준이 달라 결과가 다르다.
@@ -8,7 +12,7 @@
 - 소계·총계 행에서 묶이지 않은 열은 **NULL** 로 표시된다. 원래 NULL 인 값과 구분하려면 Day 5 의 GROUPING 을 쓴다.
 - ROLLUP·CUBE 결과의 행 순서는 보장되지 않는다. 화면 순서가 필요하면 ORDER BY 를 쓴다.
 
-## 소계 행이 필요한 장면
+## 2. 소계 행이 필요한 장면
 
 어제는 UNION ALL 로 상세 행 아래에 합계 행을 직접 붙였다. 부서별 소계와 전체 총계가 다 필요하면 SELECT 를 여러 번 써서 이어야 한다. ROLLUP 은 그 작업을 GROUP BY 한 줄로 끝낸다.
 
@@ -29,7 +33,7 @@ SELECT DEPTNO, SUM(SAL) FROM EMP GROUP BY ROLLUP(DEPTNO) ORDER BY DEPTNO;
 - 마지막 행은 부서를 묶지 않은 전체 합계, 즉 **총계**다. 묶지 않은 DEPTNO 자리는 NULL(빈칸)이다.
 - ORDER BY 의 오름차순은 NULL 을 맨 뒤에 둔다. 그래서 총계 행이 마지막에 온다.
 
-## ROLLUP(A, B) — 오른쪽부터 하나씩 접는다
+## 3. ROLLUP(A, B) — 오른쪽부터 하나씩 접는다
 
 열이 둘이면 소계가 한 단계 더 생긴다. 부서·직무별 합계에 부서 소계와 총계를 붙인다.
 
@@ -63,6 +67,11 @@ SELECT DEPTNO, JOB, COUNT(*) AS CNT, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY ROLLU
 | (DEPTNO) | 부서 소계 | 3 | JOB |
 | () | 총계 | 1 | DEPTNO, JOB |
 
+```demo
+rollup-sqld
+```
+
+<!-- more -->
 - 오른쪽 인자부터 하나씩 빼며 묶는다. (A, B) → (A) → () 다.
 - 합계 13행이다. 9 + 3 + 1 이다.
 - `JOB` 하나만으로 묶은 직무 소계 (JOB) 는 **만들지 않는다**. ROLLUP 은 왼쪽 열을 상위 계층으로 보고 그 계층의 소계만 낸다.
@@ -77,8 +86,9 @@ SELECT DEPTNO, JOB, COUNT(*) AS CNT, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY ROLLU
 | `ROLLUP` 인자 n 개 | 오른쪽부터 하나씩 뺀 n + 1 개 | n + 1 |
 
 - 묶음 수와 결과 행 수는 다르다. 행 수는 각 묶음에 실제로 있는 값의 조합 수를 더한 것이다.
+<!-- /more -->
 
-## 인자 순서를 바꾸면 결과가 다르다
+## 4. 인자 순서를 바꾸면 결과가 다르다
 
 `ROLLUP(JOB, DEPTNO)`는 직무가 상위 계층이다. 소계 기준이 부서에서 직무로 바뀐다.
 
@@ -114,9 +124,19 @@ SALESMAN                   5600
 - 상세 9행과 총계 1행은 같다. 중간 소계가 부서 3개에서 직무 5개로 바뀌어 행 수가 달라진다.
 - SELECT 절의 열 순서는 결과에 영향이 없다. 소계 기준을 정하는 것은 **ROLLUP 괄호 안의 순서**다.
 
-> ⚠️ **함정**: 일반 `GROUP BY DEPTNO, JOB`은 열 순서를 바꿔도 같은 그룹이 나온다(W4 Day 1). `ROLLUP(DEPTNO, JOB)`과 `ROLLUP(JOB, DEPTNO)`는 소계 묶음이 달라 결과가 다르다.
+```check
+q: ROLLUP(A, B)와 ROLLUP(B, A)는?
++ 소계 기준이 달라 결과가 다르다
+- 결과가 같다
+- 두 번째는 오류다
+why: ROLLUP은 인자 순서가 계층입니다.
+```
 
-## CUBE — 모든 조합
+<!-- more -->
+> ⚠️ **함정**: 일반 `GROUP BY DEPTNO, JOB`은 열 순서를 바꿔도 같은 그룹이 나온다(W4 Day 1). `ROLLUP(DEPTNO, JOB)`과 `ROLLUP(JOB, DEPTNO)`는 소계 묶음이 달라 결과가 다르다.
+<!-- /more -->
+
+## 5. CUBE — 모든 조합
 
 CUBE 는 인자로 만들 수 있는 모든 조합의 소계를 낸다. 부서 소계와 직무 소계가 함께 나온다.
 
@@ -157,6 +177,19 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY CUBE(DEPTNO, JOB) ORDE
 - 합계 18행이다. ROLLUP(DEPTNO, JOB)의 13행에 직무 소계 5행이 더해졌다.
 - `CUBE(JOB, DEPTNO)`로 순서를 바꿔도 만드는 묶음이 같아 행 집합이 같다. 화면 순서만 ORDER BY 에 따라 달라진다.
 
+```demo
+cube-sqld
+```
+
+```check
+q: CUBE에 열 3개를 주면 그룹 묶음은?
+- 4개
++ 8개
+- 6개
+why: CUBE는 2의 n제곱입니다.
+```
+
+<!-- more -->
 | 식 | 묶음 수 | 예 (인자 3개) |
 |----|-------|------------|
 | `ROLLUP` | n + 1 | 4 |
@@ -166,10 +199,9 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY CUBE(DEPTNO, JOB) ORDE
 - 인자가 하나면 둘은 같다. `CUBE(DEPTNO)`와 `ROLLUP(DEPTNO)`는 모두 (DEPTNO), () 를 만든다.
 
 ROLLUP 의 사슬과 CUBE 의 전체 조합을 나란히 그리면 두 함수가 만드는 묶음의 모양 차이가 보인다.
+<!-- /more -->
 
-![ROLLUP(DEPTNO,JOB)의 사슬형 소계와 CUBE(DEPTNO,JOB)의 전체 조합 비교](/diagrams/sqld-w5-rollup-cube.svg)
-
-## 부분 ROLLUP 과 괄호 묶음
+## 6. 부분 ROLLUP 과 괄호 묶음
 
 ROLLUP 밖에 둔 열은 모든 묶음에 늘 들어간다. `GROUP BY DEPTNO, ROLLUP(JOB)`은 (DEPTNO, JOB)와 (DEPTNO) 두 묶음이고, 총계가 없다.
 
@@ -217,6 +249,7 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP GROUP BY ROLLUP((DEPTNO, JOB)) ORDER BY DE
                           29025
 ```
 
+<!-- more -->
 - 인자가 (DEPTNO, JOB) 한 단위라 묶음은 (DEPTNO, JOB)와 () 둘뿐이다. 부서 소계가 없다.
 
 | 식 | 묶음 | 행 수 |
@@ -226,8 +259,9 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP GROUP BY ROLLUP((DEPTNO, JOB)) ORDER BY DE
 | `GROUP BY ROLLUP((DEPTNO, JOB))` | (DEPTNO, JOB), () | 10 |
 | `GROUP BY ROLLUP(DEPTNO, JOB)` | (DEPTNO, JOB), (DEPTNO), () | 13 |
 | `GROUP BY CUBE(DEPTNO, JOB)` | 위 넷 + (JOB) | 18 |
+<!-- /more -->
 
-## WHERE 는 먼저, 소계는 남은 행으로
+## 7. WHERE 는 먼저, 소계는 남은 행으로
 
 WHERE 는 그룹을 만들기 전에 행을 거른다. ROLLUP 의 소계·총계도 남은 행으로만 계산한다.
 
@@ -247,7 +281,7 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP WHERE DEPTNO = 10 GROUP BY ROLLUP(DEPTNO, 
 
 - 10번만 남았으므로 부서 소계와 총계가 같은 8750 이다. 총계는 테이블 전체(29025)가 아니라 **WHERE 를 통과한 행**의 합이다.
 
-## 결과 순서는 보장되지 않는다
+## 8. 결과 순서는 보장되지 않는다
 
 이 노트의 ROLLUP·CUBE 예제는 모두 ORDER BY 를 붙였다. ORDER BY 를 빼면 실습 컨테이너에서는 상세 행이 뒤섞여 나온 뒤 소계·총계가 이어졌다. 이 순서는 실행 계획에 따라 달라질 수 있는 결과이고, Oracle 이 보장하는 순서가 아니다.
 
@@ -257,8 +291,11 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP WHERE DEPTNO = 10 GROUP BY ROLLUP(DEPTNO, 
 
 > 내일은 원하는 묶음만 고르는 GROUPING SETS 와, 소계 행을 구별하는 GROUPING 함수를 다룬다.
 
-## 📖 용어
+## 9. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **소계** : 상위 열 값마다 하위 열을 접어 다시 집계한 행. `ROLLUP(DEPTNO, JOB)`의 부서별 합계 행이다.
 - **총계** : 어떤 열로도 묶지 않은 전체 집계 행. 그룹 묶음 `()`에 해당한다.
 - **ROLLUP** : 인자를 오른쪽부터 하나씩 빼며 소계와 총계를 만든다. 인자 순서가 계층이다.
@@ -266,6 +303,7 @@ SELECT DEPTNO, JOB, SUM(SAL) FROM EMP WHERE DEPTNO = 10 GROUP BY ROLLUP(DEPTNO, 
 - **그룹 묶음(grouping set)** : 한 번의 집계에 쓰는 GROUP BY 열 조합. `(DEPTNO, JOB)`, `(DEPTNO)`, `()` 등.
 - **부분 ROLLUP** : `GROUP BY A, ROLLUP(B)`처럼 일부 열만 ROLLUP 에 넣어 총계 없이 소계만 만드는 형태.
 - **괄호 묶음(composite column)** : `ROLLUP((A, B))`처럼 여러 열을 한 단위로 다루게 묶은 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 
