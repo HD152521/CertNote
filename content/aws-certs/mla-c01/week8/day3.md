@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 운영 모니터링: CloudWatch 지표·알람, 엔드포인트 지연·오류, 로깅
+
+오늘은 시스템 운영 관점의 모니터링을 본다. 엔드포인트 지표, CloudWatch 알람, 로깅, X-Ray다.
 
 ## 📌 핵심 정리
 
@@ -30,10 +33,12 @@
          CloudWatch Logs   ──▶ Logs Insights (원인 상세)
 ```
 
-![요청은 앞단 네트워크를 지나 엔드포인트의 라우팅(OverheadLatency)과 모델 컨테이너(ModelLatency)를 거치고 CloudWatch 지표와 알람으로 대응한다.](/diagrams/mla-c01-w8-latency-path.svg)
-
 - 전체 응답이 느린데 ③이 정상이면 ①이나 ②를 의심한다 — 모델이 아니라 앞단·페이로드 문제다.
 - ③만 튀면 모델·인스턴스 문제다 — 인스턴스 타입·배치 크기·인스턴스 수를 본다.
+
+```demo
+w8d3-path-mla-c01
+```
 
 ## SageMaker 엔드포인트가 내보내는 핵심 지표
 
@@ -61,7 +66,9 @@ SageMaker는 엔드포인트 호출과 인스턴스 상태를 자동으로 Cloud
 | `MemoryUtilization` | 메모리 압박 — OOM으로 5XX와 함께 나타나기 쉬움 | 메모리 큰 타입으로 교체, 배치 크기 축소 |
 | `Invocations` | 트래픽 변화 자체 | Auto Scaling 타겟 재설정, 용량 계획 |
 
+<!-- more -->
 > 💡 **관련 이론**: 4XX와 5XX 오류는 책임 소재가 다르다. **4XX(클라이언트 오류)**는 호출 측의 잘못된 입력·잘못된 형식·인증 문제로, 페이로드 검증이나 클라이언트 수정으로 해결한다. **5XX(서버 오류)**는 모델 컨테이너 충돌·타임아웃·자원 부족 등 서버 측 문제다. 5XX가 급증하면 인스턴스 증설·헬스 체크·컨테이너 디버깅이 필요하다. 시험에서 "오류율 급증의 원인을 좁히려면"이라고 물으면 4XX/5XX 구분이 첫 단계다.
+<!-- /more -->
 
 ## CloudWatch 알람으로 자동 대응
 
@@ -87,6 +94,17 @@ cw.put_metric_alarm(
 )
 ```
 
+> ⚠️ **함정**: 트래픽 급증으로 지연이 늘 때, "알람만 보내고 끝"이 아니라 **Auto Scaling**으로 인스턴스를 자동 증설하는 것이 정석이다. SageMaker 엔드포인트의 Auto Scaling은 보통 `SageMakerVariantInvocationsPerInstance`(인스턴스당 호출 수) 같은 지표를 타겟으로 정책을 건다. 시험에서 "트래픽 변동에 자동 대응"이면 단순 알람이 아니라 Application Auto Scaling 정책을 떠올려야 한다.
+
+```check
+q: 트래픽 급증으로 지연이 늘 때 정석 대응은?
+- 알람만 보내고 끝낸다
++ 알람과 함께 Auto Scaling으로 인스턴스를 자동 증설한다
+- 엔드포인트를 삭제한다
+why: 알람은 SNS 알림이나 Auto Scaling 같은 행동으로 이어져야 합니다.
+```
+
+<!-- more -->
 핵심 파라미터는 `Period`(평가 간격), `EvaluationPeriods`(몇 번 연속 위반해야 ALARM), `Threshold`(임계치), `ComparisonOperator`다. `EvaluationPeriods`를 늘리면 일시적 스파이크에 의한 오탐을 줄인다.
 
 | 알람 파라미터 | 무엇을 조절하나 | 잘못 잡으면 |
@@ -98,8 +116,6 @@ cw.put_metric_alarm(
 | `AlarmActions` | 울렸을 때 무엇을 할지 | 알림만 걸면 사람이 깰 때까지 방치된다 |
 
 지연은 **평균보다 꼬리(p90·p99)**가 사용자 체감에 가깝다. 평균 80ms인데 p99가 3초라면 100명 중 1명은 사실상 실패로 느낀다. 평균 알람 하나만 걸어두고 "지연은 정상"이라고 판단하는 것이 운영에서 가장 흔한 착시다.
-
-> ⚠️ **함정**: 트래픽 급증으로 지연이 늘 때, "알람만 보내고 끝"이 아니라 **Auto Scaling**으로 인스턴스를 자동 증설하는 것이 정석이다. SageMaker 엔드포인트의 Auto Scaling은 보통 `SageMakerVariantInvocationsPerInstance`(인스턴스당 호출 수) 같은 지표를 타겟으로 정책을 건다. 시험에서 "트래픽 변동에 자동 대응"이면 단순 알람이 아니라 Application Auto Scaling 정책을 떠올려야 한다.
 
 ```python
 aas = boto3.client("application-autoscaling")
@@ -130,6 +146,7 @@ aas.put_scaling_policy(
 
 - **ScaleOut 쿨다운은 짧게, ScaleIn 쿨다운은 길게** — 늘릴 땐 빠르게, 줄일 땐 신중하게가 기본 감각이다.
 - 인스턴스 추가에는 프로비저닝 시간이 걸린다. 스케일아웃이 즉발이 아니라는 점을 감안해 임계치를 여유 있게 잡는다.
+<!-- /more -->
 
 ## 로깅 — CloudWatch Logs
 
@@ -154,12 +171,14 @@ fields @timestamp, @message
 | sort @timestamp desc
 ```
 
+<!-- more -->
 | 무엇을 알고 싶나 | 도구 |
 |-----------------|------|
 | 지금 지연·오류율이 정상인가 | CloudWatch Metrics + Alarm |
 | 그 오류의 구체적 예외와 스택트레이스 | CloudWatch Logs |
 | 오류가 어느 시간대·어느 패턴으로 몰렸나 | Logs Insights 집계 쿼리 |
 | 느린 구간이 모델인가 앞단인가 | X-Ray 트레이스 |
+<!-- /more -->
 
 ## X-Ray로 분산 추적
 
@@ -186,10 +205,15 @@ fields @timestamp, @message
 | 로그가 안 보인다 | 실행 역할에 CloudWatch Logs 쓰기 권한 없음 | 엔드포인트 실행 IAM 역할에 로그 권한 부여 |
 | 호출은 거의 없는데 비용이 계속 나간다 | 실시간 엔드포인트가 유휴 상태로 상시 가동 | 서버리스·비동기 추론 전환 검토, 미사용 엔드포인트 삭제 |
 
+<!-- more -->
 다음 글에서는 모니터링이 드리프트나 성능 저하를 감지했을 때 이어지는 대응 — 자동 재학습 파이프라인과 A/B·섀도 테스트를 본다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **관측성의 세 기둥** : 메트릭(수치 시계열)·로그(이벤트 상세)·트레이스(구간별 흐름). CloudWatch Metrics·Logs와 X-Ray가 각각 대응한다.
 - **ModelLatency** : 모델 컨테이너가 추론에 쓴 시간. 여기가 튀면 모델·인스턴스 쪽 문제다.
 - **OverheadLatency** : 요청 수신·라우팅 등 SageMaker 측 부가 시간. 페이로드가 크거나 형식이 무거우면 늘어난다.
@@ -200,6 +224,7 @@ fields @timestamp, @message
 - **Application Auto Scaling** : 엔드포인트 배리언트의 인스턴스 수를 지표 기준으로 자동 증감하는 서비스. 대표 타겟 지표는 인스턴스당 호출 수(`SageMakerVariantInvocationsPerInstance`)다.
 - **CloudWatch Logs Insights** : 대량 로그를 쿼리 문법으로 필터·집계·정렬하는 분석 도구.
 - **AWS X-Ray** : 요청이 거치는 각 구간의 소요 시간을 추적해 어디서 느려지는지 시각화하는 분산 추적 서비스.
+<!-- /more -->
 
 ---
 

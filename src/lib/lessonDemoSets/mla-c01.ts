@@ -1317,6 +1317,155 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w8d1-flow-mla-c01": {
+    "nodes": [
+      {
+        "name": "엔드포인트",
+        "sub": "Data Capture"
+      },
+      {
+        "name": "S3",
+        "sub": "요청·응답 저장"
+      },
+      {
+        "name": "Processing Job",
+        "sub": "cron 스케줄로 실행"
+      },
+      {
+        "name": "CloudWatch",
+        "sub": "위반 시 알람"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "엔드포인트의 요청·응답을 S3에 캡처합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "학습 데이터로 만든 베이스라인(통계·제약)이 정상의 기준입니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "스케줄이 Processing Job을 띄워 최근 캡처를 베이스라인과 비교합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "제약 위반이 있으면 알람으로 알립니다"
+      }
+    ]
+  },
+  "w8d3-path-mla-c01": {
+    "nodes": [
+      {
+        "name": "클라이언트",
+        "sub": "요청"
+      },
+      {
+        "name": "엔드포인트",
+        "sub": "컨테이너 추론"
+      },
+      {
+        "name": "CloudWatch",
+        "sub": "메트릭·로그"
+      },
+      {
+        "name": "알람·X-Ray",
+        "sub": "자동 대응·추적"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "요청이 엔드포인트의 컨테이너를 거쳐 갑니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "호출과 인스턴스 상태가 CloudWatch 지표로, stdout/stderr가 Logs로 나갑니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "임계치를 넘으면 알람이 SNS나 Auto Scaling을 부릅니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "다른 서비스와 엮여 지연이 불분명하면 X-Ray로 구간별 소요 시간을 봅니다"
+      }
+    ]
+  },
+  "w8d4-loop-mla-c01": {
+    "nodes": [
+      {
+        "name": "Model Monitor",
+        "sub": "드리프트 감지"
+      },
+      {
+        "name": "EventBridge",
+        "sub": "트리거"
+      },
+      {
+        "name": "Pipelines",
+        "sub": "재학습·평가·등록"
+      },
+      {
+        "name": "재배포",
+        "sub": "안전한 전환"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "Model Monitor가 데이터/모델 품질 위반을 보고합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "EventBridge가 이벤트를 받아 파이프라인을 시작합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "처리 → 학습 → 평가 → 조건부 모델 등록이 자동으로 돕니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "A/B·섀도 테스트나 가드레일로 안전하게 재배포합니다"
+      },
+      {
+        "active": [
+          0
+        ],
+        "text": "재배포된 모델을 다시 감시하며 루프가 닫힙니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2840,6 +2989,195 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "이벤트를 규칙으로 타깃에 라우팅할 뿐입니다"
+      }
+    ]
+  },
+  "w8d1-which-mla-c01": {
+    "boxes": [
+      {
+        "name": "데이터 품질 모니터",
+        "sub": "입력 분포"
+      },
+      {
+        "name": "모델 품질 모니터",
+        "sub": "정확도·F1 · ground truth"
+      },
+      {
+        "name": "편향 드리프트",
+        "sub": "Clarify · Day 2"
+      },
+      {
+        "name": "피처 기여도 드리프트",
+        "sub": "Clarify · Day 2"
+      }
+    ],
+    "options": [
+      {
+        "label": "입력 피처의 분포가 학습 때와 달라졌나",
+        "on": [
+          0
+        ],
+        "note": "라벨 없이 입력만 보면 됩니다"
+      },
+      {
+        "label": "실제 정확도가 떨어지는지",
+        "on": [
+          1
+        ],
+        "note": "나중에 수집한 정답을 예측과 짝지어야 합니다"
+      },
+      {
+        "label": "특정 그룹에 대한 공정성 변화",
+        "on": [
+          2
+        ],
+        "note": "Clarify 편향 드리프트 모니터입니다"
+      },
+      {
+        "label": "피처 중요도의 변화",
+        "on": [
+          3
+        ],
+        "note": "Clarify 피처 기여도 모니터입니다"
+      }
+    ]
+  },
+  "w8d2-monitor-mla-c01": {
+    "boxes": [
+      {
+        "name": "Data Quality",
+        "sub": "입력 분포"
+      },
+      {
+        "name": "Model Quality",
+        "sub": "ground truth 필요"
+      },
+      {
+        "name": "Bias Drift",
+        "sub": "공정성 변화 · facet 지정"
+      },
+      {
+        "name": "Feature Attribution Drift",
+        "sub": "피처 중요도 · 라벨 불필요"
+      }
+    ],
+    "options": [
+      {
+        "label": "운영 중 특정 인구 그룹에 대한 공정성 변화",
+        "on": [
+          2
+        ],
+        "note": "사후 편향 지표를 주기적으로 재계산합니다"
+      },
+      {
+        "label": "운영 중 각 피처의 중요도 변화",
+        "on": [
+          3
+        ],
+        "note": "베이스라인 대비 중요도 순위·크기를 봅니다"
+      },
+      {
+        "label": "정확도가 실제로 떨어지는지",
+        "on": [
+          1
+        ],
+        "note": "정답이 필요한 모델 품질 모니터입니다"
+      },
+      {
+        "label": "입력 분포가 변했는지",
+        "on": [
+          0
+        ],
+        "note": "데이터 품질 모니터입니다"
+      }
+    ]
+  },
+  "w8d4-deploy-mla-c01": {
+    "boxes": [
+      {
+        "name": "A/B 테스트",
+        "sub": "트래픽 분할 · 실응답"
+      },
+      {
+        "name": "섀도 테스트",
+        "sub": "사본만 · 실응답 없음"
+      },
+      {
+        "name": "Blue/Green 카나리·선형",
+        "sub": "점진 전환"
+      }
+    ],
+    "options": [
+      {
+        "label": "기존 90%, 새 모델 10%로 비즈니스 지표를 비교",
+        "on": [
+          0
+        ],
+        "note": "일부 실사용자에게 새 모델 응답이 실제로 나갑니다"
+      },
+      {
+        "label": "사용자에게 영향 없이 새 모델 응답만 검증",
+        "on": [
+          1
+        ],
+        "note": "운영 트래픽 사본을 새 모델에도 보냅니다"
+      },
+      {
+        "label": "전면 교체를 안전하게",
+        "on": [
+          2
+        ],
+        "note": "새 환경을 띄워 한 번에 또는 카나리·선형으로 전환합니다"
+      }
+    ]
+  },
+  "w8d5-which-mla-c01": {
+    "boxes": [
+      {
+        "name": "Model Monitor",
+        "sub": "데이터·모델 품질"
+      },
+      {
+        "name": "Clarify 모니터",
+        "sub": "편향·피처 기여도"
+      },
+      {
+        "name": "CloudWatch·X-Ray",
+        "sub": "지연·오류·트레이스"
+      },
+      {
+        "name": "재학습 루프",
+        "sub": "Pipelines + 안전 배포"
+      }
+    ],
+    "options": [
+      {
+        "label": "입력 분포나 정확도가 변했다",
+        "on": [
+          0
+        ],
+        "note": "캡처 → 베이스라인 → 스케줄 비교입니다"
+      },
+      {
+        "label": "공정성이나 피처 중요도가 변했다",
+        "on": [
+          1
+        ],
+        "note": "Clarify 기반 모니터입니다"
+      },
+      {
+        "label": "지연이 늘고 5xx 오류가 난다",
+        "on": [
+          2
+        ],
+        "note": "시스템 건강 문제는 CloudWatch와 X-Ray입니다"
+      },
+      {
+        "label": "감지 이후 자동 대응이 필요하다",
+        "on": [
+          3
+        ],
+        "note": "이벤트로 파이프라인을 돌리고 A/B·섀도로 재배포합니다"
       }
     ]
   },
