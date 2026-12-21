@@ -101,6 +101,87 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [4], text: '순환 뒤 새 빈 로그 파일이 지정한 권한으로 만들어집니다' },
     ],
   },
+  'w12d1-link-linux-master-1': {
+    nodes: [
+      { name: 'orig.txt', sub: '원본' },
+      { name: 'hard.txt', sub: '하드 링크 · 같은 inode' },
+      { name: 'soft.txt', sub: '심볼릭 링크 · 별도 inode' },
+      { name: '데이터', sub: '파일 내용' },
+    ],
+    steps: [
+      { active: [0, 1, 3], text: '하드 링크는 원본과 같은 inode 를 공유합니다' },
+      { active: [2, 0], text: '심볼릭 링크는 별도 inode 에 원본 경로를 담고 있습니다' },
+      { active: [1, 3], text: '원본을 지워도 하드 링크로는 데이터가 그대로 남습니다' },
+      { active: [2], text: '심볼릭 링크는 원본이 사라지면 깨진 링크가 됩니다' },
+    ],
+  },
+  'w12d2-fstab-linux-master-1': {
+    nodes: [
+      { name: '1 장치', sub: '/dev/sda1 · UUID' },
+      { name: '2 마운트 지점', sub: '/home' },
+      { name: '3 종류', sub: 'ext4 · xfs · swap' },
+      { name: '4 옵션', sub: 'defaults · noatime' },
+      { name: '5 dump', sub: '백업 여부' },
+      { name: '6 fsck 순서', sub: '루트=1 · 나머지=2' },
+    ],
+    steps: [
+      { active: [0], text: '1번 필드: 장치 또는 UUID/LABEL' },
+      { active: [1], text: '2번 필드: 마운트 지점' },
+      { active: [2], text: '3번 필드: 파일시스템 종류(ext4, xfs, swap)' },
+      { active: [3], text: '4번 필드: 마운트 옵션(defaults, noatime, ro)' },
+      { active: [4], text: '5번 필드: dump 백업 여부(0=안 함)' },
+      { active: [5], text: '6번 필드: fsck 검사 순서(0=검사 안 함, 1=루트, 2=나머지)' },
+    ],
+  },
+  'w12d2-cron-linux-master-1': {
+    nodes: [
+      { name: '분', sub: '0-59' },
+      { name: '시', sub: '0-23' },
+      { name: '일', sub: '1-31' },
+      { name: '월', sub: '1-12' },
+      { name: '요일', sub: '0-7 · 0과 7=일요일' },
+    ],
+    steps: [
+      { active: [0], text: '첫 필드는 분(0-59)입니다' },
+      { active: [1], text: '둘째 필드는 시(0-23)입니다' },
+      { active: [2], text: '셋째 필드는 일(1-31)입니다' },
+      { active: [3], text: '넷째 필드는 월(1-12)입니다' },
+      { active: [4], text: '다섯째 필드는 요일이며 0과 7이 모두 일요일입니다' },
+      { active: [0, 1], text: '예: 30 2 * * * 는 매일 02:30 에 실행됩니다' },
+    ],
+  },
+  'w12d3-lvm-linux-master-1': {
+    nodes: [
+      { name: 'PV', sub: '물리 볼륨' },
+      { name: 'VG', sub: '볼륨 그룹 · 저장 풀' },
+      { name: 'LV', sub: '논리 볼륨' },
+      { name: '파일시스템', sub: 'ext4 · xfs' },
+    ],
+    steps: [
+      { active: [0], text: 'pvcreate: 디스크나 파티션을 LVM용으로 초기화합니다' },
+      { active: [0, 1], text: 'vgcreate: PV 들을 하나의 볼륨 그룹으로 묶습니다' },
+      { active: [1, 2], text: 'lvcreate: VG 에서 논리 볼륨을 잘라냅니다' },
+      { active: [2, 3], text: 'mkfs 와 mount: 파일시스템을 만들어 디렉터리에 연결합니다' },
+      { active: [1], text: '확장 ①: vgextend 로 VG 에 PV 를 추가해 풀을 키웁니다' },
+      { active: [2], text: '확장 ②: lvextend 로 LV 를 키웁니다' },
+      { active: [3], text: '확장 ③: resize2fs / xfs_growfs 까지 해야 실제 용량이 늘어납니다' },
+    ],
+  },
+  'w12d4-job-linux-master-1': {
+    nodes: [
+      { name: '포그라운드', sub: '실행 중인 작업' },
+      { name: '일시 정지', sub: 'Ctrl + Z' },
+      { name: '백그라운드', sub: 'bg %번호' },
+      { name: '종료', sub: 'Ctrl + C' },
+    ],
+    steps: [
+      { active: [0], text: '셸에서 실행 중인 작업이 포그라운드에 있습니다' },
+      { active: [0, 1], text: 'Ctrl + Z(SIGTSTP)를 누르면 작업이 일시 정지됩니다' },
+      { active: [1, 2], text: 'bg %1 로 멈춘 작업을 백그라운드에서 재개합니다' },
+      { active: [2, 0], text: 'fg %1 로 다시 포그라운드로 가져옵니다' },
+      { active: [0, 3], text: 'Ctrl + C(SIGINT)는 정지가 아니라 종료입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -158,6 +239,38 @@ export const PICKS: Record<string, PickData> = {
       { label: 'allow 먼저, 없으면 deny', on: [3], note: '둘 다 해당 없으면 기본 허용입니다.' },
       { label: '권한은 맞는데 접근 거부', on: [4], note: 'SELinux 컨텍스트를 의심하고, 운영에서는 끄지 말고 컨텍스트를 고칩니다.' },
       { label: 'wtmp · btmp 조회', on: [5], note: '바이너리라 last · lastb 전용 명령으로 읽습니다.' },
+    ],
+  },
+  'w12d1-signal-linux-master-1': {
+    boxes: [
+      { name: 'kill -15', sub: 'TERM · 기본' },
+      { name: 'kill -9', sub: 'KILL' },
+      { name: 'kill -1', sub: 'HUP' },
+      { name: 'kill -19', sub: 'STOP' },
+    ],
+    options: [
+      { label: '정리하고 정상 종료', on: [0], note: '시그널을 안 주면 기본이 15(TERM)이고 무시될 수 있습니다.' },
+      { label: '멈춘 프로세스를 확실히 종료', on: [1], note: 'SIGKILL 은 프로세스가 무시할 수 없는 강제 종료입니다.' },
+      { label: '데몬이 설정 파일을 다시 읽게', on: [2], note: 'SIGHUP 으로 설정을 다시 읽힙니다.' },
+      { label: '무시 불가능한 시그널', on: [1, 3], note: 'SIGKILL(9)과 SIGSTOP(19)만 무시할 수 없습니다.' },
+    ],
+  },
+  'w12d5-now-linux-master-1': {
+    boxes: [
+      { name: 'systemctl start', sub: '지금 시작' },
+      { name: 'mount', sub: '지금 연결' },
+      { name: 'at', sub: '한 번만' },
+      { name: 'systemctl enable', sub: '부팅 시 자동 시작' },
+      { name: '/etc/fstab', sub: '영구 마운트' },
+      { name: 'crontab', sub: '정기 반복' },
+    ],
+    options: [
+      { label: '지금 서비스를 켠다', on: [0], note: 'start 는 지금만 동작시킵니다.' },
+      { label: '부팅 후에도 자동 시작', on: [3], note: 'enable 이 부팅 시 자동 시작을 등록합니다.' },
+      { label: '지금 디스크를 연결', on: [1], note: 'mount 만 하면 재부팅 시 사라집니다.' },
+      { label: '재부팅해도 마운트 유지', on: [4], note: '영구 마운트는 /etc/fstab 등록이 필수입니다.' },
+      { label: '미래의 특정 시각에 한 번만 실행', on: [2], note: 'at 은 일회성, 반복이 아닙니다.' },
+      { label: '정기적으로 반복 실행', on: [5], note: '반복은 cron 입니다.' },
     ],
   },
 };
