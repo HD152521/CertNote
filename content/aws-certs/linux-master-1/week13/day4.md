@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 보안·방화벽·로그 작업형: 규칙을 쓰고 컨텍스트를 바로잡는다
 
-## 📌 핵심 정리
+오늘은 방화벽 규칙, SELinux 컨텍스트, 로그 분류·순환 설정을 직접 쓰는 작업형을 본다.
+
+## 오늘의 큰 그림
 
 - 보안 작업형은 **규칙과 설정을 직접 작성**하게 한다. 방향·타깃·zone·type·facility.priority가 한 글자도 틀리면 안 된다.
 - iptables는 **테이블→체인→규칙**. 규칙은 위→아래 첫 매칭에서 멈추므로 `-A`(끝)와 `-I`(앞)의 위치가 결과를 바꾼다.
@@ -10,7 +13,7 @@
 - rsyslog는 `facility.priority`로 분배하며 **지정 수준 이상**을 기록한다. `.none`은 제외, `.=`는 그 수준만.
 - logrotate는 `주기 + rotate N + compress`가 뼈대. TCP Wrapper는 **allow 우선**, 둘 다 없으면 허용이다.
 
-## iptables — netfilter를 손으로 제어
+## iptables
 
 - iptables는 커널 netfilter를 **테이블→체인→규칙** 구조로 제어한다.
 - filter 테이블의 세 체인은 방향으로 외운다.
@@ -21,6 +24,20 @@
 | `OUTPUT` | 나감(서버에서) | 내→외부 DNS |
 | `FORWARD` | 통과(라우팅) | 게이트웨이 경유 |
 
+> ⚠️ **치명적 함정**: 원격 SSH 중에 `iptables -P INPUT DROP`을 먼저 하면 **자기 자신이 끊긴다**. 반드시 22번 ACCEPT 규칙을 먼저 넣고 정책을 바꿔야 한다.
+
+**순서가 전부**: 규칙은 위→아래로 매칭되고 첫 매칭에서 멈춘다. "모두 DROP"이 위에 있으면 뒤(`-A`)의 ACCEPT는 도달 못 한다 → `-I`로 앞에 삽입해야 효과.
+
+```check
+q: 원격 SSH 로 관리 중인 서버의 기본 정책을 DROP 으로 바꾸려 한다. 올바른 순서는?
+- 정책을 DROP 으로 바꾼 뒤 22번 허용 규칙을 넣는다
++ 22번 ACCEPT 규칙을 먼저 넣고 정책을 DROP 으로 바꾼다
+- 22번 규칙은 -A 가 아니라 아무 때나 넣어도 된다
+- 정책 변경 없이 모든 규칙을 지운다
+why: 정책을 먼저 DROP 하면 자기 SSH 접속이 끊깁니다. 허용 규칙을 앞서 넣어야 합니다.
+```
+
+<!-- more -->
 - 주요 옵션과 타깃은 다음과 같다.
 
 | 옵션 | 의미 | 타깃 | 의미 |
@@ -54,16 +71,39 @@ iptables -F                           # 전체 규칙 플러시
 # 저장(재부팅 후 유지) — 메모리에만 있으므로 필수
 service iptables save                 # 또는 iptables-save > /etc/sysconfig/iptables
 ```
+<!-- /more -->
 
-> ⚠️ **치명적 함정**: 원격 SSH 중에 `iptables -P INPUT DROP`을 먼저 하면 **자기 자신이 끊긴다**. 반드시 22번 ACCEPT 규칙을 먼저 넣고 정책을 바꿔야 한다.
-
-**순서가 전부**: 규칙은 위→아래로 매칭되고 첫 매칭에서 멈춘다. "모두 DROP"이 위에 있으면 뒤(`-A`)의 ACCEPT는 도달 못 한다 → `-I`로 앞에 삽입해야 효과.
-
-## firewall-cmd — firewalld의 zone 기반 방화벽
+## firewalld
 
 - firewalld는 신뢰 수준을 **zone**으로 묶어 관리한다.
 - 런타임과 영구 설정이 분리돼 있다는 점이 핵심이다.
 
+| 옵션 | 의미 |
+|------|------|
+| `--add-service` / `--add-port` | 서비스명/포트 허용 |
+| `--permanent` | 영구 저장(즉시 적용 X) |
+| `--reload` | permanent를 현재 세션에 반영 |
+| `--list-all` | 현재 규칙 전체 확인 |
+| `--get-default-zone` | 기본 zone 조회 |
+
+> ⚠️ **핵심 함정**: `--permanent`만 쓰면 **지금은 적용 안 된다**. `--reload`를 해야 현재 세션에 반영된다. 반대로 `--reload` 없이 `--add-service`만 하면 재부팅 시 사라진다. "영구 + 즉시" = `--permanent` 후 `--reload`.
+
+**iptables vs firewalld 저장**: iptables는 `service iptables save`, firewalld는 `--permanent`. 둘 다 "메모리 규칙은 휘발된다"는 같은 문제를 다르게 해결.
+
+```demo
+w13d4-reload-linux-master-1
+```
+
+```check
+q: http 서비스를 재부팅 후에도 유지되게 허용하고 지금 바로 반영하려면?
+- --add-service=http 만 실행한다
+- --reload 만 실행한다
+- --permanent --add-service=http 만 실행한다
++ --permanent --add-service=http 를 하고 --reload 한다
+why: --permanent 는 저장만 하고 현재 세션에는 적용하지 않으므로 --reload 가 필요합니다.
+```
+
+<!-- more -->
 ```bash
 # 상태·기본 정보
 firewall-cmd --state                       # 동작 여부
@@ -82,30 +122,12 @@ firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192
 firewall-cmd --permanent --remove-service=http
 firewall-cmd --reload
 ```
+<!-- /more -->
 
-| 옵션 | 의미 |
-|------|------|
-| `--add-service` / `--add-port` | 서비스명/포트 허용 |
-| `--permanent` | 영구 저장(즉시 적용 X) |
-| `--reload` | permanent를 현재 세션에 반영 |
-| `--list-all` | 현재 규칙 전체 확인 |
-| `--get-default-zone` | 기본 zone 조회 |
-
-> ⚠️ **핵심 함정**: `--permanent`만 쓰면 **지금은 적용 안 된다**. `--reload`를 해야 현재 세션에 반영된다. 반대로 `--reload` 없이 `--add-service`만 하면 재부팅 시 사라진다. "영구 + 즉시" = `--permanent` 후 `--reload`.
-
-**iptables vs firewalld 저장**: iptables는 `service iptables save`, firewalld는 `--permanent`. 둘 다 "메모리 규칙은 휘발된다"는 같은 문제를 다르게 해결.
-
-## SELinux — DAC 위의 강제 접근 제어
+## SELinux
 
 - SELinux는 전통 권한(DAC) 위에 type 기반 강제 제어(MAC)를 얹는다.
 - 세 모드와 컨텍스트가 핵심이다.
-
-```bash
-getenforce                    # 현재 모드 (Enforcing/Permissive/Disabled)
-setenforce 0                  # Permissive로 일시 전환
-setenforce 1                  # Enforcing로 일시 전환
-# 영구 변경(disabled 포함)은 /etc/selinux/config의 SELINUX= 수정 후 재부팅
-```
 
 | 모드 | 동작 |
 |------|------|
@@ -114,6 +136,27 @@ setenforce 1                  # Enforcing로 일시 전환
 | `Disabled` | SELinux 완전 비활성 |
 
 - 컨텍스트는 `user:role:type:level` 형식이며 **type이 핵심**이다.
+
+**진단 신호**: "권한(rwx)은 맞는데 접근이 안 된다" → SELinux 의심. `setenforce 0`으로 되면 SELinux 문제(운영에선 끄지 말고 `restorecon`/`chcon`으로 컨텍스트 수정).
+
+**chcon vs restorecon**: `chcon`은 직접 지정(재라벨링 시 사라질 수 있음), `restorecon`은 정책 기준 복원, `semanage fcontext`+`restorecon`이 영구적인 정석. setenforce로는 Disabled로 못 간다(영구는 config 파일).
+
+```check
+q: SELinux 모드 중 정책 위반을 차단하지 않고 로그만 남기는 것은?
+- Enforcing
+- Disabled
++ Permissive
+- Targeted
+why: Permissive 는 위반을 허용하되 로그만 남깁니다. Targeted 는 모드가 아니라 정책 유형입니다.
+```
+
+<!-- more -->
+```bash
+getenforce                    # 현재 모드 (Enforcing/Permissive/Disabled)
+setenforce 0                  # Permissive로 일시 전환
+setenforce 1                  # Enforcing로 일시 전환
+# 영구 변경(disabled 포함)은 /etc/selinux/config의 SELINUX= 수정 후 재부팅
+```
 
 ```bash
 ls -Z /var/www/html           # 파일 컨텍스트 확인 (-Z)
@@ -136,18 +179,29 @@ setsebool -P httpd_can_network_connect on    # -P=영구
 | `restorecon` | 기본 컨텍스트 복원 |
 | `semanage fcontext` | 컨텍스트 영구 정책 등록 |
 | `setsebool -P` | 불리언 영구 변경 |
+<!-- /more -->
 
-**진단 신호**: "권한(rwx)은 맞는데 접근이 안 된다" → SELinux 의심. `setenforce 0`으로 되면 SELinux 문제(운영에선 끄지 말고 `restorecon`/`chcon`으로 컨텍스트 수정).
-
-**chcon vs restorecon**: `chcon`은 직접 지정(재라벨링 시 사라질 수 있음), `restorecon`은 정책 기준 복원, `semanage fcontext`+`restorecon`이 영구적인 정석. setenforce로는 Disabled로 못 간다(영구는 config 파일).
-
-## rsyslog — 로그를 facility.priority로 분류
-
-![facility.priority는 지정 수준 이상을 기록하고, =는 그 수준만, none은 제외한다](/diagrams/linux-master-1-w13-syslog-priority.svg)
+## rsyslog
 
 - `/etc/rsyslog.conf`(또는 `/etc/rsyslog.d/*.conf`)가 로그를 분배한다.
 - 형식은 `facility.priority  대상`이다.
 
+- priority는 **지정 수준 이상**을 기록한다. 특수 표기는 다음과 같다.
+
+| 표기 | 의미 |
+|------|------|
+| `mail.info` | mail의 info **이상** 전부 |
+| `mail.=info` | 정확히 info 수준만 |
+| `mail.none` | mail은 **제외** |
+| `*.info` | 모든 facility의 info 이상 |
+
+보안 인증 로그를 `/var/log/secure`에 모으는 설정은 `authpriv.*  /var/log/secure`. `.none`은 제외, `.=`는 정확히 그 수준만.
+
+```demo
+w13d4-prio-linux-master-1
+```
+
+<!-- more -->
 ```text
 # facility.priority         대상파일
 *.info;mail.none;authpriv.none;cron.none   /var/log/messages
@@ -168,26 +222,29 @@ local7.*                                    /var/log/boot.log
 | `daemon` | 데몬 | `err`/`error` |
 | `local0~7` | 사용자 정의 | `crit`, `alert`, `emerg` |
 
-- priority는 **지정 수준 이상**을 기록한다. 특수 표기는 다음과 같다.
-
-| 표기 | 의미 |
-|------|------|
-| `mail.info` | mail의 info **이상** 전부 |
-| `mail.=info` | 정확히 info 수준만 |
-| `mail.none` | mail은 **제외** |
-| `*.info` | 모든 facility의 info 이상 |
-
 ```bash
 # 수정 후 적용
 systemctl restart rsyslog
 ```
+<!-- /more -->
 
-보안 인증 로그를 `/var/log/secure`에 모으는 설정은 `authpriv.*  /var/log/secure`. `.none`은 제외, `.=`는 정확히 그 수준만.
-
-## logrotate — 로그 순환·압축·보존
+## logrotate
 
 - `/etc/logrotate.conf`와 `/etc/logrotate.d/*`가 로그가 무한히 커지는 것을 막는다.
 
+| 지시어 | 의미 |
+|--------|------|
+| `daily`/`weekly`/`monthly` | 순환 주기 |
+| `rotate N` | 보관할 세대 수 |
+| `compress` | gzip 압축 |
+| `size` | 크기만 기준으로 순환 (주기 지시어와 함께 쓸 수 없고 뒤에 적은 쪽이 적용) |
+| `maxsize` / `minsize` | 주기 전이라도 크기 초과 시 순환 / 주기가 돼도 크기를 넘어야 순환 |
+| `create` | 새 파일 권한·소유 |
+| `postrotate`...`endscript` | 순환 후 명령 |
+
+**시험 해석**: `weekly` + `rotate 4` + `compress` = 매주 순환, 최근 4개(약 4주치)를 압축 보관, 초과분 삭제. 크기 기준은 `size`, 주기 기준은 `daily/weekly`.
+
+<!-- more -->
 ```text
 # /etc/logrotate.d/myapp
 /var/log/myapp/*.log {
@@ -205,37 +262,17 @@ systemctl restart rsyslog
 }
 ```
 
-| 지시어 | 의미 |
-|--------|------|
-| `daily`/`weekly`/`monthly` | 순환 주기 |
-| `rotate N` | 보관할 세대 수 |
-| `compress` | gzip 압축 |
-| `size` | 크기만 기준으로 순환 (주기 지시어와 함께 쓸 수 없고 뒤에 적은 쪽이 적용) |
-| `maxsize` / `minsize` | 주기 전이라도 크기 초과 시 순환 / 주기가 돼도 크기를 넘어야 순환 |
-| `create` | 새 파일 권한·소유 |
-| `postrotate`...`endscript` | 순환 후 명령 |
-
 ```bash
 logrotate -d /etc/logrotate.d/myapp   # 디버그(실제 실행 X, 동작 예측)
 logrotate -f /etc/logrotate.d/myapp   # 강제 즉시 순환
 ```
+<!-- /more -->
 
-**시험 해석**: `weekly` + `rotate 4` + `compress` = 매주 순환, 최근 4개(약 4주치)를 압축 보관, 초과분 삭제. 크기 기준은 `size`, 주기 기준은 `daily/weekly`.
-
-## TCP Wrapper — 서비스 단위 접근 제어
+## TCP Wrapper
 
 > ⚠️ **시험 범위 vs 현행**: TCP Wrapper(`hosts.allow`/`hosts.deny`)는 CentOS 6/7 시절의 시험 범위 개념이다. RHEL 8부터(Rocky 8/9 포함) `tcp_wrappers`/`libwrap`이 제거되어 sshd·vsftpd가 두 파일을 더는 참조하지 않으므로 **현행 Rocky에서는 효과가 없다**. 실무에서는 firewalld(rich rule)나 sshd의 `AllowUsers`·`Match` 설정을 쓴다.
 
 - 방화벽보다 상위 계층에서, libwrap을 쓰는 서비스(sshd, vsftpd 등)는 두 파일로 접근을 통제한다.
-
-```text
-# /etc/hosts.allow  (먼저 검사, 일치하면 허용)
-sshd: 192.168.1.0/24
-vsftpd: 192.168.1.10
-
-# /etc/hosts.deny   (그 다음 검사, 일치하면 거부)
-ALL: ALL
-```
 
 - 검사 순서는 **hosts.allow(허용) → hosts.deny(거부) → 둘 다 없으면 기본 허용**이다.
 - 문법은 `서비스 : 호스트`이며 `ALL`/`LOCAL`/`EXCEPT` 키워드를 쓴다.
@@ -247,6 +284,17 @@ ALL: ALL
 | `EXCEPT` | 예외 지정 |
 
 **순서가 결과를 바꾼다**: allow가 deny보다 우선. `hosts.deny`에 `ALL: ALL`을 두고 `hosts.allow`에 허용할 대상만 화이트리스트로 적는 것이 보안 정석. 둘 다 비면 모두 허용된다.
+
+<!-- more -->
+```text
+# /etc/hosts.allow  (먼저 검사, 일치하면 허용)
+sshd: 192.168.1.0/24
+vsftpd: 192.168.1.10
+
+# /etc/hosts.deny   (그 다음 검사, 일치하면 거부)
+ALL: ALL
+```
+<!-- /more -->
 
 ## 방화벽·보안 작업형 한눈에
 
@@ -274,7 +322,7 @@ logrotate -d /etc/logrotate.conf 2>&1 | head -20
 
 작업형은 결국 **정확한 옵션과 지시어**를 묻는다 — 방향 하나, type 하나, `--reload` 하나가 합격을 가른다.
 
-## 📖 용어
+## 용어
 
 - **netfilter** : 커널에 내장된 패킷 필터링 엔진. iptables와 firewalld 모두 이것을 조작한다.
 - **체인(INPUT/OUTPUT/FORWARD)** : 각각 서버로 들어오는·서버에서 나가는·서버를 통과하는 패킷에 적용되는 규칙 묶음.
