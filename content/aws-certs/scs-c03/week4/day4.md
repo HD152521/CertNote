@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 엣지 보안 통합: CloudFront(OAC, 서명 URL), ACM 인증서, 경계 보안 아키텍처
 
 지금까지의 WAF, Shield, Network Firewall는 각자 한 계층을 방어했다. 오늘은 이들을 *엣지에서 하나의 경계(perimeter)*로 묶는다. CloudFront는 단순 CDN이 아니라 보안 관점에서 "가장 앞에 선 방어선이자 정책 집행점"이다. 여기서 TLS 종료(ACM), 오리진 보호(OAC), 콘텐츠 접근 통제(서명 URL/쿠키), WAF·Shield 통합이 한데 모인다. 보안 시험은 "이 통제들을 어떻게 결합해 공격 표면을 최소화하는가"를 묻는다.
@@ -19,6 +20,19 @@ CloudFront 배포 하나에 다음이 결합된다:
 
 CloudFront에는 이름이 비슷해 헷갈리는 접근 통제가 넷 있다. 이들은 **서로 대체재가 아니라 서로 다른 질문에 답한다.** 이 구분이 4일차 문제의 바탕이다.
 
+```demo
+w4d4-1-scs-c03
+```
+
+```check
+q: 구독자에게 /premium/ 아래 수백 개 영상을 한 번에 접근시키려면?
+- 객체마다 서명 URL
++ 서명 쿠키
+- 버킷을 공개로 전환
+why: 서명 쿠키는 경로 패턴 전체에 대한 접근을 한 번에 줍니다.
+```
+
+<!-- more -->
 | 도구 | 답하는 질문 | 통제하는 방향 | 대상 | 상태 |
 |------|-------------|---------------|------|------|
 | **OAI**(Origin Access Identity) | 오리진에 누가 접근하는가 | CloudFront → S3 | S3 오리진만 | 레거시(SigV2, SSE-KMS 제약) |
@@ -32,6 +46,7 @@ CloudFront에는 이름이 비슷해 헷갈리는 접근 통제가 넷 있다. �
 - OAC만 쓰고 서명 URL을 빠뜨리면 → CloudFront URL을 아는 누구나 유료 콘텐츠를 받는다.
 
 > 🎯 **시나리오**: "유료 회원만 볼 수 있는 동영상을 CloudFront로 서비스한다. 회원은 링크를 공유해도 다른 사람이 못 보게 하고, 동시에 누구도 S3 버킷에서 원본을 직접 내려받지 못하게 하라"가 나오면 정답은 **서명 URL(또는 쿠키) + OAC + Block Public Access**의 세 겹 조합이다. 하나만 고르는 보기는 모두 오답이며, "IP 제한 조건을 서명 정책에 넣는다"는 링크 공유 방지를 강화하는 보조 수단으로 함께 제시될 수 있다.
+<!-- /more -->
 
 ## OAC vs OAI: 오리진 잠그기
 
@@ -39,8 +54,6 @@ S3 오리진을 공개 버킷으로 두면 누구나 버킷 URL로 직접 접근
 
 - **OAI(Origin Access Identity)**: 구형 메커니즘. SigV2 기반, SSE-KMS·동적 요청 일부 제한.
 - **OAC(Origin Access Control)**: 현행 권장. SigV4 서명, SSE-KMS 지원, 모든 리전·동적 요청 지원, 더 세밀한 제어. 신규 구성은 OAC를 쓴다.
-
-![S3 버킷 URL로의 직접 요청은 Block Public Access에 막히고, CloudFront가 OAC로 SigV4 서명해 보내는 요청만 버킷 정책의 SourceArn 조건을 통과한다](/diagrams/scs-c03-w4-oac-s3-lockdown.svg)
 
 ```json
 // S3 버킷 정책: 특정 CloudFront 배포만 허용
@@ -61,6 +74,19 @@ S3 오리진을 공개 버킷으로 두면 누구나 버킷 URL로 직접 접근
 }
 ```
 
+```demo
+w4d4-2-scs-c03
+```
+
+```check
+q: OAI에서 OAC로 이전할 때 주의할 점은?
+- OAI를 버킷 정책에서 즉시 지운다
++ 이전이 끝나기 전에 OAI를 지우지 않는다
+- 정책 변경이 필요 없다
+why: 배포가 아직 OAI를 쓰는 동안 지우면 접근이 끊깁니다.
+```
+
+<!-- more -->
 `AWS:SourceArn`으로 *특정 배포만* 허용하는 것이 중요하다. Service principal만 허용하면 다른 계정의 CloudFront도 접근 가능해질 수 있다(confused deputy 방지). 버킷의 **Block Public Access는 켜둔 채** OAC로만 접근하게 하는 것이 정석이다.
 
 > ⚠️ **함정**: OAC를 설정해도 S3 버킷 정책을 갱신하지 않으면 403이 난다. OAC는 CloudFront가 SigV4로 *서명해 요청*하게 만들 뿐, *허용*은 버킷 정책이 한다. 또한 SSE-KMS 암호화 객체라면 KMS 키 정책에 CloudFront service principal의 `kms:Decrypt`를 허용해야 한다 — 이를 누락하면 접근이 실패한다.
@@ -104,6 +130,7 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 ```
 
 > ⚠️ **함정**: OAI에서 OAC로 이전할 때 **기존 OAI를 버킷 정책에서 즉시 지우면 안 된다.** 배포 설정이 전 세계 엣지에 전파되는 동안 일부 엣지는 여전히 옛 방식으로 요청하기 때문이다. 올바른 순서는 (1) 버킷 정책에 OAC 허용문을 *추가*, (2) 배포에 OAC 연결·전파 완료 확인, (3) 그 다음에 OAI 허용문 제거다. 보안 강화 작업이 장애를 만드는 전형적 경로가 **"새 것을 켜기 전에 옛 것을 먼저 껐다"**이며, 이 순서 감각은 인증서 교체·키 회전 등 이 시험의 여러 주제에서 똑같이 요구된다.
+<!-- /more -->
 
 ## 서명 URL / 서명 쿠키: 콘텐츠 단위 접근 통제
 
@@ -136,6 +163,7 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 }
 ```
 
+<!-- more -->
 세 조건이 각각 다른 위험을 덮는다. `DateLessThan`은 **링크의 수명**을 끊어 유출된 URL이 영원히 유효해지는 것을 막고(유일한 필수 조건), `DateGreaterThan`은 예약 공개(사전 발급 후 특정 시각부터 유효)를 만들며, `IpAddress`는 **링크 공유를 억제**한다. 다만 `IpAddress`는 모바일 네트워크에서 IP가 바뀌면 정상 사용자도 끊기고, 기업 NAT 뒤에서는 같은 IP를 수백 명이 공유하므로 통제 효과가 희석된다 — **좋은 통제일수록 사용 맥락을 따진 뒤에 켠다.**
 
 ```bash
@@ -174,6 +202,7 @@ url = signer.generate_presigned_url(
 > 🎯 **시나리오**: "구독자만 `/premium/` 하위 수백 개 동영상에 1시간 동안 접근, 객체마다 URL을 새로 만들기는 번거롭다"는 전형적인 시나리오다. 정답은 **서명 쿠키**(경로 패턴 와일드카드 정책). 객체 하나에 한정된 단발 링크면 서명 URL. 둘의 선택 기준(단일 객체 vs 다수/경로)을 묻는다.
 
 서명 URL과 S3 presigned URL을 혼동하면 안 된다. S3 presigned URL은 S3가 직접 서명·검증하며 CloudFront·WAF·엣지 캐싱을 우회한다. CloudFront 서명 URL은 엣지에서 검증되어 WAF·Shield·캐싱·OAC 보호를 모두 거친다. 보안·성능 통제를 엣지에 모으고 싶다면 CloudFront 서명 URL + OAC 잠금이 정답이며, S3 직접 presigned URL은 그 통제들을 건너뛴다.
+<!-- /more -->
 
 ## 엣지에서의 TLS 종단: 인증서를 어디에 붙이고 어디서 끊는가
 
@@ -198,6 +227,19 @@ aws acm request-certificate \
   --region ap-northeast-2
 ```
 
+```demo
+w4d4-4-scs-c03
+```
+
+```check
+q: CloudFront에 연결할 ACM 인증서의 리전은?
+- 배포의 오리진 리전
++ us-east-1
+- 서울 리전
+why: CloudFront용 인증서는 반드시 us-east-1에 있어야 합니다.
+```
+
+<!-- more -->
 ACM 발급 인증서의 **개인키는 추출 불가**다. ACM이 통합 서비스(CloudFront, ALB, API Gateway)에 안전하게 배포하며 사용자가 개인키를 만질 수 없다 — 키 유출 위험을 구조적으로 제거한다. EC2에 직접 설치할 인증서가 필요하면 ACM 퍼블릭 인증서로는 불가능하고 다른 경로를 써야 한다(자세한 갈림길은 week6 day4).
 
 "개인키를 노출하지 않는다"는 ACM 설계는 *key custody(키 보관 책임)* 최소화 원칙이다. 개인키가 사용자 손에 닿지 않으면 유출·오용 경로가 사라진다. 이는 HSM·KMS와 같은 사상 — "비밀을 직접 다루지 말고 서비스가 대신 사용하게 하라". 자동 갱신과 결합하면 인증서 만료로 인한 장애(흔한 운영 사고)도 구조적으로 줄인다.
@@ -242,6 +284,7 @@ CloudFront 배포에 자체 도메인(`cdn.example.com`)을 붙이려면 **대�
 둘째, 뷰어 요청의 **SNI(TLS 핸드셰이크의 도메인)와 Host 헤더가 다를 수 있다**는 성질이 있다. 이를 악용해 검열·필터를 우회하는 기법이 **도메인 프론팅(domain fronting)** — 겉으로는 허용된 도메인으로 접속하는 것처럼 보이지만 실제로는 다른 목적지로 요청이 전달된다.
 
 도메인 프론팅은 한때 검열 우회 도구로 쓰였지만, 동시에 공격자가 **C2(명령·제어) 통신을 평판 좋은 CDN 도메인 뒤에 숨기는 수단**으로도 널리 악용됐다. 2018년 봄, 주요 CDN·클라우드 사업자들이 잇따라 이 동작을 차단하면서 SNI와 Host 헤더가 불일치하는 요청은 더 이상 통과하지 않게 됐다. 이 사건에서 얻을 교훈은 두 가지다. 첫째, **평판 기반 통제(도메인 허용 목록)는 그 도메인 뒤에 무엇이 있는지 보지 못한다** — 3일차의 SNI 기반 필터링이 갖는 근본 한계와 정확히 같은 지점이다. 둘째, 그래서 아웃바운드 통제는 도메인 목록 하나에 기대지 않고 **DNS 계층 통제·연결 계층 통제·행위 기반 탐지를 겹쳐** 두어야 한다. 어떤 단일 식별자(도메인, IP, UA)도 신뢰의 근거가 되기에는 약하다는 것이 이 주 전체를 관통하는 교훈이다.
+<!-- /more -->
 
 ## TLS 정책과 보안 헤더
 
@@ -285,9 +328,11 @@ aws cloudfront get-distribution-config --id E123ABC \
   }'
 ```
 
+<!-- more -->
 `Strict-Transport-Security`의 `preload`는 **되돌리기가 매우 어렵다.** 브라우저 preload 목록에 등재되면 그 도메인은 모든 하위 도메인까지 HTTPS 전용으로 강제되고, 목록에서 빠지기까지 오랜 시간이 걸린다. 내부 도구나 레거시 시스템이 아직 HTTP로 서비스되는 하위 도메인을 갖고 있다면 `includeSubDomains`와 `preload`가 그것들을 한꺼번에 죽인다. **보안 헤더는 강할수록 좋은 것이 아니라, 되돌릴 수 있는 것부터 순서대로 켜는 것**이 옳다 — max-age를 짧게 시작해 점진적으로 늘리는 것이 표준 절차다.
 
 보안 헤더를 CloudFront에서 주입하는 결정에는 숨은 트레이드오프가 있다. 장점은 명확하다 — 오리진이 여러 개(S3, ALB, Lambda URL)여도 헤더가 한 곳에서 일관되게 적용되고, 애플리케이션 팀이 각자 구현할 필요가 없다. 단점은 **정책이 애플리케이션과 분리되어 표류**한다는 것이다. 특히 CSP는 애플리케이션이 어떤 스크립트·스타일을 쓰는지에 강하게 의존하는데, 그 지식은 엣지가 아니라 애플리케이션에 있다. 그래서 실무의 절충은 **HSTS·nosniff·frame-options처럼 애플리케이션과 무관한 헤더는 엣지에서 강제하고, CSP처럼 애플리케이션 종속적인 헤더는 애플리케이션이 내보내되 엣지는 덮어쓰지 않는(`Override: false`) 형태**다. 통제를 어디에 두는가는 "어디에 지식이 있는가"를 따라가야 한다.
+<!-- /more -->
 
 ## 경계 보안 아키텍처: 통합 그림
 
@@ -319,8 +364,11 @@ aws cloudfront get-distribution-config --id E123ABC \
 
 WAF를 ALB에 붙였는데 사용자가 CloudFront를 우회해 ALB에 직접 접근하면 일부 통제가 무력화될 수 있다. 경계가 "엣지"라면 WAF는 *CloudFront(CLOUDFRONT scope)*에 붙이고, 오리진 ALB는 CloudFront prefix list로 직접 접근을 막아 경계를 한 줄로 정렬해야 한다. 통제 지점이 분산되면 우회 경로가 생긴다.
 
-![Route 53, CloudFront 엣지의 통제(WAF·Shield·지역 제한·서명 URL·헤더·TLS), 그리고 CloudFront만 받도록 잠근 오리진으로 이어지는 경계 구성](/diagrams/scs-c03-w4-edge-perimeter-stack.svg)
+```demo
+w4d4-6-scs-c03
+```
 
+<!-- more -->
 ### 경계가 새는 다섯 가지 경로
 
 경계 아키텍처를 검토할 때는 "무엇을 켰는가"가 아니라 **"어디로 빠져나갈 수 있는가"**를 먼저 센다. 실제 감사에서 반복해서 발견되는 누수 경로는 다음 다섯이다.
@@ -348,6 +396,7 @@ aws lambda list-function-url-configs --function-name my-func \
 ```
 
 `lambda list-function-url-configs`에서 `AuthType`이 `NONE`인 항목은 **인증 없이 인터넷에 열린 엔드포인트**다. 경계 감사에서 가장 먼저 확인해야 할 값이며, 필요하다면 함수 URL 앞에도 CloudFront + OAC를 세워 같은 경계 안으로 끌어들일 수 있다.
+<!-- /more -->
 
 ## 정리
 
@@ -358,8 +407,6 @@ aws lambda list-function-url-configs --function-name my-func \
 TLS와 관련해서는 **구간을 나눠 보는 습관**이 답을 만든다. 뷰어 구간과 오리진 구간은 별도의 정책과 별도의 인증서를 갖고, "전 구간 암호화"라는 요구는 두 구간 모두를 뜻한다. CloudFront용 인증서는 us-east-1, 리전 리소스용은 해당 리전 — 이 한 줄이 시험에서 매번 한 문제 값을 한다. 인증서를 *어떻게 발급하고 갱신할 것인가*는 week6 day4의 몫이고, 오늘은 *어디에 붙이고 어디서 끊을 것인가*가 주제였다.
 
 마지막으로, 이번 주 나흘이 하나의 문장으로 합쳐진다. **WAF는 요청의 의미를 읽고(1일), Shield는 규모를 흡수하며(2일), Network/DNS Firewall은 내부에서 나가는 길을 통제하고(3일), CloudFront와 오리진 잠금은 이 모든 통제가 우회되지 않도록 경계를 한 줄로 정렬한다(4일).** 어느 하나가 빠지면 나머지가 지키는 범위도 함께 줄어든다는 것이 엣지·경계 방어의 본질이다.
-
----
 
 ## 📝 연습 문제
 

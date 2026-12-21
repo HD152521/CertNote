@@ -74,6 +74,30 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "개발자 가설", "sub": "IAM 권한 문제"}, {"name": "Flow Logs", "sub": "ACCEPT·REJECT"}, {"name": "엔드포인트·DNS", "sub": "경로와 정책"}, {"name": "원인", "sub": "계층별로 갈라 확인"}],
     steps: [{"active": [0], "text": "개발자의 가설을 그대로 받아들이지 않습니다"}, {"active": [1], "text": "Flow Logs에서 REJECT가 있으면 SG/NACL, 없으면 그 위 계층입니다"}, {"active": [2], "text": "엔드포인트 정책과 Private DNS, 라우팅을 확인합니다"}, {"active": [3], "text": "timeout이면 네트워크, AccessDenied면 정책으로 계층을 먼저 가릅니다"}],
   },
+  "w4d1-1-scs-c03": {
+    nodes: [{"name": "요청", "sub": "HTTP 요청 도착"}, {"name": "우선순위 낮은 규칙", "sub": "먼저 평가"}, {"name": "Allow·Block", "sub": "종료 액션"}, {"name": "Count", "sub": "관측만, 계속 진행"}],
+    steps: [{"active": [0], "text": "요청 하나가 들어오면 Web ACL의 규칙을 우선순위 오름차순으로 평가합니다"}, {"active": [1], "text": "숫자가 작은 규칙부터 매칭을 확인합니다"}, {"active": [2], "text": "Allow나 Block에 매칭되면 즉시 종료합니다. 이후 규칙은 보지 않습니다"}, {"active": [3], "text": "Count는 종료하지 않고 다음 규칙으로 갑니다. 아무것도 매칭되지 않으면 기본 액션이 적용됩니다"}],
+  },
+  "w4d1-7-scs-c03": {
+    nodes: [{"name": "새 규칙 그룹", "sub": "Count로 배포"}, {"name": "로그 관측", "sub": "어떤 규칙이 매칭되나"}, {"name": "예외 설정", "sub": "해당 규칙만 Count로 내림"}, {"name": "Block 전환", "sub": "나머지 규칙은 Block"}],
+    steps: [{"active": [0], "text": "새 관리형 그룹은 Count로 먼저 배포합니다"}, {"active": [1], "text": "WAF 로그에서 정상 트래픽이 어떤 규칙에 걸렸는지 찾습니다"}, {"active": [2], "text": "그 규칙 하나만 Count로 내리거나 범위를 좁힙니다"}, {"active": [3], "text": "나머지는 Block으로 올립니다. 그룹 전체를 끄지 않습니다"}],
+  },
+  "w4d2-5-scs-c03": {
+    nodes: [{"name": "공격 트래픽", "sub": "전 세계에서 유입"}, {"name": "엣지(CloudFront·Route 53·GA)", "sub": "흡수·분산"}, {"name": "WAF·Shield", "sub": "검사·완화"}, {"name": "오리진", "sub": "정상 요청만 도달"}],
+    steps: [{"active": [0], "text": "공격자는 트래픽을 대량으로 보냅니다"}, {"active": [1], "text": "글로벌 엣지가 대역폭을 분산해 흡수합니다"}, {"active": [2], "text": "WAF와 Shield가 L7과 L3/L4를 각각 완화합니다"}, {"active": [3], "text": "오리진에는 정제된 요청만 닿습니다. 오리진이 직접 노출되면 이 방어를 우회합니다"}],
+  },
+  "w4d3-3-scs-c03": {
+    nodes: [{"name": "워크로드 서브넷", "sub": "기본 라우트 → 방화벽 엔드포인트"}, {"name": "방화벽 서브넷", "sub": "firewall endpoint"}, {"name": "IGW 또는 NAT", "sub": "인터넷"}, {"name": "귀환 경로", "sub": "같은 엔드포인트로"}],
+    steps: [{"active": [0], "text": "워크로드 서브넷의 기본 경로를 방화벽 엔드포인트로 보냅니다"}, {"active": [1], "text": "엔드포인트가 트래픽을 검사합니다"}, {"active": [2], "text": "통과한 트래픽이 IGW나 NAT로 나갑니다"}, {"active": [3], "text": "귀환 트래픽도 같은 엔드포인트를 지나야 합니다. 대칭 라우팅이 어긋나면 검사가 깨집니다"}],
+  },
+  "w4d3-4-scs-c03": {
+    nodes: [{"name": "스포크 VPC들", "sub": "계정마다 워크로드"}, {"name": "Transit Gateway", "sub": "appliance mode"}, {"name": "검사 VPC", "sub": "Network Firewall"}, {"name": "인터넷", "sub": "중앙 egress"}],
+    steps: [{"active": [0, 1], "text": "스포크 VPC의 트래픽이 Transit Gateway로 모입니다"}, {"active": [1, 2], "text": "appliance mode로 같은 흐름이 같은 AZ의 방화벽 엔드포인트를 지납니다"}, {"active": [2], "text": "검사 VPC에서 IPS와 도메인 필터링을 한 번에 적용합니다"}, {"active": [2, 3], "text": "통과한 트래픽만 인터넷으로 나갑니다"}],
+  },
+  "w4d4-2-scs-c03": {
+    nodes: [{"name": "뷰어", "sub": "CloudFront 경유"}, {"name": "CloudFront", "sub": "SigV4로 서명(OAC)"}, {"name": "S3 버킷 정책", "sub": "CloudFront 서비스 주체 + SourceArn"}, {"name": "S3 직접 접근", "sub": "Block Public Access로 차단"}],
+    steps: [{"active": [0, 1], "text": "뷰어는 CloudFront를 통해서만 접근합니다"}, {"active": [1, 2], "text": "OAC가 SigV4로 서명해 오리진에 요청합니다"}, {"active": [2], "text": "버킷 정책이 해당 배포의 SourceArn만 허용해야 합니다. 정책을 갱신하지 않으면 403입니다"}, {"active": [3], "text": "버킷 URL로 직접 접근하는 경로는 닫혀 있어야 WAF와 서명 URL을 우회하지 못합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -220,5 +244,57 @@ export const PICKS: Record<string, PickData> = {
   "w3d5-2-scs-c03": {
     boxes: [{"name": "RDS PubliclyAccessible", "sub": "퍼블릭 주소 부여"}, {"name": "IGW 경로", "sub": "서브넷 라우팅"}, {"name": "SG·NACL", "sub": "허용 여부"}],
     options: [{"label": "PubliclyAccessible이 켜져 있다", "on": [0], "note": "퍼블릭 DNS·IP가 붙습니다. 끕니다"}, {"label": "서브넷 라우팅에 IGW 경로가 있다", "on": [1], "note": "IGW 경로가 없어야 인터넷에서 닿지 않습니다"}, {"label": "SG가 0.0.0.0/0을 허용한다", "on": [2], "note": "세 조건이 모두 성립해야 노출이므로 하나만 끊어도 차단됩니다"}],
+  },
+  "w4d1-3-scs-c03": {
+    boxes: [{"name": "CAPTCHA", "sub": "사람인지 퍼즐로 검증, 마찰 큼"}, {"name": "Challenge", "sub": "정상 클라이언트인지 조용히 검증"}, {"name": "Block", "sub": "즉시 차단"}],
+    options: [{"label": "봇·스크래핑을 막되 사람은 통과", "on": [0], "note": "퍼즐을 풀게 해 사람임을 검증합니다"}, {"label": "브라우저가 아닌 단순 스크립트 걸러내기", "on": [1], "note": "사용자 마찰 없이 정상 클라이언트인지 확인합니다"}, {"label": "확실한 공격 패턴", "on": [2], "note": "바로 차단합니다"}],
+  },
+  "w4d1-4-scs-c03": {
+    boxes: [{"name": "IP별 집계", "sub": "기본 키"}, {"name": "URI·헤더 등 키 조합", "sub": "집계 키 변경"}, {"name": "한계 초과", "sub": "Block·CAPTCHA"}],
+    options: [{"label": "로그인 엔드포인트의 무차별 대입", "on": [0, 2], "note": "로그인 경로에만 적용한 속도 규칙으로 IP별 요청 수를 제한합니다"}, {"label": "NAT 뒤 여러 사용자가 한 IP로 보인다", "on": [1], "note": "IP만으로는 오탐이 납니다. 다른 키 조합으로 집계합니다"}, {"label": "정상 사용자가 한계를 넘는다", "on": [2], "note": "먼저 Count로 관측해 임계값을 조정합니다"}],
+  },
+  "w4d2-1-scs-c03": {
+    boxes: [{"name": "체적 공격 L3", "sub": "대역폭 고갈"}, {"name": "상태 고갈 L4", "sub": "연결 테이블 고갈"}, {"name": "애플리케이션 L7", "sub": "애플리케이션 자원 고갈"}],
+    options: [{"label": "UDP reflection, DNS amplification", "on": [0], "note": "엣지 분산으로 대역폭을 흡수합니다"}, {"label": "SYN flood", "on": [1], "note": "SYN cookie 같은 연결 상태 완화로 막습니다"}, {"label": "HTTP flood, Slowloris", "on": [2], "note": "WAF의 속도 기반 규칙과 CAPTCHA로 막습니다"}],
+  },
+  "w4d2-2-scs-c03": {
+    boxes: [{"name": "Shield Standard", "sub": "자동·무료, L3/L4"}, {"name": "Shield Advanced", "sub": "구독, 등록한 리소스"}, {"name": "SRT", "sub": "전문가 지원"}],
+    options: [{"label": "아무 설정 없이 흔한 공격을 막고 싶다", "on": [0], "note": "모든 AWS 리소스에 자동 적용됩니다"}, {"label": "구독만 하고 리소스를 등록하지 않았다", "on": [1], "note": "등록한 리소스만 보호됩니다. 구독만으로 전부 보호되지 않습니다"}, {"label": "공격 중 전문가에게 도움받고 환급을 요청한다", "on": [1, 2], "note": "SRT 위임은 공격 전에 역할과 연락처를 준비해야 합니다"}],
+  },
+  "w4d2-6-scs-c03": {
+    boxes: [{"name": "CloudFront managed prefix list", "sub": "SG에서 CloudFront만 허용"}, {"name": "비밀 헤더", "sub": "오리진이 검증"}, {"name": "오리진 직접 노출", "sub": "엣지 우회"}],
+    options: [{"label": "ALB 보안 그룹이 0.0.0.0/0을 허용", "on": [2], "note": "공격자가 오리진 주소를 알면 엣지를 우회해 직접 공격합니다"}, {"label": "SG를 CloudFront prefix list로 제한", "on": [0], "note": "CloudFront IP에서 오는 트래픽만 오리진에 도달합니다"}, {"label": "CloudFront가 비밀 헤더를 붙인다", "on": [1], "note": "오리진이나 WAF가 헤더를 검증해 다른 경로의 요청을 거부합니다"}],
+  },
+  "w4d3-1-scs-c03": {
+    boxes: [{"name": "보안 그룹", "sub": "ENI, IP·포트"}, {"name": "NACL", "sub": "서브넷, IP·포트"}, {"name": "Network Firewall", "sub": "페이로드·SNI·Host"}, {"name": "DNS Firewall", "sub": "DNS 질의 이름"}],
+    options: [{"label": "특정 도메인으로의 아웃바운드를 막는다", "on": [2, 3], "note": "도메인은 SG·NACL이 보지 못합니다. TLS SNI나 DNS 질의 이름으로 통제합니다"}, {"label": "IPS 시그니처로 페이로드를 검사한다", "on": [2], "note": "Network Firewall이 Suricata 규칙으로 검사합니다"}, {"label": "IP·포트만으로 충분하다", "on": [0, 1], "note": "SG와 NACL이 우회 불가로 강제합니다"}],
+  },
+  "w4d3-2-scs-c03": {
+    boxes: [{"name": "Default order", "sub": "pass → drop → alert"}, {"name": "Strict order", "sub": "작성한 순서대로"}, {"name": "블랙리스트", "sub": "나쁜 것만 차단"}, {"name": "화이트리스트", "sub": "허용한 것 외 전부 차단"}],
+    options: [{"label": "알려진 위협 시그니처 IPS", "on": [0, 2], "note": "순서를 바꿔도 결과가 같고 매칭이 없으면 통과합니다"}, {"label": "아웃바운드 도메인 허용 목록", "on": [1, 3], "note": "Strict order에서 허용 규칙 뒤에 기본 drop 액션을 지정합니다"}],
+  },
+  "w4d3-5-scs-c03": {
+    boxes: [{"name": "NXDOMAIN", "sub": "도메인 없음"}, {"name": "NODATA", "sub": "레코드 없음"}, {"name": "OVERRIDE", "sub": "싱크홀 IP"}, {"name": "ALERT", "sub": "관측만"}],
+    options: [{"label": "명확한 악성 도메인", "on": [0], "note": "즉시 실패시켜 재시도를 줄입니다"}, {"label": "정책상 금지된 서비스", "on": [1], "note": "도메인 존재는 인정하고 레코드만 없다고 답합니다"}, {"label": "감염 호스트를 추적한다", "on": [2], "note": "싱크홀 IP로 응답하면 접속을 시도한 호스트를 역추적할 수 있습니다"}, {"label": "도입 초기 튜닝", "on": [3], "note": "정상 응답을 주고 영향 없이 관측합니다"}],
+  },
+  "w4d4-1-scs-c03": {
+    boxes: [{"name": "OAC", "sub": "CloudFront → 오리진 접근"}, {"name": "서명 URL", "sub": "객체 하나"}, {"name": "서명 쿠키", "sub": "경로 전체"}, {"name": "OAI", "sub": "레거시"}],
+    options: [{"label": "S3 오리진을 CloudFront로만 열고 싶다", "on": [0], "note": "OAC가 현행 방식입니다. OAI는 레거시입니다"}, {"label": "영화 한 편 다운로드 링크", "on": [1], "note": "한 객체에 대한 시간 제한 접근입니다"}, {"label": "/premium/ 하위 수백 개 동영상을 1시간 허용", "on": [2], "note": "객체마다 URL을 만들지 않고 쿠키 하나로 경로 패턴을 허용합니다"}],
+  },
+  "w4d4-4-scs-c03": {
+    boxes: [{"name": "뷰어 ↔ CloudFront", "sub": "Viewer Protocol Policy"}, {"name": "CloudFront ↔ 오리진", "sub": "Origin Protocol Policy"}, {"name": "ACM 인증서", "sub": "CloudFront용은 us-east-1"}],
+    options: [{"label": "뷰어 구간을 HTTPS로 강제", "on": [0], "note": "redirect-to-https를 씁니다"}, {"label": "전 구간 암호화가 요구된다", "on": [0, 1], "note": "오리진 구간도 https-only로 맞춥니다"}, {"label": "CloudFront에 쓸 인증서를 발급한다", "on": [2], "note": "글로벌 엣지 서비스이므로 us-east-1에 있어야 합니다"}],
+  },
+  "w4d4-6-scs-c03": {
+    boxes: [{"name": "오리진 직접 접근", "sub": "ALB·EC2가 열림"}, {"name": "S3 직접 접근", "sub": "버킷이 느슨함"}, {"name": "대체 진입점", "sub": "API Gateway·Lambda URL"}, {"name": "다른 배포", "sub": "타 계정 CloudFront"}],
+    options: [{"label": "ALB가 인터넷에 열려 있다", "on": [0], "note": "CloudFront prefix list SG와 X-Origin-Verify 헤더로 닫습니다"}, {"label": "버킷이 공개거나 정책이 느슨하다", "on": [1], "note": "OAC, SourceArn, Block Public Access를 함께 씁니다"}, {"label": "별도 공개 엔드포인트가 있다", "on": [2], "note": "공개 엔드포인트를 모두 목록화하고 같은 통제를 겁니다"}, {"label": "서비스 주체만 허용해 타 계정 배포가 접근", "on": [3], "note": "리소스 정책에 SourceArn을 반드시 지정합니다"}],
+  },
+  "w4d5-1-scs-c03": {
+    boxes: [{"name": "WAF", "sub": "L7 요청 검사"}, {"name": "Shield", "sub": "L3/L4 DDoS 완화"}, {"name": "Network Firewall", "sub": "아웃바운드·IPS"}, {"name": "CAPTCHA·속도 규칙", "sub": "로그인 남용"}],
+    options: [{"label": "SQLi·XSS", "on": [0], "note": "WAF 관리형 규칙과 TextTransformation으로 막습니다"}, {"label": "SYN·UDP flood", "on": [1], "note": "Shield가 엣지에서 흡수하고 완화합니다"}, {"label": "VPC 아웃바운드 도메인 통제와 IPS", "on": [2], "note": "Network Firewall stateful 규칙을 씁니다"}, {"label": "로그인 무차별 대입", "on": [0, 3], "note": "WAF 속도 기반 규칙에 CAPTCHA를 결합합니다"}],
+  },
+  "w4d5-2-scs-c03": {
+    boxes: [{"name": "WAF", "sub": "리소스에 연결"}, {"name": "Shield", "sub": "자동 / 보호 등록"}, {"name": "Network Firewall", "sub": "라우팅으로 통과"}, {"name": "보안 그룹", "sub": "ENI에 부착"}],
+    options: [{"label": "리소스를 우회하면 무력해진다", "on": [0], "note": "오리진을 직접 노출하지 않아야 합니다"}, {"label": "미등록이면 Advanced 혜택이 없다", "on": [1], "note": "보호 대상을 명시적으로 등록해야 합니다"}, {"label": "라우팅이 누락되면 검사가 일어나지 않는다", "on": [2], "note": "방화벽 서브넷을 거치도록 경로를 구성해야 합니다"}, {"label": "우회 불가능하게 강제되는 통제", "on": [3], "note": "ENI에 붙어 있어 지나치지 않을 수 없습니다"}],
   },
 };
