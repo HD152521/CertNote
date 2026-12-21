@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 방화벽: iptables와 firewalld
 
-## 📌 핵심 정리
+오늘은 리눅스 방화벽의 구조와 iptables 체인·규칙, firewalld의 zone과 firewall-cmd를 본다.
+
+## 오늘의 큰 그림
 
 - 리눅스 방화벽의 엔진은 커널의 **netfilter**. 이를 직접 제어하는 저수준 도구가 **iptables**, 그 위의 고수준 관리자가 **firewalld**다.
 - iptables 구조는 **테이블 → 체인 → 규칙**. filter 테이블의 체인은 `INPUT`(들어옴)·`OUTPUT`(나감)·`FORWARD`(통과)다.
@@ -8,9 +11,7 @@
 - `DROP`은 조용히 버리고(무응답), `REJECT`는 거부 응답을 보낸다. `-A`는 끝에 추가, `-I`는 앞에 삽입 — 순서가 결과를 바꾼다.
 - firewalld는 **zone**(신뢰 수준 묶음)으로 관리한다. `firewall-cmd`의 최대 함정은 **런타임 vs `--permanent`(+ `--reload`)** 구분이다.
 
-## netfilter와 iptables: 테이블과 체인의 구조
-
-![목적지가 나면 INPUT, 거쳐 가면 FORWARD, 내가 보내면 OUTPUT 체인이며, 규칙은 위에서부터 보고 없으면 기본 정책이 적용된다](/diagrams/linux-master-1-w11-iptables-chains.svg)
+## netfilter 와 iptables 의 체인
 
 - iptables는 커널의 netfilter를 제어해 패킷을 검사하고 처리한다.
 - 구조는 **테이블(table) → 체인(chain) → 규칙(rule)**의 3계층이다.
@@ -31,7 +32,19 @@
 - 어떤 규칙과도 일치하지 않으면 **기본 정책(policy)**이 적용된다.
 - 이 "순서대로 매칭, 일치하면 즉시 처리"가 iptables를 이해하는 가장 중요한 원리다.
 
-## 기본 정책과 타깃: ACCEPT, DROP, REJECT
+```demo
+w11d3-chain-linux-master-1
+```
+
+```check
+q: 외부에서 이 서버로 들어오는 SSH 접속을 막으려면 어느 체인에 규칙을 넣는가?
+- OUTPUT
+- FORWARD
++ INPUT
+why: 목적지가 이 시스템인 패킷은 INPUT 체인이 다룹니다.
+```
+
+## 기본 정책과 DROP·REJECT
 
 - 각 체인은 **기본 정책**을 가진다. 규칙에 걸리지 않은 패킷의 운명을 결정하는 최후의 규칙이다.
 
@@ -44,16 +57,26 @@
 
 **DROP vs REJECT**: 둘 다 차단이지만 응답이 다르다. `DROP`은 패킷을 묵묵히 버려서 상대는 타임아웃까지 기다려야 한다(포트 스캔을 방해하는 효과). `REJECT`는 "거부됨"이라는 ICMP 응답을 즉시 보내 상대가 바로 알게 한다. 보안상 외부 노출 포트는 DROP, 내부망은 사용자 편의를 위해 REJECT를 쓰는 식으로 구분하기도 한다.
 
+> ⚠️ **원격 작업의 함정**: 원격 SSH로 접속한 상태에서 `iptables -P INPUT DROP`을 먼저 실행하면, SSH 허용 규칙을 추가하기 전에 **자기 자신이 끊긴다**. 반드시 SSH 허용 규칙(`-A INPUT -p tcp --dport 22 -j ACCEPT`)을 먼저 넣은 뒤 기본 정책을 DROP으로 바꿔야 한다. 실무와 시험 모두에서 함정이 된다.
+
+```check
+q: 패킷을 버리되 상대에게 아무 응답도 보내지 않는 타깃은?
++ DROP
+- REJECT
+- ACCEPT
+why: DROP 은 조용히 버리고, REJECT 는 거부 응답을 보냅니다.
+```
+
+<!-- more -->
 ```bash
 # 체인의 기본 정책을 DROP으로 설정 (-P = policy)
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
 iptables -P OUTPUT ACCEPT
 ```
+<!-- /more -->
 
-> ⚠️ **원격 작업의 함정**: 원격 SSH로 접속한 상태에서 `iptables -P INPUT DROP`을 먼저 실행하면, SSH 허용 규칙을 추가하기 전에 **자기 자신이 끊긴다**. 반드시 SSH 허용 규칙(`-A INPUT -p tcp --dport 22 -j ACCEPT`)을 먼저 넣은 뒤 기본 정책을 DROP으로 바꿔야 한다. 실무와 시험 모두에서 함정이 된다.
-
-## 규칙 작성: -A, -j, 그리고 매칭 조건
+## 규칙 작성: -A 와 -I
 
 - 규칙을 추가·삭제하는 핵심 옵션을 정확히 구분하는 것이 실기의 관건이다.
 
@@ -68,6 +91,13 @@ iptables -P OUTPUT ACCEPT
 | `-P 체인 타깃` | 기본 **정책 설정**(Policy) |
 | `-j 타깃` | 일치 시 수행할 **동작 지정**(Jump) |
 
+**-A vs -I의 순서 차이**: 체인은 위→아래로 매칭하므로 규칙의 위치가 결과를 바꾼다. `-A`는 맨 끝에 붙이고, `-I`는 맨 앞에 끼워 넣는다. 이미 "전부 DROP" 규칙이 위에 있다면, 그 뒤에 `-A`로 ACCEPT를 추가해봐야 이미 DROP에 걸려 도달하지 못한다. 이럴 땐 `-I`로 ACCEPT를 앞에 삽입해야 한다.
+
+```demo
+w11d3-order-linux-master-1
+```
+
+<!-- more -->
 - 매칭 조건을 지정하는 옵션도 함께 외워야 한다.
 
 | 옵션 | 의미 |
@@ -98,8 +128,7 @@ iptables -A INPUT -i lo -j ACCEPT
 # 이미 연결된 세션의 응답 패킷 허용 (상태 추적)
 iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 ```
-
-**-A vs -I의 순서 차이**: 체인은 위→아래로 매칭하므로 규칙의 위치가 결과를 바꾼다. `-A`는 맨 끝에 붙이고, `-I`는 맨 앞에 끼워 넣는다. 이미 "전부 DROP" 규칙이 위에 있다면, 그 뒤에 `-A`로 ACCEPT를 추가해봐야 이미 DROP에 걸려 도달하지 못한다. 이럴 땐 `-I`로 ACCEPT를 앞에 삽입해야 한다.
+<!-- /more -->
 
 ## 규칙 확인과 저장
 
@@ -122,7 +151,7 @@ service iptables save
 
 > ⚠️ **휘발성 주의**: iptables 규칙은 메모리에만 존재한다. 저장하지 않고 재부팅하면 모두 사라진다. RHEL 계열은 `service iptables save` 또는 `iptables-save`로 영속화해야 한다. 이를 모르고 "규칙이 사라졌다"고 당황하는 일이 흔하다.
 
-## firewalld: zone 기반의 동적 방화벽
+## firewalld 와 zone
 
 - iptables의 단점: 규칙을 하나씩 다뤄 직관적이지 않고, 규칙을 바꿀 때마다 전체를 다시 적용해 기존 연결이 끊길 수 있다.
 - RHEL 7부터 기본이 된 **firewalld**는 이를 개선한 고수준 관리 도구다.
@@ -139,7 +168,7 @@ service iptables save
 
 **zone의 발상**: iptables가 "규칙 한 줄 한 줄"을 다룬다면, firewalld는 "이 네트워크 카드는 공개망(public)이고, 저 카드는 내부망(internal)"처럼 **상황별 규칙 묶음**을 적용한다. 노트북을 공항 와이파이에 연결하면 public, 집에 오면 home zone으로 바꾸는 식의 유연함이 핵심이다.
 
-## firewall-cmd: firewalld를 다루는 명령
+## firewall-cmd: 런타임과 permanent
 
 - firewalld는 `firewall-cmd` 명령으로 제어한다.
 - 가장 중요한 개념은 **런타임(runtime)과 영구(permanent)의 구분**이다.
@@ -168,6 +197,17 @@ firewall-cmd --add-port=8080/tcp --permanent
 firewall-cmd --reload
 ```
 
+**--permanent 함정**: `firewall-cmd --add-service=http --permanent`만 실행하면 설정 파일에는 기록되지만 **지금 당장은 적용되지 않는다**. 반드시 `firewall-cmd --reload`를 이어서 해야 현재 세션에도 반영된다. 반대로 `--permanent` 없이 추가하면 지금은 되지만 재부팅 시 사라진다. "둘 다 하려면 한 번은 런타임, 한 번은 permanent"로 두 번 실행하거나, permanent 후 reload하는 방식을 쓴다.
+
+```check
+q: `firewall-cmd --add-service=http --permanent` 만 실행하면 어떻게 되는가?
+- 지금 즉시 적용되고 재부팅 후에는 사라진다
++ 설정 파일에는 기록되지만 --reload 전까지 지금은 적용되지 않는다
+- 오류가 나서 아무것도 기록되지 않는다
+why: --permanent 는 설정 파일에만 기록하므로 현재 세션에는 --reload 가 필요합니다.
+```
+
+<!-- more -->
 | 명령/옵션 | 의미 |
 |-----------|------|
 | `--list-all` | 현재 zone의 전체 설정 보기 |
@@ -177,10 +217,9 @@ firewall-cmd --reload
 | `--permanent` | 영구 적용 (재부팅 후 유지) |
 | `--reload` | 영구 설정을 런타임에 다시 로드 |
 | `--get-services` | 미리 정의된 서비스 목록 보기 |
+<!-- /more -->
 
-**--permanent 함정**: `firewall-cmd --add-service=http --permanent`만 실행하면 설정 파일에는 기록되지만 **지금 당장은 적용되지 않는다**. 반드시 `firewall-cmd --reload`를 이어서 해야 현재 세션에도 반영된다. 반대로 `--permanent` 없이 추가하면 지금은 되지만 재부팅 시 사라진다. "둘 다 하려면 한 번은 런타임, 한 번은 permanent"로 두 번 실행하거나, permanent 후 reload하는 방식을 쓴다.
-
-## iptables vs firewalld 정리
+## iptables 와 firewalld 비교
 
 | 항목 | iptables | firewalld |
 |------|----------|-----------|
@@ -197,7 +236,7 @@ firewall-cmd --reload
 
 내일은 TCP Wrapper, SELinux, 그리고 로그 관리로 보안의 폭을 넓힌다.
 
-## 📖 용어
+## 용어 정리
 
 - **netfilter** : 리눅스 커널에 내장된 패킷 필터링 프레임워크. iptables·firewalld가 모두 이것을 제어한다.
 - **iptables** : netfilter를 규칙 단위로 직접 제어하는 전통적 명령. 테이블→체인→규칙 3계층으로 동작한다.

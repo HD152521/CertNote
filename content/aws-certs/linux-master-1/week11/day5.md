@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 11 종합 복습: 공유, 방화벽, 보안의 큰 그림
 
-## 📌 핵심 정리
+오늘은 이번 주의 Samba, NFS, 방화벽, 접근 제어와 로그를 한 장으로 복습한다.
+
+## 오늘의 큰 그림
 
 - 이번 주 축은 **연결(공유)과 방어(보안)** — 열어야 쓸모가 있지만, 열린 만큼 위험하다.
 - 공유: 윈도가 섞이면 **Samba**(smbd 139/445, nmbd 137/138, `smb.conf`), 전부 리눅스면 **NFS**(rpcbind 111, `/etc/exports`).
@@ -8,7 +11,7 @@
 - 접근 제어: TCP Wrapper는 **allow 우선**, SELinux는 DAC 위의 **MAC**(모드 3종 + `type` 컨텍스트).
 - 최다 함정 3종: exports의 **괄호 앞 공백**, firewalld의 **`--permanent` 뒤 `--reload`**, `setenforce`로는 **disabled 불가**.
 
-## Day 1 복습: Samba — 윈도와의 다리
+## Day 1 복습: Samba
 
 - Samba는 윈도의 **SMB/CIFS** 프로토콜을 리눅스에서 구현해 이종 OS 간 파일·프린터 공유를 가능하게 한다.
 - 두 데몬이 핵심이다.
@@ -26,7 +29,7 @@
 
 > 💡 **한 줄 요약**: Samba는 **이중 권한 관문** — smb.conf의 Samba 권한과 리눅스 파일시스템 권한을 둘 다 통과해야 접근된다.
 
-## Day 2 복습: NFS — 유닉스 표준 공유
+## Day 2 복습: NFS
 
 - NFS는 **RPC 기반**이라 NFSv3까지는 포트 매퍼 **`rpcbind`(포트 111)**가 반드시 살아 있어야 한다(NFSv4는 2049만 사용).
 - 서버 설정은 `/etc/exports` 하나로, "디렉터리 클라이언트(옵션)" 형식이다.
@@ -50,7 +53,15 @@
 
 **선택 한 줄**: 전부 리눅스면 **NFS**, 윈도가 섞이면 **Samba**.
 
-## Day 3 복습: 방화벽 — iptables와 firewalld
+```check
+q: 리눅스 클라이언트에서 Samba 공유를 마운트할 때 쓰는 파일시스템 타입은?
+- nfs
+- ext4
++ cifs
+why: 윈도/Samba 공유는 cifs, 리눅스끼리의 NFS 는 nfs 입니다.
+```
+
+## Day 3 복습: 방화벽
 
 - iptables는 커널 **netfilter**를 제어하며 **테이블→체인→규칙** 구조다.
 - filter 테이블의 세 체인은 방향으로 외운다 — **INPUT(들어옴)·OUTPUT(나감)·FORWARD(통과)**.
@@ -80,9 +91,15 @@
 
 **보안 디버깅 신호**: "권한은 맞는데 접근이 안 된다" → SELinux 컨텍스트 의심. `setenforce 0`으로 사라지면 SELinux 문제(운영에선 끄지 말고 컨텍스트 수정).
 
-## 헷갈리기 쉬운 핵심 비교 한눈에
+```check
+q: `setenforce` 로 전환할 수 없는 SELinux 모드는?
+- permissive
+- enforcing
++ disabled
+why: setenforce 는 enforcing↔permissive 만 오가며, disabled 는 /etc/selinux/config 수정 후 재부팅입니다.
+```
 
-![공유(Samba, NFS)와 방어 계층(방화벽, TCP Wrapper, SELinux, 로그와 IDS)을 묶은 11주차 지도](/diagrams/linux-master-1-w11-week-map.svg)
+## 헷갈리기 쉬운 비교 한눈에
 
 | 헷갈림 | 정답 |
 |--------|------|
@@ -99,7 +116,11 @@
 
 아래 종합 문제로 한 주를 정리한다.
 
-## 📖 용어
+```demo
+w11d5-map-linux-master-1
+```
+
+## 용어 정리
 
 - **SMB/CIFS** : 윈도의 파일 공유 프로토콜. Samba가 리눅스에서 이것을 구현한다.
 - **smbd / nmbd** : Samba의 공유·인증 데몬(TCP 139/445) / NetBIOS 이름 해석 데몬(UDP 137/138).

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - NFS: 유닉스 세계의 표준 파일 공유
 
-## 📌 핵심 정리
+오늘은 유닉스 계열의 표준 파일 공유인 NFS의 구조, exports 설정, 마운트, Samba와의 차이를 본다.
+
+## 오늘의 큰 그림
 
 - **NFS**(Network File System)는 1984년 썬 마이크로시스템즈가 만든 유닉스/리눅스 표준 파일 공유. 원격 디렉터리를 로컬 디스크처럼 마운트한다.
 - NFS는 **RPC** 위에서 동작한다 → **NFSv3 이하**는 **`rpcbind`(포트 111)**가 살아 있지 않으면 마운트가 안 된다(NFSv4는 2049 포트만 사용).
@@ -8,7 +11,7 @@
 - 수정 후 적용은 `exportfs -ra`, 확인은 `exportfs -v`. 클라이언트는 `showmount -e`로 조회하고 `mount -t nfs`로 붙는다.
 - 리눅스끼리면 NFS(**IP·UID 신뢰**), 윈도가 섞이면 Samba(**계정 인증**).
 
-## NFS의 구조: RPC와 포트 매퍼
+## RPC 와 rpcbind
 
 - NFS는 단독으로 동작하지 않고 **RPC**(Remote Procedure Call, 원격 프로시저 호출) 위에서 동작한다.
 - RPC는 클라이언트가 원격 서버의 함수를 마치 로컬 함수처럼 호출하게 해주는 메커니즘이다.
@@ -17,16 +20,27 @@
 - 그래서 NFSv3에서는 `rpcbind`가 죽어 있으면 NFS가 동작하지 않는다.
 - NFSv4는 고정 포트 **2049**로 바로 접속하므로 클라이언트가 `rpcbind`를 거치지 않는다. 시험의 "NFS = rpcbind 필요"는 v3까지의 구조를 말한다.
 
-![NFSv3 는 rpcbind 에 포트를 묻고 NFSv4 는 2049 번으로 바로 접속한다](/diagrams/linux-master-1-w11-nfs-rpcbind.svg)
+NFSv3 동작의 전제는 **`rpcbind`(포트 111)가 살아 있어야 한다**는 것. v3에서 "NFS 마운트가 안 된다"의 1순위 원인은 서버나 클라이언트의 rpcbind 미실행, 또는 방화벽에서 111 포트가 막힌 것이다. `rpcinfo -p 서버IP`로 등록된 RPC 서비스를 확인할 수 있다.
 
+```demo
+w11d2-rpc-linux-master-1
+```
+
+```check
+q: NFSv3 에서 마운트가 안 될 때 1순위로 의심할 것은?
+- /etc/fstab 의 _netdev
++ rpcbind 미실행 또는 111 포트 차단
+- smbd 데몬 중지
+why: v3 는 rpcbind(포트 111)에 서비스 포트를 물어야 하므로, 이것이 막히면 마운트가 안 됩니다.
+```
+
+<!-- more -->
 | 구성 요소 | 역할 |
 |-----------|------|
 | `rpcbind` (포트 111) | RPC 서비스의 포트 정보를 중개하는 포트 매퍼 |
 | `nfs-server` (nfsd) | 실제 파일 입출력 요청을 처리하는 NFS 데몬 |
 | `mountd` (rpc.mountd) | 클라이언트의 mount 요청을 받아 권한을 검사 |
 | `rpc.statd` / `lockd` | 파일 잠금과 상태 복구 관리 |
-
-NFSv3 동작의 전제는 **`rpcbind`(포트 111)가 살아 있어야 한다**는 것. v3에서 "NFS 마운트가 안 된다"의 1순위 원인은 서버나 클라이언트의 rpcbind 미실행, 또는 방화벽에서 111 포트가 막힌 것이다. `rpcinfo -p 서버IP`로 등록된 RPC 서비스를 확인할 수 있다.
 
 ```bash
 # 서버에 등록된 RPC 서비스 목록 확인
@@ -36,10 +50,9 @@ rpcinfo -p localhost
 systemctl start rpcbind nfs-server
 systemctl enable rpcbind nfs-server
 ```
+<!-- /more -->
 
-## /etc/exports: 무엇을 누구에게 내보낼 것인가
-
-![exports에서 괄호 앞에 공백이 있으면 해당 호스트는 기본 ro가 되고 rw는 모든 호스트에 열린다](/diagrams/linux-master-1-w11-exports-space.svg)
+## /etc/exports 문법과 공백 함정
 
 - 서버 쪽 NFS 설정의 핵심은 **`/etc/exports`** 파일 하나다.
 - "어떤 디렉터리를, 어떤 클라이언트에게, 어떤 권한으로 내보낼지"를 한 줄에 하나씩 정의한다.
@@ -62,6 +75,20 @@ systemctl enable rpcbind nfs-server
 
 > ⚠️ **치명적 함정**: `192.168.1.10(rw)`와 `192.168.1.10 (rw)`는 전혀 다르다. 공백이 없으면 "10번 호스트에 rw 권한", 공백이 있으면 "10번 호스트에 기본 권한(ro), 그리고 **모든 호스트(`*`)에 rw 권한**"으로 해석된다. 보안 사고로 직결되는 차이다.
 
+```demo
+w11d2-space-linux-master-1
+```
+
+```check
+q: exports 에서 `192.168.1.10 (rw)` 처럼 공백을 넣으면?
+- 10번 호스트에만 rw 가 적용된다
+- 문법 오류로 무시된다
++ 10번은 기본 권한, 모든 호스트에 rw 가 열린다
+why: 공백이 있으면 괄호 옵션이 `*` 에 붙어 모든 호스트에 rw 가 부여됩니다.
+```
+
+## 클라이언트 지정 방식
+
 ### 클라이언트 지정 방식
 
 | 표기 | 의미 |
@@ -71,6 +98,8 @@ systemctl enable rpcbind nfs-server
 | `*.example.com` | 도메인 내 모든 호스트 (와일드카드) |
 | `*` | 모든 호스트 |
 | `server1` | 호스트 이름 |
+
+## export 옵션과 root_squash
 
 ### 주요 export 옵션
 
@@ -88,7 +117,7 @@ systemctl enable rpcbind nfs-server
 
 **root_squash의 의미**: NFS는 기본적으로 클라이언트의 root를 믿지 않는다. 클라이언트에서 root로 공유 파일을 만져도 서버에서는 `nobody`(익명 사용자, RHEL 7 이하는 `nfsnobody`)로 취급된다. 이것이 `root_squash`이며 기본값이다. `no_root_squash`는 신뢰하는 환경에서만 쓰는 위험한 옵션이다 — 클라이언트 root가 서버 파일을 root 권한으로 마음대로 다룰 수 있게 된다.
 
-## exportfs: exports를 적용하고 관리하기
+## exportfs 로 적용하기
 
 - `/etc/exports`를 수정한 뒤에는 그 내용을 NFS 서버에 적용해야 한다.
 - 서비스를 통째로 재시작하지 않고 export 테이블만 갱신하는 도구가 **`exportfs`**다.
@@ -114,7 +143,7 @@ exportfs -u 192.168.1.0/24:/srv/share
 
 `vi /etc/exports → exportfs -ra → exportfs -v로 확인`. NFS 서버를 재시작(`systemctl restart nfs-server`)해도 적용되지만, 운영 중에는 `exportfs -ra`로 무중단 갱신하는 것이 정석이다.
 
-## 클라이언트: showmount와 mount -t nfs
+## showmount 와 mount -t nfs
 
 - 클라이언트는 먼저 서버가 무엇을 내보내는지 확인하고, 그다음 마운트한다.
 - 서버의 export 목록을 조회하는 도구가 **`showmount`**다.
@@ -147,6 +176,8 @@ mount -t nfs -o rw,soft,timeo=30 192.168.1.100:/srv/share /mnt/share
 
 > ⚠️ **`_netdev` 옵션**: `/etc/fstab`에 NFS를 등록할 때 `_netdev`를 붙이면 "네트워크가 올라온 뒤에 마운트하라"는 뜻이다. 이를 빠뜨리면 부팅 중 네트워크가 준비되기 전에 마운트를 시도해 부팅이 멈출 수 있다.
 
+## hard 와 soft 마운트
+
 ### hard vs soft 마운트
 
 | 옵션 | 동작 |
@@ -156,7 +187,7 @@ mount -t nfs -o rw,soft,timeo=30 192.168.1.100:/srv/share /mnt/share
 
 **hard가 기본인 이유**: NFS는 데이터 무결성을 위해 기본적으로 `hard` 마운트를 쓴다. 서버가 잠시 멈춰도 복구되면 작업이 이어진다. 단, 서버가 영영 죽으면 프로세스가 무한 대기에 빠질 수 있어 응답성이 중요하면 `soft`를 쓰기도 한다. 과거의 `intr`(인터럽트 허용) 옵션은 커널 2.6.25 이후 무시되며, 지금은 `hard` 마운트에서도 `SIGKILL`로 대기 중인 프로세스를 끝낼 수 있다.
 
-## NFS vs Samba: 언제 무엇을 쓰는가
+## NFS 와 Samba 고르기
 
 - 두 공유 방식을 나란히 비교하면 시험 출제 포인트가 선명해진다.
 
@@ -174,9 +205,23 @@ mount -t nfs -o rw,soft,timeo=30 192.168.1.100:/srv/share /mnt/share
 
 **선택 기준 한 줄**: 공유 대상이 **전부 리눅스/유닉스**면 NFS, **윈도가 섞여 있으면** Samba. NFS는 IP(호스트) 단위 신뢰, Samba는 사용자 계정 단위 인증이라는 철학 차이가 핵심이다.
 
-**인증 모델의 차이**: NFS는 클라이언트의 UID/GID를 그대로 신뢰한다. 클라이언트에서 UID 1000인 사용자는 서버에서도 UID 1000으로 취급된다. 그래서 NFS 환경에서는 서버와 클라이언트의 사용자 UID를 일치시켜야(또는 NIS/LDAP로 통합) 권한 혼란이 없다. Samba는 그와 무관하게 Samba 자체 계정으로 인증한다.
+```demo
+w11d2-choose-linux-master-1
+```
 
-## 한눈에 보는 NFS 구축 흐름
+```check
+q: 공유 대상에 윈도가 섞여 있을 때 알맞은 것은?
+- NFS(IP 기반 신뢰)
+- exportfs 만 쓰면 된다
++ Samba(계정 인증)
+why: 리눅스끼리는 NFS, 윈도가 섞이면 Samba 를 씁니다.
+```
+
+<!-- more -->
+**인증 모델의 차이**: NFS는 클라이언트의 UID/GID를 그대로 신뢰한다. 클라이언트에서 UID 1000인 사용자는 서버에서도 UID 1000으로 취급된다. 그래서 NFS 환경에서는 서버와 클라이언트의 사용자 UID를 일치시켜야(또는 NIS/LDAP로 통합) 권한 혼란이 없다. Samba는 그와 무관하게 Samba 자체 계정으로 인증한다.
+<!-- /more -->
+
+## 구축 흐름 한눈에 보기
 
 ```bash
 # === 서버 측 ===
@@ -214,7 +259,7 @@ mount -t nfs 192.168.1.100:/srv/share /mnt/share
 
 내일은 시스템을 외부로부터 지키는 방화벽 — iptables와 firewalld를 다룬다.
 
-## 📖 용어
+## 용어 정리
 
 - **NFS** : 원격 서버의 디렉터리를 로컬 디스크처럼 마운트해 쓰는 유닉스/리눅스 표준 파일 공유.
 - **RPC** : 원격 서버의 함수를 로컬 함수처럼 호출하게 해주는 메커니즘. NFS가 이 위에서 동작한다.
