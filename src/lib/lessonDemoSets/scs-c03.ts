@@ -330,6 +330,38 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "탈취된 키", "sub": "GPU 대량 생성"}, {"name": "Cost Anomaly", "sub": "비용 이상 탐지"}, {"name": "경보", "sub": "Budgets·SNS"}, {"name": "SCP", "sub": "인스턴스 유형 제한"}],
     steps: [{"active": [0], "text": "공격자가 GPU 인스턴스를 대량 생성합니다"}, {"active": [1], "text": "비용 이상 탐지가 급증을 잡습니다"}, {"active": [2], "text": "알림으로 사람과 자동화를 깨웁니다"}, {"active": [3], "text": "SCP로 비싼 인스턴스 유형을 아예 막습니다"}],
   },
+  "w12d1-4-scs-c03": {
+    nodes: [{"name": "여러 탐지기", "sub": "GuardDuty·Inspector·Macie"}, {"name": "ASFF", "sub": "정규화"}, {"name": "Security Hub", "sub": "집계·점수"}, {"name": "위임 관리자", "sub": "다계정 통합"}],
+    steps: [{"active": [0], "text": "각 서비스가 결과를 냅니다"}, {"active": [1], "text": "ASFF 공통 포맷으로 맞춥니다"}, {"active": [2], "text": "한곳에서 집계하고 표준을 점검합니다"}, {"active": [3], "text": "위임 관리자가 조직 전체를 봅니다"}],
+  },
+  "w12d1-5-scs-c03": {
+    nodes: [{"name": "결과", "sub": "GuardDuty·Hub"}, {"name": "EventBridge", "sub": "패턴 매칭"}, {"name": "Lambda·SSM", "sub": "자동 교정"}, {"name": "SNS", "sub": "알림"}],
+    steps: [{"active": [0], "text": "탐지 결과가 이벤트로 나옵니다"}, {"active": [1], "text": "EventBridge 규칙이 매칭합니다"}, {"active": [2], "text": "Lambda나 SSM이 조치합니다"}, {"active": [3], "text": "SNS로 사람에게 알립니다"}],
+  },
+  "w12d2-3-scs-c03": {
+    nodes: [{"name": "명시적 Deny", "sub": "즉시 거부"}, {"name": "SCP·RCP", "sub": "조직 상한"}, {"name": "권한 경계", "sub": "개인 상한"}, {"name": "세션 정책", "sub": "세션 상한"}, {"name": "Allow", "sub": "부여"}],
+    steps: [{"active": [0], "text": "어디든 명시적 Deny가 있으면 거부합니다"}, {"active": [1], "text": "조직 정책이 허용 범위여야 합니다"}, {"active": [2], "text": "권한 경계가 더 좁힙니다"}, {"active": [3], "text": "세션 정책이 한 번 더 좁힙니다"}, {"active": [4], "text": "모든 계층을 통과한 Allow만 효력이 있습니다"}],
+  },
+  "w12d3-1-scs-c03": {
+    nodes: [{"name": "CMK", "sub": "KEK"}, {"name": "GenerateDataKey", "sub": "데이터 키 생성"}, {"name": "데이터 암호화", "sub": "평문 키 사용"}, {"name": "암호화된 데이터 키", "sub": "데이터와 함께 저장"}],
+    steps: [{"active": [0], "text": "KMS의 마스터 키가 KEK 역할을 합니다"}, {"active": [1], "text": "데이터 키를 생성합니다"}, {"active": [2], "text": "평문 데이터 키로 데이터를 암호화하고 폐기합니다"}, {"active": [3], "text": "암호화된 데이터 키를 데이터 옆에 보관합니다"}],
+  },
+  "w12d3-3-scs-c03": {
+    nodes: [{"name": "관리자", "sub": "탐지 끄기 시도"}, {"name": "SCP", "sub": "StopLogging 거부"}, {"name": "Log Archive", "sub": "불변 보관"}, {"name": "Config", "sub": "드리프트 감지"}],
+    steps: [{"active": [0], "text": "관리자가 로그를 끄거나 지우려 합니다"}, {"active": [1], "text": "SCP가 호출을 거부합니다"}, {"active": [2], "text": "로그는 별도 계정에 불변으로 있습니다"}, {"active": [3], "text": "Config가 이탈을 탐지합니다"}],
+  },
+  "w12d4-1-scs-c03": {
+    nodes: [{"name": "1패스", "sub": "150분 이내"}, {"name": "체크포인트", "sub": "33번에서 85분"}, {"name": "표시 문항", "sub": "20분 남김"}, {"name": "2패스", "sub": "표시 문항 재검토"}],
+    steps: [{"active": [0], "text": "1패스를 150분 안에 끝냅니다"}, {"active": [1], "text": "중간 체크포인트로 속도를 점검합니다"}, {"active": [2], "text": "표시한 문항에 20분을 남깁니다"}, {"active": [3], "text": "남은 시간에 어려운 문항으로 돌아옵니다"}],
+  },
+  "w12d4-2-scs-c03": {
+    nodes: [{"name": "마지막 문장", "sub": "실제 질문"}, {"name": "한정어", "sub": "가장 비용 효율·최소 운영"}, {"name": "요구 추출", "sub": "필수 조건"}, {"name": "보기 소거", "sub": "조건 위반 제거"}, {"name": "선택", "sub": "남은 것"}],
+    steps: [{"active": [0], "text": "마지막 문장을 먼저 읽습니다"}, {"active": [1], "text": "한정어로 선택 기준을 정합니다"}, {"active": [2], "text": "필수 조건을 뽑습니다"}, {"active": [3], "text": "조건을 어기는 보기를 지웁니다"}, {"active": [4], "text": "남은 보기에서 고릅니다"}],
+  },
+  "w12d5-1-scs-c03": {
+    nodes: [{"name": "1패스", "sub": "확실한 것만"}, {"name": "표시", "sub": "애매한 문항"}, {"name": "2패스", "sub": "한정어로 재판단"}, {"name": "검토", "sub": "남은 시간"}],
+    steps: [{"active": [0], "text": "1패스에서 확실한 문항만 답합니다"}, {"active": [1], "text": "애매한 문항은 표시하고 넘어갑니다"}, {"active": [2], "text": "2패스에서 한정어를 기준으로 판단합니다"}, {"active": [3], "text": "남은 시간에 점검합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -952,5 +984,65 @@ export const PICKS: Record<string, PickData> = {
   "w11d5-8-scs-c03": {
     boxes: [{"name": "나가는 문", "sub": "외부 공유 차단"}, {"name": "들어오는 문", "sub": "조직 ID 조건"}],
     options: [{"label": "스냅샷·AMI를 외부 계정에 공유", "on": [0], "note": "SCP로 공유 API를 막습니다"}, {"label": "외부 주체가 S3·KMS에 접근", "on": [1], "note": "aws:PrincipalOrgID 조건으로 한정합니다"}],
+  },
+  "w12d1-1-scs-c03": {
+    boxes: [{"name": "탐지 중심", "sub": "어느 서비스가 알려 주나"}, {"name": "증거 중심", "sub": "어떤 로그를 켜야 하나"}, {"name": "대응 중심", "sub": "먼저 무엇을 하나"}],
+    options: [{"label": "이상 징후를 발견하라", "on": [0], "note": "GuardDuty·Hub 계열입니다"}, {"label": "누가 했는지 알고 싶다", "on": [1], "note": "CloudTrail·Flow·DNS 로그입니다"}, {"label": "침해가 확인됐다", "on": [2], "note": "증거 보존 후 격리 순서입니다"}],
+  },
+  "w12d1-2-scs-c03": {
+    boxes: [{"name": "CloudTrail", "sub": "제어 평면 API"}, {"name": "VPC Flow Logs", "sub": "네트워크 흐름"}, {"name": "DNS 쿼리 로그", "sub": "도메인 조회"}, {"name": "데이터 이벤트", "sub": "S3·Lambda 접근"}],
+    options: [{"label": "누가 정책을 바꿨나", "on": [0], "note": "관리 이벤트가 기본으로 있습니다"}, {"label": "어디로 트래픽이 나갔나", "on": [1], "note": "흐름 메타데이터입니다"}, {"label": "어떤 도메인을 조회했나", "on": [2], "note": "Resolver 로그입니다"}, {"label": "누가 객체를 읽었나", "on": [3], "note": "미리 켜 두어야 합니다"}],
+  },
+  "w12d1-3-scs-c03": {
+    boxes: [{"name": "GuardDuty", "sub": "악성 행위"}, {"name": "Macie", "sub": "S3 민감 데이터"}, {"name": "Inspector", "sub": "취약점"}, {"name": "Config", "sub": "구성 준수"}],
+    options: [{"label": "채굴·C2 통신", "on": [0], "note": "로그를 분석해 결과를 냅니다"}, {"label": "S3에 신용카드 번호", "on": [1], "note": "자동 분류합니다"}, {"label": "패키지 CVE", "on": [2], "note": "스캔합니다"}, {"label": "규칙 위반 리소스", "on": [3], "note": "구성을 평가합니다"}],
+  },
+  "w12d2-1-scs-c03": {
+    boxes: [{"name": "경로 문제", "sub": "닿는가"}, {"name": "권한 문제", "sub": "허용되는가"}],
+    options: [{"label": "\"인터넷 없이\"가 지문에 있다", "on": [0], "note": "엔드포인트와 프라이빗 연결을 떠올립니다"}, {"label": "\"AccessDenied\"가 지문에 있다", "on": [1], "note": "정책 평가 순서를 점검합니다"}],
+  },
+  "w12d2-2-scs-c03": {
+    boxes: [{"name": "보안 그룹", "sub": "stateful, 허용만"}, {"name": "NACL", "sub": "stateless, 허용·거부"}, {"name": "WAF", "sub": "L7 내용"}, {"name": "Shield", "sub": "L3/4 물량"}, {"name": "Network Firewall", "sub": "VPC 내부 흐름"}],
+    options: [{"label": "인바운드만 열면 응답은 자동", "on": [0], "note": "상태를 기억합니다"}, {"label": "아웃바운드 임시 포트도 열어야 한다", "on": [1], "note": "상태를 기억하지 않습니다"}, {"label": "SQL 인젝션 패턴 차단", "on": [2], "note": "요청 내용을 검사합니다"}, {"label": "대규모 DDoS 흡수", "on": [3], "note": "계층 3·4 방어입니다"}, {"label": "VPC 간 트래픽 검사", "on": [4], "note": "규칙 기반 방화벽입니다"}],
+  },
+  "w12d2-4-scs-c03": {
+    boxes: [{"name": "Secrets Manager", "sub": "자동 로테이션"}, {"name": "Parameter Store", "sub": "설정·간단 시크릿"}, {"name": "KMS", "sub": "키 관리"}],
+    options: [{"label": "DB 자격증명 자동 교체", "on": [0], "note": "Lambda 로테이션을 지원합니다"}, {"label": "애플리케이션 설정값", "on": [1], "note": "계층적으로 저장합니다"}, {"label": "암호화 키 통제", "on": [2], "note": "키 정책이 1차 권한입니다"}],
+  },
+  "w12d2-5-scs-c03": {
+    boxes: [{"name": "네트워크 계층", "sub": "경로 통제"}, {"name": "IAM 계층", "sub": "권한 통제"}],
+    options: [{"label": "best 답은 두 계층을 동시에 건다", "on": [0, 1], "note": "심층 방어입니다"}],
+  },
+  "w12d3-2-scs-c03": {
+    boxes: [{"name": "예방", "sub": "SCP·RCP"}, {"name": "탐지", "sub": "Config·Security Hub"}, {"name": "대응", "sub": "EventBridge·SSM"}],
+    options: [{"label": "금지한다", "on": [0], "note": "권한 상한입니다"}, {"label": "발견한다", "on": [1], "note": "구성을 평가합니다"}, {"label": "고친다", "on": [2], "note": "자동으로 교정합니다"}],
+  },
+  "w12d4-3-scs-c03": {
+    boxes: [{"name": "순서 뒤집기", "sub": "종료 → 스냅샷"}, {"name": "범위 오류", "sub": "계정 vs 조직"}, {"name": "서비스 혼동", "sub": "탐지 vs 조사"}],
+    options: [{"label": "종료 후 스냅샷", "on": [0], "note": "증거를 먼저 보존해야 합니다"}, {"label": "개별 계정에 정책", "on": [1], "note": "조직 단위 요구와 어긋납니다"}, {"label": "Detective로 탐지", "on": [2], "note": "조사 도구는 탐지하지 않습니다"}],
+  },
+  "w12d4-4-scs-c03": {
+    boxes: [{"name": "탐지", "sub": "도메인 1"}, {"name": "대응", "sub": "도메인 2"}, {"name": "인프라", "sub": "도메인 3"}, {"name": "IAM", "sub": "도메인 4"}, {"name": "데이터", "sub": "도메인 5"}, {"name": "거버넌스", "sub": "도메인 6"}],
+    options: [{"label": "GuardDuty·Hub·로그", "on": [0], "note": "탐지 문항입니다"}, {"label": "격리·증거 보존", "on": [1], "note": "대응 문항입니다"}, {"label": "SG·NACL·WAF", "on": [2], "note": "인프라 문항입니다"}, {"label": "정책 평가·STS", "on": [3], "note": "IAM 문항입니다"}, {"label": "KMS·S3 암호화", "on": [4], "note": "데이터 문항입니다"}, {"label": "SCP·Control Tower", "on": [5], "note": "거버넌스 문항입니다"}],
+  },
+  "w12d4-5-scs-c03": {
+    boxes: [{"name": "탐지 + 대응", "sub": "결과 → 자동 격리"}, {"name": "IAM + 데이터", "sub": "키 정책과 IAM"}, {"name": "거버넌스 + 탐지", "sub": "SCP로 로깅 보호"}],
+    options: [{"label": "GuardDuty 결과로 인스턴스 격리", "on": [0], "note": "EventBridge 파이프라인입니다"}, {"label": "KMS 키 접근이 거부된다", "on": [1], "note": "키 정책부터 확인합니다"}, {"label": "관리자가 로그를 못 끄게", "on": [2], "note": "SCP와 별도 로그 계정입니다"}],
+  },
+  "w12d5-2-scs-c03": {
+    boxes: [{"name": "누가 호출했나", "sub": "CloudTrail"}, {"name": "언제부터 열려 있었나", "sub": "Config"}, {"name": "IP 흐름", "sub": "VPC Flow Logs"}, {"name": "PII가 있나", "sub": "Macie"}, {"name": "취약점", "sub": "Inspector"}],
+    options: [{"label": "CloudTrail", "on": [0], "note": "API 호출자와 시각입니다"}, {"label": "Config", "on": [1], "note": "구성 변경 이력입니다"}, {"label": "Flow Logs", "on": [2], "note": "IP와 포트 흐름입니다"}, {"label": "Macie", "on": [3], "note": "S3의 민감 데이터입니다"}, {"label": "Inspector", "on": [4], "note": "CVE 스캔입니다"}],
+  },
+  "w12d5-3-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "계정·OU 상한"}, {"name": "권한 경계", "sub": "주체 하나의 상한"}, {"name": "리소스 정책", "sub": "리소스 쪽 허용"}, {"name": "세션 정책", "sub": "세션의 상한"}],
+    options: [{"label": "조직 전체 금지", "on": [0], "note": "범위가 계정·OU면 SCP입니다"}, {"label": "개발자 역할의 권한 상한", "on": [1], "note": "주체 하나에 거는 경계입니다"}, {"label": "S3·KMS 쪽에서 허용", "on": [2], "note": "리소스에 직접 붙입니다"}, {"label": "AssumeRole 때 더 줄인다", "on": [3], "note": "세션 범위를 좁힙니다"}],
+  },
+  "w12d5-4-scs-c03": {
+    boxes: [{"name": "데이터 이벤트", "sub": "기본 꺼짐"}, {"name": "SCP", "sub": "권한을 부여하지 않음"}, {"name": "NACL", "sub": "임시 포트 허용 필요"}, {"name": "ACM", "sub": "CloudFront는 us-east-1"}],
+    options: [{"label": "S3 GetObject를 누가 했는지 모른다", "on": [0], "note": "미리 켜지 않았기 때문입니다"}, {"label": "SCP로 허용했는데 안 된다", "on": [1], "note": "IAM Allow가 필요합니다"}, {"label": "NACL에서 응답이 막힌다", "on": [2], "note": "아웃바운드 1024~65535를 열어야 합니다"}, {"label": "CloudFront 인증서가 안 보인다", "on": [3], "note": "us-east-1에서 발급합니다"}],
+  },
+  "w12d5-5-scs-c03": {
+    boxes: [{"name": "전날", "sub": "새 자료 금지, 요약 복습"}, {"name": "당일", "sub": "체크리스트와 시간 배분"}],
+    options: [{"label": "전날 밤", "on": [0], "note": "오늘 문서의 표만 훑습니다"}, {"label": "시험장", "on": [1], "note": "절차대로 움직입니다"}],
   },
 };
