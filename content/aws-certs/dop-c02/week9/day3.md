@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - AppConfig: 코드 배포 없이 동작을 바꾸는 기술
 
 배포는 위험하다. 새 코드를 prod에 올리는 순간 무슨 일이 벌어질지 완전히는 알 수 없고, 문제가 생기면 롤백이라는 또 다른 배포를 해야 한다. 그런데 가만히 들여다보면, 우리가 prod에서 바꾸고 싶은 것의 상당수는 코드 자체가 아니다. "이 신기능을 켤까 끌까", "재시도 횟수를 3으로 할까 5로 할까", "이 프로모션을 사용자의 10%에게만 보여줄까". 이런 것들은 동작(behavior)의 변경이지 로직(logic)의 변경이 아니다. 그런데 전통적으로는 이 작은 동작 변경 하나를 위해서도 전체 코드 재배포를 거쳐야 했다.
@@ -12,9 +13,11 @@ AppConfig는 이 매듭을 푼다. **구성을 코드에서 분리해 외부 데
 
 이게 **피처 플래그(feature flag/toggle)**의 토대다. 코드에는 분기만 심어두고(`if flag.enabled`), 그 분기의 켜짐/꺼짐을 외부 구성으로 통제한다. 새 기능 코드를 미리 prod에 배포해두되 플래그로 꺼둔 채로 두고(dark launch), 준비가 되면 플래그만 켜서 활성화한다. 배포와 출시(release)가 분리된다 — 이것이 현대 지속적 배포의 핵심 기법이다.
 
+<!-- more -->
 > 💡 **관련 이론**: 배포(deploy)와 출시(release)의 분리는 트렁크 기반 개발과 지속적 배포의 핵심 원리다. Martin Fowler의 글에서 정립된 개념으로, 코드를 prod에 올리는 것(deploy)과 사용자에게 기능을 노출하는 것(release)을 별개의 행위로 본다. 피처 플래그가 이 분리를 가능하게 한다. 미완성 기능도 플래그로 끈 채 trunk에 머지하고 배포할 수 있어 long-lived 브랜치의 머지 지옥을 피한다. AppConfig는 이 피처 플래그를 관리형 서비스로 제공하면서, 단순 on/off를 넘어 점진적 롤아웃과 자동 롤백까지 얹었다.
 
 > ⚠️ **함정**: 피처 플래그는 강력하지만 관리하지 않으면 기술 부채가 된다. 출시가 끝난 기능의 플래그를 제거하지 않고 방치하면, 코드에 `if oldFlag ... else if newFlag ...` 같은 분기가 누적되어 모든 경로의 조합을 테스트하기가 불가능해진다. 플래그 하나당 코드 경로가 2배로 늘어나므로 N개 플래그는 최대 2^N 조합을 만든다. AppConfig의 피처 플래그 형식에 `_deprecation` 메타데이터가 있는 이유가 이것 — 수명이 다한 플래그를 추적해 제거하라는 신호다. "임시 플래그"가 "영구 플래그"가 되는 순간 부채가 시작된다.
+<!-- /more -->
 
 ## AppConfig 5요소 — 왜 이렇게 나뉘었나
 
@@ -33,11 +36,23 @@ Application (예: checkout-api)         ← 어떤 앱의 구성인가
 - **ConfigurationVersion**: 구성의 특정 버전. 새 값을 만들 때마다 버전이 올라간다 — 롤백은 이전 버전으로 되돌리는 것이다.
 - **DeploymentStrategy**: 어떻게 퍼뜨릴지(즉시/점진/카나리).
 
+```demo
+w9d3-1-dop-c02
+```
+
+```check
+q: AppConfig에서 잘못된 값 배포를 사전에 막는 요소는?
+- Environment 알람
++ Validator
+- Deployment Strategy
+why: Validator가 Profile 단계에서 형식·값을 검증합니다. 알람은 배포 뒤 롤백을 담당합니다.
+```
+
+<!-- more -->
 이 분리의 핵심은 **알람은 환경에, 검증은 구성 프로필에** 붙는다는 점이다. 같은 구성 프로필(featureflags)을 dev와 prod에 배포하더라도, prod 환경에만 엄격한 5xx 알람을 걸어 자동 롤백을 작동시킬 수 있다. 검증 로직(Validator)은 어느 환경이든 동일하게 적용된다 — 잘못된 형식은 dev든 prod든 막아야 하니까. 변동성의 축이 다른 것을 다른 개념에 분리해 담은 설계다.
 
 > ConfigurationProfile의 저장 백엔드(Hosted/SSM/S3/Secrets Manager)는 구성의 크기와 성격에 따라 고른다. **Hosted Configuration**은 AppConfig가 직접 버전 관리하는 가장 단순한 선택이고, 작은 피처 플래그/설정에 적합하다. **SSM Parameter**는 이미 Parameter Store를 쓰고 있을 때, **S3**는 10MB 가까운 큰 구성일 때, **Secrets Manager**는 비밀을 포함할 때 쓴다. 중요한 건 어느 백엔드든 AppConfig의 배포 전략·검증·롤백 메커니즘은 동일하게 적용된다는 점이다. AppConfig는 저장소가 아니라 "배포 오케스트레이터"다 — 값을 어디에 두든 그 값을 안전하게 점진 배포하는 게 본업이다.
-
-![Application 아래 알람 모니터가 붙는 Environment 와 Validator 가 붙는 Configuration Profile, 저장소 종류, 배포 전략의 관계](/diagrams/dop-c02-w9-appconfig-five-elements.svg)
+<!-- /more -->
 
 ## Deployment Strategy — 카나리의 수학
 
@@ -65,6 +80,7 @@ T+20분: 배포 완료 → final bake 시작
 T+30분: bake 완료 (이 10분간 알람 감시, 발생 시 자동 롤백)
 ```
 
+<!-- more -->
 `growth-type EXPONENTIAL`로 바꾸면 증가가 지수적이다(2%→4%→8%→16%...). 초반엔 아주 적은 비율에만 노출해 위험을 최소화하고 뒤로 갈수록 빠르게 퍼진다. 카나리에 더 가까운 곡선이다. `final-bake-time-in-minutes 10`은 100% 도달 후에도 10분간 알람을 감시하는 숙성 시간이다 — 이 동안 문제 신호가 잡히면 자동 롤백된다.
 
 | 사전 정의 전략 | 곡선 | 용도 |
@@ -76,6 +92,7 @@ T+30분: bake 완료 (이 10분간 알람 감시, 발생 시 자동 롤백)
 > 카나리 배포라는 이름은 탄광의 카나리(canary in a coal mine)에서 왔다. 광부들이 유독가스에 민감한 카나리를 데려가 새가 먼저 쓰러지면 위험을 감지했듯, 일부 트래픽(카나리)에 먼저 새 버전을 노출해 문제를 조기 감지한다. growth-factor와 duration은 "얼마나 천천히 노출 비율을 올릴 것인가"를 수치화한다. 노출 비율을 천천히 올릴수록 문제를 적은 영향으로 발견하지만 배포가 길어진다. 이건 통계적 검정력(statistical power)과도 연결된다 — 더 많은 트래픽이 새 버전을 거쳐야 5xx 같은 드문 이상이 통계적으로 유의하게 드러난다. 카나리 비율과 bake time은 "검출 신뢰도 vs 배포 속도"의 트레이드오프다.
 
 > AppConfig의 점진 롤아웃은 polling 기반이라 CodeDeploy의 트래픽 시프트와 메커니즘이 다르다. CodeDeploy는 로드 밸런서 가중치를 조절해 "트래픽의 X%를 새 버전으로" 보낸다. AppConfig는 클라이언트가 polling할 때 "당신은 새 구성 그룹에 속하는가"를 AppConfig 서비스가 결정해 응답한다. 즉 트래픽 분배가 아니라 polling 클라이언트 집합의 분할이다. 그래서 AppConfig 점진 롤아웃은 같은 코드가 도는 여러 인스턴스/Lambda가 서로 다른 구성 값을 받는 상황을 만든다. 애플리케이션이 구성 값의 일시적 불일치(일부는 새 값, 일부는 옛 값)를 견딜 수 있어야 한다는 게 중요한 전제다.
+<!-- /more -->
 
 ## Validator와 Monitor — 구성 변경을 코드 배포만큼 안전하게
 
@@ -97,6 +114,7 @@ T+30분: bake 완료 (이 10분간 알람 감시, 발생 시 자동 롤백)
 
 JSON Schema는 구성의 형식·필수 필드·값 범위를 선언적으로 검증한다. `timeoutSec`이 정수가 아니거나 300을 넘으면 배포가 시작조차 안 된다. 더 복잡한 비즈니스 규칙(예: "A 플래그가 켜지면 B는 반드시 꺼져야 한다")은 **Lambda Validator**가 구성 내용을 받아 SUCCESS/FAILURE를 반환하는 방식으로 검증한다.
 
+<!-- more -->
 **Monitor**는 배포 중·후에 CloudWatch 알람을 감시한다. Environment에 알람을 등록하면, 점진 배포 중이나 final bake 동안 그 알람이 ALARM 상태가 되는 순간 AppConfig가 **자동으로 이전 버전으로 롤백**한다.
 
 ```bash
@@ -113,14 +131,13 @@ aws appconfig update-environment \
 > 🎯 **시나리오**: "마케팅팀이 프로모션 배너를 코드 배포 없이 켜고 끄고 싶어 한다. 단, 잘못된 설정으로 결제 페이지 5xx가 늘면 자동으로 되돌아가야 한다." — 답은 AppConfig Feature Flag 프로필 + JSON Schema Validator(설정 형식 검증) + prod Environment에 5xx 알람 Monitor 등록 + Canary 점진 배포 전략. 마케팅팀은 새 hosted configuration version을 만들고 배포를 시작하면 된다. 형식 오류는 Validator가 사전에, 운영 악화는 Monitor가 사후에 막는다. 코드 배포 권한 없이도 안전하게 동작을 바꾼다.
 
 > 피처 플래그의 위험을 보여준 사건이 2012년 Knight Capital이다(AppConfig 이전 시대지만 교훈은 동일). 재사용된 플래그 비트가 비활성화돼야 할 옛 거래 로직을 깨우면서 45분 만에 4억 4천만 달러를 날렸다. 플래그 변경에 검증·점진 적용·자동 롤백이 없으면 코드 배포보다 더 위험할 수 있다는 교훈이다. AppConfig의 Validator + 점진 배포 + Monitor 자동 롤백은 바로 이런 "플래그 변경이 즉시 전체에 적용되어 폭발하는" 시나리오를 구조적으로 막기 위한 장치다.
+<!-- /more -->
 
 ## Lambda Extension — localhost:2772의 비용 최적화
 
 애플리케이션이 AppConfig 구성을 어떻게 가져올까. 가장 단순한 방법은 매번 AppConfig SDK로 `GetLatestConfiguration`을 호출하는 것이다. 그런데 이건 두 가지 문제가 있다. 첫째, Lambda처럼 호출이 폭증하는 환경에서는 수많은 함수 인스턴스가 동시에 AppConfig API를 두드려 비용과 throttle 위험이 커진다. 둘째, 매 호출마다 API 왕복 지연이 더해진다.
 
 **AppConfig Lambda Extension**이 이 문제를 우아하게 푼다. Extension을 Lambda 레이어로 붙이면, 함수 옆에 작은 사이드카 프로세스가 떠서 **백그라운드로 주기적으로 AppConfig를 polling하고 최신 값을 캐싱**한다. 함수 코드는 외부 AppConfig가 아니라 같은 실행 환경 안의 `http://localhost:2772`에서 캐시된 값을 가져온다.
-
-![Lambda 함수 코드는 localhost:2772의 AppConfig Extension에서 로컬 캐시된 구성을 읽고 Extension은 캐시에 없거나 폴링 간격이 지났을 때만 AppConfig를 호출한다](/diagrams/dop-c02-w9-appconfig-lambda-extension.svg)
 
 ```yaml
 Resources:
@@ -134,6 +151,11 @@ Resources:
           AWS_APPCONFIG_EXTENSION_POLL_INTERVAL_SECONDS: 45
 ```
 
+```demo
+w9d3-2-dop-c02
+```
+
+<!-- more -->
 ```python
 import json, urllib.request
 CONFIG_URL = ('http://localhost:2772/applications/checkout-api'
@@ -149,6 +171,7 @@ def get_config():
 폴링 간격은 트레이드오프다. 짧으면 구성 변경이 빨리 반영되지만 AppConfig API 호출(=Configuration Session 비용)과 부하가 늘고, 길면 비용은 줄지만 새 구성 반영이 느려진다. 점진 배포 중에는 폴링 간격이 곧 "각 클라이언트가 새 구성을 받는 해상도"가 되므로, duration보다 충분히 짧게 둬야 점진 곡선이 의도대로 그려진다.
 
 > AppConfig는 Configuration Session 기준으로 과금한다. Extension의 polling이 곧 session 호출이므로, "폴링 간격 × 동시 실행 환경 수"가 비용을 좌우한다. Lambda는 동시 실행마다 별도 실행 환경(=별도 Extension)을 갖지만, 각 환경 안에서는 Extension이 캐시를 공유해 함수의 매 호출이 API를 두드리지 않는다. 그래서 "함수 호출 1억 번"이 아니라 "동시 실행 환경 수 × (duration / poll-interval)"가 실제 비용에 가깝다. 폴링 간격을 너무 짧게 두면 동시성이 높은 함수에서 비용이 급증한다는 게 시험에도 나오는 함정이다.
+<!-- /more -->
 
 ## Evidently와의 경계 — 운영 플래그 vs 실험
 
@@ -163,13 +186,16 @@ AppConfig와 자주 비교되는 게 CloudWatch Evidently다. 둘 다 점진적 
 
 AppConfig는 "이 기능을 안전하게 켜고 운영 지표가 나빠지면 되돌린다"는 **운영** 도구다. Evidently는 "버전 A와 B 중 전환율이 통계적으로 유의하게 높은 게 무엇이냐"를 측정하는 **실험** 도구다. 다만 Evidently는 2025년 10월에 지원이 종료되어, 실험까지 AppConfig(experimentation 기능 또는 외부 분석)로 통합하는 흐름이다. 이 문제는 개념 구분용으로 유지한다. 시험에서는 "안전한 점진 배포·자동 롤백 = AppConfig", "통계적 A/B 실험 = Evidently"로 구분하면 된다.
 
+<!-- more -->
 > A/B 테스트는 통계적 가설 검정(hypothesis testing)이다. 두 변형(A/B)의 지표 차이가 우연인지 진짜인지를 p-value와 신뢰구간으로 판단한다. Evidently가 이 통계를 내장한 건 "실험"에는 충분한 표본과 유의성 판정이 본질이기 때문이다. 반면 AppConfig의 점진 배포는 가설 검정이 아니라 위험 관리 — "문제가 생기면 적은 영향으로 발견하고 되돌린다"가 목적이다. 같은 "점진적 노출"이라도 하나는 통계적 학습이, 하나는 안전한 운영이 목표라는 점이 두 서비스를 가르는 본질이다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 다섯 가지다. 첫째, **AppConfig는 configuration as data**로 구성을 코드에서 분리해 배포(deploy)와 출시(release)를 분리하는 피처 플래그의 토대다 — 다만 수명 다한 플래그는 부채가 되니 정리해야 한다. 둘째, **5요소 구조는 변동성의 축을 분리**한 설계로, 알람 Monitor는 Environment에, Validator는 ConfigurationProfile에 붙는다. 셋째, **Deployment Strategy의 growth-factor·duration·bake-time은 카나리의 수학**이고, polling 클라이언트 집합을 분할하는 방식이라 일시적 구성 불일치를 견딜 수 있어야 한다. 넷째, **Validator(사전 형식 검증) + Monitor(사후 알람 자동 롤백)** 두 겹이 구성 변경을 코드 배포만큼 안전하게 만든다. 다섯째, **Lambda Extension은 localhost:2772에서 캐시**를 제공해 폴링 간격으로 비용·신선도를 조절한다.
 
 다음 글에서는 구성의 또 다른 축인 시크릿으로 넘어간다. Parameter Store와 Secrets Manager의 경계, 그리고 zero-downtime 회전이라는 까다로운 문제를 어떻게 alternating users로 푸는지를 본다.
+
 
 ---
 

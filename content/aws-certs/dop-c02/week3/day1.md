@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - buildspec.yml의 진짜 의미: 파이프라인 명세가 코드가 되는 순간
 
 2011년 AWS re:Invent에서 CodeBuild의 전신 격인 CI 인프라 아이디어가 처음 언급되기 전까지, AWS 사용자들은 Jenkins를 EC2에 직접 올리거나 외부 SaaS CI 서비스를 쓰는 것이 일반적이었다. 문제는 Jenkins가 "설치해야 하는 서버"였다는 점이다. 서버를 관리해야 하고, 플러그인이 충돌하고, 빌드 큐가 쌓이면 더 큰 인스턴스로 업그레이드해야 했다. 2016년 CodeBuild가 정식 출시되면서 AWS는 다른 접근을 택했다 — 빌드 환경 자체를 컨테이너로 띄우고, 빌드가 끝나면 버린다. 그리고 "어떻게 빌드할 것인가"는 `buildspec.yml`이라는 파일 하나에 담기로 했다.
-
-이것이 Pipeline-as-Code의 CodeBuild 버전이다. buildspec.yml을 이해하는 것은 단순히 YAML 문법을 외우는 것이 아니다. "빌드 절차가 코드가 된다"는 철학을 이해하는 것이고, 그 위에서 보안·캐시·아티팩트·테스트 시각화가 어떻게 맞물리는지를 파악하는 일이다.
 
 ## buildspec.yml 전체 구조: 파일 하나로 읽는 빌드 계약
 
@@ -58,11 +57,15 @@ cache:
     - /root/.m2/**/*
 ```
 
+<!-- more -->
+이것이 Pipeline-as-Code의 CodeBuild 버전이다. buildspec.yml을 이해하는 것은 단순히 YAML 문법을 외우는 것이 아니다. "빌드 절차가 코드가 된다"는 철학을 이해하는 것이고, 그 위에서 보안·캐시·아티팩트·테스트 시각화가 어떻게 맞물리는지를 파악하는 일이다.
+
 `version: 0.2`가 단순해 보이지만 실은 중요하다. 0.1과 0.2는 환경 변수 명명 규칙과 일부 페이즈 동작이 다르다. 2017년 이후 AWS 공식 문서는 0.2만 설명하고, 시험도 0.2를 전제로 한다.
 
 > 💡 **관련 이론**: buildspec.yml은 **선언적(declarative) 빌드 정의**다. Makefile이 "명령을 순서대로 실행하라"는 imperative 스타일이라면, buildspec은 "이 페이즈에서는 이런 명령들이 실행되어야 한다"는 계약 형태다. 이 철학은 Kubernetes의 Pod spec, Docker Compose와 같은 계보에 있다. 모두 "원하는 상태를 기술하면 시스템이 달성한다"는 패러다임이다.
 
 > buildspec.yml은 버전 관리가 된다. 코드 저장소 루트에 두면 git blame으로 "언제 누가 빌드 절차를 바꿨는지"가 추적된다. 2015년 이전 Jenkins GUI 파이프라인의 최대 문제는 설정이 Jenkins DB에 저장되어 버전 관리가 안 된다는 것이었다. buildspec.yml은 그 문제를 해결한다 — 빌드 절차가 PR 리뷰 대상이 된다.
+<!-- /more -->
 
 ## 페이즈 실행 순서와 실패 처리: 컨테이너 라이프사이클의 논리
 
@@ -84,6 +87,7 @@ CodeBuild는 빌드 하나를 위해 새 컨테이너를 띄우고, 다음 순�
 
 `build` 페이즈가 실패해도 `post_build`가 실행되는 이유는 "정리 코드"를 위해서다. Docker 로그아웃, 임시 파일 정리, 실패 알림 발송 같은 작업은 빌드 성공 여부와 무관하게 항상 해야 한다.
 
+<!-- more -->
 ```yaml
 post_build:
   commands:
@@ -98,6 +102,7 @@ post_build:
 > ⚠️ **함정**: `build` 페이즈에서 `on-failure: CONTINUE`를 설정하면, 빌드가 실패해도 파이프라인이 계속 진행될 수 있다. 테스트 실패를 무시하고 배포까지 가는 사고가 이 설정에서 발생한다. `on-failure`는 "리소스 정리를 위한 CONTINUE"에만 써야 하고, 핵심 빌드 단계에는 기본값(ABORT)이 맞다.
 
 > 페이즈 순서는 소프트웨어 빌드의 전통적 단계와 정확히 맞는다. **Configure → Compile → Test → Package**가 install → build → post_build로 매핑된다. pre_build는 "사전 조건 검증"이라는 CI/CD 모범 사례에서 온다 — 환경이 올바른지 먼저 확인하고, 그 다음에 실제 작업을 시작한다.
+<!-- /more -->
 
 ## 환경 변수 3단계: 보안의 계층 구조
 
@@ -106,8 +111,6 @@ post_build:
 | `env.variables` | buildspec 평문 | 로그에 노출 가능 | 없음 |
 | `env.parameter-store` | SSM Parameter Store | 로그에 노출 안 됨 | `ssm:GetParameter` |
 | `env.secrets-manager` | Secrets Manager | 로그에 절대 노출 안 됨 | `secretsmanager:GetSecretValue` + `kms:Decrypt` |
-
-![buildspec env 블록의 세 가지 값 출처(variables·parameter-store·secrets-manager)와 필요한 권한](/diagrams/dop-c02-w3-buildspec-env-sources.svg)
 
 ```yaml
 env:
@@ -121,6 +124,19 @@ env:
 
 Secrets Manager 참조 형식 `secret-id:json-key:version-stage:version-id`에서 `json-key`는 시크릿이 JSON 형식일 때 특정 필드를 추출한다. `{"username":"admin","password":"secret123"}`이라는 시크릿에서 `prod/db:password`는 `secret123`만 추출한다.
 
+```demo
+w3d1-1-dop-c02
+```
+
+```check
+q: 비밀번호를 buildspec에서 로그에 노출하지 않고 쓰려면?
+- env.variables에 적는다
++ env.secrets-manager를 쓰고 서비스 역할에 권한을 준다
+- 소스 코드에 하드코딩한다
+why: variables는 평문이라 로그에 보일 수 있습니다. 서비스 역할이 대신 읽습니다.
+```
+
+<!-- more -->
 CodeBuild Service Role에는 두 가지 권한이 필요하다:
 1. `secretsmanager:GetSecretValue` — 시크릿 값 조회
 2. `kms:Decrypt` — CMK(Customer Managed Key)로 암호화된 시크릿 복호화
@@ -130,6 +146,7 @@ CMK를 쓰지 않고 AWS 관리형 키(`aws/secretsmanager`)를 쓰면 `kms:Decr
 > AWS Secrets Manager의 환경 변수 주입은 빌드 시작 시점에 단 1회 일어난다. 빌드가 30분 돌아가는 동안 시크릿이 회전되어도 이미 메모리에 올라간 값은 바뀌지 않는다. 단, 빌드 중에 코드가 SDK로 `GetSecretValue`를 다시 호출하면 새 값을 받는다. 시크릿 회전 주기와 빌드 주기가 겹치는 환경에서는 이 차이가 중요하다.
 
 > 2019년 Capital One 데이터 유출 사고는 EC2 메타데이터 서비스를 통한 자격 증명 탈취가 원인이었다. 이 사고 이후 AWS는 IMDSv2를 내놓고, Secrets Manager를 "코드에 자격 증명을 절대 두지 않는" 표준으로 더 강하게 밀게 됐다. buildspec의 `env.secrets-manager`는 바로 이 교훈의 실천 도구다 — 개발자가 비밀번호를 직접 buildspec에 쓸 수 없게 만드는 구조적 강제.
+<!-- /more -->
 
 ## Reports 블록: 테스트 결과를 코드와 함께 관리하기
 
@@ -174,7 +191,9 @@ Primary artifact는 CodePipeline의 다음 Stage로 흐른다 (`InputArtifact`).
 
 SBOM(Software Bill of Materials)을 Secondary artifact로 내보내는 패턴이 최근 SLSA(Supply chain Levels for Software Artifacts) 컴플라이언스 때문에 중요해지고 있다. 2021년 미국 행정명령(EO 14028)에서 연방정부 조달 소프트웨어에 SBOM을 요구한 이후, 많은 기업이 빌드에서 SBOM을 자동 생성하는 것을 표준으로 채택하기 시작했다.
 
+<!-- more -->
 > SLSA(Supply chain Levels for Software Artifacts) 프레임워크는 구글이 2021년 제안한 소프트웨어 공급망 보안 모델이다. Level 1은 "빌드 스크립트가 존재하고 버전 관리됨", Level 2는 "빌드가 재현 가능하고 서명됨", Level 3는 "빌드 환경이 격리됨", Level 4는 "완전 재현 가능하고 감사 가능"이다. CodeBuild는 기본적으로 SLSA Level 2를 만족한다 — 격리된 컨테이너에서 실행되고, 빌드 로그가 CloudWatch에 보존되며, buildspec이 Git에 있다.
+<!-- /more -->
 
 ## CODEBUILD_* 내장 환경 변수: 빌드 컨텍스트 접근
 
@@ -195,7 +214,9 @@ pre_build:
     # git SHA 첫 8자리를 이미지 태그로 — 재현성과 추적성 동시 확보
 ```
 
+<!-- more -->
 `CODEBUILD_SOURCE_VERSION`과 `CODEBUILD_RESOLVED_SOURCE_VERSION`의 차이: 전자는 "main" 같은 브랜치 이름일 수 있고, 후자는 항상 실제 commit SHA다. 이미지 태그나 아티팩트 이름에는 Resolved 버전을 쓰는 것이 재현성 면에서 낫다.
+<!-- /more -->
 
 ## Build Batch: 한 빌드를 여러 차원으로 확장하기
 
@@ -233,11 +254,13 @@ batch:
           ARCH: [amd64, arm64]
 ```
 
+<!-- more -->
 `build-list`는 단순 병렬, `build-graph`는 DAG(Directed Acyclic Graph)로 의존 관계를 정의하며, `build-matrix`는 변수 조합의 카르테시안 곱으로 빌드를 자동 생성한다.
 
 > Build Batch의 의존 그래프는 컴파일러 이론의 **위상 정렬(Topological Sort)** 위에 구현된다. 각 빌드 노드가 의존 노드의 완료를 기다리는 방식은 GNU Make의 의존 관계 처리와 동일한 알고리즘이다. 차이는 CodeBuild가 각 노드를 별도 컨테이너로 실행한다는 것 — 노드 간 공유 파일시스템이 없다. 그래서 노드 간 아티팩트 전달은 S3를 경유해야 하고, 이것이 S3 캐시가 Batch 빌드에서 특히 중요한 이유다.
 
 > Netflix는 2022년 기준 하루 수천 건의 빌드를 실행한다. 멀티 아키텍처 이미지(ARM/x86)를 표준화하면서 Build Batch 패턴을 적극 도입했다. Netflix의 "Metaflow" ML 플랫폼 팀이 공개한 블로그(2023)에 따르면, ARM 빌드 도입 이후 빌드 비용이 약 18% 절감됐고, ARM 기반 EKS 노드에서 추론 성능이 올라갔다. 빌드와 런타임 아키텍처의 일치가 성능 측정의 정확도를 높인다는 교훈이었다.
+<!-- /more -->
 
 ## Debug Session과 Local Build: 빌드 실패를 파헤치는 두 가지 방법
 
@@ -280,7 +303,9 @@ GitHub Actions의 `act` 도구와 같은 발상 — 로컬에서 동일 환경�
 
 가장 큰 철학적 차이: CodeBuild는 "페이즈"라는 순서 있는 단계를 하나의 컨테이너 안에서 실행한다. Cloud Build는 각 "Step"이 독립 컨테이너다 — 매우 유연하지만 Step 간 파일 공유를 `/workspace` 볼륨으로 해야 한다. CodeBuild의 페이즈 모델은 단순하지만 "Step 간 상태를 볼륨으로 관리해야 한다"는 복잡성이 없다.
 
+<!-- more -->
 > CodeBuild의 페이즈 기반 모델과 Cloud Build의 Step 기반 모델은 소프트웨어 공학의 **절차적(procedural) vs 컴포넌트 기반(component-based)** 아키텍처 차이의 반영이다. 절차적 모델은 이해하기 쉽지만 재사용성이 낮고, 컴포넌트 기반은 재사용성이 높지만 조합 복잡성이 있다. GitHub Actions는 "Action" 단위의 재사용 컴포넌트 생태계로 세 번째 길을 택했다.
+<!-- /more -->
 
 ## exported-variables: 페이즈를 넘어 Stage로
 
@@ -378,7 +403,10 @@ cache:
     - /root/.docker/**/*
 ```
 
+<!-- more -->
 마무리하며: buildspec.yml은 빌드 절차를 코드로 만든다는 것 이상으로, 팀 전체가 "어떻게 빌드되는가"를 공유하는 단일 문서이기도 하다. CI 환경에서만 재현되는 버그, 비밀번호가 로그에 찍히는 사고, 이미지 태그가 뒤섞이는 혼란 — 이 세 가지가 buildspec의 올바른 설계로 막을 수 있는 가장 흔한 문제들이다. 내일은 이 파이프라인을 빠르게 만드는 캐시 전략으로 들어간다.
+<!-- /more -->
+
 
 ---
 

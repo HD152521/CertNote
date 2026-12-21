@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - 시크릿 관리의 설계 원칙: Secrets Manager vs Parameter Store를 가르는 기준
 
 2019년 Capital One 유출 사고의 근본 원인은 EC2 IMDS(Instance Metadata Service)를 통한 IAM 자격 증명 탈취였다. 하지만 그 이전에 수많은 기업이 겪은 자격 증명 노출 사고의 공통 원인은 훨씬 단순했다 — 소스 코드에 비밀번호가 평문으로 적혀 있었다. `env.variables`에 `DB_PASS: mysecretpassword`처럼. 이 문제를 구조적으로 막는 것이 `env.secrets-manager`와 `env.parameter-store`의 존재 이유다.
@@ -23,7 +24,9 @@
 - 비밀이지만 회전 불필요 → **Parameter Store SecureString (KMS 암호화)**
 - 100개 이상 + 대부분 회전 불필요 → **혼합** (회전 필요한 것만 Secrets Manager)
 
+<!-- more -->
 > 💡 **관련 이론**: 비밀 관리는 **Principle of Least Privilege**의 확장이다. 비밀을 아는 사람/시스템이 적을수록 공격 표면이 줄어든다. Secrets Manager의 Resource Policy와 Parameter Store의 IAM 경로 기반 권한(`/myapp/prod/*`)은 이 원칙의 실천 도구다. 비밀에 접근하는 모든 경로에 최소 권한 IAM 정책이 있어야 한다.
+<!-- /more -->
 
 ## CodeBuild 자동 주입: env 블록의 내부 동작
 
@@ -43,6 +46,7 @@ env:
 
 빌드가 시작될 때 CodeBuild는 이 블록을 파싱하고, 지정된 서비스에 API 호출을 해서 값을 가져온다. **이 fetch는 빌드 시작 시점에 단 1회** 일어난다. 이후 빌드 전체에서 환경 변수로 사용 가능하다.
 
+<!-- more -->
 **필요한 IAM 권한:**
 ```json
 {
@@ -70,12 +74,11 @@ env:
 `kms:Decrypt`가 필요한 경우: SecureString 파라미터가 CMK로 암호화된 경우, 또는 Secrets Manager 시크릿이 CMK로 암호화된 경우. AWS 관리형 키(`alias/aws/ssm`, `alias/aws/secretsmanager`)는 서비스 역할에 암묵적으로 허용되어 별도 권한이 필요 없다.
 
 > ⚠️ **함정**: 빠뜨리기 쉬운 권한 — `secretsmanager:GetSecretValue` 권한은 있는데 `kms:Decrypt`가 없어서 `AccessDenied: not authorized to decrypt` 오류. CMK를 쓴다면 KMS 권한을 반드시 별도로 추가해야 한다. 에러 메시지가 "Secrets Manager"를 언급하지만 실제 문제는 KMS에 있다.
+<!-- /more -->
 
 ## Secrets Manager 회전 메커니즘: PENDING → CURRENT → PREVIOUS
 
 회전(Rotation)은 시크릿 값을 주기적으로 새 값으로 교체하는 프로세스다. 이 프로세스가 안전하게 이루어지려면 "구 값을 쓰는 시스템"과 "새 값 생성" 사이에 충돌이 없어야 한다.
-
-![회전 4단계와 AWSPENDING·AWSCURRENT·AWSPREVIOUS 라벨이 옮겨 가는 모습](/diagrams/dop-c02-w3-rotation-label-moves.svg)
 
 **Single User Rotation 4단계:**
 ```
@@ -99,9 +102,23 @@ aws secretsmanager rotate-secret \
   --rotation-lambda-arn arn:aws:lambda:...:function:SecretsManagerRDSPostgreSQLRotationMultiUser
 ```
 
+```demo
+w3d3-1-dop-c02
+```
+
+```check
+q: 회전이 끝난 뒤 앱이 읽어야 하는 스테이징 라벨은?
+- AWSPENDING
++ AWSCURRENT
+- AWSPREVIOUS
+why: 앱은 늘 AWSCURRENT를 읽고, finishSecret이 이름표를 옮깁니다.
+```
+
+<!-- more -->
 > Multi-User Rotation은 분산 시스템의 **Blue/Green 배포 패턴**을 자격 증명에 적용한 것이다. 항상 두 개의 유효한 자격 증명이 존재하고, 시스템은 현재 CURRENT를 사용하며, 새 자격 증명이 준비되면 전환한다. 이것은 소프트웨어 배포의 "구 버전과 새 버전이 동시에 존재하는 기간"과 동일한 논리다.
 
 > 2023년 GitLab의 보안 인시던트 보고서에 따르면, 자동 회전이 설정되지 않은 장기 유효 자격 증명이 공격자에게 수개월간 노출된 사례가 있었다. 회전 주기가 30일이었다면 최대 노출 기간이 30일로 제한됐을 것이다. Secrets Manager의 자동 회전은 "최대 노출 기간"을 설정 가능한 숫자로 만드는 핵심 보안 제어다.
+<!-- /more -->
 
 ## Parameter Store SecureString: 계층적 네이밍과 경로 권한
 
@@ -137,7 +154,9 @@ aws ssm get-parameters-by-path \
 
 이 정책 하나로 `/myapp/prod/` 아래 모든 파라미터에 접근 가능. `/myapp/dev/*`에는 접근 불가. 환경 분리가 IAM 경로 구조로 자연스럽게 이루어진다.
 
+<!-- more -->
 > Parameter Store는 내부적으로 DynamoDB 기반으로 동작한다고 알려져 있다(AWS 공식 확인은 없지만 행동 패턴으로 추측). Standard tier는 GetParameter API가 스로틀링되는데 기본 한도가 **40 TPS**(1초에 40번)다. 빌드가 동시에 수십 개 돌아가고 각 빌드가 Parameter Store에서 여러 값을 가져오면 스로틀링이 발생한다. Advanced tier는 1000 TPS까지 지원한다. 대규모 병렬 빌드 환경에서는 이 한도를 확인해야 한다.
+<!-- /more -->
 
 ## Cross-Account 시크릿 공유: 패턴과 필수 요소
 
@@ -194,6 +213,7 @@ def get_secret(secret_id):
         return json.loads(json.loads(resp.read())["SecretString"])
 ```
 
+<!-- more -->
 Extension은 TTL 기반 캐시를 가진다. 같은 Lambda 실행 환경(warm 상태)에서는 캐시에서 반환하고, TTL(기본 300초)이 지나면 다시 API를 호출한다. 이것이 "Lambda 환경 변수에 시크릿을 넣는 것"보다 좋은 이유 — 환경 변수는 콘솔에서 볼 수 있고, 회전된 값이 반영되지 않지만, Extension은 캐시 만료 후 자동 갱신된다.
 
 **ECS: Task Definition secrets 블록**
@@ -219,6 +239,7 @@ Extension은 TTL 기반 캐시를 가진다. 같은 Lambda 실행 환경(warm �
 ECS Task Execution Role에 Secrets Manager와 KMS 권한 필요. **단점**: 컨테이너 환경 변수에 평문으로 주입되어, `docker inspect`나 ECS console에서 값이 보인다. 이를 해결하려면 컨테이너 내에서 Extension 패턴을 사용해야 한다.
 
 > Lambda Extension은 **사이드카 패턴(Sidecar Pattern)**의 구현이다. 마이크로서비스에서 메인 서비스와 별도로 실행되는 프로세스가 공통 기능(로깅, 시크릿 관리, 헬스체크)을 담당한다. Kubernetes에서는 사이드카 컨테이너로 구현하고, Lambda에서는 Extension 프로세스로 구현한다. 같은 개념의 다른 형태다.
+<!-- /more -->
 
 ## 비용 최적화: 100개 시크릿의 비용 계산
 
@@ -281,6 +302,7 @@ phases:
       - echo "Migration complete"
 EOF
 ```
+
 
 ---
 

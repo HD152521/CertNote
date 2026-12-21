@@ -1,12 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 13 종합 복습: 고가용성·멀티 리전·DR·복원력 검증을 하나로 꿰다
 
 Week 13은 "장애가 나도 살아남는 시스템을 어떻게 설계하고, 그것이 정말 작동하는지 어떻게 검증하는가"를 다뤘다. 이 한 주를 관통하는 단 하나의 통찰이 있다 — **가용성은 "장애가 안 나게 막는 것"이 아니라 "장애가 날 것을 전제로, 정족수·복제·페일오버로 견디게 설계하고, 그 견딤을 실험으로 검증하는 것"이다.** 단일 AZ에서 다중 AZ로, 단일 리전에서 다중 리전으로, 백업에서 Active-Active로, 그리고 "잘 되겠지"라는 믿음에서 FIS 카오스 실험으로 — 한 주의 흐름은 점점 더 강한 장애를 가정하고 점점 더 엄밀하게 검증하는 방향이었다.
 
-오늘은 네 날의 핵심을 다시 엮고, DOP 시험에서 실제로 나오는 형태의 시나리오 문제로 종합 점검한다. 시험의 함정은 거의 항상 "비슷해 보이는 두 선택지 중 트레이드오프의 미묘한 차이"에 있다 — 동기냐 비동기냐, 단일 리더냐 멀티 마스터냐, RTO를 위해 평소에 켜두느냐 마느냐, Compliance Mode냐 Governance Mode냐. 이 경계들을 다시 또렷이 한다.
-
 ## 한 주를 관통하는 네 개의 축
-
-![Week 13 의 네 축: AZ 장애 대응, 리전 장애 대응, DR 복구, 검증](/diagrams/dop-c02-w13-resilience-map.svg)
 
 ### Day 1 — Multi-AZ: 복제와 쿼럼의 분산 원리
 
@@ -16,6 +13,13 @@ Week 13은 "장애가 나도 살아남는 시스템을 어떻게 설계하고, �
 
 멀티 리전은 빛의 속도 때문에 **비동기 복제를 받아들여야** 하고, 그 충돌·불일치를 다루는 게 본질이다. Route 53은 **DNS 기반 GSLB**(7종 정책 + 정족수 헬스 체크)지만 DNS 캐시 TTL이라는 지연 한계가 있어, 즉각 페일오버는 **anycast 고정 IP의 Global Accelerator**가 맡는다. 데이터 복제는 **단일 리더(Aurora Global, 충돌 없음)와 멀티 마스터(DynamoDB Global Tables, LWW)**의 트레이드오프이며, LWW는 clock skew로 silent lost update 위험을 품는다. **KMS Multi-Region Key**가 같은 키 자료를 리전 간 공유해 복제 암호문의 이식성을 주고, Route 53 ARC가 컨트롤/데이터 플레인 분리로 안전한 DR 토글을 제공한다.
 
+```demo
+w13d5-1-dop-c02
+```
+
+<!-- more -->
+오늘은 네 날의 핵심을 다시 엮고, DOP 시험에서 실제로 나오는 형태의 시나리오 문제로 종합 점검한다. 시험의 함정은 거의 항상 "비슷해 보이는 두 선택지 중 트레이드오프의 미묘한 차이"에 있다 — 동기냐 비동기냐, 단일 리더냐 멀티 마스터냐, RTO를 위해 평소에 켜두느냐 마느냐, Compliance Mode냐 Governance Mode냐. 이 경계들을 다시 또렷이 한다.
+
 ### Day 3 — DR 4 전략: RTO·RPO·비용의 경제학
 
 DR은 "얼마나 빨리"가 아니라 **BIA로 RTO/RPO를 정하고 비용과 저울질하는 경제 문제**(ISO 22301)다. 4 전략은 **"평소에 얼마나 켜두느냐"의 스펙트럼** — Backup & Restore(아무것도 안 켬, 가장 싸고 느리나 IaC면 단축) → Pilot Light(데이터만, 앱 꺼둠, 경로 미검증) → Warm Standby(축소판 상시, 경로 검증됨) → Active-Active(풀 용량 둘 다, RTO 0이나 비싸고 "절반 죽어도 전부 받는" 용량 계획 필요). AWS Backup이 태그 기반 정책으로 통합하고, **Vault Lock Compliance Mode가 WORM 불변 백업으로 랜섬웨어를 막는다.**
@@ -23,6 +27,7 @@ DR은 "얼마나 빨리"가 아니라 **BIA로 RTO/RPO를 정하고 비용과 �
 ### Day 4 — 복원력 검증: Resilience Hub와 FIS
 
 검증 안 된 복구는 작동하지 않는다. **카오스 엔지니어링**(Netflix Chaos Monkey 기원)은 과학적 방법(정상 상태→가설→장애 주입→검증)을 신뢰성에 적용한 것이다. **FIS**는 Targets(폭발 반경 다이얼: ALL/COUNT/PERCENT)·Actions·Stop Conditions(안전벨트)로 카오스를 관리형으로 구현하고, **Resilience Hub**는 RTO/RPO 목표 대비 실측 갭을 계량화한다. EventBridge Scheduler + FIS로 정기 자동화하고, Game Day(사람·일회성)와 Chaos(시스템·정기)는 보완 관계다.
+<!-- /more -->
 
 ## 핵심 경계 한눈에 — 시험 함정 정리
 
@@ -36,6 +41,7 @@ DR은 "얼마나 빨리"가 아니라 **BIA로 RTO/RPO를 정하고 비용과 �
 | Vault Lock Governance vs Compliance | 권한자 우회 가능 vs root도 불가(WORM) |
 | Backtrack vs PITR | in-place 되감기(MySQL,72h) vs 새 클러스터 복원 |
 | Game Day vs Chaos | 사람·일회성 vs 시스템·정기 자동 |
+
 
 ## 🧠 시나리오 문제
 

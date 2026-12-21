@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - Systems Manager: Run Command·Session Manager·Patch Manager의 깊은 이야기
 
 EC2 한 대를 관리하는 일은 쉽다. SSH로 들어가서 명령을 치면 된다. 그런데 그 한 대가 열 대가 되고, 백 대가 되고, 수천 대가 되는 순간 모든 게 무너진다. 키를 어떻게 배포하고 회전할 것인가, 누가 언제 어떤 명령을 쳤는지 어떻게 감사할 것인가, 22번 포트를 인터넷에 열어두는 게 맞는가, 패치를 어떻게 동시에 안전하게 적용할 것인가. AWS Systems Manager(SSM)는 이 "fleet 규모 운영"이라는 문제를 정면으로 다루기 위해 만들어진 도구 묶음이다. 이름이 하나지만 실제로는 Run Command, Session Manager, Patch Manager, State Manager, Inventory, Automation 같은 십여 개의 독립 기능이 한 우산 아래 모여 있다.
-
-오늘은 이 우산 밑에서 가장 자주 쓰이는 세 가지 — 원격 명령 실행(Run Command), 셸 접속(Session Manager), 패치 자동화(Patch Manager) — 를 본다. 단순히 "이런 기능이 있다"가 아니라, 왜 SSH를 버리고 SSM Agent라는 풀(pull) 모델로 갔는지, Session Manager가 어떻게 포트 하나 열지 않고 셸을 띄우는지, Patch Baseline의 승인 지연(approve-after-days)이라는 숫자 하나에 어떤 운영 철학이 담겨 있는지를 파고든다. DOP 시험에서 SSM은 단일 서비스로는 비중이 큰 영역 중 하나이고, "Bastion 없이 접속", "수천 대 동시 패치", "온프레미스 통합" 같은 시나리오는 거의 매 회 나온다.
 
 ## SSM Agent — 왜 push가 아니라 pull인가
 
@@ -12,13 +11,27 @@ SSM의 모든 기능은 인스턴스 안에서 도는 **SSM Agent**라는 작은
 
 SSM Agent는 정반대로 간다. 에이전트가 주기적으로 SSM 서비스 엔드포인트(`ssm`, `ssmmessages`, `ec2messages`)로 **아웃바운드 HTTPS 롱폴링**을 건다. "나한테 시킬 일 있어?"라고 물으면 SSM 서비스가 큐에 쌓인 명령을 응답으로 돌려준다. 인스턴스는 인바운드 포트를 단 하나도 열 필요가 없다. 보안 그룹의 인바운드 규칙이 완전히 비어 있어도 SSM은 동작한다. 이게 Session Manager가 22번 포트 없이 셸을 띄울 수 있는 근본 이유다.
 
-![SSH는 관리 서버가 대상 인스턴스로 인바운드 포트를 열어 명령을 밀어넣고, SSM Agent는 인스턴스가 SSM 서비스로 아웃바운드 롱폴링을 걸어 명령을 끌어온다](/diagrams/dop-c02-w9-ssm-agent-pull.svg)
+```demo
+w9d1-1-dop-c02
+```
+
+```check
+q: 인바운드 포트를 하나도 열지 않고 서버를 관리하려면?
+- SSH 키를 쓴다
++ SSM Agent(pull)
+- Bastion을 둔다
+why: Agent가 아웃바운드 HTTPS로 명령을 가져옵니다.
+```
+
+<!-- more -->
+오늘은 이 우산 밑에서 가장 자주 쓰이는 세 가지 — 원격 명령 실행(Run Command), 셸 접속(Session Manager), 패치 자동화(Patch Manager) — 를 본다. 단순히 "이런 기능이 있다"가 아니라, 왜 SSH를 버리고 SSM Agent라는 풀(pull) 모델로 갔는지, Session Manager가 어떻게 포트 하나 열지 않고 셸을 띄우는지, Patch Baseline의 승인 지연(approve-after-days)이라는 숫자 하나에 어떤 운영 철학이 담겨 있는지를 파고든다. DOP 시험에서 SSM은 단일 서비스로는 비중이 큰 영역 중 하나이고, "Bastion 없이 접속", "수천 대 동시 패치", "온프레미스 통합" 같은 시나리오는 거의 매 회 나온다.
 
 > push vs pull은 분산 시스템에서 오래된 주제다. 모니터링에서 Prometheus(pull)와 StatsD/푸시게이트웨이(push)의 대립, 구성 관리에서 Puppet/Chef의 에이전트가 마스터로 체크인하는 pull 모델이 같은 축이다. pull 모델의 핵심 장점은 **방화벽 친화성(아웃바운드만 필요)**과 **자기 등록(self-registration)** — 새 노드가 알아서 중앙에 연결하므로 중앙이 모든 노드 IP를 사전에 알 필요가 없다. SSM은 이 pull 모델을 선택해 "인바운드 0개"라는 강력한 보안 자세를 얻었다.
 
 > SSM Agent가 통신하려면 세 가지가 모두 갖춰져야 한다. (1) **에이전트 자체** — Amazon Linux 2/2023, 최신 Ubuntu, Windows Server 공식 AMI에는 2017년 이후 기본 포함. (2) **IAM Instance Profile** — `AmazonSSMManagedInstanceCore` 관리형 정책이 붙은 역할. 이게 없으면 에이전트가 SSM API를 호출할 권한이 없어 "managed instance"로 등록조차 안 된다. (3) **네트워크 경로** — 퍼블릭 서브넷이면 인터넷 게이트웨이로, 프라이빗이면 NAT 게이트웨이로, 완전 격리 환경이면 `ssm`/`ssmmessages`/`ec2messages` 세 개의 VPC 인터페이스 엔드포인트로 SSM 엔드포인트에 닿아야 한다. 셋 중 하나라도 빠지면 인스턴스가 "관리 대상" 목록에 안 뜬다. 디버깅의 첫 단계는 항상 이 세 가지 체크다.
 
 > ⚠️ **함정**: 프라이빗 서브넷에서 NAT도 VPC 엔드포인트도 없으면 SSM이 동작하지 않는다. 그런데 더 미묘한 함정은 **VPC 엔드포인트를 만들 때 `ssmmessages`를 빼먹는 경우**다. `ssm` 엔드포인트만 만들면 Run Command의 명령 폴링까지는 되지만 Session Manager가 안 된다. Session Manager는 양방향 메시지 채널인 `ssmmessages`를 별도로 쓰기 때문이다. 마찬가지로 `ec2messages`는 구형 Run Command 채널이라 함께 만들어주는 게 안전하다. "Run Command는 되는데 Session Manager만 안 된다"는 증상은 거의 항상 `ssmmessages` 엔드포인트 누락이다.
+<!-- /more -->
 
 ## Run Command — fleet 규모 명령 실행의 안전장치
 
@@ -36,11 +49,13 @@ aws ssm send-command \
 
 `--max-concurrency 10%`는 한 번에 전체 대상의 10%만 실행하라는 뜻이다. 3000대면 300대씩 물결처럼 퍼진다. `--max-errors 5`는 누적 실패가 5개를 넘으면 **즉시 전체 롤아웃을 중단**하라는 뜻이다. 새 설정에 오타가 있어 처음 300대 중 5대가 실패하면, Run Command가 더 이상 다음 배치를 시작하지 않는다. 2995대가 멀쩡히 살아남는다. 이 두 숫자가 없으면 Run Command는 그냥 "동시에 다 죽이는 빠른 방법"일 뿐이다.
 
+<!-- more -->
 `--targets`는 인스턴스를 고르는 방식인데, 가장 강력한 게 태그 기반(`Key=tag:Environment,Values=prod`)이다. 인스턴스 ID를 일일이 나열하지 않아도 되고, 새로 뜬 인스턴스도 태그만 맞으면 자동으로 포함된다. 이게 fleet이 동적으로 변하는 환경(ASG)에서 결정적이다.
 
 > `max-concurrency` + `max-errors`의 조합은 분산 배포의 **순차적 카나리(progressive rollout)** 그 자체다. Kubernetes의 RollingUpdate `maxSurge`/`maxUnavailable`, CodeDeploy의 배포 구성, 심지어 Erlang/OTP의 supervisor 재시작 강도(restart intensity)까지 같은 아이디어다. "한 번에 일부만 바꾸고, 실패가 임계치를 넘으면 멈춘다." 목표는 **실패를 빨리 감지하고 전파를 끊는(fail-fast + circuit break)** 것이다. Run Command는 이 패턴을 명령 실행 레벨에 내장했다.
 
 > 운영 현장에서 Run Command를 SSH 루프로 착각해 `--max-concurrency`를 100%로 두는 실수가 흔하다. 한 회사가 긴급 보안 패치를 위해 `sed`로 설정 파일을 일괄 수정하는 명령을 전 fleet에 100% 동시 실행했는데, sed 표현식 한 줄이 설정 파일을 망가뜨려 수백 대 서비스가 동시에 내려간 사례가 있다. 같은 명령을 `--max-concurrency 1 --max-errors 1`로 던졌다면 첫 한 대에서 막혔을 일이다. fleet 명령에는 항상 "처음 한 대로 검증"하는 카나리 습관이 필요하다.
+<!-- /more -->
 
 ## Session Manager — 포트 없는 셸과 Bastion의 종말
 
@@ -54,6 +69,7 @@ aws ssm start-session --target i-1234567890abcdef0
 
 이것이 의미하는 바는 크다. **Bastion 호스트가 통째로 사라진다.** 전통적으로 프라이빗 인스턴스에 접속하려면 퍼블릭 서브넷에 Bastion(점프 박스)을 두고, 거기로 SSH한 뒤 다시 내부로 SSH하는 2단 점프가 표준이었다. Bastion은 항상 켜져 있어야 하고, 인터넷에 22번 포트를 노출하고, 패치 대상이고, 가장 탐나는 공격 표적이었다. Session Manager는 이 Bastion을 완전히 제거한다.
 
+<!-- more -->
 접근 통제는 IAM으로 한다. 누가 어느 인스턴스에 `ssm:StartSession`을 할 수 있는지를 IAM 정책으로 태그 조건까지 걸어 제어한다. 그리고 모든 세션은 CloudTrail에 기록되고, 세션 중 입력·출력 전체를 CloudWatch Logs와 S3로 흘려보낼 수 있다.
 
 ```bash
@@ -80,6 +96,7 @@ Host i-* mi-*
 > Session Manager는 포트 포워딩도 한다. `aws ssm start-session --document-name AWS-StartPortForwardingSession --parameters '{"portNumber":["3306"],"localPortNumber":["13306"]}'`로 프라이빗 RDS의 3306 포트를 내 로컬 13306으로 터널링할 수 있다. 더 나아가 `AWS-StartPortForwardingSessionToRemoteHost`를 쓰면 인스턴스를 점프 호스트 삼아 그 너머의 RDS 엔드포인트까지 포워딩한다. 즉 Session Manager 하나로 SSH 접속 + 파일 전송(ProxyCommand) + DB 터널링까지 Bastion이 하던 모든 일을 대체한다. 시험에서 "프라이빗 RDS에 로컬 DB 클라이언트로 접속, Bastion 없이"가 나오면 답은 Session Manager 포트 포워딩이다.
 
 > 🎯 **시나리오**: "감사팀이 '운영자가 prod 서버에서 무슨 명령을 쳤는지 전부 기록되어야 한다'고 요구한다. 현재 SSH 키 + Bastion 구조다. 어떻게?" — 답은 Bastion 제거 후 Session Manager로 전환하고 세션 로깅(CloudWatch Logs + S3 + KMS)을 켠다. SSH 환경에서는 셸 히스토리를 사용자가 지울 수 있어 신뢰할 수 없지만, Session Manager는 세션 입출력을 AWS 측에서 변조 불가능하게 기록한다. IAM으로 누가 접속 가능한지, CloudTrail로 누가 언제 세션을 열었는지, 세션 로그로 무엇을 쳤는지 — 3단 감사가 완성된다.
+<!-- /more -->
 
 ## Patch Manager — 승인 지연이라는 운영 철학
 
@@ -103,6 +120,11 @@ aws ssm create-patch-baseline \
   }'
 ```
 
+```demo
+w9d1-2-dop-c02
+```
+
+<!-- more -->
 `ApproveAfterDays: 7`이 핵심이다. "보안·중요 등급의 패치는 출시 후 7일이 지나면 자동 승인한다"는 규칙이다. 이 7일이라는 완충 구간 동안 전 세계 다른 사용자들이 그 패치를 먼저 깔아보고 문제가 있으면 떠들어준다. 일종의 군중 검증(crowd-sourced validation)을 공짜로 얻는 셈이다. dev 환경은 `ApproveAfterDays: 0`(즉시)으로 두고, staging은 3일, prod는 7일로 단계를 두는 게 표준 패턴이다. 같은 패치가 dev에서 먼저 터지면 prod에 닿기 전에 거른다.
 
 Patch Manager의 전체 그림은 세 가지가 맞물린다.
@@ -141,8 +163,7 @@ aws ssm register-task-with-maintenance-window \
 > Patch Baseline에는 승인 규칙(approval rules) 외에 **명시적 승인/거부 목록**(approved patches / rejected patches)도 있다. 특정 KB 번호나 패키지를 무조건 거부하거나, 승인 규칙에 안 걸려도 강제로 승인할 수 있다. 예를 들어 "이 커널 패치는 우리 드라이버와 충돌하니 영구 거부"를 rejected patches에 박아두면, 승인 규칙이 아무리 7일 지나도 그 패치는 절대 안 깔린다. 반대로 긴급 제로데이가 터지면 `ApproveAfterDays`를 기다리지 않고 approved patches에 직접 넣어 즉시 적용한다. 승인 규칙은 평시 자동화, 명시적 목록은 예외 처리라는 역할 분담이다.
 
 > ⚠️ **함정**: Patch Group 태그의 키는 `Patch Group`(공백 포함) 또는 `PatchGroup`(공백 없음) 중 하나여야 한다. 태그 키는 대소문자를 구분하므로 `patch group`처럼 붙이면 인식되지 않고, 인스턴스에는 의도한 baseline 대신 default baseline이 적용된다. EC2 인스턴스 메타데이터의 태그 접근(allow tags in instance metadata)을 켰다면 키에 공백을 쓸 수 없으므로 `PatchGroup`을 써야 한다.
-
-![Patch Baseline 이 승인 규칙을, Patch Group 태그가 대상 인스턴스를, Maintenance Window 가 시각을 정하고 Run Command 로 Scan 또는 Install 을 실행하는 흐름](/diagrams/dop-c02-w9-patch-manager-flow.svg)
+<!-- /more -->
 
 ## State Manager와 Hybrid Activation — 패치 자동화의 주변부
 
@@ -161,6 +182,7 @@ aws ssm create-association \
 
 cron과 다른 점은 **중앙 관리 + 컴플라이언스 리포팅 + 새 인스턴스 자동 적용**이다. 새로 뜬 인스턴스도 태그만 맞으면 자동으로 association이 걸려 첫 부팅 후 표준 상태가 보장된다. 이건 내일(Day 2) 깊이 다룬다.
 
+<!-- more -->
 **Hybrid Activation**은 SSM을 EC2 밖으로 확장한다. 온프레미스 서버, 다른 클라우드의 VM도 SSM Agent를 설치하고 활성화 코드로 등록하면 SSM의 관리 대상이 된다. 이때 인스턴스 ID가 `i-`가 아니라 `mi-`(managed instance) 접두사로 붙는다.
 
 ```bash
@@ -175,12 +197,14 @@ aws ssm create-activation \
 이걸로 온프레미스 서버에도 Run Command, Session Manager, Patch Manager, Inventory를 똑같이 쓴다. 하이브리드 환경에서 "온프레미스와 클라우드를 한 콘솔로 패치"가 가능해진다. ECS Anywhere/EKS Anywhere가 컨테이너 워크로드에서 같은 일을 하는 것과 짝을 이룬다.
 
 > 🎯 **시나리오**: "데이터센터에 남은 200대의 물리 서버와 AWS의 EC2 fleet을 하나의 패치 정책으로 통합 관리하고 싶다. 별도 패치 도구를 두 개 운영하기 싫다." — 답은 온프레미스 서버에 SSM Agent를 설치하고 Hybrid Activation으로 등록한 뒤, EC2와 동일한 Patch Baseline·Patch Group·Maintenance Window를 적용한다. `mi-` 인스턴스도 태그 기반 타겟팅과 컴플라이언스 리포팅에 그대로 포함된다. 단일 콘솔에서 하이브리드 fleet의 패치 컴플라이언스를 한눈에 본다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 네 가지다. 첫째, **SSM Agent는 pull 모델**이라 인바운드 포트가 필요 없고, 이 때문에 Session Manager가 22번 포트 없이 동작한다 — 동작하려면 에이전트·IAM·네트워크 경로 세 가지가 다 맞아야 한다. 둘째, **Run Command의 진짜 가치는 `max-concurrency`/`max-errors`**라는 폭발 반경 통제 장치에 있다. 셋째, **Session Manager는 Bastion을 통째로 제거**하는 ZTNA 도구이고, 포트 포워딩으로 DB 터널링까지 대체하며 세션 전체를 변조 불가능하게 감사한다. 넷째, **Patch Manager의 approve-after-days는 bake time**의 정책화이고, Baseline + Patch Group + Maintenance Window 3종이 맞물려 "무엇을·어디에·언제" 패치할지를 나눠 책임진다.
 
 다음 글에서는 State Manager와 Inventory를 깊이 본다. "원하는 상태를 정기적으로 강제"한다는 추상화가 Kubernetes·Puppet과 어떻게 같은 뿌리를 갖는지, 그리고 수집한 인벤토리를 S3로 흘려 Athena로 SQL 질의하는 데이터 파이프라인까지 이어진다.
+
 
 ---
 

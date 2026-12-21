@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - 멀티 리전 복원력: DNS 라우팅, 글로벌 복제, 암호화 경계의 분산 시스템 원리
 
 단일 리전 안에서 여러 AZ를 쓰면 데이터센터 하나가 불타도 살아남는다. 그러나 us-east-1 같은 리전 전체가 무너지면 어떻게 되는가. 2017년 us-east-1의 대규모 S3 장애, 2021년 us-east-1의 Kinesis/API 장애처럼 드물지만 실제로 일어난다. 멀티 리전 아키텍처는 "리전 전체가 사라지는" 시나리오에 대한 답이다. 하지만 리전을 넘는 순간 물리 법칙, 즉 빛의 속도가 끼어든다. 서울과 버지니아 사이의 왕복 지연은 200ms를 넘으므로, 단일 리전에서는 밀리초 단위로 가능했던 동기 복제가 리전 간에는 사실상 불가능하다. 그래서 모든 멀티 리전 설계는 "비동기 복제를 받아들이고, 그 결과로 생기는 데이터 불일치를 어떻게 다룰지 정하는 것"으로 귀결된다.
-
-오늘은 멀티 리전을 떠받치는 네 기둥을 본다. 트래픽을 어느 리전으로 보낼지 정하는 **Route 53 라우팅**(그 밑의 DNS와 헬스 체크 메커니즘 포함), 데이터를 리전 간에 복제하는 **Aurora Global / DynamoDB Global Tables / S3 CRR**, 암호화 경계를 잇는 **KMS Multi-Region Key**다. 멀티 리전은 DOP 시험에서 "리전 장애 시 자동 페일오버", "전 세계 사용자에게 최저 지연", "리전 간에 복제된 암호화 데이터 복호화" 같은 형태로 나온다. 핵심 역량은 각 선택지가 Active-Active인지 Active-Passive인지, 동기인지 비동기인지를 읽어내는 것이다.
 
 ## DNS는 어떻게 라우팅을 결정하는가 — Route 53의 내부
 
@@ -19,18 +18,35 @@ Route 53은 단순한 DNS 서버가 아니라 **헬스 체크와 정책을 결�
 | **Multi-Value Answer** | 헬스 체크를 통과한 여러 IP 반환 | 단순한 클라이언트 측 분산 |
 | **IP-based** (2023+) | 사용자 IP 대역 매핑 | ISP/CDN 최적화 |
 
+```demo
+w13d2-1-dop-c02
+```
+
+<!-- more -->
+오늘은 멀티 리전을 떠받치는 네 기둥을 본다. 트래픽을 어느 리전으로 보낼지 정하는 **Route 53 라우팅**(그 밑의 DNS와 헬스 체크 메커니즘 포함), 데이터를 리전 간에 복제하는 **Aurora Global / DynamoDB Global Tables / S3 CRR**, 암호화 경계를 잇는 **KMS Multi-Region Key**다. 멀티 리전은 DOP 시험에서 "리전 장애 시 자동 페일오버", "전 세계 사용자에게 최저 지연", "리전 간에 복제된 암호화 데이터 복호화" 같은 형태로 나온다. 핵심 역량은 각 선택지가 Active-Active인지 Active-Passive인지, 동기인지 비동기인지를 읽어내는 것이다.
+
 > 💡 **관련 이론**: Route 53 라우팅은 본질적으로 **DNS 기반 글로벌 서버 로드 밸런싱(GSLB, Global Server Load Balancing)**이다. RFC 1034/1035(1987)에 정의된 DNS는 정적인 이름 해석을 위한 분산 계층형 데이터베이스였다. GSLB는 여기에 "클라이언트 위치와 서버 상태에 따라 응답을 동적으로 바꾼다"를 더한다. 그러나 DNS 라우팅에는 근본적 한계가 있다. **DNS는 캐시된다.** 리졸버, OS, 브라우저가 TTL 동안 응답을 캐시하므로, 페일오버 신호가 나가도 캐시가 만료될 때까지 옛 답이 살아 있다. Latency/Failover 라우팅의 페일오버가 "즉시"가 아닌 이유다. 즉각적인 리전 전환의 답은 DNS가 아니라 **고정 anycast IP를 쓰는 Global Accelerator**다(아래에서 비교한다).
 
 > Route 53의 헬스 체크는 단순한 핑이 아니라 **전 세계 여러 위치(checker)에서 동시에 확인하고 쿼럼으로 판정**한다. checker 하나에만 의존하면 일시적인 네트워크 문제를 장애로 오판할 수 있으므로, checker의 18% 이상이 정상으로 보고해야 정상으로 판정한다(글로벌 합의로 오탐을 막는다). 유형은 세 가지다. **Endpoint** 체크(HTTP/HTTPS/TCP 직접 프로브), **Calculated** 체크(여러 체크를 AND/OR로 결합 — "데이터베이스와 캐시가 모두 살아 있어야 정상"), **CloudWatch Alarm 기반** 체크(메트릭 경보를 헬스로 변환 — 직접 프로브할 수 없는 리소스나 복합 메트릭용)다. 이 조합으로 "엔드포인트는 200을 반환하지만 실제로는 고장 난" 상태를 잡을 수 있다.
-
-![Failover 라우팅에서 Primary 헬스 체크가 정상이면 Primary 를, 실패하면 다른 리전의 Secondary 를 응답하는 Route 53 동작](/diagrams/dop-c02-w13-route53-failover.svg)
+<!-- /more -->
 
 ## Active-Active와 Active-Passive — 멀티 리전의 두 운영 모드
 
 멀티 리전은 두 가지 운영 모드로 나뉜다. **Active-Passive**는 한 리전(Primary)만 트래픽을 받고 나머지(Secondary)는 대기하다가 장애 시 승격한다(대표: Route 53 Failover 라우팅 + 헬스 체크). **Active-Active**는 두 리전이 동시에 트래픽을 처리한다(대표: Route 53 Latency 라우팅 + 양방향 복제). Active-Active는 RTO=0에 가깝지만(둘 다 이미 실행 중이므로 트래픽만 옮기면 된다), 양방향 쓰기에서 생기는 **데이터 충돌**을 해결해야 한다.
 
-![Active-Passive 와 Active-Active 의 트래픽과 복제 구조 비교](/diagrams/dop-c02-w13-active-active-vs-passive.svg)
+```demo
+w13d2-2-dop-c02
+```
 
+```check
+q: 리전 장애 시 RTO를 0에 가깝게 하려면?
+- Active-Passive
++ Active-Active
+- Backup and Restore
+why: 이미 양쪽이 일하고 있어 전환 시간이 없습니다.
+```
+
+<!-- more -->
 ```
 Active-Active (Latency Routing)
 ==================================================
@@ -53,6 +69,7 @@ Active-Active (Latency Routing)
    ├─ S3 CRR          : Async object replication
    └─ KMS Multi-Region Key: Encryption boundary bridging
 ```
+<!-- /more -->
 
 ## Aurora Global Database — 단일 Writer 비동기 글로벌 복제
 
@@ -68,6 +85,7 @@ DynamoDB Global Tables는 Aurora Global의 반대다. **모든 리전이 진짜 
 
 > LWW는 가장 단순한 충돌 해결 전략이지만 위험이 있다. "마지막 쓰기가 이긴다"의 "마지막"은 **벽시계 타임스탬프**로 판정하는데, 분산 시스템에서 노드마다 시계는 완벽하게 맞지 않는다(clock skew). 시계가 어긋나면 실제로 먼저 일어난 쓰기가 "더 늦은" 타임스탬프를 받아 이길 수 있고, 그 결과 **조용한 갱신 손실(silent lost update)**이 생긴다. 이 한계 때문에 분산 시스템 이론은 **벡터 시계(vector clock)**(Lamport 논리 시계의 확장)나 **CRDT(Conflict-free Replicated Data Type)**처럼 더 정교한 해결책을 쓴다. 시계가 아니라 인과 관계로 충돌을 병합한다. DynamoDB는 단순성과 성능을 위해 LWW를 택했으므로 "여러 리전에서 같은 키를 동시에 갱신"하는 것은 안티패턴이다. 파티션 키를 리전별로 나누거나 충돌이 적은 워크로드에 쓴다.
 
+<!-- more -->
 > 원조 Amazon Dynamo 논문(DeCandia et al., SOSP 2007)은 장바구니 충돌을 LWW가 아니라 **두 버전을 모두 보존**해 애플리케이션이 병합하도록 처리했다. 장바구니에서는 "최신 상태"보다 "담은 상품을 잃지 않는 것"이 중요했기 때문이다. 여기서 "충돌 해결에는 도메인 지식이 필요하다"는 교훈을 얻는다. LWW는 만능이 아니며, 데이터 의미에 따라 "마지막이 이긴다"는 곧 데이터 손실일 수 있다. 그래서 멀티 마스터는 충돌 시나리오를 엄밀히 검토해야 한다.
 
 | 항목 | Aurora Global | DynamoDB Global Tables |
@@ -78,6 +96,7 @@ DynamoDB Global Tables는 Aurora Global의 반대다. **모든 리전이 진짜 
 | 페일오버 | Secondary 승격 (약 1분) | 본질적으로 분산 구조라 페일오버 개념이 약함 |
 | 데이터 모델 | 관계형 (SQL) | 키-값/문서 (NoSQL) |
 | CAP 위치 | CP에 가까움 (단일 리더) | AP (가용성/지연 우선) |
+<!-- /more -->
 
 ## S3 Cross-Region Replication — 비동기 객체 복제
 
@@ -97,14 +116,18 @@ S3 CRR(Cross-Region Replication)은 한 버킷의 객체를 다른 리전의 버
 
 다만 S3 CRR처럼 KMS와 통합된 AWS 서비스 대부분은 MRK를 단일 리전 키처럼 다뤄, 대상 리전에서 데이터 키를 다시 암호화한다. 암호문을 그대로 옮겨 복호화하는 이점은 주로 클라이언트 측 암호화처럼 KMS를 직접 호출하는 경우에 해당한다.
 
-![Multi-Region Key는 Primary 키의 키 재료를 다른 리전의 Replica 키로 동기화해 같은 키 ID를 쓰며, 키 정책은 리전별로 독립이라 복제된 데이터를 B 리전에서 바로 복호화할 수 있다.](/diagrams/saa-c03-w8-multi-region-keys.svg)
-
 ```bash
 aws kms create-key --multi-region   # Create Primary MRK
 aws kms replicate-key --key-id mrk-abc --replica-region us-east-1  # Replicate
 ```
 
+```demo
+w13d2-3-dop-c02
+```
+
+<!-- more -->
 > "같은 키 머티리얼을 여러 리전에서 공유"하는 것은 암호학적으로 미묘한 일이다. 보통 키는 한 곳에 가둬 노출 면적을 최소화하지만, MRK는 **암호문의 이식성**을 얻기 위해 의도적으로 키 머티리얼을 복제한다. 키 머티리얼은 공유되어도 접근 제어(정책, 그랜트)는 리전마다 독립적으로 관리된다(같은 머티리얼, 리전별 권한). 이는 **봉투 암호화(envelope encryption)**와 함께 동작한다. 데이터는 데이터 키(DEK)로 암호화하고, DEK는 KMS 키(KEK)로 암호화한다. MRK는 KEK 계층을 리전 간에 공유 가능하게 만들어, 복제된 암호문에 딸린 암호화된 DEK를 대상 리전에서 복호화할 수 있게 한다. 시험에서 "복제된 암호화 데이터를 다른 리전에서 복호화할 수 없다"의 답은 거의 항상 "MRK가 없다" 또는 "키 정책 권한이 빠졌다"이다.
+<!-- /more -->
 
 ## Global Accelerator vs CloudFront — DNS 한계를 우회하는 두 경로
 
@@ -131,6 +154,7 @@ aws kms replicate-key --key-id mrk-abc --replica-region us-east-1  # Replicate
 오늘은 네 장의 그림이 나왔다. 첫째, **멀티 리전은 빛의 속도 때문에 비동기 복제를 받아들여야 하며, 그 결과로 생기는 불일치와 충돌을 다루는 것이 핵심**이다. 둘째, **Route 53은 DNS 기반 GSLB**로 8개 라우팅 정책과 쿼럼 헬스 체크를 결합하지만 DNS 캐시 TTL이 근본적인 지연이며, **즉각 페일오버는 anycast 기반의 Global Accelerator의 몫**이다. 셋째, **데이터 복제는 단일 리더(Aurora Global, 충돌 없음)와 다중 리더(DDB Global Tables, LWW) 사이의 트레이드오프**이며, LWW는 clock skew로 인한 조용한 갱신 손실 위험이 있다. 넷째, **KMS Multi-Region Key는 암호화 경계를 이어** 복제된 암호문을 다른 리전에서 복호화할 수 있게 하고, **S3 CRR은 버저닝 이후의 새 객체만 복제하며**, **Route 53 ARC는 컨트롤/데이터 플레인 분리로 페일오버를 안전한 코드로 만든다.**
 
 다음에는 네 가지 DR 전략인 Backup & Restore, Pilot Light, Warm Standby, Active-Active와 각각의 RTO/RPO/비용 트레이드오프를 살펴본다.
+
 
 ---
 

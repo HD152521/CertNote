@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 2 종합: 소스 제어부터 코드 서명까지, DevSecOps 사고 프레임을 시나리오로 굳히기
 
 Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 모델, GitHub Actions + OIDC 페더레이션, CodeArtifact의 사설 레지스트리, Inspector 등의 보안 자동화, 그리고 AWS Signer로 만드는 신뢰 체인 — 은 결국 한 줄로 요약된다: **"코드가 개발자의 키보드를 떠난 순간부터 production에 닿을 때까지, 모든 경로에 자동 게이트를 박는 일."**
 
 이 사고 프레임이 머리에 박혀 있으면, 시험장에서 만나는 시나리오가 "어느 게이트가 빠졌고 어느 게이트가 잘못 설정됐는가"의 패턴 매칭 작업이 된다. 오늘은 그 패턴 매칭을 12개의 종합 시나리오로 훈련한다. 단순 키워드 매칭이 아니라 **"왜 이게 정답이고 다른 보기는 왜 함정인가"**를 함께 본다.
-
----
 
 ## 🎯 학습 목표
 
@@ -12,7 +11,9 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 - DevSecOps 우선순위 결정 시 사고 틀(Shift Left + 신뢰 체인)을 적용한다
 - 헷갈리기 쉬운 도구 쌍을 trade-off로 구분한다
 
+<!-- more -->
 ---
+<!-- /more -->
 
 ## 🧩 사전 지식 정리
 
@@ -24,8 +25,6 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 - **Confused Deputy**: 권한 위임 시 의도된 사용자 외 다른 사용자가 같은 자격을 사용하는 공격
 - **SBOM**: Software Bill of Materials, 구성요소 목록
 
----
-
 ## 📖 Week 2 한 페이지 컴팩트
 
 ### 1줄 요약
@@ -35,8 +34,6 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 3. **CodeArtifact**: Domain(자산 중복 제거 + KMS 일원화) + Repository(권한 단위 + Upstream 캐시) + Dependency Confusion 방어
 4. **코드 분석**: Inspector Code Security는 저장소(PR·push), CodeGuru Profiler는 런타임. CodeGuru Reviewer는 신규 연결 불가, Security는 지원 종료
 5. **AWS Signer**: Lambda Enforce 모드만 서명 미검증 코드를 실제 차단. 컨테이너는 Notary v2
-
-![GitHub Actions OIDC로 장기 키 없이 임시 자격 증명을 받는 흐름](/diagrams/dop-c02-w2-github-oidc-flow.svg)
 
 ### 헷갈리기 쉬운 비교표
 
@@ -56,12 +53,19 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 | SAST | SCA | 코드 자체 vs 의존성 |
 | SBOM CycloneDX | SPDX | OWASP vs Linux Foundation, 둘 다 표준 |
 
+```demo
+w2d5-1-dop-c02
+```
+
+<!-- more -->
 ### Week 2 시나리오 풀이 4단계
 
 1. **단계 식별**: IDE / PR / Build / Deploy / Runtime 중 어느 단계의 문제인가
 2. **공격 모델 분류**: 코드 변조 / 의존성 / 시크릿 누출 / 권한 탈취 / 공급망 중 어느 것
 3. **AWS 도구 후보**: 단계 × 공격 모델로 도구 매핑
 4. **우선순위 선택**: Shift Left + 자동화 + 최소 권한 원칙으로 단일 정답
+<!-- /more -->
+
 
 ---
 

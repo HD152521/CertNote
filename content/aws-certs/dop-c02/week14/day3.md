@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - AWS Config: 상태 기록·드리프트·자동 수정의 폐루프 제어 원리
 
 인프라를 코드로 정의하고 배포한 다음 날, 누군가 콘솔에서 보안 그룹 한 줄을 손으로 바꾼다. 그 한 줄이 며칠 뒤 사고가 된다. 클라우드 운영의 가장 끈질긴 문제는 "선언한 상태(desired state)와 실제 상태(actual state)가 시간이 지나며 벌어진다"는 것 — 바로 드리프트(drift)다. AWS Config는 이 문제를 정면으로 다룬다. "모든 리소스의 상태 변화를 빠짐없이 기록하고, 정책에 맞는지 끊임없이 평가하고, 어긋나면 자동으로 되돌린다." 콘솔에서 보면 Config는 "리소스 인벤토리와 컴플라이언스 점수를 보여주는 서비스"처럼 보이지만, 그 밑에는 제어 이론의 폐루프(closed-loop control), 형상 관리(configuration management)의 역사, 그리고 선언적 정책 평가라는 개념이 깔려 있다. 오늘은 Config가 어떻게 모든 변경을 Configuration Item으로 기록하고, Rule이 어떻게 컴플라이언스를 평가하며, Remediation이 어떻게 SSM Automation으로 어긋난 상태를 자동 교정하는지, 그리고 그 비용과 함정이 어디 있는지를 판다.
-
-DOP 시험에서 Config는 "컴플라이언스 평가 + 드리프트 자동 수정"의 핵심으로, "특정 정책 위반을 사람 없이 즉시 교정하려면", "여러 표준을 한꺼번에 배포하려면", "멀티 계정·리전의 컴플라이언스를 한곳에서 보려면" 같은 시나리오로 등장한다. Rule 3종(Managed/Custom Lambda/Custom Policy), Remediation의 SSM Automation 연결, Conformance Pack, Aggregator를 구분하면 답이 보인다.
 
 ## 형상 관리와 폐루프 제어 — Config의 사상적 뿌리
 
@@ -12,7 +11,11 @@ Config의 발상은 새롭지 않다. **형상 관리(Configuration Management)*
 
 AWS Config는 정확히 이 폐루프를 인프라에 건다. **목표 상태**는 Config Rule(정책)이, **측정**은 Configuration Recorder(상태 기록)가, **오차 판정**은 Rule 평가(COMPLIANT/NON_COMPLIANT)가, **조작**은 Remediation(자동 수정)이 맡는다. 드리프트가 생기면 오차가 검출되고, Remediation이 실제 상태를 목표로 되돌린다 — 온도조절기가 방을 설정 온도로 되돌리듯.
 
+<!-- more -->
+DOP 시험에서 Config는 "컴플라이언스 평가 + 드리프트 자동 수정"의 핵심으로, "특정 정책 위반을 사람 없이 즉시 교정하려면", "여러 표준을 한꺼번에 배포하려면", "멀티 계정·리전의 컴플라이언스를 한곳에서 보려면" 같은 시나리오로 등장한다. Rule 3종(Managed/Custom Lambda/Custom Policy), Remediation의 SSM Automation 연결, Conformance Pack, Aggregator를 구분하면 답이 보인다.
+
 > 형상 관리 도구는 크게 **수렴형(convergent)**과 **멱등형(idempotent)** 사상을 공유한다. 멱등성(idempotency)은 "같은 작업을 여러 번 적용해도 결과가 한 번 적용한 것과 같다"는 성질로(수학에서 `f(f(x)) = f(x)`), Ansible의 "이미 목표 상태면 아무것도 안 한다"가 이 원리다. Config의 Remediation도 멱등적이어야 한다 — NON_COMPLIANT를 교정하는 SSM 문서를 여러 번 실행해도 부작용이 없어야 한다. 또 하나의 구분이 **명령형(imperative, "이 명령들을 실행하라") vs 선언형(declarative, "이 상태가 되게 하라")**이다. Config는 철저히 선언형이다 — "S3는 암호화돼 있어야 한다"는 목표만 선언하고, 어떻게 거기 도달할지는 Remediation에 위임한다. 선언형의 장점은 현재 상태가 어떻든 목표로 수렴시킨다는 것이다.
+<!-- /more -->
 
 ## Configuration Item — 모든 변경의 시점 스냅샷
 
@@ -22,7 +25,9 @@ CI가 강력한 이유는 **시간 축**이다. "이 보안 그룹이 6개월 �
 
 > Config가 리소스 간 **관계(relationship)**를 기록하는 게 단순 속성 기록보다 중요하다. CI는 "EC2 i-xxx는 SG sg-yyy에 연결됨, 서브넷 subnet-zzz에 있음, EBS vol-www를 붙임"처럼 그래프 구조를 담는다. 이 덕분에 Config는 단순 리스트가 아니라 **리소스 의존성 그래프(resource dependency graph)**를 구성한다. "이 SG를 지우면 영향받는 리소스는?", "이 서브넷에 무엇이 들어 있나" 같은 질의가 가능해진다. 이는 CMDB(Configuration Management Database) — ITIL이 정의한 IT 자산·관계의 중앙 저장소 — 의 클라우드 네이티브 구현이다. Advanced Query(뒤에서 볼)가 SQL로 이 그래프를 질의할 수 있는 이유가 여기 있다.
 
+<!-- more -->
 > ⚠️ **함정**: Config와 CloudTrail을 혼동하면 안 된다. **CloudTrail**은 "누가 무슨 API를 언제 호출했나"(행위·감사 로그)를 기록하고, **Config**는 "리소스가 그 결과 어떤 상태가 됐나"(상태·형상)를 기록한다. "누가 이 SG를 바꿨나"는 CloudTrail, "그 SG가 지금/과거에 어떤 규칙을 가졌나"는 Config다. 둘은 보완 관계로, CI는 변경을 일으킨 CloudTrail 이벤트를 연결해 "누가 → 무엇을 → 어떤 상태로" 전체 그림을 준다. 시험에서 "리소스 상태 변화 추적·컴플라이언스 평가"는 Config, "API 호출 감사·사용자 추적"은 CloudTrail이다.
+<!-- /more -->
 
 ## Config Rule — 세 종류의 정책 평가
 
@@ -38,6 +43,7 @@ Config Rule은 리소스가 정책을 지키는지 평가한다. 세 종류가 �
 
 평가 트리거는 두 가지다. **Configuration change 트리거**는 리소스가 바뀔 때마다 평가하고(거의 실시간), **Periodic 트리거**는 정해진 주기(예: 24시간)로 평가한다. 외부 상태에 의존하는 규칙은 주기 평가를, 변경 즉시 잡아야 하는 규칙은 변경 트리거를 쓴다.
 
+<!-- more -->
 > **Custom Policy Rule의 Guard DSL**이 왜 중요한가. AWS **CloudFormation Guard**는 정책을 선언적으로 표현하는 도메인 특화 언어로(policy-as-code), `Resources.*[ Type == "AWS::S3::Bucket" ] { Properties.BucketEncryption EXISTS }`처럼 "이 리소스 타입은 이 속성을 가져야 한다"를 룰로 쓴다. 이는 Kubernetes 생태계의 **OPA(Open Policy Agent)/Rego**, HashiCorp의 **Sentinel**과 같은 계보의 정책 엔진이다. 핵심 가치는 "Lambda 코드(명령형)로 평가 로직을 짜는 대신, 정책을 선언적으로 기술해 사람이 읽고 검증·버전 관리할 수 있게" 하는 것이다. Guard 룰은 배포 전(CI/CD에서 `cfn-guard validate`로 템플릿 검사)과 배포 후(Config Custom Policy Rule로 실제 리소스 평가) 양쪽에 같은 룰을 재사용할 수 있어, "shift-left"(배포 전 차단)와 "런타임 평가"를 하나의 정책 언어로 통일한다.
 
 ```
@@ -47,6 +53,7 @@ rule s3_bucket_must_be_encrypted {
   }
 }
 ```
+<!-- /more -->
 
 ## Conformance Pack — 정책의 묶음 배포
 
@@ -70,7 +77,9 @@ aws configservice put-conformance-pack --conformance-pack-name security-baseline
   --template-s3-uri s3://conformance-packs/security-baseline.yaml
 ```
 
+<!-- more -->
 > Conformance Pack은 **내부적으로 CloudFormation StackSets를 사용**해 조직 전체(OU)에 배포된다. 즉 "규칙 묶음을 정의하면 StackSets가 각 계정·리전에 동일하게 푸시"하는 구조다. 이 때문에 Conformance Pack은 StackSets의 배포 모델(병렬·순차, 실패 허용 임계값)을 물려받는다. 둘의 관계를 정리하면: **StackSets**는 임의의 CloudFormation 리소스를 멀티 계정 배포하는 범용 도구이고, **Conformance Pack**은 그 위에 "Config Rule + Remediation 묶음"이라는 특화 추상을 얹은 것이다. 시험에서 "PCI/NIST 같은 컴플라이언스 묶음을 OU 전체에 배포"는 Conformance Pack, "임의의 인프라 리소스를 멀티 계정 배포"는 StackSets다.
+<!-- /more -->
 
 ## Auto-Remediation — 폐루프를 닫는 조작 단계
 
@@ -92,13 +101,25 @@ aws configservice put-remediation-configurations \
   }]'
 ```
 
-`Automatic: true`면 위반 발견 즉시 자동 수정, `false`면 운영자가 콘솔에서 수동 트리거한다. `MaximumAutomaticAttempts`와 `RetryAttemptSeconds`로 재시도를 제어한다.
+```demo
+w14d3-1-dop-c02
+```
 
-![리소스 변경이 Configuration Item으로 기록되고, Config Rule이 평가해 NON_COMPLIANT면 SSM Automation이 수정하며, 그 수정 자체가 새 CI를 만들어 다시 평가되는 폐루프를 이룬다](/diagrams/dop-c02-w14-config-closed-loop.svg)
+```check
+q: Config 자동 수정의 흐름에서 위반 판정 다음 단계는?
+- 다시 기록
++ SSM Automation이 리소스를 수정
+- 리전 집계
+why: NON_COMPLIANT이면 수정 조작을 실행합니다.
+```
+
+<!-- more -->
+`Automatic: true`면 위반 발견 즉시 자동 수정, `false`면 운영자가 콘솔에서 수동 트리거한다. `MaximumAutomaticAttempts`와 `RetryAttemptSeconds`로 재시도를 제어한다.
 
 > ⚠️ **함정**: 자동 Remediation에는 위험한 시나리오가 있다 — **수정-재위반 루프(flapping)**. 어떤 외부 프로세스가 계속 리소스를 NON_COMPLIANT 상태로 되돌리면(예: 다른 자동화가 SG를 열고, Config가 닫고, 다시 열고…), Config가 무한 수정을 시도해 API 스로틀·비용 폭증·소음을 일으킨다. `MaximumAutomaticAttempts`가 이 루프를 끊는 안전장치다. 또 Remediation이 **파괴적**일 수 있다 — "퍼블릭 버킷을 비공개로 강제"가 정당한 퍼블릭 웹사이트 버킷을 망가뜨릴 수 있다. 그래서 프로덕션에선 중요 리소스에 예외 태그를 두거나, 파괴적 수정은 `Automatic:false`로 사람 승인을 끼운다. 시험에서 "자동 수정이 무한 반복된다"의 답은 보통 "외부에서 계속 위반 상태로 되돌림 + MaximumAutomaticAttempts 미설정"이다.
 
 > 드리프트와 잘못된 수정의 위험을 보여준 유명한 사고로 2017년 GitLab의 데이터베이스 삭제 사건이 있다. 한 엔지니어가 복제 지연 문제를 수습하다 프로덕션 DB 디렉터리를 수동으로 지웠고, 다섯 개의 백업 메커니즘이 모두 작동하지 않아 약 6시간의 데이터가 유실됐다. 핵심 교훈은 "수동 개입은 형상 관리의 적이며, 안전망(백업·검증)이 실제로 작동하는지 상시 확인해야 한다"는 것이다. Config의 가치가 여기 있다 — 백업 설정·암호화·복제 같은 안전망 자체가 켜져 있는지를 규칙으로 상시 평가하고(예: `db-instance-backup-enabled`), 누군가 꺼 두면 NON_COMPLIANT로 잡아 자동 교정한다. "안전망이 켜져 있다고 믿지 말고, 켜져 있음을 상시 증명하라"가 폐루프 컴플라이언스의 정신이다.
+<!-- /more -->
 
 ## Aggregator — 멀티 계정·리전 통합 조회
 
@@ -109,7 +130,9 @@ aws configservice put-configuration-aggregator --configuration-aggregator-name o
   --organization-aggregation-source RoleArn=arn:aws:iam::...:role/AWSConfigOrgRole,AllAwsRegions=true
 ```
 
-![Audit 계정의 Aggregator 가 Organization 의 모든 멤버 계정과 리전의 Config 데이터를 한곳에 모으는 구조](/diagrams/dop-c02-w14-config-aggregator.svg)
+```demo
+w14d3-2-dop-c02
+```
 
 ## Advanced Queries — SQL로 인벤토리 질의
 
@@ -159,7 +182,10 @@ Day 2에서 봤듯 Security Hub Standards의 다수 컨트롤은 내부적으로
 
 오늘 본 그림은 네 가지다. 첫째, **Config는 폐루프 제어의 인프라 적용**이다 — 목표(Rule)·측정(Recorder)·오차 판정(평가)·조작(Remediation)이라는 온도조절기 모델로, 선언형·멱등 형상 관리의 계보 위에 있다. 둘째, **Configuration Item이 리소스의 시점 상태와 관계 그래프(CMDB)를 기록**하며, 이는 "리소스 상태"를 다루는 점에서 "API 호출"을 다루는 CloudTrail과 보완 관계다. 셋째, **Rule은 Managed/Custom Lambda/Custom Policy(Guard DSL, OPA·Sentinel 계보) 3종**이고, Conformance Pack이 StackSets로 묶음 배포하며, Remediation이 SSM Automation으로 폐루프를 닫되 flapping·파괴적 수정이라는 함정을 `MaximumAutomaticAttempts`·예외 태그로 막는다. 넷째, **Aggregator로 멀티 계정·리전을 통합 조회**하고 Advanced Query로 SQL 질의하며, recordingMode가 관측 가능성의 비용 트레이드오프를 조절하고, Security Hub Standards는 Config를 하위 엔진으로 쓴다.
 
+<!-- more -->
 다음 글에서는 컴플라이언스를 **감사 증거 자동화·데이터 분류·취약점 스캔**으로 확장하는 Audit Manager·Macie·Inspector를 깊이 본다.
+<!-- /more -->
+
 
 ---
 

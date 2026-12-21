@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - Well-Architected Framework: DevOps의 6개 렌즈로 다시 읽기
 
 Well-Architected Framework는 SAA에서 한 번 본 사람이 많지만, Professional DevOps의 눈으로 다시 보면 완전히 다른 도구가 된다. 6개 Pillar를 "외울 항목"이 아니라 "어떤 시나리오든 즉시 분류하는 사고 프레임"으로 쓰는 법이 오늘의 주제다.
@@ -25,6 +26,7 @@ DevOps 관점에서 W-AF가 특별한 이유는 **DevOps Guidance가 W-AF의 한
 - **Anticipate failure** (Fault Injection Simulator, Chaos Monkey)
 - **Learn from all operational failures** (Correction of Errors, blameless postmortem)
 
+<!-- more -->
 AWS 도구 매핑:
 - **Prepare 단계**: CloudFormation, CDK, AWS Config (compliance baseline)
 - **Operate 단계**: CloudWatch, X-Ray, ADOT, Systems Manager
@@ -109,12 +111,11 @@ AWS 도구 매핑:
 - 데이터 lifecycle 관리 (불필요한 로그·백업 제거)
 
 AWS는 2025년까지 100% 재생에너지, 2040년까지 net-zero carbon을 약속했다. 시험에서 직접 묻는 비중은 낮지만, "어느 리전이 가장 친환경적인가" 같은 보기가 종종 등장한다.
+<!-- /more -->
 
 ## 6 Pillars 간 trade-off — 시험의 진짜 깊이
 
 W-AF의 진짜 어려운 점은 6 Pillar가 **서로 충돌**한다는 것이다. 어느 하나를 강화하면 다른 하나가 약해진다.
-
-![서로 충돌하는 Well-Architected 기둥 쌍을 선으로 이은 그림](/diagrams/dop-c02-w1-pillar-tradeoffs.svg)
 
 | 충돌 | 설명 | 예시 |
 |------|------|------|
@@ -126,7 +127,21 @@ W-AF의 진짜 어려운 점은 6 Pillar가 **서로 충돌**한다는 것이다
 
 이 trade-off가 시험 시나리오의 본질이다. 예를 들어 "**RTO 5분, 비용 최소화**"가 동시에 요구되면 Pilot Light DR 패턴(평소엔 최소 자원만, 사고 시 빠르게 확장)이 정답이다. 둘 중 하나만 극단적으로 잡으면 모두 망친다.
 
+```demo
+w1d2-1-dop-c02
+```
+
+```check
+q: 안정성을 위해 여러 AZ·리전을 쓰면 가장 먼저 충돌하는 기둥은?
+- 보안
++ 비용 최적화
+- 지속 가능성
+why: 여러 AZ·리전은 비용을 2~3배로 늘릴 수 있습니다. 문제가 말한 우선순위를 따릅니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: 시험에서 "**모든 Pillar를 동시에 만족하는 솔루션**"이 보기에 있으면 거의 함정이다. 현실에서 그런 게 없다. 시나리오에서 명시된 우선순위(예: "비용보다 안정성 우선")를 잡아내고, 그 우선순위에 맞춰 답을 골라야 한다.
+<!-- /more -->
 
 ## DevOps Guidance — 2023 발표된 W-AF의 lens
 
@@ -146,8 +161,6 @@ DevOps Guidance의 4개 영역:
 
 콘솔에서 6 Pillar를 자동 진단해주는 도구가 **Trusted Advisor**다. 250+ 체크 항목이 6개 카테고리(Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence)로 분류된다.
 
-![Trusted Advisor 의 다섯 카테고리가 각각 어느 Well-Architected 기둥을 점검하는지 보여 주는 그림](/diagrams/dop-c02-w1-trusted-advisor-map.svg)
-
 | 카테고리 | W-AF Pillar 매핑 | 예시 체크 |
 |----------|------------------|-----------|
 | Cost Optimization | Cost Optimization | 미사용 EIP, 낮은 사용률 EC2 |
@@ -158,7 +171,13 @@ DevOps Guidance의 4개 영역:
 
 Business Support+ 이상 플랜에서 전체 체크가 활성화되고, Basic에서는 서비스 한도와 일부 보안·내결함성 체크만 제공된다. EventBridge 통합으로 체크 결과를 자동화 워크플로에 연결할 수 있다(예: 0.0.0.0/0 SG 발견 시 Slack 알림 + Lambda 자동 수정).
 
+```demo
+w1d2-2-dop-c02
+```
+
+<!-- more -->
 > AWS Trusted Advisor와 AWS Config Rules는 비슷해 보이지만 다르다. Trusted Advisor는 AWS가 정의한 250+ best practice를 체크, Config Rules는 고객이 정의한 임의 규칙을 체크. 시험에서 "AWS-managed best practice check"가 키워드면 Trusted Advisor, "custom compliance rule"이면 Config다.
+<!-- /more -->
 
 ## W-AF Tool — 자동화된 review
 
@@ -184,7 +203,9 @@ aws wellarchitected get-workload --workload-id $WORKLOAD_ID \
 # 출력 예: {"UNANSWERED": 0, "HIGH": 3, "MEDIUM": 7, "NONE": 21, "NOT_APPLICABLE": 5}
 ```
 
+<!-- more -->
 여기서 HIGH risk 3개가 우선순위. AWS Console에서 각 HIGH를 클릭하면 구체적인 improvement plan(예: "Enable Multi-AZ for RDS")이 나온다.
+<!-- /more -->
 
 ## 정리
 
@@ -198,6 +219,7 @@ aws wellarchitected get-workload --workload-id $WORKLOAD_ID \
 이 4단계가 익숙해지면 시나리오 문제가 단순한 패턴 인식 작업이 된다.
 
 다음 글에서는 AWS의 DevOps 도구 전체 지도 — Code* 시리즈, CDK, SSM, CloudWatch, X-Ray 등을 한눈에 정리해 어디서 어떤 도구를 쓰는지 감을 잡는다.
+
 
 ---
 

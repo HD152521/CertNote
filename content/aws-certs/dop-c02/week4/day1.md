@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - In-place vs Blue/Green, AppSpec: 배포 전략의 물리학
 
 배포는 "새 코드를 서버에 올리는 것"처럼 들리지만, 실제로는 두 버전이 공존하는 기간을 얼마나 짧게, 얼마나 안전하게 만드느냐의 문제다. In-place는 같은 서버에 새 코드를 덮어쓴다. Blue/Green은 새 서버 군을 완전히 준비한 뒤 트래픽을 통째로 넘긴다. 두 전략은 근본적으로 다른 위험 프로파일을 가진다.
@@ -17,13 +18,25 @@ CodeDeploy는 AWS에서 이 두 전략을 EC2, Lambda, ECS에 걸쳐 일관된 �
 | Lambda | ❌ | ✅ (Alias weighted routing) |
 | ECS | ❌ | ✅ (두 Target Group) |
 
-![In-place는 같은 서버군에 새 코드를 덮어써 신구 버전이 잠깐 공존하고, Blue/Green은 완전히 새 서버군을 준비한 뒤 트래픽을 한 번에 넘긴다](/diagrams/dop-c02-w4-inplace-vs-bluegreen.svg)
-
 **핵심 차이**: 롤백 속도. In-place 롤백은 "이전 버전을 다시 배포"하는 과정이라 수분이 걸린다. Blue/Green 롤백은 "트래픽 시프트를 되돌리는 것"이라 수초다. 이 차이가 MTTR에 직접 영향을 준다.
 
 > 💡 **관련 이론**: Blue/Green 배포는 **Two-Phase Commit**의 배포 버전이다. 2PC에서 모든 참여자가 준비됐다는 확인을 받고 나서야 커밋하듯, Blue/Green도 Green 환경이 완전히 준비되고 검증된 후에만 트래픽을 전환한다. 전환 전까지는 언제든 "롤백(abort)"이 가능하다. 이것이 In-place보다 본질적으로 안전한 이유다.
 
+```demo
+w4d1-1-dop-c02
+```
+
+```check
+q: 롤백을 몇 초 안에 하고 싶다면?
+- In-place
++ Blue/Green
+- 재배포만 한다
+why: Blue/Green은 트래픽을 Blue로 되돌리기만 하면 됩니다.
+```
+
+<!-- more -->
 > 2017년 Amazon Prime Video 팀이 공개한 배포 개선 사례: In-place 배포에서 Blue/Green으로 전환 후 배포 관련 MTTR이 평균 45분에서 4분으로 줄었다. 핵심은 롤백이 "트래픽 전환 되돌리기"라는 즉각적 작업이 됐다는 것이다. 구 버전 인스턴스가 Termination Wait Time 동안 살아있어 ALB 규칙만 바꾸면 즉시 복원됐다.
+<!-- /more -->
 
 ## Deployment Configuration: 배포 속도와 안전의 수학
 
@@ -44,10 +57,12 @@ CodeDeploy는 AWS에서 이 두 전략을 EC2, Lambda, ECS에 걸쳐 일관된 �
 - Canary: 2단계 (소수% 검증 → 나머지 전부). 검증 기간 동안 "작은 폭발 반경(blast radius)".
 - Linear: N단계 점진. 매 단계마다 증분. 문제 발생 시 더 많은 체크포인트.
 
+<!-- more -->
 Canary가 적합한 경우: 빠른 검증이 가능한 워크로드, "Go/No-Go" 판단이 명확한 경우.
 Linear가 적합한 경우: 점진적 부하 증가를 관찰해야 하는 경우, 부하 의존적 버그가 의심되는 경우.
 
 > Canary 배포는 탄광의 카나리아(Canary in a coal mine)에서 유래했다. 독성 가스를 먼저 감지하기 위해 카나리아를 소수 노출시키는 것처럼, 전체 트래픽의 소수를 새 버전에 먼저 노출시켜 문제를 조기 감지한다. Google의 SRE Workbook 16장(Canarying Releases)은 카나리를 서비스 변경의 부분적이고 시간이 제한된 배포와 그 평가로 정의한다. 결함이 나도 영향받는 사용자를 일부로 묶어 두는 것, 즉 폭발 반경(blast radius)을 줄이는 것이 핵심이다. 점진적으로 노출 범위를 넓히는 배포를 통칭하는 "progressive delivery"라는 말은 업계에서 쓰는 용어이고 SRE 책의 용어는 아니다.
+<!-- /more -->
 
 ## AppSpec 파일: 플랫폼마다 다른 언어
 
@@ -80,6 +95,7 @@ hooks:
       timeout: 180
 ```
 
+<!-- more -->
 **Hook 실행 순서 (외워야 함):**
 ```
 ApplicationStop → DownloadBundle → BeforeInstall → Install →
@@ -124,6 +140,7 @@ Hooks:
 ```
 
 > EC2 AppSpec의 `files` 블록은 rsync와 유사한 방식으로 동작한다. `source: /`는 S3 아티팩트 번들의 루트를 의미하고, `destination`은 EC2 내 경로다. `permissions` 블록은 chmod/chown과 동일하다. Lambda/ECS AppSpec에는 `files`가 없다 — Lambda는 코드 자체가 이미 버전화되어 있고, ECS는 Task Definition이 이미지를 포함하기 때문이다. 배포 모델의 차이가 AppSpec 형식의 차이로 드러난다.
+<!-- /more -->
 
 ## 자동 롤백: 세 가지 트리거
 
@@ -150,9 +167,11 @@ aws deploy update-deployment-group \
 | Lambda 에러 | `AWS/Lambda` Errors |
 | 비즈니스 지표 | Custom Namespace (주문 성공률, 결제 실패 등) |
 
+<!-- more -->
 알람이 너무 민감하면 정상 배포도 롤백된다(False Positive). 알람이 너무 느슨하면 장애를 못 잡는다. 알람 Threshold와 EvaluationPeriods를 배포 패턴에 맞게 튜닝하는 것이 중요하다.
 
 > 🎯 **시나리오**: "Canary 10% 5분 배포 중 자동 롤백 설계"가 시험에 나올 수 있다. 올바른 설계: (1) CloudWatch Alarm: `Errors > 5 for 2 consecutive 1-minute periods` (너무 민감하지 않게), (2) Deployment Group에 alarm-configuration으로 이 알람 등록, (3) 자동 롤백에 `DEPLOYMENT_STOP_ON_ALARM` 추가. Canary 10% 기간(5분) 중 알람이 울리면 자동 롤백 — Alias가 구 Version으로 즉시 복귀.
+<!-- /more -->
 
 ## EC2 Blue/Green 배포 흐름: 단계별 이해
 
@@ -196,12 +215,15 @@ Canary 10% 시작: Alias "live" → Version 5: 90%, Version 6: 10%
 알람 발생: Alias "live" → Version 5: 100% (즉시 롤백)
 ```
 
+<!-- more -->
 한 Alias에 동시에 routing-config로 추가할 수 있는 Version은 단 1개다. "A/B 테스트로 3개 버전 동시 트래픽 분배"는 Alias 단위에서는 불가능하다.
+<!-- /more -->
 
 ## Pre/Post Traffic Hook: 배포의 자동 검증 게이트
 
 Lambda AppSpec의 `BeforeAllowTraffic`(PreTrafficHook)과 `AfterAllowTraffic`(PostTrafficHook)은 별도의 Lambda 함수로 구현된다.
 
+<!-- more -->
 ```python
 import boto3
 
@@ -235,6 +257,7 @@ def handler(event, context):
 ```
 
 Hook Lambda의 IAM Role에 `codedeploy:PutLifecycleEventHookExecutionStatus` 권한이 필수다. 이 권한 없이 Hook이 결과를 보고하지 못하면 CodeDeploy가 Hook을 대기 중으로 처리하다 Timeout으로 배포 실패가 된다.
+<!-- /more -->
 
 ## GCP Cloud Deploy vs AWS CodeDeploy 비교
 
@@ -249,6 +272,7 @@ Hook Lambda의 IAM Role에 `codedeploy:PutLifecycleEventHookExecutionStatus` 권
 | 멀티 환경 파이프라인 | CodePipeline으로 조합 | 내장 (stages) |
 
 GCP Cloud Deploy는 멀티 스테이지 파이프라인이 서비스 안에 내장되어 있고, Kubernetes 생태계(Skaffold)와 통합이 자연스럽다. CodeDeploy는 EC2/Lambda/ECS를 포괄하는 넓은 범위를 지원하지만, 멀티 환경 파이프라인은 CodePipeline을 별도로 구성해야 한다.
+
 
 ---
 

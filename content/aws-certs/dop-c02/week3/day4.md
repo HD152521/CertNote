@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - VPC CodeBuild, Custom Image, ARM/Graviton: 빌드 환경의 경계 확장
 
 CodeBuild의 기본 빌드 컨테이너는 퍼블릭 인터넷에 연결된다. npm, pip, Docker Hub에서 패키지를 가져오고, ECR에 이미지를 push한다. 이것은 대부분의 상황에서 충분하다. 하지만 두 가지 상황이 이 가정을 깬다.
@@ -6,13 +7,9 @@ CodeBuild의 기본 빌드 컨테이너는 퍼블릭 인터넷에 연결된다. 
 
 두 번째: ARM(Graviton) 워크로드. ECS나 EKS 클러스터가 Graviton 인스턴스를 쓴다면, 빌드도 ARM 환경에서 해야 arm64 이미지를 만들 수 있다. x86에서 arm64를 QEMU로 에뮬레이션해 빌드할 수 있지만, 느리고 불안정하다.
 
-이 두 제약을 해결하는 것이 오늘의 주제다.
-
 ## VPC CodeBuild: ENI 기반 네트워크 통합
 
 CodeBuild가 VPC 모드로 실행되면, 빌드 시작 시점에 지정된 서브넷에 **ENI(Elastic Network Interface)**를 동적으로 생성한다. 빌드 컨테이너는 이 ENI를 통해 VPC 내부 리소스에 접근한다. 빌드가 끝나면 ENI는 삭제된다.
-
-![CodeBuild가 프라이빗 서브넷에 ENI를 만들어 RDS/Artifactory에 직접 접근하거나, NAT Gateway로 인터넷에 나가거나, VPC Endpoint로 S3/ECR에 접근한다](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
 
 **VPC 모드가 필요한 상황:**
 - 프라이빗 서브넷의 RDS/ElastiCache/EFS 접근
@@ -26,6 +23,21 @@ aws codebuild update-project \
   --name myproj \
   --vpc-config vpcId=vpc-abc123,subnets=subnet-1a,subnet-2b,securityGroupIds=sg-xyz
 ```
+
+```demo
+w3d4-1-dop-c02
+```
+
+```check
+q: 프라이빗 서브넷 빌드에서 S3·ECR 트래픽의 NAT 비용을 줄이려면?
+- NAT를 더 늘린다
++ VPC Endpoint를 만든다
+- 퍼블릭 서브넷으로 옮긴다
+why: Endpoint가 없으면 S3·ECR 트래픽도 NAT를 탑니다.
+```
+
+<!-- more -->
+이 두 제약을 해결하는 것이 오늘의 주제다.
 
 **Service Role에 필요한 EC2 권한:**
 ```json
@@ -68,6 +80,7 @@ aws codebuild update-project \
 > ⚠️ **함정**: VPC 모드에서 빌드가 실패하는 가장 흔한 이유 3가지: (1) `ec2:CreateNetworkInterface` 권한 누락, (2) 서브넷에 가용한 IP 주소가 없음 (ENI가 IP를 소비), (3) Security Group의 아웃바운드 규칙이 필요한 포트를 막음. 순서대로 확인하면 대부분 해결된다.
 
 > 💡 **관련 이론**: ENI(Elastic Network Interface)는 AWS 가상 네트워크의 기본 단위다. EC2 인스턴스에 붙여서 IP를 부여하듯, CodeBuild는 빌드마다 임시 ENI를 만들어 VPC에 "일시적으로 참여"한다. 이 방식은 Lambda의 VPC 통합과 동일하다. Lambda도 VPC 모드에서 ENI를 생성해 VPC 리소스에 접근한다. 차이는 Lambda는 Hyperplane ENI(공유 ENI)를 쓰고 CodeBuild는 전용 ENI를 쓴다는 것이다.
+<!-- /more -->
 
 ## VPC 내 인터넷 접근: NAT vs VPC Endpoint
 
@@ -87,6 +100,7 @@ aws codebuild update-project \
 
 **S3 Gateway Endpoint는 반드시 추가한다.** 무료이고, CodeBuild가 S3에서 아티팩트와 캐시를 주고받는 트래픽이 NAT를 거치지 않아 NAT 비용이 줄어든다.
 
+<!-- more -->
 인터넷 접근이 필요한 경우(npm, pip 등):
 1. NAT Gateway + 프라이빗 서브넷 (표준, 비용 발생)
 2. CodeArtifact + Upstream Repository (npm, pypi를 내부 저장소로 미러링)
@@ -95,6 +109,7 @@ aws codebuild update-project \
 옵션 2가 보안과 비용 모두에서 가장 좋다 — 외부 패키지가 내부 저장소를 통하면 공급망 공격도 방어할 수 있다.
 
 > VPC Endpoint의 Interface Endpoint는 내부적으로 AWS PrivateLink 기술로 구현된다. PrivateLink는 서비스 제공자가 NLB를 앞에 두고, 소비자 VPC에 ENI를 생성해 TCP 레벨 연결을 제공한다. 트래픽이 인터넷을 경유하지 않아 보안이 강화되고, 데이터 전송 비용도 NAT보다 낮다(같은 AZ 내는 무료). VPC Endpoint에 DNS Resolution을 활성화하면 `ecr.dkr.ap-northeast-2.amazonaws.com`이 자동으로 VPC 내부 IP로 해석된다.
+<!-- /more -->
 
 ## Custom Container Image: 빌드 환경을 코드로 정의하기
 
@@ -118,6 +133,7 @@ RUN curl -LO "https://dl.k8s.io/release/v1.30.0/bin/linux/amd64/kubectl" && \
 RUN curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 ```
 
+<!-- more -->
 ```yaml
 # CodeBuild Project 설정에서 커스텀 이미지 지정
 environment:
@@ -134,6 +150,7 @@ environment:
 Cross-account ECR이미지를 pull하려면 `SERVICE_ROLE`이 필요하고, 이미지가 있는 계정의 ECR Repository Policy에서 빌드 계정 Role을 허용해야 한다.
 
 > Airbnb는 2020년 엔지니어링 블로그에서 빌드 환경을 "건설 이미지(builder image)"로 표준화한 사례를 공개했다. 모든 팀이 동일한 버전의 Terraform, kubectl, 내부 도구를 포함한 이미지를 사용함으로써 "내 로컬에서는 됐는데 CI에서 안 됨" 문제가 90% 이상 줄었다. 빌드 환경 자체를 코드(Dockerfile)로 관리하고 버전을 고정하는 것이 핵심이었다.
+<!-- /more -->
 
 ## ARM/Graviton 빌드: 비용과 성능의 교점
 
@@ -151,6 +168,7 @@ AWS Graviton은 ARM 아키텍처 기반 프로세서로, 동일 vCPU 대비 EC2�
 - ECS/EKS ARM 클러스터 워크로드 — 동일 아키텍처에서 빌드한 이미지
 - Lambda ARM runtime — arm64 Lambda는 약 20% 저렴하고 arm64 이미지 필요
 
+<!-- more -->
 **ARM + x86 멀티 아키텍처 이미지 생성:**
 ```yaml
 # buildspec.yml (Build Batch)
@@ -205,6 +223,7 @@ docker buildx build \
 `docker buildx`는 내부적으로 QEMU를 사용해 크로스 컴파일한다. Build Batch를 쓰면 각 아키텍처가 자체 환경에서 native 빌드된다 — 더 빠르고 안정적이다.
 
 > Multi-architecture 이미지는 **OCI (Open Container Initiative) Image Specification**의 manifest list 기능을 사용한다. 단일 이미지 URI(`myapp:v1`)가 manifest list를 가리키고, manifest list는 각 플랫폼(linux/amd64, linux/arm64)에 대한 실제 이미지 manifest를 포함한다. Docker pull 시 클라이언트가 자신의 플랫폼에 맞는 이미지를 자동 선택한다. 이것이 `docker pull ubuntu`가 어느 아키텍처에서나 동작하는 이유다.
+<!-- /more -->
 
 ## Docker Hub Rate Limit: ECR Pull Through Cache
 
@@ -225,6 +244,7 @@ aws ecr create-pull-through-cache-rule \
 
 첫 번째 pull만 Docker Hub에서 가져오고 ECR에 캐시된다. 이후 24시간 동안은 ECR에서 직접 반환한다. 캐시 만료 후 재검증.
 
+<!-- more -->
 | 소스 | ECR Prefix |
 |------|-----------|
 | Docker Hub | `dockerhub/` |
@@ -233,6 +253,7 @@ aws ecr create-pull-through-cache-rule \
 | GitHub Container Registry | `ghcr/` |
 
 > 🎯 **시나리오**: "빌드가 자주 `toomanyrequests: You have reached your pull rate limit` 오류로 실패한다." 빠른 진단: CloudWatch Logs에서 이 에러 확인 → 원인은 Docker Hub Rate Limit → 해결: ECR Pull Through Cache 설정 후 Dockerfile의 FROM 이미지를 ECR 경로로 변경. CodeArtifact Upstream도 npm/pypi rate limit 문제의 같은 해법이다.
+<!-- /more -->
 
 ## GCP vs AWS: VPC 통합 빌드 비교
 
@@ -264,6 +285,7 @@ aws codebuild update-project \
     securityGroupIds=sg-xyz"
 ```
 
+<!-- more -->
 ```yaml
 # 2) ARM/x86 멀티 아키텍처 buildspec
 version: 0.2
@@ -318,6 +340,8 @@ cache:
   paths:
     - /root/.gradle/caches/**/*
 ```
+<!-- /more -->
+
 
 ---
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 9 종합: 운영 자동화를 하나의 그림으로
 
 이번 주 다섯 글에 걸쳐 본 것들은 따로 보면 제각각의 도구다. SSM Run Command, Session Manager, Patch Manager, State Manager, Inventory, AppConfig, Parameter Store, Secrets Manager. 하지만 이들은 사실 하나의 질문에 대한 서로 다른 각도의 답이다 — **"수천 대 규모의 fleet과 그 위에서 도는 애플리케이션을, 사람이 손으로 만지지 않고 안전하게 운영하려면 어떻게 하는가."** 오늘은 개별 기능을 다시 나열하는 대신, 이 도구들이 실제 운영 상황에서 어떻게 한 그림으로 맞물리는지를 시나리오로 묶어 본다. DOP 시험은 단일 기능 암기가 아니라 "이 상황에 어떤 조합이 맞는가"를 묻기 때문에, 시나리오로 사고하는 훈련이 곧 시험 대비다.
@@ -16,13 +17,17 @@ Week 9의 도구들을 네 개의 축으로 정리하면 전체 그림이 잡힌
        └─ 공통 토대: SSM Agent(pull 모델) · IAM · KMS · CloudTrail(감사)
 ```
 
-![운영 자동화 4개 축과 공통 토대](/diagrams/dop-c02-w9-ops-automation-map.svg)
-
 이 네 축을 관통하는 공통 원리가 둘 있다. 하나는 **선언적(declarative) 운영** — "이렇게 하라(명령)"가 아니라 "이런 상태여야 한다(목표)"를 선언하면 시스템이 알아서 수렴시킨다(State Manager, AppConfig, Patch Baseline). 다른 하나는 **폭발 반경 통제(blast radius control)** — 모든 변경을 한 번에 전체에 적용하지 않고 점진적으로 퍼뜨리며 실패하면 멈춘다(max-concurrency/max-errors, AppConfig 배포 전략, Patch Maintenance Window).
 
+```demo
+w9d5-1-dop-c02
+```
+
+<!-- more -->
 > 💡 **관련 이론**: 이 두 원리는 신뢰성 공학의 핵심 교의다. 선언적 운영은 제어 이론의 **폐루프 제어(closed-loop control)** — 목표 상태와 현재 상태의 차이를 계속 측정해 그 오차를 줄이는 피드백 루프다. Kubernetes의 reconciliation loop, Terraform의 desired state, Git의 declarative config가 모두 같은 뿌리다. 폭발 반경 통제는 **점진적 출시(progressive delivery)**와 회로 차단기(circuit breaker) 패턴이다. "변경은 위험하고, 위험은 작게 나눠 빨리 감지해야 한다"는 경험칙. Week 9 전체가 이 두 원리의 AWS 구현체다.
 
 > 📚 **사례**: 2017년 AWS S3의 us-east-1 대규모 장애는 운영 명령을 폭발 반경 통제 없이 전체에 던졌을 때 무슨 일이 벌어지는지를 보여준 교과서적 사례다. 한 엔지니어가 청구 시스템의 일부 서버를 제거하는 디버깅 명령을 실행했는데, 입력 오타로 의도보다 훨씬 많은 서버가 한 번에 제거되어 S3의 핵심 서브시스템이 연쇄적으로 재시작에 들어갔고, 그 재시작이 수 시간 걸리며 us-east-1 전역의 수많은 서비스가 멈췄다. 교훈은 명확하다 — fleet 규모 명령에는 반드시 한 번에 일부만 적용하고(max-concurrency) 실패하면 멈추는(max-errors) 통제가 있어야 한다. AWS는 사후 이 도구의 제거 속도에 안전 한계를 추가했다. Week 9에서 본 Run Command의 점진 배포·Patch Manager의 Maintenance Window가 바로 이런 사고를 막기 위한 장치다.
+<!-- /more -->
 
 ## 시나리오로 보는 도구 선택의 갈림길
 
@@ -34,6 +39,7 @@ Week 9의 도구들을 네 개의 축으로 정리하면 전체 그림이 잡힌
 
 **Secrets Manager vs Parameter Store(SecureString).** 둘 다 비밀을 암호화 저장한다. 차이는 회전이다. 회전이 필요하면 Secrets Manager, 정적이면 Parameter Store. 그리고 비용이 10배 차이다.
 
+<!-- more -->
 **Session Manager vs Bastion.** 둘 다 프라이빗 인스턴스 접속 수단이다. Bastion은 22번 포트를 인터넷에 노출하고 항상 켜둬야 하는 공격 표적이다. Session Manager는 포트 없이 IAM 신원으로 접속하고 세션 전체를 감사한다. 새 설계에서 Bastion을 고르는 것은 오답이다.
 
 **StackSets vs 개별 스택.** 멀티 계정·멀티 리전에 같은 인프라를 배포할 때, 계정마다 스택을 따로 만드는 건 운영 부담이 폭증한다. StackSets는 하나의 템플릿을 여러 계정·리전에 한 번에 배포하고, Organizations와 통합(Service-managed)하면 OU 단위로 다루며 새 계정 자동 배포(Auto-deployment)까지 된다. "조직 차원", "모든 멤버 계정", "새 계정 추가 시 자동"이 단서면 StackSets다.
@@ -53,10 +59,12 @@ Week 9의 도구들을 네 개의 축으로 정리하면 전체 그림이 잡힌
 > 🎯 **시나리오**: "조직 전체 멤버 계정 50개에 동일한 SSM Patch Baseline과 IAM 역할을 자동 배포하고, 새 계정이 OU에 추가되면 자동으로 적용되어야 한다." — 답은 CloudFormation StackSets의 Service-managed 권한 + Auto-deployment다. StackSets가 OU 단위로 스택을 배포하고, AutoDeployment를 켜면 OU에 새 계정이 들어올 때 자동으로 스택이 배포된다. Lambda로 계정 추가를 감지해 배포하는 답(높은 운영 부담)이나 수동 배포는 오답이다. "조직 차원·계정 추가 시 자동"이라는 단서가 나오면 StackSets Auto-deployment를 떠올린다.
 
 > 🎯 **시나리오**: "온프레미스 데이터센터와 AWS를 하이브리드로 운영한다. 두 환경의 비밀번호·접속·패치를 가능한 한 동일한 도구 체계로 관리하고 싶다." — 답은 SSM의 하이브리드 확장을 전면 활용하는 것이다. Hybrid Activation으로 온프레미스 서버를 mi- 관리 인스턴스로 등록하면 Run Command·Session Manager·Patch Manager·Inventory가 EC2와 똑같이 동작하고, 시크릿은 Secrets Manager를 단일 진실 공급원으로 두되 온프레미스 앱은 VPN/Direct Connect 경유로 같은 시크릿을 읽는다. 핵심은 "도구를 두 벌 운영하지 않는다"는 것 — 하이브리드 시나리오에서 별도 온프레미스 전용 도구를 답으로 고르면 거의 오답이다.
+<!-- /more -->
 
 ## 정리
 
 Week 9를 관통하는 사고법은 이렇다. 문제를 읽으면 먼저 **4축 중 어디인가**(명령·접속 / 상태 강제 / 앱 구성 / 비밀)를 잡고, 그다음 **시간성(일회성 vs 지속)**, **안전 장치(롤백·검증 필요 여부)**, **운영 부담(매니지드 우선)**, **감사 요구(CloudTrail·세션 로그)**를 순서대로 따진다. 이 네 질문이면 Week 9의 거의 모든 시나리오가 풀린다. 아래 12개 문제로 그 사고를 굳힌다.
+
 
 ---
 

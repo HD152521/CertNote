@@ -1,10 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - DR 4종 전략: RTO, RPO, 비용의 트레이드오프와 경제학
 
 재해 복구(Disaster Recovery)를 처음 설계할 때 흔히 빠지는 함정은 "복구를 가능한 한 빠르게 하겠다"는 욕심이다. 그러나 모든 워크로드에 RTO=0(즉시 복구)을 적용하면 비용이 폭발한다. 똑같은 인프라를 두 리전에 상시 띄워 두어야 하기 때문이다. DR의 진짜 역량은 "얼마나 빠르게"가 아니라 **"이 워크로드가 멈추면 분당 얼마를 잃는가"를 먼저 따지고 비용과 저울질해 알맞은 지점을 고르는 것**이다. 결제 시스템은 분당 수백만 원을 잃을 수 있으니 RTO=0을 살 만하다. 사내 분석 대시보드가 반나절 멈추는 것은 회의가 미뤄지는 정도라 가장 저렴한 백업-복원 전략으로 충분하다.
-
-AWS는 이 트레이드오프를 네 가지 전략으로 표준화했다. **Backup & Restore, Pilot Light, Warm Standby, Multi-Site Active-Active**다. 이 넷은 RTO(얼마나 빠른가), RPO(데이터를 얼마나 적게 잃는가), 비용이라는 세 축 위의 점이며, 왼쪽에서 오른쪽으로 갈수록 더 빠르고 안전하지만 더 비싸다. 오늘은 각 전략이 어떤 경제적 논리 위에 서 있는지, 어떤 AWS 서비스로 구현하는지, 그리고 백업 자체를 불변으로 만들어 랜섬웨어까지 막는 방법을 본다.
-
-DR 전략은 거의 모든 DOP 시험에 나온다. "RTO 5분, RPO 수 초, 중간 비용: 어떤 전략인가", "백업까지 암호화하는 랜섬웨어를 막으려면", "Pilot Light 페일오버를 자동화하려면" 같은 문제다. 시나리오의 숫자(RTO/RPO)와 비용 제약을 읽어 네 지점 중 하나에 대응시키는 것이 핵심이다.
 
 ## RTO와 RPO — DR을 정의하는 두 축
 
@@ -21,7 +18,15 @@ RPO는 복제 빈도로 정해진다(일일 백업이면 RPO 24시간, 실시간
 
 > 💡 **관련 이론**: RTO/RPO는 1970년대 메인프레임 시대의 업무 연속성 계획(BCP, Business Continuity Planning)에서 비롯되었고, ISO 22301(업무 연속성 관리 표준)에 공식 정의되어 있다. 핵심 통찰은 "복구 목표는 기술이 아니라 **업무 영향 분석(BIA, Business Impact Analysis)**이 정한다"는 것이다. 먼저 "이 시스템이 멈추면 시간당 얼마를 잃고 어떤 규제/계약 위반이 생기는가"를 묻고, 그에 따라 RTO/RPO를 정한 다음 기술을 고른다. 반대로 BIA 없이 모든 시스템에 "기술적으로 가능한 가장 빠른 복구"를 적용하는 것은 돈을 태우는 안티패턴이다. AWS의 네 전략은 BIA 결과(워크로드 등급)를 기술로 옮기는 매핑 표다.
 
-![장애 시점을 기준으로 과거 방향의 RPO 와 미래 방향의 RTO 를 시간축에 놓은 그림](/diagrams/dop-c02-w13-rto-rpo-timeline.svg)
+```demo
+w13d3-1-dop-c02
+```
+
+<!-- more -->
+AWS는 이 트레이드오프를 네 가지 전략으로 표준화했다. **Backup & Restore, Pilot Light, Warm Standby, Multi-Site Active-Active**다. 이 넷은 RTO(얼마나 빠른가), RPO(데이터를 얼마나 적게 잃는가), 비용이라는 세 축 위의 점이며, 왼쪽에서 오른쪽으로 갈수록 더 빠르고 안전하지만 더 비싸다. 오늘은 각 전략이 어떤 경제적 논리 위에 서 있는지, 어떤 AWS 서비스로 구현하는지, 그리고 백업 자체를 불변으로 만들어 랜섬웨어까지 막는 방법을 본다.
+
+DR 전략은 거의 모든 DOP 시험에 나온다. "RTO 5분, RPO 수 초, 중간 비용: 어떤 전략인가", "백업까지 암호화하는 랜섬웨어를 막으려면", "Pilot Light 페일오버를 자동화하려면" 같은 문제다. 시나리오의 숫자(RTO/RPO)와 비용 제약을 읽어 네 지점 중 하나에 대응시키는 것이 핵심이다.
+<!-- /more -->
 
 ## 4종 전략 매트릭스 — 왼쪽은 싸고, 오른쪽은 빠르다
 
@@ -34,7 +39,17 @@ RPO는 복제 빈도로 정해진다(일일 백업이면 RPO 24시간, 실시간
 
 모든 행을 관통하는 원칙이 하나 있다. **"평상시에 얼마나 띄워 두느냐가 RTO와 비용을 모두 결정한다."** 아무것도 띄우지 않으면(Backup & Restore) 가장 싸지만 가장 느리다(장애 시 전부 새로 만들어야 한다). 전부 띄우면(Active-Active) 즉시 복구되지만 비싸다. Pilot Light와 Warm Standby는 그 사이의 두 타협점이다.
 
-![DR 4종 전략별로 DR 리전에 상시 떠 있는 것의 차이](/diagrams/dop-c02-w13-dr-strategy-spectrum.svg)
+```demo
+w13d3-2-dop-c02
+```
+
+```check
+q: RTO 10~50분에 데이터는 상시 복제하고 앱은 꺼 두는 전략은?
+- Backup and Restore
++ Pilot Light
+- Multi-Site
+why: 불씨(Pilot Light)처럼 데이터만 살려 둡니다.
+```
 
 ## Backup & Restore — 가장 싸고 가장 느린 보험
 
@@ -65,11 +80,13 @@ aws autoscaling set-desired-capacity --auto-scaling-group-name prod-dr --desired
 # Route 53 failover (Day 2)
 ```
 
+<!-- more -->
 - RTO: 앱 기동 시간 (약 10~50분).
 - RPO: DB를 실시간 복제하므로 수 분(또는 수 초).
 - 적합: 2등급, RTO 30분을 허용하는 경우.
 
 > ⚠️ **함정**: Pilot Light의 숨은 위험은 "**앱 계층이 꺼져 있는 동안 정말 부팅되는지 아무도 검증하지 않는다**"는 점이다. 오래된 AMI가 기동하지 않을 수 있고, IAM 권한이 빠졌을 수 있고, 보안 그룹이 잘못 설정되었을 수 있다. 이 모든 것이 장애가 나서 처음 띄워 볼 때까지 알려지지 않다가 그때 실패한다. 그래서 Pilot Light는 정기적인 DR 훈련(분기/월 단위)으로 "불씨가 붙는가"를 *반드시* 검증해야 한다. Warm Standby가 더 안전한 이유의 일부도 "축소된 환경이 항상 실행되어 항상 검증되기" 때문이다.
+<!-- /more -->
 
 ## Warm Standby — 상시 가동되는 축소 복제 환경
 
@@ -115,7 +132,9 @@ aws backup create-backup-plan --backup-plan '{
 - Cross-Region Copy + Cross-Account Copy (재해와 계정 탈취를 모두 방어).
 - 태그 기반 자동 선택 (태그가 붙은 새 리소스는 자동으로 포함).
 
+<!-- more -->
 > AWS Backup의 태그 기반 선택은 **정책 기반 관리**다. "리소스를 하나씩 등록한다"는 명령형이 아니라 "Backup=prod 태그가 붙은 것은 전부 백업한다"는 선언형이며, 새 리소스에 그 태그가 붙는 즉시 적용된다. Kubernetes 레이블 셀렉터, IAM의 태그 기반 ABAC와 같은 철학이다. 거버넌스는 "실수로 빠뜨릴 수 없는" 상태가 된다. 개발자가 백업 등록을 잊어도 태그 정책이 안전망이 된다.
+<!-- /more -->
 
 ## Backup Vault Lock — 랜섬웨어에 맞서는 불변 백업
 
@@ -132,7 +151,9 @@ aws backup put-backup-vault-lock-configuration \
 
 > 2021년 Colonial Pipeline 랜섬웨어 사건(DarkSide 그룹)은 미국 동부 해안 연료 공급의 약 45%를 며칠간 멈춰 세웠고, 회사는 약 440만 달러의 몸값을 지불했다(일부는 나중에 회수되었다). 교훈 하나는 "백업이 같은 권한 경계 안에 있으면 같이 무너진다"는 것이다. WORM(Write Once Read Many) 즉 한 번 쓰고 여러 번 읽되 수정할 수 없는 방식의 불변 백업이 랜섬웨어 복구의 마지막 보루다. Vault Lock Compliance Mode가 정확히 이를 구현한다(S3 Object Lock Compliance Mode, SEC 17a-4 컴플라이언스 스토리지와 같은 철학이다). 백업은 "공격자가 지울 수 없을 때"에야 비로소 "존재한다."
 
+<!-- more -->
 > Vault Lock의 두 모드는 다음과 같다. **Governance Mode**는 특정 IAM 권한을 가진 사용자가 잠금을 우회/삭제할 수 있다(실수 방지 수준). **Compliance Mode**는 보존 기간이 끝나기 전에는 root도 깨뜨릴 수 없다(진정한 불변성, 규제 대응). 이 구분은 "사고 예방"과 "규제 및 랜섬웨어 방어"를 가른다. 시험에서 "백업이 절대 삭제되지 않도록 규제"는 Compliance Mode, "승인 후 관리자가 해제할 수 있게"는 Governance Mode다. 같은 구분이 S3 Object Lock에도 적용된다.
+<!-- /more -->
 
 ## DR 활성화 자동화 — 코드로서의 런북
 
@@ -152,6 +173,7 @@ DR Runbook (Step Functions)
 오늘은 네 장의 그림이 나왔다. 첫째, **DR은 "얼마나 빠르게"가 아니라 경제학 문제**다. BIA가 RTO/RPO를 정하고 이를 비용과 저울질한다(ISO 22301). 네 전략은 그 매핑 표다. 둘째, **네 전략은 "평상시에 얼마나 띄워 두는가"의 스펙트럼**이다. Backup & Restore(아무것도 없음, 가장 싸고 느리지만 IaC로 빨라짐) → Pilot Light(데이터만, 앱은 꺼 둠) → Warm Standby(축소 복제 환경 상시 가동, 경로 검증됨) → Active-Active(양쪽 전체 용량, RTO≈0, 비싸고 충돌/용량 계획 과제가 있음)다. 셋째, **AWS Backup은 태그 기반 정책 거버넌스로 백업을 통합**하며, Cross-Region/Account Copy는 재해와 계정 탈취를 모두 방어한다. 넷째, **Vault Lock Compliance Mode의 WORM 불변 백업은 랜섬웨어의 "백업부터 지운다" 전술을 막고**(Colonial Pipeline의 교훈), DR 활성화는 코드(Step Functions/SSM Runbook)로 구동하고 훈련으로 주기적으로 검증해야 한다.
 
 다음에는 이 DR 전략이 실제로 동작하는지 검증한다. **Resilience Hub가 RTO/RPO를 측정하고, FIS가 카오스 엔지니어링을 자동화**해 페일오버를 반복 테스트한다.
+
 
 ---
 

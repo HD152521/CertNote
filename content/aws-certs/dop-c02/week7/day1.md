@@ -1,20 +1,25 @@
+<!-- layout: steps -->
 # Day 1 - AWS SAM: CloudFormation이 서버리스에게 던진 사과
 
 CloudFormation으로 Lambda 하나를 띄워본 사람은 알 것이다. 함수 한 개를 만들려고 `AWS::Lambda::Function`, `AWS::IAM::Role`, `AWS::IAM::Policy`, `AWS::Lambda::Permission`, `AWS::Lambda::EventSourceMapping`, `AWS::ApiGateway::*` 6종 세트가 줄줄이 따라온다. 단순한 "주문 조회 API" 하나가 200줄짜리 YAML이 된다. 이 보일러플레이트의 무게가 2016년 AWS re:Invent에서 SAM(Serverless Application Model)이라는 이름으로 정식 발표된 배경이다. SAM은 새로운 IaC 도구가 아니다. **CloudFormation의 Transform(매크로) 위에 얹은 서버리스 친화 DSL**이고, 배포 시점에 평범한 CloudFormation으로 풀어진다.
-
-오늘은 SAM이 왜 CloudFormation의 한 줄(`Transform:`) 위에 설계됐는지, sam local의 Docker 에뮬레이션이 실제로 어디까지 신뢰할 수 있는지, sam sync의 hotswap이 프로덕션에서 왜 위험한지를 본다. DOP 시험에서 SAM은 단독으로 묻기보다 "CodePipeline + CodeDeploy + Lambda Canary"의 한 가운데 끼어 출제되므로, 도구의 내부 동작을 알아두면 5~10문제가 한꺼번에 풀린다.
 
 ## SAM이 CloudFormation Macro로 설계된 이유
 
 SAM Template의 첫 줄 `Transform: AWS::Serverless-2016-10-31`이 모든 마법의 시작이다. CloudFormation은 2016년에 **Transforms**라는 확장 메커니즘을 도입했는데, 이는 템플릿이 CFN 엔진에 도달하기 전에 별도 Lambda 함수가 템플릿을 다시 써주는(rewrite) 단계다. AWS SAM은 이 메커니즘 위에서 만들어진 **AWS 관리형 매크로**이고, `AWS::Serverless::Function` 같은 가짜 리소스 타입을 정의한 다음, 배포 시점에 진짜 CFN 리소스 6~8개로 풀어준다.
 
-![SAM 템플릿의 가짜 리소스가 Transform 매크로를 거쳐 6~8개의 진짜 CloudFormation 리소스로 풀리고, 그 결과 템플릿이 스택으로 배포된다](/diagrams/dop-c02-w7-sam-transform.svg)
-
 왜 새 IaC 도구를 만들지 않고 매크로로 했을까. 답은 **운영 자산 재활용**이다. CloudFormation은 이미 Drift Detection, StackSets, Change Set, Rollback 같은 13년 묵은 엔터프라이즈 기능을 갖추고 있다. SAM이 별도 엔진이었다면 이 모든 걸 처음부터 다시 만들어야 했을 것이다. 매크로 방식 덕분에 SAM 사용자는 자동으로 CloudFormation의 모든 거버넌스 도구(IAM, Service Catalog, Config Rule)와 호환된다.
+
+```demo
+w7d1-1-dop-c02
+```
+
+<!-- more -->
+오늘은 SAM이 왜 CloudFormation의 한 줄(`Transform:`) 위에 설계됐는지, sam local의 Docker 에뮬레이션이 실제로 어디까지 신뢰할 수 있는지, sam sync의 hotswap이 프로덕션에서 왜 위험한지를 본다. DOP 시험에서 SAM은 단독으로 묻기보다 "CodePipeline + CodeDeploy + Lambda Canary"의 한 가운데 끼어 출제되므로, 도구의 내부 동작을 알아두면 5~10문제가 한꺼번에 풀린다.
 
 > Transform 매크로의 내부 동작은 `aws cloudformation create-change-set --change-set-type CREATE --include-nested-stacks` 시점에 트리거된다. 매크로 Lambda는 원본 템플릿(JSON)을 받아 새 템플릿을 return하고, CFN 서비스는 그 결과를 가지고 ChangeSet을 계산한다. 즉 **`sam deploy`는 결국 `aws cloudformation deploy`의 wrapper**다. 차이는 SAM CLI가 `sam build`로 코드를 빌드하고, `sam deploy`(또는 `sam package`)가 산출물을 S3에 업로드한 후 `CodeUri`를 S3 URI로 치환해주는 단계가 있다는 것뿐이다. CloudFormation 콘솔에서 SAM 스택을 열어보면 "Processed template" 탭에 풀려진 진짜 템플릿이 보인다.
 
 > 매크로 패턴은 Lisp의 hygienic macro(Kohlbecker, 1986)나 Scheme의 syntax-rules와 동일한 메타프로그래밍 모델이다. 도메인 특화 언어(DSL)를 호스트 언어(CFN) 위에 얹는 전형적인 "embedded DSL" 접근. 같은 패턴이 Terraform의 모듈, Pulumi의 component resource, Kubernetes의 CRD + Operator에서도 보인다. 공통 원칙은 **사용자가 의도를 선언하면 기계가 저수준 리소스로 풀어준다**는 declarative programming 철학.
+<!-- /more -->
 
 ## SAM과 다른 IaC 도구의 위치
 
@@ -29,12 +34,15 @@ SAM Template의 첫 줄 `Transform: AWS::Serverless-2016-10-31`이 모든 마법
 
 GCP에는 **Deployment Manager → Config Connector → Terraform** 흐름이 있고, Azure는 **ARM Template → Bicep**이 SAM과 가장 닮은 매크로 기반 추상화다. 특히 **Bicep**(2020)은 ARM JSON 위에 얹은 friendlier DSL이라는 점에서 SAM과 설계 철학이 거의 동일하다. 차이는 Bicep이 모든 ARM 리소스를 추상화하는 범용 DSL인 반면, SAM은 서버리스 6종 리소스(Function/Api/HttpApi/SimpleTable/StateMachine/LayerVersion)만 단순화한다는 점.
 
+<!-- more -->
 > 🎯 **시나리오**: "한 회사가 Lambda + API Gateway + DynamoDB 50개를 운영 중이고, CloudFormation 템플릿이 2000줄을 넘었다. 운영 부담을 줄이면서 동일한 거버넌스(StackSets, Drift Detection)를 유지하려면?" — 답은 **SAM 마이그레이션**. CDK도 같은 효과를 내지만 TypeScript 학습 곡선이 추가되고, Terraform은 CloudFormation 거버넌스 도구(StackSets, Drift Detection의 동등물)를 잃는다.
+<!-- /more -->
 
 ## SAM Template의 본체: Globals와 Policy Templates
 
 SAM이 보일러플레이트를 줄이는 두 가지 핵심 장치가 `Globals`와 `Policies`다.
 
+<!-- more -->
 ```yaml
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
@@ -103,6 +111,7 @@ Resources:
 | `VPCAccessPolicy` | ENI 생성·삭제 + DescribeNetworkInterfaces (VPC 함수용) |
 
 > ⚠️ **함정**: Policy Template은 **least privilege**처럼 보이지만 실제로는 그렇지 않다. `DynamoDBReadPolicy: TableName`은 테이블 자원에 더해 **모든 GSI/LSI**까지 권한을 준다. PCI/HIPAA 환경에서는 직접 `Policies: - Statement:` 블록으로 정확한 ARN을 명시하는 게 안전하다. AWS는 [공식 GitHub](https://github.com/aws/serverless-application-model/blob/master/samtranslator/policy_templates_data/policy_templates.json)에 모든 템플릿의 실제 IAM JSON을 공개해두었으니 도입 전 한 번은 읽어보는 게 좋다.
+<!-- /more -->
 
 ## sam local: Docker 기반 에뮬레이션의 진실
 
@@ -121,6 +130,7 @@ sam local start-lambda --port 3001
 
 RIE는 실제 Lambda 서비스의 **Lambda Runtime API**(`/2018-06-01/runtime/invocation/next`)를 그대로 흉내 낸 HTTP 서버다. 그래서 같은 코드가 로컬과 클라우드에서 동일하게 동작하지만, **에뮬레이션에 본질적인 한계**가 있다.
 
+<!-- more -->
 | 에뮬레이션되지 않는 부분 | 영향 |
 |---------------------------|------|
 | **Cold start 시간** | 로컬은 Docker 컨테이너 재사용. 실제 Lambda의 init 비용 측정 불가 |
@@ -133,6 +143,7 @@ RIE는 실제 Lambda 서비스의 **Lambda Runtime API**(`/2018-06-01/runtime/in
 > Lambda Runtime API는 long-poll 방식이다. 함수 런타임이 `GET /next`를 호출하고 무한 대기, 새 invocation이 들어오면 응답으로 payload + requestId가 내려온다. 함수가 처리 후 `POST /response`나 `POST /error`로 결과를 돌려주면 다음 long-poll 사이클로. 이 모델 덕분에 한 컨테이너가 여러 invocation을 순차 처리(reuse)할 수 있고, **execution context 재사용**(컨테이너 변수, DB 연결 풀)이 가능해진다. SAM Local은 이 정확한 API를 재현하므로 코드 호환성은 보장된다.
 
 > 2020년 한 핀테크가 `sam local invoke`로 모든 테스트를 통과시킨 후 프로덕션 배포했더니 Lambda가 즉시 throttle됐다. 원인은 함수가 **VPC 내부 RDS Proxy**에 연결하면서 ENI 생성에 8~10초가 걸렸고, API Gateway 30초 timeout이 발동한 것. 로컬에서는 호스트 네트워크를 그대로 쓰므로 이 latency가 없었다. 교훈: 로컬 테스트는 로직 검증, **integration test는 반드시 dev/staging 클라우드 환경**에서.
+<!-- /more -->
 
 ## sam sync와 hotswap: 개발 가속의 위험한 단축키
 
@@ -190,7 +201,9 @@ parameter_overrides = "Environment=prod UserPoolId=..."
 confirm_changeset = true
 ```
 
+<!-- more -->
 > 환경별 자원 격리는 NIST SP 800-204C(Cloud-Native Application 보안)의 "namespace isolation" 원칙과 연결된다. 권한이 한 환경에서 다른 환경으로 lateral movement 하지 못하도록 가드레일을 친다. AWS Well-Architected Framework의 Security Pillar 중 "Separate workloads using accounts"가 이 원칙의 권고다.
+<!-- /more -->
 
 ## DeploymentPreference: Canary/Linear/AllAtOnce
 
@@ -224,9 +237,21 @@ GetOrderFn:
 | `Linear10PercentEvery10Minutes` | 10%씩 10분 간격 |
 | `AllAtOnce` | 100% 즉시 (테스트/dev용) |
 
-> 🎯 **시나리오**: "신규 Lambda 버전을 배포할 때 1시간 동안 트래픽의 10%만 가게 한 후 자동으로 100%로 올리고, 5xx 에러가 1%를 넘으면 자동 롤백". 답은 `Canary10Percent30Minutes` + CloudWatch Alarm + Pre/Post Hook 조합. Linear는 점진적 증가, Canary는 두 단계, AllAtOnce는 즉시 — 시나리오 키워드의 "단계"를 캐치.
+```demo
+w7d1-2-dop-c02
+```
 
-![SAM 함수의 AutoPublishAlias 와 DeploymentPreference 가 Lambda Version, Alias, CodeDeploy 리소스와 훅, 알람 롤백, 카나리·리니어 단계로 펼쳐지는 구조](/diagrams/dop-c02-w7-sam-deploymentpreference.svg)
+```check
+q: SAM에서 Canary 배포를 켜려면?
+- AutoPublishAlias와 DeploymentPreference
++ Globals만 쓴다
+- sam local을 쓴다
+why: 두 설정이 버전, Alias, CodeDeploy 리소스를 만들어 줍니다.
+```
+
+<!-- more -->
+> 🎯 **시나리오**: "신규 Lambda 버전을 배포할 때 1시간 동안 트래픽의 10%만 가게 한 후 자동으로 100%로 올리고, 5xx 에러가 1%를 넘으면 자동 롤백". 답은 `Canary10Percent30Minutes` + CloudWatch Alarm + Pre/Post Hook 조합. Linear는 점진적 증가, Canary는 두 단계, AllAtOnce는 즉시 — 시나리오 키워드의 "단계"를 캐치.
+<!-- /more -->
 
 ## CodePipeline에서 SAM을 실제로 굴리는 buildspec
 
@@ -251,13 +276,16 @@ artifacts:
 
 CodePipeline에서 packaged.yaml을 다음 Deploy Action(CloudFormation deploy)에 넘기면 끝. `sam build --use-container --cached`의 두 플래그가 중요한데, `--use-container`는 Lambda 런타임과 동일한 컨테이너에서 빌드해 native 의존성(C 확장, sharp 등) 호환성을 보장하고, `--cached`는 의존성이 안 바뀌면 재사용해 빌드 시간을 절반 이하로 줄인다.
 
+<!-- more -->
 > 2022년 한 SaaS 팀이 macOS 로컬에서 `sam build`로 만든 Lambda zip을 그대로 prod에 올렸더니 함수가 `Runtime.ImportModuleError: pyodbc.so glibc version mismatch`로 죽었다. 원인은 macOS의 ODBC 라이브러리가 Linux glibc과 호환되지 않는 것. `--use-container` 한 줄이 한 시간짜리 인시던트를 막아준다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 세 가지다. 첫째, SAM은 **CloudFormation Macro 위에 얹은 서버리스 DSL**이고, 배포 시점에 평범한 CFN으로 풀어진다. 그래서 CFN의 13년 묵은 거버넌스(StackSets, Drift, ChangeSet) 자산을 그대로 쓸 수 있다. 둘째, `sam local`은 Docker + RIE로 Lambda Runtime API를 정확히 재현하지만 **콜드 스타트, IAM, 네트워크 latency는 에뮬레이션되지 않는다**. 셋째, `sam sync --watch`와 `cdk deploy --hotswap`은 개발 가속에는 강력하지만 CloudFormation의 트래킹을 깨므로 프로덕션 금지.
 
 다음 글에서는 SAM의 대안인 **Serverless Framework**와 **CDK Lambda**를 본다. 셋 중 어느 도구를 골라야 하는지의 기준은 워크로드 성격과 팀 언어, 그리고 거버넌스 요구가 결정한다.
+
 
 ---
 

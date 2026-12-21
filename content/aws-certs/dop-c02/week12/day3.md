@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - Auto-Healing: 자동 복구의 제어 이론과 폭주를 막는 안전 공학
 
 운영을 오래 하면 한 가지 진실에 도달한다. 장애는 막을 수 없고, 다만 빨리 고칠 수 있을 뿐이다. SRE가 가용성을 말할 때 쓰는 두 숫자가 MTBF(Mean Time Between Failures, 평균 무고장 시간)와 MTTR(Mean Time To Restore, 평균 복구 시간)인데, 가용성 = MTBF / (MTBF + MTTR)이라는 식을 들여다보면 흥미로운 사실이 보인다. 고장을 더 드물게 만드는 것(MTBF↑)은 한계 비용이 가파르게 치솟지만, 복구를 더 빠르게 만드는 것(MTTR↓)은 비교적 싸게 큰 가용성 개선을 가져온다. 그래서 현대 운영의 무게중심은 "장애를 없애자"에서 "장애를 빠르게 자동 복구하자"로 옮겨갔다. 사람이 페이지를 받고, 잠에서 깨고, VPN에 붙고, 로그를 읽고, 명령을 입력하는 데까지 걸리는 시간이 MTTR의 대부분을 차지하기 때문이다. Auto-healing은 이 인간 루프를 잘라낸다.
-
-오늘은 자동 복구를 "Lambda로 인스턴스 재시작하는 스크립트"로 보지 않고, 그 밑에 깔린 제어 이론(control theory)과 안전 공학(safety engineering)을 판다. 자동 복구가 왜 본질적으로 **닫힌 루프 제어기**(closed-loop controller)인지, 잘못 설계된 자동화가 어떻게 멀쩡한 시스템을 스스로 무너뜨리는지(2017년 한 대형 사고가 정확히 이것이었다), Circuit Breaker가 어떤 전기 공학 개념에서 왔는지, Cooldown과 Bounded Action이 왜 선택이 아니라 필수인지를 본다. DOP 시험에서 자동 복구는 인시던트 자동화 도메인의 핵심으로, "GuardDuty 탐지를 어떻게 자동 격리로 잇나", "ASG가 어떻게 스스로 인스턴스를 교체하나", "자동화가 폭주하지 않게 어떻게 막나" 같은 시나리오로 반복 출제된다.
 
 ## 자동 복구는 어디서 왔나 — 제어 이론과 자가 치유 시스템
 
@@ -10,9 +9,13 @@
 
 클라우드 자동 복구는 이 루프를 인프라에 그대로 옮긴 것이다. CloudWatch Alarm이 측정(sense), 임계값 비교가 compare, Lambda/SSM/ASG의 복구 동작이 actuate다. IBM이 2001년 발표한 **Autonomic Computing**(자율 컴퓨팅) 비전이 이를 IT에 명시적으로 적용했는데, 그 핵심 모델이 **MAPE-K 루프**다 — Monitor(감시) → Analyze(분석) → Plan(계획) → Execute(실행), 그리고 이 넷이 공유하는 Knowledge(지식). 오늘 다루는 모든 AWS 자동 복구는 사실상 MAPE-K의 구현이다.
 
+<!-- more -->
+오늘은 자동 복구를 "Lambda로 인스턴스 재시작하는 스크립트"로 보지 않고, 그 밑에 깔린 제어 이론(control theory)과 안전 공학(safety engineering)을 판다. 자동 복구가 왜 본질적으로 **닫힌 루프 제어기**(closed-loop controller)인지, 잘못 설계된 자동화가 어떻게 멀쩡한 시스템을 스스로 무너뜨리는지(2017년 한 대형 사고가 정확히 이것이었다), Circuit Breaker가 어떤 전기 공학 개념에서 왔는지, Cooldown과 Bounded Action이 왜 선택이 아니라 필수인지를 본다. DOP 시험에서 자동 복구는 인시던트 자동화 도메인의 핵심으로, "GuardDuty 탐지를 어떻게 자동 격리로 잇나", "ASG가 어떻게 스스로 인스턴스를 교체하나", "자동화가 폭주하지 않게 어떻게 막나" 같은 시나리오로 반복 출제된다.
+
 > 💡 **관련 이론**: 자동 복구를 설계할 때 **개방 루프(open-loop)와 폐쇄 루프(closed-loop) 제어**의 차이를 의식해야 한다. 개방 루프는 "Alarm이 울리면 무조건 재시작"처럼 결과를 다시 측정하지 않고 동작만 한다 — 토스터가 시간만 보고 빵의 상태를 안 보는 것과 같다. 폐쇄 루프는 동작 후 결과를 재측정해 "정말 나아졌나"를 확인하고, 아니면 다시 행동한다(앞 다이어그램의 Verify 단계). 미성숙한 자동 복구는 개방 루프라 "재시작 → 여전히 실패 → 또 재시작"을 무한 반복하다 자원을 소진한다. 성숙한 자동 복구는 폐쇄 루프이며, 여기서 **이력현상(hysteresis)**이 중요해진다 — 임계값을 한 번 넘었다고 즉시 반대로 튀지 않게, 켜는 임계값과 끄는 임계값을 다르게 둬서(에어컨이 26도에 켜고 24도에 끄듯) 경계선에서의 떨림(flapping)을 막는다. CloudWatch Alarm의 `evaluation-periods`와 `datapoints-to-alarm`이 바로 이 이력현상을 구현한다.
 
 > AWS의 자동 복구는 계층이 셋이며, 각 계층은 다른 추상화 수준에서 같은 MAPE-K 루프를 돈다. **(1) 플랫폼 내장 복구** — ASG의 ELB health check, ECS task health check, EC2 `StatusCheckFailed_System → ec2:recover`처럼 AWS가 루프를 통째로 관리한다. 사용자는 임계값만 정한다. **(2) 선언적 복구** — SSM Automation Runbook으로 "이런 증상엔 이런 절차"를 코드로 선언하고 EventBridge가 트리거한다. **(3) 명령형 복구** — Lambda로 임의 로직을 짠다. 가장 유연하지만 안전망(Cooldown·Bounded·Idempotent)을 직접 구현할 책임이 생긴다. 설계 원칙은 "가능한 한 낮은 계층을 쓰라"다 — 플랫폼 내장으로 되는 일을 Lambda로 짜면, AWS가 이미 검증한 폐쇄 루프 제어를 버리고 직접 버그를 만들 위험을 떠안는다. 시험에서 "EC2 하드웨어 장애 자동 복구"의 답이 Lambda가 아니라 `ec2:recover`인 이유가 이것이다.
+<!-- /more -->
 
 ## 복구 패턴의 분류학 — 무엇을 되돌릴 것인가
 
@@ -27,9 +30,11 @@
 | **페일오버 (Failover)** | 트래픽 라우팅 | Route 53 health check, RDS Multi-AZ | AZ/리전 장애 |
 | **회로 차단 (Circuit Break)** | 의존성 호출 | 외부 호출 일시 중단 | 다운스트림 연쇄 장애 |
 
+<!-- more -->
 재시작과 교체의 차이가 핵심 시험 포인트다. **재시작**은 같은 자원을 되살리는 것이고(상태가 일시적으로 망가진 경우), **교체**는 그 자원을 버리고 새것을 띄우는 것이다(자원 자체가 손상된 경우). 클라우드 네이티브의 철학은 "고치지 말고 교체하라"(cattle, not pets — 가축이지 애완동물이 아니다)에 가깝다. 인스턴스를 디버깅해 살려내려 애쓰는 대신, 죽이고 새로 띄우는 것이 더 빠르고 결정론적이다.
 
 > 2017년 2월 28일, **AWS S3 us-east-1 대규모 장애**(약 4시간)는 자동화가 사람보다 빠르고 광범위하게 잘못 작동하면 어떤 일이 벌어지는지를 보여준 정전(canon)급 사례다. 엔지니어가 청구 시스템 디버깅 중 플레이북의 명령을 실행했는데, 의도보다 많은 수의 서버를 제거했다. 제거된 서버에는 S3 인덱스 서브시스템과 배치 서브시스템의 핵심 용량이 포함돼 있었고, 이 서브시스템을 재시작하는 데 예상보다 오래 걸리면서 us-east-1의 S3가 멈췄다. S3에 의존하던 수많은 서비스(심지어 AWS 자신의 상태 대시보드까지)가 연쇄로 무너졌다. **교훈 세 가지**: 첫째, 한 명령이 영향을 줄 수 있는 자원의 양에 **상한(bounded action)**이 없었다 — 이후 AWS는 용량이 특정 안전선 아래로 내려가지 못하게 가드레일을 넣었다. 둘째, 핵심 서브시스템이 그렇게 오래 재시작이 안 될 줄 몰랐다 — 즉 **재시작 경로를 평소에 검증(Game Day)하지 않았다**. 셋째, 상태 대시보드가 S3에 의존한 것은 **장애 도메인 격리** 실패였다. 이 사고가 오늘 다루는 Bounded Action·FIS 검증·blast radius 최소화 원칙이 왜 필수인지를 증명한다.
+<!-- /more -->
 
 ## ASG와 EC2 — 플랫폼이 도는 폐쇄 루프
 
@@ -56,11 +61,23 @@ aws cloudwatch put-metric-alarm --alarm-name EC2Recover \
   --alarm-actions arn:aws:automate:ap-northeast-2:ec2:recover
 ```
 
+```demo
+w12d3-1-dop-c02
+```
+
+```check
+q: EC2 호스트 하드웨어 장애에서 ID·IP를 유지하며 복구하려면?
+- ASG 교체
++ ec2:recover 알람 동작
+- 재부팅
+why: StatusCheckFailed_System 알람이 recover를 실행합니다.
+```
+
+<!-- more -->
 `StatusCheckFailed_System`은 AWS 측 인프라(호스트 하드웨어, 네트워크) 문제를 가리키고, `ec2:recover`는 인스턴스를 **같은 ID·같은 ENI·같은 IP·같은 EBS로** 건강한 하드웨어에 다시 띄운다. 인스턴스 스토어(ephemeral) 데이터는 잃지만 네트워크 정체성은 보존된다.
 
 > ⚠️ **함정**: `StatusCheckFailed_System`(AWS 인프라 장애, `ec2:recover`로 해결)과 `StatusCheckFailed_Instance`(OS·앱·네트워크 설정 등 인스턴스 내부 문제, recover로 해결 안 됨)를 혼동하면 안 된다. 내부 문제는 recover가 아니라 reboot/replace가 답이다. 또한 `evaluation-periods 2`처럼 1회가 아닌 연속 다회 위반을 요구하는 것은 의도된 이력현상이다 — 단발성 측정 잡음(metric noise)에 반응해 멀쩡한 인스턴스를 건드리지 않게 한다. 시험에서 "왜 자동 복구가 너무 자주 트리거되나"의 답은 종종 "evaluation-periods가 너무 짧거나 1이다"이다.
-
-![앱 행, 호스트 장애, 인스턴스 내부 장애 세 경우의 감지와 복구 경로](/diagrams/dop-c02-w12-asg-ec2-self-healing-lanes.svg)
+<!-- /more -->
 
 ## 안전망의 3대 기둥 — Idempotent, Cooldown, Bounded Action
 
@@ -72,6 +89,7 @@ aws cloudwatch put-metric-alarm --alarm-name EC2Recover \
 | **Cooldown (냉각)** | 같은 대상을 짧은 간격으로 반복 처리 | DynamoDB에 lastActionTime 기록 |
 | **Bounded Action (상한)** | 한 번에 너무 많은 자원을 건드림 | "한 트리거당 최대 N개" 카운터 |
 
+<!-- more -->
 ```python
 import boto3, os, time
 ec2 = boto3.client('ec2')
@@ -112,16 +130,19 @@ def handler(event, context):
 > **멱등성(idempotency)**은 분산 시스템의 근본 개념으로, "같은 연산을 여러 번 적용해도 결과가 한 번 적용한 것과 같다"는 수학적 성질(f(f(x)) = f(x))이다. HTTP에서 GET·PUT·DELETE가 멱등으로 정의되고(RFC 9110, HTTP Semantics), POST는 비멱등이다. 자동 복구가 멱등해야 하는 이유는 EventBridge·CloudWatch가 모두 **at-least-once 전달**을 하기 때문이다 — 같은 알람이 두 번 전달될 수 있고, 멱등하지 않으면 격리를 두 번 하거나 스케일을 두 배로 하는 부작용이 터진다. 위 코드의 DynamoDB `ConditionExpression`은 멱등성을 **낙관적 동시성 제어**(optimistic concurrency control)로 강제하는 표준 패턴이며, AWS Lambda Powertools의 Idempotency 유틸리티가 이를 데코레이터로 추상화한 것이다.
 
 > Cooldown과 Bounded Action은 사실 **레이트 리미팅**(rate limiting)의 두 변종이다 — Cooldown은 "시간축" 제한(같은 키를 T초에 1회), Bounded Action은 "공간축" 제한(한 트리거가 건드릴 자원 수). 둘을 합치면 자동화의 처리량에 상한이 생겨, 오작동해도 피해(blast radius)가 유계(bounded)로 남는다. 더 정교한 형태가 **토큰 버킷**(token bucket) 알고리즘인데, 평상시엔 버스트를 허용하되 장기 평균 속도를 제한한다 — 진짜 대규모 장애(수백 노드 동시 unhealthy)에선 빠르게 대응하되, 오작동으로 인한 무한 루프는 버킷이 비면 멈춘다. 자동 복구 시스템에 "이번 1시간 동안 전체 ASG의 20% 이상은 절대 교체하지 않는다" 같은 글로벌 상한을 두는 것이 2017 S3 사고가 남긴 교훈의 직접적 구현이다.
+<!-- /more -->
 
 ## Circuit Breaker — 전기 차단기에서 빌린 연쇄 장애 방지
 
 마이크로서비스에서 한 다운스트림이 느려지면, 그를 호출하던 모든 스레드가 응답을 기다리며 묶이고, 묶인 스레드가 소진되면 상위 서비스도 멈추고, 이것이 위로 번지며 전체가 무너진다 — **연쇄 장애**(cascading failure)다. **Circuit Breaker** 패턴은 전기 회로의 차단기에서 이름을 빌렸다. 과전류가 흐르면 차단기가 회로를 끊어 화재를 막듯, 다운스트림 실패율이 임계를 넘으면 호출 자체를 끊어 즉시 실패(fail fast)시킨다.
 
-![Circuit Breaker 의 Closed·Open·Half-Open 세 상태와 전이 조건](/diagrams/circuit-breaker-states.svg)
-
 세 상태가 핵심이다. **Closed**는 정상 — 호출이 통과한다. 실패가 쌓여 임계를 넘으면 **Open**으로 전환, 일정 시간 모든 호출을 즉시 거부한다(다운스트림에 회복할 숨통을 준다). 타임아웃 후 **Half-Open**으로 가 시험 호출 하나만 보내보고, 성공하면 Closed로 복귀, 실패하면 다시 Open이다. AWS에서 **ECS Deployment Circuit Breaker**가 이 패턴을 배포에 적용한 것이다 — 새 태스크가 계속 헬스체크에 실패하면 배포를 자동 중단하고 직전 정상 버전으로 롤백한다.
 
 > Circuit Breaker를 대중화한 것은 **Netflix의 Hystrix**(2012년 오픈소스)다. Netflix는 수백 개 마이크로서비스가 서로 호출하는 구조라, 하나의 느린 의존성이 전체 스트리밍을 마비시킬 수 있었다. Hystrix는 각 의존성 호출을 별도 스레드 풀로 격리(bulkhead 패턴)하고 Circuit Breaker로 감싸, 한 서비스의 장애가 격벽 너머로 번지지 못하게 했다. 이 패턴은 Martin Fowler가 2014년 글로 정전화했고, 이후 resilience4j·Polly 등으로 확산됐다. 교훈: 자동 복구는 "고치는 것"만이 아니라 "더 번지지 못하게 끊는 것"도 포함한다 — 때로는 가장 빠른 복구가 의존성을 잠시 포기하고 graceful degradation(품질 저하 운영)으로 버티는 것이다.
+
+```demo
+w12d3-2-dop-c02
+```
 
 ## 복잡한 복구는 워크플로로 — Step Functions
 
@@ -139,9 +160,11 @@ def handler(event, context):
                    [Create Ticket]
 ```
 
+<!-- more -->
 Step Functions는 각 단계에 `Retry`(백오프 포함)와 `Catch`(실패 시 보상 트랜잭션)를 선언적으로 붙일 수 있고, 워크플로 상태를 서비스가 보존하며, 실행 이력이 시각화돼 사후 분석이 쉽다. 이는 **Saga 패턴**(분산 트랜잭션을 보상 가능한 단계들로 쪼갠 것)의 자연스러운 구현이기도 하다.
 
 > 🎯 **시나리오**: "GuardDuty가 Critical 위협(예: 침해된 EC2가 암호화폐 채굴 C2 서버와 통신)을 탐지하면, 해당 인스턴스를 자동 격리하고, 포렌식용 스냅샷을 뜨고, Slack에 알린 뒤, **사람의 승인을 받아야** 인스턴스를 종료하는 흐름"을 만들라. → EventBridge가 GuardDuty Finding을 패턴 매칭(`severity ≥ 7`)해 **SSM Automation Runbook** 또는 Step Functions를 트리거한다. 격리(SG 교체)와 스냅샷은 자동(`aws:executeAwsApi`), 종료 전에는 사람 게이트(`aws:approve` 또는 Step Functions의 콜백 패턴)를 넣는다. 핵심 설계 판단: **되돌릴 수 있는 동작(격리)은 자동, 되돌릴 수 없는 동작(종료)은 사람 승인** 뒤에 둔다 — 자동화의 blast radius를 비가역 작업에서 제한하는 원칙이다.
+<!-- /more -->
 
 ## 자동화의 검증 — Game Day와 FIS
 
@@ -156,6 +179,7 @@ AWS **FIS**(Fault Injection Service)가 이를 관리형으로 제공한다. EC2
 오늘 본 그림은 다섯 가지다. 첫째, **자동 복구는 제어 이론의 폐쇄 루프 제어기**(MAPE-K)이며, MTTR을 줄이는 것이 MTBF를 늘리는 것보다 비용 효율적이라 현대 운영의 무게중심이 됐다. 둘째, **복구 패턴은 재시작·교체·격리·스케일·페일오버·회로차단**으로 분류되고, "고치지 말고 교체하라"는 클라우드 네이티브 철학이 핵심이다. 셋째, **플랫폼 내장 복구(ASG·`ec2:recover`)를 우선**하고 Lambda 명령형 복구는 안전망을 직접 져야 하므로 최후의 수단이다. 넷째, **안전망 3대 기둥은 Idempotent·Cooldown·Bounded Action**으로, 양성 피드백 루프와 blast radius 폭주를 막으며 2017 S3 사고가 그 필요성을 증명했다. 다섯째, **복잡한 복구는 Step Functions(Saga)**, 연쇄 장애는 Circuit Breaker로 끊고, 모든 자동화는 **FIS Game Day로 정기 검증**해야 한다.
 
 다음 글에서는 자동화가 사람과 만나는 접점 — **ChatOps와 Incident Manager**, 즉 자동 복구가 처리하지 못한 인시던트를 사람 조직으로 어떻게 넘기는지를 깊이 본다.
+
 
 ---
 

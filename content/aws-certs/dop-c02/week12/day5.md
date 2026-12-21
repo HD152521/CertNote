@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 12 통합 복습: 인시던트 자동화의 전체 신경계를 하나로 잇기
 
 한 주 동안 우리는 자동화 도메인을 부위별로 해부했다. EventBridge라는 신경계, SSM Automation이라는 절차의 코드화, Auto-healing이라는 반사 신경, ChatOps와 Incident Manager라는 사람 조직과의 접점. 오늘은 이 부위들을 다시 하나의 살아 있는 유기체로 조립한다. 실전에서 인시던트는 이 컴포넌트들을 따로 쓰지 않는다 — 하나의 탐지가 자동 복구를 부르고, 복구가 실패하면 사람을 호출하고, 사람이 ChatOps로 협응하고, 끝나면 포스트모템으로 학습이 순환된다. 이 전체 흐름을 머릿속에 단일 그림으로 그릴 수 있어야 DOP 시험의 복합 시나리오를 풀 수 있다.
@@ -31,8 +32,11 @@
                           ▼ (피드백 루프: 새 패턴을 자동 대응에 추가)
 ```
 
-![탐지, 라우팅, 대응 4갈래, 알림, 학습으로 이어지는 인시던트 자동화 전체 흐름](/diagrams/dop-c02-w12-incident-automation-flow.svg)
+```demo
+w12d5-1-dop-c02
+```
 
+<!-- more -->
 이 그림의 다섯 단계 — **탐지 → 라우팅 → 대응 → 알림 → 학습** — 가 Week 12 전체의 골격이다. 각 단계의 핵심을 다시 짚는다.
 
 1. **EventBridge(Day 1)** — 자동화의 신경계. EAI/EIP의 메시지 버스·Content-Based Router를 구현해 발신자가 수신자를 모르게 결합도를 끊는다. Event Pattern 매칭은 순차 비교가 아니라 결정 트리(quamina/Rete 계열)로 컴파일되어 규칙 수에 무관하게 빠르고, 부분 일치·배열=OR 의미론을 가진다. Pipes(파이프-필터, 폴링 글루 제거), Scheduler(수백만 스케줄·Flexible Time Window 지터로 thundering herd 방지), Archive/Replay(이벤트 소싱 재처리), at-least-once 전달이라 컨슈머는 멱등해야 한다.
@@ -46,6 +50,7 @@
 5. **학습** — 비난 없는 포스트모템(스위스 치즈 모델·Just Culture)으로 데이터를 학습으로 전환해 피드백 루프를 닫는다.
 
 > 💡 **관련 이론**: Week 12 전체는 사실 하나의 거대한 **MAPE-K 루프**(IBM Autonomic Computing)다 — Monitor(CloudWatch/GuardDuty) → Analyze(EventBridge 패턴 매칭) → Plan(어느 대응 경로로 보낼지) → Execute(Lambda/SSM/Step Functions/Incident Manager), 그리고 이 넷이 공유하는 Knowledge(런북·포스트모템·스키마 레지스트리). 개별 서비스를 외우는 대신 이 루프의 어느 단계에 무엇이 들어가는지로 이해하면, 처음 보는 시나리오도 "이건 Analyze 단계의 라우팅 문제군 → EventBridge"처럼 분해된다. 그리고 학습 단계가 Knowledge를 갱신해 다음 루프를 개선하는 것이 자율 시스템의 정수다.
+<!-- /more -->
 
 ## 컴포넌트 선택의 결정 트리
 
@@ -65,7 +70,9 @@
 | Critical 인시던트 on-call 에스컬레이션 | Incident Manager Escalation Plan | SNS 전원 알림은 책임 분산 |
 | EventBridge → 외부 SaaS 인증 포함 전송 | API Destination + Connection | Lambda 직접 호출은 배관 부담 |
 
+<!-- more -->
 > 이 표의 밑바닥에는 일관된 원리가 흐른다 — **"가능한 한 높은 추상화, 가능한 한 관리형(managed)"**. 같은 일을 Lambda로도 할 수 있지만, AWS가 관리형으로 제공하는 것(Pipes·Scheduler·`ec2:recover`·CodeStar Notifications·API Destination)이 있으면 그것을 쓴다. 이유는 셋이다. (1) **검증된 안전망** — 관리형 서비스는 AWS가 재시도·멱등성·레이트 리밋을 이미 검증했다. (2) **글루 코드 제거** — 직접 짜면 폴링·배치·에러·인증 갱신 같은 배관을 손으로 관리해야 한다. (3) **운영 부담 이전** — 패치·확장·가용성을 AWS가 진다. DOP 시험의 정답은 거의 항상 "운영 부담이 가장 적은 관리형 옵션"으로 수렴하며, "Lambda로 다 짠다"는 보통 오답 함정이다(되긴 하지만 운영 우수성 기둥에 반함).
+<!-- /more -->
 
 ## 통합 시나리오의 안티패턴
 
@@ -76,6 +83,7 @@
 ## 정리
 
 Week 12는 "자동화"라는 한 단어 아래 다섯 층 — 탐지·라우팅·대응·알림·학습 — 을 쌓았다. 핵심 통찰은 이것들이 따로가 아니라 하나의 닫힌 피드백 루프(MAPE-K)라는 점이고, 각 층에서 AWS는 "가장 관리형인 옵션"을 정답으로 제시하며, 모든 자동화의 안전은 멱등성·blast radius 제한·비가역 동작 게이트라는 세 원칙 위에 선다는 것이다. 아래 시나리오 12개로 이 통합 그림을 점검한다.
+
 
 ---
 

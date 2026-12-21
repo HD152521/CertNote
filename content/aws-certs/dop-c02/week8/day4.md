@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - CDK·CDK Pipelines·Terraform: 모던 IaC 도구의 깊은 비교와 자기 진화하는 파이프라인
 
 CloudFormation 템플릿이 3000줄을 넘은 어느 순간, 개발자는 같은 질문을 던지기 시작한다. "이게 정말 코드인가?" YAML에는 함수도 없고, 변수 스코프도 없고, 자동완성도 약하고, 50개 마이크로서비스에 같은 패턴을 반복 적용하려면 복붙 외엔 답이 없다. 2018년 AWS가 발표한 **CDK(Cloud Development Kit)**는 정확히 이 한계를 풀려는 시도다. TypeScript/Python/Java/Go/.NET 같은 범용 언어로 인프라를 정의하고 `cdk synth`로 평범한 CloudFormation 템플릿을 합성(synthesize)한다. SAM이 CloudFormation 위에 매크로를 얹었다면, CDK는 한 계단 더 올라가 **언어 자체를 추상화 도구로 쓴다**.
-
-오늘은 CDK Construct의 L1/L2/L3 계층이 왜 존재하는지, `cdk bootstrap`이 만드는 IAM 신뢰 체인의 보안적 의미, CDK Pipelines의 self-mutation이 왜 게임 체인저인지, Terraform과 CDK가 동시에 운영되는 현실의 패턴, CDKTF의 위치, 그리고 CDK Aspects가 cross-cutting concern을 어떻게 다루는지를 본다. DOP 시험에서 CDK 직접 출제는 중간이지만 CDK Pipelines + Multi-Account 시나리오는 나온다.
 
 ## CDK의 본질 — 코드로 인프라를 "합성"하는 것
 
@@ -23,14 +22,19 @@ CloudFormation 엔진 (AWS 관리형)
 실제 AWS 리소스
 ```
 
+<!-- more -->
+오늘은 CDK Construct의 L1/L2/L3 계층이 왜 존재하는지, `cdk bootstrap`이 만드는 IAM 신뢰 체인의 보안적 의미, CDK Pipelines의 self-mutation이 왜 게임 체인저인지, Terraform과 CDK가 동시에 운영되는 현실의 패턴, CDKTF의 위치, 그리고 CDK Aspects가 cross-cutting concern을 어떻게 다루는지를 본다. DOP 시험에서 CDK 직접 출제는 중간이지만 CDK Pipelines + Multi-Account 시나리오는 나온다.
+
 이 구조 덕분에 CDK는 단일 신뢰 source처럼 보이지만 실제로는 **두 단계의 추상화**다. 첫째, CDK 코드에서 Construct 트리로(In-memory object graph). 둘째, Construct 트리에서 CFN 템플릿으로(synth). 그래서 `cdk diff`로 변경 미리보기를 볼 때 두 단계의 결과를 한 번에 봐야 한다 — 어떤 변경은 코드 수준의 의도이고, 어떤 변경은 합성 후의 CFN 변경이다.
 
 > CDK의 합성 모델은 LLVM 컴파일러의 IR(Intermediate Representation) 패턴과 같다. 고수준 언어(C++/Rust)를 IR(LLVM bitcode)로 컴파일하고, IR을 각 타겟(x86, ARM)으로 변환한다. CDK는 TypeScript를 IR(Construct 트리)로 컴파일하고, IR을 CFN 템플릿으로 변환한다. 이 두 단계 덕분에 cdktf(Construct 트리를 Terraform HCL로 변환), cdk8s(Construct 트리를 Kubernetes manifest로 변환) 같은 다른 합성 타겟이 가능했다. 한 번 구축한 추상화가 여러 백엔드로 확장.
+<!-- /more -->
 
 ## Construct Levels L1/L2/L3 — 추상화의 세 계단
 
 CDK의 가장 강력한 디자인 결정이 Construct Level의 분리다. 같은 S3 버킷을 세 가지 추상화로 표현할 수 있다.
 
+<!-- more -->
 ```typescript
 // L1 — CloudFormation 1:1 매핑 (Cfn 접두사)
 new s3.CfnBucket(this, 'Raw', {
@@ -76,6 +80,7 @@ new ecs_patterns.ApplicationLoadBalancedFargateService(this, 'Web', {
 실무에서는 **L2를 기본으로 쓰고, 보안 영향이 큰 부분(IAM Policy, KMS Key Policy)에는 L1으로 정확한 제어**, **반복적 표준 패턴은 자체 L3 Construct로 추출**하는 방식이 일반적이다. 외부 L3(`ApplicationLoadBalancedFargateService` 같은)는 빠른 PoC에는 좋지만 prod에서는 내부 세부사항(보안 그룹 ingress 범위, ALB access log, WAF 연결)을 제어하기 어려워 점차 자체 Construct로 대체된다.
 
 > 🎯 **시나리오**: "팀이 50개 마이크로서비스에 같은 패턴(Lambda + DynamoDB + API Gateway + CloudWatch Alarm + X-Ray)을 배포한다. 한 곳에서 보안 정책을 바꾸면 모든 서비스에 자동 반영되게 하려면?" — 답은 자체 L3 Construct(`StandardLambdaApiPattern`)를 정의하고 모든 서비스가 그걸 사용. 보안 정책 변경은 Construct 한 곳만 수정 → 다음 배포에 50개 서비스 모두 갱신. CFN으로는 모듈 패턴 또는 Nested Stack을 써야 하는데 코드 재사용성에서 CDK가 압도적.
+<!-- /more -->
 
 ## CDK Bootstrap — 보이지 않는 신뢰 체인
 
@@ -96,6 +101,11 @@ cdk bootstrap aws://111111111111/ap-northeast-2
   - `cdk-hnb659fds-lookup-role-*`: AWS 환경 조회(VPC ID 등)
 - **CloudFormation Stack `CDKToolkit`**: 위 자원들의 정의
 
+```demo
+w8d4-1-dop-c02
+```
+
+<!-- more -->
 이 구조의 핵심은 **권한 분리**다. CFN 실행 역할(`cfn-exec-role`)이 가장 강력한 권한(AdministratorAccess 기본)을 갖지만, 그 역할은 CloudFormation 서비스만 가정할 수 있다. 사람이나 파이프라인이 가정하는 deploy role은 더 좁은 권한만 가져서 직접 자원을 만들 수 없고 CloudFormation을 통해서만 작업한다.
 
 ```bash
@@ -111,8 +121,7 @@ cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
 > bootstrap은 버전이 있다 — SSM Parameter `/cdk-bootstrap/hnb659fds/version`(`hnb659fds`는 기본 qualifier)에 현재 버전 번호가 저장되고, `cdk deploy` 시 CDK CLI가 이 버전을 확인해 호환성을 검사한다. 오래된 bootstrap을 사용하면 새 CDK 기능(예: Asset Bucket의 KMS 암호화 강화) 사용 불가. AWS는 정기적으로 bootstrap 버전을 업데이트하므로 운영 표준에 "분기마다 cdk bootstrap 재실행"을 포함하는 게 권장된다.
 
 > ⚠️ **함정**: bootstrap의 cfn-exec-role이 기본 AdministratorAccess라는 게 보안 관점에서 자주 지적된다. prod 환경에는 `--cloudformation-execution-policies`로 더 제한된 정책(예: 회사 표준 PowerUser + 명시적 deny)을 지정해야 한다. 그렇지 않으면 CDK 코드의 어떤 변경도 prod에 전권으로 배포될 수 있어 변경 통제가 무력화된다.
-
-![cdk bootstrap 이 CDKToolkit 스택으로 에셋 S3 버킷, ECR 저장소, 5종 IAM 역할을 만드는 구성](/diagrams/dop-c02-w8-cdk-bootstrap.svg)
+<!-- /more -->
 
 ## CDK Pipelines — self-mutating의 진짜 의미
 
@@ -145,6 +154,11 @@ pipeline.addStage(new AppStage(this, 'Prod', {
 });
 ```
 
+```demo
+w8d4-2-dop-c02
+```
+
+<!-- more -->
 이 코드가 만드는 파이프라인의 실제 Stage 순서:
 
 ```
@@ -159,13 +173,12 @@ pipeline.addStage(new AppStage(this, 'Prod', {
 8. SmokeTest
 ```
 
-![CDK Pipelines 의 Source, Build, UpdatePipeline(자기 갱신), PublishAssets 뒤에 Dev, 승인, Prod, SmokeTest 가 이어지는 단계 순서](/diagrams/dop-c02-w8-cdk-pipelines-selfmutate.svg)
-
 3번째 단계가 핵심이다. 만약 개발자가 코드에 새 Stage(예: Staging)를 추가하면, 다음 푸시 시 UpdatePipeline 단계가 파이프라인 자체에 Staging Stage를 추가하고, 그 다음 실행부터 새 Stage가 동작한다. **파이프라인 정의 변경에 별도 도구가 필요 없다**.
 
 > self-mutation은 unix의 `make` bootstrap이나 Lisp의 메타 순환 평가기(Meta-circular Evaluator)와 같은 self-modifying code 패턴이다. 시스템이 자기 자신을 정의하고 진화하는 능력. Tekton Pipelines의 Trigger Templates, ArgoCD의 App-of-Apps 패턴, Spinnaker의 Managed Pipeline Templates도 같은 self-modifying 패턴의 변형들. CDK Pipelines가 GitOps의 핵심 원칙(파이프라인도 코드)을 가장 깔끔하게 구현한 AWS 네이티브 도구.
 
 > 🎯 **시나리오**: "한 회사가 매주 새 환경(고객별 sandbox 5개)을 추가하는데 그때마다 운영자가 파이프라인을 손으로 수정해야 한다. 자동화하려면?" — 답은 CDK Pipelines + CDK 코드에서 환경 목록을 동적 생성(for 루프 또는 외부 설정 파일 읽기). Git에 환경 추가 commit만 하면 self-mutation이 다음 실행에 자동 반영. 일반 CodePipeline + CFN으론 별도 도구나 수동 단계 필요.
+<!-- /more -->
 
 ## crossAccountKeys — 멀티 계정의 자동 KMS 키 관리
 
@@ -186,6 +199,7 @@ CodePipeline은 아티팩트(빌드 결과, 소스 코드)를 S3에 저장하는
 
 CDK Aspects는 OOP의 Aspect-Oriented Programming(AOP)의 IaC 버전이다. 트리 전체를 순회하면서 모든 노드에 횡단적 처리를 적용한다.
 
+<!-- more -->
 ```typescript
 import { Aspects, IAspect, IConstruct, CfnResource } from 'aws-cdk-lib';
 
@@ -230,6 +244,7 @@ Aspects.of(app).add(new EnforceEncryption());
 | Config Rules | 배포 후 | 평가/알람/자동 수정 (reactive) |
 
 > 2022년 한 SaaS가 Aspects 대신 cdk-nag 룰셋(NIST 800-53 Rev5)을 통째로 적용했더니 빌드가 1200개 위반으로 실패했다. 한 번에 모든 룰을 켜는 대신 (1) 가장 자주 위반되는 5개 룰만 enforce, (2) 나머지는 warning으로 6개월간 점진 수정, (3) 단계적으로 enforce 전환하는 graceful rollout으로 운영 마비 없이 안착. Hooks와 마찬가지로 거버넌스 도구 도입은 단계적 접근이 필수.
+<!-- /more -->
 
 ## Terraform과 CDK의 공존 — CDKTF의 위치
 
@@ -239,6 +254,7 @@ Aspects.of(app).add(new EnforceEncryption());
 2. **CDKTF**: CDK 구문으로 Terraform HCL 합성. CDK 추상화 + Terraform Provider 생태계.
 3. **Terraform CDK + Provider**: 일부 팀이 Terraform을 메인으로 쓰면서 CDK 구문만 도입.
 
+<!-- more -->
 ```typescript
 // CDKTF — CDK 구문으로 Terraform 코드 생성
 import { App, TerraformStack, S3Backend } from 'cdktf';
@@ -273,12 +289,14 @@ CDKTF의 장점은 **CDK 코드의 재사용성**과 **Terraform Provider의 풍
 | **Pulumi** | 높음 | ✅ | Pulumi Cloud 또는 자체 | 거의 없음 |
 
 > Terraform tfstate가 사용자 책임이라는 게 운영에서 가장 큰 차이다. tfstate는 모든 리소스의 실제 상태를 기록하고, 잘못 손상되면 Terraform이 "이 자원을 처음 보는 것"으로 인식해 중복 생성 또는 삭제를 시도한다. 그래서 운영 표준은 (1) S3 버킷 + DynamoDB 잠금으로 원격 저장, (2) S3 versioning + 객체 lock으로 변경 이력 보존, (3) 환경별 workspace 또는 별도 backend로 분리. CDK/CFN은 이 부담이 AWS에 위임되므로 운영 단순성이 높다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 다섯 가지다. 첫째, **CDK는 합성 모델**로 코드를 CFN 템플릿으로 변환해 CFN의 모든 거버넌스 자산을 물려받는다 — LLVM IR과 같은 두 단계 추상화 패턴. 둘째, **Construct Level L1/L2/L3는 추상화의 세 계단**이고 실무는 L2 기본 + 자체 L3 추출이 표준. 셋째, **bootstrap은 신뢰 체인 인프라**이고 cfn-exec-role의 권한 범위가 prod 보안의 핵심. 넷째, **CDK Pipelines self-mutation**은 파이프라인 정의 변경을 한 도구로 처리하는 GitOps 원칙의 AWS 구현이고, 멀티 계정에는 `crossAccountKeys: true`가 필수. 다섯째, **Aspects + cdk-nag로 합성 시점 검증**, **Hooks로 배포 시점 차단**, **Config Rules로 배포 후 평가**의 3단 검증 계층.
 
 다음 글에서는 Week 8 전체를 통합하는 시나리오 종합문제를 푼다. CFN/SAM/StackSets/Custom Resource/CDK/CDK Pipelines가 한 문제 안에서 어떻게 결합되는지를 본다.
+
 
 ---
 

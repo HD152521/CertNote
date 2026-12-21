@@ -1,14 +1,20 @@
+<!-- layout: steps -->
 # Day 2 - GitHub Actions ↔ AWS OIDC: 정적 키를 영구히 없애는 페더레이션
 
 CI/CD 시스템에서 AWS 자격 증명을 안전하게 다루는 일은 지난 10년간 거의 모든 DevOps 팀의 만성 두통이었다. IAM User access key를 GitHub Secrets에 박아두는 패턴은 익숙하지만, 그 익숙함이 곧 사고의 근원이다. Snyk가 2022년에 발표한 보고서에 따르면 GitHub 공개 저장소에서 발견된 AWS access key는 한 해 동안 1만 건이 넘었다. 2023년 Twitter의 내부 키 유출 같은 사고의 근본 원인은 대개 같다 — **"한 번 발급되어 누가 어디에 복사했는지 모르는 정적 자격 증명"**.
 
-OIDC 페더레이션은 이 문제를 근본적으로 다른 방향에서 해결한다. **자격 증명을 발급하지 않는다.** 대신 GitHub이 매 워크플로 실행마다 자기 정체를 증명하는 단기 JWT를 만들어주고, AWS STS가 그걸 검증해 1시간짜리 임시 자격 증명을 발급한다. 정적 키 자체가 존재하지 않으니 누출될 키도 없다.
-
-오늘은 이 메커니즘이 어떻게 동작하는지, IAM Trust Policy의 어떤 조건이 보안을 결정하는지, GitHub Environments와 어떻게 결합해 이중 방어를 만드는지, 그리고 Self-hosted Runner / CodeBuild와 어떤 trade-off가 있는지를 정리한다.
-
 ## OIDC 페더레이션이 동작하는 정확한 순서 — JWT가 STS 자격 증명으로 바뀌는 6단계
 
 GitHub Actions가 AWS API를 호출하는 한 번의 흐름을 슬로우 모션으로 따라간다.
+
+```demo
+w2d2-1-dop-c02
+```
+
+<!-- more -->
+OIDC 페더레이션은 이 문제를 근본적으로 다른 방향에서 해결한다. **자격 증명을 발급하지 않는다.** 대신 GitHub이 매 워크플로 실행마다 자기 정체를 증명하는 단기 JWT를 만들어주고, AWS STS가 그걸 검증해 1시간짜리 임시 자격 증명을 발급한다. 정적 키 자체가 존재하지 않으니 누출될 키도 없다.
+
+오늘은 이 메커니즘이 어떻게 동작하는지, IAM Trust Policy의 어떤 조건이 보안을 결정하는지, GitHub Environments와 어떻게 결합해 이중 방어를 만드는지, 그리고 Self-hosted Runner / CodeBuild와 어떤 trade-off가 있는지를 정리한다.
 
 ```
 1. GitHub Actions runner가 워크플로 시작
@@ -57,8 +63,6 @@ GitHub Actions가 AWS API를 호출하는 한 번의 흐름을 슬로우 모션�
    Expiration: "..."
 ```
 
-![GitHub Actions가 GitHub OIDC로부터 JWT를 받아 STS AssumeRoleWithWebIdentity를 호출하면, STS가 신뢰 정책(iss/aud/sub)을 검증한 뒤 임시 자격 증명을 돌려준다](/diagrams/dop-c02-w2-github-oidc-flow.svg)
-
 각 단계의 디테일은 다음과 같다.
 
 > 2단계에서 발급되는 JWT는 **RS256**(RSA 서명)으로 서명되고, AWS STS는 GitHub의 JWKS endpoint(`https://token.actions.githubusercontent.com/.well-known/jwks`)에서 공개 키를 가져와 검증한다. AWS IAM Identity Provider 등록 시 thumbprint를 입력하라는 항목이 있었던 이유가 이것이다 — TLS 인증서 thumbprint로 GitHub의 신원을 미리 신뢰해두는 절차. 2023년 7월부터 AWS가 잘 알려진 IdP(GitHub, GitLab 등)의 thumbprint를 자동 검증하기 시작해 사용자가 직접 입력할 필요가 점차 줄어들었다. 이는 thumbprint rotation 시 사고를 미연에 방지하기 위한 변경이다.
@@ -66,12 +70,11 @@ GitHub Actions가 AWS API를 호출하는 한 번의 흐름을 슬로우 모션�
 > OIDC(OpenID Foundation 2014)는 OAuth 2.0(RFC 6749, 2012) 위에 인증 계층을 추가한 표준이다. OAuth 2.0이 "권한 위임"을 다룬다면 OIDC는 "사용자 신원 증명"을 다룬다. 핵심은 **ID Token이라는 JWT(RFC 7519)** 안에 표준 claims(iss, sub, aud, exp, iat, nbf)를 담아 IdP가 발급했음을 자체 검증 가능하게 만든다는 것이다. SAML 2.0(OASIS 2005)도 같은 역할을 하지만 XML 기반이라 모바일/API 환경에는 무겁다. AWS는 양쪽 모두 지원하지만 GitHub Actions 통합은 OIDC만 사용한다.
 
 > 2022년 한 핀테크가 IAM User access key 사용 정책을 폐기하며 GitHub Actions OIDC로 전환했다. 전환 직후 한 워크플로가 갑자기 동작하지 않았다. 원인: 워크플로 YAML에서 `permissions:` 블록을 깜빡 빠뜨렸고, GitHub은 기본적으로 `id-token: none`이라 OIDC 토큰을 발급하지 않았다. 에러 메시지는 모호했다(`Could not assume role`). 30분간 디버깅 후 발견. 이후 팀은 모든 workflow template에 `permissions: id-token: write, contents: read`를 기본 포함했다. 시험에서 "OIDC가 동작하지 않는다 → 가장 먼저 확인할 것"의 정답은 거의 항상 이 한 줄이다.
+<!-- /more -->
 
 ## Trust Policy의 `sub` 조건 — 보안의 핵심이 여기 있다
 
 OIDC 통합의 보안은 거의 전적으로 **Trust Policy의 `sub` 조건이 얼마나 정확한가**에 달려 있다. `sub`을 와일드카드로 두면 침해 시 영향이 폭발한다.
-
-![sub 조건이 좁을수록 Role 을 assume 할 수 있는 워크플로 범위가 좁아지는 세 단계](/diagrams/dop-c02-w2-oidc-sub-ladder.svg)
 
 GitHub이 발급하는 JWT의 `sub` 값은 컨텍스트에 따라 달라진다.
 
@@ -84,6 +87,19 @@ GitHub이 발급하는 JWT의 `sub` 값은 컨텍스트에 따라 달라진다.
 | Environment 사용 | `repo:my-org/my-repo:environment:production` |
 | Reusable workflow | `repo:my-org/my-repo:job_workflow_ref:org/shared/.github/workflows/deploy.yml@refs/heads/main` |
 
+```demo
+w2d2-2-dop-c02
+```
+
+```check
+q: OIDC trust policy의 sub 조건으로 가장 좁은 것은?
+- repo:my-org/*:ref:refs/heads/main
++ repo:my-org/my-app:environment:production
+- repo:my-org/my-app:ref:refs/heads/main
+why: environment 조건은 사람 승인을 거친 production 실행만 통과시킵니다.
+```
+
+<!-- more -->
 Trust Policy 조건을 어떻게 쓰느냐가 보안 수준을 결정한다.
 
 ```json
@@ -110,6 +126,7 @@ Trust Policy 조건을 어떻게 쓰느냐가 보안 수준을 결정한다.
 > 이 패턴은 **defense in depth**(다층 방어, NIST SP 800-160)의 교과서적 적용이다. 한 계층(GitHub Environment)이 뚫려도 다음 계층(IAM trust policy sub 조건)이 막는다. 동시에 **최소 권한 원칙(principle of least privilege, Saltzer & Schroeder 1975)**의 OIDC 페더레이션 구현이기도 하다 — Role의 Permission Policy는 prod 리소스에만 닿고, 그 Role을 assume할 수 있는 워크플로 컨텍스트도 좁힌다.
 
 > 2023년 한 SaaS 회사에서 fork된 PR이 workflow를 트리거하면서 secrets에 접근하는 사고가 발생할 뻔했다. fork PR에서는 secrets가 노출되지 않는 게 GitHub의 기본 동작이지만, 한 개발자가 `pull_request_target` 이벤트를 잘못 사용해 base repo의 secrets에 fork의 코드가 접근할 수 있는 상태로 만들었다. 다행히 OIDC 토큰의 `sub`은 `pull_request`였고, prod IAM Role의 trust policy는 `sub: ref:refs/heads/main`만 허용했기 때문에 fork PR이 Role을 assume하지 못했다. 사고가 차단된 결정적 이유. 이 사례 후 회사는 `pull_request_target` 사용을 조직 차원에서 금지했다.
+<!-- /more -->
 
 ## GitHub Environments — 워크플로 실행 직전의 사람 게이트
 
@@ -138,9 +155,11 @@ jobs:
       - run: ./deploy.sh production
 ```
 
+<!-- more -->
 > Wait Timer는 흔히 무시되는 기능이지만 실무에서 매우 유용하다. "승인 후 5분 대기"를 두면 그 5분 안에 누군가 "잠깐 멈춰"라고 외칠 수 있다. CodeDeploy의 `BlockTraffic` 같은 자동 hook과 결합하면, 사람 승인 → wait → 자동 검증 → 트래픽 시프트의 4단계 보호가 만들어진다.
 
 > GitHub Environments + Required Reviewers는 본질적으로 **manual gating** 패턴이다. 완전 자동화는 빠르지만 실수의 폭이 크고, 완전 수동은 안전하지만 느리다. Gating은 그 사이에서 "사람이 결정할 가치가 있는 지점만 사람에게 묻는다"는 절충이다. AWS CodePipeline의 Manual Approval Action도 같은 철학이다.
+<!-- /more -->
 
 ## AWS Code* vs GitHub Actions — 무엇이 어떤 시나리오에 강한가
 
@@ -158,7 +177,9 @@ Pro 시험은 두 도구의 선택 기준을 묻는다. 기준은 "AWS 네이티
 | **무료 분량** | 일정 분량 무료 | 매월 100분 무료(CodeBuild) |
 | **장점** | 개발자 친화성, 마켓플레이스 액션 풍부 | AWS 정밀 제어, IAM/KMS 일관성, VPC 네이티브 |
 
+<!-- more -->
 > 🎯 **시나리오**: 한 회사가 "메인 빌드는 GitHub Actions에서, 멀티 계정 prod 배포는 AWS CodePipeline에서" 분리 운영한다. 이유는? GitHub Actions는 빌드/테스트의 개발자 경험이 우월하고, prod 배포는 CodePipeline의 Cross-account Role + Manual Approval + KMS 통합이 더 정밀하기 때문. 시험에서 "둘 중 어느 것?"이라는 보기가 나오면, 시나리오의 **"무엇이 가장 중요한가"**를 보고 결정한다. PR 자동 빌드/테스트 = GH Actions, 멀티 계정 정밀 배포 = CodePipeline.
+<!-- /more -->
 
 ## Self-hosted Runner vs CodeBuild VPC 모드 — 프라이빗 리소스 빌드의 두 길
 
@@ -193,9 +214,11 @@ Pro 시험은 두 도구의 선택 기준을 묻는다. 기준은 "AWS 네이티
 | **GitHub 통합 깊이** | 100% (네이티브 GH Actions) | GH webhook + status API |
 | **시작 지연** | runner 항시 가동 시 즉시 | 콜드 스타트 수십 초 |
 
+<!-- more -->
 > ⚠️ **함정**: Self-hosted Runner를 **public repo**에 연결하면 외부 PR이 runner에서 임의 코드를 실행할 수 있는 위험이 있다. GitHub은 명시적으로 "private repo에만 self-hosted runner를 쓰라"고 경고한다. 시험에서 "public repo + self-hosted runner"의 위험을 묻는 보기는 옳은 서술이다.
 
 > GitHub Actions Runner Controller(ARC)는 Kubernetes operator로 runner를 동적으로 띄운다. PR 큐가 길어지면 EKS pod로 runner를 늘리고, 끝나면 회수한다. AWS에서는 Karpenter와 결합해 node를 spot으로 즉시 띄우는 패턴이 일반적이다. 이게 self-hosted runner의 운영 비용을 크게 낮춘다.
+<!-- /more -->
 
 ## Reusable Workflows와 Composite Actions — 100개 repo에 정책을 일관되게 배포
 
@@ -228,6 +251,7 @@ jobs:
       - run: ./deploy.sh
 ```
 
+<!-- more -->
 ```yaml
 # 100개 service repo가 모두 이걸 호출
 jobs:
@@ -241,6 +265,7 @@ jobs:
 > Reusable workflow의 OIDC `sub` 값이 평소와 다르다는 점이 중요하다. 호출하는 워크플로가 아니라 **호출되는 reusable workflow가 정의된 repo + ref**가 sub에 들어간다. 패턴: `repo:my-org/shared-workflows:job_workflow_ref:my-org/shared-workflows/.github/workflows/shared-deploy.yml@refs/heads/main`. 따라서 Trust Policy 조건도 이걸 기준으로 작성해야 한다. 시험에서 reusable workflow + OIDC 보기가 나오면 거의 이 디테일을 묻는다.
 
 > Reusable workflow는 본질적으로 **DRY(Don't Repeat Yourself, Hunt & Thomas 1999)**의 CI/CD 적용이다. 100개 repo에 같은 로직을 두면 한 가지 보안 패치(예: AssumeRole region 변경)를 100번 적용해야 한다. Shared workflow는 한 번만 바꾸면 다음 호출에서 자동 적용된다. 이게 CALMS의 Sharing 축이 코드로 표현되는 모습.
+<!-- /more -->
 
 ## OIDC 통합의 실무 함정 모음
 
@@ -265,6 +290,7 @@ jobs:
 5. ⭐ Self-hosted Runner는 private repo에만. Public repo + self-hosted runner는 임의 코드 실행 위험.
 6. ⭐ Reusable workflow의 OIDC `sub`은 호출 repo가 아니라 정의 repo 기준. Trust policy 조건 작성 시 주의.
 7. ⭐ 기본 자격 증명 유효기간 1시간, 최대 12시간(Role MaxSessionDuration 설정 필요).
+
 
 ## 📝 연습 문제
 

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - ECS Blue/Green + CodeDeploy 트래픽 시프트: 두 Target Group의 논리
 
 ECS의 배포 컨트롤러는 세 종류다. 기본 `ECS` 컨트롤러는 Rolling Update를 한다. `CODE_DEPLOY` 컨트롤러는 Blue/Green을 한다. `EXTERNAL`은 App Mesh나 Argo Rollouts 같은 외부 시스템이 제어한다. 시험에서 "ECS Blue/Green"이 나오면 반드시 `CODE_DEPLOY` 컨트롤러다. 이 구분을 틀리면 다음 보기 전체가 틀린다.
 
 ECS Blue/Green의 물리적 구현은 "두 Target Group + ALB Listener"다. Blue Target Group에 현재 Task Set, Green Target Group에 새 Task Set이 등록된다. ALB Listener의 가중치 변경으로 트래픽이 전환된다. Lambda Alias의 가중치 시프트와 개념은 같지만, 레이어가 한 단계 더 깊다 — ALB, Target Group, Task Set이라는 추가 구성 요소들이 있고, 이들의 관계가 배포의 흐름을 만든다.
-
-오늘은 컨트롤러 선택 → 배포 흐름 → AppSpec Hook → CodePipeline 통합 → IMAGE1_NAME 치환 → Fargate/EC2 차이까지 ECS 배포의 전 과정을 다룬다.
-
-> **Day 4의 핵심 프레임**: ECS Blue/Green 문제에서 "어떤 구성 요소가 어떤 역할을 하는가"를 모르면 보기가 모두 그럴듯해 보인다. Production Listener가 트래픽을 제어하고, Test Listener가 사전 검증을 허용하고, AppSpec Hook Lambda가 각 단계에서 게이트 역할을 한다. 이 세 레이어의 역할 구분이 시험의 핵심이다.
-
----
 
 ## ECS 배포 컨트롤러 3종 비교
 
@@ -22,7 +17,13 @@ ECS Blue/Green의 물리적 구현은 "두 Target Group + ALB Listener"다. Blue
 
 > `EXTERNAL` 컨트롤러는 AWS가 트래픽 제어에 전혀 개입하지 않는 모드다. Task Set 생성/삭제는 사용자가 직접 API로 수행하고, 트래픽은 App Mesh의 가상 라우터나 Argo Rollouts가 제어한다. 멀티클러스터 서비스 메시 환경이나 고급 Canary(헤더 기반, 사용자 세그먼트 기반)가 필요할 때 사용한다. DOP-C02 시험에서는 주로 `ECS`와 `CODE_DEPLOY` 차이를 묻는다.
 
+<!-- more -->
+오늘은 컨트롤러 선택 → 배포 흐름 → AppSpec Hook → CodePipeline 통합 → IMAGE1_NAME 치환 → Fargate/EC2 차이까지 ECS 배포의 전 과정을 다룬다.
+
+> **Day 4의 핵심 프레임**: ECS Blue/Green 문제에서 "어떤 구성 요소가 어떤 역할을 하는가"를 모르면 보기가 모두 그럴듯해 보인다. Production Listener가 트래픽을 제어하고, Test Listener가 사전 검증을 허용하고, AppSpec Hook Lambda가 각 단계에서 게이트 역할을 한다. 이 세 레이어의 역할 구분이 시험의 핵심이다.
+
 ---
+<!-- /more -->
 
 ## ECS Rolling Update: Circuit Breaker 자동 롤백
 
@@ -44,6 +45,7 @@ aws ecs update-service \
 - `deploymentCircuitBreaker.enable=true`: 새 Task가 연속 Health Check 실패 시 배포 실패 처리
 - `deploymentCircuitBreaker.rollback=true`: 배포 실패 시 이전 Task Definition으로 자동 롤백
 
+<!-- more -->
 **Surge 패턴 (minimumHealthyPercent=100, maximumPercent=200):**
 ```
 초기: Task 4개 (구 버전) [100%]
@@ -56,8 +58,7 @@ aws ecs update-service \
 다운타임 없지만 일시적으로 EC2(또는 Fargate) 비용이 2배 발생한다.
 
 > Circuit Breaker는 전기 회로 차단기에서 유래한 소프트웨어 패턴이다. Netflix의 Hystrix가 2012년 대중화했고, Martin Fowler가 정의한 세 상태(Closed/Open/Half-Open)가 표준이다. ECS Deployment Circuit Breaker는 이 패턴을 배포 수준에 적용한다. "새 버전이 반복적으로 실패(Open) → 배포 중단 → 이전 버전으로 복원(Closed)"이다. Half-Open 상태는 CloudWatch Alarm 해제 후 다시 시도하는 경우에 해당한다.
-
----
+<!-- /more -->
 
 ## ECS Blue/Green 배포 흐름: 단계별 이해
 
@@ -101,8 +102,19 @@ Step 8: Termination Wait Time (기본 1시간)
 Step 9: Blue Task Set 종료
 ```
 
-![ALB 프로덕션·테스트 리스너와 Blue·Green 타깃 그룹, Hook 순서로 보는 ECS Blue/Green 배포](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)
+```demo
+w4d4-1-dop-c02
+```
 
+```check
+q: ECS Blue/Green에서 전환 전에 Green을 시험하는 길은?
+- 프로덕션 리스너
++ 테스트 리스너
+- Route 53 레코드
+why: 테스트 리스너로 Green에 먼저 트래픽을 보내 확인합니다.
+```
+
+<!-- more -->
 **Test Listener의 정확한 역할:**
 - 선택 사항 (없어도 Blue/Green 동작)
 - 있으면 `AfterAllowTestTraffic` Hook이 사용 가능해짐
@@ -112,8 +124,7 @@ Step 9: Blue Task Set 종료
 > ⚠️ **함정**: "Test Listener는 Blue/Green 배포에 필수"라는 보기는 틀리다. Test Listener는 선택 사항이다. 있으면 `AfterAllowTestTraffic` Hook을 쓸 수 있어서 프로덕션 노출 전 별도 검증이 가능해지지만, 없어도 Blue/Green 배포 자체는 정상 동작한다. DOP-C02는 이 구분을 묻는다.
 
 > 2022년 Lyft 공개 사례: 기존 ECS Rolling Update에서 CODE_DEPLOY Blue/Green으로 전환 후, 배포 롤백 시간이 평균 8분에서 45초로 단축됐다. 핵심은 Termination Wait Time 1시간 설정으로 Blue Task Set이 보존되어 있어, 문제 발견 즉시 CodeDeploy 콘솔에서 Stop+Rollback 한 번으로 복원이 가능했다는 것이다. Rolling Update의 롤백은 이전 Task Definition으로 새 배포를 시작하는 것이라 시간이 걸렸다.
-
----
+<!-- /more -->
 
 ## AppSpec ECS 상세: Hook 순서와 역할
 
@@ -144,6 +155,7 @@ Hooks:
   - AfterAllowTraffic: "arn:aws:lambda:...:function:AfterProdHook"
 ```
 
+<!-- more -->
 **ECS AppSpec Hook 특징:**
 - EC2 AppSpec과 달리 Hook이 **Lambda 함수 ARN**을 직접 지정 (스크립트 경로가 아님)
 - 각 Hook Lambda도 `PutLifecycleEventHookExecutionStatus`로 결과를 보고해야 함
@@ -160,8 +172,7 @@ Hooks:
 | `AfterAllowTraffic` | Production 트래픽 시프트 완료 후 | 스모크 테스트, 모니터링 확인 |
 
 > ECS AppSpec의 Hook Lambda는 EC2 AppSpec의 Shell 스크립트와 동일한 역할을 하지만, Lambda의 특성상 타임아웃이 최대 30분(시험 문항은 15분 기준일 수 있음)으로 제한된다. 이 한도를 넘는 통합 테스트(예: 데이터베이스 마이그레이션 검증)는 Hook Lambda에서 Step Functions을 트리거하고, 완료 신호를 받아 CodeDeploy에 보고하는 비동기 패턴을 사용한다. 또는 Hook Timeout을 3600초(1시간)로 설정하고 Lambda에서 외부 시스템 완료를 polling하는 방법도 있다.
-
----
+<!-- /more -->
 
 ## CodePipeline과 ECS Blue/Green 통합: IMAGE1_NAME 치환 흐름
 
@@ -193,6 +204,7 @@ taskdef.json의 <IMAGE1_NAME> 위치에 자동 치환
 CodeDeploy Blue/Green 배포 시작
 ```
 
+<!-- more -->
 **taskdef.json (플레이스홀더 포함):**
 ```json
 {
@@ -257,8 +269,7 @@ artifacts:
 > ECS는 Task Definition의 `image` 필드에 항상 구체적인 이미지 URI(태그 포함)를 써야 한다. `latest` 태그는 ECS가 새 이미지를 자동으로 pull하지 않기 때문에 사실상 의미가 없다 — 새 배포가 새 이미지를 쓰려면 반드시 새 Task Definition Revision을 등록해야 한다. CodePipeline의 `<IMAGE1_NAME>` 치환 패턴이 이 문제를 자동화한다. 빌드마다 고유한 git SHA 기반 태그가 새 Task Definition에 반영된다.
 
 > ⚠️ **함정**: `taskdef.json`에서 플레이스홀더는 반드시 `<IMAGE1_NAME>` 형식이어야 한다 (꺾쇠 괄호 포함). 다른 형식(예: `${IMAGE_NAME}`, `IMAGE_PLACEHOLDER`)은 Pipeline Action이 인식하지 못해 치환이 발생하지 않는다. 시험에서 "IMAGE1_NAME이 치환되지 않는 이유"가 나오면 플레이스홀더 형식을 확인하는 것이 첫 번째 체크 항목이다.
-
----
+<!-- /more -->
 
 ## ECS Canary/Linear: CODE_DEPLOY 컨트롤러 지원 여부
 
@@ -283,6 +294,7 @@ ECS Canary의 동작:
 - 5분(또는 15분) 모니터링
 - 알람 없으면 나머지 90% 전환
 
+<!-- more -->
 ```bash
 aws deploy create-deployment-group \
   --application-name MyApp-ECS \
@@ -302,8 +314,7 @@ aws deploy create-deployment-group \
 ```
 
 > ECS Blue/Green에서의 트래픽 시프트는 ALB의 **가중 Target Group 라우팅**으로 구현된다. ALB Listener Rule의 `forward` action에 두 Target Group의 가중치를 지정한다. CodeDeploy가 이 가중치를 Canary/Linear 스케줄에 따라 자동으로 업데이트한다. Lambda Alias의 weighted routing과 개념은 같지만, 구현 레이어가 ALB → TG → Task Set으로 한 단계 더 깊다.
-
----
+<!-- /more -->
 
 ## Fargate vs EC2 Container Instance: 배포 관점
 
@@ -329,11 +340,11 @@ CapacityProviderStrategy:
     Base: 1  # 최소 1개는 FARGATE로 보장
 ```
 
+<!-- more -->
 FARGATE_SPOT은 Spot 중단이 발생할 수 있으므로, 배포 중 Green Task Set이 Spot 중단으로 갑자기 줄어들면 Health Check 실패로 이어질 수 있다. Blue/Green에서 중요한 배포라면 `Base: 1`로 최소 1개의 안정적인 FARGATE Task를 보장한다.
 
 > 어떤 팀이 비용 절감을 위해 FARGATE_SPOT만으로 Blue/Green 배포를 구성했다. Canary 10% 시프트 중 Spot 중단이 발생해 Green Task Set이 Health Check 실패로 배포가 자동 롤백됐다. 실제 새 버전에는 문제가 없었지만 인프라 이슈로 배포가 실패한 것이다. 해결책: `Base: 1`로 최소 FARGATE Task를 보장하거나, 중요한 배포에서는 FARGATE_SPOT 비율을 줄인다.
-
----
+<!-- /more -->
 
 ## ECS Service 롤백 시나리오별 대응
 
@@ -354,8 +365,6 @@ aws deploy stop-deployment \
 ```
 
 > 🎯 **시나리오**: 한 팀이 ECS Blue/Green 배포 후 30분이 지났다. Termination Wait Time은 60분으로 설정되어 있다. 새 버전에서 메모리 누수가 발견됐다. 지금 가장 빠른 복원 방법은? 정답은 **CodeDeploy Stop+Rollback** — Blue Task Set이 아직 살아있으므로 ALB 트래픽을 Blue로 즉시 전환할 수 있다. 60분 이후라면 Blue Task Set이 종료되어 있으므로, 이전 Task Definition 번호로 새 CodeDeploy 배포를 시작해야 한다 (수분 소요).
-
----
 
 ## 정리
 
@@ -381,6 +390,7 @@ CODE_DEPLOY vs ECS 컨트롤러 선택 기준:
     CODE_DEPLOY: 즉각 롤백, 트래픽 시프트 제어, Hook 검증
     ECS(Rolling): 단순성, CodeDeploy 불필요, Circuit Breaker로 충분
 ```
+
 
 ---
 
