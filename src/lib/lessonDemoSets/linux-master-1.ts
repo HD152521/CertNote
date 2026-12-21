@@ -77,6 +77,63 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [4, 5], text: 'systemd 가 서비스를 병렬로 시작하고 셸이 로그인한 사용자를 맞이합니다' },
     ],
   },
+  'w2d2-pipe-linux-master-1': {
+    nodes: [
+      { name: 'cat log', sub: 'stdout 으로 내보냄' },
+      { name: 'grep error', sub: 'stdin 을 받아 행 필터' },
+      { name: 'sort', sub: 'stdin 을 받아 정렬' },
+    ],
+    steps: [
+      { active: [0], text: '모든 명령은 stdin, stdout, stderr 세 통로를 가집니다' },
+      { active: [0, 1], text: '파이프 | 가 cat 의 stdout 을 grep 의 stdin 으로 연결합니다' },
+      { active: [1, 2], text: '다시 파이프로 grep 의 출력이 sort 의 입력이 됩니다' },
+      { active: [0, 1, 2], text: '데이터가 컨베이어 벨트처럼 흐르며 텍스트 처리가 이뤄집니다' },
+    ],
+  },
+  'w2d2-uniq-linux-master-1': {
+    nodes: [
+      { name: '입력', sub: '같은 행이 떨어져 있음' },
+      { name: 'sort', sub: '같은 행을 이웃하게 모음' },
+      { name: 'uniq', sub: '연속된 중복만 제거' },
+    ],
+    steps: [
+      { active: [0], text: '떨어져 있는 중복은 uniq 만으로는 인식되지 않습니다' },
+      { active: [0, 1], text: '먼저 sort 로 같은 행을 모읍니다' },
+      { active: [1, 2], text: '그 다음 uniq 가 연속된 중복을 제거합니다' },
+      { active: [1], text: '정렬 후 중복 제거만 필요하면 sort -u 한 번이면 충분합니다' },
+    ],
+  },
+  'w2d4-tar-linux-master-1': {
+    nodes: [
+      { name: '여러 파일·디렉터리', sub: '묶을 대상' },
+      { name: 'tar', sub: '아카이브 도구' },
+      { name: '.tar 파일', sub: '묶기만, 크기는 거의 그대로' },
+      { name: 'gzip · bzip2 · xz', sub: '압축 도구' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'tar 가 여러 파일과 디렉터리를 하나의 파일로 묶습니다(c)' },
+      { active: [1, 2], text: '묶기만 할 뿐 크기는 거의 줄지 않습니다' },
+      { active: [2, 3], text: 'gzip(z) · bzip2(j) · xz(J)가 중복 패턴을 제거해 크기를 줄입니다' },
+      { active: [1, 3], text: '둘을 결합하면 여러 파일을 묶어서 작게 만들 수 있습니다' },
+    ],
+  },
+  'w2d5-week-linux-master-1': {
+    nodes: [
+      { name: 'find', sub: '실시간 파일 검색' },
+      { name: 'grep', sub: '행 필터' },
+      { name: 'awk', sub: '필드 처리' },
+      { name: 'tar', sub: '묶기 · gzip 압축' },
+      { name: 'vi', sub: '편집' },
+    ],
+    steps: [
+      { active: [0], text: 'find 로 필요한 파일을 실시간으로 찾습니다' },
+      { active: [0, 1], text: 'grep 으로 패턴과 일치하는 행만 걸러냅니다' },
+      { active: [1, 2], text: 'awk 로 필드(열) 단위로 꺼내고 계산합니다' },
+      { active: [3], text: 'tar czvf 로 묶고 gzip 으로 압축해 백업합니다' },
+      { active: [4], text: 'vi 로 설정 파일을 손을 떼지 않고 편집합니다' },
+      { active: [0, 1, 2, 3, 4], text: '작은 도구를 파이프로 연결해 복잡한 작업을 조립하는 것이 명령행 사고방식입니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -219,6 +276,172 @@ export const PICKS: Record<string, PickData> = {
       { label: 'SUSE 의 패키지 형식', on: [1], note: '계열은 독립이지만 패키지 형식은 RPM 입니다.' },
       { label: '런레벨 0', on: [2], note: '종료(poweroff)입니다.' },
       { label: '런레벨 6', on: [2], note: '재부팅(reboot)입니다.' },
+    ],
+  },
+  'w2d1-path-linux-master-1': {
+    boxes: [
+      { name: '.', sub: '현재 디렉터리' },
+      { name: '..', sub: '부모 디렉터리' },
+      { name: '~', sub: '홈 디렉터리' },
+      { name: '-', sub: '직전 디렉터리' },
+    ],
+    options: [
+      { label: '현재 위치가 /home/user/docs 일 때 ./report.txt', on: [0], note: '/home/user/docs/report.txt 를 가리킵니다.' },
+      { label: '현재 위치가 /home/user/docs 일 때 ../photos', on: [1], note: '/home/user/photos 를 가리킵니다.' },
+      { label: 'cd 만 입력하거나 cd ~', on: [2], note: '현재 사용자의 홈 디렉터리로 이동합니다.' },
+      { label: 'cd - 를 반복하면 두 곳을 오간다', on: [3], note: '직전에 있던 디렉터리로 토글 이동합니다.' },
+    ],
+  },
+  'w2d1-cpmvrm-linux-master-1': {
+    boxes: [
+      { name: 'cp', sub: '복사' },
+      { name: 'mv', sub: '이동·이름 변경' },
+      { name: 'rmdir', sub: '빈 디렉터리 삭제' },
+      { name: 'rm', sub: '삭제' },
+    ],
+    options: [
+      { label: '디렉터리를 다루려면 -r 이 필요하다', on: [0, 3], note: 'cp -r 은 재귀 복사, rm -r 은 디렉터리와 내용을 모두 삭제합니다.' },
+      { label: '디렉터리를 옮겨도 -r 이 필요 없다', on: [1], note: 'mv 는 cp 와 달리 -r 이 필요 없습니다.' },
+      { label: '빈 디렉터리만 지운다', on: [2], note: '내용이 있으면 오류가 납니다. 통째로 지우려면 rm -r 입니다.' },
+      { label: '같은 파일 시스템 안에서는 엔트리만 바꿔 빠르다', on: [1], note: '다른 파티션으로 옮길 때는 복사 후 삭제라 시간이 걸립니다.' },
+      { label: '기본적으로 경고 없이 덮어쓴다', on: [0], note: '-i 로 확인하거나 -n 으로 기존 파일을 보호합니다.' },
+      { label: '휴지통이 없어 한 번 지우면 복구가 어렵다', on: [3], note: 'rm -rf 는 가장 위험한 조합입니다.' },
+    ],
+  },
+  'w2d1-find-linux-master-1': {
+    boxes: [
+      { name: 'find', sub: '실시간 탐색' },
+      { name: 'locate', sub: 'mlocate.db 조회' },
+    ],
+    options: [
+      { label: '디스크를 직접 탐색해 최신 결과가 정확하다', on: [0], note: '느리지만 방금 만든 파일도 찾습니다.' },
+      { label: '데이터베이스를 조회해 매우 빠르다', on: [1], note: '보통 하루 한 번 cron 이 갱신하는 DB 를 읽습니다.' },
+      { label: '방금 만든 파일은 못 찾을 수 있다', on: [1], note: 'updatedb 로 DB 를 갱신하기 전까지는 보이지 않습니다.' },
+      { label: '-exec 로 찾은 파일에 명령을 실행한다', on: [0], note: '\\; 는 파일마다 1회, + 는 묶어서 1회 실행합니다.' },
+      { label: '이미 삭제된 파일이 결과에 남을 수 있다', on: [1], note: 'DB 는 갱신 시점의 목록이기 때문입니다.' },
+    ],
+  },
+  'w2d2-regex-linux-master-1': {
+    boxes: [
+      { name: 'BRE', sub: '기본 정규식' },
+      { name: 'ERE', sub: 'grep -E · egrep' },
+      { name: '셸 와일드카드', sub: '파일 이름용' },
+    ],
+    options: [
+      { label: '+ ? | ( ) { 에 백슬래시가 필요하다', on: [0], note: '일반 문자로 취급되어 \\+ \\? 처럼 써야 합니다.' },
+      { label: '+ ? | ( ) { 를 그냥 메타문자로 쓴다', on: [1], note: 'BRE 의 \\( \\) 가 ERE 에서는 () 입니다.' },
+      { label: '* 가 앞 문자의 0회 이상 반복', on: [0, 1], note: '정규식의 * 입니다. 임의의 문자열은 .* 로 씁니다.' },
+      { label: '* 가 임의의 문자열', on: [2], note: '*.txt 처럼 파일 이름에 쓰는 와일드카드입니다.' },
+    ],
+  },
+  'w2d2-tools-linux-master-1': {
+    boxes: [
+      { name: 'grep', sub: '행 필터' },
+      { name: 'sed', sub: '치환 · 삭제' },
+      { name: 'awk', sub: '필드 처리' },
+      { name: 'cut · tr', sub: '열 · 문자' },
+      { name: 'sort · uniq', sub: '정렬 · 중복' },
+      { name: 'wc', sub: '개수 세기' },
+    ],
+    options: [
+      { label: 'error 가 들어 있는 행만 골라낸다', on: [0], note: '패턴과 일치하는 행을 골라내는 필터입니다.' },
+      { label: 'math 를 수학으로 바꾼다', on: [1], note: "sed 's/math/수학/g' 입니다." },
+      { label: '각 행의 첫 필드와 합계를 계산한다', on: [2], note: "awk '{sum += $2} END {print sum}' 처럼 필드 단위로 처리합니다." },
+      { label: '/etc/passwd 에서 : 로 나눈 1번째 필드를 꺼낸다', on: [3], note: 'cut -d: -f 1 입니다.' },
+      { label: '이름별로 몇 번 나오는지 센다', on: [4], note: 'sort | uniq -c 로 짝지어 씁니다.' },
+      { label: 'error 가 몇 줄인지 센다', on: [5, 0], note: 'grep error log | wc -l 이 대표 패턴입니다.' },
+    ],
+  },
+  'w2d3-modes-linux-master-1': {
+    boxes: [
+      { name: '명령 모드', sub: '시작 시 기본' },
+      { name: '입력 모드', sub: 'i · a · o' },
+      { name: '마지막 행 모드', sub: ': 로 진입' },
+    ],
+    options: [
+      { label: 'vi 를 켜면 처음 들어가는 모드', on: [0], note: '명령 모드에서 시작하고 Esc 로 복귀합니다.' },
+      { label: '커서 이동, 복사·삭제를 하는 모드', on: [0], note: '이 모드에서는 모든 글자 키가 편집 명령으로 동작합니다.' },
+      { label: '실제 텍스트를 입력하는 모드', on: [1], note: 'i, a, o 등으로 들어갑니다.' },
+      { label: '저장·종료·검색·치환을 하는 모드', on: [2], note: '명령 모드에서 : 를 눌러 들어갑니다.' },
+    ],
+  },
+  'w2d3-insert-linux-master-1': {
+    boxes: [
+      { name: 'i', sub: 'insert' },
+      { name: 'a', sub: 'append' },
+      { name: 'I', sub: '대문자' },
+      { name: 'A', sub: '대문자' },
+      { name: 'o', sub: 'open' },
+      { name: 'O', sub: '대문자' },
+    ],
+    options: [
+      { label: '커서 앞(현재 위치)에서 입력 시작', on: [0], note: 'insert 입니다.' },
+      { label: '커서 뒤에서 입력 시작', on: [1], note: 'append 입니다.' },
+      { label: '행의 맨 앞에서 입력 시작', on: [2], note: 'I 입니다.' },
+      { label: '행의 맨 끝에서 입력 시작', on: [3], note: 'A 입니다.' },
+      { label: '현재 행 아래에 새 행을 열고 입력', on: [4], note: 'o 입니다.' },
+      { label: '현재 행 위에 새 행을 열고 입력', on: [5], note: 'O(대문자)입니다.' },
+    ],
+  },
+  'w2d3-save-linux-master-1': {
+    boxes: [
+      { name: ':w', sub: '저장' },
+      { name: ':q!', sub: '강제 종료' },
+      { name: ':wq', sub: '저장 후 종료' },
+      { name: ':x · ZZ', sub: '변경 시에만 저장' },
+    ],
+    options: [
+      { label: '저장만 한다', on: [0], note: 'write 입니다.' },
+      { label: '저장하지 않고 강제 종료', on: [1], note: '고친 내용을 버리고 나갑니다.' },
+      { label: '변경 여부와 관계없이 항상 다시 쓴다', on: [2], note: '타임스탬프가 갱신됩니다.' },
+      { label: '내용을 안 바꿨다면 파일을 건드리지 않는다', on: [3], note: '타임스탬프가 보존됩니다.' },
+      { label: '저장 후 종료', on: [2, 3], note: ':wq 는 항상, :x 와 ZZ 는 변경된 경우에만 저장하고 종료합니다.' },
+    ],
+  },
+  'w2d4-comp-linux-master-1': {
+    boxes: [
+      { name: 'gzip', sub: '.gz' },
+      { name: 'bzip2', sub: '.bz2' },
+      { name: 'xz', sub: '.xz' },
+      { name: 'zip', sub: '.zip' },
+    ],
+    options: [
+      { label: '가장 빠르고 가장 널리 호환된다', on: [0], note: 'DEFLATE 알고리즘이며 압축률은 보통입니다.' },
+      { label: 'gzip 보다 작게, 더 느리게', on: [1], note: '압축률 높음, 속도 느림입니다.' },
+      { label: '압축률이 가장 높고 가장 느리다', on: [2], note: 'LZMA2 알고리즘입니다.' },
+      { label: '원본을 지우지 않으려면 -k', on: [0], note: '기본 동작은 원본 삭제입니다.' },
+      { label: '묶기와 압축을 한 번에 하고 윈도우와 호환된다', on: [3], note: '디렉터리는 -r 을 명시해야 포함됩니다.' },
+      { label: '단일 파일만 다룬다', on: [0, 1, 2], note: '여러 파일은 tar 로 먼저 묶어야 합니다.' },
+    ],
+  },
+  'w2d4-help-linux-master-1': {
+    boxes: [
+      { name: 'man', sub: '빠른 참조' },
+      { name: 'info', sub: '상세 문서' },
+      { name: 'whatis', sub: '정확한 이름' },
+      { name: 'apropos', sub: '키워드 역검색' },
+    ],
+    options: [
+      { label: '섹션 번호로 명령과 파일 형식을 구분해 본다', on: [0], note: '1 은 명령, 5 는 파일 형식, 8 은 시스템 관리 명령입니다.' },
+      { label: 'n · p · u 로 노드를 오가며 읽는다', on: [1], note: 'GNU 도구는 info 쪽이 더 자세한 경우가 많습니다.' },
+      { label: 'ls 가 뭐 하는 명령인지 한 줄로 안다', on: [2], note: 'man -f 와 같은 동작입니다.' },
+      { label: '파일 복사하는 명령 이름이 기억나지 않는다', on: [3], note: 'apropos copy 로 기능에서 명령을 거꾸로 찾고, man -k 와 같습니다.' },
+    ],
+  },
+  'w2d5-lab-linux-master-1': {
+    boxes: [
+      { name: 'find', sub: '로그 찾기' },
+      { name: 'grep + wc', sub: '에러 세기' },
+      { name: 'awk + sort + uniq', sub: 'IP 빈도 순위' },
+      { name: 'sed', sub: '상태코드 표시' },
+      { name: 'tar', sub: '백업과 확인' },
+    ],
+    options: [
+      { label: '*.log 파일을 찾는다', on: [0], note: 'find . -name "*.log" -type f 입니다.' },
+      { label: '401 이나 500 인 행이 몇 줄인지 센다', on: [1], note: 'grep -E "401|500" 로 거르고 wc -l 로 셉니다.' },
+      { label: 'IP 별 접속 빈도를 높은 순으로 본다', on: [2], note: 'awk 로 첫 필드를 뽑고 sort | uniq -c | sort -nr 입니다.' },
+      { label: '상태코드 200 을 OK 로 바꿔 출력한다', on: [3], note: "sed 's/ 200$/ OK/' 입니다." },
+      { label: '묶어서 백업하고 내용을 확인한다', on: [4], note: 'tar czvf 로 만들고 tar tzvf 로 들여다봅니다.' },
     ],
   },
 };
