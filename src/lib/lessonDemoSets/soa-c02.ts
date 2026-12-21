@@ -70,7 +70,7 @@ export const FLOWS: Record<string, FlowData> = {
   },
   "w2d1-2-soa-c02": {
     nodes: [
-      { name: "1초 미만 해상도", sub: "3시간" },
+      { name: "60초 미만 해상도", sub: "3시간" },
       { name: "60초", sub: "15일" },
       { name: "5분", sub: "63일" },
       { name: "1시간", sub: "455일" },

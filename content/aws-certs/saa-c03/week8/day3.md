@@ -54,7 +54,7 @@ User Pool이 발급하는 세 토큰의 역할을 시험에서 구분해 묻는�
 | Access Token | JWT (서명) | "어떤 권한을 가졌는지" (scope, group) | 1시간 |
 | Refresh Token | 불투명 문자열 | ID/Access Token 재발급 | 30일 기본 (1시간~10년) |
 
-JWT는 클라이언트가 가지고 다니는 토큰이라 "발급 후 변경할 수 없다"는 특성이 있다. 즉 사용자가 권한을 잃었거나 비밀번호를 바꿔도, 이미 발급된 JWT는 만료 전까지 유효하다. 이게 JWT의 가장 큰 함정이고, Cognito가 제공하는 해결책은 두 가지다. ① **토큰 수명을 짧게**(예: 5~15분) 설정하고 frequent refresh. ② **GlobalSignOut API** 로 사용자의 모든 refresh token을 즉시 무효화. 단 GlobalSignOut은 발급된 ID/Access Token까지는 무효화하지 못하므로, 정말 즉시 차단이 필요하면 백엔드에 token blocklist를 두는 추가 레이어가 필요하다.
+JWT는 클라이언트가 가지고 다니는 토큰이라 "발급 후 변경할 수 없다"는 특성이 있다. 즉 사용자가 권한을 잃었거나 비밀번호를 바꿔도, 이미 발급된 JWT는 만료 전까지 유효하다. 이게 JWT의 가장 큰 함정이고, Cognito가 제공하는 해결책은 두 가지다. ① **토큰 수명을 짧게**(예: 5~15분) 설정하고 frequent refresh. ② **GlobalSignOut API** 로 사용자의 모든 refresh token을 즉시 무효화. 단 GlobalSignOut 은 Cognito 가 토큰을 거부하게 할 뿐이라, 서명과 만료만 로컬에서 검증하는 백엔드는 이미 발급된 ID/Access Token 을 만료까지 받아들이므로, 정말 즉시 차단이 필요하면 백엔드에 token blocklist를 두는 추가 레이어가 필요하다.
 
 JWKS endpoint를 매 요청마다 호출하면 안 된다(latency + Cognito 한도). 표준은 "JWKS를 한 번 fetch해 메모리에 캐시하고, kid mismatch 시에만 재조회"다. AWS는 JWKS를 거의 바꾸지 않지만 키 회전이 일어날 수 있어서 "kid를 못 찾으면 한 번 재조회 후 그래도 못 찾으면 에러" 패턴이 권장된다.
 
@@ -67,8 +67,8 @@ jwt-verify-w8
 ```check
 q: 이미 발급된 JWT를 즉시 무효화할 수 있는가?
 - GlobalSignOut으로 모두 무효화된다
-+ refresh token만 무효화되고 발급된 JWT는 만료까지 유효하다
-why: 즉시 차단이 필요하면 짧은 수명과 백엔드 blocklist를 함께 씁니다.
++ 서명만 로컬에서 검증하는 백엔드는 발급된 JWT를 만료까지 받아들인다
+why: GlobalSignOut은 Cognito가 토큰을 거부하게 하지만, 서명과 만료만 보는 검증은 통과시킵니다. 즉시 차단이 필요하면 짧은 수명과 백엔드 blocklist를 함께 씁니다.
 ```
 
 <!-- more -->
@@ -231,7 +231,7 @@ aws cognito-idp admin-user-global-sign-out \
 
 ## 정리
 
-Cognito의 핵심은 **User Pool(누구인지 + JWT) ↔ Identity Pool(AWS Role 임시 위임)** 의 분리다. 두 풀이 답하는 질문이 다르고, 모바일이 S3에 직접 업로드 같은 시나리오는 둘을 조합해야 한다. JWT는 발급 후 즉시 무효화가 어려우니 짧은 수명 + refresh 패턴이 표준이고, GlobalSignOut으로 refresh token만 차단할 수 있다. 외부 IdP 연합은 User Pool에 OIDC(소셜) 또는 SAML(기업) IdP를 추가하면 되고, B2B 엔터프라이즈 SSO 시나리오의 정답은 거의 항상 "User Pool + SAML IdP"다. Lambda Triggers로 로그인 흐름에 사용자 정의 코드를 끼워 넣을 수 있고, Migrate User Trigger는 기존 시스템에서 점진적 마이그레이션의 표준 도구다. Advanced Security는 ML 기반 위협 탐지 + 적응형 MFA를 제공한다.
+Cognito의 핵심은 **User Pool(누구인지 + JWT) ↔ Identity Pool(AWS Role 임시 위임)** 의 분리다. 두 풀이 답하는 질문이 다르고, 모바일이 S3에 직접 업로드 같은 시나리오는 둘을 조합해야 한다. JWT는 발급 후 즉시 무효화가 어려우니 짧은 수명 + refresh 패턴이 표준이고, GlobalSignOut 으로 Cognito 가 토큰을 거부하게 할 수 있지만 로컬 서명 검증만 하는 백엔드는 만료까지 통과시킨다. 외부 IdP 연합은 User Pool에 OIDC(소셜) 또는 SAML(기업) IdP를 추가하면 되고, B2B 엔터프라이즈 SSO 시나리오의 정답은 거의 항상 "User Pool + SAML IdP"다. Lambda Triggers로 로그인 흐름에 사용자 정의 코드를 끼워 넣을 수 있고, Migrate User Trigger는 기존 시스템에서 점진적 마이그레이션의 표준 도구다. Advanced Security는 ML 기반 위협 탐지 + 적응형 MFA를 제공한다.
 
 다음 글에서는 사용자 인증 이후의 보안 — 외부에서 들어오는 공격을 탐지·차단하는 서비스들(WAF, Shield, GuardDuty, Inspector, Macie, Security Hub)을 본다. Cognito가 "정당한 사용자가 들어오는 길"을 다룬다면 다음 주제는 "악의적인 트래픽이 들어오는 길"을 다루고, 둘을 합쳐야 완성된 보안 도메인이 된다.
 
@@ -285,7 +285,7 @@ D) AdminUserGlobalSignOut으로 refresh token 무효화 + 비밀번호 강제 �
 
 **정답: D**
 
-해설: AdminUserGlobalSignOut은 해당 사용자의 모든 refresh token을 즉시 무효화한다. 단 이미 발급된 ID/Access Token은 만료 전까지 유효하므로, 토큰 수명이 짧을수록(예: 5~15분) 빠르게 차단된다. 추가로 비밀번호 강제 변경으로 재로그인 시 새 비밀번호를 요구하게 한다. 정말 즉시 차단이 필요하면 백엔드에 token blocklist 레이어를 추가로 두는 게 표준이다.
+해설: AdminUserGlobalSignOut은 해당 사용자의 모든 refresh token을 즉시 무효화하고 Cognito 가 해당 토큰을 거부하게 한다. 단 서명과 만료만 로컬에서 검증하는 백엔드는 이미 발급된 ID/Access Token 을 만료 전까지 받아들이므로, 토큰 수명이 짧을수록(예: 5~15분) 빠르게 차단된다. 추가로 비밀번호 강제 변경으로 재로그인 시 새 비밀번호를 요구하게 한다. 정말 즉시 차단이 필요하면 백엔드에 token blocklist 레이어를 추가로 두는 게 표준이다.
 
 ---
 

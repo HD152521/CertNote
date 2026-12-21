@@ -96,7 +96,7 @@ q: OIDC trust policy의 sub 조건으로 가장 좁은 것은?
 - repo:my-org/*:ref:refs/heads/main
 + repo:my-org/my-app:environment:production
 - repo:my-org/my-app:ref:refs/heads/main
-why: environment 조건은 사람 승인을 거친 production 실행만 통과시킵니다.
+why: environment 조건은 production 환경을 지정한 작업만 통과시키며, 환경에 승인자(Required Reviewers)를 걸면 승인도 거칩니다.
 ```
 
 <!-- more -->

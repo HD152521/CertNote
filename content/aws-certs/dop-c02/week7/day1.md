@@ -243,8 +243,8 @@ w7d1-2-dop-c02
 
 ```check
 q: SAM에서 Canary 배포를 켜려면?
-- AutoPublishAlias와 DeploymentPreference
-+ Globals만 쓴다
++ AutoPublishAlias와 DeploymentPreference
+- Globals만 쓴다
 - sam local을 쓴다
 why: 두 설정이 버전, Alias, CodeDeploy 리소스를 만들어 줍니다.
 ```

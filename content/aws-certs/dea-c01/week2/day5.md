@@ -98,7 +98,7 @@ q: 재처리와 여러 컨슈머가 필요한 스트림에는?
 + Kinesis Data Streams
 - Data Firehose
 - Transfer Family
-why: Firehose는 적재 파이프라 재처리와 다중 소비가 안 됩니다.
+why: Firehose는 적재 파이프라인이라 재처리와 다중 소비가 안 됩니다.
 ```
 
 ## 6. 판별 순서: 다섯 번 물으면 하나가 남는다

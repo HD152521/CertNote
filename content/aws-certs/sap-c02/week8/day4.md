@@ -196,7 +196,7 @@ Topic에 publish된 메시지를 각 subscriber가 모두 받지 않고, 필터 
 2020년 추가. SQS FIFO만 subscriber로 둘 수 있고, MessageGroupId 단위로 순서 + 중복 제거를 보장하면서 fan-out.
 
 ```check
-q: SNS는 메시지를 보존하는가?
+q: SNS 표준 토픽은 메시지를 보존하는가?
 - 보존한다
 + 보존하지 않는다. publish 즉시 fan-out 한다
 - 14일 보존한다

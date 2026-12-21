@@ -113,11 +113,11 @@ w1d3-2-scs-c03
 ```
 
 ```check
-q: MFA 없는 요청을 막는 Deny에서 키가 아예 없는 정상 요청까지 막히지 않게 하려면?
+q: MFA 없는 요청을 막는 Deny에서, MFA 키가 아예 없는 요청(장기 액세스 키 호출)까지 걸러 내려면?
 - Bool 연산자
 + BoolIfExists 연산자
 - StringEquals 연산자
-why: BoolIfExists는 키가 있을 때만 false인지 검사하고 없으면 통과시킵니다.
+why: IfExists는 키가 없으면 조건을 참으로 취급해 Deny가 적용됩니다. Bool만 쓰면 키가 없는 요청은 조건이 거짓이라 Deny를 빠져나갑니다.
 ```
 
 <!-- more -->
@@ -137,7 +137,7 @@ why: BoolIfExists는 키가 있을 때만 false인지 검사하고 없으면 통
 }
 ```
 
-> ⚠️ **함정**: `Bool`과 `BoolIfExists`의 차이는 헷갈리기 쉽다. 일부 요청(서비스 간 호출, STS 세션)에는 `aws:MultiFactorAuthPresent` 키 자체가 **없다**. `Bool`로 `"false"`를 검사하면 키가 없는 정상 요청까지 막혀버린다. `BoolIfExists`는 "키가 있으면 false인지 검사, 없으면 통과"라서 의도대로 동작한다. 또 `aws:SourceIp`는 **VPC 엔드포인트 경유 트래픽엔 적용 안 됨** — 그 경우 `aws:VpcSourceIp` 또는 `aws:SourceVpc`를 써야 한다.
+> ⚠️ **함정**: `Bool`과 `BoolIfExists`의 차이는 헷갈리기 쉽다. 일부 요청(서비스 간 호출, STS 세션)에는 `aws:MultiFactorAuthPresent` 키 자체가 **없다**. Deny 문장에서 `Bool`로 `"false"`를 검사하면, 키가 없는 요청은 조건이 거짓이라 Deny 를 빠져나간다(MFA 없이 호출하는 장기 액세스 키가 그대로 통과한다). `BoolIfExists`는 "키가 없으면 조건을 참으로 본다"라서 키가 없는 요청도 Deny 에 걸리고, 키가 있으면 값이 false 인지 검사한다. 서비스 간 호출처럼 막으면 안 되는 요청은 별도 예외(Principal·Condition)로 빼야 한다. 또 `aws:SourceIp`는 **VPC 엔드포인트 경유 트래픽엔 적용 안 됨** — 그 경우 `aws:VpcSourceIp` 또는 `aws:SourceVpc`를 써야 한다.
 
 `aws:SourceArn`과 `aws:SourceAccount`는 **Confused Deputy(혼동된 대리인)** 공격 방지의 핵심이다. 예를 들어 S3가 SNS로 이벤트를 보낼 때, SNS 토픽 정책에 `aws:SourceArn`으로 "오직 이 버킷에서 온 호출만 허용"을 명시하지 않으면, 다른 사람의 버킷이 내 토픽을 트리거하도록 악용될 수 있다. 서비스 주체(`Service` principal)를 신뢰할 때는 거의 항상 `aws:SourceArn`/`aws:SourceAccount` 조건을 함께 건다(Day 4에서 STS 맥락으로 재등장).
 
@@ -451,7 +451,7 @@ C) `"Bool": {"aws:MultiFactorAuthPresent": "false"}`
 D) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "true"}`  
 
 **정답: C**  
-해설: `Bool`은 키가 반드시 존재한다고 가정하고 값을 평가하므로, MFA 컨텍스트 키가 없는 서비스 호출에서도 조건이 의도치 않게 매칭돼 정상 요청을 막을 수 있다. `BoolIfExists`는 키가 있을 때만 값을 평가하고 없으면 통과시켜 이런 부작용을 피한다. 이 차이가 MFA 강제 정책 작성의 단골 함정이다.
+해설: Deny 에서 `Bool`은 키가 없으면 조건이 거짓이라 매칭되지 않아, MFA 컨텍스트 키가 아예 없는 요청(장기 액세스 키 호출)이 Deny 를 빠져나간다. `BoolIfExists`는 키가 없으면 조건을 참으로 보므로 키가 없는 요청도 Deny 에 걸리고, 키가 있으면 값이 false 인지 평가한다. 이 차이가 MFA 강제 정책 작성의 단골 함정이다.
 
 ---
 

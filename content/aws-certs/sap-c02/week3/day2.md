@@ -194,11 +194,11 @@ w3d2-6-sap-c02
 ```
 
 ```check
-q: DX 장애 감지를 BGP 기본값(최대 180초)보다 빠르게 하려면?
+q: DX 장애 감지를 BGP 기본값(hold 90초)보다 빠르게 하려면?
 - keepalive를 늘린다
 + BFD를 켠다
 - MACsec을 켠다
-why: BFD는 100ms 간격 hello로 1초 미만에 링크 다운을 감지합니다.
+why: BFD는 300ms 간격 hello가 3번 끊기면(약 0.9초) 링크 다운으로 판단합니다.
 ```
 
 <!-- more -->
@@ -222,9 +222,9 @@ router bgp 65000
 
 ## BFD: 빠른 장애 감지
 
-BGP 기본 설정에서 keepalive 간격은 60초, hold time은 180초다. 즉 장애 발생 후 BGP 세션이 끊어지기까지 최대 180초(3분)가 걸린다. 페일오버가 3분 후에 시작된다는 의미다.
+BGP 기본 설정에서 keepalive 간격은 30초, hold time은 90초다. 즉 장애 발생 후 BGP 세션이 끊어지기까지 최대 90초가 걸린다. 페일오버가 3분 후에 시작된다는 의미다.
 
-BFD(Bidirectional Forwarding Detection, RFC 5880)는 이를 **1초 미만**으로 단축한다. BFD는 BGP와 독립적으로 100ms 간격으로 hello 패킷을 교환하고, 3번 연속 실패하면 300ms 후 링크 다운을 선언하고 BGP에 통보한다. BGP는 BFD의 통보를 받는 즉시 대안 경로로 전환한다.
+BFD(Bidirectional Forwarding Detection, RFC 5880)는 이를 **1초 미만**으로 단축한다. BFD는 BGP와 독립적으로 300ms 간격으로 hello 패킷을 교환하고, 3번 연속 실패하면 약 0.9초 후 링크 다운을 선언하고 BGP에 통보한다. BGP는 BFD의 통보를 받는 즉시 대안 경로로 전환한다.
 
 BFD는 두 가지 모드로 동작한다. **Asynchronous Mode**: 양쪽이 주기적으로 BFD 패킷을 보내고 수신 실패 시 링크 다운 선언. **Echo Mode**: 한쪽이 BFD 패킷을 보내면 상대방이 데이터 플레인에서 바로 돌려보내는 루프백 방식으로, 단일 방향 지연 측정이 가능하다. AWS DX에서 BFD는 Asynchronous Mode를 사용하며, 최소 BFD 타이머는 300ms다. 온프레미스 라우터에서도 같은 타이머를 설정해야 협상된다.
 
@@ -380,7 +380,7 @@ D) IPsec VPN over DX (TLS 기반)
 
 ---
 
-**문제 5.** DX 연결에서 장애 발생 후 BGP 페일오버까지 시간을 180초에서 1초 미만으로 단축하려면?
+**문제 5.** DX 연결에서 장애 발생 후 BGP 페일오버까지 시간을 90초에서 1초 미만으로 단축하려면?
 
 A) TGW ECMP 활성화
 B) BGP keepalive 타이머를 1초로 조정

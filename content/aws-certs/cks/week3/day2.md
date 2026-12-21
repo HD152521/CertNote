@@ -121,7 +121,7 @@ q: bom generate의 출력 형식은?
 + SPDX
 - -CycloneDX
 - -HTML
-why: CycloneDX는 trivy 등으로 만듭니다.
+why: bom은 SPDX 문서를 만듭니다. CycloneDX는 trivy 등으로도 만들 수 있습니다.
 ```
 
 ## 4. 기존 이미지 살펴보기

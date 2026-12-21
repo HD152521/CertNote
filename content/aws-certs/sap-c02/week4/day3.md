@@ -42,10 +42,10 @@ Snowcone은 드론, 차량, 배낭에 들어갈 수 있는 크기다. 재난 현
 **DataSync 에이전트 내장**: Snowcone에는 DataSync 에이전트가 사전 설치되어 있다. 네트워크 연결이 복원되면 Snowcone이 자동으로 수집한 데이터를 S3로 동기화할 수 있다. 데이터를 AWS로 물리 배송하거나 네트워크로 전송하는 두 가지 방식 모두 가능하다.
 
 ```check
-q: 현재 신규 고객에게 제공되지 않는 장비에 해당하는 것은?
-- 모든 Snow 장비
-+ Snowcone(단종), Snowmobile(단종)
-- Snowball Edge만
+q: Snow 계열 장비의 신규 고객 제공 상태로 알맞은 것은?
+- 모든 장비를 지금도 새로 주문할 수 있다
++ Snowcone·Snowmobile는 단종이고 Snowball Edge도 신규 고객 제공이 중단되는 흐름이다
+- Snowball Edge만 단종이다
 why: 원문은 Snowcone과 Snowmobile의 단종, Snowball Edge의 신규 고객 제공 중단 일정을 안내합니다.
 ```
 

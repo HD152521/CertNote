@@ -129,7 +129,7 @@ Managed Spot Training은 중단 가능한 스팟 인스턴스를 써서 학습 �
 ```check
 q: 낮은 지연이 필요한 실시간 추론에 Spot이 적합한가?
 - 적합하다
-+ 부적합하다. 학습은 재시도가 가능해 Spot에 적합하다
++ 부적합하다. SageMaker의 Spot은 중단을 재시도할 수 있는 학습용이다
 - 체크포인트가 있으면 적합하다
 why: "실시간 추론 비용 절감"이면 Serverless/Auto Scaling/Inferentia로 분기합니다.
 ```

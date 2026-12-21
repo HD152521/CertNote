@@ -237,7 +237,7 @@ w6d1-6-sap-c02
 경계가 모호한 케이스: "Java 앱을 Tomcat → App2Container → EKS로". 코드는 안 바꿨지만 컨테이너화는 했다 → **Refactor에 가까운 Replatform** 또는 Refactor로 분류. 시험에서는 App2Container의 주목적이 "코드 없이 컨테이너화"이므로 Refactor 도구로 분류한다.
 
 ```check
-q: 코드 변경 없이 EC2의 Oracle을 Aurora로 옮기는 것은?
+q: 코드 변경 없이 EC2의 MySQL을 Aurora MySQL로 옮기는 것은?
 + Replatform
 - Refactor
 - Rehost

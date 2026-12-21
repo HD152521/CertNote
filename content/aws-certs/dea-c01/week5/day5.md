@@ -9,7 +9,7 @@
 - 변환 엔진은 **규모와 운영 부담**으로 고른다 — Lambda(작은 파일 즉시 처리·Firehose 변환·글루 코드, 실패는 DLQ로 격리), Glue(서버리스 ETL), EMR Serverless(클러스터 없는 빅데이터), EMR on EC2(규모·제어·생태계).
 - 오케스트레이션은 **Step Functions**(AWS 네이티브 서버리스), **MWAA**(Airflow 자산·멀티 환경), **Glue Workflows**(Glue 전용)로 갈린다.
 - 최적화의 본질은 읽을 데이터를 줄이는 것이다. 열 포맷 → 분할 가능 압축 → 저카디널리티 파티션 → 128MB~1GB 파일 순으로 점검한다.
-- 한도가 선택을 가른다. Lambda는 호출당 30분(시험 문항은 15분 기준일 수 있음)·메모리 10GB, Step Functions Express는 5분이고 작업 완료 대기(`.sync`)를 쓸 수 없다.
+- 한도가 선택을 가른다. Lambda는 호출당 15분·메모리 10GB, Step Functions Express는 5분이고 작업 완료 대기(`.sync`)를 쓸 수 없다.
 - EMR 비용의 정석은 Task 노드 스팟, 데이터는 S3(EMRFS), 작업할 때만 띄우는 Transient 클러스터다.
 
 ## 2. 한눈에 보는 Week 5 지도
@@ -32,7 +32,7 @@ Day 1~2의 핵심은 "작업 규모와 운영 부담의 트레이드오프"다.
 
 | 엔진 | 규모 | 운영 부담 | 결정적 단서 |
 |------|------|-----------|-------------|
-| Lambda | 작음(30분/10GB, 시험 기준 15분) | 매우 낮음 | "이벤트 기반", "작은 파일 즉시 변환" |
+| Lambda | 작음(15분/10GB) | 매우 낮음 | "이벤트 기반", "작은 파일 즉시 변환" |
 | Glue | 중~대 | 낮음(서버리스) | "서버리스 ETL", "빠른 개발", "DPU 과금" |
 | EMR Serverless | 대 | 낮음 | "빅데이터, 클러스터 관리 싫음" |
 | EMR on EC2 | 매우 큼 | 높음 | "Hive/HBase/Presto", "스팟 비용 제어", "세밀 튜닝" |
@@ -184,7 +184,7 @@ why: Standard는 최대 1년, Express는 5분입니다.
 
 | 시나리오 | 먼저 탈락하는 보기 | 선택 |
 |----------|--------------------|------|
-| 5GB CSV 한 파일을 Parquet으로 바꾸는 데 45분쯤 걸린다 | Lambda(30분 상한 초과) | Glue Job |
+| 5GB CSV 한 파일을 Parquet으로 바꾸는 데 45분쯤 걸린다 | Lambda(15분 상한 초과) | Glue Job |
 | 1MB JSON이 초당 수십 개씩 S3에 도착하고, 건마다 검증 후 옮긴다 | Glue(건마다 Job을 띄우는 것은 과하다) | Lambda + 동시성 제한 + DLQ |
 | Glue Job 세 개를 순서대로 돌리고 실패하면 알림을 보낸다. 인프라는 두고 싶지 않다 | MWAA(상시 비용), Express(완료 대기 불가) | Step Functions Standard |
 | 크롤러 → Glue Job → 크롤러만 엮으면 된다 | MWAA | Glue Workflows |
@@ -224,7 +224,7 @@ C) AWS Glue
 D) Amazon Athena  
 
 **정답: A**  
-해설: 다양한 빅데이터 생태계 도구(Hive/HBase), 스팟을 통한 비용 제어, 세밀한 클러스터 튜닝은 모두 EMR on EC2의 강점이다. Lambda는 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음), Glue는 서버리스 추상화로 세밀 제어가 제한적, Athena는 쿼리 서비스로 이 요구와 맞지 않는다.
+해설: 다양한 빅데이터 생태계 도구(Hive/HBase), 스팟을 통한 비용 제어, 세밀한 클러스터 튜닝은 모두 EMR on EC2의 강점이다. Lambda는 실행 시간 한계(최대 15분), Glue는 서버리스 추상화로 세밀 제어가 제한적, Athena는 쿼리 서비스로 이 요구와 맞지 않는다.
 
 ---
 
@@ -236,7 +236,7 @@ C) Amazon Kinesis
 D) AWS Step Functions  
 
 **정답: D**  
-해설: 전부 AWS 서비스로 구성되고 분기(Choice)·재시도(Retry/Catch)를 선언적으로 처리하며 서버리스 저운영을 원하므로 Step Functions가 최적이다. MWAA는 Airflow 자산·멀티 환경이 단서일 때 선택하고, 단일 Lambda는 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음)와 가시성 부족, Kinesis는 스트리밍 수집 도구다.
+해설: 전부 AWS 서비스로 구성되고 분기(Choice)·재시도(Retry/Catch)를 선언적으로 처리하며 서버리스 저운영을 원하므로 Step Functions가 최적이다. MWAA는 Airflow 자산·멀티 환경이 단서일 때 선택하고, 단일 Lambda는 실행 시간 한계(최대 15분)와 가시성 부족, Kinesis는 스트리밍 수집 도구다.
 
 ---
 

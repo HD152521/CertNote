@@ -4407,10 +4407,9 @@ export const PICKS: Record<string, PickData> = {
       {
         "label": "비용 기둥을 점검한다",
         "on": [
-          0,
-          4
+          0
         ],
-        "note": "Cost Optimization 카테고리가 맡고, 서비스 한도도 비용과 이어집니다."
+        "note": "Cost Optimization 카테고리가 맡습니다."
       },
       {
         "label": "성능 효율 기둥을 점검한다",
@@ -4645,7 +4644,7 @@ export const PICKS: Record<string, PickData> = {
         "on": [
           2
         ],
-        "note": "my-app의 production 환경 승인 뒤에만 가능합니다. Required Reviewers와 이중 방어가 됩니다."
+        "note": "my-app의 production 환경을 지정한 작업만 가능합니다. 환경에 Required Reviewers를 걸면 승인 뒤에만 통과해 이중 방어가 됩니다."
       }
     ]
   },
@@ -4759,7 +4758,7 @@ export const PICKS: Record<string, PickData> = {
         "on": [
           1
         ],
-        "note": "로그에 안 보이고 서비스 역할에 ssm:GetParameter가 필요합니다."
+        "note": "로그에 안 보이고 서비스 역할에 ssm:GetParameters가 필요합니다."
       },
       {
         "label": "Secrets Manager에서 읽는다",
@@ -5117,7 +5116,7 @@ export const PICKS: Record<string, PickData> = {
           3,
           1
         ],
-        "note": "CI는 Git만 고치고, 클러스터 안의 에이전트가 Git을 당겨 와 같게 맞춥니다. CI에는 클러스터 열쇠가 없고 Git 읽기 권한만 필요합니다."
+        "note": "CI는 Git만 고치고, 클러스터 안의 에이전트가 Git을 당겨 와 같게 맞춥니다. CI에는 클러스터 열쇠가 없고 Git 접근 권한만 필요합니다."
       }
     ]
   },

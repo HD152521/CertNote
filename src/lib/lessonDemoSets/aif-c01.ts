@@ -470,7 +470,7 @@ export const PICKS: Record<string, PickData> = {
     ],
     options: [
       { label: "한도 안", on: [0, 1], note: "입력과 출력을 합친 토큰이 한도 안이면 문제없습니다." },
-      { label: "한도 초과", on: [0, 1, 2], note: "오래된 내용이 잘려 모델이 \"까먹습니다\"." },
+      { label: "한도 초과", on: [0, 1, 2], note: "넘친 오래된 내용이 잘려 나가(또는 요청이 거절돼) 모델이 \"까먹은\" 것처럼 보입니다." },
     ],
   },
   "prompt-parts-aif-c01": {

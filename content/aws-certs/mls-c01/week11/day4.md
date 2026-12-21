@@ -153,7 +153,7 @@ q: 초당 수천 건의 InvokeEndpoint 호출량과 지연은 어디서 보는�
 - CloudTrail
 + CloudWatch 지표
 - IAM
-why: CloudTrail은 관리(control plane) API 감사용입니다. 고빈도 데이터 플레인 호출은 지표로 봅니다.
+why: CloudTrail은 "누가 API를 호출했나"를 남기는 감사 기록입니다. 호출량·지연 같은 집계는 CloudWatch 지표(Invocations, ModelLatency)로 봅니다.
 ```
 
 <!-- more -->

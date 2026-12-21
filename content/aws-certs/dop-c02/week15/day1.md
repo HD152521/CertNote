@@ -170,8 +170,8 @@ w15d1-2-dop-c02
 
 ```check
 q: 지정한 배포 금지 기간(freeze)에 배포를 막는 게이트는?
-- Change Calendar
-+ Inspector
++ Change Calendar
+- Inspector
 - Signer
 why: Change Calendar가 금지 기간을 차단합니다.
 ```

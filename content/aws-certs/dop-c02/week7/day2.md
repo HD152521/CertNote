@@ -172,8 +172,8 @@ w7d2-2-dop-c02
 
 ```check
 q: CloudFormation 리소스와 1대1로 대응하는 CDK 단계는?
-- L1
-+ L2
++ L1
+- L2
 - L3
 why: L1(Cfn 접두어)이 CFN과 1:1입니다.
 ```

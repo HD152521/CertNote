@@ -138,7 +138,7 @@ q: /usr 의 usr 가 뜻하는 것은?
 + Unix System Resources
 - Universal Storage Root
 - Utility Shell Runtime
-why: usr 는 user 가 아니라 Unix System Resources 입니다. 사용자 홈은 /home 입니다.
+why: usr 는 흔히 Unix System Resources 의 약어로 설명하며(기원은 user 에서 왔다는 설도 있습니다), 사용자 홈 디렉터리는 /home 입니다.
 ```
 
 ## 기본 파일 명령과 경로

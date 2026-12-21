@@ -519,7 +519,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w4d2-1-scs-c03": {
     boxes: [{"name": "체적 공격 L3", "sub": "대역폭 고갈"}, {"name": "상태 고갈 L4", "sub": "연결 테이블 고갈"}, {"name": "애플리케이션 L7", "sub": "애플리케이션 자원 고갈"}],
-    options: [{"label": "UDP reflection, DNS amplification", "on": [0], "note": "엣지 분산으로 대역폭을 흡수합니다"}, {"label": "SYN flood", "on": [1], "note": "SYN cookie 같은 연결 상태 완화로 막습니다"}, {"label": "HTTP flood, Slowloris", "on": [2], "note": "WAF의 속도 기반 규칙과 CAPTCHA로 막습니다"}],
+    options: [{"label": "UDP reflection, DNS amplification", "on": [0], "note": "엣지 분산으로 대역폭을 흡수합니다"}, {"label": "SYN flood", "on": [1], "note": "SYN cookie 같은 연결 상태 완화로 막습니다"}, {"label": "HTTP flood, Slowloris", "on": [2], "note": "WAF의 속도 기반 규칙과 CAPTCHA로 막습니다. Slowloris 같은 느린 연결은 엣지(CloudFront)나 로드 밸런서의 연결 종단 쪽 완화에도 기댑니다"}],
   },
   "w4d2-2-scs-c03": {
     boxes: [{"name": "Shield Standard", "sub": "자동·무료, L3/L4"}, {"name": "Shield Advanced", "sub": "구독, 등록한 리소스"}, {"name": "SRT", "sub": "전문가 지원"}],
@@ -570,7 +570,7 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "키 정책에 계정 root 위임 문장이 있다", "on": [0, 1], "note": "IAM 정책이 키 접근을 평가할 수 있습니다"}, {"label": "위임 문장이 없다", "on": [0], "note": "IAM 정책이 아무리 넓어도 키 정책이 허용한 주체만 씁니다"}, {"label": "서비스가 일시적으로 키를 쓰게 한다", "on": [2], "note": "CreateGrant로 만들고 RetireGrant로 거둡니다"}],
   },
   "w5d1-4-scs-c03": {
-    boxes: [{"name": "SYMMETRIC_DEFAULT", "sub": "AES-256, 암복호화"}, {"name": "RSA", "sub": "암복호화 또는 서명"}, {"name": "ECC", "sub": "서명 전용"}, {"name": "HMAC", "sub": "MAC 생성·검증"}],
+    boxes: [{"name": "SYMMETRIC_DEFAULT", "sub": "AES-256, 암복호화"}, {"name": "RSA", "sub": "암복호화 또는 서명"}, {"name": "ECC", "sub": "서명(·키 합의) 용도"}, {"name": "HMAC", "sub": "MAC 생성·검증"}],
     options: [{"label": "기본 암호화와 봉투 암호화", "on": [0], "note": "대칭 키가 기본값입니다"}, {"label": "KMS 밖의 당사자가 퍼블릭 키로 암호화한다", "on": [1], "note": "GetPublicKey로 공개 키를 내려받아 암호화합니다"}, {"label": "코드 서명", "on": [2], "note": "개인 키는 KMS 밖으로 나가지 않고 Sign/Verify만 호출합니다"}, {"label": "메시지 무결성 검증", "on": [3], "note": "대칭 MAC입니다. 암복호화가 아닙니다"}],
   },
   "w5d1-5-scs-c03": {
@@ -654,7 +654,7 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "외부 계정의 주체가 우리 버킷을 읽는다", "on": [0], "note": "버킷 정책에서 조직 밖 주체를 막습니다"}, {"label": "우리 주체가 외부 버킷에 복사한다", "on": [1], "note": "SCP나 엔드포인트 정책에서 조직 소속 리소스에만 허용합니다"}, {"label": "탈취한 자격 증명으로 인터넷에서 접근한다", "on": [2], "note": "버킷 정책에서 특정 VPC 엔드포인트 경유만 허용합니다"}],
   },
   "w6d4-1-scs-c03": {
-    boxes: [{"name": "퍼블릭 인증서", "sub": "무료, 자동 갱신, 키 export 불가"}, {"name": "프라이빗 인증서", "sub": "Private CA, export 가능"}, {"name": "가져온 인증서", "sub": "자동 갱신 불가"}],
+    boxes: [{"name": "퍼블릭 인증서", "sub": "무료, 자동 갱신, 기본은 키 export 불가"}, {"name": "프라이빗 인증서", "sub": "Private CA, export 가능"}, {"name": "가져온 인증서", "sub": "자동 갱신 불가"}],
     options: [{"label": "ALB·CloudFront에 쓸 공개 인증서", "on": [0], "note": "DNS 검증이면 무인으로 갱신됩니다"}, {"label": "IoT 기기마다 클라이언트 인증서", "on": [1], "note": "내부 신뢰 체인을 Private CA로 만듭니다"}, {"label": "외부 CA에서 받아 업로드했다", "on": [2], "note": "ACM이 갱신해 주지 않으니 만료를 직접 모니터링합니다"}],
   },
   "w6d4-2-scs-c03": {
@@ -867,7 +867,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w10d3-3-scs-c03": {
     boxes: [{"name": "예방", "sub": "일상 사용 금지, 키 없음, MFA"}, {"name": "탐지", "sub": "루트 사용 알람"}, {"name": "대응", "sub": "복구 절차·연락 정보 확인"}],
-    options: [{"label": "루트 침해를 막는다", "on": [0], "note": "루트는 IAM 정책이나 SCP로 제한되지 않습니다"}, {"label": "루트 사용을 즉시 안다", "on": [1], "note": "어떤 사용도 비정상으로 알립니다"}, {"label": "이미 침해됐다", "on": [2], "note": "계정 복구와 모든 변경 점검을 합니다"}],
+    options: [{"label": "루트 침해를 막는다", "on": [0], "note": "루트는 IAM 정책으로 제한할 수 없습니다(멤버 계정 루트는 SCP로 제한 가능). 그래서 일상 사용 금지·키 삭제·MFA로 막습니다"}, {"label": "루트 사용을 즉시 안다", "on": [1], "note": "어떤 사용도 비정상으로 알립니다"}, {"label": "이미 침해됐다", "on": [2], "note": "계정 복구와 모든 변경 점검을 합니다"}],
   },
   "w10d3-5-scs-c03": {
     boxes: [{"name": "활동 추적", "sub": "CloudTrail·Athena"}, {"name": "백도어 헌팅", "sub": "새 사용자·키·역할·신뢰 정책"}],

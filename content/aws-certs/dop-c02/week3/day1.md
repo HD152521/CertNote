@@ -109,7 +109,7 @@ post_build:
 | 방식 | 저장소 | 노출 범위 | IAM 권한 |
 |------|--------|-----------|----------|
 | `env.variables` | buildspec 평문 | 로그에 노출 가능 | 없음 |
-| `env.parameter-store` | SSM Parameter Store | 로그에 노출 안 됨 | `ssm:GetParameter` |
+| `env.parameter-store` | SSM Parameter Store | 로그에 노출 안 됨 | `ssm:GetParameters` |
 | `env.secrets-manager` | Secrets Manager | 로그에 절대 노출 안 됨 | `secretsmanager:GetSecretValue` + `kms:Decrypt` |
 
 ```yaml

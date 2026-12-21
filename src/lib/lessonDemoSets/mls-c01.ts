@@ -1262,7 +1262,7 @@ export const FLOWS: Record<string, FlowData> = {
       },
       {
         "name": "VPC 엔드포인트",
-        "sub": "S3 인터페이스"
+        "sub": "S3 게이트웨이 또는 인터페이스"
       },
       {
         "name": "S3",
@@ -2617,7 +2617,7 @@ export const PICKS: Record<string, PickData> = {
       },
       {
         "name": "Linear Learner",
-        "sub": "스케일링 필요"
+        "sub": "스케일 영향(자동 정규화 옵션)"
       },
       {
         "name": "K-Means",
@@ -2630,21 +2630,21 @@ export const PICKS: Record<string, PickData> = {
     ],
     "options": [
       {
-        "label": "피처 스케일이 결과를 왜곡하는가: 트리 기반",
+        "label": "단위가 제각각인 피처를 트리 기반 모델에 그대로 넣는다",
         "on": [
           0
         ],
         "note": "임계값으로 분할해 스케일에 불변입니다"
       },
       {
-        "label": "피처 스케일이 결과를 왜곡하는가: 선형 모델",
+        "label": "선형 모델에 L1·L2 정규화를 걸어 계수를 학습한다",
         "on": [
           1
         ],
         "note": "계수와 정규화가 스케일의 영향을 받습니다"
       },
       {
-        "label": "피처 스케일이 결과를 왜곡하는가: 거리 기반",
+        "label": "거리로 이웃을 찾거나 군집을 나눈다",
         "on": [
           2,
           3
@@ -3619,7 +3619,7 @@ export const PICKS: Record<string, PickData> = {
       },
       {
         "name": "Elastic Inference",
-        "sub": "CPU에 필요한 만큼 GPU"
+        "sub": "CPU에 필요한 만큼 GPU(신규 고객 제공 중단)"
       },
       {
         "name": "Inferentia",

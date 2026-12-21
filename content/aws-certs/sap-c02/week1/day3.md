@@ -28,10 +28,10 @@ AWS VPC에서 각 서브넷은 5개의 IP를 예약한다. 예를 들어 `10.0.1
 
 ```check
 q: 본사와 해외 지사 VPC가 같은 10.0.0.0/16을 쓴다. Transit Gateway로 합치려 하면?
-+ CIDR이 겹쳐 연결 자체가 거부된다
++ CIDR이 겹쳐 겹친 대역으로 정상 라우팅이 되지 않는다
 - 더 긴 prefix가 이겨서 정상 동작한다
 - 자동으로 NAT 변환된다
-why: CIDR이 겹치면 Peering·TGW 연결이 거부됩니다. 처음부터 IPAM으로 전사 CIDR 풀을 관리합니다.
+why: CIDR이 겹치면 Peering은 만들 수 없고, TGW도 겹치는 경로가 전파·라우팅되지 않아 통신이 안 됩니다. 처음부터 IPAM으로 전사 CIDR 풀을 관리합니다.
 ```
 
 <!-- more -->

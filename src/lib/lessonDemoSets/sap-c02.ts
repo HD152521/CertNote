@@ -68,11 +68,11 @@ export const FLOWS: Record<string, FlowData> = {
   },
   "w3d2-6-sap-c02": {
     nodes: [{"name": "온프레미스", "sub": "BGP 라우터"}, {"name": "Direct Connect", "sub": "우선 경로"}, {"name": "Site-to-Site VPN", "sub": "백업 경로"}, {"name": "BFD", "sub": "빠른 장애 감지"}],
-    steps: [{"active": [0, 1], "text": "평상시 DX 경로로 트래픽이 흐릅니다(동일 접두사면 DX가 VPN보다 우선)"}, {"active": [1, 3], "text": "DX 장애가 나면 BFD가 1초 미만에 감지합니다(BGP만으론 최대 180초)"}, {"active": [0, 2], "text": "경로가 VPN으로 전환됩니다"}, {"active": [0, 1], "text": "DX가 복구되면 다시 DX로 돌아옵니다"}],
+    steps: [{"active": [0, 1], "text": "평상시 DX 경로로 트래픽이 흐릅니다(동일 접두사면 DX가 VPN보다 우선)"}, {"active": [1, 3], "text": "DX 장애가 나면 BFD가 1초 미만에 감지합니다(BGP만으론 hold 타이머 기본 약 90초)"}, {"active": [0, 2], "text": "경로가 VPN으로 전환됩니다"}, {"active": [0, 1], "text": "DX가 복구되면 다시 DX로 돌아옵니다"}],
   },
   "w3d3-4-sap-c02": {
     nodes: [{"name": "온프레미스 CGW", "sub": "같은 BGP ASN"}, {"name": "VPN 연결 1", "sub": "2터널"}, {"name": "VPN 연결 2", "sub": "2터널"}, {"name": "Transit Gateway", "sub": "ECMP 활성화"}],
-    steps: [{"active": [0, 1], "text": "첫 VPN 연결로 최대 2.5Gbps(2터널 × 1.25Gbps)입니다"}, {"active": [0, 2], "text": "같은 ASN으로 VPN 연결을 더 만듭니다"}, {"active": [1, 2, 3], "text": "TGW가 ECMP로 여러 터널에 트래픽을 분산합니다"}, {"active": [3], "text": "연결을 늘릴수록 대역폭이 선형으로 늘어납니다"}],
+    steps: [{"active": [0, 1], "text": "VPN 터널 하나는 최대 1.25Gbps이고, 연결 하나에 터널이 2개입니다(ECMP 없이는 터널을 합쳐 쓰지 못합니다)"}, {"active": [0, 2], "text": "같은 ASN으로 VPN 연결을 더 만듭니다"}, {"active": [1, 2, 3], "text": "TGW가 ECMP로 여러 터널에 트래픽을 분산합니다"}, {"active": [3], "text": "연결을 늘릴수록 대역폭이 선형으로 늘어납니다"}],
   },
   "w3d3-13-sap-c02": {
     nodes: [{"name": "사용자·기기", "sub": "외주 인력, 직원"}, {"name": "Verified Access", "sub": "요청마다 평가"}, {"name": "신뢰 제공자", "sub": "IdP·기기 상태"}, {"name": "내부 웹 애플리케이션", "sub": "필요한 앱만"}],
@@ -107,7 +107,7 @@ export const FLOWS: Record<string, FlowData> = {
     steps: [{"active": [0], "text": "제어 평면은 AWS가 관리하는 ECS입니다"}, {"active": [1, 2], "text": "온프레미스 서버에 SSM Agent와 ECS Agent를 설치합니다"}, {"active": [0, 2], "text": "run-task --launch-type EXTERNAL로 태스크를 온프레미스에 실행합니다"}, {"active": [1, 3], "text": "에이전트가 AWS와 계속 통신해야 합니다(연결 필수)"}],
   },
   "w5d3-1-sap-c02": {
-    nodes: [{"name": "사용자", "sub": ""}, {"name": "PoP", "sub": "400+ 엣지"}, {"name": "Regional Edge", "sub": "12곳 대형 캐시"}, {"name": "Origin Shield", "sub": "선택 계층"}, {"name": "Origin", "sub": "S3/ALB"}],
+    nodes: [{"name": "사용자", "sub": ""}, {"name": "PoP", "sub": "수백 곳 엣지"}, {"name": "Regional Edge", "sub": "대형 캐시"}, {"name": "Origin Shield", "sub": "선택 계층"}, {"name": "Origin", "sub": "S3/ALB"}],
     steps: [{"active": [0, 1], "text": "사용자가 가까운 PoP에 요청합니다. 캐시 적중이면 여기서 끝납니다"}, {"active": [1, 2], "text": "PoP에서 miss가 나면 Regional Edge Cache를 거칩니다"}, {"active": [2, 3], "text": "Origin Shield가 요청을 한 번 더 모읍니다"}, {"active": [3, 4], "text": "Origin에는 합쳐진 소수의 요청만 도달합니다"}],
   },
   "w5d3-3-sap-c02": {
@@ -127,8 +127,8 @@ export const FLOWS: Record<string, FlowData> = {
     steps: [{"active": [0], "text": "준비도를 평가하고 비즈니스 케이스를 만듭니다. 파트너 펀딩이 붙습니다"}, {"active": [1], "text": "Landing Zone을 갖추고 PoC를 합니다. 마이그레이션 크레딧이 붙습니다"}, {"active": [2], "text": "실제로 이전하고 최적화합니다. 사용량 환급을 받습니다"}],
   },
   "w6d2-2-sap-c02": {
-    nodes: [{"name": "원본 서버", "sub": "커널 드라이버"}, {"name": "Replication Agent", "sub": "443 아웃바운드"}, {"name": "Staging Area", "sub": "t3.small + EBS"}, {"name": "복제 데이터", "sub": "EBS 스냅샷"}],
-    steps: [{"active": [0], "text": "커널 드라이버가 디스크 쓰기를 블록 단위로 가로챕니다"}, {"active": [0, 1], "text": "Agent가 변경 블록을 HTTPS 443으로 보냅니다"}, {"active": [1, 2], "text": "Staging Area의 EBS에 연속으로 기록됩니다"}, {"active": [2, 3], "text": "Cutover 때 스냅샷으로 EC2를 만듭니다"}],
+    nodes: [{"name": "원본 서버", "sub": "커널 드라이버"}, {"name": "Replication Agent", "sub": "443·1500 아웃바운드"}, {"name": "Staging Area", "sub": "t3.small + EBS"}, {"name": "복제 데이터", "sub": "EBS 스냅샷"}],
+    steps: [{"active": [0], "text": "커널 드라이버가 디스크 쓰기를 블록 단위로 가로챕니다"}, {"active": [0, 1], "text": "Agent가 443(제어)과 TCP 1500(데이터 복제)으로 변경 블록을 보냅니다"}, {"active": [1, 2], "text": "Staging Area의 EBS에 연속으로 기록됩니다"}, {"active": [2, 3], "text": "Cutover 때 스냅샷으로 EC2를 만듭니다"}],
   },
   "w6d2-3-sap-c02": {
     nodes: [{"name": "Initial Sync", "sub": "전체 복사"}, {"name": "Continuous Replication", "sub": "변경분 복제"}, {"name": "Test Cutover", "sub": "원본 유지"}, {"name": "Cutover", "sub": "실제 전환"}],
@@ -167,8 +167,8 @@ export const FLOWS: Record<string, FlowData> = {
     steps: [{"active": [0, 1], "text": "Pod이 ServiceAccount 토큰을 받습니다"}, {"active": [1, 2], "text": "OIDC Provider가 토큰을 서명으로 증명합니다"}, {"active": [2, 3], "text": "STS가 토큰을 검증하고 임시 자격 증명을 발급합니다"}, {"active": [0, 4], "text": "Pod이 해당 Role 권한만으로 서비스를 호출합니다"}],
   },
   "w7d2-6-sap-c02": {
-    nodes: [{"name": "컨트롤 플레인", "sub": "한 마이너씩"}, {"name": "Addon", "sub": "호환 버전"}, {"name": "노드 그룹", "sub": "±1 허용"}, {"name": "검증", "sub": ""}],
-    steps: [{"active": [0], "text": "컨트롤 플레인을 한 마이너 버전만 올립니다 (1.27 → 1.28)"}, {"active": [1], "text": "Addon을 호환 버전으로 갱신합니다"}, {"active": [2], "text": "노드 그룹을 따라 올립니다. 컨트롤 플레인과 ±1 안에 둡니다"}, {"active": [3], "text": "검증 후 다음 마이너로 반복합니다"}],
+    nodes: [{"name": "컨트롤 플레인", "sub": "한 마이너씩"}, {"name": "Addon", "sub": "호환 버전"}, {"name": "노드 그룹", "sub": "CP보다 새 버전 불가"}, {"name": "검증", "sub": ""}],
+    steps: [{"active": [0], "text": "컨트롤 플레인을 한 마이너 버전만 올립니다 (1.27 → 1.28)"}, {"active": [1], "text": "Addon을 호환 버전으로 갱신합니다"}, {"active": [2], "text": "노드 그룹을 따라 올립니다. 노드는 컨트롤 플레인보다 새 버전일 수 없고, 허용된 버전 차이 안에 둡니다"}, {"active": [3], "text": "검증 후 다음 마이너로 반복합니다"}],
   },
   "w7d3-3-sap-c02": {
     nodes: [{"name": "Fargate Spot Task", "sub": ""}, {"name": "용량 회수", "sub": "AWS"}, {"name": "SIGTERM", "sub": "2분 전"}, {"name": "종료", "sub": ""}],
@@ -534,8 +534,8 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "회사 차원 절대 금지", "on": [0], "note": "가장 운영 부담이 낮습니다"}, {"label": "외부 노출 구조적 차단", "on": [1], "note": "리소스 쪽에서 막습니다"}, {"label": "팀 리드가 Role을 만들되 관리자 권한 금지", "on": [2], "note": "권한 위임의 안전장치입니다"}, {"label": "실제 업무 권한 부여", "on": [3], "note": "권한을 주는 것은 Identity·Resource 정책뿐입니다"}],
   },
   "w2d3-2-sap-c02": {
-    boxes: [{"name": "Management 계정", "sub": "Org·Control Tower 본부"}, {"name": "Log Archive", "sub": "Org Trail·Config 적재"}, {"name": "Audit", "sub": "Security Hub·GuardDuty·SNS"}, {"name": "Account Factory", "sub": "신규 계정 생성"}],
-    options: [{"label": "조직의 모든 로그를 모으기", "on": [1], "note": "Log Archive 계정이 받습니다. 손으로 정책을 바꾸면 drift가 생깁니다"}, {"label": "보안 도구의 중앙 허브", "on": [2], "note": "Audit 계정이 Security Hub·GuardDuty 관리자 역할을 합니다"}, {"label": "새 워크로드 계정 만들기", "on": [3, 0], "note": "Account Factory가 가드레일을 붙여 계정을 만듭니다"}],
+    boxes: [{"name": "Management 계정", "sub": "Org·Control Tower 본부"}, {"name": "Log Archive", "sub": "Org Trail·Config 적재"}, {"name": "Audit", "sub": "감사 접근·SNS 알림"}, {"name": "Account Factory", "sub": "신규 계정 생성"}],
+    options: [{"label": "조직의 모든 로그를 모으기", "on": [1], "note": "Log Archive 계정이 받습니다. 손으로 정책을 바꾸면 drift가 생깁니다"}, {"label": "보안 도구의 중앙 허브", "on": [2], "note": "Audit 계정이 감사용 접근과 알림(SNS)을 맡고, 보안 서비스의 위임 관리자로 지정해 쓰기도 합니다"}, {"label": "새 워크로드 계정 만들기", "on": [3, 0], "note": "Account Factory가 가드레일을 붙여 계정을 만듭니다"}],
   },
   "w2d3-3-sap-c02": {
     boxes: [{"name": "Proactive", "sub": "CloudFormation Hook, 배포 전"}, {"name": "Preventive", "sub": "SCP, API 호출 시"}, {"name": "Detective", "sub": "Config Rule, 사후"}],
@@ -547,7 +547,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w2d4-5-sap-c02": {
     boxes: [{"name": "SCIM", "sub": "생애주기 자동 동기화"}, {"name": "JIT", "sub": "로그인 시 동기화"}, {"name": "AD Connector", "sub": "AD 프록시"}, {"name": "AWS Managed AD", "sub": "AWS에 새 AD"}],
-    options: [{"label": "퇴사자를 가장 빨리 회수", "on": [0], "note": "IdP에서 비활성화하면 몇 분 안에 반영됩니다"}, {"label": "로그인 시점에만 반영", "on": [1], "note": "다음 로그인까지 지연됩니다"}, {"label": "온프레 AD를 원본으로 유지", "on": [2], "note": "AD를 옮기지 않고 연결만 합니다"}, {"label": "AD를 AWS로 이전", "on": [3], "note": "마이그레이션이 필요할 때입니다"}],
+    options: [{"label": "퇴사자를 가장 빨리 회수", "on": [0], "note": "IdP에서 비활성화하면 SCIM 동기화로 곧 반영됩니다"}, {"label": "로그인 시점에만 반영", "on": [1], "note": "다음 로그인까지 지연됩니다"}, {"label": "온프레 AD를 원본으로 유지", "on": [2], "note": "AD를 옮기지 않고 연결만 합니다"}, {"label": "AD를 AWS로 이전", "on": [3], "note": "마이그레이션이 필요할 때입니다"}],
   },
   "w2d4-8-sap-c02": {
     boxes: [{"name": "IAM Identity Center", "sub": "직원·관리자 SSO"}, {"name": "Cognito", "sub": "고객 인증"}],
@@ -615,7 +615,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w4d1-4-sap-c02": {
     boxes: [{"name": "Outposts", "sub": "고객 건물 안"}, {"name": "Local Zones", "sub": "AWS의 도시 시설"}, {"name": "Wavelength", "sub": "통신사 5G"}],
-    options: [{"label": "법적으로 데이터가 건물 밖으로 못 나감", "on": [0], "note": "완전한 데이터 주권 충족입니다"}, {"label": "게임·미디어를 대도시 사용자에게", "on": [1], "note": "일반 EC2 요금 + 추가로 쓰고 도시 내 지연이 1ms 미만입니다"}, {"label": "5G 모바일 기기 초저지연", "on": [2], "note": "통신사 5G MEC에서 10ms 이내입니다"}],
+    options: [{"label": "법적으로 데이터가 건물 밖으로 못 나감", "on": [0], "note": "완전한 데이터 주권 충족입니다"}, {"label": "게임·미디어를 대도시 사용자에게", "on": [1], "note": "일반 EC2 요금 + 추가로 쓰고 도시 내 지연이 한 자릿수 ms입니다"}, {"label": "5G 모바일 기기 초저지연", "on": [2], "note": "통신사 5G MEC에서 10ms 이내입니다"}],
   },
   "w4d1-6-sap-c02": {
     boxes: [{"name": "Outposts", "sub": "규제·주권"}, {"name": "Local Zones", "sub": "도시 사용자"}, {"name": "Wavelength", "sub": "5G 장치"}],
@@ -650,7 +650,7 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "운영 부담 최소, 데이터 주권 제약 없음", "on": [0], "note": "노드 관리 없이 CPU·메모리만 지정합니다"}, {"label": "규제로 온프레미스 필요, ECS 사용", "on": [1], "note": "데이터 주권을 충족할 수 있습니다"}, {"label": "규제 + 에어갭", "on": [2], "note": "인터넷 없는 환경에서도 가능합니다"}],
   },
   "w4d5-1-sap-c02": {
-    boxes: [{"name": "Outposts", "sub": "고객 시설, 서브밀리초"}, {"name": "Local Zones", "sub": "도시, 1-5ms"}, {"name": "Wavelength", "sub": "5G MEC, 1-10ms"}, {"name": "퍼블릭 리전", "sub": "100ms+"}],
+    boxes: [{"name": "Outposts", "sub": "고객 시설, LAN 수준 지연"}, {"name": "Local Zones", "sub": "도시, 1-5ms"}, {"name": "Wavelength", "sub": "5G MEC, 1-10ms"}, {"name": "퍼블릭 리전", "sub": "거리에 따라 큼"}],
     options: [{"label": "데이터 반출 금지", "on": [0], "note": "완전한 데이터 주권을 충족합니다"}, {"label": "대도시 사용자의 게임·렌더링", "on": [1], "note": "AWS가 운영하는 도시 시설입니다"}, {"label": "5G 디바이스 초저지연", "on": [2], "note": "통신사 MEC에 배치됩니다"}, {"label": "일반 워크로드", "on": [3], "note": "지연이 커도 되면 리전으로 충분합니다"}],
   },
   "w4d5-3-sap-c02": {
@@ -723,7 +723,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w6d1-1-sap-c02": {
     boxes: [{"name": "Retire", "sub": "폐기"}, {"name": "Retain", "sub": "온프레 유지"}, {"name": "Relocate", "sub": "VMware 그대로"}, {"name": "Rehost", "sub": "Lift-and-Shift"}, {"name": "Repurchase", "sub": "SaaS 교체"}, {"name": "Replatform", "sub": "일부 매니지드"}, {"name": "Refactor", "sub": "클라우드 네이티브"}],
-    options: [{"label": "사용되지 않는 시스템을 정리", "on": [0], "note": "ADS로 사용 현황을 확인하고 폐기합니다"}, {"label": "규제로 지금은 이전 불가", "on": [1], "note": "온프레에 그대로 둡니다"}, {"label": "vSphere 환경을 그대로 이전", "on": [2], "note": "VMware Cloud on AWS를 씁니다"}, {"label": "서버를 빠르게 EC2로", "on": [3], "note": "AWS MGN을 씁니다"}, {"label": "자체 CRM을 Salesforce로", "on": [4], "note": "플랫폼을 SaaS로 교체합니다"}, {"label": "EC2 Oracle을 Aurora로", "on": [5], "note": "DMS와 SCT를 씁니다"}, {"label": "모놀리식을 Lambda+DynamoDB로", "on": [6], "note": "ROI도 리스크도 가장 큽니다"}],
+    options: [{"label": "사용되지 않는 시스템을 정리", "on": [0], "note": "ADS로 사용 현황을 확인하고 폐기합니다"}, {"label": "규제로 지금은 이전 불가", "on": [1], "note": "온프레에 그대로 둡니다"}, {"label": "vSphere 환경을 그대로 이전", "on": [2], "note": "VMware Cloud on AWS를 씁니다"}, {"label": "서버를 빠르게 EC2로", "on": [3], "note": "AWS MGN을 씁니다"}, {"label": "자체 CRM을 Salesforce로", "on": [4], "note": "플랫폼을 SaaS로 교체합니다"}, {"label": "EC2 MySQL을 Aurora MySQL로", "on": [5], "note": "엔진은 그대로 두고 관리형으로만 바꿉니다"}, {"label": "모놀리식을 Lambda+DynamoDB로", "on": [6], "note": "ROI도 리스크도 가장 큽니다"}],
   },
   "w6d1-5-sap-c02": {
     boxes: [{"name": "ADS", "sub": "인벤토리·의존성"}, {"name": "Migration Evaluator", "sub": "TCO"}, {"name": "MGN", "sub": "서버 Rehost"}, {"name": "DMS+SCT", "sub": "DB 이전"}, {"name": "App2Container", "sub": "컨테이너화"}, {"name": "MAP", "sub": "프로그램"}, {"name": "Migration Hub", "sub": "통합 추적"}],
@@ -1050,7 +1050,7 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "대칭 CMK, 관리 부담 최소", "on": [0], "note": "키 ID가 유지되고 옛 머터리얼도 복호화에 남습니다"}, {"label": "비대칭·외부 키", "on": [1], "note": "새 키를 만들고 별칭을 바꿉니다"}, {"label": "Imported Key Material", "on": [2], "note": "직접 교체해야 합니다"}],
   },
   "w11d1-6-sap-c02": {
-    boxes: [{"name": "KMS", "sub": "멀티 테넌트, Level 2/3"}, {"name": "CloudHSM", "sub": "단일 테넌트, Level 3"}],
+    boxes: [{"name": "KMS", "sub": "멀티 테넌트, 관리형 HSM"}, {"name": "CloudHSM", "sub": "단일 테넌트, Level 3"}],
     options: [{"label": "관리 부담 없이 암호화", "on": [0], "note": "완전 관리형입니다"}, {"label": "FIPS 140-2 Level 3·전용 HSM 규제", "on": [1], "note": "클러스터와 사용자를 직접 관리합니다"}, {"label": "SSL 오프로드·Oracle TDE", "on": [1], "note": "CloudHSM의 추가 용도입니다"}],
   },
   "w11d2-1-sap-c02": {
@@ -1227,7 +1227,7 @@ export const PICKS: Record<string, PickData> = {
   },
   "w14d2-2-sap-c02": {
     boxes: [{"name": "Governance", "sub": "권한 있는 관리자가 해제 가능"}, {"name": "Compliance", "sub": "확정 후 root도 불가"}],
-    options: [{"label": "내부 통제용 보호, 필요 시 해제", "on": [0], "note": "IAM 권한이 있으면 잠금을 변경할 수 있습니다"}, {"label": "규제상 root도 못 지우게", "on": [1], "note": "changeable-for-days 유예 후 불가역입니다"}],
+    options: [{"label": "내부 통제용 보호, 필요 시 해제", "on": [0], "note": "IAM 권한이 있으면 잠금을 변경할 수 있습니다"}, {"label": "규제상 root도 못 지우게", "on": [1], "note": "S3 Object Lock Compliance는 보존 기간 동안 root도 삭제·단축할 수 없습니다(Backup Vault Lock은 유예 기간 후 불가역)"}],
   },
   "w14d2-3-sap-c02": {
     boxes: [{"name": "Cross-Region Copy", "sub": "리전 장애 대비"}, {"name": "Cross-Account Copy", "sub": "계정 탈취 대비"}],
@@ -1350,7 +1350,7 @@ export const PICKS: Record<string, PickData> = {
     options: [{"label": "운영 부담 최소, 짧은 작업", "on": [2], "note": "함수 단위이고 유휴 비용이 0입니다"}, {"label": "서버리스 컨테이너, 장시간", "on": [1], "note": "Lambda의 실행 시간 제한이 없습니다"}, {"label": "Lambda 지연 변동 제거", "on": [3], "note": "미리 워밍해 둡니다"}, {"label": "Lambda + RDS 커넥션 폭발", "on": [4], "note": "커넥션을 풀링합니다"}, {"label": "OS 제어가 필요한 워크로드", "on": [0], "note": "가장 낮은 추상화입니다"}],
   },
   "w16d2-2-sap-c02": {
-    boxes: [{"name": "RDS", "sub": "Multi-AZ, 6엔진"}, {"name": "Aurora / Global", "sub": "RPO<1s"}, {"name": "Aurora Serverless v2", "sub": "ACU 증분 스케일"}, {"name": "DynamoDB", "sub": "Key-Value 초고TPS"}, {"name": "DocumentDB", "sub": "Mongo 호환"}, {"name": "Neptune", "sub": "그래프"}, {"name": "Timestream", "sub": "시계열"}],
+    boxes: [{"name": "RDS", "sub": "Multi-AZ, 다양한 엔진"}, {"name": "Aurora / Global", "sub": "RPO<1s"}, {"name": "Aurora Serverless v2", "sub": "ACU 증분 스케일"}, {"name": "DynamoDB", "sub": "Key-Value 초고TPS"}, {"name": "DocumentDB", "sub": "Mongo 호환"}, {"name": "Neptune", "sub": "그래프"}, {"name": "Timestream", "sub": "시계열"}],
     options: [{"label": "RDB 표준", "on": [0], "note": "동기 복제 Multi-AZ입니다"}, {"label": "RDB 확장·글로벌 DR", "on": [1], "note": "스토리지를 분리했습니다"}, {"label": "변동 큰 관계형", "on": [2], "note": "세밀하게 스케일합니다"}, {"label": "무제한 수평 확장", "on": [3], "note": "파티션 키 카디널리티가 중요합니다"}, {"label": "MongoDB API", "on": [4], "note": "문서 DB입니다"}, {"label": "관계 탐색", "on": [5], "note": "Gremlin·SPARQL입니다"}, {"label": "IoT·메트릭", "on": [6], "note": "자동 티어링입니다"}],
   },
   "w16d2-3-sap-c02": {

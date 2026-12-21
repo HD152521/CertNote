@@ -1553,7 +1553,7 @@ export const FLOWS: Record<string, FlowData> = {
         "active": [
           1
         ],
-        "text": "두 번째 문: KMS 키 정책도 그 역할을 허용해야 합니다"
+        "text": "두 번째 문: KMS 키 정책도 그 역할을 허용(또는 IAM 정책에 위임)해야 합니다"
       },
       {
         "active": [
@@ -3799,7 +3799,7 @@ export const PICKS: Record<string, PickData> = {
         "on": [
           2
         ],
-        "note": "실시간은 최소 1대 유지입니다. 0이 필요하면 서버리스·비동기·배치"
+        "note": "일반 실시간 엔드포인트는 최소 1대를 유지합니다. 0이 필요하면 서버리스·비동기·배치"
       },
       {
         "label": "동종 다수 모델, 딥러닝 추론 비용",

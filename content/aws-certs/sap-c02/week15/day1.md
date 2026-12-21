@@ -49,7 +49,7 @@ AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 *
 | **Relocate** | 하이퍼바이저 통째 이전 | 낮음 | VMware 그대로 | **VMware Cloud on AWS** |
 | **Repurchase** | SaaS로 교체 | 중간 | 운영 부담 제거 | (예: SAP→S/4HANA Cloud) |
 | **Replatform** | 약간 수정 (lift-tinker-shift) | 중간 | 관리형 활용 | DMS (Oracle→RDS) |
-| **Refactor** | 클라우드 네이티브 재설계 | 최대 | 최대 이점 | DMS+SCT (Oracle→Aurora) |
+| **Refactor** | 클라우드 네이티브 재설계 | 최대 | 최대 이점 | 모놀리식 → Lambda + DynamoDB |
 
 ```demo
 w15d1-2-sap-c02

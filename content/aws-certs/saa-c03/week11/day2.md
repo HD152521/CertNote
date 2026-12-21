@@ -53,7 +53,7 @@ backup-trust-w11
 q: 규제 준수를 위한 변조 불가 백업은?
 - Cross-Region 복사만
 + Backup Vault Lock
-why: 루트 사용자조차 보존 기간 내에는 지울 수 없습니다.
+why: Compliance 모드에서는 루트 사용자조차 보존 기간 내에는 지울 수 없습니다.
 ```
 
 <!-- more -->

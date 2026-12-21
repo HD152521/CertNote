@@ -159,7 +159,7 @@ SageMaker는 `InvokeEndpoint` 호출 시 `TargetVariant` 파라미터로 특정 
 
 실시간 엔드포인트는 Application Auto Scaling을 붙여 트래픽에 따라 인스턴스 수를 자동 조절한다. 가장 흔한 정책은 **타깃 추적(target tracking)**으로, 특정 지표를 목표값에 맞추도록 인스턴스를 늘리고 줄인다.
 
-대표 지표는 `SageMakerVariantInvocationsPerInstance`(인스턴스당 초당 호출 수)다. "인스턴스 하나가 초당 1,000건을 처리하길 원한다"고 목표를 정하면, 트래픽이 늘어 이 값을 넘으면 스케일 아웃하고 줄면 스케일 인한다.
+대표 지표는 `SageMakerVariantInvocationsPerInstance`(인스턴스당 분당 호출 수)다. "인스턴스 하나가 분당 1,000건을 처리하길 원한다"고 목표를 정하면, 트래픽이 늘어 이 값을 넘으면 스케일 아웃하고 줄면 스케일 인한다.
 
 ```python
 aas = boto3.client("application-autoscaling")
@@ -312,7 +312,7 @@ C) 디스크 사용량
 D) S3 객체 수  
 
 **정답: B**  
-해설: 실시간 엔드포인트 오토스케일링의 표준 타깃 추적 지표는 인스턴스당 초당 호출 수(`SageMakerVariantInvocationsPerInstance`)로, 부하를 직접 반영해 인스턴스 수를 조절한다. A의 CPU는 보조 지표로 쓸 수 있으나 호출 기반 부하를 가장 정확히 반영하는 표준은 아니고, C·D는 추론 부하와 무관한 지표다.
+해설: 실시간 엔드포인트 오토스케일링의 표준 타깃 추적 지표는 인스턴스당 분당 호출 수(`SageMakerVariantInvocationsPerInstance`)로, 부하를 직접 반영해 인스턴스 수를 조절한다. A의 CPU는 보조 지표로 쓸 수 있으나 호출 기반 부하를 가장 정확히 반영하는 표준은 아니고, C·D는 추론 부하와 무관한 지표다.
 
 ---
 

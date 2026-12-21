@@ -1410,7 +1410,7 @@ export const FLOWS: Record<string, FlowData> = {
   "w13-journey-dva-c02": {
     nodes: [
       { name: "클라이언트", sub: "요청" },
-      { name: "API Gateway", sub: "29초 통합 한도" },
+      { name: "API Gateway", sub: "기본 29초 통합 한도" },
       { name: "Lambda", sub: "최대 15분" },
       { name: "AWS 서비스", sub: "IAM 역할로 호출" },
     ],

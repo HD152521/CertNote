@@ -78,11 +78,11 @@ VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없�
 AWS DX SLA에서 "99.99%"는 연간 약 52.6분의 다운타임을 허용한다. "99.9%"는 연간 8.76시간이다. (Development and Test 구성에는 DX SLA가 적용되지 않는다.) Maximum Resiliency에서 두 DX Location이 **동시에** 장애 날 확률은 각 Location의 장애 확률의 곱이다. 단일 Location SLA가 99.9%라면 장애 확률이 0.1% = 0.001이고, 두 Location이 동시에 장애일 확률은 0.001 × 0.001 = 0.000001 = 99.9999% 가용성이라는 계산이 성립한다. 이것이 AWS가 Maximum Resiliency를 "2 Location × 2 회선"으로 정의한 수학적 근거다. LAG(Link Aggregation Group)는 같은 Location 내 포트를 묶는 것이므로 Location 전체 장애에는 무력하다. 4회선이어도 같은 Location에 있으면 99.99% 달성 불가다.
 
 ```check
-q: Hosted Connection으로 만들 수 없는 VIF는?
-- Private VIF
-+ Transit VIF
-- Public VIF
-why: Transit VIF는 Dedicated Connection에서만 만들 수 있습니다.
+q: Hosted Connection 하나에서 만들 수 있는 VIF의 수는?
+- 여러 개
++ 하나
+- 만들 수 없다
+why: Hosted Connection은 VIF를 하나만 지원합니다. 그 하나는 Private·Public·Transit 중 고를 수 있습니다.
 ```
 
 <!-- more -->
@@ -128,7 +128,7 @@ q: "AWS → 온프레미스 방향 우선순위 제어"가 나오면?
 - Local Preference
 + AS Path Prepending
 - MED만
-why: AWS 쪽으로 들어오는 경로를 조절하려면 접두사 광고에 AS Path Prepending을 씁니다.
+why: 온프레미스가 광고하는 접두사에 AS Path Prepending을 붙이면 AWS가 보내는 방향의 경로 선호가 달라집니다. 반대 방향(온프레미스→AWS)은 온프레미스 라우터의 Local Preference로 정합니다.
 ```
 
 <!-- more -->

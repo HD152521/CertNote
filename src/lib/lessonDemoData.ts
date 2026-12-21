@@ -265,16 +265,16 @@ const SAA_FLOWS: Record<string, FlowData> = {
   },
   'health-check': {
     nodes: [
-      { name: 'ELB', sub: '30초마다 호출' },
+      { name: 'ELB', sub: '주기적으로 호출(기본 30초)' },
       { name: '타겟 인스턴스', sub: 'HTTP 200이면 정상' },
       { name: '트래픽 분배', sub: '정상 타겟에만' },
-      { name: '자동 복구', sub: '연속 3회 성공' },
+      { name: '자동 복구', sub: '연속 성공 시 복귀' },
     ],
     steps: [
-      { active: [0, 1], text: 'ELB가 주기적으로 타겟의 엔드포인트를 호출합니다. 5초 안에 응답이 없으면 실패입니다' },
-      { active: [1], text: '연속 2회 실패하면 Unhealthy가 됩니다' },
+      { active: [0, 1], text: 'ELB가 주기적으로 타겟의 엔드포인트를 호출합니다. 제한 시간 안에 응답이 없으면 실패입니다(기본값은 설정에 따라 다릅니다)' },
+      { active: [1], text: '설정한 횟수만큼 연속 실패하면 Unhealthy가 됩니다(ALB 기본 2회)' },
       { active: [2], text: 'Unhealthy 타겟은 분배 대상에서 빠지고 정상 타겟만 요청을 받습니다' },
-      { active: [1, 3], text: '연속 3회 성공하면 다시 Healthy가 되어 자동으로 복귀합니다' },
+      { active: [1, 3], text: '설정한 횟수만큼 연속 성공하면 다시 Healthy가 되어 자동으로 복귀합니다' },
     ],
   },
   lifecycle: {
@@ -1690,7 +1690,7 @@ const SAA_PICKS: Record<string, PickData> = {
   },
   'edge-fn-pick': {
     boxes: [
-      { name: 'CloudFront Functions', sub: 'PoP, JS ES5, 1ms 이내' },
+      { name: 'CloudFront Functions', sub: 'PoP, 경량 JS, 1ms 이내' },
       { name: 'Lambda@Edge', sub: 'REC, 전체 런타임, 최대 30초' },
     ],
     options: [
@@ -1807,7 +1807,7 @@ const SAA_PICKS: Record<string, PickData> = {
       { label: '세션, 리더보드, 일반 캐시', on: [0], note: '시험에서 Redis와 Memcached 중 대부분은 Redis가 정답입니다.' },
       { label: '영속성과 복제가 필요 없고 멀티스레드 효율이 중요', on: [1], note: '이런 키워드가 명시될 때만 Memcached입니다.' },
       { label: '캐시가 아니라 Redis를 주 DB로, 손실 불가', on: [2], note: '트랜잭션 로그로 내구성을 보장합니다.' },
-      { label: 'DynamoDB 읽기를 코드 변경 없이 가속', on: [3], note: 'SDK만 바꾸면 되지만 강한 일관성 읽기는 지원하지 않습니다.' },
+      { label: 'DynamoDB 읽기를 코드 변경 없이 가속', on: [3], note: 'SDK만 바꾸면 되지만 강한 일관성 읽기는 캐시를 거치지 않고 DynamoDB로 전달됩니다.' },
     ],
   },
   'db-pick': {
@@ -2423,7 +2423,7 @@ const SAA_PICKS: Record<string, PickData> = {
       { name: '같은 계정의 백업', sub: '탈취되면 함께 삭제' },
       { name: 'Cross-Account', sub: '운영 계정이 뚫려도 생존' },
       { name: 'Cross-Region', sub: '리전 장애 대비' },
-      { name: 'Vault Lock', sub: 'WORM, 루트도 삭제 불가' },
+      { name: 'Vault Lock', sub: 'WORM, Compliance 모드는 루트도 삭제 불가' },
     ],
     options: [
       { label: '운영 계정과 같은 곳에 백업', on: [0], note: '운영을 지운 손이 백업도 지웁니다.' },
