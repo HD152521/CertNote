@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - SageMaker 도구: Data Wrangler, Processing Job, Feature Store
+
+오늘은 특성 작업을 규모 있게 돌리는 SageMaker 도구를 본다. Data Wrangler, Processing Job, Feature Store, Clarify다.
 
 ## 📌 핵심 정리
 
@@ -22,6 +25,17 @@ Data Wrangler는 SageMaker Studio 안의 **시각적 데이터 준비 도구**�
 - **빠른 모델(Quick Model)** — 준비한 피처로 즉석 모델을 돌려 피처 중요도 미리보기.
 - **내보내기** — 정의한 흐름(flow)을 Processing Job, Pipeline, Feature Store, 또는 Python 코드로 익스포트.
 
+> ⚠️ **함정**: Data Wrangler는 **탐색·준비 단계**에 강하지만, 페타바이트급 초대규모 분산 처리나 완전 커스텀 로직이 필요하면 EMR/Glue나 직접 작성한 Processing Job이 더 적합하다. 시험에서 "노코드/시각적/빠른 EDA"면 Data Wrangler, "대규모 커스텀 코드 배치 처리"면 Processing Job 쪽으로 기운다.
+
+```check
+q: "노코드, 시각적, 빠른 EDA"가 키워드다. 알맞은 도구는?
++ Data Wrangler
+- Processing Job
+- Feature Store
+why: 대규모 커스텀 코드 배치 처리라면 Processing Job 쪽으로 기웁니다.
+```
+
+<!-- more -->
 ```text
 [Data Wrangler 흐름 예시]
 S3 import → 결측치 중앙값 대치 → 범주형 One-Hot
@@ -30,8 +44,7 @@ S3 import → 결측치 중앙값 대치 → 범주형 One-Hot
 ```
 
 Data Wrangler의 가치는 "탐색과 프로덕션의 간극 해소"다. 데이터 과학자가 노트북에서 임시로 만든 전처리는 재현·자동화가 어렵다. Data Wrangler는 시각적으로 정의한 변환을 **선언적 흐름(flow) 정의로 저장**하고, 이를 그대로 Processing Job이나 Pipeline 단계로 내보내 운영 파이프라인에 편입한다. 즉 "탐색에서 만든 변환 = 운영에서 돌릴 변환"을 보장해 학습/추론 간 전처리 불일치를 줄인다. 노코드라고 무시할 게 아니라, 재현성·일관성을 위한 도구로 이해하는 게 핵심이다.
-
-> ⚠️ **함정**: Data Wrangler는 **탐색·준비 단계**에 강하지만, 페타바이트급 초대규모 분산 처리나 완전 커스텀 로직이 필요하면 EMR/Glue나 직접 작성한 Processing Job이 더 적합하다. 시험에서 "노코드/시각적/빠른 EDA"면 Data Wrangler, "대규모 커스텀 코드 배치 처리"면 Processing Job 쪽으로 기운다.
+<!-- /more -->
 
 ## SageMaker Processing Job
 
@@ -64,6 +77,7 @@ processor.run(
 )
 ```
 
+<!-- more -->
 ```
 [Processing Job 실행 흐름]
 S3 입력 ──다운로드──▶ /opt/ml/processing/input
@@ -84,6 +98,7 @@ Processing Job은 "컴퓨트와 스토리지 분리" 철학의 ML 전처리 구�
 | Data Wrangler | 시각적(노코드) | 중간 | 빠른 EDA, 품질 리포트, 흐름 내보내기 |
 | Processing Job | 코드(컨테이너) | 큼 | 커스텀 로직, SageMaker 통합 |
 | Glue ETL / EMR | 코드(Spark) | 매우 큼 | 데이터 레이크 전반의 공유 ETL |
+<!-- /more -->
 
 ## SageMaker Feature Store
 
@@ -102,8 +117,6 @@ Feature Store는 머신러닝 **특성을 저장·검색·공유·재사용**하
 | **Online Store** | 실시간 추론 시 저지연 조회 | 단일 레코드 ms급 조회 |
 | **Offline Store** | 학습용 대량 조회 | S3 기반, 과거 이력 보관 |
 
-![Feature Store의 피처 그룹은 최신 레코드를 저지연으로 읽는 Online Store와 전체 이력을 S3에 쌓는 Offline Store 중 하나 또는 둘 다를 가진다](/diagrams/mls-c01-w3-feature-store-online-offline.svg)
-
 ```python
 from sagemaker.feature_store.feature_group import FeatureGroup
 
@@ -120,6 +133,21 @@ fg.create(
 fg.get_record(record_identifier_value_as_string="C12345")
 ```
 
+> ⚠️ **함정**: Feature Store의 두 스토어 용도를 혼동하지 말 것. 실시간 저지연 단건 조회는 **Online Store**, 대량 과거 데이터로 학습셋을 만드는 것은 **Offline Store**다. "ms급 단건 추론 조회"가 키워드면 Online이 답이다.
+
+```demo
+w3d4-tools-mls-c01
+```
+
+```check
+q: "ms급 단건 추론 조회"가 키워드다. 어느 스토어인가?
++ Online Store
+- Offline Store
+- 둘 다 아니다
+why: 대량 과거 데이터로 학습셋을 만드는 쪽은 Offline Store입니다.
+```
+
+<!-- more -->
 ```
 [point-in-time 조회가 막는 것]
 
@@ -134,14 +162,13 @@ event_time 기록 → "6/10 기준으로 유효했던 값"만 조회 → 누수 
 
 Feature Store의 핵심 가치는 **학습/추론 불일치(training-serving skew) 제거**다. 흔한 사고는 학습 때 배치로 계산한 피처와 추론 때 실시간으로 계산한 피처의 정의가 미묘하게 달라 모델 성능이 운영에서 떨어지는 것이다. 같은 피처 정의를 Offline(학습)과 Online(추론) 양쪽에서 공유하면 이 불일치가 사라진다. 또 `event_time`을 기록해 **point-in-time(시점 기준) 조회**를 지원하는데, 이는 "예측 시점에 실제로 알 수 있었던 값"만으로 학습셋을 만들어 미래 정보 누수를 막는 장치다.
 
-> ⚠️ **함정**: Feature Store의 두 스토어 용도를 혼동하지 말 것. 실시간 저지연 단건 조회는 **Online Store**, 대량 과거 데이터로 학습셋을 만드는 것은 **Offline Store**다. "ms급 단건 추론 조회"가 키워드면 Online이 답이다.
-
 ### 피처 그룹 설계에서 챙길 것
 
 - **레코드 식별자**: 어떤 엔티티 단위인가(고객 ID, 상품 ID, 세션 ID). 조회 키가 된다.
 - **event_time**: 필수다. 이 값이 없으면 point-in-time 조회가 성립하지 않는다.
 - **엔티티별 분리**: 고객 피처와 상품 피처를 한 그룹에 섞지 말고 나눈다. 갱신 주기가 다르기 때문이다.
 - **갱신 주기**: 실시간 갱신이 필요한 피처와 일 배치로 충분한 피처를 구분한다.
+<!-- /more -->
 
 ## 준비 단계에서 편향을 함께 본다: SageMaker Clarify
 
@@ -191,12 +218,17 @@ Feature Store (피처 저장·공유)
 - **여러 팀·여러 모델이 같은 피처를 쓴다**면 그때 Feature Store가 값을 한다. 중복 계산이 사라지고 정의가 하나로 모인다.
 - 어떤 조합이든 **변환 정의를 코드나 선언적 흐름으로 남기는 것**이 재현성의 조건이다.
 
+<!-- more -->
 "재사용 요구가 없는데도 Feature Store를 도입한다"는 선택은 운영 복잡도만 늘린다. 시험에서도 요구사항에 재사용·일관성·시점 정확성이 언급되지 않으면 Feature Store가 정답이 아닐 수 있다.
 
 다음 글에서는 Week 3 전체(정제·특성 공학·도구)를 종합 복습한다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Data Wrangler** : SageMaker Studio의 시각적 데이터 준비 도구. 변환 흐름을 정의하고 내보낸다.
 - **흐름(flow)** : Data Wrangler에서 정의한 변환 단계의 선언적 정의. 그대로 운영에 내보낼 수 있다.
 - **데이터 품질·인사이트 리포트** : 결측·이상·중복·타깃 누수 의심을 자동 진단해 주는 Data Wrangler 기능.
@@ -207,6 +239,7 @@ Feature Store (피처 저장·공유)
 - **event_time** : 이 피처값이 유효했던 시점. point-in-time 조회의 기준이 된다.
 - **point-in-time 조회** : 과거 특정 시점에 알 수 있었던 값만 가져오는 조회. 미래 정보 누수를 막는다.
 - **training-serving skew** : 학습 때와 추론 때 피처 계산이 달라 운영 성능이 떨어지는 사고.
+<!-- /more -->
 
 ## 📝 연습 문제
 
