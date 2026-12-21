@@ -282,6 +282,54 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "탐지", "sub": "GuardDuty"}, {"name": "자동 봉쇄", "sub": "SG 격리·증거 보존"}, {"name": "분석", "sub": "Detective"}, {"name": "근절·복구", "sub": "재구축"}, {"name": "사후", "sub": "런북 개선"}],
     steps: [{"active": [0], "text": "결과가 EventBridge로 흐릅니다"}, {"active": [1], "text": "자동화가 시간을 법니다"}, {"active": [2], "text": "사람이 원인과 범위를 판단합니다"}, {"active": [3], "text": "원인을 제거하고 복구합니다"}, {"active": [4], "text": "교훈을 런북에 반영합니다"}],
   },
+  "w11d1-1-scs-c03": {
+    nodes: [{"name": "Root", "sub": "최상단"}, {"name": "OU", "sub": "계층 그룹"}, {"name": "계정", "sub": "워크로드"}, {"name": "관리 계정", "sub": "SCP 적용 제외"}],
+    steps: [{"active": [0], "text": "조직의 최상단 Root입니다"}, {"active": [1], "text": "OU로 계정을 묶고 정책을 상속합니다"}, {"active": [2], "text": "멤버 계정에 SCP가 적용됩니다"}, {"active": [3], "text": "관리 계정은 SCP의 영향을 받지 않습니다"}],
+  },
+  "w11d1-3-scs-c03": {
+    nodes: [{"name": "명시적 Deny", "sub": "어느 곳이든 최우선"}, {"name": "SCP 허용?", "sub": "상한 확인"}, {"name": "경계·세션 정책", "sub": "추가 제한"}, {"name": "IAM Allow", "sub": "실제 허용"}],
+    steps: [{"active": [0], "text": "어디서든 명시적 Deny가 이깁니다"}, {"active": [1], "text": "SCP가 허용 상한에 포함되는지 봅니다"}, {"active": [2], "text": "권한 경계와 세션 정책이 더 좁힙니다"}, {"active": [3], "text": "IAM이나 리소스 정책의 Allow가 있어야 실행됩니다"}],
+  },
+  "w11d1-5-scs-c03": {
+    nodes: [{"name": "SCP Deny", "sub": "StopLogging·DeleteDetector"}, {"name": "예외 조건", "sub": "보안 관리 역할만"}, {"name": "결과", "sub": "계정 관리자도 못 끔"}, {"name": "탐지", "sub": "시도는 로그로 남음"}],
+    steps: [{"active": [0], "text": "로깅과 탐지를 끄는 액션을 거부합니다"}, {"active": [1], "text": "조건으로 보안 역할만 예외를 둡니다"}, {"active": [2], "text": "워크로드 계정 관리자도 끌 수 없습니다"}, {"active": [3], "text": "거부된 시도도 CloudTrail에 남습니다"}],
+  },
+  "w11d2-1-scs-c03": {
+    nodes: [{"name": "관리 계정", "sub": "Control Tower"}, {"name": "Log Archive", "sub": "조직 CloudTrail·Config 로그"}, {"name": "Audit", "sub": "보안·감사 도구"}, {"name": "OU", "sub": "Security·Sandbox 등"}],
+    steps: [{"active": [0], "text": "Control Tower를 관리 계정에서 켭니다"}, {"active": [1], "text": "로그 아카이브 계정이 조직 로그를 받습니다"}, {"active": [2], "text": "감사 계정이 보안 도구를 운영합니다"}, {"active": [3], "text": "기본 OU 구조가 만들어집니다"}],
+  },
+  "w11d2-4-scs-c03": {
+    nodes: [{"name": "요청", "sub": "이메일·OU 지정"}, {"name": "Account Factory", "sub": "표준 발급"}, {"name": "베이스라인", "sub": "로깅·역할·SG"}, {"name": "OU 편입", "sub": "컨트롤 상속"}],
+    steps: [{"active": [0], "text": "새 계정을 요청합니다"}, {"active": [1], "text": "계정 팩토리가 표준 템플릿으로 발급합니다"}, {"active": [2], "text": "로깅과 기본 구성이 자동으로 깔립니다"}, {"active": [3], "text": "지정 OU의 컨트롤을 즉시 상속합니다"}],
+  },
+  "w11d3-1-scs-c03": {
+    nodes: [{"name": "프레임워크", "sub": "CIS·PCI"}, {"name": "평가", "sub": "범위 지정"}, {"name": "증거 자동 수집", "sub": "지속"}, {"name": "보고서", "sub": "감사관 제출"}],
+    steps: [{"active": [0], "text": "사전 구축 프레임워크를 고릅니다"}, {"active": [1], "text": "대상 계정과 서비스를 평가 범위로 둡니다"}, {"active": [2], "text": "증거를 지속적으로 자동 수집합니다"}, {"active": [3], "text": "증거를 모아 보고서로 만듭니다"}],
+  },
+  "w11d3-6-scs-c03": {
+    nodes: [{"name": "수집", "sub": "증거 생성"}, {"name": "S3 + KMS", "sub": "암호화 보관"}, {"name": "보고서", "sub": "증거 폴더·해시"}, {"name": "감사관", "sub": "제출"}],
+    steps: [{"active": [0], "text": "평가가 증거를 수집합니다"}, {"active": [1], "text": "지정한 S3 버킷에 KMS로 암호화해 저장합니다"}, {"active": [2], "text": "증거 폴더와 보고서를 만듭니다"}, {"active": [3], "text": "감사관에게 제출합니다"}],
+  },
+  "w11d4-1-scs-c03": {
+    nodes: [{"name": "FMS 관리자", "sub": "Security 계정"}, {"name": "정책", "sub": "WAF·SG·NFW·DNS FW"}, {"name": "Config", "sub": "필수 전제"}, {"name": "자동 적용", "sub": "신규 리소스 포함"}],
+    steps: [{"active": [0], "text": "위임 관리자 계정을 FMS 관리자로 지정합니다"}, {"active": [1], "text": "WAF나 보안 그룹 같은 정책을 한 번 정의합니다"}, {"active": [2], "text": "대상 계정과 리전에 Config가 켜져 있어야 합니다"}, {"active": [3], "text": "조직의 기존 및 신규 리소스에 자동 적용됩니다"}],
+  },
+  "w11d4-5-scs-c03": {
+    nodes: [{"name": "새 계정", "sub": "생성"}, {"name": "위임 관리자", "sub": "auto-enable"}, {"name": "보안 도구", "sub": "자동 활성화"}, {"name": "비준수", "sub": "자동 교정"}],
+    steps: [{"active": [0], "text": "새 계정이 조직에 편입됩니다"}, {"active": [1], "text": "위임 관리자가 자동 활성화를 설정해 둡니다"}, {"active": [2], "text": "GuardDuty·Hub·Config가 켜집니다"}, {"active": [3], "text": "비준수는 규칙으로 감지·교정합니다"}],
+  },
+  "w11d5-2-scs-c03": {
+    nodes: [{"name": "명시적 Deny", "sub": "최우선"}, {"name": "SCP", "sub": "상한"}, {"name": "권한 경계", "sub": "상한"}, {"name": "IAM Allow", "sub": "부여"}],
+    steps: [{"active": [0], "text": "모든 계층에서 명시적 Deny가 이깁니다"}, {"active": [1], "text": "SCP가 허용 범위 안이어야 합니다"}, {"active": [2], "text": "권한 경계가 한 번 더 좁힙니다"}, {"active": [3], "text": "IAM이나 리소스 정책의 Allow가 있어야 통과합니다"}],
+  },
+  "w11d5-5-scs-c03": {
+    nodes: [{"name": "Organizations", "sub": "OU·SCP"}, {"name": "리전 잠금", "sub": "ap-northeast-2만"}, {"name": "Control Tower", "sub": "베이스라인"}, {"name": "Audit Manager", "sub": "PCI 증거"}],
+    steps: [{"active": [0], "text": "OU 구조와 SCP를 설계합니다"}, {"active": [1], "text": "SCP로 허용 리전 외 사용을 거부합니다"}, {"active": [2], "text": "신규 계정에 로깅과 보안 도구를 깝니다"}, {"active": [3], "text": "PCI 프레임워크로 증거를 지속 수집합니다"}],
+  },
+  "w11d5-7-scs-c03": {
+    nodes: [{"name": "탈취된 키", "sub": "GPU 대량 생성"}, {"name": "Cost Anomaly", "sub": "비용 이상 탐지"}, {"name": "경보", "sub": "Budgets·SNS"}, {"name": "SCP", "sub": "인스턴스 유형 제한"}],
+    steps: [{"active": [0], "text": "공격자가 GPU 인스턴스를 대량 생성합니다"}, {"active": [1], "text": "비용 이상 탐지가 급증을 잡습니다"}, {"active": [2], "text": "알림으로 사람과 자동화를 깨웁니다"}, {"active": [3], "text": "SCP로 비싼 인스턴스 유형을 아예 막습니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -824,5 +872,85 @@ export const PICKS: Record<string, PickData> = {
   "w10d5-6-scs-c03": {
     boxes: [{"name": "Config", "sub": "리소스 구성 변경 이력"}, {"name": "CloudTrail", "sub": "누가 API를 호출했나"}, {"name": "Detective", "sub": "관계·맥락 조사"}],
     options: [{"label": "이 보안 그룹이 언제 어떻게 바뀌었나", "on": [0], "note": "구성 타임라인입니다"}, {"label": "누가 바꿨나", "on": [1], "note": "호출자와 소스 IP를 보여 줍니다"}, {"label": "이 역할의 평소 행동과 비교", "on": [2], "note": "동작 그래프로 설명합니다"}],
+  },
+  "w11d1-2-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "허용 상한"}, {"name": "IAM 정책", "sub": "실제 부여"}, {"name": "교집합", "sub": "유효 권한"}],
+    options: [{"label": "SCP가 S3를 허용하지만 IAM에 Allow가 없다", "on": [0], "note": "권한이 부여되지 않아 사용할 수 없습니다"}, {"label": "IAM은 허용하지만 SCP가 막는다", "on": [1], "note": "SCP가 상한이라 거부됩니다"}, {"label": "둘 다 허용한다", "on": [2], "note": "교집합만 유효합니다"}],
+  },
+  "w11d1-4-scs-c03": {
+    boxes: [{"name": "us-east-1 포함", "sub": "글로벌 서비스 엔드포인트"}, {"name": "허용 리전만", "sub": "나머지 리전 Deny"}],
+    options: [{"label": "IAM·CloudFront 같은 글로벌 서비스", "on": [0], "note": "리전 잠금에서 빠지면 서비스가 깨집니다"}, {"label": "데이터 주권 요구", "on": [1], "note": "허용 리전 외에는 모두 거부합니다"}],
+  },
+  "w11d1-7-scs-c03": {
+    boxes: [{"name": "DenyLeavingOrganization", "sub": "계정이 조직을 떠남 금지"}, {"name": "aws:PrincipalOrgID", "sub": "조직 내부만 접근"}],
+    options: [{"label": "멤버가 조직을 탈퇴해 통제를 벗어난다", "on": [0], "note": "LeaveOrganization을 거부합니다"}, {"label": "S3·KMS를 외부 계정이 접근한다", "on": [1], "note": "조직 ID 조건으로 내부로 한정합니다"}],
+  },
+  "w11d1-10-scs-c03": {
+    boxes: [{"name": "관리 계정", "sub": "결제·조직 최소 사용"}, {"name": "위임 관리자", "sub": "보안 서비스 운영"}],
+    options: [{"label": "GuardDuty·Hub를 운영", "on": [1], "note": "별도 보안 계정에 위임합니다"}, {"label": "조직 생성과 SCP 부착", "on": [0], "note": "관리 계정은 최소 업무만 합니다"}],
+  },
+  "w11d2-2-scs-c03": {
+    boxes: [{"name": "예방", "sub": "SCP, 위반을 막음"}, {"name": "탐지", "sub": "Config, 위반을 평가·알림"}, {"name": "능동", "sub": "CFN Hooks, 배포 전 차단"}],
+    options: [{"label": "리전 사용 자체를 막는다", "on": [0], "note": "SCP로 호출 자체를 거부합니다"}, {"label": "이미 암호화 안 된 볼륨을 찾는다", "on": [1], "note": "Config로 비준수를 알립니다"}, {"label": "템플릿 배포 전에 위반을 거른다", "on": [2], "note": "CloudFormation 단계에서 차단합니다"}],
+  },
+  "w11d2-3-scs-c03": {
+    boxes: [{"name": "계정에 직접", "sub": "신규 계정 누락"}, {"name": "OU에 적용", "sub": "신규 계정 자동 상속"}],
+    options: [{"label": "컨트롤을 개별 계정에 건다", "on": [0], "note": "새 계정은 빠져 구멍이 생깁니다"}, {"label": "OU에 건다", "on": [1], "note": "아래 모든 계정이 상속합니다"}],
+  },
+  "w11d2-6-scs-c03": {
+    boxes: [{"name": "드리프트 원인", "sub": "OU 이동, 컨트롤 수동 변경"}, {"name": "재설정", "sub": "랜딩 존 repair"}],
+    options: [{"label": "콘솔에서 직접 OU를 옮겼다", "on": [0], "note": "선언 상태와 달라집니다"}, {"label": "이를 바로잡는다", "on": [1], "note": "랜딩 존을 재설정해 맞춥니다"}],
+  },
+  "w11d2-8-scs-c03": {
+    boxes: [{"name": "Control Tower", "sub": "빠른 모범 사례 기반"}, {"name": "수동 Organizations", "sub": "완전한 커스텀"}, {"name": "LZA", "sub": "대규모 정밀 커스터마이징"}],
+    options: [{"label": "표준 베이스라인을 빨리 깔고 싶다", "on": [0], "note": "랜딩 존과 컨트롤이 기본 제공됩니다"}, {"label": "아주 독자적인 구조", "on": [1], "note": "직접 조립합니다"}, {"label": "대규모 규정 준수 코드화", "on": [2], "note": "선언형으로 세밀하게 구성합니다"}],
+  },
+  "w11d3-2-scs-c03": {
+    boxes: [{"name": "Config 규칙 평가", "sub": "구성 준수"}, {"name": "CloudTrail", "sub": "사용자 활동"}, {"name": "Security Hub", "sub": "결과·점검"}, {"name": "수동 증거", "sub": "정책·절차 파일"}],
+    options: [{"label": "EBS 암호화가 되어 있는가", "on": [0], "note": "구성 준수 결과가 증거입니다"}, {"label": "누가 정책을 바꿨는가", "on": [1], "note": "API 활동이 증거입니다"}, {"label": "보안 표준 점검 결과", "on": [2], "note": "Hub의 통제 결과가 증거입니다"}, {"label": "물리 보안·교육 이수", "on": [3], "note": "자동화할 수 없어 직접 올립니다"}],
+  },
+  "w11d3-3-scs-c03": {
+    boxes: [{"name": "Config Rule", "sub": "리소스 평가"}, {"name": "Conformance Pack", "sub": "규칙 묶음 배포"}, {"name": "Audit Manager", "sub": "증거화·보고"}],
+    options: [{"label": "개별 구성 위반 평가", "on": [0], "note": "규칙이 평가 결과를 냅니다"}, {"label": "규칙을 조직에 일괄 배포", "on": [1], "note": "컨포먼스 팩이 묶어 줍니다"}, {"label": "감사용 증거로 정리", "on": [2], "note": "평가 결과를 증거로 수집합니다"}],
+  },
+  "w11d3-4-scs-c03": {
+    boxes: [{"name": "사전 구축", "sub": "CIS·PCI·NIST 등"}, {"name": "커스텀", "sub": "통제를 직접 선택"}],
+    options: [{"label": "표준을 그대로 감사받는다", "on": [0], "note": "제공되는 프레임워크를 씁니다"}, {"label": "사내 정책에 맞춘 통제 집합", "on": [1], "note": "통제를 조합해 만듭니다"}],
+  },
+  "w11d3-7-scs-c03": {
+    boxes: [{"name": "Audit Manager", "sub": "증거 자동 수집"}, {"name": "Config", "sub": "구성 평가"}, {"name": "Security Hub", "sub": "결과 집계"}, {"name": "Artifact", "sub": "AWS 자체 인증 보고서"}],
+    options: [{"label": "감사 준비 증거를 자동으로 모은다", "on": [0], "note": "Audit Manager입니다"}, {"label": "내 리소스가 규칙을 지키는가", "on": [1], "note": "Config입니다"}, {"label": "여러 탐지 결과를 한 화면에", "on": [2], "note": "Security Hub입니다"}, {"label": "AWS의 SOC 보고서를 받는다", "on": [3], "note": "Artifact입니다"}],
+  },
+  "w11d4-2-scs-c03": {
+    boxes: [{"name": "WAF", "sub": "웹 ACL 하나의 규칙"}, {"name": "Network Firewall", "sub": "VPC 트래픽 필터"}, {"name": "Firewall Manager", "sub": "여러 계정에 중앙 배포"}],
+    options: [{"label": "웹 요청을 필터링", "on": [0], "note": "하나의 ACL이 보호합니다"}, {"label": "VPC 경계에서 L3~L7 검사", "on": [1], "note": "네트워크 방화벽이 담당합니다"}, {"label": "모든 계정에 WAF를 일관 적용하고 신규도 포함", "on": [2], "note": "정책을 배포·강제하는 계층입니다"}],
+  },
+  "w11d4-3-scs-c03": {
+    boxes: [{"name": "Tag Policies", "sub": "태그 키·값 표준"}, {"name": "SCP", "sub": "태그 없는 생성 거부"}, {"name": "Config 규칙", "sub": "태그 누락 탐지"}],
+    options: [{"label": "태그 대소문자 표준화", "on": [0], "note": "허용 키와 값을 정의합니다"}, {"label": "태그 없이 만들지 못하게", "on": [1], "note": "생성 시점에 거부합니다"}, {"label": "이미 태그 없는 리소스를 찾기", "on": [2], "note": "비준수로 평가합니다"}],
+  },
+  "w11d4-4-scs-c03": {
+    boxes: [{"name": "Budgets", "sub": "임계 경보"}, {"name": "Cost Anomaly Detection", "sub": "이상 급증 탐지"}],
+    options: [{"label": "계정별 예산 초과", "on": [0], "note": "임계를 넘으면 알립니다"}, {"label": "GPU 인스턴스 대량 생성 같은 급증", "on": [1], "note": "평소 패턴과 다른 이상을 탐지합니다"}],
+  },
+  "w11d5-1-scs-c03": {
+    boxes: [{"name": "경계", "sub": "SCP·Organizations"}, {"name": "베이스라인", "sub": "Control Tower"}, {"name": "증명", "sub": "Audit Manager·Config"}, {"name": "운영", "sub": "Firewall Manager·태그·비용"}],
+    options: [{"label": "아무도 못 하게 만든다", "on": [0], "note": "권한 상한을 건다"}, {"label": "새 계정에 표준을 깐다", "on": [1], "note": "랜딩 존과 컨트롤입니다"}, {"label": "지켰음을 증명한다", "on": [2], "note": "증거를 수집합니다"}, {"label": "일상 운영을 일관되게", "on": [3], "note": "정책 배포와 거버넌스입니다"}],
+  },
+  "w11d5-3-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "권한 상한"}, {"name": "Config", "sub": "구성 평가"}, {"name": "Control Tower", "sub": "베이스라인"}, {"name": "Audit Manager", "sub": "증거"}],
+    options: [{"label": "특정 액션 자체를 금지", "on": [0], "note": "예방은 SCP입니다"}, {"label": "리소스 구성이 규칙에 맞는지", "on": [1], "note": "평가는 Config입니다"}, {"label": "신규 계정 기본 설정", "on": [2], "note": "랜딩 존입니다"}, {"label": "감사관에게 낼 자료", "on": [3], "note": "자동 수집합니다"}],
+  },
+  "w11d5-4-scs-c03": {
+    boxes: [{"name": "\"모든 계정\"", "sub": "조직 단위 서비스"}, {"name": "\"앞으로 생성될\"", "sub": "auto-enable·OU 상속"}, {"name": "\"증명\"", "sub": "Audit Manager"}],
+    options: [{"label": "조직 전체", "on": [0], "note": "위임 관리자와 조직 모드를 떠올립니다"}, {"label": "신규 계정도", "on": [1], "note": "OU 상속과 자동 활성화입니다"}, {"label": "감사 대응", "on": [2], "note": "증거를 자동 수집합니다"}],
+  },
+  "w11d5-6-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "StopLogging·DeleteDetector 거부"}, {"name": "Log Archive", "sub": "로그 별도 계정·Object Lock"}, {"name": "위임 관리자", "sub": "통제권 중앙"}],
+    options: [{"label": "계정 관리자가 탐지를 끈다", "on": [0], "note": "SCP가 호출을 거부합니다"}, {"label": "로그를 지우려 한다", "on": [1], "note": "다른 계정이라 지울 수 없습니다"}, {"label": "설정을 바꾼다", "on": [2], "note": "중앙에서 강제합니다"}],
+  },
+  "w11d5-8-scs-c03": {
+    boxes: [{"name": "나가는 문", "sub": "외부 공유 차단"}, {"name": "들어오는 문", "sub": "조직 ID 조건"}],
+    options: [{"label": "스냅샷·AMI를 외부 계정에 공유", "on": [0], "note": "SCP로 공유 API를 막습니다"}, {"label": "외부 주체가 S3·KMS에 접근", "on": [1], "note": "aws:PrincipalOrgID 조건으로 한정합니다"}],
   },
 };
