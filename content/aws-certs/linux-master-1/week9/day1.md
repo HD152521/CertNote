@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - DNS와 BIND: 이름을 주소로 바꾸는 인터넷의 전화번호부
 
-## 📌 핵심 정리
+오늘은 DNS가 이름을 IP 주소로 바꾸는 과정과 BIND 설정을 본다.
+
+## 먼저 한눈에 보기
 
 - **DNS는 거대한 분산 데이터베이스이며, 위임(delegation)의 사슬을 따라 질의가 흐른다** — 루트 → TLD → 권한 서버.
 - 질의 방식 둘: **재귀**(클라이언트→로컬 DNS, "끝까지 책임져") vs **반복**(로컬 DNS→상위 서버, "다음은 저쪽").
@@ -8,7 +11,7 @@
 - **SOA의 Serial을 올려야 보조 서버가 변경을 받아 간다.** 안 올리면 옛 데이터가 그대로 서비스된다 — DNS 사고 1순위.
 - BIND는 `named.conf`(전역 옵션 + zone 선언) + zone 파일(실제 레코드) 구조. **끝점(trailing dot)** 유무가 이름 해석을 완전히 바꾼다.
 
-## DNS의 계층 구조 — 점(.)으로 나뉜 트리
+## DNS의 계층 구조
 
 - 도메인 이름은 **오른쪽에서 왼쪽으로 읽는 역(逆)트리** 구조다.
 - `www.example.com.`의 맨 끝에는 보이지 않는 점(`.`)이 있고, 그것이 바로 **루트(root)**다.
@@ -31,11 +34,11 @@
 - 루트는 "com을 관리하는 서버가 누구인지"만, com TLD 서버는 "example.com을 관리하는 서버가 누구인지"만 알려 준다.
 - **실제 IP는 맨 아래 권한 서버가 쥐고 있다.**
 
+<!-- more -->
 FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 루트 점까지 포함한 완전한 이름이다. `www.example.com.`처럼 끝에 점이 있으면 "여기서 더 붙일 게 없는 절대 경로"라는 뜻이다. zone 파일에서 이 끝점(trailing dot) 하나가 있고 없고가 의미를 완전히 바꾸므로, 반드시 의식하고 써야 한다.
+<!-- /more -->
 
-## 재귀 질의 vs 반복 질의 — 누가 끝까지 책임지는가
-
-![PC는 로컬 DNS에 재귀 질의를 한 번 보내고, 로컬 DNS는 루트, TLD, 권한 서버에 차례로 반복 질의한다](/diagrams/linux-master-1-w9-dns-query-chain.svg)
+## 재귀 질의와 반복 질의
 
 - DNS 질의에는 **두 가지 방식**이 있고, 이 구분을 묻는다.
 
@@ -48,6 +51,19 @@ FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 �
 - PC가 로컬 DNS(리졸버)에게 묻는 것은 **재귀 질의** — "끝까지 알아서 답 가져와."
 - 그러면 로컬 DNS가 루트 → TLD → 권한 서버 순으로 **반복 질의**를 던지며 사슬을 따라간다.
 
+```demo
+w9d1-query-linux-master-1
+```
+
+```check
+q: PC가 로컬 DNS에게 "끝까지 알아서 답을 가져와"라고 보내는 질의 방식은?
+- 반복 질의
++ 재귀 질의
+- 역방향 질의
+why: PC→로컬 DNS는 재귀, 로컬 DNS→상위 서버들은 반복입니다.
+```
+
+<!-- more -->
 ```
 [PC] --재귀--> [로컬 DNS]
                   |--반복--> [루트]   "com은 저쪽으로"
@@ -57,8 +73,9 @@ FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 �
 ```
 
 로컬 DNS는 한 번 알아낸 답을 **캐시(cache)**에 보관한다. 보관 기간은 각 레코드의 **TTL(Time To Live, 초 단위)** 값이 정한다. TTL이 3600이면 한 시간 동안 다시 묻지 않고 캐시로 답한다. 그래서 도메인의 IP를 바꿔도 전 세계에 퍼지는 데 TTL만큼 시간이 걸린다. 이전 서버가 캐시에 잡아 둔 오래된 답(stale)을 우리는 "DNS 전파(propagation) 지연"이라 부른다.
+<!-- /more -->
 
-## DNS 레코드 종류 — zone 파일을 채우는 부품들
+## DNS 레코드 종류
 
 - zone 파일은 **레코드(자원 레코드, Resource Record)의 모음**이다.
 - 실기에서 종류별 역할을 구분하는 단답을 묻는다.
@@ -81,15 +98,19 @@ FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 �
 - **MX에는 우선순위 숫자**가 붙는다. 숫자가 **작을수록 우선**(먼저 시도). `MX 10`이 `MX 20`보다 먼저다.
 - **PTR은 역방향 전용.** IP를 주고 이름을 받는다. 스팸 차단·로그 분석에 쓰인다.
 
-> ⚠️ **함정**: CNAME 레코드를 둔 이름에는 같은 이름의 다른 레코드(A, MX 등)를 함께 둘 수 없다. 또한 도메인 꼭대기(zone apex, `@`)에는 CNAME을 둘 수 없다 — 그 자리에는 반드시 SOA와 NS가 있어야 하기 때문이다. "메인 도메인 example.com을 CNAME으로"라는 보기는 틀린 함정이다.
+```demo
+w9d1-record-linux-master-1
+```
 
-## SOA 레코드 — 영역의 신분증과 갱신 규칙
+<!-- more -->
+> ⚠️ **함정**: CNAME 레코드를 둔 이름에는 같은 이름의 다른 레코드(A, MX 등)를 함께 둘 수 없다. 또한 도메인 꼭대기(zone apex, `@`)에는 CNAME을 둘 수 없다 — 그 자리에는 반드시 SOA와 NS가 있어야 하기 때문이다. "메인 도메인 example.com을 CNAME으로"라는 보기는 틀린 함정이다.
+<!-- /more -->
+
+## SOA 레코드와 Serial
 
 - 모든 zone 파일은 **정확히 하나의 SOA 레코드**로 시작한다.
 - SOA가 정하는 것: 이 영역의 권한 서버, 그리고 보조(secondary) 서버가 **언제 갱신할지**.
 - **다섯 개의 타이머 필드**를 외우는 것이 실기 핵심이다.
-
-![보조 서버가 Refresh, Retry, Expire 에 따라 Serial 을 확인하고 영역을 갱신한다](/diagrams/linux-master-1-w9-soa-refresh.svg)
 
 ```dns
 $TTL 86400
@@ -113,26 +134,21 @@ $TTL 86400
 
 Serial은 보통 날짜 기반 `YYYYMMDDnn` 형식을 쓴다(예: 2026060501 = 2026년 6월 5일 1번째 수정). 관리자가 zone을 고치고 **Serial 증가를 깜빡하면** 보조 서버가 변경을 영원히 모른 채 옛 데이터를 서비스한다. 실제 운영 사고의 흔한 원인이며, 그래서 "수정했으면 Serial부터 올려라"가 DNS 관리자의 제1수칙이다.
 
-## BIND 설치와 named.conf 구조
+```demo
+w9d1-soa-linux-master-1
+```
+
+```check
+q: 보조 서버가 주 서버의 영역 데이터를 다시 받아 가는 조건은?
+- Refresh 값이 커졌을 때
+- Minimum 값이 작아졌을 때
++ Serial 값이 커졌을 때
+why: 보조 서버는 Serial 이 커졌을 때만 영역을 다시 받습니다.
+```
+
+## BIND와 named.conf
 
 - 리눅스의 표준 DNS 서버는 **BIND(Berkeley Internet Name Domain)**이며, **데몬 이름은 `named`**다.
-
-```bash
-# 설치 (RHEL/CentOS 계열)
-yum install bind bind-utils
-
-# 설정 파일 위치
-/etc/named.conf          # 메인 설정 (전역 옵션 + zone 선언)
-/var/named/              # zone 파일들이 놓이는 디렉터리
-
-# 데몬 제어
-systemctl start named
-systemctl enable named
-
-# 설정 문법 검사 (저장 전 필수!)
-named-checkconf                    # named.conf 검사
-named-checkzone example.com /var/named/example.com.zone  # zone 검사
-```
 
 - `named.conf`는 **전역 옵션 블록 + 영역(zone) 선언**으로 이루어진다.
 
@@ -163,9 +179,28 @@ zone "1.168.192.in-addr.arpa" IN {    # 역방향 영역
 | `type master/slave` | 이 서버가 영역의 주인인지 사본인지 |
 | `file` | 해당 영역의 zone 파일 이름 |
 
-> ⚠️ **함정**: `type master`는 주 서버, `type slave`는 보조 서버다. slave 영역에는 `masters { 주서버IP; };`를 함께 적어 어디서 데이터를 받아올지 알려야 한다. master/slave를 뒤바꾸거나, recursion을 외부 공개 서버에서 `yes`로 두는 것(오픈 리졸버 = DDoS 증폭에 악용됨)이 함정 보기로 나온다.
+<!-- more -->
+```bash
+# 설치 (RHEL/CentOS 계열)
+yum install bind bind-utils
 
-## 정방향 zone 파일 — 이름에서 IP로
+# 설정 파일 위치
+/etc/named.conf          # 메인 설정 (전역 옵션 + zone 선언)
+/var/named/              # zone 파일들이 놓이는 디렉터리
+
+# 데몬 제어
+systemctl start named
+systemctl enable named
+
+# 설정 문법 검사 (저장 전 필수!)
+named-checkconf                    # named.conf 검사
+named-checkzone example.com /var/named/example.com.zone  # zone 검사
+```
+
+> ⚠️ **함정**: `type master`는 주 서버, `type slave`는 보조 서버다. slave 영역에는 `masters { 주서버IP; };`를 함께 적어 어디서 데이터를 받아올지 알려야 한다. master/slave를 뒤바꾸거나, recursion을 외부 공개 서버에서 `yes`로 두는 것(오픈 리졸버 = DDoS 증폭에 악용됨)이 함정 보기로 나온다.
+<!-- /more -->
+
+## 정방향 zone 파일
 
 `/var/named/example.com.zone`:
 
@@ -186,9 +221,19 @@ ftp     IN  CNAME   www.example.com.
 - **`@`**는 영역 이름(`example.com.`) 자체를 가리키는 약어다.
 - 이름 칸이 **비어 있으면 바로 위 줄의 이름을 이어받는다.**
 
-zone 파일에서 이름이 점으로 끝나지 않으면(`www`), BIND가 영역 이름을 자동으로 붙여 `www.example.com.`으로 해석한다(이를 origin 부착이라 한다). 반대로 `www.example.com.`처럼 점으로 끝내면 그대로 절대 이름이 된다. CNAME·NS·MX의 대상은 **반드시 끝점을 붙여 FQDN으로** 적는 것이 안전하다 — 끝점을 빠뜨리면 `mail.example.com.example.com.`처럼 영역이 두 번 붙는 전형적 사고가 난다.
+```check
+q: zone 파일에서 MX 대상을 끝점 없이 `mail.example.com` 으로 적으면 해석되는 이름은?
+- mail.example.com.
++ mail.example.com.example.com.
+- mail
+why: 끝점이 없으면 영역 이름이 자동으로 한 번 더 붙습니다(origin 부착).
+```
 
-## 역방향 zone 파일 — IP에서 이름으로 (PTR)
+<!-- more -->
+zone 파일에서 이름이 점으로 끝나지 않으면(`www`), BIND가 영역 이름을 자동으로 붙여 `www.example.com.`으로 해석한다(이를 origin 부착이라 한다). 반대로 `www.example.com.`처럼 점으로 끝내면 그대로 절대 이름이 된다. CNAME·NS·MX의 대상은 **반드시 끝점을 붙여 FQDN으로** 적는 것이 안전하다 — 끝점을 빠뜨리면 `mail.example.com.example.com.`처럼 영역이 두 번 붙는 전형적 사고가 난다.
+<!-- /more -->
+
+## 역방향 zone 파일
 
 - 역방향 조회는 IP를 거꾸로 뒤집은 특수 도메인 **`in-addr.arpa`**를 사용한다.
 - `192.168.1.0/24`의 역방향 영역은 **`1.168.192.in-addr.arpa`** — IP 옥텟을 역순으로 적는다.
@@ -210,9 +255,11 @@ $TTL 86400
 - 여기서 `20`은 `20.1.168.192.in-addr.arpa`를 뜻하며, 이는 IP `192.168.1.20`에 대응한다.
 - PTR 레코드의 대상(이름)은 **항상 FQDN(끝점 포함)**으로 적는다.
 
+<!-- more -->
 역방향 조회는 메일 서버 신뢰성 검증에 핵심이다. 받는 메일 서버는 보내는 IP의 PTR이 정상적인 이름으로 풀리는지 확인하고, PTR이 없거나 엉뚱하면 스팸으로 처리한다. IPv4는 `in-addr.arpa`, IPv6는 `ip6.arpa`를 쓴다는 차이도 있다.
+<!-- /more -->
 
-## 직접 쳐보기 — DNS 조회 도구
+## 직접 쳐보기: dig
 
 - 설정을 마쳤다면 **`dig`로 검증**한다. `dig`는 BIND에 포함된 표준 진단 도구다.
 

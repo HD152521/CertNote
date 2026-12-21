@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - Apache 웹 서버: httpd.conf와 가상 호스트의 모든 것
 
-## 📌 핵심 정리
+오늘은 Apache 웹 서버의 설정 파일과 가상 호스트를 본다.
+
+## 먼저 한눈에 보기
 
 - 웹 서버 설정은 **"어떤 요청을, 어느 파일로, 누구에게 보여 줄 것인가"**를 지시어로 선언하는 일이다.
 - 세 축만 잡으면 httpd.conf가 읽힌다 — **`DocumentRoot`(파일 위치) · `<Directory>`(접근 권한) · `<VirtualHost>`(사이트별 분기)**.
@@ -8,10 +11,21 @@
 - 보안 3종: **`User apache`로 권한 낮추기**, 운영에서 **`Options Indexes` 끄기**, Apache 2.4의 **`Require` 문법** 쓰기(2.2는 `Order`/`Allow`).
 - 설정을 고쳤으면 **반드시 `httpd -t`로 문법 검사 후 재시작**. 가상 호스트 목록은 `httpd -S`, 모듈은 `httpd -M`.
 
-## Apache 설치와 디렉터리 구조
+## Apache 설치와 디렉터리
 
 - RHEL/CentOS 계열에서 Apache의 **패키지·데몬 이름은 모두 `httpd`**다(데비안 계열은 `apache2`).
 
+| 경로 | 역할 |
+|------|------|
+| `/etc/httpd/conf/httpd.conf` | 메인 설정 파일 |
+| `/etc/httpd/conf.d/` | 추가 설정(가상 호스트 등)을 분리해 두는 디렉터리 |
+| `/etc/httpd/conf.modules.d/` | 모듈 로드 설정 |
+| `/var/www/html/` | 기본 DocumentRoot(웹 문서 루트) |
+| `/var/log/httpd/` | access_log, error_log |
+
+`httpd.conf` 안의 `Include conf.d/*.conf` 덕분에 가상 호스트나 추가 설정을 메인 파일에 욱여넣지 않고 `conf.d/`에 파일로 분리할 수 있다. 메인 설정은 깔끔히 두고 사이트별 설정은 별도 파일로 — 이것이 운영에서 권장되는 구조다. 설정을 고쳤다면 반드시 `httpd -t`로 문법을 검사한 뒤 재시작해야, 오타 한 줄로 서버 전체가 죽는 사고를 막는다.
+
+<!-- more -->
 ```bash
 # 설치
 yum install httpd
@@ -28,16 +42,7 @@ apachectl configtest            # 동일
 # 적용된 가상 호스트 목록 확인
 httpd -S
 ```
-
-| 경로 | 역할 |
-|------|------|
-| `/etc/httpd/conf/httpd.conf` | 메인 설정 파일 |
-| `/etc/httpd/conf.d/` | 추가 설정(가상 호스트 등)을 분리해 두는 디렉터리 |
-| `/etc/httpd/conf.modules.d/` | 모듈 로드 설정 |
-| `/var/www/html/` | 기본 DocumentRoot(웹 문서 루트) |
-| `/var/log/httpd/` | access_log, error_log |
-
-`httpd.conf` 안의 `Include conf.d/*.conf` 덕분에 가상 호스트나 추가 설정을 메인 파일에 욱여넣지 않고 `conf.d/`에 파일로 분리할 수 있다. 메인 설정은 깔끔히 두고 사이트별 설정은 별도 파일로 — 이것이 운영에서 권장되는 구조다. 설정을 고쳤다면 반드시 `httpd -t`로 문법을 검사한 뒤 재시작해야, 오타 한 줄로 서버 전체가 죽는 사고를 막는다.
+<!-- /more -->
 
 ## httpd.conf 핵심 지시어
 
@@ -59,6 +64,17 @@ CustomLog "logs/access_log" combined   # 접근 로그 경로·형식
 LogLevel warn                    # 로그 기록 수준
 ```
 
+Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인딩 가능)를 연 뒤, 실제 요청 처리는 권한이 낮은 `apache` 계정으로 내려가서(privilege drop) 처리한다. 그래서 `User apache`/`Group apache` 설정이 보안의 핵심이다 — 혹시 웹 애플리케이션이 뚫려도 root가 아닌 제한된 계정으로만 동작하므로 피해 범위가 줄어든다. `User root`로 두는 것은 심각한 보안 실수다.
+
+```check
+q: Apache 데몬을 root 가 아닌 전용 계정으로 동작시키려고 지정하는 지시어는?
+- DocumentRoot
+- ServerRoot
++ User / Group
+why: root 로 포트를 연 뒤 User/Group 계정으로 권한을 낮춰 피해 범위를 줄입니다.
+```
+
+<!-- more -->
 | 지시어 | 역할 |
 |--------|------|
 | `Listen` | Apache가 대기할 포트(기본 80, HTTPS 443) |
@@ -68,10 +84,9 @@ LogLevel warn                    # 로그 기록 수준
 | `ServerRoot` | 설정·로그·모듈의 기준 경로 |
 | `User` / `Group` | 보안을 위해 root가 아닌 전용 계정으로 동작 |
 | `LogLevel` | 로그 상세도(debug/info/warn/error 등) |
+<!-- /more -->
 
-Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인딩 가능)를 연 뒤, 실제 요청 처리는 권한이 낮은 `apache` 계정으로 내려가서(privilege drop) 처리한다. 그래서 `User apache`/`Group apache` 설정이 보안의 핵심이다 — 혹시 웹 애플리케이션이 뚫려도 root가 아닌 제한된 계정으로만 동작하므로 피해 범위가 줄어든다. `User root`로 두는 것은 심각한 보안 실수다.
-
-## Directory 블록 — 디렉터리별 접근 제어
+## Directory 블록과 접근 제어
 
 - 특정 디렉터리에 대한 권한·옵션은 **`<Directory>` 블록**으로 지정한다.
 
@@ -93,9 +108,7 @@ Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인
 
 > ⚠️ **함정**: Apache 2.2와 2.4는 접근 제어 문법이 다르다. **2.2는 `Order allow,deny` / `Allow from` / `Deny from`**을, **2.4는 `Require all granted` / `Require ip ...`**을 쓴다. 또한 `Options Indexes`를 켜 두면 index.html이 없는 디렉터리의 파일 목록이 그대로 노출되는 보안 문제가 생긴다 — 운영 서버에서는 보통 끈다. `AllowOverride None`이면 .htaccess가 아예 무시된다는 점도 함정으로 나온다.
 
-## 가상 호스트 — 한 서버에서 여러 사이트
-
-![같은 IP와 포트로 온 요청을 Host 헤더와 ServerName 비교로 사이트별 DocumentRoot에 연결한다](/diagrams/linux-master-1-w9-name-vhost.svg)
+## 가상 호스트
 
 - 물리 서버 한 대로 `site-a.com`과 `site-b.com`을 동시에 서비스하려면 **가상 호스트**를 쓴다. 방식은 두 가지다.
 
@@ -123,6 +136,21 @@ Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인
 - 둘 다 같은 `*:80`(모든 IP의 80번 포트)을 듣는다.
 - Apache는 클라이언트가 보낸 HTTP **Host 헤더**의 도메인명이 어느 `ServerName`과 일치하는지로 사이트를 가른다.
 
+이름 기반 가상 호스트가 가능한 이유는 HTTP/1.1부터 요청에 **Host 헤더**가 필수가 되어, 같은 IP로 들어와도 "어느 도메인을 원하는지"가 요청 안에 담기기 때문이다. 이 덕분에 IP 하나로 수백 개 사이트를 돌릴 수 있다. 만약 도메인과 무관하게 들어온 요청(매칭되는 ServerName 없음)은 **첫 번째로 정의된 VirtualHost**가 기본으로 처리한다.
+
+```demo
+w9d3-vhost-linux-master-1
+```
+
+```check
+q: 이름 기반 가상 호스트에서 Apache 가 어느 사이트로 보낼지 가르는 기준은?
+- 서버 NIC 의 MAC 주소
++ 요청의 Host 헤더
+- 클라이언트가 쓴 포트 번호
+why: 같은 IP·포트라도 Host 헤더의 도메인이 ServerName 과 맞는 사이트로 갑니다.
+```
+
+<!-- more -->
 **IP 기반 가상 호스트** — 서버에 여러 IP를 두고 IP로 구분:
 
 ```apache
@@ -137,11 +165,10 @@ Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인
 </VirtualHost>
 ```
 
-이름 기반 가상 호스트가 가능한 이유는 HTTP/1.1부터 요청에 **Host 헤더**가 필수가 되어, 같은 IP로 들어와도 "어느 도메인을 원하는지"가 요청 안에 담기기 때문이다. 이 덕분에 IP 하나로 수백 개 사이트를 돌릴 수 있다. 만약 도메인과 무관하게 들어온 요청(매칭되는 ServerName 없음)은 **첫 번째로 정의된 VirtualHost**가 기본으로 처리한다.
-
 초창기 웹(HTTP/1.0)에는 Host 헤더가 없어서, 서로 다른 사이트를 같은 서버에서 돌리려면 사이트마다 공인 IP를 따로 사 줘야 했다(IP 기반). IPv4 주소가 고갈되기 시작하면서 이는 큰 낭비였고, HTTP/1.1이 Host 헤더를 의무화하며 이름 기반 가상 호스트가 표준이 됐다. 오늘날 클라우드에서 도메인 하나당 IP를 사지 않고도 무수한 사이트를 운영할 수 있는 것이 이 변화의 결과다.
+<!-- /more -->
 
-## 모듈 — Apache의 확장 구조
+## 모듈
 
 - Apache는 핵심 기능 외의 것을 **모듈(module)**로 끼워 확장한다.
 - SSL, 재작성(rewrite), PHP 연동 등이 모두 모듈이다.
@@ -163,9 +190,11 @@ httpd -M
 | `mod_proxy` | 리버스 프록시·로드 밸런싱 |
 | `mod_dir` | DirectoryIndex 처리 |
 
+<!-- more -->
 Apache의 동작 모델은 **MPM(Multi-Processing Module)**으로 결정된다. `prefork`는 요청마다 프로세스를 띄워 안정적이지만 메모리를 많이 쓰고(전통적 PHP 환경), `worker`/`event`는 스레드를 써서 동시 접속에 효율적이다. 한 서버에 동시 접속이 많아 메모리가 부족하다면 MPM 선택과 `MaxRequestWorkers` 같은 한계값 조정이 튜닝의 출발점이 된다.
+<!-- /more -->
 
-## 로그 — access_log와 error_log
+## 로그
 
 - Apache는 **두 가지 핵심 로그**를 남긴다.
 
@@ -183,7 +212,7 @@ tail -f /var/log/httpd/error_log
 
 > ⚠️ **함정**: `CustomLog`(또는 access_log)는 모든 요청을 기록하고, `ErrorLog`는 오류·진단 메시지를 기록한다. 둘을 혼동해 "404가 access_log가 아닌 error_log에만 남는다"는 식의 보기는 틀린다 — 404 같은 응답 코드는 access_log에 상태 코드로 남고, 설정 오류·모듈 실패 등은 error_log에 남는다.
 
-## 직접 쳐보기 — Apache 설정·검증
+## 직접 쳐보기
 
 ```bash
 # 1. 기본 페이지 만들기
