@@ -132,6 +132,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3], text: 'tar czvf 로 묶고 gzip 으로 압축해 백업합니다' },
       { active: [4], text: 'vi 로 설정 파일을 손을 떼지 않고 편집합니다' },
       { active: [0, 1, 2, 3, 4], text: '작은 도구를 파이프로 연결해 복잡한 작업을 조립하는 것이 명령행 사고방식입니다' },
+    ],
+  },
   'w3d3-jobstate-linux-master-1': {
     nodes: [
       { name: '포그라운드', sub: '끝날 때까지 셸이 묶임' },
@@ -203,6 +205,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [1, 4], text: 'named user ACL 에 있으면 그 항목을 적용하되 mask 로 제한됩니다' },
       { active: [2, 4], text: '소유 그룹이거나 named group ACL 에 있으면 그중 적용하며 mask 로 제한됩니다' },
       { active: [3], text: '아무에도 안 맞으면 other 권한이 적용됩니다' },
+    ],
+  },
   'w5d1-inode-linux-master-1': {
     nodes: [
       { name: '디렉터리', sub: '파일이름 → inode번호 목록' },
@@ -412,6 +416,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [2], text: 'systemctl 로 서비스를 정상 재기동합니다' },
       { active: [3], text: 'journalctl -u 서비스 -f 로 원인 로그를 확인합니다' },
       { active: [4], text: '재발 방지를 위해 cron 에 점검 작업을 겁니다' },
+    ],
+  },
   'w7d1-apt-linux-master-1': {
     nodes: [
       { name: '저장소', sub: 'sources.list 의 URL' },
@@ -588,6 +594,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [1, 2], text: '해당 호스트가 자기 MAC 을 유니캐스트로 알려 줍니다' },
       { active: [0, 2], text: '알아낸 IP↔MAC 은 ARP 캐시에 남습니다' },
       { active: [0, 3], text: '다른 네트워크면 상대의 MAC 이 아니라 게이트웨이의 MAC 을 알아냅니다' },
+    ],
+  },
   'w9d1-query-linux-master-1': {
     nodes: [
       { name: 'PC', sub: '재귀 질의를 보냄' },
@@ -761,6 +769,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [0], text: '원격에서 돌아도 응용프로그램은 항상 X 클라이언트입니다' },
       { active: [0, 1], text: 'X 클라이언트가 DISPLAY 가 가리키는 X 서버에 "이렇게 그려줘"라고 요청합니다' },
       { active: [1], text: '화면을 가진 내 앞 기기, 즉 X 서버가 하드웨어를 관리하며 실제로 그림을 그립니다' },
+    ],
+  },
   'w11d1-gates-linux-master-1': {
     nodes: [
       { name: '클라이언트', sub: '윈도 · smbclient' },
@@ -939,6 +949,8 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [1, 2], text: 'bg %1 로 멈춘 작업을 백그라운드에서 재개합니다' },
       { active: [2, 0], text: 'fg %1 로 다시 포그라운드로 가져옵니다' },
       { active: [0, 3], text: 'Ctrl + C(SIGINT)는 정지가 아니라 종료입니다' },
+    ],
+  },
   'w13d1-saveapply-linux-master-1': {
     nodes: [
       { name: 'nmcli con modify', sub: '프로파일에 저장' },
@@ -1168,130 +1180,6 @@ export const PICKS: Record<string, PickData> = {
       { name: 'poweroff.target', sub: '런레벨 0' },
       { name: 'rescue.target', sub: '런레벨 1' },
       { name: 'multi-user.target', sub: '런레벨 3' },
-  'w5d2-table-linux-master-1': {
-    boxes: [
-      { name: 'MBR', sub: 'BIOS 시대' },
-      { name: 'GPT', sub: 'UEFI 시대' },
-    ],
-    options: [
-      { label: '2TB 가 넘는 디스크', on: [1], note: 'MBR 은 2TB 이후 공간을 쓸 수 없어 대용량은 GPT 여야 합니다.' },
-      { label: '주 파티션 4개 제한', on: [0], note: '파티션 테이블 공간이 64바이트뿐이라 확장·논리 파티션으로 우회합니다.' },
-      { label: '파티션마다 고유 GUID', on: [1], note: '디스크 순서가 바뀌어도 파티션을 안정적으로 식별합니다.' },
-      { label: '논리 파티션은 5번부터', on: [0], note: '주 파티션이 1~4번이라 논리 파티션은 sda5 부터 시작합니다.' },
-      { label: '주+백업 이중 테이블', on: [1], note: 'GPT 는 디스크 앞뒤에 테이블을 둡니다.' },
-    ],
-  },
-  'w5d2-fstab-linux-master-1': {
-    boxes: [
-      { name: '① 장치', sub: 'UUID= 권장' },
-      { name: '② 마운트 포인트', sub: '붙일 디렉터리' },
-      { name: '③ 타입', sub: 'ext4 · xfs · swap' },
-      { name: '④ 옵션', sub: 'defaults · noauto' },
-      { name: '⑤ dump', sub: '백업 대상 여부' },
-      { name: '⑥ pass', sub: 'fsck 검사 순서' },
-    ],
-    options: [
-      { label: '장치명이 바뀌어도 안전하게', on: [0], note: 'sdb→sdc 처럼 이름이 바뀔 수 있어 UUID 로 적는 것이 정석입니다.' },
-      { label: 'swap 항목의 마운트 포인트', on: [1], note: 'swap 은 none 또는 swap 으로 적습니다.' },
-      { label: '부팅 시 자동 마운트 안 함', on: [3], note: 'noauto 옵션이면 수동 mount 만 허용됩니다.' },
-      { label: '백업 도구 dump 용 플래그', on: [4], note: '거의 항상 0 입니다.' },
-      { label: '루트는 1, 나머지 2, 안 함 0', on: [5], note: '1번을 먼저 검사하고 2번들은 병렬로 검사합니다.' },
-    ],
-  },
-  'w5d3-swap-linux-master-1': {
-    boxes: [
-      { name: 'mkswap', sub: '스왑 시그니처 기록' },
-      { name: 'swapon', sub: '활성화' },
-      { name: 'swapoff', sub: '비활성화' },
-      { name: 'swapon -s', sub: '상태 확인' },
-      { name: 'fstab', sub: 'none swap sw 0 0' },
-    ],
-    options: [
-      { label: '스왑 영역 초기화', on: [0], note: '파일시스템이 아니라 스왑 시그니처와 헤더를 씁니다.' },
-      { label: '스왑 켜기', on: [1], note: '스왑은 mount 가 아니라 swapon 으로 켭니다.' },
-      { label: '스왑 끄기', on: [2], note: '정리할 때 swapoff 를 씁니다.' },
-      { label: '켜진 스왑 보기', on: [3], note: 'cat /proc/swaps 와 free -h 로도 봅니다.' },
-      { label: '부팅 때 자동으로 켜기', on: [4], note: '등록 후 swapon -a 로 일괄 활성화합니다.' },
-    ],
-  },
-  'w5d4-raid-linux-master-1': {
-    boxes: [
-      { name: 'RAID 0', sub: '스트라이핑' },
-      { name: 'RAID 1', sub: '미러링' },
-      { name: 'RAID 5', sub: '분산 패리티' },
-      { name: 'RAID 6', sub: '이중 패리티' },
-      { name: 'RAID 10', sub: '1+0' },
-    ],
-    options: [
-      { label: '최소 디스크 2장', on: [0, 1], note: 'RAID 0 과 1 은 2장이면 됩니다.' },
-      { label: '최소 디스크 4장', on: [3, 4], note: 'RAID 6 과 10 은 4장이 필요합니다.' },
-      { label: '패리티를 쓴다', on: [2, 3], note: '패리티는 5 와 6 만 씁니다. RAID 1 은 단순 미러입니다.' },
-      { label: '디스크 한 장도 못 견딘다', on: [0], note: 'RAID 0 은 하나 죽으면 전멸입니다.' },
-      { label: '두 장이 죽어도 복구', on: [3], note: 'RAID 6 은 이중 패리티라 2장까지 견딥니다.' },
-    ],
-  },
-  'w5d4-tools-linux-master-1': {
-    boxes: [
-      { name: 'df', sub: '파일시스템 용량' },
-      { name: 'du', sub: '경로 사용량' },
-      { name: 'lsblk', sub: '장치 트리' },
-      { name: 'blkid', sub: 'UUID · 타입' },
-      { name: 'fsck', sub: '무결성 검사' },
-    ],
-    options: [
-      { label: '파일시스템에 남은 용량', on: [0], note: 'df -h 로 마운트된 FS 단위의 용량을 봅니다.' },
-      { label: '이 디렉터리가 차지하는 용량', on: [1], note: 'du -sh 로 경로 단위 합계를 봅니다.' },
-      { label: '디스크-파티션-마운트 관계', on: [2], note: 'lsblk -f 로 FSTYPE 과 UUID 도 함께 봅니다.' },
-      { label: 'fstab 에 쓸 UUID 확인', on: [3], note: 'blkid /dev/sdb1 로 UUID 와 TYPE 을 봅니다.' },
-      { label: '파일시스템 손상 복구', on: [4], note: '반드시 언마운트 상태에서 실행합니다.' },
-    ],
-  },
-  'w5d5-layer-linux-master-1': {
-    boxes: [
-      { name: 'RAID', sub: 'mdadm' },
-      { name: 'LVM', sub: 'PV · VG · LV' },
-      { name: '파일시스템', sub: 'ext4 · xfs' },
-      { name: '쿼터', sub: 'soft · hard' },
-    ],
-    options: [
-      { label: '디스크 한 장이 죽어도 버티기', on: [0], note: 'RAID 가 안전성을 담당합니다.' },
-      { label: '서비스 중단 없이 용량 늘리기', on: [1], note: 'LVM 이 유연성을 담당합니다.' },
-      { label: '파일 이름·inode·블록 구조', on: [2], note: '파일시스템이 데이터 구조를 담당합니다.' },
-      { label: '한 사용자의 디스크 독식 막기', on: [3], note: '쿼터가 공정성을 담당합니다.' },
-    ],
-  },
-  'w6d1-bottleneck-linux-master-1': {
-    boxes: [
-      { name: 'CPU bound', sub: '%user+%system 높음' },
-      { name: 'I/O bound', sub: '%iowait 높음' },
-      { name: '메모리 부족', sub: 'si · so 지속' },
-    ],
-    options: [
-      { label: 'vmstat 의 r 이 코어 수보다 큼', on: [0], note: '실행 대기가 코어 수를 넘으면 CPU 가 모자란 것입니다.' },
-      { label: 'iostat 의 %util 이 100% 근접', on: [1], note: '디스크 장치가 포화 상태입니다. await 도 급증합니다.' },
-      { label: 'ps 에 D 상태 프로세스가 많음', on: [1], note: '인터럽트 불가 대기는 주로 디스크 I/O 입니다.' },
-      { label: 'sar -W 의 pswpout/s 증가', on: [2], note: '스왑 in/out 이 계속 발생하면 진짜 메모리 부족입니다.' },
-      { label: '코어 하나만 포화(mpstat)', on: [0], note: '코어별 부하는 mpstat -P ALL 로 봅니다.' },
-    ],
-  },
-  'w6d2-zombie-linux-master-1': {
-    boxes: [
-      { name: '좀비', sub: '죽은 자식 + 안 거두는 부모' },
-      { name: '고아', sub: '산 자식 + 죽은 부모' },
-    ],
-    options: [
-      { label: 'STAT 이 Z, defunct 로 표시', on: [0], note: '이미 종료됐지만 부모가 wait() 하지 않아 흔적만 남았습니다.' },
-      { label: 'PPID 가 1번으로 바뀜', on: [1], note: '부모를 잃으면 PID 1번(systemd/init)에 입양됩니다.' },
-      { label: '다량 누적되면 PID 고갈 위험', on: [0], note: 'PID 슬롯을 점유합니다.' },
-      { label: '시스템에 무해', on: [1], note: '1번이 나중에 wait() 로 깔끔히 회수합니다.' },
-      { label: '해결: 부모 종료·재시작', on: [0], note: 'kill -9 는 소용없고 표적은 부모입니다.' },
-    ],
-  },
-  'w6d3-target-linux-master-1': {
-    boxes: [
-      { name: 'poweroff.target', sub: '런레벨 0' },
-      { name: 'rescue.target', sub: '런레벨 1' },
-      { name: 'multi-user.target', sub: '런레벨 2·3·4' },
       { name: 'graphical.target', sub: '런레벨 5' },
       { name: 'reboot.target', sub: '런레벨 6' },
     ],
@@ -1533,6 +1421,8 @@ export const PICKS: Record<string, PickData> = {
       { label: 'IP 별 접속 빈도를 높은 순으로 본다', on: [2], note: 'awk 로 첫 필드를 뽑고 sort | uniq -c | sort -nr 입니다.' },
       { label: '상태코드 200 을 OK 로 바꿔 출력한다', on: [3], note: "sed 's/ 200$/ OK/' 입니다." },
       { label: '묶어서 백업하고 내용을 확인한다', on: [4], note: 'tar czvf 로 만들고 tar tzvf 로 들여다봅니다.' },
+    ],
+  },
   'w3d1-startup-linux-master-1': {
     boxes: [
       { name: '/etc/profile', sub: '전역 · 로그인 셸' },
@@ -1637,6 +1527,136 @@ export const PICKS: Record<string, PickData> = {
       { label: 'find / -perm -4000 으로 SetUID 점검', on: [3], note: '의도치 않은 SetUID 바이너리를 찾는 보안 감사 명령입니다.' },
       { label: '신규 직원 첫 로그인 때 암호 강제 변경', on: [0, 1], note: 'chage -d 0 으로 shadow 의 마지막 변경일을 0 으로 만듭니다.' },
       { label: 'SetGID 협업 디렉터리 구축', on: [1, 2, 3], note: '그룹 생성(Day 2)과 권한(Day 3), SetGID 2775(Day 4)가 함께 쓰입니다.' },
+    ],
+  },
+  'w5d2-table-linux-master-1': {
+    boxes: [
+      { name: 'MBR', sub: 'BIOS 시대' },
+      { name: 'GPT', sub: 'UEFI 시대' },
+    ],
+    options: [
+      { label: '2TB 가 넘는 디스크', on: [1], note: 'MBR 은 2TB 이후 공간을 쓸 수 없어 대용량은 GPT 여야 합니다.' },
+      { label: '주 파티션 4개 제한', on: [0], note: '파티션 테이블 공간이 64바이트뿐이라 확장·논리 파티션으로 우회합니다.' },
+      { label: '파티션마다 고유 GUID', on: [1], note: '디스크 순서가 바뀌어도 파티션을 안정적으로 식별합니다.' },
+      { label: '논리 파티션은 5번부터', on: [0], note: '주 파티션이 1~4번이라 논리 파티션은 sda5 부터 시작합니다.' },
+      { label: '주+백업 이중 테이블', on: [1], note: 'GPT 는 디스크 앞뒤에 테이블을 둡니다.' },
+    ],
+  },
+  'w5d2-fstab-linux-master-1': {
+    boxes: [
+      { name: '① 장치', sub: 'UUID= 권장' },
+      { name: '② 마운트 포인트', sub: '붙일 디렉터리' },
+      { name: '③ 타입', sub: 'ext4 · xfs · swap' },
+      { name: '④ 옵션', sub: 'defaults · noauto' },
+      { name: '⑤ dump', sub: '백업 대상 여부' },
+      { name: '⑥ pass', sub: 'fsck 검사 순서' },
+    ],
+    options: [
+      { label: '장치명이 바뀌어도 안전하게', on: [0], note: 'sdb→sdc 처럼 이름이 바뀔 수 있어 UUID 로 적는 것이 정석입니다.' },
+      { label: 'swap 항목의 마운트 포인트', on: [1], note: 'swap 은 none 또는 swap 으로 적습니다.' },
+      { label: '부팅 시 자동 마운트 안 함', on: [3], note: 'noauto 옵션이면 수동 mount 만 허용됩니다.' },
+      { label: '백업 도구 dump 용 플래그', on: [4], note: '거의 항상 0 입니다.' },
+      { label: '루트는 1, 나머지 2, 안 함 0', on: [5], note: '1번을 먼저 검사하고 2번들은 병렬로 검사합니다.' },
+    ],
+  },
+  'w5d3-swap-linux-master-1': {
+    boxes: [
+      { name: 'mkswap', sub: '스왑 시그니처 기록' },
+      { name: 'swapon', sub: '활성화' },
+      { name: 'swapoff', sub: '비활성화' },
+      { name: 'swapon -s', sub: '상태 확인' },
+      { name: 'fstab', sub: 'none swap sw 0 0' },
+    ],
+    options: [
+      { label: '스왑 영역 초기화', on: [0], note: '파일시스템이 아니라 스왑 시그니처와 헤더를 씁니다.' },
+      { label: '스왑 켜기', on: [1], note: '스왑은 mount 가 아니라 swapon 으로 켭니다.' },
+      { label: '스왑 끄기', on: [2], note: '정리할 때 swapoff 를 씁니다.' },
+      { label: '켜진 스왑 보기', on: [3], note: 'cat /proc/swaps 와 free -h 로도 봅니다.' },
+      { label: '부팅 때 자동으로 켜기', on: [4], note: '등록 후 swapon -a 로 일괄 활성화합니다.' },
+    ],
+  },
+  'w5d4-raid-linux-master-1': {
+    boxes: [
+      { name: 'RAID 0', sub: '스트라이핑' },
+      { name: 'RAID 1', sub: '미러링' },
+      { name: 'RAID 5', sub: '분산 패리티' },
+      { name: 'RAID 6', sub: '이중 패리티' },
+      { name: 'RAID 10', sub: '1+0' },
+    ],
+    options: [
+      { label: '최소 디스크 2장', on: [0, 1], note: 'RAID 0 과 1 은 2장이면 됩니다.' },
+      { label: '최소 디스크 4장', on: [3, 4], note: 'RAID 6 과 10 은 4장이 필요합니다.' },
+      { label: '패리티를 쓴다', on: [2, 3], note: '패리티는 5 와 6 만 씁니다. RAID 1 은 단순 미러입니다.' },
+      { label: '디스크 한 장도 못 견딘다', on: [0], note: 'RAID 0 은 하나 죽으면 전멸입니다.' },
+      { label: '두 장이 죽어도 복구', on: [3], note: 'RAID 6 은 이중 패리티라 2장까지 견딥니다.' },
+    ],
+  },
+  'w5d4-tools-linux-master-1': {
+    boxes: [
+      { name: 'df', sub: '파일시스템 용량' },
+      { name: 'du', sub: '경로 사용량' },
+      { name: 'lsblk', sub: '장치 트리' },
+      { name: 'blkid', sub: 'UUID · 타입' },
+      { name: 'fsck', sub: '무결성 검사' },
+    ],
+    options: [
+      { label: '파일시스템에 남은 용량', on: [0], note: 'df -h 로 마운트된 FS 단위의 용량을 봅니다.' },
+      { label: '이 디렉터리가 차지하는 용량', on: [1], note: 'du -sh 로 경로 단위 합계를 봅니다.' },
+      { label: '디스크-파티션-마운트 관계', on: [2], note: 'lsblk -f 로 FSTYPE 과 UUID 도 함께 봅니다.' },
+      { label: 'fstab 에 쓸 UUID 확인', on: [3], note: 'blkid /dev/sdb1 로 UUID 와 TYPE 을 봅니다.' },
+      { label: '파일시스템 손상 복구', on: [4], note: '반드시 언마운트 상태에서 실행합니다.' },
+    ],
+  },
+  'w5d5-layer-linux-master-1': {
+    boxes: [
+      { name: 'RAID', sub: 'mdadm' },
+      { name: 'LVM', sub: 'PV · VG · LV' },
+      { name: '파일시스템', sub: 'ext4 · xfs' },
+      { name: '쿼터', sub: 'soft · hard' },
+    ],
+    options: [
+      { label: '디스크 한 장이 죽어도 버티기', on: [0], note: 'RAID 가 안전성을 담당합니다.' },
+      { label: '서비스 중단 없이 용량 늘리기', on: [1], note: 'LVM 이 유연성을 담당합니다.' },
+      { label: '파일 이름·inode·블록 구조', on: [2], note: '파일시스템이 데이터 구조를 담당합니다.' },
+      { label: '한 사용자의 디스크 독식 막기', on: [3], note: '쿼터가 공정성을 담당합니다.' },
+    ],
+  },
+  'w6d1-bottleneck-linux-master-1': {
+    boxes: [
+      { name: 'CPU bound', sub: '%user+%system 높음' },
+      { name: 'I/O bound', sub: '%iowait 높음' },
+      { name: '메모리 부족', sub: 'si · so 지속' },
+    ],
+    options: [
+      { label: 'vmstat 의 r 이 코어 수보다 큼', on: [0], note: '실행 대기가 코어 수를 넘으면 CPU 가 모자란 것입니다.' },
+      { label: 'iostat 의 %util 이 100% 근접', on: [1], note: '디스크 장치가 포화 상태입니다. await 도 급증합니다.' },
+      { label: 'ps 에 D 상태 프로세스가 많음', on: [1], note: '인터럽트 불가 대기는 주로 디스크 I/O 입니다.' },
+      { label: 'sar -W 의 pswpout/s 증가', on: [2], note: '스왑 in/out 이 계속 발생하면 진짜 메모리 부족입니다.' },
+      { label: '코어 하나만 포화(mpstat)', on: [0], note: '코어별 부하는 mpstat -P ALL 로 봅니다.' },
+    ],
+  },
+  'w6d2-zombie-linux-master-1': {
+    boxes: [
+      { name: '좀비', sub: '죽은 자식 + 안 거두는 부모' },
+      { name: '고아', sub: '산 자식 + 죽은 부모' },
+    ],
+    options: [
+      { label: 'STAT 이 Z, defunct 로 표시', on: [0], note: '이미 종료됐지만 부모가 wait() 하지 않아 흔적만 남았습니다.' },
+      { label: 'PPID 가 1번으로 바뀜', on: [1], note: '부모를 잃으면 PID 1번(systemd/init)에 입양됩니다.' },
+      { label: '다량 누적되면 PID 고갈 위험', on: [0], note: 'PID 슬롯을 점유합니다.' },
+      { label: '시스템에 무해', on: [1], note: '1번이 나중에 wait() 로 깔끔히 회수합니다.' },
+      { label: '해결: 부모 종료·재시작', on: [0], note: 'kill -9 는 소용없고 표적은 부모입니다.' },
+    ],
+  },
+  'w6d3-target-linux-master-1': {
+    boxes: [
+      { name: 'poweroff.target', sub: '런레벨 0' },
+      { name: 'rescue.target', sub: '런레벨 1' },
+      { name: 'multi-user.target', sub: '런레벨 2·3·4' },
+      { name: 'graphical.target', sub: '런레벨 5' },
+      { name: 'reboot.target', sub: '런레벨 6' },
+    ],
+    options: [
       { label: '시스템 종료', on: [0], note: '런레벨 0 은 poweroff.target 입니다.' },
       { label: '복구용 단일 사용자 모드', on: [1], note: '런레벨 1 은 rescue.target 입니다.' },
       { label: '서버의 텍스트 환경', on: [2], note: '런레벨 2·3·4 가 multi-user.target 하나로 합쳐졌습니다.' },
@@ -1672,6 +1692,8 @@ export const PICKS: Record<string, PickData> = {
       { label: '매월 1일 자정 (0 0 1 * *)', on: [0, 1, 2], note: '일 필드에 1 을 줍니다.' },
       { label: '평일 오전 9시 (0 9 * * 1-5)', on: [0, 1, 4], note: '요일 1-5 는 월~금입니다.' },
       { label: '10분마다 (*/10 * * * *)', on: [0], note: '/ 는 간격을 뜻합니다.' },
+    ],
+  },
   'w7d1-layers-linux-master-1': {
     boxes: [
       { name: 'rpm', sub: 'Red Hat 저수준' },
@@ -1803,6 +1825,8 @@ export const PICKS: Record<string, PickData> = {
       { label: '상대에게 도달이 안 된다', on: [1], note: '3계층 문제는 ping, 경로는 traceroute 입니다.' },
       { label: '포트가 안 열린다', on: [2], note: '4계층 문제는 ss 로 봅니다.' },
       { label: '이름이 안 풀린다', on: [3], note: '7계층 DNS 문제는 dig 로 봅니다.' },
+    ],
+  },
   'w9d1-record-linux-master-1': {
     boxes: [
       { name: 'A', sub: 'IPv4' },
@@ -1892,6 +1916,8 @@ export const PICKS: Record<string, PickData> = {
       { label: '원격 셸과 scp·sftp·터널을 한 포트로', on: [2], note: 'SSH 22 번 하나로 모두 처리합니다.' },
       { label: '암호화 없는 레거시 원격 접속', on: [3], note: 'Telnet 은 23번 평문입니다.' },
       { label: ':1 디스플레이의 원격 데스크톱', on: [4], note: '5900 + 1 = 5901 입니다.' },
+    ],
+  },
   'w11d1-daemon-linux-master-1': {
     boxes: [
       { name: 'smbd', sub: 'TCP 139 · 445' },
@@ -1978,6 +2004,8 @@ export const PICKS: Record<string, PickData> = {
       { label: '재부팅해도 마운트 유지', on: [4], note: '영구 마운트는 /etc/fstab 등록이 필수입니다.' },
       { label: '미래의 특정 시각에 한 번만 실행', on: [2], note: 'at 은 일회성, 반복이 아닙니다.' },
       { label: '정기적으로 반복 실행', on: [5], note: '반복은 cron 입니다.' },
+    ],
+  },
   'w13d2-map-linux-master-1': {
     boxes: [
       { name: 'Apache', sub: 'httpd.conf' },
