@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 데이터 수집: Kinesis·Glue·배치 vs 스트리밍
+
+오늘은 학습 데이터가 들어오는 길을 본다. Kinesis 네 종류, Glue, 배치 수집 경로다.
 
 ## 📌 핵심 정리
 
@@ -30,6 +33,21 @@
         · 샤드 관리  · 보관(retention)  · 소비자별 독립 오프셋
 ```
 
+> ⚠️ **함정**: "실시간이니까 무조건 KDS"는 오답 유도다. 지문에 소비자가 하나뿐이고 "코드 없이", "관리 부담 최소"라는 단서가 있으면 Firehose가 정답이다. 반대로 "재처리", "여러 팀이 각자 소비"가 보이면 Firehose는 탈락한다.
+
+```demo
+w1d3-kinesis-mls-c01
+```
+
+```check
+q: 소비자가 하나뿐이고 "코드 없이, 관리 부담 최소"로 S3에 쌓으려 한다. 알맞은 것은?
+- Kinesis Data Streams
++ Kinesis Data Firehose
+- Kinesis Video Streams
+why: 재처리나 다중 소비자 단서가 없으면 Firehose가 정답입니다. 단서가 있으면 Firehose는 탈락합니다.
+```
+
+<!-- more -->
 ```python
 import boto3, json
 kinesis = boto3.client("kinesis")
@@ -53,8 +71,7 @@ firehose.put_record(
 ```
 
 KDS는 샤드(shard) 단위로 처리량을 확장한다. 샤드 하나가 쓰기 1MB/s·1,000 records/s, 읽기 2MB/s를 처리하므로 트래픽이 늘면 샤드를 늘려야 한다(또는 on-demand 모드). 또한 KDS는 데이터를 보관(retention)해 여러 소비자가 같은 데이터를 독립적으로 읽고 재처리할 수 있다(replay). 반면 Firehose는 보관·재생이 없고 목적지 적재만 책임지는 "fire and forget" 파이프다.
-
-> ⚠️ **함정**: "실시간이니까 무조건 KDS"는 오답 유도다. 지문에 소비자가 하나뿐이고 "코드 없이", "관리 부담 최소"라는 단서가 있으면 Firehose가 정답이다. 반대로 "재처리", "여러 팀이 각자 소비"가 보이면 Firehose는 탈락한다.
+<!-- /more -->
 
 ## Glue: 서버리스 ETL과 데이터 카탈로그
 
@@ -88,6 +105,7 @@ glueContext.write_dynamic_frame.from_options(
 )
 ```
 
+<!-- more -->
 Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마가 제각각인 반정형 데이터(JSON 등)를 스키마 강제 없이 다룰 수 있다(스키마 불일치 행을 버리지 않고 보존). 정형 변환이 끝나면 `toDF()`로 일반 Spark DataFrame으로 바꿔 익숙한 연산을 쓴다. Crawler가 채운 Data Catalog 덕에 Athena로 즉시 SQL 탐색이 가능해, ML 전처리 전 데이터 이해(EDA) 단계가 빨라진다.
 
 ### 수집·카탈로그 관련 도구 헷갈림 정리
@@ -99,12 +117,11 @@ Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마
 | Kinesis Firehose | 스트림을 목적지로 적재 | 보관·재생·다소비자를 지원하지 않는다 |
 | Athena | 카탈로그 기반 SQL 조회 | 대규모 반복 ETL 실행 엔진이 아니다 |
 | DMS | DB → 데이터 레이크 마이그레이션·CDC | 피처 엔지니어링을 하지 않는다 |
+<!-- /more -->
 
 ## 배치 수집 경로: 스트림이 아닌 데이터는 어떻게 들어오나
 
 모든 데이터가 스트림으로 오는 것은 아니다. 운영 DB·외부 파일·온프레미스 저장소에서 들어오는 경로도 알아 둬야 한다.
-
-![스트리밍은 Kinesis를 거쳐 S3로, 배치는 DMS·DataSync·Snow로 S3로 들어오고 Glue가 이어받는다.](/diagrams/mls-c01-w1-ingest-streaming-vs-batch.svg)
 
 | 도구 | 하는 일 | 언제 고르나 |
 |---|---|---|
@@ -116,6 +133,18 @@ Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마
 
 > ⚠️ **함정**: "페타바이트를 옮겨야 한다"는 지문에서 네트워크 전송(DataSync)만 보고 고르면 회선 속도라는 제약을 놓친다. 전송에 몇 주가 걸린다는 단서가 있으면 Snow 계열이 정답 후보다.
 
+```demo
+w1d3-batch-mls-c01
+```
+
+```check
+q: 페타바이트를 옮겨야 하는데 회선으로는 몇 주가 걸린다. 후보는?
+- DataSync
++ Snow 계열
+- Kinesis Firehose
+why: 회선 속도가 제약이면 물리 장치로 옮기는 Snow 계열이 정답 후보입니다.
+```
+
 ## 스트리밍 수집에서 자주 깨지는 것
 
 스트리밍은 배치보다 운영 난이도가 높다. 시험에도 이 어려움이 그대로 나온다.
@@ -125,8 +154,6 @@ Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마
 - **지연 도착(late arrival)**: 네트워크 지연으로 늦게 온 이벤트가 이미 닫힌 윈도우에 속할 수 있다. Flink의 워터마크 개념이 이를 다룬다.
 - **핫 샤드(hot shard)**: PartitionKey가 한쪽으로 쏠리면 특정 샤드만 포화된다. 키 설계가 곧 처리량 설계다.
 - **용량 관리**: 프로비저닝 모드는 샤드 수를 직접 관리하고, on-demand 모드는 트래픽에 맞춰 자동 조절한다.
-
-![PartitionKey 는 같은 키를 같은 샤드로 보내 순서를 지키지만, 키가 한쪽으로 쏠리면 한 샤드만 포화되는 핫 샤드가 생긴다.](/diagrams/mls-c01-w1-kds-partitionkey.svg)
 
 ## 배치 학습 데이터 vs 스트리밍 학습 데이터
 
@@ -155,7 +182,9 @@ ML 데이터 수집은 두 패턴으로 나뉜다.
 
 람다 아키텍처는 같은 데이터를 **스피드 레이어**(스트리밍, 저지연 근사)와 **배치 레이어**(주기적, 정확·완전)로 동시에 처리해 둘의 장점을 합친다. ML에서는 Firehose로 모든 이벤트를 S3에 축적(배치 재학습용)하면서, KDS+Flink로 실시간 피처를 계산(즉시 추론용)하는 형태로 자주 쓰인다. 다만 두 경로의 피처 계산 로직이 어긋나면 training-serving skew가 생기므로 일관성 관리가 중요하다.
 
+<!-- more -->
 람다 아키텍처의 진짜 비용은 인프라가 아니라 **로직 이중 관리**다. 실시간 경로와 배치 경로에서 "최근 5분 거래 횟수"를 다르게 계산하면 모델은 학습 때 본 적 없는 값을 추론 때 받는다. Feature Store로 정의를 한 곳에 모으는 것이 정석 대응이다.
+<!-- /more -->
 
 ## Firehose의 변환 기능
 
@@ -185,6 +214,9 @@ Firehose는 "그냥 배달"만 하지 않는다. 배달 도중 가벼운 가공�
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **샤드(shard)** : Kinesis Data Streams의 처리량 단위. 늘리면 쓰기·읽기 용량이 함께 늘어난다.
 - **PartitionKey** : 레코드를 어느 샤드에 넣을지 정하는 키. 같은 키는 같은 샤드로 가서 순서가 보장된다.
 - **retention(보관 기간)** : 스트림이 데이터를 붙들고 있는 기간. 이 기간 안이면 소비자가 다시 읽을 수 있다.
@@ -195,6 +227,7 @@ Firehose는 "그냥 배달"만 하지 않는다. 배달 도중 가벼운 가공�
 - **람다 아키텍처** : 같은 데이터를 실시간 경로와 배치 경로로 동시에 처리해 신선도와 정확성을 함께 얻는 설계.
 - **CDC(변경 데이터 캡처)** : 운영 DB에서 바뀐 행만 뽑아 계속 흘려보내는 방식. DMS가 대표 도구다.
 - **MSK** : AWS의 관리형 Apache Kafka. Kinesis 대신 Kafka 생태계를 쓰고 싶을 때의 선택지.
+<!-- /more -->
 
 ## 📝 연습 문제
 

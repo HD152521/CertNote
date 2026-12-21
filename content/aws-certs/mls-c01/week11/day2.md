@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - MLOps 자동화: SageMaker Pipelines·Model Registry·CI/CD
+
+오늘은 ML 작업을 자동화하는 MLOps를 본다. SageMaker Pipelines, Model Registry, Projects와 CI/CD다.
 
 ## 📌 핵심 정리
 
@@ -41,6 +44,11 @@ Pipelines는 Step들을 방향성 비순환 그래프(DAG)로 연결한다. Step
 | `QualityCheckStep` / `ClarifyCheckStep` | 품질·편향 베이스라인 검사 | 드리프트·공정성 회귀 방지 |
 | `EMRStep` | EMR에서 Spark 작업 실행 | 대규모 분산 전처리 |
 
+```demo
+w11d2-dag-mls-c01
+```
+
+<!-- more -->
 ### 파이프라인 DAG
 
 ```text
@@ -117,6 +125,7 @@ pipeline.start()
 - **평가 지표 전달**: 평가 Step이 쓴 JSON을 `PropertyFile`로 선언하고 `JsonGet`으로 특정 경로를 읽어 조건에 넣는다.
 
 ConditionStep은 MLOps 품질 게이트의 심장이다. "평가 AUC가 0.80 미만이면 등록하지 않는다"처럼, 나쁜 모델이 자동으로 프로덕션에 흘러드는 것을 막는다. 시험에서 **"기준 미달 모델의 배포를 자동으로 차단하라"** 는 지문은 ConditionStep + Model Registry 승인 게이트 조합으로 매핑된다.
+<!-- /more -->
 
 ## Model Registry: 버전과 승인 거버넌스
 
@@ -155,8 +164,19 @@ churn-models (Model Package Group)
 | `Approved` → `Rejected` | 운영 중 문제 발견 | 신규 배포 차단. 이전 Approved 버전으로 롤백 |
 | `Rejected` → `Approved` | 재검토·이슈 해소 | 다시 배포 가능 상태 |
 
-![새로 등록된 모델은 PendingManualApproval에서 시작해 승인되면 Approved로, 거부되면 Rejected로 전이하고, 운영 중 문제가 생기면 Approved도 다시 Rejected로 되돌아갈 수 있다](/diagrams/mls-c01-w11-model-registry-approval-states.svg)
+```demo
+w11d2-registry-mls-c01
+```
 
+```check
+q: Model Registry에 새로 등록된 버전의 기본 승인 상태는?
+- Approved
++ PendingManualApproval
+- Rejected
+why: 사람이나 정책이 승인해야 배포 파이프라인이 움직입니다.
+```
+
+<!-- more -->
 - 상태는 `UpdateModelPackage` API(또는 Studio UI)로 바꾼다. 상태 변경 자체가 이벤트가 되므로 **승인이 곧 배포 트리거**다.
 - 파이프라인에서 `approval_status="Approved"`로 바로 등록할 수도 있지만, 사람 검토를 없애는 선택이라 규제 환경에서는 권장되지 않는다.
 
@@ -173,6 +193,7 @@ churn-models (Model Package Group)
 - Lineage Tracking은 데이터·처리·학습·모델을 Artifact/Action/Context와 Association으로 자동 연결한다. 덕분에 "이 예측을 낸 모델은 어떤 데이터로, 누가 승인해 배포됐나"에 답할 수 있다.
 
 Model Registry는 "어떤 모델 아티팩트가 어떤 학습 Job·지표·데이터에서 왔는가"를 묶는 계보의 중심이다. 승인 상태(Approved/Rejected/Pending)는 사람 또는 자동화가 거버넌스를 강제하는 스위치이며, 롤백은 새 배포가 아니라 **이전 Approved 버전의 재배포**로 이뤄진다.
+<!-- /more -->
 
 ## SageMaker Projects와 CI/CD
 
@@ -203,6 +224,17 @@ SageMaker Projects는 MLOps 템플릿으로 **2개 리포지토리와 파이프�
 | **EventBridge** | 이벤트 라우팅 | 모델 승인 이벤트를 받아 ModelDeploy 파이프라인 시작 |
 | **Model Registry** | 거버넌스 | 승인 상태로 배포 여부를 통제 |
 
+> ⚠️ **함정**: CI/CD를 붙였다고 게이트가 생기는 게 아니다. ConditionStep(모델 품질)과 Model Registry 승인(사람·정책), 그리고 Staging 검증 — **세 겹의 게이트**가 서 있어야 자동화가 안전해진다.
+
+```check
+q: CI/CD를 붙이면 안전한 게이트가 저절로 생기는가?
+- 생긴다
++ ConditionStep, 레지스트리 승인, Staging 검증의 세 겹이 서 있어야 한다
+- 코드 리뷰 하나로 충분하다
+why: 자동화가 안전해지려면 게이트가 직접 설계되어야 합니다.
+```
+
+<!-- more -->
 ```yaml
 # buildspec.yml 발췌 (CodeBuild)
 phases:
@@ -211,8 +243,7 @@ phases:
       - python pipelines/run_pipeline.py --module-name pipelines.churn.pipeline
       - python -m pytest tests/    # 코드·데이터 검증 테스트
 ```
-
-> ⚠️ **함정**: CI/CD를 붙였다고 게이트가 생기는 게 아니다. ConditionStep(모델 품질)과 Model Registry 승인(사람·정책), 그리고 Staging 검증 — **세 겹의 게이트**가 서 있어야 자동화가 안전해진다.
+<!-- /more -->
 
 ## 배포 전략 비교
 
@@ -257,6 +288,9 @@ phases:
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **MLOps** : 데이터 처리·학습·평가·등록·배포를 코드와 자동화로 묶어 반복 가능하고 추적 가능하게 만드는 운영 방식.
 - **DAG(방향성 비순환 그래프)** : Step들이 화살표로 연결되고 순환하지 않는 구조. 무엇이 무엇보다 먼저 실행되는지가 정의된다.
 - **Step** : 파이프라인을 이루는 최소 실행 단위. 처리·학습·튜닝·조건·등록 등 종류가 정해져 있다.
@@ -267,6 +301,7 @@ phases:
 - **계보(lineage)** : 데이터→처리→학습→모델로 이어지는 연결 기록. 감사·재현·롤백의 근거가 된다.
 - **SageMaker Projects** : ModelBuild/ModelDeploy 리포와 CI/CD 파이프라인을 한 번에 만들어 주는 MLOps 템플릿.
 - **Production Variant / Shadow 배포** : Production Variant 는 하나의 엔드포인트 안에서 가중치를 나눠 여러 모델을 동시에 서빙하는 단위. A/B 비교에 쓴다. Shadow 배포는 실제 트래픽을 복제해 새 모델에 흘려보내되 응답은 사용자에게 주지 않는 검증 방식.
+<!-- /more -->
 
 ---
 

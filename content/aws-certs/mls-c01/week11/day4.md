@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - 운영과 비용: 비용 최적화·로깅과 감사·재해 복구
+
+오늘은 운영과 비용을 본다. 비용 최적화, CloudWatch와 CloudTrail 로깅·감사, 재해 복구다.
 
 ## 📌 핵심 정리
 
@@ -29,6 +32,21 @@
 - **최대 실행 시간 제한**: 무한 루프나 발산한 학습이 밤새 도는 것을 `max_run`으로 끊는다.
 - **웜 스타트 튜닝**: 이전 튜닝 작업 결과를 이어받아 탐색 횟수를 줄인다.
 
+> ⚠️ **함정**: "Spot으로 비용을 줄이되 진행 상황을 잃지 않으려면?"의 답은 언제나 **체크포인트**다. 네트워크 격리·KMS·샘플링 옵션은 중단 복구와 아무 관계가 없다.
+
+```demo
+w11d4-cost-mls-c01
+```
+
+```check
+q: Spot으로 비용을 줄이되 진행 상황을 잃지 않으려면?
+- 네트워크 격리
++ 체크포인트
+- KMS 암호화
+why: 네트워크 격리·KMS·샘플링 옵션은 중단 복구와 아무 관계가 없습니다.
+```
+
+<!-- more -->
 #### Managed Spot Training 상세
 
 ```python
@@ -56,8 +74,6 @@ estimator = Estimator(
   ◀────────────────── max_wait (대기 + 학습 전체) ──────────────────▶
                       ◀──────── max_run (학습 시간) ────────▶
 ```
-
-> ⚠️ **함정**: "Spot으로 비용을 줄이되 진행 상황을 잃지 않으려면?"의 답은 언제나 **체크포인트**다. 네트워크 격리·KMS·샘플링 옵션은 중단 복구와 아무 관계가 없다.
 
 ### 추론 비용 절감: 4가지 배포 옵션
 
@@ -98,6 +114,7 @@ estimator = Estimator(
      ├─ 예 → Real-time + Auto Scaling
      └─ 아니오 → Real-time (라이트사이징 + 약정 할인 검토)
 ```
+<!-- /more -->
 
 ## 로깅·감사: CloudWatch vs CloudTrail
 
@@ -113,8 +130,6 @@ estimator = Estimator(
 "사용자 alice가 3:14 UTC에 DeleteEndpoint 호출" → CloudTrail
 ```
 
-![CloudWatch 는 성능 디버깅에, CloudTrail 은 누가 어떤 API 를 호출했는지 감사하는 데 쓴다.](/diagrams/mls-c01-w11-cloudwatch-vs-cloudtrail.svg)
-
 ### 로그·지표가 어디로 가는가
 
 | 신호 | 목적지 | 대표 항목 |
@@ -127,13 +142,27 @@ estimator = Estimator(
 | 관리 API 호출 | CloudTrail | `CreateTrainingJob`, `DeleteEndpoint`, `UpdateEndpoint` |
 | 추론 입출력 원본 | S3 (Data Capture) | Model Monitor의 기준선·드리프트 분석 입력 |
 
+> ⚠️ **함정**: CloudTrail은 관리(control plane) API를 남긴다. 초당 수천 건씩 들어오는 `InvokeEndpoint` 같은 고빈도 데이터 플레인 호출까지 감사 로그로 세려 하면 안 된다. 호출량·지연은 **CloudWatch 지표**로 본다.
+
+```demo
+w11d4-log-mls-c01
+```
+
+```check
+q: 초당 수천 건의 InvokeEndpoint 호출량과 지연은 어디서 보는가?
+- CloudTrail
++ CloudWatch 지표
+- IAM
+why: CloudTrail은 관리(control plane) API 감사용입니다. 고빈도 데이터 플레인 호출은 지표로 봅니다.
+```
+
+<!-- more -->
 - CloudTrail은 최근 이벤트를 콘솔에서 바로 볼 수 있지만, **장기 보관·감사에는 S3로 내보내는 추적(Trail)**이 필요하다.
 - S3에 쌓인 CloudTrail 로그는 버킷 정책·객체 잠금으로 변조를 막고, Athena 등으로 질의해 감사 근거로 쓴다.
 - 오래된 감사 로그는 S3 수명 주기로 저비용 스토리지 클래스로 옮겨 보관 비용을 줄인다.
 
 "성능을 디버깅한다" = CloudWatch. "규정 준수를 증명한다" = CloudTrail. CloudTrail은 모든 API의 누가·무엇을·언제·어디서를 남기는 규제 대응의 토대다.
-
-> ⚠️ **함정**: CloudTrail은 관리(control plane) API를 남긴다. 초당 수천 건씩 들어오는 `InvokeEndpoint` 같은 고빈도 데이터 플레인 호출까지 감사 로그로 세려 하면 안 된다. 호출량·지연은 **CloudWatch 지표**로 본다.
+<!-- /more -->
 
 ## 재해 복구: 데이터 → 모델 → 엔드포인트
 
@@ -144,8 +173,6 @@ estimator = Estimator(
 | **데이터** | 재학습 자체가 불가능 | S3 교차 리전 복제, 버전 관리, 불변 잠금 | S3 CRR / Versioning / Object Lock |
 | **모델 아티팩트** | 재학습에 시간·비용 소요 | S3 버전 + 다른 리전 복사, 승인된 버전 추적 | S3 / SageMaker Model Registry |
 | **엔드포인트** | 서비스 중단 | 코드로 재생성, 다중 AZ, 다른 리전·계정 재배포 | CloudFormation·CDK·Pipelines |
-
-![재해 복구는 데이터, 모델 아티팩트, 엔드포인트 순서로 보호하고 복원하며 각각 S3 복제·버전 관리, Model Registry, IaC가 맡는다](/diagrams/mls-c01-w11-dr-three-layers.svg)
 
 ### 데이터
 - S3 교차 리전 복제(CRR)로 학습 데이터를 다중화한다. **복제하려면 원본·대상 버킷 모두 버전 관리가 켜져 있어야 한다.**
@@ -159,6 +186,7 @@ estimator = Estimator(
 - IaC(CloudFormation·SageMaker Pipelines)로 다른 리전·계정에 그대로 재생성한다.
 - 다중 AZ(`instance_count` ≥ 2)로 단일 AZ 장애를 견딘다.
 
+<!-- more -->
 | 전략 | RTO/RPO | 비용 | 상시 실행 자원 |
 |------|------|------|------|
 | Backup & Restore | 느림 (시간 단위) | 낮음 | 없음 (백업만 보관) |
@@ -179,6 +207,7 @@ estimator = Estimator(
 | CloudWatch 경보 | 조용한 성능 저하 | 지연·오류율 임계치 초과 시 알림·자동 조치 |
 | 배포 가드레일(카나리/선형) | 나쁜 모델의 전면 배포 | 경보 발생 시 자동 롤백 |
 | S3 CRR + Model Registry | 리전 전체 장애 | 다른 리전에서 즉시 복원 |
+<!-- /more -->
 
 ## 지문 단서 → 정답 매핑
 
@@ -199,10 +228,15 @@ estimator = Estimator(
 | "복구까지 몇 시간 걸려도 되고 비용은 최소" | Backup & Restore | 상시 자원이 없어 가장 저렴 |
 | "장애 시 수초 내 전환" | Multi-Region Active | 양쪽 모두 가동, 비용 최고 |
 
+<!-- more -->
 다음 글에서는 Week 11을 마무리하며 모니터링·운영·거버넌스를 하나로 묶는다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Managed Spot Training** : 남는 용량을 싸게 쓰는 학습 방식. 중단될 수 있어 체크포인트가 사실상 필수다.
 - **체크포인트(checkpoint)** : 학습 도중 상태를 S3에 저장해 둔 스냅샷. 중단돼도 여기서부터 이어서 학습한다.
 - **max_run / max_wait** : 각각 "학습에 허용하는 최대 시간"과 "용량 대기까지 포함한 총 허용 시간".
@@ -213,6 +247,7 @@ estimator = Estimator(
 - **RTO / RPO** : 복구까지 허용되는 시간 / 잃어도 되는 데이터의 시간 범위. DR 전략을 고르는 두 기준.
 - **S3 교차 리전 복제(CRR)** : 객체를 다른 리전 버킷으로 자동 복제하는 기능. 양쪽 버킷 모두 버전 관리가 필요하다.
 - **Model Registry** : 모델 버전과 승인 상태를 관리하는 카탈로그. 장애 시 "무엇을 되돌릴지"를 알려준다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
