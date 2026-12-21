@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - DynamoDB (분석 관점): 키 설계와 스트림 기반 파이프라인
 
-## 📌 핵심 정리
+오늘은 DynamoDB의 키 설계, 핫 파티션, 변경 캡처, S3 내보내기를 본다.
+
+## 1. 오늘의 요점
 
 - DynamoDB 는 **파티션 키의 해시**로 데이터를 나눠 저장하는 키-값 스토어다. 키로 찾는 조회는 밀리초지만, 키 없이 훑는 **Scan 은 테이블 전체를 읽고 그만큼 용량을 소비**한다.
 - 파티션 하나의 처리량에는 상한이 있다. 한 키에 트래픽이 몰리면 **핫 파티션**이 되어 스로틀되므로 고르게 분포한 키를 쓰고, 필요하면 쓰기 샤딩으로 흩는다.
@@ -8,7 +12,7 @@
 - 대량 분석은 테이블에서 하지 않고 **밖으로 내보낸다**: 실시간 변경은 DynamoDB Streams 또는 Kinesis Data Streams, 통째 스냅샷은 S3 export, 운영 부담 없는 웨어하우스 복제는 제로 ETL.
 - Streams 는 24시간 보존·중복 없음·항목 단위 순서 보장, Kinesis Data Streams 는 최대 1년 보존·더 많은 컨슈머·중복과 순서 뒤바뀜 가능이다.
 
-## DynamoDB 기본 모델
+## 2. DynamoDB 기본 모델
 
 Amazon DynamoDB 는 완전관리형 서버리스 NoSQL 키-값·문서 데이터베이스다. 본질은 OLTP 용이지만, 데이터 엔지니어는 두 가지 이유로 알아야 한다. 운영 데이터의 원천으로서 **어떻게 꺼내 올 것인가**, 그리고 파이프라인의 상태 저장소·조회 스토어로서 **어떻게 설계할 것인가**.
 
@@ -39,7 +43,7 @@ PK = USER#1001     SK = PROFILE              name="Kim"
 
 > 💡 **관련 이론**: DynamoDB 는 접근 패턴을 먼저 정하고 키를 설계한다(access-pattern-first). 관계형 DB 는 스키마를 정규화해 두고 쿼리를 나중에 짜지만, DynamoDB 는 "어떤 키로 무엇을 꺼낼 것인가"의 목록이 곧 스키마다. 목록에 없던 질문(임의 컬럼 집계, 조인)은 Scan 으로밖에 답할 수 없고, 그것이 분석을 밖으로 내보내는 이유다.
 
-## 용량 모드와 과금 단위
+## 3. 용량 모드와 과금 단위
 
 | 축 | 프로비저닝 | 온디맨드 |
 |------|------|------|
@@ -53,7 +57,7 @@ PK = USER#1001     SK = PROFILE              name="Kim"
 - 새 온디맨드 테이블은 초당 쓰기 4,000·읽기 12,000 까지 받는다. 이전 피크의 2배를 30분 안에 넘기면 스로틀될 수 있다.
 - 프로비저닝 → 온디맨드 전환은 24시간에 4번까지 가능하다.
 
-## 키 설계와 핫 파티션
+## 4. 키 설계와 핫 파티션
 
 테이블의 파티션 하나는 초당 **읽기 3,000단위·쓰기 1,000단위**까지 내도록 설계되어 있다. 테이블 전체 용량이 아무리 커도 한 파티션 키에 몰린 트래픽은 이 상한에 걸린다.
 
@@ -80,9 +84,19 @@ PK = DEVICE#8821    SK = 2026-06-26T10:15:00Z
 | `tenant_id` (대형 테넌트 하나가 대부분) | 한 값에 쏠림 | 샤딩 필요 |
 | 날짜 + 샤드 접미사 | 인위적으로 고르게 | 가능, 읽기가 복잡해짐 |
 
-![country처럼 분포가 쏠린 키는 트래픽이 한 파티션에 몰려 스로틀되고, user_id처럼 카디널리티 높은 키는 트래픽이 고르게 퍼진다](/diagrams/dea-c01-w7-ddb-hot-partition.svg)
+```demo
+w7d3-hotkey-dea-c01
+```
 
-## GSI 와 LSI
+```check
+q: 시계열 데이터의 파티션 키를 날짜만으로 지정하면?
++ 오늘 날짜 파티션에 쓰기가 몰려 핫 파티션이 생긴다
+- 쓰기가 고르게 분산된다
+- 읽기만 느려진다
+why: 분포가 쏠린 키는 한 파티션에 트래픽이 몰립니다.
+```
+
+## 5. GSI 와 LSI
 
 기본 키가 아닌 속성으로 조회하려면 **보조 인덱스**가 필요하다.
 
@@ -110,7 +124,7 @@ GSI: PK = status (SHIPPED/PENDING), SK = order_date
 
 > 💡 **관련 이론**: GSI 는 "미리 알고 있는 조회 축을 하나 더 만드는" 도구이지 분석 도구가 아니다. 집계 축이 늘 때마다 GSI 를 추가하면 쓰기마다 인덱스 수만큼 비용이 붙고, 그래도 SUM·GROUP BY 는 여전히 못 한다. 조회 축이 계속 바뀌는 질문은 컬럼형 분석 스토어의 일이다.
 
-## 변경 캡처: Streams 와 Kinesis Data Streams
+## 6. 변경 캡처: Streams 와 Kinesis Data Streams
 
 DynamoDB 는 아이템 단위 변경(INSERT·MODIFY·REMOVE)을 스트림으로 내보낸다. 선택지는 둘이고, 한 테이블에 둘 다 켤 수 있다.
 
@@ -122,8 +136,6 @@ DynamoDB 는 아이템 단위 변경(INSERT·MODIFY·REMOVE)을 스트림으로 
 | 중복 | 없음(각 레코드가 정확히 한 번) | 가끔 중복될 수 있음 |
 | 처리 수단 | Lambda, Kinesis 어댑터(KCL) | Lambda, Managed Service for Apache Flink, Data Firehose, Glue 스트리밍 ETL |
 | 고르는 단서 | "변경마다 Lambda 로 반응", 단순 | "장기 보존·재처리", "여러 앱이 소비", "Firehose 로 S3 에 적재" |
-
-![DynamoDB Streams는 24시간 보존·중복 없음, Kinesis Data Streams는 최대 1년 보존·중복 가능 — 한 테이블에 둘 다 켤 수 있다](/diagrams/dea-c01-w7-ddb-streams-vs-kds.svg)
 
 스트림에 무엇을 담을지는 **뷰 타입**으로 정한다.
 
@@ -139,14 +151,28 @@ DynamoDB 는 아이템 단위 변경(INSERT·MODIFY·REMOVE)을 스트림으로 
 - Lambda 는 샤드마다 레코드를 순서대로 배치로 받는다. 함수가 실패하면 그 샤드의 다음 레코드로 넘어가지 못하므로, 재시도 제한·배치 분할·실패 대상 설정이 Kinesis 때와 똑같이 필요하다.
 - TTL 로 만료된 아이템의 삭제도 스트림에 나온다(사용자 삭제가 아닌 서비스 삭제로 표시). TTL 삭제는 만료 즉시가 아니라 백그라운드에서 일어나고 쓰기 용량을 쓰지 않는다. "만료된 아이템을 S3 로 아카이브"가 Streams + Lambda 의 전형적 용도다.
 
+```demo
+w7d3-cdc-pick-dea-c01
+```
+
+```check
+q: DynamoDB Streams의 보존 기간은?
+- 7일
++ 24시간
+- 365일
+why: 더 길게 보관하려면 Kinesis Data Streams를 씁니다.
+```
+
+<!-- more -->
 ```text
 DynamoDB 테이블
    ├─ DynamoDB Streams ──► Lambda ──► 가공 ──► S3 / OpenSearch / 다른 테이블
    └─ Kinesis Data Streams ──► Data Firehose ──► S3 (Parquet) ──► Athena / Redshift Spectrum
                            └─► Managed Service for Apache Flink (실시간 집계)
 ```
+<!-- /more -->
 
-## 통째로 내보내기: S3 export 와 그 밖의 방법
+## 7. 통째로 내보내기: S3 export 와 그 밖의 방법
 
 | 방법 | 동작 | 테이블 용량 소비 | 신선도 | 맞는 경우 |
 |------|------|------|------|------|
@@ -171,7 +197,11 @@ aws dynamodb export-table-to-point-in-time \
   --export-format DYNAMODB_JSON
 ```
 
-## DynamoDB 가 맞는 경우와 맞지 않는 경우
+```demo
+w7d3-ddb-export-dea-c01
+```
+
+## 8. DynamoDB 가 맞는 경우와 맞지 않는 경우
 
 | 워크로드 | 판정 | 대신 쓸 것 |
 |------|------|------|
@@ -189,7 +219,7 @@ aws dynamodb export-table-to-point-in-time \
 
 이것은 CQRS(명령-조회 책임 분리)의 데이터 엔지니어링 버전이다. 쓰기와 키 조회는 DynamoDB, 분석과 집계는 컬럼형 스토어로 나눠 각자 잘하는 일을 시킨다. 둘 사이를 잇는 방법이 실시간이면 스트림, 주기적이면 export, 관리형으로 맡기려면 제로 ETL 이다.
 
-## 증상 → 원인 → 조치
+## 9. 증상 → 원인 → 조치
 
 | 증상 | 원인 | 조치 |
 |------|------|------|
@@ -203,7 +233,7 @@ aws dynamodb export-table-to-point-in-time \
 | export 가 실패한다 | PITR 미활성 | PITR 활성화 |
 | 하류에 같은 변경이 두 번 반영됨 | Kinesis 경로의 중복 레코드, Lambda 재시도 | 멱등 처리(키 기준 업서트) |
 
-## 지문 단서 → 정답 판별표
+## 10. 지문 단서 → 정답 판별표
 
 | 지문 단서 | 정답 |
 |------|------|
@@ -221,8 +251,11 @@ aws dynamodb export-table-to-point-in-time \
 
 내일은 관계형 OLTP 스토어인 RDS/Aurora 와 제로 ETL, 그리고 워크로드를 보고 스토어를 고르는 기준을 다룬다.
 
-## 📖 용어
+## 11. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **파티션 키 / 정렬 키** : 아이템이 놓일 파티션을 정하는 키와, 그 안에서 순서를 정하는 키.
 - **아이템 컬렉션** : 같은 파티션 키를 가진 아이템들의 묶음.
 - **핫 파티션** : 한 파티션 키에 트래픽이 몰려 그 파티션만 스로틀되는 현상.
@@ -233,6 +266,7 @@ aws dynamodb export-table-to-point-in-time \
 - **DynamoDB Streams** : 아이템 단위 변경을 시간순으로 24시간 보관하는 변경 로그.
 - **PITR** : 특정 시점 복구. 연속 백업을 유지해 과거 임의 시점으로 복원하거나 내보낼 수 있게 한다.
 - **TTL** : 아이템에 만료 시각을 지정해 자동 삭제되게 하는 기능.
+<!-- /more -->
 
 ## 📝 연습 문제
 
