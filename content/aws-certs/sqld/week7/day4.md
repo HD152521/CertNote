@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 4 - 트랜잭션 제어어 TCL (COMMIT·ROLLBACK·SAVEPOINT)
 
-## 📌 핵심 정리
+오늘은 트랜잭션과 COMMIT·ROLLBACK·SAVEPOINT를 본다.
+
+## 1. 오늘의 요점
 
 - 트랜잭션은 함께 성공하거나 함께 취소돼야 하는 작업 묶음이다. 성질은 원자성·일관성·고립성·지속성(ACID)이다.
 - `COMMIT` 은 변경을 확정하고, `ROLLBACK` 은 마지막 COMMIT 이후의 변경을 모두 취소한다. `ROLLBACK TO 저장점` 은 그 저장점 뒤만 취소한다.
@@ -8,7 +12,7 @@
 - Oracle 에서 DDL(CREATE·ALTER·DROP·TRUNCATE)은 실행 전후로 **암묵적 COMMIT** 을 한다. 앞에 있던 DML 도 함께 확정된다.
 - Oracle 은 DML 뒤에 명시적 COMMIT 이 필요하다. SQL Server 는 기본이 AUTO COMMIT 이라 문장마다 바로 확정된다.
 
-## 계좌 이체로 보는 트랜잭션
+## 2. 계좌 이체로 보는 트랜잭션
 
 A 계좌에서 10만 원을 빼고 B 계좌에 10만 원을 넣는 이체는 UPDATE 두 문장이다. 첫 문장만 반영되고 둘째 문장이 실패하면 돈이 사라진다. 두 문장은 **둘 다 반영되거나 둘 다 취소**돼야 한다.
 
@@ -22,7 +26,7 @@ A 계좌에서 10만 원을 빼고 B 계좌에 10만 원을 넣는 이체는 UPD
 | Isolation | 고립성 | 실행 중인 트랜잭션의 중간 결과를 다른 트랜잭션이 보지 못한다 | 빼기만 된 순간의 잔액이 남에게 보이지 않는다 |
 | Durability | 지속성 | 확정된 결과는 장애가 나도 남는다 | COMMIT 뒤 서버가 꺼져도 이체 결과가 남는다 |
 
-## COMMIT 과 ROLLBACK
+## 3. COMMIT 과 ROLLBACK
 
 ```text
 COMMIT;                     -- 지금까지의 변경을 확정
@@ -70,11 +74,13 @@ Table dropped.
 | COMMIT 후 | 바뀐 값 | 바뀐 값 | 풀린다 |
 | ROLLBACK 후 | 원래 값 | 원래 값 | 풀린다 |
 
+<!-- more -->
 - 다른 세션은 COMMIT 전의 변경을 볼 수 없다. 고립성 때문이다. Oracle 은 다른 세션에 변경 전 값을 보여 줘 읽기가 막히지 않게 한다.
 - 다른 세션이 같은 행을 UPDATE·DELETE 하려 하면 잠금이 풀릴 때까지 기다린다.
 - 실습장의 블록은 세션 하나에서 돌기 때문에 이 차이를 직접 볼 수 없다. SQL*Plus 창을 두 개 띄우면 확인할 수 있다.
+<!-- /more -->
 
-## SAVEPOINT — 일부만 되돌리기
+## 4. SAVEPOINT — 일부만 되돌리기
 
 ROLLBACK 은 COMMIT 이후 전부를 취소한다. 긴 트랜잭션에서 뒤쪽 일부만 취소하려면 중간에 저장점을 찍어 둔다.
 
@@ -130,6 +136,21 @@ MILLER           1300
 Table dropped.
 ```
 
+> ⚠️ **함정**: 저장점이 여럿일 때 `ROLLBACK TO` 는 가장 최근 저장점이 아니라 **이름을 적은 저장점**으로 돌아간다. 그 뒤의 저장점과 변경은 모두 사라지고, 그 앞의 변경은 남는다.
+
+```demo
+savepoint-sqld
+```
+
+```check
+q: ROLLBACK TO SP1 뒤에 SP1 이후 만든 SP2는?
++ 사라진다
+- 남는다
+- 자동 커밋된다
+why: 그 저장점 뒤의 저장점은 모두 없어집니다.
+```
+
+<!-- more -->
 시간 순서로 정리하면 다음과 같다.
 
 ```text
@@ -138,8 +159,6 @@ CTAS ─ CLARK=1000 ─ [SP1] ─ KING=2000 ─ [SP2] ─ MILLER 삭제
                        ◀────────────────────── ROLLBACK TO SP1 : KING 복구, SP2 소멸
  ◀──────────────────────────────────────────── ROLLBACK        : CLARK 복구
 ```
-
-![SAVEPOINT 과 ROLLBACK TO 가 각각 어디까지 되돌리는지 보여주는 타임라인](/diagrams/sqld-w7-transaction-timeline.svg)
 
 - `ROLLBACK TO SP2` 는 SP2 뒤의 DELETE 만 취소했다. CLARK·KING 의 변경은 남아 있다.
 - `ROLLBACK TO SP1` 뒤에 SP2 로 돌아가려 하자 ORA-01086 이 났다. SP1 보다 뒤에 만든 SP2 는 이미 사라졌기 때문이다.
@@ -189,10 +208,9 @@ Table dropped.
 
 - 두 번째 `SAVEPOINT A` 가 첫 번째 A 를 대신한다. 그래서 `ROLLBACK TO A` 는 20번 부서만 되살렸다.
 - ROLLBACK 이나 COMMIT 으로 트랜잭션이 끝나면 저장점도 모두 사라진다. 마지막 `ROLLBACK TO A` 가 ORA-01086 인 이유다.
+<!-- /more -->
 
-> ⚠️ **함정**: 저장점이 여럿일 때 `ROLLBACK TO` 는 가장 최근 저장점이 아니라 **이름을 적은 저장점**으로 돌아간다. 그 뒤의 저장점과 변경은 모두 사라지고, 그 앞의 변경은 남는다.
-
-## 자동 커밋 — 의도하지 않아도 확정되는 경우
+## 5. 자동 커밋 — 의도하지 않아도 확정되는 경우
 
 ### DDL 은 암묵적 COMMIT 을 한다
 
@@ -224,14 +242,25 @@ Table dropped.
 - INSERT 뒤에 COMMIT 을 쓰지 않았지만 `CREATE TABLE T_LOG` 가 실행되며 함께 확정됐다. ROLLBACK 을 해도 5행이다.
 - 상관없어 보이는 다른 테이블의 DDL 이라도 같다. TRUNCATE·ALTER·DROP·GRANT 도 모두 같은 효과를 낸다.
 
-![COMMIT 없는 INSERT 뒤에 다른 테이블의 CREATE TABLE 이 실행되면 DDL 이 암묵적 COMMIT 을 해서 ROLLBACK 이 되돌릴 것이 없다](/diagrams/sqld-w7-ddl-implicit-commit.svg)
-
 | 자동으로 COMMIT 되는 경우 | 자동으로 ROLLBACK 되는 경우 |
 |---------------------|----------------------|
 | DDL(CREATE·ALTER·DROP·TRUNCATE·RENAME) 실행 | 세션이 비정상 종료될 때 |
 | DCL(GRANT·REVOKE) 실행 | 장애로 DB 가 내려갈 때 (확정 안 된 변경) |
 | SQL*Plus 를 EXIT 로 정상 종료할 때 | |
 
+```demo
+autocommit-sqld
+```
+
+```check
+q: Oracle에서 DML 뒤에 CREATE TABLE을 실행하면?
+- DML은 취소된다
++ 앞의 DML도 확정된다
+- DML은 대기한다
+why: DDL은 암묵적 COMMIT을 합니다.
+```
+
+<!-- more -->
 ### 문장 하나가 실패하면
 
 ```sql
@@ -260,8 +289,9 @@ Table dropped.
 
 - 실패한 INSERT 만 취소되고 앞의 50번 INSERT 는 트랜잭션에 남았다. 이것을 문장 수준 롤백이라 부른다.
 - 오류가 났다고 트랜잭션 전체가 취소되지는 않는다. 이어진 COMMIT 이 50번 행을 확정했다.
+<!-- /more -->
 
-## Oracle 과 SQL Server
+## 6. Oracle 과 SQL Server
 
 | 구분 | Oracle | SQL Server |
 |------|--------|-----------|
@@ -284,8 +314,11 @@ COMMIT TRAN;      -- 문제가 있으면 ROLLBACK TRAN;
 
 > 내일은 테이블을 만들고 고치는 DDL(CREATE·ALTER·DROP)과 제약 조건, 권한을 주고 빼는 DCL(GRANT·REVOKE)을 다룬다.
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **트랜잭션** : 함께 확정되거나 함께 취소돼야 하는 작업의 묶음. 데이터베이스가 일을 처리하는 논리적 단위다.
 - **TCL** : 트랜잭션을 제어하는 명령. COMMIT·ROLLBACK·SAVEPOINT 가 있다.
 - **ACID** : 트랜잭션이 지켜야 할 네 성질. 원자성·일관성·고립성·지속성의 머리글자다.
@@ -293,6 +326,7 @@ COMMIT TRAN;      -- 문제가 있으면 ROLLBACK TRAN;
 - **암묵적 COMMIT** : 사용자가 COMMIT 을 쓰지 않아도 DDL·DCL 실행이나 정상 종료 때 자동으로 확정되는 것.
 - **AUTO COMMIT** : 문장 하나가 끝날 때마다 자동으로 COMMIT 하는 모드. SQL Server 의 기본값이다.
 - **문장 수준 롤백** : 실패한 문장 하나의 변경만 취소하고 같은 트랜잭션의 앞선 변경은 남기는 동작.
+<!-- /more -->
 
 ## 📝 연습 문제
 

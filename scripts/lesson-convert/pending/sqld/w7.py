@@ -16,6 +16,7 @@ day('week7/day3','오늘은 DML 네 가지와 DELETE·TRUNCATE·DROP의 차이�
  demos={2:'insert',4:'del-three',5:'merge'},
  checks={2:C('열 목록을 생략한 INSERT에 값이 모자라면?','ORA-00947','NULL로 채움','ORA-00913','남으면 ORA-00913입니다.'),
          4:R('모든 행을 지우되 되돌릴 수 있어야 하면?','WHERE 없는 DELETE','TRUNCATE','DROP','TRUNCATE와 DROP은 DDL입니다.')},
+ flows={'merge':F(['원본:MANAGER·PRESIDENT 4명','MATCHED:CLARK·KING','NOT MATCHED:JONES·BLAKE','MILLER:원본에 없음'],([0],'원본 4명을 ON 조건으로 대상과 맞춰 봅니다'),([1],'대상에 있는 CLARK·KING은 UPDATE로 고칩니다'),([2],'대상에 없는 JONES·BLAKE는 INSERT로 넣습니다'),([3],'원본에 없는 MILLER는 그대로 둡니다. 결과는 4 rows merged입니다'))},
  picks={'insert':P(['값을 적은 열','빠진 열 + DEFAULT','빠진 열, DEFAULT 없음'],('내가 넣은 값',[0],'적은 값이 들어갑니다.'),('기본값',[1],'DEFAULT가 들어갑니다.'),('빈 값',[2],'NULL이 들어갑니다.')),
   'del-three':P(['행:데이터','구조:테이블 정의','ROLLBACK:되돌리기'],('DELETE',[0,2],'행을 지우며 되돌릴 수 있습니다. 구조는 남습니다.'),('TRUNCATE',[0],'행을 모두 비웁니다. 되돌릴 수 없고 구조는 남습니다.'),('DROP',[0,1],'행과 구조를 모두 없앱니다.'))})
 day('week7/day4','오늘은 트랜잭션과 COMMIT·ROLLBACK·SAVEPOINT를 본다.',

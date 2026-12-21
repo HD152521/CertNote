@@ -2,7 +2,7 @@ from common import *
 day('week8/day1','오늘은 NULL이 나오는 모든 자리를 한 번에 정리한다.',
  demos={5:'zero-rows',6:'notin-exists'},
  checks={5:C('GROUP BY가 있고 대상 행이 0개이면?','0행','0','NULL','GROUP BY가 없으면 COUNT는 0입니다.'),
-         9:R('CASE WHEN COMM = NULL 로 센 COUNT는?','0','NULL인 행 수','오류','DECODE는 NULL끼리를 같다고 봅니다.')},
+         9:R('CASE WHEN COMM = NULL 로 센 COUNT는?','0','NULL인 행 수','오류','= NULL 비교는 항상 UNKNOWN이라 어떤 행도 세지 않습니다. DECODE만 NULL끼리 같다고 봅니다.')},
  picks={'zero-rows':P(['COUNT:0','SUM·MAX·AVG:NULL','GROUP BY:0행'],('GROUP BY 없음',[0,1],'한 행이 나옵니다.'),('GROUP BY 있음',[2],'묶을 행이 없어 결과가 없습니다.'))},
  flows={'notin-exists':F(['목록에 NULL','NOT IN:0행','NOT EXISTS:영향 없음'],([0,1],'NOT IN은 NULL 비교가 UNKNOWN이라 0행입니다'),([0,2],'NOT EXISTS는 일치 행이 있는지만 봅니다'))})
 day('week8/day2','오늘은 실행 순서와 자주 틀리는 함정을 정리한다.',

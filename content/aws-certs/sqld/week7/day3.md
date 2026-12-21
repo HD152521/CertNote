@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - 데이터 조작어 DML (INSERT·UPDATE·DELETE·MERGE)
 
-## 📌 핵심 정리
+오늘은 DML 네 가지와 DELETE·TRUNCATE·DROP의 차이를 본다.
+
+## 1. 오늘의 요점
 
 - DML 은 행을 바꾸는 문장이다. `INSERT`(넣기), `UPDATE`(고치기), `DELETE`(지우기), `MERGE`(있으면 고치고 없으면 넣기)가 있다.
 - INSERT 에서 열 목록을 생략하면 **모든 열을 테이블 정의 순서대로** 채워야 한다. 값이 모자라면 ORA-00947, 남으면 ORA-00913 이다.
@@ -8,7 +12,7 @@
 - `DELETE` 는 DML 이라 ROLLBACK 할 수 있다. `TRUNCATE` 는 DDL 이라 되돌릴 수 없고 구조는 남긴다. `DROP` 은 구조까지 없앤다.
 - `MERGE INTO 대상 USING 원본 ON (조건)` 은 조건이 맞는 행을 `WHEN MATCHED THEN UPDATE`, 맞지 않는 행을 `WHEN NOT MATCHED THEN INSERT` 로 처리한다.
 
-## 실습 전에 — 복사본에서 바꾼다
+## 2. 실습 전에 — 복사본에서 바꾼다
 
 DML 예제는 원본 EMP·DEPT 를 바꾸지 않는다. 블록마다 `CREATE TABLE … AS SELECT` 로 복사본을 만들고, 끝에서 `DROP TABLE … PURGE` 로 지운다.
 
@@ -16,7 +20,7 @@ DML 예제는 원본 EMP·DEPT 를 바꾸지 않는다. 블록마다 `CREATE TAB
 - 출력은 SQL*Plus 의 피드백을 켜고(`SET FEEDBACK ON`) 받았다. `1 row created.`, `3 rows updated.` 처럼 처리한 행 수가 찍힌다. 문장 사이 빈 줄은 생략했다.
 - 복사 문법(CTAS)과 PURGE 는 Day 5 에서 다룬다.
 
-## INSERT — 행 넣기
+## 3. INSERT — 행 넣기
 
 ```text
 INSERT INTO 테이블 [(열1, 열2, …)] VALUES (값1, 값2, …);
@@ -59,6 +63,19 @@ Table dropped.
 - 문자와 날짜 값은 작은따옴표로 감싼다. 숫자는 감싸지 않는다.
 - 빠진 열에 NOT NULL 제약이 있고 DEFAULT 가 없으면 ORA-01400(cannot insert NULL) 오류가 난다.
 
+```demo
+insert-sqld
+```
+
+```check
+q: 열 목록을 생략한 INSERT에 값이 모자라면?
++ ORA-00947
+- NULL로 채움
+- ORA-00913
+why: 남으면 ORA-00913입니다.
+```
+
+<!-- more -->
 ### 값의 개수와 DEFAULT
 
 열에 DEFAULT 를 정해 두면 값을 주지 않은 INSERT 에 그 값이 들어간다.
@@ -130,8 +147,9 @@ Table dropped.
 - `WHERE 1 = 2` 는 항상 거짓이라 구조만 복사하고 행은 0개인 빈 테이블을 만든다.
 - 한 문장으로 10번 부서 3행이 들어갔다. 피드백도 `3 rows created.` 다.
 - SELECT 의 열 수와 순서는 INSERT 대상 열과 맞아야 한다. 두 번째 INSERT 는 SAL 을 빼서 SCOTT·FORD 의 SAL 이 NULL 이다.
+<!-- /more -->
 
-## UPDATE — 값 고치기
+## 4. UPDATE — 값 고치기
 
 ```text
 UPDATE 테이블 SET 열1 = 값1 [, 열2 = 값2 …] [WHERE 조건];
@@ -169,13 +187,15 @@ SMITH      CLERK           3000
 Table dropped.
 ```
 
+<!-- more -->
 - 여러 열은 SET 뒤에 쉼표로 잇는다. `SAL = SAL * 1.1` 의 오른쪽 SAL 은 바꾸기 **전** 값이다.
 - 스칼라 서브쿼리로 값을 정할 수 있다. SMITH 의 급여가 20번 부서 최고 급여 3000 이 됐다.
 - `SET (JOB, SAL) = (SELECT JOB, SAL …)` 처럼 괄호로 묶으면 서브쿼리 한 번으로 여러 열을 바꾼다.
 - 맞는 행이 없으면 오류가 아니라 `0 rows updated.` 다.
 - WHERE 를 빼면 모든 행이 바뀐다. 마지막 UPDATE 는 14행 전부의 COMM 을 NULL 로 만들었다.
+<!-- /more -->
 
-## DELETE · TRUNCATE · DROP
+## 5. DELETE · TRUNCATE · DROP
 
 `DELETE FROM 테이블 [WHERE 조건];` 은 조건에 맞는 행을 지운다. Oracle 에서는 `FROM` 을 생략해도 된다.
 
@@ -223,6 +243,21 @@ ORA-00942: table or view "SCOTT"."EMP_T" does not exist
 - TRUNCATE 는 DDL 이다. 실행하는 순간 앞의 `DELETE EMP_T` 까지 함께 확정되어 ROLLBACK 해도 0행이다.
 - DROP 뒤에는 테이블 자체가 없어 ORA-00942 다. 오류 문구의 `"SCOTT"."EMP_T"` 표기는 23ai 형식이고, 이전 버전은 `table or view does not exist` 만 보여 준다.
 
+> ⚠️ **함정**: "모든 행을 지우되 되돌릴 수 있어야 한다"면 TRUNCATE 가 아니라 WHERE 없는 DELETE 다. "구조는 남기고 빠르게 비운다"면 TRUNCATE, "테이블이 필요 없다"면 DROP 이다.
+
+```demo
+del-three-sqld
+```
+
+```check
+q: 모든 행을 지우되 되돌릴 수 있어야 하면?
+- TRUNCATE
++ WHERE 없는 DELETE
+- DROP
+why: TRUNCATE와 DROP은 DDL입니다.
+```
+
+<!-- more -->
 | 구분 | DELETE | TRUNCATE | DROP |
 |------|--------|----------|------|
 | 종류 | DML | DDL | DDL |
@@ -232,13 +267,10 @@ ORA-00942: table or view "SCOTT"."EMP_T" does not exist
 | 저장 공간 | 그대로 둔다 | 처음 크기로 돌려준다 | 돌려준다 |
 | 속도 | 행마다 기록을 남겨 느리다 | 빠르다 | 빠르다 |
 
-![DELETE 는 고른 행만 지우고 ROLLBACK 이 되지만, TRUNCATE 는 모든 행을, DROP 은 행과 테이블 구조까지 지우며 둘 다 자동 커밋이라 ROLLBACK 이 안 된다](/diagrams/sqld-w7-delete-truncate-drop.svg)
-
 - SQL Server 에서는 `BEGIN TRAN` 안에서 실행한 TRUNCATE 를 ROLLBACK 으로 되돌릴 수 있다. 위 표의 "불가"는 Oracle 기준이다.
+<!-- /more -->
 
-> ⚠️ **함정**: "모든 행을 지우되 되돌릴 수 있어야 한다"면 TRUNCATE 가 아니라 WHERE 없는 DELETE 다. "구조는 남기고 빠르게 비운다"면 TRUNCATE, "테이블이 필요 없다"면 DROP 이다.
-
-## MERGE — 있으면 고치고 없으면 넣기
+## 6. MERGE — 있으면 고치고 없으면 넣기
 
 원본 데이터를 대상 테이블에 반영할 때, 이미 있는 행은 UPDATE, 없는 행은 INSERT 해야 할 때가 있다. 두 문장을 나눠 쓰는 대신 MERGE 한 문장으로 처리한다.
 
@@ -283,8 +315,11 @@ Table dropped.
 | JONES, BLAKE | 대상에 없다 (NOT MATCHED) | INSERT | 급여의 5% |
 | (원본에 없는 MILLER) | 원본에 없다 | 손대지 않는다 | 0 그대로 |
 
-![원본 행마다 ON 조건으로 대상과 매칭을 확인해, 매칭되면 WHEN MATCHED의 UPDATE, 매칭되지 않으면 WHEN NOT MATCHED의 INSERT로 처리한다](/diagrams/sqld-w7-merge-flow.svg)
+```demo
+merge-sqld
+```
 
+<!-- more -->
 - 피드백 `4 rows merged.` 는 UPDATE 2행과 INSERT 2행을 합친 수다.
 - MERGE 는 원본 기준으로 돈다. 대상에만 있는 MILLER 는 지워지지도 바뀌지도 않는다.
 - UPDATE·INSERT 문장 안에는 테이블 이름을 다시 쓰지 않는다. `UPDATE SET …`, `INSERT (…) VALUES (…)` 로 바로 이어진다.
@@ -320,9 +355,13 @@ Table dropped.
 - 원본 두 행이 대상 한 행과 맞으면 같은 행을 두 번 고치게 되어 ORA-30926 이 난다. 원본은 ON 열 기준으로 한 행씩이어야 한다.
 
 > 내일은 DML 의 변경을 확정하거나 되돌리는 TCL(COMMIT·ROLLBACK·SAVEPOINT)과 트랜잭션을 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **DML** : 행의 내용을 바꾸는 문장. INSERT·UPDATE·DELETE·MERGE 가 있다.
 - **열 목록** : INSERT 에서 테이블 이름 뒤 괄호에 적는 열 이름들. 값을 넣을 열과 순서를 정한다.
 - **DEFAULT** : 값을 주지 않은 열에 대신 들어갈 기본값. `VALUES` 안에 키워드로 직접 쓸 수도 있다.
@@ -330,6 +369,7 @@ Table dropped.
 - **TRUNCATE** : 테이블의 모든 행을 지우고 공간을 돌려주는 DDL. 구조는 남고 ROLLBACK 은 안 된다.
 - **MERGE** : 원본과 대상을 ON 조건으로 비교해 맞으면 UPDATE, 없으면 INSERT 하는 문장.
 - **ORA-00947 / ORA-00913** : INSERT 의 값이 열보다 모자랄 때 / 남을 때의 오류.
+<!-- /more -->
 
 ## 📝 연습 문제
 
