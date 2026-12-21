@@ -1156,6 +1156,196 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w11d1-pipe-mls-c01": {
+    "nodes": [
+      {
+        "name": "엔드포인트",
+        "sub": "Data Capture 켬"
+      },
+      {
+        "name": "S3 캡처",
+        "sub": "요청·응답 저장"
+      },
+      {
+        "name": "Monitor 스케줄",
+        "sub": "베이스라인과 비교"
+      },
+      {
+        "name": "위반 경보",
+        "sub": "CloudWatch → 재학습"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "엔드포인트가 실제 요청·응답을 S3에 적재합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "스케줄 실행이 캡처 구간을 베이스라인(statistics·constraints)과 비교합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "위반은 constraint_violations.json과 CloudWatch 지표로 남습니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "연속 위반일 때만 경보를 울려 EventBridge로 재학습을 시작합니다"
+      }
+    ]
+  },
+  "w11d2-dag-mls-c01": {
+    "nodes": [
+      {
+        "name": "Processing",
+        "sub": "전처리"
+      },
+      {
+        "name": "Training",
+        "sub": "학습"
+      },
+      {
+        "name": "Evaluation",
+        "sub": "지표 산출"
+      },
+      {
+        "name": "ConditionStep",
+        "sub": "지표 미달이면 중단"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "Step의 출력(properties)을 다음 Step의 입력으로 참조해 의존성이 자동으로 생깁니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "학습한 모델을 평가해 지표를 PropertyFile로 남깁니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "ConditionStep이 JsonGet으로 지표를 읽어 기준과 비교합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "통과하면 등록 Step으로, 아니면 else_steps로 실패를 명시합니다"
+      }
+    ]
+  },
+  "w11d3-vpc-mls-c01": {
+    "nodes": [
+      {
+        "name": "학습 작업",
+        "sub": "사용자 VPC 프라이빗 서브넷"
+      },
+      {
+        "name": "VPC 엔드포인트",
+        "sub": "S3 인터페이스"
+      },
+      {
+        "name": "S3",
+        "sub": "학습 데이터"
+      },
+      {
+        "name": "인터넷",
+        "sub": "차단"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "VpcConfig로 작업을 프라이빗 서브넷에 배치합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "VPC 엔드포인트로 인터넷 없이 S3에 접근합니다"
+      },
+      {
+        "active": [
+          0,
+          3
+        ],
+        "text": "네트워크 격리를 켜면 컨테이너의 외부 통신이 막힙니다"
+      }
+    ]
+  },
+  "w11d5-loop-mls-c01": {
+    "nodes": [
+      {
+        "name": "드리프트 탐지",
+        "sub": "Model Monitor"
+      },
+      {
+        "name": "재학습",
+        "sub": "Pipelines"
+      },
+      {
+        "name": "Model Registry",
+        "sub": "승인 게이트"
+      },
+      {
+        "name": "배포",
+        "sub": "카나리·롤백"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "Data Capture와 베이스라인 비교로 드리프트를 탐지합니다"
+      },
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "연속 위반이면 EventBridge가 재학습 파이프라인을 시작합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "지표를 통과한 새 모델이 레지스트리에 등록되어 승인을 기다립니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "승인된 새 버전이 점진 배포되고 알람으로 자동 롤백을 지킵니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -3328,6 +3518,201 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "섀도·카나리·Blue/Green·A/B를 가릅니다"
+      }
+    ]
+  },
+  "w11d1-drift-mls-c01": {
+    "boxes": [
+      {
+        "name": "데이터(공변량) 드리프트",
+        "sub": "입력 X 분포 변화"
+      },
+      {
+        "name": "레이블 드리프트",
+        "sub": "정답 비율 변화"
+      },
+      {
+        "name": "컨셉 드리프트",
+        "sub": "X→y 관계 변화"
+      }
+    ],
+    "options": [
+      {
+        "label": "입력 피처 평균이 어느 날부터 이동했다",
+        "on": [
+          0
+        ],
+        "note": "레이블 없이 관측 가능한 선행 신호입니다"
+      },
+      {
+        "label": "사기 비율 자체가 달라졌다",
+        "on": [
+          1
+        ],
+        "note": "타깃 분포의 변화입니다"
+      },
+      {
+        "label": "같은 입력인데 정답이 달라졌다",
+        "on": [
+          2
+        ],
+        "note": "가장 위험하고 레이블 없이는 볼 수 없습니다"
+      }
+    ]
+  },
+  "w11d2-registry-mls-c01": {
+    "boxes": [
+      {
+        "name": "Model Package Group",
+        "sub": "모델 한 종류의 버전 묶음"
+      },
+      {
+        "name": "Model Package",
+        "sub": "버전 하나"
+      },
+      {
+        "name": "승인 상태",
+        "sub": "Pending → Approved"
+      },
+      {
+        "name": "배포 파이프라인",
+        "sub": "승인 시 시작"
+      }
+    ],
+    "options": [
+      {
+        "label": "모델 이름별로 버전을 모아 관리한다",
+        "on": [
+          0,
+          1
+        ],
+        "note": "그룹 안에 버전 단위로 등록됩니다"
+      },
+      {
+        "label": "승인 전에는 배포하지 않는다",
+        "on": [
+          2
+        ],
+        "note": "기본 상태는 PendingManualApproval입니다"
+      },
+      {
+        "label": "승인되면 배포가 자동으로 시작된다",
+        "on": [
+          2,
+          3
+        ],
+        "note": "승인 이벤트가 CI/CD를 트리거합니다"
+      }
+    ]
+  },
+  "w11d3-pillars-mls-c01": {
+    "boxes": [
+      {
+        "name": "IAM 실행 역할",
+        "sub": "누가 무엇을 할 수 있나"
+      },
+      {
+        "name": "VPC 격리",
+        "sub": "어디로 통신하나"
+      },
+      {
+        "name": "KMS 암호화",
+        "sub": "누가 복호화하나"
+      }
+    ],
+    "options": [
+      {
+        "label": "필요한 S3 경로와 KMS 키에만 권한을 준다",
+        "on": [
+          0
+        ],
+        "note": "최소 권한 원칙입니다"
+      },
+      {
+        "label": "민감 데이터가 인터넷에 나가면 안 된다",
+        "on": [
+          1
+        ],
+        "note": "프라이빗 서브넷과 VPC 엔드포인트를 씁니다"
+      },
+      {
+        "label": "저장 중·전송 중 데이터를 보호한다",
+        "on": [
+          2
+        ],
+        "note": "고객 관리형 키로 복호화 주체를 통제합니다"
+      }
+    ]
+  },
+  "w11d4-cost-mls-c01": {
+    "boxes": [
+      {
+        "name": "학습 비용",
+        "sub": "총량이 문제"
+      },
+      {
+        "name": "추론 비용",
+        "sub": "유휴 시간이 문제"
+      },
+      {
+        "name": "Spot + 체크포인트",
+        "sub": "학습 절감"
+      },
+      {
+        "name": "Savings Plans",
+        "sub": "안정 사용량 약정"
+      }
+    ],
+    "options": [
+      {
+        "label": "학습 비용을 줄인다",
+        "on": [
+          0,
+          2
+        ],
+        "note": "Spot과 체크포인트를 씁니다"
+      },
+      {
+        "label": "추론 엔드포인트가 한가한 시간에 놀고 있다",
+        "on": [
+          1
+        ],
+        "note": "서버리스·비동기·스케일링을 봅니다"
+      },
+      {
+        "label": "사용량이 오래 안정적이다",
+        "on": [
+          3
+        ],
+        "note": "1년·3년 약정 할인이 후보입니다"
+      }
+    ]
+  },
+  "w11d4-log-mls-c01": {
+    "boxes": [
+      {
+        "name": "CloudWatch",
+        "sub": "지표·로그·경보"
+      },
+      {
+        "name": "CloudTrail",
+        "sub": "누가 API를 호출했나"
+      }
+    ],
+    "options": [
+      {
+        "label": "엔드포인트 호출량·지연·오류를 본다",
+        "on": [
+          0
+        ],
+        "note": "지표와 경보의 영역입니다"
+      },
+      {
+        "label": "누가 엔드포인트 구성을 변경했는지 감사한다",
+        "on": [
+          1
+        ],
+        "note": "관리 API 호출 기록입니다"
       }
     ]
   },

@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 모델 모니터링: SageMaker Model Monitor와 드리프트 대응
+
+오늘은 배포 후 모델을 감시하는 법을 본다. 드리프트 종류, Model Monitor 네 가지, 데이터 캡처와 베이스라인, 재학습 연결이다.
 
 ## 📌 핵심 정리
 
@@ -36,9 +39,19 @@
  → 레이블 없이 탐지 가능    → 레이블 없으면 못 봄     → 임계값 재조정
 ```
 
-![데이터 드리프트는 입력 분포, 컨셉 드리프트는 입력과 정답의 관계, 레이블 드리프트는 정답 비율이 변하는 것이다.](/diagrams/mls-c01-w11-drift-three-types.svg)
-
 "성능이 떨어지는데 레이블이 늦게 온다. 무엇을 볼 것인가?"의 정답은 **레이블 없는 입력 통계**다. X의 드리프트는 성능 저하의 선행 지표(early warning)일 뿐 인과가 보장되지는 않지만, 오늘 당장 조치할 수 있는 유일한 신호다. 컨셉 드리프트는 가장 위험하면서 레이블 없이는 관측이 불가능하다.
+
+```demo
+w11d1-drift-mls-c01
+```
+
+```check
+q: 성능이 떨어지는데 레이블이 늦게 온다. 무엇부터 볼 것인가?
+- Model Quality
++ 레이블 없는 입력 통계(Data Quality)
+- 비용
+why: 입력 드리프트는 성능 저하의 선행 지표입니다. 컨셉 드리프트는 레이블 없이는 관측이 불가능합니다.
+```
 
 ## SageMaker Model Monitor 4종 모니터
 
@@ -53,7 +66,9 @@
 - Bias Drift / Feature Attribution Drift는 **SageMaker Clarify** 기반(`ModelBiasMonitor`, `ModelExplainabilityMonitor`)이다.
 - 네 모니터 모두 내부적으로 **Processing Job**으로 실행된다. 스케줄 실행마다 별도 컨테이너가 뜨고 비용이 발생한다.
 
+<!-- more -->
 4종을 고르는 기준은 사실상 하나, **"지문에 정답 레이블이 있는가"**다. 레이블이 없으면 Data Quality 또는 Feature Attribution Drift, 있으면 Model Quality, 공정성 이야기면 Bias Drift다.
+<!-- /more -->
 
 ## 전체 파이프라인 한 장
 
@@ -82,7 +97,9 @@
                                         [Model Registry] 새 버전 → 승인 → 재배포
 ```
 
-![베이스라인과 엔드포인트 데이터 캡처를 일정에 따라 비교해 위반을 CloudWatch 경보로, EventBridge를 거쳐 알림·재학습으로 잇는 Model Monitor 전체 흐름이다.](/diagrams/mls-c01-w11-model-monitor-pipeline.svg)
+```demo
+w11d1-pipe-mls-c01
+```
 
 ## 1단계 — Data Capture
 
@@ -112,6 +129,14 @@ predictor = model.deploy(..., data_capture_config=data_capture_config)
 - 배치 변환(Batch Transform)에도 캡처를 걸 수 있어 실시간 엔드포인트가 없어도 모니터링이 가능하다.
 
 > ⚠️ **함정**: 캡처를 켠 뒤에는 **트래픽이 실제로 흘러야** 파일이 쌓인다. 호출이 없는 구간의 스케줄 실행은 비교 대상이 없어 실패한다. "모니터링을 만들었는데 결과가 안 나온다"의 1순위 원인이다.
+
+```check
+q: 모니터링을 만들었는데 결과가 안 나온다. 1순위 원인은?
+- 베이스라인이 너무 크다
++ 엔드포인트에 트래픽이 흐르지 않아 캡처 데이터가 없다
+- 인스턴스가 작다
+why: 캡처를 켠 뒤에도 트래픽이 실제로 흘러야 파일이 쌓입니다.
+```
 
 ## 2단계 — 베이스라인: statistics.json과 constraints.json
 
@@ -169,7 +194,9 @@ monitor.create_monitoring_schedule(
 | `Failed` | 실행 자체 실패 | 캡처 데이터 없음·권한·스키마 불일치 확인 |
 | `Stopped` | 시간 초과 등으로 중단 | 인스턴스·`max_runtime` 상향 |
 
+<!-- more -->
 각 실행은 `constraint_violations.json`과 그 구간의 `statistics.json`을 S3에 남기고, `enable_cloudwatch_metrics=True`면 피처별 지표를 CloudWatch로 발행해 경보를 걸 수 있게 한다.
+<!-- /more -->
 
 ## 4단계 — 위반에서 재학습까지
 
@@ -198,6 +225,14 @@ monitor.create_monitoring_schedule(
 
 > ⚠️ **함정**: 위반 1건마다 즉시 재학습을 돌리면 비용이 폭발하고 모델이 흔들린다. CloudWatch 경보의 **평가 기간(연속 N회 위반)** 을 두어 일시적 튐과 지속적 드리프트를 구분한다.
 
+```check
+q: 위반 1건마다 즉시 재학습을 돌리면?
+- 가장 안전하다
++ 비용이 폭발하고 모델이 흔들린다
+- 아무 문제 없다
+why: CloudWatch 경보의 평가 기간(연속 N회 위반)으로 일시적 튐과 지속적 드리프트를 구분합니다.
+```
+
 ## Model Quality 모니터링과 레이블 지연
 
 Model Quality 모니터는 정답이 있어야 동작한다. 그래서 **나중에 도착하는 레이블을 캡처 데이터와 조인**하는 단계가 먼저 필요하다.
@@ -218,7 +253,9 @@ Model Quality 모니터는 정답이 있어야 동작한다. 그래서 **나중�
 | 표본으로만 확보 | 표본 기반 Model Quality | Data Quality 상시 감시 | 표본 정확도를 전체 성능으로 단정 |
 | 영원히 없음 | Data Quality + Feature Attribution Drift | 비즈니스 대리지표(전환율 등) | Model Quality 도입 시도 |
 
+<!-- more -->
 Feature Attribution Drift는 레이블 없이도 "모델이 판단 근거로 삼는 피처의 순위·크기"가 베이스라인 대비 얼마나 흔들렸는지를 본다. 입력 평균은 그대로인데 의사결정 구조만 바뀐 상황을 잡아 주는, Data Quality와 상호 보완적인 신호다.
+<!-- /more -->
 
 ## 베이스라인 재생성 함정
 
@@ -259,6 +296,9 @@ Feature Attribution Drift는 레이블 없이도 "모델이 판단 근거로 삼
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **드리프트(drift)** : 배포 후 데이터나 정답의 분포가 학습 시점과 달라지는 현상. 모델 성능이 조용히 무너지는 주범이다.
 - **데이터 드리프트(공변량 시프트)** : 입력 X의 분포만 이동한 상태. 정답 없이도 탐지할 수 있어 1차 경보선이 된다.
 - **컨셉 드리프트** : 입력은 그대로인데 입력과 정답의 관계가 달라진 상태. 레이블 없이는 볼 수 없어 가장 까다롭다.
@@ -269,6 +309,7 @@ Feature Attribution Drift는 레이블 없이도 "모델이 판단 근거로 삼
 - **Ground Truth Merge** : 뒤늦게 도착한 정답을 캡처된 예측과 `eventId`로 짝지어 성능 지표를 계산할 수 있게 만드는 단계.
 - **Feature Attribution Drift** : SHAP 기여도의 순위·크기가 베이스라인 대비 얼마나 변했는지 감시하는 Clarify 기반 모니터.
 - **EventBridge** : CloudWatch 경보 같은 이벤트를 받아 Lambda·Pipeline 등 대상을 호출하는 이벤트 라우팅 서비스.
+<!-- /more -->
 
 ## 📝 연습 문제
 
