@@ -54,6 +54,26 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "AdministratorAccess", "sub": "Allow는 충분"}, {"name": "CloudTrail", "sub": "explicitDeny 표시"}, {"name": "SCP Deny", "sub": "범인 후보"}, {"name": "조치", "sub": "SCP 수정·예외"}],
     steps: [{"active": [0], "text": "관리자 권한이 있는데도 prod 계정에서 막힙니다"}, {"active": [1], "text": "CloudTrail 오류가 explicitDeny라면 어딘가 명시적 Deny가 있습니다"}, {"active": [2], "text": "조직의 SCP Deny가 유력합니다. IAM Allow로는 풀 수 없습니다"}, {"active": [3], "text": "답은 IAM을 넓히는 것이 아니라 SCP를 고치거나 예외를 만드는 것입니다"}],
   },
+  "w3d1-3-scs-c03": {
+    nodes: [{"name": "Web 서브넷", "sub": "ALB 등 공개"}, {"name": "App 서브넷", "sub": "프라이빗"}, {"name": "Data 서브넷", "sub": "인터넷 경로 없음"}, {"name": "통제", "sub": "계층 사이는 보안 그룹"}],
+    steps: [{"active": [0], "text": "인터넷과 닿는 것은 Web 계층뿐입니다"}, {"active": [0, 1], "text": "App은 Web의 보안 그룹에서 오는 트래픽만 받습니다"}, {"active": [1, 2], "text": "Data는 App의 보안 그룹에서만 접근하고 IGW·NAT 경로가 없습니다"}, {"active": [3], "text": "계층을 나눈 뒤 계층 사이를 어떻게 통과시키는지가 나머지 절반입니다"}],
+  },
+  "w3d2-2-scs-c03": {
+    nodes: [{"name": "클라이언트", "sub": "임시 포트 사용"}, {"name": "NACL 인바운드", "sub": "443 허용"}, {"name": "웹 서버", "sub": "요청 수신"}, {"name": "NACL 아웃바운드", "sub": "임시 포트 1024-65535"}],
+    steps: [{"active": [0, 1], "text": "요청이 NACL 인바운드의 443 규칙으로 들어옵니다"}, {"active": [2], "text": "서버가 요청을 처리합니다. 보안 그룹은 응답을 자동 허용합니다"}, {"active": [3], "text": "NACL은 상태가 없어 응답용 임시 포트 아웃바운드도 열어야 합니다"}, {"active": [0], "text": "열지 않으면 요청은 가는데 응답이 돌아오지 않습니다"}],
+  },
+  "w3d4-2-scs-c03": {
+    nodes: [{"name": "애플리케이션", "sub": "공용 도메인 호출"}, {"name": "VPC DNS", "sub": "Private DNS 켜짐"}, {"name": "Interface Endpoint ENI", "sub": "사설 IP"}, {"name": "AWS 서비스", "sub": "PrivateLink로 도달"}],
+    steps: [{"active": [0], "text": "코드는 kms.<region>.amazonaws.com 같은 공용 도메인을 그대로 부릅니다"}, {"active": [1], "text": "Private DNS가 켜져 있으면 이 도메인이 사설 IP로 해석됩니다"}, {"active": [2, 3], "text": "트래픽이 엔드포인트 ENI를 통해 인터넷 없이 서비스로 갑니다"}, {"active": [1], "text": "enableDnsSupport와 enableDnsHostnames가 모두 켜져 있어야 합니다"}],
+  },
+  "w3d5-1-scs-c03": {
+    nodes: [{"name": "라우팅", "sub": "경로가 없으면 못 간다"}, {"name": "NACL", "sub": "서브넷 광역 통제"}, {"name": "보안 그룹", "sub": "리소스 정밀 통제"}, {"name": "Endpoint·Flow Logs", "sub": "사설 연결과 가시성"}],
+    steps: [{"active": [0], "text": "먼저 경로가 있어야 도달할 수 있습니다"}, {"active": [1], "text": "서브넷 경계에서 NACL이 통과 여부를 정합니다"}, {"active": [2], "text": "리소스 앞에서 보안 그룹이 마지막으로 거릅니다"}, {"active": [3], "text": "엔드포인트가 인터넷 경로를 없애고 Flow Logs가 흐름을 기록합니다"}],
+  },
+  "w3d5-4-scs-c03": {
+    nodes: [{"name": "개발자 가설", "sub": "IAM 권한 문제"}, {"name": "Flow Logs", "sub": "ACCEPT·REJECT"}, {"name": "엔드포인트·DNS", "sub": "경로와 정책"}, {"name": "원인", "sub": "계층별로 갈라 확인"}],
+    steps: [{"active": [0], "text": "개발자의 가설을 그대로 받아들이지 않습니다"}, {"active": [1], "text": "Flow Logs에서 REJECT가 있으면 SG/NACL, 없으면 그 위 계층입니다"}, {"active": [2], "text": "엔드포인트 정책과 Private DNS, 라우팅을 확인합니다"}, {"active": [3], "text": "timeout이면 네트워크, AccessDenied면 정책으로 계층을 먼저 가릅니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -148,5 +168,57 @@ export const PICKS: Record<string, PickData> = {
   "w2d5-7-scs-c03": {
     boxes: [{"name": "신뢰 정책 비우기", "sub": "새 전환만 차단"}, {"name": "권한 정책 Deny 부착", "sub": "발급된 세션도 즉시"}, {"name": "TokenIssueTime Deny", "sub": "특정 시점 이전 세션"}, {"name": "롤 삭제", "sub": "되돌리기 어려움"}],
     options: [{"label": "이미 발급된 세션을 즉시 무력화", "on": [1], "note": "매 요청이 정책을 다시 평가하므로 Deny를 붙이면 즉시 효과가 있습니다"}, {"label": "새 AssumeRole을 막는다", "on": [0], "note": "신뢰 정책을 고쳐도 이미 발급된 임시 자격 증명은 만료까지 유효합니다"}, {"label": "특정 시점 이전 세션만 끊는다", "on": [2], "note": "정상 세션과 신규 세션은 영향받지 않습니다"}, {"label": "의존 워크로드까지 정리한다", "on": [3], "note": "가장 강하지만 의존하는 워크로드가 깨질 수 있습니다"}],
+  },
+  "w3d1-1-scs-c03": {
+    boxes: [{"name": "퍼블릭 IP", "sub": "외부에서 닿는 주소"}, {"name": "IGW 경로", "sub": "0.0.0.0/0 → igw"}, {"name": "보안 그룹", "sub": "인바운드 허용"}, {"name": "NACL", "sub": "서브넷 단 허용"}],
+    options: [{"label": "인터넷에서 닿으려면", "on": [0, 1, 2, 3], "note": "조건이 모두(AND) 성립해야 도달합니다"}, {"label": "퍼블릭 IP를 떼면", "on": [1, 2, 3], "note": "다른 조건이 열려 있어도 도달할 수 없습니다"}, {"label": "IGW 경로를 지우면", "on": [0, 2, 3], "note": "차단은 OR입니다. 하나만 끊어도 막힙니다. 가장 근본적인 것부터 끊습니다"}],
+  },
+  "w3d1-5-scs-c03": {
+    boxes: [{"name": "IGW", "sub": "양방향"}, {"name": "NAT Gateway", "sub": "아웃바운드만"}, {"name": "프라이빗 서브넷", "sub": "인바운드 없음"}],
+    options: [{"label": "퍼블릭 서브넷의 서버가 인터넷과 양방향 통신", "on": [0], "note": "IGW 경로와 퍼블릭 IP가 있어야 합니다"}, {"label": "프라이빗 서브넷이 패치를 내려받는다", "on": [1, 2], "note": "NAT는 퍼블릭 서브넷에 두고 외부가 먼저 연결할 수 없습니다"}, {"label": "NAT를 프라이빗 서브넷에 둔다", "on": [2], "note": "NAT 자신이 IGW로 나갈 수 없어 동작하지 않습니다"}],
+  },
+  "w3d1-8-scs-c03": {
+    boxes: [{"name": "VPC Peering", "sub": "전이 라우팅 불가"}, {"name": "Transit Gateway", "sub": "기본은 모두 서로 보임"}, {"name": "PrivateLink", "sub": "서비스 하나만 노출"}, {"name": "VPC 공유(RAM)", "sub": "같은 서브넷 사용"}],
+    options: [{"label": "A-B, B-C가 피어링이고 A-C는 없다", "on": [0], "note": "A와 C는 통신하지 못합니다"}, {"label": "TGW에 VPC를 모두 연결만 했다", "on": [1], "note": "라우팅 테이블을 분리하지 않으면 전부 서로 도달 가능해집니다"}, {"label": "제공자의 서비스 하나만 열고 싶다", "on": [2], "note": "노출 표면이 가장 작습니다"}, {"label": "여러 계정이 한 VPC 서브넷을 쓴다", "on": [3], "note": "소유 계정이 라우팅과 NACL을 쥡니다"}],
+  },
+  "w3d2-1-scs-c03": {
+    boxes: [{"name": "NACL", "sub": "서브넷 경계, Stateless"}, {"name": "보안 그룹", "sub": "ENI 단위, Stateful"}, {"name": "같은 서브넷 내 통신", "sub": "NACL 미적용"}],
+    options: [{"label": "서브넷 전체에서 악성 IP 하나를 막는다", "on": [0], "note": "SG는 Deny가 없습니다. NACL의 낮은 번호 Deny 규칙을 씁니다"}, {"label": "인바운드 443을 허용했다", "on": [1], "note": "응답은 연결 추적으로 자동 허용됩니다"}, {"label": "같은 서브넷의 두 인스턴스 사이를 격리한다", "on": [2], "note": "NACL은 서브넷 경계만 검사하므로 SG로 격리합니다"}],
+  },
+  "w3d2-3-scs-c03": {
+    boxes: [{"name": "규칙 90", "sub": "DENY 203.0.113.50"}, {"name": "규칙 100", "sub": "ALLOW 0.0.0.0/0:443"}, {"name": "규칙 *", "sub": "암묵적 Deny"}],
+    options: [{"label": "203.0.113.50이 접속한다", "on": [0], "note": "규칙 90에서 먼저 DENY를 만나 차단됩니다. 100까지 가지 않습니다"}, {"label": "일반 사용자가 접속한다", "on": [1], "note": "90에는 해당하지 않고 100에서 허용됩니다"}, {"label": "어떤 규칙에도 맞지 않는다", "on": [2], "note": "마지막 *에서 암묵적으로 거부됩니다"}],
+  },
+  "w3d2-6-scs-c03": {
+    boxes: [{"name": "라우팅", "sub": "경로가 있나"}, {"name": "보안 그룹", "sub": "인바운드 허용"}, {"name": "NACL", "sub": "임시 포트·순서"}],
+    options: [{"label": "연결 자체가 timeout", "on": [0, 1, 2], "note": "Reachability Analyzer로 막은 컴포넌트를 찾습니다. timeout이면 네트워크, AccessDenied면 정책입니다"}, {"label": "요청은 가는데 응답이 없다", "on": [2], "note": "NACL 아웃바운드 임시 포트를 확인합니다"}, {"label": "간헐적으로 막힌다", "on": [2], "note": "NACL 규칙 번호 순서를 점검합니다"}],
+  },
+  "w3d3-1-scs-c03": {
+    boxes: [{"name": "보안 그룹·NACL", "sub": "미래 트래픽의 의도"}, {"name": "VPC Flow Logs", "sub": "과거에 실제로 흐른 트래픽"}],
+    options: [{"label": "\"이 포트로 들어오는 걸 막았나?\"", "on": [0], "note": "규칙을 보면 압니다"}, {"label": "\"실제로 누가 시도했나?\"", "on": [1], "note": "규칙은 답하지 못하고 Flow Logs가 답합니다"}, {"label": "\"허용된 트래픽 중 이상한 건 없나?\"", "on": [1], "note": "통제는 허용한 것을 평가하지 않습니다. 로그가 필요합니다"}],
+  },
+  "w3d3-4-scs-c03": {
+    boxes: [{"name": "보안 그룹", "sub": "인바운드·아웃바운드 허용"}, {"name": "NACL 인바운드", "sub": "임시 포트·Deny"}, {"name": "NACL 아웃바운드", "sub": "임시 포트 1024-65535"}, {"name": "라우팅", "sub": "경로 부재"}],
+    options: [{"label": "인바운드 REJECT만 있고 응답 행이 없다", "on": [0, 1], "note": "SG 인바운드 미허용 또는 NACL 인바운드 Deny입니다. 둘 다 확인합니다"}, {"label": "인바운드 ACCEPT + 아웃바운드 REJECT", "on": [2], "note": "비대칭 실패는 NACL만 만듭니다. NACL 아웃바운드 임시 포트를 엽니다"}, {"label": "로그에 아무 행도 없다", "on": [3], "note": "REJECT조차 없다면 라우팅 부재이거나 패킷이 도착하지 않은 것입니다"}],
+  },
+  "w3d3-6-scs-c03": {
+    boxes: [{"name": "CloudWatch Logs", "sub": "실시간 알람"}, {"name": "S3", "sub": "저비용 장기 보관"}, {"name": "Kinesis Firehose", "sub": "SIEM 연동"}],
+    options: [{"label": "REJECT 폭증을 바로 알람으로", "on": [0], "note": "Metric Filter와 Alarm을 씁니다"}, {"label": "대량 포렌식과 규제 보존", "on": [1], "note": "S3에 쌓고 Athena로 분석합니다"}, {"label": "Splunk나 OpenSearch로 흘려보낸다", "on": [2], "note": "Firehose로 스트리밍합니다"}],
+  },
+  "w3d4-1-scs-c03": {
+    boxes: [{"name": "Gateway Endpoint", "sub": "S3·DynamoDB, 무료, 라우팅"}, {"name": "Interface Endpoint", "sub": "ENI + 사설 IP, 유료"}, {"name": "온프레미스 경로", "sub": "DX·VPN"}],
+    options: [{"label": "VPC 안에서 S3·DynamoDB에 사설 접근", "on": [0], "note": "라우팅 테이블에 prefix list 경로를 추가합니다. 보안 그룹은 적용되지 않습니다"}, {"label": "KMS·SSM 같은 나머지 AWS 서비스", "on": [1], "note": "서브넷에 ENI가 생기고 보안 그룹을 붙일 수 있습니다"}, {"label": "온프레미스에서 Direct Connect로 S3에 사설 접근", "on": [1, 2], "note": "Gateway는 VPC 내부 전용이라 Interface Endpoint가 필요합니다"}],
+  },
+  "w3d4-3-scs-c03": {
+    boxes: [{"name": "신뢰하는 ID", "sub": "aws:PrincipalOrgID"}, {"name": "신뢰하는 리소스", "sub": "aws:ResourceOrgID"}, {"name": "신뢰하는 네트워크", "sub": "aws:SourceVpce"}],
+    options: [{"label": "외부 계정이 우리 버킷을 만진다", "on": [0], "note": "버킷 정책에서 조직 밖 Principal을 막습니다"}, {"label": "우리 주체가 외부 버킷으로 데이터를 보낸다", "on": [1], "note": "엔드포인트 정책이나 SCP로 조직 소속 리소스에만 허용합니다"}, {"label": "우리 네트워크 밖에서 버킷에 접근한다", "on": [2], "note": "버킷 정책에서 특정 VPC 엔드포인트 경유만 허용합니다"}],
+  },
+  "w3d4-6-scs-c03": {
+    boxes: [{"name": "S3", "sub": "Gateway"}, {"name": "KMS·Logs·SSM", "sub": "Interface"}, {"name": "ECR", "sub": "api·dkr + s3"}],
+    options: [{"label": "컨테이너 이미지를 pull한다", "on": [2], "note": "ecr.api, ecr.dkr에 더해 레이어가 있는 S3 엔드포인트도 필요합니다"}, {"label": "SSE-KMS 객체를 읽는다", "on": [0, 1], "note": "S3 엔드포인트만으로 끝나지 않고 kms 엔드포인트가 필요합니다"}, {"label": "로그를 CloudWatch로 보낸다", "on": [1], "note": "logs 엔드포인트가 없으면 로그 전송만 조용히 실패합니다"}],
+  },
+  "w3d5-2-scs-c03": {
+    boxes: [{"name": "RDS PubliclyAccessible", "sub": "퍼블릭 주소 부여"}, {"name": "IGW 경로", "sub": "서브넷 라우팅"}, {"name": "SG·NACL", "sub": "허용 여부"}],
+    options: [{"label": "PubliclyAccessible이 켜져 있다", "on": [0], "note": "퍼블릭 DNS·IP가 붙습니다. 끕니다"}, {"label": "서브넷 라우팅에 IGW 경로가 있다", "on": [1], "note": "IGW 경로가 없어야 인터넷에서 닿지 않습니다"}, {"label": "SG가 0.0.0.0/0을 허용한다", "on": [2], "note": "세 조건이 모두 성립해야 노출이므로 하나만 끊어도 차단됩니다"}],
   },
 };
