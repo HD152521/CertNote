@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - Secrets Manager: 자동 회전(Lambda), Parameter Store 비교, 교차계정 시크릿
 
 시크릿(secret)은 "노출되면 곧바로 침해로 이어지는 자격증명"이다. DB 비밀번호, API 키, OAuth 토큰, TLS 개인키가 여기에 속한다. 보안 시험의 관점에서 시크릿 관리의 본질은 단순한 "암호화 저장"이 아니라 *수명주기 전체의 통제*다. 저장 시 암호화, 접근 시 IAM 인가, 사용 후 회전(rotation), 폐기 시 삭제 유예 — 이 네 단계를 모두 관리해야 한다. AWS Secrets Manager는 이 수명주기를 자동화하기 위해 설계된 서비스다.
@@ -21,7 +22,13 @@
 
 2019년 Capital One 침해는 시크릿과 기계 신원의 경계가 무너졌을 때 무슨 일이 벌어지는지 보여주는 표준 교재다. 공격자는 애플리케이션의 SSRF 취약점을 이용해 EC2의 인스턴스 메타데이터 서비스(IMDSv1)를 호출했고, 거기서 얻은 EC2 역할의 임시 자격증명으로 S3 데이터를 읽어냈다. 배울 점은 두 가지다. 첫째, 시크릿을 코드에서 걷어내 역할 기반으로 바꾸는 것만으로는 부족하고 *그 역할 자격증명을 꺼낼 수 있는 경로*(SSRF → IMDSv1)까지 막아야 한다. 둘째, 역할에 붙은 권한이 넓으면 탈취 한 번이 전체 데이터로 번진다. AWS가 이후 세션 토큰을 요구하는 IMDSv2를 밀고, 시험이 "SSRF 방어 = IMDSv2 강제 + 역할 최소권한"을 반복해 묻는 배경이 이 사건이다.
 
+```demo
+w6d1-2-scs-c03
+```
+
+<!-- more -->
 공개 저장소에 실수로 커밋된 AWS 장기 액세스 키가 자동 스캐너에 수집되어 곧바로 남용되는 패턴은 오래된 사고 유형이다. AWS는 이를 완화하려 공개 저장소를 상시 스캔해 노출된 키를 탐지하면 해당 계정에 격리용 관리형 정책(`AWSCompromisedKeyQuarantine` 계열)을 자동 부착하고 소유자에게 통보한다. 그러나 이것은 어디까지나 사후 안전망이다. 근본 대응은 "장기 액세스 키를 아예 발급하지 않는 것"(역할·OIDC 페더레이션)과 "시크릿을 코드 밖으로 빼는 것" 두 가지이며, 시험도 노출 사고의 정답을 항상 *키 회전 + 장기 키 제거 + 역할 전환*으로 잡는다.
+<!-- /more -->
 
 ## Secrets Manager의 저장·암호화 모델
 
@@ -41,6 +48,7 @@ aws secretsmanager create-secret \
 
 Secrets Manager는 값을 덮어쓰지 않는다. `PutSecretValue`를 호출하면 새 **버전(VersionId)**이 생기고, 그 버전에 **스테이징 라벨(staging label)**이 붙는다. 애플리케이션이 `GetSecretValue`를 라벨 지정 없이 호출하면 `AWSCURRENT` 라벨이 붙은 버전을 받는다.
 
+<!-- more -->
 ```
 VersionId: 8f3c...   label: AWSPREVIOUS   ← 직전 값 (비교·롤백 근거)
 VersionId: a91d...   label: AWSCURRENT    ← 지금 유효한 값 (기본 조회 대상)
@@ -64,6 +72,7 @@ aws secretsmanager list-secret-version-ids \
 ```
 
 `GetSecretValue`가 라벨 기반이라는 점은 캐싱 설계와 직결된다. 애플리케이션이 특정 VersionId를 고정해 캐싱하면 회전이 일어나도 옛 값을 계속 들고 있게 되고, 회전이 완료되어 옛 자격증명이 무효화되는 순간 인증이 깨진다. 반대로 라벨(`AWSCURRENT`)로 조회하고 캐시 TTL을 회전 주기보다 충분히 짧게 잡으면 회전이 애플리케이션에 자연스럽게 전파된다. "회전은 켰는데 주기적으로 인증 오류가 튄다"는 운영 증상의 상당수가 이 캐싱 축의 실수이지, 회전 로직 자체의 문제가 아니다.
+<!-- /more -->
 
 ## 접근 통제: IAM 정책 + 리소스 정책
 
@@ -90,8 +99,6 @@ Secrets Manager 접근은 두 축으로 통제된다. **자격증명 기반 정�
 
 회전은 Secrets Manager의 핵심 가치다. 시크릿이 주기적으로 자동 교체되면 유출된 자격증명의 유효 수명이 짧아진다. 회전은 Lambda 함수가 수행하며, AWS는 RDS·Redshift·DocumentDB용 회전 Lambda 템플릿을 제공한다.
 
-![회전 Lambda의 4단계: 새 값을 AWSPENDING으로 저장해 적용하고 테스트한 뒤에야 AWSCURRENT로 승격하고 옛 값은 AWSPREVIOUS가 된다](/diagrams/scs-c03-w6-secret-rotation-steps.svg)
-
 회전 Lambda는 **4단계 step**으로 호출된다:
 
 ```
@@ -108,6 +115,19 @@ finishSecret  → AWSPENDING 스테이지를 AWSCURRENT로 승격(이전 CURRENT
 
 이 4단계는 *원자적 교체(atomic swap)*를 흉내 낸다. 핵심은 testSecret이 성공해야만 finishSecret로 승격된다는 점이다 — 새 자격증명이 실제로 동작함을 검증한 뒤에야 트래픽을 옮긴다. 만약 setSecret이 DB에 적용됐지만 testSecret이 실패하면, AWSCURRENT는 아직 옛 값을 가리키므로 애플리케이션은 멈추지 않는다. 이것은 무중단 배포의 Blue/Green 전환과 같은 원리다 — 검증 전까지 트래픽 컷오버를 미룬다.
 
+```demo
+w6d1-5-scs-c03
+```
+
+```check
+q: RDS 비밀번호 회전 중 인증 오류가 없어야 한다면?
+- single-user 전략
++ alternating-users 전략
+- 회전을 수동으로
+why: 두 사용자를 번갈아 쓰고 쉬는 쪽을 먼저 갱신해 인증 실패 창을 없앱니다.
+```
+
+<!-- more -->
 ### 단일 사용자 vs 교대(alternating) 사용자 전략
 
 RDS 회전은 두 가지 전략이 있다:
@@ -136,8 +156,6 @@ alternating-users가 항상 우월한 것은 아니다. 마스터(슈퍼유저) 
 
 ### 회전 네트워크 경로: 실패의 대부분은 여기서 난다
 
-![프라이빗 서브넷의 회전 Lambda 에서 RDS 로 가는 SQL 경로와 엔드포인트 또는 NAT 를 거쳐 Secrets Manager 로 가는 경로를 표시한 구조도](/diagrams/scs-c03-w6-rotation-network.svg)
-
 Lambda를 VPC에 붙이는 순간 퍼블릭 인터넷으로의 기본 경로가 사라진다. 그래서 두 번째 경로(Secrets Manager API)를 잊는 것이 가장 흔한 실패 원인이다. 인터페이스 엔드포인트를 쓸 때는 엔드포인트의 보안 그룹이 Lambda ENI로부터의 443을 허용해야 하고, 프라이빗 DNS가 켜져 있어야 `secretsmanager.<region>.amazonaws.com`이 엔드포인트로 해석된다.
 
 ### 회전 실패를 어떻게 알아채는가
@@ -163,6 +181,7 @@ aws secretsmanager cancel-rotate-secret --secret-id prod/db/mysql
 ```
 
 > 🎯 **시나리오**: "회전을 활성화했는데 값이 바뀌지 않고 `NextRotationDate`만 계속 밀린다. 원인을 찾아라"는 전형적 진단 문항이다. 점검 순서는 정해져 있다 — (1) CloudTrail에서 `RotationFailed`를 확인해 회전이 시도되기는 했는지 본다. (2) Lambda 로그에서 어느 step에서 예외가 났는지 본다. (3) `setSecret`/`testSecret`에서 멈췄으면 Lambda→DB 방향(보안 그룹·서브넷 라우팅·DB 사용자 권한)을, `createSecret`/`finishSecret`에서 멈췄으면 Lambda→Secrets Manager 방향(VPC 엔드포인트·프라이빗 DNS)과 실행 역할의 `secretsmanager:PutSecretValue`·`UpdateSecretVersionStage`, KMS `Decrypt`/`GenerateDataKey` 권한을 본다. 결국 원인은 **네트워크 경로 아니면 권한** 둘 중 하나로 수렴한다.
+<!-- /more -->
 
 ## Parameter Store와의 비교: 언제 무엇을
 
@@ -180,7 +199,17 @@ AWS Systems Manager Parameter Store도 비밀값을 `SecureString`으로 KMS 암
 
 > ⚠️ **함정**: "비용 최소화 + 회전 불필요한 단순 API 키 저장"이면 Parameter Store SecureString이 정답이다. 반대로 "DB 비밀번호 자동 회전" 또는 "교차계정 시크릿 공유"가 요구되면 Secrets Manager다. 흥미롭게도 Parameter Store는 Secrets Manager 시크릿을 `/aws/reference/secretsmanager/{secret-name}` 경로로 *참조*할 수 있어, 두 서비스를 함께 쓰는 패턴도 가능하다.
 
-![Secrets Manager와 Parameter Store SecureString를 회전, 비밀번호 생성, 크기, 비용, 용도로 비교](/diagrams/scs-c03-w6-secrets-vs-parameter-store.svg)
+```demo
+w6d1-6-scs-c03
+```
+
+```check
+q: 비용 최소화이고 회전이 필요 없는 단순 API 키 저장은?
+- Secrets Manager
++ Parameter Store SecureString
+- 소스 코드의 환경변수
+why: 회전·교차 계정이 필요 없다면 Parameter Store가 더 저렴합니다.
+```
 
 ## 애플리케이션은 시크릿을 어떻게 받아 가는가
 
@@ -221,6 +250,11 @@ AWS Systems Manager Parameter Store도 비밀값을 `SecureString`으로 KMS 암
 
 > 🎯 **시나리오**: "교차계정 시크릿 공유 시 계정 B에서 `AccessDeniedException`(KMS) 발생"의 전형적 원인은, 시크릿이 AWS 관리형 키로 암호화되어 있어서다. 관리형 키는 키 정책을 편집할 수 없어 외부 계정 복호화를 허용할 방법이 없다. 해결책: 시크릿을 CMK로 재암호화하고 키 정책에 계정 B의 Decrypt를 추가한다.
 
+```demo
+w6d1-8-scs-c03
+```
+
+<!-- more -->
 ```
 [ 교차계정 시크릿 조회가 통과해야 하는 세 관문 ]
 
@@ -279,6 +313,7 @@ aws secretsmanager replicate-secret-to-regions \
 ```
 
 복제본에는 회전을 따로 걸지 않는다. 회전은 **주 리전 시크릿**에서만 수행되고 그 결과가 복제본으로 전파된다. "각 리전에서 독립적으로 회전을 설정한다"는 보기는 오답이다. 또한 복제본은 읽기 대상일 뿐이므로, 복제본에 직접 `PutSecretValue`를 시도하는 설계도 잘못이다.
+<!-- /more -->
 
 ## 삭제 유예와 복구
 
@@ -302,13 +337,13 @@ errorCode        : AccessDeniedException     ← 실패했다면 왜 (없으면 
 
 CloudTrail만으로 상시 감시하기 어렵다면 GuardDuty를 켜 둔다. GuardDuty는 CloudTrail 이벤트를 학습해 "평소와 다른 주체·위치에서의 API 호출"을 이상 행위로 띄운다. 그 finding을 EventBridge로 흘려 자동 대응(세션 무효화, 해당 시크릿 즉시 회전)에 연결하는 것이 표준 배선이다.
 
+<!-- more -->
 > 🎯 **시나리오**: "개발자 계정이 침해된 정황이 있다. 시크릿에 대한 즉각 대응 순서는?"이 나오면 답은 순서를 가진다 — (1) 탈취 의심 주체의 권한 차단(역할 신뢰 정책 수정, 세션 무효화), (2) 노출 가능성이 있는 모든 시크릿을 **즉시 회전**(`rotate-secret --rotate-immediately`), (3) CloudTrail로 실제 조회된 시크릿을 확정해 피해 범위를 좁힘, (4) 대상 서비스(DB 등)의 기존 세션 강제 종료. "시크릿을 삭제한다"는 오답이다. 삭제는 복구 대기 기간 때문에 즉시 효과가 없고 애플리케이션만 멈춘다. **유출된 자격증명의 해독제는 삭제가 아니라 회전이다.**
+<!-- /more -->
 
 ## 정리
 
 시크릿 관리는 "암호화해서 어딘가에 넣어 두는 일"이 아니라 **생성·배포·회전·감사·폐기라는 수명주기를 자동화하는 일**이다. Secrets Manager는 회전(Lambda 4단계)과 교차계정 공유(리소스 정책 + CMK 키 정책)라는 두 능력으로 값을 매기고, 그 둘이 필요 없으면 Parameter Store SecureString이 더 싸고 단순한 정답이다. 시험의 갈림길은 언제나 같은 세 질문으로 압축된다 — *회전이 필요한가, 교차계정인가, 비용이 우선인가.*
-
----
 
 ## 📝 연습 문제
 

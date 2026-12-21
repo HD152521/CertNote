@@ -118,6 +118,22 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "의심 신호", "sub": "노트북 침해, 키 유출 정황"}, {"name": "즉시 차단", "sub": "DisableKey·Grant 회수·정책 축소"}, {"name": "CloudTrail 조사", "sub": "실제로 쓰였는가"}, {"name": "후속 조치", "sub": "회전·재암호화"}],
     steps: [{"active": [0], "text": "개발자 노트북이 침해되어 키 유출이 의심됩니다"}, {"active": [1], "text": "삭제가 아니라 비활성화나 정책 축소로 즉시 막습니다. 되돌릴 수 있어야 합니다"}, {"active": [2], "text": "CloudTrail에서 Decrypt의 출처와 건수로 실제 사용을 판정합니다"}, {"active": [3], "text": "범위를 확인한 뒤 키 회전과 필요한 재암호화를 합니다"}],
   },
+  "w6d1-5-scs-c03": {
+    nodes: [{"name": "createSecret", "sub": "새 비밀번호로 AWSPENDING 생성"}, {"name": "setSecret", "sub": "DB에 새 비밀번호 설정"}, {"name": "testSecret", "sub": "새 자격 증명으로 접속 확인"}, {"name": "finishSecret", "sub": "AWSCURRENT로 승격"}],
+    steps: [{"active": [0], "text": "회전 Lambda가 새 값을 만들어 AWSPENDING 버전으로 저장합니다"}, {"active": [1], "text": "대상 DB에 새 값을 실제로 설정합니다. 네트워크 경로가 막히면 여기서 실패합니다"}, {"active": [2], "text": "새 값으로 접속이 되는지 확인합니다"}, {"active": [3], "text": "통과하면 AWSCURRENT 라벨을 새 버전으로 옮깁니다"}],
+  },
+  "w6d4-3-scs-c03": {
+    nodes: [{"name": "ACM", "sub": "이동 중 데이터의 신뢰"}, {"name": "Macie", "sub": "저장된 데이터의 정체 파악"}, {"name": "Security Hub", "sub": "finding 집계"}, {"name": "EventBridge", "sub": "자동 대응"}],
+    steps: [{"active": [0], "text": "ACM이 전송 구간(TLS)의 신뢰를 자동으로 유지합니다"}, {"active": [1], "text": "Macie가 S3에서 민감 데이터가 어디에 얼마나 있는지 찾습니다"}, {"active": [1, 2], "text": "finding이 Security Hub로 모입니다"}, {"active": [2, 3], "text": "EventBridge가 격리나 암호화 같은 대응을 자동으로 겁니다"}],
+  },
+  "w6d5-1-scs-c03": {
+    nodes: [{"name": "시크릿 층", "sub": "Secrets Manager·회전"}, {"name": "저장 층", "sub": "S3 암호화·Object Lock"}, {"name": "경계 층", "sub": "BPA·VPC 엔드포인트 조건"}, {"name": "탐지 층", "sub": "Macie·Access Analyzer·CloudTrail"}],
+    steps: [{"active": [0], "text": "첫 층은 시크릿입니다. 값이 코드에 없고 주기적으로 회전됩니다"}, {"active": [1], "text": "두 번째는 저장입니다. 암호화와 불변성으로 읽고 지우는 것을 통제합니다"}, {"active": [2], "text": "세 번째는 노출 방지입니다. 공개 차단과 네트워크 경계 조건을 겁니다"}, {"active": [3], "text": "마지막은 탐지입니다. 앞 층이 뚫려도 알아채도록 로그와 분석을 둡니다"}],
+  },
+  "w6d5-11-scs-c03": {
+    nodes: [{"name": "권한 차단", "sub": "역할 세션·키 비활성화"}, {"name": "시크릿 회전", "sub": "유출 가능 값 교체"}, {"name": "범위 조사", "sub": "CloudTrail·Macie"}, {"name": "복구·강화", "sub": "원인 제거"}],
+    steps: [{"active": [0], "text": "먼저 의심 자격 증명의 권한을 끊습니다"}, {"active": [1], "text": "접근 가능했던 시크릿을 모두 회전합니다"}, {"active": [2], "text": "CloudTrail로 실제로 무엇을 읽었는지 범위를 조사합니다"}, {"active": [3], "text": "원인을 제거하고 재발 방지 통제를 추가합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -372,5 +388,53 @@ export const PICKS: Record<string, PickData> = {
   "w5d5-2-scs-c03": {
     boxes: [{"name": "Customer managed key", "sub": "정책·회전·교차 계정"}, {"name": "봉투 암호화", "sub": "대용량 데이터"}, {"name": "비대칭 키", "sub": "외부 암호화·서명"}, {"name": "Grant", "sub": "임시·취소 가능"}],
     options: [{"label": "키 정책을 편집하고 교차 계정으로 공유", "on": [0], "note": "AWS managed key는 정책이 고정입니다"}, {"label": "수 GB 파일이나 볼륨 전체를 암호화", "on": [1], "note": "KMS Encrypt는 4KB 한계라 GenerateDataKey로 로컬에서 암호화합니다"}, {"label": "KMS 권한이 없는 파트너가 암호화하고 서명을 검증", "on": [2], "note": "퍼블릭 키를 배포하고 SIGN_VERIFY로 서명합니다"}, {"label": "정책을 수정하지 않고 임시로 허용", "on": [3], "note": "취소 가능한 Grant를 씁니다"}],
+  },
+  "w6d1-2-scs-c03": {
+    boxes: [{"name": "소스 코드·Git", "sub": "키·.env 커밋"}, {"name": "CI 로그", "sub": "환경변수 출력"}, {"name": "인스턴스 메타데이터", "sub": "SSRF로 탈취"}, {"name": "백업·이미지", "sub": "덤프·레이어에 잔존"}],
+    options: [{"label": "Git에 액세스 키를 커밋", "on": [0], "note": "시크릿을 외부화하고 커밋 전 스캔을 합니다"}, {"label": "파이프라인 로그에 값이 찍힌다", "on": [1], "note": "로그 마스킹과 OIDC 기반 임시 자격 증명을 씁니다"}, {"label": "SSRF로 역할의 임시 자격 증명을 탈취", "on": [2], "note": "IMDSv2를 강제하고 역할 권한을 최소로 줄입니다"}, {"label": "이미지 레이어에 남은 자격 증명", "on": [3], "note": "회전하고 이미지를 스캔합니다"}],
+  },
+  "w6d1-6-scs-c03": {
+    boxes: [{"name": "Secrets Manager", "sub": "자동 회전, 교차 계정, RDS 통합"}, {"name": "Parameter Store", "sub": "Standard 무료, 회전 없음"}],
+    options: [{"label": "DB 비밀번호를 정기 회전", "on": [0], "note": "내장 Lambda 회전을 씁니다"}, {"label": "다른 계정과 시크릿 공유", "on": [0], "note": "리소스 정책을 지원합니다"}, {"label": "회전이 필요 없는 단순 설정값·API 키, 비용 최소화", "on": [1], "note": "SecureString이 더 저렴합니다"}],
+  },
+  "w6d1-8-scs-c03": {
+    boxes: [{"name": "시크릿 리소스 정책", "sub": "계정 B 주체 허용"}, {"name": "KMS 키 정책", "sub": "계정 B 허용"}, {"name": "B의 IAM 정책", "sub": "GetSecretValue 허용"}],
+    options: [{"label": "리소스 정책만 허용", "on": [0], "note": "KMS 복호화에서 AccessDenied가 납니다"}, {"label": "기본 aws/secretsmanager 키 사용", "on": [1], "note": "기본 키는 교차 계정 공유가 안 되므로 고객 관리형 키가 필요합니다"}, {"label": "모두 갖췄다", "on": [0, 1, 2], "note": "리소스 정책, KMS 키 정책, 상대 계정의 IAM 정책이 모두 있어야 읽힙니다"}],
+  },
+  "w6d2-1-scs-c03": {
+    boxes: [{"name": "SSE-S3", "sub": "AWS 관리, 기본값"}, {"name": "SSE-KMS", "sub": "키 정책으로 통제·감사"}, {"name": "DSSE-KMS", "sub": "이중 암호화"}, {"name": "SSE-C", "sub": "고객이 키 제공"}],
+    options: [{"label": "운영 단순, 기본 암호화", "on": [0], "note": "2023년부터 모든 새 객체의 기본입니다. 키 사용 로그는 없습니다"}, {"label": "키 접근을 통제하고 감사해야 한다", "on": [1], "note": "키 정책으로 누가 복호화하는지 분리하고 CloudTrail에 남습니다"}, {"label": "두 계층 암호화 규제", "on": [2], "note": "키워드가 나오면 DSSE-KMS입니다"}, {"label": "AWS에 키를 맡기지 않는다", "on": [3], "note": "키는 AWS에 저장되지 않고 요청마다 제공합니다"}],
+  },
+  "w6d2-3-scs-c03": {
+    boxes: [{"name": "Governance", "sub": "권한자가 우회 가능"}, {"name": "Compliance", "sub": "루트도 불가, 단축 불가"}, {"name": "Legal Hold", "sub": "기간 없이 해제할 때까지"}],
+    options: [{"label": "사내 정책, 랜섬웨어 완화", "on": [0], "note": "BypassGovernanceRetention 권한자는 우회할 수 있습니다"}, {"label": "SEC 17a-4 같은 법정 보존", "on": [1], "note": "루트 계정도 못 지우고 되돌릴 수 없습니다"}, {"label": "소송 대응으로 임시 보존", "on": [2], "note": "기간 없이 걸었다가 해제합니다"}],
+  },
+  "w6d2-6-scs-c03": {
+    boxes: [{"name": "관리 이벤트", "sub": "구성 변경, 기본 켜짐"}, {"name": "데이터 이벤트", "sub": "객체 읽기·쓰기, 기본 꺼짐"}, {"name": "서버 액세스 로그", "sub": "상세 요청, 기본 꺼짐"}],
+    options: [{"label": "누가 버킷 정책을 바꿨나", "on": [0], "note": "CloudTrail 관리 이벤트에 이미 있습니다"}, {"label": "누가 객체를 읽어 갔나", "on": [1], "note": "데이터 이벤트를 미리 켜 두지 않았다면 기록이 없습니다"}, {"label": "응답 코드와 바이트 수까지 본다", "on": [2], "note": "서버 액세스 로그를 켜야 합니다"}],
+  },
+  "w6d3-1-scs-c03": {
+    boxes: [{"name": "명시적 Deny", "sub": "버킷 정책·SCP"}, {"name": "버킷 정책", "sub": "상대 계정 Allow"}, {"name": "네트워크 조건", "sub": "SourceVpce·SourceIp"}, {"name": "Block Public Access", "sub": "익명 요청"}, {"name": "KMS 키 정책", "sub": "복호화"}],
+    options: [{"label": "같은 계정인데도 거부", "on": [0, 4], "note": "명시적 Deny나 KMS 키 정책을 먼저 의심합니다"}, {"label": "다른 계정에서만 거부", "on": [1], "note": "버킷 정책에 상대 계정 Allow가 빠졌습니다"}, {"label": "특정 네트워크에서만 거부", "on": [2], "note": "SourceVpce나 SourceIp 조건을 확인합니다"}, {"label": "익명 요청만 거부", "on": [3], "note": "Block Public Access가 막고 있습니다"}],
+  },
+  "w6d3-2-scs-c03": {
+    boxes: [{"name": "IAM 정책", "sub": "주체에 부착"}, {"name": "버킷 정책", "sub": "20KB 한도"}, {"name": "ACL", "sub": "객체마다 흩어짐, 조건 키 불가"}, {"name": "Access Point", "sub": "진입점마다 정책"}],
+    options: [{"label": "팀·애플리케이션이 늘어 버킷 정책이 20KB에 닿는다", "on": [1, 3], "note": "Access Point로 진입점마다 정책을 나눕니다"}, {"label": "교차 계정 업로드 객체를 소유자가 못 읽는다", "on": [2], "note": "객체 소유권을 버킷 소유자 강제로 두고 ACL을 비활성화합니다"}, {"label": "특정 VPC 안에서만 접근시키고 싶다", "on": [3], "note": "Access Point를 VPC 전용으로 만듭니다"}],
+  },
+  "w6d3-6-scs-c03": {
+    boxes: [{"name": "aws:PrincipalOrgID", "sub": "신뢰하는 신원"}, {"name": "aws:ResourceOrgID", "sub": "신뢰하는 리소스"}, {"name": "aws:SourceVpce", "sub": "신뢰하는 네트워크"}],
+    options: [{"label": "외부 계정의 주체가 우리 버킷을 읽는다", "on": [0], "note": "버킷 정책에서 조직 밖 주체를 막습니다"}, {"label": "우리 주체가 외부 버킷에 복사한다", "on": [1], "note": "SCP나 엔드포인트 정책에서 조직 소속 리소스에만 허용합니다"}, {"label": "탈취한 자격 증명으로 인터넷에서 접근한다", "on": [2], "note": "버킷 정책에서 특정 VPC 엔드포인트 경유만 허용합니다"}],
+  },
+  "w6d4-1-scs-c03": {
+    boxes: [{"name": "퍼블릭 인증서", "sub": "무료, 자동 갱신, 키 export 불가"}, {"name": "프라이빗 인증서", "sub": "Private CA, export 가능"}, {"name": "가져온 인증서", "sub": "자동 갱신 불가"}],
+    options: [{"label": "ALB·CloudFront에 쓸 공개 인증서", "on": [0], "note": "DNS 검증이면 무인으로 갱신됩니다"}, {"label": "IoT 기기마다 클라이언트 인증서", "on": [1], "note": "내부 신뢰 체인을 Private CA로 만듭니다"}, {"label": "외부 CA에서 받아 업로드했다", "on": [2], "note": "ACM이 갱신해 주지 않으니 만료를 직접 모니터링합니다"}],
+  },
+  "w6d4-2-scs-c03": {
+    boxes: [{"name": "Policy: BPA 꺼짐", "sub": "가드레일 훼손"}, {"name": "Policy: 외부 공유", "sub": "의도 확인"}, {"name": "Sensitive: 개인·금융", "sub": "저장 위치 재검토"}, {"name": "Sensitive: 자격 증명", "sub": "즉시 회전"}],
+    options: [{"label": "S3BlockPublicAccessDisabled", "on": [0], "note": "가드레일을 복구하고 누가 껐는지 CloudTrail로 추적합니다"}, {"label": "S3BucketSharedExternally", "on": [1], "note": "의도된 공유인지 확인합니다"}, {"label": "SensitiveData:S3Object/Financial", "on": [2], "note": "결제 데이터를 격리하고 보존 기간을 재검토합니다"}, {"label": "SensitiveData:S3Object/Credentials", "on": [3], "note": "액세스 키나 개인 키가 발견되면 해당 자격 증명을 즉시 회전합니다"}],
+  },
+  "w6d5-13-scs-c03": {
+    boxes: [{"name": "Secrets Manager", "sub": "자동 회전"}, {"name": "SSE-KMS", "sub": "키 접근 분리·감사"}, {"name": "DSSE-KMS", "sub": "이중 암호화"}, {"name": "SSE-C", "sub": "AWS에 키 안 맡김"}],
+    options: [{"label": "DB 비밀번호를 자동 회전", "on": [0], "note": "Lambda 회전을 씁니다"}, {"label": "키 접근을 분리하고 감사한다", "on": [1], "note": "키 정책과 CloudTrail 기록이 따라옵니다"}, {"label": "이중 암호화 규제", "on": [2], "note": "DSSE-KMS입니다"}, {"label": "AWS가 키를 저장하지 않게", "on": [3], "note": "요청마다 고객이 키를 제공합니다"}],
   },
 };
