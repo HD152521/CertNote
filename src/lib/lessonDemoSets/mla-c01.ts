@@ -786,6 +786,156 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w5d1-model-dir-mla-c01": {
+    "nodes": [
+      {
+        "name": "학습 스크립트",
+        "sub": "train.py"
+      },
+      {
+        "name": "/opt/ml/model",
+        "sub": "SM_MODEL_DIR"
+      },
+      {
+        "name": "SageMaker",
+        "sub": "학습 종료 시 처리"
+      },
+      {
+        "name": "S3",
+        "sub": "model.tar.gz"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "스크립트가 모델을 SM_MODEL_DIR에 저장합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "학습이 끝나면 SageMaker가 그 폴더를 가져갑니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "압축해 S3 출력 경로에 model.tar.gz로 올립니다"
+      },
+      {
+        "active": [
+          0
+        ],
+        "text": "다른 경로에 저장하면 올라가지 않아 학습 결과가 사라집니다"
+      }
+    ]
+  },
+  "w5d3-loop-mla-c01": {
+    "nodes": [
+      {
+        "name": "학습 작업",
+        "sub": "텐서를 S3에 저장"
+      },
+      {
+        "name": "Debugger 규칙",
+        "sub": "위반 감지"
+      },
+      {
+        "name": "action",
+        "sub": "StopTraining · SNS 알림"
+      },
+      {
+        "name": "Profiler 리포트",
+        "sub": "병목 진단"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "학습 중 텐서를 S3에 저장하고 규칙이 이를 평가합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "규칙이 위반되면 연결해 둔 action이 실행됩니다"
+      },
+      {
+        "active": [
+          0,
+          2
+        ],
+        "text": "StopTraining이면 남은 학습 시간만큼 비용이 절감됩니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "Profiler는 병목을 진단하고, 파이프라인 개선은 사람이 합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "action 없이 규칙만 걸면 고리가 끊겨 리포트만 쌓이고 돈은 계속 나갑니다"
+      }
+    ]
+  },
+  "w5d4-kfold-mla-c01": {
+    "nodes": [
+      {
+        "name": "데이터",
+        "sub": "k조각으로 분할"
+      },
+      {
+        "name": "검증 조각",
+        "sub": "한 번씩 돌아가며"
+      },
+      {
+        "name": "나머지 학습",
+        "sub": "k−1조각"
+      },
+      {
+        "name": "평균",
+        "sub": "k개 성능"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "데이터를 k조각으로 나눕니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "각 조각을 한 번씩 검증으로 쓰고 나머지로 학습합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "k개 성능을 평균냅니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "한 번만 나누는 운에 흔들리지 않아 데이터가 적을 때 특히 안정적입니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1717,6 +1867,278 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "학습 시간이 늘면 총비용은 그대로거나 늘 수 있습니다"
+      }
+    ]
+  },
+  "w5d1-level-mla-c01": {
+    "boxes": [
+      {
+        "name": "내장 알고리즘",
+        "sub": "데이터만"
+      },
+      {
+        "name": "스크립트 모드",
+        "sub": "스크립트 1개"
+      },
+      {
+        "name": "컨테이너 확장",
+        "sub": "+ requirements.txt"
+      },
+      {
+        "name": "BYOC",
+        "sub": "Docker 이미지 전체"
+      }
+    ],
+    "options": [
+      {
+        "label": "표준 문제, 코드 작성 불요",
+        "on": [
+          0
+        ],
+        "note": "AWS가 관리하는 컨테이너에 데이터만 넘깁니다"
+      },
+      {
+        "label": "PyTorch/TF 코드를 빠르게",
+        "on": [
+          1
+        ],
+        "note": ".py 파일 하나와 Estimator면 됩니다"
+      },
+      {
+        "label": "프레임워크는 그대로, 파이썬 패키지만 추가",
+        "on": [
+          2
+        ],
+        "note": "source_dir에 requirements.txt를 넣으면 자동 설치됩니다"
+      },
+      {
+        "label": "특수 런타임·시스템 패키지(apt)가 필요",
+        "on": [
+          3
+        ],
+        "note": "이미지를 직접 만들어 ECR에 올립니다"
+      }
+    ]
+  },
+  "w5d2-parallel-mla-c01": {
+    "boxes": [
+      {
+        "name": "데이터 병렬",
+        "sub": "처리량을 늘림"
+      },
+      {
+        "name": "모델 병렬",
+        "sub": "모델을 쪼갬"
+      },
+      {
+        "name": "EFA",
+        "sub": "노드 간 저지연 네트워크"
+      },
+      {
+        "name": "FSx for Lustre",
+        "sub": "데이터 공급 가속"
+      },
+      {
+        "name": "S3 체크포인트",
+        "sub": "재개 지점"
+      }
+    ],
+    "options": [
+      {
+        "label": "모델은 들어가는데 학습이 너무 오래 걸린다",
+        "on": [
+          0
+        ],
+        "note": "\"더 빨리\"는 데이터 병렬입니다"
+      },
+      {
+        "label": "out of memory, 모델이 너무 커서 안 들어간다",
+        "on": [
+          1
+        ],
+        "note": "\"안 들어가서\"는 모델 병렬입니다"
+      },
+      {
+        "label": "GPU 활용률은 높은데 확장이 안 된다",
+        "on": [
+          2
+        ],
+        "note": "노드 간 all-reduce 통신이 병목입니다"
+      },
+      {
+        "label": "GPU 활용률이 낮고 들쭉날쭉하다",
+        "on": [
+          3
+        ],
+        "note": "데이터 공급이 못 따라가는 것이니 FSx 캐시나 프리페치를 봅니다"
+      },
+      {
+        "label": "장시간 학습이 중간에 통째로 날아갔다",
+        "on": [
+          4
+        ],
+        "note": "체크포인트를 S3에 주기적으로 저장하고 재개합니다"
+      }
+    ]
+  },
+  "w5d3-observe-mla-c01": {
+    "boxes": [
+      {
+        "name": "Debugger",
+        "sub": "모델 내부 텐서"
+      },
+      {
+        "name": "Profiler",
+        "sub": "시스템 자원"
+      },
+      {
+        "name": "CloudWatch",
+        "sub": "운영 메트릭·로그·알람"
+      }
+    ],
+    "options": [
+      {
+        "label": "손실이 안 줄고 그래디언트가 소실·폭발한다",
+        "on": [
+          0
+        ],
+        "note": "학습 품질 증상은 Debugger입니다"
+      },
+      {
+        "label": "GPU가 놀고 있다, 데이터 로딩이 느리다",
+        "on": [
+          1
+        ],
+        "note": "자원 증상은 Profiler입니다"
+      },
+      {
+        "label": "작업 상태와 전체 추세를 보고 알람을 걸고 싶다",
+        "on": [
+          2
+        ],
+        "note": "운영 계층은 CloudWatch입니다"
+      }
+    ]
+  },
+  "w5d4-metric-mla-c01": {
+    "boxes": [
+      {
+        "name": "재현율 · AUC-PR",
+        "sub": "놓침(FN)을 줄임"
+      },
+      {
+        "name": "정밀도",
+        "sub": "거짓 경보(FP)를 줄임"
+      },
+      {
+        "name": "F1",
+        "sub": "둘 다 비슷하게"
+      },
+      {
+        "name": "macro F1",
+        "sub": "소수 클래스도 중요"
+      },
+      {
+        "name": "임계값 조정",
+        "sub": "재학습 없이 균형 변경"
+      }
+    ],
+    "options": [
+      {
+        "label": "사기 탐지, 희귀 질병 선별",
+        "on": [
+          0
+        ],
+        "note": "놓치는 오류(FN)가 더 아프니 재현율이나 AUC-PR을 봅니다"
+      },
+      {
+        "label": "스팸 필터, 자동 계정 정지",
+        "on": [
+          1
+        ],
+        "note": "거짓 경보(FP)가 더 아프니 정밀도를 봅니다"
+      },
+      {
+        "label": "둘 다 비슷하게 아프고 데이터가 불균형",
+        "on": [
+          2
+        ],
+        "note": "정밀도와 재현율의 균형인 F1입니다"
+      },
+      {
+        "label": "클래스가 여럿이고 소수 클래스도 중요",
+        "on": [
+          3
+        ],
+        "note": "클래스별 평균을 내는 macro F1입니다"
+      },
+      {
+        "label": "재현율이 낮다. 모델을 다시 학습해야 하나?",
+        "on": [
+          4
+        ],
+        "note": "임계값은 운영 정책이라 재학습 없이 균형을 바꿀 수 있습니다"
+      }
+    ]
+  },
+  "w5d5-review-mla-c01": {
+    "boxes": [
+      {
+        "name": "스크립트 모드",
+        "sub": "프레임워크 코드 그대로"
+      },
+      {
+        "name": "BYOC",
+        "sub": "시스템 의존성"
+      },
+      {
+        "name": "모델 병렬",
+        "sub": "모델이 안 들어감"
+      },
+      {
+        "name": "Profiler",
+        "sub": "GPU가 노는지"
+      },
+      {
+        "name": "임계값 조정",
+        "sub": "재학습 없이 조정"
+      }
+    ],
+    "options": [
+      {
+        "label": "PyTorch 스크립트를 최소 노력으로 학습",
+        "on": [
+          0
+        ],
+        "note": "프레임워크 코드 수준이면 스크립트 모드입니다"
+      },
+      {
+        "label": "특정 드라이버·apt 패키지가 필요",
+        "on": [
+          1
+        ],
+        "note": "시스템 수준 요구는 BYOC입니다"
+      },
+      {
+        "label": "모델이 GPU 메모리에 안 들어간다",
+        "on": [
+          2
+        ],
+        "note": "데이터 병렬이 아니라 모델 병렬입니다"
+      },
+      {
+        "label": "비싼 GPU 활용률이 30%에 머문다",
+        "on": [
+          3
+        ],
+        "note": "GPU를 바꾸기 전에 Profiler로 병목을 찾습니다"
+      },
+      {
+        "label": "재현율을 올리고 싶지만 재학습은 피하고 싶다",
+        "on": [
+          4
+        ],
+        "note": "임계값을 낮춰 정밀도와 맞바꿉니다"
       }
     ]
   },

@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 커스텀 학습: 스크립트 모드, BYOC, 프레임워크 컨테이너
+
+오늘은 내 코드로 학습하는 방법을 본다. 세 가지 커스터마이징 수준, 스크립트 모드, requirements.txt, BYOC다.
 
 ## 📌 핵심 정리
 
@@ -12,8 +15,6 @@
 
 실무에서는 PyTorch·TensorFlow로 직접 짠 모델을 학습하거나 회사 표준 라이브러리를 묶은 자체 환경이 필요할 때가 많다. SageMaker 학습은 "AWS가 제공하는 컨테이너를 얼마나 그대로 쓰느냐"로 구분된다.
 
-![내장 알고리즘, 스크립트 모드, 컨테이너 확장, BYOC로 갈수록 직접 가져오는 것이 늘고 자유도가 커진다.](/diagrams/mla-c01-w5-customization-levels.svg)
-
 | 방식 | 내가 가져오는 것 | 컨테이너 | 적합한 상황 |
 |------|----------------|---------|------------|
 | 내장 알고리즘 | (없음, 데이터만) | AWS 관리 | 표준 문제, 코드 작성 불요 |
@@ -25,7 +26,13 @@
 - 시험은 "최소한의 노력으로 X를 하라"는 식으로 묻는다 → 요구가 **프레임워크 코드 수준이면 스크립트 모드**, **시스템 패키지·특수 런타임 수준이면 BYOC**.
 - 어느 방식을 골라도 **학습 작업의 수명주기와 경로 규약은 동일**하다. 이 규약이 시험의 실제 출제 지점이다.
 
+```demo
+w5d1-level-mla-c01
+```
+
+<!-- more -->
 이 계층 구조는 "관심사 분리(separation of concerns)"의 전형이다. 학습 로직(내 코드)과 실행 환경(컨테이너)을 분리하면, 환경이 안정적일 때는 코드만 갈아끼우고(스크립트 모드) 환경 자체가 특수할 때만 환경을 직접 만든다(BYOC). 불필요하게 낮은 계층으로 내려가면 Docker 빌드·유지보수 부담을 떠안게 되므로, "필요한 만큼만 내려간다"가 원칙이다.
+<!-- /more -->
 
 ## 학습 작업 한 번의 수명주기
 
@@ -69,6 +76,21 @@ estimator.fit({'training': 's3://my-bucket/train/'})
 
 학습 스크립트는 SageMaker가 약속한 환경 변수와 경로 규약을 따른다. 이 표가 스크립트 모드·BYOC 양쪽에 공통으로 적용되는 계약이다.
 
+> ⚠️ **함정**: 모델을 아무 곳에나 저장하면 SageMaker가 S3로 올려주지 않는다. 반드시 `SM_MODEL_DIR`(컨테이너 안 `/opt/ml/model`)에 저장해야 학습 종료 시 자동으로 S3 출력 경로로 압축·업로드된다. 마찬가지로 학습 데이터는 `fit()`에 준 채널 이름과 `SM_CHANNEL_<채널명>` 환경 변수가 짝을 이룬다.
+
+```demo
+w5d1-model-dir-mla-c01
+```
+
+```check
+q: 학습 스크립트가 만든 모델을 S3로 자동 업로드되게 하려면 어디에 저장해야 하는가?
+- 현재 작업 디렉터리 아무 곳
++ SM_MODEL_DIR(/opt/ml/model)
+- /tmp
+why: 모델을 아무 곳에나 저장하면 SageMaker가 S3로 올려주지 않습니다.
+```
+
+<!-- more -->
 | 환경 변수 | 컨테이너 경로 | 의미 |
 |-----------|-------------|------|
 | `SM_CHANNEL_<채널명>` | `/opt/ml/input/data/<채널명>/` | `fit()`에 준 채널별 입력 데이터. 채널명 대문자로 변수명이 만들어진다 |
@@ -95,10 +117,6 @@ args = parser.parse_args()
 torch.save(model.state_dict(), os.path.join(args.model_dir, 'model.pth'))
 ```
 
-> ⚠️ **함정**: 모델을 아무 곳에나 저장하면 SageMaker가 S3로 올려주지 않는다. 반드시 `SM_MODEL_DIR`(컨테이너 안 `/opt/ml/model`)에 저장해야 학습 종료 시 자동으로 S3 출력 경로로 압축·업로드된다. 마찬가지로 학습 데이터는 `fit()`에 준 채널 이름과 `SM_CHANNEL_<채널명>` 환경 변수가 짝을 이룬다.
-
-![S3의 학습 데이터는 컨테이너의 /opt/ml/input/data/training(SM_CHANNEL_TRAINING)에 놓이고, train.py가 /opt/ml/model(SM_MODEL_DIR)에 저장한 모델이 model.tar.gz로 S3에 올라간다.](/diagrams/mla-c01-w5-container-paths.svg)
-
 ### 데이터 입력 모드 — 시작 지연을 좌우한다
 
 같은 스크립트라도 S3 데이터를 어떻게 읽어 오느냐로 시작 지연과 처리량이 달라진다.
@@ -118,6 +136,7 @@ train_input = TrainingInput(
 )
 estimator.fit({'training': train_input})
 ```
+<!-- /more -->
 
 ## 프레임워크 컨테이너 확장: requirements.txt
 
@@ -144,7 +163,17 @@ datasets==2.14.0
 
 > ⚠️ **함정**: `requirements.txt`에 `ffmpeg` 같은 apt 패키지 이름을 적는 보기는 오답이다. pip는 파이썬 패키지 인덱스만 본다 → 설치되지 않는다. "pip로 되는가"가 스크립트 모드와 BYOC를 가르는 실질적 기준이다.
 
+```check
+q: 학습에 ffmpeg 같은 apt 패키지가 필요하다. requirements.txt에 적으면?
+- 컨테이너 시작 때 자동 설치된다
++ 설치되지 않는다. pip는 파이썬 패키지만 본다
+- 빌드 오류로 작업이 생성되지 않는다
+why: 시스템 패키지가 필요하면 BYOC로 내려가야 합니다.
+```
+
+<!-- more -->
 requirements.txt 자동 설치는 "불변 인프라(immutable infrastructure)"와 "가변 설정"의 절충이다. 기반 이미지는 AWS가 검증한 채로 두고(불변), 그 위 파이썬 의존성만 선언적으로 추가한다. 다만 매 학습마다 설치가 일어나므로 시작 지연이 생긴다. 의존성이 무겁거나 자주 바뀌지 않으면 차라리 BYOC로 굽는 편이 빠를 수 있다.
+<!-- /more -->
 
 ## BYOC: 자체 컨테이너
 
@@ -170,6 +199,7 @@ ENTRYPOINT ["python3", "/opt/program/train.py"]
 /opt/ml/output/                ← 실패 시 출력
 ```
 
+<!-- more -->
 ```python
 # ECR 이미지로 학습
 from sagemaker.estimator import Estimator
@@ -184,6 +214,7 @@ estimator.fit({'training': 's3://my-bucket/train/'})
 
 **개념: 절충안 — 컨테이너는 내 것, 인터페이스는 SageMaker 것**
 BYOC 이미지에 `sagemaker-training` 툴킷을 설치하면, 내가 만든 이미지 안에서도 스크립트 모드처럼 `entry_point`를 넘겨 실행할 수 있다. 시스템 의존성은 이미지로 굽고, 학습 코드는 계속 `.py`로 갈아끼우는 구성이다. "BYOC = 전부 직접"이 아니라 **환경만 내려가고 코드 인터페이스는 위에 남긴다**는 감각이 실무 표준에 가깝다.
+<!-- /more -->
 
 ## 학습 인스턴스 선택
 
@@ -212,7 +243,9 @@ estimator = PyTorch(
 )
 ```
 
+<!-- more -->
 스팟을 켜고 `checkpoint_s3_uri`를 안 걸면, 중단될 때마다 **처음부터 다시** 학습한다. 절감액보다 재학습 비용이 커지는 역전이 실제로 일어난다. 스팟 + 체크포인트는 한 세트다.
+<!-- /more -->
 
 ## 자주 터지는 상황 정리
 
@@ -245,6 +278,9 @@ estimator = PyTorch(
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **스크립트 모드** : 내 학습 스크립트(`.py`)만 넘기고 실행 환경은 AWS 컨테이너에 맡기는 방식. Docker를 안 다뤄도 된다.
 - **BYOC** : Bring Your Own Container. Docker 이미지를 직접 만들어 ECR에 올리고 그걸로 학습하는 방식.
 - **ECR** : AWS의 컨테이너 이미지 저장소. BYOC 이미지를 여기 올려두면 SageMaker가 받아 쓴다.
@@ -255,6 +291,7 @@ estimator = PyTorch(
 - **입력 모드** : S3 데이터를 컨테이너에 어떻게 넣을지의 방식. File(전부 복사)·Pipe(스트리밍)·FastFile(필요할 때 지연 로딩).
 - **관리형 스팟 학습** : 남는 용량을 싸게 쓰는 대신 중단될 수 있는 학습 모드. 체크포인트와 함께 쓴다.
 - **체크포인트** : 학습 중간 상태를 주기적으로 저장해 둔 것. 중단돼도 처음부터가 아니라 그 지점부터 재개할 수 있다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
