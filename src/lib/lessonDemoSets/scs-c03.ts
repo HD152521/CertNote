@@ -26,6 +26,34 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "요청 분해", "sub": "누가·무엇을·어디에"}, {"name": "명시적 Deny", "sub": "SCP·정책·경계 어디든"}, {"name": "가드레일", "sub": "SCP·권한 경계·세션 정책"}, {"name": "명시적 Allow", "sub": "Identity 또는 Resource"}],
     steps: [{"active": [0], "text": "먼저 Principal, Action, Resource와 같은 계정인지 교차 계정인지를 가릅니다"}, {"active": [1], "text": "어디든 명시적 Deny가 있으면 거기서 끝납니다"}, {"active": [2], "text": "가드레일(상한)을 모두 통과해야 합니다"}, {"active": [3], "text": "마지막으로 허용하는 정책이 있어야 합니다. 교차 계정은 양쪽 모두 필요합니다"}],
   },
+  "w2d1-3-scs-c03": {
+    nodes: [{"name": "명시적 Deny", "sub": "어느 층이든 최종 거부"}, {"name": "SCP·RCP", "sub": "조직의 상한"}, {"name": "권한 경계·세션 정책", "sub": "주체·세션의 상한"}, {"name": "Identity·Resource 정책", "sub": "Allow를 주는 곳"}],
+    steps: [{"active": [0], "text": "모든 정책을 모아 명시적 Deny부터 찾습니다. 하나라도 있으면 거부입니다"}, {"active": [1], "text": "조직 가드레일(SCP, RCP)의 범위 밖이면 거부입니다"}, {"active": [2], "text": "권한 경계와 세션 정책은 있으면 그 안에 들어야 합니다"}, {"active": [3], "text": "마지막으로 Allow가 있어야 허용입니다. 가드레일은 권한을 주지 못합니다"}],
+  },
+  "w2d2-1-scs-c03": {
+    nodes: [{"name": "개발자", "sub": "CreateRole·Attach·PassRole 보유"}, {"name": "새 역할", "sub": "AdministratorAccess를 붙임"}, {"name": "AWS 서비스", "sub": "역할을 넘겨받아 실행"}, {"name": "결과", "sub": "자기 권한을 넘어선 권한"}],
+    steps: [{"active": [0], "text": "각 권한은 합법적으로 위임받은 것입니다"}, {"active": [0, 1], "text": "개발자가 관리자 권한을 가진 새 역할을 직접 만듭니다"}, {"active": [1, 2], "text": "PassRole로 그 역할을 Lambda나 EC2에 넘깁니다"}, {"active": [2, 3], "text": "서비스 안의 코드로 관리자 권한을 쓰게 됩니다. 조합하면 권한 상승입니다"}],
+  },
+  "w2d2-4-scs-c03": {
+    nodes: [{"name": "개발자", "sub": "dev- 접두사 역할만 생성"}, {"name": "CreateRole 호출", "sub": "경계 정책 필수"}, {"name": "경계 보호", "sub": "경계 문서 수정·교체 거부"}, {"name": "결과", "sub": "천장이 고정된 역할"}],
+    steps: [{"active": [0], "text": "개발자에게 역할 생성 권한을 주되 이름을 dev-*로 제한합니다"}, {"active": [1], "text": "CreateRole은 지정한 권한 경계를 붙일 때만 허용합니다"}, {"active": [2], "text": "경계 정책 문서를 고치거나 더 느슨한 정책으로 교체하는 것도 거부합니다"}, {"active": [3], "text": "만든 역할의 권한은 경계 안에서만 유효합니다"}],
+  },
+  "w2d3-2-scs-c03": {
+    nodes: [{"name": "SCP", "sub": "상한"}, {"name": "IAM 정책", "sub": "실제 Allow"}, {"name": "요청", "sub": "s3:GetObject"}, {"name": "결과", "sub": "허용 또는 거부"}],
+    steps: [{"active": [0], "text": "SCP가 s3:*를 허용해도 그것만으로는 아무 권한도 생기지 않습니다"}, {"active": [1], "text": "IAM 정책이 s3:GetObject를 허용해야 합니다"}, {"active": [0, 1, 2], "text": "SCP가 허용하는 범위 안에서 IAM이 허용한 요청만 통과합니다"}, {"active": [3], "text": "IAM이 ec2:*를 줘도 SCP가 ec2를 허용하지 않으면 거부됩니다"}],
+  },
+  "w2d3-4-scs-c03": {
+    nodes: [{"name": "Root", "sub": "SCP A"}, {"name": "OU", "sub": "SCP B"}, {"name": "계정", "sub": "SCP C"}, {"name": "실효 상한", "sub": "모든 계층의 교집합"}],
+    steps: [{"active": [0], "text": "Root에서 허용하지 않은 액션은 아래 어디서도 허용할 수 없습니다"}, {"active": [1], "text": "OU의 SCP는 상위에서 허용된 범위를 더 좁힙니다"}, {"active": [2], "text": "계정의 SCP도 마찬가지입니다. 상속은 점점 빼기입니다"}, {"active": [3], "text": "각 계층이 모두 허용한 액션만 상한 안에 남습니다"}],
+  },
+  "w2d5-1-scs-c03": {
+    nodes: [{"name": "정책 평가", "sub": "Deny 검색 → Allow"}, {"name": "Permission Boundary", "sub": "주체의 상한"}, {"name": "SCP", "sub": "계정의 상한"}, {"name": "페더레이션·ABAC", "sub": "임시 자격 증명과 태그"}],
+    steps: [{"active": [0], "text": "요청은 먼저 명시적 Deny가 없는지, Allow가 있는지 평가를 받습니다"}, {"active": [1], "text": "권한 경계가 주체의 천장을 정합니다"}, {"active": [2], "text": "SCP가 계정 전체의 천장을 정합니다"}, {"active": [3], "text": "페더레이션과 ABAC가 누구에게 어떻게 권한이 닿는지를 정합니다. 한 층이라도 막으면 Deny입니다"}],
+  },
+  "w2d5-3-scs-c03": {
+    nodes: [{"name": "AdministratorAccess", "sub": "Allow는 충분"}, {"name": "CloudTrail", "sub": "explicitDeny 표시"}, {"name": "SCP Deny", "sub": "범인 후보"}, {"name": "조치", "sub": "SCP 수정·예외"}],
+    steps: [{"active": [0], "text": "관리자 권한이 있는데도 prod 계정에서 막힙니다"}, {"active": [1], "text": "CloudTrail 오류가 explicitDeny라면 어딘가 명시적 Deny가 있습니다"}, {"active": [2], "text": "조직의 SCP Deny가 유력합니다. IAM Allow로는 풀 수 없습니다"}, {"active": [3], "text": "답은 IAM을 넓히는 것이 아니라 SCP를 고치거나 예외를 만드는 것입니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -68,5 +96,57 @@ export const PICKS: Record<string, PickData> = {
   "w1d5-3-scs-c03": {
     boxes: [{"name": "SCP", "sub": "조직 가드레일"}, {"name": "권한 경계", "sub": "주체의 상한"}, {"name": "KMS 키 정책", "sub": "키가 먼저 문을 연다"}, {"name": "버킷 정책 Deny", "sub": "명시적 거부"}],
     options: [{"label": "FullAccess를 가진 Role이 같은 계정 버킷에서 AccessDenied", "on": [0, 1], "note": "Allow는 있으니 SCP나 권한 경계 같은 상한 층을 확인합니다"}, {"label": "버킷이 SSE-KMS이고 객체 읽기만 실패", "on": [2], "note": "키 정책이 열려 있지 않으면 IAM 정책이 넓어도 복호화할 수 없습니다"}, {"label": "버킷 정책에 특정 조건의 Deny가 있다", "on": [3], "note": "Deny가 모든 Allow를 이깁니다. 오류 메시지의 explicit deny를 단서로 삼습니다"}],
+  },
+  "w2d1-4-scs-c03": {
+    boxes: [{"name": "Identity 정책", "sub": "S3 읽기·쓰기"}, {"name": "권한 경계", "sub": "S3 읽기만"}, {"name": "SCP", "sub": "S3 전체"}, {"name": "실효 권한", "sub": "교집합"}],
+    options: [{"label": "정책에 PutObject가 있지만 경계에는 없다", "on": [0, 1, 3], "note": "경계가 PutObject를 허용하지 않으므로 쓸 수 없습니다. 실효 권한은 읽기뿐입니다"}, {"label": "경계와 정책은 허용하지만 SCP가 막는다", "on": [0, 1, 2, 3], "note": "SCP 밖이면 마찬가지로 쓸 수 없습니다. 모든 층의 교집합만 남습니다"}],
+  },
+  "w2d1-5-scs-c03": {
+    boxes: [{"name": "계정 A의 Identity 정책", "sub": "호출 측"}, {"name": "계정 B의 버킷 정책", "sub": "리소스 측"}, {"name": "결과", "sub": "교차 계정 접근"}],
+    options: [{"label": "같은 계정", "on": [0, 2], "note": "Identity 정책 또는 Resource 정책 중 하나만 허용해도 통과합니다"}, {"label": "교차 계정에서 양쪽 모두 허용", "on": [0, 1, 2], "note": "양쪽이 모두 허용해야 접근됩니다"}, {"label": "교차 계정에서 한쪽만 허용", "on": [0], "note": "한쪽만으로는 거부됩니다"}],
+  },
+  "w2d1-7-scs-c03": {
+    boxes: [{"name": "allowed", "sub": "IAM 층 통과"}, {"name": "explicitDeny", "sub": "Deny 문장 존재"}, {"name": "implicitDeny", "sub": "Allow가 없음"}],
+    options: [{"label": "시뮬레이터가 allowed인데 실제로는 막힌다", "on": [0], "note": "SCP·리소스 정책·VPC 엔드포인트 정책 등 다른 층을 봅니다"}, {"label": "MatchedStatements에 문장이 나온다", "on": [1], "note": "범인 Deny 문장을 특정해 고치거나 예외를 만듭니다"}, {"label": "아무도 허용하지 않는다", "on": [2], "note": "권한 자체가 없으니 정책을 추가합니다"}],
+  },
+  "w2d2-2-scs-c03": {
+    boxes: [{"name": "신뢰 정책", "sub": "서비스를 허용해야 함"}, {"name": "PassRole 권한", "sub": "호출자의 허가"}, {"name": "서비스 호출", "sub": "역할을 받아 실행"}],
+    options: [{"label": "AssumeRole 경로", "on": [0], "note": "신뢰 정책이 사람이나 역할을 허락해야 합니다"}, {"label": "PassRole 경로", "on": [0, 1, 2], "note": "신뢰 정책이 서비스를 허락하고, 호출자에게 PassRole 권한이 있어야 합니다"}],
+  },
+  "w2d2-6-scs-c03": {
+    boxes: [{"name": "Permission Boundary", "sub": "개별 User·Role의 상한"}, {"name": "SCP", "sub": "계정 전체의 상한"}, {"name": "Identity 정책", "sub": "실제 Allow"}],
+    options: [{"label": "개발자 한 명에게 위임하며 권한 상승을 막는다", "on": [0, 2], "note": "Permission Boundary가 그 주체의 상한을 정합니다"}, {"label": "계정 전체에서 특정 행위를 금지한다", "on": [1, 2], "note": "SCP가 계정의 모든 주체(멤버 계정 root 포함)에 적용됩니다"}, {"label": "두 가지를 함께 쓴다", "on": [0, 1, 2], "note": "유효 권한은 SCP, 경계, Identity 정책의 교집합입니다"}],
+  },
+  "w2d3-1-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "나가는 쪽: 우리 주체의 행동"}, {"name": "RCP", "sub": "들어오는 쪽: 우리 리소스로의 접근"}, {"name": "관리 계정", "sub": "SCP·RCP 대상 아님"}],
+    options: [{"label": "우리 직원이 금지된 API를 부른다", "on": [0], "note": "SCP가 막습니다. aws:RequestedRegion 같은 조건을 씁니다"}, {"label": "조직 밖 주체가 우리 버킷에 접근한다", "on": [1], "note": "RCP가 막습니다. aws:PrincipalOrgID 조건을 씁니다. 지원 서비스가 일부로 한정됩니다"}, {"label": "관리 계정에 SCP를 붙인다", "on": [2], "note": "효과가 없습니다. 그래서 관리 계정에는 워크로드를 두지 않습니다"}],
+  },
+  "w2d3-3-scs-c03": {
+    boxes: [{"name": "FullAWSAccess", "sub": "기본 허용"}, {"name": "명시적 Deny", "sub": "금지 목록"}, {"name": "Allow 목록", "sub": "허용 목록"}],
+    options: [{"label": "Deny List 전략", "on": [0, 1], "note": "FullAWSAccess를 두고 금지할 것만 명시적으로 Deny합니다. 가장 흔하고 운영이 쉽습니다"}, {"label": "Allow List 전략", "on": [2], "note": "FullAWSAccess를 떼고 허용할 서비스만 적습니다. 엄격하지만 새 서비스마다 갱신해야 합니다"}],
+  },
+  "w2d4-2-scs-c03": {
+    boxes: [{"name": "AssumeRole", "sub": "AWS 자격 증명 입력"}, {"name": "AssumeRoleWithSAML", "sub": "SAML Assertion 입력"}, {"name": "AssumeRoleWithWebIdentity", "sub": "OIDC JWT 입력"}, {"name": "GetSessionToken", "sub": "IAM 사용자 + MFA"}],
+    options: [{"label": "AD FS·Okta 같은 엔터프라이즈 IdP", "on": [1], "note": "신뢰 정책 Principal이 Federated로 SAML provider를 가리켜야 합니다"}, {"label": "모바일 앱, Cognito, GitHub Actions", "on": [2], "note": "OIDC JWT를 AWS 자격 증명으로 교환합니다"}, {"label": "교차 계정 전환이나 역할 체이닝", "on": [0], "note": "이미 유효한 AWS 자격 증명으로 다른 역할을 맡습니다"}, {"label": "MFA가 필요한 API를 호출하려는 IAM 사용자", "on": [3], "note": "역할을 바꾸지 않고 같은 신원에 MFA가 반영된 단기 토큰을 받습니다"}],
+  },
+  "w2d4-3-scs-c03": {
+    boxes: [{"name": "조직 전체 repo:myorg/*", "sub": "사실상 무제한"}, {"name": "레포 전체 repo:myorg/myrepo:*", "sub": "포크 PR로 전환 가능"}, {"name": "main 브랜치만", "sub": "실용적 최소선"}, {"name": "environment:production", "sub": "승인 게이트가 있는 환경"}],
+    options: [{"label": "sub = repo:myorg/*", "on": [0], "note": "조직의 모든 레포와 브랜치가 역할을 맡을 수 있어 쓰면 안 됩니다"}, {"label": "sub = repo:myorg/myrepo:*", "on": [1], "note": "그 레포의 모든 브랜치와 PR이 허용되어 위험합니다"}, {"label": "sub = repo:myorg/myrepo:ref:refs/heads/main", "on": [2], "note": "main 브랜치 워크플로우만 허용하는 실용적 최소선입니다"}, {"label": "sub = repo:myorg/myrepo:environment:production", "on": [3], "note": "배포 역할에 권장하는 형태입니다"}],
+  },
+  "w2d4-4-scs-c03": {
+    boxes: [{"name": "IAM 사용자", "sub": "계정 × 사용자로 폭발"}, {"name": "직접 SAML", "sub": "계정마다 설정 반복"}, {"name": "Identity Center", "sub": "중앙에서 할당"}],
+    options: [{"label": "계정이 수백 개인 조직", "on": [2], "note": "Permission Set을 계정에 할당하는 표준 방식입니다"}, {"label": "계정이 적고 IdP 통제가 이미 강하다", "on": [1], "note": "직접 SAML도 가능하지만 계정마다 IdP와 역할을 설정합니다"}, {"label": "레거시나 특수 통합", "on": [0], "note": "장기 키가 남으므로 가급적 피합니다"}],
+  },
+  "w2d4-5-scs-c03": {
+    boxes: [{"name": "RBAC", "sub": "역할이 곱셈으로 증가"}, {"name": "ABAC", "sub": "정책 수는 그대로"}, {"name": "태그 거버넌스", "sub": "ABAC의 실패 지점"}],
+    options: [{"label": "팀 10개 × 환경 3개", "on": [0], "note": "역할 30개가 필요합니다"}, {"label": "같은 조건을 태그 한 줄로", "on": [1], "note": "PrincipalTag와 ResourceTag가 같을 때만 허용하는 정책 하나로 처리합니다"}, {"label": "태그가 누락되거나 바뀐다", "on": [1, 2], "note": "정책이 갑자기 전부 거부되거나 과도하게 열립니다. 태그를 통제해야 합니다"}],
+  },
+  "w2d5-2-scs-c03": {
+    boxes: [{"name": "SCP", "sub": "없으면 통과"}, {"name": "권한 경계", "sub": "없으면 통과"}, {"name": "세션 정책", "sub": "없으면 통과"}, {"name": "Identity 정책", "sub": "없으면 탈락"}],
+    options: [{"label": "경계가 부착되어 있다고 명시되지 않았다", "on": [0, 1, 2], "note": "경계와 세션 정책은 없으면 통과이므로 계산에서 뺍니다"}, {"label": "경계가 있는데 그 액션이 없다", "on": [1], "note": "경계에 없는 액션은 탈락입니다"}, {"label": "Identity 정책이 없고 같은 계정 리소스 정책이 직접 허용", "on": [0], "note": "리소스 정책이 Principal을 직접 지정해 허용하면 통과합니다"}],
+  },
+  "w2d5-7-scs-c03": {
+    boxes: [{"name": "신뢰 정책 비우기", "sub": "새 전환만 차단"}, {"name": "권한 정책 Deny 부착", "sub": "발급된 세션도 즉시"}, {"name": "TokenIssueTime Deny", "sub": "특정 시점 이전 세션"}, {"name": "롤 삭제", "sub": "되돌리기 어려움"}],
+    options: [{"label": "이미 발급된 세션을 즉시 무력화", "on": [1], "note": "매 요청이 정책을 다시 평가하므로 Deny를 붙이면 즉시 효과가 있습니다"}, {"label": "새 AssumeRole을 막는다", "on": [0], "note": "신뢰 정책을 고쳐도 이미 발급된 임시 자격 증명은 만료까지 유효합니다"}, {"label": "특정 시점 이전 세션만 끊는다", "on": [2], "note": "정상 세션과 신규 세션은 영향받지 않습니다"}, {"label": "의존 워크로드까지 정리한다", "on": [3], "note": "가장 강하지만 의존하는 워크로드가 깨질 수 있습니다"}],
   },
 };

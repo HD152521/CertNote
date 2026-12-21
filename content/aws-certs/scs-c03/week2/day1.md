@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - 정책 평가 로직 완전 정복: Explicit Deny가 모든 것을 이긴다
 
 SCS-C03 시험에서 가장 헷갈리기 쉬운 주제를 하나 꼽으라면 **IAM 정책 평가 로직**이다. "이 요청은 허용될까, 거부될까?"라는 질문은 도메인 전반에 흩어져 출제되는데, 보기 네 개가 모두 그럴듯해 보이고 정답은 하나뿐이다. 그 이유는 IAM이 단순한 ON/OFF 스위치가 아니라, **여섯 종류의 정책이 동시에 평가되는 다층 의사결정 엔진**이기 때문이다.
@@ -33,6 +34,7 @@ Associate 수준에서는 "IAM 정책에서 Allow하면 허용된다"는 단순 
                  ...
 ```
 
+<!-- more -->
 정책의 `Principal`/`Action`/`Resource`/`Condition` 네 요소는 각각 이 네 덩어리와 대조된다. 여기서 시험에 직결되는 성질이 하나 나온다. **Condition에서 검사하는 컨텍스트 키가 그 요청에 아예 존재하지 않으면, 그 조건은 "일치하지 않음"으로 처리되어 Statement 전체가 무시된다.** 뒤에서 볼 `...IfExists` 연산자의 존재 이유가 바로 이것이다.
 
 | 컨텍스트 키 부류 | 대표 키 | 어디서 오나 |
@@ -46,6 +48,7 @@ Associate 수준에서는 "IAM 정책에서 Allow하면 허용된다"는 단순 
 | 서비스 대리 호출 | `aws:ViaAWSService`, `aws:PrincipalIsAWSService`, `aws:SourceArn`, `aws:SourceAccount` | AWS 서비스가 대신 부를 때 |
 
 `aws:SourceIp`와 `aws:VpcSourceIp`를 혼동하면 정책이 조용히 무력화된다. 요청이 **VPC 엔드포인트를 경유**하면 퍼블릭 IP가 아니라 프라이빗 경로로 들어오므로 `aws:SourceIp`는 원하는 값과 맞지 않는다. 이 경우 `aws:SourceVpce`(엔드포인트 ID)나 `aws:SourceVpc`(VPC ID)로 검사해야 한다. "사무실 IP에서만 접근 허용" 정책을 걸었는데 VPC 안 EC2에서 호출이 막히거나, 반대로 엔드포인트 경유 요청이 IP 조건을 우회하는 증상이 여기서 나온다. 시험에서 "온프레미스·사무실 IP 제한"이면 `aws:SourceIp`, "VPC 내부에서만"이면 `aws:SourceVpc`/`aws:SourceVpce`가 정답 신호다.
+<!-- /more -->
 
 ## IAM 평가의 대원칙 세 가지
 
@@ -72,6 +75,19 @@ Associate 수준에서는 "IAM 정책에서 Allow하면 허용된다"는 단순 
 
 여기에 실무에서는 한 층이 더 얹힌다. **VPC 엔드포인트 정책**은 그 엔드포인트를 *경유하는* 요청에만 적용되는 리소스 기반 정책으로, "이 VPC에서 나가는 S3 요청은 우리 조직 버킷만 대상으로 할 수 있다" 같은 데이터 반출(exfiltration) 통제를 만든다. IAM·SCP와는 다른 축이지만 최종 판정에는 똑같이 참여한다.
 
+```demo
+w2d1-3-scs-c03
+```
+
+```check
+q: SCP, 권한 경계, 세션 정책의 공통점은?
+- 권한을 부여한다
++ 권한을 부여하지 못하고 상한만 정한다
+- 교차 계정에만 적용된다
+why: 모두 상한(가드레일)이며, 실효 권한은 모든 층의 교집합입니다.
+```
+
+<!-- more -->
 각 층을 "누가 관리하는가"로 다시 보면 왜 층이 이렇게 많은지 이해된다.
 
 | 층 | 관리 주체 | 통제하는 질문 | 이 층만으로는 못 하는 것 |
@@ -179,6 +195,7 @@ Associate 수준에서는 "IAM 정책에서 Allow하면 허용된다"는 단순 
 SCP는 **서비스 연결 롤(service-linked role)에는 적용되지 않는다.** 그래서 "SCP로 `autoscaling:*`을 전부 Deny했는데 Auto Scaling이 계속 인스턴스를 띄운다"는 상황이 실제로 발생한다. 서비스 연결 롤은 AWS 서비스가 자기 기능을 수행하기 위해 쓰는 특수한 롤이라 조직 가드레일 밖에 있다. 반대로 **멤버 계정의 root 사용자에게는 SCP가 적용된다** — 이 둘을 반대로 외우는 실수가 잦다.
 
 > 🎯 **시나리오**: "회사가 `ap-northeast-2` 외 리전 사용을 금지하는 SCP를 배포했다. 그런데 감사 결과 `us-east-1`에 CloudFront 배포와 IAM 롤이 계속 만들어지고 있다. 통제가 실패한 것인가?" → 아니다. IAM·CloudFront·Route 53 같은 **글로벌 서비스는 API 엔드포인트가 `us-east-1`로 라우팅**되므로 리전 제한 SCP에서 의도적으로 예외 처리되는 것이 정상이다(day3에서 다룬다). 여기서 판단해야 할 것은 "SCP가 뚫렸다"가 아니라 "리전 제한이라는 통제가 애초에 글로벌 서비스에는 적용될 수 없는 성질"이라는 점이다. 통제의 *한계*를 아는 것도 통제 설계의 일부다.
+<!-- /more -->
 
 ## 교집합의 시각화: 권한은 깎이기만 한다
 
@@ -207,15 +224,19 @@ SCP는 **서비스 연결 롤(service-linked role)에는 적용되지 않는다.
 - `s3:GetObject` → SCP(O) ∩ Boundary(O) ∩ Identity(O) = **허용**
 - `ec2:RunInstances` → SCP(O) ∩ Boundary(**X**, Boundary에 ec2 없음) ∩ Identity(O) = **거부**
 
+```demo
+w2d1-4-scs-c03
+```
+
+<!-- more -->
 Identity 정책이 `ec2:RunInstances`를 명시적으로 Allow해도, Permission Boundary가 ec2를 포함하지 않아 교집합에서 빠진다. **상한선을 못 넘는다**는 것이 이런 의미다.
 
 이것은 보안의 **최소 권한 원칙(Principle of Least Privilege, PoLP)**을 구조적으로 강제하는 메커니즘이다. Jerome Saltzer와 Michael Schroeder가 1975년 논문 "The Protection of Information in Computer Systems"에서 정립한 8대 보안 설계 원칙 중 하나다. 여러 층의 가드레일을 두면, 한 층의 정책을 실수로 과하게 열어도 다른 층이 상한을 막아준다. 이를 **defense in depth(심층 방어)**라고 부른다.
+<!-- /more -->
 
 ## Resource-based 정책의 특수성: 크로스 계정에서의 평가
 
 같은 계정 내에서는 Identity 정책 **또는** Resource 정책 중 하나만 Allow해도 통과한다(둘은 합집합처럼 작동). 하지만 **크로스 계정**에서는 다르다.
-
-![같은 계정에서는 신원 정책 또는 리소스 정책 중 하나의 Allow로 충분하지만 교차 계정에서는 양쪽 모두 Allow가 필요하다](/diagrams/scs-c03-w2-same-vs-cross-account.svg)
 
 ```
 크로스 계정 접근 시:
@@ -256,6 +277,19 @@ Identity 정책이 `ec2:RunInstances`를 명시적으로 Allow해도, Permission
         한쪽만 있으면 → ❌  (예외 없음)
 ```
 
+```demo
+w2d1-5-scs-c03
+```
+
+```check
+q: 계정 A의 사용자가 계정 B의 S3 버킷을 읽으려면?
+- A의 IAM 정책만 허용하면 된다
+- B의 버킷 정책만 허용하면 된다
++ A의 IAM 정책과 B의 버킷 정책이 모두 허용해야 한다
+why: 교차 계정은 양쪽의 허용이 모두 필요합니다.
+```
+
+<!-- more -->
 이 규칙에는 이름이 붙어 있다. 같은 계정에서 리소스 정책이 프린시펄을 직접 지정해 허용하는 경우를 AWS는 **principal-in-resource-policy** 경로라 부르고, 이 경로로 들어온 요청은 Identity 정책의 Allow 없이도 통과할 수 있다. 반대로 교차 계정에서는 이 지름길이 사라진다. **"내 계정의 관리자가 다른 계정 리소스에 대한 권한을 나 몰래 얻을 수 없다"**는 신뢰 경계를 지키기 위한 설계다. 즉 교차 계정 AND 규칙은 불편함이 아니라 *계정이라는 격리 단위를 의미 있게 만드는 장치*다.
 
 이 비대칭 때문에 KMS가 특히 까다롭다. KMS 키 정책은 IAM 정책과 달리, **키 정책이 IAM에 위임(delegation)을 명시하지 않으면 IAM 정책만으로는 키를 못 쓴다.** 기본 키 정책의 `"Principal": {"AWS": "arn:aws:iam::ACCOUNT:root"}` 한 줄이 "이 계정의 IAM 정책에게 권한 판단을 위임한다"는 의미다. 이 줄이 없으면 AdministratorAccess라도 KMS 키를 못 쓴다. 헷갈리기 쉬운 함정이다.
@@ -281,6 +315,7 @@ Identity 정책이 `ec2:RunInstances`를 명시적으로 Allow해도, Permission
 `"Principal": "*"`만 보고 "퍼블릭 버킷"이라 판단하면 오답이다. `aws:PrincipalOrgID` 조건이 붙는 순간 이 문장은 **"우리 조직에 속한 계정의 프린시펄만"**으로 좁혀진다. 계정이 새로 만들어져 조직에 편입되어도 정책을 고칠 필요가 없다는 것이 이 패턴의 장점이고, 반대로 **조직에서 계정이 빠지면 즉시 접근이 끊긴다**는 것이 안전장치다.
 
 `aws:PrincipalOrgID`와 `aws:ResourceOrgID`를 바꿔 쓰면 통제 방향이 정반대가 된다. `PrincipalOrgID`는 "**호출하는 쪽**이 우리 조직인가"를 묻고, `ResourceOrgID`는 "**대상 리소스**가 우리 조직 것인가"를 묻는다. 데이터 반출을 막으려면(우리 직원이 외부 버킷으로 데이터를 빼내는 것) `aws:ResourceOrgID`가 필요하고, 외부 침입을 막으려면(외부 계정이 우리 버킷을 읽는 것) `aws:PrincipalOrgID`가 필요하다. 두 방향은 별개의 통제이며, 둘 다 필요한 경우가 대부분이다.
+<!-- /more -->
 
 ## 세션 정책과 롤 체이닝: 여섯 번째 층 실물로 보기
 
@@ -316,6 +351,7 @@ aws sts assume-role \
   --source-identity alice@example.com
 ```
 
+<!-- more -->
 세션 정책의 결정적 성질은 **권한을 추가할 수 없다**는 것이다. 위 ②에서 `AmazonS3ReadOnlyAccess`를 세션 정책으로 넘겼다고 해서 롤이 원래 갖지 않은 S3 권한이 생기지 않는다. 롤 정책과 세션 정책의 **교집합**만 남는다.
 
 | 파라미터 | 하는 일 | 보안적 의미 |
@@ -330,6 +366,7 @@ aws sts assume-role \
 `--source-identity`가 세션 이름(`RoleSessionName`)과 다른 점은 **변조 가능성**이다. 세션 이름은 AssumeRole 호출자가 매번 자유롭게 지정할 수 있어 "누가 그 일을 했는지"의 증거로는 약하다. 반면 `sts:SourceIdentity`는 한 번 설정되면 **이후 롤 체이닝 전 과정에서 바뀌지 않고 따라붙으며**, 신뢰 정책에서 `sts:SetSourceIdentity` 권한을 요구하도록 강제할 수 있다. 여러 계정을 건너뛰며 롤을 갈아타는 환경에서 "결국 최초의 사람은 누구였나"를 잃지 않으려면 세션 이름이 아니라 이 키에 의존해야 한다.
 
 **롤 체이닝(role chaining)** — 롤 A로 얻은 임시 자격증명으로 다시 롤 B를 AssumeRole하는 것 — 을 하면 **세션 최대 지속 시간이 1시간으로 잘린다.** 롤의 `MaxSessionDuration`을 12시간으로 늘려 놨더라도 체이닝 경로에서는 적용되지 않는다. "장시간 배치 잡이 정확히 1시간마다 죽는다"는 증상의 대표 원인이며, 해결은 자격증명 갱신 로직을 넣거나 체이닝을 없애는 것이다.
+<!-- /more -->
 
 ## AccessDenied를 진단하는 순서
 
@@ -369,8 +406,11 @@ aws sts assume-role \
    호출자 계정 IAM  /  리소스 계정 리소스 정책
 ```
 
-![AccessDenied 메시지에서 explicit deny in 뒤의 구절이 막은 층을 알려 주고 explicit 이 없으면 묵시적 거부이며 시뮬레이터는 SCP 는 평가하지만 RCP 는 평가하지 않는다.](/diagrams/scs-c03-w2-d1-accessdenied-message-map.svg)
+```demo
+w2d1-7-scs-c03
+```
 
+<!-- more -->
 시뮬레이터는 정책을 실제로 실행하지 않고 평가만 하므로, 프로덕션에서도 안전하게 돌릴 수 있는 진단 도구다.
 
 ```bash
@@ -429,6 +469,7 @@ aws accessanalyzer check-access-not-granted \
 ```
 
 이 흐름은 보안 공학에서 **shift-left**라 부르는 접근이다. 잘못된 정책을 배포한 뒤 CloudTrail로 탐지하는 것보다, 배포 전에 정책 문서를 정적 분석해 막는 편이 훨씬 싸다. `check-no-new-access`는 특히 강력한데, "이번 변경이 권한을 넓히는가"라는 **차분(delta) 검사**이기 때문이다. 절대적 안전성을 증명하기는 어려워도 "적어도 더 나빠지지 않았다"는 불변식은 자동으로 강제할 수 있다. 시험에서 "정책 변경이 의도치 않게 권한을 확대하는 것을 배포 전에 막고 싶다"가 나오면 Access Analyzer의 custom policy check가 정답 방향이다.
+<!-- /more -->
 
 ## 조건(Condition)이 평가를 바꾼다
 
@@ -465,6 +506,7 @@ aws accessanalyzer check-access-not-granted \
 | `ForAnyValue:` | 요청 값 중 **하나라도** 목록에 있으면 참 | 화이트리스트 용도로 쓰면 뚫린다 |
 | `Bool` | true/false | 키 부재 시 의도와 어긋남 → `BoolIfExists` |
 
+<!-- more -->
 `ForAllValues:`를 화이트리스트로 쓰는 것은 자주 보는 실수다. 이 연산자는 "요청에 들어온 값이 전부 허용 목록 안에 있는가"를 검사하는데, **요청에 그 키가 아예 없으면 '모든 값이 만족'으로 판정되어 참**이 된다. 즉 태그를 하나도 붙이지 않고 요청하면 조건이 통과한다. "반드시 태그가 있어야 한다"까지 강제하려면 `Null` 연산자로 키 존재를 별도 요구하거나, 요구 태그를 `StringEquals`로 직접 못 박아야 한다. 반대로 `ForAnyValue:`는 "하나라도 맞으면 통과"라 금지 목록(Deny) 쪽에 어울린다.
 
 `Null` 연산자는 "값이 무엇인지"가 아니라 "키가 있는지"를 묻기 때문에, 다른 연산자로는 표현할 수 없는 통제를 만든다.
@@ -510,6 +552,7 @@ aws accessanalyzer check-access-not-granted \
 `StringNotEquals`를 **Allow와 결합**하면 거의 항상 의도와 다르게 동작한다. "우리 조직이 아닌 곳은 Allow하지 않는다"는 생각으로 `Allow` + `StringNotEquals`를 쓰면, 그 문장이 허용하지 않을 뿐 *금지하지는 않는다.* 다른 Allow가 있으면 그대로 통과한다. 부정 조건은 `Deny` + `StringNotEquals`("허용 목록에 없으면 거부") 형태로 써야 통제가 성립한다. day3에서 볼 리전 제한 SCP가 정확히 이 형태다.
 
 > 🎯 **시나리오**: "S3 버킷에 대해 (1) 암호화되지 않은 HTTP 요청을 금지하고, (2) 우리 조직 밖 프린시펄의 접근을 금지하고, (3) KMS 암호화 없이 업로드하는 것을 금지하라." → 세 요구가 전부 **금지**이므로 버킷 정책에 Deny 문장 세 개를 쓴다. `aws:SecureTransport`가 `false`일 때 Deny, `aws:PrincipalOrgID`가 우리 조직과 다를 때 Deny, `s3:x-amz-server-side-encryption`이 요구값이 아닐 때 Deny. Allow로 표현하려 들면 "다른 Allow가 있으면 뚫린다"는 구멍이 남는다. 요구 문장이 "~하지 못하게 하라"면 답은 언제나 Deny 쪽에 있다.
+<!-- /more -->
 
 ## 정리
 
@@ -517,6 +560,7 @@ IAM 평가 로직은 외우는 것이 아니라 **흐름도를 손으로 그릴 
 
 2019년 공개된 Capital One 침해는 IAM 평가 로직이 왜 실무의 중심인지 보여 주는 사건이다. 공격자는 잘못 구성된 WAF(리버스 프록시)를 통해 SSRF로 EC2 인스턴스 메타데이터에 접근해 그 인스턴스 역할의 임시 자격증명을 얻었고, 그 자격증명으로 S3 버킷 목록을 조회한 뒤 데이터를 내려받았다. 미국·캐나다 신용카드 신청자 약 1억 600만 명 규모의 정보가 영향을 받았다. 이 사건에서 뚫린 것은 암호화도, 네트워크 방화벽도 아니었다. **그 롤이 애초에 그 버킷을 읽을 권한을 갖고 있었다는 사실** 하나였다. 오늘 배운 층들이 이 빈틈을 정확히 겨눈다 — 권한 경계로 인스턴스 롤의 천장을 낮추고, 버킷 정책에 `aws:PrincipalOrgID`·`aws:SourceVpce` 조건을 걸어 경로를 좁히고, SCP로 계정 차원의 상한을 두고, `ListBucket` 급증을 CloudTrail로 탐지한다. 시험에서 "자격증명이 탈취된 뒤의 피해를 줄이려면"이라는 문항의 답은 언제나 *탈취를 막는 것*이 아니라 *탈취된 자격증명이 할 수 있는 일의 범위를 좁히는 것*이다.
 
+<!-- more -->
 실무에서 훨씬 흔한 사고는 침해가 아니라 **자해**다. 리전 제한 SCP를 배포하면서 IAM·STS를 `NotAction` 예외에 넣지 않아 조직 전체가 콘솔 로그인조차 못 하게 되는 사고, 권한 경계를 붙이면서 CI/CD 배포 롤을 예외 처리하지 않아 파이프라인이 전부 멈추는 사고는 어느 조직에서나 한 번씩 겪는다. 두 사고의 공통 원인은 같다 — **정책을 배포하기 전에 "이 변경으로 무엇이 막히는가"를 계산하지 않았다는 것.** 그래서 오늘 배운 진단 절차는 사고 후 도구가 아니라 배포 전 도구다. `simulate-principal-policy`로 대표 프린시펄 몇 개를 미리 돌려 보고, `check-no-new-access`로 권한 확대 여부를 게이트로 걸고, SCP는 좁은 OU에 먼저 붙여 관찰한 뒤 위로 올린다.
 
 ### 한 줄 요약
@@ -524,8 +568,7 @@ IAM 평가 로직은 외우는 것이 아니라 **흐름도를 손으로 그릴 
 IAM 평가는 여섯 층(SCP/RCP · 리소스 정책 · Identity · 권한 경계 · 세션 정책 · 조건)의 **교집합**이며, 어느 층이든 명시적 Deny 하나면 전역 종료다. 가드레일 층은 권한을 만들지 못하고 깎기만 하므로 `AdministratorAccess`도 상한을 넘지 못한다. 같은 계정 안에서는 Identity 또는 리소스 정책 하나만 Allow해도 되지만 **교차 계정은 양쪽 모두 Allow**해야 하고, KMS는 키 정책이 IAM에 위임을 명시하지 않으면 IAM만으로 못 쓴다. SCP는 관리 계정과 서비스 연결 롤에 적용되지 않고 멤버 계정 root에는 적용된다. 조건은 키가 없으면 불일치로 처리되므로 `...IfExists`·`Null`의 차이를 알아야 하고, 금지 요구는 반드시 `Deny`로 표현해야 다른 Allow에 뚫리지 않는다. 막혔을 때는 오류 메시지 → CloudTrail → `get-caller-identity` → `simulate-principal-policy` 순으로 층을 좁히되, **시뮬레이터가 RCP를 평가하지 않는다**(SCP는 평가하지만 막은 문장은 보여 주지 않는다)는 한계를 기억한다.
 
 다음 글에서는 이 평가 로직의 한 축인 **Permission Boundary**를 깊이 다룬다. 개발자에게 IAM 권한을 위임하면서도 그들이 자기 권한을 넘는 롤을 만들지 못하게 막는 실전 패턴이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 
