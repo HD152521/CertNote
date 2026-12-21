@@ -229,6 +229,86 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3, 0], text: '사고가 나면 포스트모템으로 회귀 세트에 새 사례를 추가합니다' },
     ],
   },
+  'layered-defense-ccar-p': {
+    nodes: [
+      { name: '입력 격리', sub: '지시와 데이터 분리' },
+      { name: '최소 권한', sub: '필요한 도구만' },
+      { name: '민감 행동 승인', sub: '사람 확인' },
+      { name: '출력 검증', sub: '최종 행동 규칙 확인' },
+    ],
+    steps: [
+      { active: [0], text: '외부 콘텐츠를 지시로 오인하는 것을 줄입니다' },
+      { active: [1], text: '인젝션이 성공해도 피해 범위를 제한합니다' },
+      { active: [2], text: '삭제·결제·외부 전송은 사람 승인을 거칩니다' },
+      { active: [3], text: '마지막 단계에서 이상 행동을 차단합니다' },
+    ],
+  },
+  'governance-four-parts-ccar-p': {
+    nodes: [
+      { name: '위협', sub: '자산·경계·공격면' },
+      { name: '통제', sub: '방어·격리·접근·감독' },
+      { name: '잔여 위험', sub: '남은 위험과 수용자' },
+      { name: '예외 승인', sub: '누가·얼마나·누구에게 알림' },
+    ],
+    steps: [
+      { active: [0], text: '위협을 먼저 씁니다' },
+      { active: [0, 1], text: '위협마다 통제를 짝짓습니다. 통제부터 쓰면 빈 곳을 놓칩니다' },
+      { active: [2], text: '통제 후에도 남는 위험과 받아들인 이유를 적습니다' },
+      { active: [3], text: '긴급 상황의 규칙 우회 절차를 미리 정합니다' },
+    ],
+  },
+  'ci-review-flow-ccar-p': {
+    nodes: [
+      { name: 'PR 생성', sub: 'CI 트리거' },
+      { name: '헤드리스 실행', sub: '코드를 읽음' },
+      { name: '리뷰 코멘트', sub: '읽기·코멘트 권한만' },
+    ],
+    steps: [
+      { active: [0], text: 'PR이 열리면 CI가 시작됩니다' },
+      { active: [1], text: '사람 없이 한 번의 명령으로 끝납니다' },
+      { active: [2], text: '코멘트·라벨만 남기는 좁은 권한으로 시작합니다' },
+    ],
+  },
+  'poc-to-prod-ccar-p': {
+    nodes: [
+      { name: 'PoC', sub: '개념 검증' },
+      { name: '파일럿', sub: '평가 세트 통과·피드백' },
+      { name: '운영', sub: '비용·지연 예산 안' },
+      { name: '모델 변경', sub: '같은 평가 세트 재실행' },
+    ],
+    steps: [
+      { active: [0], text: '수동 확인과 소규모 평가 세트로 개념만 봅니다' },
+      { active: [1], text: '평가 세트 기준을 넘고 실사용자 피드백이 긍정적이어야 합니다' },
+      { active: [2], text: '파일럿 기준을 유지하며 사용량·비용을 관찰합니다' },
+      { active: [3, 1], text: '모델이 바뀌면 같은 평가 세트로 다시 확인하고 점수가 떨어지면 승격을 미룹니다' },
+    ],
+  },
+  'adr-lifecycle-ccar-p': {
+    nodes: [
+      { name: '제안됨', sub: '대안 2개 이상 검토' },
+      { name: '승인됨', sub: '결정과 버린 이유 기록' },
+      { name: '대체됨', sub: '새 ADR로 연결' },
+    ],
+    steps: [
+      { active: [0], text: '배경과 제약을 적고 대안을 비교합니다' },
+      { active: [1], text: '고른 이유와 버린 대안의 이유를 한 줄씩 남깁니다' },
+      { active: [2], text: '결정이 바뀌면 어떤 ADR로 대체됐는지 적습니다' },
+    ],
+  },
+  'adoption-four-elements-ccar-p': {
+    nodes: [
+      { name: '롤아웃 단계', sub: '파일럿 범위·확산 조건' },
+      { name: '감사·권한 정책', sub: '로그와 승인' },
+      { name: '비용 지표', sub: '상한·알림 경로' },
+      { name: '성공 기준', sub: '측정 가능한 지표와 임계값' },
+    ],
+    steps: [
+      { active: [0], text: '시작 전에 확정합니다' },
+      { active: [1], text: '모든 행동 로그, 민감 도구는 사전 승인' },
+      { active: [2], text: '상한과 알림을 걸고 운영 중에도 관찰합니다' },
+      { active: [3], text: '사후에 정하면 결과에 기준을 끼워 맞추게 됩니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -467,6 +547,151 @@ export const PICKS: Record<string, PickData> = {
       { label: '지시 항목을 출력과 하나씩 대조', on: [1], note: '지시 불이행입니다' },
       { label: '입력을 고정하고 모델만 바꿔 비교', on: [2], note: '모델/버전 차이를 분리합니다' },
       { label: '입력에 실제로 무엇이 들어갔는지 펼쳐 본다', on: [3], note: '가장 먼저 확인하면 효율적입니다' },
+    ],
+  },
+  'opt-candidates-ccar-p': {
+    boxes: [
+      { name: '모델 라우팅', sub: '비용·지연↓' },
+      { name: '프롬프트 캐싱', sub: '비용·지연↓' },
+      { name: '배치', sub: '비용 크게↓' },
+      { name: '병렬화', sub: '지연↓ 비용↑' },
+    ],
+    options: [
+      { label: '쉬운·어려운 요청을 가르는 기준이 분명', on: [0], note: '경량 모델로 보냅니다' },
+      { label: '고정 프리픽스가 길게 반복', on: [1], note: '정확도에는 영향이 없습니다' },
+      { label: '실시간 응답이 필요 없는 야간 처리', on: [2], note: '지연 목표가 있는 경로에는 쓸 수 없습니다' },
+      { label: '지연이 가장 급하고 비용 여유가 있다', on: [3], note: '그때만 씁니다' },
+    ],
+  },
+  'trust-boundary-ccar-p': {
+    boxes: [
+      { name: '사용자 입력', sub: '신뢰 경계 밖' },
+      { name: '도구 결과', sub: '신뢰 경계 밖' },
+      { name: '원격 MCP 서버', sub: '신뢰 경계 밖' },
+      { name: '에이전트의 자산', sub: '데이터·자격증명·실행 권한' },
+    ],
+    options: [
+      { label: '경계 밖에서 들어오는 입력', on: [0, 1, 2], note: '모두 신뢰할 수 없는 입력으로 취급합니다' },
+      { label: '지켜야 할 대상', on: [3], note: '데이터, 자격 증명, 실행 권한입니다' },
+    ],
+  },
+  'org-hierarchy-ccar-p': {
+    boxes: [
+      { name: '조직', sub: '정책·결제' },
+      { name: '워크스페이스', sub: '팀별 한도' },
+      { name: '사용자', sub: '역할' },
+      { name: 'API 키', sub: '권한 범위' },
+    ],
+    options: [
+      { label: '조직 전체 정책을 건다', on: [0], note: '최상위 단위입니다' },
+      { label: '팀·프로젝트별 한도', on: [1], note: '워크스페이스별 스펜드 한도' },
+      { label: '관리자/멤버 역할', on: [2], note: '관리자 계정 수는 최소로 유지합니다' },
+      { label: '애플리케이션 자격 증명', on: [3], note: '용도별로 나눠 발급합니다' },
+    ],
+  },
+  'privacy-three-questions-ccar-p': {
+    boxes: [
+      { name: '데이터 거주', sub: '어디서' },
+      { name: 'API 데이터 보존', sub: '얼마나 오래' },
+      { name: '사용 정책', sub: '학습에 쓰이나' },
+    ],
+    options: [
+      { label: '특정 지역 밖으로 나가면 안 된다', on: [0], note: '처리 리전을 확인합니다' },
+      { label: 'N일 안에 삭제해야 한다', on: [1], note: '기본 보존 기간과 삭제 요청 가능 여부' },
+      { label: '학습에 쓰이면 안 된다', on: [2], note: '기본 사용 정책과 옵트아웃 여부' },
+    ],
+  },
+  'autonomy-levels-ccar-p': {
+    boxes: [
+      { name: '자동 실행', sub: '읽기·포맷팅·린트' },
+      { name: '사후 검토', sub: '코드 수정 커밋' },
+      { name: '사전 승인', sub: '삭제·결제·외부 전송·배포' },
+    ],
+    options: [
+      { label: '쉽게 되돌릴 수 있다', on: [0], note: '사후 로그만 남깁니다' },
+      { label: '되돌릴 수 있지만 비용이 든다', on: [1], note: '실행 후 사람이 검토합니다' },
+      { label: '되돌리기 어렵거나 불가능', on: [2], note: '실행 전 승인이 필수입니다' },
+    ],
+  },
+  'risk-gates-ccar-p': {
+    boxes: [
+      { name: '낮음', sub: '사후 로그만' },
+      { name: '중간', sub: '팀 리드 검토' },
+      { name: '높음', sub: '보안·법무 교차 검토' },
+    ],
+    options: [
+      { label: '내부 문서 요약', on: [0], note: '별도 승인 없음' },
+      { label: '고객 응대 보조·코드 생성', on: [1], note: '팀 리드가 검토합니다' },
+      { label: '의료·법률·금융 조언성 출력', on: [2], note: '명시적 승인과 잔여 위험 기록' },
+    ],
+  },
+  'sla-sources-ccar-p': {
+    boxes: [
+      { name: '서비스 등급', sub: '공식 서비스 등급 문서' },
+      { name: '속도 제한', sub: '공식 속도 제한 문서' },
+      { name: '사용량·비용', sub: '공식 사용량·비용 API' },
+      { name: '사용 분석', sub: 'Claude Code 분석' },
+    ],
+    options: [
+      { label: '등급별 우선순위·가용성 차이', on: [0], note: '더 높은 보장을 지어내지 않습니다' },
+      { label: '피크 시간 처리량 약속', on: [1], note: '한도 안에서만 씁니다' },
+      { label: '비용 보고의 1차 데이터', on: [2], note: '추정치와 구분해 표시합니다' },
+      { label: '팀 단위 사용 현황', on: [3], note: '정량적으로 보여 줄 때 씁니다' },
+    ],
+  },
+  'stakeholder-reports-ccar-p': {
+    boxes: [
+      { name: '엔지니어링', sub: '토큰·지연·오류율' },
+      { name: '재무', sub: '월간 비용' },
+      { name: '사업 부서', sub: '처리 시간 단축률' },
+      { name: '임원', sub: '1장 요약' },
+    ],
+    options: [
+      { label: '토큰 사용량과 오류율', on: [0], note: '사용 분석에서 가져옵니다' },
+      { label: '예상 대비 실제 비용', on: [1], note: '사용량·비용 API가 출처입니다' },
+      { label: '도입 전 기준선과 비교', on: [2], note: '자체 측정입니다' },
+      { label: '추세를 한 장으로', on: [3], note: '위 세 가지를 합성합니다' },
+    ],
+  },
+  'skill-review-ccar-p': {
+    boxes: [
+      { name: '권한 요구 범위', sub: '파일·네트워크·셸' },
+      { name: '외부 호출', sub: '어디로 어떤 데이터' },
+      { name: '작성자 신뢰', sub: '출처' },
+      { name: '업데이트 경로', sub: '자동 반영 여부' },
+    ],
+    options: [
+      { label: '이 스킬이 셸 실행을 요구하나', on: [0], note: '요구 범위를 확인합니다' },
+      { label: '외부 서비스로 데이터가 나가나', on: [1], note: '목적지와 데이터를 확인합니다' },
+      { label: '외부에서 가져온 스킬', on: [2], note: '출처를 신뢰할 수 있어야 합니다' },
+      { label: '갱신이 재검토 없이 반영된다', on: [3], note: '자동 반영은 위험합니다' },
+    ],
+  },
+  'settings-layers-ccar-p': {
+    boxes: [
+      { name: '사용자 설정', sub: '개인' },
+      { name: '프로젝트 설정', sub: '프로젝트 참여자' },
+      { name: '관리형 설정', sub: '조직 관리자' },
+      { name: '서버 관리형', sub: '중앙 실시간 배포' },
+    ],
+    options: [
+      { label: '개인이 끌 수 있다', on: [0, 1], note: '프로젝트 범위 안에서 가능합니다' },
+      { label: '개인이 끌 수 없다', on: [2, 3], note: '개인·프로젝트 설정보다 우선합니다' },
+    ],
+  },
+  'where-to-put-ccar-p': {
+    boxes: [
+      { name: 'CLAUDE.md(사용자)', sub: '개인 습관' },
+      { name: 'CLAUDE.md(프로젝트)', sub: '저장소 규칙' },
+      { name: '스킬', sub: '반복 절차' },
+      { name: '플러그인', sub: '스킬·훅·MCP 묶음' },
+      { name: '관리형 설정', sub: '조직 강제' },
+    ],
+    options: [
+      { label: '이 저장소에서만 통하는 규칙', on: [1], note: 'PR로 변경합니다' },
+      { label: '어느 저장소에서나 반복하는 절차', on: [2], note: '재사용 빈도로 가릅니다' },
+      { label: '여러 구성을 한 번에 배포·롤백', on: [3], note: '버전 하나로 추적합니다' },
+      { label: '조직이 강제하는 권한·정책', on: [4], note: '보안·플랫폼팀만 바꿉니다' },
     ],
   },
 };
