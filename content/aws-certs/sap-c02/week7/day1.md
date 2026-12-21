@@ -53,7 +53,7 @@ why: Fargate는 별도 오케스트레이터가 아닙니다.
 <!-- more -->
 | 차원 | ECS | EKS | Fargate |
 |------|-----|-----|---------|
-| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 클러스터 관리비 $0.10/h (GKE Standard 기준, 청구 계정당 월 약 $74.40 무료 크레딧) |
+| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 클러스터 관리비 $0.10/h (Standard·Autopilot 공통, 청구 계정당 월 $74.40 무료 크레딧은 Autopilot·zonal 클러스터 1개분에만 적용) |
 | API 표준 | AWS 독자 | Kubernetes (CNCF) | ECS/EKS API에 의존 |
 | 학습 곡선 | 낮음 | 높음 (kubectl, YAML, CRD) | ECS/EKS와 동일 |
 | 이식성 | AWS 종속 | 멀티 클라우드 가능 | AWS 종속 |

@@ -22,11 +22,12 @@ export interface HomeIncidentProps {
   actions?: ReactNode;
 }
 
+// 터미널은 테마와 상관없이 어두운 판을 쓴다(실습 터미널과 같은 팔레트).
 const LOG_TONE: Record<IncidentLogKind, string> = {
-  cmd: 'text-accent',
-  out: 'text-fg',
-  err: 'text-danger',
-  note: 'text-fg-faint',
+  cmd: 'text-[#e7efeb]',
+  out: 'text-[#c9d6d0]',
+  err: 'text-[#f87171]',
+  note: 'text-[#6b7f78]',
 };
 
 const clock = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
@@ -136,38 +137,68 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
         </ul>
       </div>
 
-      <div className="min-w-0 overflow-hidden rounded-xl border border-border-strong bg-bg-subtle lg:col-span-7 lg:row-span-2">
-        <div className="flex justify-between gap-3 border-b border-border px-4 py-2.5 font-mono text-xs text-fg-faint">
-          <span>practice-cluster · kubectl</span>
+      <div className="min-w-0 overflow-hidden rounded-xl border border-[#1f2b27] bg-[#0e1513] font-mono text-[#c9d6d0] shadow-lg lg:col-span-7 lg:row-span-2">
+        <div className="flex items-center justify-between gap-3 border-b border-[#1f2b27] bg-[#121b18] px-4 py-2.5 text-[11.5px] text-[#6b7f78]">
+          <span className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="flex shrink-0 gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]/70" />
+            </span>
+            <span className="truncate">practice-cluster · kubectl</span>
+          </span>
           {started && !solved ? (
-            <button type="button" onClick={reset} className="-my-2.5 min-h-9 underline underline-offset-4">
+            <button type="button" onClick={reset} className="-my-2.5 min-h-9 shrink-0 text-[#5eead4] underline underline-offset-4">
               {s.again}
             </button>
           ) : (
-            <span>{s.noSignup}</span>
+            <span className="shrink-0 rounded-sm bg-[#5eead4]/10 px-1.5 text-[#5eead4]">{s.noSignup}</span>
           )}
         </div>
+        {/* 로그 끝에 입력 줄을 붙여 실제 셸처럼 보이게 한다. 터미널 어디를 눌러도 입력칸으로 초점이 간다. */}
         <div
           ref={logRef}
           role="log"
           aria-label={s.terminalLabel}
           tabIndex={0}
-          className="h-52 overflow-auto px-4 py-3 font-mono text-xs leading-relaxed lg:h-80"
+          onClick={() => {
+            if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
+          }}
+          className="h-60 overflow-auto px-4 py-3 text-[13px] leading-[1.65] lg:h-80"
         >
-          <p className="text-warning-text">{s.alert}</p>
-          <p className="text-fg-faint">{s.howTo}</p>
-          {loadFailed && <p className="text-danger">{s.loadFailed}</p>}
+          <p className="text-[#fbbf24]">{s.alert}</p>
+          <p className="text-[#6b7f78]">{s.howTo}</p>
+          {loadFailed && <p className="text-[#f87171]">{s.loadFailed}</p>}
           {log.map((l) => (
             <pre key={l.id} className={cn('m-0 whitespace-pre font-mono', LOG_TONE[l.kind], l.kind === 'note' && 'whitespace-pre-wrap')}>
-              {l.kind === 'cmd' ? `$ ${l.text}` : l.text}
+              {l.kind === 'cmd' ? <><span aria-hidden="true" className="text-[#5eead4]">$ </span>{l.text}</> : l.text}
             </pre>
           ))}
+          {!solved && (
+            <form onSubmit={submit} className="flex items-center">
+              <span aria-hidden="true" className="mr-2 text-[#5eead4]">$</span>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                aria-label={s.inputLabel}
+                placeholder={started ? '' : s.inputHint}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                // 16px 미만이면 iOS 가 입력 시 화면을 확대한다.
+                className="min-w-0 flex-1 bg-transparent py-0.5 font-mono text-[16px] text-[#e7efeb] caret-[#5eead4] outline-none placeholder:text-[#3d4f49] sm:text-[13px]"
+              />
+            </form>
+          )}
         </div>
-        <div className="space-y-2.5 px-4 pb-4">
+        <div className="border-t border-[#1f2b27] bg-[#121b18] px-4 py-3">
           {solved ? (
-            <div className="space-y-3 rounded-lg border border-success/50 bg-success/10 p-4">
-              <p ref={resultRef} tabIndex={-1} className="text-lg font-bold text-success-text outline-none">{fmt(s.solved, { time: clock(seconds), n: count })}</p>
-              <p className="break-keep text-sm leading-relaxed text-fg">{s.lesson}</p>
+            <div className="space-y-3 rounded-lg border border-success/50 bg-success/10 p-4 font-sans">
+              <p ref={resultRef} tabIndex={-1} className="text-lg font-bold text-[#4ade80] outline-none">{fmt(s.solved, { time: clock(seconds), n: count })}</p>
+              <p className="break-keep text-sm leading-relaxed text-[#dfe9e4]">{s.lesson}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link
                   href={dayHref}
@@ -176,50 +207,34 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
                 >
                   {s.startCka} <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href={moreHref} onClick={() => track('home_incident_next', { lang, to: 'lab' })} className="py-2 text-sm font-semibold text-accent underline underline-offset-4">
+                <Link href={moreHref} onClick={() => track('home_incident_next', { lang, to: 'lab' })} className="py-2 text-sm font-semibold text-[#5eead4] underline underline-offset-4">
                   {s.nextIncident}
                 </Link>
-                <button type="button" onClick={reset} className="min-h-11 text-sm text-fg-muted underline underline-offset-4">
+                <button type="button" onClick={reset} className="min-h-11 text-sm text-[#9fb3ab] underline underline-offset-4">
                   {s.again}
                 </button>
               </div>
             </div>
           ) : (
-            <>
-              <div className="flex flex-wrap gap-2">
-                {nextCommands(incident).map((command, i) => (
-                  <button
-                    key={command}
-                    type="button"
-                    data-command
-                    onClick={() => execute(command)}
-                    className={cn(
-                      'min-h-11 max-w-full rounded-md border px-3 py-2 text-left font-mono text-xs [overflow-wrap:anywhere]',
-                      i === 0 ? 'border-accent bg-accent/10 text-accent' : 'border-border-strong text-fg-muted',
-                    )}
-                  >
-                    {command}
-                  </button>
-                ))}
-              </div>
-              <form onSubmit={submit} className="flex items-center gap-2 rounded-md border border-border bg-bg py-1 pl-3 pr-1">
-                <span aria-hidden="true" className="font-mono text-accent">$</span>
-                <input
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  aria-label={s.inputLabel}
-                  placeholder={s.inputHint}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  className="min-h-10 min-w-0 flex-1 bg-transparent font-mono text-base text-fg outline-none placeholder:text-fg-faint"
-                />
-                <button type="submit" className="min-h-10 rounded-md bg-accent px-4 text-sm font-bold text-accent-fg">
-                  {s.run}
+            <div className="flex flex-wrap items-center gap-2">
+              <span aria-hidden="true" className="mr-1 text-[11px] text-[#6b7f78]">↳</span>
+              {nextCommands(incident).map((command, i) => (
+                <button
+                  key={command}
+                  type="button"
+                  data-command
+                  onClick={() => execute(command)}
+                  className={cn(
+                    'min-h-11 max-w-full rounded-md border px-3 py-2 text-left text-xs transition-colors [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]',
+                    i === 0
+                      ? 'border-[#5eead4]/60 bg-[#5eead4]/10 text-[#5eead4] hover:bg-[#5eead4]/20'
+                      : 'border-[#2a3a35] text-[#9fb3ab] hover:border-[#3d4f49] hover:text-[#dfe9e4]',
+                  )}
+                >
+                  {command}
                 </button>
-              </form>
-            </>
+              ))}
+            </div>
           )}
         </div>
       </div>

@@ -218,7 +218,7 @@ export const FLOWS: Record<string, FlowData> = {
       { name: '파일', sub: '/etc/passwd' },
       { name: 'grep 패턴', sub: '줄 단위 검사' },
       { name: '일치한 줄', sub: '줄 전체 출력' },
-      { name: '', sub: ' wc -l|줄 수' },
+      { name: 'wc -l', sub: '줄 수' },
     ],
     steps: [
       { active: [0], text: 'grep 은 파일을 한 줄씩 읽습니다' },

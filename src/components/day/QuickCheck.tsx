@@ -14,7 +14,7 @@ export function QuickCheck({ check }: { check: QuickCheckData }) {
       <p className="lesson-check-q">{check.question}</p>
       {check.choices.map((choice, i) => (
         <button
-          key={choice.text}
+          key={`${i}-${choice.text}`}
           type="button"
           aria-pressed={picked === i}
           onClick={() => setPicked(i)}

@@ -13,16 +13,16 @@ export function PickDemo({ data }: { data: PickData }) {
     <div className="lesson-viz">
       <div className="lesson-viz-tabs is-wrap">
         {data.options.map((o, i) => (
-          <button key={o.label} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>
+          <button key={`${i}-${o.label}`} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>
             {o.label}
           </button>
         ))}
       </div>
       <div className="lp-boxes">
         {data.boxes.map((box, i) => (
-          <div key={box.name} className={cn('lp-box', option.on.includes(i) ? 'is-on' : 'is-off')}>
+          <div key={`${i}-${box.name}`} className={cn('lp-box', option.on.includes(i) ? 'is-on' : 'is-off')}>
             <strong>{box.name}</strong>
-            <span>{box.sub}</span>
+            {box.sub && <span>{box.sub}</span>}
           </div>
         ))}
       </div>

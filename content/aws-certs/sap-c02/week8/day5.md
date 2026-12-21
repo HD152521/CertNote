@@ -14,7 +14,7 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 - **Hyperplane ENI**(2019~): VPC 통합 시 ENI 공유, **RDS Proxy**로 connection 폭증 해결
 - **비동기 재시도** 2회 + **Destinations**(SNS/SQS/EB/Lambda)
 - **Function URL** (API GW 우회), **Container Image 10GB** + lazy loading, **Graviton2 ARM 20%↓**
-- **Burst Concurrency**(함수당 10초마다 +1,000, 계정 한도 별도) → 예측 스파이크는 PC + Auto Scaling
+- **Burst Concurrency**(함수당 10초마다 +1,000, 계정 한도 별도; 2023년 말 이전엔 리전 burst 500~3,000 + 분당 +500 방식) → 예측 스파이크는 PC + Auto Scaling
 
 ### Step Functions (Day 2)
 - 분산 영속 상태 머신, **Saga** = Catch + 별도 보상 분기

@@ -14,9 +14,9 @@ export function FlowDemo({ data }: { data: FlowData }) {
     <div className="lesson-viz">
       <div className="lf-nodes">
         {data.nodes.map((node, i) => (
-          <div key={node.name} className={cn('lf-node', step.active.includes(i) && 'is-active')}>
+          <div key={`${i}-${node.name}`} className={cn('lf-node', step.active.includes(i) && 'is-active')}>
             <strong>{node.name}</strong>
-            <span>{node.sub}</span>
+            {node.sub && <span>{node.sub}</span>}
           </div>
         ))}
       </div>
