@@ -125,6 +125,94 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [3, 4], text: '쿼터로 사용량을 제한하고 df·du·fsck 로 점검합니다' },
     ],
   },
+  'w6d1-signal-linux-master-1': {
+    nodes: [
+      { name: 'kill PID', sub: '기본 시그널 15' },
+      { name: 'SIGTERM (15)', sub: '정상 종료 요청' },
+      { name: '프로세스', sub: '열린 파일 닫고 임시 파일 정리' },
+      { name: 'SIGKILL (9)', sub: '무시·차단 불가' },
+    ],
+    steps: [
+      { active: [0, 1], text: 'kill 에 PID 만 주면 기본값인 15번(SIGTERM)이 갑니다' },
+      { active: [1, 2], text: '프로세스가 정리할 시간을 얻어 곱게 종료합니다' },
+      { active: [2], text: '그래도 안 죽으면 다음 단계로 넘어갑니다' },
+      { active: [3], text: 'kill -9 로 커널이 즉시 제거합니다. 정리를 못 해 임시·잠금 파일이 남을 수 있습니다' },
+    ],
+  },
+  'w6d2-forkexec-linux-master-1': {
+    nodes: [
+      { name: '셸 프로세스', sub: 'PID 1000' },
+      { name: '자식(셸 복제본)', sub: 'PID 1500 · PPID 1000' },
+      { name: 'ls 프로세스', sub: 'PID 1500 유지' },
+      { name: '부모 셸', sub: 'wait() 로 대기' },
+    ],
+    steps: [
+      { active: [0], text: '셸에서 ls 를 치면 셸이 자신을 fork 할 준비를 합니다' },
+      { active: [0, 1], text: 'fork() 로 새 PID 의 자식이 생기고 자식의 PPID 는 부모의 PID 가 됩니다' },
+      { active: [1, 2], text: 'exec() 로 자식이 ls 로 교체됩니다. PID 는 그대로입니다' },
+      { active: [3, 2], text: '부모 셸은 wait() 로 자식이 끝나길 기다렸다가 프롬프트를 돌려줍니다' },
+    ],
+  },
+  'w6d3-reload-linux-master-1': {
+    nodes: [
+      { name: 'unit 파일', sub: '/etc/systemd/system' },
+      { name: 'daemon-reload', sub: 'systemd 가 다시 읽음' },
+      { name: 'restart', sub: '서비스에 반영' },
+      { name: 'enable', sub: 'WantedBy 의 target 에 등록' },
+    ],
+    steps: [
+      { active: [0], text: 'unit 파일을 새로 만들거나 고칩니다. /etc 의 것이 /usr/lib 의 것보다 우선합니다' },
+      { active: [0, 1], text: 'systemd 는 unit 파일을 메모리에 캐시하므로 daemon-reload 로 다시 읽혀야 합니다' },
+      { active: [1, 2], text: 'restart 로 서비스에 변경을 반영합니다' },
+      { active: [3], text: 'enable 하면 target 의 .wants/ 에 심볼릭 링크가 생겨 부팅 때 자동 시작됩니다' },
+    ],
+  },
+  'w6d4-access-linux-master-1': {
+    nodes: [
+      { name: '사용자가 crontab 실행', sub: 'cron 사용 요청' },
+      { name: '/etc/cron.allow 있나?', sub: '있으면 그 목록만 허용' },
+      { name: '/etc/cron.deny 확인', sub: 'allow 가 없을 때만 본다' },
+      { name: '허용 / 거부', sub: '결과' },
+    ],
+    steps: [
+      { active: [0], text: '사용자가 cron 을 쓰려 하면 두 파일로 접근을 판정합니다' },
+      { active: [1, 3], text: 'cron.allow 가 있으면 목록에 있는 사용자만 허용하고 cron.deny 는 무시합니다' },
+      { active: [2, 3], text: 'cron.allow 가 없고 cron.deny 만 있으면 deny 에 적힌 사용자 외 전원이 허용됩니다' },
+      { active: [3], text: '둘 다 없으면 보통 root 만(배포판에 따라 전원) 허용됩니다' },
+    ],
+  },
+  'w6d5-map-linux-master-1': {
+    nodes: [
+      { name: 'PID 1', sub: 'init / systemd' },
+      { name: '프로세스 트리', sub: 'fork → exec' },
+      { name: '시그널', sub: '15 → 9, nice' },
+      { name: '초기화', sub: '런레벨 ↔ target · systemctl' },
+      { name: '예약', sub: 'cron · at · batch' },
+    ],
+    steps: [
+      { active: [0], text: '모든 프로세스는 PID 1 하나에서 출발합니다' },
+      { active: [0, 1], text: 'fork 와 exec 로 새 프로세스가 태어나 트리로 자랍니다' },
+      { active: [1, 2], text: '시그널(15 먼저, 안 되면 9)과 nice 로 제어합니다' },
+      { active: [0, 3], text: 'systemd 가 target 과 unit 으로 서비스를 띄우고 관리합니다' },
+      { active: [4], text: '시간표(cron)에 따라 반복 작업을, at·batch 로 1회 작업을 실행합니다' },
+    ],
+  },
+  'w6d5-incident-linux-master-1': {
+    nodes: [
+      { name: 'ps · top', sub: '범인 찾기' },
+      { name: 'kill 15 → 9', sub: '안전하게 멈추기' },
+      { name: 'systemctl', sub: '서비스 재기동' },
+      { name: 'journalctl', sub: '원인 로그 확인' },
+      { name: 'cron', sub: '재발 방지 점검' },
+    ],
+    steps: [
+      { active: [0], text: 'ps aux --sort=-%cpu 나 top 으로 폭주 프로세스를 찾습니다' },
+      { active: [1], text: 'kill -15 로 먼저 정상 종료를 시도하고, 안 되면 kill -9 를 씁니다' },
+      { active: [2], text: 'systemctl 로 서비스를 정상 재기동합니다' },
+      { active: [3], text: 'journalctl -u 서비스 -f 로 원인 로그를 확인합니다' },
+      { active: [4], text: '재발 방지를 위해 cron 에 점검 작업을 겁니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -218,6 +306,79 @@ export const PICKS: Record<string, PickData> = {
       { label: '서비스 중단 없이 용량 늘리기', on: [1], note: 'LVM 이 유연성을 담당합니다.' },
       { label: '파일 이름·inode·블록 구조', on: [2], note: '파일시스템이 데이터 구조를 담당합니다.' },
       { label: '한 사용자의 디스크 독식 막기', on: [3], note: '쿼터가 공정성을 담당합니다.' },
+    ],
+  },
+  'w6d1-bottleneck-linux-master-1': {
+    boxes: [
+      { name: 'CPU bound', sub: '%user+%system 높음' },
+      { name: 'I/O bound', sub: '%iowait 높음' },
+      { name: '메모리 부족', sub: 'si · so 지속' },
+    ],
+    options: [
+      { label: 'vmstat 의 r 이 코어 수보다 큼', on: [0], note: '실행 대기가 코어 수를 넘으면 CPU 가 모자란 것입니다.' },
+      { label: 'iostat 의 %util 이 100% 근접', on: [1], note: '디스크 장치가 포화 상태입니다. await 도 급증합니다.' },
+      { label: 'ps 에 D 상태 프로세스가 많음', on: [1], note: '인터럽트 불가 대기는 주로 디스크 I/O 입니다.' },
+      { label: 'sar -W 의 pswpout/s 증가', on: [2], note: '스왑 in/out 이 계속 발생하면 진짜 메모리 부족입니다.' },
+      { label: '코어 하나만 포화(mpstat)', on: [0], note: '코어별 부하는 mpstat -P ALL 로 봅니다.' },
+    ],
+  },
+  'w6d2-zombie-linux-master-1': {
+    boxes: [
+      { name: '좀비', sub: '죽은 자식 + 안 거두는 부모' },
+      { name: '고아', sub: '산 자식 + 죽은 부모' },
+    ],
+    options: [
+      { label: 'STAT 이 Z, defunct 로 표시', on: [0], note: '이미 종료됐지만 부모가 wait() 하지 않아 흔적만 남았습니다.' },
+      { label: 'PPID 가 1번으로 바뀜', on: [1], note: '부모를 잃으면 PID 1번(systemd/init)에 입양됩니다.' },
+      { label: '다량 누적되면 PID 고갈 위험', on: [0], note: 'PID 슬롯을 점유합니다.' },
+      { label: '시스템에 무해', on: [1], note: '1번이 나중에 wait() 로 깔끔히 회수합니다.' },
+      { label: '해결: 부모 종료·재시작', on: [0], note: 'kill -9 는 소용없고 표적은 부모입니다.' },
+    ],
+  },
+  'w6d3-target-linux-master-1': {
+    boxes: [
+      { name: 'poweroff.target', sub: '런레벨 0' },
+      { name: 'rescue.target', sub: '런레벨 1' },
+      { name: 'multi-user.target', sub: '런레벨 2·3·4' },
+      { name: 'graphical.target', sub: '런레벨 5' },
+      { name: 'reboot.target', sub: '런레벨 6' },
+    ],
+    options: [
+      { label: '시스템 종료', on: [0], note: '런레벨 0 은 poweroff.target 입니다.' },
+      { label: '복구용 단일 사용자 모드', on: [1], note: '런레벨 1 은 rescue.target 입니다.' },
+      { label: '서버의 텍스트 환경', on: [2], note: '런레벨 2·3·4 가 multi-user.target 하나로 합쳐졌습니다.' },
+      { label: 'GUI 로그인 화면까지', on: [3], note: '런레벨 5 는 graphical.target 입니다.' },
+      { label: '재부팅', on: [4], note: '런레벨 6 은 reboot.target 입니다.' },
+    ],
+  },
+  'w6d3-enable-linux-master-1': {
+    boxes: [
+      { name: 'start', sub: '지금 즉시 시작' },
+      { name: 'enable', sub: '부팅 시 자동 시작 등록' },
+      { name: 'enable --now', sub: '등록 + 즉시 시작' },
+      { name: 'status', sub: 'Active · Loaded 확인' },
+    ],
+    options: [
+      { label: '지금 한 번만 켜기', on: [0], note: '재부팅하면 다시 꺼질 수 있습니다.' },
+      { label: '부팅할 때마다 자동으로', on: [1], note: '지금 당장 켜지는 것은 아닙니다.' },
+      { label: '자동 시작 등록과 즉시 시작을 한 번에', on: [2], note: 'enable 과 start 를 합친 형태입니다.' },
+      { label: '실행 중인지, 자동 시작인지 확인', on: [3], note: 'active 와 enabled 는 별개 정보입니다.' },
+    ],
+  },
+  'w6d4-fields-linux-master-1': {
+    boxes: [
+      { name: '① 분', sub: '0-59' },
+      { name: '② 시', sub: '0-23' },
+      { name: '③ 일', sub: '1-31' },
+      { name: '④ 월', sub: '1-12' },
+      { name: '⑤ 요일', sub: '0-7 (0과 7은 일요일)' },
+    ],
+    options: [
+      { label: '매일 새벽 3시 (0 3 * * *)', on: [0, 1], note: '분 0, 시 3 만 지정하고 나머지는 * 입니다.' },
+      { label: '매주 월요일 2시 30분 (30 2 * * 1)', on: [0, 1, 4], note: '요일 1 은 월요일입니다.' },
+      { label: '매월 1일 자정 (0 0 1 * *)', on: [0, 1, 2], note: '일 필드에 1 을 줍니다.' },
+      { label: '평일 오전 9시 (0 9 * * 1-5)', on: [0, 1, 4], note: '요일 1-5 는 월~금입니다.' },
+      { label: '10분마다 (*/10 * * * *)', on: [0], note: '/ 는 간격을 뜻합니다.' },
     ],
   },
 };
