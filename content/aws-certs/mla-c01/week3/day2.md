@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - SageMaker Data Wrangler: 코드 없이 끝내는 데이터 준비
+
+오늘은 코드 없이 데이터를 준비하는 SageMaker Data Wrangler를 본다. 데이터 소스, 변환, 분석, 내보내기, 다른 도구와의 비교다.
 
 ## 📌 핵심 정리
 
@@ -32,6 +35,7 @@
 
 300개 이상의 내장 변환을 제공하므로 흔한 전처리는 대부분 코드 없이 해결된다. 커스텀 로직이 필요하면 Python(pandas), PySpark, SQL 코드 블록을 직접 넣을 수도 있다.
 
+<!-- more -->
 **노트북 손코딩과의 차이**
 
 | 구분 | 노트북 손코딩 | Data Wrangler flow |
@@ -43,6 +47,7 @@
 | 품질 점검 | 직접 코드 작성 | 자동 리포트 제공 |
 
 Data Wrangler의 flow는 데이터 엔지니어링의 ETL/ELT 파이프라인을 시각화한 것이다. 각 변환이 멱등적(idempotent)이고 순서가 명확한 DAG로 표현되므로, 같은 입력에 같은 변환을 적용하면 항상 같은 출력이 나온다. 이 재현성(reproducibility)이 ML 파이프라인의 핵심 가치다. 손코딩한 노트북은 셀 실행 순서에 따라 결과가 달라지지만, flow는 순서가 그래프에 고정된다.
+<!-- /more -->
 
 ## 다양한 데이터 소스 연결
 
@@ -125,9 +130,13 @@ flow를 완성하면 여러 대상으로 내보낼 수 있다. 시험에서 expo
                     └──> Python/Notebook ─> 코드로 추출해 직접 관리
 ```
 
-![Data Wrangler의 .flow 청사진은 Processing Job, Feature Store, Pipelines, Python 노트북, S3로 내보낼 수 있다.](/diagrams/mla-c01-w3-wrangler-export.svg)
+```demo
+w3d2-export-mla-c01
+```
 
+<!-- more -->
 Data Wrangler → Feature Store → Pipelines로 이어지는 흐름은 MLOps의 "feature pipeline"을 구현한 것이다. 데이터 준비를 일회성 노트북 작업이 아니라 버전 관리되고 재실행 가능한 파이프라인 단계로 만들면, 학습 시점과 추론 시점에 동일한 변환이 적용된다(training/serving skew 방지). 이는 Day 3의 Feature Store 일관성과 직결된다.
+<!-- /more -->
 
 ## Data Wrangler vs 다른 도구
 
@@ -145,6 +154,18 @@ Data Wrangler의 강점은 GUI·시각화·즉석 모델 검증이라는 "탐색
 
 > ⚠️ **함정**: "Data Wrangler로 수백 GB를 처리한다"는 표현이 나오면 정확히는 **flow를 Processing Job으로 export해 처리**하는 것이다. Data Wrangler 화면 자체가 대용량을 처리하는 게 아니라는 점을 구분해야 한다.
 
+```demo
+w3d2-tool-mla-c01
+```
+
+```check
+q: "Data Wrangler로 수백 GB를 처리한다"는 표현의 정확한 의미는?
+- Data Wrangler 화면이 대용량을 직접 처리한다
++ flow를 Processing Job으로 export해 처리한다
+- Athena로 대신 처리한다
+why: Data Wrangler는 미리보기·설계 도구이고, 대규모 처리는 export된 Processing Job이 수행합니다.
+```
+
 ## 샘플과 전체 데이터의 간극 관리
 
 Data Wrangler가 화면에서 다루는 것은 샘플이다. 이 사실이 실무에서 문제를 만드는 지점은 정해져 있다.
@@ -158,8 +179,6 @@ Data Wrangler가 화면에서 다루는 것은 샘플이다. 이 사실이 실�
 
 - Athena 소스를 쓰면 `WHERE`로 기간·조건을 조절해 대표성 있는 샘플을 만들 수 있다.
 - 최종 판단은 항상 Processing Job으로 전체를 돌린 결과로 한다.
-
-![드문 범주, 소수 클래스, 기간별 이상치, 결측 패턴은 샘플에 안 보이므로 전체 분포를 따로 확인하고 최종 판단은 Processing Job 결과로 한다](/diagrams/mla-c01-w3-sample-vs-full-gap.svg)
 
 ## 전처리 파이프라인의 재현성 계보
 
@@ -201,6 +220,9 @@ Data Wrangler가 화면에서 다루는 것은 샘플이다. 이 사실이 실�
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Data Wrangler** : SageMaker Studio 안에서 데이터를 불러오고 클릭으로 변환·분석하는 데이터 준비 도구.
 - **flow** : 소스에서 변환을 거쳐 출력까지 이어지는 그래프. 변환 순서를 고정해 재현성을 만든다.
 - **DAG(방향성 비순환 그래프)** : 화살표가 한 방향으로만 흐르고 되돌아오지 않는 작업 그래프.
@@ -211,6 +233,7 @@ Data Wrangler가 화면에서 다루는 것은 샘플이다. 이 사실이 실�
 - **Quick Model** : 현재 변환 상태로 즉석 모델을 학습해 성능과 특성 중요도를 미리 보여주는 기능.
 - **Target Leakage 분석** : 타깃 정보가 새어 들어간 특성을 비정상적으로 높은 예측력으로 찾아내는 진단.
 - **특성 중요도(feature importance)** : 각 특성이 예측에 얼마나 기여했는지의 정도.
+<!-- /more -->
 
 ## 📝 연습 문제
 

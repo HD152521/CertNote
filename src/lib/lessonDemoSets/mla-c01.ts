@@ -446,6 +446,253 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w3d2-export-mla-c01": {
+    "nodes": [
+      {
+        "name": "샘플 데이터",
+        "sub": "화면에서 보는 데이터"
+      },
+      {
+        "name": ".flow 청사진",
+        "sub": "변환 정의"
+      },
+      {
+        "name": "Processing Job",
+        "sub": "전체 데이터에 적용"
+      },
+      {
+        "name": "Feature Store·Pipelines",
+        "sub": "재사용·재학습"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "화면의 샘플로 변환을 미리보며 flow를 설계합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "flow를 Processing Job으로 export해 전체 데이터에 같은 변환을 적용합니다"
+      },
+      {
+        "active": [
+          1,
+          3
+        ],
+        "text": "특성을 Feature Store로, 변환을 Pipelines 단계로 내보낼 수도 있습니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "flow를 다시 실행하면 새 데이터에도 같은 변환이 적용돼 재현성이 보장됩니다"
+      }
+    ]
+  },
+  "w3d3-skew-mla-c01": {
+    "nodes": [
+      {
+        "name": "Feature Group",
+        "sub": "하나의 특성 정의"
+      },
+      {
+        "name": "온라인 스토어",
+        "sub": "최신값 · 밀리초"
+      },
+      {
+        "name": "오프라인 스토어",
+        "sub": "S3 Parquet · 이력"
+      },
+      {
+        "name": "학습·추론",
+        "sub": "같은 정의를 공유"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "특성을 한 번 ingest합니다"
+      },
+      {
+        "active": [
+          0,
+          1,
+          2
+        ],
+        "text": "SageMaker가 온라인에는 최신값을, 오프라인에는 이력을 자동 동기화합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "학습은 오프라인 스토어를 Athena로 쿼리해 데이터셋을 만듭니다"
+      },
+      {
+        "active": [
+          1,
+          3
+        ],
+        "text": "추론은 온라인 스토어에서 GetRecord로 같은 특성을 조회합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "같은 정의를 쓰므로 training/serving skew가 줄어듭니다"
+      }
+    ]
+  },
+  "w3d3-pit-mla-c01": {
+    "nodes": [
+      {
+        "name": "학습 행",
+        "sub": "예측 시점 T"
+      },
+      {
+        "name": "특성 이력",
+        "sub": "값이 바뀐 시각별 기록"
+      },
+      {
+        "name": "시점 맞춘 조인",
+        "sub": "T 이전 값만"
+      },
+      {
+        "name": "학습셋",
+        "sub": "낙관적이지 않은 숫자"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "학습 행마다 \"그 시점에 이미 알 수 있던 정보\"만 써야 합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "특성 이력에서 시점 T 이전의 최신 값만 골라 붙입니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "이렇게 만든 학습셋은 운영 때와 같은 조건이라 성능이 정직합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "최신값을 그대로 붙이면 미래 정보가 새어 백테스트가 부풀려집니다"
+      }
+    ]
+  },
+  "w3d4-split-mla-c01": {
+    "nodes": [
+      {
+        "name": "원본 데이터",
+        "sub": "불균형(사기 0.1%)"
+      },
+      {
+        "name": "분할",
+        "sub": "train / validation / test"
+      },
+      {
+        "name": "train",
+        "sub": "리샘플링 대상"
+      },
+      {
+        "name": "validation·test",
+        "sub": "운영 분포 그대로"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "리샘플링 전에 먼저 분할합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "SMOTE 같은 리샘플링은 학습 데이터에만 적용합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "검증·테스트는 실제 운영의 불균형을 그대로 둡니다"
+      },
+      {
+        "active": [
+          0,
+          3
+        ],
+        "text": "분할 전에 SMOTE를 돌리면 합성 샘플이 검증·테스트에 섞여 누수가 생깁니다"
+      }
+    ]
+  },
+  "w3d5-chain-mla-c01": {
+    "nodes": [
+      {
+        "name": "분할",
+        "sub": "가장 먼저"
+      },
+      {
+        "name": "변환",
+        "sub": "train에만 fit"
+      },
+      {
+        "name": "Feature Store",
+        "sub": "한 곳에서 정의"
+      },
+      {
+        "name": "Clarify",
+        "sub": "편향 측정"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "분할을 가장 먼저 합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "스케일러·인코더는 train에만 fit하고 test에는 transform만 합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "특성은 한 곳에서 정의해 학습과 추론이 함께 읽습니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "편향은 모델을 만들기 전에 측정합니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -852,6 +1099,203 @@ export const PICKS: Record<string, PickData> = {
           2
         ],
         "note": "File mode의 편의에 지연 로드를 더한 FastFile mode입니다"
+      }
+    ]
+  },
+  "w3d1-scaler-mla-c01": {
+    "boxes": [
+      {
+        "name": "StandardScaler",
+        "sub": "(x−평균)/표준편차"
+      },
+      {
+        "name": "MinMaxScaler",
+        "sub": "정확히 0~1"
+      },
+      {
+        "name": "RobustScaler",
+        "sub": "(x−중앙값)/IQR"
+      },
+      {
+        "name": "스케일링 불필요",
+        "sub": "결정트리·RF·XGBoost"
+      }
+    ],
+    "options": [
+      {
+        "label": "정규분포에 가깝고 일반적인 기본값이 필요",
+        "on": [
+          0
+        ],
+        "note": "StandardScaler가 기본값입니다"
+      },
+      {
+        "label": "범위가 명확하다(픽셀 0~255), 신경망 입력",
+        "on": [
+          1
+        ],
+        "note": "MinMaxScaler가 맞지만 이상치의 영향을 크게 받습니다"
+      },
+      {
+        "label": "이상치가 많다",
+        "on": [
+          2
+        ],
+        "note": "중앙값과 IQR을 쓰는 RobustScaler는 이상치 영향을 적게 받습니다"
+      },
+      {
+        "label": "결정트리·Random Forest·XGBoost",
+        "on": [
+          3
+        ],
+        "note": "분할 기준이 임계값 비교라 단위와 무관합니다"
+      }
+    ]
+  },
+  "w3d1-encode-mla-c01": {
+    "boxes": [
+      {
+        "name": "One-Hot",
+        "sub": "명목형 · 저카디널리티"
+      },
+      {
+        "name": "Ordinal/Label",
+        "sub": "서열형"
+      },
+      {
+        "name": "타깃·빈도 인코딩",
+        "sub": "고카디널리티 명목형"
+      },
+      {
+        "name": "임베딩",
+        "sub": "초고카디널리티"
+      }
+    ],
+    "options": [
+      {
+        "label": "색상(빨강/파랑/초록) 같은 명목형",
+        "on": [
+          0
+        ],
+        "note": "순서가 없는 저카디널리티는 One-Hot입니다"
+      },
+      {
+        "label": "저/중/고, S/M/L 같은 서열형",
+        "on": [
+          1
+        ],
+        "note": "순서를 그대로 살립니다. 명목형에 쓰면 가짜 순서를 학습합니다"
+      },
+      {
+        "label": "범주가 아주 많은 명목형",
+        "on": [
+          2
+        ],
+        "note": "차원이 늘지 않지만 타깃 인코딩은 데이터 누수에 취약합니다"
+      },
+      {
+        "label": "범주가 초고카디널리티",
+        "on": [
+          3
+        ],
+        "note": "딥러닝 임베딩이 맞지만 학습 데이터와 시간이 필요합니다"
+      }
+    ]
+  },
+  "w3d2-tool-mla-c01": {
+    "boxes": [
+      {
+        "name": "Data Wrangler",
+        "sub": "GUI·시각화·프로토타이핑"
+      },
+      {
+        "name": "Glue / EMR",
+        "sub": "대규모 분산 ETL"
+      },
+      {
+        "name": "Athena CTAS",
+        "sub": "순수 SQL 변환"
+      },
+      {
+        "name": "Processing Job 직접",
+        "sub": "이미 코드로 정리됨"
+      },
+      {
+        "name": "Glue DataBrew",
+        "sub": "노코드 범용 정제"
+      }
+    ],
+    "options": [
+      {
+        "label": "빠른 시각적 탐색과 변환 프로토타이핑",
+        "on": [
+          0
+        ],
+        "note": "탐색과 설계 단계가 Data Wrangler의 강점입니다"
+      },
+      {
+        "label": "대규모 분산 ETL",
+        "on": [
+          1
+        ],
+        "note": "분산 처리 엔진이 본업인 Glue(Spark)나 EMR입니다"
+      },
+      {
+        "label": "순수 SQL 변환",
+        "on": [
+          2
+        ],
+        "note": "SQL만으로 충분하면 Athena CTAS입니다"
+      },
+      {
+        "label": "이미 코드로 잘 정리된 파이프라인",
+        "on": [
+          3
+        ],
+        "note": "GUI 단계가 불필요하니 Processing Job을 직접 씁니다"
+      },
+      {
+        "label": "노코드 + ML 밖의 데이터 프로파일링",
+        "on": [
+          4
+        ],
+        "note": "분석가용 범용 정제 도구 DataBrew입니다"
+      }
+    ]
+  },
+  "w3d3-store-mla-c01": {
+    "boxes": [
+      {
+        "name": "온라인 스토어",
+        "sub": "밀리초 · GetRecord"
+      },
+      {
+        "name": "오프라인 스토어",
+        "sub": "S3 · 전체 이력"
+      }
+    ],
+    "options": [
+      {
+        "label": "실시간 추론에서 최신 특성 1건을 밀리초로 조회",
+        "on": [
+          0
+        ],
+        "note": "온라인 스토어의 키워드는 밀리초·실시간 추론·단건입니다"
+      },
+      {
+        "label": "학습 데이터셋을 위해 전체 이력을 대량 조회",
+        "on": [
+          1
+        ],
+        "note": "오프라인 스토어를 Athena나 S3로 읽습니다"
+      },
+      {
+        "label": "같은 특성을 학습과 추론에 일관되게 쓰고 싶다",
+        "on": [
+          0,
+          1
+        ],
+        "note": "둘 다 활성화해 학습은 오프라인, 추론은 온라인에서 읽습니다"
       }
     ]
   },

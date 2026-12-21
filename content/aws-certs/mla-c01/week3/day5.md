@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 5 - Week 3 종합 — 특성 공학·데이터 품질 복습
+
+오늘은 3주차를 묶어 복습한다. 특성 공학 변환, Data Wrangler, Feature Store, Clarify와 누수 유형을 한 흐름으로 잇는다.
 
 ## 📌 핵심 정리
 
@@ -28,8 +31,6 @@
 [검증된 학습 데이터셋] → SageMaker 학습
 ```
 
-![S3 원본 데이터를 Data Wrangler로 변환하고 Feature Store로 관리하고 Clarify로 점검해 SageMaker 학습용 데이터셋을 만든다.](/diagrams/mla-c01-w3-feature-pipeline.svg)
-
 핵심은 이 세 단계가 **일관성**으로 연결된다는 점이다. Data Wrangler에서 정의한 변환을 Feature Store가 학습·추론에 동일하게 공급하고, Clarify가 그 데이터의 공정성을 보증한다.
 
 | 단계 | 도구 | 해결하는 문제 |
@@ -38,7 +39,13 @@
 | 관리 | Feature Store | 특성 중복 제작, training/serving skew |
 | 점검 | Clarify + 품질 기법 | 편향, 불균형, 누수 |
 
+```demo
+w3d5-chain-mla-c01
+```
+
+<!-- more -->
 데이터 과학자가 시간의 70~80%를 특성 공학에 쓴다는 통계는 과장이 아니다. Google의 "Hidden Technical Debt in Machine Learning Systems" 논문이 강조하듯, 실제 ML 시스템에서 모델 코드는 작은 부분이고 데이터 수집·검증·특성 추출·일관성 유지가 대부분의 복잡도와 실패 원인을 차지한다. 이번 주 세 도구는 모두 그 데이터 측 복잡도를 길들이는 장치다.
+<!-- /more -->
 
 ## 특성 공학 4대 변환 (Day 1)
 
@@ -82,6 +89,14 @@ X_test_t = preprocessor.transform(X_test)   # test엔 fit 안 함 — 누수 방
 Data Wrangler의 가치는 "시각적 탐색"에서 끝나지 않고 그 변환을 **재현 가능한 코드로 내보낸다**는 데 있다. 노트북에서 손으로 짠 변환은 추론 시 재현하기 어렵지만, Data Wrangler flow는 Processing Job으로 내보내 학습·추론에서 같은 변환을 보장한다. 탐색과 운영을 잇는 다리다.
 
 > ⚠️ **함정**: 화면에서 보는 데이터는 **샘플**이다. 전체 데이터에 적용하려면 flow를 Processing Job으로 export해 실행해야 한다.
+
+```check
+q: Data Wrangler 화면에서 보는 데이터는 무엇인가?
+- 항상 전체 데이터
++ 샘플이며, 전체 적용은 flow를 Processing Job으로 export한다
+- Feature Store의 온라인 레코드
+why: 화면은 미리보기용 샘플입니다. 전체 데이터에는 Processing Job으로 실행합니다.
+```
 
 ## Feature Store (Day 3)
 
@@ -220,6 +235,9 @@ record = featurestore_runtime.get_record(
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **특성 공학** : raw 데이터를 모델이 학습 가능한 숫자 표현으로 바꾸는 작업 전체.
 - **ColumnTransformer** : 수치 컬럼과 범주 컬럼에 서로 다른 변환을 한 번에 적용하는 파이프라인 도구.
 - **handle_unknown="ignore"** : 학습 때 못 본 새 범주가 들어와도 에러 없이 0으로 처리하는 인코더 옵션.
@@ -230,6 +248,7 @@ record = featurestore_runtime.get_record(
 - **facet(민감 속성)** : 공정성을 따져야 할 컬럼. Clarify 편향 분석의 기준축.
 - **CI / DPL** : 그룹 간 표본 수 불균형 / 그룹 간 긍정 레이블 비율 차이를 재는 편향 지표.
 - **SHAP** : 각 특성이 예측에 기여한 몫을 공정하게 배분해 계산한 설명 지표.
+<!-- /more -->
 
 ## 📝 연습 문제
 
