@@ -936,6 +936,145 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w6d2-three-mla-c01": {
+    "nodes": [
+      {
+        "name": "Model",
+        "sub": "아티팩트 + 컨테이너"
+      },
+      {
+        "name": "EndpointConfig",
+        "sub": "인스턴스 타입·수 · 가중치"
+      },
+      {
+        "name": "Endpoint",
+        "sub": "HTTPS 실체"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "Model이 모델 아티팩트와 컨테이너를 정의합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "EndpointConfig가 인스턴스 타입·수와 ProductionVariant 가중치를 정합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "Endpoint가 이를 HTTPS 서비스로 띄웁니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "구성을 분리해 두었기에 새 Config로 갈아끼우는 무중단 배포가 가능합니다"
+      }
+    ]
+  },
+  "w6d2-bluegreen-mla-c01": {
+    "nodes": [
+      {
+        "name": "기존 Config",
+        "sub": "현재 트래픽"
+      },
+      {
+        "name": "새 EndpointConfig",
+        "sub": "새 모델"
+      },
+      {
+        "name": "update_endpoint",
+        "sub": "전환 호출"
+      },
+      {
+        "name": "Endpoint",
+        "sub": "주소 유지"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          3
+        ],
+        "text": "엔드포인트는 기존 Config로 서비스 중입니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "새 모델로 새 EndpointConfig를 만듭니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "update_endpoint로 새 Config로 전환합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "주소가 끊기지 않아 다운타임이 없습니다"
+      }
+    ]
+  },
+  "w6d4-batch-mla-c01": {
+    "nodes": [
+      {
+        "name": "S3 입력",
+        "sub": "대량 레코드"
+      },
+      {
+        "name": "변환 클러스터",
+        "sub": "InstanceCount 병렬"
+      },
+      {
+        "name": "필터",
+        "sub": "input_filter / output_filter"
+      },
+      {
+        "name": "S3 출력",
+        "sub": "예측 + ID"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "S3의 대량 입력을 클러스터가 병렬로 읽어 일괄 추론합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "모델에는 ID 열을 빼고 넣고 출력에는 ID를 남기도록 필터로 맞춥니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "입력 ID와 예측을 함께 S3에 씁니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "작업이 끝나면 리소스를 모두 종료합니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -2139,6 +2278,234 @@ export const PICKS: Record<string, PickData> = {
           4
         ],
         "note": "임계값을 낮춰 정밀도와 맞바꿉니다"
+      }
+    ]
+  },
+  "w6d1-options-mla-c01": {
+    "boxes": [
+      {
+        "name": "실시간 엔드포인트",
+        "sub": "상시 가동 · 밀리초"
+      },
+      {
+        "name": "서버리스 추론",
+        "sub": "요청 때만 프로비저닝"
+      },
+      {
+        "name": "비동기 추론",
+        "sub": "큐 · 결과는 S3 · SNS 알림"
+      },
+      {
+        "name": "배치 변환",
+        "sub": "엔드포인트 없음"
+      }
+    ],
+    "options": [
+      {
+        "label": "즉시 응답이 생명이다",
+        "on": [
+          0
+        ],
+        "note": "항상 켜진 인스턴스가 밀리초~초 단위로 응답합니다"
+      },
+      {
+        "label": "트래픽이 들쭉날쭉하고 유휴가 많다",
+        "on": [
+          1
+        ],
+        "note": "인스턴스를 직접 관리하지 않고 요청 때만 컴퓨팅합니다"
+      },
+      {
+        "label": "크고 오래 걸리는 요청",
+        "on": [
+          2
+        ],
+        "note": "큐에 넣고 순차 처리한 뒤 S3에 저장하고 SNS로 알립니다"
+      },
+      {
+        "label": "S3의 전체 데이터셋을 한 번에",
+        "on": [
+          3
+        ],
+        "note": "일괄 추론 후 리소스를 모두 종료합니다"
+      }
+    ]
+  },
+  "w6d3-pattern-mla-c01": {
+    "boxes": [
+      {
+        "name": "MME",
+        "sub": "같은 컨테이너 · 수많은 모델"
+      },
+      {
+        "name": "MCE",
+        "sub": "다른 컨테이너 · 최대 15개"
+      },
+      {
+        "name": "추론 파이프라인",
+        "sub": "전처리→추론→후처리 체인"
+      },
+      {
+        "name": "Inferentia",
+        "sub": "딥러닝 추론 전용 칩"
+      }
+    ],
+    "options": [
+      {
+        "label": "수백 개 모델을 엔드포인트 하나로",
+        "on": [
+          0
+        ],
+        "note": "공유 인스턴스로 서빙해 인스턴스 비용 폭발을 막습니다"
+      },
+      {
+        "label": "TensorFlow와 PyTorch 모델을 한 엔드포인트에",
+        "on": [
+          1
+        ],
+        "note": "호출 때 어느 컨테이너를 쓸지 지정합니다"
+      },
+      {
+        "label": "전처리+추론을 한 엔드포인트에서 순서대로",
+        "on": [
+          2
+        ],
+        "note": "2~15개 컨테이너를 선형 시퀀스로 묶습니다"
+      },
+      {
+        "label": "딥러닝 추론 비용을 낮추고 싶다",
+        "on": [
+          3
+        ],
+        "note": "ml.inf1/inf2 칩. 모델을 Neuron으로 컴파일해야 합니다"
+      }
+    ]
+  },
+  "w6d3-inf-mla-c01": {
+    "boxes": [
+      {
+        "name": "Inferentia",
+        "sub": "추론 전용 칩"
+      },
+      {
+        "name": "Elastic Inference",
+        "sub": "레거시 · 신규 비권장"
+      }
+    ],
+    "options": [
+      {
+        "label": "딥러닝 추론당 비용과 지연을 크게 낮추고 싶다",
+        "on": [
+          0
+        ],
+        "note": "동급 GPU 대비 추론당 비용이 낮습니다"
+      },
+      {
+        "label": "오래된 자료에서 GPU 일부만 붙이는 방식이 정답으로 나온다",
+        "on": [
+          1
+        ],
+        "note": "EI는 신규 사용이 권장되지 않으며 Inferentia로 대체 안내됩니다"
+      }
+    ]
+  },
+  "w6d4-serverless-mla-c01": {
+    "boxes": [
+      {
+        "name": "서버리스 추론",
+        "sub": "유휴 비용 없음"
+      },
+      {
+        "name": "실시간 엔드포인트",
+        "sub": "상시 가동"
+      },
+      {
+        "name": "비동기 추론",
+        "sub": "큰 페이로드·긴 처리"
+      }
+    ],
+    "options": [
+      {
+        "label": "엔드포인트가 대부분 유휴다",
+        "on": [
+          0
+        ],
+        "note": "손익분기 아래라 서버리스가 쌉니다"
+      },
+      {
+        "label": "거의 항상 바쁘다",
+        "on": [
+          1
+        ],
+        "note": "고정 트래픽에서는 실시간이 더 쌉니다"
+      },
+      {
+        "label": "요청이 크고 처리가 오래 걸린다",
+        "on": [
+          2
+        ],
+        "note": "서버리스가 아닌 비동기 추론의 영역입니다"
+      }
+    ]
+  },
+  "w6d5-map-mla-c01": {
+    "boxes": [
+      {
+        "name": "실시간",
+        "sub": "지속 · 저지연"
+      },
+      {
+        "name": "서버리스",
+        "sub": "간헐 · 콜드 스타트"
+      },
+      {
+        "name": "비동기",
+        "sub": "큰 입력 · 긴 처리"
+      },
+      {
+        "name": "배치 변환",
+        "sub": "대량 일괄"
+      },
+      {
+        "name": "MME",
+        "sub": "수많은 모델"
+      }
+    ],
+    "options": [
+      {
+        "label": "초당 요청이 꾸준하고 지연이 중요",
+        "on": [
+          0
+        ],
+        "note": "실시간 엔드포인트와 Auto Scaling입니다"
+      },
+      {
+        "label": "가끔 오는 요청, 유휴 비용 회피",
+        "on": [
+          1
+        ],
+        "note": "서버리스. 단 GPU는 쓸 수 없습니다"
+      },
+      {
+        "label": "영상처럼 큰 입력, 오래 걸림",
+        "on": [
+          2
+        ],
+        "note": "비동기 추론입니다"
+      },
+      {
+        "label": "하루 한 번 전체 데이터를 일괄 추론",
+        "on": [
+          3
+        ],
+        "note": "엔드포인트 없이 작업 후 종료합니다"
+      },
+      {
+        "label": "수백 개 모델을 비용 효율적으로",
+        "on": [
+          4
+        ],
+        "note": "멀티모델 엔드포인트입니다"
       }
     ]
   },
