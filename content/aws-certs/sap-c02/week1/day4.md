@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 컴퓨팅 4종의 깊이: Nitro, EBS, ELB, Auto Scaling을 Pro 시야로 다시 보기
 
 EC2를 "가상 머신"이라 부르는 건 절반의 진실이다. 그 절반의 나머지를 보기 위해 오늘 우리는 2017년 11월 re:Invent로 잠깐 돌아간다. James Hamilton이 무대에 올라 "이제 우리는 더 이상 Xen을 쓰지 않습니다"라고 말한 그 순간이 EC2의 두 번째 탄생이었다. 그 전까지 EC2는 Citrix Xen 하이퍼바이저 위에 얹힌 단순한 KVM-ish 클러스터였고, dom0가 모든 I/O를 처리하느라 호스트 CPU의 7-30%가 가상화 오버헤드로 사라지고 있었다. 같은 해 Google이 Compute Engine에서 비슷한 문제를 안고 있었고, Microsoft Azure도 Hyper-V root partition의 비대화를 고민하고 있었다. 그런데 AWS는 정공법으로 갔다 — **하이퍼바이저를 카드 안에 집어넣었다**.
@@ -10,10 +11,7 @@ EC2를 "가상 머신"이라 부르는 건 절반의 진실이다. 그 절반의
 
 전통적인 가상화 스택은 이렇게 생겼다.
 
-![Xen 하이퍼바이저와 dom0를 둔 기존 스택과 경량 KVM·Nitro 카드로 나눈 Nitro 스택의 좌우 비교](/diagrams/sap-c02-w1-nitro-vs-xen-stack.svg)
-
 Nitro 이후 이 그림은 이렇게 바뀐다.
-
 
 Nitro Card는 단일 카드가 아니다. AWS는 **Nitro Card for VPC**(ENA / SR-IOV), **Nitro Card for EBS**(NVMe 컨트롤러), **Nitro Card for Instance Storage**(로컬 NVMe), **Nitro Security Chip**(부팅 무결성·하드웨어 root of trust), **Nitro Hypervisor**(KVM 변형, 거의 패스스루)로 분리했다. 즉 한 물리 서버에서 동작하던 하이퍼바이저 기능들이 **5개의 독립된 카드**로 흩어진 것이다.
 
@@ -21,11 +19,25 @@ Nitro Card는 단일 카드가 아니다. AWS는 **Nitro Card for VPC**(ENA / SR
 
 같은 물리 서버에서 인스턴스 두 개가 동작할 때, 전통적 하이퍼바이저는 메모리에서 vCPU를 스위칭하느라 cache line이 자주 invalidate된다. Nitro는 vCPU pinning을 적극 사용하고, NUMA 노드 단위로 인스턴스를 묶어 cache 친화성을 유지한다. 그래서 c5.metal과 c5.24xlarge의 성능 차이는 거의 없다 — 둘 다 같은 카드 구조 위에서 동작한다. 다만 `metal`은 ENA·EBS 카드를 게스트 OS가 직접 보고 자체 KVM이나 Xen을 또 올릴 수 있다(중첩 가상화). VMware Cloud on AWS가 이 위에서 ESXi를 돌린다.
 
+```demo
+w1d4-1-sap-c02
+```
+
+```check
+q: "Nitro 인스턴스는 OS 패치가 필요 없다"는 설명은?
+- 맞다. AWS가 모두 책임진다
++ 틀리다. 게스트 OS 취약점은 고객 책임이다
+- 맞다. 하이퍼바이저가 패치한다
+why: Nitro는 하이퍼바이저 쪽 격리를 강화한 것이고, 게스트 OS는 여전히 고객 책임입니다.
+```
+
+<!-- more -->
 Nitro Security Chip은 부팅 시 measured boot를 수행한다. UEFI firmware → bootloader → kernel의 각 단계 해시를 Nitro Card 내부 secure enclave에 기록하고, 변조 흔적이 보이면 인스턴스를 격리한다. 이게 AWS Nitro Enclaves(2020 출시)의 기반이다. Enclave는 부모 EC2와 메모리·CPU는 공유하지만 네트워크·디스크는 격리된 격실로, KMS 키나 PCI 카드 데이터처럼 부모 OS의 root도 못 보게 하고 싶은 데이터를 다룬다. Fidelity Investments는 이걸로 신용카드 정보 처리를 격리한다.
 
 2018년 1월, Spectre와 Meltdown CPU 취약점이 공개됐다. 같은 물리 서버에서 동작하는 인스턴스끼리 다른 인스턴스의 메모리를 부분적으로 읽을 수 있는 사이드 채널 공격이었다. Google·Microsoft·AWS 모두 패치를 배포했지만, **AWS만이 패치 후 성능 저하가 거의 없었다**. 이유는 Nitro의 메모리 격리가 이미 카드 레벨에서 이뤄져 있어, Spectre가 노리던 speculative execution의 경계가 다른 클라우드보다 훨씬 단단했기 때문이다. 같은 사건에서 GCP는 Linux KPTI 패치로 15-25% 성능 저하를 기록했다. [AWS 공식 후기](https://aws.amazon.com/security/security-bulletins/AWS-2018-013/).
 
 > ⚠️ **함정**: "Nitro 인스턴스에서는 OS 패치가 필요 없다"는 보기는 함정이다. Nitro는 **하이퍼바이저 측 격리**를 강화한 것이지, 게스트 OS의 커널 취약점은 여전히 고객 책임이다. SAP 시험에서 "Nitro" 단어만 보고 보안 책임이 AWS로 옮겨갔다고 착각하면 안 된다.
+<!-- /more -->
 
 ## Instance Family와 패밀리 명명의 정치학
 
@@ -49,6 +61,19 @@ Nitro Security Chip은 부팅 시 measured boot를 수행한다. UEFI firmware �
 | inf1/inf2 | 추론 전용 ASIC | AWS Inferentia | Llama·BERT 추론, 가성비 |
 | trn1 | 트레이닝 전용 ASIC | AWS Trainium | GPT-급 training |
 
+```demo
+w1d4-2-sap-c02
+```
+
+```check
+q: 안정적인 상시 워크로드의 production 웹 서버에 t3를 쓰면?
+- 항상 가장 저렴하다
++ 크레딧이 소진되면 Unlimited 과금으로 더 비쌀 수 있다
+- 성능이 고정되어 안정적이다
+why: 버스트형은 baseline을 넘는 상시 부하에 맞지 않습니다.
+```
+
+<!-- more -->
 Graviton(`g` suffix)은 AWS Annapurna Labs(2015년 $370M에 인수)가 설계한 ARM Neoverse N1/V1 기반 CPU다. Graviton2는 64코어 단일 die, Graviton3는 7nm + DDR5 + PCIe 5, Graviton4(2024)는 96코어 + 메모리 대역폭 75% 증가. 가격 성능 우위의 비밀은 단순히 ARM이 싸서가 아니라 **AWS가 자기 워크로드에 맞춰 die를 설계**했기 때문이다. 예를 들어 일반 CPU는 SIMD 명령에 큰 die 면적을 쓰지만, Graviton은 SIMD를 줄이고 대신 메모리 컨트롤러를 늘렸다. 웹 서버·DB·캐시 같은 메모리 bound 워크로드에 최적화된 것이다. x86 전용 바이너리는 못 돌리므로 Docker Buildx의 `--platform linux/amd64,linux/arm64` multi-arch 빌드가 필요하다.
 
 Graviton의 등장은 클라우드 산업의 **specialization 사이클**을 보여준다. Hennessy & Patterson은 "A New Golden Age for Computer Architecture"(CACM 2019)에서 무어의 법칙 둔화에 대응해 **도메인 특화 아키텍처(DSA)**로 회귀할 것을 예측했다. Google TPU(2016), AWS Inferentia(2019), Apple M1(2020), AWS Trainium(2022)이 모두 같은 흐름이다. SAP 시험에서 "ML 추론에서 비용을 최소화하라" 시나리오에 Inferentia(Inf1/Inf2)가 답인 이유가 여기 있다 — GPU(g4dn) 대비 추론당 가격이 70% 저렴하다.
@@ -60,6 +85,7 @@ Graviton의 등장은 클라우드 산업의 **specialization 사이클**을 보
 t3/t4g 인스턴스는 vCPU의 baseline performance만큼만 평소에 쓰고, 그 이상은 **CPU Credit**을 쌓아뒀다가 burst한다. t3.medium의 baseline은 20%, 1시간에 24 credit 적립 → max 576 credit. credit 다 쓰면 (1) Standard 모드에서는 baseline으로 감속, (2) Unlimited 모드(2017년 추가, 기본값)에서는 초과분에 추가 과금 (vCPU-hour당 $0.05).
 
 > ⚠️ **함정**: t3.medium을 production 웹 서버로 쓰다가 트래픽 spike 시 CPU 100% 지속 → Unlimited 과금으로 m5.large보다 비싸진 사례가 흔하다. 안정적 워크로드에는 t 패밀리 금지가 표준 가이드라인.
+<!-- /more -->
 
 ## EBS: 네트워크 스토리지의 정체
 
@@ -90,6 +116,19 @@ EBS는 한 AZ에서 **3개 복제본**을 동기 유지하지만, AZ 경계는 �
 | st1 | HDD 처리량 | 500 | 500 MB/s | 16 TB | $0.045 |
 | sc1 | HDD 콜드 | 250 | 250 MB/s | 16 TB | $0.015 |
 
+```demo
+w1d4-3-sap-c02
+```
+
+```check
+q: EBS 볼륨을 다른 AZ의 인스턴스에 쓰려면?
+- 그냥 마운트한다
++ 스냅샷을 만들어 다른 AZ에서 복원한다
+- Multi-Attach로 연결한다
+why: EBS는 AZ-local입니다. Multi-Attach도 같은 AZ 안에서만 됩니다.
+```
+
+<!-- more -->
 gp3는 2020년 출시되며 게임 체인저가 됐다. gp2는 "3 IOPS/GB" 공식으로 1000 IOPS를 얻으려면 333GB를 사야 했다. gp3는 IOPS와 크기를 **독립 프로비저닝**한다. 기본 3000 IOPS·125 MB/s 무료, 그 이상은 추가 비용. 평균 20% 저렴. 단 한 가지 함정: gp3는 burst 기능이 없다. gp2의 작은 볼륨(1-1000 GB)은 일시적으로 3000 IOPS를 burst할 수 있지만, gp3는 프로비저닝한 만큼만 정확히 제공한다.
 
 io2 Block Express는 2021년 출시된 새 아키텍처다. 기존 io1·io2가 EBS 서버 클러스터를 통해 동기 복제하던 것을, Block Express는 **NVMe over Fabrics(NVMe-oF)** 기반의 SR(Scalable Reliable) 프로토콜로 재설계했다. 그 결과 sub-millisecond p99 latency, 256K IOPS, 99.999% 내구성. 단점은 r5b/x2idn 같은 특정 인스턴스 패밀리에서만 지원. 또 한 가지: io2와 io2 Block Express의 가격은 같지만 성능은 4배 — io2를 쓰면서 Block Express 인스턴스 패밀리를 선택 안 하면 그냥 손해.
@@ -123,6 +162,7 @@ aws ec2 copy-snapshot \
 **EBS Fast Snapshot Restore (FSR)**는 스냅샷 → 볼륨 복원 시 첫 read의 latency 페널티를 제거한다. 일반 스냅샷은 lazy load라 첫 read마다 S3에서 블록을 가져오므로 처음 며칠은 느리다. FSR을 활성화한 스냅샷은 즉시 full performance. DR 시나리오에서 RTO를 줄일 때 필수. 단 FSR은 AZ별·스냅샷별로 시간당 $0.75라 모든 스냅샷에 켜면 비용 폭주. **분기별 DR 테스트 직전에만 켜고 끄는 패턴**이 표준.
 
 > 🎯 **시나리오**: "한 게임사가 DR 테스트에서 1TB EBS 스냅샷을 us-east-1에서 us-west-2로 복원했더니 첫 1시간 동안 latency가 평소의 10배. 어떻게 개선?" — 답: **DR 리전에서 Fast Snapshot Restore 활성화 + DR 테스트 전 prewarm**. 또는 AWS Backup의 cross-region copy에 FSR 자동 적용 옵션 사용. 일반 스냅샷은 lazy load 특성상 첫 read마다 S3 fetch가 발생, p99 latency가 정상의 5-10배.
+<!-- /more -->
 
 ## ELB의 4종: 같은 이름 다른 제품
 
@@ -137,6 +177,19 @@ ELB는 단일 제품이 아니다. **L4/L7/L3 세 레이어에 걸친 4종의 �
 
 NLB는 **클라이언트 IP를 보존**한다. 패킷이 NLB를 거쳐도 source IP가 원본 그대로 유지된다(reverse path도 NLB가 처리). 반면 ALB는 source IP를 자기 IP로 바꾸고 원본은 `X-Forwarded-For` 헤더에 넣는다. 그래서 백엔드에서 client IP로 rate limit이나 geo blocking을 하려면 (1) NLB를 쓰거나 (2) ALB에서 `X-Forwarded-For` 헤더를 신뢰해야 한다(이 경우 ALB 앞에 다른 프록시가 있으면 spoofing 가능). NLB의 정적 IP는 AZ당 하나씩 할당되고, Elastic IP를 명시적으로 부여할 수도 있다. 방화벽 화이트리스팅이 필요한 B2B 시나리오에서 NLB가 답인 이유.
 
+```demo
+w1d4-4-sap-c02
+```
+
+```check
+q: 방화벽 화이트리스팅이 필요한 B2B 서비스에 고정 IP가 필요하다. 알맞은 것은?
+- ALB 단독
++ NLB(Elastic IP) 또는 GA
+- Classic LB
+why: NLB는 AZ당 정적 IP를 주고 Elastic IP도 붙일 수 있습니다.
+```
+
+<!-- more -->
 NLB의 처리량은 **flow hash 기반 ECMP**(Equal-Cost Multi-Path)로 달성된다. NLB는 무상태 hash 함수로 source IP·port → backend를 매핑한다. 같은 connection은 같은 backend로 가지만, NLB 자체는 connection table을 유지하지 않으므로 무한 확장이 가능하다. ALB는 connection-aware라 백엔드에 가는 connection을 다중화(HTTP/2 multiplexing)하는 대신 NLB만큼 무한 확장은 어렵다. NLB의 p99 latency가 100μs 미만인 이유가 여기 있다.
 
 L4 vs L7 로드 밸런서의 선택은 분산 시스템에서의 **상태 보유 비용**과 직결된다. L7은 HTTP 의미를 알아야 하므로 connection을 종료하고 새 connection을 백엔드에 만든다. 이때 buffer 크기, keep-alive 정책, HTTP/2 multiplexing 등 상태가 폭발한다. L4는 그냥 IP/포트 forwarding이라 상태가 없다. 게임·VoIP·IoT처럼 latency-sensitive하면 L4, REST API·SaaS처럼 L7 의미가 필요하면 L7.
@@ -155,8 +208,7 @@ L4 vs L7 로드 밸런서의 선택은 분산 시스템에서의 **상태 보유
 (가상 사례) 한 SaaS가 ALB의 Cognito 통합으로 인증을 처리한다. 백엔드 App은 인증 코드를 거의 안 쓰고 ALB가 JWT를 검증해 사용자 정보를 `X-Amzn-Oidc-Data` 헤더로 전달. 백엔드는 그 헤더의 JWT signature만 검증하면 끝. 단 ALB Cognito 통합은 HTTP API에만 적합하고, gRPC·WebSocket은 별도 처리 필요. 또 ALB의 OIDC 통합은 토큰 갱신을 자체적으로 처리하지 않으므로, refresh token 흐름은 백엔드 또는 Lambda@Edge로 구현.
 
 "ALB의 Cognito 통합이 모든 인증 케이스를 해결한다"는 보기는 함정이다. ALB Cognito는 (1) HTTP 기반이어야 하고, (2) 표준 OIDC authorization code flow만 지원하며, (3) custom claim mapping이 제한적이다. 복잡한 인증 요구사항(예: 토큰에 동적 권한 삽입)은 백엔드나 Lambda Authorizer가 더 적합.
-
-![ALB, NLB, GWLB, CLB를 계층, 라우팅 기준, 고정 IP, 용도로 비교](/diagrams/sap-c02-w1-elb-four-types.svg)
+<!-- /more -->
 
 ## Auto Scaling: 6가지 정책과 Cold Start의 전쟁
 
@@ -173,6 +225,19 @@ ASG의 스케일링 정책은 SAA에서 "Target Tracking, Step, Simple, Schedule
 
 **Warm Pool**(2021년 출시)은 EC2를 미리 부팅·구성 완료 후 stopped 상태로 유지한다. 스케일 아웃 시 stopped → running 전환만 하므로 OS 부팅·앱 초기화 시간을 절약한다. 콜드 스타트가 5분 이상 걸리는 워크로드(예: ML 모델 로드 30초, JVM warmup 60초, Container pull 90초)에서 효과적. 단 stopped 인스턴스도 EBS 스토리지 비용 발생 — capacity 비용 vs 콜드 스타트 비용의 trade-off. 1000 instance ASG라면 Warm Pool 200개 정도가 sweet spot.
 
+```demo
+w1d4-5-sap-c02
+```
+
+```check
+q: ASG 안에서 Spot을 쓸 때 권장되는 할당 전략은?
+- lowest-price
++ price-capacity-optimized
+- 항상 On-Demand만
+why: 가격과 capacity를 함께 최적화해 회수 위험을 줄입니다.
+```
+
+<!-- more -->
 Warm Pool의 발상은 운영체제의 **process pool**과 동일하다. Apache의 prefork MPM이나 Nginx의 worker process가 미리 fork되어 대기하는 것과 같은 원리. 또 큐잉 이론에서 보면 Little's Law(L = λW)에서 trafic spike λ의 미분값이 클 때 W를 안정시키려면 L을 미리 키워야 한다 — 그게 바로 Warm Pool이다.
 
 > 🎯 **시나리오**: "한 e-commerce가 매일 09시 09분에 트래픽이 10배 spike한다(타임 세일). 5분 안에 스케일 아웃해야 SLA를 지킨다. 어떤 정책이 적합한가?" — 답: **Scheduled Scaling으로 09:05에 미리 스케일 아웃 + Warm Pool로 부팅 시간 단축 + Target Tracking으로 후속 조정**. Predictive도 가능하지만 단일 시간 spike에는 Scheduled가 더 확실. Warm Pool로 콜드 스타트 5분 → 30초.
@@ -217,6 +282,7 @@ MixedInstancesPolicy:
 ```
 
 SpotAllocationStrategy 4종 — `lowest-price`는 가장 싼 풀에서 가져오고, `capacity-optimized`는 회수 위험이 가장 낮은 풀(여유 capacity 많은 풀)을 우선, `capacity-optimized-prioritized`는 사용자 우선순위 + capacity, `price-capacity-optimized`(2022 추가, 권장)는 가격과 capacity를 동시 최적화. Pro 시험에서 Spot이 보이면 거의 `price-capacity-optimized`가 정답.
+<!-- /more -->
 
 ## Placement Group: 인스턴스 배치 전략
 
@@ -226,19 +292,19 @@ SpotAllocationStrategy 4종 — `lowest-price`는 가장 싼 풀에서 가져오
 | Spread | 다른 rack | 격리, 7개/AZ 제한 |
 | Partition | 7개 partition까지 | HDFS, Cassandra, Kafka |
 
-![Cluster는 한곳에 밀집, Spread는 서로 다른 rack, Partition은 partition 단위로 분리하는 배치 비교](/diagrams/sap-c02-w1-placement-groups.svg)
-
 (가상 사례) 한 ML 회사가 분산 트레이닝에 Cluster Placement Group + p4d.24xlarge × 64 + EFA 사용. 400Gbps EFA(Elastic Fabric Adapter)는 OS bypass + RDMA로 GPU 간 통신이 NVLink 수준에 근접. AllReduce 시간이 PyTorch DDP에서 1초 미만. 단 Cluster PG는 같은 AZ에 묶이므로 AZ 장애에 취약하고, 단일 PG에서 capacity 부족하면 InsufficientInstanceCapacity 에러 발생 — pre-warming이 필요한 이유.
 
 Partition Placement Group은 HDFS의 rack awareness와 정확히 매핑된다. HDFS는 데이터 블록을 3개 복제할 때 (1) 같은 노드, (2) 같은 rack 다른 노드, (3) 다른 rack에 두는 정책을 쓴다. Partition PG에서 partition을 7개 만들면 HDFS가 7개 rack으로 인식해 자동 분산 복제한다. Cassandra도 같은 원리로 multi-DC replication을 흉내낼 수 있다.
+
+```demo
+w1d4-6-sap-c02
+```
 
 ## 정리
 
 오늘 본 네 가지는 SAA에서 익숙한 4종이지만, Pro에서는 Nitro·gp3·NLB 정적 IP·Warm Pool·Mixed Instances Policy 같은 깊이 있는 차이를 알아야 한다. 가격 모델 5종, EBS 타입 6종, ELB 4종, ASG 정책 6종 — 이 21개의 trade-off matrix를 머리에 박는 것이 오늘의 핵심이다. 시나리오 키워드를 단순 매핑이 아니라 "왜 이 답이 더 좋은가"의 한 줄로 변환할 수 있어야 Pro 수준의 풀이가 가능하다.
 
 다음 글은 1주차 복습 + 시나리오 10문항으로 마무리한다. 한 주 동안 본 IAM·VPC·EC2를 한 시나리오에 동시에 녹여 풀어보는 연습이다.
-
----
 
 ## 📝 연습 문제
 

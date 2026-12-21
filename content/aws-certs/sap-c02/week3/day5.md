@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 3 복습: 고급 네트워킹 아키텍처 종합
 
 Week 3는 AWS 고급 네트워킹의 전 스펙트럼을 다뤘다. VPC 간 연결(Peering, TGW, Cloud WAN), 온프레미스 연결(Direct Connect, Site-to-Site VPN, Client VPN), 서비스 단위 사설 접근(PrivateLink, Gateway Endpoint)이라는 세 축이 어떻게 서로 보완하고 대체하는지 이해하는 것이 이번 주의 핵심이었다. 개별 서비스를 다시 암기하는 것이 아니라, "이 시나리오에서 왜 이 서비스가 정답이고 다른 것들은 왜 안 되는가"를 즉각적으로 판단하는 능력을 다지는 것이 오늘의 목표다.
 
 SAP-C03 시험에서 네트워킹 도메인 문제는 키워드 하나가 정답을 통째로 바꾼다. "CIDR 겹침"이 나오면 Peering과 TGW는 즉시 탈락이다. "단방향 서비스 노출"이 나오면 PrivateLink가 강력한 후보가 된다. "1초 이내 페일오버"가 나오면 BFD(Bidirectional Forwarding Detection)를 떠올려야 한다. "회선 자체 암호화"가 나오면 MACsec이 답이다. 오늘은 이 키워드-정답 매핑을 씹어 삼키는 날이다.
-
----
 
 ## 연결 패턴 선택 트리
 
@@ -34,11 +33,21 @@ VPC 간 연결이 필요한가?
     └── 보안 어플라이언스 트래픽 체인 → Gateway Load Balancer Endpoint
 ```
 
-![VPC 간 연결, 온프레미스 연결, 사설 서비스 접근 세 질문으로 나눈 연결 방식 선택 트리](/diagrams/sap-c02-w3-connectivity-decision-tree.svg)
+```demo
+w3d5-1-sap-c02
+```
 
+```check
+q: "CIDR 겹침" 키워드가 보이면 가장 먼저 떠올릴 것은?
+- VPC Peering
+- Transit Gateway
++ PrivateLink
+why: Peering·TGW는 CIDR 겹침이 있으면 연결할 수 없습니다.
+```
+
+<!-- more -->
 네트워크 토폴로지 이론에서 이 서비스들은 각자 다른 추상화 레벨을 다룬다. VPC Peering과 TGW는 **L3 네트워크 레벨** 연결(IP 라우팅). PrivateLink는 **서비스 레벨** 연결(DNS + ENI, L4-L7). DX는 **L1/L2 물리-데이터링크 레벨** 위에 L3 BGP를 올린 구조. MACsec은 **L2(이더넷 프레임) 암호화**. 이 추상화 레벨의 차이가 각 서비스의 특성(CIDR 요구사항, 방향성, 확장성)을 결정한다. 예를 들어 PrivateLink가 CIDR 겹침을 허용하는 이유는 IP 라우팅이 아닌 서비스 단위(ENI)로 연결되기 때문이다. L3를 우회하는 L4 연결이므로 CIDR 충돌이 라우팅 문제를 일으키지 않는다.
-
----
+<!-- /more -->
 
 ## 서비스별 핵심 비교표
 
@@ -56,8 +65,6 @@ VPC 간 연결이 필요한가?
 
 VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없다는 의미다. 실제로는 **AZ 간 데이터 전송 요금($0.01/GB)**이 발생한다. 같은 AZ 내 Peering 통신은 무료지만 AZ를 넘으면 요금이 붙는다. TGW는 처리 비용($0.02/GB) 외에 Attachment 시간당 요금($0.05/시간)도 붙는다. 10개 VPC를 Full Mesh Peering으로 연결하면 45개 Peering이 필요하지만 연결 자체 비용은 없다. TGW로 전환하면 Attachment 10개($0.50/hr)와 처리량 요금이 추가된다. 대신 운영 부담이 45개→1개로 줄어든다. SAP-C03에서 "비용 최소화 + VPC 소수 + 단순 연결"이면 Peering, "운영 부담 최소 + VPC 다수"이면 TGW가 정답 방향이다.
 
----
-
 ## Direct Connect 심화
 
 ### DX 이중화 SLA 비교
@@ -70,6 +77,15 @@ VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없�
 
 AWS DX SLA에서 "99.99%"는 연간 약 52.6분의 다운타임을 허용한다. "99.9%"는 연간 8.76시간이다. "99%"는 연간 87.6시간이다. Maximum Resiliency에서 두 DX Location이 **동시에** 장애 날 확률은 각 Location의 장애 확률의 곱이다. 단일 Location SLA가 99.9%라면 장애 확률이 0.1% = 0.001이고, 두 Location이 동시에 장애일 확률은 0.001 × 0.001 = 0.000001 = 99.9999% 가용성이라는 계산이 성립한다. 이것이 AWS가 Maximum Resiliency를 "2 Location × 2 회선"으로 정의한 수학적 근거다. LAG(Link Aggregation Group)는 같은 Location 내 포트를 묶는 것이므로 Location 전체 장애에는 무력하다. 4회선이어도 같은 Location에 있으면 99.99% 달성 불가다.
 
+```check
+q: Hosted Connection으로 만들 수 없는 VIF는?
+- Private VIF
++ Transit VIF
+- Public VIF
+why: Transit VIF는 Dedicated Connection에서만 만들 수 있습니다.
+```
+
+<!-- more -->
 ### VIF 선택 퀵 레퍼런스
 
 | 시나리오 | 정답 VIF | 이유 |
@@ -84,8 +100,7 @@ AWS DX SLA에서 "99.99%"는 연간 약 52.6분의 다운타임을 허용한다.
 > ⚠️ **Hosted Connection 함정**: Hosted Connection(파트너 제공)은 **Transit VIF를 지원하지 않는다**. Dedicated Connection(AWS 직접 제공)만 Transit VIF 생성이 가능하다. 따라서 파트너 통해 DX를 연결하고 멀티 VPC에 접근해야 한다면 각 VPC마다 Private VIF를 만드는 방법(복잡) 또는 파트너에게 Dedicated Connection을 요청해야 한다. 시험에서 "파트너 DX + 다수 VPC"가 나오면 이 제약을 기억해야 한다. 또한 Hosted Connection의 대역폭은 50Mbps~10Gbps로 Dedicated Connection(1G/10G/100G)과 다른 선택지가 있다.
 
 MACsec(IEEE 802.1AE)은 이더넷 프레임 단위로 암호화한다. DX는 L1 광섬유 위에 L2 이더넷을 올리는데 MACsec은 이 L2 프레임 전체를 AES-256으로 암호화한다. AWS에서 MACsec이 지원되는 것은 Dedicated Connection 10Gbps와 100Gbps뿐이다. 1Gbps Dedicated Connection과 모든 Hosted Connection은 MACsec 미지원이다. 규제 환경에서 "회선 자체 암호화"가 요구될 때 IPsec(L3)이나 TLS(L7)와 구분하는 것이 핵심이다. MACsec은 AWS와 DX Location 사이의 링크를 암호화하며 DX Location과 온프레미스 사이는 추가로 별도 MACsec 장비가 필요하다.
-
----
+<!-- /more -->
 
 ## BGP 경로 제어 심화
 
@@ -104,6 +119,19 @@ AWS → 온프레미스 방향 (인바운드 to 온프레미스):
 
 BGP 속성의 전파 범위를 이해하면 혼동이 줄어든다. **Local Preference**는 iBGP(같은 AS 내부)에서만 교환되고 eBGP 피어에게는 전달되지 않는다. 따라서 온프레미스 라우터가 설정한 Local Preference는 AWS 측에 전달되지 않고 온프레미스 내부의 경로 선택에만 영향을 준다. 반면 **AS Path**와 **MED(Multi-Exit Discriminator)**는 eBGP를 통해 피어에게 전달되므로 AWS 라우터가 이 값을 받아 경로 선택에 활용한다. 이 전파 범위 차이가 방향별 BGP 조작 방법이 달라지는 이유다. RFC 4271(BGP-4)에서 Local Preference는 OPTIONAL NON-TRANSITIVE, AS Path는 WELL-KNOWN MANDATORY로 정의되어 있어 AS Path는 항상 eBGP 경계를 넘어 전파된다.
 
+```demo
+w3d5-4-sap-c02
+```
+
+```check
+q: "AWS → 온프레미스 방향 우선순위 제어"가 나오면?
+- Local Preference
++ AS Path Prepending
+- MED만
+why: AWS 쪽으로 들어오는 경로를 조절하려면 접두사 광고에 AS Path Prepending을 씁니다.
+```
+
+<!-- more -->
 > ⚠️ **시험 함정**: "AWS → 온프레미스 방향 우선순위 제어"가 나오면 반드시 **AS Path Prepending**을 떠올린다. "온프레미스 → AWS 방향 우선순위 제어"가 나오면 **Local Preference**를 떠올린다. 방향을 헷갈리면 반드시 틀린다. 또 하나의 함정: "BFD로 DX 페일오버를 빠르게"는 맞지만, BFD 자체가 경로 선택을 하는 것이 아니라 장애를 감지해 BGP에 통보하는 역할이다. BFD로 감지하고 BGP가 경로를 재계산하는 것이다.
 
 ### BGP Community와 라우팅 제어
@@ -121,8 +149,7 @@ AWS가 광고하는 BGP Community (온프레미스로):
   MED 낮은 값 → AWS가 더 선호
   MED는 동일 AS에서 들어오는 복수 경로 중 선택할 때 사용
 ```
-
----
+<!-- /more -->
 
 ## TGW Route Table 격리 패턴 심화
 
@@ -148,9 +175,13 @@ Shared→Dev: RT-Shared에 Dev CIDR 있음 → 허용
 
 Association = "나는 이 RT의 결정을 따른다(Follow)". Propagation = "나의 CIDR을 이 RT에 알린다(Advertise)". Dev가 RT-Workload에 Association되어 있고 RT-Workload에 Prod CIDR이 Propagate되지 않으면, Dev→Prod 패킷은 Blackhole이다. TGW의 Blackhole 라우트는 명시적으로 트래픽을 버리는 정적 라우트로 추가할 수도 있는데, 이는 "특정 CIDR이 실수로 Propagate되더라도 강제 차단"하는 방어 목적으로 사용된다.
 
-> 🎯 **5-환경 격리 시나리오**: 대형 금융 그룹이 TGW로 개발(Dev), 스테이징(Stage), 프로덕션(Prod), 공유(Shared), 보안(Security) 5개 환경을 운영한다. Dev↔Prod 격리, Stage↔Prod 격리, Dev↔Stage 격리가 필요하지만 모든 환경이 Shared와 Security에 접근해야 한다. 설계: RT-Workload(Dev/Stage/Prod Association, Shared CIDR + Security CIDR만 Propagation), RT-Shared(Shared Association, 모든 CIDR Propagation), RT-Security(Security Association, 모든 CIDR Propagation). Security VPC의 IDS/IPS는 모든 트래픽을 볼 수 있고, 워크로드 환경 간 통신은 라우팅 자체가 없어 차단된다. 이 설계에서 Security VPC는 "Read-Only" 관찰자가 아니라 RT-Security를 통해 모든 CIDR을 알고 있어 필요시 개입(트래픽 인젝션)도 가능하다.
+```demo
+w3d5-5-sap-c02
+```
 
----
+<!-- more -->
+> 🎯 **5-환경 격리 시나리오**: 대형 금융 그룹이 TGW로 개발(Dev), 스테이징(Stage), 프로덕션(Prod), 공유(Shared), 보안(Security) 5개 환경을 운영한다. Dev↔Prod 격리, Stage↔Prod 격리, Dev↔Stage 격리가 필요하지만 모든 환경이 Shared와 Security에 접근해야 한다. 설계: RT-Workload(Dev/Stage/Prod Association, Shared CIDR + Security CIDR만 Propagation), RT-Shared(Shared Association, 모든 CIDR Propagation), RT-Security(Security Association, 모든 CIDR Propagation). Security VPC의 IDS/IPS는 모든 트래픽을 볼 수 있고, 워크로드 환경 간 통신은 라우팅 자체가 없어 차단된다. 이 설계에서 Security VPC는 "Read-Only" 관찰자가 아니라 RT-Security를 통해 모든 CIDR을 알고 있어 필요시 개입(트래픽 인젝션)도 가능하다.
+<!-- /more -->
 
 ## PrivateLink 심화
 
@@ -170,9 +201,17 @@ Association = "나는 이 RT의 결정을 따른다(Follow)". Propagation = "나
 
 2023년 한 국내 핀테크가 해외 결제 처리 SaaS와 연동할 때 금융 규제기관이 "데이터가 공개 인터넷을 통과하지 않아야 한다"는 요건을 제시했다. SaaS 벤더가 AWS PrivateLink Endpoint Service를 제공했고, 핀테크의 VPC에 Interface Endpoint를 생성해 두 회사의 CIDR(10.0.0.0/8이 겹침)에도 불구하고 사설 연결을 완성했다. 구현 시간이 VPN 터널 설계보다 4배 빠르고 운영 인력도 절감됐다는 후기가 있다. 2024년에는 Cross-Region PrivateLink가 GA되어 다른 리전의 Endpoint Service에 Interface Endpoint를 만들 수 있게 됐는데, 이것도 시험 출제 범위에 들어간다.
 
-Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gateway Endpoint는 VPC 라우팅 테이블에 prefix list 형태의 라우트를 추가하는 방식이다. 이 라우트는 VPC 내부 트래픽에만 적용되므로 DX나 VPN을 통해 온프레미스에서 들어오는 트래픽은 이 라우트를 타지 않는다. 온프레미스에서 S3에 인터넷 없이 접근하려면 **S3 Interface Endpoint** 또는 **Public VIF**를 사용해야 한다. 시험에서 "온프레미스 + S3 + 인터넷 없이"가 나오면 Gateway Endpoint가 아닌 Interface Endpoint나 Public VIF를 선택한다.
+```check
+q: PrivateLink가 정답이 되는 상황이 아닌 것은?
+- CIDR이 겹치는 두 VPC
+- 단방향 서비스 노출
++ 두 VPC가 서로 모든 IP로 양방향 통신
+why: 양방향 전체 통신은 Peering이나 TGW의 영역입니다.
+```
 
----
+<!-- more -->
+Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gateway Endpoint는 VPC 라우팅 테이블에 prefix list 형태의 라우트를 추가하는 방식이다. 이 라우트는 VPC 내부 트래픽에만 적용되므로 DX나 VPN을 통해 온프레미스에서 들어오는 트래픽은 이 라우트를 타지 않는다. 온프레미스에서 S3에 인터넷 없이 접근하려면 **S3 Interface Endpoint** 또는 **Public VIF**를 사용해야 한다. 시험에서 "온프레미스 + S3 + 인터넷 없이"가 나오면 Gateway Endpoint가 아닌 Interface Endpoint나 Public VIF를 선택한다.
+<!-- /more -->
 
 ## SAP-C03 시나리오 분해 방법론
 
@@ -196,8 +235,6 @@ Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gate
 
 > 🎯 **시험 전략**: SAP-C03 네트워킹 문제는 보통 2-3가지 정답 후보가 있고 제약 조건 1-2개가 정답을 하나로 좁힌다. "DX + VPN 동시 운영 + AWS→온프레미스 DX 우선"이 나오면 AS Path Prepending이 키워드다. "DX + 1초 이내 페일오버"가 나오면 BFD가 키워드다. "50개 VPC + 중앙 API 접근 + CIDR 겹침 가능성"이 나오면 PrivateLink Endpoint Service가 키워드다. 이 패턴 매핑을 반복 연습하면 시험장에서 읽는 시간이 줄고 판단이 빨라진다.
 
----
-
 ## 정리: Week 3 핵심 키워드 모음
 
 | 키워드 | 즉각 연상 서비스 |
@@ -219,7 +256,9 @@ Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gate
 | 온프레미스 간 AWS 경유 없이 | DX SiteLink |
 | Hosted DX + 멀티 VPC | Transit VIF 불가 → Dedicated 필요 |
 
----
+```demo
+w3d5-8-sap-c02
+```
 
 ## 📝 연습 문제
 

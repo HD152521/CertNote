@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - IAM·STS·Federation: 권한이라는 단어를 여섯 층으로 쪼개기
 
 SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 있었다. Pro에서는 이게 안 통한다. 한 시나리오에 IAM User 정책, IAM Role 정책, Resource-based 정책, Permission Boundary, SCP, Session 정책이 동시에 등장하고 — "**이 사용자가 이 액션을 호출할 수 있는가**"를 묻는 문제가 나온다. 답을 맞히려면 권한 평가의 **6단계 우선순위**를 알아야 한다.
@@ -23,9 +24,20 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 [6. Session Policy]                 ← AssumeRole·GetFederationToken 시 인라인 첨부
 ```
 
-(VPC Endpoint Policy는 이 IAM 평가 체인과는 별개다. S3·DynamoDB 등에 **그 VPC Endpoint를 통해서만** 접근하도록 제한하는 경로 단위 정책이라, 엔드포인트를 거치지 않는 호출에는 관여하지 않는다.)
+```demo
+w1d2-1-sap-c02
+```
 
-![명시적 Deny는 여섯 종류 정책 전체를 통틀어 가장 먼저 확인되고, 그다음에야 SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy 순서로 상한 필터가 적용된다 — Resource/Identity Policy만이 실제로 Allow를 부여한다](/diagrams/sap-c02-w1-iam-eval-layers.svg)
+```check
+q: IAM 정책은 `s3:*` Allow, 버킷 정책도 Allow인데 접근이 막힌다. 원인으로 알맞지 않은 것은?
+- SCP가 리전을 제한함
+- Permission Boundary가 GetObject만 허용함
++ Identity Policy에 Allow가 두 번 적혀 있음
+why: SCP·Boundary·KMS 키 정책 Deny는 Allow를 무력화하지만, Allow가 중복된 것은 문제가 되지 않습니다.
+```
+
+<!-- more -->
+(VPC Endpoint Policy는 이 IAM 평가 체인과는 별개다. S3·DynamoDB 등에 **그 VPC Endpoint를 통해서만** 접근하도록 제한하는 경로 단위 정책이라, 엔드포인트를 거치지 않는 호출에는 관여하지 않는다.)
 
 평가 규칙은 단순하지만 정확하다.
 
@@ -52,6 +64,7 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 ```
 
 이게 핀테크·금융권 멀티 계정 환경에서 자주 사고가 나는 지점이다. 한쪽만 Allow하면 막히고, 양쪽 모두 Allow하면 권한 누설 위험이 커진다. 그래서 **IAM Access Analyzer**가 2019년에 출시되어 "이 리소스에 외부 계정이 접근 가능한가"를 자동 점검한다.
+<!-- /more -->
 
 ## STS의 진짜 역할: 임시 자격증명의 발급기
 
@@ -67,6 +80,19 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 
 임시 자격증명의 핵심은 **세션 토큰(Session Token)**이다. 일반 `AccessKeyId` + `SecretAccessKey`만으로 호출하면 무한히 유효한 자격증명이 되지만, `SessionToken`이 추가되면 STS가 발급한 만료 시한이 강제된다. 또 임시 자격증명은 STS가 내부적으로 발급하는 **JWT 유사 구조**로, AWS Signature V4 서명에 SessionToken을 추가 헤더로 포함해 전송한다. 이게 IMDSv2가 SSRF 공격을 막는 메커니즘과 직결된다(EC2 메타데이터 서비스가 임시 자격증명만 발급, IMDSv2는 PUT 토큰을 강제).
 
+```demo
+w1d2-2-sap-c02
+```
+
+```check
+q: 서드파티 SaaS가 우리 계정에 접근해야 한다. 가장 알맞은 방법은?
+- IAM User를 만들어 액세스 키를 전달
++ Cross-Account Role과 ExternalId
+- 루트 계정 자격 증명 공유
+why: ExternalId가 confused deputy를 막고, 임시 자격 증명이라 회수도 쉽습니다.
+```
+
+<!-- more -->
 2019년 7월 Capital One 사건. 공격자가 SSRF 취약점으로 `http://169.254.169.254/latest/meta-data/iam/security-credentials/`에 접근해 EC2 Instance Role의 **임시 자격증명을 탈취**했다. 그 자격증명에는 S3 버킷에 광범위한 접근 권한이 있었고, 1억 600만 명의 데이터가 유출됐다. AWS는 이 사건의 직접적 결과로 **IMDSv2**(2019년 11월)와 **IAM Access Analyzer**(2019년 12월)를 출시했고, 2023년 11월에는 2024년 중반 이후 새로 출시되는 인스턴스 유형을 IMDSv2 전용 기본값으로 바꾸겠다고 발표했다. [DOJ 공소장](https://www.justice.gov/usao-edva/press-release/file/1188626/download).
 
 ### AssumeRole의 신뢰 정책(Trust Policy)
@@ -105,14 +131,11 @@ Role을 만들 때 두 가지 정책을 동시에 정의한다.
 `ExternalId`는 **"confused deputy" 공격을 막는 장치**다. 만약 A사가 B사(SaaS)에게 자기 계정의 Role을 assume할 수 있게 허락하면, B의 다른 고객인 악의적인 C가 A의 Role ARN을 자기 것처럼 B에 등록해, B가 대신 A의 리소스에 접근하게 만들 수 있다(B가 "혼동된 대리인"이 된다). ExternalId는 B가 고객마다 고유하게 부여하는 식별자다. B는 요청한 고객의 ExternalId를 넣어 AssumeRole하므로, C를 대신한 호출은 A의 신뢰 정책 조건과 맞지 않아 실패한다. ExternalId는 비밀번호가 아니며, AWS는 이를 비밀로 취급하지 않는다.
 
 > ⚠️ **함정**: Pro 시험에서 "**third-party SaaS가 우리 AWS 계정에 접근하게 하려면**"이라는 시나리오가 나오면 답은 거의 항상 **Cross-Account Role + ExternalId**다. IAM User를 만들어 액세스 키를 주는 답은 오답이다(액세스 키는 정적이고 회수 어려움). Datadog, Snowflake, Splunk 같은 SaaS가 모두 이 패턴을 쓴다.
-
-![서드파티 SaaS가 ExternalId와 함께 AssumeRole을 호출하고 STS가 신뢰 정책을 확인한 뒤 임시 자격증명을 돌려주는 순서](/diagrams/sap-c02-w1-sts-externalid-flow.svg)
+<!-- /more -->
 
 ## Federation의 두 갈래: SAML과 OIDC
 
 엔터프라이즈는 자체 ID 시스템(Active Directory, Okta, Azure AD)을 가지고 있다. 이걸 AWS에 매번 다시 만들지 않고 **연합(Federation)**한다.
-
-![SAML은 서명된 SAMLResponse로, OIDC는 id_token(JWT)으로 STS에서 임시 자격증명을 받는 두 흐름](/diagrams/sap-c02-w1-federation-saml-oidc.svg)
 
 ### SAML 2.0 기반 Federation
 
@@ -130,6 +153,11 @@ SAML(Security Assertion Markup Language) 2.0은 2005년 OASIS 표준으로 채�
 
 SAML 2.0은 **XML Digital Signature**(W3C XMLDSIG)와 **XML Encryption**(W3C XMLENC)을 기반으로 한다. IdP가 SAMLResponse를 X.509 인증서의 private key로 서명하고, SP(AWS)가 public key로 검증한다. 단 SAML은 XML 파싱의 복잡성 때문에 **XML Signature Wrapping 공격**이라는 고유의 보안 문제가 있다. 2012년 USENIX 학회에서 11개의 SaaS·SAML 구현에서 이 취약점이 발견됐고, AWS도 그중 하나였다. AWS는 이후 strict XML schema validation으로 패치.
 
+```demo
+w1d2-3-sap-c02
+```
+
+<!-- more -->
 ### OIDC(OpenID Connect) 기반 Federation
 
 OIDC는 OAuth 2.0 위에 인증 레이어를 얹은 표준이다. JSON 기반이라 SAML보다 가볍고, 모바일·SPA에 적합하다.
@@ -163,6 +191,7 @@ AWS Identity Center는 SAML 기반의 multi-account SSO 솔루션이다. Organiz
 **Permission Set**은 Identity Center 고유 개념으로, "여러 계정에 동일한 IAM Role을 일괄 배포"하는 템플릿이다. 예를 들어 "Developer Permission Set"을 정의하면 Identity Center가 모든 dev 계정에 동일한 Role을 자동 생성·유지한다.
 
 Identity Center는 내부적으로 **두 가지 ID 소스**를 지원한다. ① **Identity Center 자체 디렉터리** (소규모) ② **외부 IdP** (AD/Okta/Azure AD via SAML 또는 SCIM). SCIM(System for Cross-domain Identity Management, RFC 7644)은 Azure AD 같은 외부 IdP에서 사용자가 추가·삭제되면 자동으로 AWS에 동기화하는 표준 프로토콜이다. 이게 없으면 직원이 퇴사해도 AWS에서 권한이 살아 있는 ghost user 문제가 생긴다.
+<!-- /more -->
 
 ## Permission Boundary: 위임의 안전판
 
@@ -187,6 +216,18 @@ Identity Center는 내부적으로 **두 가지 ID 소스**를 지원한다. ①
 이렇게 하면 개발자가 IAM Role을 만들 때 반드시 `DevBoundary`를 첨부하도록 강제되고, 그 boundary 이상의 권한은 자동으로 차단된다.
 
 > 🎯 **시나리오**: 한 게임사가 100명의 개발자에게 자유로운 Lambda 개발 환경을 주려고 한다. 개발자가 직접 Role을 만들고 권한을 부여하지만, **IAM Admin·Organizations·Billing 권한은 절대 안 됨**. — 답은 Permission Boundary로 IAM·Organizations·Billing API를 deny한 boundary를 강제 첨부. SCP만으로는 부족한데, 개발자가 자기 Role에 admin 권한을 줄 가능성이 있기 때문. SCP + Permission Boundary 2중 가드레일이 정공.
+
+```demo
+w1d2-4-sap-c02
+```
+
+```check
+q: 개발자가 직접 Role을 만들되 IAM·Billing 권한은 못 주게 하려면?
+- SCP만 적용
++ Permission Boundary를 강제 첨부(+SCP)
+- 개발자에게 IAM Admin 부여
+why: 개발자가 자기 Role에 admin을 줄 수 있으므로 Boundary 강제가 필요합니다.
+```
 
 ## 6층 권한 평가의 실전: 디버깅 매트릭스
 
@@ -229,13 +270,9 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 
 다음 글에서는 IAM이 결정한 권한 위에서 트래픽이 흐르는 통로 — VPC·서브넷·라우팅·보안 그룹을 Pro 깊이로 본다.
 
----
-
 ## Amazon Verified Permissions — 커스텀 애플리케이션의 인가를 코드 밖으로 빼기 (SAP-C03 신규)
 
 **정의**: Amazon Verified Permissions는 직접 만든 애플리케이션을 위한 확장 가능한 세밀 권한 관리·인가 서비스다. 인가를 외부화하고 정책 관리를 중앙화한다. 권한은 오픈 소스 정책 언어 **Cedar**로 표현하며, 애플리케이션은 인가 API를 호출해 "이 주체가 이 리소스에 이 행동을 해도 되는가"에 대한 허용·거부 결정을 받는다. 공식 비교표에서 새로 들어온 서비스이고, Task 2.1의 "애플리케이션 인증·인가 솔루션 설계(예: Cognito 사용자 풀, OAuth 2.0)"와 함께 읽어야 한다.
-
-![사용자가 Cognito에서 인증한 뒤 애플리케이션이 인가 API를 호출하면 테넌트 정책 저장소의 Cedar 정책이 평가되어 허용 또는 거부가 돌아오는 순서](/diagrams/sap-c02-w1-verified-permissions-flow.svg)
 
 **핵심 개념**
 - **정책 저장소(policy store)**: 정책과 템플릿을 담는 컨테이너. 저장소마다 스키마가 있어 정책을 검증한다. 멀티 테넌트 애플리케이션에서는 테넌트별로 저장소를 따로 두어 정책을 격리할 수 있다
@@ -244,6 +281,11 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 - **인증은 별도**: Verified Permissions는 주체가 이미 OpenID Connect, Amazon Cognito 같은 방법으로 식별·인증되었다고 가정한다. 정책 저장소를 만들 때 Cognito 사용자 풀에서 주체와 그룹을, API Gateway의 API에서 액션과 리소스를 구성할 수 있다
 - 과금은 월간 인가 요청 수 기준의 단계별 요금이다
 
+```demo
+w1d2-8-sap-c02
+```
+
+<!-- more -->
 **시험 시나리오**: SaaS 애플리케이션이 테넌트마다 다른 규칙("문서 소유자와 같은 부서의 관리자만 수정")을 갖는데, 인가 로직이 서비스 코드 곳곳의 if 문에 흩어져 있다. 인가를 정책으로 외부화하고 테넌트별로 격리하려면 Verified Permissions를 쓴다.
 
 **선택 기준**
@@ -255,6 +297,7 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 - Verified Permissions는 사용자를 인증하지 않는다
 - 거부 정책이 허용 정책보다 우선하며, 해당 정책이 없으면 기본 거부다
 - 비슷한 이름의 Verified Access는 네트워크 계층의 애플리케이션 접근 제어(VPN 대체)이고, Verified Permissions는 애플리케이션 내부 인가다
+<!-- /more -->
 
 ## 📝 연습 문제
 

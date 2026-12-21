@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - 복원력·DR 종합 복습: RTO/RPO를 지키는 4가지 전략과 검증 도구
 
 DR(Disaster Recovery)을 "백업을 해두는 것"으로 이해하면 SAA 수준이다. Pro에서는 **RTO(Recovery Time Objective, 복구 시간 목표)**와 **RPO(Recovery Point Objective, 데이터 손실 허용 시간)**를 비즈니스가 정의하고, 그 숫자에 맞는 DR 전략을 비용 효율적으로 설계해야 한다. AWS는 이를 위해 **4가지 전략(Backup/Restore, Pilot Light, Warm Standby, Multi-Site)**과 **자동 검증 도구(Resilience Hub, FIS, DRS, Route 53 ARC)**를 제공한다. 오늘은 14주차에 본 DR 전체를 한 시나리오로 정리한다.
@@ -11,12 +12,23 @@ DR(Disaster Recovery)을 "백업을 해두는 것"으로 이해하면 SAA 수준
 | Warm Standby | 수 분 ~ 30분 | 초 ~ 분 | ★★★ | 미션 크리티컬 |
 | Multi-Site Active-Active | 0 ~ 수 초 | 0 ~ 수 초 | ★★★★ (가장 비싼) | 금융·결제·게임 매치메이킹 |
 
-![DR 4전략은 DR 리전에 평소 얼마나 켜 두느냐의 스펙트럼: 백업만, DB만, 축소 전체 스택, 양쪽 모두 가동](/diagrams/sap-c02-w14-dr-what-runs-in-dr-region.svg)
-
 4가지 전략은 본질적으로 "DR 환경에 평소 얼마나 자원을 켜두느냐"의 스펙트럼이다. Backup/Restore는 0% 켜둠, Multi-Site는 100% 켜둠. Pilot Light는 DB만 켜두고 앱은 꺼둠(failover 시 시작), Warm Standby는 축소된 capacity로 항상 켜둠(failover 시 확장). 비용은 capacity에 비례, RTO는 capacity에 반비례.
 
 Gartner의 **RTO/RPO 매트릭스**는 비즈니스 영향 분석(BIA, Business Impact Analysis)의 산출물이다. RTO 1분 vs 1시간의 차이는 수십 배 비용이 들 수 있으므로, 비즈니스 부서가 "다운타임 1분당 손실액"을 명시해야 합리적 설계가 가능. AWS는 이를 **WA Tool의 Reliability Pillar 질문**에 포함시켜 워크로드 등록 시 명시하게 한다. 이 RTO/RPO 용어 자체는 ISO 22301(사업 연속성)·NIST SP 800-34(비상계획 가이드)에서 공식 정의된 표준이다.
 
+```demo
+w14d5-1-sap-c02
+```
+
+```check
+q: "RTO를 더 짧게 하면 항상 좋다"는?
+- 맞다
++ 틀리다. 비즈니스가 정한 RTO/RPO를 최저 비용으로 충족하는 전략이 정답
+- 항상 Active-Active
+why: Pro는 목표를 충족하는 최저 비용을 고릅니다.
+```
+
+<!-- more -->
 ### Backup & Restore: 최저 비용
 
 - 정기 스냅샷 + S3 저장 + DR 시 인프라 재생성
@@ -46,6 +58,7 @@ Gartner의 **RTO/RPO 매트릭스**는 비즈니스 영향 분석(BIA, Business 
 > 🎯 **시나리오**: "한 글로벌 결제 회사가 SLA 99.99%(연간 다운타임 52분)를 약속한다. DR 전략은?" — 답: **Multi-Site Active-Active + Aurora Global + DDB Global + Route 53 ARC Routing Control**. 4 9 SLA는 사실상 Multi-Site 외에는 불가능. 비용 2배지만 1분 다운타임 = 수천만 원 손실이라 정당화됨.
 
 > ⚠️ **함정**: "RTO를 더 짧게 하면 항상 좋다"는 함정이다. Pro 사고는 **비즈니스 RTO/RPO를 충족하는 가장 저렴한 전략**을 고르는 것이다. SLA가 24시간인데 Multi-Site를 택하면 충족할 필요 없는 RTO를 위해 비용 2배를 낭비하는 over-engineering이다. 시험에서 "비용 효율 + RTO 충족"이 함께 나오면 RTO를 만족하는 최저 비용 전략을 골라야 한다.
+<!-- /more -->
 
 ## 백업·복원 인프라
 
@@ -66,11 +79,17 @@ Compliance 모드는 한 번 활성화하면 **AWS 본사 root 사용자도 변�
 
 2021년 Colonial Pipeline 랜섬웨어 사건에서 회사는 약 440만 달러 몸값을 지불했다. 만약 모든 백업이 변경 불가능한 immutable storage(Compliance Lock)에 별도 계정으로 격리돼 있었다면 몸값 없이 복구가 가능했을 것이다. 이 사건 이후 immutable backup은 "있으면 좋은 것"에서 "랜섬웨어 시대의 필수"로 격상됐다. 헬스케어 회사가 HIPAA 준수로 환자 백업을 7년 보관할 때도 Backup Vault Compliance Lock + Cross-Region Copy로 의도적·우발적 삭제를 모두 차단하고 감사관에게 정책 출력본으로 컴플라이언스를 증명한다.
 
+```demo
+w14d5-2-sap-c02
+```
+
+<!-- more -->
 ### Backup Audit Manager
 
 - 백업이 정책대로 실행되는지 자동 평가
 - "Daily backup + 35-day retention + cross-region copy" 같은 룰 정의
 - 위반 시 Security Hub 통합으로 알림
+<!-- /more -->
 
 ## 검증·자동화 도구
 
@@ -88,6 +107,11 @@ Compliance 모드는 한 번 활성화하면 **AWS 본사 root 사용자도 변�
 
 **Chaos Engineering**은 Netflix가 2010년 도입한 패러다임. "production은 항상 부분적으로 망가져 있다"는 가정 하에 정기적으로 의도적 장애를 주입해 시스템이 graceful degradation을 하는지 검증. AWS는 2021년 FIS로 관리형 서비스화. Stop Condition이 핵심 차별화 — 의도적 장애가 실제 사고로 번지지 않도록 자동 안전 정지(fail-safe)를 제공한다. 2012년 크리스마스이브 Netflix 대장애(us-east-1 ELB 장애) 이후 Netflix는 전체 리전을 죽이는 "Chaos Kong"까지 만들어 정기 검증했다 — 페일오버는 평소에 연습한 만큼만 실제 위기에서 작동한다.
 
+```demo
+w14d5-3-sap-c02
+```
+
+<!-- more -->
 ### Application Migration Service (MGN) vs Elastic Disaster Recovery (DRS)
 
 | 서비스 | 용도 | 동작 |
@@ -104,6 +128,7 @@ Compliance 모드는 한 번 활성화하면 **AWS 본사 root 사용자도 변�
 - **Readiness Check**: DR 리전이 항상 production 수준의 readiness를 유지하는지 자동 검증
 
 2021년 12월 7일 AWS us-east-1 대장애(약 7시간) 때 일부 기업은 자동 health check가 정상/비정상을 오락가락 판정해 트래픽이 불안정하게 튀는 문제를 겪었다. ARC Routing Control의 데이터 평면은 5개 리전에 분산돼 us-east-1이 죽어도 작동하므로, 운영자가 명시적으로 "지금 us-west-2로 전환"을 결정할 수 있다. 이 장애는 "제어 평면(control plane)이 죽어도 데이터 평면(data plane)은 살게" 설계하라는 교훈을 남겼다.
+<!-- /more -->
 
 ## 데이터 계층 DR
 
@@ -123,6 +148,11 @@ Multi-AZ Cluster는 2022년 출시. 기존 Multi-AZ Instance가 "1 primary + 1 s
 - "Managed Planned Failover" 또는 "Unplanned Failover"
 - 데이터는 3 AZ에 6 사본, 4/6 쓰기·3/6 읽기 쿼럼으로 1개 AZ 손실에도 가용
 
+```demo
+w14d5-4-sap-c02
+```
+
+<!-- more -->
 ### DynamoDB Global Tables: Active-Active
 
 - 모든 리전에 쓰기 가능
@@ -138,6 +168,7 @@ Multi-AZ Cluster는 2022년 출시. 기존 Multi-AZ Instance가 "1 primary + 1 s
 - Cross-Region Replication과 결합해 read·write를 모두 글로벌 분산
 
 데이터 계층 DR의 모든 선택은 결국 **PACELC 정리**(CAP 확장)의 지연-일관성 트레이드오프로 환원된다. AZ 간은 수 km(1~2ms)라 동기 복제(RPO 0)가 가능하지만, 리전 간은 수천 km(40ms+)라 거의 항상 비동기(RPO>0)다. "리전 간 RPO 0"을 요구하면 큰 지연 대가 또는 불가능을 의심해야 한다.
+<!-- /more -->
 
 ## DR 시나리오 키워드 매핑 표
 
@@ -162,8 +193,6 @@ Multi-AZ Cluster는 2022년 출시. 기존 Multi-AZ Instance가 "1 primary + 1 s
 DR은 **비즈니스 RTO/RPO 정의 → 4전략 중 선택 → 검증 자동화**의 워크플로다. 비용·RTO·RPO는 상호 trade-off이므로 무작정 Multi-Site를 선택하면 안 되고, 비즈니스 임팩트 분석으로 적정 수준을 정해야 한다. AWS Backup, Resilience Hub, FIS, DRS, Route 53 ARC를 조합해 "정의 → 구현 → 검증"의 전체 수명주기를 자동화하는 것이 Pro 수준의 설계.
 
 다음 주(Week 15)는 **종합 시나리오**다. 대기업·스타트업·금융·미디어·정부/헬스케어 각 산업별 종합 케이스를 풀어본다.
-
----
 
 ## 📝 연습 문제
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Well-Architected 종합 복습: 6 기둥을 한 시나리오로 풀어내기
 
 Well-Architected Framework를 "6개의 기둥"으로 외우는 건 SAA 수준이다. Pro에서는 한 시나리오에 **여러 기둥이 동시에 충돌**하고, 그 중 어느 기둥을 우선시할지 trade-off를 판단해야 한다. "비용을 줄이면서 신뢰성도 유지"는 모든 시험 문제의 본질이고, AWS는 정답을 "두 기둥 모두 만족하는 단일 솔루션"으로 설계한다. 오늘은 13주차에서 본 Operational Excellence, Security, Reliability, Performance, Cost, Sustainability를 시나리오 매핑으로 정리한다.
@@ -10,6 +11,19 @@ WA Framework는 AWS Solutions Architect들이 수천 개 고객 워크로드를 
 
 WA는 ITIL·COBIT 같은 전통적 IT governance 프레임워크의 클라우드 버전이다. 단 ITIL이 프로세스 중심인 반면 WA는 **아키텍처 의사결정 중심**. 또한 Google Cloud Architecture Framework, Azure Well-Architected Framework도 비슷한 6 기둥 구조를 가지지만, AWS가 가장 먼저 시작해 가장 성숙하다.
 
+```demo
+w13d5-1-sap-c02
+```
+
+```check
+q: Reliability와 Performance Efficiency의 구분은?
+- 같은 기둥
++ 장애 복구·가용성은 Reliability, 자원 선택과 지연은 Performance
+- 비용은 Performance
+why: 혼동하기 쉬운 쌍이므로 질문의 초점을 봅니다.
+```
+
+<!-- more -->
 6 기둥은 임의 분류가 아니라 소프트웨어 품질 표준 **ISO/IEC 25010**의 비기능 요구사항(NFR)과 거의 일대일로 대응한다. ISO 25010은 Reliability·Performance Efficiency·Security·Maintainability 등 8개 품질 특성을 정의하는데, WA 기둥명이 이 용어를 그대로 차용했다. 즉 WA는 "클라우드 아키텍처의 NFR을 AWS 서비스 카탈로그에 매핑한 가이드"다. 시험에서 한 시나리오가 여러 기둥에 걸치는 이유도 NFR이 본래 서로 얽혀 있기 때문이다 — 강한 일관성(Reliability)을 위해 동기 복제하면 지연(Performance)이 나빠지는 식의 trade-off가 본질이다.
 
 > ⚠️ **함정**: 혼동하기 쉬운 두 쌍을 못 박아야 한다. **Reliability vs Performance** — Reliability는 "장애를 견디고 복구하는가"(Multi-AZ·DR), Performance는 "주어진 자원으로 얼마나 빠른가"(캐싱·right-sizing)다. **Cost vs Sustainability** — Cost는 "달러 최소화", Sustainability는 "탄소·전력 최소화"로, 대개 같은 방향이지만 항상 일치하지는 않는다(HPC용 고성능 스토리지는 비용↑). 시험은 이 경계를 키워드로 끊임없이 변주한다.
@@ -55,6 +69,7 @@ Cost의 진짜 지표는 총액이 아니라 **단위 경제학(unit economics)*
 핵심 키워드: **유휴 0**(Auto Scaling, Serverless), **Graviton**(ARM, 동급 성능 대비 60% 적은 전력), **재생에너지 리전**(Frankfurt, Ireland, Oregon), **CCFT**(Customer Carbon Footprint Tool).
 
 AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR이 아니다. EU의 CSRD(Corporate Sustainability Reporting Directive)는 2024년부터 대기업의 Scope 3(공급망 포함 간접 배출) 보고를 의무화했고, 이 중 클라우드 사용분은 AWS가 제공한 데이터를 그대로 신고한다. CCFT의 정확도가 곧 고객 ESG 보고의 정확도가 된다.
+<!-- /more -->
 
 ## 시나리오 키워드 → 기둥 매핑 표
 
@@ -77,6 +92,10 @@ AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR�
 
 > 🎯 **시나리오**: "한 헬스케어 SaaS가 환자 데이터를 다룬다. HIPAA 준수 + RTO 1시간 + 비용 최소화를 동시 만족해야 한다. 어느 기둥을 우선시하는가?" — 답: **Security 우선(HIPAA는 비협상)**, 그 위에 Reliability(Warm Standby로 RTO 1h), Cost는 마지막. HIPAA 위반은 환자당 최대 50,000달러 벌금이므로 비용 절감보다 우선.
 
+```demo
+w13d5-2-sap-c02
+```
+
 ## WA Tool 워크플로
 
 ```
@@ -93,9 +112,11 @@ AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR�
 [Step 6] Milestone 기록 (1차·2차·3차 리뷰)
 ```
 
-![Well-Architected Tool 흐름: 워크로드 정의, Lens 선택, 질문 답변, HRI/MRI 도출, 개선 계획, Milestone 저장 순서](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
-
 (가상 사례) 한 핀테크가 분기마다 WA Review를 실시한다. 1차 리뷰에서 HRI 23개 도출 → 3개월 후 2차 리뷰에서 8개로 감소 → 6개월 후 3개. Milestone은 AWS Support와 공유해 개선 추이를 추적. AWS는 일정 수준 이상 WA 성숙도 도달 시 **WA Partner Program**으로 추가 크레딧을 제공.
+
+```demo
+w13d5-3-sap-c02
+```
 
 ## Industry-Specific Lens
 
@@ -123,8 +144,6 @@ AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR�
 6 기둥은 외우는 것이 아니라 **시나리오 키워드 → 기둥 → 도구**의 직답 매핑이다. 시험에서는 한 시나리오에 여러 기둥이 충돌하므로 비즈니스 컨텍스트(헬스케어=Security, 게임=Performance)를 먼저 파악하고 trade-off를 판단해야 한다. WA Tool과 Lens를 활용해 정기 리뷰를 돌리면 production 사고를 예방한다.
 
 다음 주(Week 14)는 **복원력·DR 심화**다. 4가지 DR 전략(Backup/Restore, Pilot Light, Warm Standby, Multi-Site), Aurora Global, DynamoDB Global Table, FIS 카오스 엔지니어링까지.
-
----
 
 ## 📝 연습 문제
 

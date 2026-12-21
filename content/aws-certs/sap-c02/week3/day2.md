@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - Direct Connect 아키텍처와 이중화: 전용선의 물리학
 
 온프레미스 데이터센터와 AWS를 연결하는 방법은 크게 두 가지다. 인터넷 위에 암호화 터널을 올리는 VPN, 그리고 물리적으로 전용 회선을 구축하는 Direct Connect. 개념은 단순하지만 AWS에서 Direct Connect를 제대로 설계하려면 BGP 라우팅 제어, VIF 종류 선택, 이중화 토폴로지, 페일오버 메커니즘까지 깊은 이해가 필요하다. SAP-C03에서 Direct Connect 문제는 단순 기능 암기가 아니라 "이 시나리오에서 어떤 VIF, 어떤 이중화, 어떤 BGP 조작이 정답인가"를 묻는다. 오늘은 DX의 물리 계층부터 BGP 우선순위 조작까지 전 스택을 다룬다.
@@ -15,8 +16,6 @@ DX 연결의 프로비저닝 과정은 다음과 같다. AWS 콘솔에서 연결
 ## VIF(Virtual Interface) 3종: 선택의 기준
 
 DX 물리 연결 위에는 논리적 VIF(Virtual Interface)를 올린다. VIF는 VLAN과 BGP 피어링으로 구성되며, 목적에 따라 세 종류가 있다.
-
-![Private VIF는 VGW와 단일 VPC, Public VIF는 AWS 공개 서비스, Transit VIF는 DX Gateway와 TGW를 거쳐 여러 VPC에 닿는다](/diagrams/sap-c02-w3-dx-vif-types.svg)
 
 ### Private VIF: 단일 VPC의 사설 IP 접근
 
@@ -41,6 +40,19 @@ Private VIF의 결정적 한계는 **단일 VGW만 연결**할 수 있다는 것
 
 Public VIF는 인터넷을 경유하지 않고 S3, DynamoDB, SQS, ECR 같은 AWS 공개 엔드포인트에 접근할 때 사용한다. Public VIF를 통해 AWS는 자신이 소유한 전체 IPv4/IPv6 공개 주소 범위를 BGP로 광고한다.
 
+```demo
+w3d2-2-sap-c02
+```
+
+```check
+q: 온프레미스에서 여러 리전의 많은 VPC에 연결해야 한다. 알맞은 VIF는?
+- Private VIF
+- Public VIF
++ Transit VIF + DX Gateway
+why: Transit VIF가 DXGW를 거쳐 TGW에 연결되어 멀티 VPC·멀티 리전을 지원합니다.
+```
+
+<!-- more -->
 Public VIF를 활성화하면 BGP 세션을 통해 수만 개의 AWS 공개 IP 프리픽스가 온프레미스 라우터에 광고된다. 온프레미스 라우터가 이 경로들을 수용하려면 **BGP 라우팅 테이블 용량**이 충분해야 한다. 일부 엔터프라이즈 라우터는 기본 BGP 테이블 크기 제한이 있어 Public VIF 활성화 시 라우터 CPU 과부하가 발생한 사례가 있다. 실무에서는 BGP 필터(prefix-list, route-map)로 필요한 서비스의 IP 범위만 수용하도록 제한한다.
 
 ### Transit VIF: TGW를 통한 멀티 VPC·멀티 리전 접근
@@ -69,14 +81,17 @@ DX Location ──────────────────────�
 | Private VIF | 단일 VGW(VPC) | 불가 | 불가 | 소규모 단일 VPC 연결 |
 | Public VIF | AWS 공개 서비스 | N/A | 글로벌 | S3, DynamoDB 프라이빗 접근 |
 | Transit VIF | DX Gateway → TGW | 가능 | 가능(DXGW 경유) | 엔터프라이즈 멀티 VPC/리전 |
+<!-- /more -->
 
 ## Direct Connect Gateway: 글로벌 라우팅 허브
 
 DX Gateway(DXGW)는 AWS 글로벌 서비스로, 특정 리전에 귀속되지 않는다. 단일 DX 연결에서 DXGW를 통해 여러 리전의 TGW에 연결하면 온프레미스에서 모든 리전의 VPC에 단일 물리 회선으로 접근할 수 있다.
 
-![온프레미스의 DX 회선 하나가 DX Gateway를 거쳐 리전별 TGW와 VPC로 갈라지는 구성](/diagrams/sap-c02-w3-dx-gateway-multi-region.svg)
-
 DXGW는 AWS 내부적으로 **분산 라우팅 플레인**으로 구현된다. 물리적으로 특정 리전에 있는 것이 아니라 AWS 글로벌 백본 전체에 분산된 라우팅 상태를 유지한다. 온프레미스에서 광고된 CIDR이 DXGW에 도달하면, DXGW는 연결된 TGW들에게 이 경로를 BGP로 전달한다. 각 TGW는 이 경로를 TGW 라우트 테이블에 전파한다. VPC 라우트 테이블에는 자동으로 들어가지 않으므로 온프레미스 CIDR을 TGW로 보내는 라우트를 직접 추가해야 한다. 이 과정이 비동기적으로 일어나므로, DXGW와 TGW를 연결한 직후 라우트가 TGW 라우트 테이블에 완전히 전파되기까지 수 분이 걸릴 수 있다.
+
+```demo
+w3d2-3-sap-c02
+```
 
 ## LAG(Link Aggregation Group): 대역폭과 이중화의 결합
 
@@ -93,6 +108,14 @@ Bond 인터페이스 ─┐
 LACP(IEEE 802.1AX, 구 802.3ad)는 협상 기반의 링크 집합 프로토콜이다. 양쪽 장비가 LACP PDU(Protocol Data Unit)를 교환해 집합에 참여할 포트를 협상한다. AWS DX의 LAG는 같은 DX Location의 같은 AWS 디바이스에 있는 포트만 묶을 수 있다. 최대 4개 포트, 동일 대역폭 조건이 있다. 즉 10Gbps 포트 4개로 최대 40Gbps 논리 인터페이스를 만들 수 있다. 단, LACP는 물리적 장애(포트 손상, 케이블 단선)에는 빠르게 반응하지만, 경로 장애(DX Location 전체 다운)에는 BGP와 BFD가 필요하다.
 
 LAG의 제약을 이해하는 것이 중요하다. LAG는 **같은 DX Location** 내에서만 작동한다. 서로 다른 DX Location의 회선은 LAG로 묶을 수 없다. 따라서 LAG는 대역폭 증설과 단일 포트 장애 방어에는 효과적이지만, DX Location 전체 장애(시설 화재, 네트워크 장비 전체 다운) 시나리오에는 무력하다.
+
+```check
+q: LAG는 무엇을 위한 것인가?
+- 서로 다른 DX Location 간 이중화
++ 같은 Location의 여러 포트를 하나의 논리 연결로 묶어 대역폭과 포트 이중화를 얻는다
+- 암호화
+why: LACP로 포트를 묶습니다. Location 단위 장애는 서로 다른 Location 이중화가 필요합니다.
+```
 
 ## DX 이중화 아키텍처: SLA와 비용의 트레이드오프
 
@@ -119,6 +142,19 @@ AWS는 DX의 복원력 수준을 세 단계로 정의한다. 이 설계가 SAP-C
 온프레미스 ─── DX Location B ───┘
 ```
 
+```demo
+w3d2-5-sap-c02
+```
+
+```check
+q: Maximum Resiliency의 핵심 두 가지 독립성은?
+- 같은 Location의 두 포트
++ 서로 다른 DX Location + 각 Location의 서로 다른 장비·경로
+- 하나의 Location과 VPN
+why: DX Resiliency Toolkit이 이 구성을 지원합니다.
+```
+
+<!-- more -->
 두 개의 다른 DX Location에 각 1개 회선. 총 2개 회선. 단일 Location 장애에 대응하지만, 각 Location 내의 단일 포트/케이블 장애 시 서비스가 중단될 수 있다.
 
 ### Development: SLA 없음(공식 Development and Test 등급) + VPN 백업
@@ -131,14 +167,11 @@ AWS는 DX의 복원력 수준을 세 단계로 정의한다. 이 설계가 SAP-C
 DX 회선 1개와 Site-to-Site VPN 백업의 조합. DX가 다운되면 VPN으로 자동 페일오버. 대역폭은 VPN의 제약을 받지만 비용은 가장 낮다. 비프로덕션 환경이나 중요도가 낮은 워크로드에 적합하다. 참고로 AWS가 공식 발표하는 Resiliency Toolkit의 "Development and Test" 등급(단일 Location 내 별도 장비 2회선)은 장비 장애만 방어하며 **별도 SLA 수치를 publish하지 않는다** — 93~100%대의 구체적인 % 숫자를 외우지 말고 "Maximum(99.99%) > High(99.9%) > Development(SLA 없음)" 순서만 기억하면 된다.
 
 > 🎯 **시나리오**: 글로벌 자동차 제조업체가 한국에서 공장 자동화 데이터(로봇 제어 피드백, 품질 검사 이미지)를 AWS에서 실시간 분석한다. 공장이 멈추면 시간당 수억 원 손실이 발생하므로 DX 연결 장애는 용납할 수 없다. 한국 DX Location은 서울 상암과 가산 두 곳이 있다. Maximum Resiliency 구성으로 각 Location에 2개씩 총 4개 회선을 구성한다. 온프레미스 라우터도 이중화해 SPOF를 제거한다. 비용은 4개 회선이므로 High Resiliency의 2배지만, 공장 중단 비용 대비 정당화된다.
-
-![High Resiliency(두 Location에 회선 1개씩)와 Maximum Resiliency(두 Location에 서로 다른 장비로 회선 2개씩)의 구성](/diagrams/sap-c02-w3-dx-resiliency-models.svg)
+<!-- /more -->
 
 ## BGP 우선순위 제어: DX vs VPN 페일오버
 
 DX와 VPN을 동시에 운영할 때 평상시 DX를 우선으로 사용하고 DX 장애 시 VPN으로 자동 전환하려면 BGP 광고와 속성을 맞게 구성해야 한다.
-
-![온프레미스와 AWS 사이의 DX와 VPN 두 경로에서 온프레미스는 Local Preference로, AWS는 같은 접두사의 경로 종류 우선순위로 DX를 고르는 구조](/diagrams/sap-c02-w3-bgp-dx-vpn-failover.svg)
 
 ### AWS → 온프레미스 방향 (인바운드 트래픽 제어)
 
@@ -156,6 +189,19 @@ AS Path Prepending과 MED는 DX와 VPN 사이의 선택이 아니라, 같은 종
 
 > 💡 **관련 이론**: 일반적인 BGP 경로 선택 알고리즘(RFC 4271)은 Local Preference(높을수록 선호) → AS Path 길이(짧을수록 선호) → Origin(IGP > EGP > Incomplete) → MED(낮을수록 선호) → eBGP vs iBGP → IGP 메트릭 순으로 비교한다. 다만 AWS가 DX와 VPN 중 하나를 고를 때는 위의 접두사·경로 종류 우선순위가 먼저 적용된다.
 
+```demo
+w3d2-6-sap-c02
+```
+
+```check
+q: DX 장애 감지를 BGP 기본값(최대 180초)보다 빠르게 하려면?
+- keepalive를 늘린다
++ BFD를 켠다
+- MACsec을 켠다
+why: BFD는 100ms 간격 hello로 1초 미만에 링크 다운을 감지합니다.
+```
+
+<!-- more -->
 ### 온프레미스 → AWS 방향 (아웃바운드 트래픽 제어)
 
 온프레미스가 AWS로 트래픽을 보낼 때, 온프레미스 라우터에서 DX 경로에 높은 Local Preference를 설정하면 VPN보다 DX를 우선 사용한다. DX가 다운되면 Local Preference가 높은 경로가 사라지고 VPN 경로가 활성화된다.
@@ -172,6 +218,7 @@ router bgp 65000
  neighbor [DX_BGP_IP] route-map PREFER-DX in
  neighbor [VPN_BGP_IP] route-map PREFER-VPN in
 ```
+<!-- /more -->
 
 ## BFD: 빠른 장애 감지
 
@@ -190,6 +237,14 @@ MACsec(IEEE 802.1AE)은 이더넷 프레임 레벨(L2)에서 암호화를 적용
 MACsec(IEEE 802.1AE)은 GCM-AES-128 또는 GCM-AES-256으로 이더넷 페이로드를 암호화한다. IPsec(L3)이 IP 패킷을 암호화하는 것과 달리, MACsec은 이더넷 프레임 전체를 암호화해 MAC 주소 기반의 트래픽 분석도 불가능하게 만든다. 지연 시간 오버헤드는 하드웨어 가속 덕분에 마이크로초 수준이다.
 
 MACsec은 DX 회선 자체의 암호화에 집중한다. 반면 IPsec VPN over DX는 DX 위에 터널을 올려 L3 암호화를 추가한다. 규제가 "전송 중 암호화(Encryption in Transit)"를 요구한다면 MACsec으로 충족 가능하다.
+
+```check
+q: MACsec을 쓸 수 있는 DX 연결은?
+- 1Gbps 회선
+- Hosted Connection
++ 10Gbps·100Gbps Dedicated Connection
+why: MACsec은 10G·100G Dedicated Connection에서 지원됩니다.
+```
 
 ## DX와 다른 클라우드 비교
 
@@ -263,11 +318,17 @@ DX는 MTU 1500(기본)과 점보 프레임을 지원한다. 점보 프레임은 
 
 > ⚠️ **함정**: TGW를 경유할 때 TGW는 8500 MTU를 지원한다. 따라서 DX에서 9001 MTU를 사용해도 TGW를 경유하는 경우 TGW가 8500으로 제한한다. VPC ENI는 9001 MTU를 지원하지만, TGW 경유 시 8500이 실질적 제한이다. 이를 모르고 9001로 설정하면 TGW 경유 트래픽에서 단편화가 발생해 성능 저하가 일어난다.
 
+```check
+q: Public VIF에서 점보 프레임은?
+- 9001 MTU까지 가능
++ 설정할 수 없다
+- 8500 MTU만 가능
+why: 점보 프레임은 Private VIF(9001)와 Transit VIF(8500)에서만 쓸 수 있습니다.
+```
+
 ## 정리
 
 Direct Connect는 AWS와 온프레미스를 연결하는 가장 강력하고 안정적인 방법이지만, 그 복잡성도 그만큼 높다. VIF 종류 선택(Private/Public/Transit), 이중화 레벨(Maximum/High/Development), BGP 우선순위 제어(MED, AS Path Prepending, Local Preference), 빠른 페일오버(BFD), L2 암호화(MACsec)까지 각 레이어에서 의사결정이 필요하다. SAP-C03 시험에서 DX 문제는 시나리오의 규모와 복원력 요구사항을 파악해 올바른 VIF와 이중화 구성을 고르는 문제다. 다음 장에서는 DX의 백업 또는 대안으로 자주 활용되는 Site-to-Site VPN을 깊이 다룬다.
-
----
 
 ## 📝 연습 문제
 

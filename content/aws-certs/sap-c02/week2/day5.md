@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - 2주차 통합: Organizations·SCP·CT·IDC가 한 시나리오에서 만날 때
 
 SAP-C03 도메인 2(보안·규정 준수·거버넌스, 25%)의 핵심 4종은 **Organizations · SCP · Control Tower · IAM Identity Center**다. 한 주 동안 이 4종을 분리해서 봤다면, 오늘은 **한 시나리오에서 동시에 작동하는** Pro 문제를 본격적으로 풀어본다.
@@ -22,9 +23,11 @@ AWS Organizations가 GA된 것은 **2017년 2월**이다. 그 전에는 **Consol
 
 분산 시스템 신뢰성 이론에서 **fault containment region(FCR)** 개념이 있다. 한 결함이 다른 영역으로 전파되지 못하도록 시스템을 경계로 나누는 설계다. AWS 계정은 클라우드에서 가장 강한 FCR이다 — IAM 정책 실수, 리소스 한도(quota), 보안 침해가 계정 경계를 넘지 못한다. VPC나 IAM 경계는 같은 계정 안의 "약한" 경계지만, 계정 경계는 AWS 백본 수준에서 분리된 "강한" 경계다. 이게 "Prod와 Non-Prod는 반드시 계정 분리"의 이론적 근거다.
 
+<!-- more -->
 멀티 계정 설계는 보안의 **최소 권한 원칙(Principle of Least Privilege)**과 **권한 분리(Separation of Duties, SoD)**를 구조로 강제한 것이다. SoD는 회계·감사 분야에서 1970년대부터 내려온 통제 원칙으로, NIST SP 800-53 AC-5에 명문화돼 있다. 로그를 적재하는 계정(Log Archive)과 그것을 분석하는 계정(Audit)을 나누는 것, 결제만 하는 Management 계정에 워크로드를 두지 않는 것 모두 SoD의 클라우드 구현이다.
 
 **Capital One(2019년 7월)** — SSRF 취약점으로 EC2 메타데이터에서 과도한 권한의 IAM Role 자격증명이 탈취되어 1억 600만 명의 데이터가 유출됐다. 직접 원인은 WAF 설정과 과도한 S3 접근 권한이었지만, 사후 분석에서 "데이터 계정과 애플리케이션 계정이 충분히 분리되지 않아 한 Role이 너무 많은 버킷에 접근할 수 있었다"는 점이 지적됐다. 교훈: 계정·Role 경계를 좁게 나누면 한 자격증명이 탈취돼도 blast radius가 제한된다. 이 사고 후 AWS는 IMDSv2(2019)를 출시하고 SRA(Security Reference Architecture)에서 계정 분리를 강하게 권고했다.
+<!-- /more -->
 
 ## 다른 클라우드의 멀티 계정/조직 거버넌스
 
@@ -65,6 +68,7 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 15. PolicyStaging OU에서 검증 후 본 OU에 부착 — dry-run의 사실상 대체.
 16. **RCP**(2024)는 Resource 측 제한, OU 전체 외부 노출 차단.
 
+<!-- more -->
 ### Control Tower (17-22)
 
 17. **Landing Zone = 멀티 계정 거버넌스 기준점**, Control Tower가 1시간 자동 구축.
@@ -86,6 +90,7 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 30. Consolidated Billing: RI/SP 공유 ON 기본, 부서별 분리 시 OFF 또는 Cost Allocation Tag.
 
 25번의 SCIM은 **RFC 7644(System for Cross-domain Identity Management)** 표준이고, 인증 프로토콜인 SAML 2.0은 OASIS 표준, IDC CLI가 쓰는 device authorization grant는 **RFC 8628(OAuth 2.0 Device Authorization Grant)**이다. 시험에서 "Okta 사용자를 50개 계정에 자동 동기화"라는 표현이 나오면 곧 SCIM(provisioning)이고, "로그인 흐름"은 SAML(authentication)이다. **Provisioning(SCIM) ≠ Authentication(SAML)** — 이 둘을 분리해서 봐야 보기에서 헷갈리지 않는다.
+<!-- /more -->
 
 ## 멀티 계정 4-layer 사고법
 
@@ -118,11 +123,21 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 └──────────────────────────────────────────────────┘
 ```
 
-![Org, SCP, Control Tower, IAM Identity Center 네 레이어와 각 레이어가 묻는 질문](/diagrams/sap-c02-w2-four-layer-thinking.svg)
+```demo
+w2d5-4-sap-c02
+```
 
+```check
+q: Permission Set을 줬는데도 접근이 안 된다. 먼저 의심할 곳은?
+- Cognito 사용자 풀
++ 상위 OU의 SCP
+- Account Factory
+why: 접근이 막히면 반대편을 의심합니다. Permission Set이 허용했으면 SCP 천장을 확인합니다.
+```
+
+<!-- more -->
 > 🔍 **더 깊이**: 4-layer는 단순한 암기 틀이 아니라 **권한 평가의 실제 순서**와 일치한다. 요청이 들어오면 AWS는 (1) 모든 상위 OU의 SCP를 위에서 아래로 교집합, (2) RCP(리소스 측), (3) Permission Boundary, (4) Identity Policy + Resource Policy + Session Policy를 종합한다. 이 중 하나라도 명시적 Deny면 즉시 거부, 어디에도 Allow가 없어도 거부(default-deny). Layer 1~2가 "OU 차원 ceiling"을 결정하고, Layer 4의 IDC Permission Set이 "그 ceiling 안에서 직원에게 실제로 무엇을 주나"를 결정한다. 그래서 "SCP는 막지 않는데 직원이 접근 못 한다"면 Permission Set(IDC) 쪽을, "Permission Set은 줬는데도 안 된다"면 상위 SCP를 의심하는 게 디버깅 순서다.
-
-![접근이 막히면 반대편을 의심한다: Permission Set 을 줬는데도 안 되면 상위 SCP 를, SCP 가 막지 않는데 안 되면 Permission Set 을 본다.](/diagrams/sap-c02-w2-d5-debug-direction.svg)
+<!-- /more -->
 
 ## 비교표: 자주 헷갈리는 짝들
 
@@ -141,7 +156,13 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 | **SCIM** vs **SAML** | 사용자 프로비저닝 | 인증/로그인 |
 | **CAP 가용성 우선** vs **일관성 우선** | 멀티 리전 거버넌스 데이터 | 아래 박스 참조 |
 
+```demo
+w2d5-5-sap-c02
+```
+
+<!-- more -->
 마지막 행과 관련해 — Organizations의 SCP/정책 메타데이터는 **글로벌 컨트롤 플레인**에서 관리되고 멤버 계정에 전파(propagate)된다. 이는 **CAP 정리**에서 가용성(A)을 택한 **eventually consistent** 시스템이다. SCP를 변경하면 즉시가 아니라 수 초~수 분 안에 모든 계정에 적용된다. PACELC로 표현하면 "분할(P)이 없을 때도 지연(L)보다 가용성(A)을 우선"하는 PA/EL 시스템에 가깝다. 그래서 시험에서 "SCP 변경 직후 일부 계정에 즉시 반영 안 됨"이라는 묘사가 나오면 버그가 아니라 전파 지연으로 이해해야 한다.
+<!-- /more -->
 
 ## 안티패턴: 도메인 2에서 오답을 부르는 설계
 
@@ -154,6 +175,18 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 > 5. **거버넌스를 Config Rule(Detective)만으로 구현** — 탐지는 사후. 막아야 하는 규칙(리전 제한, 암호화 강제)은 Preventive(SCP)나 Proactive(CFN Hook)가 맞다.
 
 > 🎯 **시나리오**: "한 스타트업이 빠르게 성장해 단일 계정에 Prod·Dev·CI/CD·데이터 분석이 모두 들어 있다. 보안팀이 멀티 계정 전환을 권고한다. 첫 단계로 가장 적절한 것은?" — 답: **Control Tower로 Landing Zone을 세우고, 기존 단일 계정을 Workloads OU 아래로 초대(invite)한 뒤, 점진적으로 Prod/Dev/Security/Log Archive/Audit 계정을 분리**. 한 번에 모든 걸 옮기려 하면 실패한다. 7R 마이그레이션 관점에서 이는 계정 단위의 "re-platform"에 가깝고, Account Factory로 신규 계정을 표준 베이스라인과 함께 찍어내는 게 핵심이다.
+
+```demo
+w2d5-6-sap-c02
+```
+
+```check
+q: 단일 계정에 Prod·Dev가 섞인 스타트업의 첫 단계로 알맞은 것은?
+- 계정마다 IAM User를 만든다
++ Control Tower로 Landing Zone을 세우고 단계적으로 계정을 분리한다
+- Config Rule만 추가한다
+why: 표준 가드레일과 계정 자동화를 먼저 갖춘 뒤 워크로드를 나눕니다.
+```
 
 ## 시나리오 12문항 (Pro 난이도)
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - AWS MGN 심화: 블록 레벨 복제의 물리학, DRS 비교, Migration Hub Orchestrator
 
 서버 마이그레이션의 본질적 문제는 하나다. **디스크를 복사하는 동안에도 서버는 계속 쓰기를 한다.** 50TB 디스크를 복사하는 데 24시간 걸린다면, 복사가 끝난 시점에 원본과 복사본이 24시간 분량만큼 다르다. 이 "마지막 변경분"을 따라잡는 것이 Cutover의 기술적 도전이다.
@@ -35,6 +36,14 @@ AWS Application Migration Service(MGN)는 이 문제를 **블록 레벨 연속 �
 
 > ⚠️ **함정**: 시험에서 SMS(Server Migration Service)나 CloudEndure Migration이 보기에 나오면 오답이다. 현재 AWS 권장은 MGN이며, SMS는 종료됐다. "Server Migration Connector"(SMS의 온프레미스 에이전트)와 혼동하지 말 것. 또한 "CloudEndure Disaster Recovery"는 현재 AWS DRS로 리브랜딩됐다.
 
+```check
+q: 보기에 SMS 또는 CloudEndure Migration이 나오면?
+- 정답 후보로 고른다
++ 현재 권장이 MGN이므로 오답 후보다
+- DRS로 대체한다
+why: SMS와 CloudEndure Migration은 MGN으로 대체되었습니다.
+```
+
 ## MGN 동작 원리: 커널 드라이버 I/O 인터셉트의 실제
 
 ### 왜 블록 레벨인가: 파일 레벨 복제의 한계
@@ -63,6 +72,11 @@ MGN Replication Agent를 설치하면 OS 커널에 **I/O 인터셉트 드라이�
                                                     AWS로 TLS 전송
 ```
 
+```demo
+w6d2-2-sap-c02
+```
+
+<!-- more -->
 **Windows 환경 (VSS + Block I/O)**:
 ```
 앱 → NTFS → Windows I/O Manager
@@ -107,16 +121,13 @@ sudo python3 aws-replication-installer-init.py \
 ```
 
 > ⚠️ **함정**: Replication Agent는 IAM 자격증명으로 인증한다. 이 자격증명은 소스 서버에서 AWS MGN 서비스로의 초기 등록에 사용된다. 운영 환경에서는 IAM 사용자의 Access Key 대신 AWS SSM Parameter Store나 Secrets Manager에 저장하고 스크립트가 참조하는 패턴을 쓴다. 또한 Agent 설치 후에는 소스 서버의 보안 그룹 또는 방화벽에서 포트 1500(Replication Server와의 복제 데이터 전송)과 443(제어 플레인)이 허용돼야 한다.
+<!-- /more -->
 
 ## MGN 단계별 분해: Replication → Test Cutover → Cutover
-
-![MGN 소스 서버는 Not ready, Ready for testing, Test in progress, Ready for cutover, Cutover in progress, Cutover complete 여섯 상태를 차례로 지나가며 각 상태가 초기 동기화·연속 복제·테스트·컷오버 단계에 대응한다](/diagrams/sap-c02-w6-mgn-lifecycle-states.svg)
 
 ### 단계 1: Initial Sync (초기 동기화)
 
 Agent 등록 후 즉시 시작된다. Staging Area(t3.small EC2 + 원본 디스크 크기 EBS)가 자동 생성된다.
-
-![온프레미스 서버의 모든 디스크 블록을 AWS 스테이징 영역으로 암호화 전송하는 초기 동기화](/diagrams/drs-initial-sync.svg)
 
 초기 동기화 중에도 원본 서버는 정상 운영된다. 이 기간의 새 쓰기는 비트맵에 기록됐다가 초기 동기화 완료 후 연속 복제로 전환해 따라잡는다.
 
@@ -148,6 +159,19 @@ MGN 콘솔에서 각 서버의 Replication Status:
 - **Stalled**: 복제 지연 심화 (네트워크 문제, Replication Server 이슈)
 - **Disconnected**: Agent 연결 끊김
 
+```demo
+w6d2-3-sap-c02
+```
+
+```check
+q: Test Cutover 중 원본 서버는?
++ 계속 운영되고 복제도 유지된다
+- 중지된다
+- 복제가 끊긴다
+why: Test Launch는 원본 운영을 방해하지 않습니다.
+```
+
+<!-- more -->
 ### 단계 3: Test Cutover (테스트 컷오버)
 
 **핵심 차이**: Test Cutover는 원본 서버를 계속 운영하면서 Staging 데이터로 테스트 EC2 인스턴스를 부팅한다. 원본에 영향 없음.
@@ -203,6 +227,7 @@ Launch Test Instance → 테스트 수행 → Terminate Test Instance
 ```
 
 Cutover 전략은 데이터베이스 마이그레이션의 "Big Bang vs Trickle" 패턴과 유사하다. MGN의 Cutover는 Big Bang(특정 시점에 전체 전환)이다. Big Bang의 위험을 낮추기 위해 Test Launch + Rollback 계획 + 다운타임 최소화가 핵심이다. 반면 DMS의 CDC는 Trickle(점진적 데이터 이전 후 최소 다운타임으로 전환) 패턴이다.
+<!-- /more -->
 
 ## MGN vs DRS: 같은 엔진, 다른 목적
 
@@ -235,9 +260,15 @@ DR 리전 EC2 → DRS Failback 복제 → 온프레 서버 (역방향)
 원래 온프레 서버로 다시 서비스
 ```
 
+```demo
+w6d2-4-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "온프레 데이터센터를 AWS로 마이그레이션 완료했다. 이제 동일 데이터센터를 AWS 데이터의 DR 사이트로 쓰고 싶다." → AWS EC2 → DRS Agent → 온프레 Staging. DRS는 원본이 AWS EC2이고 DR 대상이 온프레인 역방향도 지원한다. MGN은 이 시나리오에서 쓸 수 없다(마이그레이션 완료 후 관계 종료).
 
 DRS와 MGN을 혼동하는 시나리오. "온프레 서버를 보호하기 위해 AWS를 DR로 쓰고 싶다" → DRS. "온프레 서버를 AWS로 옮기고 싶다" → MGN. 문제의 핵심 키워드: "마이그레이션(한 번)" vs "재해 복구(지속적)".
+<!-- /more -->
 
 ## DRS RPO/RTO 수학
 
@@ -293,6 +324,15 @@ Migration Hub Orchestrator
     └── 전체 진행 상황 대시보드
 ```
 
+```check
+q: 수백~수천 대를 Wave별로 자동화하는 도구는?
+- ADS
++ Migration Hub Orchestrator
+- App2Container
+why: Orchestrator가 Wave 워크플로를 자동화합니다.
+```
+
+<!-- more -->
 **Orchestrator Workflow 구조**:
 ```yaml
 # Migration Hub Orchestrator Workflow (개념 YAML)
@@ -324,6 +364,7 @@ steps:
 ```
 
 SK텔레콤의 대규모 MGN 마이그레이션 (2022~2023). SKT는 온프레 데이터센터에서 500대 이상의 서버를 ap-northeast-2로 이전하면서 Migration Hub Orchestrator로 Wave를 관리했다. 서버 간 의존성을 ADS로 분석해 14개 Wave로 구성하고, 각 Wave의 Test Launch → 승인 → Cutover를 Orchestrator가 자동화했다. 이전 방식(수동 스프레드시트 추적)보다 운영 오류가 60% 감소했다.
+<!-- /more -->
 
 ## Launch Settings와 Post-Launch Actions
 
@@ -361,7 +402,9 @@ Post-Launch Action 5: 앱 서비스 시작 스크립트 실행
 Post-Launch Action 6: Slack 채널에 "서버 X Cutover 완료" 알림
 ```
 
+<!-- more -->
 Post-Launch Actions의 자동화는 **Infrastructure as Code의 Day-2 Operations** 원칙이다. 서버가 시작된 직후의 초기 설정(Bootstrap)을 자동화하면 마이그레이션 후 일관성 있는 상태를 보장한다. 수동으로 각 서버에 SSH/RDP해 설정을 완료하는 방식은 누락이 생기고 일관성이 없다. Terraform의 `user_data`나 Ansible의 `post-migration playbook`과 동일한 철학을 SSM Automation으로 구현한다.
+<!-- /more -->
 
 ## MGN 비용 최적화
 
@@ -382,8 +425,6 @@ Staging EBS (500GB × 100): $0.10 × 500 × 100 × 3 = $15,000
 
 * 이후 Cutover 완료 후 Staging 리소스는 자동 종료
 ```
-
----
 
 ## 📝 연습 문제
 

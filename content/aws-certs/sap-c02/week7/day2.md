@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - EKS의 내부 해부 — 노드 그룹, IRSA, Karpenter가 만드는 운영 표준
 
 `kubectl get nodes`를 처음 EKS 클러스터에서 쳐본 사람은 잠시 멍해진다. 컨트롤 플레인이 어디 있는지, 노드가 왜 갑자기 두 개씩 떴는지, Pod가 ENI를 한 칸씩 잡아먹는 이유가 뭔지 — 매니지드 K8s를 쓴다고 해서 K8s가 사라지는 건 아니다. 다만 etcd 백업이나 컨트롤 플레인 패치처럼 운영의 가장 흉한 부분이 AWS 쪽으로 넘어갈 뿐이다. SAP 시험은 이 "남은 부분"을 정확히 짚어낸다. Managed Node Group의 자동 드레인이 어떻게 동작하는지, IRSA가 STS의 어떤 API를 부르는지, Karpenter가 ASG를 안 거치고 EC2를 어떻게 만드는지가 한 도메인에 두세 문제씩 깔린다.
@@ -30,6 +31,11 @@ EKS 클러스터 하나에는 노드 그룹을 여러 개 섞어서 붙일 수 �
 └────────────────────────────────────────────────┘
 ```
 
+```demo
+w7d2-1-sap-c02
+```
+
+<!-- more -->
 **Managed Node Group(MNG)**은 가장 흔한 표준이다. 사용자가 인스턴스 타입(t3.medium, m5.xlarge 등)·AMI 종류(EKS Optimized AL2023 또는 Bottlerocket)·desired/min/max만 지정하면, AWS가 ASG를 뒤에서 만들어 라이프사이클을 자동화한다. 노드 교체 시 `kubectl drain`을 알아서 호출해 PodDisruptionBudget을 존중하고, 롤링 업데이트도 한 줄 명령으로 처리된다. **Self-Managed Node Group**은 그 모든 자동화를 사용자가 직접 ASG·SSM Patch Manager로 구현해야 한다. 굳이 이걸 쓰는 경우는 GPU 드라이버 버전을 핀닝하거나 RHEL·Ubuntu Pro 같은 비표준 AMI를 써야 할 때다.
 
 **Fargate Profile**은 노드 자체를 없앤다. namespace + label 셀렉터로 매칭된 Pod는 각자 자기만의 Firecracker micro VM에서 뜬다. 운영 부담은 0에 가깝지만, 노드 개념이 없기 때문에 DaemonSet(노드당 1개 보장)이 동작하지 않고, HostPath 볼륨·GPU·EBS 동적 프로비저닝 일부도 제한된다. 보통은 `kube-system` 같은 시스템 Pod는 MNG에 두고, 비즈니스 워크로드 일부만 Fargate Profile로 넘기는 혼합 패턴을 쓴다.
@@ -37,8 +43,7 @@ EKS 클러스터 하나에는 노드 그룹을 여러 개 섞어서 붙일 수 �
 Managed Node Group이 노드를 교체할 때 호출하는 흐름은 **K8s의 graceful shutdown 표준**을 그대로 따른다. ① `Cordon`으로 새 Pod 스케줄 막기 → ② `Drain`으로 기존 Pod에 `SIGTERM` 전송 → ③ `preStop` 훅 실행 → ④ `terminationGracePeriodSeconds`(기본 30초) 동안 대기 → ⑤ `SIGKILL`. 이 흐름이 PodDisruptionBudget(PDB) 제약을 만나면 다음 Pod로 넘어가지 않고 대기한다. AWS의 MNG는 이 모든 단계를 자동화하지만, 사용자가 PDB를 잘못 설정하면 노드 교체가 영원히 끝나지 않는 함정이 있다.
 
 > 🔍 **더 깊이**: EKS Optimized AMI는 두 갈래가 있다. **Amazon Linux 2023(AL2023)** 기반과 **Bottlerocket** 기반이다. Bottlerocket은 AWS가 컨테이너 전용으로 만든 minimal OS인데, SSH가 없고 root 파일시스템이 read-only이며, 업데이트는 atomic 이미지 단위(A/B 파티션)다. 이 설계는 ChromeOS·CoreOS의 영향을 받았다. 컨테이너 호스트를 "범용 서버"가 아니라 "컨테이너만 돌리는 어플라이언스"로 보는 철학이고, 공격 표면이 매우 작다. 보안 규제가 강한 금융·헬스케어에서 점점 더 표준이 되어가고 있다.
-
-![관리형 노드 그룹, 자체 관리 노드 그룹, Fargate 프로필에서 AWS가 맡는 부분과 사용자가 맡는 부분](/diagrams/sap-c02-w7-eks-nodegroup-responsibility.svg)
+<!-- /more -->
 
 ## IRSA — OIDC 위에 얹은 세련된 임시 자격 증명
 
@@ -59,9 +64,20 @@ IRSA의 동작은 한마디로 **OIDC + STS AssumeRoleWithWebIdentity**다.
 6. SDK가 STS:AssumeRoleWithWebIdentity 호출 → 임시 키 발급 → 호출
 ```
 
-핵심은 4단계의 ServiceAccount annotation과 6단계의 **AssumeRoleWithWebIdentity** API다. 이 API는 OAuth 2.0의 OIDC 토큰을 IAM 임시 자격 증명으로 교환하는 표준 흐름이고, 같은 메커니즘이 GitHub Actions의 OIDC 인증, GCP의 Workload Identity Federation에서도 쓰인다. AWS는 토큰 만료를 보통 1시간으로 잡고, SDK가 자동으로 갱신한다.
+```demo
+w7d2-2-sap-c02
+```
 
-![EKS 클러스터의 OIDC Provider가 IAM에 등록되고, Role의 Trust Policy가 ServiceAccount 토큰의 subject와 매칭되면, Pod이 그 토큰으로 STS AssumeRoleWithWebIdentity를 호출해 임시 자격 증명을 받는다](/diagrams/sap-c02-w7-irsa-oidc-flow.svg)
+```check
+q: Pod에서 S3를 호출할 때 가장 나쁜 방법은?
+- IRSA
++ 노드 Instance Profile에 권한을 주는 것
+- Pod Identity
+why: 노드의 모든 Pod가 같은 권한을 갖게 되어 최소 권한이 깨집니다.
+```
+
+<!-- more -->
+핵심은 4단계의 ServiceAccount annotation과 6단계의 **AssumeRoleWithWebIdentity** API다. 이 API는 OAuth 2.0의 OIDC 토큰을 IAM 임시 자격 증명으로 교환하는 표준 흐름이고, 같은 메커니즘이 GitHub Actions의 OIDC 인증, GCP의 Workload Identity Federation에서도 쓰인다. AWS는 토큰 만료를 보통 1시간으로 잡고, SDK가 자동으로 갱신한다.
 
 ```yaml
 apiVersion: v1
@@ -96,6 +112,7 @@ IRSA가 처음 나왔을 때(2019)는 클러스터마다 OIDC Provider를 IAM에
 | Fargate 지원 | 가능 | 가능 |
 
 2023년 Datadog은 1,000개 이상의 K8s 클러스터를 운영하는데, IRSA의 클러스터별 OIDC 등록이 너무 번거로워 자체 IAM Federation 레이어를 만들어 썼다. EKS Pod Identity 발표 후 일부 클러스터를 마이그레이션해 운영 코드를 절반 가까이 줄였다고 KubeCon 2024에서 공유했다. 다중 클러스터 환경의 권한 재사용성이 Pod Identity의 진짜 가치라는 사례.
+<!-- /more -->
 
 ## Karpenter — ASG를 건너뛴 직접 프로비저닝
 
@@ -124,9 +141,12 @@ IRSA가 처음 나왔을 때(2019)는 클러스터마다 OIDC Provider를 IAM에
 [유휴 노드 감지 → Consolidation으로 통합·종료] ← 지속적 비용 최적화
 ```
 
-핵심 차이는 ASG를 건너뛴다는 점과 **인스턴스 타입을 매번 새로 고른다는 점**이다. Karpenter는 EC2 Spot Price·On-Demand Price·가용 영역을 실시간으로 평가해 그 시점에 가장 싼 적합 인스턴스를 만든다. 어제는 c6i.xlarge spot이 가장 쌌어도, 오늘은 m6a.xlarge spot이 더 쌀 수 있다. Cluster Autoscaler는 ASG에 묶여 이 유연성이 없다.
+```demo
+w7d2-3-sap-c02
+```
 
-![Cluster Autoscaler는 ASG를 거쳐 노드를 늘리고 Karpenter는 EC2 Fleet API를 직접 호출한 뒤 노드를 통합하는 두 흐름 비교](/diagrams/sap-c02-w7-karpenter-vs-cluster-autoscaler.svg)
+<!-- more -->
+핵심 차이는 ASG를 건너뛴다는 점과 **인스턴스 타입을 매번 새로 고른다는 점**이다. Karpenter는 EC2 Spot Price·On-Demand Price·가용 영역을 실시간으로 평가해 그 시점에 가장 싼 적합 인스턴스를 만든다. 어제는 c6i.xlarge spot이 가장 쌌어도, 오늘은 m6a.xlarge spot이 더 쌀 수 있다. Cluster Autoscaler는 ASG에 묶여 이 유연성이 없다.
 
 **Consolidation**은 또 다른 강점이다. Pod이 줄어들어 노드 4개에 띄엄띄엄 남으면, Karpenter는 이걸 노드 2개로 통합해 비용을 줄인다. 통합 시점에 PDB를 존중하고, `do-not-disrupt` annotation으로 보호된 Pod은 건드리지 않는다. 이 동작은 K8s의 graceful shutdown 표준을 그대로 사용하므로 사용자 코드 변경 없이 적용된다.
 
@@ -175,6 +195,7 @@ Karpenter는 **CNCF Sandbox 프로젝트**이고, AWS가 주도하지만 Azure·
 | Spot 혼합 | ASG에 직접 설정 | NodePool에 capacity-type만 |
 | 노드 통합(Consolidation) | 약함 (스케일다운만) | 강함 (재배치 + 통합) |
 | 멀티 인스턴스 패밀리 | 어려움 (ASG 여러 개 필요) | 한 NodePool로 가능 |
+<!-- /more -->
 
 ## VPC CNI와 Pod IP의 슬롯 경쟁
 
@@ -193,6 +214,14 @@ kubectl set env daemonset aws-node -n kube-system \
 
 > ⚠️ **함정**: SAP에서 "EKS Pod이 더 이상 스케줄링되지 않는다, 노드 자원은 충분한데"라는 시나리오의 정답은 거의 항상 **Pod IP 슬롯 고갈**이다. 표면적으로는 CPU·메모리가 남았지만, ENI 슬롯이 다 차서 신규 Pod에 IP를 못 준다. 해결은 ① Prefix Delegation 활성화, ② 더 큰 인스턴스, ③ Custom Networking 중 하나. 가장 운영 부담 적은 답은 ①.
 
+```check
+q: 노드 자원은 충분한데 Pod이 스케줄링되지 않는다. 원인은?
+- CPU 부족
++ 인스턴스 타입의 ENI·IP 한도로 Pod IP 슬롯이 소진됨
+- CoreDNS 장애
+why: VPC CNI는 Pod에 VPC IP를 직접 주므로 ENI당 IP 한도가 Pod 수를 제한합니다.
+```
+
 ## EKS Addons — 매니지드 K8s 컴포넌트의 새 세대
 
 K8s는 자체로는 빈 캔버스에 가깝다. DNS·네트워킹·스토리지·로드 밸런서를 모두 외부 컴포넌트로 채워야 한다. EKS는 이 컴포넌트들을 **EKS Addons**라는 매니지드 형태로 제공한다.
@@ -208,6 +237,11 @@ K8s는 자체로는 빈 캔버스에 가깝다. DNS·네트워킹·스토리지�
 | **EKS Pod Identity Agent** | Pod Identity 자격 증명 발급 | IRSA |
 | **CloudWatch Container Insights** | 메트릭·로그 통합 | Prometheus + Grafana |
 
+```demo
+w7d2-5-sap-c02
+```
+
+<!-- more -->
 EBS CSI Driver는 EKS 1.23부터 in-tree EBS 플러그인이 제거되어 **사실상 필수**가 되었다. PVC가 EBS Volume을 자동 생성·연결하려면 CSI Driver Addon이 깔려 있어야 한다. 클러스터 업그레이드 시 이걸 놓치면 PV 생성이 멈춰서 데이터베이스·캐시 같은 stateful 워크로드가 무너진다.
 
 ```bash
@@ -218,6 +252,7 @@ aws eks create-addon \
 ```
 
 2023년 한 핀테크가 EKS 1.22에서 1.23으로 업그레이드하면서 EBS CSI Driver Addon 설치를 깜빡했다. 기존 Pod은 잘 돌았지만 새 StatefulSet 배포 시 PVC가 영원히 Pending에 머물러 결제 시스템 일부가 지연됐다. AWS 공식 업그레이드 체크리스트에는 "1.23+에서는 EBS CSI 필수"라는 항목이 있지만, 운영팀이 변경 영향 평가를 충분히 안 한 사례. 그 이후 회사는 모든 EKS 클러스터 업그레이드에 ADR(Architecture Decision Record) 검토를 의무화했다.
+<!-- /more -->
 
 ## EKS 업그레이드 — 마이너 한 단계씩, 노드는 ±1까지
 
@@ -236,6 +271,18 @@ EKS Control Plane 업그레이드는 **한 마이너 버전씩만** 올라간다
 K8s는 분기당 한 번 새 마이너 버전이 나오고, 보안 패치는 보통 14개월 정도 유지된다. EKS는 그보다 약간 더 길게 지원하지만, 결국 매년 두세 번은 업그레이드가 필요하다. 운영 부담을 더 낮추려면 **EKS Auto Mode**(2024년 GA)를 고려할 수 있는데, 이건 컨트롤 플레인뿐 아니라 노드·Addon까지 AWS가 매니지드로 운영하는 새 모델이다.
 
 > 🎯 **시나리오**: "한 회사가 EKS 클러스터를 50개 운영한다. 각 클러스터를 분기마다 한 번씩 업그레이드해야 하는데, 운영팀 인력이 부족하다. 노드·Addon 운영까지 AWS에 맡기고 싶다. 어느 옵션이 적합한가?" — 답은 **EKS Auto Mode**. 컨트롤 플레인·노드·Addon·Karpenter까지 모두 AWS 매니지드로 들어가, 사용자는 Workload YAML만 관리하면 된다. 기존 EKS보다 단가는 약간 높지만, 50개 클러스터 운영 인건비를 따지면 손익분기점이 빠르게 잡힌다.
+
+```demo
+w7d2-6-sap-c02
+```
+
+```check
+q: EKS 1.27을 1.29로 올리는 방법은?
+- 한 번에 두 단계
++ 1.28을 거쳐 한 단계씩
+- 노드 그룹을 먼저 1.29로
+why: 컨트롤 플레인은 마이너 한 단계씩만 올라갑니다.
+```
 
 ## 다른 매니지드 K8s와 비교
 
@@ -265,8 +312,6 @@ VMware vSphere, Bare Metal, Snow, Nutanix 위에서 배포 가능하고, 에어�
 오늘은 EKS의 데이터 플레인을 셋으로 쪼개 봤다. **노드 그룹**으로 Pod이 실행될 곳을 정하고, **IRSA·Pod Identity**로 Pod별 권한을 안전하게 부여하고, **Karpenter**로 노드 수와 인스턴스 타입을 동적으로 조정한다. 여기에 **VPC CNI Prefix Delegation**으로 IP 슬롯을 늘리고, **EBS CSI Addon**으로 영구 볼륨을 다루는 게 표준 패턴이다.
 
 내일은 Fargate의 과금 구조와 비용 최적화를 본다. ECS·EKS 어디서든 데이터 플레인으로 쓰일 수 있는 Fargate의 진짜 단가가 어떻게 산정되고, Compute Savings Plans와 Graviton·Spot을 어떻게 조합하면 같은 워크로드를 절반 가격에 돌릴 수 있는지를 다룬다.
-
----
 
 ## 📝 연습 문제
 

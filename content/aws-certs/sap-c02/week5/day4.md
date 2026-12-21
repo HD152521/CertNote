@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - Route 53 심화: Health Check 알고리즘, DNSSEC, Geoproximity 수학, Resolver 하이브리드 DNS
 
 SAP-C03 시험에서 Route 53은 단순 "DNS 서비스"가 아니다. 글로벌 트래픽 라우팅의 두뇌, 하이브리드 DNS의 연결 고리, 그리고 DNSSEC을 통한 보안 레이어까지 담당한다. Day 22에서 7가지 라우팅 정책의 키워드 매핑을 다뤘다면, 오늘은 그 안에서 실제로 일어나는 알고리즘 — Health Check 판정 로직, Geoproximity Bias 수학, Resolver 엔드포인트 내부 동작 — 을 해부한다. 시험에서 "왜 이 정책인가"를 물을 때 알고리즘 수준의 이해가 없으면 유사한 보기 두 개 사이에서 흔들린다.
@@ -25,6 +26,19 @@ Healthy로 본 Checker > 18% → 전체 Healthy
 Healthy로 본 Checker ≤ 18% → 전체 Unhealthy
 ```
 
+```demo
+w5d4-1-sap-c02
+```
+
+```check
+q: Private Endpoint에 Health Check 없이 Failover 레코드를 만들면?
+- 자동으로 알람을 연결한다
++ 상태를 알 수 없어 Primary가 죽어도 전환되지 않는다
+- 항상 Secondary로 간다
+why: Health Check가 없으면 Route 53은 Primary를 항상 Healthy로 봅니다.
+```
+
+<!-- more -->
 분산 Health Check 설계는 **Byzantine Fault Tolerance**의 경량 버전이다. 단일 모니터가 장애를 보고하면 모니터 자체의 네트워크 문제일 수 있다. 다수결(quorum)로 판정하면 "모니터 장애"와 "실제 서비스 장애"를 구분할 수 있다. 18% 임계치는 "대부분의 리전에서 접근 불가"일 때만 Unhealthy로 판정해 오탐(false positive)을 줄이는 설계다.
 
 **Private 리소스의 Health Check**: 일반(퍼블릭) Health Checker는 퍼블릭 인터넷에서 오므로 VPC 내 private 리소스(프라이빗 IP, 인터넷 비연결 인스턴스)에는 도달할 수 없다. 2026년 11월부터는 **Private Endpoint Health Check**도 지원된다. VPC에 Health Check Source(서로 다른 AZ의 서브넷 3개와 보안 그룹)를 만들면 Route 53이 그 VPC 안에서 private IP·도메인을 HTTP/HTTPS/TCP로 직접 확인한다.
@@ -77,8 +91,7 @@ Health Checker가 엔드포인트에 직접 도달하는 대신, CloudWatch Alar
 | INSUFFICIENT_DATA | 기본: Healthy (설정으로 변경 가능) |
 
 INSUFFICIENT_DATA 상태를 Unhealthy로 설정하면 CloudWatch 에이전트가 죽었을 때도 Failover가 발동한다. 더 보수적인 설정이다.
-
-![Route 53 상태 확인 세 유형: 여러 리전의 체커가 직접 확인하는 Endpoint, 하위 확인을 AND/OR/최소 개수로 묶는 Calculated, 경보 상태를 읽는 CloudWatch Alarm](/diagrams/sap-c02-w5-route53-health-check-types.svg)
+<!-- /more -->
 
 ## DNSSEC: RFC 4033-4035의 실체
 
@@ -107,6 +120,11 @@ Route 53은 두 가지 DNSSEC 역할을 담당한다.
 
 Route 53이 호스팅하는 도메인의 DNS 레코드에 서명을 추가한다.
 
+```demo
+w5d4-2-sap-c02
+```
+
+<!-- more -->
 구성 요소:
 - **KSK (Key Signing Key)**: Zone의 ZSK를 서명하는 최상위 키. AWS KMS 고객 관리형 키(CMK)로 생성. `ECC_NIST_P256` 알고리즘 사용
 - **ZSK (Zone Signing Key)**: 실제 DNS 레코드(A, CNAME 등)를 서명하는 키. Route 53이 자동 관리
@@ -136,6 +154,7 @@ aws route53 get-dnssec \
 Route 53 Resolver가 외부 도메인 쿼리 시 DNSSEC 서명을 검증한다. `DO (DNSSEC OK)` 비트를 설정하면 검증 결과가 `AD (Authenticated Data)` 비트로 응답된다.
 
 DNSSEC의 신뢰 체인(Chain of Trust)은 PKI의 인증서 체인과 같은 개념이다. 루트 DNS(IANA가 DNSSEC 서명)부터 TLD(.com, .kr), 권한 NS까지 각 레벨의 DS 레코드가 하위 ZSK를 검증한다. 이 체인 중 하나라도 끊기면 검증 실패(BOGUS)가 되어 SERVFAIL이 반환된다. "DNSSEC이 도입됐는데 갑자기 일부 도메인이 안 열린다"는 사고의 원인이다.
+<!-- /more -->
 
 ## Geolocation vs Geoproximity: 바이어스 수학
 
@@ -174,6 +193,19 @@ Bias - (1~99): 해당 엔드포인트의 영향 반경 축소
   Bias -50이면 반경이 약 50% 감소
 ```
 
+```demo
+w5d4-3-sap-c02
+```
+
+```check
+q: Geolocation 레코드를 만들 때 반드시 둬야 하는 것은?
+- Bias 값
++ 매칭되지 않는 위치를 위한 Default 레코드
+- Traffic Flow
+why: Default가 없으면 어느 규칙에도 맞지 않는 사용자는 응답을 못 받습니다.
+```
+
+<!-- more -->
 **Bias의 수학적 의미**: Bias는 엔드포인트의 "지리적 중력"을 조절한다. 서울(ap-northeast-2)에 Bias +50을 주면, 지리적으로는 도쿄(ap-northeast-1)가 더 가까운 일본 동부 사용자도 서울로 라우팅될 수 있다. Bias는 직선 거리에 가산/감산하는 편향값이 아니라, 보로노이 다이어그램(Voronoi Diagram)의 경계선을 이동시키는 개념이다.
 
 ```
@@ -197,6 +229,7 @@ Bias 없음 (기본):
 - 온프레미스 데이터센터는 위도·경도를 직접 입력
 
 Geolocation과 Geoproximity를 동시에 쓸 수 있는가? 같은 Hosted Zone에서 두 정책을 혼합하는 것은 권장하지 않는다. 그러나 실무에서 "대부분은 Geoproximity(거리 기반 최적화), 특정 국가는 데이터 주권으로 강제 Geolocation"이 필요할 때 Traffic Flow에서 복합 정책을 구성할 수 있다. 이 경우 Geolocation이 먼저 평가되고 매핑이 없으면 Geoproximity로 넘어가는 순서로 구성한다.
+<!-- /more -->
 
 ## Route 53 Resolver: 하이브리드 DNS 아키텍처
 
@@ -227,6 +260,11 @@ Inbound Endpoint 구성:
 - VPC 내 최소 2개 AZ에 ENI가 생성된다 (고가용성)
 - 온프레미스 DNS 서버에서 이 IP로 조건부 포워딩(Conditional Forwarding) 설정
 
+```demo
+w5d4-4-sap-c02
+```
+
+<!-- more -->
 ### Outbound Endpoint: AWS → 온프레 방향
 
 VPC 내 EC2가 온프레미스 도메인(예: `db.corp.internal`)을 해석하려 할 때, Route 53 Resolver가 온프레미스 DNS 서버로 쿼리를 전달한다.
@@ -285,6 +323,7 @@ aws route53resolver associate-resolver-rule \
 금융권 하이브리드 클라우드 설계 사례. 국내 한 대형 금융그룹은 온프레미스 Active Directory(AD DS)를 유지하면서 AWS 계정 30개를 운영한다. AD 도메인(finance.corp.internal)은 온프레미스에서만 해석 가능하고, AWS VPC 내 RDS, ElastiCache 등의 엔드포인트는 AWS Private Hosted Zone에서만 해석 가능하다. Route 53 Resolver Inbound + Outbound Endpoint + Forwarding Rule 조합으로 양방향 DNS 해석을 구성했다. Direct Connect Transit Gateway로 연결돼 DNS 쿼리 경로가 인터넷을 경유하지 않는다.
 
 Resolver Endpoint는 고가용성을 위해 최소 2개 AZ에 생성하는 것이 표준이지만, DNS 쿼리 자체는 상태 비저장(stateless)이므로 단일 AZ 장애 시 자동으로 다른 AZ ENI로 전환된다. Outbound Endpoint의 소스 IP는 ENI에 할당된 프라이빗 IP다. 온프레미스 방화벽에서 이 IP를 DNS(UDP/TCP 53) 허용 목록에 추가해야 한다. 많은 하이브리드 환경에서 방화벽 룰 누락으로 DNS 포워딩이 안 되는 사고가 발생한다.
+<!-- /more -->
 
 ## 완전한 Hybrid DNS 설계 패턴
 
@@ -317,9 +356,9 @@ Resolver Endpoint는 고가용성을 위해 최소 2개 AZ에 생성하는 것�
     └── DNSSEC 서명 활성화
 ```
 
-![온프레미스 DNS와 VPC가 Resolver Inbound·Outbound Endpoint와 규칙으로 서로의 이름을 해석하는 하이브리드 DNS 구성](/diagrams/sap-c02-w5-hybrid-dns-full.svg)
-
+<!-- more -->
 > 🎯 **시나리오**: 한 글로벌 제조회사가 서울 온프레미스 데이터센터와 AWS ap-northeast-2(VPC 3개)를 Direct Connect로 연결했다. 요구사항: (1) 온프레미스 Linux 서버가 AWS 내 ECS 서비스 디스커버리 도메인을 해석해야 한다. (2) AWS VPC 내 EC2가 온프레미스 Oracle RAC(rac01.mfg.corp)를 해석해야 한다. (3) 인터넷 사용자는 CloudFront를 통해 접근한다. 설계: Inbound Endpoint(온프레→AWS 방향), Outbound Endpoint + Forwarding Rule(AWS→온프레), Public Hosted Zone + CloudFront(인터넷 사용자). 모든 DNS 경로가 Direct Connect를 통해 인터넷을 우회한다.
+<!-- /more -->
 
 ## Multi-Value Answer 심화: 왜 ELB의 대안이 아닌가
 
@@ -369,8 +408,6 @@ Route 53 레코드의 TTL은 DNS 캐시 지속 시간이다. 변경 계획이 �
 ```
 
 DR 시나리오에서 "Route 53 Failover 후 전환 속도가 느리다"면, TTL을 낮추지 않은 상태에서 DNS 변경이 이루어진 케이스가 대부분이다.
-
----
 
 ## 📝 연습 문제
 
