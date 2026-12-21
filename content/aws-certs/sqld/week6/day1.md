@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 1 - 순위 함수
 
-## 📌 핵심 정리
+오늘은 윈도우 함수의 모양과 순위 함수 세 가지를 본다.
+
+## 1. 오늘의 요점
 
 - 윈도우 함수는 `함수() OVER (PARTITION BY … ORDER BY …)` 모양이다. GROUP BY 와 달리 행을 줄이지 않고 행마다 값을 붙인다.
 - 동점 처리가 셋을 가른다. **RANK** 는 1, 2, 2, 4 / **DENSE_RANK** 는 1, 2, 2, 3 / **ROW_NUMBER** 는 1, 2, 3, 4 다.
@@ -8,7 +12,7 @@
 - 윈도우 함수는 SELECT 절과 ORDER BY 절에만 쓴다. WHERE·HAVING 에 쓰면 **ORA-30483** 이고, 순위로 거르려면 인라인 뷰로 감싼다.
 - 윈도우 함수는 WHERE·GROUP BY·HAVING 이 끝난 행을 대상으로 SELECT 단계에서 계산된다.
 
-## 행을 줄이지 않는 집계
+## 2. 행을 줄이지 않는 집계
 
 W4 의 GROUP BY 는 부서별 합계를 구하면 부서마다 한 행만 남긴다. 사원 이름과 그 사원의 순위를 같이 보려면 행을 그대로 두고 값만 붙여야 한다. 윈도우 함수가 그 일을 한다.
 
@@ -24,7 +28,7 @@ W4 의 GROUP BY 는 부서별 합계를 구하면 부서마다 한 행만 남긴
 - 괄호 안 세 부분은 모두 생략할 수 있다. 다만 순위 함수는 `ORDER BY` 가 필수다.
 - 윈도우 함수가 다루는 묶음을 **파티션**이라 부른다. GROUP BY 의 그룹과 비슷하지만 행을 합치지 않는다.
 
-## RANK · DENSE_RANK · ROW_NUMBER
+## 3. RANK · DENSE_RANK · ROW_NUMBER
 
 급여 내림차순으로 세 함수를 나란히 놓는다. 급여 3000 은 FORD·SCOTT 둘, 1250 은 MARTIN·WARD 둘이다.
 
@@ -57,8 +61,21 @@ SMITH             800         14         12         14
 | DENSE_RANK | 같은 순위 | 건너뛰지 않는다 (2, 2 → **3**) | 12 (서로 다른 급여 수) |
 | ROW_NUMBER | 서로 다른 번호 | 늘 1씩 증가 | 14 |
 
-![급여 3000이 동점인 FORD·SCOTT에서 RANK는 2,2,4로 건너뛰고 DENSE_RANK는 2,2,3으로 건너뛰지 않으며 ROW_NUMBER는 2,3으로 서로 다른 번호를 준다](/diagrams/sqld-w6-rank-ties.svg)
+> ⚠️ **함정**: 윈도우 안의 `ORDER BY` 는 순위를 매기는 순서일 뿐이다. 결과 화면의 행 순서는 문장 끝의 `ORDER BY` 가 정한다. 문장 끝 ORDER BY 를 빼면 순위 순으로 나온다는 보장이 없다.
 
+```demo
+rank3-sqld
+```
+
+```check
+q: 점수가 1위, 공동 2위 둘일 때 다음 사람의 DENSE_RANK는?
++ 3
+- 4
+- 2
+why: RANK면 4입니다.
+```
+
+<!-- more -->
 - 위 표의 RANK 마지막 값이 14 인 것은 EMP 를 급여 내림차순으로 세웠을 때 맨 뒤(SMITH, 800)에 동점이 없기 때문이다. 맨 뒤 값이 동점이면 마지막 순위는 행 수보다 작다. 20번 부서를 급여 오름차순으로 세우면 FORD·SCOTT 이 3000 으로 함께 4위이고 행은 5개다.
 - DENSE_RANK 의 마지막 값은 **서로 다른 값의 개수**다. EMP 의 급여 종류는 12가지다.
 - 올림픽 메달 순위가 RANK 다. 공동 2위가 둘이면 다음 선수는 4위다.
@@ -82,10 +99,9 @@ JONES            2975          4
 
 - 실습 컨테이너에서는 FORD 가 2번이었다. 이 순서는 Oracle 이 보장하지 않는다. 실행 계획이 바뀌면 SCOTT 이 2번이 될 수 있고, 이 사이트의 실습장에서는 실제로 SCOTT 이 2번으로 나온다.
 - 번호를 고정하려면 `ORDER BY SAL DESC, ENAME` 처럼 동점을 가를 두 번째 키를 준다. 위 세 함수 비교의 RN 열이 그렇게 만들었다.
+<!-- /more -->
 
-> ⚠️ **함정**: 윈도우 안의 `ORDER BY` 는 순위를 매기는 순서일 뿐이다. 결과 화면의 행 순서는 문장 끝의 `ORDER BY` 가 정한다. 문장 끝 ORDER BY 를 빼면 순위 순으로 나온다는 보장이 없다.
-
-## 정렬 방향과 NULL
+## 4. 정렬 방향과 NULL
 
 순위 함수도 ORDER BY 의 NULL 규칙을 그대로 따른다. Oracle 은 NULL 을 가장 큰 값으로 본다. 그래서 내림차순이면 NULL 이 맨 앞, 즉 1위가 된다.
 
@@ -107,7 +123,7 @@ TURNER           1500          0          6
 - 커미션이 없는 BLAKE·JAMES 가 공동 1위다. NULL 끼리는 동점으로 처리됐다.
 - 커미션이 있는 사람만 순위를 매기려면 `ORDER BY COMM DESC NULLS LAST` 로 NULL 을 뒤로 보내거나, WHERE 에서 `COMM IS NOT NULL` 로 거른다.
 
-## PARTITION BY — 그룹 안의 순위
+## 5. PARTITION BY — 그룹 안의 순위
 
 `PARTITION BY DEPTNO` 를 넣으면 부서가 바뀔 때마다 순위가 1부터 다시 시작한다.
 
@@ -134,12 +150,15 @@ SELECT DEPTNO, ENAME, SAL, RANK() OVER (PARTITION BY DEPTNO ORDER BY SAL DESC) A
         30 JAMES             950          6
 ```
 
-![DEPTNO 10·20·30 각각 안에서 RANK가 1부터 다시 시작해 14행이 그대로 남으면서 부서별 순위가 매겨진다](/diagrams/sqld-w6-partition-by-reset.svg)
-
 - 행은 14개 그대로다. GROUP BY DEPTNO 였다면 3행으로 줄었다.
 - 20번의 FORD·SCOTT 는 부서 안에서 공동 1위이고, JONES 는 3위다.
 - PARTITION BY 에는 열을 여럿 쓸 수 있다. `PARTITION BY DEPTNO, JOB` 이면 부서·직무 조합마다 따로 센다.
 
+```demo
+partition-rank-sqld
+```
+
+<!-- more -->
 DENSE_RANK 로 바꾸면 같은 파티션 안에서 건너뛰지 않는다. 직무별 급여 오름차순이다.
 
 ```sql
@@ -160,8 +179,9 @@ SALESMAN  ALLEN            1600          3
 ```
 
 - SALESMAN 의 MARTIN·WARD 가 공동 1위, TURNER 는 2위다. RANK 였다면 TURNER 는 3위다.
+<!-- /more -->
 
-## ORDER BY 가 빠지면
+## 6. ORDER BY 가 빠지면
 
 순위 함수는 무엇을 기준으로 줄을 세울지 알아야 한다. `OVER ()` 처럼 비워 두면 오류다.
 
@@ -179,7 +199,7 @@ ORA-30485: missing ORDER BY expression in the window specification
 - ROW_NUMBER 도 Oracle 에서는 같은 ORA-30485 가 난다.
 - SUM·AVG 같은 집계형 윈도우 함수는 `OVER ()` 를 받는다. 전체 행을 한 파티션으로 보고 같은 값을 붙인다(Day 2).
 
-## WHERE 에는 쓸 수 없다 — ORA-30483
+## 7. WHERE 에는 쓸 수 없다 — ORA-30483
 
 "급여 상위 3위까지"를 구하려고 WHERE 에 순위 함수를 넣으면 오류가 난다.
 
@@ -221,6 +241,19 @@ FORD             3000          2
 SCOTT            3000          2
 ```
 
+```demo
+window-where-sqld
+```
+
+```check
+q: 순위로 행을 거르려면?
+- WHERE에 RANK를 쓴다
++ 인라인 뷰로 감싼 뒤 바깥 WHERE
+- HAVING에 쓴다
+why: WHERE에 쓰면 ORA-30483입니다.
+```
+
+<!-- more -->
 - 안쪽 SELECT 가 끝나면 RNK 는 평범한 열이다. 바깥 WHERE 는 그 열을 비교할 뿐이다.
 - 같은 SELECT 의 별칭 `RNK` 를 WHERE 에 써도 안 된다. WHERE 가 SELECT 보다 먼저 처리되기 때문이다(ORA-00904).
 
@@ -248,8 +281,9 @@ SELECT DEPTNO, ENAME, SAL FROM (SELECT DEPTNO, ENAME, SAL, ROW_NUMBER() OVER (PA
 | 3위 급여까지 모두 | DENSE_RANK `<= 3` | FORD·SCOTT·JONES·ADAMS |
 
 - 20번은 우연히 결과가 같다. `<= 1` 로 바꾸면 RANK 는 둘, ROW_NUMBER 는 하나를 돌려준다.
+<!-- /more -->
 
-## 실행 순서상 위치
+## 8. 실행 순서상 위치
 
 W4 Day 2 의 실행 순서에 윈도우 함수를 넣으면 이렇다.
 
@@ -290,7 +324,7 @@ SELECT DEPTNO, SUM(SAL) AS SUM_SAL, RANK() OVER (ORDER BY SUM(SAL) DESC) AS RNK 
 
 - ORDER BY 는 SELECT 다음이라 윈도우 함수를 쓸 수 있다. `ORDER BY RANK() OVER (ORDER BY SAL DESC), ENAME` 은 오류가 나지 않는다.
 
-## OVER 없는 RANK
+## 9. OVER 없는 RANK
 
 `RANK(값) WITHIN GROUP (ORDER BY 열)` 은 윈도우 함수가 아니라 집계 함수다. "이 값이 들어온다면 몇 위인가"를 한 행으로 돌려준다.
 
@@ -309,8 +343,11 @@ SELECT RANK(1500) WITHIN GROUP (ORDER BY SAL DESC) AS RNK FROM EMP;
 
 > 내일은 SUM·AVG 를 OVER 와 함께 쓰는 집계 윈도우 함수와, 앞뒤 행을 가져오는 LAG·LEAD 를 다룬다.
 
-## 📖 용어
+## 10. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **윈도우 함수** : 행을 합치지 않고 행마다 계산 값을 붙이는 함수. `OVER` 절이 붙는다. 분석 함수라고도 부른다.
 - **파티션** : `PARTITION BY` 로 나눈 묶음. 윈도우 함수는 파티션마다 따로 계산한다.
 - **RANK** : 동점에 같은 순위를 주고, 다음 순위는 동점 수만큼 건너뛴다(1, 2, 2, 4).
@@ -319,6 +356,7 @@ SELECT RANK(1500) WITHIN GROUP (ORDER BY SAL DESC) AS RNK FROM EMP;
 - **ORA-30483** : WHERE·HAVING·GROUP BY 처럼 윈도우 함수를 쓸 수 없는 자리에 썼을 때의 오류.
 - **ORA-30485** : 순위 함수의 OVER 안에 ORDER BY 가 없을 때의 오류.
 - **인라인 뷰** : FROM 절의 서브쿼리. 순위를 열로 만든 뒤 바깥에서 거를 때 쓴다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

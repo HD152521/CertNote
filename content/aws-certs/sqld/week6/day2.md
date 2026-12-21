@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 2 - 집계·행 순서 윈도우 함수
 
-## 📌 핵심 정리
+오늘은 윈도우 집계와 누적 범위, 앞뒤 행 함수를 본다.
+
+## 1. 오늘의 요점
 
 - `SUM(SAL) OVER (PARTITION BY DEPTNO)` 는 부서 합계를 그 부서의 모든 행에 붙인다. OVER 안에 ORDER BY 가 없으면 파티션 전체가 계산 범위다.
 - OVER 안에 ORDER BY 를 주면 기본 범위가 `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` 가 되어 **누적 합**이 된다. RANGE 라서 동점 행은 함께 더해진다.
@@ -8,7 +12,7 @@
 - `LAG`·`LEAD(열, 오프셋, 기본값)` 은 앞뒤 행 값을 가져온다. 없는 행이면 NULL, 기본값을 주면 그 값이다.
 - `LAST_VALUE` 는 기본 범위가 현재 행까지라 현재 행 값을 돌려준다. 파티션 끝 값을 원하면 `UNBOUNDED FOLLOWING` 까지 넓힌다.
 
-## 집계 함수에 OVER 를 붙이면
+## 2. 집계 함수에 OVER 를 붙이면
 
 부서 합계와 각 사원의 급여를 한 화면에 놓으려면 GROUP BY 로는 부족하다. GROUP BY 는 부서마다 한 행만 남기기 때문이다. 집계 함수에 OVER 를 붙이면 행은 그대로 두고 집계 값만 옆에 붙는다.
 
@@ -29,13 +33,12 @@ SELECT DEPTNO, ENAME, SAL, SUM(SAL) OVER (PARTITION BY DEPTNO) AS DEPT_SUM, ROUN
         20 SMITH             800      10875       2175          8
 ```
 
+<!-- more -->
 - `OVER ()` 는 WHERE 를 통과한 행 전체를 한 파티션으로 본다. CNT 가 14 가 아니라 8 인 이유다.
 - SUM·AVG·COUNT·MAX·MIN 모두 같은 방식으로 쓴다. 순위 함수와 달리 OVER 안을 비워도 된다.
 - 붙인 값으로 바로 계산할 수 있다. `SAL - AVG(SAL) OVER (PARTITION BY DEPTNO)` 는 부서 평균과의 차이다.
 
 - 30번 평균은 1566.66… 이라 ALLEN(1600)의 차이는 33, JAMES(950)는 −617 이다. W5 에서는 부서 평균을 상관 서브쿼리로 구했다. 윈도우 함수는 테이블을 한 번만 읽고 같은 결과를 낸다.
-
-![PARTITION BY 가 행을 나누고, 집계 함수가 파티션 전체에 같은 값을 붙이는 방식](/diagrams/sqld-w6-partition-window.svg)
 
 이 집계형도 WHERE 에는 쓸 수 없다. 다만 오류 번호가 순위 함수와 다르다.
 
@@ -51,8 +54,9 @@ ORA-00934: group function is not allowed here
 ```
 
 - 실습 컨테이너(23ai)는 집계 함수 이름에서 먼저 걸려 ORA-00934 를 냈다. 어느 쪽이든 WHERE 에 쓸 수 없다는 결론은 같다. 인라인 뷰로 감싸 거른다.
+<!-- /more -->
 
-## 누적 합 — ORDER BY 를 넣는 순간
+## 3. 누적 합 — ORDER BY 를 넣는 순간
 
 OVER 안에 ORDER BY 를 넣으면 같은 SUM 이 전혀 다른 값을 낸다. 30번 부서를 급여 오름차순으로 본다.
 
@@ -84,7 +88,11 @@ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 | ORDER BY 있음, 윈도우 절 없음 | 처음 ~ 현재 행 (RANGE) | 누적 합 |
 | ORDER BY + 윈도우 절 | 적어 준 범위 | 그 범위의 합 |
 
-## RANGE 의 함정 — 동점은 같이 더한다
+```demo
+running-sqld
+```
+
+## 4. RANGE 의 함정 — 동점은 같이 더한다
 
 위 예제는 `ORDER BY SAL, ENAME` 으로 동점을 갈랐다. `ORDER BY SAL` 만 쓰면 MARTIN·WARD(1250)의 누적 합이 같아진다.
 
@@ -109,7 +117,15 @@ BLAKE            2850       9400       9400
 
 > ⚠️ **함정**: "ORDER BY 만 주면 한 행씩 더하는 누적 합"이라고 외우면 틀린다. 기본은 RANGE 라서 정렬 값이 같은 행은 같은 누적 값을 받는다. 동점이 있는 보기에서는 동점 행의 값을 먼저 확인한다.
 
-## ROWS 와 RANGE, 윈도우 절 읽기
+```check
+q: OVER (ORDER BY SAL)의 누적 합에서 동점 행은?
++ 같은 누적 값을 받는다
+- 한 행씩 더해진다
+- NULL이 된다
+why: 기본 범위가 RANGE라서 동점은 함께 더합니다.
+```
+
+## 5. ROWS 와 RANGE, 윈도우 절 읽기
 
 윈도우 절은 `ROWS|RANGE BETWEEN 시작 AND 끝` 모양이다.
 
@@ -120,8 +136,6 @@ BLAKE            2850       9400       9400
 | `CURRENT ROW` | 현재 행 (RANGE 면 같은 값의 행 전부) |
 | `n FOLLOWING` | 현재 행에서 n 뒤 (RANGE 면 정렬 값 + n) |
 | `UNBOUNDED FOLLOWING` | 파티션 마지막 행 |
-
-![ROWS는 물리적인 행 하나하나를 세고, RANGE는 현재 행과 정렬 값이 같은 행 전부를 창에 넣어 동점 행끼리 같은 누적 값을 만든다](/diagrams/sqld-w6-window-frame.svg)
 
 - `BETWEEN` 을 생략하고 시작만 쓰면 끝은 CURRENT ROW 다.
 - 시작이 끝보다 뒤에 오면 안 된다. `BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` 은 "현재 행부터 끝까지"의 합이고, 순서를 뒤집으면 ORA-30486 이다.
@@ -145,6 +159,11 @@ ALLEN            1600 1983.33333       5950
 BLAKE            2850       2225       4450
 ```
 
+```demo
+rows-range-sqld
+```
+
+<!-- more -->
 - 첫 행 JAMES 는 앞 행이 없어 두 행(950 + 1250)만 더한다. 평균도 2로 나눈 1100 이다.
 - 마지막 BLAKE 도 뒤 행이 없어 ALLEN 과 BLAKE 두 행이다.
 
@@ -169,8 +188,9 @@ BLAKE            2850          1
 
 - TURNER(1500)의 범위는 1350~1650 이라 TURNER·ALLEN 두 명이다.
 - RANGE 에 숫자를 쓰려면 ORDER BY 열이 숫자나 날짜 하나여야 한다. `ORDER BY SAL, ENAME` 처럼 둘을 주면 ORA-30486 이다.
+<!-- /more -->
 
-## LAG · LEAD — 앞뒤 행 값
+## 6. LAG · LEAD — 앞뒤 행 값
 
 `LAG(열)` 은 정렬 순서상 바로 앞 행, `LEAD(열)` 은 바로 뒤 행의 값을 가져온다. 30번 부서를 입사일 순으로 본다.
 
@@ -207,12 +227,18 @@ MARTIN     1981-09-28       1250       2850       2850 JAMES
 JAMES      1981-12-03        950       1500       1500 NONE
 ```
 
+```demo
+lag-lead-sqld
+```
+
+<!-- more -->
 - `LAG(SAL, 2)` 는 두 행 앞이다. 앞쪽 두 행은 가져올 행이 없어 NULL 이다.
 - 세 번째 인자 0 을 주면 NULL 대신 0 이 나온다. `NVL(LAG(SAL, 2), 0)` 과 같은 결과다.
 - PARTITION BY 를 주면 파티션 경계를 넘지 않는다. 부서가 바뀌는 첫 행의 LAG 는 다시 NULL 이다. 입사일 순 `LAG(ENAME) OVER (PARTITION BY DEPTNO ORDER BY HIREDATE)` 에서 10번 첫 입사자 CLARK 과 20번 첫 입사자 SMITH 는 NULL 을 받는다.
 - LAG·LEAD 는 ORDER BY 가 필수이고 윈도우 절을 받지 않는다. `LAG(SAL) OVER (ORDER BY SAL ROWS 1 PRECEDING)` 은 ORA-03097 이다.
+<!-- /more -->
 
-## FIRST_VALUE · LAST_VALUE
+## 7. FIRST_VALUE · LAST_VALUE
 
 FIRST_VALUE 는 창의 첫 행, LAST_VALUE 는 창의 마지막 행 값이다. 창의 범위가 결과를 정한다.
 
@@ -235,7 +261,15 @@ JAMES             950 BLAKE      JAMES      JAMES
 - LAST_VALUE 는 기본 범위의 끝이 현재 행이다. 그래서 LAST_DEF 는 자기 이름이 나온다.
 - 파티션의 마지막 값(최저 급여자 JAMES)을 원하면 끝을 `UNBOUNDED FOLLOWING` 으로 넓힌다. LAST_FULL 이 그 결과다.
 
-## 비율과 분포
+```check
+q: LAST_VALUE가 현재 행 값을 돌려주는 이유는?
+- 정렬이 거꾸로라서
++ 기본 범위가 현재 행까지라서
+- NULL을 건너뛰어서
+why: UNBOUNDED FOLLOWING까지 넓힙니다.
+```
+
+## 8. 비율과 분포
 
 | 함수 | 계산 | 범위 |
 |------|-----|-----|
@@ -261,6 +295,7 @@ JAMES             950       .101       .101
 
 - RATIO_TO_REPORT 는 `SAL / SUM(SAL) OVER ()` 와 같다. OVER 안에 ORDER BY 를 넣으면 ORA-30487 이다.
 
+<!-- more -->
 ```sql
 SELECT ENAME, SAL, RANK() OVER (ORDER BY SAL) AS RNK, PERCENT_RANK() OVER (ORDER BY SAL) AS PR, ROUND(CUME_DIST() OVER (ORDER BY SAL), 4) AS CD FROM EMP WHERE DEPTNO = 30 ORDER BY SAL, ENAME;
 ```
@@ -307,9 +342,13 @@ SMITH             800          4
 - NTILE 은 동점을 보지 않는다. 행 수만 보고 자른다. 동점이 묶음 경계에 걸리면 같은 급여가 다른 묶음에 들어갈 수 있다.
 
 > 내일은 ROWNUM 과 FETCH FIRST 로 상위 n 행만 남기는 Top N 쿼리를 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 9. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **집계 윈도우 함수** : SUM·AVG·COUNT·MAX·MIN 에 OVER 를 붙인 형태. 행을 줄이지 않고 집계 값을 붙인다.
 - **윈도우 절** : `ROWS|RANGE BETWEEN … AND …`. 현재 행 기준으로 계산에 넣을 행의 범위를 정한다.
 - **ROWS** : 물리적인 행 개수로 범위를 잡는다. 동점도 한 행씩 따로 센다.
@@ -318,6 +357,7 @@ SMITH             800          4
 - **LAG / LEAD** : 정렬 순서상 앞 / 뒤 n 번째 행의 값을 가져온다. 없으면 기본값(생략 시 NULL).
 - **CUME_DIST** : 현재 값 이하인 행의 비율. 누적 분포라 부른다.
 - **NTILE** : 정렬된 행을 n 개 묶음으로 나눠 묶음 번호를 붙인다. 나머지는 앞 묶음부터 하나씩 더 받는다.
+<!-- /more -->
 
 ## 📝 연습 문제
 
