@@ -1564,6 +1564,144 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w10d1-map-mla-c01": {
+    "nodes": [
+      {
+        "name": "수집·저장",
+        "sub": "S3·Kinesis·Glue"
+      },
+      {
+        "name": "준비·특성",
+        "sub": "Data Wrangler·Feature Store·Clarify"
+      },
+      {
+        "name": "학습",
+        "sub": "Training·알고리즘·AMT"
+      },
+      {
+        "name": "평가",
+        "sub": "지표·누수 점검"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "도메인 1: 데이터가 어디서 와서 어디에 쌓이는지 정리합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "변환 도구와 특성, 편향·설명가능성을 점검합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "도메인 2: 알고리즘을 고르고 입력 모드·Spot·튜닝으로 학습합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "불균형 여부에 맞는 지표로 평가합니다"
+      }
+    ]
+  },
+  "w10d2-map-mla-c01": {
+    "nodes": [
+      {
+        "name": "배포",
+        "sub": "추론 옵션·고급 배포"
+      },
+      {
+        "name": "자동화",
+        "sub": "Pipelines·Registry·CI/CD"
+      },
+      {
+        "name": "감시",
+        "sub": "Model Monitor·CloudWatch"
+      },
+      {
+        "name": "보안·거버넌스",
+        "sub": "IAM·VPC·KMS·CloudTrail"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "도메인 3: 요청 패턴으로 추론 옵션을 고릅니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "배포를 손이 아니라 반복 가능한 파이프라인으로 만듭니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "도메인 4: 배포 후 드리프트와 시스템 건강을 감시합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "권한·격리·암호화와 감사 도구로 통제합니다"
+      }
+    ]
+  },
+  "w10d5-time-mla-c01": {
+    "nodes": [
+      {
+        "name": "문항 읽기",
+        "sub": "질문·한정어 먼저"
+      },
+      {
+        "name": "도메인 찍기",
+        "sub": "서비스 지도의 어느 칸"
+      },
+      {
+        "name": "소거",
+        "sub": "조건을 어긴 보기 제거"
+      },
+      {
+        "name": "표시하고 넘김",
+        "sub": "문항당 평균 2분"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "질문 문장과 부정어·한정어(MOST·LEAST·TWO)를 먼저 읽습니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "이 문항의 도메인과 정답을 가르는 키워드를 말로 정리합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "조건 하나라도 어기는 보기를 지웁니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "막히면 즉시 찍고 표시하고 넘어갑니다. 한 문항에 5분 이상 쓰지 않습니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -3471,6 +3609,106 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "자동 종료와 비용 모니터링을 갖춥니다"
+      }
+    ]
+  },
+  "w10d3-map-mla-c01": {
+    "boxes": [
+      {
+        "name": "도메인 1",
+        "sub": "데이터 준비 28%"
+      },
+      {
+        "name": "도메인 2",
+        "sub": "모델 개발 26%"
+      },
+      {
+        "name": "도메인 3",
+        "sub": "배포 22%"
+      },
+      {
+        "name": "도메인 4",
+        "sub": "모니터링·보안 24%"
+      }
+    ],
+    "options": [
+      {
+        "label": "S3·Glue·Feature Store·Clarify 단서",
+        "on": [
+          0
+        ],
+        "note": "수집, 변환, 특성, 편향이 나오면 이 칸입니다"
+      },
+      {
+        "label": "알고리즘·튜닝·평가 지표 단서",
+        "on": [
+          1
+        ],
+        "note": "학습과 평가의 칸입니다"
+      },
+      {
+        "label": "추론 옵션·Pipelines·CI/CD 단서",
+        "on": [
+          2
+        ],
+        "note": "배포와 오케스트레이션의 칸입니다"
+      },
+      {
+        "label": "Model Monitor·IAM·KMS·비용 단서",
+        "on": [
+          3
+        ],
+        "note": "운영과 보안, 유지보수의 칸입니다"
+      }
+    ]
+  },
+  "w10d4-translate-mla-c01": {
+    "boxes": [
+      {
+        "name": "Recall·F1·AUC",
+        "sub": "불균형 지표"
+      },
+      {
+        "name": "DeepAR·RCF·K-Means·PCA",
+        "sub": "알고리즘 매핑"
+      },
+      {
+        "name": "서버리스·비동기·배치",
+        "sub": "0까지 줄여야 할 때"
+      },
+      {
+        "name": "MME·Inferentia",
+        "sub": "비용 절감"
+      }
+    ],
+    "options": [
+      {
+        "label": "사기·질병·이탈처럼 불균형, 놓치면 안 됨",
+        "on": [
+          0
+        ],
+        "note": "Accuracy가 아니라 Recall·F1·AUC입니다"
+      },
+      {
+        "label": "시계열·이상치·군집·차원 축소",
+        "on": [
+          1
+        ],
+        "note": "시계열=DeepAR, 이상치=RCF, 군집=K-Means, 차원축소=PCA"
+      },
+      {
+        "label": "트래픽이 0까지 떨어지니 0대로 스케일하라",
+        "on": [
+          2
+        ],
+        "note": "실시간은 최소 1대 유지입니다. 0이 필요하면 서버리스·비동기·배치"
+      },
+      {
+        "label": "동종 다수 모델, 딥러닝 추론 비용",
+        "on": [
+          3
+        ],
+        "note": "동종 다수 모델은 MME, 딥러닝 추론은 Inferentia"
       }
     ]
   },
