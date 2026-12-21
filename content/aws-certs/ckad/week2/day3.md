@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 프로브와 API 사용 중단
 
-## 📌 핵심 정리
-
-- liveness 프로브는 멈춘 컨테이너를 재시작하고, readiness 프로브는 Pod를 Service 엔드포인트에서 뺄 뿐이다.
-- startup 프로브는 느리게 뜨는 애플리케이션이 시작할 때까지 나머지 두 프로브를 미룬다.
-- 프로브 방식은 `httpGet`, `tcpSocket`, `exec`, `grpc`다.
-- deprecated API 버전은 한동안 동작하다가 제거된다. 매니페스트는 제공 중인 버전을 써야 한다.
-- 클러스터가 무엇을 제공하는지는 `kubectl api-resources`, `api-versions`, `explain`으로 확인한다.
+오늘은 세 가지 프로브의 역할과 실패했을 때의 효과, 그리고 제거된 API 버전을 고치는 법을 본다.
 
 ## 세 가지 프로브
 
@@ -20,7 +15,17 @@
 - readiness는 컨테이너가 살아 있는 동안 계속 돌기 때문에 Pod가 엔드포인트에서 빠졌다가 다시 들어올 수 있다.
 - DB에 의존하는 liveness 검사는 DB가 죽으면 모든 Pod를 재시작시킬 수 있다. liveness는 자기 자신만 검사한다.
 
-![startup 프로브가 성공해야 readiness 와 liveness 프로브가 돌고, 실패 효과는 서로 다르다.](/diagrams/ckad-w2-probe-roles.svg)
+```demo
+probe-roles-ckad
+```
+
+```check
+q: readiness 프로브가 실패하면 일어나는 일은?
+- 컨테이너가 재시작된다
++ ready 엔드포인트에서 빠지고 재시작은 없다
+- Pod 가 삭제된다
+why: 재시작은 liveness 와 startup 의 효과입니다.
+```
 
 ## 프로브 설정
 
@@ -66,6 +71,14 @@ livenessProbe:
 readinessProbe:
   grpc:
     port: 9000
+```
+
+```check
+q: failureThreshold 30, periodSeconds 5 인 startup 프로브의 시작 허용 시간은?
+- 30초
++ 150초
+- 5초
+why: failureThreshold × periodSeconds 입니다.
 ```
 
 ## 프로브 문제 진단
@@ -141,6 +154,10 @@ spec:
 - `httpGet`은 `httpHeaders`로 헤더를 넣을 수 있고, `scheme: HTTPS`는 인증서를 검증하지 않는다.
 - 프로브는 컨테이너별로 정의한다. 멀티 컨테이너 Pod는 모든 컨테이너가 ready여야 ready다.
 
+```demo
+probe-type-pick-ckad
+```
+
 ## 오래된 매니페스트 고치기
 
 1. `kubectl apply --dry-run=server -f FILE`을 실행해 오류나 경고를 읽는다.
@@ -148,7 +165,35 @@ spec:
 3. `kubectl explain KIND.spec --api-version=...`으로 필드를 비교한다.
 4. 적용한 뒤 `kubectl get KIND NAME -o yaml`로 확인한다.
 
-## 실습 과제
+```check
+q: batch/v1beta1 CronJob 매니페스트가 no matches for kind 로 실패한다. 할 일은?
+- kubectl delete 후 다시 적용
++ apiVersion 을 batch/v1 으로 바꾼다
+- Alpha 기능을 켠다
+why: 제거된 버전은 제공하지 않으므로 현재 버전으로 바꿉니다.
+```
+
+## 경고와 필드 오류
+
+| 메시지 | 할 일 |
+|---|---|
+| 버전이 deprecated라는 경고 | 객체는 받아들여졌지만 매니페스트를 고친다 |
+| `no matches for kind` | 제공하지 않는 버전이므로 `apiVersion` 변경 |
+| `unknown field` | 필드가 옮겨졌거나 이름이 바뀜, `kubectl explain` 확인 |
+| `missing required field` | `pathType`처럼 새 버전에서 필수인 필드 |
+
+- 서버 측 dry run은 객체를 저장하지 않고 실제 API로 검증한다.
+
+## 정리와 직접 해보기
+
+- liveness 프로브는 멈춘 컨테이너를 재시작하고, readiness 프로브는 Pod를 Service 엔드포인트에서 뺄 뿐이다.
+- startup 프로브는 느리게 뜨는 애플리케이션이 시작할 때까지 나머지 두 프로브를 미룬다.
+- 프로브 방식은 `httpGet`, `tcpSocket`, `exec`, `grpc`다.
+- deprecated API 버전은 한동안 동작하다가 제거된다. 매니페스트는 제공 중인 버전을 써야 한다.
+- 클러스터가 무엇을 제공하는지는 `kubectl api-resources`, `api-versions`, `explain`으로 확인한다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Configure Liveness, Readiness and Startup Probes", "Deprecated API Migration Guide".
 
@@ -209,18 +254,7 @@ kubectl get pod slow -w          # becomes 1/1 without restarts
 - liveness가 다른 서비스에 의존하지 않는다.
 - `timeoutSeconds`가 부하 상태의 엔드포인트에 충분하다.
 
-## 경고와 필드 오류
-
-| 메시지 | 할 일 |
-|---|---|
-| 버전이 deprecated라는 경고 | 객체는 받아들여졌지만 매니페스트를 고친다 |
-| `no matches for kind` | 제공하지 않는 버전이므로 `apiVersion` 변경 |
-| `unknown field` | 필드가 옮겨졌거나 이름이 바뀜, `kubectl explain` 확인 |
-| `missing required field` | `pathType`처럼 새 버전에서 필수인 필드 |
-
-- 서버 측 dry run은 객체를 저장하지 않고 실제 API로 검증한다.
-
-## 📖 용어
+### 📖 용어
 
 - **프로브** : kubelet이 컨테이너에 주기적으로 하는 검사.
 - **liveness** : 컨테이너를 재시작해야 하는지 판단하는 검사.
@@ -229,6 +263,7 @@ kubectl get pod slow -w          # becomes 1/1 without restarts
 - **deprecation** : API가 나중에 제거된다는 예고.
 - **API 그룹** : `batch`, `apps`처럼 관련 리소스를 묶는 이름 공간.
 - **제공 버전** : 클러스터가 지금 받아들이는 API 버전.
+<!-- /more -->
 
 ## 📝 연습 문제
 

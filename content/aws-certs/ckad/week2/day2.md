@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - Helm과 Kustomize
 
-## 📌 핵심 정리
-
-- Helm은 차트를 이름 있는 릴리스로 설치하고, 되돌릴 수 있는 리비전 기록을 남긴다.
-- 값은 `-f values.yaml`이나 `--set key=value`로 덮어쓰며, `--set`의 우선순위가 더 높다.
-- Kustomize는 템플릿 없이 `kustomization.yaml`로 순수 YAML 위에 변경을 덧입힌다.
-- `kubectl apply -k 디렉터리`는 적용하고, `kubectl kustomize 디렉터리`는 결과만 출력한다.
-- 시험 중 `helm.sh/docs`와 `kubernetes.io/docs`를 열람할 수 있다.
+오늘은 Helm 릴리스를 설치·업그레이드·롤백하는 법과, 템플릿 없이 YAML 을 덧입히는 Kustomize 를 비교한다.
 
 ## Helm 기본
 
@@ -51,7 +46,17 @@ helm uninstall my-web -n web
 - `rollback`은 예전 리비전을 복사한 새 리비전을 만든다.
 - 릴리스는 네임스페이스에 속한다. 안 보이면 `helm list -A`를 실행한다.
 
-![설치와 업그레이드가 리비전을 쌓고 롤백은 예전 리비전을 복사한 새 리비전을 만든다.](/diagrams/ckad-w2-helm-revisions.svg)
+```demo
+helm-revision-ckad
+```
+
+```check
+q: helm rollback my-web 1 을 실행하면 리비전 번호는?
+- 리비전 번호가 1로 돌아간다
++ 리비전 1을 복사한 새 리비전이 생긴다
+- 리비전 2가 지워진다
+why: rollback 도 기록을 쌓습니다.
+```
 
 ## Kustomize 기본
 
@@ -129,6 +134,18 @@ kubectl delete -k overlays/prod
 | 릴리스 기록 | 있음 | 없음 |
 | kubectl 내장 | 아니오 | 예 |
 
+```demo
+helm-vs-kustomize-ckad
+```
+
+```check
+q: helm upgrade 에 새 --set 만 주면 이전에 덮어쓴 값은?
+- 항상 유지된다
++ --reuse-values 가 없으면 유지되지 않는다
+- 자동으로 values 파일에 저장된다
+why: 이전 값을 이어 쓰려면 --reuse-values 나 values 파일을 씁니다.
+```
+
 ## 바꾸기 전에 살펴보기
 
 ```bash
@@ -174,7 +191,24 @@ spec:
 - 빌드가 `no such file or directory`라고 하면 `resources`와 `patches`의 상대 경로를 확인한다.
 - 적용하기 전에 `kubectl kustomize`를 먼저 실행해 출력을 읽는다.
 
-## 실습 과제
+## 패키징 과제의 시험 습관
+
+- 입력하기 전에 릴리스 이름, 네임스페이스, 차트, 버전을 문제에서 확인한다.
+- `helm repo list`에 없을 때만 리포지토리를 추가한다.
+- 변경한 뒤에는 `helm list -n NS`와 `kubectl get pods -n NS`로 확인한다.
+- Kustomize 과제에서 overlay 변경을 요구하면 base를 고치지 않는다.
+- overlay에서 줄을 지워도 이미 적용된 객체는 삭제되지 않으므로 직접 지운다.
+
+## 정리와 직접 해보기
+
+- Helm은 차트를 이름 있는 릴리스로 설치하고, 되돌릴 수 있는 리비전 기록을 남긴다.
+- 값은 `-f values.yaml`이나 `--set key=value`로 덮어쓰며, `--set`의 우선순위가 더 높다.
+- Kustomize는 템플릿 없이 `kustomization.yaml`로 순수 YAML 위에 변경을 덧입힌다.
+- `kubectl apply -k 디렉터리`는 적용하고, `kubectl kustomize 디렉터리`는 결과만 출력한다.
+- 시험 중 `helm.sh/docs`와 `kubernetes.io/docs`를 열람할 수 있다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `helm.sh/docs`, `kubernetes.io/docs`의 "Declarative Management of Kubernetes Objects Using Kustomize".
 
@@ -227,15 +261,7 @@ helm list -A | grep demo || echo "not installed"
 
 - `helm install` 성공은 객체가 제출됐다는 뜻일 뿐이다. Pod는 직접 확인한다.
 
-## 패키징 과제의 시험 습관
-
-- 입력하기 전에 릴리스 이름, 네임스페이스, 차트, 버전을 문제에서 확인한다.
-- `helm repo list`에 없을 때만 리포지토리를 추가한다.
-- 변경한 뒤에는 `helm list -n NS`와 `kubectl get pods -n NS`로 확인한다.
-- Kustomize 과제에서 overlay 변경을 요구하면 base를 고치지 않는다.
-- overlay에서 줄을 지워도 이미 적용된 객체는 삭제되지 않으므로 직접 지운다.
-
-## 📖 용어
+### 📖 용어
 
 - **차트** : Kubernetes 템플릿과 기본값을 담은 Helm 패키지.
 - **릴리스** : 고유한 이름과 기록을 가진 설치된 차트 인스턴스.
@@ -244,6 +270,7 @@ helm list -A | grep demo || echo "not installed"
 - **base** : overlay들이 바탕으로 삼는 공통 매니페스트.
 - **patch** : 선택한 필드만 바꾸는 부분 객체.
 - **generator** : 리터럴이나 파일로 ConfigMap·Secret을 만드는 Kustomize 기능.
+<!-- /more -->
 
 ## 📝 연습 문제
 
