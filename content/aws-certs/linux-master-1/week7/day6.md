@@ -1,12 +1,19 @@
+<!-- layout: steps -->
 # Day 6 - 가상화 관리: 하이퍼바이저·KVM·컨테이너로 한 서버를 여럿처럼 쓰기
 
-## 📌 핵심 정리
+오늘은 하이퍼바이저·KVM·컨테이너로 서버 한 대를 여러 대처럼 쓰는 방법과 그 차이를 본다.
 
+## 먼저 한눈에 보기
+
+
+
+<!-- more -->
 - 가상화의 유일한 분기점은 **커널을 새로 띄우느냐(VM), 빌려 쓰느냐(컨테이너)**다. VM은 무겁고(수 GB·수십 초) 다른 OS도 돌리며, 컨테이너는 가볍고(수십 MB·1초) **리눅스 커널 위에서만** 돈다.
 - **전가상화**는 게스트 커널 수정이 **불필요**(하이퍼바이저가 가로챔, KVM·ESXi), **반가상화**는 커널을 고쳐 **하이퍼콜**로 요청한다(Xen PV).
 - **Type 1**은 하드웨어 바로 위(Xen·ESXi·Hyper-V·**KVM**), **Type 2**는 호스트 OS 위의 응용 프로그램(VirtualBox·VMware Workstation).
 - KVM은 **CPU·메모리**를 하드웨어 가속하고 **QEMU**가 주변 장치를 흉내 내며 **libvirt/virsh**가 관리한다. **`destroy`(강제 종료) ≠ `undefine`(정의 삭제).**
 - 컨테이너는 **namespace(시야 격리) + cgroup(자원 제한)**만으로 성립한다. Docker에서는 **`rm`(컨테이너)/`rmi`(이미지)**, **`-p 호스트:컨테이너`**, Dockerfile의 **`RUN`(빌드 시점)/`CMD`(실행 시점)** 구분이 핵심.
+<!-- /more -->
 
 ## 전가상화와 반가상화
 
@@ -21,14 +28,16 @@
 
 전가상화는 게스트를 "속인다". 게스트 커널은 진짜 하드웨어 위에 있다고 믿고 특권 명령을 실행하는데 하이퍼바이저가 그것을 가로채(trap) 대신 처리한다 — Windows처럼 소스를 손댈 수 없는 OS를 돌리는 이유다. 반가상화는 게스트 커널을 수정해 특권 명령 대신 **하이퍼콜(hypercall)**로 부탁하게 만든다.
 
+<!-- more -->
 전가상화의 성능 문제는 Intel **VT-x**·AMD **AMD-V**가 해결했다. CPU가 게스트 모드를 직접 제공해 가로채기 비용을 없앴고, 그래서 전가상화가 표준이 됐다. 반가상화는 I/O 영역(virtio)에만 남았다.
 
 ```bash
 grep -E 'vmx|svm' /proc/cpuinfo     # Intel=vmx, AMD=svm 플래그가 보이면 지원
 grep -c -E 'vmx|svm' /proc/cpuinfo  # 일치한 줄 수(0이면 미지원 또는 BIOS 비활성). 'vmx flags' 줄도 세므로 코어 수는 아님
 ```
+<!-- /more -->
 
-## 하이퍼바이저 Type 1 vs Type 2
+## 하이퍼바이저 Type 1 과 Type 2
 
 - **하이퍼바이저(VMM)**는 가상 머신을 만들고 물리 자원을 나눠주는 계층이다.
 - 분류 기준은 하나 — **하드웨어 바로 위인가, 호스트 OS 위인가.**
@@ -58,7 +67,11 @@ grep -c -E 'vmx|svm' /proc/cpuinfo  # 일치한 줄 수(0이면 미지원 또는
 
 > ⚠️ **함정**: **KVM의 분류**가 헷갈리는 지점이다. KVM은 커널 모듈이라 "호스트 OS 위"처럼 보이지만, 적재되는 순간 **리눅스 커널 자체가 하이퍼바이저로 변신**한다. 그래서 통상 **Type 1**으로 분류하며, 시험 보기도 "KVM = Type 1, VirtualBox = Type 2"가 표준이다.
 
-## KVM — 리눅스 커널이 곧 하이퍼바이저
+```demo
+w7d6-type-linux-master-1
+```
+
+## KVM — 커널이 곧 하이퍼바이저
 
 - **KVM(Kernel-based Virtual Machine)**은 커널 2.6.20부터 메인라인에 포함된 리눅스 표준 가상화다.
 - 핵심은 **커널 모듈**이라는 점 — 어제 배운 모듈 관리 명령이 그대로 적용된다.
@@ -78,8 +91,11 @@ ls -l /dev/kvm         # KVM이 노출하는 문자 장치(crw-rw----)
 
 KVM과 QEMU는 경쟁자가 아니라 **분업 관계**다. KVM은 CPU·메모리만 하드웨어 가속으로 담당하고, 디스크 컨트롤러·NIC·VGA 같은 주변 장치는 QEMU가 흉내 낸다. "KVM은 CPU, QEMU는 장치"로 외운다.
 
-![KVM 은 CPU·메모리를, QEMU 는 장치를 맡고 libvirt 와 virsh 가 그 위에서 관리한다](/diagrams/linux-master-1-w7-kvm-stack.svg)
+```demo
+w7d6-kvm-linux-master-1
+```
 
+<!-- more -->
 ```bash
 # RHEL/CentOS/Rocky 계열
 dnf install qemu-kvm libvirt virt-install virt-manager
@@ -87,6 +103,9 @@ dnf install qemu-kvm libvirt virt-install virt-manager
 apt install qemu-kvm libvirt-daemon-system virtinst virt-manager
 systemctl enable --now libvirtd      # 공통: libvirt 데몬 기동
 ```
+<!-- /more -->
+
+## virsh — 가상 머신 관리
 
 ### virsh — 가상 머신 관리 명령
 
@@ -109,6 +128,15 @@ virsh autostart vm1         # 호스트 부팅 시 자동 시작
 
 > ⚠️ **함정**: `virsh destroy`는 이름과 달리 **가상 머신을 지우지 않는다.** 전원 코드를 뽑듯 강제로 끄는 것이며, 디스크와 정의는 남아 `virsh start`로 다시 켤 수 있다. 등록을 지우는 명령은 `virsh undefine`이다.
 
+```check
+q: virsh destroy vm1 이 하는 일은?
+- 도메인 정의를 지운다
++ 전원을 뽑듯 강제 종료하며 정의는 남는다
+- 정상 종료 신호를 보낸다
+why: 삭제는 virsh undefine 이고, destroy 는 강제 종료라 다시 start 할 수 있습니다.
+```
+
+<!-- more -->
 libvirt가 존재하는 이유는 **추상화**다. `virsh` 명령은 KVM뿐 아니라 Xen·LXC에도 통하며 접속 URI만 바꾸면 된다. 도메인 XML은 `/etc/libvirt/qemu/`, 디스크 이미지 기본 저장소는 `/var/lib/libvirt/images/`다.
 
 - 새 VM은 **`virt-install`**로, 디스크 이미지는 **`qemu-img`**로 만든다.
@@ -123,10 +151,9 @@ virt-install --name vm1 --memory 2048 --vcpus 2 \
   --disk path=/var/lib/libvirt/images/vm1.qcow2,size=20 \
   --cdrom /iso/Rocky-9.iso --network bridge=br0 --graphics vnc
 ```
+<!-- /more -->
 
 ## 컨테이너 — 커널을 공유하는 격리
-
-![게스트 커널을 두는 가상 머신과 호스트 커널을 공유하는 컨테이너의 구조 비교](/diagrams/linux-master-1-w7-vm-vs-container.svg)
 
 - 컨테이너는 **게스트 OS를 띄우지 않는다.**
 - 호스트 커널을 그대로 쓰면서 **커널의 두 기능**으로 프로세스를 가둔다.
@@ -150,7 +177,21 @@ virt-install --name vm1 --memory 2048 --vcpus 2 \
 
 "컨테이너는 가벼운 가상 머신"이라는 표현은 시험에서 **오답**이다. 컨테이너에는 게스트 커널도 하이퍼바이저도 없다. 그래서 리눅스 호스트 위에서 Windows 컨테이너를 돌릴 수 없고, 커널 취약점이 뚫리면 격리도 함께 뚫린다.
 
+```demo
+w7d6-vmvsc-linux-master-1
+```
+
+```check
+q: 컨테이너가 자원을 얼마나 쓸 수 있는지 제한하는 커널 기능은?
+- namespace
++ cgroup
+- chroot
+why: namespace 는 시야를, cgroup 은 한도를 맡습니다.
+```
+
+<!-- more -->
 컨테이너의 뿌리는 1979년 유닉스 `chroot`다. 리눅스에서 cgroup·namespace가 커널에 들어오며 기반이 갖춰졌고 LXC가 이를 묶었으며, 2013년 Docker가 **이미지와 레지스트리**라는 유통 개념을 얹으며 폭발적으로 퍼졌다 — 격리 기술보다 "배포 방식"이 혁신이었다.
+<!-- /more -->
 
 ## Docker — 이미지와 컨테이너
 
@@ -175,6 +216,9 @@ docker rmi nginx                             # 이미지 삭제
 docker build -t myapp:1.0 .                  # Dockerfile로 이미지 빌드
 ```
 
+**`docker rm`(컨테이너 삭제)과 `docker rmi`(이미지 삭제)**를 바꿔 쓰는 문제가 있다 — `i`가 붙으면 image다. 또 `-p 8080:80`은 **호스트 포트가 앞, 컨테이너 포트가 뒤**이며 순서를 뒤집은 보기는 오답이다.
+
+<!-- more -->
 | 옵션 | 의미 |
 |------|------|
 | `-d` | detached, 백그라운드 실행 |
@@ -183,10 +227,11 @@ docker build -t myapp:1.0 .                  # Dockerfile로 이미지 빌드
 | `-v 호스트경로:컨테이너경로` | 볼륨·바인드 마운트 |
 | `--name` / `-e KEY=VALUE` / `--rm` | 이름 지정 / 환경 변수 / 종료 시 자동 삭제 |
 
-**`docker rm`(컨테이너 삭제)과 `docker rmi`(이미지 삭제)**를 바꿔 쓰는 문제가 있다 — `i`가 붙으면 image다. 또 `-p 8080:80`은 **호스트 포트가 앞, 컨테이너 포트가 뒤**이며 순서를 뒤집은 보기는 오답이다.
-
 - 컨테이너가 삭제되면 **쓰기 계층이 통째로 사라진다.** 그래서 보존할 데이터는 **볼륨**으로 밖에 둔다.
 - `-v /host/data:/var/lib/mysql`처럼 호스트 디렉터리를 연결하면(**바인드 마운트**) 컨테이너를 지워도 데이터가 남는다.
+<!-- /more -->
+
+## Dockerfile — 이미지를 코드로
 
 ### Dockerfile — 이미지를 코드로 정의하기
 
@@ -220,6 +265,15 @@ CMD ["python3", "app.py"]
 
 **`RUN`과 `CMD`의 시점**이 다르다. `RUN`은 `docker build` 중 실행되어 결과가 이미지에 굳고, `CMD`는 `docker run` 할 때 실행되며 여러 번 써도 **마지막 하나만** 유효하다. `EXPOSE`는 **문서화일 뿐** 외부 접근을 열지 않는다.
 
+```check
+q: 빌드 시점에 실행되어 결과가 이미지에 남는 Dockerfile 지시어는?
++ RUN
+- CMD
+- EXPOSE
+why: RUN 은 docker build 중에, CMD 는 docker run 할 때 실행됩니다.
+```
+
+<!-- more -->
 - **Podman**은 RHEL 8부터 Docker를 대체하는 기본 컨테이너 엔진이다.
 - Docker와의 차이는 두 가지 — **데몬리스**(상주 데몬 dockerd 없이 컨테이너를 직접 띄움), **루트리스**(일반 사용자 권한으로 실행).
 - 옵션은 Docker 호환이라 `podman run -d -p 8080:80 nginx`가 그대로 통한다. 시스템 컨테이너 계열 **LXC/LXD**도 알아둔다.
@@ -234,8 +288,9 @@ ls /sys/fs/cgroup | head               # cgroup 계층
 virsh list --all 2>/dev/null || echo "libvirt 미설치"
 docker ps -a 2>/dev/null || echo "Docker 미설치"
 ```
+<!-- /more -->
 
-## VirtualBox — Type 2의 대표
+## VirtualBox — Type 2 의 대표
 
 - **VirtualBox**는 오라클이 배포하는 대표적 **Type 2** 하이퍼바이저다.
 - GUI 외에 **`VBoxManage`** 명령행 도구를 제공하며, `VBoxManage <하위명령> <VM이름> [옵션]` 구조로 일관된다.
@@ -268,7 +323,7 @@ VBoxManage snapshot "vm1" take "before-update"   # 스냅샷 생성
 | 전가상화 vs 반가상화 | 게스트 커널 수정이 **불필요**면 전, **필요**면 반 |
 | VM vs 컨테이너 | 커널이 **따로** 있으면 VM, **공유**하면 컨테이너 |
 
-## 📖 용어
+## 용어
 
 - **가상화** : 물리 자원을 논리적으로 쪼개 한 대의 서버가 여러 대인 것처럼 동작하게 하는 기술.
 - **하이퍼바이저(VMM)** : 가상 머신을 만들고 물리 자원을 나눠주는 계층. 위치에 따라 Type 1/Type 2로 나뉜다.
