@@ -1,16 +1,18 @@
+<!-- layout: steps -->
 # Day 5 - Week 10 종합: 관찰성 스택을 인시던트로 엮다
 
 한 주 동안 CloudWatch를 다섯 갈래로 쪼개 봤다. 메트릭(시계열·차원·알람), 로그(그룹·스트림·구독·Insights), 워크로드별 관찰성(Container/Lambda Insights·EMF), 사용자 경험 측정(Synthetics·RUM·Evidently). 그런데 시험과 실무에서 이들은 따로 놀지 않는다. 진짜 인시던트는 이 도구들이 한 줄기로 엮여 "탐지 → 진단 → 근본 원인 → 교정 → 예방"으로 흐른다. 오늘은 한 주의 개념을 다시 한번 압축하고, 그것들이 실제 상황에서 어떻게 함께 작동하는지를 시나리오 문제로 종합한다.
-
-종합일의 목표는 단순한 복습이 아니다. 오늘 파고들 것은 도구들 사이의 **이음새(seam)** 다 — 메트릭이 알람을 깨우고, 알람이 Composite로 묶이고, SNS로 사람을 부르고, 그 사람이 Logs Insights로 로그를 뒤지고, 로그에 박힌 correlation ID가 X-Ray 추적으로 이어지는 한 줄기. 옵저버빌리티(observability)라는 단어 자체가 제어이론(Kalman, 1960)에서 왔다 — 시스템이 "관측 가능(observable)"하다는 것은 **출력만 보고 내부 상태 전체를 재구성할 수 있다**는 뜻이다. CloudWatch 스택의 목적도 정확히 그것이다 — 외부 신호(메트릭·로그·추적)만으로 분산 시스템 내부에서 무슨 일이 벌어졌는지를 사후에 재구성하는 능력.
-
-> "모니터링"과 "옵저버빌리티"는 다른 층위다. 모니터링은 **미리 아는 질문**에 답한다("CPU가 80%를 넘었나?"). 옵저버빌리티는 **예상 못 한 질문**에 사후 답하는 능력이다("왜 유독 한국 안드로이드 사용자 결제만, 화요일 오후에만 실패하나?") — 장애 전엔 떠올릴 수조차 없는 질문이다. Charity Majors가 정식화한 이 구분의 핵심은 "고카디널리티 데이터를 임의로 슬라이스할 수 있어야 한다"이고, 그래서 옵저버빌리티는 로그·이벤트의 차원성에 의존한다. 메트릭(저카디널리티)=모니터링, 로그·추적(고카디널리티)=옵저버빌리티로 매핑하면 도구 선택이 명료해진다.
 
 ## Week 10 핵심 압축
 
 **Day 1 — Metrics.** 메트릭의 정체성은 namespace+name+dimensions 전체 조합이고, 차원 카디널리티가 곧 메트릭 수이자 비용이다(Prometheus 시리즈와 동일). EMF는 Lambda/ECS에서 메트릭 API 호출 0으로 로그/메트릭을 통합한다. 알람은 "M out of N" + treat-missing-data라는 디바운싱 모델이라 지표 의미에 따라 missing 처리를 정반대로 골라야 한다(sparse=notBreaching, 하트비트=breaching). Composite Alarm은 알람의 부울 대수로 증상 상관을 표현하고, Anomaly Detection은 계절성 분해로 임계값을 학습하며, Metric Math는 비율 파생 지표를 만든다.
 
 **Day 2 — Logs.** Log Group(정책 단위)/Log Stream(순서 보장 단위)은 Kafka 토픽/파티션과 같은 절충이다. 기본 retention은 무제한이라 비용 함정이다. Subscription Filter는 로그를 실시간으로 Lambda/Kinesis/Firehose로 라우팅하고, Metric Filter는 외부 로그(NGINX)에서 메트릭을 뽑는다(EMF는 내 코드용, Metric Filter는 남의 형식용). Logs Insights는 풀스캔 엔진(스캔량 과금)이고, 비용 통제는 로그 레벨(양)+짧은 retention(시간)+S3 cold(저장소)의 조합이다.
+
+<!-- more -->
+종합일의 목표는 단순한 복습이 아니다. 오늘 파고들 것은 도구들 사이의 **이음새(seam)** 다 — 메트릭이 알람을 깨우고, 알람이 Composite로 묶이고, SNS로 사람을 부르고, 그 사람이 Logs Insights로 로그를 뒤지고, 로그에 박힌 correlation ID가 X-Ray 추적으로 이어지는 한 줄기. 옵저버빌리티(observability)라는 단어 자체가 제어이론(Kalman, 1960)에서 왔다 — 시스템이 "관측 가능(observable)"하다는 것은 **출력만 보고 내부 상태 전체를 재구성할 수 있다**는 뜻이다. CloudWatch 스택의 목적도 정확히 그것이다 — 외부 신호(메트릭·로그·추적)만으로 분산 시스템 내부에서 무슨 일이 벌어졌는지를 사후에 재구성하는 능력.
+
+> "모니터링"과 "옵저버빌리티"는 다른 층위다. 모니터링은 **미리 아는 질문**에 답한다("CPU가 80%를 넘었나?"). 옵저버빌리티는 **예상 못 한 질문**에 사후 답하는 능력이다("왜 유독 한국 안드로이드 사용자 결제만, 화요일 오후에만 실패하나?") — 장애 전엔 떠올릴 수조차 없는 질문이다. Charity Majors가 정식화한 이 구분의 핵심은 "고카디널리티 데이터를 임의로 슬라이스할 수 있어야 한다"이고, 그래서 옵저버빌리티는 로그·이벤트의 차원성에 의존한다. 메트릭(저카디널리티)=모니터링, 로그·추적(고카디널리티)=옵저버빌리티로 매핑하면 도구 선택이 명료해진다.
 
 **Day 3 — Workload Observability.** 세 기둥(로그·메트릭·추적)은 워크로드별 무게중심이 다르다. Container Insights는 DaemonSet 수집기로 클러스터/노드/파드 자원을 본다(ECS는 클러스터 설정, EKS는 에이전트 배포). Lambda Insights는 Extension 사이드카로 함수 동결 중에도 콜드 스타트 init을 측정한다. EMF의 다중 차원 조합은 OLAP 사전 집계처럼 집계 관점을 미리 만들고, 카디널리티는 비용의 핵심 변수라 ID·URL은 정규화하거나 로그로 보낸다.
 
@@ -19,6 +21,7 @@
 > Week 10의 모든 도구를 관통하는 한 가지 프레임이 있다 — **MELT(Metrics, Events, Logs, Traces)** 또는 옵저버빌리티의 신호 분류다. 각 신호는 "카디널리티 대 집계"의 스펙트럼 위 다른 지점에 있다. 메트릭은 저카디널리티·고집계(싸고 빠른 알람), 로그/이벤트는 고카디널리티·저집계(비싸지만 상세), 추적은 인과 연결에 특화. 좋은 관찰성 설계는 "무엇을 메트릭으로, 무엇을 로그로, 무엇을 추적으로 둘지"를 카디널리티와 비용으로 판단하는 일이다. Week 10 내내 반복된 "ID는 로그 필드로, 저카디널리티만 차원으로"가 바로 이 원칙의 적용이다.
 
 > 인시던트 대응에서 이 도구들은 **MTTD(탐지)→MTTA(인지)→MTTR(복구)** 의 타임라인 위에 배치된다. Synthetics/Alarm은 MTTD를 줄이고(빨리 발견), Composite Alarm/SNS는 MTTA를 줄이며(정확히 알림, 노이즈 제거), Logs Insights/X-Ray/Lambda Insights는 MTTR을 줄인다(빠른 근본 원인 규명). 관찰성 투자의 목표는 결국 이 세 시간의 합을 줄이는 것이다. 어느 도구가 어느 단계를 줄이는지를 의식하면, 시나리오에서 "탐지가 늦다"면 Synthetics/알람 민감도를, "원인 규명이 늦다"면 추적/구조화 로그/correlation ID를 답으로 고르게 된다.
+<!-- /more -->
 
 ## 세 기둥을 하나의 표로 — 신호별 자리표
 
@@ -34,19 +37,25 @@ Week 10을 한 장으로 압축하면 다음 표가 된다. 시험장에서 "이
 
 이 표가 말하는 것은 "비용 모델이 신호마다 다르다"는 것이다. 메트릭은 **차원을**, 로그는 **양·보관·스캔을**, 추적은 **샘플링을** 줄인다. 같은 "비용 절감"도 신호별 손잡이가 다르다는 사실이 시나리오에서 함정으로 쓰이기 쉽다.
 
+<!-- more -->
 > 왜 메트릭은 "저카디널리티"여야만 하는가? 시계열 DB는 각 고유 차원 조합마다 별도 메모리 인덱스 항목과 압축 청크를 유지한다. Prometheus가 죽는 가장 흔한 원인이 `user_id`·`request_id`를 label로 넣어 시리즈가 수백만 개로 터지는 "cardinality explosion"이다. CloudWatch는 OOM 대신 시계열당 과금으로 비용을 전가한다 — **차원=인덱스=메모리=돈**. "고카디널리티 식별자는 차원이 아니라 로그 필드로"는 취향이 아니라 자료구조의 강제다. 로그는 순차 append 후 풀스캔(schema-on-read)이라 카디널리티에 무관하게 받아낸다.
+<!-- /more -->
 
 ## 인시던트 라이프사이클 — 도구를 타임라인에 못 박기
 
 도구를 외우는 것과 인시던트 흐름에 배치하는 것은 다른 능력이다. 장애 한 건을 타임라인으로 펼치면 Week 10의 모든 도구가 제 위치에서 한 번씩 등장한다. 가상의 결제 장애를 따라간다.
 
-![탐지, 통지, 진단, 복구, 예방 단계에 Week 10 도구를 배치한 인시던트 타임라인](/diagrams/dop-c02-w10-incident-timeline.svg)
-
 `T+0초`. 결제 Lambda의 다운스트림 DynamoDB가 throttle을 뱉기 시작한다. 사용자는 아직 모른다. `T+30초`. 결제 엔드포인트를 1분 주기(Canary의 가장 짧은 일정)로 찌르던 Synthetics API Canary가 5xx를 받는다. (주기가 5분이면 탐지가 최대 5분 늦어지고, 1분 period 알람에 "3 out of 5"를 걸면 최소 3분이 걸려 이 타임라인을 맞출 수 없다.) **여기까지가 MTTD(탐지)** 다. `T+1분`. 5xx 알람과 지연 p99 알람이 Composite Alarm의 `AND`를 만족해 단 하나의 페이지가 온콜에게 SNS로 간다 — 개별 알람 노이즈가 아니라 "사용자가 실제로 영향받는 증상 조합" 하나만. **여기가 MTTA(인지)** 다. `T+3분`. 온콜이 Logs Insights를 열어 `filter @message like /ProvisionedThroughputExceeded/`로 원인을 좁히고, 로그에 박힌 correlation ID로 X-Ray 추적을 열어 "API GW→Lambda→DynamoDB" 중 DynamoDB 단계가 빨갛게 물든 것을 본다. **여기가 MTTR(복구)의 시작** 이다. `T+8분`. On-Demand 전환 또는 용량 증설로 복구. `T+1일`. 포스트모템에서 "DynamoDB 용량 알람이 없었다"는 예방 항목이 나와 새 알람과 Anomaly Detection 밴드가 추가된다.
 
+```demo
+w10d5-1-dop-c02
+```
+
+<!-- more -->
 이 타임라인의 교훈은 **각 도구가 줄이는 시간이 정해져 있다**는 것이다. "장애를 너무 늦게 알았다(MTTD)"면 Synthetics 주기·"M out of N"의 N을, "알람은 떴는데 뭐가 진짜인지 몰랐다(MTTA)"면 Composite·알람 통폐합을, "원인 찾는 데 한 시간 걸렸다(MTTR)"면 구조화 로그·correlation ID·X-Ray를 고른다.
 
 > 2017년 2월 AWS S3 us-east-1 대규모 장애. 엔지니어의 명령어 입력 실수로 의도보다 많은 서버가 제거돼 S3 인덱스 서브시스템 재시작에 4시간 가까이 걸렸다. 관찰성 측면 교훈이 유명하다 — **상태 대시보드(Service Health Dashboard) 자체가 S3에 의존해서, S3가 죽자 "S3가 죽었다"를 표시하지 못했다.** 관측 시스템이 관측 대상에 의존하면 정작 필요할 때 눈이 먼다. 그래서 통보 경로(SNS·상태 페이지)는 모니터링 대상과 blast radius가 분리돼야 한다. DOP 시험의 "모니터링 스택이 워크로드와 같은 리전·계정에 있을 때의 위험" 변형이 여기서 나온다.
+<!-- /more -->
 
 ## 능동 대 수동, 화이트박스 대 블랙박스 — 모니터링의 두 축
 
@@ -61,7 +70,9 @@ Week 10의 사용자 경험 파트(Synthetics·RUM)는 모니터링 분류학의
 
 Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린다. 원인(cause)보다 **증상(symptom)을 잡는 데 훨씬 많은 노력을 쓰라**는 것이고, 호출(paging)은 주로 증상으로 하고 원인 쪽 지표는 디버깅 보조로 남긴다. 사용자가 느끼는 증상(블랙박스: 느림, 에러)으로 알람을 걸고, 원인(화이트박스: CPU, 디스크)은 진단용으로 둔다. 왜냐하면 원인은 무수히 많고 계속 변하지만(어제는 CPU, 오늘은 디스크, 내일은 새 의존성), 사용자가 느끼는 증상은 적고 안정적이기 때문이다. "CPU 80% 알람"은 CPU가 80%여도 사용자가 멀쩡하면 거짓 양성(false positive)이고, 새벽 GC 때문에 울리는 반복 노이즈다. "결제 성공률 99% 미만 알람"은 무엇이 원인이든 사용자가 아프면 운다.
 
+<!-- more -->
 > ⚠️ **함정**: 그래서 "서버 메트릭은 다 녹색인데 사용자는 느리다"는 시나리오의 답은 거의 항상 **사용자·외부 관점 도구(RUM·Synthetics·Internet Monitor)** 다. 시스템 메트릭을 더 촘촘히 보자는 선택지는 화이트박스를 더 파라는 말인데, 문제는 블랙박스(네트워크 경로·CDN·DNS·클라이언트)에 있을 수 있다. 화이트박스가 전부 녹색이라는 사실 자체가 "원인이 화이트박스 밖에 있다"는 강한 신호다. 이 함정은 RUM 학습의 핵심 메시지이자 종합일 시나리오 10번의 뼈대다.
+<!-- /more -->
 
 ## 알람 노이즈와 경보 피로 — Composite Alarm의 진짜 가치
 
@@ -69,7 +80,9 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 소프트웨어 온콜도 구조가 같다. Composite Alarm의 가치는 단지 "AND/OR 조합"이라는 기능이 아니라, **개별 알람을 통보에서 분리해 노이즈를 죽이는 설계 패턴**에 있다. 개별 알람 10개가 각각 SNS를 때리면 장애 한 건에 페이지가 10번 온다. 대신 개별 알람은 무음(통보 없음)으로 두고 신호로만 쓰고, Composite Alarm 한 개에 "이것들이 이렇게 조합될 때만 사람을 부른다"를 부울 대수로 정의해 통보를 거기에만 건다. 장애 한 건에 페이지 한 번.
 
+<!-- more -->
 > 이것은 신뢰성 공학의 **신호 대 잡음(signal-to-noise)** 문제이자, 분산 알람을 부울 대수로 합성하는 일이다. 알람 하나하나가 명제 변수이고, Composite Alarm은 그 변수들의 논리식이다 — `(highErrorRate AND highLatency) OR diskFull`처럼. "M out of N" 평가는 각 명제에 시간적 디바운싱(temporal debouncing)을 더하는 것으로, 회로 설계의 스위치 채터링 제거(debounce)와 정확히 같은 발상이다. 또한 Composite Alarm의 **액션 억제(actions suppressor)** 는 "억제용 알람(예: 상위 의존성 알람)이 ALARM인 동안 Composite Alarm 자신의 액션을 보류한다"이다. 자식 알람의 액션은 끄지 않으므로, 액션을 Composite Alarm에만 두어야 단일 근본 원인이 수십 개 알림을 터뜨리는 "alert storm"을 막는다 — PagerDuty·Opsgenie의 alert correlation/deduplication을 AWS 네이티브로 구현한 것이다.
+<!-- /more -->
 
 ## 비용 통제의 세 손잡이 — 신호별로 조절하는 곳이 다르다
 
@@ -79,7 +92,9 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 > 핫/웜/콜드 데이터 계층화는 CPU의 L1/L2/L3 캐시→RAM→SSD→HDD→테이프로 내려가는 메모리 계층(memory hierarchy)과 동형이다. 관찰성에서 CloudWatch Logs(빠름·비쌈)→S3 Standard→Glacier→Deep Archive(느림·아주 쌈)가 그 계층이고, 접근 빈도에 따라 배치하는 원리는 캐싱의 지역성(locality)과 같다. retention 정책과 S3 Lifecycle은 계층 간 자동 강등(demotion) 규칙이다.
 
+<!-- more -->
 > ⚠️ **함정**: 로그 비용 절감을 "retention만 줄이면 된다"로 좁게 보는 것이 함정이다. retention은 **보관 시간** 손잡이일 뿐, 이미 적재되는 **양**은 그대로다 — CloudWatch Logs 과금의 큰 몫이 적재량(ingestion)이라, DEBUG를 초당 수만 줄 찍으면서 retention만 1일로 줄여도 적재비는 그대로 나간다. 진짜 절감은 로그 레벨(양)+retention(시간)+cold 계층(저장소) 세 손잡이의 조합이다.
+<!-- /more -->
 
 ## 통합과 연동 — 폴링에서 스트리밍으로
 
@@ -87,11 +102,16 @@ Google SRE 책 6장(Monitoring Distributed Systems)의 원칙이 여기 걸린�
 
 해법은 **푸시(push) 스트리밍** 이다. CloudWatch Metric Streams는 CloudWatch가 메트릭을 Kinesis Firehose로 거의 실시간으로(Firehose 버퍼 설정에 따라 보통 몇 분 이내) 푸시하고, Firehose가 이를 외부 대상으로 흘린다. 폴링이 사라지므로 API throttling이 근본적으로 없어지고 폴링 주기에 묶인 지연이 사라진다. 로그도 같은 구조다 — Subscription Filter가 로그를 실시간으로 Lambda/Kinesis/Firehose로 푸시한다.
 
-![폴링은 외부 도구가 계정마다 GetMetricData 를 호출해 한도와 지연에 걸리고, 스트리밍은 각 계정의 Metric Streams 가 Firehose 를 거쳐 대상으로 거의 실시간 푸시한다.](/diagrams/dop-c02-w10-polling-vs-streams.svg)
-
 > pull 대 push는 모니터링 아키텍처의 근본 대립이다. Prometheus의 pull(스크레이프)은 "타깃 생존 자체가 헬스 신호"라는 장점과 "타깃 폭증 시 스크레이프 부하 폭증"이라는 단점을, push(StatsD, Metric Streams, OTLP)는 "수집기 확장이 쉽지만 침묵한 타깃이 죽은 건지 조용한 건지 구분이 어렵다"는 절충을 가진다. CloudWatch 외부 통합이 pull(GetMetricData)에서 push(Metric Streams)로 진화한 동인이 "대규모에서 pull은 API 한도에 막힌다"는 제약이다.
 
+```demo
+w10d5-2-dop-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: 한 기업이 멀티 계정·멀티 리전 환경의 모든 CloudWatch 메트릭을 중앙 관측 계정의 Grafana 대시보드로 모으려 한다. 각 계정에서 cross-account `GetMetricData`로 폴링하자 계정이 늘수록 한도에 걸리고 대시보드가 1~2분 늦게 갱신된다. 해법은 각 소스 계정·리전에서 **Metric Streams → Firehose → 중앙 저장소(또는 Grafana 데이터소스)** 로 푸시하는 구조다. 폴링 N개를 스트림 N개로 바꾸면 API 한도가 사라지고 거의 실시간으로 들어온다. "멀티 계정 관측 통합 + 폴링 지연/throttling" 조합이 보이면 Metric Streams를 떠올린다.
+<!-- /more -->
+
 
 ---
 

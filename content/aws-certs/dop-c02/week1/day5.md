@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 1 종합: DevOps 사고 프레임을 시나리오로 굳히기
 
 Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭, Well-Architected의 여섯 기둥, AWS DevOps 도구 지도, 그리고 멀티 계정 거버넌스. 따로 두면 각자 하나의 거대한 책이지만, DOP-C02 시나리오 안에서는 항상 두세 개가 한 묶음으로 등장한다. "분기 1회 배포 → 일 1회"로 가속하는 일에는 Automation 도구만 깔아서 풀리지 않고, blast radius·계정 분리·서명 검증·롤백 자동화·관찰성까지 한 번에 끌려 올라온다.
@@ -16,6 +17,11 @@ Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭,
 | **M**easurement | 변경의 효과를 어떻게 아나? | "느낌" 기반 결정, KPI 게이밍 | CloudWatch Metrics + EMF + DORA dashboard |
 | **S**haring | 한 팀의 깨달음이 흐르나? | 같은 실수가 다른 팀에서 재발 | Service Catalog, Proton, Wiki |
 
+```demo
+w1d5-1-dop-c02
+```
+
+<!-- more -->
 ### DORA 4 metrics → 처방 매핑
 
 | 지표 | 약함의 신호 | 1차 처방 (AWS) |
@@ -43,8 +49,7 @@ Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭,
 - **SCP**: deny-only guardrail (permission grant 아님). root에도 적용. `NotAction`으로 글로벌 서비스 제외 필수.
 - **Cross-account**: STS AssumeRole + ExternalId / Resource policy / RAM
 - **CI/CD**: Shared Services(Hub) → 환경 계정(Spoke) AssumeRole 배포
-
-![권장 OU 계층: Security·Infrastructure·Workloads·Sandbox OU와 그 아래 계정](/diagrams/dop-c02-w1-ou-structure.svg)
+<!-- /more -->
 
 ## Week 1 시나리오 풀이 4단계 흐름
 
@@ -56,6 +61,11 @@ Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭,
 4. **trade-off로 단일 정답 선택**: 우선순위·blast radius·비용·운영 부담
 
 > 🎯 **시나리오**: "Slack 알림이 너무 많아 무시당한다"는 보고가 올라온다. 무엇이 문제인가? 도구가 아니라 **Measurement 정의가 잘못된 상태**다. SLO/SLI 없이 모든 메트릭을 alert로 만든 결과 alert fatigue가 생긴 것. 정답은 도구 추가가 아니라 SLO 정의 + Composite Alarm으로 노이즈 축소 + Error Budget 기반 분류다. CALMS의 M 축이 양적으로는 충족됐지만 질적으로 무너진 사례.
+
+```demo
+w1d5-2-dop-c02
+```
+
 
 ---
 

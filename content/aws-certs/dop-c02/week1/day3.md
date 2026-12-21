@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - AWS DevOps 도구 지도: Code* 시리즈와 그 너머의 진짜 그림
 
 "AWS DevOps 도구가 뭐냐"고 물으면 대부분 "CodeCommit, CodeBuild, CodeDeploy, CodePipeline"이라고 답한다. 틀린 답은 아니지만 **절반도 못 본 답**이다. AWS의 DevOps 생태계는 30개가 넘는 서비스가 SDLC 전 단계에 걸쳐 분포해 있고, 이들이 어떻게 맞물리는지 한 장의 지도로 보지 못하면 시험 시나리오의 "이 서비스 조합 중 가장 적합한 것은?"이라는 질문에 답할 수 없다.
@@ -19,9 +20,11 @@
 | CodeGuru | 2020.06 | SonarQube, Snyk |
 | CodeCatalyst | 2022.12 | GitHub, GitLab (통합 플랫폼) |
 
+<!-- more -->
 이 진화에서 주목할 패턴은 두 가지. 첫째, **AWS는 각 단계의 도구를 분리해서 출시**했다(CodeBuild 따로, CodeDeploy 따로). 이게 GitLab/GitHub의 "한 플랫폼에 다 통합" 모델과 정반대다. 둘째, 2022년 CodeCatalyst가 등장하면서 AWS도 통합 플랫폼으로 가는 신호를 보냈다. 다만 시험 비중은 여전히 Code* 분리형 모델이 중심이다.
 
 > 💡 **관련 이론**: Unix 철학의 "Do one thing and do it well"이 AWS Code* 시리즈에 직접적으로 반영되어 있다. 각 서비스가 한 단계만 담당하고, 다른 서비스와 IAM·이벤트 기반으로 느슨하게 결합. 이게 GitHub Actions의 "한 yaml에 다 적기"와 대비된다. trade-off: Code* 분리형은 학습 곡선이 가파르지만 fine-grained IAM 제어가 가능, 통합형은 빠르게 시작할 수 있지만 권한 분리가 어렵다.
+<!-- /more -->
 
 ## SDLC 7단계와 도구 매핑
 
@@ -37,8 +40,11 @@ Linear      GitLab        Actions      Device Farm    (versioning)    Lambda ali
                           ECR build                                                   Incident Manager
 ```
 
-![SDLC 단계별로 대응하는 AWS 도구를 나열한 지도](/diagrams/dop-c02-w1-sdlc-tool-map.svg)
+```demo
+w1d3-1-dop-c02
+```
 
+<!-- more -->
 각 단계의 핵심:
 
 ### Plan (계획)
@@ -79,6 +85,7 @@ AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구�
 - **Systems Manager** 일족: Parameter Store, Run Command, Patch Manager, Session Manager, Automation, AppConfig
 - **EventBridge + Chatbot**: 이벤트 기반 자동화
 - **Incident Manager**: 사고 대응 워크플로
+<!-- /more -->
 
 ## CodePipeline 내부 구조 — action provider의 정체
 
@@ -104,11 +111,13 @@ Pipeline
 - **Custom action**: Lambda invoke로 임의 작업 정의
 - **3rd party**: GitHub, Jenkins, BlazeMeter 등 (AWS Marketplace)
 
+<!-- more -->
 Action 간 데이터는 **artifact**로 전달된다. Source Action이 산출물을 S3에 zip으로 올리고, Build Action이 그 zip을 다운로드해 처리한 뒤 결과를 다시 S3에. 이 S3 bucket이 "pipeline artifact bucket"이고 KMS 키로 암호화된다.
 
 > Pipeline의 artifact passing은 모두 S3 PutObject/GetObject 호출이다. 그래서 한 stage 결과가 다음 stage로 가는 "전달 시간"은 사실 S3 업로드/다운로드 시간이다. 큰 모노레포(예: 500MB monorepo)는 stage 전이마다 수십 초씩 깎인다. 해결법 1) Artifact를 작게 쪼개기 2) Build Action에서 다음 단계가 쓸 것만 zip으로 묶기 3) CodeBuild local cache 활용 (artifact가 아닌 캐시 형태로).
 
 > Action provider model은 Jenkins의 plugin model과 본질적으로 같지만, **isolation 모델이 다르다**. Jenkins plugin은 JVM 안에서 같이 돌아 plugin 하나가 죽으면 master 전체에 영향. CodePipeline action은 별도 IAM principal로 실행되며 각자 격리. 보안 측면에서는 CodePipeline이 우월, 유연성에서는 Jenkins가 우월하다는 trade-off.
+<!-- /more -->
 
 ## CodeBuild의 내부 — Docker 기반 격리 환경
 
@@ -131,7 +140,9 @@ CodeBuild는 매 빌드마다 **Docker container를 띄워서 buildspec.yml의 p
 
 > 한 회사가 CodeBuild로 Docker 이미지 빌드 시 매번 base image를 다시 pull 하는 문제로 빌드 시간이 20분 걸렸다. 분석 결과 컨테이너가 매번 destroy 되어 Docker layer cache가 사라지는 게 원인. 해결: ① S3 cache로 docker layer 저장 ② Docker Hub pull rate limit 회피 위해 ECR로 base image 이전 ③ Local NVMe SSD cache 옵션 활성화. 결과 빌드 시간 20분 → 4분.
 
+<!-- more -->
 > ⚠️ **함정**: CodeBuild는 기본적으로 **별도 VPC 없이 실행**된다(AWS-managed VPC 사용). 그래서 사내 패키지 저장소(VPC 내부 Artifactory)나 RDS에 접근하려면 별도로 VPC 설정 + ENI 생성이 필요하다. 이 ENI 생성이 빌드 시작 시간을 30-60초 늘린다. 시험에서 "VPC 내부 자원 접근하면서 빌드 시간 최소화" 시나리오의 답은 "VPC 설정 + ENI warm-up" 또는 "VPC 외부에서 접근 가능한 패키지 미러 사용".
+<!-- /more -->
 
 ## Systems Manager — DevOps 영역에서 가장 저평가된 무기
 
@@ -152,9 +163,11 @@ Systems Manager(SSM)는 시험에서 깊이 다루는 서비스 중 하나다. �
 | **OpsCenter** | 운영 이벤트 통합 워크플로 | 중앙 사고 관리 |
 | **Distributor** | 소프트웨어 패키지 배포 | 사내 agent 배포 |
 
+<!-- more -->
 특히 **SSM Automation**은 시험의 핵심이다. 사고 자동 복구 시나리오의 거의 모든 답이 "EventBridge → SSM Automation Runbook"으로 끝난다.
 
 > 🎯 **시나리오**: "RDS Read Replica의 replication lag이 60초를 넘으면 자동 복구"가 시험에 나오면 답은 다음 조합이다. ① CloudWatch Alarm (ReplicaLag > 60) ② EventBridge rule (alarm state change) ③ SSM Automation runbook(`AWS-RestartRdsInstance` 또는 custom) ④ SNS로 운영팀 통보. 모든 단계가 코드(JSON/YAML)로 정의 가능.
+<!-- /more -->
 
 ## CloudWatch 일족 — 단일 서비스가 아니라 생태계
 
@@ -176,6 +189,7 @@ CloudWatch는 한 서비스가 아니라 **10+ 서브 서비스의 묶음**이�
 | Contributor Insights | top talker 분석 |
 | ServiceLens | X-Ray + CloudWatch 통합 view |
 
+<!-- more -->
 이 생태계의 핵심은 **EMF (Embedded Metric Format)**이다. Lambda나 ECS 컨테이너에서 stdout으로 특정 JSON 형식의 로그를 출력하면, CloudWatch가 그것을 자동으로 metric으로 추출한다. 별도 CloudWatch API 호출 없이도 custom metric을 만들 수 있다는 뜻이다.
 
 ```json
@@ -195,12 +209,11 @@ CloudWatch는 한 서비스가 아니라 **10+ 서브 서비스의 묶음**이�
 ```
 
 > EMF의 핵심 장점은 "metric과 log가 같은 데이터로 함께 저장"된다는 것이다. CloudWatch Logs Insights로 로그를 쿼리하다 "이 시점에 latency가 spike 했네" 싶으면 즉시 같은 데이터의 metric chart로 갈 수 있다. 별도 metric API 호출이 없어 비용도 절감(metric 호출당 $0.01이 아니라 logs 비용으로 통합).
+<!-- /more -->
 
 ## X-Ray vs ADOT — 분산 추적의 두 갈래
 
 AWS 분산 추적은 두 선택지가 있다.
-
-![X-Ray 는 AWS 전용으로 쉽게 시작하고 ADOT 은 OpenTelemetry 표준으로 여러 백엔드에 보낸다는 비교](/diagrams/dop-c02-w1-xray-vs-adot.svg)
 
 **X-Ray**: AWS-native 추적 서비스. SDK 통합이 쉽고 IAM·CloudWatch와 자동 연결. 단점은 OpenTelemetry 표준이 아니라 vendor lock-in.
 
@@ -213,6 +226,18 @@ AWS 분산 추적은 두 선택지가 있다.
 - "Jaeger/Tempo로 데이터 export" → ADOT
 
 > OpenTelemetry는 OpenTracing(2016)과 OpenCensus(Google, 2018)가 2019년에 CNCF에서 합쳐진 표준이다. W3C의 Trace Context 표준(traceparent header)도 통합. 이게 클라우드 vendor lock-in을 줄이는 핵심 표준이고, AWS는 X-Ray를 deprecating 하지 않으면서도 ADOT을 동시에 밀고 있다. 시험은 둘 다 알아야 한다.
+
+```demo
+w1d3-2-dop-c02
+```
+
+```check
+q: 멀티 클라우드에서 OpenTelemetry 표준을 유지하며 추적하려면?
+- X-Ray SDK만 쓴다
++ ADOT
+- CloudWatch Logs만 쓴다
+why: ADOT은 OpenTelemetry 표준 구현이라 여러 백엔드로 보낼 수 있습니다.
+```
 
 ## EventBridge — 자동화의 결합 조직
 
@@ -229,12 +254,14 @@ Code* events      →  partner bus    →  archive replay →  Step Functions
 SaaS (PagerDuty)  →                                      SNS / SQS
 ```
 
+<!-- more -->
 핵심 패턴 3가지:
 1. **Event pattern matching**: JSON 패턴으로 이벤트 필터 (e.g., `{"source":["aws.ec2"],"detail":{"state":["stopped"]}}`)
 2. **Schedule rule**: cron 표현식으로 주기 실행 (CloudWatch Events Cron)
 3. **EventBridge Pipes** (2022): Source → (Filter → Enrich → Target) — Kafka처럼 stream 처리 가능
 
 > 한 회사가 매일 새벽 3시에 RDS 스냅샷 → cross-region 복사 → 7일 후 자동 삭제 워크플로를 구축했다. 도구 조합: ① EventBridge schedule (`cron(0 3 * * ? *)`) → ② Lambda (snapshot 생성) → ③ Lambda (copy to DR region) → ④ EventBridge rule (snapshot complete) → ⑤ SSM Automation runbook (7일 후 삭제 tag). 전부 코드(CDK)로 정의되어 git에 들어간다.
+<!-- /more -->
 
 ## DevOps Guru — ML 기반 anomaly detection
 
@@ -264,6 +291,7 @@ Proton은 "내부 개발자 플랫폼(IDP)"을 위한 AWS 도구다. Platform �
 오늘 본 그림은 단순하다. **AWS DevOps는 30+ 서비스의 생태계**이고, 시험은 그 중 어느 조합이 시나리오에 가장 적합한지를 묻는다. Code* 시리즈는 시작점이지 끝이 아니다. SSM Automation, EventBridge, CloudWatch 일족, X-Ray/ADOT, Inspector, Config — 이 모두가 시나리오 풀이의 필수 어휘다.
 
 다음 글에서는 멀티 계정 전략(Organizations, Control Tower, IAM Identity Center)으로 들어간다. Professional 시험의 거의 모든 시나리오는 멀티 계정 환경이 기본 가정이라, 이 토대 없이는 다음 주제를 이해할 수 없다.
+
 
 ---
 

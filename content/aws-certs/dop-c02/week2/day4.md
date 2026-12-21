@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - DevSecOps의 Shift Left: 코드 서명·Inspector로 만드는 자동 보안 게이트
 
 2019년 Capital One 사고가 1억 600만 명의 고객 데이터를 흘려보낸 직접 원인은 WAF의 SSRF 취약점이었지만, 그게 그렇게 큰 사고로 번진 진짜 이유는 **빌드 파이프라인 어디에도 SSRF를 잡을 자동화된 보안 게이트가 없었다**는 점이다. SAST 한 줄, 코드 리뷰 한 단계, IMDS hop limit 검증 한 가지만 PR 단계에 박혀 있었어도 사고는 발생 전에 멈췄을 것이다. DevSecOps의 "Shift Left"는 그 게이트를 **운영(right)이 아니라 PR/IDE(left)**로 옮기는 일이다.
 
 오늘은 그 게이트들의 AWS 도구 매핑을 본다. 코드 분석 도구(Inspector Code Security, 그리고 CodeGuru의 현재 상태), AWS Signer로 만드는 신뢰 체인, Inspector의 CVE 자동 스캔, 그리고 이 모두를 SLSA·SBOM·OCI 같은 산업 표준과 어떻게 엮어 한 파이프라인을 완성하는지. 시험은 도구 이름을 묻지 않는다 — "이 시나리오에서 어느 단계에서 어떤 검증이 들어가야 하느냐"를 묻는다.
-
----
 
 ## 🎯 학습 목표
 
@@ -14,7 +13,9 @@
 - SLSA, SBOM, in-toto 같은 supply chain 표준이 AWS 도구와 어떻게 매핑되는지 안다
 - "Shift Left" 원칙을 시험 시나리오에서 우선순위 결정에 적용한다
 
+<!-- more -->
 ---
+<!-- /more -->
 
 ## 🧩 사전 지식 (CS 기초)
 
@@ -29,8 +30,6 @@
 - **in-toto**: NYU의 attestation 프레임워크. 파이프라인 각 단계가 무엇을 어떻게 했는지 서명된 메타데이터.
 - **Shift Left**: 보안 검사를 SDLC의 가능한 한 빠른 단계로 이동.
 
----
-
 ## 📖 이론 내용
 
 ### 1. 코드 분석 도구 — 시점·대상과 CodeGuru의 현재 상태
@@ -44,6 +43,11 @@
 
 > ⚠️ **서비스 상태**: CodeGuru Security는 2025년 11월 20일에 지원이 종료됐고, CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다(기존 연결만 동작). 새 파이프라인에는 Amazon Inspector Code Security(GitHub·GitLab)를 쓰고, CodeCommit처럼 지원 밖의 저장소는 CodeBuild에서 SAST 도구를 실행한다. AWS가 함께 안내했던 Amazon Q Developer 코드 리뷰도 정리 중이다. GitHub 앱은 2026년 11월 18일부터 새로 설치할 수 없고(2027년 1월 30일 지원 종료), IDE 플러그인은 2027년 4월 30일에 지원이 끝난다. 아래의 CodeGuru 두 서비스 설명은 기존 연결을 운영하거나 이 서비스가 나오는 지문을 읽기 위한 것이다.
 
+```demo
+w2d4-1-dop-c02
+```
+
+<!-- more -->
 **CodeGuru Reviewer의 저장소 연결 방식 (기존 연결 기준):**
 - CodeCommit / GitHub / GitLab / Bitbucket / S3 저장소를 **Associate** API로 등록
 - PR 생성 시 자동 분석, Webhook 기반
@@ -144,8 +148,6 @@ Runtime
    └─ AWS Config (drift 탐지)
 ```
 
-![커밋 전부터 런타임까지 단계별 보안 검사를 배치한 파이프라인](/diagrams/dop-c02-w2-shift-left-pipeline.svg)
-
 ### 5. SLSA 등급과 AWS 도구 매핑
 
 SLSA(Supply-chain Levels for Software Artifacts)는 Google이 2021년 SolarWinds 사고 후 만든 4단계 모델이다.
@@ -188,8 +190,7 @@ SLSA(Supply-chain Levels for Software Artifacts)는 Google이 2021년 SolarWinds
 - **GitHub Push Protection**: 30+ provider 키를 push 시점에 거부 (2023년 GA)
 - **AWS Secrets Manager**: Lambda 기반 자동 회전 (RDS, Redshift, DocumentDB 네이티브)
 - **CodeBuild의 `env.secrets-manager`**: buildspec에서 secrets-manager ARN으로 직접 참조
-
----
+<!-- /more -->
 
 ## 🧠 알아두면 좋은 심화 이론
 
@@ -220,9 +221,20 @@ Developer → CodeBuild 빌드 → S3에 zip 업로드
                   Trusted   → 정상 배포
 ```
 
-> ⚠️ **함정**: `UntrustedArtifactOnDeployment=Warn`은 경고(CloudWatch 지표·CloudTrail)만 남기고 배포는 진행한다. 실제 배포 차단은 `Enforce`다. 시험에서 "강제(strict)"가 키워드면 Enforce.
+```demo
+w2d4-2-dop-c02
+```
 
-![빌드한 zip 을 AWS Signer 서명 작업으로 서명하고, Code Signing Config 가 걸린 Lambda 배포에서 서명을 검증해 Enforce 면 배포를 거부하고 Warn 이면 로그만 남기는 흐름](/diagrams/dop-c02-w2-lambda-code-signing.svg)
+```check
+q: 신뢰하지 않는 서명의 Lambda 배포를 실제로 막으려면?
+- Warn
++ Enforce
+- 서명을 아예 끈다
+why: UntrustedArtifactOnDeployment = Enforce 여야 거부됩니다.
+```
+
+<!-- more -->
+> ⚠️ **함정**: `UntrustedArtifactOnDeployment=Warn`은 경고(CloudWatch 지표·CloudTrail)만 남기고 배포는 진행한다. 실제 배포 차단은 `Enforce`다. 시험에서 "강제(strict)"가 키워드면 Enforce.
 
 ### Multi-Region 서명 검증
 
@@ -269,8 +281,7 @@ EKS에서 이미지 정책 강제는 **`ratify` admission webhook**(AWS Signer) 
 - **Secrets Manager** → Week 9 Day 4
 - **ECR Image Scan** → Week 6 Day 1
 - **GuardDuty Malware Protection** → Week 14 Day 3 (EBS·Lambda·S3 스캔)
-
----
+<!-- /more -->
 
 ## 🏗️ 아키텍처 다이어그램
 
@@ -318,8 +329,6 @@ Shift-Left Security Pipeline (Full)
     └─ EventBridge → SSM Automation auto-remediation
 ```
 
----
-
 ## ⭐ 핵심 포인트
 
 1. ⭐ **Inspector Code Security**(저장소의 SAST·SCA·IaC) vs **CodeGuru Profiler**(런타임). CodeGuru Reviewer는 신규 연결 불가, CodeGuru Security는 지원 종료
@@ -329,8 +338,6 @@ Shift-Left Security Pipeline (Full)
 5. ⭐ Secrets Manager + CodeBuild `env.secrets-manager`로 빌드 시 시크릿 주입, 저장소엔 절대 두지 않음
 6. ⭐ SBOM은 빌드 단계에서 생성(Syft/Trivy), 배포 전 검증
 7. ⭐ Container 서명: AWS Signer(Notary v2) 또는 cosign 둘 다 가능, 검증은 admission webhook
-
----
 
 ## 💻 실제 예시 - Signer + Lambda Code Signing 풀 흐름
 
@@ -366,6 +373,7 @@ aws lambda update-function-code \
   --s3-key signed/<signing-job-id>.zip
 ```
 
+<!-- more -->
 **서명되지 않은 코드 배포 시도 시 (Enforce 모드):**
 ```
 An error occurred (CodeVerificationFailedException) when calling UpdateFunctionCode:
@@ -395,6 +403,8 @@ artifacts:
   files:
     - sbom.json
 ```
+<!-- /more -->
+
 
 ---
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 14 종합 복습: 보안 자동화 스택의 큰 그림과 실전 시나리오
 
 Week 14는 한 문장으로 요약된다 — "탐지하고(Detect), 통합하고(Aggregate), 평가하고(Assess), 증명하고(Prove), 자동으로 대응한다(Respond)." GuardDuty가 위협을 탐지하고, Security Hub가 모든 Finding을 ASFF로 통합하며, Config가 리소스 컴플라이언스를 평가하고, Audit Manager·Macie·Inspector·Access Analyzer가 감사 증거·민감 데이터·취약점·외부 노출을 다루며, 이 모두가 EventBridge → SSM Automation/Lambda로 자동 대응에 연결된다. 오늘은 이 다섯 조각을 하나의 그림으로 다시 맞추고, 실전 시나리오 12개로 경계 케이스와 함정을 점검한다.
@@ -35,9 +36,13 @@ GuardDuty      Inspector   Macie      Access Analyzer       Config
   [멀티계정] Delegated Administrator  │  [멀티리전] Region/Config Aggregator
 ```
 
-![보안 서비스의 Finding 이 Security Hub 로 모이고 EventBridge 를 거쳐 자동 교정으로 이어지는 구조](/diagrams/dop-c02-w14-security-signal-funnel.svg)
+```demo
+w14d5-1-dop-c02
+```
 
+<!-- more -->
 핵심 관통 원리는 셋이다. 첫째, **모든 신호가 ASFF로 정규화되어 Security Hub로 수렴**한다 — 도구마다 다른 출력을 하나의 언어로 통일하는 게 자동화의 전제다. 둘째, **자동 대응은 작업의 위험도·가역성에 따라 갈린다** — 안전·가역적이면 완전 자동(Imported→Lambda), 파괴적이면 사람 승인(Custom Action HITL). 셋째, **멀티 계정은 Delegated Administrator, 멀티 리전은 Aggregator라는 직교 축**으로 통합한다.
+<!-- /more -->
 
 ## 서비스별 역할 경계 — 헷갈리는 짝 정리
 
@@ -52,9 +57,12 @@ GuardDuty      Inspector   Macie      Access Analyzer       Config
 | **Delegated Administrator vs Aggregator** | 멀티 계정 통합 vs 멀티 리전 통합 |
 | **Suppression Rule vs Trusted IP** | Finding 보존+숨김 vs Finding 생성 차단(사각지대 위험) |
 
+<!-- more -->
 > 💡 **관련 이론**: 이 전체 스택은 NIST 사이버보안 프레임워크(CSF)의 5함수로 정리된다. **식별** Config·Macie·Access Analyzer / **보호** Firewall Manager·Conformance Pack·KMS / **탐지** GuardDuty·Inspector·Security Hub / **대응** EventBridge→SSM·Lambda / **복구** 스냅샷·백업·PITR. 시나리오에서 "어느 단계가 비어 있는가"를 CSF로 진단하면 무엇을 추가할지 빠르게 보인다. NIST CSF는 2014년 미국 행정명령(EO 13636)에 따라 중요 인프라 보호용으로 만들어졌고, 2024년 CSF 2.0에서 "거버넌스(Govern)" 함수가 추가되어 6함수가 됐다 — 거버넌스는 위 다섯을 관통하는 정책·역할·리스크 관리 층으로, AWS에선 Organizations·Control Tower·SCP가 이를 담당한다.
 
 > 🔍 **더 깊이**: 이 스택을 관통하는 또 하나의 사상이 **심층 방어(defense in depth)**다. 단일 통제에 의존하지 않고 탐지·예방·대응을 여러 겹으로 쌓아, 한 겹이 뚫려도 다음 겹이 막는다 — 중세 성의 해자·성벽·내성 구조에서 따온 군사 개념(미 NSA가 정보보안에 도입)이다. Week 14의 도구들은 서로 다른 층을 채운다: Firewall Manager·Config(예방, 잘못된 설정 차단), GuardDuty·Inspector(탐지, 뚫린 뒤 감지), EventBridge→SSM(대응, 자동 격리), CloudTrail Lake(사후, 무슨 일이 있었나). 캐피털 원 사고(Day 1)가 보여준 건 한 겹(WAF 오설정)이 뚫렸을 때 다음 겹(자격 증명 탈취 탐지·자동 무력화)이 없으면 피해가 커진다는 것이다 — 심층 방어의 부재가 곧 단일 장애점이 된다.
+<!-- /more -->
+
 
 ## 🧠 실전 시나리오 12문항
 

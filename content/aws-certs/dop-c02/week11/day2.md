@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - X-Ray 샘플링: Reservoir 알고리즘과 운영 규모의 추적 경제학
 
 추적의 이상(理想)은 "모든 요청을 다 보는 것"이다. 그런데 초당 만 건이 들어오는 서비스에서 모든 요청을 추적하면, 추적 데이터가 본 서비스 트래픽만큼 쏟아진다. 저장 비용, 전송 대역폭, 인덱싱 부하가 본 워크로드와 맞먹는 규모로 불어난다. 그래서 분산 추적의 첫날부터 — Dapper 논문이 이미 — 샘플링은 선택이 아니라 필수였다. 문제는 "어떻게 샘플링하는가"다. 무작정 1%만 뽑으면 트래픽이 적은 중요한 엔드포인트(예: 결제)는 한 시간에 한 건도 안 잡힐 수 있고, 100%로 뽑으면 헬스체크 같은 노이즈가 추적 비용을 잡아먹는다. X-Ray의 샘플링 규칙은 이 긴장을 **Reservoir + FixedRate**라는 두 손잡이로 정교하게 다룬다.
-
-오늘은 샘플링을 단순히 "비율 설정"으로 보지 않고, 그 밑의 알고리즘과 분산 일관성 문제를 판다. Reservoir 샘플링이 통계학에서 어떤 문제를 푸는 알고리즘인지, X-Ray가 왜 "초당 보장 + 초과분 비율"이라는 두 단계 구조를 쓰는지, 샘플링 결정이 어떻게 분산된 여러 노드에서 일관되게 내려지는지(head-based vs tail-based), 그리고 거대한 Service Map을 Group과 검색 표현식으로 어떻게 쪼개 다루는지를 본다. DOP 시험에서 "결제는 100% 추적하되 헬스체크는 제외하고 비용을 최소화하라" 같은 시나리오는 정확히 이 샘플링 규칙 설계 문제다.
 
 ## Reservoir 샘플링 — 흐르는 강물에서 N개를 공정하게 뽑기
 
@@ -23,13 +22,19 @@ X-Ray의 맥락에서 reservoir는 변형되어 쓰인다 — "**매 초마다 �
 }
 ```
 
-샘플링 결정 순서는 두 단계다. ① 이번 초의 reservoir 할당량(`ReservoirSize`)이 아직 안 찼으면 무조건 수집한다. ② reservoir를 다 채운 뒤 추가로 들어오는 요청은 `FixedRate` 비율로 수집한다. 즉 "**기본 보장량(reservoir) + 초과분 비율(rate)**"의 합이 최종 수집량이다.
+```demo
+w11d2-1-dop-c02
+```
 
-![매 초 reservoir 할당량까지는 100% 수집하고, reservoir를 다 채운 뒤 들어오는 요청은 Fixed Rate 비율로만 수집한다](/diagrams/dop-c02-w11-reservoir-sampling.svg)
+<!-- more -->
+오늘은 샘플링을 단순히 "비율 설정"으로 보지 않고, 그 밑의 알고리즘과 분산 일관성 문제를 판다. Reservoir 샘플링이 통계학에서 어떤 문제를 푸는 알고리즘인지, X-Ray가 왜 "초당 보장 + 초과분 비율"이라는 두 단계 구조를 쓰는지, 샘플링 결정이 어떻게 분산된 여러 노드에서 일관되게 내려지는지(head-based vs tail-based), 그리고 거대한 Service Map을 Group과 검색 표현식으로 어떻게 쪼개 다루는지를 본다. DOP 시험에서 "결제는 100% 추적하되 헬스체크는 제외하고 비용을 최소화하라" 같은 시나리오는 정확히 이 샘플링 규칙 설계 문제다.
+
+샘플링 결정 순서는 두 단계다. ① 이번 초의 reservoir 할당량(`ReservoirSize`)이 아직 안 찼으면 무조건 수집한다. ② reservoir를 다 채운 뒤 추가로 들어오는 요청은 `FixedRate` 비율로 수집한다. 즉 "**기본 보장량(reservoir) + 초과분 비율(rate)**"의 합이 최종 수집량이다.
 
 > 💡 **관련 이론**: 고전 Reservoir Sampling(Algorithm R, Vitter 1985)은 i번째 원소를 k/i 확률로 받아들여 기존 표본 하나와 교체함으로써, 스트림 길이를 모르고도 모든 원소가 균등 확률 k/n으로 선택됨을 보장한다. 핵심 통찰은 "한 번 지나간 데이터를 다시 못 보는 단일 패스 스트림에서 균등 표본을 유지"하는 것이다. X-Ray는 이 알고리즘 자체를 그대로 쓰진 않지만, "스트림에서 고정 예산(reservoir)만큼 보장 수집"이라는 발상을 차용했다. 같은 계열의 스트림 샘플링이 데이터 엔지니어링 전반에 깔려 있다 — Kafka 컨슈머의 샘플 로깅, 로드 테스트 도구의 요청 샘플링, 데이터베이스의 `TABLESAMPLE`이 모두 "전수 처리 없이 대표 표본"이라는 같은 문제를 푼다.
 
 > X-Ray 샘플링은 **head-based sampling**(요청 입구에서 결정)이다. 요청이 들어오는 순간 "이 trace를 수집할지"를 정하고 `Sampled=1/0`을 전체 체인에 전파한다(Day 1의 propagation). 장점은 단순하고 오버헤드가 낮다는 것 — 버릴 trace는 처음부터 데이터를 안 만든다. 단점은 **"결과를 보고 흥미로운 것만 고를 수 없다"**는 점이다. 입구에서 결정하므로, 이 요청이 나중에 에러를 낼지 느릴지 모른 채 동전을 던진다. 이를 보완하는 것이 **tail-based sampling**(전부 일단 수집 후 trace 완성 시점에 선택) — "에러 난 trace와 p99 느린 trace는 100% 유지, 정상 trace는 1%만"처럼 결과 기반 선택이 가능하다. 단점은 모든 trace를 일단 버퍼링해야 해 오버헤드가 크다. X-Ray 네이티브는 head-based지만, ADOT Collector(Day 3)에 tail-sampling processor를 두면 결과 기반 샘플링을 얹을 수 있다. "에러 trace를 절대 놓치면 안 된다"는 요구는 tail-based로만 완전히 푼다.
+<!-- /more -->
 
 ## 샘플링 규칙의 우선순위 — 정책의 평가 순서
 
@@ -50,11 +55,23 @@ X-Ray의 맥락에서 reservoir는 변형되어 쓰인다 — "**매 초마다 �
 | health | 200 | 0 | 0.0 (0%) | `/health` | 헬스체크 완전 제외 |
 | Default | 9000 | 1 | 0.05 (5%) | `*` | 나머지 5% |
 
+```demo
+w11d2-2-dop-c02
+```
+
+```check
+q: 헬스체크 요청을 추적에서 제외하려면?
+- Default 규칙의 FixedRate를 0으로
++ /health에 reservoir 0, rate 0인 규칙을 Default보다 작은 Priority로
+- Group을 만든다
+why: 처음 맞는 규칙이 적용되므로 구체적 규칙을 더 작은 숫자로 둡니다.
+```
+
+<!-- more -->
 이 설계의 핵심은 "**비싸고 중요한 경로는 낮은 Priority로 먼저 잡아 전수 추적, 노이즈는 0%로 제외, 나머지는 기본 비율**"이다. Priority가 평가 순서를 정하므로, 구체적 규칙(특정 경로)을 낮은 숫자로, 포괄 규칙(`*`)을 높은 숫자로 두는 것이 정석이다 — 방화벽 ACL이나 라우팅 테이블의 "구체적 규칙 먼저, 포괄 규칙 나중" 원리와 같다.
 
 > ⚠️ **함정**: 샘플링 규칙은 **X-Ray 서비스가 중앙에서 관리하고 SDK가 폴링으로 가져온다**. SDK는 약 10초마다 X-Ray에 규칙을 받아오고(`GetSamplingRules`), reservoir 할당량을 보고·요청한다(`GetSamplingTargets`). 즉 규칙을 바꿔도 모든 인스턴스에 반영되기까지 수 초의 지연이 있다. 또한 reservoir는 **계정·리전 전체에 걸쳐 분산 조율**된다 — 각 SDK 인스턴스가 자기 몫의 reservoir 할당량을 X-Ray로부터 받아오므로, 인스턴스가 100대여도 reservoir 100이 100×100이 되지 않고 전체 합이 100으로 유지된다. 이 분산 조율을 모르면 "Reservoir를 10으로 했는데 왜 초당 수백 건이 잡히나"(여러 인스턴스 합산 오해)나 "규칙을 바꿨는데 즉시 안 변한다"(폴링 지연) 같은 혼란이 생긴다.
-
-![샘플링 규칙은 Priority 오름차순으로 평가되어 처음 매칭되는 규칙이 적용되고, 마지막에 Default 규칙이 받친다](/diagrams/dop-c02-w11-sampling-rule-priority.svg)
+<!-- /more -->
 
 ## Group — 거대한 Service Map을 슬라이스하다
 
@@ -89,9 +106,11 @@ fault = true
 | 특정 사용자 추적 | `annotation.UserId = "u-123"` |
 | DynamoDB throttle | `service("dynamodb") AND error.cause CONTAINS "ProvisionedThroughputExceeded"` |
 
+<!-- more -->
 여기서 **annotation으로 추가한 필드만 검색 가능**하다는 Day 1의 원리가 다시 등장한다. `OrderId`를 annotation으로 넣었기에 `annotation.OrderId = ...`로 찾을 수 있다. metadata로 넣었다면 이 검색은 불가능하다 — 인덱싱되지 않았기 때문이다.
 
 > `duration > 2`로 느린 trace를 찾는 것은 옵저버빌리티에서 **outlier 분석**의 출발점이다. 평균 응답시간은 거짓말을 한다 — p50이 100ms여도 p99가 5초면 1%의 사용자는 끔찍한 경험을 한다. 분산 시스템의 **tail latency**(꼬리 지연)는 단순 평균으로는 절대 안 보인다. Jeff Dean의 "The Tail at Scale"(2013)이 정리한 핵심: 서비스가 100개 컴포넌트를 병렬 호출하면, 각 컴포넌트의 p99가 좋아도 전체 요청은 거의 항상 누군가의 p99를 만나 느려진다(99%^100 ≈ 37%만 빠름). 그래서 trace 검색의 본질은 "느린 개별 trace를 잡아 어느 subsegment가 꼬리를 만들었는지"를 보는 것이다. 메트릭(집계)은 "느리다"를 알려주고, trace(개별)는 "왜 느린지"를 알려준다.
+<!-- /more -->
 
 ## X-Ray Insights — 학습된 baseline에서의 이탈 탐지
 
@@ -115,13 +134,16 @@ fault = true
 
 추가로 Powertools Tracer는 `POWERTOOLS_TRACER_CAPTURE_RESPONSE=false`로 응답 페이로드를 metadata에 안 담게 해, 큰 응답이 trace 크기를 부풀리는 비용을 줄인다. 이는 "검색 안 할 큰 데이터는 굳이 trace에 싣지 마라"는 Day 1 원리의 비용 측면이다.
 
+<!-- more -->
 > 🎯 **시나리오**: "결제 API는 장애 시 단 한 건의 trace도 놓치면 안 되고, 헬스체크(`/health`)는 추적에서 완전히 빼고, 그 외 일반 트래픽은 비용을 위해 5%만 추적하고 싶다. 어떻게 구성하나?" — 답은 Priority로 분리한 세 규칙이다. ① `/checkout/*` 규칙을 Priority 100(낮음=먼저 평가), Reservoir 크게(예: 100) + FixedRate 1.0으로 두어 결제는 사실상 전수 추적. ② `/health` 규칙을 Priority 200, Reservoir 0 + FixedRate 0.0으로 두어 헬스체크 완전 제외. ③ Default 규칙(Priority 9000)을 FixedRate 0.05로 두어 나머지 5%. 원칙은 **구체적 규칙을 낮은 Priority로 먼저 매칭시키고, 포괄 규칙을 마지막에 두는 평가 순서**다. "장애 trace를 절대 놓치면 안 된다"가 더 엄격한 요구라면, ADOT의 tail-based 샘플링으로 "에러·고지연 trace 100% 유지"를 추가로 얹는다.
+<!-- /more -->
 
 ## 정리
 
 오늘 본 그림은 다섯 가지다. 첫째, **샘플링은 추적의 필수 전제**이고, X-Ray는 Reservoir(초당 최소 보장) + FixedRate(초과분 비율)의 두 단계로 저트래픽 가시성과 비용을 동시에 잡는다. 둘째, **X-Ray는 head-based 샘플링**(입구에서 결정·전파)이라 단순·저오버헤드지만 결과 기반 선택이 안 되고, 그건 ADOT의 tail-based로 보완한다. 셋째, **Priority는 평가 순서**로, 구체적 규칙을 먼저·포괄 규칙을 나중에 두며, reservoir는 계정·리전 전체에서 분산 조율된다. 넷째, **Group으로 거대한 Service Map을 슬라이스**하고, **검색 표현식으로 outlier(느린·에러 trace)를 질의**하되 annotation으로 넣은 필드만 검색된다. 다섯째, **X-Ray Insights는 baseline 학습으로 "절대값은 낮지만 비정상" 열화를 잡아** 고정 임계값의 사각지대를 메운다.
 
 다음 글에서는 X-Ray와 CloudWatch에 묶인 추적을 표준화·벤더 중립화하는 **ADOT(AWS Distro for OpenTelemetry)**를 깊이 본다. OpenTelemetry가 왜 추적 도구 전쟁을 끝냈는지, Collector의 receiver-processor-exporter 파이프라인이 무엇인지를 판다.
+
 
 ---
 

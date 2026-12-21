@@ -1,32 +1,39 @@
+<!-- layout: steps -->
 # Day 3 - EKS CI/CD: GitOps가 탄생한 이유, 그리고 ArgoCD와 Flux가 Kubernetes를 바꾼 방식
 
 📅 날짜: Week 6 (Day 3)
 🎯 주제: Kubernetes 환경의 모던 GitOps 패턴 — Pull-based 배포, Helm/Kustomize, IRSA, Karpenter
 ⏱️ 학습 시간: 약 90분
 
----
-
 2017년 Weaveworks의 엔지니어 Alexis Richardson은 팀이 겪던 반복적인 문제를 설명하면서 "GitOps"라는 단어를 처음 사용했다. 문제는 간단했다. 운영 팀이 Kubernetes 클러스터 상태를 직접 `kubectl apply`로 변경하면, 며칠 후 실제 클러스터가 어떤 상태인지 아무도 확신할 수 없었다. 누군가 긴급하게 ConfigMap을 수정했고, 다른 누군가는 Deployment의 replica 수를 바꿨다. 이것을 Drift라고 한다 — 선언적 명세와 실제 시스템 상태가 조용히 벌어지는 현상. Richardson의 해법은 놀랍도록 명확했다. "Git을 진실의 단일 출처로 만들어라. 그리고 클러스터가 스스로 Git을 보고 자신을 수렴시키게 하라." 이것이 GitOps의 핵심 통찰이다.
-
-그러나 GitOps를 이해하려면 먼저 그것이 대체하려는 방식, 즉 Push-based 배포가 왜 K8s 규모에서 문제가 되는지를 이해해야 한다. CI/CD 시스템이 직접 클러스터에 `kubectl`을 날리는 방식은 작은 팀에선 잘 작동한다. 문제는 클러스터 수가 늘어나고, 팀이 커지고, 보안 감사 요구가 생기면서 드러난다. CI 서버는 클러스터의 admin 자격 증명을 가져야 하고, 이 자격 증명이 GitHub Actions, Jenkins, CodeBuild에 저장되어 있다는 것 자체가 공격 표면이 된다. Kubernetes 커뮤니티에서 Kelsey Hightower는 이 문제를 "너의 CI가 프로덕션 클러스터의 신뢰 경계 안에 있어야 하는 이유가 없다"고 표현했다.
-
-GitOps는 이 신뢰 경계를 뒤집는다. CI는 이미지를 빌드하고 레지스트리에 올린다. 거기까지다. 배포 결정은 Git 저장소에 선언적 명세를 커밋하는 것으로 표현되고, 클러스터 내부에 있는 GitOps 오퍼레이터(ArgoCD 혹은 Flux)가 Git을 주기적으로 폴링하여 현재 클러스터 상태와 비교한다. 차이가 있으면 오퍼레이터가 직접 Kubernetes API를 호출하여 수렴시킨다. CI 서버는 클러스터 자격 증명을 가질 필요가 없다.
-
----
 
 ## Push-based vs Pull-based: 신뢰 경계의 위치가 다르다
 
 Push-based 배포에서 CodeBuild나 GitHub Actions는 `aws eks update-kubeconfig`를 실행하고 `helm upgrade`나 `kubectl apply`를 클러스터에 직접 날린다. 이것은 CI 시스템이 클러스터의 신뢰 경계 안에 있다는 것을 의미한다. 시스템이 작을 때는 이것이 단순함의 장점을 갖지만, 다음 세 가지 조건 중 하나가 생기면 문제가 된다.
 
-![CI가 클러스터 자격 증명을 쥐는 Push 방식과 클러스터 내부 에이전트가 Git을 당겨 오는 Pull 방식 비교](/diagrams/dop-c02-w6-push-vs-pull.svg)
-
 첫째, 클러스터 수가 늘어난다. 10개 클러스터에 Push하려면 10벌의 자격 증명이 필요하다. 각각 다른 IAM Role이나 Kubeconfig를 관리해야 한다. 둘째, 보안 감사가 시작된다. SOC2나 PCI-DSS 심사관은 "누가 프로덕션 클러스터에 접근 권한을 갖고 있는가"를 질문한다. CI 서버가 admin 자격을 가진다는 답은 불리하다. 셋째, Drift 발생 후 감지가 불가능하다. 누군가 `kubectl edit`으로 직접 변경한 설정은 다음 배포 전까지 추적되지 않는다.
 
 Pull-based GitOps는 신뢰 경계를 Git 저장소 주변으로 재정의한다. 클러스터 오퍼레이터는 Git을 읽을 권한만 있으면 된다. 역방향 — 외부에서 클러스터로 — 의 자격 증명 노출이 사라진다.
 
-**GitOps 핵심 보안 원리**: CI 서버는 클러스터에 직접 쓰지 않는다. "클러스터 상태 = Git 상태"라는 선언만 한다. 클러스터가 자신을 Git에 맞춰 수렴시킨다.
+```demo
+w6d3-1-dop-c02
+```
 
----
+```check
+q: CI가 클러스터 자격 증명을 갖지 않게 하려면?
+- Push 방식
++ Pull 방식(GitOps)
+- CI에 admin 역할을 준다
+why: Pull은 클러스터 안의 에이전트가 Git을 당겨 적용합니다.
+```
+
+<!-- more -->
+그러나 GitOps를 이해하려면 먼저 그것이 대체하려는 방식, 즉 Push-based 배포가 왜 K8s 규모에서 문제가 되는지를 이해해야 한다. CI/CD 시스템이 직접 클러스터에 `kubectl`을 날리는 방식은 작은 팀에선 잘 작동한다. 문제는 클러스터 수가 늘어나고, 팀이 커지고, 보안 감사 요구가 생기면서 드러난다. CI 서버는 클러스터의 admin 자격 증명을 가져야 하고, 이 자격 증명이 GitHub Actions, Jenkins, CodeBuild에 저장되어 있다는 것 자체가 공격 표면이 된다. Kubernetes 커뮤니티에서 Kelsey Hightower는 이 문제를 "너의 CI가 프로덕션 클러스터의 신뢰 경계 안에 있어야 하는 이유가 없다"고 표현했다.
+
+GitOps는 이 신뢰 경계를 뒤집는다. CI는 이미지를 빌드하고 레지스트리에 올린다. 거기까지다. 배포 결정은 Git 저장소에 선언적 명세를 커밋하는 것으로 표현되고, 클러스터 내부에 있는 GitOps 오퍼레이터(ArgoCD 혹은 Flux)가 Git을 주기적으로 폴링하여 현재 클러스터 상태와 비교한다. 차이가 있으면 오퍼레이터가 직접 Kubernetes API를 호출하여 수렴시킨다. CI 서버는 클러스터 자격 증명을 가질 필요가 없다.
+
+**GitOps 핵심 보안 원리**: CI 서버는 클러스터에 직접 쓰지 않는다. "클러스터 상태 = Git 상태"라는 선언만 한다. 클러스터가 자신을 Git에 맞춰 수렴시킨다.
+<!-- /more -->
 
 ## ArgoCD 내부 아키텍처: 4개 컴포넌트의 역할 분리
 
@@ -36,6 +43,7 @@ ArgoCD는 단일 프로세스가 아니다. 4개의 핵심 컴포넌트가 명�
 
 **argocd-repo-server**는 Git 저장소에서 manifests를 가져와 렌더링하는 역할을 한다. Helm Chart를 `helm template`으로 렌더링하거나, Kustomize를 실행하거나, 단순 YAML을 파싱한다. 이 컴포넌트는 stateless이므로 수평 확장이 자유롭다. Git 폴링 부하가 증가하면 repo-server를 늘린다.
 
+<!-- more -->
 **argocd-server**는 gRPC/HTTP API 서버다. argocd CLI와 웹 UI가 이 서버를 통해 Application 상태를 조회하고, sync를 수동으로 트리거하고, RBAC 정책을 적용한다. 이 컴포넌트도 stateless이므로 수평 확장이 가능하며, 대규모 팀 환경에서 UI 접속 부하를 분산할 수 있다.
 
 **Redis**는 Application 상태 캐시 역할을 한다. application-controller가 계산한 Diff 결과와 live state 캐시를 저장하여 반복적인 Kubernetes API 호출을 줄인다. Redis가 재시작되면 ArgoCD는 동작하지만 캐시가 사라지므로 초기 로드가 무거워진다.
@@ -60,8 +68,7 @@ ArgoCD 내부 흐름:
 ```
 
 **Kubernetes Controller Pattern**: ArgoCD는 Kubernetes 자체의 컨트롤 루프 철학과 동일한 패턴을 사용한다. kube-controller-manager 내부의 Deployment Controller가 `desired replicas vs actual replicas`를 조정하듯, ArgoCD의 application-controller는 `desired manifests (Git) vs live state (K8s API)`를 조정한다. 이 패턴은 Leslie Lamport가 분산 시스템 이론에서 말하는 "eventual consistency"의 실용적 구현이다.
-
----
+<!-- /more -->
 
 ## Flux v2 Toolkit: 단일 도구가 아닌 Composable Controller 모음
 
@@ -73,6 +80,7 @@ Flux v1은 단일 프로세스였다. Flux v2는 GitOps Toolkit이라는 이름�
 
 **helm-controller**는 `HelmRelease` CRD를 처리한다. Helm Chart를 지정된 values로 설치하거나 업그레이드한다. Helm의 릴리스 상태를 Kubernetes CRD로 관리하므로, `helm list`가 아닌 `kubectl get helmrelease`로 상태를 확인한다.
 
+<!-- more -->
 **notification-controller**는 클러스터 이벤트를 외부 시스템에 알린다. Slack, Teams, PagerDuty, GitHub Status API 등에 sync 결과를 전송한다.
 
 **image-automation-controller**는 Flux의 독특한 기능이다. ECR 같은 레지스트리를 폴링하여 새 이미지 태그를 감지하면, Git 저장소의 manifest를 자동으로 업데이트하는 commit을 생성한다. 이 commit이 source-controller에 의해 감지되면 kustomize-controller나 helm-controller가 새 이미지를 클러스터에 반영한다. 완전 자동화된 GitOps 루프다.
@@ -115,8 +123,7 @@ spec:
 ```
 
 **Flux vs ArgoCD 선택 기준**: ArgoCD는 UI와 RBAC이 강력하여 여러 팀이 하나의 ArgoCD를 공유하는 multi-tenant 환경에 적합하다. Flux는 더 가볍고, K8s-native하며, "UI가 없어도 되는 플랫폼 팀"에 적합하다. 실무에서는 두 가지를 동시에 사용하거나, ArgoCD 위에 Flux의 image-automation-controller만 사용하는 하이브리드 패턴도 존재한다.
-
----
+<!-- /more -->
 
 ## Helm: Kubernetes 패키지 매니저의 설계 철학
 
@@ -124,6 +131,7 @@ Helm이 생겨난 이유는 단순하다. 하나의 애플리케이션을 Kubern
 
 Helm Chart는 세 가지 핵심 파일로 구성된다. `Chart.yaml`은 메타데이터(이름, 버전, 의존성)를 담는다. `values.yaml`은 기본값을 정의한다. `templates/` 디렉터리는 Go template 문법으로 작성된 Kubernetes manifest 템플릿을 담는다.
 
+<!-- more -->
 ```yaml
 # Chart.yaml
 apiVersion: v2
@@ -204,8 +212,7 @@ helm upgrade --install myapp ./chart \
 `--atomic` 플래그는 Helm 3에서 추가된 중요한 기능이다. 업그레이드가 `--timeout` 내에 완료되지 않으면 자동으로 이전 릴리스로 롤백한다. ECS의 Blue/Green 롤백에 해당하는 기능을 Helm이 자체적으로 제공하는 것이다.
 
 ⚠️ **Helm vs Kustomize 선택 함정**: Helm은 강력하지만 Go template 디버깅이 어렵다. Kustomize는 순수 YAML overlay 방식으로 학습 곡선이 낮다. ArgoCD는 두 가지를 모두 지원하므로, 새 프로젝트는 Kustomize로 시작해서 공유 패키지가 필요해지면 Helm으로 전환하는 것이 권장 패턴이다.
-
----
+<!-- /more -->
 
 ## Kustomize: YAML 파일을 복사하지 않고 환경별 차이를 표현하는 방법
 
@@ -230,6 +237,7 @@ k8s-manifests/
 │       └── resource-patch.yaml
 ```
 
+<!-- more -->
 ```yaml
 # overlays/prod/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -256,8 +264,7 @@ spec:
 ```
 
 Kustomize의 `images` 섹션은 CI/CD 파이프라인에서 특히 유용하다. `kustomize edit set image myapp=111.dkr.ecr.../myapp:${GIT_SHA}` 명령 하나로 특정 overlay의 이미지 태그를 업데이트하고 Git에 커밋할 수 있다. 이것이 image-automation-controller가 수행하는 작업의 수동 버전이다.
-
----
+<!-- /more -->
 
 ## IRSA vs EKS Pod Identity: Kubernetes에서 AWS 권한을 Pod 단위로 부여하는 두 가지 방법
 
@@ -271,6 +278,11 @@ Kubernetes Pod이 AWS 서비스에 접근해야 하는 상황은 매우 흔하�
 4. Pod이 이 ServiceAccount를 사용하면, EKS는 Pod에 OIDC 토큰을 마운트한다.
 5. Pod의 AWS SDK가 이 토큰으로 STS `AssumeRoleWithWebIdentity`를 호출하여 임시 자격 증명을 얻는다.
 
+```demo
+w6d3-2-dop-c02
+```
+
+<!-- more -->
 ```json
 {
   "Version": "2012-10-17",
@@ -304,10 +316,7 @@ aws eks create-pod-identity-association \
 ```
 
 **IRSA vs Pod Identity 시험 포인트**: IRSA는 EKS 1.13부터 지원되며 기존 클러스터에서 널리 사용된다. Pod Identity는 EKS 1.24+ 필요, 더 단순한 설정이 장점. 시험에서는 IRSA의 OIDC Provider 등록 → Trust Policy → ServiceAccount annotation 3단계를 묻는 문제가 나온다.
-
-![IRSA 는 OIDC provider 등록과 trust policy 와 ServiceAccount 어노테이션을 거쳐 AssumeRoleWithWebIdentity 를 호출하고, Pod Identity 는 association 과 노드의 Pod Identity Agent 가 자격 증명을 주는 두 경로](/diagrams/dop-c02-w6-irsa-vs-pod-identity.svg)
-
----
+<!-- /more -->
 
 ## Karpenter: 스케줄링-인식 노드 프로비저너
 
@@ -315,6 +324,7 @@ Cluster Autoscaler(CA)는 2016년에 등장한 전통적인 노드 오토스케�
 
 Karpenter는 2021년 AWS가 오픈소스로 공개한 노드 프로비저너로, ASG를 우회하여 EC2 API를 직접 호출한다. 핵심 차별점은 스케줄링 인식(scheduling-aware)이라는 특성이다. Karpenter는 Pending Pod의 리소스 요청(CPU, 메모리), Node Selector, Affinity, Toleration을 직접 분석하여 그 Pod들을 한 번에 스케줄링할 수 있는 최적의 EC2 인스턴스 타입을 선택한다. 수십 가지 인스턴스 타입을 후보로 두고 비용과 가용성을 고려하여 실시간으로 선택한다.
 
+<!-- more -->
 ```yaml
 apiVersion: karpenter.sh/v1
 kind: NodePool
@@ -369,8 +379,7 @@ spec:
 Karpenter의 Consolidation 기능은 CA에 없는 독특한 기능이다. 클러스터에 여러 소형 노드가 낮은 사용률로 실행 중일 때, Karpenter는 그 Pod들을 더 적은 수의 노드에 재배치할 수 있는지 시뮬레이션한다. 가능하면 기존 노드를 drain하고 새 노드를 더 효율적으로 프로비저닝한다. 이것은 단순한 스케일 다운이 아니라 빈 자리 채우기 최적화다.
 
 **Karpenter와 Fargate Spot 유사점**: Week 6 Day 2에서 다룬 Fargate Spot의 SIGTERM 2분 warning처럼, Karpenter Spot 노드도 EC2 Spot Interruption Notice를 받으면 노드를 drain하고 Pod을 다른 노드로 재스케줄한다. `karpenter.sh/do-not-disrupt: "true"` annotation을 Pod에 추가하면 Karpenter의 자발적 disruption(Consolidation)을 방지할 수 있다.
-
----
+<!-- /more -->
 
 ## CodeDeploy가 EKS를 지원하지 않는 이유
 
@@ -380,17 +389,15 @@ Karpenter의 Consolidation 기능은 CA에 없는 독특한 기능이다. 클러
 
 EKS에서 Blue/Green과 유사한 배포를 구현하려면 세 가지 방법이 있다. 첫째, Argo Rollouts — ArgoCD 생태계의 별도 컨트롤러로, Canary와 Blue/Green 전략을 Kubernetes native CRD로 구현한다. 둘째, Helm의 `--atomic`과 함께 두 개의 Deployment를 Service 레벨에서 전환. 셋째, AWS Load Balancer Controller의 weighted target group routing — CodeDeploy Blue/Green과 개념적으로 동일하지만 Kubernetes에서 구현된다.
 
+<!-- more -->
 ⚠️ **시험 함정**: "EKS에 CodeDeploy를 사용하려면 어떻게 해야 하는가?" 라는 질문의 정답은 "CodeDeploy는 EKS를 지원하지 않는다"다. ECS와 혼동하지 말 것.
-
----
+<!-- /more -->
 
 ## ArgoCD Image Updater: 완전 자동화 GitOps 루프
 
 일반적인 GitOps 흐름에서 이미지 태그 업데이트는 수동 단계가 포함된다. CI가 이미지를 ECR에 푸시한 후, 누군가(또는 CI의 다른 단계)가 manifests 저장소의 YAML을 업데이트하고 커밋해야 한다. ArgoCD Image Updater는 이 단계를 자동화한다.
 
 Image Updater v1.0부터는 `ImageUpdater` CR로 대상 Application과 이미지를 지정한다(아래 예시의 어노테이션 방식은 v0.x의 설정이다). ECR, Docker Hub, GitHub Container Registry 등을 주기적으로 폴링하여 새 이미지 태그를 감지한다. 감지 방식은 여러 가지다 — 최신 semver, 특정 regex 패턴, 특정 prefix 등. 새 태그를 감지하면 Git 저장소에 직접 commit을 생성하거나, ArgoCD Application의 parameter를 업데이트한다. ArgoCD가 이 변경을 감지하고 sync를 수행한다.
-
-![커밋이 CodeBuild 를 거쳐 ECR 에 푸시되면 Image Updater 가 ECR 을 폴링해 manifests 저장소에 커밋하고, Argo CD 가 그 변경을 sync 해 Pod 를 갱신한다.](/diagrams/dop-c02-w6-image-updater-loop.svg)
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -405,14 +412,18 @@ metadata:
     argocd-image-updater.argoproj.io/git-branch: main
 ```
 
+```demo
+w6d3-3-dop-c02
+```
+
+<!-- more -->
 🎯 **완전 자동화 GitOps 흐름 정리**:
 1. 개발자가 코드 커밋 → CodeBuild 트리거
 2. CodeBuild: 이미지 빌드 → ECR에 Push (태그: `git SHA`)
 3. Image Updater: ECR 폴링 → 새 태그 감지 → manifests repo에 commit
 4. ArgoCD: manifests 변경 감지 → sync → K8s API 호출 → Pod 업데이트
 5. Drift가 생기면 selfHeal이 자동으로 이전 상태로 복원
-
----
+<!-- /more -->
 
 ## Pod Disruption Budget: 배포와 스케일링 중 가용성 보장
 
@@ -440,8 +451,6 @@ spec:
 
 PDB는 Karpenter, Cluster Autoscaler, `kubectl drain`, Deployment rolling update 모두 존중한다. Karpenter가 Consolidation을 시도할 때 PDB를 위반하는 disruption은 실행되지 않는다. 이것은 ArgoCD/Flux를 통한 GitOps 배포 중에도 적용된다 — 롤아웃 중 `maxUnavailable: 1`이라면, ArgoCD는 Kubernetes Deployment의 롤아웃 전략을 따르고, Deployment의 롤아웃 전략은 PDB를 고려한다.
 
----
-
 ## 실제 사례: Weaveworks 자사 프로덕션 GitOps
 
 Weaveworks가 GitOps 개념을 만든 회사이므로, 자사 프로덕션 환경이 GitOps의 첫 번째 대규모 실사례가 되었다. 2017년에 공개된 사례에서 Weaveworks는 단일 클러스터에서 시작하여 GitOps로 전환하면서 얻은 구체적인 수치를 공유했다. 배포 빈도가 주 1회에서 일 수십 회로 증가했고, 롤백 시간이 수 시간에서 수 분으로 단축되었다. 가장 중요한 것은 Drift 감지 — 주말에 누군가 긴급 핫픽스를 `kubectl edit`으로 적용한 후 Monday에 정기 배포가 그것을 덮어쓰는 문제가 완전히 사라졌다. selfHeal이 Drift를 즉시 되돌리기 때문이다.
@@ -449,8 +458,6 @@ Weaveworks가 GitOps 개념을 만든 회사이므로, 자사 프로덕션 환�
 2021년 공개된 Codefresh 벤치마크는 ArgoCD와 Flux의 실제 성능 비교를 제공했다. 1000개 Application 기준, ArgoCD는 API 서버와 app-controller의 메모리 사용량이 높았지만, 웹 UI와 RBAC 기능에서 우위였다. Flux는 메모리 효율이 좋았지만 UI가 없었다. 이 벤치마크가 플랫폼 팀에서 "ArgoCD vs Flux" 선택 기준으로 널리 인용된다.
 
 **Spotify 사례**: Spotify는 ArgoCD를 사용하여 1000개 이상의 Kubernetes 서비스를 관리한다. 흥미로운 점은 ArgoCD ApplicationSet — 하나의 템플릿으로 여러 클러스터에 동일한 Application을 생성하는 CRD — 을 사용하여 멀티 리전 배포를 관리한다는 것이다. DOP-C02 시험에서는 ApplicationSet보다 기본 Application과 syncPolicy가 중요하지만, ApplicationSet은 multi-cluster 문제의 실무 해법으로 알아두면 좋다.
-
----
 
 ## Admission Controller와 Policy as Code
 
@@ -483,13 +490,13 @@ spec:
                       -----END PUBLIC KEY-----
 ```
 
+<!-- more -->
 이 정책이 있으면, ArgoCD가 서명되지 않은 이미지로 sync를 시도할 때 Kubernetes API 서버가 Admission Webhook을 통해 Kyverno에 검증을 요청하고, Kyverno가 Deny를 반환하면 Pod이 생성되지 않는다. ArgoCD의 sync가 실패하고 경고가 발생한다.
 
 이것은 Week 6 Day 1의 ECR 이미지 서명 (Sigstore, cosign)과 연결된다. ECR에서 서명한 이미지를 Kyverno가 클러스터 진입 시점에 검증하는 것이 End-to-End 이미지 무결성 보장 아키텍처다.
 
 **DOP-C02 연결점**: 이미지 서명(ECR + cosign) → ECR Enhanced Scanning(Inspector) → Kyverno/OPA Admission Control → ArgoCD/Flux 배포. 이 chain 전체가 "컨테이너 보안 파이프라인"이며, DOP-C02의 Security 도메인 문제로 나올 수 있다.
-
----
+<!-- /more -->
 
 ## EKS CI/CD 패턴 결정 트리
 
@@ -520,8 +527,6 @@ spec:
        신규 클러스터 (EKS 1.24+)? → EKS Pod Identity (더 단순)
        기존 클러스터 / 기존 IRSA 사용 중? → IRSA 유지
 ```
-
----
 
 ## 아키텍처 다이어그램: 완전한 EKS GitOps 파이프라인
 
@@ -583,8 +588,6 @@ GitHub / CodeCommit (k8s-manifests-repo)
 ════════════════════════════════════════════════════════════════
 ```
 
----
-
 ## 핵심 개념 요약표
 
 | 개념 | 핵심 포인트 | 시험 함정 |
@@ -598,6 +601,7 @@ GitHub / CodeCommit (k8s-manifests-repo)
 | Karpenter | EC2 Fleet API 직접, 임의 인스턴스 | ASG 우회 = CA와 구조적 차이 |
 | CodeDeploy + EKS | 미지원 | ECS와 혼동 주의 |
 | PDB | 자발적 disruption 중 Pod 최소 보장 | Karpenter, drain, 롤아웃 모두 준수 |
+
 
 ---
 

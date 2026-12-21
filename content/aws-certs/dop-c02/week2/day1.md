@@ -1,18 +1,30 @@
+<!-- layout: steps -->
 # Day 1 - CodeCommit 심화: Git 호스팅을 IAM으로 통합하면 무엇이 달라지는가
 
 CodeCommit은 표면적으로는 "AWS가 만든 Git 서버"다. 그러나 이 한 줄의 묘사에 속으면 시험 문제도, 실무 운영도 다 어긋난다. CodeCommit의 진짜 정체는 **Git protocol을 IAM/STS 인증 체계 위에 얹은 관리형 저장소**이고, 이 한 가지 설계 결정이 보안 모델·자동화 패턴·크로스 계정 운영을 전부 GitHub과 다르게 만든다.
 
 오늘 다룰 그림은 다음과 같다. ① IAM 위에 Git이 어떻게 올라가는지 (인증 4종 비교) ② Git 이벤트가 어떻게 EventBridge로 흘러나오는지 (자동화의 진입점) ③ Approval Rule이 어떻게 GitHub의 Required Reviewers를 흉내내는지 (브랜치 보호) ④ 멀티 계정 환경에서 어떻게 cross-account 소스가 동작하는지 ⑤ 2024년 7월 신규 중단과 2025년 11월 재개를 거치며 마이그레이션 시나리오는 어떻게 출제되는지.
 
-이 그림을 한 번 그려두면, GitHub Enterprise · GitLab · Bitbucket과 비교했을 때 CodeCommit이 어떤 trade-off 위에 서 있는지 자연스럽게 보인다.
-
 ## CodeCommit이 IAM과 결합되는 방식 — 4종 인증의 내부 동작
 
 GitHub은 OAuth 토큰 또는 SSH 키로 인증한다. GitLab도 비슷하다. 그런데 CodeCommit은 그 어떤 방식으로 인증하든 마지막에는 **STS가 발급한 임시 자격 증명으로 IAM Policy 평가**를 거친다. 이 말이 무슨 뜻인지부터 짚는다.
 
-![네 가지 Git 인증 방식이 어느 환경에 맞고 모두 IAM 정책 평가로 모이는지 보여 주는 그림](/diagrams/dop-c02-w2-codecommit-auth-four.svg)
-
 Git protocol(HTTPS 또는 SSH)은 본래 username/password 또는 SSH 키 기반이다. CodeCommit은 이 protocol을 그대로 두면서, 그 안에서 흘러가는 인증 정보를 IAM 평가 엔진으로 우회시킨다. 그래서 같은 `git clone` 명령어를 써도 뒷단에서는 다음 4가지 중 하나가 일어난다.
+
+```demo
+w2d1-1-dop-c02
+```
+
+```check
+q: EC2의 IAM Role로 CodeCommit에 git push 하려면?
+- Git Credentials를 만든다
++ Credential Helper로 SigV4 서명을 쓴다
+- access key만 ~/.aws/credentials에 둔다
+why: Git Credentials는 IAM User 전용이고, 키만 두는 것으로는 push가 안 됩니다. Credential Helper가 SigV4 서명으로 바꿔 줍니다.
+```
+
+<!-- more -->
+이 그림을 한 번 그려두면, GitHub Enterprise · GitLab · Bitbucket과 비교했을 때 CodeCommit이 어떤 trade-off 위에 서 있는지 자연스럽게 보인다.
 
 | 방식 | 동작 흐름 | 적합한 환경 |
 |------|----------|-------------|
@@ -35,12 +47,11 @@ git config --global credential.UseHttpPath true
 ```
 
 > 2020년대 초 한 핀테크 회사가 GitHub Enterprise에서 CodeCommit으로 마이그레이션할 때 "MFA 강제" 정책이 발목을 잡았다. 페더레이션 SSO로 콘솔에 로그인하는 개발자들이 git push에서 막혔다. 이유: HTTPS Git Credentials는 IAM User 전용이라 페더레이션 사용자가 발급받을 수 없었다. 해결: **git-remote-codecommit(GRC)**으로 전환. GRC는 매 git 요청마다 현재 AWS profile의 자격 증명(SSO 토큰 포함)으로 SigV4 서명을 만들어 보내므로 MFA·SSO와 자연스럽게 결합된다. 이 사례는 시험에서 "MFA가 강제된 조직의 CodeCommit 접근" 보기로 자주 변형돼 나온다.
+<!-- /more -->
 
 ## Git 이벤트가 EventBridge로 흘러나오는 구조 — 자동화의 진입점
 
 CodeCommit이 GitHub과 결정적으로 다른 또 하나의 지점은 **모든 저장소 이벤트가 EventBridge에 기본 발행**된다는 것이다. GitHub은 webhook을 별도로 설정해야 하고, webhook 수신 endpoint를 운영해야 하며, 재시도·서명 검증·중복 방지를 각자 구현해야 한다. CodeCommit은 그 일을 EventBridge가 떠맡는다.
-
-![CodeCommit 저장소 이벤트가 EventBridge 규칙을 거쳐 CodeBuild·CodePipeline·Lambda를 시작하는 구조](/diagrams/dop-c02-w2-codecommit-eventbridge.svg)
 
 발행되는 이벤트 종류는 다음과 같다.
 
@@ -52,6 +63,11 @@ CodeCommit이 GitHub과 결정적으로 다른 또 하나의 지점은 **모든 
 | `CodeCommit Comment on Commit` | 커밋 코멘트 추가 | `commentId`, `commitId` |
 | `CodeCommit Approval Rule Override` | Approval Rule을 override할 때 | `pullRequestId`, `overrideStatus` |
 
+```demo
+w2d1-2-dop-c02
+```
+
+<!-- more -->
 이 이벤트들이 EventBridge로 흘러간 뒤의 활용 패턴은 거의 무한하다. 표준 패턴 몇 가지는 다음과 같다.
 
 ```json
@@ -86,6 +102,7 @@ CodeCommit이 GitHub과 결정적으로 다른 또 하나의 지점은 **모든 
 > 한 게임 회사가 CodeCommit + Lambda로 "PR 생성 시 자동 슬랙 알림" 시스템을 만들었다. 한 달 후 슬랙에 같은 PR 알림이 두 번씩 오는 경우가 가끔 발생했다. 원인: EventBridge의 at-least-once 전달이 한 달에 한두 번 발생. 해결: Lambda에서 `pullRequestId + eventVersion`을 키로 DynamoDB TTL 5분 conditional put을 추가하고, 이미 존재하면 함수를 즉시 종료. 이 경험으로 팀은 "이벤트 기반 자동화에서 dedup은 옵션이 아니라 필수"라는 원칙을 세웠다.
 
 레거시 트리거 메뉴(저장소 자체의 Triggers 탭)는 SNS와 Lambda만 직접 연결 가능하고, 이벤트 필터링이 제한적이다. **현대적 권장은 EventBridge 단일 경로**이고, AWS 공식 가이드도 신규 자동화는 EventBridge로 통일하라고 명시한다. 시험에서 "최신 권장 패턴"이라는 표현이 나오면 EventBridge가 정답이다.
+<!-- /more -->
 
 ## Approval Rule Template — GitHub Required Reviewers의 IAM 버전
 
@@ -112,6 +129,7 @@ Approval Rule Template은 다음과 같이 구성된다.
 
 핵심 트릭은 `ApprovalPoolMembers`에 **assumed-role ARN 패턴**을 쓴다는 것이다. `arn:aws:sts::ACCOUNT:assumed-role/RoleName/*`는 "그 Role을 assume한 어떤 세션이든 승인자 자격이 있음"을 의미한다. 이게 페더레이션 사용자가 콘솔에서 SSO로 들어와 PR을 승인할 때도 자연스럽게 동작하는 이유다.
 
+<!-- more -->
 > ⚠️ **함정**: "IAM User ARN을 ApprovalPoolMembers에 넣어도 되나?" 가능하다. 다만 페더레이션/SSO 환경에서는 사용자가 IAM User가 아니라 assumed-role이므로 User ARN은 매칭되지 않는다. 시험 보기에서 "User ARN으로 Approval Pool 구성"이 정답으로 나오는 경우는 거의 없다. 답은 거의 항상 **assumed-role ARN 패턴**.
 
 > Approval Rule Template은 **저장소가 아닌 계정 수준**에 만들어진다. 만든 후 `AssociateApprovalRuleTemplateWithRepository` API로 저장소에 연결한다. 이 분리는 의도적이다 — 한 계정에 50개 저장소가 있을 때 "main 브랜치는 2명 승인" 같은 표준을 한 템플릿으로 정의하고 모든 저장소에 일괄 적용할 수 있다. 시험에서 "전사적으로 동일한 PR 승인 규칙을 강제하라"는 시나리오의 정답은 **Approval Rule Template + 일괄 association**이지, 저장소별 개별 룰이 아니다.
@@ -131,11 +149,13 @@ for REPO in app-frontend app-backend app-worker; do
     --repository-name $REPO
 done
 ```
+<!-- /more -->
 
 ## CodeCommit vs GitHub Actions/GitLab CI/Bitbucket — Pro 시험이 묻는 차이
 
 Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅과 어떻게 다른지, trade-off가 무엇인지를 정확히 알아야 한다.
 
+<!-- more -->
 | 차원 | CodeCommit | GitHub.com / Enterprise | GitLab | Bitbucket |
 |------|------------|--------------------------|--------|-----------|
 | **인증** | IAM/STS, GRC, Git Credentials | OAuth, PAT, SSH, GitHub Apps + **OIDC to AWS** | OAuth, PAT, SSH, OIDC | OAuth, PAT, SSH |
@@ -152,6 +172,7 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 > OIDC(OpenID Connect, OpenID Foundation 2014)는 OAuth 2.0 위에 인증(authentication) 계층을 추가한 표준이다. 핵심은 ID Token이라는 JWT 안에 claims(iss, sub, aud, exp)를 넣어 신뢰할 수 있는 IdP가 발급했음을 검증한다. AWS의 OIDC federation은 이 JWT를 `AssumeRoleWithWebIdentity`로 변환한다. 정적 access key 대비 **단기성, 비공유성, audit 가능성** 세 측면에서 우월하다.
 
 > 2023년 초 한 SaaS 회사가 GitHub Actions에서 AWS access key를 정적으로 저장해 쓰다가 PR에 키가 출력 로그로 누출되는 사고를 겪었다. 누군가 fork repo에서 PR을 보냈고, 그 PR의 GitHub Actions가 secrets에 접근하면서 환경 변수가 stdout으로 나왔다(원인: 누군가 디버그용 `echo`를 PR에 넣음). 키 회수 + 회전 + 영향 분석에 36시간이 걸렸다. 이후 회사는 OIDC + IAM Role 패턴으로 전환했고, key 자체가 존재하지 않으니 누출이 불가능해졌다. 시험에서 "fork PR의 secrets 접근 위험"이라는 표현이 나오면 거의 OIDC를 묻는 신호다.
+<!-- /more -->
 
 ## 크로스 계정 CodeCommit — Hub/Spoke 파이프라인의 표준 구성
 
@@ -161,6 +182,7 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 2. **Account B의 Pipeline Role의 Identity Policy**: 그 Role이 Account A의 Cross-Account Role에 `sts:AssumeRole`을 호출할 권한 보유
 3. **Pipeline의 Source Action의 `roleArn`**: 파이프라인 실행 시 Account A의 어느 Role을 맡아 CodeCommit에 접근할지
 
+<!-- more -->
 이 3개가 모두 맞아떨어져야 cross-account가 동작한다. 한 개라도 누락되면 에러 메시지는 모호하다(보통 "access denied"). 그래서 디버깅이 어렵다.
 
 ```json
@@ -225,6 +247,7 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 > CodeCommit은 리소스 기반 정책이 없으므로 "이중 평가"의 모양이 S3·KMS와는 다르다. Account A의 Cross-Account Role이 가진 **trust policy(누가 이 Role을 맡을 수 있는가)**와 **permission policy(이 Role이 CodeCommit에 뭘 할 수 있는가)** 두 가지가 모두 맞아야 하고, 거기에 Account B 쪽의 Identity Policy가 그 Role에 `sts:AssumeRole`을 허용해야 한다 — 결국 세 조각(trust policy + permission policy + AssumeRole 허용)이 전부 갖춰져야 한다는 점이 S3/KMS류의 "리소스 정책 + ID 정책 둘 다 Allow"보다 한 단계 더 복잡하다.
 
 > 한 미디어 회사가 멀티 계정에서 CodePipeline을 운영하는데, "어떤 PR도 prod 계정의 CodeCommit에 접근 못 하게" 추가 가드레일을 SCP로 만들었다. 그런데 SCP에 `codecommit:GitPull`을 Deny로 박아두고 `NotPrincipal`을 잘못 작성해서 정작 Shared Services의 Pipeline Role까지 차단됐다. 30분간 prod 배포가 막혔다. 교훈: SCP의 Deny + NotPrincipal 조합은 화이트리스트가 까다롭다 — `aws:PrincipalArn` 조건이나 `aws:PrincipalOrgID`로 양성 리스트를 명시하는 게 안전하다.
+<!-- /more -->
 
 ## CodeCommit 신규 중단과 재개 — 시험 출제 패턴
 
@@ -239,7 +262,9 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 
 > 중단 기간에도 기존 고객의 사용은 그대로였고, AWS는 2025년 11월 정식 제공(GA) 복귀를 발표했다. 시험은 이런 배경을 묻지 않지만, **마이그레이션 패턴**(CodeCommit → GitHub Enterprise → OIDC)은 시나리오로 출제될 수 있다.
 
+<!-- more -->
 > 2024년 하반기 한 대형 금융사가 CodeCommit에서 GitHub Enterprise Cloud로 단계적 마이그레이션을 진행했다. 패턴: ① GitHub repo를 mirror destination으로 추가, EventBridge → Lambda로 모든 push를 양방향 동기화 ② CodePipeline 소스 액션을 단계적으로 GitHub으로 전환 ③ 개발자 도구 체인(Git Credentials → SSH/OIDC) 전환 ④ 마지막에 CodeCommit 저장소를 read-only로 archive. 이 시퀀스가 **dual-write/dual-read 마이그레이션 패턴**의 교과서적 예시다.
+<!-- /more -->
 
 ## 자동 미러링과 DR — CodeCommit이 native cross-region replication을 안 하는 이유
 
@@ -263,9 +288,11 @@ CodeCommit은 다른 리전으로 자동 복제하지 않는다. 이는 의도�
 
 > `git push --mirror`는 **모든 refs를 강제 푸시**한다(`refs/heads/*`, `refs/tags/*`, `refs/notes/*` 포함). 만약 mirror destination에 사람이 직접 푸시를 했다면 그 변경이 덮어써질 수 있다. 그래서 미러 destination은 반드시 read-only로 설정해야 한다 — CodeCommit에는 리소스 정책이 없으므로, 미러 Lambda의 Role을 제외한 모든 주체에 `codecommit:GitPush`를 Deny하는 IAM 정책으로 구현한다.
 
+<!-- more -->
 > Git의 "분산"이라는 표현은 오해를 부르기 쉽다. Git은 데이터 모델이 분산(merkle DAG)이지만, **워크플로우는 거의 항상 중앙집중**이다(GitHub, GitLab, CodeCommit 등). 진짜 분산 워크플로우(p2p, mesh)는 Linux 커널 같은 극소수만 쓴다. 따라서 "분산이니까 복제 자동" 가정은 깨진다 — 중앙 호스트가 죽으면 개발자 로컬 클론은 살아있어도 CI/CD는 멈춘다.
 
 > 한 글로벌 게임사가 us-east-1에 CodeCommit, 같은 리전에 CodePipeline을 두고 운영하다가 2021년 us-east-1 IAM/STS 장애 시간에 모든 배포가 막혔다. 사후 분석으로 ① CodeCommit을 us-west-2에 미러 ② CodePipeline도 us-west-2에 동일 구성, EventBridge cross-region target으로 둘을 연결 ③ Route 53 health check로 active/passive 페일오버 결정. 이 구조 도입 후 다음 us-east-1 장애에서 평균 8분 RTO로 us-west-2 배포 라인이 자동 active 전환됐다.
+<!-- /more -->
 
 ## CodeCommit + CodeGuru Reviewer — 코드 리뷰의 자동화 계층
 
@@ -285,6 +312,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 
 > 🎯 **시나리오**: 한 회사가 "PR을 만들 때마다 자동으로 빌드 + 코드 커버리지를 PR 코멘트로 단다"는 시스템을 만들고 싶다. EventBridge → CodeBuild → 빌드 종료 후 Lambda → CodeCommit `PostCommentForPullRequest` API. 이 패턴에서 EventBridge 규칙이 트리거해야 할 이벤트는? (a) `pullRequestCreated`만 (b) `pullRequestCreated`와 `pullRequestSourceBranchUpdated` 둘 다 (c) `referenceUpdated`. 정답은 **b**. PR이 처음 생성될 때(`Created`)와 PR 안의 소스 브랜치가 업데이트될 때(`SourceBranchUpdated`) 둘 다 빌드가 재실행돼야 PR이 항상 최신 상태로 검증된다.
 
+<!-- more -->
 > **함정 정리**
 > - **함정 1**: IAM User access key를 git에 직접 사용 가능 → 불가능. Git Credentials 또는 GRC/Credential Helper 필요.
 > - **함정 2**: Cross-account에 VPC Peering 필요 → 불필요. CodeCommit에는 리소스 정책이 없고, Account A의 Cross-Account Role + Pipeline의 roleArn으로 충분.
@@ -292,6 +320,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 > - **함정 4**: Approval Rule Template은 저장소 단위 → 아님. 계정 단위 정의 + 저장소에 association.
 > - **함정 5**: CodeCommit은 지금도 신규 고객이 못 씀 → 2025년 11월부터 다시 쓸 수 있음(중단 기간에도 기존 고객은 신규 repo 생성 가능).
 > - **함정 6**: CodeGuru Reviewer는 별도 IAM Role 필요 없음 → service-linked role 자동 생성되지만 Associate 후 분석 트리거는 PR 이벤트 기반.
+<!-- /more -->
 
 ## ⭐ 핵심 포인트
 
@@ -302,6 +331,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 5. ⭐ 2024-07-25 신규 가입 중단 → 2025년 11월 재개. 중단 기간에도 기존 고객은 신규 repo 생성 포함 정상 사용. 마이그레이션 시나리오로 나올 수 있다.
 6. ⭐ Native cross-region 복제 없음. EventBridge → Lambda → `git push --mirror` 패턴.
 7. ⭐ GitHub Actions → AWS는 OIDC + `AssumeRoleWithWebIdentity`가 정답 패턴.
+
 
 ## 📝 연습 문제
 

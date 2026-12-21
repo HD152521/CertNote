@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - ChatOps와 Incident Manager: 자동화가 끝나고 사람 조직이 시작되는 경계
 
 자동 복구가 아무리 정교해도 모든 인시던트를 처리하지는 못한다. 어떤 장애는 코드가 결정할 수 없는 판단을 요구하고("이 결제 불일치를 롤백할 것인가 수동 보정할 것인가"), 어떤 장애는 여러 팀이 동시에 모여야 풀리며, 어떤 장애는 고객·법무·경영진에게 보고가 필요하다. 이 지점에서 자동화는 끝나고 **사람 조직의 협응**(coordination)이 시작된다. 그리고 여기서 가장 비싼 자원은 컴퓨팅이 아니라 사람의 주의(attention)와 협응 대역폭이다. 새벽 3시에 페이지를 받은 엔지니어가 무슨 일인지 파악하고, 누구를 더 불러야 하는지 판단하고, 흩어진 도구(콘솔·로그·티켓·전화)를 오가며 컨텍스트를 재구성하는 데 드는 시간 — 이것이 자동 복구가 닿지 못한 영역의 MTTR을 지배한다.
-
-오늘은 ChatOps와 Incident Manager를 "Slack 알림 붙이는 법"으로 보지 않고, 그 밑에 깔린 조직 사회학과 인시던트 커맨드 이론을 판다. ChatOps가 어떤 운영 철학에서 나왔는지(GitHub의 Hubot, 2013), 왜 "채팅 채널을 단일 진실의 공간으로 만드는 것"이 협응 비용을 줄이는지, AWS Incident Manager의 Response Plan·Escalation·Timeline이 어떤 비상 대응 표준(ICS)을 빌렸는지, 비난 없는 포스트모템(blameless postmortem)이 왜 안전 문화의 핵심인지를 본다. DOP 시험에서 이 영역은 운영 우수성 도메인의 핵심으로, "Pipeline 실패를 Slack에 어떻게 표준적으로 알리나", "Critical 인시던트에서 on-call을 어떻게 자동 호출·에스컬레이션하나", "ChatOps에서 위험 명령을 어떻게 차단하나"로 반복 출제된다.
 
 ## ChatOps는 어디서 왔나 — 운영의 단일 진실 공간
 
@@ -10,7 +9,11 @@
 
 이것이 협응 비용을 줄이는 메커니즘은 분산 시스템의 그것과 닮았다. 여러 사람이 각자 다른 도구에서 행동하면 "지금 상태가 무엇인가"에 대한 **공유 인식**(shared mental model)이 갈라진다 — A는 콘솔을 보고, B는 로그를 보고, C는 전화로 들었다. 인시던트 대응에서 가장 위험한 순간은 두 엔지니어가 서로 모르고 같은 자원을 동시에 조작할 때다(2017 S3 사고도 결국 누가 무엇을 하는지에 대한 공유 인식의 문제였다). ChatOps는 모든 행동을 한 타임라인에 직렬화해, 누가 무엇을 언제 했는지가 자동으로 기록되고 모두에게 보인다. 이는 사실상 **감사 로그가 협업의 부산물로 공짜로 생기는** 구조다.
 
+<!-- more -->
+오늘은 ChatOps와 Incident Manager를 "Slack 알림 붙이는 법"으로 보지 않고, 그 밑에 깔린 조직 사회학과 인시던트 커맨드 이론을 판다. ChatOps가 어떤 운영 철학에서 나왔는지(GitHub의 Hubot, 2013), 왜 "채팅 채널을 단일 진실의 공간으로 만드는 것"이 협응 비용을 줄이는지, AWS Incident Manager의 Response Plan·Escalation·Timeline이 어떤 비상 대응 표준(ICS)을 빌렸는지, 비난 없는 포스트모템(blameless postmortem)이 왜 안전 문화의 핵심인지를 본다. DOP 시험에서 이 영역은 운영 우수성 도메인의 핵심으로, "Pipeline 실패를 Slack에 어떻게 표준적으로 알리나", "Critical 인시던트에서 on-call을 어떻게 자동 호출·에스컬레이션하나", "ChatOps에서 위험 명령을 어떻게 차단하나"로 반복 출제된다.
+
 > 💡 **관련 이론**: ChatOps는 분산 시스템의 **공유 로그를 통한 합의**(consensus via shared log)와 같은 사상이다. Raft·Paxos 같은 합의 알고리즘이 모든 노드가 같은 순서의 로그를 보게 만들어 상태 일관성을 달성하듯, ChatOps는 모든 대응자가 같은 채널의 같은 순서 메시지를 보게 해 "지금 무슨 일이 벌어지고 누가 무엇을 하고 있는가"에 대한 공유 인식을 만든다. 인시던트 대응 연구(Google SRE Book의 "Managing Incidents" 장)는 효과적 대응의 핵심을 "명확한 역할(Incident Commander)·실시간 상태 문서·통제된 커뮤니케이션 채널"로 꼽는데, ChatOps 채널은 이 셋을 한 곳에 구현한다. 핵심은 **컨텍스트 스위칭 비용의 제거**다 — 도구를 오가며 정보를 재조립하는 인지 부하가 사라지면, 같은 사람이 같은 시간에 더 빠르게 판단한다.
+<!-- /more -->
 
 ## AWS Chatbot — SNS와 채널 사이의 번역기
 
@@ -24,10 +27,21 @@ SNS Topic → AWS Chatbot Channel Configuration → Slack/Teams channel
               └─ IAM Role (Slack에서 @aws 명령 실행 시 사용하는 권한)
 ```
 
-![SNS 알림이 AWS Chatbot 을 거쳐 Slack 으로 가고, 채널 명령은 IAM 역할과 가드레일의 교집합으로 제한되는 구조](/diagrams/dop-c02-w12-chatbot-architecture.svg)
-
 구성 요소가 셋이다. **(1) SNS 토픽 구독** — CloudWatch Alarm·EventBridge·CodeStar Notifications가 SNS로 던진 알림을 Chatbot이 받아 채널에 카드로 렌더링한다. **(2) Slack/Teams 워크스페이스 OAuth 인증** — Chatbot이 그 채널에 글을 쓸 권한. **(3) IAM Role** — 채널에서 `@aws ...` 명령을 실행할 때 Chatbot이 가정(assume)하는 역할로, 이 역할의 권한이 명령의 상한을 정한다.
 
+```demo
+w12d4-1-dop-c02
+```
+
+```check
+q: Chatbot 채널 명령이 실행되는 조건은?
+- IAM Role만 허용
++ IAM Role과 Guardrail이 모두 허용
+- 채널 관리자면 항상
+why: 둘의 교집합만 실행됩니다.
+```
+
+<!-- more -->
 ```bash
 aws chatbot create-slack-channel-configuration \
   --configuration-name OpsChannel \
@@ -48,6 +62,7 @@ Slack에서 직접 AWS 명령을 실행할 수 있다는 점이 ChatOps의 양�
 명령이 모든 채널 멤버에게 보이므로 **감사가 자동**으로 되고 동료 검토(peer review)가 즉석에서 일어나지만, 동시에 누군가 실수로 `@aws ec2 terminate-instances`를 칠 위험도 생긴다.
 
 > ⚠️ **함정**: Chatbot 명령의 실제 권한은 **두 IAM 레이어의 교집합**으로 결정된다 — 채널 구성의 IAM Role과, 추가로 설정하는 **Guardrail Policy**(채널 가드레일)다. Guardrail은 권한을 주지 않고 상한만 정하므로, IAM Role이 아무리 넓어도 가드레일이 허용하지 않은 것(명시적 Deny 포함)은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이다. 흔한 실수는 Role만 좁히려다 운영에 필요한 read 권한까지 막거나, 반대로 Guardrail 없이 Role만 믿어 위험 명령을 열어두는 것이다.
+<!-- /more -->
 
 ## Guardrail Policy — Slack에서 prod를 지우지 못하게
 
@@ -74,7 +89,9 @@ Slack에서 직접 AWS 명령을 실행할 수 있다는 점이 ChatOps의 양�
 
 설계 원칙은 **읽기는 자유, 쓰기는 파이프라인으로**다. Slack에서 직접 하는 명령은 진단(describe·list·get)에 한정하고, 실제 변경(배포·삭제·설정 변경)은 승인 게이트가 있는 CodePipeline이나 SSM Automation Runbook을 거치게 한다. 이는 인간이 직접 손대는 비가역 동작의 blast radius를 최소화하는, Day 3에서 본 "되돌릴 수 없는 동작은 게이트 뒤에" 원칙의 ChatOps 버전이다.
 
+<!-- more -->
 > Guardrail Policy의 Deny에는 AWS IAM의 **명시적 Deny 우선**(explicit deny always wins) 평가 모델이 그대로 적용된다. IAM 권한 평가는 "명시적 Deny가 하나라도 있으면 무조건 거부, 없으면 명시적 Allow를 찾고, 그것도 없으면 묵시적 거부"로 작동한다. 이 구조 덕에 Guardrail의 Deny는 그 위의 어떤 Allow보다도 우선한다 — Organizations의 **SCP**(Service Control Policy)가 계정 전체에 거는 가드레일과 정확히 같은 메커니즘이다. 두 경우 모두 "권한 부여(grant)가 아니라 권한 천장(ceiling)을 정의한다"는 것이 핵심이다. 즉 Guardrail은 그 자체로 권한을 주지 않고, 역할이 허용해도 가드레일 범위 밖이면 거부되는 **최대 권한 경계**(permissions boundary)의 한 형태다.
+<!-- /more -->
 
 ## CodeStar Notifications — 파이프라인 알림의 표준 경로
 
@@ -107,6 +124,11 @@ CodeStar Notifications는 내부적으로 EventBridge 이벤트를 받아 SNS를
 | **Timeline** | 모든 이벤트(engage·acknowledge·action)를 자동 타임스탬프 기록 | 사건 일지 |
 | **Post-Incident Analysis (PIR)** | Timeline 기반 사후 분석 초안 자동 생성 | 사고 보고서 |
 
+```demo
+w12d4-2-dop-c02
+```
+
+<!-- more -->
 ```bash
 aws ssm-incidents create-response-plan \
   --name api-critical \
@@ -118,9 +140,8 @@ aws ssm-incidents create-response-plan \
 
 흐름은 이렇다. CloudWatch Alarm(Critical) → EventBridge → Incident Manager Response Plan이 발동 → 인시던트 오픈 → on-call 팀을 SMS/Voice/Email로 호출(engage) → Slack/Chime 인시던트 채널 자동 생성 → SSM Automation Runbook 첨부 → Timeline 자동 기록 시작. 응답이 없으면 Escalation Plan이 다음 그룹을 부른다.
 
-![CloudWatch 알람이 EventBridge 를 거쳐 Response Plan 을 발동하면 당직 호출, 채팅 채널, 런북, 타임라인이 시작되고 응답이 없으면 Escalation Plan 이 다음 그룹을 부른다.](/diagrams/dop-c02-w12-incident-manager-flow.svg)
-
 > Incident Manager의 구조(명령 체계·역할·단계적 에스컬레이션·타임라인)는 1970년대 미국 산불 대응에서 정립된 **ICS**(Incident Command System, 사건 지휘 체계)를 소프트웨어 운영에 옮긴 것이다. ICS의 원리는 (1) **단일 지휘관**(Incident Commander)이 조정을 책임지고, (2) 역할이 사전 정의돼 누가 무엇을 하는지 모호하지 않으며, (3) **통제 범위**(span of control, 한 사람이 직접 관리하는 인원 3~7명)를 넘으면 계층을 늘리고, (4) 모든 활동이 기록된다는 것이다. Google SRE의 인시던트 관리와 PagerDuty의 Incident Response 가이드 모두 ICS를 명시적으로 차용한다. Escalation Plan은 ICS의 "응답 없는 자원은 다음 자원으로 자동 승계"를, Timeline은 ICS의 활동 일지(activity log)를 구현한 것이다. 즉 Incident Manager는 50년간 검증된 비상 대응 조직론을 클라우드 API로 코드화한 셈이다.
+<!-- /more -->
 
 ## 외부 SaaS 통합 — PagerDuty, OpsGenie
 
@@ -138,7 +159,9 @@ aws events create-api-destination \
   --http-method POST
 ```
 
+<!-- more -->
 > EventBridge **API Destination**은 단순 웹훅 호출 이상이다 — **Connection** 객체에 인증(API Key/OAuth/Basic)을 저장하고 Secrets Manager로 비밀을 관리하며, 호출 **레이트 리밋**을 걸어 외부 API를 과부하시키지 않고, 실패 시 EventBridge의 재시도·DLQ 안전망을 그대로 받는다. 직접 Lambda로 외부 API를 호출하면 이 모든 배관(인증 갱신·레이트 리밋·재시도·시크릿 로테이션)을 손으로 관리해야 한다. 이는 Day 1에서 본 "글루 코드를 관리형으로 흡수"하는 EventBridge 철학의 일관된 연장이다. 시험에서 "EventBridge에서 외부 SaaS(PagerDuty/Datadog/ServiceNow)로 인증을 포함해 안전하게 이벤트 전송"의 답은 API Destination이다.
+<!-- /more -->
 
 ## 비난 없는 포스트모템 — 안전 문화의 핵심
 
@@ -146,7 +169,9 @@ aws events create-api-destination \
 
 > **비난 없는 포스트모템**(blameless postmortem)은 항공·의료 등 고위험 산업의 **안전 문화**(safety culture) 연구에서 왔다. 핵심 통찰은 시드니 데커(Sidney Dekker)의 "새로운 시각의 인적 오류"(New View of Human Error)와 닿아 있다 — 사고는 "나쁜 사람"이 아니라 "정상적인 사람이 그 순간 합리적으로 보였던 행동을 한 결과 시스템의 잠재 결함이 드러난 것"이다. 사람을 비난하면 다음부터 사람들이 사고를 숨기고, 정보가 막히고, 같은 결함이 반복된다. 비난 대신 "그 순간 그 정보로는 왜 그 행동이 합리적이었나"를 묻고 시스템을 고친다. James Reason의 **스위스 치즈 모델**(Swiss Cheese Model)도 같은 맥락이다 — 사고는 한 사람의 실수가 아니라 여러 방어층의 구멍이 우연히 정렬됐을 때 일어난다. 2017 AWS S3 사고의 포스트모템이 "엔지니어를 탓한다"가 아니라 "도구에 안전 상한이 없었다"로 끝난 것이 이 문화의 모범이다. DOP에서 운영 우수성(Operational Excellence) 기둥이 강조하는 "실패에서 배우기"가 바로 이것이다.
 
+<!-- more -->
 > **Etsy**는 2012년 무렵 "Blameless PostMortems and a Just Culture"라는 엔지니어링 블로그로 비난 없는 문화를 업계에 전파한 선구자다. Etsy는 장애를 낸 엔지니어가 직접 포스트모템을 발표하게 하되, 처벌이 아니라 "그 결정이 그 순간 어떻게 합리적으로 보였는가"를 팀이 함께 재구성하게 했다. 결과적으로 엔지니어들이 사고를 숨기지 않고 적극 공유해, 조직 전체의 학습 속도가 빨라졌다. 이 사례가 보여주는 교훈: 인시던트 도구(Incident Manager·PagerDuty)는 협응을 돕지만, 그 도구로 모은 데이터를 학습으로 전환하는 것은 비난 없는 문화이며, 도구와 문화가 함께 가야 MTTR이 장기적으로 줄어든다.
+<!-- /more -->
 
 ## Slack 메시지 형식 — 풍부한 카드 렌더링
 
@@ -176,6 +201,7 @@ Chatbot은 SNS 메시지가 특정 스키마를 따르면 단순 텍스트가 �
 오늘 본 그림은 다섯 가지다. 첫째, **ChatOps는 명령·알림·논의·문서를 한 채널에 모아 단일 진실 공간**을 만들어, 대응자 간 공유 인식을 직렬화하고 협응 비용·컨텍스트 스위칭을 줄인다(GitHub Hubot 시초, 분산 합의의 공유 로그 사상). 둘째, **AWS Chatbot은 SNS-채널 다리**이며, 명령 권한은 IAM Role과 Guardrail Policy(권한 상한)의 교집합으로 결정돼 "읽기는 자유, 쓰기는 파이프라인으로"가 정석이다. 셋째, **CodeStar Notifications가 Pipeline/Build/Deploy 알림의 표준 경로**(과도한 글루 코드 불필요)다. 넷째, **Incident Manager는 ICS(사건 지휘 체계)를 코드화**해 Response Plan·Engagement·Escalation·Timeline·PIR로 비상 대응을 자동화하고, 외부 SaaS는 SNS/API Destination으로 통합한다. 다섯째, **비난 없는 포스트모템**은 안전 문화(스위스 치즈 모델·Just Culture)의 핵심으로, 도구가 모은 데이터를 학습으로 전환해 장기 MTTR을 줄인다.
 
 다음 글에서는 Week 12 전체 — EventBridge·SSM Automation·Auto-healing·ChatOps·Incident Manager를 하나의 인시던트 자동화 파이프라인으로 엮어, 실전 시나리오로 통합 점검한다.
+
 
 ---
 

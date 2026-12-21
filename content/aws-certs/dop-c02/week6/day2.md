@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - ECS 자동 배포: Task Definition 갱신에서 Auto Scaling까지
 
 ECS 배포 자동화를 처음 구성할 때 가장 많이 막히는 지점이 두 곳이다. 하나는 "새 이미지를 ECR에 push했는데 ECS Service가 자동으로 업데이트되지 않는다"이고, 다른 하나는 "Rolling과 Blue/Green 배포에서 CodeBuild가 다른 파일을 생성해야 한다는데 정확히 뭐가 다른가"다. 오늘은 이 두 지점부터 시작해서 Auto Scaling, Capacity Provider, ECS Exec까지 ECS 운영 자동화의 전체를 다룬다.
@@ -28,7 +29,9 @@ aws ecs update-service \
   --task-definition $NEW_TASK_DEF_ARN
 ```
 
+<!-- more -->
 이 4단계를 CodePipeline + CodeBuild가 자동화한다.
+<!-- /more -->
 
 ## Rolling 배포 vs Blue/Green 배포: 파일 형식의 차이
 
@@ -52,8 +55,19 @@ CodeBuild → imagedefinitions.json → Pipeline ECS Action
 - 여러 컨테이너를 한 번에 업데이트 가능
 - CodePipeline ECS Action이 이 파일을 읽어 Task Definition의 이미지 URI를 교체하고 새 revision을 자동 등록 + Service 업데이트
 
-![desired 4 인 서비스에서 minimumHealthyPercent 와 maximumPercent 조합에 따라 새 Task 를 먼저 늘리거나 옛 Task 를 먼저 줄이며 교체하는 방식 비교](/diagrams/dop-c02-w6-ecs-rolling-percent.svg)
+```demo
+w6d2-1-dop-c02
+```
 
+```check
+q: ECS 롤링에서 추가 용량 없이 교체하려면?
+- min 100 / max 200
++ min 50 / max 100
+- min 0 / max 300
+why: max 100%면 desired를 넘지 않아 추가 용량이 필요 없습니다. 대신 처리 능력이 줄 수 있습니다.
+```
+
+<!-- more -->
 ### Blue/Green 배포 (CodeDeploy ECS Provider)
 
 ```
@@ -122,6 +136,7 @@ Hooks:
 CodePipeline ECS(Blue/Green) Action이 `<IMAGE1_NAME>`을 imageDetail.json의 ImageURI로 치환하고, `<TASK_DEFINITION>`을 새로 등록된 Task Definition ARN으로 치환한다.
 
 > Blue/Green 배포의 이론적 기반은 **무중단 교체(Zero-Downtime Replacement)**다. 기존 환경(Blue)을 유지한 채 새 환경(Green)을 완전히 준비한 후, 트래픽 스위치를 ALB Target Group 교체로 순간적으로 전환한다. 실패 시 Blue로 즉시 롤백이 가능하다(다시 Target Group 교체). Rolling은 서비스 중단 없이 점진적으로 교체하지만 롤백이 느리다(새 Task를 다시 이전 버전으로 바꿔야 함). 배포 시간이 중요하면 Rolling, 롤백 시간이 중요하면 Blue/Green이다.
+<!-- /more -->
 
 ## buildspec.yml에서 올바른 파일 생성하기
 
@@ -163,16 +178,19 @@ artifacts:
     - taskdef.json
 ```
 
+<!-- more -->
 > ⚠️ **함정**: `taskdef.json`에서 컨테이너 이름이 `imagedefinitions.json`의 `name` 필드와 정확히 일치해야 한다. 불일치하면 "Container name not found in task definition" 오류가 발생한다. 또한 Blue/Green 배포에서 `taskdef.json`의 이미지 URI는 반드시 `<IMAGE1_NAME>` 플레이스홀더를 사용해야 한다—실제 URI를 하드코딩하면 CodePipeline이 치환하지 않는다.
 
 > Rolling과 Blue/Green 배포의 파일 형식 차이는 두 Provider의 내부 동작 방식 차이에서 온다. ECS Rolling Provider는 CodePipeline이 직접 ECS API를 호출해 Task Definition을 등록하고 Service를 업데이트한다—단순한 API 호출 자동화다. Blue/Green Provider는 CodeDeploy가 오케스트레이션을 담당한다—CodeDeploy가 ALB Target Group 교체, 배포 훅(Lambda), 트래픽 전환 비율, 롤백을 모두 관리한다. 이 때문에 Blue/Green은 `appspec.yaml`이 필요하다—CodeDeploy가 이 파일로 배포 훅과 ALB 설정을 읽는다. `<IMAGE1_NAME>` 플레이스홀더는 CodePipeline이 `imageDetail.json`의 실제 URI로 치환한다.
 
 > Netflix의 ECS 배포 전략. Netflix는 수백 개의 ECS 서비스를 운영하면서 서비스의 중요도에 따라 배포 방식을 차별화한다. API Gateway와 같은 Critical Path 서비스는 Blue/Green 배포(즉시 롤백 가능)를 사용하고, 내부 백그라운드 작업(배치 처리, 이메일 발송)은 Rolling 배포(더 빠른 배포)를 사용한다. "롤백 속도가 배포 속도보다 중요한가"가 선택 기준이다. Blue/Green은 롤백이 Target Group 교체로 수초이지만, Rolling은 이전 이미지로 다시 Rolling 배포가 필요해 수분이 걸린다.
+<!-- /more -->
 
 ## ECS Service Auto Scaling: Application Auto Scaling의 작동 방식
 
 ECS Auto Scaling은 AWS EC2 Auto Scaling이 아니라 **Application Auto Scaling** 서비스를 사용한다. Application Auto Scaling은 ECS 외에도 DynamoDB, Aurora, SageMaker Endpoint 등 여러 서비스의 스케일링을 담당하는 통합 스케일링 서비스다.
 
+<!-- more -->
 ```bash
 # 1. ECS Service를 확장 가능한 대상으로 등록
 aws application-autoscaling register-scalable-target \
@@ -240,6 +258,7 @@ aws application-autoscaling put-scheduled-action \
 | Scheduled | 시간 기반 사전 스케일링 | 매일 점심, 월요일 오전 |
 
 > Application Auto Scaling의 Target Tracking은 제어 이론의 **PID Controller(비례-적분-미분 제어기)**를 단순화한 버전이다. 측정값(현재 CPU)과 목표값(70%) 사이의 오차(error)를 계산해 조정량을 결정한다. AWS는 P(비례) 항만 구현한 단순 비례 제어에 ScaleIn/Out Cooldown을 더해 오버슈팅(과도한 스케일링)을 방지한다. 실제 PID Controller를 구현하면 더 정교하지만 대부분의 웹 서비스에서는 단순 Target Tracking으로 충분하다. 빠른 버스트(e.g., 플래시 세일)에는 Scheduled Scaling으로 미리 스케일 아웃하는 것이 Target Tracking보다 효과적이다—Target Tracking이 반응하는 데 1~3분이 걸리기 때문이다.
+<!-- /more -->
 
 ## Capacity Provider Strategy: Spot과 On-Demand의 조합
 
@@ -269,6 +288,7 @@ Capacity Provider는 ECS Task가 실행될 인프라(Fargate On-Demand, Fargate 
 - 예: Task가 10개면 base 2개가 먼저 On-Demand에 놓이고, 남은 8개를 1:4로 나눈다. 비율대로면 On-Demand 1.6개, Spot 6.4개인데 Task는 정수이므로 대략 2개와 6개가 된다.
 - 합계는 On-Demand 약 4개(base 2 + 2), Spot 약 6개다.
 
+<!-- more -->
 ```bash
 # ECS Service에 Capacity Provider Strategy 적용
 aws ecs create-service \
@@ -318,6 +338,7 @@ class GracefulShutdown:
 ```
 
 > 2020년 Lyft의 ECS Fargate Spot 도입 사례. Lyft는 비정기 배치 작업(데이터 처리, 리포트 생성)에 Fargate Spot을 도입해 컴퓨트 비용을 60% 절감했다. 핵심은 작업을 **체크포인트(checkpoint)** 방식으로 설계한 것—Spot 회수 시 진행 상태를 S3에 저장하고, 새 Task가 체크포인트에서 재시작하도록 구현했다. 이 패턴이 DOP-C02에서 "Spot 사용 + 내결함성 설계"라는 키워드로 나올 수 있다.
+<!-- /more -->
 
 ## ECS Exec: Bastion 없이 컨테이너 디버깅
 
@@ -329,6 +350,7 @@ ECS Exec는 AWS Systems Manager Session Manager를 통해 실행 중인 컨테�
 2. Task Role에 SSM Session Manager 권한
 3. Service 업데이트로 새 Task 생성
 
+<!-- more -->
 ```bash
 # 1. Task Role에 SSM 권한 추가
 aws iam put-role-policy \
@@ -374,6 +396,7 @@ aws ecs execute-command \
 > ECS Auto Scaling의 ALB RequestCountPerTarget 메트릭은 CPU/Memory보다 더 좋은 스케일링 시그널인 경우가 많다. CPU 기반 스케일링의 문제는 "CPU가 높아지는 시점 = 이미 시스템이 압박받는 시점"이다—반응이 늦다. 반면 ALB 요청 수는 CPU 상승 이전에 증가한다(요청이 몰리고 CPU 처리가 지연되기 전에). 1000 requests/target 목표를 설정하면 "각 Task가 평균 1000 RPS를 처리한다"는 의미이며, 이 목표를 유지하도록 Task 수가 자동 조정된다. 트래픽 패턴이 예측 가능한 서비스(점심 시간 트래픽 급증)는 Scheduled Action + Target Tracking 조합이 가장 효과적이다—Scheduled가 미리 스케일 아웃하고 Target Tracking이 세밀하게 조정한다.
 
 > 🎯 **시나리오**: 한 전자상거래 서비스가 블랙프라이데이 트래픽을 예측하고 있다. 평상시 Task 5개로 1,000 RPS를 처리하고, 블랙프라이데이에는 50,000 RPS가 예상된다. 문제: Target Tracking만으로는 트래픽이 갑자기 급증할 때 스케일 아웃 반응 시간(1-3분) 동안 서비스가 과부하된다. 해결: (1) 블랙프라이데이 10분 전 Scheduled Action으로 MinCapacity=100으로 미리 스케일 아웃, (2) Target Tracking이 실제 트래픽에 맞게 세밀 조정, (3) 이벤트 종료 후 Scheduled Action으로 MinCapacity=5로 복원, (4) Capacity Provider Strategy로 base=10 On-Demand + Spot 비율로 비용 최적화. 사전 스케일링(Predictive Scaling)이 반응형 스케일링보다 트래픽 급증 시 더 효과적이다.
+<!-- /more -->
 
 ## Container Insights: ECS 운영 가시성
 
@@ -452,13 +475,18 @@ Stage: Deploy-Prod
   └── onSuccess: PostDeploy Health Check (5분)
 ```
 
-![Source·Build·Test·Deploy-Staging·Approve·Deploy-Prod로 이어지는 CodePipeline + ECS 배포 흐름](/diagrams/dop-c02-w6-pipeline-ecs-architecture.svg)
+```demo
+w6d2-2-dop-c02
+```
 
+<!-- more -->
 > 🎯 **시나리오**: 전자상거래 회사의 결제 서비스를 ECS Fargate로 운영 중이다. 요구사항: (1) prod 배포는 zero-downtime, (2) 트래픽 급증 시 자동 스케일, (3) 비용 최적화를 위해 Spot 사용, (4) Spot 회수 시 결제 트랜잭션 손실 없어야 함. 설계: Blue/Green 배포(ECS CodeDeploy Action)로 zero-downtime. Capacity Provider Strategy로 base=2 On-Demand + weight Spot 4:1. Fargate Spot 회수 SIGTERM 수신 시 새 결제 요청 거부(HTTP 503) + 진행 중인 트랜잭션 완료 후 종료(25초 이내). DB 트랜잭션은 Aurora의 ACID 보장으로 Spot 회수 시 자동 롤백.
+<!-- /more -->
 
 ## 정리
 
 ECS 배포 자동화에서는 두 배포 모드의 파일 형식 차이가 갈림길이다. Rolling은 `imagedefinitions.json`, Blue/Green은 `taskdef.json + appspec.yaml + imageDetail.json(<IMAGE1_NAME> 플레이스홀더)`. Auto Scaling은 Application Auto Scaling 서비스로 ECS Service의 DesiredCount를 조정한다. Capacity Provider Strategy의 base+weight 계산이 On-Demand/Spot 비율을 결정한다. ECS Exec는 Task Definition + Task Role + Service 업데이트 세 가지가 동시에 필요하다.
+
 
 ---
 
@@ -547,4 +575,3 @@ D) Task 종료 전 데이터를 로컬 디스크에 저장
 해설: Fargate Spot 회수 2분 전 SIGTERM이 ECS Agent를 통해 컨테이너에 전달된다. 애플리케이션이 SIGTERM을 처리해서 (1) 새 HTTP 요청에 503 응답 → 로드 밸런서가 다른 Task로 라우팅, (2) 진행 중인 트랜잭션 최대 25초(stopTimeout 30초 - 5초 마진) 동안 완료 대기, (3) DB 트랜잭션은 RDBMS의 ACID 보장으로 완료되거나 자동 롤백된다. 로컬 디스크(D)는 Task 종료 시 사라지므로 영속성이 없다.
 
 ---
-

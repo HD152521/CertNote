@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - OpenSearch · AMP · AMG: 역인덱스와 시계열 DB의 두 세계
 
 옵저버빌리티 데이터를 어디에 저장하느냐는 단순한 인프라 선택이 아니다. 그것은 데이터의 본질에 대한 질문이다. "어제 14시 23분에 user-789가 본 결제 실패 로그를 찾아라"와 "지난 5분간 API 에러율의 99분위수를 그려라"는 완전히 다른 질문이고, 완전히 다른 자료구조를 요구한다. 앞의 질문은 임의의 텍스트에서 특정 문서를 찾는 **전문 검색(full-text search)** 문제이고, 뒤의 질문은 시간축 위의 수치를 집계하는 **시계열 집계** 문제다. 전자는 **역인덱스(inverted index)**, 후자는 **시계열 데이터베이스(TSDB)**라는 근본적으로 다른 엔진이 푼다. OpenSearch와 Prometheus(AMP)가 따로 존재하는 이유가 바로 이것이다.
-
-오늘은 이 두 세계의 차이를 판다. 역인덱스가 어떻게 텍스트 검색을 가능하게 하는지, TSDB가 왜 시계열에 특화된 별도 엔진인지, 둘의 저장·쿼리 모델이 어떻게 다른지, 그리고 그 위에 Grafana(AMG)가 어떻게 이질적 백엔드를 하나의 대시보드로 묶는지를 본다. DOP 시험에서 이 영역은 "로그 분석엔 무엇을, 메트릭엔 무엇을 골라야 하나", "EKS 메트릭의 표준 백엔드는", "여러 데이터 소스를 한 대시보드로 통합하려면" 같은 도구 선택 시나리오로 나온다.
 
 ## 역인덱스 — 텍스트 검색을 가능하게 한 자료구조
 
@@ -22,7 +21,11 @@ OpenSearch(Elasticsearch의 fork)의 심장은 **역인덱스**다. 일반 인�
 
 "failed가 포함된 문서"를 찾을 때, 모든 문서를 스캔하지 않고 역인덱스에서 `failed` 항목 하나만 보면 [doc1]이 즉시 나온다. 수억 개 로그에서 특정 단어를 밀리초 안에 찾는 마법이 이것이다. 이 자료구조 위에 OpenSearch는 색인 분석기(토크나이저, 형태소 분석), 관련도 점수(TF-IDF/BM25), 집계(aggregation)를 얹는다.
 
+<!-- more -->
+오늘은 이 두 세계의 차이를 판다. 역인덱스가 어떻게 텍스트 검색을 가능하게 하는지, TSDB가 왜 시계열에 특화된 별도 엔진인지, 둘의 저장·쿼리 모델이 어떻게 다른지, 그리고 그 위에 Grafana(AMG)가 어떻게 이질적 백엔드를 하나의 대시보드로 묶는지를 본다. DOP 시험에서 이 영역은 "로그 분석엔 무엇을, 메트릭엔 무엇을 골라야 하나", "EKS 메트릭의 표준 백엔드는", "여러 데이터 소스를 한 대시보드로 통합하려면" 같은 도구 선택 시나리오로 나온다.
+
 > 💡 **관련 이론**: 역인덱스의 검색 품질을 결정하는 핵심 알고리즘이 **BM25**(Best Matching 25)다. 단순히 단어가 있냐 없냐가 아니라, 그 단어가 문서에 얼마나 자주 나오는지(TF, term frequency)와 전체 문서 중 얼마나 희귀한지(IDF, inverse document frequency)를 결합해 관련도를 점수화한다. 흔한 단어("the", "error")는 IDF가 낮아 점수 기여가 작고, 희귀한 단어("OutOfMemoryError")는 IDF가 높아 검색의 핵심이 된다. 이는 Lucene(Elasticsearch·OpenSearch·Solr의 공통 엔진)이 구현한 정보 검색(IR, Information Retrieval)의 고전 이론이다. 로그 검색에서 BM25가 의미 있는 이유: "수억 줄 로그에서 진짜 신호가 되는 희귀 패턴"을 흔한 노이즈 위로 끌어올린다. 검색 = 단순 매칭이 아니라 관련도 순위화라는 것이 핵심이다.
+<!-- /more -->
 
 ## OpenSearch — Provisioned와 Serverless
 
@@ -37,7 +40,9 @@ Amazon OpenSearch Service는 2021년 Elasticsearch에서 라이선스 분쟁 끝
 # logs-app-2026.06.02 → 7일 후 UltraWarm → 30일 후 삭제
 ```
 
+<!-- more -->
 > OpenSearch 운영의 핵심 패턴이 **시간 기반 인덱스(time-based index) + ISM(Index State Management)**이다. 로그를 하나의 거대한 인덱스에 다 넣으면 오래된 데이터 삭제가 비싸다(개별 문서 삭제는 비용이 큼). 대신 `logs-app-2026.06.02`처럼 **날짜별로 인덱스를 분리**하면, 30일 지난 데이터 삭제는 그냥 그 날짜 인덱스를 통째로 drop하면 된다 — 인덱스 삭제는 파일을 지우는 수준으로 싸다. ISM은 이 생명주기를 자동화한다: "생성 후 7일 → UltraWarm 이전, 30일 → 삭제". 이는 시계열 데이터 관리의 보편 패턴인 **롤링 인덱스/파티션 by time**이고, RDBMS의 시간 파티셔닝, S3의 날짜 prefix, Day 1의 X-Ray trace 시각 파티셔닝과 같은 발상이다. "오래된 시계열 데이터는 통째로 버릴 수 있게 시간으로 분할하라"가 핵심이다.
+<!-- /more -->
 
 ## TSDB와 Prometheus — 시계열에 특화된 다른 엔진
 
@@ -56,9 +61,11 @@ sum(rate(http_requests_total{job="api"}[5m])) by (status)
 histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
 ```
 
+<!-- more -->
 > TSDB가 별도 엔진인 이유는 시계열 데이터의 **압축** 특성에 있다. 시계열은 (1) 타임스탬프가 거의 등간격으로 증가하고 (2) 연속한 값이 비슷하다는 강한 규칙성이 있다. Facebook의 **Gorilla** 논문(2015)이 이를 활용한 압축을 제시했다 — 타임스탬프는 **delta-of-delta 인코딩**(간격의 변화량만 저장, 등간격이면 거의 0), 값은 **XOR 인코딩**(이전 값과의 XOR이 대부분 0비트)으로 시계열을 원본의 10분의 1 이하로 압축한다. Prometheus의 TSDB, InfluxDB, TimescaleDB가 모두 이 계열의 압축을 쓴다. 역인덱스(텍스트의 임의 검색에 최적)와 TSDB(규칙적 수치 시계열의 압축·범위 스캔에 최적)는 데이터 특성이 달라 근본적으로 다른 자료구조를 쓴다 — 이것이 OpenSearch와 Prometheus를 한 엔진으로 합칠 수 없는 이유다.
 
 > ⚠️ **함정**: Prometheus의 pull 모델은 "**Prometheus가 타깃에 네트워크로 도달할 수 있어야 한다**"는 제약을 만든다. 짧게 살다 사라지는 배치 작업·Lambda·서버리스는 Prometheus가 scrape하러 갔을 때 이미 죽어 있어 메트릭을 놓친다. 그래서 단명 작업은 **Pushgateway**(작업이 메트릭을 push해두면 Prometheus가 거기서 scrape)로 우회한다. 또한 카디널리티 폭발이 Prometheus를 죽이는 가장 흔한 원인이다 — `user_id`처럼 고유값이 수백만인 레이블을 넣으면 시계열이 폭발해 메모리가 터진다(Day 1의 CloudWatch high-cardinality 함정과 동일). pull/push 선택과 레이블 카디널리티 관리가 Prometheus 운영의 두 핵심이다.
+<!-- /more -->
 
 ## AMP — 관리형 Prometheus
 
@@ -92,9 +99,11 @@ aws grafana create-workspace --account-access-type CURRENT_ACCOUNT \
   --workspace-data-sources PROMETHEUS CLOUDWATCH XRAY OPENSEARCH
 ```
 
+<!-- more -->
 Grafana의 가치는 **백엔드 중립적 시각화 계층**이라는 점이다. 데이터가 어디 있든(AWS든 온프레미스 Prometheus든) 같은 대시보드 문법으로 그린다. 멀티 클라우드 조직이 단일 관찰성 화면을 갖는 핵심이고, Grafana 자체 알람(AWS에 의존하지 않는 멀티 클라우드 알람 단일화)도 제공한다.
 
 > 한 기업이 AWS(EKS)와 온프레미스 Kubernetes를 동시에 운영하며, 두 환경의 메트릭을 별도 도구로 봐서 인시던트 때 두 화면을 오가야 했다. AMG를 도입해 AWS 쪽은 AMP를, 온프레미스 쪽은 자체 Prometheus를 둘 다 Grafana 데이터 소스로 연결하자, 하나의 대시보드에서 두 환경을 나란히 봤다. PromQL이 양쪽 공통 쿼리 언어였기에 가능했다 — 둘 다 Prometheus 호환이라 같은 쿼리·같은 대시보드를 재사용했다. 교훈: 표준(PromQL)을 공유하면 이질적 인프라도 단일 시각화로 통합된다. Grafana의 가치는 데이터 저장이 아니라 백엔드 중립 시각화에 있다.
+<!-- /more -->
 
 ## 도구 조합 결정 — 무엇을 언제 고르나
 
@@ -108,7 +117,9 @@ Grafana의 가치는 **백엔드 중립적 시각화 계층**이라는 점이다
 
 핵심 분기는 데이터의 본질이다 — **임의 텍스트를 검색**해야 하면 OpenSearch(역인덱스), **수치 시계열을 집계**해야 하면 Prometheus/AMP(TSDB), **AWS만 쓰고 단순**하면 CloudWatch, **여러 백엔드를 한 화면**으로 보려면 Grafana/AMG다.
 
+<!-- more -->
 > 🎯 **시나리오**: "EKS 클러스터에서 Pod 메트릭(Prometheus 형식)을 수집해 PromQL로 쿼리하고, 동시에 애플리케이션 로그를 전문 검색하며, 이 모두를 단일 대시보드에서 보고 운영자는 회사 SSO로 로그인하게 하라. 어떻게 설계하나?" — 답은 ADOT + AMP + OpenSearch + AMG의 조합이다. ① ADOT Collector(DaemonSet)가 Pod의 `/metrics`를 Prometheus scrape하고 trace를 OTLP로 받아 AMP에 `remote_write`(메트릭)·X-Ray(trace)로 보낸다. ② 로그는 CloudWatch Logs Subscription → Firehose → OpenSearch로 적재해 역인덱스로 전문 검색. ③ AMG를 만들어 AMP(PromQL 메트릭)·OpenSearch(로그)·X-Ray(trace)·CloudWatch를 모두 데이터 소스로 연결해 단일 대시보드. ④ AMG 인증을 IAM Identity Center(SSO)로 설정. 핵심은 "데이터 본질별로 최적 백엔드(TSDB는 메트릭, 역인덱스는 로그)를 쓰되, Grafana가 시각화를 통합"하는 것이다.
+<!-- /more -->
 
 ## 로그 적재 경로 — CloudWatch Logs에서 OpenSearch로
 
@@ -123,15 +134,18 @@ App logs → CloudWatch Logs
  OpenSearch 인덱스 (역인덱스로 검색 가능)
 ```
 
-![CloudWatch Logs 에서 구독 필터와 Firehose 를 거쳐 OpenSearch 로 들어가는 로그 적재 경로](/diagrams/dop-c02-w11-log-ingest-paths.svg)
-
 Subscription Filter가 로그를 실시간으로 빼내 Firehose에 흘리고, Firehose가 버퍼링·배치·재시도를 맡아 OpenSearch에 적재한다. Fluent Bit/Fluentd로 OpenSearch에 직접 보내는 경로도 있지만, Firehose 경로가 관리 부담이 적고 재시도·백프레셔를 자동 처리한다.
+
+```demo
+w11d4-1-dop-c02
+```
 
 ## 정리
 
 오늘 본 그림은 다섯 가지다. 첫째, **옵저버빌리티 저장소 선택은 데이터 본질의 문제** — 임의 텍스트 검색은 역인덱스(OpenSearch), 수치 시계열 집계는 TSDB(Prometheus/AMP)라는 근본적으로 다른 엔진이 푼다. 둘째, **역인덱스는 "단어→문서" 구조 + BM25 관련도**로 텍스트 검색을, **TSDB는 delta-of-delta·XOR 압축**으로 고빈도 시계열을 푼다 — 합칠 수 없는 이유다. 셋째, **OpenSearch는 시간 기반 인덱스 + ISM**으로 오래된 데이터를 통째로 drop해 생명주기를 관리하고, Provisioned(계층화 스토리지)/Serverless(OCU)로 나뉜다. 넷째, **AMP는 관리형 Prometheus**(remote_write·PromQL·SigV4)이고 pull 모델·카디널리티가 운영 핵심이다. 다섯째, **AMG는 백엔드 중립 시각화 계층**으로 이질적 데이터 소스를 단일 대시보드로 묶고, EKS 표준 스택은 ADOT + AMP + AMG다.
 
 다음 글에서는 Week 11 전체를 시나리오 문제로 종합한다 — X-Ray 추적, 샘플링, ADOT, 그리고 오늘의 백엔드 선택을 실전 의사결정으로 엮는다.
+
 
 ---
 
