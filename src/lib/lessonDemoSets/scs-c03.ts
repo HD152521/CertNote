@@ -166,6 +166,38 @@ export const FLOWS: Record<string, FlowData> = {
     nodes: [{"name": "봉쇄", "sub": "키 비활성화"}, {"name": "범위 파악", "sub": "CloudTrail 조회"}, {"name": "제거", "sub": "생성된 리소스 정리"}, {"name": "재발 방지", "sub": "키 교체·탐지"}],
     steps: [{"active": [0], "text": "키는 삭제가 아니라 비활성화합니다"}, {"active": [1], "text": "키 ID로 호출 이력을 조회해 피해 범위를 파악합니다"}, {"active": [2], "text": "공격자가 만든 리소스와 세션을 제거합니다"}, {"active": [3], "text": "키 교체와 시크릿 스캔, 경보를 설정합니다"}],
   },
+  "w8d1-3-scs-c03": {
+    nodes: [{"name": "로그 그룹", "sub": "CloudTrail 로그"}, {"name": "Metric Filter", "sub": "패턴 매칭"}, {"name": "Metric", "sub": "커스텀 지표"}, {"name": "Alarm", "sub": "임계 평가"}, {"name": "SNS", "sub": "알림"}],
+    steps: [{"active": [0], "text": "CloudTrail 로그가 로그 그룹으로 들어옵니다"}, {"active": [1], "text": "필터 패턴이 새 이벤트에서 루트 사용 같은 패턴을 찾습니다"}, {"active": [2], "text": "매칭 횟수가 커스텀 지표로 기록됩니다"}, {"active": [3], "text": "알람이 임계를 평가합니다"}, {"active": [4], "text": "SNS로 사람과 기계에 알립니다"}],
+  },
+  "w8d2-8-scs-c03": {
+    nodes: [{"name": "결과 유입", "sub": "GuardDuty 등"}, {"name": "Automation Rules", "sub": "Hub 내부 처리"}, {"name": "EventBridge", "sub": "외부로 라우팅"}, {"name": "대응", "sub": "Lambda·SSM·티켓"}],
+    steps: [{"active": [0], "text": "각 서비스의 결과가 Security Hub로 들어옵니다"}, {"active": [1], "text": "자동화 규칙이 심각도 상향이나 억제를 처리합니다"}, {"active": [2], "text": "EventBridge가 결과 이벤트를 대상으로 보냅니다"}, {"active": [3], "text": "Lambda나 SSM이 격리 같은 조치를 실행합니다"}],
+  },
+  "w8d4-1-scs-c03": {
+    nodes: [{"name": "이벤트 소스", "sub": "GuardDuty·Hub"}, {"name": "Event Bus", "sub": "default·custom"}, {"name": "Rule", "sub": "패턴 매칭"}, {"name": "Target", "sub": "Lambda·SNS·SSM"}],
+    steps: [{"active": [0], "text": "AWS 서비스가 이벤트를 보냅니다"}, {"active": [1], "text": "버스가 이벤트를 흘려보냅니다"}, {"active": [2], "text": "규칙이 이벤트 패턴으로 매칭합니다"}, {"active": [3], "text": "매칭된 이벤트가 대상으로 전달됩니다"}],
+  },
+  "w8d4-5-scs-c03": {
+    nodes: [{"name": "멤버 계정", "sub": "이벤트 발생"}, {"name": "규칙", "sub": "중앙 버스를 대상으로"}, {"name": "중앙 보안 계정", "sub": "Event Bus"}, {"name": "대응", "sub": "중앙 규칙이 처리"}],
+    steps: [{"active": [0], "text": "멤버 계정에서 이벤트가 발생합니다"}, {"active": [1], "text": "멤버 규칙의 대상을 중앙 버스 ARN으로 지정합니다"}, {"active": [2], "text": "중앙 버스 정책이 멤버의 PutEvents를 허용합니다"}, {"active": [3], "text": "중앙에서 일관되게 대응합니다"}],
+  },
+  "w8d5-1-scs-c03": {
+    nodes: [{"name": "로그 소스", "sub": "CloudTrail·Flow·DNS"}, {"name": "탐지", "sub": "CloudWatch·GuardDuty"}, {"name": "집계", "sub": "Security Hub"}, {"name": "분석", "sub": "Athena·OpenSearch"}, {"name": "대응", "sub": "EventBridge"}],
+    steps: [{"active": [0], "text": "로그와 신호의 원천입니다"}, {"active": [1], "text": "패턴과 이상을 신호로 바꿉니다"}, {"active": [2], "text": "신호를 정규화해 한곳에 모읍니다"}, {"active": [3], "text": "원인을 파고드는 질의를 합니다"}, {"active": [4], "text": "결과를 자동 대응으로 연결합니다"}],
+  },
+  "w8d5-6-scs-c03": {
+    nodes: [{"name": "CloudTrail", "sub": "전 리전"}, {"name": "CloudWatch Logs", "sub": "지표 필터"}, {"name": "알람", "sub": "notBreaching"}, {"name": "SNS", "sub": "운영팀 알림"}],
+    steps: [{"active": [0], "text": "CloudTrail이 전 리전 이벤트를 기록합니다"}, {"active": [1], "text": "로그 그룹의 지표 필터가 루트 사용을 센다"}, {"active": [2], "text": "알람이 즉시 ALARM으로 전환됩니다"}, {"active": [3], "text": "SNS가 사람과 기계에 알립니다"}],
+  },
+  "w8d3-2-scs-c03": {
+    nodes: [{"name": "S3 로그", "sub": "CloudTrail JSON"}, {"name": "테이블 DDL", "sub": "파티션 프로젝션"}, {"name": "쿼리", "sub": "WHERE로 프루닝"}, {"name": "결과", "sub": "결과 버킷"}],
+    steps: [{"active": [0], "text": "로그는 S3에 그대로 둡니다"}, {"active": [1], "text": "DDL로 스키마와 파티션 프로젝션을 정의합니다"}, {"active": [2], "text": "파티션 키로 거르지 않으면 전체를 스캔해 비용이 커집니다"}, {"active": [3], "text": "결과 버킷도 원본만큼 민감하므로 암호화·접근 통제를 합니다"}],
+  },
+  "w8d3-5-scs-c03": {
+    nodes: [{"name": "로그 소스", "sub": "CloudWatch·S3"}, {"name": "Firehose", "sub": "전달"}, {"name": "OpenSearch", "sub": "인덱싱"}, {"name": "Dashboards", "sub": "검색·시각화"}],
+    steps: [{"active": [0], "text": "로그가 여러 소스에서 나옵니다"}, {"active": [1], "text": "Firehose나 구독 필터로 전달합니다"}, {"active": [2], "text": "인덱싱해 빠른 검색을 가능하게 합니다"}, {"active": [3], "text": "대시보드로 상시 관제합니다"}],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -524,5 +556,61 @@ export const PICKS: Record<string, PickData> = {
   "w7d5-8-scs-c03": {
     boxes: [{"name": "완전성", "sub": "조직 트레일 구성"}, {"name": "불변성", "sub": "Object Lock Compliance"}, {"name": "무결성", "sub": "validate-logs 결과"}],
     options: [{"label": "빠짐없이 기록됐는가", "on": [0], "note": "멀티리전·전 계정 트레일 구성을 보여 줍니다"}, {"label": "아무도 지우지 못하는가", "on": [1], "note": "Compliance 설정과 버킷 정책을 보여 줍니다"}, {"label": "내용이 바뀌지 않았는가", "on": [2], "note": "검증 결과를 제시합니다"}],
+  },
+  "w8d1-1-scs-c03": {
+    boxes: [{"name": "Logs", "sub": "텍스트 로그 이벤트 저장·검색"}, {"name": "Metrics", "sub": "시계열 숫자"}],
+    options: [{"label": "로그 한 줄을 그대로 검색한다", "on": [0], "note": "로그 그룹과 Logs Insights가 담당합니다"}, {"label": "로그에서 패턴을 세어 임계로 경보한다", "on": [0, 1], "note": "Metric Filter가 두 평면을 잇습니다"}, {"label": "CPU 사용률 추이를 본다", "on": [1], "note": "지표는 숫자 시계열입니다"}],
+  },
+  "w8d1-4-scs-c03": {
+    boxes: [{"name": "notBreaching", "sub": "정상 취급"}, {"name": "breaching", "sub": "위반 취급"}, {"name": "missing", "sub": "INSUFFICIENT_DATA"}, {"name": "ignore", "sub": "직전 상태 유지"}],
+    options: [{"label": "루트 사용 같은 이벤트 탐지 알람", "on": [0], "note": "이벤트가 없는 시간은 정상으로 봐야 합니다"}, {"label": "로그가 계속 들어오는지 확인하는 하트비트", "on": [1], "note": "데이터가 끊기면 위반으로 봅니다"}, {"label": "기본값", "on": [2], "note": "전부 결측이면 알람이 판단 불능이 됩니다"}, {"label": "플래핑을 피하고 상태를 유지", "on": [3], "note": "직전 상태를 그대로 둡니다"}],
+  },
+  "w8d1-10-scs-c03": {
+    boxes: [{"name": "지표 필터 + 알람", "sub": "앞으로 오는 것"}, {"name": "Logs Insights", "sub": "이미 온 것"}, {"name": "EventBridge 규칙", "sub": "지금 오는 것"}],
+    options: [{"label": "임계 경보, CIS 통제", "on": [0], "note": "새 로그 이벤트를 숫자로 만들어 평가합니다"}, {"label": "사고 조사, 위협 헌팅", "on": [1], "note": "저장된 로그에 질의합니다"}, {"label": "결과 라우팅, 자동 대응", "on": [2], "note": "이벤트를 대상으로 보냅니다"}],
+  },
+  "w8d2-1-scs-c03": {
+    boxes: [{"name": "표준 점검", "sub": "CIS·FSBP 컨트롤"}, {"name": "결과 집계", "sub": "ASFF로 정규화"}, {"name": "자동 대응", "sub": "Automation Rules·EventBridge"}],
+    options: [{"label": "계정 설정이 모범 기준을 지키는가", "on": [0], "note": "Config 기반 컨트롤이 합격 여부를 판정합니다"}, {"label": "GuardDuty·Inspector·Macie 결과를 한 화면에", "on": [1], "note": "모든 결과를 같은 포맷으로 모읍니다"}, {"label": "심각도 높은 결과를 자동 티켓으로", "on": [2], "note": "결과가 들어오면 규칙이나 이벤트로 처리합니다"}],
+  },
+  "w8d2-2-scs-c03": {
+    boxes: [{"name": "CIS", "sub": "좁고 핵심적인 베이스라인"}, {"name": "FSBP", "sub": "AWS가 정의한 폭넓은 서비스별 모범"}, {"name": "PCI DSS", "sub": "카드 데이터 환경"}, {"name": "NIST 800-53", "sub": "미국 연방 통제"}],
+    options: [{"label": "최소한의 기본기를 확인", "on": [0], "note": "루트 MFA, CloudTrail 같은 핵심 항목입니다"}, {"label": "AWS 서비스 전반의 구성을 폭넓게", "on": [1], "note": "대부분의 환경에서 기본으로 켭니다"}, {"label": "카드 결제 규제 대응", "on": [2], "note": "표준을 켜는 것이 곧 준수는 아닙니다"}, {"label": "미국 연방 요구", "on": [3], "note": "해당 규제가 있을 때 켭니다"}],
+  },
+  "w8d2-5-scs-c03": {
+    boxes: [{"name": "중앙 구성", "sub": "위임 관리자가 정책 배포"}, {"name": "로컬 구성", "sub": "각 계정이 직접"}],
+    options: [{"label": "수백 개 계정에 같은 표준·컨트롤을 강제", "on": [0], "note": "정책을 만들어 OU나 계정에 연결합니다"}, {"label": "팀이 자체 설정을 바꾼다", "on": [1], "note": "일관성이 깨질 수 있습니다"}],
+  },
+  "w8d4-4-scs-c03": {
+    boxes: [{"name": "알림", "sub": "SNS·Chatbot"}, {"name": "교정", "sub": "Lambda·SSM 자동 조치"}, {"name": "오케스트레이션", "sub": "Step Functions, 승인 게이트"}],
+    options: [{"label": "사람이 판단해야 할 결과", "on": [0], "note": "알림으로 보내고 사람이 결정합니다"}, {"label": "되돌릴 수 있는 조치", "on": [1], "note": "보안 그룹 격리처럼 가역적이면 무인으로 돌립니다"}, {"label": "여러 단계와 승인이 필요한 대응", "on": [2], "note": "사람을 한 번 거치게 설계합니다"}],
+  },
+  "w8d4-8-scs-c03": {
+    boxes: [{"name": "데이터 접근 구독자", "sub": "S3에서 직접 질의"}, {"name": "구독자 알림", "sub": "이벤트로 통지"}],
+    options: [{"label": "Athena로 직접 분석하고 싶다", "on": [0], "note": "Lake Formation으로 접근 권한을 받습니다"}, {"label": "새 데이터가 오면 처리 파이프라인을 깨우고 싶다", "on": [1], "note": "새 객체 알림을 받아 처리합니다"}],
+  },
+  "w8d4-9-scs-c03": {
+    boxes: [{"name": "EventBridge", "sub": "외부 대응 라우팅"}, {"name": "Security Hub 자동화 규칙", "sub": "결과 필드 수정·억제"}, {"name": "Config 교정", "sub": "규칙 위반 리소스 교정"}],
+    options: [{"label": "GuardDuty 결과로 Lambda 격리 실행", "on": [0], "note": "이벤트를 대상으로 라우팅합니다"}, {"label": "특정 계정 결과의 심각도 상향", "on": [1], "note": "Hub 안에서 결과를 수정합니다. 리소스는 못 고칩니다"}, {"label": "공개 S3 버킷을 비공개로 되돌린다", "on": [2], "note": "구성 규칙 위반에 대한 교정입니다"}],
+  },
+  "w8d5-2-scs-c03": {
+    boxes: [{"name": "탐지", "sub": "패턴·이상 → 신호"}, {"name": "집계", "sub": "정규화·점수"}, {"name": "분석", "sub": "저장 로그 질의"}, {"name": "대응", "sub": "자동 조치"}],
+    options: [{"label": "루트 로그인 즉시 알림", "on": [0], "note": "지표 필터와 알람입니다"}, {"label": "여러 서비스 결과를 한 화면으로", "on": [1], "note": "Security Hub입니다"}, {"label": "90일 전 사건 조사", "on": [2], "note": "S3라면 Athena입니다"}, {"label": "탐지 즉시 격리", "on": [3], "note": "EventBridge → Lambda입니다"}],
+  },
+  "w8d5-5-scs-c03": {
+    boxes: [{"name": "AWS Config", "sub": "리소스 구성 기록·규칙"}, {"name": "Security Hub", "sub": "탐지 결과 정규화·집계"}, {"name": "Security Lake", "sub": "로그 정규화 저장(OCSF)"}],
+    options: [{"label": "이 보안 그룹이 언제 바뀌었나", "on": [0], "note": "구성 이력과 규칙 평가입니다"}, {"label": "조직 전체 결과를 점수로", "on": [1], "note": "ASFF 결과와 보안 점수입니다"}, {"label": "조직 전역 로그를 분석용 저장소로", "on": [2], "note": "OCSF로 정규화해 S3에 저장합니다"}],
+  },
+  "w8d5-7-scs-c03": {
+    boxes: [{"name": "로깅 미활성", "sub": "소급 불가"}, {"name": "지표 필터 오타", "sub": "알람이 영원히 OK"}, {"name": "결측 처리 오류", "sub": "알람이 판단 불능"}, {"name": "구독 해제", "sub": "알림 도달 안 됨"}],
+    options: [{"label": "사건 이전에 로그를 안 켰다", "on": [0], "note": "다른 실패와 달리 되돌릴 수 없습니다"}, {"label": "필터 패턴이 틀렸다", "on": [1], "note": "오류 없이 매칭 0건으로 조용합니다"}, {"label": "데이터가 끊겼다", "on": [2], "note": "결측 처리에 따라 침묵합니다"}, {"label": "SNS 구독이 끊겼다", "on": [3], "note": "탐지는 되지만 아무도 못 봅니다"}],
+  },
+  "w8d3-1-scs-c03": {
+    boxes: [{"name": "Athena", "sub": "S3의 로그를 SQL로"}, {"name": "Logs Insights", "sub": "CloudWatch Logs를 즉시 질의"}, {"name": "OpenSearch", "sub": "인덱싱·대시보드"}],
+    options: [{"label": "90일 전 CloudTrail을 최소 비용으로 조사", "on": [0], "note": "S3에 있는 로그를 파티션 프루닝으로 스캔합니다"}, {"label": "방금 난 알람의 원인을 5분 안에", "on": [1], "note": "별도 적재 없이 바로 질의합니다"}, {"label": "상시 검색과 대시보드", "on": [2], "note": "인덱싱해 빠른 전문검색을 제공합니다"}],
+  },
+  "w8d3-3-scs-c03": {
+    boxes: [{"name": "S3 + Parquet", "sub": "Athena로 대량 분석"}, {"name": "CloudWatch Logs", "sub": "Logs Insights로 즉시"}],
+    options: [{"label": "몇 주 치 흐름에서 유출 정황을 찾는다", "on": [0], "note": "컬럼형이라 스캔 비용이 줄어듭니다"}, {"label": "지금 진행 중인 이상을 확인", "on": [1], "note": "이미 있는 로그를 바로 질의합니다"}],
   },
 };

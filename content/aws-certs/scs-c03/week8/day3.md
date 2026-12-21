@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - 로그 분석: Athena로 CloudTrail/VPC Flow 쿼리, OpenSearch, CloudWatch Logs Insights
 
 알림은 "지금 이상하다"를 알려주지만, 사고 조사·포렌식·헌팅(threat hunting)은 "지난 90일 동안 이 IP가 어떤 API를 호출했나", "누가 이 버킷 정책을 바꿨나"처럼 *과거 로그를 자유 형식으로 캐묻는* 능력을 요구한다. 보안 시험에서 이 영역은 세 도구의 *적합한 쓰임새 구분*으로 귀결된다 — **Athena**(S3에 쌓인 대용량 로그를 SQL로, 서버리스·종량), **OpenSearch**(준실시간 인덱싱·대시보드·전문검색), **CloudWatch Logs Insights**(CloudWatch Logs에 이미 있는 로그를 즉시 질의). 셋은 경쟁이 아니라 데이터의 위치와 분석의 시간성에 따라 갈라진다.
@@ -20,6 +21,19 @@ ELB/Route53 ──────┤
 
 시험 지문은 대개 세 축 중 하나를 강조해 정답을 유도한다. **"비용을 최소화"**면 Athena, **"즉시"**면 Logs Insights, **"상시 대시보드"**면 OpenSearch — 이 반사가 먼저 나와야 한다. 다만 그 반사의 근거를 아래 표로 채워 두면 변형 문항에도 흔들리지 않는다.
 
+```demo
+w8d3-1-scs-c03
+```
+
+```check
+q: S3에만 있는 90일 전 로그를 최소 비용으로 조사하려면?
++ Athena + 파티션 프루닝
+- OpenSearch 상시 클러스터
+- Logs Insights
+why: 로그가 S3에 있으므로 Athena로 필요한 파티션만 스캔합니다.
+```
+
+<!-- more -->
 | 축 | CloudWatch Logs Insights | Athena | OpenSearch Service |
 |----|--------------------------|--------|--------------------|
 | 데이터 위치 | CloudWatch Logs 로그 그룹 | S3(원본 그대로) | 자체 인덱스(Firehose 등으로 적재) |
@@ -37,6 +51,7 @@ ELB/Route53 ──────┤
 마지막에서 두 번째 행이 보안 시험에서 자주 결정적이다. **"분석가마다 볼 수 있는 로그를 다르게 하라"**는 요구가 나오면 답은 OpenSearch의 세분화된 접근 제어(FGAC)다 — 문서·필드 단위 제어는 다른 두 도구에 없다. 반대로 CloudWatch Logs는 로그 그룹 단위 IAM이 한계라, 민감 로그를 다른 로그 그룹으로 *분리해 두는 설계*로 대응해야 한다.
 
 세 도구를 "택일"로 보는 것이 초심자의 실수다. 성숙한 조직은 **계층(tiering)**으로 운영한다. 최근 며칠은 CloudWatch Logs와 OpenSearch에 두어 즉시성과 대시보드를 확보하고, 그 이후는 S3로 내려 Athena로 조사하며, 아주 오래된 것은 Glacier 계열로 밀어 보관 비용을 줄인다. 이 계층화의 판단 기준은 데이터의 나이가 아니라 **질의 빈도**다 — 90일 지난 로그라도 매일 조회한다면 인덱스에 두는 것이 싸고, 어제 로그라도 1년에 한 번 볼 것이라면 S3가 싸다. 시험 지문의 "가끔 조사"·"상시 모니터링" 같은 표현이 바로 이 빈도를 가리키는 신호다.
+<!-- /more -->
 
 ## Athena: S3 로그를 SQL로 캐묻기
 
@@ -65,6 +80,11 @@ OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
 LOCATION 's3://org-cloudtrail-bucket/AWSLogs/111122223333/CloudTrail/';
 ```
 
+```demo
+w8d3-2-scs-c03
+```
+
+<!-- more -->
 ### 실전 테이블: 파티션 프로젝션까지 넣은 DDL
 
 위 DDL은 개념을 보여주지만 실무에서는 그대로 쓰지 않는다. 파티션이 없어 매 쿼리가 전체 버킷을 스캔하기 때문이다. 조직 트레일을 상대하는 실제 형태는 이렇다.
@@ -259,8 +279,6 @@ aws athena create-work-group --name sec-forensics \
 | 결과 위치의 `SSE_KMS` | **조사 결과 자체의 유출.** 쿼리 결과에는 원본만큼 민감한 내용이 들어간다 |
 | `PublishCloudWatchMetricsEnabled` | 스캔량 추세를 못 보는 것(비정상 사용 탐지) |
 
-![Athena 워크그룹의 스캔 상한, 설정 강제, 결과 암호화, 지표 게시는 각각 비용 폭탄, 설정 우회, 결과 유출, 이상 사용 누락을 막는다.](/diagrams/scs-c03-w8-d3-athena-workgroup-guardrails.svg)
-
 세 번째 항목이 자주 간과된다. **Athena 쿼리 결과 버킷은 원본 로그 버킷만큼 민감하다** — "지난달 관리자 활동 전부" 같은 결과가 CSV로 남아 있고, 그 버킷의 권한은 종종 원본보다 느슨하다. 감사 로그를 엄격히 보호하면서 그 로그의 *쿼리 결과*를 공개 가능한 버킷에 두는 구성은 실질적으로 보호를 우회한 것이다. 결과 버킷에도 동일한 암호화·접근 제어·수명주기를 적용해야 한다.
 
 ### 반복 조사가 예상되면 Parquet으로 굳혀 둔다
@@ -286,6 +304,7 @@ WHERE day BETWEEN '2026/03/01' AND '2026/03/31'
 ```
 
 이 변환이 비용을 줄이는 원리는 두 겹이다. **컬럼형 저장**이라 `SELECT eventname` 하나만 읽을 때 다른 컬럼을 건드리지 않고, **압축**이 잘 들어 물리 바이트가 줄어든다. 여기에 파티션 프루닝까지 겹치면 스캔량은 (읽는 컬럼 비율) × (읽는 파티션 비율) × (압축률)로 곱해져 줄어든다. Athena 비용 최적화의 세 가지 손잡이 — **파티셔닝·컬럼형·압축** — 이 곱셈으로 작동한다는 점이 핵심이며, 시험에서 "가장 효과적인 절감"을 묻는 문항의 정답은 대개 이 셋의 조합이다.
+<!-- /more -->
 
 ## VPC Flow Logs 분석
 
@@ -314,6 +333,11 @@ TBLPROPERTIES ('EXTERNAL' = 'true');
 MSCK REPAIR TABLE vpc_flow_logs;
 ```
 
+```demo
+w8d3-3-scs-c03
+```
+
+<!-- more -->
 ### 네트워크 조사 쿼리와 판독
 
 ```sql
@@ -393,6 +417,7 @@ Flow Logs 쿼리에서 가장 흔한 판독 오류는 **`REJECT`가 없다고 �
 > 🎯 **시나리오**: "EC2에서 외부로 대량 데이터가 나간 정황이 있다. 어떤 로그로 무엇을 확인하는가"라는 문항의 정답 조합은 층으로 나뉜다. **얼마나 나갔나** → VPC Flow Logs(바이트·목적지). **어디로 나갔나(도메인)** → Route 53 Resolver 쿼리 로그. **무엇이 나갔나(어떤 객체)** → CloudTrail S3 데이터 이벤트. **누가 시켰나** → CloudTrail 관리 이벤트 + 세션 역추적. 한 로그로 전부 답하려는 보기는 오답이다. 각 로그가 답할 수 있는 질문의 경계를 아는 것이 이 영역의 핵심 능력이다.
 
 VPC Flow Logs는 *기본* 필드 외에 커스텀 포맷으로 `tcp-flags`, `pkt-srcaddr`/`pkt-dstaddr`(NAT 이전 실제 주소), `flow-direction`, `traffic-path` 등을 추가할 수 있다. 보안 조사에서 `pkt-srcaddr`는 결정적이다 — NAT Gateway/로드 밸런서 뒤의 흐름은 `srcaddr`가 중간 노드로 보이지만 `pkt-srcaddr`는 원본을 드러내기 때문이다. 또 Flow Logs는 *메타데이터*만 담고 *페이로드*는 없다는 한계를 기억해야 한다(페이로드 검사는 VPC Traffic Mirroring + IDS).
+<!-- /more -->
 
 ## CloudWatch Logs Insights: 즉시, 운영 중심
 
@@ -427,6 +452,7 @@ fields @timestamp, @message
 | sort denials desc
 ```
 
+<!-- more -->
 **(2) `stats ... by bin()` — 시간의 모양을 본다.** 앞의 day1에서 본 것처럼 *숫자의 크기보다 곡선의 모양*이 판단을 준다.
 
 **(3) `dedup` — 반복을 접어 고유한 것만 남긴다.** "어떤 종류의 오류가 있었나"를 훑을 때 유용하다.
@@ -457,6 +483,7 @@ fields @timestamp, @message
 - 장기·대용량 임의 분석에는 Athena가 비용·유연성에서 우위.
 
 Logs Insights와 Athena를 "둘 다 쿼리 도구"라고 뭉뚱그리면 시험에서 틀린다. 기준은 *데이터 위치*다. 로그가 CloudWatch Logs에 있으면 Logs Insights, S3에 있으면 Athena. CloudTrail을 S3에만 보내고 CloudWatch Logs로 안 보냈다면 Logs Insights로는 못 본다.
+<!-- /more -->
 
 ## Amazon OpenSearch Service: 인덱싱·대시보드·검색
 
@@ -475,7 +502,13 @@ OpenSearch의 보안 운영 강점:
 
 Athena vs OpenSearch는 "탐색적 사후 분석(ad-hoc)" vs "운영적 상시 관찰(operational)"의 대립이다. 보안 성숙도가 올라갈수록 둘을 *함께* 쓴다: 실시간 헌팅·대시보드는 OpenSearch, 깊은 포렌식·장기 추적·저비용 보관은 S3+Athena. 그리고 이 모든 원본을 정규화해 한곳에 모으는 상위 개념이 Day 4에서 다룰 **Security Lake**(OCSF 포맷, S3 기반)다 — Athena/OpenSearch 둘 다 Security Lake를 질의 대상으로 삼을 수 있다.
 
+```demo
+w8d3-5-scs-c03
+```
+
+<!-- more -->
 OpenSearch 도메인 자체가 **보호해야 할 자산**이라는 점을 놓치기 쉽다. 조직의 모든 로그가 모여 있으므로, 도메인이 인터넷에 노출되면 그것은 로그 유출이 아니라 *조직 전체의 내부 구조 유출*이다. 필수 통제는 넷이다 — (1) **VPC 내 배치**(퍼블릭 엔드포인트 금지), (2) **저장·전송 암호화**와 노드 간 암호화, (3) **세분화된 접근 제어(FGAC)**로 인덱스·필드 단위 권한 분리, (4) Dashboards 접근에 **Cognito 등 인증 연동**. "도메인 접근 정책에 `Principal: *`를 두고 IP 조건만으로 제한"하는 구성은 시험에서 반복되는 오답 패턴이다.
+<!-- /more -->
 
 ## 한 장으로 보는 질의 계층
 
@@ -508,8 +541,6 @@ OpenSearch 도메인 자체가 **보호해야 할 자산**이라는 점을 놓�
     현재완료("계속") → OpenSearch 대시보드·경보
     과거형("그때")   → Athena
 ```
-
-![로그 원천에서 CloudWatch Logs, Firehose, S3 로 갈라져 Logs Insights, OpenSearch, Athena 로 질의되는 경로](/diagrams/scs-c03-w8-query-tiers.svg)
 
 이 그림에서 가장 자주 잘못 그려지는 화살표는 **CloudWatch Logs에서 S3로 가는 경로**다. 실무에서 그 경로는 "CloudWatch Logs에 모든 것을 넣고 나중에 S3로 내보낸다"가 아니라, **처음부터 두 갈래로 나눠 보낸다**가 옳다. 알람이 필요한 로그만 CloudWatch Logs로, 전체 원본은 S3로 직행. 전자를 통해 후자를 만들려 하면 비용이 두 배가 되고 지연이 늘어난다.
 
@@ -545,8 +576,6 @@ day4에서는 이렇게 얻은 신호를 사람이 매번 쿼리하지 않아도
 - [ ] 알람이 필요한 로그만 CloudWatch Logs로 보내고 원본은 S3로 직행시키는가
 - [ ] OpenSearch 도메인을 VPC에 두고 FGAC·암호화·대시보드 인증을 구성했는가
 - [ ] "얼마나·무엇을·누가·어디로"를 각각 어떤 로그로 답할지 정리되어 있는가
-
----
 
 ## 📝 연습 문제
 
