@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 서비스 설정파일 단답: 지시어 하나가 합격을 가른다
 
-## 📌 핵심 정리
+오늘은 서비스별 설정 파일과 핵심 지시어를 짝지어 외우고, 고친 뒤 적용하는 흐름까지 본다.
+
+## 오늘의 큰 그림
 
 - 오늘은 명령이 아니라 **설정 파일 안의 단어**를 외운다. 빈칸은 결국 "이 기능 = 이 지시어"의 1:1 매핑이다.
 - 웹: 문서 루트는 **`DocumentRoot`**, 수신 포트는 **`Listen`**(`Port` 아님), 기본 문서는 `DirectoryIndex`.
@@ -10,11 +13,31 @@
 - SSH는 `PermitRootLogin no`가 핵심. 서버 파일은 `sshd_config`, 클라이언트 파일은 `ssh_config`로 서로 다르다.
 - 설정을 고쳤으면 **검증 도구(`testparm`·`named-checkconf`·`httpd -t`·`sshd -t`)로 확인하고 재시작**까지가 한 세트다.
 
-## Apache httpd.conf — 웹 서버의 심장
+## Apache httpd.conf
 
 - 설정 파일은 `/etc/httpd/conf/httpd.conf`(RHEL 계열).
 - 단답으로 묻는 지시어는 다음과 같다.
 
+| 지시어 | 의미 | 함정 |
+|--------|------|----------|
+| `DocumentRoot` | 웹 문서 최상위 경로 | 웹 서버 설정의 기본 항목 |
+| `Listen` | 수신 포트(기본 80) | `Port`가 아님(2.2 이후) |
+| `DirectoryIndex` | 기본 표시 문서 | index.html |
+| `ServerName` | 서버 이름:포트 | |
+| `AllowOverride` | .htaccess 적용 범위 | None이면 .htaccess 무시 |
+
+웹 문서가 위치하는 최상위 디렉터리를 지정하는 지시어 → **`DocumentRoot`**. 수신 포트는 **`Listen`**(과거 `Port` 아님).
+
+```check
+q: Apache 설정에서 웹 문서의 최상위 디렉터리를 지정하는 지시어는?
+- Listen
+- ServerRoot
++ DocumentRoot
+- DirectoryIndex
+why: DocumentRoot 가 웹 문서의 최상위 디렉터리를 정합니다. Listen 은 수신 포트입니다.
+```
+
+<!-- more -->
 ```apache
 ServerRoot "/etc/httpd"        # 설정·로그 기준 디렉터리
 Listen 80                      # 수신 포트
@@ -32,23 +55,38 @@ CustomLog "logs/access_log" combined   # 접근 로그
 </Directory>
 ```
 
-| 지시어 | 의미 | 함정 |
-|--------|------|----------|
-| `DocumentRoot` | 웹 문서 최상위 경로 | 웹 서버 설정의 기본 항목 |
-| `Listen` | 수신 포트(기본 80) | `Port`가 아님(2.2 이후) |
-| `DirectoryIndex` | 기본 표시 문서 | index.html |
-| `ServerName` | 서버 이름:포트 | |
-| `AllowOverride` | .htaccess 적용 범위 | None이면 .htaccess 무시 |
-
-웹 문서가 위치하는 최상위 디렉터리를 지정하는 지시어 → **`DocumentRoot`**. 수신 포트는 **`Listen`**(과거 `Port` 아님).
-
 **가상호스트**: 한 서버에 여러 사이트는 `<VirtualHost *:80>` 블록에 `ServerName`과 `DocumentRoot`를 각각 지정한다.
+<!-- /more -->
 
-## BIND named.conf + zone 파일 — DNS의 두 축
+## BIND named.conf와 zone 파일
 
 - DNS 서버 BIND는 **메인 설정(`/etc/named.conf`)**과 **존 데이터(`/var/named/*.zone`)** 두 파일로 동작한다.
 - 둘을 구분하는 것이 핵심이다.
 
+| 레코드 | 의미 | 기억법 |
+|--------|------|--------|
+| `SOA` | 권한 시작·존 정보 | Serial 증가 필수 |
+| `NS` | 네임서버 지정 | Name Server |
+| `A` | 이름→IPv4 | Address |
+| `AAAA` | 이름→IPv6 | A 4개 |
+| `MX` | 메일 서버(우선순위) | Mail eXchange |
+| `CNAME` | 별칭(정규이름) | Canonical Name |
+| `PTR` | IP→이름(역방향) | Pointer |
+
+> ⚠️ **함정**: 존 파일을 수정하면 **SOA의 Serial 값을 반드시 증가**시켜야 slave가 변경을 감지한다. Serial을 안 올리면 보조 서버에 갱신이 안 된다.
+
+**정방향 vs 역방향**: 이름→IP는 `A` 레코드(정방향), IP→이름은 `PTR` 레코드(역방향, `in-addr.arpa` 존). 메일 서버 지정은 `MX`.
+
+```check
+q: 존 파일을 수정한 뒤 보조(slave) 서버가 변경을 가져가게 하려면 올려야 하는 값은?
++ SOA 의 Serial
+- TTL
+- NS 레코드 개수
+- MX 우선순위
+why: Serial 이 오르지 않으면 slave 는 변경을 감지하지 못합니다.
+```
+
+<!-- more -->
 ```text
 // /etc/named.conf
 options {
@@ -79,26 +117,24 @@ www     IN  A    192.168.1.20
 mail    IN  A    192.168.1.30
 ftp     IN  CNAME www               ; 별칭
 ```
+<!-- /more -->
 
-| 레코드 | 의미 | 기억법 |
-|--------|------|--------|
-| `SOA` | 권한 시작·존 정보 | Serial 증가 필수 |
-| `NS` | 네임서버 지정 | Name Server |
-| `A` | 이름→IPv4 | Address |
-| `AAAA` | 이름→IPv6 | A 4개 |
-| `MX` | 메일 서버(우선순위) | Mail eXchange |
-| `CNAME` | 별칭(정규이름) | Canonical Name |
-| `PTR` | IP→이름(역방향) | Pointer |
-
-> ⚠️ **함정**: 존 파일을 수정하면 **SOA의 Serial 값을 반드시 증가**시켜야 slave가 변경을 감지한다. Serial을 안 올리면 보조 서버에 갱신이 안 된다.
-
-**정방향 vs 역방향**: 이름→IP는 `A` 레코드(정방향), IP→이름은 `PTR` 레코드(역방향, `in-addr.arpa` 존). 메일 서버 지정은 `MX`.
-
-## DHCP dhcpd.conf — 주소를 빌려주는 규칙
+## DHCP dhcpd.conf
 
 - DHCP 서버 설정은 `/etc/dhcp/dhcpd.conf`.
 - subnet 블록 안에 임대 범위와 옵션을 정의한다.
 
+| 지시어 | 의미 |
+|--------|------|
+| `range` | 동적 할당 IP 범위 |
+| `option routers` | 기본 게이트웨이 |
+| `option domain-name-servers` | 클라이언트 DNS |
+| `default-lease-time` | 기본 임대 시간(초) |
+| `host`+`hardware ethernet`+`fixed-address` | MAC 기반 고정 IP |
+
+동적 할당 주소 범위를 지정하는 지시어 → **`range`**. 특정 MAC에 항상 같은 IP를 주려면 `host` 블록의 `hardware ethernet`(MAC) + `fixed-address`(IP).
+
+<!-- more -->
 ```text
 # /etc/dhcp/dhcpd.conf
 default-lease-time 600;
@@ -114,31 +150,12 @@ host printer {                                   # 고정 IP 예약
     fixed-address 192.168.1.50;                  # 고정 할당 IP
 }
 ```
+<!-- /more -->
 
-| 지시어 | 의미 |
-|--------|------|
-| `range` | 동적 할당 IP 범위 |
-| `option routers` | 기본 게이트웨이 |
-| `option domain-name-servers` | 클라이언트 DNS |
-| `default-lease-time` | 기본 임대 시간(초) |
-| `host`+`hardware ethernet`+`fixed-address` | MAC 기반 고정 IP |
-
-동적 할당 주소 범위를 지정하는 지시어 → **`range`**. 특정 MAC에 항상 같은 IP를 주려면 `host` 블록의 `hardware ethernet`(MAC) + `fixed-address`(IP).
-
-## vsftpd.conf — FTP 접속 통제
+## vsftpd.conf
 
 - 설정 파일은 `/etc/vsftpd/vsftpd.conf`.
 - 익명 접속·쓰기 허용·chroot를 다룬다.
-
-```text
-# /etc/vsftpd/vsftpd.conf
-anonymous_enable=NO        # 익명 접속 (보안상 NO 권장)
-local_enable=YES           # 로컬 계정 로그인 허용
-write_enable=YES           # 업로드(쓰기) 허용
-chroot_local_user=YES      # 사용자를 홈에 가둠(상위 이동 차단)
-listen=YES                 # 독립 데몬 모드
-ftpd_banner=Welcome        # 접속 배너
-```
 
 | 지시어 | YES/NO 의미 |
 |--------|------------|
@@ -149,8 +166,40 @@ ftpd_banner=Welcome        # 접속 배너
 
 > ⚠️ **보안 함정**: `anonymous_enable=YES` + `write_enable=YES`는 누구나 업로드 가능한 위험 설정. 보통 익명은 NO, 격리는 `chroot_local_user=YES`.
 
-## Samba smb.conf & NFS exports — 공유 두 형제
+<!-- more -->
+```text
+# /etc/vsftpd/vsftpd.conf
+anonymous_enable=NO        # 익명 접속 (보안상 NO 권장)
+local_enable=YES           # 로컬 계정 로그인 허용
+write_enable=YES           # 업로드(쓰기) 허용
+chroot_local_user=YES      # 사용자를 홈에 가둠(상위 이동 차단)
+listen=YES                 # 독립 데몬 모드
+ftpd_banner=Welcome        # 접속 배너
+```
+<!-- /more -->
 
+## Samba와 NFS
+
+| 파일 | 핵심 지시어 |
+|------|-----------|
+| smb.conf | `path`, `writable`, `valid users`, `guest ok` |
+| exports | 경로 + `클라이언트(옵션)` (공백 금지) |
+
+- NFS `exports`의 최대 함정은 **클라이언트와 괄호 사이 공백 금지**다(공백이 있으면 해당 클라이언트에는 기본 옵션만, 괄호 안 옵션(`rw` 등)은 모든 호스트에 적용된다).
+- 주요 옵션은 `rw`/`ro`, `sync`/`async`, `root_squash`(기본·안전)/`no_root_squash`(위험)다.
+
+**smb.conf 빈칸**: 공유 실제 경로는 `path`, 쓰기 허용은 `writable = yes`(또는 `read only = no`). 그룹 지정은 계정 앞에 `@`.
+
+```check
+q: NFS /etc/exports 에서 클라이언트 뒤 괄호 옵션을 쓸 때 가장 큰 함정은?
+- 옵션을 대문자로 써야 한다
+- 포트 번호를 적어야 한다
+- 괄호를 두 겹으로 써야 한다
++ 클라이언트와 괄호 사이에 공백을 두면 안 된다
+why: 공백이 있으면 괄호 옵션이 해당 클라이언트가 아니라 모든 호스트에 적용됩니다.
+```
+
+<!-- more -->
 ```text
 # /etc/samba/smb.conf
 [global]
@@ -167,32 +216,12 @@ ftpd_banner=Welcome        # 접속 배너
 # /etc/exports  (NFS)
 /srv/data    192.168.1.0/24(rw,sync,no_subtree_check)
 ```
+<!-- /more -->
 
-- NFS `exports`의 최대 함정은 **클라이언트와 괄호 사이 공백 금지**다(공백이 있으면 해당 클라이언트에는 기본 옵션만, 괄호 안 옵션(`rw` 등)은 모든 호스트에 적용된다).
-- 주요 옵션은 `rw`/`ro`, `sync`/`async`, `root_squash`(기본·안전)/`no_root_squash`(위험)다.
-
-| 파일 | 핵심 지시어 |
-|------|-----------|
-| smb.conf | `path`, `writable`, `valid users`, `guest ok` |
-| exports | 경로 + `클라이언트(옵션)` (공백 금지) |
-
-**smb.conf 빈칸**: 공유 실제 경로는 `path`, 쓰기 허용은 `writable = yes`(또는 `read only = no`). 그룹 지정은 계정 앞에 `@`.
-
-## sshd_config — 원격 접속 보안
+## sshd_config
 
 - 설정 파일은 `/etc/ssh/sshd_config`.
 - 보안 강화 지시어는 단답으로 묻는다.
-
-```text
-# /etc/ssh/sshd_config
-Port 22                          # 수신 포트
-PermitRootLogin no               # root 직접 로그인 금지(권장)
-PasswordAuthentication yes       # 암호 인증 허용
-PubkeyAuthentication yes         # 공개키 인증
-PermitEmptyPasswords no          # 빈 암호 금지
-AllowUsers alice bob             # 허용 계정 화이트리스트
-MaxAuthTries 3                   # 인증 시도 횟수 제한
-```
 
 | 지시어 | 보안 의미 |
 |--------|----------|
@@ -204,7 +233,20 @@ MaxAuthTries 3                   # 인증 시도 횟수 제한
 
 `sshd_config`(서버, 데몬)와 `ssh_config`(클라이언트)는 다른 파일. root 로그인 차단은 서버 파일의 `PermitRootLogin no`. 수정 후 `systemctl restart sshd`로 적용.
 
-## 한눈에 보는 설정 파일 지도
+<!-- more -->
+```text
+# /etc/ssh/sshd_config
+Port 22                          # 수신 포트
+PermitRootLogin no               # root 직접 로그인 금지(권장)
+PasswordAuthentication yes       # 암호 인증 허용
+PubkeyAuthentication yes         # 공개키 인증
+PermitEmptyPasswords no          # 빈 암호 금지
+AllowUsers alice bob             # 허용 계정 화이트리스트
+MaxAuthTries 3                   # 인증 시도 횟수 제한
+```
+<!-- /more -->
+
+## 설정 파일 지도
 
 | 서비스 | 파일 | 시험 핵심 지시어 |
 |--------|------|-----------------|
@@ -216,9 +258,11 @@ MaxAuthTries 3                   # 인증 시도 횟수 제한
 | NFS | /etc/exports | 클라이언트(옵션) 공백 금지, root_squash |
 | SSH | /etc/ssh/sshd_config | PermitRootLogin, PasswordAuthentication, Port |
 
-## 서비스 기동·확인 — 설정 뒤엔 항상 적용
+```demo
+w13d2-map-linux-master-1
+```
 
-![서비스별로 설정 파일, 문법 검사, 적용 명령을 한 줄씩 짝지었다](/diagrams/linux-master-1-w13-edit-check-apply.svg)
+## 서비스 기동·확인
 
 - 설정 파일을 고쳤으면 서비스를 재시작하고 상태를 확인하는 것까지가 한 세트다.
 - 각 서비스의 데몬·포트·관리 명령을 정확히 알아야 한다.
@@ -233,16 +277,22 @@ MaxAuthTries 3                   # 인증 시도 횟수 제한
 | NFS | `nfs-server` | 2049(+111) | `exportfs -ra` |
 | SSH | `sshd` | 22 | `systemctl restart sshd` |
 
+**enable vs start**: `start`는 지금만 기동, `enable`은 부팅 시 자동 시작. 둘 다는 `enable --now`. 설정만 고치고 재시작을 안 하면 변경이 반영되지 않는다 — 작업형의 흔한 감점.
+
+**NFS는 예외**: exports 수정은 서비스 재시작 없이 `exportfs -ra`(재내보내기)로 즉시 적용할 수 있다. NFSv3를 제공하는 nfs-server는 rpcbind(111)에 의존하므로 둘 다 살아 있어야 한다.
+
+```demo
+w13d2-apply-linux-master-1
+```
+
+<!-- more -->
 ```bash
 systemctl enable --now httpd     # 부팅 시 자동 시작 + 즉시 기동
 systemctl status named           # 상태·최근 로그 확인
 systemctl is-enabled sshd        # 부팅 자동시작 여부
 ss -tuln | grep ':53'            # 포트가 실제로 열렸는지 확인
 ```
-
-**enable vs start**: `start`는 지금만 기동, `enable`은 부팅 시 자동 시작. 둘 다는 `enable --now`. 설정만 고치고 재시작을 안 하면 변경이 반영되지 않는다 — 작업형의 흔한 감점.
-
-**NFS는 예외**: exports 수정은 서비스 재시작 없이 `exportfs -ra`(재내보내기)로 즉시 적용할 수 있다. NFSv3를 제공하는 nfs-server는 rpcbind(111)에 의존하므로 둘 다 살아 있어야 한다.
+<!-- /more -->
 
 ## 직접 쳐보기
 
@@ -263,7 +313,7 @@ sshd -t                        # sshd 설정 검증
 
 지시어는 철자 하나까지 정확해야 점수가 된다. 설정 후 전용 도구로 검증하는 습관도 함께 익힌다.
 
-## 📖 용어
+## 용어
 
 - **DocumentRoot** : Apache가 웹 문서를 찾는 최상위 디렉터리를 지정하는 지시어. 단답 최다 출제.
 - **Listen** : Apache가 요청을 받을 포트를 지정하는 지시어. 옛 `Port` 지시어가 아니다.

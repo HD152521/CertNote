@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 네트워크 설정·진단 작업형: 손으로 IP를 세우고 길을 뚫는다
 
-## 📌 핵심 정리
+오늘은 IP를 일시·영구로 설정하는 법과, 안 될 때 계층별로 끊어 진단하는 법을 본다.
+
+## 오늘의 큰 그림
 
 - 네트워크 설정은 항상 **일시(`ip`, `ifconfig`)와 영구(`ifcfg-*`, `nmcli con`)** 두 층이다. "재부팅 후에도 유지"면 무조건 영구 설정이다.
 - `ip` 명령 문법: `ip addr add 주소/프리픽스 dev 인터페이스`, `ip route add default via 게이트웨이`. `default`가 곧 기본 경로다.
@@ -9,7 +12,7 @@
 - 진단은 계층별로 끊는다: `ip a` → `ping 게이트웨이` → `ping 8.8.8.8` → `dig`. 끊긴 지점이 곧 원인이다.
 - `ping 8.8.8.8`은 되는데 도메인이 안 되면 **DNS 문제**, 게이트웨이는 되는데 외부가 안 되면 **기본 경로 누락**이다.
 
-## 네트워크 설정의 두 층: 일시 vs 영구
+## 설정의 두 층: 일시와 영구
 
 - 리눅스 네트워크 설정은 항상 두 층으로 나뉜다는 것을 먼저 머리에 박아야 한다.
 
@@ -24,7 +27,7 @@
 
 **핵심 한 줄**: `ip`/`ifconfig`는 임시, `ifcfg-*`/`nmcli con`은 영구. "재부팅 후 유지" = 영구 설정.
 
-## ip 명령으로 주소·링크·라우팅 다루기
+## ip 명령으로 주소·링크·라우팅
 
 - `ifconfig`/`route`는 deprecated이고 현대 표준은 **`ip` 명령(iproute2 패키지)**이다.
 - 문법은 객체(object)와 동작으로 구성된다.
@@ -53,6 +56,7 @@ ip route del 10.0.0.0/24                      # 경로 삭제
 
 **암기 포인트**: `ip addr add 주소/프리픽스 dev 인터페이스`, `ip route add default via 게이트웨이`. `default`가 곧 0.0.0.0/0(기본 경로)이다.
 
+<!-- more -->
 ### ifconfig·route (구버전, 여전히 출제)
 
 ```bash
@@ -67,10 +71,9 @@ route add -net 10.0.0.0 netmask 255.255.255.0 gw 192.168.10.254  # 정적 경로
 - `ifconfig`는 넷마스크를 `netmask 255.255.255.0`처럼 점10진수로 쓴다.
 - `route`는 `add default gw`, `add -net ... netmask ... gw` 형태로 쓴다.
 - 두 도구의 문법 차이를 정확히 구분해야 한다.
+<!-- /more -->
 
-## nmcli — NetworkManager의 명령행 관문
-
-![nmcli con modify는 프로파일에 저장만 하고 nmcli con up이 실행 상태에 적용한다. ip addr add는 실행 상태만 바꾼다](/diagrams/linux-master-1-w13-save-vs-apply.svg)
+## nmcli: 저장과 적용은 별개
 
 - RHEL 7 이후 표준 관리자는 **NetworkManager**이고, 그 CLI가 `nmcli`다.
 - nmcli로 만든 설정은 **영구적**이라는 점이 `ip` 명령과 결정적으로 다르다.
@@ -102,7 +105,20 @@ nmcli connection down myeth
 
 > ⚠️ **함정**: `nmcli con modify`로 바꿔도 즉시 적용 안 된다. `nmcli con up <프로파일>`로 재활성화해야 반영된다. firewalld의 `--reload`와 같은 "저장과 적용은 별개" 패턴.
 
-## ifcfg-* 파일 직접 작성 (RHEL/CentOS 영구 설정)
+```demo
+w13d1-saveapply-linux-master-1
+```
+
+```check
+q: nmcli connection modify 로 IP 를 바꾼 뒤 현재 연결에 반영하려면?
+- ip addr flush
+- systemctl stop NetworkManager
++ nmcli connection up 프로파일
+- nmcli device disconnect
+why: modify 는 프로파일 저장만 하고, up 으로 다시 올려야 적용됩니다.
+```
+
+## ifcfg-* 파일로 영구 설정
 
 - `nmcli`가 결국 만들어 내는, 혹은 손으로 쓰는 파일이 `/etc/sysconfig/network-scripts/ifcfg-<인터페이스>`다. (RHEL 7/8·시험 기준 — RHEL 9/Rocky 9는 keyfile `/etc/NetworkManager/system-connections/*.nmconnection`이 기본이며 `nmcli` 사용법은 동일하다.)
 - 작업형에서 **빈칸으로 출제**될 수 있으므로 지시어를 정확히 외워야 한다.
@@ -130,10 +146,20 @@ DNS2=1.1.1.1
 | `GATEWAY` | 기본 게이트웨이 | |
 | `DNS1`/`DNS2` | 네임서버 | |
 
+**빈칸 예**: `BOOTPROTO=____`(static/dhcp), `ONBOOT=____`(yes). `ONBOOT=no`면 재부팅 후 인터페이스가 안 올라온다 — 시험의 전형적 함정.
+
+```check
+q: 재부팅 후에도 인터페이스가 자동으로 올라오게 하는 ifcfg 지시어는?
+- BOOTPROTO=dhcp
+- DEVICE=eth0
+- TYPE=Ethernet
++ ONBOOT=yes
+why: ONBOOT=yes 여야 부팅 때 자동으로 활성화됩니다. BOOTPROTO 는 주소 할당 방식입니다.
+```
+
+<!-- more -->
 - DHCP로 받을 때는 `BOOTPROTO=dhcp`로 하고 `IPADDR`/`NETMASK`/`GATEWAY`를 비운다.
 - 수정 후 적용은 `nmcli con reload` → `nmcli con up eth0`, 또는 `systemctl restart NetworkManager`다.
-
-**빈칸 예**: `BOOTPROTO=____`(static/dhcp), `ONBOOT=____`(yes). `ONBOOT=no`면 재부팅 후 인터페이스가 안 올라온다 — 시험의 전형적 함정.
 
 ### DNS 영구 설정: /etc/resolv.conf
 
@@ -146,8 +172,9 @@ nameserver 8.8.8.8
 nameserver 1.1.1.1
 search example.com        # 도메인 자동 보완
 ```
+<!-- /more -->
 
-## 진단 도구: ping·ss·dig·traceroute
+## 진단 도구와 진단 사다리
 
 - 설정을 했으면 "정말 되는가"를 확인하는 진단이 따라온다.
 - 작업형은 **계층별로 끊어 진단**하는 사고를 요구한다.
@@ -173,12 +200,27 @@ nslookup www.example.com           # 대화형/간단 조회
 traceroute 8.8.8.8                 # 홉 단위 경로 추적
 ```
 
-- `ss` 옵션은 `-t`(TCP) `-u`(UDP) `-l`(listen) `-n`(숫자) `-p`(프로세스)를 조합한다.
-- `ss -tuln`이 "지금 무슨 포트가 열려 있나"를 보는 대표 명령이다.
-
 **진단 사다리**: ① `ip a`로 IP 있나 → ② `ping 게이트웨이`로 L2/L3 → ③ `ping 8.8.8.8`로 외부 도달 → ④ `ping 도메인`/`dig`로 DNS. 어디서 끊기는지가 곧 원인이다.
 
 > ⚠️ **헷갈림**: `ping 8.8.8.8`은 되는데 `ping google.com`이 안 되면 **DNS(resolv.conf) 문제**다. IP 도달은 정상이고 이름해석만 실패한 상황.
+
+```demo
+w13d1-ladder-linux-master-1
+```
+
+```check
+q: ping 8.8.8.8 은 되는데 ping www.example.com 은 실패한다. 가장 의심할 곳은?
++ DNS(네임서버) 설정
+- 기본 게이트웨이 누락
+- 인터페이스에 IP 없음
+- 서비스 기동 여부
+why: IP 도달은 정상이고 이름 해석 단계만 실패한 상황이므로 resolv.conf 의 nameserver 를 봅니다.
+```
+
+<!-- more -->
+- `ss` 옵션은 `-t`(TCP) `-u`(UDP) `-l`(listen) `-n`(숫자) `-p`(프로세스)를 조합한다.
+- `ss -tuln`이 "지금 무슨 포트가 열려 있나"를 보는 대표 명령이다.
+<!-- /more -->
 
 ## 진단 시나리오: "인터넷이 안 돼요"
 
@@ -211,6 +253,9 @@ hostname                             # 현재 호스트명만 출력
 hosts:  files dns         # files(/etc/hosts) 먼저, 그다음 dns
 ```
 
+**해석 우선순위**: `/etc/hosts`(files) > DNS(`/etc/resolv.conf`)가 기본. `/etc/hosts`에 잘못된 매핑이 있으면 DNS가 정상이어도 엉뚱한 IP로 간다 — 진단 시 함께 확인.
+
+<!-- more -->
 - `files`가 앞이면 `/etc/hosts`에 적은 매핑이 DNS보다 우선한다.
 - 로컬 테스트용 매핑은 `/etc/hosts`에 직접 적는다.
 
@@ -220,9 +265,8 @@ hosts:  files dns         # files(/etc/hosts) 먼저, 그다음 dns
 192.168.10.50   web01.example.com web01
 ```
 
-**해석 우선순위**: `/etc/hosts`(files) > DNS(`/etc/resolv.conf`)가 기본. `/etc/hosts`에 잘못된 매핑이 있으면 DNS가 정상이어도 엉뚱한 IP로 간다 — 진단 시 함께 확인.
-
 **DHCP 클라이언트 갱신**: 임대 주소를 다시 받으려면 `dhclient -r`(반납) 후 `dhclient`(재요청), 또는 `nmcli con down/up`. NetworkManager 환경에선 nmcli가 더 일관적이다.
+<!-- /more -->
 
 ## 직접 쳐보기
 
@@ -246,7 +290,7 @@ dig +short openai.com
 
 손이 기억할 때까지 직접 쳐보는 것이 유일한 합격 비결이다.
 
-## 📖 용어
+## 용어
 
 - **일시 설정 / 영구 설정** : 메모리에만 남아 재부팅 시 사라지는 설정(`ip`) / 파일에 저장돼 유지되는 설정(`ifcfg-*`, `nmcli con`).
 - **iproute2** : `ifconfig`·`route`를 대체하는 현대 네트워크 도구 모음. 대표 명령이 `ip`다.
