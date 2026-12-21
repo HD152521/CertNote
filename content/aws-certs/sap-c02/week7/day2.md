@@ -290,7 +290,7 @@ EKS의 위치를 객관적으로 보려면 GCP의 GKE, Azure의 AKS와 비교해
 
 | 차원 | EKS | GKE | AKS |
 |------|-----|-----|-----|
-| Control Plane 비용 | $0.10/h | Standard $0.10/h, Autopilot 포함 | 무료(Free tier), $0.10/h(Uptime SLA) |
+| Control Plane 비용 | $0.10/h | 클러스터 관리비 $0.10/h(Standard·Autopilot 공통, 월 무료 크레딧 있음) | 무료(Free tier), $0.10/h(Uptime SLA) |
 | Auto 모드 | EKS Auto Mode (2024) | GKE Autopilot (2021) | AKS Automatic (Preview) |
 | 노드 자동 프로비저닝 | Karpenter (오픈소스, 별도 설치) | NAP(Node Auto-Provisioning) 내장 | AKS Node Auto-Provisioning (Preview) |
 | Pod별 IAM | IRSA, Pod Identity | Workload Identity Federation | Azure AD Workload Identity |

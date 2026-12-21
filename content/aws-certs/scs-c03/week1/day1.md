@@ -190,7 +190,7 @@ SCS-C03은 2025년 12월 2일부터 시행 중인 시험이다(이전 버전 SCS
 | D2 인시던트 대응 | 14% | Detective, EventBridge, Lambda/SSM 자동화 | "일어난 사고의 범위·영향은 어디까지이고, 어떻게 봉쇄·복구하나?" | 후반 |
 | D3 인프라 보안 | 18% | VPC, 보안 그룹, NACL, WAF, Shield, Network Firewall, PrivateLink | "트래픽이 어디로 흐르고 어디서 막히나?" | 중반 |
 | D4 자격 증명·액세스 관리 | 20% | IAM, STS, Identity Center, Organizations SCP, Cognito | "이 주체가 이 행위를 해도 되나?" | **이번 주** |
-| D5 데이터 보호 | 18% | KMS, CloudHSM, S3 암호화, Secrets Manager, ACM, Macie | "저장·전송 중 데이터가 보호되고 있나?" | Week 3~4 |
+| D5 데이터 보호 | 18% | KMS, CloudHSM, S3 암호화, Secrets Manager, ACM, Macie | "저장·전송 중 데이터가 보호되고 있나?" | Week 5 |
 | D6 보안 기반·거버넌스 | 14% | Organizations, Control Tower, Config Conformance Pack, Audit Manager | "조직 전체에 통제를 강제·증명할 수 있나?" | 후반 |
 
 가중치를 보면 **도메인 4(IAM 20%)**가 가장 무겁고, **도메인 3(인프라 18%) + 도메인 5(데이터 18%)**까지 더하면 시험의 절반 이상이다. 게다가 도메인 4는 **다른 모든 도메인의 전제**다. 이 구조를 그림으로 그리면 IAM이 왜 첫 주인지가 분명해진다.

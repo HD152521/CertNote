@@ -180,7 +180,7 @@ Savings Plans는 **금융의 선물 계약(Futures Contract)**과 유사한 구�
 | 비용 최적화 | Savings Plans, Reserved, CloudFront vs AGA 선택 | Cost Explorer, Savings Plans |
 | 지속 가능성 | 최소 필요 리전만 운영, 불필요 리소스 정리 | Trusted Advisor, Compute Optimizer |
 
-2022년 AWS Well-Architected Framework에 6번째 Pillar로 "Sustainability(지속 가능성)"가 추가됐다. SAP-C02는 이 6번째 Pillar를 명시적으로 다룬다. 글로벌 아키텍처에서 지속 가능성 최적화는 "필요 이상의 리전을 운영하지 않는 것"이 핵심이다. Active-Active가 RTO/RPO 요구사항을 초과 충족한다면 Warm Standby로 줄여 리소스 사용량을 낮추는 것이 지속 가능성 관점에서 옳다.
+2022년 AWS Well-Architected Framework에 6번째 Pillar로 "Sustainability(지속 가능성)"가 추가됐다. SAP-C03은 이 6번째 Pillar를 명시적으로 다룬다. 글로벌 아키텍처에서 지속 가능성 최적화는 "필요 이상의 리전을 운영하지 않는 것"이 핵심이다. Active-Active가 RTO/RPO 요구사항을 초과 충족한다면 Warm Standby로 줄여 리소스 사용량을 낮추는 것이 지속 가능성 관점에서 옳다.
 
 ## 핵심 비교 매트릭스 최종판
 

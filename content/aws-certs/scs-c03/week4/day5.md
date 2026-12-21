@@ -10,7 +10,7 @@
 | SQLi/XSS 등 L7 인젝션 | WAF managed/match rule + TextTransformation | CloudFront 또는 ALB |
 | HTTP/GET flood (L7 DDoS) | WAF rate-based rule (+ScopeDown) | CloudFront/ALB |
 | SYN/UDP flood (L3/4 DDoS) | Shield (Standard 자동, Advanced 향상) | 엣지(CloudFront/R53/GA) |
-| 대규모 공격 비용 보전·DRT 지원 | Shield Advanced | 보호 등록 리소스 |
+| 대규모 공격 비용 보전·SRT 지원 | Shield Advanced | 보호 등록 리소스 |
 | 로그인 브루트포스 | WAF rate-based(CUSTOM_KEYS) + CAPTCHA | 엣지 |
 | VPC 아웃바운드 도메인 통제 | Network Firewall stateful(SNI/Host) | inspection subnet/VPC |
 | 침입 시그니처(IPS) | Network Firewall stateful(Suricata) | inspection VPC |
@@ -118,7 +118,7 @@ Network Firewall도 마찬가지다. 라우팅으로 트래픽을 firewall endpo
 <!-- more -->
 이 그림에서 자주 놓치는 축이 **④의 방향**이다. 시험 문제도 실무 사고도 "어떻게 들어왔는가"에 관심이 쏠리지만, 실제 피해 규모를 결정하는 것은 **침입 이후 데이터가 어디로 나갈 수 있었는가**다. 아웃바운드 도메인 허용 목록과 DNS 통제가 이번 주의 절반을 차지하는 이유가 여기 있다.
 
-> 🎯 **통합 시나리오 A**: "글로벌 웹앱이 L7 SQLi 시도 + 간헐적 대규모 SYN flood + 로그인 무차별 대입을 동시에 받는다. 오리진은 ALB+EC2." 답: (1) CloudFront 전면 배치 + ACM(us-east-1) TLS, (2) CLOUDFRONT scope WAF — SQLi managed rule(TextTransformation) + `/login` scope-down rate-based(CUSTOM_KEYS) + CAPTCHA, (3) Shield Advanced 등록(SYN flood 흡수 + 비용 보호 + DRT), (4) 오리진 ALB는 CloudFront prefix list + X-Origin-Verify로 직접 접근 차단. 한 시나리오에 이번 주 모든 서비스가 협력한다.
+> 🎯 **통합 시나리오 A**: "글로벌 웹앱이 L7 SQLi 시도 + 간헐적 대규모 SYN flood + 로그인 무차별 대입을 동시에 받는다. 오리진은 ALB+EC2." 답: (1) CloudFront 전면 배치 + ACM(us-east-1) TLS, (2) CLOUDFRONT scope WAF — SQLi managed rule(TextTransformation) + `/login` scope-down rate-based(CUSTOM_KEYS) + CAPTCHA, (3) Shield Advanced 등록(SYN flood 흡수 + 비용 보호 + SRT), (4) 오리진 ALB는 CloudFront prefix list + X-Origin-Verify로 직접 접근 차단. 한 시나리오에 이번 주 모든 서비스가 협력한다.
 
 > 🎯 **통합 시나리오 B**: "100개 계정의 워크로드 VPC들이 인터넷·VPC 간 통신을 하는데, 모든 아웃바운드를 승인된 도메인으로만 제한하고 IPS를 적용하며 중앙에서 운영하고 싶다." 답: TGW 허브 + 중앙 inspection VPC에 Network Firewall(stateful: 도메인 allow-list + Suricata IPS) + TGW appliance mode + DNS Firewall로 악성 도메인 해석 차단 + Firewall Manager로 정책 중앙 배포. East-West/North-South 모두 단일 choke point 통과.
 

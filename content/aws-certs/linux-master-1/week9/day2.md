@@ -242,7 +242,7 @@ systemctl start chronyd
 systemctl enable chronyd
 ```
 
-> ⚠️ **함정**: `chronyc sources`의 출력에서 소스 앞의 기호가 의미를 가진다. `*`는 현재 동기화 중인 기준 소스, `+`는 후보, `?`는 도달 불가, `x`는 잘못된 시계(falseticker)다. 또한 `server`는 한 대를 지정하고 `pool`은 DNS가 여러 IP를 돌려주는 풀을 지정한다는 차이를 묻는 문제가 나온다. ntpd와 chrony를 동시에 켜면 53번이 아니라 **123번 UDP 포트**를 두고 충돌하므로 한쪽만 켜야 한다.
+> ⚠️ **함정**: `chronyc sources`의 출력에서 소스 앞의 기호가 의미를 가진다. `*`는 현재 동기화 중인 기준 소스, `+`는 후보, `?`는 도달 불가, `x`는 잘못된 시계(falseticker)다. 또한 `server`는 한 대를 지정하고 `pool`은 DNS가 여러 IP를 돌려주는 풀을 지정한다는 차이를 묻는 문제가 나온다. ntpd와 chrony를 동시에 켜면 NTP의 **123번 UDP 포트**를 두고 충돌하므로 한쪽만 켜야 한다.
 <!-- /more -->
 
 ## 직접 쳐보기: 시간·DHCP 점검

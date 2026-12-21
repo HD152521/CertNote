@@ -92,7 +92,8 @@ mysql -u root -p -e "SHOW DATABASES;"     # SQL 한 줄 실행 후 종료
 |------|------|-----------|
 | DDL | 데이터 정의어 | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` |
 | DML | 데이터 조작어 | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
-| DCL | 데이터 제어어 | `GRANT`, `REVOKE`, `COMMIT`, `ROLLBACK` |
+| DCL | 데이터 제어어 | `GRANT`, `REVOKE` |
+| TCL | 트랜잭션 제어어 | `COMMIT`, `ROLLBACK` |
 
 `DELETE`는 DML이라 `WHERE`로 골라 지우고 트랜잭션으로 되돌릴 여지가 있지만, `TRUNCATE`는 DDL이라 테이블을 통째로 비우고 `AUTO_INCREMENT`도 초기화하며 일반적으로 롤백되지 않는다.
 
@@ -362,7 +363,7 @@ mysql -u root -p webdb -e "SELECT * FROM members;"
 - **DB의 root** : 리눅스 시스템의 root와 **완전히 별개인** 데이터베이스 전용 관리자 계정.
 - **`mysql_secure_installation`** : 설치 직후 root 암호·익명 계정·원격 root·test DB를 한 번에 정리하는 대화형 스크립트.
 - **`-p` vs `-P`** : 소문자는 password(프롬프트), 대문자는 Port. `-p` 뒤에 암호를 붙일 때는 공백 없이 쓴다.
-- **DDL / DML / DCL** : 정의어(CREATE·ALTER·DROP) / 조작어(SELECT·INSERT·UPDATE·DELETE) / 제어어(GRANT·REVOKE·COMMIT).
+- **DDL / DML / DCL** : 정의어(CREATE·ALTER·DROP) / 조작어(SELECT·INSERT·UPDATE·DELETE) / 제어어(GRANT·REVOKE). COMMIT·ROLLBACK은 TCL(트랜잭션 제어어)로 따로 분류하기도 한다.
 - **`DELETE` vs `TRUNCATE`** : WHERE로 골라 지우고 되돌릴 여지가 있는 DML / 테이블을 통째로 비우고 AUTO_INCREMENT까지 초기화하는 DDL.
 - **`'user'@'host'`** : 계정의 식별 단위. 이름이 같아도 호스트가 다르면 다른 계정이다.
 - **`%`(와일드카드)** : 호스트 자리의 "아무 데서나". `'web'@'192.168.1.%'`처럼 대역 지정도 된다.

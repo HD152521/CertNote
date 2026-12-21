@@ -29,7 +29,7 @@ import boto3
 # 명시적 리전 지정 — endpoint를 결정
 s3 = boto3.client('s3', region_name='ap-northeast-2')
 
-# 환경변수 AWS_REGION 또는 ~/.aws/config의 default region 사용
+# 환경변수 AWS_DEFAULT_REGION 또는 ~/.aws/config의 default region 사용
 ddb = boto3.client('dynamodb')
 ```
 
@@ -185,10 +185,10 @@ aws sts get-caller-identity
 A) 항상 us-east-1으로 고정된다
 B) S3는 글로벌 서비스이므로 region이 무의미하다
 C) 가장 가까운 리전이 자동 선택된다
-D) `AWS_REGION` 환경변수 → `AWS_DEFAULT_REGION` → `~/.aws/config`의 default profile 순으로 탐색
+D) `AWS_DEFAULT_REGION` 환경변수 → `~/.aws/config`의 활성 profile `region` 순으로 탐색
 
 **정답: D**
-해설: boto3는 region을 명시하지 않으면 우선순위에 따라 환경변수와 설정 파일을 탐색한다. 정확한 순서는 ① 클라이언트 생성자의 `region_name`, ② `AWS_REGION` 환경변수, ③ `AWS_DEFAULT_REGION` 환경변수, ④ `~/.aws/config`의 활성 profile의 `region` 값. 어디서도 못 찾으면 `NoRegionError`를 던진다. S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장되므로 region 지정이 필요하다(예외적으로 `s3.amazonaws.com` 글로벌 endpoint도 존재하지만, 2020년 이후로는 region-aware endpoint가 권장된다).
+해설: boto3는 region을 명시하지 않으면 우선순위에 따라 환경변수와 설정 파일을 탐색한다. 정확한 순서는 ① 클라이언트 생성자의 `region_name`, ② `AWS_DEFAULT_REGION` 환경변수(boto3 는 `AWS_REGION` 을 읽지 않는다), ③ `~/.aws/config`의 활성 profile의 `region` 값. 어디서도 못 찾으면 `NoRegionError`를 던진다. S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장되므로 region 지정이 필요하다(예외적으로 `s3.amazonaws.com` 글로벌 endpoint도 존재하지만, 2020년 이후로는 region-aware endpoint가 권장된다).
 
 ---
 
@@ -236,7 +236,7 @@ C) S3 Cross-Region Replication으로 ap-northeast-2에 복제본을 만들고, �
 D) S3 Transfer Acceleration을 켜면 자동으로 가까운 리전이 선택된다
 
 **정답: C**
-해설: S3 버킷은 생성 시 리전이 고정되고 이동 불가, 이름은 글로벌 unique라 같은 이름을 다른 리전에 만들 수 없다. CRR(Cross-Region Replication)으로 별도 이름의 복제본을 만들거나, 2020년 12월 출시된 **Multi-Region Access Point**로 글로벌 endpoint 하나가 가장 가까운 리전 버킷으로 자동 라우팅하게 할 수 있다. D의 S3 Transfer Acceleration은 CloudFront 엣지를 거쳐 백본망으로 전달하는 방식이라 latency는 개선되지만 "리전 자동 선택"은 아니다. 업로드 시 GB당 $0.04 추가 비용도 든다.
+해설: S3 버킷은 생성 시 리전이 고정되고 이동 불가, 이름은 글로벌 unique라 같은 이름을 다른 리전에 만들 수 없다. CRR(Cross-Region Replication)으로 별도 이름의 복제본을 만들거나, 2021년 출시된 **Multi-Region Access Point**로 글로벌 endpoint 하나가 가장 가까운 리전 버킷으로 자동 라우팅하게 할 수 있다. D의 S3 Transfer Acceleration은 CloudFront 엣지를 거쳐 백본망으로 전달하는 방식이라 latency는 개선되지만 "리전 자동 선택"은 아니다. 업로드 시 GB당 $0.04 추가 비용도 든다.
 
 ---
 

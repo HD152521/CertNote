@@ -14,7 +14,7 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 - **Hyperplane ENI**(2019~): VPC 통합 시 ENI 공유, **RDS Proxy**로 connection 폭증 해결
 - **비동기 재시도** 2회 + **Destinations**(SNS/SQS/EB/Lambda)
 - **Function URL** (API GW 우회), **Container Image 10GB** + lazy loading, **Graviton2 ARM 20%↓**
-- **Burst Concurrency** 한도(us-east-1=3,000) → 예측 스파이크는 PC + Auto Scaling
+- **Burst Concurrency**(함수당 10초마다 +1,000, 계정 한도 별도) → 예측 스파이크는 PC + Auto Scaling
 
 ### Step Functions (Day 2)
 - 분산 영속 상태 머신, **Saga** = Catch + 별도 보상 분기
@@ -202,7 +202,7 @@ D) AWS Batch에 100만 task 제출 + Fargate Spot + array job으로 병렬 처�
 
 ---
 
-**문제 10.** 블랙프라이데이 세일 시작 시 Lambda 동시 실행이 0에서 5,000으로 5분 안에 폭증. us-east-1 burst 한도는 3,000. throttle 없이 처리해야 하고, 정확한 시작 시각을 알 수 있다. 가장 적합한 구성은?
+**문제 10.** 블랙프라이데이 세일 시작 시 Lambda 동시 실행이 0에서 5,000으로 5분 안에 폭증. Lambda 스케일링 속도는 함수당 10초마다 +1,000이고 계정 동시성 한도도 별개. throttle 없이 처리해야 하고, 정확한 시작 시각을 알 수 있다. 가장 적합한 구성은?
 
 A) 함수 메모리를 10GB로 증가시켜 인스턴스당 처리량을 높여 필요 동시성 자체를 축소
 B) Function URL로 변경해 API Gateway 경유 오버헤드를 제거하고 직접 호출로 지연 단축
@@ -210,7 +210,7 @@ C) Reserved Concurrency = 5,000으로 설정해 다른 함수로부터 동시성
 D) Application Auto Scaling + Provisioned Concurrency 세일 30분 전부터 5,000으로 미리 설정
 
 **정답: D**
-해설: Burst Concurrency 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. C(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. A는 콜드 스타트만 약간 감소. B는 무관. 함정: "예측 가능 트래픽 스파이크"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감.
+해설: Burst 스케일링 속도 제한(함수당 10초마다 +1,000)은 예약 동시성과 별개의 초기 폭증 제약. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. C(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. A는 콜드 스타트만 약간 감소. B는 무관. 함정: "예측 가능 트래픽 스파이크"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감.
 
 ---
 

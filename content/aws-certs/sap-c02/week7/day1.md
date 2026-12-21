@@ -53,7 +53,7 @@ why: Fargate는 별도 오케스트레이터가 아닙니다.
 <!-- more -->
 | 차원 | ECS | EKS | Fargate |
 |------|-----|-----|---------|
-| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 해당 없음 (옵션) |
+| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 클러스터 관리비 $0.10/h (GKE Standard 기준, 청구 계정당 월 약 $74.40 무료 크레딧) |
 | API 표준 | AWS 독자 | Kubernetes (CNCF) | ECS/EKS API에 의존 |
 | 학습 곡선 | 낮음 | 높음 (kubectl, YAML, CRD) | ECS/EKS와 동일 |
 | 이식성 | AWS 종속 | 멀티 클라우드 가능 | AWS 종속 |
@@ -142,7 +142,7 @@ AWS ECS·EKS·Fargate가 어떤 위치인지 GCP·Azure와 비교하면 윤곽�
 | 차원 | AWS | GCP | Azure |
 |------|-----|-----|-------|
 | 매니지드 K8s | EKS | GKE (Autopilot/Standard) | AKS |
-| K8s 컨트롤 플레인 비용 | $0.10/h | Standard 무료, Autopilot 무료 | 무료 (Free tier) |
+| K8s 컨트롤 플레인 비용 | $0.10/h | 클러스터 관리비 $0.10/h(청구 계정당 월 크레딧으로 클러스터 1개분 상쇄) | 무료 (Free tier) |
 | 서버리스 컨테이너 | Fargate, App Runner | Cloud Run, GKE Autopilot | Container Apps, Container Instances |
 | 독자 오케스트레이터 | ECS | (없음) | (없음) |
 | 온프레 확장 | ECS Anywhere, EKS Anywhere | Anthos | Azure Arc, AKS HCI |

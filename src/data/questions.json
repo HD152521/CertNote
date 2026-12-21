@@ -25677,7 +25677,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "단일 Lambda 호출은 최대 30분(시험은 15분 기준일 수 있음)·메모리 10GB 한계가 있어 200GB 파일을 한 번에 디코드·집계할 수 없다. 대규모 복잡 집계는 Glue나 EMR(Serverless 포함) 같은 분산 엔진이 적합하다. Lambda는 작은 파일 단위의 짧은 변환에 한정해야 한다."
+    "explanation": "단일 Lambda 호출은 최대 15분·메모리 10GB 한계가 있어 200GB 파일을 한 번에 디코드·집계할 수 없다. 대규모 복잡 집계는 Glue나 EMR(Serverless 포함) 같은 분산 엔진이 적합하다. Lambda는 작은 파일 단위의 짧은 변환에 한정해야 한다."
   },
   {
     "id": "dea-c01-w5-d2-q2",
@@ -25797,7 +25797,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "Lambda는 이벤트 기반·무상태·짧은 수명에 최적이라, 작은 파일이 S3에 도착하는 즉시 정제·변환하는 워크로드에 이상적이다. 대용량 셔플 조인(Glue/EMR), stateful 윈도우 집계(Flink), 장시간 ML 학습(EMR/SageMaker)은 모두 실행 시간(최대 30분, 시험은 15분 기준일 수 있음)·메모리 한계로 Lambda에 부적합하다."
+    "explanation": "Lambda는 이벤트 기반·무상태·짧은 수명에 최적이라, 작은 파일이 S3에 도착하는 즉시 정제·변환하는 워크로드에 이상적이다. 대용량 셔플 조인(Glue/EMR), stateful 윈도우 집계(Flink), 장시간 ML 학습(EMR/SageMaker)은 모두 실행 시간(최대 15분)·메모리 한계로 Lambda에 부적합하다."
   },
   {
     "id": "dea-c01-w5-d3-q1",
@@ -50543,11 +50543,11 @@
       },
       {
         "label": "D",
-        "text": "`AWS_REGION` 환경변수 → `AWS_DEFAULT_REGION` → `~/.aws/config`의 default profile 순으로 탐색"
+        "text": "`AWS_DEFAULT_REGION` 환경변수 → `~/.aws/config`의 활성 profile `region` 순으로 탐색"
       }
     ],
     "answer": "D",
-    "explanation": "boto3는 region을 명시하지 않으면 우선순위에 따라 환경변수와 설정 파일을 탐색한다. 정확한 순서는 ① 클라이언트 생성자의 `region_name`, ② `AWS_REGION` 환경변수, ③ `AWS_DEFAULT_REGION` 환경변수, ④ `~/.aws/config`의 활성 profile의 `region` 값. 어디서도 못 찾으면 `NoRegionError`를 던진다. S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장되므로 region 지정이 필요하다(예외적으로 `s3.amazonaws.com` 글로벌 endpoint도 존재하지만, 2020년 이후로는 region-aware endpoint가 권장된다)."
+    "explanation": "boto3는 region을 명시하지 않으면 우선순위에 따라 환경변수와 설정 파일을 탐색한다. 정확한 순서는 ① 클라이언트 생성자의 `region_name`, ② `AWS_DEFAULT_REGION` 환경변수(boto3 는 `AWS_REGION` 을 읽지 않는다), ③ `~/.aws/config`의 활성 profile의 `region` 값. 어디서도 못 찾으면 `NoRegionError`를 던진다. S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장되므로 region 지정이 필요하다(예외적으로 `s3.amazonaws.com` 글로벌 endpoint도 존재하지만, 2020년 이후로는 region-aware endpoint가 권장된다)."
   },
   {
     "id": "dva-c02-w1-d1-q2",
@@ -50667,7 +50667,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "S3 버킷은 생성 시 리전이 고정되고 이동 불가, 이름은 글로벌 unique라 같은 이름을 다른 리전에 만들 수 없다. CRR(Cross-Region Replication)으로 별도 이름의 복제본을 만들거나, 2020년 12월 출시된 **Multi-Region Access Point**로 글로벌 endpoint 하나가 가장 가까운 리전 버킷으로 자동 라우팅하게 할 수 있다. D의 S3 Transfer Acceleration은 CloudFront 엣지를 거쳐 백본망으로 전달하는 방식이라 latency는 개선되지만 \"리전 자동 선택\"은 아니다. 업로드 시 GB당 $0.04 추가 비용도 든다."
+    "explanation": "S3 버킷은 생성 시 리전이 고정되고 이동 불가, 이름은 글로벌 unique라 같은 이름을 다른 리전에 만들 수 없다. CRR(Cross-Region Replication)으로 별도 이름의 복제본을 만들거나, 2021년 출시된 **Multi-Region Access Point**로 글로벌 endpoint 하나가 가장 가까운 리전 버킷으로 자동 라우팅하게 할 수 있다. D의 S3 Transfer Acceleration은 CloudFront 엣지를 거쳐 백본망으로 전달하는 방식이라 latency는 개선되지만 \"리전 자동 선택\"은 아니다. 업로드 시 GB당 $0.04 추가 비용도 든다."
   },
   {
     "id": "dva-c02-w1-d1-q6",
@@ -68749,7 +68749,7 @@
       },
       {
         "label": "B",
-        "text": "`DenyUsers root`만으로는 불가능하다"
+        "text": "`PermitRootLogin yes`"
       },
       {
         "label": "C",
@@ -68761,7 +68761,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "`PermitRootLogin no`가 root의 직접 SSH 로그인을 차단하는 표준 지시어다. C는 비밀번호 인증 전체를 끄는 다른 목적의 설정이고, D는 존재하지 않는(혹은 반대 의미의) 지시어이며, B는 사실과 다른 단정이다. \"root 차단 = PermitRootLogin no\"를 기억하라."
+    "explanation": "`PermitRootLogin no`가 root의 직접 SSH 로그인을 차단하는 표준 지시어다. C는 비밀번호 인증 전체를 끄는 다른 목적의 설정이고, D는 존재하지 않는(혹은 반대 의미의) 지시어이며, B는 root 로그인을 허용하는 설정이다. \"root 차단 = PermitRootLogin no\"를 기억하라."
   },
   {
     "id": "linux-master-1-w10-d5-q7",
@@ -70711,7 +70711,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "파일의 기본 권한 666에서 umask 022를 빼면 644(rw-r--r--)가 된다. 755는 디렉터리(777-022)의 결과, 600은 umask 077일 때, 666은 umask가 000일 때 파일 권한이다."
+    "explanation": "파일의 기본 권한 666에서 umask 022의 비트를 끄면 644(rw-r--r--)가 된다. 755는 디렉터리(777-022)의 결과, 600은 umask 077일 때, 666은 umask가 000일 때 파일 권한이다."
   },
   {
     "id": "linux-master-1-w12-d3-q6",
@@ -76921,7 +76921,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "파일의 기본 최대 권한은 666이고 여기서 umask 022를 빼면 644(rw-r--r--)다. A의 755는 디렉터리(777-022)의 결과이며, C는 umask를 적용하지 않은 출발값, D는 umask 077일 때의 파일 권한이다. 파일은 666, 디렉터리는 777에서 출발한다는 점이 핵심이다."
+    "explanation": "파일의 기본 최대 권한은 666이고 여기서 umask 022의 비트를 끄면 644(rw-r--r--)다. A의 755는 디렉터리(777-022)의 결과이며, C는 umask를 적용하지 않은 출발값, D는 umask 077일 때의 파일 권한이다. 파일은 666, 디렉터리는 777에서 출발한다는 점이 핵심이다."
   },
   {
     "id": "linux-master-1-w4-d3-q3",
@@ -77041,7 +77041,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "디렉터리는 777에서 출발하며 umask 077을 빼면 700(rwx------)이다. B는 umask 022일 때의 디렉터리, C는 umask 077일 때의 파일(666-077) 권한이다. D는 umask를 적용하지 않은 값이다. umask가 클수록 더 많은 권한이 제거되어 제한적이 된다."
+    "explanation": "디렉터리는 777에서 출발하며 umask 077의 비트를 끄면 700(rwx------)이다. B는 umask 022일 때의 디렉터리, C는 umask 077일 때의 파일(666-077) 권한이다. D는 umask를 적용하지 않은 값이다. umask가 클수록 더 많은 권한이 제거되어 제한적이 된다."
   },
   {
     "id": "linux-master-1-w4-d3-q7",
@@ -77201,7 +77201,7 @@
     "week": 4,
     "day": 4,
     "number": 5,
-    "prompt": "`ls -l`로 본 파일 권한이 `-rw-rwxr--+`처럼 끝에 `+`가 붙어 있을 때 의미하는 것은?",
+    "prompt": "`ls -l`로 본 파일 권한이 `-rw-r--r--+`처럼 끝에 `+`가 붙어 있을 때 의미하는 것은?",
     "choices": [
       {
         "label": "A",
@@ -77401,7 +77401,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "디렉터리는 777에서 출발하며 umask 027을 빼면 750(rwxr-x---)이다. C(640)는 같은 umask일 때의 파일(666에서 027 비트를 끔) 권한이고, B는 umask 022일 때의 디렉터리, D는 umask 007일 때의 디렉터리다. 디렉터리는 777, 파일은 666에서 출발한다."
+    "explanation": "디렉터리는 777에서 출발하며 umask 027의 비트를 끄면 750(rwxr-x---)이다. C(640)는 같은 umask일 때의 파일(666에서 027 비트를 끔) 권한이고, B는 umask 022일 때의 디렉터리, D는 umask 007일 때의 디렉터리다. 디렉터리는 777, 파일은 666에서 출발한다."
   },
   {
     "id": "linux-master-1-w4-d5-q5",
@@ -82231,7 +82231,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "DNS는 53번 포트를 쓰며 일반 질의는 UDP 53, 응답이 크거나(512바이트 초과) 영역 전송(zone transfer) 시에는 TCP 53을 사용한다. A(80)는 HTTP, C(67)는 DHCP 서버, D(22)는 SSH 포트다. \"DNS=53, UDP/TCP 둘 다\"가 핵심이며 \"UDP만\"은 흔한 오답이다."
+    "explanation": "DNS는 53번 포트를 쓰며 일반 질의는 UDP 53, 응답이 크거나(전통적으로 512바이트 초과, EDNS0 사용 시 더 큼) 영역 전송(zone transfer) 시에는 TCP 53을 사용한다. A(80)는 HTTP, C(67)는 DHCP 서버, D(22)는 SSH 포트다. \"DNS=53, UDP/TCP 둘 다\"가 핵심이며 \"UDP만\"은 흔한 오답이다."
   },
   {
     "id": "linux-master-1-w8-d4-q6",
@@ -142421,7 +142421,7 @@
     "week": 8,
     "day": 1,
     "number": 6,
-    "prompt": "블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. us-east-1 burst 한도는 3,000이고 그 이후 분당 +500 gradual. throttle 없이 트래픽을 받으려면?",
+    "prompt": "블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. Lambda의 스케일링 속도(함수당 10초마다 +1,000)와 계정 동시성 한도 때문에 초반 throttle이 우려된다. throttle 없이 트래픽을 받으려면?",
     "choices": [
       {
         "label": "A",
@@ -142441,7 +142441,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Burst 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: \"예측 가능한 트래픽 스파이크\" 시나리오는 거의 PC + Auto Scaling이 답."
+    "explanation": "스케일링 속도 제한(함수당 10초마다 +1,000)과 계정 동시성 한도는 예약 동시성과 별개의 초기 폭증 제약이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 스케일링 속도 제한에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: \"예측 가능한 트래픽 스파이크\" 시나리오는 거의 PC + Auto Scaling이 답."
   },
   {
     "id": "sap-c02-w8-d1-q7",
@@ -143505,7 +143505,7 @@
     "week": 8,
     "day": 5,
     "number": 10,
-    "prompt": "블랙프라이데이 세일 시작 시 Lambda 동시 실행이 0에서 5,000으로 5분 안에 폭증. us-east-1 burst 한도는 3,000. throttle 없이 처리해야 하고, 정확한 시작 시각을 알 수 있다. 가장 적합한 구성은?",
+    "prompt": "블랙프라이데이 세일 시작 시 Lambda 동시 실행이 0에서 5,000으로 5분 안에 폭증. Lambda 스케일링 속도는 함수당 10초마다 +1,000이고 계정 동시성 한도도 별개. throttle 없이 처리해야 하고, 정확한 시작 시각을 알 수 있다. 가장 적합한 구성은?",
     "choices": [
       {
         "label": "A",
@@ -143525,7 +143525,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "Burst Concurrency 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. C(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. A는 콜드 스타트만 약간 감소. B는 무관. 함정: \"예측 가능 트래픽 스파이크\"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감."
+    "explanation": "Burst 스케일링 속도 제한(함수당 10초마다 +1,000)은 예약 동시성과 별개의 초기 폭증 제약. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업. Application Auto Scaling 스케줄 기반(예: 매주 금요일 19:30)으로 PC 조정 → 운영 부담 감소. C(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 막힘. A는 콜드 스타트만 약간 감소. B는 무관. 함정: \"예측 가능 트래픽 스파이크\"는 거의 PC + Auto Scaling. 비용은 PC 시간당이지만 throttle 회피 + 일관 latency가 더 가치. 추가: 세일 종료 후 PC=10으로 내려 비용 절감."
   },
   {
     "id": "sap-c02-w8-d5-q11",
@@ -150053,7 +150053,7 @@
       },
       {
         "label": "B",
-        "text": "Standard는 모든 고객에게 자동·무료로 L3/L4를 흡수하고, Advanced는 유료로 향상된 탐지·DRT 지원·비용 보호·WAF 통합을 추가한다"
+        "text": "Standard는 모든 고객에게 자동·무료로 L3/L4를 흡수하고, Advanced는 유료로 향상된 탐지·SRT 지원·비용 보호·WAF 통합을 추가한다"
       },
       {
         "label": "C",
@@ -150065,7 +150065,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "Shield Standard는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 엣지에서 흡수한다. Shield Advanced는 유료 구독으로 더 큰 공격 대응, 애플리케이션 계층 통합, SRT(DRT) 지원, DDoS 비용 보호, 공격 가시성 메트릭을 더한다. 계층 분담이 반대로 서술된 보기나, 적용 리소스를 한정한 보기는 틀렸다."
+    "explanation": "Shield Standard는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 엣지에서 흡수한다. Shield Advanced는 유료 구독으로 더 큰 공격 대응, 애플리케이션 계층 통합, SRT 지원, DDoS 비용 보호, 공격 가시성 메트릭을 더한다. 계층 분담이 반대로 서술된 보기나, 적용 리소스를 한정한 보기는 틀렸다."
   },
   {
     "id": "scs-c03-w4-d2-q2",
@@ -175005,7 +175005,7 @@
     "week": 7,
     "day": 5,
     "number": 4,
-    "prompt": "`CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?",
+    "prompt": "Oracle 에서 `CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?",
     "choices": [
       {
         "label": "A",
@@ -178055,7 +178055,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "MCP에서 샘플링은 서버가 작업 중 모델의 판단이 필요할 때, 직접 모델을 호출하지 않고 클라이언트에게 \"모델을 호출해 달라\"고 요청하는 기능을 가리킨다. Day 1에서 다룬 \"다음 토큰 샘플링\"과는 다른 뜻이다."
+    "explanation": "MCP에서 샘플링은 서버가 작업 중 모델의 판단이 필요할 때, 직접 모델을 호출하지 않고 클라이언트에게 \"모델을 호출해 달라\"고 요청하는 기능을 가리킨다. 1주 1일에서 다룬 \"다음 토큰 샘플링\"과는 다른 뜻이다."
   },
   {
     "id": "ccar-f-w4-d5-q4",
@@ -181325,7 +181325,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "조건 기반 판단(Day 3의 출구 기준과 같은 사고방식)이 일정만 기반으로 한 판단보다 실제로 더 잘 지켜진다. 피드백 경로가 없으면 문제가 발견돼도 보고되지 않는다."
+    "explanation": "조건 기반 판단(앞서 다룬 출구 기준과 같은 사고방식)이 일정만 기반으로 한 판단보다 실제로 더 잘 지켜진다. 피드백 경로가 없으면 문제가 발견돼도 보고되지 않는다."
   },
   {
     "id": "ccar-f-w11-d5-q1",

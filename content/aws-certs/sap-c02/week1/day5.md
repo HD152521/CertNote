@@ -23,10 +23,10 @@ Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 �
 
 ### IAM·STS·Federation (6-15)
 
-6. **권한 평가 6층**: SCP → Permission Boundary → Identity Policy → Resource Policy → Session Policy → VPC Endpoint Policy. 6층 중 하나라도 Deny면 차단, 모두 Allow여야 통과.
+6. **권한 평가 6종**: SCP · RCP · Permission Boundary · Identity Policy · Resource Policy · Session Policy (순차 파이프라인이 아니라 동시에 평가). 어디서든 명시적 Deny면 차단, 해당되는 한계(SCP·RCP·Boundary·Session)와 Allow가 모두 맞아야 통과. VPC Endpoint Policy는 엔드포인트 경유 시 추가로 적용되는 별도 경계.
 7. **Explicit deny가 모든 allow를 이긴다** — 단 하나의 명시적 Deny가 끝.
 8. Cross-account 접근은 양쪽 모두 Allow 필요 (Trust Policy + Resource Policy 또는 Identity Policy).
-9. SCP·Permission Boundary는 **deny-only** 의미 — 권한 부여 안 함, 천장(ceiling)만 정함.
+9. SCP·RCP·Permission Boundary는 권한을 **부여하지 않고** 천장(ceiling)만 정한다 — 그 범위 안에 Allow가 없으면 암묵적으로 거부된다.
 10. STS 5종: AssumeRole / AssumeRoleWithSAML / AssumeRoleWithWebIdentity / GetFederationToken / GetSessionToken.
 11. **ExternalId**는 confused deputy 공격 방지 — SaaS 3rd party 접근 시 필수, Trust Policy에 명시.
 12. GitHub Actions → AWS는 OIDC + AssumeRoleWithWebIdentity (long-lived key 불필요), Trust Policy의 sub claim으로 repo·branch 제한.

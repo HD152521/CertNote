@@ -34,14 +34,14 @@ why: Nitro는 하이퍼바이저 쪽 격리를 강화한 것이고, 게스트 OS
 <!-- more -->
 Nitro Security Chip은 부팅 시 measured boot를 수행한다. UEFI firmware → bootloader → kernel의 각 단계 해시를 Nitro Card 내부 secure enclave에 기록하고, 변조 흔적이 보이면 인스턴스를 격리한다. 이게 AWS Nitro Enclaves(2020 출시)의 기반이다. Enclave는 부모 EC2와 메모리·CPU는 공유하지만 네트워크·디스크는 격리된 격실로, KMS 키나 PCI 카드 데이터처럼 부모 OS의 root도 못 보게 하고 싶은 데이터를 다룬다. Fidelity Investments는 이걸로 신용카드 정보 처리를 격리한다.
 
-2018년 1월, Spectre와 Meltdown CPU 취약점이 공개됐다. 같은 물리 서버에서 동작하는 인스턴스끼리 다른 인스턴스의 메모리를 부분적으로 읽을 수 있는 사이드 채널 공격이었다. Google·Microsoft·AWS 모두 패치를 배포했지만, **AWS만이 패치 후 성능 저하가 거의 없었다**. 이유는 Nitro의 메모리 격리가 이미 카드 레벨에서 이뤄져 있어, Spectre가 노리던 speculative execution의 경계가 다른 클라우드보다 훨씬 단단했기 때문이다. 같은 사건에서 GCP는 Linux KPTI 패치로 15-25% 성능 저하를 기록했다. [AWS 공식 후기](https://aws.amazon.com/security/security-bulletins/AWS-2018-013/).
+2018년 1월, Spectre와 Meltdown CPU 취약점이 공개됐다. 같은 물리 서버에서 동작하는 인스턴스끼리 다른 인스턴스의 메모리를 부분적으로 읽을 수 있는 사이드 채널 공격이었다. AWS는 하이퍼바이저·호스트 수준 완화를 자체 인프라에서 처리해 고객 인스턴스에 눈에 띄는 영향이 거의 없도록 했다고 밝혔다. Nitro의 하드웨어 오프로딩 설계가 호스트와 게스트의 경계를 단순하게 유지한 덕분으로 흔히 설명된다. 게스트 OS(커널) 패치(KPTI 등)는 워크로드에 따라 성능 비용이 있었고 고객이 적용할 몫이었다. [AWS 공식 후기](https://aws.amazon.com/security/security-bulletins/AWS-2018-013/).
 
 > ⚠️ **함정**: "Nitro 인스턴스에서는 OS 패치가 필요 없다"는 보기는 함정이다. Nitro는 **하이퍼바이저 측 격리**를 강화한 것이지, 게스트 OS의 커널 취약점은 여전히 고객 책임이다. SAP 시험에서 "Nitro" 단어만 보고 보안 책임이 AWS로 옮겨갔다고 착각하면 안 된다.
 <!-- /more -->
 
 ## Instance Family와 패밀리 명명의 정치학
 
-`m5d.4xlarge` 같은 이름은 단순한 명명이 아니라 **AWS의 capacity planning**을 반영한다. AWS는 데이터센터별로 어떤 패밀리를 얼마나 채울지 매 분기 계획하고, Spot 가격은 그 잉여 capacity에 따라 결정된다.
+`m5d.4xlarge` 같은 이름은 단순한 명명이 아니라 **AWS의 capacity planning**을 반영한다. AWS는 데이터센터별로 어떤 패밀리를 얼마나 채울지 매 분기 계획하고, Spot의 가용 풀과 회수 가능성은 그 잉여 capacity에 따라 달라지고, 가격은 장기 수급을 반영해 완만하게 변한다(입찰 방식 아님).
 
 - **첫 글자 (Family)**: m=General, c=Compute, r=Memory, x=Memory extreme, i=I/O, d=Dense storage, p/g=GPU, h=HDD, z=Z1d(고클럭)
 - **숫자 (Generation)**: 5, 6, 7, ... 세대가 올라갈수록 Graviton·AMD·Intel 신형 CPU

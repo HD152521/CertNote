@@ -187,12 +187,9 @@ why: 호환성만 확인되면 설정 한 줄로 절감됩니다.
 
 ## Lambda Burst Concurrency — 갑작스러운 트래픽의 한계
 
-Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 않는다. **Burst Concurrency**라는 초기 폭증 한도가 있고, 리전에 따라 다르다:
-- us-east-1, us-west-2, eu-west-1: 3,000 burst
-- ap-northeast-1, eu-central-1 등 주요 리전: 1,000 burst
-- 그 외 신규 리전: 500 burst
+Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 않는다. 현재 Lambda는 **함수별로 10초마다 최대 1,000개씩 동시 실행을 늘린다**(2023년 말 이전에는 리전별 계정 단위 burst 한도 500~3,000 + 분당 +500 방식이었다). 계정 동시성 한도 자체도 별개로 걸리므로 필요하면 증액을 요청해야 한다.
 
-이를 초과하면 분당 +500씩 gradual scale-up된다. 즉 0에서 갑자기 5,000 동시 실행이 필요한 워크로드는 처음 몇 분간 throttle된다(HTTP 429). 이를 피하려면 Provisioned Concurrency를 사전에 워밍업해야 한다.
+그래서 0에서 갑자기 수천 개 동시 실행이 필요한 워크로드는 처음 수십 초~몇 분간 throttle(HTTP 429)될 수 있다. 이를 피하려면 Provisioned Concurrency를 사전에 워밍업해야 한다.
 
 > 🎯 **시나리오**: "월 1회 발생하는 블랙프라이데이 세일 시작 시 평소의 50배 트래픽이 5분 안에 몰린다. Lambda 함수가 throttle 없이 처리하게 하려면?" — 답은 **Application Auto Scaling으로 Provisioned Concurrency를 스케줄 기반으로 미리 증가**시키는 것. 세일 시작 30분 전부터 PC=2000으로 올려두고, 끝나면 PC=10으로 내린다. 비용은 PC 시간당이지만 throttle 회피와 일관된 latency가 더 가치 있다.
 
@@ -264,7 +261,7 @@ D) S3에서 매 호출마다 모델 다운로드
 
 ---
 
-**문제 6.** 블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. us-east-1 burst 한도는 3,000이고 그 이후 분당 +500 gradual. throttle 없이 트래픽을 받으려면?
+**문제 6.** 블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. Lambda의 스케일링 속도(함수당 10초마다 +1,000)와 계정 동시성 한도 때문에 초반 throttle이 우려된다. throttle 없이 트래픽을 받으려면?
 
 A) Reserved Concurrency = 5,000 설정
 B) 함수 메모리를 10GB로 증가
@@ -272,7 +269,7 @@ C) Function URL로 변경
 D) Application Auto Scaling으로 PC를 세일 30분 전부터 5,000으로 미리 설정
 
 **정답: D**
-해설: Burst 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: "예측 가능한 트래픽 스파이크" 시나리오는 거의 PC + Auto Scaling이 답.
+해설: 스케일링 속도 제한(함수당 10초마다 +1,000)과 계정 동시성 한도는 예약 동시성과 별개의 초기 폭증 제약이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 스케일링 속도 제한에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: "예측 가능한 트래픽 스파이크" 시나리오는 거의 PC + Auto Scaling이 답.
 
 ---
 
@@ -297,4 +294,4 @@ D) Container Image로 전환
 5. **비동기 재시도** 2회 자동 + **Destinations**(SNS/SQS/EB/Lambda)로 풍부 라우팅
 6. **Function URL** — API GW 우회 단순 HTTPS, IAM 인증만
 7. **Container Image 10GB** + block-level lazy loading, **Graviton2 ARM 20% 절감**
-8. **Burst Concurrency** 한도(us-east-1=3,000) → 예측 가능 스파이크는 PC + Auto Scaling
+8. **Burst Concurrency**(함수당 10초마다 +1,000, 계정 한도 별도) → 예측 가능 스파이크는 PC + Auto Scaling

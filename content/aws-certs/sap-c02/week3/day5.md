@@ -73,9 +73,9 @@ VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없�
 |-------------|------|-----|--------------|
 | Maximum Resiliency | 2 Location × 2회선 = 4회선 | 99.99% | 미션 크리티컬, 금융, 공장 자동화 |
 | High Resiliency | 2 Location × 1회선 = 2회선 | 99.9% | 일반 엔터프라이즈 |
-| Development | 1 Location × 1회선 + VPN 백업 | 99% | 비프로덕션, POC |
+| Development and Test | 1 Location × 1회선 + VPN 백업 | SLA 없음 | 비프로덕션, POC |
 
-AWS DX SLA에서 "99.99%"는 연간 약 52.6분의 다운타임을 허용한다. "99.9%"는 연간 8.76시간이다. "99%"는 연간 87.6시간이다. Maximum Resiliency에서 두 DX Location이 **동시에** 장애 날 확률은 각 Location의 장애 확률의 곱이다. 단일 Location SLA가 99.9%라면 장애 확률이 0.1% = 0.001이고, 두 Location이 동시에 장애일 확률은 0.001 × 0.001 = 0.000001 = 99.9999% 가용성이라는 계산이 성립한다. 이것이 AWS가 Maximum Resiliency를 "2 Location × 2 회선"으로 정의한 수학적 근거다. LAG(Link Aggregation Group)는 같은 Location 내 포트를 묶는 것이므로 Location 전체 장애에는 무력하다. 4회선이어도 같은 Location에 있으면 99.99% 달성 불가다.
+AWS DX SLA에서 "99.99%"는 연간 약 52.6분의 다운타임을 허용한다. "99.9%"는 연간 8.76시간이다. (Development and Test 구성에는 DX SLA가 적용되지 않는다.) Maximum Resiliency에서 두 DX Location이 **동시에** 장애 날 확률은 각 Location의 장애 확률의 곱이다. 단일 Location SLA가 99.9%라면 장애 확률이 0.1% = 0.001이고, 두 Location이 동시에 장애일 확률은 0.001 × 0.001 = 0.000001 = 99.9999% 가용성이라는 계산이 성립한다. 이것이 AWS가 Maximum Resiliency를 "2 Location × 2 회선"으로 정의한 수학적 근거다. LAG(Link Aggregation Group)는 같은 Location 내 포트를 묶는 것이므로 Location 전체 장애에는 무력하다. 4회선이어도 같은 Location에 있으면 99.99% 달성 불가다.
 
 ```check
 q: Hosted Connection으로 만들 수 없는 VIF는?

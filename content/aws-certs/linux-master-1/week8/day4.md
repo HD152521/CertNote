@@ -95,7 +95,7 @@ dig google.com +short
 host google.com
 ```
 
-**핵심 구분**: DNS는 기본 **UDP 53**을 쓰지만, 응답이 크거나(512바이트 초과) 영역 전송(zone transfer)일 때는 **TCP 53**을 쓴다. "DNS는 UDP만 쓴다"는 보기는 오답이다. 포트 번호는 53이고 UDP와 TCP를 둘 다 쓴다.
+**핵심 구분**: DNS는 기본 **UDP 53**을 쓰지만, 응답이 크거나(전통적으로 512바이트 초과, 현재는 EDNS0로 더 큰 UDP도 가능) 영역 전송(zone transfer)일 때는 **TCP 53**을 쓴다. "DNS는 UDP만 쓴다"는 보기는 오답이다. 포트 번호는 53이고 UDP와 TCP를 둘 다 쓴다.
 
 ```check
 q: DNS 가 쓰는 전송 프로토콜과 포트는?
@@ -313,7 +313,7 @@ D) 22번, TCP만 사용한다
 
 **정답: B**
 
-해설: DNS는 53번 포트를 쓰며 일반 질의는 UDP 53, 응답이 크거나(512바이트 초과) 영역 전송(zone transfer) 시에는 TCP 53을 사용한다. A(80)는 HTTP, C(67)는 DHCP 서버, D(22)는 SSH 포트다. "DNS=53, UDP/TCP 둘 다"가 핵심이며 "UDP만"은 흔한 오답이다.
+해설: DNS는 53번 포트를 쓰며 일반 질의는 UDP 53, 응답이 크거나(전통적으로 512바이트 초과, EDNS0 사용 시 더 큼) 영역 전송(zone transfer) 시에는 TCP 53을 사용한다. A(80)는 HTTP, C(67)는 DHCP 서버, D(22)는 SSH 포트다. "DNS=53, UDP/TCP 둘 다"가 핵심이며 "UDP만"은 흔한 오답이다.
 
 ---
 

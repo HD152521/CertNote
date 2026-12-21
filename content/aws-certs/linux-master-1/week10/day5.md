@@ -213,7 +213,7 @@ D) 개인키를 서버와 클라이언트 양쪽에 복사한다
 
 A) `PermitRootLogin no`
 
-B) `DenyUsers root`만으로는 불가능하다
+B) `PermitRootLogin yes`
 
 C) `PasswordAuthentication no`
 
@@ -221,7 +221,7 @@ D) `AllowRootLogin yes`
 
 **정답: A**
 
-해설: `PermitRootLogin no`가 root의 직접 SSH 로그인을 차단하는 표준 지시어다. C는 비밀번호 인증 전체를 끄는 다른 목적의 설정이고, D는 존재하지 않는(혹은 반대 의미의) 지시어이며, B는 사실과 다른 단정이다. "root 차단 = PermitRootLogin no"를 기억하라.
+해설: `PermitRootLogin no`가 root의 직접 SSH 로그인을 차단하는 표준 지시어다. C는 비밀번호 인증 전체를 끄는 다른 목적의 설정이고, D는 존재하지 않는(혹은 반대 의미의) 지시어이며, B는 root 로그인을 허용하는 설정이다. "root 차단 = PermitRootLogin no"를 기억하라.
 
 ---
 

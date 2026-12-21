@@ -3,7 +3,7 @@
 
 DDoS(Distributed Denial of Service)는 "트래픽을 많이 보내 서비스를 마비시키는 공격"으로 요약되지만, 보안 관점의 핵심은 *공격이 어느 계층을 노리는가*에 따라 방어 메커니즘이 완전히 다르다는 점이다. SYN flood(L3/4 자원 고갈)와 HTTP flood(L7 애플리케이션 고갈)는 같은 "flood"라도 같은 도구로 막을 수 없다. AWS Shield는 이 계층 구분 위에 설계된 서비스다.
 
-Shield는 두 등급으로 나뉜다. **Shield Standard**는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 흡수한다. **Shield Advanced**는 유료 구독으로, 더 큰 공격에 대한 탐지·완화·비용 보호·DRT(DDoS Response Team) 지원·L7 통합을 제공한다.
+Shield는 두 등급으로 나뉜다. **Shield Standard**는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 흡수한다. **Shield Advanced**는 유료 구독으로, 더 큰 공격에 대한 탐지·완화·비용 보호·SRT(Shield Response Team) 지원·L7 통합을 제공한다.
 
 ## DDoS 공격의 계층 분류
 
@@ -65,7 +65,7 @@ Shield Standard가 막는 것:
 - SYN/UDP flood, reflection 공격 등 흔한 L3/L4 공격
 - 알려진 악성 시그니처에 기반한 인라인 완화
 
-Shield Standard가 *하지 않는* 것: L7 애플리케이션 공격의 정밀 필터링(이건 WAF의 몫), 공격 가시성 대시보드, 비용 보호, DRT 지원.
+Shield Standard가 *하지 않는* 것: L7 애플리케이션 공격의 정밀 필터링(이건 WAF의 몫), 공격 가시성 대시보드, 비용 보호, SRT 지원.
 
 Shield Standard가 "무료"라는 말은 조금 오해를 부른다. 정확히는 **AWS 네트워크의 구조적 성질을 고객이 별도 비용 없이 누리는 것**에 가깝다. 엣지 로케이션이 전 세계에 흩어져 anycast로 같은 주소를 광고하고 있으면, 특정 지역에서 몰려온 공격 트래픽은 그 지역 엣지에서 소진되고 다른 지역 사용자는 아무 영향을 받지 않는다. 여기에 흔한 반사·증폭 패턴을 인라인으로 걸러 내는 완화 로직이 상시 동작한다. 그래서 같은 Shield Standard라도 **엣지 서비스 뒤에 있는 워크로드와, EC2에 EIP를 붙여 인터넷에 직접 노출한 워크로드는 실제 방어력이 전혀 다르다.** 후자는 anycast 분산의 혜택이 없고 단일 리전·단일 AZ의 용량이 곧 한계가 된다. "Shield는 자동으로 켜져 있으니 안전하다"가 아니라 **"아키텍처가 엣지 뒤에 있어야 Shield가 제 성능을 낸다"**가 맞는 문장이다. 시험이 DDoS 문제에서 거의 항상 CloudFront·Route 53·Global Accelerator를 정답 조합에 포함시키는 이유가 이것이다.
 
@@ -87,7 +87,7 @@ Shield Advanced는 구독(계정/Organization 단위) 후 보호 대상 리소�
 
 추가되는 핵심 가치:
 1. **향상된 탐지·완화**: 애플리케이션 계층(L7)을 포함한 더 정교한 공격 탐지, 더 큰 공격 대응.
-2. **DDoS Response Team(DRT)/Shield Response Team(SRT)**: 공격 중 전문가 지원. 사전에 IAM 역할(`AWSSRTAccess`)을 부여하면 SRT가 WAF 규칙을 대신 조정할 수 있다.
+2. **Shield Response Team(SRT, 예전 명칭 DRT)**: 공격 중 전문가 지원. 사전에 IAM 역할(`AWSSRTAccess`)을 부여하면 SRT가 WAF 규칙을 대신 조정할 수 있다.
 3. **Cost Protection(DDoS 비용 보호)**: 공격으로 인한 스케일 아웃·데이터 전송 급증 요금에 대한 서비스 크레딧.
 4. **WAF 통합·요금 포함**: 보호 리소스에 대해 WAF 사용 요금이 Shield Advanced에 포함되고, 자동 애플리케이션 계층 완화(automatic application-layer DDoS mitigation)로 WAF 규칙을 자동 생성·적용할 수 있다.
 5. **Global threat dashboard / 실시간 메트릭·이벤트**: `DDoSDetected`, `DDoSAttackBitsPerSecond` 등.
@@ -366,12 +366,12 @@ Shield Advanced가 유료 구독임에도 선택되는 이유는 완화 성능�
 **문제 1.** Shield Standard와 Shield Advanced의 차이로 옳은 것은?
 
 A) Standard는 L7 공격을, Advanced는 L3/L4 공격만 막는다  
-B) Standard는 모든 고객에게 자동·무료로 L3/L4를 흡수하고, Advanced는 유료로 향상된 탐지·DRT 지원·비용 보호·WAF 통합을 추가한다  
+B) Standard는 모든 고객에게 자동·무료로 L3/L4를 흡수하고, Advanced는 유료로 향상된 탐지·SRT 지원·비용 보호·WAF 통합을 추가한다  
 C) Standard는 CloudFront에만, Advanced는 EC2에만 적용된다  
 D) 둘 다 동일하며 이름만 다르다  
 
 **정답: B**  
-해설: Shield Standard는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 엣지에서 흡수한다. Shield Advanced는 유료 구독으로 더 큰 공격 대응, 애플리케이션 계층 통합, SRT(DRT) 지원, DDoS 비용 보호, 공격 가시성 메트릭을 더한다. 계층 분담이 반대로 서술된 보기나, 적용 리소스를 한정한 보기는 틀렸다.
+해설: Shield Standard는 모든 AWS 고객에게 자동·무료로 적용되어 흔한 L3/L4 공격을 엣지에서 흡수한다. Shield Advanced는 유료 구독으로 더 큰 공격 대응, 애플리케이션 계층 통합, SRT 지원, DDoS 비용 보호, 공격 가시성 메트릭을 더한다. 계층 분담이 반대로 서술된 보기나, 적용 리소스를 한정한 보기는 틀렸다.
 
 ---
 

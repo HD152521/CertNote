@@ -78,7 +78,7 @@ why: Serial 이 커져야 보조 서버가 영역을 다시 받습니다.
 - chrony는 `chrony.conf`의 **`server`/`pool`로 소스를, `allow`로 클라이언트 범위**를 정한다.
 - 상태는 `chronyc sources`·`chronyc tracking`·`timedatectl`로 본다.
 
-> ⚠️ **함정 복습**: DHCP 미동기 신호는 169.254.x.x(APIPA)다. NTP stratum 0은 미동기가 아니라 기준 시계 자체이며, 16이 미동기다. dhcpd.conf 고정 IP는 동적 `range` 밖에 두는 것이 안전하다.
+> ⚠️ **함정 복습**: DHCP 실패 신호는 169.254.x.x(APIPA)다. NTP stratum 0은 미동기가 아니라 기준 시계 자체이며, 16이 미동기다. dhcpd.conf 고정 IP는 동적 `range` 밖에 두는 것이 안전하다.
 
 ## 웹 서버 복습
 

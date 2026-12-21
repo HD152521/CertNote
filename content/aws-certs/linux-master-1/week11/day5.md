@@ -23,7 +23,7 @@
 
 - 설정은 `/etc/samba/smb.conf`의 섹션 구조로 한다.
 - 특수 섹션: `[global]`(전역), `[homes]`(홈 자동 공유), `[printers]`(프린터 자동 공유). 나머지 섹션 이름이 곧 공유 이름이 된다.
-- 공유 지시어: `path`, `writable`(=`read only no`), `valid users`(그룹은 `@`), `guest ok`.
+- 공유 지시어: `path`, `writable`(=`read only = no`), `valid users`(그룹은 `@`), `guest ok`.
 - Samba 계정은 리눅스 계정과 **별개**로 `smbpasswd -a`로 만든다. 그 전에 리눅스 시스템 계정이 먼저 있어야 한다.
 - 검증은 `testparm`, 접속 테스트는 `smbclient -L`이다.
 

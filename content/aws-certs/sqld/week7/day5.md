@@ -9,7 +9,7 @@
 - DDL 은 테이블 구조를 다룬다. `CREATE`·`ALTER`·`DROP`·`RENAME`·`TRUNCATE` 가 있고, Oracle 에서는 실행하면 바로 확정된다.
 - 제약 조건은 다섯 가지다. PRIMARY KEY(NOT NULL + 중복 금지), UNIQUE(중복 금지, NULL 은 여러 개 허용), NOT NULL, CHECK, FOREIGN KEY(부모에 있는 값만).
 - FOREIGN KEY 의 `ON DELETE CASCADE` 는 부모를 지울 때 자식도 지우고, `ON DELETE SET NULL` 은 자식의 외래 키를 NULL 로 바꾼다. 옵션이 없으면 자식이 있는 부모는 지울 수 없다.
-- `CREATE TABLE … AS SELECT`(CTAS)는 구조와 데이터를 복사하지만 제약 조건은 **NOT NULL 만** 따라온다. DEFAULT 도 복사되지 않는다.
+- `CREATE TABLE … AS SELECT`(CTAS)는 구조와 데이터를 복사하지만 제약 조건은 **NOT NULL 만** 따라온다. Oracle 에서는 DEFAULT 도 복사되지 않는다.
 - DCL 의 `GRANT`·`REVOKE` 는 권한을 주고 뺏는다. 객체 권한의 `WITH GRANT OPTION` 은 회수가 연쇄되고, 시스템 권한의 `WITH ADMIN OPTION` 은 연쇄되지 않는다.
 
 ## 2. CREATE TABLE — 자료형과 DEFAULT
@@ -49,7 +49,7 @@ constraints-sqld
 ```
 
 ```check
-q: UNIQUE 열의 NULL은?
+q: Oracle 에서 UNIQUE 열의 NULL은?
 + 여러 개 허용
 - 한 개도 불가
 - 한 개만 가능
@@ -422,7 +422,7 @@ D) 열은 추가되고 NOT NULL 제약만 무시된다
 
 ---
 
-**문제 4.** `CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?
+**문제 4.** Oracle 에서 `CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?
 
 A) 1  
 B) 0  

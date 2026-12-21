@@ -50,7 +50,7 @@ SP가 "인스턴스"가 아니라 "금액"을 약정하는 설계는 CS의 **추
 | 유형 | 할인 | 변경 가능 범위 | 용량 보장 |
 |------|------|--------------|----------|
 | **Standard RI** | ~72% | size만 일부(같은 family·정규화 단위 내) | Zonal일 때만 |
-| **Convertible RI** | ~54% | family·OS·tenancy·플랫폼 변경 가능(교환) | Zonal일 때만 |
+| **Convertible RI** | 1년 ~54% / 3년 최대 ~66% | family·OS·tenancy·플랫폼 변경 가능(교환) | Zonal일 때만 |
 | **Zonal RI** | ~72% | 특정 AZ 고정 | **용량 예약 포함** |
 | **Regional RI** | ~72% | 리전 내 AZ 유연 | 용량 보장 없음 |
 

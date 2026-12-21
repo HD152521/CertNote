@@ -224,7 +224,7 @@ D) systemctl restart --now httpd
 | fstab 5·6필드 | 5=dump 백업, 6=fsck 순서(루트 1) |
 | 디스크 4단계 | fdisk → mkfs → mount → fstab |
 | LVM 생성/확장 | pv→vg→lv 생성 / vgextend→lvextend→resize2fs 확장 |
-| umask 계산 | 파일 666-umask, 디렉터리 777-umask |
+| umask 계산 | 파일 666 & ~umask, 디렉터리 777 & ~umask (흔한 값은 뺄셈과 동일) |
 | 특수 권한 8진수 | SetUID 4, SetGID 2, Sticky 1 (맨 앞 자리) |
 | start vs enable | start=지금, enable=부팅 자동 시작 (별개) |
 | at vs cron | at=일회성, cron=반복 |

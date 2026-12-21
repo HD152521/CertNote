@@ -8,7 +8,7 @@
 - 실시간 추론은 **Model → EndpointConfig → Endpoint** 세 리소스로 분리되며, 이 분리가 무중단 교체와 트래픽 분할의 토대다.
 - 무중단 배포는 새 EndpointConfig를 만들고 **UpdateEndpoint**로 갈아끼우는 것. 새 플릿 기동 → 트래픽 이동 → 기존 플릿 종료.
 - Auto Scaling은 Application Auto Scaling의 **변형(variant) 단위**로 걸며, 기본 지표는 `SageMakerVariantInvocationsPerInstance` + **Target Tracking**이다.
-- **MinCapacity는 0이 될 수 없다.** 완전한 0 스케일이 필요하면 Serverless나 Async를 쓴다.
+- **일반 실시간 엔드포인트(variant)의 MinCapacity는 0이 될 수 없다**(추론 컴포넌트 기반 엔드포인트는 0까지 스케일 가능하지만 시험 범위 밖으로 본다). 완전한 0 스케일이 필요하면 Serverless나 Async를 쓴다.
 - **MME**(동일 컨테이너·수천 모델 동적 로딩) / **MCE**(서로 다른 컨테이너) / **추론 파이프라인**(전처리→예측 직렬)의 구분이 시험 범위에 든다.
 
 ## 엔드포인트의 3계층 구조

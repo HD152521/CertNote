@@ -410,7 +410,7 @@ Post-Launch Actions의 자동화는 **Infrastructure as Code의 Day-2 Operations
 
 | 항목 | 비용 | 최적화 방법 |
 |------|------|-----------|
-| MGN 서비스 | 처음 90일 무료, 이후 $0.062/서버/시간 | 90일 내 Cutover 계획 |
+| MGN 서비스 | 서버당 복제 시작 후 90일 무료, 이후 서버·시간 단위 과금(요율은 공식 요금 페이지 확인) | 90일 내 Cutover 계획 |
 | Staging EC2 (t3.small) | ~$15/월/서버 | 사용하지 않는 서버 Agent 제거 |
 | Staging EBS | $0.10/GB/월 | 원본 디스크 크기 = EBS 크기 |
 | 데이터 전송 (인바운드) | 무료 | — |

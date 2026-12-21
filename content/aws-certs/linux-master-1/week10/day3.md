@@ -35,7 +35,7 @@ SSH가 안전한 이유는 접속 초기에 **키 교환**으로 세션 암호�
 # /etc/ssh/sshd_config — 핵심 보안 지시어
 Port 22                          # 접속 포트(보안상 변경하기도 함)
 ListenAddress 0.0.0.0            # 수신 대기 주소
-Protocol 2                       # SSH 프로토콜 버전(1은 취약, 2만 사용)
+Protocol 2                       # (구버전 OpenSSH용) 최신 OpenSSH는 SSH-2만 지원해 이 지시어를 무시한다
 
 PermitRootLogin no               # root 직접 로그인 차단(보안 핵심)
 PasswordAuthentication yes       # 비밀번호 인증 허용(키만 쓰면 no)
