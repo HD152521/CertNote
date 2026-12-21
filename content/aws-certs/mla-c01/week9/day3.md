@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 데이터·모델 보호: KMS 암호화와 Secrets
+
+오늘은 데이터와 모델을 암호화로 보호한다. 저장 중·전송 중 암호화, KMS, IAM과 키 정책, S3, Secrets 관리다.
 
 ## 📌 핵심 정리
 
@@ -31,9 +34,9 @@ S3 모델 아티팩트(at-rest, OutputDataConfig KmsKeyId)
 엔드포인트 볼륨(at-rest, EndpointConfig KmsKeyId) ──HTTPS──▶ 클라이언트
 ```
 
-![S3 데이터, 학습 볼륨, 모델 산출물, 엔드포인트 볼륨은 KMS로 저장 중 암호화하고 구간 이동은 TLS와 HTTPS, 노드 간은 별도 설정으로 암호화한다.](/diagrams/mla-c01-w9-encryption-points.svg)
-
+<!-- more -->
 암호화는 "데이터가 멈춰 있을 때"와 "움직일 때" 둘 다 막아야 완전하다. 저장 중 암호화는 디스크를 누가 훔쳐가도 못 읽게 하고, 전송 중 암호화는 네트워크를 도청해도 못 읽게 한다. 규제(HIPAA, PCI 등)는 거의 항상 둘 다 요구한다. 시험에서 "at-rest만"이나 "in-transit만" 보기는 보통 불완전한 답이다.
+<!-- /more -->
 
 ## 암호화 대상별 설정 위치
 
@@ -65,11 +68,13 @@ S3 모델 아티팩트(at-rest, OutputDataConfig KmsKeyId)
 }
 ```
 
+> ⚠️ **함정**: 노드 간 암호화는 인스턴스 2대 이상일 때 의미가 있고, 켜면 통신 오버헤드로 학습이 느려질 수 있다. 또 **네트워크 격리(`EnableNetworkIsolation`)와 다른 설정**이다 — 격리는 외부 통신을 끊는 것, 이건 전송 내용을 암호화하는 것이다.
+
+<!-- more -->
 - `OutputDataConfig.KmsKeyId` → 모델 아티팩트(S3 출력) 암호화
 - `ResourceConfig.VolumeKmsKeyId` → 학습 인스턴스의 EBS/로컬 볼륨 암호화
 - `EnableInterContainerTrafficEncryption` → 분산 학습 노드 간 전송 암호화
-
-> ⚠️ **함정**: 노드 간 암호화는 인스턴스 2대 이상일 때 의미가 있고, 켜면 통신 오버헤드로 학습이 느려질 수 있다. 또 **네트워크 격리(`EnableNetworkIsolation`)와 다른 설정**이다 — 격리는 외부 통신을 끊는 것, 이건 전송 내용을 암호화하는 것이다.
+<!-- /more -->
 
 ## KMS — 키 관리의 중심
 
@@ -86,7 +91,9 @@ AWS KMS는 암호화 키를 만들고 관리하는 서비스다. SageMaker의 �
 
 CMK의 진짜 가치는 "키 정책으로 접근을 통제하고, 키를 끄면 데이터가 잠긴다"는 점이다. 데이터 자체를 지우지 않아도 키 접근만 끊으면 사실상 데이터를 못 읽게 만들 수 있다(crypto-shredding). 또 키 사용 내역이 CloudTrail에 남아 "누가 언제 이 데이터를 복호화했는가"를 감사할 수 있다. 이게 AWS 관리형 키 대비 CMK를 쓰는 핵심 이유다.
 
+<!-- more -->
 KMS는 큰 데이터를 직접 암호화하지 않는다(**봉투 암호화**). `GenerateDataKey`로 받은 일회용 데이터 키로 데이터를 암호화하고, 그 데이터 키는 KMS 키로 감싸 함께 보관한다. 읽을 때는 `Decrypt`로 데이터 키부터 푼다. 권한이 둘로 갈리는 이유다 — **쓸 때 `kms:GenerateDataKey`, 읽을 때 `kms:Decrypt`**.
+<!-- /more -->
 
 ## 두 개의 문 — IAM 정책과 키 정책
 
@@ -105,6 +112,19 @@ KMS는 큰 데이터를 직접 암호화하지 않는다(**봉투 암호화**). 
      막히면 AccessDeniedException (KMS가 거부한 것)
 ```
 
+```demo
+w9d3-doors-mla-c01
+```
+
+```check
+q: 암호화된 출력을 S3에 쓰는 학습 작업이 추가로 필요로 하는 KMS 권한은?
+- kms:Decrypt만
++ kms:GenerateDataKey
+- kms:DeleteKey
+why: 읽기에는 kms:Decrypt, 암호화된 쓰기에는 kms:GenerateDataKey가 필요합니다.
+```
+
+<!-- more -->
 문 A — 실행 역할의 IAM 정책:
 
 ```json
@@ -147,6 +167,7 @@ print(kms.describe_key(KeyId="alias/ml-artifacts")["KeyMetadata"]["KeyState"])  
 ```
 
 KMS 접근은 결국 **키 정책이 허용해야** 성립한다 — 키 정책이 기본값(계정 루트 위임)을 유지하고 있으면 실행 역할의 IAM 정책(kms 액션 허용)만 맞으면 통과하고, 그 위임 문장을 지웠거나 교차 계정이면 키 정책에도 역할을 직접 명시해야 한다. S3 권한은 멀쩡한데 암호화 데이터 읽기가 실패하면 거의 항상 KMS 권한 문제다. 시험에서 "S3는 줬는데 왜 안 되나"의 정답이 `kms:Decrypt` 누락인 경우가 많다.
+<!-- /more -->
 
 ## S3 데이터 보호
 
@@ -165,6 +186,9 @@ KMS 접근은 결국 **키 정책이 허용해야** 성립한다 — 키 정책�
 - **Block Public Access**: 학습 데이터 버킷은 반드시 퍼블릭 접근 차단. **버전 관리·객체 잠금**으로 실수·악의적 삭제도 막는다.
 - **`aws:SecureTransport: false` 거부**: HTTP(비TLS) 접근을 막아 전송 중 암호화를 강제.
 
+> ⚠️ **함정**: SSE-KMS는 객체를 읽고 쓸 때마다 KMS 호출이 일어난다. 학습 데이터가 **작은 파일 수백만 개**면 KMS 요청 요금·스로틀링이 실제 문제가 된다. 답은 암호화 해제가 아니라 **S3 Bucket Keys 활성화**(버킷 수준 키 재사용으로 KMS 호출 감소)와 파일 병합이다.
+
+<!-- more -->
 ```json
 {
   "Sid": "RequireKmsEncryption",
@@ -177,8 +201,7 @@ KMS 접근은 결국 **키 정책이 허용해야** 성립한다 — 키 정책�
   }
 }
 ```
-
-> ⚠️ **함정**: SSE-KMS는 객체를 읽고 쓸 때마다 KMS 호출이 일어난다. 학습 데이터가 **작은 파일 수백만 개**면 KMS 요청 요금·스로틀링이 실제 문제가 된다. 답은 암호화 해제가 아니라 **S3 Bucket Keys 활성화**(버킷 수준 키 재사용으로 KMS 호출 감소)와 파일 병합이다.
+<!-- /more -->
 
 ## 모델 아티팩트와 추론 엔드포인트
 
@@ -214,11 +237,13 @@ ssm = boto3.client("ssm")
 token = ssm.get_parameter(Name="/ml/prod/api-token", WithDecryption=True)["Parameter"]["Value"]
 ```
 
+<!-- more -->
 실행 역할에는 `secretsmanager:GetSecretValue` 권한(특정 시크릿 ARN으로 제한)과, 시크릿이 CMK로 암호화돼 있으면 그 키의 `kms:Decrypt`가 필요하다.
 
 비밀을 **하이퍼파라미터나 환경변수로 넘기는 것**도 하드코딩만큼 위험하다. 하이퍼파라미터는 `describe_training_job` 응답에 그대로 드러나고, 로그에 찍히면 CloudWatch Logs에 평문으로 남는다. 비밀은 런타임에 API로 가져와 메모리에서만 쓴다.
 
 Secrets Manager vs Parameter Store는 헷갈리기 쉬운 비교다. 핵심 차이는 "자동 회전"이다 — DB 비밀번호처럼 주기적 회전이 필요하면 Secrets Manager, 단순 설정값이나 토큰이면 Parameter Store(SecureString)로 비용을 아낀다. 공통점은 "비밀을 코드 밖에 두고 런타임에 가져온다"이다. 하드코딩된 자격증명을 본 상황은 거의 항상 이 둘 중 하나가 정답이다.
+<!-- /more -->
 
 ## 암호화가 막힐 때: 증상 → 원인 → 조치
 
@@ -236,10 +261,15 @@ Secrets Manager vs Parameter Store는 헷갈리기 쉬운 비교다. 핵심 차�
 
 접근 실패를 만나면 **"어느 서비스가 거부했나"부터 가른다.** CloudTrail의 이벤트 소스를 보면 S3가 막은 것인지 KMS가 막은 것인지 드러나고, 그것만으로 조치가 갈린다. 이 구분을 건너뛰면 멀쩡한 S3 권한만 계속 넓히다가 보안까지 약해진다.
 
+<!-- more -->
 내일은 보안에서 비용으로 넘어가 — ML 워크로드를 싸게 운영하는 법을 다룬다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **저장 중 암호화 (at rest)** : 디스크·스토리지에 저장된 상태의 데이터를 암호화하는 것. S3 객체, EBS 볼륨, 모델 아티팩트가 대상이다.
 - **전송 중 암호화 (in transit)** : 네트워크로 이동하는 데이터를 암호화하는 것. TLS/HTTPS와 노드 간 트래픽 암호화가 여기 속한다.
 - **KMS** : AWS의 키 관리 서비스. SageMaker 암호화는 "어떤 KMS 키를 쓸지" 지정하는 방식으로 동작한다.
@@ -250,6 +280,7 @@ Secrets Manager vs Parameter Store는 헷갈리기 쉬운 비교다. 핵심 차�
 - **VolumeKmsKeyId** : 학습·배치 작업 인스턴스에 붙는 EBS/로컬 볼륨을 암호화할 KMS 키를 지정하는 파라미터.
 - **EnableInterContainerTrafficEncryption** : 분산 학습에서 노드(컨테이너) 사이 데이터를 암호화하는 스위치. 네트워크 격리와는 다른 설정이다.
 - **crypto-shredding** : 데이터를 지우는 대신 암호화 키를 없애거나 접근을 끊어 사실상 읽을 수 없게 만드는 기법.
+<!-- /more -->
 
 ---
 

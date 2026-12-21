@@ -1466,6 +1466,104 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w9d1-paths-mla-c01": {
+    "nodes": [
+      {
+        "name": "사용자",
+        "sub": "사용자 정책 · iam:PassRole"
+      },
+      {
+        "name": "SageMaker",
+        "sub": "CreateTrainingJob"
+      },
+      {
+        "name": "실행 역할",
+        "sub": "신뢰 + 권한 정책"
+      },
+      {
+        "name": "S3·ECR·CloudWatch",
+        "sub": "작업이 건드리는 리소스"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "사용자가 API로 작업을 만듭니다. 사용자 정책이 허용해야 합니다"
+      },
+      {
+        "active": [
+          0,
+          2
+        ],
+        "text": "실행 역할을 SageMaker에 넘겨주려면 iam:PassRole이 필요합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "SageMaker가 신뢰 정책에 따라 그 역할을 맡습니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "작업 중 S3·ECR·로그 접근은 실행 역할의 권한 정책으로 결정됩니다"
+      }
+    ]
+  },
+  "w9d3-doors-mla-c01": {
+    "nodes": [
+      {
+        "name": "실행 역할",
+        "sub": "IAM 정책"
+      },
+      {
+        "name": "KMS 키",
+        "sub": "키 정책"
+      },
+      {
+        "name": "S3 암호화 데이터",
+        "sub": "SSE-KMS"
+      },
+      {
+        "name": "학습 작업",
+        "sub": "읽기·쓰기"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          3,
+          0
+        ],
+        "text": "학습 작업은 실행 역할로 동작합니다"
+      },
+      {
+        "active": [
+          0
+        ],
+        "text": "첫 번째 문: 역할의 IAM 정책이 kms:Decrypt·GenerateDataKey를 허용해야 합니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "두 번째 문: KMS 키 정책도 그 역할을 허용해야 합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "두 문이 모두 열려야 암호화된 데이터를 읽고 쓸 수 있습니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -3178,6 +3276,201 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "이벤트로 파이프라인을 돌리고 A/B·섀도로 재배포합니다"
+      }
+    ]
+  },
+  "w9d2-levels-mla-c01": {
+    "boxes": [
+      {
+        "name": "기본",
+        "sub": "AWS 관리 네트워크"
+      },
+      {
+        "name": "VPC 모드",
+        "sub": "내 서브넷·보안 그룹의 ENI"
+      },
+      {
+        "name": "네트워크 격리",
+        "sub": "아웃바운드 전면 차단"
+      }
+    ],
+    "options": [
+      {
+        "label": "특별한 요구 없이 학습",
+        "on": [
+          0
+        ],
+        "note": "필요하면 인터넷에 접근할 수 있습니다"
+      },
+      {
+        "label": "사설 DB나 내부 리소스에 접근해야 한다",
+        "on": [
+          1
+        ],
+        "note": "VpcConfig로 서브넷과 보안 그룹을 지정합니다"
+      },
+      {
+        "label": "컨테이너가 외부로 아무것도 못 나가야 한다",
+        "on": [
+          2
+        ],
+        "note": "인터넷은 물론 VPC 내부 호출도 막힙니다"
+      }
+    ]
+  },
+  "w9d2-endpoint-mla-c01": {
+    "boxes": [
+      {
+        "name": "게이트웨이 엔드포인트",
+        "sub": "S3 · 라우팅 테이블"
+      },
+      {
+        "name": "인터페이스 엔드포인트",
+        "sub": "PrivateLink · ENI"
+      }
+    ],
+    "options": [
+      {
+        "label": "인터넷 없이 S3 접근",
+        "on": [
+          0
+        ],
+        "note": "S3는 게이트웨이 엔드포인트입니다"
+      },
+      {
+        "label": "인터넷 없이 SageMaker API·ECR 호출",
+        "on": [
+          1
+        ],
+        "note": "ENI의 프라이빗 IP로 이어지며 프라이빗 DNS가 이름을 풀어 줍니다"
+      }
+    ]
+  },
+  "w9d4-spot-mla-c01": {
+    "boxes": [
+      {
+        "name": "Managed Spot Training",
+        "sub": "재개 가능한 학습 · 최대 90% 절감"
+      },
+      {
+        "name": "온디맨드",
+        "sub": "완료 시각이 중요"
+      }
+    ],
+    "options": [
+      {
+        "label": "중단돼도 재개할 수 있는 장시간 학습",
+        "on": [
+          0
+        ],
+        "note": "체크포인트와 함께 쓰면 비용이 크게 줄어듭니다"
+      },
+      {
+        "label": "마감이 빡빡해 지연되면 안 되는 학습",
+        "on": [
+          1
+        ],
+        "note": "Spot은 완료 시각을 보장하지 않습니다"
+      }
+    ]
+  },
+  "w9d4-idle-mla-c01": {
+    "boxes": [
+      {
+        "name": "서버리스 추론",
+        "sub": "간헐 트래픽"
+      },
+      {
+        "name": "Auto Scaling",
+        "sub": "변동 트래픽"
+      },
+      {
+        "name": "MME",
+        "sub": "수많은 모델 통합"
+      },
+      {
+        "name": "배치 변환",
+        "sub": "일괄 작업"
+      }
+    ],
+    "options": [
+      {
+        "label": "트래픽이 0인 구간이 길다",
+        "on": [
+          0
+        ],
+        "note": "유휴 비용을 없앱니다"
+      },
+      {
+        "label": "시간대별로 요청량이 출렁인다",
+        "on": [
+          1
+        ],
+        "note": "인스턴스 수를 트래픽에 맞춥니다"
+      },
+      {
+        "label": "호출이 드문 모델이 수십~수백 개",
+        "on": [
+          2
+        ],
+        "note": "엔드포인트와 인스턴스를 공유합니다"
+      },
+      {
+        "label": "하루 한 번 전체 데이터를 처리",
+        "on": [
+          3
+        ],
+        "note": "작업이 끝나면 리소스를 모두 종료합니다"
+      }
+    ]
+  },
+  "w9d5-axes-mla-c01": {
+    "boxes": [
+      {
+        "name": "권한",
+        "sub": "사용자 정책 · 실행 역할 · PassRole"
+      },
+      {
+        "name": "네트워크",
+        "sub": "VPC 모드 · 엔드포인트 · 격리"
+      },
+      {
+        "name": "암호화",
+        "sub": "KMS · Secrets"
+      },
+      {
+        "name": "비용",
+        "sub": "Spot · MME · 서버리스 · 자동 종료"
+      }
+    ],
+    "options": [
+      {
+        "label": "사용자 정책이냐 실행 역할이냐",
+        "on": [
+          0
+        ],
+        "note": "두 경로를 분리해서 진단합니다"
+      },
+      {
+        "label": "인터넷 없이 학습, S3 접근 필요",
+        "on": [
+          1
+        ],
+        "note": "게이트웨이 엔드포인트를 둡니다"
+      },
+      {
+        "label": "kms:Decrypt인데도 거부",
+        "on": [
+          2
+        ],
+        "note": "IAM 정책과 키 정책 양쪽을 확인합니다"
+      },
+      {
+        "label": "안 끈 리소스가 비용을 먹는다",
+        "on": [
+          3
+        ],
+        "note": "자동 종료와 비용 모니터링을 갖춥니다"
       }
     ]
   },
