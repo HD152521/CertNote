@@ -693,6 +693,99 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w4d4-transfer-mla-c01": {
+    "nodes": [
+      {
+        "name": "JumpStart",
+        "sub": "사전학습 모델 허브"
+      },
+      {
+        "name": "앞부분",
+        "sub": "일반 특징 추출기"
+      },
+      {
+        "name": "뒷부분",
+        "sub": "작업별 분류 계층"
+      },
+      {
+        "name": "내 데이터",
+        "sub": "라벨이 적음"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "JumpStart 허브에서 사전학습 모델을 고릅니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "앞부분(일반 특징 추출기)은 그대로 둡니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "뒷부분(작업별 분류 계층)을 내 데이터로 미세조정합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "라벨이 적어도 처음부터 학습하는 것보다 정확하고 빠릅니다"
+      }
+    ]
+  },
+  "w4d5-week-mla-c01": {
+    "nodes": [
+      {
+        "name": "Training Job",
+        "sub": "Estimator·입력 채널"
+      },
+      {
+        "name": "알고리즘",
+        "sub": "빌트인·프레임워크·JumpStart"
+      },
+      {
+        "name": "튜닝(AMT)",
+        "sub": "Bayesian·조기 종료·워밍 스타트"
+      },
+      {
+        "name": "비용",
+        "sub": "Spot·전이학습"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "Estimator로 \"무엇을, 어디서, 어떻게\" 학습할지 작업을 던집니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "문제 유형에 맞는 빌트인 알고리즘이나 사전학습 모델을 고릅니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "Automatic Model Tuning으로 하이퍼파라미터를 탐색합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "Spot 체크포인트, 조기 종료, 전이학습으로 비용을 줄입니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -1296,6 +1389,334 @@ export const PICKS: Record<string, PickData> = {
           1
         ],
         "note": "둘 다 활성화해 학습은 오프라인, 추론은 온라인에서 읽습니다"
+      }
+    ]
+  },
+  "w4d1-storage-mla-c01": {
+    "boxes": [
+      {
+        "name": "S3",
+        "sub": "기본값"
+      },
+      {
+        "name": "FSx for Lustre",
+        "sub": "반복 읽기에 강함"
+      },
+      {
+        "name": "EFS",
+        "sub": "공유 파일시스템"
+      },
+      {
+        "name": "Pipe 모드",
+        "sub": "스트리밍 입력"
+      }
+    ],
+    "options": [
+      {
+        "label": "데이터 규모가 보통이고 반복 읽기가 적다",
+        "on": [
+          0
+        ],
+        "note": "S3가 기본값입니다. 작으면 File 모드로 충분합니다"
+      },
+      {
+        "label": "수 TB를 여러 epoch 반복해 읽어 I/O가 병목",
+        "on": [
+          1
+        ],
+        "note": "한 번 올려두면 저지연 병렬 접근이 됩니다"
+      },
+      {
+        "label": "데이터가 이미 EFS에 올라가 있다",
+        "on": [
+          2
+        ],
+        "note": "공유 파일시스템을 마운트해 씁니다"
+      },
+      {
+        "label": "대용량이라 시작 지연과 디스크를 줄이고 싶다",
+        "on": [
+          3
+        ],
+        "note": "다운로드 대기 없이 S3에서 스트리밍으로 흘립니다"
+      }
+    ]
+  },
+  "w4d1-dist-mla-c01": {
+    "boxes": [
+      {
+        "name": "ml.m5 범용 CPU",
+        "sub": "XGBoost·Linear Learner"
+      },
+      {
+        "name": "데이터 병렬",
+        "sub": "데이터를 나눔"
+      },
+      {
+        "name": "모델 병렬",
+        "sub": "모델을 나눔"
+      }
+    ],
+    "options": [
+      {
+        "label": "XGBoost, Linear Learner 같은 전통 ML",
+        "on": [
+          0
+        ],
+        "note": "범용 CPU 인스턴스가 기본값입니다"
+      },
+      {
+        "label": "모델은 GPU 한 대에 들어가는데 데이터가 많아 느림",
+        "on": [
+          1
+        ],
+        "note": "같은 모델을 인스턴스마다 두고 데이터를 나눠 학습합니다"
+      },
+      {
+        "label": "모델이 GPU 한 대의 메모리에 안 들어감",
+        "on": [
+          2
+        ],
+        "note": "모델 자체를 쪼개 여러 GPU에 배치합니다"
+      }
+    ]
+  },
+  "w4d2-algo-mla-c01": {
+    "boxes": [
+      {
+        "name": "XGBoost",
+        "sub": "테이블 분류·회귀"
+      },
+      {
+        "name": "Linear Learner",
+        "sub": "대규모 선형"
+      },
+      {
+        "name": "Random Cut Forest",
+        "sub": "이상 탐지"
+      },
+      {
+        "name": "DeepAR",
+        "sub": "시계열 예측"
+      },
+      {
+        "name": "Factorization Machines",
+        "sub": "희소 추천"
+      },
+      {
+        "name": "BlazingText",
+        "sub": "고속 텍스트"
+      }
+    ],
+    "options": [
+      {
+        "label": "밀집 특성, 비선형 관계의 테이블 분류·회귀",
+        "on": [
+          0
+        ],
+        "note": "가장 많이 쓰는 만능 트리 알고리즘입니다"
+      },
+      {
+        "label": "특성 수만 개·희소, 빠른 선형 모델",
+        "on": [
+          1
+        ],
+        "note": "로지스틱·선형 회귀로 대규모에 강합니다"
+      },
+      {
+        "label": "드문 이상치를 찾는다(비지도)",
+        "on": [
+          2
+        ],
+        "note": "이상 탐지는 Random Cut Forest입니다"
+      },
+      {
+        "label": "여러 시계열을 함께 예측",
+        "on": [
+          3
+        ],
+        "note": "다중 시계열 딥러닝 DeepAR입니다"
+      },
+      {
+        "label": "사용자×아이템처럼 매우 희소한 추천",
+        "on": [
+          4
+        ],
+        "note": "희소 데이터 추천은 Factorization Machines입니다"
+      },
+      {
+        "label": "단어 임베딩이나 대규모 텍스트 분류를 빠르게",
+        "on": [
+          5
+        ],
+        "note": "Word2Vec 기반의 BlazingText입니다"
+      }
+    ]
+  },
+  "w4d2-image-mla-c01": {
+    "boxes": [
+      {
+        "name": "Image Classification",
+        "sub": "이미지 1장 → 라벨 하나"
+      },
+      {
+        "name": "Object Detection",
+        "sub": "바운딩 박스 + 클래스"
+      },
+      {
+        "name": "Semantic Segmentation",
+        "sub": "픽셀별 클래스"
+      }
+    ],
+    "options": [
+      {
+        "label": "\"이 사진이 불량품인가\"",
+        "on": [
+          0
+        ],
+        "note": "이미지 한 장에 라벨 하나면 분류입니다"
+      },
+      {
+        "label": "\"사진 속 사람과 차량이 각각 어디 있나\"",
+        "on": [
+          1
+        ],
+        "note": "지문에 위치(where)가 나오면 분류는 탈락, 객체 탐지입니다"
+      },
+      {
+        "label": "\"도로와 하늘 영역을 픽셀 단위로 나눠라\"",
+        "on": [
+          2
+        ],
+        "note": "픽셀 단위·영역 경계는 Semantic Segmentation입니다"
+      }
+    ]
+  },
+  "w4d3-strategy-mla-c01": {
+    "boxes": [
+      {
+        "name": "Bayesian",
+        "sub": "이전 결과로 다음 선택"
+      },
+      {
+        "name": "Random",
+        "sub": "독립 시도 · 병렬 쉬움"
+      },
+      {
+        "name": "Grid",
+        "sub": "전수 조사"
+      },
+      {
+        "name": "Hyperband",
+        "sub": "나쁜 구성 조기 중단"
+      }
+    ],
+    "options": [
+      {
+        "label": "제한된 예산으로 효율적으로",
+        "on": [
+          0
+        ],
+        "note": "적은 횟수로 유망 영역을 좁히는 기본 답입니다"
+      },
+      {
+        "label": "시도 간 의존 없이 최대한 병렬로 많이",
+        "on": [
+          1
+        ],
+        "note": "각 시도가 독립이라 병렬 확장이 자유롭습니다"
+      },
+      {
+        "label": "값이 몇 개 안 되니 전부 확인",
+        "on": [
+          2
+        ],
+        "note": "전수 조사. SageMaker에서는 범주형 파라미터에만 씁니다"
+      },
+      {
+        "label": "학습 1회가 수 시간인 딥러닝",
+        "on": [
+          3
+        ],
+        "note": "나쁜 구성을 초반에 끊어 자원을 재분배합니다"
+      }
+    ]
+  },
+  "w4d3-warm-mla-c01": {
+    "boxes": [
+      {
+        "name": "IDENTICAL_DATA_AND_ALGORITHM",
+        "sub": "데이터·알고리즘 동일"
+      },
+      {
+        "name": "TRANSFER_LEARNING",
+        "sub": "조건이 달라도 무방"
+      }
+    ],
+    "options": [
+      {
+        "label": "하이퍼파라미터 범위만 조정해 이어서 탐색",
+        "on": [
+          0
+        ],
+        "note": "데이터와 알고리즘이 그대로일 때 씁니다"
+      },
+      {
+        "label": "새 데이터가 추가됐거나 알고리즘을 바꿨다",
+        "on": [
+          1
+        ],
+        "note": "이전 지식만 참고합니다"
+      }
+    ]
+  },
+  "w4d4-cost-mla-c01": {
+    "boxes": [
+      {
+        "name": "Managed Spot Training",
+        "sub": "최대 90% 절감"
+      },
+      {
+        "name": "조기 종료",
+        "sub": "가망 없는 시도 중단"
+      },
+      {
+        "name": "전이학습",
+        "sub": "적은 데이터·짧은 학습"
+      },
+      {
+        "name": "인스턴스 축소",
+        "sub": "단가만 낮춤"
+      }
+    ],
+    "options": [
+      {
+        "label": "중단을 감수하고 학습 비용을 최대한 줄이고 싶다",
+        "on": [
+          0
+        ],
+        "note": "체크포인트와 함께 쓰는 Spot이 가장 큰 절감입니다"
+      },
+      {
+        "label": "튜닝 중 성과가 없는 시도에 돈이 샌다",
+        "on": [
+          1
+        ],
+        "note": "목표 지표가 가망 없으면 중간에 끊습니다"
+      },
+      {
+        "label": "라벨이 적은데 정확한 모델이 필요하다",
+        "on": [
+          2
+        ],
+        "note": "사전학습 모델을 미세조정해 학습량 자체를 줄입니다"
+      },
+      {
+        "label": "더 작은 인스턴스로 바꿔 비용을 줄인다",
+        "on": [
+          3
+        ],
+        "note": "학습 시간이 늘면 총비용은 그대로거나 늘 수 있습니다"
       }
     ]
   },

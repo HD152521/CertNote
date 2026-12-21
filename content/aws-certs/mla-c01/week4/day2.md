@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - 빌트인 알고리즘: XGBoost, Linear Learner, 이미지·텍스트, 입력 포맷
+
+오늘은 SageMaker 빌트인 알고리즘을 본다. 문제 유형별 매핑, XGBoost와 Linear Learner, 이미지·텍스트, 입력 포맷이다.
 
 ## 📌 핵심 정리
 
@@ -25,6 +28,7 @@
 | **JumpStart 사전학습 모델** | 거의 없음(미세조정 데이터만) | 중간 | 검증된 모델을 적은 데이터로 특화할 때 |
 | **커스텀 컨테이너** | 코드 + Dockerfile | 높음 | 특수 라이브러리·사내 런타임이 필요할 때 |
 
+<!-- more -->
 ```python
 from sagemaker import image_uris
 
@@ -40,6 +44,7 @@ estimator = Estimator(
 ```
 
 빌트인 알고리즘은 "바퀴를 다시 발명하지 말라"는 원칙의 구현이다. XGBoost나 로지스틱 회귀는 이미 수십 년간 검증된 알고리즘이고, AWS가 분산·스트리밍·GPU까지 최적화해둔 컨테이너를 쓰면 직접 짤 때 생기는 버그와 비효율을 피한다. 진짜 새로운 아키텍처가 필요할 때만 커스텀 코드로 내려가는 게 합리적이다.
+<!-- /more -->
 
 ## 대표 알고리즘과 문제 유형 매핑
 
@@ -62,6 +67,11 @@ estimator = Estimator(
 
 전부 암기하기보다, **핵심 알고리즘**을 확실히 잡는다. 테이블 분류/회귀는 XGBoost, 대규모 선형은 Linear Learner, 이상 탐지는 RCF, 시계열은 DeepAR, 추천 희소데이터는 Factorization Machines, 고속 텍스트는 BlazingText. 이 여섯 개만 확실히 알아도 상당수 선택지가 정리된다.
 
+```demo
+w4d2-algo-mla-c01
+```
+
+<!-- more -->
 지문에 나오는 단서를 따라가면 대체로 한 갈래로 좁혀진다.
 
 ```text
@@ -84,8 +94,7 @@ estimator = Estimator(
     ├─ 객체 위치 + 클래스                → Object Detection
     └─ 픽셀마다 클래스                   → Semantic Segmentation
 ```
-
-![데이터 종류와 라벨 유무, 목적에 따라 XGBoost, Linear Learner, K-Means, DeepAR, BlazingText, Image Classification 같은 빌트인 알고리즘을 고르는 결정 트리다.](/diagrams/mla-c01-w4-algorithm-tree.svg)
+<!-- /more -->
 
 ## XGBoost와 Linear Learner
 
@@ -113,6 +122,14 @@ estimator.set_hyperparameters(
 
 > ⚠️ **함정**: "정형 테이블 데이터 분류"에서 무난한 답은 XGBoost다. 다만 "특성이 수만 개로 매우 많고 희소하며 빠른 선형 모델이 필요"하다면 Linear Learner가 더 맞는다. 또 "사용자-아이템처럼 매우 희소한 추천"이면 Factorization Machines다. 셋의 경계를 시나리오의 데이터 형태(밀집 테이블 vs 고차원 희소 vs 추천 희소)로 구분하는 게 요령이다.
 
+```check
+q: 특성이 수만 개로 매우 많고 희소하며 빠른 선형 모델이 필요하다. 알맞은 빌트인 알고리즘은?
+- XGBoost
++ Linear Learner
+- K-Means
+why: 정형 데이터의 무난한 답은 XGBoost지만, 희소하고 특성이 아주 많으면 Linear Learner가 더 맞습니다.
+```
+
 ## 이미지와 텍스트 알고리즘
 
 **이미지** 계열은 "출력의 세밀함"이 커지는 순서로 세 가지를 구분한다.
@@ -127,6 +144,11 @@ estimator.set_hyperparameters(
 
 **텍스트**는 **BlazingText**가 대표다. Word2Vec 임베딩 학습과 텍스트 분류를 매우 빠르게(고도 최적화된 구현) 처리한다. "단어 임베딩을 빠르게 학습"이나 "대규모 텍스트 분류"면 BlazingText를 떠올린다.
 
+```demo
+w4d2-image-mla-c01
+```
+
+<!-- more -->
 ```python
 # BlazingText: 텍스트 분류 모드
 estimator.set_hyperparameters(
@@ -137,6 +159,7 @@ estimator.set_hyperparameters(
 ```
 
 Word2Vec(BlazingText의 임베딩 모드)은 "함께 등장하는 단어는 의미가 비슷하다"는 분포 가설에 기반한다. 각 단어를 벡터로 학습해 "왕 - 남자 + 여자 ≈ 여왕" 같은 의미 연산이 가능해진다. 이 임베딩은 이후 분류·검색·추천의 입력 특성으로 재사용된다. 이미지의 CNN이 픽셀에서 시각 특징을 추출하듯, 임베딩은 단어에서 의미 특징을 추출하는 표현 학습이다.
+<!-- /more -->
 
 ## 입력 포맷: RecordIO-protobuf vs CSV
 
@@ -161,6 +184,7 @@ buf.seek(0)
 
 XGBoost는 예외적으로 CSV와 libsvm을 주로 쓴다(트리 알고리즘 특성). 또 CSV로 줄 때 **첫 열이 타깃(label)**이고 헤더가 없어야 한다는 규칙을 묻는다.
 
+<!-- more -->
 포맷과 입력 모드는 채널을 만들 때 함께 지정한다.
 
 ```python
@@ -195,8 +219,7 @@ estimator.fit({'train': csv_input})
 | **Image Classification** | RecordIO 또는 이미지 파일 + 목록 파일 |
 
 포맷 논쟁의 본질은 "파싱 비용"이다. CSV는 숫자를 사람이 읽는 문자열로 적어두므로, 학습 인스턴스가 매번 문자열을 숫자로 되돌리는 일을 반복한다. RecordIO-protobuf는 처음부터 기계가 읽는 이진 표현이라 이 변환이 없고 크기도 작다. 데이터가 작으면 이 차이가 안 보이지만, 수백 GB를 스트리밍하면 파싱이 GPU를 놀게 만드는 병목이 된다.
-
-![XGBoost는 CSV·libsvm, Linear Learner·K-Means·PCA·Factorization Machines는 RecordIO-protobuf, DeepAR는 JSON Lines, BlazingText는 텍스트, Image Classification은 RecordIO나 이미지 파일을 쓴다.](/diagrams/mla-c01-w4-input-format-matrix.svg)
+<!-- /more -->
 
 ## 알고리즘·포맷을 잘못 골랐을 때: 증상 → 원인 → 조치
 
@@ -213,10 +236,23 @@ estimator.fit({'train': csv_input})
 
 > ⚠️ **함정**: "대용량 데이터를 Pipe 모드로 스트리밍하며 효율적으로 학습"하려면 **RecordIO-protobuf** 포맷이다. CSV는 텍스트라 크고 파싱 비용이 있어 대용량 스트리밍에 비효율적이다. 한편 "XGBoost로 CSV 학습 시 라벨 위치"를 묻는다면 **첫 번째 열**이고 헤더가 없어야 한다. 포맷 효율(RecordIO)과 XGBoost의 CSV 라벨 규칙(첫 열, 헤더 없음)을 따로 구분해 둔다.
 
+```check
+q: 대용량 데이터를 Pipe 모드로 스트리밍하며 효율적으로 학습하려면 입력 포맷은?
+- CSV
++ RecordIO-protobuf
+- JSON
+why: CSV는 텍스트라 크고 파싱 비용이 있어 대용량 스트리밍에는 이진 직렬화 RecordIO-protobuf가 효율적입니다.
+```
+
+<!-- more -->
 다음 글에서는 이렇게 고른 알고리즘의 하이퍼파라미터를 자동으로 최적화하는 SageMaker AMT를 본다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **빌트인 알고리즘** : AWS가 미리 만들어 둔 학습 컨테이너. 코드를 짜지 않고 데이터와 하이퍼파라미터만 주면 학습된다.
 - **XGBoost** : 작은 결정 트리를 여러 개 이어 붙여 오차를 줄여 나가는 알고리즘. 표 형태 데이터의 사실상 기본 선택.
 - **그래디언트 부스팅** : 앞선 모델이 틀린 부분을 다음 모델이 집중해 바로잡는 방식으로 여러 모델을 쌓는 기법.
@@ -227,6 +263,7 @@ estimator.fit({'train': csv_input})
 - **BlazingText / 임베딩** : 임베딩은 단어나 항목을 숫자 벡터로 바꾼 것으로, 의미가 비슷하면 벡터도 가까워진다. BlazingText는 이 단어 임베딩(Word2Vec) 학습과 텍스트 분류를 매우 빠르게 처리하도록 최적화한 알고리즘이다.
 - **바운딩 박스** : 이미지 안에서 객체를 감싸는 사각 영역. 객체 탐지의 출력 형태다.
 - **RecordIO-protobuf / libsvm** : RecordIO-protobuf는 학습 데이터를 이진으로 빽빽이 저장하는 포맷으로 크기가 작고 파싱이 빨라 대용량 스트리밍에 유리하다. libsvm은 `라벨 인덱스:값` 형태로 0이 아닌 값만 적는 희소 데이터용 텍스트 포맷으로 XGBoost가 지원한다.
+<!-- /more -->
 
 ---
 
