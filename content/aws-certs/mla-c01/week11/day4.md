@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - MLA-C02 신규 범위 ④ FM·에이전트 배포: AgentCore, 프롬프트 관리, 배포 자동화
+
+오늘은 FM과 에이전트의 배포를 본다. 배포 방식 선택, Bedrock AgentCore, 프롬프트 관리, 배포 자동화다.
 
 > 도메인 3(24%)의 신규 항목 3.1.4·3.1.6·3.1.7, 3.2.9~3.2.11, 3.3.7~3.3.10을 다룹니다. AgentCore와 Prompt Management는 공식 개발자 가이드로 확인했습니다.
 
@@ -21,6 +24,18 @@
 - 선택 질문은 (1) 지연 요구, (2) 트래픽 패턴, (3) 모델을 직접 제어해야 하는가, (4) 운영 인력입니다. 서버 관리가 싫으면 Bedrock 계열, 직접 제어가 필요하면 SageMaker AI입니다.
 - **GPU 워크로드 스케일링(3.2.10)**: SageMaker 엔드포인트는 Application Auto Scaling의 **대상 추적 정책**(예: 인스턴스당 호출 수 지표)으로 인스턴스 수를 조정합니다. GPU 인스턴스는 비싸서 최소 인스턴스 수와 유휴 시간이 비용을 좌우합니다.
 
+```demo
+w11d4-deploy-mla-c01
+```
+
+```check
+q: 서버 관리가 싫고 모델 직접 제어도 필요 없다. 알맞은 계열은?
+- SageMaker AI에 직접 호스팅
++ Bedrock 계열
+- EC2에 직접 설치
+why: 서버 관리가 싫으면 Bedrock 계열, 직접 제어가 필요하면 SageMaker AI입니다.
+```
+
 ## 2. Amazon Bedrock AgentCore (3.1.6, 3.2.9, 3.2.11)
 
 AgentCore는 에이전트를 안전하게 만들고 대규모로 운영하게 하는 서비스 묶음입니다. 서비스는 **함께 또는 독립적으로** 쓸 수 있고, CrewAI·LangGraph·LlamaIndex·Strands Agents 같은 오픈소스 프레임워크와 어떤 파운데이션 모델과도 쓸 수 있습니다.
@@ -36,11 +51,11 @@ AgentCore는 에이전트를 안전하게 만들고 대규모로 운영하게 �
 | Evaluations | 에이전트 세션·트레이스를 자동·일관되게 평가 |
 | Policy | Gateway에서 **도구 호출을 실행 전에 가로채** 허용 범위를 결정론적으로 통제(Cedar 호환 정책 언어) |
 
+<!-- more -->
 - **통신 프로토콜**: **MCP**(Model Context Protocol)는 에이전트가 도구·데이터에 접근하는 표준, **A2A**(Agent to Agent)는 에이전트끼리 통신하는 표준입니다.
 - 에이전트 기반 인프라를 배포(3.2.11)한다는 것은 Runtime에 에이전트를 올리고, Gateway로 도구를 노출하고, Identity·Memory·Observability를 붙이는 일입니다.
 - 참고: **Bedrock Agents(클래식)** 는 AWS 서비스 가용성 공지(2026-06)에서 2026-07-30부터 신규 고객이 접근할 수 없는 유지보수 상태로 분류됐습니다. 기존 고객은 계속 쓸 수 있습니다. 시험 가이드의 서비스 목록에는 Bedrock AgentCore가 올라 있습니다.
-
-![AgentCore 구성: Runtime이 중심에서 에이전트를 호스팅하고 Memory, Gateway, Identity, Observability가 각자 기억, 도구 연결, 인증, 추적을 맡는다.](/diagrams/mla-c01-w11-agentcore-parts.svg)
+<!-- /more -->
 
 ## 3. 프롬프트 관리 (3.3.7)
 
@@ -62,10 +77,15 @@ Bedrock **Prompt Management**는 프롬프트를 저장·재사용하고 워크�
 5. **파인튜닝 모델 버전 관리(3.3.10)**: 학습 데이터 → 파인튜닝 → 평가 → **버전 기록**(SageMaker Model Registry 등) → 배포. 어떤 데이터·하이퍼파라미터로 만든 버전인지 추적되어야 합니다.
 6. **RAG 갱신 파이프라인(3.3.11)**: 문서 변경 이벤트 → 지식 기반 동기화 → 대표 질의로 회귀 평가.
 
+<!-- more -->
 내일은 가드레일·접근 방식·비용·모니터링 등 FM 운영 전반을 다룹니다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **AgentCore** : Bedrock의 에이전트 구축·운영용 모듈 서비스 모음.
 - **microVM** : 세션마다 CPU·메모리·파일시스템을 따로 갖는 경량 가상 머신. 세션 간 오염을 막습니다.
 - **MCP (Model Context Protocol)** : 에이전트가 도구·데이터에 접근하는 개방형 표준.
@@ -76,6 +96,7 @@ Bedrock **Prompt Management**는 프롬프트를 저장·재사용하고 워크�
 - **배치 추론 (batch inference)** : 많은 프롬프트를 S3로 올려 비동기로 처리하는 방식.
 - **대상 추적 정책** : 지표를 목표값에 맞추도록 인스턴스 수를 자동 조정하는 오토스케일링 정책.
 - **모델 레지스트리** : 모델 버전과 메타데이터를 기록·승인하는 저장소.
+<!-- /more -->
 
 ---
 

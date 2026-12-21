@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 쿼리·탐색: Athena, Redshift, EDA 기초
+
+오늘은 모은 데이터를 읽고 이해하는 단계를 본다. Athena와 Redshift, 그리고 EDA의 기초와 데이터 누수다.
 
 ## 📌 핵심 정리
 
@@ -28,6 +31,15 @@ ORDER BY avg_amount DESC
 LIMIT 100;
 ```
 
+```check
+q: Athena는 무엇에 비례해 과금되는가?
+- 쿼리를 실행한 시간
++ 스캔한 데이터량
+- 클러스터 노드 수
+why: 스캔량 과금이라 Parquet·파티셔닝·압축이 곧 비용 절감입니다.
+```
+
+<!-- more -->
 위 쿼리에서 `WHERE year='2026' AND month='06'`는 **파티션 프루닝**을 일으켜 해당 파티션의 Parquet만 스캔한다.
 
 **스캔량을 줄이는 3대 레버**
@@ -39,8 +51,6 @@ LIMIT 100;
 | 압축(Snappy/GZIP) | 물리 바이트 자체가 작아짐 | 2~10배 감소 |
 
 세 레버는 곱해진다. CSV 풀스캔 대비 잘 설계된 Parquet 쿼리가 수십 배 저렴해지는 이유다.
-
-![열 기반 포맷, 파티셔닝, 압축이 곱해져 스캔량이 줄고 Athena 는 스캔한 양만큼 과금한다](/diagrams/mla-c01-w2-athena-scan-levers.svg)
 
 Athena 비용이 "스캔한 데이터량"에 비례한다는 점은 ML 데이터 준비에 직접 영향을 준다. CSV로 풀스캔하면 비싸고 느리지만, 잘 파티셔닝된 Parquet은 같은 쿼리가 훨씬 낮은 비용으로 돈다. ML 피처를 뽑는 쿼리를 자주 돌린다면 이 차이가 누적된다.
 
@@ -55,6 +65,7 @@ SELECT customer_id, tenure, monthly_charges, churned
 FROM ml_datalake.transactions
 WHERE year = '2026';
 ```
+<!-- /more -->
 
 ## Amazon Redshift: 데이터웨어하우스
 
@@ -71,8 +82,7 @@ WHERE year = '2026';
 
 **Redshift Spectrum**은 둘의 다리다 — Redshift에서 **S3의 데이터를 외부 테이블로 직접 쿼리**할 수 있다. 자주 쓰는 데이터(핫)는 Redshift 내부에, 차가운 데이터는 S3에 두고 Spectrum으로 조인한다.
 
-![Redshift 내부 테이블과 S3 외부 테이블을 Spectrum 으로 조인하는 구조](/diagrams/redshift-spectrum.svg)
-
+<!-- more -->
 ML 통합 측면에서 **Redshift ML**도 있다. SQL `CREATE MODEL` 문으로 Redshift 안에서 SageMaker Autopilot을 호출해 모델을 학습·추론할 수 있다. 데이터를 옮기지 않고 SQL만으로 예측 컬럼을 만든다.
 
 ```sql
@@ -86,6 +96,7 @@ SETTINGS (S3_BUCKET 'ml-datalake-redshiftml');
 ```
 
 헷갈리기 쉬운 비교 — "임시 탐색/간헐적 쿼리 + 관리 부담 최소 + 데이터를 S3에 그대로"면 **Athena**. "반복적인 고성능 BI 쿼리 + 복잡한 조인 + 지속적 워크로드"면 **Redshift**. "Redshift에서 S3 차가운 데이터를 조인"이면 **Redshift Spectrum**. "데이터 이동 없이 SQL로 ML"이면 **Redshift ML**.
+<!-- /more -->
 
 ## EDA(탐색적 데이터 분석) 기초
 
@@ -113,6 +124,21 @@ print(df["churned"].value_counts(normalize=True))  # 클래스 불균형 확인
 print(df.corr(numeric_only=True))  # 피처 상관행렬
 ```
 
+> ⚠️ **함정**: EDA 단계에서 가장 위험한 실수는 **데이터 누수(data leakage)**다. 예를 들어 "결제 완료일"이라는 컬럼이 "구매 여부" 타깃을 사실상 미리 담고 있으면, 검증 정확도는 99%인데 실제 배포에선 무용지물이다. EDA에서 타깃과 비현실적으로 높은 상관(예: 0.99)을 가진 피처가 보이면 누수를 의심해야 한다.
+
+```demo
+w2d3-split-mla-c01
+```
+
+```check
+q: "결제 완료일" 컬럼이 "구매 여부" 타깃을 사실상 미리 담고 있다. 이 현상은?
+- 데이터 드리프트
++ 데이터 누수(data leakage)
+- 과소적합
+why: 타깃 정보가 입력에 새어 들어가면 검증 성능이 부풀려집니다.
+```
+
+<!-- more -->
 **상관계수를 어떻게 읽는가** — EDA에서 바로 판단으로 이어지는 표다.
 
 | 관측 | 무엇을 뜻하나 | 조치 |
@@ -125,8 +151,6 @@ print(df.corr(numeric_only=True))  # 피처 상관행렬
 
 EDA는 1977년 통계학자 **John Tukey**가 그의 저서 *Exploratory Data Analysis*에서 정립한 개념이다. 핵심 철학은 "가설을 세우고 검정하기 전에, 먼저 데이터가 스스로 말하게 하라"이다. 박스플롯·히스토그램·산점도 같은 시각화도 Tukey의 유산이다. ML에서 EDA를 건너뛰면 클래스 불균형이나 데이터 누수(data leakage)를 놓쳐 모델이 잘못된 패턴을 학습한다.
 
-> ⚠️ **함정**: EDA 단계에서 가장 위험한 실수는 **데이터 누수(data leakage)**다. 예를 들어 "결제 완료일"이라는 컬럼이 "구매 여부" 타깃을 사실상 미리 담고 있으면, 검증 정확도는 99%인데 실제 배포에선 무용지물이다. EDA에서 타깃과 비현실적으로 높은 상관(예: 0.99)을 가진 피처가 보이면 누수를 의심해야 한다.
-
 AWS에서 EDA를 수행하는 환경은 보통 **SageMaker Studio / 노트북**이다. 노트북에서 Athena로 SQL 쿼리하거나, S3의 Parquet을 pandas로 직접 읽어 분석한다. 대규모 데이터는 **SageMaker Data Wrangler**가 시각적 EDA와 변환을 묶어 제공한다(Week 3에서 깊게 다룸).
 
 ```
@@ -134,6 +158,7 @@ AWS에서 EDA를 수행하는 환경은 보통 **SageMaker Studio / 노트북**�
                ├──> pandas 노트북 (세밀한 분석·시각화)
                └──> Data Wrangler (시각적 EDA + 변환 + 품질 리포트)
 ```
+<!-- /more -->
 
 ## 도구 선택 요약
 
@@ -145,6 +170,10 @@ AWS에서 EDA를 수행하는 환경은 보통 **SageMaker Studio / 노트북**�
 | 핫은 클러스터, 콜드는 S3에 두고 조인 | Redshift Spectrum |
 | 데이터 이동 없이 SQL만으로 ML | Redshift ML |
 | 쿼리 결과를 학습 데이터셋(Parquet)으로 저장 | Athena CTAS |
+
+```demo
+w2d3-tool-mla-c01
+```
 
 ## Athena 쿼리를 빠르고 싸게 만드는 습관
 
@@ -203,6 +232,9 @@ Athena와 달리 Redshift는 "적재형"이라 데이터 배치 설계가 성능
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Athena** : S3의 파일을 옮기지 않고 SQL로 바로 조회하는 서버리스 쿼리 서비스. 스캔한 양만큼 돈을 낸다.
 - **스캔량 과금** : 쿼리가 실제로 읽은 바이트 수에 비례해 요금이 매겨지는 방식. Athena 비용 설계의 전부.
 - **파티션 프루닝** : `WHERE` 조건에 맞는 폴더만 읽고 나머지는 아예 건드리지 않는 최적화.
@@ -213,6 +245,7 @@ Athena와 달리 Redshift는 "적재형"이라 데이터 배치 설계가 성능
 - **EDA(탐색적 데이터 분석)** : 모델을 만들기 전 데이터의 분포·결측·이상치·관계를 눈으로 확인하는 단계.
 - **왜도(skew)** : 분포가 한쪽으로 길게 치우친 정도. 심하면 로그 변환 등으로 펴준다.
 - **다중공선성** : 서로 거의 같은 정보를 담은 피처들이 함께 들어가 모델 해석과 안정성을 해치는 현상.
+<!-- /more -->
 
 ## 📝 연습 문제
 

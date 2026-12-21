@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 5 - Week 9 종합: 보안·거버넌스·비용 복습
+
+오늘은 9주차 보안·거버넌스·비용을 묶어 복습한다. 권한, 네트워크, 암호화, 비용을 하나의 운영 정책으로 잇는다.
 
 ## 📌 핵심 정리
 
@@ -21,6 +24,10 @@
 
 이 네 축은 AWS Well-Architected의 보안·비용 최적화 기둥을 ML에 적용한 것이다. 공통 사상은 "기본값을 신뢰하지 말고 명시적으로 좁혀라". 시험은 "가장 안전한"·"가장 비용 효율적인" 보기를 고르라고 하며, 거의 항상 가장 좁고 명시적인 보기가 정답이다. 네 축은 독립이 아니라 서로 물린다 — 실행 역할은 KMS 키 정책과 STS 엔드포인트에서, 네트워크는 인터페이스 엔드포인트 과금에서 비용과 만난다.
 
+```demo
+w9d5-axes-mla-c01
+```
+
 ## 권한 복습 — 사용자 정책 vs 실행 역할
 
 핵심은 두 경로 분리다. **사용자 정책** 은 API 호출 권한(`sagemaker:CreateTrainingJob`)과 `iam:PassRole`을 결정하고, **실행 역할** 은 SageMaker가 작업 중 건드리는 S3·ECR·CloudWatch·KMS를 결정한다.
@@ -41,7 +48,9 @@
 
 ①·②가 막히면 **작업이 생성조차 안 되고**(`is not authorized to perform: iam:PassRole`), ③·④가 막히면 **작업은 시작됐다가 실행 중에 실패**한다(S3/KMS `Access Denied`). 오류가 나온 시점이 곧 진단의 첫 갈림길이다.
 
+<!-- more -->
 최소 권한은 **액션·리소스·조건** 세 축으로 좁힌다. 관리형 `AmazonSageMakerFullAccess`는 학습용으로는 편하지만 프로덕션에는 과도하고, 가드레일은 명시적 `Deny`로 강제한다(명시적 거부가 어떤 허용보다 우선). PassRole은 리소스를 `*`로 열면 권한 상승 경로가 되므로, 넘길 역할 ARN을 특정하고 `iam:PassedToService`로 넘길 서비스까지 못박는다.
+<!-- /more -->
 
 ## 네트워크 복습 — 격리 3단계
 
@@ -70,9 +79,19 @@ com.amazonaws.<region>.logs                (인터페이스) → CloudWatch Logs
 com.amazonaws.<region>.sts                 (인터페이스) → 역할 assume
 ```
 
-보안 그룹은 ENI 레벨 방화벽이다. 컨테이너 SG는 **자기 참조 인바운드**(노드 간 통신)와 443 아웃바운드(엔드포인트 SG 대상)를, 엔드포인트 SG는 443 인바운드를 갖는다. 자기 참조 규칙이 없으면 멀티 노드 학습이 시작되지 않는다.
-
 > ⚠️ **함정**: "VPC 모드로 바꿨더니 작업이 시작은 되는데 진행이 안 되고 타임아웃"은 하이퍼파라미터 문제가 아니라 거의 항상 **S3/ECR 엔드포인트 누락**이다. 반대로 작업이 아예 생성되지 않으면 네트워크가 아니라 권한(PassRole) 쪽을 본다.
+
+```check
+q: VPC 모드로 바꿨더니 작업이 시작은 되는데 진행이 안 되고 타임아웃이 난다. 거의 항상 원인은?
+- 하이퍼파라미터 설정
++ S3/ECR 엔드포인트 누락
+- 학습률이 너무 높음
+why: 인터넷 경로를 없앴으니 VPC 엔드포인트가 있어야 S3·ECR에 닿습니다.
+```
+
+<!-- more -->
+보안 그룹은 ENI 레벨 방화벽이다. 컨테이너 SG는 **자기 참조 인바운드**(노드 간 통신)와 443 아웃바운드(엔드포인트 SG 대상)를, 엔드포인트 SG는 443 인바운드를 갖는다. 자기 참조 규칙이 없으면 멀티 노드 학습이 시작되지 않는다.
+<!-- /more -->
 
 ## 암호화 복습 — at-rest·in-transit·Secrets
 
@@ -168,8 +187,6 @@ Week 9의 디버깅은 네 갈래로 환원된다 — "사용자냐 실행 역�
 비용     Spot+체크포인트 / 추론은 트래픽 패턴대로 / 태그·유휴 자동 종료
 ```
 
-![하나의 학습 요청에 권한, 네트워크, 암호화, 비용 네 축이 RoleArn, VpcConfig, KmsKeyId, EnableManagedSpotTraining 같은 파라미터로 나타난다.](/diagrams/mla-c01-w9-axes-to-parameters.svg)
-
 이걸 하나의 학습 작업 요청으로 옮기면 네 축이 전부 파라미터로 나타난다.
 
 ```python
@@ -196,14 +213,19 @@ sm.create_training_job(
 )
 ```
 
+<!-- more -->
 절감분은 `describe_training_job` 응답의 `TrainingTimeInSeconds`(실제 학습 시간)와 `BillableTimeInSeconds`(과금 시간) 차이로 확인한다.
 
 이 스니펫이 Week 9의 압축판이다 — `RoleArn`(권한) → `VpcConfig`·`EnableNetworkIsolation`(네트워크) → `KmsKeyId`·`VolumeKmsKeyId`(암호화) → `EnableManagedSpotTraining`·`Tags`(비용·거버넌스). 지문을 읽을 때 "이 요구가 어느 파라미터로 떨어지는가"를 떠올리면 보기 판별이 즉시 끝난다.
 
 이로써 ML 솔루션의 운영 영역까지 한 바퀴를 돌았다. 다음은 그동안 쌓은 지식을 실전 모의고사로 다지는 단계다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **실행 역할(execution role)** : SageMaker가 사용자를 대신해 떠맡는 IAM 역할. 작업 중 S3·ECR·KMS 접근은 전부 이 역할 권한으로 이뤄진다.
 - **iam:PassRole** : 사용자가 역할을 서비스에 "넘겨주는" 행위에 대한 권한. 역할 자체의 권한이 아니라 넘기는 권한이라는 점이 핵심이다.
 - **신뢰 정책(trust policy)** : "누가 이 역할을 맡을 수 있는가"를 정의하는 정책. SageMaker 실행 역할이면 `sagemaker.amazonaws.com`이 들어가야 한다.
@@ -214,6 +236,7 @@ sm.create_training_job(
 - **crypto-shredding** : 데이터를 지우지 않고 키 접근만 끊어 사실상 못 읽게 만드는 방식. CMK를 쓰는 이유 중 하나다.
 - **Managed Spot Training** : 남는 용량을 싸게 빌려 학습하는 방식(최대 90% 절감). 회수될 수 있으므로 체크포인트가 짝이다.
 - **비용 할당 태그** : 리소스에 붙이는 `Team`·`Project` 같은 태그. 이게 있어야 Cost Explorer에서 팀·프로젝트별 비용을 쪼개 볼 수 있다.
+<!-- /more -->
 
 ---
 

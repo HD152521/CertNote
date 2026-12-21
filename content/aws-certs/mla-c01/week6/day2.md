@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - 실시간 엔드포인트: 구성, 오토스케일링, 인스턴스 선택
+
+오늘은 실시간 엔드포인트를 깊이 본다. 3계층 구조, 무중단 배포, ProductionVariant, Auto Scaling, 인스턴스 선택이다.
 
 ## 📌 핵심 정리
 
@@ -26,8 +29,11 @@ S3 model.tar.gz ─┐
       EndpointConfig만 갈아 끼우면 호출자는 아무것도 바꾸지 않아도 된다.
 ```
 
-![S3 의 모델 아티팩트와 컨테이너 이미지가 Model 이 되고, EndpointConfig 를 거쳐 Endpoint 가 만들어지며 EndpointConfig 안에 ProductionVariant 가중치가 있다.](/diagrams/mla-c01-w6-model-config-endpoint.svg)
+```demo
+w6d2-three-mla-c01
+```
 
+<!-- more -->
 ```python
 import boto3
 sm = boto3.client("sagemaker")
@@ -53,12 +59,11 @@ sm.create_endpoint(EndpointName="churn-endpoint", EndpointConfigName="churn-conf
 ```
 
 이 3계층 분리의 진짜 가치는 **무중단 업데이트**에 있다. 새 모델을 배포할 때 새 EndpointConfig를 만들고 `update_endpoint`를 호출하면, SageMaker가 새 인스턴스를 먼저 띄워 헬스 체크를 통과시킨 뒤 트래픽을 옮기고 옛 인스턴스를 내린다(Blue/Green). 엔드포인트는 그대로 살아 있어 호출자는 다운타임을 겪지 않는다. ProductionVariant의 가중치를 조절하면 같은 엔드포인트에서 두 모델로 트래픽을 나누는 A/B 테스트나 카나리 배포도 가능하다.
+<!-- /more -->
 
 ## 무중단 배포 — Blue/Green 전환 흐름
 
 새 모델을 올릴 때 엔드포인트를 지웠다 다시 만들면 주소가 끊긴다. 올바른 절차는 **새 EndpointConfig 생성 → `update_endpoint`**다.
-
-![update_endpoint 를 호출하면 green 플릿을 띄우고 트래픽을 옮기며 베이킹 구간에서 알람을 보다가 blue 플릿을 종료하고, 알람이 울리면 blue 로 자동 롤백한다](/diagrams/mla-c01-w6-blue-green-update.svg)
 
 ```text
 [업데이트 전]  Endpoint(churn-endpoint) ──▶ Config v1 ──▶ 인스턴스 2대 (구모델)
@@ -85,6 +90,21 @@ sm.update_endpoint(
 status = sm.describe_endpoint(EndpointName="churn-endpoint")["EndpointStatus"]
 ```
 
+> ⚠️ **함정**: "다운타임 없이 새 모델 배포"의 정답은 항상 **새 EndpointConfig + `update_endpoint`**다. ① 엔드포인트 삭제 후 재생성은 주소가 끊겨 다운타임이 생기고, ② Model 리소스만 새로 만들어도 기존 엔드포인트에 자동 반영되지 않으며, ③ 관리형 인스턴스에 직접 접속해 파일을 바꾸는 것은 애초에 불가능한 안티패턴이다. 이 세 개가 오답 보기로 반복 출제된다.
+
+```demo
+w6d2-bluegreen-mla-c01
+```
+
+```check
+q: 다운타임 없이 새 모델을 배포하는 올바른 절차는?
+- 엔드포인트를 삭제하고 다시 만든다
++ 새 EndpointConfig를 만들고 update_endpoint를 호출한다
+- 기존 EndpointConfig를 직접 수정한다
+why: 삭제 후 재생성은 주소가 끊겨 다운타임이 생깁니다.
+```
+
+<!-- more -->
 트래픽 전환 방식(deployment guardrails)은 성격이 다르다. **Blue/Green 배포 안의 트래픽 전환 모드는 공식적으로 All-at-once·Canary·Linear 세 가지뿐**이고, Rolling은 Blue/Green이 아니라 **별도의 배포 방식(Rolling deployment)**이다 — 새 전체 용량(Green)을 먼저 띄우지 않고, 기존 용량을 지정한 배치 크기만큼씩만 순서대로 교체한다.
 
 | 방식 | 동작 | 언제 쓰나 |
@@ -93,8 +113,7 @@ status = sm.describe_endpoint(EndpointName="churn-endpoint")["EndpointStatus"]
 | Canary (Blue/Green) | 소량(예: 5%)만 먼저 보내고 관찰 후 나머지 | 신모델 위험이 클 때, 영향 범위를 최소화 |
 | Linear (Blue/Green) | 정해진 비율씩 단계적으로 이동 | 점진적으로 부하와 오류율을 지켜보고 싶을 때 |
 | Rolling(별도 배포 방식) | 신·구 용량을 동시에 두 배로 띄우지 않고, 기존 용량을 배치 크기만큼씩 교체 | 전체 용량을 두 배로 띄울 여력이 없을 때 |
-
-> ⚠️ **함정**: "다운타임 없이 새 모델 배포"의 정답은 항상 **새 EndpointConfig + `update_endpoint`**다. ① 엔드포인트 삭제 후 재생성은 주소가 끊겨 다운타임이 생기고, ② Model 리소스만 새로 만들어도 기존 엔드포인트에 자동 반영되지 않으며, ③ 관리형 인스턴스에 직접 접속해 파일을 바꾸는 것은 애초에 불가능한 안티패턴이다. 이 세 개가 오답 보기로 반복 출제된다.
+<!-- /more -->
 
 ## ProductionVariant와 A/B 테스트
 
@@ -125,6 +144,7 @@ A/B 테스트와 shadow testing은 **사용자가 신모델 응답을 받느냐*
                   └(사본)──▶ ModelB ─▶ 응답 폐기, 지표만 기록     ← 사용자 영향 0
 ```
 
+<!-- more -->
 | 구분 | A/B(가중치 분배) | Shadow testing |
 |------|-----------------|----------------|
 | 트래픽 | 실제 요청을 나눠 보냄 | 실제 요청의 **사본**을 보냄 |
@@ -133,6 +153,7 @@ A/B 테스트와 shadow testing은 **사용자가 신모델 응답을 받느냐*
 | 목적 | 비즈니스 지표 비교 | 무위험 성능·안정성 검증 |
 
 SageMaker는 `InvokeEndpoint` 호출 시 `TargetVariant` 파라미터로 특정 variant를 강제 지정할 수도 있다. 이는 가중치와 무관하게 특정 모델만 테스트하고 싶을 때 쓴다. 또 **Shadow testing(섀도 변형)** 기능을 쓰면 프로덕션 트래픽 사본을 신모델에 보내되 응답은 버려서, 실사용자에게 영향 없이 신모델 성능을 검증할 수 있다. A/B(가중치 분배)와 shadow(응답 폐기)의 차이로 구분한다.
+<!-- /more -->
 
 ## Auto Scaling — 트래픽에 맞춰 인스턴스 수 조절
 
@@ -165,6 +186,17 @@ aas.put_scaling_policy(
 )
 ```
 
+> ⚠️ **함정**: Auto Scaling은 만능이 아니다. 새 인스턴스를 띄우고 모델을 로드해 헬스 체크를 통과하기까지 몇 분이 걸리므로, **갑작스러운 트래픽 스파이크**에는 즉각 대응하지 못한다. 블랙프라이데이처럼 예측 가능한 급증에는 **예약 스케일링(scheduled scaling)**으로 미리 용량을 늘려두거나 충분한 `MinCapacity`를 확보해야 한다. "Auto Scaling을 켰는데도 스파이크 때 지연이 튀었다"는 시나리오의 답은 보통 예약 스케일링 또는 더 높은 최소 용량이다.
+
+```check
+q: Auto Scaling이 갑작스러운 트래픽 스파이크에 즉각 대응하지 못하는 이유는?
+- 인스턴스를 늘릴 수 없어서
++ 새 인스턴스가 모델을 로드하고 헬스 체크를 통과하기까지 몇 분 걸려서
+- 타깃 추적 정책이 스파이크를 무시해서
+why: 스파이크가 예측되면 미리 인스턴스를 확보하는 등 별도 대책이 필요합니다.
+```
+
+<!-- more -->
 - `MinCapacity`를 1 이상으로 둬야 하므로 실시간 엔드포인트는 **0으로 줄지 않는다**(0이 필요하면 서버리스/비동기).
 - **쿨다운(cooldown)**은 스케일 동작 후 다음 동작까지의 대기 시간이다.
   - `ScaleOutCooldown`은 짧게 → 부하 증가에 빠르게 반응
@@ -177,8 +209,7 @@ aas.put_scaling_policy(
 | 타깃 추적(Target tracking) | 지표를 목표값에 맞추도록 자동 증감 | 기본 선택. 부하 비례로 조절 |
 | 단계(Step) 스케일링 | 알람 임계 구간별로 정해진 만큼 증감 | 구간별로 다른 증감 폭이 필요할 때 |
 | 예약(Scheduled) 스케일링 | 정해진 시각에 용량을 미리 변경 | 세일·이벤트처럼 **예측 가능한** 급증 |
-
-> ⚠️ **함정**: Auto Scaling은 만능이 아니다. 새 인스턴스를 띄우고 모델을 로드해 헬스 체크를 통과하기까지 몇 분이 걸리므로, **갑작스러운 트래픽 스파이크**에는 즉각 대응하지 못한다. 블랙프라이데이처럼 예측 가능한 급증에는 **예약 스케일링(scheduled scaling)**으로 미리 용량을 늘려두거나 충분한 `MinCapacity`를 확보해야 한다. "Auto Scaling을 켰는데도 스파이크 때 지연이 튀었다"는 시나리오의 답은 보통 예약 스케일링 또는 더 높은 최소 용량이다.
+<!-- /more -->
 
 ## 엔드포인트 모니터링 지표
 
@@ -244,6 +275,9 @@ Inference Recommender는 두 모드가 있다. **Default(기본)** 잡은 여러
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **모델 아티팩트** : 학습이 끝난 모델의 가중치·구조를 담아 S3에 올려 둔 압축 파일(`model.tar.gz`).
 - **EndpointConfig** : 어떤 모델을 어떤 인스턴스로 몇 대 띄울지 적어 둔 설계도. 엔드포인트와 별개 리소스다.
 - **ProductionVariant** : 한 엔드포인트 안에서 트래픽을 나눠 받는 모델 묶음 하나. 가중치를 줄 수 있다.
@@ -254,6 +288,7 @@ Inference Recommender는 두 모드가 있다. **Default(기본)** 잡은 여러
 - **쿨다운(Cooldown)** : 한 번 스케일한 뒤 다음 스케일까지 기다리는 시간. 너무 짧으면 증감이 요동친다.
 - **ModelLatency** : 모델 컨테이너가 요청을 처리해 응답하기까지 걸린 시간.
 - **Inference Recommender** : 여러 인스턴스 타입에 실제로 부하를 걸어 최적 구성을 데이터로 골라 주는 기능.
+<!-- /more -->
 
 ## 📝 연습 문제
 

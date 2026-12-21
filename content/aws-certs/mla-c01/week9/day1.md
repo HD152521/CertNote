@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - SageMaker IAM 보안: 실행 역할과 최소 권한
+
+오늘은 SageMaker의 권한을 본다. 사용자 정책과 실행 역할의 두 경로, 신뢰 정책, 최소 권한, Condition, PassRole이다.
 
 ## 📌 핵심 정리
 
@@ -32,8 +35,11 @@
         └──▶ KMS        : 암호화된 버킷·EBS 볼륨의 키 사용
 ```
 
-![호출자는 CreateTrainingJob과 PassRole 권한으로 요청하고 SageMaker가 신뢰 정책에 따라 실행 역할을 맡아 권한 정책으로 S3, ECR, CloudWatch, KMS에 접근한다.](/diagrams/mla-c01-w9-passrole-paths.svg)
+```demo
+w9d1-paths-mla-c01
+```
 
+<!-- more -->
 경로 ①②는 **요청을 받아줄지**를, 경로 ③④는 **작업이 실제로 돌아갈지**를 결정한다. 끊긴 지점이 어디냐에 따라 증상이 완전히 달라진다.
 
 | 구분 | 사용자(IAM principal) 권한 | 실행 역할(execution role) 권한 |
@@ -48,6 +54,7 @@
 핵심은 이것이다 — 학습 작업이 "S3 접근 거부"로 실패하면 그건 사용자 정책 문제가 아니라 **실행 역할**의 S3 권한 문제다. 시험은 이 구분을 반복해서 묻는다.
 
 > 💡 **관련 이론**: 이 구조는 IAM의 "신뢰 정책 + 권한 정책" 분리에서 나온다. 사용자는 자신의 권한으로 SageMaker에 **요청**을 넣을 뿐, 그 뒤에 벌어지는 데이터 접근은 서비스가 떠맡은 역할의 신분으로 일어난다. 사용자에게 S3 권한이 아무리 많아도 실행 역할에 없으면 학습은 실패하고, 반대로 실행 역할이 아무리 세도 사용자에게 `CreateTrainingJob`이 없으면 작업은 만들어지지도 않는다.
+<!-- /more -->
 
 ## 신뢰 정책 vs 권한 정책 — 역할의 두 얼굴
 
@@ -77,7 +84,9 @@
 }
 ```
 
+<!-- more -->
 `Principal`이 사람이 아니라 `Service`라는 점이 포인트다. 이 줄이 빠지면 SageMaker가 역할을 떠맡지 못해 작업이 시작조차 안 된다.
+<!-- /more -->
 
 ## 최소 권한 실행 역할 만들기
 
@@ -118,6 +127,17 @@ AWS가 제공하는 `AmazonSageMakerFullAccess`는 학습·실습용으로는 �
 }
 ```
 
+> ⚠️ **함정**: KMS는 **역할의 IAM 정책과 KMS 키 정책 양쪽**에서 허용돼야 한다. IAM 정책에만 `kms:Decrypt`를 넣고 키 정책을 손대지 않아 계속 거부되는 사례가 흔하다. "S3 목록은 되는데 객체 읽기만 실패한다"면 십중팔구 SSE-KMS 키 권한이다.
+
+```check
+q: IAM 정책에 kms:Decrypt를 넣었는데도 계속 거부된다. 놓친 곳은?
+- S3 버킷 이름
++ KMS 키 정책(키 쪽에서도 허용해야 함)
+- 학습 인스턴스 개수
+why: KMS는 역할의 IAM 정책과 KMS 키 정책 양쪽에서 허용돼야 합니다.
+```
+
+<!-- more -->
 의도적으로 좁힌 부분은 다음과 같다. S3는 **특정 버킷 ARN으로 제한**했고 읽기 버킷과 쓰기 버킷을 분리했다. 데이터 버킷에 `s3:DeleteObject`나 `s3:*`를 넣지 않는 것이 최소 권한의 핵심이다. 학습 작업이 실제로 필요로 하는 권한은 아래 다섯 갈래로 정리된다.
 
 | 리소스 | 필요한 이유 | 최소 액션 | 더 좁히는 방법 |
@@ -128,9 +148,8 @@ AWS가 제공하는 `AmazonSageMakerFullAccess`는 학습·실습용으로는 �
 | CloudWatch | 로그·학습 지표 방출 | `logs:CreateLogStream`, `logs:PutLogEvents`, `cloudwatch:PutMetricData` | 로그 그룹 ARN으로 제한 |
 | KMS | SSE-KMS 버킷·암호화 볼륨 사용 | `kms:Decrypt`, `kms:GenerateDataKey` | 키 ARN 지정. **KMS 키 정책에도** 역할을 넣어야 함 |
 
-> ⚠️ **함정**: KMS는 **역할의 IAM 정책과 KMS 키 정책 양쪽**에서 허용돼야 한다. IAM 정책에만 `kms:Decrypt`를 넣고 키 정책을 손대지 않아 계속 거부되는 사례가 흔하다. "S3 목록은 되는데 객체 읽기만 실패한다"면 십중팔구 SSE-KMS 키 권한이다.
-
 최소 권한(least privilege)은 "필요한 만큼만"이 전부가 아니다. 세 축으로 좁힌다 — ① **액션**(`s3:*` 대신 `GetObject`만), ② **리소스**(`*` 대신 특정 버킷 ARN), ③ **조건**(`Condition` 블록으로 특정 VPC·태그·암호화 강제). 시험에서 "가장 안전한 정책"을 고르라면 보통 액션과 리소스가 가장 좁은 보기가 정답이다.
+<!-- /more -->
 
 ## Condition으로 한 단계 더 좁히기
 
@@ -159,7 +178,9 @@ AWS가 제공하는 `AmazonSageMakerFullAccess`는 학습·실습용으로는 �
 | `sagemaker:VpcSubnets` · `sagemaker:VpcSecurityGroupIds` | VPC 설정이 없는 작업 생성 자체를 거부 | 사용자 정책 |
 | `sagemaker:NetworkIsolation` | 네트워크 격리를 끈 작업 생성을 거부 | 사용자 정책 |
 
+<!-- more -->
 마지막 세 줄이 중요한 이유는 **거버넌스를 사후 점검이 아니라 생성 시점에 막는 방식**이기 때문이다. "VPC 밖에서 학습을 돌리지 마세요"라고 문서로 공지하는 대신, VPC 설정 없는 `CreateTrainingJob` 요청 자체를 IAM에서 거부하면 규칙이 우회될 여지가 없다.
+<!-- /more -->
 
 ## 사용자 정책과 PassRole
 
@@ -180,7 +201,17 @@ AWS가 제공하는 `AmazonSageMakerFullAccess`는 학습·실습용으로는 �
 - `iam:PassedToService` 조건으로 "이 역할은 SageMaker에만 넘길 수 있다"고 한정한다.
 - 두 가지를 다 빼면 권한 상승(privilege escalation) 통로가 된다 — 권한이 약한 사용자가 강한 역할을 골라 서비스에 실어 보내고, 그 역할의 신분으로 코드를 실행할 수 있다.
 
+```check
+q: 학습 작업 생성 권한이 있는데 실행 역할을 붙이지 못해 실패한다. 빠진 권한은?
+- s3:GetObject
++ iam:PassRole
+- kms:Decrypt
+why: 사용자가 실행 역할을 SageMaker에 넘겨주려면 사용자 정책에 iam:PassRole이 필요합니다.
+```
+
+<!-- more -->
 `iam:PassRole`은 시험 범위에 든다. "사용자가 학습 작업을 만들 권한은 있는데 자꾸 실패한다"는 시나리오의 정답은 대개 PassRole 누락이다. PassRole은 **"역할을 떠넘기는 행위"에 대한 권한**이지 역할 자체의 권한이 아니다. 오류 메시지에 `iam:PassRole`이 그대로 찍히므로 식별도 쉽다.
+<!-- /more -->
 
 ## Studio·노트북에서의 권한 분리
 
@@ -218,7 +249,9 @@ print(iam.list_role_policies(RoleName=role_name))           # 인라인 정책
 
 `FailureReason`에 찍힌 리소스 ARN이 정책의 `Resource`와 한 글자라도 다르면(버킷 이름 오타, prefix 누락) 그게 원인이다. 정책이 맞는데도 거부된다면 명시적 `Deny`를 의심한다.
 
+<!-- more -->
 IAM 평가 순서는 **명시적 Deny > 명시적 Allow > 암묵적 Deny**다. 역할 정책이 완벽해도 조직의 SCP, 역할에 걸린 권한 경계(permissions boundary), S3 버킷 정책 중 어느 하나가 `Deny`면 거부된다. "권한을 다 줬는데 왜 안 되지"의 답은 대개 이 세 곳 중 하나다.
+<!-- /more -->
 
 ## 권한이 막힐 때: 증상 → 원인 → 조치
 
@@ -234,10 +267,15 @@ IAM 평가 순서는 **명시적 Deny > 명시적 Allow > 암묵적 Deny**다. �
 | 정책을 다 줬는데도 계속 거부 | SCP·권한 경계·버킷 정책 어딘가의 명시적 `Deny` | 명시적 Deny 우선 규칙. 세 곳을 순서대로 점검 |
 | 사용자가 남의 프로젝트 작업까지 조회·중단 가능 | 사용자 정책이 리소스 `*`로 열려 있음 | `aws:ResourceTag` 조건으로 프로젝트 태그 경계 설정 |
 
+<!-- more -->
 내일은 네트워크 격리 — VPC 모드로 SageMaker를 인터넷에서 떼어내는 방법을 다룬다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **실행 역할 (execution role)** : SageMaker가 사용자를 대신해 떠맡는 IAM 역할. 학습 중의 S3·ECR·CloudWatch 접근은 전부 이 역할의 신분으로 일어난다.
 - **신뢰 정책 (trust policy)** : "누가 이 역할을 맡을 수 있는가"를 정의하는 정책. SageMaker 역할이면 `sagemaker.amazonaws.com`이 들어간다.
 - **권한 정책 (permission policy)** : "이 역할이 무엇을 할 수 있는가"를 정의하는 정책. 액션·리소스·조건으로 구성된다.
@@ -248,6 +286,7 @@ IAM 평가 순서는 **명시적 Deny > 명시적 Allow > 암묵적 Deny**다. �
 - **명시적 Deny** : `Effect: Deny`로 직접 적은 거부. 어떤 `Allow`보다 우선하므로 가드레일 용도로 쓴다.
 - **권한 경계 (permissions boundary)** : 역할이 가질 수 있는 권한의 상한선. 정책이 허용해도 경계 밖이면 거부된다.
 - **권한 상승 (privilege escalation)** : 약한 권한의 사용자가 강한 역할을 손에 넣는 것. 무제한 PassRole이 대표적 통로다.
+<!-- /more -->
 
 ---
 

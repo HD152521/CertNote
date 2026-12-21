@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - IaC & 워크플로 오케스트레이션: CloudFormation/CDK, Step Functions, EventBridge, Airflow(MWAA)
+
+오늘은 인프라와 워크플로의 층을 본다. CloudFormation·CDK, Step Functions, EventBridge, MWAA다.
 
 ## 📌 핵심 정리
 
@@ -24,6 +27,7 @@
 | 학습 곡선 | 문법은 단순, 규모가 커지면 장황 | 언어를 알면 빠르나 추상화 이해 필요 |
 | 고르는 순간 | 단순·정적 인프라, 팀이 YAML에 익숙 | 반복 많은 다환경 구성, 개발자 중심 팀 |
 
+<!-- more -->
 CloudFormation은 템플릿에 "원하는 상태"를 적으면 스택으로 만들어준다. SageMaker 엔드포인트를 IaC로 정의한 예:
 
 ```yaml
@@ -68,6 +72,7 @@ model = sagemaker.CfnModel(self, "MyModel",
 - 인프라를 IaC로 관리하기 시작했다면 **콘솔에서 손대지 않는 것**이 규칙이다. 손댄 변경은 다음 스택 배포에서 조용히 덮어써진다.
 
 > 💡 **관련 이론**: IaC의 핵심 가치는 멱등성(idempotency)과 재현성이다. 같은 템플릿을 몇 번 적용해도 동일한 결과 상태가 되며, 환경 간 드리프트를 없앤다. SageMaker Projects가 내부적으로 CloudFormation을 쓰는 이유도 이것이다. 시험에서 "인프라를 재현 가능하게 코드로 관리"면 CloudFormation/CDK다.
+<!-- /more -->
 
 ## Step Functions — AWS 서비스 전반의 오케스트레이션
 
@@ -85,6 +90,7 @@ SageMaker Pipelines는 SageMaker 작업 중심이다. 반면 **AWS Step Function
 }
 ```
 
+<!-- more -->
 | 상태 타입 | 하는 일 |
 |-----------|---------|
 | `Task` | 실제 작업 호출(Lambda·Glue·SageMaker 등) |
@@ -97,6 +103,7 @@ SageMaker Pipelines는 SageMaker 작업 중심이다. 반면 **AWS Step Function
 - SageMaker용으로는 `.sync` 통합으로 **작업 완료까지 기다릴 수 있다**. 이게 없으면 학습 작업을 시작만 하고 바로 다음 상태로 넘어간다.
 - 워크플로 종류는 두 가지다. **Standard**는 오래 도는 워크플로에 맞고 실행 이력이 남아 감사·디버깅에 강하다. **Express**는 아주 짧고 대량으로 도는 이벤트 처리에 맞다. ML 학습 오케스트레이션은 시간이 길어 보통 Standard다.
 - **Pipelines vs Step Functions 구분**: SageMaker 작업만 묶고 계보·Registry 통합이 필요하면 **Pipelines**, 여러 서비스를 폭넓게 엮고 일반 워크플로 제어가 필요하면 **Step Functions**.
+<!-- /more -->
 
 ## EventBridge — 이벤트 기반 트리거
 
@@ -126,6 +133,7 @@ EventBridge는 "무언가 일어나면(또는 정해진 시각에) 워크플로�
 | 타깃(target) | 이벤트가 매칭되면 호출할 대상(Lambda, Step Functions, CodePipeline 등) |
 | 타깃 호출 역할 | EventBridge가 타깃을 부를 때 쓰는 IAM 역할. 없으면 조용히 실패한다 |
 
+<!-- more -->
 ```text
    [S3 새 데이터]   [모델 Approved]   [매일 02:00]
         │                │                │
@@ -139,6 +147,7 @@ EventBridge는 "무언가 일어나면(또는 정해진 시각에) 워크플로�
  SageMaker Pipeline  Step Functions   CodePipeline
    (실행 시작)          (상태 머신)      (배포 시작)
 ```
+<!-- /more -->
 
 ## Amazon MWAA — 관리형 Apache Airflow
 
@@ -162,14 +171,14 @@ with DAG("ml_retrain", schedule_interval="@daily") as dag:
     )
 ```
 
+<!-- more -->
 - 반대급부는 운영 부담이다. Airflow 환경(스케줄러·워커) 자체가 상시 떠 있어 서버리스인 Step Functions보다 유휴 비용과 관리 포인트가 많다.
 - "새로 시작하는 SageMaker 중심 프로젝트"에 MWAA를 고르는 선택지는 거의 오답이다.
 
 오케스트레이터 선택은 "어디까지 묶느냐 + 기존 자산이 무엇이냐"의 문제다. SageMaker 작업만 → Pipelines. 여러 AWS 서비스 서버리스 워크플로 → Step Functions. 이미 Airflow 자산/하이브리드 → MWAA. 단순 트리거/스케줄 → EventBridge. 인프라 정의 → CloudFormation/CDK. 시험은 이 다섯을 시나리오로 갈라 묻는다.
+<!-- /more -->
 
 ## 다섯 도구 한눈에 정리
-
-![EventBridge는 시작 시점만 정하고 Pipelines, Step Functions, MWAA가 실행 순서를 정하며 CloudFormation과 CDK는 인프라를 코드로 정의한다.](/diagrams/mla-c01-w7-orchestration-roles.svg)
 
 | 도구 | 성격 | 언제 쓰나 | 시험 키워드 |
 |------|------|----------|-------------|
@@ -180,6 +189,18 @@ with DAG("ml_retrain", schedule_interval="@daily") as dag:
 | **MWAA (Airflow)** | 관리형 워크플로 | 기존 Airflow 자산·하이브리드·복잡한 DAG | 이미 Airflow 사용 중, 온프레미스 포함 |
 
 > ⚠️ **함정**: EventBridge를 오케스트레이터로 제시하는 보기는 오답이다. EventBridge는 "언제 시작할지"만 정하고 "무엇을 어떤 순서로 할지"는 모른다. 분기·재시도·의존성이 요구에 들어 있으면 답은 Step Functions나 Pipelines이고, EventBridge는 그 앞에 붙는 방아쇠일 뿐이다.
+
+```demo
+w7d4-layer-mla-c01
+```
+
+```check
+q: 분기·재시도·의존성이 요구에 있는데 EventBridge를 오케스트레이터로 고른 보기는?
+- 정답이다
++ 오답이다. EventBridge는 언제 시작할지만 정하고 순서는 모른다
+- Step Functions와 같다
+why: 분기·재시도·의존성이 필요하면 Step Functions입니다.
+```
 
 ## 오케스트레이션이 꼬일 때: 증상 → 원인 → 조치
 
@@ -196,10 +217,15 @@ with DAG("ml_retrain", schedule_interval="@daily") as dag:
 
 다섯 도구는 경쟁 관계가 아니라 **층**이다. 아래에서부터 IaC(무엇이 존재하는가) → 워크플로(무엇을 어떤 순서로) → 트리거(언제 시작하는가)로 쌓인다. 시나리오를 읽을 때 "이건 어느 층 이야기인가"를 먼저 물으면 보기 일부가 자동으로 걸러진다.
 
+<!-- more -->
 내일은 이번 주에 나온 MLOps 조각들을 하나의 사슬로 묶어 복습한다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **IaC (Infrastructure as Code)** : 서버·역할·엔드포인트 같은 인프라를 클릭이 아니라 코드로 적어 두고 그대로 찍어내는 방식.
 - **CloudFormation** : "이런 상태였으면 좋겠다"를 YAML/JSON으로 적으면 그대로 만들어 주는 AWS 기본 IaC 서비스.
 - **AWS CDK** : 같은 인프라를 파이썬·타입스크립트 코드로 쓰게 해 주는 도구. 합성하면 CloudFormation 템플릿이 나온다.
@@ -210,6 +236,7 @@ with DAG("ml_retrain", schedule_interval="@daily") as dag:
 - **`.sync` 통합** : Step Functions가 호출한 작업이 끝날 때까지 기다렸다가 다음으로 넘어가게 하는 방식.
 - **EventBridge** : 이벤트를 받아 규칙에 맞으면 정해진 대상에게 넘겨 주는 라우터. 워크플로의 방아쇠 역할.
 - **MWAA** : AWS가 대신 운영해 주는 Apache Airflow. 이미 Airflow DAG 자산이 있을 때 이어가는 선택지.
+<!-- /more -->
 
 ---
 
