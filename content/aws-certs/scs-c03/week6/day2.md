@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - S3 데이터 보호: SSE-S3/SSE-KMS/DSSE, 버킷 키, 객체 잠금, 버전관리, 퍼블릭 액세스 차단
 
 S3는 사실상 무한히 확장되는 객체 저장소이자, AWS에서 가장 흔한 데이터 유출 사고의 현장이다. "공개로 잘못 설정된 S3 버킷"은 보안 사고의 대표적인 원인이다. 보안 시험 관점에서 S3 데이터 보호는 두 축으로 나뉜다 — **저장 데이터 암호화(encryption at rest)**와 **접근 통제·노출 방지**. 오늘은 암호화·무결성·노출 방지 메커니즘을, 내일(day3)은 접근 통제 정책의 심화를 다룬다.
@@ -25,9 +26,20 @@ aws s3api put-object \
   --ssekms-key-id arn:aws:kms:ap-northeast-2:111122223333:key/abcd-1234
 ```
 
-SSE-S3와 SSE-KMS의 결정적 차이는 *암호화 자체*가 아니라 *키에 대한 접근 통제 분리*에 있다. SSE-S3는 데이터를 암호화하지만 키를 보는 사람과 데이터를 보는 사람이 모두 "S3 접근 권한자"로 동일하다 — 키 접근의 독립적 통제가 없다. SSE-KMS는 데이터 접근(s3:GetObject)과 키 접근(kms:Decrypt)을 **두 개의 독립된 인가 게이트**로 분리한다. 즉 S3 권한이 있어도 KMS 키 정책이 막으면 복호화할 수 없다. 이 *권한 분리(separation of duties)*가 SSE-KMS를 규제 환경에서 선호하게 만든다.
+```demo
+w6d2-1-scs-c03
+```
 
-![SSE-S3는 인가 게이트가 하나지만 SSE-KMS는 s3:GetObject와 kms:Decrypt 두 개의 독립된 게이트를 모두 통과해야 한다](/diagrams/scs-c03-w6-sse-s3-vs-kms-gates.svg)
+```check
+q: 버킷 기본 암호화를 SSE-KMS로 바꾸면 기존 객체는?
+- 모두 소급해서 재암호화된다
++ 소급되지 않고 새 객체부터 적용된다
+- 삭제된다
+why: 기존 객체는 복사나 배치 작업으로 다시 써야 합니다.
+```
+
+<!-- more -->
+SSE-S3와 SSE-KMS의 결정적 차이는 *암호화 자체*가 아니라 *키에 대한 접근 통제 분리*에 있다. SSE-S3는 데이터를 암호화하지만 키를 보는 사람과 데이터를 보는 사람이 모두 "S3 접근 권한자"로 동일하다 — 키 접근의 독립적 통제가 없다. SSE-KMS는 데이터 접근(s3:GetObject)과 키 접근(kms:Decrypt)을 **두 개의 독립된 인가 게이트**로 분리한다. 즉 S3 권한이 있어도 KMS 키 정책이 막으면 복호화할 수 없다. 이 *권한 분리(separation of duties)*가 SSE-KMS를 규제 환경에서 선호하게 만든다.
 
 ### 봉투 암호화: 실제로 무슨 일이 일어나는가
 
@@ -95,6 +107,7 @@ SSE-C는 "AWS가 키를 갖지 않는다"는 요구를 만족시키지만, 그 �
 | "두 개의 독립된 암호화 계층" 규제 문구 | DSSE-KMS |
 | "AWS가 키를 보유해서는 안 됨" 명시 | SSE-C |
 | 업로드 전에 클라이언트에서 이미 암호화 | 클라이언트 측 암호화(S3 Encryption Client) |
+<!-- /more -->
 
 ## S3 버킷 키: KMS 비용·스로틀 완화
 
@@ -116,6 +129,7 @@ aws s3api put-bucket-encryption \
 
 > 🎯 **시나리오**: "SSE-KMS를 쓰는 고트래픽 버킷에서 KMS ThrottlingException과 비용 급증"이 나오면 정답은 **S3 Bucket Key 활성화**다. 키 정책이나 IAM을 바꾸는 게 아니라, KMS 호출 횟수 자체를 줄이는 것이 핵심. DSSE-KMS는 Bucket Key와 호환되지 않는다는 점도 기억할 것.
 
+<!-- more -->
 ```
 [ Bucket Key 없이 ]                      [ Bucket Key 활성화 ]
 
@@ -130,6 +144,7 @@ aws s3api put-bucket-encryption \
 ```
 
 Bucket Key에는 감사 측면의 대가가 따른다. KMS 호출이 줄어든다는 말은 CloudTrail에 남는 `Decrypt` 이벤트도 줄어든다는 뜻이고, 로그의 `resources` 필드가 개별 객체가 아니라 버킷을 가리키게 된다. 즉 "어떤 객체를 누가 복호화했는가"의 해상도가 낮아진다. 객체 단위의 키 사용 감사가 규제 요건이라면 Bucket Key를 켜기 전에 그 요건과 충돌하는지 확인해야 한다. 비용·성능과 감사 해상도의 교환이며, 시험이 "비용·스로틀"을 말하면 Bucket Key가 정답이지만 "객체별 키 사용 감사"를 말하면 그렇지 않다.
+<!-- /more -->
 
 ## 객체 잠금(Object Lock): WORM과 불변성
 
@@ -148,6 +163,19 @@ aws s3api put-object-retention \
   --retention '{"Mode":"COMPLIANCE","RetainUntilDate":"2033-01-01T00:00:00Z"}'
 ```
 
+```demo
+w6d2-3-scs-c03
+```
+
+```check
+q: 루트 계정도 보존 기간 중 삭제할 수 없게 하려면?
+- Governance 모드
++ Compliance 모드
+- MFA Delete
+why: Compliance 모드는 누구도 우회하거나 기간을 줄일 수 없습니다.
+```
+
+<!-- more -->
 Object Lock은 *불변 인프라(immutable infrastructure)*와 *append-only 감사 로그*의 저장소 구현이다. 랜섬웨어 공격자가 노리는 것은 "백업까지 암호화하거나 삭제해 복구를 막는" 것인데, Compliance 모드 Object Lock은 권한이 탈취되어도(루트조차) 보존 기간 내 데이터를 물리적으로 보호한다. 이것이 "권한 기반 통제(IAM)"를 넘어선 "데이터 자체의 불변성 보장"이며, 심층 방어(defense in depth)의 마지막 층이다.
 
 ### Governance vs Compliance vs Legal Hold
@@ -183,8 +211,6 @@ aws s3api put-object-legal-hold \
   --legal-hold Status=ON
 ```
 
-![Object Lock의 Governance, Compliance, Legal Hold 모드를 보존 기간·우회 가능 주체·되돌리기·용도로 비교](/diagrams/scs-c03-w6-object-lock-modes.svg)
-
 ### 랜섬웨어를 막는 실제 배치
 
 랜섬웨어 대응에서 Object Lock이 중요한 이유는, 공격자가 데이터를 암호화하는 것보다 **백업을 지우는 것**을 먼저 시도하기 때문이다. 백업이 살아 있으면 몸값을 낼 이유가 없다.
@@ -207,6 +233,7 @@ aws s3api put-object-legal-hold \
 핵심은 **자격증명 경계를 분리**하는 것이다. 백업이 같은 계정 안에 있으면 계정을 장악한 공격자가 결국 접근한다. 별도 계정 + Object Lock Compliance + 버전 관리의 조합이라야 "권한이 완전히 무너져도 데이터는 남는다"가 성립한다.
 
 랜섬웨어 사고 대응 보고에서 반복적으로 지적되는 실패 패턴은 "백업은 있었는데 백업도 같이 암호화·삭제되었다"는 것이다. 클라우드에서 이 실패는 대개 백업 버킷이 운영과 같은 계정에 있고, 관리자 역할 하나가 양쪽 모두에 삭제 권한을 가진 구조에서 발생한다. AWS가 Object Lock을 버킷 *생성 시점*에만 켜도록 설계한 것도 같은 맥락이다 — 나중에 켤 수 있다면 공격자가 끄고 나서 지울 수 있기 때문이다. 통제의 강도는 "언제 끌 수 있는가"로 결정된다.
+<!-- /more -->
 
 ## 버전 관리(Versioning): 삭제·덮어쓰기로부터의 회복
 
@@ -234,9 +261,11 @@ aws s3api put-object-legal-hold \
 }
 ```
 
+<!-- more -->
 `NewerNoncurrentVersions`는 "최신 비현행 버전 N개는 남기고 그보다 오래된 것부터 만료"라는 뜻이다. 복구 가능성과 비용을 동시에 잡는 설정이다. `AbortIncompleteMultipartUpload`는 실패한 멀티파트 업로드 조각이 조용히 쌓여 비용을 갉아먹는 것을 막는다 — 콘솔의 객체 목록에는 보이지 않으므로 원인을 못 찾는 대표적 비용 누수다.
 
 > 🎯 **시나리오**: "버전 관리 버킷에서 데이터 복구 가능성은 유지하되 스토리지 비용을 통제하라"가 나오면, 정답은 수명주기 규칙으로 **비현행 버전을 N일 후 만료 + 최신 몇 개는 보존 + 만료된 delete marker 정리 + 미완료 멀티파트 중단**의 조합이다. 버전 관리를 끄는 답(애초에 disable 자체가 불가능하고 suspend만 가능하다)이나 수동 삭제 스크립트는 오답이다. 단, **Object Lock이 걸린 객체는 보존 기간 내 수명주기로도 삭제되지 않는다** — 보존과 비용 최적화가 충돌하면 보존이 이긴다.
+<!-- /more -->
 
 ## 퍼블릭 액세스 차단(Block Public Access, BPA): 최후의 안전벨트
 
@@ -265,6 +294,7 @@ aws s3api get-public-access-block --bucket my-secure-bucket
 aws s3api get-bucket-policy-status --bucket my-secure-bucket   # IsPublic: true/false
 ```
 
+<!-- more -->
 `get-bucket-policy-status`가 돌려주는 `IsPublic` 값은 "S3가 이 버킷 정책을 공개로 판정하는가"를 알려 준다. 정책을 눈으로 읽어 공개 여부를 판단하지 말고 이 API에 물어보는 것이 감사의 정석이다.
 
 ### 아무도 우회할 수 없게: 계정 소유 조건
@@ -305,6 +335,7 @@ BPA가 "밖으로 나가는 공개"를 막는다면, `s3:ResourceAccount`와 `aw
 ```
 
 `aws:PrincipalIsAWSService`를 함께 보는 이유는, CloudTrail이나 복제 같은 AWS 서비스 주체가 이 버킷에 쓰는 정당한 경로까지 조직 조건에 걸려 막히는 사고를 피하기 위해서다. 조직 경계 Deny를 걸 때 서비스 주체 예외를 빠뜨려 로그 전달이 끊기는 것은 실무에서 매우 흔한 자책골이다.
+<!-- /more -->
 
 ## 로그로 읽는 S3 접근: 관리 이벤트 vs 데이터 이벤트
 
@@ -330,9 +361,15 @@ aws cloudtrail put-event-selectors \
   }]'
 ```
 
+```demo
+w6d2-6-scs-c03
+```
+
+<!-- more -->
 "S3 데이터 유출이 의심된다. CloudTrail에서 누가 무엇을 읽었는지 확인하라"는 문항의 숨은 전제는 **데이터 이벤트가 미리 켜져 있었는가**다. 켜 두지 않았다면 관리 이벤트만 남아 "정책이 언제 바뀌었는가"는 알아도 "어떤 객체가 읽혔는가"는 알 수 없다. 데이터 이벤트는 이벤트 수가 많아 비용이 크므로, 전 버킷이 아니라 민감 버킷·프리픽스로 범위를 좁혀 켜는 것이 정답 패턴이다. CloudTrail 데이터 이벤트가 "누가 API를 호출했나"라면, S3 서버 액세스 로그는 "어떤 요청이 어떤 응답을 받았나"에 가깝다 — 조사에서는 둘을 교차 검증한다.
 
 S3는 객체 무결성을 위해 업로드 시 체크섬(MD5, CRC32, CRC32C, SHA-1, SHA-256)을 검증할 수 있고, `Content-MD5`나 `x-amz-checksum-*` 헤더로 전송 중 손상을 탐지한다. 또한 모든 요청을 HTTPS로 강제하려면 버킷 정책에 `aws:SecureTransport: false`를 Deny하는 조건을 넣는다(day3에서 암호화 강제와 함께 다룸). 암호화·무결성·노출방지·접근통제의 네 층이 모두 갖춰져야 "S3 데이터 보호"가 완성된다.
+<!-- /more -->
 
 ## 한 장으로 보는 S3 데이터 보호 계층
 
@@ -365,8 +402,6 @@ S3는 객체 무결성을 위해 업로드 시 체크섬(MD5, CRC32, CRC32C, SHA
 ## 정리
 
 S3 데이터 보호는 **암호화(무엇으로 잠그나) · 불변성(지울 수 있나) · 노출 방지(공개될 수 있나) · 가시성(읽힌 걸 아나)** 네 축이다. 암호화 모드 선택은 "키 접근을 별도로 통제·감사할 필요가 있는가"로 갈리고(SSE-S3 vs SSE-KMS), 비용·스로틀은 Bucket Key로, 규제의 이중 계층 문구는 DSSE-KMS로 받는다. 불변성은 버전 관리 위에 Object Lock을 얹되 Governance와 Compliance의 차이는 "실수를 되돌릴 수 있는가"다. 그리고 이 모든 것 위에 Block Public Access가 마지막 안전벨트로 앉는다 — 정책 평가보다 먼저 적용되는 유일한 가드레일이기 때문이다.
-
----
 
 ## 📝 연습 문제
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - AWS WAF: 웹 ACL, 규칙·규칙 그룹, 속도 기반 규칙, SQLi/XSS 방어
 
 방화벽은 "막는 장치"처럼 들리지만, WAF(Web Application Firewall)의 본질은 "HTTP 요청을 검사해 통과/차단/카운트/CAPTCHA를 결정하는 정책 평가 엔진"이다. 네트워크 방화벽(Security Group, NACL)이 IP·포트·프로토콜의 4계층에서 동작한다면, AWS WAF는 7계층에서 HTTP 헤더·바디·URI·쿼리스트링·메서드·쿠키를 들여다본다. 보안 시험의 관점에서 핵심은 "어떤 요청이, 어떤 우선순위로, 어떤 액션으로 평가되는가"의 결정 모델을 정확히 이해하는 것이다.
@@ -24,8 +25,6 @@ AWS WAF(WAFv2)는 CloudFront, Application Load Balancer, API Gateway, AppSync Gr
 
 Web ACL(Web Access Control List)은 규칙(Rule)들의 정렬된 집합이다. 요청 하나가 들어오면 WAF는 규칙을 **우선순위(priority) 오름차순**으로 평가한다. 어떤 규칙이 **terminating action**(Allow/Block)을 내리면 평가는 즉시 종료된다. `Count`와 `CAPTCHA`/`Challenge`(아직 토큰 미발급 시 제외)는 비종료 액션이라 다음 규칙으로 계속 흐른다.
 
-![Web ACL은 규칙을 우선순위 오름차순으로 평가하며 Allow와 Block은 즉시 종료하고 Count는 다음 규칙으로 흐른다](/diagrams/scs-c03-w4-webacl-eval.svg)
-
 ```
 [ Web ACL 평가 파이프라인 — 우선순위 오름차순 ]
 
@@ -50,6 +49,19 @@ Web ACL(Web Access Control List)은 규칙(Rule)들의 정렬된 집합이다. �
                         토큰 없으면 응답을 반환하며 종료
 ```
 
+```demo
+w4d1-1-scs-c03
+```
+
+```check
+q: 사내 IP를 예외로 허용하는 Allow 규칙은 어디에 두어야 하는가?
+- 가장 뒤
++ 차단 규칙보다 앞(낮은 우선순위 숫자)
+- 순서와 무관하다
+why: Allow는 종료 액션이라 차단 규칙보다 먼저 평가되어야 예외로 동작합니다.
+```
+
+<!-- more -->
 이 그림에서 실수하기 쉬운 지점은 **"허용리스트를 뒤에 두는 것"**이다. 사내 IP를 예외 처리하는 규칙의 우선순위를 관리형 규칙 그룹보다 뒤에 두면, 관리형 그룹이 먼저 Block으로 종료해 버려 예외가 영영 평가되지 않는다. 반대로 허용리스트를 맨 앞에 두면 그 IP에서 온 요청은 SQLi 검사조차 받지 않는다 — 사내망이 침해되면 그대로 뚫린다. 그래서 실무에서는 "무조건 Allow" 대신 **`Count`로 관측하거나 특정 규칙만 예외 처리하는 라벨 방식**을 쓴다(아래 오탐 대응 절차 참고).
 
 > ⚠️ **함정**: 우선순위 숫자는 **연속일 필요가 없고 유일하기만 하면 된다.** 실무에서 0, 1, 2로 붙여 두면 중간에 규칙 하나를 끼워 넣을 때 전부 재배치해야 하므로, 10·20·30처럼 간격을 두고 매기는 것이 관례다. 또한 우선순위는 규칙 그룹 *안*에도 따로 존재한다 — Web ACL 레벨 우선순위와 그룹 내부 우선순위는 별개의 축이므로, "그룹 안의 특정 규칙만 먼저 평가되게 하겠다"는 조작은 Web ACL 레벨에서는 불가능하다.
@@ -59,6 +71,7 @@ Web ACL(Web Access Control List)은 규칙(Rule)들의 정렬된 집합이다. �
 - `Block` 기본 + 정상 트래픽만 Allow 규칙으로 통과 → **화이트리스트(positive security)** 모델
 
 이것은 보안 정책 설계의 고전적 대립인 *default-deny vs default-allow*다. Saltzer & Schroeder의 1975년 보안 설계 원칙 중 "Fail-safe defaults"는 명시적으로 허용된 것 외에는 모두 거부하라고 권한다. WAF의 default Block 모델이 더 안전하지만, 정상 트래픽을 빠짐없이 화이트리스트로 정의하기 어려워 실무에서는 default Allow + 위협 규칙 조합이 흔하다. 위험 수용 수준에 따른 트레이드오프다.
+<!-- /more -->
 
 ## Rule: Statement, Action, Priority
 
@@ -80,6 +93,7 @@ Action은 4가지:
 - `Count`: 매칭 기록만 하고 계속(섀도/테스트용)
 - `CAPTCHA` / `Challenge`: 사람/정상 클라이언트 검증. 토큰 발급 후 통과
 
+<!-- more -->
 ```json
 {
   "Name": "BlockSQLi",
@@ -105,6 +119,7 @@ Action은 4가지:
 ```
 
 > ⚠️ **함정**: `TextTransformations`를 빠뜨리면 우회 공격에 취약하다. 공격자는 `SELECT`를 `SeLeCt`나 URL 인코딩(`%53ELECT`), HTML 엔티티(`&#83;ELECT`)로 숨긴다. WAF는 매칭 *전에* TextTransformation을 적용해 정규화한다. URL_DECODE, HTML_ENTITY_DECODE, LOWERCASE를 함께 적용하는 것이 SQLi/XSS 규칙의 기본 위생이다.
+<!-- /more -->
 
 ## CAPTCHA vs Challenge: 사람 vs 정상 클라이언트
 
@@ -113,6 +128,10 @@ Action은 4가지:
 - **Challenge**: 클라이언트가 JavaScript를 실행하고 silent 토큰을 받을 수 있는 *정상 브라우저*인지 검증. 사용자 마찰이 거의 없다. 자동화 도구·헤드리스 봇 차단에 적합.
 
 둘 다 통과하면 토큰(쿠키)이 발급되고, 토큰 유효기간(immunity time) 동안 재검증을 건너뛴다. API/머신 클라이언트가 많은 엔드포인트에 CAPTCHA를 걸면 정상 자동화까지 막히므로 신중해야 한다.
+
+```demo
+w4d1-3-scs-c03
+```
 
 ## 속도 기반 규칙(Rate-Based Rule): L7 DDoS·브루트포스 완화
 
@@ -145,9 +164,15 @@ Action은 4가지:
 - `AggregateKeyType`: `IP`(소스 IP), `FORWARDED_IP`(X-Forwarded-For 등 헤더 — CloudFront/프록시 뒤일 때), `CUSTOM_KEYS`(헤더·쿠키·쿼리·HTTP 메서드 등을 조합한 키), `CONSTANT`(전체를 단일 버킷으로 — 엔드포인트 전역 한도)
 - `ScopeDownStatement`: 속도 계산 대상을 좁힘. 위 예시는 `/login`으로 시작하는 요청만 카운트해 로그인 브루트포스를 완화한다.
 
+```demo
+w4d1-4-scs-c03
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "로그인 엔드포인트 무차별 대입 공격(credential stuffing)을 완화"는 전형적인 시나리오다. 올바른 답: Rate-based rule + ScopeDownStatement(`/login`) + AggregateKey를 `CUSTOM_KEYS`로 잡아 IP뿐 아니라 `username` 쿼리/헤더별로도 집계 → 한 IP가 여러 계정을 돌려 시도하는 패턴까지 잡는다. 단순 IP 집계만으로는 분산 IP 공격을 놓친다.
 
 Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅을 L7로 끌어올린 것이다. 다만 WAF의 차단은 "초과한 순간 영구 차단"이 아니라, 차단 후 *해당 키의 요청률이 한계 아래로 다시 내려가면 자동 해제*되는 동적 모델이다. 즉 상태(state)를 가진 슬라이딩 평가이며, 정상화되면 스스로 회복한다.
+<!-- /more -->
 
 ## AWS Managed Rules: 휴리스틱을 빌려 쓰기
 
@@ -167,6 +192,7 @@ Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅
 - 새 관리형 그룹을 도입할 때는 먼저 **rule action override로 그룹 안의 규칙 액션을 Count로** 바꿔 정상 트래픽 false positive를 규칙별로 측정한 뒤 Block으로 전환한다.
 - 그룹 안의 특정 규칙만 끄려면 **rule action override**로 해당 규칙만 Count로 내린다(그룹 전체를 끄지 않음).
 
+<!-- more -->
 ```json
 {
   "Name": "AWS-Common",
@@ -186,6 +212,7 @@ Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅
 ```
 
 `OverrideAction`(규칙 그룹 레벨)과 `Action`(개별 규칙 레벨)을 혼동하면 안 된다. 규칙 그룹 statement는 그룹이 내부적으로 액션을 가지므로, 컨테이너 규칙에는 `Action`이 아니라 `OverrideAction`을 쓴다. `OverrideAction: Count`는 그룹이 *돌려주는 결과*만 Count로 바꾼다. 그룹 내부 평가는 그대로라서 처음 매칭된 차단 규칙에서 평가가 멈추고 뒤 규칙은 측정되지 않는다. 그래서 AWS는 규칙을 테스트할 때 이 방식이 아니라 `RuleActionOverrides`를 권장한다.
+<!-- /more -->
 
 ## 라벨(Label): 규칙 사이에 정보를 전달하는 통로
 
@@ -236,11 +263,11 @@ WAFv2의 설계에서 가장 실무적인 장치가 **라벨**이다. 규칙이 
 }
 ```
 
+<!-- more -->
 이 두 규칙이 함께 하는 일은 이렇다. 관리형 그룹에서 `SizeRestrictions_BODY` 규칙 하나만 `Count`로 내려 **그 규칙은 차단 없이 라벨만 붙이게** 하고(나머지 규칙은 그대로 Block한다), 바로 뒤의 자체 규칙이 "`SizeRestrictions_BODY` 라벨이 붙었고 **그리고** 그 요청이 `/admin/upload` 경로가 *아닐 때만*" 차단한다. 결과적으로 대용량 업로드가 정당한 관리자 경로 하나만 예외가 되고, 나머지 경로에서는 관리형 규칙의 보호가 그대로 유지된다.
 
-![관리형 규칙이 Count 로 라벨을 붙이고 다음 규칙이 라벨과 경로를 보고 Block 여부를 정하는 흐름도](/diagrams/scs-c03-w4-waf-label-flow.svg)
-
 라벨은 규칙 엔진에 *상태 없는 파이프라인 사이의 메시지 전달*을 도입한 것이다. 규칙 하나하나는 여전히 요청을 독립적으로 판단하지만, 앞 단계가 남긴 주석을 뒤 단계가 읽을 수 있게 되면서 "탐지(무엇에 걸렸는가)"와 "정책 결정(그래서 어떻게 할 것인가)"이 분리된다. 이 분리가 중요한 이유는, 탐지 로직은 AWS가 관리형으로 계속 개선해 주는 자산인데 정책 결정은 조직마다 다르기 때문이다. 라벨이 없다면 예외 하나 때문에 관리형 그룹 전체를 꺼야 하고, 그 순간 AWS가 제공하는 지속적 위협 인텔의 혜택을 통째로 잃는다. **관리형 그룹을 통째로 끄는 답은 시험에서 대개 오답이다.**
+<!-- /more -->
 
 ## 오탐 대응 절차: Count → 관측 → 예외 → Block
 
@@ -273,6 +300,19 @@ WAF 운영에서 실제로 시간을 잡아먹는 일은 규칙을 만드는 것
    BlockedRequests 급증 알람을 걸어 재발을 즉시 포착
 ```
 
+```demo
+w4d1-7-scs-c03
+```
+
+```check
+q: 관리형 규칙 그룹의 한 규칙이 정상 요청을 막을 때?
+- 그룹 전체를 제거한다
++ 그 규칙만 Count로 내리거나 라벨로 예외를 둔다
+- Block을 Allow로 바꾼다
+why: 오탐 하나 때문에 방어 전체를 잃지 않도록 해당 규칙만 조정합니다.
+```
+
+<!-- more -->
 ```bash
 # 2단계에서 실제로 두드리는 명령들
 # 규칙 그룹 안에서 어떤 규칙이 몇 번 매칭됐는지 (관리형 그룹은 Rule 차원 메트릭 제공)
@@ -304,8 +344,7 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 `update-web-acl`은 **전체 규칙 배열을 통째로 교체**한다. 부분 수정 API가 아니므로, 현재 구성을 `get-web-acl`로 받아 수정한 뒤 전부 다시 보내야 한다. 여기서 실수하면 다른 팀이 추가해 둔 규칙이 조용히 사라진다. 또한 `LockToken`은 낙관적 동시성 제어(optimistic locking) 장치다 — 다른 사람이 그 사이 변경했다면 토큰이 무효화되어 요청이 거부된다. 이 구조 때문에 WAF 규칙은 콘솔 수작업보다 **IaC(CloudFormation/Terraform)로 관리하는 것이 사실상 필수**다.
 
 > 🎯 **시나리오**: "새 관리형 규칙 그룹을 도입했더니 특정 고객사의 API 호출만 차단된다. 그 고객사의 통신은 계속 검사하되 문제가 된 규칙 하나만 풀어야 한다"가 나오면, 정답의 뼈대는 **문제 규칙을 `RuleActionOverrides`로 Count로 내리고, 필요하면 라벨 매칭 + 조건(해당 API 경로/헤더)으로 좁은 예외를 만드는 것**이다. "그룹을 제거한다", "그 고객사 IP를 IPSet으로 전면 허용한다"는 보기는 보호 범위를 필요 이상으로 잃으므로 오답이다. 시험은 거의 항상 *가장 좁은 예외*를 정답으로 삼는다.
-
-![WAF 오탐 대응 절차: Count로 배포해 관측하고, 악성은 바로 Block, 정상은 가장 좁은 예외를 만든 뒤 Block](/diagrams/scs-c03-w4-waf-count-to-block.svg)
+<!-- /more -->
 
 ## IP Set·Geo·정규식: 자체 규칙의 재료들
 
@@ -329,6 +368,7 @@ aws wafv2 list-resources-for-web-acl \
   --resource-type APPLICATION_LOAD_BALANCER
 ```
 
+<!-- more -->
 지역 차단은 `GeoMatchStatement`로 처리하되, 단독 차단보다 **다른 조건과 결합**하는 편이 실무적이다. 아래는 "관리자 경로에는 지정 국가에서 들어온 요청만 통과"라는, 화이트리스트형 지역 통제다.
 
 ```json
@@ -366,6 +406,7 @@ aws wafv2 list-resources-for-web-acl \
 ```
 
 지역 차단은 **컴플라이언스 통제이지 보안 통제가 아니다.** VPN·프록시·탈취된 국내 호스트를 경유하면 그대로 우회된다. 시험에서 "특정 국가에서만 서비스해야 하는 법적 요구"에는 GeoMatch가 정답이지만, "공격자를 막아야 한다"에 GeoMatch만 제시된 보기는 대개 오답이다. 또한 CloudFront 뒤에서 ALB의 WAF가 지역을 판정하려면 원 클라이언트 IP를 봐야 하므로 `ForwardedIPConfig`를 지정해야 한다 — 이를 빠뜨리면 CloudFront 엣지의 IP를 기준으로 판정해 엉뚱한 국가가 나온다.
+<!-- /more -->
 
 ## WAF Capacity Unit(WCU): 복잡도 예산
 
@@ -389,7 +430,9 @@ aws wafv2 get-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
   --query 'WebACL.{Capacity:Capacity,Rules:Rules[].{Name:Name,Priority:Priority}}'
 ```
 
+<!-- more -->
 WCU 예산이 존재한다는 사실 자체가 WAF의 성격을 드러낸다. WAF는 *인라인 동기 평가기*이므로, 규칙이 무거워지면 그 비용을 모든 정상 사용자가 지연으로 나눠 낸다. 그래서 WAF는 "모든 위협을 잡는 만능 검사기"가 아니라 **"싸게 잡을 수 있는 위협을 앞단에서 대량으로 걷어 내는 체"**로 설계해야 한다. 정교하지만 비싼 판정 — 예컨대 세션 전체 맥락을 봐야 하는 이상 행위 탐지 — 은 WAF가 아니라 애플리케이션이나 비동기 탐지(GuardDuty·로그 분석)의 몫이다. 통제를 어느 지점에 두느냐는 정확도뿐 아니라 *비용 구조*의 문제이기도 하다.
+<!-- /more -->
 
 ## Bot Control과 ATP: 요금이 따로 붙는 특수 그룹
 
@@ -405,9 +448,11 @@ WCU 예산이 존재한다는 사실 자체가 WAF의 성격을 드러낸다. WA
 
 Bot Control의 실무 가치는 "봇을 막는다"가 아니라 **"봇을 분류해 차등 대우한다"**는 데 있다. 검색엔진 크롤러를 막으면 SEO가 무너지고, 결제사 콜백을 막으면 매출이 멈춘다. 그래서 Bot Control은 라벨을 붙이는 도구로 쓰고, 그 라벨을 자체 규칙이 읽어 카테고리별로 다른 액션을 준다.
 
+<!-- more -->
 ATP는 로그인 요청의 **응답까지** 본다는 점이 독특하다. 요청만 보는 다른 규칙과 달리 성공/실패 응답을 관찰해 "이 IP가 실패를 반복하다 갑자기 성공했다" 같은 신호를 만든다. 시험에서 "credential stuffing 대응"에는 rate-based rule이 기본 정답이지만, "유출된 자격증명이 사용되는 것을 탐지"가 명시되면 ATP가 답이 된다.
 
 > 🎯 **시나리오**: "가격 정보를 긁어 가는 스크래퍼는 막되, 검색엔진 크롤러는 그대로 통과시켜야 한다"가 나오면 정답은 **Bot Control 활성화 → `bot:category` 라벨로 분기 → verified 크롤러는 Allow, scraper 카테고리는 Block 또는 CAPTCHA**다. User-Agent 문자열만으로 구분하는 답은 오답이다 — UA는 임의로 위조할 수 있고, 실제로 스크래퍼가 가장 먼저 하는 일이 크롤러 UA를 흉내 내는 것이다.
+<!-- /more -->
 
 ## 로깅과 가시성: 차단을 증명하기
 
@@ -431,7 +476,9 @@ Firewall Manager의 WAF 정책이 흥미로운 지점은 **중앙 규칙과 팀 
 
 이는 정책 계층화(policy layering)의 전형이다. SCP가 계정 권한의 상한선을 그어 놓고 그 안에서 IAM이 자유롭게 움직이듯, Firewall Manager는 WAF 규칙의 앞뒤를 못 박아 두고 가운데를 위임한다. **"바깥은 강제, 안쪽은 위임"**이라는 같은 형태가 AWS 거버넌스 전반에 반복된다 — SCP·권한 경계·Config Conformance Pack·Firewall Manager가 모두 이 모양이다. 시험에서 "조직 전체에 강제하되 팀의 운영은 막지 말라"는 요구가 보이면 이 계층화 패턴을 떠올리면 된다.
 
+<!-- more -->
 2021년 12월 공개된 Log4Shell(Log4j의 원격 코드 실행 취약점)은 관리형 규칙 그룹의 가치를 가장 극적으로 보여 준 사건이다. 취약점이 공개된 직후 전 세계에서 `${jndi:ldap://...}` 형태의 페이로드가 헤더·URI·바디를 가리지 않고 대량으로 쏟아졌고, 각 조직이 자체 정규식을 짜서 대응하기에는 시간이 절대적으로 부족했다. 이때 실효적이었던 대응은 **알려진 악성 입력 계열의 관리형 규칙 그룹을 즉시 적용해 시간을 벌고, 그 사이에 실제 패치를 진행하는 것**이었다. 여기서 얻을 교훈이 WAF의 본질을 요약한다 — **WAF는 취약점을 고치지 않는다. 패치할 시간을 벌어 줄 뿐이다.** 이를 "가상 패치(virtual patching)"라 부르며, 가상 패치를 영구 대책으로 착각하는 순간 그 조직은 우회 페이로드 하나에 다시 뚫린다. 시험에서도 "WAF 규칙으로 취약점을 해결했다"는 보기는 대개 오답이고, "임시 완화 후 근본 수정"이 정답의 형태다.
+<!-- /more -->
 
 ## 정리
 
@@ -444,8 +491,6 @@ AWS WAF를 한 문장으로 줄이면 **"HTTP 요청을 우선순위대로 평�
 셋째, **정규화와 좁은 예외**다. TextTransformation 없는 SQLi/XSS 규칙은 인코딩 한 번에 우회되고, 관리형 그룹을 통째로 끄는 예외는 보호를 통째로 잃는다. Count로 관측하고 라벨로 좁게 푸는 절차가 정답의 기본형이다.
 
 넷째, **WAF의 한계를 아는 것**이다. WAF는 L7 HTTP만 본다. 체적 DDoS는 Shield가 흡수하고(2일차), VPC 내부 트래픽과 아웃바운드 도메인은 Network Firewall이 검사하며(3일차), 그 모든 통제가 우회되지 않도록 경계를 한 줄로 정렬하는 일은 CloudFront와 오리진 잠금이 맡는다(4일차). 오늘 배운 규칙 엔진은 그 경계 위에 놓이는 첫 번째 체이며, 체 하나로 모든 것을 거를 수 있다고 믿는 순간 설계가 무너진다.
-
----
 
 ## 📝 연습 문제
 

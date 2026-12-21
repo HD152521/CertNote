@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - Amazon Inspector: EC2/ECR/Lambda 취약점 스캔, CVE, 자동 평가
 
 GuardDuty가 "지금 누군가 악성 행위를 한다"를 본다면, Amazon Inspector는 "악용당하기 *전*에, 어디가 약한가"를 본다. 즉 GuardDuty가 *위협(threat)* 탐지라면 Inspector는 *취약점(vulnerability)* 탐지다. 두 시점은 다르다 — 취약점은 잠재적 약점이고, 위협은 그 약점을 노리는(또는 다른 경로로 들어오는) 실제 활동이다. 보안 운영은 둘 다 필요하다: 약점을 줄이고(Inspector), 뚫리면 잡는다(GuardDuty).
@@ -12,8 +13,6 @@ Amazon Inspector 스캔 대상
   ├─ ECR 컨테이너 이미지 → 이미지 레이어의 OS/언어 패키지 CVE
   └─ Lambda 함수         → 함수 코드 + 의존성 패키지 CVE (+ 코드 취약점)
 ```
-
-![Inspector 의 스캔 대상 세 가지와 EC2 스캔 방식(SSM 에이전트·에이전트리스)](/diagrams/scs-c03-w9-inspector-targets.svg)
 
 - **EC2**: 두 가지를 본다 — (1) 설치된 OS/애플리케이션 패키지의 **CVE**, (2) **네트워크 도달성 분석**(인터넷에서 이 포트에 닿을 수 있나). 도달 가능한 취약점은 더 위험하다.
 - **ECR**: 푸시되는 컨테이너 이미지를 스캔. **on-push**(푸시 시 1회) + **continuous(지속 재스캔)** 옵션. 새 CVE가 공시되면 이미 푸시된 이미지를 다시 평가.
@@ -30,9 +29,23 @@ week9의 네 서비스는 같은 계정을 보면서도 완전히 다른 질문�
 | **Macie** | S3 객체의 내용 | "**민감 데이터**가 어디 있는가" | 스캔 작업 실행 시 |
 | **Detective** | 위 신호 + 로그를 연결한 그래프 | "**왜·어디까지** 번졌는가" | 조사할 때 |
 
+```demo
+w9d3-1-scs-c03
+```
+
+```check
+q: 침해가 의심되는 EC2의 악성 행위를 찾을 도구는?
+- Inspector
++ GuardDuty
+- Patch Manager
+why: Inspector는 약점을, GuardDuty는 행위를 봅니다.
+```
+
+<!-- more -->
 핵심 대비는 **"약점 vs 행위"**다. Inspector 결과는 아무도 공격하지 않아도 존재하고, GuardDuty 결과는 누군가 무언가를 했을 때만 생긴다. 그래서 Inspector 결과 수는 *패치하지 않으면 계속 쌓이는 부채*의 성격을 갖고, GuardDuty 결과는 *사건*의 성격을 갖는다. 운영 방식도 다르다 — 전자는 백로그로 관리하고, 후자는 온콜로 대응한다.
 
 > ⚠️ **함정**: "EC2가 침해된 것 같으니 Inspector로 스캔하라"는 오답이다. Inspector는 *침해 여부*를 말해 주지 않는다 — 취약한 패키지 목록을 줄 뿐이다. 이미 감염된 호스트의 악성 파일을 찾는 것은 **GuardDuty Malware Protection**이고, 악성 행위를 잡는 것은 GuardDuty 기초·Runtime Monitoring이다. 반대로 "새로 공시된 CVE에 우리 자산이 노출됐는지 확인하라"에 GuardDuty를 고르는 것도 오답이다.
+<!-- /more -->
 
 ## 어떻게 스캔하는가: SSM 에이전트와 agentless
 
@@ -50,6 +63,18 @@ EC2 ── (SSM 없음) ── Inspector agentless(EBS 스냅샷 분석)
 
 취약점 관리는 NIST의 *Identify(ID.RA, 위험 평가)* 기능에 속한다. 핵심은 "발견(discover) → 평가(assess) → 우선순위(prioritize) → 교정(remediate) → 검증(verify)"의 지속 루프다. 옛 Inspector는 *주기적 평가*였으나 현 Inspector는 *지속적*이다 — 이것이 중요한 이유는, 취약점 환경이 정적이지 않기 때문이다. 어제 깨끗하던 이미지가 오늘 새 CVE 공시로 취약해질 수 있다. continuous 스캔만이 "이미 배포된 자산의 새 위험"을 따라잡는다.
 
+```demo
+w9d3-2-scs-c03
+```
+
+```check
+q: 프라이빗 서브넷 EC2가 스캔되지 않는 흔한 원인은?
+- CVE DB가 오래됨
++ SSM Agent가 서비스에 도달 못함
+- 인스턴스 타입
+why: SSM 연결 경로(NAT·VPC 엔드포인트)가 없으면 스캔이 안 됩니다.
+```
+
 ## CVE와 우선순위: Inspector score vs CVSS
 
 Inspector는 발견된 취약점에 **CVE** 식별자와 **CVSS** 기본 점수를 붙인다. 그러나 단순 CVSS만으로 우선순위를 매기면 노이즈가 많다. Inspector는 CVSS 기본 점수를 출발점으로 삼아, **네트워크 도달성**(인터넷에서 닿나?)과 **익스플로잇 가능성**(알려진 exploit 존재?) 같은 환경 컨텍스트로 그 점수를 올리거나 내려서 자체 **Inspector score**를 산출한다. AWS는 정확한 가중 계산식을 공개하지 않으므로, 아래는 "곱한다"는 수식이 아니라 **방향성을 보여주는 개념도**다.
@@ -64,8 +89,11 @@ Inspector 우선순위 ≈ CVSS 기본 점수를
 
 이는 *risk-based vulnerability management(위험 기반 취약점 관리)*다. 취약점 수천 개를 한꺼번에 패치할 수는 없으므로, "악용 가능성 × 노출 × 영향"으로 위험을 가중해 우선순위를 정한다. CVSS는 취약점 *자체*의 심각도이고, Inspector score는 *우리 환경에서의* 위험이다 — EPSS(Exploit Prediction Scoring System)·KEV(알려진 악용 취약점) 같은 외부 신호도 이런 가중에 쓰인다.
 
-![인터넷에서 도달 가능하고 공개 exploit 이 있는 취약점은 최우선, 격리 서브넷에서 도달할 수 없는 취약점은 후순위로 Inspector score 가 갈라준다.](/diagrams/scs-c03-w9-inspector-priority.svg)
+```demo
+w9d3-3-scs-c03
+```
 
+<!-- more -->
 ### 실물 결과를 한 줄씩 읽는다 — 무엇을 먼저 패치할지 결정하는 필드들
 
 Inspector 결과는 "CVE가 있다"로 끝나지 않는다. **어떤 필드를 보고 우선순위를 정할 것인가**가 실무이자 시험의 내용이다.
@@ -134,6 +162,7 @@ CVSS·EPSS·KEV는 서로 대체재가 아니라 **다른 질문에 답하는 �
 `NETWORK_REACHABILITY` 유형 탐지 결과는 "CVE가 있다"는 말이 아니다. **취약점 없이도 발생한다** — 예컨대 SG가 0.0.0.0/0으로 관리 포트를 열어 두었다는 사실 자체가 탐지 결과가 된다. "Inspector가 패치할 것이 없다는데 탐지 결과가 떴다"는 상황의 답이 이것이며, 대응도 패치가 아니라 **네트워크 구성 수정**이다. 이 유형은 SG·NACL·라우팅·IGW를 종합해 "인터넷에서 실제로 이 포트에 도달 가능한가"를 계산한 결과라는 점에서 단순 SG 감사보다 정확하다.
 
 2017년 Equifax 침해는 취약점 관리 실패의 표준 교재다. 원인은 제로데이가 아니라 **이미 패치가 나와 있던 Apache Struts 취약점(CVE-2017-5638)**이었고, 공지가 있었음에도 인터넷에 면한 애플리케이션에서 패치가 적용되지 않은 채 남아 있었다. 실패 지점은 "취약점을 몰랐다"가 아니라 **"어느 자산에 그 컴포넌트가 깔려 있는지 몰랐다"**는 인벤토리의 공백이었다. 2021년 Log4Shell(CVE-2021-44228) 때 전 세계 보안팀이 며칠 밤을 새운 이유도 같다 — 취약점 자체보다 "우리 어디에 log4j가 들어 있는가"를 답하는 데 대부분의 시간이 들어갔다. Inspector의 지속 스캔이 해결하는 문제가 정확히 이 지점이다. 새 CVE가 공시되면 **이미 배포된 자산·이미 푸시된 이미지를 소급 재평가**해 "우리 중 무엇이 여기 해당하는가"를 자동으로 답한다. 교훈은 **취약점 관리의 병목은 패치가 아니라 인벤토리**라는 것이다.
+<!-- /more -->
 
 ## 자동 평가와 통합
 
@@ -167,6 +196,11 @@ aws inspector2 list-coverage \
                                Reason:scanStatus.reason,Type:scanType}'
 ```
 
+```demo
+w9d3-4-scs-c03
+```
+
+<!-- more -->
 `list-coverage`의 `scanStatus.reason`이 진단의 핵심이다. `UNMANAGED_EC2_INSTANCE`는 SSM 관리 상태가 아니라는 뜻이고, `NO_INVENTORY`는 SSM은 붙었지만 인벤토리 수집이 아직 안 됐다는 뜻이며, `SCAN_ELIGIBILITY_EXPIRED`·`RESOURCE_TERMINATED` 등은 자산 쪽 문제다. **"Inspector가 스캔을 안 한다"는 신고를 받으면 콘솔이 아니라 이 명령부터 친다.**
 
 ```bash
@@ -232,6 +266,7 @@ Inspector의 값이 가장 커지는 지점은 발견이 아니라 **배포 차�
 > 🎯 **시나리오**: "컨테이너 이미지에 critical CVE가 있으면 프로덕션 배포를 막고, 배포 이후에 새로 공시되는 CVE도 놓치지 않으며, 영향받는 EC2는 자동 패치하라"가 나오면 답은 **세 조각의 조합**이다. (1) ECR **on-push 스캔 + CI 게이트**로 배포 차단(shift-left), (2) ECR **continuous 스캔**으로 사후 공시 CVE 소급 재평가, (3) EC2 결과 → **Security Hub → EventBridge → SSM Patch Manager**로 교정 자동화. 여기서 "Inspector가 직접 패치한다"는 보기는 오답이다 — Inspector는 진단만 하고 처방은 SSM이 한다. 또 "GuardDuty로 배포를 막는다"도 오답이다(GuardDuty는 취약점을 보지 않는다).
 
 배포 게이트를 걸 때 실무에서 가장 어려운 결정은 **기준선을 어디에 둘 것인가**다. "critical이 하나라도 있으면 실패"로 시작하면 대부분의 베이스 이미지가 즉시 걸려 파이프라인이 멈추고, 팀은 곧 게이트를 우회할 방법을 만든다 — 그러면 통제는 존재하지만 작동하지 않는 상태가 된다. 현실적인 진입 경로는 (1) 먼저 *경고만* 하며 현황을 측정하고, (2) `exploitAvailable=YES` **그리고** `fixAvailable=YES`인 것만 차단 대상으로 삼고(고칠 수 있는데 안 고친 것만 막는다), (3) 베이스 이미지를 최소 이미지로 교체해 애초에 패키지 수를 줄인 뒤, (4) 기준을 단계적으로 조인다. **고칠 수 없는 취약점으로 배포를 막는 게이트는 보안을 높이지 않고 우회 문화를 만든다** — 이것이 취약점 관리에서 정책 설계가 도구 선택만큼 중요한 이유다.
+<!-- /more -->
 
 ## 멀티계정: 위임 관리자 일관성
 
@@ -254,6 +289,10 @@ Inspector를 단독 취약점 스캐너로 보면 "또 하나의 보고서 생�
 - **Inspector v1 vs 현행**: v1은 에이전트·수동 평가·규칙 패키지, 현행은 SSM/agentless·지속 스캔·자동. 현행이 기본.
 - **Inspector vs ECR 기본 스캔**: ECR 자체의 basic scanning은 OS 패키지 위주의 제한적 스캔이고, Inspector 연동(enhanced scanning)이 언어 패키지·지속 재평가·컨텍스트 점수를 준다. "사후 공시 CVE"가 조건이면 enhanced 쪽이다.
 - **Inspector vs Macie**: 취약점(코드·패키지의 약점) vs 민감 데이터(내용). Lambda code scanning이 "하드코딩된 시크릿"을 찾는다고 해서 Macie의 역할을 대신하지는 않는다 — 대상이 Lambda 코드지 S3 객체가 아니다.
+
+```demo
+w9d3-6-scs-c03
+```
 
 ## 스캔 대상별 전제 조건 한눈에
 
@@ -279,6 +318,7 @@ Inspector는 "CVE 스캐너"라는 한 줄로 요약되지만, 시험이 실제�
 
 Equifax도 Log4Shell도 "패치가 없었던 것"이 아니라 **"어디에 있는지 몰랐던 것"**이 문제였다. 지속 스캔의 본질은 새 CVE가 나올 때마다 인벤토리 질문에 자동으로 답하는 것이며, 그래서 Inspector는 스캐너이기 이전에 **자산 가시성 도구**다.
 
+<!-- more -->
 ### 한 줄 요약 체크리스트
 
 - [ ] EC2/ECR/Lambda 스캔을 필요에 맞게 켜고, EC2는 SSM 관리 상태(또는 agentless)를 확인했는가
@@ -286,8 +326,7 @@ Equifax도 Log4Shell도 "패치가 없었던 것"이 아니라 **"어디에 있�
 - [ ] Inspector score(컨텍스트 기반 우선순위)로 도달 가능·익스플로잇 취약점부터 처리하는가
 - [ ] 발견을 Security Hub·EventBridge·SSM Patch Manager에 연결해 교정을 자동화했는가
 - [ ] 조직 위임 관리자(Security Tooling 계정)를 다른 탐지 서비스와 정렬했는가
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

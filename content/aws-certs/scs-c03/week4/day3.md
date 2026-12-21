@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - AWS Network Firewall와 DNS Firewall: 상태 저장 검사, 도메인 필터링, 중앙 집중식 검사 VPC
 
 Security Group과 NACL은 VPC 트래픽의 기본 통제지만 한계가 명확하다. Security Group은 상태 저장(stateful)이되 단순 허용/거부만 하고, NACL은 상태 비저장(stateless)이며 둘 다 IP·포트·프로토콜 수준이다. "특정 도메인으로의 아웃바운드만 허용", "패킷 페이로드 안의 서명(IPS)으로 침입을 탐지", "TLS SNI 기반 도메인 차단" 같은 요구는 이들로 풀 수 없다. **AWS Network Firewall**(관리형 stateful/stateless 검사 엔진)과 **Route 53 Resolver DNS Firewall**(DNS 질의 필터링)이 이 공백을 메운다.
@@ -19,6 +20,19 @@ AWS Network Firewall는 VPC 안에 **firewall endpoint**(가용영역별 ENI)를
 
 stateless vs stateful은 방화벽 이론의 근간이다. stateless(NACL, Network Firewall stateless 그룹)는 각 패킷을 독립적으로 평가해 빠르지만, "이 패킷이 기존 연결의 응답인가"를 모른다. stateful(Security Group, Network Firewall stateful 그룹)은 연결 테이블을 유지해 응답 트래픽을 자동 허용하고, 세션 맥락(handshake 진행, 비정상 시퀀스)을 본다. Network Firewall은 둘을 한 엔진에 결합해, 빠른 1차 필터(stateless) → 정밀 검사(stateful)의 파이프라인을 구성한다.
 
+```demo
+w4d3-1-scs-c03
+```
+
+```check
+q: 도메인 이름을 기준으로 아웃바운드를 제한하려면?
+- 보안 그룹
+- NACL
++ Network Firewall 또는 DNS Firewall
+why: SG와 NACL은 IP·포트·프로토콜만 봅니다.
+```
+
+<!-- more -->
 ### 네 가지 VPC 통제를 한 표로
 
 VPC 안의 트래픽을 다루는 통제가 넷이나 되는 이유는, 각각이 **다른 것을 볼 수 있고 다른 방식으로 강제되기** 때문이다. 시험은 이 표의 마지막 두 열(볼 수 있는 것 / 강제 방식)에서 정답을 만든다.
@@ -33,8 +47,7 @@ VPC 안의 트래픽을 다루는 통제가 넷이나 되는 이유는, 각각�
 여기서 반드시 붙잡아야 할 대비가 하나 있다. Security Group과 NACL은 **구조적으로 우회 불가능**하다 — 트래픽이 ENI나 서브넷 경계를 지나지 않을 방법이 없기 때문이다. 반면 Network Firewall과 DNS Firewall은 **설정에 의존해 경로에 놓인다.** 라우팅 테이블이 틀리면 Network Firewall은 존재하지만 아무것도 검사하지 않고, 인스턴스가 VPC Resolver 대신 외부 DNS(8.8.8.8이나 DoH)를 직접 쓰면 DNS Firewall은 그 질의를 보지 못한다. **"규칙이 맞는가"보다 "트래픽이 이 통제를 반드시 지나는가"를 먼저 확인하라**는 원칙이 이 주 내내 반복되는 이유다.
 
 > ⚠️ **함정**: 위 표의 마지막 행에서 파생되는 실무 함정이 있다. DNS Firewall을 배포한 뒤 반드시 **VPC 밖으로 나가는 53번 포트(UDP/TCP)와 DoH(443)를 통제**해야 우회를 막을 수 있다. 워크로드가 외부 공개 DNS를 직접 질의하면 Resolver를 거치지 않으므로 도메인 차단이 통째로 무력화된다. 그래서 "DNS Firewall로 악성 도메인 차단"이 정답인 문제의 완성형 답에는 대개 **"외부 DNS로의 직접 질의를 Security Group/Network Firewall로 차단"**이 함께 붙는다. 통제 하나를 켜는 것으로 끝나는 문제는 시험에도 실무에도 거의 없다.
-
-![트래픽이 방화벽 엔드포인트를 거쳐 상태 비저장 엔진(패킷 단위)과 상태 저장 엔진(세션 추적, Suricata)을 지나는 경로와 Firewall, Policy, Rule Group의 포함 관계](/diagrams/scs-c03-w4-nfw-stateless-stateful-path.svg)
+<!-- /more -->
 
 ## Stateful 규칙: Suricata와 두 가지 평가 순서
 
@@ -51,6 +64,11 @@ drop tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"deny other egress"; sid:1003;)
 
 도메인 필터링은 평문 SNI(TLS ClientHello) 또는 HTTP Host 헤더를 본다. 그래서 **암호화되지 않은 SNI에 의존**한다 — ECH(Encrypted Client Hello)나 도메인 프론팅을 쓰면 SNI 기반 필터를 우회할 수 있다는 한계를 알아야 한다.
 
+```demo
+w4d3-2-scs-c03
+```
+
+<!-- more -->
 ### 평가 순서를 고르는 일이 곧 보안 모델을 고르는 일
 
 두 평가 순서의 차이는 단순한 설정 옵션이 아니라 **어떤 보안 모델을 채택하는가**의 선언이다.
@@ -92,8 +110,7 @@ drop tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"deny other egress"; sid:1003;)
 > ⚠️ **함정**: `StreamExceptionPolicy`도 시험 관점에서 의미가 있다. 방화벽이 흐름의 일부만 보게 되는 예외 상황(엔드포인트 교체, 비대칭 라우팅으로 중간부터 보이는 흐름 등)에서 그 트래픽을 어떻게 처리할지 정한다. 보안을 우선하면 `DROP`, 가용성을 우선하면 통과시킨다. **"불확실할 때 어떻게 할 것인가"를 명시적으로 정해 두는 것**은 방화벽 설계의 기본 위생이며, 기본값에 맡겨 두면 사고 조사 때 "왜 이 트래픽이 통과했는지" 설명할 수 없게 된다.
 
 Network Firewall의 도메인 필터링은 *방화벽 통과 트래픽*에만 적용된다. 라우팅으로 트래픽을 firewall endpoint로 보내지 않으면 검사 자체가 일어나지 않는다. "도메인 허용 리스트를 만들었는데 차단이 안 된다"의 흔한 원인은 라우팅 테이블이 트래픽을 firewall subnet으로 향하게 하지 않은 것이다.
-
-![Default(action) order는 블랙리스트용으로 pass, drop, alert 순이고, Strict order는 작성 순서대로 평가하며 기본 drop과 함께 화이트리스트에 쓴다](/diagrams/scs-c03-w4-nfw-evaluation-order.svg)
+<!-- /more -->
 
 ## 라우팅: 트래픽을 검사기로 강제 통과
 
@@ -103,18 +120,18 @@ Network Firewall의 도메인 필터링은 *방화벽 통과 트래픽*에만 �
 
 라우팅 테이블을 실제 항목 단위로 펼치면 이렇게 된다. 세 개의 테이블이 서로를 가리키며 트래픽을 "ㄹ" 자로 접는 구조다.
 
-![Workload 서브넷에서 방화벽 엔드포인트와 IGW 를 거쳐 나가고 RT-Ingress 로 같은 길을 되돌아오는 대칭 라우팅과 라우팅 테이블 3개](/diagrams/scs-c03-w4-firewall-routing.svg)
-
 - RT-Ingress 를 빼먹으면 나갈 때만 검사되고 돌아올 때는 검사기를 건너뛴다. stateful 엔진은 흐름의 절반만 보게 되어 연결 추적이 깨진다.
 - AZ마다 firewall endpoint가 따로 있다. AZ-a의 워크로드는 반드시 AZ-a의 endpoint를 가리켜야 한다 — AZ를 교차하면 비대칭 + 교차 AZ 요금.
 
 firewall subnet에는 **워크로드를 배치하면 안 된다.** 이 서브넷은 방화벽 엔드포인트 전용이며, 여기에 EC2를 두면 그 트래픽은 검사를 받지 않고 나간다(자기 서브넷의 라우트가 곧장 IGW를 향하므로). 또한 방화벽을 삭제할 때 **삭제 보호(delete protection)와 서브넷 변경 보호**가 켜져 있으면 실패한다 — 이는 실수로 방화벽을 지워 통제가 사라지는 사고를 막는 안전장치이므로, 운영 환경에서는 켜 두는 것이 정석이다.
 
+```demo
+w4d3-3-scs-c03
+```
+
 ## 중앙 집중식 검사 VPC: 허브 앤 스포크
 
 계정·VPC가 많아지면 VPC마다 방화벽을 두는 분산 배치는 운영·비용이 비효율적이다. **Transit Gateway** 또는 **VPC Lattice**를 허브로 두고, 전용 **inspection VPC**(중앙 검사 VPC)에 Network Firewall를 배치해 모든 East-West(VPC 간)·North-South(인터넷) 트래픽을 한 곳에서 검사한다.
-
-![중앙 검사 VPC에서 App VPC 트래픽이 Transit Gateway를 거쳐 Network Firewall 검사를 받고 Data VPC로 전달되는 순서](/diagrams/scs-c03-w4-inspection-vpc-flow.svg)
 
 ```
 [ 중앙 검사 VPC — 트래픽이 실제로 흐르는 순서 ]
@@ -159,6 +176,19 @@ firewall subnet에는 **워크로드를 배치하면 안 된다.** 이 서브넷
   TGW가 "검사 끝난 트래픽"을 다시 검사기로 보내 무한 루프가 생긴다.
 ```
 
+```demo
+w4d3-4-scs-c03
+```
+
+```check
+q: 중앙 검사 VPC에서 TGW의 appliance mode를 켜는 이유는?
+- 비용을 줄이려고
++ 같은 흐름의 패킷이 같은 방화벽 엔드포인트로 가게 하려고
+- 암호화를 위해
+why: 비대칭 경로로 흐름이 쪼개지면 상태 저장 검사가 깨집니다.
+```
+
+<!-- more -->
 TGW의 **appliance mode**를 활성화해야 한다 — 같은 흐름의 패킷이 항상 동일 firewall endpoint(같은 AZ)로 가도록 보장해 stateful 검사의 대칭성을 유지한다. appliance mode 없이는 흐름이 AZ를 가로질러 비대칭이 되며 stateful 규칙이 오작동한다.
 
 > 🎯 **시나리오**: "50개 계정의 모든 VPC 간·인터넷 트래픽을 중앙에서 IPS로 검사"는 전형적인 아키텍처다. 정답 패턴: Transit Gateway 허브 + 전용 inspection VPC에 Network Firewall + TGW appliance mode 활성화 + Firewall Manager로 정책 중앙 배포. VPC마다 방화벽을 두는 분산 배치는 "운영 단순화·중앙 관리" 요구에 맞지 않는다.
@@ -244,6 +274,7 @@ Network Firewall에서도 1일차 WAF와 같은 절차가 성립한다. Suricata
 ```
 
 > 🎯 **시나리오**: "아웃바운드 도메인 허용 목록을 적용했더니 배포 파이프라인과 일부 애플리케이션이 동시에 실패했다. 서비스를 복구하면서도 보안 통제는 유지해야 한다"가 나오면, 정답의 형태는 **정책을 통째로 끄는 것이 아니라 alert 로그로 차단된 도메인을 식별해 필요한 것만 허용 목록에 추가하는 것**이다. "규칙 그룹을 정책에서 제거한다", "기본 액션을 pass로 바꾼다"는 보기는 통제를 통째로 잃으므로 오답이다. 여기서도 **가장 좁은 예외**가 정답의 원리다.
+<!-- /more -->
 
 ## Route 53 Resolver DNS Firewall: 질의 계층 통제
 
@@ -262,6 +293,11 @@ aws route53resolver create-firewall-rule \
   --name block-malware-domains
 ```
 
+```demo
+w4d3-5-scs-c03
+```
+
+<!-- more -->
 DNS Firewall의 강력한 용도는 **DNS exfiltration(DNS 터널링) 차단**이다. 멀웨어가 데이터를 DNS 질의의 서브도메인에 인코딩해 외부로 빼내는 공격을, 알려진 C2 도메인 차단과 비정상 질의 패턴 알림으로 방어한다.
 
 ```bash
@@ -310,6 +346,7 @@ aws route53resolver associate-firewall-rule-group \
 DNS Firewall 규칙 그룹은 **VPC에 연결(associate)해야 적용된다.** 규칙 그룹을 만들고 규칙까지 넣었는데 차단이 안 되는 경우, 열에 아홉은 VPC 연결 누락이다. 또한 한 VPC에 여러 규칙 그룹을 연결하면 **연결 시 지정한 priority 순서**로 평가되고, 그룹 *안*에서는 규칙의 priority로 평가된다 — WAF와 마찬가지로 두 층의 우선순위가 존재한다. 그리고 DNS Firewall은 **VPC Resolver를 경유하는 질의에만** 적용되므로, 인스턴스가 `/etc/resolv.conf`를 고쳐 외부 DNS를 직접 보게 되면 통째로 우회된다.
 
 Network Firewall의 SNI/도메인 필터링과 DNS Firewall는 *계층이 다르다*. DNS Firewall는 "이름 해석" 단계에서 막아, 악성 도메인의 IP를 아예 못 받게 한다. Network Firewall는 "연결 시도" 단계에서 막아, IP를 알아도 그 연결을 차단한다. 둘은 보완적이다 — DNS를 우회해 직접 IP로 접속하는 멀웨어는 DNS Firewall를 통과하지만 Network Firewall stateful 규칙(IP/도메인)에 걸린다. 심층 방어(defense in depth)의 전형이다.
+<!-- /more -->
 
 ## Network Firewall vs Gateway Load Balancer 어플라이언스
 
@@ -325,9 +362,11 @@ Network Firewall의 SNI/도메인 필터링과 DNS Firewall는 *계층이 다르
 | 확장 | 자동 | 어플라이언스 Auto Scaling 그룹을 직접 설계 |
 | 적합한 상황 | AWS 네이티브로 빠르게 IPS·도메인 통제 | **규제·감사 요구로 특정 벤더 제품이 지정된 경우**, 온프레미스와 정책 통일 |
 
+<!-- more -->
 > 🎯 **시나리오**: "규제 기관이 인증한 특정 벤더의 차세대 방화벽을 반드시 사용해야 하고, 온프레미스와 동일한 정책을 클라우드에도 적용해야 한다"가 나오면 정답은 **GWLB + 벤더 어플라이언스**다. 반대로 "운영 인력을 늘리지 않고 아웃바운드 도메인 통제와 IPS를 적용하고 싶다"면 Network Firewall이다. 두 선지가 함께 나오면 판단 기준은 기술 성능이 아니라 **"벤더가 지정되어 있는가, 운영 부담을 질 수 있는가"** 두 가지다.
 
 두 방식은 배타적이지 않고 실제로는 겹쳐 쓰는 조직이 많다. North-South(인터넷 경계)는 규제 때문에 벤더 어플라이언스로, East-West(VPC 간)는 비용과 운영 부담 때문에 Network Firewall로 나누는 식이다. 이때 반드시 확인해야 할 것이 **트래픽이 두 검사기를 거치는 순서와 대칭성**이다. 검사기를 두 겹 쌓으면 라우팅 복잡도가 곱으로 늘고, 어느 한쪽에서 비대칭이 발생하면 그쪽 stateful 엔진만 조용히 오작동한다. 통제를 더하는 것이 언제나 안전을 더하는 것은 아니며, **검증할 수 없는 복잡도는 그 자체가 위험**이다.
+<!-- /more -->
 
 ## 로깅
 
@@ -353,8 +392,6 @@ Network Firewall는 **flow log**(연결 메타데이터)와 **alert log**(statef
 **중앙 검사 VPC**는 이 통제들을 조직 규모로 확장하는 형태다. TGW 허브 + 전용 inspection VPC + appliance mode + 라우팅 도메인 분리, 이 네 가지가 한 세트로 움직인다. 하나라도 빠지면 비대칭이나 라우팅 루프로 조용히 망가지며, 조용히 망가진다는 점이 가장 위험하다 — 방화벽은 살아 있는데 아무것도 검사하지 않는 상태가 될 수 있기 때문이다.
 
 마지막으로 오늘 반복해서 나온 운영 원칙 하나를 다시 적어 둔다. **먼저 관측(alert/Count)하고, 데이터로 예외를 좁게 설계한 뒤, 차단으로 전환한다.** WAF에서도, Shield 자동 완화에서도, Network Firewall에서도 같은 절차가 정답이었다. 서비스는 달라도 통제를 운영하는 방법은 하나다.
-
----
 
 ## 📝 연습 문제
 

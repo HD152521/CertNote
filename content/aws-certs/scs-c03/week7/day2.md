@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - AWS Config: 구성 항목·기록, 규칙(관리형/커스텀 Lambda), Conformance Pack, 자동 교정
 
 CloudTrail이 "누가 무엇을 했는가"(활동)를 기록한다면, **AWS Config**는 "리소스가 *지금* 그리고 *과거의 각 시점에* 어떤 상태였는가"(구성)를 기록한다. 둘은 보완 관계다. 침해 조사에서 CloudTrail은 `AuthorizeSecurityGroupIngress` 호출을 보여주지만, AWS Config는 그 결과 보안 그룹이 *0.0.0.0/0:22*로 열렸고 그것이 며칠간 지속됐다는 *상태와 시간선*을 보여준다.
@@ -44,6 +45,19 @@ Config의 기본 단위는 **Configuration Item(CI)**이다. CI는 특정 시점
 }
 ```
 
+```demo
+w7d2-1-scs-c03
+```
+
+```check
+q: Config가 기록하지 않으면 답하기 어려운 질문은?
+- 누가 API를 호출했나
++ 리소스가 언제부터 그 상태였나
+- 어떤 트래픽이 흘렀나
+why: Config는 시점별 상태 스냅샷을 구간으로 보존합니다.
+```
+
+<!-- more -->
 ### CI를 끝까지 읽는 법
 
 위 예시는 이해를 위해 줄인 것이고, 실제 CI에는 조사에서 결정적인 필드가 더 있다.
@@ -144,6 +158,7 @@ aws configservice describe-configuration-recorder-status
 Config는 *리전별 서비스*다. 각 리전에서 recorder를 켜야 그 리전 리소스를 기록한다. 또 IAM·CloudFront 같은 글로벌 리소스는 한 리전(보통 us-east-1)에서만 기록하도록 해 중복을 피한다. "Config를 켰는데 다른 리전 리소스가 평가되지 않는다"는 리전별 recorder 미설정이 원인이다.
 
 Config의 발상은 *infrastructure as a state machine*이다. 모든 리소스는 시간에 따라 상태가 바뀌는 상태 기계이고, Config는 그 상태 전이를 이벤트 소싱(event sourcing)처럼 기록한다. 덕분에 "2주 전 이 리소스는 어떤 상태였나"를 시간 여행하듯 조회할 수 있고, 이는 컴플라이언스 감사와 사고 조사의 토대가 된다.
+<!-- /more -->
 
 ## Config Rules: 규정 준수 평가
 
@@ -186,6 +201,11 @@ def lambda_handler(event, context):
     )
 ```
 
+```demo
+w7d2-2-scs-c03
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "AWS 관리형 규칙으로는 표현 못 하는 조직 특화 규칙(예: 모든 EBS가 *특정* CMK로 암호화돼야 함)을 평가하라." 정답은 Custom Lambda rule 또는 Custom Policy(Guard) rule. 단순 "암호화 여부"만이면 관리형 `encrypted-volumes`로 충분하지만, *특정 키* 강제는 커스텀이 필요하다.
 
 같은 규칙을 Lambda 없이 **Guard(Custom Policy rule)** 로 쓰면 이렇게 된다. 코드도 없고 배포할 함수도 없으므로 유지보수 부담이 훨씬 작다.
@@ -233,8 +253,6 @@ Config 규칙의 기본 동작은 **이미 존재하는 리소스**를 평가하
 
 사전 평가는 **모든 규칙이 지원하지는 않는다.** 그리고 사전 평가를 통과했다고 해서 탐지 평가가 자동으로 면제되지도 않는다. 둘은 같은 기준을 서로 다른 시점에 적용하는 별개의 통제이며, 파이프라인을 우회해 콘솔에서 직접 만든 리소스는 사전 평가를 거치지 않는다. 그래서 "사전 평가를 도입했으니 탐지 규칙은 꺼도 된다"는 판단은 언제나 틀리다 — 통제는 우회 경로가 존재하는 순간 보조 수단이 된다.
 
-![Config 규칙의 평가 결과 네 가지(INSUFFICIENT_DATA는 사각지대)와 배포 전 사전 평가 대 운영 중 탐지 평가의 시점](/diagrams/scs-c03-w7-config-evaluation-results.svg)
-
 ### 규칙 다루기: CLI
 
 ```bash
@@ -267,6 +285,7 @@ aws configservice start-remediation-execution \
 ```
 
 `get-resource-config-history`가 이 서비스의 존재 이유를 가장 잘 보여 주는 명령이다. 한 리소스의 모든 상태 변화를 시간 순으로 늘어놓고, 각 항목의 `relatedEvents`로 CloudTrail 이벤트에 바로 연결한다. 침해 조사에서 "이 보안 그룹의 지난 한 달"을 요청받으면 이 한 줄로 시작한다.
+<!-- /more -->
 
 ## Conformance Pack: 규칙·교정의 묶음 배포
 
@@ -292,6 +311,7 @@ Resources:
 
 Organizations와 결합하면 **organization conformance pack**으로 모든 멤버 계정에 동일한 규칙 세트를 배포하고, 위임 관리자(delegated administrator)가 집계된 준수 상태를 본다.
 
+<!-- more -->
 Conformance pack 템플릿에는 규칙만이 아니라 **교정 액션과 파라미터까지** 함께 담을 수 있다. 즉 "이 규정을 지키기 위한 판정 기준과 위반 시 조치"를 한 파일로 묶어 버전 관리한다.
 
 ```yaml
@@ -347,6 +367,7 @@ Resources:
 Conformance pack은 *compliance as code*의 구현이다. 규정 통제 항목(control)을 사람이 체크리스트로 점검하는 대신, 기계가 지속적으로 평가하는 코드로 바꾼다. 이것이 *continuous compliance*다 — 연 1회 감사 스냅샷이 아니라 변경이 일어나는 매 순간 평가한다. NIST 800-137의 ISCM(Information Security Continuous Monitoring) 개념과 직결된다.
 
 규제 산업의 감사 실무에서 오래 반복돼 온 실패 패턴이 이른바 "감사 주간 현상"이다. 감사가 예고되면 그 주에만 설정을 정돈하고, 감사관이 떠나면 운영 편의를 위해 하나둘 되돌아간다. 종이 체크리스트 기반 감사는 이 되돌림을 구조적으로 볼 수 없다 — **점(감사일)만 보고 선(1년)을 보지 못하기 때문**이다. Conformance pack과 Config 타임라인의 결합이 바꾸는 것이 바로 이 지점이다. "감사일에 준수했는가"가 아니라 "지난 1년 중 며칠을 위반 상태로 보냈는가"를 물을 수 있게 되고, 그 순간 준수는 이벤트가 아니라 상태가 된다. 클라우드 규제 대응이 종이 감사보다 강해질 수 있는 유일한 이유가 여기 있다.
+<!-- /more -->
 
 ## 자동 교정(Auto Remediation): 탐지를 넘어 수정으로
 
@@ -369,8 +390,19 @@ RemediationConfiguration:
 
 `Automatic: true`면 위반 탐지 즉시 교정이 실행된다(수동이면 콘솔에서 버튼으로 트리거). 교정용 IAM 역할(`AutomationAssumeRole`)에는 실제 수정 권한이 있어야 한다.
 
-![리소스 변경이 Configuration Item으로 기록되고, Config Rule이 평가해 NON_COMPLIANT가 나오면 SSM Automation이 리소스를 고친다 — 그 수정 자체가 새 CI를 만들어 평가가 다시 돈다](/diagrams/scs-c03-w7-config-remediation-flow.svg)
+```demo
+w7d2-4-scs-c03
+```
 
+```check
+q: Config 규칙 위반 시 자동으로 수정까지 하려면?
+- 규칙만 있으면 된다
++ 규칙에 교정 액션(SSM Automation)을 연결한다
+- Security Hub를 켠다
+why: 규칙은 평가만 합니다. 교정 액션을 붙이는 순간 그것은 대응입니다.
+```
+
+<!-- more -->
 자동 교정은 강력하지만 *루프*나 *서비스 중단*을 일으킬 수 있다. 예를 들어 운영상 필요한 0.0.0.0/0 규칙을 자동으로 닫아버리면 장애가 난다. 또 교정이 리소스를 바꾸면 새 CI가 생기고 규칙이 다시 평가되므로, 잘못 설계하면 변경→평가→교정 루프가 돈다. 운영 환경에서는 먼저 수동 교정 또는 알림만으로 검증한 뒤 자동화하는 것이 안전하다.
 
 > 🎯 **시나리오**: "퍼블릭 읽기 가능한 S3 버킷이 만들어지면 자동으로 차단하라." 정답: Config 규칙 `s3-bucket-public-read-prohibited` + SSM Automation 교정 `AWS-DisableS3BucketPublicReadWrite`를 `Automatic: true`로 연결. SCP로 막는 방법도 있지만, Config 교정은 *이미 만들어진* 리소스를 *되돌리는* 탐지·대응 통제이고, SCP는 *애초에 막는* 예방 통제다 — 둘의 계층(detective vs preventive)을 구분하는 것이 시험 포인트다.
@@ -390,6 +422,7 @@ RemediationConfiguration:
 2단계의 "예외 처리"가 특히 중요하다. Config 규칙의 `Scope`에는 리소스 타입뿐 아니라 **태그 키·값**을 지정할 수 있어서, `Exception=approved` 같은 태그가 붙은 리소스를 평가 대상에서 뺄 수 있다. 다만 이 장치는 양날의 검이다 — 태그를 붙일 수 있는 사람이 곧 규칙을 무력화할 수 있는 사람이 되기 때문이다. 그래서 예외 태그를 쓰는 조직은 거의 예외 없이 **"그 태그를 붙이는 행위 자체"를 별도로 감시**한다(CloudTrail의 `CreateTags`/`TagResource` 이벤트 경보). 통제를 우회하는 문을 만들 때는 그 문에도 카메라를 달아야 한다.
 
 교정용 역할(`AutomationAssumeRole`)의 권한은 조용히 비대해지기 쉽다. 교정 문서 하나를 추가할 때마다 필요한 권한이 늘고, 결국 "이 계정에서 거의 뭐든 고칠 수 있는 역할"이 만들어진다. 그런데 이 역할은 **SSM Automation이 사람 승인 없이 맡을 수 있는 역할**이다. 즉 교정 파이프라인을 장악하면 곧 그 권한을 얻는다. 자동 교정을 설계할 때는 규칙마다 별도의 최소 권한 역할을 두거나, 최소한 역할 신뢰 정책에 `aws:SourceAccount`·`ssm.amazonaws.com` 제한을 걸어야 한다. 보안 통제를 위해 만든 자산이 새로운 권한 상승 경로가 되는 것은 흔한 아이러니다.
+<!-- /more -->
 
 ## Config Aggregator: 다계정·다리전 집계
 
@@ -408,6 +441,11 @@ RemediationConfiguration:
                         └─ Advanced Query로 조직 전체를 한 번에 조회
 ```
 
+```demo
+w7d2-5-scs-c03
+```
+
+<!-- more -->
 aggregator는 **모으기만 할 뿐 켜 주지는 않는다.** 어떤 계정·리전에서 recorder가 꺼져 있으면 그 범위의 리소스는 집계 화면에 *위반으로도, 준수로도* 나타나지 않고 그냥 없는 것처럼 보인다. 이것이 다계정 환경에서 가장 위험한 실패 양상이다 — 대시보드가 초록색인 이유가 "안전해서"가 아니라 "안 보고 있어서"일 수 있기 때문이다. 그래서 조직 차원의 첫 번째 Config 규칙은 역설적이게도 **"모든 계정·리전에서 Config recorder가 켜져 있는가"** 를 확인하는 것이어야 한다.
 
 ```sql
@@ -434,6 +472,7 @@ WHERE resourceType = 'AWS::EC2::SecurityGroup'
 ```
 
 침해 조사에서 "측면 이동(lateral movement)" 경로를 재구성할 때 이 관계 그래프가 결정적이다. CloudTrail의 활동 로그와 Config의 상태·관계 그래프를 교차하면 공격의 전체 그림이 그려진다 — 이것이 내일(3일차) 네트워크 로깅, 그리고 5일차 종합으로 이어진다.
+<!-- /more -->
 
 ## Config를 쓸 때 비용이 새는 곳
 
@@ -451,8 +490,6 @@ Config의 과금은 크게 두 갈래다 — **기록된 구성 항목 수**와 
 ## 정리
 
 CloudTrail이 *사건*을 남긴다면 AWS Config는 *상태와 그 지속 시간*을 남긴다. 이 차이 하나가 "누가 열었나"와 "얼마나 오래 열려 있었나"를 가르고, 후자가 규제 통지와 피해 산정을 좌우한다. Config를 실무에서 쓴다는 것은 네 개의 결정을 내린다는 뜻이다. **무엇을 기록할 것인가**(recorder의 범위 — 리전마다 켜야 하고, 글로벌 리소스는 한 리전에서만, 그리고 만들어 놓고 `start`를 잊으면 아무것도 안 남는다), **무엇을 기준으로 볼 것인가**(관리형 → Guard → Lambda 순으로 내려가되 위에서 표현 가능하면 내려가지 않는다), **어디까지 자동으로 되돌릴 것인가**(교정은 관찰 → 수동 → 비프로덕션 자동 → 프로덕션 자동의 순서로만 켠다), **어떻게 조직 전체를 한 화면으로 볼 것인가**(organization conformance pack으로 배포하고 aggregator로 모은다). 그리고 이 모든 것 위에 하나의 경고가 있다 — 준수 대시보드의 초록색은 안전을 뜻하지 않을 수 있다. `INSUFFICIENT_DATA`와 recorder가 꺼진 리전은 위반으로 세어지지 않고 그냥 보이지 않으므로, 리포트를 읽을 때 **위반 건수보다 평가되지 않은 건수를 먼저 봐야 한다.**
-
----
 
 ## 📝 연습 문제
 
