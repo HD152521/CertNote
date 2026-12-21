@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 접근 제어와 보안: TCP Wrapper, SELinux, 로그 관리
 
-## 📌 핵심 정리
+오늘은 TCP Wrapper, SELinux, 로그 관리와 logrotate, 그리고 침입 탐지(IDS) 도구를 본다.
+
+## 오늘의 큰 그림
 
 - 보안은 다층 방어다 — 방화벽(네트워크) 안쪽에 **TCP Wrapper**(호스트 접근 제어) · **SELinux**(강제 접근 제어) · **로그 관리** · **IDS**가 겹겹이 놓인다.
 - TCP Wrapper 검사 순서: `hosts.allow` 먼저 → 일치하면 **허용하고 종료**, 없으면 `hosts.deny` → 둘 다 없으면 **기본 허용**.
@@ -8,7 +11,7 @@
 - 로그는 `/var/log`에. `wtmp`·`btmp`·`lastlog`는 **바이너리**라 `last`·`lastb`·`lastlog`로 읽는다. `rsyslog.conf`는 `facility.priority` 짝으로 **그 수준 이상**을 기록한다.
 - IDS는 패킷을 보는 **NIDS**(snort)와 파일 무결성을 보는 **HIDS**(tripwire·AIDE)로 갈린다. `fail2ban`은 로그를 보고 실패 IP를 자동 차단하되 설정은 `jail.local`에 쓴다.
 
-## TCP Wrapper: hosts.allow와 hosts.deny
+## TCP Wrapper 의 검사 순서
 
 > ⚠️ **시험 범위 vs 현행**: TCP Wrapper(`hosts.allow`/`hosts.deny`)는 CentOS 6/7 시절의 시험 범위 개념이다. RHEL 8부터(Rocky 8/9 포함) `tcp_wrappers`/`libwrap`이 제거되어 sshd·vsftpd가 두 파일을 더는 참조하지 않으므로 **현행 Rocky에서는 효과가 없다**. 실무에서는 firewalld(rich rule)나 sshd의 `AllowUsers`·`Match` 설정을 쓴다.
 
@@ -24,7 +27,19 @@
 
 **검사 순서(절대 암기)**: ① `/etc/hosts.allow`를 먼저 검사 → 일치하면 **허용하고 종료**. ② 없으면 `/etc/hosts.deny`를 검사 → 일치하면 **거부**. ③ 어느 쪽에도 없으면 **기본 허용**. 즉 **allow가 deny보다 우선**하며, 둘 다 해당 없으면 통과한다.
 
-![hosts.allow 를 먼저 보고 일치하면 허용, 없으면 hosts.deny 에서 일치 시 거부, 둘 다 없으면 기본 허용이다](/diagrams/linux-master-1-w11-tcpwrap-order.svg)
+```demo
+w11d4-tcpwrap-linux-master-1
+```
+
+```check
+q: TCP Wrapper 가 접근 제어 파일을 검사하는 순서는?
+- hosts.deny 를 먼저 보고 없으면 hosts.allow
++ hosts.allow 를 먼저 보고 없으면 hosts.deny
+- 두 파일을 동시에 보고 하나라도 거부면 차단
+why: allow 가 deny 보다 우선하며, 둘 다 해당 없으면 기본 허용입니다.
+```
+
+## hosts 파일 문법과 키워드
 
 - 파일의 문법은 `서비스 : 호스트` 형태다.
 
@@ -51,15 +66,19 @@ ALL : 127.0.0.1
 
 > ⚠️ **함정**: hosts.deny에 `ALL : ALL`을 넣어 전부 막은 뒤 hosts.allow에 자신을 허용하는 걸 빠뜨리면 SSH로 들어온 본인이 차단된다(방화벽과 같은 함정). 또한 TCP Wrapper는 `libwrap`을 사용하는 서비스(sshd, vsftpd 등)에만 적용된다 — 모든 서비스를 막는 만능 도구가 아니다.
 
-## SELinux: 강제 접근 제어(MAC)
-
-![rwx 권한(DAC)을 통과한 뒤 프로세스 타입과 파일 타입을 정책이 다시 검사(MAC)한다](/diagrams/linux-master-1-w11-selinux-check.svg)
+## SELinux: 강제 접근 제어
 
 - 표준 리눅스 권한(rwx, 소유자/그룹/기타)은 **임의 접근 제어(DAC)**다. 파일 소유자가 권한을 마음대로 바꿀 수 있고, root는 사실상 모든 것을 할 수 있다.
 - 문제: 웹 서버 같은 프로세스가 침해당하면 그 프로세스 권한으로 시스템 전체가 위험해진다.
 - **SELinux**(Security-Enhanced Linux)는 그 위에 **강제 접근 제어(MAC)**를 덧씌운다.
 - 모든 프로세스와 파일에 **보안 컨텍스트(security context)** 라벨을 붙이고, "이 컨텍스트의 프로세스는 저 컨텍스트의 파일만 건드릴 수 있다"는 정책을 커널이 강제한다.
 - root조차 이 정책을 벗어날 수 없다.
+
+```demo
+w11d4-selinux-linux-master-1
+```
+
+## SELinux 의 세 가지 모드
 
 ### SELinux의 세 가지 모드
 
@@ -87,6 +106,8 @@ vi /etc/selinux/config
 
 **일시 vs 영구**: `setenforce`는 enforcing↔permissive만 **일시적으로** 전환하며 재부팅하면 `/etc/selinux/config`의 값으로 돌아간다. `disabled`로 가거나 영구 변경하려면 `/etc/selinux/config` 파일을 수정하고 재부팅해야 한다. `setenforce`로는 disabled로 갈 수 없다는 점이 함정이다.
 
+## 보안 컨텍스트와 type
+
 ### 보안 컨텍스트
 
 - SELinux의 핵심은 모든 파일·프로세스에 붙는 **컨텍스트 라벨**이다.
@@ -104,6 +125,17 @@ ls -Z /var/www/html
 - 예: 아파치(httpd) 프로세스는 `httpd_t` 타입으로 실행되고, `httpd_sys_content_t` 타입의 파일만 제공할 수 있다.
 - 웹 콘텐츠를 엉뚱한 디렉터리에 두면 타입이 맞지 않아 "권한은 맞는데 접근이 거부되는" 현상이 생긴다.
 
+**chcon vs restorecon**: `chcon`은 컨텍스트를 직접 바꾸지만 임시적이라 `restorecon`이나 파일시스템 재라벨링 시 사라질 수 있다. 영구적으로는 `semanage fcontext`로 정책에 규칙을 등록한 뒤 `restorecon`으로 적용하는 것이 정석이다. `restorecon`은 정책에 정의된 "원래 있어야 할" 컨텍스트로 되돌린다.
+
+```check
+q: SELinux 보안 컨텍스트 `user:role:type:level` 에서 실제 접근 제어에 가장 중요한 것은?
+- user
+- level
++ type
+why: 접근 판정은 주로 프로세스 타입과 파일 타입의 관계로 이뤄집니다.
+```
+
+<!-- more -->
 ```bash
 # 파일의 컨텍스트(타입) 변경
 chcon -t httpd_sys_content_t /srv/web/index.html
@@ -116,11 +148,10 @@ getsebool -a
 setsebool -P httpd_can_network_connect on
 ```
 
-**chcon vs restorecon**: `chcon`은 컨텍스트를 직접 바꾸지만 임시적이라 `restorecon`이나 파일시스템 재라벨링 시 사라질 수 있다. 영구적으로는 `semanage fcontext`로 정책에 규칙을 등록한 뒤 `restorecon`으로 적용하는 것이 정석이다. `restorecon`은 정책에 정의된 "원래 있어야 할" 컨텍스트로 되돌린다.
-
 "권한(chmod)은 분명 맞는데 서비스가 파일에 접근 못 한다"면 SELinux 컨텍스트를 의심할 수 있다. 임시로 `setenforce 0`(permissive)로 바꿔 문제가 사라지면 원인은 SELinux다 — 단, 운영에서는 끄지 말고 컨텍스트를 올바르게 고쳐야 한다.
+<!-- /more -->
 
-## 로그 관리: /var/log와 rsyslog
+## /var/log 의 주요 로그
 
 - 시스템에서 일어나는 일은 대부분 로그로 남는다. 침입 분석·장애 추적의 기본 자료다.
 - 주요 로그 파일은 `/var/log` 아래에 모여 있다.
@@ -140,6 +171,8 @@ setsebool -P httpd_can_network_connect on
 | `/var/log/lastlog` | 사용자별 마지막 로그인 (`lastlog`로 조회) |
 
 > ⚠️ **바이너리 로그 주의**: `wtmp`, `btmp`, `lastlog`는 텍스트가 아닌 **바이너리** 파일이다. `cat`으로 열면 깨져 보이고, 각각 `last`, `lastb`, `lastlog` 전용 명령으로 읽어야 한다. 함정이 되기 쉽다.
+
+## rsyslog: facility 와 priority
 
 ### rsyslog.conf: facility와 priority
 
@@ -166,6 +199,15 @@ kern.*                         /var/log/kern.log
 
 **핵심 해석**: `*.info;mail.none;authpriv.none /var/log/messages`는 "모든 facility의 info 이상을 messages에 기록하되, mail과 authpriv는 제외"라는 의미다. `=` 기호를 붙이면(예: `mail.=info`) 정확히 그 수준만 잡는다. 이 facility.priority 짝 해석이 실기에서 필요하다.
 
+```check
+q: rsyslog.conf 의 `mail.err` 는 무엇을 기록하는가?
+- mail 의 err 수준만 정확히
+- 모든 facility 의 err
++ mail 의 err 이상(err, crit, alert, emerg)
+why: priority 를 지정하면 그 수준 이상이 기록되며, 정확히 그 수준만은 `=` 를 붙입니다.
+```
+
+<!-- more -->
 ```bash
 # rsyslog.conf 수정 후 적용
 systemctl restart rsyslog
@@ -173,14 +215,13 @@ systemctl restart rsyslog
 # 직접 로그를 발생시켜 테스트
 logger -p authpriv.notice "test message"
 ```
+<!-- /more -->
 
-## logrotate: 로그 순환과 보존
+## logrotate: 순환과 보존
 
 - 로그는 계속 쌓이면 디스크를 가득 채운다.
 - **`logrotate`**는 로그 파일을 주기적으로 잘라(rotate) 보관하고, 오래된 것은 삭제하거나 압축한다. 보통 cron으로 매일 실행된다.
 - 설정은 `/etc/logrotate.conf`(전역)와 `/etc/logrotate.d/`(서비스별)에 있다.
-
-![logrotate 가 로그를 번호순으로 밀어내고 압축·삭제한 뒤 새 파일을 만든다](/diagrams/linux-master-1-w11-logrotate.svg)
 
 ```bash
 # /etc/logrotate.d/myapp 예시
@@ -198,6 +239,13 @@ logger -p authpriv.notice "test message"
 }
 ```
 
+**rotate N의 의미**: `rotate 4` + `weekly`는 "매주 순환하며 최근 4개(약 4주치)를 보관"한다는 뜻이다. 순환되면 `myapp.log`→`myapp.log.1`→`myapp.log.2`...로 밀려나고, 5번째가 되면 가장 오래된 것이 삭제된다. `compress`가 있으면 `.gz`로 압축된다.
+
+```demo
+w11d4-logrotate-linux-master-1
+```
+
+<!-- more -->
 | 지시어 | 의미 |
 |--------|------|
 | `daily` / `weekly` / `monthly` | 순환 주기 |
@@ -210,8 +258,6 @@ logger -p authpriv.notice "test message"
 | `size N` | 지정 크기 초과 시 순환 |
 | `postrotate ... endscript` | 순환 후 실행할 스크립트(보통 서비스 reload) |
 
-**rotate N의 의미**: `rotate 4` + `weekly`는 "매주 순환하며 최근 4개(약 4주치)를 보관"한다는 뜻이다. 순환되면 `myapp.log`→`myapp.log.1`→`myapp.log.2`...로 밀려나고, 5번째가 되면 가장 오래된 것이 삭제된다. `compress`가 있으면 `.gz`로 압축된다.
-
 ```bash
 # 설정 문법 점검 + 강제 실행(디버그)
 logrotate -d /etc/logrotate.conf      # -d: 디버그(실제 실행 안 함, 시뮬레이션)
@@ -219,8 +265,9 @@ logrotate -f /etc/logrotate.conf      # -f: 강제 즉시 실행
 ```
 
 **직접 쳐보기**: `/etc/logrotate.d/`의 기존 파일(예: `syslog`)을 열어 어떤 지시어가 쓰였는지 보고, `logrotate -d`(디버그 모드)로 실제 파일을 건드리지 않고 어떤 동작이 일어날지 시뮬레이션해 본다. 또 `logger -p local0.err "hi"`로 메시지를 만든 뒤 `/var/log/messages`에서 추적해 facility.priority 동작을 눈으로 확인한다.
+<!-- /more -->
 
-## 침입 탐지(IDS) — 뚫린 뒤를 알아채는 겹
+## 침입 탐지: NIDS 와 HIDS
 
 - 앞의 세 겹은 "들어오지 못하게" 막고 "흔적을 남기는" 장치다.
 - 그러나 허용된 포트로 정상 접속처럼 들어오는 공격은 막히지 않는다.
@@ -234,6 +281,8 @@ logrotate -f /etc/logrotate.conf      # -f: 강제 즉시 실행
 | 잘 잡는 것 | 포트 스캔, 익스플로잇 패킷, 웜 확산 | 시스템 파일 변조, 백도어 설치, 반복 로그인 실패 |
 | 못 보는 것 | **암호화된 트래픽**의 내용 | 자기 호스트 밖에서 벌어지는 일 |
 | 대표 도구 | **snort**, suricata | **tripwire**, **AIDE**, fail2ban(로그 기반) |
+
+## fail2ban
 
 ### fail2ban: 로그를 보고 자동으로 차단하기
 
@@ -263,6 +312,9 @@ port     = ssh
 logpath  = /var/log/secure            # 데비안 계열은 /var/log/auth.log
 ```
 
+설정을 `jail.conf`에 직접 쓰면 패키지 업데이트 때 통째로 덮어써 사라진다 — 반드시 **`jail.local`**(또는 `jail.d/`)에 작성한다. 또 `ignoreip`에 관리 대역을 넣지 않으면 암호 오타 몇 번으로 **관리자 본인이 차단**되고, `logpath`가 배포판과 어긋나면(RHEL 계열 `/var/log/secure` vs 데비안 계열 `/var/log/auth.log`) jail이 떠 있어도 아무것도 잡지 못한다.
+
+<!-- more -->
 ```bash
 systemctl enable --now fail2ban
 fail2ban-client status                       # 활성 jail 목록
@@ -270,8 +322,9 @@ fail2ban-client status sshd                  # 해당 jail의 차단 IP 개수·
 fail2ban-client set sshd unbanip 1.2.3.4     # 수동 차단 해제
 fail2ban-client reload                       # 설정 다시 읽기
 ```
+<!-- /more -->
 
-설정을 `jail.conf`에 직접 쓰면 패키지 업데이트 때 통째로 덮어써 사라진다 — 반드시 **`jail.local`**(또는 `jail.d/`)에 작성한다. 또 `ignoreip`에 관리 대역을 넣지 않으면 암호 오타 몇 번으로 **관리자 본인이 차단**되고, `logpath`가 배포판과 어긋나면(RHEL 계열 `/var/log/secure` vs 데비안 계열 `/var/log/auth.log`) jail이 떠 있어도 아무것도 잡지 못한다.
+## snort: 패킷을 보는 NIDS
 
 ### snort: 패킷을 보는 NIDS
 
@@ -295,6 +348,8 @@ alert tcp any any -> 192.168.1.0/24 80 (msg:"passwd access"; content:"/etc/passw
 - **방향**: `->`(단방향), `<>`(양방향)
 - **옵션**: `msg`(경고 문구), `content`(페이로드에서 찾을 문자열), `sid`(룰 고유 번호, 사용자 정의는 1000000 이상), `rev`(룰 개정 번호)
 
+## tripwire 와 AIDE
+
 ### tripwire와 AIDE: 파일 무결성을 지키는 HIDS
 
 - 침입자가 남기는 가장 확실한 흔적은 **시스템 파일의 변조**다 — `/bin/ls`가 바꿔치기되거나 `/etc/passwd`에 계정이 몰래 추가되는 식.
@@ -308,16 +363,18 @@ alert tcp any any -> 192.168.1.0/24 80 (msg:"passwd access"; content:"/etc/passw
 | 무결성 검사 | `tripwire --check` | `aide --check` |
 | 정상 변경 반영 | `tripwire --update` | `aide --update` |
 
-- tripwire는 설정·정책을 사이트 키와 로컬 키로 서명해 보관하고(`twadmin`), 검사 리포트는 `twprint`로 읽는다.
-- AIDE는 기준 DB를 `/var/lib/aide/aide.db.gz`에 두며, `--init`이 만든 `aide.db.new.gz`를 관리자가 직접 이름을 바꿔 승격시키는 방식이다.
-
 기준 DB는 **시스템이 확실히 깨끗할 때(설치 직후) 만들어야** 의미가 있다. 이미 침해된 상태에서 `--init`을 하면 백도어까지 "정상"으로 등록되어 도구가 무력해진다. 또 DB와 설정을 그 서버의 쓰기 가능한 위치에만 두면 침입자가 함께 조작할 수 있으므로 읽기 전용 매체나 외부 저장소에 보관하는 것이 원칙이다.
 
 세 도구는 역할이 겹치지 않는다. `fail2ban`은 **로그에 드러난 반복 실패를 즉시 차단**(대응), `snort`는 **네트워크 패킷에서 공격 시그니처를 탐지**(NIDS), `tripwire`/`AIDE`는 **파일이 바뀌었는지 사후 확인**(HIDS)한다. 그래서 실무에서는 셋을 함께 배치한다.
 
-내일은 한 주를 종합 복습한다.
+<!-- more -->
+- tripwire는 설정·정책을 사이트 키와 로컬 키로 서명해 보관하고(`twadmin`), 검사 리포트는 `twprint`로 읽는다.
+- AIDE는 기준 DB를 `/var/lib/aide/aide.db.gz`에 두며, `--init`이 만든 `aide.db.new.gz`를 관리자가 직접 이름을 바꿔 승격시키는 방식이다.
 
-## 📖 용어
+내일은 한 주를 종합 복습한다.
+<!-- /more -->
+
+## 용어 정리
 
 - **TCP Wrapper** : `libwrap`을 쓰는 서비스에 한해 출발지 호스트를 검사해 접근을 통제하는 장치.
 - **hosts.allow / hosts.deny** : 각각 허용·거부 호스트 목록. **allow를 먼저 보고**, 둘 다 없으면 통과시킨다.

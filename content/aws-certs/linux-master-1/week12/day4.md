@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 프로세스·스케줄링·systemd 작업형: 운영 명령을 시나리오로 굳히기
 
-## 📌 핵심 정리
+오늘은 프로세스 우선순위, 작업 제어, cron과 at 예약, systemd 서비스 관리를 시나리오로 굳힌다.
+
+## 오늘의 큰 그림
 
 - 시스템 운영은 **프로세스를 다루고, 작업을 예약하고, 서비스를 관리하는 일**이다. 시나리오를 명령으로 옮기는 능력이 관건이다.
 - nice 값은 **낮을수록 우선순위가 높다**(-20~+19). 새 프로세스는 `nice`, 실행 중인 것은 `renice`. 음수는 root만 가능하다.
@@ -9,7 +12,7 @@
 - systemd에서 **`start`는 지금, `enable`은 부팅 시**로 서로 별개다. 한 번에 하려면 `enable --now`.
 - 유닛 파일을 고쳤으면 반드시 **`systemctl daemon-reload`**. 서비스 로그는 `journalctl -u 서비스`로 본다.
 
-## 프로세스 우선순위: nice / renice
+## nice 와 renice
 
 - 리눅스 프로세스는 **nice 값**(-20 ~ +19)으로 우선순위를 조절한다.
 - **값이 낮을수록 우선순위가 높다**.
@@ -36,9 +39,15 @@ nice 값은 **낮을수록 우선순위가 높다**(-20이 최고, +19가 최저
 
 > ⚠️ **함정**: `nice -n 10`은 우선순위를 **낮춘다**(양보한다). 직관과 반대다. "nice할수록(양보할수록) 우선순위가 낮아진다"고 외우면 헷갈리지 않는다. `renice`는 PID에는 `-p`, 사용자에는 `-u` 옵션을 쓴다.
 
-## 작업 제어: 포그라운드 / 백그라운드 / jobs
+```check
+q: nice 값이 +10 인 프로세스는 기본(0)보다 우선순위가 어떤가?
+- 더 높다
++ 더 낮다
+- 같다
+why: nice 값은 낮을수록 우선순위가 높고, +10 은 양보하는 쪽이라 우선순위가 낮아집니다.
+```
 
-![Ctrl+Z로 멈춘 작업을 bg는 백그라운드에서, fg는 포그라운드에서 재개하는 작업 상태 전이](/diagrams/linux-master-1-w12-job-states.svg)
+## 작업 제어: Ctrl+Z, bg, fg
 
 - 셸에서 실행 중인 작업을 전환하는 것이 작업 제어(job control)다.
 
@@ -54,6 +63,13 @@ nohup command &      # 로그아웃해도 계속 실행
 disown %1            # 작업을 셸에서 분리
 ```
 
+`Ctrl + Z`는 작업을 **일시 정지**(멈춤), `Ctrl + C`는 **종료**(SIGINT)다. 멈춘 작업은 `bg`로 백그라운드 재개하거나 `fg`로 다시 불러온다. 작업은 `%번호`로 가리킨다. 로그아웃해도 살아남게 하려면 `nohup`을 앞에 붙이고 `&`로 백그라운드 실행한다.
+
+```demo
+w12d4-job-linux-master-1
+```
+
+<!-- more -->
 | 동작 | 명령/키 |
 |------|---------|
 | 백그라운드 실행 | `command &` |
@@ -62,10 +78,9 @@ disown %1            # 작업을 셸에서 분리
 | 백그라운드 재개 | `bg %번호` |
 | 포그라운드 전환 | `fg %번호` |
 | 로그아웃 후 유지 | `nohup ... &` |
+<!-- /more -->
 
-`Ctrl + Z`는 작업을 **일시 정지**(멈춤), `Ctrl + C`는 **종료**(SIGINT)다. 멈춘 작업은 `bg`로 백그라운드 재개하거나 `fg`로 다시 불러온다. 작업은 `%번호`로 가리킨다. 로그아웃해도 살아남게 하려면 `nohup`을 앞에 붙이고 `&`로 백그라운드 실행한다.
-
-## 정기 작업 예약: crontab
+## crontab 명령
 
 - `crontab`은 정기 반복 작업을 예약한다.
 - 어제 파일 구조를 봤다면 오늘은 명령 사용법이다.
@@ -89,7 +104,7 @@ crontab -u alice -l  # alice의 crontab 목록
 
 > ⚠️ **함정**: `crontab -r`은 **확인 없이 모든 작업을 삭제**한다. 편집(`-e`)과 혼동하면 큰일이다. cron 사용 허용/차단은 `/etc/cron.allow`(허용 목록)와 `/etc/cron.deny`(차단 목록)로 제어한다. allow가 있으면 거기 적힌 사용자만, 없으면 deny에 없는 사용자가 쓸 수 있다.
 
-## 일회성 작업 예약: at
+## at: 한 번만 실행
 
 - `at`은 미래의 **한 번**만 실행할 작업을 예약한다(반복은 cron).
 
@@ -113,7 +128,7 @@ batch                    # 시스템 부하가 낮을 때 실행
 
 `at`은 한 번, `cron`은 반복이라는 점이 핵심 구분이다. `at` 작업 목록은 `atq`, 삭제는 `atrm`이다. `at` 사용 권한도 `/etc/at.allow`, `/etc/at.deny`로 제어한다.
 
-## 서비스 관리: systemd / systemctl
+## systemctl: start 와 enable
 
 - 현대 리눅스는 **systemd**가 서비스(데몬)를 관리한다.
 - `systemctl`이 핵심 명령이다.
@@ -147,6 +162,16 @@ systemctl list-unit-files --type=service  # 모든 서비스 + enable 여부
 | 설정 reload | `systemctl reload 서비스` |
 
 `start`/`stop`은 **지금** 동작, `enable`/`disable`은 **부팅 시** 자동 시작 여부다. 둘은 별개다 — `enable`만 하면 지금은 안 돌고, `start`만 하면 재부팅 후 안 돈다. "부팅 후에도 자동 시작"이 조건이면 반드시 `enable`이 필요하다. 한 번에 하려면 `enable --now`.
+
+```check
+q: 재부팅 후에도 nginx 가 자동으로 시작되게 하려면 반드시 필요한 것은?
++ systemctl enable nginx
+- systemctl start nginx
+- systemctl status nginx
+why: start 는 지금만, enable 은 부팅 시 자동 시작 등록입니다.
+```
+
+## 런레벨과 target
 
 ```bash
 # 런레벨 ↔ systemd target
@@ -204,7 +229,15 @@ systemctl restart myapp
 
 유닛 파일을 새로 만들거나 고친 뒤에는 반드시 `systemctl daemon-reload`를 실행해야 systemd가 변경을 인식한다. 이걸 빼면 `start`해도 옛 설정이 적용된다. 또 부팅 자동 시작은 유닛의 `[Install]` 섹션 `WantedBy`와 `systemctl enable`로 완성된다.
 
-## 로그 확인: journalctl
+```check
+q: 유닛 파일을 새로 만들거나 고친 뒤 systemd 가 변경을 인식하게 하는 명령은?
+- systemctl enable --now
+- journalctl -f
++ systemctl daemon-reload
+why: daemon-reload 를 빼면 start 해도 옛 설정이 적용됩니다.
+```
+
+## journalctl 로 로그 보기
 
 ```bash
 journalctl                     # 전체 로그
@@ -260,7 +293,7 @@ journalctl -n 20 --no-pager   # 최근 20줄 로그
 
 시나리오에 "부팅 후에도", "정기적으로"가 들어가면 영구 설정 명령을 골라야 한다. 다음 날은 오늘까지 배운 시스템 작업형 전체를 12문항 모의고사와 오답노트로 점검한다.
 
-## 📖 용어
+## 용어 정리
 
 - **nice 값** : 프로세스의 양보 정도(-20~+19). **낮을수록 우선순위가 높다**. 음수로 낮추려면 root가 필요하다.
 - **renice** : 이미 실행 중인 프로세스의 nice 값을 바꾸는 명령. PID는 `-p`, 사용자는 `-u`로 지정한다.

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - Nginx와 리버스 프록시: 이벤트 기반 웹 서버의 설계
 
-## 📌 핵심 정리
+오늘은 이벤트 기반 웹 서버 Nginx와 리버스 프록시를 본다.
+
+## 먼저 한눈에 보기
 
 - **Nginx 설정은 바깥에서 안으로 좁혀지는 블록의 중첩** — `http`(전역) → `server`(가상 호스트) → `location`(URL 경로). 안쪽이 바깥을 상속하고 필요한 부분만 덮어쓴다.
 - Apache 대응: **`listen`=Listen, `server_name`=ServerName, `root`=DocumentRoot, `index`=DirectoryIndex.**
@@ -8,7 +11,7 @@
 - 처리 모델이 본질적 차이 — **Apache는 연결당 프로세스/스레드, Nginx는 소수 워커의 이벤트 기반 비동기.** Nginx는 `.htaccess`가 없고 중앙 설정만 쓴다.
 - `nginx -t`(문법 검사) → **`nginx -s reload`(무중단 재적용)**. 동시 연결은 `worker_processes × worker_connections`이되 **OS의 fd 한계에 묶인다.**
 
-## Nginx 설치와 디렉터리 구조
+## Nginx 설치와 디렉터리
 
 ```bash
 # 설치
@@ -35,7 +38,15 @@ systemctl reload nginx
 
 `nginx -s reload`는 Apache 재시작과 결이 다르다. Nginx는 마스터 프로세스가 새 설정으로 새 워커를 띄우고, 기존 워커는 처리 중인 요청을 마저 끝낸 뒤 종료한다. 그래서 설정을 바꿔도 **연결이 끊기지 않는 무중단 reload**가 가능하다. 운영 중 서비스에 설정을 반영할 때 이 점이 큰 장점이다.
 
-## nginx.conf — 블록의 중첩 구조
+```check
+q: 연결을 끊지 않고 Nginx 설정을 새로 적용하는 명령은?
+- nginx -t
+- systemctl stop nginx
++ nginx -s reload
+why: 새 워커가 새 설정으로 뜨고 기존 워커는 처리 중인 요청을 끝낸 뒤 종료합니다.
+```
+
+## nginx.conf 블록 구조
 
 - Nginx 설정의 핵심은 **블록(컨텍스트)의 계층**이다.
 
@@ -79,6 +90,17 @@ http {
 | `server` | 가상 호스트 1개 | `listen`, `server_name`, `root` |
 | `location` | URL 경로 | 경로별 처리(파일·프록시·리다이렉트) |
 
+`worker_processes auto`는 CPU 코어 수만큼 워커를 띄우고, 각 워커는 `worker_connections` 개수만큼의 연결을 비동기로 처리한다. 이론상 동시 처리 가능 연결은 대략 `worker_processes × worker_connections`다. Apache(prefork)가 연결 하나당 프로세스 하나를 쓰는 것과 비교하면, Nginx는 소수의 워커로 수만 연결을 감당한다 — 이것이 정적 콘텐츠와 동시 접속에서 Nginx가 강한 이유다.
+
+```check
+q: Nginx 의 이론상 동시 처리 가능 연결 수는 대략 무엇으로 구하나?
+- keepalive_timeout × sendfile
++ worker_processes × worker_connections
+- listen 포트 수 × server 블록 수
+why: 워커 수와 워커당 연결 수의 곱이며, OS 의 파일 디스크립터 한계에 묶입니다.
+```
+
+<!-- more -->
 | 지시어 | 역할 |
 |--------|------|
 | `listen` | 수신 포트(Apache의 Listen) |
@@ -88,13 +110,10 @@ http {
 | `location` | URL 경로별 처리 규칙 |
 | `try_files` | 파일을 순서대로 찾아 없으면 지정 동작(=404 등) |
 
-`worker_processes auto`는 CPU 코어 수만큼 워커를 띄우고, 각 워커는 `worker_connections` 개수만큼의 연결을 비동기로 처리한다. 이론상 동시 처리 가능 연결은 대략 `worker_processes × worker_connections`다. Apache(prefork)가 연결 하나당 프로세스 하나를 쓰는 것과 비교하면, Nginx는 소수의 워커로 수만 연결을 감당한다 — 이것이 정적 콘텐츠와 동시 접속에서 Nginx가 강한 이유다.
-
 > ⚠️ **함정**: `server_name`이 여러 server 블록에서 매칭되지 않거나 비어 있으면, Nginx는 **해당 포트의 첫 server 블록 또는 `default_server`로 표시된 블록**을 기본으로 사용한다. 또한 `location` 매칭에는 우선순위가 있다 — 정확 일치(`=`)가 있으면 즉시 확정하고, 없으면 가장 긴 접두사 일치를 기억해 둔 뒤 정규식(`~`, `~*`)을 설정 파일에 적힌 순서대로 검사한다. 처음 맞는 정규식이 **일반 접두사보다 우선**하며, 맞는 정규식이 없을 때 기억해 둔 접두사를 쓴다. 단, 가장 긴 접두사에 `^~`가 붙어 있으면 정규식을 검사하지 않는다. 이를 혼동하면 엉뚱한 location이 처리된다.
+<!-- /more -->
 
-## 리버스 프록시 — Nginx의 대표 용도
-
-![클라이언트는 Nginx 80번만 보고, Nginx가 proxy_pass로 upstream의 백엔드들에 요청을 나눠 보낸다](/diagrams/linux-master-1-w9-reverse-proxy.svg)
+## 리버스 프록시
 
 - **리버스 프록시(reverse proxy)** : 클라이언트 요청을 받아 뒤편 애플리케이션 서버(백엔드)로 전달하고, 그 응답을 다시 돌려주는 중계자.
 - Nginx가 **가장 널리 쓰이는 용도**가 바로 이것이다.
@@ -125,14 +144,28 @@ http {
 | `proxy_pass` | 매칭된 요청을 지정한 백엔드로 전달 |
 | `proxy_set_header` | 백엔드로 전달할 때 헤더 추가·보존 |
 
+정방향 프록시(forward proxy)는 **클라이언트를 대신해** 외부로 나가는 중계자(예: 회사 내부에서 인터넷 접속을 거르는 프록시)다. 리버스 프록시는 반대로 **서버 앞단에서** 외부 요청을 받아 내부로 분배한다. 클라이언트는 백엔드의 존재를 모르고 Nginx만 본다. 이 구조로 백엔드를 숨기고(보안), 여러 대에 부하를 나누고(확장), TLS 종료·캐싱·압축을 한 곳에서 처리한다.
+
+```demo
+w9d4-proxy-linux-master-1
+```
+
+```check
+q: upstream 으로 정의한 백엔드 그룹에 요청을 전달할 때 쓰는 지시어는?
+- proxy_set_header
+- server_name
++ proxy_pass
+why: proxy_pass 가 매칭된 요청을 지정한 백엔드로 넘깁니다.
+```
+
+<!-- more -->
 ```text
 [클라이언트] → [Nginx :80] → [앱 서버 :8080]
               (리버스 프록시)   (실제 처리)
 ```
 
-정방향 프록시(forward proxy)는 **클라이언트를 대신해** 외부로 나가는 중계자(예: 회사 내부에서 인터넷 접속을 거르는 프록시)다. 리버스 프록시는 반대로 **서버 앞단에서** 외부 요청을 받아 내부로 분배한다. 클라이언트는 백엔드의 존재를 모르고 Nginx만 본다. 이 구조로 백엔드를 숨기고(보안), 여러 대에 부하를 나누고(확장), TLS 종료·캐싱·압축을 한 곳에서 처리한다.
-
 Nginx(엔진엑스)는 2004년 이고르 시쇼프(Igor Sysoev)가 C10K 문제 — 한 서버에서 1만 개 동시 연결을 처리하기 — 를 풀기 위해 만들었다. 당시 Apache의 프로세스/스레드 모델은 연결마다 자원을 잡아 1만 연결에서 메모리가 폭발했다. Nginx는 이벤트 기반 비동기 구조로 같은 하드웨어에서 훨씬 많은 연결을 버텼고, 이 효율 덕에 정적 서빙·리버스 프록시·로드 밸런서로 폭발적으로 퍼졌다. 오늘날 대형 사이트의 앞단에 거의 빠짐없이 Nginx가 놓이는 배경이다.
+<!-- /more -->
 
 ## 부하 분산 방식
 
@@ -188,9 +221,11 @@ http {
 | `keepalive_timeout` | 연결을 재사용해 핸드셰이크 비용 절감 |
 | `worker_connections` | 워커당 동시 연결 한계(동시 접속 규모 결정) |
 
+<!-- more -->
 > ⚠️ **함정**: 동시 접속이 많은데 연결이 거부된다면, 단순히 `worker_processes`만 늘려선 안 되고 `worker_connections`와 OS의 파일 디스크립터 한계(`worker_rlimit_nofile`, `ulimit -n`)를 함께 올려야 한다. 한쪽만 키우면 다른 쪽이 병목이 된다. 동시 연결 한계는 `worker_processes` × `worker_connections`이며, OS의 fd 한계에 묶인다.
+<!-- /more -->
 
-## Apache vs Nginx — 본질적 비교
+## Apache와 Nginx 비교
 
 | 항목 | Apache | Nginx |
 |------|--------|-------|
@@ -204,7 +239,7 @@ http {
 
 실무에서는 둘을 **함께** 쓰는 구성이 흔하다. Nginx를 맨 앞단에 두어 정적 파일·TLS·부하 분산을 처리하고, 동적 요청만 뒤편 Apache(또는 애플리케이션 서버)로 프록시하는 식이다. Nginx의 비동기 효율과 Apache의 풍부한 모듈 생태계를 모두 취하는 절충이다. 또한 Nginx에는 `.htaccess`가 없어 디렉터리별 분산 설정이 불가능한데, 이는 단점이 아니라 **모든 설정을 중앙에서 관리해 매 요청마다 디렉터리를 뒤지지 않으므로 더 빠르다**는 설계 철학의 결과다.
 
-## 직접 쳐보기 — Nginx 설정·검증
+## 직접 쳐보기
 
 ```bash
 # 1. 문법 검사

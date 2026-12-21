@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Samba: 윈도와 리눅스를 잇는 파일·프린터 공유
 
-## 📌 핵심 정리
+오늘은 윈도와 리눅스를 잇는 Samba의 데몬, 설정 파일, 계정, 접속 확인까지 본다.
+
+## 오늘의 큰 그림
 
 - **Samba** = 리눅스에서 윈도의 **SMB/CIFS** 프로토콜을 구현한 소프트웨어. 윈도와 리눅스 사이의 파일·프린터 공유를 가능하게 한다.
 - 데몬은 둘 — **smbd**(파일 공유·인증, TCP 139/445), **nmbd**(NetBIOS 이름 해석·브라우징, UDP 137/138).
@@ -8,7 +11,7 @@
 - Samba 계정은 리눅스 로그인 계정과 **별개**다. 리눅스 계정을 먼저 만든 뒤 `smbpasswd -a`로 Samba 비밀번호를 등록한다.
 - 접근은 **이중 관문** — `smb.conf`의 Samba 권한과 리눅스 파일시스템 권한을 **둘 다** 통과해야 한다. 수정 후에는 `testparm`으로 문법을 검증한다.
 
-## Samba의 정체: SMB/CIFS 프로토콜과 두 개의 데몬
+## Samba와 두 개의 데몬
 
 - 윈도 사용자는 탐색기에서 `\\서버\공유폴더`로 네트워크 드라이브를 잡고 싶어 하지만, 윈도는 **SMB/CIFS**(Server Message Block)를, 리눅스는 전통적으로 **NFS**를 쓴다. 이 간극을 메우는 도구가 **Samba**다.
 - **SMB**: 1980년대 IBM이 만들고 마이크로소프트가 발전시킨 네트워크 파일 공유 프로토콜. 후에 **CIFS**(Common Internet File System)로 확장돼 오늘날 윈도 네트워크 공유의 표준이 됐다.
@@ -20,11 +23,24 @@
 | `smbd` | 파일·프린터 공유, 사용자 인증 처리 | TCP 139, 445 |
 | `nmbd` | NetBIOS 이름 서비스, 네트워크 브라우징(이름→IP 해석) | UDP 137, 138 |
 
+`smbd`는 **파일 공유와 인증**, `nmbd`는 **NetBIOS 이름 해석과 브라우징**. 포트도 짝이 있다 — smbd는 139/445(TCP), nmbd는 137/138(UDP).
+
+```demo
+w11d1-daemon-linux-master-1
+```
+
+```check
+q: Samba에서 NetBIOS 이름 해석과 네트워크 브라우징을 맡는 데몬은?
+- smbd
+- rpcbind
++ nmbd
+why: nmbd 가 UDP 137/138 로 이름 해석을 하고, 파일 공유와 인증은 smbd 가 맡습니다.
+```
+
+<!-- more -->
 - `smbd`가 실제 파일 전송과 인증을 담당하는 핵심이다.
 - `nmbd`는 윈도의 "내 네트워크 환경"에 서버 이름이 보이게 해주는 이름 해석 서비스다.
 - 현대 환경에서는 DNS와 445 포트만으로도 동작하지만, 시험에서는 두 데몬의 역할 구분을 묻는다.
-
-`smbd`는 **파일 공유와 인증**, `nmbd`는 **NetBIOS 이름 해석과 브라우징**. 포트도 짝이 있다 — smbd는 139/445(TCP), nmbd는 137/138(UDP).
 
 Samba 패키지를 설치하면 보통 다음 명령으로 서비스를 다룬다.
 
@@ -41,8 +57,9 @@ service smb start
 ```
 
 **배포판 차이**: 서비스 이름이 배포판마다 다르다. RHEL/CentOS 계열은 `smb`, `nmb`, 데비안/우분투 계열은 `smbd`, `nmbd`가 서비스 이름이다. 설정 파일 위치도 RHEL은 `/etc/samba/smb.conf`로 동일하다.
+<!-- /more -->
 
-## smb.conf: Samba의 모든 것이 담긴 설정 파일
+## smb.conf 와 특수 섹션
 
 - Samba의 동작은 거의 전부 `/etc/samba/smb.conf` 하나로 결정된다.
 - 구조는 윈도의 INI 파일과 비슷하다 — **섹션(section)** 단위로 나뉜다.
@@ -86,6 +103,8 @@ service smb start
 
 `[homes]`는 마법 같은 섹션이다. 사용자 `kim`이 접속하면 Samba가 `[homes]` 정의를 복제해 `[kim]`이라는 가상 공유를 만들어 `kim`의 홈 디렉터리(`/home/kim`)로 연결한다. 그래서 별도로 사용자마다 공유를 정의할 필요가 없다.
 
+## security: 인증 방식 고르기
+
 ### [global] 섹션의 주요 지시어
 
 - `security` 지시어는 인증 방식을 결정하는 가장 중요한 항목이다.
@@ -101,9 +120,7 @@ service smb start
 - `server string` : 네트워크에서 보이는 서버 설명을 지정한다.
 - `%v`(버전), `%m`(클라이언트 NetBIOS 이름) 같은 **치환 변수**를 쓸 수 있다.
 
-## 공유 정의: 섹션별 지시어 정밀 해부
-
-![Samba 인증 뒤 smb.conf 권한과 리눅스 파일시스템 권한을 둘 다 통과해야 접근된다](/diagrams/linux-master-1-w11-samba-two-gates.svg)
+## 공유 정의와 이중 관문
 
 - 개별 공유 섹션에서 자주 쓰는 지시어를 정확히 알아야 실기에서 빈칸을 채울 수 있다.
 
@@ -120,6 +137,21 @@ service smb start
 | `create mask` | 새로 만든 파일의 권한 마스크 | `create mask = 0644` |
 | `directory mask` | 새로 만든 디렉터리의 권한 마스크 | `directory mask = 0755` |
 
+**권한의 이중 관문**: Samba 공유 접근은 두 단계 검사를 통과해야 한다. (1) `smb.conf`의 `valid users`/`writable` 같은 **Samba 수준 권한**, (2) 그 디렉터리에 대한 **리눅스 파일시스템 권한(chmod/chown)**. 둘 중 하나라도 막으면 접근이 거부된다. "smb.conf는 맞는데 쓰기가 안 된다"면 십중팔구 리눅스 디렉터리 권한 문제다.
+
+```demo
+w11d1-gates-linux-master-1
+```
+
+```check
+q: smb.conf 는 맞는데 쓰기가 안 될 때 가장 먼저 의심할 곳은?
+- nmbd 재시작
++ 리눅스 디렉터리 권한
+- workgroup 이름
+why: Samba 권한과 리눅스 파일시스템 권한을 둘 다 통과해야 하므로 디렉터리 권한을 먼저 봅니다.
+```
+
+<!-- more -->
 > ⚠️ **주의**: `writable = yes`와 `read only = no`는 **같은 뜻**이다. 둘을 동시에 모순되게 쓰면 마지막에 쓴 값이 이긴다. `valid users = @sales`처럼 그룹은 `@`를 앞에 붙인다(그룹 지정 기호).
 
 - 다음은 영업팀(`sales` 그룹)만 읽고 쓸 수 있는 공유 예시다.
@@ -134,10 +166,9 @@ service smb start
     create mask = 0660
     directory mask = 0770
 ```
+<!-- /more -->
 
-**권한의 이중 관문**: Samba 공유 접근은 두 단계 검사를 통과해야 한다. (1) `smb.conf`의 `valid users`/`writable` 같은 **Samba 수준 권한**, (2) 그 디렉터리에 대한 **리눅스 파일시스템 권한(chmod/chown)**. 둘 중 하나라도 막으면 접근이 거부된다. "smb.conf는 맞는데 쓰기가 안 된다"면 십중팔구 리눅스 디렉터리 권한 문제다.
-
-## testparm: 설정 파일 문법 검증
+## testparm 으로 검증하기
 
 - `smb.conf`를 수정한 뒤 오타를 잡으려면 **`testparm`**으로 문법을 검사한다.
 - 실무에서 서비스를 재시작하기 전에 반드시 거치는 단계다.
@@ -150,12 +181,14 @@ testparm
 testparm /etc/samba/smb.conf
 ```
 
-- 출력에 `Loaded services file OK.`가 나오면 문법은 정상이다.
-- 이어서 Enter를 누르면 실제로 적용될 모든 설정값을 펼쳐 보여준다.
-
 `smb.conf 수정 → testparm으로 검증 → systemctl restart smb → smbclient로 접속 테스트`. 이 순서로 작업한다.
 
-## smbpasswd: Samba 전용 계정 만들기
+<!-- more -->
+- 출력에 `Loaded services file OK.`가 나오면 문법은 정상이다.
+- 이어서 Enter를 누르면 실제로 적용될 모든 설정값을 펼쳐 보여준다.
+<!-- /more -->
+
+## smbpasswd: Samba 전용 계정
 
 - `security = user`에서는 접속자가 **Samba 비밀번호**를 가져야 한다.
 - 핵심은 이것이 리눅스 로그인 비밀번호(`/etc/shadow`)와 **별개**라는 점이다.
@@ -183,6 +216,15 @@ smbpasswd -a sambauser
 
 > ⚠️ **함정**: `smbpasswd -a`로 추가하기 전에 그 사용자가 `/etc/passwd`에 없으면 오류가 난다. "리눅스 계정 먼저, Samba 비밀번호 나중"의 순서를 헷갈리면 안 된다. 또한 `pdbedit -L`로 등록된 Samba 사용자 목록을 확인할 수 있다.
 
+```check
+q: Samba 사용자를 새로 등록하는 올바른 순서는?
+- smbpasswd -a 후 useradd
+- 두 단계 모두 smbpasswd 하나로
++ useradd 후 smbpasswd -a
+why: 리눅스 계정이 먼저 있어야 그 위에 Samba 비밀번호를 얹을 수 있습니다.
+```
+
+<!-- more -->
 ```bash
 # 등록된 Samba 사용자 목록 보기
 pdbedit -L
@@ -190,8 +232,9 @@ pdbedit -L
 # 상세 정보까지
 pdbedit -Lv
 ```
+<!-- /more -->
 
-## smbclient: 리눅스에서 SMB 공유 접속·테스트
+## smbclient 와 cifs 마운트
 
 - 서버 설정이 끝나면 클라이언트 쪽에서 접속을 확인해야 한다.
 - **`smbclient`**는 FTP와 비슷한 대화형 인터페이스로 SMB 공유에 접속하는 도구다.
@@ -218,7 +261,7 @@ mount -t cifs //LINUXSRV/sales /mnt/sales -o username=sambauser
 
 **mount 타입 정리**: 윈도/Samba 공유는 `mount -t cifs`(과거엔 `-t smbfs`), 리눅스끼리는 `mount -t nfs`. 시험에서 "윈도 공유 폴더를 리눅스에 마운트하는 타입"을 물으면 `cifs`다.
 
-## 한눈에 보는 Samba 구축 흐름
+## 구축 흐름 한눈에 보기
 
 ```bash
 # ① 설치
@@ -253,7 +296,7 @@ smbclient -L //localhost -U sambauser
 
 내일은 리눅스끼리의 표준 공유인 NFS를 다루며, Samba와 어떻게 다른지 비교한다.
 
-## 📖 용어
+## 용어 정리
 
 - **SMB/CIFS** : 윈도가 쓰는 네트워크 파일 공유 프로토콜. Samba가 리눅스에서 이것을 구현한다.
 - **smbd** : 파일·프린터 공유와 사용자 인증을 처리하는 Samba의 핵심 데몬. TCP 139/445를 쓴다.
