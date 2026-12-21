@@ -208,6 +208,244 @@ export const FLOWS: Record<string, FlowData> = {
       }
     ]
   },
+  "w2d1-kinesis-mla-c01": {
+    "nodes": [
+      {
+        "name": "프로듀서",
+        "sub": "클릭스트림·IoT"
+      },
+      {
+        "name": "KDS 샤드",
+        "sub": "1초 미만 처리"
+      },
+      {
+        "name": "소비자 앱들",
+        "sub": "각자 오프셋으로 독립 소비"
+      },
+      {
+        "name": "Firehose → S3",
+        "sub": "버퍼링 후 적재"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "프로듀서가 Kinesis Data Streams의 샤드로 레코드를 보냅니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "실시간 대시보드나 ML 피처 파이프라인 같은 여러 앱이 각자 오프셋으로 읽습니다"
+      },
+      {
+        "active": [
+          1,
+          3
+        ],
+        "text": "Firehose가 스트림을 받아 버퍼 크기나 시간 중 먼저 도달하는 조건에 S3로 떨굽니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "코드 없이 S3에 쌓기만 하면 되는 경우는 KDS 없이 Firehose만 써도 됩니다"
+      }
+    ]
+  },
+  "w2d2-pipeline-mla-c01": {
+    "nodes": [
+      {
+        "name": "S3 원본",
+        "sub": "raw 데이터"
+      },
+      {
+        "name": "Glue Crawler",
+        "sub": "스키마 자동 추론"
+      },
+      {
+        "name": "Data Catalog",
+        "sub": "메타데이터 저장소"
+      },
+      {
+        "name": "Glue ETL Job",
+        "sub": "Spark 서버리스 변환"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "Crawler가 S3를 스캔해 스키마를 추론합니다"
+      },
+      {
+        "active": [
+          1,
+          2
+        ],
+        "text": "카탈로그에 테이블을 만들어 \"무엇이 어디 있는지\"를 기록합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "ETL Job이 카탈로그 테이블을 읽어 데이터를 변환합니다"
+      },
+      {
+        "active": [
+          3,
+          0
+        ],
+        "text": "변환 결과를 S3에 다시 쓰면 Athena나 SageMaker가 같은 카탈로그로 읽습니다"
+      }
+    ]
+  },
+  "w2d3-split-mla-c01": {
+    "nodes": [
+      {
+        "name": "원본 데이터",
+        "sub": "전체"
+      },
+      {
+        "name": "train",
+        "sub": "탐색·학습용"
+      },
+      {
+        "name": "test",
+        "sub": "평가용"
+      },
+      {
+        "name": "특성 선택·변환 기준",
+        "sub": "train에서만 도출"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1,
+          2
+        ],
+        "text": "먼저 train/test를 나눕니다"
+      },
+      {
+        "active": [
+          1,
+          3
+        ],
+        "text": "탐색과 특성 선택, 변환 기준은 train에서만 도출합니다"
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "text": "test에는 같은 기준을 적용만 합니다"
+      },
+      {
+        "active": [
+          0
+        ],
+        "text": "전체 데이터로 EDA한 뒤 나누면 이미 누수가 시작된 것입니다"
+      }
+    ]
+  },
+  "w2d4-gpu-mla-c01": {
+    "nodes": [
+      {
+        "name": "S3 데이터",
+        "sub": "CSV·단일 거대 파일"
+      },
+      {
+        "name": "입력 경로",
+        "sub": "포맷·입력 모드·샤딩"
+      },
+      {
+        "name": "GPU",
+        "sub": "한 배치 0.1초 계산"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0,
+          1
+        ],
+        "text": "GPU가 한 배치를 0.1초에 계산하는데 데이터를 읽는 데 0.5초가 걸립니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "GPU는 대부분의 시간을 놀게 됩니다(GPU starvation)"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "Parquet 같은 효율적 포맷, Pipe·FastFile mode, 적절한 샤딩으로 입력을 먼저 빠르게 합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "병목이 입력인데 GPU만 키우는 것은 대부분 오답입니다"
+      }
+    ]
+  },
+  "w2d5-pipeline-mla-c01": {
+    "nodes": [
+      {
+        "name": "S3 원본",
+        "sub": "불변으로 쌓기"
+      },
+      {
+        "name": "Glue",
+        "sub": "카탈로그·변환"
+      },
+      {
+        "name": "Parquet + 날짜 파티션",
+        "sub": "재배치"
+      },
+      {
+        "name": "Athena·SageMaker",
+        "sub": "탐색과 학습"
+      }
+    ],
+    "steps": [
+      {
+        "active": [
+          0
+        ],
+        "text": "S3에 원본을 불변으로 쌓습니다"
+      },
+      {
+        "active": [
+          1
+        ],
+        "text": "Glue로 카탈로그화하고 변환합니다"
+      },
+      {
+        "active": [
+          2
+        ],
+        "text": "Parquet + 날짜 파티셔닝으로 재배치합니다"
+      },
+      {
+        "active": [
+          3
+        ],
+        "text": "Athena로 탐색하고 SageMaker가 그대로 학습에 읽습니다"
+      }
+    ]
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -436,6 +674,184 @@ export const PICKS: Record<string, PickData> = {
           3
         ],
         "note": "입력 분포 변화는 Model Monitor로 baseline과 비교합니다"
+      }
+    ]
+  },
+  "w2d1-ingest-mla-c01": {
+    "boxes": [
+      {
+        "name": "Firehose",
+        "sub": "코드 없이 S3 적재"
+      },
+      {
+        "name": "Kinesis Data Streams",
+        "sub": "1초 미만 · 다중 소비"
+      },
+      {
+        "name": "Managed Flink",
+        "sub": "스트림에 SQL 집계"
+      },
+      {
+        "name": "DataSync·Transfer Family",
+        "sub": "파일 서버·SFTP"
+      },
+      {
+        "name": "DMS",
+        "sub": "관계형 DB 지속 복제"
+      }
+    ],
+    "options": [
+      {
+        "label": "끊임없이 흘러오는 데이터를 코드 없이 S3에 쌓기만",
+        "on": [
+          0
+        ],
+        "note": "서버리스 Firehose로 충분합니다"
+      },
+      {
+        "label": "1초 미만 처리 + 여러 앱이 소비",
+        "on": [
+          1
+        ],
+        "note": "샤드 기반 Data Streams가 맞습니다"
+      },
+      {
+        "label": "스트림에 SQL 집계가 필요",
+        "on": [
+          2
+        ],
+        "note": "Managed Service for Apache Flink(Flink SQL)입니다"
+      },
+      {
+        "label": "온프레 파일 서버나 파트너 SFTP 업로드",
+        "on": [
+          3
+        ],
+        "note": "배치 수집은 DataSync, Transfer Family입니다"
+      },
+      {
+        "label": "관계형 DB를 지속 복제(CDC)",
+        "on": [
+          4
+        ],
+        "note": "DMS로 변경분을 계속 복제합니다"
+      }
+    ]
+  },
+  "w2d2-tools-mla-c01": {
+    "boxes": [
+      {
+        "name": "Glue Crawler",
+        "sub": "스키마 자동 추론"
+      },
+      {
+        "name": "Glue ETL Job",
+        "sub": "Spark 기반 변환"
+      },
+      {
+        "name": "Glue DataBrew",
+        "sub": "노코드 정제"
+      },
+      {
+        "name": "Data Catalog",
+        "sub": "메타데이터 저장소"
+      }
+    ],
+    "options": [
+      {
+        "label": "S3에 수천 개 파일이 있어 테이블을 일일이 정의하기 어렵다",
+        "on": [
+          0
+        ],
+        "note": "Crawler가 스캔해 테이블을 만들어 줍니다"
+      },
+      {
+        "label": "Spark로 대규모 변환을 서버리스로 돌린다",
+        "on": [
+          1
+        ],
+        "note": "ETL Job은 Spark(또는 Python Shell, Ray) 기반입니다"
+      },
+      {
+        "label": "코드 없이 시각적으로 데이터를 정제하고 싶다",
+        "on": [
+          2
+        ],
+        "note": "데이터 사이언티스트용 노코드 도구 DataBrew입니다"
+      },
+      {
+        "label": "어떤 데이터가 어떤 스키마로 어디 있는지 알아야 한다",
+        "on": [
+          3
+        ],
+        "note": "Athena·SageMaker가 함께 읽는 메타데이터 저장소입니다"
+      }
+    ]
+  },
+  "w2d3-tool-mla-c01": {
+    "boxes": [
+      {
+        "name": "Athena",
+        "sub": "서버리스 · S3 직접 쿼리"
+      },
+      {
+        "name": "Redshift",
+        "sub": "OLAP 데이터웨어하우스 · MPP"
+      }
+    ],
+    "options": [
+      {
+        "label": "S3 로그를 가끔 ad hoc으로 쿼리, 인프라 관리 없이",
+        "on": [
+          0
+        ],
+        "note": "서버리스에 스캔량 과금인 Athena가 맞습니다"
+      },
+      {
+        "label": "데이터를 적재해 두고 복잡한 쿼리를 반복",
+        "on": [
+          1
+        ],
+        "note": "적재형 MPP 웨어하우스인 Redshift가 맞습니다. 배치 설계가 성능을 좌우합니다"
+      }
+    ]
+  },
+  "w2d4-input-mla-c01": {
+    "boxes": [
+      {
+        "name": "File mode",
+        "sub": "전체 복사 후 학습"
+      },
+      {
+        "name": "Pipe mode",
+        "sub": "S3에서 스트리밍"
+      },
+      {
+        "name": "FastFile mode",
+        "sub": "필요할 때 지연 로드"
+      }
+    ],
+    "options": [
+      {
+        "label": "데이터가 디스크에 들어가고 완전 셔플이 중요",
+        "on": [
+          0
+        ],
+        "note": "디스크에 들어가는 중소 규모라면 File mode입니다"
+      },
+      {
+        "label": "디스크에 안 들어가는 대용량을 순차 접근",
+        "on": [
+          1
+        ],
+        "note": "다운로드 대기 없이 스트리밍으로 공급합니다"
+      },
+      {
+        "label": "디스크에 안 들어가고 일부 파일만 랜덤 접근",
+        "on": [
+          2
+        ],
+        "note": "File mode의 편의에 지연 로드를 더한 FastFile mode입니다"
       }
     ]
   },
