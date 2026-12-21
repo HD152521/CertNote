@@ -122,6 +122,61 @@ export const FLOWS: Record<string, FlowData> = {
       { active: [4], text: '계정이 있어도 필요한 GRANT 가 없으면 Access denied 입니다' },
     ],
   },
+  'w10d1-flow-linux-master-1': {
+    nodes: [
+      { name: '발신 MUA', sub: '메일 작성' },
+      { name: '발신 MTA', sub: 'SMTP' },
+      { name: '수신 MTA', sub: 'SMTP' },
+      { name: 'MDA', sub: '사서함에 배달' },
+      { name: '수신자 MUA', sub: 'POP3 / IMAP' },
+    ],
+    steps: [
+      { active: [0, 1], text: '발신자의 MUA 가 SMTP 로 발신 MTA 에 메일을 넘깁니다' },
+      { active: [1, 2], text: 'MTA 끼리는 SMTP 로 서버에서 서버로 메일을 옮깁니다' },
+      { active: [2, 3], text: 'MDA 가 받은 메일을 로컬 사용자 사서함에 최종 배달합니다' },
+      { active: [3, 4], text: '수신자의 MUA 가 POP3/IMAP 으로 사서함을 읽습니다' },
+    ],
+  },
+  'w10d2-mode-linux-master-1': {
+    nodes: [
+      { name: '클라이언트', sub: 'NAT 뒤일 수 있음' },
+      { name: '서버 :21', sub: '제어 채널' },
+      { name: '서버 :20', sub: '능동 모드 데이터' },
+      { name: '서버 고포트', sub: '수동 모드 데이터' },
+    ],
+    steps: [
+      { active: [0, 1], text: '두 모드 모두 먼저 21번 제어 연결로 로그인하고 명령을 보냅니다' },
+      { active: [0, 1], text: '능동 모드: 클라이언트가 PORT 로 "내 데이터 포트는 1500"이라고 알립니다' },
+      { active: [2, 0], text: '능동 모드: 서버가 20번에서 클라이언트 1500번으로 거꾸로 데이터 연결을 엽니다' },
+      { active: [0, 1], text: '수동 모드: 클라이언트가 PASV 로 요청하면 서버가 "포트 50000을 열어뒀다"고 알립니다' },
+      { active: [0, 3], text: '수동 모드: 클라이언트가 서버 50000번으로 데이터 연결을 엽니다' },
+    ],
+  },
+  'w10d3-auth-linux-master-1': {
+    nodes: [
+      { name: '클라이언트', sub: '개인키 보관' },
+      { name: 'known_hosts', sub: '접속했던 서버의 호스트 키' },
+      { name: 'sshd 서버', sub: '22번' },
+      { name: 'authorized_keys', sub: '허용할 공개키 목록' },
+    ],
+    steps: [
+      { active: [0, 2], text: '클라이언트가 서버에 접속합니다' },
+      { active: [0, 1], text: 'known_hosts 의 기록으로 "이 서버가 맞나"를 확인해 중간자 공격을 탐지합니다' },
+      { active: [2, 3], text: '서버가 authorized_keys 의 공개키로 도전(challenge)을 냅니다' },
+      { active: [0, 2], text: '클라이언트가 개인키로 답해 신원을 증명하면 비밀번호 없이 로그인됩니다' },
+    ],
+  },
+  'w10d4-xcs-linux-master-1': {
+    nodes: [
+      { name: '원격 응용프로그램', sub: 'X 클라이언트' },
+      { name: '내 앞 기기', sub: 'X 서버 · 화면·키보드·마우스' },
+    ],
+    steps: [
+      { active: [0], text: '원격에서 돌아도 응용프로그램은 항상 X 클라이언트입니다' },
+      { active: [0, 1], text: 'X 클라이언트가 DISPLAY 가 가리키는 X 서버에 "이렇게 그려줘"라고 요청합니다' },
+      { active: [1], text: '화면을 가진 내 앞 기기, 즉 X 서버가 하드웨어를 관리하며 실제로 그림을 그립니다' },
+    ],
+  },
 };
 
 export const PICKS: Record<string, PickData> = {
@@ -158,6 +213,62 @@ export const PICKS: Record<string, PickData> = {
       { label: '클라이언트에게 게이트웨이 알림', on: [2], note: 'option routers 입니다.' },
       { label: '클라이언트에게 DNS 서버 알림', on: [3], note: 'option domain-name-servers 입니다.' },
       { label: '이 서브넷의 공식 서버 선언', on: [4], note: 'authoritative 입니다.' },
+    ],
+  },
+  'w10d1-port-linux-master-1': {
+    boxes: [
+      { name: 'SMTP 25', sub: '발송 · 평문' },
+      { name: 'SMTPS 465', sub: '처음부터 SSL' },
+      { name: '제출 587', sub: 'STARTTLS' },
+      { name: 'POP3 110 / 995', sub: '다운로드 후 삭제' },
+      { name: 'IMAP 143 / 993', sub: '서버 보관 · 동기화' },
+    ],
+    options: [
+      { label: 'MTA 끼리 메일을 릴레이', on: [0], note: '25번은 MTA 간 릴레이 표준 포트입니다.' },
+      { label: '처음부터 SSL 로 감싸 발송', on: [1], note: '465 는 SMTPS 입니다.' },
+      { label: '인증된 사용자가 평문으로 시작해 STARTTLS 로 제출', on: [2], note: '587 은 메일 제출(submission) 포트입니다.' },
+      { label: '한 기기로 내려받고 서버에서 삭제', on: [3], note: 'POP3 는 110, 암호화는 995 입니다.' },
+      { label: '여러 기기에서 같은 사서함 동기화', on: [4], note: 'IMAP 은 143, 암호화는 993 입니다.' },
+    ],
+  },
+  'w10d2-secure-linux-master-1': {
+    boxes: [
+      { name: 'FTPS', sub: 'FTP + SSL/TLS' },
+      { name: 'SFTP', sub: 'SSH 기반' },
+    ],
+    options: [
+      { label: '제어와 데이터 두 채널을 그대로 쓴다', on: [0], note: 'FTPS 는 FTP 구조를 유지하며 990(암묵적) 또는 21(명시적)을 씁니다.' },
+      { label: '포트 22번 하나, sshd 로 충분', on: [1], note: 'SFTP 는 SSH 위의 단일 채널이라 별도 FTP 서버가 필요 없습니다.' },
+      { label: 'FTP 프로토콜을 전혀 쓰지 않는다', on: [1], note: 'SFTP 는 SSH File Transfer Protocol 입니다.' },
+      { label: '수동 포트 범위까지 방화벽에서 열어야 한다', on: [0], note: 'FTPS 는 데이터 포트 때문에 방화벽 설정이 까다롭습니다.' },
+    ],
+  },
+  'w10d3-fwd-linux-master-1': {
+    boxes: [
+      { name: '-L 로컬', sub: '내 쪽에서 원격 너머로' },
+      { name: '-R 원격', sub: '원격 쪽에서 내 쪽으로' },
+      { name: '-D 동적', sub: 'SOCKS 프록시' },
+    ],
+    options: [
+      { label: '직접 못 닿는 내부 DB 를 내 localhost 처럼 쓰기', on: [0], note: 'ssh -L 8080:db.internal:3306 alice@gateway 처럼 씁니다.' },
+      { label: '원격 서버 포트로 온 연결을 내 쪽 대상으로', on: [1], note: '-R 은 방향이 -L 과 정반대입니다.' },
+      { label: '브라우저의 모든 트래픽을 SSH 너머로', on: [2], note: '-D 는 특정 대상 없이 SOCKS 프록시로 동작합니다.' },
+    ],
+  },
+  'w10d5-port-linux-master-1': {
+    boxes: [
+      { name: '메일', sub: 'SMTP 25 · POP3 110 · IMAP 143' },
+      { name: 'FTP', sub: '21 제어 · 20 능동 데이터' },
+      { name: 'SSH / SFTP', sub: '22' },
+      { name: 'Telnet', sub: '23 · 평문' },
+      { name: 'VNC', sub: '5900 + N' },
+    ],
+    options: [
+      { label: '메일 발송과 수신', on: [0], note: '발송은 SMTP 25, 수신은 POP3 110 / IMAP 143 이며 암호화 포트는 465·587·993·995 입니다.' },
+      { label: '제어 채널과 능동 모드 데이터', on: [1], note: 'FTP 는 21 이 제어, 20 이 능동 데이터이고 FTPS 는 990 입니다.' },
+      { label: '원격 셸과 scp·sftp·터널을 한 포트로', on: [2], note: 'SSH 22 번 하나로 모두 처리합니다.' },
+      { label: '암호화 없는 레거시 원격 접속', on: [3], note: 'Telnet 은 23번 평문입니다.' },
+      { label: ':1 디스플레이의 원격 데스크톱', on: [4], note: '5900 + 1 = 5901 입니다.' },
     ],
   },
 };
