@@ -42,6 +42,7 @@ export type HomeKey =
   | 'inputLabel'
   | 'inputHint'
   | 'run'
+  | 'nextLabel'
   | 'stepLook'
   | 'stepCause'
   | 'stepFix'
@@ -100,6 +101,7 @@ export const homeStrings: Dict<HomeKey> = {
     stepLook: '무슨 일인지 확인',
     stepCause: '원인 찾기',
     stepFix: '고치기',
+    nextLabel: '다음에 누를 명령',
     stepDone: '(완료)',
     loadFailed: '실습기를 불러오지 못했습니다. 연결을 확인하고 페이지를 새로고침해 주세요.',
     solved: '복구 완료 — {time}, 명령 {n}번',
@@ -151,6 +153,7 @@ export const homeStrings: Dict<HomeKey> = {
     stepLook: 'See what is wrong',
     stepCause: 'Find the cause',
     stepFix: 'Fix it',
+    nextLabel: 'Try next',
     stepDone: '(done)',
     loadFailed: 'Could not load the practice terminal. Check your connection and reload the page.',
     solved: 'Recovered — {time}, {n} commands',

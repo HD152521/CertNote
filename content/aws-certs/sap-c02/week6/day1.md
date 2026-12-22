@@ -278,7 +278,7 @@ C) Rehost (MGN), Oracle on EC2
 D) Retain (Oracle 라이선스 유지)
 
 **정답: A**
-해설: DB 엔진 교체(Oracle → Aurora PG) + 코드 변경 없음 = Replatform. SCT로 스키마·PL/SQL 변환, DMS Full Load + CDC로 무중단 이전. Rehost는 EC2에서 Oracle을 계속 쓰므로 라이선스 비용 유지.
+해설: DB 엔진 교체(Oracle → Aurora PG), 앱 구조는 그대로 = Replatform. SCT로 스키마·PL/SQL 변환, DMS Full Load + CDC로 무중단 이전. Rehost는 EC2에서 Oracle을 계속 쓰므로 라이선스 비용 유지.
 
 ---
 

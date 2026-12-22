@@ -121,7 +121,7 @@ w15d1-5-sap-c02
 
 대규모 글로벌 마이그레이션은 **착륙장(Organizations·Control Tower·SCP) → 네트워크(DX 이중화·TGW·DX Gateway) → 마이그레이션(7R 의사결정·MGN·DMS+SCT) → 데이터 주권(SCP DenyRegions) → DR(Aurora Global) → 감사(Org Trail·Object Lock 7년)**가 한 덩어리로 맞물리는 설계다. 핵심 통찰은 (1) 계정은 가장 강한 격리 경계이고, (2) SCP는 권한을 주지 않고 천장만 씌우며 root도 막고, (3) 시간 제약이 있으면 Rehost 먼저 후 점진 최적화, (4) 데이터 주권은 GDPR/CLOUD Act라는 법에 뿌리를 둔다는 것이다.
 
-SAP 시험 매핑: (1) "EU 데이터 비EU 이동 차단·root도" → **SCP DenyRegions**, (2) "100여 대 서버 최소 다운타임" → **MGN(블록 레벨 연속 복제)**, (3) "Oracle→Aurora PostgreSQL" → **DMS + SCT(Refactor)**, (4) "7년 변경 불가 감사 로그" → **Object Lock Compliance**, (5) "다중 리전 SQL·RPO 분 단위" → **Aurora Global Database**, (6) "DX 장애 시 빠른 VPN 전환" → **DX 2회선 + VPN + BGP/BFD**, (7) "수십 TB + 제한 대역폭" → **Snowball + 온라인 델타**, (8) "TGW로 연결하되 일부 VPC 격리" → **다중 라우팅 테이블**. 다음 day는 정반대 극단 — 3명짜리 스타트업이 비용 0에서 100배 확장을 노리는 서버리스 우선 설계를 파고든다.
+SAP 시험 매핑: (1) "EU 데이터 비EU 이동 차단·root도" → **SCP DenyRegions**, (2) "100여 대 서버 최소 다운타임" → **MGN(블록 레벨 연속 복제)**, (3) "Oracle→Aurora PostgreSQL" → **DMS + SCT(Replatform)**, (4) "7년 변경 불가 감사 로그" → **Object Lock Compliance**, (5) "다중 리전 SQL·RPO 분 단위" → **Aurora Global Database**, (6) "DX 장애 시 빠른 VPN 전환" → **DX 2회선 + VPN + BGP/BFD**, (7) "수십 TB + 제한 대역폭" → **Snowball + 온라인 델타**, (8) "TGW로 연결하되 일부 VPC 격리" → **다중 라우팅 테이블**. 다음 day는 정반대 극단 — 3명짜리 스타트업이 비용 0에서 100배 확장을 노리는 서버리스 우선 설계를 파고든다.
 
 ## 📝 연습 문제
 
@@ -169,7 +169,7 @@ D) DMS + Schema Conversion Tool(SCT)
 
 **정답: D**
 
-해설: 이종 엔진 간 전환(Oracle→PostgreSQL)은 **Refactor/Replatform**이며, 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. B는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. C는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이종 엔진 전환 + 스키마 변환"은 DMS+SCT의 직답이다.
+해설: 이종 엔진 간 전환(Oracle→PostgreSQL)은 관리형 DB로 옮기는 **Replatform**이며(앱을 서버리스로 다시 짜는 것이 아니다), 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. B는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. C는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: "이종 엔진 전환 + 스키마 변환"은 DMS+SCT의 직답이다.
 
 ---
 
