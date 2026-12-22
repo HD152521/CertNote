@@ -1,26 +1,23 @@
+<!-- layout: steps -->
 # Day 3 - ElastiCache: 인메모리 캐시는 어떻게 DB를 살리는가
 
+오늘은 캐시다. 왜 빠른지, Redis와 Memcached, 캐싱 전략, 클러스터와 영속성을 본다.
+
+## 1. 캐시가 통하는 이유
+
+ElastiCache 같은 외부 캐시가 작동하는 근본 원리는 1960년대 컴퓨터 아키텍처가 발견한 **참조 지역성(locality of reference)** 원칙이다. 시간 지역성(temporal locality)은 "최근 접근한 데이터는 곧 다시 접근될 가능성이 높다", 공간 지역성(spatial locality)은 "한 데이터를 접근하면 주변 데이터도 접근될 가능성이 높다". 웹 서비스에서 **사용자 프로필, 상품 정보, 세션 데이터, 인기 게시글** 같은 객체는 모두 시간 지역성이 매우 높다 — 한 사용자가 자기 프로필을 5분 안에 N번 조회한다.
+
+캐시 효과를 정량화하는 표준 공식은 평균 접근 시간(Average Memory Access Time, AMAT) = Hit_time + Miss_rate × Miss_penalty이다. Hit_time이 0.5ms, Miss_rate가 5%, Miss_penalty가 50ms(DB 조회 + 캐시 저장)라면 AMAT = 0.5 + 0.05 × 50 = 3ms. Miss_rate를 1%로 낮추면 AMAT = 1ms로 떨어진다. 캐시 hit ratio가 1-2%만 개선돼도 평균 latency가 크게 줄 수 있는 이유가 여기 있다. "캐시 도입 후 latency가 줄지 않는다" 시나리오에서는 hit ratio를 의심한다.
+
+<!-- more -->
 캐시는 컴퓨터 시스템 모든 계층에 존재한다. CPU L1/L2/L3, OS 페이지 캐시, 디스크 컨트롤러 캐시, 브라우저 캐시, CDN — 그리고 애플리케이션과 DB 사이에는 **인메모리 캐시**가 들어선다. ElastiCache는 그 자리를 채우는 관리형 서비스로, Redis와 Memcached 두 엔진을 같은 콘솔에서 제공한다. 둘 다 인메모리지만 설계 철학이 정반대다 — Redis는 "데이터 구조 서버"를 표방하고, Memcached는 "단순한 분산 메모리 풀"을 표방한다. 이 차이가 시험과 실무 양쪽에서 구분해야 하는 지점이다.
 
 DVA-C03에서 ElastiCache는 보통 두 형태로 나온다. ① "DB 부하가 너무 높다 + 같은 쿼리가 반복된다" → 캐시 도입 ② "여러 EC2/ECS 인스턴스 간 세션 공유" → ElastiCache Redis. 그리고 한 단계 더 들어가면 "왜 캐시가 stale data를 보여주는가" — 즉 cache invalidation 전략을 묻는다. 오늘 다룰 내용은 이 세 층위 전부다.
 
-## 캐시는 왜 존재하는가 — Locality of Reference의 응용
-
-ElastiCache 같은 외부 캐시가 작동하는 근본 원리는 1960년대 컴퓨터 아키텍처가 발견한 **참조 지역성(locality of reference)** 원칙이다. 시간 지역성(temporal locality)은 "최근 접근한 데이터는 곧 다시 접근될 가능성이 높다", 공간 지역성(spatial locality)은 "한 데이터를 접근하면 주변 데이터도 접근될 가능성이 높다". 웹 서비스에서 **사용자 프로필, 상품 정보, 세션 데이터, 인기 게시글** 같은 객체는 모두 시간 지역성이 매우 높다 — 한 사용자가 자기 프로필을 5분 안에 N번 조회한다.
-
 DB 한 번의 디스크 I/O는 SSD라도 100μs ~ 1ms, HDD는 5-10ms. 반면 같은 데이터를 RAM에서 가져오면 100ns 이하. **약 1만~10만 배 차이**다. 한 페이지 렌더링에 100개의 객체가 필요한 SNS 피드를 떠올리면, DB로 100 RTT를 도는 것과 캐시로 100 RTT를 도는 차이는 페이지 응답 시간이 5초 vs 5ms 수준으로 갈린다.
+<!-- /more -->
 
-캐시 효과를 정량화하는 표준 공식은 평균 접근 시간(Average Memory Access Time, AMAT) = Hit_time + Miss_rate × Miss_penalty이다. Hit_time이 0.5ms, Miss_rate가 5%, Miss_penalty가 50ms(DB 조회 + 캐시 저장)라면 AMAT = 0.5 + 0.05 × 50 = 3ms. Miss_rate를 1%로 낮추면 AMAT = 1ms로 떨어진다. 캐시 hit ratio가 1-2%만 개선돼도 평균 latency가 크게 줄 수 있는 이유가 여기 있다. "캐시 도입 후 latency가 줄지 않는다" 시나리오에서는 hit ratio를 의심한다.
-
-## Redis vs Memcached: 설계 철학의 차이
-
-Memcached는 2003년 LiveJournal의 Brad Fitzpatrick이 만든, 정확히 "분산 메모리 캐시"만 하는 도구다. 데이터 모델은 단순히 키 → 바이트 문자열, TTL 옵션 하나뿐이다. 멀티스레드로 짜여서 한 노드에 코어가 많을수록 처리량이 선형으로 늘어난다.
-
-Redis는 2009년 Salvatore Sanfilippo가 만든, **데이터 구조 서버(data structure server)**를 표방하는 도구다.
-
-String 외에도 List, Hash, Set, Sorted Set, Stream, HyperLogLog, Geo, Bitmap — 9가지 자료구조를 in-memory로 제공하고, 각각에 대해 O(log N) 이하의 풍부한 연산을 지원한다.
-
-Redis는 **단일 스레드 이벤트 루프**(libevent 기반)로 짜였기 때문에 atomic operation이 자연스럽고, 대신 한 코어 이상 활용하려면 여러 인스턴스/샤드를 둬야 한다.
+## 2. Redis와 Memcached
 
 | 차원 | Redis | Memcached |
 |------|-------|-----------|
@@ -34,8 +31,6 @@ Redis는 **단일 스레드 이벤트 루프**(libevent 기반)로 짜였기 때
 | 키 만료 정책 | 다양 (volatile-lru, allkeys-lfu 등 8가지) | LRU 고정 |
 | 최대 값 크기 | 512MB | 1MB(기본) |
 
-Redis가 단일 스레드인데도 빠른 이유는 모든 명령이 **메모리 내 O(1) ~ O(log N) 연산**이고, network I/O가 libevent의 epoll 기반 비동기로 처리되기 때문이다. 한 코어로 100,000 QPS를 처리할 수 있는 것은 한 명령의 처리 시간이 마이크로초 수준이라 컨텍스트 스위치 비용이 오히려 손해이기 때문이다. Redis 6.0부터는 network I/O만 별도 스레드 풀로 분리("I/O threading")해서 멀티 코어를 일부 활용하지만, 명령 실행 자체는 여전히 단일 스레드를 유지한다. 이 설계로 atomic 보장과 성능을 함께 얻는다.
-
 | 결정 트리 |
 |----------|
 | 영속성/백업 필요 → **Redis** |
@@ -46,7 +41,27 @@ Redis가 단일 스레드인데도 빠른 이유는 모든 명령이 **메모리
 
 "ElastiCache로 게임 리더보드 만들기" 시나리오의 답은 Redis Sorted Set이다. ZADD/ZRANGE/ZREVRANK가 O(log N)에 동작해서 수십만 명 리더보드를 ms 단위로 처리한다. Memcached로는 같은 기능을 구현하기 어렵다(매번 전체를 로드해서 정렬해야 함). "leaderboard", "ranking", "real-time score"라는 단어가 보이면 Redis를 고른다.
 
-## 캐싱 전략 5종 — 같은 도구를 5가지 방식으로 쓰는 법
+```check
+q: 게임 리더보드에 맞는 것은?
++ Redis의 Sorted Set
+- Memcached
+- S3
+why: 정렬된 순위를 바로 다루는 자료구조가 있습니다.
+```
+
+<!-- more -->
+Memcached는 2003년 LiveJournal의 Brad Fitzpatrick이 만든, 정확히 "분산 메모리 캐시"만 하는 도구다. 데이터 모델은 단순히 키 → 바이트 문자열, TTL 옵션 하나뿐이다. 멀티스레드로 짜여서 한 노드에 코어가 많을수록 처리량이 선형으로 늘어난다.
+
+Redis는 2009년 Salvatore Sanfilippo가 만든, **데이터 구조 서버(data structure server)**를 표방하는 도구다.
+
+String 외에도 List, Hash, Set, Sorted Set, Stream, HyperLogLog, Geo, Bitmap — 9가지 자료구조를 in-memory로 제공하고, 각각에 대해 O(log N) 이하의 풍부한 연산을 지원한다.
+
+Redis는 **단일 스레드 이벤트 루프**(libevent 기반)로 짜였기 때문에 atomic operation이 자연스럽고, 대신 한 코어 이상 활용하려면 여러 인스턴스/샤드를 둬야 한다.
+
+Redis가 단일 스레드인데도 빠른 이유는 모든 명령이 **메모리 내 O(1) ~ O(log N) 연산**이고, network I/O가 libevent의 epoll 기반 비동기로 처리되기 때문이다. 한 코어로 100,000 QPS를 처리할 수 있는 것은 한 명령의 처리 시간이 마이크로초 수준이라 컨텍스트 스위치 비용이 오히려 손해이기 때문이다. Redis 6.0부터는 network I/O만 별도 스레드 풀로 분리("I/O threading")해서 멀티 코어를 일부 활용하지만, 명령 실행 자체는 여전히 단일 스레드를 유지한다. 이 설계로 atomic 보장과 성능을 함께 얻는다.
+<!-- /more -->
+
+## 3. Lazy Loading과 Write-Through
 
 캐시는 같은 ElastiCache 인스턴스라도 **어떤 시점에 무엇을 채우고 무엇을 지우는가**의 정책에 따라 시스템 일관성과 성능이 완전히 달라진다. 시험에선 이 5가지 전략을 명확히 구분해서 묻는다.
 
@@ -54,6 +69,15 @@ Redis가 단일 스레드인데도 빠른 이유는 모든 명령이 **메모리
 
 가장 널리 쓰는 패턴이다. **읽기 요청이 올 때만 캐시를 채운다**. 미스가 나면 DB를 조회한 뒤 캐시에 저장한다.
 
+### Write-Through
+
+쓰기 시점에 **DB와 캐시를 동시에 갱신**. 캐시가 항상 최신 상태.
+
+```demo
+w7-lazy-dva-c02
+```
+
+<!-- more -->
 ```python
 def get_product(product_id):
     cached = cache.get(f'product:{product_id}')
@@ -67,10 +91,6 @@ def get_product(product_id):
 - 장점: 실제로 조회된 데이터만 캐시 → 메모리 효율
 - 단점: 첫 요청은 항상 느림 (cold miss). 또한 DB가 갱신돼도 캐시는 모르므로 **stale data** 위험
 
-### Write-Through
-
-쓰기 시점에 **DB와 캐시를 동시에 갱신**. 캐시가 항상 최신 상태.
-
 ```python
 def update_product(product_id, data):
     db.put_item(Item=data)
@@ -79,11 +99,29 @@ def update_product(product_id, data):
 
 - 장점: 데이터 신선도 보장
 - 단점: 안 읽힐 데이터까지 캐시에 들어감 → 메모리 낭비. 쓰기 latency 증가
+<!-- /more -->
+
+## 4. 나머지 전략과 비교
 
 ### Write-Back (Write-Behind)
 
 쓰기 시 캐시만 먼저 갱신하고, **백그라운드로 DB에 비동기 flush**. 쓰기 성능 극대화.
 
+| 전략 | 데이터 신선도 | 쓰기 비용 | 메모리 효율 | 실무 빈도 |
+|------|--------------|----------|-------------|----------|
+| Lazy Loading | 약 (stale 가능) | 낮음 | 높음 | ★★★★★ |
+| Write-Through | 강 | 높음 | 낮음 (전부 캐시) | ★★★ |
+| Write-Back | 약 | 매우 낮음 | 낮음 | ★ |
+| Read-Through | 약 | 낮음 | 높음 | ★★ |
+| Refresh-Ahead | 강 | 중간 | 중간 | ★ |
+
+인기 게시물의 캐시가 만료되는 순간 수천 개의 동시 요청이 DB로 몰리는 문제를 thundering herd라고 한다. Facebook은 Memcached 클러스터에서 이 문제를 다루려고 **lease token** 메커니즘을 도입했다("Scaling Memcache at Facebook" 논문, NSDI 2013). 첫 miss 요청에게만 토큰을 발급하고, 나머지 요청은 잠시 기다리거나 stale 데이터를 사용한다. 이 패턴은 Redis에서 `SET NX EX`(분산 락 패턴) 또는 single-flight 패턴으로 구현한다. Lazy Loading만 단순하게 쓰면 인기 콘텐츠 만료 시점에 비슷한 문제가 생긴다.
+
+```demo
+w7-strategy-dva-c02
+```
+
+<!-- more -->
 - 장점: 쓰기 throughput 매우 높음
 - 단점: 캐시가 죽으면 미반영 데이터 손실. 데이터 정합성 보장이 어려워 ElastiCache로는 직접 구현보다는 Kafka/Kinesis 같은 큐를 사이에 두는 패턴을 권장
 - 안티패턴으로 알아 두는 것이 중요
@@ -102,23 +140,10 @@ def update_product(product_id, data):
 - 장점: 사용자 latency 일정
 - 단점: 예측이 빗나가면 불필요한 DB 호출. 모든 키에 적용하면 부하 폭증
 
-| 전략 | 데이터 신선도 | 쓰기 비용 | 메모리 효율 | 실무 빈도 |
-|------|--------------|----------|-------------|----------|
-| Lazy Loading | 약 (stale 가능) | 낮음 | 높음 | ★★★★★ |
-| Write-Through | 강 | 높음 | 낮음 (전부 캐시) | ★★★ |
-| Write-Back | 약 | 매우 낮음 | 낮음 | ★ |
-| Read-Through | 약 | 낮음 | 높음 | ★★ |
-| Refresh-Ahead | 강 | 중간 | 중간 | ★ |
-
-![Lazy Loading은 캐시 미스일 때만 DB를 읽어 채우고, Write-Through는 쓰기마다 DB와 캐시를 함께 갱신한다](/diagrams/dva-c02-w7-caching-strategies.svg)
-
 캐시 무효화가 어려운 이유는 **분산 시스템에서 데이터의 source of truth가 여러 곳에 복제될 때, 변경을 모든 복제본에 일관되게 전파하는 게 본질적으로 분산 합의(distributed consensus) 문제이기 때문**이다. ElastiCache + RDS 조합에서 "RDS에 직접 UPDATE를 친 데이터는 캐시에서 갱신되지 않는다"는 함정이 실무 사고로 이어진다. 해결책은 ① 모든 쓰기가 애플리케이션을 통과하도록 강제 ② DDB Streams/Debezium 같은 CDC로 캐시 무효화 이벤트 발행 ③ 짧은 TTL로 stale window를 제한.
+<!-- /more -->
 
-인기 게시물의 캐시가 만료되는 순간 수천 개의 동시 요청이 DB로 몰리는 문제를 thundering herd라고 한다. Facebook은 Memcached 클러스터에서 이 문제를 다루려고 **lease token** 메커니즘을 도입했다("Scaling Memcache at Facebook" 논문, NSDI 2013). 첫 miss 요청에게만 토큰을 발급하고, 나머지 요청은 잠시 기다리거나 stale 데이터를 사용한다. 이 패턴은 Redis에서 `SET NX EX`(분산 락 패턴) 또는 single-flight 패턴으로 구현한다. Lazy Loading만 단순하게 쓰면 인기 콘텐츠 만료 시점에 비슷한 문제가 생긴다.
-
-## Redis Cluster Mode: 데이터 분산의 16,384 슬롯
-
-ElastiCache Redis는 두 가지 토폴로지를 가진다.
+## 5. Cluster Mode
 
 **Cluster Mode Disabled**: 1 primary + 최대 5 replicas의 단일 샤드. 모든 키가 한 노드에 들어가므로 메모리 한도가 인스턴스 메모리 크기와 같다(예: cache.r7g.xlarge = 25GB).
 
@@ -134,14 +159,6 @@ ElastiCache Redis는 두 가지 토폴로지를 가진다.
 샤드 3의 primary 노드
 ```
 
-16,384는 임의의 숫자가 아니다. Redis 저자 antirez(Salvatore Sanfilippo)의 설계 노트에 따르면 다음 세 가지의 균형점이 16,384다.
-
-- 슬롯 매핑 정보를 모든 노드가 들고 있어야 하는데, 16K 슬롯은 ~2KB 비트맵으로 충분하다.
-- Redis 클러스터 최대 노드 수가 1,000개 정도로 설계됐으므로 슬롯/노드 비율이 16:1이면 데이터 분산 균등성이 좋다.
-- 클러스터 메시지를 가십 프로토콜로 교환할 때 메시지 크기에도 영향을 준다.
-
-Cluster Mode를 켜면 **트랜잭션과 multi-key 연산에 제약**이 생긴다. `MULTI/EXEC`나 `MGET`은 모든 키가 같은 슬롯에 있어야 한다. 해결책은 **hash tag**로, 키 이름에서 `{...}` 안의 부분만 해싱에 쓰도록 강제한다. 예: `user:{123}:profile`, `user:{123}:settings`는 둘 다 `{123}` 부분만 해싱되어 같은 슬롯에 위치하므로 `MGET user:{123}:profile user:{123}:settings`가 가능하다.
-
 | 모드 | 메모리 한도 | 처리량 | 복잡도 | 시나리오 |
 |------|-------------|--------|--------|---------|
 | Cluster Mode Disabled | 단일 노드 메모리 (최대 ~635GB) | 단일 primary 처리량 | 낮음 | 일반 캐시, 세션 |
@@ -149,25 +166,29 @@ Cluster Mode를 켜면 **트랜잭션과 multi-key 연산에 제약**이 생긴�
 
 > ⚠️ **함정**: Cluster Mode Enabled로 마이그레이션할 때 **클라이언트 라이브러리가 Cluster protocol을 지원**해야 한다. Java면 Jedis Cluster 클라이언트, Python이면 `redis-py-cluster`(또는 `redis-py 4.x`의 RedisCluster). 일반 Redis 클라이언트로 클러스터 endpoint에 접속하면 MOVED/ASK redirect를 처리 못 해 에러가 난다. 시험에서 "ElastiCache로 마이그레이션했더니 일부 명령이 실패" → 클라이언트 cluster 지원 확인.
 
-![키를 CRC16 mod 16384로 슬롯에 매핑하고 슬롯 범위를 가진 샤드(프라이머리와 레플리카)로 보내는 흐름](/diagrams/dva-c02-w7-redis-hash-slots.svg)
+```demo
+w7-slots-dva-c02
+```
 
-## Redis 영속성: RDB와 AOF의 trade-off
+<!-- more -->
+ElastiCache Redis는 두 가지 토폴로지를 가진다.
 
-Redis가 인메모리지만 영속성 옵션을 제공하는 이유는 **재시작 시 캐시 콜드 스타트**를 피하기 위해서다. 캐시가 비어 있으면 모든 요청이 DB로 몰려 thundering herd 사고가 난다. 영속성 메커니즘은 두 가지.
+16,384는 임의의 숫자가 아니다. Redis 저자 antirez(Salvatore Sanfilippo)의 설계 노트에 따르면 다음 세 가지의 균형점이 16,384다.
+
+- 슬롯 매핑 정보를 모든 노드가 들고 있어야 하는데, 16K 슬롯은 ~2KB 비트맵으로 충분하다.
+- Redis 클러스터 최대 노드 수가 1,000개 정도로 설계됐으므로 슬롯/노드 비율이 16:1이면 데이터 분산 균등성이 좋다.
+- 클러스터 메시지를 가십 프로토콜로 교환할 때 메시지 크기에도 영향을 준다.
+
+Cluster Mode를 켜면 **트랜잭션과 multi-key 연산에 제약**이 생긴다. `MULTI/EXEC`나 `MGET`은 모든 키가 같은 슬롯에 있어야 한다. 해결책은 **hash tag**로, 키 이름에서 `{...}` 안의 부분만 해싱에 쓰도록 강제한다. 예: `user:{123}:profile`, `user:{123}:settings`는 둘 다 `{123}` 부분만 해싱되어 같은 슬롯에 위치하므로 `MGET user:{123}:profile user:{123}:settings`가 가능하다.
+<!-- /more -->
+
+## 6. 영속성과 세션
 
 **RDB (Redis Database)**: 일정 간격(예: 5분에 100개 키 변경 시)으로 전체 메모리를 **바이너리 스냅샷**으로 디스크에 덤프. 파일 크기 작고 복원 빠름. 단점: 마지막 스냅샷 이후 데이터는 손실.
 
 **AOF (Append-Only File)**: 모든 쓰기 명령을 텍스트 로그로 디스크에 append. 데이터 손실 거의 0(`fsync everysec` 옵션). 단점: 파일 크기 큼, 복원 시 모든 명령 replay 필요해 느림.
 
 ElastiCache는 **자동 백업**(매일 1회 RDB 스냅샷, S3 저장)과 **수동 백업**을 지원한다. AOF는 ElastiCache Redis Cluster Mode Enabled에서는 비활성화돼 있고 Multi-AZ replica로 대체 권장.
-
-ElastiCache가 AOF를 권장하지 않는 이유는 ① fsync 비용으로 처리량이 30-50% 감소 ② Multi-AZ replica로 동일한 내구성 확보 가능 ③ AOF replay 시간 동안 서비스 불가. 즉 캐시 용도에서는 cost-benefit이 안 맞다.
-
-MemoryDB(2021년 출시)는 정확히 이 문제를 해결한 별개 서비스로, **multi-AZ transaction log**(DynamoDB와 유사한 메커니즘)로 strongly consistent + durable Redis를 제공한다. 가격은 ElastiCache의 약 2-3배.
-
-## 세션 관리: ElastiCache의 킬러 유스케이스
-
-스테이트풀 웹 애플리케이션에서 여러 EC2/ECS 인스턴스가 ALB 뒤에 있을 때, 사용자가 매 요청마다 다른 인스턴스로 라우팅되면 **세션 데이터 공유 문제**가 발생한다. 옛날엔 ALB sticky session으로 우회했지만, 이는 ① 인스턴스 다운 시 세션 손실 ② 로드 불균등 ③ Auto Scaling과 충돌이라는 문제가 있다.
 
 ElastiCache Redis로 세션을 외부화하면 모든 인스턴스가 같은 캐시를 본다. 구현 패턴:
 
@@ -198,25 +219,27 @@ def invalidate_session(sid):
     cache.delete(f'sess:{sid}')  # 로그아웃
 ```
 
+<!-- more -->
+Redis가 인메모리지만 영속성 옵션을 제공하는 이유는 **재시작 시 캐시 콜드 스타트**를 피하기 위해서다. 캐시가 비어 있으면 모든 요청이 DB로 몰려 thundering herd 사고가 난다. 영속성 메커니즘은 두 가지.
+
+ElastiCache가 AOF를 권장하지 않는 이유는 ① fsync 비용으로 처리량이 30-50% 감소 ② Multi-AZ replica로 동일한 내구성 확보 가능 ③ AOF replay 시간 동안 서비스 불가. 즉 캐시 용도에서는 cost-benefit이 안 맞다.
+
+MemoryDB(2021년 출시)는 정확히 이 문제를 해결한 별개 서비스로, **multi-AZ transaction log**(DynamoDB와 유사한 메커니즘)로 strongly consistent + durable Redis를 제공한다. 가격은 ElastiCache의 약 2-3배.
+
+### 세션 관리: ElastiCache의 킬러 유스케이스
+
+스테이트풀 웹 애플리케이션에서 여러 EC2/ECS 인스턴스가 ALB 뒤에 있을 때, 사용자가 매 요청마다 다른 인스턴스로 라우팅되면 **세션 데이터 공유 문제**가 발생한다. 옛날엔 ALB sticky session으로 우회했지만, 이는 ① 인스턴스 다운 시 세션 손실 ② 로드 불균등 ③ Auto Scaling과 충돌이라는 문제가 있다.
+
 ALB sticky session으로 세션을 관리하면 노드 한 대가 다운될 때 그 노드에 묶인 사용자의 세션이 모두 사라진다. ElastiCache Redis에 세션을 두고 Multi-AZ + 자동 페일오버를 쓰면 인스턴스가 다운돼도 세션이 유지된다.
+<!-- /more -->
 
-## 보안: AUTH, In-Transit Encryption, IAM 통합
-
-ElastiCache의 보안은 세 레이어로 구성된다.
+## 7. 보안, Serverless, MemoryDB
 
 **Network**: VPC 내부 endpoint만 제공(public endpoint 없음). Security Group으로 6379(Redis)/11211(Memcached) 포트를 애플리케이션 SG에만 허용.
 
 **Authentication**: Redis는 **AUTH 토큰**(Redis 5+) 또는 **RBAC**(Redis 6+, ElastiCache 6.0+). RBAC는 사용자별로 명령/키 ACL을 부여할 수 있다(예: read-only user는 GET/HGET만 허용). 2023년부터 **IAM authentication for ElastiCache Redis**가 추가되어 RDS IAM Auth와 비슷한 방식으로 동작 — IAM 정책으로 `elasticache:Connect` 허용 + Redis 사용자에 IAM 인증 매핑.
 
-**Encryption**:
-- In-transit: TLS 활성화 옵션 (생성 시 설정, 사후 변경 시 백업/복원 필요)
-- At-rest: KMS로 EBS 볼륨 암호화
-
 > ⚠️ **함정**: ElastiCache는 **퍼블릭 IP를 가질 수 없다**. 외부에서 접속하려면 ① VPN ② Direct Connect ③ EC2 bastion + SSH tunnel 셋 중 하나. "온프레미스에서 ElastiCache 직접 접근" 시나리오의 답은 VPN/Direct Connect다.
-
-## ElastiCache Serverless (2023 GA)
-
-전통적 ElastiCache는 노드 클래스를 선택해야 한다(`cache.r7g.large` 등). Serverless 옵션은 용량 결정을 AWS에 위임하고 **ECPU(읽기/쓰기 단위) + 저장 GB로 과금**한다. 트래픽이 예측 불가능하거나 짧은 burst가 잦은 워크로드에 유리. 단점: 단가가 reserved 노드 대비 비싸므로 안정적 트래픽엔 손해.
 
 | 차원 | ElastiCache (Provisioned) | ElastiCache Serverless |
 |------|---------------------------|------------------------|
@@ -225,10 +248,6 @@ ElastiCache의 보안은 세 레이어로 구성된다.
 | 최소 비용 | 노드 1개 시간당 | 매우 낮음 |
 | 최대 확장 | 수동 scale-up/out | 자동 |
 | 시나리오 | 예측 가능한 워크로드 | 변동 큰 워크로드 |
-
-## MemoryDB vs ElastiCache Redis: 캐시 vs 주 DB
-
-MemoryDB는 2021년 출시된 **Redis 호환 in-memory DB**다. ElastiCache와 같은 Redis API를 쓰지만, 내부 아키텍처가 다르다 — 모든 쓰기가 **multi-AZ transaction log**(DynamoDB 기반)에 동기 복제된 후 ack을 반환. 즉 RDS Multi-AZ와 같은 RPO≈0 durability를 ms 단위 latency로 제공한다.
 
 | 항목 | ElastiCache Redis | MemoryDB |
 |------|-------------------|----------|
@@ -239,20 +258,36 @@ MemoryDB는 2021년 출시된 **Redis 호환 in-memory DB**다. ElastiCache와 �
 | 가격 | 기준 | ElastiCache의 2-3배 |
 | 적합 사용 | 캐시, 세션 | 마이크로서비스 주 DB |
 
+<!-- more -->
+ElastiCache의 보안은 세 레이어로 구성된다.
+
+**Encryption**:
+- In-transit: TLS 활성화 옵션 (생성 시 설정, 사후 변경 시 백업/복원 필요)
+- At-rest: KMS로 EBS 볼륨 암호화
+
+### ElastiCache Serverless (2023 GA)
+
+전통적 ElastiCache는 노드 클래스를 선택해야 한다(`cache.r7g.large` 등). Serverless 옵션은 용량 결정을 AWS에 위임하고 **ECPU(읽기/쓰기 단위) + 저장 GB로 과금**한다. 트래픽이 예측 불가능하거나 짧은 burst가 잦은 워크로드에 유리. 단점: 단가가 reserved 노드 대비 비싸므로 안정적 트래픽엔 손해.
+
+### MemoryDB vs ElastiCache Redis: 캐시 vs 주 DB
+
+MemoryDB는 2021년 출시된 **Redis 호환 in-memory DB**다. ElastiCache와 같은 Redis API를 쓰지만, 내부 아키텍처가 다르다 — 모든 쓰기가 **multi-AZ transaction log**(DynamoDB 기반)에 동기 복제된 후 ack을 반환. 즉 RDS Multi-AZ와 같은 RPO≈0 durability를 ms 단위 latency로 제공한다.
+
 신규 마이크로서비스에서 "단일 entity 조회/수정이 주된 워크로드 + ms 단위 응답 필요 + DB-grade durability"라면 RDS보다 MemoryDB가 적합한 경우가 있다. 단가가 비싸지만 DB Proxy/replica/백업 운영을 단순화한다. "마이크로초 latency + durable"이라는 키워드 조합이 나오면 MemoryDB를 고려한다.
+<!-- /more -->
 
 ## 정리
-
-ElastiCache는 단순해 보이지만 **엔진 선택(Redis vs Memcached) → 토폴로지 선택(Cluster Mode On/Off) → 캐싱 전략(Lazy/Write-Through/...) → 무효화 메커니즘** 네 층의 의사결정이 누적된다. 각 층의 선택이 일관성, 성능, 비용을 다르게 좌우하므로 시험 시나리오는 "주어진 요구사항에서 어느 조합이 최적인가"를 묻는다.
-
-시나리오를 풀 때 쓰는 결정 두 가지를 다시 정리한다.
 
 - **영속성, Multi-AZ, 복잡한 자료구조가 하나라도 필요하면 Redis를 고른다.**
 - **캐시 stale 위험이 있으면 lazy loading을 단독으로 쓰지 않는다.** TTL을 짧게 잡고 이벤트 기반 무효화나 write-through를 결합한다.
 
-다음 글에서는 Aurora — RDS의 호환만 유지하면서 스토리지·복제 레이어를 완전히 재설계한 별개 엔진 — 의 내부 구조와 Aurora Serverless v2를 본다.
+<!-- more -->
+ElastiCache는 단순해 보이지만 **엔진 선택(Redis vs Memcached) → 토폴로지 선택(Cluster Mode On/Off) → 캐싱 전략(Lazy/Write-Through/...) → 무효화 메커니즘** 네 층의 의사결정이 누적된다. 각 층의 선택이 일관성, 성능, 비용을 다르게 좌우하므로 시험 시나리오는 "주어진 요구사항에서 어느 조합이 최적인가"를 묻는다.
 
----
+시나리오를 풀 때 쓰는 결정 두 가지를 다시 정리한다.
+
+다음 글에서는 Aurora — RDS의 호환만 유지하면서 스토리지·복제 레이어를 완전히 재설계한 별개 엔진 — 의 내부 구조와 Aurora Serverless v2를 본다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,10 +1,27 @@
+<!-- layout: steps -->
 # Day 5 - Week 1 통합 복습: 운영자 시나리오로 다시 보는 첫 주
 
+1주차를 복습한다. 전체 지도, 반복되는 함정, CLI, 자기진단 순서다.
+
+## 1. 한 장 지도
+
+운영자의 일상 디버깅 흐름은 이 그림 위에서 다음 순서로 흐른다.
+
+1. **증상 포착**: CloudWatch alarm / Health Dashboard / 사용자 클레임
+2. **원인 후보 좁히기**: CloudTrail에서 직전 5~30분의 write API 이벤트
+3. **권한 문제 의심**: IAM Policy Simulator + Access Analyzer + errorMessage 정독
+4. **인프라 문제 의심**: AWS Health(SHD/PHD) + Service Quotas
+5. **계정 단위 보안 위반 의심**: Config + GuardDuty + Security Hub finding
+6. **복구 후 사후 점검**: TAM·support 케이스 / RCA 문서화 / Config 룰 보강
+
+```demo
+w1d5-1-soa-c02
+```
+
+<!-- more -->
 한 주 동안 본 그림은 **AWS의 물리 지도(Region / AZ / Edge)**, **그 위에서 누가 무엇을 책임지는가(Shared Responsibility)**, **누가 무엇을 할 수 있게 할까(IAM의 6단계 평가 알고리즘)**, 그리고 **수십·수백 개 계정을 한 거버넌스 아래 묶는 법(Organizations / SCP / Identity Center)** 네 가지였다. 이 네 그림이 SOA-C03 모든 시나리오의 배경이다. 시험 문제를 풀 때 답이 바로 안 보이면 "이 시나리오는 네 개 중 어디를 묻는가"부터 분류하는 습관을 들이면, 보기에서 정답이 자연스럽게 떠오른다.
 
 이 주의 내용이 머릿속에 깔려 있어야 다음 주의 CloudWatch·Config·CloudTrail이 자연스럽게 위에 얹힌다. 알람이 울렸을 때 "어느 리전의 어느 AZ에서, 누구(IAM principal)가, 어떤 권한 평가 경로로, 어떤 계정에서, 어떤 SCP·boundary 한도 안에서" 일을 했는지를 거꾸로 추적하는 게 운영자의 일상이다. 그 추적을 가능하게 만드는 인프라가 이 주의 주제였다.
-
-## 운영자의 머릿속 지도: 한 장으로 다시 보기
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -35,23 +52,22 @@
 └─────────────────────────────────────────────────────────┘
 ```
 
-운영자의 일상 디버깅 흐름은 이 그림 위에서 다음 순서로 흐른다.
-
-1. **증상 포착**: CloudWatch alarm / Health Dashboard / 사용자 클레임
-2. **원인 후보 좁히기**: CloudTrail에서 직전 5~30분의 write API 이벤트
-3. **권한 문제 의심**: IAM Policy Simulator + Access Analyzer + errorMessage 정독
-4. **인프라 문제 의심**: AWS Health(SHD/PHD) + Service Quotas
-5. **계정 단위 보안 위반 의심**: Config + GuardDuty + Security Hub finding
-6. **복구 후 사후 점검**: TAM·support 케이스 / RCA 문서화 / Config 룰 보강
-
-![장애가 났을 때 증상 포착부터 CloudTrail, 권한, 인프라, 보안 점검, 사후 정리까지 6단계로 이어지는 디버깅 흐름](/diagrams/soa-c02-w1-debug-flow.svg)
-
 이 흐름이 머릿속에 있으면 "장애 났다"는 한 줄에서 "5분 안에 콘솔의 어느 화면을 열어야 하는가"가 자동으로 결정된다. 시험에서 "처음에 봐야 할 도구는?" 같은 문제는 거의 이 표에서 답이 나온다.
+<!-- /more -->
 
-## 함정 모음: 운영자가 같은 실수를 반복하는 6가지
+## 2. 반복되는 함정
 
 이 주의 내용을 종합하면 다음 6가지가 운영자가 같은 사고를 반복하는 패턴이다.
 
+```check
+q: 계정의 권한 상한을 조직 차원에서 거는 것은?
+- IAM Group
++ SCP
+- 버킷 정책
+why: SCP는 OU와 계정에 거는 가드레일입니다.
+```
+
+<!-- more -->
 1. **Management Account에 워크로드 두기**: SCP가 안 통하는 계정인데 EC2·RDS를 띄워두면 root 키 유출 시 무방비. AWS Landing Zone 표준은 management = 결제·org 관리만, 워크로드는 별도 OU의 member 계정.
 2. **단일 AZ에 NAT GW / RDS Single-AZ / NLB 단일 AZ 등록**: 비용을 아끼려다 AZ 하나가 흔들리면 전체 down. NAT GW는 AZ 단위 리소스이고 자동 페일오버가 없다.
 3. **IAM User + access key 영구 발급**: 회전 누락·offboarding 누락이 사고 1순위. 2022년 Uber 사건도 자격증명 관리의 실패였다. 답은 Identity Center + IdP 페더레이션.
@@ -60,11 +76,13 @@
 6. **CloudTrail / Config을 member 계정에서 개별 관리**: 누가 비활성화했는지를 그 계정 trail로 확인해야 하는 자기참조 문제. 답은 Organization Trail + Log Archive Account + S3 Object Lock.
 
 이 여섯 가지를 다 피하는 게 운영자의 출발선이다. 시험은 이 함정들을 시나리오로 변형해서 묻는다.
+<!-- /more -->
 
-## 운영자 한 줄 명령어 카드: 시험 직전 한 번 더
+## 3. CLI 카드
 
 콘솔이 아니라 CLI로 한 번씩 쳐본 명령은 시험장에서도 기억난다. Week 1 핵심 CLI를 한 카드로 모은다.
 
+<!-- more -->
 ```bash
 # 1) ZoneId 확인 — cross-account 비용 최적화의 출발점
 aws ec2 describe-availability-zones --region ap-northeast-2 \
@@ -109,11 +127,13 @@ aws iam simulate-principal-policy \
 > 🔍 **더 깊이**: `simulate-principal-policy`는 SCP, Permission Boundary, Resource Policy까지 한 번에 평가해 실제 운영의 권한 거부 원인을 찾아준다. CloudTrail의 `errorMessage`에 "explicit deny from SCP"라고 찍히는 경우가 가장 친절한 케이스이고, 그렇지 않을 땐 simulator로 한 단계씩 좁혀야 한다. Simulator는 `--context-entries`로 MFA·SourceIp 같은 조건도 흉내 낼 수 있어 IP 화이트리스트 조건 디버깅에도 쓴다.
 
 > 💡 **암기 팁**: 운영자의 "권한 문제 1차 진단 3단 콤보"는 ① CloudTrail의 `errorCode` / `errorMessage` → ② `simulate-principal-policy` → ③ Access Analyzer "Reachable from outside"이다. 이 순서가 머리에 박혀 있으면 어떤 IAM 시나리오 문제도 푼다.
+<!-- /more -->
 
-## Week 1 자기진단 체크리스트
+## 4. 자기진단
 
 다음 11개 질문에 모두 "예"라고 답할 수 있어야 Week 2로 넘어가도 무리가 없다.
 
+<!-- more -->
 - [ ] Region / AZ / Edge의 차이와 NAT GW가 AZ 단위 리소스라는 점을 설명할 수 있는가?
 - [ ] us-east-1 컨트롤 플레인 의존성이 왜 IAM·Route 53·CloudFront에까지 영향을 주는지 설명할 수 있는가?
 - [ ] ZoneName과 ZoneId의 차이와, 두 계정 간 cross-AZ 데이터 전송 비용을 줄이는 매칭 방법을 안다?
@@ -125,8 +145,7 @@ aws iam simulate-principal-policy \
 - [ ] Organization Trail + Log Archive Account + S3 Object Lock 패턴의 PCI-DSS 가치 설명 가능?
 - [ ] IMDSv2 + hop limit 1 + Config rule + SCP 4중 방어가 SSRF를 어떻게 차단하는지 설명 가능?
 - [ ] Delegated Administrator로 GuardDuty·Security Hub·Inspector·Macie를 보안 계정에 위임하는 표준 패턴을 안다?
-
----
+<!-- /more -->
 
 ## 📝 연습 문제 (시나리오 12문항)
 

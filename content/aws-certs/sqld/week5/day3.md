@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - 집합 연산자
 
-## 📌 핵심 정리
+오늘은 집합 연산자 네 가지와 열 규칙, 우선순위를 본다.
+
+## 1. 오늘의 요점
 
 - **UNION** 은 합집합(중복 제거), **UNION ALL** 은 중복까지 그대로 이어 붙인다. **INTERSECT** 는 교집합, **MINUS** 는 차집합이다. SQL Server 는 MINUS 대신 **EXCEPT** 를 쓴다.
 - 위아래 SELECT 는 **열 개수**(ORA-01789)와 **자료형 계열**(ORA-01790)이 맞아야 한다.
@@ -8,7 +12,7 @@
 - UNION·INTERSECT·MINUS 는 중복을 없애려고 정렬이나 해시 비교를 한다. UNION ALL 은 그 단계가 없어 빠르다.
 - 집합 연산자끼리는 우선순위가 같아 **위에서 아래로** 차례대로 계산한다. 순서를 바꾸려면 괄호를 쓴다.
 
-## 두 결과를 위아래로 잇는다
+## 2. 두 결과를 위아래로 잇는다
 
 조인이 두 테이블을 **옆으로** 붙인다면, 집합 연산자는 두 SELECT 결과를 **위아래로** 합친다. 행 단위로 합치고 빼고 겹치는 부분을 고른다. 오늘은 10번 부서와 20번 부서의 직무로 비교한다.
 
@@ -27,9 +31,11 @@
 
 A·B 두 결과를 벤 다이어그램으로 겹쳐 그리면 각 연산자가 가져가는 영역이 눈에 들어온다.
 
-![집합 연산자 네 가지(UNION·UNION ALL·INTERSECT·MINUS)의 영역 비교](/diagrams/sqld-w5-set-operators.svg)
+```demo
+set-ops-sqld
+```
 
-## UNION 과 UNION ALL
+## 3. UNION 과 UNION ALL
 
 ```sql
 SELECT JOB FROM EMP WHERE DEPTNO = 10 UNION SELECT JOB FROM EMP WHERE DEPTNO = 20 ORDER BY JOB;
@@ -89,6 +95,15 @@ SELECT COUNT(*) FROM (SELECT COMM FROM EMP UNION SELECT COMM FROM EMP);
 | `UNION ALL` | 없다. 결과를 이어 붙이기만 한다 |
 | `UNION`, `INTERSECT`, `MINUS` | 중복을 찾기 위해 전체 결과를 정렬하거나 해시로 비교한다 |
 
+```check
+q: 중복 제거 단계가 없어 빠른 것은?
++ UNION ALL
+- UNION
+- INTERSECT
+why: UNION ALL은 그대로 이어 붙입니다.
+```
+
+<!-- more -->
 - 결과가 클수록 정렬·비교 비용이 커진다. 두 집합이 서로 겹치지 않는다는 것을 알면(예: 부서 조건이 서로 배타적) UNION ALL 로 같은 결과를 더 싸게 얻는다.
 - 예전 Oracle 은 정렬로 중복을 없애 UNION 결과가 정렬된 것처럼 보이기도 했다. 이는 보장된 동작이 아니다. 순서가 필요하면 ORDER BY 를 쓴다.
 
@@ -108,8 +123,9 @@ MILLER           1300
 ```
 
 - 이 결과는 ORDER BY 가 없어 순서가 보장되지 않는다. 실습 컨테이너에서는 위 순서로 나왔다. 이렇게 소계·합계 행을 붙이는 작업을 SQL 이 대신하는 것이 Day 4 의 ROLLUP 이다.
+<!-- /more -->
 
-## INTERSECT 와 MINUS
+## 4. INTERSECT 와 MINUS
 
 ```sql
 SELECT JOB FROM EMP WHERE DEPTNO = 10 INTERSECT SELECT JOB FROM EMP WHERE DEPTNO = 20 ORDER BY JOB;
@@ -164,7 +180,7 @@ SELECT DEPTNO FROM DEPT MINUS SELECT DEPTNO FROM EMP;
 
 - SQLD 는 Oracle 은 MINUS, SQL Server 는 EXCEPT 로 구분한다. 이 노트의 실습 컨테이너(Oracle Database 23ai)는 21c 부터 들어온 `EXCEPT`도 받아 MINUS 와 같은 결과를 낸다. 시험에서는 Oracle 차집합을 MINUS 로 본다.
 
-## 열 개수와 자료형을 맞춘다
+## 5. 열 개수와 자료형을 맞춘다
 
 위아래로 합치려면 같은 위치의 열이 짝을 이뤄야 한다.
 
@@ -198,7 +214,7 @@ ORA-01790: expression must have same datatype as corresponding expression
 - 열 이름은 달라도 된다. ENAME 과 DNAME 은 둘 다 문자라 위아래로 합쳐진다.
 - 열 수가 모자란 쪽은 `NULL`이나 상수로 자리를 채운다. `SELECT DEPTNO, NULL FROM DEPT`처럼 쓴다.
 
-## 결과 열 이름은 첫 SELECT 가 정한다
+## 6. 결과 열 이름은 첫 SELECT 가 정한다
 
 ```sql
 SELECT EMPNO AS ID, ENAME AS NAME FROM EMP WHERE DEPTNO = 10 UNION SELECT DEPTNO, DNAME FROM DEPT ORDER BY ID;
@@ -245,6 +261,21 @@ KING
 MILLER
 ```
 
+> ⚠️ **함정**: 집합 연산 문장의 ORDER BY 는 마지막 SELECT 뒤에 한 번만 쓴다. 정렬 기준은 **첫 SELECT** 의 열 이름·별칭이나 위치 번호다. 마지막 SELECT 에만 있는 이름은 쓸 수 없다.
+
+```demo
+set-rules-sqld
+```
+
+```check
+q: 집합 연산 결과의 열 이름은?
+- 마지막 SELECT를 따른다
++ 첫 번째 SELECT를 따른다
+- 자동 번호가 붙는다
+why: ORDER BY도 첫 SELECT의 이름이나 위치를 씁니다.
+```
+
+<!-- more -->
 - 위치 번호도 된다. `ORDER BY 2`는 두 번째 열 기준이다.
 
 ### ORDER BY 는 맨 끝에 한 번
@@ -263,10 +294,9 @@ ORA-03048: SQL reserved word 'UNION' is not syntactically valid following '...DE
 ```
 
 - 실습 컨테이너(23ai)는 ORA-03048 로 어느 단어가 문제인지 알려 준다. 이전 버전 Oracle 은 같은 문장에 ORA-00933(SQL command not properly ended)을 낸다. 어느 쪽이든 오류다.
+<!-- /more -->
 
-> ⚠️ **함정**: 집합 연산 문장의 ORDER BY 는 마지막 SELECT 뒤에 한 번만 쓴다. 정렬 기준은 **첫 SELECT** 의 열 이름·별칭이나 위치 번호다. 마지막 SELECT 에만 있는 이름은 쓸 수 없다.
-
-## 여러 집합 연산자를 섞으면
+## 7. 여러 집합 연산자를 섞으면
 
 Oracle 의 집합 연산자는 우선순위가 같다. 위에서 아래로 차례대로 계산한다. 30번 부서 직무는 CLERK·MANAGER·SALESMAN 이다.
 
@@ -303,8 +333,11 @@ PRESIDENT
 
 > 내일은 GROUP BY 에 소계·총계 행을 더하는 ROLLUP 과 CUBE 를 다룬다.
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **집합 연산자** : 두 SELECT 결과를 행 단위로 합치거나 빼거나 겹치는 부분을 고르는 연산자.
 - **UNION / UNION ALL** : 합집합. UNION 은 중복을 없애고, UNION ALL 은 중복을 그대로 둔다.
 - **INTERSECT** : 양쪽 결과에 모두 있는 행만 남기는 교집합.
@@ -312,6 +345,7 @@ PRESIDENT
 - **ORA-01789** : 집합 연산의 위아래 SELECT 열 개수가 다를 때의 오류.
 - **ORA-01790** : 같은 위치 열의 자료형이 서로 맞지 않을 때의 오류.
 - **중복 제거 비용** : UNION·INTERSECT·MINUS 가 같은 행을 찾으려고 하는 정렬·해시 작업. UNION ALL 에는 없다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

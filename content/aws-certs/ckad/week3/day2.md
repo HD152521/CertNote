@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 요청·제한, 쿼터, LimitRange
 
-## 📌 핵심 정리
+오늘은 requests와 limits가 스케줄링과 축출에 미치는 영향, 그리고 네임스페이스 단위의 제한을 본다.
 
-- 스케줄러는 **requests**를 보고 Pod를 배치한다. **limits**는 kubelet과 커널이 강제한다.
-- CPU 제한을 넘으면 스로틀되고, 메모리 제한을 넘으면 OOM으로 종료된다.
-- QoS 클래스(Guaranteed, Burstable, BestEffort)는 requests와 limits 설정 방식에서 결정된다.
-- LimitRange는 컨테이너별 기본값과 상·하한을, ResourceQuota는 네임스페이스 총량을 정한다.
-- CPU·메모리 쿼터가 있는 네임스페이스에서는 해당 값이 없는 Pod가 거부된다.
-
-## requests와 limits
+## 1. requests와 limits
 
 ```yaml
 resources:
@@ -36,7 +31,19 @@ kubectl set resources deployment web --requests=cpu=100m,memory=128Mi --limits=c
 - limit만 지정하고 기본 request가 없으면 request는 limit 값으로 설정된다.
 - 요청량을 수용할 노드가 없으면 Pod는 `FailedScheduling` 이벤트와 함께 `Pending`에 머문다.
 
-## QoS 클래스
+```demo
+req-limit-ckad
+```
+
+```check
+q: 메모리를 128m으로 적으면?
+- -128MiB
++ 0.128바이트
+- -128MB
+why: Mi를 써야 합니다.
+```
+
+## 2. QoS 클래스
 
 | 클래스 | 조건 | 노드 압박 시 축출 |
 |---|---|---|
@@ -48,7 +55,19 @@ kubectl set resources deployment web --requests=cpu=100m,memory=128Mi --limits=c
 kubectl get pod web -o jsonpath='{.status.qosClass}'
 ```
 
-## 실행 중인 Pod 크기 변경
+```demo
+qos-ckad
+```
+
+```check
+q: 노드 압박 때 가장 먼저 축출되는 클래스는?
+- -Guaranteed
+- -Burstable
++ BestEffort
+why: requests와 limits가 전혀 없는 Pod입니다.
+```
+
+## 3. 실행 중인 Pod 크기 변경
 
 CPU·메모리의 인플레이스 리사이즈는 v1.35부터 stable이다.
 
@@ -61,7 +80,7 @@ kubectl patch pod web --subresource resize --patch \
 - 리사이즈로 Pod의 QoS 클래스를 바꿀 수는 없다.
 - Deployment라면 Pod 템플릿을 바꾸면 여전히 새 Pod로 롤아웃된다.
 
-## LimitRange
+## 4. LimitRange
 
 ```yaml
 apiVersion: v1
@@ -89,7 +108,7 @@ spec:
 - limit 없이 기본 limit보다 큰 CPU를 요청하면 Pod가 invalid로 거부된다. 두 값을 모두 지정한다.
 - 네임스페이스당 LimitRange는 하나로 둔다. 여러 개면 어느 기본값이 적용될지 보장되지 않는다.
 
-## ResourceQuota
+## 5. ResourceQuota
 
 ```bash
 kubectl create quota team --hard=requests.cpu=2,requests.memory=4Gi,limits.cpu=4,limits.memory=8Gi,pods=10 -n dev
@@ -110,9 +129,19 @@ kubectl describe quota team -n dev
 | 쿼터가 있는 곳에서 Pod 거부 | `kubectl apply` 출력 | requests나 limits를 `must specify` |
 | Pod `Pending` | `kubectl describe pod` | `Insufficient cpu` 또는 `memory` |
 
-![어드미션에서 기본값과 쿼터를 검사하고, 스케줄러는 requests 를 보며, 실행 중에는 limits 가 강제된다.](/diagrams/ckad-w3-resource-stages.svg)
+```demo
+quota-flow-ckad
+```
 
-## 스케줄러의 계산 방식
+```check
+q: 쿼터 초과 때 Deployment는?
+- -생성이 거부된다
++ 생성되지만 Pod가 안 생긴다
+- -Pending Pod가 3개 생긴다
+why: Pod 생성 단계에서 거부됩니다.
+```
+
+## 6. 스케줄러의 계산 방식
 
 ```bash
 kubectl describe node NODE     # Allocatable과 Allocated resources 확인
@@ -123,7 +152,7 @@ kubectl describe node NODE     # Allocatable과 Allocated resources 확인
 - 스케줄링은 request를 할당 가능 용량과 비교한다. 실제 사용량은 보지 않으므로 한가한 노드도 가득 찰 수 있다.
 - `ephemeral-storage`에도 request와 limit을 줄 수 있다. limit을 넘기면 Pod가 축출된다.
 
-## 쿼터 scope와 스토리지
+## 7. 쿼터 scope와 스토리지
 
 | 요구 | 항목 |
 |---|---|
@@ -144,7 +173,16 @@ spec:
 
 - LimitRange는 `type: PersistentVolumeClaim`으로 PVC 크기의 상·하한도 정할 수 있다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- 스케줄러는 **requests**를 보고 Pod를 배치한다. **limits**는 kubelet과 커널이 강제한다.
+- CPU 제한을 넘으면 스로틀되고, 메모리 제한을 넘으면 OOM으로 종료된다.
+- QoS 클래스(Guaranteed, Burstable, BestEffort)는 requests와 limits 설정 방식에서 결정된다.
+- LimitRange는 컨테이너별 기본값과 상·하한을, ResourceQuota는 네임스페이스 총량을 정한다.
+- CPU·메모리 쿼터가 있는 네임스페이스에서는 해당 값이 없는 Pod가 거부된다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/concepts/policy/resource-quotas/
 
@@ -223,7 +261,7 @@ kubectl run gold --image=nginx:1.27 --dry-run=client -o yaml > gold.yaml
 kubectl get pod gold -o jsonpath='{.status.qosClass}'
 ```
 
-## 📖 용어
+### 📖 용어
 
 - **request** : 스케줄링을 위해 예약하는 자원량.
 - **limit** : 컨테이너가 쓸 수 있는 최대량.
@@ -233,6 +271,7 @@ kubectl get pod gold -o jsonpath='{.status.qosClass}'
 - **LimitRange** : 객체별 기본값과 상·하한을 정하는 네임스페이스 정책.
 - **ResourceQuota** : 네임스페이스의 자원 총량이나 객체 수 상한.
 - **어드미션** : API 서버가 저장 전에 요청을 바꾸거나 거부하는 단계.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - DHCP와 NTP: 주소를 나눠 주고 시계를 맞추는 두 서비스
 
-## 📌 핵심 정리
+오늘은 IP 주소를 나눠 주는 DHCP와 시계를 맞추는 NTP를 본다.
+
+## 먼저 한눈에 보기
 
 - **DHCP는 "공간(주소)"을, NTP는 "시간"을 네트워크 전체에 자동 배포하는 인프라 서비스**다.
 - DHCP는 **DORA(Discover → Offer → Request → Ack)** 4단계로 IP·게이트웨이·DNS를 **임대(lease)** 형태로 내려 준다. 포트는 서버 67 / 클라이언트 68(UDP).
@@ -8,7 +11,7 @@
 - `dhcpd.conf`에서 **`range`가 동적 풀**, **`host` + `hardware ethernet`(MAC) + `fixed-address`가 고정 예약**. 고정 IP는 풀 밖에 두는 게 안전하다.
 - NTP의 **stratum은 숫자가 작을수록 정확**(0은 기준 시계 자체, 1이 1차 서버, **16은 미동기**). 현대 리눅스 표준은 **chrony**이며 `chronyc sources`·`chronyc tracking`·`timedatectl`로 본다.
 
-## DHCP가 푸는 문제 — 수동 IP 관리의 한계
+## DHCP가 푸는 문제
 
 - IP를 손으로 일일이 박으면 생기는 문제들:
   - 같은 IP를 두 대에 적어 **충돌(IP conflict)**이 난다.
@@ -16,6 +19,9 @@
   - 수백 대 규모에서는 관리 자체가 불가능하다.
 - DHCP는 IP 주소 풀(pool)을 서버가 중앙에서 관리하고, 클라이언트가 부팅할 때마다 **임대(lease)** 형태로 빌려 준다.
 
+DHCP가 주는 것은 소유가 아니라 **임대(lease)**다. 일정 기간(lease time)만 빌려 주고, 클라이언트는 절반쯤 지나면 갱신(renew)을 시도한다. 그래서 떠난 기기의 IP는 시간이 지나면 회수되어 재활용된다. 정적 IP가 아닌 한 "이 IP는 영원히 내 것"이 아니라는 점이 핵심이다.
+
+<!-- more -->
 | 항목 | 수동 설정 | DHCP |
 |------|-----------|------|
 | 주소 할당 | 사람이 직접 입력 | 서버가 자동 배분 |
@@ -25,12 +31,9 @@
 
 - DHCP는 IP뿐 아니라 **서브넷 마스크·기본 게이트웨이·DNS 서버·도메인 이름** 같은 설정 일체를 함께 내려 준다.
 - 즉 클라이언트는 IP 하나가 아니라 **"네트워크에 참여하는 데 필요한 모든 좌표"**를 한 번에 받는다.
+<!-- /more -->
 
-DHCP가 주는 것은 소유가 아니라 **임대(lease)**다. 일정 기간(lease time)만 빌려 주고, 클라이언트는 절반쯤 지나면 갱신(renew)을 시도한다. 그래서 떠난 기기의 IP는 시간이 지나면 회수되어 재활용된다. 정적 IP가 아닌 한 "이 IP는 영원히 내 것"이 아니라는 점이 핵심이다.
-
-## DORA — DHCP 4단계 핸드셰이크
-
-![클라이언트의 DISCOVER, 서버의 OFFER, 클라이언트의 REQUEST, 서버의 ACK 순서로 IP를 임대받는다](/diagrams/linux-master-1-w9-dora.svg)
+## DORA 4단계
 
 - 클라이언트가 IP를 받는 과정은 네 단계이며, 머리글자를 따 **DORA**라 부른다.
 - **순서와 방향**을 정확히 외운다.
@@ -42,6 +45,25 @@ DHCP가 주는 것은 소유가 아니라 **임대(lease)**다. 일정 기간(le
 | R | REQUEST | 클라이언트 | 브로드캐스트 | "그 IP 쓸게요" |
 | A | ACK | 서버 | | "확정. 임대해 드림" |
 
+- 첫 DISCOVER는 클라이언트가 아직 IP가 없으므로 **브로드캐스트**(255.255.255.255)로 나간다.
+- DHCP 서버가 여러 대면 각각 OFFER를 보낼 수 있다. 클라이언트는 보통 **가장 먼저 도착한 제안**을 택한다.
+- REQUEST에 "어느 서버의 제안을 받아들였는지"를 명시해 **나머지 서버에게는 거절을 알린다.**
+
+DHCP는 UDP를 쓰며 서버는 67번, 클라이언트는 68번 포트를 사용한다. 클라이언트가 IP가 없는 상태에서 통신해야 하므로 출발지 IP는 `0.0.0.0`, 목적지는 브로드캐스트가 된다. 또한 브로드캐스트는 라우터를 넘지 못하므로, 다른 서브넷의 DHCP 서버를 쓰려면 중간 라우터에 **DHCP 릴레이(relay agent)**를 설정해 요청을 대신 전달하게 해야 한다. "DHCP는 브로드캐스트라 라우터 너머는 릴레이 필요"가 핵심 포인트다.
+
+```demo
+w9d2-dora-linux-master-1
+```
+
+```check
+q: 다른 서브넷에 있는 DHCP 서버를 쓰려면 중간 라우터에 무엇을 설정해야 하나?
+- 정적 NAT
+- 반복 질의
++ DHCP 릴레이
+why: DISCOVER 는 브로드캐스트라 라우터를 넘지 못해 릴레이가 대신 전달합니다.
+```
+
+<!-- more -->
 ```
 [클라이언트]                          [DHCP 서버]
      |---- DISCOVER (브로드캐스트) ------->|   아직 IP 없음 → 0.0.0.0에서 출발
@@ -50,28 +72,11 @@ DHCP가 주는 것은 소유가 아니라 **임대(lease)**다. 일정 기간(le
      |<--- ACK (임대 확정) ----------------|
      |          이제 IP 사용 가능           |
 ```
+<!-- /more -->
 
-- 첫 DISCOVER는 클라이언트가 아직 IP가 없으므로 **브로드캐스트**(255.255.255.255)로 나간다.
-- DHCP 서버가 여러 대면 각각 OFFER를 보낼 수 있다. 클라이언트는 보통 **가장 먼저 도착한 제안**을 택한다.
-- REQUEST에 "어느 서버의 제안을 받아들였는지"를 명시해 **나머지 서버에게는 거절을 알린다.**
-
-DHCP는 UDP를 쓰며 서버는 67번, 클라이언트는 68번 포트를 사용한다. 클라이언트가 IP가 없는 상태에서 통신해야 하므로 출발지 IP는 `0.0.0.0`, 목적지는 브로드캐스트가 된다. 또한 브로드캐스트는 라우터를 넘지 못하므로, 다른 서브넷의 DHCP 서버를 쓰려면 중간 라우터에 **DHCP 릴레이(relay agent)**를 설정해 요청을 대신 전달하게 해야 한다. "DHCP는 브로드캐스트라 라우터 너머는 릴레이 필요"가 핵심 포인트다.
-
-## dhcpd.conf — DHCP 서버 설정의 핵심 지시어
+## dhcpd.conf 핵심 지시어
 
 - 리눅스 DHCP 서버는 **패키지 `dhcp`, 데몬 `dhcpd`, 설정 파일 `/etc/dhcp/dhcpd.conf`**로 구성된다.
-
-```bash
-# 설치
-yum install dhcp-server
-
-# 데몬 제어
-systemctl start dhcpd
-systemctl enable dhcpd
-
-# 임대 현황 확인
-cat /var/lib/dhcpd/dhcpd.leases
-```
 
 - 설정 파일의 뼈대는 다음과 같다.
 
@@ -106,11 +111,37 @@ host printer {
 | `host` + `hardware ethernet` + `fixed-address` | 특정 MAC에 고정 IP 예약 |
 | `authoritative` | 이 서브넷의 공인 DHCP 서버임을 선언 |
 
+```demo
+w9d2-conf-linux-master-1
+```
+
+```check
+q: 프린터에 항상 같은 IP 를 주려고 dhcpd.conf 에 쓰는 조합은?
+- range + option routers
++ host + hardware ethernet + fixed-address
+- authoritative + max-lease-time
+why: MAC 으로 장비를 식별하고 fixed-address 로 줄 IP 를 지정합니다.
+```
+
+<!-- more -->
+```bash
+# 설치
+yum install dhcp-server
+
+# 데몬 제어
+systemctl start dhcpd
+systemctl enable dhcpd
+
+# 임대 현황 확인
+cat /var/lib/dhcpd/dhcpd.leases
+```
+
 > ⚠️ **함정**: 고정 IP를 예약할 때 핵심은 `hardware ethernet`(MAC 주소)으로 장비를 식별하고 `fixed-address`로 줄 IP를 지정하는 것이다. 이때 **고정 IP는 `range`로 지정한 동적 풀 밖에 두는 것이 안전하다** — 풀 안에 두면 동적 배분과 충돌할 수 있다. 또한 `range`의 IP 범위가 게이트웨이나 서버 IP를 포함하지 않도록 해야 한다.
 
 DHCP의 전신은 BOOTP(Bootstrap Protocol)다. BOOTP는 디스크 없는 워크스테이션이 부팅할 때 IP를 받으려고 만들어졌는데, 주소를 영구 할당하고 수동 매핑이 필요했다. DHCP는 여기에 "임대"와 "자동 풀 관리" 개념을 더해 확장한 것이라, 지금도 같은 포트(67/68)와 메시지 형식의 상당 부분을 공유한다. 그래서 `dhcpd.conf`에서 BOOTP 호환 옵션을 종종 보게 된다.
+<!-- /more -->
 
-## DHCP 클라이언트 — 받는 쪽
+## DHCP 클라이언트
 
 - 클라이언트 측에서는 **`dhclient`**로 IP를 요청·갱신한다.
 
@@ -128,7 +159,7 @@ cat /var/lib/dhclient/dhclient.leases
 - 리눅스가 **169.254.x.x(APIPA, 링크 로컬)** IP를 들고 있다면 "DHCP 서버를 찾지 못했다"는 신호다.
 - 이 경우 **DHCP 서버·릴레이·네트워크 연결**을 점검한다.
 
-## NTP와 시간 동기화 — 왜 시계를 맞춰야 하는가
+## NTP와 stratum
 
 - 서버 시계가 어긋나면 벌어지는 일들:
   - 로그의 시간순서가 뒤엉켜 **장애 추적이 불가능**해진다.
@@ -147,25 +178,26 @@ cat /var/lib/dhclient/dhclient.leases
 
 기억 고정 포인트:
 
+```check
+q: NTP 에서 "동기화되지 않음"을 뜻하는 stratum 값은?
+- 0
+- 1
++ 16
+why: 0 은 기준 시계 자체, 1 은 1차 서버이고 16 은 미동기 특수값입니다.
+```
+
+<!-- more -->
 - **숫자가 작을수록 기준에 가깝고 정확하다.** Stratum 1이 최상위(0은 시계 자체).
 - 우리 서버는 보통 인터넷의 Stratum 2~3 풀(`pool.ntp.org`)에 동기화한다.
 - Stratum **16**은 "동기화 안 됨"을 뜻하는 특수값이다.
 
 NTP는 단순히 시간을 "받아서 덮어쓰는" 것이 아니라, 왕복 지연(round-trip delay)과 오프셋을 계산해 네트워크 지연을 보정하며 시계를 **서서히 조정(slew)**한다. 시간을 갑자기 점프시키면 로그·타이머가 깨지므로, 작은 오차는 시계 속도를 미세하게 빠르거나 느리게 만들어 부드럽게 맞춘다. 이것이 시간 동기화가 단순 복사가 아닌 이유다.
+<!-- /more -->
 
-## chrony — 현대 리눅스의 표준 시간 동기화
+## chrony
 
 - 전통적 `ntpd`를 대체해 현재 RHEL/CentOS 계열의 기본 시간 동기화 데몬은 **chrony**다.
 - 설계 목적: 노트북처럼 **자주 끊기거나 네트워크가 불안정한 환경**에서 더 빠르고 정확하게 동기화하기.
-
-```bash
-# 설치
-yum install chrony
-
-# 데몬 제어
-systemctl start chronyd
-systemctl enable chronyd
-```
 
 - 설정 파일은 **`/etc/chrony.conf`**다.
 
@@ -200,9 +232,20 @@ chronyc tracking           # 현재 동기화 정확도·오프셋·stratum
 timedatectl                # 시스템 시간·타임존·NTP 동기화 여부
 ```
 
-> ⚠️ **함정**: `chronyc sources`의 출력에서 소스 앞의 기호가 의미를 가진다. `*`는 현재 동기화 중인 기준 소스, `+`는 후보, `?`는 도달 불가, `x`는 잘못된 시계(falseticker)다. 또한 `server`는 한 대를 지정하고 `pool`은 DNS가 여러 IP를 돌려주는 풀을 지정한다는 차이를 묻는 문제가 나온다. ntpd와 chrony를 동시에 켜면 53번이 아니라 **123번 UDP 포트**를 두고 충돌하므로 한쪽만 켜야 한다.
+<!-- more -->
+```bash
+# 설치
+yum install chrony
 
-## 직접 쳐보기 — 시간·DHCP 상태 점검
+# 데몬 제어
+systemctl start chronyd
+systemctl enable chronyd
+```
+
+> ⚠️ **함정**: `chronyc sources`의 출력에서 소스 앞의 기호가 의미를 가진다. `*`는 현재 동기화 중인 기준 소스, `+`는 후보, `?`는 도달 불가, `x`는 잘못된 시계(falseticker)다. 또한 `server`는 한 대를 지정하고 `pool`은 DNS가 여러 IP를 돌려주는 풀을 지정한다는 차이를 묻는 문제가 나온다. ntpd와 chrony를 동시에 켜면 NTP의 **123번 UDP 포트**를 두고 충돌하므로 한쪽만 켜야 한다.
+<!-- /more -->
+
+## 직접 쳐보기: 시간·DHCP 점검
 
 ```bash
 # 시간 상태 한눈에

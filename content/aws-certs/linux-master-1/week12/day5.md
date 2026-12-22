@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 시스템 작업형 모의고사 + 오답노트: 12문항으로 굳히기
 
-## 📌 핵심 정리
+오늘은 이번 주 전 범위를 한 장으로 정리하고, 12문항 모의고사와 오답노트로 점검한다.
+
+## 오늘의 큰 그림
 
 - 이번 주 전 범위(명령어 옵션 · 설정 파일 · 디스크/LVM/권한 · 프로세스/스케줄링/systemd)를 **12문항 모의고사**로 점검한다.
 - 작업형은 "이 작업에 어떤 **명령 / 옵션 / 경로**인가"를 즉답할 수 있느냐의 싸움이다.
@@ -8,9 +11,15 @@
 - 상당수 문제는 **"지금 동작" vs "영구 설정"**을 가르는 문제다 — `start`/`mount`/`at` 대 `enable`/`fstab`/`crontab`.
 - 틀린 문제는 반드시 해당 Day 본문으로 돌아가 표를 다시 외운다.
 
-## 시험 전략 한 줄 정리
+```check
+q: 시나리오에 "재부팅해도 유지" 조건이 있을 때 고르는 쪽은?
+- start · mount · at
++ enable · /etc/fstab · crontab
+- 어느 쪽이든 같다
+why: "지금 동작"은 start/mount/at, "영구 설정"은 enable/fstab/crontab 입니다.
+```
 
-![지금만 적용되는 명령과 영구 설정을 짝지은 12주차 지도](/diagrams/linux-master-1-w12-week-map.svg)
+## 시험 전략 한 줄 정리
 
 - **권한 8진수**: rwx=7, rw-=6, r-x=5, r--=4 — `chmod 755`=rwxr-xr-x처럼 바로 변환할 수 있어야 한다.
 - **재귀는 대문자 -R** (chmod/chown), grep 재귀는 `-r`.
@@ -20,7 +29,19 @@
 - **특수 권한**: SetUID 4000, SetGID 2000, Sticky 1000.
 - **enable=부팅 자동 시작, start=지금 시작** — 둘은 별개다.
 
-## 📖 용어
+```demo
+w12d5-now-linux-master-1
+```
+
+```check
+q: chmod 로 디렉터리 이하 전체에 재귀 적용하는 옵션은?
+- -r
++ -R
+- -a
+why: chmod/chown 의 재귀는 대문자 -R 입니다.
+```
+
+## 용어 정리
 
 - **작업형** : 실기 2차에서 명령·옵션·경로를 직접 적어 내는 유형. 개념 설명이 아니라 "무엇을 치는가"를 묻는다.
 - **8진수 권한** : rwx를 숫자로 바꾼 표기. r=4, w=2, x=1이라 rwx=7, rw-=6, r-x=5, r--=4가 된다.
@@ -203,7 +224,7 @@ D) systemctl restart --now httpd
 | fstab 5·6필드 | 5=dump 백업, 6=fsck 순서(루트 1) |
 | 디스크 4단계 | fdisk → mkfs → mount → fstab |
 | LVM 생성/확장 | pv→vg→lv 생성 / vgextend→lvextend→resize2fs 확장 |
-| umask 계산 | 파일 666-umask, 디렉터리 777-umask |
+| umask 계산 | 파일 666 & ~umask, 디렉터리 777 & ~umask (흔한 값은 뺄셈과 동일) |
 | 특수 권한 8진수 | SetUID 4, SetGID 2, Sticky 1 (맨 앞 자리) |
 | start vs enable | start=지금, enable=부팅 자동 시작 (별개) |
 | at vs cron | at=일회성, cron=반복 |

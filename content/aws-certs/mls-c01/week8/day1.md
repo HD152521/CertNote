@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - SageMaker 학습 작업: Estimator, 입력 모드, 분산 학습, Spot
+
+오늘은 SageMaker 학습 작업을 본다. Estimator, 입력 모드, 분산 학습, Managed Spot이다.
 
 ## 📌 핵심 정리
 
@@ -34,6 +37,11 @@ Week 8은 도메인 3(Modeling) 후반부 — "어떤 컴퓨트 위에서, 어�
 /opt/ml/checkpoints/                ← 체크포인트(설정 시 S3와 동기화)
 ```
 
+```demo
+w8d1-job-mls-c01
+```
+
+<!-- more -->
 | 경로 | 무엇이 놓이나 | 시험 함정 |
 |---|---|---|
 | `/opt/ml/input/data/<채널>` | `fit()`에 넘긴 채널별 데이터 | 채널 이름이 곧 디렉터리 이름이다 |
@@ -42,9 +50,8 @@ Week 8은 도메인 3(Modeling) 후반부 — "어떤 컴퓨트 위에서, 어�
 | `/opt/ml/output/` | 실패 사유(failure 파일) | 모델 산출물 경로와 혼동 유발 |
 | `/opt/ml/checkpoints/` | 학습 중간 체크포인트 | 여기 쓴 것은 아티팩트가 아니라 재개용이다 |
 
-![학습 컨테이너는 입력 데이터와 설정을 /opt/ml/input 아래에서 읽고, 모델은 /opt/ml/model, 실패 사유는 /opt/ml/output/failure, 체크포인트는 /opt/ml/checkpoints에 쓴다](/diagrams/mls-c01-w8-training-container-paths.svg)
-
 SageMaker 학습은 "관리형 일회성 배치 잡"이다. 인스턴스가 영구히 떠 있는 EC2가 아니라, `fit()` 시 떴다가 끝나면 사라지는 구조다. 따라서 학습 중간 상태를 보존하려면 반드시 체크포인트를 S3로 내보내야 한다. 이 일회성 특성이 곧 뒤에 나오는 Spot 학습(저렴하지만 중단 가능)이 자연스럽게 어울리는 이유다.
+<!-- /more -->
 
 ## Estimator 구성
 
@@ -73,10 +80,12 @@ est.fit({"train": train_s3, "validation": val_s3})
 | `hyperparameters` | 알고리즘 설정 | 컨테이너 안 config JSON으로 전달 |
 | `entry_point` / `source_dir` | 스크립트 모드 진입점 | 커스텀 코드를 쓰려면 필수 |
 
+<!-- more -->
 - 채널 이름(`train`, `validation`)은 컨테이너 안에서 `/opt/ml/input/data/<채널>` 경로가 된다.
 - 커스텀 코드를 쓰려면 `entry_point`와 `source_dir`로 스크립트 모드를 사용한다.
 
 Estimator에 넘긴 `hyperparameters`는 컨테이너 안 `/opt/ml/input/config/`에 JSON으로 떨어지고, 학습 스크립트는 그 값을 읽어 동작한다. 즉 "코드 수정 없이 설정만 바꿔 다시 돌리는" 구조라, 내일 다룰 자동 튜닝(AMT)이 같은 Estimator를 하이퍼파라미터만 바꿔가며 반복 실행할 수 있는 것이다.
+<!-- /more -->
 
 ## 입력 모드: File vs Pipe vs FastFile
 
@@ -104,6 +113,17 @@ est.fit({"train": train})
 - "전체 데이터를 빠르게 다 받아 디스크에서 임의 접근" → **File**.
 - Pipe는 순차 스트리밍에 강하고, FastFile은 임의 접근까지 편한 신형 옵션이다.
 
+> ⚠️ **함정**: "데이터를 EFS로 복사한 뒤 File 모드", "인스턴스에 수동 복사" 같은 보기는 관리형 학습 흐름을 우회하는 오답 패턴이다. 대용량 지문에서 정답은 거의 항상 Pipe 또는 FastFile이다.
+
+```check
+q: 대용량 데이터 지문에서 "EFS로 복사한 뒤 File 모드" 보기는?
+- 정답이다
++ 관리형 학습 흐름을 우회하는 오답 패턴이다
+- 소량일 때만 오답이다
+why: 대용량 지문의 정답은 거의 항상 Pipe 또는 FastFile입니다.
+```
+
+<!-- more -->
 File 모드는 다운로드가 끝나야 학습이 시작되므로 테라바이트급 데이터에선 시작 지연·EBS 비용이 커진다. Pipe 모드는 protobuf RecordIO 같은 스트리밍 친화 포맷과 결합해 첫 배치를 바로 흘려보낸다. FastFile은 POSIX 파일처럼 마운트되지만 실제 바이트는 접근 시점에 S3에서 당겨오므로, 코드를 거의 바꾸지 않으면서 스트리밍 이점을 얻는다.
 
 ```text
@@ -113,8 +133,7 @@ File 모드는 다운로드가 끝나야 학습이 시작되므로 테라바이�
 [Pipe/FastFile] 학습 시작 ▶▶▶▶▶  (읽으면서 S3에서 당겨온다)
               └ 다운로드 대기 없음, 디스크에 전체를 담지 않음
 ```
-
-> ⚠️ **함정**: "데이터를 EFS로 복사한 뒤 File 모드", "인스턴스에 수동 복사" 같은 보기는 관리형 학습 흐름을 우회하는 오답 패턴이다. 대용량 지문에서 정답은 거의 항상 Pipe 또는 FastFile이다.
+<!-- /more -->
 
 ## 분산 학습: 데이터 병렬 vs 모델 병렬
 
@@ -128,8 +147,21 @@ File 모드는 다운로드가 끝나야 학습이 시작되므로 테라바이�
 - **데이터 병렬(Data Parallel)**: 같은 모델 복제본을 여러 디바이스에 두고, 데이터 배치를 나눠 처리한 뒤 그래디언트를 합친다. SageMaker Distributed Data Parallel(SMDDP)이 AllReduce를 최적화한다.
 - **모델 병렬(Model Parallel)**: 모델 자체가 한 디바이스 메모리에 안 들어갈 때 레이어/텐서를 여러 디바이스로 쪼갠다. SageMaker Distributed Model Parallel(SMP).
 
-![데이터 병렬은 같은 모델 복제본에 배치를 나눠 처리하고 그래디언트를 합치며, 모델 병렬은 모델 자체를 여러 디바이스에 쪼갠다.](/diagrams/mls-c01-w8-data-vs-model-parallel.svg)
+> ⚠️ **함정**: OOM 지문에서 "배치 크기만 줄인다", "인스턴스 수만 늘린다", "CPU 인스턴스로 전환한다"는 근본 원인(모델 크기)을 건드리지 않는 오답이다.
 
+```demo
+w8d1-dist-mls-c01
+```
+
+```check
+q: 모델이 한 GPU에 안 들어가 OOM이다. 근본 처방은?
+- 배치 크기만 줄인다
+- 인스턴스 수만 늘린다
++ 모델 병렬로 모델을 나눈다
+why: 모델 크기라는 근본 원인을 건드려야 합니다. 데이터 병렬은 모델을 복제하므로 해결이 안 됩니다.
+```
+
+<!-- more -->
 ```python
 est = Estimator(
     image_uri=img, role=role,
@@ -142,8 +174,7 @@ est = Estimator(
 
 - "학습이 느려서 더 많은 GPU로 가속" + 모델은 메모리에 들어감 → **데이터 병렬**.
 - "모델이 너무 커서 단일 GPU 메모리 초과(OOM)" → **모델 병렬**.
-
-> ⚠️ **함정**: OOM 지문에서 "배치 크기만 줄인다", "인스턴스 수만 늘린다", "CPU 인스턴스로 전환한다"는 근본 원인(모델 크기)을 건드리지 않는 오답이다.
+<!-- /more -->
 
 ## Managed Spot Training: 비용 절감
 
@@ -181,6 +212,15 @@ est = Estimator(
      └─ 정상 완료 → /opt/ml/model → output_path(tar.gz)
 ```
 
+```check
+q: Managed Spot Training에서 꼭 필요한 것은?
++ 체크포인트
+- 온디맨드 예약
+- 더 큰 인스턴스
+why: Spot은 중단될 수 있으므로 체크포인트가 필수입니다. max_wait는 max_run 이상이어야 합니다.
+```
+
+<!-- more -->
 판별 신호:
 
 - "학습 비용을 크게 줄이되 약간의 시간 지연은 허용" → **Managed Spot Training**.
@@ -195,6 +235,7 @@ est = Estimator(
 | 총 소요 시간 | 예측 가능 | 대기로 늘어날 수 있음(`max_wait`) |
 | 필수 설정 | 없음 | 체크포인트 + `max_wait >= max_run` |
 | 적합 상황 | 마감이 촉박한 재학습 | 비용 우선, 시간 지연 허용 |
+<!-- /more -->
 
 ## 학습 작업 설계 결정 트리
 
@@ -232,6 +273,9 @@ est = Estimator(
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Training Job** : SageMaker가 인스턴스를 띄워 학습을 돌리고 끝나면 자동으로 정리하는 관리형 일회성 작업.
 - **Estimator** : 학습 작업의 설계도. 컨테이너 이미지, 인스턴스, 하이퍼파라미터, 출력 경로를 담아 `fit()`으로 실행한다.
 - **채널(channel)** : `fit()`에 넘기는 데이터 묶음의 이름(`train`, `validation`). 컨테이너 안에서 그대로 디렉터리 이름이 된다.
@@ -242,6 +286,7 @@ est = Estimator(
 - **모델 병렬(SMP)** : 모델이 너무 커서 한 디바이스에 안 들어갈 때 레이어·텐서를 여러 디바이스로 쪼개 담는 방식.
 - **Managed Spot Training** : 남는 여유 용량(Spot)을 써서 학습 비용을 크게 줄이는 옵션. 중단될 수 있어 체크포인트가 짝이다.
 - **체크포인트(checkpoint)** : 학습 중간 상태 저장본. S3와 동기화해 두면 중단 후 그 지점부터 이어서 학습한다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,14 +1,18 @@
+<!-- layout: steps -->
+
 # Day 5 - 데이터 정의어 DDL 과 데이터 제어어 DCL
 
-## 📌 핵심 정리
+오늘은 DDL과 제약 조건, DCL을 본다.
+
+## 1. 오늘의 요점
 
 - DDL 은 테이블 구조를 다룬다. `CREATE`·`ALTER`·`DROP`·`RENAME`·`TRUNCATE` 가 있고, Oracle 에서는 실행하면 바로 확정된다.
 - 제약 조건은 다섯 가지다. PRIMARY KEY(NOT NULL + 중복 금지), UNIQUE(중복 금지, NULL 은 여러 개 허용), NOT NULL, CHECK, FOREIGN KEY(부모에 있는 값만).
 - FOREIGN KEY 의 `ON DELETE CASCADE` 는 부모를 지울 때 자식도 지우고, `ON DELETE SET NULL` 은 자식의 외래 키를 NULL 로 바꾼다. 옵션이 없으면 자식이 있는 부모는 지울 수 없다.
-- `CREATE TABLE … AS SELECT`(CTAS)는 구조와 데이터를 복사하지만 제약 조건은 **NOT NULL 만** 따라온다. DEFAULT 도 복사되지 않는다.
+- `CREATE TABLE … AS SELECT`(CTAS)는 구조와 데이터를 복사하지만 제약 조건은 **NOT NULL 만** 따라온다. Oracle 에서는 DEFAULT 도 복사되지 않는다.
 - DCL 의 `GRANT`·`REVOKE` 는 권한을 주고 뺏는다. 객체 권한의 `WITH GRANT OPTION` 은 회수가 연쇄되고, 시스템 권한의 `WITH ADMIN OPTION` 은 연쇄되지 않는다.
 
-## CREATE TABLE — 자료형과 DEFAULT
+## 2. CREATE TABLE — 자료형과 DEFAULT
 
 ```text
 CREATE TABLE 테이블 (
@@ -28,7 +32,7 @@ CREATE TABLE 테이블 (
 - `LENGTH(CAST('AB' AS CHAR(5)))` 는 5, `LENGTH(CAST('AB' AS VARCHAR2(5)))` 는 2 였다. CHAR 는 남는 자리를 공백으로 채운다.
 - SQL Server 의 가변 길이 문자형은 `VARCHAR` 다. `VARCHAR2` 는 Oracle 의 이름이다.
 
-## 제약 조건
+## 3. 제약 조건
 
 | 제약 조건 | 막는 것 | NULL | 테이블당 |
 |---------|-------|------|-------|
@@ -40,6 +44,19 @@ CREATE TABLE 테이블 (
 
 제약 조건마다 이름을 붙여 만들고, 어긋나는 값을 하나씩 넣어 본다.
 
+```demo
+constraints-sqld
+```
+
+```check
+q: Oracle 에서 UNIQUE 열의 NULL은?
++ 여러 개 허용
+- 한 개도 불가
+- 한 개만 가능
+why: PK는 NOT NULL이면서 중복 금지입니다.
+```
+
+<!-- more -->
 ```sql
 CREATE TABLE T_DEPT (DEPTNO NUMBER(2) CONSTRAINT T_DEPT_PK PRIMARY KEY, DNAME VARCHAR2(14) CONSTRAINT T_DEPT_NN NOT NULL CONSTRAINT T_DEPT_UK UNIQUE, LOC VARCHAR2(13) DEFAULT 'SEOUL');
 CREATE TABLE T_EMP (EMPNO NUMBER(4) CONSTRAINT T_EMP_PK PRIMARY KEY, ENAME VARCHAR2(10), SAL NUMBER(7,2) CONSTRAINT T_EMP_CK CHECK (SAL > 0), DEPTNO NUMBER(2) CONSTRAINT T_EMP_FK REFERENCES T_DEPT (DEPTNO));
@@ -107,8 +124,9 @@ NULL 과 제약 조건의 관계는 따로 확인했다.
 - UNIQUE 열에 NULL 을 두 번 넣어도 둘 다 들어갔다. NULL 끼리는 같은 값으로 보지 않는다.
 - `CHECK (A > 0)` 열에 NULL 을 넣어도 들어갔다. CHECK 는 조건이 FALSE 일 때만 막고, NULL 비교의 UNKNOWN 은 통과시킨다.
 - 외래 키 열에 NULL 을 넣으면 부모를 찾지 않고 들어간다.
+<!-- /more -->
 
-## FOREIGN KEY 의 삭제 옵션
+## 4. FOREIGN KEY 의 삭제 옵션
 
 자식 테이블 셋을 만들어 같은 부모를 참조하게 한다. 옵션만 다르다.
 
@@ -154,6 +172,11 @@ Table dropped.
 Table dropped.
 ```
 
+```demo
+fk-delete-sqld
+```
+
+<!-- more -->
 - 20번 부서는 옵션이 없는 T_EMP3 이 참조하고 있어 삭제가 거부됐다. 문장 전체가 실패해 T_EMP1·T_EMP2 의 20번 행도 그대로다.
 - 30번 부서를 지우자 CASCADE 인 T_EMP1 에서는 30번 사원 6행이 함께 지워졌다(14 → 8).
 - SET NULL 인 T_EMP2 는 14행이 그대로이고, 그중 6행의 DEPTNO 가 NULL 이 됐다.
@@ -164,11 +187,10 @@ Table dropped.
 | `ON DELETE CASCADE` | 자식 행도 함께 지운다 |
 | `ON DELETE SET NULL` | 자식 행은 남기고 외래 키 열을 NULL 로 바꾼다 |
 
-![기본은 자식이 있으면 부모 삭제를 거부하고, ON DELETE CASCADE는 자식 행도 함께 지우고, ON DELETE SET NULL은 자식 행은 남기고 외래 키만 NULL로 바꾼다](/diagrams/sqld-w7-fk-delete-options.svg)
-
 - Oracle 에는 `ON UPDATE CASCADE` 가 없다. SQL Server 는 `ON UPDATE CASCADE`·`SET DEFAULT` 도 지원한다.
+<!-- /more -->
 
-## CTAS — 테이블 복사
+## 5. CTAS — 테이블 복사
 
 `CREATE TABLE 새 테이블 AS SELECT …` 는 SELECT 결과의 구조와 행을 그대로 새 테이블로 만든다. `WHERE 1 = 2` 를 붙이면 구조만 복사한다.
 
@@ -212,13 +234,23 @@ Table dropped.
 Table dropped.
 ```
 
+```check
+q: CTAS로 따라오는 제약 조건은?
+- PRIMARY KEY도
++ NOT NULL만
+- 전부
+why: DEFAULT도 복사되지 않습니다.
+```
+
+<!-- more -->
 - 원본 T_DEPT 에는 NOT NULL·CHECK(유형 C)와 PRIMARY KEY(P)가 있다. 복사본 T_DEPT2 에는 NOT NULL 하나만 남았다.
 - PK 가 없어 DEPTNO 10 이 두 번 들어갔다. CHECK 가 없어 LOC 'X' 도 들어갔다.
 - 10 SALES 의 LOC 가 비었다. DEFAULT 'SEOUL' 도 복사되지 않았다.
 - NOT NULL 은 그대로라 DNAME 을 뺀 INSERT 는 ORA-01400 이다.
 - SQL Server 에서는 `SELECT … INTO 새 테이블 FROM …` 으로 같은 일을 한다.
+<!-- /more -->
 
-## ALTER · RENAME · TRUNCATE · DROP
+## 6. ALTER · RENAME · TRUNCATE · DROP
 
 | 문장 | 하는 일 |
 |-----|-------|
@@ -282,15 +314,15 @@ Table truncated.
 Table dropped.
 ```
 
+<!-- more -->
 - DEFAULT 를 준 열을 ADD 하면 기존 행에도 그 값이 채워진다. BONUS 가 모두 0 이다.
 - 길이를 늘리는 MODIFY 는 언제나 된다. 이미 든 값보다 짧게 줄이면 ORA-01441 이다.
 - 행이 있는 테이블에 DEFAULT 없는 NOT NULL 열은 추가할 수 없다(ORA-01758). 기존 행의 새 열이 NULL 이 되기 때문이다.
 - `PURGE` 를 빼면 DROP 한 테이블이 휴지통(Recycle Bin)으로 가서 `FLASHBACK TABLE` 로 되살릴 수 있다. PURGE 는 휴지통을 거치지 않고 바로 지운다.
 - SQL Server 는 열 변경에 `ALTER TABLE t ALTER COLUMN …`, 이름 변경에 `sp_rename` 을 쓴다.
+<!-- /more -->
 
-![DEFAULT 가 있는 열 추가는 기존 행을 채우고 값보다 짧은 MODIFY 와 DEFAULT 없는 NOT NULL 열 추가는 ORA-01441 과 ORA-01758 로 실패한다](/diagrams/sqld-w7-alter-three-cases.svg)
-
-## DCL — 권한 주고 뺏기
+## 7. DCL — 권한 주고 뺏기
 
 DCL 은 사용자를 만들고 권한을 다룬다. 실습장 계정에는 권한이 없어 결과표 없이 문법만 본다.
 
@@ -327,12 +359,21 @@ REVOKE R_DEV FROM KIM;
 | RESOURCE | CREATE TABLE, CREATE SEQUENCE, CREATE PROCEDURE, CREATE TRIGGER 등 객체 생성 권한 |
 | DBA | 거의 모든 시스템 권한 |
 
+```demo
+grant-sqld
+```
+
+<!-- more -->
 - 실습 컨테이너의 RESOURCE 에는 CREATE VIEW·CREATE SYNONYM 도 들어 있었다. 이전 버전 교재는 RESOURCE 에 CREATE VIEW 가 없다고 설명한다. 시험은 "CONNECT 는 접속, RESOURCE 는 객체 생성" 구분이면 충분하다.
 
 > 다음 주는 시험 직전 정리로, 헷갈리기 쉬운 NULL·COUNT 문제부터 다시 본다.
+<!-- /more -->
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **DDL** : 테이블 같은 객체의 구조를 만들고 바꾸고 없애는 문장. Oracle 에서는 실행하면 바로 확정된다.
 - **제약 조건** : 열에 들어갈 값의 규칙. 어긋나는 INSERT·UPDATE·DELETE 를 막는다.
 - **외래 키(FOREIGN KEY)** : 다른 테이블(부모)의 기본 키 값만 넣을 수 있게 하는 제약. 참조 무결성을 지킨다.
@@ -341,6 +382,7 @@ REVOKE R_DEV FROM KIM;
 - **DCL** : 권한을 주고 회수하는 문장. GRANT 와 REVOKE 가 있다.
 - **ROLE** : 여러 권한을 묶어 이름을 붙인 것. 사용자에게 한 번에 권한을 주는 데 쓴다.
 - **WITH GRANT OPTION / WITH ADMIN OPTION** : 받은 객체 권한 / 시스템 권한을 남에게 다시 줄 수 있게 하는 옵션.
+<!-- /more -->
 
 ## 📝 연습 문제
 
@@ -380,7 +422,7 @@ D) 열은 추가되고 NOT NULL 제약만 무시된다
 
 ---
 
-**문제 4.** `CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?
+**문제 4.** Oracle 에서 `CREATE TABLE T_U (A NUMBER UNIQUE);` 로 만든 테이블에 `INSERT INTO T_U VALUES (NULL);` 을 두 번 실행했다. `SELECT COUNT(*) FROM T_U;` 의 결과는?
 
 A) 1  
 B) 0  

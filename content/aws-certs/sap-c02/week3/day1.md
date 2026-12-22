@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - VPC Peering vs Transit Gateway: 네트워크 토폴로지의 선택
 
 클라우드 네트워크를 설계할 때 가장 먼저 맞닥뜨리는 질문은 단순하다. "VPC 두 개를 연결하려면 어떻게 해야 하지?" 초기에는 VPC Peering이 명쾌한 해답처럼 보인다. 콘솔에서 몇 번 클릭하면 두 VPC가 서로 통신한다. 그런데 VPC가 다섯 개, 열 개, 오십 개로 늘어나는 순간, 처음의 명쾌함은 기하급수적인 복잡성으로 돌변한다. 이 복잡성을 근본적으로 해결하기 위해 AWS가 2018년 출시한 것이 Transit Gateway다. 오늘은 두 서비스의 아키텍처적 차이를 네트워크 이론의 관점에서 깊이 파헤치고, SAP-C03 시험이 즐겨 묻는 라우팅 격리 패턴까지 마스터한다.
@@ -10,6 +11,19 @@ VPC Peering은 두 VPC 사이에 **논리적 직결 링크**를 만드는 기술
 
 VPC Peering의 가장 결정적인 한계는 **전이적 라우팅(Transitive Routing) 미지원**이다. VPC A가 VPC B와 Peering 연결되어 있고, VPC B가 VPC C와 Peering 연결되어 있어도, A는 C로 직접 통신할 수 없다. A→C 트래픽은 B를 경유해도 B가 이를 포워딩하지 않는다. 이는 설계 결함이 아니라 의도적인 보안 결정이다. 각 Peering 연결은 명시적으로 승인된 두 VPC 사이의 격리된 링크여야 한다는 원칙이 전이적 라우팅을 차단한다.
 
+```demo
+w3d1-1-sap-c02
+```
+
+```check
+q: VPC 50개를 완전 메시 Peering으로 연결하면 연결 수는?
+- 50개
++ 1,225개
+- 2,500개
+why: N(N-1)/2 = 1,225개로 O(N²) 증가해 관리가 어렵습니다.
+```
+
+<!-- more -->
 ```
 [VPC A] ──── Peering ────> [VPC B] ──── Peering ────> [VPC C]
     A에서 C로 직접 통신 불가 (B가 포워딩 거부)
@@ -22,6 +36,7 @@ VPC Peering의 가장 결정적인 한계는 **전이적 라우팅(Transitive Ro
 추가적인 제약으로 Peering된 두 VPC의 CIDR 블록이 겹치면 연결 자체가 불가능하다. 대규모 조직에서 CIDR 계획 없이 성장하다 보면 서브넷 충돌이 발생하고, 그 순간 Peering은 선택지에서 사라진다.
 
 2019년 한 글로벌 미디어 회사(공개 포스트모텀 기준)는 부서별로 독립적으로 AWS 계정을 운영하면서 동일한 10.0.0.0/8 대역을 중복 할당했다. 초기에는 각 부서가 독립적으로 운영되어 문제가 없었지만, 데이터 분석 플랫폼을 구축하면서 모든 계정의 데이터를 중앙 계정으로 모아야 했다. CIDR 충돌로 Peering이 불가능해지자, 비상 대책으로 NAT 레이어를 추가해 IP를 변환하는 임시 방편을 썼다. 이 경험이 이후 Transit Gateway 도입과 IP 주소 관리(IPAM) 체계화의 직접적인 계기가 됐다.
+<!-- /more -->
 
 ## Transit Gateway: 허브-앤-스포크의 구현
 
@@ -49,13 +64,21 @@ AWS Transit Gateway(TGW)는 2018년 11월 AWS re:Invent에서 발표됐다. 발�
                     └────────────┘
 ```
 
-![VPC Peering 완전 메시(N(N-1)/2 링크, 전이 불가)와 Transit Gateway 허브-앤-스포크의 비교](/diagrams/sap-c02-w3-peering-vs-tgw-topology.svg)
+```check
+q: TGW의 Attachment는 몇 개의 Route Table에 연관(Association)할 수 있나?
+- 여러 개
++ 정확히 하나
+- 없다
+why: 각 Attachment는 하나의 Route Table에만 연관되고, 그 테이블이 경로를 정합니다.
+```
 
+<!-- more -->
 TGW의 핵심 구성 요소는 **Attachment(부착)**과 **Route Table(라우트 테이블)**이다. VPC, VPN 연결, Direct Connect Gateway, 다른 리전 TGW 피어링, TGW Connect(SD-WAN)가 모두 Attachment로 TGW에 연결된다. 각 Attachment는 정확히 하나의 Route Table에만 연관(Association)할 수 있고, 그 Attachment로 들어온 패킷은 이 테이블로 경로를 정한다. 반면 라우트 전파(Propagation)는 하나 이상의 Route Table에 할 수 있으며, 정적 라우트는 Route Table에 직접 추가한다.
 
 TGW는 내부적으로 **ECMP(Equal-Cost Multi-Path)** 라우팅을 지원한다. 동일한 목적지로 향하는 여러 VPN 또는 DX 경로가 있을 때 트래픽을 분산시켜 대역폭을 선형으로 확장한다. RFC 2992는 ECMP 구현의 기본 원칙을 정의한다. AWS의 TGW ECMP는 VPN over TGW에서 최대 50Gbps(VPN 터널 당 1.25Gbps × 40 터널)의 집계 대역폭을 달성할 수 있다.
 
 TGW의 내부 데이터 플레인은 AWS의 **Nitro 네트워킹 스택**을 기반으로 한다. 각 Availability Zone 내에 분산된 TGW 인스턴스들이 있으며, VPC Attachment는 각 AZ의 서브넷에 ENI(Elastic Network Interface)를 생성해 연결된다. 이 분산 아키텍처 덕분에 단일 AZ 장애 시에도 다른 AZ를 통한 트래픽이 지속된다. TGW 자체는 AWS가 완전 관리하므로 사용자가 AZ 이중화를 별도로 구성할 필요가 없다.
+<!-- /more -->
 
 ## TGW Route Table 격리 패턴 (시험 핵심)
 
@@ -78,11 +101,22 @@ RT-Shared (Shared VPC가 Association):
   ※ Shared는 Dev와 Prod 모두 알고 통신 가능
 ```
 
+```demo
+w3d1-3-sap-c02
+```
+
+```check
+q: TGW에서 격리 패턴을 쓰려면 생성할 때 무엇을 해야 하나?
+- 기본값을 그대로 쓴다
++ DefaultRouteTableAssociation·Propagation을 disable로 설정한다
+- Peering을 추가한다
+why: 기본값은 모든 Attachment를 기본 RT에 연결하고 전파하므로 격리가 깨집니다.
+```
+
+<!-- more -->
 Dev에서 Prod로 패킷을 보내면, 패킷이 TGW에 도착하고 RT-Workload를 조회한다. RT-Workload에는 Prod의 CIDR(10.2.0.0/16)이 없으므로 블랙홀(Blackhole) 처리된다. 이것이 격리의 본질이다.
 
 > 🎯 **시나리오**: 글로벌 금융 회사가 AWS Organizations로 개발(Dev), 스테이징(Stage), 프로덕션(Prod), 공유 서비스(Shared), 보안(Security) 5개 OU를 운영한다. 개발팀이 실수로 Prod에 접근하는 사고가 반복되어, 네트워크 레벨에서 완전한 격리가 필요하다. 동시에 모든 환경이 Shared의 AD와 DNS, Security의 로그 수집기에는 접근해야 한다. TGW Route Table 패턴에서 RT-Workload와 RT-Shared, RT-Security 세 개의 Route Table로 이 요구사항을 충족할 수 있다. SCP로 IAM 수준 격리를 추가하면 Defense in Depth가 완성된다.
-
-![Dev와 Prod 첨부는 RT-Workload에 Association되어 Shared로 가는 경로만 있고, Shared는 RT-Shared에 Association되어 Dev·Prod 경로를 Propagation으로 배운다. Dev에서 Prod로 가는 패킷은 경로가 없어 버려진다](/diagrams/sap-c02-w3-tgw-assoc-propagation.svg)
 
 ### 패턴 2: 인터넷 송신 중앙화 (Centralized Egress)
 
@@ -101,8 +135,6 @@ NAT Gateway → Internet Gateway → 인터넷
 
 > ⚠️ **함정**: 중앙화 Egress 패턴을 구현할 때 헤어피닝(Hairpinning) 문제가 발생할 수 있다. 스포크 VPC에서 Egress VPC로 트래픽이 TGW를 통해 도달했을 때, Egress VPC의 라우팅 테이블에서 리턴 트래픽이 올바르게 TGW를 통해 원래 VPC로 돌아가야 한다. 이를 위해 Egress VPC에서 **NAT Gateway가 있는 퍼블릭 서브넷**의 라우팅 테이블에 각 스포크 VPC의 CIDR → TGW 라우트를 명시적으로 추가해야 하고, Egress 첨부가 조회하는 TGW 라우트 테이블에도 스포크 CIDR로 가는 경로가 있어야 한다. 이 라우트를 빠뜨리면 응답이 돌아가지 못해 연결이 실패한다.
 
-![스포크 VPC의 트래픽이 TGW를 거쳐 Egress VPC의 NAT Gateway와 IGW로 나가고, NAT 서브넷의 스포크 CIDR 라우트를 따라 되돌아오는 구조](/diagrams/sap-c02-w3-centralized-egress.svg)
-
 ### 패턴 3: Blackhole 라우트를 이용한 명시적 차단
 
 TGW Route Table에 특정 CIDR에 대해 Blackhole 라우트를 추가하면, 해당 대역으로 향하는 트래픽을 명시적으로 드롭할 수 있다. 이는 Propagation으로 라우트가 학습되더라도 특정 트래픽만 차단하는 세밀한 제어에 유용하다.
@@ -115,6 +147,7 @@ aws ec2 create-transit-gateway-route \
 ```
 
 네트워크에서 Null Route 또는 Blackhole 라우트는 불필요한 패킷을 CPU 처리 없이 즉시 드롭하는 기법이다. DDoS 공격 완화에도 사용된다. RFC 3882는 BGP를 이용한 Blackhole 라우팅(RTBH, Remotely-Triggered Black Hole)을 표준화했다. TGW의 Blackhole 라우트는 이 개념을 VPC 네트워킹에 적용한 것이다.
+<!-- /more -->
 
 ## TGW 내부 동작 원리: 패킷의 여정
 
@@ -130,8 +163,6 @@ VPC-Dev(10.1.0.0/16)의 EC2 인스턴스가 VPC-Shared(10.99.0.0/16)의 DNS 서�
 6. 리턴 패킷: Shared의 DNS 서버가 응답할 때, Shared VPC 라우팅 테이블에 `10.1.0.0/16 → tgw-xxx`가 있어야 한다.
 7. 리턴 패킷이 TGW에 도달하고, Shared VPC Attachment가 Association된 RT-Shared를 조회한다.
 8. RT-Shared에 `10.1.0.0/16 → Dev Attachment`가 있으면 Dev VPC로 전달된다.
-
-![Dev에서 Shared로 가는 요청은 RT-Workload를, 돌아오는 응답은 RT-Shared를 조회하는 TGW 패킷 왕복 순서](/diagrams/sap-c02-w3-tgw-packet-journey.svg)
 
 TGW의 라우팅 결정은 **Association 기반**이다. 즉, 패킷이 들어온 Attachment의 Association된 Route Table이 라우팅 결정권을 갖는다. 반면 Propagation은 자신의 CIDR을 다른 Route Table에 광고하는 것이다. 이 비대칭성을 이해하지 못하면 라우팅 구성이 복잡해질수록 디버깅이 불가능해진다. VPC Flow Logs와 TGW Flow Logs를 조합해 패킷 경로를 추적할 수 있다.
 
@@ -150,9 +181,23 @@ TGW의 라우팅 결정은 **Association 기반**이다. 즉, 패킷이 들어�
 | 운영 복잡성 | 중간 | 높음 | 낮음(정책 기반) |
 | 비용 | 리전 내 처리 비용 | 데이터 전송 비용 추가 | Core Network Edge 비용 |
 
+```demo
+w3d1-5-sap-c02
+```
+
+```check
+q: TGW Inter-Region Peering의 전이적 라우팅은?
+- 지원한다
++ 지원하지 않는다
+- Cloud WAN에서만 불가
+why: 세 리전이 모두 통신하려면 각 쌍을 직접 피어링해야 합니다.
+```
+
+<!-- more -->
 Cloud WAN의 설계는 **Software-Defined WAN(SD-WAN)**의 중앙집중형 제어 평면 철학을 반영한다. SD-WAN은 데이터 플레인(실제 패킷 전송)과 제어 평면(라우팅 결정)을 분리해 중앙에서 정책을 배포한다. Cloud WAN의 "Global Network Policy"가 제어 평면이고, 각 리전의 Core Network Edge가 데이터 플레인이다. 이는 BGP 기반의 분산 라우팅(TGW)과는 근본적으로 다른 접근법이다.
 
 Netflix는 글로벌 스트리밍 인프라를 위해 us-east-1, eu-west-1, ap-northeast-1 등 여러 리전에 TGW를 두고 Inter-Region Peering으로 연결했다. 그러나 피어링 구성의 복잡성이 증가하자(각 TGW 쌍에 대한 정적 라우트 관리), Cloud WAN 도입을 검토했다. Cloud WAN의 정책 기반 관리는 라우팅 구성 오류를 크게 줄였다는 후기가 2023년 AWS re:Invent에서 발표됐다.
+<!-- /more -->
 
 ## 다른 클라우드와의 비교
 
@@ -186,7 +231,13 @@ aws ec2 create-transit-gateway-vpc-attachment \
   --subnet-ids subnet-aaa subnet-bbb
 ```
 
+```demo
+w3d1-7-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: 대형 전자상거래 기업이 AWS Organizations로 마스터 계정, 네트워크 계정, 보안 계정, 그리고 비즈니스 유닛별 80개 워크로드 계정을 운영한다. 네트워크 팀이 TGW 하나를 네트워크 계정에 생성하고 RAM으로 전체 Org에 공유한다. 워크로드 계정의 VPC들이 이 TGW에 Attach한다. 라우팅 제어는 네트워크 팀이 중앙에서 한다. 새로운 비즈니스 유닛이 계정을 만들어도 기존 TGW에 Attach하면 되므로 네트워크 온보딩이 표준화된다.
+<!-- /more -->
 
 ## TGW Connect: SD-WAN 통합
 
@@ -254,15 +305,15 @@ aws ec2 enable-transit-gateway-route-table-propagation \
   --transit-gateway-route-table-id tgw-rtb-shared
 ```
 
+<!-- more -->
 SAP-C03 시험에서 TGW 관련 문제는 주로 "어떤 Route Table 설계가 이 격리 요구사항을 충족하는가"를 묻는다. 핵심은 Association이 라우팅 결정권을 갖고, Propagation이 라우트 광고를 제어한다는 점이다. Dev↔Prod 격리는 두 Attachment의 CIDR이 RT-Workload에 Propagation되지 않도록 막는 것으로 달성된다.
 
 > ⚠️ **함정**: TGW를 생성할 때 `DefaultRouteTableAssociation=enable`과 `DefaultRouteTablePropagation=enable`이 기본값이다. 이 설정으로 생성하면 모든 새 Attachment가 기본 RT에 자동으로 Association되고 CIDR을 기본 RT에 Propagation한다. 격리 패턴을 구현하려면 반드시 두 옵션을 모두 `disable`로 설정하고 수동으로 RT를 관리해야 한다. 기존 TGW에서 변경하면 이미 Association된 Attachment들이 기본 RT에 남아 있으므로 주의가 필요하다.
+<!-- /more -->
 
 ## 정리
 
 VPC Peering은 CIDR이 겹치지 않는 두 VPC를 직접 연결할 때 여전히 유효한 선택이다. 지연 시간이 가장 낮고 추가 비용이 없다. 그러나 VPC가 세 개 이상이고 격리 요구사항이 있거나, VPN/Direct Connect를 포함한 하이브리드 토폴로지가 필요하다면 TGW가 올바른 선택이다. 글로벌 멀티 리전 네트워크라면 Cloud WAN이 운영 복잡성을 크게 줄여준다. 이 세 가지 선택지의 트레이드오프를 명확히 이해하는 것이 SAP-C03 네트워크 도메인의 출발점이다.
-
----
 
 ## 📝 연습 문제
 

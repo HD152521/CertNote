@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - Lambda 고급: 동시성, 콜드 스타트, SnapStart의 내부 동작
 
 Lambda 함수를 처음 띄울 때는 모든 게 마법처럼 느껴진다. 코드를 zip으로 올리거나 컨테이너 이미지를 가리키기만 하면 누군가가 알아서 띄우고 알아서 스케일링한다. 그러나 production에서 트래픽이 갑자기 10배로 뛰는 순간, "어제까지 50ms였던 응답이 왜 갑자기 5초가 되었나" 같은 질문이 떠오른다. 그 답은 거의 항상 동시성 한도, 콜드 스타트, VPC ENI 셋 중 하나에 있다.
@@ -12,7 +13,13 @@ Lambda를 "컨테이너 서비스"라고 부르는 자료가 많지만, 정확�
 
 Firecracker는 NSDI 2020에 발표된 "Firecracker: Lightweight Virtualization for Serverless Applications" 논문에 자세히 설명되어 있다. 특징은 minimal VMM(2만 줄 미만의 Rust 코드)으로 attack surface를 최소화했다는 점. 같은 기술이 Fargate에도 쓰여서 "Lambda와 Fargate는 본질적으로 같은 격리 기술 위에 다른 추상화를 얹은 것"이라고 보면 된다. CS적으로 보면 Lambda는 stateless function 추상화, Fargate는 stateful container 추상화로 사용 사례가 갈린다.
 
+```demo
+w8d1-1-sap-c02
+```
+
+<!-- more -->
 Firecracker가 매번 새 micro VM을 만드는 건 아니다. AWS는 **Worker(베어메탈 EC2)** 위에 **Slot**이라는 단위로 사전 워밍업된 micro VM 풀을 유지한다. 새 콜드 스타트 요청이 오면 Slot에서 가져와 함수 코드를 주입하고 init을 실행하는 식이다. 즉 콜드 스타트의 시간 분해는 (1) Slot 할당 — 거의 0 (2) 코드 다운로드·압축 해제 — zip/이미지 크기에 비례 (3) 런타임 부팅 — Java JVM이 가장 무거움 (4) Init 코드 실행 — 사용자 책임. 시험 문제에서 "콜드 스타트를 줄이려면" 보기 중 (2)(3)(4)를 공격하는 것이 정답 후보다.
+<!-- /more -->
 
 ## 동시성 3종의 차이를 분해하기
 
@@ -24,13 +31,23 @@ Firecracker가 매번 새 micro VM을 만드는 건 아니다. AWS는 **Worker(�
 | **Reserved Concurrency** | 특정 함수에 풀의 일부를 예약. 동시에 상한 역할도 함. | 격리 + 상한 |
 | **Provisioned Concurrency (PC)** | 미리 따뜻한(initialized) 인스턴스를 N개 유지. | 콜드 스타트 0, 비용 발생 |
 
-![계정의 비예약 풀(기본 1,000)은 모든 함수가 공유하고, Reserved Concurrency는 한 함수를 위해 그 풀의 일부를 떼어내 격리하면서 상한도 걸며, Provisioned Concurrency는 그 안의 일부를 항상 따뜻하게 유지한다](/diagrams/sap-c02-w8-lambda-concurrency-types.svg)
-
 Reserved와 PC는 동시에 쓸 수 있다. 예를 들어 "이 함수는 Reserved=200, PC=50"이라고 설정하면, 평상시 50개는 항상 따뜻하게 유지되고 그 위 트래픽은 150까지 cold scale-out된다. 트래픽이 더 몰리면 그 함수는 200에서 throttle되고, 그 throttle이 다른 함수를 보호한다.
 
 > ⚠️ **함정**: "Reserved Concurrency를 설정하면 그 함수에 N개만 띄울 수 있다"는 표현이 보기에 나온다. 정확히는 **N개의 동시 실행을 보장하면서 동시에 상한**으로 작동한다. Reserved=10이라면 평상시 10개까지만 동시 실행되고, 나머지는 throttle된다. 이걸 격리 목적으로만 보고 "상한"이라는 의미를 빼먹으면 시나리오를 잘못 푼다.
 
 2019년 한 핀테크가 결제 처리용 Lambda 함수가 새벽 배치 작업 함수의 트래픽 스파이크에 휘말려 throttle된 사건이 있다. 두 함수가 같은 계정 동시성 풀(1,000)을 공유했고, 배치 함수가 1시간 동안 950개를 점유하면서 결제 함수가 50개만 받게 되어 결제 거부율이 30% 가까이 치솟았다. 사후 대응은 결제 함수에 Reserved=500을 부여해 격리. SAP 시험의 "한 함수가 다른 함수에 영향을 준다" 시나리오는 정확히 이 패턴이다.
+
+```demo
+w8d1-2-sap-c02
+```
+
+```check
+q: Reserved Concurrency가 하는 일은?
+- 콜드 스타트를 없앤다
++ 함수에 풀의 일부를 예약하고 동시에 상한도 된다
+- 계정 한도를 늘린다
+why: 격리와 상한 역할이며 콜드 스타트 제거는 Provisioned Concurrency입니다.
+```
 
 ## 콜드 스타트 — 원인을 분해하면 해결책이 보인다
 
@@ -50,17 +67,27 @@ Reserved와 PC는 동시에 쓸 수 있다. 예를 들어 "이 함수는 Reserve
 
 SnapStart의 스냅샷은 프로세스 단위 체크포인트(CRIU 방식)가 아니라 microVM 전체의 메모리·디스크 상태다. CRaC(Coordinated Restore at Checkpoint)는 OpenJDK 프로젝트이며, SnapStart의 Java 런타임은 그 런타임 훅 API를 지원한다. SnapStart는 Java에 먼저 적용됐고, 2024년 Python·.NET로 확장됐다. 이 모델은 **"초기화는 한 번, 실행은 무한"**이라는 분산 시스템의 일반적 최적화 패턴을 따른다.
 
+```demo
+w8d1-3-sap-c02
+```
+
+```check
+q: SnapStart 사용 시 주의할 점은?
+- 비용이 두 배다
++ init에서 만든 UUID·난수가 복원된 인스턴스 사이에 공유될 수 있다
+- ARM에서만 된다
+why: stateless 가정이 깨지므로 고유 값은 handler에서 만들어야 합니다.
+```
+
+<!-- more -->
 Java 관리형 런타임에서 SnapStart에 추가 비용이 없는 이유는 AWS 입장에서도 컴퓨팅 효율이 더 좋기 때문이다. 매 콜드 스타트마다 init을 실행하는 것보다, 한 번 만든 스냅샷을 page cache에서 복원하는 게 CPU·메모리·네트워크 모두 저렴하다. 다만 함정이 있다. 스냅샷은 **메모리·디스크 상태를 그대로 복사**하므로 init 단계에서 생성한 난수 시드, 고유 ID, DB connection의 TCP 상태가 모든 복원본에 동일하게 들어간다. 그래서 SnapStart 가이드는 "init에서 uniqueness state를 만들지 말 것"을 강조하고, `Crac.Resource` 인터페이스로 `beforeCheckpoint`/`afterRestore` 훅을 제공한다.
 
 > ⚠️ **함정**: SnapStart로 활성화하면 함수 환경이 stateless라는 가정이 깨진다. 예를 들어 init에서 `UUID.randomUUID()`로 인스턴스 ID를 만들고 캐시 key로 쓰는 코드가 있다면, 모든 SnapStart 복원본이 같은 ID를 갖게 되어 캐시 충돌이 생긴다. 시험에서는 직접 묻지 않지만 실무에서 흔한 함정이라 알아두면 좋다.
-
-![SnapStart 없이는 AWS 측 준비·Init 코드·첫 핸들러 실행이 순서대로 쌓이지만, SnapStart는 Init을 다시 실행하지 않고 미리 찍어 둔 스냅샷을 복원해 그 구간을 건너뛴다](/diagrams/sap-c02-w8-lambda-cold-start-phases.svg)
+<!-- /more -->
 
 ## VPC 통합과 Hyperplane ENI — 2019년 이전과 이후가 다르다
 
 VPC 안의 RDS·ElastiCache에 접속하는 Lambda는 VPC 통합이 필수다. 그런데 2019년 이전의 Lambda VPC 통합은 악명 높은 함정이었다. 함수가 새 동시 실행을 만들 때마다 **ENI(Elastic Network Interface)를 새로 attach**했고, ENI 생성에 10~15초가 걸렸다. 함수가 100개 동시 실행되면 ENI 100개가 만들어졌고, VPC ENI 한도(서브넷당 보통 ~5,000)에 부딪혀 함수가 timeout나는 사고가 빈번했다.
-
-![2019년 전에는 실행 환경마다 ENI를 만들고 이후에는 여러 환경이 적은 수의 Hyperplane ENI를 공유하는 비교](/diagrams/sap-c02-w8-lambda-hyperplane-eni.svg)
 
 AWS는 2019년 9월 **Hyperplane ENI** 아키텍처로 이를 완전히 재설계했다. Hyperplane은 AWS 내부 네트워크 가상화 레이어(VPC, NAT GW, NLB도 같은 기반)이고, 다음과 같이 동작한다:
 
@@ -70,9 +97,15 @@ AWS는 2019년 9월 **Hyperplane ENI** 아키텍처로 이를 완전히 재설�
 
 이 변화 덕분에 VPC Lambda 콜드 스타트는 비-VPC와 거의 동일한 수준으로 떨어졌다. 시험에서 "Lambda VPC 통합 시 ENI 폭증을 어떻게 피하나" 같은 질문은 이제 거의 안 나오지만, 운영 관점에서 "한 함수당 ENI 개수는 동시성에 비례하지 않는다"는 사실은 알아두어야 한다.
 
+```demo
+w8d1-4-sap-c02
+```
+
+<!-- more -->
 Hyperplane은 AWS 내부에서 분산 NAT/LB 역할을 하는 **Andromeda** 같은 SDN 시스템이다. NLB와 PrivateLink, Lambda VPC ENI, NAT Gateway, S3 Gateway Endpoint 모두 Hyperplane 위에서 동작한다. 그래서 Lambda VPC 통합이 "서브넷 내 IP를 쓰지만 실제 트래픽 경로는 Hyperplane을 거친다"는 점이 동작 원리의 핵심이다. AWS re:Invent 2019 "A Serverless Journey: AWS Lambda Under the Hood" 세션이 가장 좋은 1차 자료.
 
 > 🎯 **시나리오**: "한 회사가 Lambda 함수에서 VPC 내부 RDS PostgreSQL에 초당 500건 쿼리를 보낸다. 동시 실행이 1,000개로 늘면 RDS의 max_connections=200 한도를 초과해 'too many connections' 오류가 발생한다. 가장 적합한 해결책은?" — 답은 **RDS Proxy**. Lambda → RDS Proxy → RDS 패턴으로 connection multiplexing(pooling)을 적용하면, Lambda 1,000개가 RDS 50개 연결로 묶인다. 추가로 RDS Proxy는 IAM 인증과 페일오버 시 connection holding도 제공한다. 시험에서 "Lambda + RDS + 동시성 + connection 오류" 키워드 조합은 거의 RDS Proxy가 답이다.
+<!-- /more -->
 
 ## 비동기 호출의 재시도 모델과 Destinations
 
@@ -87,6 +120,18 @@ Lambda 호출은 동기/비동기/스트림 3가지가 있고, 각각 재시도 
 비동기 호출의 실패 처리는 두 가지가 있다. **DLQ**(legacy, 함수 실행 자체가 실패한 케이스만)와 **Destinations**(2019, 성공/실패 모두 라우팅). Destinations가 권장 방식이고 4가지 타겟(Lambda, SNS, SQS, EventBridge)을 지원한다.
 
 2020년 한 e-commerce가 S3 → Lambda(이미지 리사이즈) 파이프라인을 DLQ로 운영하다가, 실패한 이미지에 대해 "어떤 단계에서 어떤 입력으로 실패했는지"를 추적하기 어려워 Destinations로 전환했다. OnFailure → EventBridge로 보내면 실패 이벤트에 원본 입력 + 응답 페이로드 + 실행 컨텍스트가 모두 포함되어 분석이 쉬워졌다. DLQ는 페이로드만 남고 컨텍스트가 없다.
+
+```demo
+w8d1-5-sap-c02
+```
+
+```check
+q: 비동기 호출 실패 처리에서 실행 결과(성공·실패)를 모두 보낼 수 있는 것은?
+- DLQ
++ Destinations
+- Function URL
+why: DLQ는 실패만, Destinations는 성공·실패 모두 지원합니다.
+```
 
 ## Function URL — API Gateway를 우회하는 단순 HTTPS
 
@@ -117,6 +162,10 @@ Container Image는 ECR Push 후 Lambda가 이미지를 unpack해 micro VM에 주
 
 Lambda는 컨테이너 이미지를 받으면 ECR 원본을 그대로 쓰지 않고, AWS 내부 분산 캐시에 **block-level deduplication**을 적용해 저장한다. 같은 base image(예: `public.ecr.aws/lambda/python:3.11`)를 쓰는 함수가 1만 개 있어도 storage는 한 번만 쓰인다. 콜드 스타트 시에도 이미지 전체를 다운로드하지 않고, 함수 실행에 필요한 블록만 lazy fetch한다. 이 덕분에 10GB 이미지도 200~500ms 안에 첫 호출이 시작된다.
 
+```demo
+w8d1-7-sap-c02
+```
+
 ## Graviton2/3 (ARM) — 거의 공짜로 얻는 20% 절감
 
 Lambda는 x86_64와 arm64 두 아키텍처를 지원한다. arm64(Graviton2)는 약 20% 저렴하고 19% 빠르다. 호환성 문제만 없으면 거의 무조건 ARM이 답이다.
@@ -128,14 +177,19 @@ Lambda는 x86_64와 arm64 두 아키텍처를 지원한다. arm64(Graviton2)는 
 
 대부분의 Node.js/Python/Go/Java 함수는 그대로 ARM으로 옮길 수 있다. SAP 시험에서 "비용 최적화" + "Lambda" 키워드면 ARM 전환이 첫 번째 후보다.
 
+```check
+q: Lambda arm64의 이점은?
+- 비용이 두 배다
++ 약 20% 저렴하고 더 빠르다
+- 콜드 스타트가 없다
+why: 호환성만 확인되면 설정 한 줄로 절감됩니다.
+```
+
 ## Lambda Burst Concurrency — 갑작스러운 트래픽의 한계
 
-Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 않는다. **Burst Concurrency**라는 초기 폭증 한도가 있고, 리전에 따라 다르다:
-- us-east-1, us-west-2, eu-west-1: 3,000 burst
-- ap-northeast-1, eu-central-1 등 주요 리전: 1,000 burst
-- 그 외 신규 리전: 500 burst
+Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 않는다. 현재 Lambda는 **함수별로 10초마다 최대 1,000개씩 동시 실행을 늘린다**(2023년 말 이전에는 리전별 계정 단위 burst 한도 500~3,000 + 분당 +500 방식이었다). 계정 동시성 한도 자체도 별개로 걸리므로 필요하면 증액을 요청해야 한다.
 
-이를 초과하면 분당 +500씩 gradual scale-up된다. 즉 0에서 갑자기 5,000 동시 실행이 필요한 워크로드는 처음 몇 분간 throttle된다(HTTP 429). 이를 피하려면 Provisioned Concurrency를 사전에 워밍업해야 한다.
+그래서 0에서 갑자기 수천 개 동시 실행이 필요한 워크로드는 처음 수십 초~몇 분간 throttle(HTTP 429)될 수 있다. 이를 피하려면 Provisioned Concurrency를 사전에 워밍업해야 한다.
 
 > 🎯 **시나리오**: "월 1회 발생하는 블랙프라이데이 세일 시작 시 평소의 50배 트래픽이 5분 안에 몰린다. Lambda 함수가 throttle 없이 처리하게 하려면?" — 답은 **Application Auto Scaling으로 Provisioned Concurrency를 스케줄 기반으로 미리 증가**시키는 것. 세일 시작 30분 전부터 PC=2000으로 올려두고, 끝나면 PC=10으로 내린다. 비용은 PC 시간당이지만 throttle 회피와 일관된 latency가 더 가치 있다.
 
@@ -144,8 +198,6 @@ Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 
 Lambda는 표면적으로는 "코드만 쓰면 알아서 돈다"는 약속이지만, production 운영에서는 micro VM 격리·Hyperplane ENI·microVM 스냅샷·동시성 풀 같은 내부 모델이 비용과 latency를 결정한다. 시험에 나오는 시나리오는 "콜드 스타트(SnapStart vs PC vs init 최적화)", "동시성 격리(Reserved)", "VPC + DB 연결(RDS Proxy)", "ARM 전환" 네 가지 카테고리에 거의 다 매핑된다.
 
 다음 day에서는 Step Functions로 Lambda를 여러 개 묶어 워크플로우를 만드는 방법을 본다. 비동기 호출의 한계(30분 timeout(시험 기준 15분), 재시도 모델의 단순함)를 Step Functions가 어떻게 보완하는지가 다음 글의 핵심이다.
-
----
 
 ## 📝 연습 문제
 
@@ -209,7 +261,7 @@ D) S3에서 매 호출마다 모델 다운로드
 
 ---
 
-**문제 6.** 블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. us-east-1 burst 한도는 3,000이고 그 이후 분당 +500 gradual. throttle 없이 트래픽을 받으려면?
+**문제 6.** 블랙프라이데이 세일 시작 시 0에서 5,000 Lambda 동시 실행으로 5분 안에 폭증한다. Lambda의 스케일링 속도(함수당 10초마다 +1,000)와 계정 동시성 한도 때문에 초반 throttle이 우려된다. throttle 없이 트래픽을 받으려면?
 
 A) Reserved Concurrency = 5,000 설정
 B) 함수 메모리를 10GB로 증가
@@ -217,7 +269,7 @@ C) Function URL로 변경
 D) Application Auto Scaling으로 PC를 세일 30분 전부터 5,000으로 미리 설정
 
 **정답: D**
-해설: Burst 한도(3,000)는 함수 동시성 한도와 별개의 초기 폭증 제한이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 burst 한도에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: "예측 가능한 트래픽 스파이크" 시나리오는 거의 PC + Auto Scaling이 답.
+해설: 스케일링 속도 제한(함수당 10초마다 +1,000)과 계정 동시성 한도는 예약 동시성과 별개의 초기 폭증 제약이다. 0→5,000을 5분 안에 달성하려면 PC로 미리 워밍업해야 한다. Application Auto Scaling은 스케줄 기반(예: 매주 금요일 19:30) PC 조정을 지원해 운영 부담을 줄인다. A(Reserved)는 상한이지 미리 띄우는 게 아니므로 스케일링 속도 제한에 여전히 막힘. B는 cold start만 약간 줄임. C는 무관. 함정: "예측 가능한 트래픽 스파이크" 시나리오는 거의 PC + Auto Scaling이 답.
 
 ---
 
@@ -242,4 +294,4 @@ D) Container Image로 전환
 5. **비동기 재시도** 2회 자동 + **Destinations**(SNS/SQS/EB/Lambda)로 풍부 라우팅
 6. **Function URL** — API GW 우회 단순 HTTPS, IAM 인증만
 7. **Container Image 10GB** + block-level lazy loading, **Graviton2 ARM 20% 절감**
-8. **Burst Concurrency** 한도(us-east-1=3,000) → 예측 가능 스파이크는 PC + Auto Scaling
+8. **Burst Concurrency**(함수당 10초마다 +1,000, 계정 한도 별도) → 예측 가능 스파이크는 PC + Auto Scaling

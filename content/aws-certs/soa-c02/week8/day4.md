@@ -1,16 +1,11 @@
+<!-- layout: steps -->
 # Day 4 - Transit Gateway, VPN, Direct Connect, Route 53 — 멀티 VPC와 하이브리드의 큰 그림
 
-회사가 처음 클라우드를 시작할 땐 VPC 하나면 충분하다. 그러다 보면 dev/stage/prod를 분리하고, 팀별 VPC를 만들고, 인수합병으로 다른 회사의 VPC를 떠안고, 온프레미스 데이터센터와도 연결하게 된다. 어느 순간 운영자는 5개, 20개, 50개 VPC가 어떻게 통신해야 하는지를 결정해야 한다. 그 시점에 만나는 도구들이 Transit Gateway, VPN, Direct Connect, Route 53이다.
+오늘은 VPC를 서로 잇고 밖과 잇는 법을 본다. Peering, TGW, VPN, Direct Connect, Route 53이다.
 
-이 도구들의 어려움은 각자가 어떤 trade-off를 푸는지를 모르고 시작하면 잘못된 조합으로 끝난다는 점이다. 20개 VPC를 VPC Peering으로 묶으면 190개 연결이 필요하고, 단일 Direct Connect 회선만으로 운영 트래픽을 받다가 회선 장애로 다운타임을 겪는 일이 매년 어딘가에서 일어난다. Route 53의 8가지 라우팅 정책도 비슷한 이름들 사이에서 운영자가 잘못 고르면 사용자 일부가 항상 느린 리전으로 가는 사고가 난다. 이 글은 각 도구가 푸는 문제와 함정을 따라간다.
-
-## VPC를 묶는 두 가지 패턴 — Mesh vs Hub-and-Spoke
+## 1. Peering과 Hub-and-Spoke
 
 여러 VPC를 연결하는 방법은 본질적으로 두 가지다.
-
-**Mesh 토폴로지** — VPC Peering으로 모든 VPC 쌍을 직접 연결. N개 VPC면 N(N-1)/2개 연결. 5개는 10개, 10개는 45개, 20개는 190개. 한 VPC를 추가하면 기존의 N개와 모두 새 연결이 필요해 관리 부담이 제곱으로 증가한다.
-
-**Hub-and-Spoke 토폴로지** — 중앙 허브(Transit Gateway)에 모든 VPC가 한 번씩만 연결. N개 VPC면 N개 연결. 한 VPC 추가 = 한 연결 추가. 통신 경로는 모두 hub를 거치므로 정책을 hub에서 일원화할 수 있다.
 
 | 측면 | VPC Peering (Mesh) | Transit Gateway (Hub-Spoke) |
 |------|--------------------|-----------------------------|
@@ -21,7 +16,28 @@
 | 대역폭 | VPC당 무제한 | TGW당 50 Gbps (attachment당) |
 | 적합한 규모 | 2-5개 VPC | 5개 이상 |
 
-![Peering은 모든 VPC 쌍을 직접 연결해 N개면 N(N-1)/2개 연결이 필요하고 제3의 VPC를 거치는 전이는 안 되며, Transit Gateway는 모든 VPC가 허브에 한 번씩만 연결돼 N개 연결로 서로 모두 도달한다](/diagrams/soa-c02-w8-peering-vs-tgw.svg)
+> ⚠️ **함정**: VPC Peering이 transitive가 아니라는 사실은 시험 범위에 드는 내용이지만, 실무에선 더 미묘한 함정이 있다. "VPC A가 VPC B의 ALB를 호출"한다고 가정한다. ALB가 internal scheme이면 VPC B의 사설 IP로 응답하므로 peering으로 동작한다. 그런데 ALB가 internet-facing이면 ALB의 public IP가 응답에 박혀서 클라이언트(VPC A)가 인터넷으로 우회해야 한다 — peering으로 안 풀린다. 운영에선 cross-VPC 호출 시 항상 internal ALB와 사설 DNS를 쓰는 게 안전 패턴.
+
+```demo
+w8d4-1-soa-c02
+```
+
+```check
+q: A-B, B-C가 피어링이면 A에서 C로는?
+- B를 거쳐 간다
++ 갈 수 없다
+- 자동으로 연결된다
+why: Peering은 transitive가 아닙니다.
+```
+
+<!-- more -->
+회사가 처음 클라우드를 시작할 땐 VPC 하나면 충분하다. 그러다 보면 dev/stage/prod를 분리하고, 팀별 VPC를 만들고, 인수합병으로 다른 회사의 VPC를 떠안고, 온프레미스 데이터센터와도 연결하게 된다. 어느 순간 운영자는 5개, 20개, 50개 VPC가 어떻게 통신해야 하는지를 결정해야 한다. 그 시점에 만나는 도구들이 Transit Gateway, VPN, Direct Connect, Route 53이다.
+
+이 도구들의 어려움은 각자가 어떤 trade-off를 푸는지를 모르고 시작하면 잘못된 조합으로 끝난다는 점이다. 20개 VPC를 VPC Peering으로 묶으면 190개 연결이 필요하고, 단일 Direct Connect 회선만으로 운영 트래픽을 받다가 회선 장애로 다운타임을 겪는 일이 매년 어딘가에서 일어난다. Route 53의 8가지 라우팅 정책도 비슷한 이름들 사이에서 운영자가 잘못 고르면 사용자 일부가 항상 느린 리전으로 가는 사고가 난다. 이 글은 각 도구가 푸는 문제와 함정을 따라간다.
+
+**Mesh 토폴로지** — VPC Peering으로 모든 VPC 쌍을 직접 연결. N개 VPC면 N(N-1)/2개 연결. 5개는 10개, 10개는 45개, 20개는 190개. 한 VPC를 추가하면 기존의 N개와 모두 새 연결이 필요해 관리 부담이 제곱으로 증가한다.
+
+**Hub-and-Spoke 토폴로지** — 중앙 허브(Transit Gateway)에 모든 VPC가 한 번씩만 연결. N개 VPC면 N개 연결. 한 VPC 추가 = 한 연결 추가. 통신 경로는 모두 hub를 거치므로 정책을 hub에서 일원화할 수 있다.
 
 Hub-and-Spoke vs Mesh의 trade-off는 1980년대 통신 네트워크 설계에서 나온 고전적 주제다. AT&T가 1960년대까지 미국 전국 전화망을 mesh로 운영하다가 1970년대 hub-and-spoke + dynamic routing으로 전환한 게 같은 결정 — 연결 수가 N²이 되니 운영 부담이 한계에 부딪힌 거다. 항공망(허브 공항 모델)도 같은 발상이다. AWS Transit Gateway는 이 산업 표준을 클라우드에 그대로 가져왔다. 단점은 hub가 SPOF가 될 수 있다는 점이지만, TGW는 AZ multi-replicated라 단일 AZ 장애엔 견딘다.
 
@@ -41,13 +57,17 @@ TGW Route Table 구성 예
              │
   Dev VPC ──┴──── "Dev RT" (Shared만 허용, Prod 격리)
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: VPC Peering이 transitive가 아니라는 사실은 시험 범위에 드는 내용이지만, 실무에선 더 미묘한 함정이 있다. "VPC A가 VPC B의 ALB를 호출"한다고 가정한다. ALB가 internal scheme이면 VPC B의 사설 IP로 응답하므로 peering으로 동작한다. 그런데 ALB가 internet-facing이면 ALB의 public IP가 응답에 박혀서 클라이언트(VPC A)가 인터넷으로 우회해야 한다 — peering으로 안 풀린다. 운영에선 cross-VPC 호출 시 항상 internal ALB와 사설 DNS를 쓰는 게 안전 패턴.
-
-## Transit Gateway 내부 — Route Table과 Propagation
+## 2. TGW 라우팅
 
 TGW를 처음 보는 운영자가 헷갈리는 게 "왜 Route Table이 여러 개고, Association과 Propagation이 뭐가 다른지"다.
 
+```demo
+tgw-route-w8d4-soa-c02
+```
+
+<!-- more -->
 **Attachment**: VPC, VPN, Direct Connect Gateway, 다른 TGW를 TGW에 연결. 각 attachment는 정확히 하나의 Route Table에 **associate**된다(어느 RT의 경로를 볼지 결정).
 
 **Propagation**: attachment가 가진 경로를 어느 Route Table에 broadcast할지. attachment는 여러 Route Table에 propagate될 수 있다.
@@ -64,22 +84,14 @@ Shared VPC    │ Shared RT     │ Prod RT, Dev RT, Shared RT
 
 해석: Prod VPC는 Prod RT의 경로만 본다(Shared VPC 경로가 propagate돼서 도달 가능, Dev VPC 경로는 없어서 격리). Shared VPC는 모든 RT에 propagate돼서 Prod·Dev 둘 다와 통신할 수 있다. Dev와 Prod는 RT가 분리돼 있고 서로의 경로가 없으니 직접 통신 불가.
 
-![Prod·Shared·Dev 첨부의 Association과 Propagation이 향하는 TGW 라우트 테이블, Prod와 Dev는 격리되고 Shared에는 도달](/diagrams/soa-c02-w8-tgw-association-propagation.svg)
-
 이 패턴이 멀티 계정 환경에서 가장 흔한 구성이다 — Shared Services VPC(인증 서버, 패키지 미러, 모니터링)에는 모두 접근, prod와 dev는 서로 격리.
 
 TGW는 **BGP**로 라우팅 정보를 교환한다. VPC attachment는 정적이지만 VPN/DXGW attachment는 BGP로 동적 경로를 받는다. AWS 측 BGP ASN은 기본 64512(2-byte private ASN)고, 32-bit ASN을 쓰려면 4200000000-4294967294 범위에서 선택. 온프레미스 라우터와 BGP peer 관계를 맺고, 양쪽이 자기 경로를 광고한다. BGP 운영의 함정 중 하나는 "AS path prepending"으로 경로 선호도를 조작하는 것 — 같은 prefix를 두 회선으로 받을 때 한쪽을 일부러 길게 만들어 다른 쪽을 우선시한다. DX 두 회선의 Active-Active load balancing을 위한 표준 기법.
+<!-- /more -->
 
-## VPN — 인터넷 위에 만든 암호화 터널
+## 3. Site-to-Site VPN
 
 Site-to-Site VPN은 온프레미스 라우터와 AWS의 VGW(또는 TGW) 사이에 IPsec 터널을 만든다. 인터넷을 매체로 쓰지만 패킷이 암호화돼 있어서 안전하다.
-
-내부 구조:
-- 온프레미스 라우터(**Customer Gateway**, CGW) ↔ AWS의 **Virtual Private Gateway**(VGW) 또는 TGW
-- AWS가 자동으로 **두 개의 IPsec 터널** 제공 (HA용, 각각 다른 AZ의 endpoint)
-- 정적 라우팅 또는 BGP 동적 라우팅 선택
-
-핵심 비용은 두 가지 — VPN Connection당 시간당 $0.05, 데이터 전송(송신) GB당. 작은 사이트라면 월 수십 달러로 충분하지만 대량 트래픽에는 부적합하다.
 
 | 측면 | VPN | Direct Connect |
 |------|-----|----------------|
@@ -91,7 +103,19 @@ Site-to-Site VPN은 온프레미스 라우터와 AWS의 VGW(또는 TGW) 사이�
 | 암호화 | IPsec 내장 | 없음 (별도 MACsec) |
 | 사용 사례 | 임시·소규모·백업 | 일관 성능·대량·SLA 요구 |
 
-![VPN은 공용 인터넷 위 IPsec 암호화 터널, Direct Connect는 전용 광케이블(기본 암호화 없음), 그리고 DX 위에 VPN을 얹으면 일관된 지연에 암호화까지 얻는다](/diagrams/soa-c02-w8-hybrid-links.svg)
+> ⚠️ **함정**: 터널 하나가 정상이면 이중화가 사라진 것이 가려진다. 고객 게이트웨이에 **두** 터널을 모두 설정하고, 연결 전체가 끊길 때만이 아니라 하나라도 내려가면 알람이 울리게 한다.
+
+```demo
+w8d4-2-soa-c02
+```
+
+<!-- more -->
+내부 구조:
+- 온프레미스 라우터(**Customer Gateway**, CGW) ↔ AWS의 **Virtual Private Gateway**(VGW) 또는 TGW
+- AWS가 자동으로 **두 개의 IPsec 터널** 제공 (HA용, 각각 다른 AZ의 endpoint)
+- 정적 라우팅 또는 BGP 동적 라우팅 선택
+
+핵심 비용은 두 가지 — VPN Connection당 시간당 $0.05, 데이터 전송(송신) GB당. 작은 사이트라면 월 수십 달러로 충분하지만 대량 트래픽에는 부적합하다.
 
 ### VPN의 단일 터널 한계
 
@@ -128,13 +152,29 @@ aws cloudwatch put-metric-alarm \
 | `TS_UNACCEPTABLE` | 양쪽의 traffic selector(암호화 도메인 CIDR) 일치 여부 |
 | 터널 up, BGP down | ASN 값, TCP 179, 광고 prefix 수 한도 |
 | 터널 up, 트래픽 없음 | VPC 라우트 테이블·전파, 보안 그룹, NACL, 온프레미스 라우트 |
+<!-- /more -->
 
-> ⚠️ **함정**: 터널 하나가 정상이면 이중화가 사라진 것이 가려진다. 고객 게이트웨이에 **두** 터널을 모두 설정하고, 연결 전체가 끊길 때만이 아니라 하나라도 내려가면 알람이 울리게 한다.
-
-## Direct Connect — 전용 회선의 일관성
+## 4. Direct Connect
 
 Direct Connect(DX)는 온프레미스와 AWS 사이에 전용 광케이블을 깐다. 인터넷을 거치지 않으므로 지연이 일관되고(보통 1-5ms 추가), 대역폭이 일관되며(SLA 보장), 대량 트래픽에 비용 효율적이다.
 
+| VIF | 용도 |
+|-----|------|
+| **Private VIF** | 특정 VPC와 통신 (VGW에 attach) |
+| **Public VIF** | AWS public 서비스(S3, DynamoDB)와 통신 — 사실상 모든 public AWS endpoint |
+| **Transit VIF** | Direct Connect Gateway → 여러 VPC/리전 (TGW와 함께) |
+
+> ⚠️ **함정**: Direct Connect는 **기본적으로 암호화되지 않는다**. 전용 회선이라 외부에서 도청은 어렵지만, 컴플라이언스상 "전송 중 암호화" 요구가 있는 경우(HIPAA, PCI 일부 영역) 별도 조치가 필요하다. 두 가지 옵션 — ① **MACsec**(L2 암호화, 일부 로케이션의 10G·100G·400G 전용 연결에서 지원), ② **VPN over Direct Connect**(DX 위에 IPsec VPN을 또 얹음). 시험에서 "DX는 암호화돼 있다"라는 보기는 함정이다.
+
+```check
+q: Direct Connect 구간의 암호화는?
++ 기본으로 되지 않는다
+- 항상 된다
+- VIF 종류가 정한다
+why: 필요하면 VPN이나 MACsec을 더합니다.
+```
+
+<!-- more -->
 ### Connection 종류
 
 **Dedicated Connection**은 한 고객이 쓰는 물리 포트(1G / 10G / 100G / 400G)다. **Hosted Connection**은 AWS Partner가 자신의 용량을 나눠 제공하는 것(50 Mbps부터 10G까지)으로, 주문이 빠르고 작게 시작할 수 있다.
@@ -142,12 +182,6 @@ Direct Connect(DX)는 온프레미스와 AWS 사이에 전용 광케이블을 �
 ### Virtual Interface (VIF)
 
 DX 회선 위에 가상 인터페이스를 만든다. 세 종류:
-
-| VIF | 용도 |
-|-----|------|
-| **Private VIF** | 특정 VPC와 통신 (VGW에 attach) |
-| **Public VIF** | AWS public 서비스(S3, DynamoDB)와 통신 — 사실상 모든 public AWS endpoint |
-| **Transit VIF** | Direct Connect Gateway → 여러 VPC/리전 (TGW와 함께) |
 
 운영 환경에선 Transit VIF + DXGW + TGW 조합이 표준이다. DX 회선 하나로 여러 리전·여러 VPC에 모두 접근 가능.
 
@@ -163,14 +197,11 @@ DX 회선 위에 가상 인터페이스를 만든다. 세 종류:
 | **Hybrid** | DX + VPN backup | DX 장애 시 VPN으로 자동 페일오버 (대역폭은 감소) |
 
 대부분의 운영 환경에선 High Resilience(다른 location 2개 회선)가 비용 대비 효율적이다. Maximum Resilience는 금융 등 SLA가 매우 엄격한 산업에서. Hybrid 패턴(DX + VPN backup)은 DX 회선 비용은 1개로 줄이면서도 장애 시 VPN으로 트래픽이 흘러 다운타임 자체는 피한다 — 대역폭이 줄어들 뿐.
+<!-- /more -->
 
-> ⚠️ **함정**: Direct Connect는 **기본적으로 암호화되지 않는다**. 전용 회선이라 외부에서 도청은 어렵지만, 컴플라이언스상 "전송 중 암호화" 요구가 있는 경우(HIPAA, PCI 일부 영역) 별도 조치가 필요하다. 두 가지 옵션 — ① **MACsec**(L2 암호화, 일부 로케이션의 10G·100G·400G 전용 연결에서 지원), ② **VPN over Direct Connect**(DX 위에 IPsec VPN을 또 얹음). 시험에서 "DX는 암호화돼 있다"라는 보기는 함정이다.
-
-## Route 53 — DNS와 라우팅 정책 8종
+## 5. Route 53 라우팅 정책
 
 Route 53은 단순한 DNS가 아니라 **라우팅 정책 엔진**이다. 같은 도메인이 여러 IP를 가질 때 어느 IP를 응답할지를 8가지 정책으로 결정한다.
-
-### 8개 정책 한눈에
 
 | Policy | 결정 기준 | 사용 사례 |
 |--------|-----------|-----------|
@@ -182,6 +213,13 @@ Route 53은 단순한 DNS가 아니라 **라우팅 정책 엔진**이다. 같은
 | **Failover** | Primary Health 체크 → Secondary로 자동 | DR 페일오버 |
 | **Multivalue Answer** | 최대 8개 IP 동시 반환 + Health Check | 간단한 LB 대용 |
 | **IP-based** | 클라이언트 CIDR 기반 | ISP별 다른 응답 |
+
+```demo
+w8d4-3-soa-c02
+```
+
+<!-- more -->
+### 8개 정책 한눈에
 
 운영자가 가장 혼동하는 게 **Latency-based vs Geolocation**이다. 둘 다 "위치 기반"으로 보이지만 다르다.
 
@@ -209,8 +247,9 @@ Route 53 Health Check는 세 가지 모드를 지원한다.
 3. **CloudWatch Alarm 기반**: CloudWatch Alarm의 상태를 Health Check로 변환. 메트릭 기반 페일오버(예: "5xx 비율이 5% 이상이면 unhealthy").
 
 세 번째가 운영자에게 가장 유연하다. ALB의 5xx 메트릭이나 RDS의 connection 메트릭에 기반해 페일오버를 트리거할 수 있다. 단순 HTTP ping보다 깊은 건강성 판단이 가능.
+<!-- /more -->
 
-## Route 53 Resolver — VPC와 온프레미스 DNS 통합
+## 6. Route 53 Resolver
 
 하이브리드 환경에선 두 방향의 DNS 쿼리가 필요하다.
 
@@ -219,6 +258,7 @@ Route 53 Health Check는 세 가지 모드를 지원한다.
 | VPC → 온프레미스 | **Outbound Endpoint** | EC2가 `intranet.corp.local` resolve |
 | 온프레미스 → VPC | **Inbound Endpoint** | 사내 서버가 `internal.example.com` resolve (Private Hosted Zone) |
 
+<!-- more -->
 **Outbound Endpoint**는 VPC 안에 ENI 2개(보통 다른 AZ)를 만들고, Resolver Rule로 "특정 도메인은 온프레미스 DNS 서버로 forward"를 정의한다. EC2가 `intranet.corp.local`을 query하면 Resolver가 룰을 보고 VPN/DX 너머의 온프레미스 DNS 서버로 query를 forward한다.
 
 **Inbound Endpoint**는 반대로 온프레미스에서 VPC의 Private Hosted Zone을 query할 수 있게 한다. ENI에 사설 IP가 부여되고, 온프레미스 DNS 서버가 그 IP로 conditional forwarder를 설정한다.
@@ -226,10 +266,9 @@ Route 53 Health Check는 세 가지 모드를 지원한다.
 이 두 개념이 하이브리드 환경의 DNS 문제 대부분을 푼다. 시험에서 "온프레미스에서 VPC 내부 ALB 도메인을 어떻게 resolve하는가"가 나오면 Inbound Endpoint가 답이다.
 
 Route 53 Resolver는 내부적으로 VPC의 `.2` IP(AmazonProvidedDNS)와 같은 컴포넌트다. VPC를 만들면 자동으로 활성화되는 그 DNS resolver가 사실 Route 53 Resolver의 인스턴스다. Endpoint를 추가하는 건 "이 resolver가 외부와도 통신할 수 있게 ENI를 노출"하는 것에 가깝다. 그래서 VPC의 `enableDnsSupport`가 꺼져 있으면 Resolver Endpoint도 동작하지 않는다.
+<!-- /more -->
 
-![Outbound 엔드포인트는 VPC 의 쿼리를 온프레미스 DNS 로, Inbound 엔드포인트는 온프레미스의 쿼리를 VPC 의 Private Hosted Zone 으로 보내는 두 방향](/diagrams/soa-c02-w8-r53-resolver.svg)
-
-## DNS 쿼리 로깅
+## 7. DNS 쿼리 로깅
 
 이름이 해석되지 않거나 어떤 호스트가 낯선 도메인에 계속 접속할 때는 쿼리 자체를 봐야 한다. Route 53에는 서로 다른 두 가지 쿼리 로그가 있고, 둘을 혼동하는 실수가 흔하다.
 
@@ -240,6 +279,7 @@ Route 53 Resolver는 내부적으로 VPC의 `.2` IP(AmazonProvidedDNS)와 같은
 | **대상** | CloudWatch Logs만, 로그 그룹은 **us-east-1** | CloudWatch Logs, S3, Data Firehose |
 | **캐시 영향** | resolver 캐시로 응답한 쿼리는 Route 53에 도달하지 않음 | Resolver 캐시에서 응답한 것은 제외하고 고유 쿼리만 기록 |
 
+<!-- more -->
 ```bash
 # public hosted zone 쿼리 로깅 (로그 그룹은 us-east-1)
 aws route53 create-query-logging-config \
@@ -258,11 +298,13 @@ aws route53resolver associate-resolver-query-log-config \
 ```
 
 CloudWatch Logs를 쓰는 public 쿼리 로깅은 Route 53이 로그 그룹에 쓸 수 있는 리소스 정책도 필요하다. 두 로그 모두 모든 조회의 집계는 아니다. public zone의 쿼리 양은 Route 53 CloudWatch 메트릭으로 본다.
+<!-- /more -->
 
-## Multi-Region DR — Active-Active vs Active-Passive
+## 8. 멀티 리전 DR
 
 Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
+<!-- more -->
 **Active-Active Multi-Region**:
 - 두 리전 모두 운영 트래픽 처리
 - Latency-based Routing으로 사용자가 가까운 리전에 도달
@@ -280,11 +322,13 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 대부분 회사는 비용 때문에 Active-Passive로 시작한다. SLA가 99.99% 이상 요구되거나 글로벌 사용자가 많으면 Active-Active로 진화. 두 전략 모두 Route 53이 라우팅 컴포넌트로 들어가고, Health Check가 페일오버 결정을 한다.
 
 가상 사례를 하나 보자. 두 회사가 쓰는 주 리전에 대규모 장애가 난다. 첫 번째 회사는 두 리전에서 Active-Active로 운영하고 Route 53 헬스 체크를 걸어 두어, 누가 손대지 않아도 사용자가 정상 리전으로 옮겨 간다. 두 번째 회사는 Active-Passive라서 데이터베이스를 승격하고 대기 환경을 손으로 확장해야 하며, 그 작업이 끝날 때까지 서비스가 멈춘다. 운영자가 얻을 교훈은 페일오버 판단을 자동화하고 미리 연습해 두며, 장애 때 트래픽을 의도대로 옮길 수 있도록 Amazon Application Recovery Controller(ARC)의 라우팅 컨트롤을 검토하라는 것이다.
+<!-- /more -->
 
 ## 정리
 
 멀티 VPC와 하이브리드의 큰 그림은 다섯 가지로 압축된다.
 
+<!-- more -->
 ① **VPC 5개 이상 = Transit Gateway**. Peering의 N² 관리 부담을 피한다. RT 분리로 prod-dev 격리도 hub에서 통제.
 
 ② **온프레미스 연결은 트래픽으로 결정**. 임시·소규모는 VPN(즉시·저렴), 일관 대량은 Direct Connect(설치 오래·비쌈), 안전한 HA는 DX 2회선 + VPN backup.
@@ -296,8 +340,7 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 ⑤ **DR은 RTO와 비용의 trade-off**. Active-Active는 비용 2배 RTO 0, Active-Passive는 비용 절감 RTO 수 분. Route 53 + Global Accelerator + Multi-Region 데이터 복제가 핵심 빌딩 블록.
 
 다음 글은 Week 8의 모든 내용을 시나리오 문제로 종합한다. VPC 기초부터 멀티 리전 DR까지, 운영자가 실제로 마주칠 결정 트리를 12문항으로 정리한다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

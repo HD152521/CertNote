@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 1주차 복습: 클러스터 설정과 강화
 
-## 📌 핵심 정리
+1주차를 되짚는다. 어떤 통제를 어떻게 검증하는지와, 고친 뒤 고장 났을 때의 순서가 중심이다.
 
-- NetworkPolicy는 허용만 하고 서로 더해진다. 기본 거부, DNS 허용, 애플리케이션 허용 순으로 쌓는다.
-- kube-bench로 잘못된 설정을 찾고 static Pod 매니페스트나 kubelet 설정에서 고친 뒤 복구를 확인한다.
-- RBAC에는 거부 규칙이 없으므로 최소 권한은 바인딩 제거와 정확한 동사·리소스 지정으로 만든다.
-- API 서버 요청은 인증, 인가, admission을 거친다. 익명 접근을 제한하고 패치를 유지한다.
-- 시험의 모든 변경은 검증으로 끝낸다.
-
-## 복습 지도
+## 1. 복습 지도
 
 | 주제 | 핵심 객체·파일 | 검증 |
 |---|---|---|
@@ -21,7 +16,11 @@
 | API 서버 | `kube-apiserver.yaml` | `crictl ps`, 익명 `can-i` |
 | 업그레이드 | kubeadm, kubelet | `kubectl get nodes` |
 
-## 외워 둘 명령
+```demo
+cks-week1-cks
+```
+
+## 2. 외워 둘 명령
 
 ```bash
 kubectl -n NS create role R --verb=get,list --resource=pods
@@ -34,7 +33,7 @@ kubectl drain NODE --ignore-daemonsets
 kubectl uncordon NODE
 ```
 
-## 변경 후 문제가 생겼을 때 점검 순서
+## 3. 변경 후 문제가 생겼을 때 점검 순서
 
 1. API 서버 매니페스트를 고쳤는가. `crictl ps -a`와 `crictl logs`를 본다.
 2. kubelet이 실행 중인가. `systemctl status kubelet` 다음 `journalctl -u kubelet`.
@@ -42,11 +41,21 @@ kubectl uncordon NODE
 4. RBAC 거절인가. 메시지의 사용자, 동사, 리소스, 네임스페이스를 읽는다.
 5. 시간이 부족하면 백업으로 되돌린 뒤 차분히 다시 시도한다.
 
-![변경 후 API 서버, kubelet, 네트워크, RBAC 순으로 점검하는 흐름](/diagrams/cks-w1-troubleshoot-order.svg)
-
 > ⚠️ **함정**: 지시한 항목을 고치고 클러스터를 비정상 상태로 두면 이후 과제 점수까지 잃는다. 구성 요소가 돌아온 것을 확인하고 넘어간다.
 
-## 이 영역의 시험 습관
+```demo
+broke-check-cks
+```
+
+```check
+q: 시간이 부족한데 컨트롤 플레인이 안 돌아오면?
++ 백업으로 되돌린다
+- -그대로 두고 넘어간다
+- -노드를 삭제한다
+why: 정상 상태의 부분 작업이 낫습니다.
+```
+
+## 4. 이 영역의 시험 습관
 
 - 과제를 두 번 읽고 지목한 네임스페이스, 노드, 파일 경로를 확인한다.
 - 지시대로 컨텍스트를 바꾸거나 SSH 접속하고, 다음 과제 전에 `exit`로 돌아온다.
@@ -61,7 +70,24 @@ kubectl uncordon NODE
 | API 서버 컨테이너가 계속 종료 | 잘못된 플래그나 마운트되지 않은 파일 |
 | 수정 뒤 노드가 `NotReady` | kubelet 설정 오류 |
 
-## 종합 실습 과제
+```check
+q: 과제를 마친 뒤 SSH한 호스트에서는?
++ exit로 돌아온다
+- -그대로 다음 과제를 푼다
+- -재부팅한다
+why: 다음 과제 전에 돌아옵니다.
+```
+
+## 정리와 직접 해보기
+
+- NetworkPolicy는 허용만 하고 서로 더해진다. 기본 거부, DNS 허용, 애플리케이션 허용 순으로 쌓는다.
+- kube-bench로 잘못된 설정을 찾고 static Pod 매니페스트나 kubelet 설정에서 고친 뒤 복구를 확인한다.
+- RBAC에는 거부 규칙이 없으므로 최소 권한은 바인딩 제거와 정확한 동사·리소스 지정으로 만든다.
+- API 서버 요청은 인증, 인가, admission을 거친다. 익명 접근을 제한하고 패치를 유지한다.
+- 시험의 모든 변경은 검증으로 끝낸다.
+
+<!-- more -->
+### 종합 실습 과제
 
 ### 과제 1. 네임스페이스 잠그기
 
@@ -145,7 +171,7 @@ kubectl -n finance create ingress portal --class=nginx --rule="portal.example.co
 
 다음 주는 호스트 운영체제와 마이크로서비스 강화를 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **강화(hardening)** : 불필요한 접근과 위험한 설정을 없애는 작업.
 - **합산 권한** : 일치하는 모든 규칙의 합이 결과가 되는 성질.
@@ -154,6 +180,7 @@ kubectl -n finance create ingress portal --class=nginx --rule="portal.example.co
 - **Static Pod** : kubelet이 로컬 매니페스트로 실행하는 Pod.
 - **체크섬** : 파일 무결성을 확인하는 해시.
 - **최소 권한** : 필요한 만큼만 주는 원칙.
+<!-- /more -->
 
 ## 📝 연습 문제
 

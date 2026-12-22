@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 멀티 계정 전략: Organizations, Control Tower, IAM Identity Center의 진짜 그림
 
 DOP-C02 시험 문제의 90% 이상은 **멀티 계정 환경을 기본 가정**으로 깔고 들어간다. "한 회사가 prod, staging, dev 계정을 분리 운영하는데..."로 시작하는 시나리오가 끝없이 나온다. 이 토대 없이는 cross-account 배포, 중앙 집중 보안, StackSets 같은 다음 주제들이 다 공중에 뜬다.
@@ -18,6 +19,7 @@ DOP-C02 시험 문제의 90% 이상은 **멀티 계정 환경을 기본 가정**
 
 AWS Service Quota(구 Limit)는 계정별이다. 단일 계정에서 EC2 인스턴스 limit이 1000개라면, dev 팀이 1000개를 다 써버리면 prod에서 신규 인스턴스를 못 만든다. 계정을 분리하면 각각 1000개씩 가져갈 수 있다.
 
+<!-- more -->
 ### 이유 3: 비용 분리와 가시성
 
 Cost Allocation Tag만으로는 한계가 있다. "Marketing 팀이 이번 달 얼마 썼나"를 정확히 보려면 계정별로 분리하는 게 훨씬 명확하다. AWS Organizations + Consolidated Billing이 이 기반을 제공한다.
@@ -31,6 +33,7 @@ PCI-DSS, HIPAA, FedRAMP 같은 규제는 "production 워크로드를 다른 환�
 IAM 정책은 복잡한 cross-team 권한을 표현하기 어렵다. 계정 자체를 boundary로 쓰면 "이 계정에 들어갈 수 있는 사람"이라는 단순한 모델로 권한 관리.
 
 > 멀티 계정 전략의 본질은 **bulkhead pattern**(격벽 패턴)이다. Resilience4j 라이브러리에서 유명해진 이 패턴은 한 컴포넌트의 장애가 다른 컴포넌트로 전파되지 않게 격리하는 것. 배의 격벽처럼, 한 칸이 침수돼도 다른 칸은 살아남는다. AWS 계정은 그 클라우드 인프라 버전이다.
+<!-- /more -->
 
 ## AWS Organizations — 멀티 계정의 토대
 
@@ -64,8 +67,11 @@ Root
 └── Sandbox OU (개인 실험용)
 ```
 
-![권장 OU 계층: Security·Infrastructure·Workloads·Sandbox OU와 그 아래 계정](/diagrams/dop-c02-w1-ou-structure.svg)
+```demo
+w1d4-1-dop-c02
+```
 
+<!-- more -->
 이 구조가 AWS 권장 best practice다. 시험에서 "어느 계정에 무엇을 둬야 하나" 시나리오가 나오면 이 패턴을 기준으로 답.
 
 > SCP는 **deny에만 효력**이 있는 정책이다. SCP가 `Allow`라고 적어둬도 그것만으로 권한이 부여되는 게 아니라, IAM 정책으로 권한이 있을 때 SCP가 그것을 "허용"한다는 의미. SCP의 진짜 힘은 `Deny`다. 예를 들어 `Deny ec2:RunInstances if region != ap-northeast-2`는 그 OU의 어느 계정에서도 서울 외 리전에서 EC2를 못 만들게 강제한다. IAM 권한이 아무리 넓어도 SCP가 막으면 못 한다.
@@ -83,6 +89,7 @@ AWS의 권한 평가는 다음 순서로 일어난다:
 이 중 어디든 명시적 Deny가 있으면 거부, 모두 통과하고 어딘가 Allow가 있어야 허용.
 
 > ⚠️ **함정**: "SCP로 Allow 정책을 만들었는데도 안 된다"는 흔한 혼란이 있다. SCP는 **guardrail이지 permission grant가 아니다**. SCP가 Allow라고 적어도 IAM에서 별도로 권한을 부여해야 한다. 시험에서 "SCP만으로 권한 부여" 같은 보기는 함정.
+<!-- /more -->
 
 ## Control Tower — Organizations의 자동화 wrapper
 
@@ -101,6 +108,7 @@ Control Tower의 핵심 trade-off:
 
 > 한 대기업이 50개의 기존 AWS 계정을 Control Tower로 통합하려다 6개월간 작업한 사례. 기존 SCP, CloudTrail trail, IAM 정책이 Control Tower의 표준과 충돌해 마이그레이션이 매우 복잡했다. 교훈: **이미 멀티 계정이 운영 중이라면 Control Tower 도입 결정 전에 PoC 필수**. 신규 도입이면 Control Tower로 시작하는 게 훨씬 빠르다.
 
+<!-- more -->
 ### Landing Zone의 핵심 구성
 
 Control Tower가 자동 생성하는 계정:
@@ -122,6 +130,7 @@ Control Tower의 guardrail은 두 종류:
 각 guardrail은 mandatory(필수), strongly recommended, elective로 분류. 새 계정은 mandatory guardrail이 자동 적용.
 
 > Preventive와 Detective의 trade-off는 "**자동화 가능성 vs 부작용**"이다. Preventive(SCP)는 동작 자체를 막아 사고 예방이 확실하지만, 잘못 만들면 정상 업무까지 막아버린다(예: 모든 root login 차단인데 emergency access도 막힘). Detective는 사고 후 감지라 부작용이 적지만 사고가 이미 발생한 뒤. 실무에서는 critical은 Preventive, 모니터링성은 Detective.
+<!-- /more -->
 
 ## IAM Identity Center — 멀티 계정 SSO의 결정판
 
@@ -147,6 +156,7 @@ User → Identity Provider (Okta/AzureAD/AWS Directory)
 
 사용자 입장에서는 https://<your-org>.awsapps.com/start 에 로그인하면 자신이 접근 가능한 모든 계정+role 카드가 보이고, 클릭하면 그 계정 콘솔로 들어간다. CLI는 `aws sso login`으로 토큰을 받는다.
 
+<!-- more -->
 > IAM Identity Center는 본질적으로 **AssumeRole 자동화**다. 사용자가 카드를 클릭하면 IAM Identity Center가 STS AssumeRole을 호출해 임시 자격증명을 받고 그것으로 콘솔/CLI를 띄운다. 모든 자격증명이 임시(보통 1시간 ~ 12시간)라서 정적 IAM 사용자보다 훨씬 안전.
 
 ### IAM User vs IAM Identity Center
@@ -162,6 +172,7 @@ User → Identity Provider (Okta/AzureAD/AWS Directory)
 AWS는 명시적으로 "**신규 워크로드는 IAM Identity Center 사용**"을 권장한다. 시험에서 "멀티 계정 + SSO" 시나리오는 거의 다 IAM Identity Center가 답.
 
 > ⚠️ **함정**: "IAM Identity Center가 있으면 IAM은 더 이상 안 써도 된다"는 오해. 사람 사용자는 IAM Identity Center로 가지만, **machine principal(EC2, Lambda, ECS task)은 여전히 IAM Role**을 사용한다. IAM은 사라지지 않는다.
+<!-- /more -->
 
 ## Cross-Account 패턴 — 시험에서 묻는 구분
 
@@ -195,6 +206,19 @@ Account B의 role이 trust policy에 "Account A의 ARN을 신뢰"라고 명시. 
 }
 ```
 
+```demo
+w1d4-2-dop-c02
+```
+
+```check
+q: 역할 전환 없이 다른 계정의 S3 버킷에 접근하게 하는 방식은?
+- STS AssumeRole
++ 리소스 기반 정책
+- RAM 공유
+why: S3·SNS·SQS·KMS는 리소스 정책에 상대 계정을 허용하면 역할 전환이 필요 없습니다.
+```
+
+<!-- more -->
 `ExternalId`는 confused deputy 문제 방지용. 외부 SaaS와 통합할 때 특히 중요(예: Datadog, PagerDuty가 우리 계정에 들어올 때).
 
 > Confused deputy problem은 1988년 Norm Hardy가 발견한 보안 문제. "권한 있는 deputy가 권한 없는 주체의 요청을 자기 권한으로 수행"하는 취약점. AWS에서는 SaaS 통합 시 SaaS의 AWS 계정이 deputy가 되어 우리 자원에 접근하는데, 다른 고객이 같은 SaaS를 통해 우리 자원에 접근하지 못하게 `ExternalId`로 격리.
@@ -221,8 +245,7 @@ AssumeRole 없이도 cross-account 접근 가능. 다만 S3, SNS, SQS, KMS, Lamb
 ### 패턴 3: RAM (Resource Access Manager)
 
 Subnet, Transit Gateway, License Manager 등 일부 자원은 RAM으로 다른 계정과 공유 가능(VPC 자체는 공유 대상이 아니고, 그 안의 서브넷을 공유한다). 시험에서는 "Transit Gateway를 여러 계정이 공유" 시나리오로 나온다.
-
-![교차 계정 접근 세 가지 패턴: STS AssumeRole, 리소스 기반 정책, RAM 공유](/diagrams/dop-c02-w1-cross-account-patterns.svg)
+<!-- /more -->
 
 ## CloudTrail Organization Trail — 모든 계정 감사를 한 곳에
 
@@ -270,6 +293,7 @@ Shared Services Account (Hub)
                            - CrossAccountDeployRole (제한적)
 ```
 
+<!-- more -->
 핵심 보안 원칙:
 1. **Pipeline은 한 곳에**: 여러 곳에 흩어진 pipeline은 일관성 깨짐
 2. **배포 권한은 cross-account role**: Spoke 계정이 Hub의 pipeline role을 신뢰
@@ -277,6 +301,7 @@ Shared Services Account (Hub)
 4. **로그 중앙 집중**: 모든 배포 로그는 Log Archive 계정
 
 > 🎯 **시나리오**: "회사가 dev/staging/prod 별도 계정을 운영하는데, CodePipeline은 어디에 둬야 하나" 라는 시험 질문이 나온다. 답은 "**별도 Shared Services 계정에 두고 각 환경 계정에 AssumeRole로 배포**". prod 계정 안에 prod 전용 pipeline을 두면 ① prod 계정 권한이 너무 강해짐 ② 환경 간 일관성 깨짐 ③ 변경 관리 분산. Hub-Spoke가 표준.
+<!-- /more -->
 
 ## SCP의 실전 패턴
 
@@ -318,7 +343,9 @@ Shared Services Account (Hub)
 }
 ```
 
+<!-- more -->
 > SCP 1번 예시에서 `NotAction`으로 글로벌 서비스(IAM, CloudFront, Route 53)를 제외하는 게 핵심이다. 이걸 안 빼면 그 계정에서 IAM조차 못 만들어 운영 불가능 상태가 된다. 시험 보기에서 "글로벌 서비스 제외 없이 region 제한"은 함정.
+<!-- /more -->
 
 ## CLI로 보는 Organizations
 
@@ -348,6 +375,7 @@ aws organizations create-account \
 오늘 본 그림은 세 가지다. 첫째, **멀티 계정은 표준**이다. Blast radius 격리, quota 분리, 컴플라이언스 요구가 그 정당화 근거. 둘째, **Organizations + Control Tower가 토대**다. 표준 OU 구조 + Landing zone + Guardrails. 셋째, **IAM Identity Center가 인증/인가의 결정판**이고 cross-account 자원 접근은 STS AssumeRole + Resource policy + RAM 세 패턴으로 해결.
 
 다음 글은 Week 1의 마무리로, 시나리오 문제 12개를 통해 첫 주의 내용을 통합적으로 점검한다.
+
 
 ---
 

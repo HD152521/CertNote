@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - SageMaker 내장 알고리즘 1: XGBoost·Linear Learner·K-Means·KNN
+
+오늘은 정형 데이터용 SageMaker 내장 알고리즘 네 개를 본다. XGBoost, Linear Learner, K-Means, KNN이다.
 
 ## 📌 핵심 정리
 
@@ -11,8 +14,6 @@
 ## 네 알고리즘 한눈에
 
 어제의 매핑 표에서 오늘은 가장 흔한 **정형(표 형식) 데이터** 알고리즘 네 개를 깊이 판다. 시험 범위에 드는 핵심 빌트인이며, 각각이 어떤 문제에 맞는지·입력 포맷·핵심 하이퍼파라미터를 구별하는 것이 관건이다.
-
-![정형 데이터에서 비선형이면 XGBoost, 초대규모 선형이면 Linear Learner, 최근접 사례면 KNN, 레이블이 없으면 K-Means를 고르며 XGBoost만 스케일링이 필요 없다.](/diagrams/mls-c01-w6-tabular-algorithm-tree.svg)
 
 | 알고리즘 | 유형 | 스케일링 | 입력 포맷 | 강점 | 지문 신호 |
 |------|------|------|------|------|------|
@@ -40,6 +41,10 @@
         (스케일링 필요)
 ```
 
+```demo
+w6d2-four-mls-c01
+```
+
 ## XGBoost — 정형 데이터의 주력
 
 그래디언트 부스팅 트리. 분류·회귀 모두 강력해 실무·시험·캐글에서 사실상 정형 데이터의 기본값이다.
@@ -47,8 +52,6 @@
 - **용도**: 이진/다중 분류, 회귀, 랭킹
 - **입력 포맷**: CSV, libsvm, Parquet, RecordIO-protobuf (CSV는 **첫 번째 컬럼이 레이블**)
 - **강점**: 결측치를 자체적으로 처리, 비선형성과 상호작용을 자동 포착, 트리 기반이라 스케일링 불필요
-
-![트리를 순서대로 추가하며 각 트리가 앞선 모델의 남은 오차를 학습하고 최종 예측은 모든 트리 출력의 합이다.](/diagrams/mls-c01-w6-xgboost-boosting.svg)
 
 핵심 하이퍼파라미터:
 
@@ -65,6 +68,21 @@ scale_pos_weight  클래스 불균형 보정
 
 XGBoost의 과적합 제어는 "모델을 단순화하는" 손잡이들의 조합이다. `max_depth`를 줄이고, `eta`를 낮추는 대신 `num_round`를 늘리고, `subsample`/`colsample_bytree`로 무작위성을 주고, `gamma`/`lambda`/`alpha`로 정규화를 건다. 시험에서 "학습 손실은 계속 떨어지는데 검증 손실이 오른다(과적합)"는 시나리오는 대개 `max_depth`↓ / `eta`↓ / 정규화↑ / `subsample`↓ 방향이 정답이다. 과소적합은 반대 방향이다.
 
+> ⚠️ **함정**: `eta`를 낮추기만 하고 `num_round`를 그대로 두면 학습이 덜 된 채 끝나 과소적합이 된다. **`eta`↓와 `num_round`↑는 짝으로 움직인다.**
+
+```demo
+w6d2-boost-mls-c01
+```
+
+```check
+q: eta만 낮추고 num_round를 그대로 두면?
+- 더 정확해진다
++ 학습이 덜 된 채 끝나 과소적합이 된다
+- 아무 영향이 없다
+why: eta를 낮추면 num_round를 늘려야 합니다. 둘은 짝으로 움직입니다.
+```
+
+<!-- more -->
 ### XGBoost 튜닝 방향표
 
 | 증상 | 낮출 것 | 높일 것 | 근거 |
@@ -73,8 +91,7 @@ XGBoost의 과적합 제어는 "모델을 단순화하는" 손잡이들의 조�
 | 과소적합(둘 다 높음) | `gamma`, `lambda`, `alpha` | `max_depth`, `num_round` | 표현력을 키운다 |
 | 학습이 너무 느림 | `num_round` | `eta` | 학습률을 키우면 적은 라운드로 수렴 |
 | 양성 클래스가 극히 드묾 | — | `scale_pos_weight` | 소수 클래스 가중치를 올려 불균형 보정 |
-
-> ⚠️ **함정**: `eta`를 낮추기만 하고 `num_round`를 그대로 두면 학습이 덜 된 채 끝나 과소적합이 된다. **`eta`↓와 `num_round`↑는 짝으로 움직인다.**
+<!-- /more -->
 
 ## Linear Learner — 선형 모델, 초대규모, 빠름
 
@@ -97,6 +114,7 @@ normalize_data        입력 표준화 여부(기본 켜짐)
 balance_multiclass_weights   불균형 보정
 ```
 
+<!-- more -->
 XGBoost와 Linear Learner의 갈림길: **비선형 관계가 중요하면 XGBoost, 대체로 선형이고 규모가 거대하며 해석이 중요하면 Linear Learner.**
 
 | 비교 축 | XGBoost | Linear Learner |
@@ -107,6 +125,7 @@ XGBoost와 Linear Learner의 갈림길: **비선형 관계가 중요하면 XGBoo
 | 스케일링 | 불필요 | 필요(`normalize_data`로 내장 처리, 기본 켜짐) |
 | 정규화 손잡이 | `gamma`, `lambda`, `alpha` | `l1`, `wd`(L2) |
 | 불균형 보정 | `scale_pos_weight` | `balance_multiclass_weights` |
+<!-- /more -->
 
 ## K-Means — 비지도 군집
 
@@ -116,8 +135,6 @@ XGBoost와 Linear Learner의 갈림길: **비선형 관계가 중요하면 XGBoo
 - **입력 포맷**: RecordIO-protobuf, CSV
 - **핵심**: 클러스터 수 `k`를 반드시 사전에 지정해야 한다
 - **주의**: 거리 기반이므로 **스케일링이 필수**다
-
-![중심을 초기화하고 가까운 중심에 배정한 뒤 중심을 평균 위치로 옮기는 과정을 중심이 멈출 때까지 반복한다.](/diagrams/mls-c01-w6-kmeans-loop.svg)
 
 핵심 하이퍼파라미터:
 
@@ -164,7 +181,9 @@ predictor_type    classifier | regressor
 
 **차원의 저주**란 차원이 늘수록 데이터가 공간에 흩어져 "가장 가까운 이웃"과 "가장 먼 이웃"의 거리 차이가 줄어드는 현상이다. 거리 자체가 변별력을 잃으므로 KNN 같은 거리 기반 알고리즘의 성능이 무너진다. SageMaker KNN이 `dimension_reduction_type`(sign, fjlt)을 제공하는 이유가 여기 있고, PCA(Day4)로 미리 차원을 줄이는 접근도 같은 목적이다.
 
+<!-- more -->
 거리 기반 알고리즘(KNN, K-Means)과 선형 모델(Linear Learner)은 **피처 스케일이 결과를 직접 왜곡**하므로 스케일링이 필수다. 예를 들어 "연봉(백만 단위)"과 "나이(수십 단위)"를 스케일링 없이 넣으면 유클리드 거리가 연봉에 지배당한다. 반면 트리 기반(XGBoost)은 각 피처를 독립적으로 임계값 분할하므로 스케일에 불변이다. 시험에서 "스케일링이 필요한가?"를 물으면 즉답: 거리/선형 계열은 필요, 트리 계열은 불필요.
+<!-- /more -->
 
 ## 전처리 요구 정리
 
@@ -174,6 +193,10 @@ predictor_type    classifier | regressor
 | Linear Learner | 필요 | 사전 처리 필요 | 인코딩 필요 | `normalize_data` 옵션 제공(기본 켜짐) |
 | K-Means | 필수 | 사전 처리 필요 | 인코딩 필요 | 거리 기반 |
 | KNN | 필수 | 사전 처리 필요 | 인코딩 필요 | 고차원이면 차원 축소 병행 |
+
+```demo
+w6d2-scale-mls-c01
+```
 
 ## 네 알고리즘의 평가 지표
 
@@ -198,6 +221,14 @@ predictor_type    classifier | regressor
 | 지표 교체 | accuracy 대신 recall·F1·PR-AUC | 전 분류 알고리즘 공통 |
 | 임계값 조정 | 확률 컷오프를 0.5에서 옮긴다 | 확률을 출력하는 분류기 |
 | 문제 재정의 | 레이블이 극히 드물면 비지도 이상 탐지로 | RCF(Day4) |
+
+```check
+q: K-Means 군집 결과를 "정확도"로 평가하겠다는 보기는?
+- 정답이다
++ 오답이다. 정답 레이블이 없다
+- F1이 대신이다
+why: 내부 지표(실루엣, WCSS)나 도메인 해석으로만 평가합니다.
+```
 
 ## 공통 운영 팁
 
@@ -236,6 +267,9 @@ K-Means와 KNN은 이름이 비슷해 보기에서 자주 섞인다. **K-Means�
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **그래디언트 부스팅** : 약한 트리를 순차로 얹어 이전 트리의 오차를 보정해 나가는 앙상블 학습 방식.
 - **libsvm 포맷** : `레이블 인덱스:값 인덱스:값` 형태로 0이 아닌 값만 적는 희소 데이터 텍스트 포맷.
 - **RecordIO-protobuf** : SageMaker 빌트인이 선호하는 이진 입력 포맷. 파일이 작고 파이프 모드 스트리밍에 유리하다.
@@ -246,6 +280,7 @@ K-Means와 KNN은 이름이 비슷해 보기에서 자주 섞인다. **K-Means�
 - **kmeans++** : 초기 중심을 서로 멀리 떨어지게 고르는 초기화 방법. 무작위 초기화보다 안정적이다.
 - **엘보우(WCSS)** : 군집 수 k를 늘리며 군집 내 제곱합의 감소폭이 꺾이는 지점을 k로 고르는 방법.
 - **차원의 저주** : 차원이 늘수록 점들 사이 거리가 비슷해져 거리 기반 알고리즘의 변별력이 사라지는 현상.
+<!-- /more -->
 
 ## 📝 연습 문제
 

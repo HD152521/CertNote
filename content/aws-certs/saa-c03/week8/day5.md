@@ -1,14 +1,11 @@
+<!-- layout: steps -->
 # Day 5 - Week 8 종합: 보안 도메인 시나리오 12
 
-이번 주 동안 본 KMS·Secrets Manager·Cognito·WAF·Shield·GuardDuty·Inspector·Macie·Detective·Security Hub는 각각 독립된 서비스이지만, 실제 SAA 시험과 운영 현장에서는 거의 항상 둘 이상이 한 아키텍처 안에서 협력한다. 예를 들어 "모바일 앱 사용자가 S3에 이미지를 업로드한다"는 단순해 보이는 요구도, 그 뒤에는 Cognito User Pool(사용자 인증) + Identity Pool(STS Role) + S3 SSE-KMS(저장 암호화) + Macie(업로드 후 PII 스캔) + WAF(악성 트래픽 차단) + GuardDuty(비정상 접근 탐지)가 동시에 동작한다.
+이번 주 보안 도구를 시나리오 단위로 조합한다.
 
-이 글에서는 이번 주의 모든 도구를 시나리오 단위로 조합해 풀어본다. SAA 보안 도메인(30% 비중, 시험에서 가장 큰 영역)의 대표적인 12가지 시나리오를 다루고, 각각에 대해 "왜 이 답이고 왜 다른 답이 아닌가"를 풀이한다. 단일 서비스를 외우는 것보다 시나리오 → 조합을 떠올리는 훈련이 시험뿐 아니라 실무 보안 설계에도 직접적으로 도움이 된다.
-
-## 한 주의 핵심 정리: 분업과 조합
+## 1. 한 주의 도구를 네 축으로
 
 이번 주의 도구들을 "차단 / 탐지 / 분석 / 통합" 4개 축과 "암호화 / 비밀 / 사용자" 3개 축으로 재정렬하면 다음과 같다.
-
-![Shield(L3·L4)와 WAF(L7)가 EC2 앞에서 요청을 막고 탐지 서비스가 옆에서 동작한다](/diagrams/saa-c03-w8-defense-layers.svg)
 
 | 축 | 도구 | 핵심 역할 |
 |----|------|----------|
@@ -25,6 +22,25 @@
 | 통합 | Security Hub | 멀티 서비스 + 컴플라이언스 점수 |
 | 조직 가드레일 | Firewall Manager | Organizations 단위 WAF/Shield/SG 일괄 |
 
+```demo
+sec-service-pick-w8
+```
+
+```check
+q: GuardDuty와 Inspector를 가르는 기준은?
+- 둘은 같은 기능이다
++ 행위 기반 탐지와 정적 취약점 스캔
+why: 둘은 보완 관계입니다.
+```
+
+<!-- more -->
+이번 주 동안 본 KMS·Secrets Manager·Cognito·WAF·Shield·GuardDuty·Inspector·Macie·Detective·Security Hub는 각각 독립된 서비스이지만, 실제 SAA 시험과 운영 현장에서는 거의 항상 둘 이상이 한 아키텍처 안에서 협력한다. 예를 들어 "모바일 앱 사용자가 S3에 이미지를 업로드한다"는 단순해 보이는 요구도, 그 뒤에는 Cognito User Pool(사용자 인증) + Identity Pool(STS Role) + S3 SSE-KMS(저장 암호화) + Macie(업로드 후 PII 스캔) + WAF(악성 트래픽 차단) + GuardDuty(비정상 접근 탐지)가 동시에 동작한다.
+
+이 글에서는 이번 주의 모든 도구를 시나리오 단위로 조합해 풀어본다. SAA 보안 도메인(30% 비중, 시험에서 가장 큰 영역)의 대표적인 12가지 시나리오를 다루고, 각각에 대해 "왜 이 답이고 왜 다른 답이 아닌가"를 풀이한다. 단일 서비스를 외우는 것보다 시나리오 → 조합을 떠올리는 훈련이 시험뿐 아니라 실무 보안 설계에도 직접적으로 도움이 된다.
+<!-- /more -->
+
+## 2. 헷갈리는 쌍 가르기
+
 이 표에서 헷갈리기 쉬운 비교 쌍을 따로 정리하면 다음과 같다.
 
 | 헷갈리는 쌍 | 구분 키 |
@@ -39,41 +55,20 @@
 | Security Hub vs Detective | 통합 점수·대시보드 vs 근본 원인 그래프 |
 | Firewall Manager vs WAF | 조직 단위 정책 강제 vs 개별 Web ACL |
 
+```check
+q: Security Hub와 Detective의 차이는?
+- 같은 서비스다
++ 통합 점수와 대시보드 대 근본 원인 그래프
+why: 모아서 점수를 매기면 Security Hub, 원인을 파고들면 Detective입니다.
 ```
-[ 풀스택 보안 아키텍처 ]
 
-  Internet
-     │ Shield Standard (자동, L3/L4)
-     │ + Shield Advanced (Cost Protection)
-  CloudFront ── WAF (Managed Rules + Rate Limit + Geo Block)
-     │
-  ALB ── (옵션) WAF, Cognito 통합 인증
-     │
-  ECS Fargate (Task Role / IRSA, Secrets Manager 환경 변수 주입)
-     │
-  RDS Aurora (KMS SSE, Secrets Manager 자동 회전 30일, RDS Proxy)
-     │
-  S3 (SSE-KMS + Bucket Keys, BPA, OAC, Macie PII 스캔)
-
-  사용자 인증:
-    Mobile/Web → Cognito User Pool (또는 SAML SSO)
-              → Identity Pool → STS Role → 일부 직접 AWS API
-
-  관제:
-    GuardDuty (위협) + Inspector (CVE) + Macie (PII) + Config (구성)
-              → Security Hub (CIS/AFSBP 점수)
-              → EventBridge → Lambda/SNS 자동 대응
-              → Detective (사후 분석)
-
-  조직 가드레일:
-    Firewall Manager로 모든 계정의 WAF/Shield/SG 일괄 강제
-```
+## 3. 다층 방어
 
 이런 다층 구조를 **defense in depth** 또는 **swiss cheese model**(스위스 치즈 모델, James Reason 1990)이라고 부른다. 어떤 단일 보안 계층도 완벽하지 않지만(치즈에 구멍이 있듯), 여러 계층을 쌓으면 구멍이 일직선으로 정렬될 확률이 매우 낮아진다. CloudFront WAF가 SQLi를 못 잡아도 ALB WAF가 잡고, 둘 다 못 잡아도 RDS의 IAM DB Auth + Secrets Manager 회전이 비밀번호 유출 영향을 줄이고, 그래도 데이터가 새면 SSE-KMS가 디스크 유출을 막는다. 클라우드 보안은 "한 가지 강한 도구"가 아니라 "여러 가벼운 도구의 조합"이다.
 
 > 🔍 **더 깊이**: 보안 도메인은 SAA-C03 시험에서 30%로 가장 큰 비중을 차지하지만, 시나리오 문제는 보통 "이 키워드 → 이 서비스"로 단순 매핑된다. 단 함정이 두 가지 있다 — ① "비슷한 서비스 중 정확한 하나"(예: GuardDuty vs Inspector vs Macie), ② "조합이 필요한 경우 단일 서비스 답"(예: 모바일 S3 업로드 = User Pool만 X, Identity Pool 필요). 이 두 함정을 피하려면 "이 키워드는 어떤 서비스의 정의에 해당하나"를 명확히 외워두고, 시나리오의 모든 요구를 빠뜨리지 말고 체크해야 한다.
 
-## 자주 마주치는 안티패턴들
+## 4. 자주 나오는 안티패턴
 
 시나리오 문제를 풀기 전에, 실무와 시험 양쪽에서 가장 자주 보는 보안 안티패턴 다섯 가지를 짚어둔다.
 
@@ -86,6 +81,13 @@
 | 단일 region DR 가정 | region 장애 시 복호화 불가 | Multi-Region Keys + Secrets Manager Replication |
 
 > ⚠️ **함정**: 시나리오에 "비용을 최소화"라는 표현이 있어도 보안을 다운그레이드하면 안 된다. 예를 들어 "S3 SSE-KMS 비용을 줄이고 싶다"는 표현에 "SSE-S3로 전환"이 답이 되는 경우는 거의 없다. 정답은 보통 "S3 Bucket Keys 활성화"이고, 이는 보안 수준을 유지하면서 KMS 호출 비용만 99% 줄인다.
+
+```check
+q: "SSE-KMS 비용을 줄이고 싶다"의 보통 답은?
+- SSE-S3로 전환
++ S3 Bucket Keys 활성화
+why: 보안 수준은 유지하고 KMS 호출 비용만 크게 줄입니다.
+```
 
 ## 시나리오 연습 문제 12
 

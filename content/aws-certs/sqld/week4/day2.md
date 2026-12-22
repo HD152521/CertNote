@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 2 - HAVING 과 실행 순서
 
-## 📌 핵심 정리
+오늘은 HAVING과 SQL의 논리적 실행 순서를 본다.
+
+## 1. 오늘의 요점
 
 - **WHERE 는 행을, HAVING 은 그룹을** 거른다. 집계 함수 조건은 HAVING 에만 쓸 수 있다.
 - WHERE 에 집계 함수를 쓰면 **ORA-00934**(group function is not allowed here)다.
@@ -8,7 +12,7 @@
 - SELECT 가 WHERE 보다 늦게 처리되므로 **WHERE 에서는 SELECT 별칭을 못 쓴다**(ORA-00904). ORDER BY 에서는 쓸 수 있다.
 - HAVING 은 GROUP BY 없이도 쓸 수 있다. 그때는 테이블 전체가 그룹 하나다.
 
-## 그룹을 거르는 HAVING
+## 2. 그룹을 거르는 HAVING
 
 "평균 급여가 2000 을 넘는 부서"를 구하려고 WHERE 에 조건을 넣으면 실행조차 되지 않는다.
 
@@ -56,7 +60,19 @@ SELECT DEPTNO, MAX(SAL) FROM EMP GROUP BY DEPTNO HAVING MIN(SAL) > 1000 ORDER BY
 
 - 20번(SMITH 800)과 30번(JAMES 950)은 최저 급여가 1000 이하라 빠졌다.
 
-## WHERE 와 HAVING 을 함께
+```demo
+where-having-sqld
+```
+
+```check
+q: WHERE에 집계 함수를 쓰면?
++ ORA-00934 오류
+- 그룹을 거른다
+- 0행
+why: 집계 조건은 HAVING에 씁니다.
+```
+
+## 3. WHERE 와 HAVING 을 함께
 
 두 절은 거르는 대상과 시점이 다르다.
 
@@ -108,6 +124,7 @@ ORDER BY DEPTNO;
         30          3
 ```
 
+<!-- more -->
 - WHERE `SAL >= 1500`: 14명 중 8명이 남는다(KING·CLARK / JONES·SCOTT·FORD / ALLEN·BLAKE·TURNER).
 - GROUP BY: 남은 8명으로 10번 2명, 20번 3명, 30번 3명의 그룹을 만든다.
 - HAVING `COUNT(*) >= 3`: 2명인 10번이 빠진다.
@@ -166,8 +183,9 @@ SELECT DEPTNO FROM EMP GROUP BY DEPTNO HAVING SUM(COMM) IS NULL ORDER BY DEPTNO;
 ```
 
 - 10·20번은 COMM 이 전부 NULL 이라 `SUM(COMM)`도 NULL 이다. 30번은 합계가 2200 이다.
+<!-- /more -->
 
-## GROUP BY 없는 HAVING
+## 4. GROUP BY 없는 HAVING
 
 HAVING 은 GROUP BY 없이도 쓸 수 있다. 이때는 테이블 전체(WHERE 를 통과한 행 전체)가 그룹 하나다.
 
@@ -192,11 +210,17 @@ no rows selected
 - 첫 쿼리는 그룹 하나(14행)가 조건을 통과해 한 행이 나온다.
 - 두 번째는 그 하나뿐인 그룹이 떨어져 **0행**이다. "COUNT 결과 0 한 행"이 아니라 행 자체가 없다.
 
-## 논리적 실행 순서
+```check
+q: GROUP BY 없는 HAVING은?
+- 문법 오류다
++ 테이블 전체를 한 그룹으로 본다
+- 행을 하나씩 거른다
+why: HAVING은 GROUP BY 없이도 쓸 수 있습니다.
+```
+
+## 5. 논리적 실행 순서
 
 SQL 은 적힌 순서(SELECT 가 맨 앞)대로 처리되지 않는다. Oracle 이 내부적으로 실행 계획을 바꾸더라도, 결과는 아래 순서로 처리한 것과 같아야 한다.
-
-![SQL 논리적 실행 순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY](/diagrams/sqld-w4-execution-order.svg)
 
 ```text
   ⑤ SELECT    DEPTNO, COUNT(*) AS CNT     ← 보여 줄 열을 고르고 별칭을 붙인다
@@ -237,6 +261,13 @@ ERROR at line 1:
 ORA-00904: "ANNUAL": invalid identifier
 ```
 
+> ⚠️ **실습 환경 주의**: 교재는 실행 순서를 근거로 GROUP BY·HAVING 에서도 SELECT 별칭을 못 쓴다고 설명한다. 이 노트의 실습 컨테이너(Oracle Database 23ai 계열)는 `GROUP BY 별칭`과 `HAVING 별칭`을 허용하는 새 기능이 있어 오류 없이 실행된다. 시험은 별칭을 WHERE·GROUP BY·HAVING 에서 쓸 수 없다는 전통 규칙으로 판단하는 편이 안전하다.
+
+```demo
+exec-order-sqld
+```
+
+<!-- more -->
 - ORA-00904 는 "그런 열은 없다"는 오류다. Oracle 은 ANNUAL 을 EMP 의 열 이름으로 찾다가 못 찾았다.
 - WHERE 에는 식을 그대로 다시 쓴다. ORDER BY 에서는 별칭이 통한다.
 
@@ -259,8 +290,6 @@ BLAKE           34200
 
 - FORD 와 SCOTT 은 연봉이 같아 두 번째 키 ENAME 으로 순서를 정했다. 두 번째 키가 없으면 둘의 순서는 보장되지 않는다.
 
-> ⚠️ **실습 환경 주의**: 교재는 실행 순서를 근거로 GROUP BY·HAVING 에서도 SELECT 별칭을 못 쓴다고 설명한다. 이 노트의 실습 컨테이너(Oracle Database 23ai 계열)는 `GROUP BY 별칭`과 `HAVING 별칭`을 허용하는 새 기능이 있어 오류 없이 실행된다. 시험은 별칭을 WHERE·GROUP BY·HAVING 에서 쓸 수 없다는 전통 규칙으로 판단하는 편이 안전하다.
-
 실습 컨테이너에서 실제로 돌려 본 결과다.
 
 ```sql
@@ -276,8 +305,9 @@ SELECT DEPTNO, COUNT(*) AS CNT FROM EMP GROUP BY DEPTNO HAVING CNT > 3 ORDER BY 
 
 - 같은 23ai 에서도 WHERE 의 별칭은 여전히 ORA-00904 다. WHERE 가 SELECT 보다 먼저라는 원리는 그대로다.
 - GROUP BY 위치 번호(`GROUP BY 1`)는 기본 설정에서 허용되지 않는다. 컨테이너에서는 ORA-03162 가 났다.
+<!-- /more -->
 
-## 한 쿼리에 모두 담기
+## 6. 한 쿼리에 모두 담기
 
 직무별 급여 합계를 구하되, PRESIDENT 는 빼고, 합계가 5000 을 넘는 직무만, 합계가 큰 순서로 보여 준다.
 
@@ -311,14 +341,18 @@ SALESMAN        5600
 
 > 내일은 결과의 순서를 정하는 ORDER BY 와 NULL 의 정렬 위치를 다룬다.
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **HAVING** : GROUP BY 로 만든 그룹을 조건으로 거르는 절. 집계 함수를 조건에 쓸 수 있다.
 - **ORA-00934** : 집계 함수를 쓸 수 없는 자리(WHERE 등)에 썼을 때의 오류.
 - **ORA-00904** : 존재하지 않는 열 이름을 썼을 때의 오류. WHERE 에 SELECT 별칭을 쓰면 이 오류가 난다.
 - **논리적 실행 순서** : 결과를 정하는 절 처리 순서. FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.
 - **별칭(alias)** : SELECT 에서 열이나 식에 붙인 새 이름. SELECT 단계에서 생기므로 ORDER BY 에서만 확실히 쓸 수 있다.
 - **행 조건과 그룹 조건** : 개별 행의 값을 보는 조건은 WHERE, 그룹의 집계 값을 보는 조건은 HAVING 에 둔다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 특수 권한과 ACL: SetUID · SetGID · Sticky bit · getfacl/setfacl
 
-## 📌 핵심 정리
+오늘은 SetUID, SetGID, Sticky bit 의 특수 권한과 세분화된 권한을 주는 ACL 을 본다.
+
+## 먼저 한눈에 보기
 
 - 특수 권한은 9비트 앞에 붙는 **네 번째 8진수 자리** — SetUID=4, SetGID=2, Sticky=1.
 - **SetUID**는 누가 실행하든 소유자 권한으로 돌린다(`passwd`=4755). 최대의 권한 상승 위험 지점.
@@ -8,9 +11,7 @@
 - **Sticky bit**는 공유 디렉터리에서 남의 파일 삭제를 막는다. `/tmp = 1777`.
 - **ACL**은 owner-group-other 세 칸 한계를 넘는다. `ls -l` 끝의 `+`가 존재 신호이고, **mask가 상한선**이다.
 
-## 특수 권한 — 네 번째 8진수 자리
-
-![SetUID, SetGID, Sticky bit 의 8진수 값과 ls 표시 위치, 효과](/diagrams/linux-master-1-w4-special-bits.svg)
+## 특수 권한: 네 번째 8진수 자리
 
 9비트만으로는 풀 수 없는 문제들이 있다. 일반 사용자가 root만 쓸 수 있는 `/etc/shadow`를 어떻게 고치는가? `/tmp`는 모두 쓸 수 있는데 왜 남의 파일은 못 지우는가? 두 사람에게만 서로 다른 권한을 주려면?
 
@@ -30,6 +31,12 @@ chmod 6755 program     # SetUID+SetGID(4+2)
 | Sticky | 1 | other의 x 자리 → `t` | 디렉터리에서 **소유자만 자기 파일 삭제** |
 
 특수 권한은 9비트 권한 표시의 **x 자리에 겹쳐서** 나타난다. SetUID는 owner의 x 자리에, SetGID는 group의 x 자리에, Sticky는 other의 x 자리에 표시된다. 원래 x가 있으면 소문자(`s`/`t`), x가 없으면 대문자(`S`/`T`)로 나온다. 대문자는 "특수 권한은 켜졌지만 실행 권한이 없어 사실상 무의미"한 경고 신호다.
+
+```demo
+w4d4-special-linux-master-1
+```
+
+## SetUID: 소유자 권한으로 실행
 
 ### SetUID — 소유자 권한으로 실행
 
@@ -54,6 +61,16 @@ find / -perm -2000 -type f 2>/dev/null
 find / -perm /6000 -type f 2>/dev/null
 ```
 
+```check
+q: `passwd` 명령에 SetUID 가 걸려 있는 이유로 알맞은 것은?
+- 일반 사용자가 passwd 를 실행하지 못하게 막으려고
++ 일반 사용자가 실행해도 소유자(root) 권한으로 돌아 /etc/shadow 를 수정할 수 있게 하려고
+- 파일을 메모리에 상주시키려고
+why: shadow 는 root 만 쓸 수 있으므로 SetUID 로 root 권한을 빌려 일반 사용자가 자기 암호를 바꿀 수 있게 합니다.
+```
+
+## SetGID: 디렉터리 그룹 상속
+
 ### SetGID — 그룹 권한 실행 + 디렉터리 그룹 상속
 
 SetGID는 두 가지 다른 맥락에서 작동한다.
@@ -68,6 +85,8 @@ mkdir /project && chgrp dev /project && chmod 2775 /project
 ```
 
 SetGID 디렉터리는 **그룹 협업의 핵심 도구**다. 여러 사람이 한 디렉터리에서 협업할 때, 각자 만든 파일의 그룹이 제각각이면 서로 접근이 막힌다. SetGID를 걸면 모든 파일이 공통 그룹을 갖게 되어, 그 그룹에 그룹-쓰기(g+w)를 부여하면 팀 전체가 서로의 파일을 자유롭게 편집할 수 있다. Day 3에서 "새 파일의 그룹은 생성자의 기본 그룹"이라 했는데, SetGID 디렉터리가 바로 그 예외다.
+
+## Sticky bit: 공유 디렉터리의 삭제 보호
 
 ### Sticky bit — 공유 디렉터리의 삭제 보호
 
@@ -84,6 +103,15 @@ Sticky bit가 걸린 디렉터리에서는, 디렉터리에 w 권한이 있어�
 
 > ⚠️ **함정**: Sticky bit는 오늘날 **디렉터리에만 의미**가 있다. 과거(초기 유닉스)에는 실행 파일에 걸어 "프로그램을 메모리/스왑에 상주"시키는 용도였으나(이름 "sticky"의 유래), 현대 커널은 파일에 대한 sticky를 무시한다. 시험에서 "Sticky bit는 파일의 메모리 상주를 위해 쓴다"는 현대 기준 오답이다.
 
+```check
+q: `/tmp` 에 Sticky bit 가 걸려 있는(1777) 이유는?
+- 파일을 메모리에 상주시키려고
+- 새 파일의 그룹을 상속시키려고
++ 모두 쓸 수 있는 디렉터리에서 남의 파일 삭제를 막으려고
+why: 디렉터리에 w 가 있으면 남의 파일도 지울 수 있으므로 Sticky bit 로 소유자만 삭제·이름 변경하게 제한합니다.
+```
+
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 특수 권한 관찰과 실험
 ls -l /usr/bin/passwd /usr/bin/sudo      # SetUID(s) 확인
@@ -92,9 +120,10 @@ mkdir testdir && chmod 2775 testdir && ls -ld testdir   # SetGID(s) 확인
 touch testdir/a && ls -l testdir/a        # 그룹 상속 관찰
 ```
 
-1990년대 한 대학 서버에서 `/tmp`에 Sticky bit가 빠진 적이 있었다. 한 학생이 다른 학생의 컴파일 임시 파일을 장난삼아 지우자 빌드가 줄줄이 실패했고, 더 심각하게는 일부 프로그램이 `/tmp`에 만든 lock 파일을 누군가 지우거나 심볼릭 링크로 바꿔치기하는 "심링크 공격(symlink attack)"이 가능했다. Sticky bit 도입 후 이런 공격 표면이 닫혔다. 그래서 모든 공유 쓰기 디렉터리(`/tmp`, `/var/tmp`)는 반드시 Sticky가 걸려 있어야 한다.
+`/tmp`에 Sticky bit가 빠져 있다고 가정해 보자. 한 사용자가 다른 사용자의 임시 파일을 지우면 작업이 줄줄이 실패하고, 더 심각하게는 일부 프로그램이 `/tmp`에 만든 lock 파일을 누군가 지우거나 심볼릭 링크로 바꿔치기하는 "심링크 공격(symlink attack)"이 가능해진다. Sticky bit가 걸려 있으면 이런 공격 표면이 닫힌다. 그래서 모든 공유 쓰기 디렉터리(`/tmp`, `/var/tmp`)는 반드시 Sticky가 걸려 있어야 한다.
+<!-- /more -->
 
-## ACL — owner/group/other의 3칸을 넘어서
+## ACL: 3칸을 넘어서
 
 - 표준 권한의 근본 한계: 한 파일에 대해 **단 하나의 소유자, 단 하나의 그룹**만 지정할 수 있다.
 - "alice에게는 rw, bob에게는 r, dev 그룹에게는 rw, 그 외엔 차단"처럼 세분화된 요구는 3칸으로 표현 불가능하다.
@@ -124,15 +153,28 @@ mask::rw-          ← 마스크(ACL 권한의 상한)
 other::r--         ← 기타(표준 other)
 ```
 
-ACL이 설정된 파일은 `ls -l`에서 권한 끝에 **`+` 기호**가 붙는다(`-rw-rwxr--+`). 이 `+`를 보면 "이 파일엔 표준 권한 외에 ACL이 있다"는 신호다. 시험에서 "권한 표시 끝의 `+`는 무엇?"의 정답은 ACL 존재 표시다.
+## ACL 의 mask 와 판정 순서
+
+ACL이 설정된 파일은 `ls -l`에서 권한 끝에 **`+` 기호**가 붙는다(`-rw-r--r--+`). 이 `+`를 보면 "이 파일엔 표준 권한 외에 ACL이 있다"는 신호다. 시험에서 "권한 표시 끝의 `+`는 무엇?"의 정답은 ACL 존재 표시다.
 
 ACL의 **mask**가 까다로운 포인트다. mask는 "named user/group(이름이 붙은 ACL 항목)과 소유 그룹이 가질 수 있는 권한의 상한선"이다. `setfacl -m u:bob:rwx`로 bob에게 rwx를 줬어도 mask가 `r--`이면 bob의 유효 권한은 r에 그친다. `getfacl`은 마스크에 의해 깎인 항목에 `#effective:` 주석을 달아 실제 권한을 보여준다. `chmod`로 그룹 권한을 바꾸면 사실 mask가 바뀌는 것이라, ACL이 있는 파일에 chmod를 걸 때 주의해야 한다.
 
 ACL이 있어도 표준 owner/group/other 권한은 그대로 존재하며, 접근 판정 순서가 있다. ① 사용자가 소유자면 owner 권한 적용 → ② named user ACL에 있으면 그 항목 적용 → ③ 소유 그룹이거나 named group ACL에 있으면 그 중 적용(mask로 제한) → ④ 아무에도 안 맞으면 other 적용. "ACL을 줬는데 권한이 안 먹는다" 류 문제는 대개 mask가 깎고 있거나, 소유자라서 owner 권한이 먼저 적용되는 경우다.
 
-![ACL 접근 판정 순서: 소유자, named user, 소유 그룹·named group, other 순서이며 named 항목과 그룹 권한은 mask 로 제한된다](/diagrams/linux-master-1-w4-acl-order.svg)
+```demo
+w4d4-acl-linux-master-1
+```
 
-한 회사의 감사팀(audit 그룹)이 특정 로그 디렉터리를 "읽기만" 할 수 있어야 했다. 그런데 그 디렉터리는 이미 ops 그룹 소유였고 표준 권한의 group 칸은 ops가 차지하고 있었다. 두 번째 그룹을 표준 권한으로는 넣을 수 없어, `setfacl -m g:audit:rX -R /var/log/app`으로 audit 그룹에 읽기+디렉터리진입 ACL을 추가했다. 표준 권한 모델로는 불가능했던 "두 그룹에 서로 다른 권한"을 ACL이 해결한 전형적 사례다. (`X` 대문자는 Day 3에서 본 대로 디렉터리/실행파일에만 x 부여.)
+```check
+q: `setfacl -m u:bob:rwx` 로 bob 에게 rwx 를 줬는데 mask 가 `r--` 이다. bob 의 유효 권한은?
++ r 만 가능하다
+- rwx 모두 가능하다
+- 아무 권한도 없다
+why: mask 는 이름이 붙은 ACL 항목과 소유 그룹이 가질 수 있는 권한의 상한선입니다. getfacl 은 깎인 항목에 #effective: 로 표시합니다.
+```
+
+<!-- more -->
+예를 들어 감사팀(audit 그룹)이 특정 로그 디렉터리를 "읽기만" 할 수 있어야 했다. 그런데 그 디렉터리는 이미 ops 그룹 소유였고 표준 권한의 group 칸은 ops가 차지하고 있었다. 두 번째 그룹을 표준 권한으로는 넣을 수 없어, `setfacl -m g:audit:rX -R /var/log/app`으로 audit 그룹에 읽기+디렉터리진입 ACL을 추가했다. 표준 권한 모델로는 불가능했던 "두 그룹에 서로 다른 권한"을 ACL이 해결한 전형적 사례다. (`X` 대문자는 Day 3에서 본 대로 디렉터리/실행파일에만 x 부여.)
 
 ```bash
 # 직접 쳐보기 — ACL 실험
@@ -142,6 +184,7 @@ ls -l acltest.txt                  # 끝에 + 확인
 getfacl acltest.txt                # ACL 항목과 mask 확인
 setfacl -b acltest.txt && ls -l acltest.txt   # 제거 후 + 사라짐
 ```
+<!-- /more -->
 
 ## 특수 권한과 ACL 치트시트
 
@@ -156,7 +199,7 @@ setfacl -b acltest.txt && ls -l acltest.txt   # 제거 후 + 사라짐
 
 - `/tmp = 1777`, `passwd = 4755(rwsr-xr-x)`, SetGID 디렉터리 = 그룹 상속 — 이 세 가지를 즉답할 수 있으면 핵심은 잡은 것이다.
 
-## 📖 용어
+## 용어 정리
 
 - **특수 권한** : 9비트 앞에 붙는 네 번째 8진수 자리. SetUID(4)·SetGID(2)·Sticky(1).
 - **SetUID** : 실행하는 사람이 누구든 **파일 소유자의 권한**으로 돌아가게 하는 비트. owner의 x 자리에 `s`.
@@ -239,7 +282,7 @@ D) 디렉터리에 아무도 진입할 수 없게 된다
 
 ---
 
-**문제 5.** `ls -l`로 본 파일 권한이 `-rw-rwxr--+`처럼 끝에 `+`가 붙어 있을 때 의미하는 것은?
+**문제 5.** `ls -l`로 본 파일 권한이 `-rw-r--r--+`처럼 끝에 `+`가 붙어 있을 때 의미하는 것은?
 
 A) 파일이 압축되어 있다
 

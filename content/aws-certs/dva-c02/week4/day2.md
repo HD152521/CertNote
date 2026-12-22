@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - API Gateway 통합 유형과 VTL 매핑 템플릿: Lambda 없이 DynamoDB를 직접 호출하기
 
-API Gateway가 단순히 "Lambda의 HTTP 프록시"라고 생각한다면 절반만 아는 것이다. API Gateway는 Lambda 없이도 DynamoDB, SQS, Kinesis, S3 같은 AWS 서비스를 직접 호출할 수 있다. 이 패턴이 실무에서 의미 있는 이유는 명확하다 — Lambda를 거치지 않으면 지연 시간이 줄고, 비용이 줄고, 관리할 코드가 없어진다.
+오늘은 API Gateway가 백엔드와 만나는 다섯 가지 방식을 본다. 누가 요청을 바꾸느냐가 핵심이다.
 
-오늘은 API Gateway의 다섯 가지 통합 유형을 해부하고, VTL(Velocity Template Language) 매핑 템플릿으로 요청·응답을 변환하는 방법을 파고든다. Lambda Proxy vs non-Proxy의 차이를 코드 레벨에서 이해하면 "왜 CORS가 안 되지?", "왜 응답 형식이 깨지지?" 같은 실무 문제가 즉각 해결된다.
-
-## 다섯 가지 통합 유형의 결정 트리
+## 1. 통합 유형 고르기
 
 ```
 백엔드가 필요한가?
@@ -25,9 +24,17 @@ API Gateway가 단순히 "Lambda의 HTTP 프록시"라고 생각한다면 절반
               └── AWS (Service Integration) + VTL 매핑
 ```
 
-![백엔드 종류와 변환 필요 여부에 따라 MOCK, AWS_PROXY, AWS, HTTP_PROXY, HTTP를 고르는 결정 트리](/diagrams/dva-c02-w4-integration-decision.svg)
+```demo
+w4-integ-dva-c02
+```
 
-## AWS_PROXY (Lambda Proxy): 기본 통합으로 쓰는 이유
+<!-- more -->
+API Gateway가 단순히 "Lambda의 HTTP 프록시"라고 생각한다면 절반만 아는 것이다. API Gateway는 Lambda 없이도 DynamoDB, SQS, Kinesis, S3 같은 AWS 서비스를 직접 호출할 수 있다. 이 패턴이 실무에서 의미 있는 이유는 명확하다 — Lambda를 거치지 않으면 지연 시간이 줄고, 비용이 줄고, 관리할 코드가 없어진다.
+
+오늘은 API Gateway의 다섯 가지 통합 유형을 해부하고, VTL(Velocity Template Language) 매핑 템플릿으로 요청·응답을 변환하는 방법을 파고든다. Lambda Proxy vs non-Proxy의 차이를 코드 레벨에서 이해하면 "왜 CORS가 안 되지?", "왜 응답 형식이 깨지지?" 같은 실무 문제가 즉각 해결된다.
+<!-- /more -->
+
+## 2. Lambda Proxy
 
 Lambda Proxy 통합은 API Gateway가 요청을 변환하지 않고 Lambda로 그대로 전달한다. 대신 Lambda가 완전한 HTTP 응답 형식을 반환해야 한다.
 
@@ -110,15 +117,21 @@ def lambda_handler(event, context):
 
 > ⚠️ **함정**: Lambda Proxy에서 `body`는 항상 문자열이다. 객체를 그대로 반환하면 Lambda가 직렬화하지 못해 에러가 난다. `json.dumps(data)`로 문자열화하거나, 반대로 이벤트에서 받은 body를 사용할 때는 `json.loads(event['body'])`로 파싱해야 한다. `event['queryStringParameters']`가 쿼리 파라미터가 없을 때 `None`이 될 수 있으므로 `or {}`로 안전하게 처리한다.
 
-## AWS (Lambda Non-Proxy): VTL로 요청과 응답을 변환
+```check
+q: Proxy 통합에서 Lambda가 문자열이 아닌 객체를 body에 그대로 넣으면?
++ 502 오류
+- 자동으로 JSON 변환
+- 캐시에 저장
+why: 응답 형식이 어긋나면 API Gateway가 502를 냅니다. body는 문자열이어야 합니다.
+```
+
+## 3. Non-Proxy와 VTL
 
 non-Proxy 통합은 API Gateway가 VTL(Velocity Template Language)로 요청을 변환한 후 Lambda를 호출하고, Lambda의 응답도 VTL로 변환해 클라이언트에 돌려준다. Lambda Proxy보다 복잡하지만 Lambda 코드를 단순하게 유지할 수 있다.
 
-실제 코드는 이벤트 구조를 알 필요 없이 비즈니스 로직만 담으면 되고, API Gateway가 입출력을 담당한다.
-
 **통합 요청 VTL (API GW → Lambda):**
 ```velocity
-## 경로 파라미터와 쿼리 파라미터를 Lambda가 원하는 형식으로 변환
+ ## 경로 파라미터와 쿼리 파라미터를 Lambda가 원하는 형식으로 변환
 {
   "productId": "$input.params('productId')",
   "includeStock": "$input.params('includeStock')" == "true",
@@ -126,6 +139,28 @@ non-Proxy 통합은 API Gateway가 VTL(Velocity Template Language)로 요청을 
   "requestId": "$context.requestId"
 }
 ```
+
+**통합 응답 VTL (Lambda 응답 → API GW):**
+```velocity
+ ## Lambda가 반환한 JSON을 클라이언트용으로 변환
+{
+  "id": "$input.path('$.productId')",
+  "name": "$input.path('$.name')",
+  "price": $input.path('$.price'),
+  #if($input.path('$.stock') != '')
+  "stockAvailable": $input.path('$.stock')
+  #end
+}
+```
+
+VTL(Velocity Template Language)은 Apache Velocity 프로젝트에서 유래한 Java 웹 개발용 템플릿 엔진이다. 구문이 단순하고 로직 표현이 가능해 API Gateway가 채택했다. 실무에서 VTL을 새로 작성하는 경우는 줄고 있지만, 시험에서는 여전히 핵심 개념이다.
+
+```demo
+w4-vtl-dva-c02
+```
+
+<!-- more -->
+실제 코드는 이벤트 구조를 알 필요 없이 비즈니스 로직만 담으면 되고, API Gateway가 입출력을 담당한다.
 
 **Lambda 코드 (단순화):**
 ```python
@@ -141,19 +176,6 @@ def lambda_handler(event, context):
     return product  # 딕셔너리 그대로 반환 (statusCode 필요 없음)
 ```
 
-**통합 응답 VTL (Lambda 응답 → API GW):**
-```velocity
-## Lambda가 반환한 JSON을 클라이언트용으로 변환
-{
-  "id": "$input.path('$.productId')",
-  "name": "$input.path('$.name')",
-  "price": $input.path('$.price'),
-  #if($input.path('$.stock') != '')
-  "stockAvailable": $input.path('$.stock')
-  #end
-}
-```
-
 **Integration Response에서 HTTP 상태 코드 매핑:**
 ```
 Lambda 반환값의 errorType 필드에 정규식 매칭:
@@ -162,20 +184,11 @@ Lambda 반환값의 errorType 필드에 정규식 매칭:
 ".*BadRequest.*"   → 400
 (default)          → 200
 ```
+<!-- /more -->
 
-VTL(Velocity Template Language)은 Apache Velocity 프로젝트에서 유래한 Java 웹 개발용 템플릿 엔진이다. 구문이 단순하고 로직 표현이 가능해 API Gateway가 채택했다. 실무에서 VTL을 새로 작성하는 경우는 줄고 있지만, 시험에서는 여전히 핵심 개념이다.
-
-## AWS 서비스 직접 통합: Lambda 없이 DynamoDB CRUD
+## 4. Lambda 없이 직접 통합
 
 API Gateway → DynamoDB 직접 통합의 실제 구현을 보면 VTL의 강력함을 알 수 있다.
-
-**GET /orders/{orderId} → DynamoDB GetItem:**
-
-통합 요청 설정:
-- Type: AWS
-- Service: DynamoDB
-- Action: GetItem
-- HTTP Method: POST (DynamoDB API는 모두 POST)
 
 통합 요청 VTL:
 ```velocity
@@ -188,6 +201,17 @@ API Gateway → DynamoDB 직접 통합의 실제 구현을 보면 VTL의 강력�
   }
 }
 ```
+
+단순 GetItem/PutItem 패턴에서는 Lambda가 불필요한 중간 레이어가 된다. API Gateway → DynamoDB 직접 통합으로 Lambda를 제거하면 호출 지연이 줄고 Lambda 비용이 사라진다. 복잡한 비즈니스 로직이 필요한 엔드포인트는 여전히 Lambda를 쓴다.
+
+<!-- more -->
+**GET /orders/{orderId} → DynamoDB GetItem:**
+
+통합 요청 설정:
+- Type: AWS
+- Service: DynamoDB
+- Action: GetItem
+- HTTP Method: POST (DynamoDB API는 모두 POST)
 
 DynamoDB 응답(원시 형식):
 ```json
@@ -231,10 +255,9 @@ aws apigateway put-integration \
   --credentials "arn:aws:iam::123:role/APIGatewayDynamoDBRole" \
   --request-templates 'application/json={"TableName":"Orders","Key":{"orderId":{"S":"$input.params('"'"'orderId'"'"')"}}}'
 ```
+<!-- /more -->
 
-단순 GetItem/PutItem 패턴에서는 Lambda가 불필요한 중간 레이어가 된다. API Gateway → DynamoDB 직접 통합으로 Lambda를 제거하면 호출 지연이 줄고 Lambda 비용이 사라진다. 복잡한 비즈니스 로직이 필요한 엔드포인트는 여전히 Lambda를 쓴다.
-
-## Gateway Response: API Gateway 자체 에러의 커스터마이징
+## 5. Gateway Response와 VTL 변수
 
 API Gateway가 자체적으로 생성하는 에러(Lambda를 호출하기 전에 발생하는 인증 실패, 스로틀링, 잘못된 요청 등)를 커스터마이징한다.
 
@@ -247,18 +270,7 @@ API Gateway가 자체적으로 생성하는 에러(Lambda를 호출하기 전에
 | `DEFAULT_4XX` | 모든 4XX 기본 응답 |
 | `DEFAULT_5XX` | 모든 5XX 기본 응답 |
 
-```bash
-# 401 응답에 CORS 헤더 추가 (Lambda Proxy에서 CORS 헤더가 없는 에러에 대응)
-aws apigateway put-gateway-response \
-  --rest-api-id abc123 \
-  --response-type UNAUTHORIZED \
-  --response-parameters '{"gatewayresponse.header.Access-Control-Allow-Origin": "'"'"'*'"'"'"}'  \
-  --response-templates '{"application/json": "{\"message\": \"인증이 필요합니다\", \"code\": \"UNAUTHORIZED\"}"}'
-```
-
 > ⚠️ **함정**: Lambda Proxy + REST API 조합에서 CORS 문제가 흔하다. 정상 응답은 Lambda가 `Access-Control-Allow-Origin` 헤더를 반환하므로 잘 된다. 하지만 **API Gateway 자체에서 에러가 발생**할 때(Lambda Authorizer가 거부하거나, 스로틀링될 때) API Gateway가 반환하는 에러에는 CORS 헤더가 없다. 브라우저는 CORS 헤더가 없는 에러를 "CORS 에러"로 표시한다. Gateway Response를 설정하면 API Gateway 자체 에러에도 CORS 헤더를 붙일 수 있다.
-
-## VTL 핵심 변수와 함수
 
 | 변수 | 설명 | 예시 |
 |------|------|------|
@@ -275,9 +287,21 @@ aws apigateway put-gateway-response \
 | `$util.base64Encode(str)` | Base64 인코딩 | 바이너리 처리 |
 | `$util.parseJson(str)` | JSON 파싱 | 중첩 JSON 처리 |
 
+<!-- more -->
+```bash
+# 401 응답에 CORS 헤더 추가 (Lambda Proxy에서 CORS 헤더가 없는 에러에 대응)
+aws apigateway put-gateway-response \
+  --rest-api-id abc123 \
+  --response-type UNAUTHORIZED \
+  --response-parameters '{"gatewayresponse.header.Access-Control-Allow-Origin": "'"'"'*'"'"'"}'  \
+  --response-templates '{"application/json": "{\"message\": \"인증이 필요합니다\", \"code\": \"UNAUTHORIZED\"}"}'
+```
+
+### VTL 핵심 변수와 함수
+
 **VTL 제어 구문:**
 ```velocity
-## if/elseif/else
+ ## if/elseif/else
 #if($input.params('filter') == 'active')
   "status": "ACTIVE"
 #elseif($input.params('filter') == 'inactive')
@@ -286,18 +310,17 @@ aws apigateway put-gateway-response \
   "status": "ALL"
 #end
 
-## foreach 반복
+ ## foreach 반복
 #foreach($item in $items)
   {"id": "$item.id"}#if($foreach.hasNext),#end
 #end
 
-## 변수 설정
+ ## 변수 설정
 #set($tableName = "Orders-$stageVariables.env")
 ```
+<!-- /more -->
 
-## CORS 처리: 통합 방식별 올바른 구현
-
-CORS는 통합 방식에 따라 처리 방법이 다르다.
+## 6. CORS
 
 | 통합 방식 | OPTIONS preflight | CORS 헤더 위치 |
 |----------|------------------|--------------|
@@ -333,10 +356,33 @@ def lambda_handler(event, context):
     }
 ```
 
-## Binary Media Types: 이미지·PDF 처리
+```demo
+w4-cors-dva-c02
+```
+
+<!-- more -->
+CORS는 통합 방식에 따라 처리 방법이 다르다.
+<!-- /more -->
+
+## 7. 바이너리, 검증, Mock
 
 API Gateway는 기본적으로 JSON을 처리한다. 이미지(JPEG, PNG), PDF 같은 바이너리를 처리하려면 Binary Media Types를 설정해야 한다.
 
+요청 검증은 잘못된 요청을 Lambda 호출 전에 400으로 차단해 비용을 절감하고 백엔드를 보호한다.
+
+검증 가능 항목:
+1. **경로 파라미터**: 필수 파라미터 존재 여부
+2. **쿼리 파라미터**: 필수 쿼리 파라미터 존재 여부
+3. **헤더**: 필수 헤더 존재 여부
+4. **요청 본문**: JSON Schema 기반 구조 검증
+
+Mock 통합은 백엔드 없이 정적 응답을 반환한다. 사용 케이스:
+
+1. **개발 초기**: 백엔드가 준비되기 전에 프론트엔드 개발 진행
+2. **OPTIONS preflight**: REST API + Lambda Proxy에서 CORS OPTIONS 처리
+3. **Health check**: `/health` 엔드포인트를 Lambda 없이 처리
+
+<!-- more -->
 ```bash
 # REST API에 Binary Media Types 등록
 aws apigateway update-rest-api \
@@ -366,15 +412,7 @@ def lambda_handler(event, context):
 
 API Gateway의 Content Negotiation은 HTTP 표준 `Accept` 헤더를 사용한다. 클라이언트가 `Accept: image/jpeg`를 보내고, Binary Media Types에 `image/jpeg`가 등록되어 있으면 API GW가 base64 디코딩해서 바이너리로 전달한다. `Accept: application/json`을 보내면 base64 인코딩된 문자열 그대로 전달한다. 이 협상이 잘못 설정되면 이미지가 깨져 보이는 문제가 발생한다.
 
-## 요청 검증: Lambda 호출 전에 차단하기
-
-요청 검증은 잘못된 요청을 Lambda 호출 전에 400으로 차단해 비용을 절감하고 백엔드를 보호한다.
-
-검증 가능 항목:
-1. **경로 파라미터**: 필수 파라미터 존재 여부
-2. **쿼리 파라미터**: 필수 쿼리 파라미터 존재 여부
-3. **헤더**: 필수 헤더 존재 여부
-4. **요청 본문**: JSON Schema 기반 구조 검증
+### 요청 검증: Lambda 호출 전에 차단하기
 
 ```bash
 # 요청 검증기 생성 (본문 검증만)
@@ -420,13 +458,7 @@ aws apigateway create-model \
 }
 ```
 
-## Mock 통합: 개발 초기 단계와 OPTIONS 처리
-
-Mock 통합은 백엔드 없이 정적 응답을 반환한다. 사용 케이스:
-
-1. **개발 초기**: 백엔드가 준비되기 전에 프론트엔드 개발 진행
-2. **OPTIONS preflight**: REST API + Lambda Proxy에서 CORS OPTIONS 처리
-3. **Health check**: `/health` 엔드포인트를 Lambda 없이 처리
+### Mock 통합: 개발 초기 단계와 OPTIONS 처리
 
 ```bash
 # Mock 통합으로 OPTIONS 처리 (CORS preflight)
@@ -448,14 +480,15 @@ aws apigateway put-integration-response \
     "method.response.header.Access-Control-Allow-Headers": "'"'"'Content-Type,Authorization'"'"'"
   }'
 ```
+<!-- /more -->
 
 ## 정리
 
 API Gateway 통합 유형을 선택하는 기준은 단순하다. 대부분의 경우는 Lambda Proxy(AWS_PROXY) — 빠르고 단순하다. Lambda 없이 AWS 서비스를 직접 호출하고 싶을 때는 AWS Service Integration + VTL. 요청·응답 변환이 복잡하거나 Lambda 코드를 순수하게 유지하고 싶을 때는 Lambda non-Proxy + VTL. CORS OPTIONS 처리나 개발 단계 목업은 Mock.
 
+<!-- more -->
 다음 글에서는 API Gateway의 보안 계층 — Lambda Authorizer의 내부 동작, Cognito와의 통합, 캐싱으로 비용 절감, 스로틀링 계층 구조 — 를 다룬다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

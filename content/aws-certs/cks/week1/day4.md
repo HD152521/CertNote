@@ -1,15 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - API 서버 접근 제한과 클러스터 업그레이드
 
-## 📌 핵심 정리
+오늘은 API 서버로 들어오는 요청을 단계별로 제한하고, 패치 업그레이드 순서를 본다.
 
-- 모든 API 요청은 인증, 인가, admission 순서로 거친다.
-- `--authorization-mode=Node,RBAC`과 `NodeRestriction` admission 플러그인을 유지하고 익명 요청을 제한한다.
-- 6443 포트에 도달할 수 있는 대상은 RBAC만이 아니라 API 서버 앞의 네트워크 통제로도 좁힌다.
-- 마이너 버전은 한 단계씩 올린다. kubeadm, 컨트롤 플레인, kubelet·kubectl 순으로 노드마다 drain과 uncordon을 한다.
-
-## 요청이 지나는 길
-
-![API 요청 처리 경로: 인증, 인가, admission, etcd](/diagrams/cks-w1-api-request-path.svg)
+## 1. 요청이 지나는 길
 
 | 단계 | 답하는 질문 | 예 |
 |---|---|---|
@@ -19,7 +13,11 @@
 
 거절 응답으로 단계를 짐작한다. `401 Unauthorized`는 인증이고 `403 Forbidden`은 대개 인가나 admission이다.
 
-## 강화 플래그
+```demo
+request-path-cks
+```
+
+## 2. 강화 플래그
 
 API 서버는 `/etc/kubernetes/manifests/kube-apiserver.yaml`에 정의된 static Pod다.
 
@@ -38,7 +36,19 @@ spec:
 - `--authorization-mode=AlwaysAllow`는 어떤 경우에도 없어야 한다.
 - `--enable-admission-plugins`는 기본 집합에 **추가**한다. 제거는 `--disable-admission-plugins`다.
 
-## 익명 요청
+```demo
+api-flags-cks
+```
+
+```check
+q: --enable-admission-plugins의 효과는?
++ 기본 집합에 추가
+- -기본 집합을 대체
+- -모두 끄기
+why: 제거는 --disable-admission-plugins입니다.
+```
+
+## 3. 익명 요청
 
 자격 증명이 없는 요청에는 사용자 `system:anonymous`와 그룹 `system:unauthenticated`가 붙는다.
 
@@ -64,7 +74,15 @@ anonymous:
 kubectl get clusterrolebindings -o wide | grep -E 'anonymous|unauthenticated'
 ```
 
-## 네트워크와 자격 증명 제한
+```check
+q: kubeadm에서 --anonymous-auth=false만 주면 생길 수 있는 일은?
+- -아무 영향 없음
++ 상태 프로브가 깨져 Pod가 재시작
+- -etcd 삭제
+why: 상태 엔드포인트만 익명 허용하는 설정이 더 세밀합니다.
+```
+
+## 4. 네트워크와 자격 증명 제한
 
 - 6443 포트는 호스트 방화벽이나 클라우드 보안 규칙으로 노드, 운영자, 자동화 네트워크에서만 허용한다.
 - 필요가 없으면 API 서버를 공용 인터넷에 노출하지 않는다.
@@ -77,7 +95,7 @@ kubectl get csr
 kubectl certificate deny suspicious-request
 ```
 
-## 패치를 유지하는 업그레이드
+## 5. 패치를 유지하는 업그레이드
 
 보안 수정은 지원 중인 마이너 버전의 패치 릴리스로 배포된다. 마이너 버전 건너뛰기는 지원되지 않으므로 1.36은 1.37로 올린다.
 
@@ -106,7 +124,11 @@ kubectl uncordon cp1
 - kubelet은 API 서버보다 새 버전이면 안 된다.
 - `--delete-emptydir-data`는 임시 데이터 손실을 감수할 때만 `drain`에 추가한다.
 
-## 업그레이드 전후 확인
+```demo
+upgrade-order-cks
+```
+
+## 6. 업그레이드 전후 확인
 
 | 확인할 것 | 명령 |
 |---|---|
@@ -121,7 +143,23 @@ kubectl uncordon cp1
 - 노드가 `NotReady`에 머물면 다른 것을 건드리기 전에 kubelet 저널부터 본다.
 - 새 릴리스에서 제거된 API 버전을 쓰는 애플리케이션이 있을 수 있으므로 업그레이드 전에 폐기 공지를 확인한다.
 
-## 실습 과제
+```check
+q: kubelet과 API 서버 버전의 관계는?
+- -kubelet이 더 새로워야 한다
++ kubelet이 API 서버보다 새 버전이면 안 된다
+- -상관없다
+why: 버전 편차 규칙입니다.
+```
+
+## 정리와 직접 해보기
+
+- 모든 API 요청은 인증, 인가, admission 순서로 거친다.
+- `--authorization-mode=Node,RBAC`과 `NodeRestriction` admission 플러그인을 유지하고 익명 요청을 제한한다.
+- 6443 포트에 도달할 수 있는 대상은 RBAC만이 아니라 API 서버 앞의 네트워크 통제로도 좁힌다.
+- 마이너 버전은 한 단계씩 올린다. kubeadm, 컨트롤 플레인, kubelet·kubectl 순으로 노드마다 drain과 uncordon을 한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Controlling Access to the Kubernetes API", "kube-apiserver", "Upgrading kubeadm clusters".
 
@@ -188,7 +226,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:6443/api/v1    # 401
 
 내일은 1주차 전체를 복습한다.
 
-## 📖 용어
+### 📖 용어
 
 - **인증(authentication)** : 요청의 신원을 확인하는 단계.
 - **인가(authorization)** : 그 신원이 작업을 해도 되는지 판단하는 단계.
@@ -198,6 +236,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:6443/api/v1    # 401
 - **Drain** : 유지보수 전에 노드의 Pod를 내보내는 작업.
 - **Uncordon** : 노드에 다시 스케줄링을 허용하는 작업.
 - **버전 편차(skew)** : 구성 요소 사이에 허용되는 버전 차이.
+<!-- /more -->
 
 ## 📝 연습 문제
 

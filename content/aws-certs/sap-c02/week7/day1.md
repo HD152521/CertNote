@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - 컨테이너 오케스트레이션의 분기점: ECS, EKS, Fargate 선택의 진짜 기준
 
 콘솔 어딘가에서 "ECS 만들기"를 누른 적이 있다면, 곧바로 떠오르는 질문이 두 개 있다. "왜 EKS를 안 쓰지?", "이거 Fargate랑 무슨 차이지?" 표면적으로는 셋 다 "컨테이너를 띄우는 도구"로 보이는데, 비용 청구서를 받아보면 한 달에 수백 달러씩 차이가 난다. SAP 시험은 이 세 가지가 들어간 시나리오를 한 도메인당 평균 3~4문제씩 출제하는데, 표면적인 키워드 매칭으로는 절반도 못 맞춘다.
@@ -12,7 +13,9 @@
 
 컨테이너 오케스트레이션은 분산 시스템의 **scheduling 문제**다. m개의 잡을 n개의 노드에 어떻게 배치할 것인가 — 이는 NP-hard인 multi-dimensional bin packing 문제로 환원된다. K8s의 기본 스케줄러는 priorityFunction + predicate filter라는 휴리스틱으로 풀고, Karpenter는 한 발 더 나아가 노드 타입까지 동적으로 선택한다. 이론적 배경은 Tannenbaum의 *Distributed Systems* 6.3장과 구글 Borg 논문(2015 EuroSys, "Large-scale cluster management at Google with Borg")에서 확인할 수 있다.
 
+<!-- more -->
 ECS와 K8s의 가장 큰 설계 철학 차이는 **API의 풍부함**이다. K8s는 Pod·Deployment·Service·ConfigMap·Secret·Ingress·CRD 등 30+ 종류의 리소스를 가지고, 모든 게 declarative YAML이다. ECS는 Cluster·Task Definition·Service·Task 4개만 알면 끝난다. 학습 곡선의 차이는 곧 운영 부담의 차이로 이어진다. SAP 시험에서 "운영 부담 최소화" + "AWS 위주" 키워드가 같이 나오면 거의 ECS가 답이고, "이식성" + "K8s 표준" 키워드가 나오면 EKS가 답이다.
+<!-- /more -->
 
 ## ECS, EKS, Fargate의 책임 분담 지도
 
@@ -35,11 +38,22 @@ ECS와 K8s의 가장 큰 설계 철학 차이는 **API의 풍부함**이다. K8s
         └─────────────────────────────────────────┘
 ```
 
-![AWS가 관리하는 ECS·EKS 컨트롤 플레인과 EC2·Fargate·Anywhere 세 가지 데이터 플레인](/diagrams/sap-c02-w7-container-control-data-plane.svg)
+```demo
+w7d1-2-sap-c02
+```
 
+```check
+q: Fargate는 무엇인가?
+- ECS와 같은 오케스트레이터
++ ECS/EKS가 쓰는 서버리스 데이터 플레인
+- Kubernetes 배포판
+why: Fargate는 별도 오케스트레이터가 아닙니다.
+```
+
+<!-- more -->
 | 차원 | ECS | EKS | Fargate |
 |------|-----|-----|---------|
-| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 해당 없음 (옵션) |
+| 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 클러스터 관리비 $0.10/h (Standard·Autopilot 공통, 청구 계정당 월 $74.40 무료 크레딧은 Autopilot·zonal 클러스터 1개분에만 적용) |
 | API 표준 | AWS 독자 | Kubernetes (CNCF) | ECS/EKS API에 의존 |
 | 학습 곡선 | 낮음 | 높음 (kubectl, YAML, CRD) | ECS/EKS와 동일 |
 | 이식성 | AWS 종속 | 멀티 클라우드 가능 | AWS 종속 |
@@ -48,6 +62,7 @@ ECS와 K8s의 가장 큰 설계 철학 차이는 **API의 풍부함**이다. K8s
 | 시작 시간 | 수십 초 ~ 1분 | 수십 초 ~ 1분 | 30-60초 (이미지 Pull 포함) |
 
 > 🎯 **시나리오**: "한 금융사가 AWS·온프레미스·GCP를 동시에 운영한다. 컨테이너 워크로드의 이식성이 중요하고, 어떤 환경에서든 동일한 매니페스트로 배포할 수 있어야 한다. 운영팀은 컨트롤 플레인 패치와 etcd 백업 같은 K8s 운영 부담을 피하고 싶다. 어느 조합이 적합한가?" — 답은 **EKS + Karpenter + IRSA**. ECS는 AWS 독자 API라 이식성이 깨지고, App Runner는 멀티 클라우드 매니페스트 호환이 안 된다. EKS가 K8s 표준이면서 컨트롤 플레인은 AWS가 매니지드해주는 정확한 교집합이다.
+<!-- /more -->
 
 ## ECS 핵심 구성: 단순함의 미학
 
@@ -67,6 +82,18 @@ ECS는 4개의 개념만 알면 끝난다. **Cluster → Service → Task → Ta
 
 > ⚠️ **함정**: "ECS Task가 S3에 접근하는데 권한 오류가 난다"는 시나리오의 답은 거의 **Task Role**에 S3 권한이 빠진 것이다. Execution Role에 S3 권한을 줘도 동작 안 한다(앱이 호출하는 것이지 ECS 에이전트가 호출하는 게 아니므로). 또 반대로 "ECR에서 이미지 Pull이 안 된다"는 Execution Role 문제다.
 
+```demo
+w7d1-3-sap-c02
+```
+
+```check
+q: ECS Task의 앱이 S3 접근에서 권한 오류가 난다. 먼저 볼 곳은?
+- Task Execution Role
++ Task Role
+- 클러스터의 ASG
+why: 앱 코드가 쓰는 권한은 Task Role이고, Execution Role은 이미지 Pull·로그용입니다.
+```
+
 ## EKS 핵심 구성: K8s 위에 AWS를 얹는 법
 
 EKS는 본질적으로 매니지드 K8s라서 K8s 개념(Pod, Deployment, Service, Ingress, ConfigMap, Secret, ServiceAccount, CRD)을 그대로 쓴다. 그 위에 AWS가 4가지 통합 레이어를 추가한다.
@@ -78,7 +105,9 @@ EKS는 본질적으로 매니지드 K8s라서 K8s 개념(Pod, Deployment, Servic
 
 EKS의 시간당 $0.10는 월 약 $73이다. 클러스터 하나당이고, 노드 수와 무관하다. "운영팀이 클러스터를 100개 띄우려고 한다"는 시나리오에서는 이 비용이 무시 못 할 수준이 된다(월 $7,300). 그래서 SAP에서는 "수십 개의 작은 워크로드 → 여러 ECS Cluster" vs "통합 EKS 1개 + Namespace로 격리"의 트레이드오프가 등장한다.
 
+<!-- more -->
 2019년 3월 2일, EKS us-east-1에서 일부 클러스터의 API Server가 응답 불능 상태에 빠진 사건이 있다. 원인은 컨트롤 플레인 업그레이드 중 etcd quorum loss. AWS가 자동 복구했지만 약 2시간 동안 일부 클러스터에서 `kubectl` 명령이 실패했다. 이 사건의 교훈은 **데이터 플레인(노드 위의 Pod)은 컨트롤 플레인이 죽어도 계속 동작**한다는 점이다. 이미 스케줄링된 Pod는 노드 위에서 그대로 돌고, 새로 스케줄링·롤링 업데이트만 막힌다. 그래서 production 운영에서는 컨트롤 플레인 장애 동안 "신규 배포 정지, 기존 트래픽 유지" 모드로 버틸 수 있다. [AWS Status History 참고](https://health.aws.amazon.com/health/status).
+<!-- /more -->
 
 ## Launch Type: EC2 vs Fargate의 진짜 트레이드오프
 
@@ -98,7 +127,13 @@ EKS의 시간당 $0.10는 월 약 $73이다. 클러스터 하나당이고, 노�
 
 Fargate가 매번 micro VM을 부팅하는 이유는 **하드웨어 레벨 격리**가 필요하기 때문이다. AWS는 Firecracker라는 자체 마이크로 VMM(Virtual Machine Monitor)을 만들어서 사용한다. KVM 위에 동작하지만 전통적인 QEMU 대신 minimal device model만 제공해 부팅 시간이 125ms 수준이다. Firecracker 논문(NSDI 2020 — "Firecracker: Lightweight Virtualization for Serverless Applications")이 공개되어 있고, 같은 기술이 Lambda에도 쓰인다. 이 격리 덕분에 Fargate는 멀티테넌트 환경에서도 다른 고객의 컨테이너 옆에서 안전하게 실행된다.
 
+```demo
+w7d1-5-sap-c02
+```
+
+<!-- more -->
 EC2 Launch Type의 비용 효율은 **Bin Packing**의 효과다. 한 m5.xlarge(4 vCPU, 16GB)에 0.25 vCPU Task를 16개 띄우면 노드 단가가 분산된다. Fargate는 Task별 독립 micro VM이라 Bin Packing이 안 되고, 각 Task의 vCPU·메모리를 그대로 청구한다. 그래서 "0.25 vCPU 짜리 Task를 1000개 띄우는 시나리오"는 EC2가 압도적으로 싸지만, "트래픽 가변 + Spiky"는 Fargate가 우위다. 경험적인 분기점은 평균 노드 사용률이 **40%를 넘느냐**다. 40% 이상으로 꾸준히 채울 수 있으면 EC2 + SP, 그 이하면 Fargate가 일반적으로 유리하다.
+<!-- /more -->
 
 ## 다른 클라우드의 컨테이너 서비스와 비교
 
@@ -107,7 +142,7 @@ AWS ECS·EKS·Fargate가 어떤 위치인지 GCP·Azure와 비교하면 윤곽�
 | 차원 | AWS | GCP | Azure |
 |------|-----|-----|-------|
 | 매니지드 K8s | EKS | GKE (Autopilot/Standard) | AKS |
-| K8s 컨트롤 플레인 비용 | $0.10/h | Standard 무료, Autopilot 무료 | 무료 (Free tier) |
+| K8s 컨트롤 플레인 비용 | $0.10/h | 클러스터 관리비 $0.10/h(청구 계정당 월 크레딧으로 클러스터 1개분 상쇄) | 무료 (Free tier) |
 | 서버리스 컨테이너 | Fargate, App Runner | Cloud Run, GKE Autopilot | Container Apps, Container Instances |
 | 독자 오케스트레이터 | ECS | (없음) | (없음) |
 | 온프레 확장 | ECS Anywhere, EKS Anywhere | Anthos | Azure Arc, AKS HCI |
@@ -115,7 +150,9 @@ AWS ECS·EKS·Fargate가 어떤 위치인지 GCP·Azure와 비교하면 윤곽�
 
 GCP의 GKE Autopilot이 가장 "운영 부담 0" 방향에 가깝고, AWS는 EKS Auto Mode(2024년 말)로 같은 방향으로 따라갔다. Azure AKS는 K8s에 집중하고 독자 오케스트레이터는 만들지 않았다. AWS가 ECS를 계속 유지하는 이유는 "K8s가 너무 무겁다"는 시장 일부 수요 때문이다.
 
+<!-- more -->
 2022년 Snapchat 모기업 Snap이 일부 워크로드를 GCP에서 AWS로 마이그레이션할 때, GCP의 GKE에서 EKS로 옮기는 작업이 가장 큰 비용·기간 항목이었다. 매니페스트는 그대로 가져왔지만 IAM 통합(Workload Identity → IRSA), Ingress(GCP Load Balancer → AWS ALB Controller), Persistent Volume(GCP PD → EBS) 매핑을 모두 다시 짜야 했다. K8s가 표준이어도 클라우드 통합 레이어는 표준화되지 않았다는 교훈.
+<!-- /more -->
 
 ## App Runner: 운영 부담을 더 낮춘 선택지
 
@@ -134,6 +171,14 @@ ECS Fargate조차 "VPC, ALB, Service, Task Definition을 다 만들어야 한다
 
 > ⚠️ **함정**: "ECS Fargate보다 App Runner가 항상 더 싸다"는 보기는 오답이다. App Runner는 운영 단가가 더 비싸고, 다만 운영 부담이 낮다. 트래픽이 많은 production에서는 ECS Fargate + Capacity Provider 조합이 더 저렴할 수 있다.
 
+```check
+q: "ECS Fargate보다 App Runner가 항상 더 싸다"는 말은?
+- 맞다
++ 오답이다. 운영 단가는 더 비쌀 수 있다
+- 정답 보기다
+why: 운영 부담을 줄인 대신 단가는 더 높습니다.
+```
+
 ## ECS Anywhere vs EKS Anywhere: 컨트롤 플레인의 위치가 다르다
 
 하이브리드 환경에서 자주 헷갈리는 두 서비스다. 이름이 비슷해서 같은 패턴 같지만 정반대의 구조다.
@@ -149,7 +194,13 @@ ECS Fargate조차 "VPC, ALB, Service, Task Definition을 다 만들어야 한다
 
 > 🎯 **시나리오**: "한 제조사가 공장 100개에 산업용 IoT 게이트웨이를 운영한다. 일부 공장은 인터넷이 끊겨도 워크로드가 자율적으로 동작해야 한다. 어느 옵션이 적합한가?" — **EKS Anywhere**. 컨트롤 플레인이 온프레에 있어 에어갭 환경에서도 동작한다. ECS Anywhere는 컨트롤 플레인 호출이 필요하므로 인터넷 단절 시 신규 배포·스케일링이 정지된다.
 
+```demo
+w7d1-8-sap-c02
+```
+
+<!-- more -->
 EKS Anywhere는 내부적으로 **EKS Distro (EKS-D)**라는 오픈소스 K8s 배포판을 쓴다. AWS가 EKS에서 검증한 K8s + 컴포넌트(coredns, etcd, kube-proxy, CNI) 조합을 그대로 패키징해 공개한 것. 그래서 같은 K8s 버전·동일 동작을 클라우드와 온프레에서 보장한다. 이 모델은 GCP의 Anthos(GKE on-prem)와 같은 발상이다. Anthos는 GKE를 GCP에서 운영하는 컨트롤 플레인까지 묶어주지만, EKS Anywhere는 컨트롤 플레인까지 온프레에 둔다는 점이 다르다.
+<!-- /more -->
 
 ## Capacity Provider: Fargate Spot으로 비용을 70% 줄이기
 
@@ -166,9 +217,11 @@ ECS Service를 만들 때 "이 작업을 어디에 배치할지"를 추상화하
 
 이렇게 하면 최소 2개의 안정적 Task로 가용성을 보장하면서, 나머지는 Spot으로 비용을 60-70% 줄일 수 있다. SAP에서 "비용 효율 + 가용성 둘 다 만족" 시나리오의 가장 흔한 정답 패턴이다.
 
-![base 와 weight 로 처음 2개 Task 는 항상 FARGATE 에 두고 나머지는 FARGATE 20% 와 FARGATE_SPOT 80% 로 섞어 가용성과 비용을 함께 잡는다.](/diagrams/sap-c02-w7-d1-capacity-provider-mix.svg)
-
 2023년 Pinterest는 일부 백엔드 워크로드를 ECS Fargate + Fargate Spot 80% 혼합으로 전환해 컨테이너 인프라 비용을 약 40% 절감했다고 발표했다. Spot 중단에 대비해 `STOPTIMEOUT` 환경 변수를 60초로 늘리고 SIGTERM 핸들러로 in-flight 요청을 graceful drain하는 패턴을 사용했다. AWS re:Invent 2023 발표.
+
+```demo
+w7d1-9-sap-c02
+```
 
 ## ECS Exec: SSH 없이 컨테이너에 들어가기
 
@@ -185,13 +238,19 @@ aws ecs execute-command \
 
 내부 동작은 ECS Agent 안에 SSM Agent를 같이 띄워서, SSM이 SSH 대체 채널 역할을 한다. 모든 세션은 CloudTrail에 기록되고, 옵션으로 S3·CloudWatch Logs에 세션 내용을 풀로 저장할 수 있다. 감사·규제 환경에서 필수.
 
+```check
+q: ECS 컨테이너에 SSH 키 없이 들어가는 방법은?
+- 노드에 SSH 포트 열기
++ ECS Exec (SSM 채널)
+- Task Role 삭제
+why: SSM Agent가 SSH 대체 채널이며 세션은 기록됩니다.
+```
+
 ## 정리
 
 오늘 본 그림은 한 장의 지도다. **컨트롤 플레인은 ECS(AWS 독자, 무료) 또는 EKS(K8s 표준, 시간당 $0.10)** 중에서 고르고, **데이터 플레인은 EC2(노드 직접 관리, 비용 우위) / Fargate(서버리스, 운영 부담 0) / Anywhere(온프레)** 중에서 고른다. 그리고 더 단순한 PaaS가 필요하면 App Runner가 한 단계 위에 있다.
 
 다음 day에서는 EKS 내부의 노드 그룹, IRSA, Karpenter를 깊이 본다. EKS는 SAP에서 여러 도메인에 걸쳐 출제되고, 특히 IRSA와 Karpenter가 출제 범위에 든다. 오늘 그린 지도가 그 안에서 어떻게 채워지는지가 다음 글의 주제다.
-
----
 
 ## 📝 연습 문제
 

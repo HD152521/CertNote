@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - SSM Automation: 운영 절차를 코드로, 사람을 워크플로 안으로
 
 운영 조직의 가장 깊은 부채는 코드가 아니라 사람 머릿속에 있다. "프로덕션 DB를 재시작할 때는 먼저 Read Replica 지연을 확인하고, 백업이 끝났는지 보고, 시니어 두 명의 승인을 받고, 트래픽을 빼고, 재시작하고, 헬스체크를 통과하면 트래픽을 다시 넣는다." 이 절차는 위키 문서나 베테랑의 경험으로만 존재한다. 그 베테랑이 휴가를 가거나 퇴사하면, 같은 절차가 새벽 3시에 당직자의 떨리는 손으로 재현되고, 한 단계를 빼먹으면 사고가 난다. **Runbook**은 이 절차를 글로 적은 것이고, **Runbook-as-Code**는 그것을 실행 가능한 코드로 만든 것이다. SSM Automation은 AWS에서 이를 구현하는 도구다 — 운영 절차를 선언적 워크플로로 적고, 그 안에 AWS API 호출·스크립트·조건 분기·사람 승인을 단계로 엮는다.
-
-오늘은 SSM Automation을 "리메디에이션 실행기"로만 보지 않고, 그 밑의 워크플로 모델을 판다. Automation Document가 어떤 워크플로 엔진 계보에 속하는지, `aws:approve` 같은 휴먼-인-더-루프(human-in-the-loop) 단계가 왜 자동화의 패러독스를 푸는지, Step Functions와 Automation이 어떻게 다른지, 멱등성과 출력 전달이 워크플로 엔진의 어떤 근본 문제를 다루는지를 본다. DOP 시험에서 SSM Automation은 운영 우수성(Operational Excellence)과 인시던트 자동화의 대표 서비스로, "절차를 어떻게 코드화하나", "자동 대응에 사람 게이트를 어떻게 끼우나", "수백 계정에 같은 리메디에이션을 어떻게 동시 적용하나"로 출제된다.
 
 ## Runbook의 역사 — 운영실 벽의 종이에서 코드로
 
@@ -16,7 +15,11 @@
    (베테랑 의존)         (복붙 실행)         (글루 코드)        (선언적 워크플로 + 감사)
 ```
 
+<!-- more -->
+오늘은 SSM Automation을 "리메디에이션 실행기"로만 보지 않고, 그 밑의 워크플로 모델을 판다. Automation Document가 어떤 워크플로 엔진 계보에 속하는지, `aws:approve` 같은 휴먼-인-더-루프(human-in-the-loop) 단계가 왜 자동화의 패러독스를 푸는지, Step Functions와 Automation이 어떻게 다른지, 멱등성과 출력 전달이 워크플로 엔진의 어떤 근본 문제를 다루는지를 본다. DOP 시험에서 SSM Automation은 운영 우수성(Operational Excellence)과 인시던트 자동화의 대표 서비스로, "절차를 어떻게 코드화하나", "자동 대응에 사람 게이트를 어떻게 끼우나", "수백 계정에 같은 리메디에이션을 어떻게 동시 적용하나"로 출제된다.
+
 > 💡 **관련 이론**: Runbook-as-Code는 운영 우수성(Operational Excellence)의 핵심 원리인 **"운영을 코드로(operations as code)"**의 구현이다. AWS Well-Architected의 운영 우수성 기둥은 "운영 절차를 코드로 정의하면 일관성·재현성·버전 관리·테스트가 가능하다"고 말한다. 인프라를 코드로(IaC) 다루는 것과 같은 사상을 운영 절차에 적용한 것이다. 핵심 이득: 절차가 코드면 (1) Git으로 버전 관리·리뷰되고, (2) 누가 실행해도 동일하며(베테랑 의존 제거), (3) CloudTrail에 모든 실행이 감사되고, (4) 사고 후 절차를 개선하면 다음 사고에 자동 반영된다. 이것이 "사람의 실수를 줄이는 가장 확실한 방법은 사람을 절차에서 빼는 것"이라는 SRE 원칙과 닿는다.
+<!-- /more -->
 
 ## Automation Document — 선언적 워크플로의 해부
 
@@ -32,6 +35,7 @@ SSM Document에는 여러 종류가 있고, 그중 **Automation**(`schemaVersion
 
 Automation Document의 골격은 파라미터 + 메인 단계(mainSteps)다.
 
+<!-- more -->
 ```yaml
 schemaVersion: '0.3'
 description: Auto-remediate unencrypted S3 buckets
@@ -61,6 +65,7 @@ mainSteps:
 `assumeRole`이 핵심이다 — Automation은 자신을 실행한 사람의 권한이 아니라, 문서에 지정된 IAM 역할의 권한으로 동작한다. 이 덕에 "권한 없는 운영자도 승인된 Runbook으로는 제한된 작업을 수행"하는 권한 위임(privilege delegation)이 가능하다.
 
 > Automation Document의 `assumeRole`은 **권한 경계의 재배치**라는 중요한 보안 패턴이다. 운영자에게 직접 `s3:PutBucketEncryption` 권한을 주는 대신, 그 권한을 Runbook의 역할에 담고 운영자에겐 `ssm:StartAutomationExecution`(특정 문서에 한정)만 준다. 그러면 운영자는 "이 검증된 절차"로만 그 권한을 쓸 수 있고, 임의로 휘두를 수 없다. 이는 **최소 권한 원칙(least privilege)**을 절차 단위로 구현한 것이다 — sudo가 "특정 명령만 권한 상승"을 허용하는 것과 같은 발상이다. 시험에서 "운영자에게 위험한 권한을 직접 주지 않고 통제된 작업만 허용"의 답이 종종 이 패턴이다.
+<!-- /more -->
 
 ## Step Action 종류 — 워크플로의 원시 연산자들
 
@@ -95,7 +100,9 @@ Automation의 표현력은 Step Action에서 나온다. 각 단계가 하나의 
     Resources: ['{{GetSnapshot.SnapshotId}}']   # 앞 단계 출력 참조
 ```
 
+<!-- more -->
 > 단계 간 출력 전달(`{{Step.Output}}`)과 분기(`aws:branch`)는 Automation을 단순 스크립트가 아니라 **상태를 가진 워크플로**로 만든다. 이 모델은 워크플로 엔진의 고전인 **DAG(방향성 비순환 그래프) 실행**과 닿아 있다 — 각 단계가 노드, 출력 의존성이 엣지인 그래프다. Apache Airflow의 DAG, AWS Step Functions의 상태 기계, GitHub Actions의 job 의존성이 모두 같은 계보다. 다만 Automation은 Step Functions만큼 풍부한 분기·병렬·Map을 제공하진 않는다 — 그래서 복잡한 분기가 필요하면 `aws:executeStateMachine`으로 Step Functions에 위임한다. 경계: **선형~약한 분기의 운영 절차는 Automation, 복잡한 상태 전이·병렬·장기 실행은 Step Functions**다.
+<!-- /more -->
 
 ## aws:approve — 자동화의 패러독스를 푸는 사람 게이트
 
@@ -116,9 +123,11 @@ Automation의 표현력은 Step Action에서 나온다. 각 단계가 하나의 
 
 `MinRequiredApprovals: 2`는 **다자 승인(multi-party authorization)**이다 — 한 사람이 아니라 둘 이상의 승인이 있어야 진행한다. 핵 발사 코드의 "two-person rule"과 같은 사상이다.
 
+<!-- more -->
 > `aws:approve`는 **휴먼-인-더-루프(human-in-the-loop, HITL)** 자동화의 구현이다. 완전 자율(autonomous)과 완전 수동 사이에서, 시스템이 대부분을 자동화하되 결정적·비가역적 지점에서만 사람의 판단을 끼우는 모델이다. 여기서 중요한 구분은 **가역성(reversibility)**이다 — Jeff Bezos의 "Type 1(비가역) vs Type 2(가역) 결정" 프레임처럼, 되돌릴 수 있는 작업(태그 추가)은 자동화로 빠르게, 되돌릴 수 없는 작업(인스턴스 종료, 데이터 삭제)은 사람 승인 게이트를 둔다. `MinRequiredApprovals: 2`의 다자 승인은 보안의 **분리의 원칙(separation of duties)**과 **two-person rule**로, 한 사람의 실수나 악의가 단독으로 파괴적 작업을 못 하게 막는다. SOX·PCI-DSS 같은 컴플라이언스 프레임워크가 권한 분리를 요구하는 이유다.
 
 > ⚠️ **함정**: `aws:approve`에는 **timeout**을 반드시 설정해야 한다. 승인 단계에 타임아웃이 없으면, 승인자가 알림을 놓치거나 자리를 비웠을 때 워크플로가 무한정 멈춰 있다 — 인시던트 한복판에서 자동화가 "승인 대기" 상태로 영원히 정지하는 것이다. `timeoutSeconds`를 두고, 타임아웃 시 `onFailure`로 에스컬레이션(다음 승인 그룹 호출)이나 안전한 기본 동작(아무것도 안 하고 사람에게 넘김)으로 분기해야 한다. 또 하나: 승인 알림 ARN(SNS)이 실제로 사람에게 닿는지 검증해야 한다 — 토픽 구독이 깨져 있으면 승인 요청이 허공으로 사라진다.
+<!-- /more -->
 
 ## AWS 관리형 Runbook — 바퀴를 재발명하지 않는다
 
@@ -135,13 +144,13 @@ AWS는 수백 개의 미리 만든 Automation Document를 제공한다. 흔한 �
 
 특히 `AWSConfigRemediation-*` 계열은 AWS Config의 규칙 위반을 자동 교정하는 데 직결된다 — Config가 "이 버킷이 암호화 안 됨"을 탐지하면 대응하는 remediation 문서가 자동으로 고친다.
 
+<!-- more -->
 > 한 핀테크 회사가 컴플라이언스 감사에서 "퍼블릭 접근 가능 S3 버킷"이 주기적으로 생긴다는 지적을 받았다. 개발자가 실수로 버킷을 퍼블릭으로 열어 두는 일이 반복됐다. 이들은 AWS Config 규칙 `s3-bucket-public-read-prohibited`로 탐지하고, 위반 시 관리형 Runbook `AWS-DisablePublicAccessForS3Bucket`을 자동 remediation으로 연결했다. 그러나 초기에 한 가지를 놓쳤다 — remediation에 `aws:approve` 없이 즉시 교정을 걸었더니, 의도적으로 퍼블릭이어야 하는 정적 웹사이트 버킷까지 닫혀 서비스가 끊겼다. 교훈: 자동 교정은 강력하지만, 예외(의도적 설정)를 구분하는 태그 기반 필터나 승인 게이트 없이 전면 적용하면 정상 리소스를 망가뜨린다. 이후 `Exempt=true` 태그가 붙은 버킷은 remediation 대상에서 제외하도록 범위를 좁혔다.
+<!-- /more -->
 
 ## EventBridge → Automation — 탐지에서 대응으로
 
 어제 본 EventBridge가 "무슨 일이 일어났는가"를 감지하면, SSM Automation이 "그래서 무엇을 할 것인가"를 실행한다. 이 둘을 잇는 것이 자동 인시던트 대응의 핵심 패턴이다.
-
-![GuardDuty 탐지가 EventBridge 규칙을 거쳐 자동 격리와 사람 승인 종료로 이어지는 흐름](/diagrams/dop-c02-w12-detect-to-automation.svg)
 
 ```json
 // EventBridge Rule: GuardDuty 고위험 탐지
@@ -167,9 +176,23 @@ Target으로 SSM Automation 문서를 지정하면, GuardDuty 탐지가 곧바�
 }
 ```
 
+```demo
+w12d2-1-dop-c02
+```
+
+```check
+q: 자동 대응 중 사람 승인을 거쳐야 하는 단계는?
+- 보안 그룹 격리
++ 인스턴스 종료
+- Slack 알림
+why: 되돌릴 수 없는 일은 aws:approve 뒤에 합니다.
+```
+
+<!-- more -->
 > 🎯 **시나리오**: GuardDuty가 EC2 인스턴스에서 비트코인 채굴 트래픽(`CryptoCurrency:EC2/BitcoinTool.B`)을 severity 8로 탐지했다. 목표 흐름: (1) EventBridge Rule이 severity≥7 finding을 잡아 SSM Automation 트리거 → (2) Automation이 `aws:executeAwsApi`로 인스턴스를 격리 보안 그룹(`sg-quarantine`)으로 이동(인바운드·아웃바운드 차단) → (3) `aws:createImage`로 포렌식용 스냅샷 생성 → (4) `aws:invokeLambdaFunction`으로 Slack 알림 + Jira 티켓 → (5) `aws:approve`로 시니어 승인 대기 → (6) 승인되면 `aws:executeAwsApi`로 인스턴스 종료. 핵심은 격리·증거 보존·알림은 무인 자동(가역적·비파괴적)으로 즉시, 종료(비가역적·파괴적)는 사람 승인 후라는 점이다. 격리를 종료보다 먼저 하는 이유는 MTTR — 위협을 즉시 봉쇄해 피해 확산을 막고, 분석·종료는 그 뒤에 천천히 한다.
 >
 > 격리와 스냅샷의 **상대적 순서**(격리 먼저 vs 스냅샷 먼저)는 AWS 안에서도 런북마다 다르다 — 이 시나리오는 "빠른 봉쇄"를 우선해 격리를 먼저 둔다(GuardDuty 수동 격리 가이드와 같은 선택). Week 14 Day 1에서는 "휘발성 증거(메모리) 보존"을 우선해 스냅샷을 먼저 두는 런북(AWS Automated Forensics Orchestrator와 같은 선택)을 본다 — 둘 다 유효한 설계이고, 시나리오가 무엇을 더 걱정하는지에 따라 순서가 바뀐다. 격리든 종료든 두 흐름에서 변하지 않는 원칙은 "종료는 항상 가장 마지막, 사람 승인 후"라는 점이다.
+<!-- /more -->
 
 ## Multi-Account Automation — 한 절차를 조직 전체에
 
@@ -208,6 +231,7 @@ aws ssm start-automation-execution \
 오늘 본 그림은 다섯 가지다. 첫째, **Runbook-as-Code는 운영실 종이 바인더에서 시작된 절차를 실행 가능한 코드로 진화**시킨 것으로, "운영을 코드로"라는 운영 우수성 원리의 구현이다. 둘째, **Automation Document의 `assumeRole`은 권한 경계를 절차 단위로 재배치**해 통제된 권한 위임을 가능케 한다. 셋째, **`aws:approve`는 휴먼-인-더-루프**로 자동화의 패러독스를 풀며, 가역성에 따라 사람 게이트를 두고 다자 승인(two-person rule)으로 분리의 원칙을 구현한다. 넷째, **EventBridge→Automation이 탐지-대응을 잇고**, 격리(가역)는 즉시·종료(비가역)는 승인 후라는 순서가 핵심이다. 다섯째, **Multi-Account의 MaxConcurrency/MaxErrors는 폭발 반경 제어**로 카나리/롤링과 같은 점진적·가역적 변경 원칙을 따른다.
 
 다음 글에서는 사람 승인조차 없이 시스템이 스스로 낫는 **Lambda 자동 복구(auto-healing)** 패턴과 그 폭주를 막는 안전망을 깊이 본다.
+
 
 ---
 

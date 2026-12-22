@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 주변장치 활용: 프린터 · 사운드 · 스캐너
 
-## 📌 핵심 정리
+오늘은 프린터(CUPS), 사운드(ALSA), 스캐너(SANE)를 다룬다.
 
-- 세 이름의 **풀네임을 그대로 묻는다** — **CUPS**(프린터) · **ALSA**(사운드) · **SANE**(스캐너).
-- **CUPS**는 Common Unix Printing System. **IPP** 프로토콜을 쓰고 **웹 관리 화면이 631 포트**에 있다.
-- 프린터 명령은 두 계열이다 — **BSD(`lpr` `lpq` `lprm`)** 와 **System V(`lp` `lpstat` `cancel`)**.
-- 사운드는 **OSS에서 ALSA로** 넘어왔다. 지금 리눅스의 표준은 **ALSA** 다.
-- 스캐너는 **SANE**, 명령은 **`scanimage`**, 그래픽 도구는 **`xsane`** 이다.
-
-## 프린터 — CUPS
+## 1. 프린터 CUPS
 
 | 시스템 | 뜻 |
 |-------|-----|
@@ -29,24 +24,6 @@
 > **631 포트**와 **`/etc/cups/cupsd.conf`** 는 값 그대로 출제된다.
 
 ### 인쇄 한 건이 지나가는 길
-
-![lpr에서 cupsd, 필터, 백엔드를 거쳐 프린터에 닿는 경로](/diagrams/linux-master-2-w7-print-path.svg)
-
-```text
-   lpr report.txt
-        │  인쇄 요청
-        ▼
-   cupsd (스케줄러)  ──►  /var/spool/cups 에 작업 저장, 번호 부여
-        │
-        ▼
-   필터              ──►  문서를 그 프린터가 알아듣는 형식으로 변환 (PPD 참고)
-        │
-        ▼
-   백엔드            ──►  usb · ipp · lpd · socket 중 맞는 길로 전송
-        │
-        ▼
-   프린터
-```
 
 - `lpr`은 **작업을 맡기고 바로 끝난다.** 실제 인쇄는 데몬 `cupsd`가 순서대로 처리한다. 프린터가 꺼져 있어도 명령이 성공하고 작업이 대기열에 남는 이유다.
 - **PPD(PostScript Printer Description)** 는 그 프린터의 용지·해상도·기능을 적어 둔 파일로 `/etc/cups/ppd/`에 놓인다. 프린터를 등록할 때 모델을 고르는 것이 곧 PPD를 고르는 일이다.
@@ -75,6 +52,35 @@ lpadmin -x printer1                                                    # 삭제
 | `-m` | 모델(드라이버·PPD) |
 | **`-d`** | **기본 프린터** 지정 |
 | **`-x`** | 프린터 **삭제** |
+
+```demo
+w7d4-print-linux-master-2
+```
+
+```check
+q: CUPS 웹 관리 포트는?
+- 515
++ 631
+- 6566
+why: 515 는 옛 LPD 입니다.
+```
+
+<!-- more -->
+```text
+   lpr report.txt
+        │  인쇄 요청
+        ▼
+   cupsd (스케줄러)  ──►  /var/spool/cups 에 작업 저장, 번호 부여
+        │
+        ▼
+   필터              ──►  문서를 그 프린터가 알아듣는 형식으로 변환 (PPD 참고)
+        │
+        ▼
+   백엔드            ──►  usb · ipp · lpd · socket 중 맞는 길로 전송
+        │
+        ▼
+   프린터
+```
 
 ### 인쇄 명령 두 계열
 
@@ -161,8 +167,9 @@ active  bob     13      memo.txt                        1024 bytes
 | 관리 방법 | 설정 파일을 직접 편집 | **웹 화면**, `lpadmin` |
 
 - LPRng는 **LPR Next Generation**, 곧 옛 LPD를 고쳐 만든 것이다. CUPS는 이 둘의 명령(`lpr`·`lpq`·`lprm`)을 **그대로 쓸 수 있게 흉내 내** 주기 때문에 시스템이 바뀌었어도 명령은 그대로다.
+<!-- /more -->
 
-## 사운드 — ALSA
+## 2. 사운드 ALSA
 
 | 시스템 | 뜻 |
 |-------|-----|
@@ -214,6 +221,15 @@ lspci | grep -i audio    # 사운드 카드 하드웨어 확인
 | 설정 파일 | — | `/etc/asound.conf`(전체), `~/.asoundrc`(개인) |
 | 옛 프로그램 지원 | — | OSS **호환 계층**을 제공해 옛 프로그램도 돌린다 |
 
+```check
+q: 현재 리눅스의 표준 사운드 시스템은?
+- OSS
++ ALSA
+- SANE
+why: OSS 는 예전 방식입니다.
+```
+
+<!-- more -->
 ### ALSA 도구 넷
 
 | 도구 | 성격 | 예 |
@@ -239,8 +255,9 @@ lspci | grep -i audio    # 사운드 카드 하드웨어 확인
 | 음소거인가 | `alsamixer`에서 `MM` 표시 |
 | 볼륨이 0인가 | `alsamixer`의 Master·PCM 막대 |
 | 드라이버 모듈이 올라왔나 | `lsmod`에서 `snd`로 시작하는 모듈 |
+<!-- /more -->
 
-## 스캐너 — SANE
+## 3. 스캐너 SANE
 
 | 항목 | 값 |
 |------|-----|
@@ -291,7 +308,15 @@ $ scanimage -d epson2:libusb:001:004 --resolution 300 > page1.pnm
 - **`scanimage`는 결과를 화면(표준 출력)으로 내보낸다.** 그래서 `>`로 파일에 받는다. `-d`로 장치를 고르며, 해상도 같은 세부 옵션은 스캐너마다 다르다.
 - `xsane`은 미리보기를 보며 영역을 잡는 그래픽 프런트엔드로, 이미지 편집기 GIMP 안에서 불러 쓸 수도 있다.
 
-## 세 가지 한눈에
+```check
+q: 인식된 스캐너 목록을 보는 명령은?
++ scanimage -L
+- lpstat -p
+- aplay -l
+why: SANE 의 명령은 scanimage 입니다.
+```
+
+## 4. 세 가지 한눈에
 
 | 장치 | **시스템** | 풀네임 | 대표 명령 |
 |------|----------|-------|----------|
@@ -315,9 +340,18 @@ $ scanimage -d epson2:libusb:001:004 --resolution 300 > page1.pnm
 
 - 이름의 **머리글자가 대상을 알려 준다** — CU**P**S의 P는 Printing, AL**S**A의 S는 Sound, **S**ANE의 S는 Scanner다. ALSA와 SANE이 둘 다 S라 헷갈리면 **ALSA에는 Linux Sound가, SANE에는 Scanner가 통째로 들어 있다**고 풀어서 본다.
 
+## 5. 정리와 용어
+
+- 세 이름의 **풀네임을 그대로 묻는다** — **CUPS**(프린터) · **ALSA**(사운드) · **SANE**(스캐너).
+- **CUPS**는 Common Unix Printing System. **IPP** 프로토콜을 쓰고 **웹 관리 화면이 631 포트**에 있다.
+- 프린터 명령은 두 계열이다 — **BSD(`lpr` `lpq` `lprm`)** 와 **System V(`lp` `lpstat` `cancel`)**.
+- 사운드는 **OSS에서 ALSA로** 넘어왔다. 지금 리눅스의 표준은 **ALSA** 다.
+- 스캐너는 **SANE**, 명령은 **`scanimage`**, 그래픽 도구는 **`xsane`** 이다.
+
 > 내일은 이번 주의 패키지와 장치를 한 장으로 묶어 정리한다.
 
-## 📖 용어
+<!-- more -->
+### 용어
 
 - **CUPS** : Common Unix Printing System. 현재 리눅스의 표준 인쇄 시스템.
 - **IPP** : Internet Printing Protocol. CUPS가 사용하는 네트워크 인쇄 프로토콜.
@@ -327,6 +361,7 @@ $ scanimage -d epson2:libusb:001:004 --resolution 300 > page1.pnm
 - **ALSA** : Advanced Linux Sound Architecture. 현재 리눅스의 표준 사운드 시스템.
 - **`alsamixer`** : 텍스트 화면에서 볼륨을 조절하는 ALSA 도구.
 - **SANE** : Scanner Access Now Easy. 리눅스의 표준 스캐너 인터페이스.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 오토스케일링: HPA와 메트릭
 
-## 📌 핵심 정리
+오늘은 HPA가 지표를 읽어 replica를 조절하는 방식과, 안 늘어날 때 확인할 것을 본다.
 
-- **HorizontalPodAutoscaler(HPA)** 는 지표가 목표치에 가깝도록 워크로드의 replica 수를 바꾼다. 쓰는 API는 `autoscaling/v2`다.
-- CPU·메모리 지표는 **Metrics API**로 들어오며, 클러스터에 **metrics-server** 같은 어댑터가 있어야 한다.
-- **utilization** 목표는 컨테이너 **request** 대비 비율이다. request가 없으면 HPA는 계산할 수 없다.
-- 축소는 일부러 느리다. 기본 안정화 창이 줄일 때는 **300초**, 늘릴 때는 0초다.
-
-## 세 가지 스케일링
+## 1. 세 가지 스케일링
 
 | 종류 | 바뀌는 것 | 내장 여부 |
 |---|---|---|
@@ -21,9 +17,7 @@
 kubectl scale deployment web --replicas=5
 ```
 
-## 메트릭 파이프라인
-
-![cAdvisor에서 kubelet, metrics-server, API 서버를 거쳐 HPA와 kubectl top에 이르는 메트릭 흐름](/diagrams/cka-w3-metrics-pipeline.svg)
+## 2. 메트릭 파이프라인
 
 - metrics-server는 애드온이다. kubeadm으로 갓 만든 클러스터에는 없다.
 - `kubectl get apiservices | grep metrics.k8s.io`와 `kubectl get pods -n kube-system`으로 확인한다.
@@ -37,7 +31,19 @@ kubectl top pod web-abc123 --containers
 
 `kubectl top`은 현재 사용량만 보여 준다. 이력이나 알림 시스템이 아니다.
 
-## HPA의 계산 방식
+```demo
+metrics-pipeline-cka
+```
+
+```check
+q: kubeadm으로 갓 만든 클러스터에서 kubectl top이 안 되는 이유는?
++ metrics-server가 없다
+- etcd가 없다
+- HPA가 없다
+why: metrics-server는 애드온입니다.
+```
+
+## 3. HPA의 계산 방식
 
 컨트롤러는 기본 15초마다 돌며 다음을 계산한다.
 
@@ -47,14 +53,24 @@ desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValu
 
 예: replica 3개가 평균 CPU 90%, 목표 50%면 ceil(3 × 90 / 50) = ceil(5.4) = 6.
 
-![지표를 읽어 원하는 replica를 계산하고 워크로드를 바꾼 뒤 다시 측정한다.](/diagrams/cka-w3-hpa-loop.svg)
-
 - 비율이 1.0에 가까우면(기본 **tolerance** 0.1) 아무것도 바꾸지 않는다.
 - HPA별·방향별 tolerance 설정은 v1.37에서 stable이며 `behavior.scaleUp.tolerance`, `behavior.scaleDown.tolerance`에 쓴다.
 - 지표가 여러 개면 각각 계산한 뒤 **가장 큰 값**을 택한다.
 - 준비되지 않았거나 지표가 없는 Pod는 보수적으로 계산해 급격한 변화를 누른다.
 
-## HPA 만들기
+```demo
+hpa-math-cka
+```
+
+```check
+q: CPU request가 없으면 utilization HPA는?
+- limit로 계산한다
++ 계산할 수 없다
+- 최대로 늘린다
+why: utilization은 request 대비 비율입니다.
+```
+
+## 4. HPA 만들기
 
 명령형이 가장 빠르다. 목표값은 `--cpu` 또는 `--memory`에 넣는다.
 
@@ -90,6 +106,7 @@ spec:
         averageUtilization: 50
 ```
 
+<!-- more -->
 `autoscaling/v2`의 지표 종류:
 
 | 종류 | 출처 | 예 |
@@ -101,8 +118,9 @@ spec:
 | `External` | 클러스터 밖의 값 | 큐 적체량 |
 
 커스텀·외부 지표는 그 API를 제공하는 어댑터가 필요하다. replica 0까지 줄이기는 v1.37에서 beta이며 기본 활성화되어 있지만, `Object`나 `External` 지표가 하나 이상 있는 HPA에만 되고 CPU·메모리만으로는 안 된다.
+<!-- /more -->
 
-## 동작 조절
+## 5. 동작 조절
 
 ```yaml
 spec:
@@ -125,14 +143,12 @@ spec:
 - **policies**는 기간당 Pod 수나 비율로 변화 속도를 제한한다.
 - `selectPolicy: Disabled`는 그 방향의 스케일링을 끈다.
 
-## 함정
+## 6. 함정과 상태 읽기
 
 - **`TARGETS`가 `<unknown>`**: metrics-server가 없거나 고장났거나, 컨테이너에 CPU request가 없다.
 - **replica가 자꾸 되돌아감**: `replicas`를 고정한 매니페스트가 다시 적용되고 있다. HPA가 관리하는 매니페스트에서는 필드를 뺀다.
 - **바쁜데 안 늘어남**: 이미 `maxReplicas`이거나 tolerance 범위 안이다. `kubectl describe hpa`의 conditions를 읽는다.
 - **새 Pod가 Pending**: HPA는 replica를 요청할 뿐이다. 노드 용량은 별개 문제다.
-
-## HPA 상태 읽기
 
 `kubectl describe hpa web`은 replica 수가 왜 그런지 알려 준다. 무엇을 바꾸기 전에 세 가지 condition을 먼저 읽는다.
 
@@ -142,6 +158,7 @@ spec:
 | `ScalingActive` | 원하는 개수를 계산할 수 없다. 지표 누락이 흔하다 |
 | `ScalingLimited` | 이 항목은 `True`가 눈여겨볼 상태다. `minReplicas`나 `maxReplicas`에 잘렸다는 뜻이다 |
 
+<!-- more -->
 짧은 진단 순서:
 
 1. `scaleTargetRef`의 대상 이름·kind와 네임스페이스를 확인한다.
@@ -156,9 +173,16 @@ kubectl get hpa web -o yaml
 ```
 
 HPA는 `kubectl delete hpa web`으로 지운다. 워크로드는 그 시점의 replica 수를 그대로 유지하므로, 과제가 특정 개수를 기대하면 직접 지정한다.
+<!-- /more -->
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- **HorizontalPodAutoscaler(HPA)** 는 지표가 목표치에 가깝도록 워크로드의 replica 수를 바꾼다. 쓰는 API는 `autoscaling/v2`다.
+- CPU·메모리 지표는 **Metrics API**로 들어오며, 클러스터에 **metrics-server** 같은 어댑터가 있어야 한다.
+- **utilization** 목표는 컨테이너 **request** 대비 비율이다. request가 없으면 HPA는 계산할 수 없다.
+- 축소는 일부러 느리다. 기본 안정화 창이 줄일 때는 **300초**, 늘릴 때는 0초다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Horizontal Pod Autoscaling", "HorizontalPodAutoscaler Walkthrough".
 
 ### 과제 1: Deployment 오토스케일
@@ -201,8 +225,6 @@ kubectl top pod -n prod --sort-by=cpu --no-headers | head -n 1 | awk '{print $1}
 cat /tmp/top.txt
 ```
 
-## 📖 용어
-
 - **HPA** : 지표를 보고 replica 수를 조절하는 컨트롤러이자 API 객체.
 - **metrics-server** : kubelet에서 CPU·메모리 값을 모아 Metrics API로 제공하는 애드온.
 - **utilization** : 사용량을 request로 나눈 비율.
@@ -210,6 +232,7 @@ cat /tmp/top.txt
 - **안정화 창** : replica 수가 출렁이지 않도록 과거 권장값을 보는 기간.
 - **flapping** : 짧은 간격으로 늘었다 줄었다를 반복하는 현상.
 - **외부 지표** : 쿠버네티스 객체가 아닌 시스템에서 오는 지표.
+<!-- /more -->
 
 ## 📝 연습 문제
 

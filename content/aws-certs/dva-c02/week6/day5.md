@@ -1,8 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 종합 복습: DynamoDB 전체 지형도
 
-Week 6의 마지막 날이다. DynamoDB는 DVA-C03 범위의 핵심 서비스이고, API 이름만 외워서는 변형 문제를 풀기 어렵다. 이 day에서는 한 주간 배운 내용을 하나의 지형도로 연결한다. 대상은 파티션 키 설계 수학, 읽기 일관성 모델, LSI/GSI 내부 차이, DAX 캐시 계층, Streams + Lambda 연동, 트랜잭션 2PC, TTL 비동기 삭제이고, 마지막에 종합 문제를 푼다. 모든 항목을 "파티션 수준에서 데이터가 어떻게 저장되고 읽히는가"라는 관점으로 본다.
+6주차 DynamoDB를 한 지형도로 묶고 자주 틀리는 수치와 선택 기준을 다시 본다.
 
-## DynamoDB 전체 아키텍처 지형도
+## 1. 전체 지형도
 
 ```
 클라이언트 요청
@@ -34,15 +35,19 @@ Week 6의 마지막 날이다. DynamoDB는 DVA-C03 범위의 핵심 서비스이
   배치 처리 → BisectBatchOnFunctionError → DLQ
 ```
 
-![DAX와 요청 라우터를 거쳐 3개 AZ의 파티션 복제본에 이르는 경로: 쓰기는 쿼럼 영속화 후 성공, 강한 일관 읽기는 Primary만, 최종적 일관 읽기는 아무 복제본](/diagrams/dva-c02-w6-request-path-replicas.svg)
-
 AWS가 2022년 USENIX ATC에 낸 DynamoDB 논문에 따르면, 각 파티션의 복제본은 Write-Ahead Log(WAL)와 키-값 데이터를 담는 B-tree로 구성된다. 쓰기 요청이 오면 리더(Primary) 복제본이 WAL 레코드를 만들어 다른 복제본에 보내고, 쿼럼(과반) 복제본이 그 레코드를 각자의 WAL에 영속화하면 애플리케이션에 성공을 응답한다. 나머지 복제본은 그 뒤에 따라온다. Eventually Consistent 읽기는 어느 복제본이든 처리할 수 있어, 아직 최신 쓰기를 반영하지 않은 복제본에서 오래된 데이터를 볼 수 있다. Strongly Consistent 읽기는 Primary에서만 읽으므로 항상 최신이지만 RCU를 2배 소비한다.
 
-## 파티션 키 설계 — 핫 파티션 수학
+```demo
+w6-map-dva-c02
+```
+
+<!-- more -->
+Week 6의 마지막 날이다. DynamoDB는 DVA-C03 범위의 핵심 서비스이고, API 이름만 외워서는 변형 문제를 풀기 어렵다. 이 day에서는 한 주간 배운 내용을 하나의 지형도로 연결한다. 대상은 파티션 키 설계 수학, 읽기 일관성 모델, LSI/GSI 내부 차이, DAX 캐시 계층, Streams + Lambda 연동, 트랜잭션 2PC, TTL 비동기 삭제이고, 마지막에 종합 문제를 푼다. 모든 항목을 "파티션 수준에서 데이터가 어떻게 저장되고 읽히는가"라는 관점으로 본다.
+<!-- /more -->
+
+## 2. 파티션 키와 용량 계산
 
 파티션 한도: **3,000 RCU + 1,000 WCU + 10GB**
-
-항목이 특정 파티션에 집중되면 그 파티션이 한도에 도달해 `ProvisionedThroughputExceededException`이 발생한다(hot partition 문제).
 
 ```
 나쁜 파티션 키 예시:
@@ -58,10 +63,6 @@ Write Sharding 패턴:
   → 동일 userId가 10개 파티션에 분산
   → 읽을 때 0~9 모두 Query 후 병합 필요
 ```
-
-Adaptive Capacity는 2018년 도입된 기능으로, 한 파티션의 트래픽이 증가하면 다른 파티션의 잉여 용량을 자동으로 이동시켜 핫 파티션이 프로비저닝된 용량을 초과해도 일시적으로 버틸 수 있게 한다. 또한 Burst Capacity는 파티션이 마지막 300초(5분) 동안 사용하지 않은 용량을 최대 300초치 예비로 축적하고, 갑작스러운 스파이크 시 이를 소진한다. Adaptive Capacity와 Burst Capacity는 자동 동작하지만 지속적인 핫 파티션에는 근본 해결책이 되지 않는다.
-
-## RCU/WCU 수학 빠른 정리
 
 ```
 읽기 (기준: 4KB, ceil 올림):
@@ -87,7 +88,21 @@ Adaptive Capacity는 2018년 도입된 기능으로, 한 파티션의 트래픽�
 
 > ⚠️ **함정**: FilterExpression은 RCU를 절감하지 않는다. 조건에 맞지 않는 항목도 읽기 후 필터링하므로 RCU는 이미 소비된다. RCU를 절약하려면 KeyConditionExpression으로 읽을 항목 수 자체를 줄여야 한다. GSI를 만들어 조회 패턴에 맞는 파티션 키를 부여하는 것이 올바른 접근이다.
 
-## LSI vs GSI 내부 동작 비교
+```check
+q: 10KB 항목을 최종 일관성으로 초당 1번 읽으면 RCU는?
+- 3
++ 2 (1.5를 올림)
+- 10
+why: 10KB는 4KB 3단위, 최종 일관성은 절반이라 1.5입니다.
+```
+
+<!-- more -->
+항목이 특정 파티션에 집중되면 그 파티션이 한도에 도달해 `ProvisionedThroughputExceededException`이 발생한다(hot partition 문제).
+
+Adaptive Capacity는 2018년 도입된 기능으로, 한 파티션의 트래픽이 증가하면 다른 파티션의 잉여 용량을 자동으로 이동시켜 핫 파티션이 프로비저닝된 용량을 초과해도 일시적으로 버틸 수 있게 한다. 또한 Burst Capacity는 파티션이 마지막 300초(5분) 동안 사용하지 않은 용량을 최대 300초치 예비로 축적하고, 갑작스러운 스파이크 시 이를 소진한다. Adaptive Capacity와 Burst Capacity는 자동 동작하지만 지속적인 핫 파티션에는 근본 해결책이 되지 않는다.
+<!-- /more -->
+
+## 3. 인덱스와 캐시
 
 | 항목 | LSI | GSI |
 |------|-----|-----|
@@ -100,23 +115,7 @@ Adaptive Capacity는 2018년 도입된 기능으로, 한 파티션의 트래픽�
 | Sparse Index | 지원 | 지원 |
 | 스토리지 구조 | 기본 테이블과 같은 파티션에 함께 저장 | 완전히 별도의 파티션 공간 |
 
-LSI는 기본 테이블과 동일한 파티션 키를 공유하므로 같은 파티션 내에 함께 저장된다. 이 덕분에 기본 테이블의 Primary 노드가 LSI 데이터도 함께 관리해 Strongly Consistent 읽기가 가능하다. GSI는 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재하고 Eventually Consistent만 지원한다. "GSI는 별개의 테이블"이라고 생각하면 이 차이가 자연스럽다.
-
 **Sparse Index 패턴**: 모든 항목이 가지지 않는 속성을 GSI의 파티션 키로 쓰면, 그 속성이 있는 항목만 GSI에 나타난다.
-
-```
-Users 테이블:
-  userId(PK) | email | isPremium (일부만 있음)
-
-GSI: isPremium-index
-  PK = isPremium → isPremium 속성 있는 항목만 인덱싱
-  Query "isPremium = true" → 프리미엄 사용자만 효율적 조회
-  isPremium 없는 일반 사용자는 GSI에 아예 없음 → 저장 비용 절감
-```
-
-Sparse Index 예시: 예약 상태가 "PENDING"인 항목에만 `pendingAt` 속성을 부여해 GSI의 PK로 쓴다. 예약이 확정되면 `pendingAt`을 삭제해 GSI에서 자동으로 제거된다. 전체 테이블 Scan 없이 "현재 PENDING 예약 전체"를 GSI Query로 O(PENDING 수)에 조회할 수 있다.
-
-## DAX 캐시 계층 — 언제 우회하는가
 
 ```
 DAX 캐시 적용:
@@ -134,7 +133,23 @@ DAX 쓰기는 Write-Through: DynamoDB 먼저 쓰고 → Item Cache 업데이트 
 
 > ⚠️ **함정**: DAX는 VPC 내부에서만 접근 가능하다. 인터넷에서 직접 접근 불가. Lambda가 DAX를 사용하려면 Lambda도 같은 VPC에 있어야 하고, DAX 클러스터의 보안 그룹에서 Lambda의 보안 그룹을 허용해야 한다. DAX 클러스터는 최소 3개 노드(Multi-AZ)로 구성해야 고가용성이 보장된다.
 
-## DynamoDB Streams + Lambda ESM 상세
+<!-- more -->
+LSI는 기본 테이블과 동일한 파티션 키를 공유하므로 같은 파티션 내에 함께 저장된다. 이 덕분에 기본 테이블의 Primary 노드가 LSI 데이터도 함께 관리해 Strongly Consistent 읽기가 가능하다. GSI는 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재하고 Eventually Consistent만 지원한다. "GSI는 별개의 테이블"이라고 생각하면 이 차이가 자연스럽다.
+
+```
+Users 테이블:
+  userId(PK) | email | isPremium (일부만 있음)
+
+GSI: isPremium-index
+  PK = isPremium → isPremium 속성 있는 항목만 인덱싱
+  Query "isPremium = true" → 프리미엄 사용자만 효율적 조회
+  isPremium 없는 일반 사용자는 GSI에 아예 없음 → 저장 비용 절감
+```
+
+Sparse Index 예시: 예약 상태가 "PENDING"인 항목에만 `pendingAt` 속성을 부여해 GSI의 PK로 쓴다. 예약이 확정되면 `pendingAt`을 삭제해 GSI에서 자동으로 제거된다. 전체 테이블 Scan 없이 "현재 PENDING 예약 전체"를 GSI Query로 O(PENDING 수)에 조회할 수 있다.
+<!-- /more -->
+
+## 4. Streams와 트랜잭션
 
 ```
 Stream 뷰 유형:
@@ -152,19 +167,6 @@ Lambda ESM 핵심 설정:
   FilterCriteria:               특정 이벤트 패턴만 Lambda 트리거
 ```
 
-DynamoDB Streams는 내부적으로 Kinesis 기반 아키텍처로 동작한다. 각 파티션마다 하나의 Stream 샤드가 존재하고, 샤드 내에서는 파티션 키 단위 이벤트 순서가 보장된다. Lambda ESM은 샤드를 폴링하는 방식이다 — Streams가 Lambda를 "push"하는 게 아니라 Lambda가 Streams를 "pull"한다. `ParallelizationFactor=10`으로 설정하면 하나의 샤드를 10개 Lambda가 병렬 처리하지만 같은 파티션 키의 이벤트 순서 보장이 복잡해진다.
-
-`FilterCriteria` 예시 — INSERT 이벤트만 처리:
-```json
-{
-  "Filters": [
-    {
-      "Pattern": "{\"eventName\": [\"INSERT\"]}"
-    }
-  ]
-}
-```
-
 Lambda 함수 내 TTL 삭제 이벤트 식별:
 ```python
 def handler(event, context):
@@ -177,10 +179,6 @@ def handler(event, context):
             # 명시적 DeleteItem 호출 → 감사 로그 기록
             log_deletion(record['dynamodb']['OldImage'])
 ```
-
-가상의 사례로, 주문 완료 시 DynamoDB Streams로 이벤트를 받아 검색 인덱스를 갱신하는 Lambda가 BatchSize=100으로 설정돼 있다. 주문이 급증해 처리가 지연되고 Lambda 타임아웃으로 배치 전체가 실패하면, 같은 100개 레코드를 반복 재시도하는 루프에 빠진다. `BisectBatchOnFunctionError=true`와 `DestinationConfig`(DLQ)를 설정하면 독성 메시지(Poison Pill)는 DLQ로 격리하고 정상 레코드는 계속 처리할 수 있다.
-
-## 트랜잭션 vs 조건부 쓰기 선택 기준
 
 ```
 단일 항목, 조건 필요 → ConditionExpression (빠르고 저렴)
@@ -197,7 +195,28 @@ def handler(event, context):
 | 대량 데이터 적재 | BatchWriteItem | 원자성 불필요, 속도 우선 |
 | 선착순 쿠폰 클레임 | UpdateItem + `attribute_not_exists` | 단일 항목, First-Write-Wins |
 
-## PITR vs On-Demand Backup vs TTL
+```demo
+w6-choose-dva-c02
+```
+
+<!-- more -->
+DynamoDB Streams는 내부적으로 Kinesis 기반 아키텍처로 동작한다. 각 파티션마다 하나의 Stream 샤드가 존재하고, 샤드 내에서는 파티션 키 단위 이벤트 순서가 보장된다. Lambda ESM은 샤드를 폴링하는 방식이다 — Streams가 Lambda를 "push"하는 게 아니라 Lambda가 Streams를 "pull"한다. `ParallelizationFactor=10`으로 설정하면 하나의 샤드를 10개 Lambda가 병렬 처리하지만 같은 파티션 키의 이벤트 순서 보장이 복잡해진다.
+
+`FilterCriteria` 예시 — INSERT 이벤트만 처리:
+```json
+{
+  "Filters": [
+    {
+      "Pattern": "{\"eventName\": [\"INSERT\"]}"
+    }
+  ]
+}
+```
+
+가상의 사례로, 주문 완료 시 DynamoDB Streams로 이벤트를 받아 검색 인덱스를 갱신하는 Lambda가 BatchSize=100으로 설정돼 있다. 주문이 급증해 처리가 지연되고 Lambda 타임아웃으로 배치 전체가 실패하면, 같은 100개 레코드를 반복 재시도하는 루프에 빠진다. `BisectBatchOnFunctionError=true`와 `DestinationConfig`(DLQ)를 설정하면 독성 메시지(Poison Pill)는 DLQ로 격리하고 정상 레코드는 계속 처리할 수 있다.
+<!-- /more -->
+
+## 5. 백업과 Global Tables
 
 | 항목 | PITR | On-Demand Backup | TTL |
 |------|------|-----------------|-----|
@@ -206,10 +225,6 @@ def handler(event, context):
 | 비용 | GB당 추가 과금 | GB당 추가 과금 | 무료 (WCU 소비 없음) |
 | 복원 대상 | 새 테이블로만 | 새 테이블로만 | - |
 | 자동화 | 자동 (활성화 시) | 수동 또는 AWS Backup | 자동 |
-
-PITR이 35일 제한인 이유는 AWS 내부적으로 변경 로그(WAL)를 35일 보존하기 때문이다. Kinesis Data Streams for DynamoDB를 추가 연결하면 변경 이력을 최대 365일 보존할 수 있다. Kinesis Firehose → S3로 파이프라인을 구성하면 S3 수명 주기 정책으로 수년간 보존할 수 있다. 장기 감사 로그가 필요하면 Streams + Kinesis가 정석이다.
-
-## Global Tables — Active-Active 설계의 함의
 
 ```
 충돌 해결: Last Writer Wins (최신 타임스탬프 우선)
@@ -220,9 +235,15 @@ PITR이 35일 제한인 이유는 AWS 내부적으로 변경 로그(WAL)를 35�
 
 Global Tables를 쓸 때 알아야 하는 함정: "글로벌 Strongly Consistent"는 존재하지 않는다. 서울에서 쓴 데이터가 버지니아에 복제되기 전에 버지니아에서 강력한 일관성 읽기를 해도 서울의 최신 데이터를 볼 수 없다. 각 리전은 자신의 로컬 복제본 기준으로만 일관성을 보장한다.
 
-Global Tables에서 두 리전이 동시에 같은 항목을 수정하면 Last Writer Wins로 충돌이 해결된다. 두 리전 모두 성공 응답을 반환했는데 한 쪽의 쓰기가 최종적으로 덮어써진다. 금융 데이터처럼 양쪽 쓰기 모두 영구적이어야 하는 경우 Global Tables의 충돌 해결 정책이 부적합할 수 있다. 이런 경우 단일 "primary" 리전에서만 쓰기를 허용하고 다른 리전은 읽기만 하는 아키텍처를 택해야 한다.
+<!-- more -->
+PITR이 35일 제한인 이유는 AWS 내부적으로 변경 로그(WAL)를 35일 보존하기 때문이다. Kinesis Data Streams for DynamoDB를 추가 연결하면 변경 이력을 최대 365일 보존할 수 있다. Kinesis Firehose → S3로 파이프라인을 구성하면 S3 수명 주기 정책으로 수년간 보존할 수 있다. 장기 감사 로그가 필요하면 Streams + Kinesis가 정석이다.
 
-## 핵심 수치 암기표
+### Global Tables — Active-Active 설계의 함의
+
+Global Tables에서 두 리전이 동시에 같은 항목을 수정하면 Last Writer Wins로 충돌이 해결된다. 두 리전 모두 성공 응답을 반환했는데 한 쪽의 쓰기가 최종적으로 덮어써진다. 금융 데이터처럼 양쪽 쓰기 모두 영구적이어야 하는 경우 Global Tables의 충돌 해결 정책이 부적합할 수 있다. 이런 경우 단일 "primary" 리전에서만 쓰기를 허용하고 다른 리전은 읽기만 하는 아키텍처를 택해야 한다.
+<!-- /more -->
+
+## 정리: 핵심 수치
 
 ```
 항목 최대 크기:          400KB

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - RBAC 최소 권한과 ServiceAccount
 
-## 📌 핵심 정리
+오늘은 RBAC를 최소 권한으로 좁히고, ServiceAccount 토큰과 인증서 사용자를 다룬다.
 
-- RBAC은 허용만 한다. 거부 규칙이 없으므로 권한을 줄이려면 바인딩을 지우거나 좁혀야 한다.
-- 가능하면 네임스페이스의 Role과 RoleBinding을 쓰고, 동사와 리소스를 정확히 적고 `*`를 피한다.
-- `escalate`, `bind`, `impersonate`, `secrets` 접근, `pods/exec`, Pod 생성은 위험도가 높은 권한이다.
-- 워크로드마다 전용 ServiceAccount를 두고 API를 호출하지 않으면 `automountServiceAccountToken: false`를 설정한다.
-- 결과는 `kubectl auth can-i ... --as=system:serviceaccount:NAMESPACE:NAME`으로 확인한다.
-
-## RBAC의 네 가지 객체
+## 1. RBAC의 네 가지 객체
 
 | 객체 | 범위 | 용도 |
 |---|---|---|
@@ -20,9 +15,11 @@
 - RoleBinding이 ClusterRole을 참조하면 그 네임스페이스로 제한된다. `view`나 `edit`을 재사용하는 일반적인 방법이다.
 - `roleRef`는 변경할 수 없다. 바인딩을 삭제하고 다시 만든다.
 
-![RoleBinding과 ClusterRoleBinding에 따른 ClusterRole 적용 범위 비교](/diagrams/cks-w1-rbac-binding-scope.svg)
+```demo
+rbac-bind-cks
+```
 
-## 명령형 생성
+## 2. 명령형 생성
 
 ```bash
 kubectl -n dev create role pod-reader --verb=get,list,watch --resource=pods
@@ -46,7 +43,7 @@ rules:
 
 `pods/log`, `pods/exec`, `deployments/scale` 같은 하위 리소스는 상위 리소스와 따로 부여한다.
 
-## 의심해야 할 권한
+## 3. 의심해야 할 권한
 
 | 권한 | 위험한 이유 |
 |---|---|
@@ -58,7 +55,19 @@ rules:
 | `*` 동사나 리소스 | 앞으로 추가되는 리소스까지 포함한다 |
 | `system:masters` 바인딩 | RBAC 점검을 우회하는 그룹이다 |
 
-## 현재 권한 점검하기
+```demo
+risky-verb-cks
+```
+
+```check
+q: secrets에 list만 주면?
+- -이름만 보인다
++ 내용까지 읽을 수 있다
+- -아무것도 못 본다
+why: list 응답에 Secret 값이 담깁니다.
+```
+
+## 4. 현재 권한 점검하기
 
 ```bash
 kubectl auth whoami
@@ -70,7 +79,15 @@ kubectl describe clusterrole cluster-admin
 
 계정의 권한을 조이는 순서는 이렇다. 그 계정을 지목한 바인딩을 모두 찾고, 각 역할의 규칙을 확인한 뒤, 역할을 수정하거나 불필요한 바인딩을 지운다. 권한은 합쳐지므로 바인딩 하나만 놓쳐도 접근이 남는다.
 
-## ServiceAccount와 토큰
+```check
+q: 바인딩 하나를 놓치고 지우면?
++ 접근이 남는다
+- -모든 접근이 막힌다
+- -오류가 난다
+why: 권한은 합쳐집니다.
+```
+
+## 5. ServiceAccount와 토큰
 
 - 네임스페이스마다 `default` ServiceAccount가 있고, 지정하지 않은 Pod는 이것을 쓴다.
 - Kubernetes 1.24부터 ServiceAccount를 만들어도 장기 토큰 Secret이 자동 생성되지 않는다.
@@ -105,7 +122,7 @@ spec:
 kubectl -n dev set serviceaccount deployment/web web
 ```
 
-## 인증서 사용자
+## 6. 인증서 사용자
 
 Kubernetes에서 사람은 API 객체가 아니다. 인증서의 common name이 사용자 이름이 되고 organization 항목이 그룹이 된다. 사용자를 추가하는 순서는 이렇다.
 
@@ -118,7 +135,28 @@ Kubernetes에서 사람은 API 객체가 아니다. 인증서의 common name이 
 - 사용자를 `system:masters` 그룹에 넣지 않는다.
 - 요청에 `expirationSeconds`를 설정해 인증서 수명을 짧게 한다.
 
-## 실습 과제
+```demo
+csr-flow-cks
+```
+
+```check
+q: CSR 승인 권한이 위험한 이유는?
++ 새 신원을 만들 수 있어서
+- -CPU를 많이 써서
+- -etcd를 지워서
+why: 높은 권한으로 다룹니다.
+```
+
+## 정리와 직접 해보기
+
+- RBAC은 허용만 한다. 거부 규칙이 없으므로 권한을 줄이려면 바인딩을 지우거나 좁혀야 한다.
+- 가능하면 네임스페이스의 Role과 RoleBinding을 쓰고, 동사와 리소스를 정확히 적고 `*`를 피한다.
+- `escalate`, `bind`, `impersonate`, `secrets` 접근, `pods/exec`, Pod 생성은 위험도가 높은 권한이다.
+- 워크로드마다 전용 ServiceAccount를 두고 API를 호출하지 않으면 `automountServiceAccountToken: false`를 설정한다.
+- 결과는 `kubectl auth can-i ... --as=system:serviceaccount:NAMESPACE:NAME`으로 확인한다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Using RBAC Authorization", "Configure Service Accounts for Pods".
 
@@ -210,7 +248,7 @@ spec:
 
 내일은 API 서버 접근 제한과 클러스터 업그레이드를 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **RBAC** : 역할을 주체에 바인딩해 권한을 주는 인가 방식.
 - **주체(subject)** : 바인딩에 적는 사용자, 그룹, ServiceAccount.
@@ -220,6 +258,7 @@ spec:
 - **ServiceAccount** : Pod가 API를 호출할 때 쓰는 신원.
 - **Projected 토큰** : Pod에 마운트되고 자동 교체되는 단기 토큰.
 - **최소 권한** : 작업에 필요한 만큼만 권한을 주는 원칙.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,10 +1,20 @@
+<!-- layout: steps -->
 # Day 5 - Week 9 종합 복습, 키워드가 답을 가리키는 법
 
+9주차를 복습한다. 암호화, 비밀 값, 탐지 도구의 경계를 다시 본다.
+
+## 1. 한 줄 요약
+
+> 💡 **관련 이론**: 이 12개 개념을 관통하는 한 가지 사상은 **"심층 방어(Defense in Depth)"**다. 단일 통제에 의존하지 않고 여러 겹의 독립적 방어선을 쌓아, 한 겹이 뚫려도 다음 겹이 막는 군사 전략에서 온 개념이다. KMS의 Key Policy(IAM이 뚫려도 키는 별도 방어선), Envelope Encryption(마스터 키 노출 최소화), 삭제 대기 기간(실수에 브레이크), 네 탐지 도구의 층위 분담(행동·소프트웨어·데이터·구성을 각각 감시)이 모두 이 사상의 구현이다. 시험에서 "가장 안전한 구성"을 고르라는 문제는 대개 "겹을 하나 더 쌓는" 선택지가 정답이다.
+
+```demo
+w9d5-1-soa-c02
+```
+
+<!-- more -->
 한 주 동안 KMS의 키 격리부터 GuardDuty·Inspector·Macie·Security Hub의 탐지 분담까지 보안과 암호화의 전체 지형을 훑었다. 시험에서 이 영역의 문제는 거의 항상 **"시나리오 속 한두 개의 키워드가 정답을 가리키는"** 구조다. "리전을 넘어 복호화"라는 말이 나오면 Multi-Region Key고, "자동 회전"이 나오면 Secrets Manager고, "에이전트 없이 위협 탐지"가 나오면 GuardDuty다. 이 글은 그 키워드-정답 매핑을 한 번에 굳히는 복습이다.
 
 복습의 핵심은 단순 암기가 아니라 **왜 그 답인지의 이유를 함께 쥐는 것**이다. KMS가 4KB만 처리하는 건 마스터 키를 대량 데이터에 노출시키지 않으려는 Envelope Encryption 강제 때문이고, Key Policy가 IAM보다 우선하는 건 키 하나가 뚫려도 전체가 노출되지 않게 하려는 폭발 반경 제한 때문이다. 이유를 알면 처음 보는 변형 문제도 풀린다. 아래 한 줄 요약과 비교표로 뼈대를 세우고, 시나리오 12문제로 살을 붙인다.
-
-## Week 9 핵심 개념 한 줄 요약
 
 1. **KMS 키 종류** — AWS Owned(무료, 보이지 않음) / AWS Managed(`aws/` 접두사, 강제 회전) / Customer Managed($1/월, 정책·회전 제어). 키 원본은 절대 다운로드 불가.
 2. **Envelope Encryption** — KMS 4KB 한도 우회. GenerateDataKey로 DEK 받아 로컬 암호화, 암호화된 DEK만 데이터와 함께 저장. Plaintext DEK는 메모리에서만.
@@ -18,12 +28,9 @@
 10. **GuardDuty(행동/위협) + Inspector(소프트웨어/취약점) + Macie(데이터/민감정보) + Security Hub(통합/표준)** — 네 도구의 보는 층위가 다르다.
 11. **CloudHSM** — 단독 HSM, FIPS 140-2 L3, AWS도 키 접근 불가. 규제가 강제할 때만.
 12. **자동 대응 골격** — 보안 도구 → EventBridge → Lambda/SSM Automation. 폴링은 오답.
+<!-- /more -->
 
-> 💡 **관련 이론**: 이 12개 개념을 관통하는 한 가지 사상은 **"심층 방어(Defense in Depth)"**다. 단일 통제에 의존하지 않고 여러 겹의 독립적 방어선을 쌓아, 한 겹이 뚫려도 다음 겹이 막는 군사 전략에서 온 개념이다. KMS의 Key Policy(IAM이 뚫려도 키는 별도 방어선), Envelope Encryption(마스터 키 노출 최소화), 삭제 대기 기간(실수에 브레이크), 네 탐지 도구의 층위 분담(행동·소프트웨어·데이터·구성을 각각 감시)이 모두 이 사상의 구현이다. 시험에서 "가장 안전한 구성"을 고르라는 문제는 대개 "겹을 하나 더 쌓는" 선택지가 정답이다.
-
-## 헷갈리기 쉬운 비교표
-
-### KMS vs CloudHSM
+## 2. 비교표
 
 | 항목 | KMS | CloudHSM |
 |---|---|---|
@@ -33,6 +40,21 @@
 | 비용 | $1/월/키 + API | 시간당 $1.45+ 상시 |
 | 키 복구 | Support 한도 내 | 분실 시 영구 손실 |
 | 사용 사례 | 대부분의 워크로드 | 규제가 단독 HSM 강제 시 |
+
+비교표를 외울 때 "왜 이 차이가 생기는가"를 붙이면 변형 문제에 강해진다. 예로 Secrets Manager만 자동 회전을 지원하는 건 그것이 회전을 위한 4단계 lifecycle(createSecret → setSecret → testSecret → finishSecret)을 Lambda로 오케스트레이션하도록 설계됐기 때문이고, Parameter Store는 단순 키-값 저장소라 그 오케스트레이션 개념 자체가 없다. Macie만 데이터 바이트로 과금하는 건 유일하게 객체 본문을 읽기 때문이고(나머지는 메타데이터만 봄), 그래서 대용량 스캔 비용 통제가 Macie 특유의 시험 포인트가 된다.
+
+> ⚠️ **함정**: 비교표에서 틀리기 쉬운 두 지점. 첫째, "DB 비밀번호를 무료로 자동 회전"은 모순 선택지다 — 자동 회전은 Secrets Manager($0.40/월)만 가능하므로 "무료(Parameter Store)"와 "자동 회전"이 한 선택지에 같이 있으면 오답이다. 둘째, "GuardDuty로 OS 취약점 스캔" 또는 "Inspector로 악성 도메인 통신 탐지"처럼 도구의 층위를 바꿔치기한 선택지. GuardDuty는 행동을, Inspector는 소프트웨어 약점을 본다 — 이 경계를 흐리는 선택지가 오답으로 쓰이기 쉽다.
+
+```check
+q: 소프트웨어의 알려진 취약점을 찾는 것은?
+- GuardDuty
++ Inspector
+- Macie
+why: GuardDuty는 행동, Macie는 데이터입니다.
+```
+
+<!-- more -->
+### KMS vs CloudHSM
 
 ### Parameter Store vs Secrets Manager
 
@@ -53,12 +75,7 @@
 | 에이전트 | ❌(Runtime만 ✅) | SSM Agent | ❌ | ❌ |
 | 데이터 소스 | Flow Logs/CloudTrail/DNS | OS 패키지/이미지/코드 | S3 객체 내용 | ASFF finding |
 | 과금 기준 | 분석 이벤트량 | 스캔 리소스 수 | 스캔 데이터 바이트 | finding 수 |
-
-![GuardDuty, Inspector, Macie가 각각 행동, 취약점, 민감 데이터를 보고 Security Hub가 결과를 모으는 구조](/diagrams/soa-c02-w9-detection-layers.svg)
-
-비교표를 외울 때 "왜 이 차이가 생기는가"를 붙이면 변형 문제에 강해진다. 예로 Secrets Manager만 자동 회전을 지원하는 건 그것이 회전을 위한 4단계 lifecycle(createSecret → setSecret → testSecret → finishSecret)을 Lambda로 오케스트레이션하도록 설계됐기 때문이고, Parameter Store는 단순 키-값 저장소라 그 오케스트레이션 개념 자체가 없다. Macie만 데이터 바이트로 과금하는 건 유일하게 객체 본문을 읽기 때문이고(나머지는 메타데이터만 봄), 그래서 대용량 스캔 비용 통제가 Macie 특유의 시험 포인트가 된다.
-
-> ⚠️ **함정**: 비교표에서 틀리기 쉬운 두 지점. 첫째, "DB 비밀번호를 무료로 자동 회전"은 모순 선택지다 — 자동 회전은 Secrets Manager($0.40/월)만 가능하므로 "무료(Parameter Store)"와 "자동 회전"이 한 선택지에 같이 있으면 오답이다. 둘째, "GuardDuty로 OS 취약점 스캔" 또는 "Inspector로 악성 도메인 통신 탐지"처럼 도구의 층위를 바꿔치기한 선택지. GuardDuty는 행동을, Inspector는 소프트웨어 약점을 본다 — 이 경계를 흐리는 선택지가 오답으로 쓰이기 쉽다.
+<!-- /more -->
 
 ## 시나리오 12문제
 

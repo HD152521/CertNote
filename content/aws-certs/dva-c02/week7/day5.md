@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 7 종합: 데이터 계층 의사결정의 모든 것
 
-이번 주는 AWS의 데이터 계층 3대 축 — **RDS, ElastiCache, Aurora** — 를 통과했다. 각각이 다른 문제를 풀고, 다른 trade-off를 가진다는 걸 봤다. RDS는 관계형 DB의 운영 부담을 AWS에 위임하는 1세대 관리형 DB, Aurora는 그 한 단계 위에서 스토리지·복제 레이어를 클라우드 네이티브로 재설계한 2세대, ElastiCache는 그 둘 위에서 인메모리 캐시 계층을 제공하는 보완재다.
+7주차를 하나의 판단 순서로 묶는다. 데이터 모델, 지연 시간, 가용성을 차례로 묻는다.
 
-DVA-C03 시험의 데이터 영역 문제는 정해진 틀이 있다. "이런 요구사항(가용성, latency, 비용, 확장성, 일관성)이 주어졌을 때 어느 서비스를 어떻게 구성하나"를 시나리오로 묻는다. 오늘은 이번 주 내용을 시나리오 중심으로 다시 묶고, 12문항의 실전 시나리오로 종합 점검한다.
-
-## 의사결정 프레임워크: 데이터 계층 선택 5단계
-
-production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 다음 5단계다. 시험 시나리오 분석에도 그대로 적용된다.
-
-![데이터 모델, 지연 시간, 가용성 세 질문으로 데이터 계층 서비스를 좁혀 가는 도식](/diagrams/dva-c02-w7-data-layer-questions.svg)
+## 1. 데이터 계층 고르기
 
 ```
 1단계: 데이터 모델
@@ -36,7 +31,19 @@ production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 �
   └─ 개발/스테이징                     → Single-AZ + Reserved (or Serverless auto-pause)
 ```
 
-## RDS·ElastiCache·Aurora 비교: 같은 질문 다른 답
+```demo
+w7-decide-dva-c02
+```
+
+<!-- more -->
+이번 주는 AWS의 데이터 계층 3대 축 — **RDS, ElastiCache, Aurora** — 를 통과했다. 각각이 다른 문제를 풀고, 다른 trade-off를 가진다는 걸 봤다. RDS는 관계형 DB의 운영 부담을 AWS에 위임하는 1세대 관리형 DB, Aurora는 그 한 단계 위에서 스토리지·복제 레이어를 클라우드 네이티브로 재설계한 2세대, ElastiCache는 그 둘 위에서 인메모리 캐시 계층을 제공하는 보완재다.
+
+DVA-C03 시험의 데이터 영역 문제는 정해진 틀이 있다. "이런 요구사항(가용성, latency, 비용, 확장성, 일관성)이 주어졌을 때 어느 서비스를 어떻게 구성하나"를 시나리오로 묻는다. 오늘은 이번 주 내용을 시나리오 중심으로 다시 묶고, 12문항의 실전 시나리오로 종합 점검한다.
+
+production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 다음 5단계다. 시험 시나리오 분석에도 그대로 적용된다.
+<!-- /more -->
+
+## 2. 세 서비스 비교
 
 ### "고가용성"에 대한 세 서비스의 답
 
@@ -50,13 +57,14 @@ production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 �
 
 ### "읽기 확장"에 대한 세 서비스의 답
 
+### "비밀번호/키 관리"에 대한 답
+
+<!-- more -->
 | 서비스 | 메커니즘 | 최대 개수 | 복제 lag |
 |--------|---------|-----------|----------|
 | RDS Read Replica | binlog/WAL 비동기 | 15 (MySQL/PG/MariaDB) | 초 ~ 분 |
 | ElastiCache Redis Replica | Redis replication | 5 per shard | ms |
 | Aurora Replica | redo log 알림 (공유 스토리지) | 15 | 보통 100ms보다 훨씬 짧음 |
-
-### "비밀번호/키 관리"에 대한 답
 
 | 도구 | 보호 대상 | 회전 | RDS 호환 |
 |------|-----------|------|----------|
@@ -64,10 +72,9 @@ production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 �
 | Secrets Manager | 비밀번호, API 키 | 자동 (Lambda 또는 native) | ✅ |
 | IAM DB Authentication | 비밀번호 자체 제거 | N/A (15분 토큰) | ✅ MySQL/PG |
 | Parameter Store | 일반 설정값 (SecureString도 가능) | 수동 | △ (가능하지만 회전 없음) |
+<!-- /more -->
 
-## 시험 함정 15가지 정리
-
-헷갈리기 쉬운 함정을 모았다.
+## 3. 함정 열다섯
 
 1. **Multi-AZ Standby는 읽기 불가** — 단 Multi-AZ Cluster Deployment(2022~)는 readable standby 2개 제공
 2. **암호화 전환 = 스냅샷 → KMS copy → restore** — direct modify 불가
@@ -89,7 +96,19 @@ production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 �
 
 > ⚠️ **함정 예시 2 — Aurora vs RDS Read Replica 최대 개수**: Aurora 클러스터는 Aurora Replica 최대 15개이고, RDS도 MySQL/PostgreSQL/MariaDB/SQL Server는 소스당 최대 15개다. Oracle은 엔진별 문서를 따른다. 시험에서 "RDS Read Replica 최대 개수"라는 단순 문제가 나오면 엔진을 보고 답해야 한다.
 
-## 실전 패턴: 시나리오 매핑
+```check
+q: Multi-AZ Standby에 읽기 트래픽을 보낼 수 있나(인스턴스 배포 기준)?
+- 된다
++ 안 된다
+- 밤에만 된다
+why: Standby는 장애 대비용입니다.
+```
+
+<!-- more -->
+헷갈리기 쉬운 함정을 모았다.
+<!-- /more -->
+
+## 4. 시나리오와 패턴
 
 | 시나리오 키워드 | 답 |
 |----------------|-----|
@@ -114,10 +133,6 @@ production에서 데이터 계층을 결정할 때 거치는 사고 흐름은 �
 | "CA 인증서 만료로 connection 실패" | RDS CA rotation, 트러스트 스토어 갱신 |
 | "마이크로초 latency + DB 수준 durability" | MemoryDB for Redis |
 
-## 알아두면 좋은 cross-service 패턴
-
-### 패턴 1: "고성능 OLTP + 분석 격리 + DR"
-
 ```
 Production 서울:
   Aurora MySQL Multi-AZ
@@ -141,10 +156,6 @@ DR 도쿄:
   KMS CMK로 스토리지/스냅샷/Secrets 모두 암호화
 ```
 
-이 한 구성에 이번 주 개념 대부분이 들어간다.
-
-### 패턴 2: "스타트업 MVP에서 production까지 진화"
-
 ```
 Phase 1 (MVP):
   RDS MySQL Single-AZ db.t3.micro + 로컬 in-memory 캐시 (라이브러리)
@@ -162,8 +173,6 @@ Phase 4 (글로벌):
   ElastiCache Replica를 각 region에
 ```
 
-### 패턴 3: "Compliance 강화 환경"
-
 ```
 - RDS at-rest 암호화 (KMS CMK, 회사 소유 키)
 - TLS 강제 (rds.force_ssl=1)
@@ -174,9 +183,25 @@ Phase 4 (글로벌):
 - CloudTrail 데이터 이벤트 활성화
 ```
 
-HIPAA, PCI-DSS, ISO 27001 같은 인증을 받는 환경에서 쓰는 구성 예시다.
+```demo
+w7-combo-dva-c02
+```
 
-## 비용 관점: Reserved Instance와 Serverless의 손익분기
+<!-- more -->
+### 알아두면 좋은 cross-service 패턴
+
+### 패턴 1: "고성능 OLTP + 분석 격리 + DR"
+
+이 한 구성에 이번 주 개념 대부분이 들어간다.
+
+### 패턴 2: "스타트업 MVP에서 production까지 진화"
+
+### 패턴 3: "Compliance 강화 환경"
+
+HIPAA, PCI-DSS, ISO 27001 같은 인증을 받는 환경에서 쓰는 구성 예시다.
+<!-- /more -->
+
+## 5. 비용과 명령어
 
 | 옵션 | 약정 기간 | 비용 절감 |
 |------|---------|----------|
@@ -186,10 +211,6 @@ HIPAA, PCI-DSS, ISO 27001 같은 인증을 받는 환경에서 쓰는 구성 예
 | 3년 Standard RI All Upfront | 3년 | 약 60% |
 | Aurora Serverless v2 (안정 트래픽) | 없음 | -20% (오히려 비쌈) |
 | Aurora Serverless v2 (간헐 트래픽) | 없음 | 50-80% (사용 안 할 땐 0 ACU) |
-
-"비용 최적화" 시나리오에서는 트래픽 패턴이 안정적이면 Reserved Instance, 변동적이면 Serverless가 답이다. 변동의 기준은 "사용량이 시간대별로 5배 이상 차이" 정도로 보며, 그 미만이면 RI가 유리하다.
-
-## CLI/SDK 빠른 참조
 
 ```bash
 # RDS 생성 (Multi-AZ + 암호화 + IAM 인증)
@@ -239,16 +260,20 @@ aws rds create-db-proxy \
   --require-tls
 ```
 
-## 정리
+<!-- more -->
+"비용 최적화" 시나리오에서는 트래픽 패턴이 안정적이면 Reserved Instance, 변동적이면 Serverless가 답이다. 변동의 기준은 "사용량이 시간대별로 5배 이상 차이" 정도로 보며, 그 미만이면 RI가 유리하다.
+<!-- /more -->
 
-이번 주 내용은 두 가지로 압축된다.
+## 정리
 
 - **"관계형 vs 키-값", "강일관성 vs 최종일관성", "동기 복제 vs 비동기 복제" 같은 분산 시스템의 근본 trade-off가 AWS 데이터 서비스 선택에 그대로 투영된다.**
 - **같은 문제(가용성, 확장성, latency)에 RDS/Aurora/ElastiCache가 각자 다른 답을 가지며, 시험은 그 답들 중 "주어진 제약에서 가장 적절한 하나"를 묻는다.**
 
-다음 주는 NoSQL — DynamoDB — 로 넘어간다. DynamoDB는 RDS와 거의 정반대 철학(샤딩 자동, 강일관성 옵션, 무제한 확장, 관계형 모델 포기)을 가진 서비스다. 이번 주 RDS/Aurora를 이해하면 DynamoDB의 "왜 그렇게 다르게 설계됐나"가 훨씬 잘 보인다.
+<!-- more -->
+이번 주 내용은 두 가지로 압축된다.
 
----
+다음 주는 NoSQL — DynamoDB — 로 넘어간다. DynamoDB는 RDS와 거의 정반대 철학(샤딩 자동, 강일관성 옵션, 무제한 확장, 관계형 모델 포기)을 가진 서비스다. 이번 주 RDS/Aurora를 이해하면 DynamoDB의 "왜 그렇게 다르게 설계됐나"가 훨씬 잘 보인다.
+<!-- /more -->
 
 ## 📝 Week 7 종합 실전 시나리오 12문항
 

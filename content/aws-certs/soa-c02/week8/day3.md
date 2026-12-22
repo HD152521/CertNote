@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - NAT Gateway, VPC Endpoint, PrivateLink — VPC가 외부와 만나는 세 가지 방식
 
-VPC를 만들고 인스턴스를 프라이빗 서브넷에 두면 즉시 새 질문이 생긴다. "그럼 이 인스턴스는 어떻게 외부와 통신하지?" 답이 한 가지가 아니라 세 가지인 게 첫 번째 함정이다. 어디로 가는 트래픽이냐에 따라 NAT Gateway, VPC Endpoint, PrivateLink를 골라야 하고, 잘못 고르면 비용이 10배, 보안이 한 단계 약해진다.
+오늘은 VPC 밖으로 나가는 길을 본다. NAT Gateway, VPC Endpoint, PrivateLink, 비용 순서다.
 
-운영자가 가장 자주 받는 청구서 충격이 NAT Gateway 데이터 처리 비용이다. $0.045/GB가 별것 아닌 듯하지만, S3로 일 1TB를 보내는 ETL 환경에선 월 $1,350이 NAT GW로만 빠져나간다. 같은 트래픽을 Gateway Endpoint로 우회하면 그게 0원이 된다. 이 한 가지 사실만 알아도 SOA 시험 시나리오의 30%가 풀린다. 이 글은 세 가지 방식이 왜 각자 존재하는지, 어떤 트래픽이 어디로 가는지, 그리고 비용·보안·운영의 trade-off를 따라간다.
-
-## 외부 통신의 세 갈래 — 트래픽의 목적지로 결정된다
+## 1. 목적지에 따른 세 갈래
 
 프라이빗 서브넷 EC2가 외부로 나가는 트래픽은 목적지에 따라 셋으로 나뉜다.
 
@@ -15,14 +14,33 @@ VPC를 만들고 인스턴스를 프라이빗 서브넷에 두면 즉시 새 질
 | AWS 서비스 (나머지) | Interface Endpoint (PrivateLink) | 시간당 + GB당 | 백본 내부 |
 | 자사/타사 서비스 (다른 VPC/계정) | PrivateLink + Endpoint Service | 시간당 + GB당 | 백본 내부 |
 
+```demo
+w8d3-1-soa-c02
+```
+
+```check
+q: 프라이빗 서브넷에서 S3 접근 비용을 줄이려면?
+- NAT Gateway 추가
++ Gateway Endpoint
+- 퍼블릭 IP 부여
+why: Gateway Endpoint는 추가 요금이 없습니다.
+```
+
+<!-- more -->
+VPC를 만들고 인스턴스를 프라이빗 서브넷에 두면 즉시 새 질문이 생긴다. "그럼 이 인스턴스는 어떻게 외부와 통신하지?" 답이 한 가지가 아니라 세 가지인 게 첫 번째 함정이다. 어디로 가는 트래픽이냐에 따라 NAT Gateway, VPC Endpoint, PrivateLink를 골라야 하고, 잘못 고르면 비용이 10배, 보안이 한 단계 약해진다.
+
+운영자가 가장 자주 받는 청구서 충격이 NAT Gateway 데이터 처리 비용이다. $0.045/GB가 별것 아닌 듯하지만, S3로 일 1TB를 보내는 ETL 환경에선 월 $1,350이 NAT GW로만 빠져나간다. 같은 트래픽을 Gateway Endpoint로 우회하면 그게 0원이 된다. 이 한 가지 사실만 알아도 SOA 시험 시나리오의 30%가 풀린다. 이 글은 세 가지 방식이 왜 각자 존재하는지, 어떤 트래픽이 어디로 가는지, 그리고 비용·보안·운영의 trade-off를 따라간다.
+
 운영의 첫 번째 원칙: **AWS 서비스로 가는 트래픽은 절대 NAT GW를 거치지 않게 한다.** Gateway Endpoint(S3/DDB)나 Interface Endpoint(나머지)로 우회시켜 비용과 보안을 동시에 잡는다. 두 번째 원칙: **다른 VPC/계정의 서비스를 호출할 땐 PrivateLink**. 인터넷 거치지 않고 AWS 백본 내부로만 통신한다.
+<!-- /more -->
 
-![외부 인터넷은 NAT GW→IGW로 유료, S3·DynamoDB는 무료 Gateway Endpoint로, 나머지 AWS 서비스는 유료 Interface Endpoint로 — 뒤의 둘은 AWS 백본 안에서만 돈다](/diagrams/soa-c02-w8-egress-paths.svg)
-
-## NAT Gateway — 관리형이 만든 운영 단순성과 새 함정
+## 2. NAT Gateway
 
 NAT Gateway는 2015년 12월에 등장했다. 그 전엔 NAT Instance(EC2에 NAT 소프트웨어 설치)가 유일한 옵션이었고, 운영자가 직접 HA·확장·패치를 해야 했다. NAT GW는 이걸 AWS 관리형으로 바꾸면서 두 가지를 해결했다 — ① 자동 5 Gbps → 100 Gbps 확장, ② AZ 내 가용성(AWS가 책임).
 
+> ⚠️ **함정**: NAT GW에는 **Security Group을 부착할 수 없다**. NACL은 NAT GW가 있는 서브넷에 적용되니까 NACL로 통제는 가능하지만 SG는 불가. NAT Instance는 EC2라 SG 가능 — 이 차이가 시험 문제로 나온다.
+
+<!-- more -->
 내부 동작은 SNAT(Source NAT) + connection tracking이다. Private 인스턴스(10.0.10.5)가 외부 8.8.8.8로 패킷을 보내면, NAT GW가 source IP를 자기 자신의 Elastic IP(예: 52.0.0.10)로 바꿔서 IGW로 내보낸다. 응답이 8.8.8.8 → 52.0.0.10:43321로 돌아오면 connection tracking 테이블을 보고 원래 인스턴스(10.0.10.5)에 돌려준다.
 
 ### AZ 종속의 비밀
@@ -35,11 +53,7 @@ NAT GW는 만들 때 서브넷을 지정한다. 그 서브넷이 속한 AZ에 NA
 
 표준 패턴은 **AZ마다 NAT GW 하나 + 각 AZ의 Private 라우팅 테이블이 자기 AZ의 NAT를 가리킨다**. 라우팅 테이블도 AZ당 따로 만들어야 한다(공유하면 안 됨). 이게 시험과 실무 모두에서 가장 자주 확인되는 패턴이다.
 
-![NAT Gateway 하나를 다른 AZ가 건너 쓰는 구성과 AZ마다 NAT Gateway와 라우트 테이블을 두는 구성 비교](/diagrams/soa-c02-w8-nat-gateway-per-az.svg)
-
 2020년 Slack의 부분 장애 사후 분석에서 NAT GW의 connection tracking 한계가 화제가 됐다. AWS는 NAT GW의 destination당 동시 연결 수가 약 55,000개로 제한된다고 명시한다(정확히는 source IP × dest IP × dest port 조합 기준 port 사용량 한계). Slack은 단일 NAT GW 뒤에서 같은 외부 서비스로 동시 연결이 너무 많아 한계에 부딪혔고, 새 연결의 SYN이 ENOTCONN 또는 timeout으로 실패했다. 해결은 ① NAT GW를 여러 개로 sharding, ② Multi-IP NAT GW(2021년 도입 — 한 NAT GW에 EIP 여러 개 부여) 사용. 시험에는 이 정도 깊이로 안 나오지만 실무에선 대형 환경의 디버깅 단서가 된다.
-
-> ⚠️ **함정**: NAT GW에는 **Security Group을 부착할 수 없다**. NACL은 NAT GW가 있는 서브넷에 적용되니까 NACL로 통제는 가능하지만 SG는 불가. NAT Instance는 EC2라 SG 가능 — 이 차이가 시험 문제로 나온다.
 
 ### NAT Instance — 레거시인데 가끔 답일 때
 
@@ -50,11 +64,23 @@ NAT Instance는 거의 모든 케이스에서 NAT GW로 대체됐지만, 두 가
 ② **비용 극소화 환경**. NAT GW는 시간당 $0.045 + GB당 $0.045다. 거의 트래픽이 없는 dev/test 환경에서 t3.nano NAT Instance(시간당 $0.005)가 NAT GW(시간당 $0.045)의 1/9 비용이다. 단, 운영 부담을 직접 져야 한다(HA, 패치, AMI 관리).
 
 NAT Instance의 잘 알려진 함정 하나: **Source/Destination Check를 비활성화해야** 한다. EC2의 기본 동작은 "자기 자신이 src/dst가 아닌 패킷은 거부"인데, NAT는 다른 인스턴스의 패킷을 포워딩하므로 이 검사를 꺼야 한다. `aws ec2 modify-instance-attribute --instance-id i-xxx --no-source-dest-check`.
+<!-- /more -->
 
-## VPC Endpoint — Gateway vs Interface, 두 발명의 시간차
+## 3. VPC Endpoint
 
 VPC Endpoint는 두 단계로 도입됐다. 2015년 5월에 **Gateway Endpoint**(S3 전용), 2017년에 **Interface Endpoint**(PrivateLink). 이름이 비슷해서 같은 것으로 오해되지만 내부 구현이 완전히 다르다.
 
+| Endpoint | 역할 |
+|----------|------|
+| `com.amazonaws.{region}.ssm` | SSM API 호출 (Session 시작/종료) |
+| `com.amazonaws.{region}.ssmmessages` | Session Manager의 양방향 메시지 채널 |
+| `com.amazonaws.{region}.ec2messages` | SSM Agent ↔ Service 통신 (legacy 채널) |
+
+```demo
+w8d3-2-soa-c02
+```
+
+<!-- more -->
 ### Gateway Endpoint — 라우팅 테이블 트릭
 
 Gateway Endpoint는 본질적으로 **특별한 라우팅 항목**이다. 라우팅 테이블에 `pl-xxxxx → vpce-xxxxx`(prefix list로 표현된 S3 IP 대역) 같은 항목을 추가하면, 그 대역으로 가는 트래픽이 IGW가 아니라 endpoint를 거치게 된다. endpoint는 AWS 백본 내부로 패킷을 라우팅한다.
@@ -95,20 +121,33 @@ aws ec2 create-vpc-endpoint \
 
 사설 VPC(인터넷 차단)에서 SSM Session Manager를 쓰려면 **세 개의 Interface Endpoint**가 필요하다. 이게 SOA 시험 범위이다.
 
-| Endpoint | 역할 |
-|----------|------|
-| `com.amazonaws.{region}.ssm` | SSM API 호출 (Session 시작/종료) |
-| `com.amazonaws.{region}.ssmmessages` | Session Manager의 양방향 메시지 채널 |
-| `com.amazonaws.{region}.ec2messages` | SSM Agent ↔ Service 통신 (legacy 채널) |
-
 세 개가 다 필요한 이유는 SSM의 내부 아키텍처가 세 개의 채널로 분리돼 있어서다. 운영자가 흔히 빠지는 함정은 `ssm`만 만들고 끝낸다는 것 — Session이 안 열린다. 거기에 ECR로 컨테이너 이미지를 풀하려면 `ecr.api`와 `ecr.dkr`도, CloudWatch Logs 보내려면 `logs`도 추가해야 한다. 사설 환경의 엔드포인트 리스트는 보통 5-10개로 길어진다.
 
 Interface Endpoint의 사설 DNS는 Route 53 Private Hosted Zone을 자동 생성해서 동작한다. 그래서 VPC의 `enableDnsHostnames`와 `enableDnsSupport` 둘 다 켜져 있어야 한다 — Day 1에서 본 그 두 토글의 정확한 사용처가 여기다. 새 VPC를 직접 만들면 `enableDnsHostnames`가 기본 꺼져 있어서 Interface Endpoint를 만들고도 DNS resolve가 안 되는 흔한 사고가 발생한다.
+<!-- /more -->
 
-## PrivateLink — B2B SaaS의 인터넷 우회
+## 4. PrivateLink
 
 PrivateLink는 같은 메커니즘(Interface Endpoint)을 **자사 서비스 노출**에도 쓸 수 있게 확장한 것이다. 2017년 출시 후 B2B SaaS와 멀티 계정 환경의 표준 패턴이 됐다.
 
+1. **NLB**: 자사 서비스 앞단(보통 백엔드 마이크로서비스 클러스터). PrivateLink는 NLB만 지원 — ALB는 안 됨(2023년 ALB도 지원 시작했지만 시험 시점엔 NLB 기준).
+2. **Endpoint Service**: NLB를 VPC Endpoint Service로 등록. `vpce-svc-xxx` 식별자가 발급된다.
+3. **Allowed Principals**: 어느 AWS 계정/IAM 사용자가 이 endpoint에 연결할 수 있는지 화이트리스트.
+4. **Consumer VPC Endpoint**: 고객 계정에서 Interface Endpoint 생성, `service-name`을 `vpce-svc-xxx`로 지정. NLB와 사설 IP로 직접 통신.
+
+```demo
+privatelink-w8d3-soa-c02
+```
+
+```check
+q: CIDR이 겹치는 다른 계정에 서비스 하나만 노출하려면?
++ PrivateLink
+- VPC Peering
+- Internet Gateway
+why: PrivateLink는 서비스 단위이며 CIDR이 겹쳐도 됩니다.
+```
+
+<!-- more -->
 구성은 세 컴포넌트로 이루어진다.
 
 ```
@@ -133,11 +172,6 @@ PrivateLink는 같은 메커니즘(Interface Endpoint)을 **자사 서비스 노
 
 각 부분:
 
-1. **NLB**: 자사 서비스 앞단(보통 백엔드 마이크로서비스 클러스터). PrivateLink는 NLB만 지원 — ALB는 안 됨(2023년 ALB도 지원 시작했지만 시험 시점엔 NLB 기준).
-2. **Endpoint Service**: NLB를 VPC Endpoint Service로 등록. `vpce-svc-xxx` 식별자가 발급된다.
-3. **Allowed Principals**: 어느 AWS 계정/IAM 사용자가 이 endpoint에 연결할 수 있는지 화이트리스트.
-4. **Consumer VPC Endpoint**: 고객 계정에서 Interface Endpoint 생성, `service-name`을 `vpce-svc-xxx`로 지정. NLB와 사설 IP로 직접 통신.
-
 ### 왜 NLB만 — ALB가 아닌가
 
 처음 PrivateLink가 출시될 때 NLB만 지원한 이유는 **연결의 격리** 때문이다. ALB는 L7 reverse proxy라 TLS termination, 헤더 수정, path 라우팅을 수행한다 — 즉 ALB가 연결의 endpoint다. 그래서 ALB에 도착한 트래픽은 provider 측 ALB IP에서 출발한 새 연결로 백엔드에 도달한다.
@@ -160,13 +194,15 @@ NLB는 L4 pass-through에 가까워서 클라이언트 IP가 그대로 보존된
 PrivateLink의 결정적 장점은 **CIDR 충돌에 무관**하다는 점이다. Consumer VPC가 `10.0.0.0/16`, Provider VPC도 `10.0.0.0/16`이어도 정상 동작 — Consumer는 endpoint의 사설 IP(자기 서브넷에서 할당된 IP)로 호출하므로 Provider의 CIDR을 알 필요가 없다. B2B SaaS는 수백 고객의 VPC CIDR을 통제할 수 없으니 이 특성이 결정적이다.
 
 Snowflake, MongoDB Atlas, Confluent Cloud 같은 대형 SaaS들이 모두 PrivateLink로 고객 VPC와 연결한다. 예전엔 인터넷으로 접근하거나 VPC Peering으로 일일이 연결했는데, 후자는 고객마다 CIDR 충돌 협상이 필요해서 운영이 지옥이었다. PrivateLink 이후 "Endpoint Service 하나 만들고 고객 계정 ID만 화이트리스트에 추가"하면 끝나는 모델이 표준이 됐다. 2024년 기준 PrivateLink 카탈로그에 등록된 서비스가 수천 개에 달한다(AWS Marketplace의 SaaS 통합 표준).
+<!-- /more -->
 
-![제공자가 NLB 앞에 Endpoint Service 를 등록하고 허용 주체를 지정하면 소비자 VPC 가 인터페이스 엔드포인트의 사설 IP 로 연결하는 PrivateLink 구조](/diagrams/soa-c02-w8-privatelink.svg)
-
-## Endpoint Policy — 마지막 안전망
+## 5. Endpoint Policy
 
 Gateway Endpoint와 Interface Endpoint 모두 **Endpoint Policy**를 가질 수 있다. IAM Policy와 동일한 JSON 형식인데, "이 endpoint를 통해 가능한 API 호출"을 제한한다.
 
+> ⚠️ **함정**: Endpoint Policy는 IAM Policy의 **위에 얹는 추가 제약**이다. IAM이 허용 + Endpoint Policy도 허용 = 통과. IAM이 거부면 Endpoint Policy가 허용이어도 거부. 즉 Endpoint Policy로 권한을 늘릴 수는 없다. 시험에 "Endpoint Policy로 IAM에 없는 권한 부여"를 답으로 고르면 함정이다.
+
+<!-- more -->
 ```json
 {
   "Statement": [{
@@ -184,10 +220,9 @@ Gateway Endpoint와 Interface Endpoint 모두 **Endpoint Policy**를 가질 수 
 이 정책의 효과: 이 endpoint를 통해서는 `my-app-bucket`의 객체만, 그것도 우리 계정 자격증명으로만 접근 가능. 다른 계정의 버킷이나 다른 권한은 자동 거부. 데이터 유출 방지에 강력한 도구다.
 
 운영 패턴: ① 기본 Endpoint Policy는 `"Effect":"Allow","Action":"*","Resource":"*"`로 매우 열려 있음, ② 회사 정책상 "우리 계정 외부의 S3 버킷에 데이터 보내지 못하게"가 있다면 endpoint policy로 `aws:PrincipalAccount` 또는 `s3:ResourceAccount` 조건 추가, ③ Bucket Policy의 `aws:SourceVpce` 조건으로 반대 방향(특정 endpoint에서만 접근 허용)도 가능.
+<!-- /more -->
 
-> ⚠️ **함정**: Endpoint Policy는 IAM Policy의 **위에 얹는 추가 제약**이다. IAM이 허용 + Endpoint Policy도 허용 = 통과. IAM이 거부면 Endpoint Policy가 허용이어도 거부. 즉 Endpoint Policy로 권한을 늘릴 수는 없다. 시험에 "Endpoint Policy로 IAM에 없는 권한 부여"를 답으로 고르면 함정이다.
-
-## 비용 절감 우선순위 — NAT GW 청구서를 줄이는 순서
+## 6. NAT 비용 줄이기
 
 운영 환경에서 NAT GW 비용이 폭증하면 이 순서로 점검한다.
 
@@ -197,11 +232,13 @@ Gateway Endpoint와 Interface Endpoint 모두 **Endpoint Policy**를 가질 수 
 4. **SSM/Secrets Manager 호출** → 해당 Interface Endpoint.
 5. **외부 SaaS 호출(많은 데이터)** → PrivateLink로 가능한지 확인, 안 되면 NAT 트래픽으로 받아들임.
 
+<!-- more -->
 ECR 함정이 특히 흔한데, 컨테이너 이미지가 보통 100MB-1GB라 클러스터 100대가 같은 이미지를 풀하면 100GB의 NAT 트래픽이 발생한다. ECR Interface Endpoint(시간당 $0.01)는 즉시 비용 절감.
 
 ECR의 이미지 풀 트래픽은 두 부분으로 나뉜다. 메타데이터(manifest)는 ECR API로, 실제 이미지 레이어는 S3에서. 그래서 ECR Interface Endpoint만 만들고 S3 Gateway Endpoint를 안 만들면 레이어 다운로드 트래픽이 여전히 NAT GW로 간다. 둘 다 만들어야 완전히 우회된다. AWS 공식 문서에는 "ECR Endpoint를 쓰려면 S3 Endpoint도 필요"라고 명시돼 있는데 운영자들이 자주 놓친다.
+<!-- /more -->
 
-## 다른 클라우드와의 비교
+## 7. 다른 클라우드
 
 | 항목 | AWS | GCP | Azure |
 |------|-----|-----|-------|
@@ -216,11 +253,11 @@ GCP의 Private Service Connect와 Azure의 Private Link Service는 PrivateLink�
 
 VPC가 외부와 만나는 세 방식 — NAT Gateway, VPC Endpoint, PrivateLink — 는 트래픽의 목적지로 결정된다. 외부 인터넷은 NAT GW, AWS 서비스는 Endpoint, 다른 VPC/계정의 서비스는 PrivateLink. 잘못 골라서 NAT GW가 다 받게 두면 비용이 10배가 된다.
 
+<!-- more -->
 세 가지 절대 원칙. ① **NAT GW는 AZ당 하나**, 같은 AZ로 라우팅, ② **S3/DynamoDB는 Gateway Endpoint로 우회**(무료), ③ **SSM 사설 환경엔 3개 Interface Endpoint**. 이 세 가지가 시험과 실무 모두에서 등장한다.
 
 다음 글에선 VPC 여러 개를 묶고 온프레미스와 연결하는 — Transit Gateway, VPN, Direct Connect, Route 53 — 큰 그림을 본다. 단일 VPC의 외부 통신을 풀었다면, 다음은 "여러 VPC를 어떻게 한 네트워크처럼 운영할 것인가"다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

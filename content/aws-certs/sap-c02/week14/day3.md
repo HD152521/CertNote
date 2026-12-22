@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - Resilience Hub·Fault Injection Simulator — 카오스 엔지니어링의 탄생, Stop Condition의 안전 공학, DR 검증 자동화
 
 2010년 Netflix가 DVD 우편 사업에서 스트리밍으로, 자체 데이터센터에서 AWS로 옮기던 시기, 엔지니어들은 한 가지 두려운 진실을 마주했다 — **클라우드에서 인스턴스는 언제든 예고 없이 죽는다**. 이들의 대응은 직관에 반했다. "장애가 무서우니 피하자"가 아니라 "장애를 일부러, 자주, 평일 업무 시간에 일으켜 시스템이 그래도 버티는지 끊임없이 증명하자"였다. 그렇게 탄생한 것이 production에서 무작위로 인스턴스를 죽이는 **Chaos Monkey**이고, 이 발상이 곧 **카오스 엔지니어링(Chaos Engineering)**이라는 분야가 됐다.
@@ -12,13 +13,17 @@ SAP-C03 시험에서 복원력은 "Multi-AZ를 켰다"로 끝나지 않는다. P
 
 Resilience Hub의 가장 강력한 활용은 **CI/CD 파이프라인 통합**이다. 코드를 PR할 때마다 Resilience Hub가 resilience score를 계산하게 하면, 복원력을 코드 품질처럼 게이트로 강제할 수 있다 — "이 변경이 RTO를 악화시키면 머지 차단" 같은 정책이 가능해진다. 이는 **Resilience as Code**라 부를 만한 패러다임으로, 테스트 커버리지·보안 스캔처럼 복원력을 정량 지표로 만들어 회귀(regression)를 막는다. WA Tool이 정성적 인터뷰라면 Resilience Hub는 정량적·자동화된 RTO/RPO 평가라는 점이 차이다. 시험에서 "RTO/RPO 격차 자동 식별 + 구체적 권고 + CI/CD"가 보이면 Resilience Hub다.
 
+```demo
+w14d3-1-sap-c02
+```
+
+<!-- more -->
 > 🔍 **더 깊이**: Resilience Hub와 WA Tool은 영역이 겹치지만 다르다. WA Tool은 6 기둥 전체를 질문으로 평가하는 정성적 도구이고, Resilience Hub는 **Reliability 한 기둥의 RTO/RPO만을 깊게, 자동으로** 측정한다. 또 Resilience Hub는 실제 리소스를 검색해 분석하고 FIS 실험을 생성하는 반면, WA Tool은 사람의 답변에 의존한다. 시험에서 "6 기둥 구조화 평가"는 WA Tool, "RTO/RPO 정량 격차 + 실험 자동 생성"은 Resilience Hub로 갈린다.
+<!-- /more -->
 
 ## Fault Injection Simulator — 카오스의 관리형 구현
 
 FIS는 Netflix의 Chaos Monkey 발상을 AWS가 2021년 **관리형 서비스로 상품화**한 것이다. 핵심 구성은 **Experiment Template** — Targets(어떤 리소스에)와 Actions(어떤 장애를)의 조합이다.
-
-![FIS 실험은 Targets·Actions로 장애를 주입하고, CloudWatch 알람에 연결된 Stop Condition이 발동하면 진행 중인 모든 Action을 중지한다](/diagrams/sap-c02-w14-fis-experiment.svg)
 
 주입 가능한 장애의 종류가 풍부하다.
 
@@ -32,7 +37,13 @@ FIS는 Netflix의 Chaos Monkey 발상을 AWS가 2021년 **관리형 서비스로
 
 카오스 엔지니어링은 단순한 "장애 테스트"가 아니라 **과학적 실험 방법론**을 따른다. 정식 절차는 (1) 정상 상태(steady state)를 측정 가능한 지표로 정의(예: "초당 주문 처리율 1000"), (2) "장애가 나도 이 지표가 유지될 것"이라는 가설 수립, (3) 실제 장애 주입, (4) 가설 검증 — 지표가 유지되면 시스템이 복원력 있는 것이고, 무너지면 약점을 발견한 것이다. 이는 소프트웨어 공학에 실험과학의 가설-검증 루프를 들여온 것으로, "테스트는 알려진 것을 확인하고, 카오스 실험은 알려지지 않은 것을 발견한다"는 명제로 요약된다. 시험에서 FIS는 "사전에 모르던 복원력 약점을 production 전에 발견"하는 맥락으로 출제된다.
 
+```demo
+w14d3-2-sap-c02
+```
+
+<!-- more -->
 카오스 엔지니어링의 가치를 역으로 증명한 것이 **2012년 크리스마스이브 Netflix 대장애**다. AWS ELB의 us-east-1 장애로 Netflix 스트리밍이 크리스마스 시즌에 수 시간 멈췄다. Netflix는 이 사건 이후 단일 인스턴스를 죽이는 Chaos Monkey를 넘어 **전체 AWS 리전을 죽이는 시뮬레이션 도구 "Chaos Kong"**을 개발했고, 정기적으로 리전 장애를 모사해 다른 리전으로의 페일오버를 검증했다. 그 결과 이후 실제 AWS 리전 장애가 발생했을 때 사용자가 거의 눈치채지 못하게 흡수했다. 교훈: **페일오버는 평소에 자주 연습한 만큼만 실제 위기에서 작동한다**. 시험에서 "리전 장애 대비를 production 전에 정기 검증"이 보이면 FIS 기반 Game Day가 답이다.
+<!-- /more -->
 
 ## Stop Condition — 의도적 장애가 진짜 사고가 되지 않게
 
@@ -42,7 +53,21 @@ Stop Condition은 하나 이상의 **CloudWatch Alarm**과 연결된다. 실험 
 
 Stop Condition은 안전 공학의 **자동 안전 정지(fail-safe / dead-man's switch)** 원리를 클라우드에 구현한 것이다. 원자로의 SCRAM(긴급 정지), 엘리베이터의 비상 브레이크, 산업 기계의 안전 차단기와 같은 사상이다 — "위험 신호가 감지되면 사람의 판단을 기다리지 말고 자동으로 가장 안전한 상태로 복귀하라". 카오스 실험에서 이것이 없으면 실험자가 모니터링하다 반응하기 전에 사고가 커질 수 있다. FIS는 IAM Role 권한 분리(실험이 정의된 리소스에만 영향)와 영향 범위(blast radius) 사전 정의까지 결합해 다층 안전망을 만든다. 시험에서 "카오스 실험이 실제 사고로 번지지 않도록"은 Stop Condition의 직답 신호다.
 
+```demo
+w14d3-3-sap-c02
+```
+
+```check
+q: FIS 실험이 통제를 벗어나지 않게 하는 안전장치는?
+- Cost Explorer
++ Stop Condition(CloudWatch Alarm 연결)
+- Backup Vault Lock
+why: 알람이 발동하면 실험을 자동 중단합니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: FIS를 "장애를 일으키는 도구"로만 이해하면 시험에서 함정에 빠진다. FIS의 본질적 가치는 **Stop Condition·blast radius·IAM 분리로 둘러싸인 "통제된" 장애**라는 점이다. 보기에서 "Lambda로 직접 EC2를 종료" "Systems Manager로 수동 장애 주입" 같은 선택지는 안전장치가 없어 카오스 엔지니어링의 정석이 아니다. 시험에서 "운영 중 의도적 장애 + 알람 시 자동 중단"이라는 두 조건이 함께 나오면, 자동 중단(Stop Condition)을 내장한 FIS가 유일한 정답이다.
+<!-- /more -->
 
 ## DRS vs MGN — DR 위치를 가르는 같은 엔진, 다른 목적
 
@@ -59,9 +84,21 @@ Stop Condition은 안전 공학의 **자동 안전 정지(fail-safe / dead-man's
 
 핵심 판별은 **"옮기고 끝인가(MGN), 계속 유지하는가(DRS)"**다. 온프레미스 서버 200대를 AWS로 영구 이전하면 MGN(7R의 Rehost), 온프레미스를 그대로 두고 AWS에 24시간 DR 대기 환경을 유지하면 DRS다.
 
-DRS의 강점은 **블록 레벨 연속 복제 + 반복 가능한 Drill**이다. DR 사이트를 실제로 띄워 테스트(drill)한 뒤 다시 대기 상태로 돌릴 수 있어, "DR이 실제로 작동하는가"를 production에 영향 없이 정기 검증할 수 있다. 또 DRS는 복제된 데이터를 평소엔 저렴한 staging 영역에 보관하다가 페일오버 시점에만 실제 인스턴스로 변환(convert)하므로, Pilot Light에 가까운 비용 효율을 가진다. 시험에서 "온프레 + AWS 지속 DR + 정기 drill"은 DRS, "온프레 → AWS 영구 이전"은 MGN으로 정확히 갈린다.
+```demo
+w14d3-4-sap-c02
+```
 
-![MGN은 복제·테스트·한 번의 컷오버 후 소스를 폐기하고 DRS는 상시 복제와 반복 가능한 드릴로 장애 시에만 인스턴스를 띄우는 흐름 비교](/diagrams/sap-c02-w14-mgn-vs-drs-flow.svg)
+```check
+q: "옮기고 끝인가, 계속 유지하는가"에서 계속 유지는?
+- MGN
++ DRS
+- Backup
+why: DRS는 지속 복제와 반복 Drill입니다.
+```
+
+<!-- more -->
+DRS의 강점은 **블록 레벨 연속 복제 + 반복 가능한 Drill**이다. DR 사이트를 실제로 띄워 테스트(drill)한 뒤 다시 대기 상태로 돌릴 수 있어, "DR이 실제로 작동하는가"를 production에 영향 없이 정기 검증할 수 있다. 또 DRS는 복제된 데이터를 평소엔 저렴한 staging 영역에 보관하다가 페일오버 시점에만 실제 인스턴스로 변환(convert)하므로, Pilot Light에 가까운 비용 효율을 가진다. 시험에서 "온프레 + AWS 지속 DR + 정기 drill"은 DRS, "온프레 → AWS 영구 이전"은 MGN으로 정확히 갈린다.
+<!-- /more -->
 
 ## Route 53 ARC — Failover의 정밀 통제
 
@@ -73,15 +110,19 @@ DRS의 강점은 **블록 레벨 연속 복제 + 반복 가능한 Drill**이다.
 
 2021년 12월 7일 **AWS us-east-1 대장애**(약 7시간, API 게이트웨이·콘솔·다수 서비스 영향)는 내부 네트워크 디바이스 자동 확장의 예기치 못한 동작에서 시작됐다. 이 사건에서 일부 기업은 자동 health check가 정상/비정상을 오락가락 판정해 트래픽이 불안정하게 튀는 문제를 겪었다. ARC Routing Control처럼 **운영자가 명시적으로 "지금 us-west-2로 전환"을 결정**할 수 있는 구조였다면 더 통제된 대응이 가능했다. 또 이 장애는 "제어 평면(control plane)은 죽어도 데이터 평면(data plane)은 살 수 있게" 설계하라는 교훈을 남겼다 — ARC의 Routing Control 데이터 평면은 5개 리전에 분산돼 us-east-1이 죽어도 작동하도록 설계됐다. 시험에서 "자동 페일오버의 false positive가 우려되는 미션 크리티컬"은 ARC Routing Control이 시그널이다.
 
+```demo
+w14d3-5-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "한 핀테크가 us-east-1·us-west-2 Active-Active로 운영 중인데, 자동 health check가 부분 장애를 오판해 트래픽이 불안정하게 튀는 것을 막고, 장애 시 운영자가 직접 신중하게 페일오버를 결정하고 싶다. 무엇을 쓰나?" — 답: **Route 53 ARC Routing Control**. 자동 health check와 분리된 명시적 토글로 사람이 페일오버를 통제한다. 단순 Route 53 Health Check(자동)는 false positive 문제를 그대로 가지므로 부적합하다. "AZ만 격리"라면 Zonal Shift, "DR 준비 상태 지속 검증"이면 Readiness Check로 ARC 내에서도 기능이 갈린다.
+<!-- /more -->
 
 ## 정리
 
 복원력은 설계가 아니라 **검증**으로 완성된다. Resilience Hub는 RTO/RPO 격차를 자동 식별하고 구체적 권고와 FIS 실험을 생성하며, CI/CD에 통합해 복원력을 코드 품질처럼 게이트화한다. FIS는 Netflix가 창시한 카오스 엔지니어링을 관리형으로 구현하되, **Stop Condition·blast radius·IAM 분리**라는 안전 공학으로 의도적 장애가 진짜 사고가 되지 않게 막는다. DR 위치 구축은 목적에 따라 MGN(일회성 이전)·DRS(지속 DR)로 갈리고, 장애 시 트래픽 통제는 Route 53 ARC의 Routing Control(명시적 사람 결정)·Zonal Shift(AZ 격리)·Readiness Check(준비 검증)로 정밀화된다.
 
 SAP 시험 매핑: (1) "RTO/RPO 격차 자동 식별 + 권고 + CI/CD" → **Resilience Hub**, (2) "운영 중 의도적 장애 + 알람 시 자동 중단" → **FIS + Stop Condition**, (3) "온프레 → AWS 영구 이전" → **MGN**, (4) "온프레 + AWS 지속 DR + 정기 drill" → **DRS**, (5) "자동 페일오버 false positive 우려·사람이 명시적 결정" → **ARC Routing Control**, (6) "문제 AZ만 즉시 트래픽 제외" → **Zonal Shift**, (7) "DR 리전 준비 상태 지속 검증" → **Readiness Check**. 다음 day는 이 복원력의 데이터 계층(RDS·Aurora·DynamoDB Global의 Multi-AZ·Multi-Region) 선택을 파고든다.
-
----
 
 ## 📝 연습 문제
 

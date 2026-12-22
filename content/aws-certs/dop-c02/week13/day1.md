@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - Multi-AZ 고가용성: 복제 일관성·쿼럼·페일오버 뒤에 있는 분산 시스템 원리
 
 데이터베이스 가용성을 진지하게 들여다보면 결국 하나의 질문으로 돌아온다. "방금 커밋한 데이터는 서버가 죽어도 잃고 싶지 않다. 누군가는 그 데이터의 사본을 들고 있어야 한다. 사본은 언제, 몇 개, 어디에 둘 것인가?" 답은 결정적인 지점에서 갈린다. 동기 복제인가 비동기 복제인가, 단일 AZ인가 다중 AZ인가, 2-copy인가 6-copy 쿼럼인가. AWS의 RDS Multi-AZ, Aurora, ElastiCache는 "체크박스 하나로 고가용성"처럼 보이지만, 그 밑에는 1970년대부터 쌓인 분산 시스템 이론(복제, 합의, 쿼럼, CAP)이 깔려 있다. 오늘은 이 체크박스가 어떤 트레이드오프를 숨기고 있는지, Aurora가 왜 전통적 복제와 근본적으로 다른 스토리지 설계를 택했는지, 페일오버 시간(RTO)이 어디서 나오는지를 푼다.
-
-DOP-C02 시험에서 Multi-AZ는 "운영 우수성과 복원력"의 토대로 반복 등장한다. "이 DB의 RTO를 60초에서 30초로 줄여라", "HA를 보장하면서 읽기 트래픽을 분산하라", "페일오버 중에 애플리케이션 연결이 끊기지 않게 하라" 같은 시나리오가 대표적이다. 선택지가 동기/비동기, 쿼럼, 엔드포인트 중 무엇을 건드리는지 보이면 답이 나온다.
 
 ## 복제가 어려운 이유 — 동기와 비동기 사이의 근본적 긴장
 
@@ -12,7 +11,11 @@ DOP-C02 시험에서 Multi-AZ는 "운영 우수성과 복원력"의 토대로 �
 
 > 이 긴장은 분산 시스템 이론에서 **CAP 정리**(Eric Brewer, 2000년 PODC 기조연설. Gilbert & Lynch가 2002년 형식적으로 증명)와 이를 정교화한 **PACELC**(Daniel Abadi, 2012)로 정리된다. CAP는 "네트워크 파티션이 발생하면 일관성(Consistency)과 가용성(Availability) 중 하나를 골라야 한다"고 말한다. PACELC는 한 줄을 더한다. "파티션이 없을 때도(Else) 지연(Latency)과 일관성 중 하나를 골라야 한다." RDS Multi-AZ의 동기 복제는 PACELC로 PC/EC(일관성 우선, 지연 감수)다. DynamoDB Global Tables의 비동기 복제는 PA/EL(가용성·지연 우선, 일관성 일부 희생)이다. "체크박스 하나"는 사실 이 근본 지도 위의 좌표를 고르는 일이다.
 
+<!-- more -->
+DOP-C02 시험에서 Multi-AZ는 "운영 우수성과 복원력"의 토대로 반복 등장한다. "이 DB의 RTO를 60초에서 30초로 줄여라", "HA를 보장하면서 읽기 트래픽을 분산하라", "페일오버 중에 애플리케이션 연결이 끊기지 않게 하라" 같은 시나리오가 대표적이다. 선택지가 동기/비동기, 쿼럼, 엔드포인트 중 무엇을 건드리는지 보이면 답이 나온다.
+
 > RDS Multi-AZ의 "동기 복제"는 정확히 **물리적/블록 레벨 복제**다. MySQL의 논리 복제(binlog 기반, SQL/행 단위)가 아니라, 스토리지 엔진 아래에서 디스크 블록을 그대로 미러링한다(DRBD, Distributed Replicated Block Device와 비슷하다). 그래서 Standby는 Primary와 바이트 단위로 동일하고, Standby에서는 일반적인 읽기를 할 수 없다. Standby는 독립된 쿼리 엔진이 아니라 "그림자 디스크"이기 때문이다. 반면 Read Replica는 binlog/WAL 기반의 **논리적 비동기 복제**를 쓰므로 자기 쿼리 엔진을 갖고 읽기를 처리할 수 있다. "Multi-AZ Standby는 읽기가 안 되는데 Read Replica는 되는 이유"의 진짜 답이 이 물리/논리 복제의 차이다.
+<!-- /more -->
 
 ## RDS Multi-AZ — 동기 미러와 자동 페일오버
 
@@ -30,7 +33,17 @@ DOP-C02 시험에서 Multi-AZ는 "운영 우수성과 복원력"의 토대로 �
 
 > 준동기 복제의 "Standby 하나가 확인하면 커밋"은 **쿼럼(quorum)** 사고방식의 단순한 형태다. 분산 시스템에서 쿼럼은 "전원이 아니라 과반이 동의하면 진행한다"는 기법으로, 가용성과 일관성의 균형을 잡는 핵심 도구다. 쓰기 쿼럼(W)과 읽기 쿼럼(R)이 `W + R > N`(N = 전체 복제본 수)을 만족하면 모든 읽기가 최신 쓰기를 본 복제본을 최소 하나 거치므로 강한 일관성이 보장된다(Dynamo 논문, 2007). 준동기 Multi-AZ DB Cluster는 이를 관리형 RDS 안에서 단순화한 것이고, 쿼럼으로 구동되는 진짜 스토리지는 다음 절의 Aurora에 나온다.
 
-![세 AZ 에 Writer 1개와 읽기 가능한 Standby 2개를 두고 준동기로 복제하는 Multi-AZ DB 클러스터 구조](/diagrams/dop-c02-w13-multiaz-db-cluster.svg)
+```demo
+w13d1-1-dop-c02
+```
+
+```check
+q: 읽기 가능한 Standby 둘을 두고 35초 미만 페일오버를 얻는 구성은?
+- 기존 RDS Multi-AZ
++ Multi-AZ DB 클러스터
+- 읽기 전용 복제본 하나
+why: 기존 Multi-AZ는 Standby를 읽을 수 없고 60~120초가 걸립니다.
+```
 
 ## Aurora — 복제를 스토리지 계층으로 내리다
 
@@ -45,15 +58,19 @@ Aurora Cluster
         4/6 write quorum, 3/6 read quorum
 ```
 
-![RDS Multi-AZ, Multi-AZ DB 클러스터, Aurora 의 복제 구조 비교](/diagrams/dop-c02-w13-multiaz-vs-aurora.svg)
-
 쿼럼 숫자를 보면, 쓰기는 6개 중 **4개**가 확인하면 성공하고(4/6 write quorum), 읽기는 6개 중 **3개**만 있으면 된다(3/6 read quorum). `W(4) + R(3) = 7 > N(6)`이므로 쿼럼 교집합이 보장된다. 모든 읽기가 최신 쓰기를 가진 복사본을 최소 하나 거친다.
 
+```demo
+w13d1-4-dop-c02
+```
+
+<!-- more -->
 이 6/3/2 설계는 Aurora 논문(Verbitski et al., SIGMOD 2017, *"Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases"*)에 설명되어 있다. AZ 하나가 통째로 죽어 복사본 2개를 잃어도 남은 4개로 4/6 쓰기 쿼럼을 채울 수 있다. 같은 상황에서 복사본이 하나 더 죽어 총 3개를 잃어도 남은 3개로 읽을 수 있다(3/6 쿼럼). 이것이 **"AZ+1" 장애 모델**이다. AZ 전체 장애에 더해 디스크 장애 하나가 추가로 나도 데이터 손실이 없다.
 
 > 전통적 DB 복제가 느린 이유는 **전체 페이지**를 네트워크로 보내기 때문이다. MySQL은 더블라이트 버퍼, binlog, redo log, 데이터 페이지를 디스크와 복제본 양쪽에 써야 한다(쓰기 증폭). Aurora의 돌파구는 **"로그가 곧 데이터베이스"**라는 통찰이다. Writer는 변경된 페이지 전체가 아니라 **redo 로그 레코드**만 스토리지로 보낸다. 페이지 재구성은 스토리지 노드가 백그라운드에서 비동기로 한다. 네트워크 쓰기량이 몇 자릿수 줄고, 같은 하드웨어에서 처리량이 전통적 MySQL을 여러 배 앞선다. "쿼리 엔진이 같은데 Aurora가 MySQL/PostgreSQL보다 빠른 이유"의 진짜 답은 스토리지와 복제 계층을 완전히 다시 썼다는 것이다.
 
 > Netflix는 2008년 데이터센터 한 곳의 스토리지 손상 장애로 DVD 배송이 사흘간 멈췄다. 이 일이 "단일 장애점을 없애고 클라우드 분산 스토리지로 옮긴다"는 전략적 결정을 낳았다(Chaos Monkey의 씨앗이기도 했다). Aurora의 6-copy/3-AZ 설계는 이 교훈을 상용화한 것이다. "스토리지는 부분적으로 실패한다고 가정하고, 쿼럼으로 견디게 설계한다." 가용성은 장애를 피하는 것이 아니라, 장애가 나도 계속 동작하도록 설계하는 것이라는 원칙이다.
+<!-- /more -->
 
 ## Aurora 페일오버와 기능
 
@@ -76,7 +93,9 @@ Aurora의 Writer가 죽으면 Reader 하나(승격 우선순위(promotion tier)�
 
 > RDS Proxy의 커넥션 풀링은 새로운 개념이 아니다. 자바의 HikariCP/c3p0, PostgreSQL의 PgBouncer가 수십 년째 해온 일이다. DB 커넥션은 비싸기 때문에(메모리/프로세스 — PostgreSQL은 연결마다 프로세스를 생성한다) "요청마다 새 연결"은 안티패턴이다. 풀링은 비싼 객체를 미리 만들어 재사용하는 **객체 풀 패턴(object pool pattern)**이다. 서버리스 Lambda가 수천 개의 동시 실행을 띄우고 각각이 자기 연결을 열면 DB의 `max_connections`가 순식간에 바닥난다. RDS Proxy가 그 사이에서 연결을 다중화해 이를 막는다. 서버리스+RDS 조합에서는 사실상 RDS Proxy가 필수다.
 
-![RDS Proxy 가 커넥션 풀을 쥔 채 클라이언트 연결을 유지하고 페일오버 후 새 Primary 로 경로를 바꾸는 모습](/diagrams/dop-c02-w13-rds-proxy-failover.svg)
+```demo
+w13d1-2-dop-c02
+```
 
 ## ElastiCache Redis — 캐시의 고가용성
 
@@ -106,6 +125,7 @@ ElastiCache for Redis(지금은 Valkey 포함)는 **복제 그룹(replication gr
 오늘은 네 장의 그림을 봤다. 첫째, **복제는 동기/비동기와 RPO/지연 사이의 트레이드오프**이며 분산 시스템의 근본 좌표인 CAP/PACELC 위에 놓인다. 둘째, **RDS Multi-AZ는 블록 레벨 동기 미러링**(Standby는 읽기 불가)이고 **Read Replica는 논리적 비동기 복제**(읽기 가능, 별도 엔드포인트)다. 두 동작의 차이는 물리 복제와 논리 복제에서 비롯된다. 셋째, **Aurora는 복제를 스토리지로 분리하여 6-copy/3-AZ 쿼럼**(4/6 쓰기, 3/6 읽기)과 "로그가 곧 데이터베이스" 설계로 전통적 DB를 앞선다. 넷째, **RTO는 페일오버 후보의 가용 여부와 데이터 복사 필요 여부로 정해지며**, RDS Proxy는 커넥션 풀링으로 페일오버를 숨긴다.
 
 다음에는 이 고가용성을 여러 리전으로 확장한다. Route 53 라우팅, Aurora Global, DynamoDB Global Tables, KMS Multi-Region Key를 다룬다.
+
 
 ---
 

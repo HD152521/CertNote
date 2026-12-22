@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - 파일 공유와 옛 인터넷 서비스
 
-## 📌 핵심 정리
-
-- **NFS는 유닉스·리눅스끼리**, **삼바(Samba)는 리눅스와 윈도 사이**의 파일 공유다.
-- **삼바의 구성 요소는 SMB · CIFS · NetBIOS** 다. **RPC는 NFS 쪽**이라 여기 끼면 오답이다.
-- NFS 설정은 **`/etc/exports`**, 삼바 설정은 **`/etc/samba/smb.conf`** 다.
-- 웹 이전의 서비스들 — **Gopher(메뉴 방식 정보 검색) · Usenet(뉴스그룹) · Archie(FTP 검색)**.
-- **이름을 섞어 놓고 성격이 다른 것**을 고르게 하는 문제가 반복된다.
+오늘은 파일 공유 시스템 NFS 와 삼바를 견주고, 웹 이전의 옛 인터넷 서비스를 본다.
 
 ## NFS — 유닉스끼리
 
@@ -77,6 +72,18 @@ Filesystem          Size  Used Avail Use% Mounted on
 - NFS는 소유자를 **이름이 아니라 UID 번호**로 주고받는다. 서버에서 alice(uid 1001)의 파일은, 클라이언트에서 uid 1001을 가진 사람의 것으로 보인다. 4주 차에 본 "파일에는 번호가 저장된다"가 여기서도 그대로 통한다.
 - 포트는 **NFS가 2049번**, RPC 서비스의 위치를 알려 주는 **`rpcbind`가 111번**이다.
 
+```demo
+w10d4-nfs-linux-master-2
+```
+
+```check
+q: /etc/exports 를 고친 뒤 반영하는 명령은?
+- showmount -e
++ exportfs -r
+- mount -t nfs
+why: 고친 것만으로는 반영되지 않아 exportfs 가 필요합니다.
+```
+
 ## 삼바 — 윈도와
 
 | 항목 | 내용 |
@@ -130,8 +137,6 @@ testparm                           # smb.conf 문법 검사
 
 ### NFS와 삼바 비교
 
-![NFS와 삼바의 상대, 프로토콜, 설정 파일 비교](/diagrams/linux-master-2-w10-nfs-samba.svg)
-
 | 구분 | **NFS** | **삼바(Samba)** |
 |------|--------|---------------|
 | 상대 | **유닉스·리눅스** | **윈도** |
@@ -160,6 +165,18 @@ testparm                           # smb.conf 문법 검사
 | 클라이언트의 root가 만든 파일 소유자가 `nobody`(배포판에 따라 `nfsnobody`) | `root_squash`가 root를 낮춰 취급했다 | 정상 동작이다 |
 | 삼바 접속에서 비밀번호가 계속 거부된다 | 삼바 비밀번호를 등록하지 않았다 | `smbpasswd -a 사용자` |
 | `smb.conf`를 고친 뒤 공유가 사라졌다 | 문법 오류 | `testparm`으로 검사 |
+
+```demo
+w10d4-nfs-samba-pick-linux-master-2
+```
+
+```check
+q: 삼바의 구성 요소와 거리가 먼 것은?
+- NetBIOS
++ RPC
+- CIFS
+why: RPC 는 NFS 쪽입니다.
+```
 
 ## 웹 이전의 인터넷 서비스
 
@@ -208,6 +225,14 @@ testparm                           # smb.conf 문법 검사
 
 > 이 묶음이 그대로 문제가 된다. 예를 들어 **`WWW · SAMBA · TELNET · GOPHER`** 중에서 성격이 다른 것을 고르라면, **WWW·Gopher는 정보 검색**, **TELNET은 원격 접속**, **SAMBA는 파일 공유**이므로 무엇을 기준으로 묶는지 문장을 잘 읽어야 한다.
 
+```check
+q: 뉴스그룹(Usenet)이 쓰는 프로토콜은?
+- SMTP
++ NNTP
+- NTP
+why: NNTP 는 News 의 N 이 들어간 프로토콜입니다.
+```
+
 ## 그 밖의 서비스
 
 | 서비스 | 하는 일 | 포트 |
@@ -225,7 +250,16 @@ testparm                           # smb.conf 문법 검사
 
 > 내일은 이번 주의 인터넷 서비스를 한 장으로 묶어 정리한다.
 
-## 📖 용어
+## 정리와 직접 해보기
+
+- **NFS는 유닉스·리눅스끼리**, **삼바(Samba)는 리눅스와 윈도 사이**의 파일 공유다.
+- **삼바의 구성 요소는 SMB · CIFS · NetBIOS** 다. **RPC는 NFS 쪽**이라 여기 끼면 오답이다.
+- NFS 설정은 **`/etc/exports`**, 삼바 설정은 **`/etc/samba/smb.conf`** 다.
+- 웹 이전의 서비스들 — **Gopher(메뉴 방식 정보 검색) · Usenet(뉴스그룹) · Archie(FTP 검색)**.
+- **이름을 섞어 놓고 성격이 다른 것**을 고르게 하는 문제가 반복된다.
+
+<!-- more -->
+### 📖 용어
 
 - **NFS** : 유닉스·리눅스 사이의 파일 공유 시스템. RPC를 기반으로 하며 `/etc/exports`로 설정한다.
 - **RPC** : 원격 프로시저 호출. NFS가 사용하는 통신 방식이다.
@@ -235,6 +269,7 @@ testparm                           # smb.conf 문법 검사
 - **Gopher** : 메뉴 방식으로 정보를 찾던 웹 이전의 서비스.
 - **Usenet** : 주제별 뉴스그룹 서비스. NNTP 프로토콜을 사용한다.
 - **Archie** : FTP 서버에 있는 파일을 검색해 주던 서비스.
+<!-- /more -->
 
 ## 📝 연습 문제
 

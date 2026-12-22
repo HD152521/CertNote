@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 5 - Week 7 복습: 서버리스 CI/CD의 모든 조각을 한 그림에
 
 이번 주를 한 문장으로 정리하면 "**서버리스 워크로드의 CI/CD는 IaC 도구 선택부터 배포 전략, 워크플로 오케스트레이션까지 한 묶음으로 봐야 한다**"이다. 어제까지 본 SAM(Day 1), Serverless Framework·CDK(Day 2), Lambda Version·Alias·CodeDeploy Canary(Day 3), Step Functions(Day 4)는 모두 같은 그림의 다른 면이다. 시험에 나오는 시나리오 문제는 거의 항상 두세 개 도구를 결합한 형태로 출제되므로, 각 도구가 어디서 빛나고 어디서 약한지를 정확히 매칭하는 능력이 합격을 가른다.
-
-오늘은 이번 주 다섯 가지 핵심 축을 다시 정리하고, 실제 시험 패턴과 유사한 시나리오 12문항으로 종합 점검한다. 단순 사실 암기를 넘어 "이 시나리오의 어느 키워드가 어느 답을 호출하는지"의 매핑을 외워두는 게 목표다.
 
 ## 다섯 가지 축 정리
 
@@ -16,6 +15,13 @@
 | "멀티 클라우드 (AWS+GCP+Azure)" | **Terraform** | Provider 모델로 클라우드 무관 |
 | "CFN 거버넌스(StackSets, Drift) 그대로 + 서버리스 단순화" | **SAM** | CFN의 모든 기능 호환 |
 | "사내 9000 스택 + 표준 패턴 라이브러리 필요" | **CDK** | L3 Construct로 재사용 가능 추상화 |
+
+```demo
+w7d5-1-dop-c02
+```
+
+<!-- more -->
+오늘은 이번 주 다섯 가지 핵심 축을 다시 정리하고, 실제 시험 패턴과 유사한 시나리오 12문항으로 종합 점검한다. 단순 사실 암기를 넘어 "이 시나리오의 어느 키워드가 어느 답을 호출하는지"의 매핑을 외워두는 게 목표다.
 
 ### 축 2: Lambda 배포 — Version/Alias 모델
 
@@ -73,8 +79,7 @@ update-alias --function-version 7  →  live가 V7 가리킴
       ├─ TaskToken (사람 승인, 외부 시스템)
       └─ Distributed Map (대용량 병렬)
 ```
-
-![서버리스 CI/CD 통합 흐름: Git에서 Version 게시, Alias 가중치 시프트, 알람에 따른 완료 또는 롤백](/diagrams/dop-c02-w7-serverless-cicd-flow.svg)
+<!-- /more -->
 
 ## 헷갈리기 쉬운 비교표
 
@@ -91,11 +96,13 @@ update-alias --function-version 7  →  live가 V7 가리킴
 | `.sync` integration | `.waitForTaskToken` | 자동 완료 대기 vs 외부 콜백 대기 |
 | sam deploy | sam sync | CFN 표준 경로 vs 개발 가속·drift 위험 |
 
+<!-- more -->
 > 이 표의 모든 비교는 트레이드오프 모델의 전형이다. CAP 정리(2000년 Eric Brewer), PACELC(2010년 Daniel Abadi), Conway의 법칙(1968) 같은 시스템 디자인 원칙이 IaC와 워크플로 도구에도 동일하게 적용된다. 예를 들어 Standard SFn의 exactly-once는 가용성/성능을 일부 희생한 일관성 보장이고, Express의 at-least-once는 반대의 트레이드. 시험 시나리오는 거의 항상 "어느 trade가 더 중요한가"를 묻는다.
 
 > 🎯 **시나리오**: 이번 주 도구 5개의 결합으로 다음 그림을 그리는 문제가 시험에 나올 수 있다 — "CDK로 Lambda+DynamoDB+API Gateway 합성 → CodePipeline Source/Build → SAM Canary로 배포 → 30분 모니터링 → Step Functions로 멀티 리전 순차 배포 + 사람 승인". 이 흐름의 각 단계에서 어느 서비스가 책임지는지 묻는 문제가 출제될 수 있다.
 
 > 2023년 AWS Summit Seoul에서 한 핀테크 회사가 발표한 사례 — Lambda 1500개를 CDK + SAM 혼합으로 운영. 단순 서버리스(API+Lambda+Dynamo)는 SAM, 복잡 인프라(Lambda+EKS+OpenSearch+Step Functions)는 CDK, 배포 워크플로는 CodePipeline + Step Functions로 분리. 각 도구의 강점을 정확히 매칭한 결과 배포 시간 70% 단축. 시험에서 "여러 도구를 어떻게 조합?"의 답은 "각 도구의 강점에 맞춰 분리" — 한 도구로 모든 걸 하려는 건 안티패턴.
+<!-- /more -->
 
 ## 핵심 함정 정리
 
@@ -113,7 +120,10 @@ update-alias --function-version 7  →  live가 V7 가리킴
 
 > **함정 7**: Alias weighted routing은 primary + 1 additional만. 3-way는 ALB target group이나 Route 53 weighted 필요.
 
+<!-- more -->
 > **함정 8**: Step Functions Express는 TaskToken 미지원. 사람 승인 워크플로는 반드시 Standard.
+<!-- /more -->
+
 
 ---
 

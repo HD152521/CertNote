@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - AppSync GraphQL과 SQS/SNS/Kinesis 메시징의 본질
 
 마이크로서비스가 일정 규모를 넘어가면 클라이언트-서버 간의 데이터 계약이 큰 운영 비용이 된다. 모바일 앱이 "주문 상세 + 사용자 + 배송지 + 결제 수단"을 한 화면에 보여주려면 REST API 4-5개를 동시에 호출하고 클라이언트에서 합쳐야 한다. 화면이 바뀌면 백엔드 API도 바뀐다. 이 결합을 깨는 답이 **GraphQL**이고, AWS에서는 **AppSync**가 그 매니지드 서비스다.
@@ -28,6 +29,10 @@ query GetOrderScreen($id: ID!) {
 
 GraphQL은 SDL(Schema Definition Language)로 타입 시스템을 정의하고, 쿼리는 그 타입에 대한 선언적 traversal이다. 본질적으로 **dependency-typed query language**라고 볼 수 있다. 트레이드오프: REST의 단순 HTTP 캐싱(URL 기반)이 안 되고, query complexity 공격(클라이언트가 무거운 쿼리로 백엔드를 마비)을 막기 위한 depth limit / cost analysis가 필요. Apollo 팀의 *Production-Ready GraphQL*(O'Reilly)이 운영 관점에서 가장 좋은 참고서.
 
+```demo
+w8d4-1-sap-c02
+```
+
 ## AppSync — AWS의 매니지드 GraphQL
 
 AppSync는 GraphQL 서버를 매니지드로 제공하면서 AWS 데이터 소스(DynamoDB, Lambda, HTTP, RDS Aurora Serverless, OpenSearch, EventBridge)에 직접 resolver를 매핑한다. resolver는 VTL(Velocity Template Language) 또는 JavaScript로 작성.
@@ -44,6 +49,19 @@ AppSync는 GraphQL 서버를 매니지드로 제공하면서 AWS 데이터 소�
 
 전통적 BFF(Backend For Frontend)는 GraphQL 서버 → Lambda → DynamoDB 3-hop이다. AppSync direct resolver는 GraphQL 서버 → DynamoDB 1-hop으로 줄인다. Lambda 비용·콜드 스타트·운영 부담이 사라진다.
 
+```demo
+w8d4-2-sap-c02
+```
+
+```check
+q: AppSync API Key의 성격은?
+- 강한 사용자 인증
++ 인증이 아니라 식별. 보안 용도로 부적합
+- 만료가 없다
+why: throttling·analytics에는 유용하지만 보호 수단은 아닙니다.
+```
+
+<!-- more -->
 ```javascript
 // JavaScript resolver (2022~)
 export function request(ctx) {
@@ -92,6 +110,7 @@ mutation이 발생하면 AppSync가 매칭되는 모든 구독자에게 push. �
 한 API에 여러 모드를 동시 활성화 가능. 예: 익명 조회는 API Key, 사용자 데이터 변경은 Cognito.
 
 > ⚠️ **함정**: AppSync API Key는 **인증이 아니라 식별**이다. throttling·analytics에는 유용하지만 보안 경계로 보면 안 된다. 운영 환경에서는 거의 Cognito 또는 IAM이 답.
+<!-- /more -->
 
 ## SQS — 1회 소비 큐의 표준
 
@@ -111,6 +130,19 @@ FIFO의 throughput 한도(기본 300)는 **High Throughput FIFO** 옵션으로 p
 
 분산 시스템에서 "exactly-once delivery"는 이론적으로 불가능하다. FLP impossibility(1985) + Two Generals 문제 때문. SQS FIFO의 "exactly-once processing"은 정확히는 "5분 deduplication window 안에서 idempotent processing"이다. 소비자가 메시지를 처리하고 ack 보내기 직전에 죽으면 재전송되어 중복 처리될 수 있다. 그래서 application 레벨 idempotency(예: `idempotencyKey`)가 여전히 필요.
 
+```demo
+w8d4-3-sap-c02
+```
+
+```check
+q: SQS FIFO 큐 이름 규칙은?
+- 임의
++ .fifo 접미사 필수
+- fifo- 접두사
+why: .fifo 접미사가 필수입니다.
+```
+
+<!-- more -->
 ### Visibility Timeout — 처리 중 잠금
 
 소비자가 메시지를 받으면 **visibility timeout**(기본 30초) 동안 다른 소비자에게 안 보이게 잠긴다. 그동안 처리 완료 + delete 호출하면 큐에서 사라지고, 실패하면 timeout 후 다시 가시화되어 다른 워커가 가져간다.
@@ -133,6 +165,7 @@ DLQ로 가는 메시지의 원인 분석은:
 - 코드 버그로 무한 throw
 
 2018년 한 음악 스트리밍 회사가 "결제 처리 SQS 큐의 DLQ에 메시지 5,000건 쌓임" 알림을 받았다. 원인 분석 결과 며칠 전 결제 게이트웨이 SDK 업데이트가 특정 카드 번호 형식을 reject하는 버그를 도입했다. fix 배포 후 DLQ 메시지를 main 큐로 redrive해 5,000건 모두 정상 처리. DLQ가 없었다면 메시지가 영원히 손실됐을 것. SAP 시험 패턴: "처리 실패 메시지 격리 + maxReceiveCount" → DLQ.
+<!-- /more -->
 
 ## SNS — Pub/Sub Fan-out의 표준
 
@@ -162,6 +195,15 @@ Topic에 publish된 메시지를 각 subscriber가 모두 받지 않고, 필터 
 
 2020년 추가. SQS FIFO만 subscriber로 둘 수 있고, MessageGroupId 단위로 순서 + 중복 제거를 보장하면서 fan-out.
 
+```check
+q: SNS 표준 토픽은 메시지를 보존하는가?
+- 보존한다
++ 보존하지 않는다. publish 즉시 fan-out 한다
+- 14일 보존한다
+why: 보존이 필요하면 SQS 구독으로 받아 둡니다.
+```
+
+<!-- more -->
 ```
 [Publisher FIFO] → [SNS FIFO Topic] ─┬─► SQS FIFO A (분석)
                                      ├─► SQS FIFO B (회계)
@@ -175,6 +217,7 @@ Topic에 publish된 메시지를 각 subscriber가 모두 받지 않고, 필터 
 SNS Topic 정책에 다른 계정 ARN을 허용하면 cross-account subscription. EventBridge처럼 멀티 계정 fan-out에 쓰인다. Cross-region delivery는 subscriber endpoint가 다른 region이면 자동.
 
 > ⚠️ **함정**: "SNS는 메시지 보존을 안 한다"는 사실이 시험 범위에 든다. SNS는 publish 즉시 fan-out하고 저장하지 않는다. Subscriber가 일시적으로 다운돼도 SNS가 retry는 하지만, retry 한도 초과하면 메시지 손실. 보존이 필요하면 SNS → SQS subscription으로 SQS에 버퍼링하거나 EventBridge Archive로 보존.
+<!-- /more -->
 
 ## SNS Fan-out + SQS — 대표 패턴
 
@@ -196,7 +239,9 @@ SQS subscription으로 fan-out하는 이유:
 
 > 🎯 **시나리오**: "한 OTT 서비스가 비디오 업로드 완료 이벤트를 발생시키면 (1) 트랜스코딩 (2) 썸네일 생성 (3) 검색 인덱싱 (4) audit log 4개 다운스트림이 각자 처리한다. 가장 적합한 구성은?" — 답은 **SNS Topic + 4개 SQS subscription**. 각 다운스트림이 자체 속도로 폴 + 실패 시 DLQ로 격리. EventBridge도 가능하지만 단순 fan-out 4개면 SNS가 가장 저렴.
 
-![SNS 토픽 하나가 구독별 필터 정책으로 여러 SQS 큐와 Lambda에 메시지를 나눠 주고, 각 소비자는 자기 속도로 처리하며 실패는 DLQ로 격리된다](/diagrams/sap-c02-w8-sns-sqs-fanout.svg)
+```demo
+w8d4-5-sap-c02
+```
 
 ## Kinesis Data Streams — 재처리 가능한 스트림
 
@@ -217,6 +262,19 @@ Producer가 record를 보낼 때 partition key를 지정. 같은 key는 같은 s
 
 Partition key 선택이 핵심이다. 잘못 고르면 **hot shard**가 생긴다. 예: `region`을 key로 쓰면 us-east-1 region 트래픽이 한 shard에 몰림. 일반적으로 user_id, session_id 같이 cardinality가 충분히 높은 키를 선택. AWS는 partition key를 MD5로 해싱해 shard에 매핑하므로 키 분포가 균일하면 자동으로 균등 분산.
 
+```demo
+w8d4-6-sap-c02
+```
+
+```check
+q: 같은 이벤트를 여러 소비자가 각자 처리하고 재읽기도 하려면?
+- SQS Standard
++ Kinesis Data Streams
+- SNS
+why: Kinesis는 스트림을 offset으로 읽어 다중 소비와 재처리가 가능합니다.
+```
+
+<!-- more -->
 ### Consumer 모델 — Standard vs Enhanced Fan-out
 
 - **Standard (shared)**: 모든 consumer가 shard당 2MB/s를 공유. 5개 consumer면 각자 약 400KB/s.
@@ -236,9 +294,8 @@ Partition key 선택이 핵심이다. 잘못 고르면 **hot shard**가 생긴�
 | 사용처 | 작업 큐, 백그라운드 처리 | 실시간 분석, 시계열, 다중 소비 |
 | 가격 | 요청당 | Shard-hour + PUT payload unit |
 
-![SQS는 한 워커가 메시지를 수신·삭제하면 그 메시지가 모두에게서 사라지지만, Kinesis는 레코드를 보존 기간 동안 유지해 여러 Consumer가 각자 자기 오프셋으로 독립적으로 다시 읽을 수 있다](/diagrams/sap-c02-w8-sqs-vs-kinesis-consumption.svg)
-
 > 🎯 **시나리오**: "한 광고 플랫폼이 사용자 클릭 이벤트를 실시간 분석(시간당 집계)과 동시에 ML 학습용 raw 데이터로 7일간 보존해 재처리한다. 가장 적합한 구성은?" — 답은 **Kinesis Data Streams (7일 보존) + Lambda(실시간 집계 consumer) + Firehose(S3 보존 consumer, EFO)**. SQS는 다중 소비자와 재처리 불가. EFO로 두 consumer가 서로 영향 없이 동시 처리.
+<!-- /more -->
 
 ## Kinesis Firehose — Delivery Stream
 
@@ -250,6 +307,14 @@ Firehose는 Kinesis Data Streams과 이름은 비슷하지만 본질이 다르�
 - **압축**: GZIP, Snappy
 
 Firehose는 shard 관리·partition key·offset 같은 개념이 없다. 그냥 데이터를 받아 buffer + transform + deliver. ELT 파이프라인의 표준 입구.
+
+```check
+q: Firehose의 성격은?
+- 재처리 가능한 스트림 저장소
++ 목적지(S3·Redshift 등)로 자동 배달하는 서비스
+- 메시지 큐
+why: Data Streams와 이름만 비슷하며 배달 전용입니다.
+```
 
 ## MSK (Managed Kafka)
 
@@ -295,9 +360,15 @@ ESM의 **ReportBatchItemFailures** 패턴은 시험 범위에 든다. 기본 동
                        [SQS 분석]      [SQS 알림] → Worker
 ```
 
+```demo
+w8d4-10-sap-c02
+```
+
+<!-- more -->
 AppSync가 client interface, DDB Streams가 source-of-truth 변경 이벤트, EventBridge가 분배, Step Functions/SNS/Kinesis가 각자 역할.
 
 2023년 Goldman Sachs의 내부 트레이딩 플랫폼은 AppSync로 클라이언트 GraphQL을 받고, mutation이 발생하면 DDB Streams → EventBridge로 이벤트 흘러나가 risk engine, audit, downstream alert에 fan-out하는 구조를 발표. 이전 모놀리식 REST + 직접 호출 체인에서 마이크로서비스 EDA로 전환하면서 새 기능 개발 속도가 2배 빨라졌다고 보고.
+<!-- /more -->
 
 ## 정리
 
@@ -319,8 +390,6 @@ GraphQL·SQS·SNS·Kinesis·MSK·Firehose는 모두 "데이터를 어떻게 옮�
 - "Kafka 표준 + 이식성" → **MSK**
 
 다음 day(week 마무리)는 종합 시나리오 10문항으로 week 8 전체를 정리한다.
-
----
 
 ## 📝 연습 문제
 

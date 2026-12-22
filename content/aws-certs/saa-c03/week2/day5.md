@@ -1,48 +1,11 @@
+<!-- layout: steps -->
 # Day 5 - Week 2 종합: 패킷이 흐르는 길을 한 번 더 그리기
 
-VPC는 작은 박스 하나가 아니라 라우팅 테이블 + 게이트웨이 + 방화벽 + 엔드포인트의 합주다. 시험에서 "이 시나리오에 가장 적절한 네트워크 설계는?" 류 문제가 나오면, 머릿속에서 패킷이 어디서 출발해 어디서 막히고 어디로 빠지는지를 그릴 수 있어야 답이 보인다. 한 주 동안 다룬 모든 서비스 — IGW, NAT GW, Bastion/SSM, SG, NACL, Flow Logs, Peering, TGW, Endpoint, VPN, DX — 가 결국 *패킷의 흐름*을 어떻게 통제하느냐의 다른 측면일 뿐이다.
+2주차를 시험 문장으로 다시 본다. 패킷이 어디서 막히는지 위에서 아래로 따라간다.
+
+## 1. 라우팅과 방화벽, 두 축
 
 Week 2를 한 문장으로 압축하면 이렇다. **VPC 네트워킹의 모든 결정은 "이 패킷을 어디로 보낼 것인가(라우팅)"와 "이 패킷을 통과시킬 것인가(방화벽)" 두 축의 조합이다.** 라우팅은 *목적지*를 정하고, 방화벽은 *허가*를 정한다. 게이트웨이(IGW/NAT/VGW/TGW)는 라우팅 축의 목적지 후보들이고, SG·NACL은 방화벽 축의 정책 엔진이며, 엔드포인트(Gateway/Interface)는 "AWS 서비스로 가는 패킷을 인터넷 밖으로 안 내보내는" 특수 라우팅이다. 이 두 축으로 모든 컴포넌트를 분류해 보면 한 주의 지식이 한 장의 격자 위에 정렬된다.
-
-이 글은 Week 2의 모든 조각을 한 그림 위에 다시 얹는다. 그리고 시나리오 매핑 표 + 자주 틀리는 함정 + 실제 사고 사례를 한 번 더 정리해서 시험 직전 단권화 자료로 쓸 수 있게 한다. 단순 암기가 아니라 *왜 그 설계가 정답인지*를 패킷의 관점에서 복원하는 게 목표다.
-
-## VPC 토폴로지 종합 다이어그램
-
-```
-                  [ Internet ]
-                       ↑
-                  [ IGW ]
-                       │
-  ┌────────────────────┼──────────────────────────┐
-  │  VPC 10.0.0.0/16   │                          │
-  │                                                │
-  │  Public Subnet 10.0.0.0/24 (AZ-a)              │
-  │   ├─ Bastion / ALB / NAT GW (EIP)              │
-  │   └─ Route: 0.0.0.0/0 → IGW                    │
-  │                                                │
-  │  Private Subnet 10.0.10.0/24 (AZ-a)            │
-  │   ├─ App EC2 / ECS Task                        │
-  │   └─ Route: 0.0.0.0/0 → NAT GW                 │
-  │                                                │
-  │  DB Subnet 10.0.20.0/24 (AZ-a)                 │
-  │   ├─ RDS (no public)                           │
-  │   └─ Route: local only                         │
-  │                                                │
-  │  (AZ-b, AZ-c도 같은 구조)                       │
-  │                                                │
-  │  Gateway Endpoint → S3, DynamoDB               │
-  │  Interface Endpoint → SSM, ECR, Secrets...     │
-  │                                                │
-  └────────────────────┬───────────────────────────┘
-                       │
-                  [ TGW ] ─── 다른 VPC, 온프레미스
-```
-
-이 토폴로지가 SAA 시나리오 문제의 *기본 배경*이다. 거의 모든 네트워크 시나리오는 이 그림 위에 "여기서 어떤 컴포넌트가 빠졌는가" 또는 "이 컴포넌트를 추가하려면 무엇이 필요한가"를 묻는 형태로 변형된다. 그림을 따라 패킷 하나를 손가락으로 짚어 보면 이렇다. DB 서브넷의 인스턴스(예: DB 서버 EC2의 S3 백업, RDS S3 import/export)가 S3에 쓴다고 하면, 그 패킷은 `local` 라우팅을 벗어나 어디로 가야 하는가? IGW로 가면 인터넷 노출이고, NAT GW로 가면 비용이 발생한다. 정답은 Gateway Endpoint로 빠져 AWS 백본으로 직행하는 것이다 — 이 한 줄의 추론이 시나리오 문제 절반의 골격이다.
-
-이 토폴로지는 *hub-and-spoke* + *3-tier* 두 고전 패턴의 합성이다. 3-tier(Presentation/Application/Data)는 1990년대 후반 엔터프라이즈 아키텍처에서 왔고, hub-and-spoke는 1950년대 항공 노선 설계(Delta가 애틀랜타 허브로 개척)에서 유래해 1990년대 WAN 설계로 넘어왔다. TGW는 정확히 이 hub-and-spoke를 네트워크 코어에 구현한 것이다. AWS가 2018년 re:Invent에서 TGW를 발표하기 전까지는 VPC Peering 풀메시(O(n²) 연결)로 같은 걸 흉내 냈는데, 이건 hub-and-spoke가 아니라 *point-to-point mesh*라서 VPC가 늘수록 관리가 기하급수로 폭증했다.
-
-## 두 축으로 보는 Week 2 격자
 
 | 컴포넌트 | 라우팅 축(어디로) | 방화벽 축(허가) |
 |---------|--------------|------------|
@@ -58,7 +21,37 @@ Week 2를 한 문장으로 압축하면 이렇다. **VPC 네트워킹의 모든 
 
 이 격자가 머릿속에 있으면 "이 시나리오는 라우팅 문제인가 방화벽 문제인가"를 즉시 분리할 수 있다. "응답이 안 온다"는 보통 방화벽(NACL stateless) 문제고, "패킷이 아예 안 나간다"는 보통 라우팅(경로 누락) 문제다.
 
-## 시나리오 키워드 → 정답 매핑
+```demo
+week2-axes
+```
+
+<!-- more -->
+VPC는 작은 박스 하나가 아니라 라우팅 테이블 + 게이트웨이 + 방화벽 + 엔드포인트의 합주다. 시험에서 "이 시나리오에 가장 적절한 네트워크 설계는?" 류 문제가 나오면, 머릿속에서 패킷이 어디서 출발해 어디서 막히고 어디로 빠지는지를 그릴 수 있어야 답이 보인다. 한 주 동안 다룬 모든 서비스 — IGW, NAT GW, Bastion/SSM, SG, NACL, Flow Logs, Peering, TGW, Endpoint, VPN, DX — 가 결국 *패킷의 흐름*을 어떻게 통제하느냐의 다른 측면일 뿐이다.
+
+이 글은 Week 2의 모든 조각을 한 그림 위에 다시 얹는다. 그리고 시나리오 매핑 표 + 자주 틀리는 함정 + 실제 사고 사례를 한 번 더 정리해서 시험 직전 단권화 자료로 쓸 수 있게 한다. 단순 암기가 아니라 *왜 그 설계가 정답인지*를 패킷의 관점에서 복원하는 게 목표다.
+<!-- /more -->
+
+## 2. 한 장의 토폴로지
+
+이 토폴로지가 SAA 시나리오 문제의 *기본 배경*이다. 거의 모든 네트워크 시나리오는 이 그림 위에 "여기서 어떤 컴포넌트가 빠졌는가" 또는 "이 컴포넌트를 추가하려면 무엇이 필요한가"를 묻는 형태로 변형된다. 그림을 따라 패킷 하나를 손가락으로 짚어 보면 이렇다. DB 서브넷의 인스턴스(예: DB 서버 EC2의 S3 백업, RDS S3 import/export)가 S3에 쓴다고 하면, 그 패킷은 `local` 라우팅을 벗어나 어디로 가야 하는가? IGW로 가면 인터넷 노출이고, NAT GW로 가면 비용이 발생한다. 정답은 Gateway Endpoint로 빠져 AWS 백본으로 직행하는 것이다 — 이 한 줄의 추론이 시나리오 문제 절반의 골격이다.
+
+```demo
+db-to-s3
+```
+
+```check
+q: DB 서브넷의 인스턴스가 S3에 백업을 쓴다. 가장 알맞은 경로는?
+- IGW
+- NAT Gateway
++ Gateway Endpoint
+why: 인터넷을 거치지 않고 무료인 Gateway Endpoint가 정답입니다.
+```
+
+<!-- more -->
+이 토폴로지는 *hub-and-spoke* + *3-tier* 두 고전 패턴의 합성이다. 3-tier(Presentation/Application/Data)는 1990년대 후반 엔터프라이즈 아키텍처에서 왔고, hub-and-spoke는 1950년대 항공 노선 설계(Delta가 애틀랜타 허브로 개척)에서 유래해 1990년대 WAN 설계로 넘어왔다. TGW는 정확히 이 hub-and-spoke를 네트워크 코어에 구현한 것이다. AWS가 2018년 re:Invent에서 TGW를 발표하기 전까지는 VPC Peering 풀메시(O(n²) 연결)로 같은 걸 흉내 냈는데, 이건 hub-and-spoke가 아니라 *point-to-point mesh*라서 VPC가 늘수록 관리가 기하급수로 폭증했다.
+<!-- /more -->
+
+## 3. 시나리오 키워드
 
 | 키워드 | 정답 |
 |--------|------|
@@ -86,7 +79,15 @@ Week 2를 한 문장으로 압축하면 이렇다. **VPC 네트워킹의 모든 
 
 이 매핑표의 함정은 *키워드가 둘 이상 섞인* 복합 시나리오다. SAA-C03은 단순 "키워드→서비스" 1:1 매칭을 줄이고, "비용 최적화 + 고가용성 + 규제 준수"처럼 제약을 3개 이상 겹쳐서 *최선의 trade-off*를 고르게 만든다. 예를 들어 "온프레미스를 저지연으로 연결하되 회선 장애에도 끊기면 안 된다"면 DX 단독이 아니라 **DX + Site-to-Site VPN backup**이 정답이다. DX는 물리 회선이라 장애 시 복구가 느리고, VPN은 인터넷 기반이라 즉시 페일오버가 된다. 두 키워드("저지연" + "장애 무중단")가 충돌하는 듯 보이지만 실제로는 *조합*이 답인 패턴이 시험에 나온다.
 
-## SG vs NACL 핵심 한 줄
+```check
+q: 온프레미스를 저지연으로 연결하되 회선 장애에도 끊기면 안 된다. 답은?
+- Direct Connect 단독
+- Site-to-Site VPN 단독
++ Direct Connect와 VPN 백업
+why: 저지연은 DX가, 즉시 페일오버는 VPN이 맡는 조합이 답입니다.
+```
+
+## 4. SG와 NACL 다시 보기
 
 | | SG | NACL |
 |---|---|---|
@@ -96,11 +97,13 @@ Week 2를 한 문장으로 압축하면 이렇다. **VPC 네트워킹의 모든 
 | Source | IP, SG, prefix list | IP만 |
 | 평가 | 모든 룰 합집합 | 번호 순 첫 매칭 |
 
-SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux netfilter의 conntrack 테이블과 같은 개념으로, outbound로 나간 connection의 5-tuple(src IP/port, dst IP/port, protocol)을 기억해 두었다가 그 응답 패킷을 자동 허용한다. 반면 NACL은 이 상태 테이블이 없어서 — 진짜로 *각 패킷을 독립적으로* 평가한다. 이게 NACL이 ephemeral port range를 따로 열어야 하는 근본 이유다. AWS Nitro 카드가 SG conntrack을 하드웨어 가속으로 처리하기 때문에 SG는 거의 무비용으로 stateful을 제공하지만, 한 ENI당 추적 가능한 connection 수에는 상한이 있고(대략 수십만), 이를 넘으면 새 connection이 거부되는 *conntrack 고갈* 장애가 드물게 발생한다.
-
 > ⚠️ **함정**: "SG에서 outbound를 막으면 inbound 응답도 막히나?"는 흔한 오해다. SG는 stateful이라 *inbound로 들어온 connection의 응답 outbound*는 outbound 룰과 무관하게 자동 허용된다. 즉 SG outbound를 전부 닫아도 이미 들어온 요청에 대한 응답은 나간다. 반대로 *내가 먼저 시작한 outbound*(예: 패치 다운로드)는 outbound 룰이 필요하다. 이 방향성 구분이 시험에서 자주 함정으로 나온다.
 
-## 자주 틀리는 함정 정리
+<!-- more -->
+SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux netfilter의 conntrack 테이블과 같은 개념으로, outbound로 나간 connection의 5-tuple(src IP/port, dst IP/port, protocol)을 기억해 두었다가 그 응답 패킷을 자동 허용한다. 반면 NACL은 이 상태 테이블이 없어서 — 진짜로 *각 패킷을 독립적으로* 평가한다. 이게 NACL이 ephemeral port range를 따로 열어야 하는 근본 이유다. AWS Nitro 카드가 SG conntrack을 하드웨어 가속으로 처리하기 때문에 SG는 거의 무비용으로 stateful을 제공하지만, 한 ENI당 추적 가능한 connection 수에는 상한이 있고(대략 수십만), 이를 넘으면 새 connection이 거부되는 *conntrack 고갈* 장애가 드물게 발생한다.
+<!-- /more -->
+
+## 5. 자주 틀리는 함정 12가지
 
 1. **퍼블릭 서브넷 3조건**: IGW 경로 + Public IP + SG 허용. 한 가지라도 빠지면 안 된다. 진단 순서는 항상 "라우팅 → Public IP → SG → NACL → DNS" 다섯 단계. Reachability Analyzer가 이를 자동화한다.
 2. **NACL은 ephemeral port range를 따로 열어야** outbound 응답이 들어온다. Linux는 32768-60999, Windows는 49152-65535, ELB·NLB는 1024-65535, 안전하게는 1024-65535 다 허용.
@@ -117,14 +120,19 @@ SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux
 
 > ⚠️ **함정**: 함정 4번(non-transitive)이 시험에서 특히 중요하다. "VPC A는 B와 Peering, B는 C와 Peering. A가 C와 통신하려면?"의 답은 "A↔C 직접 Peering 추가" 또는 "TGW로 전환"이지, "B의 라우팅 테이블에 경로 추가"가 아니다. Peering은 *transit* 라우팅을 구조적으로 막아 두었기 때문에 B를 라우터처럼 쓸 수 없다. 이건 버그가 아니라 의도된 보안 설계로, 한 VPC가 다른 두 VPC 사이의 중간자가 되는 걸 원천 차단한다. 같은 격리를 의도적으로 깨고 싶으면 B에 NAT/프록시 인스턴스를 두는 우회가 있지만 운영이 복잡해 TGW가 정답이다.
 
-## SDN과 결정성: Week 2를 관통하는 한 가지 원리
+## 6. SDN과 결정성
 
 이번 주 모든 컴포넌트가 공유하는 한 가지 사실: VPC는 **SDN(Software-Defined Networking)** 위에 올라가 있다. 물리 라우터·스위치가 패킷을 보는 게 아니라, 각 호스트의 Nitro 카드가 *Mapping Service*에 질의해 "이 가상 IP가 어느 물리 호스트에 있는지"를 받아 encapsulation(보통 사설 프로토콜로 캡슐화)해서 보낸다. 이 구조 덕분에 라우팅 테이블·SG·NACL 같은 "설정"이 즉시 전 호스트에 전파되고, 물리 토폴로지와 무관하게 논리 네트워크를 자유롭게 그릴 수 있다.
 
+<!-- more -->
 **사례**: SDN 결정성의 양날을 보여준 대표 사고가 **2021년 10월 Meta(Facebook) 6시간 글로벌 장애**다. BGP 라우팅 설정 변경 작업 중 백본 전체가 자기 자신을 인터넷에서 *withdraw*했고, 그 결과 DNS 서버까지 도달 불가가 되어 사내 인증·도구·심지어 데이터센터 출입 카드까지 마비됐다. 중앙 집중식 결정성은 "한 줄을 바꾸면 즉시 전체에 반영된다"는 강점이 곧 "한 줄을 잘못 바꾸면 즉시 전체가 무너진다"는 약점이 된다. AWS VPC도 같은 구조적 위험을 안고 있어, 라우팅 변경은 항상 *change window* + Reachability Analyzer 사전 검증으로 보호한다.
+<!-- /more -->
 
-## 진짜 사고 사례 한 번 더
+## 7. 사고에서 배우기
 
+**사례**: 2019년 **Capital One**은 시험과 가장 직결되는 사고다. 공격 경로가 정확히 Week 2의 컴포넌트들을 관통한다 — (1) 잘못 구성된 WAF를 SSRF 경로로 삼아 (2) EC2 메타데이터(IMDSv1)에서 (3) 과도한 IAM Role 자격증명을 얻고 (4) S3로 exfiltration. 사후 방어가 정확히 이번 주 함정 정리와 겹친다: IMDSv2 강제, S3 **Endpoint Policy + `aws:PrincipalOrgID`** 로 조직 외 버킷 접근 차단, Permission Boundary로 권한 상한. SAA 시나리오에서 "데이터 유출 방지"가 키워드면 IAM 정책만이 아니라 *네트워크 계층 차단(Endpoint Policy)* 까지 묶어야 정답이다.
+
+<!-- more -->
 - **2017년 2월 us-east-1 S3 장애**: 디버깅 명령어 오타로 의도보다 많은 서버가 종료되며 S3가 4시간 다운. 단일 리전 의존이 인터넷 절반을 흔든 사건. AWS Status Page 자체가 S3를 의존한 자기 참조 사고였다. *멀티 리전 + 리전 독립 설계*의 결정적 계기.
 - **2019년 Capital One**: SSRF + IMDSv1 + 과도한 IAM 권한. 잘못 구성된 WAF를 통한 SSRF로 메타데이터 endpoint(169.254.169.254)에서 임시 자격증명을 탈취, S3에서 약 1억 600만 명의 데이터 유출. IMDSv2(토큰 기반) + Endpoint Policy + Permission Boundary 조합이 사후 표준이 됨.
 - **2020년 Single-AZ NAT 다운**: per-AZ NAT 패턴의 결정적 계기. ALB는 살아있었으나 백엔드가 Stripe·Twilio에 못 닿아 결제 30분 실패.
@@ -134,10 +142,9 @@ SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux
 - **2021년 10월 Meta 6시간 글로벌 장애**: BGP withdrawal로 자기 자신의 인증·DNS까지 다운. SDN 결정성의 양날성.
 - **2022년 9월 Uber 침해**: 협력사 직원 MFA 피로 공격 → 내부 시스템·시크릿 매니저 접근. Zero Trust + 최소권한 도입 가속.
 - **2021년 6월 Fastly CDN 장애**: 한 고객의 설정 변경이 잠재 버그를 트리거해 1시간 글로벌 다운. 설정의 결정성이 양날임을 다시 보여줌.
+<!-- /more -->
 
-**사례**: 2019년 **Capital One**은 시험과 가장 직결되는 사고다. 공격 경로가 정확히 Week 2의 컴포넌트들을 관통한다 — (1) 잘못 구성된 WAF를 SSRF 경로로 삼아 (2) EC2 메타데이터(IMDSv1)에서 (3) 과도한 IAM Role 자격증명을 얻고 (4) S3로 exfiltration. 사후 방어가 정확히 이번 주 함정 정리와 겹친다: IMDSv2 강제, S3 **Endpoint Policy + `aws:PrincipalOrgID`** 로 조직 외 버킷 접근 차단, Permission Boundary로 권한 상한. SAA 시나리오에서 "데이터 유출 방지"가 키워드면 IAM 정책만이 아니라 *네트워크 계층 차단(Endpoint Policy)* 까지 묶어야 정답이다.
-
-## 비용 vs 가용성 trade-off 표
+## 8. 비용과 가용성
 
 | 컴포넌트 | 비용 절감 패턴 | 가용성 강화 패턴 |
 |---------|------------|------------|
@@ -150,7 +157,7 @@ SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux
 
 **함정**: 시나리오에서 "비용 최적화"라는 단어가 보이면 무조건 단일 AZ NAT·Gateway Endpoint·VPN을 답으로 고르기 쉽지만, "고가용성·SLA 99.99%·미션 크리티컬" 같은 워드와 충돌하면 가용성이 우선이다. 시나리오를 끝까지 읽고 *우선순위*를 정확히 판단해야 한다. SAA-C03의 채점 철학은 W-AF(Well-Architected Framework)의 6개 기둥 — Operational Excellence, Security, Reliability, Performance, Cost, Sustainability — 중 *문제가 강조한 기둥*을 우선하는 것이다. "스타트업이 비용에 민감"이면 Cost, "금융 규제"면 Security·Reliability가 우선이라는 신호다.
 
-## 진단 순서 단권화: 패킷 추적 5단계
+## 9. 패킷 추적 5단계
 
 실무 트러블슈팅과 시험 진단 모두 같은 순서를 따른다. "패킷이 어디서 멈췄나"를 위에서 아래로 추적한다.
 
@@ -162,15 +169,23 @@ SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux
 5. OS 방화벽/앱     — iptables, 앱 listen 포트, DNS 해석
 ```
 
-![패킷 추적 5단계: 라우팅 테이블, 공인 IP·NAT, NACL, 보안 그룹, OS·앱 순서로 확인한다](/diagrams/saa-c03-w2-packet-trace-5steps.svg)
-
 이 5단계를 자동화한 게 **VPC Reachability Analyzer**(2020 출시)다. 출발 ENI와 목적지를 지정하면 *실제 패킷을 보내지 않고* 설정만 정적 분석해 "어느 컴포넌트에서 차단되는지"를 경로로 보여준다. 내부적으로 라우팅·SG·NACL·peering·endpoint를 그래프로 모델링하고 *형식 검증(formal verification)* 으로 도달성을 증명한다. 이 형식 검증 엔진은 AWS의 *Provable Security* 팀이 만든 Zelkova/Tiros 계열 도구에 기반하며, SMT solver(satisfiability modulo theories)로 "이 정책 조합에서 패킷이 통과 가능한가"를 수학적으로 판정한다. Network Access Analyzer는 여기서 더 나아가 "의도하지 않은 인터넷 노출 경로"를 조직 전체에서 탐지한다.
+
+```demo
+trace-5
+```
+
+```check
+q: NACL을 SG보다 먼저 보는 이유는?
+- NACL이 더 중요해서
++ 서브넷 경계가 인스턴스 경계보다 바깥이라서
+- SG는 점검할 필요가 없어서
+why: 패킷은 서브넷 경계의 NACL을 먼저 지나 ENI의 SG에 닿습니다.
+```
 
 ## 다음 주 예고
 
 Week 3은 컴퓨팅(EC2, ASG, ELB)이다. 네트워크 위에 워크로드가 올라가는 과정이다. 이번 주 본 라우팅·게이트웨이·방화벽 위에 *실제로 코드를 실행하는 인스턴스*와 *그 인스턴스를 자동 확장·복구하는 메커니즘*이 얹어진다. ASG의 health check 실패가 어떻게 Multi-AZ 자동 복구로 이어지는지, ELB의 *cross-zone load balancing*이 어떻게 cross-AZ 비용 vs 가용성 trade-off를 만드는지, 그리고 *AWS Nitro Hypervisor*가 어떻게 거의 native에 가까운 가상화 성능을 내는지를 본다. 이번 주의 "패킷이 흐르는 길"이 다음 주에는 "그 길 위에서 워크로드가 살아남는 법"으로 이어진다.
-
----
 
 ## 📝 종합 연습 문제 (시나리오 12문항)
 

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - NetworkPolicy
 
-## 📌 핵심 정리
+오늘은 Pod 사이의 통신을 막고 열어 주는 NetworkPolicy를, 들여쓰기 하나의 차이까지 본다.
 
-- 정책이 하나도 없으면 모든 Pod가 서로 통신할 수 있다.
-- 정책이 Pod를 선택하면 `policyTypes`에 적은 방향에 대해 격리된다.
-- 정책은 허용만 한다. 여러 정책은 합쳐지며 deny 규칙은 없다.
-- 연결이 되려면 보내는 쪽의 egress와 받는 쪽의 ingress가 모두 허용해야 한다.
-- 정책을 강제하려면 NetworkPolicy를 지원하는 네트워크 플러그인이 필요하다.
-
-## 구조
+## 1. 구조
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -36,9 +31,15 @@ spec:
 - `port`는 Service 포트가 아니라 목적지 Pod의 포트다.
 - `ports`만 있고 `from`이 없는 규칙은 그 포트를 모든 출처에 허용한다.
 
-## AND와 OR
+```check
+q: 규칙의 port는 무엇의 포트인가?
+- -Service 포트
++ 목적지 Pod의 포트
+- -노드 포트
+why: 정책은 Pod 트래픽에 적용됩니다.
+```
 
-![NetworkPolicy from 항목의 OR과 AND](/diagrams/ckad-w4-netpol-and-or.svg)
+## 2. AND와 OR
 
 ```yaml
 # OR: 목록 항목 두 개
@@ -61,7 +62,19 @@ spec:
 
 - 모든 네임스페이스에는 `kubernetes.io/metadata.name` 레이블이 있다.
 
-## 기본 차단
+```demo
+netpol-and-or-ckad
+```
+
+```check
+q: - namespaceSelector와 podSelector가 한 항목이면?
++ AND
+- -OR
+- -오류
+why: 앞에 -가 따로 있으면 OR입니다.
+```
+
+## 3. 기본 차단
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -79,7 +92,7 @@ spec:
 | `ingress: [{}]` | 들어오는 트래픽 전부 허용 |
 | `ingress: []` | 들어오는 트래픽 허용 없음 |
 
-## egress와 DNS
+## 4. egress와 DNS
 
 egress를 차단하면 이름 조회도 막힌다. DNS를 명시적으로 허용한다.
 
@@ -97,7 +110,11 @@ egress를 차단하면 이름 조회도 막힌다. DNS를 명시적으로 허용
     - {protocol: TCP, port: 53}
 ```
 
-## 시험과 문제 해결
+```demo
+egress-dns-ckad
+```
+
+## 5. 시험과 문제 해결
 
 ```bash
 kubectl get networkpolicy -n shop
@@ -110,7 +127,7 @@ kubectl -n shop run t --rm -it --restart=Never --image=busybox:1.36 --labels=app
 - 차단된 연결은 대개 refused가 아니라 timeout이 된다.
 - 지문에 정책이 이미 있으면 Pod에 레이블을 붙여 정책이 선택하게 하는 것이 해법일 때가 있다. 새로 쓰기 전에 기존 정책을 읽는다.
 
-## 주소 범위와 포트 범위
+## 6. 주소 범위와 포트 범위
 
 ```yaml
   egress:
@@ -125,7 +142,7 @@ kubectl -n shop run t --rm -it --restart=Never --image=busybox:1.36 --labels=app
 - `endPort`는 `port`부터 `endPort`까지를 포함한다. 숫자 `port`와 플러그인 지원이 필요하다.
 - `ipBlock`은 같은 항목에서 셀렉터와 함께 쓸 수 없다.
 
-## 주어진 정책 읽기
+## 7. 주어진 정책 읽기
 
 | 질문 | 볼 곳 |
 |---|---|
@@ -137,7 +154,24 @@ kubectl -n shop run t --rm -it --restart=Never --image=busybox:1.36 --labels=app
 - `ingress` 목록의 두 규칙은 서로 독립이다. 각자의 출처와 포트가 짝을 이룬다.
 - `ports` 앞에 `-`를 새로 붙이면 별도 규칙이 되어 그 포트가 모두에게 열린다. 피해가 가장 큰 들여쓰기 실수다.
 
-## 실습 과제
+```check
+q: ports 앞에 -를 새로 붙이면?
+- -AND가 된다
++ 별도 규칙이 되어 그 포트가 모두에게 열린다
+- -무시된다
+why: 피해가 큰 들여쓰기 실수입니다.
+```
+
+## 정리와 직접 해보기
+
+- 정책이 하나도 없으면 모든 Pod가 서로 통신할 수 있다.
+- 정책이 Pod를 선택하면 `policyTypes`에 적은 방향에 대해 격리된다.
+- 정책은 허용만 한다. 여러 정책은 합쳐지며 deny 규칙은 없다.
+- 연결이 되려면 보내는 쪽의 egress와 받는 쪽의 ingress가 모두 허용해야 한다.
+- 정책을 강제하려면 NetworkPolicy를 지원하는 네트워크 플러그인이 필요하다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/concepts/services-networking/network-policies/
 
@@ -241,7 +275,7 @@ kubectl -n shop exec deploy/api -- nc -z -w 2 db 5432
 
 두 번째 규칙에는 `to`가 없어 53 포트가 모든 목적지에 열린다. 지문이 요구하면 앞에서 본 DNS 셀렉터로 좁힌다. `nc` 확인은 해당 도구가 있는 이미지에서 가능하다.
 
-## 📖 용어
+### 📖 용어
 
 - **NetworkPolicy** : IP·포트 수준에서 Pod 트래픽을 허용하는 네임스페이스 목록.
 - **격리** : 명시적으로 허용한 트래픽만 통과하는 상태.
@@ -251,6 +285,7 @@ kubectl -n shop exec deploy/api -- nc -z -w 2 db 5432
 - **ipBlock** : 상대로 지정하는 CIDR 범위.
 - **default deny** : 모든 Pod를 선택하고 아무것도 허용하지 않는 정책.
 - **peer** : 규칙에서 말하는 연결의 상대편.
+<!-- /more -->
 
 ## 📝 연습 문제
 

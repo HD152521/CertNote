@@ -1,15 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 3주차 복습: 스케줄링과 스토리지
 
-## 📌 핵심 정리
+오늘은 3주차의 스케줄링, 리소스, 스토리지를 표와 증상 중심으로 다시 묶는다.
 
-- 배치는 층층이 결정된다. 어드미션이 객체를 받고, 스케줄러가 requests·셀렉터·어피니티·테인트로 노드를 거르고, kubelet이 limits를 강제한다.
-- HPA는 requests와 Metrics API로 움직인다. 하나라도 빠지면 `<unknown>`이 보인다.
-- 스토리지는 StorageClass → PV → PVC → Pod 사슬이다. 문제는 이 사슬을 따라 추적한다.
-- 시험에서는 context와 네임스페이스를 먼저 확인하고, 최소한만 바꾼 뒤 검증한다.
-
-![어드미션이 객체를 받고 스케줄러가 노드를 거른 뒤 kubelet이 limits를 강제한다.](/diagrams/cka-w3-placement-layers.svg)
-
-## 스케줄링 한 장 요약
+## 1. 배치가 결정되는 층
 
 | 목표 | 도구 | 강제성 |
 |---|---|---|
@@ -21,7 +15,11 @@
 | 자리가 없을 때 누가 이기나 | `PriorityClass` | 선점 |
 | 이름으로 노드 지정 | `nodeName` | 스케줄러 생략 |
 
-### FailedScheduling 이벤트 읽기
+```demo
+placement-layers-cka
+```
+
+## 2. FailedScheduling 읽기
 
 | 메시지 조각 | 뜻 | 조치 |
 |---|---|---|
@@ -30,7 +28,19 @@
 | `didn't match Pod's node affinity/selector` | 라벨 불일치 | 라벨 또는 규칙 수정 |
 | `unbound immediate PersistentVolumeClaims` | 클레임 미바인딩 | PVC 해결 |
 
-## 리소스와 오토스케일링 복습
+```demo
+failed-scheduling-cka
+```
+
+```check
+q: "untolerated taint"의 조치는?
++ 톨러레이션 추가 또는 테인트 제거
+- requests 증가
+- PVC 삭제
+why: 테인트가 Pod를 막고 있습니다.
+```
+
+## 3. 리소스와 오토스케일링
 
 - CPU 초과는 스로틀링, 메모리 초과는 종료다.
 - `Guaranteed`는 모든 컨테이너의 CPU·메모리 requests와 limits가 같아야 한다.
@@ -44,7 +54,15 @@ kubectl autoscale deployment web --min=2 --max=10 --cpu=70%
 kubectl top pod --sort-by=memory
 ```
 
-## 스토리지 복습
+```check
+q: HPA의 축소 안정화 창 기본값은?
+- 0초
+- 15초
++ 300초
+why: 늘릴 때는 0초, 줄일 때는 300초입니다.
+```
+
+## 4. 스토리지
 
 | 질문 | 답 |
 |---|---|
@@ -56,7 +74,7 @@ kubectl top pod --sort-by=memory
 | 스케줄링까지 프로비저닝 지연 | `WaitForFirstConsumer` |
 | 클레임 확장 | `allowVolumeExpansion: true` 후 request 수정 |
 
-## 검증 체크리스트
+## 5. 검증 체크리스트
 
 | 바꾼 것 | 확인 방법 |
 |---|---|
@@ -67,8 +85,21 @@ kubectl top pod --sort-by=memory
 | PV·PVC | `kubectl get pv,pvc`에서 `Bound` |
 | 마운트한 데이터 | `kubectl exec`로 경로 나열 |
 
-## 실습 과제
+## 6. 시험 습관
 
+- `--dry-run=client -o yaml`로 뼈대를 만들고 빠진 블록만 추가한다.
+- `kubectl explain pod.spec.affinity --recursive`로 브라우저 없이 필드 이름을 떠올린다.
+- 스케줄링 규칙을 고친 뒤에는 `-o wide`로 노드를 확인한다.
+- 스토리지 작업 뒤에는 PVC가 `Bound`인지, 컨테이너 안에 경로가 있는지 확인한다.
+
+## 정리와 직접 해보기
+
+- 배치는 층층이 결정된다. 어드미션이 객체를 받고, 스케줄러가 requests·셀렉터·어피니티·테인트로 노드를 거르고, kubelet이 limits를 강제한다.
+- HPA는 requests와 Metrics API로 움직인다. 하나라도 빠지면 `<unknown>`이 보인다.
+- 스토리지는 StorageClass → PV → PVC → Pod 사슬이다. 문제는 이 사슬을 따라 추적한다.
+- 시험에서는 context와 네임스페이스를 먼저 확인하고, 최소한만 바꾼 뒤 검증한다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Taints and Tolerations", "Persistent Volumes", "Horizontal Pod Autoscaling".
 
 ### 과제 1: Pending Pod 원인 찾기
@@ -137,15 +168,6 @@ kubectl patch deployment web -p '{"spec":{"template":{"spec":{"priorityClassName
 kubectl get pods -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priority
 ```
 
-## 이 영역의 시험 습관
-
-- `--dry-run=client -o yaml`로 뼈대를 만들고 빠진 블록만 추가한다.
-- `kubectl explain pod.spec.affinity --recursive`로 브라우저 없이 필드 이름을 떠올린다.
-- 스케줄링 규칙을 고친 뒤에는 `-o wide`로 노드를 확인한다.
-- 스토리지 작업 뒤에는 PVC가 `Bound`인지, 컨테이너 안에 경로가 있는지 확인한다.
-
-## 📖 용어
-
 - **필터링** : 스케줄러가 Pod를 실행할 수 없는 노드를 빼는 단계.
 - **선점** : 높은 우선순위 Pod의 자리를 만들려고 낮은 것을 내보내는 것.
 - **QoS 클래스** : Pod의 requests·limits에서 정해지는 등급.
@@ -153,6 +175,7 @@ kubectl get pods -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priority
 - **Bound** : 클레임과 볼륨이 짝지어진 상태.
 - **Released** : 클레임은 사라졌지만 회수되지 않은 볼륨 상태.
 - **기본 StorageClass** : 클래스를 지정하지 않은 클레임이 쓰는 클래스.
+<!-- /more -->
 
 ## 📝 연습 문제
 

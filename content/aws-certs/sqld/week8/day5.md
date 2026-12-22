@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 5 - 2과목 총정리
 
-## 📌 핵심 정리
+오늘은 2과목 SQL을 영역별로 최종 복습한다.
+
+## 1. 오늘의 요점
 
 - 함수는 행마다 값 하나를 내는 **단일행**(문자·숫자·날짜·변환·NULL)과 여러 행을 하나로 접는 **다중행**(집계)으로 나뉜다. 윈도우 함수는 집계를 하되 행을 줄이지 않는다.
 - 다중행 서브쿼리에는 `IN`·`ANY`·`ALL`·`EXISTS` 를 쓴다. `> ANY` 는 최솟값보다 크다, `> ALL` 은 최댓값보다 크다는 뜻이고, 서브쿼리가 비면 `ALL` 은 모든 행이 참이다.
@@ -8,11 +12,11 @@
 - 동점에서 RANK 는 건너뛰고(1, 2, 2, 4), DENSE_RANK 는 건너뛰지 않고(1, 2, 2, 3), ROW_NUMBER 는 다른 번호를 준다. OVER 에 ORDER BY 만 있으면 범위는 `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` 다.
 - DELETE 는 DML 이라 되돌릴 수 있고, TRUNCATE·DROP 은 DDL 이라 Oracle 에서 바로 확정된다. 제약 조건은 PK·UNIQUE·NOT NULL·CHECK·FK 다섯 가지다.
 
-## 이 노트가 다루는 범위
+## 2. 이 노트가 다루는 범위
 
 W3~W7 에서 배운 2과목(SQL 기본 및 활용, 관리 구문)을 헷갈리는 짝 위주로 다시 놓는다. NULL·COUNT 함정은 W8 Day 1, 실행 순서·조인 함정은 W8 Day 2, Oracle 과 SQL Server 차이는 W8 Day 3 에 있어 여기서는 다루지 않는다.
 
-## 함수 — 단일행과 다중행
+## 3. 함수 — 단일행과 다중행
 
 | 분류 | 대표 함수 | 결과가 갈리는 지점 |
 |------|---------|----------------|
@@ -26,6 +30,7 @@ W3~W7 에서 배운 2과목(SQL 기본 및 활용, 관리 구문)을 헷갈리�
 
 숫자·문자 함수에서 부호와 자릿수가 섞이는 경우를 한 번에 돌린다.
 
+<!-- more -->
 ```sql
 SELECT SUBSTR('SQLDEVELOPER', -3, 2) AS SUB, INSTR('SQLDEVELOPER', 'E', 1, 2) AS INS, ROUND(45.678, -1) AS RND, TRUNC(45.678, 1) AS TRC, CEIL(-1.2) AS CL, FLOOR(-1.2) AS FL, MOD(-7, 3) AS MD FROM DUAL;
 ```
@@ -39,8 +44,9 @@ PE          7         50       45.6         -1         -2         -1
 - `SUBSTR(…, -3, 2)` 는 뒤에서 세 번째 글자 P 에서 두 글자다. `INSTR(…, 'E', 1, 2)` 는 두 번째 E 의 위치 7 이다.
 - `ROUND(45.678, -1)` 은 일의 자리에서 반올림해 50, `TRUNC(45.678, 1)` 은 소수 첫째 자리까지 남겨 45.6 이다.
 - 음수에서 CEIL 은 0 쪽(−1), FLOOR 는 0 에서 먼 쪽(−2)이다. Oracle 의 MOD 는 결과 부호가 앞 인자를 따라 −1 이다.
+<!-- /more -->
 
-## 서브쿼리 — 자리와 연산자
+## 4. 서브쿼리 — 자리와 연산자
 
 | 자리 | 이름 | 제약 |
 |------|------|------|
@@ -68,12 +74,22 @@ SELECT (SELECT COUNT(*) FROM EMP WHERE SAL > ANY (SELECT SAL FROM EMP WHERE DEPT
         12          4          6         14
 ```
 
+```check
+q: 서브쿼리가 비어 있을 때 > ALL 조건은?
++ 모든 행이 참
+- 모든 행이 거짓
+- 오류
+why: > ANY는 거짓입니다.
+```
+
+<!-- more -->
 - `> ANY` 는 950 보다 큰 12명이다. 950 인 JAMES 와 800 인 SMITH 만 빠진다.
 - `> ALL` 은 2850 보다 큰 KING·FORD·SCOTT·JONES 4명이다.
 - 비교할 값이 하나도 없으면 `> ALL` 은 "모두보다 크다" 를 어길 값이 없어 14명 전부 참이다.
 - 바깥 열을 안에서 쓰면 상관 서브쿼리, 안 쓰면 비상관 서브쿼리다. 상관 서브쿼리는 바깥 행마다 다시 계산된다(W5 Day 2).
+<!-- /more -->
 
-## 집합 연산자 — 위아래로 잇는 규칙
+## 5. 집합 연산자 — 위아래로 잇는 규칙
 
 | 연산자 | 결과 | 중복 |
 |--------|------|------|
@@ -98,10 +114,12 @@ SELECT (SELECT COUNT(*) FROM (SELECT JOB FROM EMP WHERE DEPTNO = 10 UNION SELECT
          4          8          2          1
 ```
 
+<!-- more -->
 - UNION ALL 은 3 + 5 = 8행 그대로다. UNION 은 중복을 지워 CLERK·MANAGER·PRESIDENT·ANALYST 4행이다.
 - 공통은 CLERK·MANAGER 2행, 10번에만 있는 직무는 PRESIDENT 1행이다.
+<!-- /more -->
 
-## ROLLUP·CUBE·GROUPING SETS — 결과 행 수 세기
+## 6. ROLLUP·CUBE·GROUPING SETS — 결과 행 수 세기
 
 행 수는 두 단계로 센다. 먼저 묶음 목록을 펼치고, 각 묶음에서 나오는 그룹 수를 더한다.
 
@@ -131,10 +149,24 @@ SELECT (SELECT COUNT(*) FROM (SELECT DEPTNO, JOB FROM EMP GROUP BY DEPTNO, JOB))
 | `CUBE(DEPTNO, JOB)` | 9 + 3 + 5 + 1 | 18 |
 | `GROUPING SETS(DEPTNO, JOB)` | 3 + 5 | 8 |
 
+```demo
+final-count-sqld
+```
+
+```check
+q: ROLLUP에 열 2개를 주면 그룹 묶음은?
+- 4개
++ 3개
+- 2개
+why: ROLLUP은 n + 1개입니다.
+```
+
+<!-- more -->
 - ROLLUP 은 인자 순서가 소계 기준을 바꾼다. `ROLLUP(JOB, DEPTNO)` 이면 소계가 JOB 별 5개라 9 + 5 + 1 = 15행이다. CUBE 는 순서와 관계없이 같은 행 집합이다.
 - 소계 행에서 접힌 열은 NULL 로 보인다. 원래 NULL 과 가르려면 `GROUPING(열)` 이 1 인지 본다.
+<!-- /more -->
 
-## 윈도우 함수 — 동점과 기본 범위
+## 7. 윈도우 함수 — 동점과 기본 범위
 
 30번 부서를 급여 오름차순으로 세운다. MARTIN·WARD 가 1250 으로 동점이다. 마지막 열은 OVER 에 ORDER BY 만 준 누적 합이다.
 
@@ -153,6 +185,13 @@ ALLEN            1600          5          4          5       6550
 BLAKE            2850          6          5          6       9400
 ```
 
+> ⚠️ **함정**: 순위 함수 문항에서 "동점 다음 순위" 와 "마지막 순위" 를 따로 묻는다. RANK 의 마지막 값은 맨 뒤에 동점이 없으면 행 수, DENSE_RANK 의 마지막 값은 서로 다른 값의 개수다.
+
+```demo
+final-rank-sqld
+```
+
+<!-- more -->
 - 동점 뒤 TURNER 의 RANK 는 4, DENSE_RANK 는 3 이다. ROW_NUMBER 는 ENAME 을 두 번째 키로 줘서 MARTIN 이 2, WARD 가 3 으로 고정되었다.
 - RUN_SUM 에서 MARTIN 과 WARD 가 둘 다 3450 이다. 기본 범위가 `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` 라서 같은 SAL 값인 행을 한꺼번에 더한다. 한 행씩 쌓으려면 `ROWS` 로 바꾼다(W6 Day 2).
 
@@ -164,10 +203,9 @@ BLAKE            2850          6          5          6       9400
 
 - 윈도우 함수는 SELECT·ORDER BY 절에만 쓴다. WHERE 에 쓰면 ORA-30483 이라 순위로 거르려면 인라인 뷰로 감싼다.
 - `LAST_VALUE` 가 (정렬값에 동점이 없으면) 현재 행 값을 돌려주는 것도 같은 기본 범위 때문이다. 동점이 있으면 같은 정렬값을 가진 마지막 행의 값이 나온다.
+<!-- /more -->
 
-> ⚠️ **함정**: 순위 함수 문항에서 "동점 다음 순위" 와 "마지막 순위" 를 따로 묻는다. RANK 의 마지막 값은 맨 뒤에 동점이 없으면 행 수, DENSE_RANK 의 마지막 값은 서로 다른 값의 개수다.
-
-## 계층형 질의 — PRIOR 방향과 용어
+## 8. 계층형 질의 — PRIOR 방향과 용어
 
 | 용어 | 뜻 |
 |------|----|
@@ -199,7 +237,7 @@ SELECT LEVEL, ENAME, CONNECT_BY_ISLEAF AS LEAF FROM EMP START WITH ENAME = 'SMIT
 - 잎 노드 판정도 전개 방향을 따른다. 역방향 전개에서 KING 은 더 올라갈 곳이 없어 LEAF 가 1 이다.
 - WHERE 조건은 트리를 만든 뒤 그 행만 빼고, CONNECT BY 조건은 그 행 아래 가지까지 잘라 낸다.
 
-## PIVOT·UNPIVOT
+## 9. PIVOT·UNPIVOT
 
 - `PIVOT (집계 FOR 열 IN (값 AS 별칭, …))` 은 행 값을 열 머리로 세운다. 집계·FOR 에 쓰지 않은 **나머지 열 전부**가 묶음 기준이라 인라인 뷰로 열을 줄여 넘긴다.
 - `UNPIVOT (값열 FOR 이름열 IN (열, …))` 은 반대로 열을 행으로 내린다. NULL 행은 기본으로 버리고, `INCLUDE NULLS` 를 주면 남긴다.
@@ -221,7 +259,7 @@ SALESMAN           0          0          4
 - 인라인 뷰가 DEPTNO·JOB 만 넘겨서 남은 JOB 하나로 묶여 5행이다. EMP 를 그대로 넘기면 EMPNO 까지 묶음 기준이 되어 14행이다(W7 Day 1).
 - COUNT 는 해당 행이 없으면 0, SUM 이었다면 NULL 이다.
 
-## 정규 표현식 — 함수 다섯 개
+## 10. 정규 표현식 — 함수 다섯 개
 
 | 함수 | 돌려주는 것 |
 |------|----------|
@@ -244,7 +282,7 @@ SUB        CNT        INS REP
 - `[0-9]+` 의 두 번째 일치는 345 다. `[0-9]` 는 숫자 한 글자라 개수는 6 이다.
 - LIKE 는 문자열 전체가 맞아야 하고 REGEXP_LIKE 는 일부만 맞아도 된다. 전체를 맞추려면 `^…$` 로 감싼다.
 
-## 관리 구문 — 넷으로 나누기
+## 11. 관리 구문 — 넷으로 나누기
 
 | 분류 | 명령어 | Oracle 에서 확정 |
 |------|-------|--------------|
@@ -268,8 +306,6 @@ SUB        CNT        INS REP
 | 지운 뒤 테이블 구조 | 남는다 | 남는다 | 없다 (ORA-00942) |
 | 저장 공간 | 그대로 | 돌려준다 | 돌려준다 |
 
-![DELETE 는 DML 로 롤백 가능하고 TRUNCATE·DROP 은 DDL 로 롤백할 수 없다](/diagrams/sqld-w7-delete-truncate-drop.svg)
-
 ### 제약 조건
 
 | 제약 | NULL | 중복 | 테이블당 |
@@ -280,11 +316,17 @@ SUB        CNT        INS REP
 | CHECK | 조건이 NULL 이면 통과 | 허용 | 여럿 |
 | FOREIGN KEY | 허용 | 허용 | 여럿 (부모 PK·UNIQUE 값만) |
 
+```demo
+final-manage-sqld
+```
+
+<!-- more -->
 - FK 옵션이 없으면 자식이 있는 부모 행은 지울 수 없다. `ON DELETE CASCADE` 는 자식도 지우고, `ON DELETE SET NULL` 은 자식 FK 를 NULL 로 바꾼다.
 - CTAS(`CREATE TABLE … AS SELECT`)로 복사하면 제약 조건은 NOT NULL 만 따라온다.
 - 객체 권한의 `WITH GRANT OPTION` 은 REVOKE 가 연쇄되고, 시스템 권한의 `WITH ADMIN OPTION` 은 연쇄되지 않는다.
+<!-- /more -->
 
-## 시험 운영
+## 12. 시험 운영
 
 - 50문항, 90분, 전부 객관식이고 문항당 2점이다.
 - 2과목 SQL 기본 및 활용은 40문항 80점이다. 과목별 40% 미만이 과락이라 2과목은 32점(16문항) 미만이면 총점과 관계없이 불합격이다.
@@ -292,14 +334,18 @@ SUB        CNT        INS REP
 
 출처: content/aws-certs/sqld/README.md 의 시험 정보 표(데이터자격검정 SQL 자격 소개, dataq.or.kr, 2026-11-03 확인).
 
-## 📖 용어
+## 13. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **단일행 함수** : 행 하나에 결과 하나를 내는 함수. 문자·숫자·날짜·변환·NULL 함수가 여기에 든다.
 - **다중행 서브쿼리** : 여러 행을 돌려주는 서브쿼리. `IN`·`ANY`·`ALL`·`EXISTS` 와 함께 쓴다.
 - **그룹 묶음** : ROLLUP·CUBE·GROUPING SETS 를 펼쳤을 때 나오는 GROUP BY 기준 하나하나. `()` 는 총계 묶음이다.
 - **기본 윈도우 범위** : OVER 에 ORDER BY 만 있을 때 쓰이는 `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. 동점 행을 함께 포함한다.
 - **역방향 전개** : `CONNECT BY PRIOR MGR = EMPNO` 처럼 자식에서 부모로 올라가는 계층형 질의.
 - **암묵적 COMMIT** : Oracle 에서 DDL 실행 전후로 자동으로 일어나는 확정.
+<!-- /more -->
 
 ## 📝 연습 문제
 

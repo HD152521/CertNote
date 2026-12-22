@@ -1,12 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - App Runner와 ECS Copilot: 컨테이너 운영 추상화의 스펙트럼
 
 ECS와 EKS는 강력하지만 운영 복잡도가 높다. Task Definition, Service, ALB Target Group, Security Group, IAM Role—ECS 하나를 제대로 운영하려면 수십 개의 AWS 리소스를 관리해야 한다. 스타트업이나 작은 팀이 웹 API 하나를 배포하는 데 이 모든 것이 필요한가?
 
 App Runner는 이 질문에 "아니오"로 답하는 서비스다. "소스 코드나 이미지를 주면 나머지는 내가 알아서"—빌드, 배포, 로드 밸런싱, SSL, Auto Scaling, 모니터링을 AWS가 완전히 관리한다. ECS Copilot은 그 중간 지점이다—ECS의 완전한 제어권을 유지하면서 복잡한 리소스 설정을 CLI 추상화로 숨긴다.
-
-오늘은 이 추상화 스펙트럼을 이해하고, 시험에서 "어떤 상황에 어떤 서비스를 선택하는가"를 즉각 판단하는 능력을 기른다.
-
-> 💡 **관련 이론**: 컨테이너 서비스의 추상화 스펙트럼은 소프트웨어 공학의 **추상화 계층(Abstraction Layer)** 개념의 인프라 적용이다. 낮은 레벨(EKS EC2)은 최대 제어권과 최대 복잡도를, 높은 레벨(App Runner)은 최소 제어권과 최소 복잡도를 제공한다. 어느 레벨이 "좋은가"가 아니라 "어떤 요구사항에 맞는가"가 선택 기준이다. Unix 철학의 "한 가지 일을 잘 하는 도구들의 조합"처럼, AWS 컨테이너 서비스는 서로 다른 추상화 수준의 레이어를 제공하고 사용자가 적합한 레이어를 선택한다.
 
 ## AWS App Runner: "배포만 하세요, 나머지는 우리가"
 
@@ -19,6 +16,11 @@ App Runner는 2021년 출시된 완전 관리형 컨테이너 PaaS(Platform-as-a
 첫째, ECR 이미지 기반. 이미 빌드된 컨테이너 이미지를 ECR에서 직접 가져와 실행한다. CI/CD 파이프라인에서 이미지를 빌드하고 ECR에 push하면, App Runner가 새 이미지를 감지해 자동 배포한다.
 
 둘째, GitHub 소스 기반. GitHub 리포지토리를 가리키면 App Runner가 내부 빌드 시스템에서 직접 빌드하고 배포한다. `apprunner.yaml`로 빌드 명령을 정의한다.
+
+<!-- more -->
+오늘은 이 추상화 스펙트럼을 이해하고, 시험에서 "어떤 상황에 어떤 서비스를 선택하는가"를 즉각 판단하는 능력을 기른다.
+
+> 💡 **관련 이론**: 컨테이너 서비스의 추상화 스펙트럼은 소프트웨어 공학의 **추상화 계층(Abstraction Layer)** 개념의 인프라 적용이다. 낮은 레벨(EKS EC2)은 최대 제어권과 최대 복잡도를, 높은 레벨(App Runner)은 최소 제어권과 최소 복잡도를 제공한다. 어느 레벨이 "좋은가"가 아니라 "어떤 요구사항에 맞는가"가 선택 기준이다. Unix 철학의 "한 가지 일을 잘 하는 도구들의 조합"처럼, AWS 컨테이너 서비스는 서로 다른 추상화 수준의 레이어를 제공하고 사용자가 적합한 레이어를 선택한다.
 
 | Source Type | Pull | 빌드 주체 |
 |-------------|------|----------|
@@ -64,6 +66,7 @@ aws apprunner create-service \
 `InstanceConfiguration.InstanceRoleArn`: 컨테이너 내 애플리케이션 코드가 AWS API를 호출할 때 사용하는 Role. S3 접근, Secrets Manager 읽기, DynamoDB 쿼리 등에 필요한 권한을 부여한다. ECS의 Task Role과 동일한 역할이다.
 
 > App Runner의 두 Role 구분은 ECS의 Task Execution Role과 Task Role 구분과 동일한 패턴이다. "서비스가 이미지를 가져오는 권한"(AccessRole = Task Execution Role)과 "애플리케이션이 AWS 서비스에 접근하는 권한"(InstanceRole = Task Role)을 분리한다. 이 분리가 최소 권한 원칙의 구현이다—이미지 pull 권한이 있는 Role이 DynamoDB를 읽을 수 없어야 하고, DynamoDB를 읽는 Role이 ECR에서 다른 이미지를 pull할 수 없어야 한다.
+<!-- /more -->
 
 ## App Runner Auto Scaling: MaxConcurrency 기반
 
@@ -82,13 +85,13 @@ aws apprunner create-auto-scaling-configuration \
 
 `min-size=0`으로 설정하면 트래픽이 없을 때 인스턴스를 0개로 줄여 비용이 0이 된다—단 첫 요청에 Cold Start 지연이 발생한다. `min-size=1` 이상이면 항상 최소 1개 인스턴스가 준비 상태로 유지되어 Cold Start가 없다.
 
+<!-- more -->
 > App Runner의 MaxConcurrency 기반 스케일링은 "동시성(Concurrency)"에 특화된 모델이다. 웹 API는 CPU 사용률이 낮아도 동시 요청이 많으면 지연 시간이 증가한다—CPU 50%인데 1,000개 동시 요청을 처리하면 각 요청의 응답 시간이 길어진다. MaxConcurrency는 이 지연 시간 증가를 스케일링 시그널로 사용한다. Go의 goroutine, Node.js의 event loop처럼 I/O-bound 워크로드는 CPU보다 동시성이 더 중요한 지표다. App Runner가 MaxConcurrency를 기본 지표로 선택한 것은 웹 API 워크로드의 특성을 반영한 설계다.
+<!-- /more -->
 
 ## App Runner VPC 통합: Connector와 Private Ingress
 
 초기 App Runner는 인터넷에서만 접근 가능했고 VPC와 격리되어 있었다. 이 한계를 극복하기 위한 두 가지 기능이 추가됐다.
-
-![VPC Connector(아웃바운드)와 Private Ingress(인바운드)로 App Runner가 VPC와 연결되는 구조](/diagrams/dop-c02-w6-app-runner-vpc.svg)
 
 **VPC Connector (Outbound)**:
 
@@ -113,6 +116,19 @@ aws apprunner update-service \
   }"
 ```
 
+```demo
+w6d4-1-dop-c02
+```
+
+```check
+q: App Runner에서 VPC 안 RDS로 나가는 길은?
+- Private Ingress
++ VPC Connector
+- NAT Instance
+why: VPC Connector가 나가는 길, Private Ingress가 들어오는 길입니다.
+```
+
+<!-- more -->
 **Private Ingress (Inbound, 2023+)**:
 
 VPC 내부에서만 App Runner Service에 접근하도록 제한한다. VPC Endpoint + VPC Ingress Connection으로 구성한다. 공개 인터넷 엔드포인트가 없는 내부 마이크로서비스에 적합하다.
@@ -129,6 +145,7 @@ aws apprunner create-vpc-ingress-connection \
 ```
 
 > ⚠️ **함정**: App Runner VPC Connector는 **단방향 아웃바운드**다. VPC Connector가 있어도 VPC 내부 서버가 App Runner 서비스에 직접 HTTP 요청을 보내는 것은 공개 인터넷 엔드포인트를 통해야 한다(Private Ingress 없이). Private Ingress를 설정하면 VPC Endpoint를 통해 비공개 접근이 가능하지만, 이 경우 공개 엔드포인트는 비활성화해야 한다—둘 중 하나를 선택해야 한다. 시험 함정: "App Runner에서 VPC 안의 RDS에 접근"은 VPC Connector(O), "VPC 안에서 App Runner로 접근"은 Private Ingress(O), "VPC Peering"은 틀림(X).
+<!-- /more -->
 
 ## App Runner vs ECS Fargate vs EKS: 추상화 레벨 선택 기준
 
@@ -150,7 +167,9 @@ aws apprunner create-vpc-ingress-connection \
 - "ECS의 완전한 제어권, 상대적으로 단순한 배포" → ECS Fargate
 - "자동 스케일링 없어도 됨, 가장 단순하고 정액제" → Lightsail Containers (시험 함정 답으로 쓰이기 쉬움, 자동 스케일링 미지원)
 
+<!-- more -->
 > Notion의 App Runner 도입 경험. Notion은 2022년 내부 마이크로서비스 중 일부를 App Runner로 이전했다. 이유는 소규모 팀이 ECS의 복잡한 설정(Task Definition revision 관리, ALB 규칙, Target Group 연결)에 소비하는 시간을 줄이기 위해서였다. App Runner 도입 후 새 마이크로서비스 배포 시간이 1-2일에서 1-2시간으로 단축됐다. 그러나 복잡한 서비스 메시, 사이드카 컨테이너가 필요한 서비스는 EKS를 유지했다—App Runner는 단일 컨테이너 서비스만 지원하기 때문이다.
+<!-- /more -->
 
 ## ECS Copilot CLI: ECS의 사용자 친화 추상화
 
@@ -179,6 +198,7 @@ copilot pipeline init
 copilot pipeline deploy
 ```
 
+<!-- more -->
 **Manifest 파일** (`copilot/api/manifest.yml`):
 
 ```yaml
@@ -251,6 +271,7 @@ stages:
 ```
 
 > ECS Copilot의 Manifest 방식은 **선언적 배포(Declarative Deployment)**의 구현이다. "무엇을 원하는가"(최종 상태)를 선언하고, 도구가 "어떻게 달성할 것인가"(절차)를 결정한다. Kubernetes의 YAML 매니페스트와 동일한 철학이다. 반대는 명령형 배포(Imperative)—`aws ecs create-service`, `aws elbv2 create-listener` 같은 단계별 API 호출. 선언적 방식은 현재 상태와 원하는 상태의 차이를 자동으로 계산해 필요한 변경만 적용한다. Copilot이 내부적으로 CloudFormation을 사용하는 이유도 CloudFormation 자체가 선언적 IaC 도구이기 때문이다.
+<!-- /more -->
 
 ## App Runner 모니터링과 관찰성
 
@@ -276,7 +297,9 @@ CloudWatch Logs:
 - `/aws/apprunner/<service>/<id>/application`: 애플리케이션 로그 (stdout/stderr)
 - `/aws/apprunner/<service>/<id>/system`: App Runner 시스템 로그 (배포, 스케일링)
 
+<!-- more -->
 > 🎯 **시나리오**: 스타트업이 첫 웹 API를 런칭한다. 팀은 3명이고 인프라 전문가가 없다. 요구사항: (1) 빠른 배포, (2) 트래픽에 따라 자동 스케일링, (3) HTTPS 자동, (4) 데이터베이스는 RDS PostgreSQL. 고려 옵션: ECS Fargate(Task Definition, ALB, Target Group, Security Group 설정 필요), App Runner(소스만 가리키면 됨). 선택: App Runner + VPC Connector로 RDS 접근. ECR에 이미지 push하면 자동 배포. MaxConcurrency=50으로 스케일링. HTTPS는 자동. 6개월 후 팀이 성장하고 복잡한 마이크로서비스 아키텍처가 필요해지면, Copilot으로 ECS Fargate로 이전하고 더 세밀한 제어를 활용하는 단계적 진화 경로가 자연스럽다.
+<!-- /more -->
 
 ## App2Container: 레거시 앱의 컨테이너화
 
@@ -302,6 +325,7 @@ App Runner는 "단순 웹 API + 운영 부담 최소"의 시나리오에 최적�
 ECS Copilot은 ECS Fargate를 사용하면서 CloudFormation 복잡성을 숨기는 선언적 도구다. 내부적으로 CloudFormation을 생성하므로 Copilot 생성 스택을 직접 수정할 수 있다. `copilot pipeline init`으로 CodePipeline 파이프라인까지 자동 생성된다.
 
 선택 기준: "HTTP API + 운영 최소" → App Runner. "ECS + 단순한 설정" → Copilot. "복잡한 오케스트레이션, 사이드카, 서비스 메시" → EKS. Lightsail Containers는 자동 스케일링이 없어서 시험 함정 답으로 쓰이기 쉽다.
+
 
 ---
 

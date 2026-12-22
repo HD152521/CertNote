@@ -1,14 +1,25 @@
+<!-- layout: steps -->
 # Day 1 - ECS·EKS 배포, ECR 이미지, Container Insights
 
+오늘은 컨테이너 배포를 본다. 이미지 저장소 ECR, ECS와 EKS 배포, 로그와 지표다.
+
+## 1. ECR
+
+Amazon Elastic Container Registry(ECR)는 계정·리전별 프라이빗 레지스트리다. 푸시 과정은 다음과 같다.
+
+| 유형 | 검사 대상 | 시점 |
+|------|------|------|
+| **기본 스캔(Basic)** | 운영체제 취약점 | 푸시 시 또는 수동 |
+| **향상된 스캔(Enhanced, Amazon Inspector)** | 운영체제와 프로그래밍 언어 패키지 | 푸시 시 또는 지속, 결과를 EventBridge 이벤트로 전달 |
+
+```demo
+w7d1-1-soa-c02
+```
+
+<!-- more -->
 "내 노트북에서는 되는데"는 컨테이너가 풀려던 문제다. 이미지를 한 번 만들어 어디서나 똑같이 실행한다. 그러나 운영으로 넘어오면 질문이 자리를 옮길 뿐이다. 지금 실제로 돌고 있는 이미지는 무엇인가? 새 태스크는 왜 시작하자마자 멈추는가? 어떻게 되돌리는가? 컨테이너가 메모리를 너무 많이 쓰면 누가 알려 주는가?
 
 오늘은 이미지가 레지스트리에서 실행 중인 서비스가 되기까지를 따라간다. Amazon ECR이 저장하고, Amazon ECS나 Amazon EKS가 배포하고, CloudWatch 에이전트와 Container Insights가 지켜본다.
-
-![이미지가 ECR 을 거쳐 ECS·EKS 에 배포되고 CloudWatch 로 감시되는 흐름도](/diagrams/soa-c02-w7-image-to-service.svg)
-
-## Amazon ECR: 이미지가 사는 곳
-
-Amazon Elastic Container Registry(ECR)는 계정·리전별 프라이빗 레지스트리다. 푸시 과정은 다음과 같다.
 
 ```bash
 REGISTRY=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
@@ -30,11 +41,6 @@ docker push $REGISTRY/orders-api:1.4.2
 `latest` 같은 태그는 옮겨 다닐 수 있는 이름표다. **다이제스트**(`sha256:...`)는 정확히 하나의 이미지를 가리킨다. **태그 불변성**을 켜면 이미 있는 태그를 다시 푸시할 때 `ImageTagAlreadyExistsException`으로 실패한다. 그래서 `1.4.2`는 항상 같은 바이트이고, `1.4.2`로의 롤백을 믿을 수 있다. 필터로 일부 태그를 불변성에서 제외할 수도 있다.
 
 ### 스캔
-
-| 유형 | 검사 대상 | 시점 |
-|------|------|------|
-| **기본 스캔(Basic)** | 운영체제 취약점 | 푸시 시 또는 수동 |
-| **향상된 스캔(Enhanced, Amazon Inspector)** | 운영체제와 프로그래밍 언어 패키지 | 푸시 시 또는 지속, 결과를 EventBridge 이벤트로 전달 |
 
 ### 수명 주기 정책
 
@@ -76,17 +82,31 @@ aws ecr put-lifecycle-policy \
   --repository-name orders-api \
   --lifecycle-policy-text file://lifecycle.json
 ```
+<!-- /more -->
 
-## Amazon ECS 배포
+## 2. ECS 배포
 
 **태스크 정의**는 컨테이너(이미지, CPU, 메모리, 포트, 로깅)를 기술하며 리비전으로 버전이 관리된다. **서비스**는 한 리비전의 태스크를 원하는 개수만큼 AWS Fargate나 EC2 인스턴스에서 유지한다. 배포란 서비스가 새 리비전을 가리키게 하는 것이다.
-
-헷갈리기 쉬운 IAM 역할이 두 개 있다.
 
 | 역할 | 사용 주체 | 필요한 작업 |
 |------|------|------|
 | **태스크 실행 역할** | 나를 대신하는 ECS | ECR에서 이미지 가져오기, `awslogs`로 로그 쓰기, 태스크 정의가 참조하는 비밀 읽기 |
 | **태스크 역할** | 애플리케이션 코드 | S3, DynamoDB 같은 AWS 서비스 호출 |
+
+```demo
+w7d1-2-soa-c02
+```
+
+```check
+q: ECS 태스크가 ECR 이미지를 받는 권한은 어디에?
+- 태스크 역할
++ 태스크 실행 역할
+- ECS 서비스 이름
+why: 실행 역할은 이미지와 로그, 태스크 역할은 앱 권한입니다.
+```
+
+<!-- more -->
+헷갈리기 쉬운 IAM 역할이 두 개 있다.
 
 ### 롤링 업데이트
 
@@ -161,11 +181,17 @@ aws ecs describe-tasks --cluster prod --tasks <task-id> \
 | 시작했다가 반복 교체 | 로드 밸런서 상태 확인 실패 또는 유예 기간 부족 |
 
 NAT Gateway가 없는 프라이빗 서브넷의 태스크가 ECR에서 이미지를 가져오려면 VPC 엔드포인트가 필요하다. 인터페이스 엔드포인트 `ecr.api`와 `ecr.dkr`, 그리고 **S3 게이트웨이 엔드포인트**다. 이미지 레이어가 S3에 저장되기 때문이다. `awslogs` 드라이버를 쓰면 CloudWatch Logs 엔드포인트도 필요하다. 가져오기 권한은 Fargate에서는 태스크 실행 역할에, EC2에서는 컨테이너 인스턴스 역할에 있어야 한다.
+<!-- /more -->
 
-## Amazon EKS 배포
+## 3. EKS 배포
 
 EKS는 Kubernetes 컨트롤 플레인을 운영해 주고, 배포는 Kubernetes 객체로 한다. `Deployment`는 `maxSurge`(추가로 허용하는 Pod)와 `maxUnavailable`(빠져도 되는 Pod)로 제어하는 롤링 업데이트를 수행한다. 새 Pod이 언제 트래픽을 받을지는 **readiness probe**가 정한다. 제대로 된 probe가 없으면 "성공한" 롤아웃이 준비되지 않은 애플리케이션으로 요청을 보낼 수 있다.
 
+- 컨트롤 플레인은 **한 번에 마이너 버전 하나씩** 올린다. 그다음 노드, 그다음 VPC CNI·CoreDNS·`kube-proxy` 같은 애드온을 올린다. 업그레이드는 7일 안에는 롤백할 수 있다.
+- **관리형 노드 그룹** 업데이트는 새 노드를 띄운 뒤 옛 노드를 cordon하고 drain한다. `default` 전략은 용량을 먼저 늘리고, `minimal` 전략은 먼저 제거한다. 후자는 구하기 어렵거나 비싼 인스턴스 유형에 맞다.
+- Pod을 15분 안에 축출하지 못하면 업데이트가 `PodEvictionFailure`로 실패한다. 지나치게 엄격한 PodDisruptionBudget이 흔한 원인이다. force 옵션은 Pod을 강제로 삭제한다.
+
+<!-- more -->
 ```bash
 aws eks update-kubeconfig --name prod --region ap-northeast-2
 
@@ -190,19 +216,21 @@ aws eks associate-access-policy --cluster-name prod \
 
 ### 업그레이드
 
-- 컨트롤 플레인은 **한 번에 마이너 버전 하나씩** 올린다. 그다음 노드, 그다음 VPC CNI·CoreDNS·`kube-proxy` 같은 애드온을 올린다. 업그레이드는 7일 안에는 롤백할 수 있다.
-- **관리형 노드 그룹** 업데이트는 새 노드를 띄운 뒤 옛 노드를 cordon하고 drain한다. `default` 전략은 용량을 먼저 늘리고, `minimal` 전략은 먼저 제거한다. 후자는 구하기 어렵거나 비싼 인스턴스 유형에 맞다.
-- Pod을 15분 안에 축출하지 못하면 업데이트가 `PodEvictionFailure`로 실패한다. 지나치게 엄격한 PodDisruptionBudget이 흔한 원인이다. force 옵션은 Pod을 강제로 삭제한다.
-
 ```bash
 aws eks update-cluster-version --name prod --kubernetes-version <다음-마이너-버전>
 aws eks update-nodegroup-version --cluster-name prod --nodegroup-name general
 ```
+<!-- /more -->
 
-## 에이전트, 로그, Container Insights
+## 4. 에이전트와 로그
 
 기본 서비스 지표는 ECS 서비스의 CPU와 메모리는 보여 주지만, 어느 태스크나 컨테이너가 문제인지는 알려 주지 않는다. **CloudWatch Container Insights**는 클러스터, 서비스, 태스크, Pod 수준의 지표를 수집한다.
 
+- 성능 데이터는 `/aws/ecs/containerinsights/<cluster-name>/performance`에 쌓인다.
+- EC2 기반 클러스터의 **인스턴스 수준** 지표를 모으려면 CloudWatch 에이전트를 **데몬 서비스**(인스턴스당 태스크 하나)로 실행한다. 태스크 역할에 `CloudWatchAgentServerPolicy`가 필요하다. Fargate는 데몬 스케줄링을 지원하지 않는다.
+- 컨테이너 로그는 저절로 남지 않는다. 태스크 정의에 로그 드라이버를 설정한다. CloudWatch Logs로 보내려면 `awslogs`, 다른 곳으로 보내려면 FireLens를 쓴다.
+
+<!-- more -->
 ### ECS
 
 ```bash
@@ -214,10 +242,6 @@ aws ecs update-cluster-settings \
 # 새 클러스터의 기본값으로 설정
 aws ecs put-account-setting --name containerInsights --value enhanced
 ```
-
-- 성능 데이터는 `/aws/ecs/containerinsights/<cluster-name>/performance`에 쌓인다.
-- EC2 기반 클러스터의 **인스턴스 수준** 지표를 모으려면 CloudWatch 에이전트를 **데몬 서비스**(인스턴스당 태스크 하나)로 실행한다. 태스크 역할에 `CloudWatchAgentServerPolicy`가 필요하다. Fargate는 데몬 스케줄링을 지원하지 않는다.
-- 컨테이너 로그는 저절로 남지 않는다. 태스크 정의에 로그 드라이버를 설정한다. CloudWatch Logs로 보내려면 `awslogs`, 다른 곳으로 보내려면 FireLens를 쓴다.
 
 ### EKS
 
@@ -231,14 +255,15 @@ aws eks create-addon \
 ```
 
 역할에는 `CloudWatchAgentServerPolicy`가 필요하고, EKS Pod Identity를 쓰려면 클러스터에 Pod Identity 에이전트가 있어야 한다. 애플리케이션 로그는 `/aws/containerinsights/<cluster-name>/application`으로 간다. 설치 후 데이터가 없으면 권한부터, 그다음 에이전트 Pod이 실행 중인지 확인한다.
+<!-- /more -->
 
 ## 요약
 
 태그 불변성, 스캔, 수명 주기 정책으로 이미지를 추적 가능하게 유지한다. ECS에서는 `minimumHealthyPercent`와 `maximumPercent`를 의도를 갖고 정하고 서킷 브레이커를 켠다. EKS에서는 readiness probe에 의존하고 마이너 버전을 하나씩 올린다. Container Insights와 로그 수집은 장애가 난 뒤가 아니라 나기 전에 켠다.
 
+<!-- more -->
 다음은 CodeDeploy다. EC2, Lambda, ECS의 트래픽을 어떻게 옮기는지, AppSpec 후크와 알람이 배포를 계속할지 어떻게 정하는지 본다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - Pod Security Standards, Admission, securityContext
 
-## 📌 핵심 정리
+오늘은 Pod Security Standards의 세 단계와, 거절 메시지를 읽고 매니페스트를 고치는 법을 본다.
 
-- Pod Security Standards는 `privileged`, `baseline`, `restricted` 세 단계를 정의한다.
-- Pod Security Admission은 `pod-security.kubernetes.io/*` 레이블로 네임스페이스마다 단계를 적용하며 모드는 `enforce`, `audit`, `warn`이다.
-- `restricted` Pod에는 `runAsNonRoot`, `allowPrivilegeEscalation: false`, capability `ALL` 제거, seccomp 프로파일이 필요하다.
-- 적용 시점은 Pod 생성이므로 Deployment는 받아들여지고 Pod만 거절될 수 있다.
-
-## 세 단계
+## 1. 세 단계
 
 | 단계 | 의미 |
 |---|---|
@@ -25,7 +21,19 @@ restricted가 추가로 요구하는 것:
 
 PodSecurityPolicy는 Kubernetes 1.25에서 제거됐다. 내장 대체 수단이 Pod Security Admission이다.
 
-## 네임스페이스 레이블
+```demo
+pss-level-cks
+```
+
+```check
+q: PodSecurityPolicy의 내장 대체 수단은?
++ Pod Security Admission
+- -NetworkPolicy
+- -LimitRange
+why: PSP는 1.25에서 제거됐습니다.
+```
+
+## 2. 네임스페이스 레이블
 
 ```bash
 kubectl label ns prod \
@@ -43,8 +51,6 @@ kubectl label ns staging \
 | `audit` | 감사 로그 애너테이션에 기록 |
 | `warn` | 클라이언트에 경고 반환 |
 
-![Pod Security Admission의 enforce, audit, warn 모드별 결과](/diagrams/cks-w2-psa-modes.svg)
-
 적용 전에 영향을 미리 본다.
 
 ```bash
@@ -53,7 +59,11 @@ kubectl label --dry-run=server --overwrite ns prod pod-security.kubernetes.io/en
 
 기존 Pod는 계속 실행되며, 경고에 위반 대상이 나열된다.
 
-## 규칙을 지키는 Pod
+```demo
+pss-mode-cks
+```
+
+## 3. 규칙을 지키는 Pod
 
 ```yaml
 apiVersion: v1
@@ -84,7 +94,7 @@ spec:
     emptyDir: {}
 ```
 
-## Pod 필드와 컨테이너 필드
+## 4. Pod 필드와 컨테이너 필드
 
 | Pod 수준 전용 | 컨테이너 수준 전용 | 둘 다(컨테이너 우선) |
 |---|---|---|
@@ -94,7 +104,15 @@ spec:
 - root로 실행되는 이미지에 `runAsNonRoot: true`만 주면 시작에 실패한다. 0이 아닌 `runAsUser`를 지정한다.
 - user namespace(`hostUsers: false`, 1.36부터 안정)는 컨테이너의 root를 호스트의 비특권 사용자에 대응시켜 탈출 시 피해를 줄인다.
 
-## 클러스터 기본값과 거절 원인 찾기
+```check
+q: capabilities는 어디에 쓰나?
+- -Pod securityContext
++ 컨테이너 securityContext
+- -Pod metadata
+why: 컨테이너 수준 전용입니다.
+```
+
+## 5. 클러스터 기본값과 거절 원인 찾기
 
 클러스터 기본값과 예외는 `PodSecurity` 플러그인용 `AdmissionConfiguration` 파일에 적고 API 서버에 `--admission-control-config-file`로 넘긴다.
 
@@ -105,7 +123,11 @@ kubectl -n prod describe rs -l app=web
 
 컨트롤러가 만드는 Pod가 거절되면 ReplicaSet에 `FailedCreate`가 남고 위반 필드가 나열된다.
 
-## 거절 메시지 읽기
+```demo
+pss-reject-cks
+```
+
+## 6. 거절 메시지 읽기
 
 admission 메시지는 단계와 버전, 실패한 항목을 하나씩 알려 준다. 차례로 고친다.
 
@@ -122,7 +144,23 @@ admission 메시지는 단계와 버전, 실패한 항목을 하나씩 알려 �
 - 업그레이드해도 동작이 바뀌지 않아야 하면 `enforce-version`을 릴리스에 고정한다.
 - 네임스페이스 레이블을 수정할 수 있으면 적용을 약화할 수 있으므로 네임스페이스의 `patch`, `update`를 RBAC으로 제한한다.
 
-## 실습 과제
+```check
+q: init 컨테이너 하나만 규칙을 어기면?
++ Pod 전체가 거절된다
+- -그 init만 건너뛴다
+- -경고만 난다
+why: 모든 컨테이너가 지켜야 합니다.
+```
+
+## 정리와 직접 해보기
+
+- Pod Security Standards는 `privileged`, `baseline`, `restricted` 세 단계를 정의한다.
+- Pod Security Admission은 `pod-security.kubernetes.io/*` 레이블로 네임스페이스마다 단계를 적용하며 모드는 `enforce`, `audit`, `warn`이다.
+- `restricted` Pod에는 `runAsNonRoot`, `allowPrivilegeEscalation: false`, capability `ALL` 제거, seccomp 프로파일이 필요하다.
+- 적용 시점은 Pod 생성이므로 Deployment는 받아들여지고 Pod만 거절될 수 있다.
+
+<!-- more -->
+### 실습 과제
 
 시험 중 참고 가능한 문서: kubernetes.io/docs의 "Pod Security Standards", "Pod Security Admission", "Configure a Security Context for a Pod or Container".
 
@@ -192,7 +230,7 @@ kubectl label --dry-run=server --overwrite ns staging pod-security.kubernetes.io
 
 내일은 Secret과 격리를 다룬다.
 
-## 📖 용어
+### 📖 용어
 
 - **Pod Security Standards** : Pod 제한 수준을 정의한 세 단계.
 - **Pod Security Admission** : 그 단계를 적용하는 내장 admission 플러그인.
@@ -202,6 +240,7 @@ kubectl label --dry-run=server --overwrite ns staging pod-security.kubernetes.io
 - **runAsNonRoot** : 컨테이너가 UID 0으로 실행되지 않아야 한다는 요구.
 - **readOnlyRootFilesystem** : 컨테이너 루트 파일 시스템을 읽기 전용으로 마운트.
 - **User namespace** : 컨테이너의 사용자 ID를 호스트의 다른 ID에 대응시키는 기능.
+<!-- /more -->
 
 ## 📝 연습 문제
 

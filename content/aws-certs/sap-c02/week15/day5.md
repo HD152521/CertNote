@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - 정부·헬스케어 컴플라이언스 종합 — HIPAA의 법적 구조, FedRAMP·GovCloud의 격리, Week 15 케이스 통합
 
 1996년 미국 의회는 **HIPAA(Health Insurance Portability and Accountability Act)**를 통과시켰다. 원래 목적은 "직장을 옮겨도 건강보험을 유지하게(portability)" 하는 것이었지만, 법의 진짜 유산은 부수 조항인 **Privacy Rule과 Security Rule** — 환자의 의료 정보(PHI)를 어떻게 보호해야 하는지를 규정한 부분이다. 2009년 **HITECH Act**가 이를 강화하며 위반 시 벌금을 대폭 올리고, 클라우드 같은 **비즈니스 제휴사(Business Associate)**도 직접 책임을 지게 만들었다. 그래서 AWS에서 PHI를 다루려면 **BAA(Business Associate Addendum)** 체결이 법적 전제가 된다. 정부·헬스케어 아키텍처가 다른 도메인과 다른 이유가 여기 있다 — **컴플라이언스가 서비스 선택지 자체를 제한한다.**
@@ -12,7 +13,21 @@ HIPAA의 핵심은 **PHI(Protected Health Information, 보호 대상 건강정�
 
 PHI 보호의 한 축은 **비식별화(de-identification)**다. HIPAA는 두 가지 비식별 방법을 인정한다 — **Safe Harbor**(18개 식별자를 모두 제거)와 **Expert Determination**(통계 전문가가 재식별 위험이 낮음을 입증). AWS에서 **Comprehend Medical**은 의료 텍스트에서 PHI 엔터티(이름·날짜·진단 등)를 자동 추출해 비식별화를 돕고, **Macie**는 S3에 저장된 PHI/PII를 자동 발견한다. 둘의 구분이 시험에 나온다 — "의료 텍스트에서 PHI 추출·비식별화"=Comprehend Medical, "S3의 민감 데이터 발견·분류"=Macie다. 또 **HealthLake**는 의료 표준 **FHIR R4** 형식의 데이터 레이크로, 의료 데이터를 구조화·분석한다.
 
+```demo
+w15d5-1-sap-c02
+```
+
+```check
+q: "HIPAA 인증 리전"은?
+- 존재한다
++ 없다. 서비스 단위로 HIPAA Eligible 여부를 본다
+- GovCloud만
+why: HIPAA는 리전이 아니라 서비스와 BAA의 문제입니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: "HIPAA 인증 리전"이라는 건 없다 — HIPAA는 리전이 아니라 **서비스 단위(HIPAA Eligible)**와 BAA로 관리된다. 일반 상용 리전(us-east-1 등)에서도 HIPAA Eligible 서비스 + BAA로 PHI를 합법적으로 다룰 수 있다. GovCloud가 필요한 건 HIPAA 때문이 아니라 **FedRAMP High·DoD** 같은 **정부** 요구 때문이다. 시험에서 HIPAA만 있으면 일반 리전 + Eligible 서비스로 충분하고, FedRAMP High/DoD가 추가되면 GovCloud로 넘어간다 — 이 둘을 섞으면 함정에 빠진다.
+<!-- /more -->
 
 ## FedRAMP와 GovCloud — 정부의 격리
 
@@ -20,8 +35,11 @@ PHI 보호의 한 축은 **비식별화(de-identification)**다. HIPAA는 두 �
 
 GovCloud의 핵심 특성은 **ITAR(국제무기거래규정)·EAR 준수를 위한 인력 제한**이다 — GovCloud는 **AWS 측 운영 인력이 미국 시민권자로 제한**되고 계정 소유자는 미국 시민권자·영주권자 등 US Person이어야 하며, 별도 자격증명·별도 콘솔·별도 리전(us-gov-west-1·us-gov-east-1)을 쓴다. 이는 NIST SP 800-53의 High 베이스라인과 DoD SRG(IL2~5)를 충족하기 위함이다. 일반 AWS 파티션(aws)과 GovCloud 파티션(aws-us-gov)은 ARN의 파티션 식별자부터 다르고, IAM·계정이 완전히 분리된다. 그래서 일반 리전과 GovCloud 간에는 직접 연결이 안 되고 별도로 관리해야 한다. 시험에서 "FedRAMP High·DoD·미국 시민 운영"이 보이면 GovCloud, "FedRAMP Moderate"는 일반 상용 리전에서도 다수 서비스가 인증되어 있어 GovCloud가 꼭 필요하진 않을 수 있다.
 
-![일반 AWS 파티션(aws)과 GovCloud 파티션(aws-us-gov)은 리전과 자격증명이 따로 있고 서로의 자격증명이 상대편에서 통하지 않는다](/diagrams/sap-c02-w15-govcloud-isolation.svg)
+```demo
+w15d5-2-sap-c02
+```
 
+<!-- more -->
 | 요구 | 충분한 환경 |
 |------|------------|
 | **HIPAA만** | 일반 상용 리전 + HIPAA Eligible 서비스 + BAA |
@@ -32,6 +50,7 @@ GovCloud의 핵심 특성은 **ITAR(국제무기거래규정)·EAR 준수를 위
 30년 보존 같은 초장기 WORM은 **계층 결합**으로 푼다 — 저렴한 저장은 **S3 Glacier Deep Archive**(가장 싼 아카이브 계층)로, 변경 불가는 **Object Lock Compliance** 또는 백업의 **Vault Lock Compliance**로 건다. 둘은 직교한다 — Glacier가 "어디에 싸게 저장하나", Object Lock이 "변경 불가를 어떻게 강제하나"를 담당한다. 시험에서 "30년·최저 비용·변경 불가"가 보이면 Glacier Deep Archive + Object Lock/Vault Lock Compliance의 조합이다.
 
 2015년 미국 **연방 인사관리처(OPM) 해킹**으로 약 2,150만 명의 연방 공무원 신원조회 기록(지문·SF-86 보안 양식 포함)이 유출됐다. 원인은 다년간의 미흡한 보안 — 다단계 인증 부재, 미암호화 데이터, 레거시 시스템, 탐지 실패가 겹쳤다. 이 사건은 연방 클라우드 보안 강화(FedRAMP 강제·지속 모니터링)를 가속했다. 교훈은 헬스케어·금융과 동일하다 — 컴플라이언스는 체크박스가 아니라 암호화·MFA·세그먼테이션·탐지·감사의 심층 방어 전체가 작동해야 의미가 있다. 시험에서 정부·의료 시나리오는 항상 이 다층 보호를 동시에 묻는다.
+<!-- /more -->
 
 ## Week 15 통합 — 케이스 분류 프레임
 
@@ -45,17 +64,29 @@ Pro 시험의 시나리오는 결국 "어느 케이스인가"를 먼저 분류�
 | **미디어** | 대역폭·지연·DRM | 라이브, VOD, 동시 500만, 4K, DRM | MediaLive/Convert/Package/Connect, Origin Shield, Signed Cookie, Personalize |
 | **헬스케어/정부** | 컴플라이언스 제약 | HIPAA, BAA, FedRAMP, PHI, GovCloud | HIPAA Eligible+SCP, Macie/Comprehend Medical, HealthLake, GovCloud |
 
+```demo
+w15d5-3-sap-c02
+```
+
+```check
+q: 모든 케이스에서 반복되는 함정은?
+- 비용이 항상 최우선
++ "가장 강한 통제가 곧 정답"이라고 고르는 것
+- 서버리스는 오답
+why: 지배 제약을 충족하는 가장 단순한 해법이 정답입니다.
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "한 시나리오에 'PHI 5억 건 + FedRAMP High + 30년 보관 + 라이브 환자 모니터링 스트림'이 동시에 나온다. 어떻게 분해하나?" — 답: 케이스가 **혼합**됐음을 인식하고 각 제약을 독립적으로 푼다. PHI+FedRAMP High → **GovCloud + HIPAA Eligible + BAA**, 30년 → **Glacier Deep Archive + Vault Lock Compliance**, 라이브 스트림 → **MediaLive/Connect**(단 GovCloud 지원 여부 확인). Pro 시험의 함정은 한 케이스로 단순화하게 유도하는 것 — 실제론 제약마다 다른 서비스가 필요하다. "여러 제약 동시"가 보이면 각각을 분리해 매핑한다.
 
 > ⚠️ **함정**: 모든 케이스에서 반복되는 함정이 **"가장 강한 통제가 곧 정답"이 아니라는 것**이다. 스타트업에 CloudHSM을 권하거나, 관대한 RTO에 Multi-Site Active-Active를 권하면 over-engineering이다. Pro 사고는 **요구를 정확히 충족하는 가장 저렴·단순한 선택**이다. 반대로 금융·정부에서 비용을 이유로 격리·암호를 생략하면 컴플라이언스 위반이다. 각 케이스의 지배 제약이 무엇인지 먼저 읽고, 그에 비례하는 통제를 골라야 한다.
+<!-- /more -->
 
 ## 정리
 
 헬스케어·정부 아키텍처는 **컴플라이언스가 서비스 선택지 자체를 제한**한다 — HIPAA Eligible + BAA + SCP로 PHI 처리를 합법 서비스로 가두고, FedRAMP High/DoD는 GovCloud로, PHI 비식별화는 Comprehend Medical, 발견은 Macie, FHIR는 HealthLake, 30년 WORM은 Glacier Deep Archive + Vault Lock Compliance로 푼다. Week 15 전체의 통찰은 **시나리오를 케이스로 분류하고, 지배 제약에 비례하는 통제를 고르며, 혼합 제약은 독립적으로 분해**하는 것이다.
 
 Week 15 한 줄 정리: "글로벌 ERP=거버넌스/네트워크/MGN, 스타트업=서버리스/비용, 금융=격리/HSM/감사, 미디어=Elemental/CloudFront/DRM, 헬스케어·정부=BAA/Eligible/GovCloud." 다음 주(Week 16)는 도메인별 종합 + 최종 모의고사 + D-Day 전략으로, 이 케이스 분류 능력을 실전 시험 형식에서 단련한다.
-
----
 
 ## 📝 시나리오 12문항 (Week 15 통합)
 

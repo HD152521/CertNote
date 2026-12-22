@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - EKS Anywhere, ECS Anywhere, 하이브리드 컨테이너: 오케스트레이션의 경계 확장
 
 컨테이너 오케스트레이션은 클라우드 네이티브의 핵심이지만, 모든 워크로드가 퍼블릭 클라우드에서만 실행될 수는 없다. 규제로 인해 데이터가 특정 시설에 있어야 하거나, 기존 온프레미스 인프라를 최대한 활용해야 하거나, 네트워크가 단절된 환경에서도 컨테이너를 운영해야 하는 상황이 실제 엔터프라이즈에서 빈번하게 발생한다. AWS는 이 문제에 대해 세 가지 접근법을 제공한다. EKS Anywhere(온프레미스에 AWS 품질의 Kubernetes), ECS Anywhere(온프레미스 서버를 ECS 클러스터의 노드로), EKS on Outposts(AWS 하드웨어와 AWS 관리 Kubernetes를 고객 시설에). 오늘은 각 서비스의 아키텍처, 제어 평면과 데이터 평면의 분리, 운영 복잡성, SAP-C03 시나리오 선택 기준을 깊이 다룬다.
@@ -39,6 +40,15 @@ EKS Anywhere는 AWS가 개발하고 오픈소스로 공개한 **EKS-D(EKS Distro
     AWS 리전 (EKS Connector, ECR, CloudWatch 등)
 ```
 
+```check
+q: 인터넷·AWS 연결이 전혀 없는(에어갭) 환경에서 Kubernetes를 운영하려면?
+- ECS Anywhere
++ EKS Anywhere
+- Fargate
+why: ECS Anywhere는 AWS 연결이 필수이고, EKS Anywhere는 에어갭을 지원합니다.
+```
+
+<!-- more -->
 **지원 인프라**: VMware vSphere(가장 일반적), Bare Metal, AWS Snow Family, Nutanix, CloudStack, Apache CloudStack.
 
 EKS Anywhere의 가장 중요한 특성은 **Air-Gapped(에어갭, 물리적 격리) 환경 지원**이다. 인터넷이나 AWS 연결이 전혀 없는 환경에서도 Kubernetes 클러스터를 운영할 수 있다. 에어갭 모드에서는 ECR 퍼블릭 레지스트리 대신 로컬 컨테이너 레지스트리(Harbor 등)를 사용하고, Kubernetes 업데이트도 로컬 미러에서 이루어진다.
@@ -57,6 +67,7 @@ EKS Anywhere 클러스터를 운영하려면 모니터링, 로깅, 네트워크 
 - **MetalLB**: 온프레미스 환경의 LoadBalancer 서비스 구현
 
 방산 업체 Raytheon Technologies가 EKS Anywhere를 에어갭 네트워크에서 운영한다. 군사 규격 네트워크에서 인터넷 접근이 완전 차단된 상태로 Kubernetes 클러스터를 운영해야 했다. Harbor를 로컬 레지스트리로, Prometheus를 모니터링 스택으로 구성했다. EKS-D를 통해 AWS EKS와 동일한 Kubernetes 버전을 사용하면서도 외부 연결 없이 완전 자체 운영이 가능했다. 가끔 연결이 허용될 때 EKS Connector를 통해 AWS 콘솔에서 클러스터 상태를 확인한다.
+<!-- /more -->
 
 ## ECS Anywhere: AWS가 스케줄링, 실행은 온프레미스
 
@@ -81,11 +92,25 @@ AWS 리전:
 └──────────────────────────────────────┘
 ```
 
+```demo
+w4d4-3-sap-c02
+```
+
+```check
+q: ECS Anywhere의 AWS 연결 요구는?
+- 필요 없다
++ 필수다. 에이전트가 주기적으로 AWS와 통신한다
+- 선택이다
+why: 연결이 끊기면 상태 보고와 새 태스크 지시가 막힙니다.
+```
+
+<!-- more -->
 ECS Anywhere의 장점은 AWS ECS API와 완전 호환된다는 점이다. `aws ecs run-task --launch-type EXTERNAL`로 태스크를 온프레미스에 실행하고, CloudWatch Container Insights로 메트릭을 수집하며, ECS 콘솔에서 온프레미스 태스크 상태를 확인한다. 기존 ECS 워크플로와 도구를 그대로 사용할 수 있다.
 
 > ⚠️ **함정**: ECS Anywhere는 항상 AWS와 연결이 필요하다. SSM Agent와 ECS Agent가 주기적으로 AWS와 통신해 태스크 상태를 보고하고 새 태스크 지시를 받는다. 연결이 끊어지면 기존 실행 중인 컨테이너는 계속 실행되지만 새 태스크 시작, 태스크 종료, 상태 모니터링이 불가능해진다. 에어갭 환경에서는 ECS Anywhere가 아닌 EKS Anywhere를 사용해야 한다.
 
 ECS의 태스크 스케줄링은 **Binpack, Random, Spread** 세 가지 전략을 지원한다. Binpack은 가능한 적은 수의 호스트에 태스크를 집중해 리소스 활용을 최대화한다. Spread는 태스크를 고르게 분산해 단일 호스트 장애 시 영향을 최소화한다. ECS Anywhere에서 External Instance에도 이 스케줄링 전략이 적용되며, 온프레미스 서버의 CPU/메모리 용량을 기반으로 태스크가 배치된다.
+<!-- /more -->
 
 ## EKS on Outposts: AWS Managed Kubernetes를 고객 시설에
 
@@ -105,6 +130,18 @@ EKS on Outposts는 Outposts 하드웨어 위에서 EKS 제어 평면과 워커 �
 
 > 🎯 **시나리오**: 한국 방위산업체가 군용 물류 시스템을 컨테이너화했다. 일부 데이터가 군 네트워크에서만 처리되어야 하고, 군 데이터센터에 설치된 Outposts 위에서 Kubernetes가 실행되어야 한다. AWS 관리팀이 K8s 제어 평면 운영을 직접 담당하고 싶지 않다. EKS on Outposts Local Cluster를 선택하면 제어 평면까지 Outposts에 있고 AWS가 관리한다. 군 데이터센터의 네트워크 단절 상황에서도 Local Cluster가 자율적으로 동작한다.
 
+```demo
+w4d4-4-sap-c02
+```
+
+```check
+q: Service Link가 끊겨도 EKS 제어 평면이 계속 동작해야 한다. 알맞은 모드는?
+- Extended Cluster
++ Local Cluster
+- Fargate
+why: Local Cluster는 제어 평면이 Outposts에 있습니다.
+```
+
 ## 세 서비스 심층 비교표
 
 | 항목 | EKS Anywhere | ECS Anywhere | EKS on Outposts |
@@ -118,7 +155,9 @@ EKS on Outposts는 Outposts 하드웨어 위에서 EKS 제어 평면과 워커 �
 | 운영 복잡성 | 높음 (CP 운영 포함) | 낮음 (CP는 AWS) | 중간 (하드웨어 관리 필요) |
 | 비용 | 구독료(지원 받을 경우) + 하드웨어 | ECS 태스크 요금 | Outposts + EKS 요금 |
 
-![ECS Anywhere, EKS on Outposts(extended·local), EKS Anywhere의 제어 평면이 Region과 고객 시설 중 어디에 있는지 비교](/diagrams/sap-c02-w4-anywhere-control-plane-location.svg)
+```demo
+w4d4-5-sap-c02
+```
 
 ## EKS Connector: 모든 Kubernetes를 단일 창에서
 
@@ -137,6 +176,14 @@ EKS Anywhere 클러스터
 Connector는 읽기 전용 가시화를 제공한다. 다른 클라우드의 Kubernetes 클러스터에 AWS 콘솔에서 직접 변경을 가할 수 없다. 멀티클라우드 운영팀이 여러 클러스터를 단일 콘솔에서 모니터링하는 용도다.
 
 EKS Connector는 아웃바운드 연결 기반으로 동작한다. 클러스터 내 에이전트가 AWS Systems Manager Session Manager를 통해 AWS에 연결한다. 방화벽이 인바운드 연결을 차단해도 아웃바운드 HTTPS만 허용하면 EKS Connector가 동작한다. 이 패턴은 SSM Agent가 EC2 인스턴스를 Session Manager로 관리하는 것과 동일한 원리다.
+
+```check
+q: EKS Connector로 GKE·AKS 클러스터를 AWS 콘솔에서 할 수 있는 것은?
+- 변경과 배포
++ 읽기 전용 가시화
+- 컨트롤 플레인 이전
+why: Connector는 읽기 전용으로 가시화만 제공합니다.
+```
 
 ## SSM Hybrid: 온프레미스 서버의 AWS 통합 관리
 
@@ -174,6 +221,10 @@ SSM Hybrid로 등록된 온프레미스 서버는 AWS 콘솔의 Fleet Manager에
 | Air-gap | 불가 | 불가 | 가능 |
 
 Fargate의 "Serverless 컨테이너" 모델은 AWS가 2017년 발표한 것으로, 사용자가 노드 관리 없이 CPU와 메모리 크기만 지정하면 AWS가 자동으로 인프라를 할당한다. Fargate는 vCPU 단위로 과금되므로 간헐적 워크로드에서 비용 효율이 높다. 반면 고정 트래픽의 긴 실행 컨테이너는 EC2 노드 그룹이 더 비용 효율적이다. 온프레미스 하드웨어를 이미 소유한 기업에서는 ECS/EKS Anywhere가 하드웨어 비용 없이 추가 오케스트레이션 비용만 지불하는 모델이다.
+
+```demo
+w4d4-8-sap-c02
+```
 
 ## 다른 클라우드와의 비교
 
@@ -266,8 +317,6 @@ eksctl register cluster \
 5. **자체 K8s 운영 팀이 있고 표준 Kubernetes가 필요한가?** → EKS Anywhere
 
 이 결정 트리를 내면화하면 SAP-C03의 하이브리드 컨테이너 시나리오 5문제 중 4문제는 첫 판단에 맞출 수 있다.
-
----
 
 ## 📝 연습 문제
 

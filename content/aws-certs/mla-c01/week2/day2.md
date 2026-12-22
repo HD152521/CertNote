@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - 데이터 카탈로그·ETL: AWS Glue와 DataBrew
+
+오늘은 Glue로 데이터를 카탈로그화하고 변환하는 법을 본다. Data Catalog, Crawler, ETL Job, DataBrew, 비용이다.
 
 ## 📌 핵심 정리
 
@@ -26,6 +29,7 @@ Database (논리적 그룹)
 
 이 카탈로그는 **Athena, Redshift Spectrum, EMR, SageMaker, Glue ETL이 공통으로 참조**한다. 한 번 등록하면 모든 분석/ML 도구가 같은 스키마를 본다.
 
+<!-- more -->
 | 저장하는 것 | 저장하지 않는 것 |
 |-----------|----------------|
 | 테이블·컬럼 이름과 타입 | 실제 데이터 행 |
@@ -41,6 +45,7 @@ Glue Data Catalog는 Apache Hive의 **Metastore**를 계승한 개념이다. Hiv
 | 유연성 | 낮음(사전 정의 필요) | 높음(원본 그대로 수용) |
 | 품질 보장 | 입구에서 보장 | 읽는 쪽이 책임 |
 | ML 적합성 | 정형만 | 정형·반정형·비정형 모두 |
+<!-- /more -->
 
 ## Glue Crawler: 스키마 자동 추론
 
@@ -69,6 +74,17 @@ glue.create_crawler(
 glue.start_crawler(Name="transactions-crawler")
 ```
 
+> ⚠️ **함정**: "파티션을 추가했는데 Athena가 못 찾는다"는 시나리오에서 무조건 크롤러 재실행을 고르면 비용·시간 면에서 최선이 아닐 수 있다. 스키마 변화 없이 파티션만 늘었다면 `MSCK REPAIR TABLE`이나 partition projection이 더 가볍다.
+
+```check
+q: 스키마는 그대로인데 파티션만 늘어 Athena가 새 파티션을 못 찾는다. 무조건 크롤러를 다시 돌리는 것은?
+- 항상 최선이다
++ 비용·시간 면에서 최선이 아닐 수 있고 더 가벼운 수단이 있다
+- 크롤러로는 불가능하다
+why: 크롤러는 한 번 돌리면 끝이 아닙니다. 파티션만 늘어난 경우엔 더 가벼운 수단으로 갈아타는 판단이 필요합니다.
+```
+
+<!-- more -->
 크롤러는 같은 폴더에 스키마가 다른 파일들이 섞여 있으면 **여러 테이블로 쪼개거나 하나로 합치거나** 한다. 이 동작은 크롤러 설정의 "schema change policy"와 "grouping behavior"로 제어한다. 시험 함정: 크롤러를 다시 돌렸을 때 새 컬럼이 추가되면 기본적으로 스키마를 업데이트하지만, 컬럼 삭제는 정책에 따라 무시할 수도 있다. 또한 크롤러가 파티션을 매번 풀스캔하지 않게 "crawl new folders only" 옵션을 쓰면 비용이 준다.
 
 **새 파티션을 인식시키는 방법은 크롤러만 있는 게 아니다.**
@@ -79,8 +95,7 @@ glue.start_crawler(Name="transactions-crawler")
 | `MSCK REPAIR TABLE` | Athena가 Hive 경로를 훑어 파티션 등록 | 파티션만 늘어났을 때 |
 | `ALTER TABLE ADD PARTITION` | 특정 파티션을 명시적으로 추가 | 소수의 파티션만 추가 |
 | Partition projection | 경로 규칙을 미리 정의해 스캔 없이 계산 | 파티션이 매우 많고 규칙적일 때 |
-
-> ⚠️ **함정**: "파티션을 추가했는데 Athena가 못 찾는다"는 시나리오에서 무조건 크롤러 재실행을 고르면 비용·시간 면에서 최선이 아닐 수 있다. 스키마 변화 없이 파티션만 늘었다면 `MSCK REPAIR TABLE`이나 partition projection이 더 가볍다.
+<!-- /more -->
 
 ## Glue ETL Job: 서버리스 데이터 변환
 
@@ -115,6 +130,11 @@ glueContext.write_dynamic_frame.from_options(
 )
 ```
 
+```demo
+w2d2-tools-mla-c01
+```
+
+<!-- more -->
 Glue Job의 과금 단위는 **DPU(Data Processing Unit)** — 4 vCPU + 16GB 메모리 — 이고, 실행 시간에 비례한다. 서버리스라 클러스터 프로비저닝이 없다.
 
 **Glue ETL의 세 가지 실행 타입** — 데이터 크기가 선택을 가른다.
@@ -128,6 +148,7 @@ Glue Job의 과금 단위는 **DPU(Data Processing Unit)** — 4 vCPU + 16GB 메
 작은 데이터에 Spark Job을 쓰면 클러스터 시작 오버헤드 때문에 느리고 비싸다. 시험에서 "수 MB의 작은 변환"이면 Python Shell이 더 적합하다.
 
 ETL(Extract-Transform-Load)과 ELT(Extract-Load-Transform)의 차이를 알아 둘 필요가 있다. 전통 ETL은 변환을 먼저 하고 데이터웨어하우스에 적재한다. 클라우드 데이터 레이크에서는 일단 Raw로 적재(Load)한 뒤 변환(Transform)하는 ELT가 흔하다. S3가 싸고, 컴퓨트를 분리할 수 있기 때문이다. Glue는 둘 다 지원하지만, 데이터 레이크 맥락에서는 ELT 패턴이 자주 쓰인다.
+<!-- /more -->
 
 ## Glue DataBrew: 노코드 데이터 준비
 
@@ -169,8 +190,6 @@ S3 Curated 존 (Parquet, 파티셔닝)
 Athena / Redshift / SageMaker (Day 3, 학습)
 ```
 
-![S3 원본 데이터를 Glue Crawler가 읽어 Data Catalog에 스키마를 등록해 여러 엔진이 공유하고, Glue ETL Job이나 DataBrew가 정제해 파티셔닝된 Parquet을 Curated S3에 쓴다.](/diagrams/mla-c01-w2-glue-catalog-flow.svg)
-
 **도구 선택 요약**
 
 | 요구사항 | 정답 |
@@ -181,6 +200,10 @@ Athena / Redshift / SageMaker (Day 3, 학습)
 | 수 MB 단순 변환, 오버헤드 회피 | Glue Python Shell Job |
 | 코드 없이 시각적 정제·프로파일링 | Glue DataBrew |
 | 스트림을 마이크로배치로 변환 | Glue Streaming Job |
+
+```demo
+w2d2-pipeline-mla-c01
+```
 
 ## Glue 비용·성능을 결정하는 것들
 
@@ -197,7 +220,13 @@ Glue는 서버리스지만 공짜가 아니다. DPU 수 × 실행 시간이 요�
 - 작은 데이터에 Spark Job을 쓰면 클러스터 기동 오버헤드가 실제 처리 시간보다 길어진다.
 - 출력이 수만 개의 작은 파일로 쪼개지면 이후 Athena·학습 단계가 느려진다. 적정 크기로 합치는 것이 좋다.
 
-![Glue 요금은 DPU 수와 실행 시간의 곱이며 worker 수, 잡 타입, 북마크, 출력 파일 크기가 비용을 좌우한다](/diagrams/mla-c01-w2-glue-job-cost-knobs.svg)
+```check
+q: Glue ETL 요금은 무엇으로 정해지는가?
+- 크롤링한 테이블 수
++ DPU 수 × 실행 시간
+- S3에 저장된 객체 수
+why: 서버리스지만 DPU 수 × 실행 시간이 요금이라 설정을 잘못하면 조용히 비싸집니다.
+```
 
 ## Crawler 운영에서 자주 겪는 일
 
@@ -227,6 +256,9 @@ Glue는 서버리스지만 공짜가 아니다. DPU 수 × 실행 시간이 요�
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **데이터 카탈로그** : 어떤 테이블이 어디에 어떤 스키마로 있는지 적어둔 메타데이터 장부. 데이터 자체는 없다.
 - **Hive Metastore** : 데이터와 스키마를 분리해 관리하는 고전적 메타데이터 저장소. Glue Catalog의 원형.
 - **schema-on-read** : 저장할 땐 원본 그대로 두고 읽는 시점에 스키마를 입히는 방식. 데이터 레이크의 기본.
@@ -237,6 +269,7 @@ Glue는 서버리스지만 공짜가 아니다. DPU 수 × 실행 시간이 요�
 - **ETL vs ELT** : 변환 후 적재냐, 적재 후 변환이냐. 클라우드 데이터 레이크는 보통 ELT를 쓴다.
 - **레시피(recipe)** : DataBrew에서 적용한 변환 단계를 저장해 재사용·스케줄링하는 단위.
 - **파티션 프로젝션(partition projection)** : 경로 규칙을 미리 정의해 파티션을 스캔 없이 계산하게 하는 설정.
+<!-- /more -->
 
 ## 📝 연습 문제
 

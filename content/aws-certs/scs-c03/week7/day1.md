@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - CloudTrail: 관리/데이터 이벤트, 조직 트레일, 로그 파일 무결성 검증, CloudTrail Lake
 
 감사(audit)의 본질은 "누가, 언제, 무엇을, 어디서, 어떻게 했는가"를 사후에 재구성할 수 있게 만드는 것이다. AWS에서 이 질문에 답하는 1차 증거는 **CloudTrail**이다. CloudTrail은 계정 안에서 발생한 거의 모든 API 호출을 JSON 이벤트로 기록한다. 보안 시험의 관점에서 핵심은 "CloudTrail이 *무엇을* 기록하고 *무엇을* 기록하지 않는가", 그리고 "그 기록이 *변조되지 않았음*을 어떻게 증명하는가"이다.
@@ -52,6 +53,19 @@ CloudTrail이 기록하는 이벤트는 성격이 다른 세 부류로 나뉜다
 }
 ```
 
+```demo
+w7d1-1-scs-c03
+```
+
+```check
+q: "S3 객체를 다운로드한 사람을 추적하라"에서 기본 설정만으로는?
+- 관리 이벤트로 충분하다
++ 데이터 이벤트를 켜 두지 않았다면 기록이 없다
+- Event history 90일에 남는다
+why: 객체 읽기는 데이터 이벤트이고 기본으로 꺼져 있습니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: "S3 버킷에서 객체를 다운로드한 사람을 추적하라"는 요구에 기본 trail만으로는 답이 안 나온다. `GetObject`는 *데이터 이벤트*라서 trail에 S3 data event selector를 명시적으로 추가해야 기록된다. 마찬가지로 Lambda 함수 호출자 추적은 Lambda data event가 필요하다. `userIdentity.sessionContext`로 MFA 사용 여부, 어떤 역할을 assume했는지까지 보이는 점도 알아 둘 만하다.
 
 ### 세 종류를 한 표로 비교하기
@@ -69,8 +83,7 @@ CloudTrail이 기록하는 이벤트는 성격이 다른 세 부류로 나뉜다
 이 표의 마지막 두 줄이 실무에서 제일 중요하다. 관리 이벤트만으로는 "공격자가 어떤 권한을 어떻게 얻었는가"까지만 말할 수 있고, "그래서 실제로 무엇을 가져갔는가"는 데이터 이벤트가 없으면 **영원히 답할 수 없다.** 유출 통지 의무가 있는 조직에서 이 차이는 법적 판단을 바꾼다 — "접근 가능했다"와 "접근했다"는 다른 문장이기 때문이다.
 
 Insights는 흔히 "호출 *비율* 이상 탐지"로만 소개되지만, 실제로는 두 유형이 있다. 하나는 API 호출량이 평소 기준선에서 급격히 벗어나는 경우(`ApiCallRateInsight`), 다른 하나는 특정 API의 **오류 응답 비율**이 급증하는 경우(`ApiErrorRateInsight`)다. 후자가 보안 관점에서 더 흥미롭다. 탈취한 자격증명을 손에 쥔 공격자가 가장 먼저 하는 일은 "이 자격증명으로 무엇을 할 수 있는지" 훑어보는 것이고, 그 과정에서 `AccessDenied`가 대량으로 발생하기 때문이다. 정상 자동화는 성공하도록 미리 짜여 있어서 오류율이 낮게 유지된다. 즉 **오류율 급증은 그 자체로 정찰(reconnaissance)의 지문**이다.
-
-![CloudTrail 이벤트 세 종류: 관리 이벤트(기본 기록), 데이터 이벤트(직접 켜야 함), Insights 이벤트(별도 활성화)](/diagrams/scs-c03-w7-cloudtrail-event-types.svg)
+<!-- /more -->
 
 ## `userIdentity` 해부: "누가"를 정확히 읽는 법
 
@@ -86,6 +99,11 @@ CloudTrail 조사에서 가장 오래 들여다보게 되는 블록이 `userIden
 | `FederatedUser` | `GetFederationToken`으로 만든 임시 세션 | 어떤 IAM 사용자가 이 토큰을 발급했나 |
 | `Unknown` | 유형을 판별하지 못함 | 드물다. 원본 레코드 전체를 읽어야 한다 |
 
+```demo
+w7d1-2-scs-c03
+```
+
+<!-- more -->
 `AssumedRole`은 실무에서 흔하고 오해받기 쉬운 유형이다. 아래 레코드가 그 예다.
 
 ```json
@@ -150,6 +168,7 @@ CloudTrail 조사에서 가장 오래 들여다보게 되는 블록이 `userIden
   "eventType": "AwsApiCall"
 }
 ```
+<!-- /more -->
 
 ## 이벤트 레코드의 나머지 절반: 실패·경로·맥락 필드
 
@@ -168,6 +187,7 @@ CloudTrail 조사에서 가장 오래 들여다보게 되는 블록이 `userIden
 | `sharedEventID` | 여러 계정에 동시에 기록된 같은 사건의 공통 ID | 교차계정 KMS 사용 등을 양쪽에서 이어 붙일 때 |
 | `eventType` | `AwsApiCall` / `AwsServiceEvent` / `AwsConsoleAction` / `AwsConsoleSignIn` | 사람이 콘솔에서 한 일과 프로그램 호출을 구분 |
 
+<!-- more -->
 `errorCode`는 초심자가 가장 자주 흘려보내는 필드이면서, 침해 탐지에서 가장 값싼 신호다. 정상적인 애플리케이션은 자기가 할 수 있는 일만 호출하도록 짜여 있어 `AccessDenied`를 거의 만들지 않는다. 반면 탈취한 자격증명을 손에 넣은 공격자는 `ListBuckets`, `GetCallerIdentity`, `ListRoles`, `DescribeInstances`처럼 "일단 뭐가 되는지" 찔러 보는 호출을 연달아 던지고, 그중 상당수가 거부된다. 그래서 성숙한 탐지 규칙에는 거의 예외 없이 **"동일 주체가 짧은 시간에 다수의 서로 다른 API에서 `AccessDenied`를 받은 경우"** 가 들어간다. 이 규칙의 아름다움은 공격 도구가 무엇이든, 어떤 취약점을 썼든 상관없이 *행동의 형태*만으로 걸린다는 점이다.
 
 ```sql
@@ -187,6 +207,7 @@ ORDER BY distinct_denied_apis DESC;
 ```
 
 `requestParameters`에 **모든 것이 다 들어 있지는 않다.** CloudTrail은 민감한 값을 의도적으로 기록하지 않는다. 예컨대 Secrets Manager의 `GetSecretValue`는 어떤 시크릿을 읽었는지는 남기지만 시크릿 값 자체는 남기지 않고, KMS의 `Decrypt`도 평문을 남기지 않으며, 비밀번호·키 자료가 오가는 파라미터는 생략되거나 마스킹된다. 이는 설계상 옳은 동작이다 — 로그가 그 자체로 유출 대상이 되면 안 되기 때문이다. 조사에서 기대해야 할 것은 "무엇을 읽었는가"이지 "읽은 내용이 무엇인가"가 아니다. 그래서 시크릿 유출 조사는 언제나 *접근 사실*을 근거로 **해당 시크릿을 전부 회전(rotate)**하는 것으로 마무리된다.
+<!-- /more -->
 
 ## Advanced event selectors: 정밀한 데이터 이벤트 필터링
 
@@ -210,6 +231,7 @@ ORDER BY distinct_denied_apis DESC;
 
 이렇게 하면 민감 prefix의 *쓰기*만 기록해 비용을 통제하면서도 핵심 증거를 확보한다. 시험에서 "데이터 이벤트 비용을 줄이면서 특정 버킷 변경만 감사"는 advanced event selector가 정답이다.
 
+<!-- more -->
 selector를 설계할 때 쓸 수 있는 연산자는 `Equals`, `NotEquals`, `StartsWith`, `NotStartsWith`, `EndsWith`, `NotEndsWith`다. 이 중 부정 연산자가 실무에서 특히 유용하다 — "노이즈가 심한 로그·임시 prefix만 빼고 나머지 전부 기록"이라는, 화이트리스트보다 안전한 설계를 만들 수 있기 때문이다.
 
 ```json
@@ -231,6 +253,7 @@ selector를 설계할 때 쓸 수 있는 연산자는 `Equals`, `NotEquals`, `St
 ```
 
 로깅 범위 설계는 보안에서 흔한 *허용목록 vs 차단목록* 문제의 한 사례다. "민감한 것만 골라 기록"(허용목록)은 비용은 싸지만 **목록에 없는 새 버킷은 조용히 사각지대가 된다** — 그리고 새 버킷은 계속 생긴다. "노이즈만 빼고 전부 기록"(차단목록)은 비용이 더 들지만 사각지대가 기본적으로 생기지 않는다. 탐지 설계의 일반 원칙은 *기본값이 안전한 쪽*을 고르는 것이고, 로깅에서 안전한 기본값은 "기록됨"이다. 예산이 허용하는 한 차단목록형으로 가고, 예산이 부족하면 허용목록을 쓰되 **새 리소스가 목록에 자동 반영되는 절차**(태그 기반, IaC 강제)를 함께 둬야 한다.
+<!-- /more -->
 
 ## 손에 익혀야 할 CLI
 
@@ -264,9 +287,11 @@ aws cloudtrail lookup-events \
   --lookup-attributes AttributeKey=ResourceName,AttributeValue=corp-sensitive
 ```
 
+<!-- more -->
 `lookup-events`의 `--lookup-attributes`에는 `EventId`, `EventName`, `ReadOnly`, `Username`, `ResourceType`, `ResourceName`, `EventSource`, `AccessKeyId`를 쓸 수 있고, **한 번에 하나의 속성만** 지정할 수 있다. 여러 조건을 AND로 걸고 싶다면 CLI 조회로는 불가능하고 Athena나 CloudTrail Lake로 넘어가야 한다.
 
 `lookup-events`는 **관리 이벤트만, 최근 90일만** 조회한다. Event history를 API로 감싼 것이기 때문이다. "데이터 이벤트를 `lookup-events`로 찾아보자"는 접근은 아무것도 반환하지 않는다. 데이터 이벤트를 조회하려면 trail이 떨군 S3 객체를 Athena로 읽거나 CloudTrail Lake를 써야 한다. 이 경계는 오답 보기로 쓰이기 쉽다.
+<!-- /more -->
 
 ## S3에 쌓인 로그를 Athena로 읽기
 
@@ -302,7 +327,9 @@ WHERE sourceipaddress = '203.0.113.10'
 ORDER BY eventtime;
 ```
 
+<!-- more -->
 > 🎯 **시나리오**: "조사 때마다 수 TB의 CloudTrail 로그를 Athena로 스캔하는데 쿼리 비용과 시간이 감당이 안 된다." 정답 방향은 **파티션**이다. CloudTrail은 `AWSLogs/<account>/CloudTrail/<region>/<yyyy>/<mm>/<dd>/` 구조로 객체를 떨구므로, 이 경로를 계정·리전·날짜 파티션으로 잡아 두면 쿼리가 필요한 날짜 구간만 읽는다. 파티션 없이 만든 테이블은 매번 전체 버킷을 스캔하며, 이것이 "Athena가 느리고 비싸다"는 인상의 거의 유일한 원인이다. 조사 편의성이 최우선이고 파티션 관리를 아예 하기 싫다면 그때 CloudTrail Lake로 간다.
+<!-- /more -->
 
 ## 멀티리전 트레일: 한 곳에 다 모으기
 
@@ -313,8 +340,6 @@ Trail은 단일 리전 또는 **멀티리전(multi-region)**으로 만든다. �
 ## 조직 트레일(Organization Trail): 다계정 일괄 감사
 
 AWS Organizations 관리 계정(또는 위임 관리자)에서 **organization trail**을 만들면, 조직의 *모든 멤버 계정*에 동일한 trail이 자동으로 적용된다. CloudTrail 권한이 있는 멤버 계정 사용자는 콘솔이나 `describe-trails`로 이 trail을 볼 수 있지만, 끄거나 삭제하거나 변경할 수는 없다. 새 계정이 조직에 합류하면 자동으로 포함된다.
-
-![조직 트레일은 모든 멤버 계정의 이벤트를 하나의 중앙 S3 버킷에 로그와 digest로 나눠 쌓는다](/diagrams/scs-c03-w7-org-trail-flow.svg)
 
 ```bash
 aws cloudtrail create-trail \
@@ -331,6 +356,7 @@ aws cloudtrail create-trail \
 
 조사에서 S3 콘솔을 열었을 때 길을 잃지 않으려면 경로 규칙을 알아야 한다.
 
+<!-- more -->
 ```
 s3://central-audit-logs/
 └── AWSLogs/
@@ -427,6 +453,7 @@ s3://central-audit-logs/
 ```
 
 이 그림에서 화살표가 **한 방향뿐**이라는 점이 설계의 전부다. 로그는 운영 계정에서 아카이브 계정으로 들어가기만 하고, 반대로 아카이브 계정의 데이터를 운영 계정 쪽에서 건드릴 경로가 없다. 운영 계정이 전부 장악당해도 이미 도착한 로그는 손대지 못한다.
+<!-- /more -->
 
 ## 로그 파일 무결성 검증(Log File Integrity Validation)
 
@@ -445,6 +472,19 @@ aws cloudtrail validate-logs \
 
 이 구조는 블록체인·Git이 쓰는 *Merkle 체인/append-only 무결성*과 같은 발상이다. 누군가 과거 로그 파일 하나를 지우거나 내용을 바꾸면 해당 파일의 SHA-256이 digest의 기록과 어긋나고, digest를 위조하려 해도 RSA 서명과 이전 digest로 이어지는 체인이 깨진다. 즉 *탐지 가능한 변조(tamper-evident)*를 만든다. 단, 이것은 변조를 *막는* 것이 아니라 *증명*하는 메커니즘이다. 변조 자체를 막으려면 S3 Object Lock(4일차)이 필요하다.
 
+```demo
+w7d1-9-scs-c03
+```
+
+```check
+q: 로그 파일 무결성 검증이 알려 주는 것은?
+- 로그가 누락 없이 쌓이는지만
++ 로그 파일이 변조·삭제되었는지
+- 로그 접근자 목록
+why: 해시와 서명된 digest 체인으로 변조와 삭제를 검출합니다.
+```
+
+<!-- more -->
 무결성 검증은 "로그가 변경되지 않았음을 증명"하지 처음부터 누락된(애초에 기록 안 된) 이벤트를 복구하지 못한다. 또 digest 파일까지 삭제되면 그 구간의 검증이 불가능해지므로, 로그·digest를 별도 계정·Object Lock으로 보호하는 것이 완성된 통제다.
 
 ### digest 파일 안을 열어 보기
@@ -512,6 +552,7 @@ aws cloudtrail validate-logs \
 무결성 검증은 **검증하려는 로그와 digest가 원래 위치에 그대로 있을 때만** 동작한다. 비용 절감을 위해 로그를 Glacier Deep Archive로 내리거나 다른 버킷으로 옮겨 두었다면 `validate-logs`는 파일을 찾지 못한다. 그래서 "7년 보존 + 무결성 검증"을 요구받았을 때는 수명주기 정책의 계층 이동 시점과 감사 시 복원(restore) 소요 시간을 함께 설계해야 한다. 보존 요구를 만족시키려다 검증 가능성을 잃는 것은 흔한 자책골이다.
 
 여기서 무결성 검증이 보증하는 것과 보증하지 못하는 것을 정확히 나눈다. 보증하는 것은 "CloudTrail이 **기록한 뒤** 아무도 그것을 바꾸지 않았다"이다. 보증하지 못하는 것은 "CloudTrail이 **기록하기 전** 단계에서 일어난 일"이다. 즉 데이터 이벤트가 꺼져 있어서 애초에 남지 않은 활동, trail이 정지돼 있던 시간대, 로깅되지 않는 API — 이런 공백은 아무리 완벽한 해시 체인으로도 메울 수 없다. 증거의 사슬(chain of custody)은 *증거가 생성되는 순간*부터 시작되고, 그 이전은 사슬이 아니라 신뢰의 문제다. 그래서 "무결성 검증을 켰으니 안전하다"는 말은 성립하지 않으며, 반드시 **로깅 범위(무엇을 남기는가) + 지속성(끊기지 않는가) + 무결성(변조되지 않는가)** 세 가지를 함께 이야기해야 한다.
+<!-- /more -->
 
 ## CloudTrail Lake: 감사 로그를 쿼리 가능한 데이터 레이크로
 
@@ -528,6 +569,7 @@ WHERE eventName = 'ConsoleLogin'
 ORDER BY eventTime DESC;
 ```
 
+<!-- more -->
 CloudTrail Lake의 강점:
 - **즉시 쿼리**: ETL·Athena 설정 없이 SQL 실행.
 - **이벤트 데이터 스토어**: 관리·데이터·Insights 이벤트뿐 아니라 **외부 소스**(다른 AWS 서비스, on-prem, SaaS 감사 로그)도 수집 가능.
@@ -569,6 +611,7 @@ ORDER BY eventTime DESC;
 두 번째 쿼리가 침해 조사에서 특히 자주 쓰인다. 공격자의 목표가 초기 접근 그 자체인 경우는 거의 없고, 대부분 **권한 상승(privilege escalation)** 을 거쳐 목표 데이터에 닿는다. 그래서 "IAM 관련 쓰기 호출"만 따로 뽑아 시간 순으로 늘어놓으면 공격 서사의 뼈대가 그대로 드러난다. `recipientAccountId`를 함께 뽑는 이유는 조직 단위 스토어에서 어느 계정의 사건인지 구분하기 위해서다.
 
 CloudTrail Lake의 이벤트 데이터 스토어는 생성할 때 **보존 기간과 수집 범위를 정하고, 그 뒤에는 이미 수집된 이벤트를 개별로 지울 수 없다.** 이 불변성이 감사 도구로서의 가치이지만 동시에 함정이기도 하다 — 넓게 잡아 만든 스토어는 나중에 "너무 많이 담긴다"고 판단해도 이미 들어온 데이터의 비용을 되돌릴 수 없기 때문이다. 그래서 Lake를 도입할 때는 (1) 좁은 범위·짧은 보존으로 시작해 실제 쿼리 패턴을 관찰하고, (2) 조사에 정말 필요한 이벤트 종류가 확인된 뒤 범위를 넓히는 순서가 안전하다. 불변 저장소는 "지울 수 없다"가 장점이자 청구서라는 점을 늘 함께 기억해야 한다.
+<!-- /more -->
 
 ## CloudTrail과 실시간 대응 연결
 
@@ -593,6 +636,7 @@ CloudTrail은 기록 도구이지만, **CloudWatch Logs**로 이벤트를 흘려
 }
 ```
 
+<!-- more -->
 같은 탐지를 CloudWatch Logs 쪽에서 만들 수도 있다. trail을 CloudWatch Logs로도 보내고 있다면 **메트릭 필터 + 경보**가 고전적인 구현이며, CIS AWS Foundations Benchmark가 요구하는 다수의 모니터링 항목이 정확히 이 형태다.
 
 ```bash
@@ -620,12 +664,11 @@ EventBridge 기반 탐지와 S3 전달은 **속도가 다르다.** EventBridge�
 공격자가 침투 후 가장 먼저 노리는 것 중 하나가 *로그 무력화*다 — `StopLogging`, `DeleteTrail`, `PutEventSelectors`로 데이터 이벤트 끄기 등. 그래서 성숙한 탐지 설계는 "CloudTrail 구성 변경 자체"를 감시 대상으로 둔다. EventBridge 규칙으로 `eventName in (StopLogging, DeleteTrail, UpdateTrail)`을 잡아 즉시 경보하고, organization trail로 멤버 계정에서 끌 수 없게 만들며, 로그를 별도 계정으로 보내 *공격자가 로그가 있는 계정의 권한을 얻어도 로그를 지울 수 없게* 한다. 이것이 2일차 AWS Config와 함께 "구성·활동 양면 감사"를 이룬다.
 
 공개된 클라우드 침해 대응 보고에서 반복적으로 확인되는 순서가 있다. ① 유출된 장기 액세스 키나 취약한 애플리케이션으로 초기 접근, ② `GetCallerIdentity`·`ListRoles`류 호출로 자신이 가진 권한 확인, ③ IAM 사용자·액세스 키를 새로 만들어 **지속성(persistence)** 확보, ④ 로깅·경보 무력화 시도, ⑤ 목표 데이터 접근. 이 순서가 중요한 이유는 **로그 무력화가 ①이 아니라 ④에 온다**는 점이다. 즉 공격자가 로그를 끄기 전까지의 ①~③은 이미 CloudTrail에 남아 있고, 조사에서 우리가 되찾아야 할 것이 바로 그 구간이다. 그래서 조직 trail(멤버가 끌 수 없음) + 별도 계정 전달(지울 수 없음) + `StopLogging` 경보(끄는 순간 알림)의 세 겹은 각각 다른 시점을 방어한다 — 끄지 못하게, 지우지 못하게, 껐다면 즉시 알게.
+<!-- /more -->
 
 ## 정리
 
 CloudTrail은 감사의 1차 증거이지만, **켜 두지 않은 것은 남지 않고 남지 않은 것은 조사할 수 없다.** 그래서 이 서비스의 학습은 세 개의 질문으로 압축된다. 첫째 *무엇을 남기는가* — 관리 이벤트는 기본이지만 "누가 데이터를 실제로 가져갔나"에 답하려면 데이터 이벤트를 미리 켜야 하고, 비용은 advanced event selector로 좁혀 감당한다. 둘째 *누가 끌 수 있는가* — 조직 트레일로 멤버가 끄지 못하게 하고, 로그를 별도 계정에 보내 지우지 못하게 하며, `StopLogging` 계열 호출은 EventBridge로 즉시 경보한다. 셋째 *그 기록을 믿을 수 있는가* — 로그 파일 무결성 검증의 SHA-256 해시 체인과 RSA 서명이 변조를 *증명*하고, 변조를 *막는* 일은 4일차의 Object Lock이 맡는다. 그리고 조사 현장에서 실제로 손이 가는 것은 결국 `userIdentity` 한 블록이다 — `type`으로 주체의 성격을 가르고, `AssumedRole`이면 `sessionContext`를 되짚어 진짜 신원을 찾고, `errorCode`가 몰린 구간에서 정찰의 지문을 읽는다.
-
----
 
 ## 📝 연습 문제
 

@@ -1,15 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 3주차 복습: 암호화와 공급망
 
-## 📌 핵심 정리
+3주차를 되짚는다. 암호화, 이미지, 어드미션, 정적 분석 중 어떤 요구에 무엇을 고르는지가 중심이다.
 
-- 전송 중 암호화는 Cilium **WireGuard/IPsec** 또는 Istio **mTLS**다. NetworkPolicy만으로는 아무것도 암호화되지 않는다.
-- 작은 이미지와 **SBOM**은 배포하는 것을 줄이고 기록한다.
-- 강제는 **어드미션**에서 한다: ValidatingAdmissionPolicy, ImagePolicyWebhook, 서명을 검사하는 웹훅.
-- **KubeSec, KubeLinter, Trivy**는 문제를 찾는다. 고치고 증명하는 것은 사용자의 몫이다.
-
-## 한 장으로 보는 이번 주
-
-![빌드, 배포 전, admission, 실행 단계의 통제](/diagrams/cks-w3-supply-chain.svg)
+## 1. 한 장으로 보는 이번 주
 
 | Day | 주제 | 꼭 알아야 할 명령·객체 |
 |---|---|---|
@@ -18,7 +12,7 @@
 | 3 | 레지스트리와 서명 | `ValidatingAdmissionPolicy` + 바인딩, `ImagePolicyWebhook`, `cosign verify` |
 | 4 | 정적 분석 | `kubesec scan`, `kube-linter lint`, `trivy image --severity` |
 
-## 통제 선택
+## 2. 통제 선택
 
 | 요구 사항 | 선택 |
 |---|---|
@@ -29,14 +23,30 @@
 | 이미지 안의 구성 요소 나열 | `bom`이나 `trivy`로 SBOM |
 | 매니페스트 평가 | KubeSec |
 
-## 문제 해결 순서
+```demo
+cks-week3-cks
+```
+
+## 3. 문제 해결 순서
 
 1. **암호화가 안 켜짐:** Cilium Helm 값이나 ConfigMap, 에이전트 재시작 여부, `cilium-dbg encrypt status` 순으로 확인한다.
 2. **STRICT가 효과 없음:** 워크로드가 메시에 있는가(사이드카 또는 ambient 라벨)? 더 좁은 정책이 덮어쓰는가?
 3. **정책이 강제되지 않음:** 바인딩이 있는가, 네임스페이스 셀렉터가 일치하는가, `validationActions`가 `Deny`인가?
 4. **어드미션 변경 후 API 서버 다운:** `crictl ps -a`, `crictl logs`, `/var/log/pods`를 본 뒤 경로, 마운트, YAML을 점검한다.
 
-## 자주 빠지는 함정
+```demo
+week3-trouble-cks
+```
+
+```check
+q: 정책이 강제되지 않을 때 먼저 볼 것은?
++ 바인딩이 있는가
+- -etcd 크기
+- -DNS
+why: 바인딩 없이는 동작하지 않습니다.
+```
+
+## 4. 자주 빠지는 함정
 
 - **인증**(Cilium 상호 인증)과 **암호화**를 혼동한다.
 - IPsec을 켜기 전에 Secret을 만들지 않는다.
@@ -45,7 +55,23 @@
 - 태그로 스캔하고 다른 다이제스트를 배포한다.
 - Deployment가 곧바로 다시 만드는 Pod를 삭제한다.
 
-## 실습 과제
+```check
+q: Cilium 상호 인증은 암호화를 대신하나?
+- -예
++ 아니오
+- -IPsec일 때만
+why: 신원 확인이지 기밀성이 아닙니다.
+```
+
+## 정리와 직접 해보기
+
+- 전송 중 암호화는 Cilium **WireGuard/IPsec** 또는 Istio **mTLS**다. NetworkPolicy만으로는 아무것도 암호화되지 않는다.
+- 작은 이미지와 **SBOM**은 배포하는 것을 줄이고 기록한다.
+- 강제는 **어드미션**에서 한다: ValidatingAdmissionPolicy, ImagePolicyWebhook, 서명을 검사하는 웹훅.
+- **KubeSec, KubeLinter, Trivy**는 문제를 찾는다. 고치고 증명하는 것은 사용자의 몫이다.
+
+<!-- more -->
+### 실습 과제
 
 허용 문서: kubernetes.io/docs, docs.cilium.io, istio.io/latest/docs, kubernetes-sigs.github.io/bom.
 
@@ -134,7 +160,7 @@ kubectl -n prod run t --image=nginx:1.29 --dry-run=server
 
 다음 주는 런타임 보안인 Falco, 침해 조사, 감사 로그로 넘어간다.
 
-## 📖 용어
+### 📖 용어
 
 - **공급망** : 소스 코드에서 실행 중인 워크로드에 이르는 모든 단계와 구성 요소.
 - **SBOM** : 소프트웨어 구성 요소의 목록.
@@ -142,6 +168,7 @@ kubectl -n prod run t --image=nginx:1.29 --dry-run=server
 - **mTLS** : 양쪽이 인증서로 서로를 인증하는 TLS.
 - **다이제스트 고정** : 이미지를 내용 해시로 참조해 몰래 바뀌지 않게 하는 것.
 - **fail closed** : 검사를 할 수 없을 때 기본적으로 거부하는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 

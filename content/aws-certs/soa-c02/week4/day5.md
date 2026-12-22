@@ -1,8 +1,18 @@
+<!-- layout: steps -->
 # Day 5 - Week 4 복습: CloudTrail·Config·로드 밸런서 증거 종합
 
-Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch가 "지금 무슨 일이 일어나고 있는가"를 실시간으로 보여준다면, 이번 주의 도구들은 "과거에 누가 무엇을 했고, 지금 상태가 규정을 준수하며, 그 증거를 외부 감사관에게 어떻게 제출하는가"라는 사후적·규범적 질문을 다룬다. 보안 사고 대응과 컴플라이언스는 실시간 탐지만큼이나 사후 추적과 증거 체계가 중요하다. Day 4는 트래픽 쪽의 세 번째 기록을 더했다. 로드 밸런서가 아는 대상 상태, 오류, 개별 요청이다. 오늘은 CloudTrail, CloudTrail Lake, AWS Config가 어떤 계층을 이루는지 재조명하고 ELB 장애 진단을 그 옆에 놓은 뒤, 출제 시나리오 10개로 마무리한다.
+4주차를 복습한다. CloudTrail, Config, 자동 교정이 어떻게 이어지는지 본다.
 
-## Week 4 핵심 개념 연결 지도
+## 1. 연결 지도
+
+> 💡 **관련 이론**: 이 스택의 설계는 보안 공학의 **심층 방어(Defense in Depth)** 원칙과 **감사 추적(Audit Trail)** 이론을 구현한다. NIST SP 800-92 "Guide to Computer Security Log Management"는 "누가 무엇을 언제 했는지 항상 재구성 가능해야 한다(accountability)"를 핵심 원칙으로 제시한다. CloudTrail이 이 accountability를 위한 원본 데이터를, Log File Validation이 tamper-evidence를, Config가 상태 추적을, Conformance Pack이 여러 계정에 적용할 규정 준수 규칙 묶음을 담당하는 계층 구조다.
+
+```demo
+w4d5-1-soa-c02
+```
+
+<!-- more -->
+Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch가 "지금 무슨 일이 일어나고 있는가"를 실시간으로 보여준다면, 이번 주의 도구들은 "과거에 누가 무엇을 했고, 지금 상태가 규정을 준수하며, 그 증거를 외부 감사관에게 어떻게 제출하는가"라는 사후적·규범적 질문을 다룬다. 보안 사고 대응과 컴플라이언스는 실시간 탐지만큼이나 사후 추적과 증거 체계가 중요하다. Day 4는 트래픽 쪽의 세 번째 기록을 더했다. 로드 밸런서가 아는 대상 상태, 오류, 개별 요청이다. 오늘은 CloudTrail, CloudTrail Lake, AWS Config가 어떤 계층을 이루는지 재조명하고 ELB 장애 진단을 그 옆에 놓은 뒤, 출제 시나리오 10개로 마무리한다.
 
 ```
 [AWS API 호출 발생]
@@ -46,10 +56,9 @@ Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch�
 [CloudWatch 지표]       ─→  HTTPCode_ELB_* 와 HTTPCode_Target_*, TargetResponseTime
 [액세스 로그 → S3]      ─→  대상, 상태 코드, 처리 시간 → Athena
 ```
+<!-- /more -->
 
-> 💡 **관련 이론**: 이 스택의 설계는 보안 공학의 **심층 방어(Defense in Depth)** 원칙과 **감사 추적(Audit Trail)** 이론을 구현한다. NIST SP 800-92 "Guide to Computer Security Log Management"는 "누가 무엇을 언제 했는지 항상 재구성 가능해야 한다(accountability)"를 핵심 원칙으로 제시한다. CloudTrail이 이 accountability를 위한 원본 데이터를, Log File Validation이 tamper-evidence를, Config가 상태 추적을, Conformance Pack이 여러 계정에 적용할 규정 준수 규칙 묶음을 담당하는 계층 구조다.
-
-## 핵심 비교표
+## 2. 비교표
 
 **CloudTrail vs AWS Config**
 
@@ -63,6 +72,15 @@ Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch�
 | 알람 연동 | EventBridge 패턴 매칭 → SNS/Lambda | Rule 평가 → SNS 또는 Auto Remediation |
 | 변조 감지 | Log File Validation (SHA-256) | 변조 감지 기능 없음 |
 
+```check
+q: "지금 이 버킷이 퍼블릭인가"에 답하는 서비스는?
+- CloudTrail
++ AWS Config
+- CloudWatch Logs
+why: Config는 상태를, CloudTrail은 행위를 봅니다.
+```
+
+<!-- more -->
 > **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능). CloudTrail 자체와 Trail, Insights는 영향을 받지 않는다.
 
 **CloudTrail Lake vs S3 Trail + Athena**
@@ -99,10 +117,9 @@ Configuration change 트리거는 AWS Config가 CloudTrail 이벤트를 소비�
 | 고장 난 인스턴스가 왜 교체되지 않나 | Auto Scaling의 상태 확인 유형 | ELB 상태 확인을 켜고 유예 시간을 설정 |
 
 대상 그룹의 모든 대상이 비정상이면 로드 밸런서는 **fail open**으로 동작해 전체 대상에 계속 요청을 보낸다. 그래서 `UnHealthyHostCount` 알람이 유일한 경고일 수 있다.
+<!-- /more -->
 
-![같은 보안 그룹 변경에 대해 CloudTrail 은 누가 어떤 API 를 호출했는지, Config 는 변경 전후 상태와 규정 준수 여부를 알려 주는 차이](/diagrams/soa-c02-w4-ct-vs-config.svg)
-
-## 다른 클라우드 플랫폼과의 비교
+## 3. 다른 클라우드
 
 | 기능 | AWS | GCP | Azure |
 |------|-----|-----|-------|
@@ -115,10 +132,11 @@ Configuration change 트리거는 AWS Config가 CloudTrail 이벤트를 소비�
 
 GCP의 Cloud Audit Logs는 CloudTrail과 유사하지만 Data Access 로그가 기본 비활성화이고, 활성화 시 Cloud Logging 비용에 포함된다는 점이 다르다. Azure Activity Log는 구독 레벨의 컨트롤 플레인 작업을 90일 보관(기본)하며, 장기 보관은 Log Analytics Workspace나 Storage Account로 내보내야 한다는 점이 CloudTrail S3 Trail과 유사하다. 세 플랫폼 모두 "기본 감사 로그는 있지만 데이터 플레인(객체 접근) 로그는 별도 활성화 + 추가 비용"이라는 구조는 동일하다.
 
-## Organization Trail의 내부 동작과 거버넌스 패턴
+## 4. Organization Trail 거버넌스
 
 Organization Trail이 켜지면 멤버 계정에서 발생하는 모든 이벤트가 관리 계정의 S3 버킷으로 집약된다. 멤버 계정 사용자는 이 Trail을 수정하거나 삭제할 수 없다. 이 잠금(lock) 메커니즘이 보안 거버넌스의 핵심이다.
 
+<!-- more -->
 ```
 [Management Account]
   └─ Organization Trail 생성
@@ -131,8 +149,9 @@ Organization Trail이 켜지면 멤버 계정에서 발생하는 모든 이벤�
 ```
 
 가상의 사례로, 2021년 국내 SI 기업 B사는 멤버 계정 담당자가 실수로 Trail을 삭제해 2주간의 감사 로그가 없는 상태가 됐다. 외부 보안 감사에서 이 기간 로그 공백이 발견돼 추가 설명 자료를 수동으로 준비하는 데 상당한 인력이 투입됐다. 이후 Organization Trail을 활성화하고 SCP로 `cloudtrail:DeleteTrail`, `cloudtrail:StopLogging` 액션을 멤버 계정에서 Deny하는 정책을 적용했다. Organization Trail이 존재하더라도 추가 SCP로 Trail 조작을 이중으로 차단하는 것이 표준 거버넌스 패턴이다.
+<!-- /more -->
 
-## CloudTrail Insights: ML 기반 이상 감지의 한계와 적합한 사용 사례
+## 5. Insights의 한계
 
 Insights는 7일간 과거 데이터를 baseline으로 학습하고, 현재 API 호출량 또는 에러율이 통계적으로 유의미하게 벗어나면 Insight 이벤트를 생성한다. 두 가지 유형이 있다.
 
@@ -141,21 +160,25 @@ Insights는 7일간 과거 데이터를 baseline으로 학습하고, 현재 API 
 
 > ⚠️ **함정**: Insights는 **7일 학습 기간이 지나야** 의미 있는 탐지를 한다. 서비스를 막 배포하거나 트래픽 패턴이 완전히 바뀐 직후에는 false positive가 많다. 또한 Insights는 Trail이 활성화된 계정에서만 동작한다. 그리고 Insights 자체도 별도 비용($0.35/100K analyzed events)이다. 소규모 계정에서는 GuardDuty의 CloudTrail 기반 위협 탐지와 비용 효율성을 비교해보는 것이 좋다. GuardDuty는 CloudTrail을 자동으로 분석하고 Findings를 생성한다는 점에서 Insights와 보완 관계다.
 
+<!-- more -->
 CloudTrail Insights의 ML 알고리즘은 공개되지 않지만, API 호출량 이상 탐지에 적합한 알고리즘은 CUSUM(Cumulative Sum Control Chart)과 EWMA(Exponentially Weighted Moving Average)다. CUSUM은 시계열에서 평균 변화를 누적적으로 감지하는 통계 방법으로, Page(1954)가 제안했다. 소규모 지속적 변화(APT 공격에서 자주 보이는 낮고 느린 데이터 유출)를 감지하는 데 효과적이다. CloudTrail Insights가 밤새 조금씩 이루어진 S3 GetObject 증가를 감지하는 데 이 방식이 쓰일 가능성이 높다.
+<!-- /more -->
 
-## Auto Remediation과 SSM Automation의 실패 패턴
+## 6. 교정 실패 패턴
 
 Auto Remediation은 Config Rule이 NON_COMPLIANT를 감지했을 때 SSM Automation Runbook을 자동으로 실행한다. 실무에서 "작동 안 한다"는 사례의 90%는 세 가지 원인 중 하나다.
-
-![Config Rule에서 SSM Automation까지의 복구 흐름과 파라미터, 역할 권한, 삭제된 리소스의 실패 지점](/diagrams/soa-c02-w4-config-auto-remediation-failures.svg)
 
 1. **AutomationAssumeRole 권한 부족**: Runbook이 실행될 때 사용하는 IAM Role에 대상 리소스 수정 권한이 없음
 2. **Runbook 파라미터 매핑 오류**: Config Rule의 리소스 ARN이 Runbook의 입력 파라미터로 올바르게 전달되지 않음
 3. **리소스가 이미 삭제됨**: Rule이 평가한 시점과 Runbook이 실행된 시점 사이에 리소스가 없어짐
 
-가상의 사례로, 2023년 금융권 C사는 `s3-bucket-public-read-prohibited` Rule에 Auto Remediation을 연결했다. 테스트 환경에서는 잘 동작했는데 프로덕션에서 작동하지 않았다. 조사 결과 AutomationAssumeRole의 S3 버킷 정책 수정 권한(`s3:PutBucketPublicAccessBlock`)이 테스트 환경 버킷에는 있었지만 프로덕션 버킷에는 Resource ARN 패턴이 달라 권한이 없었다. Config 콘솔의 "Remediation Execution Status" 탭에서 "AutomationExecution failed: Access Denied" 메시지로 원인을 특정했다. AutomationAssumeRole에 `Resource: "*"`를 쓰는 것은 최소 권한 원칙에 어긋나지만, ARN 패턴 실수를 방지하기 위해 규칙별 역할을 분리하는 것이 더 안전하다.
+```demo
+fix-chain-w4d5-soa-c02
+```
 
----
+<!-- more -->
+가상의 사례로, 2023년 금융권 C사는 `s3-bucket-public-read-prohibited` Rule에 Auto Remediation을 연결했다. 테스트 환경에서는 잘 동작했는데 프로덕션에서 작동하지 않았다. 조사 결과 AutomationAssumeRole의 S3 버킷 정책 수정 권한(`s3:PutBucketPublicAccessBlock`)이 테스트 환경 버킷에는 있었지만 프로덕션 버킷에는 Resource ARN 패턴이 달라 권한이 없었다. Config 콘솔의 "Remediation Execution Status" 탭에서 "AutomationExecution failed: Access Denied" 메시지로 원인을 특정했다. AutomationAssumeRole에 `Resource: "*"`를 쓰는 것은 최소 권한 원칙에 어긋나지만, ARN 패턴 실수를 방지하기 위해 규칙별 역할을 분리하는 것이 더 안전하다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

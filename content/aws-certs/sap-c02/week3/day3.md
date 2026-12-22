@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - Site-to-Site VPN과 Client VPN: IPsec 터널의 모든 것
 
 인터넷 위에 암호화 터널을 올리는 VPN은 1990년대 후반부터 기업 네트워킹의 핵심이었다. AWS가 2011년 Site-to-Site VPN을 출시했을 때 많은 기업은 이미 IPsec 기반 VPN에 익숙했다. 그러나 AWS의 VPN은 단순한 IP 터널 그 이상이다. TGW와 결합한 ECMP로 대역폭을 선형으로 확장하고, Global Accelerator와 연동해 전 세계 어디서든 낮은 지연을 보장하며, BGP로 온프레미스 라우팅 변경을 자동으로 반영한다. 오늘은 Site-to-Site VPN의 내부 동작 원리부터 ECMP를 활용한 대역폭 확장, Accelerated VPN, Client VPN의 인증 흐름까지 SAP-C03 수준의 깊이로 다룬다.
@@ -30,11 +31,19 @@ AWS Site-to-Site VPN은 Customer Gateway(CGW, 온프레미스 라우터)와 AWS 
 각 터널: 최대 1.25Gbps 처리량
 ```
 
-![고객 게이트웨이와 서로 다른 AZ의 AWS VPN 엔드포인트 사이에 IPsec 터널 2개가 생기고 VGW 또는 TGW로 이어지는 구조](/diagrams/sap-c02-w3-vpn-tunnel-architecture.svg)
-
 두 터널은 동시에 활성 상태로 유지될 수 있다. BGP를 사용하면 두 터널에서 동일한 경로를 광고하고 트래픽을 나눌 수 있다(Active-Active). Static Route를 사용하면 AWS가 한 터널을 기본으로 선택하고 다른 터널은 백업으로 둔다(Active-Passive).
 
+```check
+q: Site-to-Site VPN 연결 하나에 자동으로 만들어지는 IPsec 터널은?
+- 1개
++ 2개(서로 다른 AZ의 엔드포인트)
+- 4개
+why: AWS 측은 항상 2개 터널을 제공하고, 온프레미스 CGW 이중화는 별도로 구성합니다.
+```
+
+<!-- more -->
 AWS VPN의 터널 내부 IP(Inside CIDR)는 169.254.0.0/16 범위에서 할당된다. 이는 링크-로컬 주소(RFC 3927)로 인터넷 라우팅이 불가능하다. BGP 세션은 이 링크-로컬 주소 사이에서 맺어진다. AWS VPN에서 사용 가능한 Inside CIDR은 169.254.0.0/30 ~ 169.254.255.252/30 범위에서 AWS가 예약한 일부 서브넷을 제외한 범위다. 기업이 여러 VPN 연결을 관리할 때 Inside CIDR 충돌이 발생하지 않도록 체계적으로 할당해야 한다.
+<!-- /more -->
 
 ## Static vs BGP: 시험이 원하는 답
 
@@ -68,7 +77,17 @@ ECMP의 트래픽 분산은 **플로우 해시(Flow Hash)** 기반이다. 소스
 
 > 🎯 **시나리오**: 미디어 스트리밍 회사가 온프레미스 렌더링 팜에서 AWS의 S3로 매일 밤 100GB의 렌더링 결과물을 전송한다. 현재 1개 VPN 연결로 최대 2.5Gbps를 사용하지만 전송 시간이 너무 길다. DX는 프로비저닝에 몇 달이 걸린다. 즉시 해결책은 TGW로 마이그레이션하고 VPN 연결 4개를 ECMP로 구성해 이론상 10Gbps까지 확장하는 것이다. 비용은 VPN 연결 4개 시간당 요금이 추가되지만 DX 구축 기간보다 훨씬 빠르다.
 
-![온프레미스 라우터 4대의 VPN 연결(터널 2개씩)이 같은 Transit Gateway의 ECMP로 묶여 흐름 단위 5-tuple 해시로 분산된다](/diagrams/sap-c02-w3-tgw-ecmp-vpn.svg)
+```demo
+w3d3-4-sap-c02
+```
+
+```check
+q: VPN 대역폭을 선형으로 늘리려면?
+- VGW에 VPN을 더 붙인다
++ TGW에서 ECMP를 켜고 같은 ASN의 VPN 연결을 추가한다
+- 터널을 3개로 늘린다
+why: VGW는 ECMP를 지원하지 않습니다. ECMP는 TGW의 기능입니다.
+```
 
 ## Accelerated Site-to-Site VPN: 글로벌 백본 활용
 
@@ -76,11 +95,13 @@ ECMP의 트래픽 분산은 **플로우 해시(Flow Hash)** 기반이다. 소스
 
 **Accelerated Site-to-Site VPN**은 AWS Global Accelerator의 Anycast IP를 VPN 터널의 AWS 측 엔드포인트로 사용한다. 온프레미스에서 인터넷으로 나가는 트래픽이 가장 가까운 AWS 에지 로케이션에 도달하는 순간 AWS 글로벌 백본으로 진입한다. 이후 AWS 백본을 통해 목적지 리전의 TGW로 전달된다.
 
-![일반 VPN은 인터넷의 여러 홉을 지나고 Accelerated VPN은 가까운 엣지에서 AWS 백본을 타는 경로 비교](/diagrams/sap-c02-w3-accelerated-vpn-path.svg)
-
 Global Accelerator는 BGP Anycast를 사용한다. AWS는 전 세계 여러 에지 로케이션에서 동일한 두 개의 정적 IPv4 주소를 광고한다. 인터넷 라우터는 BGP의 최단 경로 알고리즘으로 가장 가까운 에지 로케이션을 선택한다. 이는 DNS 기반 라우팅(Route 53)과 달리 TTL 캐시가 없어 즉각적인 경로 변경이 가능하다. Accelerated VPN은 이 메커니즘을 IPsec 터널 엔드포인트에 적용한 것이다.
 
 Accelerated VPN의 제약: **TGW에 연결된 VPN만 지원**한다. VGW에 연결된 VPN에는 사용할 수 없다. 추가 비용(Global Accelerator 시간당 요금 + 데이터 처리 요금)이 발생한다.
+
+```demo
+w3d3-5-sap-c02
+```
 
 ## DPD(Dead Peer Detection): 터널 생존 감지
 
@@ -110,6 +131,18 @@ Router-A 장애 → Tunnel 1, 2 중단 → BGP가 Tunnel 3, 4로 자동 전환
 
 2021년 한 글로벌 제조업체가 온프레미스 → AWS VPN 연결 중 온프레미스 BGP 라우터가 소프트웨어 버그로 재시작됐다. 단일 CGW 구성이었기 때문에 VPN이 완전히 단절됐고, 재수립까지 약 4분이 걸렸다. 이 4분 동안 생산 라인 제어 시스템과 AWS의 통신이 끊어져 알람이 발생했다. 이후 회사는 2개 CGW 구성으로 변경하고 BGP ECMP로 운영해 단일 라우터 재시작 시 트래픽이 다른 CGW로 즉시 전환되도록 했다.
 
+```demo
+w3d3-7-sap-c02
+```
+
+```check
+q: 2개 CGW + 4터널 구성을 권장하는 이유는?
+- 대역폭을 4배로 만들기 위해
++ 온프레미스 CGW 장애를 방어하기 위해
+- 비용을 줄이기 위해
+why: 단일 CGW면 라우터가 죽을 때 두 터널이 모두 끊깁니다.
+```
+
 ## Client VPN: 원격 직원의 VPC 접근
 
 Site-to-Site VPN이 데이터센터 대 AWS를 연결하는 사이트 VPN이라면, AWS Client VPN은 개별 직원 노트북이나 모바일 기기에서 VPC에 접근하는 솔루션이다.
@@ -126,11 +159,21 @@ Client VPN은 **OpenVPN 프로토콜** 기반이다. 클라이언트는 AWS가 �
 
 mTLS(Mutual TLS, RFC 8446)는 TLS 핸드쉐이크에서 서버가 클라이언트에게도 인증서를 요청하는 방식이다. 일반 TLS는 서버만 인증서를 제시하고 클라이언트는 ID/PW로 인증한다. mTLS는 클라이언트 인증서가 탈취되지 않은 장치에서만 연결이 가능하므로, BYOD 환경에서 미승인 기기의 접근을 차단하는 효과가 있다. X.509 인증서(RFC 5280)를 PKI(Public Key Infrastructure)로 관리한다.
 
+```check
+q: Client VPN의 가용성을 높이려면?
+- 서브넷 하나만 Association
++ 여러 AZ의 서브넷을 Association
+- 터널을 4개로 늘림
+why: 단일 AZ 서브넷이면 그 AZ 장애에 취약합니다.
+```
+
+<!-- more -->
 ### Client VPN 비용 구조
 
 Client VPN 비용은 두 가지 요소로 구성된다. **Endpoint 시간당 요금**: Client VPN Endpoint가 존재하는 시간만큼 AZ당 과금. **연결 시간당 요금**: 활성 클라이언트 연결 수 × 연결 시간. 이 구조 때문에 사용자가 없어도 Endpoint를 삭제하지 않으면 비용이 발생한다.
 
 > ⚠️ **함정**: Client VPN Endpoint는 특정 서브넷에 Association하여 AZ에 배치한다. 각 AZ의 가용성을 위해 **여러 AZ에 서브넷을 Association**해야 한다. 단일 AZ 서브넷만 Association하면 해당 AZ 장애 시 Client VPN도 사용 불가능해진다. 시험에서 "고가용성 Client VPN" 시나리오면 멀티 AZ Association이 정답 구성 요소다.
+<!-- /more -->
 
 ## VGW vs TGW: VPN 연결의 허브 선택
 
@@ -144,6 +187,10 @@ Client VPN 비용은 두 가지 요소로 구성된다. **Endpoint 시간당 요
 | 비용 | 낮음 | TGW + VPN 연결 비용 |
 
 SAP-C03에서 VPN 문제의 전형적인 정답 흐름: "단일 VPC, 대역폭 무관 → VGW", "다중 VPC 또는 ECMP 또는 Accelerated → TGW".
+
+```demo
+w3d3-9-sap-c02
+```
 
 ## IPsec vs SSL VPN: Client VPN의 프로토콜 선택
 
@@ -238,8 +285,6 @@ aws ec2 associate-client-vpn-target-network \
 
 Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대역폭 확장을 위해 AWS에서 가장 자주 사용되는 하이브리드 연결 솔루션이다. SAP-C03에서 핵심은 시나리오의 요구사항(대역폭, 지연, 이중화 수준, 사용자 수)을 파악해 VGW vs TGW, Static vs BGP, 일반 vs Accelerated, Site-to-Site vs Client VPN 중 올바른 조합을 선택하는 것이다.
 
----
-
 ## AWS Verified Access — VPN 없이 요청마다 신뢰를 평가하는 애플리케이션 접근 (SAP-C03 신규)
 
 **정의**: AWS Verified Access는 가상 사설망(VPN) 없이 애플리케이션에 안전하게 접근하게 해 주는 서비스다. 모든 애플리케이션 접근 요청을 평가해, 사용자가 지정한 보안 요구 사항을 충족할 때만 그 애플리케이션에 접근하게 한다. 전통적인 모델이 접근을 한 번 평가하고 모든 애플리케이션에 대한 접근을 열어 주는 것과 달리, 요청마다 실시간으로 평가하므로 공격자가 한 애플리케이션에서 다른 애플리케이션으로 옮겨 가기 어렵다.
@@ -251,6 +296,11 @@ Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대�
 - **과금**: 애플리케이션별 시간당 요금과 처리한 데이터 양
 - **시험 가이드 대응**: SAP-C03 Task 2.1 Skill 2.1.4(데이터 경계 통제와 외부 접근 검증 설계)의 예시로 AWS Verified Access가 명시돼 있다
 
+```demo
+w3d3-13-sap-c02
+```
+
+<!-- more -->
 **시험 시나리오**: 외주 인력과 직원이 사내 웹 애플리케이션 여러 개에 접속한다. VPN 장애 문의가 많고, VPN에 한 번 붙으면 내부망 전체가 보인다는 점이 문제다. 기기 보안 상태와 사용자 그룹을 요청마다 확인해 애플리케이션 단위로 열어 주려면 Verified Access를 쓴다.
 
 **선택 기준**
@@ -262,6 +312,7 @@ Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대�
 - "정책 없이 만들면 열려 있다"가 아니라 반대다. 정책이 없으면 모든 요청이 차단된다
 - Verified Access는 **인증된 사용자 ID와 기기 상태**를 판단 근거로 쓴다. 신뢰 제공자 없이 단독으로 사용자를 인증하는 서비스가 아니다
 - 이 서비스는 애플리케이션 접근 제어이며, 앞에서 다룬 VPN의 터널 암호화와 다른 계층의 해결책이다
+<!-- /more -->
 
 ## 📝 연습 문제
 

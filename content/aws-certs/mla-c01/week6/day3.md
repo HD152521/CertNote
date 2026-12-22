@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - 비용·고급 추론: 멀티모델, 멀티컨테이너, 추론 파이프라인, Inferentia
+
+오늘은 비용을 낮추는 고급 추론 패턴을 본다. 멀티모델, 멀티컨테이너, 추론 파이프라인, Inferentia다.
 
 ## 📌 핵심 정리
 
@@ -29,6 +32,10 @@ MCE  : 요청 ─TargetContainerHostname=tf─▶ ┌ [TF 컨테이너]  ← 이
 파이프라인: 요청 ─▶ [전처리] ─▶ [모델] ─▶ [후처리] ─▶ 응답  ← 전부 순차로 통과
 ```
 
+```demo
+w6d3-pattern-mla-c01
+```
+
 ## 멀티모델 엔드포인트(MME) — 수많은 모델을 한 엔드포인트로
 
 멀티모델 엔드포인트는 **같은 프레임워크/컨테이너를 쓰는 다수의 모델**을 단일 엔드포인트 뒤에서 공유 인스턴스로 서빙한다.
@@ -36,8 +43,6 @@ MCE  : 요청 ─TargetContainerHostname=tf─▶ ┌ [TF 컨테이너]  ← 이
 - 모델 아티팩트들을 S3 한 경로(prefix)에 모아 둔다.
 - 호출이 오면 해당 모델을 **메모리로 동적 로드**하고, 안 쓰는 모델은 **언로드**한다.
 - 모델 수백~수천 개를 소수 인스턴스에 얹어 비용을 극적으로 줄인다.
-
-![요청한 모델이 캐시에 있으면 즉시 추론하고 없으면 S3에서 내려받아 로드하는 멀티모델 엔드포인트 흐름](/diagrams/mme-dynamic-load.svg)
 
 ```python
 # 호출 시 TargetModel로 어떤 모델을 쓸지 지정
@@ -53,6 +58,7 @@ response = runtime.invoke_endpoint(
 
 배포 쪽 코드는 컨테이너를 **MultiModel 모드**로 만들고 모델들이 놓인 S3 prefix를 가리키는 것이 전부다.
 
+<!-- more -->
 ```python
 from sagemaker.multidatamodel import MultiDataModel
 
@@ -81,6 +87,7 @@ MME가 잘 맞는 조건과 그렇지 않은 조건을 갈라 보면 다음과 �
 | 모델 전부가 동시에 고빈도 호출 | ❌ | 로드/언로드 반복(스래싱)으로 지연 폭증 |
 | 프레임워크가 서로 다름 | ❌ | 컨테이너가 하나뿐 → MCE로 가야 한다 |
 | 모델마다 다른 인스턴스 타입이 필요 | ❌ | 인스턴스를 공유하는 구조라 불가 |
+<!-- /more -->
 
 ## 멀티컨테이너 엔드포인트(MCE) — 다른 프레임워크를 한 엔드포인트로
 
@@ -97,6 +104,14 @@ response = runtime.invoke_endpoint(
 ```
 
 > ⚠️ **함정**: MME와 MCE를 헷갈리면 시험에서 틀린다. **MME** = 같은 컨테이너로 매우 많은(수백~수천) 모델, `TargetModel`로 지정, S3에서 동적 로드. **MCE** = 서로 다른 프레임워크 컨테이너 최대 15개, `TargetContainerHostname`로 지정. "프레임워크가 다른 모델 여러 개를 한 엔드포인트에" → MCE. "같은 종류 모델이 수백 개라 엔드포인트 비용을 줄이고 싶다" → MME.
+
+```check
+q: 같은 컨테이너로 수백~수천 개 모델을 TargetModel로 골라 호출하며 S3에서 동적 로드한다. 어느 쪽인가?
+- 멀티컨테이너 엔드포인트(MCE)
++ 멀티모델 엔드포인트(MME)
+- 추론 파이프라인
+why: MCE는 서로 다른 컨테이너를 최대 15개까지 한 엔드포인트에 둡니다.
+```
 
 ## 추론 파이프라인 — 전처리·추론·후처리를 체인으로
 
@@ -126,8 +141,7 @@ response = runtime.invoke_endpoint(
  최종 응답 — 호출은 단 한 번(InvokeEndpoint)
 ```
 
-![원본 요청이 같은 인스턴스 안에서 전처리, 모델, 후처리 컨테이너를 차례로 거쳐 한 번의 호출로 최종 응답이 된다.](/diagrams/mla-c01-w6-inference-pipeline.svg)
-
+<!-- more -->
 ```python
 from sagemaker.pipeline import PipelineModel
 
@@ -140,6 +154,7 @@ pipeline_model.deploy(initial_instance_count=1, instance_type="ml.m5.xlarge")
 ```
 
 추론 파이프라인의 가치는 **학습/서빙 일관성**이다. 전처리를 애플리케이션 코드로 따로 구현하면 학습 때와 추론 때 미묘하게 달라져 성능이 조용히 떨어진다(training-serving skew). 전처리를 파이프라인 컨테이너로 모델과 함께 패키징하면, 같은 코드가 양쪽에서 보장된다. 또 모든 컨테이너가 한 인스턴스에서 실행되므로 컨테이너 간 통신은 로컬이라 빠르다. "전처리 로직을 추론 시에도 일관되게 적용하고 싶다"는 시나리오의 답이 추론 파이프라인이다.
+<!-- /more -->
 
 ## Inferentia — 딥러닝 추론 비용을 낮추는 전용 칩
 
@@ -160,7 +175,13 @@ Inferentia 배포:  학습된 모델 ─▶ Neuron 컴파일 ─▶ 엔드포인
 | Inferentia(inf1/inf2) | 추론 전용 칩, 단가 최소화 | **Neuron 컴파일** | 대규모 딥러닝 추론의 일차 답 |
 | Elastic Inference | CPU에 분수 GPU 부착 | 가속기 부착 설정 | 레거시 — Inferentia로 대체 |
 
+```demo
+w6d3-inf-mla-c01
+```
+
+<!-- more -->
 Inferentia는 "딥러닝 추론을 대규모로, 저비용으로" 돌릴 때의 정답이다. 트랜스포머·CNN 추론 워크로드에서 처리량당 비용이 GPU보다 유리하다. 단, 모델을 Neuron으로 컴파일하는 단계가 필요하므로 "그냥 배포"보다 한 단계 더 거친다. 시험에서 "딥러닝 추론인데 GPU 비용이 너무 높다, 처리량은 유지하며 비용을 낮추고 싶다"는 조건이면 Inferentia(inf1/inf2)가 정답이다.
+<!-- /more -->
 
 ## Elastic Inference — (레거시) GPU 일부만 붙이기
 
@@ -193,6 +214,9 @@ Elastic Inference(EI)는 CPU 인스턴스에 **GPU 가속의 일부(분수)**만
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **멀티모델 엔드포인트(MME)** : 같은 컨테이너를 공유하며 S3에 둔 모델 수백~수천 개를 한 주소로 서빙하는 방식.
 - **멀티컨테이너 엔드포인트(MCE)** : 프레임워크가 서로 다른 컨테이너 여러 개를 한 엔드포인트에 함께 두는 방식.
 - **추론 파이프라인** : 전처리→추론→후처리 컨테이너를 순서대로 이어 붙여 한 번의 호출로 처리하는 구조.
@@ -203,6 +227,7 @@ Elastic Inference(EI)는 CPU 인스턴스에 **GPU 가속의 일부(분수)**만
 - **AWS Neuron SDK** : 모델을 Inferentia에서 돌 수 있게 컴파일·실행해 주는 개발 도구 모음.
 - **SageMaker Neo** : 모델을 목표 하드웨어에 맞춰 자동으로 컴파일·최적화해 주는 기능.
 - **Elastic Inference** : CPU 인스턴스에 GPU 성능 일부만 붙여 쓰던 옛 기능. 지금은 Inferentia로 대체 권장.
+<!-- /more -->
 
 ## 📝 연습 문제
 

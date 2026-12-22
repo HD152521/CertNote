@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 4 복습: 하이브리드 클라우드 아키텍처 종합
 
 Week 4의 주제는 "AWS의 경계를 어디까지 밀어낼 수 있는가"였다. 퍼블릭 클라우드가 해결하지 못하는 두 가지 근본적 제약 — 물리적 거리가 만드는 지연과 규제가 강제하는 데이터 위치 — 에 대해 AWS가 제시한 다섯 가지 답을 배웠다. Outposts(고객 건물 안에 AWS 랙), Local Zones(대도시 AWS 거점), Wavelength(5G 기지국 옆 AWS), Storage Gateway(온프레미스 스토리지를 클라우드로), Snow Family(물리 배송으로 인터넷을 이기는 데이터 이동). 그리고 컨테이너 오케스트레이션을 온프레미스로 확장하는 EKS/ECS Anywhere까지.
 
 이번 주 서비스들의 공통 설계 철학은 하나다. 데이터나 컴퓨팅이 AWS 리전에 있을 수 없는 상황 — 규제, 물리적 거리, 네트워크 부재, 에어갭 — 에서도 AWS API와 운영 방식을 그대로 사용할 수 있게 한다는 것. 이 철학을 이해하면 개별 서비스를 외우지 않아도 "이 제약이 있으면 이 서비스"라는 판단이 자연스럽게 나온다. 오늘은 그 판단 능력을 시험 수준으로 끌어올린다.
-
----
 
 ## Week 4 핵심 의사결정 트리
 
@@ -46,11 +45,21 @@ SAP-C03 시험에서 하이브리드 클라우드 문제는 보통 세 가지 �
   └── 여러 K8s 클러스터 단일 콘솔 가시화 → EKS Connector
 ```
 
-![Week 4 하이브리드 문제를 다섯 질문과 그에 맞는 서비스로 연결한 지도](/diagrams/sap-c02-w4-hybrid-questions-to-services.svg)
+```demo
+w4d5-1-sap-c02
+```
 
+```check
+q: Service Link가 끊겼을 때 Outposts의 동작은?
+- 모든 인스턴스가 즉시 중지된다
++ 실행 중인 인스턴스는 계속 동작하지만 신규 시작·제어는 안 된다
+- 아무 영향이 없다
+why: 제어 평면이 AWS 리전에 있어 신규 작업은 불가합니다.
+```
+
+<!-- more -->
 Week 4 서비스들은 서로 다른 레이어에서 "AWS 경계"를 확장한다. Outposts는 **L1-L7 전체 스택**을 고객 시설에 이식한다. Local Zones와 Wavelength는 **L1-L3(인프라)**를 도시/기지국으로 옮긴다. Storage Gateway는 **L4-L7(서비스 프로토콜)**인 NFS/SMB/iSCSI를 온프레미스에 유지하면서 백엔드를 S3/Glacier로 대체한다. Snow Family는 **물리 계층(L0)**인 데이터 운반체 자체를 대체한다. EKS/ECS Anywhere는 **제어 평면 위치**를 조정해 AWS 운영 방식을 온프레미스에 확장한다. 이 레이어별 분류를 이해하면 어떤 제약이 어떤 서비스를 필요로 하는지 직관적으로 파악된다.
-
----
+<!-- /more -->
 
 ## 위치 기반 서비스 심화
 
@@ -66,6 +75,7 @@ Week 4 서비스들은 서로 다른 레이어에서 "AWS 경계"를 확장한�
 
 지연 시간의 물리적 하한선은 빛의 속도로 계산된다. 광섬유에서 빛의 전파 속도는 진공 속도의 약 2/3인 200,000km/s다. 서울-버지니아(약 11,000km) 왕복 지연의 이론적 하한은 약 110ms다. 실제로는 라우팅 홉, 큐잉 지연, 처리 지연이 더해져 150~200ms가 된다. Local Zone은 도시 내 AWS 시설을 배치해 "마지막 마일" 거리를 수 km로 줄인다. 서울 강남에서 서울 Local Zone까지의 왕복 전파 지연은 0.1ms에 불과하다. Wavelength는 통신사 5G MEC 시설에 컴퓨팅을 배치해 5G 패킷이 기지국에서 처리 노드까지 이동하는 거리를 수 km 이내로 줄인다. 5G 링크 자체 지연(1-5ms)과 합산해도 총 10ms 이내를 달성할 수 있다.
 
+<!-- more -->
 ### AWS Outposts 아키텍처 심화
 
 Outposts의 핵심 구성 요소가 Service Link다. Service Link는 Outposts 랙에서 부모 AWS 리전으로 향하는 암호화된 VPN 채널이다. 이 채널을 통해 IAM 인증, KMS 키 접근, ECR 이미지 pull, CloudWatch 메트릭 전송, SSM 에이전트 통신, 새 EC2 인스턴스 시작을 위한 제어 평면 작업이 이루어진다.
@@ -93,8 +103,7 @@ Outposts에서 생성 가능한 서비스 (부분):
 ```
 
 > 🔍 **Service Link 단절 시 동작**: Service Link가 끊어지면 기존에 실행 중인 EC2 인스턴스는 하이퍼바이저 수준에서 계속 동작한다. 데이터 플레인(네트워크 패킷 전달, EBS I/O)은 정상이다. 그러나 새 인스턴스 시작(IAM 인증 불가), EBS 스냅샷 생성(부모 리전 S3 접근 불가), CloudWatch 메트릭 전송(중단, 나중에 재연결 시 전송), SSM 명령 실행, AWS Systems Manager Patch Manager 패치 작업이 모두 불가능해진다. Azure Stack Hub의 Disconnected Mode(완전 자립 운영)와 대비되는 AWS Outposts의 핵심 제약이다. 이 때문에 Outposts의 Service Link는 DX 이중화 또는 VPN 백업으로 반드시 고가용성을 확보해야 한다.
-
----
+<!-- /more -->
 
 ## Storage Gateway 심화
 
@@ -110,9 +119,21 @@ Outposts에서 생성 가능한 서비스 (부분):
 
 > ⚠️ **다중 게이트웨이 캐시 불일치 함정**: S3 File Gateway로 여러 지사가 같은 S3 버킷을 공유할 때 한 지사가 쓴 파일이 다른 지사에서 즉시 보이지 않을 수 있다. S3는 2020년 12월부터 강력한 일관성(Strong Consistency)을 보장하지만 Storage Gateway 캐시 레이어가 이를 가린다. 각 게이트웨이가 독립 캐시를 운영하므로 게이트웨이 A가 파일을 쓰고 S3에 flush했더라도 게이트웨이 B의 캐시에는 여전히 오래된 버전이 남아 있을 수 있다. 해결책은 두 가지다: (1) S3 이벤트 알림 → Lambda → `RefreshCache` API 자동 호출, (2) FSx File Gateway로 전환(NTFS OpLock이 분산 캐시 충돌 방지). 시험에서 "동시 편집 충돌 + Windows 파일 공유"가 나오면 FSx File Gateway다.
 
-(가상 사례) 한 글로벌 미디어 그룹이 하이브리드 영상 편집 파이프라인을 구축했다. 원본 영상 RAW footage(4K ProRes, 수 TB/일)는 온프레미스 카메라 장비에서 NFS로 마운트된 S3 File Gateway에 기록된다. AWS 편집 클러스터(GPU EC2)가 S3 API로 직접 접근해 AI 색보정과 노이즈 제거를 처리한다. Premiere Pro 프로젝트 파일(여러 편집자 동시 접근, NTFS 파일 잠금 필수)은 FSx File Gateway를 통해 온프레미스 편집실과 클라우드 워크스테이션이 공유한다. 완성된 최종 영상은 S3 Lifecycle 정책으로 90일 후 Glacier Instant Retrieval, 1년 후 Glacier Deep Archive로 자동 아카이브된다. 이 구성으로 온프레미스 NAS 용량의 75%를 S3로 이전했고 스토리지 비용이 62% 감소했다.
+```demo
+w4d5-3-sap-c02
+```
 
----
+```check
+q: 여러 지사가 같은 S3 File Gateway 버킷을 공유할 때 주의점은?
+- 항상 동일한 즉시 일관성
++ 한 지사가 쓴 파일이 다른 지사에 즉시 보이지 않을 수 있다(캐시)
+- 파일이 삭제된다
+why: 게이트웨이마다 캐시가 있어 갱신이 늦게 보일 수 있습니다.
+```
+
+<!-- more -->
+(가상 사례) 한 글로벌 미디어 그룹이 하이브리드 영상 편집 파이프라인을 구축했다. 원본 영상 RAW footage(4K ProRes, 수 TB/일)는 온프레미스 카메라 장비에서 NFS로 마운트된 S3 File Gateway에 기록된다. AWS 편집 클러스터(GPU EC2)가 S3 API로 직접 접근해 AI 색보정과 노이즈 제거를 처리한다. Premiere Pro 프로젝트 파일(여러 편집자 동시 접근, NTFS 파일 잠금 필수)은 FSx File Gateway를 통해 온프레미스 편집실과 클라우드 워크스테이션이 공유한다. 완성된 최종 영상은 S3 Lifecycle 정책으로 90일 후 Glacier Instant Retrieval, 1년 후 Glacier Deep Archive로 자동 아카이브된다. 이 구성으로 온프레미스 NAS 용량의 75%를 S3로 이전했고 스토리지 비용이 62% 감소했다.
+<!-- /more -->
 
 ## Snow Family vs DataSync 심화
 
@@ -143,14 +164,14 @@ Snow Family 선택 기준:
 
 "스테이션왜건에 자기테이프를 가득 싣고 고속도로를 달리는 것의 대역폭은 결코 과소평가하면 안 된다." 이 원칙의 현대적 구현이 Snow Family다. Snowball Edge 80TB를 2일 배송으로 보내면 등가 대역폭은 80TB/2일 = 80×8×1024²Mb / 172,800초 = 약 3.8Gbps다. 1Gbps DX보다 3.8배 빠른 "대역폭"이다. 10Gbps DX와 비교해야 비로소 네트워크가 물리 배송을 이긴다(10Gbps 실효 6Gbps > 3.8Gbps). 데이터가 클수록, 회선이 느릴수록, 물리 이동이 경제적이다. Snowball의 보안은 256-bit AES 암호화(KMS 관리 키) + Tamper-Evident 물리 케이스 + TPM 칩 + NIST SP 800-88 데이터 소거 프로세스로 구성된다.
 
+<!-- more -->
 | Snow 장비 | 사용 가능 스토리지 | 엣지 컴퓨팅 | 특수 기능 |
 |----------|--------------------|------------|---------|
 | Snowcone | 8TB(HDD) / 14TB(SSD) | 2 vCPU, 4GB RAM | 배터리 내장, 드론/차량 배포 가능 |
 | Snowball Edge Storage Optimized | 80TB | 40 vCPU, 80GB RAM | S3-compatible API 온디바이스 |
 | Snowball Edge Compute Optimized | 28TB | 52 vCPU, 208GB RAM + GPU | GPU ML 추론, 엣지 영상 처리 |
 | Snowmobile | 100PB | N/A | 단종 2024년 |
-
----
+<!-- /more -->
 
 ## 컨테이너 온프레미스 확장 심화
 
@@ -167,9 +188,13 @@ Snow Family 선택 기준:
 
 ECS Anywhere와 EKS on Outposts Extended Cluster는 제어 평면이 AWS 리전에 있다. 이 말은 Worker Node가 새 태스크/Pod를 받으려면 AWS 연결이 필요하다는 의미다. 30초의 연결 단절이라면 큰 문제가 없지만, 수분~수시간의 단절이 발생하면 장애조치가 불가능해진다. EKS Anywhere와 EKS on Outposts Local Cluster는 제어 평면(API 서버, etcd, Controller Manager, Scheduler)이 고객 하드웨어에 있다. AWS 연결 없이도 Pod 스케줄링, ReplicaSet 자동 복구, ConfigMap/Secret 관리, HPA가 모두 동작한다. AWS 연결은 ECR 이미지 pull, CloudWatch 전송, EKS Connector 가시화에만 선택적으로 사용된다.
 
-> 🎯 **방위산업체 3-환경 시나리오**: 방위산업체가 군용 물류 시스템을 세 개의 서로 다른 환경에서 운영한다. (1) 인터넷 완전 차단 군 데이터센터 → EKS Anywhere(에어갭 모드, 로컬 Harbor 레지스트리, 온프레미스 etcd). (2) 일반 기업 사무소 + 기존 ECS 사용 + K8s 인력 없음 → ECS Anywhere(AWS ECS 콘솔/CLI 그대로, 온프레미스 서버를 External Instance로). (3) 비밀 시설 내 AWS Outposts + AWS Managed K8s + 리전 단절 내성 필요 → EKS on Outposts Local Cluster(제어 평면이 Outposts에, 연결 단절 시에도 Pod 스케줄링 유지). 세 환경에 각각 다른 서비스가 최적인 이유를 즉각 판단할 수 있어야 한다.
+```demo
+w4d5-5-sap-c02
+```
 
----
+<!-- more -->
+> 🎯 **방위산업체 3-환경 시나리오**: 방위산업체가 군용 물류 시스템을 세 개의 서로 다른 환경에서 운영한다. (1) 인터넷 완전 차단 군 데이터센터 → EKS Anywhere(에어갭 모드, 로컬 Harbor 레지스트리, 온프레미스 etcd). (2) 일반 기업 사무소 + 기존 ECS 사용 + K8s 인력 없음 → ECS Anywhere(AWS ECS 콘솔/CLI 그대로, 온프레미스 서버를 External Instance로). (3) 비밀 시설 내 AWS Outposts + AWS Managed K8s + 리전 단절 내성 필요 → EKS on Outposts Local Cluster(제어 평면이 Outposts에, 연결 단절 시에도 Pod 스케줄링 유지). 세 환경에 각각 다른 서비스가 최적인 이유를 즉각 판단할 수 있어야 한다.
+<!-- /more -->
 
 ## 키워드 → 서비스 빠른 매핑표
 
@@ -193,8 +218,6 @@ ECS Anywhere와 EKS on Outposts Extended Cluster는 제어 평면이 AWS 리전�
 | "드론/차량 배포, 14TB 미만" | Snowcone | 배터리, 초소형 |
 | "현장 GPU ML 추론 + Snow" | Snowball Edge Compute Optimized | GPU 옵션 |
 | "Hosted DX + 멀티 VPC" | Transit VIF 불가 → Dedicated 필요 | Hosted는 Transit VIF 미지원 |
-
----
 
 ## SAP-C03 시나리오 분해 방법론 (Week 4 적용)
 
@@ -221,8 +244,6 @@ ECS Anywhere와 EKS on Outposts Extended Cluster는 제어 평면이 AWS 리전�
    "네트워크보다 물리 이동 빠름" → Snow Family
    "회선 충분 + 증분 + 검증" → DataSync
 ```
-
----
 
 ## 📝 연습 문제
 

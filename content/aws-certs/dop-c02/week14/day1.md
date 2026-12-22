@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - GuardDuty와 자동 격리: 위협 탐지의 신호 처리·통계·자동 대응 원리
 
 보안 운영을 오래 들여다보면 결국 한 가지 긴장으로 수렴한다. "공격은 정상 트래픽 사이에 숨어 들어오는데, 어떻게 사람의 개입 없이 그 한 줌의 악성 신호를 골라내고, 골라낸 즉시 손을 쓸 것인가." 이 질문이 탐지(detection)와 대응(response)이라는 두 축으로 갈라지고, AWS에서 그 첫 축을 떠받치는 서비스가 GuardDuty다. 콘솔에서 보면 GuardDuty는 그냥 "켜기 버튼 하나로 동작하는 관리형 위협 탐지"처럼 보이지만, 그 밑에는 1980년대 침입 탐지 연구부터 쌓여 온 신호 처리 — 시그니처 기반 탐지, 이상 탐지(anomaly detection), 위협 인텔리전스, 행동 분석 — 이 그대로 깔려 있다. 오늘은 이 "켜기 버튼"이 내부에서 어떤 데이터를 어떻게 읽어 위협을 판정하는지, 탐지된 Finding을 EventBridge와 SSM Automation으로 어떻게 사람 없이 격리까지 끌고 가는지, 그리고 그 자동화가 어디서 위험해지는지를 판다.
-
-DOP 시험에서 GuardDuty는 "위협 탐지 + 자동 대응"의 토대로, "탐지된 침해 인스턴스를 사람 개입 없이 30초 내 격리하려면", "멀티 계정 전체에 탐지를 일괄 적용하려면", "false positive로 운영팀이 알림 피로에 빠졌을 때 noise를 줄이려면" 같은 시나리오로 반복 등장한다. 각 선택지가 데이터 소스·EventBridge 필터·SSM Runbook·Organizations 위임 중 무엇을 건드리는지 읽어내면 답이 보인다.
 
 ## 침입 탐지는 왜 어려운가 — 시그니처와 이상 탐지 사이의 근본 긴장
 
@@ -10,11 +9,15 @@ DOP 시험에서 GuardDuty는 "위협 탐지 + 자동 대응"의 토대로, "탐
 
 **시그니처 기반 탐지(signature-based / misuse detection)**는 "알려진 악성 패턴"의 목록을 들고 트래픽과 대조한다. 안티바이러스, Snort 룰, 알려진 C2(Command & Control) 서버 IP 차단이 이 방식이다. 정확도(낮은 false positive)는 높지만, **목록에 없는 새 공격(zero-day)은 못 잡는다**. **이상 탐지(anomaly-based detection)**는 "정상이 무엇인지"를 통계적으로 학습한 뒤, 그 분포에서 벗어나는 것을 의심한다. 새 공격도 잡을 수 있지만, "정상의 정의"가 흔들리면 false positive가 폭발한다.
 
+<!-- more -->
+DOP 시험에서 GuardDuty는 "위협 탐지 + 자동 대응"의 토대로, "탐지된 침해 인스턴스를 사람 개입 없이 30초 내 격리하려면", "멀티 계정 전체에 탐지를 일괄 적용하려면", "false positive로 운영팀이 알림 피로에 빠졌을 때 noise를 줄이려면" 같은 시나리오로 반복 등장한다. 각 선택지가 데이터 소스·EventBridge 필터·SSM Runbook·Organizations 위임 중 무엇을 건드리는지 읽어내면 답이 보인다.
+
 GuardDuty는 이 둘을 섞는다. 위협 인텔리전스 피드(알려진 악성 IP·도메인)로 시그니처 탐지를 하고, CloudTrail·VPC Flow·DNS 로그에 머신러닝과 통계 모델을 돌려 이상 탐지를 한다. "이 계정이 한 번도 쓴 적 없는 region에서 갑자기 IAM 사용자를 대량 생성" 같은 판정은 순수 시그니처로는 불가능하고, 행동 베이스라인이 있어야 가능하다.
 
 > 이상 탐지의 수학적 토대는 **통계적 가설 검정**과 **베이즈 추론**이다. 데닝의 IDES는 각 주체(사용자·프로세스)의 행동을 평균과 분산으로 모델링하고, 관측값이 기대 분포에서 몇 표준편차(σ) 벗어났는지로 이상도를 측정했다. 현대 GuardDuty는 여기에 더 정교한 모델을 쓰지만 원리는 같다 — "이 행동의 사전 확률(prior)은 낮은데, 관측됐다(posterior 급등)면 의심하라." 이 접근의 근본 한계가 **기저율의 오류(base rate fallacy)**다. 침해가 극히 드물면(예: 100만 이벤트당 1건), 탐지기의 정확도가 99%여도 알람의 대다수가 false positive가 된다. GuardDuty의 Severity 점수와 Suppression Rule이 존재하는 이유가 바로 이 기저율 문제 — "탐지는 쉽고, 알람 피로를 안 만들면서 탐지하는 게 어렵다"는 — 를 다루기 위해서다.
 
 > GuardDuty가 "에이전트 없이(agentless)" 동작하는 것이 설계의 핵심이다. 전통적 호스트 IDS(HIDS, 예: OSSEC)는 각 서버에 에이전트를 깔아 로그·파일 무결성을 감시한다. GuardDuty는 에이전트를 깔지 않고 **AWS가 이미 수집하는 데이터 평면(data plane) 로그**를 읽는다 — CloudTrail은 API 호출을, VPC Flow Logs는 네트워크 흐름을, Route 53 Resolver는 DNS 쿼리를 이미 기록한다. GuardDuty는 이 로그들의 **복제 스트림을 내부적으로 직접 받아** 분석하므로, 사용자가 이 로그들을 따로 켜거나 저장할 필요조차 없다(VPC Flow Logs를 활성화하지 않아도 GuardDuty는 흐름을 본다). 이것이 "켜기 버튼 하나"의 정체다 — 새 데이터 수집 인프라를 까는 게 아니라, 이미 흐르는 로그에 분석 엔진을 붙이는 것이다. 예외는 EKS/ECS Runtime Monitoring과 EBS Malware Protection으로, 이들은 경량 에이전트나 스냅샷 스캔을 추가로 쓴다.
+<!-- /more -->
 
 ## GuardDuty 데이터 소스 — 무엇을 읽어 무엇을 판정하는가
 
@@ -32,11 +35,15 @@ GuardDuty의 탐지 능력은 결국 "어떤 로그를 보느냐"에서 나온�
 | **RDS Login Activity** | DB 인증 시도 | 무차별 대입, 비정상 로그인 |
 | **Runtime Monitoring** | EKS/ECS/EC2 런타임 행위 | 프로세스 실행, 파일 접근 이상 |
 
+```demo
+w14d1-1-dop-c02
+```
+
+<!-- more -->
 > **DNS 기반 탐지**가 왜 강력한지를 보면 GuardDuty의 설계 철학이 드러난다. 멀웨어는 C2 서버와 통신하려면 거의 항상 도메인을 해석(resolve)해야 하고, 많은 공격이 **DGA(Domain Generation Algorithm)** — 매일 수천 개의 무작위처럼 보이는 도메인을 생성해 차단을 회피하는 기법(예: Conficker 웜이 2008년 사용) — 를 쓴다. GuardDuty는 DNS 쿼리의 도메인 이름에 엔트로피 분석과 ML을 돌려 "사람이 안 쓸 무작위 문자열" 패턴을 잡고, 알려진 C2 도메인 피드와 대조한다. 또 **DNS 터널링** — DNS 쿼리/응답에 데이터를 인코딩해 방화벽을 우회하는 데이터 유출 기법 — 도 쿼리 길이·빈도·레코드 타입(TXT 남용)으로 탐지한다. 그래서 `CryptoCurrency:EC2/BitcoinTool.B!DNS` 같은 Finding 타입에 `!DNS` 접미사가 붙는다 — DNS 신호로 잡았다는 표시다. 네트워크 페이로드(VPC Flow)와 DNS를 교차하면 암호화된 트래픽도 "어디로 향하는가"로 의심할 수 있다.
 
 대표 Finding 타입의 명명 규칙은 `Threat:ResourceType/ThreatFamily.Variant!Source` 형태다. 예를 들어 `Backdoor:EC2/C&CActivity.B!DNS`는 "백도어 위협, EC2 대상, C&C 활동 변종 B, DNS 신호로 탐지"를 뜻한다. 이 구조를 읽을 줄 알면 Finding만 봐도 무엇이 어떻게 잡혔는지 안다.
-
-![CloudTrail, VPC Flow Logs, DNS 로그, EKS 감사 로그 등 여러 데이터 소스를 GuardDuty 가 분석해 심각도가 붙은 Finding 을 EventBridge 와 Security Hub 로 보내는 구조](/diagrams/dop-c02-w14-guardduty-data-sources.svg)
+<!-- /more -->
 
 ## Finding Severity — 점수는 어떻게 정해지고 왜 중요한가
 
@@ -69,8 +76,6 @@ GuardDuty Finding (Severity >= 7, type prefix 매칭)
    └─ 6. Create Jira ticket     ← 사후 추적
 ```
 
-![GuardDuty Finding 이 EventBridge 규칙을 거쳐 SSM Automation 의 여섯 단계 격리 절차로 이어지는 흐름](/diagrams/dop-c02-w14-guardduty-auto-isolation.svg)
-
 EventBridge 규칙의 이벤트 패턴이 어떤 Finding을 자동 대응으로 보낼지 결정한다.
 
 ```json
@@ -84,9 +89,23 @@ EventBridge 규칙의 이벤트 패턴이 어떤 Finding을 자동 대응으로 
 }
 ```
 
+```demo
+w14d1-2-dop-c02
+```
+
+```check
+q: 침해 의심 인스턴스를 자동 대응할 때 가장 먼저 해야 할 일은?
+- 인스턴스 종료
++ 증거 보존(EBS 스냅샷)
+- 티켓 생성
+why: 종료하면 증거가 사라집니다. 먼저 스냅샷을 만듭니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: 자동 격리 단계의 **순서**가 시험에 나온다. 정확히 말하면 증거를 지우는 것은 **종료(terminate)**뿐이다 — 인스턴스를 종료하면 메모리가 사라지고(디스크도 종료 시 삭제 설정이면 함께 사라짐) 공격자가 무엇을 했는지 영영 알 수 없다. **네트워크 격리(SG 교체)는 인스턴스를 계속 실행 상태로 두므로 메모리·디스크 자체를 지우지 않는다.** 그럼에도 이 런북이 스냅샷을 격리보다 먼저 두는 이유는, SG를 바꾸는 순간 공격자 쪽 프로세스가 네트워크 단절을 감지하고 스스로 로그를 지우거나 자폭할 가능성(anti-forensic 동작)을 차단하기 위해서다 — AWS의 Automated Forensics Orchestrator 솔루션도 같은 이유로 "휘발성 증거(메모리) 확보 → 격리" 순서를 쓴다. 반대로 GuardDuty의 수동 격리 가이드(`AWSSupport-ContainEC2Instance`)는 격리를 먼저 하고 그 다음 스냅샷을 뜬다 — 위협을 즉시 봉쇄하는 쪽을 우선하는 선택이다. **둘 다 AWS가 실제로 쓰는 순서이며, "정답"은 시나리오가 무엇을 더 걱정하는지(증거 인멸 공격 vs 빠른 봉쇄)에 달려 있다.** 어느 순서든 공통으로 틀린 답은 "격리 대신 즉시 종료"다 — 이건 봉쇄가 아니라 증거 인멸이다.
 
 > 2019년 캐피털 원(Capital One) 침해는 약 1억 600만 명의 신용카드 신청 정보가 유출된 대형 사고로, 잘못 설정된 WAF가 SSRF(Server-Side Request Forgery) 공격에 악용돼 EC2 인스턴스의 IAM 역할 자격 증명이 탈취되고, 그 자격 증명으로 S3 버킷이 통째로 유출됐다. 핵심 교훈은 두 가지였다. 첫째, **인스턴스의 IAM 역할 자격 증명 탈취 후 비정상 API 호출**(다른 region·대량 S3 접근)은 GuardDuty의 `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration` 같은 Finding으로 탐지 가능한 패턴이었다 — 탐지가 켜져 있고 자동 대응이 걸려 있었다면 자격 증명 무력화로 피해를 줄일 수 있었다. 둘째, **탐지 후 대응 속도**가 피해 규모를 결정한다 — 침해와 외부 신고 사이에 약 4개월의 공백이 있었다. 이 사고 이후 "탐지(GuardDuty) → 자동 자격 증명 무력화·격리(EventBridge+SSM)"의 자동화 사슬이 업계 표준 권고가 됐다.
+<!-- /more -->
 
 ## Multi-Account GuardDuty — Organizations로 일괄 적용
 
@@ -107,7 +126,9 @@ aws guardduty update-organization-configuration \
   --features '[{"Name":"EBS_MALWARE_PROTECTION","AutoEnable":"NEW"},{"Name":"EKS_AUDIT_LOGS","AutoEnable":"ALL"}]'
 ```
 
+<!-- more -->
 > 위임 관리자 패턴은 보안의 **관심사 분리(separation of concerns)**와 **최소 권한** 원칙의 조직 단위 적용이다. 관리 계정(management account)에 모든 권한을 몰아넣는 대신, GuardDuty 운영은 Audit 계정에, 로깅은 Log Archive 계정에 위임한다(AWS의 Landing Zone / Control Tower 권장 구조). 이는 **폭발 반경(blast radius) 축소** — 한 계정이 침해돼도 전체가 무너지지 않게 권한을 분산 — 라는 분산 시스템의 격벽(bulkhead) 패턴을 IAM 거버넌스에 적용한 것이다. 관리 계정은 결제·조직 구조만 다루고 일상 보안 운영에서 빠지므로, 관리 계정 자격 증명이 노출돼도 보안 탐지 기능 자체는 별도 계정에서 계속 돌아간다.
+<!-- /more -->
 
 ## Finding을 ASFF로 — Security Hub와의 통합
 
@@ -136,6 +157,7 @@ GuardDuty Malware Protection은 위협 Finding이 난 EC2의 EBS 볼륨을 자�
 오늘 본 그림은 네 가지다. 첫째, **위협 탐지는 시그니처 기반과 이상 탐지 사이의 긴장**이며 GuardDuty는 위협 인텔리전스(시그니처)와 ML 행동 분석(이상 탐지)을 섞고, 그 밑엔 데닝의 통계적 IDS 모델과 기저율 오류라는 근본 제약이 깔려 있다. 둘째, **GuardDuty는 에이전트리스로 AWS가 이미 수집하는 데이터 평면 로그**(CloudTrail·VPC Flow·DNS 등)를 직접 읽어 위협을 판정하며, Finding 타입의 명명 규칙이 무엇을 어떻게 잡았는지 알려준다. 셋째, **자동 격리는 GuardDuty → EventBridge → SSM Runbook 사슬**이고, 단계 순서(스냅샷 먼저, 종료 아닌 격리)와 Severity·타입 필터가 핵심이다 — 캐피털 원 사고가 이 자동화의 가치를 증명했다. 넷째, **Organizations 위임 관리자 + auto-enable로 멀티 계정을 일괄 통제**하고, Suppression/Trusted/Threat 목록으로 noise를 다루며, Finding은 ASFF로 Security Hub에 흘러든다.
 
 다음 글에서는 이렇게 모인 Finding들을 **단일 진실 출처로 통합·정규화하고 자동 수정**하는 Security Hub를 깊이 본다.
+
 
 ---
 

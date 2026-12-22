@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 3 - SageMaker Feature Store: 특성을 자산으로 관리하기
+
+오늘은 특성을 자산으로 관리하는 SageMaker Feature Store를 본다. 온라인·오프라인 스토어, 일관성, 재사용, 시점 정합성이다.
 
 ## 📌 핵심 정리
 
@@ -35,6 +38,7 @@ feature_group.create(
 feature_group.ingest(data_frame=df, max_workers=3)
 ```
 
+<!-- more -->
 같은 customer_id에 대해 event_time이 다른 여러 레코드가 쌓이면, "특정 시점의 특성 값이 무엇이었나"를 재구성할 수 있다.
 
 ```
@@ -49,6 +53,7 @@ event_time          purchase_30d   activity_score
 ```
 
 Event Time은 시계열 데이터베이스의 bitemporal 개념과 닿아 있다. 모델을 과거 데이터로 학습할 때 "그 시점에 실제로 알 수 있었던 특성 값"만 써야 미래 정보 누수(look-ahead bias)를 막는다. 예를 들어 2024년 1월 거래를 예측하는데 2024년 3월에 갱신된 특성 값을 쓰면 미래를 본 것이다. Event Time 기반 조회는 이 시간적 정합성을 보장하는 메커니즘이다.
+<!-- /more -->
 
 ## 온라인 스토어와 오프라인 스토어
 
@@ -77,17 +82,25 @@ query.run(query_string="SELECT * FROM customer_features WHERE ...",
           output_location='s3://my-bucket/query-results/')
 ```
 
-![Feature Store 가 온라인 스토어와 오프라인 스토어로 동기화되어 각각 실시간 추론과 학습 데이터셋에 쓰이는 구조](/diagrams/feature-store-online-offline.svg)
-
 > ⚠️ **함정**: 온라인 스토어만 활성화하면 학습용 이력이 S3에 쌓이지 않고, 오프라인만 활성화하면 실시간 추론에서 저지연 조회를 못 한다. 대부분의 실제 ML 시스템은 **둘 다 활성화**해서, 같은 특성을 학습(오프라인)과 추론(온라인)에 일관되게 쓴다. 데이터를 ingest하면 SageMaker가 온라인에는 최신값을, 오프라인에는 이력을 자동으로 동기화한다.
+
+```demo
+w3d3-store-mla-c01
+```
+
+```check
+q: Feature Group에서 온라인 스토어만 켜면 생기는 문제는?
+- 실시간 추론에서 저지연 조회를 못 한다
++ 학습용 이력이 S3에 쌓이지 않는다
+- 특성이 아예 저장되지 않는다
+why: 온라인만 켜면 학습용 이력이 S3에 쌓이지 않고, 오프라인만 켜면 실시간 조회를 못 합니다. 대개 둘 다 켭니다.
+```
 
 ## 일관성: training/serving skew 방지
 
 Feature Store의 가장 큰 가치는 **학습과 추론이 같은 특성 정의를 공유**한다는 점이다. training/serving skew는 학습 때와 서빙 때 특성 계산 방식이 달라 모델 성능이 떨어지는 고전적 문제다.
 
 전형적 시나리오: 학습 파이프라인은 pandas로 "최근 30일 평균 구매액"을 계산하고, 추론 서버는 Java로 같은 값을 다시 계산한다. 두 구현이 미묘하게 다르면(경계 처리, 반올림) 모델이 보는 값이 학습 때와 달라진다.
-
-![학습과 서빙에서 특성을 따로 계산하면 값이 어긋나고, Feature Store 에 정의를 두면 오프라인·온라인 스토어가 같은 정의를 읽는다.](/diagrams/mla-c01-w3-training-serving-skew.svg)
 
 | skew의 원인 | 구체적 예 | Feature Store의 해법 |
 |------------|----------|---------------------|
@@ -106,7 +119,13 @@ Feature Store의 가장 큰 가치는 **학습과 추론이 같은 특성 정의
         (Athena, 동일 정의)                        (GetRecord, 동일 정의)
 ```
 
+```demo
+w3d3-skew-mla-c01
+```
+
+<!-- more -->
 training/serving skew는 ML 시스템의 기술 부채를 다룬 Google의 "Hidden Technical Debt in Machine Learning Systems" 논문에서 강조한 핵심 문제다. 모델 코드는 전체 ML 시스템의 작은 부분이고, 데이터 파이프라인과 특성 일관성이 실패의 주원인이다. Feature Store는 특성을 "코드"가 아니라 "공유 데이터 자산"으로 승격시켜, 정의를 한 곳에 모으는 것으로 이 부채를 줄인다.
+<!-- /more -->
 
 ## 특성 재사용과 거버넌스
 
@@ -128,7 +147,9 @@ customer 특성: 2026-03-02 값 ✗       customer 특성: 2026-01-15 이전 최
   → 두 달 뒤의 정보를 미리 봄            → 그 시점에 알 수 있던 값만 사용
 ```
 
+<!-- more -->
 한 핀테크 회사가 사기 탐지와 신용 평가 두 모델을 운영하는데, 둘 다 "최근 거래 빈도"라는 특성이 필요했다. 처음엔 각 팀이 따로 계산해 정의가 미묘하게 달랐고, 한 팀이 버그를 고쳐도 다른 팀에 반영이 안 됐다. Feature Store로 이 특성을 한 번 정의해 공유하자 정의 불일치가 사라지고, 한 곳을 고치면 양쪽 모델이 함께 개선됐다.
+<!-- /more -->
 
 ## 데이터 흐름 정리
 
@@ -194,8 +215,6 @@ Feature Group을 만들 때 온라인·오프라인 중 무엇을 켜느냐가 �
                 → 5개월 뒤의 정보를 학습에 넣은 셈
 ```
 
-![예측 시점 2026-01-15 이전의 가장 최신 레코드(B)를 써야 하고, 이후 레코드(C)를 쓰면 미래 정보가 섞인다.](/diagrams/mla-c01-w3-point-in-time.svg)
-
 | 상황 | 왜 위험한가 |
 |------|-----------|
 | 과거 학습셋을 만들며 "현재 최신값"을 조인 | 미래 정보가 라벨을 설명해버림 |
@@ -206,8 +225,23 @@ Feature Group을 만들 때 온라인·오프라인 중 무엇을 켜느냐가 �
 
 다음 글에서는 이렇게 준비한 데이터가 공정하고 균형 잡혀 있는지 점검하는 데이터 편향·품질과 SageMaker Clarify를 본다.
 
+```demo
+w3d3-pit-mla-c01
+```
+
+```check
+q: 백테스트 성능이 유난히 좋을 때 가장 먼저 의심할 것은?
+- 모델이 정말 뛰어나다
++ 시점 정합성(point-in-time correct join)이 깨졌는지
+- 학습 데이터가 부족한지
+why: point-in-time correct join을 쓰지 않은 학습셋은 거의 항상 낙관적인 숫자를 냅니다.
+```
+
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **Feature Store** : ML 특성을 중앙에 모아 저장하고 학습·추론에 일관되게 제공하는 저장소.
 - **Feature Group** : Feature Store의 기본 단위. 행과 열로 이뤄진 테이블 형태이며 특성들이 열이 된다.
 - **Record Identifier** : 각 행을 구분하는 키. 온라인 조회 시 이 값으로 최신 레코드를 찾는다.
@@ -218,6 +252,7 @@ Feature Group을 만들 때 온라인·오프라인 중 무엇을 켜느냐가 �
 - **training/serving skew** : 학습 때와 추론 때 특성 계산이 달라 모델이 조용히 나빠지는 현상.
 - **point-in-time correct join** : 예측 시점 기준으로 "그때 알 수 있던 값"만 결합하는 조인 방식.
 - **look-ahead bias(미래 누수)** : 예측 시점 이후의 정보를 학습에 써서 성능이 부풀려지는 오류.
+<!-- /more -->
 
 ## 📝 연습 문제
 

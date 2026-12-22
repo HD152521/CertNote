@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 종합 과제 2세트
 
-## 📌 핵심 정리
+오늘은 네트워크, 패키징, 트러블슈팅 과제 6개를 푼다.
 
-- 이 세트는 시험에서 시간이 가장 많이 드는 네트워크, 패키징, 트러블슈팅에 집중한다.
-- 6개 과제에 45분을 준다.
-- Ingress·Gateway 과제는 외워서 치지 말고 문서의 뼈대를 복사해 이름만 고친다.
-- 고장 난 클러스터 과제는 바꾸기 전에 증거부터 모은다.
-- `kubectl get`만 보지 말고 실제 요청으로 확인한다.
-
-## 세트 진행 방법
+## 1. 세트 진행 방법
 
 | 과제 | 도메인 | 목표 시간 |
 |---|---|---|
@@ -21,9 +16,7 @@
 
 2번은 Gateway API CRD와 컨트롤러가 있는 클러스터가 필요하다. 4번은 metrics-server가 있어야 현재 값이 보인다.
 
-## 시작 전 메모
-
-### Gateway API의 역할
+## 2. Gateway API와 NetworkPolicy
 
 | 객체 | 목적 |
 |---|---|
@@ -32,8 +25,6 @@
 | HTTPRoute | 호스트·경로 규칙과 백엔드 |
 
 Gateway API 리소스는 CRD이므로 설치해야 사용할 수 있다.
-
-### NetworkPolicy의 셀렉터
 
 - 하나의 `from` 항목 안에 둘을 쓰면 AND다.
 - 목록 항목을 따로 두면 OR다.
@@ -44,7 +35,15 @@ Gateway API 리소스는 CRD이므로 설치해야 사용할 수 있다.
       podSelector: {matchLabels: {role: api}}    # AND
 ```
 
-## 이 세트의 함정
+```check
+q: from 항목 하나에 두 셀렉터를 쓰면?
++ AND
+- OR
+- 오류
+why: 항목을 나누면 OR입니다.
+```
+
+## 3. 이 세트의 함정
 
 | 과제 | 함정 | 대비 |
 |---|---|---|
@@ -55,7 +54,7 @@ Gateway API 리소스는 CRD이므로 설치해야 사용할 수 있다.
 | 5 | `uncordon` 누락 | 같은 과제 안에서 실행 |
 | 6 | `daemon-reload` 없이 재시작 | 유닛 변경 뒤에는 reload |
 
-## 트래픽 검증
+## 4. 트래픽 검증
 
 정책이나 라우트는 실제 트래픽이 요구대로 동작해야 맞다. 허용 경로와 거부 경로를 모두 시험한다.
 
@@ -73,7 +72,11 @@ curl -H 'Host: shop.example.com' http://GATEWAY_ADDRESS/
 
 - `GATEWAY_ADDRESS`는 `kubectl get gateway web-gw`에서 확인한다. 컨트롤러가 Gateway를 구성하지 않았으면 비어 있다.
 
-## 알아볼 Helm 명령
+```demo
+verify-traffic-cka
+```
+
+## 5. Helm 명령
 
 ```bash
 helm list -A
@@ -85,24 +88,45 @@ helm uninstall front -n web
 
 - `helm template`은 로컬에서 렌더링하므로 매니페스트를 저장하라는 과제에 유용하다.
 
-## 푸는 순서
+## 6. 푸는 순서
 
 - drain과 오토스케일러처럼 명령 하나로 끝나는 과제부터 시작한다.
 - 그다음 머리가 맑을 때 YAML 과제를 푼다.
 - 노드 복구는 SSH 접속과 재확인이 필요하므로 끊기지 않는 시간에 둔다.
 - SSH 과제를 마치면 `kubectl`을 치기 전에 올바른 셸로 돌아왔는지 확인한다.
 
-![명령 하나짜리 과제, YAML 과제, 노드 복구 순으로 푼다.](/diagrams/cka-w6-solving-order.svg)
+```demo
+solving-order-cka
+```
 
-## 네트워크 과제 제출 전 확인
+```check
+q: 유닛이나 drop-in을 바꾼 뒤 필요한 것은?
++ daemon-reload 후 재시작
+- etcd 복원
+- kubeadm reset
+why: systemd가 다시 읽어야 반영됩니다.
+```
+
+## 7. 제출 전 확인과 점검
 
 - 매니페스트의 네임스페이스가 과제와 같거나 `-n`으로 적용했다.
 - 레이블 키와 값을 기존 Pod에서 그대로 옮겼다.
 - NetworkPolicy의 포트 번호는 Service 포트가 아니라 컨테이너 포트다.
 - 객체가 단지 `created`가 아니라 기대한 status를 보인다.
 
-## 실습 과제
+- 객체 존재만이 아니라 Gateway의 status 컨디션까지 확인했는가?
+- 오토스케일러에 필요한 CPU request를 기억했는가?
+- 마지막에 노드를 `uncordon`했는가?
 
+## 정리와 직접 해보기
+
+- 이 세트는 시험에서 시간이 가장 많이 드는 네트워크, 패키징, 트러블슈팅에 집중한다.
+- 6개 과제에 45분을 준다.
+- Ingress·Gateway 과제는 외워서 치지 말고 문서의 뼈대를 복사해 이름만 고친다.
+- 고장 난 클러스터 과제는 바꾸기 전에 증거부터 모은다.
+- `kubectl get`만 보지 말고 실제 요청으로 확인한다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/concepts/services-networking/network-policies/`, `kubernetes.io/docs/concepts/services-networking/gateway/`, `gateway-api.sigs.k8s.io`, `helm.sh/docs`.
 
 ### 과제 1. 데이터베이스 접근 제한
@@ -267,20 +291,13 @@ k get node worker1
 
 `daemon-reload`에 주의한다. 유닛이나 drop-in 변경은 systemd가 다시 읽기 전에는 쓰이지 않는다.
 
-## 스스로 점검
-
-- 객체 존재만이 아니라 Gateway의 status 컨디션까지 확인했는가?
-- 오토스케일러에 필요한 CPU request를 기억했는가?
-- 마지막에 노드를 `uncordon`했는가?
-
-## 📖 용어
-
 - **GatewayClass** : 게이트웨이를 담당할 컨트롤러를 지정하는 클러스터 범위 틀.
 - **HTTPRoute** : Gateway에 붙는 라우팅 규칙.
 - **차트** : 템플릿화한 매니페스트를 담은 Helm 패키지.
 - **릴리스** : 설치된 차트 인스턴스 하나.
 - **HPA** : 메트릭에 따라 레플리카 수를 바꾸는 컨트롤러.
 - **PodDisruptionBudget** : 동시에 중단될 수 있는 Pod 수의 한계.
+<!-- /more -->
 
 ## 📝 연습 문제
 

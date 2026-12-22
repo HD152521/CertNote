@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 1 - 관계형 DB 와 SELECT
 
-## 📌 핵심 정리
+오늘은 SELECT의 기본 구조, 별칭, DISTINCT, NULL 연산을 본다.
+
+## 1. 오늘의 요점
 
 - 관계형 DB 는 데이터를 **테이블(행 × 열)** 로 담고, 기본키(PK)·외래키(FK)로 테이블끼리 잇는다.
 - SQL 은 DML·DDL·DCL·TCL 로 나뉜다. `SELECT` 는 보통 DML 로 분류하고, 따로 DQL 이라 부르기도 한다.
@@ -8,7 +12,7 @@
 - `DISTINCT` 는 SELECT 목록 **전체 조합**의 중복을 없앤다. NULL 도 하나의 값처럼 한 번만 남는다.
 - NULL 이 낀 **산술 연산은 NULL** 이다. 단 Oracle 의 연결 연산자 `||` 는 NULL 을 빈 문자열처럼 건너뛴다.
 
-## 관계형 데이터베이스의 뼈대
+## 2. 관계형 데이터베이스의 뼈대
 
 1과목에서 엔터티·속성·관계로 그린 모델이 실제 DB 에서는 테이블·컬럼·키가 된다.
 
@@ -34,7 +38,7 @@
 
 - 예제 결과의 날짜는 **YYYY-MM-DD** 로 보인다. Oracle 의 기본 날짜 표시는 환경 설정(NLS)에 따라 달라서, 노트는 세션 설정을 이 형식으로 맞춰 두고 실행했다.
 
-## SQL 문장의 종류
+## 3. SQL 문장의 종류
 
 | 분류 | 뜻 | 명령어 |
 |------|------|------|
@@ -43,13 +47,15 @@
 | **DCL** (Data Control Language) | 권한을 주고 뺏음 | `GRANT`, `REVOKE` |
 | **TCL** (Transaction Control Language) | 트랜잭션을 확정·취소 | `COMMIT`, `ROLLBACK`, `SAVEPOINT` |
 
-![DML, DDL, DCL, TCL 의 명령어 분류와 DDL 인 TRUNCATE](/diagrams/sqld-w3-sql-categories.svg)
-
 - `SELECT` 만 떼어 **DQL**(Data Query Language)이라 부르는 교재도 있다. 보기에 DQL 이 없으면 DML 로 본다.
 - `TRUNCATE` 는 데이터를 지우지만 **DDL** 이다. `DELETE` 와 헷갈리기 쉬운 짝이다. 차이는 7주차에 다룬다.
 - 이번 주는 `SELECT` 하나만 다룬다. 나머지 문장은 7주차의 몫이다.
 
-## SELECT 의 기본 구조
+```demo
+sql-types-sqld
+```
+
+## 4. SELECT 의 기본 구조
 
 ```text
 SELECT  [DISTINCT] 컬럼, 식, ...     ← 무엇을 보여 줄까
@@ -92,7 +98,7 @@ MILLER           1300      15600
 - `WHERE DEPTNO = 10` 은 10번 부서만 고르는 조건이다. 예제를 짧게 하려고 붙였고, 자세한 내용은 Day 5 에서 본다.
 - 계산식은 테이블의 데이터를 바꾸지 않는다. 결과 화면에만 만들어지는 값이다.
 
-## 별칭(alias)
+## 5. 별칭(alias)
 
 계산식에 이름을 붙이지 않으면 식 자체가 컬럼 제목이 된다. 별칭으로 제목을 바꾼다.
 
@@ -133,6 +139,11 @@ ORA-00923: FROM keyword not found where expected
 
 > ⚠️ **SELECT 에서 만든 별칭은 WHERE 에서 못 쓴다.** `WHERE` 가 `SELECT` 보다 먼저 처리되어, 그 시점에는 별칭이 아직 없다. 실행 순서는 4주차 Day 2 에서 정리한다.
 
+```demo
+alias-order-sqld
+```
+
+<!-- more -->
 ```sql
 SELECT EMPNO, ENAME, SAL AS 급여 FROM EMP WHERE 급여 > 3000;
 ```
@@ -143,8 +154,9 @@ SELECT EMPNO, ENAME, SAL AS 급여 FROM EMP WHERE 급여 > 3000
 ERROR at line 1:
 ORA-00904: "급여": invalid identifier
 ```
+<!-- /more -->
 
-## DISTINCT — 중복 행 없애기
+## 6. DISTINCT — 중복 행 없애기
 
 `DISTINCT` 는 `SELECT` 바로 뒤에 한 번 쓴다. 14명의 직무를 중복 없이 보면 다섯 가지다.
 
@@ -206,7 +218,15 @@ SELECT DISTINCT COMM FROM EMP ORDER BY COMM DESC;
 - COMM 이 NULL 인 사원은 10명이지만 결과에는 맨 위 빈 칸 한 줄로만 나온다. Oracle 의 내림차순 정렬은 NULL 을 맨 앞에 둔다.
 - 0 과 NULL 은 다른 값이다. TURNER 의 COMM 0 은 따로 한 줄을 차지한다.
 
-## 산술 연산
+```check
+q: DISTINCT DEPTNO, JOB 이 없애는 것은?
++ 두 열 조합이 같은 행
+- DEPTNO만 같은 행
+- JOB만 같은 행
+why: DISTINCT는 SELECT 목록 전체에 적용됩니다.
+```
+
+## 7. 산술 연산
 
 | 연산자 | 뜻 | 우선순위 |
 |------|------|------|
@@ -227,7 +247,7 @@ SMITH            1000        1800
 - `SAL + 100 * 2` 는 `800 + 200`, `(SAL + 100) * 2` 는 `900 × 2` 다.
 - Oracle 은 정수끼리 나눠도 소수점까지 계산한다. `10 / 4` 는 2 가 아니라 2.5 다.
 
-## DUAL 과 연결 연산자 ||
+## 8. DUAL 과 연결 연산자 ||
 
 테이블과 상관없는 계산을 할 때도 Oracle 은 전통적으로 `FROM` 을 요구한다. 그때 쓰는 것이 **DUAL** 이다.
 
@@ -251,7 +271,11 @@ MILLER의 직무는 CLERK이다
 
 - SQL Server 는 `||` 대신 `+` 로 문자열을 잇는다. 두 DB 공통으로는 `CONCAT` 함수가 있다(Day 2).
 
-## NULL 이 끼면 계산 결과도 NULL
+```demo
+concat-null-sqld
+```
+
+## 9. NULL 이 끼면 계산 결과도 NULL
 
 NULL 은 0 도 빈칸도 아닌 **"모르는 값"** 이다. 모르는 값에 무엇을 더해도 결과는 모른다.
 
@@ -274,8 +298,6 @@ JAMES             950
 - TURNER 는 COMM 이 0 이라 정상 계산된다. 0 은 값이다.
 - NULL 을 0 으로 바꿔 계산하려면 `NVL(COMM, 0)` 을 쓴다(Day 4).
 
-![COMM 이 NULL 인 BLAKE 와 JAMES 는 SAL+COMM 과 ANNUAL 이 NULL 이 되고 COMM 이 0 인 TURNER 는 정상 계산된다](/diagrams/sqld-w3-null-arithmetic.svg)
-
 > ⚠️ **Oracle 의 `||` 는 예외다.** 산술과 달리 NULL 을 빈 문자열처럼 건너뛴다. `'A' || NULL || 'B'` 는 NULL 이 아니라 `'AB'` 다. 표준 SQL 과 SQL Server 의 `+` 연결은 NULL 을 돌려준다.
 
 ```sql
@@ -290,8 +312,19 @@ KINGPRESIDENT
 
 내일은 문자열을 자르고 붙이는 문자 함수와, 반올림·버림을 하는 숫자 함수를 다룬다.
 
-## 📖 용어
+```check
+q: Oracle에서 'A' || NULL || 'B' 의 결과는?
+- NULL
++ AB
+- A B
+why: 연결 연산자는 NULL을 빈 문자열처럼 건너뜁니다.
+```
 
+## 10. 용어 정리
+
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **테이블** : 행과 열로 이루어진 데이터 묶음. 모델의 엔터티가 DB 에 만들어진 모습이다.
 - **기본키(PK)** : 행 하나를 유일하게 가리키는 열. 중복과 NULL 이 안 된다.
 - **외래키(FK)** : 다른 테이블의 기본키를 가리키는 열. 테이블끼리 잇는 연결 고리다.
@@ -300,6 +333,7 @@ KINGPRESIDENT
 - **DISTINCT** : SELECT 결과에서 완전히 같은 행을 하나만 남기는 키워드.
 - **DUAL** : 한 행·한 열짜리 Oracle 기본 테이블. 테이블 없이 계산할 때 쓴다.
 - **NULL** : 값이 없거나 모른다는 표시. 0 이나 공백 문자와 다르다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

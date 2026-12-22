@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 컨테이너 이미지: Dockerfile, 빌드, 태그
 
-## 📌 핵심 정리
+오늘은 이미지를 만들고 이름 붙이는 법, 그리고 Pod가 이미지의 시작 명령을 어떻게 덮어쓰는지 본다.
 
-- `Dockerfile`은 빌드 단계의 목록이다. 단계마다 레이어가 생기고, 바뀌지 않은 레이어는 캐시에서 재사용한다.
-- 이미지의 `ENTRYPOINT`·`CMD`는 Pod의 `command`·`args`가 덮어쓴다.
-- 이미지 참조의 완전한 형태는 `registry/repository:tag`이고, 다이제스트(`@sha256:...`)는 내용을 정확히 고정한다.
-- 태그가 `:latest`이거나 없으면 `imagePullPolicy` 기본값은 `Always`, 다른 태그면 `IfNotPresent`다.
-- 시험에서는 문제가 지정한 도구(`docker` 또는 `podman`)로 빌드·태그·저장하고 `images`로 확인한다.
-
-## CKAD 시험 한눈에 보기
+## 1. CKAD 시험 한눈에 보기
 
 CKAD는 2시간짜리 실기 시험이다. Kubernetes v1.37 실제 클러스터에서 15~20개 과제를 직접 푼다.
 
@@ -24,7 +19,7 @@ CKAD는 2시간짜리 실기 시험이다. Kubernetes v1.37 실제 클러스터�
 - 시험 과제 언어는 영어·일본어·중국어(간체)이며 한국어는 없다.
 - 시험 중 `kubernetes.io/docs`, `kubernetes.io/blog`, `helm.sh/docs`를 열람할 수 있다.
 
-## Dockerfile 작성
+## 2. Dockerfile 작성
 
 이미지 빌드는 "애플리케이션 설계와 빌드" 도메인에 속한다. 전형적인 작은 예시다.
 
@@ -55,7 +50,19 @@ CMD ["server.py"]
 - 의존성 목록을 먼저 복사하고 소스는 나중에 복사한다. 그래야 코드만 바뀌어도 의존성 레이어가 유지된다.
 - 뒤 단계에서 파일을 지워도 앞 레이어는 줄지 않는다. 이미지에 넣은 비밀값은 기록에 남는다.
 
-### 멀티 스테이지 빌드
+```demo
+layer-cache-ckad
+```
+
+```check
+q: 뒤 단계의 RUN rm으로 앞에서 넣은 비밀 파일을 지우면?
+- -이미지에서 완전히 사라진다
++ 앞 레이어에 그대로 남는다
+- -빌드가 실패한다
+why: 레이어는 쌓이므로 앞 레이어는 줄지 않습니다.
+```
+
+## 3. 멀티 스테이지 빌드
 
 멀티 스테이지 빌드는 한 단계에서 컴파일하고, 결과물만 작은 런타임 이미지로 복사한다.
 
@@ -70,7 +77,7 @@ COPY --from=build /out/app /app
 ENTRYPOINT ["/app"]
 ```
 
-### Pod 필드가 이미지를 덮어쓰는 규칙
+## 4. Pod 필드가 이미지를 덮어쓰는 규칙
 
 | 이미지 | Pod 스펙 | 실행되는 것 |
 |---|---|---|
@@ -81,9 +88,19 @@ ENTRYPOINT ["/app"]
 
 `kubectl run`에서 `--` 뒤의 값은 `args`가 된다. `command`로 넣으려면 `--command`를 붙인다.
 
-![Pod 스펙에 command 와 args 중 무엇을 적었는지에 따라 실행되는 것이 달라진다.](/diagrams/ckad-w1-command-args.svg)
+```demo
+command-args-ckad
+```
 
-## 빌드, 태그, 저장, 푸시
+```check
+q: kubectl run p --image=busybox -- sleep 600 의 sleep 600은 어디에 들어가나?
+- -command
++ args
+- -env
+why: command로 넣으려면 --command를 붙입니다.
+```
+
+## 5. 빌드, 태그, 저장, 푸시
 
 `docker`와 `podman`은 기본 하위 명령이 같다.
 
@@ -106,7 +123,11 @@ docker save -o web.tar registry.example.com/team/web:1.0
 - `podman`은 `save --format oci-archive`로 OCI 형식 아카이브를 만든다.
 - 태그는 나중에 다른 이미지로 옮겨 갈 수 있다. 다이제스트는 항상 같은 내용을 가리킨다.
 
-## Pod의 이미지 설정
+```demo
+image-flow-ckad
+```
+
+## 6. Pod의 이미지 설정
 
 ```yaml
 spec:
@@ -128,7 +149,7 @@ kubectl create secret docker-registry regcred \
   --docker-username=USER --docker-password=PASS
 ```
 
-## 주어진 Dockerfile 고치기
+## 7. 주어진 Dockerfile 고치기
 
 시험 과제는 보통 Dockerfile을 주고 작은 수정 하나를 한 뒤 빌드하라고 한다.
 
@@ -153,7 +174,15 @@ podman rm -f app-test
 - exec 형식 `["nginx","-g","daemon off;"]`는 프로그램을 직접 실행해 종료 신호를 받는다. shell 형식 `CMD nginx`는 `/bin/sh -c`로 감싼다.
 - 메인 프로세스가 끝나면 컨테이너도 끝나므로, 서버는 포그라운드에 있어야 한다.
 
-## 자주 하는 실수
+```check
+q: 실행 중인 컨테이너에는 남지 않는 것은?
+- -ENV
++ ARG
+- -USER
+why: ARG는 빌드할 때만 씁니다.
+```
+
+## 8. 자주 하는 실수
 
 | 증상 | 원인 | 해결 |
 |---|---|---|
@@ -164,7 +193,16 @@ podman rm -f app-test
 
 `command`·`args`의 `$(VAR)`는 Kubernetes가 컨테이너의 `env`로 치환하고, `${VAR}`는 셸이 있어야 한다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- `Dockerfile`은 빌드 단계의 목록이다. 단계마다 레이어가 생기고, 바뀌지 않은 레이어는 캐시에서 재사용한다.
+- 이미지의 `ENTRYPOINT`·`CMD`는 Pod의 `command`·`args`가 덮어쓴다.
+- 이미지 참조의 완전한 형태는 `registry/repository:tag`이고, 다이제스트(`@sha256:...`)는 내용을 정확히 고정한다.
+- 태그가 `:latest`이거나 없으면 `imagePullPolicy` 기본값은 `Always`, 다른 태그면 `IfNotPresent`다.
+- 시험에서는 문제가 지정한 도구(`docker` 또는 `podman`)로 빌드·태그·저장하고 `images`로 확인한다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Images", "Define a Command and Arguments for a Container".
 
@@ -226,7 +264,7 @@ kubectl logs env-demo        # hello ckad
 - Pod가 새 이미지를 쓰는가? `kubectl get pod NAME -o jsonpath='{.spec.containers[0].image}'`를 문제와 비교한다.
 - 비공개 레지스트리를 쓰는가? Secret이 Pod와 같은 네임스페이스에 있는지 확인한다.
 
-## 📖 용어
+### 📖 용어
 
 - **이미지** : 애플리케이션, 의존성, 시작 설정을 담은 읽기 전용 패키지.
 - **레이어** : 빌드 단계 하나가 만든 파일 시스템 변경분. 캐시되고 공유된다.
@@ -235,6 +273,7 @@ kubectl logs env-demo        # hello ckad
 - **다이제스트** : 이미지 내용을 정확히 식별하는 해시값.
 - **멀티 스테이지 빌드** : `FROM`을 여러 번 써서 빌드 도구를 최종 이미지에서 빼는 방식.
 - **imagePullPolicy** : kubelet이 레지스트리에서 이미지를 언제 가져올지 정하는 규칙.
+<!-- /more -->
 
 ## 📝 연습 문제
 

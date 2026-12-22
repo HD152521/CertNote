@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - 비용 최적화 종합 복습: 약정·Spot의 수학과 숨은 비용의 trade-off
 
 비용 최적화는 단순 "Reserved Instance를 사세요"가 아니다. Pro 시험은 **워크로드 패턴 + 약정 모델 + 즉시 할인 + 숨은 비용**의 4차원 매트릭스에서 최적 답을 찾는 trade-off 문제다. 같은 EC2라도 24시간 가동 / 야간 배치 / spike 트래픽 각각 정답이 다르고, NAT Gateway 같은 "보이지 않는" 비용이 종종 전체 청구의 30% 이상을 차지한다. 그리고 이 모든 결정은 Well-Architected Framework의 **Cost Optimization 기둥** 5개 설계 원칙(소비 모델 채택, 효율 측정, 데이터센터 운영 비용 제거, 지출 분석·귀속, 관리형 서비스로 TCO 절감) 위에 놓인다. 오늘은 12주차 비용 최적화 전체를 정리하고 Pro 시험의 함정을 짚는다.
@@ -6,16 +7,27 @@
 
 약정 할인의 본질은 **위험의 이전(risk transfer)**이다. AWS는 데이터센터에 물리 서버를 미리 사다 놓아야 하고(자본 지출 + 재고 위험), 고객이 "1년/3년간 시간당 $X는 반드시 쓰겠다"고 약속하면 그 capacity planning 위험이 줄어든다. 그 대가가 할인이다. 그래서 **약정이 구체적일수록(= AWS의 불확실성을 더 제거할수록) 할인이 크다.** 이것이 금융의 **선도 계약(forward contract)**과 정확히 같은 경제학이다.
 
-![약정 모델의 약정 단위 비교: Savings Plans는 시간당 금액을, Reserved Instances는 특정 인스턴스 구성을 약정한다](/diagrams/sap-c02-w12-commitment-flexibility-spectrum.svg)
-
 | 모델 | 할인 | 유연성 | 약정 단위 | 적합 워크로드 |
 |------|------|--------|------|----------------|
 | Compute Savings Plans | ~66% | ★★★★★ (EC2·Fargate·Lambda 통합) | $/시간 | 다양한 컴퓨팅 워크로드 |
 | EC2 Instance Savings Plans | ~72% | ★★★ (family·region 고정) | $/시간 | 특정 family 지속 사용 |
 | Standard RI | ~72% | ★★ (family·OS 고정) | 인스턴스 | family 변경 없는 24시간 가동 |
-| Convertible RI | 최대 ~66% | ★★★★ (family·OS 변경 교환) | 인스턴스 | family 변경 예상 |
+| Convertible RI | 1년 ~54% / 3년 최대 ~66% | ★★★★ (family·OS 변경 교환) | 인스턴스 | family 변경 예상 |
 | Zonal RI | ~72% | ★ (특정 AZ) | 인스턴스 | 용량 보장 필요 |
 
+```demo
+w12d5-1-sap-c02
+```
+
+```check
+q: 위험(유연성)을 AWS에서 고객으로 넘길수록 할인은?
+- 작아진다
++ 커진다
+- 변하지 않는다
+why: 약정은 위험 이전이고, 구체적일수록 할인이 큽니다.
+```
+
+<!-- more -->
 위험 스펙트럼으로 보면: **On-Demand**(AWS가 위험 전부, 0% 할인) → **Convertible RI** → **Compute SP** → **EC2 Instance SP / Standard RI**(고객이 약정 위험 크게 부담, ~72%) → **Spot**(고객이 회수 위험까지 부담, ~90%). 모든 시험 시나리오의 "유연성 vs 할인" 트레이드오프는 워크로드를 이 스펙트럼 어디에 놓을지의 문제다.
 
 > 🎯 **시나리오**: "한 회사가 EC2 m5 family를 24시간 가동하고 향후 3년간 family 변경 계획 없음. 현금 여유 있음. 최대 할인은?" — 답: **EC2 Instance Savings Plans 또는 Standard RI (3년 All Upfront)**. family·region 고정이면 유연성을 살 이유가 없으므로 가장 구체적인 약정이 정답. EC2 Instance SP는 같은 family 내 size·OS·AZ까지 자유라 Standard RI보다 한 단계 유연하면서 동일 ~72%.
@@ -23,6 +35,7 @@
 약정 단위의 차이가 SP의 유연성을 만든다. RI는 "인스턴스"를 약정하지만 SP는 "$/시간"을 약정한다 — 이는 CS의 **추상화 계층(abstraction layer)** 사고다. SP는 물리 자원 위에 "정규화된 시간당 비용"이라는 추상 계층을 올려, 그 아래 인스턴스가 m5든 m6i든 약정이 매칭되게 한다. 추상화가 결합도(coupling)를 낮춰 워크로드 현대화 시에도 약정이 깨지지 않는 전형적 패턴이다.
 
 결제 옵션(All/Partial/No Upfront)도 같은 위험 논리다. All Upfront는 AWS가 현금을 미리 받아(신용 위험 제거 + 화폐의 시간 가치) 가장 큰 할인을 준다. "현금 여유 + 최대 할인"이면 All Upfront, "초기 현금 최소화 + 약정 할인"이면 No Upfront가 정답 신호. 적용 순서는 **Zonal RI → Regional RI → Savings Plans → On-Demand**로, 가장 구체적인 약정부터 사용량을 흡수한다. 그래서 RI를 과도하게 사면 RI가 사용량을 선점해 SP utilization이 떨어진다 — "SP 활용률 저하"의 대표 원인이다.
+<!-- /more -->
 
 ## Spot Instance: 최대 90% 할인 + 회수 위험
 
@@ -42,9 +55,15 @@
 
 (가상 사례) 한 영상 렌더링 회사가 c5·c5n·c5a·m5·m5n 등 10개 이상 인스턴스 풀을 capacity-optimized로 묶어 사용. 한 풀의 capacity가 부족해지면 자동으로 다른 풀로 대체해 회수율을 5% 이하로 유지하며 비용 약 80% 절감. 교훈: Spot 안정성의 핵심은 "낮은 가격"이 아니라 **풀 다양화(diversification)**다 — 하나의 가장 싼 풀에 몰면 그 풀이 회수될 때 전체가 무너진다.
 
+```demo
+w12d5-2-sap-c02
+```
+
+<!-- more -->
 Spot의 풀 다양화는 금융 포트폴리오 이론의 **분산 투자(diversification)**와 같다. 상관관계가 낮은 여러 풀에 분산하면 한 풀의 회수(개별 위험)가 전체에 미치는 영향이 줄어든다. capacity-optimized는 "수익 극대화(최저가)"보다 "분산 최소화(안정)"를 택한 전략이고, 그래서 미션이 중단에 민감할수록 lowest-price 대신 capacity-optimized/price-capacity-optimized가 정답이다.
 
 > 🎯 **시나리오**: "Kubernetes(EKS) 데이터 처리 워커를 비용 최소화하되 중단에 견디게." → **Karpenter 또는 Managed Node Group + Spot(capacity-optimized) + On-Demand 혼합 + 다양한 인스턴스 타입**. Pod Disruption Budget과 graceful drain으로 2분 알림에 대응. 순수 Spot 단일 타입은 회수 시 전체 중단 위험.
+<!-- /more -->
 
 ## 권고·분석 도구 4종 — 목적별 경계
 
@@ -59,6 +78,10 @@ Spot의 풀 다양화는 금융 포트폴리오 이론의 **분산 투자(divers
 
 Trusted Advisor(룰)와 Compute Optimizer(ML)의 분업은 분류기의 **정밀도-재현율(precision-recall)** 트레이드오프다. 룰은 빠르고 해석 가능하지만 거짓 양성이 많고(배치 spike를 잘못 잡음), ML은 거짓 양성을 줄이지만 학습 데이터·시간이 필요하다. 운영은 TA로 넓게 스크리닝 후 CO로 정밀 분석하는 계층 구조를 쓴다. 다른 클라우드도 동형이다 — Azure Advisor, GCP Recommender가 각각 대응.
 
+```demo
+w12d5-3-sap-c02
+```
+
 ## Budgets vs Cost Anomaly Detection — 통제 vs 탐지
 
 | 도구 | 동작 |
@@ -70,6 +93,10 @@ Trusted Advisor(룰)와 Compute Optimizer(ML)의 분업은 분류기의 **정밀
 > 🎯 **시나리오**: "월 예산을 초과하면 더 이상 새 EC2 시작을 거부." → **Budgets Action으로 IAM Deny Policy 자동 적용**. CloudWatch Alarm은 알림만, Lambda 스케줄은 사후 배치, Cost Anomaly는 탐지만. 단 청구 데이터 갱신 지연 때문에 "절대 못 넘게"가 강조되면 예방형 **SCP/Service Quotas**를 병행 의심.
 
 > ⚠️ **함정**: Budgets Action은 "신규 생성 차단(IAM/SCP Deny)"과 "현재 가동분 정지(EC2/RDS stop)"를 구분해 설계해야 한다. 시나리오 동사가 "막아라"면 Deny, "멈춰라"면 stop이다.
+
+```demo
+w12d5-4-sap-c02
+```
 
 ## 숨은 비용
 
@@ -83,6 +110,11 @@ NAT Gateway는 종종 RDS보다 큰 비용 항목이 된다. 특히 Lambda·ECS 
 
 (가상 사례) 한 SaaS가 ECS Task에서 매일 100GB를 S3에 업로드. NAT Gateway 경유 시 처리량 비용만 월 약 $4,500. **S3 Gateway Endpoint**로 전환 후 해당 트래픽 비용 $0. 단순 라우팅 우회만으로 연 약 $54,000 절감. 교훈: 프라이빗 서브넷의 S3·DynamoDB 트래픽이 NAT를 타고 있는지는 가장 먼저 확인할 안티패턴이다.
 
+```demo
+w12d5-5-sap-c02
+```
+
+<!-- more -->
 ### AZ 간 트래픽: 양방향 과금
 
 - 같은 리전 다른 AZ 통신: 약 $0.01/GB가 **양쪽 모두** 청구(왕복 ≈ $0.02/GB)
@@ -119,6 +151,7 @@ NAT Gateway는 종종 RDS보다 큰 비용 항목이 된다. 특히 Lambda·ECS 
 - 대규모 환경에서 수십 TB까지 누적되기도 한다
 
 (가상 사례) 한 기업이 S3 비용이 설명 안 되게 늘어 조사하니, 실패한 멀티파트 업로드 조각이 수년간 쌓여 수십 TB를 차지하고 있었다. 콘솔·일반 리스트에는 안 보여 발견이 늦었다. Storage Lens로 incomplete multipart 누적을 확인하고 lifecycle rule(7일 abort)을 걸어 즉시 정리. 교훈: "보이지 않는 저장 비용"의 1순위 용의자는 incomplete multipart upload와 오래된 버전(versioning)이다.
+<!-- /more -->
 
 ## 멀티 계정·Organization 비용 거버넌스
 
@@ -156,8 +189,6 @@ Org 차원 약정 풀링은 분산 시스템의 **자원 풀링(resource pooling
 비용 최적화는 **(약정 + 즉시 할인 + 숨은 비용)**의 3축이며, 그 위에 Well-Architected Cost Optimization 기둥과 FinOps Inform→Optimize→Operate 사이클이 놓인다. SP/RI 적용 순서, Spot 회수·풀 다양화 전략, NAT/AZ/Egress의 hidden cost — 이 셋의 trade-off를 한꺼번에 떠올려야 시험 시나리오를 푼다. 도구는 Compute Optimizer(권고)·CUR(분석)·Budgets(통제)·Anomaly Detection(탐지)의 4단계 워크플로이며, 멀티 계정에서는 통합 결제로 약정을 공유하고 중앙에서 일괄 거버넌스한다.
 
 다음 주(Week 13)는 **Well-Architected 6 기둥** 종합 정리.
-
----
 
 ## 📝 연습 문제
 

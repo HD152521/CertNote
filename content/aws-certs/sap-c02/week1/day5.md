@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - 1주차 통합: IAM·VPC·EC2가 한 시나리오에서 만날 때
 
 Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 시나리오를 펼치든 IAM(누가 접근하는가), VPC(어디서 흐르는가), EC2/EBS/ELB(무엇이 그 트래픽을 처리하는가)가 동시에 등장한다. 그래서 한 주 동안 분리해서 본 세 영역을 오늘은 **하나의 시나리오에서 만나는 방식**으로 다시 본다. 이게 시험장 현장에서 작동하는 진짜 사고법이다.
@@ -22,10 +23,10 @@ Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 �
 
 ### IAM·STS·Federation (6-15)
 
-6. **권한 평가 6층**: SCP → Permission Boundary → Identity Policy → Resource Policy → Session Policy → VPC Endpoint Policy. 6층 중 하나라도 Deny면 차단, 모두 Allow여야 통과.
+6. **권한 평가 6종**: SCP · RCP · Permission Boundary · Identity Policy · Resource Policy · Session Policy (순차 파이프라인이 아니라 동시에 평가). 어디서든 명시적 Deny면 차단, 해당되는 한계(SCP·RCP·Boundary·Session)와 Allow가 모두 맞아야 통과. VPC Endpoint Policy는 엔드포인트 경유 시 추가로 적용되는 별도 경계.
 7. **Explicit deny가 모든 allow를 이긴다** — 단 하나의 명시적 Deny가 끝.
 8. Cross-account 접근은 양쪽 모두 Allow 필요 (Trust Policy + Resource Policy 또는 Identity Policy).
-9. SCP·Permission Boundary는 **deny-only** 의미 — 권한 부여 안 함, 천장(ceiling)만 정함.
+9. SCP·RCP·Permission Boundary는 권한을 **부여하지 않고** 천장(ceiling)만 정한다 — 그 범위 안에 Allow가 없으면 암묵적으로 거부된다.
 10. STS 5종: AssumeRole / AssumeRoleWithSAML / AssumeRoleWithWebIdentity / GetFederationToken / GetSessionToken.
 11. **ExternalId**는 confused deputy 공격 방지 — SaaS 3rd party 접근 시 필수, Trust Policy에 명시.
 12. GitHub Actions → AWS는 OIDC + AssumeRoleWithWebIdentity (long-lived key 불필요), Trust Policy의 sub claim으로 repo·branch 제한.
@@ -33,6 +34,7 @@ Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 �
 14. ABAC는 태그 기반 — `aws:PrincipalTag/Project` ↔ `aws:ResourceTag/Project` 매칭으로 정책 폭증 방지.
 15. **IAM Access Analyzer**는 Microsoft Research의 Zelkova(SMT 기반 형식 검증)로 외부 접근 자동 탐지.
 
+<!-- more -->
 ### VPC·Network (16-26)
 
 16. RFC 1918 사설 IP: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. /16~/28 범위, IPAM으로 전사 IP 충돌 방지.
@@ -63,6 +65,7 @@ Pro 시험에서 단일 서비스만 묻는 문제는 사실상 없다. 어떤 �
 38. Spot은 평균 70% 할인, 2분 경고 후 회수, 다양한 패밀리로 분산.
 39. Placement Group: Cluster(저지연 HPC) / Spread(격리 7/AZ) / Partition(HDFS·Cassandra rack-aware).
 40. Lifecycle Hook의 default heartbeat 1시간, max 48시간, complete-lifecycle-action 호출 필수.
+<!-- /more -->
 
 ## 3-layer 사고법: IAM ⇒ VPC ⇒ Compute
 
@@ -89,11 +92,23 @@ Pro 시나리오를 풀 때 **3개 레이어 순서대로** 점검하면 빠진 
 └──────────────────────────────────────────────────┘
 ```
 
-![IAM(누가) → VPC(어디로) → Compute(무엇이) 순서로 점검하는 3-layer 사고법](/diagrams/sap-c02-w1-three-layer-thinking.svg)
+```demo
+w1d5-2-sap-c02
+```
 
+```check
+q: Pro 시나리오를 3-layer로 풀 때 올바른 순서는?
+- Compute → VPC → IAM
++ IAM → VPC → Compute
+- VPC → Compute → IAM
+why: 누가(IAM), 어디로(VPC), 무엇이(Compute) 순서로 점검하면 빠진 요소가 보입니다.
+```
+
+<!-- more -->
 > 💡 **관련 이론**: 이 3-layer는 **Saltzer-Schroeder의 보안 원칙 8개**(1975) 중 "Complete Mediation"과 "Defense in Depth"를 그대로 구현한 형태다. 모든 요청은 (1) IAM에서 권한 검사, (2) VPC에서 네트워크 격리, (3) Compute에서 워크로드 실행이라는 세 게이트를 거친다. 한 게이트가 뚫려도 다른 게이트가 막아준다. Capital One 사고는 SSRF로 IAM 게이트를 뚫었지만, 만약 VPC Endpoint Policy까지 적용했다면 S3 접근이 차단됐을 것이다.
 
 > 🔍 **더 깊이**: 세 레이어 사이에는 **경계 변환(boundary translation)**이 있다. IAM의 Principal ARN이 VPC의 Source IP로 바뀌고(NAT 경유 시 외부에 같은 IP로 보임), Compute에서는 인스턴스 메타데이터의 IAM Role로 다시 변환된다. 이 변환 과정에서 정보가 흐려지므로, 멀티 계정 환경에서 CloudTrail로 추적할 때 user-agent + source IP + role session name을 모두 봐야 한다. 단일 변수로는 누가 한 짓인지 모를 수 있다.
+<!-- /more -->
 
 ## 시나리오 분해 실전 예시
 
@@ -114,6 +129,18 @@ Pro 시나리오를 풀 때 **3개 레이어 순서대로** 점검하면 빠진 
 - **Compute 레이어**: EC2는 IMDSv2 강제, EBS는 KMS encrypted, RDS는 Multi-AZ + 자동 백업 + 35일 보존. RDS audit log를 CloudWatch Logs로 export.
 
 이 한 시나리오에 1주차 학습 내용이 거의 다 들어있다. 시험장에서 손이 자동으로 3-layer를 그리고, 각 레이어에 키워드를 채워넣는 흐름이 표준 풀이법.
+
+```demo
+w1d5-3-sap-c02
+```
+
+```check
+q: 액세스 키 사용 금지 조건에서 외부 SaaS에 데이터를 읽게 하려면?
+- IAM User 키를 SaaS에 전달
++ Cross-Account Role + ExternalId
+- S3 버킷을 퍼블릭으로 전환
+why: 임시 자격 증명을 쓰는 Role 방식이 키 없이 접근을 줍니다.
+```
 
 ## 시나리오 12문항 (Pro 난이도)
 

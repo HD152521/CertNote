@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 5 - 2주차 복습: 배포와 관측
 
-## 📌 핵심 정리
-
-- 롤아웃: `maxSurge`/`maxUnavailable`로 조절하고 `rollout status`로 확인하며 `rollout undo`로 되돌린다.
-- 릴리스: 블루/그린은 셀렉터를 바꾸고, 카나리는 Service 하나를 Pod 비율로 나눈다.
-- 패키징: Helm은 릴리스와 리비전을 관리하고, Kustomize는 순수 YAML에 덧입힌다.
-- 상태 점검: startup·readiness·liveness 프로브는 실패했을 때의 효과가 각각 다르다.
-- 디버깅: 상태, 이벤트, 로그, 그다음 exec나 `kubectl debug`.
+오늘은 2주차를 복습한다. 롤아웃, 릴리스, 패키징, 프로브, 디버깅이 한 시나리오에서 어떻게 이어지는지 본다.
 
 ## 한 장 정리
 
@@ -47,6 +42,14 @@
 | 누가 가장 많이 쓰나? | `kubectl top pods --sort-by=cpu` |
 | 이미지에 셸이 없으면? | `kubectl debug -it --target` |
 
+```check
+q: Helm 으로 배포한 릴리스가 고장 났다. 되돌리는 방법은?
+- Deployment 를 직접 고친다
++ helm history 로 확인하고 helm rollback
+- Pod 를 모두 삭제한다
+why: 릴리스 기록을 정확히 유지하려면 Helm 으로 되돌립니다.
+```
+
 ## 과제마다 지킬 절차
 
 1. 문제에 적힌 컨텍스트와 네임스페이스로 맞춘다.
@@ -71,6 +74,10 @@ kubectl rollout status deploy/NAME -n NS
 | "`kubectl top`은 이력을 보여준다" | 현재 값을 보여준다 |
 | "이벤트는 영구히 남는다" | 일정 시간이 지나면 사라진다 |
 
+```demo
+review-trap-pick-ckad
+```
+
 ## 시나리오 풀이
 
 업데이트 뒤에 릴리스가 고장 났다는 보고가 왔다면 다음 순서가 안전하다.
@@ -85,9 +92,31 @@ kubectl rollout status deploy/NAME -n NS
 kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web.NS.svc.cluster.local
 ```
 
-![실패한 Pod 를 확인한 뒤 Helm 릴리스인지에 따라 되돌리는 방법을 고른다.](/diagrams/ckad-w2-broken-release.svg)
+```demo
+broken-release-ckad
+```
 
-## 실습 과제
+## 외워 둘 명령 플래그
+
+| 플래그 | 효과 |
+|---|---|
+| `--previous` | 이전 컨테이너 인스턴스의 로그 |
+| `--containers` | `top pod`에서 컨테이너별 사용량 |
+| `--to-revision` | `rollout undo`에서 리비전 지정 |
+| `--reuse-values` | `helm upgrade`에서 이전 덮어쓴 값 유지 |
+| `--copy-to` | Pod 복사본을 디버깅 |
+| `-k` | 디렉터리를 Kustomization으로 처리 |
+
+## 정리와 직접 해보기
+
+- 롤아웃: `maxSurge`/`maxUnavailable`로 조절하고 `rollout status`로 확인하며 `rollout undo`로 되돌린다.
+- 릴리스: 블루/그린은 셀렉터를 바꾸고, 카나리는 Service 하나를 Pod 비율로 나눈다.
+- 패키징: Helm은 릴리스와 리비전을 관리하고, Kustomize는 순수 YAML에 덧입힌다.
+- 상태 점검: startup·readiness·liveness 프로브는 실패했을 때의 효과가 각각 다르다.
+- 디버깅: 상태, 이벤트, 로그, 그다음 exec나 `kubectl debug`.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Deployments", "Debug Running Pods"와 `helm.sh/docs`.
 
@@ -136,18 +165,7 @@ kubectl run tmp -n review --rm -it --image=busybox:1.37 --restart=Never \
 - 프로브 필드가 헷갈렸다면 `kubectl explain pod.spec.containers.readinessProbe`를 실행한다.
 - 연습이 끝나면 네임스페이스를 삭제한다. `kubectl delete ns review`
 
-## 외워 둘 명령 플래그
-
-| 플래그 | 효과 |
-|---|---|
-| `--previous` | 이전 컨테이너 인스턴스의 로그 |
-| `--containers` | `top pod`에서 컨테이너별 사용량 |
-| `--to-revision` | `rollout undo`에서 리비전 지정 |
-| `--reuse-values` | `helm upgrade`에서 이전 덮어쓴 값 유지 |
-| `--copy-to` | Pod 복사본을 디버깅 |
-| `-k` | 디렉터리를 Kustomization으로 처리 |
-
-## 📖 용어
+### 📖 용어
 
 - **리비전** : 롤아웃이나 Helm 릴리스의 저장된 상태.
 - **overlay** : base를 맞춤 변경하는 Kustomize 층.
@@ -155,6 +173,7 @@ kubectl run tmp -n review --rm -it --image=busybox:1.37 --restart=Never \
 - **임시 컨테이너** : 살아 있는 Pod에 붙이는 일시적 디버깅 컨테이너.
 - **deprecated** : 지금은 제공되지만 제거가 예정된 상태.
 - **엔드포인트** : Service 뒤에 있는 Pod의 주소.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 5 종합 복습: 파일시스템·파티션·LVM·스왑·RAID·쿼터 총정리와 실전 연습
 
-## 📌 핵심 정리
+오늘은 5주차를 한 번에 정리한다. 디스크에서 운영까지의 흐름을 잇고, 1~4일차의 핵심과 명령어 치트시트를 다시 본다.
+
+## 오늘의 큰 그림
 
 - 한 문장 흐름: **물리 디스크 → 파티션 → (선택: RAID/LVM) → mkfs → mount/fstab → 쿼터·점검**.
 - Day1은 데이터 표현(inode·블록·저널), Day2는 공간 구획과 연결(파티션·mkfs·fstab)이다.
@@ -9,8 +12,6 @@
 - 명령을 외우되 **"어느 계층에서 무엇을 푸는가"**로 묶어 기억하면 변형 문제에도 흔들리지 않는다.
 
 ## 전체 흐름 한눈에 — 디스크에서 운영까지
-
-![Week 5 지도: 디스크에서 파티션, RAID, LVM, 파일시스템, 마운트까지의 저장 계층](/diagrams/linux-master-1-w5-week-map.svg)
 
 ```
 [물리 디스크]
@@ -39,6 +40,10 @@
 | 중복성 | mdadm (RAID) | Day4 |
 | 사용량 제한 | quotacheck, quotaon, edquota | Day4 |
 | 점검 | fsck, df, du, lsblk, blkid | Day4 |
+
+```demo
+w5d5-map-linux-master-1
+```
 
 ## Day 1 핵심 재정리 — 파일시스템과 구조
 
@@ -71,6 +76,14 @@ UUID=def  /      ext4  defaults       0  1    ← 루트(pass=1)
 /dev/sdb2 none   swap  sw             0  0    ← 스왑(pass=0)
 ```
 
+```check
+q: /etc/fstab 의 일반 파일시스템 줄에서 5번째(dump)와 6번째(pass) 값의 올바른 해석은?
+- 5번은 fsck 순서, 6번은 백업 여부
++ 5번은 백업(dump) 여부, 6번은 fsck 검사 순서
+- 5번은 마운트 옵션, 6번은 타입
+why: 5번 dump 는 거의 0, 6번 pass 는 루트 1·나머지 2·검사 안 함 0 입니다.
+```
+
 ## Day 3 핵심 재정리 — LVM·스왑
 
 - **LVM 3계층**: PV(디스크)→VG(풀)→LV(사용단위). 생성: `pvcreate→vgcreate→lvcreate`.
@@ -97,6 +110,14 @@ RAID 표(통째로):
 - **점검**: df(FS용량)·du(경로용량)·lsblk(장치트리)·blkid(UUID)·fsck(무결성, **언마운트 필수**). xfs 복구는 `xfs_repair`.
 
 > ⚠️ **함정 복습**: 최소 디스크 수(0·1=2, 5=3, 6·10=4)와 "RAID1·0은 패리티 없음"이 핵심이다. fsck는 언마운트 상태에서만.
+
+```check
+q: RAID 6 이 견딜 수 있는 동시 디스크 고장 수는?
+- 0장
+- 1장
++ 2장
+why: RAID 6 은 이중 패리티라 2장까지 견딥니다. RAID 5 와 1 은 1장입니다.
+```
 
 ## 핵심 명령어 통합 치트시트
 
@@ -135,7 +156,12 @@ df -hT; df -i; du -sh /var; lsblk -f; fsck -y /dev/sdb1
 
 아래 12문항으로 점검한다.
 
-## 📖 용어
+```demo
+w5d5-layer-linux-master-1
+```
+
+<!-- more -->
+### 용어
 
 - **inode** : 파일의 권한·소유자·크기·블록 위치를 담는 메타데이터 구조. 파일명은 여기 없다.
 - **슈퍼블록** : 파일시스템 전체의 지도. 깨지면 백업 사본으로 `fsck -b` 복구한다.
@@ -153,6 +179,7 @@ df -hT; df -i; du -sh /var; lsblk -f; fsck -y /dev/sdb1
 - **soft / hard limit** : 유예기간 동안 경고만 하는 한계와, 즉시 쓰기를 막는 절대 상한.
 - **`df` vs `du`** : 파일시스템 메타데이터로 남은 용량을 보는 것과, 경로를 순회해 점유량을 세는 것.
 - **`fsck` / `xfs_repair`** : 파일시스템 무결성 검사·복구 도구. fsck는 언마운트 필수, xfs는 전용 도구를 쓴다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

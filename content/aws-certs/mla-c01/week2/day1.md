@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 데이터 수집: S3 데이터 레이크, Kinesis, 배치 수집, 데이터 포맷
+
+오늘은 ML 데이터를 모으는 길을 본다. S3 데이터 레이크, Kinesis 스트리밍, 배치 수집, 데이터 포맷, 존 설계다.
 
 ## 📌 핵심 정리
 
@@ -18,6 +21,7 @@ AWS에서 ML 데이터의 사실상 단일 진실 공급원(single source of tru
 2. **컴퓨트와 스토리지 분리**: 데이터를 S3에 두고 필요할 때만 SageMaker/EMR/Glue 컴퓨트를 붙인다. 비용이 사용량에 비례.
 3. **광범위한 통합**: 거의 모든 AWS 분석/ML 서비스가 S3를 네이티브로 읽고 쓴다.
 
+<!-- more -->
 데이터 레이크는 보통 **존(zone)**으로 계층화한다.
 
 | 존 | 별칭 | 내용 | 포맷 | 덮어쓰기 |
@@ -25,8 +29,6 @@ AWS에서 ML 데이터의 사실상 단일 진실 공급원(single source of tru
 | Raw | Bronze / Landing | 원본 그대로 수집된 데이터 | 원본(JSON, CSV, 로그) | 절대 금지 |
 | Cleaned | Silver | 정제·검증된 데이터 | Parquet | 재처리로 재생성 |
 | Curated | Gold | 피처 엔지니어링 완료, 학습 직전 | Parquet | 재처리로 재생성 |
-
-![S3 데이터 레이크의 Raw·Cleaned·Curated 세 구역과 재처리 경로](/diagrams/s3-data-lake-zones.svg)
 
 이 Bronze/Silver/Gold 계층화는 Databricks가 대중화한 **메달리온 아키텍처(Medallion Architecture)**다. 핵심 발상은 "원본을 절대 덮어쓰지 말고, 각 변환 단계를 별도 존에 보존하라"이다. 이렇게 하면 변환 로직에 버그가 발견됐을 때 Raw로 돌아가 재처리할 수 있고, 데이터 lineage(계보) 추적이 쉬워진다. 불변성(immutability)을 데이터 레이아웃 수준에서 강제하는 패턴이다.
 
@@ -52,6 +54,7 @@ s3.upload_file(
 ```
 
 위 Key의 `year=2026/month=06/` 부분이 바로 **Hive 스타일 파티셔닝**이다. Athena와 Glue가 이 `키=값` 디렉터리 구조를 읽어 파티션을 자동 인식한다. 파티셔닝은 Day 4에서 깊게 다룬다.
+<!-- /more -->
 
 ## Kinesis: 실시간 스트리밍 수집
 
@@ -75,6 +78,19 @@ s3.upload_file(
 | 대상 | 직접 구현 | S3, Redshift, OpenSearch 등 |
 | 전형적 정답 문구 | "저지연", "다중 소비자", "커스텀 처리" | "관리 부담 최소", "코드 없이 S3 적재" |
 
+```demo
+w2d1-kinesis-mla-c01
+```
+
+```check
+q: "관리 부담 최소, 코드 없이 S3에 적재"가 조건이다. 알맞은 Kinesis 변형은?
+- Kinesis Data Streams
++ Data Firehose
+- Kinesis Video Streams
+why: Firehose는 서버리스라 샤드 관리가 없고 S3·Redshift·OpenSearch로 바로 적재합니다.
+```
+
+<!-- more -->
 ML 데이터 수집에서 널리 쓰이는 조합은 **KDS → Firehose → S3** 또는 단순히 **Firehose → S3**다. Firehose는 버퍼 크기(예: 5MB)나 버퍼 시간(예: 60초) 중 먼저 도달하는 조건에 따라 S3에 배치로 떨군다.
 
 ```python
@@ -94,11 +110,10 @@ firehose.put_record(
                                  └──> [Firehose] ──버퍼링──> [S3 데이터 레이크]
 ```
 
-![프로듀서가 Kinesis Data Streams 로 보내면 여러 소비자가 각자 오프셋으로 읽거나 Firehose 가 버퍼링해 코드 없이 S3 에 적재한다.](/diagrams/mla-c01-w2-kinesis-ingest.svg)
-
 KDS는 **샤드(shard)** 단위로 처리량을 정한다. 샤드 하나당 쓰기 1MB/s(또는 1,000 레코드/s), 읽기 2MB/s. 처리량이 부족하면 샤드를 늘려야(resharding) 한다. 반면 Firehose는 서버리스라 샤드 관리가 없는 대신, "실시간"이 아니라 버퍼링된 "near-real-time"이다.
 
 Kinesis는 분산 로그(distributed log) 추상화를 따른다. 같은 패러다임의 오픈소스가 Apache Kafka다. 핵심은 데이터를 **append-only 로그**에 순서대로 쓰고, 여러 소비자가 각자의 오프셋(체크포인트)을 들고 독립적으로 읽는 것이다. 이 덕분에 한 스트림을 실시간 대시보드와 ML 피처 파이프라인이 동시에 소비할 수 있다.
+<!-- /more -->
 
 ## 배치 수집: DataSync, Transfer Family, DMS, Glue
 
@@ -133,6 +148,17 @@ ML 학습 성능과 비용을 좌우하는 결정이다. 시험에서 다룬다.
 - **predicate pushdown**: Athena/Spark가 "이 파티션·이 값만" 필요할 때 불필요한 데이터 블록을 건너뛴다.
 - **스키마 내장**: 타입 정보가 파일에 들어 있어 별도 스키마 파일이 불필요.
 
+> ⚠️ **함정**: JSON은 사람이 읽기 좋고 nested 구조에 강하지만, 학습 데이터 포맷으로는 비효율적이다. 텍스트라 용량이 크고, 매번 파싱 비용이 들며, 컬럼 단위 스킵이 불가능하다. Raw 존에는 JSON으로 받더라도, Cleaned/Curated 존으로 갈 때 Parquet으로 변환하는 게 표준 패턴이다.
+
+```check
+q: JSON이 학습 데이터 포맷으로 비효율적인 이유가 아닌 것은?
+- 텍스트라 용량이 크다
+- 매번 파싱 비용이 든다
++ nested 구조를 표현하지 못한다
+why: JSON은 nested 구조에 강합니다. 다만 용량·파싱 비용·컬럼 단위 스킵 불가가 단점입니다.
+```
+
+<!-- more -->
 ```
 [행 기반 CSV]      행1: a,b,c,...,z │ 행2: a,b,c,...,z │ ...
                    → 26개 컬럼 중 3개만 필요해도 전부 읽는다
@@ -150,8 +176,7 @@ df.to_parquet("curated/transactions.parquet", compression="snappy", index=False)
 ```
 
 열 기반 저장(columnar storage)은 **OLAP(분석) 워크로드에 최적화**돼 있다. 분석 쿼리는 "수백만 행 × 소수 컬럼의 집계"가 전형적인데, 행 기반 저장은 필요 없는 컬럼까지 디스크에서 읽어야 한다. 열 기반은 컬럼을 따로 저장해 필요한 것만 읽고, 같은 타입이 인접해 run-length/dictionary 인코딩으로 압축률도 높다. 반대로 OLTP(트랜잭션)는 "한 행 전체"를 자주 다뤄 행 기반이 유리하다. ML 학습은 대부분 OLAP 성격이라 Parquet이 맞다.
-
-> ⚠️ **함정**: JSON은 사람이 읽기 좋고 nested 구조에 강하지만, 학습 데이터 포맷으로는 비효율적이다. 텍스트라 용량이 크고, 매번 파싱 비용이 들며, 컬럼 단위 스킵이 불가능하다. Raw 존에는 JSON으로 받더라도, Cleaned/Curated 존으로 갈 때 Parquet으로 변환하는 게 표준 패턴이다.
+<!-- /more -->
 
 ## 수집 경로 고르기
 
@@ -170,6 +195,10 @@ df.to_parquet("curated/transactions.parquet", compression="snappy", index=False)
         ├─ 관계형 DB 지속 복제(CDC) → DMS
         ├─ 변환까지 함께 → Glue ETL
         └─ 회선으로는 몇 달 걸림 → Snowball
+```
+
+```demo
+w2d1-ingest-mla-c01
 ```
 
 ## 처리량으로 수집 방식 계산하기
@@ -221,6 +250,9 @@ df.to_parquet("curated/transactions.parquet", compression="snappy", index=False)
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **데이터 레이크** : 정형·비정형 데이터를 원본 그대로 한곳에 모아두고 읽을 때 해석하는 저장 방식. S3가 중심.
 - **단일 진실 공급원(SSOT)** : 여러 시스템이 같은 데이터를 볼 수 있도록 정해둔 하나의 기준 저장소.
 - **메달리온 아키텍처** : Raw(Bronze) → Cleaned(Silver) → Curated(Gold)로 존을 나눠 원본을 보존하는 설계.
@@ -231,6 +263,7 @@ df.to_parquet("curated/transactions.parquet", compression="snappy", index=False)
 - **열 기반 저장(columnar)** : 값을 행이 아니라 컬럼 단위로 모아 저장하는 방식. 필요한 컬럼만 읽을 수 있다.
 - **predicate pushdown** : 필터 조건을 저장 계층까지 밀어 넣어 불필요한 블록을 아예 안 읽는 최적화.
 - **분할 가능(splittable)** : 한 파일을 여러 워커가 나눠 읽을 수 있는 성질. 병렬 처리 속도를 좌우한다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

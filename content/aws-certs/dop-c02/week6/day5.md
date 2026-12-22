@@ -1,15 +1,12 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 복습 + 시나리오 문제 12개
 
 📅 날짜: Week 6 (Day 5)  
 주제: 컨테이너 CI/CD 통합 시나리오 복습
 
----
-
 ## Week 6 핵심 개념 지도
 
 Week 6는 컨테이너 이미지 관리(ECR)부터 오케스트레이터 배포(ECS/EKS), 그리고 완전 추상화 플랫폼(App Runner)까지 컨테이너 CI/CD의 전 스택을 다룬다. 핵심 흐름은 "빌드 → 저장 → 배포 → 스케일 → 관찰"이며, 각 레이어에서 AWS가 제공하는 서비스 선택 기준이 시험의 핵심이다.
-
-![코드 변경에서 CodeBuild, ECR, 배포 대상, 오토스케일링, 관찰까지 이어지는 Week 6 전체 흐름](/diagrams/dop-c02-w6-container-delivery-map.svg)
 
 ```
 코드 변경
@@ -31,6 +28,11 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 관찰 (Container Insights / Prometheus / Security Hub)
 ```
 
+```demo
+w6d5-1-dop-c02
+```
+
+<!-- more -->
 > **추상화 스펙트럼 (Abstraction Spectrum)**
 >
 > 컨테이너 플랫폼은 추상화 수준에 따라 다음과 같이 배열된다.
@@ -45,8 +47,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 > **함정**: Lightsail Containers는 스펙트럼 맨 오른쪽처럼 보이지만 **Auto Scaling이 없다**. 트래픽이 변동하는 서비스에는 App Runner를 선택해야 한다.
 
 > **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
-
----
+<!-- /more -->
 
 ## Week 6 핵심 비교 요약표
 
@@ -69,6 +70,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 | Rolling (CodePipeline ECS) | imagedefinitions.json | `[{"name":"app","imageUri":"..."}]` | 단순, downtime 허용 |
 | Blue/Green (CodeDeploy) | taskdef.json + appspec.yaml + imageDetail.json | `<IMAGE1_NAME>` placeholder | Zero-downtime, 트래픽 이전 제어 |
 
+<!-- more -->
 > **Rolling vs Blue/Green 내부 메커니즘**
 >
 > Rolling 배포는 CodePipeline이 ECS Service의 `desired count`를 조작하는 방식으로, 단일 오케스트레이터(ECS)가 직접 Task를 교체한다. 반면 Blue/Green은 CodeDeploy가 ALB Target Group 전환을 제어하는 별도 오케스트레이터 레이어가 존재한다.
@@ -134,8 +136,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 > ```
 >
 > IRSA(IAM Roles for Service Accounts)는 이 모델에서 ArgoCD나 Flux가 ECR에 접근하거나 AWS 리소스를 조작할 때 사용하는 Pod 레벨 IAM 권한이다. OIDC 공급자를 EKS 클러스터와 IAM 사이에 연결하여 Service Account → IAM Role 매핑을 구현한다.
-
----
+<!-- /more -->
 
 ## 핵심 트리거 패턴 정리
 
@@ -155,6 +156,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 >
 > 시험 함정: "이미지를 재배포했는데 ECS가 최신 이미지를 가져오지 않는다" → `force-new-deployment`가 필요할 수 있지만, 근본 원인은 태그가 변경되지 않았기 때문이다. IMMUTABLE + 고유 태그가 근본 해결책이다.
 
+<!-- more -->
 > **ECR Lifecycle Policy와 저장 비용 최적화**
 >
 > ECR은 GiB당 월 $0.10를 청구한다. CI/CD 파이프라인이 활발한 팀은 매일 수십 개의 이미지를 푸시하므로, Lifecycle Policy 없이는 저장 비용이 선형으로 증가한다.
@@ -259,8 +261,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 > - argocd-image-updater로 dev 환경 이미지 태그 자동 갱신
 >
 > 이 구성에서 prod 환경은 Git이 유일한 변경 소스(Single Source of Truth)이고, ArgoCD가 selfHeal로 drift를 자동 수정하며, 모든 변경이 Git 커밋으로 감사 가능하다.
-
----
+<!-- /more -->
 
 ## Week 6 핵심 키워드 → 정답 매핑
 
@@ -288,8 +289,6 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 > | "App Runner → VPC DB" | VPC Connector |
 > | "ECR pull + 앱 코드 권한 분리" | Access Role + Instance Role |
 
----
-
 ## Week 6 핵심 체크리스트
 
 **ECR**
@@ -307,6 +306,7 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 - [ ] `force-new-deployment` → 동일 태그 이미지 강제 재배포
 - [ ] ECS Exec: Task Definition enableExecuteCommand + Task Role + Service update (3요소)
 
+<!-- more -->
 **ECS Auto Scaling**
 - [ ] Application Auto Scaling API (Target Tracking / Step / Scheduled)
 - [ ] ALBRequestCountPerTarget → CPU보다 선행 지표 (웹 API 권장)
@@ -327,6 +327,8 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 - [ ] VPC Connector: 아웃바운드 (App Runner → VPC)
 - [ ] Private Ingress: 인바운드 (VPC → App Runner)
 - [ ] Lightsail Containers: Auto Scaling 없음
+<!-- /more -->
+
 
 ---
 

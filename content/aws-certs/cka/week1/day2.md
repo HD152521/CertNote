@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - kubeadm 설치, 인프라 준비, CRI/CNI/CSI
 
-## 📌 핵심 정리
+오늘은 노드를 준비하고 kubeadm으로 클러스터를 세운 뒤, CRI·CNI·CSI와 설치 실패를 본다.
 
-- 모든 노드를 먼저 준비한다: 고유한 호스트 이름, swap 처리, IPv4 포워딩, CRI 런타임, 필수 포트.
-- `kubelet`, `kubeadm`, `kubectl`은 `pkgs.k8s.io`에서 설치한다. **마이너 버전마다 저장소가 따로**이며, 설치 후 패키지를 hold한다.
-- 순서: 첫 컨트롤 플레인에서 `kubeadm init` → kubeconfig 설정 → **CNI 플러그인 설치** → 나머지 노드 `kubeadm join`.
-- kubelet과 런타임은 **같은 cgroup 드라이버**를 써야 한다. systemd 호스트에서는 보통 `systemd`다.
-- **CRI**는 컨테이너 실행, **CNI**는 Pod 네트워크, **CSI**는 스토리지를 담당한다.
-
-## 인프라 준비
+## 1. 호스트 준비
 
 ### 호스트 요구 사항
 
@@ -23,13 +18,6 @@
 sudo swapoff -a          # 일시 적용. /etc/fstab의 항목도 제거해야 유지된다
 ```
 
-### 포트
-
-| 노드 | TCP 포트 |
-|---|---|
-| 컨트롤 플레인 | 6443(API), 2379-2380(etcd), 10250(kubelet), 10257(컨트롤러 매니저), 10259(스케줄러) |
-| 워커 | 10250(kubelet), 10256(kube-proxy), 30000-32767(NodePort) |
-
 ### 커널과 런타임
 
 ```bash
@@ -40,6 +28,22 @@ sudo sysctl --system
 sysctl net.ipv4.ip_forward
 ```
 
+```check
+q: systemd 호스트에서 kubelet과 런타임의 cgroup 드라이버는?
+- 서로 달라도 된다
++ 같게, 보통 systemd
+- 항상 cgroupfs
+why: 두 쪽이 같은 드라이버를 써야 합니다.
+```
+
+<!-- more -->
+### 포트
+
+| 노드 | TCP 포트 |
+|---|---|
+| 컨트롤 플레인 | 6443(API), 2379-2380(etcd), 10250(kubelet), 10257(컨트롤러 매니저), 10259(스케줄러) |
+| 워커 | 10250(kubelet), 10256(kube-proxy), 30000-32767(NodePort) |
+
 containerd 2.x는 `/etc/containerd/config.toml`을 읽는다. systemd cgroup 드라이버 설정:
 
 ```toml
@@ -48,8 +52,9 @@ containerd 2.x는 `/etc/containerd/config.toml`을 읽는다. systemd cgroup 드
 ```
 
 containerd 1.x는 플러그인 이름이 `io.containerd.grpc.v1.cri`다. 수정 후 `sudo systemctl restart containerd`.
+<!-- /more -->
 
-## 설치와 부트스트랩
+## 2. 패키지 설치
 
 ### 패키지(Debian, Ubuntu)
 
@@ -66,19 +71,11 @@ sudo systemctl enable --now kubelet
 
 `init`이나 `join` 전에 kubelet이 계속 재시작하는 것은 정상이다. 설정을 기다리는 중이다.
 
-### 컨트롤 플레인 초기화
+## 3. init, CNI, join
 
 ```bash
 sudo kubeadm init --pod-network-cidr=10.244.0.0/16
 ```
-
-| 플래그 | 용도 |
-|---|---|
-| `--pod-network-cidr` | Pod IP 대역. CNI 플러그인 설정과 맞아야 한다 |
-| `--control-plane-endpoint` | 고정 DNS 이름이나 로드 밸런서 주소. 나중에 컨트롤 플레인을 늘리려면 필요 |
-| `--apiserver-advertise-address` | 이 API 서버가 알릴 IP |
-| `--cri-socket` | 런타임 소켓이 여러 개일 때 선택 |
-| `--upload-certs` | 컨트롤 플레인 조인에 쓸 공용 인증서 업로드 |
 
 ```bash
 mkdir -p $HOME/.kube
@@ -90,18 +87,36 @@ kubectl apply -f <cni-add-on.yaml>
 
 Pod 네트워크 애드온을 설치하기 전에는 노드가 `NotReady`이고 CoreDNS가 뜨지 않는다. 클러스터에는 Pod 네트워크를 하나만 둔다.
 
-![노드 준비, kubeadm init, CNI 설치, join 순의 설치 단계 그림](/diagrams/cka-w1-kubeadm-order.svg)
-
-### 워커 조인
-
 ```bash
 kubeadm token create --print-join-command     # 컨트롤 플레인에서
 sudo kubeadm join <endpoint>:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash>
 ```
 
-토큰의 기본 수명은 24시간이다. 실패한 시도를 지우려면 `sudo kubeadm reset`을 쓴다. iptables 규칙과 CNI 파일은 직접 정리해야 한다.
+```demo
+kubeadm-order-cka
+```
 
-## CRI, CNI, CSI
+```check
+q: init 직후 노드가 NotReady다. 가장 흔한 이유는?
++ Pod 네트워크 애드온 미설치
+- 토큰 만료
+- NodePort 차단
+why: CNI를 설치해야 Ready가 됩니다.
+```
+
+<!-- more -->
+| 플래그 | 용도 |
+|---|---|
+| `--pod-network-cidr` | Pod IP 대역. CNI 플러그인 설정과 맞아야 한다 |
+| `--control-plane-endpoint` | 고정 DNS 이름이나 로드 밸런서 주소. 나중에 컨트롤 플레인을 늘리려면 필요 |
+| `--apiserver-advertise-address` | 이 API 서버가 알릴 IP |
+| `--cri-socket` | 런타임 소켓이 여러 개일 때 선택 |
+| `--upload-certs` | 컨트롤 플레인 조인에 쓸 공용 인증서 업로드 |
+
+토큰의 기본 수명은 24시간이다. 실패한 시도를 지우려면 `sudo kubeadm reset`을 쓴다. iptables 규칙과 CNI 파일은 직접 정리해야 한다.
+<!-- /more -->
+
+## 4. CRI, CNI, CSI
 
 | 인터페이스 | 연결 대상 | 노드에서 볼 곳 | 예 |
 |---|---|---|---|
@@ -112,13 +127,17 @@ sudo kubeadm join <endpoint>:6443 --token <token> --discovery-token-ca-cert-hash
 - Docker Engine은 `cri-dockerd` 어댑터(`unix:///var/run/cri-dockerd.sock`)가 필요하다. dockershim은 제거됐다.
 - NetworkPolicy는 CNI 플러그인이 지원해야 실제로 적용된다.
 
+```demo
+cri-cni-csi-cka
+```
+
+<!-- more -->
 ```bash
 sudo crictl --runtime-endpoint unix:///var/run/containerd/containerd.sock ps
 ```
+<!-- /more -->
 
-## 설정 파일과 흔한 설치 실패
-
-### 설정 파일로 kubeadm 실행
+## 5. 설정 파일로 실행하기
 
 플래그 대신 파일을 쓸 수 있고, 플래그가 없는 항목은 이렇게 지정한다.
 
@@ -136,13 +155,12 @@ kind: KubeletConfiguration
 cgroupDriver: systemd
 ```
 
+<!-- more -->
 ```bash
 kubeadm config print init-defaults
 sudo kubeadm config images pull
 sudo kubeadm init --config kubeadm.yaml
 ```
-
-### kubeadm이 디스크에 남기는 것
 
 | 경로 | 내용 |
 |---|---|
@@ -151,8 +169,9 @@ sudo kubeadm init --config kubeadm.yaml
 | `/etc/kubernetes/*.conf` | admin, kubelet, 컨트롤러 매니저, 스케줄러의 kubeconfig |
 | `/var/lib/kubelet/config.yaml` | kubelet 설정 |
 | `/var/lib/etcd` | etcd 데이터 |
+<!-- /more -->
 
-### 실패와 원인
+## 6. 설치 실패 읽기
 
 | 메시지·증상 | 가능한 원인 | 조치 |
 |---|---|---|
@@ -165,8 +184,23 @@ sudo kubeadm init --config kubeadm.yaml
 
 `--ignore-preflight-errors`를 붙이기 전에 preflight 출력을 끝까지 읽는다. 오류를 무시하면 실패가 뒤로 밀릴 뿐인 경우가 많다.
 
-## 실습 과제
+```check
+q: join이 토큰에서 실패하면?
++ 조인 명령을 새로 만든다
+- swap을 다시 켠다
+- etcd를 복원한다
+why: 토큰 기본 수명은 24시간입니다.
+```
 
+## 정리와 직접 해보기
+
+- 모든 노드를 먼저 준비한다: 고유한 호스트 이름, swap 처리, IPv4 포워딩, CRI 런타임, 필수 포트.
+- `kubelet`, `kubeadm`, `kubectl`은 `pkgs.k8s.io`에서 설치한다. **마이너 버전마다 저장소가 따로**이며, 설치 후 패키지를 hold한다.
+- 순서: 첫 컨트롤 플레인에서 `kubeadm init` → kubeconfig 설정 → **CNI 플러그인 설치** → 나머지 노드 `kubeadm join`.
+- kubelet과 런타임은 **같은 cgroup 드라이버**를 써야 한다. systemd 호스트에서는 보통 `systemd`다.
+- **CRI**는 컨테이너 실행, **CNI**는 Pod 네트워크, **CSI**는 스토리지를 담당한다.
+
+<!-- more -->
 참고 문서: "Installing kubeadm", "Creating a cluster with kubeadm", "Container Runtimes".
 
 ### 과제 1: 노드를 Kubernetes용으로 준비하기
@@ -216,8 +250,6 @@ journalctl -u kubelet --since "10 min ago"
 kubectl get nodes && kubectl -n kube-system get pods
 ```
 
-## 📖 용어
-
 - **kubeadm** : 클러스터 부트스트랩·조인·업그레이드를 맡는 도구.
 - **cgroup 드라이버** : kubelet과 런타임이 리눅스 cgroup을 다루는 방식(`systemd` 또는 `cgroupfs`).
 - **CNI** : Pod 네트워크를 구성하는 플러그인 인터페이스.
@@ -225,6 +257,7 @@ kubectl get nodes && kubectl -n kube-system get pods
 - **부트스트랩 토큰** : 노드 조인에 쓰는 수명이 짧은 토큰.
 - **디스커버리 CA 해시** : 조인하는 노드가 올바른 클러스터를 믿게 해 주는 지문.
 - **패키지 hold** : 일반 업그레이드가 버전을 바꾸지 못하게 고정하는 표시.
+<!-- /more -->
 
 ## 📝 연습 문제
 

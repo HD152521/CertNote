@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 프라이빗 연결: VPC 엔드포인트와 데이터 유출 봉쇄
 
 Day 1에서 NAT Gateway가 데이터 유출 경로가 될 수 있다고 했다. App Tier가 S3에서 객체를 읽으려면 보통 NAT를 통해 인터넷으로 나간다. 그런데 NAT는 아웃바운드를 폭넓게 허용한다 — S3로 가든, 공격자의 서버로 가든 구분하지 못한다. 침해된 인스턴스가 탈취한 자격증명으로 회사 데이터를 외부 S3 버킷으로 빼낼 때, NAT는 그걸 막지 못한다.
@@ -14,8 +15,6 @@ VPC 엔드포인트는 이 문제를 근본적으로 푼다. AWS 서비스(S3, D
 | 접근 방식 | VPC 내부에서만 | VPC 내부 + 온프레미스(DX/VPN) 가능 |
 | DNS | 공용 DNS 그대로 | Private DNS로 서비스 도메인 오버라이드 |
 | 보안 그룹 | 적용 안 됨(라우팅) | ENI에 SG 적용 가능 |
-
-![S3 접근은 NAT 경유 인터넷, Gateway 엔드포인트 라우트, Interface 엔드포인트 사설 IP의 세 경로로 갈리며 온프레미스는 사설 IP 경로만 닿는다](/diagrams/scs-c03-w3-s3-three-paths.svg)
 
 표만 보면 외워야 할 목록처럼 보이지만, **패킷이 실제로 어디로 흐르는가**를 그려 보면 나머지가 전부 따라 나온다.
 
@@ -44,6 +43,19 @@ VPC 엔드포인트는 이 문제를 근본적으로 푼다. AWS 서비스(S3, D
      온프레미스에서 닿을 수 있는 것은 사설 IP뿐이므로 (C)만 가능하다.
 ```
 
+```demo
+w3d4-1-scs-c03
+```
+
+```check
+q: Gateway Endpoint를 지원하는 서비스는?
+- 모든 AWS 서비스
++ S3와 DynamoDB뿐
+- KMS와 SSM
+why: S3와 DynamoDB만 Gateway이고 나머지는 Interface입니다.
+```
+
+<!-- more -->
 이 그림이 관련 문제의 바탕이다. "온프레미스에서 Direct Connect로 S3에 사설 접근"이 Interface Endpoint인 이유는 온프레미스가 **VPC의 라우팅 테이블을 사용하지 않기** 때문이고, Gateway Endpoint는 그 라우팅 테이블에만 존재하는 경로이기 때문이다. 반대로 "VPC 안의 Lambda가 S3에 사설 접근"이 Gateway Endpoint인 이유는, 그 경우엔 라우팅 테이블이 그대로 적용되고 비용이 0이기 때문이다.
 
 둘의 차이는 **구현 레이어**가 다르다는 데서 온다. Gateway Endpoint는 **라우팅 레이어**에서 동작한다 — 라우팅 테이블에 S3용 prefix list(`pl-xxxx`)를 향하는 경로를 추가하면, 그 서비스로 향하는 트래픽이 인터넷이 아닌 AWS 내부로 흐른다. Interface Endpoint는 **ENI 레이어**에서 동작한다 — 서브넷에 실제 네트워크 인터페이스(사설 IP)를 만들어, 그 IP로 서비스에 연결한다. 그래서 Interface는 SG가 붙고 온프레미스에서도 접근 가능한 반면, Gateway는 라우팅이라 VPC 내부에서만 동작한다.
@@ -65,12 +77,17 @@ aws ec2 create-vpc-endpoint \
 ```
 
 > ⚠️ **함정**: 시험에서 헷갈리기 쉬운 구분 — "S3와 DynamoDB는 Gateway, 나머지는 모두 Interface"다. "Lambda를 VPC 안에서 S3에 사설 접근"이라면 Gateway Endpoint(무료)가 정답이지 Interface가 아니다. 반대로 "온프레미스에서 DX를 통해 S3에 사설 접근"이라면 Gateway는 VPC 내부 전용이라 안 되고, **S3 Interface Endpoint**(2021년 추가됨)가 필요하다. 즉 S3는 둘 다 지원하지만 용도가 다르다 — VPC 내부면 무료 Gateway, 온프레미스 연동이면 Interface.
+<!-- /more -->
 
 ## Private DNS: 코드를 바꾸지 않고 사설로 보내기
 
 Interface Endpoint의 핵심 기능이 **Private DNS**다. 기본적으로 애플리케이션은 `kms.us-east-1.amazonaws.com` 같은 공용 도메인을 호출한다. Private DNS를 켜면 이 도메인이 VPC 안에서 엔드포인트의 **사설 IP로 해석(resolve)**된다. 코드 한 줄 바꾸지 않아도 트래픽이 사설 경로로 흐른다.
 
 Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`가 둘 다 켜져 있어야 한다. 이게 꺼져 있으면 Private DNS를 켜도 도메인이 여전히 공용 IP로 해석돼 트래픽이 인터넷으로 샌다. 트러블슈팅 시 "엔드포인트는 만들었는데 여전히 인터넷으로 나간다"면 (1) Private DNS 활성 여부, (2) VPC DNS 속성 두 개, (3) 엔드포인트 ENI 서브넷이 호출하는 인스턴스와 라우팅상 도달 가능한지를 본다. 온프레미스에서 호출할 때는 공용 도메인이 온프레미스 리졸버에서 엔드포인트 사설 IP로 풀리도록 Route 53 Resolver Inbound Endpoint나 조건부 포워딩이 필요하다.
+
+```demo
+w3d4-2-scs-c03
+```
 
 ## 엔드포인트 정책: 유출을 봉쇄하는 핵심
 
@@ -96,6 +113,19 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
 
 이것이 **데이터 경계(Data Perimeter)** 개념이다. AWS가 정립한 모범 사례로, 세 축으로 구성된다 — (1) "신뢰하는 ID만"(`aws:PrincipalOrgID`), (2) "신뢰하는 리소스만"(`aws:ResourceOrgID`), (3) "신뢰하는 네트워크에서만"(`aws:SourceVpce`). 엔드포인트 정책은 이 중 네트워크 축의 핵심 도구다. "우리 VPC 엔드포인트를 거친 요청만 우리 버킷에 허용"을 버킷 정책의 Deny 문(`aws:SourceVpce` 조건)으로 강제하면, 인터넷이나 다른 계정에서의 직접 접근이 차단된다.
 
+```demo
+w3d4-3-scs-c03
+```
+
+```check
+q: 엔드포인트 정책과 버킷 정책은 어떻게 결합되는가?
+- 하나만 허용하면 된다
++ 둘 다 허용해야 한다(AND)
+- 엔드포인트 정책이 항상 우선한다
+why: 경로상의 모든 정책이 허용해야 통과합니다.
+```
+
+<!-- more -->
 ### 세 축을 실제 정책으로 옮기면
 
 말로 하면 추상적이니 세 축이 각각 어디에 붙는지를 짝지어 둔다. **같은 조건 키라도 어느 정책에 붙느냐에 따라 막는 것이 완전히 달라진다**는 점이 핵심이다.
@@ -200,8 +230,7 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
 > 🎯 **시나리오**: "민감 데이터가 담긴 S3 버킷이 있다. 직원이 노트북에서 직접, 혹은 침해된 외부 호스트에서 이 버킷에 접근하는 것을 완전히 막고, 오직 사내 VPC를 거친 요청만 허용하고 싶다." — 답: (1) Gateway Endpoint 생성, (2) **버킷 정책**에 `"Effect": "Deny"`와 `"Condition": {"StringNotEquals": {"aws:SourceVpce": "vpce-xxxx"}}`로 그 엔드포인트를 거치지 않은 요청을 거부(`Allow` + `StringEquals`만으로는 다른 정책의 Allow로 들어오는 인터넷 접근을 막지 못한다), (3) 필요하면 `aws:PrincipalOrgID` Deny 문도 추가. 이러면 콘솔·CLI로 인터넷에서 직접 접근하면 AccessDenied. 데이터가 네트워크 경계 안에 갇힌다.
 
 버킷 정책의 Deny에 `aws:SourceVpce`만 걸고 예외를 두지 않으면 **그 외 모든 접근을 막아버려** CloudFront·다른 서비스 연동까지 끊길 수 있다. 또 VPC Endpoint 정책과 버킷 정책, IAM 정책은 **AND로 평가**된다 — 셋 중 하나라도 거부하면 거부, 모두 허용해야 허용. 그래서 엔드포인트 정책을 너무 좁히면 정상 트래픽까지 끊기는 사고가 잦다. 엔드포인트 정책의 기본값은 "전체 허용(full access)"이고, 좁힐 때는 단계적으로 검증한다.
-
-![엔드포인트를 거친 S3 요청이 통과해야 하는 세 관문: IAM 정책, 엔드포인트 정책, 리소스 정책(모두 허용해야 하고 명시적 Deny가 우선)](/diagrams/scs-c03-w3-endpoint-three-gates.svg)
+<!-- /more -->
 
 ## "EC2가 S3에 못 붙는다"를 좁히는 순서
 
@@ -240,6 +269,7 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
      timeout인데 버킷 정책을 들여다보는 것이 가장 흔한 시간 낭비다.
 ```
 
+<!-- more -->
 5번의 KMS 언급이 실전에서 자주 걸리는 함정이다. **암호화된 S3 버킷에 접근하려면 S3만으로 끝나지 않는다.** 객체가 SSE-KMS로 암호화돼 있으면 클라이언트는 KMS도 호출해야 하고, zero-internet VPC에서는 KMS Interface Endpoint가 따로 있어야 한다. "S3 Gateway Endpoint를 만들었는데 GetObject가 실패한다"는 사례의 상당수가 실은 KMS 호출이 나가지 못해서 생긴다. 에러 메시지가 S3가 아니라 KMS를 가리키는지 확인하는 습관이 필요하다.
 
 ```bash
@@ -267,12 +297,11 @@ aws ec2 describe-prefix-lists \
 ```
 
 Interface Endpoint를 만들 때 **어느 서브넷에 ENI를 둘지**가 가용성과 비용을 동시에 결정한다. AZ 하나에만 ENI를 두면 그 AZ가 흔들릴 때 다른 AZ의 인스턴스가 서비스에 접근하지 못하고, 평상시에도 AZ 간 트래픽이 발생한다. 그래서 워크로드가 있는 모든 AZ에 하나씩 두는 것이 기본이다. 반대로 엔드포인트마다 ENI가 늘어나면 시간당 요금이 곱해지므로, "정말 필요한 서비스"의 목록을 관리하는 일이 실제 비용 관리 작업이 된다. 여기서 조직들이 흔히 택하는 절충이 **중앙 공유 엔드포인트 VPC** — 엔드포인트를 한 VPC에 모아 두고 Transit Gateway나 Route 53 Resolver 규칙으로 다른 VPC가 그것을 쓰게 하는 구성이다. 다만 이 구성은 엔드포인트 정책 하나가 여러 VPC의 트래픽을 동시에 통제하게 되므로, 정책을 좁힐 때의 영향 범위도 함께 커진다는 점을 감안해야 한다.
+<!-- /more -->
 
 ## PrivateLink: 서비스 제공자 패턴
 
 Interface Endpoint의 일반화가 **PrivateLink**다. AWS 서비스뿐 아니라 **다른 계정이 제공하는 사용자 정의 서비스**에도 사설 연결할 수 있다.
-
-![PrivateLink 의 단방향 단일 서비스 노출과 VPC Peering 의 양방향 전체 노출을 나란히 비교한 그림](/diagrams/scs-c03-w3-privatelink-vs-peering.svg)
 
 - 제공자는 NLB 뒤에 서비스를 두고 **Endpoint Service**로 노출.
 - 소비자는 Interface Endpoint로 연결. **IP 겹침과 무관**, Peering 불필요.
@@ -309,6 +338,11 @@ Snowflake, Datadog, MongoDB Atlas 같은 SaaS는 모두 PrivateLink로 고객에
 | EC2 API 호출(태그 조회 등) | `ec2` | Interface |
 | STS로 역할 수임 | `sts` | Interface |
 
+```demo
+w3d4-6-scs-c03
+```
+
+<!-- more -->
 ECR 줄이 특히 자주 빠진다. **이미지 매니페스트는 ECR API로 가져오지만 실제 레이어는 S3에서 받는다.** 그래서 `ecr.api`와 `ecr.dkr`만 만들고 S3 엔드포인트를 빠뜨리면, `docker pull`이 중간까지 진행되다 멈춘다. 마찬가지로 `sts`가 없으면 역할 수임이 필요한 모든 동작이 실패하는데 에러 메시지는 대개 그 하위 서비스를 가리켜 원인을 찾기 어렵다.
 
 > 🎯 **시나리오**: "규제 요건상 인터넷 경로가 없는 VPC에 컨테이너 워크로드를 올렸다. 태스크가 시작되지 않고 이미지 pull에서 멈춘다. 무엇이 빠졌나?" — 대개 **S3 Gateway Endpoint**다. ECR 관련 인터페이스 엔드포인트를 둘 다 만들었더라도 레이어 다운로드는 S3를 거치므로, S3 경로가 없으면 매니페스트까지만 되고 그다음이 멈춘다. 여기에 로그 드라이버가 CloudWatch Logs를 쓰고 있다면 `logs` 엔드포인트도 필요하고, 태스크 역할을 쓰면 `sts`도 필요하다. **"엔드포인트가 하나 빠지면 그 기능만 실패한다"** 는 성질 때문에 증상이 부분적으로 나타나고, 그래서 전체 목록을 체크리스트로 갖고 있는 것이 가장 빠른 해법이다.
@@ -324,8 +358,7 @@ ECR 줄이 특히 자주 빠진다. **이미지 매니페스트는 ECR API로 �
 넷째, **PrivateLink는 Peering보다 노출 표면이 작아** SaaS·계정 간 연결의 표준이다. 그리고 zero-internet VPC를 실제로 세울 때는 엔드포인트 체크리스트가 곧 작업 목록이 된다 — 특히 ECR은 `ecr.api`·`ecr.dkr`에 더해 **레이어를 받는 S3**가 필요하고, 역할 수임에는 `sts`, 로그에는 `logs`가 필요하다. 하나가 빠지면 그 기능만 조용히 실패한다.
 
 네트워크 격리의 최종 목표는 "데이터가 흐를 수 있는 경로를 명시적으로 허용한 것만 남기는" 것이다. 다음 글에서는 Week 3 전체 — VPC 설계, SG/NACL, Flow Logs, 프라이빗 연결 — 를 하나의 시나리오로 통합 복습한다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

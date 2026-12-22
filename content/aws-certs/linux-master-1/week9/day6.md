@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 6 - 데이터베이스 서비스: MySQL/MariaDB 설치부터 백업·복구까지
 
-## 📌 핵심 정리
+오늘은 MariaDB 설치부터 사용자·권한, 백업과 복구까지 본다.
+
+## 오늘의 큰 그림
 
 - **"사용자"는 이름 하나가 아니라 `사용자명@호스트` 한 쌍**이다. `'web'@'localhost'`와 `'web'@'%'`는 이름이 같아도 **다른 계정**이고 권한도 따로 논다.
 - 접속 성패는 그 한 쌍과, **`bind-address` + 방화벽 3306번 포트**에서 갈린다.
@@ -8,7 +11,7 @@
 - **`-p`는 password, `-P`는 Port.** 백업은 `mysqldump ... > 파일`, 복구는 `mysql ... < 파일` — **화살표 방향**이 핵심이다.
 - **DB 이름만 준 단일 덤프에는 `CREATE DATABASE`가 없다.** 복구 전에 DB를 먼저 만들어야 한다(`--databases`·`--all-databases`는 포함).
 
-## MySQL과 MariaDB — 왜 이름이 둘인가
+## MySQL과 MariaDB
 
 | 구분 | MySQL | MariaDB |
 |------|-------|---------|
@@ -40,7 +43,7 @@ systemctl restart mariadb      # 설정 변경 후 재시작
 
 > ⚠️ **함정**: **패키지명은 `mariadb-server`인데 서비스명은 `mariadb`**다. `systemctl start mariadb-server`처럼 패키지명을 그대로 서비스명에 쓰는 보기가 오답으로 나온다. MySQL 커뮤니티 패키지를 깔면 서비스명이 `mysqld`가 되는 점, `start`만 하고 `enable`을 빠뜨리면 **재부팅 후 DB가 올라오지 않는다**는 점도 함정이다.
 
-## mysql_secure_installation — 설치 직후의 필수 보안 절차
+## mysql_secure_installation
 
 - 막 설치한 DB는 **비밀번호 없는 root, 익명 사용자, 테스트 DB**가 그대로 열려 있다.
 - 이를 한 번에 정리하는 대화형 스크립트가 **`mysql_secure_installation`**이다.
@@ -55,12 +58,14 @@ systemctl restart mariadb      # 설정 변경 후 재시작
 
 여기서 말하는 **DB의 root는 리눅스 시스템의 root와 완전히 별개의 계정**이다. 이름만 같을 뿐 인증 정보도 권한 체계도 DB 안에 따로 존재하며, 리눅스 root 암호를 바꿔도 DB root 암호는 그대로다. "DB 관리자 계정의 비밀번호를 설정하는 명령"은 `mysql_secure_installation` 또는 `mysqladmin -u root password '새암호'`다.
 
+<!-- more -->
 ```bash
 mysqladmin -u root password 'NewP@ssw0rd'   # 비대화형으로 root 암호 지정
 mysqladmin -u root -p ping                  # 데몬 생존 확인
 ```
+<!-- /more -->
 
-## 접속과 기본 SQL
+## mysql 접속과 옵션
 
 ```bash
 mysql -u root -p                          # 로컬 접속(비밀번호는 프롬프트 입력)
@@ -79,8 +84,20 @@ mysql -u root -p -e "SHOW DATABASES;"     # SQL 한 줄 실행 후 종료
 
 > ⚠️ **함정**: **`-p`(소문자)는 비밀번호, `-P`(대문자)는 포트**다. 대소문자를 바꿔 쓰는 보기가 있다. `-p` 뒤에 비밀번호를 붙일 때는 **공백 없이** `-pMyPass`로 써야 한다(띄우면 MyPass가 DB 이름으로 해석된다). 명령줄의 비밀번호는 `ps`와 셸 히스토리에 남으므로 실무에서는 `-p`만 쓰고 프롬프트에 입력한다.
 
+## 기본 SQL
+
 - 접속 후 쓰는 기본 SQL은 아래와 같다. SQL 문은 **세미콜론(`;`)으로 끝내야** 실행된다.
 
+| 분류 | 이름 | 대표 명령 |
+|------|------|-----------|
+| DDL | 데이터 정의어 | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` |
+| DML | 데이터 조작어 | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
+| DCL | 데이터 제어어 | `GRANT`, `REVOKE` |
+| TCL | 트랜잭션 제어어 | `COMMIT`, `ROLLBACK` |
+
+`DELETE`는 DML이라 `WHERE`로 골라 지우고 트랜잭션으로 되돌릴 여지가 있지만, `TRUNCATE`는 DDL이라 테이블을 통째로 비우고 `AUTO_INCREMENT`도 초기화하며 일반적으로 롤백되지 않는다.
+
+<!-- more -->
 ```sql
 -- 조회
 SHOW DATABASES;                 -- 데이터베이스 목록
@@ -107,23 +124,9 @@ DELETE FROM members WHERE id = 1;
 DROP TABLE members;   DROP DATABASE webdb;
 EXIT;                           -- QUIT; \q 도 동일
 ```
+<!-- /more -->
 
-| 분류 | 이름 | 대표 명령 |
-|------|------|-----------|
-| DDL | 데이터 정의어 | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` |
-| DML | 데이터 조작어 | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
-| DCL | 데이터 제어어 | `GRANT`, `REVOKE`, `COMMIT`, `ROLLBACK` |
-
-`DELETE`는 DML이라 `WHERE`로 골라 지우고 트랜잭션으로 되돌릴 여지가 있지만, `TRUNCATE`는 DDL이라 테이블을 통째로 비우고 `AUTO_INCREMENT`도 초기화하며 일반적으로 롤백되지 않는다.
-
-## 사용자와 권한 — `'user'@'host'`라는 한 쌍
-
-```sql
--- 계정 생성
-CREATE USER 'web'@'localhost' IDENTIFIED BY 'WebP@ss1';    -- 로컬 전용
-CREATE USER 'web'@'%' IDENTIFIED BY 'WebP@ss1';            -- 모든 호스트
-CREATE USER 'web'@'192.168.1.%' IDENTIFIED BY 'WebP@ss1';  -- 특정 대역만
-```
+## 사용자와 권한
 
 | 호스트 표기 | 허용 범위 |
 |-------------|-----------|
@@ -133,6 +136,32 @@ CREATE USER 'web'@'192.168.1.%' IDENTIFIED BY 'WebP@ss1';  -- 특정 대역만
 | `'user'@'192.168.1.50'` | 그 IP 하나에서만 |
 
 - 권한은 **`GRANT`로 주고 `REVOKE`로 회수**한다.
+
+- `ON` 다음의 대상 표기는 세 가지다.
+  - `*.*` : 모든 DB의 모든 테이블
+  - `webdb.*` : webdb의 모든 테이블
+  - `webdb.members` : 그 테이블 하나만
+- 실무 원칙은 **필요한 DB에만 최소 권한**을 주는 것이다.
+
+`FLUSH PRIVILEGES`는 **`mysql.user` 같은 권한 테이블을 `UPDATE`/`INSERT`로 직접 건드렸을 때** 메모리의 권한 정보를 다시 읽어들이는 명령이다. `GRANT`·`REVOKE`·`CREATE USER`로 정상 경로를 거쳤다면 서버가 자동 반영하므로 원칙적으로 필요 없다. "권한 변경을 즉시 적용하는 명령"을 묻는 문제의 답이 될 수 있다.
+
+`'web'@'localhost'`와 `'web'@'%'`는 이름이 같아도 **서로 다른 계정**이다. localhost 계정에만 권한을 주고 원격에서 붙으면 `Access denied`가 뜬다. 참고로 `-h localhost`는 유닉스 소켓(`/var/lib/mysql/mysql.sock`)으로, `-h 127.0.0.1`은 TCP 3306번으로 붙기 때문에 둘의 결과가 갈리기도 한다.
+
+```check
+q: 'web'@'localhost' 계정에만 권한을 준 뒤 원격 호스트에서 접속하면 어떻게 되나?
+- 정상 접속된다
++ Access denied 가 뜬다
+- 자동으로 'web'@'%' 계정이 생긴다
+why: 'web'@'localhost' 와 'web'@'%' 는 이름이 같아도 서로 다른 계정입니다.
+```
+
+<!-- more -->
+```sql
+-- 계정 생성
+CREATE USER 'web'@'localhost' IDENTIFIED BY 'WebP@ss1';    -- 로컬 전용
+CREATE USER 'web'@'%' IDENTIFIED BY 'WebP@ss1';            -- 모든 호스트
+CREATE USER 'web'@'192.168.1.%' IDENTIFIED BY 'WebP@ss1';  -- 특정 대역만
+```
 
 ```sql
 GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'localhost';            -- 전체 권한
@@ -145,18 +174,9 @@ ALTER USER 'web'@'localhost' IDENTIFIED BY 'NewP@ss2';   -- 비밀번호 변경
 DROP USER 'web'@'localhost';                -- 계정 삭제
 FLUSH PRIVILEGES;                           -- 권한 테이블 재적재
 ```
+<!-- /more -->
 
-- `ON` 다음의 대상 표기는 세 가지다.
-  - `*.*` : 모든 DB의 모든 테이블
-  - `webdb.*` : webdb의 모든 테이블
-  - `webdb.members` : 그 테이블 하나만
-- 실무 원칙은 **필요한 DB에만 최소 권한**을 주는 것이다.
-
-`FLUSH PRIVILEGES`는 **`mysql.user` 같은 권한 테이블을 `UPDATE`/`INSERT`로 직접 건드렸을 때** 메모리의 권한 정보를 다시 읽어들이는 명령이다. `GRANT`·`REVOKE`·`CREATE USER`로 정상 경로를 거쳤다면 서버가 자동 반영하므로 원칙적으로 필요 없다. "권한 변경을 즉시 적용하는 명령"을 묻는 문제의 답이 될 수 있다.
-
-`'web'@'localhost'`와 `'web'@'%'`는 이름이 같아도 **서로 다른 계정**이다. localhost 계정에만 권한을 주고 원격에서 붙으면 `Access denied`가 뜬다. 참고로 `-h localhost`는 유닉스 소켓(`/var/lib/mysql/mysql.sock`)으로, `-h 127.0.0.1`은 TCP 3306번으로 붙기 때문에 둘의 결과가 갈리기도 한다.
-
-## 설정 파일 — my.cnf와 bind-address
+## my.cnf와 bind-address
 
 - 서버 동작은 **`my.cnf`(옵션 파일)**로 제어한다. **위치가 계열마다 다르다**는 점이 시험 포인트다.
 
@@ -167,17 +187,6 @@ FLUSH PRIVILEGES;                           -- 권한 테이블 재적재
 
 - 파일은 대괄호로 묶인 **섹션** 단위로 읽힌다.
 - 서버 데몬 설정은 **`[mysqld]`**, `mysql` 클라이언트 설정은 **`[client]`** 섹션에 쓴다.
-
-```ini
-[mysqld]
-port         = 3306                        # 서비스 포트 (기본 3306/TCP)
-bind-address = 0.0.0.0                     # 수신 인터페이스
-datadir      = /var/lib/mysql              # 데이터 파일 저장 경로
-socket       = /var/lib/mysql/mysql.sock   # 로컬 접속용 소켓 파일
-log_error    = /var/log/mariadb/mariadb.log
-max_connections      = 200                 # 동시 접속 상한
-character-set-server = utf8mb4             # 서버 기본 문자셋
-```
 
 | 항목 | 의미 |
 |------|------|
@@ -190,13 +199,34 @@ character-set-server = utf8mb4             # 서버 기본 문자셋
 
 데비안 계열은 기본값이 **`bind-address = 127.0.0.1`**로 잡혀 있어 원격 접속이 막힌다. 계정을 `'user'@'%'`로 만들고 방화벽까지 열었는데 안 된다면 십중팔구 여기다. 반대로 `0.0.0.0`으로 열고 방화벽을 안 잠그면 DB가 그대로 노출된다. 또 하나, **설정을 고쳤으면 `systemctl restart`를 해야 반영된다.**
 
+```check
+q: 데비안 계열 MariaDB 에서 기본적으로 원격 접속을 막고 있는 설정값은?
+- bind-address = 0.0.0.0
++ bind-address = 127.0.0.1
+- skip-grant-tables
+why: 기본값이 127.0.0.1 이라 로컬 전용입니다. 0.0.0.0 으로 바꾸고 재시작해야 합니다.
+```
+
+<!-- more -->
+```ini
+[mysqld]
+port         = 3306                        # 서비스 포트 (기본 3306/TCP)
+bind-address = 0.0.0.0                     # 수신 인터페이스
+datadir      = /var/lib/mysql              # 데이터 파일 저장 경로
+socket       = /var/lib/mysql/mysql.sock   # 로컬 접속용 소켓 파일
+log_error    = /var/log/mariadb/mariadb.log
+max_connections      = 200                 # 동시 접속 상한
+character-set-server = utf8mb4             # 서버 기본 문자셋
+```
+
 ```bash
 # 실제 적용 중인 값은 서버에게 직접 물어본다
 mysql -u root -p -e "SHOW VARIABLES LIKE 'bind_address';"
 mysql -u root -p -e "SHOW VARIABLES LIKE 'datadir';"
 ```
+<!-- /more -->
 
-## 백업과 복구 — mysqldump
+## 백업과 복구 mysqldump
 
 - DB 백업의 표준 도구는 **`mysqldump`**다.
 - 이름 그대로 데이터베이스 내용을 **SQL 문(CREATE TABLE, INSERT …)의 텍스트 파일로 뽑아내는(dump)** 도구다.
@@ -210,6 +240,21 @@ mysqldump -u root -p --all-databases > /backup/all.sql     # 서버 전체
 
 - 복구는 별도 명령이 아니다 — **덤프된 SQL 파일을 `mysql` 클라이언트에 입력 리다이렉션으로 흘려 넣는 것**이다.
 
+**백업은 `>`(출력 리다이렉션), 복구는 `<`(입력 리다이렉션)**이며 방향을 바꿔 쓰면 백업 파일이 비워진다. 더 결정적인 것 하나 — **DB 이름만 준 단일 덤프에는 `CREATE DATABASE` 문이 들어 있지 않다.** 복구 전에 대상 DB를 먼저 만들어야 하고, 만들지 않으면 `Unknown database` 오류가 난다. `--databases`나 `--all-databases`로 뜬 덤프에는 DB 생성 문이 포함되므로 DB명 없이 그대로 넣는다.
+
+```demo
+w9d6-dump-linux-master-1
+```
+
+```check
+q: mysqldump 로 뜬 단일 DB 덤프를 복구할 때 올바른 방향과 사전 작업은?
+- mysql < 파일 을 쓰기 전에 아무 작업도 필요 없다
++ 대상 DB 를 먼저 만들고 mysql DB명 < 파일
+- mysql DB명 > 파일 로 흘려 넣는다
+why: DB 이름만 준 단일 덤프에는 CREATE DATABASE 가 없어 먼저 만들어야 하고, 복구는 < 입니다.
+```
+
+<!-- more -->
 ```bash
 mysql -u root -p -e "CREATE DATABASE webdb;"     # 대상 DB를 먼저 만들고
 mysql -u root -p webdb < /backup/webdb.sql       # 덤프를 흘려 넣어 복구
@@ -217,26 +262,13 @@ mysql -u root -p webdb < /backup/webdb.sql       # 덤프를 흘려 넣어 복�
 mysql -u root -p < /backup/all.sql               # --all-databases 덤프는 DB명 없이
 ```
 
-**백업은 `>`(출력 리다이렉션), 복구는 `<`(입력 리다이렉션)**이며 방향을 바꿔 쓰면 백업 파일이 비워진다. 더 결정적인 것 하나 — **DB 이름만 준 단일 덤프에는 `CREATE DATABASE` 문이 들어 있지 않다.** 복구 전에 대상 DB를 먼저 만들어야 하고, 만들지 않으면 `Unknown database` 오류가 난다. `--databases`나 `--all-databases`로 뜬 덤프에는 DB 생성 문이 포함되므로 DB명 없이 그대로 넣는다.
-
-![백업은 mysqldump 출력을 > 로 파일에 저장하고, 복구는 빈 DB 를 만든 뒤 덤프를 < 로 mysql 에 넣는다](/diagrams/linux-master-1-w9-dump-restore-direction.svg)
-
 `mysqldump`는 결과물이 SQL 텍스트인 **논리 백업**이라 다른 서버로 옮기기 쉽다. 서비스를 세우지 않고 일관된 백업을 뜨려면 InnoDB 테이블에 `--single-transaction`을 쓴다. 반면 `/var/lib/mysql`을 `tar`로 묶는 물리 백업은 **반드시 데몬을 정지한 뒤** 해야 한다 — 동작 중 복사하면 깨진 파일이 나온다.
+<!-- /more -->
 
-## 로그와 문제 해결
-
-![원격 접속은 데몬, 방화벽 3306, bind-address를 지나 계정(user@host)과 권한을 통과해야 한다. 앞 구간 실패는 Can't connect, 계정 구간 실패는 Access denied 다](/diagrams/linux-master-1-w9-remote-db-gates.svg)
+## 로그 확인
 
 - DB가 안 뜨거나 접속이 안 될 때는 **에러 로그부터** 본다.
 - 경로는 배포판·패키지마다 다르므로 **설정값을 직접 확인**하는 편이 확실하다.
-
-```bash
-mysql -u root -p -e "SHOW VARIABLES LIKE 'log_error';"   # 경로를 직접 확인
-tail -f /var/log/mariadb/mariadb.log     # RHEL 계열 MariaDB
-tail -f /var/log/mysqld.log              # RHEL 계열 MySQL
-tail -f /var/log/mysql/error.log         # 데비안 계열
-journalctl -u mariadb -n 50              # 데몬이 아예 안 뜰 때
-```
 
 | 로그 종류 | 설정 항목 | 기록 내용 |
 |-----------|-----------|-----------|
@@ -244,6 +276,18 @@ journalctl -u mariadb -n 50              # 데몬이 아예 안 뜰 때
 | 일반 질의 로그 | `general_log` | 모든 질의(부담이 커 상시 사용 비권장) |
 | 슬로우 질의 로그 | `slow_query_log` | 지정 시간 초과 질의(튜닝용) |
 | 바이너리 로그 | `log_bin` | 변경 이력(복제·시점 복구용) |
+
+<!-- more -->
+```bash
+mysql -u root -p -e "SHOW VARIABLES LIKE 'log_error';"   # 경로를 직접 확인
+tail -f /var/log/mariadb/mariadb.log     # RHEL 계열 MariaDB
+tail -f /var/log/mysqld.log              # RHEL 계열 MySQL
+tail -f /var/log/mysql/error.log         # 데비안 계열
+journalctl -u mariadb -n 50              # 데몬이 아예 안 뜰 때
+```
+<!-- /more -->
+
+## 원격 접속 실패 진단
 
 - 원격 접속 실패는 **원인이 정해져 있다.** 아래 순서로 좁히면 대부분 잡힌다.
 
@@ -255,14 +299,20 @@ journalctl -u mariadb -n 50              # 데몬이 아예 안 뜰 때
 | 계정 호스트가 localhost만 | `SELECT user,host FROM mysql.user;` | `'user'@'%'` 계정 생성 |
 | 권한 부족 | `SHOW GRANTS FOR 'user'@'%';` | 필요한 `GRANT` 부여 |
 
+접속 실패 메시지 두 가지를 구분하면 진단이 반으로 준다. **`Access denied for user ...`**는 서버까지 도달했으나 계정·비밀번호·권한에서 거절된 것(DB 안쪽 문제)이고, **`Can't connect to MySQL server ...`**는 연결 자체가 닿지 않은 것(데몬 미동작·방화벽·`bind-address` 등 바깥쪽 문제)이다.
+
+```demo
+w9d6-gates-linux-master-1
+```
+
+<!-- more -->
 ```bash
 ss -tlnp | grep 3306                                # 포트가 열려 대기 중인지
 firewall-cmd --permanent --add-port=3306/tcp && firewall-cmd --reload
 ```
+<!-- /more -->
 
-접속 실패 메시지 두 가지를 구분하면 진단이 반으로 준다. **`Access denied for user ...`**는 서버까지 도달했으나 계정·비밀번호·권한에서 거절된 것(DB 안쪽 문제)이고, **`Can't connect to MySQL server ...`**는 연결 자체가 닿지 않은 것(데몬 미동작·방화벽·`bind-address` 등 바깥쪽 문제)이다.
-
-## 암기 팁 — 헷갈리는 짝 정리
+## 암기 팁
 
 | 헷갈리는 지점 | 기억법 |
 |---------------|--------|
@@ -275,7 +325,7 @@ firewall-cmd --permanent --add-port=3306/tcp && firewall-cmd --reload
 | DDL/DML/DCL | 정의(Create) / 조작(Select·Insert) / 제어(Grant) |
 | `FLUSH PRIVILEGES` | 권한 테이블을 손으로 고쳤을 때 "다시 읽어라" |
 
-## 직접 쳐보기 — 설치부터 백업까지 한 바퀴
+## 직접 쳐보기
 
 ```bash
 # 1. 설치·기동·초기 보안
@@ -313,7 +363,7 @@ mysql -u root -p webdb -e "SELECT * FROM members;"
 - **DB의 root** : 리눅스 시스템의 root와 **완전히 별개인** 데이터베이스 전용 관리자 계정.
 - **`mysql_secure_installation`** : 설치 직후 root 암호·익명 계정·원격 root·test DB를 한 번에 정리하는 대화형 스크립트.
 - **`-p` vs `-P`** : 소문자는 password(프롬프트), 대문자는 Port. `-p` 뒤에 암호를 붙일 때는 공백 없이 쓴다.
-- **DDL / DML / DCL** : 정의어(CREATE·ALTER·DROP) / 조작어(SELECT·INSERT·UPDATE·DELETE) / 제어어(GRANT·REVOKE·COMMIT).
+- **DDL / DML / DCL** : 정의어(CREATE·ALTER·DROP) / 조작어(SELECT·INSERT·UPDATE·DELETE) / 제어어(GRANT·REVOKE). COMMIT·ROLLBACK은 TCL(트랜잭션 제어어)로 따로 분류하기도 한다.
 - **`DELETE` vs `TRUNCATE`** : WHERE로 골라 지우고 되돌릴 여지가 있는 DML / 테이블을 통째로 비우고 AUTO_INCREMENT까지 초기화하는 DDL.
 - **`'user'@'host'`** : 계정의 식별 단위. 이름이 같아도 호스트가 다르면 다른 계정이다.
 - **`%`(와일드카드)** : 호스트 자리의 "아무 데서나". `'web'@'192.168.1.%'`처럼 대역 지정도 된다.

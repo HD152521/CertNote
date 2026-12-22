@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 4 복습: CodeDeploy 배포 전략의 통합 시나리오
 
 📅 날짜: Week 4 (Day 5)
@@ -15,8 +16,6 @@ EC2 In-place 배포에서 롤백은 "이전 코드를 다시 푸시"다 — 다�
 
 Day 5는 이 모든 것을 하나의 틀 안에서 통합하는 날이다.
 
----
-
 ## Week 4 전체 비교표 — 시험장에서 꺼내 쓸 한 장
 
 | 항목 | EC2 In-place | EC2 Blue/Green | Lambda Canary/Linear | Lambda AllAtOnce | ECS Rolling | ECS Blue/Green |
@@ -33,8 +32,6 @@ Day 5는 이 모든 것을 하나의 틀 안에서 통합하는 날이다.
 | **주요 Hooks** | 7개 (ApplicationStop ~ ValidateService) | 동일 | 2개 (Before/AfterAllowTraffic) | 없음 | N/A | 5개 (BeforeInstall ~ AfterAllowTraffic) |
 | **$LATEST 사용** | N/A | N/A | 불가 (Alias만 가중치) | 불가 | N/A | N/A |
 | **Termination Wait** | N/A | O (구 ASG 보존) | N/A | N/A | N/A | O (구 Task Set 보존) |
-
----
 
 ## 배포 설정 매트릭스 — "이 상황에 뭘 써야 하나"
 
@@ -63,8 +60,6 @@ Canary vs Linear?
   └─ 점진적이지만 균등하게 → Linear (N단계)
 ```
 
----
-
 ## 💡 관련 이론: 배포 전략의 수학적 기반
 
 배포 전략을 선택할 때 암묵적으로 작동하는 수학이 있다.
@@ -75,13 +70,9 @@ Canary vs Linear?
 
 **Amdahl의 법칙과 배포 속도**: AllAtOnce가 가장 빠른 이유는 순차적 요소(한 번에 하나씩 배포)가 없기 때문이다. OneAtATime은 모든 인스턴스를 순차적으로 처리하므로 100대 서버에 배포 시 병렬 처리 없이 직렬 시간이 지배한다. 실제 프로덕션에서 HalfAtATime을 선택하는 것은 Amdahl 법칙적으로 병렬도 50%를 택하는 것 — 속도와 안전성의 균형점이다.
 
----
-
 ## 🔍 더 깊이: 자동 롤백의 세 가지 트리거 메커니즘
 
 자동 롤백은 "배포가 실패하면 되돌린다"는 단순한 개념처럼 보이지만, 실제로는 세 가지 독립적인 메커니즘이 존재한다.
-
-![자동 롤백을 일으키는 세 가지 트리거와 되돌리는 대상](/diagrams/dop-c02-w4-rollback-triggers.svg)
 
 ### 메커니즘 1: 배포 자체 실패 (Deployment Failure)
 
@@ -99,6 +90,11 @@ ECS Blue/Green: Production Target Group을 Original Task Set으로 복귀
 
 CloudWatch Alarm이 ALARM 상태가 되면 CodeDeploy가 이를 감지하고 자동 롤백한다. Lambda 배포에서 가장 일반적인 패턴:
 
+```demo
+w4d5-1-dop-c02
+```
+
+<!-- more -->
 ```yaml
 # SAM Template
 Globals:
@@ -148,8 +144,7 @@ Rolling Update 중:
 → enable=true: 배포 중단 (기존 Task 유지)
 → rollback=true: 추가로 이전 Task Definition으로 복귀
 ```
-
----
+<!-- /more -->
 
 ## ⚠️ 시험에서 헷갈리기 쉬운 함정 5가지
 
@@ -169,6 +164,7 @@ Rolling Update 중:
 
 **잘못된 생각**: "BeforeAllowTraffic Hook Lambda가 성공하면 CodeDeploy가 자동으로 알겠지."
 
+<!-- more -->
 **현실**: Hook Lambda는 반드시 `codedeploy:PutLifecycleEventHookExecutionStatus`를 명시적으로 호출해야 한다. 이 호출 없이 Hook Lambda가 성공적으로 종료돼도 CodeDeploy는 응답을 기다리다 타임아웃 후 배포를 실패 처리한다.
 
 ```python
@@ -216,8 +212,7 @@ if pgrep -f "myapp" > /dev/null; then
 fi
 exit 0  # 항상 성공 반환
 ```
-
----
+<!-- /more -->
 
 ## 📚 사례: Lyft의 ECS Blue/Green 전환 — 8분에서 45초로
 
@@ -226,6 +221,7 @@ Lyft는 2020년 ECS Rolling Update에서 CodeDeploy Blue/Green으로 전환하�
 Blue/Green 전환 후 잘못된 배포를 감지한 순간부터 Production Target Group 트래픽이 Original Task Set으로 복귀하는 데까지 평균 45초로 단축됐다. 핵심은 두 가지였다: (1) Original Task Set이 Termination Wait Time 동안 살아있어 즉시 복귀 가능, (2) CloudWatch Alarm이 5xx 증가를 탐지하자마자 자동 롤백이 시작.
 
 Lyft 엔지니어링 블로그에서 이 사례를 공개했는데, 그들이 강조한 것은 "롤백 속도"가 아니라 "롤백 예측 가능성"이었다. 개발자가 "지금 롤백하면 몇 초가 걸릴까?"라는 질문에 확신 있게 답할 수 있게 됐을 때, 배포에 대한 심리적 부담이 줄고 배포 빈도가 올라갔다.
+
 
 ---
 

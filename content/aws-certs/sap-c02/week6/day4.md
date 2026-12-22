@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 마이그레이션 가속 도구: App2Container, MAP, Migration Hub
 
 마이그레이션 프로젝트에서 "이전"은 전체 여정의 절반도 안 된다. 나머지 절반은 **무엇을 이전할지 결정하는 Discovery, 얼마나 드는지 파악하는 TCO 분석, 조직 전체가 안전하게 이전하는 Landing Zone 구축, 이전 중 상태를 추적하는 대시보드**다. AWS는 이 각 단계를 지원하는 전문 도구와 프로그램을 제공한다.
@@ -26,6 +27,19 @@ App2Container는 현재 실행 중인 Java 또는 .NET IIS 앱을 소스 코드 
 
 > ⚠️ **함정**: A2C는 **앱만** 컨테이너화한다. DB(MySQL, Oracle 등)는 A2C 대상이 아니다. "Tomcat 앱을 EKS로 이전하려 한다" → A2C로 앱 컨테이너화 + DMS로 DB 별도 이전.
 
+```demo
+w6d4-1-sap-c02
+```
+
+```check
+q: A2C가 컨테이너화하는 대상은?
+- 앱과 DB 모두
++ 앱만. DB는 대상이 아니다
+- 모든 언어의 앱
+why: DB는 DMS 같은 별도 경로로 옮깁니다.
+```
+
+<!-- more -->
 > ⚠️ **함정 2**: .NET Framework 앱을 A2C로 컨테이너화하면 **Windows Container**가 만들어진다. Linux Container로 바꾸려면 **.NET Core(현재 .NET 8)로 포팅**이 필요하고, 그 작업을 도와주는 것이 Porting Assistant다.
 
 ### A2C 6단계 워크플로우
@@ -62,6 +76,7 @@ App2Container는 현재 실행 중인 Java 또는 .NET IIS 앱을 소스 코드 
 - **X-Ray Daemon**: 분산 추적
 
 컨테이너는 프로세스 격리를 위해 Linux Namespaces(PID, Network, Mount, IPC, UTS)와 cgroups(CPU·메모리 자원 제한)를 활용한다. A2C는 현재 실행 중인 프로세스의 Namespace 정보와 환경을 분석해 동일한 환경을 컨테이너 이미지로 재현한다. 이론적으로 OS가 제공하는 것과 동일한 격리를 Docker로 복제하는 것이다.
+<!-- /more -->
 
 ## Porting Assistant for .NET: 포팅 분석 도구
 
@@ -84,6 +99,10 @@ Porting Assistant의 동작:
 
 .NET Framework와 .NET Core(현재 .NET 8)의 분리. .NET Framework는 Windows 전용, .NET Core는 크로스 플랫폼(Linux/macOS/Windows). 2016년 Microsoft가 .NET Core를 오픈소스로 출시하면서 AWS에서 Linux 컨테이너로 .NET 앱을 실행하는 길이 열렸다. 하지만 .NET Framework API(Windows Registry, COM, WCF 일부)는 .NET Core에서 지원하지 않아 포팅 과정에서 코드 변경이 필요하다. Porting Assistant는 이 갭을 식별해준다.
 
+```demo
+w6d4-2-sap-c02
+```
+
 ## End-of-Support Migration Program (EMP)
 
 Windows Server 2003(2015년 EoS), Windows Server 2008(2020년 EoS) 등 더 이상 MS 보안 패치를 받지 못하는 OS 위에서 레거시 앱이 동작하는 경우가 있다. 그냥 EC2 Windows 2019로 올리면 앱이 동작하지 않을 수 있다.
@@ -95,6 +114,10 @@ EMP는 이런 레거시 앱에 **호환성 패키지(Compatibility Shim)**를 �
 | Win 2008 앱을 Win 2019로 바꾸고 싶다 | EMP + MGN |
 | Win 2008 앱을 Linux 컨테이너로 | Porting Assistant (코드 포팅 먼저) |
 | Win 2008 .NET Framework 앱을 AWS ECS로 | A2C (Windows Container) |
+
+```demo
+w6d4-3-sap-c02
+```
 
 ## Migration Hub: 전사 마이그레이션의 콘트롤 타워
 
@@ -112,7 +135,13 @@ Migration Hub는 마이그레이션 도구가 아니라 **통합 추적 대시�
 
 **Migration Hub Orchestrator (2022~)**: 마이그레이션 단계별 워크플로우를 자동화한다. 예: "ADS 발견 → Wave 승인 → MGN 에이전트 설치 → Test Launch 승인 → Cutover → 검증"을 Orchestrator가 단계별로 실행하고 승인 게이트를 관리.
 
+```demo
+w6d4-4-sap-c02
+```
+
+<!-- more -->
 2023년 Deutsche Bank의 대규모 마이그레이션. Deutsche Bank는 5,000대 이상 서버를 AWS로 이전하는 과정에서 Migration Hub Orchestrator를 사용해 Wave 관리와 승인 프로세스를 자동화했다. 금융 규제 요구에 따라 각 Wave Cutover 전 IT 위험 관리팀의 승인 게이트를 Orchestrator에 구성했다. 교훈: 대규모 마이그레이션에서 Orchestrator의 승인 워크플로우는 거버넌스와 감사 추적을 동시에 해결한다.
+<!-- /more -->
 
 ## Application Discovery Service (ADS): 인벤토리의 출발점
 
@@ -140,6 +169,18 @@ ADS는 마이그레이션의 전제 조건이다. "무엇이 어디에 있는지
 | 물리 서버 지원 | ❌ | ✅ |
 
 수집 데이터는 S3에 저장되어 Amazon Athena에서 SQL 쿼리 가능. 이를 통해 "특정 Oracle 버전이 설치된 서버 목록", "특정 포트로 통신하는 서버 쌍" 같은 분석이 가능하다.
+
+```demo
+w6d4-5-sap-c02
+```
+
+```check
+q: 물리 서버를 발견하려면?
+- Agentless Collector
++ Discovery Agent
+- Migration Evaluator
+why: Agentless Collector는 vCenter가 필요하고 물리 서버를 지원하지 않습니다.
+```
 
 ## Migration Evaluator: 재무 의사결정 도구
 
@@ -179,15 +220,19 @@ API Gateway (Refactor Spaces 관리)
     └── /* → 기존 모놀리식 (ALB → EC2)
 ```
 
-![Refactor Spaces의 API Gateway가 경로별로 새 서비스와 기존 모놀리식에 요청을 나누는 Strangler Fig 구조](/diagrams/sap-c02-w6-refactor-spaces-strangler.svg)
-
 신규 기능을 마이크로서비스로 개발하면 Refactor Spaces에 라우팅 규칙을 추가한다. 점진적으로 모놀리식의 엔드포인트가 새 서비스로 교체되고, 결국 모놀리식으로 향하는 트래픽이 없어지면 모놀리식을 폐기한다.
 
+```demo
+w6d4-7-sap-c02
+```
+
+<!-- more -->
 **Refactor Spaces vs 직접 API Gateway 구성**:
 - 직접: API Gateway + VPC Link + Route 53 + ALB를 각각 설정해야 함, 여러 팀 간 라우팅 규칙 관리 복잡
 - Refactor Spaces: 추상화 레이어로 라우팅 규칙 추가/변경 UI/API 제공, 팀별 서비스 독립 관리
 
 Martin Fowler의 Strangler Fig Application (2004). 레거시 시스템의 기능을 하나씩 새로운 서비스로 교체할 때, 원래 시스템이 여전히 실행되지만 점점 더 적은 기능을 처리하도록 하는 패턴이다. "교살(Strangler)"이라는 이름이 불편하게 들릴 수 있지만, 이는 기존 나무를 감싸 결국 대체하는 열대 무화과나무에서 온 비유다. 소프트웨어 현대화에서 가장 현실적이고 안전한 전략으로 널리 채택되었다.
+<!-- /more -->
 
 ## 도구 선택 매핑 완전판
 
@@ -213,6 +258,10 @@ Martin Fowler의 Strangler Fig Application (2004). 레거시 시스템의 기능
 | 전사 자금·컨설팅·파트너 프로그램 | MAP | 3단계 프로그램 |
 
 > 🎯 **시나리오**: "온프레 데이터센터에 3,000대 서버가 있다. IT 팀이 현재 어떤 앱이 어디서 실행 중인지 모른다. 서버 인벤토리와 DB 복잡도를 모두 파악하고, 임원에게 5년 TCO 리포트를 제출한 뒤 전사 마이그레이션 자금을 지원받고 싶다." → ADS(인벤토리) + Fleet Advisor(DB 복잡도) + Migration Evaluator(TCO) + MAP(자금·프로그램).
+
+```demo
+w6d4-8-sap-c02
+```
 
 ## 📝 연습 문제
 

@@ -1,25 +1,11 @@
+<!-- layout: steps -->
 # Day 3 - DynamoDB: 스키마 없는 세계에서 설계한다는 것
 
-관계형 데이터베이스에서 테이블을 설계할 때 우리는 정규화를 생각한다. 3NF(Third Normal Form)를 맞추고, 외래 키로 관계를 잇고, JOIN으로 데이터를 합친다. DynamoDB는 이 모든 가정을 뒤집는다. JOIN이 없다. 트랜잭션은 제한적이다. 스키마는 고정되지 않는다. 대신 단일 자릿수 밀리초 응답 시간을 수억 개의 항목에서 보장한다.
+오늘은 DynamoDB에서 파티션 키가 왜 전부인지와 인덱스, Streams, Global Tables를 다룬다.
 
-Amazon은 2004년 사내에서 Dynamo라는 시스템을 만들었다. 쇼핑 카트 데이터를 저장하기 위해서였다. 피크 트래픽에서 단 하나의 요청도 잃으면 안 됐다. 그 결과물이 2007년 SOSP(Symposium on Operating Systems Principles)에 "Dynamo: Amazon's Highly Available Key-Value Store"라는 논문으로 발표됐고, 이 논문은 Cassandra, Riak, Voldemort 등 수많은 NoSQL 시스템의 설계 기반이 됐다. 2012년 DynamoDB라는 이름으로 공개됐고, Amazon.com의 Prime Day 판매 기록을 매년 갈아치우는 핵심 인프라가 됐다.
-
-## 파티셔닝 — DynamoDB 성능의 전부
+## 1. 파티셔닝과 파티션 키
 
 DynamoDB가 단일 자릿수 ms 응답을 보장하는 비결은 파티셔닝이다. 모든 데이터는 파티션 키(Partition Key, 이전 명칭: Hash Key)를 기준으로 파티션에 배분된다. DynamoDB 내부에서 파티션 키에 해시 함수를 적용한 값에 따라 데이터가 어느 물리적 스토리지 노드에 저장될지 결정된다.
-
-```
-파티션 키 → MD5/SHA 계기 해시 → [0, 2^128) 공간
-                                      │
-         ┌────────────────────────────┤
-         │                           │
-    파티션 0               파티션 1               파티션 2
-   (해시 0 ~ 33%)         (33% ~ 66%)           (66% ~ 100%)
-   PK: "user_1"          PK: "user_2"           PK: "user_3"
-   PK: "user_9"          PK: "user_5"           PK: "user_7"
-```
-
-![파티션 키를 해시해 파티션이 정해지므로 값이 다양한 키는 고르게 분산되지만, 날짜처럼 같은 값에 몰리는 키는 한 파티션에 쓰기가 집중되어 스로틀링된다.](/diagrams/saa-c03-w5-ddb-partition.svg)
 
 이 구조에서 단일 항목 조회(GetItem)는 해시 함수를 한 번 계산해서 어느 파티션인지 바로 찾아가므로 O(1)이고 항상 일정한 지연이 보장된다. 문제는 파티션 키 선택이 나쁠 때 일어난다.
 
@@ -39,9 +25,36 @@ DynamoDB가 단일 자릿수 ms 응답을 보장하는 비결은 파티셔닝이
 
 **Write Sharding 기법** — 불가피하게 특정 값으로 쓰기가 집중될 때(예: 인기 상품의 재고 테이블), Write Sharding을 쓴다. 파티션 키에 랜덤 접미사(`productId#1`, `productId#2`, ..., `productId#N`)를 붙여 N개의 파티션에 분산한 뒤, 읽기 시에는 N개의 파티션을 모두 읽어서 집계한다. 쓰기 성능은 N배, 읽기 비용도 N배. 집계 워크로드가 없으면 합리적인 트레이드오프다.
 
-## WCU와 RCU — 용량 계산 방법
+```demo
+ddb-partition
+```
 
-DynamoDB의 비용과 성능은 WCU(Write Capacity Unit)와 RCU(Read Capacity Unit)로 측정된다. 이 단위를 정확히 이해해야 용량 계획과 비용 예측이 가능하다.
+```check
+q: 파티션 키를 현재 날짜로 정하면 생기는 문제는?
+- 읽기가 느려진다
++ 오늘 파티션에 쓰기가 몰려 스로틀링된다
+- 인덱스를 못 만든다
+why: 파티션 하나의 처리량 한도를 넘으면 전체 용량이 남아도 스로틀링됩니다.
+```
+
+<!-- more -->
+관계형 데이터베이스에서 테이블을 설계할 때 우리는 정규화를 생각한다. 3NF(Third Normal Form)를 맞추고, 외래 키로 관계를 잇고, JOIN으로 데이터를 합친다. DynamoDB는 이 모든 가정을 뒤집는다. JOIN이 없다. 트랜잭션은 제한적이다. 스키마는 고정되지 않는다. 대신 단일 자릿수 밀리초 응답 시간을 수억 개의 항목에서 보장한다.
+
+Amazon은 2004년 사내에서 Dynamo라는 시스템을 만들었다. 쇼핑 카트 데이터를 저장하기 위해서였다. 피크 트래픽에서 단 하나의 요청도 잃으면 안 됐다. 그 결과물이 2007년 SOSP(Symposium on Operating Systems Principles)에 "Dynamo: Amazon's Highly Available Key-Value Store"라는 논문으로 발표됐고, 이 논문은 Cassandra, Riak, Voldemort 등 수많은 NoSQL 시스템의 설계 기반이 됐다. 2012년 DynamoDB라는 이름으로 공개됐고, Amazon.com의 Prime Day 판매 기록을 매년 갈아치우는 핵심 인프라가 됐다.
+
+```
+파티션 키 → MD5/SHA 계기 해시 → [0, 2^128) 공간
+                                      │
+         ┌────────────────────────────┤
+         │                           │
+    파티션 0               파티션 1               파티션 2
+   (해시 0 ~ 33%)         (33% ~ 66%)           (66% ~ 100%)
+   PK: "user_1"          PK: "user_2"           PK: "user_3"
+   PK: "user_9"          PK: "user_5"           PK: "user_7"
+```
+<!-- /more -->
+
+## 2. WCU와 RCU 계산
 
 **WCU(쓰기 용량 단위)**:
 - 1 WCU = 최대 1KB 항목을 초당 1번 쓰기
@@ -69,13 +82,27 @@ DynamoDB의 비용과 성능은 WCU(Write Capacity Unit)와 RCU(Read Capacity Un
 - 1일 평균 주문 100만 건, 각 주문 항목 2.5KB → 하루 초당 평균 100만/86400 ≈ 12건, 피크가 평균의 5배라면 초당 60건. 항목이 2.5KB이므로 1건당 3 WCU(올림) → 피크 WCU = 60 × 3 = 180 WCU
 - 읽기는 초당 1000건, 각 4KB, 결과적 일관성 → 1000 × (4/4) × (1/2) = 500 RCU
 
+```check
+q: 2.5KB 항목을 한 번 쓰면 몇 WCU인가?
+- 2
++ 3
+- 1
+why: 1KB 단위로 올림하므로 3 WCU입니다.
+```
+
+<!-- more -->
+DynamoDB의 비용과 성능은 WCU(Write Capacity Unit)와 RCU(Read Capacity Unit)로 측정된다. 이 단위를 정확히 이해해야 용량 계획과 비용 예측이 가능하다.
+<!-- /more -->
+
+## 3. On-Demand와 트랜잭션 비용
+
 **On-Demand 모드의 내부 동작** — On-Demand 모드는 RCU/WCU를 미리 설정하지 않고 실제 사용량에 따라 과금한다. 내부적으로 DynamoDB는 테이블의 과거 피크 트래픽의 2배까지 "자동 최대값"을 설정한다. 이 한도를 초과하는 경우 DynamoDB는 초기에는 수용하지만 지속되면 점진적으로 스로틀링할 수 있다. On-Demand에서 갑작스럽게 트래픽이 수십 배 급증하면 초기 수 분간 스로틀링이 발생할 수 있다. Provisioned + Auto Scaling에서는 Auto Scaling 정책이 평활화를 돕지만 스케일링 자체가 몇 분이 걸린다. 신규 테이블에서 트래픽이 폭증할 예정이라면, 시작 전에 한 번 대용량 Provisioned로 설정했다가 On-Demand로 전환하면 "자동 최대값"이 높게 설정되어 있어 안전하다.
 
+<!-- more -->
 **트랜잭션 비용이 2배인 이유** — DynamoDB 트랜잭션(TransactWriteItems/TransactGetItems)은 2-Phase Commit(2PC) 유사 프로토콜을 내부적으로 사용한다. 첫 번째 페이즈에서 모든 항목에 대한 잠금/예약을 수행하고, 두 번째 페이즈에서 실제 커밋을 수행한다. 이 두 단계가 각각 용량을 소비하기 때문에 동일한 데이터 크기의 단일 작업 대비 2배의 WCU/RCU가 소비된다. 트랜잭션은 한 번에 최대 100개 항목, 4MB까지 처리 가능하다.
+<!-- /more -->
 
-## LSI와 GSI — 두 가지 보조 인덱스의 차이
-
-DynamoDB의 기본 키로만 조회하면 한계가 있다. 다른 속성으로도 효율적으로 조회하려면 보조 인덱스가 필요하다. DynamoDB는 두 종류의 보조 인덱스를 제공한다.
+## 4. LSI와 GSI
 
 **LSI(Local Secondary Index)**:
 - 기본 테이블과 동일한 파티션 키, 다른 정렬 키
@@ -93,27 +120,6 @@ DynamoDB의 기본 키로만 조회하면 한계가 있다. 다른 속성으로�
 - 비용: GSI의 WCU/RCU는 기본 테이블과 별도로 과금
 - 테이블당 최대 20개
 
-```
-[기본 테이블] PK: userId, SK: orderId
-┌──────────┬─────────┬───────────┬──────────┐
-│ userId   │ orderId │ orderDate │ status   │
-├──────────┼─────────┼───────────┼──────────┤
-│ user_1   │ ord_001 │ 2025-05-01│ SHIPPED  │
-│ user_1   │ ord_002 │ 2025-05-10│ PENDING  │
-│ user_2   │ ord_003 │ 2025-05-08│ SHIPPED  │
-└──────────┴─────────┴───────────┴──────────┘
-
-[LSI] PK: userId (동일), SK: orderDate (새로운)
-→ "user_1의 주문을 날짜순으로" 쿼리 가능
-→ 강한 일관성 읽기 가능 (같은 파티션 내)
-
-[GSI] PK: status (새로운), SK: orderDate (새로운)
-→ "SHIPPED 상태의 주문을 날짜순으로" 쿼리 가능
-→ 결과적 일관성만 가능 (비동기 복제)
-```
-
-![LSI 는 같은 파티션 안에서 정렬 키만 다르고 강한 일관성 읽기가 되지만 테이블 생성 시에만 만들 수 있고, GSI 는 별도 파티션 공간에 비동기 복제되어 결과적 일관성만 되며 언제든 추가할 수 있다.](/diagrams/saa-c03-w5-lsi-vs-gsi.svg)
-
 | 항목 | LSI | GSI |
 |------|-----|-----|
 | 파티션 키 | 기본 테이블과 동일 | 독립적 (새로운 PK 가능) |
@@ -125,11 +131,27 @@ DynamoDB의 기본 키로만 조회하면 한계가 있다. 다른 속성으로�
 
 > ⚠️ **GSI에서 강한 일관성 요청의 함정** — GSI에서 `ConsistentRead=true`를 요청하면 `ValidationException`(Consistent reads are not supported on global secondary indexes) 오류가 난다. GSI의 읽기는 항상 결과적 일관성이며, 강한 일관성 읽기는 기본 테이블과 LSI에서만 지원된다. 이 사실을 모르면 "GSI에서 강한 일관성을 설정했는데 왜 오류가 나지?" 또는 "왜 최신 데이터가 안 보이지?" 하는 문제를 만난다. 최신성이 중요한 조회는 기본 테이블을 직접 쿼리하거나 LSI를 사용해야 한다.
 
-**LSI/GSI 일관성 차이의 분산 이론적 배경** — LSI와 GSI의 일관성 차이는 분산 시스템의 "Read-your-writes Consistency"와 관련이 있다. LSI는 테이블과 동일한 파티션 내에 있으므로 쓰기와 읽기가 같은 스토리지 노드에서 이루어져 Read-your-writes가 보장된다. CAP 정리에서 LSI는 Partition 내 CP(Consistency + Partition Tolerance)를 제공한다. GSI는 비동기 복제를 통해 별도의 스토리지로 데이터가 전달되므로 복제 지연(보통 수 밀리초~수 초) 동안 최신 쓰기가 GSI에 반영되지 않을 수 있다. 이는 Eventual Consistency의 전형적인 모습이다.
-
 **GSI Sparse Index 패턴** — GSI의 파티션 키나 정렬 키로 설정된 속성이 해당 테이블 항목에 없으면, 그 항목은 GSI에 포함되지 않는다. 이를 이용한 "Sparse Index 패턴"은 특정 상태의 항목만 인덱싱하는 기법이다. 예: `isActive` 속성이 있는 항목만 GSI에 포함시켜 활성 항목만 효율적으로 조회. 테이블 전체가 아닌 소수의 항목만 GSI를 통해 검색하므로 RCU 비용이 절감된다.
 
-## DynamoDB Streams — 변경 이벤트의 실시간 파이프라인
+```demo
+lsi-gsi-pick
+```
+
+```check
+q: GSI에서 강한 일관성 읽기를 요청하면?
+- 정상 동작한다
++ ValidationException이 난다
+- 느려질 뿐이다
+why: GSI는 결과적 일관성만 지원하고 강한 일관성은 기본 테이블과 LSI에서만 됩니다.
+```
+
+<!-- more -->
+DynamoDB의 기본 키로만 조회하면 한계가 있다. 다른 속성으로도 효율적으로 조회하려면 보조 인덱스가 필요하다. DynamoDB는 두 종류의 보조 인덱스를 제공한다.
+
+**LSI/GSI 일관성 차이의 분산 이론적 배경** — LSI와 GSI의 일관성 차이는 분산 시스템의 "Read-your-writes Consistency"와 관련이 있다. LSI는 테이블과 동일한 파티션 내에 있으므로 쓰기와 읽기가 같은 스토리지 노드에서 이루어져 Read-your-writes가 보장된다. CAP 정리에서 LSI는 Partition 내 CP(Consistency + Partition Tolerance)를 제공한다. GSI는 비동기 복제를 통해 별도의 스토리지로 데이터가 전달되므로 복제 지연(보통 수 밀리초~수 초) 동안 최신 쓰기가 GSI에 반영되지 않을 수 있다. 이는 Eventual Consistency의 전형적인 모습이다.
+<!-- /more -->
+
+## 5. DynamoDB Streams
 
 DynamoDB Streams는 테이블의 모든 데이터 변경(INSERT, MODIFY, REMOVE)을 시간순 스트림으로 캡처한다. 스트림은 24시간 보존된다. Kinesis Data Streams와 달리 DynamoDB Streams는 파티션 키 기반으로 샤딩되어 있어 항목 순서가 보장된다.
 
@@ -158,11 +180,17 @@ Lambda (이벤트 소스 매핑)
        └─── Kinesis Data Firehose → S3 (데이터 레이크)
 ```
 
+```demo
+ddb-streams
+```
+
+<!-- more -->
 **Event Sourcing 아키텍처 패턴** — DynamoDB Streams는 Event Sourcing 패턴의 자연스러운 기반이 된다. Event Sourcing은 Martin Fowler가 정의한 패턴으로, 상태 변경을 직접 저장하는 대신 그 상태를 만든 이벤트 시퀀스를 저장하는 방식이다. DynamoDB 테이블은 현재 상태를 저장하고, Streams는 모든 변경 이벤트의 불변 로그 역할을 한다. Lambda ESM(Event Source Mapping)은 이 이벤트를 소비해서 읽기 전용 프로젝션(ElastiCache, OpenSearch, 집계 테이블)을 유지한다. Greg Young이 제안한 CQRS(Command Query Responsibility Segregation)와 결합하면 높은 확장성과 감사 추적(Audit Trail)을 동시에 달성할 수 있다.
 
 **Amazon Prime Day 사례** — 2021년 Amazon Prime Day 동안 DynamoDB는 초당 8,900만 건 이상의 요청을 처리했다고 AWS가 발표했다. 한편 Streams의 샤드 구조는 동일 항목의 이벤트 순서를 보장하므로, 재고 수량 갱신처럼 순서에 의존하는 처리를 Streams와 Lambda로 구성할 때 이 보장을 활용할 수 있다.
+<!-- /more -->
 
-## Global Tables — 멀티 리전 Active-Active
+## 6. Global Tables
 
 DynamoDB Global Tables는 여러 AWS 리전에 걸쳐 동일한 테이블을 멀티 액티브(Active-Active)로 운영한다. 각 리전의 테이블은 읽기와 쓰기를 모두 처리한다.
 
@@ -181,13 +209,25 @@ DynamoDB Global Tables는 여러 AWS 리전에 걸쳐 동일한 테이블을 멀
 | RPO | ~1초 | < 1초 |
 | RTO | ~0 (다른 리전 이미 서빙) | 수 분 (Promote 후) |
 
-![DynamoDB Global Tables 의 양방향 복제와 Aurora Global Database 의 단방향 복제를 비교한 그림](/diagrams/saa-c03-w5-global-tables-vs-aurora.svg)
-
-**LWW 충돌 해결의 한계와 대응** — DynamoDB Global Tables의 LWW 충돌 해결은 단순하지만 한계가 있다. 금융 트랜잭션에서 "계좌 잔액을 감소시키는 두 개의 동시 쓰기"가 두 리전에서 발생하면, LWW는 하나의 감소만 유효하게 처리하고 다른 하나를 덮어쓸 수 있다. 이 문제를 해결하려면: (1) Conditional Write + Version Attribute로 낙관적 잠금 구현 — `ConditionExpression: version = :expected_version`으로 버전 불일치 시 ConditionalCheckFailedException을 발생시켜 재시도, (2) 금융 데이터는 특정 리전에서만 쓰기를 허용하는 Active-Passive 패턴으로 운영. Global Tables를 사용하되 쓰기 리전을 한 곳으로 제한하고 다른 리전은 읽기 전용으로 운영한다.
-
 **Global Tables 활성화 요건** — DynamoDB Global Tables를 활성화하려면 테이블에 DynamoDB Streams(`NEW_AND_OLD_IMAGES`)가 반드시 활성화되어 있어야 한다. 또한 TTL(Time-To-Live) 속성 이름이 모든 리전에서 동일해야 한다. Global Tables 2019 버전(Version 2019.11.21)부터는 이미 데이터가 있는 테이블에도 Global Tables를 활성화할 수 있다.
 
-## DAX — 마이크로초의 세계
+```demo
+ddb-global
+```
+
+```check
+q: 모든 리전에서 쓰기를 받는 멀티 리전 구성은?
+- Aurora Global Database
++ DynamoDB Global Tables
+- RDS Read Replica
+why: DynamoDB Global Tables는 Active-Active이고 충돌은 LWW로 해결합니다.
+```
+
+<!-- more -->
+**LWW 충돌 해결의 한계와 대응** — DynamoDB Global Tables의 LWW 충돌 해결은 단순하지만 한계가 있다. 금융 트랜잭션에서 "계좌 잔액을 감소시키는 두 개의 동시 쓰기"가 두 리전에서 발생하면, LWW는 하나의 감소만 유효하게 처리하고 다른 하나를 덮어쓸 수 있다. 이 문제를 해결하려면: (1) Conditional Write + Version Attribute로 낙관적 잠금 구현 — `ConditionExpression: version = :expected_version`으로 버전 불일치 시 ConditionalCheckFailedException을 발생시켜 재시도, (2) 금융 데이터는 특정 리전에서만 쓰기를 허용하는 Active-Passive 패턴으로 운영. Global Tables를 사용하되 쓰기 리전을 한 곳으로 제한하고 다른 리전은 읽기 전용으로 운영한다.
+<!-- /more -->
+
+## 7. DAX
 
 DynamoDB Accelerator(DAX)는 DynamoDB 앞에 위치하는 인메모리 캐시 클러스터다. DynamoDB의 밀리초 응답을 마이크로초로 끌어내린다.
 
@@ -208,11 +248,21 @@ DAX가 적합한 경우와 그렇지 않은 경우:
 | 핫 항목(동일 항목 반복 조회) | 스캔 위주의 분석 워크로드 |
 | 게임 리더보드, 소셜 카운터 | Lambda 함수 (VPC 설정 복잡성) |
 
+```check
+q: DAX가 맞지 않는 워크로드는?
+- 같은 항목을 반복 조회
++ 강한 일관성 읽기가 반드시 필요
+- 게임 리더보드
+why: 강한 일관성 읽기가 필요한 경우나 쓰기 위주의 워크로드는 DAX 이점이 적습니다.
+```
+
+<!-- more -->
 **Write-Through 캐시 전략과 캐시 무효화** — DAX의 캐시 전략은 Write-Through다. 쓰기 시점에 캐시(DAX)와 데이터베이스(DynamoDB) 모두를 동기적으로 업데이트한다. 이 전략은 캐시와 DB 간 불일치를 최소화하지만, 쓰기 지연이 캐시 없는 경우보다 약간 늘어날 수 있다. 반대로 Cache-Aside(Lazy Loading)는 읽기 시점에 캐시 미스가 발생했을 때만 DB에서 읽어와 캐시에 저장하는 전략으로, DAX에서는 기본적으로 지원되지 않는다. Phil Karlton의 유명한 말 "캐시 무효화와 이름 짓기는 컴퓨터 과학에서 가장 어려운 두 가지 문제" — DAX의 Write-Through는 이 문제를 자동으로 처리하도록 설계됐다. 단, TTL(기본 5분)이 지난 항목은 다음 읽기 시 캐시 미스가 발생한다.
 
 **DAX 도입 효과(일반 시나리오)** — 사용자 스트릭(연속 학습일) 카운터나 리더보드처럼 읽기가 압도적으로 많은 핫 데이터를 DAX로 캐싱하면, DynamoDB에 대한 실제 읽기가 크게 줄어 RCU 비용이 감소하고 읽기 지연이 밀리초에서 마이크로초 수준으로 낮아진다.
+<!-- /more -->
 
-## PITR과 백업 — DynamoDB의 복구 옵션
+## 8. PITR과 백업
 
 **PITR(Point-In-Time Recovery)**: 최근 35일 내 초 단위로 복구. 기존 테이블과는 별도의 새 테이블로 복구. 활성화하면 추가 비용이 발생하지만 운영 안정성을 위해 강력히 권장된다.
 
@@ -224,6 +274,7 @@ DAX가 적합한 경우와 그렇지 않은 경우:
 
 복구 시 주의: 어떤 복구 방식이든 새 테이블이 생성된다. 기존 테이블을 덮어쓰지 않는다. 복구 후 애플리케이션의 테이블 참조를 업데이트하거나, 기존 테이블 이름으로 교체하는 추가 작업이 필요하다.
 
+<!-- more -->
 다른 클라우드와 비교:
 
 | 항목 | DynamoDB | GCP Firestore/Bigtable | Azure Cosmos DB |
@@ -238,8 +289,9 @@ DAX가 적합한 경우와 그렇지 않은 경우:
 | 인메모리 캐시 | DAX | Memorystore | Azure Cache for Redis |
 
 **Cassandra → DynamoDB 마이그레이션(일반 시나리오)** — Cassandra에서 DynamoDB로 전환하는 주요 이유는 운영 부담 감소와 Global Tables를 통한 멀티 리전 HA였다. 마이그레이션 과정에서 가장 큰 도전은 파티션 키 재설계였다 — Cassandra에서 분산이 잘 됐던 키 전략이 DynamoDB에서는 Hot Partition을 만들어서 처음부터 다시 설계해야 했다. 또한 Cassandra의 튜너블 일관성(QUORUM, LOCAL_QUORUM 등)에 의존하던 코드가 DynamoDB의 이분법적 일관성(강한/결과적)으로 대체되었다. 이 사례는 "NoSQL 마이그레이션은 데이터 이동이 아니라 모델 재설계"라는 교훈을 준다.
+<!-- /more -->
 
-## CLI로 DynamoDB 핵심 작업 실습
+## 9. 명령어로 확인
 
 ```bash
 # 테이블 생성 (Composite Key: userId + orderId, LSI, Streams 활성화)
@@ -344,8 +396,6 @@ GSI는 새로운 접근 패턴에 유연하게 대응하지만 결과적 일관�
 DynamoDB Streams는 변경 이벤트를 실시간으로 파이프라인에 연결하는 핵심 도구다. Event Sourcing, CQRS 패턴과 결합하면 읽기 확장성과 감사 추적을 동시에 달성할 수 있다. DAX는 읽기 집약적인 워크로드에서 마이크로초 응답과 대폭 절감된 비용을 제공한다.
 
 내일은 DynamoDB를 더 빠르게 만드는 DAX 심화와, 범용 인메모리 캐시인 ElastiCache Redis의 차이를 깊이 파고든다.
-
----
 
 ## 📝 연습 문제
 

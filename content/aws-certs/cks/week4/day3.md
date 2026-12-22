@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - 감사 로깅
 
-## 📌 핵심 정리
+오늘은 API 서버가 무엇을 누가 했는지 남기게 하는 감사 로깅을, 정책 규칙의 순서까지 본다.
 
-- 감사 로그는 **kube-apiserver**가 기록하며 누가, 무엇에, 무슨 작업을, 언제, 어디서 했는지 답한다.
-- **Policy** 파일이 요청별 기록 수준을 정하고 **처음 일치하는 규칙이 적용된다.**
-- `--audit-policy-file`, `--audit-log-path`와 정적 Pod의 **볼륨 마운트**로 켠다.
-- Secret은 `Metadata`까지만 기록한다. 그러지 않으면 로그가 비밀 값을 유출한다.
-
-## 수준과 단계
+## 1. 수준과 단계
 
 | 수준 | 기록 내용 |
 |---|---|
@@ -27,7 +23,19 @@
 
 `omitStages`(정책 전체 또는 규칙별)로 소음을 줄인다.
 
-## 정책 작성
+```demo
+audit-level-cks
+```
+
+```check
+q: Secret 조회를 남기되 값은 안 남기려면?
++ Metadata
+- -Request
+- -RequestResponse
+why: 응답 본문에는 Secret 값이 담깁니다.
+```
+
+## 2. 정책 작성
 
 ```yaml
 # /etc/kubernetes/audit/policy.yaml
@@ -61,9 +69,19 @@ rules:
 - 하위 리소스는 `pods/exec`, `pods/log`처럼 쓴다.
 - 그 밖의 선택자: `users`, `userGroups`, `verbs`, `namespaces`, `nonResourceURLs`.
 
-![감사 정책 규칙을 위에서부터 비교해 처음 일치를 적용하는 구조](/diagrams/cks-w4-audit-first-match.svg)
+```demo
+audit-match-cks
+```
 
-## API 서버에서 켜기
+```check
+q: 규칙에 pods만 적으면 pods/exec는?
++ 일치하지 않는다
+- -일치한다
+- -오류가 난다
+why: 하위 리소스를 따로 적습니다.
+```
+
+## 3. API 서버에서 켜기
 
 ```yaml
 # /etc/kubernetes/manifests/kube-apiserver.yaml
@@ -101,7 +119,7 @@ rules:
 - API 서버는 정책 파일을 감시하지 않는다. 정책을 고치면 정적 Pod를 **재시작**한다(예: 매니페스트를 옮겼다가 되돌리기).
 - API 서버가 돌아오지 않으면 `crictl ps -a`, `crictl logs`, `/var/log/pods/`, `journalctl -u kubelet`을 확인한다.
 
-## 로그 읽기
+## 4. 로그 읽기
 
 한 줄이 JSON 이벤트 하나다.
 
@@ -117,7 +135,7 @@ grep '"subresource":"exec"' /var/log/kubernetes/audit/audit.log
 
 유용한 필드: `auditID`, `stage`, `verb`, `user.username`, `objectRef`, `sourceIPs`, `userAgent`, `responseStatus.code`, `requestReceivedTimestamp`, `annotations`(`authorization.k8s.io/decision` 포함).
 
-## 정책 문제 읽기
+## 5. 정책 문제 읽기
 
 과제의 문장 하나를 규칙 하나로 옮긴 다음 순서를 정한다.
 
@@ -140,7 +158,23 @@ grep '"subresource":"exec"' /var/log/kubernetes/audit/audit.log
 
 `pods`만 적은 규칙은 `pods/exec`와 일치하지 않는다. 하위 리소스를 적어야 한다.
 
-## 실습 과제
+```check
+q: 정책 파일을 고친 뒤 할 일은?
++ API 서버 static Pod 재시작
+- -그냥 기다린다
+- -kubelet 삭제
+why: API 서버는 파일을 감시하지 않습니다.
+```
+
+## 정리와 직접 해보기
+
+- 감사 로그는 **kube-apiserver**가 기록하며 누가, 무엇에, 무슨 작업을, 언제, 어디서 했는지 답한다.
+- **Policy** 파일이 요청별 기록 수준을 정하고 **처음 일치하는 규칙이 적용된다.**
+- `--audit-policy-file`, `--audit-log-path`와 정적 Pod의 **볼륨 마운트**로 켠다.
+- Secret은 `Metadata`까지만 기록한다. 그러지 않으면 로그가 비밀 값을 유출한다.
+
+<!-- more -->
+### 실습 과제
 
 허용 문서: kubernetes.io/docs(Auditing).
 
@@ -204,7 +238,7 @@ Secret에 대한 `list`나 `watch`도 데이터를 드러내며 `objectRef.name`
 
 내일은 전체 실전 과제 세트를 푼다.
 
-## 📖 용어
+### 📖 용어
 
 - **감사 이벤트** : API 서버가 처리한 요청에 대한 JSON 기록 하나.
 - **감사 정책** : 요청마다 얼마나 기록할지 정하는 규칙.
@@ -212,6 +246,7 @@ Secret에 대한 `list`나 `watch`도 데이터를 드러내며 `objectRef.name`
 - **백엔드** : 이벤트를 보내는 곳. 로그 파일이나 웹훅.
 - **포괄 규칙** : 수준만 지정한 마지막 규칙. 앞 규칙이 놓친 것을 모두 잡는다.
 - **로그 교체(rotation)** : 크기·기간·개수에 따라 새 파일을 만들고 오래된 것을 버리는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 

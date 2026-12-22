@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 2 - 편향·설명가능성 드리프트: Clarify로 운영 중 감시
+
+오늘은 운영 중 편향과 설명가능성의 드리프트를 Clarify로 감시하는 법을 본다.
 
 ## 📌 핵심 정리
 
@@ -24,8 +27,6 @@ Clarify는 학습 전·학습 후·운영 중 세 지점에 붙는다. 같은 �
                                                           │
                                                   CloudWatch 지표 → 알람
 ```
-
-![Clarify는 학습 전 데이터 편향, 학습 후 예측 편향과 SHAP, 운영 중 편향·기여도 드리프트 모니터의 세 지점에 붙는다.](/diagrams/mla-c01-w8-clarify-three-points.svg)
 
 왜 편향과 설명을 운영 중에도 봐야 할까? 학습 시점에 공정했던 모델도, 들어오는 데이터 분포가 바뀌면 특정 그룹에 불리해질 수 있다. 또 모델이 의존하는 피처의 중요도가 시간이 지나며 달라지면, 그것 자체가 모델 행동이 변했다는 경고 신호다. MLA-C01은 "책임 있는 AI(responsible AI)"와 모니터링을 엮어 이 부분을 묻는다.
 
@@ -75,6 +76,15 @@ Clarify가 하는 일은 크게 둘이다.
              중요도 "순위"가 얼마나 흐트러졌는지를 점수화 → 임계치 초과 시 위반
 ```
 
+```check
+q: 정답 레이블 없이 모델 행동의 변화를 감지하려면?
+- 모델 품질 모니터
++ 피처 기여도 드리프트 모니터
+- 데이터 캡처 끄기
+why: 모델이 어떤 피처에 의존하는지는 입력과 출력만으로 계산할 수 있습니다.
+```
+
+<!-- more -->
 ```python
 from sagemaker.model_monitor import ModelExplainabilityMonitor
 from sagemaker.clarify import SHAPConfig, ModelConfig, ExplainabilityAnalysisConfig
@@ -100,6 +110,7 @@ explainability_monitor.suggest_baseline(
 - `agg_method="mean_abs"`는 부호를 없앤 절대값 평균 — "방향 말고 영향력 크기"로 중요도를 매기겠다는 뜻이다.
 
 피처 기여도 드리프트의 강점은 "조기 경보"에 있다. 모델 품질 모니터는 ground truth가 모일 때까지(며칠~몇 주) 기다려야 성능 저하를 확인할 수 있다. 반면 피처 기여도는 정답 없이 즉시 계산되므로, 성능이 실제로 떨어지기 전에 "모델이 다른 피처에 의존하기 시작했다"는 선행 신호를 준다. 라벨 수집이 느린 도메인에서 특히 가치 있다.
+<!-- /more -->
 
 ## 편향 드리프트 모니터 — 공정성을 지속 감시
 
@@ -121,9 +132,15 @@ bias_config = BiasConfig(
 - **label_values_or_threshold**: 무엇을 "유리한 결과"로 볼지. 대출 승인=1, 거절=0 같은 정의.
 - 연속형 속성(예: 나이)은 임계값으로 그룹을 가른다.
 
-편향 드리프트는 ground truth 없이 예측만으로 계산하는 지표(예: DPPL)도 있어, 운영 중 라벨이 없어도 일부 감시가 가능하다.
-
 > ⚠️ **함정**: "운영 중 특정 인구 그룹에 대한 모델의 공정성 변화를 감시"는 **Bias Drift Monitor**(Clarify), "운영 중 각 피처의 중요도 변화를 감시"는 **Feature Attribution Drift Monitor**(Clarify)다. 둘을 데이터 품질 모니터(단순 분포 통계)와 혼동하기 쉽다. 데이터 품질은 "피처 X의 평균이 변했다"를 잡고, 피처 기여도는 "피처 X가 예측에 미치는 영향이 변했다"를 잡는다 — 후자가 모델 행동에 더 직접적이다.
+
+```demo
+w8d2-monitor-mla-c01
+```
+
+<!-- more -->
+편향 드리프트는 ground truth 없이 예측만으로 계산하는 지표(예: DPPL)도 있어, 운영 중 라벨이 없어도 일부 감시가 가능하다.
+<!-- /more -->
 
 ## 네 모니터를 한 표로 정리
 
@@ -156,7 +173,9 @@ explainability_monitor.create_monitoring_schedule(
 )
 ```
 
+<!-- more -->
 `analysis_config`에는 facet·라벨 정의·SHAP 설정 등 분석 조건이 담긴다. 편향 모니터는 여기에 `ground_truth_input`을 추가로 연결해 라벨 기반 지표까지 계산할 수 있다.
+<!-- /more -->
 
 ## Clarify 모니터가 꼬일 때: 증상 → 원인 → 조치
 
@@ -173,6 +192,9 @@ explainability_monitor.create_monitoring_schedule(
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **SageMaker Clarify** : 데이터·모델의 편향과 예측 설명(SHAP)을 계산하는 서비스. 운영 중 지속 감시까지 확장된다.
 - **SHAP** : 각 피처가 예측을 기준점에서 얼마나 밀어올리거나 끌어내렸는지 게임 이론으로 공정하게 분배해 수치화한 값.
 - **facet(민감 속성)** : 공정성을 따질 기준 컬럼(성별·연령대 등). 기술이 아니라 비즈니스·규제가 정한다.
@@ -183,6 +205,7 @@ explainability_monitor.create_monitoring_schedule(
 - **피처 기여도 드리프트 모니터** : SHAP 중요도의 순위·크기가 베이스라인에서 얼마나 벗어났는지 라벨 없이 감시하는 모니터.
 - **조기 경보(leading indicator)** : 성능 저하가 확정되기 전에 먼저 울리는 신호. 라벨이 늦게 오는 도메인에서 특히 값지다.
 - **analysis_config** : facet·라벨 정의·SHAP 설정 등 Clarify 분석 조건을 담은 설정 파일.
+<!-- /more -->
 
 ---
 

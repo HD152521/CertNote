@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 4 - 조인 (EQUI·Non-EQUI·(+))
 
-## 📌 핵심 정리
+오늘은 EQUI·Non-EQUI 조인, 카테시안 곱, Oracle 외부 조인을 본다.
+
+## 1. 오늘의 요점
 
 - **EQUI 조인**은 `=` 로, **Non-EQUI 조인**은 `BETWEEN`·`>` 같은 `=` 아닌 연산자로 두 테이블의 행을 짝짓는다.
 - 조인 조건이 빠지면 **카테시안 곱**이다. EMP 14행 × DEPT 4행 = **56행**.
@@ -8,7 +12,7 @@
 - Oracle 외부 조인 `(+)`는 **값이 모자라 NULL 로 채워질 쪽**에 붙인다. `E.DEPTNO(+) = D.DEPTNO`는 DEPT 의 모든 행을 남긴다.
 - 두 테이블에 같은 이름의 열이 있는데 접두사 없이 쓰면 **ORA-00918**(column ambiguously specified)이다.
 
-## 두 테이블을 잇는다는 것
+## 2. 두 테이블을 잇는다는 것
 
 EMP 에는 부서 번호(DEPTNO)만 있고 부서 이름은 DEPT 에 있다. "사원 이름과 부서 이름"을 함께 보려면 두 테이블의 행을 DEPTNO 가 같은 것끼리 짝지어야 한다. 이것이 조인이다.
 
@@ -24,7 +28,7 @@ SMITH   20   ───────────────────▶  20   
 
 Oracle 의 전통 표기는 FROM 에 테이블을 쉼표로 나열하고, 짝짓는 조건을 WHERE 에 쓴다.
 
-## EQUI 조인
+## 3. EQUI 조인
 
 ```sql
 SELECT E.ENAME, E.DEPTNO, D.DNAME
@@ -74,6 +78,7 @@ ERROR at line 1:
 ORA-00918: DEPTNO: column ambiguously specified - appears in DEPT and EMP
 ```
 
+<!-- more -->
 - ENAME 과 DNAME 은 한 테이블에만 있어 접두사 없이도 된다.
 - 한쪽에만 있는 열이라도 접두사를 붙이면 읽기 쉽고, 나중에 같은 이름 열이 생겨도 깨지지 않는다.
 
@@ -93,8 +98,9 @@ ORA-00904: "EMP"."ENAME": invalid identifier
 ```
 
 - 별칭 `E`가 EMP 를 대신하므로 `EMP.ENAME`이라는 열은 없는 것으로 본다.
+<!-- /more -->
 
-## 카테시안 곱 — 조건을 빠뜨리면
+## 4. 카테시안 곱 — 조건을 빠뜨리면
 
 조인 조건 없이 테이블만 나열하면 한쪽의 모든 행이 다른 쪽의 모든 행과 짝지어진다.
 
@@ -136,9 +142,19 @@ SELECT COUNT(*) FROM EMP E, DEPT D, SALGRADE S WHERE E.DEPTNO = D.DEPTNO;
 - EMP-DEPT 는 이어져 14행이 되지만, SALGRADE 와는 조건이 없어 14 × 5 = 70 이다.
 - 테이블 N 개를 모두 이으려면 조인 조건이 **N-1 개 이상** 필요하다.
 
-![EMP 14행 × DEPT 4행은 56행이고, 조건이 하나뿐인 세 테이블 조인은 14 × 5 = 70행이 되는 계산](/diagrams/sqld-w4-cartesian-count.svg)
+```demo
+cartesian-sqld
+```
 
-## Non-EQUI 조인
+```check
+q: 테이블 4개를 빠짐없이 이으려면 조인 조건은 최소 몇 개?
++ 3개
+- 4개
+- 2개
+why: N개 테이블은 최소 N-1개입니다.
+```
+
+## 5. Non-EQUI 조인
 
 조인 조건이 반드시 `=` 일 필요는 없다. SALGRADE 는 급여 구간(LOSAL ~ HISAL)마다 등급을 매긴 표다.
 
@@ -175,8 +191,6 @@ BLAKE            2850          4
 - EMP 와 SALGRADE 에는 같은 값을 가진 열이 없다. `BETWEEN`으로 범위에 드는 행을 짝지었다.
 - 구간이 서로 겹치지 않아 사원마다 정확히 한 등급과 짝지어진다.
 
-![급여가 SALGRADE 의 LOSAL~HISAL 구간 안에 들어가는 사원이 해당 등급과 짝지어지는 Non-EQUI 조인](/diagrams/sqld-w4-non-equi-range.svg)
-
 등급별 인원을 세면 Non-EQUI 조인과 GROUP BY 를 함께 쓰게 된다.
 
 ```sql
@@ -197,6 +211,11 @@ ORDER BY S.GRADE;
          5          1
 ```
 
+```demo
+join-kind-sqld
+```
+
+<!-- more -->
 - 합계는 3 + 3 + 2 + 5 + 1 = 14 로 사원 수와 같다.
 
 `<>`나 `>`도 조인 조건이 될 수 있다. 이런 조건은 한 행이 여러 행과 짝지어져 결과가 커지기 쉽다.
@@ -212,8 +231,9 @@ SELECT COUNT(*) FROM EMP E, DEPT D WHERE E.DEPTNO <> D.DEPTNO;
 ```
 
 - 사원마다 자기 부서가 아닌 3개 부서와 짝지어져 14 × 3 = 42 다.
+<!-- /more -->
 
-## 세 테이블 조인
+## 6. 세 테이블 조인
 
 조건을 하나씩 늘리면 테이블을 계속 이을 수 있다. 관리자(MANAGER)의 이름, 부서 이름, 급여 등급을 한 번에 본다.
 
@@ -237,11 +257,9 @@ JONES      RESEARCH                4
 - 테이블 3개, 조인 조건 2개(EQUI 하나, Non-EQUI 하나)로 N-1 규칙을 채웠다.
 - `E.JOB = 'MANAGER'`는 조인 조건이 아니라 행을 거르는 일반 조건이다.
 
-## Oracle 외부 조인 (+)
+## 7. Oracle 외부 조인 (+)
 
 EQUI 조인은 짝이 없는 DEPT 40 을 버린다. 짝이 없어도 한쪽 테이블의 행을 전부 남기려면 외부 조인을 쓴다. Oracle 표기는 **짝이 없어 NULL 로 채워질 쪽 열에 `(+)`** 를 붙인다.
-
-![EQUI 조인(교집합만)과 Oracle (+) 외부 조인(DEPT 전부 + 짝 있는 EMP) 비교](/diagrams/sqld-w4-outer-join.svg)
 
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
@@ -291,6 +309,21 @@ SELECT COUNT(*) FROM EMP E, DEPT D WHERE E.DEPTNO = D.DEPTNO(+);
 
 - EMP 를 남기는 쪽은 14행 그대로다. 부서가 없는 사원이 없어 NULL 로 채울 행이 생기지 않는다.
 
+> ⚠️ **함정**: `(+)`는 한쪽에만 붙일 수 있다. `E.DEPTNO(+) = D.DEPTNO(+)`처럼 양쪽에 붙이면 ORA-01468(a predicate may reference only one outer-joined table) 오류다. 양쪽을 모두 남기는 FULL OUTER JOIN 은 내일 볼 ANSI 표기로만 쓸 수 있다.
+
+```demo
+outer-plus-sqld
+```
+
+```check
+q: DEPT의 모든 행을 남기는 (+) 위치는?
+- E.DEPTNO = D.DEPTNO(+)
++ E.DEPTNO(+) = D.DEPTNO
+- 양쪽 모두
+why: NULL로 채워질 쪽에 붙입니다.
+```
+
+<!-- more -->
 외부 조인 결과를 부서별로 셀 때는 무엇을 세는지가 중요하다.
 
 ```sql
@@ -355,12 +388,14 @@ RESEARCH       SCOTT
 - `E.SAL(+) > 2900`: 급여 조건을 **짝짓는 단계**에 넣는다. 조건에 맞는 사원이 없는 SALES·OPERATIONS 도 NULL 과 함께 남는다.
 - `E.SAL > 2900`: 외부 조인으로 만든 NULL 행에 이 조건을 적용하면 `NULL > 2900`은 참이 아니라 떨어진다. 결과는 EQUI 조인과 같아진다.
 
-> ⚠️ **함정**: `(+)`는 한쪽에만 붙일 수 있다. `E.DEPTNO(+) = D.DEPTNO(+)`처럼 양쪽에 붙이면 ORA-01468(a predicate may reference only one outer-joined table) 오류다. 양쪽을 모두 남기는 FULL OUTER JOIN 은 내일 볼 ANSI 표기로만 쓸 수 있다.
-
 > 내일은 같은 조인을 `JOIN ... ON` 같은 ANSI 표준 표기로 쓰고, ON 과 WHERE 의 차이를 본다.
+<!-- /more -->
 
-## 📖 용어
+## 8. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **조인** : 두 테이블 이상의 행을 조건에 따라 짝지어 한 결과로 만드는 연산.
 - **EQUI 조인** : `=` 조건으로 짝짓는 조인. 양쪽에 짝이 있는 행만 남는다.
 - **Non-EQUI 조인** : `BETWEEN`·`>`·`<>`처럼 `=`가 아닌 조건으로 짝짓는 조인.
@@ -369,6 +404,7 @@ RESEARCH       SCOTT
 - **외부 조인** : 짝이 없는 행도 버리지 않고 반대편을 NULL 로 채워 남기는 조인.
 - **`(+)`** : Oracle 외부 조인 표기. NULL 로 채워질 쪽 열에 붙인다.
 - **ORA-00918** : 여러 테이블에 있는 같은 이름의 열을 접두사 없이 썼을 때의 오류.
+<!-- /more -->
 
 ## 📝 연습 문제
 

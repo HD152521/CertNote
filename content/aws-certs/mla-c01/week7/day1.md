@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - SageMaker Pipelines: 단계, DAG, 파라미터, 조건 단계
+
+오늘은 ML 워크플로를 코드로 정의하는 SageMaker Pipelines를 본다. DAG, 단계 종류, 파라미터, 조건 단계다.
 
 ## 📌 핵심 정리
 
@@ -25,7 +28,9 @@
 | **파이썬 SDK 기반** | 별도 DSL 없이 SageMaker Python SDK로 정의 |
 | **Registry 연동** | `RegisterModel` 단계로 Model Registry에 바로 버전 등록 |
 
+<!-- more -->
 Pipelines가 만드는 것은 DAG다. DAG는 "방향이 있고(실행 순서) 순환이 없는(무한 루프 방지)" 그래프로, 데이터 의존성을 노드/엣지로 표현하는 워크플로 오케스트레이션의 표준 모델이다. Airflow, Step Functions도 같은 DAG 모델을 쓴다. 시험에서 "SageMaker 내부에서 학습→평가→배포를 자동화"라면 Pipelines, "여러 AWS 서비스를 폭넓게 오케스트레이션"이면 Step Functions로 갈린다.
+<!-- /more -->
 
 ## 전형적인 파이프라인 DAG
 
@@ -54,11 +59,15 @@ ProcessingStep "EvaluateModel"    (평가)             │
     → Model Registry        (또는 비워 둠)
 ```
 
-![파라미터가 전처리, 학습, 평가 단계로 흘러 ConditionStep이 정확도를 검사해 통과하면 RegisterModel로, 아니면 FailStep으로 갈라진다.](/diagrams/mla-c01-w7-pipeline-dag.svg)
+```demo
+w7d1-dag-mla-c01
+```
 
+<!-- more -->
 - 왼쪽 위 파라미터들은 **실행 시점에 주입**되어 DAG 전체에 흘러든다.
 - 화살표는 전부 "출력 참조"에서 자동으로 생겼다. 사람이 순서를 적어 넣지 않았다.
 - 조건이 거짓이면 `if_steps` 가지는 통째로 건너뛴다 — 형편없는 모델은 Registry에 닿지 못한다.
+<!-- /more -->
 
 ## 파이프라인 단계(Step)의 종류
 
@@ -108,6 +117,17 @@ instance_count = ParameterInteger(name="TrainingInstanceCount", default_value=1)
 accuracy_threshold = ParameterFloat(name="AccuracyThreshold", default_value=0.85)
 ```
 
+> ⚠️ **함정**: 파라미터 객체는 **그대로 전달해야** 실행 시점 주입이 작동한다. `instance_count.default_value`처럼 값을 꺼내 쓰면 정의 시점의 숫자가 그대로 구워져 버리고, 실행할 때 아무리 덮어써도 반영되지 않는다. 파라미터를 문자열로 이어 붙이는 것도 같은 이유로 위험하다.
+
+```check
+q: 파이프라인 파라미터로 실행 시점 주입이 되게 하려면?
+- instance_count.default_value 같은 값을 꺼내 쓴다
++ 파라미터 객체를 그대로 전달한다
+- 정의 시점에 숫자를 직접 적는다
+why: 값을 꺼내 쓰면 정의 시점의 숫자가 그대로 구워집니다.
+```
+
+<!-- more -->
 실행 시 기본값을 그대로 쓰거나 덮어쓸 수 있다.
 
 ```python
@@ -135,8 +155,7 @@ sm.start_pipeline_execution(
     ],
 )
 ```
-
-> ⚠️ **함정**: 파라미터 객체는 **그대로 전달해야** 실행 시점 주입이 작동한다. `instance_count.default_value`처럼 값을 꺼내 쓰면 정의 시점의 숫자가 그대로 구워져 버리고, 실행할 때 아무리 덮어써도 반영되지 않는다. 파라미터를 문자열로 이어 붙이는 것도 같은 이유로 위험하다.
+<!-- /more -->
 
 ## 단계 정의와 단계 간 데이터 전달
 
@@ -170,6 +189,7 @@ step_train = TrainingStep(
 )
 ```
 
+<!-- more -->
 `step_process`의 출력을 `step_train`이 참조하므로 SageMaker는 "전처리 → 학습" 순서를 자동으로 알아낸다.
 
 | 의존성을 만드는 방법 | 언제 쓰나 |
@@ -180,6 +200,7 @@ step_train = TrainingStep(
 
 - 자주 참조하는 속성: 학습은 `properties.ModelArtifacts.S3ModelArtifacts`, 처리는 `properties.ProcessingOutputConfig.Outputs["이름"].S3Output.S3Uri`.
 - 같은 단계를 매 실행마다 다시 돌리는 게 낭비라면 단계에 **캐싱(CacheConfig)** 을 켤 수 있다. 입력·파라미터가 동일하면 이전 결과를 재사용한다.
+<!-- /more -->
 
 ## 조건 단계(Condition Step) — 품질 게이트 만들기
 
@@ -208,6 +229,19 @@ step_condition = ConditionStep(
 )
 ```
 
+```demo
+w7d1-gate-mla-c01
+```
+
+```check
+q: 정확도가 기준 미달이면 등록하지 않고 파이프라인을 실패로 표시하려면?
+- else_steps를 비워 둔다
++ else_steps에 실패 단계를 둔다
+- 파라미터 기본값을 올린다
+why: else_steps를 비우면 등록만 건너뛸 뿐 실패로 표시되지는 않습니다.
+```
+
+<!-- more -->
 - `conditions`에 여러 조건을 넣으면 **모두 참일 때**만 `if_steps`가 실행된다(정확도 ≥ 0.85 **그리고** 지연 시간 ≤ 100ms 같은 복합 게이트).
 - `JsonGet`이 읽는 대상은 평가 단계가 `PropertyFile`로 선언해 둔 JSON 파일이다. 선언하지 않으면 읽을 수 없다.
 - 조건 종류: `ConditionGreaterThanOrEqualTo`, `ConditionLessThanOrEqualTo`, `ConditionEquals`, `ConditionIn`, `ConditionNot` 등.
@@ -224,6 +258,7 @@ evaluation_report = PropertyFile(
 ```
 
 조건 단계로 만드는 품질 게이트는 MLOps의 핵심 사상인 "사람의 수동 판단을 자동화된 검증으로 대체"의 구현이다. 모델이 기준선(baseline)을 넘지 못하면 자동으로 배포 흐름이 멈추므로, 성능 저하 모델의 프로덕션 유입을 코드 레벨에서 차단한다. 시험에서 "정확도가 일정 수준 이상일 때만 등록/배포하도록 자동화"라는 문장이 나오면 ConditionStep이 답이다.
+<!-- /more -->
 
 ## 파이프라인 생성·실행
 
@@ -264,10 +299,15 @@ execution.wait()   # 완료까지 대기
 
 파이프라인 디버깅은 "**정의 문제**인가 **실행 문제**인가"부터 갈라야 한다. DAG 모양이 이상하면 정의(참조·`depends_on`) 문제이고, 모양은 맞는데 특정 단계만 죽으면 그 단계가 실행하는 작업(권한·데이터·컨테이너) 문제다. 앞엣것은 `pipeline.definition()`으로 JSON을 뽑아 보면 바로 드러난다.
 
+<!-- more -->
 내일은 이 파이프라인이 등록한 모델을 버전으로 관리하고 승인을 거쳐 배포로 연결하는 Model Registry를 다룬다.
+<!-- /more -->
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **SageMaker Pipelines** : ML 작업들을 단계로 묶어 순서대로 자동 실행해 주는 SageMaker 내장 워크플로 서비스.
 - **DAG (방향성 비순환 그래프)** : 실행 순서에 방향이 있고 되돌아오는 고리가 없는 작업 그래프. 워크플로 표현의 표준 모델.
 - **단계(Step)** : 파이프라인을 이루는 작업 한 칸. 전처리·학습·평가·등록 등 유형별로 타입이 정해져 있다.
@@ -278,6 +318,7 @@ execution.wait()   # 완료까지 대기
 - **FailStep** : 파이프라인을 명시적으로 실패 상태로 끝내는 단계. 조건 미충족을 조용히 넘기지 않으려 할 때 쓴다.
 - **PipelineSession** : 파이프라인 정의용 세션. 학습 호출이 즉시 실행되지 않고 단계 인자로만 잡히게 한다.
 - **단계 캐싱(CacheConfig)** : 입력과 설정이 같으면 이전 실행 결과를 재사용해 단계를 건너뛰는 기능. 시간·비용을 아낀다.
+<!-- /more -->
 
 ---
 

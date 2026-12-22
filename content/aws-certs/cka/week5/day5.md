@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 5주차 복습: 트러블슈팅
 
-## 📌 핵심 정리
+오늘은 5주차의 트러블슈팅을 판단 지도와 흔한 수정 패턴으로 묶는다.
 
-- 모든 문제는 가장 값싼 증거부터 본다. `get`, `describe`, 이벤트, 그다음 로그다.
-- 노드: 컨디션을 먼저 보고, 호스트의 kubelet과 containerd를 본다.
-- 컨트롤 플레인: `/etc/kubernetes/manifests`의 정적 Pod. API가 죽으면 `crictl`로 읽는다.
-- 애플리케이션: `logs --previous`, 종료 코드, Pod 상태 이름.
-- 네트워크: Pod, EndpointSlice, Service, DNS, kube-proxy, CNI, NetworkPolicy 순.
-
-![get, describe, 이벤트, 로그 순으로 증거를 모은다.](/diagrams/cka-w5-evidence-order.svg)
-
-## 한 장 판단 지도
+## 1. 증거부터 모으기
 
 | 보이는 것 | 첫 명령 | 의심 영역 |
 |---|---|---|
@@ -23,9 +16,11 @@
 | Service 무응답 | `kubectl get endpointslices` | 셀렉터, readiness, 포트 |
 | 이름 조회 실패 | CoreDNS Pod 확인 | DNS, egress 정책 |
 
-## 기억할 파일과 명령
+```demo
+evidence-order-cka
+```
 
-### 경로
+## 2. 기억할 경로와 명령
 
 | 경로 | 내용 |
 |---|---|
@@ -35,8 +30,6 @@
 | `/etc/kubernetes/pki` | 인증서 |
 | `/var/log/pods` | 컨테이너 로그 파일 |
 | `/etc/cni/net.d` | CNI 설정 |
-
-### 명령 흐름
 
 ```bash
 kubectl get nodes,pods -A -o wide
@@ -50,15 +43,15 @@ crictl logs CONTAINER_ID
 kubeadm certs check-expiration
 ```
 
-## 시험 습관
+```check
+q: API 서버가 죽었을 때 컨테이너 로그를 보는 명령은?
+- kubectl logs
++ crictl logs
+- helm history
+why: crictl은 런타임과 직접 통신합니다.
+```
 
-- 과제를 읽고 `ssh`로 들어갈 호스트를 적는다. 중첩 SSH는 지원되지 않으므로 다음 호스트 전에 `exit`한다.
-- 하나만 바꾸고 확인한다. 여러 수정을 쌓지 않는다.
-- 매니페스트 백업은 manifests 디렉터리 밖에 둔다.
-- 서비스 조치는 `systemctl enable --now`로 영속화한다.
-- 네임스페이스와 이름을 포함해 최종 상태가 과제 문장과 맞는지 확인한다.
-
-## 흔한 수정 패턴
+## 3. 흔한 수정 패턴
 
 | 장애 | 조치 |
 |---|---|
@@ -73,15 +66,42 @@ kubeadm certs check-expiration
 - Pod를 소유한 컨트롤러를 고친다. Deployment가 만든 Pod를 고치면 다음 롤아웃에서 사라진다.
 - `ownerReferences`나 Pod 이름 규칙으로 컨트롤러를 찾는다.
 
-## 넘어가기 전 자가 점검
+```demo
+fix-patterns-cka
+```
+
+```check
+q: Deployment가 만든 Pod를 직접 고치면?
++ 다음 롤아웃에서 사라진다
+- 영구 반영된다
+- Deployment가 삭제된다
+why: 소유한 컨트롤러를 고칩니다.
+```
+
+## 4. 시험 습관
+
+- 과제를 읽고 `ssh`로 들어갈 호스트를 적는다. 중첩 SSH는 지원되지 않으므로 다음 호스트 전에 `exit`한다.
+- 하나만 바꾸고 확인한다. 여러 수정을 쌓지 않는다.
+- 매니페스트 백업은 manifests 디렉터리 밖에 둔다.
+- 서비스 조치는 `systemctl enable --now`로 영속화한다.
+- 네임스페이스와 이름을 포함해 최종 상태가 과제 문장과 맞는지 확인한다.
+
+## 5. 자가 점검
 
 - 아무것도 찾아보지 않고 멈춘 kubelet을 복구할 수 있는가?
 - `kubectl`이 거절될 때 볼 세 곳(컨테이너 목록, 컨테이너 로그, kubelet 저널)을 말할 수 있는가?
 - 빈 EndpointSlice에서 셀렉터와 readiness 중 무엇이 문제인지 가릴 수 있는가?
 - DNS가 깨지지 않는 egress 정책을 쓸 수 있는가?
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- 모든 문제는 가장 값싼 증거부터 본다. `get`, `describe`, 이벤트, 그다음 로그다.
+- 노드: 컨디션을 먼저 보고, 호스트의 kubelet과 containerd를 본다.
+- 컨트롤 플레인: `/etc/kubernetes/manifests`의 정적 Pod. API가 죽으면 `crictl`로 읽는다.
+- 애플리케이션: `logs --previous`, 종료 코드, Pod 상태 이름.
+- 네트워크: Pod, EndpointSlice, Service, DNS, kube-proxy, CNI, NetworkPolicy 순.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/tasks/debug/`.
 
 ### 과제 1. 노드와 Pod의 복합 장애
@@ -140,14 +160,13 @@ kubectl get events -n shop --field-selector type=Warning --sort-by=.lastTimestam
 head /tmp/warnings.txt
 ```
 
-## 📖 용어
-
 - **트리아지(triage)** : 증상을 빠르게 분류해 문제 계층을 찾는 것.
 - **이벤트** : 객체에 일어난 일을 담는 수명이 짧은 기록.
 - **정적 Pod** : kubelet이 로컬 매니페스트로 실행하는 Pod.
 - **엔드포인트** : Service 트래픽을 실제로 받는 주소와 포트.
 - **readiness 프로브** : Pod가 트래픽을 받아도 되는지 정하는 검사.
 - **종료 코드** : 프로세스가 어떻게 끝났는지 알려주는 숫자.
+<!-- /more -->
 
 ## 📝 연습 문제
 

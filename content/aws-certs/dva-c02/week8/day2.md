@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - CodeDeploy: 배포라는 가장 위험한 순간을 안전하게
 
-운영 중인 서비스에서 가장 위험한 순간은 언제일까. 트래픽 폭증? DB 장애? Google의 SRE 책은 서비스 장애의 약 70%가 운영 중인 시스템의 변경에서 비롯된다고 설명한다. 그래서 가장 위험한 순간은 **"배포 직후"**다. 이유는 단순하다 — 배포가 끝났다는 사실 자체가 "지금까지 안 보이던 변경이 한꺼번에 사용자에게 노출됐다"는 뜻이기 때문이다.
+오늘은 배포다. CodeDeploy가 EC2, Lambda, ECS에서 각각 어떻게 트래픽을 옮기고 되돌리는지 본다.
 
-CodeDeploy는 그 위험한 순간을 안전하게 만드는 도구다. "한 번에 다 바꾸지 말고 조금씩, 검증하면서, 문제 발생 시 즉시 되돌릴 수 있도록" 배포를 진행한다. DVA-C03 시험에서 CodeDeploy는 주요 영역이다. 특히 **배포 대상별 차이(EC2 vs Lambda vs ECS)**, **Blue/Green vs Canary vs Linear의 구분**, **appspec.yml의 라이프사이클 훅 순서**를 알아야 한다.
-
-## CodeDeploy의 설계 사상: 배포를 "오케스트레이션"으로 본다
+## 1. 배포를 오케스트레이션
 
 CodeDeploy가 풀려는 문제는 "파일을 서버에 복사한다"가 아니라 "여러 노드에서 일어나는 상태 전환을 안전하게 조율한다"이다. 이 차이가 중요하다. 단순 파일 복사는 `rsync`나 `scp`로 끝나지만, production 배포는 ① 트래픽을 잠깐 빼고 ② 기존 프로세스를 종료하고 ③ 새 파일을 받고 ④ 의존성을 설치하고 ⑤ 프로세스를 시작하고 ⑥ 헬스 체크를 하고 ⑦ 트래픽을 다시 넣는, 7단계 이상의 순서가 있는 작업이다. 한 단계라도 실패하면 다음 단계로 넘어가면 안 되고, 여러 인스턴스에 걸쳐 일관된 순서로 진행돼야 한다.
 
@@ -12,9 +11,13 @@ CodeDeploy는 각 배포를 하나의 state machine으로 모델링한다 — �
 
 CodeDeploy Agent는 EC2 인스턴스에서 1분마다 CodeDeploy 컨트롤 플레인에 polling한다("새 배포가 있나?"). HTTP long-polling이 아닌 짧은 폴링 모델인데, 이는 ① 에이전트 구현 단순성 ② AWS 서버 부하 분산 ③ 일시적 네트워크 단절에서의 회복성 때문이다. 단점은 "배포 시작 명령 후 실제 시작까지 평균 30초 지연"이다. "왜 CodeDeploy가 즉시 시작하지 않는가?"라는 질문의 답은 이 polling 모델이다.
 
-## 배포 대상 3종의 본질적 차이
+<!-- more -->
+운영 중인 서비스에서 가장 위험한 순간은 언제일까. 트래픽 폭증? DB 장애? Google의 SRE 책은 서비스 장애의 약 70%가 운영 중인 시스템의 변경에서 비롯된다고 설명한다. 그래서 가장 위험한 순간은 **"배포 직후"**다. 이유는 단순하다 — 배포가 끝났다는 사실 자체가 "지금까지 안 보이던 변경이 한꺼번에 사용자에게 노출됐다"는 뜻이기 때문이다.
 
-CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는데, 내부 동작이 완전히 다르다. 같은 "CodeDeploy"라는 이름을 쓰지만 사실은 세 가지 별개 서비스에 가깝다.
+CodeDeploy는 그 위험한 순간을 안전하게 만드는 도구다. "한 번에 다 바꾸지 말고 조금씩, 검증하면서, 문제 발생 시 즉시 되돌릴 수 있도록" 배포를 진행한다. DVA-C03 시험에서 CodeDeploy는 주요 영역이다. 특히 **배포 대상별 차이(EC2 vs Lambda vs ECS)**, **Blue/Green vs Canary vs Linear의 구분**, **appspec.yml의 라이프사이클 훅 순서**를 알아야 한다.
+<!-- /more -->
+
+## 2. 대상 세 종류
 
 | 차원 | EC2/온프레미스 | Lambda | ECS |
 |------|---------------|--------|-----|
@@ -27,11 +30,15 @@ CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는
 
 > ⚠️ **함정**: "ECS에서 In-Place 배포를 사용하려면?"이라는 질문은 함정이다. **ECS는 CodeDeploy로 Blue/Green만 지원**한다. ECS 자체의 rolling update 기능은 CodeDeploy를 안 쓰고 ECS 서비스가 직접 하는 별개 메커니즘이다. 시험에서 "CodeDeploy로 ECS Blue/Green"이 나오면 정답이지만, "CodeDeploy로 ECS In-Place"는 존재하지 않는다.
 
-## EC2 배포의 라이프사이클: 정확히 어떻게 흐르는가
+```demo
+w8-target-dva-c02
+```
 
-EC2 배포의 핵심은 라이프사이클 훅이다. CodeDeploy Agent가 각 단계를 순차적으로 실행하고, 각 단계에서 사용자가 정의한 스크립트가 실패하면 전체 배포가 실패 처리된다.
+<!-- more -->
+CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는데, 내부 동작이 완전히 다르다. 같은 "CodeDeploy"라는 이름을 쓰지만 사실은 세 가지 별개 서비스에 가깝다.
+<!-- /more -->
 
-![CodeDeploy 인플레이스 배포의 7개 이벤트 순서와 사용자 스크립트·agent 구분, ApplicationStop은 이전 revision 스크립트를 실행](/diagrams/dva-c02-w8-codedeploy-lifecycle.svg)
+## 3. EC2 라이프사이클 훅
 
 ```
 In-Place 배포 (7단계)
@@ -51,8 +58,6 @@ Green(교체) 인스턴스: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterA
 ```
 
 `DownloadBundle`과 `Install`은 사용자 정의가 불가능한 agent 내부 단계다. 이를 모르면 "BeforeInstall에서 파일을 미리 받으려 했는데 안 됐다"고 오해하기 쉽다. Bundle은 zip/tar로 패키징돼 있고 agent가 `/opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/deployment-archive`에 푼다. BeforeInstall은 그 압축 풀린 디렉터리에는 접근 가능하지만 destination(예: `/var/www/html`)으로 복사되기 직전 상태다.
-
-ValidateService는 Kubernetes의 readiness/liveness probe와 같은 역할을 한다.
 
 ```yaml
 version: 0.0
@@ -104,9 +109,25 @@ hooks:
 
 `ApplicationStop` 훅은 **이전 revision의 스크립트**가 실행된다. 즉 v1 → v2 배포 시 ApplicationStop은 v1에 들어있던 스크립트가 돌아간다. 이걸 모르고 "ApplicationStop에서 새 기능을 추가했는데 안 돌더라"는 경우가 있는데, 이번 배포에서 추가한 스크립트는 **다음 배포 때** ApplicationStop으로 처음 실행된다. 시험에 나오는 미세한 동작이다.
 
-## 배포 구성: AllAtOnce가 정말 위험한가
+```demo
+w8-hooks-dva-c02
+```
 
-CodeDeploy의 "Deployment Configuration"은 한 번에 몇 개 인스턴스에 동시 배포할지 결정한다.
+```check
+q: 새 버전이 제대로 떴는지 검사하는 훅은?
+- BeforeInstall
++ ValidateService
+- ApplicationStop
+why: 마지막에 서비스 동작을 확인합니다.
+```
+
+<!-- more -->
+EC2 배포의 핵심은 라이프사이클 훅이다. CodeDeploy Agent가 각 단계를 순차적으로 실행하고, 각 단계에서 사용자가 정의한 스크립트가 실패하면 전체 배포가 실패 처리된다.
+
+ValidateService는 Kubernetes의 readiness/liveness probe와 같은 역할을 한다.
+<!-- /more -->
+
+## 4. 배포 구성
 
 | 구성 | 동시 배포 | "성공" 기준 | 시험 키워드 |
 |------|----------|-------------|-------------|
@@ -117,11 +138,13 @@ CodeDeploy의 "Deployment Configuration"은 한 번에 몇 개 인스턴스에 �
 
 AllAtOnce가 "1개만 성공해도 deployment 자체는 success"라는 정의는 직관과 어긋난다. 이유는 "deployment status"와 "service availability"가 별개라는 CodeDeploy의 철학 때문이다. 배포 자체는 끝났고 그 결과 fleet의 1개 인스턴스라도 새 버전을 받았다면 의도한 작업은 완료된 것 — 다만 그 결과로 서비스가 가용한지는 별개 문제이고 CloudWatch Alarm으로 판단해야 한다는 분리다. 운영 시 함정이 된다.
 
+<!-- more -->
+CodeDeploy의 "Deployment Configuration"은 한 번에 몇 개 인스턴스에 동시 배포할지 결정한다.
+
 Netflix는 자체 배포 도구 Spinnaker에서 "Rolling Red/Black" 패턴을 쓰는데, 이는 CodeDeploy의 OneAtATime + ValidateService를 매우 엄격하게 검증하는 패턴과 본질이 같다. 한 인스턴스에 새 버전 배포 → 1-5분 트래픽 받게 두고 메트릭 관찰 → 정상이면 다음 인스턴스, 비정상이면 즉시 롤백. CodeDeploy의 OneAtATime + CloudWatch Alarm + Auto Rollback 조합으로 거의 동일한 효과를 만들 수 있다.
+<!-- /more -->
 
-## Blue/Green: 두 환경을 통째로 띄우는 사치
-
-In-Place 배포는 같은 인스턴스의 파일을 교체한다. 빠르고 비용이 안 들지만 롤백이 어렵다 — 이전 파일이 이미 사라졌기 때문이다. Blue/Green은 **새 ASG를 통째로 띄워** 새 인스턴스에 v2를 배포하고, ALB Target Group을 새 ASG로 swap한다. 잘못되면 원래 ASG로 swap만 되돌리면 끝.
+## 5. Blue/Green
 
 ```
 [ALB] ──── Production Listener (port 80)
@@ -133,8 +156,6 @@ In-Place 배포는 같은 인스턴스의 파일을 교체한다. 빠르고 비�
    └── [배포 진행 시 Listener Rule이 green으로 전환]
 ```
 
-Blue/Green의 trade-off:
-
 | 항목 | 값 |
 |------|-----|
 | 인프라 비용 | 검증 기간 동안 2배 |
@@ -144,9 +165,17 @@ Blue/Green의 trade-off:
 
 Blue/Green 배포 후 "원본(Blue) ASG는 어떻게 되는가?"가 시험에 나온다. 옵션은 두 가지. ① **즉시 종료**(Terminate original instances immediately) ② **지정 시간 후 종료**(Wait N minutes then terminate). 후자는 swap 후에도 잠깐 Blue를 살려두면 빠른 롤백이 가능한 안전망 역할이다. 보통 5분~1시간 사이로 설정한다.
 
-## Lambda 배포: alias의 routing-config로 트래픽을 자른다
+```demo
+w8-bluegreen-dva-c02
+```
 
-Lambda는 EC2와 완전히 다른 메커니즘이다. 파일을 어디 복사하는 게 아니라 **함수의 새 버전을 publish하고, alias의 routing-config로 트래픽 비율을 조정**한다.
+<!-- more -->
+In-Place 배포는 같은 인스턴스의 파일을 교체한다. 빠르고 비용이 안 들지만 롤백이 어렵다 — 이전 파일이 이미 사라졌기 때문이다. Blue/Green은 **새 ASG를 통째로 띄워** 새 인스턴스에 v2를 배포하고, ALB Target Group을 새 ASG로 swap한다. 잘못되면 원래 ASG로 swap만 되돌리면 끝.
+
+Blue/Green의 trade-off:
+<!-- /more -->
+
+## 6. Lambda 배포
 
 ```python
 # Lambda alias 트래픽 분할 (Boto3)
@@ -165,8 +194,6 @@ lambda_client.update_alias(
     }
 )
 ```
-
-CodeDeploy의 Lambda 배포는 이 update_alias 호출을 미리 정의된 schedule로 자동화한다. 사전 정의 구성은 다음 9가지다.
 
 | Configuration | 첫 전환 비율 | 두 번째 전환까지 대기 | 완전 전환 시점 |
 |---------------|-------------|---------------------|---------------|
@@ -199,6 +226,21 @@ Hooks:
   - AfterAllowTraffic: post-traffic-validation-fn      # 전환 완료 후 검증
 ```
 
+BeforeAllowTraffic 훅이 실패하면 새 버전 트래픽 0%로 즉시 롤백된다. AfterAllowTraffic 훅이 실패하면 이미 전환이 끝난 상태에서 다시 이전 버전으로 자동 롤백된다 — 즉 두 훅 모두 자동 롤백 trigger가 된다. 시험에 "Lambda 배포 중 검증 실패 시 동작"이 나오면 이 두 훅과 자동 롤백을 같이 본다.
+
+```check
+q: Canary10Percent5Minutes는 어떻게 동작할까?
++ 10%를 보내고 5분 뒤 나머지 전부
+- 5분마다 10%씩
+- 5%를 10분 동안
+why: Canary는 두 번에, Linear는 일정 간격으로 나눕니다.
+```
+
+<!-- more -->
+Lambda는 EC2와 완전히 다른 메커니즘이다. 파일을 어디 복사하는 게 아니라 **함수의 새 버전을 publish하고, alias의 routing-config로 트래픽 비율을 조정**한다.
+
+CodeDeploy의 Lambda 배포는 이 update_alias 호출을 미리 정의된 schedule로 자동화한다. 사전 정의 구성은 다음 9가지다.
+
 훅에서 호출되는 Lambda 함수는 마지막에 반드시 `PutLifecycleEventHookExecutionStatus` API를 호출해 Succeeded/Failed를 보고해야 한다. 안 하면 timeout(기본 1시간)까지 배포가 멈춰 있는다.
 
 ```python
@@ -217,12 +259,9 @@ def lambda_handler(event, context):
         status='Succeeded' if success else 'Failed'
     )
 ```
+<!-- /more -->
 
-BeforeAllowTraffic 훅이 실패하면 새 버전 트래픽 0%로 즉시 롤백된다. AfterAllowTraffic 훅이 실패하면 이미 전환이 끝난 상태에서 다시 이전 버전으로 자동 롤백된다 — 즉 두 훅 모두 자동 롤백 trigger가 된다. 시험에 "Lambda 배포 중 검증 실패 시 동작"이 나오면 이 두 훅과 자동 롤백을 같이 본다.
-
-## CloudWatch Alarm 기반 자동 롤백
-
-배포 중 또는 직후에 에러율이 폭증하면 자동으로 롤백하고 싶다. CodeDeploy는 CloudWatch Alarm과 통합돼 있다.
+## 7. 자동 롤백
 
 ```yaml
 # DeploymentGroup 설정 (CloudFormation 발췌)
@@ -243,9 +282,11 @@ DeploymentGroup:
 
 `IgnorePollAlarmFailure`가 `false`이면 CloudWatch에서 알람 상태를 조회 못 할 때 배포가 fail-stop한다. 보안상 보수적이지만 CloudWatch 일시 장애 때 배포가 막힌다. `true`로 두면 알람 조회 실패 시 배포를 그냥 진행 — 가용성 우선. 둘 다 정답이 없고 운영 정책에 따라 다르다.
 
-## ECS Blue/Green: Target Group을 통째로 swap
+<!-- more -->
+배포 중 또는 직후에 에러율이 폭증하면 자동으로 롤백하고 싶다. CodeDeploy는 CloudWatch Alarm과 통합돼 있다.
+<!-- /more -->
 
-ECS는 CodeDeploy 사용 시 Blue/Green만 가능하다. 동작 원리는 EC2 Blue/Green과 비슷하지만, 인스턴스가 아니라 **Task definition revision**이 단위다.
+## 8. ECS Blue/Green
 
 ```
 [ALB Production Listener:80]
@@ -259,21 +300,15 @@ ECS는 CodeDeploy 사용 시 Blue/Green만 가능하다. 동작 원리는 EC2 Bl
        └── Target Group "green"
 ```
 
-배포 흐름:
-
 1. CodeDeploy가 ECS service에 새 task definition으로 task를 띄움 (Green)
 2. Green task가 모두 healthy 상태가 되면 Production listener를 Green으로 전환
 3. (선택) 지정 시간 동안 Blue task를 살려둠 (빠른 롤백을 위한 안전망)
 4. 시간 경과 후 Blue task 종료
 
-ECS Blue/Green을 쓰려면 네 가지가 필요하다.
-
 - ALB Target Group **2개**
 - Production Listener와 (선택적) Test Listener 구성
 - ECS service의 `deploymentController.type`을 `CODE_DEPLOY`로 설정
 - task definition + load balancer info를 명시한 appspec.json 파일
-
-한 가지라도 빠지면 배포 시작 자체가 실패한다. 시험에서 "ECS Blue/Green 사전 조건"이 나오면 이 4가지가 모두 답.
 
 ```json
 {
@@ -303,7 +338,17 @@ ECS Blue/Green을 쓰려면 네 가지가 필요하다.
 }
 ```
 
-## 다른 배포 도구와의 비교
+<!-- more -->
+ECS는 CodeDeploy 사용 시 Blue/Green만 가능하다. 동작 원리는 EC2 Blue/Green과 비슷하지만, 인스턴스가 아니라 **Task definition revision**이 단위다.
+
+배포 흐름:
+
+ECS Blue/Green을 쓰려면 네 가지가 필요하다.
+
+한 가지라도 빠지면 배포 시작 자체가 실패한다. 시험에서 "ECS Blue/Green 사전 조건"이 나오면 이 4가지가 모두 답.
+<!-- /more -->
+
+## 정리: 도구와 에이전트
 
 | 차원 | CodeDeploy | Spinnaker | Argo Rollouts | Octopus Deploy |
 |------|-----------|-----------|---------------|----------------|
@@ -312,8 +357,6 @@ ECS Blue/Green을 쓰려면 네 가지가 필요하다.
 | Canary | Lambda만 native, EC2는 fleet 부분 배포 | 풍부 (자동 분석) | 풍부 (Prometheus 통합) | 제한적 |
 | 학습 곡선 | 낮음 | 매우 높음 | 중간 | 낮음 |
 | IAM 통합 | 네이티브 | OIDC 가능 | K8s ServiceAccount | 외부 통합 |
-
-## CodeDeploy Agent 운영 팁
 
 ```bash
 # Amazon Linux 2 설치
@@ -335,15 +378,17 @@ tail -f /opt/codedeploy-agent/deployment-root/deployment-logs/codedeploy-agent-d
 ls /opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/logs/
 ```
 
-Agent는 Ruby로 만들어져 있어 Ruby가 설치돼 있어야 동작한다. 최소 컨테이너 이미지에 Ruby가 없으면 agent 설치가 실패한다.
-
-## 정리
-
 CodeDeploy의 본질은 "배포라는 위험한 순간을 여러 작은 단계로 쪼개고, 각 단계마다 검증과 롤백 메커니즘을 박아 놓는 것"이다. EC2에서는 라이프사이클 훅으로, Lambda에서는 alias 가중치로, ECS에서는 task definition swap으로 같은 사상을 다른 방식으로 구현한다.
 
-다음 글에서는 이 모든 단계를 자동으로 흘려보내는 오케스트레이터 — **CodePipeline** — 을 본다. 소스 변경 감지부터 빌드, 테스트, 승인, 배포까지의 전체 흐름을 코드로 관리하는 방법, 그리고 멀티 리전·멀티 계정 파이프라인의 패턴까지 짚는다.
+<!-- more -->
+### CodeDeploy Agent 운영 팁
 
----
+Agent는 Ruby로 만들어져 있어 Ruby가 설치돼 있어야 동작한다. 최소 컨테이너 이미지에 Ruby가 없으면 agent 설치가 실패한다.
+
+### 정리
+
+다음 글에서는 이 모든 단계를 자동으로 흘려보내는 오케스트레이터 — **CodePipeline** — 을 본다. 소스 변경 감지부터 빌드, 테스트, 승인, 배포까지의 전체 흐름을 코드로 관리하는 방법, 그리고 멀티 리전·멀티 계정 파이프라인의 패턴까지 짚는다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

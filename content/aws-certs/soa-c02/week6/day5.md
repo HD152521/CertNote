@@ -1,10 +1,20 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 종합 복습: CloudFormation 운영 완전 정복
 
+6주차를 복습한다. 스택 상태, 나누는 패턴, 자주 틀리는 지점을 다시 본다.
+
+## 1. 개념 맵
+
+
+
+```demo
+w6d5-1-soa-c02
+```
+
+<!-- more -->
 Week 6는 CloudFormation을 단순 "인프라 생성 도구"에서 "대규모 조직의 운영 플랫폼"으로 바라보는 주간이었다. Day 1의 템플릿 구조와 스택 라이프사이클에서 시작해, Day 2의 변경 안전 관리(Change Set, Drift, Rollback Trigger), Day 3의 대규모 IaC 패턴(Nested/Cross-Stack/StackSets), Day 4의 템플릿 너머의 인프라 코드(AWS CDK, Terraform, Git)까지 이어졌다. 자가 서비스 계층인 Service Catalog는 Day 3의 멀티 계정 패턴과 함께 다룬다.
 
 SOA-C03에서 CloudFormation은 단순 API 암기 문제가 아니다. "어떤 상황에서 어떤 도구를 선택해야 하는가", "이 변경이 Replacement를 유발하는가", "스택이 이 상태일 때 어떤 복구 방법이 가능한가"를 판단하는 능력을 측정한다. 이 복습은 그 판단력을 기르는 데 집중한다.
-
-## Week 6 핵심 개념 맵
 
 ```
 CloudFormation 운영 플랫폼
@@ -33,10 +43,9 @@ CloudFormation 운영 플랫폼
  cfn-signal (readiness 확인)        - CDK (코드 → CloudFormation)
  AutoScalingRollingUpdate           - Terraform (상태 파일) / Git
 ```
+<!-- /more -->
 
-![ROLLBACK_COMPLETE, UPDATE_ROLLBACK_FAILED, DELETE_FAILED 상태와 각각의 복구 방법](/diagrams/soa-c02-w6-stack-recovery.svg)
-
-## 핵심 비교표: 혼동하기 쉬운 개념들
+## 2. 패턴 비교
 
 **스택 패턴 비교:**
 
@@ -48,6 +57,15 @@ CloudFormation 운영 플랫폼
 | 주요 제약 | 부모 삭제 시 자식도 삭제 | Import 중 Export 변경 불가 | SCP/Permission 충돌 주의 |
 | 사용 사례 | 단일 앱 컴포넌트 분리 | 팀 간 VPC/IAM 공유 | 조직 보안/컴플라이언스 표준 |
 
+```check
+q: 템플릿을 여러 리전·계정에 한 번에?
+- Cross-Stack Reference
++ StackSets
+- Nested Stack
+why: Nested와 Cross-Stack은 한 리전 안의 구성입니다.
+```
+
+<!-- more -->
 **변경 안전 도구 비교:**
 
 | 항목 | Change Set | Drift Detection | Stack Policy | Rollback Trigger |
@@ -79,8 +97,9 @@ CloudFormation 운영 플랫폼
 | 운영 함정 | 업데이트 중 Replacement | construct를 옮기면 논리 ID 변경 | 상태 유실·동시 쓰기 |
 
 > 💡 **관련 이론**: CloudFormation의 전체 설계는 분산 시스템 이론의 "State Reconciliation" 패턴이다. Kubernetes 컨트롤러가 desired state와 current state를 지속적으로 비교해 수렴시키는 것처럼, CloudFormation은 템플릿(desired state)와 실제 AWS 리소스(current state)의 차이를 계산해 변경 작업을 수행한다. Drift Detection은 이 수렴 루프의 "역방향 검사"다. 운영자가 템플릿 밖에서 리소스를 변경했을 때, 현실이 desired state에서 벗어났음을 감지한다. Leslie Lamport의 "State Machine Replication"(1984) 이론이 이 패턴의 이론적 기반이다.
+<!-- /more -->
 
-## 중요 실수 컬렉션: 시험에 나오는 함정
+## 3. 실수 모음
 
 **CloudFormation Template & 스택:**
 
@@ -93,6 +112,7 @@ CloudFormation 운영 플랫폼
 | S3 BucketName 변경이 Replacement인 줄 모름 | 버킷과 데이터 삭제 | DeletionPolicy: Retain 설정 후 Change Set 확인 |
 | Stack Policy 없으면 "모두 거부" 착각 | 의도치 않은 수정 | Stack Policy 없으면 모두 허용이 기본 |
 
+<!-- more -->
 **Nested Stack & Cross-Stack:**
 
 | 실수 | 증상 | 올바른 이해 |
@@ -123,11 +143,15 @@ CloudFormation 운영 플랫폼
 가상의 사례로, 2024년 물류 스타트업 L사에서 CloudFormation으로 관리하던 RDS 인스턴스의 `MultiAZ`를 `false`에서 `true`로 변경했다. 운영자는 "MultiAZ 활성화는 인플레이스 변경"이라고 알고 있었다. 그러나 해당 인스턴스의 엔진 버전이 함께 업그레이드되는 경우 Replacement가 트리거될 수 있었다. Change Set을 사용했다면 `Replacement: Conditional`을 보고 추가 확인을 했을 것이다. 결과적으로 RDS가 교체되어 새 엔드포인트가 생겼고, 애플리케이션 연결 설정을 변경하지 못한 서버들이 5분간 DB 접속 실패를 겪었다. 이후 모든 RDS 변경은 반드시 Change Set 확인 + `UpdateReplacePolicy: Snapshot` 표준이 됐다.
 
 CloudFormation의 Replacement 판단 기준은 AWS 내부 리소스 핸들러(Resource Handler)가 결정한다. CloudFormation Registry에 등록된 각 리소스 타입의 스키마에 각 속성의 "createOnlyProperties", "readOnlyProperties" 등이 정의돼 있다. "createOnlyProperties"에 해당하는 속성을 변경하면 반드시 Replacement가 발생한다. AWS CLI로 `aws cloudformation describe-type --type RESOURCE --type-name AWS::RDS::DBInstance`를 실행하면 스키마를 확인할 수 있다. 이를 이해하면 "왜 이 속성 변경은 Replacement를 유발하는가"를 외우지 않고도 판단할 수 있다.
+<!-- /more -->
 
-## SOA-C03 시험 핵심 판단 체계
+## 4. 판단 체계
 
 **시나리오: "스택이 X 상태입니다. 어떻게 해야 하는가?"**
 
+> ⚠️ **함정**: DeletionPolicy와 UpdateReplacePolicy는 "스택 삭제"와 "업데이트 중 교체"라는 완전히 다른 상황에 적용된다. RDS를 보호하려면 **두 가지를 모두** 설정해야 한다. `DeletionPolicy: Snapshot`만 있고 `UpdateReplacePolicy`가 없으면, 스택 삭제 시에는 스냅샷이 생기지만 업데이트 중 교체가 발생할 때는 기존 RDS가 스냅샷 없이 삭제된다. 시험에서 "RDS 변경 시 데이터 손실을 방지하려면?" 문제의 완전한 답은 `UpdateReplacePolicy: Snapshot`이다.
+
+<!-- more -->
 ```
 Stack 상태별 대응:
 
@@ -191,8 +215,7 @@ Stack 실수 삭제 방지:
 특정 리소스 수정 방지:
   Stack Policy + Deny Update:Replace/Delete
 ```
-
-> ⚠️ **함정**: DeletionPolicy와 UpdateReplacePolicy는 "스택 삭제"와 "업데이트 중 교체"라는 완전히 다른 상황에 적용된다. RDS를 보호하려면 **두 가지를 모두** 설정해야 한다. `DeletionPolicy: Snapshot`만 있고 `UpdateReplacePolicy`가 없으면, 스택 삭제 시에는 스냅샷이 생기지만 업데이트 중 교체가 발생할 때는 기존 RDS가 스냅샷 없이 삭제된다. 시험에서 "RDS 변경 시 데이터 손실을 방지하려면?" 문제의 완전한 답은 `UpdateReplacePolicy: Snapshot`이다.
+<!-- /more -->
 
 ## 📝 종합 연습 문제
 

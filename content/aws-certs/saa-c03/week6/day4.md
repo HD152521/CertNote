@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 컨테이너: ECS, EKS, Fargate, ECR
 
-컨테이너는 2013년 Docker가 등장하면서 애플리케이션 배포를 바꿨다. "내 로컬에서는 되는데 서버에서는 안 된다"는 문제의 근본 원인인 환경 불일치를 컨테이너 이미지라는 불변의 실행 단위로 해결했다. 하지만 컨테이너 수십 개, 수백 개를 어떻게 관리하는가라는 새로운 문제가 등장했다. 이것이 컨테이너 오케스트레이션의 영역이다. AWS는 자체 오케스트레이터인 ECS와 Kubernetes 표준을 따르는 EKS, 그리고 두 가지 모두에서 동작하는 서버리스 실행 엔진 Fargate를 제공한다.
+오늘은 컨테이너 서비스(ECR, ECS, EKS, Fargate)를 다룬다.
 
-**관련 이론 — Linux 컨테이너 격리 원리**: 컨테이너의 격리는 Linux 커널의 두 가지 기능 위에 구축된다. **namespaces**는 프로세스가 볼 수 있는 자원을 제한한다 — PID(프로세스 트리), Network(네트워크 인터페이스), Mount(파일시스템), UTS(호스트명), IPC(프로세스 간 통신), User(UID/GID) namespace가 조합되어 컨테이너를 만든다. **cgroups(Control Groups)**는 CPU, 메모리, I/O, 네트워크 대역폭을 컨테이너 단위로 제한한다. Docker는 이 커널 기능 위에 편리한 이미지 빌드·배포 레이어를 추가한 것이다. 2015년 OCI(Open Container Initiative) 표준이 제정되어 컨테이너 이미지 형식과 런타임이 표준화됐고, 이후 containerd, CRI-O 등 다양한 런타임이 생겨났다.
-
-## 컨테이너 vs VM — 격리 수준의 차이
+## 1. 컨테이너와 VM
 
 컨테이너와 VM은 모두 격리된 실행 환경을 제공하지만 격리 레이어가 다르다. VM은 하드웨어를 가상화해서 각 VM이 독립된 커널을 가진다. 컨테이너는 호스트 OS 커널을 공유하면서 Linux namespaces와 cgroups로 프로세스를 격리한다.
 
@@ -20,7 +19,21 @@ Lambda의 Firecracker MicroVM은 이 중간 지점이다. 커널을 공유하지
 
 **더 깊이 — 컨테이너 런타임 표준화 과정**: 2014년 Docker 독점 시대에서 2015년 CNCF(Cloud Native Computing Foundation) 설립과 함께 표준화가 시작됐다. OCI(Open Container Initiative)가 이미지 스펙과 런타임 스펙을 정의했고, Kubernetes는 2020년 Docker를 컨테이너 런타임으로 deprecated 처리하고 CRI(Container Runtime Interface)로 교체했다. 현재 Kubernetes의 기본 런타임은 containerd다. AWS EKS도 1.24 버전부터 containerd를 기본으로 사용한다. 이 변화는 SAA-C03 시험에 직접 출제되지 않지만, EKS 노드 업그레이드 시 호환성 문제로 나타날 수 있다.
 
-## ECR — 컨테이너 이미지 레지스트리
+```check
+q: Fargate 태스크의 격리 방식은?
+- 호스트 커널 공유
++ 태스크별 Firecracker MicroVM
+- 같은 EC2 공유
+why: 태스크마다 별도 경량 VM 위에서 실행되어 EC2 Launch Type보다 격리가 강합니다.
+```
+
+<!-- more -->
+컨테이너는 2013년 Docker가 등장하면서 애플리케이션 배포를 바꿨다. "내 로컬에서는 되는데 서버에서는 안 된다"는 문제의 근본 원인인 환경 불일치를 컨테이너 이미지라는 불변의 실행 단위로 해결했다. 하지만 컨테이너 수십 개, 수백 개를 어떻게 관리하는가라는 새로운 문제가 등장했다. 이것이 컨테이너 오케스트레이션의 영역이다. AWS는 자체 오케스트레이터인 ECS와 Kubernetes 표준을 따르는 EKS, 그리고 두 가지 모두에서 동작하는 서버리스 실행 엔진 Fargate를 제공한다.
+
+**관련 이론 — Linux 컨테이너 격리 원리**: 컨테이너의 격리는 Linux 커널의 두 가지 기능 위에 구축된다. **namespaces**는 프로세스가 볼 수 있는 자원을 제한한다 — PID(프로세스 트리), Network(네트워크 인터페이스), Mount(파일시스템), UTS(호스트명), IPC(프로세스 간 통신), User(UID/GID) namespace가 조합되어 컨테이너를 만든다. **cgroups(Control Groups)**는 CPU, 메모리, I/O, 네트워크 대역폭을 컨테이너 단위로 제한한다. Docker는 이 커널 기능 위에 편리한 이미지 빌드·배포 레이어를 추가한 것이다. 2015년 OCI(Open Container Initiative) 표준이 제정되어 컨테이너 이미지 형식과 런타임이 표준화됐고, 이후 containerd, CRI-O 등 다양한 런타임이 생겨났다.
+<!-- /more -->
+
+## 2. ECR
 
 Amazon Elastic Container Registry(ECR)는 Docker 이미지와 OCI 아티팩트를 저장하는 완전 관리형 레지스트리다. DockerHub의 AWS 버전이지만, IAM을 통한 접근 제어, KMS 암호화, VPC 엔드포인트, Cross-Region 복제 등 엔터프라이즈 기능이 통합된다.
 
@@ -34,13 +47,21 @@ Amazon Elastic Container Registry(ECR)는 Docker 이미지와 OCI 아티팩트�
 
 > ⚠️ **함정 — ECR VPC Endpoint 2개 필요**: ECR은 VPC Endpoint 설정 시 두 개의 Endpoint가 필요하다. `com.amazonaws.region.ecr.api`(ECR API 호출용)와 `com.amazonaws.region.ecr.dkr`(이미지 레이어 전송용). S3 Gateway Endpoint도 함께 설정해야 한다 — ECR 이미지 레이어가 실제로 S3에 저장되기 때문이다. 셋 중 하나라도 빠지면 프라이빗 서브넷에서 이미지 pull이 실패한다.
 
-## ECS — AWS 네이티브 컨테이너 오케스트레이터
+```demo
+ecr-pull
+```
+
+```check
+q: 프라이빗 서브넷 Fargate가 인터넷 없이 ECR 이미지를 받으려면?
+- ecr.api 하나만
++ ecr.api, ecr.dkr, S3 Gateway 엔드포인트
+- NAT 없이 불가능
+why: 레이어가 S3에 있어 셋 모두 필요합니다.
+```
+
+## 3. ECS 핵심 개념
 
 Amazon Elastic Container Service(ECS)는 AWS가 2014년 출시한 자체 컨테이너 오케스트레이터다. Kubernetes와 다른 독자적인 개념 모델을 사용한다.
-
-### ECS 핵심 개념
-
-![Cluster 안의 Service 가 Task Definition 청사진으로 N개의 Task 를 유지하고 각 Task 는 컨테이너를 담으며, Cluster 의 용량은 EC2 인스턴스나 Fargate 가 제공한다.](/diagrams/saa-c03-w6-ecs-hierarchy.svg)
 
 **Task Definition(태스크 정의)**: 컨테이너 실행 방법을 JSON으로 정의하는 청사진. 하나 이상의 컨테이너를 포함하며, 각 컨테이너의 이미지, CPU, 메모리, 포트, 환경변수, 볼륨 마운트, 로깅 설정, IAM 역할을 지정한다. 버전 관리(Revision)가 가능하며, 배포는 Task Definition Revision 번호로 관리된다.
 
@@ -62,7 +83,15 @@ Amazon Elastic Container Service(ECS)는 AWS가 2014년 출시한 자체 컨테�
 | Task Execution Role | kubelet credential | 에이전트 AWS 권한 |
 | Fargate | Fargate / Virtual Kubelet | 서버리스 실행 엔진 |
 
-### EC2 Launch Type vs Fargate
+```check
+q: "이 Task Definition으로 N개 태스크를 항상 유지하라"는 선언은?
+- Cluster
++ Service
+- Task Role
+why: Service가 원하는 개수를 유지하고 로드밸런서와 연동합니다.
+```
+
+## 4. EC2 Launch Type과 Fargate
 
 | 항목 | EC2 Launch Type | Fargate |
 |------|----------------|---------|
@@ -79,7 +108,11 @@ Fargate의 격리 강점: 각 Fargate 태스크는 별도의 경량 VM(Firecrack
 
 **사례(일반 시나리오) — CI/CD 빌드 파이프라인의 Fargate 전환**: 빌드 파이프라인을 Fargate로 옮기면 유휴 EC2 노드 관리 비용이 사라진다. 빌드 수요에 따라 수초 내에 Fargate 태스크가 시작되고, 빌드 완료 후 자동 종료되어 실제 사용 시간만 과금된다. 빌드 워커에 Fargate Spot을 적용하면 비용을 추가로 줄일 수 있다.
 
-## 네트워킹 모드 — awsvpc가 표준인 이유
+```demo
+ecs-launch-pick
+```
+
+## 5. 네트워킹 모드
 
 ECS 태스크의 네트워킹 모드는 `bridge`, `host`, `awsvpc` 세 가지다.
 
@@ -97,12 +130,37 @@ ALB와 ECS 연결: awsvpc 모드에서 ALB Target Group을 IP 타입으로 생�
 
 **더 깊이 — awsvpc 모드의 ENI 제한**: awsvpc 모드에서 각 태스크에 ENI가 생성되므로, EC2 인스턴스당 최대 ENI 수에 제한이 걸릴 수 있다. 예를 들어 `m5.large`는 ENI 3개, `m5.xlarge`는 4개, `m5.24xlarge`는 15개까지 지원한다. 따라서 EC2 Launch Type + awsvpc 모드에서는 인스턴스 타입에 따라 한 호스트에서 실행할 수 있는 태스크 수가 제한된다. AWS가 이를 해결하기 위해 **ENI Trunking**(trunk ENI 1개가 최대 120개 branch ENI를 지원)을 제공하지만, 인스턴스 타입 제한이 있다. Fargate는 이 제한이 없다 — 각 태스크가 별도의 MicroVM이므로.
 
-## IAM 권한 — Task Role과 Task Execution Role
+```check
+q: 태스크마다 보안 그룹을 적용하려면?
+- bridge
++ awsvpc
+- host
+why: awsvpc는 태스크마다 ENI와 프라이빗 IP를 가집니다.
+```
+
+## 6. Task Role과 Execution Role
 
 ECS에서 IAM 권한은 두 레이어로 나뉜다. 이 두 개를 혼동하면 권한 오류가 발생한다.
 
 **Task Execution Role**: ECS 에이전트(컨트롤 플레인)가 태스크를 시작하는 데 필요한 권한. ECR에서 이미지를 pull하고, CloudWatch Logs에 로그를 쓰고, Secrets Manager에서 비밀값을 읽어 컨테이너 환경변수에 주입한다.
 
+**Task Role**: 컨테이너 안의 애플리케이션 코드가 AWS 서비스를 호출하는 권한. "이 ECS 태스크가 S3 버킷을 읽고 DynamoDB에 쓰는" 권한이 Task Role에 있어야 한다.
+
+> ⚠️ **함정 — EC2 Instance Profile 오염**: EC2 Launch Type에서 ECS를 실행할 때 EC2 Instance Profile도 존재한다. Task Role이 설정되지 않으면 컨테이너 안의 AWS SDK가 Instance Profile의 자격증명을 사용할 수 있다. 이렇게 되면 같은 호스트의 모든 태스크가 동일한 인스턴스 권한을 갖게 된다 — 최소 권한 원칙(Principle of Least Privilege) 위반이다. Task Role을 항상 개별 서비스에 맞게 설정하고, ECS 에이전트 메타데이터 엔드포인트(`169.254.170.2`)를 통해서만 자격증명이 발급되도록 제어해야 한다. Fargate는 Instance Profile 자체가 없어서 이 문제가 발생하지 않는다.
+
+```demo
+ecs-roles
+```
+
+```check
+q: 컨테이너 안 앱이 S3를 읽는 권한은 어디에 둘까?
+- Task Execution Role
++ Task Role
+- EC2 Instance Profile
+why: 앱 코드 권한은 Task Role이고, Instance Profile은 모든 태스크가 공유해 위험합니다.
+```
+
+<!-- more -->
 ```json
 {
   "Effect": "Allow",
@@ -119,30 +177,9 @@ ECS에서 IAM 권한은 두 레이어로 나뉜다. 이 두 개를 혼동하면 
   ]
 }
 ```
+<!-- /more -->
 
-**Task Role**: 컨테이너 안의 애플리케이션 코드가 AWS 서비스를 호출하는 권한. "이 ECS 태스크가 S3 버킷을 읽고 DynamoDB에 쓰는" 권한이 Task Role에 있어야 한다.
-
-```
-[ ECS 에이전트 ]
-       │ Task Execution Role
-       │ - ECR에서 이미지 pull
-       │ - CloudWatch에 로그 전송
-       │ - Secrets Manager에서 비밀값 읽기 (컨테이너 시작 전)
-       ▼
-[ 태스크 (컨테이너) ]
-       │ Task Role
-       │ - S3 GetObject/PutObject
-       │ - DynamoDB PutItem/GetItem
-       │ - SNS Publish, SQS SendMessage
-       ▼
-[ AWS 서비스 ]
-```
-
-![Task Execution Role 은 ECS 에이전트가 이미지 pull·로그 전송·비밀값 읽기에 쓰고, Task Role 은 컨테이너 안 애플리케이션 코드가 S3·DynamoDB·SNS·SQS 를 호출하는 데 쓴다.](/diagrams/saa-c03-w6-task-role-vs-execution-role.svg)
-
-> ⚠️ **함정 — EC2 Instance Profile 오염**: EC2 Launch Type에서 ECS를 실행할 때 EC2 Instance Profile도 존재한다. Task Role이 설정되지 않으면 컨테이너 안의 AWS SDK가 Instance Profile의 자격증명을 사용할 수 있다. 이렇게 되면 같은 호스트의 모든 태스크가 동일한 인스턴스 권한을 갖게 된다 — 최소 권한 원칙(Principle of Least Privilege) 위반이다. Task Role을 항상 개별 서비스에 맞게 설정하고, ECS 에이전트 메타데이터 엔드포인트(`169.254.170.2`)를 통해서만 자격증명이 발급되도록 제어해야 한다. Fargate는 Instance Profile 자체가 없어서 이 문제가 발생하지 않는다.
-
-## EKS — Kubernetes 표준 위의 관리형 서비스
+## 7. EKS와 ECS 고르기
 
 Amazon Elastic Kubernetes Service(EKS)는 Kubernetes 컨트롤 플레인(etcd, API Server, Controller Manager, Scheduler)을 AWS가 관리하는 서비스다. 고객은 워커 노드와 애플리케이션 Pod만 관리한다.
 
@@ -158,7 +195,7 @@ Amazon Elastic Kubernetes Service(EKS)는 Kubernetes 컨트롤 플레인(etcd, A
 - 컨트롤 플레인 비용 없음 (EKS는 클러스터당 시간당 $0.10)
 - AWS 도구 친숙도가 높은 팀
 
-### IRSA — Pod별 IAM 권한 부여
+## 8. IRSA
 
 EKS에서 Pod가 AWS 서비스를 호출하려면 IAM 권한이 필요하다. EC2 Instance Profile을 사용하면 같은 노드의 모든 Pod가 같은 권한을 갖게 된다 — ECS의 Instance Profile 오염 문제와 동일하다. IRSA(IAM Roles for Service Accounts)가 이를 해결한다.
 
@@ -170,6 +207,23 @@ IRSA 동작 방식:
 5. AWS SDK가 토큰을 사용해 STS `AssumeRoleWithWebIdentity` 호출
 6. STS가 임시 자격증명 발급 → Pod가 지정된 IAM Role의 권한으로 AWS 서비스 호출
 
+이 구성으로 `my-app` Pod만 S3 읽기 권한을 갖고, 같은 노드의 다른 Pod는 해당 권한이 없다.
+
+**관련 이론 — OIDC와 Web Identity Federation**: IRSA의 기반은 OIDC(OpenID Connect, RFC 8485)와 STS Web Identity Federation이다. OIDC는 OAuth 2.0 위에 구축된 인증 레이어로, EKS가 각 Pod의 Service Account에 대해 JWT 형태의 OIDC 토큰을 발급한다. IAM의 신뢰 정책(Trust Policy)에 OIDC Provider ARN과 `sub` 조건(특정 namespace의 특정 service account)을 명시하면, 해당 조건을 만족하는 토큰만 AssumeRole이 허용된다. 이 메커니즘은 Lambda의 실행 역할, EC2의 Instance Profile과 같은 원리지만 Kubernetes 환경에 맞게 확장된 것이다. 2023년 AWS는 더 간단한 **EKS Pod Identity**를 출시했는데, OIDC 설정 없이 EKS 네이티브 API로 Pod에 IAM Role을 직접 연결할 수 있다.
+
+```demo
+irsa-flow
+```
+
+```check
+q: EKS에서 Pod별로 IAM 권한을 주는 방법은?
+- Instance Profile
++ IRSA(Service Account와 IAM Role 연결)
+- Task Role
+why: Instance Profile은 같은 노드의 모든 Pod가 공유합니다.
+```
+
+<!-- more -->
 ```yaml
 # Kubernetes Service Account with IRSA
 apiVersion: v1
@@ -190,12 +244,9 @@ spec:
   - name: app
     image: my-app:latest
 ```
+<!-- /more -->
 
-이 구성으로 `my-app` Pod만 S3 읽기 권한을 갖고, 같은 노드의 다른 Pod는 해당 권한이 없다.
-
-**관련 이론 — OIDC와 Web Identity Federation**: IRSA의 기반은 OIDC(OpenID Connect, RFC 8485)와 STS Web Identity Federation이다. OIDC는 OAuth 2.0 위에 구축된 인증 레이어로, EKS가 각 Pod의 Service Account에 대해 JWT 형태의 OIDC 토큰을 발급한다. IAM의 신뢰 정책(Trust Policy)에 OIDC Provider ARN과 `sub` 조건(특정 namespace의 특정 service account)을 명시하면, 해당 조건을 만족하는 토큰만 AssumeRole이 허용된다. 이 메커니즘은 Lambda의 실행 역할, EC2의 Instance Profile과 같은 원리지만 Kubernetes 환경에 맞게 확장된 것이다. 2023년 AWS는 더 간단한 **EKS Pod Identity**를 출시했는데, OIDC 설정 없이 EKS 네이티브 API로 Pod에 IAM Role을 직접 연결할 수 있다.
-
-### EKS 노드 타입
+## 9. EKS 노드 타입
 
 | 항목 | Managed Node Groups | Self-Managed | Fargate Profiles |
 |------|--------------------|--------------|----|
@@ -211,7 +262,7 @@ Fargate Profiles는 특정 Kubernetes Namespace와 Label Selector와 매칭되�
 
 **사례(일반 시나리오) — EKS + Karpenter**: 트래픽 폭증에 대응하기 위해 EKS에 Karpenter(오픈소스 node autoscaler, AWS가 개발해 2023년 CNCF에 기부)를 도입할 수 있다. 기존 Cluster Autoscaler보다 노드 프로비저닝이 빠르고, 필요한 인스턴스 타입(Spot 포함)을 실시간으로 선택해 비용을 줄이며, 피크 이후 자동으로 축소된다.
 
-## 배포 전략 — Rolling, Blue/Green, Canary
+## 10. 배포 전략
 
 **Rolling 업데이트 (기본)**: ECS Service의 기본 배포 방식. 새 태스크를 나눠서 시작하고 구 태스크를 종료한다. `minimumHealthyPercent`(기존 태스크 최소 유지 비율)와 `maximumPercent`(최대 총 태스크 비율)로 동시에 존재하는 태스크 수를 제어.
 
@@ -220,8 +271,6 @@ Fargate Profiles는 특정 Kubernetes Namespace와 Label Selector와 매칭되�
 **Blue/Green (CodeDeploy 통합)**: 새 버전(Green)을 기존 버전(Blue)과 병렬로 완전히 배포한 뒤, ALB Listener Rule로 트래픽을 전환한다. 검증 후 Blue를 종료하거나, 문제 발견 시 원클릭 롤백.
 
 **Canary**: Blue/Green의 변형. 트래픽의 일부(예: 10%)를 먼저 새 버전에 보내고, 정해진 시간 뒤 나머지를 전환한다. 같은 크기(예: 10%)씩 여러 번 올리는 방식은 Linear다. CodeDeploy가 CloudWatch Alarm을 모니터링하여 에러율이 임계치를 넘으면 자동 롤백. 새 버전의 실환경 테스트가 가능하다.
-
-![Rolling 은 태스크를 나눠 교체, Blue/Green 은 병렬 배포 후 트래픽 전환, Canary 는 10% 다음 100% 로 넘기며 알람 시 롤백하는 시간 흐름 비교](/diagrams/saa-c03-w6-deploy-strategies.svg)
 
 **더 깊이 — ECS 배포 전략 비교**:
 
@@ -233,7 +282,19 @@ Fargate Profiles는 특정 Kubernetes Namespace와 Label Selector와 매칭되�
 
 금융 시스템이나 결제 서비스처럼 롤백이 중요한 경우 Blue/Green. 새 기능의 영향이 불확실한 경우 Canary. 일반적인 서비스 업데이트는 Rolling이 적합하다.
 
-## 다른 클라우드와의 비교
+```demo
+deploy-pick
+```
+
+```check
+q: 결제 서비스처럼 롤백이 중요하다. 알맞은 배포는?
+- Rolling
++ Blue/Green
+- 한 번에 교체
+why: 트래픽 전환으로 빠르게 되돌릴 수 있습니다.
+```
+
+## 11. 다른 클라우드와 비교
 
 | 항목 | AWS ECS/EKS | GCP Cloud Run/GKE | Azure Container Apps/AKS |
 |------|-------------|-------------------|--------------------------|
@@ -249,7 +310,7 @@ GCP GKE Autopilot은 노드 관리가 필요 없다는 점에서 AWS Fargate + E
 
 **사례(일반 시나리오) — 대규모 마이크로서비스의 EKS 운영**: 수천 개의 마이크로서비스가 동작하는 환경에서는 Kubernetes의 CRD(Custom Resource Definition)와 Operator 패턴으로 자동 카나리, 지역별 배포, 카오스 엔지니어링 훅 같은 조직 특유의 배포 요구사항을 추상화할 수 있다. Spinnaker 같은 CD 플랫폼과 EKS의 통합이 핵심이 된다.
 
-## CLI로 ECS Fargate 서비스 배포
+## 12. 명령어로 확인
 
 ```bash
 # ECR 레포지토리 생성 (이미지 스캔 + KMS 암호화)
@@ -375,7 +436,9 @@ eksctl create iamserviceaccount \
   --override-existing-serviceaccounts
 ```
 
+<!-- more -->
 **함정 — Fargate Spot 중단 대비**: Fargate Spot은 최대 70% 저렴하지만 AWS가 용량 회수 시 2분 전에 SIGTERM을 보내고 태스크를 중단한다. 상태 유지(stateful) 작업에는 사용하면 안 되고, 중단 시 재시도가 자연스러운 배치 작업이나 Spot 중단 시 Fargate(On-Demand)로 자동 전환되는 Capacity Provider Strategy를 구성해야 한다. ECS Capacity Provider Strategy에서 `base=1`을 On-Demand Fargate에 설정하면 최소 1개 태스크는 항상 On-Demand로 보장되고, 나머지는 Spot으로 실행된다.
+<!-- /more -->
 
 ## 정리
 
@@ -388,8 +451,6 @@ AWS 컨테이너 서비스는 ECR(이미지 저장) → ECS 또는 EKS(오케스
 - **보안 격리 우선**: Fargate (Firecracker MicroVM, 공유 커널 없음).
 
 내일은 6주차 전체를 복습하며 Lambda, API Gateway, Step Functions, 컨테이너의 선택 기준을 시나리오 문제로 굳힌다.
-
----
 
 ## 📝 연습 문제
 

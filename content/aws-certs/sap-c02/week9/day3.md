@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - EMR, Glue, MWAA: 분산 처리 엔진의 내부와 빅데이터 오케스트레이션
 
 빅데이터 처리를 처음 설계하는 엔지니어는 보통 "어떤 서비스를 쓸까"부터 고민한다. EMR? Glue? Athena? 하지만 이 셋은 경쟁 관계가 아니라 같은 엔진(Apache Spark)을 서로 다른 운영 모델로 감싼 것에 가깝다. EMR은 Spark를 클러스터로 직접 운영하게 해주고, Glue는 Spark를 서버리스로 추상화하며, Athena는 Spark/Presto 위에 SQL 인터페이스만 노출한다. 그래서 "무엇을 쓰느냐"의 진짜 질문은 "이 워크로드에서 클러스터를 얼마나 직접 통제해야 하는가, 운영 부담을 어디까지 AWS에 넘길 것인가"이다.
@@ -10,9 +11,11 @@ SAP-C03 시험에서 이 영역은 "수만 개 노드로 페타바이트를 처�
 
 문제는 MapReduce가 모든 중간 결과를 디스크에 쓴다는 것이었다. 반복(iterative) 알고리즘(머신러닝, 그래프 처리)은 같은 데이터를 수십 번 도는데, 매 단계마다 HDFS에 쓰고 다시 읽으니 디스크 I/O가 병목이 됐다. 2009년 버클리 AMPLab의 Matei Zaharia가 만든 **Spark**가 이를 뒤집었다. Spark는 중간 결과를 메모리에 유지(in-memory computing)하고, 연산을 **RDD(Resilient Distributed Dataset)**라는 불변(immutable) 추상화로 표현한다. RDD는 실제 데이터를 들고 있지 않고 "어떻게 만들어지는지의 계보(lineage)"만 기록한다. 노드가 죽어 일부 파티션이 사라지면, 계보를 따라 그 부분만 다시 계산해 복원한다. 체크포인트 없이도 장애 복구가 되는 이 설계가 Spark를 표준으로 만들었다.
 
+<!-- more -->
 Spark의 핵심은 **lazy evaluation(지연 평가)**과 **DAG 실행**이다. `map`, `filter` 같은 변환(transformation)은 즉시 실행되지 않고 계보에만 기록된다. `count`, `collect`, `save` 같은 액션(action)이 호출되는 순간에야 Spark가 전체 변환 사슬을 보고 최적 실행 계획(DAG)을 세운 뒤 한 번에 실행한다. 덕분에 불필요한 중간 단계를 합치고(operator fusion) 셔플을 최소화할 수 있다. DataFrame API를 쓰면 여기에 **Catalyst 옵티마이저**와 **Tungsten 실행 엔진**이 더해져, SQL처럼 선언적으로 쓴 코드가 컬럼 프루닝·조건 푸시다운·코드 생성을 거쳐 RDD보다 훨씬 빠르게 돈다. 그래서 실무·시험 모두 "RDD보다 DataFrame/Spark SQL"이 정석이다.
 
 **셔플(shuffle)**이 분산 처리의 가장 비싼 연산인 이유. `groupBy`, `join`, `reduceByKey` 같은 와이드 변환(wide transformation)은 같은 키를 같은 노드로 모아야 한다. 이때 모든 노드가 서로에게 데이터를 주고받는 all-to-all 네트워크 통신이 발생하고, 중간 결과를 디스크에 쓴 뒤(shuffle write) 다시 읽는다(shuffle read). 1억 행 조인이 느린 건 연산 자체가 아니라 셔플 때문인 경우가 대부분이다. 그래서 최적화는 셔플을 줄이는 방향으로 간다 — 작은 테이블은 **broadcast join**(전 노드에 복제해 셔플 제거), 파티셔닝을 미리 맞춰 co-location 유도, `repartition` 남용 회피. Redshift의 분산 키(Day 42)가 노드 간 셔플을 줄이려는 것과 정확히 같은 원리다.
+<!-- /more -->
 
 ## EMR — Hadoop/Spark 클러스터를 매니지드로
 
@@ -22,6 +25,19 @@ EMR(Elastic MapReduce)은 Hadoop 생태계(Spark, Hive, Presto/Trino, HBase, Fli
 - **Core 노드**: HDFS DataNode 역할(데이터 저장)을 하면서 작업도 실행한다. HDFS 데이터를 들고 있으므로 Spot으로 돌렸다가 중단되면 데이터 일부가 사라지고 복제·복구 부담이 생긴다. 그래서 보통 On-Demand나 신중한 Spot 비율로 운영한다.
 - **Task 노드**: HDFS 없이 순수하게 작업만 실행한다. 데이터를 들고 있지 않으므로 중단돼도 잃을 게 없다 — **Spot의 완벽한 대상**이다. 비용 최적화는 "Task 노드를 Spot으로 채우는 것"으로 시작한다.
 
+```demo
+w9d3-2-sap-c02
+```
+
+```check
+q: Spot에 가장 알맞은 EMR 노드는?
+- Primary
+- Core
++ Task
+why: Task 노드는 데이터가 없어 중단돼도 손실이 없습니다.
+```
+
+<!-- more -->
 이 역할 분리가 EMR 비용 최적화의 출발점이다. Master/Core는 안정적인 On-Demand로 최소 구성하고, 무거운 연산 용량은 값싼 Spot Task 노드로 탄력 확장한다.
 
 EMR이 데이터를 어디에 두느냐가 아키텍처를 가른다. 전통 Hadoop은 데이터를 HDFS(Core 노드의 로컬 디스크)에 두고 "연산을 데이터가 있는 곳으로 보낸다"는 **data locality**를 추구했다. 그런데 클라우드에서는 **EMRFS**를 통해 데이터를 S3에 두는 패턴이 표준이 됐다. 이러면 컴퓨팅과 스토리지가 분리되어(Day 42의 RA3와 같은 철학), 잡이 끝나면 클러스터를 통째로 내려 비용을 0으로 만들 수 있고(transient cluster), 같은 S3 데이터에 여러 클러스터를 띄울 수 있다. 단점은 S3가 HDFS보다 지연이 크다는 것이지만, EMRFS의 S3 최적화 커미터와 Parquet 컬럼 프루닝이 이를 상당히 메운다. SAP 관점에서 "잡이 끝나면 클러스터를 없애 비용 절감"은 거의 항상 S3(EMRFS) 기반 transient cluster다.
@@ -29,18 +45,21 @@ EMR이 데이터를 어디에 두느냐가 아키텍처를 가른다. 전통 Had
 **Instance Fleets vs Instance Groups**. EMR에서 노드를 구성하는 두 방식이다. Instance Groups는 노드 그룹마다 단일 인스턴스 타입을 지정한다 — 단순하지만 그 타입의 Spot 재고가 마르면 용량을 못 채운다. **Instance Fleets**는 한 그룹(예: Task)에 여러 인스턴스 타입(m5.xlarge, m5a.xlarge, m4.xlarge…)을 가중치와 함께 섞고, "총 32 vCPU만 채우면 됨" 식의 목표 용량(target capacity)을 지정한다. EMR이 가장 싸고 가용한 타입 조합으로 알아서 채우고, 어떤 타입의 Spot이 중단되면 다른 타입으로 자동 대체한다. 그래서 시험에서 "Spot 중단에 강건하면서 비용 최적"은 거의 **Instance Fleets + Spot 다중 타입**이 답이다.
 
 Yelp는 일찍부터 EMR을 대규모로 운영한 회사로, 수백 개 EMR 클러스터를 매일 띄우고 내리며 페타바이트급 로그를 Spark/MapReduce로 처리했다. 핵심 패턴은 "잡별 transient cluster" — 데이터는 S3에 영구 보관하고, 처리할 때만 클러스터를 띄워 Task 노드를 Spot으로 채운 뒤 끝나면 즉시 종료해 컴퓨팅 비용을 최소화했다. 교훈은 두 가지다. (1) 장수(long-running) 클러스터보다 잡 단위 transient 클러스터가 비용·격리 면에서 유리하고, (2) S3를 진실의 원천(source of truth)으로 두면 클러스터는 언제든 죽여도 되는 일회용 자원이 된다. SAP 시험의 "비용 최적 배치 처리"는 이 패턴을 반복해서 묻는다.
+<!-- /more -->
 
 ## EMR 배포 모델 — EC2, EKS, Serverless
 
 EMR은 같은 엔진을 세 가지 런타임으로 제공한다. 무엇을 고르느냐는 "운영 통제 vs 운영 부담"의 트레이드오프다.
-
-![EMR 배포 모델 3종: EC2는 클러스터를 직접 관리해 통제력이 최대, EKS는 기존 EKS 위에 Pod로 실행, Serverless는 클러스터 없이 작업만 제출](/diagrams/sap-c02-w9-emr-deployment-models.svg)
 
 - **EMR on EC2**(전통): 위에서 설명한 클러스터. 최대 통제력(커스텀 AMI, 부트스트랩 액션, 모든 Hadoop 컴포넌트). 클러스터 관리 책임이 가장 크다.
 - **EMR on EKS**: Spark 잡을 기존 EKS(Kubernetes) 클러스터 위에서 Pod로 실행한다. 이미 EKS로 컨테이너 플랫폼을 표준화한 조직이 Spark 워크로드를 같은 인프라·같은 IAM·같은 관측 도구로 통합할 때 적합하다. 빅데이터 팀과 앱 팀이 같은 K8s 자원 풀을 공유해 활용률을 높인다.
 - **EMR Serverless**(2022): 클러스터 사이징·노드 관리가 아예 없다. 잡을 제출하면 AWS가 필요한 만큼 워커를 띄워 실행하고 끝나면 회수한다. 워크로드가 가변적이거나 클러스터 운영을 하기 싫을 때 최적. 용량 산정 실수로 인한 과/부족 프로비저닝이 사라진다.
 
 > ⚠️ **함정**: "EMR Serverless가 항상 더 싸고 좋다"는 오해. Serverless는 워커 실행 시간(vCPU·메모리·시간)으로 과금되며, 잡 시작 시 워커를 데우는 약간의 지연과 커스텀 네이티브 라이브러리·특정 Hadoop 컴포넌트 제약이 있다. 24시간 빽빽하게 도는 정상 워크로드라면 잘 튜닝한 EC2 클러스터(특히 Spot Fleet)가 더 저렴할 수 있고, HBase처럼 장수 클러스터가 필요한 컴포넌트는 Serverless로 못 돌린다. 시험에서 "간헐적·가변·운영 부담 회피"는 Serverless, "장수·풀 컨트롤·특수 컴포넌트"는 EC2.
+
+```demo
+w9d3-3-sap-c02
+```
 
 ## EMR vs Glue vs Athena — 같은 Spark, 다른 운영 모델
 
@@ -57,9 +76,13 @@ EMR은 같은 엔진을 세 가지 런타임으로 제공한다. 무엇을 고�
 
 판단 흐름은 이렇다. "SQL로 충분하고 애드혹 질의"면 **Athena**. "정형 ETL인데 클러스터 운영은 싫다"면 **Glue**. "무거운 반복 처리, 커스텀 Spark 튜닝, Hive/HBase/Flink 같은 풀 스택"이 필요하면 **EMR**. 셋이 Glue Data Catalog를 공통 메타스토어로 공유하므로, 같은 테이블 정의를 세 엔진이 모두 본다는 점이 중요하다.
 
-**Glue Job Bookmark**가 증분 처리를 하는 원리. 매일 도는 ETL이 어제 처리한 파일을 또 처리하면 비용과 중복이 생긴다. Job Bookmark는 잡 실행마다 "어디까지 처리했는지"의 상태(S3 객체의 마지막 수정 시각·경로, JDBC 소스의 기준 컬럼 값 등)를 체크포인트로 저장한다. 다음 실행은 이 북마크 이후의 새 데이터만 골라 처리한다. 본질적으로 스트리밍의 오프셋(offset) 관리와 같은 발상을 배치에 적용한 것이다. 시험에서 "매일 도는 Glue 잡이 이미 처리한 데이터를 또 처리한다 / 증분만 처리하고 싶다"는 Job Bookmark 활성화가 답이다. (안티패턴: 북마크를 켜고도 잡 로직이 매번 전체를 다시 읽도록 짜면 무의미하다.)
+```demo
+w9d3-4-sap-c02
+```
 
-![EMR, Glue, Athena를 엔진, 운영 부담, 과금 단위, 통제력으로 나란히 비교](/diagrams/sap-c02-w9-emr-glue-athena-positioning.svg)
+<!-- more -->
+**Glue Job Bookmark**가 증분 처리를 하는 원리. 매일 도는 ETL이 어제 처리한 파일을 또 처리하면 비용과 중복이 생긴다. Job Bookmark는 잡 실행마다 "어디까지 처리했는지"의 상태(S3 객체의 마지막 수정 시각·경로, JDBC 소스의 기준 컬럼 값 등)를 체크포인트로 저장한다. 다음 실행은 이 북마크 이후의 새 데이터만 골라 처리한다. 본질적으로 스트리밍의 오프셋(offset) 관리와 같은 발상을 배치에 적용한 것이다. 시험에서 "매일 도는 Glue 잡이 이미 처리한 데이터를 또 처리한다 / 증분만 처리하고 싶다"는 Job Bookmark 활성화가 답이다. (안티패턴: 북마크를 켜고도 잡 로직이 매번 전체를 다시 읽도록 짜면 무의미하다.)
+<!-- /more -->
 
 ## Glue의 나머지 구성요소 — Crawler, Catalog, DataBrew
 
@@ -74,6 +97,10 @@ Glue Data Catalog가 **Hive Metastore 호환**이라는 점이 생태계 전체�
 Airflow의 핵심 모델은 **DAG(Directed Acyclic Graph)**다. 워크플로우를 "순환 없는 방향 그래프"로 표현해 작업 간 의존성을 명시한다. 순환이 없다는 제약이 중요한데, A→B→A 같은 순환이 있으면 영원히 끝나지 않는 데드락이 생기기 때문이다. DAG는 Python 코드로 정의하므로, 조건 분기·동적 태스크 생성·외부 시스템 연동을 코드의 표현력으로 자유롭게 짤 수 있다. EMR·Glue·Athena·Step Functions 등을 호출하는 Operator가 풍부해, 한 DAG에서 멀티 서비스 파이프라인을 엮는다.
 
 DAG는 컴퓨터과학에서 의존성·스케줄링 문제의 보편적 추상화다. 빌드 시스템(Makefile, Bazel), 패키지 의존성 해결, Spark의 실행 계획, 심지어 Git 커밋 그래프가 모두 DAG다. 핵심 연산은 **위상 정렬(topological sort)** — "선행 작업이 끝난 것부터 순서대로" 실행 순서를 정하는 것이다. Airflow 스케줄러가 매 순간 하는 일이 바로 이 위상 정렬이다: 의존성이 모두 충족된(upstream이 성공한) 태스크를 찾아 실행 큐에 넣는다. 순환이 있으면 위상 정렬이 불가능하므로 DAG라는 이름에 "Acyclic"이 붙는다.
+
+```demo
+w9d3-6-sap-c02
+```
 
 ## MWAA vs Step Functions — 오케스트레이션의 두 철학
 
@@ -90,7 +117,21 @@ AWS에는 오케스트레이션 도구가 둘 있다. MWAA(Airflow)와 Step Func
 
 선택 기준: **이미 Airflow를 쓰거나 멀티클라우드 이식성·복잡한 Python 로직·풍부한 데이터 Operator가 필요하면 MWAA**. **순수 AWS 환경에서 서버리스로 운영 부담 0, 이벤트 기반, 상시 비용 회피가 중요하면 Step Functions**. 시험에서 "Python DAG / Airflow 마이그레이션 / 이식성"은 MWAA, "서버리스 / AWS 깊은 통합 / 운영 0 / 상태 전이 과금"은 Step Functions로 갈린다.
 
+```demo
+w9d3-7-sap-c02
+```
+
+```check
+q: "MWAA는 매니지드이므로 비용이 거의 없다"는?
+- 맞다
++ 오답. 환경(웹서버·스케줄러·워커)이 상시 가동되어 비용이 든다
+- 정답
+why: 환경 가동 시간으로 과금됩니다.
+```
+
+<!-- more -->
 > ⚠️ **함정**: MWAA는 "매니지드"지만 비용이 0이 아니다. Airflow 환경(웹서버·스케줄러·최소 워커)이 잡이 없어도 상시 떠 있어 시간당 비용이 계속 발생한다. 반면 Step Functions는 워크플로우가 안 돌면 비용도 0에 수렴한다. "간헐적으로만 도는 워크플로우인데 상시 비용을 줄이고 싶다"면 MWAA가 아니라 Step Functions(또는 EventBridge + Step Functions)가 맞다. "복잡한 데이터 DAG인데 이미 Airflow 자산이 있다"가 MWAA의 정당한 자리다.
+<!-- /more -->
 
 ## 다른 클라우드와의 비교 — 같은 엔진, 다른 이름
 
@@ -111,8 +152,6 @@ AWS에는 오케스트레이션 도구가 둘 있다. MWAA(Airflow)와 Step Func
 EMR·Glue·Athena는 경쟁 서비스가 아니라 **같은 Spark/Presto 엔진을 통제력-운영부담 축에서 다르게 감싼 것**이다. EMR은 풀 컨트롤(클러스터), Glue는 서버리스 ETL(DPU), Athena는 SQL(스캔 과금)이다. EMR 비용 최적화는 Task 노드를 Spot으로 채우고 Instance Fleets로 중단에 강건하게 만드는 것, 그리고 데이터를 S3(EMRFS)에 두어 transient cluster로 운영하는 것이다. MWAA(Airflow DAG)와 Step Functions(ASL)는 이 파이프라인을 오케스트레이션하는데, 전자는 이식성·복잡 로직·상시 자산, 후자는 서버리스·AWS 통합·운영 0으로 갈린다.
 
 SAP 시험 매핑: (1) "EMR Task 비용 최적 + Spot 중단 강건" → Instance Fleets + Spot 다중 타입, (2) "잡 끝나면 클러스터 제거 비용 절감" → S3(EMRFS) transient cluster, (3) "클러스터 없이 가변 Spark" → EMR Serverless, (4) "가벼운 ETL + 클러스터 운영 회피" → Glue, (5) "증분만 처리" → Glue Job Bookmark, (6) "Python DAG·이식성" → MWAA, (7) "서버리스·AWS 통합·운영 0·상시 비용 회피" → Step Functions, (8) "SQL 애드혹" → Athena. 다음 day에서는 데이터 거버넌스(Lake Formation)와 실시간 스트림(MSK)을 본다.
-
----
 
 ## 📝 연습 문제
 

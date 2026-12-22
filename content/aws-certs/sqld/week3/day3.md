@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 3 - 날짜·변환 함수
 
-## 📌 핵심 정리
+오늘은 날짜 연산과 날짜 함수, 형 변환을 본다.
+
+## 1. 오늘의 요점
 
 - Oracle 의 날짜는 **일(day) 단위 숫자**처럼 계산된다. 날짜 ± 숫자 = 날짜, 날짜 − 날짜 = 일수, 날짜 + 날짜 = 오류.
 - `ADD_MONTHS` 는 월을 더하고, 말일에서 출발하면 결과도 **말일**이다. `MONTHS_BETWEEN(a, b)` 는 a − b 의 개월 수다.
@@ -8,7 +12,7 @@
 - 명시적 변환은 `TO_CHAR`(→ 문자), `TO_DATE`(→ 날짜), `TO_NUMBER`(→ 숫자) 세 가지다.
 - 암시적 변환은 DB 가 알아서 타입을 맞추는 것이다. 결과가 **NLS 설정에 따라** 달라지므로 명시적 변환이 안전하다.
 
-## 날짜를 숫자처럼 계산한다
+## 2. 날짜를 숫자처럼 계산한다
 
 Oracle 의 DATE 는 날짜와 시각(시·분·초)을 함께 담는다. 연산의 단위는 **1일**이다.
 
@@ -48,6 +52,19 @@ ORA-00975: date + date not allowed
 
 시각을 더해도 화면에는 날짜만 보일 수 있다. 표시 형식이 `YYYY-MM-DD` 라서다. 값에는 시각이 들어 있다.
 
+```demo
+date-calc-sqld
+```
+
+```check
+q: 다음 중 오류가 나는 것은?
++ 날짜 + 날짜
+- 날짜 - 날짜
+- 날짜 + 7
+why: 날짜끼리는 뺄 수만 있습니다.
+```
+
+<!-- more -->
 ```sql
 SELECT DATE '2026-11-03' + 1/24 AS PLAIN, TO_CHAR(DATE '2026-11-03' + 1/24, 'YYYY-MM-DD HH24:MI:SS') AS FULL_TIME FROM DUAL;
 ```
@@ -57,8 +74,9 @@ PLAIN      FULL_TIME
 ---------- -------------------
 2026-11-03 2026-11-03 01:00:00
 ```
+<!-- /more -->
 
-## 날짜 함수
+## 3. 날짜 함수
 
 | 함수 | 하는 일 | 결과 타입 |
 |------|------|------|
@@ -83,8 +101,6 @@ A          B          C
 - 1월 31일에 한 달을 더하면 2월 31일이 없으므로 **2월의 말일**(28일)이 된다.
 - 2월 28일은 그달의 말일이다. 말일에서 출발하면 결과도 말일이라 3월 28일이 아니라 **3월 31일**이다.
 
-![1월 31일에 한 달을 더하면 2월 말일, 말일인 2월 28일에 더하면 3월 말일이 되는 ADD_MONTHS](/diagrams/sqld-w3-add-months-month-end.svg)
-
 ### MONTHS_BETWEEN
 
 ```sql
@@ -100,6 +116,7 @@ SELECT MONTHS_BETWEEN(DATE '2026-11-03', DATE '2026-08-03') A, MONTHS_BETWEEN(DA
 - 앞 날짜에서 뒤 날짜를 뺀다. 순서를 바꾸면 부호가 바뀐다.
 - 개월 수가 딱 떨어지지 않으면 소수가 나온다. 15일 차이는 `15 / 31` 이라 0.48 정도다.
 
+<!-- more -->
 ### LAST_DAY, NEXT_DAY, EXTRACT
 
 ```sql
@@ -129,8 +146,9 @@ MILLER     1982-01-23       1982          1
 ```
 
 - `EXTRACT` 의 결과는 **숫자**다. 그래서 월이 `06` 이 아니라 `6` 으로 나온다. 두 자리 문자로 받으려면 `TO_CHAR(HIREDATE, 'MM')` 을 쓴다.
+<!-- /more -->
 
-## 날짜에 쓰는 TRUNC 와 ROUND
+## 4. 날짜에 쓰는 TRUNC 와 ROUND
 
 숫자 함수 `TRUNC`·`ROUND` 는 날짜도 받는다. 두 번째 인자가 자릿수 대신 **단위**다.
 
@@ -164,6 +182,11 @@ A                B
 2026-11-03 14:35 2026-11-03 00:00
 ```
 
+```demo
+date-round-sqld
+```
+
+<!-- more -->
 함수를 섞으면 근속 연수, 수습 종료일, 첫 급여일(입사 달의 말일) 같은 값을 낼 수 있다.
 
 ```sql
@@ -177,8 +200,9 @@ CLARK      1981-06-09         45 1981-12-09 1981-06-30
 KING       1981-11-17         44 1982-05-17 1981-11-30
 MILLER     1982-01-23         44 1982-07-23 1982-01-31
 ```
+<!-- /more -->
 
-## 명시적 변환 — TO_CHAR, TO_DATE, TO_NUMBER
+## 5. 명시적 변환 — TO_CHAR, TO_DATE, TO_NUMBER
 
 ```text
               TO_CHAR              TO_DATE
@@ -186,8 +210,6 @@ MILLER     1982-01-23         44 1982-07-23 1982-01-31
         ◀─────────────       ◀─────────────
               TO_NUMBER            TO_CHAR
 ```
-
-![NUMBER와 VARCHAR2 사이는 TO_CHAR로 가고 TO_NUMBER로 돌아오며, VARCHAR2와 DATE 사이는 TO_DATE로 가고 TO_CHAR로 돌아온다](/diagrams/sqld-w3-type-conversion.svg)
 
 ### TO_CHAR — 날짜·숫자를 원하는 모양의 문자로
 
@@ -231,6 +253,15 @@ A             B        C     D
  1,234,567.89 ########  0042  $1,234.50
 ```
 
+```check
+q: 날짜를 문자로 바꾸는 함수는?
+- TO_DATE
++ TO_CHAR
+- TO_NUMBER
+why: TO_ 뒤의 이름이 바뀐 결과의 타입입니다.
+```
+
+<!-- more -->
 - 형식의 자리가 모자라면 값이 잘리는 대신 **`#`** 로 채워진다(B).
 - 앞의 공백 한 칸은 부호(+/−) 자리다.
 
@@ -262,8 +293,9 @@ ORA-01843: An invalid month was specified.
 ```
 
 - 숫자가 아닌 문자를 `TO_NUMBER('ABC')` 로 바꾸려 하면 ORA-01722(숫자 변환 실패) 오류가 난다.
+<!-- /more -->
 
-## 암시적 변환과 그 위험
+## 6. 암시적 변환과 그 위험
 
 타입이 다른 값끼리 연산·비교하면 Oracle 이 한쪽을 자동으로 바꾼다. 이것이 **암시적 변환**이다.
 
@@ -306,6 +338,11 @@ ERROR at line 1:
 ORA-01858: A non-numeric character was found instead of a numeric character.
 ```
 
+```demo
+convert-sqld
+```
+
+<!-- more -->
 > ⚠️ **암시적 변환에 기대면 같은 SQL 이 환경에 따라 결과가 달라진다.** 날짜는 `DATE '1981-12-03'` 리터럴이나 `TO_DATE('1981-12-03', 'YYYY-MM-DD')` 처럼 명시적으로 쓴다. 인덱스가 걸린 컬럼 쪽이 변환되면 인덱스를 못 쓰는 성능 문제도 생긴다.
 
 | 구분 | 명시적 변환 | 암시적 변환 |
@@ -316,9 +353,13 @@ ORA-01858: A non-numeric character was found instead of a numeric character.
 | 권장 | 권장 | 피한다 |
 
 내일은 NULL 을 다른 값으로 바꾸는 NULL 함수와, 조건에 따라 값을 고르는 CASE·DECODE 를 다룬다.
+<!-- /more -->
 
-## 📖 용어
+## 7. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **DATE 타입** : 날짜와 시각(시·분·초)을 함께 담는 Oracle 타입. 연산 단위는 1일이다.
 - **날짜 리터럴** : `DATE 'YYYY-MM-DD'` 로 쓰는 날짜 상수. NLS 설정과 상관없이 해석된다.
 - **SYSDATE** : DB 서버의 현재 날짜와 시각을 돌려주는 함수.
@@ -326,6 +367,7 @@ ORA-01858: A non-numeric character was found instead of a numeric character.
 - **형식 모델** : `'YYYY-MM-DD'`, `'9,999'` 처럼 변환할 모양을 적은 문자열.
 - **명시적 변환** : `TO_CHAR`·`TO_DATE`·`TO_NUMBER` 로 사용자가 타입을 직접 바꾸는 것.
 - **암시적 변환** : 타입이 다른 값을 만났을 때 DB 가 알아서 타입을 맞추는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - Run Command, State Manager, Maintenance Window: 운영 자동화 3종 세트
 
-"prod 서버 전체에 새 환경 변수 추가해야 해요. 지금 바로요." 개발팀 리더의 메시지다. EC2 인스턴스 150대, 모두 `Environment=prod` 태그가 붙어 있다. SSH로 한 대씩? 불가능한 일정이다. 이때 운영자가 꺼내는 것이 Run Command다. 명령을 정의하고, 대상을 태그로 지정하고, 동시성과 에러 한도를 설정한 뒤 실행 버튼을 누르면 150대에 동시에 배포된다. 결과는 S3와 CloudWatch Logs에 자동으로 저장되고, 실패한 인스턴스는 OpsCenter에 OpsItem으로 자동 생성된다.
+오늘은 여러 서버에 일을 시키는 세 도구를 본다. Run Command, State Manager, Maintenance Window다.
 
-오늘 다루는 Run Command, State Manager, Maintenance Window는 "SSM 운영 자동화 3종 세트"다. 이 세 도구는 각각 "지금 한 번(Run Command)", "항상 이 상태로(State Manager)", "이 시간에 이 작업(Maintenance Window)"을 담당한다. 셋의 역할을 명확히 구분하는 것이 SOA-C03 시험의 핵심 포인트 중 하나다.
-
-## Run Command의 내부 동작 원리
+## 1. Run Command
 
 Run Command는 단순해 보이지만 내부적으로 정교한 분산 시스템이다. 운영자가 `send-command`를 호출하면 어떤 일이 일어나는가.
 
@@ -17,11 +16,19 @@ Run Command는 단순해 보이지만 내부적으로 정교한 분산 시스템
 7. **에러 평가**: 현재까지 에러율이 Error Threshold를 초과하면 나머지 배치 실행 중단
 8. **다음 배치**: 에러가 임계값 미만이면 다음 15대를 실행
 
-![Document·대상 선정 뒤 Concurrency 한도로 첫 배치를 풀고, Agent가 폴링해 가져가 실행·결과 반환하며, 에러율이 임계값을 넘으면 중단하고 아니면 다음 배치를 푼다](/diagrams/soa-c02-w5-run-command-flow.svg)
+```demo
+w5d2-1-soa-c02
+```
+
+<!-- more -->
+"prod 서버 전체에 새 환경 변수 추가해야 해요. 지금 바로요." 개발팀 리더의 메시지다. EC2 인스턴스 150대, 모두 `Environment=prod` 태그가 붙어 있다. SSH로 한 대씩? 불가능한 일정이다. 이때 운영자가 꺼내는 것이 Run Command다. 명령을 정의하고, 대상을 태그로 지정하고, 동시성과 에러 한도를 설정한 뒤 실행 버튼을 누르면 150대에 동시에 배포된다. 결과는 S3와 CloudWatch Logs에 자동으로 저장되고, 실패한 인스턴스는 OpsCenter에 OpsItem으로 자동 생성된다.
+
+오늘 다루는 Run Command, State Manager, Maintenance Window는 "SSM 운영 자동화 3종 세트"다. 이 세 도구는 각각 "지금 한 번(Run Command)", "항상 이 상태로(State Manager)", "이 시간에 이 작업(Maintenance Window)"을 담당한다. 셋의 역할을 명확히 구분하는 것이 SOA-C03 시험의 핵심 포인트 중 하나다.
 
 Run Command의 Concurrency 제어는 분산 시스템의 "circuit breaker pattern"과 "bulkhead pattern"을 결합한 설계다. Michael Nygard의 「Release It!」(2007)에서 circuit breaker는 장애 전파를 막는 패턴으로, Error Threshold 초과 시 나머지 실행을 중단하는 것이 정확한 구현이다. Bulkhead(격벽)는 동시 실행 수를 제한해 실패가 전체로 번지지 않도록 격리한다. 운영자가 `--max-concurrency 10%`를 설정하는 것은 이 두 패턴을 동시에 적용하는 것이다. Google SRE Book(Beyer et al., 2016) 13장 "Emergency Response"는 같은 원칙을 "rate limiting"으로 표현한다.
+<!-- /more -->
 
-## Rate Control의 수학: 언제 퍼센트, 언제 절대값?
+## 2. Rate Control
 
 Run Command의 `--max-concurrency`와 `--max-errors`는 퍼센트(%）또는 절대값 중 선택 가능하다. 언제 무엇을 써야 하는가.
 
@@ -33,18 +40,30 @@ Run Command의 `--max-concurrency`와 `--max-errors`는 퍼센트(%）또는 절
 | 긴급 패치 (속도 우선) | 50% | 20% | 빠른 배포, 높은 허용 오차 |
 | 중요 DB 서버 (안정 우선) | 1 | 0 | 한 대씩, 하나도 실패 시 중단 |
 
+```demo
+w5d2-2-soa-c02
+```
+
+```check
+q: 100대 중 실패가 생기면 더 번지지 않게 하려면?
++ max-errors를 낮게
+- max-concurrency를 100%
+- 출력을 끈다
+why: 실패 임계값에 닿으면 남은 대상에 보내지 않습니다.
+```
+
+<!-- more -->
 **퍼센트 계산 예시:**
 - 150대, max-concurrency=10%: ceil(150 × 0.10) = 15대씩 병렬 실행
 - 150대, max-errors=5%: 7대(ceil(150 × 0.05)) 이상 실패 시 중단
 - 실패 7대가 첫 배치(15대)에서 발생하면, 나머지 135대는 실행되지 않는다
 
 `--max-errors "0"`으로 설정하면 단 1개의 실패도 허용하지 않아 즉시 중단된다. 이는 "zero-tolerance rollout"으로, 새 크리티컬 패치가 특정 OS 버전과 호환성 문제가 있는지 모르는 상황에서 한두 대에 먼저 테스트하는 용도로 적합하다. 반면 `--max-errors "100%"`는 모든 실패를 무시하고 전체 대상에 강제 실행하는 것으로, 이미 알려진 일부 비준수 인스턴스가 있어도 전체를 업데이트해야 할 때 사용한다.
+<!-- /more -->
 
-## SSM Document: 명령의 정의
+## 3. SSM Document
 
 Run Command의 실제 실행 내용은 SSM Document(JSON 또는 YAML)에 담긴다. Document는 SSM의 모든 자동화 기능의 기반이다.
-
-**Document Type별 사용 용도:**
 
 | Type | 용도 | 예시 |
 |------|------|------|
@@ -53,6 +72,9 @@ Run Command의 실제 실행 내용은 SSM Document(JSON 또는 YAML)에 담긴�
 | `Session` | Session Manager 세션 | SSM-SessionManagerRunShell |
 | `Policy` | State Manager 정책 적용 | AWS-GatherSoftwareInventory |
 | `Package` | Distributor 패키지 | 사용자 정의 패키지 |
+
+<!-- more -->
+**Document Type별 사용 용도:**
 
 **AWS가 제공하는 주요 Command Document:**
 
@@ -66,11 +88,15 @@ AmazonCloudWatch-ManageAgent - CloudWatch Agent 관리
 ```
 
 SSM Document는 버전 관리를 지원한다. Document의 특정 버전을 `$LATEST`, `$DEFAULT`, 또는 숫자(1, 2, 3...)로 지정할 수 있다. `$LATEST`는 항상 최신 버전이고, `$DEFAULT`는 운영자가 안정 버전으로 지정한 것이다. 운영 환경에서는 항상 `$DEFAULT`나 특정 버전 번호를 명시해 예상치 못한 Document 업데이트로 인한 동작 변화를 막아야 한다. AWS 관리형 Document(`AWS-*`)는 AWS가 업데이트하며 버전 고정이 중요하다. 커스텀 Document는 Git처럼 의미 있는 버전 관리를 적용하고, CI/CD 파이프라인에서 `create-document`→테스트→`update-document-default-version`으로 Blue/Green 배포하는 패턴이 표준이다.
+<!-- /more -->
 
-## Run Command 실전 패턴
+## 4. 실전 패턴
 
 **기본 실행 (태그 기반 대상):**
 
+> ⚠️ **함정**: `--instance-ids`로 직접 지정할 때 최대 50개까지다. 50개 초과 시 Tags 또는 Resource Groups를 사용해야 한다. 또한 Run Command는 실행 시점의 태그 매칭이라 실행 후 태그가 변경돼도 이미 보낸 명령은 영향이 없다. 그리고 명령 실행 결과의 stdout/stderr는 S3에 저장 시 각 인스턴스별 별도 경로(`<prefix>/<CommandId>/<InstanceId>/awsrunshellscript/0.awsrunshellscript/stdout`)로 저장된다.
+
+<!-- more -->
 ```bash
 # 150대 prod 서버에 환경변수 추가
 aws ssm send-command \
@@ -122,14 +148,11 @@ aws ssm send-command \
   --max-concurrency "1" \
   --max-errors "0"
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: `--instance-ids`로 직접 지정할 때 최대 50개까지다. 50개 초과 시 Tags 또는 Resource Groups를 사용해야 한다. 또한 Run Command는 실행 시점의 태그 매칭이라 실행 후 태그가 변경돼도 이미 보낸 명령은 영향이 없다. 그리고 명령 실행 결과의 stdout/stderr는 S3에 저장 시 각 인스턴스별 별도 경로(`<prefix>/<CommandId>/<InstanceId>/awsrunshellscript/0.awsrunshellscript/stdout`)로 저장된다.
-
-## State Manager: Desired State의 지속적 보장
+## 5. State Manager
 
 Run Command가 "지금 한 번"이라면 State Manager는 "항상 이 상태"다. Association이라 불리는 설정 단위가 핵심이다.
-
-**Association의 구성 요소:**
 
 | 구성 요소 | 설명 | 예시 |
 |-----------|------|------|
@@ -140,6 +163,13 @@ Run Command가 "지금 한 번"이라면 State Manager는 "항상 이 상태"다
 | `MaxConcurrency` | 동시 실행 수 | `20%` |
 | `MaxErrors` | 허용 에러 수 | `5%` |
 | `ComplianceLevel` | 실패 시 컴플라이언스 심각도 | `CRITICAL`, `HIGH` |
+
+```demo
+w5d2-3-soa-c02
+```
+
+<!-- more -->
+**Association의 구성 요소:**
 
 **State Manager의 Convergence 동작:**
 
@@ -222,16 +252,11 @@ State Manager의 "desired state convergence" 개념은 제어 이론의 "feedbac
   ]
 }
 ```
+<!-- /more -->
 
-## Maintenance Window: 안전한 시간대에 복잡한 작업 실행
+## 6. Maintenance Window
 
 Maintenance Window는 "패치 일요일 새벽 2시에 하기로 했다"는 운영 정책을 코드로 만드는 도구다. 단순한 cron 스케줄러가 아니라, 복잡한 작업 묶음을 안전하게 실행하는 완전한 워크플로 엔진이다.
-
-**3개 구성 요소의 관계:**
-
-![Maintenance Window의 대상과 우선순위 작업, Cutoff 이후에는 새 작업이 시작되지 않는 시간축](/diagrams/soa-c02-w5-maintenance-window-cutoff.svg)
-
-**Window의 시간 파라미터:**
 
 | 파라미터 | 의미 | 권장값 |
 |----------|------|--------|
@@ -239,14 +264,31 @@ Maintenance Window는 "패치 일요일 새벽 2시에 하기로 했다"는 운�
 | `Duration` | Window 총 지속 시간(시간) | 4 (최소 1, 최대 24) |
 | `Cutoff` | 새 Task 시작 마감(시간) | 1 (Window 종료 1시간 전 차단) |
 
+<!-- more -->
+**3개 구성 요소의 관계:**
+
+**Window의 시간 파라미터:**
+
 **Cutoff의 중요성:** Duration 4시간, Cutoff 1시간이면 실제 새 작업을 시작할 수 있는 시간은 3시간이다. 03:00에 이미 시작한 작업은 04:00이 되어도 계속 실행된다. Cutoff는 "Window가 끝나기 직전에 새 작업이 시작되어 미완료 상태로 끊기는" 상황을 방지한다.
 
 Maintenance Window의 Cutoff 개념은 운영 시스템에서 "graceful shutdown" 패턴과 동일하다. TCP 연결의 FIN/ACK 과정처럼, 새 작업 접수를 먼저 차단하고 진행 중인 작업이 완료되길 기다린다. 쿠버네티스의 `terminationGracePeriodSeconds`도 같은 원리다. 분산 시스템에서 "진행 중인 작업은 완료시키되 새 작업은 받지 않는다"는 원칙은 데이터 무결성의 기본이다. POSIX의 SIGTERM → SIGKILL 시퀀스도 같은 graceful shutdown 철학을 구현한다.
+<!-- /more -->
 
-## CRON 표현식 완전 정복
+## 7. cron 표현식
 
 Maintenance Window의 Schedule은 AWS cron 표현식을 사용한다. AWS cron은 표준 Linux cron과 일부 다르다.
 
+> ⚠️ **함정**: AWS cron은 **UTC 기준**이다. 서울(KST = UTC+9) 새벽 2시에 실행하려면 `cron(0 17 ? * SAT *)` (토요일 17:00 UTC = 일요일 02:00 KST)로 설정해야 한다. 또한 Day-of-month와 Day-of-week를 동시에 지정할 수 없어, 둘 중 하나는 반드시 `?`를 사용해야 한다. `cron(0 2 15 * MON *)`는 유효하지 않고 `cron(0 2 15 * ? *)`(매월 15일) 또는 `cron(0 2 ? * MON *)`(매주 월요일) 중 하나를 선택해야 한다.
+
+```check
+q: AWS cron에서 서울 새벽 3시를 UTC 기준으로 쓰면?
+- 당일 3시
++ 전날 18시
+- 당일 12시
+why: KST는 UTC보다 9시간 빠릅니다.
+```
+
+<!-- more -->
 ```
 AWS cron 형식: cron(분 시 일 월 요일 연도)
               cron(Minutes Hours Day-of-month Month Day-of-week Year)
@@ -268,8 +310,6 @@ AWS cron 형식: cron(분 시 일 월 요일 연도)
   cron(0 9 ? * 2#1 *)      = 매월 첫 번째 월요일 09:00 UTC
   cron(15 12 L * ? *)       = 매월 마지막 날 12:15 UTC
 ```
-
-> ⚠️ **함정**: AWS cron은 **UTC 기준**이다. 서울(KST = UTC+9) 새벽 2시에 실행하려면 `cron(0 17 ? * SAT *)` (토요일 17:00 UTC = 일요일 02:00 KST)로 설정해야 한다. 또한 Day-of-month와 Day-of-week를 동시에 지정할 수 없어, 둘 중 하나는 반드시 `?`를 사용해야 한다. `cron(0 2 15 * MON *)`는 유효하지 않고 `cron(0 2 15 * ? *)`(매월 15일) 또는 `cron(0 2 ? * MON *)`(매주 월요일) 중 하나를 선택해야 한다.
 
 **완전한 패치 Window 구성 예시:**
 
@@ -339,18 +379,20 @@ aws ssm describe-maintenance-window-executions \
 ```
 
 가상의 사례로, 2022년 의료 SaaS 기업 C사가 HIPAA 컴플라이언스를 위한 패치 자동화를 구현했다. Maintenance Window를 월 2회(1일, 15일 KST 새벽 2시)로 설정하고 Task 순서를 EBS 스냅샷(Priority 1) → ELB Deregister(Priority 2) → 패치(Priority 3) → Health Check(Priority 4) → ELB Register(Priority 5)로 구성했다. max-concurrency=10%, max-errors=5%로 설정해 패치 실패가 연쇄되지 않도록 했다. 도입 전에는 패치 담당자가 매주 토요일 새벽에 출근했는데, 도입 후 완전 무인 자동화로 전환됐다. HIPAA 164.312(c)(2) 요구사항(패치 검증 절차)을 S3 저장 패치 로그로 충족했다.
+<!-- /more -->
 
-## Compliance: 패치와 Association의 통합 대시보드
+## 8. Compliance
 
 Compliance는 Patch Manager와 State Manager의 실행 결과를 종합하여 인스턴스별 컴플라이언스 점수를 산출한다.
-
-**컴플라이언스 데이터 유형:**
 
 | 유형 | 출처 | 핵심 지표 |
 |------|------|-----------|
 | `Patch` | Patch Manager | MissingCount, FailedCount, InstalledPendingRebootCount |
 | `Association` | State Manager | 실행 성공/실패 여부 |
 | `Custom` | Lambda/CLI로 직접 보고 | 사용자 정의 항목 |
+
+<!-- more -->
+**컴플라이언스 데이터 유형:**
 
 ```bash
 # 컴플라이언스 요약 (전체 계정)
@@ -374,8 +416,9 @@ aws ssm put-compliance-items \
 ```
 
 Compliance의 `Custom:*` 유형을 활용하면 SSM 밖의 보안 검사 결과도 중앙 대시보드에 통합할 수 있다. 예를 들어 CIS Benchmark 스캔 결과, SSL 인증서 만료 여부, 커스텀 애플리케이션 설정 검증 결과를 Lambda에서 `put-compliance-items`로 보고하면 Compliance 대시보드에 통합된다. 이 데이터는 Security Hub나 Audit Manager로도 집계 가능하다. AWS는 이 패턴을 "operational data aggregation"이라고 부르며, 멀티 계정 환경에서는 Organizations + Resource Data Sync로 중앙 계정에 모든 계정의 컴플라이언스 데이터를 집계하는 구조가 표준이다.
+<!-- /more -->
 
-## Run Command vs State Manager vs Maintenance Window: 언제 무엇을?
+## 9. 무엇을 언제
 
 이 세 도구의 차이를 명확히 이해하는 것이 SOA-C03에서 반복적으로 요구된다.
 
@@ -388,6 +431,11 @@ Compliance의 `Custom:*` 유형을 활용하면 SSM 밖의 보안 검사 결과�
 | **전형적 사용 사례** | 긴급 일괄 명령, ad-hoc 점검 | 표준 설정 강제, CW Agent 동기화 | 패치, 백업, 유지보수 |
 | **출력 저장** | S3, CW Logs | S3, CW Logs | Task 설정에 따름 |
 
+```demo
+w5d2-4-soa-c02
+```
+
+<!-- more -->
 **의사결정 흐름도:**
 
 ```
@@ -401,8 +449,7 @@ Compliance의 `Custom:*` 유형을 활용하면 SSM 밖의 보안 검사 결과�
           │
           └─ 작업이 여러 단계인가? → Maintenance Window + Automation Runbook
 ```
-
-![Run Command 는 즉시 일회성 실행, State Manager 는 원하는 상태를 반복 유지, Maintenance Window 는 정해진 시간대에 작업을 실행한다는 비교](/diagrams/soa-c02-w5-ssm-trio.svg)
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 4 종합: 엣지·경계 방어 시나리오 통합 복습
 
 이번 주는 인프라 보안의 두 번째 축인 *엣지와 경계 방어*를 다뤘다. WAF(L7 필터), Shield(DDoS 흡수), Network/DNS Firewall(VPC 검사·도메인 통제), CloudFront/ACM/OAC(엣지 통합·오리진 잠금). 오늘은 이들을 하나의 결정 체계로 묶는다. 시험은 개별 서비스 지식보다 *"이 상황에서 어떤 통제를 어느 지점에 배치하는가"*를 묻는다. 핵심은 **계층(어떤 위협인가) × 위치(어디서 막는가)**의 2차원 사고다.
@@ -9,7 +10,7 @@
 | SQLi/XSS 등 L7 인젝션 | WAF managed/match rule + TextTransformation | CloudFront 또는 ALB |
 | HTTP/GET flood (L7 DDoS) | WAF rate-based rule (+ScopeDown) | CloudFront/ALB |
 | SYN/UDP flood (L3/4 DDoS) | Shield (Standard 자동, Advanced 향상) | 엣지(CloudFront/R53/GA) |
-| 대규모 공격 비용 보전·DRT 지원 | Shield Advanced | 보호 등록 리소스 |
+| 대규모 공격 비용 보전·SRT 지원 | Shield Advanced | 보호 등록 리소스 |
 | 로그인 브루트포스 | WAF rate-based(CUSTOM_KEYS) + CAPTCHA | 엣지 |
 | VPC 아웃바운드 도메인 통제 | Network Firewall stateful(SNI/Host) | inspection subnet/VPC |
 | 침입 시그니처(IPS) | Network Firewall stateful(Suricata) | inspection VPC |
@@ -22,11 +23,21 @@
 
 이 매트릭스의 바탕은 *defense in depth(심층 방어)*다. 단일 통제에 의존하지 않고 DNS(이름 해석) → 엣지(L7 필터·흡수) → 네트워크(IPS·도메인) → 오리진(잠금) 여러 겹으로 방어선을 쌓는다. 한 겹이 우회돼도 다음 겹이 막는다. 시험의 "best" 답은 보통 *공격에 가장 가까운 적절한 계층에서, 우회 불가능하게* 막는 통제다.
 
+```demo
+w4d5-1-scs-c03
+```
+
+```check
+q: L7 HTTP flood를 막는 가장 적절한 통제는?
+- Shield Standard
++ WAF 속도 기반 규칙
+- Network ACL
+why: Shield Standard는 L7 정밀 차단을 하지 않습니다. WAF 속도 기반 규칙이 정답입니다.
+```
+
 ## 네 서비스를 한 장에: 무엇을 보고, 어떻게 강제되는가
 
 이번 주의 혼동은 대부분 "비슷한 이름의 방화벽이 넷"이라는 데서 온다. 아래 표의 **볼 수 있는 것**과 **강제 방식** 두 열만 정확히 붙잡으면 오답 보기가 스스로 걸러진다.
-
-![WAF, Shield, Network Firewall, 보안 그룹이 각각 무엇을 보고 어떻게 강제되며 언제 조용히 무력해지는지 비교](/diagrams/scs-c03-w4-enforcement-modes.svg)
 
 | | AWS WAF | AWS Shield | Network Firewall | Security Group |
 |---|---|---|---|---|
@@ -38,6 +49,11 @@
 | **다계정 강제** | Firewall Manager | Firewall Manager | Firewall Manager | Firewall Manager |
 | **못 하는 것** | 비HTTP 트래픽, 대역폭 흡수 | L7 정밀 차단(WAF가 함) | 암호화 본문(복호화 없이), ECH | 도메인·페이로드 검사 |
 
+```demo
+w4d5-2-scs-c03
+```
+
+<!-- more -->
 이 표에서 시험이 가장 자주 파고드는 행은 **"실패하는 방식"**이다. 세 서비스가 각기 다른 이유로 조용히 무력해진다는 사실 — 그리고 조용하다는 것이 가장 위험하다는 사실 — 이 이번 주 문제 대부분의 뼈대다.
 
 | 세부 대비 | 왼쪽 | 오른쪽 | 판단 기준 |
@@ -49,6 +65,7 @@
 | **서명 URL** vs **서명 쿠키** | 단일 객체 | 경로 패턴 다수 객체 | 객체 수와 URL 변경 가능 여부 |
 | **CloudFront 서명 URL** vs **S3 presigned URL** | 엣지 통제(WAF/Shield/OAC)를 거침 | 엣지를 **우회** | 엣지 통제 적용이 요구되면 CloudFront |
 | **Viewer** vs **Origin Protocol Policy** | 뷰어↔엣지 구간 | 엣지↔오리진 구간 | "전 구간 암호화"는 **둘 다** |
+<!-- /more -->
 
 ## 위치 사고: 통제는 우회 불가능한 길목에 둔다
 
@@ -98,15 +115,17 @@ Network Firewall도 마찬가지다. 라우팅으로 트래픽을 firewall endpo
   침해 이후의 피해 크기를 결정하는 것은 대개 ④다.
 ```
 
+<!-- more -->
 이 그림에서 자주 놓치는 축이 **④의 방향**이다. 시험 문제도 실무 사고도 "어떻게 들어왔는가"에 관심이 쏠리지만, 실제 피해 규모를 결정하는 것은 **침입 이후 데이터가 어디로 나갈 수 있었는가**다. 아웃바운드 도메인 허용 목록과 DNS 통제가 이번 주의 절반을 차지하는 이유가 여기 있다.
 
-> 🎯 **통합 시나리오 A**: "글로벌 웹앱이 L7 SQLi 시도 + 간헐적 대규모 SYN flood + 로그인 무차별 대입을 동시에 받는다. 오리진은 ALB+EC2." 답: (1) CloudFront 전면 배치 + ACM(us-east-1) TLS, (2) CLOUDFRONT scope WAF — SQLi managed rule(TextTransformation) + `/login` scope-down rate-based(CUSTOM_KEYS) + CAPTCHA, (3) Shield Advanced 등록(SYN flood 흡수 + 비용 보호 + DRT), (4) 오리진 ALB는 CloudFront prefix list + X-Origin-Verify로 직접 접근 차단. 한 시나리오에 이번 주 모든 서비스가 협력한다.
+> 🎯 **통합 시나리오 A**: "글로벌 웹앱이 L7 SQLi 시도 + 간헐적 대규모 SYN flood + 로그인 무차별 대입을 동시에 받는다. 오리진은 ALB+EC2." 답: (1) CloudFront 전면 배치 + ACM(us-east-1) TLS, (2) CLOUDFRONT scope WAF — SQLi managed rule(TextTransformation) + `/login` scope-down rate-based(CUSTOM_KEYS) + CAPTCHA, (3) Shield Advanced 등록(SYN flood 흡수 + 비용 보호 + SRT), (4) 오리진 ALB는 CloudFront prefix list + X-Origin-Verify로 직접 접근 차단. 한 시나리오에 이번 주 모든 서비스가 협력한다.
 
 > 🎯 **통합 시나리오 B**: "100개 계정의 워크로드 VPC들이 인터넷·VPC 간 통신을 하는데, 모든 아웃바운드를 승인된 도메인으로만 제한하고 IPS를 적용하며 중앙에서 운영하고 싶다." 답: TGW 허브 + 중앙 inspection VPC에 Network Firewall(stateful: 도메인 allow-list + Suricata IPS) + TGW appliance mode + DNS Firewall로 악성 도메인 해석 차단 + Firewall Manager로 정책 중앙 배포. East-West/North-South 모두 단일 choke point 통과.
 
 > 🎯 **통합 시나리오 C**: "미디어 서비스가 유료 구독자에게만 영상을 제공한다. 구독자가 링크를 공유해 무단 시청이 발생하고, 일부 사용자는 S3 버킷 URL을 알아내 원본을 직접 내려받는다. 또한 특정 국가에서는 저작권 계약상 서비스할 수 없다." 답의 구성 요소는 넷이다. (1) **서명 쿠키**로 `/premium/*` 경로에 시간 제한 접근을 부여하고 필요 시 서명 정책에 IP 조건을 더한다, (2) **OAC + `AWS:SourceArn` 버킷 정책 + Block Public Access**로 S3 직접 접근을 차단한다, (3) **CloudFront Geo Restriction**으로 계약상 제외 국가를 차단한다(법적 요구이므로 지역 차단이 적절한 통제다), (4) 오리진이 ALB라면 prefix list와 비밀 헤더로 잠근다. 여기서 "S3 presigned URL을 쓴다"는 보기는 엣지 통제를 통째로 우회하므로 오답이다.
 
 > 🎯 **통합 시나리오 D**: "규제 감사에서 세 가지 지적을 받았다 — 전송 중 암호화가 전 구간에 적용되지 않음, 워크로드가 임의의 인터넷 목적지로 통신 가능함, 보안 통제 변경 이력을 증명할 수 없음." 지적마다 계층이 다르므로 답도 셋으로 나뉜다. (1) **Viewer/Origin Protocol Policy를 모두 HTTPS로 고정**하고 ALB→백엔드 구간도 HTTPS로 올린다(4일차), (2) **Network Firewall STRICT_ORDER + 기본 drop + 도메인 허용 목록**, 그리고 **DNS Firewall + 외부 DNS 직접 질의 차단**으로 아웃바운드를 봉인한다(3일차), (3) WAF 로그·NFW alert/flow log·Resolver query log를 중앙 계정으로 수집하고 규칙을 IaC로 관리해 **변경 이력과 차단 근거를 모두 증명 가능하게** 만든다. 세 번째 항목이 특히 중요하다 — 규제 대응에서 "막았다"는 주장은 로그가 없으면 성립하지 않는다.
+<!-- /more -->
 
 ## 운영의 공통 절차: 어느 통제든 순서는 같다
 
@@ -137,9 +156,11 @@ Network Firewall도 마찬가지다. 라우팅으로 트래픽을 firewall endpo
        BlockedRequests/DroppedPackets 급증 알람 + 롤백 절차 준비
 ```
 
+<!-- more -->
 > ⚠️ **함정**: 이 절차에서 가장 자주 생략되는 단계가 **2번(정량화)**이다. 관측 모드로 켜 두기는 하는데 로그를 실제로 분석하지 않고 감으로 Block으로 넘기면, 관측 모드를 거친 의미가 없다. 반대로 관측 모드에 무기한 머무는 것도 실패다 — **Count 상태의 규칙은 아무것도 막지 않는다.** 시험에서도 "Count로 두었다"까지만 한 설계는 대개 미완성 답이며, "관측 후 Block으로 전환"이 완성형이다.
 
 경계 방어의 실패는 대개 "통제가 없어서"가 아니라 **"통제가 있는데 그 앞을 지나지 않아서"** 일어난다. 널리 알려진 클라우드 침해 사례들이 반복해서 보여 준 형태가 몇 가지 있다. 웹 방화벽이 있었지만 그 뒤의 자격증명이 과도한 권한을 갖고 있어 한 겹의 우회가 전면적 데이터 접근으로 이어진 경우, 스토리지 버킷이 CDN 뒤에 있었지만 버킷 자체가 공개로 남아 있어 누구나 직접 내려받을 수 있었던 경우, 그리고 침입 자체는 막지 못했지만 **아웃바운드 통제와 로그가 있어 유출 범위를 특정하고 조기에 차단할 수 있었던 경우**다. 앞의 둘은 "경계가 새는 다섯 가지 경로"의 실제 사례이고, 마지막 하나가 이번 주가 아웃바운드 통제(3일차)와 로깅에 절반을 쓴 이유다. **완벽한 차단은 없다는 전제 위에서, 우회 경로를 줄이고 사후에 설명할 수 있게 만드는 것**이 경계 방어의 현실적 목표다.
+<!-- /more -->
 
 ## 감사 체크: 열 줄로 경계를 훑는다
 
@@ -185,7 +206,9 @@ aws elbv2 describe-load-balancers \
 aws lambda list-functions --query 'Functions[].FunctionName' --output text
 ```
 
+<!-- more -->
 이 열 개 명령을 관통하는 질문은 사실 두 개뿐이다 — **"통제가 경로 위에 있는가"**(①③④⑤⑥)와 **"경로 밖으로 나가는 문이 있는가"**(⑦⑧⑨⑩). 보안 아키텍처 리뷰를 처음 해 보는 사람이 흔히 하는 실수가 규칙의 내용부터 들여다보는 것인데, 규칙의 정교함은 **트래픽이 그 규칙을 지난다는 전제** 위에서만 의미가 있다. 그래서 리뷰의 순서는 언제나 *경로 → 강제 → 규칙*이다. 이 순서를 몸에 익히면 처음 보는 아키텍처에서도 15분 안에 가장 큰 구멍을 찾을 수 있다.
+<!-- /more -->
 
 ## 자주 틀리는 구분들
 
@@ -243,6 +266,7 @@ aws lambda list-functions --query 'Functions[].FunctionName' --output text
 
 이번 주를 관통하는 질문은 처음부터 끝까지 하나였다. **"이 통제는 어디에 있고, 트래픽이 그것을 반드시 지나는가."**
 
+<!-- more -->
 서비스별 지식은 그 질문에 답하기 위한 재료였다. WAF는 HTTP 요청의 의미를 읽되 자신이 *연결된* 리소스만 본다. Shield는 네트워크의 성질로 규모를 흡수하되 워크로드가 *엣지 뒤에* 있어야 제 성능을 내고, Advanced의 혜택은 *등록한* 리소스에만 적용된다. Network Firewall은 페이로드와 도메인까지 볼 수 있지만 *라우팅*이 트래픽을 보내 주지 않으면 존재하지 않는 것과 같다. DNS Firewall은 이름 해석 단계에서 막을 수 있지만 *VPC Resolver를 경유하는* 질의만 본다. 그리고 CloudFront와 오리진 잠금은, 이 모든 통제 앞을 지나지 않고 뒤로 돌아가는 길을 없애는 일을 한다.
 
 두 번째로 반복된 것은 **운영 절차**다. 관측(Count/alert)으로 시작해 로그로 정량화하고, 예외는 가장 좁게 설계한 뒤, 차단으로 전환하고 회귀를 감시한다. WAF에서도 Shield 자동 완화에서도 Network Firewall에서도 절차가 같았다. 시험이 "가장 적절한 첫 단계"를 물을 때 정답이 대개 관측 모드인 이유, 그리고 "그룹을 제거한다·전면 허용한다"가 대개 오답인 이유가 이 절차에서 나온다.
@@ -250,8 +274,7 @@ aws lambda list-functions --query 'Functions[].FunctionName' --output text
 세 번째는 **방향**이다. ①②는 들어오는 것을, ④는 나가는 것을 막는다. 침입을 완벽히 막을 수 있다는 전제는 성립하지 않으므로, 경계 방어의 실질적 가치는 *우회 경로를 줄이는 것*과 *나가는 길을 좁히고 기록하는 것*에 있다. 3일차의 아웃바운드 통제와 이번 주 내내 강조한 로깅이 그 축이다.
 
 다음 주는 여기서 자연스럽게 이어진다. 이번 주가 "막는 법"이었다면, 5주차는 **막지 못한 것을 어떻게 알아채고 대응하는가** — GuardDuty·Security Hub·Detective·EventBridge로 이 모든 로그와 신호를 엮어 탐지와 자동 대응을 만드는 이야기다. 통제를 켜는 것은 시작이고, 데이터로 통제를 조율하는 것이 운영 보안의 본체라는 말을 이번 주 내내 반복했다. 그 데이터를 다루는 방법이 다음 주의 주제다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

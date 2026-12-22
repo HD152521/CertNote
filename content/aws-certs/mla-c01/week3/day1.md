@@ -1,4 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 특성 공학: 모델이 읽을 수 있는 숫자로 바꾸는 기술
+
+오늘은 원본 데이터를 모델이 읽는 숫자로 바꾸는 특성 공학을 본다. 스케일링, 인코딩, 결측치, 이상치, 파생 특성이다.
 
 ## 📌 핵심 정리
 
@@ -51,6 +54,21 @@ X_norm = minmax.fit_transform(X_train)
 | MinMaxScaler | (x−최소)/(최대−최소) | 크게 받음 | 정확히 0~1 | 범위가 명확할 때(픽셀 0~255), 신경망 입력 |
 | RobustScaler | (x−중앙값)/IQR | 적게 받음 | 가변 | 이상치가 많을 때 |
 
+> ⚠️ **함정**: 스케일러는 반드시 **train 데이터로만 `fit`**하고, 그 통계량으로 validation/test를 `transform`해야 한다. test 데이터까지 포함해 `fit`하면 test 정보가 학습에 새어 들어가는 데이터 누수(data leakage)가 발생한다. `scaler.fit_transform(X_train)` 후 `scaler.transform(X_test)`가 정답이다.
+
+```demo
+w3d1-scaler-mla-c01
+```
+
+```check
+q: 스케일러는 어느 데이터로 fit하고 어디에 transform하는가?
+- 전체 데이터로 fit하고 test에 transform
++ train으로만 fit하고 validation/test에 transform
+- test로 fit하고 train에 transform
+why: test까지 포함해 fit하면 test 정보가 새어 들어가는 데이터 누수가 생깁니다.
+```
+
+<!-- more -->
 **알고리즘별 스케일링 필요 여부** — 시험에서 바로 갈리는 지점이다.
 
 | 알고리즘 계열 | 스케일링 | 이유 |
@@ -61,10 +79,7 @@ X_norm = minmax.fit_transform(X_train)
 | 결정트리, Random Forest, XGBoost | 불필요 | 분할 기준이 "임계값 비교"라 단위와 무관 |
 
 경사하강법은 손실 함수 표면을 따라 내려가는데, 특성 스케일이 제각각이면 손실 표면이 길쭉한 타원(elongated contour)이 된다. 이러면 gradient가 최저점을 향해 직선으로 못 가고 지그재그로 진동하며 수렴이 느려진다. 스케일링으로 모든 축을 비슷한 범위로 맞추면 손실 표면이 동심원에 가까워져 수렴이 빨라진다.
-
-![스케일이 제각각이면 손실 표면이 길쭉해 경사하강이 지그재그로 내려가고, 스케일링하면 곧게 내려간다.](/diagrams/mla-c01-w3-scaling-contours.svg)
-
-> ⚠️ **함정**: 스케일러는 반드시 **train 데이터로만 `fit`**하고, 그 통계량으로 validation/test를 `transform`해야 한다. test 데이터까지 포함해 `fit`하면 test 정보가 학습에 새어 들어가는 데이터 누수(data leakage)가 발생한다. `scaler.fit_transform(X_train)` 후 `scaler.transform(X_test)`가 정답이다.
+<!-- /more -->
 
 ## 범주형 변수 인코딩
 
@@ -96,9 +111,15 @@ df['color_encoded'] = le.fit_transform(df['color'])
 
 **One-Hot 인코딩**은 순서가 없는 명목형(nominal) 범주에 쓴다. 빨강·파랑·초록 사이엔 크기 관계가 없으므로, Label 인코딩으로 0/1/2를 주면 모델이 "초록(2) > 파랑(1)"이라는 잘못된 순서를 학습한다. **Label/Ordinal 인코딩**은 순서가 있는 서열형(ordinal) 범주에 적합하다.
 
+```demo
+w3d1-encode-mla-c01
+```
+
+<!-- more -->
 범주가 수천 개일 때(우편번호, 상품 ID)는 One-Hot으로 펼치면 차원이 폭발(curse of dimensionality)한다. 이럴 땐 타깃 인코딩·빈도 인코딩·임베딩을 쓴다.
 
 타깃 인코딩은 강력하지만 데이터 누수에 취약하다. "범주 A의 타깃 평균"을 계산할 때 그 행 자신의 타깃을 포함하면 정답을 미리 본 셈이 된다. 이를 막으려면 K-fold 방식으로 다른 fold의 통계만 쓰거나, 스무딩(smoothing)을 적용해 표본이 적은 범주는 전체 평균 쪽으로 끌어당긴다.
+<!-- /more -->
 
 ## 결측치 처리
 
@@ -161,9 +182,19 @@ outliers_z = data[np.abs(z) > 3]
 | 진짜 드문 사건이지만 모델을 흔듦 | 캡핑(winsorizing), 로그 변환 | 초고가 부동산 |
 | 진짜 드문 사건이면서 탐지 대상 | **절대 제거 금지** | 사기 거래, 설비 고장 |
 
-부동산 가격 예측 모델에서 "면적" 열에 99999가 들어 있었다. 이는 결측을 99999로 코딩한 sentinel value였는데, 팀이 모르고 그대로 학습시켜 모델이 모든 집을 초고가로 예측했다. raw 데이터의 코딩 규약(데이터 사전, data dictionary)을 먼저 확인하는 것이 특성 공학의 0단계다.
-
 > ⚠️ **함정**: 사기 탐지·이상 탐지에서 이상치는 노이즈가 아니라 **정답 신호**다. IQR로 걸러 제거하면 양성 클래스가 통째로 사라진다. 이상치 처리는 항상 "이 값이 오류인가, 의미 있는 사건인가"를 도메인 맥락에서 먼저 판단해야 한다.
+
+```check
+q: 사기 탐지 데이터에서 IQR 기준으로 이상치를 걸러 제거하면?
+- 노이즈가 사라져 성능이 오른다
++ 정답 신호인 양성 클래스가 통째로 사라진다
+- 아무 영향이 없다
+why: 이상 탐지에서 이상치는 노이즈가 아니라 정답 신호입니다. 오류인지 의미 있는 사건인지 먼저 판단합니다.
+```
+
+<!-- more -->
+부동산 가격 예측 모델에서 "면적" 열에 99999가 들어 있었다. 이는 결측을 99999로 코딩한 sentinel value였는데, 팀이 모르고 그대로 학습시켜 모델이 모든 집을 초고가로 예측했다. raw 데이터의 코딩 규약(데이터 사전, data dictionary)을 먼저 확인하는 것이 특성 공학의 0단계다.
+<!-- /more -->
 
 ## 수치형 변환과 구간화
 
@@ -202,8 +233,6 @@ SageMaker 빌트인 알고리즘 중 일부는 특정 입력 형식을 요구한
    ├─ validation ── transform ───────────┤ 같은 변환기 재사용
    └─ test ─────── transform ────────────┘
 ```
-
-![데이터를 나눈 뒤 변환기는 train에만 fit_transform으로 학습시키고 같은 변환기를 validation과 test에 transform으로만 적용해 누수를 막는다.](/diagrams/mla-c01-w3-leakage-fit-order.svg)
 
 ```python
 from sklearn.compose import ColumnTransformer
@@ -251,6 +280,9 @@ X_test_t = preprocessor.transform(X_test)   # test엔 fit 안 함 — 누수 방
 
 ## 📖 용어
 
+오늘 나온 용어 모음이다. 아래를 펼쳐 다시 본다.
+
+<!-- more -->
 - **특성 공학(feature engineering)** : raw 데이터를 모델이 학습할 수 있는 숫자 표현으로 다듬는 작업 전체.
 - **스케일링** : 단위가 제각각인 수치 특성을 비슷한 범위로 맞추는 것. 거리·경사 기반 모델에 필수.
 - **표준화(Standardization)** : 평균을 0, 표준편차를 1로 만드는 변환. 가장 무난한 기본 선택.
@@ -261,6 +293,7 @@ X_test_t = preprocessor.transform(X_test)   # test엔 fit 안 함 — 누수 방
 - **카디널리티** : 범주형 컬럼의 고유값 개수. 높으면 One-Hot 대신 타깃·빈도 인코딩을 쓴다.
 - **타깃 인코딩** : 각 범주를 그 범주의 타깃 평균값으로 바꾸는 인코딩. 강력하지만 누수에 취약하다.
 - **대치(imputation)** : 비어 있는 값을 평균·중앙값·최빈값 등으로 채워 넣는 것.
+<!-- /more -->
 
 ## 📝 연습 문제
 

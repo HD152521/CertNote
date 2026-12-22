@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 15 종합: 케이스를 가로지르는 단서 독해와 트레이드오프 판단의 기술
 
 Pro 시험의 시나리오 문제는 지식의 양이 아니라 **단서를 읽는 속도와 트레이드오프 판단**으로 갈린다. 같은 "배포" 문제라도 "regulated", "no internet outbound", "no static keys", "minimum operational overhead", "least cost", "across all accounts" 같은 한두 개의 제약 단어가 정답을 결정한다. 네 개의 보기 중 둘은 동작조차 안 하고, 나머지 둘은 모두 동작하지만 하나만 제약에 맞는다. 오늘은 Week 15가 다룬 네 케이스 — 멀티 계정(Day1), 하이브리드(Day2), 컨테이너(Day3), 서버리스 인시던트(Day4) — 를 가로지르며, 단서를 도메인으로, 도메인을 후보로, 후보를 정답으로 좁히는 풀이 체계를 세우고 종합 시나리오로 단련한다.
@@ -6,8 +7,6 @@ Pro 시험의 시나리오 문제는 지식의 양이 아니라 **단서를 읽�
 
 긴 시나리오 앞에서 가장 흔한 실패는 "전체를 한 번에 이해하려다 시간을 태우는" 것이다. 대신 다음 5단계로 인지 부하를 분할한다.
 
-![시나리오 풀이 5단계 절차](/diagrams/dop-c02-w15-scenario-5steps.svg)
-
 1. **제약 단어에 표시**: "regulated", "zero internet", "no static keys", "minimum overhead", "least cost", "all accounts" 등을 먼저 찾아 밑줄.
 2. **도메인 식별**: CI/CD인가, IaC인가, 모니터링·보안·복원력·인시던트인가.
 3. **후보 2개로 좁힘**: "동작 가능 + 제약 부합" 후보만 남기고, 동작하지 않거나 명백히 오버킬인 보기를 제거(소거법).
@@ -15,6 +14,10 @@ Pro 시험의 시나리오 문제는 지식의 양이 아니라 **단서를 읽�
 5. **확신 50% 이하면 표시 후 패스**: 시간 보존이 합격의 기술이다.
 
 > 💡 **관련 이론**: 이 절차는 인지심리학의 **청킹(chunking)**과 **재인 기반 의사결정(recognition-primed decision)**의 적용이다. 전문가는 문제를 통째로 분석하지 않고, 익숙한 패턴(단서)을 먼저 재인해 해법 공간을 좁힌 뒤 그 안에서만 비교한다(Gary Klein의 RPD 모델). "no internet outbound → PrivateLink", "all accounts → StackSets/Delegated Admin" 같은 단서-정답 매핑을 미리 만들어 두는 것이 곧 전문가의 패턴 라이브러리를 이식하는 것이다. 시험은 75문항 × 180분 = 평균 2분 24초/문항이라, 매 문항을 0에서 추론하면 시간이 부족하다 — 단서 재인으로 후보를 즉시 좁히는 것이 시간 경제학의 핵심이다.
+
+```demo
+w15d5-1-dop-c02
+```
 
 ## 단서 → 정답 빠른 매핑 (Week 15 통합)
 
@@ -37,7 +40,9 @@ Pro 시험의 시나리오 문제는 지식의 양이 아니라 **단서를 읽�
 | "Slack restricted CLI" | AWS Chatbot + 제한된 IAM Role | Day4 |
 | "minimum operational overhead" | Managed 서비스 / Fargate / GitOps | 공통 |
 
+<!-- more -->
 > ⚠️ **함정**: 단서 매핑을 기계적으로 적용하다 **복합 단서**를 놓치면 틀린다. 예: "no static keys"만 보고 IAM Roles Anywhere를 골랐는데, 문제가 EKS 파드 컨텍스트면 답은 Pod Identity/IRSA다. "no internet"만 보고 PrivateLink를 골랐는데, DNS 해석이 안 된다는 추가 단서가 있으면 Route 53 Resolver Endpoint가 진짜 핵심일 수 있다. Pro 문제는 종종 **두 번째 단서가 진짜 변별점**이다 — 첫 단서로 도메인을 좁히고, 두 번째 단서로 그 도메인 안의 정확한 서비스를 고른다. 단서를 하나만 보고 멈추지 말고, 모든 제약 단어를 표시한 뒤 교집합을 찾는다.
+<!-- /more -->
 
 ## 매니지드 vs 자체 구축 — Pro의 기본 편향
 
@@ -61,13 +66,16 @@ Week 15의 네 케이스는 표면적으로 달라 보이지만, 실은 같은 �
 - **컨테이너(Day3)**는 파이프라인·관찰성·비용 기둥을 수백 컨테이너 규모로 푸는(Karpenter·GitOps·Container Insights) 스케일 문제다.
 - **서버리스 인시던트(Day4)**는 보안·관찰성 기둥의 신호를 받아 자동 복구로 닫는(EventBridge·Step Functions) 대응 문제다.
 
+<!-- more -->
 > 이 다섯 기둥이 곧 AWS Well-Architected Framework의 운영 축과 거의 일대일로 대응한다 — IaC·파이프라인은 운영 우수성(Operational Excellence), 보안 집계는 보안(Security), 비용은 비용 최적화(Cost Optimization), 관찰성은 운영 우수성과 신뢰성(Reliability)을 가로지른다. Pro 시험이 특정 서비스 지식만이 아니라 "이 다섯 축을 어떻게 한 시스템에 엮는가"를 묻는 이유가 여기 있다. 그래서 한 문항이 여러 도메인을 동시에 건드릴 때(예: "멀티 계정 환경에서 컨테이너 비용을 모든 계정에 걸쳐 가시화") — 정답은 한 축이 아니라 축의 조합(태그 강제 + Cost Categories + Delegated Admin)이 된다. 단일 서비스만 답하는 보기는 대개 함정이다.
+<!-- /more -->
 
 ## 시간 배분 — 합격은 정답률이 아니라 시간 관리
 
 75문항 180분에서 평균 2분 24초가 주어지지만, 긴 시나리오는 4~5분이 걸리기도 한다. 전략: 모르거나 50% 미만 확신이면 **즉시 Mark for Review하고 패스** — 한 문항에 매달려 5분을 태우면 뒤의 두 문항을 못 본다. 1차로 전체를 빠르게 훑어 확실한 것을 먼저 풀고, 마지막 30분을 표시한 문항 + 매우 긴 시나리오 재검토에 할당한다. "완벽한 한 문항보다 시간 보존이 합격의 기술"이다.
 
 > 🎯 **시나리오**: "한 규제 산업 기업이 60개 계정·온프레 DC·EKS·서버리스를 모두 운영한다. 단일 질문: '신규 마이크로서비스 출시 시 (1)계정·파이프라인 자동 프로비저닝 (2)인터넷 차단 DC 연동 (3)컨테이너 비용 최적화 (4)보안 사고 자동 대응을 모두 표준으로 제공하라.' 어디서부터 분해하나?" → 5단계로: 제약 단어 표시("regulated", "zero internet DC", "cost", "auto response") → 네 도메인으로 쪼갬 → 각 도메인의 단서-정답 매핑 적용: (1) AFT/Control Tower + Service Catalog + Permission Boundary, (2) SSM Hybrid + Roles Anywhere + PrivateLink + (DX 암호화면 MACsec), (3) Karpenter + Graviton/Spot + GitOps, (4) EventBridge → Step Functions → Incident Manager. 공통 기둥(IaC·관찰성·보안 집계·비용)이 네 도메인을 관통. 복합 문항은 단일 서비스가 아니라 축의 조합이 정답임을 기억.
+
 
 ---
 

@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - 계정 파일 4종: /etc/passwd · /etc/shadow · /etc/group · /etc/gshadow 필드 해부
 
-## 📌 핵심 정리
+오늘은 계정 정보를 담은 네 파일 passwd, shadow, group, gshadow 의 필드를 하나씩 살펴본다.
+
+## 먼저 한눈에 보기
 
 - 리눅스의 "사용자"는 네 텍스트 파일에 콜론으로 구분된 **한 줄의 레코드**다. 계정 관리는 곧 필드 관리다.
 - 필드 수를 통째로 외운다 — **passwd 7 · shadow 9 · group 4 · gshadow 4**, 권한은 **644-400-644-400**.
@@ -8,7 +11,7 @@
 - shadow의 날짜 필드는 전부 **1970-01-01부터의 경과 일수**. 순서는 마지막변경→Min→Max→Warn→Inactive→Expire.
 - 파일은 두 쌍이다 — **passwd↔shadow**, **group↔gshadow**. 공개 파일엔 신원, 비밀 파일엔 해시·정책.
 
-## /etc/passwd — 계정의 신원과 로그인 환경
+## /etc/passwd 의 7개 필드
 
 각 필드를 **위치(position)와 의미(meaning)로 동시에 외우는 것**이 핵심이다. 필드 순서가 곧 시험 문제다.
 
@@ -31,12 +34,23 @@ root:x:0:0:root:/root:/bin/bash
 | 6 | **Home Directory** | 홈 디렉터리 경로 | 로그인 시 작업 디렉터리 |
 | 7 | **Login Shell** | 로그인 셸 | `/bin/bash`, `/sbin/nologin`, `/bin/false` |
 
+## UID 0 과 로그인 셸
+
 UID 0은 단순히 "첫 번째 사용자"가 아니라 **그 자체가 root 권한의 정의**다. 커널은 이름이 `root`인지 보지 않고 **UID가 0인지**만 본다. 따라서 passwd에서 어떤 일반 계정의 UID를 0으로 바꾸면 그 계정은 즉시 root와 동등한 권한을 갖는다. 이게 침입자가 백도어를 심는 고전적 수법이고, 시험에서 "UID가 0인 계정이 root 외에 또 있다 = 보안 위협"으로 출제된다.
 
 7번째 필드(셸)에 `/sbin/nologin`이나 `/bin/false`를 넣으면 그 계정은 **로그인이 차단**된다. 차이가 있다. `/bin/false`는 아무 메시지 없이 즉시 종료(exit 1)하고, `/sbin/nologin`은 "This account is currently not available." 같은 안내 메시지를 출력한 뒤 종료한다. 데몬 전용 계정(`daemon`, `bin`, `nobody` 등)이 이 셸을 갖는 이유는, 그 계정으로는 대화형 로그인이 일어나면 안 되기 때문이다. 메시지는 `/etc/nologin.txt`로 커스터마이즈할 수 있다.
 
 > ⚠️ **함정**: GECOS 필드(5번째)를 "암호 필드"로 착각하는 보기가 있다. 암호는 2번째(현재는 `x`), 실제 해시는 shadow에 있다. 또 6번째(홈)와 7번째(셸)의 순서를 바꾼 보기도 오답으로 쓰인다. 순서는 **홈이 먼저, 셸이 마지막**이다.
 
+```check
+q: 커널이 어떤 계정에 root 권한을 줄지 판단하는 기준은?
+- 계정 이름이 root 인가
+- /etc/shadow 에 해시가 있는가
++ UID 가 0 인가
+why: 커널은 이름이 아니라 UID 만 봅니다. 일반 계정의 UID 를 0으로 바꾸면 그 계정은 root 와 동등한 권한을 갖습니다.
+```
+
+<!-- more -->
 ```bash
 # 직접 쳐보기 — passwd 구조 관찰
 cat /etc/passwd | head -5          # 시스템 계정들
@@ -46,8 +60,9 @@ awk -F: '$3>=1000 && $3<60000 {print $1}' /etc/passwd  # 일반 사용자만
 ```
 
 GECOS라는 이름은 1970년대 General Electric Comprehensive Operating System에서 왔다. 초기 유닉스가 GE 메인프레임에 배치 작업을 보낼 때 그 시스템이 요구하는 계정 정보를 이 필드에 적었던 흔적이다. 지금은 그냥 "사용자 코멘트 필드"로 쓰이지만 이름만 화석처럼 남았다. `chfn` 명령으로 이 필드를 수정한다.
+<!-- /more -->
 
-## /etc/shadow — 암호 해시와 수명(aging) 정책
+## /etc/shadow 의 9개 필드
 
 - `/etc/shadow`는 passwd에서 떼어낸 **암호의 비밀 금고**다.
 - 권한은 `000`/`400`(RHEL 기본은 000, root만 접근) 또는 Debian 계열의 `640 root:shadow`(shadow 그룹은 읽기 가능)로 엄격히 막혀 있다.
@@ -70,6 +85,8 @@ user1:$6$xyz$abc...:19700:0:99999:7:14:19800:
 | 8 | **Expire** | 계정 자체 만료일 | 1970부터 경과 일수(암호 아닌 계정) |
 | 9 | **Reserved** | 예약(미사용) | — |
 
+## shadow 날짜 필드와 해시 접두사
+
 3번 필드부터 8번 필드까지의 날짜·일수는 모두 **1970년 1월 1일(Unix Epoch)을 기준**으로 한 값이다. "Last Change = 19700"이면 1970년 1월 1일로부터 19700일이 지난 날 암호를 바꿨다는 뜻이다. 사람이 읽기 어렵기 때문에 `chage -l user1`로 사람이 읽는 날짜로 변환해 본다.
 
 2번 필드의 해시 앞 접두사가 알고리즘을 나타낸다. `$1$`=MD5, `$2a$`/`$2y$`=Blowfish, `$5$`=SHA-256, `$6$`=SHA-512. 현대 배포판 기본은 `$6$`다. 형식은 `$id$salt$hash`로, salt(난수)가 들어가기에 같은 암호라도 사용자마다 해시가 다르다. 만약 이 필드가 `!`나 `!!`로 시작하면 "잠긴 상태에서의 원래 해시 보존"을 뜻한다. `passwd -l`은 해시 앞에 `!`를 붙여 잠그고, `passwd -u`는 그 `!`를 떼어 푼다.
@@ -78,6 +95,15 @@ user1:$6$xyz$abc...:19700:0:99999:7:14:19800:
 
 2번 필드가 **빈칸**이면 무암호 로그인 가능(매우 위험), `*`나 `!`이면 로그인 불가(데몬 계정의 정상 상태)다. 빈칸과 `*`을 같은 것으로 묶은 보기는 틀렸다.
 
+```check
+q: shadow 의 7번째 필드 Inactive 의 뜻은?
+- 계정 자체의 절대 만료일
++ 암호 만료 후 계정이 잠기기까지의 유예 일수
+- 암호 만료 며칠 전에 경고할지
+why: Inactive 는 암호 만료에 연동된 유예 기간이고, Expire(8번)가 계정 자체의 절대 만료일입니다.
+```
+
+<!-- more -->
 ```bash
 # 직접 쳐보기 — shadow 수명 정책 확인
 sudo getent shadow user1           # shadow 한 줄
@@ -85,9 +111,10 @@ sudo chage -l user1                # 사람이 읽는 형식으로 만료 정책
 sudo cat /etc/shadow | cut -d: -f1,3,4,5   # 이름:마지막변경:Min:Max
 ```
 
-shadow 기법은 1987년 SunOS에서 처음 도입됐고, 이후 모든 유닉스 계열로 퍼졌다. 도입 동기는 단순했다 — passwd는 `644`로 모두가 읽어야 하는데(이름↔UID 변환 때문) 거기 해시가 있으면 누구나 해시를 복사해 오프라인 무차별 대입(brute force) 공격을 걸 수 있었다. 해시만 `400` 파일로 떼어내자 이 공격 표면이 사라졌다. "왜 암호를 passwd가 아닌 shadow에 두는가?"의 정답이 바로 이것이다.
+shadow 기법은 1980년대 후반 유닉스 계열에서 등장해 이후 널리 퍼졌다. 도입 동기는 단순했다 — passwd는 `644`로 모두가 읽어야 하는데(이름↔UID 변환 때문) 거기 해시가 있으면 누구나 해시를 복사해 오프라인 무차별 대입(brute force) 공격을 걸 수 있었다. 해시만 `400` 파일로 떼어내자 이 공격 표면이 사라졌다. "왜 암호를 passwd가 아닌 shadow에 두는가?"의 정답이 바로 이것이다.
+<!-- /more -->
 
-## /etc/group — 그룹 소속과 보조(secondary) 그룹
+## /etc/group 의 4개 필드
 
 `/etc/group`은 그룹의 목록과 그 멤버를 담는다. 권한은 `644`(모두 읽기)다. 한 줄은 **4개 필드**다.
 
@@ -103,12 +130,23 @@ developers:x:1500:alice,bob,carol
 | 3 | **GID** | 그룹 번호 |
 | 4 | **Member List** | **보조 그룹** 멤버(콤마 구분) |
 
+## 기본 그룹과 보조 그룹
+
 여기서 가장 헷갈리는 지점 — passwd의 4번째 필드(GID)가 가리키는 그룹은 그 사용자의 **기본(primary) 그룹**이고, `/etc/group`의 4번째 멤버 목록에 이름이 들어 있으면 그건 **보조(secondary) 그룹**이다. 따라서 어떤 사용자가 자기 기본 그룹의 멤버 목록에는 안 적혀 있을 수 있다. `alice`의 passwd GID가 1500이면 alice는 developers의 멤버지만 group 파일의 멤버 목록(4번 필드)에는 굳이 안 적힌다. `groups alice`로 보면 둘 다 합쳐 나온다.
 
 사용자가 새 파일을 만들면 그 파일의 그룹 소유자는 **기본 그룹**(passwd의 GID)이 된다. 보조 그룹은 "그 그룹에 속한 파일에 대한 접근 권한"을 부여할 뿐, 새로 만든 파일의 기본 소유 그룹이 되지는 않는다. (단, 디렉터리에 SetGID가 걸려 있으면 예외 — Day 4에서 다룬다.)
 
 group 파일의 4번 필드는 **보조 그룹 멤버**만 나열한다. "이 목록에 없으면 그룹 소속이 아니다"는 틀렸다 — 기본 그룹은 passwd에서 결정되므로 목록에 없어도 소속일 수 있다. `id user1`로 primary/secondary를 한눈에 확인할 수 있다.
 
+```check
+q: `alice` 의 passwd GID 가 developers(1500)이고, group 파일 developers 의 멤버 목록에 alice 가 없다. alice 는 developers 소속인가?
++ 소속이다. 기본 그룹은 passwd 의 GID 로 정해진다
+- 아니다. 멤버 목록에 없으면 소속이 아니다
+- 보조 그룹으로만 소속이다
+why: group 의 4번 필드는 보조 그룹 멤버만 나열합니다. 기본 그룹은 passwd 의 GID 로 정해지므로 목록에 없어도 소속일 수 있습니다.
+```
+
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 그룹 소속 추적
 id alice                           # uid, gid(primary), groups(전체)
@@ -116,8 +154,9 @@ groups alice                       # 소속 그룹 이름들
 getent group developers            # 특정 그룹의 멤버 목록
 awk -F: '$3>=1000{print $1,$3}' /etc/group  # 일반 그룹들
 ```
+<!-- /more -->
 
-## /etc/gshadow — 그룹 암호와 그룹 관리자
+## /etc/gshadow: 그룹 암호와 관리자
 
 - `/etc/gshadow`는 group 파일에서 떼어낸 **그룹의 비밀 정보**다. shadow가 passwd의 짝이듯, gshadow는 group의 짝이다.
 - 권한은 `400`. 한 줄은 **4개 필드**다.
@@ -140,6 +179,7 @@ group과 gshadow의 4번째 멤버 목록은 `gpasswd`나 `usermod`로 바꾸면
 
 "그룹 암호는 group 파일의 2번 필드에 저장된다"는 틀렸다. group의 2번 필드는 `x`(gshadow 참조 표시)일 뿐, **실제 그룹 암호 해시는 gshadow의 2번 필드**에 있다. passwd↔shadow 관계와 똑같은 구조다.
 
+<!-- more -->
 ```bash
 # 직접 쳐보기 — 네 파일의 짝 관계 점검
 sudo pwck -r                       # passwd ↔ shadow 정합성 검사(읽기전용)
@@ -147,11 +187,10 @@ sudo grpck -r                      # group ↔ gshadow 정합성 검사
 sudo getent gshadow developers
 ```
 
-한 대학 전산실에서 조교가 `/etc/group`만 vi로 직접 편집해 학생을 그룹에서 뺐는데, `gpasswd`를 통하지 않아 `/etc/gshadow`의 멤버 목록이 그대로 남았다. 일부 도구는 gshadow를 우선 참조했기에 "뺐는데도 권한이 남는" 유령 멤버 현상이 생겼다. 교훈: 계정·그룹 파일은 직접 편집보다 **전용 명령(`usermod`, `gpasswd`, `vipw`, `vigr`)을 거쳐 짝 파일을 동시에 갱신**하는 것이 원칙이다. `vipw`/`vigr`은 잠금을 걸고 안전하게 편집하며, `-s` 옵션으로 shadow/gshadow를 편집한다.
+예컨대 누군가 `/etc/group`만 vi로 직접 편집해 학생을 그룹에서 뺐는데, `gpasswd`를 통하지 않아 `/etc/gshadow`의 멤버 목록이 그대로 남았다. 도구에 따라 gshadow를 참조하면 "뺐는데도 권한이 남는" 유령 멤버 현상이 생길 수 있다. 교훈: 계정·그룹 파일은 직접 편집보다 **전용 명령(`usermod`, `gpasswd`, `vipw`, `vigr`)을 거쳐 짝 파일을 동시에 갱신**하는 것이 원칙이다. `vipw`/`vigr`은 잠금을 걸고 안전하게 편집하며, `-s` 옵션으로 shadow/gshadow를 편집한다.
+<!-- /more -->
 
-## 네 파일을 한 장으로 — 정합성 지도
-
-![passwd 와 shadow, group 과 gshadow 의 짝과 GID 를 통한 연결](/diagrams/linux-master-1-w4-account-files.svg)
+## 네 파일을 한 장으로
 
 - 네 파일은 두 쌍으로 묶인다. **passwd↔shadow**(사용자), **group↔gshadow**(그룹).
 - 공개 파일(passwd, group, `644`)에는 신원과 소속만, 비밀 파일(shadow, gshadow, `400`)에는 해시와 정책만 둔다.
@@ -166,7 +205,11 @@ sudo getent gshadow developers
 
 - 이 표의 **필드 수(7-9-4-4)**와 **권한(644-400-644-400)**은 그 자체로 단답 문제가 된다. passwd=7, shadow=9, group/gshadow=4다. 비밀 파일의 권한은 배포판마다 다르며, Debian 계열은 shadow·gshadow가 `640 root:shadow`다.
 
-## 📖 용어
+```demo
+w4d1-files-linux-master-1
+```
+
+## 용어 정리
 
 - **UID** : 사용자를 구분하는 번호. **0이면 root 권한**이다. 커널은 이름이 아니라 이 숫자만 본다.
 - **GID** : 그룹 번호. passwd 4번 필드의 GID가 그 사용자의 기본 그룹을 정한다.

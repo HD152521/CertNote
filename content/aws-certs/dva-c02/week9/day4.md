@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - WAF, Shield, ACM: 트래픽이 앱에 닿기 전에 거르는 세 겹
 
-보안에는 두 갈래의 사고방식이 있다. 하나는 "안에서 잘 막자" — 입력을 검증하고, 쿼리를 파라미터화하고, 출력을 이스케이프하는 애플리케이션 레벨 방어다. 다른 하나는 "밖에서 미리 거르자" — 악성 트래픽이 애플리케이션에 닿기 전에 네트워크 가장자리에서 차단하는 엣지 레벨 방어다. 둘 다 필요하다. 애플리케이션 방어만 있으면 DDoS 한 방에 서버가 마비되고, 엣지 방어만 있으면 정교한 로직 공격이 통과한다. AWS의 WAF·Shield·ACM은 이 "밖에서 미리 거르는" 엣지 방어 계층을 각각 다른 위협에 대해 담당한다 — WAF는 7계층 애플리케이션 공격을, Shield는 3·4계층 DDoS를, ACM은 전송 암호화(TLS)를.
+오늘은 트래픽이 앱에 닿기 전의 방어다. WAF, Shield, ACM을 계층으로 나눠 본다.
 
-DVA-C03 시험에서 이 셋은 "어느 위협에 어느 서비스"를 가르는 분류 문제로 나온다. SQL 인젝션은 WAF, DDoS 비용 폭증은 Shield Advanced, CloudFront HTTPS 인증서는 us-east-1의 ACM — 이런 매핑이 핵심이다. 이번 글은 각 서비스가 OSI 모델의 어느 층을 방어하는지, WAF 규칙이 어떤 순서로 평가되는지, Shield Standard와 Advanced를 가르는 진짜 기준이 무엇인지, 그리고 ACM이 EC2에는 왜 안 되는지를 본다.
-
-## OSI 계층으로 보는 방어 분담
-
-세 서비스를 이해하는 가장 빠른 길은 OSI 7계층 모델 위에 올려놓는 것이다.
-
-![볼륨 DDoS 는 Shield, 요청 내용 공격은 WAF, 전송 구간은 ACM 이 맡는 OSI 계층 분담](/diagrams/dva-c02-w9-osi-defense-layers.svg)
+## 1. 계층으로 나눠 막기
 
 | 서비스 | 방어 계층 | 막는 위협 |
 |--------|-----------|-----------|
@@ -18,9 +13,19 @@ DVA-C03 시험에서 이 셋은 "어느 위협에 어느 서비스"를 가르는
 
 DDoS 공격이 OSI 계층별로 다른 이유를 알면 왜 Shield와 WAF가 분리됐는지 보인다. L3/L4 공격(SYN flood)은 "TCP 핸드셰이크를 절반만 열어 연결 테이블을 고갈"시키는 식으로 **프로토콜 자체의 약점**을 노린다 — 요청 내용은 무의미하고 양으로 승부한다. 반면 L7 공격(HTTP flood, 느린 POST)은 "정상처럼 보이는 HTTP 요청"을 대량으로 보내 애플리케이션 처리 능력을 고갈시킨다 — 내용을 봐야 정상/악성을 구분할 수 있다. 그래서 양으로 승부하는 L3/L4는 네트워크 가장자리에서 패턴으로 흡수(Shield)하고, 내용을 봐야 하는 L7은 요청을 파싱해 규칙으로 거른다(WAF). 위협의 성격이 다르니 도구도 다르다.
 
-## WAF: 요청을 파싱해 규칙으로 거르는 7계층 방화벽
+```demo
+w9-osi-dva-c02
+```
 
-WAF(Web Application Firewall)는 HTTP/HTTPS 요청을 파싱해 규칙(Rule)에 맞으면 동작(Action)을 적용한다. 규칙은 Web ACL(Access Control List)에 모여 있고, 위에서 아래로 우선순위 순서대로 평가된다.
+<!-- more -->
+보안에는 두 갈래의 사고방식이 있다. 하나는 "안에서 잘 막자" — 입력을 검증하고, 쿼리를 파라미터화하고, 출력을 이스케이프하는 애플리케이션 레벨 방어다. 다른 하나는 "밖에서 미리 거르자" — 악성 트래픽이 애플리케이션에 닿기 전에 네트워크 가장자리에서 차단하는 엣지 레벨 방어다. 둘 다 필요하다. 애플리케이션 방어만 있으면 DDoS 한 방에 서버가 마비되고, 엣지 방어만 있으면 정교한 로직 공격이 통과한다. AWS의 WAF·Shield·ACM은 이 "밖에서 미리 거르는" 엣지 방어 계층을 각각 다른 위협에 대해 담당한다 — WAF는 7계층 애플리케이션 공격을, Shield는 3·4계층 DDoS를, ACM은 전송 암호화(TLS)를.
+
+DVA-C03 시험에서 이 셋은 "어느 위협에 어느 서비스"를 가르는 분류 문제로 나온다. SQL 인젝션은 WAF, DDoS 비용 폭증은 Shield Advanced, CloudFront HTTPS 인증서는 us-east-1의 ACM — 이런 매핑이 핵심이다. 이번 글은 각 서비스가 OSI 모델의 어느 층을 방어하는지, WAF 규칙이 어떤 순서로 평가되는지, Shield Standard와 Advanced를 가르는 진짜 기준이 무엇인지, 그리고 ACM이 EC2에는 왜 안 되는지를 본다.
+
+세 서비스를 이해하는 가장 빠른 길은 OSI 7계층 모델 위에 올려놓는 것이다.
+<!-- /more -->
+
+## 2. WAF 규칙과 동작
 
 | 규칙 유형 | 무엇을 보는가 |
 |-----------|---------------|
@@ -32,8 +37,6 @@ WAF(Web Application Firewall)는 HTTP/HTTPS 요청을 파싱해 규칙(Rule)에 
 | **Size Constraint** | 요청 구성요소 크기 |
 | **Rate-based** | IP당 5분간 요청 수 |
 | **Managed Rules** | OWASP Top 10, IP Reputation 등 AWS/파트너 사전 정의 |
-
-동작(Action)은 다섯 가지다.
 
 | Action | 동작 |
 |--------|------|
@@ -47,8 +50,6 @@ WAF(Web Application Firewall)는 HTTP/HTTPS 요청을 파싱해 규칙(Rule)에 
 
 **Rate-based Rule**은 토큰 버킷이 아니라 슬라이딩 윈도우 카운터로 동작한다 — IP별로 직전 5분간 요청 수를 세어 임계치를 넘으면 차단한다. 이게 애플리케이션 레벨 rate limiting(예: API Gateway throttling)과 다른 점은 **출발지 IP 단위로 자동 추적**한다는 것이다. 브루트포스 로그인이나 스크래핑처럼 "정상 요청을 한 IP가 비정상적으로 많이" 보내는 패턴을 거른다. 단 NAT 뒤의 여러 사용자가 한 IP를 공유하면 임계치를 공유하므로, 사내망 같은 환경에서는 오탐이 날 수 있다.
 
-WAF를 붙일 수 있는 리소스에는 함정이 있다.
-
 | 리소스 | WAF 지원 |
 |--------|----------|
 | CloudFront | 지원(Global scope, us-east-1) |
@@ -61,9 +62,27 @@ WAF를 붙일 수 있는 리소스에는 함정이 있다.
 
 API Gateway **HTTP API**는 WAF를 직접 붙일 수 없다. WAF가 필요하면 앞에 CloudFront를 두고 거기에 붙여야 한다. NLB도 L4 로드 밸런서라 HTTP를 파싱하지 않으므로 WAF 대상이 아니다. "HTTP API에 WAF" 또는 "NLB에 WAF"가 보기에 있으면 함정이다. WAF는 L7 도구라 HTTP를 이해하는 리소스(CloudFront·ALB·REST API·AppSync)에만 붙는다.
 
-## Shield: 자동 무료 방어와 유료 강화 방어
+```demo
+w9-waf-dva-c02
+```
 
-Shield는 두 등급이다. **Standard**는 모든 AWS 고객에게 자동·무료로 적용되는 L3/L4 DDoS 방어다 — 별도 설정 없이 EC2·ELB·CloudFront·Route 53이 SYN/UDP flood로부터 보호된다. **Advanced**는 월 $3,000의 유료 서비스로, 단순히 "더 강한 방어"가 아니라 몇 가지 결정적 부가 가치를 더한다.
+```check
+q: 새 WAF 규칙이 정상 사용자를 막을지 먼저 확인하려면?
+- 바로 Block
++ Count 모드로 관찰
+- 규칙을 두 번 추가
+why: Count는 막지 않고 일치 건수만 봅니다.
+```
+
+<!-- more -->
+WAF(Web Application Firewall)는 HTTP/HTTPS 요청을 파싱해 규칙(Rule)에 맞으면 동작(Action)을 적용한다. 규칙은 Web ACL(Access Control List)에 모여 있고, 위에서 아래로 우선순위 순서대로 평가된다.
+
+동작(Action)은 다섯 가지다.
+
+WAF를 붙일 수 있는 리소스에는 함정이 있다.
+<!-- /more -->
+
+## 3. Shield 두 등급
 
 | 항목 | Standard | Advanced |
 |------|----------|----------|
@@ -77,21 +96,19 @@ Shield는 두 등급이다. **Standard**는 모든 AWS 고객에게 자동·무�
 
 > ⚠️ **함정**: Shield Advanced를 고르는 가장 명확한 신호는 **"DDoS 비용 보호"** 다. DDoS 공격을 받으면 Auto Scaling이 트래픽에 반응해 인스턴스를 늘리거나 CloudFront 데이터 전송이 폭증해 청구서가 치솟는다. Shield Advanced는 이렇게 공격으로 늘어난 AWS 비용을 크레딧으로 돌려준다. 시험에서 "DDoS로 인한 비용 급증을 보호" 또는 "24/7 전문가 대응이 필요"가 보이면 Advanced다. 단순 "기본 DDoS 방어"는 Standard(무료)로 충분하다.
 
-Shield Response Team(과거 명칭 DRT, DDoS Response Team)은 Advanced의 사람-개입(human-in-the-loop) 요소다. 대규모·정교한 공격은 자동 방어만으로 못 막고, AWS 보안 전문가가 실시간으로 WAF 규칙을 조정하고 트래픽 패턴을 분석해야 하는 경우가 있다. 이건 도구가 아니라 서비스 계약의 일부다 — "공격받을 때 전화할 곳"이 있다는 운영적 안심이 $3,000의 일부 값이다. 자동화로 다 안 되는 영역에 전문 인력을 묶어 파는 모델은 엔터프라이즈 보안의 흔한 패턴이다.
-
 여러 계정에 걸쳐 WAF/Shield Advanced를 중앙 관리하려면 **Firewall Manager**(AWS Organizations 필요)를 쓴다. 새로 만들어지는 리소스에 정책을 자동 적용해, 조직 전체의 방어 일관성을 강제한다.
 
-## ACM: TLS 인증서를 무료로, 단 AWS 서비스에만
+<!-- more -->
+Shield는 두 등급이다. **Standard**는 모든 AWS 고객에게 자동·무료로 적용되는 L3/L4 DDoS 방어다 — 별도 설정 없이 EC2·ELB·CloudFront·Route 53이 SYN/UDP flood로부터 보호된다. **Advanced**는 월 $3,000의 유료 서비스로, 단순히 "더 강한 방어"가 아니라 몇 가지 결정적 부가 가치를 더한다.
 
-ACM(AWS Certificate Manager)은 SSL/TLS 인증서를 무료로 발급·자동 갱신한다. 핵심 제약이 하나 있는데, 이 제약이 시험 시나리오에 쓰인다.
+Shield Response Team(과거 명칭 DRT, DDoS Response Team)은 Advanced의 사람-개입(human-in-the-loop) 요소다. 대규모·정교한 공격은 자동 방어만으로 못 막고, AWS 보안 전문가가 실시간으로 WAF 규칙을 조정하고 트래픽 패턴을 분석해야 하는 경우가 있다. 이건 도구가 아니라 서비스 계약의 일부다 — "공격받을 때 전화할 곳"이 있다는 운영적 안심이 $3,000의 일부 값이다. 자동화로 다 안 되는 영역에 전문 인력을 묶어 파는 모델은 엔터프라이즈 보안의 흔한 패턴이다.
+<!-- /more -->
 
-ACM이 기본으로 발급하는 인증서는 **EC2에 직접 설치할 수 없다**. 개인키(private key)를 export할 수 없어 키가 ACM 경계를 벗어나지 않기 때문이다. 그래서 보통 EC2 앞에 ALB/CloudFront를 두고 거기서 TLS를 종료(ACM 인증서 사용)한다. 예외로 2025년 6월부터는 발급 요청 때 내보내기를 켠 **exportable public certificate**(유료)를 export해 EC2·온프레미스에 직접 설치할 수 있다. 시험 문항이 이 옵션을 언급하지 않으면 "ACM 인증서는 EC2에 직접 설치 불가"를 기준으로 푼다.
+## 4. ACM
 
 ACM이 적용되는 서비스: CloudFront, ALB, NLB, API Gateway, App Runner, App Mesh, Cognito, Elastic Beanstalk. 공통점은 모두 **AWS가 관리하는 종단점**이라 개인키를 export하지 않아도 ACM이 내부적으로 TLS를 종료할 수 있다는 것이다.
 
 > ⚠️ **함정**: CloudFront에 쓸 ACM 인증서는 **반드시 us-east-1(버지니아 북부)에서 발급**해야 한다. CloudFront가 글로벌 엣지 서비스이고 그 제어 평면이 us-east-1에 있기 때문이다. ap-northeast-2에서 만든 인증서는 CloudFront에 못 붙인다. 반면 Regional 리소스(ALB 등)는 그 리소스와 같은 리전의 ACM 인증서를 써야 한다. "CloudFront HTTPS 인증서 리전"이 보이면 무조건 us-east-1이다.
-
-검증 방식은 두 가지다.
 
 | 방식 | 속도 | 자동 갱신 |
 |------|------|-----------|
@@ -100,11 +117,23 @@ ACM이 적용되는 서비스: CloudFront, ALB, NLB, API Gateway, App Runner, Ap
 
 DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM이 도메인 소유를 확인하는 CNAME 레코드를 한 번 DNS에 넣어두면, 인증서 만료가 다가올 때 ACM이 그 CNAME으로 소유를 재확인해 자동 갱신한다. 사람 개입이 전혀 없다. 이메일 검증은 만료마다 도메인 관리자에게 확인 메일이 가고 사람이 클릭해야 하므로, 깜빡하면 인증서가 만료돼 사이트가 죽는다 — "인증서 만료로 인한 장애"의 흔한 원인이다. Route 53을 쓰면 ACM이 CNAME을 자동으로 넣어줘 더 매끄럽다. mTLS·IoT·내부 서비스용 사설 인증서가 필요하면 ACM Private CA($400/월)를 쓴다.
 
-## 함께 보는 엣지 방어 아키텍처
+```check
+q: CloudFront에 붙일 ACM 인증서는 어느 리전에 있어야 할까?
++ us-east-1
+- 오리진의 리전
+- 아무 리전
+why: CloudFront용은 버지니아 북부입니다.
+```
 
-세 서비스는 보통 다음처럼 겹쳐 쌓인다.
+<!-- more -->
+ACM(AWS Certificate Manager)은 SSL/TLS 인증서를 무료로 발급·자동 갱신한다. 핵심 제약이 하나 있는데, 이 제약이 시험 시나리오에 쓰인다.
 
-![인터넷에서 Shield, CloudFront(ACM us-east-1·Global WAF), ALB(같은 리전 ACM·Regional WAF), 백엔드로 이어지는 엣지 방어 경로](/diagrams/dva-c02-w9-edge-defense.svg)
+ACM이 기본으로 발급하는 인증서는 **EC2에 직접 설치할 수 없다**. 개인키(private key)를 export할 수 없어 키가 ACM 경계를 벗어나지 않기 때문이다. 그래서 보통 EC2 앞에 ALB/CloudFront를 두고 거기서 TLS를 종료(ACM 인증서 사용)한다. 예외로 2025년 6월부터는 발급 요청 때 내보내기를 켠 **exportable public certificate**(유료)를 export해 EC2·온프레미스에 직접 설치할 수 있다. 시험 문항이 이 옵션을 언급하지 않으면 "ACM 인증서는 EC2에 직접 설치 불가"를 기준으로 푼다.
+
+검증 방식은 두 가지다.
+<!-- /more -->
+
+## 5. 겹쳐 쌓기
 
 ```
 [인터넷]
@@ -119,11 +148,17 @@ DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM�
 [EC2 / Lambda / ECS]  ← 여기엔 ACM 자동 연동 없음
 ```
 
+```demo
+w9-edge-dva-c02
+```
+
+<!-- more -->
+세 서비스는 보통 다음처럼 겹쳐 쌓인다.
+
 가상의 사례로, 한 서비스가 특정 국가에서 오는 봇 트래픽으로 백엔드가 마비됐다. 1차로 WAF Geo Match로 해당 국가를 Block 처리하려 했으나, 정상 사용자도 일부 있어 곧바로 차단하면 항의가 예상됐다. 그래서 ① 먼저 Geo 규칙을 **Count 모드**로 며칠 돌려 실제 트래픽 비율을 측정하고, ② 봇 패턴이 명확한 구간만 **Rate-based + Challenge**(JS 챌린지)로 거르고, ③ 명백한 악성 IP만 IP Set으로 Block했다. 단계적으로 적용해 오탐을 최소화하면서 봇을 걸러낸 것이다. "Block부터 켜지 말고 Count로 관찰하라"는 WAF 운영의 기본기를 보여 준다.
+<!-- /more -->
 
-## 곁다리 보안 서비스 정리
-
-시험에 가끔 끼어드는 탐지·조사 서비스들도 역할을 구분해 둔다.
+## 6. 탐지·조사 서비스
 
 | 서비스 | 무엇을 하는가 |
 |--------|---------------|
@@ -135,13 +170,17 @@ DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM�
 
 "S3의 신용카드 번호·주민번호를 자동 발견"은 **Macie**, "비정상 API 호출·코인 채굴 탐지"는 **GuardDuty**, "EC2 패키지 취약점 스캔"은 **Inspector**다. 이름이 비슷해 헷갈리지만 보는 대상이 완전히 다르다 — Macie는 데이터(S3 내용), GuardDuty는 행위(로그), Inspector는 상태(취약점)다.
 
+<!-- more -->
+시험에 가끔 끼어드는 탐지·조사 서비스들도 역할을 구분해 둔다.
+<!-- /more -->
+
 ## 정리
 
 WAF·Shield·ACM은 트래픽이 애플리케이션에 닿기 전 엣지에서 거르는 세 겹이다 — Shield는 L3/L4 DDoS를(Standard 무료/Advanced 비용보호·SRT), WAF는 L7 공격을(Count로 관찰 후 Block 승격), ACM은 TLS 암호화를(기본 인증서는 EC2 직접 설치 불가, CloudFront는 us-east-1) 맡는다. 위협의 OSI 계층이 다르니 도구가 나뉘었고, "DDoS 비용 보호 → Advanced", "SQLi/XSS → WAF", "CloudFront 인증서 → us-east-1" 같은 매핑이 시험의 뼈대다.
 
+<!-- more -->
 다음 글에서는 Week 9 전체(KMS·Secrets Manager·Cognito·WAF/Shield/ACM)를 시나리오 문제로 묶어 복습한다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - Lambda Version과 Alias: 불변 스냅샷 위에 얹은 가변 포인터
 
 Lambda 함수를 운영해본 사람이라면 한 번쯤 이런 질문을 해봤을 것이다. "함수 코드를 새로 배포했는데, 진행 중이던 invocation은 어느 버전으로 끝나는 거지?" 또는 "API Gateway가 호출하는 함수 코드를 5초 안에 어떻게 바꾸지?" 또는 "Canary 배포 중에 갑자기 5xx가 치솟으면 어떻게 즉시 롤백되지?" 이 질문들의 답은 모두 한 곳을 가리킨다. **Lambda Version과 Alias**라는 두 개의 추상화.
 
 이 모델의 설계 철학은 단순하다. **Version은 불변(immutable) 스냅샷**, **Alias는 그 스냅샷을 가리키는 가변 포인터**다. Git의 commit hash와 branch 관계, 또는 Docker image의 tag와 sha256 digest 관계와 본질적으로 동일하다. 코드가 한 번 게시되면(`publish-version`) 그 Version은 영구히 변하지 않는다. 배포는 "새 Version을 만들고 Alias가 가리키는 대상을 바꾸는" 작업으로 정의된다. 이 구조 덕분에 weighted routing, 즉각 롤백, 멀티 환경 운영이 자연스럽게 가능해진다.
-
-오늘은 이 두 개념의 내부 동작과 시험에서 자주 함정으로 나오는 가장자리 케이스들을 본다. CodeDeploy Canary, Provisioned Concurrency, API Gateway의 Stage Variable, SnapStart까지 — 모두 Version/Alias 모델 위에 얹혀 있다.
 
 ## Version이 정말로 불변인 이유
 
@@ -24,6 +23,9 @@ aws lambda update-function-configuration \
 # 정확히는 ResourceConflictException: Cannot modify a published version
 ```
 
+<!-- more -->
+오늘은 이 두 개념의 내부 동작과 시험에서 자주 함정으로 나오는 가장자리 케이스들을 본다. CodeDeploy Canary, Provisioned Concurrency, API Gateway의 Stage Variable, SnapStart까지 — 모두 Version/Alias 모델 위에 얹혀 있다.
+
 Version이 게시되는 순간 코드(`CodeSha256`), 환경 변수, 메모리, 타임아웃, 런타임, Layer 참조 — 모든 구성이 동결된다. 이후 그 Version에 대해 변경 가능한 건 오직 **자원 정책(Resource Policy)**과 **Provisioned Concurrency 설정**뿐이다.
 
 이 불변성이 왜 중요할까. **재현 가능성**과 **롤백 안전성** 때문이다. 어제 배포한 V6를 오늘 다시 호출해도 동일한 코드·환경에서 실행된다는 보장이 있어야, "어제 V6에선 잘 됐는데 오늘 V7에서 망가졌다"는 비교가 가능하다. 만약 Version이 가변이면 디버깅은 지옥이 된다.
@@ -31,6 +33,7 @@ Version이 게시되는 순간 코드(`CodeSha256`), 환경 변수, 메모리, �
 > 불변 스냅샷 모델은 함수형 프로그래밍의 **persistent data structure**(Chris Okasaki 1996)와 같은 패턴이다. Git commit, Docker image digest, AWS AMI ID, S3 object version, Kubernetes ReplicaSet 모두 같은 발상. 핵심은 "한 번 만든 것은 절대 안 바꾸고, 변경은 새 객체를 만든다"는 원칙. 이게 깨지면 분산 시스템의 일관성과 디버깅이 무너진다. Lambda Version은 이 원칙을 강제하는 enforcement 메커니즘.
 
 > `$LATEST`는 unversioned mutable working copy다. Version 번호 1부터 양의 정수로 증가하며, 한 번 사용된 번호는 재활용되지 않는다(`delete-function --qualifier 5` 후에도 V5는 영구히 결번). 이게 Git의 commit hash가 한 번 만들어지면 가비지 컬렉션 후에도 재사용되지 않는 것과 동일한 보장. `CodeSha256` 필드는 zip 콘텐츠의 SHA-256으로, 동일 코드를 두 번 게시하면 같은 sha256을 가지지만 Version 번호는 다르다. 이는 CI 재실행 같은 멱등성 검증에 활용 가능.
+<!-- /more -->
 
 ## Alias: Symbolic Link의 클라우드 버전
 
@@ -68,17 +71,17 @@ aws lambda update-alias \
   --routing-config 'AdditionalVersionWeights={"6"=0.1}'
 ```
 
+<!-- more -->
 Lambda 서비스 내부의 invoker가 각 요청마다 random number를 생성하고, 가중치에 따라 V5 또는 V6로 라우팅한다. 이 과정은 **stateless**라 같은 사용자라도 매 요청마다 다른 Version에 도달할 수 있다(sticky routing 불가).
 
 > ⚠️ **함정**: Alias의 weighted routing은 **primary 1개 + additional 1개**만 가능하다. 즉 한 Alias가 동시에 가리킬 수 있는 Version은 최대 2개. "V5 70%, V6 20%, V7 10%" 같은 3-way split은 불가능하다. 시험에서 "3개 Version에 동시 트래픽 분배" 같은 시나리오가 나오면 답은 (1) 두 단계 Canary로 분리(V5→V6 후 V6→V7), (2) Application Load Balancer로 weighted target group 사용, (3) Route 53 weighted routing 셋 중 하나다. 이 단일 제약이 CodeDeploy Canary가 "한 번에 한 단계"만 진행하는 구조적 이유.
 
 > 🎯 **시나리오**: "한 Alias 'prod'가 V10을 가리키고 있다. V11을 배포하고 30분 동안 5% 트래픽으로 확인하려고 한다. 어떻게 설정?" — 답은 `update-alias --function-version 10 --routing-config 'AdditionalVersionWeights={"11"=0.05}'` 후 30분 후 `--function-version 11 --routing-config '{}'`. 이 두 단계를 CodeDeploy `Canary5Percent30Minutes`로 한 줄에 자동화 가능.
+<!-- /more -->
 
 ## CodeDeploy가 Alias를 어떻게 시프트하는가
 
 `AutoPublishAlias` + `DeploymentPreference`를 설정한 SAM 함수가 배포되면 CodeDeploy는 다음 시퀀스를 수행한다.
-
-![CodeDeploy가 PreTraffic Hook, 가중치 분할, 알람 감시, PostTraffic Hook 순으로 Alias를 시프트하고 알람 시 되돌리는 흐름](/diagrams/dop-c02-w7-alias-canary-shift.svg)
 
 ```
 1. CFN이 Lambda 함수 코드 업데이트 (→ $LATEST 갱신)
@@ -98,6 +101,19 @@ Lambda 서비스 내부의 invoker가 각 요청마다 random number를 생성�
 
 이 흐름의 모든 단계가 **Alias의 가변성** 위에서 동작한다. 각 트래픽 시프트는 단순한 `update-alias` API 호출 한 번이고, 롤백도 같은 API의 다른 매개변수 호출일 뿐이다.
 
+```demo
+w7d3-1-dop-c02
+```
+
+```check
+q: Canary 도중 알람이 울리면 Alias는?
+- V7 100%가 된다
++ V6 100%로 돌아간다
+- 그대로 둔다
+why: 롤백은 update-alias로 가중치를 되돌립니다.
+```
+
+<!-- more -->
 ```yaml
 # SAM Template — Canary + Hook + Alarm 완전체
 GetOrderFn:
@@ -134,6 +150,7 @@ ErrorRateAlarm:
 > Lambda CloudWatch Metric은 기본적으로 `FunctionName` 차원만 갖지만, `Resource` 차원을 추가하면 Alias/Version별 분리 메트릭이 나온다. `MyFn:live`, `MyFn:7` 같은 식. Canary 배포 중 신구 Version의 에러율을 따로 보려면 이 차원이 필수. 추가 비용은 메트릭당 standard rate(처음 10000개 무료, 이후 $0.30/metric). PostTraffic Hook은 종종 이 분리 메트릭을 조회해 신규 Version의 P99 latency가 기존 대비 1.5배 미만인지 확인하는 코드를 작성한다.
 
 > 2021년 한 e-commerce 회사가 Canary10Percent5Minutes로 배포 중 5분 안에 Error Alarm이 발동되지 않아 100% 시프트 후 다음 시간대에 메모리 leak이 폭발한 사건이 있었다. 원인은 (1) leak이 단계적이라 5분 안에 임계치 도달하지 못함, (2) Alarm이 1분 평균이라 spike만 잡고 누적 패턴 못 잡음. 이후 팀은 `Canary10Percent30Minutes`로 늘리고 PostTraffic Hook에서 메모리 사용량 trend를 추가 체크하도록 변경. 교훈: Canary 시간은 시나리오의 가장 느린 실패 패턴 기준으로 설정.
+<!-- /more -->
 
 ## API Gateway가 Alias를 가리키는 두 가지 방식
 
@@ -157,6 +174,7 @@ aws apigateway update-stage \
 
 이 패턴은 **Stage별로 다른 Alias** 사용을 가능하게 한다. `dev` Stage는 `lambdaAlias=staging`, `prod` Stage는 `lambdaAlias=live`. 함수 코드 변경 시 API Gateway 재배포 불필요 — Alias 시프트가 즉시 반영.
 
+<!-- more -->
 **방식 2: 직접 Alias ARN 참조 (HTTP API 또는 정적 통합)**
 
 ```bash
@@ -190,6 +208,7 @@ aws lambda add-permission \
 ```
 
 Function ARN의 권한은 `$LATEST` 호출에만 적용된다. Alias 호출(MyFn:live)은 별도의 자원 정책이 필요. 이걸 모르고 콘솔에서 "Add trigger"로 추가하면 API Gateway가 정확한 qualifier로 권한을 부여해주지만, 수동 CLI/CFN에서는 명시해야 한다. 시험에서 "API Gateway 호출이 권한 거부됨" 시나리오의 답은 거의 항상 이 qualifier 누락.
+<!-- /more -->
 
 ## Provisioned Concurrency: 워밍업의 비용 vs 효과
 
@@ -214,6 +233,7 @@ PC는 **Version 또는 Alias** 수준에서 설정 가능하지만, `$LATEST`에
 | 한도 도달 시 | 429 Throttle | 일반 콜드 스타트로 폴백 (요청은 처리됨) |
 | Auto Scaling | 불가 | Application Auto Scaling 가능 |
 
+<!-- more -->
 ```bash
 # PC를 Target Tracking으로 자동 조정 (사용률 70% 목표)
 aws application-autoscaling register-scalable-target \
@@ -239,6 +259,7 @@ aws application-autoscaling put-scaling-policy \
 > PC가 켜진 상태에서 Canary 배포가 일어나면 어떻게 될까. 답은 "**두 Version 모두 PC를 가져야 함**"이다. SAM `DeploymentPreference`가 자동으로 새 Version에 PC를 미리 할당한 뒤 시프트를 시작한다. 만약 자동 할당이 없으면 신규 Version은 트래픽을 받자마자 콜드 스타트를 다 겪게 되어 Canary의 의미가 깨진다. 결과는 배포 중 **PC 비용이 일시적으로 2배**가 된다(V5에 PC 10, V6에 PC 10 동시). 비용 민감 워크로드에서는 이 점이 PC를 망설이는 이유가 된다.
 
 > PC 사용량이 PC 용량을 초과하면 초과분은 일반 콜드 스타트로 처리되며 호출이 거부되지 않는다(이게 Reserved와 다른 점). 그래서 PC 5개를 설정한 함수에 100개 동시 호출이 들어와도 처음 5개는 콜드 스타트 없이, 나머지 95개는 일반 콜드 스타트로 처리된다. PC가 throttle이 아닌 "워밍 부스트"임을 정확히 이해할 것. 시험 함정으로 "PC가 한도 역할도 한다"는 보기가 오답으로 쓰인다.
+<!-- /more -->
 
 ## SnapStart: Java의 Cold Start 혁명
 
@@ -274,6 +295,7 @@ aws lambda update-function-configuration \
 | Python/.NET 비용 | 스냅샷 캐시(버전당 최소 3시간) + 복원 횟수 과금. 단가는 Lambda 요금 페이지 참조 |
 | 호환 제약 | Provisioned Concurrency와 동시 사용 불가 |
 
+<!-- more -->
 > SnapStart는 1980년대 Self/Smalltalk의 **image-based persistence**와 동일한 발상이다. 프로그램 실행 상태(메모리 페이지, CPU 레지스터)를 통째로 저장한 뒤 복원해 시작 시간을 건너뛴다. 현대에서는 VMware의 vMotion, Google의 zigzag(스냅샷 기반 cold boot), CRIU(Linux의 Checkpoint/Restore in Userspace)가 같은 패턴. SnapStart는 Firecracker MicroVM의 스냅샷 기능을 Lambda에 노출한 것.
 
 > SnapStart로 인한 **uniqueness assumption violation** — 스냅샷 복원이므로 init 단계의 `random.seed()`, `UUID.randomUUID()`, `Instant.now()` 결과가 모든 invocation에서 동일하게 시작된다. 보안상 심각한 문제(예측 가능한 토큰 생성). 해결은 **Runtime Hook**.
@@ -302,6 +324,7 @@ public class SnapAwareHandler implements Resource {
 ```
 
 이 hook을 잊으면 모든 호출에서 같은 UUID가 나오는 끔찍한 버그가 발생한다. 시험에서 "SnapStart 활성화 후 동일 토큰이 생성됨" 시나리오의 답은 Runtime Hook 추가.
+<!-- /more -->
 
 ## Version Pruning: 무한 증가하는 Version 관리
 
@@ -335,9 +358,11 @@ new lambda.Function(this, 'F', {
 });
 ```
 
+<!-- more -->
 `RemovalPolicy.DESTROY`로 두면 새 배포마다 이전 Version이 삭제된다. 다만 롤백 가능성을 위해 prod는 RETAIN + 별도 cleanup Lambda 권장.
 
 > 2020년 한 SaaS 팀이 함수 하나에 Version 1만 개를 누적시켜 신규 배포가 `CodeStorageExceededException`으로 실패한 사건이 있었다. 한도가 75GB(default)인데 각 Version이 평균 8MB라 9300개 정도에서 한도 도달. AWS Support에 한도 증액 요청 + 긴급 Version cleanup으로 복구. 교훈은 (1) Version 한도 모니터(`CloudWatch FunctionVersions` 메트릭), (2) 자동 prune 파이프라인 필수.
+<!-- /more -->
 
 ## Function URL과 Alias
 
@@ -360,6 +385,7 @@ aws lambda create-function-url-config \
 오늘 본 그림은 네 가지다. 첫째, **Version은 불변 스냅샷, Alias는 가변 포인터** — Git의 commit/branch와 동일한 발상으로 재현성과 롤백 안전성을 보장. 둘째, **Alias weighted routing은 primary + 1 secondary** 제약이 CodeDeploy Canary의 "한 번에 한 단계" 구조의 원인. 셋째, **API Gateway 통합에는 qualifier가 필수** — Function ARN 권한만으로는 Alias 호출 거부. 넷째, **Provisioned Concurrency와 SnapStart**는 콜드 스타트의 두 표준 해법이지만 서로 호환 안 되고 SnapStart는 uniqueness assumption 주의.
 
 다음 글에서는 Step Functions와 EventBridge로 여러 Lambda를 오케스트레이션하는 패턴을 본다. 함수 하나에 모든 로직을 우겨넣던 monolithic Lambda 시대는 끝났고, 이제는 워크플로 엔진이 함수 간의 흐름을 관리하는 시대다.
+
 
 ---
 

@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 3 - Managed AI 서비스 심화: 사전 학습형 AI의 선택 논리와 동기·비동기 패턴
 
 많은 머신러닝 프로젝트는 사실 "모델을 처음부터 만들 필요가 없는" 문제다. 영수증에서 금액을 뽑고, 음성을 텍스트로 바꾸고, 이미지에서 부적절한 콘텐츠를 거르고, 텍스트의 감정을 분석하는 일은 이미 잘 풀린 문제다. 직접 데이터를 모아 모델을 학습시키는 건 시간·비용·전문성 측면에서 낭비다. AWS의 **Managed AI(사전 학습형 AI) 서비스**는 이 "이미 풀린 문제"를 API 한 번으로 쓰게 해준다. SAP-C03 시험에서 이 영역은 깊은 이론보다 **"이 시나리오에는 어느 서비스를 골라야 하나"를 즉답**하는 매핑 능력으로 출제된다. 다만 함정이 있다 — Macie vs Comprehend PII, Kendra vs OpenSearch처럼 비슷해 보이는 서비스의 경계를 정확히 알아야 한다.
@@ -32,6 +33,18 @@
 
 이 매트릭스에서 시험이 묻는 건 "입력이 무엇이고 출력이 무엇인가"다. 입력이 음성이면 Transcribe, 이미지면 Rekognition, 문서(레이아웃이 있는)면 Textract, 자유 텍스트면 Comprehend. 출력이 음성이면 Polly, 추천이면 Personalize.
 
+```demo
+w10d3-2-sap-c02
+```
+
+```check
+q: 입력이 음성이고 출력이 텍스트라면?
+- Polly
++ Transcribe
+- Comprehend
+why: 입력과 출력으로 서비스를 가려냅니다.
+```
+
 ## Textract 심화 — 단순 OCR이 아닌 구조 이해
 
 Textract가 일반 OCR과 다른 점은 **문서의 구조(레이아웃)를 이해**한다는 것이다. 단순 OCR은 "이미지에서 글자를 뽑기"만 하지만, 청구서·계약서·신분증은 "이 숫자가 총액이고, 이 표의 3행 2열이 수량"이라는 구조적 의미가 중요하다. Textract는 이를 위해 용도별 API를 분리한다.
@@ -44,7 +57,13 @@ Textract가 일반 OCR과 다른 점은 **문서의 구조(레이아웃)를 이�
 
 > 🔍 **더 깊이**: Textract의 비동기 API가 별도로 있는 이유는 처리 시간 때문이다. 한 장짜리 영수증은 동기 API로 수백 ms에 끝나지만, 수백 페이지 PDF는 수십 초~수 분이 걸려 동기 HTTP 응답으로는 타임아웃이 난다. 그래서 대용량은 `StartDocumentAnalysis`로 작업을 시작하고(JobId 반환), 처리 후 SNS 알림을 받거나 `GetDocumentAnalysis`로 폴링해 결과를 가져온다. 이 "동기는 소량, 비동기는 대용량" 패턴은 Rekognition Video, Transcribe, Comprehend 배치 작업에서 똑같이 반복된다 — 처리 시간이 HTTP 타임아웃을 넘으면 무조건 비동기다.
 
+```demo
+w10d3-3-sap-c02
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "월 수만 건의 공급사 청구서 PDF를 자동 처리해 품목·금액·세금을 추출하고, 추출된 데이터에서 담당자 개인정보를 마스킹한 뒤 DB에 저장해야 한다. 어떤 조합인가?" — 답은 **Textract AnalyzeExpense(청구서 항목·금액 추출) + Comprehend DetectPiiEntities(텍스트 내 PII 탐지·마스킹) + DynamoDB**. AnalyzeExpense는 영수증·청구서에 특화돼 품목·금액·세금을 자동 식별한다(범용 AnalyzeDocument보다 정확). 추출된 텍스트의 PII는 Comprehend로 탐지·마스킹한다. 함정: 청구서는 AnalyzeExpense(전용)가 AnalyzeDocument보다 정확하고, 임의 텍스트 PII는 Comprehend(S3 대상이면 Macie).
+<!-- /more -->
 
 ## Comprehend vs Macie — PII 탐지의 두 경계
 
@@ -57,6 +76,18 @@ Textract가 일반 OCR과 다른 점은 **문서의 구조(레이아웃)를 이�
 
 > ⚠️ **함정**: "PII를 탐지하라"는 문제에서 대상이 명시되지 않으면 둘 다 답처럼 보인다. 결정 키워드는 **S3**다. "S3 버킷에 저장된 데이터의 PII를 식별·분류"면 Macie. "콜센터 대화 텍스트/문서 내용/API로 들어온 텍스트의 PII"면 Comprehend. Macie를 임의 텍스트 검사에 쓰거나 Comprehend를 S3 데이터 거버넌스에 쓰는 건 둘 다 오답. 보너스: GuardDuty(위협 탐지), Inspector(취약점 스캔)는 PII와 무관하니 PII 문제에서 보이면 함정.
 
+```demo
+w10d3-4-sap-c02
+```
+
+```check
+q: S3에 저장된 파일의 PII를 찾으려면?
+- Comprehend
++ Macie
+- Rekognition
+why: 대상(텍스트 입력 vs S3 저장 데이터)이 갈림길입니다.
+```
+
 ## Kendra vs OpenSearch — 시맨틱 검색 vs 키워드 검색
 
 또 다른 헷갈리기 쉬운 경계다. 둘 다 검색이지만 작동 방식이 다르다.
@@ -66,11 +97,13 @@ Textract가 일반 OCR과 다른 점은 **문서의 구조(레이아웃)를 이�
 
 Kendra의 시맨틱 검색과 RAG(Day 47)는 사촌 관계다. 둘 다 "질문의 의미에 맞는 문서를 찾기"가 목표다. 차이는 Kendra가 검색 결과(문서·발췌)를 직접 반환하는 검색 엔진인 반면, RAG는 검색된 문서를 LLM에 넣어 생성형 답변을 만든다는 것이다. 실제로 Kendra는 Bedrock Knowledge Bases의 검색 백엔드로 쓰일 수 있다(Kendra retriever). 시험에서 "자연어 질의로 사내 문서 검색"이면 Kendra, "검색 + 생성형 대화 답변"이면 Bedrock RAG(KB), "키워드·로그 검색"이면 OpenSearch.
 
+```demo
+w10d3-5-sap-c02
+```
+
 ## 동기 vs 비동기 vs 배치 — 호출 패턴의 논리
 
 Managed AI 서비스의 호출 패턴은 **처리 시간과 데이터 크기**로 갈린다.
-
-![Managed AI 호출 패턴 3종: 동기는 즉시 결과, 비동기는 JobId·S3 결과·SNS 알림, 배치는 데이터셋 일괄 처리](/diagrams/sap-c02-w10-sync-async-batch-calls.svg)
 
 - **동기(synchronous)**: 작은 입력, 빠른 처리. API 호출에 즉시 결과 반환(Comprehend 단문 감정 분석, Rekognition 단일 이미지, Textract 한 장 영수증).
 - **비동기(asynchronous)**: 큰 입력, 긴 처리. 작업을 시작하고(JobId) S3에 결과를 쓰며 SNS로 알림(Rekognition Video, Textract 대용량 PDF, Transcribe 긴 녹취).
@@ -78,19 +111,25 @@ Managed AI 서비스의 호출 패턴은 **처리 시간과 데이터 크기**�
 
 Rekognition이 이미지는 동기, 비디오는 비동기인 건 본질적 차이 때문이다. 단일 이미지 분석은 수십~수백 ms로 끝나 동기 응답이 가능하지만, 1시간짜리 비디오는 프레임을 추출하고 객체·얼굴·장면을 추적하는 데 수 분~수십 분이 걸린다. 그래서 비디오 API는 S3의 비디오를 입력으로 받아 `StartLabelDetection`으로 작업을 시작하고, 완료되면 SNS 토픽으로 알림을 보낸다. 이벤트 기반 아키텍처(S3 → Lambda → Rekognition async → SNS → 후처리)가 자연스럽게 따라온다. 시험에서 "긴 비디오/대용량 문서 분석"은 비동기 + SNS 알림 패턴이 정석.
 
+```demo
+w10d3-6-sap-c02
+```
+
 ## Lex, Connect, Personalize, Fraud Detector — 그 외 핵심 경계
 
 **Lex**는 음성·텍스트 대화 봇(인텐트·슬롯 기반)을 만드는 빌더로, Alexa와 같은 엔진을 쓴다. **Connect**는 클라우드 콜센터 플랫폼이고, 둘은 통합된다(Connect가 Lex 봇으로 IVR을 구성). 시험에서 "봇 자체"는 Lex, "콜센터 인프라"는 Connect. 한편 **Personalize**는 Amazon.com의 추천 기술을 API화한 실시간 개인화 추천 엔진이고, **Fraud Detector**는 온라인 거래 사기를 점수화한다. 둘 다 "이미 풀린 문제"의 전형으로, 추천 알고리즘이나 사기 모델을 직접 만들 이유가 없다.
 
 Lex의 봇은 NLU(자연어 이해)로 사용자 발화에서 **인텐트(의도)**와 **슬롯(파라미터)**을 추출한다. "내일 오후 3시에 회의 잡아줘"에서 인텐트는 "회의 예약", 슬롯은 날짜=내일·시간=오후 3시다. 이는 RAG/LLM 챗봇과 근본적으로 다른 접근이다 — Lex는 미리 정의된 인텐트 구조에 맞춰 동작하는 결정적 대화 흐름이고, Bedrock Agents는 LLM의 유연한 추론으로 동작한다. 정해진 업무 흐름(예약·주문·FAQ)은 Lex가, 개방형 지식 대화는 Bedrock이 맞다. 시험에서 "구조화된 음성·텍스트 봇"은 Lex, "사내 지식 기반 개방형 챗봇"은 Bedrock RAG.
 
+```demo
+w10d3-7-sap-c02
+```
+
 ## 정리
 
 Managed AI 서비스의 핵심은 "이미 풀린 ML 문제를 직접 만들지 말고 API로 사라"는 build-vs-buy 판단이다. 입력·출력 타입으로 서비스를 매핑하고(음성→Transcribe, 문서→Textract, 이미지→Rekognition, 텍스트→Comprehend), 비슷한 서비스의 경계(Macie=S3 vs Comprehend=임의 텍스트, Kendra=시맨틱 vs OpenSearch=키워드)를 정확히 구분하며, 처리 시간이 길면 비동기 + SNS 패턴을 쓴다.
 
 SAP 시험 매핑: (1) "청구서·영수증 추출" → Textract AnalyzeExpense, (2) "콜센터 음성→감정" → Transcribe + Comprehend, (3) "이미지 부적절 콘텐츠" → Rekognition Content Moderation, (4) "S3 PII 식별" → Macie / "텍스트 PII" → Comprehend, (5) "사내 자연어 검색" → Kendra, (6) "운영 이상 탐지" → DevOps Guru, (7) "긴 비디오/대용량 PDF" → 비동기 API + SNS. 다음 day는 이 모든 ML을 운영 자동화하는 MLOps를 본다.
-
----
 
 ## 📝 연습 문제
 

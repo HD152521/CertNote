@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 실전 과제 세트
 
-## 📌 핵심 정리
+오늘은 네 주 동안 본 것을 15개 과제로 손에 익힌다. 먼저 스스로 풀고 참고 매니페스트와 비교한다.
 
-- 과제는 15개로 시험의 15-20개 범위에 맞췄다. 2시간을 잡고 푼다.
-- 지문을 끝까지 읽고 네임스페이스와 이름을 확인한 뒤, 검증하고 넘어간다.
-- 막히는 과제는 건너뛰고 나중에 돌아온다.
-- YAML은 `kubectl create`나 `run`에 `--dry-run=client -o yaml`로 생성하고, 생성기가 없는 것만 직접 쓴다.
-- 도메인별로 채점해 가장 약한 영역을 복습한다. 실제 시험 합격선은 66%다.
-
-## 진행 방법
+## 1. 진행 방법
 
 ```bash
 export do="--dry-run=client -o yaml"
@@ -27,9 +22,11 @@ kubectl config set-context --current --namespace=NAMESPACE
 | 서비스와 네트워킹 | 20% | 10-12 |
 | 관측성과 유지보수 | 15% | 13-14 |
 
-![지문을 읽고 네임스페이스와 이름을 확인해 풀고 검증한 뒤 다음 과제로 간다.](/diagrams/ckad-w4-mock-loop.svg)
+```demo
+task-set-ckad
+```
 
-## 실습 과제
+## 2. 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs, kubernetes.io/blog, helm.sh/docs
 
@@ -175,7 +172,7 @@ cat /tmp/top.txt
 
 `kubectl top`에는 metrics server가 필요하다.
 
-## 참고 매니페스트
+## 3. 참고 매니페스트
 
 과제를 풀어 본 뒤 비교한다. 과제 11에는 다음 정책을 쓴다.
 
@@ -222,7 +219,24 @@ kubectl create deploy demo --image=nginx:1.27 --dry-run=client -o yaml > base/de
 printf 'resources:\n- deploy.yaml\n' > base/kustomization.yaml
 ```
 
-## 📖 용어
+```check
+q: 과제 10, 11을 확인하려면 클러스터에 필요한 것은?
++ Ingress 컨트롤러와 정책 강제 네트워크 플러그인
+- -Metrics Server만
+- -StorageClass만
+why: 객체만 만들면 동작하지 않습니다.
+```
+
+## 정리와 직접 해보기
+
+- 과제는 15개로 시험의 15-20개 범위에 맞췄다. 2시간을 잡고 푼다.
+- 지문을 끝까지 읽고 네임스페이스와 이름을 확인한 뒤, 검증하고 넘어간다.
+- 막히는 과제는 건너뛰고 나중에 돌아온다.
+- YAML은 `kubectl create`나 `run`에 `--dry-run=client -o yaml`로 생성하고, 생성기가 없는 것만 직접 쓴다.
+- 도메인별로 채점해 가장 약한 영역을 복습한다. 실제 시험 합격선은 66%다.
+
+<!-- more -->
+### 📖 용어
 
 - **생성기** : 매니페스트를 대신 만들어 주는 kubectl 명령.
 - **dry run** : 클러스터에 저장하지 않고 객체를 구성해 보는 것.
@@ -230,6 +244,7 @@ printf 'resources:\n- deploy.yaml\n' > base/kustomization.yaml
 - **리비전** : Deployment Pod 템플릿의 기록된 버전.
 - **overlay** : 기반을 변경하는 Kustomize 디렉터리.
 - **metrics server** : `kubectl top`에 데이터를 제공하는 애드온.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - Week 3 복습: CodeBuild 통합 시나리오와 실전 판단력
 
 이번 주를 관통하는 하나의 질문은 "빌드 환경을 얼마나 코드처럼 다루는가"였다. buildspec.yml은 빌드 절차를, 캐시 전략은 빌드 속도를, secrets 설정은 보안 경계를, VPC 모드는 네트워크 경계를 코드로 표현한다. ARM 빌드까지 더하면 아키텍처 선택도 빌드 파이프라인 안으로 들어온다.
 
 DOP-C02 시험은 이 요소들을 따로 묻지 않는다. "이 회사에 이런 제약이 있을 때 어떤 구성이 맞는가"라는 통합 형태로 묻는다. 오늘은 그 통합 판단력을 연습한다. 먼저 핵심 비교 구도를 한눈에 정리한 다음, 함정 패턴을 짚고, 시나리오 12문항으로 판단력을 검증한다.
-
-주간 복습이 단순한 요약이 되면 안 된다. "왜 A이고 왜 B가 아닌지"를 스스로 설명할 수 있는 수준이 목표다. 설명을 못하면 시험장에서 90%가 맞아 보이는 보기 두 개 앞에서 멈춘다.
-
-> **복습의 목적**: Week 3 각 Day의 내용은 독립적으로 배웠지만, 실제 문제는 이 지식이 섞인다. "VPC 모드 빌드에서 Secrets Manager를 쓰는데 네트워크 에러가 난다" 같은 문제는 VPC + Secrets Manager + 엔드포인트를 동시에 알아야 풀린다. 오늘은 그 연결을 만드는 날이다.
-
----
 
 ## Week 3 핵심 개념 재구성
 
@@ -51,11 +46,20 @@ cache:
     - '/root/.m2/**/*'
 ```
 
+```demo
+w3d5-1-dop-c02
+```
+
+<!-- more -->
+주간 복습이 단순한 요약이 되면 안 된다. "왜 A이고 왜 B가 아닌지"를 스스로 설명할 수 있는 수준이 목표다. 설명을 못하면 시험장에서 90%가 맞아 보이는 보기 두 개 앞에서 멈춘다.
+
+> **복습의 목적**: Week 3 각 Day의 내용은 독립적으로 배웠지만, 실제 문제는 이 지식이 섞인다. "VPC 모드 빌드에서 Secrets Manager를 쓰는데 네트워크 에러가 난다" 같은 문제는 VPC + Secrets Manager + 엔드포인트를 동시에 알아야 풀린다. 오늘은 그 연결을 만드는 날이다.
+
+---
+
 > `exported-variables`는 CodePipeline과 통합 시 중요하다. CodeBuild가 생성한 변수(예: `IMAGE_TAG`)를 다음 Action이 참조할 수 있게 한다. ECS Blue/Green 파이프라인에서 CodeBuild가 이미지 URI를 `exported-variables`로 내보내고, Deploy Action이 이를 받아 Task Definition에 주입하는 패턴이 시험에 나온다.
 
 > `finally` 블록은 프로그래밍 언어의 `try-finally` 패턴을 빌드 단계에 적용한 것이다. 실패 시에도 반드시 실행되어야 하는 "정리 작업"을 `finally`에 두는 것은 **Resource Acquisition Is Initialization(RAII)** 원칙과 맥락이 같다 — 자원(로그, 임시 파일, 외부 서비스 상태)은 사용 후 반드시 정리되어야 한다.
-
----
 
 ### 캐시 전략 비교: 언제 무엇을 쓰는가
 
@@ -91,8 +95,6 @@ cache:
 
 > 대형 Java 프로젝트(Maven 의존성 3GB+)에서 S3 캐시를 적용했더니 오히려 빌드가 느려진 사례가 있다. 원인은 3GB S3 다운로드 시간(2분)이 Maven 의존성 해결(40초)보다 길었기 때문이다. 해결책은 S3 캐시 경로를 `~/.m2/repository/com/mycompany/**/*`처럼 내부 아티팩트만 포함하도록 좁히는 것이었다.
 
----
-
 ### Secrets Manager vs Parameter Store: 선택 기준 트리
 
 ```
@@ -117,13 +119,9 @@ Cross-account 시나리오: 다른 계정의 Secrets Manager에 있는 비밀을
 
 > Parameter Store의 40 TPS 제한은 대규모 Lambda 환경에서 실제 병목이 된다. 콜드 스타트 시 수백 개 Lambda가 동시에 Parameter Store에서 설정을 읽으면 `ThrottlingException`이 발생한다. 해결 방법: (1) Parameter Store Advanced로 업그레이드(TPS 한도 증가), (2) Lambda 초기화 시 설정을 메모리에 캐시(같은 실행 환경은 재사용), (3) Secrets Manager(더 높은 TPS 한도) 사용.
 
----
-
 ### VPC 모드 아키텍처: 엔드포인트 설계
 
 VPC 모드 CodeBuild는 일반 인터넷에 직접 접근할 수 없다. 외부 서비스마다 적절한 경로가 필요하다.
-
-![VPC 안 CodeBuild가 NAT 또는 VPC 엔드포인트로 외부에 접근하는 경로](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
 
 ```
 [CodeBuild Container in Private Subnet]
@@ -141,8 +139,6 @@ VPC 모드 CodeBuild는 일반 인터넷에 직접 접근할 수 없다. 외부 
 
 > 한 팀이 VPC 모드로 CodeBuild를 마이그레이션한 후 빌드 비용이 월 $200 증가했다. 원인을 추적하니 NAT Gateway를 통해 S3에 접근하는 데이터 전송 비용이었다. S3 Gateway Endpoint를 추가하자 비용이 $0으로 줄었다. ECR Interface Endpoint도 추가해 Docker 레이어 pull 비용도 절감했다. VPC 모드는 네트워크 경로 최적화가 비용에 직결된다.
 
----
-
 ### Custom Docker Image vs AWS Managed Image
 
 | 항목 | AWS Managed Image | Custom Image (ECR) |
@@ -157,8 +153,6 @@ VPC 모드 CodeBuild는 일반 인터넷에 직접 접근할 수 없다. 외부 
 Custom Image의 `imagePullCredentialsType: SERVICE_ROLE`은 CodeBuild Service Role이 ECR에서 이미지를 pull하는 권한을 쓴다는 뜻이다. 이 Role에 `ecr:GetDownloadUrlForLayer`, `ecr:BatchGetImage`, `ecr:GetAuthorizationToken` 권한이 필요하다.
 
 > Custom Image를 쓰는 핵심 이유는 **빌드 재현성(Reproducibility)**이다. 팀이 직접 관리하는 이미지는 "언제 빌드해도 같은 도구 버전으로 같은 결과"를 보장한다. AWS Managed Image는 AWS가 업데이트하면 빌드 결과가 달라질 수 있다 (Python 3.11.1 → 3.11.4 패치 등). 금융·의료 같이 감사 추적이 필요한 환경에서는 Custom Image + 이미지 다이제스트(태그 아닌 SHA256) 지정이 표준이다.
-
----
 
 ### Build Batch: 병렬화 전략
 
@@ -190,8 +184,6 @@ batch:
 
 > `build-graph`는 DAG(Directed Acyclic Graph) 의존성을 지원한다. "공통 라이브러리를 먼저 빌드하고, 성공하면 그 아티팩트를 사용하는 서비스 A/B/C를 병렬 빌드"하는 패턴이다. 모노레포에서 특히 유용하다. `depend-on` 필드로 의존성을 선언하면 CodeBuild가 토폴로지 정렬을 자동으로 수행한다.
 
----
-
 ### Reserved Capacity Fleet vs On-Demand: 경제성 계산
 
 | 항목 | On-Demand | Reserved Capacity Fleet |
@@ -206,8 +198,7 @@ batch:
 - Fleet 고정 비용이 이 2.5시간의 On-Demand 비용보다 낮으면 Fleet이 유리
 
 > Fleet의 경제성은 **고정비 vs 변동비** 선택이다. 수요가 예측 가능하고 지속적이면 고정비(Fleet)가 유리하고, 수요가 불규칙하면 변동비(On-Demand)가 유리하다. AWS의 Reserved Instance와 동일한 논리다. "하루 중 특정 시간에만 집중"하는 빌드 패턴이라면 Fleet 크기를 시간대별로 달리 설정하거나, Auto Scaling이 지원되는 Fleet을 고려한다.
-
----
+<!-- /more -->
 
 ## 함정 패턴 종합
 
@@ -223,6 +214,7 @@ batch:
 **함정 4: "ARM 빌드는 QEMU로 해도 된다"**
 동작은 하지만 느리고, native code(C/C++/Rust) 컴파일에서 에뮬레이션 불안정 문제가 생길 수 있다. ARM_CONTAINER + native 빌드가 표준이다.
 
+<!-- more -->
 **함정 5: "VPC 모드면 모든 AWS 서비스에 자동 접근된다"**
 틀리다. VPC 모드는 빌드 컨테이너를 VPC에 붙이는 것뿐이다. 각 AWS 서비스에 접근하려면 VPC Endpoint(Gateway 또는 Interface)를 별도 설정해야 한다. 인터넷이 필요하면 NAT Gateway도 필요하다.
 
@@ -232,8 +224,7 @@ batch:
 > **함정 종합**: 이 함정들의 공통 패턴은 "요구사항을 보지 않고 도구 이름으로 답을 고른다"는 것이다. 시험 문제에서 요구사항 키워드를 먼저 찾는 습관이 핵심이다. "자동 회전" → Secrets Manager, "호스트 고정" → Local Cache, "ARM 워크로드" → ARM_CONTAINER, "Private 리소스" → VPC 모드 + 엔드포인트.
 
 > 🎯 **시나리오**: 한 팀이 "빌드가 느리다"고 보고했다. CloudWatch를 보니 전체 빌드 8분 중 `DOWNLOAD_SOURCE` 2분 + `PRE_BUILD`(npm install) 4분 + 실제 `BUILD` 2분이었다. 어디부터 최적화할까? 정답은 **PRE_BUILD(npm install)**가 최대 병목이므로 S3 Cache 또는 BuildKit + ECR Cache 적용이 첫 번째다. `DOWNLOAD_SOURCE`는 Local Source Cache로 줄일 수 있지만 빌드 호스트가 바뀌면 효과가 없으므로 Git shallow clone 설정도 고려한다. Compute Type 업그레이드는 이 케이스에서 효과 없다.
-
----
+<!-- /more -->
 
 ## 정리
 
@@ -253,7 +244,10 @@ batch:
 
 **Reserved Fleet** → 고빈도 빌드에서 Provisioning 오버헤드 제거. 고정비와 변동비의 손익분기점 계산이 도입 결정을 만든다.
 
+<!-- more -->
 > **Week 3 전체 사례**: 어떤 회사가 모노레포에서 10개 마이크로서비스를 빌드한다. 각 서비스는 x86과 ARM 이미지가 필요하고(20개 빌드), DB 마이그레이션 SQL도 실행해야 하며, 모든 비밀번호는 30일마다 회전한다. 네트워크는 Private VPC 안에 있다. 이 시나리오에서의 정답 조합: **Build Batch build-list**(20개 병렬) + **VPC 모드**(Private DB 접근) + **S3 Gateway Endpoint**(artifact 업로드) + **Secrets Manager with Rotation**(DB 비밀번호) + **ARM_CONTAINER + LINUX_CONTAINER 혼합**(멀티 아키텍처) + **Reserved Fleet**(하루 수십 번 빌드) + **ECR Pull Through Cache**(Docker Hub Rate Limit 방지).
+<!-- /more -->
+
 
 ---
 

@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 배포 전략: 롤링 업데이트, 블루/그린, 카나리
 
-## 📌 핵심 정리
-
-- Deployment의 내장 전략은 `RollingUpdate`(기본)와 `Recreate`다.
-- `maxSurge`와 `maxUnavailable`의 기본값은 둘 다 25%이며 롤아웃 속도를 조절한다.
-- 롤아웃 확인과 되돌리기는 `kubectl rollout status`, `history`, `undo` 세 명령으로 한다.
-- 블루/그린은 두 Deployment 사이에서 Service 셀렉터를 바꾼다.
-- 카나리는 같은 Service 뒤에 작은 두 번째 Deployment를 둔다. 트래픽 비율은 Pod 수를 따른다.
+오늘은 Deployment 를 업데이트하는 방식과 롤아웃을 확인·되돌리는 명령, 블루/그린과 카나리를 본다.
 
 ## 롤링 업데이트
 
@@ -34,6 +29,18 @@ spec:
 - `Recreate`는 기존 Pod를 모두 멈춘 뒤 새 Pod를 띄운다. 중단이 생기지만 두 버전이 함께 돌지 않는다.
 - 롤아웃은 새 Pod가 ready가 되어야 성공하므로, readiness 프로브가 안전장치다.
 
+```demo
+rolling-surge-ckad
+```
+
+```check
+q: 복제본 4개인 Deployment 가 업데이트 중에도 available Pod 4개를 지키려면?
+- maxSurge: 0, maxUnavailable: 1
++ maxSurge: 1, maxUnavailable: 0
+- Recreate
+why: 사용 불가 0이 용량을 지키고 추가 Pod 1개가 진행을 만듭니다. 둘 다 0이면 거부됩니다.
+```
+
 ## 롤아웃 운영
 
 ```bash
@@ -54,8 +61,6 @@ kubectl rollout resume deployment/web
 - 변경 이유는 `kubectl annotate deployment web kubernetes.io/change-cause="..."`로 남긴다.
 
 ## 블루/그린
-
-![블루/그린과 카나리의 트래픽 전환](/diagrams/ckad-w2-blue-green-canary.svg)
 
 두 Deployment(`version: blue`, `version: green`)가 동시에 존재하고, Service 셀렉터가 트래픽을 받을 쪽을 정한다.
 
@@ -79,6 +84,14 @@ kubectl patch service web -p '{"spec":{"selector":{"version":"green"}}}'
 
 - 전환과 되돌리기가 즉시 되지만 용량이 두 배 필요하다.
 - 전환하기 전에 별도의 미리보기 Service로 green을 시험한다.
+
+```check
+q: 블루/그린에서 트래픽을 새 버전으로 옮기는 방법은?
+- maxSurge 를 100% 로 올린다
++ Service 셀렉터를 green 으로 바꾼다
+- Service 를 지우고 Pod 를 다시 만든다
+why: 엔드포인트가 될 Pod 는 셀렉터가 정하므로 바꾸는 즉시 전환됩니다.
+```
 
 ## 카나리
 
@@ -139,7 +152,32 @@ kubectl rollout status deploy/web --timeout=60s
 
 - 블루/그린·카나리 과제는 전후에 `kubectl get svc web -o jsonpath='{.spec.selector}'`로 셀렉터를 확인한다.
 
-## 실습 과제
+```demo
+strategy-pick-ckad
+```
+
+## 문제가 요구하는 증거 남기기
+
+```bash
+kubectl rollout history deploy/web > /tmp/history.txt
+kubectl get deploy web -o jsonpath='{.spec.strategy}' > /tmp/strategy.json
+kubectl get rs -l app=web -o wide
+```
+
+- 리비전 번호는 서로 다른 Pod 템플릿마다 하나다. 롤백하면 예전 ReplicaSet을 다시 쓰며 새 번호를 받는다.
+- `history`에 change cause가 없으면 어노테이션을 넣은 적이 없는 것이며, 롤백에는 영향이 없다.
+- 문제를 다시 읽는다. 직전 리비전을 요구하기도 하고 `--to-revision`으로 특정 번호를 요구하기도 한다.
+
+## 정리와 직접 해보기
+
+- Deployment의 내장 전략은 `RollingUpdate`(기본)와 `Recreate`다.
+- `maxSurge`와 `maxUnavailable`의 기본값은 둘 다 25%이며 롤아웃 속도를 조절한다.
+- 롤아웃 확인과 되돌리기는 `kubectl rollout status`, `history`, `undo` 세 명령으로 한다.
+- 블루/그린은 두 Deployment 사이에서 Service 셀렉터를 바꾼다.
+- 카나리는 같은 Service 뒤에 작은 두 번째 Deployment를 둔다. 트래픽 비율은 Pod 수를 따른다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Deployments".
 
@@ -195,19 +233,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=pay -o wide
 - 임시 Pod에서 요청을 보내 응답 헤더나 페이지를 읽는다.
 - 문제가 지우라고 할 때까지 예전 Deployment를 남겨 두면 셀렉터 하나만 바꿔 되돌릴 수 있다.
 
-## 문제가 요구하는 증거 남기기
-
-```bash
-kubectl rollout history deploy/web > /tmp/history.txt
-kubectl get deploy web -o jsonpath='{.spec.strategy}' > /tmp/strategy.json
-kubectl get rs -l app=web -o wide
-```
-
-- 리비전 번호는 서로 다른 Pod 템플릿마다 하나다. 롤백하면 예전 ReplicaSet을 다시 쓰며 새 번호를 받는다.
-- `history`에 change cause가 없으면 어노테이션을 넣은 적이 없는 것이며, 롤백에는 영향이 없다.
-- 문제를 다시 읽는다. 직전 리비전을 요구하기도 하고 `--to-revision`으로 특정 번호를 요구하기도 한다.
-
-## 📖 용어
+### 📖 용어
 
 - **롤아웃** : Deployment가 한 Pod 템플릿에서 다른 템플릿으로 옮겨 가는 과정.
 - **리비전** : ReplicaSet에 보관된 Pod 템플릿의 한 버전.
@@ -216,6 +242,7 @@ kubectl get rs -l app=web -o wide
 - **블루/그린** : 온전한 환경 두 벌을 두고 트래픽을 즉시 전환하는 방식.
 - **카나리** : 새 버전을 적은 비율의 트래픽에 먼저 노출하는 방식.
 - **셀렉터** : Service가 Pod를 고를 때 쓰는 레이블 조건.
+<!-- /more -->
 
 ## 📝 연습 문제
 

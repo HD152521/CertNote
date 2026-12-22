@@ -1,18 +1,23 @@
+<!-- layout: steps -->
 # Day 1 - AWS 인프라의 지도: 리전, AZ, 그리고 공동 책임이라는 약속
 
-처음 AWS 콘솔을 열면 우측 상단에 "Seoul" 같은 리전 셀렉터가 박혀 있고, 어떤 서비스는 "Global"이라고 적혀 있는데 다른 서비스는 리전을 골라야만 동작한다. 둘의 차이가 뭔지 한 번이라도 막혔다면, 그게 바로 솔루션 아키텍트가 답해야 할 첫 질문이다.
+오늘은 여섯 가지를 본다. 리전과 AZ에서 시작해 책임의 경계와 설계 기준까지 이어진다.
 
-이 글에서는 AWS의 글로벌 인프라가 어떻게 쌓여 있는지 그 물리적 지도를 그려보고, 그 위에서 "AWS 책임"과 "내 책임"이 어디서 갈리는지를 정리한다. 시험을 위한 키워드 외우기가 아니라, 새벽 3시에 us-east-1이 죽었을 때 우리 서비스가 왜 살아남았는지(또는 안 살아남았는지)를 진짜로 이해하는 것이 목표다. 그 이해가 쌓이면 시험 문제는 자연스럽게 따라온다.
-
-## 리전은 단순한 "지역"이 아니다 — 데이터센터의 클러스터
+## 1. 리전
 
 AWS의 리전(Region)을 "데이터센터가 있는 도시 이름"으로만 이해하면 절반만 본 것이다. 각 리전은 **3개 이상의 가용 영역(AZ)으로 구성된 격리된 인프라 단위**이고, 각 AZ는 다시 1개 이상의 물리적 데이터센터(DC)로 이뤄진다. 즉 `ap-northeast-2`(서울)는 단일 건물이 아니라 4개의 AZ에 분산된 수십 개의 데이터센터 네트워크다.
 
-왜 이렇게 설계됐을까. 2006년 S3가 처음 출시될 때 AWS는 단 하나의 리전(나중에 `us-east-1`으로 명명된 버지니아 북부)으로 시작했다. 당시엔 "리전"이라는 개념조차 모호했고, AZ는 그저 같은 시설 안의 다른 랙이었다. 그런데 2011년 4월 21일, us-east-1에서 EBS 네트워크 장애가 발생해 Reddit, Quora, Foursquare가 며칠간 다운된 사건이 벌어진다. 이 사건이 AWS에게 "물리적 격리"라는 개념을 강제했고, 이후 모든 리전은 **독립된 전력·냉방·네트워크를 가진 AZ가 최소 3개 이상**이라는 원칙 위에 지어진다.
+- 데이터가 저장되는 위치는 리전으로 정한다
+- 가격과 쓸 수 있는 서비스가 리전마다 다르다
 
-| 구성 요소 | 개수(2025 기준) | 설계 의미 |
+> ⚠️ **함정**: S3 버킷 이름은 전 세계에서 하나뿐이어야 하지만, 데이터는 고른 리전에 저장된다.
+
+<!-- more -->
+왜 이렇게 설계됐을까. 2006년 S3가 처음 출시될 때 AWS는 단 하나의 리전(나중에 `us-east-1`으로 명명된 버지니아 북부)으로 시작했다. 2011년 4월 21일, us-east-1에서 EBS 네트워크 장애가 발생해 Reddit, Quora, Foursquare가 며칠간 다운된 사건이 벌어진다. 이 사건이 AWS에게 "물리적 격리"라는 개념을 강제했고, 이후 모든 리전은 **독립된 전력·냉방·네트워크를 가진 AZ가 최소 3개 이상**이라는 원칙 위에 지어진다.
+
+| 구성 요소 | 개수 | 설계 의미 |
 |-----------|------|-----------|
-| **Region** | 34개 | 데이터 주권 / 가격 / 서비스 가용성의 결정 단위 |
+| **Region** | 30곳 이상 | 데이터 주권 / 가격 / 서비스 가용성의 결정 단위 |
 | **Availability Zone (AZ)** | 리전당 3개 이상 | 물리적 격리. HA 설계의 최소 단위 |
 | **Edge Location** | 600+ | CloudFront / Route 53 / Global Accelerator |
 | **Local Zones** | 30+ | 1-2ms 이내 초저지연 (게임, 미디어, ML 추론) |
@@ -20,30 +25,28 @@ AWS의 리전(Region)을 "데이터센터가 있는 도시 이름"으로만 이�
 | **Outposts** | 고객 데이터센터 | 온프레미스 규제 / 하이브리드 |
 
 **사례**: 2017년 2월 28일 오전 9시 37분(태평양 시간), S3 us-east-1에서 운영자가 빌링 시스템 디버깅 중 명령어에 타이포를 내며 의도보다 훨씬 많은 서버를 한꺼번에 정지시킨 사건이 있다. 그 결과 인덱스 서브시스템이 완전 재시작에 들어갔고, 4시간 동안 Stripe, Slack, Trello, IFTTT, Coursera, Quora 등이 다운됐다. AWS Status Page 자체도 S3를 의존하고 있어서 "지금 장애 났는데 장애 페이지에는 초록불"인 상황까지 벌어졌다. 단일 리전 의존이 어떻게 인터넷 절반을 흔드는지를 보여준 사건. [AWS 공식 회고](https://aws.amazon.com/message/41926/).
+<!-- /more -->
 
-## 가용 영역의 의미: 격리(Isolation)와 동기 복제의 경계
+## 2. 가용 영역 (AZ)
 
 AZ를 "데이터센터 하나"라고 단순히 이해하면 시험 문제도 틀리고 실무에서도 큰 사고를 낸다. AZ는 **물리적으로 독립된 1개 이상의 DC 집합**이고, 같은 AZ 안의 DC들끼리도 별도 전력·냉방을 쓴다. AZ 간에는 평균 60μs ~ 2ms의 저지연 전용 광섬유로 묶여 있어서 동기 복제(synchronous replication)가 가능한 정도지만, 한 AZ의 화재나 정전이 다른 AZ로 번지지 않을 정도로는 떨어져 있다(보통 수 km ~ 수십 km).
 
+> ⚠️ **함정**: AZ는 데이터센터 한 곳이 아니라 **한 곳 이상**이다.
+
+```demo
+region-map
+```
+
+```check
+q: AZ 하나가 멈춰도 서비스가 유지되려면?
+- 한 AZ에 서버 2대
++ 두 AZ에 서버 1대씩
+- 한 AZ에 큰 서버 1대
+why: 다른 AZ의 서버가 계속 처리합니다.
+```
+
+<!-- more -->
 > 🔍 **더 깊이**: AZ 간 latency가 보통 1-2ms라는 사실은 RDS Multi-AZ 설계의 핵심 제약이다. RDS Multi-AZ는 Primary와 Standby 사이에서 **synchronous physical replication**을 한다. 즉 클라이언트가 commit을 받으려면 Primary가 Standby에서 write ack를 받을 때까지 기다린다. AZ 간 RTT가 1-2ms라면 한 트랜잭션당 추가 latency가 그 정도로 끝나지만, 만약 리전 간(예: 서울 ↔ 도쿄, RTT 약 35ms)에 동기 복제를 시도하면 OLTP 워크로드는 사실상 불가능해진다. 이게 "리전 간 복제는 asynchronous(예: Aurora Global Database, RDS Cross-Region Read Replica)"가 기본인 이유다.
-
-```
-                    [ AWS Global Infrastructure ]
-                              |
-        +---------------------+---------------------+
-        |                     |                     |
-   [Region: ap-northeast-2 (Seoul)]            [Region: us-east-1]
-        |
-   +----+----+----+----+
-   |    |    |    |
-  AZ-a AZ-b AZ-c AZ-d
-   |    |    |    |
-  DCs  DCs  DCs  DCs  ← 각 AZ는 1개 이상의 물리 DC
-                       ← 각 DC는 독립 전력·네트워크
-   동기 복제 가능 (1-2ms RTT)
-```
-
-![리전 안에 격리된 가용 영역이 여러 개 있고 각 AZ 는 데이터센터로 구성되며, 엣지 로케이션·Local Zone·Wavelength·Outposts 는 리전 바깥에서 리전을 확장한다](/diagrams/saa-c03-w1-region-az-edge.svg)
 
 다른 클라우드의 격리 모델과 비교해보면 AWS의 설계 철학이 더 잘 보인다.
 
@@ -60,8 +63,9 @@ AWS가 AZ를 계정별로 다른 물리 AZ에 매핑하는 이유는 **트래픽
 > ⚠️ **함정**: "AZ는 곧 데이터센터 한 곳"이라는 보기가 시험에 나온다. 틀렸다. AZ는 1개 이상의 DC를 묶은 논리적 격리 단위다. 또 하나의 함정이 ZoneName vs ZoneId. 회사 간 VPC 피어링이나 PrivateLink를 설계할 때 AZ 이름만 보고 매칭하면 실제로는 다른 물리 AZ에 붙어 비용·latency가 튀는 일이 흔하다.
 
 **사례**: 2019년 8월 23일, AWS 도쿄 리전(`ap-northeast-1`)의 한 AZ에서 냉방 시스템 제어 소프트웨어 버그로 인해 일부 서버가 과열되며 EC2와 EBS가 영향을 받았다. 이 사건의 교훈은 두 가지였다. 첫째, **Single-AZ 배포는 RDS·EBS도 동시에 죽는다**(스토리지가 한 AZ에 묶여 있기 때문). 둘째, **Auto Scaling Group의 AZ 분산이 곧 보험**이다. 당시 ASG에서 multi-AZ로 설정된 워크로드는 살아남았고, 단일 AZ로 묶어둔 곳들은 모두 다운됐다.
+<!-- /more -->
 
-## 엣지 로케이션: 콘텐츠 캐시 그 너머
+## 3. 엣지 로케이션
 
 엣지 로케이션은 단순한 CDN 캐시 지점이 아니다. AWS는 600개가 넘는 엣지 PoP(Point of Presence)를 통해 4가지 다른 일을 한다.
 
@@ -72,15 +76,26 @@ AWS가 AZ를 계정별로 다른 물리 AZ에 매핑하는 이유는 **트래픽
 
 CloudFront와 Global Accelerator가 자주 헷갈리는데, 본질적으로 동작 레이어가 다르다. CloudFront는 **OSI L7(HTTP 의미를 알고 캐싱)**, Global Accelerator는 **OSI L4(TCP/UDP 패킷 자체를 가속)**. 그래서 게임 서버, MQTT, VoIP, WebRTC 시그널링 같은 비-HTTP 트래픽이 보이면 거의 무조건 Global Accelerator다.
 
-![CloudFront 는 엣지 캐시 미스일 때만 원본으로 가고 Global Accelerator 는 캐시 없이 AWS 백본으로 원본까지 가는 두 경로 비교](/diagrams/saa-c03-w1-cloudfront-vs-ga.svg)
+```demo
+edge-paths
+```
+
+```check
+q: UDP를 쓰는 게임 서버를 전 세계에 빠르게 연결하려면?
+- CloudFront
++ Global Accelerator
+- Route 53 지리 위치 라우팅
+why: HTTP가 아닌 트래픽은 Global Accelerator입니다.
+```
+
+<!-- more -->
 
 CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위치가 다르다. **CloudFront Functions**는 750+ 엣지 PoP(임베디드 PoP 1,140+ 별도)에서 직접 실행되고 100μs 미만의 콜드 스타트로 응답하지만, 메모리 2MB·실행 시간 1ms 제약이 있다. **Lambda@Edge**는 15개의 Regional Edge Cache에서 실행되며 Node.js·Python 런타임 전체를 쓸 수 있지만 콜드 스타트가 수십 ms 단위다. 이 둘의 차이는 "엣지에서 어디까지 무거운 로직을 돌릴 수 있는가"의 trade-off를 보여준다.
 
 Global Accelerator가 제공하는 정적 Anycast IP는 BGP Anycast 기반이다. 같은 IP를 여러 엣지에서 광고하면, 클라이언트의 ISP는 BGP의 best-path 알고리즘(AS_PATH 길이, local preference 등)에 따라 가장 가까운 엣지로 라우팅한다. 이 구조 덕분에 DNS TTL을 기다릴 필요 없이 **보통 1분 안에 트래픽 재라우팅**이 가능하다. Route 53 기반 페일오버는 DNS 캐시 TTL 때문에 분 단위가 걸리는 것과 대비된다.
+<!-- /more -->
 
-## 특수 인프라: Outposts, Local Zones, Wavelength의 용도
-
-이 세 가지는 시험에서 키워드로 구별하면 빠르지만, 왜 이런 게 존재하는지를 이해하면 헷갈릴 일이 없다.
+## 4. 리전 밖의 AWS
 
 **Outposts**는 AWS 하드웨어 랙을 그대로 고객 데이터센터에 가져다 놓는 서비스다. 왜 필요할까. 한국의 금융권은 「전자금융감독규정」 14조에 의해 일부 데이터를 국내 자체 시설에 보관해야 하고, 유럽은 GDPR Schrems II 판결(2020년 EU 법원)로 미국 클라우드 사용에 제약이 생겼다. 이런 규제 환경에서는 "데이터는 우리 건물 안", 그러면서도 "AWS API로 운영"하고 싶다. 그 답이 Outposts다.
 
@@ -88,15 +103,39 @@ Global Accelerator가 제공하는 정적 Anycast IP는 BGP Anycast 기반이다
 
 **Wavelength**는 통신사(Verizon, KDDI, Vodafone, SK Telecom 등) 5G 망 내부의 엣지 데이터센터다. 5G 핵심망(Core network)을 지나지 않고 기지국에서 곧바로 컴퓨팅 자원에 닿으므로, 자율주행 차량 인지 처리나 산업용 IoT 같은 "물리 세계와 직접 상호작용하는" 응용에 쓰인다.
 
-**암기 팁**: 본사 안 = O(utposts), 도시 = L(ocal Zones), 5G = W(avelength). 단, 시험에선 키워드보다 시나리오의 "지연 시간 요구치"와 "데이터 위치 제약"을 같이 봐야 한다.
+| 서비스 | 어디에 | 이럴 때 |
+|---|---|---|
+| **Outposts** | 내 데이터센터 | 데이터를 밖으로 못 내보냄 |
+| **Local Zones** | 대도시 | 아주 짧은 지연 시간 |
+| **Wavelength** | 통신사 5G 망 | 모바일 5G 기기 |
 
-## 공동 책임 모델: AWS와 고객 사이의 계약
+<!-- more -->
+이 세 가지는 시험에서 키워드로 구별하면 빠르지만, 왜 이런 게 존재하는지를 이해하면 헷갈릴 일이 없다.
+
+**암기 팁**: 본사 안 = O(utposts), 도시 = L(ocal Zones), 5G = W(avelength). 단, 시험에선 키워드보다 시나리오의 "지연 시간 요구치"와 "데이터 위치 제약"을 같이 봐야 한다.
+<!-- /more -->
+
+## 5. 공동 책임 모델
 
 클라우드를 처음 쓰는 사람의 흔히 하는 오해는 "AWS가 보안까지 다 알아서 해주는 거 아니야?"다. 실제로는 **AWS = Security OF the Cloud / Customer = Security IN the Cloud** 라는 명확한 분담이 있다. 콘크리트 바닥부터 하이퍼바이저까지는 AWS, 그 위는 고객 책임이라고 보면 거의 정확하다.
 
 이 모델이 필요한 이유부터 짚는다. 전통적인 온프레미스에서는 모든 게 고객 책임이었다(서버, 네트워크, OS, 앱 전부). SaaS에서는 거의 모든 게 벤더 책임이다(Gmail이 다운되면 Google 잘못). 클라우드는 그 중간이고, **어느 서비스를 쓰느냐에 따라 책임 경계선이 달라진다**. EC2(IaaS)는 OS부터 위가 고객, RDS(PaaS)는 DB 엔진 패치까지 AWS, Lambda나 S3 같은 완전 관리형은 더 위까지 AWS 책임이다.
 
-![완전 관리형에서 IaaS로 갈수록 고객 책임이 늘어나는 공동 책임 경계선](/diagrams/shared-responsibility-4tier.svg)
+```demo
+responsibility
+```
+
+> ⚠️ **함정**: 어떤 서비스를 써도 **데이터 분류와 접근 권한**은 고객 책임이다.
+
+```check
+q: EC2를 쓸 때 AWS의 책임은?
+- 게스트 OS 패치
++ 하이퍼바이저 보안
+- 보안 그룹 설정
+why: 하이퍼바이저와 그 아래가 AWS 몫입니다.
+```
+
+<!-- more -->
 
 | 책임 영역 | AWS | 고객 |
 |-----------|-----|------|
@@ -113,9 +152,24 @@ Global Accelerator가 제공하는 정적 Anycast IP는 BGP Anycast 기반이다
 **사례**: 2019년 7월, Capital One에서 1억 600만 명의 카드 발급 신청 데이터가 유출되는 사고가 발생했다. 범인은 전직 AWS 직원 Paige Thompson이었지만, 원인은 AWS 자체가 아니라 **Capital One이 운영하던 WAF의 SSRF 취약점 + EC2 인스턴스 메타데이터 서비스(IMDSv1)의 IAM 역할 노출**이었다. 공격자는 SSRF로 `http://169.254.169.254/latest/meta-data/iam/security-credentials/`에 접근해 임시 자격증명을 탈취했고, 그 자격증명으로 S3 버킷을 읽었다. AWS는 자기 인프라 책임을 다했지만, "고객 책임 영역"(WAF 설정, IAM 역할의 권한 범위, IMDSv1 사용)에서 사고가 났다. [DOJ 공소장 PDF](https://www.justice.gov/usao-edva/press-release/file/1188626/download). 이 사건의 직접적 결과로 AWS는 2019년 11월 **IMDSv2**(세션 토큰 기반)를 출시했다.
 
 IMDSv2는 두 단계로 동작한다. ① `PUT /latest/api/token` 요청을 `X-aws-ec2-metadata-token-ttl-seconds` 헤더와 함께 보내 세션 토큰을 받음. ② 메타데이터 요청 시 `X-aws-ec2-metadata-token` 헤더로 토큰 제시. SSRF 공격자가 보통 HTTP GET만 가능하므로 PUT을 못 보내 토큰을 못 받고, 결과적으로 메타데이터 접근이 차단된다. 동시에 IMDSv2 요청은 IP TTL을 1(혹은 hop limit 1)로 강제해서, 인스턴스 안에서만 접근 가능하고 컨테이너 네트워크 outside로는 못 빠져나간다.
+<!-- /more -->
 
-## Well-Architected Framework: 단순 체크리스트가 아니다
+## 6. Well-Architected 6개 기둥
 
+좋은 설계를 보는 여섯 가지 기준이다.
+
+SAA 시험의 도메인 비중(설계 안정성·복원력 26%, 고성능 24%, 보안 30%, 비용 최적화 20%)과 거의 일치한다. 그래서 시나리오 문제에서 "어떤 답이 맞느냐"보다 "**이 시나리오가 어떤 Pillar를 묻는 거냐**"를 먼저 잡으면 답이 보인다. 예를 들어 "야간에만 사용하는 분석 잡"이라는 시나리오는 Cost Optimization을 묻는 거고, 답은 Spot이나 Scheduled Scaling 쪽이다. "한 AZ가 죽어도 서비스가 유지되어야 한다"면 Reliability를 묻는 것이고 답은 Multi-AZ·ASG·ELB 조합이다.
+
+| 지문의 신호 | 기둥 |
+|---|---|
+| 자동화, 변경 관리 | 운영 우수성 |
+| 최소 권한, 암호화 | 보안 |
+| AZ 장애에도 유지 | 안정성 |
+| 지연 시간, 처리량 | 성능 효율 |
+| 가장 저렴하게 | 비용 최적화 |
+| 탄소 배출 감소 | 지속 가능성 |
+
+<!-- more -->
 AWS는 좋은 클라우드 설계를 6개 기둥(Pillar)으로 정리해두었다. 2012년 사내 베스트 프랙티스 문서에서 시작해 2015년 외부에 공개됐고, 2021년 Sustainability가 추가되며 6개가 됐다.
 
 1. **Operational Excellence (운영 우수성)** — IaC, 자동화, 변경 관리, 관찰성(observability)
@@ -125,12 +179,16 @@ AWS는 좋은 클라우드 설계를 6개 기둥(Pillar)으로 정리해두었�
 5. **Cost Optimization (비용 최적화)** — 적합한 가격 모델, 미사용 자원 제거, 측정 가능 비용
 6. **Sustainability (지속 가능성)** — 탄소 발자국 최소화, 리전 선택, 효율적 워크로드
 
-SAA 시험의 도메인 비중(설계 안정성·복원력 26%, 고성능 24%, 보안 30%, 비용 최적화 20%)과 거의 일치한다. 그래서 시나리오 문제에서 "어떤 답이 맞느냐"보다 "**이 시나리오가 어떤 Pillar를 묻는 거냐**"를 먼저 잡으면 답이 보인다. 예를 들어 "야간에만 사용하는 분석 잡"이라는 시나리오는 Cost Optimization을 묻는 거고, 답은 Spot이나 Scheduled Scaling 쪽이다. "한 AZ가 죽어도 서비스가 유지되어야 한다"면 Reliability를 묻는 것이고 답은 Multi-AZ·ASG·ELB 조합이다.
-
 **암기 팁**: 머리글자만 따서 **O-S-R-P-C-S**. 단 외우기보다 "**시나리오 키워드 → Pillar → 솔루션 패턴**"으로 매핑하는 연습이 더 중요하다.
+<!-- /more -->
 
-## CLI로 직접 찍어보기 — 머리에 박는 가장 빠른 방법
+## 정리와 직접 해보기
 
+- 리전 → AZ → 데이터센터 순서로 작아진다
+- 캐시는 CloudFront, TCP·UDP 가속은 Global Accelerator
+- 데이터와 권한은 언제나 고객 책임이다
+
+<!-- more -->
 말로만 외우면 잊어버린다. CLI로 한 번이라도 손으로 쳐보면 다르다.
 
 ```bash
@@ -157,13 +215,10 @@ aws ec2 describe-availability-zones \
 
 `ZoneName`은 계정별로 셔플되지만 `ZoneId`는 모든 계정에서 동일하다. 따라서 협력사와 VPC를 peering 하면서 "같은 AZ에 배치해서 cross-AZ 비용을 아끼고 싶다"면 ZoneId로 맞춰야 한다. 또 `ZoneType`이 `local-zone`이나 `wavelength-zone`으로 나오면 그 리전이 특수 인프라를 지원한다는 뜻이다.
 
-## 정리
-
 오늘 본 그림은 두 가지다. 첫째, AWS는 **Region > AZ > Edge**라는 3층 인프라 위에서 동작하고, 각 계층은 서로 다른 수준의 격리와 latency 특성을 갖는다. 둘째, 그 인프라 위에서 보안과 운영의 책임은 **AWS는 콘크리트 바닥부터 하이퍼바이저까지, 그 위는 고객**이라는 약속으로 갈린다. 관리형 서비스를 쓰면 그 경계선이 위로 올라가는 만큼 고객 책임은 줄지만, 그래도 "데이터 분류와 IAM 권한"만큼은 절대 줄지 않는다.
 
 이 두 그림이 SAA 시험 전 영역의 배경이 된다. 다음 글에서는 이 인프라 지도 위에 "누가 무엇을 할 수 있게 할까"를 결정하는 IAM의 4대 엔터티 — User, Group, Role, Policy — 를 본다. Capital One 사고에서 SSRF로 탈취된 IAM 역할 자격증명의 과도한 권한이 피해를 키웠다는 점을 떠올리면, 이 주제가 왜 중요한지가 자연스럽게 보일 것이다.
-
----
+<!-- /more -->
 
 ## 📝 연습 문제
 

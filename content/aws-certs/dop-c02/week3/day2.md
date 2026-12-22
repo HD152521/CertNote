@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - 빌드 속도의 물리학: 캐시·병렬·컴퓨트의 트레이드오프
 
 새벽 배포가 긴박한 상황에서 빌드가 8분 걸린다는 것은 8분의 긴장을 의미한다. 이 8분 중 "npm install 4분"이 차지한다면, 그 4분은 매번 인터넷에서 같은 패키지를 다시 받는 데 쓰이는 낭비다. 이론상 캐시가 있으면 40초로 줄일 수 있다. 하지만 실제로 CodeBuild의 캐시는 "어디에 저장하느냐"에 따라 동작 방식이 완전히 다르고, 잘못 설정하면 오히려 느려지는 역설도 있다.
@@ -14,8 +15,6 @@ CodeBuild의 빌드 시간 최적화는 다섯 층의 레이어로 이루어진�
 | Local Docker Layer Cache | 빌드 호스트 | ❌ (같은 호스트만) | ✅ | 없음 |
 | Local Custom Cache | 빌드 호스트 | ❌ (같은 호스트만) | ✅ | 없음 |
 
-![S3 캐시는 모든 빌드가 공유하고 로컬 캐시는 같은 호스트에서만 재사용된다는 비교](/diagrams/dop-c02-w3-cache-modes.svg)
-
 이 표에서 결정적인 것은 "호스트 의존" 여부다. CodeBuild는 요청이 들어올 때마다 빌드 컨테이너를 동적으로 어딘가의 호스트에 띄운다. 다음 빌드가 같은 호스트에 떨어질지는 보장되지 않는다. 그래서 **Local 캐시는 같은 호스트에 연속으로 빌드가 배정될 때만** 효과가 있다. S3 캐시는 어느 호스트에 떨어지든 S3에서 가져오기 때문에 항상 동작한다.
 
 ```yaml
@@ -29,6 +28,19 @@ cache:
     - '/root/.cache/pip/**/*'  # pip 캐시
 ```
 
+```demo
+w3d2-1-dop-c02
+```
+
+```check
+q: 빌드가 어느 호스트에 배정되든 캐시를 재사용하려면?
+- 로컬 캐시
++ S3 캐시
+- 캐시를 쓰지 않는다
+why: 로컬 캐시는 같은 호스트에서만 재사용됩니다.
+```
+
+<!-- more -->
 ```bash
 # 프로젝트 수준에서 캐시 설정
 aws codebuild update-project \
@@ -44,6 +56,7 @@ aws codebuild update-project \
 > ⚠️ **함정**: `node_modules/**/*`를 S3 캐시에 넣으면 처음에는 빠르게 느껴지지만, `node_modules`가 100MB를 넘으면 S3 업로드·다운로드 시간이 npm install 시간보다 길어질 수 있다. 실제로 캐시 적용 후 오히려 느려지는 팀이 있다. 측정 없이 캐시를 넣으면 안 된다. CloudWatch의 `BuildDuration`, `DownloadSourceDuration`을 before/after로 비교해야 한다.
 
 > 캐시 효과를 평가하는 핵심 지표는 **Cache Hit Rate(캐시 적중률)**다. 적중률이 90%라면 10번 중 9번은 캐시에서 빠르게 처리되고 1번만 실제 인터넷에서 가져온다. CodeBuild의 S3 캐시 적중률은 "캐시 키"의 설계에 달려 있다 — 캐시 경로가 너무 넓으면 캐시 크기가 커져서 다운로드 오버헤드가 생기고, 너무 좁으면 적중률이 낮아진다. 이것은 CPU 캐시 설계의 capacity miss vs conflict miss 트레이드오프와 동일한 문제다.
+<!-- /more -->
 
 ## S3 캐시의 작동 원리: zip, 해시, 버킷
 
@@ -73,6 +86,7 @@ aws codebuild update-project \
 
 하지만 Local Docker Layer Cache는 "호스트 의존" 문제가 있다. 다음 빌드가 다른 호스트에 배정되면 레이어 캐시가 없어 처음부터 빌드해야 한다. 이 문제를 해결한 것이 **BuildKit + ECR Registry Cache**다.
 
+<!-- more -->
 ```yaml
 phases:
   pre_build:
@@ -93,6 +107,7 @@ phases:
 > Docker의 Content-Addressable Storage(CAS)는 각 레이어를 내용의 SHA256 해시로 식별한다. 동일한 내용의 레이어는 해시가 같아서 어느 호스트에서나 동일한 식별자로 참조된다. ECR에 캐시를 저장하면 이 해시 기반 식별이 클라우드 스토리지로 확장된다 — 호스트가 달라도 SHA256이 일치하면 레이어를 재사용한다. 이것은 분산 빌드 시스템의 **원격 실행 캐시(Remote Execution Cache)** 개념과 같다.
 
 > Pinterest는 2021년 블로그에서 ECR Registry Cache 도입 후 Docker 빌드 시간이 평균 72% 단축됐다고 공개했다. 특히 Python + Node.js 의존성이 많은 이미지에서 `RUN pip install`과 `RUN npm install` 레이어가 매번 재실행되는 문제를 해결했다. Dockerfile의 레이어 순서 최적화(변경이 적은 레이어 먼저, 변경이 잦은 레이어 나중에)와 함께 적용했다.
+<!-- /more -->
 
 ## Compute Type 선택: vCPU와 RAM의 트레이드오프
 
@@ -108,7 +123,9 @@ phases:
 
 > ⚠️ **함정**: "Compute Type을 키우면 빌드가 빠르다"는 선형 관계가 아니다. I/O 바운드 빌드(네트워크 다운로드, 디스크 쓰기)는 vCPU를 늘려도 속도가 거의 안 변한다. CPU 바운드 빌드(컴파일, 암호화)는 확실한 효과가 있다. 측정 없이 Compute Type을 키우면 비용만 늘고 속도는 그대로인 경우가 흔하다.
 
+<!-- more -->
 > Compute Type 선택은 암달의 법칙(Amdahl's Law)이 작동하는 영역이다. 순차 실행 부분(S)과 병렬 가능 부분(1-S)이 있을 때, 최대 속도 향상은 1/(S + (1-S)/N)이다. 빌드의 "SSM Parameter Store 조회 1초", "ECR 이미지 push 30초" 같은 순차 부분은 vCPU를 늘려도 줄지 않는다. 실제 컴파일 단계만 병렬화 이득을 본다. 이것이 "LARGE를 써도 2배 빠르지 않은" 이유다.
+<!-- /more -->
 
 ## Build Batch: 의존 그래프로 보는 CI/CD 파이프라인
 
@@ -140,8 +157,11 @@ batch:
         compute-type: BUILD_GENERAL1_LARGE
 ```
 
-![lint 와 unit_test→integration_test 두 갈래가 합류한 뒤 package_x86·package_arm 으로 갈라지고 가장 긴 경로가 주황색으로 표시된 의존 그래프](/diagrams/dop-c02-w3-build-batch-graph.svg)
+```demo
+w3d2-2-dop-c02
+```
 
+<!-- more -->
 이 그래프의 실행 시간은 "가장 긴 경로(Critical Path)"다:
 - `lint` 병렬 → 완료 후 대기
 - `unit_test` → `integration_test` → `package_x86` + `package_arm` 병렬
@@ -154,6 +174,7 @@ batch:
 > Build Batch의 의존 그래프는 **방향성 비순환 그래프(DAG)**다. GNU Make의 Makefile 의존 관계, Apache Airflow의 DAG, Kubernetes Job 순서 의존이 모두 같은 자료구조를 쓴다. DAG는 순환(cycle)이 없어야 하는데, CodeBuild는 `depend-on`에 순환이 있으면 빌드 생성 시점에 오류를 반환한다. 위상 정렬(Kahn's algorithm 또는 DFS-based)로 실행 순서를 결정한다.
 
 > 🎯 **시나리오**: "5개 마이크로서비스가 있다. 각각 ARM/x86 이미지를 만들어야 한다. 일부는 공통 라이브러리에 의존한다." 최적 설계는: (1) `build-graph`로 공통 라이브러리를 첫 번째 노드로, 나머지 서비스를 `depend-on: [common_lib]`으로 설정 → (2) 각 서비스 내에서 ARM/x86을 `build-list`로 병렬 처리 → (3) S3 캐시로 공통 라이브러리 컴파일 결과 공유. 총 실행 시간 = common_lib 빌드 시간 + max(서비스 빌드 시간).
+<!-- /more -->
 
 ## Reserved Capacity (Fleet): Provisioning을 제거하는 방법
 
@@ -173,9 +194,11 @@ aws codebuild create-fleet \
 
 Fleet은 시간당 약정 비용을 낸다. 빌드 빈도가 높을 때 이득이고, 빈도가 낮으면 손해다. 손익분기점은 "Fleet 비용 < (Provisioning 시간 절감 × 빌드 빈도 × 시간당 컴퓨트 비용)"으로 계산한다.
 
+<!-- more -->
 VPC 모드와 결합하면 ENI 생성 시간도 제거되어 추가 단축이 가능하다.
 
 > 2022년 Shopify가 Engineering Blog에 공개한 사례에 따르면, 하루 약 12만 건의 CI 빌드를 처리하는 과정에서 Provisioning 오버헤드가 누적 CPU 시간의 8%를 차지했다. Reserved Capacity(유사 개념)를 도입한 뒤 이 오버헤드가 1% 미만으로 줄었다. 빌드 빈도가 클수록 Provisioning 최적화의 ROI가 크다는 교훈이다.
+<!-- /more -->
 
 ## GCP Cloud Build vs CodeBuild: 캐시 전략 비교
 
@@ -246,6 +269,7 @@ batch:
       buildspec: build/package.yml
 ```
 
+<!-- more -->
 ```yaml
 # build/package.yml
 version: 0.2
@@ -277,6 +301,8 @@ phases:
 ```
 
 빌드 캐시는 "설정하면 끝"이 아니다. 캐시 적중률을 CloudWatch로 추적하고, 캐시가 너무 크면 경로를 좁히거나 BuildKit+ECR 방식으로 전환한다. 내일은 이 파이프라인에서 비밀번호를 안전하게 다루는 방법으로 들어간다.
+<!-- /more -->
+
 
 ---
 

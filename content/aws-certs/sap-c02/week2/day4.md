@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - IAM Identity Center, Permission Set, 통합 결제: 멀티 계정 SSO의 표준
 
 200명 직원이 80개 AWS 계정에 접근해야 한다. 한 직원이 평균 10개 계정에 다른 권한으로 들어간다. 이걸 IAM User로 만들면 200 × 10 = 2,000개 IAM User. 직원이 한 명 퇴사하면 80개 계정을 일일이 돌며 10개 권한을 모두 회수해야 한다. 그 사이 하나라도 빼먹으면 보안 사고. 이 운영 부담이 멀티 계정 환경의 가장 큰 적이었다.
@@ -39,6 +40,18 @@ External IdP (Okta)        OR     Internal Directory (IDC built-in / AD)
         (AWSReservedSSO_* Role 자동 생성)
 ```
 
+```demo
+w2d4-2-sap-c02
+```
+
+```check
+q: IAM Identity Center에서 계정·그룹·Permission Set을 매핑하면 그 계정에 생기는 것은?
+- IAM User
++ AWSReservedSSO_ 로 시작하는 IAM Role
+- Access Key
+why: 임시 자격 증명을 쓰는 Role이 자동 생성됩니다.
+```
+
 ## Permission Set 구조
 
 Permission Set = 권한 묶음의 추상화.
@@ -61,6 +74,14 @@ Permission Set = 권한 묶음의 추상화.
 
 > 🎯 **시나리오**: "한 보안팀이 관리자(Admin) 권한 사용을 최소화하려고 한다. 어떤 IDC 설정?" — 답: **AdministratorAccess Permission Set의 세션 길이를 1시간으로 단축 + MFA 강제 + 모든 사용 CloudTrail 알림**. 짧은 세션은 토큰 탈취 시 영향 최소화. 평소엔 PowerUserAccess로, 관리 작업 시에만 Admin 권한 일시 사용 패턴(break-glass).
 
+```check
+q: 관리자 권한 노출을 줄이려는 Permission Set 설정은?
+- 세션 12시간
++ 세션 단축(1시간) + MFA 강제
+- 장기 키 발급
+why: 짧은 세션은 토큰이 탈취돼도 영향이 작습니다.
+```
+
 ## 사용자 → 계정 매핑 흐름
 
 ```
@@ -75,8 +96,6 @@ SAML 페더레이션 (자동) → 해당 계정 IAM Role의 임시 자격증명
    ▼
 콘솔 또는 CLI 사용 (CLI v2 SSO 프로파일은 포털 세션이 유효한 동안 자격증명 자동 갱신)
 ```
-
-![Okta 사용자가 IDC 포털에서 계정과 Permission Set을 고르면 해당 계정 Role의 임시 자격증명이 자동 발급되어 콘솔·CLI로 들어가는 흐름](/diagrams/sap-c02-w2-idc-user-account-flow.svg)
 
 ## 외부 IdP 통합
 
@@ -94,6 +113,10 @@ SAML 페더레이션 (자동) → 해당 계정 IAM Role의 임시 자격증명
 SCIM(RFC 7644)은 사용자·그룹 변경 이벤트를 IdP에서 SP(Service Provider)로 push하는 표준이다. Okta에서 사용자 비활성화 → 5분 안에 IDC도 비활성화 → AWS 콘솔 접근 차단. 만약 SCIM이 아니라 JIT(Just-in-Time) provisioning이라면 다음 로그인 시도 시점에 동기화되므로, 이미 로그인한 세션은 만료까지 유지된다. 보안 사고 시 SCIM이 압도적으로 빠름.
 
 2020년 Twilio 사고. 직원의 Okta 자격증명이 phishing으로 유출되면서 공격자가 Twilio의 일부 시스템에 접근했다. 사고 후 Twilio는 (1) FIDO2 하드웨어 토큰 강제, (2) IDC 세션 길이 단축, (3) 의심스러운 IP에서 로그인 시 자동 차단을 도입했다. 같은 패턴이 클라우드 환경의 SSO 보안 표준이 됐다.
+
+```demo
+w2d4-5-sap-c02
+```
 
 ## CLI v2 SSO 흐름
 
@@ -140,13 +163,13 @@ IDC가 IdP의 사용자 속성(예: Department, CostCenter)을 SAML Attribute로
 
 S3 범용 버킷에서 `aws:ResourceTag` 조건은 버킷 태그를 보며, 해당 버킷에 ABAC를 켜야 평가된다.
 
-![IdP 사용자 속성이 SAML로 IDC에 전달되어 세션 태그가 되고, PrincipalTag와 ResourceTag의 Project가 일치할 때만 s3:GetObject가 허용되는 흐름](/diagrams/sap-c02-w2-abac-session-tags.svg)
-
 신규 사용자 추가나 신규 프로젝트 생성 시 IAM 정책 수정 불필요 — IdP에서 속성만 부여하면 끝.
 
+<!-- more -->
 ABAC(Attribute-Based Access Control)은 NIST SP 800-162 (2014)에서 형식화된 모델. RBAC(Role-Based)은 "역할이 권한을 가진다", ABAC은 "주체·자원·환경 속성의 조합이 권한을 결정". RBAC은 N개 역할 × M개 권한의 곱셈 폭발이 발생하지만, ABAC은 속성 조합으로 동적 계산. 100+ 프로젝트가 있는 조직에서 ABAC이 결정적으로 우월하다.
 
 > 🎯 **시나리오**: "한 회사가 100개 프로젝트를 운영하며 각 프로젝트마다 분리된 S3 버킷·EC2를 둔다. 사용자는 자기 프로젝트의 리소스에만 접근 가능. RBAC으로는 100개 Role × N명 = 폭발. 어떻게?" — 답: **ABAC + IDC**. IdP에서 사용자 속성에 Project 부여 → IAM Role 세션 태그로 전파 → 리소스 태그와 매칭으로 동적 권한. 한 개의 ABAC 정책으로 100개 프로젝트 모두 처리.
+<!-- /more -->
 
 ## IAM Identity Center vs Cognito: 절대 헷갈리지 말 것
 
@@ -158,9 +181,19 @@ ABAC(Attribute-Based Access Control)은 NIST SP 800-162 (2014)에서 형식화�
 | 가격 | 무료 | 사용자당 월 $0.0055 |
 | 핵심 기능 | Permission Set, 다중 AWS 계정 | User Pool, Identity Pool, Social Login |
 
-![IAM Identity Center 는 직원과 관리자가 여러 AWS 계정에 들어가는 SSO 이고 Cognito 는 고객 사용자의 앱 회원가입과 소셜 로그인이다.](/diagrams/sap-c02-w2-d4-idc-vs-cognito.svg)
-
 > ⚠️ **함정**: "B2C 앱의 고객 회원가입을 IAM Identity Center로" 같은 보기는 100% 함정. 고객 인증은 Cognito. 직원·관리자 SSO만 IDC. 이 한 줄로 시험 한 문제는 거의 무조건 푼다.
+
+```demo
+w2d4-8-sap-c02
+```
+
+```check
+q: B2C 앱의 고객 회원가입을 처리할 서비스는?
+- IAM Identity Center
++ Cognito
+- AD Connector
+why: IDC는 직원용이고 고객 인증은 Cognito입니다.
+```
 
 ## Consolidated Billing의 효과와 한계
 
@@ -245,9 +278,11 @@ Pro 시험이 실제로 구분하게 만드는 건 "누가 들어오는가"다. 
   ※ 셋 다 "장기 Access Key를 만들지 않는다"는 목표는 같다.
 ```
 
+<!-- more -->
 세 진입로의 공통 설계 사상은 **장기 자격증명 제거(credential-less)**다. IAM User의 Access Key는 만료가 없어서 한 번 유출되면 회수될 때까지 유효하다. 반면 세 경로 모두 STS의 임시 자격증명(기본 1시간, 최대 12시간)으로 귀결된다. 유출되어도 시간이 지나면 스스로 죽는다. Pro 시험에서 "Access Key를 코드에 저장한다", "IAM User를 CI에 만든다" 같은 보기는 오답으로 쓰이기 쉬운 이유가 이것이다.
 
 IAM Identity Center 인스턴스는 **홈 리전 한 곳**에 만들어지고, 아이덴티티 스토어도 거기에 산다. 나중에 다른 리전으로 옮기려면 인스턴스를 지우고 다시 만들어야 하며, 그러면 모든 Permission Set 할당이 사라진다. 데이터 주권 요건이 있는 조직은 랜딩존 홈 리전과 IDC 홈 리전을 처음부터 맞춰야 한다.
+<!-- /more -->
 
 ## 트레이드오프 비교표: 멀티 계정 접근을 푸는 5가지 방법
 
@@ -261,9 +296,23 @@ IAM Identity Center 인스턴스는 **홈 리전 한 곳**에 만들어지고, �
 | **IAM Roles Anywhere** | 임시 | 중간 (PKI 운영 필요) | 인증서 폐기(CRL) | Role별 추적 | 온프레 서버·장비 |
 | **OIDC 페더레이션** | 임시(잡 단위) | 낮음 | 리포·브랜치 조건으로 즉시 | 잡 단위 추적 | CI/CD 파이프라인 |
 
+```demo
+w2d4-12-sap-c02
+```
+
+```check
+q: 온프레미스 서버 200대가 Access Key 없이 S3에 올리려면?
+- 각 서버에 IAM User 키 배포
++ IAM Roles Anywhere
+- S3 퍼블릭 쓰기
+why: 사내 PKI를 Trust Anchor로 등록해 임시 자격 증명을 받습니다.
+```
+
+<!-- more -->
 **"사람은 IDC, 기계는 Roles Anywhere, 빌드는 OIDC."** 이 한 줄이면 Pro 시험의 아이덴티티 문항 상당수가 정리된다. 그리고 어느 경우에도 **IAM User + 장기 Access Key**는 정답이 아니다.
 
 > 🎯 **시나리오**: "온프레미스 데이터센터의 백업 에이전트 200대가 S3에 업로드해야 한다. 각 서버에 Access Key를 배포하지 않으면서 자격증명을 자동 회전하고 싶다." — 답: **IAM Roles Anywhere**. 사내 PKI를 Trust Anchor로 등록하고, 각 서버의 X.509 인증서로 STS 임시 자격증명을 받는다. IDC는 사람용이라 200대의 무인 서버에는 맞지 않고, IAM User 200개는 키 회전 운영이 불가능하다.
+<!-- /more -->
 
 ## IAM User에서 IDC로 넘어가는 전환 순서
 
@@ -306,7 +355,9 @@ IAM Identity Center 인스턴스는 **홈 리전 한 곳**에 만들어지고, �
              전환은 정책으로 고정해야 되돌아가지 않는다.
 ```
 
+<!-- more -->
 5단계에서 놓치기 쉬운 게 **서드파티 SaaS 연동용 IAM User**다. 모니터링 도구, 비용 분석 SaaS, 백업 벤더가 오래전에 만든 Access Key를 쓰고 있는 경우가 흔하다. 이들은 사람이 아니므로 IDC로 옮길 수 없고, **Cross-Account Role + External ID** 방식으로 개별 전환해야 한다. External ID는 confused deputy 공격을 막는 필수 요소다 — 벤더가 다른 고객의 계정을 자기 Role로 접근하는 것을 방지한다.
+<!-- /more -->
 
 ## Permission Set 실물: 정책·경계·속성까지
 
@@ -339,6 +390,7 @@ aws sso-admin provision-permission-set \
   --target-type ALL_PROVISIONED_ACCOUNTS
 ```
 
+<!-- more -->
 ```json
 // data-scientist-inline.json — 프로젝트 태그가 일치하는 버킷만 읽게 하는 ABAC 정책
 {
@@ -368,6 +420,7 @@ aws sso-admin provision-permission-set \
 2번의 **고객 관리형 정책 참조**가 시험과 실무 모두에서 자주 사고를 낸다. Permission Set은 정책의 **이름과 경로만** 참조한다. 그 이름의 정책이 대상 계정에 존재하지 않으면 프로비저닝이 실패한다. 따라서 이 방식을 쓰려면 CloudFormation StackSets나 AFT로 **모든 대상 계정에 같은 이름의 정책을 먼저 배포**해두어야 한다. "각 계정마다 다른 내용의 정책을 같은 이름으로" 둘 수 있다는 게 장점이자 위험이다.
 
 4번의 재프로비저닝을 빼먹는 것도 흔한 실수다. Permission Set을 수정해도 이미 각 계정에 만들어진 `AWSReservedSSO_*` IAM Role은 자동으로 즉시 갱신되지 않는다. `provision-permission-set`을 호출해야 변경분이 각 계정 Role에 반영된다. 콘솔에서는 "Permission set이 변경되었습니다. 재프로비저닝하세요"라는 배너로 알려주지만, API·IaC로 관리하면 이 단계를 명시적으로 넣어야 한다.
+<!-- /more -->
 
 ## 한정어가 바뀌면 답이 달라진다
 
@@ -382,9 +435,19 @@ aws sso-admin provision-permission-set \
 | **온프레 AD를 계속 권위 소스로 유지** | AD Connector 또는 AWS Managed AD + IDC | 사용자 원본을 AWS로 옮기지 않고 연결만 한다 |
 | **고객(B2C) 로그인** | **Cognito** | IDC는 직원용. 이 한정어가 보이면 즉시 갈린다 |
 
+```check
+q: "FASTEST revocation on termination"에 맞는 구성은?
+- JIT 프로비저닝
++ IdP 비활성화 + SCIM 동기화
+- 계정별 IAM User 삭제
+why: JIT는 다음 로그인 때 반영되어 지연됩니다.
+```
+
+<!-- more -->
 **"세션 길이는 권한에 반비례."** Admin은 짧게(1h), ReadOnly는 길게(8h). 시험에서 "관리자 권한 노출을 줄여라"는 요구가 나오면 (1) 세션 단축, (2) MFA 강제, (3) 평시 PowerUser·필요 시 승격(break-glass)의 세 축을 함께 고르는 게 정답 방향이다.
 
 > 🎯 **시나리오**: "전 직원이 IDC로 콘솔에 들어온다. 그런데 감사팀이 'Permission Set이 과잉 권한을 주고 있지 않은지 증명하라'고 요구했다. 어떻게 접근하는가?" — 답: **Organizations 단위 서비스 최종 액세스(service last accessed) 데이터로 실제 사용 서비스를 추출하고, IAM Access Analyzer의 정책 생성으로 최소 권한 정책 초안을 만든 뒤 Permission Set을 재설계**한다. 감으로 권한을 줄이면 반드시 업무가 막힌다. 근거 데이터 없이 축소한 정책은 며칠 안에 예외 요청으로 원래대로 돌아간다.
+<!-- /more -->
 
 ## 정리
 
@@ -393,8 +456,6 @@ aws sso-admin provision-permission-set \
 Consolidated Billing은 Org 가입만으로 자동 적용되며 RI/SP 공유로 전사 비용 효율을 극대화한다. ABAC + IDC 조합은 100+ 프로젝트 환경에서 IAM 정책 폭증을 막는 표준 패턴.
 
 다음 글에서는 1주차와 같은 형식으로 **Week 2 통합 시나리오 12문항**을 풀어본다. Organizations·SCP·Control Tower·IDC가 한 시나리오에서 동시에 작동하는 Pro 난이도 문제다.
-
----
 
 ## 📝 연습 문제
 

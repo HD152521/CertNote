@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 2 - Route 53 라우팅 정책 7종: DNS가 아키텍처를 결정한다
 
 DNS를 "도메인을 IP로 바꿔주는 것"으로만 알고 있다면 Route 53의 절반도 이해한 게 아니다. AWS는 Route 53을 단순 DNS 해석기가 아닌 **트래픽 라우팅 엔진**으로 설계했다. 라우팅 정책 7종은 각각 다른 알고리즘으로 어느 엔드포인트에 응답을 내려줄지 결정한다. SAP-C03에서 이 7종의 차이를 정확히 구분하지 못하면, "가장 가까운 리전" 문제에서 Geolocation을 고르거나 "국가별 격리" 문제에서 Latency를 고르는 실수를 저지른다.
@@ -13,13 +14,13 @@ Route 53은 **Authoritative DNS** 역할을 한다. 사용자가 `app.example.co
 3. Route 53이 라우팅 정책 평가 → 응답 IP 반환
 4. Recursive Resolver → 결과를 TTL 동안 캐시 → 사용자에게 반환
 
-![Recursive Resolver가 Route 53 응답을 TTL 동안 캐시해 페일오버 뒤에도 옛 IP를 돌려주는 순서](/diagrams/sap-c02-w5-route53-dns-resolution-ttl.svg)
-
 여기서 중요한 점: **Route 53의 라우팅 정책은 Recursive Resolver의 캐싱에 의해 실시간이 아니다.** TTL이 300초면 5분 동안 같은 IP를 캐시한다. 페일오버 정책으로 전환하더라도 클라이언트가 TTL 만료 전까지는 구 IP로 계속 간다. 이것이 DNS 기반 페일오버의 근본적인 한계다.
 
 DNS TTL 최적화는 "안정성 vs 변경 속도"의 트레이드오프다. TTL이 길면(3600초) 쿼리 수가 줄고 캐시 효율이 높지만, 레코드 변경 시 전파가 느리다. TTL이 짧으면(10초) 변경이 빠르지만 모든 클라이언트가 자주 쿼리해 비용·지연이 증가한다. 페일오버를 예상한다면 평소 TTL을 낮게 유지(60~120초)하거나, RFC 8767이 권장하는 "급박한 변경 전 TTL을 낮추고 변경 후 다시 올리는" 2단계 전략을 쓴다.
 
+<!-- more -->
 Route 53은 EDNS0 Client Subnet(ECS, RFC 7871)을 지원한다. 일반 DNS 쿼리는 Recursive Resolver의 IP만 전달하지만, ECS는 실제 클라이언트의 서브넷(/24 or /32)까지 Route 53에 알려준다. Latency-Based Routing과 Geolocation이 실제 사용자 위치를 더 정확히 판단하는 기반이 된다. 단 모든 Recursive Resolver가 ECS를 지원하지 않으므로 100% 정확하지는 않다.
+<!-- /more -->
 
 ## 라우팅 정책 7종: 알고리즘 수준 이해
 
@@ -43,6 +44,19 @@ Route 53은 EDNS0 Client Subnet(ECS, RFC 7871)을 지원한다. 일반 DNS 쿼�
 
 Route 53이 **여러 리전의 지연 시간 데이터베이스**를 관리한다. Recursive Resolver의 위치(ECS 사용 시 클라이언트 위치)를 기반으로, 어느 AWS 리전이 가장 지연이 적은지 판단해 해당 리전의 레코드를 반환한다.
 
+```demo
+w5d2-2-sap-c02
+```
+
+```check
+q: Traffic Flow 없이 쓸 수 없는 정책은?
+- Latency
+- Geolocation
++ Geoproximity
+why: Geoproximity는 Traffic Flow 필수이며 월 과금이 붙습니다.
+```
+
+<!-- more -->
 **핵심 오해 교정**: LBR은 지리적 거리가 아니라 **실측된 네트워크 지연**을 기준으로 한다. 도쿄보다 물리적으로 먼 싱가포르가 더 빠를 수도 있다. Route 53은 자체 지연 측정 데이터를 주기적으로 업데이트해 라우팅 결정에 사용한다.
 
 **언제**: 글로벌 사용자에게 가장 빠른 리전 자동 라우팅, 데이터 주권 제약이 없는 경우.
@@ -90,6 +104,7 @@ TCP SYN 기반 Health Check vs HTTP Health Check. HTTP는 상태 코드까지 �
 **ELB와의 차이**: Multi-Value는 DNS 레벨 분산이고, ELB는 커넥션 레벨 분산. Multi-Value는 로드 밸런서 없이 간단한 분산을 제공한다.
 
 **언제**: ELB 없이 여러 EC2 IP를 분산하면서 헬스 체크도 필요한 경우. "ELB를 쓰지 않는" 제약이 있는 레거시 시스템.
+<!-- /more -->
 
 ## 7종 비교표: 시나리오 즉시 판단
 
@@ -104,6 +119,10 @@ TCP SYN 기반 Health Check vs HTTP Health Check. HTTP는 상태 코드까지 �
 | Multi-Value | 다중 IP (Healthy만) | ✅ | ELB 없이 다중 분산 |
 
 > 🎯 **시나리오**: "회사가 ap-northeast-2와 us-east-1을 운영하며, 동아시아 사용자에게는 서울, 북미 사용자에게는 버지니아를 제공하려 한다. 단, 규제상 한국 사용자 데이터는 서울에만 있어야 한다." — 답: Geolocation. 이유: LBR은 성능 기반이라 한국 사용자라도 순간적으로 us-east-1이 빠르면 거기로 보낼 수 있다. Geolocation은 한국 IP면 반드시 서울으로 보내어 데이터 주권을 보장한다.
+
+```demo
+w5d2-3-sap-c02
+```
 
 ## Alias vs CNAME: apex 도메인 문제
 
@@ -123,7 +142,17 @@ AWS는 이 제한을 우회하기 위해 **Alias 레코드**를 만들었다. Al
 
 RFC 2181에서 DNS는 CNAME이 있는 레코드에 다른 레코드를 추가하는 것을 금지한다("CNAME and other data"). Zone Apex에는 반드시 NS와 SOA가 있어야 하므로 CNAME을 apex에 두면 그 도메인 전체가 broken이 된다. AWS Alias는 이것을 내부적으로 A 레코드처럼 처리해 표준 위반 없이 apex에서 ALB를 가리킬 수 있다.
 
-![Zone Apex에는 SOA·NS가 있어 CNAME이 불가능하고 Alias는 A 레코드처럼 응답해 AWS 리소스를 가리킬 수 있다는 대비](/diagrams/sap-c02-w5-alias-vs-cname-apex.svg)
+```demo
+w5d2-4-sap-c02
+```
+
+```check
+q: example.com(Apex)을 ALB에 연결하는 방법은?
+- CNAME
++ Alias 레코드
+- NS 레코드
+why: Apex에는 CNAME이 금지되어 Alias를 씁니다.
+```
 
 ## Health Check 4종: 알고리즘과 사용법
 
@@ -146,11 +175,17 @@ Route 53 Health Check는 **전 세계 10여 개 PoP에서 동시 폴링**한다.
 
 퍼블릭 Health Checker가 직접 폴링할 수 없는 내부 리소스(예: VPC Private Subnet의 RDS)의 상태를 간접 판단한다(2026년 11월부터는 Private Endpoint Health Check로 직접 확인하는 방법도 있다). CloudWatch Metric Alarm이 ALARM 상태가 되면 Health Check도 Unhealthy로 간주한다.
 
+```demo
+w5d2-5-sap-c02
+```
+
+<!-- more -->
 ### Route 53 ARC Routing Control
 
 수동 온/오프 스위치. 엔지니어가 콘솔이나 API로 직접 전환한다. 앞서 Day 21에서 설명한 ARC의 핵심 구성 요소.
 
 2021년 Fastly CDN 글로벌 장애. 단일 설정 오류로 Fastly 엣지의 85%가 약 1시간 다운됐다. 이 사건 이후 많은 기업이 CDN 오리진 직접 접근을 위한 Route 53 Failover를 백업으로 구성하기 시작했다. CloudFront Origin Failover + Route 53 Failover를 계층화해 CDN 장애 시 Origin에서 직접 서빙하는 패턴이다. 교훈: 단일 글로벌 CDN도 장애 포인트가 된다.
+<!-- /more -->
 
 ## Route 53 Resolver: 하이브리드 DNS 아키텍처
 
@@ -209,8 +244,6 @@ Route 53 Resolver (VPC 내)
     ├── Inbound: 온프레미스 → internal.example.com 해석
     └── Outbound Rule: corp.example.com → 192.168.1.53 (온프레 DNS)
 ```
-
-![Geolocation으로 한국 사용자와 그 외를 나누고 한국은 Failover, 그 외는 Weighted 카나리로 이어지는 계층화된 Route 53 라우팅](/diagrams/sap-c02-w5-route53-layered-routing.svg)
 
 > 🎯 **시나리오**: 한 글로벌 SaaS 회사가 멀티 리전 Active-Active를 운영 중이다. "KR 사용자는 규제상 반드시 ap-northeast-2만 사용해야 하고, 나머지 사용자는 가장 가까운 리전을 선택하되, 리전 장애 시 자동 페일오버가 필요하다. 카나리 배포도 지원해야 한다." — 구성: KR → Geolocation(ap-northeast-2), 나머지 → Geolocation Default → LBR. 각 리전 내에서 Weighted로 카나리. 각 레코드에 Failover 연결.
 

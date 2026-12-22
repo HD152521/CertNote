@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 1 - 7R 마이그레이션 전략: 클라우드 이전의 의사결정 언어
 
 "클라우드로 이전한다"는 말은 생각보다 불명확하다. 서버를 그대로 옮기는 것인가, DB 엔진을 바꾸는 것인가, 아키텍처 자체를 다시 설계하는 것인가. 2010년대 초 Gartner가 처음 클라우드 마이그레이션 전략을 5R로 정리했고, AWS가 여기에 Relocate와 Refactor를 보강해 7R 프레임워크를 제안했다. 오늘날 엔터프라이즈 마이그레이션 프로젝트는 대부분 이 7R을 의사결정 언어로 사용한다.
@@ -13,8 +14,6 @@ SAP-C03 도메인 4(복원력·마이그레이션·비즈니스 연속성) 중 �
 Retire | Retain | Relocate | Rehost | Repurchase | Replatform | Refactor
 ```
 
-![Retire·Retain은 이전하지 않고, Rehost·Replatform·Refactor는 변화가 커지는 이전, Relocate·Repurchase는 다른 방식의 이전으로 나눈 7R 그림](/diagrams/saa-c03-w11-7r.svg)
-
 | R | 정의 | 변화 크기 | 노력 | 대표 도구 | ROI 발현 시점 |
 |---|------|---------|------|----------|------------|
 | **Retire** | 더 이상 필요 없는 시스템 폐기 | 없음 | 최소 | ADS 발견 후 결정 | 즉시 (비용 제거) |
@@ -25,9 +24,23 @@ Retire | Retain | Relocate | Rehost | Repurchase | Replatform | Refactor
 | **Replatform** | 일부 컴포넌트 매니지드로 전환 | 일부 변경 | 중간 | MGN + DMS/SCT | 중기 (운영 효율) |
 | **Refactor** | 클라우드 네이티브 재설계 | 완전 변경 | 높음 | A2C, Refactor Spaces | 장기 (최대 ROI) |
 
+```demo
+w6d1-1-sap-c02
+```
+
+```check
+q: "마이그레이션 없이 온프레에 둔다"에 해당하는 R은?
+- Retire
++ Retain
+- Relocate
+why: Retire는 폐기이고, 그대로 두는 것은 Retain입니다.
+```
+
+<!-- more -->
 Strangler Fig 패턴(Martin Fowler, 2004)은 레거시 시스템을 한 번에 교체하지 않고 점진적으로 새로운 서비스로 "감싸" 결국 대체하는 패턴이다. 이름은 열대우림의 교살 무화과(Strangler Fig)에서 왔다. 숙주 나무를 감싸며 성장해 결국 숙주가 죽으면 혼자 서 있게 된다. Refactor 전략의 리스크 완화 방법으로, Refactor Spaces가 이 패턴을 매니지드로 제공한다.
 
 Capital One의 AWS 이전 (2019). 미국 최대 은행 중 하나인 Capital One은 2012년부터 AWS 이전을 시작해 2019년 데이터센터 완전 폐쇄를 선언했다. 7년간의 여정에서 단순 Rehost부터 시작해 점진적으로 Refactor로 이동했다. 결과: 배포 주기 75% 단축, 인프라 비용 35% 감소. 교훈: 7R은 전략이지 한 번의 선택이 아니다. 시스템마다 다른 R을 선택하고 시간이 지나면서 이동한다.
+<!-- /more -->
 
 ## 각 R의 상세 분석
 
@@ -53,6 +66,7 @@ Retain은 포기나 실패가 아니다. 전략적 선택이다. 다음 경우�
 
 Retain은 영구 전략이 아니다. 규제 변화, 계약 만료, 비즈니스 변화로 Retain에서 다른 R로 이동한다. 마이그레이션 평가 시 "왜 Retain인가"의 이유를 문서화하고 12-18개월마다 재검토하는 것이 AWS MAP 프로그램의 모범 사례다.
 
+<!-- more -->
 ### Relocate: VMware의 특수 케이스
 
 Relocate는 VMware 환경에서만 실질적 의미가 있다. VMware Cloud on AWS(VMC)는 AWS 베어메탈 서버 위에 VMware vSphere/NSX/vSAN 스택을 그대로 올려 운영한다. 고객은 기존 VMware 도구(vCenter, vSphere, NSX)를 그대로 사용하면서 AWS 인프라 위에서 실행된다.
@@ -122,6 +136,7 @@ Refactor 도구 생태계:
 | 모놀리식 → 마이크로서비스 점진 | Refactor Spaces |
 | EoS Windows 2003/2008 → 안전 이전 | End-of-Support Migration Program |
 | 신규 서버리스 아키텍처 | Lambda + API Gateway + DynamoDB |
+<!-- /more -->
 
 ## 7R 결정 트리 (시험 즉답용)
 
@@ -187,6 +202,10 @@ Wave 계획의 중요성. 1000대 서버를 한 번에 이전하는 "빅뱅"은 
 | 전사 프로그램 | **MAP** | "AWS 자금", "파트너 지원" |
 | 진행률 통합 대시보드 | **Migration Hub** | "통합 추적", "홈 리전" |
 
+```demo
+w6d1-5-sap-c02
+```
+
 ## AWS MAP (Migration Acceleration Program)
 
 MAP은 도구가 아닌 **프로그램**이다. 대규모 마이그레이션(1,000대+ 서버 또는 $100K+ 예상 AWS 비용)을 대상으로 AWS가 자금·전문가·도구를 패키지로 제공한다.
@@ -198,6 +217,10 @@ MAP은 도구가 아닌 **프로그램**이다. 대규모 마이그레이션(1,0
 | 3 | **Migrate & Modernize** | 실제 이전·최적화 | 사용량 환급 (Migration Credits) |
 
 > 🎯 **시나리오**: "1,500대 서버를 18개월 내 이전, 임원진에게 TCO 보고 필요, AWS 전문가 지원과 자금 인센티브 원함" → 답: MAP + Migration Evaluator. MAP은 자금·컨설팅·도구 패키지 프로그램, Migration Evaluator는 TCO 리포트 도구.
+
+```demo
+w6d1-6-sap-c02
+```
 
 ## 비교: Replatform vs Refactor의 경계
 
@@ -212,6 +235,14 @@ MAP은 도구가 아닌 **프로그램**이다. 대규모 마이그레이션(1,0
 | 리스크 | 중간 | 높음 |
 
 경계가 모호한 케이스: "Java 앱을 Tomcat → App2Container → EKS로". 코드는 안 바꿨지만 컨테이너화는 했다 → **Refactor에 가까운 Replatform** 또는 Refactor로 분류. 시험에서는 App2Container의 주목적이 "코드 없이 컨테이너화"이므로 Refactor 도구로 분류한다.
+
+```check
+q: 코드 변경 없이 EC2의 MySQL을 Aurora MySQL로 옮기는 것은?
++ Replatform
+- Refactor
+- Rehost
+why: 코드·아키텍처 변경이 없고 일부 컴포넌트만 매니지드로 바꾸면 Replatform입니다.
+```
 
 ## 📝 연습 문제
 

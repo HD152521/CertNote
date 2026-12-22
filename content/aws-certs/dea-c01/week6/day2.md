@@ -1,6 +1,10 @@
+<!-- layout: steps -->
+
 # Day 2 - AWS Lake Formation 중앙 권한 관리
 
-## 📌 핵심 정리
+오늘은 Lake Formation의 중앙 권한 모델, 위치 등록, LF-Tags, 컬럼·행 보안을 본다.
+
+## 1. 오늘의 요점
 
 - Lake Formation 은 Glue Data Catalog 위에서 **데이터베이스·테이블·컬럼·행** 단위 권한을 GRANT/REVOKE 로 관리한다. S3 버킷 정책과 IAM 정책에 흩어진 데이터 권한을 한곳으로 모은다.
 - S3 위치를 **등록(register)** 하면 통합 엔진(Athena·Glue·EMR·Redshift Spectrum)이 Lake Formation 에서 임시 자격 증명을 받아 읽는다(**credential vending**). 사용자에게 S3 직접 권한이 없어도 된다.
@@ -8,7 +12,7 @@
 - **데이터 필터**로 컬럼·행·셀 수준 보안을 건다. 필터는 읽기에만 적용되므로 SELECT 권한에만 붙는다.
 - IAM 과 Lake Formation 권한은 **둘 다** 필요하다. 기본 설정의 `IAMAllowedPrincipals` 권한이 남아 있으면 Lake Formation 권한은 강제되지 않는다.
 
-## Lake Formation 이 해결하는 문제
+## 2. Lake Formation 이 해결하는 문제
 
 데이터 레이크가 커지면 "누가 어떤 테이블·컬럼·행에 접근할 수 있는가"를 IAM 정책만으로 관리하기 어렵다. S3 + Glue Data Catalog 만 쓰면 권한이 두 군데로 갈린다.
 
@@ -24,7 +28,7 @@ Lake Formation 은 이를 RDBMS 식 권한 모델로 바꾼다. 권한은 두 �
 
 > 💡 **관련 이론**: Lake Formation 은 Glue Data Catalog 를 권한 제어 지점으로 쓴다. 별도의 카탈로그를 만드는 것이 아니라 같은 카탈로그의 데이터베이스·테이블에 GRANT/REVOKE 를 얹는 것이다. 그래서 크롤러·ETL 잡·Athena 테이블은 그대로 두고 권한 계층만 바뀐다.
 
-## 쿼리 한 번이 거치는 네 단계
+## 3. 쿼리 한 번이 거치는 네 단계
 
 분석가가 Athena 로 Lake Formation 관리 테이블을 조회하면 다음 순서로 진행된다.
 
@@ -37,13 +41,23 @@ Lake Formation 은 이를 RDBMS 식 권한 모델로 바꾼다. 권한은 두 �
 ④ 데이터 읽기       Athena → S3 : 임시 자격 증명으로 읽고, 컬럼·행·셀 필터 적용 후 결과 반환
 ```
 
-![Athena가 Data Catalog에 메타데이터를 요청하고, Lake Formation이 권한을 확인한 뒤 임시 자격 증명을 발급하며, 그 자격 증명으로 S3를 읽어 허용된 컬럼·행만 돌려준다](/diagrams/dea-c01-w6-lf-query-flow.svg)
-
 - ③④가 **자격 증명 벤딩**이다. 사용자의 IAM 정책에는 S3 권한이 없어도 된다. S3 권한은 "등록할 때 지정한 역할"이 갖고 있다.
 - 테이블 위치가 Lake Formation 에 등록되어 있지 않으면 ③이 없다. 엔진이 사용자 권한으로 S3 를 직접 읽고, 버킷 정책과 IAM 정책이 평가된다.
 - 행·셀 필터를 실제로 적용하는 것은 **엔진**이다. 그래서 Lake Formation 과 통합된 엔진을 거쳐야만 필터가 지켜진다.
 
-## 데이터 위치 등록
+```demo
+w6d2-lf-query-dea-c01
+```
+
+```check
+q: LF 관리 테이블을 조회할 때 S3 데이터 접근은 어떻게 이뤄지는가?
++ Lake Formation이 임시 자격 증명을 내어 준다
+- 분석가가 S3 버킷 정책을 직접 받는다
+- Catalog가 데이터를 복사한다
+why: 등록된 위치는 LF가 자격 증명을 발급합니다.
+```
+
+## 4. 데이터 위치 등록
 
 ```bash
 # S3 위치를 Lake Formation 에 등록 (Lake Formation 이 맡을 역할 지정)
@@ -63,7 +77,7 @@ aws lakeformation register-resource \
 - 위치가 KMS 키로 암호화되어 있으면 등록 역할이 그 키를 쓸 수 있어야 한다. "권한은 다 줬는데 Access Denied"의 흔한 원인이다.
 - 요청자 지불(Requester Pays) 버킷은 등록을 피한다. 등록 역할이 항상 요청자로 취급된다.
 
-## 권한의 종류와 "둘 다 필요하다"의 의미
+## 5. 권한의 종류와 "둘 다 필요하다"의 의미
 
 | 대상 | 주요 권한 |
 |------|------|
@@ -78,7 +92,7 @@ aws lakeformation register-resource \
 - `WITH GRANT OPTION` 으로 받은 권한은 다른 주체에게 다시 부여할 수 있다. 권한 관리를 도메인 팀에 위임할 때 쓴다.
 - 데이터 레이크 관리자는 모든 리소스에 대한 `DESCRIBE`, 모든 위치의 데이터 위치 권한, GRANT/REVOKE 권한을 암묵적으로 갖는다. 테이블을 만든 사람은 그 테이블의 모든 권한을 암묵적으로 갖는다.
 
-## 기본 설정의 함정: IAMAllowedPrincipals
+## 6. 기본 설정의 함정: IAMAllowedPrincipals
 
 Lake Formation 은 기존 Glue 사용자를 깨뜨리지 않으려고, 기본적으로 모든 데이터베이스·테이블에 `IAMAllowedPrincipals` 라는 가상 그룹의 권한(Super)을 걸어 둔다. 이 그룹은 "IAM 정책으로 카탈로그 리소스에 접근할 수 있는 모든 주체"다.
 
@@ -87,7 +101,15 @@ Lake Formation 은 기존 Glue 사용자를 깨뜨리지 않으려고, 기본적
 
 > ⚠️ **함정**: "Lake Formation 에서 컬럼 제한을 걸었는데 분석가가 여전히 전체 컬럼을 본다"의 원인은 대개 둘 중 하나다. `IAMAllowedPrincipals` 권한이 남아 있거나, 분석가의 IAM 정책에 S3 직접 권한이 있어 Lake Formation 을 우회하는 경로가 열려 있다. Lake Formation 의 권한 모델은 S3 API 로 직접 읽는 것을 막지 못한다. S3 직접 권한을 걷어 내야 통제가 완성된다.
 
-## 하이브리드 액세스 모드
+```check
+q: 컬럼 제한을 걸었는데 전체 컬럼이 보인다. 먼저 볼 곳은?
+- Athena 버전
++ IAMAllowedPrincipals 권한
+- S3 리전
+why: 기본값 권한이 세분화 권한을 덮습니다.
+```
+
+## 7. 하이브리드 액세스 모드
 
 한 번에 전환하기 어려우면 **하이브리드 액세스 모드**로 위치를 등록한다. 같은 카탈로그 객체에 두 경로를 동시에 열어 둔다.
 
@@ -96,7 +118,7 @@ Lake Formation 은 기존 Glue 사용자를 깨뜨리지 않으려고, 기본적
 
 "기존 ETL 잡은 건드리지 않고 새 분석가 그룹에만 컬럼 제한을 적용"이 이 모드의 용도다.
 
-## 명명형 리소스 vs LF-Tags
+## 8. 명명형 리소스 vs LF-Tags
 
 ```bash
 # 명명형: AnalystRole 에 특정 테이블의 일부 컬럼만 SELECT 허용
@@ -128,9 +150,11 @@ aws lakeformation grant-permissions \
 - **LF-Tag 는 IAM 태그·AWS 리소스 태그와 다르다.** Lake Formation 안에서만 보이고 서로 호환되지 않는다. "S3 객체 태그로 Lake Formation 권한을 제어"는 오답이다.
 - 태그로 권한이 제대로 들어가는 것을 확인했으면, 전에 명명형으로 준 권한은 회수하는 것이 권장된다. 남겨 두면 합집합으로 계속 살아 있다.
 
-![명명형은 주체 × 리소스만큼 권한을 부여하고 LF-Tag 는 태그를 맞추는 주체 + 리소스만큼의 작업이다](/diagrams/dea-c01-w6-named-vs-lf-tags.svg)
+```demo
+w6d2-lf-tag-dea-c01
+```
 
-## 컬럼·행·셀 수준 보안
+## 9. 컬럼·행·셀 수준 보안
 
 세분화 보안은 **데이터 필터**라는 객체로 만든다. 필터는 특정 테이블에 속하고, 컬럼 명세와 행 필터 표현식을 담는다.
 
@@ -158,7 +182,11 @@ aws lakeformation create-data-cells-filter --table-data '{
 - 한 테이블에 필터를 여러 개 만들어 두고 주체마다 다른 필터로 부여한다. 관리자에게는 필터 없이, 지역 분석가에게는 지역 필터로.
 - 단순한 컬럼 제한은 필터 없이도 된다. 명명형 GRANT 에서 포함 컬럼(`ColumnNames`)이나 제외 컬럼(`ColumnWildcard.ExcludedColumnNames`)을 지정하면 된다.
 
-## 블루프린트와 워크플로우
+```demo
+w6d2-data-filter-dea-c01
+```
+
+## 10. 블루프린트와 워크플로우
 
 **블루프린트**는 흔한 수집 패턴의 템플릿이고, 실행하면 Glue 크롤러·잡·트리거로 이루어진 **워크플로우**가 생성된다.
 
@@ -174,7 +202,7 @@ aws lakeformation create-data-cells-filter --table-data '{
 
 블루프린트는 Glue 워크플로우의 생성기다. 결과물은 일반 Glue 크롤러·잡·트리거이므로 Glue 콘솔에서 그대로 모니터링하고, 비용도 그 크롤러·잡이 돈 만큼 Glue 쪽에서 발생한다. 단, Lake Formation 이 만든 블루프린트와 워크플로우는 사용자가 편집할 수 없다.
 
-## 교차 계정 공유와 데이터 메시
+## 11. 교차 계정 공유와 데이터 메시
 
 Lake Formation 은 카탈로그 리소스를 다른 계정·조직·OU, 또는 다른 계정의 IAM 주체에게 직접 공유한다. 내부적으로 **AWS RAM** 을 쓴다.
 
@@ -187,7 +215,7 @@ Lake Formation 은 카탈로그 리소스를 다른 계정·조직·OU, 또는 �
 - 도메인 계정이 데이터를 소유하고 중앙 거버넌스 계정이 카탈로그와 권한을 관리하는 **데이터 메시** 구성에 쓰인다.
 - 교차 계정 접근 기록은 CloudTrail 에 남는다. 감사 요구가 지문에 있으면 CloudTrail 이 답이다.
 
-## 증상 → 원인 → 조치
+## 12. 증상 → 원인 → 조치
 
 | 증상 | 원인 | 조치 |
 |------|------|------|
@@ -198,7 +226,7 @@ Lake Formation 은 카탈로그 리소스를 다른 계정·조직·OU, 또는 �
 | 공유받은 테이블이 Athena 에 안 보인다 | RAM 초대 미수락, 리소스 링크 없음 | 초대 수락, 리소스 링크 생성 |
 | EMR 에서 등록 위치를 못 읽는다 | 서비스 연결 역할로 등록됨 | 등록 해제 후 사용자 정의 역할로 재등록 |
 
-## 지문 단서 → 정답 판별표
+## 13. 지문 단서 → 정답 판별표
 
 | 지문 단서 | 정답 |
 |------|------|
@@ -214,8 +242,11 @@ Lake Formation 은 카탈로그 리소스를 다른 계정·조직·OU, 또는 �
 
 내일은 S3 의 Parquet 위에 트랜잭션 계층을 올려 행 단위 수정·삭제와 시간 여행을 가능하게 하는 오픈 테이블 포맷을 다룬다.
 
-## 📖 용어
+## 14. 용어 정리
 
+헷갈리는 말은 펼쳐서 다시 확인하세요.
+
+<!-- more -->
 - **데이터 위치 등록** : S3 경로를 Lake Formation 의 관리 대상으로 올리는 것. 이후 그 경로의 데이터 접근을 Lake Formation 이 중개한다.
 - **자격 증명 벤딩(credential vending)** : Lake Formation 이 통합 엔진에 임시 자격 증명을 내주어 사용자 대신 S3 를 읽게 하는 방식.
 - **명명형 리소스 방식** : 데이터베이스·테이블·컬럼을 이름으로 직접 지정해 권한을 부여하는 방식.
@@ -226,6 +257,7 @@ Lake Formation 은 카탈로그 리소스를 다른 계정·조직·OU, 또는 �
 - **하이브리드 액세스 모드** : 옵트인한 주체에게만 Lake Formation 권한을 강제하고 나머지는 IAM 방식을 유지하는 모드.
 - **블루프린트** : 수집 패턴 템플릿. 실행하면 Glue 크롤러·잡·트리거로 된 워크플로우가 만들어진다.
 - **리소스 링크** : 다른 계정에서 공유받은 데이터베이스·테이블을 내 카탈로그에서 가리키는 참조 객체.
+<!-- /more -->
 
 ## 📝 연습 문제
 

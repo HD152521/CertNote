@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 영구 볼륨과 임시 볼륨
 
-## 📌 핵심 정리
+오늘은 볼륨의 수명에서 시작해 PV·PVC 바인딩과 Pending 문제를 푸는 순서까지 본다.
 
-- 컨테이너의 파일 시스템은 재시작하면 사라진다. 볼륨은 최소한 볼륨 자신의 수명 동안 데이터를 지킨다.
-- `emptyDir`은 Pod와 수명이 같고, PersistentVolumeClaim(PVC)은 Pod가 사라져도 데이터를 남긴다.
-- PVC는 용량·접근 모드·StorageClass를 만족하는 PersistentVolume(PV)에 바인딩된다.
-- PVC가 `Pending`이면 대개 맞는 PV가 없거나, 쓸 수 있는 StorageClass가 없거나, 첫 Pod를 기다리는 중이다.
-- 볼륨은 `spec.volumes`에 선언하고 컨테이너마다 `volumeMounts`로 마운트한다.
-
-## CKAD에서 만나는 볼륨 종류
+## 1. CKAD에서 만나는 볼륨 종류
 
 | 종류 | 수명 | 대표 용도 |
 |---|---|---|
@@ -38,7 +33,19 @@ spec:
 - `medium: Memory`는 tmpfs를 쓰며, 내용이 컨테이너 메모리 제한에 포함된다.
 - 컨테이너가 죽어도 `emptyDir`은 남고, Pod를 삭제하면 사라진다.
 
-## PersistentVolume과 PersistentVolumeClaim
+```demo
+volume-life-ckad
+```
+
+```check
+q: 컨테이너가 죽었다 재시작하면 emptyDir의 데이터는?
++ 남는다
+- -지워진다
+- -PV로 옮겨진다
+why: emptyDir은 Pod의 수명에 묶입니다.
+```
+
+## 2. PersistentVolume과 PersistentVolumeClaim
 
 - PV는 클러스터에 있는 저장 공간이다(클러스터 범위).
 - PVC는 저장 공간 요청이다(네임스페이스 범위). Pod는 PV가 아니라 PVC를 참조한다.
@@ -96,9 +103,19 @@ spec:
 - PV 용량보다 작게 요청해도 바인딩할 수 있고, PV 전체가 그 PVC 몫이 된다.
 - `hostPath` PV는 단일 노드 실습용이다.
 
-![Pod 는 PVC 를 참조하고 PVC 는 조건을 만족하는 PV 에 바인딩된다.](/diagrams/ckad-w1-pvc-binding.svg)
+```demo
+pvc-binding-ckad
+```
 
-## StorageClass와 회수 정책
+```check
+q: Pod 하나만 쓰기를 보장하는 접근 모드는?
+- -ReadWriteOnce
++ ReadWriteOncePod
+- -ReadWriteMany
+why: ReadWriteOnce는 노드 하나 제한입니다.
+```
+
+## 3. StorageClass와 회수 정책
 
 | 설정 | 값 | 효과 |
 |---|---|---|
@@ -110,18 +127,26 @@ spec:
 - `storageClassName`을 생략하면 기본 클래스를 쓰고, `""`로 두면 클래스 없는 PV를 요청한다.
 - 동적으로 만든 볼륨은 클래스의 회수 정책을 따르며, 지정하지 않으면 `Delete`다.
 
-## subPath
+## 4. subPath
 
 `subPath`는 대상 디렉터리의 나머지를 가리지 않고 볼륨의 파일 하나나 하위 디렉터리를 마운트한다. `subPath`로 마운트한 ConfigMap·Secret은 이후 변경이 반영되지 않는다.
 
-## Pending PVC 문제 해결
+## 5. Pending PVC 문제 해결
 
 1. `kubectl get pvc,pv,sc`
 2. `kubectl describe pvc 이름`으로 이벤트를 읽는다.
 3. `storageClassName`, `accessModes`, 요청 용량을 PV와 비교한다.
 4. 첫 소비자를 기다린다는 이벤트면 Pod를 만든다.
 
-## 임시 볼륨과 projected 볼륨
+```check
+q: 이벤트가 "waiting for first consumer"라면?
++ 그 PVC를 쓰는 Pod를 만든다
+- -StorageClass를 지운다
+- -접근 모드를 바꾼다
+why: Pod가 스케줄될 때 바인딩됩니다.
+```
+
+## 6. 임시 볼륨과 projected 볼륨
 
 generic ephemeral 볼륨은 Pod마다 전용 PVC를 만들고 Pod와 함께 삭제한다.
 
@@ -152,7 +177,7 @@ generic ephemeral 볼륨은 Pod마다 전용 PVC를 만들고 Pod와 함께 삭�
 - `projected`는 Secret, ConfigMap, downward API, ServiceAccount 토큰 같은 여러 소스를 한 디렉터리에 합친다.
 - ConfigMap·Secret 볼륨은 특정 키를 고르는 `items`와 파일 권한을 정하는 `defaultMode`를 받는다.
 
-## PVC와 PV의 수명 주기
+## 7. PVC와 PV의 수명 주기
 
 | 단계 | 의미 |
 |---|---|
@@ -165,7 +190,33 @@ generic ephemeral 볼륨은 Pod마다 전용 PVC를 만들고 Pod와 함께 삭�
 - 사용 중인 PVC는 바로 삭제되지 않고 어떤 Pod도 쓰지 않을 때까지 기다린다.
 - 용량을 늘리려면 클래스가 확장을 허용할 때 PVC의 `spec.resources.requests.storage`를 올린다. 축소는 지원하지 않는다.
 
-## 실습 과제
+```demo
+pv-phase-ckad
+```
+
+## 8. 어떤 저장소 답이 맞는가
+
+| 문제 표현 | 선택 |
+|---|---|
+| "두 컨테이너가 쓰는 임시 공간" | `emptyDir` |
+| "Pod를 지워도 데이터가 남아야 함" | PVC |
+| "클레임을 지운 뒤에도 실제 데이터 보존" | 회수 정책 `Retain` |
+| "기존 디렉터리에 파일 하나만 마운트" | `subPath` |
+| "ConfigMap의 키를 파일로" | `items`를 쓴 `configMap` 볼륨 |
+
+- 볼륨 정의에 `persistentVolumeClaim.readOnly: true`를 두면 클레임이 읽기 전용으로 마운트된다.
+- 수정한 뒤 `kubectl exec NAME -- mount`나 `df -h`로 컨테이너 안의 마운트를 확인한다.
+
+## 정리와 직접 해보기
+
+- 컨테이너의 파일 시스템은 재시작하면 사라진다. 볼륨은 최소한 볼륨 자신의 수명 동안 데이터를 지킨다.
+- `emptyDir`은 Pod와 수명이 같고, PersistentVolumeClaim(PVC)은 Pod가 사라져도 데이터를 남긴다.
+- PVC는 용량·접근 모드·StorageClass를 만족하는 PersistentVolume(PV)에 바인딩된다.
+- PVC가 `Pending`이면 대개 맞는 PV가 없거나, 쓸 수 있는 StorageClass가 없거나, 첫 Pod를 기다리는 중이다.
+- 볼륨은 `spec.volumes`에 선언하고 컨테이너마다 `volumeMounts`로 마운트한다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Persistent Volumes", "Configure a Pod to Use a PersistentVolume for Storage".
 
@@ -219,20 +270,7 @@ kubectl exec meta -- cat /etc/info/labels
 
 - 과제의 애플리케이션이 무엇을 읽는지에 맞춰 고른다.
 
-## 어떤 저장소 답이 맞는가
-
-| 문제 표현 | 선택 |
-|---|---|
-| "두 컨테이너가 쓰는 임시 공간" | `emptyDir` |
-| "Pod를 지워도 데이터가 남아야 함" | PVC |
-| "클레임을 지운 뒤에도 실제 데이터 보존" | 회수 정책 `Retain` |
-| "기존 디렉터리에 파일 하나만 마운트" | `subPath` |
-| "ConfigMap의 키를 파일로" | `items`를 쓴 `configMap` 볼륨 |
-
-- 볼륨 정의에 `persistentVolumeClaim.readOnly: true`를 두면 클레임이 읽기 전용으로 마운트된다.
-- 수정한 뒤 `kubectl exec NAME -- mount`나 `df -h`로 컨테이너 안의 마운트를 확인한다.
-
-## 📖 용어
+### 📖 용어
 
 - **볼륨** : Pod의 컨테이너에 제공되는 디렉터리.
 - **PersistentVolume** : 실제 저장 공간을 나타내는 클러스터 리소스.
@@ -241,6 +279,7 @@ kubectl exec meta -- cat /etc/info/labels
 - **회수 정책** : 클레임을 지운 뒤 볼륨을 어떻게 처리할지 정한 규칙.
 - **동적 프로비저닝** : PVC 요청에 맞춰 PV를 자동으로 만드는 것.
 - **접근 모드** : 볼륨을 노드나 Pod 단위로 어떻게 마운트할 수 있는지의 규정.
+<!-- /more -->
 
 ## 📝 연습 문제
 

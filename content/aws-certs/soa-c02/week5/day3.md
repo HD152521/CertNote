@@ -1,16 +1,13 @@
+<!-- layout: steps -->
 # Day 3 - Patch Manager: 보안 패치를 안전하고 컴플라이언트하게
 
-2017년 5월 12일, WannaCry 랜섬웨어가 전 세계 200개국 20만 대 컴퓨터를 감염시켰다. 영국 국가보건서비스(NHS) 80개 기관이 마비됐고, 스페인의 텔레포니카, 독일 철도 시스템, FedEx 등이 피해를 입었다. 총 피해액은 40억 달러 이상으로 추정된다. 충격적인 사실은 이 취약점(MS17-010, EternalBlue)에 대한 패치가 감염 2개월 전인 2017년 3월 14일 Microsoft Patch Tuesday에 이미 배포됐다는 것이다. 패치를 제때 적용했다면 막을 수 있는 피해였다.
+오늘은 Patch Manager를 본다. 베이스라인, 패치 그룹, 실행, 컴플라이언스, 문제 해결이다.
 
-AWS Patch Manager는 이 "패치 적용 지연" 문제를 구조적으로 해결하는 도구다. 어떤 패치를 승인할지(Patch Baseline), 어떤 서버에 적용할지(Patch Group), 언제 적용할지(Maintenance Window), 결과를 어떻게 확인할지(Compliance)까지 하나의 일관된 프레임워크로 관리한다.
-
-## 패치 관리의 기술적 역사
+## 1. 배경과 비교
 
 패치 관리 문제는 IT 역사만큼 오래됐다. 1988년 Morris Worm이 fingerd 버퍼 오버플로 취약점을 악용했을 때, 운영자들은 수동으로 패치를 배포해야 했다. 2000년대에 Microsoft의 WSUS(Windows Server Update Services), Red Hat의 RHN(Red Hat Network), Ubuntu의 Landscape 같은 도구들이 패치 중앙 관리를 가능하게 했다. 이들은 공통적으로 "어떤 패치를 승인할지"와 "언제 배포할지"를 분리하는 설계를 택했다. AWS Patch Manager도 이 철학을 계승한다.
 
-패치 관리는 보안 분야의 "취약점 관리 라이프사이클"(Vulnerability Management Lifecycle)의 핵심 단계다. NIST SP 800-40 Rev.4 "Guide to Enterprise Patch Management Planning"은 패치 관리를 4단계로 정의한다: Identify(CVE 인지) → Evaluate(우선순위 결정) → Remediate(패치 적용) → Verify(결과 확인). AWS Patch Manager의 Baseline(Evaluate) → Maintenance Window(Remediate) → Compliance(Verify) 구조가 이 프레임워크와 정확히 대응한다. CVSS(Common Vulnerability Scoring System, 버전 3.1, 2019)의 0~10 점수 체계가 패치 우선순위 결정의 사실상 표준이다.
-
-## 다른 클라우드 패치 관리와 비교
+### 다른 클라우드 패치 관리와 비교
 
 | 기능 | AWS Patch Manager | GCP VM Manager | Azure Update Management |
 |------|-------------------|----------------|------------------------|
@@ -25,19 +22,23 @@ AWS Patch Manager는 이 "패치 적용 지연" 문제를 구조적으로 해결
 
 AWS Patch Manager의 차별점은 **Patch Group + ApproveAfterDays 조합으로 구현하는 점진적 환경 롤아웃**(Dev→Stage→Prod 자동화)이다. 이 패턴은 GCP/Azure에 없는 기능이다.
 
-Patch Manager의 OS별 Patch Baseline은 각 OS 벤더의 패치 메타데이터를 파싱한다. Amazon Linux는 `updateinfo.xml`(RPM Advisories), Ubuntu는 `Origin:Ubuntu,Archive:security` APT 레이블, Windows는 Microsoft Update Catalog의 WSUS 분류를 사용한다. 이 메타데이터는 CVE 번호, CVSS 점수, 패치 분류(Security/Critical/Important 등)를 포함하며, AWS가 각 OS 리포지토리에서 주기적으로 동기화한다. 운영자가 패치 분류를 설정할 때 이 메타데이터 구조를 이해하면 Patch Filter를 정확하게 설계할 수 있다.
+<!-- more -->
+2017년 5월 12일, WannaCry 랜섬웨어가 전 세계 200개국 20만 대 컴퓨터를 감염시켰다. 영국 국가보건서비스(NHS) 80개 기관이 마비됐고, 스페인의 텔레포니카, 독일 철도 시스템, FedEx 등이 피해를 입었다. 총 피해액은 40억 달러 이상으로 추정된다. 충격적인 사실은 이 취약점(MS17-010, EternalBlue)에 대한 패치가 감염 2개월 전인 2017년 3월 14일 Microsoft Patch Tuesday에 이미 배포됐다는 것이다. 패치를 제때 적용했다면 막을 수 있는 피해였다.
 
-## Patch Baseline: "어떤 패치를 승인할 것인가"
+AWS Patch Manager는 이 "패치 적용 지연" 문제를 구조적으로 해결하는 도구다. 어떤 패치를 승인할지(Patch Baseline), 어떤 서버에 적용할지(Patch Group), 언제 적용할지(Maintenance Window), 결과를 어떻게 확인할지(Compliance)까지 하나의 일관된 프레임워크로 관리한다.
+
+### 패치 관리의 기술적 역사
+
+패치 관리는 보안 분야의 "취약점 관리 라이프사이클"(Vulnerability Management Lifecycle)의 핵심 단계다. NIST SP 800-40 Rev.4 "Guide to Enterprise Patch Management Planning"은 패치 관리를 4단계로 정의한다: Identify(CVE 인지) → Evaluate(우선순위 결정) → Remediate(패치 적용) → Verify(결과 확인). AWS Patch Manager의 Baseline(Evaluate) → Maintenance Window(Remediate) → Compliance(Verify) 구조가 이 프레임워크와 정확히 대응한다. CVSS(Common Vulnerability Scoring System, 버전 3.1, 2019)의 0~10 점수 체계가 패치 우선순위 결정의 사실상 표준이다.
+
+### 다른 클라우드 패치 관리와 비교
+
+Patch Manager의 OS별 Patch Baseline은 각 OS 벤더의 패치 메타데이터를 파싱한다. Amazon Linux는 `updateinfo.xml`(RPM Advisories), Ubuntu는 `Origin:Ubuntu,Archive:security` APT 레이블, Windows는 Microsoft Update Catalog의 WSUS 분류를 사용한다. 이 메타데이터는 CVE 번호, CVSS 점수, 패치 분류(Security/Critical/Important 등)를 포함하며, AWS가 각 OS 리포지토리에서 주기적으로 동기화한다. 운영자가 패치 분류를 설정할 때 이 메타데이터 구조를 이해하면 Patch Filter를 정확하게 설계할 수 있다.
+<!-- /more -->
+
+## 2. Patch Baseline
 
 Patch Baseline은 조직의 패치 정책을 코드로 표현한 것이다. "Critical 패치는 7일 내 적용, Important는 30일 내 적용"이라는 회사 정책이 있다면, 이를 Baseline으로 구현한다.
-
-**AWS 기본 베이스라인의 한계:**
-
-AWS는 각 OS별로 기본 베이스라인을 제공한다(`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline` 등). 이 기본 베이스라인들은 **대체로** `Security` 분류의 `Critical`·`Important` 심각도 패치를 공개 후 7일 뒤 자동 승인하지만, **정확한 분류·심각도 조합과 지연일은 OS/버전별 기본 베이스라인마다 조금씩 다르다** — 운영 환경에 적용하기 전에 콘솔의 Approval rules 탭이나 `get-patch-baseline`으로 해당 OS의 실제 규칙을 확인해야 한다. PCI-DSS나 HIPAA 컴플라이언스를 요구하는 환경에서는 기본값만으로 부족한 경우가 많다.
-
-**패치 분류 체계:**
-
-패치는 **분류(Classification)**와 **심각도(Severity)** 두 축으로 나뉘는데, 이 둘을 한 표에 섞으면 안 된다(실무에서 가장 흔한 혼동 지점이다).
 
 | 분류(Classification) | 내용 |
 |---------------------|------|
@@ -45,6 +46,25 @@ AWS는 각 OS별로 기본 베이스라인을 제공한다(`AWS-DefaultPatchBase
 | `BugFix` | 버그 수정 (비보안) |
 | `Enhancement` | 기능 개선 |
 | `Recommended` 등 | OS/배포판마다 추가 분류가 더 있다 |
+
+> ⚠️ **함정**: `rejected-patches-action: "BLOCK"`은 해당 패치가 이미 설치된 인스턴스도 NON_COMPLIANT로 표시한다. 커널 패치(`kernel*`)를 BLOCK하면 커널 업데이트 없이 운영하는 회사들이 있는데, 이 경우 `InstalledRejectedCount`가 올라가며 컴플라이언스 점수에 영향을 준다. 반면 `rejected-patches-action: "ALLOW_AS_DEPENDENCY"`는 의존성 때문에 설치되는 경우를 허용한다. Rejected Patches 목록이 Approved Patches 명시 목록보다 낮은 우선순위를 가지므로, 명시적 Approved에 있는 패치는 Rejected 목록과 관계없이 적용된다.
+
+```check
+q: 출시 7일 뒤에 자동 승인하려면 어디에 정할까?
++ Patch Baseline의 승인 규칙
+- Maintenance Window의 cron
+- Patch Group 태그 값
+why: 어떤 패치를 승인할지는 Baseline이 정합니다.
+```
+
+<!-- more -->
+**AWS 기본 베이스라인의 한계:**
+
+AWS는 각 OS별로 기본 베이스라인을 제공한다(`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline` 등). 이 기본 베이스라인들은 **대체로** `Security` 분류의 `Critical`·`Important` 심각도 패치를 공개 후 7일 뒤 자동 승인하지만, **정확한 분류·심각도 조합과 지연일은 OS/버전별 기본 베이스라인마다 조금씩 다르다** — 운영 환경에 적용하기 전에 콘솔의 Approval rules 탭이나 `get-patch-baseline`으로 해당 OS의 실제 규칙을 확인해야 한다. PCI-DSS나 HIPAA 컴플라이언스를 요구하는 환경에서는 기본값만으로 부족한 경우가 많다.
+
+**패치 분류 체계:**
+
+패치는 **분류(Classification)**와 **심각도(Severity)** 두 축으로 나뉘는데, 이 둘을 한 표에 섞으면 안 된다(실무에서 가장 흔한 혼동 지점이다).
 
 | 심각도(Severity) | 기본 베이스라인 자동 승인(대체로 `Security` 분류와 함께일 때) |
 |---------------------|---------------------|
@@ -113,8 +133,6 @@ aws ssm create-patch-baseline \
   }'
 ```
 
-> ⚠️ **함정**: `rejected-patches-action: "BLOCK"`은 해당 패치가 이미 설치된 인스턴스도 NON_COMPLIANT로 표시한다. 커널 패치(`kernel*`)를 BLOCK하면 커널 업데이트 없이 운영하는 회사들이 있는데, 이 경우 `InstalledRejectedCount`가 올라가며 컴플라이언스 점수에 영향을 준다. 반면 `rejected-patches-action: "ALLOW_AS_DEPENDENCY"`는 의존성 때문에 설치되는 경우를 허용한다. Rejected Patches 목록이 Approved Patches 명시 목록보다 낮은 우선순위를 가지므로, 명시적 Approved에 있는 패치는 Rejected 목록과 관계없이 적용된다.
-
 **베이스라인의 Approved/Rejected 목록:**
 
 Approval Rules로 자동 승인이 정의되지만, 특정 패치를 명시적으로 승인하거나 거부할 수도 있다. 이 명시적 목록이 Rule보다 우선한다.
@@ -131,16 +149,22 @@ aws ssm update-patch-baseline \
   --rejected-patches "kernel-5.10.162-141.795.amzn2.x86_64" \
   --rejected-patches-action "BLOCK"
 ```
+<!-- /more -->
 
-## Patch Group: "어느 서버에 어느 정책을"
+## 3. Patch Group
 
 Patch Group은 인스턴스를 특정 Patch Baseline에 연결하는 태그 기반 매핑이다.
-
-**핵심 규칙 (출제):**
 
 1. 태그 키는 **`Patch Group`(공백 포함) 또는 `PatchGroup`(공백 없음)** 이어야 하고 대소문자를 구분한다 — 둘 중 하나로 통일하는 것을 권장한다. 단 EC2 "인스턴스 메타데이터에서 태그 허용" 옵션을 켠 인스턴스는 키에 공백을 쓸 수 없어 `PatchGroup`을 써야 한다. (Run Command 등에서 `tag:` 대상을 지정할 때는 두 키가 서로 다른 대상 집합이므로 실제 쓰는 키로 맞춘다)
 2. 한 인스턴스는 정확히 한 Patch Group에만 속할 수 있다 (단 하나의 값)
 3. 한 Patch Baseline에 여러 Patch Group을 연결할 수 있다
+
+```demo
+w5d3-1-soa-c02
+```
+
+<!-- more -->
+**핵심 규칙 (출제):**
 
 ```bash
 # 인스턴스에 Patch Group 태그 추가 (공백 포함 주의!)
@@ -171,9 +195,22 @@ aws ssm register-patch-baseline-for-patch-group \
 이 설계로 같은 패치가 자연스럽게 Dev → Stage → Prod 순서로 롤아웃된다.
 
 ApproveAfterDays 기반의 점진적 패치 적용은 소프트웨어 배포의 "Canary Release" 패턴을 패치 관리에 적용한 것이다. Martin Fowler가 2010년 정의한 Canary Release는 "변경을 전체 사용자에 즉시 배포하지 않고, 일부 환경/사용자에 먼저 배포해 문제가 없으면 확대"하는 방식이다. 패치 베이스라인의 ApproveAfterDays가 0일(Dev), 3일(Stage), 14일(Prod)로 차이를 두는 것이 이 패턴의 구현이다. 패치로 인한 커널 패닉, 서비스 중단, 호환성 문제가 Dev에서 먼저 발견되고 Prod에는 영향이 없도록 설계된다. 실제로 2024년 7월 CrowdStrike 업데이트 사고처럼 잘못된 소프트웨어 업데이트가 대규모 장애를 야기한 사례에서, 점진 배포가 있었다면 전체 8.5백만 대가 아닌 일부만 영향받았을 것이다.
+<!-- /more -->
 
-## Patch 작업: Scan과 Install의 차이
+## 4. Scan과 Install
 
+**Reboot 옵션 비교:**
+
+| 옵션 | 동작 | 위험 |
+|------|------|------|
+| `RebootIfNeeded` (기본) | 패치가 재부팅을 요구하면 즉시 재부팅 | 갑작스러운 재부팅으로 서비스 중단 |
+| `NoReboot` | 재부팅 하지 않음 | `InstalledPendingReboot` 상태가 남고 다음 점검 시 적용 안 됨으로 보고될 수 있음 |
+
+```demo
+w5d3-2-soa-c02
+```
+
+<!-- more -->
 ```bash
 # Scan: 점검만 (실제 패치 적용 X)
 aws ssm send-command \
@@ -196,13 +233,6 @@ aws ssm send-command \
   --max-concurrency "10%" \
   --max-errors "5%"
 ```
-
-**Reboot 옵션 비교:**
-
-| 옵션 | 동작 | 위험 |
-|------|------|------|
-| `RebootIfNeeded` (기본) | 패치가 재부팅을 요구하면 즉시 재부팅 | 갑작스러운 재부팅으로 서비스 중단 |
-| `NoReboot` | 재부팅 하지 않음 | `InstalledPendingReboot` 상태가 남고 다음 점검 시 적용 안 됨으로 보고될 수 있음 |
 
 운영 모범 사례는 Maintenance Window + ELB deregistration 조합이다. 패치 전에 ALB/NLB Target Group에서 인스턴스를 제거하고, 패치 + 재부팅 후 다시 등록한다. 이 패턴을 SSM Automation Runbook으로 구현할 수 있다.
 
@@ -256,12 +286,11 @@ mainSteps:
 ```
 
 ELB Deregister → 패치 → 재부팅 → 재등록 패턴은 분산 시스템 "rolling update" 패턴의 정확한 구현이다. Kubernetes의 RollingUpdate 배포 전략이 Pod를 하나씩 교체하는 것과 동일하다. 핵심은 "Connection Draining"으로, AWS ELB에서는 Deregistration Delay(기본 300초)가 이미 연결된 클라이언트 세션이 완료될 때까지 트래픽을 유지한다. 패치 전 `WaitForDeregistration` 단계가 이 300초 내로 기존 세션이 완료되기를 기다리는 것이다. Connection Draining 없이 즉시 패치하면 진행 중인 HTTP 트랜잭션이 강제 종료된다.
+<!-- /more -->
 
-## Patch Compliance: 결과를 수치로
+## 5. 패치 컴플라이언스
 
 Patch Manager가 Scan 또는 Install을 실행하면 각 인스턴스의 패치 상태가 SSM Compliance 데이터베이스에 업데이트된다.
-
-**Compliance 상태 지표:**
 
 | 지표 | 의미 | 운영 조치 |
 |------|------|-----------|
@@ -272,6 +301,9 @@ Patch Manager가 Scan 또는 Install을 실행하면 각 인스턴스의 패치 
 | `MissingCount` | 베이스라인 승인됐지만 미설치 | NON_COMPLIANT |
 | `FailedCount` | 설치 시도 실패 | 원인 분석 |
 | `NotApplicableCount` | 이 OS에 해당 없는 패치 | — |
+
+<!-- more -->
+**Compliance 상태 지표:**
 
 ```bash
 # 전체 인스턴스 패치 상태 요약
@@ -294,11 +326,13 @@ aws ssm describe-instance-patches \
 ```
 
 `InstalledPendingRebootCount`가 올라가는 경우가 시험에 출제된다. 이 상태는 패치 파일이 디스크에 설치됐지만 재부팅 후 커널/시스템에 로드되어야 하는 패치가 있을 때 발생한다. Linux에서는 `needs-restarting -r` 명령으로 재부팅 필요 여부를 확인할 수 있다. Windows에서는 `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired` 레지스트리 키로 확인한다. `RebootIfNeeded` 옵션 없이 `NoReboot`로 패치하거나, ELB deregister 없이 재부팅을 피한 경우 이 상태가 지속된다.
+<!-- /more -->
 
-## Patch Policy (Quick Setup): 멀티 계정 패치 거버넌스
+## 6. Patch Policy
 
 2023년에 출시된 Patch Policy는 Organizations와 통합되어 멀티 계정·멀티 리전에 패치 정책을 한 번에 배포한다.
 
+<!-- more -->
 ```bash
 # Quick Setup Patch Policy (콘솔 또는 CLI)
 # Organizations 관리 계정에서 실행
@@ -318,13 +352,15 @@ aws ssm create-resource-data-sync \
 ```
 
 가상의 사례로, 2024년, 글로벌 제조업체 D사가 AWS Organizations 기반 멀티 계정 환경(23개 계정, 3개 리전)에서 Patch Policy를 도입했다. Quick Setup에서 Patch Policy를 한 번 설정하자 StackSets가 자동으로 모든 계정·리전에 Patch Baseline, Patch Group 설정, Maintenance Window를 배포했다. 중앙 S3 + Athena 대시보드에서 전사 패치 컴플라이언스율을 실시간으로 확인할 수 있게 됐다. 이전에는 각 계정 팀이 독자적으로 패치를 관리해 전사 컴플라이언스율을 파악하는 데 2주가 걸렸는데, 도입 후 실시간 확인이 가능해졌다. NIST 800-171의 SI-2(Flaw Remediation) 요건을 충족하는 증빙으로 감사관이 이 대시보드를 직접 확인했다.
+<!-- /more -->
 
-## 트러블슈팅: 패치가 적용 안 될 때
+## 7. 패치가 안 될 때
 
 **체계적인 확인 순서:**
 
-![패치가 적용되지 않을 때 인스턴스, 태그, Baseline 연결 순으로 확인하는 순서](/diagrams/soa-c02-w5-patch-troubleshoot-path.svg)
+> ⚠️ **함정**: Patch Group 태그가 올바르게 설정됐는데도 패치가 안 되는 경우, Patch Group과 Baseline의 연결(`register-patch-baseline-for-patch-group`)이 누락된 경우가 있다. 태그와 Baseline 연결은 별개 작업이다. `get-patch-baseline-for-patch-group` 명령으로 연결 상태를 반드시 확인한다. 또 다른 함정: Patch Group이 지정되지 않은 인스턴스는 OS별 **AWS 기본 베이스라인**을 자동으로 사용한다. 의도치 않게 기본 베이스라인이 적용되어 "왜 모든 패치가 아니라 일부만 적용됐지?" 하는 혼란이 생긴다.
 
+<!-- more -->
 ```bash
 # 1. Managed Instance 확인
 aws ssm describe-instance-information \
@@ -354,13 +390,13 @@ aws ssm list-compliance-items \
 # sudo tail -100 /var/log/amazon/ssm/amazon-ssm-agent.log
 # sudo tail -100 /var/log/amazon/ssm/errors.log
 ```
+<!-- /more -->
 
-> ⚠️ **함정**: Patch Group 태그가 올바르게 설정됐는데도 패치가 안 되는 경우, Patch Group과 Baseline의 연결(`register-patch-baseline-for-patch-group`)이 누락된 경우가 있다. 태그와 Baseline 연결은 별개 작업이다. `get-patch-baseline-for-patch-group` 명령으로 연결 상태를 반드시 확인한다. 또 다른 함정: Patch Group이 지정되지 않은 인스턴스는 OS별 **AWS 기본 베이스라인**을 자동으로 사용한다. 의도치 않게 기본 베이스라인이 적용되어 "왜 모든 패치가 아니라 일부만 적용됐지?" 하는 혼란이 생긴다.
-
-## Inspector와의 연계: CVE 기반 우선순위 패치
+## 8. Inspector 연계
 
 AWS Inspector(v2)는 EC2 인스턴스의 취약점을 CVE 기준으로 스캔하고 CVSS Score로 우선순위를 매긴다. Inspector 발견 사항을 Patch Manager와 연계하면 가장 위험한 CVE부터 우선 패치하는 워크플로를 구축할 수 있다.
 
+<!-- more -->
 ```bash
 # Inspector 발견 사항 조회 (CRITICAL CVE 중 패치 가능한 것)
 aws inspector2 list-findings \
@@ -375,8 +411,9 @@ aws inspector2 list-findings \
 Inspector가 발견한 CVE의 패키지 버전 정보를 Patch Baseline의 Approved Patches에 명시적으로 추가하거나, Inspector 알람을 EventBridge로 받아 Patch Manager를 자동 트리거하는 패턴이 보안 운영의 미래 방향이다.
 
 Inspector + Patch Manager 통합은 "Risk-Based Patching"의 AWS 구현이다. 전통적 패치 관리가 "모든 패치를 분류 기준으로 적용"하는 정책 기반이라면, Risk-Based Patching은 CVSS Score + 실제 환경 노출도(인터넷 facing 여부, 데이터 민감도)를 고려해 우선순위를 동적으로 결정한다. CISA(미국 사이버보안청)의 KEV(Known Exploited Vulnerabilities) 목록과 Inspector를 연계하면 "실제 공격에 사용되는 취약점"을 최우선으로 패치하는 파이프라인을 구축할 수 있다. Tenable.io, Qualys, Rapid7 등 상용 취약점 스캐너가 같은 원리를 구현한다.
+<!-- /more -->
 
-## 전체 흐름 정리
+## 9. 전체 흐름
 
 ```
 Patch Manager 표준 운영 흐름
@@ -410,8 +447,6 @@ Patch Manager 표준 운영 흐름
   ├── MissingCount > 0 → NON_COMPLIANT
   └── Inspector 연계로 CVE 우선순위 패치
 ```
-
-![Patch Baseline, Patch Group 태그, RunPatchBaseline의 Scan 또는 Install, Compliance 확인으로 이어지는 패치 흐름](/diagrams/soa-c02-w5-patch-flow.svg)
 
 ## 📝 연습 문제
 

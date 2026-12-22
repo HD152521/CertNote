@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 4 - 복원력 검증: Resilience Hub와 FIS로 하는 카오스 엔지니어링
 
 아무리 잘 설계한 DR 전략이라도 "실제로 동작하는가"는 별개의 문제다. 문서상 5분이던 RTO가 진짜 재해가 닥치면 30분이 될 수 있고, "Multi-AZ니까 괜찮다"고 자랑하던 시스템도 AZ 하나가 실제로 죽으면 무너진다. 소프트웨어 신뢰성의 불편한 진실은 "테스트하지 않은 복구는 동작하지 않는다"는 것이다. 여기서 **카오스 엔지니어링(Chaos Engineering)**이 등장한다. 멀쩡한 시스템에 의도적으로 장애를 주입해, 진짜 장애가 터지기 전에 약점을 드러내는 방법이다.
 
 AWS는 이를 두 서비스로 상용화했다. **Resilience Hub**는 워크로드를 분석해 "설정한 RTO/RPO 목표 대비 실제로 얼마나 견딜 수 있는가"를 측정하고 평가한다. **FIS(Fault Injection Service, 이전 이름 Fault Injection Simulator)**는 EC2 종료, 네트워크 지연, API 스로틀 같은 장애를 실제로 주입한다. 핵심은 둘을 결합해 "측정 → 실험 → 개선" 루프를 자동화하는 것이다. 오늘은 카오스 엔지니어링의 기원(Netflix)과 과학적 방법론, FIS의 안전장치(Stop Condition)가 운영 참사를 막는 방식, 그리고 이 모두를 주기적으로 자동화하는 방법을 본다.
-
-DOP 시험에서 이 영역은 "복원력을 어떻게 검증/자동화하는가", "카오스가 운영을 망치지 않게 하는 안전장치는 무엇인가", "DR 페일오버를 주기적으로 검증하려면" 같은 시나리오로 나온다.
 
 ## 카오스 엔지니어링은 어디서 왔나 — Netflix와 Chaos Monkey
 
@@ -13,6 +12,10 @@ DOP 시험에서 이 영역은 "복원력을 어떻게 검증/자동화하는가
 Chaos Monkey는 곧 **Simian Army**로 확장되었다. Latency Monkey(지연 주입), Conformity Monkey(규격에 맞지 않는 인스턴스 종료), Chaos Gorilla(AZ 전체 장애 시뮬레이션), Chaos Kong(리전 전체 장애 시뮬레이션)이다. FIS는 이 Simian Army의 철학을 안전장치를 강화한 AWS 관리형 서비스로 상용화한 것이다.
 
 > 카오스 엔지니어링은 단순히 "장애를 던지는 것"이 아니라 시스템 신뢰성에 **과학적 방법**을 적용하는 것이다. Netflix 등이 정리한 *Principles of Chaos Engineering*(2015)이 이를 분명히 한다. (1) 정상 상태(steady state)를 측정 가능한 지표로 정의한다(예: 성공률 99.9%). (2) "X 장애가 나도 시스템은 정상 상태를 유지한다"는 **가설**을 세운다. (3) 가설을 검증하려고 실제로 장애를 주입한다. (4) 정상 상태가 깨지면 그것이 발견된 약점이다. 이는 Karl Popper의 반증 가능성과 닮았다. "시스템이 X를 견딘다고 믿는다"면 실험으로 반증을 시도하고, 반증되면 고치고, 반증되지 않으면 확신이 커진다. 핵심 전환은 복원력에 대한 "믿음"이 "검증된 증거"가 된다는 것이다.
+
+<!-- more -->
+DOP 시험에서 이 영역은 "복원력을 어떻게 검증/자동화하는가", "카오스가 운영을 망치지 않게 하는 안전장치는 무엇인가", "DR 페일오버를 주기적으로 검증하려면" 같은 시나리오로 나온다.
+<!-- /more -->
 
 ## 카오스 엔지니어링의 5대 원칙
 
@@ -30,8 +33,6 @@ FIS 실험을 설계할 때 따를 원칙이다.
 
 FIS는 **Experiment Template**을 정의하고 실행한다. 템플릿은 세 요소로 이루어진다. **Targets**(어디에), **Actions**(무엇을), **Stop Conditions**(언제 멈출지)다.
 
-![FIS 실험 템플릿의 Targets, Actions, Stop Conditions 와 알람에 의한 중단](/diagrams/dop-c02-w13-fis-experiment.svg)
-
 지원하는 주요 장애는 다음과 같다.
 
 | 분류 | Action 예시 |
@@ -43,6 +44,19 @@ FIS는 **Experiment Template**을 정의하고 실행한다. 템플릿은 세 �
 | **API** | 특정 AWS API에 대한 Throttle/오류 주입 |
 | **AZ Power** | AZ 전원 장애 시뮬레이션 (disrupt-connectivity) |
 
+```demo
+w13d4-1-dop-c02
+```
+
+```check
+q: FIS 실험을 자동으로 멈추는 안전장치는?
+- Target
++ Stop Condition(CloudWatch Alarm)
+- Action
+why: 알람이 울리면 실험을 중단합니다.
+```
+
+<!-- more -->
 ```bash
 aws fis create-experiment-template \
   --description "30% EC2 CPU stress for 5 min" \
@@ -77,6 +91,7 @@ aws fis create-experiment-template \
 - **SelectionMode**: `ALL`(전체) / `COUNT(N)`(N개) / `PERCENT(N%)`(무작위 N%).
 
 `PERCENT(30)`은 "태그가 일치하는 인스턴스 중 무작위 30%"라는 뜻이다. 이 다이얼이 폭발 반경을 정량적으로 조절한다. `PERCENT(5)`로 시작해 `PERCENT(50)`까지 넓힌다.
+<!-- /more -->
 
 ## Stop Condition — 카오스의 안전벨트
 
@@ -104,6 +119,7 @@ aws resiliencehub create-resiliency-policy --policy-name Tier1 \
 aws resiliencehub start-app-assessment --app-arn ... --assessment-name weekly
 ```
 
+<!-- more -->
 핵심 가치는 다음과 같다.
 - **목표 대비 측정**: "RTO 목표는 5분인데 실제 구성은 12분이 필요하다"는 차이를 장애 유형별(Hardware/Software/AZ/Region)로 드러낸다.
 - **개선 권고 + 비용**: "Multi-AZ를 켜면 AZ RTO가 10분에서 2분으로 줄고 월 $X가 추가된다"처럼 구체적으로 제안한다.
@@ -111,6 +127,7 @@ aws resiliencehub start-app-assessment --app-arn ... --assessment-name weekly
 - **주기적 리포트**: 복원력 점수의 추이를 추적한다.
 
 > Resilience Hub는 AWS **Well-Architected Framework의 신뢰성 기둥(Reliability Pillar)**을 자동화하고 정량화한다. Well-Architected는 "복구 절차를 테스트하라", "장애에서 자동으로 복구하라", "가용성을 위해 수평 확장하라" 같은 추상적 원칙을 제시한다. Resilience Hub는 이를 "이 워크로드의 실제 AZ 장애 RTO는 X초이고 목표는 600초다"라는 정량 지표로 바꾼다. 측정할 수 없으면 개선할 수 없다는 소프트웨어 공학의 격언(Drucker의 경구로, 흔히 Tom DeMarco를 통해 인용된다)을 적용한 것이다. 복원력이 점수화된 격차와 개선안이 되어, 데이터에 기반한 개선이 가능해진다.
+<!-- /more -->
 
 ## 주기적 자동화 — 측정·실험·개선 루프
 
@@ -133,15 +150,18 @@ Periodic Chaos Loop
 
 FIS Action으로 Route 53 ARC Routing Control 전환을 일으켜 **DR 페일오버 절차 자체를 주기적으로 검증**한다. "리전 페일오버가 RTO 안에 실제로 완료되는가"를 매달 자동 실험으로 확인한다. Day 3의 "테스트하지 않은 DR은 동작하지 않는다"를 직접 해결한다.
 
+<!-- more -->
 > **Game Day**와 **카오스 엔지니어링**은 자주 혼동되지만 다르다. Game Day는 팀이 모여 의도적인 장애 시나리오를 수동으로 실행하며 사람/프로세스/런북을 점검하는 **일회성 행사**다(분기/연 단위, 훈련 중심). 카오스 엔지니어링은 FIS 같은 도구로 **장애 주입을 주기적으로 자동화**한다(일/주 단위, 검증 중심). 둘은 상호 보완적이다. Game Day는 "사람이 장애에 어떻게 대응하는가"(런북이 명확한가, 역할이 지정되었는가)를 검증하고, 카오스는 "시스템이 장애에 어떻게 반응하는가"(자동 복구가 동작하는가)를 검증한다. 성숙한 조직은 Game Day로 분기마다 사람을 훈련하고, 자동화된 카오스로 매주 시스템을 검증한다. 시험에서 "일회성 사람/프로세스 훈련"은 Game Day, "주기적 시스템 자동 검증"은 Chaos/FIS다.
 
 > ⚠️ **함정**: 운영 환경에서 주기적 카오스를 자동화할 때 Stop Condition 임계값이 너무 민감하면 실험이 즉시 멈춰 아무것도 배우지 못한다. 너무 느슨하면 실제 사고가 난다. 그래서 Stop Condition 임계값은 정상 상태 지표에 근거해 신중하게 정해야 하며, 보수적으로(작은 반경 + 보수적 임계값) 시작해 점차 조정한다. 안전과 학습은 맞바꾸는 관계이고, 둘의 균형을 잡는 것이 카오스 엔지니어링 운영의 기술이다.
+<!-- /more -->
 
 ## 정리
 
 오늘은 네 장의 그림이 나왔다. 첫째, **카오스 엔지니어링은 Netflix Chaos Monkey에서 시작되었고 시스템 신뢰성에 과학적 방법(가설 → 실험 → 검증)을 적용**한다. "장애를 막자"가 아니라 "의도적으로 주입해 견디도록 강제하자"다. 둘째, **FIS가 이를 관리형 서비스로 구현**한다. Targets(폭발 반경: PERCENT/COUNT 다이얼), Actions(장애 유형), Stop Conditions(안전벨트)로 이루어진다. 셋째, **Resilience Hub는 Well-Architected 신뢰성 기둥을 정량화**하여 RTO/RPO 목표 대비 실제의 차이, 개선안, 비용을 드러내고 FIS와 연동해 함께 검증한다. 넷째, **EventBridge Scheduler + FIS가 측정·실험·개선 루프를 주기적으로 자동화**하고, ARC + FIS가 DR 페일오버 자체를 검증하며, Game Day(사람, 일회성)와 카오스(시스템, 주기적)는 상호 보완이다.
 
 다음에는 Week 13을 마무리한다. Multi-AZ, 멀티 리전, DR 4종 전략, Resilience Hub/FIS를 시나리오 문제로 종합한다.
+
 
 ---
 

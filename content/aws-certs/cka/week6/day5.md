@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 5 - 최종 체크리스트
 
-## 📌 핵심 정리
+마지막 날은 도메인 체크리스트, 당일 루틴, 손에 남길 명령을 확인한다.
 
-- 시험 사실: 실기형, 2시간, 과제 15~20개, Kubernetes v1.37, 합격선 66%.
-- 응시료는 재응시 1회 포함 US$445이고 자격 유효기간은 2년이다.
-- 비중: 트러블슈팅 30, 클러스터 아키텍처 25, 서비스·네트워킹 20, 워크로드·스케줄링 15, 스토리지 10.
-- 당일에는 과제마다 호스트와 네임스페이스를 확인하고 결과를 검증한다.
-- 전날에는 새 주제를 배우지 말고 아는 명령을 되짚는다.
-
-## 도메인 체크리스트
+## 1. 도메인 체크리스트
 
 ### 트러블슈팅 (30%)
 
@@ -38,7 +33,19 @@
 
 - PV, PVC, 접근 모드, 회수 정책, StorageClass, 동적 프로비저닝.
 
-## 시험 전 일주일
+```demo
+final-domains-cka
+```
+
+```check
+q: 배점이 가장 큰 도메인은?
++ 트러블슈팅
+- 스토리지
+- 서비스와 네트워킹
+why: 30%입니다.
+```
+
+## 2. 시험 전 일주일
 
 | 시점 | 할 일 |
 |---|---|
@@ -49,7 +56,7 @@
 - 컴퓨터, 웹캠, 마이크, 네트워크의 시스템 점검을 미리 한다.
 - 규정은 바뀔 수 있으므로 최신 응시자 핸드북과 시험 안내를 읽는다.
 
-## 시험 당일 루틴
+## 3. 시험 당일 루틴
 
 1. 과제를 끝까지 읽고 호스트를 적는다.
 2. `ssh`로 접속하고, 여러 컨텍스트가 있는 과제면 컨텍스트를 확인한다.
@@ -57,15 +64,17 @@
 4. 요구사항이 드러나는 명령으로 확인한다.
 5. `exit`하고 넘어간다.
 
-![과제를 읽고 접속해 변경하고 확인한 뒤 exit하고 넘어간다.](/diagrams/cka-w6-exam-routine.svg)
-
 ```bash
 kubectl config current-context
 kubectl get all -n TARGET_NS
 kubectl describe RESOURCE NAME -n TARGET_NS
 ```
 
-## 직전 명령 카드
+```demo
+exam-routine-cka
+```
+
+## 4. 직전 명령 카드
 
 ```bash
 k run x --image=nginx $do
@@ -82,8 +91,6 @@ etcdutl snapshot restore /opt/snap.db --data-dir /var/lib/etcd-restored
 
 - etcd 복원 전에는 API 서버를 멈추고, 복원 후에는 etcd 정적 Pod의 데이터 `hostPath`를 새 디렉터리로 바꾼다.
 
-## 생각 없이 칠 수 있어야 하는 명령
-
 | 목적 | 명령 |
 |---|---|
 | 네임스페이스 전환 | `kubectl config set-context --current --namespace=NAME` |
@@ -95,14 +102,20 @@ etcdutl snapshot restore /opt/snap.db --data-dir /var/lib/etcd-restored
 | 인증서 | `kubeadm certs check-expiration` |
 | 런타임 확인 | `crictl ps -a` |
 
-## 문제가 생겼을 때
+```check
+q: etcd 복원 전에 해야 할 일은?
++ API 서버를 멈춘다
+- 노드를 삭제한다
+- CoreDNS를 늘린다
+why: 복원 후에는 hostPath도 바꿉니다.
+```
+
+## 5. 문제가 생겼을 때
 
 - 터미널이나 연결 문제: 시험 채팅으로 감독관에게 알리고 시험 창을 닫지 않는다.
 - 과제 환경이 이상함: 과제를 다시 읽고 호스트를 확인한 뒤 넘어갔다가 돌아온다.
 - 명령이 기억나지 않음: 예제를 보여 주는 `kubectl COMMAND --help`를 쓴다.
 - 시간이 부족함: 이름이 정확한 네임스페이스나 객체 생성처럼 따로 채점될 수 있는 단계라도 끝낸다.
-
-## 자주 빠뜨리는 부분
 
 - `kubectl describe`의 이벤트를 끝까지 읽기. 진짜 원인은 대개 거기 있다.
 - drain이 멈추면 PodDisruptionBudget 확인하기.
@@ -110,13 +123,20 @@ etcdutl snapshot restore /opt/snap.db --data-dir /var/lib/etcd-restored
 - 적용한 뒤 Gateway와 HTTPRoute의 status 컨디션 확인하기.
 - 정적 Pod는 `kubectl`이 아니라 파일로 바꾼다는 점 기억하기.
 
-## 시험이 끝난 뒤
+## 6. 시험이 끝난 뒤
 
 - 결과는 채점 뒤에 통보되므로 제출 직후 점수가 보이길 기대하지 않는다.
 - 약한 영역 메모는 남겨 둔다. CKA 합격이 필요한 CKS의 출발점이 된다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- 시험 사실: 실기형, 2시간, 과제 15~20개, Kubernetes v1.37, 합격선 66%.
+- 응시료는 재응시 1회 포함 US$445이고 자격 유효기간은 2년이다.
+- 비중: 트러블슈팅 30, 클러스터 아키텍처 25, 서비스·네트워킹 20, 워크로드·스케줄링 15, 스토리지 10.
+- 당일에는 과제마다 호스트와 네임스페이스를 확인하고 결과를 검증한다.
+- 전날에는 새 주제를 배우지 말고 아는 명령을 되짚는다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/reference/kubectl/quick-reference/`, `kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/`.
 
 ### 과제 1. 10분 워밍업
@@ -189,14 +209,13 @@ k delete ns final
 k get ns final
 ```
 
-## 📖 용어
-
 - **실기형 시험** : 실제 환경에 만든 상태로 채점하는 시험.
 - **재응시** : 시험 구매에 포함된 두 번째 기회.
 - **응시자 핸드북** : 응시 규정을 담은 공식 문서.
 - **컨텍스트** : `kubectl`이 지금 가리키는 클러스터와 사용자.
 - **데이터 디렉터리** : etcd가 데이터베이스를 저장하는 폴더.
 - **버전 스큐** : 컴포넌트 버전 간에 허용되는 차이.
+<!-- /more -->
 
 ## 📝 연습 문제
 

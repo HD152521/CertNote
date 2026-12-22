@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 웹과 메일
 
-## 📌 핵심 정리
-
-- 웹은 **HTTP(80)** 로 동작하고 암호화된 것이 **HTTPS(443)** 다.
-- 리눅스 웹 서버는 **Apache**와 **Nginx**가 대표다.
-- 메일 프로토콜은 셋이다 — **보낼 때 SMTP(25)**, **받을 때 POP3(110) 또는 IMAP(143)**.
-- **메일 서버끼리 주고받는 것도 SMTP** 다. 이 점을 묻는 문제가 있다.
-- **POP3는 내려받아 지우고, IMAP은 서버에 남긴다.** 여러 기기를 쓰면 IMAP이다.
+오늘은 웹이 쓰는 HTTP·HTTPS 와, 메일을 보내고 받는 세 프로토콜 SMTP·POP3·IMAP 을 본다.
 
 ## 웹
 
@@ -100,6 +95,14 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 - **Firefox와 Thunderbird는 둘 다 모질라(Mozilla)** 에서 나왔지만 하나는 브라우저, 하나는 메일 프로그램이다.
 - **서버와 클라이언트를 바꿔 놓은 보기**도 흔하다. Apache는 문서를 **내주는** 쪽, Firefox는 **받아 보여 주는** 쪽이다.
 
+```check
+q: 포트를 생략한 https:// 주소가 쓰는 기본 포트는?
+- 80
++ 443
+- 25
+why: 스킴의 기본값이 쓰이며 http 는 80, https 는 443 입니다.
+```
+
 ## 메일의 세 프로토콜
 
 ```text
@@ -124,8 +127,6 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 - 줄임말도 나온다 — **SMTP는 Simple Mail Transfer Protocol**, **POP은 Post Office Protocol**, **IMAP은 Internet Message Access Protocol**이다.
 
 ### 메일 한 통이 가는 길
-
-![메일 한 통이 SMTP로 전달되고 POP3나 IMAP으로 읽히는 경로](/diagrams/linux-master-2-w10-mail-path.svg)
 
 `alice@example.com`이 `bob@example.org`에게 메일을 보내는 과정이다.
 
@@ -174,6 +175,18 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 - 이름 끝의 **S는 Secure** 다. 같은 프로토콜에 SSL/TLS 암호화를 씌운 것이라 **포트 번호가 따로** 배정되어 있다.
 - **110과 143을 바꿔 놓은 보기**가 가장 흔하다. 메일 세 포트는 **25 → 110 → 143** 순서를 **보내기 → 내려받기 → 서버에 두고 보기** 순서와 한 줄로 묶어 외운다.
 
+```demo
+w10d1-mailproto-pick-linux-master-2
+```
+
+```check
+q: 휴대폰과 PC 에서 같은 메일함을 같은 상태로 보려면?
+- POP3
++ IMAP
+- SMTP
+why: POP3 로 PC 에서 내려받으면 서버에서 지워져 휴대폰에서는 사라집니다.
+```
+
 ## 메일 시스템의 구성 요소
 
 | 약자 | 풀네임 | 하는 일 | 예 |
@@ -215,7 +228,28 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 
 > 내일은 도메인 이름을 IP로 바꿔 주는 DNS를 다룬다.
 
-## 📖 용어
+```demo
+w10d1-mail-linux-master-2
+```
+
+```check
+q: 다음 중 MTA 가 아닌 것은?
+- Postfix
++ Thunderbird
+- Sendmail
+why: Thunderbird 는 사용자가 쓰는 MUA 입니다.
+```
+
+## 정리와 직접 해보기
+
+- 웹은 **HTTP(80)** 로 동작하고 암호화된 것이 **HTTPS(443)** 다.
+- 리눅스 웹 서버는 **Apache**와 **Nginx**가 대표다.
+- 메일 프로토콜은 셋이다 — **보낼 때 SMTP(25)**, **받을 때 POP3(110) 또는 IMAP(143)**.
+- **메일 서버끼리 주고받는 것도 SMTP** 다. 이 점을 묻는 문제가 있다.
+- **POP3는 내려받아 지우고, IMAP은 서버에 남긴다.** 여러 기기를 쓰면 IMAP이다.
+
+<!-- more -->
+### 📖 용어
 
 - **HTTP / HTTPS** : 웹 통신 프로토콜 / 암호화가 적용된 웹 통신 프로토콜. 포트는 80과 443이다.
 - **URL** : 프로토콜·호스트·포트·경로로 이루어진 자원의 주소.
@@ -225,6 +259,7 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 - **IMAP** : 메일을 서버에 두고 열람하는 프로토콜. 포트는 143이다.
 - **MUA / MTA / MDA** : 사용자 프로그램 / 서버 간 전송 / 사서함 배달을 담당하는 구성 요소.
 - **MIME** : 메일에 한글과 첨부파일을 담을 수 있게 하는 확장 규격.
+<!-- /more -->
 
 ## 📝 연습 문제
 

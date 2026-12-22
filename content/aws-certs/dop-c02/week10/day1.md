@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - CloudWatch Metrics: 시계열·차원·알람 평가 모델의 깊은 이야기
 
 서버 한 대의 상태를 보는 일은 쉽다. `top`을 띄우면 CPU가 보이고 `free`로 메모리가 보인다. 그런데 그 한 대가 수백 대가 되고, Lambda 함수 수천 개가 초당 수만 번 돌고, ECS Task가 오토스케일로 떴다 사라지는 순간 "상태를 본다"는 행위 자체가 다른 문제가 된다. 누가 이 수치들을 모으고, 어떻게 시간축에 정렬하고, 어떤 단위로 집계하고, 무엇이 "이상"인지를 어떻게 판단할 것인가. CloudWatch Metrics는 AWS 위에서 도는 거의 모든 것의 수치형 시계열(time series)을 한곳에 모으는 토대이고, 그 위에 알람·Auto Scaling·대시보드·이상 탐지가 전부 얹혀 있다.
-
-오늘은 이 토대를 깊이 판다. 단순히 "PutMetricData로 메트릭을 보낸다"가 아니라, 메트릭이 내부적으로 어떤 자료구조로 저장되는지(namespace·name·dimensions가 왜 합쳐서 하나의 식별자인지), EMF가 왜 PutMetricData보다 비용·구조 양쪽에서 우월한지, 알람의 `evaluation-periods`/`datapoints-to-alarm`/`treat-missing-data`라는 세 손잡이가 어떤 신뢰성 공학 원리를 담고 있는지, Anomaly Detection이 어떤 통계 모델을 쓰는지를 파고든다. DOP 시험에서 CloudWatch는 거의 모든 도메인(모니터링·인시던트·배포 검증)에 스며들어 나오는 기반 서비스라, "알람이 왜 안 울렸나", "비용을 어떻게 줄이나", "임계값을 수동으로 못 정하는 지표는 어떻게 하나" 같은 시나리오가 매 회 출제된다.
 
 ## 메트릭의 정체 — 무엇이 "하나의 메트릭"을 정의하는가
 
@@ -19,9 +18,13 @@ aws cloudwatch put-metric-data \
 
 이 한 줄은 `MyApp/Orders | OrderCount | {Service=checkout, Environment=prod}`라는 키를 가진 시계열에 데이터포인트 하나를 추가한다. 만약 `Environment=staging`으로 바꿔 보내면 그건 다른 시계열이다. 이 설계가 중요한 이유는 **차원의 카디널리티(고유 조합 수)가 곧 메트릭 개수이고, 메트릭 개수가 곧 비용**이기 때문이다. `Service`(10종) × `Environment`(3종)이면 30개 시계열이지만, 여기에 `UserId`(100만 명)를 차원으로 넣는 순간 시계열이 수백만 개로 폭발한다. 이것이 뒤에 나올 high-cardinality 함정의 뿌리다.
 
+<!-- more -->
+오늘은 이 토대를 깊이 판다. 단순히 "PutMetricData로 메트릭을 보낸다"가 아니라, 메트릭이 내부적으로 어떤 자료구조로 저장되는지(namespace·name·dimensions가 왜 합쳐서 하나의 식별자인지), EMF가 왜 PutMetricData보다 비용·구조 양쪽에서 우월한지, 알람의 `evaluation-periods`/`datapoints-to-alarm`/`treat-missing-data`라는 세 손잡이가 어떤 신뢰성 공학 원리를 담고 있는지, Anomaly Detection이 어떤 통계 모델을 쓰는지를 파고든다. DOP 시험에서 CloudWatch는 거의 모든 도메인(모니터링·인시던트·배포 검증)에 스며들어 나오는 기반 서비스라, "알람이 왜 안 울렸나", "비용을 어떻게 줄이나", "임계값을 수동으로 못 정하는 지표는 어떻게 하나" 같은 시나리오가 매 회 출제된다.
+
 > 💡 **관련 이론**: CloudWatch의 이 모델은 시계열 데이터베이스(TSDB)의 표준 구조 그대로다. Prometheus는 동일한 개념을 `metric_name{label1="v1", label2="v2"}`로 표현하고, 각 고유 레이블 조합을 하나의 "시리즈(series)"라 부른다. InfluxDB는 measurement + tag set, OpenTSDB는 metric + tags로 같은 일을 한다. 핵심 원리는 **dimension(label/tag)이 인덱싱의 단위이자 카디널리티 폭발의 원천**이라는 점이다. TSDB 운영의 절반은 "어떤 차원을 인덱스에 넣고 어떤 것을 넣지 않을지"의 카디널리티 관리다. CloudWatch가 차원당 비용을 매기는 것도 같은 제약에서 나온다.
 
 > CloudWatch 메트릭에는 **publish 시점에 차원을 정하면 나중에 임의로 집계 차원을 추가할 수 없다**는 제약이 있다. `{Service, Environment}`로 보낸 데이터를 나중에 "Service 무시하고 Environment별로만" 보려면, publish 당시 그 집계 조합(`{Environment}`만 있는 시계열)도 함께 보냈어야 한다. 이것이 EMF의 `Dimensions: [["Service","Environment"], ["Environment"], []]`처럼 차원 조합을 배열로 여러 개 동시에 게시하는 패턴이 존재하는 이유다. PutMetricData로는 한 호출에 차원 조합 하나만 보내므로, 같은 데이터를 여러 집계 관점으로 보려면 여러 번 호출해야 한다 — 이게 EMF가 구조적으로 우월한 지점 중 하나다.
+<!-- /more -->
 
 ## 사용자 정의 메트릭 — 세 가지 경로와 그 비용 구조
 
@@ -47,6 +50,7 @@ AWS 서비스들은 자동으로 `AWS/EC2`, `AWS/Lambda` 같은 namespace에 메
 }
 ```
 
+<!-- more -->
 추가 메트릭 API 호출이 0이다. 코드는 그냥 로그를 찍을 뿐이고, 메트릭은 부수적으로 따라 나온다. 게다가 `OrderId` 같은 고카디널리티 식별자는 메트릭이 아니라 **로그 필드**로 남아 Logs Insights에서 검색된다. 메트릭(저카디널리티 집계)과 로그(고카디널리티 상세)를 한 번의 출력으로 깔끔히 분리하는 것 — 이게 EMF의 본질이다.
 
 **셋째, CloudWatch Agent.** EC2·온프레미스의 시스템 메트릭(메모리, 디스크 — 이 둘은 하이퍼바이저 밖이라 EC2 기본 메트릭에 없다)과 로그를 수집한다. StatsD/collectd 프로토콜과 호환되어 기존 애플리케이션 계측을 그대로 받는다.
@@ -54,6 +58,7 @@ AWS 서비스들은 자동으로 `AWS/EC2`, `AWS/Lambda` 같은 namespace에 메
 > EMF의 "로그에 메트릭을 임베드한다"는 발상은 구조화 로깅(structured logging)과 메트릭의 수렴이다. 전통적으로 로그(텍스트, 고카디널리티, 사후 검색)와 메트릭(수치, 저카디널리티, 실시간 집계)은 별개 파이프라인이었다. EMF는 이 둘을 한 이벤트로 통합한다. 이는 옵저버빌리티 업계의 "wide events" 또는 "canonical log lines"(Stripe가 대중화) 철학과 같다 — 요청 하나당 모든 컨텍스트를 담은 넓은 이벤트 하나를 찍고, 거기서 메트릭·로그·추적을 파생시킨다. Honeycomb의 high-cardinality 이벤트 모델, OpenTelemetry의 통합 신호도 같은 방향이다.
 
 > 한 핀테크 스타트업이 초당 수천 건 처리하는 결제 Lambda에서 거래마다 PutMetricData를 5개 차원으로 동기 호출했다. CloudWatch API의 throttling(계정·리전당 TPS 한도)에 걸려 일부 호출이 실패했고, 더 나쁘게는 동기 호출의 지연이 Lambda 실행 시간에 더해져 결제 응답이 느려졌다. EMF로 전환하자 메트릭 API 호출이 0이 되면서 throttling이 사라지고, Lambda는 그냥 로그를 찍는 것이라 지연도 제거됐다. "PutMetricData를 핫 패스에서 동기 호출하지 마라"는 EMF가 푸는 전형적 안티패턴이다.
+<!-- /more -->
 
 ## High-Resolution Metric — 1초 해상도가 푸는 문제와 그 대가
 
@@ -88,9 +93,20 @@ aws cloudwatch put-metric-alarm \
   --alarm-actions arn:aws:sns:...:AlertTopic
 ```
 
-평가 규칙은 **"M out of N"**이다. 위 설정은 "최근 3개 평가 기간(`evaluation-periods 3`) 중 2개(`datapoints-to-alarm 2`)가 임계값(10)을 초과하면 ALARM"이다. 왜 이렇게 복잡한가? **단발성 스파이크로 알람이 울리는 노이즈를 막기 위해서**다. `datapoints-to-alarm`을 1로 두면 한 번만 튀어도 울려 알람 피로(alarm fatigue)가 생긴다. 3 중 2로 두면 "지속적 이상"만 잡는다. 빠르게 반응해야 하는 지표는 N을 작게, 노이즈를 줄여야 하는 지표는 M/N 비율을 높인다. 이게 민감도(sensitivity)와 특이도(specificity)의 트레이드오프를 다이얼로 조절하는 것이다.
+```demo
+w10d1-1-dop-c02
+```
 
-![N개 평가 기간 중 Datapoints-to-Alarm(M)개 이상이 위반이면 ALARM 상태로 전환되고, 치료 안 된 결측치는 Treat Missing Data 설정이 결정한다](/diagrams/dop-c02-w10-alarm-evaluation.svg)
+```check
+q: 평가 기간 3개 중 2개가 임계값을 넘으면 ALARM이 되게 하려면?
+- Evaluation Periods=2
++ Evaluation Periods=3, Datapoints to Alarm=2
+- treat-missing-data=breaching
+why: N=3, M=2로 설정합니다.
+```
+
+<!-- more -->
+평가 규칙은 **"M out of N"**이다. 위 설정은 "최근 3개 평가 기간(`evaluation-periods 3`) 중 2개(`datapoints-to-alarm 2`)가 임계값(10)을 초과하면 ALARM"이다. 왜 이렇게 복잡한가? **단발성 스파이크로 알람이 울리는 노이즈를 막기 위해서**다. `datapoints-to-alarm`을 1로 두면 한 번만 튀어도 울려 알람 피로(alarm fatigue)가 생긴다. 3 중 2로 두면 "지속적 이상"만 잡는다. 빠르게 반응해야 하는 지표는 N을 작게, 노이즈를 줄여야 하는 지표는 M/N 비율을 높인다. 이게 민감도(sensitivity)와 특이도(specificity)의 트레이드오프를 다이얼로 조절하는 것이다.
 
 `treat-missing-data`는 더 미묘하다. 데이터포인트가 아예 없는 기간을 어떻게 볼 것인가:
 
@@ -104,6 +120,7 @@ aws cloudwatch put-metric-alarm \
 > 알람의 "M out of N" + missing data 처리는 신호 처리의 **디바운싱(debouncing)/히스테리시스(hysteresis)** 와 같은 발상이다. 전기 스위치가 접점에서 미세하게 튀는(chatter) 신호를 그대로 받으면 on/off가 수십 번 반복되므로, 일정 시간 안정된 상태만 인정하는 디바운스를 건다. 알람의 datapoints-to-alarm은 시간축 디바운스, comparison-operator + 별도의 OK 임계는 히스테리시스다. 통계적으로는 거짓 양성(false positive)과 거짓 음성(false negative)의 균형 — 너무 민감하면 노이즈(1종 오류), 너무 둔하면 놓침(2종 오류). 좋은 알람 설계는 이 둘 사이에서 SLO에 맞는 지점을 고르는 일이다.
 
 > ⚠️ **함정**: sparse 메트릭(예: 결제 실패 — 평소엔 0이라 데이터포인트 자체가 없음)에 `treat-missing-data: breaching`을 걸면 알람이 영구 ALARM에 갇힌다. 실패가 없어 데이터가 없는데, 데이터 없음을 위반으로 해석하기 때문이다. 반대로 하트비트(살아 있으면 매 분 1을 보내는) 지표에 `notBreaching`을 걸면, 인스턴스가 죽어 하트비트가 끊겨도 "데이터 없음 = 정상"으로 봐서 장애를 놓친다. **지표의 의미(데이터 없음이 좋은 신호냐 나쁜 신호냐)에 따라 정반대를 골라야 한다.** 이 두 가지를 거꾸로 설정하는 것이 알람 오작동의 가장 흔한 원인이다.
+<!-- /more -->
 
 ## Composite Alarm — 알람의 부울 대수
 
@@ -120,7 +137,9 @@ aws cloudwatch put-composite-alarm \
 
 > Composite Alarm은 알람 상태에 대한 **불 대수(Boolean algebra)** 를 제공해 "징후의 상관(correlation)"을 표현한다. 단일 메트릭은 "증상"이지만, 실제 인시던트는 여러 증상의 특정 패턴이다. 이는 모니터링 성숙도에서 **증상 기반 알림(symptom-based alerting)** 으로 가는 길의 일부다 — Google SRE 책이 강조하는, 원인보다 사용자가 느끼는 증상에 알람을 걸라는 원칙이다. Composite로 "5xx AND 지연증가 = 사용자가 실제로 영향받는 중"을 정의하면, 내부 부품 하나가 깜빡였다고 깨우는 원인 기반 알람의 노이즈를 걷어낸다. AND로 거짓 양성을 줄이고, OR로 여러 실패 경로를 한 인시던트로 포괄한다.
 
-![High5xx AND (HighLatency OR LowThroughput) 처럼 하위 알람을 불 대수로 묶어 Composite 알람만 알림을 보내는 구조](/diagrams/dop-c02-w10-composite-alarm.svg)
+```demo
+w10d1-2-dop-c02
+```
 
 ## Anomaly Detection과 Metric Math — 임계값을 학습하고 파생시키다
 
@@ -142,7 +161,9 @@ e1: (errors / invocations) * 100   # 에러율(%)
 
 `Errors`와 `Invocations`라는 원천 메트릭은 절대 수치라 트래픽에 따라 변하지만, 에러율은 트래픽과 무관하게 의미가 일정하다. "에러율 > 1%" 같은 알람은 Metric Math 없이는 못 만든다.
 
+<!-- more -->
 > CloudWatch Anomaly Detection은 내부적으로 시계열의 **계절성(seasonality)을 분해**하는 모델을 쓴다. 시계열을 추세(trend) + 계절(seasonal, 일/주 주기) + 잔차(residual)로 나누는 고전적 분해(STL decomposition, Holt-Winters 지수평활)와 같은 계열이다. 모델이 "이 시각·이 요일의 기대값과 정상 변동폭"을 학습해 밴드를 그리고, 관측값이 밴드 밖이면 이상으로 본다. 통계적 공정 관리(SPC)의 관리도(control chart)에서 ±3σ 관리 한계를 벗어나면 이상으로 보는 것과 같은 원리인데, σ가 고정이 아니라 시간대별로 학습된다는 점이 다르다. 임계값을 사람이 못 정하는 "계절성 있는 비즈니스 지표"가 정확히 이 도구의 적용 대상이다.
+<!-- /more -->
 
 ## 메트릭을 외부로 — Metric Streams와 Cross-Account
 
@@ -157,6 +178,7 @@ CloudWatch에 갇힌 메트릭을 외부로 빼는 두 경로가 있다. **Metri
 오늘 본 그림은 다섯 가지다. 첫째, **메트릭의 정체성은 namespace+name+dimensions 전체 조합**이고, 차원 카디널리티가 곧 메트릭 수이자 비용이다. 둘째, **게시 경로 셋(PutMetricData·EMF·Agent) 중 Lambda/ECS에서는 EMF가 구조적으로 우월**하다 — API 호출 0, 로그/메트릭 통합, 다중 차원 조합 동시 게시. 셋째, **알람은 단순 임계값이 아니라 "M out of N" + missing data 처리**라는 디바운싱 모델이고, 지표의 의미에 따라 missing 처리를 정반대로 골라야 한다. 넷째, **Composite Alarm은 알람의 부울 대수**로 증상 상관을 표현해 노이즈를 줄인다. 다섯째, **Anomaly Detection은 계절성 분해로 임계값을 학습**하고, Metric Math는 비율 같은 파생 지표를 만들며, Metric Streams는 폴링을 푸시로 바꿔 외부 통합을 푼다.
 
 다음 글에서는 CloudWatch Logs를 깊이 본다. 로그가 어떻게 그룹·스트림으로 조직되는지, Subscription Filter가 어떻게 로그를 실시간으로 라우팅하는지, Logs Insights의 쿼리 엔진이 무엇이고 왜 로그가 이렇게 비싼지 — 로그 파이프라인의 내부로 들어간다.
+
 
 ---
 

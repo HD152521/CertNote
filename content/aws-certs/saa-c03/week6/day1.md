@@ -1,10 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - Lambda: 서버 없이 코드를 실행한다는 것의 진짜 의미
 
-Lambda가 2014년 re:Invent에서 발표됐을 때, 많은 개발자들이 "그래서 EC2를 대체하는 건가요?"라고 물었다. 아니다. Lambda는 EC2를 대체하지 않는다. Lambda는 완전히 다른 질문에 답한다. "이 코드를 언제 어디서 실행할지 내가 결정하고 싶지 않다. 그냥 이벤트가 발생했을 때 코드가 실행됐으면 좋겠다." 서버를 프로비저닝하고, OS를 관리하고, 용량을 계획하고, 패치하는 모든 과정을 없애는 것이 Lambda의 본질이다.
+오늘은 Lambda의 콜드 스타트, 호출 방식, 동시성, VPC 네트워킹을 다룬다.
 
-그 뒤에는 실제로 서버가 있다. Lambda가 서버리스라는 것은 사용자가 서버를 관리하지 않는다는 의미이지, 물리적 서버가 없다는 의미가 아니다. AWS가 내부적으로 Firecracker라는 마이크로VM 기술로 Lambda 함수를 격리된 실행 환경에서 돌린다. NIST SP 800-145는 클라우드 서비스를 IaaS/PaaS/SaaS로 분류하는데, Lambda는 이 분류를 넘어선 FaaS(Function as a Service)라는 새로운 추상화 계층이다.
-
-## 실행 모델 — 콜드 스타트와 웜 스타트의 물리학
+## 1. 서버리스와 콜드 스타트
 
 Lambda 함수가 처음 호출되거나 오랫동안 사용되지 않다가 다시 호출될 때, AWS는 새로운 실행 환경(Execution Environment)을 준비해야 한다. 이 과정이 콜드 스타트(Cold Start)다.
 
@@ -19,28 +18,6 @@ Lambda 함수가 처음 호출되거나 오랫동안 사용되지 않다가 다�
 
 콜드 스타트 이후 실행 환경은 **재사용**된다. 같은 환경에서 다음 요청을 처리할 때는 3-4번 과정이 없어서 빠르다. 이것이 웜 스타트(Warm Start)다. 실행 환경이 재사용되는 동안 `/tmp`(512MB~10GB) 디렉터리도 남아 있어서, 파일을 캐싱하는 데 활용할 수 있다.
 
-```
-[첫 번째 호출 - 콜드 스타트]
-시간 0: 요청 도착
-   │ MicroVM 할당 + 코드 다운로드
-   │ 런타임 초기화
-   │ 초기화 코드 실행 (DB 연결, import 등)
-   ▼
-시간 ~500ms (Java: ~2000ms): 핸들러 실행
-   ▼
-시간 ~600ms: 응답 반환
-
-[두 번째 호출 - 웜 스타트 (실행 환경 재사용)]
-시간 0: 요청 도착
-   │ (MicroVM/런타임/초기화 생략)
-   ▼
-시간 ~5ms: 핸들러 실행
-   ▼
-시간 ~10ms: 응답 반환
-```
-
-![콜드 스타트는 MicroVM 할당, 코드 배치, 런타임 초기화, 초기화 코드 실행을 거친 뒤 핸들러를 실행하지만, 웜 스타트는 실행 환경을 재사용해 이 준비 단계를 건너뛴다.](/diagrams/saa-c03-w6-cold-warm-start.svg)
-
 콜드 스타트 최소화 기법:
 - **패키지 크기 최소화**: 의존성을 줄이면 코드 다운로드 시간이 줄어든다
 - **초기화 코드 최적화**: 핸들러 외부 코드에서 불필요한 작업을 제거한다
@@ -48,22 +25,37 @@ Lambda 함수가 처음 호출되거나 오랫동안 사용되지 않다가 다�
 - **Provisioned Concurrency**: 지정된 수의 인스턴스를 워밍업 상태로 유지
 - **Lambda SnapStart** (Java 11+, Python 3.12+, .NET 8+): 초기화 완료 시점의 메모리 스냅샷을 저장해서 콜드 스타트를 수백 ms로 단축
 
+```demo
+lambda-cold
+```
+
+```check
+q: Java 함수의 콜드 스타트를 없애려면?
++ Provisioned Concurrency
+- Reserved Concurrency
+- 메모리를 줄인다
+why: Reserved는 콜드 스타트를 줄이지 않습니다. 미리 데워 두는 Provisioned가 답입니다.
+```
+
+<!-- more -->
+Lambda가 2014년 re:Invent에서 발표됐을 때, 많은 개발자들이 "그래서 EC2를 대체하는 건가요?"라고 물었다. 아니다. Lambda는 EC2를 대체하지 않는다. Lambda는 완전히 다른 질문에 답한다. "이 코드를 언제 어디서 실행할지 내가 결정하고 싶지 않다. 그냥 이벤트가 발생했을 때 코드가 실행됐으면 좋겠다." 서버를 프로비저닝하고, OS를 관리하고, 용량을 계획하고, 패치하는 모든 과정을 없애는 것이 Lambda의 본질이다.
+
+그 뒤에는 실제로 서버가 있다. Lambda가 서버리스라는 것은 사용자가 서버를 관리하지 않는다는 의미이지, 물리적 서버가 없다는 의미가 아니다. AWS가 내부적으로 Firecracker라는 마이크로VM 기술로 Lambda 함수를 격리된 실행 환경에서 돌린다. NIST SP 800-145는 클라우드 서비스를 IaaS/PaaS/SaaS로 분류하는데, Lambda는 이 분류를 넘어선 FaaS(Function as a Service)라는 새로운 추상화 계층이다.
+
 **Firecracker MicroVM과 격리 보장** — Lambda의 Firecracker MicroVM은 AWS가 2018년 오픈 소스로 공개한 기술이다. QEMU/KVM 기반의 전통적 VM보다 훨씬 가볍고 빠르게(125ms 내 시작) 격리된 실행 환경을 만든다. Firecracker는 KVM 하이퍼바이저를 직접 사용하면서 필요한 디바이스 에뮬레이션을 최소화했다. Lambda 함수가 다른 함수의 메모리를 읽거나 프로세스를 종료할 수 없는 것이 이 격리 덕분이다. 2019년 AWS re:Invent에서 공개된 데이터에 따르면 AWS는 초당 수백만 개의 Firecracker MicroVM을 시작할 수 있다. Firecracker는 Rust로 작성됐으며 메모리 안전성과 최소 공격 표면을 중시하는 설계 철학을 갖고 있다.
 
 **Lambda SnapStart — 콜드 스타트의 근본적 해결** — Lambda SnapStart(2022년 Java용으로 출시, 이후 Python·.NET으로 확장)는 콜드 스타트 문제를 근본적으로 다른 방식으로 해결한다. 함수가 배포될 때 초기화 단계(1-4번)를 실행하고, 그 시점의 메모리와 디스크 상태를 스냅샷으로 저장한다. 이후 콜드 스타트가 필요할 때 새로운 MicroVM에서 처음부터 초기화하는 대신, 저장된 스냅샷을 복원한다. Java의 3초 콜드 스타트를 수백 ms 수준으로 줄일 수 있다. 단, 스냅샷 복원 시 `UUID.randomUUID()`, 현재 시간, 난수 생성 등이 스냅샷 시점 값을 반환할 수 있어서 별도 복원 훅(restore hook `@SnapStartRestore`)으로 재초기화해야 한다.
+<!-- /more -->
 
-## 트리거 유형 — 동기, 비동기, 폴링의 차이
-
-![동기 호출은 호출자가 응답을 기다리고, 비동기 호출은 이벤트를 큐에 넣고 즉시 확인응답을 받으며, 이벤트 소스 매핑은 Lambda 서비스가 SQS·Kinesis·DynamoDB Streams 를 폴링해 배치로 전달한다.](/diagrams/saa-c03-w6-invocation-types.svg)
+## 2. 동기 호출
 
 Lambda를 호출하는 방법은 세 가지 패턴으로 구분된다. 이 차이가 오류 처리, 재시도, DLQ(Dead Letter Queue) 동작을 결정한다.
-
-### 동기 호출(Synchronous)
 
 호출자(Invoker)가 Lambda에 요청을 보내고 결과가 돌아올 때까지 기다린다. 호출자가 응답을 받아서 처리해야 하므로, Lambda 오류 시 재시도는 **호출자의 책임**이다. AWS Lambda 서비스 자체는 재시도하지 않는다.
 
 대표 서비스: API Gateway, ALB, Cognito, CloudFront(Lambda@Edge), SDK 직접 호출.
 
+<!-- more -->
 ```python
 # 동기 호출 예
 import boto3
@@ -75,14 +67,23 @@ response = lambda_client.invoke(
 )
 result = response['Payload'].read()
 ```
+<!-- /more -->
 
-### 비동기 호출(Asynchronous)
+## 3. 비동기 호출
 
 호출자가 Lambda에 이벤트를 보내고 즉시 ACK를 받는다. Lambda는 내부 이벤트 큐에 이벤트를 넣고 호출자는 결과를 기다리지 않는다. Lambda 실패 시 **자동으로 최대 2회 재시도**한다(총 3번 시도). 재시도 후에도 실패하면 이벤트는 DLQ(Dead Letter Queue - SQS 또는 SNS)로 보내거나, Lambda Destinations의 On-Failure 대상으로 라우팅된다.
 
 대표 서비스: S3 이벤트, SNS, EventBridge, SES, AWS IoT, CodeCommit.
 
-### 이벤트 소스 매핑(Event Source Mapping, Polling)
+```check
+q: 비동기로 호출된 Lambda가 실패하면 자동 재시도는 몇 번인가?
+- 0번
++ 2번
+- 무한
+why: 최대 2회 재시도(총 3번 시도) 후 DLQ나 Destinations로 갑니다.
+```
+
+## 4. 이벤트 소스 매핑
 
 Lambda 서비스가 소스를 직접 폴링해서 배치를 Lambda 함수에 전달한다. 호출자가 없고 Lambda 서비스가 중간에서 소스를 계속 감시한다.
 
@@ -100,9 +101,23 @@ Lambda 서비스가 소스를 직접 폴링해서 배치를 Lambda 함수에 전
 
 > ⚠️ **S3 이벤트 알림은 비동기 호출이다** — "S3가 Lambda를 동기적으로 호출한다" — 틀렸다. S3 이벤트 알림은 Lambda를 비동기적으로 호출한다. S3는 이벤트를 Lambda에 보내고 응답을 기다리지 않는다. 따라서 S3 → Lambda 파이프라인에서 Lambda가 실패하면, AWS Lambda가 자동으로 2회 재시도하고 이후 DLQ나 On-Failure Destination으로 라우팅한다. S3가 직접 오류를 받지 않는다. 반면 API Gateway → Lambda는 동기 호출이므로 Lambda 오류가 API Gateway를 통해 클라이언트에게 직접 전달된다.
 
-**이벤트 소스 매핑의 순서 보장과 병렬성** — SQS Standard 큐의 이벤트 소스 매핑은 배치 단위로 처리하며, 순서 보장 없음. SQS FIFO 큐는 메시지 그룹 ID 단위로 순서를 보장하며, 그룹 ID별로 병렬 처리된다. Kinesis와 DynamoDB Streams는 샤드/파티션 단위로 순서를 보장한다. 한 샤드당 하나의 Lambda 실행 컨텍스트가 순차 처리하므로, 샤드 수가 Lambda 병렬성의 한계다. Lambda 병렬 실행 개수를 늘리려면 Kinesis 샤드를 늘려야 한다(Resharding).
+```demo
+invoke-pick
+```
 
-## 동시성 제어 — Reserved와 Provisioned의 차이
+```check
+q: S3 이벤트 알림이 Lambda를 호출하는 방식은?
+- 동기
++ 비동기
+- 폴링
+why: S3는 응답을 기다리지 않는 비동기 호출입니다.
+```
+
+<!-- more -->
+**이벤트 소스 매핑의 순서 보장과 병렬성** — SQS Standard 큐의 이벤트 소스 매핑은 배치 단위로 처리하며, 순서 보장 없음. SQS FIFO 큐는 메시지 그룹 ID 단위로 순서를 보장하며, 그룹 ID별로 병렬 처리된다. Kinesis와 DynamoDB Streams는 샤드/파티션 단위로 순서를 보장한다. 한 샤드당 하나의 Lambda 실행 컨텍스트가 순차 처리하므로, 샤드 수가 Lambda 병렬성의 한계다. Lambda 병렬 실행 개수를 늘리려면 Kinesis 샤드를 늘려야 한다(Resharding).
+<!-- /more -->
+
+## 5. Reserved와 Provisioned
 
 동시성(Concurrency)은 동시에 실행 중인 Lambda 함수 인스턴스 수를 의미한다. AWS 계정은 리전당 기본 1000개의 동시성 한도를 갖는다(Soft Limit, 증가 요청 가능). 이 1000개를 계정 내 모든 함수가 공유한다.
 
@@ -114,19 +129,6 @@ Lambda 서비스가 소스를 직접 폴링해서 배치를 Lambda 함수에 전
 
 역할: **콜드 스타트 제거**. 비용 추가(워밍업 인스턴스만큼 항상 과금, 요청이 없어도).
 
-```
-[Reserved Concurrency = 100 설정]
-계정 총 동시성: 1000
-함수 A 전용: 100개 (나머지 함수들 접근 불가)
-함수 A 101번째 동시 요청: 스로틀링 (429)
-나머지 함수 공유: 900개
-
-[Provisioned Concurrency = 10 설정]
-10개 인스턴스가 항상 워밍업 상태 유지 (비용 항상 발생)
-요청 0-10개: 콜드 스타트 없이 즉시 처리
-11번째 동시 요청: 새 인스턴스 콜드 스타트로 처리
-```
-
 | 항목 | Reserved Concurrency | Provisioned Concurrency |
 |------|---------------------|------------------------|
 | 목적 | 동시성 격리 + 상한 제한 | 콜드 스타트 제거 |
@@ -135,17 +137,29 @@ Lambda 서비스가 소스를 직접 폴링해서 배치를 Lambda 함수에 전
 | 스케일링 | 자동 (한도 내) | 한도 내에서 자동 + PC 범위 보장 |
 | Auto Scaling 연동 | X | O (Application Auto Scaling) |
 
+```demo
+concurrency-pick
+```
+
+```check
+q: 한 함수가 계정의 동시성을 독점하지 못하게 상한을 두려면?
++ Reserved Concurrency
+- Provisioned Concurrency
+- SnapStart
+why: Reserved는 전용 몫과 상한을 동시에 정합니다.
+```
+
+<!-- more -->
 **서버리스 패러다임과 Provisioned Concurrency의 역설** — Provisioned Concurrency의 비용 구조는 서버리스 패러다임과 묘하게 충돌한다. 서버리스는 "사용한 만큼만 낸다"를 표방하는데, Provisioned Concurrency는 사용 여부와 무관하게 비용이 발생한다. 이것은 마치 EC2 인스턴스를 Reserved Instance로 구매하는 것과 유사하다. 트레이드오프: 응답 지연 예측 가능성 vs 비용 효율성. 성능 SLA가 P99 지연 시간을 규정하는 경우(예: "99%의 요청은 100ms 이내"), Provisioned Concurrency가 그 SLA를 맞추는 유일한 방법이 될 수 있다. Application Auto Scaling을 연동해서 피크 시간에만 Provisioned Concurrency를 늘리면 비용을 최적화할 수 있다.
 
 **Burst Concurrency와 스케일링 속도** — Lambda의 동시성은 갑작스러운 트래픽 폭증 시 제한된 속도로 증가한다. 현재 스케일링 속도는 함수당 10초마다 실행 환경 1,000개(또는 10,000 RPS)씩 추가다. 즉, 트래픽이 갑자기 1000배 폭증하면 Lambda가 모두 처리할 수 있는 동시성에 도달하는 데 수 분이 걸릴 수 있다. 예상치 못한 트래픽 폭증은 스로틀링을 유발한다. SQS 이벤트 소스 매핑의 경우 Lambda가 처리하지 못한 메시지는 큐에 남아 있으므로 손실 없이 나중에 처리된다.
+<!-- /more -->
 
-## Lambda 네트워킹 — VPC와 인터넷의 경계
+## 6. VPC 네트워킹
 
 Lambda 함수는 기본적으로 AWS가 관리하는 VPC 외부에서 실행된다. 이 상태에서 인터넷은 접근할 수 있지만, 고객의 VPC 안에 있는 프라이빗 리소스(RDS, ElastiCache, 프라이빗 EC2 등)에는 접근할 수 없다.
 
 Lambda를 고객 VPC에 연결하면(VPC Configuration), Lambda 실행 환경에 ENI(Elastic Network Interface)가 할당되고 지정된 서브넷의 프라이빗 IP를 갖는다. 이제 VPC 안의 리소스에 접근할 수 있다. 그러나 이 상태에서 인터넷 접근은 서브넷의 라우팅 규칙을 따른다.
-
-![VPC 밖 Lambda 는 인터넷만, 프라이빗 서브넷 연결은 RDS 만, NAT Gateway 를 더하면 둘 다 닿는 세 배치 비교](/diagrams/saa-c03-w6-lambda-network.svg)
 
 중요한 함정: Lambda를 퍼블릭 서브넷에 배치해도 ENI는 퍼블릭 IP를 받지 않는다. Lambda ENI는 항상 프라이빗 IP만 가진다. 퍼블릭 서브넷 + IGW 라우팅이 있어도 Lambda는 인터넷으로 나갈 수 없다. 반드시 NAT Gateway를 거쳐야 한다.
 
@@ -153,11 +167,25 @@ VPC Lambda 비용 고려사항:
 - NAT Gateway: 처리 데이터 GB당 요금 + 시간당 요금
 - VPC Endpoint 사용: DynamoDB, S3 같은 AWS 서비스는 VPC Gateway Endpoint를 통해 NAT GW 없이 접근 가능 → 비용 절감
 
+```demo
+lambda-net
+```
+
+```check
+q: VPC 안 RDS와 외부 API를 동시에 호출해야 한다. 구성은?
+- 퍼블릭 서브넷에 둔다
++ 프라이빗 서브넷에 두고 NAT Gateway를 단다
+- VPC에서 뺀다
+why: Lambda ENI는 퍼블릭 IP를 받지 못해 NAT Gateway가 필요합니다.
+```
+
+<!-- more -->
 **Hyperplane ENI와 콜드 스타트 개선** — 과거 Lambda + VPC 구성에서 콜드 스타트가 극단적으로 길었던 이유는 각 함수 인스턴스마다 ENI를 새로 생성했기 때문이다. ENI 생성이 수 초가 걸렸다. 2019년 AWS는 "Hyperplane ENI"를 도입해서 이 문제를 해결했다. Hyperplane ENI는 VPC 연결 Lambda 함수들이 공유하는 ENI 풀 방식으로, 콜드 스타트 시 새 ENI를 생성할 필요가 없어졌다. 현재 VPC Lambda의 콜드 스타트는 비 VPC Lambda와 거의 차이가 없다. Hyperplane은 AWS의 내부 네트워크 가상화 시스템으로, VPC 피어링, Transit Gateway, PrivateLink 등도 이 위에 구축됐다.
 
 **Lambda 콜드 스타트 대응(일반 시나리오)** — 거래·결제 API처럼 P99 지연이 중요한 서비스에서 Lambda 콜드 스타트가 예측 불가능한 지연의 주요 원인일 수 있다. 이 경우 Provisioned Concurrency로 초기화된 실행 환경을 미리 확보하고, Java 같은 런타임에서는 SnapStart(2022-11 출시)를 함께 검토하며, `arm64`(Graviton) 아키텍처로 전환해 가격 대비 성능을 높일 수 있다.
+<!-- /more -->
 
-## Lambda Destinations — DLQ보다 더 유연한 오류 처리
+## 7. Destinations와 DLQ
 
 비동기 Lambda 함수에서 실패한 이벤트를 처리하는 전통적 방법은 DLQ(Dead Letter Queue)였다. DLQ는 실패한 이벤트를 SQS 큐나 SNS 토픽에 전송한다.
 
@@ -171,6 +199,7 @@ DLQ와의 차이:
 - Destinations 페이로드에는 원본 이벤트 + 함수 실행 결과 + 오류 정보가 모두 포함된다.
 - DLQ는 함수 설정, Destinations는 함수 이벤트 호출 설정(per-trigger)으로 세분화 가능.
 
+<!-- more -->
 ```
 비동기 Lambda 함수
        │
@@ -185,8 +214,9 @@ DLQ와의 차이:
                                     ├─ EventBridge (조건부 라우팅)
                                     └─ Lambda (자동 복구 시도)
 ```
+<!-- /more -->
 
-## 사양 한도와 비용 구조
+## 8. 사양 한도와 비용
 
 Lambda의 주요 사양 한도는 시험에서 묻기 때문에 암기가 필요하다.
 
@@ -209,6 +239,9 @@ Lambda의 주요 사양 한도는 시험에서 묻기 때문에 암기가 필요
 
 ARM(Graviton2/Graviton3) 아키텍처를 선택하면 x86 대비 약 20% 저렴하고, 같은 비용에서 더 많은 성능을 얻는다. 대부분의 Node.js, Python 함수는 ARM으로 변경하는 것이 비용 효율적이다.
 
+> ⚠️ **Lambda 실행 시간 한도의 실전 함의** — "Lambda는 최대 30분 실행"이 허용되지만(시험 문항은 15분 기준일 수 있음), 한도를 꽉 채우는 작업에 Lambda가 항상 적합한 것은 아니다. DB 마이그레이션, 대용량 파일 처리처럼 실패 시 재실행이 어려운 작업은 ECS Fargate나 Step Functions + Lambda 조합이 더 안전하다. Lambda는 무상태(Stateless)이므로 실패 시 재시도 전에 어디까지 했는지 추적하는 로직이 필요하다. 장기 실행 작업: ECS/Fargate. 복잡한 오류 처리와 재시도: Step Functions. 30분(시험 기준 15분) 내 처리 가능한 이벤트 응답: Lambda.
+
+<!-- more -->
 다른 FaaS(Function as a Service)와의 비교:
 
 | 항목 | AWS Lambda | GCP Cloud Functions | Azure Functions |
@@ -219,10 +252,9 @@ ARM(Graviton2/Graviton3) 아키텍처를 선택하면 x86 대비 약 20% 저렴�
 | 컨테이너 이미지 | O (10GB) | O | O |
 | 로컬 테스트 | SAM CLI, LocalStack | Functions Framework | Azure Functions Core Tools |
 | 트리거 | 200+ 이벤트 소스 | 30+ | 10+ 바인딩 |
+<!-- /more -->
 
-> ⚠️ **Lambda 실행 시간 한도의 실전 함의** — "Lambda는 최대 30분 실행"이 허용되지만(시험 문항은 15분 기준일 수 있음), 한도를 꽉 채우는 작업에 Lambda가 항상 적합한 것은 아니다. DB 마이그레이션, 대용량 파일 처리처럼 실패 시 재실행이 어려운 작업은 ECS Fargate나 Step Functions + Lambda 조합이 더 안전하다. Lambda는 무상태(Stateless)이므로 실패 시 재시도 전에 어디까지 했는지 추적하는 로직이 필요하다. 장기 실행 작업: ECS/Fargate. 복잡한 오류 처리와 재시도: Step Functions. 30분(시험 기준 15분) 내 처리 가능한 이벤트 응답: Lambda.
-
-## CLI로 Lambda 핵심 작업 실습
+## 9. 명령어로 확인
 
 ```bash
 # Lambda 함수 생성 (ARM + VPC + 환경 변수)
@@ -302,8 +334,6 @@ Lambda는 "이벤트가 발생했을 때 코드를 실행하는" 가장 단순�
 시험에서 Lambda 문제는 거의 항상 이 중 하나를 묻는다. "콜드 스타트를 없애려면?" → Provisioned Concurrency. "VPC 안 RDS + 외부 API 호출이 동시에 필요하면?" → 프라이빗 서브넷 + NAT Gateway. "S3 이벤트 처리 실패 시 추적하려면?" → DLQ 또는 Lambda Destinations. "함수가 다른 함수의 동시성을 빼앗지 못하게?" → Reserved Concurrency.
 
 내일은 Lambda 앞에 서는 API Gateway를 다룬다. REST, HTTP, WebSocket 세 종류의 차이, 그리고 API Key와 Usage Plan이 왜 REST에서만 가능한지를 내부 구조에서 이해한다.
-
----
 
 ## 📝 연습 문제
 

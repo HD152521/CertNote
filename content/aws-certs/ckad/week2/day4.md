@@ -1,12 +1,7 @@
+<!-- layout: steps -->
 # Day 4 - 로그, CLI 모니터링, 디버깅
 
-## 📌 핵심 정리
-
-- 바깥에서 안으로 좁힌다. 상태, 이벤트, 로그, 그다음 셸이나 디버그 컨테이너 순이다.
-- `kubectl logs`는 stdout·stderr를 읽고, `--previous`는 죽은 이전 인스턴스를 읽는다.
-- `kubectl top`은 현재 CPU·메모리를 보여주며 메트릭 API(Metrics Server)가 필요하다.
-- `kubectl debug`는 실행 중인 Pod에 임시 컨테이너를 붙인다. 셸이 없는 이미지에 유용하다.
-- 이벤트는 제한된 시간만 보관되므로 일찍 읽는다.
+오늘은 Pod 가 고장 났을 때 바깥에서 안으로 좁혀 가는 순서와 로그, top, debug 명령을 익힌다.
 
 ## Pod 상태 읽기
 
@@ -26,6 +21,18 @@ kubectl get pod NAME -o jsonpath='{.status.containerStatuses[0].lastState}'
 | `CrashLoopBackOff` | 시작 후 반복 종료 | `logs --previous`, command |
 | `OOMKilled` | 메모리 제한 초과(종료 코드 137) | 제한값과 메모리 사용량 |
 | `Completed` | 코드 0으로 종료 | Job에서만 정상 |
+
+```demo
+pod-status-pick-ckad
+```
+
+```check
+q: Pod 가 CrashLoopBackOff 일 때 먼저 읽을 것은?
+- kubectl top pod
++ kubectl logs NAME --previous
+- kubectl get events 만
+why: 죽은 이전 인스턴스의 로그에 원인이 남습니다.
+```
 
 ## 로그
 
@@ -87,6 +94,14 @@ kubectl debug node/NODE -it --image=busybox:1.37
 - 임시 컨테이너는 한 번 추가하면 Pod에서 제거할 수 없고, 포트와 프로브를 가질 수 없다.
 - 디버그 복사본과 노드 디버그 Pod는 끝나면 삭제한다.
 
+```check
+q: 셸이 없는 이미지의 Pod 를 들여다보려면?
+- kubectl exec -it NAME -- sh
++ kubectl debug -it NAME --image=busybox:1.37 --target=컨테이너
+- kubectl cp
+why: 임시 컨테이너를 붙여 같은 프로세스 공간을 봅니다.
+```
+
 ## 연결 시험
 
 ```bash
@@ -111,7 +126,9 @@ kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- sh
 | 137 | SIGKILL로 종료, 메모리 부족인 경우가 많음 |
 | 143 | SIGTERM으로 종료 |
 
-![상태, 이벤트, 로그, 의존 객체, 컨테이너 안 시험의 순서로 원인을 좁힌다.](/diagrams/ckad-w2-debug-order.svg)
+```demo
+debug-order-ckad
+```
 
 ## 출력 다듬기
 
@@ -125,7 +142,33 @@ kubectl get pod NAME -o jsonpath='{.status.containerStatuses[*].restartCount}'
 - "Pending Pod 이름을 모두 파일에 적어라" 같은 과제에 이런 형식이 쓰인다.
 - 파일을 쓴 뒤 `cat`으로 확인한다. 빈 파일은 점수가 없다.
 
-## 실습 과제
+## 응답하지 않는 Service 디버깅
+
+1. Pod가 `Running`이고 ready인가?
+2. `kubectl get endpointslices -l kubernetes.io/service-name=NAME`에 주소가 있는가?
+3. Service의 `selector`와 Pod 레이블이 일치하는가?
+4. `targetPort`가 프로세스가 수신하는 포트인가?
+5. 임시 Pod에서 Pod IP로 보낸 요청은 되는가?
+6. NetworkPolicy가 트래픽을 막고 있는가?
+
+```bash
+kubectl get svc web -o jsonpath='{.spec.selector} {.spec.ports}'
+kubectl get pods -l app=web -o wide
+```
+
+- Pod IP는 응답하는데 Service가 안 되면 Service 정의가 문제다.
+- Pod IP도 응답하지 않으면 애플리케이션, 포트, 정책이 문제다.
+
+## 정리와 직접 해보기
+
+- 바깥에서 안으로 좁힌다. 상태, 이벤트, 로그, 그다음 셸이나 디버그 컨테이너 순이다.
+- `kubectl logs`는 stdout·stderr를 읽고, `--previous`는 죽은 이전 인스턴스를 읽는다.
+- `kubectl top`은 현재 CPU·메모리를 보여주며 메트릭 API(Metrics Server)가 필요하다.
+- `kubectl debug`는 실행 중인 Pod에 임시 컨테이너를 붙인다. 셸이 없는 이미지에 유용하다.
+- 이벤트는 제한된 시간만 보관되므로 일찍 읽는다.
+
+<!-- more -->
+### 실습 과제
 
 참고 문서: `kubernetes.io/docs`의 "Debug Running Pods", "kubectl Quick Reference".
 
@@ -173,24 +216,7 @@ cat /tmp/restarts.txt
 - 다른 컨테이너를 보고 있다면 `-c`를 붙인다.
 - 방금 재시작했다면 `--previous`를 붙인다.
 
-## 응답하지 않는 Service 디버깅
-
-1. Pod가 `Running`이고 ready인가?
-2. `kubectl get endpointslices -l kubernetes.io/service-name=NAME`에 주소가 있는가?
-3. Service의 `selector`와 Pod 레이블이 일치하는가?
-4. `targetPort`가 프로세스가 수신하는 포트인가?
-5. 임시 Pod에서 Pod IP로 보낸 요청은 되는가?
-6. NetworkPolicy가 트래픽을 막고 있는가?
-
-```bash
-kubectl get svc web -o jsonpath='{.spec.selector} {.spec.ports}'
-kubectl get pods -l app=web -o wide
-```
-
-- Pod IP는 응답하는데 Service가 안 되면 Service 정의가 문제다.
-- Pod IP도 응답하지 않으면 애플리케이션, 포트, 정책이 문제다.
-
-## 📖 용어
+### 📖 용어
 
 - **이벤트** : 객체에 일어난 일을 잠시 기록한 것.
 - **종료 코드** : 프로세스가 끝날 때 돌려주는 숫자. 0이 성공이다.
@@ -198,6 +224,7 @@ kubectl get pods -l app=web -o wide
 - **임시 컨테이너** : 디버깅을 위해 실행 중인 Pod에 붙이는 컨테이너.
 - **포트 포워딩** : API 서버를 거쳐 로컬 포트를 Pod에 연결하는 것.
 - **OOMKilled** : 허용량보다 많은 메모리를 써서 컨테이너가 중단된 상태.
+<!-- /more -->
 
 ## 📝 연습 문제
 

@@ -1,21 +1,27 @@
+<!-- layout: steps -->
 # Day 1 - CloudTrail: API 감사 로그의 설계 원칙과 Organization Trail
 
-새벽 4시, 보안팀에서 전화가 온다. "어떤 IAM 계정이 프로덕션 S3 버킷을 퍼블릭으로 열었어요. 누가 했는지 추적할 수 있나요?" 이 순간 CloudTrail이 켜져 있느냐 없느냐, Trail이 S3에 저장돼 있느냐 없느냐, Log File Validation이 활성화돼 있느냐 없느냐가 사건의 해결 여부를 결정한다. CloudTrail은 AWS에서 일어나는 모든 API 호출의 감사 로그다. 운영자의 관점에서 이 서비스의 설계 원칙과 실무 패턴을 이해하는 것이 오늘의 목표다.
+오늘은 CloudTrail을 본다. 무엇이 기록되는지, Trail 설정, 무결성, 실시간 대응까지다.
 
-## 감사 로깅의 이론적 배경: Non-repudiation과 Append-only
+## 1. 감사 로그의 조건
 
 감사 로그의 가장 중요한 속성 두 가지는 **Non-repudiation(부인 방지)**과 **Tamper-evidence(변조 감지)**다.
+
+<!-- more -->
+새벽 4시, 보안팀에서 전화가 온다. "어떤 IAM 계정이 프로덕션 S3 버킷을 퍼블릭으로 열었어요. 누가 했는지 추적할 수 있나요?" 이 순간 CloudTrail이 켜져 있느냐 없느냐, Trail이 S3에 저장돼 있느냐 없느냐, Log File Validation이 활성화돼 있느냐 없느냐가 사건의 해결 여부를 결정한다. CloudTrail은 AWS에서 일어나는 모든 API 호출의 감사 로그다. 운영자의 관점에서 이 서비스의 설계 원칙과 실무 패턴을 이해하는 것이 오늘의 목표다.
 
 Non-repudiation은 암호학 용어다. "나는 그 행위를 하지 않았다"는 주장을 기술적으로 반박할 수 있어야 한다. 디지털 서명이 이 속성을 제공한다. CloudTrail에서는 IAM 자격증명(accessKeyId, sessionToken, userAgent)이 모든 이벤트에 포함되어 "이 자격증명으로 이 API가 호출됐다"는 사실을 입증한다.
 
 Tamper-evidence는 로그가 변조됐음을 감지할 수 있어야 한다는 속성이다. CloudTrail Log File Validation이 SHA-256 해시 체인으로 이를 구현한다.
 
 > 💡 **관련 이론**: 감사 로깅 요구사항은 ISO 27001 A.12.4(Logging and Monitoring), NIST SP 800-92(Guide to Computer Security Log Management), SOC 2 CC7.2(System Operations), PCI-DSS Requirement 10(Track and Monitor) 등 주요 컴플라이언스 프레임워크 모두에서 명시적으로 요구한다. "누가 언제 무엇을 했는가"는 보안 사고 대응, 법적 분쟁, 규제 감사의 공통 요구사항이다.
+<!-- /more -->
 
-## CloudTrail이 기록하는 것과 기록하지 않는 것
+## 2. 기록하는 것과 아닌 것
 
 CloudTrail은 **AWS API 호출**을 기록한다. 콘솔에서 버튼 클릭, CLI 명령 실행, SDK 호출, AWS 서비스 간 호출(S3 이벤트가 Lambda를 트리거하는 것 등) 모두 내부적으로 API 호출이다.
 
+<!-- more -->
 기록하는 것:
 - 호출자(userIdentity): ARN, accessKeyId, sessionToken, sourceIPAddress
 - 시간(eventTime): ISO 8601 UTC
@@ -29,9 +35,27 @@ CloudTrail은 **AWS API 호출**을 기록한다. 콘솔에서 버튼 클릭, CL
 - CloudWatch Metrics 데이터
 - CloudWatch Logs 내용
 - EC2 인스턴스 내부에서 일어나는 OS 레벨 작업
+<!-- /more -->
 
-## 이벤트 종류: Management, Data, Insights
+## 3. 이벤트 종류
 
+**Management Events**는 리소스의 생명주기와 설정 변경이다. `RunInstances`(EC2 시작), `CreateBucket`(S3 버킷 생성), `AttachRolePolicy`(IAM 정책 부여). 이 이벤트들은 인프라 상태를 바꾸는 행위이므로 기본으로 켜져 있고 무료다.
+
+> ⚠️ **함정**: "S3 객체 접근을 추적하라"는 요구사항이 나오면 반드시 Data Events 활성화가 답이다. Management Events만으로는 `PutBucketPolicy`(버킷 정책 변경) 같은 설정 변경만 추적되고, 실제 객체 접근(GetObject, PutObject)은 추적되지 않는다. 시험에서 이 구분을 묻는 문제가 나올 수 있다.
+
+```demo
+w4d1-1-soa-c02
+```
+
+```check
+q: S3 객체 읽기를 추적하려면?
+- 기본 Event history 조회
++ Data Events 활성화
+- VPC Flow Logs 활성화
+why: 데이터 이벤트는 기본으로 꺼져 있습니다.
+```
+
+<!-- more -->
 ```
 CloudTrail 이벤트 종류
 ├── Management Events (기본 ON, 무료)
@@ -47,18 +71,16 @@ CloudTrail 이벤트 종류
     └── ApiErrorRateInsight: 에러율 spike
 ```
 
-**Management Events**는 리소스의 생명주기와 설정 변경이다. `RunInstances`(EC2 시작), `CreateBucket`(S3 버킷 생성), `AttachRolePolicy`(IAM 정책 부여). 이 이벤트들은 인프라 상태를 바꾸는 행위이므로 기본으로 켜져 있고 무료다.
-
 **Data Events**는 리소스 안의 데이터에 접근하는 행위다. S3 버킷의 특정 객체를 다운로드하거나(`GetObject`), Lambda 함수를 호출하거나(`Invoke`), DynamoDB에서 특정 아이템을 읽는(`GetItem`) 것이다. 이 이벤트들은 양이 매우 많아서(프로덕션 S3 버킷에서 초당 수천 건의 GetObject가 발생할 수 있다) 기본으로 꺼져 있고 별도 비용이 발생한다.
 
-> ⚠️ **함정**: "S3 객체 접근을 추적하라"는 요구사항이 나오면 반드시 Data Events 활성화가 답이다. Management Events만으로는 `PutBucketPolicy`(버킷 정책 변경) 같은 설정 변경만 추적되고, 실제 객체 접근(GetObject, PutObject)은 추적되지 않는다. 시험에서 이 구분을 묻는 문제가 나올 수 있다.
-
 2019년 Capital One 데이터 유출 사건. 전직 AWS 직원이 SSRF 취약점으로 EC2 메타데이터에서 IAM 임시 자격증명을 탈취해 S3 버킷의 데이터를 대량으로 내려받았다. S3 Data Events를 켜 두면 이런 `GetObject` 호출 패턴(비정상적으로 많은 양, 평소와 다른 IAM 자격증명)을 기록으로 남겨 탐지 근거로 쓸 수 있다. 2020년 GuardDuty에 S3 데이터 이벤트를 분석하는 S3 보호 기능이 추가됐다.
+<!-- /more -->
 
-## Trail의 구조와 Multi-Region 설정
+## 4. Trail과 Multi-Region
 
 Trail은 "어떤 이벤트를 어디에 저장할지"를 정의하는 설정이다.
 
+<!-- more -->
 ```bash
 # Multi-Region Trail 생성 (권장 표준)
 aws cloudtrail create-trail \
@@ -79,13 +101,25 @@ aws cloudtrail start-logging --name "org-master-trail"
 `--enable-log-file-validation`: SHA-256 해시 다이제스트 파일 생성. 변조 감지 가능.
 
 `--kms-key-id`: SSE-KMS 암호화. 기본은 SSE-S3. 컴플라이언스 요구사항이 있으면 KMS 키 지정.
+<!-- /more -->
 
-![API 호출이 CloudTrail 이벤트가 되어 S3에는 항상 보관되고, 선택적으로 CloudWatch Logs(알람·Insights)와 EventBridge(실시간 자동화)로도 분기한다](/diagrams/soa-c02-w4-trail-s3-flow.svg)
-
-## S3 저장 구조와 Log File Validation
+## 5. S3 저장과 무결성 검증
 
 CloudTrail 로그는 5분마다 JSON.gz 파일로 S3에 저장된다. 경로 구조:
 
+```demo
+w4d1-2-soa-c02
+```
+
+```check
+q: 로그가 변조되지 않았음을 증명하려면?
++ Log File Validation
+- S3 버전 관리만 켜기
+- CloudWatch 알람
+why: digest 파일의 해시로 확인합니다.
+```
+
+<!-- more -->
 ```
 s3://org-cloudtrail-archive-111122223333/
   AWSLogs/
@@ -116,11 +150,13 @@ aws cloudtrail validate-logs \
 변조가 있으면 "INVALID" 카운트가 올라가고 어떤 파일이 문제인지 알 수 있다.
 
 Log File Validation의 해시 알고리즘은 SHA-256이며, 다이제스트 파일 자체는 CloudTrail 서비스의 RSA 프라이빗 키로 서명된다. 검증 시 AWS의 퍼블릭 키로 서명을 확인한다. 이 구조 덕분에 AWS 직원도 다이제스트 파일을 조작하면 서명 불일치로 탐지된다. 단, 다이제스트 파일이 있는 S3 버킷 자체가 삭제되면 검증할 수 없다. 그래서 S3 Object Lock(WORM: Write Once Read Many)과 MFA Delete를 같이 쓰는 것이 표준이다.
+<!-- /more -->
 
-## Organization Trail: 멀티 계정 감사의 표준
+## 6. Organization Trail
 
 AWS Organizations를 쓰는 환경에서 계정마다 Trail을 만들면 관리 부담과 비용이 증가한다. Organization Trail은 관리 계정(Management Account)에서 한 번 만들면 조직 내 **모든 멤버 계정의 이벤트를 자동 수집**한다. 현재 계정뿐 아니라 **미래에 추가되는 계정도 자동 포함**된다.
 
+<!-- more -->
 ```bash
 # 관리 계정에서 Organization Trail 생성
 aws cloudtrail create-trail \
@@ -139,14 +175,25 @@ aws cloudtrail start-logging --name "organization-trail"
 - 멤버 계정 이벤트는 Log Archive Account의 중앙 S3 버킷에 저장됨
 - 경로: `AWSLogs/{org-id}/{member-account-id}/CloudTrail/...`
 
-![관리 계정의 Organization Trail 이 멤버 계정 로그를 모아 중앙 아카이브 계정으로 보내는 구조](/diagrams/org-trail-central.svg)
-
 중앙 집중식 로그 아카이브는 AWS Landing Zone(현재 Control Tower)의 핵심 설계 패턴이다. Log Archive Account를 별도로 두는 이유는 "침해된 워크로드 계정에서 공격자가 로그를 삭제하지 못하게" 하기 위함이다. 공격자가 계정 A를 침해해도 Log Archive Account의 S3 버킷에 대한 권한이 없으면 로그를 지울 수 없다. 이것이 Account 분리의 보안 가치다.
+<!-- /more -->
 
-## EventBridge 연동: 실시간 보안 대응
+## 7. EventBridge 연동
 
 CloudTrail은 API 호출과 로그인 이벤트를 EventBridge **default bus**로 보낸다. Rule마다 따로 켜는 옵션은 없지만 전제가 하나 있다. **로깅이 켜진 CloudTrail Trail**이 있어야 한다. 없으면 `AWS API Call via CloudTrail`을 매칭하는 Rule은 조용히 아무 일도 하지 않는다. 또 기본 `ENABLED` 상태의 Rule은 읽기 전용 관리 이벤트(`Describe*`, `List*`, `Get*`)를 매칭하지 않는다.
 
+| 증상 | 의미 | 확인할 것 |
+|------|------|------|
+| `MatchedEvents` 없음 | 패턴에 맞는 이벤트가 없다 | Trail 로깅, 리전, ARN·필드명 정확 일치. 콘솔 Sandbox나 `aws events test-event-pattern`으로 시험 |
+| `TriggeredRules`는 있는데 `FailedInvocations` | Rule은 동작했으나 전달이 영구 실패 | 타겟 권한, 타겟 존재 여부 |
+| `InvocationsSentToDlq` | 실패한 이벤트가 보관됨 | 메시지 속성 `ERROR_CODE`, `ERROR_MESSAGE` |
+| `ThrottledRules` / 재시도 증가 | 타겟 또는 할당량 한계 | 재시도 설정, 타겟 용량 |
+
+```demo
+w4d1-3-soa-c02
+```
+
+<!-- more -->
 가장 많이 쓰는 보안 Rule 패턴들:
 
 ```json
@@ -211,15 +258,6 @@ Rule이 하는 일은 두 가지다. 이벤트 패턴으로 **거르고**, 하�
 
 먼저 **어디서** 멈췄는지 가른다. `AWS/Events` 네임스페이스의 CloudWatch 메트릭이 경우를 나눠 준다.
 
-![패턴 매칭, 타겟 호출, 재시도, DLQ 단계마다 확인할 EventBridge 메트릭](/diagrams/soa-c02-w4-eventbridge-rule-troubleshooting.svg)
-
-| 증상 | 의미 | 확인할 것 |
-|------|------|------|
-| `MatchedEvents` 없음 | 패턴에 맞는 이벤트가 없다 | Trail 로깅, 리전, ARN·필드명 정확 일치. 콘솔 Sandbox나 `aws events test-event-pattern`으로 시험 |
-| `TriggeredRules`는 있는데 `FailedInvocations` | Rule은 동작했으나 전달이 영구 실패 | 타겟 권한, 타겟 존재 여부 |
-| `InvocationsSentToDlq` | 실패한 이벤트가 보관됨 | 메시지 속성 `ERROR_CODE`, `ERROR_MESSAGE` |
-| `ThrottledRules` / 재시도 증가 | 타겟 또는 할당량 한계 | 재시도 설정, 타겟 용량 |
-
 권한 방식은 타겟에 따라 다르다. Lambda·SNS·SQS는 `events.amazonaws.com`을 허용하는 **리소스 기반 정책**을 쓸 수 있고, 다른 타겟은 EventBridge가 맡을 **IAM 역할**이 필요하다. 고객 관리형 KMS 키로 암호화한 SNS 토픽·SQS 큐는 키 정책에서 `events.amazonaws.com`에 `kms:GenerateDataKey`, `kms:Decrypt`도 허용해야 한다. IAM 같은 글로벌 서비스의 API 호출 이벤트는 **us-east-1**에만 나타나고, 스케줄 cron 식은 **UTC** 기준이다.
 
 **재시도와 DLQ**: 기본적으로 EventBridge는 지수 백오프로 **24시간 동안 최대 185번** 재시도한다. 그 뒤에는 타겟에 **dead-letter queue**가 없으면 이벤트를 **버린다**. DLQ는 Rule과 같은 리전의 표준 SQS 큐여야 한다(FIFO 불가). 권한 부족이나 삭제된 타겟처럼 재시도로 해결할 수 없는 오류는 곧바로 DLQ로 간다.
@@ -240,11 +278,13 @@ SNS는 운영 알림의 공용 허브다. 토픽 하나가 이메일·SMS·SQS·
 | AWS Budgets | 알림 구독자 | 비용·사용량 임계치 |
 
 알림이 오지 않으면 이 순서로 본다. 구독 **확인(confirm)** 여부, 토픽 액세스 정책의 발행 서비스 허용, KMS 키 정책(암호화 토픽인 경우), 구독의 **필터 정책**.
+<!-- /more -->
 
-## S3 Data Events 활성화: 비용 최적화 패턴
+## 8. Data Events 비용
 
 모든 S3 버킷의 Data Events를 켜면 비용이 폭발한다. 선택적 활성화 패턴이 중요하다.
 
+<!-- more -->
 ```bash
 # 특정 민감 버킷만 Data Events 활성화
 aws cloudtrail put-event-selectors \
@@ -272,11 +312,13 @@ aws cloudtrail put-event-selectors \
 ```
 
 `"arn:aws:lambda"`처럼 서비스 ARN만 지정하면 해당 리전의 모든 Lambda 함수 호출을 추적한다. S3는 버킷별로 선택해 PII 데이터, 금융 데이터가 있는 버킷만 추적하면 비용을 통제할 수 있다.
+<!-- /more -->
 
-## CloudTrail과 CloudWatch의 통합: Metric Filter 알람
+## 9. Metric Filter 알람
 
 CloudTrail을 CloudWatch Logs에 연동하면 로그 패턴으로 알람을 만들 수 있다.
 
+<!-- more -->
 ```bash
 # Trail을 CloudWatch Logs에 연동
 aws cloudtrail update-trail \
@@ -310,8 +352,9 @@ aws cloudwatch put-metric-alarm \
   --comparison-operator GreaterThanOrEqualToThreshold \
   --alarm-actions "arn:aws:sns:ap-northeast-2:111122223333:security-alerts"
 ```
+<!-- /more -->
 
-## 다른 플랫폼과의 비교
+## 10. 다른 플랫폼
 
 | 항목 | CloudTrail | GCP Cloud Audit Logs | Azure Activity Log |
 |------|-----------|---------------------|-------------------|
@@ -327,8 +370,6 @@ GCP는 관리자 활동 로그(Admin Activity)가 기본으로 켜져 있고 무
 ## 정리
 
 CloudTrail은 "사후 분석"만을 위한 도구가 아니다. EventBridge와 연동하면 "실시간 탐지 및 대응"이 가능하고, CloudWatch Logs와 연동하면 "패턴 기반 알람"이 된다. Organization Trail로 멀티 계정을 통합하면 "전사 감사"가 자동화된다. 이 세 가지 역할을 이해하고, 언제 어떤 이벤트 종류(Management vs Data vs Insights)가 필요한지 판단하는 것이 시험의 핵심이다.
-
----
 
 ## 📝 연습 문제
 

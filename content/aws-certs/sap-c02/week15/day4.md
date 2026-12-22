@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 4 - 미디어: 글로벌 스트리밍·CDN·실시간 — 스트리밍 프로토콜의 진화, CDN 캐싱의 물리학, DRM의 암호 체계
 
 > 범위 참고(SAP-C03): AWS 공식 SAP-C02/C03 비교표(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)에서 Media Services 범주(Elastic Transcoder·Kinesis Video Streams)가 in-scope 목록에서 제거됐고, MediaConvert·MediaLive·IVS 는 out-of-scope 로 올랐다. 이 day 의 미디어 서비스 내용은 C03 시험 범위 밖에 가깝다. CDN(CloudFront)·DRM 설계 원리는 네트워크·보안 도메인에도 걸쳐 있어 삭제하지 않고 그대로 둔다.
@@ -14,6 +15,10 @@
 
 AWS Elemental의 미디어 서비스는 이 파이프라인을 단계별로 분담한다 — **MediaConvert**는 VOD(파일 기반) 트랜스코딩(다중 비트레이트·DRM), **MediaLive**는 라이브 인코딩, **MediaPackage**는 **패키징(just-in-time packaging)·DRM·매니페스트 생성**, **MediaTailor**는 광고 삽입, **MediaConnect**는 라이브 입력의 안전한 전송이다. 핵심 구분은 **인코딩(픽셀을 압축)과 패키징(포맷·DRM·매니페스트로 감싸기)이 분리**됐다는 것 — MediaLive가 인코딩하면 MediaPackage가 그 출력을 HLS·DASH로 패키징하고 DRM을 입힌다. 시험은 이 역할 분담을 노린다: "VOD 다중 비트레이트"=MediaConvert, "라이브 인코딩"=MediaLive, "패키징·DRM·JIT"=MediaPackage, "광고 삽입"=MediaTailor, "안전한 라이브 입력 전송(SRT/Zixi)"=MediaConnect.
 
+```demo
+w15d4-1-sap-c02
+```
+
 ## CDN 캐싱의 물리학 — 비용과 지연을 동시에
 
 500만 동시 시청자에게 4K를 직접 origin에서 서빙하면 origin이 즉사하고 대역폭 비용이 폭발한다. **CloudFront**가 전 세계 엣지에 콘텐츠를 캐싱해 (1) 사용자에게 가까운 곳에서 서빙해 지연을 줄이고, (2) origin 요청을 막아 부하와 비용을 줄인다. 핵심 지표는 **캐시 적중률(cache hit ratio)** — 적중률이 높을수록 origin이 덜 일하고 비용이 준다.
@@ -22,7 +27,13 @@ AWS Elemental의 미디어 서비스는 이 파이프라인을 단계별로 분�
 
 라이브 스트리밍의 캐싱은 까다롭다 — 세그먼트는 계속 새로 생기고 매니페스트는 수 초마다 갱신된다. 그래서 세그먼트(불변)는 길게 캐싱하되 매니페스트(가변)는 짧은 TTL로 캐싱한다. 또 라이브는 **수백만 명이 같은 순간에 같은 새 세그먼트를 요청**하는 thundering herd가 발생하는데, Origin Shield의 request collapsing이 이를 단일 origin 요청으로 합쳐 origin(MediaPackage)을 보호한다. 시험에서 "라이브 동시 시청자 폭증 시 origin 보호"가 보이면 Origin Shield + 적절한 TTL 분리다.
 
+```demo
+w15d4-2-sap-c02
+```
+
+<!-- more -->
 > ⚠️ **함정**: CloudFront 비용을 줄이려 **Price Class**를 잘못 쓰면 함정이다. Price Class 200/100은 비싼 권역(남미·호주 등)의 엣지를 제외해 비용을 줄이지만, 그 권역 사용자는 더 먼 엣지로 라우팅되어 지연이 커진다. "모든 지역에 최저 지연"이 요구면 All(전체), "특정 권역만 서비스·비용 우선"이면 Price Class 200/100이다. 시험에서 "글로벌 균일 저지연"과 "비용 우선·일부 권역만"을 구분해 묻는다.
+<!-- /more -->
 
 ## DRM — 콘텐츠를 암호로 가두기
 
@@ -30,11 +41,19 @@ AWS Elemental의 미디어 서비스는 이 파이프라인을 단계별로 분�
 
 DRM의 기반은 브라우저 표준인 **EME(Encrypted Media Extensions)**와 **CENC(Common Encryption, ISO/IEC 23001-7)**다. CENC는 하나의 암호화된 콘텐츠를 여러 DRM 시스템이 공유할 수 있게 표준화한 것 — 콘텐츠를 한 번 AES로 암호화하고, 각 DRM은 자기 방식으로 그 키를 라이선스 서버에서 기기로 전달한다. 그래서 콘텐츠를 세 번 암호화하지 않고 한 번만 암호화해 세 DRM이 공유한다(CENC 덕분). MediaPackage(또는 MediaConvert)가 이 멀티 DRM 암호화를 수행하고, 실제 키 관리·라이선스 발급은 SPEKE(Secure Packager and Encoder Key Exchange) 표준으로 외부 DRM 제공자(예: Axinom·Irdeto)와 연동한다. 시험에서 "Widevine·FairPlay·PlayReady 동시 보호"가 보이면 MediaPackage + 외부 DRM(SPEKE) 통합이다.
 
-![MediaPackage가 SPEKE로 DRM 키 제공자에게 키를 받아 콘텐츠를 한 번 암호화해 CloudFront로 내보내고 플레이어는 같은 DRM 키 제공자에게 라이선스를 받아 재생한다](/diagrams/sap-c02-w15-drm-key-flow.svg)
+```check
+q: DRM의 브라우저 표준 기반은?
+- TLS
++ EME와 CENC
+- OAuth
+why: 암호화 미디어 확장과 공통 암호화입니다.
+```
 
+<!-- more -->
 DRM이 콘텐츠 자체를 암호화한다면, **Signed URL/Cookie**는 **접근 자체를 인가**한다 — 둘은 보완 관계다. DRM은 "복호화 권한", Signed URL은 "이 URL에 접근할 권한"을 다룬다. 유료 구독자만 스트림 URL에 접근하게 하려면 CloudFront **Signed URL**(개별 파일) 또는 **Signed Cookie**(여러 파일·세션)를 쓴다. 동영상은 수백 개 세그먼트로 이뤄지므로 보통 **Signed Cookie**가 적합하다(URL마다 서명할 필요 없이 세션 단위 인가). 시험에서 "권한 있는 구독자만 시청·다수 세그먼트"가 보이면 Signed Cookie + OAC다.
 
 2022년 슈퍼볼·월드컵 같은 대형 라이브 이벤트에서 여러 스트리밍 서비스가 동시 접속 폭증으로 버퍼링·장애를 겪었다. 라이브는 VOD와 달리 **재시도·사전 캐싱이 불가능**하고 단 한 번의 순간에 모든 부하가 몰린다. 교훈은 (1) Origin Shield로 origin 보호, (2) 사전 부하 테스트(load test)로 capacity 검증, (3) MediaLive의 **입력 이중화(input redundancy)와 파이프라인 이중화**로 인코더 장애 대비다. MediaLive는 두 개의 독립 파이프라인을 동시에 돌려 하나가 죽어도 끊김 없이 전환한다. 시험에서 "라이브 인코딩 장애에도 무중단"이 보이면 MediaLive 파이프라인 이중화 + MediaConnect 입력 이중화다.
+<!-- /more -->
 
 ## VOD vs 라이브 — 두 파이프라인의 차이
 
@@ -49,7 +68,17 @@ DRM이 콘텐츠 자체를 암호화한다면, **Signed URL/Cookie**는 **접근
 
 > 🎯 **시나리오**: "한 OTT가 라이브 스포츠를 송출한다. 경기장 카메라에서 AWS까지 공용 인터넷으로 안전하게 전송하고, 인코더 장애에도 끊기면 안 되며, 500만 동시 시청자의 origin 부하를 막아야 한다. 파이프라인은?" — 답: **MediaConnect(SRT, 입력 이중화) → MediaLive(파이프라인 이중화) → MediaPackage(패키징·DRM) → Origin Shield → CloudFront**. MediaConnect의 **SRT**는 공용 인터넷에서 패킷 손실을 복구하며 안전하게 전송하고, MediaLive의 이중 파이프라인이 인코더 장애를 흡수하며, Origin Shield가 동시 폭증을 단일 origin 요청으로 합친다. 시험에서 "공용망 안전 라이브 전송 + 무중단 + origin 보호"의 전 구간이 보이면 이 조합이다.
 
-![VOD(S3 파일, MediaConvert 배치 인코딩, 긴 캐시)와 라이브(MediaConnect, MediaLive 실시간 인코딩, 짧은 캐시) 파이프라인 비교](/diagrams/sap-c02-w15-vod-vs-live-pipeline.svg)
+```demo
+w15d4-4-sap-c02
+```
+
+```check
+q: VOD와 라이브 중 재시도가 불가능한 쪽은?
+- VOD
++ 라이브
+- 둘 다 가능
+why: 라이브는 단 한 번의 송출입니다.
+```
 
 ## 실시간 추천 — 스트리밍 옆의 데이터 파이프라인
 
@@ -57,19 +86,25 @@ DRM이 콘텐츠 자체를 암호화한다면, **Signed URL/Cookie**는 **접근
 
 Personalize는 배치 추천(미리 계산)과 실시간 추천(이벤트 기반 즉시 갱신) 둘 다 지원한다. 사용자가 방금 본 콘텐츠를 즉시 반영하려면 **이벤트 추적기(event tracker)**로 실시간 이벤트를 넣고 GetRecommendations를 호출한다 — Kinesis가 이벤트 스트림을 받아 Personalize로 흘린다. 배치(예: 야간 일괄 추천 이메일)는 Kinesis 없이 S3 데이터로 한다. 시험에서 "방금 본 영상을 즉시 추천에 반영"이 보이면 Kinesis + Personalize 실시간(이벤트 추적기), "야간 일괄"이면 배치다.
 
+```demo
+w15d4-5-sap-c02
+```
+
 ## 비용 최적화 — 50PB와 대역폭
 
 50PB VOD 카탈로그의 대부분은 롱테일(거의 안 봄)이다. **S3 Intelligent-Tiering**이 접근 패턴을 모니터링해 안 보는 콘텐츠를 자동으로 저렴한 계층(Archive)으로 내려 스토리지 비용을 줄인다. 대역폭은 Origin Shield로 cache hit를 올려 origin 전송·요금을 줄이고, MediaConvert·MediaConnect는 **예약 용량(Reserved)**으로 안정적 워크로드의 단가를 낮춘다.
 
 > ⚠️ **함정**: 50PB를 모두 S3 Standard에 두면 스토리지 비용이 막대하지만, 롱테일을 무작정 Glacier로 내리면 **인기 부활 시 복원 지연**(Glacier는 분~시간)이 시청 경험을 망친다. **Intelligent-Tiering**은 접근이 다시 늘면 자동으로 빠른 계층으로 올려, 수동 라이프사이클의 위험을 없앤다. 시험에서 "접근 패턴 예측 불가·자동 비용 최적화"가 보이면 Intelligent-Tiering이다(수동 lifecycle은 패턴이 예측 가능할 때).
 
+```demo
+w15d4-6-sap-c02
+```
+
 ## 정리
 
 미디어 스트리밍은 **대역폭=비용, 지연=이탈, 라이브=일회성**이라는 제약 위에서, 인코딩(MediaConvert/MediaLive) → 패키징·DRM(MediaPackage) → 엣지 캐싱(CloudFront + Origin Shield) → 인가(Signed Cookie) → 실시간 추천(Kinesis + Personalize)을 한 파이프라인으로 엮는다. 핵심 통찰은 (1) HLS/DASH가 스트리밍을 일반 HTTP·CDN 위에 올렸고, (2) 인코딩과 패키징은 분리됐으며, (3) CENC 덕에 한 번 암호화로 멀티 DRM을 커버하고, (4) Origin Shield가 thundering herd를 단일 요청으로 합친다는 것이다.
 
 SAP 시험 매핑: (1) "VOD 다중 비트레이트 트랜스코딩" → **MediaConvert**, (2) "라이브 인코딩" → **MediaLive(파이프라인 이중화)**, (3) "패키징·DRM·JIT" → **MediaPackage**, (4) "광고 동적 삽입(SSAI)" → **MediaTailor**, (5) "공용망 안전 라이브 입력(SRT)" → **MediaConnect(입력 이중화)**, (6) "권한 구독자만·다수 세그먼트" → **Signed Cookie + OAC**, (7) "Widevine·FairPlay·PlayReady 동시" → **MediaPackage + SPEKE 외부 DRM**, (8) "origin 부하 추가 감소·thundering herd" → **Origin Shield**, (9) "방금 본 영상 즉시 추천" → **Kinesis + Personalize 실시간**, (10) "롱테일 자동 비용 최적화" → **S3 Intelligent-Tiering**, (11) "HLS·DASH 스토리지 중복 제거" → **CMAF**. 다음 day는 Week 15의 종합 — 정부·헬스케어 컴플라이언스와 전 케이스 통합 모의고사다.
-
----
 
 ## 📝 연습 문제
 

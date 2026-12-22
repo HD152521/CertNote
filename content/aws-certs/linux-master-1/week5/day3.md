@@ -1,6 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - LVM과 스왑: PV·VG·LV 계층 · pvcreate부터 lvextend·resize2fs · mkswap·swapon
 
-## 📌 핵심 정리
+오늘은 LVM 으로 디스크를 풀처럼 묶어 쓰는 법과 스왑을 본다. PV·VG·LV 계층, 확장 2단계, 명령 정리, mkswap·swapon 까지 이어진다.
+
+## 오늘의 큰 그림
 
 - LVM은 디스크와 볼륨 사이에 **추상화 계층**을 끼워, 물리적 제약에서 논리적 사용을 분리한다.
 - 3계층: **PV(디스크) → VG(풀) → LV(사용 단위)**. 생성은 `pvcreate` → `vgcreate` → `lvcreate`.
@@ -9,8 +12,6 @@
 - 스왑은 파일시스템이 아니다 — `mkswap`으로 초기화하고 **`swapon`**으로 켜며, fstab에는 `none swap sw 0 0`.
 
 ## LVM의 3계층: PV → VG → LV
-
-![PV 를 VG 로 묶고 LV 를 잘라 쓰는 LVM 계층과 확장 2단계](/diagrams/linux-master-1-w5-lvm-layers.svg)
 
 전통적 파티션은 한 번 크기를 정하면 늘리기가 까다롭다. 옆 파티션에 여유가 있어도 물리적으로 인접하지 않으면 빌려올 수 없다. LVM은 물리 디스크들을 하나의 저장 풀로 묶어 이 경직성을 깬다.
 
@@ -31,11 +32,17 @@ mkfs.ext4 /dev/myvg/mylv            # 4) 포맷
 mount /dev/myvg/mylv /mnt/data      # 5) 마운트
 ```
 
+```demo
+w5d3-layers-linux-master-1
+```
+
+<!-- more -->
 LV의 장치 경로는 두 형태로 나타난다 — `/dev/<VG이름>/<LV이름>`(예: `/dev/myvg/mylv`)과 `/dev/mapper/<VG>-<LV>`(예: `/dev/mapper/myvg-mylv`). 둘은 같은 것을 가리키는 별칭이다. fstab에는 어느 쪽을 써도 되지만 LV 역시 고유 UUID가 있어 `blkid`로 확인 가능하다.
 
 VG는 공간을 **PE(Physical Extent)** 라는 고정 크기 덩어리(기본 4MB)로 쪼개 관리한다. LV의 크기는 사실 PE의 정수배다. `lvcreate -l 100 myvg`처럼 소문자 `-l`을 쓰면 "PE 개수"로, 대문자 `-L 400M`을 쓰면 "용량"으로 지정한다. PE 개념 덕분에 LV가 여러 PV에 흩어져 있어도 연속된 하나의 볼륨처럼 보인다.
 
 LVM의 위력은 "디스크를 끄지 않고" 용량을 다룬다는 점이다. 운영 중인 서버의 `/var`가 가득 찼을 때, 새 디스크를 PV로 추가해 VG를 키우고(`vgextend`) LV를 늘린(`lvextend`) 뒤 파일시스템까지 확장하면 — 서비스 중단 없이 공간이 늘어난다. 전통적 파티션으로는 불가능한 이 유연성이 LVM이 서버에서 표준이 된 이유다.
+<!-- /more -->
 
 ## LV 확장: lvextend와 resize2fs/xfs_growfs
 
@@ -59,6 +66,19 @@ lvextend -r -L +5G /dev/myvg/mylv
 
 > ⚠️ **함정**: `resize2fs`(ext4)는 **온라인(마운트 상태)에서 확장**이 가능하고 **축소는 반드시 언마운트** 후에만 된다. 반면 **xfs는 축소 자체가 불가능**하다(`xfs_growfs`는 확장 전용). 그래서 "xfs LV를 줄이려면?" → 백업 후 재생성밖에 없다. 확장 인자도 다르다 — `resize2fs`는 장치 경로를, `xfs_growfs`는 마운트포인트를 받는다.
 
+```demo
+w5d3-extend-linux-master-1
+```
+
+```check
+q: `lvextend` 로 LV 를 늘렸는데 `df` 용량이 그대로다. 다음에 할 일은?
+- vgcreate 를 다시 실행한다
++ 파일시스템을 resize2fs / xfs_growfs 로 늘린다
+- 재부팅하면 자동 반영된다
+why: lvextend 는 그릇만 키웁니다. 내용물인 파일시스템은 ext 는 resize2fs, xfs 는 xfs_growfs 로 따로 늘립니다.
+```
+
+<!-- more -->
 VG에 여유 공간이 없으면 LV를 늘리기 전에 **VG부터 키워야** 한다. 새 디스크를 `pvcreate`로 PV로 만든 뒤 `vgextend myvg /dev/sdd1`로 VG에 편입하면 VG의 가용 PE가 늘어난다. `vgdisplay myvg`의 "Free PE / Size"로 여유를 확인한다. 전체 순서: pvcreate → vgextend → lvextend → resize2fs.
 
 ```bash
@@ -68,6 +88,7 @@ vgs / vgdisplay        # VG 목록 / 상세 (Free PE 확인)
 lvs / lvdisplay        # LV 목록 / 상세
 lsblk                  # 디스크-PV-LV 관계 트리
 ```
+<!-- /more -->
 
 ## LVM 명령어 한눈에 정리
 
@@ -83,7 +104,17 @@ lsblk                  # 디스크-PV-LV 관계 트리
 
 > ⚠️ **함정**: `lvcreate`에서 `-L`(대문자, 용량: `-L 10G`)과 `-l`(소문자, PE개수/백분율: `-l 100` 또는 `-l 100%FREE`)을 혼동하지 말 것. "VG의 남은 공간 전부로 LV 생성"은 `lvcreate -l 100%FREE -n mylv myvg`다. 그리고 `-n`은 LV 이름 지정 옵션이다.
 
+```check
+q: VG 의 남은 공간 전부로 LV 를 만드는 올바른 형태는?
+- lvcreate -L 100%FREE -n mylv myvg
+- lvcreate -n mylv -s myvg
++ lvcreate -l 100%FREE -n mylv myvg
+why: 소문자 -l 은 PE 개수·백분율, 대문자 -L 은 용량(예: 10G) 입니다.
+```
+
+<!-- more -->
 LVM 스냅샷(`lvcreate -s`)은 특정 시점의 LV를 "동결"해 백업 중 일관성을 보장한다. CoW(Copy-on-Write)로 변경분만 따로 저장하므로 처음엔 거의 공간을 안 먹는다. 백업 도중 원본이 바뀌어도 스냅샷은 그 순간을 유지한다.
+<!-- /more -->
 
 ## 스왑(swap) — 디스크를 가상 메모리로
 
@@ -118,6 +149,19 @@ free -h            # Swap 행에서 총량/사용량 확인
 ```
 등록 후 `swapon -a`로 fstab의 모든 스왑을 일괄 활성화한다.
 
+```demo
+w5d3-swap-linux-master-1
+```
+
+```check
+q: 스왑 영역을 초기화한 뒤 커널이 쓰도록 켜는 명령은?
++ swapon
+- mount
+- mkfs.swap
+why: 스왑은 파일시스템이 아니므로 mount 가 아니라 swapon 으로 켭니다. 초기화는 mkswap 입니다.
+```
+
+<!-- more -->
 커널이 얼마나 적극적으로 스왑을 쓸지는 `vm.swappiness`(0~100, 기본 60)로 조절한다. 값이 낮으면 RAM을 최대한 쓰고 스왑을 아끼며, 높으면 일찍부터 스왑으로 밀어낸다. `sysctl vm.swappiness=10`으로 임시 변경, `/etc/sysctl.conf`에 적어 영구화한다. 데이터베이스 서버는 스왑 발생 시 성능이 급락하므로 swappiness를 낮게 잡는 경우가 많다.
 
 스왑 크기는 한때 "RAM의 2배"가 정설이었지만, RAM이 수십 GB인 현대 시스템에선 의미가 옅어졌다. 다만 **하이버네이션(hibernate, RAM 전체를 디스크로 저장)** 을 쓰려면 스왑이 RAM 이상이어야 한다 — RAM 내용을 통째로 담아야 하기 때문이다. 이 예외는 알아둘 만하다.
@@ -134,7 +178,7 @@ swapoff /swapfile          # 정리
 
 다음 Day 4에서는 RAID 레벨별 패리티와 mdadm, 디스크 쿼터, 그리고 fsck·df·du·lsblk·blkid 점검 도구를 다룬다.
 
-## 📖 용어
+### 용어
 
 - **LVM** : 디스크와 볼륨 사이에 추상화 계층을 넣어 무중단 확장을 가능하게 하는 논리 볼륨 관리자.
 - **PV(물리 볼륨)** : LVM에 편입된 디스크나 파티션. 풀에 붓는 물병에 해당한다.
@@ -151,6 +195,7 @@ swapoff /swapfile          # 정리
 - **`mkswap` / `swapon` / `swapoff`** : 스왑 영역 초기화 / 활성화 / 비활성화.
 - **`vm.swappiness`** : 커널이 얼마나 적극적으로 스왑을 쓸지 정하는 값(0~100, 기본 60).
 - **하이버네이션** : RAM 내용을 통째로 디스크에 저장하는 기능. 그래서 스왑이 RAM 이상이어야 한다.
+<!-- /more -->
 
 ## 📝 연습 문제
 

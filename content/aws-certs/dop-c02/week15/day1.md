@@ -1,8 +1,7 @@
+<!-- layout: steps -->
 # Day 1 - 멀티 계정 엔터프라이즈 CI/CD: 50+ 계정을 떠받치는 거버넌스·플랫폼 엔지니어링의 원리
 
 조직이 한 계정에서 시작해 두 계정, 다섯 계정을 거쳐 수십 개 계정으로 자라는 과정을 지켜보면 어느 순간 같은 질문에 부딪힌다. "개발자가 새 서비스를 만들 때마다 플랫폼 팀이 계정을 깎고, 파이프라인을 짜고, 보안 베이스라인을 손으로 심어야 한다면, 팀은 곧 자기 시간의 전부를 '남의 인프라 셋업'에 쓰게 된다. 어떻게 표준을 강제하면서도 개발자를 기다리게 하지 않을 것인가." 이 긴장 — 거버넌스(통제)와 셀프서비스(속도) 사이의 줄다리기 — 이 멀티 계정 엔터프라이즈 CI/CD의 본질이다. 오늘은 50개 마이크로서비스, 60개 넘는 AWS 계정, 100명 개발자에 플랫폼 엔지니어 5명이라는 현실적인 비율의 조직을 놓고, 그 줄다리기를 어떤 구조로 푸는지 — Landing Zone과 Account Factory, Tooling 계정 중심의 Hub-Spoke, Service Catalog 셀프서비스, Permission Boundary와 SCP의 권한 봉투 — 를 그 밑에 깔린 분산 시스템·조직 이론과 함께 판다.
-
-DOP 시험에서 이 영역은 "수백 개 계정에 동일 베이스라인을 자동 적용하려면", "개발자가 만든 IAM Role이 회사 정책을 넘지 못하게 하려면", "50개 서비스에 표준 파이프라인을 셀프서비스로 제공하려면" 같은 시나리오로 반복 등장한다. 각 선택지가 StackSets·AFT·Service Catalog·Permission Boundary·SCP 중 무엇을 건드리는지, 그리고 "동작은 하지만 운영 부담이 큰" 안티패턴이 무엇인지 읽어내면 답이 보인다.
 
 ## 왜 계정을 쪼개는가 — 격벽(bulkhead)과 폭발 반경의 조직 이론
 
@@ -12,7 +11,11 @@ DOP 시험에서 이 영역은 "수백 개 계정에 동일 베이스라인을 �
 
 > 계정 경계는 **장애 격리(fault isolation)**의 정수다. Netflix가 2010년대에 정립한 마이크로서비스 회복성 원칙 — 회로 차단기(circuit breaker), 격벽, 백프레셔 — 중 격벽이 인프라 계층으로 내려온 것이 멀티 계정이다. CS 관점에서 이는 **공유 상태 최소화(shared-nothing architecture)**와 같은 사상이다. 데이터베이스 샤딩이 한 샤드의 장애를 다른 샤드와 격리하듯, 계정 샤딩은 한 워크로드의 보안·한도·비용 폭발을 격리한다. 다만 trade-off가 있다: 격리가 강할수록 cross-account 통신·관찰·배포에 명시적 신뢰 관계(AssumeRole, Resource Policy)를 일일이 세워야 한다. 멀티 계정 CI/CD의 복잡성 대부분이 바로 이 "격리해 놓고 다시 안전하게 연결하는" 작업에서 나온다.
 
+<!-- more -->
+DOP 시험에서 이 영역은 "수백 개 계정에 동일 베이스라인을 자동 적용하려면", "개발자가 만든 IAM Role이 회사 정책을 넘지 못하게 하려면", "50개 서비스에 표준 파이프라인을 셀프서비스로 제공하려면" 같은 시나리오로 반복 등장한다. 각 선택지가 StackSets·AFT·Service Catalog·Permission Boundary·SCP 중 무엇을 건드리는지, 그리고 "동작은 하지만 운영 부담이 큰" 안티패턴이 무엇인지 읽어내면 답이 보인다.
+
 > AWS의 멀티 계정 권고는 2018년 **Landing Zone** 솔루션으로 처음 코드화됐고, 2019년 **Control Tower**가 이를 관리형 서비스로 흡수했다. 그 이전엔 각 조직이 "AWS 계정을 몇 개로, 어떻게 나눌까"를 매번 처음부터 설계했고, 그 결과 일관성 없는 계정 구조가 양산됐다. Control Tower가 제시한 표준 — Management(결제·조직), Log Archive(중앙 로그), Audit(보안 운영) 세 계정을 핵심으로 하고 워크로드를 OU(Organizational Unit)로 묶는 구조 — 은 사실상 업계 de facto 표준이 됐다. 시험에서 "Log Archive 계정은 무엇을 하는가", "Audit 계정이 GuardDuty/Security Hub 위임 관리자인 이유는?" 같은 질문은 모두 이 표준 구조를 전제로 한다.
+<!-- /more -->
 
 ## 계정 구조 — OU로 정책을 상속시키는 트리
 
@@ -35,9 +38,11 @@ Root
 └─ Suspended OU                 ← 폐기 예정 계정, 전체 Deny
 ```
 
+<!-- more -->
 핵심은 **정책의 위치**다. "prod에서는 ap-northeast-2 외 region 금지"는 Prod OU에 SCP로 한 번 붙이면 그 아래 모든 prod 계정에 강제된다. 새 prod 계정이 OU에 들어오는 순간 자동으로 상속받으므로, 사람이 계정마다 정책을 거는 누락 사고가 사라진다.
 
 > ⚠️ **함정**: SCP는 **권한을 부여하지 않는다 — 권한의 상한(ceiling)을 정할 뿐이다.** SCP에 `Allow *`를 써도 IAM 정책이 별도로 허용하지 않으면 아무 일도 안 일어난다. SCP의 진짜 역할은 Deny 가드레일 — "Root 사용 금지", "CloudTrail 비활성화 금지", "특정 region 외 금지" — 다. 시험에서 "SCP로 개발자에게 S3 권한을 줬는데 왜 안 되는가"의 답은 "SCP는 권한을 주지 못하고, IAM 정책이 실제 권한을 줘야 한다"이다. SCP(상한)와 IAM 정책(실제 부여)의 교집합이 유효 권한이다. 또 하나: SCP는 Management 계정 자체에는 적용되지 않는다 — 그래서 Management 계정은 일상 워크로드에서 비워 두고 결제·조직 구조만 다뤄야 한다.
+<!-- /more -->
 
 ## Landing Zone과 Account Factory — 계정을 코드로 찍어낸다
 
@@ -68,11 +73,13 @@ Tooling Account (Hub)
 └─ Application resources (ECS/Lambda/RDS/...)
 ```
 
+<!-- more -->
 여기서 권한 설계가 미묘하다. Tooling 계정의 파이프라인은 Spoke의 `CrossAccountDeployRole`을 AssumeRole하고, 그 Role이 다시 `CloudFormationExecutionRole`에 배포를 넘긴다. 이 **이중 Role 구조**가 핵심이다 — 파이프라인 자체는 강력한 배포 권한을 직접 들고 있지 않고, 필요한 순간에만 Spoke의 한정된 Role을 빌린다.
 
 > KMS 키를 **Multi-Region Key**로 두는 이유가 cross-account 아티팩트 공유의 함정과 직결된다. Tooling 계정의 S3에 KMS로 암호화된 아티팩트를 두면, Spoke 계정의 CloudFormation이 그걸 읽으려면 (1) S3 버킷 정책이 Spoke를 허용하고, (2) KMS 키 정책도 Spoke의 복호화를 허용해야 한다. 둘 중 하나라도 빠지면 "Access Denied"가 나는데, 초심자는 S3 정책만 고치고 KMS를 잊어 배포가 깨진다. 시험에서 "cross-account 파이프라인 배포가 KMS 관련 오류로 실패한다"의 답은 거의 항상 "아티팩트 암호화 키(KMS) 정책에 배포 대상 계정/Role의 복호화 권한을 추가하라"이다. 멀티 리전 DR까지 고려하면 Multi-Region Key로 같은 키 ID를 양쪽 region에서 참조하게 해 정책 관리를 단순화한다.
 
 > 2017년 **Atlassian**, 2020년대 다수 핀테크 기업이 모놀리식 단일 계정에서 멀티 계정 Hub-Spoke로 이전하며 공통적으로 겪은 교훈은 "파이프라인 계정의 권한을 너무 강하게 주면, 그 계정이 침해될 때 모든 워크로드 계정에 배포 가능한 슈퍼 채널이 된다"였다. 그래서 성숙한 조직은 Tooling 계정의 파이프라인 Role에 **배포 대상 계정 목록을 명시적으로 제한**하고(특정 Spoke Role만 AssumeRole 가능), Spoke 쪽 신뢰 정책에도 `aws:PrincipalArn` 조건으로 "이 특정 파이프라인 Role만 신뢰"를 건다. CI/CD 계정 침해는 공급망 공격(supply chain attack)의 대표 표적이며 — 2020년 SolarWinds 사건이 빌드 파이프라인 침해의 파괴력을 보여줬다 — Tooling 계정의 권한 최소화가 그 방어선이다.
+<!-- /more -->
 
 ## Service Catalog — 셀프서비스와 표준화를 동시에
 
@@ -88,7 +95,9 @@ Tooling Account (Hub)
 
 > 이 표가 곧 **Platform Engineering**과 **Golden Path** 개념의 구현이다. Golden Path란 "가장 권장되고, 가장 잘 닦여 있고, 따라가면 보안·관찰성·배포가 공짜로 따라오는 경로"다. 핵심 통찰은 "강제(mandate)보다 유인(incentive)이 강하다"는 것 — 개발자에게 표준을 강요하는 대신, 표준 경로가 가장 쉽고 빠르도록 만들면 개발자가 자발적으로 그 길을 택한다. 이는 행동경제학의 **넛지(nudge)** 이론과 같다. Service Catalog는 Golden Path를 클릭 한 번으로 만들고, Permission Boundary·SCP는 그 경로를 벗어나려는 시도에 가드레일을 친다. "유인 + 가드레일"의 조합이 셀프서비스 거버넌스의 정수다.
 
-![플랫폼 팀이 검증한 템플릿을 Portfolio 로 공유하면 개발자가 Product 를 골라 CloudFormation 으로 자기 파이프라인을 만드는 셀프서비스 흐름](/diagrams/dop-c02-w15-service-catalog-selfservice.svg)
+```demo
+w15d1-1-dop-c02
+```
 
 ## Permission Boundary — 권한 위임의 안전장치
 
@@ -112,7 +121,9 @@ Permission Boundary는 "이 Role/User가 가질 수 있는 권한의 최대치"�
 
 핵심 트릭: 개발자에게 "Role 생성 권한"을 줄 때, IAM 정책의 Condition으로 **"새로 만드는 Role에 반드시 이 Boundary를 붙여야만 생성 가능"**을 강제한다(`iam:PermissionsBoundary` 조건 키). 이렇게 하면 개발자가 만드는 모든 Role이 Boundary를 넘을 수 없으므로, 셀프서비스 Role 생성을 안전하게 위임할 수 있다.
 
+<!-- more -->
 > ⚠️ **함정**: SCP, Permission Boundary, IAM 정책, Resource 정책, Session 정책의 **평가 순서와 관계**를 헷갈리면 시험에서 무너진다. 핵심 원칙: (1) 명시적 Deny는 어디서든 최우선으로 차단한다. (2) 같은 계정 내 작업의 유효 권한은 **SCP ∩ Permission Boundary ∩ Identity 정책**의 교집합이다 — 셋 모두가 Allow해야 통과한다. (3) cross-account는 Resource 정책도 Allow해야 한다. 즉 Permission Boundary를 붙였는데 권한이 안 먹는 가장 흔한 원인은 "Boundary는 Allow했지만 Identity 정책이 그 액션을 Allow 안 함" 또는 그 반대다 — Boundary는 권한을 **주지 않고 제한만** 하므로, Boundary에 `Allow *`가 있어도 Identity 정책이 별도로 허용해야 실제 권한이 생긴다.
+<!-- /more -->
 
 ## 보안·컴플라이언스 베이스라인 — StackSets로 모든 계정에 자동 배포
 
@@ -130,7 +141,9 @@ aws cloudformation create-stack-set \
 
 여기에 GuardDuty·Security Hub·Config는 각각 **위임 관리자(Delegated Administrator)** 패턴으로 Audit 계정에 집계한다 — StackSets로 각 계정에 켜고, Audit 계정에서 모든 Finding을 한눈에 본다. "모든 계정에 동일 보안 도구 + 중앙 집계"의 표준 조합이다.
 
+<!-- more -->
 > StackSets에는 두 권한 모델이 있다. **Self-Managed**는 각 대상 계정에 `AWSCloudFormationStackSetExecutionRole`을, 관리 계정에 `AWSCloudFormationStackSetAdministrationRole`을 사람이 직접 만들어 신뢰 관계를 세워야 한다 — Organizations를 안 쓰거나 외부 계정에 배포할 때다. **Service-Managed**는 Organizations와 통합해 이 Role들을 AWS가 자동 관리하고, OU 타깃팅과 Auto-Deployment를 지원한다. 시험에서 "Organizations 환경에서 새 계정에도 자동 적용"이라는 단서가 나오면 답은 항상 Service-Managed + Auto-Deployment다. Self-Managed는 비(非)Organizations·레거시·세밀한 Role 제어가 필요할 때만 고른다.
+<!-- /more -->
 
 ## 거버넌스 게이트 — 파이프라인에 박힌 통제점
 
@@ -151,9 +164,21 @@ Deploy to prod
   └─ Canary (CodeDeploy/Lambda Alias) + 자동 롤백(CloudWatch Alarm)
 ```
 
-![PR 부터 prod 까지 파이프라인에 박힌 거버넌스 게이트](/diagrams/dop-c02-w15-governance-gates.svg)
+```demo
+w15d1-2-dop-c02
+```
 
+```check
+q: 지정한 배포 금지 기간(freeze)에 배포를 막는 게이트는?
++ Change Calendar
+- Inspector
+- Signer
+why: Change Calendar가 금지 기간을 차단합니다.
+```
+
+<!-- more -->
 > 🎯 **시나리오**: "규제 산업의 핀테크가 50개 마이크로서비스를 운영한다. 요구사항: ①개발자가 새 서비스 파이프라인을 직접 만들되 회사 표준을 벗어나면 안 됨 ②모든 계정에 GuardDuty/Config가 자동 적용되고 신규 계정도 포함 ③개발자가 만드는 IAM Role이 정책 상한을 못 넘게 ④prod 배포는 freeze 기간에 차단." → ① Service Catalog Portfolio에 CDK Pipelines 템플릿을 게시해 셀프서비스 + 표준 검증. ② Service-Managed StackSets(Auto-Deployment Enabled)를 Workloads OU에 배포 + GuardDuty/Security Hub/Config 위임 관리자를 Audit 계정에. ③ Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 Boundary 부착을 강제. ④ 파이프라인 prod 단계 앞에 SSM Change Calendar 게이트. 추가로 Prod OU에 SCP로 region·Root 가드레일, Tooling 계정의 cross-account 배포 Role은 대상 Spoke만 명시적 허용.
+<!-- /more -->
 
 ## 비용 가시화 — 태그가 곧 회계 단위
 
@@ -164,6 +189,7 @@ Deploy to prod
 오늘 본 그림은 다섯 가지다. 첫째, **계정을 쪼개는 것은 격벽·폭발 반경 축소**라는 분산 시스템 회복성 원칙의 조직 적용이며, OU 트리로 SCP를 상속시켜 정책을 한 번에 강제한다. 둘째, **Landing Zone/Account Factory(AFT)가 계정을 코드로 찍어내** 선언적·불변 인프라 사상을 계정 수준으로 끌어올린다. 셋째, **Tooling 계정 Hub-Spoke**가 파이프라인을 중앙화하고 cross-account AssumeRole로 권한만 빌려주며, KMS 키 정책 누락이 대표적인 함정이다. 넷째, **Service Catalog(Golden Path) + Permission Boundary + SCP**가 셀프서비스와 거버넌스를 동시에 만족시킨다 — 유인과 가드레일의 조합. 다섯째, **Service-Managed StackSets + Auto-Deployment + 위임 관리자**가 "모든 계정 + 신규 계정"에 보안 베이스라인을 자동 적용하는 정답이다.
 
 다음 글에서는 이 표준을 온프레미스 데이터센터까지 확장하는 **하이브리드 CI/CD**를 깊이 본다.
+
 
 ---
 

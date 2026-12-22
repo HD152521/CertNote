@@ -1,13 +1,9 @@
+<!-- layout: steps -->
 # Day 1 - requests·limits, 어드미션, 어피니티, 테인트
 
-## 📌 핵심 정리
+오늘은 requests·limits와 어드미션 정책, 그리고 Pod를 원하는 노드에 배치하는 방법을 본다.
 
-- 스케줄러는 **requests**로 Pod를 배치하고, kubelet과 커널은 **limits**를 강제한다. CPU 초과는 스로틀링, 메모리 초과는 OOM 종료다.
-- **LimitRange**는 객체별 기본값과 상·하한, **ResourceQuota**는 네임스페이스 총량이며 둘 다 어드미션 시점에 동작한다.
-- **nodeSelector·노드 어피니티**는 Pod를 노드로 끌어당기고, **테인트**는 밀어낸다. **톨러레이션**은 배치를 허용할 뿐 강제하지 않는다.
-- `Pending` Pod는 `kubectl describe pod`의 `FailedScheduling` 이벤트부터 읽는다.
-
-## requests와 limits
+## 1. requests와 limits
 
 | 필드 | 사용 주체 | 초과하면 |
 |---|---|---|
@@ -38,6 +34,19 @@ spec:
         memory: 256Mi
 ```
 
+```demo
+over-limit-cka
+```
+
+```check
+q: 메모리 limit을 넘기면?
+- 스로틀링
++ OOM 종료
+- 아무 일 없음
+why: 메모리는 늦출 수 없어 종료합니다.
+```
+
+<!-- more -->
 기존 컨트롤러는 명령형이 가장 빠르다.
 
 ```bash
@@ -50,8 +59,9 @@ kubectl set resources deployment web --requests=cpu=100m,memory=128Mi --limits=c
 kubectl patch pod web --subresource resize --patch \
   '{"spec":{"containers":[{"name":"nginx","resources":{"requests":{"cpu":"150m"}}}]}}'
 ```
+<!-- /more -->
 
-### QoS 클래스
+## 2. QoS 클래스
 
 | 클래스 | 조건 |
 |---|---|
@@ -61,11 +71,17 @@ kubectl patch pod web --subresource resize --patch \
 
 노드 메모리가 부족하면 kubelet은 requests를 넘겨 쓰는 Pod를 먼저 보고, 그다음 우선순위를 본다. `BestEffort`는 requests가 없어 대개 가장 먼저 축출된다.
 
-## 어드미션: LimitRange와 ResourceQuota
+```check
+q: requests와 limits가 전혀 없는 Pod의 QoS는?
+- Guaranteed
+- Burstable
++ BestEffort
+why: 노드 메모리가 부족하면 대개 먼저 축출됩니다.
+```
+
+## 3. LimitRange와 ResourceQuota
 
 API 서버로 온 요청은 **인증** → **인가** → **변형(mutating) 어드미션** → 스키마 검증 → **검증(validating) 어드미션**을 거쳐 저장된다. 리소스 정책은 어드미션 단계에 있다.
-
-![인증, 인가, 변형 어드미션, 스키마 검증, 검증 어드미션 순서로 거쳐 저장된다.](/diagrams/cka-w3-admission-order.svg)
 
 | 객체 | 범위 | 하는 일 |
 |---|---|---|
@@ -98,9 +114,11 @@ kubectl create quota dev-quota -n dev --hard=requests.cpu=1,requests.memory=1Gi,
 - LimitRange를 바꿔도 이미 있는 Pod는 달라지지 않는다.
 - kubeadm 클러스터의 어드미션 플러그인은 `kube-apiserver` 스태틱 Pod 매니페스트의 `--enable-admission-plugins`로 설정한다.
 
-## Pod를 노드에 배치하기
+```demo
+admission-order-cka
+```
 
-### nodeSelector와 노드 어피니티
+## 4. nodeSelector와 어피니티
 
 ```bash
 kubectl label node worker1 disktype=ssd
@@ -130,13 +148,13 @@ spec:
 - `IgnoredDuringExecution`은 배치 후 라벨이 바뀌어도 축출하지 않는다는 뜻이다.
 - `spec.nodeName`은 스케줄러를 아예 건너뛴다. 깨지기 쉬우므로 과제가 요구할 때만 쓴다.
 
-### Pod 어피니티·안티어피니티·분산
-
+<!-- more -->
 - `podAffinity`·`podAntiAffinity`는 `kubernetes.io/hostname` 같은 `topologyKey` 영역 안의 **다른 Pod** 라벨을 기준으로 한다.
 - hostname 키의 required 안티어피니티는 노드당 최대 1개다. 노드보다 replica가 많으면 남는 Pod는 `Pending`이다.
 - `topologySpreadConstraints`는 `maxSkew`, `topologyKey`, `whenUnsatisfiable`(`DoNotSchedule` 또는 `ScheduleAnyway`), `labelSelector`로 고르게 분산한다.
+<!-- /more -->
 
-### 테인트와 톨러레이션
+## 5. 테인트와 톨러레이션
 
 ```bash
 kubectl taint nodes worker1 dedicated=gpu:NoSchedule
@@ -160,7 +178,19 @@ tolerations:
 - 노드를 **전용**으로 만들려면 테인트(남을 막음)와 노드 어피니티 또는 `nodeSelector`(내 Pod를 붙잡음)를 함께 쓴다.
 - kubeadm 컨트롤 플레인 노드에는 `node-role.kubernetes.io/control-plane:NoSchedule`이 붙어 있다.
 
-### 우선순위
+```demo
+taint-effect-cka
+```
+
+```check
+q: 톨러레이션을 주면 Pod는 그 노드에?
+- 반드시 간다
++ 갈 수 있을 뿐이다
+- 못 간다
+why: 붙잡으려면 어피니티나 nodeSelector가 필요합니다.
+```
+
+## 6. 우선순위
 
 `PriorityClass`는 Pod에 숫자 우선순위를 준다. 자리가 없으면 스케줄러가 낮은 우선순위 Pod를 선점(preempt)할 수 있다.
 
@@ -170,8 +200,14 @@ kubectl create priorityclass high --value=100000 --description="critical apps"
 
 Pod에서는 `spec.priorityClassName`으로 참조한다.
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- 스케줄러는 **requests**로 Pod를 배치하고, kubelet과 커널은 **limits**를 강제한다. CPU 초과는 스로틀링, 메모리 초과는 OOM 종료다.
+- **LimitRange**는 객체별 기본값과 상·하한, **ResourceQuota**는 네임스페이스 총량이며 둘 다 어드미션 시점에 동작한다.
+- **nodeSelector·노드 어피니티**는 Pod를 노드로 끌어당기고, **테인트**는 밀어낸다. **톨러레이션**은 배치를 허용할 뿐 강제하지 않는다.
+- `Pending` Pod는 `kubectl describe pod`의 `FailedScheduling` 이벤트부터 읽는다.
+
+<!-- more -->
 시험 중 참고할 문서: kubernetes.io/docs의 "Assign Pods to Nodes", "Taints and Tolerations", "Limit Ranges", "Resource Quotas".
 
 ### 과제 1: 라벨이 붙은 노드에 Pod 배치
@@ -224,8 +260,6 @@ kubectl get events -n dev --sort-by=.metadata.creationTimestamp
 
 고친 뒤 `kubectl rollout status deployment/web -n dev`로 확인한다.
 
-## 📖 용어
-
 - **request** : 스케줄러가 컨테이너 몫으로 잡아 두는 자원량.
 - **limit** : 컨테이너 실행 중에 강제되는 상한.
 - **스로틀링** : CPU 상한에 닿은 컨테이너의 실행 속도를 늦추는 것.
@@ -235,6 +269,7 @@ kubectl get events -n dev --sort-by=.metadata.creationTimestamp
 - **테인트** : 노드에 붙여 Pod를 밀어내는 표시.
 - **톨러레이션** : 해당 테인트를 무시할 수 있게 하는 Pod 설정.
 - **topologyKey** : "같은 장소"의 기준이 되는 노드 라벨.
+<!-- /more -->
 
 ## 📝 연습 문제
 

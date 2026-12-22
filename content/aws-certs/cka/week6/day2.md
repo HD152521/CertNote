@@ -1,14 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - 종합 과제 1세트
 
-## 📌 핵심 정리
+오늘은 워크로드, 스케줄링, 스토리지, RBAC를 섞은 과제 6개를 시간을 재며 푼다.
 
-- 이 세트는 워크로드, 스케줄링, 스토리지, RBAC를 섞는다. 시험이 도메인을 넘나드는 방식과 같다.
-- 6개 과제에 40분을 주고 풀이를 확인한다.
-- 타이핑 전에 네임스페이스, 이름, 레이블, 출력 경로를 먼저 읽는다.
-- 드라이 런으로 기본 매니페스트를 만들고 빠진 필드만 더한다.
-- 과제마다 확인 명령이 있다. 통과할 때까지 끝난 것이 아니다.
-
-## 세트 진행 방법
+## 1. 세트 진행 방법
 
 | 과제 | 도메인 | 목표 시간 |
 |---|---|---|
@@ -21,9 +16,7 @@
 
 kubeadm, kind 등으로 만든 연습 클러스터를 쓴다. 6번은 kubeadm 방식 컨트롤 플레인이 필요하다.
 
-## 판단 기준 되짚기
-
-### RBAC 범위
+## 2. RBAC 범위
 
 | 필요 | 객체 |
 |---|---|
@@ -31,13 +24,27 @@ kubeadm, kind 등으로 만든 연습 클러스터를 쓴다. 6번은 kubeadm �
 | 클러스터 범위 객체나 전체 네임스페이스 권한 | ClusterRole과 ClusterRoleBinding |
 | ClusterRole을 한 네임스페이스에서 재사용 | ClusterRole을 참조하는 RoleBinding |
 
-### PV와 PVC 바인딩
+```demo
+rbac-scope-cka
+```
+
+## 3. PV와 PVC 바인딩
 
 클레임은 스토리지 클래스, 접근 모드, 크기가 맞아야 바인딩된다. PV는 요청보다 클 수 있지만 작을 수는 없다.
 
-![스토리지 클래스, 접근 모드, 크기가 모두 맞아야 클레임이 바인딩된다.](/diagrams/cka-w6-pvc-binding.svg)
+```demo
+pvc-match-cka
+```
 
-## 이 세트의 함정
+```check
+q: 500Mi 요청에 바인딩될 수 없는 PV는?
+- 1Gi
++ 100Mi
+- 500Mi
+why: 요청보다 작으면 안 됩니다.
+```
+
+## 4. 이 세트의 함정
 
 | 과제 | 함정 | 대비 |
 |---|---|---|
@@ -51,14 +58,35 @@ kubeadm, kind 등으로 만든 연습 클러스터를 쓴다. 6번은 kubeadm �
 - `etcdctl`의 인증서 경로는 `/etc/kubernetes/manifests/etcd.yaml`에서 언제든 읽을 수 있으니 외울 필요가 없다.
 - `-o yaml`로 보이는 Secret 값은 base64 인코딩일 뿐 암호화가 아니다.
 
-## 일찍 끝냈다면
+```check
+q: -o yaml로 보이는 Secret 값은?
++ base64 인코딩
+- 암호화
+- 해시
+why: 누구나 디코딩할 수 있습니다.
+```
+
+## 5. 일찍 끝냈다면
 
 - 과제 1을 RoleBinding으로 묶은 ClusterRole로 다시 풀고, 권한이 한 네임스페이스 안에 머무는지 확인한다.
 - 과제 3에서 클레임을 삭제해 보고 `Retain` PV가 `Released` 상태가 되는 것을 관찰한다.
 - 과제 4를 `nodeSelector` 대신 노드 어피니티로 다시 푼다.
 
-## 실습 과제
+## 6. 자기 채점
 
+- 확인 결과가 과제 문장과 정확히 맞을 때만 통과로 표시한다.
+- 실패한 것은 원인이 지식, 타이핑, 오독 중 무엇인지 적는다.
+- 실패한 과제는 다음 날 풀이를 보지 않고 다시 푼다.
+
+## 정리와 직접 해보기
+
+- 이 세트는 워크로드, 스케줄링, 스토리지, RBAC를 섞는다. 시험이 도메인을 넘나드는 방식과 같다.
+- 6개 과제에 40분을 주고 풀이를 확인한다.
+- 타이핑 전에 네임스페이스, 이름, 레이블, 출력 경로를 먼저 읽는다.
+- 드라이 런으로 기본 매니페스트를 만들고 빠진 필드만 더한다.
+- 과제마다 확인 명령이 있다. 통과할 때까지 끝난 것이 아니다.
+
+<!-- more -->
 허용 문서: `kubernetes.io/docs/reference/access-authn-authz/rbac/`, `kubernetes.io/docs/concepts/storage/persistent-volumes/`, `kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/`.
 
 ### 과제 1. ServiceAccount 권한
@@ -251,20 +279,13 @@ ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \
 etcdutl snapshot status /opt/snap.db --write-out=table
 ```
 
-## 자기 채점
-
-- 확인 결과가 과제 문장과 정확히 맞을 때만 통과로 표시한다.
-- 실패한 것은 원인이 지식, 타이핑, 오독 중 무엇인지 적는다.
-- 실패한 과제는 다음 날 풀이를 보지 않고 다시 푼다.
-
-## 📖 용어
-
 - **Role** : 네임스페이스 범위의 권한 묶음.
 - **RoleBinding** : 주체에게 역할을 부여하는 객체.
 - **PersistentVolume** : 클러스터에서 쓸 수 있는 저장 공간.
 - **PersistentVolumeClaim** : 사용자가 저장 공간을 요청하는 객체.
 - **톨러레이션** : 테인트 노드에 스케줄되도록 허용하는 Pod 설정.
 - **스냅샷** : 특정 시점의 etcd 데이터 복사본.
+<!-- /more -->
 
 ## 📝 연습 문제
 

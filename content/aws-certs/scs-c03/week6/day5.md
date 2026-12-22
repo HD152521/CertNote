@@ -1,3 +1,4 @@
+<!-- layout: steps -->
 # Day 5 - Week 6 종합: 시크릿·스토리지·민감데이터 시나리오 통합 복습
 
 이번 주는 데이터 보호의 두 번째 축 — 시크릿(Secrets Manager), 스토리지 보안(S3 암호화·접근통제·노출방지), 인증서(ACM), 민감정보 분류(Macie) — 를 다뤘다. 오늘은 개별 서비스를 *시나리오*로 엮어, 시험이 실제로 묻는 방식(여러 통제를 조합해 하나의 요구를 충족시키기)으로 복습한다. 핵심은 "각 서비스가 무엇을 하느냐"가 아니라 "어떤 요구에 어떤 조합이 정답이냐"다.
@@ -40,9 +41,23 @@
    [증거]        CloudTrail 관리/데이터 이벤트 · 서버 액세스 로그 · Security Hub
 ```
 
+```demo
+w6d5-1-scs-c03
+```
+
+```check
+q: 데이터 보호의 여러 층을 두는 이유는?
+- 한 층만으로 충분해서
++ 어느 한 층이 뚫려도 다음 층이 막도록
+- 비용을 줄이려고
+why: 심층 방어입니다. 층은 독립적으로 실패하도록 설계합니다.
+```
+
+<!-- more -->
 이 그림에서 층 사이를 이어 주는 접착제가 **조건 키**와 **EventBridge**다. 조건 키는 정적 통제를 서로 물리게 하고(암호화 없는 업로드 거부, VPC 밖 접근 거부), EventBridge는 탐지와 대응을 동적으로 잇는다. 시험 시나리오는 대부분 "이 그림의 어느 층이 비어 있는가"를 묻는 문제로 환원된다.
 
 2019년 Capital One 침해를 이 4층 모델에 대입해 보면 각 층이 왜 필요한지가 선명해진다. 공격자는 SSRF로 EC2 메타데이터에서 역할 자격증명을 얻어 S3 데이터를 읽어 갔다. 버킷은 공개가 아니었고 데이터는 암호화되어 있었지만, *정당한 권한을 가진 주체의 정상 API 호출*이었기 때문에 3층(접근 통제)이 그대로 열렸다. 이 사건을 week6의 통제로 되짚으면 이렇게 된다 — 역할에 부여된 S3 권한이 최소였다면 읽을 수 있는 범위가 좁았을 것이고(3층), SSE-KMS 키 정책이 그 역할의 `kms:Decrypt`를 허용하지 않았다면 복호화에서 막혔을 것이며(2층), 버킷 정책에 `aws:SourceVpce` 조건이 있었다면 그 경로가 애초에 성립하지 않았을 것이고(3층), CloudTrail S3 데이터 이벤트가 켜져 있었다면 대량 읽기를 훨씬 빨리 알아챘을 것이다(가시성). 어느 한 층만 있어도 피해가 줄었을 상황이며, 이것이 심층 방어가 "여러 개를 겹치면 좋다"가 아니라 **"하나가 뚫릴 것을 전제로 설계한다"**는 뜻인 이유다.
+<!-- /more -->
 
 ## 시나리오 1: 회전되는 DB 자격증명 + 무중단
 
@@ -87,9 +102,7 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 
 여기에 한 겹을 더 얹으면 랜섬웨어까지 커버된다. 백업을 **별도 계정**에 두고 그 계정에서 Object Lock을 거는 것이다. 운영 계정이 완전히 장악되어도 백업 계정의 보존된 버전은 손댈 수 없다.
 
-![운영 계정 버킷을 백업 계정으로 교차 복제해 Object Lock 으로 잠그는 불변 보관 구조](/diagrams/s3-cross-account-backup.svg)
-
-> ⚠️ **함정 정리**: Object Lock은 **버킷 생성 시점**에 켜야 한다(사후 활성화는 예외적 절차). 버전 관리가 전제이며, 보존 기간 내 객체는 **수명주기 정책으로도 삭제되지 않는다** — 보존과 비용 최적화가 충돌하면 보존이 이긴다. Compliance는 기간 **연장만** 가능하고 단축·해제가 불가하므로, 검증은 Governance로 하고 프로덕션만 Compliance로 넘긴다.
+> ⚠️ **함정 정리**: Object Lock은 원래 버킷 생성 시점에만 켤 수 있었으나, 2023-11 이후에는 버전 관리가 켜진 기존 버킷에서도 활성화할 수 있다. 어느 쪽이든 버전 관리가 전제이며, 보존 기간 내 객체는 **수명주기 정책으로도 삭제되지 않는다** — 보존과 비용 최적화가 충돌하면 보존이 이긴다. Compliance는 기간 **연장만** 가능하고 단축·해제가 불가하므로, 검증은 Governance로 하고 프로덕션만 Compliance로 넘긴다.
 
 ## 시나리오 3: 데이터 유출 방지(exfiltration)
 
@@ -111,6 +124,7 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 | 신뢰 자원 | 우리 주체가 외부 버킷에 쓰는 것 | 외부에서 우리 버킷으로 들어오는 것 | `aws:ResourceOrgID`, `s3:ResourceAccount` |
 | 신뢰 네트워크 | 통제 밖 경로로 오가는 것 | 통제된 경로 안에서의 오남용 | `aws:SourceVpce`, `aws:SourceIp` |
 
+<!-- more -->
 버킷 정책 쪽(들어오는 것을 거른다)과 VPC 엔드포인트 정책·SCP 쪽(나가는 것을 거른다)을 함께 걸어야 양방향이 닫힌다.
 
 ```json
@@ -130,6 +144,7 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 ```
 
 조직 경계 Deny를 걸 때 **AWS 서비스 주체 예외**를 빼먹으면 CloudTrail 로그 전달, S3 복제, Config 스냅샷 같은 정당한 경로가 함께 끊긴다. `aws:PrincipalIsAWSService`를 `BoolIfExists`로 함께 평가해 서비스 주체를 제외하는 것이 실무의 정석이다. 또한 VPC 엔드포인트를 경유하는 요청에는 퍼블릭 소스 IP가 없으므로 `aws:SourceIp` 조건이 매칭되지 않는다 — 사무실 IP 화이트리스트와 VPC 엔드포인트 조건은 별도 Statement로 나눠 열어야 한다.
+<!-- /more -->
 
 ## 시나리오 4: 고트래픽 + KMS 비용·스로틀
 
@@ -209,6 +224,10 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 
 "시크릿을 삭제한다"는 오답이다. 삭제는 복구 대기 기간 때문에 즉시 효과가 없고 애플리케이션만 멈춘다. **유출의 해독제는 삭제가 아니라 회전이다.**
 
+```demo
+w6d5-11-scs-c03
+```
+
 ## 로그·결과를 읽는 관점
 
 시나리오 문항에는 "무엇을 켜 두었어야 했는가"를 묻는 유형이 있다. 도구별 답하는 질문을 헷갈리지 않는 것이 관건이다.
@@ -260,6 +279,11 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 | 조직 밖 계정으로의 데이터 반출 | `aws:ResourceOrgID`(엔드포인트 정책·SCP) |
 | 정책 Deny 걸 때 서비스 주체 예외 | `aws:PrincipalIsAWSService` BoolIfExists |
 
+```demo
+w6d5-13-scs-c03
+```
+
+<!-- more -->
 ### 헷갈리는 짝 정리
 
 | 짝 | 가르는 한 마디 |
@@ -275,12 +299,11 @@ aws secretsmanager rotate-secret --secret-id prod/db/mysql --rotate-immediately
 | `StringNotEquals` vs `...IfExists` | 헤더가 **없을 때** 거부해야 하는가 아닌가 |
 
 시험의 함정은 대개 "비슷하지만 미묘하게 틀린" 보기다. SSE-KMS vs DSSE-KMS(이중 암호화 규제 키워드 유무), Governance vs Compliance(우회 가능 여부), single vs alternating(무중단 여부), Macie의 S3 한정(DB는 오답), ACM 퍼블릭 인증서의 EC2 직접 설치 불가, CloudFront 인증서의 us-east-1 발급 — 이 경계들을 정확히 구분하는 것이 합격선과 불합격선을 가른다. "무엇을 하는가"는 모두가 알지만, "언제 이것이고 언제 저것인가"가 Specialty의 깊이다.
+<!-- /more -->
 
 ## 정리
 
 이번 주의 모든 통제는 하나의 질문으로 수렴한다 — **"이 층이 뚫렸을 때 다음은 무엇이 막는가?"** 시크릿은 회전으로 유출의 유효 수명을 줄이고, 암호화는 KMS 키 정책이라는 두 번째 인가 관문을 만들고, 접근 통제는 조건부 Deny로 경로와 방식을 못 박고, 불변성은 권한이 완전히 무너진 뒤에도 데이터를 남기고, 가시성은 이 모두가 실패했을 때 무슨 일이 일어났는지 답한다. 시험이 시나리오로 묻는 것도 결국 이것이다 — 요구 문장에서 *어느 층이 비어 있는지*를 찾고, 그 층을 채우는 통제를 고르는 일. 서비스 이름을 외우는 사람은 비슷한 보기 앞에서 흔들리지만, 층을 아는 사람은 흔들리지 않는다.
-
----
 
 ## 📝 연습 문제
 

@@ -1,18 +1,30 @@
+<!-- layout: steps -->
 # Day 2 - 네트워크 설정: 인터페이스·게이트웨이·DNS를 손으로 잡기
 
-## 📌 핵심 정리
+오늘은 인터페이스·게이트웨이·DNS 를 손으로 설정하고, 임시 설정과 영구 설정을 가르는 법을 본다.
 
+## 먼저 한눈에 보기
+
+
+
+<!-- more -->
 - 네트워크 설정은 세 축이다 — **주소(`ip addr`/IPADDR) · 경로(`ip route`/GATEWAY) · 이름(resolv.conf/hosts).**
 - 도구는 세대로 갈린다: **구식 `ifconfig`·`route`·`arp`** ↔ **현대 `ip`(iproute2)·`nmcli`**. 시험은 1:1 대응표를 묻는다.
 - **최대 함정은 임시 vs 영구.** `ip addr add`·`ifconfig`·resolv.conf 직접 수정은 **임시(또는 덮어쓰기 위험)**, `ifcfg` 파일·`nmcli con mod`는 **영구**다.
 - `ifcfg-eth0`에서 **`ONBOOT=no`면 IP가 다 맞아도 부팅 시 인터페이스가 안 올라온다.** `BOOTPROTO`는 static/dhcp를 가른다.
 - 이름 해석은 `/etc/nsswitch.conf`의 `hosts: files dns` 순서 — **`/etc/hosts`가 DNS보다 먼저** 매칭된다.
+<!-- /more -->
 
-## ip 명령 — 현대 리눅스 네트워크의 표준 도구
+## ip 명령 — 현대 표준 도구
 
 - 과거의 `ifconfig`, `route`, `arp`를 **통합해 대체한 것이 `ip` 명령**(iproute2 패키지)이다.
 - 현재 모든 주요 배포판의 표준 도구다.
 
+`ip` 명령은 객체(addr, link, route, neigh)를 먼저 쓰고 동작(show, add, del, set)을 쓰는 일관된 문법이다. `ip a`=주소, `ip l`=링크, `ip r`=라우팅, `ip neigh`=ARP 테이블. 이 네 줄임말만 익혀도 진단의 80%가 끝난다.
+
+> ⚠️ **함정**: `ip addr add`로 부여한 IP는 **임시**다 — 재부팅하면 사라진다. 영구 설정은 아래의 설정 파일(`network-scripts`) 또는 `nmcli`로 해야 한다. 시험에서 "재부팅 후에도 유지되는 설정 방법"을 물으면 절대 `ip addr add`가 답이 아니다.
+
+<!-- more -->
 ```bash
 # 인터페이스와 IP 주소 확인
 ip addr show          # 줄여서 ip a
@@ -32,12 +44,9 @@ ip link set eth0 down
 # 라우팅 테이블 확인
 ip route show         # 줄여서 ip r
 ```
+<!-- /more -->
 
-`ip` 명령은 객체(addr, link, route, neigh)를 먼저 쓰고 동작(show, add, del, set)을 쓰는 일관된 문법이다. `ip a`=주소, `ip l`=링크, `ip r`=라우팅, `ip neigh`=ARP 테이블. 이 네 줄임말만 익혀도 진단의 80%가 끝난다.
-
-> ⚠️ **함정**: `ip addr add`로 부여한 IP는 **임시**다 — 재부팅하면 사라진다. 영구 설정은 아래의 설정 파일(`network-scripts`) 또는 `nmcli`로 해야 한다. 시험에서 "재부팅 후에도 유지되는 설정 방법"을 물으면 절대 `ip addr add`가 답이 아니다.
-
-## ifconfig·route — 알아둬야 할 구식 명령
+## ifconfig·route — 구식 명령 대응표
 
 - `net-tools` 패키지의 구식 명령들이다. 최신 배포판은 **기본 미설치**인 경우가 많다.
 - 그래도 시험과 레거시 시스템에서 여전히 등장하므로 대응표를 통째로 외우는 게 효율적이다.
@@ -51,6 +60,9 @@ ip route show         # 줄여서 ip r
 | 기본 게이트웨이 추가 | `route add default gw 192.168.1.1` | `ip route add default via 192.168.1.1` |
 | ARP 테이블 | `arp -n` | `ip neigh` |
 
+**핵심 구분**: `ifconfig`는 IP 주소만 보여주고 보조 IP(secondary)나 정책 라우팅을 제대로 다루지 못한다. `ip`는 이를 완전히 지원한다. 시험에서 "ifconfig를 대체하는 명령"을 물으면 `ip addr`다. 두 명령의 1:1 대응표를 통째로 외우는 게 효율적이다.
+
+<!-- more -->
 ```bash
 # 구식: 게이트웨이 추가
 route add default gw 192.168.1.1 eth0
@@ -58,10 +70,9 @@ route add default gw 192.168.1.1 eth0
 # 현대: 동일 작업
 ip route add default via 192.168.1.1 dev eth0
 ```
+<!-- /more -->
 
-**핵심 구분**: `ifconfig`는 IP 주소만 보여주고 보조 IP(secondary)나 정책 라우팅을 제대로 다루지 못한다. `ip`는 이를 완전히 지원한다. 시험에서 "ifconfig를 대체하는 명령"을 물으면 `ip addr`다. 두 명령의 1:1 대응표를 통째로 외우는 게 효율적이다.
-
-## nmcli — NetworkManager 명령행 제어
+## nmcli — 영구 설정
 
 - Red Hat 계열(RHEL/CentOS/Rocky)과 최신 배포판은 **NetworkManager**가 네트워크를 관리한다.
 - 이를 명령행에서 제어하는 도구가 **`nmcli`**이며, nmcli로 한 설정은 **영구적으로 저장**된다.
@@ -84,7 +95,15 @@ nmcli con mod eth0 ipv4.method auto
 
 nmcli는 "connection(설정 프로파일)"과 "device(물리 장치)"를 구분한다. `con mod`로 프로파일을 고치고 `con up`으로 적용한다. `ipv4.method manual`=정적, `auto`=DHCP. nmcli 설정은 설정 파일에 기록되어 재부팅 후에도 유지된다.
 
-## 설정 파일 — /etc/sysconfig/network-scripts
+```check
+q: 재부팅 후에도 유지되는 정적 IP 설정 방법은?
+- ip addr add 192.168.1.10/24 dev eth0
+- ifconfig eth0 192.168.1.10
++ nmcli con mod eth0 ipv4.addresses 192.168.1.10/24
+why: ip addr add 와 ifconfig 는 임시이고, nmcli con mod 는 설정 파일에 저장됩니다.
+```
+
+## 설정 파일 — ifcfg
 
 - Red Hat 계열의 전통적 영구 네트워크 설정(RHEL 7/8·시험 기준)은 **`/etc/sysconfig/network-scripts/ifcfg-<인터페이스>`** 파일에 들어간다. RHEL 9/Rocky 9의 기본은 keyfile이다(아래 참고).
 
@@ -100,6 +119,17 @@ DNS1=8.8.8.8
 DNS2=8.8.4.4
 ```
 
+> ⚠️ **함정**: `ONBOOT=no`이면 IP 설정이 다 맞아도 부팅 시 인터페이스가 올라오지 않아 네트워크가 안 된다. "설정은 맞는데 부팅 후 연결 안 됨" 문제의 원인이 된다. Debian/Ubuntu 계열은 이 파일 대신 `/etc/network/interfaces`나 netplan(`/etc/netplan/*.yaml`)을 쓴다.
+
+```check
+q: ifcfg-eth0 의 IP 설정이 맞는데도 부팅 후 네트워크가 안 올라오는 원인으로 가장 알맞은 것은?
+- BOOTPROTO=static
++ ONBOOT=no
+- GATEWAY 항목 존재
+why: ONBOOT=no 이면 부팅 시 인터페이스를 올리지 않습니다.
+```
+
+<!-- more -->
 | 항목 | 의미 |
 |------|------|
 | DEVICE | 인터페이스 이름 |
@@ -109,13 +139,10 @@ DNS2=8.8.4.4
 | GATEWAY | 기본 게이트웨이 |
 | DNS1 / DNS2 | 네임서버 |
 
-> ⚠️ **함정**: `ONBOOT=no`이면 IP 설정이 다 맞아도 부팅 시 인터페이스가 올라오지 않아 네트워크가 안 된다. "설정은 맞는데 부팅 후 연결 안 됨" 문제의 원인이 된다. Debian/Ubuntu 계열은 이 파일 대신 `/etc/network/interfaces`나 netplan(`/etc/netplan/*.yaml`)을 쓴다.
-
 `ifcfg-` 파일은 RHEL 7/8까지의 기본 방식이다. RHEL 9/Rocky 9부터는 NetworkManager의 키파일(`/etc/NetworkManager/system-connections/*.nmconnection`)이 기본이고 `network-scripts`(구 `network` 서비스)는 제거되어, ifcfg는 호환용으로만 읽힌다(`nmcli`는 두 버전 모두 동일). 시험은 여전히 전통적인 `ifcfg-eth0` 형식과 그 안의 항목 의미를 묻는다.
+<!-- /more -->
 
-## 게이트웨이와 라우팅 — 외부로 나가는 길
-
-![이름은 /etc/hosts 다음 DNS 순으로 IP가 되고, 그 IP가 같은 서브넷이면 직접, 아니면 기본 게이트웨이로 나간다](/diagrams/linux-master-1-w8-route-and-name.svg)
+## 게이트웨이와 라우팅
 
 - 같은 네트워크(서브넷) 안의 호스트끼리는 **직접 통신**한다.
 - **다른 네트워크로 가려면 게이트웨이(라우터)를 거쳐야 한다.**
@@ -139,7 +166,11 @@ ip route del 10.0.0.0/24
 
 **핵심 구분**: **default(0.0.0.0/0)** 경로가 "그 외 모든 목적지"를 처리하는 기본 게이트웨이다. 라우팅 테이블에 default가 없으면 같은 서브넷끼리는 통신해도 인터넷은 안 된다. "내부 ping은 되는데 외부 ping이 안 됨" = 기본 게이트웨이 설정 문제일 가능성이 높다.
 
-## DNS 설정 — /etc/resolv.conf
+```demo
+w8d2-route-linux-master-1
+```
+
+## DNS 설정 — resolv.conf
 
 - 이름(도메인)을 IP로 바꾸는 **DNS 질의를 어느 서버에 보낼지** 지정하는 파일이 `/etc/resolv.conf`다.
 
@@ -158,7 +189,7 @@ search example.com        # 도메인 자동 보완 (호스트명만 입력 시 
 
 NetworkManager가 관리하는 시스템에서는 `/etc/resolv.conf`를 직접 수정해도 **재부팅·재시작 시 덮어쓰여** 사라질 수 있다. 영구 DNS 설정은 `nmcli con mod ... ipv4.dns` 또는 `ifcfg` 파일의 `DNS1/DNS2`로 해야 한다. 이 "직접 수정이 날아가는" 현상이 시험과 실무 모두에서 함정이 된다.
 
-## /etc/hosts — DNS보다 먼저 보는 정적 매핑
+## /etc/hosts — DNS 보다 먼저
 
 - DNS 질의 전에 시스템이 **먼저 참조하는 정적 호스트명-IP 매핑 파일**이 `/etc/hosts`다.
 
@@ -177,6 +208,14 @@ hosts:  files dns       # files(=/etc/hosts) 먼저, 그다음 dns
 ```
 
 `files dns` 순서이므로 `/etc/hosts`에 항목이 있으면 DNS보다 **먼저** 매칭된다. 그래서 hosts에 잘못된 IP를 적으면 DNS가 정상이어도 엉뚱한 곳으로 연결된다. 반대로 DNS 없이 소규모 호스트 매핑을 테스트할 때 유용하다.
+
+```check
+q: nsswitch.conf 가 hosts: files dns 일 때 먼저 매칭되는 것은?
+- DNS 서버
+- resolv.conf 의 search
++ /etc/hosts
+why: files(=/etc/hosts) 가 dns 보다 앞에 있으므로 hosts 가 먼저입니다.
+```
 
 ## 직접 쳐보기 — 설정 점검 루틴
 
@@ -202,7 +241,7 @@ ping -c 3 google.com
 
 내일(Day 3)은 이 설정이 제대로 동작하는지 검사하는 진단 명령들을 다룬다.
 
-## 📖 용어
+## 용어
 
 - **iproute2 / `ip` 명령** : `ifconfig`·`route`·`arp`를 통합한 현대 표준 도구. 객체(addr·link·route·neigh) + 동작(show·add·del·set) 문법을 쓴다.
 - **임시 설정 vs 영구 설정** : 재부팅하면 사라지는 설정(`ip addr add`, `ifconfig`) vs 파일에 기록되어 유지되는 설정(`ifcfg`, `nmcli con mod`).

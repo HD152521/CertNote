@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 3 - ServiceAccount, 접근 제어, SecurityContext
 
-## 📌 핵심 정리
+오늘은 요청이 인증·인가·어드미션을 지나는 순서와, Pod의 신원과 권한을 정하는 법을 본다.
 
-- 모든 API 요청은 인증, 인가, 어드미션 순서를 거친다.
-- Pod는 ServiceAccount로 동작하며(지정하지 않으면 `default`) 수명이 짧은 토큰을 받는다.
-- ServiceAccount는 RoleBinding이나 ClusterRoleBinding으로 권한을 받기 전까지 쓸 만한 권한이 없다.
-- `securityContext`는 Pod와 컨테이너 수준에 있다. 컨테이너 값이 우선이고 `capabilities`는 컨테이너에만 있다.
-- 권한 확인은 `kubectl auth can-i ... --as=system:serviceaccount:NS:NAME`으로 한다.
-
-## 요청이 거치는 단계
-
-![API 쓰기 요청의 처리 순서](/diagrams/ckad-w3-api-request-path.svg)
+## 1. 요청이 거치는 단계
 
 | 단계 | 질문 | 실패 시 |
 |---|---|---|
@@ -23,7 +16,19 @@
 - 정책은 ValidatingAdmissionPolicy(CEL)나 웹훅으로도 적용할 수 있다.
 - 어드미션은 생성·수정·삭제 계열 요청에 작용하고 조회에는 작용하지 않는다.
 
-## ServiceAccount와 토큰
+```demo
+api-gate-ckad
+```
+
+```check
+q: 403 Forbidden은 어느 단계인가?
+- -인증
++ 인가
+- -저장
+why: 누구인지는 확인됐고 권한이 없습니다.
+```
+
+## 2. ServiceAccount와 토큰
 
 ```bash
 kubectl create serviceaccount reader
@@ -42,7 +47,7 @@ spec:
 - 토큰 Secret은 더 이상 자동 생성되지 않는다. 단기 토큰은 `kubectl create token`을 쓴다.
 - `kubectl run`에는 ServiceAccount 플래그가 없다. 생성한 YAML을 편집한다.
 
-## 표 하나로 보는 RBAC
+## 3. 표 하나로 보는 RBAC
 
 | 객체 | 범위 | 생성 명령 |
 |---|---|---|
@@ -60,7 +65,19 @@ kubectl auth can-i list pods -n dev --as=system:serviceaccount:dev:reader
 - RoleBinding은 ClusterRole을 참조할 수 있고, 그때 권한은 해당 네임스페이스에만 적용된다.
 - `roleRef`는 수정할 수 없다. 바인딩을 삭제하고 다시 만든다.
 
-## SecurityContext
+```demo
+rbac-scope-ckad
+```
+
+```check
+q: 바인딩의 roleRef를 바꾸려면?
+- -kubectl edit로 수정
++ 삭제하고 다시 만든다
+- -patch한다
+why: roleRef는 수정할 수 없습니다.
+```
+
+## 4. SecurityContext
 
 ```yaml
 apiVersion: v1
@@ -95,7 +112,19 @@ spec:
 - 루트로 실행되는 이미지에 `runAsNonRoot: true`를 주면 컨테이너가 `CreateContainerConfigError`가 된다.
 - 네임스페이스는 `pod-security.kubernetes.io/enforce=restricted` 같은 레이블로 Pod Security Standards를 강제할 수 있다.
 
-## RBAC 규칙 읽고 쓰기
+```demo
+secctx-level-ckad
+```
+
+```check
+q: root 이미지에 runAsNonRoot: true를 주면?
+- -자동으로 일반 사용자가 된다
++ CreateContainerConfigError
+- -경고만 남는다
+why: 컨테이너가 시작되지 않습니다.
+```
+
+## 5. RBAC 규칙 읽고 쓰기
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -122,7 +151,7 @@ rules:
 - `pods/log`는 서브리소스다. `pods` 조회 권한으로 로그를 읽을 수는 없다.
 - `kubectl auth can-i --list --as=system:serviceaccount:dev:reader -n dev`는 그 계정이 할 수 있는 일을 모두 보여 준다.
 
-## Pod Security 레이블
+## 6. Pod Security 레이블
 
 | 레이블 접미사 | 위반 Pod에 대한 효과 |
 |---|---|
@@ -132,7 +161,16 @@ rules:
 
 - 수준은 `privileged`, `baseline`, `restricted`이며 네임스페이스 단위로 지정한다.
 
-## 실습 과제
+## 정리와 직접 해보기
+
+- 모든 API 요청은 인증, 인가, 어드미션 순서를 거친다.
+- Pod는 ServiceAccount로 동작하며(지정하지 않으면 `default`) 수명이 짧은 토큰을 받는다.
+- ServiceAccount는 RoleBinding이나 ClusterRoleBinding으로 권한을 받기 전까지 쓸 만한 권한이 없다.
+- `securityContext`는 Pod와 컨테이너 수준에 있다. 컨테이너 값이 우선이고 `capabilities`는 컨테이너에만 있다.
+- 권한 확인은 `kubectl auth can-i ... --as=system:serviceaccount:NS:NAME`으로 한다.
+
+<!-- more -->
+### 실습 과제
 
 시험에서 열 수 있는 문서: kubernetes.io/docs/tasks/configure-pod-container/security-context/
 
@@ -207,7 +245,7 @@ kubectl exec deploy/batch -- ls /var/run/secrets/kubernetes.io/serviceaccount
 
 디렉터리가 없으므로 명령이 실패해야 정상이다.
 
-## 📖 용어
+### 📖 용어
 
 - **인증** : 요청한 주체가 누구인지 확인하는 것.
 - **인가** : 그 주체가 해당 작업을 해도 되는지 결정하는 것.
@@ -217,6 +255,7 @@ kubectl exec deploy/batch -- ls /var/run/secrets/kubernetes.io/serviceaccount
 - **capability** : 루트의 커널 권한을 잘게 나눠 개별로 주거나 빼는 단위.
 - **fsGroup** : 볼륨 파일과 Pod 프로세스에 적용되는 그룹 ID.
 - **Pod Security Admission** : 네임스페이스별 보안 프로파일을 적용하는 내장 검사.
+<!-- /more -->
 
 ## 📝 연습 문제
 

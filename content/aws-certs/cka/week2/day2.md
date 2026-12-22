@@ -1,16 +1,9 @@
+<!-- layout: steps -->
 # Day 2 - CustomResourceDefinition과 오퍼레이터
 
-## 📌 핵심 정리
+오늘은 CRD로 API에 새 타입을 더하고, 오퍼레이터가 그 객체를 어떻게 다루는지 본다.
 
-- **CRD**는 API에 새 리소스 타입을 추가하고, **커스텀 리소스**는 그 타입의 객체다.
-- CRD는 데이터를 저장·검증할 뿐이다. 동작하려면 **컨트롤러**가 필요하며, 커스텀 리소스+컨트롤러가 **오퍼레이터** 패턴이다.
-- CRD 이름은 `<plural>.<group>`이고, **storage** 버전은 정확히 하나다.
-- 모든 버전에는 **구조적 OpenAPI v3 스키마**가 필요하고, 선언하지 않은 필드는 잘려 나간다(pruning).
-- 시험에서는 `kubectl get crd`로 찾고 `kubectl explain`으로 필드를 본다.
-
-## CustomResourceDefinition
-
-### 완성 예제
+## 1. CRD와 커스텀 리소스
 
 ```yaml
 apiVersion: apiextensions.k8s.io/v1
@@ -69,7 +62,7 @@ spec:
   retention: 7
 ```
 
-### 필드의 의미
+## 2. 필드의 의미
 
 | 필드 | 의미 |
 |---|---|
@@ -85,7 +78,15 @@ spec:
 - CRD를 삭제하면 그 타입의 커스텀 리소스가 **모두** 삭제된다.
 - finalizer가 있는 객체는 컨트롤러가 제거할 때까지 삭제되지 않는다. `Terminating`에 멈췄다면 컨트롤러가 없는 경우가 많다.
 
-### CRD 다루기
+```check
+q: CRD를 삭제하면 그 타입의 커스텀 리소스는?
+- 남는다
++ 모두 삭제된다
+- 읽기 전용이 된다
+why: 타입이 사라지면 객체도 함께 사라집니다.
+```
+
+## 3. CRD 다루기
 
 ```bash
 kubectl get crd
@@ -102,17 +103,11 @@ kubectl get crd -o name | grep example
 kubectl create role backup-editor --verb=get,list,create,update,delete --resource=backups.ops.example.com
 ```
 
-## 오퍼레이터
-
-### 정의
+## 4. 오퍼레이터
 
 오퍼레이터는 커스텀 리소스를 관리하는 컨트롤러다. 일반적인 **컨트롤 루프**를 돈다: 객체를 감시하고, 원하는 상태와 실제 상태를 비교하고, 조치한 뒤 status를 갱신한다.
 
-![오퍼레이터가 감시, 비교, 조치, status 갱신을 반복하는 컨트롤 루프 그림](/diagrams/cka-w2-operator-loop.svg)
-
 애플리케이션 배포, 백업·복원, 스키마 변경을 동반한 업그레이드, 리더 선출 같은 운영 작업을 자동화한다.
-
-### 설치
 
 가장 흔한 방법은 CRD와 컨트롤러를 함께 추가하는 것이다. 컨트롤러는 보통 클러스터 안의 Deployment로 돈다.
 
@@ -123,7 +118,19 @@ kubectl create role backup-editor --verb=get,list,create,update,delete --resourc
 
 컨트롤러에는 관리 대상에 대한 RBAC 권한을 가진 ServiceAccount가 필요하다.
 
-### 트러블슈팅 순서
+```demo
+operator-loop-cka
+```
+
+```check
+q: CRD만 만들고 컨트롤러가 없으면?
++ 저장·검증만 되고 동작하지 않는다
+- 자동으로 동작한다
+- 객체를 만들 수 없다
+why: 동작하려면 컨트롤러가 필요합니다.
+```
+
+## 5. 트러블슈팅 순서
 
 1. CRD가 있는가? (`kubectl get crd`)
 2. 컨트롤러 Pod가 실행 중인가? (`kubectl -n <ns> get pods`)
@@ -131,9 +138,24 @@ kubectl create role backup-editor --verb=get,list,create,update,delete --resourc
 4. 권한이 없는가? (`kubectl auth can-i ... --as=system:serviceaccount:<ns>:<sa>`)
 5. 커스텀 리소스의 status와 이벤트는?
 
-## 커스텀 리소스 더 깊이
+```demo
+operator-debug-cka
+```
 
-### CEL로 필드 간 검증
+<!-- more -->
+- 어떤 CRD가 들어오는지, 이미 있는지 본다: `kubectl get crd | grep <group>`.
+- 권한을 확인한다. 오퍼레이터는 여러 네임스페이스에 걸친 ClusterRole 권한이 필요한 경우가 많다.
+
+```bash
+kubectl get clusterrolebinding -o wide | grep <operator>
+kubectl describe clusterrole <name>
+```
+
+- 제거할 때는 커스텀 리소스를 **먼저** 지워 오퍼레이터가 만든 것을 정리하게 한다. 그다음 오퍼레이터, 데이터가 필요 없으면 마지막에 CRD를 지운다.
+- Helm은 차트의 `crds/` 디렉터리 CRD를 첫 설치 때 만들지만 업그레이드·삭제는 하지 않는다.
+<!-- /more -->
+
+## 6. 검증, 버전, status
 
 ```yaml
 spec:
@@ -151,15 +173,11 @@ spec:
 
 `self`는 규칙을 선언한 위치의 객체다. `oldSelf`를 쓰는 규칙은 수정 시에 검사한다.
 
-### 버전
-
 | 상황 | 설정 |
 |---|---|
 | 새 버전 추가 | 둘 다 `served: true`, `storage: true`는 하나만 |
 | 버전 폐기 | 클라이언트 이전 후 `served: false` |
 | 필드 구조가 다름 | conversion webhook |
-
-### status와 scale
 
 `status` 서브리소스가 있으면 본 리소스에 쓸 때 `status`가 무시되고, `/status`에 쓸 때 `spec`이 무시된다. 컨트롤러가 진행 상황을 여기에 남기므로 멈춘 것 같으면 먼저 읽는다.
 
@@ -168,7 +186,7 @@ kubectl get bk nightly -o jsonpath='{.status}'
 kubectl describe bk nightly
 ```
 
-### 삭제가 멈출 때
+## 7. 삭제가 멈출 때
 
 ```bash
 kubectl get bk nightly -o jsonpath='{.metadata.finalizers}'
@@ -180,21 +198,7 @@ kubectl get bk nightly -o jsonpath='{.metadata.finalizers}'
 kubectl patch bk nightly --type=merge -p '{"metadata":{"finalizers":null}}'
 ```
 
-## 오퍼레이터 설치 전 확인
-
-- 어떤 CRD가 들어오는지, 이미 있는지 본다: `kubectl get crd | grep <group>`.
-- 권한을 확인한다. 오퍼레이터는 여러 네임스페이스에 걸친 ClusterRole 권한이 필요한 경우가 많다.
-
-```bash
-kubectl get clusterrolebinding -o wide | grep <operator>
-kubectl describe clusterrole <name>
-```
-
-- 제거할 때는 커스텀 리소스를 **먼저** 지워 오퍼레이터가 만든 것을 정리하게 한다. 그다음 오퍼레이터, 데이터가 필요 없으면 마지막에 CRD를 지운다.
-- Helm은 차트의 `crds/` 디렉터리 CRD를 첫 설치 때 만들지만 업그레이드·삭제는 하지 않는다.
-
-## 문서에서 찾는 법
-
+<!-- more -->
 허용 문서에서 아래처럼 짧은 검색어를 쓰고, 어떤 페이지를 열지 미리 알아 둔다.
 
 | 필요 | 검색어·페이지 |
@@ -206,9 +210,17 @@ kubectl describe clusterrole <name>
 | 컨트롤러 권한 | RBAC authorization |
 
 페이지를 열어 가장 가까운 예제를 복사하고, 문제에서 준 이름과 값만 바꾼다.
+<!-- /more -->
 
-## 실습 과제
+## 정리와 직접 해보기
 
+- **CRD**는 API에 새 리소스 타입을 추가하고, **커스텀 리소스**는 그 타입의 객체다.
+- CRD는 데이터를 저장·검증할 뿐이다. 동작하려면 **컨트롤러**가 필요하며, 커스텀 리소스+컨트롤러가 **오퍼레이터** 패턴이다.
+- CRD 이름은 `<plural>.<group>`이고, **storage** 버전은 정확히 하나다.
+- 모든 버전에는 **구조적 OpenAPI v3 스키마**가 필요하고, 선언하지 않은 필드는 잘려 나간다(pruning).
+- 시험에서는 `kubectl get crd`로 찾고 `kubectl explain`으로 필드를 본다.
+
+<!-- more -->
 참고 문서: "Extend the Kubernetes API with CustomResourceDefinitions", "Operator pattern".
 
 ### 과제 1: CRD 목록 저장
@@ -256,8 +268,6 @@ kubectl get bk nightly
 kubectl patch bk nightly --type=merge -p '{"spec":{"retention":99}}'   # 거부돼야 한다
 ```
 
-## 📖 용어
-
 - **CRD** : 새 리소스 타입을 등록하는 객체.
 - **커스텀 리소스** : CRD가 정의한 타입의 인스턴스.
 - **컨트롤러** : 실제 상태를 원하는 상태로 맞추는 루프.
@@ -265,6 +275,7 @@ kubectl patch bk nightly --type=merge -p '{"spec":{"retention":99}}'   # 거부�
 - **구조적 스키마** : 객체의 모든 필드에 타입을 정한 스키마.
 - **pruning** : 스키마에 없는 필드를 버리는 동작.
 - **finalizer** : 정리가 끝날 때까지 삭제를 미루는 표시.
+<!-- /more -->
 
 ## 📝 연습 문제
 
