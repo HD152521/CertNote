@@ -20,7 +20,7 @@ cks-weight-cks
 
 ## 2. 허용 문서
 
-kubernetes.io/docs와 kubernetes.io/blog, falco.org/docs, kubernetes-sigs.github.io/bom, etcd.io/docs, ingress-nginx nginx-configuration 페이지, docs.cilium.io, istio.io/latest/docs. 그 밖의 도구는 `trivy image --help` 같은 내장 도움말을 쓴다.
+kubernetes.io/docs와 kubernetes.io/blog, falco.org/docs, kubernetes-sigs.github.io/bom, etcd.io/docs, ingress-nginx nginx-configuration 페이지, docs.cilium.io, istio.io/latest/docs. 그 밖의 도구는 `trivy image --help` 같은 내장 도움말을 쓴다. 허용 문서 목록은 시험 버전에 따라 바뀌므로, 응시 직전에 Linux Foundation의 최신 시험 안내(Candidate Handbook)에서 다시 확인한다.
 
 ```check
 q: Trivy 문서를 시험 중에 열 수 있나?

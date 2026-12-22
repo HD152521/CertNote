@@ -39,7 +39,7 @@ Week 6은 클라우드 마이그레이션의 전 과정을 다뤘다. 의사결�
 ```
 
 > ⚠️ **핵심 구분**: Replatform과 Refactor의 경계.
-> - Replatform: **코드는 그대로**, 인프라 레이어 일부만 교체. "Oracle → Aurora(코드 미수정)", "EC2 기반 앱 → ECS(Dockerize만)"
+> - Replatform: **앱 구조는 그대로**, 인프라 레이어 일부만 교체. "Oracle → Aurora(DMS+SCT)", "EC2 기반 앱 → ECS(Dockerize만)"
 > - Refactor: **코드도 변경**, 아키텍처 재설계. "모놀리식 → Lambda+DynamoDB", "REST API → 이벤트 드리븐 아키텍처"
 > 경계 사례: "Oracle → Aurora PostgreSQL로 이전 시 PL/SQL 일부를 PostgreSQL 함수로 변환" → SCT가 자동 변환하더라도 코드 변환이 일어나므로 엄밀히는 Replatform(인프라+일부 코드). SAP 시험은 주로 코드 변경 여부로 구분한다.
 

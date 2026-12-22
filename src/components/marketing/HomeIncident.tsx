@@ -119,25 +119,14 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
         <p className="text-balance break-keep text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           {solved ? s.headlineUp : s.headlineDown}
         </p>
-        <ul aria-label="deployment/web" className="grid grid-cols-3 gap-2">
-          {pods.map((p, i) => (
-            <li
-              key={p.name}
-              className={cn(
-                'min-w-0 rounded-lg border px-1.5 py-2.5 font-mono text-[10px] sm:px-2.5 sm:text-[11px] leading-relaxed',
-                p.status === 'Running' ? 'border-success/60 bg-success/10' : 'border-danger/60 bg-danger/10',
-              )}
-            >
-              <span className="block text-fg">web-{i + 1}</span>
-              <span className={cn('block [overflow-wrap:anywhere]', p.status === 'Running' ? 'text-success-text' : 'text-danger')}>
-                {p.status}
-              </span>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      <div className="min-w-0 overflow-hidden rounded-xl border border-[#1f2b27] bg-[#0e1513] font-mono text-[#c9d6d0] shadow-lg lg:col-span-7 lg:row-span-2">
+      <div className={cn(
+          'min-w-0 overflow-hidden rounded-xl border bg-[#0b110f] font-mono text-[#c9d6d0] transition-shadow duration-500 lg:col-span-7 lg:row-span-2',
+          solved
+            ? 'border-[#4ade80]/40 shadow-[0_0_0_1px_rgba(74,222,128,0.15),0_18px_50px_-20px_rgba(74,222,128,0.35)]'
+            : 'border-[#f87171]/35 shadow-[0_0_0_1px_rgba(248,113,113,0.12),0_18px_50px_-20px_rgba(248,113,113,0.35)]',
+        )}>
         <div className="flex items-center justify-between gap-3 border-b border-[#1f2b27] bg-[#121b18] px-4 py-2.5 text-[11.5px] text-[#6b7f78]">
           <span className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="flex shrink-0 gap-1.5">
@@ -155,6 +144,20 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
             <span className="shrink-0 rounded-sm bg-[#5eead4]/10 px-1.5 text-[#5eead4]">{s.noSignup}</span>
           )}
         </div>
+        <ul aria-label="deployment/web" className="grid divide-y divide-[#1f2b27] border-b border-[#1f2b27] bg-[#0e1513] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {pods.map((p, i) => {
+            const ok = p.status === 'Running';
+            return (
+              <li key={p.name} className="flex min-w-0 items-center gap-2 px-4 py-2 text-[11px] leading-tight sm:py-2.5">
+                <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', ok ? 'bg-[#4ade80] shadow-[0_0_8px_#4ade80]' : 'motion-safe:animate-pulse bg-[#f87171] shadow-[0_0_8px_#f87171]')} />
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 sm:block">
+                  <span className="block text-[#e7efeb]">web-{i + 1}</span>
+                  <span className={cn('block', ok ? 'text-[#4ade80]' : 'text-[#f87171]')}>{p.status}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
         {/* 로그 끝에 입력 줄을 붙여 실제 셸처럼 보이게 한다. 터미널 어디를 눌러도 입력칸으로 초점이 간다. */}
         <div
           ref={logRef}
@@ -164,7 +167,7 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
           onClick={() => {
             if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
           }}
-          className="h-60 overflow-auto px-4 py-3 text-[13px] leading-[1.65] lg:h-80"
+          className="h-52 overflow-auto px-4 py-3 text-[13px] leading-[1.65] sm:h-60 lg:h-72"
         >
           <p className="text-[#fbbf24]">{s.alert}</p>
           <p className="text-[#6b7f78]">{s.howTo}</p>
@@ -216,38 +219,48 @@ export function HomeIncident({ lang, dayHref, moreHref, children, actions }: Hom
               </div>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span aria-hidden="true" className="mr-1 text-[11px] text-[#6b7f78]">↳</span>
-              {nextCommands(incident).map((command, i) => (
-                <button
-                  key={command}
-                  type="button"
-                  data-command
-                  onClick={() => execute(command)}
-                  className={cn(
-                    'min-h-11 max-w-full rounded-md border px-3 py-2 text-left text-xs transition-colors [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]',
-                    i === 0
-                      ? 'border-[#5eead4]/60 bg-[#5eead4]/10 text-[#5eead4] hover:bg-[#5eead4]/20'
-                      : 'border-[#2a3a35] text-[#9fb3ab] hover:border-[#3d4f49] hover:text-[#dfe9e4]',
-                  )}
-                >
-                  {command}
-                </button>
-              ))}
+            <div>
+              <p className="mb-2 text-[11px] uppercase tracking-wider text-[#6b7f78]">{s.nextLabel}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {nextCommands(incident).map((command, i) => (
+                  <button
+                    key={command}
+                    type="button"
+                    data-command
+                    onClick={() => execute(command)}
+                    className={cn(
+                      'group inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border px-3.5 py-2 text-left text-[13px] transition [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4] active:translate-y-px',
+                      i === 0
+                        ? 'border-[#5eead4] bg-[#5eead4] font-semibold text-[#06201b] hover:bg-[#7ff0dd]'
+                        : 'border-[#2a3a35] text-[#9fb3ab] hover:border-[#5eead4]/50 hover:text-[#dfe9e4]',
+                    )}
+                  >
+                    <span aria-hidden="true" className={cn('text-[11px]', i === 0 ? 'text-[#06201b]/70' : 'text-[#5eead4]')}>▶</span>
+                    {command}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
       </div>
 
       <div className="space-y-6 lg:col-span-5">
-      <ol className="space-y-2">
-        {steps.map((text, i) => (
-          <li key={text} aria-current={stage === i ? 'step' : undefined} className={cn('flex items-center gap-3 text-sm', stage > i ? 'text-success-text' : stage === i ? 'text-fg' : 'text-fg-faint')}>
-            <span aria-hidden="true" className="w-11 shrink-0 font-mono text-xs">{stage > i ? '[ok]' : stage === i ? '[ > ]' : '[   ]'}</span>
-            {text}
-            {stage > i && <span className="sr-only">{s.stepDone}</span>}
-          </li>
-        ))}
+      <ol className="grid grid-cols-3 gap-2">
+        {steps.map((text, i) => {
+          const done = stage > i;
+          const now = stage === i;
+          return (
+            <li key={text} aria-current={now ? 'step' : undefined} className="min-w-0">
+              <span aria-hidden="true" className={cn('block h-1.5 rounded-full transition-colors', done ? 'bg-success' : now ? 'bg-accent' : 'bg-border')} />
+              <span className={cn('mt-2 flex items-start gap-1.5 text-[13px] leading-snug', done ? 'text-success-text' : now ? 'font-semibold text-fg' : 'text-fg-faint')}>
+                <span aria-hidden="true" className="font-mono text-[11px] leading-[1.35]">{done ? '✓' : `0${i + 1}`}</span>
+                <span className="break-keep">{text}</span>
+              </span>
+              {done && <span className="sr-only">{s.stepDone}</span>}
+            </li>
+          );
+        })}
       </ol>
       {actions}
       </div>

@@ -92937,7 +92937,7 @@
       },
       {
         "label": "D",
-        "text": "ML 시스템에서 모델 학습 코드는 5% 미만이고, 데이터·서빙·모니터링·인프라가 대부분이다"
+        "text": "ML 시스템에서 모델 학습 코드는 작은 일부이고, 데이터·서빙·모니터링·인프라가 대부분이다"
       }
     ],
     "answer": "D",
@@ -94411,7 +94411,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "모든 문항 배점이 같으므로 한 문항에 시간을 과하게 쓰지 않고 임시 답 + 표시 후 넘어가 검토 단계에서 다시 보는 것이 점수를 지키는 전략이다. B는 뒤쪽 쉬운 문항을 놓치게 하고, D는 오답 감점이 없으므로 빈칸이 순손해이며, A는 남은 문항을 포기하는 것이다."
+    "explanation": "문항별 가중치는 공개되지 않으므로(채점 제외 문항도 섞여 있다) 한 문항에 시간을 과하게 쓰지 않고 임시 답 + 표시 후 넘어가 검토 단계에서 다시 보는 것이 점수를 지키는 전략이다. B는 뒤쪽 쉬운 문항을 놓치게 하고, D는 오답 감점이 없으므로 빈칸이 순손해이며, A는 남은 문항을 포기하는 것이다."
   },
   {
     "id": "mla-c01-w10-d5-q3",
@@ -132439,7 +132439,7 @@
       }
     ],
     "answer": "D",
-    "explanation": "이종 엔진 간 전환(Oracle→PostgreSQL)은 **Refactor/Replatform**이며, 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. B는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. C는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: \"이종 엔진 전환 + 스키마 변환\"은 DMS+SCT의 직답이다."
+    "explanation": "이종 엔진 간 전환(Oracle→PostgreSQL)은 관리형 DB로 옮기는 **Replatform**이며(앱을 서버리스로 다시 짜는 것이 아니다), 스키마·저장 프로시저·함수의 SQL 방언 차이를 변환해야 한다. **SCT(Schema Conversion Tool)**가 스키마·코드를 자동 변환(불가능한 부분은 리포트)하고, **DMS**가 실제 데이터를 지속 복제하며 최소 다운타임 cutover를 지원한다. A는 OS를 옮길 뿐 엔진 전환이 아니다. B는 Oracle을 그대로 유지(라이선스 비용 잔존)해 목표에 반한다. C는 일회성 덤프라 지속 동기화·cutover가 없다. 함정: \"이종 엔진 전환 + 스키마 변환\"은 DMS+SCT의 직답이다."
   },
   {
     "id": "sap-c02-w15-d1-q4",
@@ -139853,7 +139853,7 @@
       }
     ],
     "answer": "A",
-    "explanation": "DB 엔진 교체(Oracle → Aurora PG) + 코드 변경 없음 = Replatform. SCT로 스키마·PL/SQL 변환, DMS Full Load + CDC로 무중단 이전. Rehost는 EC2에서 Oracle을 계속 쓰므로 라이선스 비용 유지."
+    "explanation": "DB 엔진 교체(Oracle → Aurora PG), 앱 구조는 그대로 = Replatform. SCT로 스키마·PL/SQL 변환, DMS Full Load + CDC로 무중단 이전. Rehost는 EC2에서 Oracle을 계속 쓰므로 라이선스 비용 유지."
   },
   {
     "id": "sap-c02-w6-d1-q4",
